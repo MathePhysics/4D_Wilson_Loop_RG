@@ -9,7 +9,9 @@ The proof is by a dual vector instead of the core's limit `ε → 0`: for `c ⊥
 `∂(l)`, and `a*H₀a ≥ 2 Re v*a - |v|²/Δ` gives `F(a) ≥ 2 Re c*b - c*Φc`; with `c = Φ⁻¹(b - τ∂¹)`, `τ = (∂¹)*Φ⁻¹b/S`, this is the
 value. It is attained at `a(l) = v(l)/Δ(l) + α(l)∂(l)`, `α(l₀)u(l₀) = τ`, on which `F` does not see the multiples of `∂(l)`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.BigOperators.Field
 
 open Complex
 

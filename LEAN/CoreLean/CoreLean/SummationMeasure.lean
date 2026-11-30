@@ -3,6 +3,8 @@ The measure on the torus for `eq:summation`: the lift `ℝ⁴ → (ℝ/pℤ)⁴`
 box, so that an open cell of side `a ≤ p` has the measure `a⁴` at least, and the set of the points at an
 `ℓ¹`-distance of less than `ρ` from a point has the measure `(2ρ)⁴/4!` at most.
 -/
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.Topology.Separation.CompletelyRegular
 import CoreLean.SummationGeometry
 
 open Set Finset MeasureTheory

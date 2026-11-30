@@ -4,7 +4,11 @@ Definition `def:group`): the normalised trace `tr X = N⁻¹ Tr X`, the normalis
 Hilbert–Schmidt norm `|X| = (tr X^*X)^{1/2}`, and the identities and inequalities of
 `lem:norms` (i)–(ii) which involve only these.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
 
 open Matrix Complex
 

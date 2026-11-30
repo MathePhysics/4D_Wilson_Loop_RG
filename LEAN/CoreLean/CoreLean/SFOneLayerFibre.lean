@@ -13,6 +13,7 @@
   `‖v‖² ≤ Σ_q|⟨g(q), f(q)⟩|²/|g(q)|²` (the step "The projection in momentum space", as an upper bound).
 * `fibre_energy`: `E` of a fibre is `½Σ_{μ,ν}|∂_μa_ν - ∂_νa_μ|²` (the Lagrange identity), the fibre term of `energy0`.
 -/
+import Mathlib.Algebra.Ring.IsFormallyReal
 import CoreLean.MomentumFibre
 
 open Finset Complex

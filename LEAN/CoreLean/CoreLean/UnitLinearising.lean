@@ -9,7 +9,9 @@
   and if `B'` is such that `B = B' + hC̃(B')` and `C̃(B')` lie in the balls of the uniqueness, then `B'` is the image of
   `B` (`linearising_surjective`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Normed.Group.Defs
+import Mathlib.Algebra.Order.Star.Real
 
 noncomputable section
 

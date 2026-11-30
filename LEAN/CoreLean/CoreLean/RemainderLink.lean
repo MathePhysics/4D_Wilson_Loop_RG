@@ -13,6 +13,7 @@ first order, and `𝖢^{(2)}` of `PairConcrete.C2` is `a_j^{-1}` times the part 
   first order); `C2_eq_remainder`: `𝖢^{(2)}(A₁, A₂)(c) = (2a_c)^{-1}D²C_j(c)(0)(A₁, A₂)` when `A ↦ B^{(j)}(c)` is
   differentiable near `0` (its analyticity, `prop:relative-average`(i)).
 -/
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import CoreLean.PairConcrete
 
 open Filter Topology

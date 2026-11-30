@@ -17,7 +17,10 @@ C⋆-algebra `A` (the matrices with the operator norm are one).
 
 Jordan's inequality `2|θ|/π ≤ |e^{iθ} - 1|` used in the proof is `MomentumSymbols.chord_bounds`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 open Complex Set
 open scoped Interval

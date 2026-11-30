@@ -5,7 +5,10 @@
 `e^{-½δ_⋆d'}s(y) ≤ 2L⁴σ2^{-(n-m)}ρ_{0,m}` (`source_profile`), through `e^{-½δ_⋆d'} ≤ L^{-4(t-1)}` (`decay_layers`) and
 `(2L^{-4})^t(1 + β₀)t^{1/2} ≤ 2` (`profile_factor`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.Order.Star.Real
 
 noncomputable section
 

@@ -17,7 +17,8 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "CoreLean"
 
-# Copied unchanged from C:\Users\Terinuva\Documents\Lean\Libraries\BakerCampbellHausdorff v0.4
-# (Mathlib 8d52ea9a, Lean 4.34.0-rc2); checksums in vendor-docs/BakerCampbellHausdorff.
+# Copied from C:\Users\Terinuva\Documents\Lean\Libraries\BakerCampbellHausdorff v0.4
+# (Mathlib 8d52ea9a, Lean 4.34.0-rc2), unchanged except for three adaptations of MulSeries.lean to
+# Mathlib v4.36.0; checksums and the adaptations in vendor-docs/BakerCampbellHausdorff/PROVENANCE.md.
 [[lean_lib]]
 name = "BakerCampbellHausdorff"

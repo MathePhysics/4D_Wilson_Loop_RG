@@ -8,7 +8,9 @@ this part of the core).
   `Ω_h(𝒴)` being at least `L³M_ca_h - ρ_h ≥ (L³ - 4)M_ca_h`.
 * `separation_new`: `2MR_na_n ≥ 2LMa_i > 27Ma_i` for `a_n ≥ La_i`, `R_n ≥ 1`, `L ≥ 14`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

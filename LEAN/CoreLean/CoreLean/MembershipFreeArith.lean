@@ -5,7 +5,8 @@
 * `field_factor`: `L^{-s}(1 + β₀)s^{1/2} ≤ 2^{-s}` for `L ≥ 4`, so that `L^{-(i-l)}cρ_{0,i} ≤ c2^{-(i-l)}ρ_{0,l}`.
 * `current_factor`: `L^{-3s}(1 + β₀)s^{1/2} ≤ 1/16` for `L ≥ 4`.
 -/
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

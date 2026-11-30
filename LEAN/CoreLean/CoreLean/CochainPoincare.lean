@@ -7,7 +7,10 @@ A `1`-cochain is given by its four components `F μ : ℕ → ℕ → ℕ → �
 the direction `μ`), its circulations by `circ`. With `κ` the sum of `F` along the path from the origin which changes
 the coordinates in the order `0, 1, 2, 3` (`kap`), `F - dκ` is a sum of circulations (`kap_step0` … `kap_step3`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

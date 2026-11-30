@@ -15,6 +15,7 @@ in turn, and Cauchy's estimate for each derivative. The estimate is taken on the
 `e^{κ₁} - 1` around the point (inside the disc of radius `e^{κ₁}`), which gives `F/(e^{κ₁} - 1)`, at
 most the core's `e^{κ₁}(e^{κ₁} - 1)^{-2}F`, and at most `e^{-(κ₁-1)}F` for `κ₁ ≥ 1`.
 -/
+import Mathlib.Analysis.Calculus.Deriv.Pi
 import CoreLean.CubeGauge
 
 open MeasureTheory Set Metric

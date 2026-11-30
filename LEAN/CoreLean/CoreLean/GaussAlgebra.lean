@@ -6,7 +6,9 @@ extension, and a linear map of `E^c` is a matrix `Q ∈ ℂ^{ι×ι}`; `Q` is sy
 positive definite. For `Q ∈ 𝒬` there is a real invertible `P` with `PᵀQP = diag(1 + id_k)`, `d_k ∈ ℝ` (simultaneous
 diagonalisation of `Re Q` and `Im Q`); hence `Q` is invertible.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Matrix.PosDef
 
 open Matrix Complex
 

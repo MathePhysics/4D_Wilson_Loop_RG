@@ -8,7 +8,11 @@
 * `delta_lower`: `|(e^{iap} - 1)/a|² ≥ 4π⁻²p²` for `|ap| ≤ π` (so `Δ(p) ≥ 4π⁻²|p|²`), and `delta0_bounds`:
   `4π⁻²p'² ≤ |e^{ip'} - 1|² ≤ p'²` for `|p'| ≤ π` (so `4π⁻²|p'|² ≤ Δ₀(p') ≤ |p'|²`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Real.Pi.Bounds
 
 open Real Complex
 

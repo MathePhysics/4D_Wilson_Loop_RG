@@ -13,6 +13,7 @@ The rest of (i) (the invariance of the domain under `W ↦ W⁻¹` and under the
 `log W⁻¹ = -log W` and `log(uWu⁻¹) = Ad_u log W`) follows from the injectivity with `e^{-iA} = (e^{iA})⁻¹`
 and `ue^{iA}u⁻¹ = e^{iAd_u A}`, `‖Ad_u A‖ = ‖A‖` (`log_inv`, `log_conj`).
 -/
+import Mathlib.LinearAlgebra.Lagrange
 import CoreLean.ChartBounds
 import CoreLean.Algebra
 import BakerCampbellHausdorff.ExpBounds

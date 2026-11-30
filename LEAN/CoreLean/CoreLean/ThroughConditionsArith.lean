@@ -5,7 +5,8 @@
   `p₀ + a_ε < q₀ + r`, the condition of `lem:chain-conditions` on `a_ε`.
 * `C_eps_ge_one`: `C_ε = 4K_th²(2C₁ + C^α₀/(fA₀) + 1) ≥ 1` for `K_th ≥ 1`, `C₁ ≥ 0`, `C^α₀/(fA₀) ≥ 0`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 
 noncomputable section
 

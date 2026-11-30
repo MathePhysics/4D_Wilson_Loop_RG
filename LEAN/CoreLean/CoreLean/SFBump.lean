@@ -8,7 +8,10 @@ in one variable, on the integers. The core uses `η(t) = cos²(πt)`; any functi
 * `tau_second`: `|τ(k + 1) - 2τ(k) + τ(k - 1)| ≤ 18c` for every `k` (the function is `C^{1,1}` across `±(h + 1)`);
 * `tau_sum`: `Σ_{|k| ≤ h}τ(k) ≥ (9/16)(h + 1)c²` (the points `|k| ≤ (h + 1)/2` alone).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

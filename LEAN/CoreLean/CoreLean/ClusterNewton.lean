@@ -4,7 +4,10 @@ BALABAN_CORE.tex (`5bbe1bc62521`): in `ℂ⟦X⟧`, `G = Π_{ρ ∈ M}(1 - ρX)`
 `S = Σ_{k ≥ 1}p_kX^k`, `p_k = Σ_{ρ ∈ M}ρ^k` (the identities of Newton). If another series `B = Σ_kb_kX^k` satisfies
 `X·G' = -(X·B')·G`, then `kb_k = p_k`, since `G` has the constant coefficient `1` and `ℂ⟦X⟧` has no zero divisors.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.RingTheory.PowerSeries.Derivative
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 open PowerSeries
 

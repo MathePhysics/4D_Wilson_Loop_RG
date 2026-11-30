@@ -8,7 +8,10 @@ finite-dimensional complex inner product space (the functions on `S` with the Hi
 * `coercive_bijective`, `coercive_inverse_bound`: an operator with `re⟨μ, Tμ⟩ ≥ c‖μ‖²`, `c > 0`, is invertible, and its
   inverse has the norm at most `1/c`; with `c = ¼γ_f` this is the last statement of the lemma, `‖T⁻¹‖ ≤ 4γ_f⁻¹`.
 -/
-import Mathlib
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Operator.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 noncomputable section
 

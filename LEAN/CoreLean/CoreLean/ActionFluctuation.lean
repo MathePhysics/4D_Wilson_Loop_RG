@@ -8,7 +8,8 @@ expansion of the action at the move by `X` (`lem:functional`), `A(e^{ia₀X}U) =
 * hence `A = A(U) + ⟨Y, J⟩ + ½⟨Y, KY⟩ + 𝖶`, `𝖶 = ½⟨Z, KZ⟩ + 𝖵_π(Y + Z)` (`action_split`), which is
   `eq:action-fluctuation` with `eq:fluctuation-potential`.
 -/
-import Mathlib
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 open scoped InnerProductSpace
 

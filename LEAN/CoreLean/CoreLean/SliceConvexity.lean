@@ -14,7 +14,13 @@ real normed space `E` (the space `𝒮` of the forms `h` with `Qh = 0`, `RD^*h =
   of the eigenvalues.
 * *The minimum*: `f'' > 0` on `[0, 1]` and `f'(0) = 0` give `f(1) > f(0)` (`strict_min`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Algebra.Ring.IsFormallyReal
 
 open Set Filter Topology Metric
 

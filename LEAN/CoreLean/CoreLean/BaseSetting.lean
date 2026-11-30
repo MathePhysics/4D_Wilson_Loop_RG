@@ -13,7 +13,8 @@
 * `cube_scaling`: `a_n ≤ La_j` turns `a_j‖B‖ ≤ 9s`, `a_j²‖∇B‖ ≤ 18s` into `a_n‖B'‖ ≤ 9Ls`, `a_n²‖∇B'‖ ≤ 18L²s`.
 * `cube_smallness`: `α + α₁ ≤ c_cube ≤ c_rs/(18L²)` gives `30NL³M_sf·0 + 18L²(α + α₁) ≤ c_rs`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Star.Real
 
 noncomputable section
 

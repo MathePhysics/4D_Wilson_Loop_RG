@@ -13,6 +13,7 @@ plaquette variables, each of which differs from `id` by at most the bound of the
 
 The plaquette hypothesis is local: only the plaquettes with all four corners in a set `R` of sites enter.
 -/
+import Mathlib.Algebra.Order.Star.Int
 import CoreLean.Lattice
 import CoreLean.ChartAverage
 import CoreLean.AxialSmallness

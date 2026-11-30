@@ -7,7 +7,8 @@
 * `step_sum`: `Σ_{s ≥ 0} L^{-16 max{s - 2, 0}}(1 + β₀)max{1, s^{1/2}} ≤ 5` for `L ≥ 3`, `1 + β₀ ≤ √2`
   (`β₀ ≤ √2 - 1`, `def:admissible`); the first three terms give `2√2 + 2 < 4.83`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

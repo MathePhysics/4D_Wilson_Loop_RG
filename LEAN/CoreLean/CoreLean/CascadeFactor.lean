@@ -4,7 +4,7 @@ function `x ↦ x(log x⁻²)^p` is increasing on `(0, e^{-p}]` (`mono_xlog`), w
 `c ĝ_l (log ĝ_l⁻²)^p` when the couplings do not increase and `γ ≤ e^{-p}`. The core argues with the derivative
 `(log x⁻²)^{p-1}(log x⁻² - 2p)`; here, with `u = log x⁻¹ ≥ p` and `t = v/u ≥ 1`, from `t^p ≤ e^{p(t-1)} ≤ e^{u(t-1)}`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 noncomputable section
 

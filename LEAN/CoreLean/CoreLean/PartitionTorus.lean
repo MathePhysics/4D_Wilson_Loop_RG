@@ -15,6 +15,10 @@ Mathlib's `toIocMod`), as in the proof of the lemma, and the `ℓ^∞`-distance 
   of the cubes centred at the corners `s(n + ½)`, `n ∈ (ℤ/Pℤ)⁴`, add up to `1` at every point;
   `card_nonzero_le`: at most `2⁴` of them do not vanish at a point.
 -/
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Algebra.Order.ToIntervalMod
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import CoreLean.PartitionUnity
 
 open Real Finset

@@ -4,6 +4,7 @@ The polymer sum as the core's sum over sequences, `eq:polymer-sum` of BALABAN_CO
 A sequence with all pairs compatible has distinct entries (`Z ≁ Z`), so it is an ordering of its set of entries, and
 each set of `m` polymers has `m!` orderings.
 -/
+import Mathlib.Data.Fintype.CardEmbedding
 import CoreLean.ClusterRecursion
 import CoreLean.ClusterDobrushin
 

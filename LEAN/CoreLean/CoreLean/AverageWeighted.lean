@@ -6,7 +6,9 @@ entries satisfy `a_c‖𝒴[c, c']Z‖ ≤ Ka_{c'}³e^{-θd(c₋, c'₋)}‖Z‖
 triangle inequality, and the function `ν` with the value `Z` at `c'` (`entry_from_weighted`); this is
 `eq:block-entries` with `K = κ_bB_♯` for the scaled form. The conjugated operator is then bounded by `local_inverse_i`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.Order.Star.Real
 
 noncomputable section
 

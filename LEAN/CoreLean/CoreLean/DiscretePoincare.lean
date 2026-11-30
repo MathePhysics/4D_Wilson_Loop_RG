@@ -14,7 +14,10 @@ matrices with the Hilbert–Schmidt norm, through `flat`). The core states the c
 * `poincare_split`, `block_ineq`: `Σ_x ‖f(x)‖² = Σ_x ‖f(x) - m‖² + nᵈ‖m‖²`, and the inequality of the step "A block",
   `Σ_x ‖f(x)‖² ≤ n²Σ_b ‖f(b₊) - f(b₋)‖² + nᵈ‖m‖²`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

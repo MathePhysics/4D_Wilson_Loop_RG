@@ -15,6 +15,7 @@ The proof is the core's. Where the core compares the layers of two points at the
 than `a_i` through `Ω_{j+2}` and `Ω_{j+1}`, the separation is applied at the index next to the coarser
 point (`far`), which gives the contradiction for every difference of scales of at least two.
 -/
+import Mathlib.Order.CompletePartialOrder
 import CoreLean.BlockLattice
 
 open Finset

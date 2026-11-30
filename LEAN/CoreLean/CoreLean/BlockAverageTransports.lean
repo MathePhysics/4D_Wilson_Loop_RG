@@ -27,6 +27,7 @@ constants `α₁^{(l)} = 2C'₃α₁L^{-(n-l)}` of the proof of `lem:average-ker
 fields are isometries, which the core derives from `lem:group-mean` (they are means of elements of `G`).
 Not formalised: that `W(y, x) ∈ G^c`.
 -/
+import Mathlib.Analysis.Complex.ExponentialBounds
 import CoreLean.Differences
 import CoreLean.OpNorm
 

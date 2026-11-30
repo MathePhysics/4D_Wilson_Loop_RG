@@ -15,7 +15,8 @@ space with an adjoint action is `(e^{ia₀H}W)(b) = e^{ia₀H(b)}W(b)`, with an 
 The hypotheses of the lemma (the moves are defined, and the averages, their transports along the chains, and the
 site factors are covariant under `k`) are the hypotheses here.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Tactic.Group
 
 noncomputable section
 

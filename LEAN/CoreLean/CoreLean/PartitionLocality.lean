@@ -11,6 +11,7 @@
 * `pu_perm`, `pu_refl`, `pu_translate`: the permutations of the coordinates, the reflections `x_μ ↦ -x_μ`, and
   the translations by the points of the grid of side `s_k`, which map every grid to itself.
 -/
+import Mathlib.Algebra.Order.Star.Int
 import CoreLean.PartitionGeometry
 
 open Real Finset

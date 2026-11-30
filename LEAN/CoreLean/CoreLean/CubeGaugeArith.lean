@@ -10,7 +10,8 @@
 * `neg_log_le`: `-log(1 - x) ≤ 2x` for `0 ≤ x ≤ ½`, hence `a_{n+1}‖X‖ ≤ 2·384√NMα'₀/L`.
 * `ad_bound`: for `δ ≤ ½`, `(1 - δ)⁻¹ ≤ 1 + 2δ` and `(1 + 2δ)² ≤ e^{4δ}`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

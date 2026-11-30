@@ -5,7 +5,8 @@
 `‖D̃(CB̃)‖ ≤ C_ul‖CB̃‖²` and `12L³C_ula₇ ≤ 1`, `‖B'‖ ≤ ½a₇ + 2L³C_ula₇² ≤ a₇` for `B' = CB̃ - hD̃(CB̃)`
 (`coordinates_B'`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 noncomputable section
 

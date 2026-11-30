@@ -3,7 +3,9 @@ The discrete Fourier transform on the torus `(ℤ/N)⁴`, for `prop:momentum-spa
 `χ_s(z) = ∏_i e(s_iz_i)`, `e = ZMod.stdAddChar`, their orthogonality, the transform `f̂(s) = Σ_z χ̄_s(z)f(z)`, its inversion
 in both directions, the Parseval identity, and the transform of a translate.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 open Complex
 

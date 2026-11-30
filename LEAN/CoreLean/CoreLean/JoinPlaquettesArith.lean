@@ -9,7 +9,8 @@
 * `b2_condition`: `b₂ = 2C_sσ ≤ 8C_sB₃a_⋆` for `σ ≤ 4B₃a_⋆`, and `C_pC_cb₂ = C₃₅σ` with `C₃₅ = 2C_pC_cC_s`.
 * `particular_case`: `MR_n ≥ L²M_c ≥ 31M_c + 2` for `M ≥ L²M_c`, `R_n ≥ 1`, `L ≥ 6`, `M_c ≥ 1`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

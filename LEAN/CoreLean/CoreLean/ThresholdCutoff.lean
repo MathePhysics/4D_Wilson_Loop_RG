@@ -8,7 +8,9 @@ The bound of the difference of the cut-off factors in the proof of `lem:threshol
 e^{(γ/2)(|A(b)|² - r'²)}`, the difference of the products over `Y` is at most the sum of the differences, and the
 second difference is at most the larger of the two products over `P`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset Real
 

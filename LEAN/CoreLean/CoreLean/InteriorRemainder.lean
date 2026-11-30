@@ -14,6 +14,7 @@ cube `{x | |x - y|_∞ ≤ R/2}` is `InQ y R` (`2|n - y|_∞ ≤ R` in the units
 * `holder_chi_lam`: `‖(χλ_κ)(n + m) - (χλ_κ)(n)‖ ≤ 6Λ_κ(|m|₁/K)^β` for all `n`, `m` (the core: `6Λ₀`).
 * `norm_rem_le`: `‖r(n)‖ ≤ a⁻¹(5Σ_κΛ_κ + 166V)` at every point.
 -/
+import Mathlib.Algebra.Order.Star.Int
 import CoreLean.InteriorCutoff
 import CoreLean.ResolventEquation
 

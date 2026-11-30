@@ -5,7 +5,9 @@
 `|∂_{t_□}𝐄|_{t_□ = 0}| ≤ r⁻¹E₀e^{-κd_j(X)}` (`far_term`, `eq:far-term`). Not formalised: the holomorphy of the
 derivative in the other variables, the bound of the disc (`prop:space-stability`(ii)), and the two special cases.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.Liouville
 
 open Complex Metric
 

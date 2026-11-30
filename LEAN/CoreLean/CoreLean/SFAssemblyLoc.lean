@@ -117,6 +117,33 @@ lemma WideDom.hwide {S : SeqDom} {ΩD : Set (Site (SequenceAverages.N0 S))} (hW 
   ⟨hW x x hx (by rw [dinf_self'']; omega),
     fun μ => hW _ x hx ((dinf_add_unit x μ).trans (by have := S.three_le_L; omega))⟩
 
+/-- **The inputs of a Dirichlet estimate at the truncated field**: `truncD Ω_D X` is regular with the same constant and
+takes values in `𝔤_ℂ`, when `Ω_1 ⊂ Ω_D⁻` and `X` is regular near `Ω_D` with values in `𝔤_ℂ`. -/
+private lemma truncD_inputs {S : SeqDom} {G : GaugeGroup N} {ΩD : Set (Site (SequenceAverages.N0 S))}
+    {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
+    (hwide : ∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) (hXr : RegFieldOn S ΩD X α₁) (hα0 : 0 ≤ α₁)
+    (hXc : ∀ μ x, X μ x ∈ G.lieC) :
+    RegField S (truncD S ΩD X) α₁ ∧ ∀ μ x, truncD S ΩD X μ x ∈ G.lieC :=
+  ⟨regField_truncD (fun x hx => (hwide x hx).1) hXr hα0, truncD_lieC hXc⟩
+
+/-- Specialize a Dirichlet estimate (`base`, an `…_sfD` theorem) at the truncated field `truncD Ω_D X`, with the
+thresholds of the base estimate; `with_constants` when the base estimate also returns four decay constants. -/
+local macro "localize_small_field " base:ident " using "
+    group:ident hClosed:ident hLie:ident hDim:ident hConnected:ident scale:ident hScale:ident
+    extra:(" with_constants")? : tactic =>
+  if extra.isSome then
+    `(tactic| (
+      obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := $base $group $hClosed $hLie $hDim $hConnected $scale $hScale
+      refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
+      obtain ⟨hreg, hlie⟩ := truncD_inputs hwide hXr hα0 hXc
+      exact hT S hS hm hR (truncD S ΩD X) α₁ hreg hα0 hαa hlie ΩD hwide))
+  else
+    `(tactic| (
+      obtain ⟨m0, hm0, a, ha, hT⟩ := $base $group $hClosed $hLie $hDim $hConnected $scale $hScale
+      refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
+      obtain ⟨hreg, hlie⟩ := truncD_inputs hwide hXr hα0 hXc
+      exact hT S hS hm hR (truncD S ΩD X) α₁ hreg hα0 hαa hlie ΩD hwide))
+
 set_option maxHeartbeats 6400000 in
 /-- `DeltaA_Gs_pos_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
 in `Ω_D` (`DeltaA_Gs_pos_sfD` at `truncD Ω_D X`). -/
@@ -127,10 +154,7 @@ theorem DeltaA_Gs_pos_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         (∀ μ x, (truncD S ΩD X) μ x ∈ G.lie) → ∀ J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), (∀ μ x, J μ x ∈ G.lie) → SequenceOperators.piF1 hG ΩD J = J → J ≠ 0 → ((pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J) J).im = 0 ∧ 0 < (pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J) J).re) ∧ (∀ μ x, GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J μ x ∈ G.lie) ∧ ((pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J) J).im = 0 ∧ 0 < (pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ) (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J) J).re) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := DeltaA_Gs_pos_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field DeltaA_Gs_pos_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `DeltaA_analyticAt_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -142,10 +166,7 @@ theorem DeltaA_analyticAt_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (A : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)), AnalyticAt ℂ (fun X' => DeltaAD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X') 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') A) (truncD S ΩD X) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := DeltaA_analyticAt_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field DeltaA_analyticAt_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `DeltaP_pos_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -157,10 +178,7 @@ theorem DeltaP_pos_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (hXr : ∀ μ x, (truncD S ΩD X) μ x ∈ G.lie) (lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ), (∀ x, lam x ∈ G.lie) → lam ≠ 0 → (SequenceOperators.pairForm0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 lam) lam).im = 0 ∧ 0 < (SequenceOperators.pairForm0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 lam) lam).re := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := DeltaP_pos_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field DeltaP_pos_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_Dbw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -172,10 +190,7 @@ theorem Gp_Dbw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ) (ν : Fin 4), hs (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x) ≤ SequenceAverages.a0 S * (2 * S.L * Real.exp (7 / 8 * (dsf0 S) * (S.L + 4)) * Cg S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Λ)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_Dbw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_Dbw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_Dstar_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -187,10 +202,7 @@ theorem Gp_Dstar_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ μ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Λ), hs (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam) x) ≤ SequenceAverages.a0 S * (Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Λ)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_Dstar_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_Dstar_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_analyticAt_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -202,10 +214,7 @@ theorem Gp_analyticAt_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (f : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)), AnalyticAt ℂ (fun X' => SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X') 1 ΩD f) (truncD S ΩD X) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_analyticAt_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_analyticAt_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_grad_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -217,10 +226,7 @@ theorem Gp_grad_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {f : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ μ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → f μ x' = 0) (hbd : ∀ μ x', hs (f μ x') ≤ Λ), hs (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (fun z => ∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (f μ) z) x) ≤ SequenceAverages.a0 S * (8 * Real.exp (7 / 8 * (dsf0 S) * (S.L + 2)) * Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Λ)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_grad_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_grad_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_gradient_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -232,10 +238,7 @@ theorem Gp_gradient_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ) (ν : Fin 4), hs (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x) ≤ SequenceAverages.a0 S * (Cg S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Λ)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_gradient_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_gradient_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_Dbw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -247,10 +250,7 @@ theorem Gp_holder_Dbw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {F : ℝ} (hF : 0 ≤ F) (hsupp : ∀ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ F) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x) ≤ SequenceAverages.a0 S * Real.sqrt N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Khb S N (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * (16 * (S.L : ℝ) ^ 4 * Csc S N) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * F))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_Dbw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_Dbw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_Dstar_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -262,10 +262,7 @@ theorem Gp_holder_Dstar_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ : ℝ} (hΓ : 0 ≤ Γ) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam) x) ≤ SequenceAverages.a0 S * Real.sqrt N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kv S N (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) β * (16 * (S.L : ℝ) ^ 3 * Csc S N) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * Γ))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_Dstar_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_Dstar_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -277,10 +274,7 @@ theorem Gp_holder_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ : ℝ} (hΓ : 0 ≤ Γ) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ)) x) ≤ Ncb S * (SequenceAverages.a0 S * Real.sqrt N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kv S N (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) β * (16 * (S.L : ℝ) ^ 3 * Csc S N) * (S.L : ℝ) ^ (S.toDomSeq).sc y * (Real.exp (7 / 8 * (dsf0 S) * (8 * (S.L : ℝ) ^ 2 + S.L + 4)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y'))) * (2 * Γ))))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_fw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_grad_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -292,10 +286,7 @@ theorem Gp_holder_grad_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {F : ℝ} (hF : 0 ≤ F) (hsupp : ∀ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ F) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x) ≤ SequenceAverages.a0 S * Real.sqrt N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kh S N (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * (16 * (S.L : ℝ) ^ 4 * Csc S N) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * F))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_grad_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_grad_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -307,10 +298,7 @@ theorem Gp_holder_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ Λm β : ℝ} (hΓ : 0 ≤ Γ) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β < 1) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam)) x) ≤ (2 + 8 * α₁ * (S.L : ℝ) ^ 2) * (N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (K2h S N (dsf0 S) α₁ β * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * (Λm + Γ))))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_second_bw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -322,10 +310,7 @@ theorem Gp_holder_second_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ Λm β : ℝ} (hΓ : 0 ≤ Γ) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β < 1) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (fun z => ∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ) z)) x) ≤ NW S * ((2 + 8 * α₁ * (S.L : ℝ) ^ 2) * (N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (K2h S N (dsf0 S) α₁ β * (Real.exp (7 / 8 * (dsf0 S) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y'))) * (Lw S α₁ Γ Λm + 2 * Γ)))))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_second_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_second_bwfw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -337,10 +322,7 @@ theorem Gp_holder_second_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ Λm β : ℝ} (hΓ : 0 ≤ Γ) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β < 1) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (fun z => ∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ) z)) x) ≤ NW S * (N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (K2h S N (dsf0 S) α₁ β * (Real.exp (7 / 8 * (dsf0 S) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y'))) * (Lw S α₁ Γ Λm + 2 * Γ))))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_second_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_second_fw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -352,10 +334,7 @@ theorem Gp_holder_second_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy' : y' ∈ detB S.toDomSeq) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Γ Λm β : ℝ} (hΓ : 0 ≤ Γ) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β < 1) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Γ) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi) (hζs : ∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi) (hζm : ∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) (ν : Fin 4), Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam)) x) ≤ N * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (K2h S N (dsf0 S) α₁ β * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * (Λm + Γ)))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_holder_second_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_holder_second_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -367,10 +346,7 @@ theorem Gp_l2_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x = 0) {lam' : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls' : ∀ μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam' μ x = 0), √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x)) ≤ SequenceAverages.a0 S * (12 * S.L * (Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh) * (Csc S N * Real.exp (2 * (dsf0 S)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, hs2 (lam x))))) ∧ √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam')) x)) ≤ 12 * S.L * (Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh) * (Csc S N * Real.exp (2 * (dsf0 S)) * √(∑ x, ∑ μ : Fin 4, hs2 (lam' μ x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_bw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -382,10 +358,7 @@ theorem Gp_l2_dual_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ κ ν x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam κ ν x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ κ : Fin 4, ∑ ν : Fin 4, Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (lam κ ν))) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (lam κ ν x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_dual_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_dual_bwfw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_fwbw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -397,10 +370,7 @@ theorem Gp_l2_dual_fwbw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ κ ν x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam κ ν x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ κ : Fin 4, ∑ ν : Fin 4, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (lam κ ν))) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (lam κ ν x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_dual_fwbw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_dual_fwbw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_fwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -412,10 +382,7 @@ theorem Gp_l2_dual_fwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ κ ν x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam κ ν x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ κ : Fin 4, ∑ ν : Fin 4, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (lam κ ν))) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (lam κ ν x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_dual_fwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_dual_fwfw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -427,10 +394,7 @@ theorem Gp_l2_dual_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ κ ν x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam κ ν x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ κ : Fin 4, ∑ ν : Fin 4, Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (lam κ ν))) x)) ≤ Hh * (K2L S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (lam κ ν x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_dual_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_dual_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_fw_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -442,10 +406,7 @@ theorem Gp_l2_fw_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam μ x = 0), √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ))) x)) ≤ 8 * (12 * S.L * (Real.exp (2 * (dsf0 S)) * (Real.exp ((dsf0 S) * (S.L + 2)) * Real.exp (-((dsf0 S) * S.dF y y'))) * Hh) * (4 * Csc S N * √(∑ x, ∑ μ : Fin 4, hs2 (lam μ x)))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_fw_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_fw_bw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -457,10 +418,7 @@ theorem Gp_l2_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam μ x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ)) x)) ≤ SequenceAverages.a0 S * (8 * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (2 * (dsf0 S)) * (Real.exp ((dsf0 S) * (S.L + 2)) * Real.exp (-((dsf0 S) * S.dF y y'))) * Hh * (4 * Csc S N * √(∑ x, ∑ μ : Fin 4, hs2 (lam μ x))))) ∧ √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ))) x)) ≤ 8 * (3 * S.L * (Real.exp (2 * (dsf0 S)) * (Real.exp ((dsf0 S) * (S.L + 2)) * Real.exp (-((dsf0 S) * S.dF y y'))) * Hh) * (4 * Csc S N * √(∑ x, ∑ μ : Fin 4, hs2 (lam μ x)))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_fw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -472,10 +430,7 @@ theorem Gp_l2_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x = 0), (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam)) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, hs2 (lam x)))) ∧ (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam)) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, hs2 (lam x)))) ∧ (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam)) x)) ≤ Hh * (K2Lb S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, hs2 (lam x)))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_second_bw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_second_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -487,10 +442,7 @@ theorem Gp_l2_second_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x = 0), √(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, hs2 (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam)) x)) ≤ Hh * (K2L S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * √(∑ x, hs2 (lam x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_second_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_second_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -502,10 +454,7 @@ theorem Gp_l2_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh) (hhs : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) (hhb : ∀ x, |h x| ≤ Hh) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls : ∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x = 0) {lam' : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} (hls' : ∀ μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam' μ x = 0), √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam x)) ≤ SequenceAverages.a0 S ^ 2 * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh * (Csc S N * Real.exp (2 * (dsf0 S)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, hs2 (lam x))))) ∧ √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x)) ≤ SequenceAverages.a0 S * (3 * S.L * (Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh) * (Csc S N * Real.exp (2 * (dsf0 S)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, hs2 (lam x))))) ∧ √(∑ x, h x ^ 2 * hs2 (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam') x)) ≤ SequenceAverages.a0 S * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh * (Csc S N * Real.exp (2 * (dsf0 S)) * √(∑ x, ∑ μ : Fin 4, hs2 (lam' μ x)))) ∧ √(∑ x, h x ^ 2 * ∑ ν : Fin 4, hs2 (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam')) x)) ≤ 3 * S.L * (Real.exp (2 * (dsf0 S)) * Real.exp (-((dsf0 S) * S.dF y y')) * Hh) * (Csc S N * Real.exp (2 * (dsf0 S)) * √(∑ x, ∑ μ : Fin 4, hs2 (lam' μ x))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_l2_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_l2_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_lap_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -517,10 +466,7 @@ theorem Gp_lap_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) (hxD : x ∈ ΩD) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ), hs (Lap (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) x) ≤ CDel S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * Λ := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_lap_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_lap_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_pos_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -532,10 +478,7 @@ theorem Gp_pos_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (hXr : ∀ μ x, (truncD S ΩD X) μ x ∈ G.lie) (lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ), (∀ x, lam x ∈ G.lie) → piD ΩD lam = lam → lam ≠ 0 → (SequenceOperators.pairForm0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) lam).im = 0 ∧ 0 < (SequenceOperators.pairForm0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam) lam).re := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_pos_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_pos_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -547,10 +490,7 @@ theorem Gp_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Gb Λm β : ℝ} (hGb : 0 ≤ Gb) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Gb) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ν : Fin 4), hs (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam)) x) ≤ 2 * Real.exp (7 / 8 * (dsf0 S) * (S.L + 4)) * (SFBHyp.C2nd S N 1 (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * (Λm + Gb)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_second_bw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_second_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -562,10 +502,7 @@ theorem Gp_second_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Gb Λm β : ℝ} (hGb : 0 ≤ Gb) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Gb) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ν : Fin 4), hs (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (fun z => ∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ) z)) x) ≤ 2 * Real.exp (7 / 8 * (dsf0 S) * (S.L + 4)) * (NW S * SFBHyp.C2nd S N 1 (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * Real.exp (7 / 8 * (dsf0 S) * (16 * (S.L : ℝ) ^ 2 + S.L)) * (Lw S α₁ Gb Λm + 2 * Gb)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_second_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_second_bwfw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_second_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -577,10 +514,7 @@ theorem Gp_second_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Gb Λm β : ℝ} (hGb : 0 ≤ Gb) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Gb) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ν : Fin 4), hs (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (fun z => ∑ μ, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) μ (lam μ) z)) x) ≤ NW S * (SFBHyp.C2nd S N 1 (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * (Real.exp (7 / 8 * (dsf0 S) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y'))) * (Lw S α₁ Gb Λm + 2 * Gb)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_second_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_second_fw_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_second_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -592,10 +526,7 @@ theorem Gp_second_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Gb Λm β : ℝ} (hGb : 0 ≤ Gb) (hΛm : 0 ≤ Λm) (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2) (hsupp : ∀ μ x', (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x' y' : ℝ) → lam μ x' = 0) (hbd : ∀ μ x', hs (lam μ x') ≤ Gb) (hmod : ∀ μ (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (lam μ a - lam μ b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) (ν : Fin 4), hs (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) lam)) x) ≤ SFBHyp.C2nd S N 1 (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ β * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * (Λm + Gb) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_second_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_second_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gp_values_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -607,10 +538,7 @@ theorem Gp_values_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' x : Site (SequenceAverages.N0 S)} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y) {lam : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ), hs (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD lam x) ≤ (SequenceAverages.a0 S) ^ 2 * (Cv S (dsf0 S) (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * (dsf0 S) * S.dF y y')) * ((S.L : ℝ) ^ (2 * (S.toDomSeq).sc y) * Λ)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gp_values_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gp_values_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_analyticAt_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -622,10 +550,7 @@ theorem Gs_analyticAt_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), AnalyticAt ℂ (fun X' => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') J) (truncD S ΩD X) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Gs_analyticAt_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_analyticAt_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_bounds_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -637,10 +562,7 @@ theorem Gs_bounds_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         (∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F Γ : ℝ}, 0 ≤ F → 0 ≤ Γ → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → √(nsq fun k => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) K) k z) ≤ SequenceAverages.a0 S ^ 2 * (Cv S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * ((S.L : ℝ) ^ (2 * (S.toDomSeq).sc y) * F + (S.L : ℝ) ^ (S.toDomSeq).sc y * Γ))) ∧ (∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F : ℝ}, 0 ≤ F → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → ∀ ν : Fin 4, √(nsq fun k => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k) z) ≤ SequenceAverages.a0 S * (Cg S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * F + 0))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_bounds_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_bounds_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -652,10 +574,7 @@ theorem Gs_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ ν k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K ν k x = 0) → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → (√(∑ x, h x ^ 2 * nsq fun k => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k x) ≤ SequenceAverages.a0 S ^ 2 * (8 * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (2 * (dsf1 S N)) * (Real.exp ((dsf1 S N) * (S.L + 2)) * Real.exp (-((dsf1 S N) * S.dF y y'))) * Hh * (4 * CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * √(∑ x, ∑ ν : Fin 4, nsq fun k => K ν k x))))) ∧ (√(∑ x, h x ^ 2 * ∑ μ : Fin 4, nsq fun k => Dfw 1 (cfgX (truncD S ΩD X)) μ (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k) x) ≤ SequenceAverages.a0 S ^ 2 * (8 * (3 * S.L * (Real.exp (2 * (dsf1 S N)) * (Real.exp ((dsf1 S N) * (S.L + 2)) * Real.exp (-((dsf1 S N) * S.dF y y'))) * Hh) * (4 * CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * √(∑ x, ∑ ν : Fin 4, nsq fun k => K ν k x))))) ∧ (√(∑ x, h x ^ 2 * ∑ μ : Fin 4, nsq fun k => Dbw 1 (cfgX (truncD S ΩD X)) μ (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k) x) ≤ SequenceAverages.a0 S ^ 2 * (8 * (12 * S.L * (Real.exp (2 * (dsf1 S N)) * (Real.exp ((dsf1 S N) * (S.L + 2)) * Real.exp (-((dsf1 S N) * S.dF y y'))) * Hh) * (4 * CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * √(∑ x, ∑ ν : Fin 4, nsq fun k => K ν k x))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_fw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_Dbw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -667,10 +586,7 @@ theorem Gs_holder_Dbw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F : ℝ}, 0 ≤ F → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k0) x) ≤ SequenceAverages.a0 S * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Khb S N (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (16 * (S.L : ℝ) ^ 4 * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * F)))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_Dbw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_Dbw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -682,10 +598,7 @@ theorem Gs_holder_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ : ℝ}, 0 ≤ Γ → (∀ ν k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K ν k x = 0) → (∀ ν x, nsq (fun k => K ν k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → ∀ (k0 : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k0 x) ≤ Ncb S * (SequenceAverages.a0 S ^ 2 * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kv S N (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) β * (16 * (S.L : ℝ) ^ 3 * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)))) * (S.L : ℝ) ^ (S.toDomSeq).sc y * (Real.exp (7 / 8 * (dsf1 S N) * (8 * (S.L : ℝ) ^ 2 + S.L + 4)) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y'))) * (2 * Γ))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_fw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -697,10 +610,7 @@ theorem Gs_holder_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm : ℝ}, 0 ≤ Γ → 0 ≤ Λm → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (0 + DsU S (truncD S ΩD X) K) k0) x) ≤ SequenceAverages.a0 S * ((2 + 8 * α₁ * (S.L : ℝ) ^ 2) * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Real.sqrt N * (K2g S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * (Λm + Γ)))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_second_bw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -712,10 +622,7 @@ theorem Gs_holder_second_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm : ℝ}, 0 ≤ Γ → 0 ≤ Λm → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k0) x) ≤ NW S * (SequenceAverages.a0 S * ((2 + 8 * α₁ * (S.L : ℝ) ^ 2) * ((((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Real.sqrt N * (K2g S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (Real.exp (7 / 8 * (dsf1 S N) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y'))) * (Lw S α₁ Γ Λm + 2 * Γ)))))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_second_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_second_bwfw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -727,10 +634,7 @@ theorem Gs_holder_second_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm : ℝ}, 0 ≤ Γ → 0 ≤ Λm → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k0) x) ≤ NW S * (SequenceAverages.a0 S * ((((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Real.sqrt N * (K2g S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (Real.exp (7 / 8 * (dsf1 S N) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y'))) * (Lw S α₁ Γ Λm + 2 * Γ))))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_second_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_second_fw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -742,10 +646,7 @@ theorem Gs_holder_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         (∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F : ℝ}, 0 ≤ F → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k0) x) ≤ SequenceAverages.a0 S * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kh S N (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (16 * (S.L : ℝ) ^ 4 * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * F))))) ∧ (∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ : ℝ}, 0 ≤ Γ → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → ∀ (k0 : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (0 + DsU S (truncD S ΩD X) K) k0 x) ≤ SequenceAverages.a0 S ^ 2 * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Kv S N (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) β * (16 * (S.L : ℝ) ^ 3 * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)))) * (S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * Γ)))) ∧ (∀ {y y' : Site (SequenceAverages.N0 S)}, y' ∈ detB S.toDomSeq → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm : ℝ}, 0 ≤ Γ → 0 ≤ Λm → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → ∀ {β : ℝ}, 0 < β → β < 1 → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ (k0 ν : Fin 4), ∀ (ζ : Site (SequenceAverages.N0 S) → ℝ) {Zβ Zi : ℝ}, 0 ≤ Zβ → 0 ≤ Zi → (∀ x, (S.L : ℝ) ^ (S.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) → (∀ x, |ζ x| ≤ Zi) → (∀ x x', (d1 x x' : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y → |ζ x - ζ x'| ≤ Zβ * ((d1 x x' : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β) → Transports.holderNorm S.L S.k SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (0 + DsU S (truncD S ΩD X) K) k0) x) ≤ SequenceAverages.a0 S * (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ (S.toDomSeq).sc y) ^ β * ((Zβ + Zi) * (Real.sqrt N * (K2g S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * (Λm + Γ)))))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_holder_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_holder_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_interchange_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -757,10 +658,7 @@ theorem Gs_interchange_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         (∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F : ℝ}, 0 ≤ F → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → ∀ ν : Fin 4, √(nsq fun k => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k) z) ≤ SequenceAverages.a0 S * (2 * S.L * Real.exp (7 / 8 * (dsf1 S N) * (S.L + 4)) * Cg S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * F))) ∧ (∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ : ℝ}, 0 ≤ Γ → (∀ ν k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K ν k x = 0) → (∀ ν x, nsq (fun k => K ν k x) ≤ Γ ^ 2) → √(nsq fun k => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ x => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) x) k z) ≤ SequenceAverages.a0 S ^ 2 * (8 * Real.exp (7 / 8 * (dsf1 S N) * (S.L + 2)) * Cv S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Γ))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_interchange_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_interchange_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -772,10 +670,7 @@ theorem Gs_l2_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → J k x = 0) → (∀ μ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K μ k x = 0) → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → √(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dbw 1 (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) K) k) x) ≤ SequenceAverages.a0 S ^ 2 * (12 * S.L * (Real.exp (2 * (dsf1 S N)) * Real.exp (-((dsf1 S N) * S.dF y y')) * Hh) * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * Real.exp (2 * (dsf1 S N)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, nsq fun k => J k x) + √(∑ x, ∑ μ : Fin 4, nsq fun k => K μ k x)))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_bw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -787,10 +682,7 @@ theorem Gs_l2_dual_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → ∀ {K : Fin 4 → Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ κ ν μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K κ ν μ x = 0) → √(∑ x, h x ^ 2 * nsq fun μ => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ => ∑ κ : Fin 4, ∑ ν : Fin 4, Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (K κ ν μ))) μ x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun μ => K κ ν μ x)) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_dual_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_dual_bwfw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_fwbw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -802,10 +694,7 @@ theorem Gs_l2_dual_fwbw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → ∀ {K : Fin 4 → Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ κ ν μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K κ ν μ x = 0) → √(∑ x, h x ^ 2 * nsq fun μ => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ => ∑ κ : Fin 4, ∑ ν : Fin 4, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (K κ ν μ))) μ x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun μ => K κ ν μ x)) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_dual_fwbw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_dual_fwbw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_fwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -817,10 +706,7 @@ theorem Gs_l2_dual_fwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → ∀ {K : Fin 4 → Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ κ ν μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K κ ν μ x = 0) → √(∑ x, h x ^ 2 * nsq fun μ => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ => ∑ κ : Fin 4, ∑ ν : Fin 4, Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (K κ ν μ))) μ x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun μ => K κ ν μ x)) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_dual_fwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_dual_fwfw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -832,10 +718,7 @@ theorem Gs_l2_dual_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → ∀ {K : Fin 4 → Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ κ ν μ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K κ ν μ x = 0) → √(∑ x, h x ^ 2 * nsq fun μ => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ => ∑ κ : Fin 4, ∑ ν : Fin 4, Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (K κ ν μ))) μ x) ≤ Hh * (K2L S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun μ => K κ ν μ x)) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_dual_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_dual_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -847,10 +730,7 @@ theorem Gs_l2_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → J k x = 0) → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun k => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k)) x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, nsq fun k => J k x))) ∧ (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun k => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k)) x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, nsq fun k => J k x))) ∧ (√(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun k => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k)) x) ≤ Hh * (K2Lb S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, nsq fun k => J k x))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_second_bw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_second_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -862,10 +742,7 @@ theorem Gs_l2_second_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → J k x = 0) → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → √(∑ x, h x ^ 2 * ∑ κ : Fin 4, ∑ ν : Fin 4, nsq fun k => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) κ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k)) x) ≤ Hh * (K2L S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * √(∑ x, nsq fun k => J k x)) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_second_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_second_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -877,10 +754,7 @@ theorem Gs_l2_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)}, (∀ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → J k x = 0) → (∀ μ k x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y') y' → K μ k x = 0) → ∀ {h : Site (SequenceAverages.N0 S) → ℝ} {Hh : ℝ}, 0 ≤ Hh → (∀ x, x ∉ Blk S.toDomSeq ((S.toDomSeq).sc y) y → h x = 0) → (∀ x, |h x| ≤ Hh) → √(∑ x, h x ^ 2 * nsq fun k => GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) K) k x) ≤ SequenceAverages.a0 S ^ 2 * ((S.L : ℝ) ^ (S.toDomSeq).sc y * Real.exp (2 * (dsf1 S N)) * Real.exp (-((dsf1 S N) * S.dF y y')) * Hh * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * Real.exp (2 * (dsf1 S N)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, nsq fun k => J k x) + √(∑ x, ∑ μ : Fin 4, nsq fun k => K μ k x)))) ∧ √(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw 1 (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) K) k) x) ≤ SequenceAverages.a0 S ^ 2 * (3 * S.L * (Real.exp (2 * (dsf1 S N)) * Real.exp (-((dsf1 S N) * S.dF y y')) * Hh) * (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) * Real.exp (2 * (dsf1 S N)) * ((S.L : ℝ) ^ (S.toDomSeq).sc y' * √(∑ x, nsq fun k => J k x) + √(∑ x, ∑ μ : Fin 4, nsq fun k => K μ k x)))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_l2_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_l2_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_lap_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -892,10 +766,7 @@ theorem Gs_lap_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → z ∈ ΩDm S ΩD → ∀ {J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {F : ℝ}, 0 ≤ F → (∀ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → J k x = 0) → (∀ x, nsq (fun k => J k x) ≤ F ^ 2) → √(nsq fun k => Lap (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (J + DsU S (truncD S ΩD X) 0) k) z) ≤ CDel S (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N)) + 81 * CZ N * α₁ * (S.L : ℝ) ^ 4 + 6912 * N * (S.L : ℝ) ^ 2) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) * (F + ((S.L : ℝ) ^ (S.toDomSeq).sc y)⁻¹ * 0) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_lap_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_lap_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_second_bw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -907,10 +778,7 @@ theorem Gs_second_bw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm β : ℝ}, 0 ≤ Γ → 0 ≤ Λm → 0 < β → β ≤ 1 / 2 → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ ν : Fin 4, √(nsq fun k => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (0 + DsU S (truncD S ΩD X) K) k) z) ≤ 2 * Real.exp (7 / 8 * (dsf1 S N) * (S.L + 4)) * (SequenceAverages.a0 S * (SFBHyp.C2nd S N 4 (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (Λm + Γ))) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_second_bw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_second_bw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_second_bwfw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -922,10 +790,7 @@ theorem Gs_second_bwfw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm β : ℝ}, 0 ≤ Γ → 0 ≤ Λm → 0 < β → β ≤ 1 / 2 → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ ν : Fin 4, √(nsq fun k => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k) z) ≤ 2 * Real.exp (7 / 8 * (dsf1 S N) * (S.L + 4)) * (NW S * (SequenceAverages.a0 S * (SFBHyp.C2nd S N 4 (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * Real.exp (7 / 8 * (dsf1 S N) * (16 * (S.L : ℝ) ^ 2 + S.L)) * (Lw S α₁ Γ Λm + 2 * Γ)))) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y')) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_second_bwfw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_second_bwfw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Gs_second_fw_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -937,10 +802,7 @@ theorem Gs_second_fw_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ {y y' z : Site (SequenceAverages.N0 S)}, y ∈ detB S.toDomSeq → y' ∈ detB S.toDomSeq → z ∈ Blk S.toDomSeq ((S.toDomSeq).sc y) y → ∀ {K : Fin 4 → Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)} {Γ Λm β : ℝ}, 0 ≤ Γ → 0 ≤ Λm → 0 < β → β ≤ 1 / 2 → (∀ μ k x, (S.L : ℝ) ^ (S.toDomSeq).sc y' ≤ (dinf x y' : ℝ) → K μ k x = 0) → (∀ μ x, nsq (fun k => K μ k x) ≤ Γ ^ 2) → (∀ μ k (a b : Site (SequenceAverages.N0 S)), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq).sc y' → hs (K μ k a - K μ k b) ≤ Λm * ((d1 a b : ℝ) / (S.L : ℝ) ^ (S.toDomSeq).sc y') ^ β) → ∀ ν : Fin 4, √(nsq fun k => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (GsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') (fun μ z => ∑ ν, Dfw 1 (cfgX (truncD S ΩD X)) ν (K ν μ) z) k) z) ≤ NW S * (SequenceAverages.a0 S * (SFBHyp.C2nd S N 4 (dsf1 S N) (CsV S N (dsf0 S) α₁ (cDec S N (dsf0 S) α₁ (etaW S N KoW CW' α₁) Cₜ Koₜ (dsf1 S N))) (864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8) α₁ β * (Real.exp (7 / 8 * (dsf1 S N) * (16 * (S.L : ℝ) ^ 2 + S.L)) * Real.exp (-(7 / 8 * (dsf1 S N) * S.dF y y'))) * (Lw S α₁ Γ Λm + 2 * Γ))) := by
-  obtain ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, hT⟩ := Gs_second_fw_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, KoW, CW', Koₜ, Cₜ, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Gs_second_fw_sfD using G hGc hG hN hconn L hL with_constants
 
 set_option maxHeartbeats 6400000 in
 /-- `Mop_pos_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -952,10 +814,7 @@ theorem Mop_pos_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (hXr : ∀ μ x, (truncD S ΩD X) μ x ∈ G.lie) (μ : SequenceIndex.BPt S → Matrix (Fin N) (Fin N) ℂ), (∀ b, μ b ∈ G.lie) → piB S hG ΩD μ = μ → μ ≠ 0 → (SequenceIndex.pairB S N (Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) μ) μ).im = 0 ∧ 0 < (SequenceIndex.pairB S N (Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) μ) μ).re := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Mop_pos_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Mop_pos_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `PR_analyticAt_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -967,10 +826,7 @@ theorem PR_analyticAt_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         (∀ (μ : SequenceIndex.BPt S → (Matrix (Fin N) (Fin N) ℂ)) b, AnalyticAt ℂ (fun X' => CompressedInverse.cinv (piB S hG ΩD) (Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X') 1 ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X')) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X'))) μ b) (truncD S ΩD X)) ∧ (∀ (f : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)) z, AnalyticAt ℂ (fun X' => PsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X') 1 ΩD f z) (truncD S ΩD X)) ∧ (∀ (f : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)) z, AnalyticAt ℂ (fun X' => RsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX X') 1 ΩD f z) (truncD S ΩD X)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := PR_analyticAt_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field PR_analyticAt_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Ps_Dstar_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -982,10 +838,7 @@ theorem Ps_Dstar_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (ν : Fin 4) (h : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) (x : Site (SequenceAverages.N0 S)), hs (PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) h) x) ≤ (SequenceAverages.a0 S)⁻¹ * (ScalarHyp.CPg S N (dsf0 S) α₁ * ∑ x', ((S.L : ℝ) ^ (S.toDomSeq).sc (bc S.toDomSeq x'))⁻¹ * ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc (bc S.toDomSeq x')))⁻¹ * Real.exp (-(7 / 32 * thetaB S N (dsf0 S) * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * ∑ ν : Fin 4, hs (h ν x')) ∧ hs (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) h)) x) ≤ ((SequenceAverages.a0 S) ^ 2)⁻¹ * (ScalarHyp.CPg S N (dsf0 S) α₁ * ((S.L : ℝ) ^ (S.toDomSeq).sc (bc S.toDomSeq x))⁻¹ * ∑ x', ((S.L : ℝ) ^ (S.toDomSeq).sc (bc S.toDomSeq x'))⁻¹ * ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc (bc S.toDomSeq x')))⁻¹ * Real.exp (-(7 / 32 * thetaB S N (dsf0 S) * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * ∑ μ : Fin 4, hs (h μ x')) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Ps_Dstar_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Ps_Dstar_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Ps_gradient_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -997,10 +850,7 @@ theorem Ps_gradient_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (ν : Fin 4) (f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) (x : Site (SequenceAverages.N0 S)), hs (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX (truncD S ΩD X)) ν (PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD f) x) ≤ (SequenceAverages.a0 S)⁻¹ * (ScalarHyp.CPg S N (dsf0 S) α₁ * ((S.L : ℝ) ^ (S.toDomSeq).sc (bc S.toDomSeq x))⁻¹ * ∑ x', ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc (bc S.toDomSeq x')))⁻¹ * Real.exp (-(7 / 32 * thetaB S N (dsf0 S) * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * hs (f x')) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Ps_gradient_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Ps_gradient_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `Ps_kernel_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1012,10 +862,7 @@ theorem Ps_kernel_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) (x : Site (SequenceAverages.N0 S)), hs (PsD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD f x) ≤ CPk S N (dsf0 S) * ∑ x', ((S.L : ℝ) ^ (4 * (S.toDomSeq).sc (bc S.toDomSeq x')))⁻¹ * Real.exp (-(7 / 32 * thetaB S N (dsf0 S) * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * hs (f x') := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := Ps_kernel_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field Ps_kernel_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `TU_pos_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1027,10 +874,7 @@ theorem TU_pos_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         IsUnit (ckern (SequenceOperators.piF1 hG ΩD) (TUD S hG (truncD S ΩD X) (Wf S (cfgX (truncD S ΩD X))) ΩD (QOpc S (truncD S ΩD X)))) ∧ ((∀ μ x, (truncD S ΩD X) μ x ∈ G.lie) → ∀ J : Fin 4 → Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), (∀ μ x, J μ x ∈ G.lie) → J ≠ 0 → (pair1V S J (TUD S hG (truncD S ΩD X) (Wf S (cfgX (truncD S ΩD X))) ΩD (QOpc S (truncD S ΩD X)) J)).im = 0 ∧ 0 < (pair1V S J (TUD S hG (truncD S ΩD X) (Wf S (cfgX (truncD S ΩD X))) ΩD (QOpc S (truncD S ΩD X)) J)).re) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := TU_pos_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field TU_pos_sfD using G hGc hG hN hconn L hL
 
 open scoped Classical in
 set_option maxHeartbeats 6400000 in
@@ -1043,10 +887,7 @@ theorem blockInv_kernel_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         ∀ (b b' : SequenceIndex.BPt S) (Z : Matrix (Fin N) (Fin N) ℂ), hs (CompressedInverse.cinv (piB S hG ΩD) (CompressedInverse.Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)))) (Pi.single b' Z) b) ≤ ((SequenceAverages.a0 S) ^ 4)⁻¹ * ((((S.L : ℝ) ^ (4 * (S.toDomSeq).sc (ptOfBP S b))) : ℝ)⁻¹ * (2 / ((9 / 32) ^ 4 / (864 + 4 * N)) ^ 2 * Real.exp (-(min (1 / 64 * (dsf0 S)) (min (1 / 4 * (dsf0 S) / 2) (((9 / 32) ^ 4 / (864 + 4 * N)) ^ 2 * (1 / 4 * (dsf0 S)) / (6 * (kappaB S N (dsf0 S) + 1) * ((S.toContSeq).c1 (1 / 2) (1 / 8 * (dsf0 S)) + 1))))) * S.dF (ptOfBP S b) (ptOfBP S b')) * hs Z)) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := blockInv_kernel_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field blockInv_kernel_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `ops_exist_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1058,10 +899,7 @@ theorem ops_exist_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
         (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) →
         RegFieldOn S ΩD X α₁ → 0 ≤ α₁ → α₁ ≤ a → (∀ μ x, X μ x ∈ G.lieC) →
         IsUnit (ckern (SequenceOperators.piF0 hG ΩD) (SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1)) ∧ IsUnit (CompressedInverse.ckern (piB S hG ΩD) (Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X))))) ∧ IsUnit (ckern (SequenceOperators.piF1 hG ΩD) (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX (truncD S ΩD X)) 1 ΩD (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
-  obtain ⟨m0, hm0, a, ha, hT⟩ := ops_exist_sfD G hGc hG hN hconn L hL
-  refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ ΩD hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S ΩD X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc) ΩD hwide
+  localize_small_field ops_exist_sfD using G hGc hG hN hconn L hL
 
 set_option maxHeartbeats 6400000 in
 /-- `cov0_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1075,8 +913,9 @@ theorem cov0_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
         ∀ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (huG : ∀ x, u x ∈ G.complexified) (hu : ∀ x (Z : (Matrix (Fin N) (Fin N) ℂ)), ‖Ad (u x) Z‖ ≤ 2 * ‖Z‖) (aa : ℝ) (ΩD : Set (Site (SequenceAverages.N0 S))), (∀ lam : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD (fun z => Ad (u z) (lam z)) = fun x => Ad (u x) (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD lam x)) ∧ (∀ lam : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), PsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD (fun z => Ad (u z) (lam z)) = fun x => Ad (u x) (PsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD lam x)) ∧ (∀ lam : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ), RsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD (fun z => Ad (u z) (lam z)) = fun x => Ad (u x) (RsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD lam x)) ∧ (∀ μ : SequenceIndex.BPt S → (Matrix (Fin N) (Fin N) ℂ), blockInvD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD (fun y => Ad (SFCov.uB S u y) (μ y)) = fun y => Ad (SFCov.uB S u y) (blockInvD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD μ y)) := by
   obtain ⟨m0, hm0, a, ha, hT⟩ := cov0_sfD G hGc hG hN hconn L hL
   refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ Ωt hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S Ωt X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc)
+  -- the truncation domain `Ω_t`; the operator arguments pass through
+  obtain ⟨hreg, hlie⟩ := truncD_inputs hwide hXr hα0 hXc
+  exact hT S hS hm hR (truncD S Ωt X) α₁ hreg hα0 hαa hlie
 
 set_option maxHeartbeats 6400000 in
 /-- `cov1_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1090,8 +929,9 @@ theorem cov1_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
         ∀ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (huG : ∀ x, u x ∈ G.complexified) (hu : ∀ x (Z : (Matrix (Fin N) (Fin N) ℂ)), ‖Ad (u x) Z‖ ≤ 2 * ‖Z‖) (aa : ℝ) (ΩD : Set (Site (SequenceAverages.N0 S))) (ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0), (∀ A : Form1 N (SequenceAverages.N0 S), GsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD ha (AdF1 u A) = AdF1 u (GsD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD ha A)) ∧ DeltaAD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD ha * SFCov.AdL1 S u = SFCov.AdL1 S u * DeltaAD S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD ha := by
   obtain ⟨m0, hm0, a, ha, hT⟩ := cov1_sfD G hGc hG hN hconn L hL
   refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ Ωt hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S Ωt X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc)
+  -- the truncation domain `Ω_t`; the operator arguments pass through
+  obtain ⟨hreg, hlie⟩ := truncD_inputs hwide hXr hα0 hXc
+  exact hT S hS hm hR (truncD S Ωt X) α₁ hreg hα0 hαa hlie
 
 set_option maxHeartbeats 6400000 in
 /-- `cov2_dir` at a small field for a domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`, with the field given on the bonds with an end
@@ -1105,8 +945,9 @@ theorem cov2_sfL [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
         ∀ (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (huG : ∀ x, u x ∈ G.complexified) (hu : ∀ x (Z : (Matrix (Fin N) (Fin N) ℂ)), ‖Ad (u x) Z‖ ≤ 2 * ‖Z‖) (aa : ℝ) (ΩD : Set (Site (SequenceAverages.N0 S))), SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa * SFCov.AdL0 S u = SFCov.AdL0 S u * SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ∧ CompressedInverse.Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u) aa ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u)) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) ((cfgX (truncD S Ωt X)).gauge u)) * SFCov.AdLB S u = SFCov.AdLB S u * CompressedInverse.Mop (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X)) aa ΩD) (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X))) (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : (Matrix (Fin N) (Fin N) ℂ))) (cfgX (truncD S Ωt X))) := by
   obtain ⟨m0, hm0, a, ha, hT⟩ := cov2_sfD G hGc hG hN hconn L hL
   refine ⟨m0, hm0, a, ha, fun S hS hm hR X α₁ Ωt hwide hXr hα0 hαa hXc => ?_⟩
-  exact hT S hS hm hR (truncD S Ωt X) α₁ (regField_truncD (fun x hx => (hwide x hx).1) hXr hα0) hα0 hαa
-    (truncD_lieC hXc)
+  -- the truncation domain `Ω_t`; the operator arguments pass through
+  obtain ⟨hreg, hlie⟩ := truncD_inputs hwide hXr hα0 hXc
+  exact hT S hS hm hR (truncD S Ωt X) α₁ hreg hα0 hαa hlie
 
 end SFBounds
 end CoreLean

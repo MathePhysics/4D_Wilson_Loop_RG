@@ -5,6 +5,8 @@ The Gaussian integral of `lem:complex-gaussian`(i) of BALABAN_CORE.tex (`9c56d45
 `PᵀQP = diag(1 + id_k)` (`normal_form`) the substitution `A = PB` turns the integral into a product of one-dimensional
 Gaussian integrals (`integral_cexp_neg_sum_mul_add`).
 -/
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import CoreLean.GaussAlgebra
 
 open Matrix Complex MeasureTheory Real

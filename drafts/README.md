@@ -85,11 +85,11 @@ The supporting triage records from rounds 20–49, the [rounds 50–51 triage](W
 - [Coarse-loop comparison](WILSON_V4_COARSE_LOOP_INSERT_DRAFT_2026_10_23.tex).
 - [Two-loop section](WILSON_V4_TWO_LOOPS_SECTION_DRAFT.tex).
 
-These inserts have been incorporated into the current [V4 manuscript](../Continuum%20Limit%20Manuscripts/WILSON_FIRST_RG_STEP_V4.tex). [V5](../Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex) remains under construction.
+These inserts were incorporated into the [archived V4 manuscript](../Previous%20Versions/WILSON_FIRST_RG_STEP_V4.tex). [V5](../Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex) remains under construction.
 
 ## Earlier first-step drafts
 
-These deprecated drafts record the development underlying the first-step construction and use earlier manuscript versions and line numbers. V4 is the current reference for the first-step results.
+These deprecated drafts record the development underlying the first-step construction and use earlier manuscript versions and line numbers. The [continuum-limit manuscript](../WILSON_LOOPS_CONTINUUM_LIMIT.pdf) gives the current first-step results.
 
 - [Stage 1: construction](V2_STAGE1_CONSTRUCTION_DRAFT_2026_10_17.md).
 - [Stage 2: background estimates](V2_STAGE2_BACKGROUND_ESTIMATES_DRAFT_2026_10_17.md).

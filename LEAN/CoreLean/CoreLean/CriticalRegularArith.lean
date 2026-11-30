@@ -15,7 +15,8 @@
   `ε ≥ Bε₁`. The proof in the core says "each of them is at most ε₀", which fails when `B_lcε₁ > ε₀`; the bound by
   `max{B_lcε₁, ε₀} ≤ c_lc` is what the iteration needs.
 -/
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

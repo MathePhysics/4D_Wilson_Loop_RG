@@ -5,7 +5,9 @@
   constant of the averages `2L²B₃ε' ≤ ε_⋆`.
 * `boundary_distance`: `20M_ca_{n+1} + a_n ≤ 21M_ca_{n+1}` for `a_n ≤ a_{n+1}`, `M_c ≥ 1`, and `a_n < 2a_{n+1}`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

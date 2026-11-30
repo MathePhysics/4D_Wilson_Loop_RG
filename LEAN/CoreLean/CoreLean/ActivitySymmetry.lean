@@ -9,7 +9,11 @@
 * (ii), the bound of the cut-offs: `1 - χ_b ≤ 1[‖A(b)‖ ≥ ½𝗍(h)] ≤ e^{½γ₂(|A(b)|² - r₀²)}` for `r₀ = ½𝗍₀ ≤ ½𝗍(h)`,
   `χ_b ≥ 0`, `χ_b = 1` below `½𝗍(h)`, and `‖A(b)‖ ≤ |A(b)|` (`cutoff_bound`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.MeasureTheory.Group.Integral
 
 open MeasureTheory
 

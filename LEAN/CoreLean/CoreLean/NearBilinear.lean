@@ -11,6 +11,7 @@ With `P_{f,g}(z) = Σ_y f(y)g(y + z)`, the backward difference `∂_κ` of `Vani
   `|g'(y + z)| ≤ b₁ + b₂1[|z|₁ ≥ R]` for `y` in the support, `|Σ_z F(z)P_{f',g'}(z)| ≤ C_KNaΣ_z e^{-δ|z|₁}(b₁ + b₂1[|z|₁ ≥ R])`.
 With `lem:vanishing-moments` (`iterate_difference`, `m = 4`) this is the core's bound of `T`.
 -/
+import Mathlib.Analysis.InnerProductSpace.Basic
 import CoreLean.VanishingMoments
 
 open Finset

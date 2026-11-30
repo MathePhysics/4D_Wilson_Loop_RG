@@ -9,7 +9,9 @@
   `Σ_{c'}e^{-(θ/2)d(c₋, c'₋)} ≤ c₁` give `ϖ(c)a_c³‖(𝒴⁻¹ν)(c)‖ ≤ B_bc₁‖ϖν‖_{∞,(-1)}`, the bound
   `‖ϖ𝒴⁻¹ν‖_{∞,(-3)} ≤ C_inv‖ϖν‖_{∞,(-1)}` of (ii).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Complex.Schwarz
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 open Complex Metric Set
 

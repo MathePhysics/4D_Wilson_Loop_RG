@@ -6,7 +6,11 @@
 * `units_shift`: the bounds of the index `j - 1` in the units of `j`: `B₃ε₁(a₀/a_{j-1})² ≤ L³B₃ε₁(a₀/a_j)²` and
   `B₃ε₁a_{j-1}⁻³ = L³B₃ε₁a_j⁻³`, for `a_j = La_{j-1}`, `L ≥ 1`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 
 noncomputable section
 

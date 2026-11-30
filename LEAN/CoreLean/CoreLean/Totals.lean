@@ -4,7 +4,9 @@
 here): exchanging the sums, `Σ_{j=1}^n Σ_{i=j}^n q^{i-j}a_i ≤ (1 - q)⁻¹Σ_{i=1}^n a_i` (`double_sum_le`), and
 `|𝐄_n| ≤ E₁(1 - L^{-β'})⁻¹Σ_{i=1}^n#Γ_i` (`totals_E`), the first bound of `eq:totals`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Basic.Real.Basic
 
 open Finset
 

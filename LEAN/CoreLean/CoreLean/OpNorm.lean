@@ -2,6 +2,9 @@
 `lem:norms` (i)–(ii) of BALABAN_CORE.tex: the inequalities between the normalised Hilbert–Schmidt
 norm `|X|` and the operator norm `‖X‖` with respect to the Euclidean norm of `ℂ^N`.
 -/
+import Mathlib.RingTheory.HopfAlgebra.Basic
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
 import CoreLean.Norms
 
 open Matrix Complex

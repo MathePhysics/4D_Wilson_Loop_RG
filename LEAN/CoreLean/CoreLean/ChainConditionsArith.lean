@@ -7,7 +7,8 @@
   `a ∈ {p₀ + a_ε - q₀, 0, q₁ - q₀}` (all `< r` by `eq:chain-exponents` and `p₀ + a_ε < q₀ + r`) this is the statement
   that `e(x)x^{-r}(1 + log x)^{1/2}` tends to zero, apart from the term `ω_h/ρ_{0,n}`.
 -/
-import Mathlib
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 open Filter Topology Asymptotics
 

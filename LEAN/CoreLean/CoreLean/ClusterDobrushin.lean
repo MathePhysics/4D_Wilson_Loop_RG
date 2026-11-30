@@ -6,7 +6,11 @@ of incompatibility `≁` with `Z ≁ Z`, the polymer sum is `Ξ_Λ(z) = Σ_SΠ_{
 `Ξ_Λ = Ξ_{Λ∖Z} + z(Z)Ξ_{Λ∖N[Z]}`, `N[Z]` the polymers `≁ Z`. Under the condition `Σ_{Z' ≁ Z}w(Z')e^{a(Z')} ≤ a(Z)`
 (`eq:kotecky-preiss`) and `|z| ≤ w`, `Ξ_Λ(z) ≠ 0` and `|Ξ_{Λ∖Z}(z)| ≤ e^{c(Z)}|Ξ_Λ(z)|` with `c = we^a`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 open Finset
 

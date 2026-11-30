@@ -17,6 +17,7 @@
   and `g(x_n) = h(x_n)v_n(x_n)⁻¹` with `‖(1/i) Log v_n(x_n)‖ ≤ C'_2 a_n‖A‖`, `a_n ≤ a_j`; then
   `‖g(x_n) - 1‖ ≤ C_gm a_j‖A‖` with `C_gm = 2^{16} + 4C'_2`, for `2^{14}a_j‖A‖ ≤ 1` and `C'_2a_j‖A‖ ≤ 1/2`.
 -/
+import Mathlib.Algebra.Ring.IsFormallyReal
 import CoreLean.ChartLocal
 
 open NormedSpace Metric Filter

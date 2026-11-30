@@ -7,6 +7,7 @@ The scalar product is carried by the flattening `flat : M_N(ℂ) ≃ ℂ^{N×N}`
 a positive multiple of the scalar product has the same orthogonal projections, and
 `‖flat X‖ = √N |X|` (`norm_flat`).
 -/
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import CoreLean.Algebra
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic

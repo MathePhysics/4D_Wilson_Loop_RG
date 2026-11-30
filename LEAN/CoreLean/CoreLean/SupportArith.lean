@@ -9,7 +9,8 @@
 * `set_N_high`: `L(20 + 5R₁)M₁ < RM₁` for `R ≥ R₂` (the case `j ≥ 2`).
 * `product_N`: `RM₁ ≥ R₂M₁ ≥ 6LR₁M₁` when `R₂ ≥ 6LR₁`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 
 noncomputable section
 

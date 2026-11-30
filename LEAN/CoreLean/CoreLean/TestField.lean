@@ -6,7 +6,9 @@ the test field are `Qf = ν + 𝓔₀(I - 𝓔₁)ν`, and (`test_field_ii`)
 `⟨μ̂, μ̂ + 𝓔₀(I - 𝓔̌₁)μ̂⟩ ≥ 𝗆/2`, `‖(I - 𝓔̌₁)μ̂‖ ≤ (1 + C₁)‖μ̂‖`, `‖μ̂ + 𝓔₀(I - 𝓔̌₁)μ̂‖ ≤ (3/2)‖μ̂‖`, the three bounds of
 `eq:test-field`. The identity `(I + 𝓔₀ + 𝓔₁)(I - 𝓔₁) = I + 𝓔₀(I - 𝓔₁)` is `averages_of_test_field`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Operator.Basic
 
 open scoped InnerProductSpace
 

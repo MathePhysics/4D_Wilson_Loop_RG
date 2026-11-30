@@ -6,7 +6,9 @@ with `Q G_c Q^*` invertible there, the operator `H₀ = G_cQ^*(QG_cQ^*)⁻¹` is
 `DifferentiableOn.inverse` (Mathlib) and the holomorphy of compositions. The series `G_c = Σ_n(GΔ^{(2)})^nG` is
 `LandauNeumann.lean` (`series_right_inverse`, `series_left_inverse`, `series_bound`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 noncomputable section
 

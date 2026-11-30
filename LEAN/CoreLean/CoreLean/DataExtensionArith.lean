@@ -9,7 +9,7 @@
 * `average_constant`: `C'₃·2LC_axL²ε₁ ≤ C₁ε₁` with `C₁ = 4LC'₃C_axL²`, and `(π/2)LC_axL²ε₁ < c'₄` from
   `πLC_axL²ε₁ < c'₄`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 noncomputable section
 

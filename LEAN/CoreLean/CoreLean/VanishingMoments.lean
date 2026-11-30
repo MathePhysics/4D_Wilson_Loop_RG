@@ -8,7 +8,15 @@ The proof is the core's. The operator `S_k` sums out the coordinate `k` and puts
 `G_k(z) = Σ_{w ≤ z_k} g_k(z[k ↦ w])` has `∂_kG_k = g_k`, the decay of `g_k`, and moments vanishing to one order less
 (summation by parts against `s(t) - s(t + 1) = t^a`, `s = -B_{a+1}/(a + 1)` with the Bernoulli polynomial).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.NumberTheory.BernoulliPolynomials
+import Mathlib.Topology.Separation.CompletelyRegular
 
 open Real
 

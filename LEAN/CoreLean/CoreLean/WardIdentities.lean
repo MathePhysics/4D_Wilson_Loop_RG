@@ -11,6 +11,7 @@ statements which use the triviality of the centre are proved for fields with val
 triviality of the centre enters as `𝔤^c = [𝔤^c, 𝔤^c]` (`Perfect`), which is what the core's proof of (ii)
 uses: a linear form on `𝔤^c` which vanishes on the commutators `[λ, B]` vanishes.
 -/
+import Mathlib.Analysis.Analytic.IteratedFDeriv
 import CoreLean.WardTaylor
 import CoreLean.WardPolar
 

@@ -14,6 +14,7 @@ which is the core's "compact, hence closed"; with it every theorem of the formal
 `G.LieInput` holds without that assumption. The rest of `lem:lie-algebra` is derived from `LieInput` in
 `Algebra.lean` (`commutator_mem_lieC`, `conjTranspose_mem_lieC`, `lie_inter_I_lie`).
 -/
+import Mathlib.Analysis.Complex.ExponentialBounds
 import CoreLean.Algebra
 import CoreLean.ProductExp
 

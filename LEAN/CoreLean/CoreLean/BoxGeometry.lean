@@ -17,7 +17,6 @@ bond between two blocks; the only positive bond of `T^{(j)}` with both ends in `
 bond never runs from `B^j(c'₊)` to `B^j(c'₋)`. With these, `axial_straight` gives `eq:axial-straight`
 with only `lem:axial-smallness` (for `c̃` and the field `V₀` of the proof) as a hypothesis.
 -/
-import Mathlib
 import CoreLean.AxialStraight
 
 noncomputable section

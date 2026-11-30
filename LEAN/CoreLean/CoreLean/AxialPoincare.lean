@@ -7,7 +7,10 @@ The proof is the core's: `B(x, μ)` is the sum of `∂B` over the strips `S_b` o
 in each coordinate `ν < μ`, the bonds of the direction `ν` of the strips being bonds of the tree); Cauchy–Schwarz gives
 `B(b)² ≤ 3ℓΣ_{p ∈ S_b}(∂B)(p)²`; and a plaquette lies in at most `ℓ³` strips.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

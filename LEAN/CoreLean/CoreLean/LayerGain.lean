@@ -5,7 +5,8 @@ distance `d ≥ 27M_c(k - 1)` (`lem:distance`(ii)), `δ₂/2 ≥ 2δ_⋆`, and `
 from the unit `a_j` to `a_m = L^ka_j`, `L^{3k}e^{-(δ₂/2)d} ≤ L⁸(L^{-k})⁵e^{-δ_⋆d}` (`layer_gain`), which is the factor
 `L⁸(a_j/a_m)⁵` of `eq:layer-gain`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 noncomputable section
 

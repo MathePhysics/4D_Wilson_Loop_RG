@@ -7,7 +7,8 @@
   considered): `(h²u)(x + e)` transported minus `(h²u)(x)` is `h²(x + e)(Tu(x + e) - u(x)) + (h²(x + e) - h²(x))u(x)`,
   so its norm is at most `‖Tu(x + e) - u(x)‖ + |Δh²|‖u(x)‖` for `0 ≤ h² ≤ 1`.
 -/
-import Mathlib
+import Mathlib.Tactic.Positivity
+import Mathlib.Analysis.Normed.Operator.Basic
 
 noncomputable section
 

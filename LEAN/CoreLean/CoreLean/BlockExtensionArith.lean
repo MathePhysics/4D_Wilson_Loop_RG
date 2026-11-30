@@ -6,7 +6,10 @@
   `C_E = 16(2 + C_χ)L²` ((b)).
 * `cube_admissible`: `(L + L²)α₁^♭ ≤ 2L²α₁^♭ < c_cube` for `L ≥ 1` and `2L²α₁^♭ < c_cube`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 noncomputable section
 

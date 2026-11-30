@@ -4,6 +4,9 @@ Holomorphy of parametric Gaussian integrals, for `lem:complex-gaussian` of BALAB
 `J(Q, v) = ∫e^{-½⟨A, QA⟩ - ⟨A, v⟩}Φ(A)dA` is holomorphic on `U` (differentiation under the integral, dominated by a
 product of one-dimensional Gaussians). The matrices `Q` are taken as functions `ι → ι → ℂ`, with the supremum norm.
 -/
+import Mathlib.RingTheory.HopfAlgebra.Basic
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
+import Mathlib.Algebra.Order.Star.Real
 import CoreLean.GaussIntegral
 
 open Matrix Complex MeasureTheory Real

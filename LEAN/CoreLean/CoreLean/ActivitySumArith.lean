@@ -8,7 +8,7 @@
   `κ₂ = 2^9(6 log 2 + 2)`, `κ ≥ 10κ₂` gives `κ/5 - 2^9 - 1 ≥ 2^9(6 log 2 + 1)` (`domain_rate`).
 * The count of the bonds: `L⁴#(Z)` cubes, `2M⁴` sites each, four bonds per site: `N_Z ≤ 8(LM)⁴#(Z)` (`bond_count`).
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 open Finset
 

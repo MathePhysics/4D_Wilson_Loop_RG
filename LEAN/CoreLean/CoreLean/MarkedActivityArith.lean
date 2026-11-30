@@ -8,7 +8,7 @@
 * The bound: `‖𝖧‖ ≤ ‖𝒳‖e^{L⁴#(D') + 11κm_D}e^We^{-τd'}` with `W ≤ #(D') + d'` is `eq:marked-activity-bound`,
   `‖𝒳‖e^{(L⁴ + 1)#(D')}e^{11κm_D}e^{-9κd'/10}` (`marked_bound`).
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 noncomputable section
 

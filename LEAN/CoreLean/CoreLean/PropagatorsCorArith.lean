@@ -3,7 +3,8 @@
 `a_w = min{c_sf, c''₄/(√NL²)}/(40L³)` with `c_sf = min{1/(32L), a_sf/(18L²)}` is at most `1/(32L)`, at most
 `c''₄/(30√NL⁵)`, and at most `a_sf` (`aw_bounds`); and `M₁ ≥ LR₀M₀ ≥ LR_sfM_sf ≥ 21` (`M1_bound`).
 -/
-import Mathlib
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Tactic.Positivity
 
 noncomputable section
 

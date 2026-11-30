@@ -9,7 +9,8 @@ bijection of `𝔘(ε₀) ∩ 𝔙(V)` onto `𝔘(ε₀) ∩ 𝔙(V^u)` (`bijOn`
 and criticality (`critical_smul`), and for `u` fixing the data (`𝒢_𝐁`) the critical and minimal configurations
 form unions of orbits (`orbits`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Basic.Real.Basic
 
 noncomputable section
 

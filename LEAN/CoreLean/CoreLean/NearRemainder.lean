@@ -8,7 +8,12 @@ by `E` on these discs (in the core: `σ ↦ f(τ + σ)` on `|σ| ≤ r = α₃/�
 `|f^{(5)}(τ)| ≤ 5! r^{-5}E` with `∫_0^1(1 - τ)^4 dτ = 1/5`. With `r = α₃/‖B‖_∞` the bound is `E(‖B‖_∞/α₃)^5`, the
 second line of `eq:near-taylor`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.Calculus.Taylor
 
 open Set Filter Topology Metric
 

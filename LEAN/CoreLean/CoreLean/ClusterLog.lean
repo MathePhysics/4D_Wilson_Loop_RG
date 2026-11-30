@@ -5,6 +5,9 @@ BALABAN_CORE.tex (`5bbe1bc62521`). If `P ∈ ℂ[X]` has `P(0) = 1`, no zero in 
 `Σ_kb_kt^k = -log|P(t)|`. Proof: `P = Π_ρ(1 - ρX)` over the inverses `ρ` of its roots, `|ρ| ≤ 1`; Newton's identities
 give `kb_k = Σ_ρρ^k`; and `Σ_k(ρt)^k/k = -log(1 - ρt)` with the real part `-log|1 - ρt|`.
 -/
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.SimpleRing.Principal
 import CoreLean.ClusterNewton
 
 open Polynomial

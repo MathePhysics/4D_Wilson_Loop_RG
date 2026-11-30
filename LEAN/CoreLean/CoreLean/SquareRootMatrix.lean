@@ -5,6 +5,7 @@ for a positive definite real matrix `Γ` with the spectral decomposition `Γ = U
 identity `inv_sqrt_integral` in each eigenvalue: `(x + Γ)⁻¹ = U diag((x + γ)⁻¹) U^*` (`resolvent_diag`), and the
 entries of `U diag(f) U^*` are `Σ_k U_{ik}f_kU_{jk}`, so that the integral passes through the finite sum.
 -/
+import Mathlib.Analysis.Matrix.PosDef
 import CoreLean.SquareRootIntegral
 
 open MeasureTheory Set Matrix

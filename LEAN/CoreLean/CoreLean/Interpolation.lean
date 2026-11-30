@@ -7,7 +7,9 @@ functions `f_t`, `t ∈ [0, 1]`, are measurable and bounded uniformly in `t`, an
 `t` (within `[0, 1]`) with a derivative bounded uniformly in `t`. The measurability of the
 derivative is not assumed; it is derived from that of the `f_t`.
 -/
-import Mathlib
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 open MeasureTheory Set Filter Topology
 
@@ -15,52 +17,29 @@ namespace CoreLean
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- The derivative within `[0, 1]` of a family of measurable functions is measurable: it is the
-pointwise limit of measurable difference quotients. -/
+/-- The derivative within `[0, 1]` of a family of measurable functions is the pointwise limit of
+measurable difference quotients. -/
 lemma measurable_derivWithin_family (f f' : ℝ → α → ℝ) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1)
     (hmeas : ∀ s ∈ Icc (0 : ℝ) 1, Measurable (f s))
     (hderiv : ∀ x, HasDerivWithinAt (fun s => f s x) (f' t x) (Icc 0 1) t) :
     Measurable (f' t) := by
-  -- a sequence `s_n → t` in `[0, 1] \ {t}`
-  obtain ⟨s, hs_mem, hs_ne, hs_lim⟩ : ∃ s : ℕ → ℝ, (∀ n, s n ∈ Icc (0 : ℝ) 1) ∧
-      (∀ n, s n ≠ t) ∧ Tendsto s atTop (𝓝 t) := by
-    by_cases h1 : t < 1
-    · refine ⟨fun n => t + (1 - t) / (n + 2), fun n => ⟨?_, ?_⟩, fun n => ?_, ?_⟩
-      · have : 0 ≤ (1 - t) / ((n : ℝ) + 2) := div_nonneg (by linarith) (by positivity)
-        linarith [ht.1]
-      · have h2 : (1 - t) / ((n : ℝ) + 2) ≤ 1 - t := div_le_self (by linarith) (by linarith)
-        linarith
-      · have : 0 < (1 - t) / ((n : ℝ) + 2) := div_pos (by linarith) (by positivity)
-        linarith
-      · have h0 : Tendsto (fun n : ℕ => (1 - t) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-          apply Tendsto.div_atTop tendsto_const_nhds
-          exact tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
-        simpa using (tendsto_const_nhds (x := t)).add h0
-    · have ht1 : t = 1 := le_antisymm ht.2 (not_lt.mp h1)
-      subst ht1
-      refine ⟨fun n => 1 - 1 / (n + 2), fun n => ⟨?_, ?_⟩, fun n => ?_, ?_⟩
-      · have : 1 / ((n : ℝ) + 2) ≤ 1 := by
-          rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
-        linarith
-      · have : 0 ≤ 1 / ((n : ℝ) + 2) := by positivity
-        linarith
-      · have : 0 < 1 / ((n : ℝ) + 2) := by positivity
-        linarith
-      · have h0 : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-          apply Tendsto.div_atTop tendsto_const_nhds
-          exact tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
-        simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub h0
-  have hs_within : Tendsto s atTop (𝓝[Icc 0 1 \ {t}] t) :=
-    tendsto_nhdsWithin_iff.mpr ⟨hs_lim, Eventually.of_forall fun n => ⟨hs_mem n, hs_ne n⟩⟩
-  refine measurable_of_tendsto_metrizable (f := fun n x => (s n - t)⁻¹ * (f (s n) x - f t x))
-    (fun n => ?_) ?_
-  · exact measurable_const.mul ((hmeas _ (hs_mem n)).sub (hmeas t ht))
+  classical
+  have : NeBot (𝓝[Icc 0 1 \ {t}] t) :=
+    accPt_principal_iff_nhdsWithin.mp (uniqueDiffOn_Icc_zero_one t ht).accPt
+  -- Extend the quotients by zero outside the interval to use the punctured neighbourhood filter.
+  let quotient (s : ℝ) (x : α) := if s ∈ Icc 0 1 then slope (fun y => f y x) t s else 0
+  refine measurable_of_tendsto_metrizable' (𝓝[Icc 0 1 \ {t}] t) (f := quotient) ?_ ?_
+  · intro s
+    by_cases hs : s ∈ Icc (0 : ℝ) 1
+    · simp only [quotient, ite_eq_left hs, slope_def_field]
+      exact ((hmeas s hs).sub (hmeas t ht)).div measurable_const
+    · simp only [quotient, ite_eq_right hs]
+      exact measurable_const
   · rw [tendsto_pi_nhds]
     intro x
-    have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp (hderiv x)).comp hs_within
-    refine hslope.congr fun i => ?_
-    simp only [Function.comp_apply, slope_def_field]
-    ring
+    refine (hasDerivWithinAt_iff_tendsto_slope.mp (hderiv x)).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    simp only [quotient, ite_eq_left hs.1]
 
 /-- `lem:interpolation`, `eq:interpolation`:
 `log ∫ e^{f_1} dμ - log ∫ e^{f_0} dμ = ∫_0^1 ⟨∂_t f_t⟩_t dt` with

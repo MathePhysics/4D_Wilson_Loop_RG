@@ -18,6 +18,7 @@ The family `𝒟_i` (`InD`): the cubes of side `2s_i` centred at a corner `s_i(n
 * `covering`: `N ≥ 1` at the points within `2η` of the Dirichlet domain.
 * `pu_sum`, `pu_mem`, `pu_support`: (i).
 -/
+import Mathlib.Order.CompletePartialOrder
 import CoreLean.PartitionTorus
 
 open Real Finset

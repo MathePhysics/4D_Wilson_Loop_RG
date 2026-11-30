@@ -12,6 +12,7 @@ and second differences of `1/N` where `N ≥ 1` (`F_lip`, `F_second`).
 * `pu_second`: `|h_□(x + u + v) - h_□(x + u) - h_□(x + v) + h_□(x)| ≤ C η²/s_j²` for `x ∈ Ω_D` and
   `‖u‖_∞, ‖v‖_∞ ≤ η` (the second differences of the lemma, divided by `η²`, are at most `C/s_j²`).
 -/
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import CoreLean.PartitionGeometry
 
 open Real Finset

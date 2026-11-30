@@ -9,7 +9,8 @@
   two factors), `κ_r ≥ 0`, `κ = Σ_{r ≤ R}κ_r ≤ 1/256` and `C_Πκ ≤ log 2`, every `K_r`, `r ≤ R`, is at most `2κ ≤ 1/128`
   (`several_factors`), through `K_r ≤ (Σ_{s ≤ r}κ_s)Π_{t ≤ r}(1 + C_Πκ_t) ≤ e^{C_Πκ}κ`.
 -/
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Positivity
 
 open Finset
 

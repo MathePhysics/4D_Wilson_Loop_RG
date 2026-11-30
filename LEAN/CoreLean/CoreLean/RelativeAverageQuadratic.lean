@@ -11,6 +11,7 @@ symmetric bilinear map `C^{(l)}_2` is at most a constant times `‖X‖‖Y‖` 
 * The bilinear bound of one step is `ParamDeriv.second_deriv_bound` applied to `C(𝐔^{(l)}; ·)`, which is at most
   `C₂‖X‖²` by `relative_average_box`.
 -/
+import Mathlib.Algebra.CharP.Pi
 import CoreLean.RelativeAverageKernels
 import CoreLean.ParamDeriv
 import CoreLean.RelativeAverageBackground

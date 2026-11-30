@@ -118,6 +118,34 @@ theorem S_level [NeZero N] (hM3 : 3 ≤ S.mM) (u : Site (SequenceAverages.N0 S) 
   refine Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left ?_ hδ))
   exact dF_cube_ge hM hR hme heM hq (le_refl 0 |>.trans (by norm_num)) y z
 
+section Lin
+
+variable {n : ℕ} [NeZero n]
+
+/-- `D_{𝐔,ρ}` as a linear map whose application is `Dfw 1 U ρ` by definition. -/
+def DfwM (U : Config N n) (ρ : Fin 4) : Module.End ℂ (Site n → Mat) where
+  toFun := Dfw 1 U ρ
+  map_add' v w := by funext x; simp only [Dfw, Pi.add_apply, Ad_add, inv_one, one_smul]; abel
+  map_smul' c v := by funext x; simp only [Dfw, Pi.smul_apply, Ad_smul, inv_one, one_smul, RingHom.id_apply, smul_sub]
+
+/-- `D^*_{𝐔,ρ}` as a linear map. -/
+def DbwM (U : Config N n) (ρ : Fin 4) : Module.End ℂ (Site n → Mat) where
+  toFun := Dbw 1 U ρ
+  map_add' v w := by funext x; simp only [Dbw, Pi.add_apply, Ad_add, inv_one, one_smul]; abel
+  map_smul' c v := by funext x; simp only [Dbw, Pi.smul_apply, Ad_smul, inv_one, one_smul, RingHom.id_apply, smul_sub]
+
+/-- `Δ_𝐔` as a linear map. -/
+def LapM (U : Config N n) : Module.End ℂ (Site n → Mat) where
+  toFun := Lap 1 U
+  map_add' v w := by
+    show Lap 1 U (v + w) = Lap 1 U v + Lap 1 U w
+    rw [Lap_eq, Lap_eq, Lap_eq, map_add]
+  map_smul' c v := by
+    show Lap 1 U (c • v) = c • Lap 1 U v
+    rw [Lap_eq, Lap_eq, map_smul]
+
+end Lin
+
 /-- The factor `F = h_□G'_□h_□` of the cube `□` at the configuration `𝐔` (the local sequence of `□`, `r = 0`). -/
 abbrev FU [NeZero N] (U : Config N (SequenceAverages.N0 S)) : Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) :=
   FL (cubeT hM hR hq hme heM) U (Wf (cubeT hM hR hq hme heM) U) (cubeD (S := S) hM hR hq hme heM) (hW S hM hR q)
@@ -209,6 +237,7 @@ theorem units_i_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.
   set h := hW S hM hR q
   set m1 := mh1 hM hR (q := q) C1
   set m2 := mh2 hM hR (q := q) C1 C2
+  set FV : Module.End ℂ (Site (SequenceAverages.N0 S) → Mat) := FL T V (Wf T V) ΩD h
   have hcn := CoreLean.WalkLocal.consts_nonneg (N := N) H
   have hδ := H.hδ0
   have hh1 : ∀ z, |h z| ≤ 1 := hW_abs_le hM hR hq
@@ -227,12 +256,15 @@ theorem units_i_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.
   have hK1 : 0 ≤ Cu1 T N δ α₁ m1 ((S.toDomSeq).sc y) := by
     have := hcn.1; have := hcn.2; unfold Cu1; positivity
   have hCD : 0 ≤ CDel T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) := by
-    have hyQ : y ∈ detB S.toDomSeq := (Finset.mem_filter.1 hy).1
-    have := H.lap (y := bc T.toDomSeq x) (y' := bc T.toDomSeq x) (bc_mem_detB T x) (bc_mem_detB T x)
-      (mem_blk_bc T x) hxD le_rfl (lam := 0) (fun _ _ => rfl) (fun _ => by rw [RegularAverages.hs_zero'])
+    have hl := H.lap (SFBounds.bc_mem_detB T x) (SFBounds.bc_mem_detB T x) (SFBounds.mem_blk_bc T x) hxD
+      zero_le_one (lam := 0) (fun _ _ => rfl) (fun _ => by simp [hs, hs2, ntr])
     have h0 := hs_nonneg (Lap 1 V (Gp' T.toDomSeq V (Wf T V) ΩD 0) x)
     have hE := Real.exp_pos (-(7 / 8 * δ * T.dF (bc T.toDomSeq x) (bc T.toDomSeq x)))
-    nlinarith [this]
+    by_contra hneg
+    push_neg at hneg
+    have : CDel T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) *
+        Real.exp (-(7 / 8 * δ * T.dF (bc T.toDomSeq x) (bc T.toDomSeq x))) < 0 := mul_neg_of_neg_of_pos hneg hE
+    linarith
   have hK2 : 0 ≤ Cu2 T N δ α₁ m1 m2 ((S.toDomSeq).sc y) := by
     have := hcn.1; have := hcn.2; unfold Cu2; positivity
   -- the values which enter
@@ -242,94 +274,70 @@ theorem units_i_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.
     ⟨z, SFBounds.dinf_add_unit' S z ρ, hz⟩
   have hnearM : ∀ z, h z ≠ 0 → ∃ w, Blocks.dinf (z - unit _ ρ) w ≤ 1 ∧ h w ≠ 0 := fun z hz =>
     ⟨z, by have := SFBounds.dinf_add_unit' S (z - unit _ ρ) ρ; rwa [sub_add_cancel, Blocks.dinf_comm] at this, hz⟩
-  have hlocF : ∀ l l' : Site (SequenceAverages.N0 S) → Mat, (∀ z, h z ≠ 0 → l z = l' z) →
-      FL T V (Wf T V) ΩD h l = FL T V (Wf T V) ΩD h l' := fun l l' hll => by
-    rw [FL_apply, FL_apply]
-    congr 2
-    funext z
-    by_cases hz : h z = 0
-    · simp only [hmul, hz, Complex.ofReal_zero, zero_smul]
-    · simp only [hmul, hll z hz]
+  have hlocF : ∀ l l' : Site (SequenceAverages.N0 S) → Mat, (∀ z, h z ≠ 0 → l z = l' z) → FV l = FV l' :=
+    fun l l' hll => by
+      have hm : hmul h l = hmul h l' := by
+        funext z
+        by_cases hz : h z = 0
+        · simp only [hmul, hz, Complex.ofReal_zero, zero_smul]
+        · simp only [hmul, hll z hz]
+      exact congrArg (fun w => hmul h (Gp' T.toDomSeq V (Wf T V) ΩD w)) hm
   have hgauge := fun (l : Site (SequenceAverages.N0 S) → Mat) =>
     units_i_gauge (T := T) ΩD U V u hu hGp hbond h hhD hxD l ρ
-  -- the bounds in the frame
-  have hone := fun (yT z : Site (SequenceAverages.N0 S)) (hyT : yT ∈ detB T.toDomSeq)
-      (hz : z ∈ detB T.toDomSeq) (hxT : x ∈ Blk T.toDomSeq (T.toDomSeq.sc yT) yT)
+  have hone := fun (z : Site (SequenceAverages.N0 S)) (hyT : y ∈ detB T.toDomSeq)
+      (hz : z ∈ detB T.toDomSeq) (hxT : x ∈ Blk T.toDomSeq (T.toDomSeq.sc y) y)
       (l : Site (SequenceAverages.N0 S) → Mat) (Λ : ℝ) (hΛ : 0 ≤ Λ)
       (hs' : ∀ x', x' ∉ Blk T.toDomSeq (T.toDomSeq.sc z) z → l x' = 0) (hb' : ∀ x', hs (l x') ≤ Λ) =>
     units_i_one H h hh1 hm1 hyT hz hxT hΛ hs' hb' ρ
-  have hdF : ∀ (yT z : Site (SequenceAverages.N0 S)) (Λ : ℝ), T.toDomSeq.sc yT = S.toDomSeq.sc y →
-      Cu1 T N δ α₁ m1 (T.toDomSeq.sc yT) * Real.exp (-(7 / 8 * δ * T.dF yT z)) * Λ =
-        Cu1 T N δ α₁ m1 ((S.toDomSeq).sc y) * (Real.exp (-(7 / 8 * δ * T.dF yT z)) * Λ) := fun yT z Λ hsc => by
-    rw [hsc]; ring
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- `D_{𝐔,ρ}F`
-    have := S_level hM hR hq hme heM hM3 u hu (DfwL T U ρ ∘ₗ FU hM hR hq hme heM U) (DfwL T V ρ ∘ₗ FL T V (Wf T V) ΩD h)
-      hK1 hδ' hy hx (fun μ' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, DfwL_apply]; exact (hgauge μ').1)
-      (fun l l' hll => by
-        simp only [LinearMap.coe_comp, Function.comp_apply]
-        rw [hlocF l l' fun z hz => hll z (hnear0 z hz)])
+    exact S_level hM hR hq hme heM hM3 u hu (DfwM U ρ ∘ₗ FU hM hR hq hme heM U) (DfwM V ρ ∘ₗ FV)
+      hK1 hδ' hy hx (fun μ' => (hgauge μ').1)
+      (fun l l' hll => congrArg (fun w => Dfw 1 V ρ w x) (hlocF l l' fun z hz => hll z (hnear0 z hz)))
       (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, DfwL_apply]
-        rw [← hdF y z Λ hsc]; exact (hone y z hyT hz hxT l Λ hΛ hs' hb').1) μ ν hν0 hν
-    simpa only [LinearMap.coe_comp, Function.comp_apply, DfwL_apply] using this
-  · -- `D^*_{𝐔,ρ}F`
-    have := S_level hM hR hq hme heM hM3 u hu (DbwL T U ρ ∘ₗ FU hM hR hq hme heM U) (DbwL T V ρ ∘ₗ FL T V (Wf T V) ΩD h)
-      hK1 hδ' hy hx (fun μ' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, DbwL_apply]; exact (hgauge μ').2.1)
-      (fun l l' hll => by
-        simp only [LinearMap.coe_comp, Function.comp_apply]
-        rw [hlocF l l' fun z hz => hll z (hnear0 z hz)])
-      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, DbwL_apply]
-        rw [← hdF y z Λ hsc]; exact (hone y z hyT hz hxT l Λ hΛ hs' hb').2.1) μ ν hν0 hν
-    simpa only [LinearMap.coe_comp, Function.comp_apply, DbwL_apply] using this
-  · -- `FD_{𝐔,ρ}`
-    have eU : ∀ l : Site (SequenceAverages.N0 S) → Mat, DfwL T U ρ l = Dfw 1 U ρ l := fun l => by
-      funext z; exact DfwL_apply T U ρ l z
-    have eV : ∀ l : Site (SequenceAverages.N0 S) → Mat, DfwL T V ρ l = Dfw 1 V ρ l := fun l => by
-      funext z; exact DfwL_apply T V ρ l z
-    have := S_level hM hR hq hme heM hM3 u hu (FU hM hR hq hme heM U ∘ₗ DfwL T U ρ) (FL T V (Wf T V) ΩD h ∘ₗ DfwL T V ρ)
-      hK1 hδ' hy hx (fun μ' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eU, eV]; exact (hgauge μ').2.2.1)
-      (fun l l' hll => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eV]
-        rw [hlocF (Dfw 1 V ρ l) (Dfw 1 V ρ l') fun z hz => by
-          simp only [Dfw, hll z (hnear0 z hz), hll (z + unit _ ρ) (hnearP z hz)]])
-      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eV]
-        rw [← hdF y z Λ hsc]; exact (hone y z hyT hz hxT l Λ hΛ hs' hb').2.2.1) μ ν hν0 hν
-    simpa only [LinearMap.coe_comp, Function.comp_apply, eU] using this
-  · -- `FD^*_{𝐔,ρ}`
-    have eU : ∀ l : Site (SequenceAverages.N0 S) → Mat, DbwL T U ρ l = Dbw 1 U ρ l := fun l => by
-      funext z; exact DbwL_apply T U ρ l z
-    have eV : ∀ l : Site (SequenceAverages.N0 S) → Mat, DbwL T V ρ l = Dbw 1 V ρ l := fun l => by
-      funext z; exact DbwL_apply T V ρ l z
-    have := S_level hM hR hq hme heM hM3 u hu (FU hM hR hq hme heM U ∘ₗ DbwL T U ρ) (FL T V (Wf T V) ΩD h ∘ₗ DbwL T V ρ)
-      hK1 hδ' hy hx (fun μ' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eU, eV]; exact (hgauge μ').2.2.2.1)
-      (fun l l' hll => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eV]
-        rw [hlocF (Dbw 1 V ρ l) (Dbw 1 V ρ l') fun z hz => by
-          simp only [Dbw, hll z (hnear0 z hz), hll (z - unit _ ρ) (hnearM z hz)]])
-      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, eV]
-        rw [← hdF y z Λ hsc]; exact (hone y z hyT hz hxT l Λ hΛ hs' hb').2.2.2) μ ν hν0 hν
-    simpa only [LinearMap.coe_comp, Function.comp_apply, eU] using this
-  · -- `Δ_𝐔F`
-    have := S_level hM hR hq hme heM hM3 u hu (LapL T U ∘ₗ FU hM hR hq hme heM U) (LapL T V ∘ₗ FL T V (Wf T V) ΩD h)
-      hK2 hδ' hy hx (fun μ' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, LapL_apply]; exact (hgauge μ').2.2.2.2)
-      (fun l l' hll => by
-        simp only [LinearMap.coe_comp, Function.comp_apply]
-        rw [hlocF l l' fun z hz => hll z (hnear0 z hz)])
-      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
-        simp only [LinearMap.coe_comp, Function.comp_apply, LapL_apply]
-        have h1 := units_i_lap H h hh1 hyT hz hxT hxD (fun μ' => hm1 μ' x) hm2 hΛ hs' hb'
+        have h1 : hs ((DfwM V ρ ∘ₗ FV) l x) ≤ Cu1 T N δ α₁ m1 (T.toDomSeq.sc y) *
+            Real.exp (-(7 / 8 * δ * T.dF y z)) * Λ := (hone z hyT hz hxT l Λ hΛ hs' hb').1
         rw [hsc] at h1
-        linarith) μ ν hν0 hν
-    simpa only [LinearMap.coe_comp, Function.comp_apply, LapL_apply] using this
+        exact h1.trans (le_of_eq (mul_assoc _ _ _))) μ ν hν0 hν
+  · -- `D^*_{𝐔,ρ}F`
+    exact S_level hM hR hq hme heM hM3 u hu (DbwM U ρ ∘ₗ FU hM hR hq hme heM U) (DbwM V ρ ∘ₗ FV)
+      hK1 hδ' hy hx (fun μ' => (hgauge μ').2.1)
+      (fun l l' hll => congrArg (fun w => Dbw 1 V ρ w x) (hlocF l l' fun z hz => hll z (hnear0 z hz)))
+      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
+        have h1 : hs ((DbwM V ρ ∘ₗ FV) l x) ≤ Cu1 T N δ α₁ m1 (T.toDomSeq.sc y) *
+            Real.exp (-(7 / 8 * δ * T.dF y z)) * Λ := (hone z hyT hz hxT l Λ hΛ hs' hb').2.1
+        rw [hsc] at h1
+        exact h1.trans (le_of_eq (mul_assoc _ _ _))) μ ν hν0 hν
+  · -- `FD_{𝐔,ρ}`
+    exact S_level hM hR hq hme heM hM3 u hu (FU hM hR hq hme heM U ∘ₗ DfwM U ρ) (FV ∘ₗ DfwM V ρ)
+      hK1 hδ' hy hx (fun μ' => (hgauge μ').2.2.1)
+      (fun l l' hll => congrFun (hlocF (Dfw 1 V ρ l) (Dfw 1 V ρ l') fun z hz => by
+        simp only [Dfw, hll z (hnear0 z hz), hll (z + unit _ ρ) (hnearP z hz)]) x)
+      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
+        have h1 : hs ((FV ∘ₗ DfwM V ρ) l x) ≤ Cu1 T N δ α₁ m1 (T.toDomSeq.sc y) *
+            Real.exp (-(7 / 8 * δ * T.dF y z)) * Λ := (hone z hyT hz hxT l Λ hΛ hs' hb').2.2.1
+        rw [hsc] at h1
+        exact h1.trans (le_of_eq (mul_assoc _ _ _))) μ ν hν0 hν
+  · -- `FD^*_{𝐔,ρ}`
+    exact S_level hM hR hq hme heM hM3 u hu (FU hM hR hq hme heM U ∘ₗ DbwM U ρ) (FV ∘ₗ DbwM V ρ)
+      hK1 hδ' hy hx (fun μ' => (hgauge μ').2.2.2.1)
+      (fun l l' hll => congrFun (hlocF (Dbw 1 V ρ l) (Dbw 1 V ρ l') fun z hz => by
+        simp only [Dbw, hll z (hnear0 z hz), hll (z - unit _ ρ) (hnearM z hz)]) x)
+      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
+        have h1 : hs ((FV ∘ₗ DbwM V ρ) l x) ≤ Cu1 T N δ α₁ m1 (T.toDomSeq.sc y) *
+            Real.exp (-(7 / 8 * δ * T.dF y z)) * Λ := (hone z hyT hz hxT l Λ hΛ hs' hb').2.2.2
+        rw [hsc] at h1
+        exact h1.trans (le_of_eq (mul_assoc _ _ _))) μ ν hν0 hν
+  · -- `Δ_𝐔F`
+    exact S_level hM hR hq hme heM hM3 u hu (LapM U ∘ₗ FU hM hR hq hme heM U) (LapM V ∘ₗ FV)
+      hK2 hδ' hy hx (fun μ' => (hgauge μ').2.2.2.2)
+      (fun l l' hll => congrArg (fun w => Lap 1 V w x) (hlocF l l' fun z hz => hll z (hnear0 z hz)))
+      (fun hyT hxT hsc z hz l Λ hΛ hs' hb' => by
+        have h1 : hs ((LapM V ∘ₗ FV) l x) ≤ Cu2 T N δ α₁ m1 m2 (T.toDomSeq.sc y) *
+            Real.exp (-(7 / 8 * δ * T.dF y z)) * Λ :=
+          units_i_lap H h hh1 hyT hz hxT hxD (fun μ' => hm1 μ' x) hm2 hΛ hs' hb'
+        rw [hsc] at h1
+        exact h1.trans (le_of_eq (mul_assoc _ _ _))) μ ν hν0 hν
 
 end WalkLocal
 end CoreLean

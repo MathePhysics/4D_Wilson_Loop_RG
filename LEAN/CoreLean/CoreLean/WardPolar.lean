@@ -2,7 +2,7 @@
 `lem:ward`: polarisation of symmetric biadditive and triadditive forms with values in `ℂ`, on a set of
 vectors closed under addition (the fields with values in `𝔤^c`).
 -/
-import Mathlib
+import Mathlib.Analysis.Complex.Basic
 
 namespace CoreLean
 

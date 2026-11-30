@@ -6,7 +6,8 @@
 * The constant of the union of the families: `C_inv + 2c₁N''C_invθ_{ZY} ≤ C_inv(1 + c₁)` for `N''θ_{ZY} ≤ ½`
   (`perturbed_constant`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 noncomputable section
 

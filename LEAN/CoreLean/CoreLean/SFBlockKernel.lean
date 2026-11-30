@@ -17,6 +17,7 @@ lattice (`a₀ = 1`).
   `θ₀ = δ/64`, `K = c₁(½, δ/8) + 1`, under the smallness `C_T c₁(½, δ/32) ≤ γ/4`: `T_𝐔` is invertible on
   `L²(𝐁_D; V)` and `‖T_𝐔⁻¹[c, c']‖ ≤ (2/γ)e^{-θ_B d(c, c')}` (eq:sf-block-inverse in the scaled form).
 -/
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import CoreLean.SFBlockDiff
 import CoreLean.KernelInverse
 

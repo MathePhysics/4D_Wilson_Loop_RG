@@ -15,6 +15,7 @@ The concrete layer, step C1 (`CONCRETE_LAYER.md`): the pairings of BALABAN_CORE.
 * `constraint_form`: the constraint form of `eq:constraint-forms`, `𝖺Σ_c a_c²tr((QA)(c))² = ⟨A, Q^T(𝖺a_c^{-2})QA⟩`,
   so that `Q^*𝖺Q = Q^T ∘ (μ ↦ 𝖺a_c^{-2}μ) ∘ Q`.
 -/
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import CoreLean.Differences
 
 open Matrix

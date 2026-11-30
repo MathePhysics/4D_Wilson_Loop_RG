@@ -12,6 +12,9 @@ orders `n ≥ 2` of `g` by `M ρ^{-n}` when `‖g‖ ≤ M` on `|z| = ρ`; for `
 most `2Mρ^{-2}` (`norm_taylor_two_le`). This is the conclusion of the proof in the core, with the bound
 of `g` on the circle as the hypothesis (`norm_N0_le`).
 -/
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.RingTheory.RegularLocalRing.Defs
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import CoreLean.CubicGradient
 import CoreLean.WardTaylor
 import CoreLean.WardPolar

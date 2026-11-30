@@ -15,7 +15,11 @@ derivative `ℓ = ⟨·, J(U)⟩` at `0`.
 Not formalised: the removal of the site factors by a gauge transformation (which identifies the curves of `{𝖷 = 0}`
 with curves in `𝔙(V)`), and (ii).
 -/
-import Mathlib
+import Mathlib.Analysis.Calculus.Implicit
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 open Filter Topology
 

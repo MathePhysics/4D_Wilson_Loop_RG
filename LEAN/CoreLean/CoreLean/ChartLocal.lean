@@ -25,6 +25,7 @@ same contradiction argument is run without the inverse function theorem and with
 * `chart_ii`: with `A ≔ -i Log W` this is the lemma; the uniqueness clause is `chart_well_defined`,
   so `log W = iA = Log W`.
 -/
+import Mathlib.Analysis.Real.Pi.Bounds
 import CoreLean.LieAlgebra
 import CoreLean.ChartLog
 import CoreLean.ChartInjective

@@ -7,7 +7,10 @@
 * `fourth_case`: `4M + 7M/L + 2M ≤ 7M`.
 * `minimiser_condition`: `(107M + 2M₁)ε₁ ≤ 108Mε₁ ≤ 2a^v₁R₂M₁` for `ε₁ ≤ a^v₁R₂M₁/(54M)`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 noncomputable section
 

@@ -12,6 +12,9 @@ That `Ψ` takes values in `𝔤^c` is proved here by the Lie-algebraic BCH theor
 real Lie subalgebra `𝔤^c`, and not, as in the core, through `lem:chart`(ii) and the vanishing of the
 holomorphic function `(1 - π)Ψ`; `lem:chart`(ii) is therefore not used.
 -/
+import Mathlib.Analysis.Complex.Schwarz
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.LinearAlgebra.FreeModule.PID
 import CoreLean.ProductExp
 import BakerCampbellHausdorff.Lie
 

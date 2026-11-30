@@ -10,6 +10,7 @@
 The proof is the core's: a bond at `ny_c + me_μ + n_⊥` enters the average of `(y', μ)` with the weight `n⁻⁵(m + h + 1)` if
 `y' = y_c`, `n⁻⁵(h - m)` if `y' + e_μ = y_c`, and `0` otherwise (`count_eq`).
 -/
+import Mathlib.Algebra.Ring.IsFormallyReal
 import CoreLean.BumpProfile
 import CoreLean.MomentumTorus
 

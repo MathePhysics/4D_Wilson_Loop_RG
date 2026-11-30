@@ -7,7 +7,9 @@
 * The constant: `3⁴L⁴·2⁹L²·L²·24C_nB_e(β)(C_ζ + 1)e^{3L⁴δ_sf} ≤ B''_w = 2^{20}L⁸(C_ζ + 1)e^{3L⁴δ_sf}C_nB_e(β)`
   (`constant_B''`), since `3⁴·2⁹·24 = 995328 ≤ 2^{20}`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

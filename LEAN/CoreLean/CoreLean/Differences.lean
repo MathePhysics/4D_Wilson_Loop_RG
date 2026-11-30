@@ -8,6 +8,7 @@ Forms are given by their components (`def:configurations`(iii)): a `1`-form by `
 lattice is a complex parameter; the core has `a_j > 0`, and `a ≠ 0` is assumed only where it is
 divided out.
 -/
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.Lattice
 
 open Matrix Complex
@@ -192,14 +193,25 @@ theorem pair2_D1 (U : Config N n) (A : Form1 N n) (F : Form2 N n)
   -- both sides equal `Σ_{μ ≠ ν} ⟨D_{U,μ} A_ν, F_{μν}⟩`
   have hL : pair2 a (D1 a U A) F =
       ∑ μ, ∑ ν, if μ ≠ ν then pair0 a (Dfw a U μ (A ν)) (F μ ν) else 0 := by
-    unfold pair2 D1
-    simp only [pair0_sub_left]
-    simp only [Fin.sum_univ_four]
-    simp
-    rw [hF 0 1 (by decide), hF 0 2 (by decide), hF 0 3 (by decide), hF 1 2 (by decide),
-      hF 1 3 (by decide), hF 2 3 (by decide)]
-    simp only [pair0_neg_right]
-    ring
+    let term (μ ν : Fin 4) := pair0 a (Dfw a U μ (A ν)) (F μ ν)
+    calc
+      pair2 a (D1 a U A) F =
+          ∑ μ, ∑ ν, ((if μ < ν then term μ ν else 0) + (if μ < ν then term ν μ else 0)) := by
+        unfold pair2 D1
+        refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+        by_cases h : μ < ν
+        · simp only [ite_eq_left h, term, pair0_sub_left, hF μ ν h.ne, pair0_neg_right]
+          exact sub_eq_add_neg _ _
+        · simp [h]
+      _ = ∑ μ, ∑ ν, ((if μ < ν then term μ ν else 0) + (if ν < μ then term μ ν else 0)) := by
+        simp only [Finset.sum_add_distrib]
+        rw [Finset.sum_comm (f := fun μ ν => if μ < ν then term ν μ else 0)]
+      _ = _ := by
+        refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+        rcases lt_trichotomy μ ν with h | rfl | h
+        · simp [h, h.ne, h.asymm, term]
+        · simp
+        · simp [h, h.ne', h.asymm, term]
   have hR : pair1 a A (Ds2 a U F) =
       ∑ ν, ∑ μ, if μ ≠ ν then pair0 a (A ν) (Dbw a U μ (F μ ν)) else 0 := by
     unfold pair1 Ds2

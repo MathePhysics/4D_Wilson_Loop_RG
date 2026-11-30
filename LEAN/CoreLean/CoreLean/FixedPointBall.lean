@@ -11,7 +11,8 @@ The fixed-point arguments of `prop:fixed-points`, `prop:divergence-fixed-points`
 * the derivative of the fixed point, `𝒜' = Φ_A'𝒜' + r` with `w(Φ_A'𝒜') ≤ ½w(𝒜')`, satisfies `w(𝒜') ≤ 2w(r)` for every
   norm `w` (`derivative_bound`, the form of `eq:triple-decay`).
 -/
-import Mathlib
+import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Analysis.Normed.Operator.Basic
 
 open Metric
 

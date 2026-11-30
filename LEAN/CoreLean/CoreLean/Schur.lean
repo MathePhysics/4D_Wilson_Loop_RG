@@ -12,7 +12,10 @@ do not depend on the space `𝔤^c_m`.
 Not formalised: the norms `‖·‖` and `|·|` on `𝔤^c_m` and the comparison of a map with its transpose
 (`‖K^T‖ ≤ mN‖K‖`), which give the constant `c_I = 2¹²N⁶`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Normed.Operator.Basic
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

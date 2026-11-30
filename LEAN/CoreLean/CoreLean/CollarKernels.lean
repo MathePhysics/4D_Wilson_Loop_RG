@@ -7,7 +7,7 @@ fluctuation, `def:fluctuation-propagator`):
 * if `G₁⁻¹ = P + Q^*𝖺Q` (here `P = D^*D + Δ'(W) + DRD^* - Δ'_π - Δ^{(2)}_π`, `lem:hessian`(ii)), the term with `Q^*` is
   annihilated by `𝒞`, and `𝓡f = f - 𝒞Pf` (`response_identity`), which is `eq:response-identity`.
 -/
-import Mathlib
+import CoreLean.TacticBase
 
 noncomputable section
 

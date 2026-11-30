@@ -7,7 +7,8 @@
   arguments considered. If `𝖻(V, V₀) = 𝖻(V', V₀)`, then `V = V'` (`data_injective`), by induction over `j`.
 * (ii), the constant: `(π/2)(96πL + 1) ≤ 480L` for `L ≥ 3` (`constant_rep`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.Real.Pi.Bounds
 
 noncomputable section
 

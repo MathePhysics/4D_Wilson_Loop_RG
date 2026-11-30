@@ -11,6 +11,8 @@ whose cell contains `x`: the cell `Δ_j(y)` is `|z - y|_∞ ≤ a_j/2`, and on t
 and the nesting `cen (j+1) (cen j x) = cen (j+1) x` (each cell of scale `j + 1` is the union of `L⁴`
 cells of scale `j`) are proved here.
 -/
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Data.ZMod.ValMinAbs
 import CoreLean.Composition
 
 open Finset

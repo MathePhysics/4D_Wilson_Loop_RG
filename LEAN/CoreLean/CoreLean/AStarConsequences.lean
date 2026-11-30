@@ -6,7 +6,8 @@
 * `four_L2`: `4L²B₃a_⋆ ≤ ε_⋆`;
 * `two_B3`: `2B₃a_⋆ ≤ c_s`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Algebra.Order.Star.Real
 
 noncomputable section
 

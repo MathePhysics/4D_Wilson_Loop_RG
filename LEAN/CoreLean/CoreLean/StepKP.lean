@@ -4,7 +4,8 @@
 `|𝖧(Z)| ≤ C₁₁ε^f e^{-(1 + δ_L)κd} ≤ e^{-5κ}e^{-κd}` when `C₁₁ε^f ≤ e^{-5κ}` (`kp_bound`), which is
 `eq:vacuum-activity-bound`, the hypothesis of `lem:fluctuation-kp` (`ClusterFluct.lean`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 noncomputable section
 

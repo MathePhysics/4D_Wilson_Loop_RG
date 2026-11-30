@@ -8,6 +8,7 @@ sequence, and the result is holomorphic in a parameter on which `H` depends holo
 The proof: `P(s) = Ξ(sH)` is a polynomial with `P(0) = 1`, no zero in the closed unit disc (Dobrushin), and
 `X·P' = (Σ_kkc_kX^k/k!)·P` (the exponential formula `En_rec`); `log_series_complex` gives the rest.
 -/
+import Mathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.ClusterSum
 import CoreLean.ClusterLogC
 

@@ -7,7 +7,9 @@
 * `neighbourhood_plus`: `(4R₂ + 1)LM₁ ≤ 5M_c`.
 * `class_cube`: `20M_c/L + 2M₁ ≤ 22M_c/L` and `(24/L + 2)M_c ≤ 10M_c`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 noncomputable section
 

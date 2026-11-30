@@ -12,6 +12,7 @@
   `‖K^T‖ ≤ mN‖K‖`.
 * `block_interpolation`: `‖1_YTf‖₂ ≤ c_I√(bb')‖f‖₂`, `c_I = 2¹²N⁶`, for `m ≤ 16`.
 -/
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import CoreLean.Schur
 import CoreLean.OpNorm
 import CoreLean.Algebra

@@ -7,7 +7,10 @@
 * `G_π` is the two-sided inverse of `Δ_𝖺 - Δ'` (`series_right_inverse`, `series_left_inverse`);
 * `‖G_πf‖ ≤ 2‖Gf‖` (`series_bound`), which with `‖Gf‖_ϖ ≤ B_g‖ϖf‖_{∞,(-3)}` is `eq:landau-divergence`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 noncomputable section
 

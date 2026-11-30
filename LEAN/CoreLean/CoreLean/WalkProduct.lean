@@ -18,6 +18,7 @@ keys. The holomorphy and the covariance of (W2), and the locality of the terms i
 For (ii), the invertibility of `I - 𝓡` is proved in every Hausdorff topological ring in which the
 geometric series of `𝓡` converges.
 -/
+import Mathlib.Algebra.Order.Star.Int
 import CoreLean.Composition
 
 open Finset

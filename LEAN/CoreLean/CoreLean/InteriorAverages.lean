@@ -9,7 +9,9 @@ constants, in abstract form.
 * *The constant*: with `D = (1 + 48πL)α₁ + 2L²C_axα₀` (`eq:interior-straddling`) and `S = 3L²α₀`,
   `D + C_axS = α'₁ = (1 + 48πL)α₁ + 5L²C_axα₀` (`alpha_prime`).
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Algebra.Order.Star.Real
 
 open Finset
 

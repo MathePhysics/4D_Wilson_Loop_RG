@@ -7,6 +7,10 @@ of `HeatOperator.lean`. On the Banach space `ℤ⁴ →ᵇ V`, `-tΔ = Σ_μ2s(T
 (`hasSum_heatKernel1_series`), so `e^{2s(T_μ - 1)}` is the convolution with `q_s` in the coordinate `μ`, and the four
 convolutions compose to the convolution with `p_s(z) = ∏_μq_s(z_μ)`.
 -/
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Topology.ContinuousMap.Bounded.Normed
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import CoreLean.HeatOperator
 import CoreLean.VanishingMoments
 

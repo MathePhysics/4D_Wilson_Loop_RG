@@ -6,6 +6,8 @@ and `a₀ = 1/n` (the units of the last lattice), `p = p' + l`, `l = 2πm`, `|m_
 
 and for `|p'_μ| ≤ π`, `p' ≠ 0`: `γ₀ ≤ Δ₀(p')φ_μ(p') ≤ γ₁` with `γ₀ = (2/π)¹²` and `γ₁ = π²/4 + π²(4(π²/3 - 1))⁴`.
 -/
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.NumberTheory.ZetaValues
 import CoreLean.MomentumSymbols
 
 open Real Complex

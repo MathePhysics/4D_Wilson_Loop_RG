@@ -10,7 +10,9 @@
 * `moment_correction`: for moments `m_{γ'}` (linear functionals) with `m_{γ'}(φ_γ) = δ_{γγ'}`, the kernel
   `K = K̃ - Σ_γ m_γ(K̃)φ_γ` has `m_{γ'}(K) = 0`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.GramMatrix
+import Mathlib.Combinatorics.Nullstellensatz
 
 open MvPolynomial Matrix
 

@@ -9,6 +9,7 @@ integral over `r > 0` of `αδe^{-αδr}` times the measure of the points at a w
 `r`, which lie in an `ℓ¹`-ball of the radius `a_{j+1}L^{r/RM}r` and, for `|i - j| ≥ 2`, at a weighted
 distance of at least `RM(|i - j| - 1)` (`lem:distance`(ii)).
 -/
+import Mathlib.Data.Nat.Dist
 import CoreLean.SummationMeasure
 import CoreLean.Summation
 

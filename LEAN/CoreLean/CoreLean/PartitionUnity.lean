@@ -19,7 +19,13 @@ The torus, the sequence of domains, the count of at most `48` cubes at a point, 
 the constant `C_h`, and the locality and covariance (iii) are in `PartitionTorus.lean`,
 `PartitionGeometry.lean`, `PartitionBounds.lean`, and `PartitionLocality.lean`.
 -/
-import Mathlib
+import CoreLean.TacticBase
+import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Topology.UniformSpace.Uniformizable
 
 open Real Finset
 

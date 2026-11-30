@@ -7,7 +7,10 @@
   `2.2B'₂L³α ≤ C_Rα` for `R₁M₁ ≥ 1`.
 * `landau_condition`: `M'L³α ≤ 22M_cL³c_R = c'₅` for `M' ≤ 22M_c`, `α ≤ c_R`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 noncomputable section
 

@@ -4,7 +4,8 @@
 * `power_le_one`: an integer power `L^k` of `L ≥ 5` which is less than `5` is at most `1`.
 * `sigma_le`: from `21σ_𝒲 ≤ 100Ma_n` and `σ_𝒲/(Ma_n) = L^k`, `L ≥ 5`: `σ_𝒲 ≤ Ma_n`.
 -/
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 
 noncomputable section
 

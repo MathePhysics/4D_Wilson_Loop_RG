@@ -41,7 +41,7 @@ F_K(C_1,\ldots,C_n)
 .
 $$
 
-The statement holds for every finite number of disjoint loops, and the family of limiting correlation functions is [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=244). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
+The statement holds for every finite number of disjoint loops, and the family of limiting correlation functions is [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=201). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
 
 We also establish [non-Gaussianity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), in the sense that our correlation functions cannot be obtained from free, i.e. Abelian, Yang–Mills theory.
 
@@ -69,7 +69,6 @@ Our current progress is as follows.
 - **Continuum-limit manuscript draft.** [PDF](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex).
 - **Bałaban supplement.** [PDF](BALABAN_SUPPLEMENT.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/BALABAN_SUPPLEMENT.tex).
 - **Bałaban core.** This draft presents Bałaban's RG results used in the continuum-limit manuscript, filling in proof details and repairing gaps in the original arguments. [PDF](Continuum%20Limit%20Drafts/BALABAN_CORE.pdf) and [LaTeX source](Continuum%20Limit%20Drafts/BALABAN_CORE.tex).
-- **Updated V4:** [PDF](WILSON_FIRST_RG_STEP_V4.pdf) and [LaTeX source](Continuum%20Limit%20Manuscripts/WILSON_FIRST_RG_STEP_V4.tex).
 
 The [Lean formalisation](LEAN/) includes CoreLean and supporting libraries.
 
@@ -99,7 +98,7 @@ Assessment of the manuscript and supporting drafts as of 12 November 2026. The l
 | Claim | Completion | Details |
 |---|---|---|
 | First RG step for an admissible Wilson loop | **In manuscript** | Exact normalised decomposition, perimeter and corner extraction, and defect and boundary bounds are supplied. See [Theorem 5.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| First-step leading-term bounds and exponential moment | **In manuscript** | The stated estimates retain contour-length dependence; they do not alone give cutoff-uniform control at fixed physical loop size. See [V4](WILSON_FIRST_RG_STEP_V4.pdf). |
+| First-step leading-term bounds and exponential moment | **In manuscript** | The stated estimates retain contour-length dependence; they do not alone give cutoff-uniform control at fixed physical loop size. See [archived V4](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.pdf). |
 | Inductive class of Wilson loop insertions | **In manuscript** | [Definition 5.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Theorem 6.1](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
 | Small-field RG transformation and contraction of deviation insertions | **In manuscript** | [§6.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [§6.9](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
 | D2.6: production, propagation and payment of large-field insertions | **In manuscript** | [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and the [Bałaban supplement](BALABAN_SUPPLEMENT.pdf). |
@@ -136,7 +135,7 @@ The continuum-limit results cover two vertex-disjoint admissible loops. The exte
 | Claim | Completion | Details |
 |---|---|---|
 | First RG step for the pair expectation | **In manuscript** | Product of the individual perimeter/corner normalisations, mixed contributions and remainder bounds are supplied. See [Theorem 5.4](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
-| Separation decay of first-step mixed contributions | **In manuscript** | Exponential separation bounds hold for the stated mixed activities and scalar correction. See [V4's two-loop theorem](Continuum%20Limit%20Manuscripts/WILSON_FIRST_RG_STEP_V4.tex). |
+| Separation decay of first-step mixed contributions | **In manuscript** | Exponential separation bounds hold for the stated mixed activities and scalar correction. See [V4's two-loop theorem](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.tex). |
 | [Inductive pair class and propagation of mixed insertions through fluctuation steps](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Definition 5.2](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Section 6](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
 | [R-steps for the pair](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [§6.15](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) and [Proposition 7.13](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). |
 | [Cutoff-uniform bound on the renormalised pair expectation](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) | **In manuscript** | [Theorem 8.7](WILSON_LOOPS_CONTINUUM_LIMIT.pdf). The bound retains loop-length dependence. |
@@ -175,6 +174,7 @@ The [Previous Versions folder](Previous%20Versions/) contains the earlier manusc
 - **V2:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.tex).
 - **V3:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.tex).
 - **V3 pedagogical summary:** [PDF](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.tex).
+- **V4:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V4.tex).
 
 
 ## Manuscripts under Construction
@@ -184,7 +184,7 @@ The [Manuscripts under Construction folder](Manuscripts%20under%20Construction/)
 - **V5:** [PDF](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.pdf), [LaTeX source](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex), and [bibliography](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.bib).
 - **Pedagogical summary (V4 companion):** [PDF](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.tex).
 
-The summary gives a notation guide and explanations of the construction, estimates and two-loop result. V4 is the reference for the first RG step. V5 remains under construction.
+The summary gives a notation guide and explanations of the construction, estimates and two-loop result. The [continuum-limit manuscript](WILSON_LOOPS_CONTINUUM_LIMIT.pdf) gives the current first-step argument. V5 remains under construction.
 
 ## Licence
 

@@ -9,6 +9,10 @@ Holomorphy is stated on open sets of all complex matrices `ι → ι → ℂ`: `
 have no interior; the functions are defined, and holomorphic, on the open set `U₀` of the `Q` with
 `Re⟨A, QA⟩ ≥ q|A|²` for some `q > 0`, which contains `𝒬`, and depend only on the symmetric part of `Q`.
 -/
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.TotallySplit
+import Mathlib.RingTheory.Etale.Weakly
+import Mathlib.Algebra.Ring.IsFormallyReal
 import CoreLean.GaussHolo
 
 open Matrix Complex MeasureTheory Real
