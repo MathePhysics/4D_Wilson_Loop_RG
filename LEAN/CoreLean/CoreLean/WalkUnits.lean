@@ -10,7 +10,7 @@ and `Δ_𝐔 F λ` at `x`.
   `y(y' - v)`; `j(y') ≥ 1`: `Δ̃(y')`);
 * `DF_fw`, `DF_bw`, `FD_fw`, `FD_bw`, `LapF`: the bounds of `lem:walk-units`(i) in the frame.
 -/
-import CoreLean.WalkFactor
+import CoreLean.WalkOps
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -83,7 +83,7 @@ variable [NeZero N]
 
 section Frame
 
-variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
+variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {η : ℝ}
   {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
 
@@ -192,8 +192,8 @@ theorem DF_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   have hv := H.values hy hy' hx hΛ hs' hb'
   rw [Dfw_hmul]
   refine (hs_add_le _ _).trans ?_
-  have h1 := hs_real_smul_le _ 1 (hh1 _) _ hg
-  have h2 := hs_real_smul_le _ m1 hm1 _ hv
+  have h1 := hs_real_smul_le (h (x + unit _ ν)) 1 (hh1 _) _ hg
+  have h2 := hs_real_smul_le (h (x + unit _ ν) - h x) m1 hm1 _ hv
   linarith
 
 set_option maxHeartbeats 3200000 in
@@ -213,8 +213,8 @@ theorem DF_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   have hv := H.values hy hy' hx hΛ hs' hb'
   rw [Dbw_hmul]
   refine (hs_add_le _ _).trans ?_
-  have h1 := hs_real_smul_le _ 1 (hh1 _) _ hg
-  have h2 := hs_real_smul_le _ m1 hm1 _ hv
+  have h1 := hs_real_smul_le (h (x - unit _ ν)) 1 (hh1 _) _ hg
+  have h2 := hs_real_smul_le (h (x - unit _ ν) - h x) m1 hm1 _ hv
   linarith
 
 set_option maxHeartbeats 3200000 in
@@ -320,7 +320,7 @@ theorem FD_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
     · have := SFBounds.dinf_add_unit' T (z + -unit _ ν) ν
       rwa [neg_add_cancel_right] at this
     · have := (SFBounds.dF_unit_le T hRM1 y' ν).1
-      rw [T.dF_comm, sub_neg_eq_add] at *; exact this
+      rw [sub_neg_eq_add, T.dF_comm]; exact this
     · rw [← sub_eq_add_neg] at hx'
       simp only [hμs, hsupp _ hx', Ad, mul_zero, zero_mul, smul_zero]
     · refine hs_real_smul_le _ m1 (hm1 x') _ ?_
@@ -363,18 +363,185 @@ theorem LapF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) 
         (((h (x + unit _ μ) + h (x - unit _ μ) - 2 * h x : ℝ)) : ℂ) • v x) := by
     rw [← hc]; abel
   rw [e]
+  set G1 := Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ * Real.exp (-(7 / 8 * δ * T.dF y y')) *
+    ((T.L : ℝ) ^ (T.toDomSeq).sc y * Λ)
+  set G2 := 2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
+    Real.exp (-(7 / 8 * δ * T.dF y y')) * ((T.L : ℝ) ^ (T.toDomSeq).sc y * Λ)
+  set G3 := Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * δ * T.dF y y')) *
+    ((T.L : ℝ) ^ (2 * (T.toDomSeq).sc y) * Λ)
   refine (RegularAverages.hs_sub_le' _ _).trans (add_le_add ?_ ?_)
-  · have := hs_real_smul_le _ 1 (hh1 x) _ hl
+  · have := hs_real_smul_le (h x) 1 (hh1 x) _ hl
     linarith
   · refine (hs_sum_le _ _).trans ?_
-    rw [show (4 : ℝ) * _ = ∑ _μ : Fin 4, _ by rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]; ring]
-    refine Finset.sum_le_sum fun μ _ => ?_
-    refine (hs_add_le _ _).trans (add_le_add ((hs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
-    · exact hs_real_smul_le _ m1 (hm1 μ).1 _ (hg μ)
-    · exact hs_real_smul_le _ m1 (hm1 μ).2 _ (hgb μ)
-    · exact hs_real_smul_le _ m2 (hm2 μ) _ hv
+    refine (Finset.sum_le_sum (g := fun _ : Fin 4 => m1 * G1 + m1 * G2 + m2 * G3) fun μ _ => ?_).trans
+      (le_of_eq ?_)
+    · refine (hs_add_le _ _).trans (add_le_add ((hs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
+      · exact hs_real_smul_le (h (x + unit _ μ) - h x) m1 (hm1 μ).1 _ (hg μ)
+      · exact hs_real_smul_le (h (x - unit _ μ) - h x) m1 (hm1 μ).2 _ (hgb μ)
+      · exact hs_real_smul_le (h (x + unit _ μ) + h (x - unit _ μ) - 2 * h x) m2 (hm2 μ) _ hv
+    · rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
 
 end Frame
+
+section Sum
+
+variable {n : ℕ} [NeZero n]
+
+/-- **From one block to all blocks**: a linear map whose value at `x` is bounded by `K(z)Λ` for arguments supported in
+the block of `z` and bounded by `Λ` is bounded by `Σ_z K(z)Λ_z` for an argument bounded by `Λ_z` on the block of `z`. -/
+theorem frame_sum (S : Blocks.DomSeq n) (A : Module.End ℂ (Site n → Mat)) (x : Site n) (K : Site n → ℝ)
+    (hA : ∀ z ∈ detB S, ∀ (lam : Site n → Mat) (Λ : ℝ), 0 ≤ Λ → (∀ x', x' ∉ Blk S (S.sc z) z → lam x' = 0) →
+      (∀ x', hs (lam x') ≤ Λ) → hs (A lam x) ≤ K z * Λ)
+    (lam : Site n → Mat) (Λ : Site n → ℝ) (hΛ : ∀ z, 0 ≤ Λ z)
+    (hbd : ∀ z ∈ detB S, ∀ x' ∈ Blk S (S.sc z) z, hs (lam x') ≤ Λ z) :
+    hs (A lam x) ≤ ∑ z ∈ detB S, K z * Λ z := by
+  conv_lhs => rw [← sum_blkPart S lam, map_sum, Finset.sum_apply]
+  refine (RegularAverages.hs_sum_le _ _).trans (Finset.sum_le_sum fun z hz => ?_)
+  refine hA z hz _ (Λ z) (hΛ z) (blkPart_supp S hz lam) fun x' => ?_
+  simp only [blkPart]
+  split_ifs with hb
+  · refine hbd z hz x' ?_
+    rw [← hb]; exact Finset.mem_filter.2 ⟨Finset.mem_univ _, by rw [sc_bc]; rfl⟩
+  · rw [RegularAverages.hs_zero']; exact hΛ z
+
+end Sum
+
+section Ops
+
+variable (T : SeqDom)
+
+/-- `D^*_{𝐔,ν}` as a linear map. -/
+def DbwL (U : Config N (SequenceAverages.N0 T)) (ν : Fin 4) : Module.End ℂ (Site (SequenceAverages.N0 T) → Mat) :=
+  Ds1L a1 U ∘ₗ LinearMap.single ℂ (fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν
+
+lemma DbwL_apply (U : Config N (SequenceAverages.N0 T)) (ν : Fin 4) (f : Site (SequenceAverages.N0 T) → Mat)
+    (x : Site (SequenceAverages.N0 T)) : DbwL T U ν f x = Dbw 1 U ν f x := by
+  simp only [DbwL, LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_single]
+  exact congrFun (Ds1L_single U ν f) x
+
+/-- `Δ_𝐔` as a linear map. -/
+def LapL (U : Config N (SequenceAverages.N0 T)) : Module.End ℂ (Site (SequenceAverages.N0 T) → Mat) :=
+  Ds1L a1 U ∘ₗ D0L a1 U
+
+lemma LapL_apply (U : Config N (SequenceAverages.N0 T)) (f : Site (SequenceAverages.N0 T) → Mat)
+    (x : Site (SequenceAverages.N0 T)) : LapL T U f x = Lap 1 U f x := by
+  simp only [LapL, LinearMap.coe_comp, Function.comp_apply, Ds1L_apply, Ds1, D0L_apply, D0, Lap, a1,
+    Complex.ofReal_one]
+
+/-- `F = hG'h` as a linear map. -/
+def FL (U : Config N (SequenceAverages.N0 T))
+    (W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (ΩD : Set (Site (SequenceAverages.N0 T))) (h : Site (SequenceAverages.N0 T) → ℝ) :
+    Module.End ℂ (Site (SequenceAverages.N0 T) → Mat) :=
+  hmulL h ∘ₗ Gp' T.toDomSeq U W ΩD ∘ₗ hmulL h
+
+lemma FL_apply (U : Config N (SequenceAverages.N0 T))
+    (W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (ΩD : Set (Site (SequenceAverages.N0 T))) (h : Site (SequenceAverages.N0 T) → ℝ)
+    (f : Site (SequenceAverages.N0 T) → Mat) :
+    FL T U W ΩD h f = hmul h (Gp' T.toDomSeq U W ΩD (hmul h f)) := rfl
+
+end Ops
+
+section FrameSum
+
+variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
+  {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
+
+/-- The constant `C₁ = (2Le^{(7/8)δ(L+4)}C_g + 8e^{(7/8)δ(L+2)}C_v)a_j + 2m₁e^{(7/8)δ(L+2)}C_va_j²` of the bounds of
+`lem:walk-units`(i) with one difference, in the frame. -/
+def Cu1 (T : SeqDom) (N : ℕ) (δ α₁ m1 : ℝ) (j : ℕ) : ℝ :=
+  (2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ +
+      8 * Real.exp (7 / 8 * δ * (T.L + 2)) * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4)) * (T.L : ℝ) ^ j +
+    2 * m1 * Real.exp (7 / 8 * δ * (T.L + 2)) * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * j)
+
+/-- The constant `C₂ = C_Δ + 4(m₁(1 + 2Le^{(7/8)δ(L+4)})C_ga_j + m₂C_va_j²)` of the bound of `Δ_𝐔F`, in the frame. -/
+def Cu2 (T : SeqDom) (N : ℕ) (δ α₁ m1 m2 : ℝ) (j : ℕ) : ℝ :=
+  CDel T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) +
+    4 * (m1 * (1 + 2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4))) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
+        (T.L : ℝ) ^ j + m2 * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * j))
+
+set_option maxHeartbeats 3200000 in
+/-- **One block, the four operators with one difference** (`DF_fw`, `DF_bw`, `FD_fw`, `FD_bw` with the constant
+`Cu1`). -/
+theorem units_i_one {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
+    (hx : x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y) {lam : Site (SequenceAverages.N0 T) → Mat} {Λ : ℝ} (hΛ : 0 ≤ Λ)
+    (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ) (ν : Fin 4) :
+    hs (Dfw 1 (cfgX X) ν (FL T (cfgX X) W ΩD h lam) x) ≤
+        Cu1 T N δ α₁ m1 ((T.toDomSeq).sc y) * Real.exp (-(7 / 8 * δ * T.dF y y')) * Λ ∧
+      hs (Dbw 1 (cfgX X) ν (FL T (cfgX X) W ΩD h lam) x) ≤
+        Cu1 T N δ α₁ m1 ((T.toDomSeq).sc y) * Real.exp (-(7 / 8 * δ * T.dF y y')) * Λ ∧
+      hs (FL T (cfgX X) W ΩD h (Dfw 1 (cfgX X) ν lam) x) ≤
+        Cu1 T N δ α₁ m1 ((T.toDomSeq).sc y) * Real.exp (-(7 / 8 * δ * T.dF y y')) * Λ ∧
+      hs (FL T (cfgX X) W ΩD h (Dbw 1 (cfgX X) ν lam) x) ≤
+        Cu1 T N δ α₁ m1 ((T.toDomSeq).sc y) * Real.exp (-(7 / 8 * δ * T.dF y y')) * Λ := by
+  have hcn := CoreLean.WalkLocal.consts_nonneg (N := N) H
+  have hCv := hcn.1
+  have hCg := hcn.2
+  have hδ := H.hδ0
+  have hm10 : 0 ≤ m1 := (abs_nonneg _).trans (hm1 0 x).1
+  have hL0 : (0 : ℝ) ≤ T.L := by positivity
+  have hL1 : (1 : ℝ) ≤ T.L := by exact_mod_cast (show 1 ≤ T.L by have := T.three_le_L; omega)
+  have hE2 : 1 ≤ Real.exp (7 / 8 * δ * (T.L + 2)) := Real.one_le_exp (by positivity)
+  have hE4 : 1 ≤ Real.exp (7 / 8 * δ * (T.L + 4)) := Real.one_le_exp (by positivity)
+  have h2L : 1 ≤ 2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) := by nlinarith
+  have hE := (Real.exp_pos (-(7 / 8 * δ * T.dF y y'))).le
+  set aj : ℝ := (T.L : ℝ) ^ (T.toDomSeq).sc y
+  set aj2 : ℝ := (T.L : ℝ) ^ (2 * (T.toDomSeq).sc y)
+  have haj : 0 ≤ aj := by positivity
+  have haj2 : 0 ≤ aj2 := by positivity
+  set Cg' := Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁
+  set Cv' := Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4)
+  set e2 := Real.exp (7 / 8 * δ * (T.L + 2))
+  set e4 := Real.exp (7 / 8 * δ * (T.L + 4))
+  set ed := Real.exp (-(7 / 8 * δ * T.dF y y'))
+  have hCu : Cu1 T N δ α₁ m1 ((T.toDomSeq).sc y) * ed * Λ =
+      2 * T.L * e4 * Cg' * ed * (aj * Λ) + 8 * e2 * Cv' * ed * (aj * Λ) + e2 * Cv' * ed * (aj2 * (m1 * (2 * Λ))) := by
+    simp only [Cu1, aj, aj2, Cg', Cv', e2, e4]; ring
+  have p1 : 0 ≤ Cg' * ed * (aj * Λ) := by positivity
+  have p2 : 0 ≤ Cv' * ed * (aj * Λ) := by positivity
+  have p3 : 0 ≤ Cv' * ed * (aj2 * (m1 * Λ)) := by positivity
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · refine (DF_fw H h hh1 hy hy' hx ν (hm1 ν x).1 hΛ hsupp hbd).trans ?_
+    rw [hCu]
+    have k1 : Cg' * ed * (aj * Λ) ≤ 2 * T.L * e4 * Cg' * ed * (aj * Λ) := by nlinarith
+    have k2 : m1 * (Cv' * ed * (aj2 * Λ)) ≤ e2 * Cv' * ed * (aj2 * (m1 * (2 * Λ))) := by nlinarith
+    nlinarith
+  · refine (DF_bw H h hh1 hy hy' hx ν (hm1 ν x).2 hΛ hsupp hbd).trans ?_
+    rw [hCu]
+    have k2 : m1 * (Cv' * ed * (aj2 * Λ)) ≤ e2 * Cv' * ed * (aj2 * (m1 * (2 * Λ))) := by nlinarith
+    have k3 : 0 ≤ 8 * e2 * Cv' * ed * (aj * Λ) := by positivity
+    have e0 : 2 * T.L * e4 * Cg' * ed * (aj * Λ) = 2 * T.L * e4 * Cg' * ed * (aj * Λ) := rfl
+    nlinarith
+  · refine (FD_fw H h hh1 hy hy' hx ν (fun z => (hm1 ν z).1) hΛ hsupp hbd).trans ?_
+    rw [hCu]
+    have k0 : 0 ≤ 2 * T.L * e4 * Cg' * ed * (aj * Λ) := by positivity
+    nlinarith
+  · refine (FD_bw H h hh1 hy hy' hx ν (fun z => (hm1 ν z).2) hΛ hsupp hbd).trans ?_
+    rw [hCu]
+    have k1 : Cv' * ed * (aj * Λ) ≤ 8 * e2 * Cv' * ed * (aj * Λ) := by nlinarith
+    have k0 : 0 ≤ 2 * T.L * e4 * Cg' * ed * (aj * Λ) := by positivity
+    nlinarith
+
+set_option maxHeartbeats 3200000 in
+/-- **One block, `Δ_𝐔F`** at a site of `Ω_D`, with the constant `Cu2`. -/
+theorem units_i_lap {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
+    {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
+    (hx : x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y) (hxD : x ∈ ΩD)
+    (hm1 : ∀ μ, |h (x + unit _ μ) - h x| ≤ m1 ∧ |h (x - unit _ μ) - h x| ≤ m1)
+    (hm2 : ∀ μ, |h (x + unit _ μ) + h (x - unit _ μ) - 2 * h x| ≤ m2)
+    {lam : Site (SequenceAverages.N0 T) → Mat} {Λ : ℝ} (hΛ : 0 ≤ Λ)
+    (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ) :
+    hs (Lap 1 (cfgX X) (FL T (cfgX X) W ΩD h lam) x) ≤
+      Cu2 T N δ α₁ m1 m2 ((T.toDomSeq).sc y) * Real.exp (-(7 / 8 * δ * T.dF y y')) * Λ := by
+  refine (LapF H h hh1 hy hy' hx hxD hm1 hm2 hΛ hsupp hbd).trans (le_of_eq ?_)
+  simp only [Cu2]; ring
+
+end FrameSum
 
 end WalkLocal
 end CoreLean
