@@ -21,7 +21,7 @@ The ongoing work contained in the drafts is of varying status and annotated with
 
 ## Main Theorem
 
-Our work focuses solely on attempting to give a robust construction of the correlation functions of renormalised Wilson loops in **finite volume**. Because the Schwinger functions will have been obtained via a lattice-based renormalisation group construction, the hypercubic Osterwalder-Schrader axioms will constitute solely routine checks rather than needing new mathematics. We are currently not pursuing an infinite-volume construction, since (as per our personal judgment), the lack of a viable route for proving the existence of a mass gap makes it fundamentally less interesting (other people may disagree with us with good reason).
+Our work focuses solely on giving a robust construction of the correlation functions of renormalised Wilson loops in **finite volume**. We are currently not pursuing an infinite-volume construction, since (as per our personal judgment), the lack of a viable route for proving the existence of a mass gap makes it fundamentally less interesting (other people may disagree with us with good reason).
 
 We believe that we have an LLM-generated proof of the following result.
 
