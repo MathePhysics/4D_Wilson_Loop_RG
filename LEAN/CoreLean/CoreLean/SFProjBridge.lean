@@ -22,8 +22,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom) {N : ℕ}
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- The point of the fine lattice of a point of `BPt`. -/
@@ -324,10 +326,10 @@ theorem Ps_bridge [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
       (hM : IsUnit (Mc S X (Wf S (cfgX X)))),
       SequenceOperators.Ps S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ =
         SequenceOperators.piF0 hG Set.univ * Pop S X (Wf S (cfgX X)) Set.univ := by
-  obtain ⟨c, hc, hW⟩ := Wf_mem_Gc S G hGc
+  obtain ⟨c, hc, hW⟩ := Wf_mem_Gc (SequenceAverages.hS S) (by have := S.three_le_L; unfold SequenceAverages.hS; omega) G hGc
   exact ⟨c, hc, fun hRM hn hGG X α₁ hX hα0 hXc hαc hK hT hM =>
     Ps_eq S hG X (fun μ x Z => proj_Ad hG (cfgX_mem_Gc S hXc μ x) Z)
-      (fun y hy x hx Z => proj_Ad hG (hW hRM hn hGG hX hα0 hXc hαc y hy x hx) Z) hK hT hM⟩
+      (fun y hy x hx Z => proj_Ad hG (hW S rfl hRM hn hGG hX hα0 hXc hαc y hy x hx) Z) hK hT hM⟩
 
 open scoped Classical in
 /-- **`M'` is invertible when `T̂` is** (torus): a function `m` on `BPt` with `M'm = 0` gives `v = blk(a⁴m)` with

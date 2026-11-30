@@ -24,8 +24,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom) {N : ℕ}
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- The point of `𝐁` of `SequenceIndex` of a point `y ∈ detB`: `(j(y), ef y)`. -/
@@ -370,20 +372,22 @@ theorem Gp_eq_Gc [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {X : Fin 4 → 
 values in `𝔤^c` and `α₁L < c`, and `G ⊂ G^c`, `W_𝐔(y, x) ∈ G^c` on the blocks of the points of `𝐁`
 (`block_transports_mem_Gc_from_data`, applied to the levels of `a + E`, `a` the field `X` cut off at the bound of the
 region and `E = X - a` vanishing on the region). -/
-theorem Wf_mem_Gc (G : GaugeGroup N) (hGc : IsClosed G.mats) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Wf_mem_Gc (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
       (hXc : ∀ μ x, X μ x ∈ G.lieC) (hαc : α₁ * S.L < c),
       ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (jj y) y, Wf S (cfgX X) y x ∈ G.complexified := by
   classical
-  set h := SequenceAverages.hS S
-  have hh := one_le_hS S S.three_le_L
-  obtain ⟨cG, CG, hcG, hCG, hmem⟩ := RelativeAverage.block_transports_mem_Gc_from_data G hGc h hh
+  obtain ⟨cG, CG, hcG, hCG, hmem⟩ := RelativeAverage.block_transports_mem_Gc_from_data G hGc h₀ hh₀
   set c := min cG (1 / (4 * (CG + 1)))
   have hc0 : 0 < c := lt_min hcG (by positivity)
   refine ⟨c, hc0, ?_⟩
+  intro S hSL
+  subst hSL
+  set h := SequenceAverages.hS S with hhd
+  have hh : 1 ≤ h := hh₀
   intro hRM hn hGG X α₁ hX hα0 hXc hαc y hy x hx
   obtain ⟨hlat, hjk, -⟩ := detB_facts S hy
   set j := jj y
@@ -480,9 +484,9 @@ theorem Gp_bridge [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
       SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 ΩD =
         (((SequenceAverages.a0 S : ℝ) : ℂ) ^ 2) •
           (SequenceOperators.piF0 hG Set.univ * Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) ΩD) := by
-  obtain ⟨c, hc, hW⟩ := Wf_mem_Gc S G hGc
+  obtain ⟨c, hc, hW⟩ := Wf_mem_Gc (SequenceAverages.hS S) (by have := S.three_le_L; unfold SequenceAverages.hS; omega) G hGc
   exact ⟨c, hc, fun hRM hn hGG X α₁ hX hα0 hXc hαc ΩD hK =>
-    Gp_eq_Gc S hG hXc ΩD (hW hRM hn hGG hX hα0 hXc hαc) hK⟩
+    Gp_eq_Gc S hG hXc ΩD (hW S rfl hRM hn hGG hX hα0 hXc hαc) hK⟩
 
 end SFBounds
 end CoreLean

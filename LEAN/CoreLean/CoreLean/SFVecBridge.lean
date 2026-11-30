@@ -135,8 +135,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`π` commutes with `P` of the fine model on the torus** (with the transports in `G^c`, `Pop_eq`). -/
@@ -229,8 +231,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- The constraint operator of the fine model: `Q_𝖺 = a₀²Q^*𝖺Q` at `𝖺 = 1`. -/
@@ -306,8 +310,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`G = a₀²cinv π₁T(𝐔)`** (bridge (B3) for `G`, torus, `𝖺 = 1`): the operator `G = Δ_𝖺^{-1}` of the concrete layer,
@@ -352,16 +358,18 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **The operators of the concrete layer at a small field, on the torus** (bridges (B2), (B3), `𝖺 = 1`): there is
 `c > 0` such that for a regular field `X` with values in `𝔤^c`, `α₁L < c`, `G ⊂ G^c`, and the hypotheses `ScalarHyp`
 of the fine model at the transports `W_𝐔` with the smallness of `block_inverse`,
 `G' = a₀²πGp'(𝐔, W_𝐔)`, `P = πPop`, and `G = a₀²cinv π₁T(𝐔)` with `Q_𝖺 = a₀²Q^*𝖺Q`. -/
-theorem ops_bridge_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem ops_bridge_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -378,9 +386,10 @@ theorem ops_bridge_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
         SequenceOperators.Gs S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1
             Set.univ ha = ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2) •
           CompressedInverse.cinv (SequenceOperators.piF1 hG Set.univ) (TU S hG X (Wf S (cfgX X)) (QOpc S X)) := by
-  obtain ⟨c, hc, hWG⟩ := Wf_mem_Gc S G hGc
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc ha => ?_⟩
-  have hWc := hWG hRM hn hGG H.hX H.hα0 hXc hαc
+  obtain ⟨c, hc, hWG⟩ := Wf_mem_Gc h₀ hh₀ G hGc
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc ha => ?_⟩
+  subst hSL
+  have hWc := hWG S rfl hRM hn hGG H.hX H.hα0 hXc hαc
   have hUc := cfgX_mem_Gc S hXc
   have hU : ∀ μ x Z, piProj hG (Ad (cfgX X μ x) Z) = Ad (cfgX X μ x) (piProj hG Z) := fun μ x Z =>
     proj_Ad hG (hUc μ x) Z
@@ -401,14 +410,15 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 
 /-- **The hypotheses of the fine model at the transports `W_𝐔`** (bridge (B2)): for a regular field `X` with
 `α₁L, K_oα₁L ≤ c` and `2CK_oα₁L ≤ log 2`, `ScalarHyp` holds at `W_𝐔` with `η = √N(e^{C'K_oα₁L/2} - 1)` and the
 remaining conditions of `ScalarHyp` (`Wf_bounds`). -/
-theorem scalarHyp_Wf (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem scalarHyp_Wf (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ 0 ≤ C' ∧
-      ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ δ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
         (hαc : α₁ * S.L ≤ c) (hKαc : Ko * (α₁ * S.L) ≤ c) (hlog : 2 * C * (Ko * (α₁ * S.L)) ≤ Real.log 2)
@@ -420,10 +430,12 @@ theorem scalarHyp_Wf (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
         (hRM1 : (S.toContSeq).r1 (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
         (hδ0 : 0 < δ) (hδ : δ ≤ 1 / (128 * S.L)),
       ScalarHyp S X α₁ (Wf S (cfgX X)) (Real.sqrt N * (Real.exp (C' * (Ko * (α₁ * S.L)) / 2) - 1)) Set.univ δ := by
-  obtain ⟨c, Ko, C, C', hc, hKo, hC, hC', hWb⟩ := Wf_bounds S G hGc hN
+  obtain ⟨c, Ko, C, C', hc, hKo, hC, hC', hWb⟩ := Wf_bounds h₀ hh₀ G hGc hN
   refine ⟨c, Ko, C, C', hc, hKo, hC, hC', ?_⟩
+  intro S hSL
+  subst hSL
   intro hRM hn X α₁ δ hX hα0 hαc hKαc hlog hα hsmall hRM8 hRMs hRM1 hδ0 hδ
-  obtain ⟨hW, hW1⟩ := hWb hRM hn hX hα0 hαc hKαc hlog
+  obtain ⟨hW, hW1⟩ := hWb S rfl hRM hn hX hα0 hαc hKαc hlog
   have hη : 0 ≤ Real.sqrt N * (Real.exp (C' * (Ko * (α₁ * S.L)) / 2) - 1) := by
     have h0 : 0 ≤ C' * (Ko * (α₁ * S.L)) / 2 := by
       have : (0 : ℝ) ≤ S.L := Nat.cast_nonneg _; positivity
@@ -441,16 +453,18 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(iv) for `G'`, the values, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, for `λ` supported in the
 block of `y'` with `|λ| ≤ Λ` and `x` in the block of `y`,
 `|(G'λ)(x)| ≤ a₀²C_vL^{2j(y)}e^{-(7/8)δd(y, y')}Λ = C_va_{j(y)}²e^{-(7/8)δd(y, y')}Λ` (`ops_bridge_torus`, `values`,
 `|πZ| ≤ |Z|`). -/
-theorem Gp_values_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Gp_values_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -466,10 +480,11 @@ theorem Gp_values_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
           Set.univ lam x) ≤
         (SequenceAverages.a0 S) ^ 2 * (Cv S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) *
           Real.exp (-(7 / 8 * δ * S.dF y y')) * ((S.L : ℝ) ^ (2 * jj y) * Λ)) := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨hGp, -, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨hGp, -, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   rw [hGp]
   have hv := H.values hy hy' hx hΛ hsupp hbd
   have hπx : SequenceOperators.piF0 hG Set.univ (Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) Set.univ lam) x =
@@ -495,15 +510,17 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(vii) for `P`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, the projection `P` of the concrete
 layer has the kernel bound `|(Pf)(x)| ≤ C_PΣ_{x'}a_{y(x')}^{-4}e^{-(7/32)θ_Bd(y(x), y(x'))}|f(x')|` (in the units
 `a₀ = 1` of the fine lattice; `ops_bridge_torus`, `P_bound`, `|πZ| ≤ |Z|`). -/
-theorem Ps_kernel_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Ps_kernel_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -518,10 +535,11 @@ theorem Ps_kernel_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
           Set.univ f x) ≤
         CPk S N δ * ∑ x', ((S.L : ℝ) ^ (4 * jj (bc S.toDomSeq x')))⁻¹ *
           Real.exp (-(7 / 32 * thetaB S N δ * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * hs (f x') := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc f x => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc f x => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨-, hPs, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨-, hPs, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   rw [hPs]
   have hπx : SequenceOperators.piF0 hG Set.univ (Pop S X (Wf S (cfgX X)) Set.univ f) x =
       piProj hG (Pop S X (Wf S (cfgX X)) Set.univ f x) := by
@@ -538,6 +556,7 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 
 /-- **The decay of `G` from the decay of the compressed fine-model inverse** (`thm:small-field`(viii), the form of
@@ -572,6 +591,7 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 
 lemma piF1_univ_apply [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (A : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ)
@@ -607,7 +627,9 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
+set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
 /-- **`thm:small-field`(viii), the decay of `G`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, under `ScalarHyp` at the
@@ -659,15 +681,15 @@ theorem Gs_decay_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
           (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ ha (J + DsU S X K))))) ≤
         ((2 ^ 13 * Cloc S.L)⁻¹ - Econj S N δ0 α₁ η δ (96 * (S.L : ℝ) ^ 3 * δ + 576 * (S.L : ℝ) ^ 2 * N * ((Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1) * (4 + (Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1)))))⁻¹ *
           (√(wInv S (expA S ph J)) + 3 * S.L * √(Knorm S ph K)) := by
-  obtain ⟨c1, hc1, hB⟩ := ops_bridge_torus S G hGc hG
-  obtain ⟨c2, Ko, C, hc2, hKo, hC, hQ⟩ := constraintOp_hQ S G hGc hN
+  obtain ⟨c1, hc1, hB⟩ := ops_bridge_torus (SequenceAverages.hS S) (by have := S.three_le_L; unfold SequenceAverages.hS; omega) G hGc hG
+  obtain ⟨c2, Ko, C, hc2, hKo, hC, hQ⟩ := constraintOp_hQ (SequenceAverages.hS S) (by have := S.three_le_L; unfold SequenceAverages.hS; omega) G hGc hN
   refine ⟨min c1 c2, Ko, C, lt_min hc1 hc2, hKo, hC, ?_⟩
   intro hRM2' hRM18 hR1' hn hGG X α₁ η δ0 H hsmallTb hXc hαc hαc' hKαc ha hα512 hM hR hRMb hRMs4 hsmallT
     hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2
     hRMn hcutS ε hε0 hε hΘ δ hδ hδθ hδL ph hph hc hc0 J K
   have hRMb' := hRMb
-  obtain ⟨-, -, hGs⟩ := hB hRM2' hn hGG H hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
-  obtain ⟨hQ1, hQ2⟩ := hQ hRM18 hR1' hn H.hX H.hα0 (hαc'.trans (min_le_right _ _)) (hKαc.trans (min_le_right _ _))
+  obtain ⟨-, -, hGs⟩ := hB S rfl hRM2' hn hGG H hRMb hRMs4 hsmallTb hXc (lt_of_lt_of_le hαc (min_le_left _ _)) ha
+  obtain ⟨hQ1, hQ2⟩ := hQ S rfl hRM18 hR1' hn H.hX H.hα0 (hαc'.trans (min_le_right _ _)) (hKαc.trans (min_le_right _ _))
     hδ (by linarith) ph hph (aa := ((1 : ℝ) : ℂ)) (by simp)
   have hdec := H.decay_U_comp hG hα512 hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8
     hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS hε0 hε hΘ hδ hδθ hδL ph hph
@@ -683,8 +705,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **The block inverse of the concrete layer** (torus, `𝖺 = 1`): `cinv π_B(Q'G'²Q'^*) = a₀^{-4}π_BM'^{-1}`. -/
@@ -773,8 +797,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 open scoped Classical in
@@ -801,8 +827,8 @@ open scoped Classical in
 `M'`): the block inverse `cinv π_B(Q'G'²Q'^*)` of the concrete layer maps the function `Z` at `b'` to a function whose
 value at `b` is at most `a₀^{-4}a_{j(b)}^{-4}(2/γ)e^{-θd(y_b, y_{b'})}|Z|` (`blockInv_eq`, `Mc_inv_eq`,
 `block_inverse`). -/
-theorem blockInv_kernel_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem blockInv_kernel_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -823,11 +849,12 @@ theorem blockInv_kernel_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
             Real.exp (-(min (1 / 64 * δ) (min (1 / 4 * δ / 2) (((9 / 32) ^ 4 / (864 + 4 * N)) ^ 2 * (1 / 4 * δ) /
               (6 * (kappaB S N δ + 1) * ((S.toContSeq).c1 (1 / 2) (1 / 8 * δ) + 1))))) *
               S.dF (ptOfBP S b) (ptOfBP S b')) * hs Z)) := by
-  obtain ⟨c, hc, hWG⟩ := Wf_mem_Gc S G hGc
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc b b' Z => ?_⟩
+  obtain ⟨c, hc, hWG⟩ := Wf_mem_Gc h₀ hh₀ G hGc
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc b b' Z => ?_⟩
+  subst hSL
   have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
   have hsN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast hN0)
-  have hWc := hWG hRM hn hGG H.hX H.hα0 hXc hαc
+  have hWc := hWG S rfl hRM hn hGG H.hX H.hα0 hXc hαc
   have hUc := cfgX_mem_Gc S hXc
   have hU : ∀ μ x Z, piProj hG (Ad (cfgX X μ x) Z) = Ad (cfgX X μ x) (piProj hG Z) := fun μ x Z =>
     proj_Ad hG (hUc μ x) Z
@@ -880,8 +907,10 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- The forward difference at the spacing `1` commutes with `π` for links in `G^c`. -/
@@ -898,8 +927,8 @@ lemma Dfw_comm_pi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N 
 with `|λ| ≤ Λ` and `x` in the block of `y`, the forward difference at the spacing `a₀` of `G'λ` satisfies
 `|(D_{𝐔,ν}G'λ)(x)| ≤ a₀C_gL^{j(y)}e^{-(7/8)δd(y, y')}Λ = C_ga_{j(y)}e^{-(7/8)δd(y, y')}Λ`
 (`ops_bridge_torus`, `gradient`, `Dfw_scale`, `Dfw_comm_pi`). -/
-theorem Gp_gradient_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Gp_gradient_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -915,10 +944,11 @@ theorem Gp_gradient_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
           (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ lam) x) ≤
         SequenceAverages.a0 S * (Cg S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) α₁ *
           Real.exp (-(7 / 8 * δ * S.dF y y')) * ((S.L : ℝ) ^ jj y * Λ)) := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd ν => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd ν => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨hGp, -, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨hGp, -, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   have hv := H.gradient hy hy' hx hΛ hsupp hbd ν
   have hUc := cfgX_mem_Gc S hXc
   set g := Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) Set.univ lam
@@ -944,16 +974,18 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(iv) for `G'∇^*`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, for `λ = (λ_μ)` supported in the
 block of `y'` with `|λ_μ| ≤ Λ` and `x` in the block of `y`,
 `|(G'D^*_𝐔λ)(x)| ≤ a₀C_vL^{j(y)}e^{-(7/8)δd(y, y')}Λ = C_va_{j(y)}e^{-(7/8)δd(y, y')}Λ`
 (`ops_bridge_torus`, `Dstar_values`, `Ds1L_scale`). -/
-theorem Gp_Dstar_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Gp_Dstar_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -969,10 +1001,11 @@ theorem Gp_Dstar_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
           Set.univ (SequenceOperators.Ds1L (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X) lam) x) ≤
         SequenceAverages.a0 S * (Cv S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) *
           Real.exp (-(7 / 8 * δ * S.dF y y')) * ((S.L : ℝ) ^ jj y * Λ)) := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨hGp, -, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨hGp, -, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   have hv := H.Dstar_values hy hy' hx hΛ hsupp hbd
   have hπx : ∀ g : Site NF → Matrix (Fin N) (Fin N) ℂ,
       SequenceOperators.piF0 hG Set.univ g x = piProj hG (g x) := fun g => by
@@ -996,15 +1029,17 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(iv) for `Δ_𝐔G'`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`,
 `|(Δ_𝐔G'λ)(x)| ≤ C_Δe^{-(7/8)δd(y, y')}Λ` for `λ` supported in the block of `y'` with `|λ| ≤ Λ` and `x` in the block
 of `y` (`ops_bridge_torus`, `lap`, the scaling of `D_𝐔`, `D^*_𝐔`, and their commutation with `π`). -/
-theorem Gp_lap_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Gp_lap_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -1019,10 +1054,11 @@ theorem Gp_lap_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
       hs (Lap (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X) (SequenceOperators.Gp S hG (fun _ => True)
           (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ lam) x) ≤
         CDel S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (-(7 / 8 * δ * S.dF y y')) * Λ := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hXc hαc y y' x hy hy' hx lam Λ hΛ hsupp hbd => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨hGp, -, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨hGp, -, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   have hv := H.lap hy hy' hx (Set.mem_univ x) hΛ hsupp hbd
   have hUc := cfgX_mem_Gc S hXc
   set g := Gp' S.toDomSeq (cfgX X) (Wf S (cfgX X)) Set.univ lam
@@ -1057,16 +1093,18 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(vii) for `∇P`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, the forward difference at the spacing
 `a₀` of `Pf` satisfies `|(D_{𝐔,ν}Pf)(x)| ≤ a₀^{-1}C_Pa_y^{-1}Σ_{x'}a_{y(x')}^{-4}e^{-(7/32)θ_Bd(y, y(x'))}|f(x')|`
 (the spacings `a_y` in the units of the fine lattice; `ops_bridge_torus`, `gradP_bound`, `Dfw_scale`,
 `Dfw_comm_pi`). -/
-theorem Ps_gradient_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Ps_gradient_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -1083,10 +1121,11 @@ theorem Ps_gradient_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
         (SequenceAverages.a0 S)⁻¹ * (ScalarHyp.CPg S N δ α₁ * ((S.L : ℝ) ^ jj (bc S.toDomSeq x))⁻¹ *
           ∑ x', ((S.L : ℝ) ^ (4 * jj (bc S.toDomSeq x')))⁻¹ *
             Real.exp (-(7 / 32 * thetaB S N δ * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) * hs (f x')) := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc ν f x => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc ν f x => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
-  obtain ⟨-, hPs, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨-, hPs, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   have hUc := cfgX_mem_Gc S hXc
   have hv := H.gradP_bound hRMb hRMs4 hsmallT hRMθs hRMθc ν f x
   rw [hPs, Dfw_scale]
@@ -1104,15 +1143,17 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom)
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **`thm:small-field`(vii) for `P∇^*` and `∇P∇^*`, on the torus**: at `𝐔 = e^{iX}`, `𝖺 = 1`, with the differences
 at the spacing `a₀`, `|(PD^*_𝐔h)(x)| ≤ a₀^{-1}K_1(x)` and `|(D_{𝐔,ν}PD^*_𝐔h)(x)| ≤ a₀^{-2}K_2(x)` with the kernels
 `K_1`, `K_2` of `PDs_bound`, `gradPDs_bound` (in the units of the fine lattice). -/
-theorem Ps_Dstar_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem Ps_Dstar_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
       (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
       (hGG : G.carrier ≤ G.complexified)
       {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ η δ : ℝ}
@@ -1137,11 +1178,12 @@ theorem Ps_Dstar_torus [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
           ∑ x', ((S.L : ℝ) ^ jj (bc S.toDomSeq x'))⁻¹ * ((S.L : ℝ) ^ (4 * jj (bc S.toDomSeq x')))⁻¹ *
             Real.exp (-(7 / 32 * thetaB S N δ * S.dF (bc S.toDomSeq x) (bc S.toDomSeq x'))) *
               ∑ μ : Fin 4, hs (h μ x')) := by
-  obtain ⟨c, hc, hB⟩ := ops_bridge_torus S G hGc hG
-  refine ⟨c, hc, fun hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc ν h x => ?_⟩
+  obtain ⟨c, hc, hB⟩ := ops_bridge_torus h₀ hh₀ G hGc hG
+  refine ⟨c, hc, fun S hSL hRM hn hGG X α₁ η δ H hRMb hRMs4 hsmallT hRMθs hRMθc hXc hαc ν h x => ?_⟩
+  subst hSL
   have ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'
   have ha0 := SequenceAverages.a0_pos S
-  obtain ⟨-, hPs, -⟩ := hB hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
+  obtain ⟨-, hPs, -⟩ := hB S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc ha
   have hUc := cfgX_mem_Gc S hXc
   have hv1 := H.PDs_bound hRMb hRMs4 hsmallT hRMθs hRMθc h x
   have hv2 := H.gradPDs_bound hRMb hRMs4 hsmallT hRMθs hRMθc ν h x

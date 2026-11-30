@@ -39,7 +39,7 @@ F_K(C_1,\ldots,C_n)
 .
 $$
 
-The statement holds for every finite number of disjoint loops, and the limiting correlation functions are [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=232). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
+The statement holds for every finite number of disjoint loops, and the limiting correlation functions are [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=244). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
 
 We also establish [non-Gaussianity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), in the sense that our correlation functions cannot be obtained from free, i.e. Abelian, Yang–Mills theory.
 

@@ -155,7 +155,7 @@ open BoxGeometry in
 `‖X‖ ≤ t'L^{-n}` on the region of the level `0`, `t' ≤ c`, then on the region of every level `l ≤ n`,
 `M^l(e^{iX}) = e^{iA'_l}` with `‖A'_l‖ ≤ K_ot'L^{-(n-l)}` (`order_levels` with `U_l = id`, `B = 0`, `g = 1`). -/
 theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
-    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
       ∀ (c0 : Fin 4 → ℤ) (X : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
       (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
         ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
@@ -167,7 +167,7 @@ theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h
             ‖A'l‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
   obtain ⟨c, C₁, Ko, hc, hC₁, hKo, hord⟩ := order_levels G hGc hN h hh
   refine ⟨c, Ko, hc, hKo, ?_⟩
-  intro nl μ hnl hn c0 X t' hX ht0 htc l hl ρ x hx1 hx2 hx3
+  intro m k nl μ hnl hn c0 X t' hX ht0 htc l hl ρ x hx1 hx2 hx3
   set V : ∀ l, Config N (nn h m k l) := fun l =>
     Mpow h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (moveC oneC X) l
   have hlev := hord nl μ (nn h m k) hn (baseOf h m k c0 nl) (fun _ => oneC) V V (Bchain h m k X)
@@ -210,7 +210,7 @@ open BoxGeometry Classical in
 on the region of the level `0`, `t', K_ot' ≤ c`, `‖E_n‖_{1,n} ≤ (e^{Σ_l 8L³CK_ot'L^{-(n-l)}} - 1)L^{-3n}‖B‖_{1,0}`
 (`levels_expX` and `average_kernels_diff`). -/
 theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
-    ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+    ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
       ∀ (c0 : Fin 4 → ℤ) (X B : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
       (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
         ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
@@ -223,10 +223,10 @@ theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh
             (Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹)) - 1) *
           (((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl *
             ell1 h nl μ 0 (fun x ν => ‖B ν (img h (baseOf h m k c0 nl 0) 0 x)‖)) := by
-  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := levels_expX h m k G hGc hN hh
+  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := levels_expX h G hGc hN hh
   obtain ⟨c2, C, hc2, hC, hdiff⟩ := average_kernels_diff (N := N) h
   refine ⟨min c1 c2, Ko, C, lt_min hc1 hc2, hKo, hC, ?_⟩
-  intro nl μ hnl hn c0 X B t' hX ht0 htc hKtc
+  intro m k nl μ hnl hn c0 X B t' hX ht0 htc hKtc
   set Lc : ℂ := ((2 * h + 1 : ℕ) : ℂ)
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   have hL1 : (1 : ℝ) ≤ Lr := by simp only [Lr]; push_cast; have : (0 : ℝ) ≤ h := Nat.cast_nonneg _; linarith
@@ -249,7 +249,7 @@ theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh
         ‖A'f l ν (img h (base l) l x)‖ ≤ a₁ l := by
     intro l hl ν x hx1 hx2 hx3
     have hex : ∃ A : Matrix (Fin N) (Fin N) ℂ, V l ν (img h (base l) l x) = expU (Complex.I • A) ∧ ‖A‖ ≤ a₁ l :=
-      hlev nl μ hnl hn c0 X t' hX ht0 (htc.trans (min_le_left _ _)) l hl ν x hx1 hx2 hx3
+      hlev m k nl μ hnl hn c0 X t' hX ht0 (htc.trans (min_le_left _ _)) l hl ν x hx1 hx2 hx3
     simp only [A'f, dif_pos hex]
     exact hex.choose_spec
   -- the two chains

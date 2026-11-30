@@ -23,7 +23,9 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom) {N : ℕ}
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
+set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
 lemma Lz_hS : Lz (SequenceAverages.hS S) = (S.L : ℤ) := by
@@ -164,9 +166,9 @@ open Classical in
 /-- **`Q_j(e^{iX}) - Q_j(id)` at a bond of a layer** (the fine model): for `(j, y, μ) ∈ QB`, a regular field `X` with
 `α₁L, K_oα₁L ≤ c`, and every `1`-form `A`, in the per-level norms of the region of `j` levels based at `y`,
 `‖L^j(Q_j(e^{iX}) - Q_j(id))A‖_{1,j} ≤ (e^{Σ_l 8L³CK_oα₁L·L^{-(j-l)}} - 1)L^{-3j}‖A‖_{1,0}`. -/
-theorem qseq_level_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem qseq_level_diff (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
-      ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {j : ℕ} {y : Site NF} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
@@ -183,10 +185,12 @@ theorem qseq_level_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N
               (Ko * (α₁ * S.L) * ((((2 * SequenceAverages.hS S + 1 : ℕ) : ℝ)) ^ (j - l))⁻¹)) - 1) *
             (((((2 * SequenceAverages.hS S + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ j *
               RelativeAverage.ell1 (SequenceAverages.hS S) j μ 0 (fun x ν => ‖A ν (y + fun σ => ((x σ : ℤ) : ZMod NF))‖)) := by
-  have hh := one_le_hS S S.three_le_L
   obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ :=
-    LevelsBridge.qcomp_diff (SequenceAverages.hS S) S.mT S.k G hGc hN hh
+    LevelsBridge.qcomp_diff h₀ G hGc hN hh₀
   refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
+  intro S hSL
+  subst hSL
+  have hh := hh₀
   intro hRM hn j y μ hq X α₁ hX hα0 hαc hKαc A
   have hq' := hq
   simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and] at hq'
@@ -195,7 +199,7 @@ theorem qseq_level_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N
   have hcfg : cfgX X = AverageHolo.moveC RelativeAverage.oneC X := by
     funext ρ z; simp [cfgX, AverageHolo.moveC, RelativeAverage.oneC]
   have hb0 := baseOf_zero S hlat
-  have h := hd j μ (by omega) hn (c0Of S hlat) X A (α₁ * S.L)
+  have h := hd S.mT S.k j μ (by omega) hn (c0Of S hlat) X A (α₁ * S.L)
     (fun ρ x _ hx1 hx2 => by
       rw [hb0, img_zero, Lr_hS]
       exact region_field S hRM hq hX hα0 ρ x hx1 hx2)

@@ -22,8 +22,8 @@ open MultiscaleAverages LatticePaths AxialStraightLattice RelativeAverage Averag
 
 /-- **The data of the levels at `e^{iX}`** (from `levels_expX`): fields `A'_l` with
 `M^l(e^{iX}) = e^{iA'_l}` on the regions and `‖A'_l‖ ≤ K_ot'L^{-(n-l)}` on the boxes of the bonds of the next level. -/
-theorem levels_data (h m k : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
-    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+theorem levels_data (h : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
+    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
       ∀ (c0 : Fin 4 → ℤ) (X : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
       (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
         ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
@@ -37,9 +37,9 @@ theorem levels_data (h m k : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
           ∀ ν z, BoxBond (img h (baseOf h m k c0 nl l) l x) h ρ ν z →
             ‖A' l ν z‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
   classical
-  obtain ⟨c, Ko, hc, hKo, hlev⟩ := levels_expX h m k G hGc hN hh
+  obtain ⟨c, Ko, hc, hKo, hlev⟩ := levels_expX h G hGc hN hh
   refine ⟨c, Ko, hc, hKo, ?_⟩
-  intro nl μ hnl hn c0 X t' hX ht0 htc
+  intro m k nl μ hnl hn c0 X t' hX ht0 htc
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   set a₁ : ℕ → ℝ := fun l => Ko * t' * (Lr ^ (nl - l))⁻¹
   set base := baseOf h m k c0 nl
@@ -52,7 +52,7 @@ theorem levels_data (h m k : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN
         ‖A'f l ν (img h (base l) l x)‖ ≤ a₁ l := by
     intro l hl ν x hx1 hx2 hx3
     have hex : ∃ A : Matrix (Fin N) (Fin N) ℂ, V l ν (img h (base l) l x) = expU (Complex.I • A) ∧ ‖A‖ ≤ a₁ l :=
-      hlev nl μ hnl hn c0 X t' hX ht0 htc l hl ν x hx1 hx2 hx3
+      hlev m k nl μ hnl hn c0 X t' hX ht0 htc l hl ν x hx1 hx2 hx3
     simp only [A'f, dif_pos hex]
     exact hex.choose_spec
   refine ⟨A'f, fun l hl ν x hx1 hx2 hx3 => ?_, fun l hl ρ x hx q0 q1 ν z hb => ?_⟩
@@ -71,9 +71,12 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom) {N : ℕ}
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
+set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 /-- **The composite transports of `Q'_j(𝐔)` at a site of `a_jℤ⁴`**: `W_𝐔(y, x) = WB(p)`, `p` the digits of the offset
@@ -254,9 +257,9 @@ theorem qpcomp_avgW (U : Config N NF) (lam : Site NF → Matrix (Fin N) (Fin N) 
 regular field `X` with `α₁L, K_oα₁L ≤ c` and `2CK_oα₁L ≤ log 2`, the transports `W_𝐔` at `𝐔 = e^{iX}` satisfy
 `WBound` (`|Ad_W^{±1}Z| ≤ 2√N|Z|`) and `|Ad_W Z - Z| ≤ √N(e^{C'K_oα₁L/2} - 1)|Z|` on the blocks of the points of `𝐁`
 (`levels_data`, `block_transports_bound`, `block_transports_close`). -/
-theorem Wf_bounds (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem Wf_bounds (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ 0 ≤ C' ∧
-      ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
         (hαc : α₁ * S.L ≤ c) (hKαc : Ko * (α₁ * S.L) ≤ c) (hlog : 2 * C * (Ko * (α₁ * S.L)) ≤ Real.log 2),
@@ -264,12 +267,14 @@ theorem Wf_bounds (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
         ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (jj y) y, ∀ Z : Matrix (Fin N) (Fin N) ℂ,
           hs (Ad (Wf S (cfgX X) y x) Z - Z) ≤
             Real.sqrt N * (Real.exp (C' * (Ko * (α₁ * S.L)) / 2) - 1) * hs Z := by
-  set h := SequenceAverages.hS S
-  have hh := one_le_hS S S.three_le_L
-  obtain ⟨c1, Ko, hc1, hKo, hlevd⟩ := LevelsBridge.levels_data h S.mT S.k G hGc hN hh
-  obtain ⟨c2, C, hc2, hC, hbd⟩ := RelativeAverage.block_transports_bound (N := N) G hGc h hh
-  obtain ⟨c3, C', hc3, hC', hcl⟩ := RelativeAverage.block_transports_close (N := N) h
+  obtain ⟨c1, Ko, hc1, hKo, hlevd⟩ := LevelsBridge.levels_data h₀ G hGc hN hh₀
+  obtain ⟨c2, C, hc2, hC, hbd⟩ := RelativeAverage.block_transports_bound (N := N) G hGc h₀ hh₀
+  obtain ⟨c3, C', hc3, hC', hcl⟩ := RelativeAverage.block_transports_close (N := N) h₀
   refine ⟨min c1 (min c2 c3), Ko, C, C', lt_min hc1 (lt_min hc2 hc3), hKo, hC, hC', ?_⟩
+  intro S hSL
+  subst hSL
+  set h := SequenceAverages.hS S with hhd
+  have hh : 1 ≤ h := hh₀
   intro hRM hn X α₁ hX hα0 hαc hKαc hlog
   have hN0 : 0 < N := by omega
   have hL3 : (3 : ℝ) ≤ (((2 * h + 1 : ℕ) : ℝ)) := by rw [Lr_hS]; exact_mod_cast S.three_le_L
@@ -286,7 +291,7 @@ theorem Wf_bounds (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     obtain ⟨hlat, hjk, -⟩ := detB_facts S hy
     set j := jj y
     set base := LevelsBridge.baseOf h S.mT S.k (c0Of S hlat) j
-    obtain ⟨A', hVU, hdat⟩ := hlevd j 0 hjk hn (c0Of S hlat) X t'
+    obtain ⟨A', hVU, hdat⟩ := hlevd S.mT S.k j 0 hjk hn (c0Of S hlat) X t'
       (fun ρ x' _ hx1 hx2 => by
         rw [baseOf_zero S hlat, img_zero, Lr_hS]
         exact detB_region_field S hRM hy hX hα0 ρ x' hx1 hx2)

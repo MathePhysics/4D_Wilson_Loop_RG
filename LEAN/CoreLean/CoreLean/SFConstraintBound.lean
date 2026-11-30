@@ -31,9 +31,12 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable (S : SeqDom) {N : ℕ}
 
+set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
+set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
+set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
 
 open Classical in
@@ -444,9 +447,9 @@ theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : �
 /-- **`Q(𝐔) - Q(id)` at a bond of the layers against the box**: for a regular field `X` with `α₁L, K_oα₁L ≤ c`,
 `‖(Q(e^{iX}) - Q(id))B(c)‖ ≤ (e^{4L³CK_oα₁L} - 1)a_j^{-4}Σ_{b ∈ Bq}‖B(b)‖` (`qseq_level_diff` at the bond itself,
 `Σ_{l<j}L^{-(j-l)} ≤ 1/2`, `ell1_le_Bq`). -/
-theorem Qat_diff_le (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem Qat_diff_le (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
-      ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {j : ℕ} {y : Site NF} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
@@ -454,10 +457,12 @@ theorem Qat_diff_le (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
       ‖Qat S (cfgX X) B (j, y, μ) - Qat S RelativeAverage.oneC B (j, y, μ)‖ ≤
         (Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1) * (((S.L : ℝ) ^ j) ^ 4)⁻¹ *
           ∑ b ∈ Bq S j y μ, ‖B b.2 b.1‖ := by
-  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := qseq_level_diff S G hGc hN
+  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := qseq_level_diff h₀ hh₀ G hGc hN
   refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
+  intro S hSL
+  subst hSL
   intro hRM hn j y μ hq X α₁ hX hα0 hαc hKαc B
-  obtain ⟨hlat, H⟩ := hd hRM hn hq hX hα0 hαc hKαc B
+  obtain ⟨hlat, H⟩ := hd S rfl hRM hn hq hX hα0 hαc hKαc B
   set h := SequenceAverages.hS S
   set Lc : ℂ := ((2 * h + 1 : ℕ) : ℂ)
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
@@ -652,7 +657,7 @@ theorem QBU_conj (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
         (96 * (S.L : ℝ) ^ 3 * δ + 576 * (S.L : ℝ) ^ 2 * N *
           ((Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1) *
             (4 + (Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1)))) * wnorm S A := by
-  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := Qat_diff_le S G hGc hN
+  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := Qat_diff_le (SequenceAverages.hS S) (by have := S.three_le_L; unfold SequenceAverages.hS; omega) G hGc hN
   refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
   intro hRM hR1 hn X α₁ hX hα0 hαc hKαc δ hδ hδL ph hph A
   set ε := Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1 with hεdef
@@ -685,7 +690,7 @@ theorem QBU_conj (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     have hpj : (0 : ℝ) < (S.L : ℝ) ^ j := by positivity
     have h1 := inner_diff_le hN0 hε (by positivity : 0 ≤ w) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
       (Finset.sum_nonneg fun _ _ => norm_nonneg _) (Qat_one_le S B hq hn)
-      (hd hRM2 hn hq hX hα0 hαc hKαc B) (Qat_one_le S C' hq hn) (hd hRM2 hn hq hX hα0 hαc hKαc C')
+      (hd S rfl hRM2 hn hq hX hα0 hαc hKαc B) (Qat_one_le S C' hq hn) (hd S rfl hRM2 hn hq hX hα0 hαc hKαc C')
     have h2 : xb * xc ≤ 3 * xa ^ 2 := expA_box S hRM hR1 hq hδ hδL ph hph A
     have h3 : xa ^ 2 ≤ 8 * ((S.L : ℝ) ^ j) ^ 4 * ya := by
       have hcs := sq_sum_le_card_mul_sum_sq (s := Bq S j y μ) (f := fun b => ‖A b.2 b.1‖)
@@ -816,9 +821,9 @@ lemma norm_Bstar (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) (ν : Fi
 
 /-- **The comparison of the bilinear constraint forms at `𝐔 = e^{iX}`**: as `QBU_conj`, for
 `Σ_ca_c²tr(Q(𝐔)(B^*)(c)Q(𝐔)(C)(c))` (`Q(id)(B^*) = Q(id)(B)^*`, `‖M^*‖ = ‖M‖`). -/
-theorem QBUc_conj (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem QBUc_conj (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
-      ∀ (hRM : 18 * (S.L : ℝ) ≤ RMS) (hR1 : 1 ≤ S.R * S.L ^ S.mM)
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 18 * (S.L : ℝ) ≤ RMS) (hR1 : 1 ≤ S.R * S.L ^ S.mM)
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
         (hαc : α₁ * S.L ≤ c) (hKαc : Ko * (α₁ * S.L) ≤ c) {δ : ℝ} (hδ : 0 ≤ δ) (hδL : 16 * S.L * δ ≤ 1)
@@ -828,8 +833,10 @@ theorem QBUc_conj (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
         (96 * (S.L : ℝ) ^ 3 * δ + 576 * (S.L : ℝ) ^ 2 * N *
           ((Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1) *
             (4 + (Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1)))) * wnorm S A := by
-  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := Qat_diff_le S G hGc hN
+  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := Qat_diff_le h₀ hh₀ G hGc hN
   refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
+  intro S hSL
+  subst hSL
   intro hRM hR1 hn X α₁ hX hα0 hαc hKαc δ hδ hδL ph hph A
   set ε := Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1 with hεdef
   have hε : 0 ≤ ε := by
@@ -866,10 +873,10 @@ theorem QBUc_conj (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     have hdP : ‖(Qat S (cfgX X) (Bstar S B) (j, y, μ))ᴴ - (Qat S RelativeAverage.oneC (Bstar S B) (j, y, μ))ᴴ‖ ≤
         ε * w * xb := by
       rw [← Matrix.conjTranspose_sub, opNorm_conjTranspose, ← hsB]
-      exact hd hRM2 hn hq hX hα0 hαc hKαc _
+      exact hd S rfl hRM2 hn hq hX hα0 hαc hKαc _
     have h1 := inner_diff_le hN0 hε (by positivity : 0 ≤ w) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
       (Finset.sum_nonneg fun _ _ => norm_nonneg _) hP' hdP (Qat_one_le S C' hq hn)
-      (hd hRM2 hn hq hX hα0 hαc hKαc C')
+      (hd S rfl hRM2 hn hq hX hα0 hαc hKαc C')
     have h2 : xb * xc ≤ 3 * xa ^ 2 := expA_box S hRM hR1 hq hδ hδL ph hph A
     have h3 : xa ^ 2 ≤ 8 * ((S.L : ℝ) ^ j) ^ 4 * ya := by
       have hcs := sq_sum_le_card_mul_sum_sq (s := Bq S j y μ) (f := fun b => ‖A b.2 b.1‖)
@@ -1077,9 +1084,9 @@ lemma pair1V_smul_right (κ : ℂ) (B F : Fin 4 → Site NF → Matrix (Fin N) (
 bridge (B5)): for `𝖺 ≠ 0` and `Q_𝖺 = a₀²𝖺^{-1}Q(𝐔)^*𝖺Q(𝐔)` at `𝐔 = e^{iX}` (`SequenceAverages.constraintOp`),
 `|Re⟨(e^φA)^*, Q_𝖺(e^{-φ}A)⟩ - Σ_ca_c²|(QA)(c)|²| ≤ ε_Q(‖∇A‖² + ‖A‖_w²)` and the same at `φ = 0`, with
 `ε_Q = 96L³δ + 576L²Nε̄(4 + ε̄)`, `ε̄ = e^{4L³CK_oα₁L} - 1` (`pair1V_constraintOp_QBUc`, `QBUc_conj`). -/
-theorem constraintOp_hQ [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem constraintOp_hQ (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧
-      ∀ (hRM : 18 * (S.L : ℝ) ≤ RMS) (hR1 : 1 ≤ S.R * S.L ^ S.mM)
+      ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 18 * (S.L : ℝ) ≤ RMS) (hR1 : 1 ≤ S.R * S.L ^ S.mM)
         (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l)
         {X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁)
         (hαc : α₁ * S.L ≤ c) (hKαc : Ko * (α₁ * S.L) ≤ c) {δ : ℝ} (hδ : 0 ≤ δ) (hδL : 16 * S.L * δ ≤ 1)
@@ -1096,8 +1103,10 @@ theorem constraintOp_hQ [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
         (96 * (S.L : ℝ) ^ 3 * δ + 576 * (S.L : ℝ) ^ 2 * N *
           ((Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1) *
             (4 + (Real.exp (4 * (S.L : ℝ) ^ 3 * C * (Ko * (α₁ * S.L))) - 1)))) * (gradNorm S A + wnorm S A)) := by
-  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := QBUc_conj S G hGc hN
+  obtain ⟨c, Ko, C, hc, hKo, hC, hd⟩ := QBUc_conj h₀ hh₀ G hGc hN
   refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
+  intro S hSL
+  subst hSL
   intro hRM hR1 hn X α₁ hX hα0 hαc hKαc δ hδ hδL ph hph aa haa
   have ha : (((SequenceAverages.a0 S : ℝ) : ℂ)) ≠ 0 := by exact_mod_cast (SequenceAverages.a0_pos S).ne'
   have hform : ∀ B C' : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ,
@@ -1118,9 +1127,9 @@ theorem constraintOp_hQ [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
     have := gradNorm_nonneg' S A; linarith
   refine ⟨fun A => ?_, fun A => ?_⟩
   · rw [hform]
-    exact (hd hRM hR1 hn hX hα0 hαc hKαc hδ hδL ph hph A).trans
+    exact (hd S rfl hRM hR1 hn hX hα0 hαc hKαc hδ hδL ph hph A).trans
       (mul_le_mul_of_nonneg_left (hext A) (by positivity))
-  · have h0 := hd hRM hR1 hn hX hα0 hαc hKαc le_rfl (by simp) (fun _ => 0) (fun x x' => by simp) A
+  · have h0 := hd S rfl hRM hR1 hn hX hα0 hαc hKαc le_rfl (by simp) (fun _ => 0) (fun x x' => by simp) A
     simp only [neg_zero, expA_zero] at h0
     rw [hform]
     refine h0.trans ?_
