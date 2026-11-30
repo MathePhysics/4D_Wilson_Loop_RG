@@ -25,9 +25,11 @@ Our work focuses solely on attempting to give a robust construction of the corre
 
 We believe that we have an LLM-generated proof of the following result.
 
-**Theorem (Continuum Limit of Renormalised Wilson Loops).** Let $G$ be a compact connected simple Lie group and fix a four-dimensional periodic torus admitted by Bałaban's construction. For any integer $n\geqslant 1$, let $C_1,\ldots,C_n$ be a fixed family of pairwise vertex-disjoint admissible oriented lattice loops, which may wind around the torus, with vertices on a common lattice of spacing $uL^{-q}$. For each $i$, let $\chi_i$ be a normalised irreducible character of $G$. There is a threshold $\bar g_0>0$. The reference coupling $\bar g$ at scale $u$ can be chosen anywhere in $(0,\bar g_0)$, independently of the loops and their characters. The following holds at every sufficiently fine common lattice level $q$, where the required level may depend on the characters and $\bar g$.
+**Theorem (Continuum Limit of Renormalised Wilson Loops).** Let $G$ be a compact connected simple Lie group and fix a four-dimensional periodic torus admitted by Bałaban's construction. There is a threshold $\bar g_0>0$, such that for any physical coupling $\bar g \in (0,\bar g_0)$ at scale $u$ the following holds:
 
-At lattice spacing $\varepsilon_K = uL^{-K}$, we can choose the bare coupling $g_0(\varepsilon_K,\bar g)$ so that the running coupling at scale $u$ equals $\bar g$. For each loop $C_i$, there exists a sequence of multiplicative counterterms $\left(\kappa_{C_i}^{(K)} \right)_{K \in \mathbb{N}}$, such that the renormalised correlation function has a finite limit along the full sequence of ultraviolet cutoffs,
+For any integer $n\geqslant 1$, let $C_1,\ldots,C_n$ be a fixed family of pairwise vertex-disjoint admissible oriented lattice loops, which may wind around the torus, with vertices on a common lattice of spacing $uL^{-q}$. For each $i$, let $\chi_i$ be a normalised irreducible character of $G$.
+
+At lattice spacing $\varepsilon_K = uL^{-K}$ with $K$ sufficiently large, we can choose the bare coupling $g_0(\varepsilon_K,\bar g)$ so that the running coupling at scale $u$ equals $\bar g$. For each loop $C_i$, there exists a sequence of multiplicative counterterms $\left(\kappa_{C_i}^{(K)} \right)_{K \in \mathbb{N}}$, such that the renormalised correlation function has a finite limit along the full sequence of ultraviolet cutoffs,
 
 $$
 F_K(C_1,\ldots,C_n)
@@ -39,7 +41,7 @@ F_K(C_1,\ldots,C_n)
 .
 $$
 
-The statement holds for every finite number of disjoint loops, and the limiting correlation functions are [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=244). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
+The statement holds for every finite number of disjoint loops, and the family of limiting correlation functions is [nontrivial](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=244). The manuscript also establishes [reflection positivity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=10) and [torus covariance](WILSON_LOOPS_CONTINUUM_LIMIT.pdf#page=9) under the conditions stated there. The RG parameters and the coupling threshold are uniform for loops with a given shape bound, independently of their lengths and number.
 
 We also establish [non-Gaussianity](WILSON_LOOPS_CONTINUUM_LIMIT.pdf), in the sense that our correlation functions cannot be obtained from free, i.e. Abelian, Yang–Mills theory.
 
@@ -71,14 +73,6 @@ Our current progress is as follows.
 
 The [Lean formalisation](LEAN/) includes CoreLean and supporting libraries.
 
-## Manuscripts under Construction
-
-The [Manuscripts under Construction folder](Manuscripts%20under%20Construction/) contains:
-
-- **V5:** [PDF](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.pdf), [LaTeX source](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex), and [bibliography](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.bib).
-- **Pedagogical summary (V4 companion):** [PDF](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.tex).
-
-The summary gives a notation guide and explanations of the construction, estimates and two-loop result. V4 is the reference for the first RG step. V5 remains under construction.
 
 ## Research Programme
 
@@ -88,15 +82,9 @@ The research programme, updated on 27 October 2026, describes the method, curren
 
 ## Continuation Drafts
 
-The [drafts folder and reading guide](drafts/README.md) contains the latest iteration and cutoff-comparison drafts, the D2.6 and D2.7 developments, supporting estimates, manuscript insert drafts and earlier first-step drafts.
+The continuation drafts treat [subsequential infinite-volume limits](drafts/INFINITE_VOLUME.pdf) and [the comparison of two lattice orientations](drafts/LATTICE_ORIENTATION.pdf).
 
-Supporting derivations are collected in the [Bałaban proof notes](drafts/balaban_proofs/).
-
-Start with the [D2 step map](drafts/WILSON_IT1_D2_STEP_MAP_2026_10_22.md) and [IT-1 note](drafts/WILSON_IT1_LINE_DEFECT_2026_10_21.md), then the current [large-field](drafts/WILSON_IT1_LARGE_FIELD_DEPTH_2026_10_27.md) and [walk-factor](drafts/WILSON_IT1_WALK_FACTOR_DIFFERENCE_2026_10_28.md) drafts. The [beta-function note](drafts/BETA_FUNCTION_WILSON_LOOPS.md) supplies the coupling estimates used in these drafts. Their stated construction and source assumptions remain in force.
-
-The [27 October Cauchy-estimate draft](drafts/WILSON_IT1_CAUCHY_ESTIMATE_2026_10_27.md) derives the one-step stability estimate, coupling and large-field feedbacks, lattice-refinement bounds for background fields and fluctuation covariances, and relative-weight comparison. The [cutoff-comparison note](drafts/WILSON_IT1_CONTINUUM_CUTOFF_COMPARISON_2026_10_27.md) records an earlier investigation of the cutoff comparison.
-
-The [Bałaban paper-label dictionary](drafts/BALABAN_PAPER_LABELS.md) gives official titles, citations and links for the internal labels used throughout these drafts.
+The [drafts reading guide](drafts/README.md) lists the supporting notes.
 
 
 
@@ -187,6 +175,16 @@ The [Previous Versions folder](Previous%20Versions/) contains the earlier manusc
 - **V2:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V2.tex).
 - **V3:** [PDF](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.pdf) and [LaTeX source](Previous%20Versions/WILSON_FIRST_RG_STEP_V3.tex).
 - **V3 pedagogical summary:** [PDF](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Previous%20Versions/V3_Pedagogical_Summary_2026_10_22.tex).
+
+
+## Manuscripts under Construction
+
+The [Manuscripts under Construction folder](Manuscripts%20under%20Construction/) contains:
+
+- **V5:** [PDF](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.pdf), [LaTeX source](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.tex), and [bibliography](Manuscripts%20under%20Construction/WILSON_FIRST_RG_STEP_V5.bib).
+- **Pedagogical summary (V4 companion):** [PDF](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.pdf) and [LaTeX source](Manuscripts%20under%20Construction/V4_Pedagogical_Summary_2026_10_22.tex).
+
+The summary gives a notation guide and explanations of the construction, estimates and two-loop result. V4 is the reference for the first RG step. V5 remains under construction.
 
 ## Licence
 
