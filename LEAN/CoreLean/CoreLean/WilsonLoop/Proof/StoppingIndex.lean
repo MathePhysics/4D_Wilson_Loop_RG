@@ -34,6 +34,9 @@ A parameter of the scale `j` of a tube depends on `K` and `j` only through `n = 
   ([WL] `eq:stopping-identity-index`).
 * `CoreLean.WilsonLoop.StoppingData.pow_stoppingIndex_sub`: `L^{j_q - q} = L³ M R^{[j_q+1]}`.
 * `CoreLean.WilsonLoop.StoppingData.level_le_stoppingIndex`: `q ≤ j_q`.
+* `CoreLean.WilsonLoop.StoppingData.cubeExp_mono`,
+  `CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le`: `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`
+  ([WL] `lem:tube-cubes`(ii)).
 
 ## Implementation notes
 
@@ -165,6 +168,68 @@ theorem cubeExp_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {n n' : ℕ} (h : n ≤ 
   refine cubeExp_le (le_trans ?_ (by simpa [cubeSize] using log_pow_le_cubeSize (D := D) n'))
   exact pow_le_pow_left₀ (log_upper_nonneg hg hg1 n)
     (Real.log_le_log (by linarith [one_le_upper (D := D) hg hg1 n]) (upper_mono h)) _
+
+/-- The cube size grows at most by the factor `L` from a scale to the next finer one:
+`R^{[n+1]} ∈ {R^{[n]}, L R^{[n]}}`, that is, `R_{j+1} ∈ {R_j, L⁻¹ R_j}`
+([WL] `lem:tube-cubes`(ii)).  The hypothesis is the fourth condition of
+[WL] `eq:gamma-conditions`, `(1 + b^* γ² / log γ⁻²)^r < L`, at `ḡ ≤ γ` and `b' ≤ b^*`, where
+it follows from the condition at `γ` because `x ↦ x² / log x⁻²` increases on `(0, 1)`. -/
+theorem cubeExp_succ_le (hg : 0 < gbar) (hg1 : gbar < 1)
+    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (n : ℕ) :
+    D.cubeExp gbar (n + 1) ≤ D.cubeExp gbar n + 1 := by
+  have ht : gbar ^ (-2 : ℤ) = (gbar ^ 2)⁻¹ := by rw [zpow_neg]; norm_cast
+  have hg2 : 0 < gbar ^ 2 := pow_pos hg 2
+  have ht1 : 1 < gbar ^ (-2 : ℤ) := by
+    rw [ht]
+    exact (one_lt_inv₀ hg2).2 (by nlinarith)
+  have hlogt : 0 < Real.log (gbar ^ (-2 : ℤ)) := Real.log_pos ht1
+  have hu : gbar ^ (-2 : ℤ) ≤ D.upper gbar n := by
+    have h2 : 0 ≤ D.b' * n := mul_nonneg D.b'_nonneg n.cast_nonneg
+    have h3 := D.CW_nonneg
+    unfold upper
+    linarith
+  have hupos : 0 < D.upper gbar n := by linarith
+  have hy : 0 ≤ D.b' * gbar ^ 2 := mul_nonneg D.b'_nonneg hg2.le
+  -- `u_{n+1} ≤ (1 + b' ḡ²) u_n`
+  have hsucc : D.upper gbar (n + 1) ≤ (1 + D.b' * gbar ^ 2) * D.upper gbar n := by
+    have h1 : D.upper gbar (n + 1) = D.upper gbar n + D.b' := by
+      unfold upper
+      push_cast
+      ring
+    have h2 : D.b' = D.b' * gbar ^ 2 * gbar ^ (-2 : ℤ) := by
+      rw [ht]
+      field_simp
+    have h3 : D.b' * gbar ^ 2 * gbar ^ (-2 : ℤ) ≤ D.b' * gbar ^ 2 * D.upper gbar n :=
+      mul_le_mul_of_nonneg_left hu hy
+    linarith
+  have hlogu : Real.log (gbar ^ (-2 : ℤ)) ≤ Real.log (D.upper gbar n) :=
+    Real.log_le_log (by linarith) hu
+  -- `log u_{n+1} ≤ (1 + b' ḡ² / log ḡ⁻²) log u_n`
+  have hlog : Real.log (D.upper gbar (n + 1)) ≤
+      (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) * Real.log (D.upper gbar n) := by
+    have h1 : Real.log (D.upper gbar (n + 1)) ≤
+        Real.log (1 + D.b' * gbar ^ 2) + Real.log (D.upper gbar n) := by
+      rw [← Real.log_mul (by positivity) hupos.ne']
+      exact Real.log_le_log (by linarith [one_le_upper (D := D) hg hg1.le (n + 1)]) hsucc
+    have h2 : Real.log (1 + D.b' * gbar ^ 2) ≤ D.b' * gbar ^ 2 := by
+      have := Real.log_le_sub_one_of_pos (show 0 < 1 + D.b' * gbar ^ 2 by positivity)
+      linarith
+    have h3 : D.b' * gbar ^ 2 ≤
+        D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ)) * Real.log (D.upper gbar n) := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hlogt]
+      exact mul_le_mul_of_nonneg_left hlogu hy
+    linarith
+  refine cubeExp_le ?_
+  calc Real.log (D.upper gbar (n + 1)) ^ D.r
+      ≤ ((1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) *
+          Real.log (D.upper gbar n)) ^ D.r :=
+        pow_le_pow_left₀ (log_upper_nonneg hg hg1.le _) hlog _
+    _ = (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r *
+          Real.log (D.upper gbar n) ^ D.r := mul_pow _ _ _
+    _ ≤ (L : ℝ) * (L : ℝ) ^ D.cubeExp gbar n :=
+        mul_le_mul hstep (by simpa [cubeSize] using log_pow_le_cubeSize (D := D) n)
+          (pow_nonneg (log_upper_nonneg hg hg1.le _) _) (by positivity)
+    _ = (L : ℝ) ^ (D.cubeExp gbar n + 1) := (pow_succ' _ _).symm
 
 theorem qbar_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {j j' : ℕ} (h : j ≤ j') :
     D.qbar gbar j ≤ D.qbar gbar j' := by

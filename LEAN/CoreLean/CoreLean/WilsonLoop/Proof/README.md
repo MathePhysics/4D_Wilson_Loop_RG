@@ -39,10 +39,10 @@ threshold of `eq:level-threshold` has four properties:
 |---|---|---|
 | `Reduction.lean` | proof of `thm:main` (end of Section 11.6) | The three properties above; `BoundAndLimit` from them, with `K₀ = j_q + 1` |
 | `LevelThreshold.lean` | `eq:level-threshold`, `eq:level-threshold-consequence` | `q_♯`; it is nondecreasing in each argument and vanishes for small `ḡ` |
-| `StoppingIndex.lean` | `def:stopping-index`, `lem:stopping-index` (first part), `lem:tube-cubes`(i), (ii) in part | Cube sizes `R^{[n]}`, the stopping index `j_q`; existence, `j_q = q + q̄(j_q)`, `L^{j_q-q} = L³ M R^{[j_q+1]}`, `q ≤ j_q` |
+| `StoppingIndex.lean` | `def:stopping-index`, `lem:stopping-index` (first part), `lem:tube-cubes`(i), (ii) | Cube sizes `R^{[n]}` with `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`, the stopping index `j_q`; existence, `j_q = q + q̄(j_q)`, `L^{j_q-q} = L³ M R^{[j_q+1]}`, `q ≤ j_q` |
 | `Parameters.lean` | `eq:stopping-coupling`, `eq:stopping-coupling-bound` | The constants which enter the statement; `γ_q ≤ γ_♯(c)` for `q ≥ q_♯(c, ḡ)` |
 | `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`(i), `eq:tube-two-six` | Tubes, histories, the bounds on the couplings of a history |
-| `ScaleSums.lean` | `lem:scale-sums` | Both bounds |
+| `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
 
@@ -50,7 +50,7 @@ threshold of `eq:level-threshold` has four properties:
 
 * Section 2 (geometry of loops): `lem:corners` to `lem:square-properties`. The definitions are
   in `../Geometry.lean`; no lemma about them is proved except for the unit square (`../Sanity`).
-* Section 3: `eq:tube-two-seven`, `lem:tube-cubes`(ii) (`R_{j+1} ∈ {R_j, R_j / L}`) and (iii),
+* Section 3: `eq:tube-two-seven`, `lem:tube-cubes`(iii),
   `lem:tube-thresholds`, `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
   lengths of a loop at the step `k`), which needs `lem:separation`.
 * Everything which involves the densities of the core (`thm:densities`): CoreLean has no

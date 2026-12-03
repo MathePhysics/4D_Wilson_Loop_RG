@@ -18,6 +18,8 @@ for `x > 0`, `c > 0`, and a real number `L ≥ 2`,
   the first bound of [WL] `eq:scale-sums`.
 * `CoreLean.WilsonLoop.summable_scale_exp`, `CoreLean.WilsonLoop.tsum_scale_exp_le`:
   the second bound.
+* `CoreLean.WilsonLoop.tsum_corner_part_le`: the sum [WL] `eq:corner-part-sum` of the corner
+  parts of the remainders of the steps, an application of both bounds.
 
 ## Implementation notes
 
@@ -130,6 +132,88 @@ theorem tsum_scale_exp_le (hx : 0 < x) (hc : 0 < c) (hL : 2 ≤ L) :
     _ ≤ x⁻¹ * (x * exp (-(c * x)) * (1 + 2 / (c * x))) :=
         mul_le_mul_of_nonneg_left (tsum_scale_mul_exp_le hx hc hL) (by positivity)
     _ = exp (-(c * x)) * (1 + 2 / (c * x)) := by field_simp
+
+/-- `y e^{-y} ≤ e^{-1}`. -/
+theorem mul_exp_neg_le_exp_neg_one (y : ℝ) : y * exp (-y) ≤ exp (-1) := by
+  have h : y ≤ exp (y - 1) := by linarith [add_one_le_exp (y - 1)]
+  calc y * exp (-y) ≤ exp (y - 1) * exp (-y) := mul_le_mul_of_nonneg_right h (exp_pos _).le
+    _ = exp (-1) := by rw [← exp_add]; ring_nf
+
+/-- The sum of the corner parts of the remainders of the steps, [WL] `eq:corner-part-sum`:
+for `x ≥ 1`, `c > 0`, `L ≥ 2`, and numbers `p ≥ 0` and `0 ≤ k ≤ p / 2` (in [WL], `p = P(C)/r(𝒞)`,
+`k = |𝒦(C)|`, and `c = c^T_E`),
+
+`∑_{m ≥ 1} (p x L^m + k) e^{-2 c x L^m} ≤ p (1 / (2 e c) + 1 / c + 1 / 2 + 1 / (2 c))`. -/
+theorem tsum_corner_part_le (hx : 1 ≤ x) (hc : 0 < c) (hL : 2 ≤ L) {p k : ℝ} (hp : 0 ≤ p)
+    (hk0 : 0 ≤ k) (hk : k ≤ p / 2) :
+    ∑' m : ℕ, (p * (x * L ^ (m + 1)) + k) * exp (-(2 * c * (x * L ^ (m + 1)))) ≤
+      p * (1 / (2 * exp 1 * c) + 1 / c + 1 / 2 + 1 / (2 * c)) := by
+  have hx0 : 0 < x := by linarith
+  have hL0 : 0 < L := by linarith
+  have h2c : 0 < 2 * c := by positivity
+  have hs1 := summable_scale_mul_exp hx0 h2c hL
+  have hs2 := summable_scale_exp hx0 h2c hL
+  set f : ℕ → ℝ := fun m ↦ (p * (x * L ^ m) + k) * exp (-(2 * c * (x * L ^ m))) with hf
+  have hfeq : f = fun m ↦ p * (x * L ^ m * exp (-(2 * c * (x * L ^ m)))) +
+      k * exp (-(2 * c * (x * L ^ m))) := by
+    funext m
+    simp only [hf]
+    ring
+  have hfsum : Summable f := by
+    rw [hfeq]
+    exact (hs1.mul_left p).add (hs2.mul_left k)
+  have hf0 : 0 ≤ f 0 := by
+    simp only [hf]
+    positivity
+  -- the sum over `m ≥ 1` is at most the sum over `m ≥ 0`
+  have hshift : ∑' m : ℕ, f (m + 1) ≤ ∑' m : ℕ, f m := by
+    rw [hfsum.tsum_eq_zero_add]
+    linarith
+  have htotal : ∑' m : ℕ, f m = p * ∑' m : ℕ, x * L ^ m * exp (-(2 * c * (x * L ^ m))) +
+      k * ∑' m : ℕ, exp (-(2 * c * (x * L ^ m))) := by
+    rw [hfeq, (hs1.mul_left p).tsum_add (hs2.mul_left k), tsum_mul_left, tsum_mul_left]
+  have hb1 := tsum_scale_mul_exp_le hx0 h2c hL
+  have hb2 := tsum_scale_exp_le hx0 h2c hL
+  -- the elementary bounds on the right sides of `lem:scale-sums`
+  have hexp1 : exp (-(2 * c * x)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
+  have hxe : x * exp (-(2 * c * x)) ≤ 1 / (2 * exp 1 * c) := by
+    have h := mul_exp_neg_le_exp_neg_one (2 * c * x)
+    rw [exp_neg 1] at h
+    rw [le_div_iff₀ (by positivity)]
+    have h' : 2 * c * x * exp (-(2 * c * x)) * exp 1 ≤ 1 := by
+      calc 2 * c * x * exp (-(2 * c * x)) * exp 1 ≤ (exp 1)⁻¹ * exp 1 :=
+            mul_le_mul_of_nonneg_right h (exp_pos 1).le
+        _ = 1 := inv_mul_cancel₀ (exp_pos 1).ne'
+    linarith
+  have hfrac : 2 / (2 * c * x) ≤ 1 / c := by
+    rw [div_le_div_iff₀ (by positivity) hc]
+    nlinarith
+  have hr1 : x * exp (-(2 * c * x)) * (1 + 2 / (2 * c * x)) ≤ 1 / (2 * exp 1 * c) + 1 / c := by
+    have h1 : x * exp (-(2 * c * x)) * (1 + 2 / (2 * c * x)) =
+        x * exp (-(2 * c * x)) + exp (-(2 * c * x)) * (1 / c) := by
+      field_simp
+    rw [h1]
+    have h2 : exp (-(2 * c * x)) * (1 / c) ≤ 1 * (1 / c) :=
+      mul_le_mul_of_nonneg_right hexp1 (by positivity)
+    linarith
+  have hr2 : exp (-(2 * c * x)) * (1 + 2 / (2 * c * x)) ≤ 1 + 1 / c := by
+    have h1 : exp (-(2 * c * x)) * (1 + 2 / (2 * c * x)) ≤ 1 * (1 + 2 / (2 * c * x)) :=
+      mul_le_mul_of_nonneg_right hexp1 (by positivity)
+    linarith
+  have hk1 : k * ∑' m : ℕ, exp (-(2 * c * (x * L ^ m))) ≤ p / 2 * (1 + 1 / c) :=
+    (mul_le_mul_of_nonneg_left (hb2.trans hr2) hk0).trans
+      (mul_le_mul_of_nonneg_right hk (by positivity))
+  have hp1 : p * ∑' m : ℕ, x * L ^ m * exp (-(2 * c * (x * L ^ m))) ≤
+      p * (1 / (2 * exp 1 * c) + 1 / c) :=
+    mul_le_mul_of_nonneg_left (hb1.trans hr1) hp
+  calc ∑' m : ℕ, (p * (x * L ^ (m + 1)) + k) * exp (-(2 * c * (x * L ^ (m + 1))))
+      = ∑' m : ℕ, f (m + 1) := rfl
+    _ ≤ p * (1 / (2 * exp 1 * c) + 1 / c) + p / 2 * (1 + 1 / c) := by
+        rw [htotal] at hshift
+        linarith
+    _ = p * (1 / (2 * exp 1 * c) + 1 / c + 1 / 2 + 1 / (2 * c)) := by
+        field_simp
+        ring
 
 end WilsonLoop
 

@@ -83,3 +83,15 @@ info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.tsum_corner_part_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.tsum_corner_part_le
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le
