@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import CoreLean.CascadeFactor
 
 /-!
 # The tube of a target
@@ -39,6 +40,11 @@ contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.IsHistory.le_mul`, `CoreLean.WilsonLoop.Tube.IsHistory.le_mul'`,
   `CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt`: [WL] `eq:tube-two-six`, in terms of the
   inverse squares.
+* `CoreLean.WilsonLoop.Tube.isHistory_upper`: the upper ends of the window form a history, so
+  that the bounds on the couplings of a history hold for the reference couplings
+  ([WL] `lem:tube-couplings`(iii)).
+* `CoreLean.WilsonLoop.Tube.threshold_le`, `CoreLean.WilsonLoop.Tube.le_threshold`:
+  [WL] `lem:tube-thresholds`(i).
 * `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le`,
   `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'`: [WL] `eq:tube-two-seven`.
 
@@ -323,6 +329,40 @@ theorem b'_add_CW_le (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (hx : T.
     nlinarith [𝔠.β₀_le_one, 𝔠.β₀_pos, T.t_pos, T.CW_nonneg]
   linarith
 
+/-- `log ((g²)⁻¹) = log x` for the coupling `g = x^{-1/2}`. -/
+theorem log_inv_sq_inv_sqrt {z : ℝ} (hz : 0 < z) : Real.log (((√z)⁻¹) ^ 2)⁻¹ = Real.log z := by
+  rw [inv_pow, Real.sq_sqrt hz.le, inv_inv]
+
+/-- The thresholds of a tube are the smaller ones: `τ_j ≤ τ(g_j)` for a function
+`τ(g) = g (log g⁻²)^p` with `γ ≤ e^{-p}`, which is increasing on `(0, γ]`
+([WL] `eq:tube-threshold-ratio`, the upper bound). -/
+theorem threshold_le {p : ℝ} (hp : 0 ≤ p) (hγ : 𝔠.γ ≤ Real.exp (-p)) (hγ1 : 𝔠.γ < 1)
+    (hx : T.lower n ≤ x) (hx' : x ≤ T.upper n) :
+    T.ref n * Real.log (T.upper n) ^ p ≤ (√x)⁻¹ * Real.log x ^ p := by
+  have hxpos : 0 < x := (T.lower_pos n).trans_le hx
+  have h := Cascade.mono_xlog hp (inv_pos.2 (Real.sqrt_pos.2 (T.upper_pos n)))
+    (ref_le_coupling hx hx') ((coupling_le_gamma hx).trans hγ)
+    ((coupling_le_gamma hx).trans_lt hγ1)
+  rwa [log_inv_sq_inv_sqrt (T.upper_pos n), log_inv_sq_inv_sqrt hxpos] at h
+
+/-- The loss in the thresholds of a tube: `ρ^{-1/2} τ(g_j) ≤ τ_j`, in the form
+`τ(g_j) ≤ ρ^{1/2} τ_j` ([WL] `eq:tube-threshold-ratio`, the lower bound). -/
+theorem le_threshold {p : ℝ} (hp : 0 ≤ p) (hγ1 : 𝔠.γ ≤ 1) (hx : T.lower n ≤ x)
+    (hx' : x ≤ T.upper n) :
+    (√x)⁻¹ * Real.log x ^ p ≤ √T.ratio * (T.ref n * Real.log (T.upper n) ^ p) := by
+  have hxpos : 0 < x := (T.lower_pos n).trans_le hx
+  have h1 : (1 : ℝ) ≤ x := by
+    have h2 : (1 : ℝ) ≤ 𝔠.γ ^ (-2 : ℤ) := by
+      rw [zpow_neg_two_eq_inv_sq]
+      exact (one_le_inv₀ (pow_pos 𝔠.γ_pos 2)).2 (pow_le_one₀ 𝔠.γ_pos.le hγ1)
+    exact h2.trans ((T.gamma_le_lower n).trans hx)
+  have h3 : Real.log x ^ p ≤ Real.log (T.upper n) ^ p :=
+    Real.rpow_le_rpow (Real.log_nonneg h1) (Real.log_le_log hxpos hx') hp
+  calc (√x)⁻¹ * Real.log x ^ p ≤ (√T.ratio * T.ref n) * Real.log (T.upper n) ^ p :=
+        mul_le_mul (coupling_le_ref hx) h3 (Real.rpow_nonneg (Real.log_nonneg h1) _)
+          (mul_nonneg (Real.sqrt_nonneg _) (inv_nonneg.2 (Real.sqrt_nonneg _)))
+    _ = √T.ratio * (T.ref n * Real.log (T.upper n) ^ p) := mul_assoc _ _ _
+
 end Coupling
 
 /-! ### Histories ([WL] `def:tube`, `eq:tube-two-six`) -/
@@ -344,6 +384,28 @@ structure IsHistory (K k : ℕ) (x : ℕ → ℝ) : Prop where
   le_sub : ∀ m n, m < n → n ≤ k → T.b * ((n : ℝ) - m) - T.CW ≤ x m - x n
   /-- The upper bound of [WL] `eq:tube-window`. -/
   sub_le : ∀ m n, m < n → n ≤ k → x m - x n ≤ T.b' * ((n : ℝ) - m) + T.CW
+
+/-- The upper ends `(u₀, …, u_K)` of the window form a history, so that `H_k` is not empty
+([WL] l.1128), and the reference couplings `ĝ_j = u_j^{-1/2}` have the properties of the
+couplings of a history ([WL] `lem:tube-couplings`(iii)). -/
+theorem isHistory_upper (K : ℕ) : T.IsHistory K K fun j ↦ T.upper (K - j) := by
+  have hsub : ∀ m n : ℕ, m < n → n ≤ K →
+      T.upper (K - m) - T.upper (K - n) = T.b' * ((n : ℝ) - m) := by
+    intro m n hmn hn
+    simp only [upper, Nat.cast_sub hn, Nat.cast_sub (hmn.le.trans hn)]
+    ring
+  refine ⟨le_rfl, fun j _ ↦ T.lower_le_upper _, fun j _ ↦ le_rfl, fun m n hmn hn ↦ ?_,
+    fun m n hmn hn ↦ ?_⟩
+  · have h1 : (0 : ℝ) ≤ (n : ℝ) - m := by
+      have : (m : ℝ) ≤ n := by exact_mod_cast hmn.le
+      linarith
+    have h2 := mul_le_mul_of_nonneg_right T.b_le h1
+    have h3 := T.CW_nonneg
+    simp only [hsub m n hmn hn]
+    linarith
+  · have h3 := T.CW_nonneg
+    simp only [hsub m n hmn hn]
+    linarith
 
 namespace IsHistory
 

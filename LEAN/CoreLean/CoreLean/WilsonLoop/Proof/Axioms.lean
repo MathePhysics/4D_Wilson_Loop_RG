@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.ScaleSums
+import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.UniformBound
 
@@ -143,3 +144,21 @@ info: 'CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_shortestSegment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_shortestSegment
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.threshold_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.threshold_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.isHistory_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.isHistory_upper
