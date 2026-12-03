@@ -139,6 +139,57 @@ theorem expect_sum_observable_mul_conj_pullback (hn : r * n = 2 * m) (β : ℝ) 
 
 end Reflection
 
+/-! ### The reflected ensemble -/
+
+section Reflected
+
+variable {N n : ℕ} [NeZero n] {G : GaugeGroup N}
+
+/-- The position of the reflection hyperplane `{x_μ = a}` of the lattice with `n` sites per side
+on the lattice with `r * n` sites per side. -/
+def scaleCoord (r : ℕ) (μ : Fin 4) (a : ZMod n) : ZMod (r * n) :=
+  scaleSite r (Pi.single μ a) μ
+
+/-- A reflection of the lattice with `n` sites per side is a reflection of the lattice with
+`r * n` sites per side. -/
+theorem LatticeSymm.scale_reflection (r : ℕ) (μ : Fin 4) (a : ZMod n) :
+    (LatticeSymm.reflection μ a).scale r = LatticeSymm.reflection μ (scaleCoord r μ a) := by
+  have h2 : (Pi.single μ (2 * a) : Site n) = Pi.single μ a + Pi.single μ a := by
+    rw [← Pi.single_add, two_mul]
+  have hs : scaleSite r (Pi.single μ a : Site n) = Pi.single μ (scaleCoord r μ a) := by
+    funext ν
+    by_cases hν : ν = μ
+    · subst hν; simp [scaleCoord]
+    · simp [scaleSite, Pi.single_eq_of_ne hν]
+  have hshift : scaleSite r (Pi.single μ (2 * a) : Site n) =
+      Pi.single μ (2 * scaleCoord r μ a) := by
+    rw [h2, scaleSite_add, hs, ← Pi.single_add, two_mul]
+  simp only [LatticeSymm.scale, LatticeSymm.reflection, hshift]
+
+/-- `Θ W_𝒟 = W_{θ 𝒟̄}`: the reflection of the observable of an ensemble is the observable of the
+ensemble of the reflected loops with the conjugate characters ([WL] `eq:reflected-loop`). -/
+theorem Ensemble.observable_map_reflection_conj (E : Ensemble n G) (r : ℕ) [NeZero (r * n)]
+    (μ : Fin 4) (a : ZMod n) (V : GField G (r * n)) :
+    (E.conj.map (LatticeSymm.reflection μ a)).observable r V =
+      conj (E.observable r ((LatticeSymm.reflection μ (scaleCoord r μ a)).pullback V)) := by
+  rw [Ensemble.observable_map, Ensemble.observable_conj, LatticeSymm.scale_reflection]
+
+/-- **Reflection positivity for Wilson loops**: for ensembles `𝒟_1, …, 𝒟_k` at one level whose
+loops lie in the closed positive half of the torus, the matrix
+`(𝔼[W_{𝒟_a} · W_{θ 𝒟̄_b}])_{a,b}` is positive semidefinite at every cutoff
+([WL] `cor:reflection-positivity`(i), before the division by the normalisations). -/
+theorem Reflection.expect_sum_observable_mul_observable_reflection [CompactSpace G.carrier]
+    {r : ℕ} [NeZero (r * n)] {m : ℕ} (hn : r * n = 2 * m) (β : ℝ) (μ : Fin 4) (a : ZMod n)
+    {ι : Type*} [Fintype ι] {E : ι → Ensemble n G}
+    (hE : ∀ i, Reflection.EnsembleInPositive μ (scaleCoord r μ a) m (E i)) (c : ι → ℂ) :
+    ∃ t : ℝ, 0 ≤ t ∧ ∑ i, ∑ j, c i * conj (c j) * expect G (r * n) β
+      (fun V ↦ (E i).observable r V *
+        ((E j).conj.map (LatticeSymm.reflection μ a)).observable r V) = t := by
+  simpa only [Ensemble.observable_map_reflection_conj] using
+    Reflection.expect_sum_observable_mul_conj_pullback hn β hE c
+
+end Reflected
+
 end WilsonLoop
 
 end CoreLean
