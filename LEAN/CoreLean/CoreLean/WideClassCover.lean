@@ -9,6 +9,7 @@ fields. Here all the cubes of the wide class are taken there: points of `ℤ⁴`
 does not increase `|·|_∞`, so the separation holds for the lifts.
 -/
 import CoreLean.WideClass
+import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
 
 open Finset
 open scoped Matrix.Norms.L2Operator

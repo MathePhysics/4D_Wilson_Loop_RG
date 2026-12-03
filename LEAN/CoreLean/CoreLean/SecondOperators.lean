@@ -9,6 +9,7 @@ with `Q G_c Q^*` invertible there, the operator `H₀ = G_cQ^*(QG_cQ^*)⁻¹` is
 import CoreLean.TacticBase
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 
 noncomputable section
 

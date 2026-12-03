@@ -6,6 +6,7 @@ type `Q` of polymers with a symmetric incompatibility, weights `w : Q → R`, an
 component of the first index.
 -/
 import CoreLean.ClusterRelabel
+import Mathlib.Data.Fintype.BigOperators
 
 open Finset
 

@@ -54,14 +54,20 @@ lemma exp_lie_of_mem (G : GaugeGroup N) (hGc : IsClosed G.mats) :
     one_smul] at hm
 
 set_option maxHeartbeats 8000000 in
-/-- **The cone condition `QGoodLie` at the bonds of the layers** for a real small field on the torus. -/
-theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
-    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
-      (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
-      {X : Fin 4 → Site NF → Mat} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁) (hXr : ∀ μ x, X μ x ∈ G.lie)
-      (hαc : α₁ * S.L < c),
-      ∀ c : SequenceIndex.LBond S, QLie.QGoodLie G (SequenceAverages.hS S) S.mT S.k (cfgX X) c.1.1 c.1.2.2
-        (SequenceAverages.crd S c.1.1 c.1.2.1) := by
+-- The proof propagates real Lie algebra membership through the dependent levels.
+/-- The reality condition for one averaging cone follows from small real
+logarithms on its fine region. -/
+theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
+      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+        {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
+        ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t < c → (∀ μ x, X μ x ∈ G.lie) →
+        (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
+          Rg (SequenceAverages.hS S) j κ 0 (x + Lz (SequenceAverages.hS S) ^ 0 • Pi.single ρ 1) →
+            ‖X ρ (y + fun σ => (x σ : ZMod NF))‖ ≤ t * ((S.L : ℝ) ^ j)⁻¹) →
+        QLie.QGoodLie G (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ
+          (SequenceAverages.crd S j (S.ef y)) := by
   classical
   obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX h₀ G hGc hN hh₀
   have hcg : ∀ μ : Fin 4, ∃ c : ℝ, 0 < c ∧
@@ -93,22 +99,16 @@ theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
   subst hSL
   set h := SequenceAverages.hS S with hhd
   have hh : 1 ≤ h := hh₀
-  intro hRM hn X α₁ hX hα0 hXr hαc cb
-  obtain ⟨⟨j, t, κ0⟩, hcb⟩ := cb
-  obtain ⟨hjk, ht, hend, hn1, hn2⟩ := hcb
-  obtain ⟨yf, rfl⟩ : t ∈ Set.range (Lattices.emb (N := SequenceAverages.N0 S) S.L S.k S.mT) := by
-    rw [range_emb S.Lpos (SequenceAverages.N0_eq S)]; exact T_zero_of_mem S ht
-  have hlat : InLat S.L j yf := (inLat_iff S.Lpos (SequenceAverages.N0_eq S) yf).2 ht
-  have hq : (j, yf, κ0) ∈ QB S := by
-    simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and]
-    refine ⟨⟨Nat.lt_succ_of_le hjk, trivial⟩, hlat, ht, ?_, hn1, ?_⟩ <;> rw [bend_eq_step] <;> assumption
+  intro hn j yf κ0 hq X t' ht0 htc hXr hX
+  have hq' := hq
+  simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and] at hq'
+  obtain ⟨hjk', hlat, -⟩ := hq'
+  have hjk : j ≤ S.k := by omega
   show QLie.QGoodLie G h S.mT S.k (cfgX X) j κ0 (SequenceAverages.crd S j (S.ef yf))
   rw [crd_ef S hjk hlat]
   set c0 := c0Of S hlat
   set base : ∀ l, Site (nn h S.mT S.k l) := LevelsBridge.baseOf h S.mT S.k c0 j
-  set t' : ℝ := α₁ * S.L
-  have ht0 : 0 ≤ t' := by positivity
-  have hct : t' ≤ c := hαc.le
+  have hct : t' ≤ c := htc.le
   have ht1 : t' ≤ c1 := hct.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hKt : Ko * t' ≤ c2 := by
     have h2 : t' ≤ c2 / (Ko + 1) := hct.trans ((min_le_left _ _).trans (min_le_right _ _))
@@ -127,13 +127,12 @@ theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
       ‖X ρ (img h (base 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ j)⁻¹ := by
     intro ρ x _ h1 h2
     rw [show base 0 = yf from baseOf_zero S hlat, img_zero, hLr]
-    have := region_field S hRM hq hX hα0 ρ x h1 h2
-    simpa [t', mul_assoc] using this
+    exact hX ρ x h1 h2
   have hlev' := hlev S.mT S.k j κ0 hjk hn c0 X t' hXb ht0 ht1
   -- the levels lie in `G` on the region
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   have hLr' : Lr = S.L := Lr_hS S
-  set b : ℝ := α₁ * S.L * ((S.L : ℝ) ^ j)⁻¹
+  set b : ℝ := t' * ((S.L : ℝ) ^ j)⁻¹
   set aX : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ := fun ρ z => if ‖X ρ z‖ ≤ b then X ρ z else 0
   set E : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ := fun ρ z => X ρ z - aX ρ z
   set Wfa : (Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) →
@@ -144,7 +143,7 @@ theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
       Rg h j κ0 0 (x' + Lz h ^ 0 • Pi.single ρ 1) → E ρ (img h (base 0) 0 x') = 0 := by
     intro ρ x' _ h1 h2
     rw [show base 0 = yf from baseOf_zero S hlat, img_zero]
-    have hb : ‖X ρ (yf + fun σ => ((x' σ : ℤ) : ZMod NF))‖ ≤ b := region_field S hRM hq hX hα0 ρ x' h1 h2
+    have hb : ‖X ρ (yf + fun σ => ((x' σ : ℤ) : ZMod NF))‖ ≤ b := hX ρ x' h1 h2
     simp only [E, aX]
     rw [if_pos hb, sub_self]
   have hlt : ∀ l, l < j → l < S.k := fun l hl => lt_of_lt_of_le hl hjk
@@ -189,7 +188,7 @@ theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
     (by
       have hpos : (0 : ℝ) < ((S.L : ℝ) ^ j)⁻¹ := by have := S.Lpos; positivity
       have hb' : b < c * (Lr ^ j)⁻¹ := by
-        rw [hLr']; simp only [b]; exact mul_lt_mul_of_pos_right hαc hpos
+        rw [hLr']; simp only [b]; exact mul_lt_mul_of_pos_right htc hpos
       refine lt_of_le_of_lt ?_ hb'
       refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ρ => (pi_norm_le_iff_of_nonneg (by positivity)).2 fun z => ?_
       simp only [aX]; split_ifs with hz
@@ -336,6 +335,28 @@ theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
     funext σ; simp [img, qt, ofs]
   rw [hi0] at h0
   exact h0
+
+/-- The real cone condition at all layer bonds of a regular small field. -/
+theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
+      (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+      {X : Fin 4 → Site NF → Mat} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁) (hXr : ∀ μ x, X μ x ∈ G.lie)
+      (hαc : α₁ * S.L < c),
+      ∀ c : SequenceIndex.LBond S, QLie.QGoodLie G (SequenceAverages.hS S) S.mT S.k (cfgX X) c.1.1 c.1.2.2
+        (SequenceAverages.crd S c.1.1 c.1.2.1) := by
+  obtain ⟨c, hc, hgood⟩ := QGoodLie_of_region h₀ hh₀ G hGc hN hG
+  refine ⟨c, hc, ?_⟩
+  intro S hSL hRM hn X α₁ hX hα0 hXr hαc cb
+  obtain ⟨⟨j, t, κ⟩, hjk, ht, hend, hn1, hn2⟩ := cb
+  obtain ⟨y, rfl⟩ : t ∈ Set.range (Lattices.emb (N := SequenceAverages.N0 S) S.L S.k S.mT) := by
+    rw [range_emb S.Lpos (SequenceAverages.N0_eq S)]
+    exact T_zero_of_mem S ht
+  have hlat : InLat S.L j y := (inLat_iff S.Lpos (SequenceAverages.N0_eq S) y).2 ht
+  have hq : (j, y, κ) ∈ QB S := by
+    simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and]
+    refine ⟨⟨Nat.lt_succ_of_le hjk, trivial⟩, hlat, ht, ?_, hn1, ?_⟩ <;> rw [bend_eq_step] <;> assumption
+  exact hgood S hSL hn hq (by positivity) hαc hXr
+    (fun ρ x hx hx' => region_field S hRM hq hX hα0 ρ x hx hx')
 
 
 /-- **`Q(e^{iX})` maps the `1`-forms with values in `𝔤` to functions on the bonds of the layers with values in `𝔤`**,

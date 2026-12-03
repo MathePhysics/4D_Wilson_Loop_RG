@@ -291,14 +291,19 @@ lemma rg_box {h j l : ℕ} {κ0 κ : Fin 4} {x' v : Fin 4 → ℤ}
     constructor <;> linarith [b1.1, b1.2]
 
 set_option maxHeartbeats 6400000 in
-/-- **The cone condition for `1`-forms at a small field**: there is `c > 0` such that for a regular field `X` with
-`α₁L ≤ c`, `GoodAt` and `LoopsGood` hold on the cone below every layer bond, for `𝐔 = e^{iX}`. -/
-theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
-    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
-      (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
-      {X : Fin 4 → Site NF → Mat} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁) (hαc : α₁ * S.L ≤ c),
-      ∀ c : SequenceIndex.LBond S, SFCov.QGood1 (SequenceAverages.hS S) S.mT S.k (cfgX X) c.1.1 c.1.2.2
-        (SequenceAverages.crd S c.1.1 c.1.2.1) := by
+-- Propagating the conditions through the cone uses dependent level indices.
+/-- The cone condition for `1`-forms follows from small logarithms on the
+fine region of the averaging bond. -/
+theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
+      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+        {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
+        ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t ≤ c →
+        (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
+          Rg (SequenceAverages.hS S) j κ 0 (x + Lz (SequenceAverages.hS S) ^ 0 • Pi.single ρ 1) →
+            ‖X ρ (y + fun σ => (x σ : ZMod NF))‖ ≤ t * ((S.L : ℝ) ^ j)⁻¹) →
+        SFCov.QGood1 (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ (SequenceAverages.crd S j (S.ef y)) := by
   classical
   obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX h₀ G hGc hN hh₀
   have hcg : ∀ μ : Fin 4, ∃ c : ℝ, 0 < c ∧
@@ -325,25 +330,17 @@ theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
   intro S hSL
   subst hSL
   set h := SequenceAverages.hS S with hhd
-  have hh : 1 ≤ h := hh₀
-  intro hRM hn X α₁ hX hα0 hαc cb
-  obtain ⟨⟨j, t, κ0⟩, hcb⟩ := cb
-  obtain ⟨hjk, ht, hend, hn1, hn2⟩ := hcb
-  obtain ⟨yf, rfl⟩ : t ∈ Set.range (Lattices.emb (N := SequenceAverages.N0 S) S.L S.k S.mT) := by
-    rw [range_emb S.Lpos (SequenceAverages.N0_eq S)]; exact T_zero_of_mem S ht
-  have hlat : InLat S.L j yf := (inLat_iff S.Lpos (SequenceAverages.N0_eq S) yf).2 ht
-  have hq : (j, yf, κ0) ∈ QB S := by
-    simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and]
-    refine ⟨⟨Nat.lt_succ_of_le hjk, trivial⟩, hlat, ht, ?_, hn1, ?_⟩ <;> rw [bend_eq_step] <;> assumption
-  show SFCov.QGood1 h S.mT S.k (cfgX X) j κ0 (SequenceAverages.crd S j (S.ef yf))
+  intro hn j yf κ0 hq X t' ht0 htc hX
+  have hq' := hq
+  simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and] at hq'
+  obtain ⟨hjk', hlat, -⟩ := hq'
+  have hjk : j ≤ S.k := by omega
   rw [crd_ef S hjk hlat]
   set c0 := c0Of S hlat
   set base : ∀ l, Site (nn h S.mT S.k l) := LevelsBridge.baseOf h S.mT S.k c0 j
-  set t' : ℝ := α₁ * S.L
-  have ht0 : 0 ≤ t' := by positivity
-  have ht1 : t' ≤ c1 := hαc.trans (min_le_left _ _)
+  have ht1 : t' ≤ c1 := htc.trans (min_le_left _ _)
   have hKt : Ko * t' ≤ c2 := by
-    have h2 : t' ≤ c2 / (Ko + 1) := hαc.trans (min_le_right _ _)
+    have h2 : t' ≤ c2 / (Ko + 1) := htc.trans (min_le_right _ _)
     calc Ko * t' ≤ Ko * (c2 / (Ko + 1)) := mul_le_mul_of_nonneg_left h2 hKo
       _ ≤ (Ko + 1) * (c2 / (Ko + 1)) := by gcongr; linarith
       _ = c2 := by field_simp
@@ -354,8 +351,7 @@ theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
       ‖X ρ (img h (base 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ j)⁻¹ := by
     intro ρ x _ h1 h2
     rw [show base 0 = yf from baseOf_zero S hlat, img_zero, hLr]
-    have := region_field S hRM hq hX hα0 ρ x h1 h2
-    simpa [t', mul_assoc] using this
+    exact hX ρ x h1 h2
   have hlev' := hlev S.mT S.k j κ0 hjk hn c0 X t' hXb ht0 ht1
   -- the field `A'` of the level `l` and the agreement on the region
   have hlevel : ∀ l, l < j → ∃ A' : Fin 4 → Site (nn h S.mT S.k l) → Mat,
@@ -473,6 +469,27 @@ theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
     funext σ; simp [img, qt, ofs]
   rw [hi0] at h0
   exact h0
+
+/-- For a regular field `X` with `α₁L` sufficiently small, the averaging
+conditions hold on the cone below every layer bond. -/
+theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
+      (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+      {X : Fin 4 → Site NF → Mat} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁) (hαc : α₁ * S.L ≤ c),
+      ∀ c : SequenceIndex.LBond S, SFCov.QGood1 (SequenceAverages.hS S) S.mT S.k (cfgX X) c.1.1 c.1.2.2
+        (SequenceAverages.crd S c.1.1 c.1.2.1) := by
+  obtain ⟨c, hc, hgood⟩ := QGood1_of_region h₀ hh₀ G hGc hN
+  refine ⟨c, hc, ?_⟩
+  intro S hSL hRM hn X α₁ hX hα0 hαc cb
+  obtain ⟨⟨j, t, κ⟩, hjk, ht, hend, hn1, hn2⟩ := cb
+  obtain ⟨y, rfl⟩ : t ∈ Set.range (Lattices.emb (N := SequenceAverages.N0 S) S.L S.k S.mT) := by
+    rw [range_emb S.Lpos (SequenceAverages.N0_eq S)]
+    exact T_zero_of_mem S ht
+  have hlat : InLat S.L j y := (inLat_iff S.Lpos (SequenceAverages.N0_eq S) y).2 ht
+  have hq : (j, y, κ) ∈ QB S := by
+    simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and]
+    refine ⟨⟨Nat.lt_succ_of_le hjk, trivial⟩, hlat, ht, ?_, hn1, ?_⟩ <;> rw [bend_eq_step] <;> assumption
+  exact hgood S hSL hn hq (by positivity) hαc (fun ρ x hx hx' => region_field S hRM hq hX hα0 ρ x hx hx')
 
 set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(iii) for `G` and `Δ_𝖺` on the torus**: there is `c > 0` such that for a regular field `X` with

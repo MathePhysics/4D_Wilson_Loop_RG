@@ -7,6 +7,7 @@ here): exchanging the sums, `Σ_{j=1}^n Σ_{i=j}^n q^{i-j}a_i ≤ (1 - q)⁻¹Σ
 import CoreLean.TacticBase
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.SpecificLimits.Basic
 
 open Finset
 

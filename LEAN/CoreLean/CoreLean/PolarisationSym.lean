@@ -8,6 +8,8 @@ the permutations and the reflections; with the Ward identities of (iii) (`Polari
 line of `eq:polarisation-moments` and the vanishing of the zeroth and first moments (`polarisation_iv`).
 -/
 import CoreLean.PolarisationWard
+import Mathlib.Algebra.BigOperators.Finprod
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 open Finset
 

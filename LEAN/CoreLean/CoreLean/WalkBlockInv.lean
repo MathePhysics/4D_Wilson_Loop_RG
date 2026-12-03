@@ -245,7 +245,7 @@ theorem block_inverse_walk [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : 
         _ ≤ bR * c * ‖f‖ := by gcongr; exact hsumδ y
   have hR1 : ‖R' * E'‖ < 1 := lt_of_le_of_lt hRn (by linarith)
   -- the inverse of `A'`
-  obtain ⟨hA, hAinv⟩ := corner_series X' C' R' E' hE hC hId hR1
+  obtain ⟨hA, hAinv⟩ := corner_series_compressed X' C' R' E' hE hC hId hR1
   have hAc : Acorner hG U = X' * E' + (1 - E') := rfl
   refine ⟨hAc ▸ hA, fun μ => ?_, fun μ y => ?_⟩
   · have h := corner_inverse_spec X' E' hE hXE hA
@@ -255,11 +255,10 @@ theorem block_inverse_walk [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : 
     exact this
   -- the kernel of `C = EA'^{-1}E = (C_0E)Σ_n(R_CE)ⁿE`
   have hform : E' (Ring.inverse (X' * E' + (1 - E')) (E' μ)) = (C' * E' * ∑' n : ℕ, (R' * E') ^ n) (E' μ) := by
-    rw [hAinv]
-    have h0 : E' * (1 - E') = 0 := by rw [mul_sub, mul_one, hE, sub_self]
-    have : E' * ((C' * E' + (1 - E')) * ∑' n : ℕ, (R' * E') ^ n) = C' * E' * ∑' n : ℕ, (R' * E') ^ n := by
-      rw [← mul_assoc, mul_add, h0, add_zero, ← mul_assoc, hC]
-    exact congrArg (fun T => T (E' μ)) this
+    have h := hAinv.tsum_eq.symm
+    have hs := summable_geometric_of_norm_lt_one hR1
+    rw [(hs.mul_left (C' * E')).tsum_mul_right E', hs.tsum_mul_left (C' * E')] at h
+    exact congrArg (fun T => T μ) h
   rw [hAc]
   show nrmD S (E' (Ring.inverse (X' * E' + (1 - E')) (E' μ))) y ≤ _
   rw [hform]

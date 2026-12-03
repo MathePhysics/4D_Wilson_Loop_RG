@@ -70,11 +70,12 @@ set_option maxHeartbeats 12800000 in
 `S_v`, `S_{dv}` the suprema of `v` and `D_νv` on the cube of the radius `2a_j` (`sup_u`, `sup_Du`) and
 `t = √N(m₁S_v + a_j(m₁(S_{dv} + 6α₁La_j^{-1}S_v) + m₂S_v))`,
 `‖ζ𝒟Fλ‖^{(j)}_β ≤ (Z_β + Z_∞m₁a_j + Z_∞)K_{hb}a_j^{-2}e^{-φ(y)}M₀ + (Z_∞ + Z_β)t`. -/
-theorem holder_DF2 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+theorem holder_DF2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
     (hhl : ∀ x x', |h x - h x'| ≤ m1 * Blocks.d1 x x')
-    (hm2 : ∀ (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4) (z : Site (SequenceAverages.N0 T)),
+    (hm20 : 0 ≤ m2)
+    (hm2 : ∀ (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4) (z : Site (SequenceAverages.N0 T)), z ∈ ΩD →
       |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
     (b : Bool) (κ : Fin 4)
     {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq) {lam : Site (SequenceAverages.N0 T) → Mat}
@@ -102,7 +103,6 @@ theorem holder_DF2 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
             m2 * (C2 T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹) *
               (Real.exp (8 * T.L * δ) * Real.exp (-phiY T δ y' y)) * M0 T (Csc T N) y' Λ 0)))) := by
   have hm10 : 0 ≤ m1 := (abs_nonneg _).trans (hm1 0 y).1
-  have hm20 : 0 ≤ m2 := (abs_nonneg _).trans (hm2 true 0 true 0 y)
   have hL : (0 : ℝ) < T.L := by exact_mod_cast T.Lpos
   set aj := (T.L : ℝ) ^ (T.toDomSeq).sc y
   have haj : 0 < aj := by positivity
@@ -244,25 +244,31 @@ theorem holder_DF2 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
       rw [RegularAverages.hs_smul, RegularAverages.hs_smul, Complex.norm_real, Complex.norm_real,
         Real.norm_eq_abs, Real.norm_eq_abs]
       have hd1 : |h (p + unit _ μ + s) - h (p + unit _ μ)| ≤ m1 := hm1_sh h hm1 b κ _
-      have hd2 : |h (p + unit _ μ + s) - h (p + unit _ μ) - (h (p + s) - h p)| ≤ m2 := by
-        have := hm2 true μ b κ p
-        have e1 : p + sh (n := SequenceAverages.N0 T) true μ = p + unit _ μ := by simp only [sh]; simp
-        rw [e1] at this
-        have e2 : h (p + unit _ μ + s) - h (p + unit _ μ) - h (p + s) + h p =
-            h (p + unit _ μ + s) - h (p + unit _ μ) - (h (p + s) - h p) := by ring
-        rw [e2] at this
-        exact this
+      have hd2 : |h (p + unit _ μ + s) - h (p + unit _ μ) - (h (p + s) - h p)| * hs (v p) ≤ m2 * Sv := by
+        by_cases hpD : p ∈ ΩD
+        · have hd := hm2 true μ b κ p hpD
+          have e1 : p + sh (n := SequenceAverages.N0 T) true μ = p + unit _ μ := by simp [sh]
+          rw [e1] at hd
+          have e2 : h (p + unit _ μ + s) - h (p + unit _ μ) - (h (p + s) - h p) =
+              h (p + unit _ μ + s) - h (p + unit _ μ) - h (p + s) + h p := by ring
+          rw [e2]
+          exact mul_le_mul hd (hsv p hp) (hs_nonneg _) hm20
+        · have hvp : v p = 0 := by
+            change piD ΩD (Ring.inverse (ckern (piD ΩD)
+              (DeltaS T.toDomSeq (cfgX X) W)) (hmul h lam)) p = 0
+            rw [piD_apply, ite_eq_right hpD]
+          rw [hvp, RegularAverages.hs_zero', mul_zero]
+          exact mul_nonneg hm20 hSv0
       have hX := normX_cube H μ hp hp'
       have hsvp := step_v H v μ p
       have hv1 := hsv _ hp'
-      have hv0 := hsv p hp
       have hdv := hsdv p μ hp
       have hsteps : hs (v (p + unit _ μ) - v p) ≤ Sdv + 6 * (α₁ * T.L * aj⁻¹) * Sv := by
         refine hsvp.trans (add_le_add hdv ?_)
         have : ‖X μ p‖ * hs (v (p + unit _ μ)) ≤ α₁ * T.L * aj⁻¹ * Sv :=
           mul_le_mul hX hv1 (hs_nonneg _) (by positivity)
         nlinarith
-      exact add_le_add (mul_le_mul hd1 hsteps (hs_nonneg _) hm10) (mul_le_mul hd2 hv0 (hs_nonneg _) hm20)
+      exact add_le_add (mul_le_mul hd1 hsteps (hs_nonneg _) hm10) hd2
     have hfd : ∀ bd : Bond (SequenceAverages.N0 T), (dinf bd.site y : ℝ) < 2 * aj → (dinf bd.plus y : ℝ) < 2 * aj →
         ‖f bd.plus - f bd.site‖ ≤ t / aj := by
       intro bd h1 h2
@@ -284,6 +290,41 @@ theorem holder_DF2 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
       have : 0 ≤ m1 * Sv / aj := by positivity
       linarith
     exact holder_vi_triv T.Lpos hβ0 hβ1.le y ζ f hZi hZβ ht0 hζs hζb hζm hft hfd
+
+/-- The first Hölder bound with a global second-difference bound on the cutoff. -/
+theorem holder_DF2 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (hhl : ∀ x x', |h x - h x'| ≤ m1 * Blocks.d1 x x')
+    (hm2 : ∀ (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4) (z : Site (SequenceAverages.N0 T)),
+      |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
+    (b : Bool) (κ : Fin 4)
+    {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq) {lam : Site (SequenceAverages.N0 T) → Mat}
+    {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0)
+    (hbd : ∀ x', hs (lam x') ≤ Λ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 T) → ℝ)
+    {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi)
+    (hζs : ∀ x, (T.L : ℝ) ^ (T.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi)
+    (hζm : ∀ x x', (Blocks.d1 x x' : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y →
+      |ζ x - ζ x'| ≤ Zβ * ((Blocks.d1 x x' : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y) ^ β) :
+    Transports.holderNorm T.L ((T.toDomSeq).sc y) SmallPlaquettes.triv β
+        (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dd b (cfgX X) κ (FL T (cfgX X) W ΩD h lam) x) ≤
+      (Zβ + Zi * m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y + Zi) *
+          (Khb T N δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ β * (((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ ^ 2 *
+            Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' Λ 0)) +
+        (Zi + Zβ) * (Real.sqrt N * (m1 * (C2 T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) *
+            (T.L * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹) * (Real.exp (8 * T.L * δ) * Real.exp (-phiY T δ y' y)) *
+              M0 T (Csc T N) y' Λ 0) +
+          (T.L : ℝ) ^ (T.toDomSeq).sc y * (m1 * ((Cd T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) +
+              24 * α₁ * (T.L : ℝ) ^ 2 * C2 T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4)) *
+              ((T.L : ℝ) ^ 2 * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ ^ 2) *
+              (Real.exp (8 * T.L * δ) * Real.exp (-phiY T δ y' y)) * M0 T (Csc T N) y' Λ 0 +
+            6 * (α₁ * T.L * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹) * (C2 T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) *
+              (T.L * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹) * (Real.exp (8 * T.L * δ) * Real.exp (-phiY T δ y' y)) *
+                M0 T (Csc T N) y' Λ 0)) +
+            m2 * (C2 T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹) *
+              (Real.exp (8 * T.L * δ) * Real.exp (-phiY T δ y' y)) * M0 T (Csc T N) y' Λ 0)))) :=
+  holder_DF2_on H h hh1 hm1 hhl ((abs_nonneg _).trans (hm2 true 0 true 0 y))
+    (fun a i a' i' z _ => hm2 a i a' i' z) b κ hy' hΛ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm
 
 end Frame
 

@@ -64,10 +64,13 @@ lemma commE_S_far (hM3 : 3 ≤ S.mM) (U' : Config N (SequenceAverages.N0 S))
 set_option maxHeartbeats 3200000 in
 include hq in
 /-- **`K'(h)` of the local sequence of the cube vanishes farther than `3sM` from its centre.** -/
-lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
-    (W' : Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S) → GLN) {z : Site (SequenceAverages.N0 S)}
+lemma commE_T_far_of_cutoff (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
+    (W' : Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S) → GLN)
+    (h : Site (SequenceAverages.N0 S) → ℝ)
+    (hSupp : ∀ x, h x ≠ 0 → dist (S.ef x) (cubeC hM hR (q := q)) < 2 / 3 * sM S q.1)
+    {z : Site (SequenceAverages.N0 S)}
     (hz : 3 * sM S q.1 < dist (S.ef z) (cubeC hM hR (q := q))) (w : Site (SequenceAverages.N0 S) → Mat) :
-    commE (cubeT hM hR hq hme heM).toDomSeq V' W' (hW S hM hR q) z w = 0 := by
+    commE (cubeT hM hR hq hme heM).toDomSeq V' W' h z w = 0 := by
   set T := cubeT hM hR hq hme heM
   set D := cubeLoc hM hR hme heM (r := 0) hq
   have heta := eta_pos (k := S.k) S.Lpos
@@ -90,20 +93,20 @@ lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
     have := mul_le_mul_of_nonneg_right hLM9 (by positivity : (0 : ℝ) ≤ (S.L : ℝ) ^ (q.1 : ℕ) * eta S.L S.k)
     nlinarith
   -- a site of the support of `h` within the distance `r` of `z`, `r·η ≤ sM`, contradicts the distance of `z`
-  have hfar : ∀ w' : Site (SequenceAverages.N0 S), hW S hM hR q w' ≠ 0 →
+  have hfar : ∀ w' : Site (SequenceAverages.N0 S), h w' ≠ 0 →
       ‖S.ef z - S.ef w'‖ ≤ (S.L : ℝ) * (S.L : ℝ) ^ (q.1 : ℕ) * eta S.L S.k → False := fun w' hne hd => by
-    have h1 := dist_lt_of_hW_ne hM hR (q := q) hne
+    have h1 := hSupp w' hne
     have h2 := LocalSpec.dist_le_of_close hd h1.le
     linarith
-  have hnb : ∀ w' : Site (SequenceAverages.N0 S), Blocks.dinf z w' ≤ 1 → hW S hM hR q w' = 0 := fun w' hd => by
+  have hnb : ∀ w' : Site (SequenceAverages.N0 S), Blocks.dinf z w' ≤ 1 → h w' = 0 := fun w' hd => by
     by_contra hne
     refine hfar w' hne ?_
     rw [norm_emb_sub S.Lpos (SequenceAverages.N0_eq S)]
     have : (Blocks.dinf z w' : ℝ) ≤ 1 := by exact_mod_cast hd
     have : (1 : ℝ) ≤ (S.L : ℝ) * (S.L : ℝ) ^ (q.1 : ℕ) := by nlinarith
     nlinarith
-  have hpm : ∀ ν, hW S hM hR q (z + unit (SequenceAverages.N0 S) ν) = 0 ∧
-      hW S hM hR q (z - unit (SequenceAverages.N0 S) ν) = 0 := fun ν =>
+  have hpm : ∀ ν, h (z + unit (SequenceAverages.N0 S) ν) = 0 ∧
+      h (z - unit (SequenceAverages.N0 S) ν) = 0 := fun ν =>
     ⟨hnb _ (by rw [Blocks.dinf_comm]; exact dinf_add_unit z ν), hnb _ (by
       have := dinf_add_unit (z - unit _ ν) ν; rwa [sub_add_cancel] at this)⟩
   refine commE_vanish T.toDomSeq V' W' _ z w (hnb z (by rw [dinf_self'' S z]; omega)) hpm (fun o ho => ?_)
@@ -113,7 +116,7 @@ lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
     obtain ⟨hlat, hjk, -⟩ := detB_facts T (bc_mem_detB T z)
     exact phi_mem (S := T.toDomSeq) _ hjk hlat ho
   by_contra hne
-  have h1 := dist_lt_of_hW_ne hM hR (q := q) hne
+  have h1 := hSupp w' hne
   have hbw : bc T.toDomSeq w' = bc T.toDomSeq z := bc_of_mem_blk T.toDomSeq (bc_mem_detB T z) hφ
   have hdb := dinf_blk_mates (S := T) hbw.symm
   have hWc := isWalkCube_of_InD hM hR hq
@@ -128,6 +131,15 @@ lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
   rw [norm_emb_sub S.Lpos (SequenceAverages.N0_eq S)]
   have : (Blocks.dinf z w' : ℝ) ≤ (S.L : ℝ) * (S.L : ℝ) ^ (q.1 : ℕ) := hdb.le.trans hpow
   exact mul_le_mul_of_nonneg_right this heta.le
+
+include hq in
+/-- The local commutator vanishes far from a torus cutoff. -/
+lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
+    (W' : Site (SequenceAverages.N0 S) → Site (SequenceAverages.N0 S) → GLN) {z : Site (SequenceAverages.N0 S)}
+    (hz : 3 * sM S q.1 < dist (S.ef z) (cubeC hM hR (q := q))) (w : Site (SequenceAverages.N0 S) → Mat) :
+    commE (cubeT hM hR hq hme heM).toDomSeq V' W' (hW S hM hR q) z w = 0 :=
+  commE_T_far_of_cutoff hM hR hq hme heM hM3 V' W' (hW S hM hR q)
+    (fun _ hx => dist_lt_of_hW_ne hM hR hx) hz w
 
 set_option maxHeartbeats 6400000 in
 include hq in

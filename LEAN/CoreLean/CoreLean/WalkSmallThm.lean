@@ -69,18 +69,21 @@ lemma wide_bnd2 {L α₀ a : ℝ} (hL : 1 ≤ L) (hα : 0 ≤ α₀) {m i j : �
     _ = 20 * L ^ (m + 3) * α₀ := by ring
 
 set_option maxHeartbeats 6400000 in
-/-- **`lem:walk-small`**: a configuration `e^{iA''}U₀`, `U₀` regular on the wide class, is small on every `□̃⁹`. -/
-theorem walk_small [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)
+/-- Wide-class regularity on the lifted box of a walk cube gives
+smallness on the enlarged cube. -/
+theorem walk_small_on_region [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)
     (hRM : 21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     {G : GaugeGroup N} {U0 : Config N (SequenceAverages.N0 S)} {α₀ : ℝ} (hα0 : 0 ≤ α₀)
-    (hreg : (S.toDomSeq).RegWide G S.mM U0 α₀ Set.univ)
+    {R : Set (Site (SequenceAverages.N0 S))} (hreg : (S.toDomSeq).RegWide G S.mM U0 α₀ R)
     {A'' : Fin 4 → Site (SequenceAverages.N0 S) → Mat} (hA''c : ∀ μ x, A'' μ x ∈ G.lieC) {α₁ : ℝ} (hα₁ : 0 ≤ α₁)
     (hA''v : ∀ i μ x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i → (S.L : ℝ) ^ i * ‖A'' μ x‖ ≤ α₁)
     (hA''d : ∀ i μ ν x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i → S.ef (x + unit _ ν) ∈ S.Ω i →
       S.ef (x + unit _ μ + unit _ ν) ∈ S.Ω i →
       ((S.L : ℝ) ^ i) ^ 2 * ‖Ad (U0 μ x) (A'' ν (x + unit _ μ)) - A'' ν x‖ ≤ α₁)
     (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x = expU (Complex.I • A'' μ x) * U0 μ x)
-    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q) :
+    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
+    (hregion : ∀ z ∈ Blocks.Box (cubeC0 hM hR q)
+      (20 * S.L ^ S.mM * S.L ^ (q.1 : ℕ)), Blocks.proj z ∈ R) :
     SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 9) U (20 * (S.L : ℝ) ^ (S.mM + 3) * α₀)
       ((S.L : ℝ) ^ 2 * α₁) := by
   classical
@@ -118,7 +121,7 @@ theorem walk_small [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S
     rcases hLC with h | ⟨h1, h⟩
     · exact ⟨j, le_rfl, by omega, hjk, h⟩
     · exact ⟨j - 1, by omega, by omega, by omega, h⟩
-  obtain ⟨u, A, hu, hA, hdA, -⟩ := hreg i hik c0 _ hLCi (fun _ _ => Set.mem_univ _)
+  obtain ⟨u, A, hu, hA, hdA, -⟩ := hreg i hik c0 _ hLCi hregion
   have hbond : ∀ x μ, x ∈ Q → liftZ cI (x + unit _ μ) = liftZ cI x + Blocks.DomSeq.ez μ :=
     fun x μ hx => lift_bond hM hR q hT μ hx
   have hlayer : ∀ x ∈ Q, S.ef x ∈ S.Ω (j - 1) := by
@@ -198,6 +201,23 @@ theorem walk_small [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S
         _ = (S.L : ℝ) ^ 2 * (((S.L : ℝ) ^ (j - 1)) ^ 2 * ‖Ad (U0 μ x) (A'' ν (x + unit _ μ)) - A'' ν x‖) := by ring
         _ ≤ (S.L : ℝ) ^ 2 * α₁ := mul_le_mul_of_nonneg_left h (by positivity)
 
+/-- **`lem:walk-small`**: a configuration `e^{iA''}U₀`, `U₀` regular on the wide class, is small on every `□̃⁹`. -/
+theorem walk_small [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)
+    (hRM : 21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    {G : GaugeGroup N} {U0 : Config N (SequenceAverages.N0 S)} {α₀ : ℝ} (hα0 : 0 ≤ α₀)
+    (hreg : (S.toDomSeq).RegWide G S.mM U0 α₀ Set.univ)
+    {A'' : Fin 4 → Site (SequenceAverages.N0 S) → Mat} (hA''c : ∀ μ x, A'' μ x ∈ G.lieC) {α₁ : ℝ} (hα₁ : 0 ≤ α₁)
+    (hA''v : ∀ i μ x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i → (S.L : ℝ) ^ i * ‖A'' μ x‖ ≤ α₁)
+    (hA''d : ∀ i μ ν x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i → S.ef (x + unit _ ν) ∈ S.Ω i →
+      S.ef (x + unit _ μ + unit _ ν) ∈ S.Ω i →
+      ((S.L : ℝ) ^ i) ^ 2 * ‖Ad (U0 μ x) (A'' ν (x + unit _ μ)) - A'' ν x‖ ≤ α₁)
+    (U : Config N (SequenceAverages.N0 S)) (hU : ∀ μ x, U μ x = expU (Complex.I • A'' μ x) * U0 μ x)
+    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q) :
+    SmallOn G S q.1 (tcube S q.1 (cubeC hM hR (q := q)) 9) U (20 * (S.L : ℝ) ^ (S.mM + 3) * α₀)
+      ((S.L : ℝ) ^ 2 * α₁) :=
+  walk_small_on_region hM hR hT hRM hα0 hreg hA''c hα₁ hA''v hA''d U hU hq
+    (fun _ _ => Set.mem_univ _)
+
 /-- `SmallOn` on a set gives `SmallOn` on its subsets. -/
 lemma SmallOn.mono {G : GaugeGroup N} {S : SeqDom} {j : ℕ} {Q Q' : Set (Site (SequenceAverages.N0 S))} (hQ : Q ⊆ Q')
     {U : Config N (SequenceAverages.N0 S)} {α α₁ : ℝ} (h : SmallOn G S j Q' U α α₁) : SmallOn G S j Q U α α₁ := by
@@ -249,6 +269,86 @@ theorem walks_wide [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   obtain ⟨h1, h2, h3, h4, -⟩ := hT S hM hR hme heM hSL hM3 hmw he hm hRe U _ _ (by positivity) (by positivity)
     hsum hsa hsm hr1
   exact ⟨h1, h2, h3.trans_lt h4⟩
+
+set_option maxHeartbeats 12800000 in
+/-- The scalar walk expansion on the fine torus with the manuscript's smallness condition
+`M * α₀ + α₁ ≤ a_w`. The lower threshold on `M` also implies the summation condition. -/
+theorem walks_wide_threshold [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (hN : 1 ≤ N)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :
+    ∃ m0 mw : ℕ, 2 ≤ m0 ∧ ∃ aw : ℝ, 0 < aw ∧
+      ∀ (S : SeqDom) (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
+        (heM : e + 1 ≤ S.mM), S.L = L → mw ≤ S.mM → 10 * S.L ^ S.mM < S.L ^ S.mT → 2 ≤ e →
+        m0 ≤ m' → 21 * L ≤ S.L ^ (e - m') →
+        21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+        ∀ (U0 : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 ≤ α₀ →
+          (S.toDomSeq).RegWide G S.mM U0 α₀ Set.univ →
+        ∀ (A : Fin 4 → Site (SequenceAverages.N0 S) → Mat), (∀ μ x, A μ x ∈ G.lieC) →
+        ∀ α₁ : ℝ, 0 ≤ α₁ →
+        (∀ i μ x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i →
+          (S.L : ℝ) ^ i * ‖A μ x‖ ≤ α₁) →
+        (∀ i μ ν x, S.ef x ∈ S.Ω i → S.ef (x + unit _ μ) ∈ S.Ω i →
+          S.ef (x + unit _ ν) ∈ S.Ω i → S.ef (x + unit _ μ + unit _ ν) ∈ S.Ω i →
+          ((S.L : ℝ) ^ i) ^ 2 * ‖Ad (U0 μ x) (A ν (x + unit _ μ)) - A ν x‖ ≤ α₁) →
+        ∀ U : Config N (SequenceAverages.N0 S), (∀ μ x, U μ x = expU (Complex.I • A μ x) * U0 μ x) →
+        (S.L : ℝ) ^ S.mM * α₀ + α₁ ≤ aw →
+          IsUnit (DeltaC S U) ∧
+            HasSum (fun n : ℕ => ∑ q₀, ∑ f : Fin n → (WalkBridge.toScales S hM hR).Idx,
+              walkTerm (DeltaC S U) (fun q => hC (hW S hM hR q)) (GC hM hR hme heM U) q₀ (List.ofFn f))
+              (Ring.inverse (DeltaC S U)) ∧
+            ‖Rp (DeltaC S U) (fun q => hC (hW S hM hR q)) (GC hM hR hme heM U)‖ < 1 := by
+  obtain ⟨m0, hm0, a, ha, mw, _, _, hwalk⟩ := walks_wide G hGc hG hN hconn L hL
+  have hL1 : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by omega)
+  let r := max 1 ((16 * Real.log L + 4) / ((7 / 16) * (1 / (128 * (L : ℝ)))))
+  obtain ⟨mS, hmS⟩ := pow_unbounded_of_one_lt r hL1
+  let C : ℝ := 20 * (L : ℝ) ^ 3
+  have hCpos : 0 < C := by dsimp [C]; positivity
+  let aw := min ((1 / 32) / C) (a / (18 * (L : ℝ) ^ 2 * C))
+  have haw : 0 < aw := lt_min (by positivity) (by positivity)
+  refine ⟨m0, max 3 (max mw mS), hm0, aw, haw, ?_⟩
+  intro S hM hR e m' hme heM hSL hm hTor he hm' hRe hRM U0 α₀ hα₀ hreg A hAc α₁ hα₁ hv hd U hU hsmall
+  have hmw' := (le_max_left mw mS).trans ((le_max_right 3 _).trans hm)
+  have hmS' := (le_max_right mw mS).trans ((le_max_right 3 _).trans hm)
+  have hr₁ : S.toContSeq.r1 (7 / 16) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    have hR' : (1 : ℝ) ≤ S.R := by exact_mod_cast (show 1 ≤ S.R by have := S.Lpos; omega)
+    unfold Summation.ContSeq.r1 dsf0
+    change max 1 ((16 * Real.log S.L + 4) / ((7 / 16) * (1 / (128 * (S.L : ℝ))))) ≤ _
+    rw [hSL]
+    change r ≤ ((S.R * L ^ S.mM : ℕ) : ℝ)
+    push_cast
+    calc
+      r ≤ (L : ℝ) ^ mS := hmS.le
+      _ ≤ (L : ℝ) ^ S.mM := pow_le_pow_right₀ hL1.le hmS'
+      _ ≤ (S.R : ℝ) * (L : ℝ) ^ S.mM := le_mul_of_one_le_left (by positivity) hR'
+  have hpert : 20 * (S.L : ℝ) ^ (S.mM + 3) * α₀ + (S.L : ℝ) ^ 2 * α₁ ≤ C * aw := by
+    calc
+      _ ≤ C * ((S.L : ℝ) ^ S.mM * α₀ + α₁) := by
+        rw [hSL, pow_add]
+        have hpow : (L : ℝ) ^ 2 ≤ C := by
+          dsimp [C]
+          have h := pow_le_pow_right₀ hL1.le (show 2 ≤ 3 by decide)
+          linarith [show 0 ≤ (L : ℝ) ^ 3 by positivity]
+        dsimp only [C] at hpow ⊢
+        nlinarith [mul_le_mul_of_nonneg_right hpow hα₁]
+      _ ≤ C * aw := mul_le_mul_of_nonneg_left hsmall hCpos.le
+  have hfirst : C * aw ≤ 1 / 32 := by
+    have h := min_le_left ((1 / 32) / C) (a / (18 * (L : ℝ) ^ 2 * C))
+    change aw ≤ (1 / 32) / C at h
+    rw [mul_comm C aw]
+    exact (le_div_iff₀ hCpos).mp h
+  have hsecond : 18 * (S.L : ℝ) ^ 2 * (C * aw) ≤ a := by
+    rw [hSL, ← mul_assoc, mul_comm _ aw]
+    exact (le_div_iff₀ (by positivity)).mp (min_le_right ((1 / 32) / C) (a / (18 * (L : ℝ) ^ 2 * C)))
+  obtain ⟨hunit, hinv, hnorm⟩ := hwalk S hM hR hme heM hSL ((le_max_left 3 _).trans hm) hmw'
+    hTor he hm' hRe hRM
+    U0 α₀ hα₀ hreg A hAc α₁ hα₁ hv hd U hU (hpert.trans hfirst)
+    ((mul_le_mul_of_nonneg_left hpert (by positivity)).trans hsecond) hr₁
+  refine ⟨hunit, ?_, hnorm⟩
+  let H := fun q => hC (N := N) (hW S hM hR q)
+  let K := GC hM hR hme heM U
+  have hs := (summable_geometric_of_norm_lt_one hnorm).hasSum.mul_left (WalksG.G0 H K)
+  have hw := hs.summable.congr (G0_mul_pow (DeltaC S U) H K)
+  exact hinv.symm ▸ hw.hasSum
 
 end WalkLocal
 end CoreLean

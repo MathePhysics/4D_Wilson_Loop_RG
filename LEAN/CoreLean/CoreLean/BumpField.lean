@@ -13,6 +13,7 @@ The proof is the core's: a bond at `ny_c + me_μ + n_⊥` enters the average of 
 import Mathlib.Algebra.Ring.IsFormallyReal
 import CoreLean.BumpProfile
 import CoreLean.MomentumTorus
+import Mathlib.Order.Interval.Finset.Box
 
 open Finset
 

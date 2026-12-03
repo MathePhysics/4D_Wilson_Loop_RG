@@ -17,6 +17,7 @@ This file, the tools:
 import CoreLean.AverageDomain
 import CoreLean.GroupMeanII
 import CoreLean.CloseTransports
+import Mathlib.Topology.Algebra.Group.Units
 
 open Matrix NormedSpace Filter Topology
 open scoped Matrix.Norms.L2Operator

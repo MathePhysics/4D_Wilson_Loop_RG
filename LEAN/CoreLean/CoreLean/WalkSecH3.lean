@@ -316,7 +316,7 @@ theorem HDFD_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N
   have hd0 : 0 ≤ T.dF y y' := ENNReal.toReal_nonneg
   have hcn := consts_nonneg (N := N) H
   have hU := HDFD2_le T (N := N) hδ.le hα0 hβ0 hβ1' hm10 hm20 hZβ hZi hF hHl0 hd0 hcn.1 hcn.2 hK1j hK1j' hK2j hjj
-  have hfr2 := hfr.trans hU
+  have hfr2 := hfr.trans (by simpa only [HDFD2r, min_eq_left hβ1] using hU)
   rw [hscy] at hfr2
   refine hfr2.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_)
     (nonneg_of_le_mul_exp Transports.holderNorm_nonneg hfr2 (Real.exp_pos _)))

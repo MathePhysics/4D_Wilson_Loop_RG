@@ -6,6 +6,7 @@ vertex `r`, `Σ_gΠ_{e ∈ g}f(e) = Σ_{B ∋ r}(Σ_{g₁ connected on B}Π_{g�
 edges of `g` inside `B`, and the edges of `g` outside `B`.
 -/
 import CoreLean.ClusterTreeGraph
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 open Finset
 

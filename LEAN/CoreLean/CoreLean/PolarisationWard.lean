@@ -9,6 +9,7 @@ kernel `Π_{μν}(x)` on `ℤ⁴` supported in a finite set `S`, with the moment
 `second_moments` gives the first line of `eq:polarisation-moments` (`polarisation_moments`).
 -/
 import CoreLean.PolarisationMoments
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 open Finset
 

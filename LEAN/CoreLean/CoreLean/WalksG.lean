@@ -32,6 +32,7 @@ after `lem:domain-difference` and `lem:block-interpolation`). The inputs `thm:sm
 `lem:cube-small-field`, `lem:walk-factor`, `lem:walk-small`, and `lem:partition-of-unity` are hypotheses.
 -/
 import CoreLean.WalkProduct
+import Mathlib.Data.Nat.Choose.Multinomial
 
 open Finset
 

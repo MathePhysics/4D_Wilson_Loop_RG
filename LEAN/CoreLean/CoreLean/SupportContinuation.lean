@@ -18,6 +18,7 @@ layer `0`) and `‖J(Ũ)(b)‖ ≤ 6N(α + 4α')η⁻³`.
 -/
 import CoreLean.BlockPartition
 import CoreLean.HessianBound
+import Mathlib.Algebra.Ring.Action.Pointwise.Finset
 
 open scoped Matrix.Norms.L2Operator Classical
 open Matrix Finset

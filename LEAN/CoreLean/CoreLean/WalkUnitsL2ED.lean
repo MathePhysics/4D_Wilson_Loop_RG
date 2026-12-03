@@ -31,16 +31,18 @@ variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fi
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
 
 set_option maxHeartbeats 6400000 in
-/-- **The commutator `K'(h)` in `L²` on `Δ(y)`, abstractly**: from weighted bounds of `v` and of its differences. -/
-theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+/-- The weighted commutator bound uses second differences of the
+cutoff at sites where the output weight is nonzero. -/
+theorem L2_commE_abs_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) {m1 m2 m3 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
-    (hm2 : ∀ μ z, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
+    (hm20 : 0 ≤ m2) (hm3 : 0 ≤ m3)
     {y : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
     (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y,
       |h x - h x'| ≤ m3)
     (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
     (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
+    (hm2 : ∀ μ z, g z ≠ 0 → |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2)
     (v : Site (SequenceAverages.N0 T) → Mat) {Q : ℝ} (hQ : 0 ≤ Q)
     (hvals : ∀ (w : Site (SequenceAverages.N0 T) → ℝ) (Hw : ℝ), 0 ≤ Hw →
       (∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → w x = 0) → (∀ x, |w x| ≤ Hw) →
@@ -52,7 +54,6 @@ theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
       (4 * (24 * T.L * m1 + m2 * (T.L : ℝ) ^ (T.toDomSeq).sc y) +
           4 * N * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ * m3) * Gg * Q := by
   have hm10 : 0 ≤ m1 := (abs_nonneg _).trans (hm1 0 y).1
-  have hm20 : 0 ≤ m2 := (abs_nonneg _).trans (hm2 0 y)
   have hL : (0 : ℝ) < T.L := by exact_mod_cast T.Lpos
   set j := (T.toDomSeq).sc y
   set V := cfgX X
@@ -77,7 +78,11 @@ theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
       (hsupp_w _) (fun x => by rw [abs_mul]; exact mul_le_mul (hgb x) (hm1 μ x).2 (abs_nonneg _) hGg)
     have b3 := hvals (fun x => g x * (h (x + unit _ μ) + h (x - unit _ μ) - 2 * h x)) (Gg * m2)
       (mul_nonneg hGg hm20) (hsupp_w _)
-      (fun x => by rw [abs_mul]; exact mul_le_mul (hgb x) (hm2 μ x) (abs_nonneg _) hGg)
+      (fun x => by
+        by_cases hx : g x = 0
+        · simpa only [hx, zero_mul, abs_zero] using mul_nonneg hGg hm20
+        · rw [abs_mul]
+          exact mul_le_mul (hgb x) (hm2 μ x hx) (abs_nonneg _) hGg)
     rw [Dd_true] at b1
     rw [Dd_false] at b2
     have : 12 * T.L * (Gg * m1) * Q + 12 * T.L * (Gg * m1) * Q + (T.L : ℝ) ^ j * (Gg * m2) * Q =
@@ -105,18 +110,43 @@ theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
         add_le_add hLap hN
     _ = _ := by ring
 
-set_option maxHeartbeats 12800000 in
-/-- **`lem:walk-units`(iv), `‖gE𝒟'λ‖₂`**, `E = K'(h)G'h`, in the frame, either kind. -/
-theorem L2_ED {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}
+/-- The commutator estimate when the second differences are bounded on the entire lattice. -/
+theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) {m1 m2 m3 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
     (hm2 : ∀ μ z, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
+    {y : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
+    (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y,
+      |h x - h x'| ≤ m3)
+    (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
+    (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
+    (v : Site (SequenceAverages.N0 T) → Mat) {Q : ℝ} (hQ : 0 ≤ Q)
+    (hvals : ∀ (w : Site (SequenceAverages.N0 T) → ℝ) (Hw : ℝ), 0 ≤ Hw →
+      (∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → w x = 0) → (∀ x, |w x| ≤ Hw) →
+      Real.sqrt (∑ x, hs2 (hmul w v x)) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y * Hw * Q)
+    (hgrad : ∀ (b : Bool) (μ : Fin 4) (w : Site (SequenceAverages.N0 T) → ℝ) (Hw : ℝ), 0 ≤ Hw →
+      (∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → w x = 0) → (∀ x, |w x| ≤ Hw) →
+      Real.sqrt (∑ x, hs2 (hmul w (Dd b (cfgX X) μ v) x)) ≤ 12 * T.L * Hw * Q) :
+    Real.sqrt (∑ x, hs2 (hmul g (fun x => commE T.toDomSeq (cfgX X) W h x v) x)) ≤
+      (4 * (24 * T.L * m1 + m2 * (T.L : ℝ) ^ (T.toDomSeq).sc y) +
+          4 * N * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ * m3) * Gg * Q :=
+  L2_commE_abs_on H h hm1 ((abs_nonneg _).trans (hm2 0 y)) hm3 hy hh3 g hGg hgs hgb
+    (fun μ z _ => hm2 μ z) v hQ hvals hgrad
+
+set_option maxHeartbeats 12800000 in
+/-- The source-derivative bound with second cutoff differences
+required on the support of the output weight. -/
+theorem L2_ED_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (hm20 : 0 ≤ m2) (hm3 : 0 ≤ m3)
     (b' : Bool) (ν : Fin 4)
     {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
     (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y,
       |h x - h x'| ≤ m3)
     (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
     (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
+    (hm2 : ∀ μ z, g z ≠ 0 → |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2)
     {lam : Site (SequenceAverages.N0 T) → Mat}
     (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) :
     Real.sqrt (∑ x, hs2 (hmul g (fun x => commE T.toDomSeq (cfgX X) W h x
@@ -170,7 +200,7 @@ theorem L2_ED {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T)
         2 * Csc T N * ((T.L : ℝ) ^ (T.toDomSeq).sc y' * (T.L : ℝ) ^ 2 * (2 * m1 * nl)) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hmun (by positivity)) (by positivity)
     nlinarith
-  refine L2_commE_abs H h hm1 hm2 hm3 hy hh3 g hGg hgs hgb (V1 - V2) hQ (fun w Hw hHw hws hwb => ?_)
+  refine L2_commE_abs_on H h hm1 hm20 hm3 hy hh3 g hGg hgs hgb hm2 (V1 - V2) hQ (fun w Hw hHw hws hwb => ?_)
     (fun b μ w Hw hHw hws hwb => ?_)
   · have hsub : hmul w (V1 - V2) = hmul w V1 - hmul w V2 := by
       funext x; simp only [hmul, Pi.sub_apply, smul_sub]
@@ -202,6 +232,30 @@ theorem L2_ED {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T)
           (4 * Csc T N * (1 + m1 * (T.L : ℝ) ^ 2 * (T.L : ℝ) ^ (T.toDomSeq).sc y') * nl) :=
         mul_le_mul_of_nonneg_left hsum hP
       _ = _ := by simp only [Q]; ring
+
+/-- The source-derivative bound when the second cutoff differences
+are bounded on the entire lattice. -/
+theorem L2_ED {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (hm2 : ∀ μ z, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
+    (b' : Bool) (ν : Fin 4)
+    {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
+    (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y, ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y,
+      |h x - h x'| ≤ m3)
+    (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
+    (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
+    {lam : Site (SequenceAverages.N0 T) → Mat}
+    (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) :
+    Real.sqrt (∑ x, hs2 (hmul g (fun x => commE T.toDomSeq (cfgX X) W h x
+        (Gp' T.toDomSeq (cfgX X) W ΩD (hmul h (Dd b' (cfgX X) ν lam)))) x)) ≤
+      (4 * (24 * T.L * m1 + m2 * (T.L : ℝ) ^ (T.toDomSeq).sc y) +
+          4 * N * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ * m3) * Gg *
+        (Real.exp (2 * δ) * (Real.exp (δ * (T.L + 2)) * Real.exp (-(δ * T.dF y y'))) *
+          (4 * Csc T N * (1 + m1 * (T.L : ℝ) ^ 2 * (T.L : ℝ) ^ (T.toDomSeq).sc y')) *
+          Real.sqrt (∑ x, hs2 (lam x))) :=
+  L2_ED_on H h hh1 hm1 ((abs_nonneg _).trans (hm2 0 y)) hm3 b' ν hy hy' hh3 g hGg hgs hgb
+    (fun μ z _ => hm2 μ z) hsupp
 
 /-- **`K'(h)` is antisymmetric for `P₀`** (`Δ'` and the multiplications are symmetric). -/
 lemma P0_commE (T : SeqDom) (U : Config N (SequenceAverages.N0 T))

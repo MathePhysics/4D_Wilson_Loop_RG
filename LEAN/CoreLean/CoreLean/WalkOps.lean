@@ -379,6 +379,51 @@ lemma Ffac_vanish (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScal
   change ‖hmul (hW S hM hR q) (GC hM hR hme heM U q (hmul (hW S hM hR q) μ)) x‖ ≤ 0
   simp [hmul, h0]
 
+/-- The scalar term vanishes on output blocks outside its first cube. -/
+theorem walkTerm_zero_outside_first (U : Config N (SequenceAverages.N0 S))
+    (q : (WalkBridge.toScales S hM hR).Idx) (l : List (WalkBridge.toScales S hM hR).Idx)
+    (μ : Site (SequenceAverages.N0 S) → Mat) {y : Bp S} (hy : y ∉ ptsB hM hR q) :
+    nrmB S (walkTerm (DeltaC S U) (fun c => hC (hW S hM hR c))
+      (GC hM hR hme heM U) q l μ) y = 0 := by
+  rw [walkTerm_apply]
+  exact Ffac_vanish hM hR hme heM U q _ hy
+
+/-- The scalar term annihilates a source supported on a block outside its last cube. -/
+theorem walkTerm_zero_outside_last (U : Config N (SequenceAverages.N0 S))
+    (q : (WalkBridge.toScales S hM hR).Idx) (l : List (WalkBridge.toScales S hM hR).Idx)
+    (μ : Site (SequenceAverages.N0 S) → Mat) {y : Bp S}
+    (hy : y ∉ ptsB hM hR (lastCube q l)) (hμ : ∀ x, bc S.toDomSeq x ≠ y.val → μ x = 0) :
+    walkTerm (DeltaC S U) (fun c => hC (hW S hM hR c)) (GC hM hR hme heM U) q l μ = 0 := by
+  let H := fun c => hC (N := N) (hW S hM hR c)
+  let A := GC hM hR hme heM U
+  have hlast : H (lastCube q l) μ = 0 := by
+    funext x
+    change hmul (hW S hM hR (lastCube q l)) μ x = 0
+    by_cases hxy : bc S.toDomSeq x = y.val
+    · have hz : hW S hM hR (lastCube q l) x = 0 := by
+        by_contra hn
+        apply hy
+        rw [mem_ptsB]
+        unfold ptsQ
+        simp only [Finset.mem_filter]
+        exact ⟨y.property, x, hxy, x, by rw [dinf_self'' S x]; omega, hn⟩
+      simp [hmul, hz]
+    · simp [hmul, hμ x hxy]
+  have hcut (s : List (WalkBridge.toScales S hM hR).Idx) (c : (WalkBridge.toScales S hM hR).Idx)
+      (hs : H (lastCube c s) μ = 0) : H c (applyE (Efac (DeltaC S U) H A) s μ) = 0 := by
+    induction s generalizing c with
+    | nil => exact hs
+    | cons c' s ih =>
+      have htail := ih c' hs
+      have he : Efac (DeltaC S U) H A c' (applyE (Efac (DeltaC S U) H A) s μ) = 0 := by
+        change ((Kp (DeltaC S U) (H c') * A c') * H c') (applyE (Efac (DeltaC S U) H A) s μ) = 0
+        rw [mul_apply_eq_comp, htail, map_zero]
+      rw [applyE, he, map_zero]
+  change walkTerm (DeltaC S U) H A q l μ = 0
+  rw [walkTerm_apply]
+  change ((H q * A q) * H q) (applyE (Efac (DeltaC S U) H A) l μ) = 0
+  rw [mul_apply_eq_comp, hcut l q hlast, map_zero]
+
 end WalkLocal
 end CoreLean
 

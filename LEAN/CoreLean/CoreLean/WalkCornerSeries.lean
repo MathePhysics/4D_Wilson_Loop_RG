@@ -52,6 +52,20 @@ theorem corner_series (X C₀ Rm E : V →L[ℂ] V) (hE : E * E = E) (hC : E * C
       Ring.inverse (X * E + (1 - E)) = (C₀ * E + (1 - E)) * ∑' n : ℕ, (Rm * E) ^ n :=
   inverse_of_remainder _ _ _ (corner_identity X C₀ Rm E hE hC hId) hR
 
+/-- The block-inverse series converges in operator norm on the data corner. -/
+theorem corner_series_compressed (X C₀ Rm E : V →L[ℂ] V) (hE : E * E = E)
+    (hC : E * C₀ * E = C₀ * E) (hId : X * C₀ * E = E - Rm * E) (hR : ‖Rm * E‖ < 1) :
+    IsUnit (X * E + (1 - E)) ∧
+      HasSum (fun n : ℕ => C₀ * E * (Rm * E) ^ n * E)
+        (E * Ring.inverse (X * E + (1 - E)) * E) := by
+  obtain ⟨hA, hinv⟩ := corner_series X C₀ Rm E hE hC hId hR
+  have hzero : E * (1 - E) = 0 := by rw [mul_sub, mul_one, hE, sub_self]
+  have hinit : E * (C₀ * E + (1 - E)) = C₀ * E := by
+    rw [mul_add, hzero, add_zero, ← mul_assoc, hC]
+  refine ⟨hA, ?_⟩
+  rw [hinv, ← mul_assoc E, hinit]
+  exact (((summable_geometric_of_norm_lt_one hR).hasSum).mul_left (C₀ * E)).mul_right E
+
 /-- **The inverse on the corner**: `X(EA'^{-1}E) = E` when `X = EX` (the values of `X` are data). -/
 theorem corner_inverse_spec (X E : V →L[ℂ] V) (hE : E * E = E) (hXE : E * X = X) (hA : IsUnit (X * E + (1 - E))) :
     X * (E * Ring.inverse (X * E + (1 - E)) * E) = E := by

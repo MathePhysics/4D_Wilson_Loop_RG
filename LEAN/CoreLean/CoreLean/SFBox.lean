@@ -14,6 +14,7 @@ For a scale `j`, `ε = L^{-j}` and a field `X` on the fine lattice in the units 
 -/
 import CoreLean.SFLocal
 import CoreLean.SFDecaySeq
+import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator

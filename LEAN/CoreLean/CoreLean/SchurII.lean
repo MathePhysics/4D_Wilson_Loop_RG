@@ -16,6 +16,8 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import CoreLean.Schur
 import CoreLean.OpNorm
 import CoreLean.Algebra
+import Mathlib.Algebra.GroupWithZero.Action.Pointwise.Finset
+import Mathlib.Algebra.Ring.Action.Pointwise.Finset
 
 open Finset Matrix
 open scoped Matrix.Norms.L2Operator
