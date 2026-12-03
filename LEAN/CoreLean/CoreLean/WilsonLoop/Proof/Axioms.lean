@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.ChordArc
+import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.Corners
@@ -265,3 +266,9 @@ info: 'CoreLean.WilsonLoop.Coefficients.norm_kappa_le' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Coefficients.norm_kappa_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist
