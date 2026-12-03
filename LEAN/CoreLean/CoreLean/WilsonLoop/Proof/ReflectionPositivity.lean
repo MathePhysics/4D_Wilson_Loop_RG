@@ -331,6 +331,37 @@ theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
 /-! ### Reflection positivity -/
 
 variable (μ a m) in
+/-- The function `F` of the gauge field depends only on the field on the bonds of `E₊ ∪ E₀`:
+it belongs to the algebra `𝒜₊` of [WL] l.4433, up to measurability and boundedness. -/
+def DependsOnPositive (F : GField G n → ℂ) : Prop :=
+  ∀ V W, (∀ ν x, OnPositive μ a m (ν, x) ∨ OnPlane μ a m (ν, x) → V ν x = W ν x) → F V = F W
+
+omit [NeZero n] in
+theorem DependsOnPositive.const (c : ℂ) : DependsOnPositive μ a m (fun _ : GField G n ↦ c) :=
+  fun _ _ _ ↦ rfl
+
+omit [NeZero n] in
+theorem DependsOnPositive.add {F F' : GField G n → ℂ} (hF : DependsOnPositive μ a m F)
+    (hF' : DependsOnPositive μ a m F') : DependsOnPositive μ a m fun V ↦ F V + F' V :=
+  fun V W h ↦ congrArg₂ (· + ·) (hF V W h) (hF' V W h)
+
+omit [NeZero n] in
+theorem DependsOnPositive.sub {F F' : GField G n → ℂ} (hF : DependsOnPositive μ a m F)
+    (hF' : DependsOnPositive μ a m F') : DependsOnPositive μ a m fun V ↦ F V - F' V :=
+  fun V W h ↦ congrArg₂ (· - ·) (hF V W h) (hF' V W h)
+
+omit [NeZero n] in
+theorem DependsOnPositive.mul {F F' : GField G n → ℂ} (hF : DependsOnPositive μ a m F)
+    (hF' : DependsOnPositive μ a m F') : DependsOnPositive μ a m fun V ↦ F V * F' V :=
+  fun V W h ↦ congrArg₂ (· * ·) (hF V W h) (hF' V W h)
+
+omit [NeZero n] in
+theorem DependsOnPositive.sum {ι : Type*} (s : Finset ι) {F : ι → GField G n → ℂ}
+    (hF : ∀ i ∈ s, DependsOnPositive μ a m (F i)) :
+    DependsOnPositive μ a m fun V ↦ ∑ i ∈ s, F i V :=
+  fun V W h ↦ Finset.sum_congr rfl fun i hi ↦ hF i hi V W h
+
+variable (μ a m) in
 theorem continuous_halfAction : Continuous (halfAction μ a m : GField G n → ℝ) := by
   unfold halfAction
   refine continuous_finsetSum _ fun μ' _ ↦ continuous_finsetSum _ fun ν' _ ↦ ?_
@@ -350,8 +381,7 @@ open scoped ComplexConjugate in
 `𝔼[F · Θ F] ≥ 0`, where `(Θ F)(U) = conj (F(θ U))`. -/
 theorem expect_mul_conj_pullback (hn : n = 2 * m) (β : ℝ) {F : GField G n → ℂ}
     (hF : Measurable F) {C : ℝ} (hC : ∀ V, ‖F V‖ ≤ C)
-    (hdep : ∀ V W, (∀ ν x, OnPositive μ a m (ν, x) ∨ OnPlane μ a m (ν, x) → V ν x = W ν x) →
-      F V = F W) :
+    (hdep : DependsOnPositive μ a m F) :
     ∃ r : ℝ, 0 ≤ r ∧ expect G n β
       (fun V ↦ F V * conj (F ((LatticeSymm.reflection μ a).pullback V))) = r := by
   set θ := LatticeSymm.reflection μ a with hθ
@@ -399,6 +429,55 @@ theorem expect_mul_conj_pullback (hn : n = 2 * m) (β : ℝ) {F : GField G n →
   unfold expect
   rw [hnum, Complex.ofReal_div]
   rfl
+
+open scoped ComplexConjugate in
+/-- `𝔼[Θ F]` is the complex conjugate of `𝔼[F]`
+([WL] `lem:lattice-reflection-positivity`, first assertion). -/
+theorem expect_conj_pullback (β : ℝ) (F : GField G n → ℂ) :
+    expect G n β (fun V ↦ conj (F ((LatticeSymm.reflection μ a).pullback V))) =
+      conj (expect G n β F) := by
+  rw [← expect_conj]
+  exact (LatticeSymm.reflection μ a).expect_comp_pullback β fun V ↦ conj (F V)
+
+open scoped ComplexConjugate in
+/-- The form `(F, F') ↦ 𝔼[F · Θ F']` is positive semidefinite on the bounded measurable
+functions of the field on the bonds of the closed positive half ([WL] l.4457). -/
+theorem expect_sum_mul_conj_pullback (hn : n = 2 * m) (β : ℝ) {ι : Type*} [Fintype ι]
+    {F : ι → GField G n → ℂ} (hF : ∀ i, Measurable (F i)) {C : ℝ} (hC : ∀ i V, ‖F i V‖ ≤ C)
+    (hdep : ∀ i, DependsOnPositive μ a m (F i)) (c : ι → ℂ) :
+    ∃ r : ℝ, 0 ≤ r ∧ ∑ i, ∑ j, c i * conj (c j) * expect G n β
+      (fun V ↦ F i V * conj (F j ((LatticeSymm.reflection μ a).pullback V))) = r := by
+  set θ := LatticeSymm.reflection μ a with hθ
+  set Fc : GField G n → ℂ := fun V ↦ ∑ i, c i * F i V with hFc
+  have hFcm : Measurable Fc :=
+    Finset.measurable_sum _ fun i _ ↦ measurable_const.mul (hF i)
+  have hFcC : ∀ V, ‖Fc V‖ ≤ ∑ i, ‖c i‖ * |C| := fun V ↦
+    (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ by
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left ((hC i V).trans (le_abs_self C)) (norm_nonneg _))
+  have hFcdep : DependsOnPositive μ a m Fc :=
+    DependsOnPositive.sum _ fun i _ ↦ (DependsOnPositive.const (c i)).mul (hdep i)
+  obtain ⟨r, hr, hr'⟩ := expect_mul_conj_pullback hn β hFcm hFcC hFcdep
+  refine ⟨r, hr, ?_⟩
+  rw [← hr']
+  have hterm : ∀ i j, Integrable (fun V ↦ c i * conj (c j) * (F i V * conj (F j (θ.pullback V))))
+      (gibbsMeasure G n β) := fun i j ↦
+    integrable_gibbsMeasure_of_bound G β
+      (measurable_const.mul ((hF i).mul (Complex.continuous_conj.measurable.comp
+        ((hF j).comp θ.measurableEmbedding_pullback.measurable))))
+      (C := ‖c i * conj (c j)‖ * (|C| * |C|)) fun V ↦ by
+        rw [norm_mul _ (_ * _), norm_mul (F i V), RCLike.norm_conj]
+        exact mul_le_mul_of_nonneg_left (mul_le_mul ((hC i V).trans (le_abs_self C))
+          ((hC j _).trans (le_abs_self C)) (norm_nonneg _) (abs_nonneg C)) (norm_nonneg _)
+  have hexp : (fun V ↦ Fc V * conj (Fc (θ.pullback V))) =
+      fun V ↦ ∑ i, ∑ j, c i * conj (c j) * (F i V * conj (F j (θ.pullback V))) := by
+    funext V
+    simp only [hFc, map_sum, map_mul, Finset.sum_mul_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [hexp, expect_finset_sum G β _ fun i _ ↦ integrable_finsetSum _ fun j _ ↦ hterm i j]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [expect_finset_sum G β _ fun j _ ↦ hterm i j]
+  exact Finset.sum_congr rfl fun j _ ↦ (expect_const_mul G β _ _).symm
 
 end Reflection
 

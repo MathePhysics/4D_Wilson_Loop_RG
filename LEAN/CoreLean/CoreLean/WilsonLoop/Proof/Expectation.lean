@@ -173,6 +173,39 @@ theorem _root_.Continuous.integrable_gibbsMeasure {E : Type*} [NormedAddCommGrou
     {f : GField G n → E} (hf : Continuous f) : Integrable f (gibbsMeasure G n β) :=
   hf.integrable_of_hasCompactSupport (.of_compactSpace _)
 
+/-- A bounded measurable function is integrable with respect to the Gibbs measure. -/
+theorem integrable_gibbsMeasure_of_bound (β : ℝ) {f : GField G n → ℂ} (hf : Measurable f) {C : ℝ}
+    (hC : ∀ V, ‖f V‖ ≤ C) : Integrable f (gibbsMeasure G n β) :=
+  Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall hC)
+
+/-- The expectation is additive on integrable functions. -/
+theorem expect_add (β : ℝ) {f g : GField G n → ℂ} (hf : Integrable f (gibbsMeasure G n β))
+    (hg : Integrable g (gibbsMeasure G n β)) :
+    expect G n β (fun V ↦ f V + g V) = expect G n β f + expect G n β g := by
+  simp only [expect_eq_integral, integral_add hf hg]
+
+/-- The expectation commutes with subtraction on integrable functions. -/
+theorem expect_sub (β : ℝ) {f g : GField G n → ℂ} (hf : Integrable f (gibbsMeasure G n β))
+    (hg : Integrable g (gibbsMeasure G n β)) :
+    expect G n β (fun V ↦ f V - g V) = expect G n β f - expect G n β g := by
+  simp only [expect_eq_integral, integral_sub hf hg]
+
+/-- The expectation commutes with the multiplication by a constant. -/
+theorem expect_const_mul (β : ℝ) (c : ℂ) (f : GField G n → ℂ) :
+    expect G n β (fun V ↦ c * f V) = c * expect G n β f := by
+  simp only [expect_eq_integral, integral_const_mul]
+
+/-- The expectation commutes with the multiplication by a constant. -/
+theorem expect_mul_const (β : ℝ) (f : GField G n → ℂ) (c : ℂ) :
+    expect G n β (fun V ↦ f V * c) = expect G n β f * c := by
+  simp only [expect_eq_integral, integral_mul_const]
+
+/-- The expectation commutes with finite sums of integrable functions. -/
+theorem expect_finset_sum (β : ℝ) {ι : Type*} (s : Finset ι) {f : ι → GField G n → ℂ}
+    (hf : ∀ i ∈ s, Integrable (f i) (gibbsMeasure G n β)) :
+    expect G n β (fun V ↦ ∑ i ∈ s, f i V) = ∑ i ∈ s, expect G n β (f i) := by
+  simp only [expect_eq_integral, integral_finsetSum s hf]
+
 end WilsonLoop
 
 end CoreLean
