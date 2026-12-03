@@ -66,6 +66,7 @@ threshold of `eq:level-threshold` has four properties:
 | `EnsembleDistance.lean` | `lem:stopping-index` (last assertion), `lem:separation`(ii) | Two loops without a common site, read on the lattice with `r` times as many sites per side, are at `ℓ^∞`-distance at least `r` on the torus; the same for two loops of an ensemble |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `StoppingIdentity.lean` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight` as hypotheses | `HasStoppingIdentity`; `RGConstruction.UniformBound` for a construction whose expectations have such identities with bounds independent of `K` |
+| `TubeCubes.lean` | `lem:tube-cubes`(iii) | `R_m ≤ L (1 + ĝ_n² b' (n-m))^{β₀} R_n` and `R_m ≤ (L+1) (n-m)^{β₀} R_n` |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
 
@@ -78,7 +79,7 @@ threshold of `eq:level-threshold` has four properties:
   uniqueness of the shortest arc; the counts of `lem:small-cubes`, the count of the cubes in `lem:cubes-along-arc`; in `lem:corner-isolation`, the sites
   of the bent path beyond the two segments; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
-* Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
+* Section 3: `lem:tube-thresholds`(ii),
   `N'_k` and `N_k` of `def:depth`, `lem:depth`(ii), (iii). `lem:stopping-index` is proved in `StoppingIndex.lean` and
   `LengthsAtStep.lean`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
@@ -103,6 +104,8 @@ threshold of `eq:level-threshold` has four properties:
     corners is empty, and the statement needs the loops to be given on a coarser lattice.
   * `Loop.torusDist_point_le_arcDist` (`eq:chord-below-arc`) is for arc lengths in `[0, P(C)]`.
   * `lem:arcs-around-set`(ii) is proved without the gaps and the uniqueness of the shortest arc.
+  * The second inequality of `lem:tube-cubes`(iii) is derived from the first under the
+    condition `b' ĝ_n² ≤ 1/L`, in place of the fifth condition of `eq:gamma-conditions`.
   * `lem:tube-couplings`(iii) is obtained from (ii) through the history `(u₀, …, u_K)`, with
     `b' + C_W` in the place of `b'`.
 * `RGConstruction.CouplingFlow` includes the cutoff `K = 0`, and the results on the stopping

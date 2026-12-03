@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
 import CoreLean.WilsonLoop.Proof.StoppingIdentity
 import CoreLean.WilsonLoop.Proof.Tube
+import CoreLean.WilsonLoop.Proof.TubeCubes
 import CoreLean.WilsonLoop.Proof.UniformBound
 
 /-!
@@ -426,3 +427,9 @@ info: 'CoreLean.WilsonLoop.StoppingData.depthZero_mono' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.depthZero_mono
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'
