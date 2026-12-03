@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.ChordArcBound
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.ConstructionConstants
+import CoreLean.WilsonLoop.Proof.ConvexBound
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.CornerIsolation
 import CoreLean.WilsonLoop.Proof.Corners
@@ -25,10 +26,8 @@ import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
-import CoreLean.WilsonLoop.Proof.StoppingIdentity
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
-import CoreLean.WilsonLoop.Proof.UniformBound
 
 /-!
 # Axioms used by the proof files
@@ -208,14 +207,6 @@ info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation
-
-/--
-info: 'CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity
 
 /--
 info: 'CoreLean.WilsonLoop.Loop.refine' depends on axioms: [propext, Classical.choice, Quot.sound]
