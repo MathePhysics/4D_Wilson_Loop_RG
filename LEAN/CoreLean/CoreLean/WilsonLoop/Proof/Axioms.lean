@@ -1,0 +1,59 @@
+import CoreLean.WilsonLoop.Proof.Construction
+import CoreLean.WilsonLoop.Proof.ScaleSums
+
+/-!
+# Axioms used by the proof files
+
+The one statement which remains to be proved is
+`CoreLean.WilsonLoop.exists_parameters_flow`.  The results below are proved from the three
+standard axioms of Lean and Mathlib.  Each `#guard_msgs` fails the build if the list of axioms
+of the declaration changes.
+-/
+
+/--
+info: 'CoreLean.WilsonLoop.exists_rgConstruction' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_rgConstruction
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.boundAndLimit_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.boundAndLimit_of
+
+/--
+info: 'CoreLean.WilsonLoop.Parameters.rgConstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Parameters.rgConstruction
+
+/--
+info: 'CoreLean.WilsonLoop.Parameters.stoppingCoupling_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Parameters.stoppingCoupling_le
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.stoppingIndex_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.stoppingIndex_eq
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.pow_stoppingIndex_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.pow_stoppingIndex_sub
+
+/--
+info: 'CoreLean.WilsonLoop.tsum_scale_mul_exp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.tsum_scale_mul_exp_le
+
+/--
+info: 'CoreLean.WilsonLoop.tsum_scale_exp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.tsum_scale_exp_le
