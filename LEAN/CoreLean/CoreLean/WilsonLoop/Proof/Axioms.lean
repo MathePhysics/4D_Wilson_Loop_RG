@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
+import CoreLean.WilsonLoop.Proof.TubeThresholds
 
 /-!
 # Axioms used by the proof files
@@ -596,3 +597,21 @@ info: 'List.norm_sum_map_le' depends on axioms: [propext, Classical.choice, Quot
 -/
 #guard_msgs in
 #print axioms List.norm_sum_map_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.threshold_le_mul_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.threshold_le_mul_sqrt
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.threshold_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.threshold_add_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.one_add_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.one_add_rpow_le
