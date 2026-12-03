@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
+import CoreLean.WilsonLoop.Proof.Separation
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.UniformBound
 
@@ -175,3 +176,15 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.point_eq' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.point_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_separation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation
