@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
+import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
 import CoreLean.WilsonLoop.Proof.TubeThresholds
@@ -713,3 +714,33 @@ info: 'CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.sum_powerset_softTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_powerset_softTerm
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_ne_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_le_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_le_sharp
+
+/--
+info: 'CoreLean.WilsonLoop.ofReal_abs_softTerm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ofReal_abs_softTerm_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_softChi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_softChi
