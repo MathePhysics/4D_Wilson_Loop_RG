@@ -52,7 +52,7 @@ threshold of `eq:level-threshold` has four properties:
 | `ChordArc.lean` | `lem:square-properties`(i), the sites; `lem:arcs-around-set`(i), (ii) in part; `lem:long-arcs` | If `Λ(C) ≤ Λ`, a set of sites of the loop of periodic diameter at most `D` has at most `2 Λ D + 1` elements, and lies in the arc of `2 Λ D` bonds around each of its sites, whose points are within `Λ D` of that site; two sites half the loop apart are at distance at least `P/(2Λ)` |
 | `ChordArcBound.lean` | `lem:chord-arc`, the upper bound; `prop:loops-on-torus`(v) | `Λ(C) ≤ max(2, P(C)/(2 δ(C)))` for every `Loop`: two points lie on one segment of the unfolding, on two adjacent ones, or at distance at least `δ(C)` |
 | `ChordBelowArc.lean` | `eq:chord-below-arc`, `prop:loops-on-torus`(iii), `lem:arcs-around-set`(iii) | The lift of a `Loop` is `1`-Lipschitz and returns after one turn translated by a period; `|x - y|_N ≤ d_C(x, y) ≤ P(C)/2`; `P(C)` is even if `n` is; `diam(C) ≤ P(C)/2` for a closed lift (`lem:corners`(iv)) |
-| `CornerCount.lean` | `lem:chord-arc`, the corners | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement |
+| `CornerCount.lean` | `lem:chord-arc`, the corners; `lem:cubes-along-arc`, the straight pieces | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement; an arc of `m` bonds contains at most `m/s(C) + 1` corners |
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
 | `FourCorners.lean` | `lem:corners`(iii), `prop:loops-on-torus`(ii) | A `Loop` with a corner has at least four corners, and `4 s(C) ≤ P(C)` |
@@ -73,7 +73,7 @@ threshold of `eq:level-threshold` has four properties:
   generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
   two loops read on a finer lattice, which is the one used); the lower bound `Λ(C) ≥ 2` of `lem:chord-arc` as a statement about the supremum (the
   definition `ChordArcLE` includes it); in `lem:arcs-around-set`(ii), the gaps and the
-  uniqueness of the shortest arc; `lem:small-cubes`, `lem:cubes-along-arc`, `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
+  uniqueness of the shortest arc; `lem:small-cubes`, the count of the cubes in `lem:cubes-along-arc`, `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
   `def:depth`, `lem:depth`. `lem:stopping-index` is proved in `StoppingIndex.lean` and

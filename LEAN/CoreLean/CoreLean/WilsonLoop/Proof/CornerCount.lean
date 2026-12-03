@@ -15,6 +15,8 @@ these segments make up one turn of the loop.
 
 * `CoreLean.WilsonLoop.Loop.IsCornerAt.add_shortestSegment_le`: two corners of the lift are at
   least `s(C)` bonds apart.
+* `CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le`: an arc of `m` bonds contains at most
+  `m / s(C) + 1` corners ([WL] `lem:cubes-along-arc`).
 * `CoreLean.WilsonLoop.Loop.card_cornerIndices_mul_le`: `|𝒦(C)| s(C) ≤ P(C)`.
 * `CoreLean.WilsonLoop.Loop.length_corners`, `CoreLean.WilsonLoop.Loop.length_corners_mul_le`:
   the same for the list `Loop.corners`, over which the normalisation sums.
@@ -42,6 +44,48 @@ theorem IsCornerAt.add_shortestSegment_le {c c' : ℕ} (hc : C.IsCornerAt c)
   have hs : C.shortestSegment ≤ j - c := Nat.sInf_le (Or.inl ⟨c, j, hseg, rfl⟩)
   have := hseg.1
   omega
+
+/-- **[WL] `lem:cubes-along-arc`**, the straight pieces: an arc of `m` bonds contains at most
+`m / s(C) + 1` corners, so that it consists of at most `m / s(C) + 2` straight pieces.  Here `T`
+is a set of corners of the lift with indices in `[a, a + m]`. -/
+theorem card_corners_sub_one_mul_le (C : Loop n) {a m : ℕ} (T : Finset ℕ)
+    (hT : ∀ c ∈ T, C.IsCornerAt c ∧ a ≤ c ∧ c ≤ a + m) :
+    (T.card - 1) * C.shortestSegment ≤ m := by
+  classical
+  rcases T.eq_empty_or_nonempty with rfl | hne
+  · simp
+  set cmax := T.max' hne with hcmax
+  have hmaxmem := T.max'_mem hne
+  have hinj : Set.InjOn (fun p : ℕ × ℕ ↦ p.1 + p.2)
+      (T.erase cmax ×ˢ Finset.range C.shortestSegment : Finset (ℕ × ℕ)) := by
+    rintro ⟨c, j⟩ hp ⟨c', j'⟩ hp' heq
+    simp only [Finset.coe_product, Set.mem_prod, Finset.mem_coe, Finset.mem_range,
+      Finset.mem_erase] at hp hp'
+    simp only at heq
+    have hcc' : c = c' := by
+      rcases lt_trichotomy c c' with hlt | he | hgt
+      · have := (hT c hp.1.2).1.add_shortestSegment_le (hT c' hp'.1.2).1 hlt
+        omega
+      · exact he
+      · have := (hT c' hp'.1.2).1.add_shortestSegment_le (hT c hp.1.2).1 hgt
+        omega
+    subst hcc'
+    have : j = j' := by omega
+    rw [this]
+  have himage : ∀ p ∈ (T.erase cmax ×ˢ Finset.range C.shortestSegment : Finset (ℕ × ℕ)),
+      p.1 + p.2 ∈ Finset.Ico a (a + m) := by
+    rintro ⟨c, j⟩ hp
+    obtain ⟨hc, hj⟩ := Finset.mem_product.1 hp
+    obtain ⟨hcne, hcT⟩ := Finset.mem_erase.1 hc
+    have hj' := Finset.mem_range.1 hj
+    have hlt : c < cmax := lt_of_le_of_ne (T.le_max' c hcT) hcne
+    have hnext := (hT c hcT).1.add_shortestSegment_le (hT cmax hmaxmem).1 hlt
+    have h1 := (hT c hcT).2.1
+    have h2 := (hT cmax hmaxmem).2.2
+    exact Finset.mem_Ico.2 ⟨by simp only; omega, by simp only; omega⟩
+  have hcard := Finset.card_le_card_of_injOn _ himage hinj
+  rwa [Finset.card_product, Finset.card_range, Nat.card_Ico, Nat.add_sub_cancel_left,
+    Finset.card_erase_of_mem hmaxmem] at hcard
 
 open Classical in
 /-- The indices `1 ≤ i ≤ P(C)` of the corners of a loop: every corner occurs once

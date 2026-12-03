@@ -388,3 +388,9 @@ info: 'CoreLean.WilsonLoop.StoppingData.lengths_at_step' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.lengths_at_step
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le
