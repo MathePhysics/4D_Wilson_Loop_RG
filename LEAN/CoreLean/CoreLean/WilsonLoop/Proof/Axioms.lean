@@ -584,3 +584,15 @@ info: 'CoreLean.WilsonLoop.exists_flowData_stepCoefficients' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_flowData_stepCoefficients
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero
+
+/--
+info: 'List.norm_sum_map_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_sum_map_le

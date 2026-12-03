@@ -16,8 +16,6 @@ import CoreLean.WilsonLoop.Proof.Tube
 * `CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories`.
 -/
 
-noncomputable section
-
 namespace CoreLean
 
 namespace WilsonLoop

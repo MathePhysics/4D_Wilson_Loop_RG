@@ -37,8 +37,6 @@ of [WL] are not yet defined in Lean, so that a `FlowData` is not tied to them, a
 The two parts therefore share the existential quantifier over the `FlowData`.
 -/
 
-noncomputable section
-
 namespace CoreLean
 
 namespace WilsonLoop
