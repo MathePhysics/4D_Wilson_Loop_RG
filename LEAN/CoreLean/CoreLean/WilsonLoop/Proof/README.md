@@ -50,6 +50,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has a multiple of `n` bonds, `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
 | `Refine.lean` | l.102, `eq:lengths-at-step` | `Loop.refine`: a loop read on the lattice with `r` times as many sites per side is a loop (it visits no site twice), with `r` times as many bonds |
+| `RefineLift.lean` | `lem:stopping-index`, `eq:lengths-at-step` | For a loop read on the lattice with `r` times as many sites per side: its corners lie in `r ℤ⁴`, `s ≥ r`, `δ ≥ r`, `r(C) ≥ min(r/2, r P/8)` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `StoppingIdentity.lean` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight` as hypotheses | `HasStoppingIdentity`; `RGConstruction.UniformBound` for a construction whose expectations have such identities with bounds independent of `K` |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
@@ -61,8 +62,9 @@ threshold of `eq:level-threshold` has four properties:
   of an ensemble; the proof of (i) in `Separation.lean` should carry over); `lem:chord-arc` to
   `lem:square-properties`.
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
-  `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
-  lengths of a loop at the step `k`), which needs `lem:separation`.
+  `def:depth`, `lem:depth`; in the second part of `lem:stopping-index`, the
+  distance between two loops of an ensemble (`lem:separation`(ii)) and the last chain
+  `a_k ≥ L³ M R_{K'} L^{K'-k} ≥ L² M R_k` of `eq:lengths-at-step`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
   `prop:coefficients` and `thm:one-loop-window`. Given them, `Tube.ofFlow`,
   `Tube.exists_history_flow_of_oneLoop` and `RGConstruction.couplingFlow_of_histories` give

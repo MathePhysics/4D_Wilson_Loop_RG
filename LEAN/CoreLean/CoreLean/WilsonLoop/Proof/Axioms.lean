@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.Refine
+import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
@@ -204,3 +205,21 @@ info: 'CoreLean.WilsonLoop.Loop.refine' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_shortestSegment_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_shortestSegment_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_separation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_separation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation_refine
