@@ -465,6 +465,18 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out' depends on axiom
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out
 
 /--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_in
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_arc_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.exists_arc_le
+
+/--
 info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

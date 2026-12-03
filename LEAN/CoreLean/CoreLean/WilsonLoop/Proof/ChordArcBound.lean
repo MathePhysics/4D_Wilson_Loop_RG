@@ -84,8 +84,10 @@ theorem IsSegment.abs_sub_le_dist {i j : ℕ} (s : C.IsSegment i j) {τ ρ : ℝ
 
 /-- Two segments of the unfolding whose end points are related: the points of the second are
 points of the lift at arc lengths which differ by a multiple of the perimeter, and the arc
-between a point of the first and a point of the second is at most twice their distance. -/
-theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k : Fin 4 → ℤ}
+between a point of the first and a point of the second is at most twice their distance.  Here
+the first segment is not the first one of the lift; `IsSegment.exists_arc_le` has no such
+hypothesis. -/
+private theorem IsSegment.exists_arc_le_aux [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k : Fin 4 → ℤ}
     (s : C.IsSegment i j) (s' : C.IsSegment i' j') (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i)
     (hm₁ : m₁ = i ∨ m₁ = j) (hm₂ : m₂ = i' ∨ m₂ = j')
     (hx : ∀ μ, C.liftSite m₁ μ = C.liftSite m₂ μ + n * k μ) {τ τ' : ℝ} (hτ : (i : ℝ) ≤ τ)
@@ -152,6 +154,28 @@ theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k :
     rw [← hρ _ (by linarith) rfl]
     exact (s.abs_sub_le_dist hτ hτj (by linarith) (by linarith)).trans
       (le_mul_of_one_le_left dist_nonneg one_le_two)
+
+/-- Two segments of the unfolding whose end points are related: the points of the second are
+points of the lift at arc lengths which differ by a multiple of the perimeter, and the arc
+between a point of the first and a point of the second is at most twice their distance. -/
+theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' m₁ m₂ : ℕ} {k : Fin 4 → ℤ}
+    (s : C.IsSegment i j) (s' : C.IsSegment i' j')
+    (hm₁ : m₁ = i ∨ m₁ = j) (hm₂ : m₂ = i' ∨ m₂ = j')
+    (hx : ∀ μ, C.liftSite m₁ μ = C.liftSite m₂ μ + n * k μ) {τ τ' : ℝ} (hτ : (i : ℝ) ≤ τ)
+    (hτj : τ ≤ j) (hτ' : (i' : ℝ) ≤ τ') (hτj' : τ' ≤ j') :
+    ∃ (ρ : ℝ) (z : ℤ), ρ = τ' + z * C.perimeter ∧
+      |ρ - τ| ≤ 2 * dist (C.point τ) (C.point τ' + periodShift n k) := by
+  -- the same segment one turn later is not the first segment of the lift
+  have hτ0 : 0 ≤ τ := (Nat.cast_nonneg i).trans hτ
+  obtain ⟨ρ, z, hρ, hle⟩ := s.add_perimeter.exists_arc_le_aux s' s.isCornerAt_left
+    (Nat.lt_add_of_pos_right C.perimeter_pos) (m₁ := m₁ + C.perimeter) (k := k + C.winding)
+    (hm₁.imp (fun e ↦ by rw [e]) (fun e ↦ by rw [e])) hm₂
+    (fun μ ↦ by rw [C.liftSite_add_perimeter_apply, hx μ, Pi.add_apply]; ring)
+    (τ := τ + C.perimeter) (by rw [Nat.cast_add]; linarith) (by rw [Nat.cast_add]; linarith)
+    hτ' hτj'
+  refine ⟨ρ - C.perimeter, z - 1, by rw [hρ]; push_cast; ring, ?_⟩
+  rw [C.point_add_perimeter hτ0, periodShift_add, ← add_assoc, dist_add_right] at hle
+  rwa [show ρ - C.perimeter - τ = ρ - (τ + C.perimeter) by ring]
 
 /-- Two segments of the unfolding whose end points are not related are distinct and not
 adjacent, so that their points are at distance at least `δ(C)`. -/
@@ -294,8 +318,7 @@ theorem chordArcLE_max [NeZero n] (C : Loop n) :
     by_cases hrel : ∃ m₁ m₂, (m₁ = i ∨ m₁ = j) ∧ (m₂ = i' ∨ m₂ = j') ∧
         ∀ μ, C.liftSite m₁ μ = C.liftSite m₂ μ + n * k μ
     · obtain ⟨m₁, m₂, hm₁, hm₂, hx⟩ := hrel
-      obtain ⟨ρ, z, hρ, hle⟩ := s.exists_arc_le s' hc₀
-        (by have := C.perimeter_pos; omega) hm₁ hm₂ hx hiτ hτj hiτ' hτj'
+      obtain ⟨ρ, z, hρ, hle⟩ := s.exists_arc_le s' hm₁ hm₂ hx hiτ hτj hiτ' hτj'
       rw [hdist] at hle
       refine hnear z ?_
       rw [show t - t' - (z : ℝ) * C.perimeter =

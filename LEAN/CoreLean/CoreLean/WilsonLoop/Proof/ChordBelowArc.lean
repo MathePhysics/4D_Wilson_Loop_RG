@@ -129,6 +129,14 @@ theorem torusDist_add_periodShift_right [NeZero n] (x y : Fin 4 → ℝ) (k : Fi
     torusDist n x (y + periodShift n k) = torusDist n x y := by
   rw [torusDist_comm, torusDist_add_periodShift, torusDist_comm]
 
+/-- The period vector of a sum. -/
+theorem periodShift_add (n : ℕ) (k k' : Fin 4 → ℤ) :
+    periodShift n (k + k') = periodShift n k + periodShift n k' := by
+  funext μ
+  simp only [periodShift, Pi.add_apply]
+  push_cast
+  ring
+
 /-- The period vectors of a lattice with `r` times as many sites per side, in its own units. -/
 theorem periodShift_mul (r n : ℕ) (k : Fin 4 → ℤ) :
     periodShift (r * n) k = (r : ℝ) • periodShift n k := by

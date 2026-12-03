@@ -60,7 +60,8 @@ theorem IsSegment.eq_of_right {h h₂ i : ℕ} (s : C.IsSegment h i) (s₂ : C.I
 
 /-- A segment of the unfolding whose end points are related to those of a segment `S` of the
 lift lies over `S`, over the segment after `S`, or over the segment before `S`: each of its
-points is a point of the lift on one of these three segments. -/
+points is a point of the lift on one of these three segments.  The segment `S` is not the first
+segment of the lift, so that the segment before `S` is a segment of the lift. -/
 theorem IsSegment.exists_point_of_related [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k : Fin 4 → ℤ}
     (s : C.IsSegment i j) (s' : C.IsSegment i' j') (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i)
     (hm₁ : m₁ = i ∨ m₁ = j) (hm₂ : m₂ = i' ∨ m₂ = j')
@@ -112,8 +113,10 @@ theorem mem_segSet_zero {i j : ℕ} {ρ : ℝ} (hρ : (i : ℝ) ≤ ρ) (hρj : 
 
 /-- The distance from a point `x̃` of the segment `S_in` which ends at a corner to the points of
 the unfolding which lie neither on `S_in` nor on the segment `S_out` which begins at the corner:
-at least the distance of `x̃` from the initial corner of `S_in`, or at least `δ(C)`. -/
-theorem IsSegment.min_le_dist_in [NeZero n] {h i j i' j' c₀ : ℕ} {k : Fin 4 → ℤ}
+at least the distance of `x̃` from the initial corner of `S_in`, or at least `δ(C)`.  Here
+`S_in` is not the first segment of the lift; `IsSegment.min_le_dist_in` has no such
+hypothesis. -/
+private theorem IsSegment.min_le_dist_in_aux [NeZero n] {h i j i' j' c₀ : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
     (hc₀ : C.IsCornerAt c₀) (hc₀h : c₀ < h) {t : ℝ} (ht : (h : ℝ) ≤ t) (hti : t ≤ i)
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
@@ -132,19 +135,41 @@ theorem IsSegment.min_le_dist_in [NeZero n] {h i j i' j' c₀ : ℕ} {k : Fin 4 
   · exact (min_le_right _ _).trans
       (sh.separation_le_dist_of_not s' k hrel (mem_segSet_zero ht hti) hy)
 
+/-- The distance from a point `x̃` of the segment `S_in` which ends at a corner to the points of
+the unfolding which lie neither on `S_in` nor on the segment `S_out` which begins at the corner:
+at least the distance of `x̃` from the initial corner of `S_in`, or at least `δ(C)`. -/
+theorem IsSegment.min_le_dist_in [NeZero n] {h i j i' j' : ℕ} {k : Fin 4 → ℤ}
+    (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j') {t : ℝ}
+    (ht : (h : ℝ) ≤ t) (hti : t ≤ i) {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k)
+    (hin : y ∉ C.segSet h i 0) (hout : y ∉ C.segSet i j 0) :
+    min (t - h) C.separation ≤ dist (C.point t) y := by
+  -- the same segments one turn later, where `S_in` is not the first segment of the lift
+  have ht0 : 0 ≤ t := (Nat.cast_nonneg h).trans ht
+  have hy' : y + periodShift n C.winding ∈ C.segSet i' j' (k + C.winding) := by
+    obtain ⟨τ, h1, h2, rfl⟩ := hy
+    exact ⟨τ, h1, h2, by rw [periodShift_add, add_assoc]⟩
+  have key := sh.add_perimeter.min_le_dist_in_aux s.add_perimeter s' sh.isCornerAt_left
+    (Nat.lt_add_of_pos_right C.perimeter_pos) (t := t + C.perimeter)
+    (by rw [Nat.cast_add]; linarith) (by rw [Nat.cast_add]; linarith) hy'
+    (fun hmem ↦ hin (add_periodShift_winding_mem_segSet_iff.1 hmem))
+    (fun hmem ↦ hout (add_periodShift_winding_mem_segSet_iff.1 hmem))
+  rwa [C.point_add_perimeter ht0, dist_add_right, Nat.cast_add, add_sub_add_right_eq_sub]
+    at key
+
 /-- The distance from a point `x̃` of the segment `S_out` which begins at a corner to the points
 of the unfolding which lie neither on `S_out` nor on the segment `S_in` which ends at the
 corner: at least the distance of `x̃` from the final corner of `S_out`, or at least `δ(C)`. -/
-theorem IsSegment.min_le_dist_out [NeZero n] {h i j i' j' c₀ : ℕ} {k : Fin 4 → ℤ}
+theorem IsSegment.min_le_dist_out [NeZero n] {h i j i' j' : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
-    (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i) {t : ℝ} (ht : (i : ℝ) ≤ t) (htj : t ≤ j)
+    {t : ℝ} (ht : (i : ℝ) ≤ t) (htj : t ≤ j)
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
     (hout : y ∉ C.segSet i j 0) : min (j - t) C.separation ≤ dist (C.point t) y := by
   by_cases hrel : ∃ m₁ m₂, (m₁ = i ∨ m₁ = j) ∧ (m₂ = i' ∨ m₂ = j') ∧
       ∀ μ, C.liftSite m₁ μ = C.liftSite m₂ μ + n * k μ
   · obtain ⟨m₁, m₂, hm₁, hm₂, hx⟩ := hrel
     obtain ⟨τ', hτ', hτj', rfl⟩ := hy
-    obtain ⟨ρ, hρ, hcase⟩ := s.exists_point_of_related s' hc₀ hc₀i hm₁ hm₂ hx hτ' hτj'
+    obtain ⟨ρ, hρ, hcase⟩ :=
+      s.exists_point_of_related s' sh.isCornerAt_left sh.lt hm₁ hm₂ hx hτ' hτj'
     rw [← hρ] at hin hout ⊢
     rcases hcase with ⟨h1, h2⟩ | ⟨j₂, sj, h1, h2⟩ | ⟨h', sh', h1, h2⟩
     · exact (hout (mem_segSet_zero h1 h2)).elim
@@ -158,9 +183,9 @@ theorem IsSegment.min_le_dist_out [NeZero n] {h i j i' j' c₀ : ℕ} {k : Fin 4
 /-- **[WL] `lem:corner-isolation`**, a bond of `S_in`: a site `x̃_m` of the segment `S_in` in its
 second half, `2 (m - h) ≥ i - h`, is at distance at least `min(s(C)/2, δ(C))` from the points of
 the unfolding which lie neither on `S_in` nor on `S_out`. -/
-theorem IsSegment.corner_isolation_in [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+theorem IsSegment.corner_isolation_in [NeZero n] {h i j i' j' m : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
-    (hc₀ : C.IsCornerAt c₀) (hc₀h : c₀ < h) (hm : m ≤ i) (hhalf : i - h ≤ 2 * (m - h))
+    (hm : m ≤ i) (hhalf : i - h ≤ 2 * (m - h))
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
     (hout : y ∉ C.segSet i j 0) :
     min ((C.shortestSegment : ℝ) / 2) C.separation ≤ dist (C.point (m : ℝ)) y := by
@@ -173,14 +198,14 @@ theorem IsSegment.corner_isolation_in [NeZero n] {h i j i' j' c₀ m : ℕ} {k :
     rw [Nat.cast_sub hhm] at this
     linarith
   exact (min_le_min h1 le_rfl).trans
-    (sh.min_le_dist_in s s' hc₀ hc₀h (by exact_mod_cast hhm) (by exact_mod_cast hm) hy hin hout)
+    (sh.min_le_dist_in s s' (by exact_mod_cast hhm) (by exact_mod_cast hm) hy hin hout)
 
 /-- **[WL] `lem:corner-isolation`**, a bond of `S_out`: a site `x̃_m` of the segment `S_out` in
 its first half, `2 (j - m) ≥ j - i`, is at distance at least `min(s(C)/2, δ(C))` from the points
 of the unfolding which lie neither on `S_in` nor on `S_out`. -/
-theorem IsSegment.corner_isolation_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+theorem IsSegment.corner_isolation_out [NeZero n] {h i j i' j' m : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
-    (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i) (hm : i ≤ m) (hhalf : j - i ≤ 2 * (j - m))
+    (hm : i ≤ m) (hhalf : j - i ≤ 2 * (j - m))
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
     (hout : y ∉ C.segSet i j 0) :
     min ((C.shortestSegment : ℝ) / 2) C.separation ≤ dist (C.point (m : ℝ)) y := by
@@ -193,11 +218,14 @@ theorem IsSegment.corner_isolation_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k 
     rw [Nat.cast_sub hmj] at this
     linarith
   exact (min_le_min h1 le_rfl).trans
-    (sh.min_le_dist_out s s' hc₀ hc₀i (by exact_mod_cast hm) (by exact_mod_cast hmj) hy hin
+    (sh.min_le_dist_out s s' (by exact_mod_cast hm) (by exact_mod_cast hmj) hy hin
       hout)
 
 /-- **[WL] `lem:small-cubes`**, the segments: a point of the unfolding closer than `δ(C)` to a
-point of a segment `S` lies on `S`, on the segment after `S`, or on the segment before `S`.  A
+point of a segment `S` lies on `S`, on the segment after `S`, or on the segment before `S`.
+The segment `S` is not the first segment of the lift (there is a corner `x̃_{c₀}` before it), so
+that the segment before `S` is a segment of the lift; every segment is of this kind after one
+turn (`IsSegment.add_perimeter`).  A
 cube of side less than `δ(C)` therefore meets one segment or two adjacent segments of the
 unfolding ("two segments which meet `Q` are within `ℓ^∞`-distance `t < δ(C)` of each other, so
 they are equal or adjacent"). -/
@@ -223,21 +251,21 @@ theorem cornerIsolation_le_min (C : Loop n) :
 
 /-- [WL] `lem:corner-isolation` with the corner isolation: a bond of `S_in` assigned to the
 corner is at distance at least `r(C)` from the points of the unfolding off the two segments. -/
-theorem IsSegment.cornerIsolation_le_dist_in [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+theorem IsSegment.cornerIsolation_le_dist_in [NeZero n] {h i j i' j' m : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
-    (hc₀ : C.IsCornerAt c₀) (hc₀h : c₀ < h) (hm : m ≤ i) (hhalf : i - h ≤ 2 * (m - h))
+    (hm : m ≤ i) (hhalf : i - h ≤ 2 * (m - h))
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
     (hout : y ∉ C.segSet i j 0) : C.cornerIsolation ≤ dist (C.point (m : ℝ)) y :=
-  C.cornerIsolation_le_min.trans (sh.corner_isolation_in s s' hc₀ hc₀h hm hhalf hy hin hout)
+  C.cornerIsolation_le_min.trans (sh.corner_isolation_in s s' hm hhalf hy hin hout)
 
 /-- [WL] `lem:corner-isolation` with the corner isolation: a bond of `S_out` assigned to the
 corner is at distance at least `r(C)` from the points of the unfolding off the two segments. -/
-theorem IsSegment.cornerIsolation_le_dist_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+theorem IsSegment.cornerIsolation_le_dist_out [NeZero n] {h i j i' j' m : ℕ} {k : Fin 4 → ℤ}
     (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
-    (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i) (hm : i ≤ m) (hhalf : j - i ≤ 2 * (j - m))
+    (hm : i ≤ m) (hhalf : j - i ≤ 2 * (j - m))
     {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
     (hout : y ∉ C.segSet i j 0) : C.cornerIsolation ≤ dist (C.point (m : ℝ)) y :=
-  C.cornerIsolation_le_min.trans (sh.corner_isolation_out s s' hc₀ hc₀i hm hhalf hy hin hout)
+  C.cornerIsolation_le_min.trans (sh.corner_isolation_out s s' hm hhalf hy hin hout)
 
 end Loop
 

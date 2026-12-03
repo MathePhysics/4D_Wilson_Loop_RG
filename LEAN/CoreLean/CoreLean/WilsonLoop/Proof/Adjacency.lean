@@ -139,6 +139,36 @@ theorem IsSegment.sub_eq_of_mod_eq' {i j i' j' : ℕ} (s : C.IsSegment i j)
     have := s'.lt
     omega
 
+/-- A segment recurs after one turn. -/
+theorem IsSegment.add_perimeter {i j : ℕ} (s : C.IsSegment i j) :
+    C.IsSegment (i + C.perimeter) (j + C.perimeter) := by
+  refine ⟨Nat.add_lt_add_right s.lt _, s.isCornerAt_left.add_perimeter,
+    s.isCornerAt_right.add_perimeter, fun m him hmj hm ↦ ?_⟩
+  have h1 := s.one_le
+  have hc : C.IsCornerAt (m - C.perimeter) :=
+    IsCornerAt.of_add_mul_perimeter (c := 1) (by omega)
+      (by rw [one_mul, Nat.sub_add_cancel (by omega)]; exact hm)
+  exact s.not_isCornerAt (by omega) (by omega) hc
+
+/-- The segment of the unfolding one turn later is the segment translated by the period
+`n w(C)`. -/
+theorem add_periodShift_winding_mem_segSet_iff [NeZero n] {i j : ℕ} {k : Fin 4 → ℤ}
+    {x : Fin 4 → ℝ} :
+    x + periodShift n C.winding ∈ C.segSet (i + C.perimeter) (j + C.perimeter) k ↔
+      x ∈ C.segSet i j k := by
+  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+  constructor
+  · rintro ⟨t, hit, htj, e⟩
+    rw [Nat.cast_add] at hit htj
+    refine ⟨t - C.perimeter, by linarith, by linarith, ?_⟩
+    have hp := C.point_add_perimeter (t := t - C.perimeter) (by linarith)
+    rw [sub_add_cancel] at hp
+    rw [hp, add_right_comm] at e
+    exact add_right_cancel e
+  · rintro ⟨t, hit, htj, rfl⟩
+    refine ⟨t + C.perimeter, by rw [Nat.cast_add]; linarith, by rw [Nat.cast_add]; linarith, ?_⟩
+    rw [C.point_add_perimeter (hi0.trans hit), add_right_comm]
+
 /-- After `c` turns the lift of a loop is translated by `c` periods. -/
 theorem point_add_mul_perimeter [NeZero n] (C : Loop n) {u : ℝ} (hu : 0 ≤ u) (c : ℕ)
     (μ : Fin 4) :
