@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
+import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Tube
@@ -162,3 +163,15 @@ info: 'CoreLean.WilsonLoop.Tube.isHistory_upper' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Tube.isHistory_upper
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.mod_eq_of_liftSite_add_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.mod_eq_of_liftSite_add_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.point_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.point_eq

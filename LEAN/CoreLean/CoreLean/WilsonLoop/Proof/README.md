@@ -44,9 +44,10 @@ threshold of `eq:level-threshold` has four properties:
 | `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`, `lem:tube-thresholds`(i) | Tubes, histories, the bounds on the couplings of a history |
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
-| `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two disjoint closed axis-parallel intervals with end points in `a ℤ^d` are at `ℓ^∞`-distance at least `a` |
+| `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two closed axis-parallel intervals with end points in `x_* + a ℤ^d` have a common point of this lattice or are at `ℓ^∞`-distance at least `a` |
 | `Corners.lean` | `lem:corners`(ii) | At every corner of a `Loop` the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
+| `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |

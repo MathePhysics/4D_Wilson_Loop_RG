@@ -1,0 +1,153 @@
+import CoreLean.WilsonLoop.Proof.Corners
+import CoreLean.WilsonLoop.Proof.Segments
+
+/-!
+# The lift of a loop to `ℤ⁴`
+
+A loop of `CoreLean.WilsonLoop.Loop` is a closed path on the torus `(ℤ / n ℤ)⁴`, and its
+geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
+([WL] Section 2.5, "Loops on a Torus").  This file relates the lift to the loop.
+
+## Main results
+
+* `CoreLean.WilsonLoop.Loop.liftSite_cast`: the lifted site `x̃_i` lies over the initial site of
+  the bond `i`, the index being read modulo the perimeter.
+* `CoreLean.WilsonLoop.Loop.mod_eq_of_liftSite_add_eq`: two lifted sites which differ by a period
+  of the torus have the same index modulo the perimeter, because the loop visits no site twice.
+* `CoreLean.WilsonLoop.Loop.liftSite_add_mul_perimeter'`: `x̃_{i + c P} = x̃_i + c (x̃_P - x̃_0)`;
+  the vector `x̃_P - x̃_0` is `n` times the winding vector of the loop.
+* `CoreLean.WilsonLoop.Loop.IsSegment.point_eq`: the points of a segment, parametrised by arc
+  length.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {n : ℕ}
+
+/-- The final site of a bond is its initial site displaced by its orientation. -/
+theorem Bond.plus_apply (b : Bond n) (μ : Fin 4) :
+    b.plus μ = b.site μ + ((orientVec b.orient μ : ℤ) : ZMod n) := by
+  unfold Bond.plus Bond.orient orientVec unit
+  cases b.pos <;> by_cases h : μ = b.dir <;> simp [h, sub_eq_add_neg]
+
+namespace Loop
+
+variable (C : Loop n)
+
+/-- The orientation `v_i`, as the orientation of a bond of the list. -/
+theorem orientAt_eq_getElem (i : ℕ) :
+    C.orientAt i = (C.bonds[i % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).orient := by
+  have h : i % C.perimeter < C.orients.length := by
+    simpa [orients, perimeter] using Nat.mod_lt i C.perimeter_pos
+  unfold orientAt
+  rw [List.getD_eq_getElem _ _ h]
+  simp [orients, perimeter]
+
+/-- The base site is the initial site of the first bond. -/
+theorem base_eq : C.base = (C.bonds[0]'C.perimeter_pos).site := by
+  have key : ∀ (l : List (Bond n)) (h : 0 < l.length),
+      (l.map Bond.site).headD 0 = (l[0]'h).site := by
+    intro l h
+    cases l with
+    | nil => simp at h
+    | cons b l => simp
+  exact key C.bonds C.perimeter_pos
+
+/-- The bonds with equal indices are equal. -/
+theorem getElem_congr {i j : ℕ} (hi : i < C.bonds.length) (h : i = j) :
+    C.bonds[i] = C.bonds[j]'(h ▸ hi) := by
+  subst h
+  rfl
+
+/-- The lifted site `x̃_i` lies over the initial site of the bond `i`, the index being read
+modulo the perimeter. -/
+theorem liftSite_cast [NeZero n] (i : ℕ) (μ : Fin 4) :
+    ((C.liftSite i μ : ℤ) : ZMod n) =
+      (C.bonds[i % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site μ := by
+  induction i with
+  | zero =>
+    have h0 : 0 % C.bonds.length = 0 := Nat.zero_mod _
+    rw [C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) h0, ← C.base_eq]
+    simp [liftSite]
+  | succ i ih =>
+    have hlt : i % C.bonds.length < C.bonds.length := Nat.mod_lt _ C.perimeter_pos
+    have hidx : (i % C.bonds.length + 1) % C.bonds.length = (i + 1) % C.bonds.length :=
+      Nat.mod_add_mod _ _ _
+    rw [C.liftSite_succ, Pi.add_apply, Int.cast_add, ih, C.orientAt_eq_getElem,
+      ← Bond.plus_apply, C.plus_getElem _ hlt,
+      C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) hidx]
+
+/-- Two lifted sites which differ by a period of the torus have the same index modulo the
+perimeter: the loop visits no site twice. -/
+theorem mod_eq_of_liftSite_add_eq [NeZero n] {m m' : ℕ} {k k' : Fin 4 → ℤ}
+    (h : ∀ μ, C.liftSite m μ + n * k μ = C.liftSite m' μ + n * k' μ) :
+    m % C.bonds.length = m' % C.bonds.length := by
+  by_contra hne
+  refine C.site_getElem_ne (Nat.mod_lt _ C.perimeter_pos) (Nat.mod_lt _ C.perimeter_pos) hne ?_
+  funext μ
+  have h' := congrArg (Int.cast : ℤ → ZMod n) (h μ)
+  simpa [C.liftSite_cast] using h'
+
+/-- `x̃_{i + P} = x̃_i + (x̃_P - x̃_0)`. -/
+theorem liftSite_add_perimeter' (i : ℕ) :
+    C.liftSite (i + C.perimeter) = C.liftSite i + (C.liftSite C.perimeter - C.liftSite 0) := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    rw [Nat.add_right_comm, C.liftSite_succ, ih, C.orientAt_add_perimeter, C.liftSite_succ]
+    abel
+
+/-- `x̃_{i + c P} = x̃_i + c (x̃_P - x̃_0)`: the lift of a loop is periodic up to the translation
+by `n` times its winding vector. -/
+theorem liftSite_add_mul_perimeter' (i c : ℕ) :
+    C.liftSite (i + c * C.perimeter) =
+      C.liftSite i + c • (C.liftSite C.perimeter - C.liftSite 0) := by
+  induction c with
+  | zero => simp
+  | succ c ih =>
+    rw [Nat.succ_mul, ← Nat.add_assoc, C.liftSite_add_perimeter', ih, succ_nsmul]
+    abel
+
+/-- The orientations do not change when the index is increased by a multiple of the
+perimeter. -/
+theorem orientAt_add_mul_perimeter (i c : ℕ) :
+    C.orientAt (i + c * C.perimeter) = C.orientAt i := by
+  simp [orientAt]
+
+variable {C}
+
+/-- The points of a segment from `x̃_i` to `x̃_j`, parametrised by arc length: the point at the
+arc length `t ∈ [i, j]` is `x̃_i` displaced by `t - i` times the orientation of the segment. -/
+theorem IsSegment.point_eq {i j : ℕ} (h : C.IsSegment i j) {t : ℝ} (hit : (i : ℝ) ≤ t)
+    (htj : t ≤ j) (μ : Fin 4) :
+    C.point t μ = C.liftSite i μ + (t - i) * orientVec (C.orientAt i) μ := by
+  have ht0 : 0 ≤ t := (Nat.cast_nonneg i).trans hit
+  have him : i ≤ ⌊t⌋₊ := Nat.le_floor hit
+  have hmj : ⌊t⌋₊ ≤ j := Nat.floor_le_of_le htj
+  have hfr : (⌊t⌋₊ : ℝ) + Int.fract t = t := by
+    have := Int.floor_add_fract t
+    rwa [← natCast_floor_eq_intCast_floor ht0] at this
+  have hlift := congrFun (h.liftSite_eq him hmj) μ
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hlift
+  unfold point
+  rw [hlift]
+  push_cast [Nat.cast_sub him]
+  rcases hmj.eq_or_lt with heq | hlt
+  · have hfloor : (⌊t⌋₊ : ℝ) ≤ t := Nat.floor_le ht0
+    have htj' : t ≤ (⌊t⌋₊ : ℝ) := by rw [heq]; exact htj
+    have hfr0 : Int.fract t = 0 := by linarith
+    rw [hfr0]
+    have : t = (⌊t⌋₊ : ℝ) := le_antisymm htj' hfloor
+    linear_combination (-(orientVec (C.orientAt i) μ : ℝ)) * this
+  · rw [h.orientAt_eq him hlt]
+    linear_combination (orientVec (C.orientAt i) μ : ℝ) * hfr
+
+end Loop
+
+end WilsonLoop
+
+end CoreLean
