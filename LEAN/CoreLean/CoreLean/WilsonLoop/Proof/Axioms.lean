@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
+import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
@@ -302,3 +303,15 @@ info: 'CoreLean.WilsonLoop.Loop.isolationRatio_refine_le' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.isolationRatio_refine_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.four_le_length_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.four_le_length_corners
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.four_mul_shortestSegment_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.four_mul_shortestSegment_le
