@@ -433,3 +433,9 @@ info: 'CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.pow_depthZero_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.pow_depthZero_succ_le

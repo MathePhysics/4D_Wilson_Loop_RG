@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Proof.StoppingIndex
+import CoreLean.WilsonLoop.Proof.TubeCubes
 
 /-!
 # The depth of the `R`-operation
@@ -25,6 +25,8 @@ between it and the unit scale, so that `R_{k - N₀ + 1} = R^{[n + N₀ - 1]}`.
 * `CoreLean.WilsonLoop.StoppingData.two_le_depthZero`: `N₀ ≥ 2`, if the cube sizes are at least
   `L`.
 * `CoreLean.WilsonLoop.StoppingData.depthZero_mono`: `N₀(k)` is nonincreasing in `k`.
+* `CoreLean.WilsonLoop.StoppingData.pow_depthZero_succ_le`: `L^{N₀ + 1} ≤ 4 L² (L + 1)² R_k²`
+  ([WL] `eq:depth-n-zero-bound`).
 -/
 
 noncomputable section
@@ -117,6 +119,62 @@ theorem depthZero_mono (hg : 0 < gbar) (hg1 : gbar < 1)
       (n' + 1 + D.depthZero gbar (n' + 1) - 1) d
     rw [← hd] at h3
     omega
+
+/-- `(x + 2)² ≤ 4 L^x` for `L ≥ 3`: the inequality `x + 2 ≤ 2 L^{x/2}` of
+[WL] `eq:depth-n-zero`. -/
+theorem add_two_sq_le (hL : 3 ≤ L) (x : ℕ) : (x + 2) ^ 2 ≤ 4 * L ^ x := by
+  induction x with
+  | zero => simp
+  | succ x ih =>
+    have h1 : 3 * L ^ x ≤ L ^ (x + 1) := by
+      rw [pow_succ, mul_comm]
+      exact Nat.mul_le_mul_left _ hL
+    have h2 : (x + 1 + 2) ^ 2 ≤ 3 * (x + 2) ^ 2 := by
+      have e : 3 * (x + 2) ^ 2 = (x + 1 + 2) ^ 2 + (2 * x ^ 2 + 6 * x + 3) := by ring
+      omega
+    linarith
+
+/-- **[WL] `lem:depth`(ii)**, the bound on `N₀` (`eq:depth-n-zero-bound`):
+`L^{N₀ + 1} ≤ 4 L² (L + 1)² R_k²`, for `L ≥ 3`. -/
+theorem pow_depthZero_succ_le (hg : 0 < gbar) (hg1 : gbar < 1) (hL : 3 ≤ L) {β₀ : ℝ}
+    (hβ0 : 0 ≤ β₀) (hβ1 : β₀ ≤ 1) (hcube : ∀ t, 1 ≤ D.cubeExp gbar t) (n : ℕ)
+    (hlog : 1 ≤ Real.log (D.upper gbar n)) (hβ : (D.r : ℝ) ≤ β₀ * Real.log (D.upper gbar n))
+    (hsmall : D.b' * L ≤ D.upper gbar n) :
+    (L : ℝ) ^ (D.depthZero gbar n + 1) ≤
+      4 * (L : ℝ) ^ 2 * ((L : ℝ) + 1) ^ 2 * (D.cubeSize gbar n : ℝ) ^ 2 := by
+  have h2 := two_le_depthZero (D := D) hg hg1 hcube n
+  obtain ⟨x, hx⟩ : ∃ x, D.depthZero gbar n = x + 1 := ⟨D.depthZero gbar n - 1, by omega⟩
+  have hx1 : 1 ≤ x := by omega
+  have hspec := depthZero_spec (D := D) hg hg1 n
+  rw [hx, Nat.add_sub_cancel, show n + (x + 1) - 1 = n + x by omega] at hspec
+  have hLR : (0 : ℝ) < L := by
+    have : 0 < L := by omega
+    exact_mod_cast this
+  have hxR : (1 : ℝ) ≤ x := by exact_mod_cast hx1
+  -- `L^x = R^{[n + x]} ≤ (L + 1) x^{β₀} R^{[n]} ≤ (L + 1) (x + 2) R^{[n]}`
+  have h3 := cubeSize_add_le' (D := D) hg hg1.le hβ0 hβ1 n hx1 hlog hβ hsmall
+  rw [← hspec] at h3
+  push_cast at h3
+  have h4 : (x : ℝ) ^ β₀ ≤ (x : ℝ) + 2 := by
+    have := Real.rpow_le_rpow_of_exponent_le hxR hβ1
+    rw [Real.rpow_one] at this
+    linarith
+  have hR : (0 : ℝ) ≤ D.cubeSize gbar n := Nat.cast_nonneg _
+  have h5 : (L : ℝ) ^ x ≤ ((L : ℝ) + 1) * ((x : ℝ) + 2) * D.cubeSize gbar n :=
+    h3.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left h4 (by linarith)) hR)
+  have h6 : ((x : ℝ) + 2) ^ 2 ≤ 4 * (L : ℝ) ^ x := by exact_mod_cast add_two_sq_le hL x
+  have hpow : (0 : ℝ) < (L : ℝ) ^ x := pow_pos hLR x
+  -- `(L^x)² ≤ (L + 1)² (x + 2)² R² ≤ 4 (L + 1)² R² L^x`
+  have h7 : (L : ℝ) ^ x * (L : ℝ) ^ x ≤
+      (4 * ((L : ℝ) + 1) ^ 2 * (D.cubeSize gbar n : ℝ) ^ 2) * (L : ℝ) ^ x := by
+    have hsq := mul_self_le_mul_self hpow.le h5
+    have hnn : (0 : ℝ) ≤ ((L : ℝ) + 1) ^ 2 * (D.cubeSize gbar n : ℝ) ^ 2 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left h6 hnn]
+  have h8 : (L : ℝ) ^ x ≤ 4 * ((L : ℝ) + 1) ^ 2 * (D.cubeSize gbar n : ℝ) ^ 2 :=
+    le_of_mul_le_mul_right h7 hpow
+  rw [hx, show x + 1 + 1 = x + 2 by ring, pow_add]
+  nlinarith [pow_pos hLR 2]
 
 end StoppingData
 

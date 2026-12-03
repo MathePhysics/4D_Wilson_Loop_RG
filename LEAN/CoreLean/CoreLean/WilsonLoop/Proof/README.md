@@ -62,7 +62,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)`. For every loop: `1 ≤ δ(C) ≤ n` and `r(C) ≥ 3/8` |
 | `Refine.lean` | l.102, `eq:lengths-at-step` | `Loop.refine`: a loop read on the lattice with `r` times as many sites per side is a loop (it visits no site twice), with `r` times as many bonds |
 | `RefineLift.lean` | `lem:stopping-index`, `eq:lengths-at-step` | For a loop read on the lattice with `r` times as many sites per side: its corners lie in `r ℤ⁴`, `s ≥ r`, `δ ≥ r`, `r(C) ≥ min(r/2, r P/8)`, `P/r(C) ≤ max(2 P_q, 8)` |
-| `Depth.lean` | `def:depth`(i), `lem:depth`(i) | The number `N₀` of the depth of the `R`-operation: it exists, `L^{N₀-1} = R_{k-N₀+1}`, `N₀ ≥ 2`, and it is nonincreasing in `k` |
+| `Depth.lean` | `def:depth`(i), `lem:depth`(i), `eq:depth-n-zero-bound` | The number `N₀` of the depth of the `R`-operation: it exists, `L^{N₀-1} = R_{k-N₀+1}`, `N₀ ≥ 2`, it is nonincreasing in `k`, and `L^{N₀+1} ≤ 4 L² (L+1)² R_k²` |
 | `EnsembleDistance.lean` | `lem:stopping-index` (last assertion), `lem:separation`(ii) | Two loops without a common site, read on the lattice with `r` times as many sites per side, are at `ℓ^∞`-distance at least `r` on the torus; the same for two loops of an ensemble |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `StoppingIdentity.lean` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight` as hypotheses | `HasStoppingIdentity`; `RGConstruction.UniformBound` for a construction whose expectations have such identities with bounds independent of `K` |
@@ -80,7 +80,7 @@ threshold of `eq:level-threshold` has four properties:
   of the bent path beyond the two segments; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-thresholds`(ii),
-  `N'_k` and `N_k` of `def:depth`, `lem:depth`(ii), (iii). `lem:stopping-index` is proved in `StoppingIndex.lean` and
+  `N'_k` and `N_k` of `def:depth`, the rest of `lem:depth`(ii), and (iii). `lem:stopping-index` is proved in `StoppingIndex.lean` and
   `LengthsAtStep.lean`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
   `prop:coefficients` and `thm:one-loop-window`. Given them, `Tube.ofFlow`,
