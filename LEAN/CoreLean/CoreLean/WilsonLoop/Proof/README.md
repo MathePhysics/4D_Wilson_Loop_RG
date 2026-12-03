@@ -56,6 +56,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
 | `FourCorners.lean` | `lem:corners`(iii), `prop:loops-on-torus`(ii) | A `Loop` with a corner has at least four corners, and `4 s(C) ≤ P(C)` |
+| `LengthsAtStep.lean` | `lem:stopping-index`, second assertion | For a loop at level `q` on the lattice of the step `k ≤ K'`, with `a_k = L^{j_q-q} L^{K'-k}`: all of `eq:lengths-at-step`, and the distance `≥ a_k` between two loops of an ensemble |
 | `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has exactly `n` bonds, a segment has fewer than `n` bonds (`prop:loops-on-torus`(ii)), `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)`. For every loop: `1 ≤ δ(C) ≤ n` and `r(C) ≥ 3/8` |
 | `Refine.lean` | l.102, `eq:lengths-at-step` | `Loop.refine`: a loop read on the lattice with `r` times as many sites per side is a loop (it visits no site twice), with `r` times as many bonds |
@@ -75,8 +76,8 @@ threshold of `eq:level-threshold` has four properties:
   uniqueness of the shortest arc; `lem:small-cubes`, `lem:cubes-along-arc`, `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
-  `def:depth`, `lem:depth`. `lem:stopping-index` is proved in the three files
-  `StoppingIndex.lean`, `RefineLift.lean`, `EnsembleDistance.lean`.
+  `def:depth`, `lem:depth`. `lem:stopping-index` is proved in `StoppingIndex.lean` and
+  `LengthsAtStep.lean`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
   `prop:coefficients` and `thm:one-loop-window`. Given them, `Tube.ofFlow`,
   `Tube.exists_history_flow_of_oneLoop` and `RGConstruction.couplingFlow_of_histories` give

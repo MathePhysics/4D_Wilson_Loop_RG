@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
+import CoreLean.WilsonLoop.Proof.LengthsAtStep
 import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.Refine
@@ -381,3 +382,9 @@ info: 'CoreLean.WilsonLoop.Loop.diam_le_half_of_closed' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.diam_le_half_of_closed
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.lengths_at_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.lengths_at_step
