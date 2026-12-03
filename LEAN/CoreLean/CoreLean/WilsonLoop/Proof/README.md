@@ -46,7 +46,7 @@ threshold of `eq:level-threshold` has four properties:
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
 | `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two closed axis-parallel intervals with end points in `x_* + a ℤ^d` have a common point of this lattice or are at `ℓ^∞`-distance at least `a` |
-| `ChordArc.lean` | `lem:square-properties`(i), the sites | If `Λ(C) ≤ Λ`, a set of sites of the loop of periodic diameter at most `D` has at most `2 Λ D + 1` elements |
+| `ChordArc.lean` | `lem:square-properties`(i), the sites; `lem:arcs-around-set`(i), (ii) in part | If `Λ(C) ≤ Λ`, a set of sites of the loop of periodic diameter at most `D` has at most `2 Λ D + 1` elements, and lies in the arc of `2 Λ D` bonds around each of its sites, whose points are within `Λ D` of that site |
 | `ChordBelowArc.lean` | `eq:chord-below-arc`, `prop:loops-on-torus`(iii), `lem:arcs-around-set`(iii) | The lift of a `Loop` is `1`-Lipschitz and returns after one turn translated by a period; `|x - y|_N ≤ d_C(x, y) ≤ P(C)/2` |
 | `CornerCount.lean` | `lem:chord-arc`, the corners | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement |
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
@@ -66,8 +66,8 @@ threshold of `eq:level-threshold` has four properties:
 
 * Section 2 (geometry of loops): `lem:corners`(iv); `lem:separation`(ii) in the
   generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
-  two loops read on a finer lattice, which is the one used); the bounds on `Λ(C)` in `lem:chord-arc`; `lem:arcs-around-set` to
-  `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
+  two loops read on a finer lattice, which is the one used); the bounds on `Λ(C)` in `lem:chord-arc`; in `lem:arcs-around-set`(ii), the gaps and the
+  uniqueness of the shortest arc; `lem:small-cubes` to `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
   `def:depth`, `lem:depth`. `lem:stopping-index` is proved in the three files

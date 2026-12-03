@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Geometry
+import CoreLean.WilsonLoop.Proof.ChordBelowArc
 
 /-!
 # Counting the sites of a loop in a small set
@@ -13,6 +13,10 @@ the count of [WL] `lem:square-properties`(i): the sites of a loop `C` in a set o
 * `CoreLean.WilsonLoop.card_le_of_cyclic_dist_le`: at most `2 m + 1` indices modulo `P` are
   within the cyclic distance `m` of a given one.
 * `CoreLean.WilsonLoop.Loop.ChordArcLE.card_le`: the count of [WL] `lem:square-properties`(i).
+* `CoreLean.WilsonLoop.Loop.ChordArcLE.arcDist_le`,
+  `CoreLean.WilsonLoop.Loop.ChordArcLE.torusDist_le`: the set lies in the arc of `2 Λ D` bonds
+  around each of its sites, whose points are within the distance `Λ D` of that site
+  ([WL] `lem:arcs-around-set`(i), (ii)).
 -/
 
 noncomputable section
@@ -98,6 +102,33 @@ theorem ChordArcLE.card_le {C : Loop n} {Λ D : ℝ} (hΛ : C.ChordArcLE Λ) (hD
     push_cast
     linarith
   exact (by exact_mod_cast hcard : (S.card : ℝ) ≤ ((2 * ⌊Λ * D⌋₊ + 1 : ℕ) : ℝ)).trans h5
+
+/-- **[WL] `lem:arcs-around-set`(i)**, `S ⊂ A`: two sites of a loop at periodic distance at most
+`D` are at distance at most `Λ D` along the loop. -/
+theorem ChordArcLE.arcDist_le {C : Loop n} {Λ D : ℝ} (hΛ : C.ChordArcLE Λ) {i j : ℕ}
+    (hi : i < C.perimeter) (hj : j < C.perimeter)
+    (hD : torusDist n (C.point i) (C.point j) ≤ D) : C.arcDist i j ≤ Λ * D :=
+  (hΛ.2 i j (Nat.cast_nonneg _) (by exact_mod_cast hi) (Nat.cast_nonneg _)
+    (by exact_mod_cast hj)).trans (mul_le_mul_of_nonneg_left hD (by linarith [hΛ.1]))
+
+/-- **[WL] `lem:arcs-around-set`(ii)**, the last assertion: the points of the arc
+`A = {x | d_C(x₀, x) ≤ Λ D}` around a site `x₀` are within the periodic distance `Λ D` of
+`x₀`. -/
+theorem torusDist_le_of_arcDist_le [NeZero n] (C : Loop n) {t₀ t : ℝ} {R : ℝ} (ht₀ : 0 ≤ t₀)
+    (ht₀P : t₀ ≤ C.perimeter) (ht : 0 ≤ t) (htP : t ≤ C.perimeter) (h : C.arcDist t₀ t ≤ R) :
+    torusDist n (C.point t₀) (C.point t) ≤ R :=
+  (C.torusDist_point_le_arcDist ht₀ ht₀P ht htP).trans h
+
+/-- **[WL] `lem:arcs-around-set`(ii)**: if `Λ(C) ≤ Λ`, a set of sites of a loop of periodic
+diameter at most `D` lies within the periodic distance `Λ D` of each of its sites, along with
+the arc of `2 Λ D` bonds around that site which contains it. -/
+theorem ChordArcLE.torusDist_le [NeZero n] {C : Loop n} {Λ D : ℝ} (hΛ : C.ChordArcLE Λ)
+    {i₀ i : ℕ} (hi₀ : i₀ < C.perimeter) (hi : i < C.perimeter)
+    (hD : torusDist n (C.point i₀) (C.point i) ≤ D) {t : ℝ} (ht : 0 ≤ t)
+    (htP : t ≤ C.perimeter) (harc : C.arcDist i₀ t ≤ C.arcDist i₀ i) :
+    torusDist n (C.point i₀) (C.point t) ≤ Λ * D :=
+  C.torusDist_le_of_arcDist_le (Nat.cast_nonneg _) (by exact_mod_cast hi₀.le) ht htP
+    (harc.trans (hΛ.arcDist_le hi₀ hi hD))
 
 end Loop
 
