@@ -1,0 +1,106 @@
+import CoreLean.WilsonLoop.Geometry
+
+/-!
+# The corners of a loop
+
+This file proves [WL] `lem:corners`(ii) for the loops of `CoreLean.WilsonLoop.Loop`: at every
+corner the incoming and the outgoing orientation are perpendicular.  A loop on the torus may wind
+around it, but the argument of [WL] applies as it stands: two consecutive bonds of opposite
+orientations would make the loop visit a site twice.
+
+## Main results
+
+* `CoreLean.WilsonLoop.Loop.plus_getElem`: consecutive bonds of a loop, the indices being read
+  modulo the perimeter.
+* `CoreLean.WilsonLoop.Loop.dir_ne_of_orient_ne`: two consecutive bonds of different
+  orientations have different directions.
+* `CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners`: [WL] `lem:corners`(ii).
+-/
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {n : ℕ}
+
+namespace Loop
+
+variable (C : Loop n)
+
+theorem perimeter_pos : 0 < C.bonds.length := lt_of_lt_of_le (by norm_num) C.three_le
+
+/-- The bond `i` of a loop ends where the bond `i + 1` begins, the indices being read modulo the
+perimeter. -/
+theorem plus_getElem (i : ℕ) (hi : i < C.bonds.length) :
+    (C.bonds[i]).plus =
+      (C.bonds[(i + 1) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).site := by
+  have hi' : i < (C.bonds.rotate 1).length := by simpa using hi
+  have hmem : (C.bonds[i], (C.bonds.rotate 1)[i]) ∈ C.bonds.zip (C.bonds.rotate 1) := by
+    rw [List.mem_iff_getElem]
+    exact ⟨i, by simpa using hi, by simp⟩
+  have h := C.closed _ hmem
+  simpa [List.getElem_rotate] using h
+
+/-- The initial sites of the bonds with different indices are different. -/
+theorem site_getElem_ne {i j : ℕ} (hi : i < C.bonds.length) (hj : j < C.bonds.length)
+    (hij : i ≠ j) : (C.bonds[i]).site ≠ (C.bonds[j]).site := by
+  intro h
+  have hnd := C.nodup
+  rw [List.nodup_iff_injective_getElem] at hnd
+  have := @hnd ⟨i, by simpa using hi⟩ ⟨j, by simpa using hj⟩ (by simpa using h)
+  exact hij (by simpa using this)
+
+/-- Two consecutive bonds of a loop do not have opposite orientations, because the loop visits
+no site twice and has at least three bonds: if their orientations differ, then so do their
+directions ([WL] `lem:corners`(ii)). -/
+theorem dir_ne_of_orient_ne (i : ℕ) (hi : i < C.bonds.length)
+    (h : (C.bonds[i]).orient ≠
+      (C.bonds[(i + 1) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).orient) :
+    (C.bonds[i]).dir ≠
+      (C.bonds[(i + 1) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).dir := by
+  intro hdir
+  have hP := C.three_le
+  have hlt1 : (i + 1) % C.bonds.length < C.bonds.length := Nat.mod_lt _ C.perimeter_pos
+  have hlt2 : ((i + 1) % C.bonds.length + 1) % C.bonds.length < C.bonds.length :=
+    Nat.mod_lt _ C.perimeter_pos
+  have h1 := C.plus_getElem i hi
+  have h2 := C.plus_getElem ((i + 1) % C.bonds.length) hlt1
+  -- the bond `i + 1` is the reverse of the bond `i`, so that it ends where the bond `i` begins
+  have hback : (C.bonds[(i + 1) % C.bonds.length]).plus = (C.bonds[i]).site := by
+    have hpos : (C.bonds[i]).pos ≠ (C.bonds[(i + 1) % C.bonds.length]).pos := by
+      intro hpos
+      exact h (Prod.ext hdir hpos)
+    unfold Bond.plus at h1 ⊢
+    rw [← h1, ← hdir]
+    cases hb : (C.bonds[i]).pos <;> cases hb' : (C.bonds[(i + 1) % C.bonds.length]).pos <;>
+      simp_all <;> rw [← h1] <;> simp
+  refine C.site_getElem_ne hlt2 hi ?_ (by rw [← h2, hback])
+  rcases Nat.lt_or_ge (i + 1) C.bonds.length with hlt | hge
+  · rw [Nat.mod_eq_of_lt hlt]
+    rcases Nat.lt_or_ge (i + 2) C.bonds.length with hlt' | hge'
+    · rw [Nat.mod_eq_of_lt hlt']
+      omega
+    · have : i + 1 + 1 = C.bonds.length := by omega
+      rw [this, Nat.mod_self]
+      omega
+  · have : i + 1 = C.bonds.length := by omega
+    rw [this, Nat.mod_self, Nat.mod_eq_of_lt (by omega)]
+    omega
+
+/-- **[WL] `lem:corners`(ii)**: at every corner of a loop the incoming and the outgoing
+orientation are perpendicular, that is, their directions differ. -/
+theorem dir_ne_of_mem_corners {c : (Fin 4 × Bool) × (Fin 4 × Bool)}
+    (hc : c ∈ C.corners) : c.1.1 ≠ c.2.1 := by
+  obtain ⟨hzip, hne⟩ := List.mem_filter.1 hc
+  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hzip
+  have hi' : i < C.bonds.length := by simpa [Loop.orients] using hi
+  have hne' : (C.bonds[i]).orient ≠
+      (C.bonds[(i + 1) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).orient := by
+    simpa [Loop.orients, List.getElem_rotate] using hne
+  simpa [Loop.orients, List.getElem_rotate, Bond.orient] using C.dir_ne_of_orient_ne i hi' hne'
+
+end Loop
+
+end WilsonLoop
+
+end CoreLean

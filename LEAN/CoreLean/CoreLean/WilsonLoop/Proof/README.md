@@ -45,14 +45,16 @@ threshold of `eq:level-threshold` has four properties:
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
 | `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two disjoint closed axis-parallel intervals with end points in `a ℤ^d` are at `ℓ^∞`-distance at least `a` |
+| `Corners.lean` | `lem:corners`(ii) | At every corner of a `Loop` the incoming and the outgoing orientation are perpendicular |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
 
 ## Not yet formalised, in the order of the paper
 
-* Section 2 (geometry of loops): `lem:corners` to `lem:square-properties`. The definitions are
-  in `../Geometry.lean`; no lemma about them is proved except for the unit square (`../Sanity`).
+* Section 2 (geometry of loops): `lem:corners`(i), (iii), (iv) to `lem:square-properties`. The
+  definitions are in `../Geometry.lean`; apart from `Corners.lean` no lemma about them is proved
+  except for the unit square (`../Sanity`).
   `AxisIntervals.lean` has the claim on which `lem:separation` rests, but not yet its
   application to the segments of a `Loop`.
 * Section 3: `lem:tube-couplings`(iii), `lem:tube-cubes`(iii),

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.Construction
+import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.ScaleSums
@@ -136,3 +137,9 @@ info: 'CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners
