@@ -133,12 +133,6 @@ theorem tsum_scale_exp_le (hx : 0 < x) (hc : 0 < c) (hL : 2 ≤ L) :
         mul_le_mul_of_nonneg_left (tsum_scale_mul_exp_le hx hc hL) (by positivity)
     _ = exp (-(c * x)) * (1 + 2 / (c * x)) := by field_simp
 
-/-- `y e^{-y} ≤ e^{-1}`. -/
-theorem mul_exp_neg_le_exp_neg_one (y : ℝ) : y * exp (-y) ≤ exp (-1) := by
-  have h : y ≤ exp (y - 1) := by linarith [add_one_le_exp (y - 1)]
-  calc y * exp (-y) ≤ exp (y - 1) * exp (-y) := mul_le_mul_of_nonneg_right h (exp_pos _).le
-    _ = exp (-1) := by rw [← exp_add]; ring_nf
-
 /-- The sum of the corner parts of the remainders of the steps, [WL] `eq:corner-part-sum`:
 for `x ≥ 1`, `c > 0`, `L ≥ 2`, and numbers `p ≥ 0` and `0 ≤ k ≤ p / 2` (in [WL], `p = P(C)/r(𝒞)`,
 `k = |𝒦(C)|`, and `c = c^T_E`),
@@ -177,7 +171,7 @@ theorem tsum_corner_part_le (hx : 1 ≤ x) (hc : 0 < c) (hL : 2 ≤ L) {p k : �
   -- the elementary bounds on the right sides of `lem:scale-sums`
   have hexp1 : exp (-(2 * c * x)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
   have hxe : x * exp (-(2 * c * x)) ≤ 1 / (2 * exp 1 * c) := by
-    have h := mul_exp_neg_le_exp_neg_one (2 * c * x)
+    have h := Real.mul_exp_neg_le_exp_neg_one (2 * c * x)
     rw [exp_neg 1] at h
     rw [le_div_iff₀ (by positivity)]
     have h' : 2 * c * x * exp (-(2 * c * x)) * exp 1 ≤ 1 := by
