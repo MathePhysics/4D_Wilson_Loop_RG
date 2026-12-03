@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Proof.Adjacency
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.BentPath
 import CoreLean.WilsonLoop.Proof.ChordArc
@@ -348,3 +349,9 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.point_eq_point_add_of_mod_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.point_eq_point_add_of_mod_eq
