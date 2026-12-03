@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Depth
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
+import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.InverseSquare
 import CoreLean.WilsonLoop.Proof.LengthsAtStep
@@ -33,7 +34,7 @@ import CoreLean.WilsonLoop.Proof.UniformBound
 # Axioms used by the proof files
 
 The one statement which remains to be proved is
-`CoreLean.WilsonLoop.exists_parameters_flow`.  The results below are proved from the three
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`.  The results below are proved from the three
 standard axioms of Lean and Mathlib.  Each `#guard_msgs` fails the build if the list of axioms
 of the declaration changes.
 -/
@@ -535,3 +536,60 @@ info: 'Real.rpow_le_of_le_add_log' depends on axioms: [propext, Classical.choice
 -/
 #guard_msgs in
 #print axioms Real.rpow_le_of_le_add_log
+
+/--
+info: 'CoreLean.WilsonLoop.flowState_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.flowState_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.bareInvSq_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.bareInvSq_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.bareInvSq_mem_of_oneLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.bareInvSq_mem_of_oneLoop
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.isHistory_invSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.isHistory_invSq
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.invSq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.invSq_self
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.invSq_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.invSq_succ
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.rgConstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.rgConstruction
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.couplingFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.couplingFlow
+
+/--
+info: 'CoreLean.WilsonLoop.exists_flowData_stepCoefficients' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_flowData_stepCoefficients
