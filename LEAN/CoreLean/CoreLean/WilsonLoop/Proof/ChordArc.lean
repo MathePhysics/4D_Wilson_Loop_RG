@@ -17,6 +17,7 @@ the count of [WL] `lem:square-properties`(i): the sites of a loop `C` in a set o
   `CoreLean.WilsonLoop.Loop.ChordArcLE.torusDist_le`: the set lies in the arc of `2 Λ D` bonds
   around each of its sites, whose points are within the distance `Λ D` of that site
   ([WL] `lem:arcs-around-set`(i), (ii)).
+* `CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist`: [WL] `lem:long-arcs`.
 -/
 
 noncomputable section
@@ -129,6 +130,32 @@ theorem ChordArcLE.torusDist_le [NeZero n] {C : Loop n} {Λ D : ℝ} (hΛ : C.Ch
     torusDist n (C.point i₀) (C.point t) ≤ Λ * D :=
   C.torusDist_le_of_arcDist_le (Nat.cast_nonneg _) (by exact_mod_cast hi₀.le) ht htP
     (harc.trans (hΛ.arcDist_le hi₀ hi hD))
+
+/-- **[WL] `lem:long-arcs`**: two sites of a loop which are half the loop apart along it are at
+periodic distance at least `P(C) / (2 Λ)`: a piece which contains half of the loop cannot be
+small.  Here `P(C)` is even, as on the tori of the construction
+(`CoreLean.WilsonLoop.Loop.even_perimeter`). -/
+theorem ChordArcLE.half_le_torusDist {C : Loop n} {Λ : ℝ} (hΛ : C.ChordArcLE Λ)
+    (hP : Even C.perimeter) {i j : ℕ} (hj : j < C.perimeter) (hij : i + C.perimeter / 2 = j) :
+    (C.perimeter : ℝ) / (2 * Λ) ≤ torusDist n (C.point i) (C.point j) := by
+  obtain ⟨hΛ2, hchord⟩ := hΛ
+  obtain ⟨h, hh⟩ := hP
+  have hhalf : C.perimeter / 2 = h := by omega
+  have hjR : (j : ℝ) = i + h := by
+    rw [← hij, hhalf]
+    push_cast
+    ring
+  have hPR : (C.perimeter : ℝ) = h + h := by exact_mod_cast hh
+  have h1 := hchord i j (Nat.cast_nonneg _) (by exact_mod_cast (by omega : i < C.perimeter))
+    (Nat.cast_nonneg _) (by exact_mod_cast hj)
+  have h2 : C.arcDist i j = h := by
+    unfold arcDist
+    rw [hjR, hPR, show (i : ℝ) - (i + h) = -h by ring, abs_neg,
+      abs_of_nonneg (Nat.cast_nonneg h)]
+    simp
+  rw [h2] at h1
+  rw [div_le_iff₀ (by linarith), hPR]
+  linarith
 
 end Loop
 

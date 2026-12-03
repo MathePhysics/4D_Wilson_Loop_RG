@@ -19,6 +19,8 @@ its initial point translated by a period of the torus.
 * `CoreLean.WilsonLoop.Loop.exists_winding`, `CoreLean.WilsonLoop.Loop.point_add_perimeter`:
   after one turn the lift is translated by `n` times the winding vector.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist`: [WL] `eq:chord-below-arc`.
+* `CoreLean.WilsonLoop.Loop.even_perimeter`: the perimeter is even if `n` is
+  ([WL] `prop:loops-on-torus`(i)).
 * `CoreLean.WilsonLoop.Loop.arcDist_le_half`: `d_C ≤ P(C) / 2`.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_half`: two points of a loop are at periodic
   distance at most `P(C) / 2`, which gives [WL] `lem:arcs-around-set`(iii).
@@ -135,6 +137,40 @@ theorem exists_winding [NeZero n] :
   have h := congrFun (C.liftSite_add_perimeter' i) μ
   simp only [Pi.add_apply, Pi.sub_apply] at h
   rw [h, hw μ]
+
+/-- The perimeter is the sum of the numbers of the bonds of the eight orientations. -/
+theorem perimeter_eq_sum_count :
+    C.perimeter = ∑ μ : Fin 4, (C.orients.count (μ, true) + C.orients.count (μ, false)) := by
+  have h : ∑ o : Fin 4 × Bool, (C.orients : Multiset (Fin 4 × Bool)).count o =
+      Multiset.card (C.orients : Multiset (Fin 4 × Bool)) :=
+    Multiset.sum_count_eq_card fun a _ ↦ Finset.mem_univ a
+  simp only [Multiset.coe_count, Multiset.coe_card, Fintype.sum_prod_type, Fintype.sum_bool]
+    at h
+  rw [h]
+  simp [orients, perimeter]
+
+/-- **[WL] `prop:loops-on-torus`(i)**: on a torus with an even number of sites per side the
+perimeter of a loop is even. -/
+theorem even_perimeter [NeZero n] (hn : Even n) : Even C.perimeter := by
+  obtain ⟨w, hw⟩ := C.exists_winding
+  rw [C.perimeter_eq_sum_count]
+  refine Finset.even_sum _ fun μ _ ↦ ?_
+  have h1 := C.liftSite_perimeter_sub μ
+  have h2 := hw 0 μ
+  rw [Nat.zero_add] at h2
+  have h3 : (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) = n * w μ := by
+    rw [← h1, h2]
+    ring
+  have h4 : Even ((C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false)) := by
+    rw [h3]
+    exact (Int.even_natCast n |>.2 hn).mul_right _
+  have h5 : Even ((C.orients.count (μ, true) : ℤ) + C.orients.count (μ, false)) := by
+    have e : (C.orients.count (μ, true) : ℤ) + C.orients.count (μ, false) =
+        (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) +
+          2 * C.orients.count (μ, false) := by ring
+    rw [e]
+    exact h4.add (even_two_mul _)
+  exact_mod_cast h5
 
 variable {C} in
 /-- After one turn the lift of a loop is translated by a period of the torus. -/

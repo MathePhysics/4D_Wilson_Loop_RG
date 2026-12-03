@@ -321,3 +321,15 @@ info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.torusDist_le' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.torusDist_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.even_perimeter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.even_perimeter
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist
