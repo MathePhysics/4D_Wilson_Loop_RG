@@ -62,8 +62,8 @@ theorem exists_isSegment_of_le {c : ℕ} (hc : C.IsCornerAt c) {τ : ℝ} (hτ :
   obtain ⟨j, hseg⟩ := hic.exists_isSegment
   have hj : ⌊τ⌋₊ < j := by
     by_contra hcon
-    exact Nat.findGreatest_is_greatest (P := fun x ↦ C.IsCornerAt x) hseg.1 (not_lt.1 hcon)
-      hseg.2.2.1
+    exact Nat.findGreatest_is_greatest (P := fun x ↦ C.IsCornerAt x) hseg.lt (not_lt.1 hcon)
+      hseg.isCornerAt_right
   refine ⟨i, j, hseg, hci, (Nat.cast_le.2 hile).trans (Nat.floor_le hτ0), ?_⟩
   have h1 : τ < ⌊τ⌋₊ + 1 := Nat.lt_floor_add_one τ
   have h2 : (⌊τ⌋₊ : ℝ) + 1 ≤ j := by exact_mod_cast hj
@@ -84,27 +84,28 @@ theorem IsCornerAt.exists_isSegment_before {c i : ℕ} (hc : C.IsCornerAt c)
 over the same corner. -/
 theorem IsSegment.eq_add_of_eq_add {i j i' j' c : ℕ} (s : C.IsSegment i j)
     (s' : C.IsSegment i' j') (hi : i' = i + c * C.perimeter) : j' = j + c * C.perimeter := by
-  have hi1 : 1 ≤ i := s.2.1.1
+  have hi1 : 1 ≤ i := s.one_le
   rcases lt_trichotomy j' (j + c * C.perimeter) with hlt | he | hgt
   · have hc : C.IsCornerAt (j' - c * C.perimeter) :=
-      IsCornerAt.of_add_mul_perimeter (c := c) (by have := s'.1; omega)
-        (by rw [Nat.sub_add_cancel (by have := s'.1; omega)]; exact s'.2.2.1)
-    exact (s.2.2.2 _ (by have := s'.1; omega) (by have := s.1; omega) hc).elim
+      IsCornerAt.of_add_mul_perimeter (c := c) (by have := s'.lt; omega)
+        (by rw [Nat.sub_add_cancel (by have := s'.lt; omega)]; exact s'.isCornerAt_right)
+    exact (s.not_isCornerAt (by have := s'.lt; omega) (by have := s.lt; omega) hc).elim
   · exact he
-  · exact (s'.2.2.2 _ (by have := s.1; omega) hgt (s.2.2.1.add_mul_perimeter c)).elim
+  · exact (s'.not_isCornerAt (by have := s.lt; omega) hgt
+      (s.isCornerAt_right.add_mul_perimeter c)).elim
 
 /-- Two segments which end over the same corner, one a number of turns after the other, begin
 over the same corner. -/
 theorem IsSegment.eq_add_of_eq_add' {i j i' j' c : ℕ} (s : C.IsSegment i j)
     (s' : C.IsSegment i' j') (hj : j' = j + c * C.perimeter) : i' = i + c * C.perimeter := by
-  have hi1 : 1 ≤ i := s.2.1.1
+  have hi1 : 1 ≤ i := s.one_le
   rcases lt_trichotomy i' (i + c * C.perimeter) with hlt | he | hgt
-  · exact (s'.2.2.2 _ hlt (by have := s.1; omega) (s.2.1.add_mul_perimeter c)).elim
+  · exact (s'.not_isCornerAt hlt (by have := s.lt; omega) (s.2.1.add_mul_perimeter c)).elim
   · exact he
   · have hc : C.IsCornerAt (i' - c * C.perimeter) :=
       IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-        (by rw [Nat.sub_add_cancel (by omega)]; exact s'.2.1)
-    exact (s.2.2.2 _ (by omega) (by have := s'.1; omega) hc).elim
+        (by rw [Nat.sub_add_cancel (by omega)]; exact s'.isCornerAt_left)
+    exact (s.not_isCornerAt (by omega) (by have := s'.lt; omega) hc).elim
 
 /-- Two segments which begin over the same corner of the loop have the same number of bonds. -/
 theorem IsSegment.sub_eq_of_mod_eq {i j i' j' : ℕ} (s : C.IsSegment i j)
@@ -114,12 +115,12 @@ theorem IsSegment.sub_eq_of_mod_eq {i j i' j' : ℕ} (s : C.IsSegment i j)
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have hi : i' = i + k * C.perimeter := by rw [mul_comm]; omega
     have := s.eq_add_of_eq_add s' hi
-    have := s.1
+    have := s.lt
     omega
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have hi : i = i' + k * C.perimeter := by rw [mul_comm]; omega
     have := s'.eq_add_of_eq_add s hi
-    have := s'.1
+    have := s'.lt
     omega
 
 /-- Two segments which end over the same corner of the loop have the same number of bonds. -/
@@ -130,12 +131,12 @@ theorem IsSegment.sub_eq_of_mod_eq' {i j i' j' : ℕ} (s : C.IsSegment i j)
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have hj : j' = j + k * C.perimeter := by rw [mul_comm]; omega
     have := s.eq_add_of_eq_add' s' hj
-    have := s.1
+    have := s.lt
     omega
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have hj : j = j' + k * C.perimeter := by rw [mul_comm]; omega
     have := s'.eq_add_of_eq_add' s hj
-    have := s'.1
+    have := s'.lt
     omega
 
 /-- After `c` turns the lift of a loop is translated by `c` periods. -/

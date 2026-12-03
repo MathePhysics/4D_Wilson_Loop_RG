@@ -104,8 +104,8 @@ theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k :
       linarith⟩
   have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
   have hi'0 : (0 : ℝ) ≤ i' := Nat.cast_nonneg i'
-  have hij : (i : ℝ) ≤ j := by exact_mod_cast s.1.le
-  have hij' : (i' : ℝ) ≤ j' := by exact_mod_cast s'.1.le
+  have hij : (i : ℝ) ≤ j := by exact_mod_cast s.lt.le
+  have hij' : (i' : ℝ) ≤ j' := by exact_mod_cast s'.lt.le
   -- the point of the second segment as a point of the lift at the arc length `ρ`
   have hρ : ∀ ρ : ℝ, 0 ≤ ρ → ρ = τ' + ((m₁ : ℝ) - m₂) →
       C.point ρ = C.point τ' + periodShift n k := fun ρ hρ0 hρe ↦
@@ -117,16 +117,16 @@ theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k :
     have hlen := s.sub_eq_of_mod_eq s' hmod
     have hlenR : (j : ℝ) - m₁ = (j' : ℝ) - m₂ := by
       have : ((j - m₁ : ℕ) : ℝ) = ((j' - m₂ : ℕ) : ℝ) := by exact_mod_cast hlen
-      rwa [Nat.cast_sub s.1.le, Nat.cast_sub s'.1.le] at this
+      rwa [Nat.cast_sub s.lt.le, Nat.cast_sub s'.lt.le] at this
     rw [← hρ _ (by linarith) rfl]
     exact (s.abs_sub_le_dist hτ hτj (by linarith) (by linarith)).trans
       (le_mul_of_one_le_left dist_nonneg one_le_two)
   · -- the first segment begins where the second ends
-    obtain ⟨h, sh, -⟩ := hc₀.exists_isSegment_before s.2.1 hc₀i
+    obtain ⟨h, sh, -⟩ := hc₀.exists_isSegment_before s.isCornerAt_left hc₀i
     have hlen := sh.sub_eq_of_mod_eq' s' hmod
     have hlenR : (m₁ : ℝ) - h = (m₂ : ℝ) - i' := by
       have : ((m₁ - h : ℕ) : ℝ) = ((m₂ - i' : ℕ) : ℝ) := by exact_mod_cast hlen
-      rwa [Nat.cast_sub sh.1.le, Nat.cast_sub s'.1.le] at this
+      rwa [Nat.cast_sub sh.lt.le, Nat.cast_sub s'.lt.le] at this
     have hh0 : (0 : ℝ) ≤ h := Nat.cast_nonneg h
     rw [← hρ _ (by linarith) rfl]
     have := (sh.sub_le_two_mul_dist_point s (t := τ' + ((m₁ : ℝ) - m₂)) (t' := τ)
@@ -134,11 +134,11 @@ theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k :
     rw [abs_sub_comm, abs_of_nonneg (by linarith)]
     exact this
   · -- the second segment begins where the first ends
-    obtain ⟨j₂, sj⟩ := s.2.2.1.exists_isSegment
+    obtain ⟨j₂, sj⟩ := s.isCornerAt_right.exists_isSegment
     have hlen := sj.sub_eq_of_mod_eq s' hmod
     have hlenR : (j₂ : ℝ) - m₁ = (j' : ℝ) - m₂ := by
       have : ((j₂ - m₁ : ℕ) : ℝ) = ((j' - m₂ : ℕ) : ℝ) := by exact_mod_cast hlen
-      rwa [Nat.cast_sub sj.1.le, Nat.cast_sub s'.1.le] at this
+      rwa [Nat.cast_sub sj.lt.le, Nat.cast_sub s'.lt.le] at this
     rw [← hρ _ (by linarith) rfl, dist_comm]
     have := (s.sub_le_two_mul_dist_point sj (t := τ) (t' := τ' + ((m₁ : ℝ) - m₂))
       hτ hτj (by linarith) (by linarith)).2.2
@@ -148,7 +148,7 @@ theorem IsSegment.exists_arc_le [NeZero n] {i j i' j' c₀ m₁ m₂ : ℕ} {k :
     have hlen := s.sub_eq_of_mod_eq' s' hmod
     have hlenR : (m₁ : ℝ) - i = (m₂ : ℝ) - i' := by
       have : ((m₁ - i : ℕ) : ℝ) = ((m₂ - i' : ℕ) : ℝ) := by exact_mod_cast hlen
-      rwa [Nat.cast_sub s.1.le, Nat.cast_sub s'.1.le] at this
+      rwa [Nat.cast_sub s.lt.le, Nat.cast_sub s'.lt.le] at this
     rw [← hρ _ (by linarith) rfl]
     exact (s.abs_sub_le_dist hτ hτj (by linarith) (by linarith)).trans
       (le_mul_of_one_le_left dist_nonneg one_le_two)
@@ -193,21 +193,23 @@ theorem IsSegment.separation_le_dist_of_not [NeZero n] {i j i' j' : ℕ} (s : C.
         push_cast at this ⊢
         linarith
       exact_mod_cast h'
-    have hcor₁ : C.IsCornerAt m₁ := hc.of_mod_eq (s.2.1.1.trans hm1)
+    have hcor₁ : C.IsCornerAt m₁ := hc.of_mod_eq (s.one_le.trans hm1)
       (C.mod_eq_of_liftSite_add_eq (k := fun _ ↦ 0) (k' := κ) fun μ ↦ by rw [E1 μ]; ring)
-    have hcor₂ : C.IsCornerAt m₂ := hc.of_mod_eq (s'.2.1.1.trans hm2)
+    have hcor₂ : C.IsCornerAt m₂ := hc.of_mod_eq (s'.one_le.trans hm2)
       (C.mod_eq_of_liftSite_add_eq (k := k) (k' := κ) E2)
     refine hnot ⟨m₁, m₂, ?_, ?_, fun μ ↦ by linarith [E1 μ, E2 μ]⟩
     · by_contra hcon
       push Not at hcon
-      exact s.2.2.2 m₁ (lt_of_le_of_ne hm1 (Ne.symm hcon.1)) (lt_of_le_of_ne hm1' hcon.2) hcor₁
+      exact s.not_isCornerAt (lt_of_le_of_ne hm1 (Ne.symm hcon.1))
+        (lt_of_le_of_ne hm1' hcon.2) hcor₁
     · by_contra hcon
       push Not at hcon
-      exact s'.2.2.2 m₂ (lt_of_le_of_ne hm2 (Ne.symm hcon.1)) (lt_of_le_of_ne hm2' hcon.2) hcor₂
+      exact s'.not_isCornerAt (lt_of_le_of_ne hm2 (Ne.symm hcon.1))
+        (lt_of_le_of_ne hm2' hcon.2) hcor₂
   have hmem : C.point (i : ℝ) + periodShift n 0 ∈ C.segSet i j 0 :=
-    ⟨i, le_rfl, by exact_mod_cast s.1.le, rfl⟩
+    ⟨i, le_rfl, by exact_mod_cast s.lt.le, rfl⟩
   have hne : C.segSet i j 0 ≠ C.segSet i' j' k := fun e ↦
-    hcl ⟨_, ⟨i, 0, s.2.1, rfl⟩, hmem, e ▸ hmem⟩
+    hcl ⟨_, ⟨i, 0, s.isCornerAt_left, rfl⟩, hmem, e ▸ hmem⟩
   exact C.separation_le_dist (Or.inl ⟨i, j, 0, s, rfl⟩) (Or.inl ⟨i', j', k, s', rfl⟩) hne hcl
     hx hy
 
@@ -265,8 +267,8 @@ theorem chordArcLE_max [NeZero n] (C : Loop n) :
     classical
     obtain ⟨hc₀1, hc₀P, hc₀⟩ : 1 ≤ (c - 1) % C.perimeter + 1 ∧
         (c - 1) % C.perimeter + 1 ≤ C.perimeter ∧ C.IsCornerAt ((c - 1) % C.perimeter + 1) := by
-      have h := Finset.mem_filter.1 hc.mod
-      exact ⟨(Finset.mem_Icc.1 h.1).1, (Finset.mem_Icc.1 h.1).2, h.2⟩
+      have h := mem_cornerIndices.1 hc.mod
+      exact ⟨h.2.one_le, h.1, h.2⟩
     set c₀ := (c - 1) % C.perimeter + 1 with hc₀def
     have hcast : ((2 * C.perimeter : ℕ) : ℝ) = 2 * (C.perimeter : ℝ) := by push_cast; ring
     have hpt : ∀ u : ℝ, 0 ≤ u → C.point (u + ((2 * C.perimeter : ℕ) : ℝ)) =

@@ -5,9 +5,9 @@ import CoreLean.WilsonLoop.Geometry
 
 This file proves [WL] `lem:corners`(i) and (ii) for the loops of `CoreLean.WilsonLoop.Loop`: a
 loop which does not wind has as many bonds of an orientation as of the opposite one, and at
-every corner the incoming and the outgoing orientation are perpendicular.  A loop on the torus may wind
-around it, but the argument of [WL] applies as it stands: two consecutive bonds of opposite
-orientations would make the loop visit a site twice.
+every corner the incoming and the outgoing orientation are perpendicular.  A loop on the torus
+may wind around it, but the argument of [WL] applies as it stands: two consecutive bonds of
+opposite orientations would make the loop visit a site twice.
 
 ## Main results
 
@@ -32,7 +32,19 @@ namespace Loop
 
 variable (C : Loop n)
 
+/-- A loop has a bond.  The statement is about the list of the bonds, whose length is the
+perimeter `C.perimeter` by definition. -/
 theorem perimeter_pos : 0 < C.bonds.length := lt_of_lt_of_le (by norm_num) C.three_le
+
+/-- There are as many orientations as bonds. -/
+@[simp]
+theorem length_orients : C.orients.length = C.perimeter := by
+  simp [orients, perimeter]
+
+/-- There are as many sites as bonds. -/
+@[simp]
+theorem length_sites : C.sites.length = C.perimeter := by
+  simp [sites, perimeter]
 
 /-- The bond `i` of a loop ends where the bond `i + 1` begins, the indices being read modulo the
 perimeter. -/
@@ -139,7 +151,7 @@ theorem sum_orientVec_apply (l : List (Fin 4 × Bool)) (μ : Fin 4) :
 theorem liftSite_perimeter_sub (μ : Fin 4) :
     C.liftSite C.perimeter μ - C.liftSite 0 μ =
       (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) := by
-  have hlen : C.orients.length = C.perimeter := by simp [orients, perimeter]
+  have hlen := C.length_orients
   have h : ∑ j ∈ Finset.range C.perimeter, orientVec (C.orientAt j) =
       (C.orients.map orientVec).sum := by
     rw [← sum_range_getD C.orients orientVec (0, true), hlen]

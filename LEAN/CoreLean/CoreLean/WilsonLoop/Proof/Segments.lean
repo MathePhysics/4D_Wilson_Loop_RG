@@ -28,6 +28,8 @@ variable {n : ℕ}
 
 namespace Loop
 
+attribute [simp] orientAt_add_perimeter orientAt_mod_perimeter point_natCast
+
 variable {C : Loop n} {i j : ℕ}
 
 /-! ### Corners and segments: the parts of the definitions -/
@@ -42,6 +44,10 @@ theorem IsCornerAt.orientAt_ne (h : C.IsCornerAt i) : C.orientAt (i - 1) ≠ C.o
 `i` and `i + 1` differ. -/
 theorem isCornerAt_succ_iff : C.IsCornerAt (i + 1) ↔ C.orientAt i ≠ C.orientAt (i + 1) := by
   simp [IsCornerAt]
+
+/-- Whether a lifted site lies over a corner is decidable. -/
+instance decidablePredIsCornerAt (C : Loop n) : DecidablePred C.IsCornerAt := fun i ↦
+  inferInstanceAs (Decidable (1 ≤ i ∧ C.orientAt (i - 1) ≠ C.orientAt i))
 
 /-- A segment has at least one bond. -/
 theorem IsSegment.lt (h : C.IsSegment i j) : i < j := h.1
@@ -65,7 +71,7 @@ theorem IsSegment.orientAt_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (h
   induction m, him using Nat.le_induction with
   | base => rfl
   | succ m him ih =>
-    have hnot := h.2.2.2 (m + 1) (Nat.lt_succ_of_le him) hmj
+    have hnot := h.not_isCornerAt (Nat.lt_succ_of_le him) hmj
     have heq : C.orientAt m = C.orientAt (m + 1) := by
       by_contra hne
       exact hnot ⟨Nat.succ_le_succ (Nat.zero_le m), by simpa using hne⟩
@@ -93,9 +99,9 @@ theorem orientVec_apply_self (o : Fin 4 × Bool) :
 theorem IsSegment.dvd_sub (h : C.IsSegment i j) (a : ℕ) (xs : Fin 4 → ℤ)
     (hcorner : ∀ i, C.IsCornerAt i → ∀ μ, (a : ℤ) ∣ C.liftSite i μ - xs μ) :
     a ∣ j - i := by
-  have hi := hcorner i h.2.1 (C.orientAt i).1
-  have hj := hcorner j h.2.2.1 (C.orientAt i).1
-  have hlift := congrFun (h.liftSite_eq h.1.le le_rfl) (C.orientAt i).1
+  have hi := hcorner i h.isCornerAt_left (C.orientAt i).1
+  have hj := hcorner j h.isCornerAt_right (C.orientAt i).1
+  have hlift := congrFun (h.liftSite_eq h.lt.le le_rfl) (C.orientAt i).1
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hlift
   have hdvd : (a : ℤ) ∣ ((j - i : ℕ) : ℤ) * orientVec (C.orientAt i) (C.orientAt i).1 := by
     have := _root_.dvd_sub hj hi
@@ -113,7 +119,7 @@ theorem IsSegment.dvd_sub (h : C.IsSegment i j) (a : ℕ) (xs : Fin 4 → ℤ)
 theorem IsSegment.le_sub (h : C.IsSegment i j) (a : ℕ) (xs : Fin 4 → ℤ)
     (hcorner : ∀ i, C.IsCornerAt i → ∀ μ, (a : ℤ) ∣ C.liftSite i μ - xs μ) :
     a ≤ j - i :=
-  Nat.le_of_dvd (Nat.sub_pos_of_lt h.1) (h.dvd_sub a xs hcorner)
+  Nat.le_of_dvd (Nat.sub_pos_of_lt h.lt) (h.dvd_sub a xs hcorner)
 
 /-- The corners are periodic in the index, the period being the perimeter. -/
 theorem IsCornerAt.add_perimeter (h : C.IsCornerAt i) : C.IsCornerAt (i + C.perimeter) := by

@@ -291,7 +291,7 @@ bonds, because its sites are distinct sites of the torus which differ in one coo
 theorem IsSegment.sub_lt [NeZero n] {i j : ℕ} (h : C.IsSegment i j) : j - i < n := by
   by_contra hcon
   have hle : i + n ≤ j := by
-    have := h.1
+    have := h.lt
     omega
   have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
   -- the sites `x̃_{i+n}` and `x̃_i` lie over the same site of the torus
@@ -305,11 +305,11 @@ theorem IsSegment.sub_lt [NeZero n] {i j : ℕ} (h : C.IsSegment i j) : j - i < 
   have hdvd : C.bonds.length ∣ n := (Nat.modEq_iff_dvd' (Nat.le_add_right i n)).1 hmod.symm |>.trans
     (by rw [Nat.add_sub_cancel_left])
   have hPn : C.perimeter ≤ n := Nat.le_of_dvd hn hdvd
-  have hi1 : 1 ≤ i := h.2.1.1
+  have hi1 : 1 ≤ i := h.one_le
   have hP : 0 < C.perimeter := C.perimeter_pos
   have hor := h.orientAt_eq (m := i - 1 + C.perimeter) (by omega) (by omega)
   rw [C.orientAt_add_perimeter] at hor
-  exact h.2.1.2 hor
+  exact h.isCornerAt_left.orientAt_ne hor
 
 end Loop
 

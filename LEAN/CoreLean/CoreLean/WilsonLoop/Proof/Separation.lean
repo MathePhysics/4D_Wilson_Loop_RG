@@ -87,8 +87,8 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
           axisInterval (fun μ ↦ (xs μ : ℝ)) a X (C.orientAt i).1 s t →
         ∃ m, i ≤ m ∧ m ≤ j ∧ ∀ μ, xs μ + a * p μ = C.liftSite m μ + n * k μ := by
   obtain ⟨n', hn'⟩ := hn
-  choose ci hci using fun μ ↦ hcorner i h.2.1 μ
-  choose cj hcj using fun μ ↦ hcorner j h.2.2.1 μ
+  choose ci hci using fun μ ↦ hcorner i h.isCornerAt_left μ
+  choose cj hcj using fun μ ↦ hcorner j h.isCornerAt_right μ
   set o := C.orientAt i with ho
   have haZ : (0 : ℤ) < a := by exact_mod_cast ha
   have haR : (0 : ℝ) < a := by exact_mod_cast ha
@@ -109,7 +109,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
     intro m him hmj μ
     have := congrFun (h.liftSite_eq him hmj) μ
     simpa using this
-  have hij : ((j - i : ℕ) : ℤ) = (j : ℤ) - i := Nat.cast_sub h.1.le
+  have hij : ((j - i : ℕ) : ℤ) = (j : ℤ) - i := Nat.cast_sub h.lt.le
   have hEiR : ∀ μ, (xs μ : ℝ) + a * ((ci μ + n' * k μ : ℤ) : ℝ) = C.liftSite i μ + n * k μ := by
     intro μ
     exact_mod_cast hEi μ
@@ -117,7 +117,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
     intro μ
     exact_mod_cast hEj μ
   have hjR : (C.liftSite j o.1 : ℝ) = C.liftSite i o.1 + ((j : ℝ) - i) * orientVec o o.1 := by
-    have := hlift j h.1.le le_rfl o.1
+    have := hlift j h.lt.le le_rfl o.1
     rw [hij] at this
     exact_mod_cast this
   have hminX : ((min (ci o.1 + n' * k o.1) (cj o.1 + n' * k o.1) : ℤ) : ℝ) ≤
@@ -174,7 +174,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
       have h' : (xs o.1 : ℝ) + a * p o.1 ≤ xs o.1 +
           a * ((max (ci o.1 + n' * k o.1) (cj o.1 + n' * k o.1) : ℤ) : ℝ) := hp3
       exact_mod_cast h'
-    have hjZ := hlift j h.1.le le_rfl o.1
+    have hjZ := hlift j h.lt.le le_rfl o.1
     rw [hij] at hjZ
     have hEio := hEi o.1
     have hEjo := hEj o.1
@@ -205,7 +205,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
       have hXY : cj o.1 + n' * k o.1 ≤ ci o.1 + n' * k o.1 := by
         refine le_of_mul_le_mul_left ?_ haZ
         have : (0 : ℤ) ≤ (j : ℤ) - i := by
-          have := h.1.le
+          have := h.lt.le
           omega
         linarith
       rw [min_eq_right hXY] at hp2'
@@ -232,24 +232,24 @@ theorem segSet_eq_of_interior {i j i' j' m c : ℕ} {k k' : Fin 4 → ℤ} (h : 
     (hmj' : m + c * C.perimeter < j')
     (heq : ∀ μ, C.liftSite m μ + n * k μ = C.liftSite (m + c * C.perimeter) μ + n * k' μ) :
     C.segSet i j k = C.segSet i' j' k' := by
-  have hi1 : 1 ≤ i := h.2.1.1
+  have hi1 : 1 ≤ i := h.one_le
   -- the two segments have the same indices up to the multiple of the perimeter
   have hi' : i' = i + c * C.perimeter := by
     rcases lt_trichotomy i' (i + c * C.perimeter) with hlt | he | hgt
-    · exact (h'.2.2.2 _ hlt (by omega) (h.2.1.add_mul_perimeter c)).elim
+    · exact (h'.not_isCornerAt hlt (by omega) (h.2.1.add_mul_perimeter c)).elim
     · exact he
     · have hc : C.IsCornerAt (i' - c * C.perimeter) :=
         IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.2.1)
-      exact (h.2.2.2 _ (by omega) (by omega) hc).elim
+          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.isCornerAt_left)
+      exact (h.not_isCornerAt (by omega) (by omega) hc).elim
   have hj' : j' = j + c * C.perimeter := by
     rcases lt_trichotomy j' (j + c * C.perimeter) with hlt | he | hgt
     · have hc : C.IsCornerAt (j' - c * C.perimeter) :=
         IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.2.2.1)
-      exact (h.2.2.2 _ (by omega) (by omega) hc).elim
+          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.isCornerAt_right)
+      exact (h.not_isCornerAt (by omega) (by omega) hc).elim
     · exact he
-    · exact (h'.2.2.2 _ (by omega) hgt (h.2.2.1.add_mul_perimeter c)).elim
+    · exact (h'.not_isCornerAt (by omega) hgt (h.isCornerAt_right.add_mul_perimeter c)).elim
   subst hi' hj'
   -- the translation between the two segments
   have hliftc : ∀ (l : ℕ) (μ : Fin 4), C.liftSite (l + c * C.perimeter) μ =
@@ -317,10 +317,10 @@ theorem segSet_eq_or_exists_cornerLift [NeZero n] {i j i' j' m m' : ℕ} {k k' :
     · exact ⟨_, ⟨m', k', hc, hpt⟩, hmem, hmem'⟩
   · left
     push Not at hc
-    have him1 : i < m := lt_of_le_of_ne him fun e ↦ hc.1 (e ▸ h.2.1)
-    have hmj1 : m < j := lt_of_le_of_ne hmj fun e ↦ hc.1 (e ▸ h.2.2.1)
-    have him1' : i' < m' := lt_of_le_of_ne him' fun e ↦ hc.2 (e ▸ h'.2.1)
-    have hmj1' : m' < j' := lt_of_le_of_ne hmj' fun e ↦ hc.2 (e ▸ h'.2.2.1)
+    have him1 : i < m := lt_of_le_of_ne him fun e ↦ hc.1 (e ▸ h.isCornerAt_left)
+    have hmj1 : m < j := lt_of_le_of_ne hmj fun e ↦ hc.1 (e ▸ h.isCornerAt_right)
+    have him1' : i' < m' := lt_of_le_of_ne him' fun e ↦ hc.2 (e ▸ h'.isCornerAt_left)
+    have hmj1' : m' < j' := lt_of_le_of_ne hmj' fun e ↦ hc.2 (e ▸ h'.isCornerAt_right)
     have hmod : m % C.perimeter = m' % C.perimeter := C.mod_eq_of_liftSite_add_eq heq
     rcases le_total m m' with hle | hle
     · obtain ⟨c, hc'⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
@@ -475,9 +475,9 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
           · exact hne he
           · exact hnadj hc
         · exact hd
-      · exact (hno' ⟨i, hseg.2.1⟩).elim
+      · exact (hno' ⟨i, hseg.isCornerAt_left⟩).elim
     · rcases hS' with ⟨i', j', k', hseg', -⟩ | ⟨-, k', rfl⟩
-      · exact (hno ⟨i', hseg'.2.1⟩).elim
+      · exact (hno ⟨i', hseg'.isCornerAt_left⟩).elim
       · -- two lines of a loop without corners
         by_cases hk : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = k' μ
         · exact (hne (Set.Subset.antisymm (C.lineSet_subset hk)
