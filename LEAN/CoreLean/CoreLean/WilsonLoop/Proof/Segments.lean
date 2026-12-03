@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Sanity.Square
+import CoreLean.WilsonLoop.Proof.Corners
 
 /-!
 # The segments of a loop whose corners lie in a coarse lattice
@@ -15,6 +16,7 @@ loop to `ℤ⁴` (`CoreLean.WilsonLoop.Loop.liftSite`).
 * `CoreLean.WilsonLoop.Loop.IsSegment.dvd_sub`, `CoreLean.WilsonLoop.Loop.IsSegment.le_sub`:
   the number of bonds of a segment is a positive multiple of `a`, hence at least `a`.
 * `CoreLean.WilsonLoop.Loop.segmentLengths_nonempty`: a loop has a segment.
+* `CoreLean.WilsonLoop.Loop.shortestSegment_pos`: `s(C) ≥ 1`.
 * `CoreLean.WilsonLoop.Loop.le_shortestSegment`: `s(C) ≥ a`.
 -/
 
@@ -27,6 +29,35 @@ variable {n : ℕ}
 namespace Loop
 
 variable {C : Loop n} {i j : ℕ}
+
+/-! ### Corners and segments: the parts of the definitions -/
+
+/-- A corner has an index `i ≥ 1`. -/
+theorem IsCornerAt.one_le (h : C.IsCornerAt i) : 1 ≤ i := h.1
+
+/-- At a corner the incoming and the outgoing orientation differ. -/
+theorem IsCornerAt.orientAt_ne (h : C.IsCornerAt i) : C.orientAt (i - 1) ≠ C.orientAt i := h.2
+
+/-- The lifted site `x̃_{i+1}` lies over a corner if and only if the orientations of the bonds
+`i` and `i + 1` differ. -/
+theorem isCornerAt_succ_iff : C.IsCornerAt (i + 1) ↔ C.orientAt i ≠ C.orientAt (i + 1) := by
+  simp [IsCornerAt]
+
+/-- A segment has at least one bond. -/
+theorem IsSegment.lt (h : C.IsSegment i j) : i < j := h.1
+
+/-- A segment begins at a corner. -/
+theorem IsSegment.isCornerAt_left (h : C.IsSegment i j) : C.IsCornerAt i := h.2.1
+
+/-- A segment ends at a corner. -/
+theorem IsSegment.isCornerAt_right (h : C.IsSegment i j) : C.IsCornerAt j := h.2.2.1
+
+/-- A segment has no corner in its interior. -/
+theorem IsSegment.not_isCornerAt (h : C.IsSegment i j) {m : ℕ} (him : i < m) (hmj : m < j) :
+    ¬ C.IsCornerAt m := h.2.2.2 m him hmj
+
+/-- A segment begins at an index `i ≥ 1`. -/
+theorem IsSegment.one_le (h : C.IsSegment i j) : 1 ≤ i := h.isCornerAt_left.one_le
 
 /-- The bonds of a segment have the orientation of its first bond. -/
 theorem IsSegment.orientAt_eq (h : C.IsSegment i j) {m : ℕ} (him : i ≤ m) (hmj : m < j) :
@@ -107,6 +138,25 @@ theorem segmentLengths_nonempty (C : Loop n) : C.segmentLengths.Nonempty := by
     obtain ⟨j, hj⟩ := hi.exists_isSegment
     exact ⟨j - i, Or.inl ⟨i, j, hj, rfl⟩⟩
   · exact ⟨C.perimeter, Or.inr ⟨h, rfl⟩⟩
+
+/-- The number of bonds of a segment is positive. -/
+theorem pos_of_mem_segmentLengths (C : Loop n) {l : ℕ} (hl : l ∈ C.segmentLengths) : 0 < l := by
+  rcases hl with ⟨i, j, hseg, rfl⟩ | ⟨-, rfl⟩
+  · exact Nat.sub_pos_of_lt hseg.lt
+  · exact C.perimeter_pos
+
+/-- The shortest segment is a segment: `s(C)` is the number of bonds of one. -/
+theorem shortestSegment_mem (C : Loop n) : C.shortestSegment ∈ C.segmentLengths :=
+  Nat.sInf_mem C.segmentLengths_nonempty
+
+/-- The shortest segment is at most every segment. -/
+theorem shortestSegment_le (C : Loop n) {l : ℕ} (hl : l ∈ C.segmentLengths) :
+    C.shortestSegment ≤ l :=
+  Nat.sInf_le hl
+
+/-- The shortest segment has at least one bond: `s(C) ≥ 1`. -/
+theorem shortestSegment_pos (C : Loop n) : 0 < C.shortestSegment :=
+  C.pos_of_mem_segmentLengths C.shortestSegment_mem
 
 /-- **[WL] `lem:separation`(i)**, `s(C) ≥ a`: if all corners of a loop lie in `x_* + a ℤ⁴`, then
 its shortest segment has at least `a` bonds.  For a loop without corners, which is a closed line
