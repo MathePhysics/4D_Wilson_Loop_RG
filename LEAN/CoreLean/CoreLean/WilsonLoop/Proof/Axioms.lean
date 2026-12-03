@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.Construction
+import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.UniformBound
@@ -95,3 +96,9 @@ info: 'CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.exists_history_flow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.exists_history_flow
