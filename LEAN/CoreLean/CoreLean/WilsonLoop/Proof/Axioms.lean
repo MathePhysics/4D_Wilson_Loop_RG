@@ -340,3 +340,11 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point

@@ -15,8 +15,9 @@ the `ℓ^∞`-distance is `max(α, β)`, while the arc through the corner has th
 * `CoreLean.WilsonLoop.Loop.IsSegment.abs_liftSite_sub_of_adjacent`,
   `CoreLean.WilsonLoop.Loop.IsSegment.abs_liftSite_sub_of_adjacent'`: the two coordinates in
   which the sites differ.
-* `CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist`: the arc through the corner is at
-  most twice the `ℓ^∞`-distance.
+* `CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist`,
+  `CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist_point`: the arc through the corner is
+  at most twice the `ℓ^∞`-distance, for sites and for points.
 -/
 
 noncomputable section
@@ -99,6 +100,53 @@ theorem IsSegment.sub_le_two_mul_dist (s : C.IsSegment h i) (s' : C.IsSegment i 
   rw [h1R] at d1
   rw [h2R] at d2
   linarith
+
+/-- The same for two points of the two segments: for arc lengths `h ≤ t ≤ i ≤ t' ≤ j`, the arc
+through the corner `x̃_i` between the points at `t` and `t'` is at most twice their
+`ℓ^∞`-distance, which is `max(t' - i, i - t)`. -/
+theorem IsSegment.sub_le_two_mul_dist_point (s : C.IsSegment h i) (s' : C.IsSegment i j)
+    {t t' : ℝ} (ht : (h : ℝ) ≤ t) (hti : t ≤ i) (ht' : (i : ℝ) ≤ t') (htj : t' ≤ j) :
+    t' - i ≤ dist (C.point t') (C.point t) ∧ i - t ≤ dist (C.point t') (C.point t) ∧
+      t' - t ≤ 2 * dist (C.point t') (C.point t) := by
+  have hne := s.dir_ne_of_adjacent s'
+  have hi := congrFun (s.liftSite_eq s.1.le le_rfl)
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
+  have hhi : ((i - h : ℕ) : ℝ) = (i : ℝ) - h := Nat.cast_sub s.1.le
+  -- the coordinate along the second segment
+  have d1 := dist_le_pi_dist (C.point t') (C.point t) (C.orientAt i).1
+  rw [Real.dist_eq, s'.point_eq ht' htj, s.point_eq ht hti, hi (C.orientAt i).1,
+    orientVec_apply_ne _ hne.symm] at d1
+  -- the coordinate along the first segment
+  have d2 := dist_le_pi_dist (C.point t') (C.point t) (C.orientAt h).1
+  rw [Real.dist_eq, s'.point_eq ht' htj, s.point_eq ht hti, hi (C.orientAt h).1,
+    orientVec_apply_ne _ hne] at d2
+  have e1 : t' - i ≤ dist (C.point t') (C.point t) := by
+    refine le_trans ?_ d1
+    rcases orientVec_apply_self (C.orientAt i) with hσ | hσ
+    · rw [hσ]
+      push_cast
+      rw [show (C.liftSite h (C.orientAt i).1 : ℝ) + ((i - h : ℕ) : ℝ) * 0 + (t' - i) * 1 -
+        (C.liftSite h (C.orientAt i).1 + (t - h) * 0) = t' - i by ring]
+      exact le_abs_self _
+    · rw [hσ]
+      push_cast
+      rw [show (C.liftSite h (C.orientAt i).1 : ℝ) + ((i - h : ℕ) : ℝ) * 0 + (t' - i) * -1 -
+        (C.liftSite h (C.orientAt i).1 + (t - h) * 0) = -(t' - i) by ring, abs_neg]
+      exact le_abs_self _
+  have e2 : i - t ≤ dist (C.point t') (C.point t) := by
+    refine le_trans ?_ d2
+    rcases orientVec_apply_self (C.orientAt h) with hσ | hσ
+    · rw [hσ]
+      push_cast
+      rw [hhi, show (C.liftSite h (C.orientAt h).1 : ℝ) + ((i : ℝ) - h) * 1 + (t' - i) * 0 -
+        (C.liftSite h (C.orientAt h).1 + (t - h) * 1) = i - t by ring]
+      exact le_abs_self _
+    · rw [hσ]
+      push_cast
+      rw [hhi, show (C.liftSite h (C.orientAt h).1 : ℝ) + ((i : ℝ) - h) * -1 + (t' - i) * 0 -
+        (C.liftSite h (C.orientAt h).1 + (t - h) * -1) = -(i - t) by ring, abs_neg]
+      exact le_abs_self _
+  exact ⟨e1, e2, by linarith⟩
 
 end Loop
 
