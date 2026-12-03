@@ -1,5 +1,5 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
+import CoreLean.WilsonLoop.Proof.InverseSquare
 
 /-!
 # The stopping index
@@ -37,8 +37,11 @@ A parameter of the scale `j` of a tube depends on `K` and `j` only through `n = 
 * `CoreLean.WilsonLoop.StoppingData.cubeExp_mono`,
   `CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le`: `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`
   ([WL] `lem:tube-cubes`(ii)).
-* `CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul`: the last chain of
-  [WL] `eq:lengths-at-step`, `a_k ≥ L³ M R_{K'} L^{K'-k} ≥ L² M R_k`.
+* `CoreLean.WilsonLoop.StoppingData.step_of_le`: the fourth condition of
+  [WL] `eq:gamma-conditions` at `γ` gives the condition at every `ḡ ≤ γ` and `b' ≤ b^*`.
+* `CoreLean.WilsonLoop.StoppingData.cube_mul_cubeSize_stoppingIndex_le`,
+  `CoreLean.WilsonLoop.StoppingData.sq_mul_cubeSize_stoppingIndex_add_le`: the last chain of
+  [WL] `eq:lengths-at-step`, `a_k ≥ L³ M R_{K'} L^{K'-k}` and `a_k ≥ L² M R_k`.
 
 ## Implementation notes
 
@@ -104,27 +107,11 @@ variable {D gbar}
 omit D in
 theorem one_lt_L (D : StoppingData L) : (1 : ℝ) < L := by exact_mod_cast D.two_le_L
 
-/-- `ḡ⁻² ≥ 1` for `0 < ḡ ≤ 1`. -/
-theorem one_le_zpow_neg_two (hg : 0 < gbar) (hg1 : gbar ≤ 1) : 1 ≤ gbar ^ (-2 : ℤ) := by
-  rw [zpow_neg]
-  exact (one_le_inv₀ (zpow_pos hg 2)).2 (zpow_le_one₀ hg hg1 (by norm_num))
-
-theorem one_le_upper (hg : 0 < gbar) (hg1 : gbar ≤ 1) (n : ℕ) : 1 ≤ D.upper gbar n := by
-  have h1 := one_le_zpow_neg_two hg hg1
-  have h2 : 0 ≤ D.b' * n := mul_nonneg D.b'_nonneg n.cast_nonneg
-  have h3 := D.CW_nonneg
-  unfold upper
-  linarith
-
 theorem upper_mono {n n' : ℕ} (h : n ≤ n') : D.upper gbar n ≤ D.upper gbar n' := by
   unfold upper
   have : (n : ℝ) ≤ n' := by exact_mod_cast h
   have := mul_le_mul_of_nonneg_left this D.b'_nonneg
   linarith
-
-theorem log_upper_nonneg (hg : 0 < gbar) (hg1 : gbar ≤ 1) (n : ℕ) :
-    0 ≤ Real.log (D.upper gbar n) :=
-  Real.log_nonneg (one_le_upper hg hg1 n)
 
 /-- Some power of `L` is at least `(log u)^r`. -/
 theorem exists_log_pow_le (n : ℕ) :
@@ -163,23 +150,183 @@ theorem cubeSize_lt (n : ℕ) (h : 1 ≤ Real.log (D.upper gbar n) ^ D.r) :
     rw [pow_succ']
     exact mul_lt_mul_of_pos_left hnot hL
 
+section LeOne
+
+variable (hg : 0 < gbar) (hg1 : gbar ≤ 1)
+include hg hg1
+
+theorem one_le_upper (n : ℕ) : 1 ≤ D.upper gbar n := by
+  have h1 := one_le_zpow_neg_two hg hg1
+  have h2 : 0 ≤ D.b' * n := mul_nonneg D.b'_nonneg n.cast_nonneg
+  have h3 := D.CW_nonneg
+  unfold upper
+  linarith
+
+theorem log_upper_nonneg (n : ℕ) :
+    0 ≤ Real.log (D.upper gbar n) :=
+  Real.log_nonneg (one_le_upper hg hg1 n)
+
 /-- The cube sizes do not decrease with the number of steps below the unit scale
 ([WL] `lem:tube-cubes`(ii): `R_n ≤ R_m` for `m < n`). -/
-theorem cubeExp_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {n n' : ℕ} (h : n ≤ n') :
+theorem cubeExp_mono {n n' : ℕ} (h : n ≤ n') :
     D.cubeExp gbar n ≤ D.cubeExp gbar n' := by
   refine cubeExp_le (le_trans ?_ (by simpa [cubeSize] using log_pow_le_cubeSize (D := D) n'))
   exact pow_le_pow_left₀ (log_upper_nonneg hg hg1 n)
     (Real.log_le_log (by linarith [one_le_upper (D := D) hg hg1 n]) (upper_mono h)) _
 
+theorem qbar_mono {j j' : ℕ} (h : j ≤ j') :
+    D.qbar gbar j ≤ D.qbar gbar j' := by
+  unfold qbar
+  have := cubeExp_mono (D := D) hg hg1 (Nat.add_le_add_right h 1)
+  omega
+
+/-- The stopping index exists ([WL] `lem:stopping-index`): `j - q - q̄(j) → ∞`, because
+`R^{[j+1]}` grows at most like a power of `log j`.  Here the bound `log u ≤ u` suffices. -/
+theorem exists_add_qbar_le (q : ℕ) :
+    ∃ j : ℕ, q + D.qbar gbar j ≤ j := by
+  set c : ℕ := q + (3 + D.m) with hc
+  set A : ℝ := gbar ^ (-2 : ℤ) + D.CW + 2 * D.b' with hA
+  have hApos : 0 < A := by
+    have := one_le_zpow_neg_two hg hg1
+    have := D.CW_nonneg
+    have := D.b'_nonneg
+    positivity
+  have hε : (0 : ℝ) < 1 / (A ^ D.r * 2 ^ c) := by positivity
+  have hlim := tendsto_pow_const_div_const_pow_of_one_lt D.r (one_lt_two : (1 : ℝ) < 2)
+  obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 ((tendsto_order.1 hlim).2 _ hε)
+  set j : ℕ := max j₀ (max c 1) with hj
+  have hjc : c ≤ j := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast le_trans (le_max_right c 1) (le_max_right _ _)
+  have hsmall := hj₀ j (le_max_left _ _)
+  refine ⟨j, ?_⟩
+  suffices h : D.cubeExp gbar (j + 1) ≤ j - c by unfold qbar; omega
+  refine cubeExp_le ?_
+  have hu1 := one_le_upper (D := D) hg hg1 (j + 1)
+  have hulin : D.upper gbar (j + 1) ≤ A * j := by
+    unfold upper
+    have h1 := one_le_zpow_neg_two hg hg1
+    have h2 := D.CW_nonneg
+    have h3 := D.b'_nonneg
+    push_cast
+    nlinarith
+  have hlog : Real.log (D.upper gbar (j + 1)) ≤ A * j :=
+    (Real.log_le_self (by linarith)).trans hulin
+  have h2pow : (0 : ℝ) < 2 ^ j := by positivity
+  have hfrac : (j : ℝ) ^ D.r < 1 / (A ^ D.r * 2 ^ c) * 2 ^ j := (div_lt_iff₀ h2pow).1 hsmall
+  calc Real.log (D.upper gbar (j + 1)) ^ D.r
+      ≤ (A * j) ^ D.r := pow_le_pow_left₀ (log_upper_nonneg hg hg1 _) hlog _
+    _ = A ^ D.r * (j : ℝ) ^ D.r := mul_pow _ _ _
+    _ ≤ A ^ D.r * (1 / (A ^ D.r * 2 ^ c) * 2 ^ j) :=
+        mul_le_mul_of_nonneg_left hfrac.le (by positivity)
+    _ = 2 ^ (j - c) := by
+        rw [pow_sub₀ _ two_ne_zero hjc]
+        field_simp
+    _ ≤ (L : ℝ) ^ (j - c) :=
+        pow_le_pow_left₀ zero_le_two (by exact_mod_cast D.two_le_L) _
+
+/-- `j_q ≥ q + q̄(j_q)`. -/
+theorem add_qbar_stoppingIndex_le (q : ℕ) :
+    q + D.qbar gbar (D.stoppingIndex gbar q) ≤ D.stoppingIndex gbar q :=
+  Nat.sInf_mem (s := {j : ℕ | q + D.qbar gbar j ≤ j}) (exists_add_qbar_le hg hg1 q)
+
+/-- `j_q = q + q̄(j_q)` ([WL] `eq:stopping-identity-index`). -/
+theorem stoppingIndex_eq (q : ℕ) :
+    D.stoppingIndex gbar q = q + D.qbar gbar (D.stoppingIndex gbar q) := by
+  refine le_antisymm ?_ (add_qbar_stoppingIndex_le hg hg1 q)
+  have hmem := add_qbar_stoppingIndex_le (D := D) hg hg1 q
+  have hpos : 0 < D.stoppingIndex gbar q := by unfold qbar at hmem; omega
+  have hnot : D.stoppingIndex gbar q - 1 ∉ {j : ℕ | q + D.qbar gbar j ≤ j} :=
+    Nat.notMem_of_lt_sInf (Nat.sub_lt hpos one_pos)
+  rw [Set.mem_ofPred_eq, not_le] at hnot
+  have hmono := qbar_mono (D := D) hg hg1 (Nat.sub_le (D.stoppingIndex gbar q) 1)
+  omega
+
+/-- `j_q ≥ q + 3`, so that `j_q > q`. -/
+theorem level_add_three_le_stoppingIndex (q : ℕ) :
+    q + 3 ≤ D.stoppingIndex gbar q := by
+  have h := add_qbar_stoppingIndex_le (D := D) hg hg1 q
+  unfold qbar at h
+  omega
+
+/-- `j_q ≥ q` ([WL] l.129). -/
+theorem level_le_stoppingIndex (q : ℕ) :
+    q ≤ D.stoppingIndex gbar q :=
+  le_trans (Nat.le_add_right q 3) (level_add_three_le_stoppingIndex hg hg1 q)
+
+/-- `L^{j_q - q} = L³ M R^{[j_q+1]}` ([WL] `eq:stopping-identity-index`; there
+`R^{[j_q+1]} = R_{K'-1}`): one bond of `𝕋_q` consists of `L³ M R_{K'-1}` bonds of the lattice on
+which the construction is stopped. -/
+theorem pow_stoppingIndex_sub (q : ℕ) :
+    L ^ (D.stoppingIndex gbar q - q) =
+      L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + 1) := by
+  have h := stoppingIndex_eq (D := D) hg hg1 q
+  have hsub : D.stoppingIndex gbar q - q =
+      3 + D.m + D.cubeExp gbar (D.stoppingIndex gbar q + 1) := by
+    unfold qbar at h
+    omega
+  rw [hsub, cubeSize, pow_add, pow_add]
+
+/-- The stopping index is nondecreasing in the level. -/
+theorem stoppingIndex_mono {q q' : ℕ} (h : q ≤ q') :
+    D.stoppingIndex gbar q ≤ D.stoppingIndex gbar q' := by
+  refine Nat.sInf_le (s := {j : ℕ | q + D.qbar gbar j ≤ j}) ?_
+  have := add_qbar_stoppingIndex_le (D := D) hg hg1 q'
+  simp only [Set.mem_ofPred_eq]
+  omega
+
+/-- **[WL] `eq:lengths-at-step`, the last chain, first part**: `a_k ≥ L³ M R_{K'} L^{K'-k}`
+for the number `a_k = L^{j_q - q} L^{K' - k}` of bonds of the lattice of the step `k ≤ K'` in one
+bond of `𝕋_q`, where `d = K' - k` and `R_{K'} = R^{[j_q]}`. -/
+theorem cube_mul_cubeSize_stoppingIndex_le (q d : ℕ) :
+    L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d ≤
+      L ^ (D.stoppingIndex gbar q - q) * L ^ d := by
+  have hL : 1 ≤ L := le_trans (by norm_num) D.two_le_L
+  have h1 : D.cubeSize gbar (D.stoppingIndex gbar q) ≤
+      D.cubeSize gbar (D.stoppingIndex gbar q + 1) :=
+    Nat.pow_le_pow_right hL (cubeExp_mono hg hg1 (Nat.le_succ _))
+  rw [pow_stoppingIndex_sub hg hg1 q]
+  exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
+
+end LeOne
+
+section LtOne
+
+/-! ### The growth of the cube sizes from a scale to the next finer one
+
+The hypothesis `hstep` of this section is the fourth condition of [WL] `eq:gamma-conditions`,
+`(1 + b^* γ² / log γ⁻²)^r < L`, at the coupling `ḡ ≤ γ` and the constant `b' ≤ b^*`;
+`CoreLean.WilsonLoop.StoppingData.step_of_le` derives it from the condition at `γ`. -/
+
+/-- The fourth condition of [WL] `eq:gamma-conditions`, `(1 + b^* γ² / log γ⁻²)^r < L`, gives
+the same condition at every coupling `ḡ ≤ γ` and constant `b' ≤ b^*`, because
+`x ↦ x² / log x⁻²` increases on `(0, 1)`. -/
+theorem step_of_le {γ bUpp : ℝ} (hg : 0 < gbar) (hgγ : gbar ≤ γ) (hγ : γ < 1)
+    (hb : D.b' ≤ bUpp)
+    (h : (1 + bUpp * γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) ^ D.r < (L : ℝ)) :
+    (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ) := by
+  have hγ0 : 0 < γ := hg.trans_le hgγ
+  have h1 := Real.sq_div_log_zpow_neg_two_le hg hgγ hγ
+  have h2 : 0 ≤ gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ)) :=
+    div_nonneg (sq_nonneg _) (Real.log_nonneg (one_le_zpow_neg_two hg (hgγ.trans hγ.le)))
+  have h3 : D.b' * (gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ≤
+      bUpp * (γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) :=
+    mul_le_mul hb h1 h2 (D.b'_nonneg.trans hb)
+  rw [← mul_div_assoc, ← mul_div_assoc] at h3
+  refine le_trans (pow_le_pow_left₀ ?_ (by linarith) _) h.le
+  have := mul_nonneg D.b'_nonneg h2
+  rw [← mul_div_assoc] at this
+  linarith
+
+variable (hg : 0 < gbar) (hg1 : gbar < 1)
+  (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ))
+include hg hg1 hstep
+
 /-- The cube size grows at most by the factor `L` from a scale to the next finer one:
 `R^{[n+1]} ∈ {R^{[n]}, L R^{[n]}}`, that is, `R_{j+1} ∈ {R_j, L⁻¹ R_j}`
-([WL] `lem:tube-cubes`(ii)).  The hypothesis is the fourth condition of
-[WL] `eq:gamma-conditions`, `(1 + b^* γ² / log γ⁻²)^r < L`, at `ḡ ≤ γ` and `b' ≤ b^*`, where
-it follows from the condition at `γ` because `x ↦ x² / log x⁻²` increases on `(0, 1)`. -/
-theorem cubeExp_succ_le (hg : 0 < gbar) (hg1 : gbar < 1)
-    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (n : ℕ) :
+([WL] `lem:tube-cubes`(ii)). -/
+theorem cubeExp_succ_le (n : ℕ) :
     D.cubeExp gbar (n + 1) ≤ D.cubeExp gbar n + 1 := by
-  have ht : gbar ^ (-2 : ℤ) = (gbar ^ 2)⁻¹ := by rw [zpow_neg]; norm_cast
+  have ht : gbar ^ (-2 : ℤ) = (gbar ^ 2)⁻¹ := zpow_neg_two_eq_inv_sq gbar
   have hg2 : 0 < gbar ^ 2 := pow_pos hg 2
   have ht1 : 1 < gbar ^ (-2 : ℤ) := by
     rw [ht]
@@ -233,110 +380,9 @@ theorem cubeExp_succ_le (hg : 0 < gbar) (hg1 : gbar < 1)
           (pow_nonneg (log_upper_nonneg hg hg1.le _) _) (by positivity)
     _ = (L : ℝ) ^ (D.cubeExp gbar n + 1) := (pow_succ' _ _).symm
 
-theorem qbar_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {j j' : ℕ} (h : j ≤ j') :
-    D.qbar gbar j ≤ D.qbar gbar j' := by
-  unfold qbar
-  have := cubeExp_mono (D := D) hg hg1 (Nat.add_le_add_right h 1)
-  omega
-
-/-- The stopping index exists ([WL] `lem:stopping-index`): `j - q - q̄(j) → ∞`, because
-`R^{[j+1]}` grows at most like a power of `log j`.  Here the bound `log u ≤ u` suffices. -/
-theorem exists_add_qbar_le (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    ∃ j : ℕ, q + D.qbar gbar j ≤ j := by
-  set c : ℕ := q + (3 + D.m) with hc
-  set A : ℝ := gbar ^ (-2 : ℤ) + D.CW + 2 * D.b' with hA
-  have hApos : 0 < A := by
-    have := one_le_zpow_neg_two hg hg1
-    have := D.CW_nonneg
-    have := D.b'_nonneg
-    positivity
-  have hε : (0 : ℝ) < 1 / (A ^ D.r * 2 ^ c) := by positivity
-  have hlim := tendsto_pow_const_div_const_pow_of_one_lt D.r (one_lt_two : (1 : ℝ) < 2)
-  obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 ((tendsto_order.1 hlim).2 _ hε)
-  set j : ℕ := max j₀ (max c 1) with hj
-  have hjc : c ≤ j := le_trans (le_max_left _ _) (le_max_right _ _)
-  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast le_trans (le_max_right c 1) (le_max_right _ _)
-  have hsmall := hj₀ j (le_max_left _ _)
-  refine ⟨j, ?_⟩
-  suffices h : D.cubeExp gbar (j + 1) ≤ j - c by unfold qbar; omega
-  refine cubeExp_le ?_
-  have hu1 := one_le_upper (D := D) hg hg1 (j + 1)
-  have hulin : D.upper gbar (j + 1) ≤ A * j := by
-    unfold upper
-    have h1 := one_le_zpow_neg_two hg hg1
-    have h2 := D.CW_nonneg
-    have h3 := D.b'_nonneg
-    push_cast
-    nlinarith
-  have hlog : Real.log (D.upper gbar (j + 1)) ≤ A * j :=
-    (Real.log_le_self (by linarith)).trans hulin
-  have h2pow : (0 : ℝ) < 2 ^ j := by positivity
-  have hfrac : (j : ℝ) ^ D.r < 1 / (A ^ D.r * 2 ^ c) * 2 ^ j := (div_lt_iff₀ h2pow).1 hsmall
-  calc Real.log (D.upper gbar (j + 1)) ^ D.r
-      ≤ (A * j) ^ D.r := pow_le_pow_left₀ (log_upper_nonneg hg hg1 _) hlog _
-    _ = A ^ D.r * (j : ℝ) ^ D.r := mul_pow _ _ _
-    _ ≤ A ^ D.r * (1 / (A ^ D.r * 2 ^ c) * 2 ^ j) :=
-        mul_le_mul_of_nonneg_left hfrac.le (by positivity)
-    _ = 2 ^ (j - c) := by
-        rw [pow_sub₀ _ two_ne_zero hjc]
-        field_simp
-    _ ≤ (L : ℝ) ^ (j - c) :=
-        pow_le_pow_left₀ zero_le_two (by exact_mod_cast D.two_le_L) _
-
-/-- `j_q ≥ q + q̄(j_q)`. -/
-theorem add_qbar_stoppingIndex_le (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    q + D.qbar gbar (D.stoppingIndex gbar q) ≤ D.stoppingIndex gbar q :=
-  Nat.sInf_mem (s := {j : ℕ | q + D.qbar gbar j ≤ j}) (exists_add_qbar_le hg hg1 q)
-
-/-- `j_q = q + q̄(j_q)` ([WL] `eq:stopping-identity-index`). -/
-theorem stoppingIndex_eq (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    D.stoppingIndex gbar q = q + D.qbar gbar (D.stoppingIndex gbar q) := by
-  refine le_antisymm ?_ (add_qbar_stoppingIndex_le hg hg1 q)
-  have hmem := add_qbar_stoppingIndex_le (D := D) hg hg1 q
-  have hpos : 0 < D.stoppingIndex gbar q := by unfold qbar at hmem; omega
-  have hnot : D.stoppingIndex gbar q - 1 ∉ {j : ℕ | q + D.qbar gbar j ≤ j} :=
-    Nat.notMem_of_lt_sInf (Nat.sub_lt hpos one_pos)
-  rw [Set.mem_ofPred_eq, not_le] at hnot
-  have hmono := qbar_mono (D := D) hg hg1 (Nat.sub_le (D.stoppingIndex gbar q) 1)
-  omega
-
-/-- `j_q ≥ q + 3`, so that `j_q > q`. -/
-theorem level_add_three_le_stoppingIndex (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    q + 3 ≤ D.stoppingIndex gbar q := by
-  have h := add_qbar_stoppingIndex_le (D := D) hg hg1 q
-  unfold qbar at h
-  omega
-
-/-- `j_q ≥ q` ([WL] l.129). -/
-theorem level_le_stoppingIndex (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    q ≤ D.stoppingIndex gbar q :=
-  le_trans (Nat.le_add_right q 3) (level_add_three_le_stoppingIndex hg hg1 q)
-
-/-- `L^{j_q - q} = L³ M R^{[j_q+1]}` ([WL] `eq:stopping-identity-index`; there
-`R^{[j_q+1]} = R_{K'-1}`): one bond of `𝕋_q` consists of `L³ M R_{K'-1}` bonds of the lattice on
-which the construction is stopped. -/
-theorem pow_stoppingIndex_sub (hg : 0 < gbar) (hg1 : gbar ≤ 1) (q : ℕ) :
-    L ^ (D.stoppingIndex gbar q - q) =
-      L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + 1) := by
-  have h := stoppingIndex_eq (D := D) hg hg1 q
-  have hsub : D.stoppingIndex gbar q - q =
-      3 + D.m + D.cubeExp gbar (D.stoppingIndex gbar q + 1) := by
-    unfold qbar at h
-    omega
-  rw [hsub, cubeSize, pow_add, pow_add]
-
-/-- The stopping index is nondecreasing in the level. -/
-theorem stoppingIndex_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {q q' : ℕ} (h : q ≤ q') :
-    D.stoppingIndex gbar q ≤ D.stoppingIndex gbar q' := by
-  refine Nat.sInf_le (s := {j : ℕ | q + D.qbar gbar j ≤ j}) ?_
-  have := add_qbar_stoppingIndex_le (D := D) hg hg1 q'
-  simp only [Set.mem_ofPred_eq]
-  omega
-
 /-- `R^{[n+d]} ≤ L^d R^{[n]}`, in terms of the exponents: `R_k ≤ L^{K'-k} R_{K'}`
 ([WL] `lem:tube-cubes`(ii) applied `K' - k` times, l.943). -/
-theorem cubeExp_add_le (hg : 0 < gbar) (hg1 : gbar < 1)
-    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (n d : ℕ) :
+theorem cubeExp_add_le (n d : ℕ) :
     D.cubeExp gbar (n + d) ≤ D.cubeExp gbar n + d := by
   induction d with
   | zero => simp
@@ -345,23 +391,14 @@ theorem cubeExp_add_le (hg : 0 < gbar) (hg1 : gbar < 1)
     rw [← Nat.add_assoc]
     omega
 
-/-- **[WL] `eq:lengths-at-step`, the last chain.**  The number `a_k = L^{j_q - q} L^{K' - k}` of
-bonds of the lattice of the step `k ≤ K'` in one bond of `𝕋_q` satisfies
-
-`a_k ≥ L³ M R_{K'} L^{K'-k}` and `a_k ≥ L² M R_k`,
-
-where `d = K' - k`, `R_{K'} = R^{[j_q]}`, and `R_k = R^{[j_q + d]}`: every segment of a loop is
-at least `L²` cubes of the step `k` long. -/
-theorem le_pow_stoppingIndex_sub_mul (hg : 0 < gbar) (hg1 : gbar < 1)
-    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (q d : ℕ) :
-    L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d ≤
-        L ^ (D.stoppingIndex gbar q - q) * L ^ d ∧
-      L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤
-        L ^ (D.stoppingIndex gbar q - q) * L ^ d := by
+/-- **[WL] `eq:lengths-at-step`, the last chain, second part**: `a_k ≥ L² M R_k` for the
+number `a_k = L^{j_q - q} L^{K' - k}` of bonds of the lattice of the step `k ≤ K'` in one bond of
+`𝕋_q`, where `d = K' - k` and `R_k = R^{[j_q + d]}`: every segment of a loop is at least `L²`
+cubes of the step `k` long. -/
+theorem sq_mul_cubeSize_stoppingIndex_add_le (q d : ℕ) :
+    L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤
+      L ^ (D.stoppingIndex gbar q - q) * L ^ d := by
   have hL : 1 ≤ L := le_trans (by norm_num) D.two_le_L
-  have h1 : D.cubeSize gbar (D.stoppingIndex gbar q) ≤
-      D.cubeSize gbar (D.stoppingIndex gbar q + 1) :=
-    Nat.pow_le_pow_right hL (cubeExp_mono hg hg1.le (Nat.le_succ _))
   have h2 : D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤
       L ^ d * D.cubeSize gbar (D.stoppingIndex gbar q) := by
     unfold cubeSize
@@ -369,15 +406,14 @@ theorem le_pow_stoppingIndex_sub_mul (hg : 0 < gbar) (hg1 : gbar < 1)
     exact Nat.pow_le_pow_right hL
       (by have := cubeExp_add_le (D := D) hg hg1 hstep (D.stoppingIndex gbar q) d; omega)
   have h3 : L ^ 2 ≤ L ^ 3 := Nat.pow_le_pow_right hL (by norm_num)
-  rw [pow_stoppingIndex_sub hg hg1.le q]
-  constructor
-  · exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
-  · calc L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d)
-        ≤ L ^ 3 * L ^ D.m * (L ^ d * D.cubeSize gbar (D.stoppingIndex gbar q)) :=
-          Nat.mul_le_mul (Nat.mul_le_mul_right _ h3) h2
-      _ = L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d := by ring
-      _ ≤ L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + 1) * L ^ d :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
+  calc L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d)
+      ≤ L ^ 3 * L ^ D.m * (L ^ d * D.cubeSize gbar (D.stoppingIndex gbar q)) :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right _ h3) h2
+    _ = L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d := by ring
+    _ ≤ L ^ (D.stoppingIndex gbar q - q) * L ^ d :=
+        cube_mul_cubeSize_stoppingIndex_le hg hg1.le q d
+
+end LtOne
 
 end StoppingData
 

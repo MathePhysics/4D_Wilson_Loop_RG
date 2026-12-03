@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.RGConstruction
+import CoreLean.WilsonLoop.Proof.InverseSquare
 
 /-!
 # The level threshold `q_♯`
@@ -29,12 +30,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-- `x ↦ x⁻²` is nonincreasing on the positive numbers. -/
-theorem zpow_neg_two_le_zpow_neg_two {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
-    y ^ (-2 : ℤ) ≤ x ^ (-2 : ℤ) := by
-  rw [zpow_neg, zpow_neg]
-  exact inv_anti₀ (zpow_pos hx 2) (zpow_le_zpow_left₀ (by norm_num) hx.le hxy)
 
 /-- The level threshold `q_♯(c, ḡ) = max(0, ⌈(γ_♯(c)⁻² - ḡ⁻² + C_W) / b⌉)` of
 [WL] `eq:level-threshold`, for the constants `b` and `C_W` of the coupling flow and the bound
@@ -77,9 +72,7 @@ theorem exists_levelThreshold_eq_zero (hb : 0 < b) (hCW : 0 ≤ CW) {c : ℝ}
   have hApos : 0 < A := by positivity
   refine ⟨(Real.sqrt A)⁻¹, by positivity, fun g hg hle ↦ levelThreshold_eq_zero hb ?_⟩
   have h1 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) ≤ g ^ (-2 : ℤ) := zpow_neg_two_le_zpow_neg_two hg hle
-  have h2 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) = A := by
-    rw [zpow_neg, inv_zpow, inv_inv]
-    exact_mod_cast Real.sq_sqrt hApos.le
+  have h2 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) = A := inv_sqrt_zpow_neg_two hApos.le
   rw [← hA]
   linarith
 

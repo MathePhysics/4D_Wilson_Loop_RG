@@ -34,8 +34,6 @@ This file proves that these three give the flow, by the intermediate value theor
   with `y_K = t = ḡ⁻²` and `y_{k+1} = y_k - β_k(y₀, …, y_k)` for `k < K`.  The bounds
   [WL] `eq:coupling-window` on the couplings `g_k = y_k^{-1/2}` are the statement that it is a
   history.
-* `CoreLean.WilsonLoop.Tube.ofFlow`: the tube of the proof, with `b = 2 c ln L - δ'` and
-  `b' = 2 c ln L + δ'` ([WL] `eq:flow-gamma`).
 * `CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop`: the flow from the bounds
   `|β_k - b_k| ≤ δ'` and `|∑ b_j - 2 c (n - m) ln L| ≤ C_W`.
 
@@ -279,33 +277,6 @@ theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo h
   rw [flow_succ, hβt_eq k hk _ hstate]
   congr 1
   exact hdep k hk _ _ fun j hj ↦ flowState_apply_of_le βt x₀ hj
-
-/-! ### The constants of the flow ([WL] `eq:flow-gamma`) -/
-
-/-- The tube of the proof of [WL] `thm:coupling-flow`: with the decrease `A = 2 c ln L` of the
-inverse square of the coupling per step at zero coupling and the bound `δ' ≤ A / 5` of
-[WL] `prop:coefficients`(i), the numbers `b = A - δ'`, `b' = A + δ'`, and `C_W` form a tube with
-every `ḡ ≤ γ' = (γ⁻² + C_W)^{-1/2}`, if `γ⁻² ≥ (4 / β₀ - 1) C_W` ([WL] `eq:flow-gamma`).  In
-[WL], `b_* = A / 2` and `b^* = 3 A / 2` (`eq:tube-class-constants`). -/
-def ofFlow (𝔠 : TubeClass) (A δ CW gbar : ℝ) (hg : 0 < gbar) (hδ : 0 ≤ δ) (hδA : δ ≤ A / 5)
-    (hlow : 𝔠.bLow ≤ A - δ) (hupp : A + δ ≤ 𝔠.bUpp) (hCW : 0 ≤ CW)
-    (hγ : (4 / 𝔠.β₀ - 1) * CW ≤ 𝔠.γ ^ (-2 : ℤ)) (hgγ : 𝔠.γ ^ (-2 : ℤ) + CW ≤ gbar ^ (-2 : ℤ)) :
-    Tube 𝔠 where
-  b := A - δ
-  b' := A + δ
-  CW := CW
-  gbar := gbar
-  gbar_pos := hg
-  bLow_le := hlow
-  b_le := by linarith
-  b'_le := by linarith
-  b'_le_bUpp := hupp
-  CW_nonneg := hCW
-  gamma_le := hgγ
-  CW_le := by
-    have h : 4 * CW / 𝔠.β₀ = (4 / 𝔠.β₀ - 1) * CW + CW := by ring
-    rw [h]
-    linarith
 
 /-- **The coupling flow**, with the inputs in the form of [WL] `prop:coefficients` and
 `thm:one-loop-window`.  Let `bz k` be the coefficients at zero coupling (in [WL], `b_{k+1}`),
