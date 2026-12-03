@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.Floor.Semifield
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Refine
 import CoreLean.WilsonLoop.Proof.Separation

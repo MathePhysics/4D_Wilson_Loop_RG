@@ -1,3 +1,4 @@
+import Mathlib.Data.List.GetD
 import CoreLean.WilsonLoop.Proof.Segments
 
 /-!

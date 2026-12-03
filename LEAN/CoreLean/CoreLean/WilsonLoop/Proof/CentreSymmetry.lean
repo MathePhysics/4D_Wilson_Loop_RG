@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.RGConstruction
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # The centre symmetry and loops which wind around the torus

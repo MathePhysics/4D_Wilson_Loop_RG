@@ -34,7 +34,7 @@ import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 import CoreLean.WilsonLoop.Proof.CentreSymmetry
 import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
-
+import CoreLean.WilsonLoop.Proof.SoftTestFunction
 /-!
 # Axioms used by the proof files
 
@@ -748,3 +748,85 @@ info: 'CoreLean.WilsonLoop.Ensemble.expect_observable_conj' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Ensemble.expect_observable_conj
+
+/--
+info: 'CoreLean.WilsonLoop.sum_powerset_softTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_powerset_softTerm
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_ne_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_le_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_le_sharp
+
+/--
+info: 'CoreLean.WilsonLoop.ofReal_abs_softTerm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ofReal_abs_softTerm_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_softChi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_softChi
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.depth_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.depth_mono
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.pow_depth_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.pow_depth_le
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.depth_le_cubeSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.depth_le_cubeSize
+
+/--
+info: 'CoreLean.WilsonLoop.DepthConstants.depth_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DepthConstants.depth_mono
+
+/--
+info: 'CoreLean.WilsonLoop.DepthConstants.pow_depth_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DepthConstants.pow_depth_le
+
+/--
+info: 'CoreLean.WilsonLoop.DepthConstants.depth_le_cubeSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DepthConstants.depth_le_cubeSize
+
+/--
+info: 'CoreLean.WilsonLoop.DepthConstants.zpow_neg_depth_le_of_isHistory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DepthConstants.zpow_neg_depth_le_of_isHistory
+
+/--
+info: 'CoreLean.WilsonLoop.DepthConstants.pow_depth_le_of_isHistory' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DepthConstants.pow_depth_le_of_isHistory

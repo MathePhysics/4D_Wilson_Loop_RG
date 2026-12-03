@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.MeasureTheory.Group.Arithmetic
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Haar.Basic
+import Mathlib.Topology.Algebra.Group.Units
 import CoreLean.Lattice
 import CoreLean.Algebra
 

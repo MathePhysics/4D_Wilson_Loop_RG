@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Reflection positivity for a product of probability measures
