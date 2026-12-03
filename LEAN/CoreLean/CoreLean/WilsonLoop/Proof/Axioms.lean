@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.CentreSymmetry
 import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
+import CoreLean.WilsonLoop.Proof.BlockAverage
 /-!
 # Axioms used by the proof files
 
@@ -830,3 +831,27 @@ info: 'CoreLean.WilsonLoop.DepthConstants.pow_depth_le_of_isHistory' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DepthConstants.pow_depth_le_of_isHistory
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_blockAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_blockAverage
+
+/--
+info: 'CoreLean.WilsonLoop.integral_renorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_renorm
+
+/--
+info: 'CoreLean.WilsonLoop.renorm_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.renorm_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm

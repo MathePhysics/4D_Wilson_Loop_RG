@@ -1,6 +1,8 @@
 import CoreLean.AverageCanonical
 import CoreLean.ChartLocal
 import CoreLean.WilsonLoop.Proof.Expectation
+import Mathlib.MeasureTheory.Measure.Complex
+import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
 /-!
 # The average of a gauge field and the renormalisation transformation
