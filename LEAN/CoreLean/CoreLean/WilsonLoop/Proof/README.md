@@ -84,3 +84,25 @@ threshold of `eq:level-threshold` has four properties:
 * Everything which involves the densities of the core (`thm:densities`): CoreLean has no
   definition of the density after `k` steps, of the labelled terms, or of the `R`-operation, so
   that `thm:stopping-identity` and the statements after it cannot yet be stated in Lean.
+
+## Notes
+
+* Changes to the files of the statement: `../Lattice.lean` imports `Mathlib` (without it the
+  folder `WilsonLoop` does not compile at upstream `7aa777c`), and `existsBalabanRG` in
+  `../MainTheorem.lean` is proved from `exists_parameters_flow`.
+* Where the Lean proofs differ from [WL]:
+  * `CouplingFlow.lean` extends the coefficients from the closed set of histories by the Tietze
+    theorem, in place of the Euclidean projection onto that set.
+  * `HasStoppingIdentity` (`StoppingIdentity.lean`) takes a finite family of terms.
+  * `lem:separation`(ii) is proved for two loops read on a finer lattice
+    (`EnsembleDistance.lean`). For two loops without corners on a torus the hypothesis on the
+    corners is empty, and the statement needs the loops to be given on a coarser lattice.
+  * `Loop.torusDist_point_le_arcDist` (`eq:chord-below-arc`) is for arc lengths in `[0, P(C)]`.
+  * `lem:arcs-around-set`(ii) is proved without the gaps and the uniqueness of the shortest arc.
+  * `lem:tube-couplings`(iii) is obtained from (ii) through the history `(u₀, …, u_K)`, with
+    `b' + C_W` in the place of `b'`.
+* `RGConstruction.CouplingFlow` includes the cutoff `K = 0`, and the results on the stopping
+  index assume `0 < ḡ ≤ 1`, so that `Parameters` asks for `γ₀ ≤ 1`.
+* On this machine four files of upstream outside this folder do not build with the pinned
+  Mathlib (`ProblemCovariance`, `PolarisationWard`, `ClusterTreeGraph`, `SummationMeasure`:
+  unknown constants); they are not used here.
