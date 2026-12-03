@@ -39,6 +39,8 @@ contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.IsHistory.le_mul`, `CoreLean.WilsonLoop.Tube.IsHistory.le_mul'`,
   `CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt`: [WL] `eq:tube-two-six`, in terms of the
   inverse squares.
+* `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le`,
+  `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'`: [WL] `eq:tube-two-seven`.
 
 ## Implementation notes
 
@@ -58,6 +60,31 @@ namespace WilsonLoop
 theorem zpow_neg_two_eq_inv_sq (x : ℝ) : x ^ (-2 : ℤ) = (x ^ 2)⁻¹ := by
   rw [zpow_neg]
   norm_cast
+
+/-- If `μ ≤ λ + log c` with `c ≥ 1` and `p ≤ e λ`, then `μ^p ≤ c^e λ^p`: the step
+`(1 + log c / λ)^p ≤ c^{p/λ}` of [WL] `eq:tube-log-first`. -/
+theorem rpow_le_of_le_add_log {lam mu c p e : ℝ} (hlam : 0 < lam) (hmu : 0 ≤ mu) (hc : 1 ≤ c)
+    (h : mu ≤ lam + Real.log c) (hp : 0 ≤ p) (hpe : p ≤ e * lam) :
+    mu ^ p ≤ c ^ e * lam ^ p := by
+  have hc0 : 0 < c := by linarith
+  have h1 : lam + Real.log c ≤ lam * Real.exp (Real.log c / lam) := by
+    have := Real.add_one_le_exp (Real.log c / lam)
+    calc lam + Real.log c = lam * (Real.log c / lam + 1) := by field_simp; ring
+      _ ≤ lam * Real.exp (Real.log c / lam) := mul_le_mul_of_nonneg_left this hlam.le
+  have h2 : (lam * Real.exp (Real.log c / lam)) ^ p =
+      lam ^ p * Real.exp (Real.log c / lam * p) := by
+    rw [Real.mul_rpow hlam.le (Real.exp_pos _).le, ← Real.exp_mul]
+  have h3 : Real.exp (Real.log c / lam * p) = c ^ (p / lam) := by
+    rw [Real.rpow_def_of_pos hc0]
+    congr 1
+    ring
+  have h4 : c ^ (p / lam) ≤ c ^ e :=
+    Real.rpow_le_rpow_of_exponent_le hc ((div_le_iff₀ hlam).2 hpe)
+  calc mu ^ p ≤ (lam * Real.exp (Real.log c / lam)) ^ p :=
+        Real.rpow_le_rpow hmu (h.trans h1) hp
+    _ = c ^ (p / lam) * lam ^ p := by rw [h2, h3, mul_comm]
+    _ ≤ c ^ e * lam ^ p :=
+        mul_le_mul_of_nonneg_right h4 (Real.rpow_nonneg hlam.le _)
 
 /-- The numbers which are fixed before the tubes ([WL] l.522 and `def:tube`): the constant
 `β₀ ∈ (0, √2 - 1]` of the inequalities between the couplings, the bounds `0 < b_* ≤ b^*` on the
@@ -381,6 +408,64 @@ theorem le_mul_of_lt (h : T.IsHistory K k x) {m n : ℕ} (hmn : m < n) (hn : n �
   have h6 : 𝔠.β₀ * T.CW ≤ 𝔠.β₀ * T.t / 4 := by
     nlinarith [𝔠.β₀_le_one, 𝔠.β₀_pos, T.t_pos, T.CW_nonneg]
   have h7 : 𝔠.β₀ * (T.t - T.CW) ≤ 𝔠.β₀ * x m := mul_le_mul_of_nonneg_left h4 𝔠.β₀_pos.le
+  linarith
+
+/-- `log γ⁻² ≤ log g_j⁻²` for the couplings of a history ([WL] l.603). -/
+theorem log_gamma_le (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) :
+    Real.log (𝔠.γ ^ (-2 : ℤ)) ≤ Real.log (x j) :=
+  Real.log_le_log 𝔠.gamma_zpow_pos ((T.gamma_le_lower _).trans (h.lower_le j hj))
+
+/-- `(log g_n⁻²)^p ≤ (1 + β₀) (log g_m⁻²)^p` for `m < n` and `p ∈ [0, p^*]`, if
+`log γ⁻² ≥ p^* / β₀`: the first inequality of [WL] `eq:tube-two-seven`. -/
+theorem log_rpow_le (h : T.IsHistory K k x) {pstar p : ℝ}
+    (hlog : pstar / 𝔠.β₀ ≤ Real.log (𝔠.γ ^ (-2 : ℤ))) (hp : 0 ≤ p) (hp' : p ≤ pstar)
+    (hpos : 0 < pstar) {m n : ℕ} (hmn : m < n) (hn : n ≤ k) :
+    Real.log (x n) ^ p ≤ (1 + 𝔠.β₀) * Real.log (x m) ^ p := by
+  have hm : m ≤ k := hmn.le.trans hn
+  have hγ : pstar ≤ Real.log (𝔠.γ ^ (-2 : ℤ)) := by
+    have h1 := (div_le_iff₀ 𝔠.β₀_pos).1 hlog
+    nlinarith [𝔠.β₀_le_one, 𝔠.β₀_pos]
+  have hlm : 0 < Real.log (x m) := by linarith [h.log_gamma_le hm]
+  have hln : 0 ≤ Real.log (x n) := by linarith [h.log_gamma_le hn]
+  have hc : (1 : ℝ) ≤ 1 + 𝔠.β₀ / 3 := by linarith [𝔠.β₀_pos]
+  have hle : Real.log (x n) ≤ Real.log (x m) + Real.log (1 + 𝔠.β₀ / 3) := by
+    rw [← Real.log_mul (h.pos hm).ne' (by linarith), mul_comm]
+    exact Real.log_le_log (h.pos hn) (h.le_mul_of_lt hmn hn)
+  have := rpow_le_of_le_add_log (e := 1) hlm hln hc hle hp
+    (by linarith [h.log_gamma_le hm])
+  rw [Real.rpow_one] at this
+  refine this.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hlm.le _))
+  linarith [𝔠.β₀_pos]
+
+/-- `(log g_m⁻²)^p ≤ (1 + g_n² β' (n - m))^{β₀} (log g_n⁻²)^p` for `m < n` and `p ∈ [0, p^*]`,
+with `β' = b' + C_W`, if `log γ⁻² ≥ p^* / β₀`: the second inequality of
+[WL] `eq:tube-two-seven`. -/
+theorem log_rpow_le' (h : T.IsHistory K k x) {pstar p : ℝ}
+    (hlog : pstar / 𝔠.β₀ ≤ Real.log (𝔠.γ ^ (-2 : ℤ))) (hp : 0 ≤ p) (hp' : p ≤ pstar)
+    (hpos : 0 < pstar) {m n : ℕ} (hmn : m < n) (hn : n ≤ k) :
+    Real.log (x m) ^ p ≤
+      (1 + (T.b' + T.CW) * ((n : ℝ) - m) / x n) ^ 𝔠.β₀ * Real.log (x n) ^ p := by
+  have hm : m ≤ k := hmn.le.trans hn
+  have hγ : pstar ≤ 𝔠.β₀ * Real.log (𝔠.γ ^ (-2 : ℤ)) := by
+    have h1 := (div_le_iff₀ 𝔠.β₀_pos).1 hlog
+    linarith
+  have hγ0 : 0 < Real.log (𝔠.γ ^ (-2 : ℤ)) := by nlinarith [𝔠.β₀_pos]
+  have hln : 0 < Real.log (x n) := by linarith [h.log_gamma_le hn]
+  have hlm : 0 ≤ Real.log (x m) := by linarith [h.log_gamma_le hm]
+  have hxn := h.pos hn
+  have hy : 0 ≤ (T.b' + T.CW) * ((n : ℝ) - m) / x n := by
+    have h1 : (0 : ℝ) ≤ (n : ℝ) - m := by
+      have : (m : ℝ) ≤ n := by exact_mod_cast hmn.le
+      linarith
+    have h2 : 0 ≤ T.b' + T.CW := by linarith [T.b'_pos, T.CW_nonneg]
+    positivity
+  have hle : Real.log (x m) ≤
+      Real.log (x n) + Real.log (1 + (T.b' + T.CW) * ((n : ℝ) - m) / x n) := by
+    rw [← Real.log_mul hxn.ne' (by linarith)]
+    refine Real.log_le_log (h.pos hm) ((h.le_add hmn hn).trans (le_of_eq ?_))
+    field_simp
+  refine rpow_le_of_le_add_log hln hlm (by linarith) hle hp ?_
+  have := mul_le_mul_of_nonneg_left (h.log_gamma_le hn) 𝔠.β₀_pos.le
   linarith
 
 /-- `x_l - C_W ≤ x_k` for `k ≤ l`: the second part `g_k⁻² ≥ g_l⁻² - C_W` of

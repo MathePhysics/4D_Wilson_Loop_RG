@@ -117,3 +117,15 @@ info: 'CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'

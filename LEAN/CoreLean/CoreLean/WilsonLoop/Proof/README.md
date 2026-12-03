@@ -41,7 +41,7 @@ threshold of `eq:level-threshold` has four properties:
 | `LevelThreshold.lean` | `eq:level-threshold`, `eq:level-threshold-consequence` | `q_♯`; it is nondecreasing in each argument and vanishes for small `ḡ` |
 | `StoppingIndex.lean` | `def:stopping-index`, `lem:stopping-index` (first part), `lem:tube-cubes`(i), (ii) | Cube sizes `R^{[n]}` with `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`, the stopping index `j_q`; existence, `j_q = q + q̄(j_q)`, `L^{j_q-q} = L³ M R^{[j_q+1]}`, `q ≤ j_q` |
 | `Parameters.lean` | `eq:stopping-coupling`, `eq:stopping-coupling-bound` | The constants which enter the statement; `γ_q ≤ γ_♯(c)` for `q ≥ q_♯(c, ḡ)` |
-| `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`(i), `eq:tube-two-six` | Tubes, histories, the bounds on the couplings of a history |
+| `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`(i), (ii) | Tubes, histories, the bounds on the couplings of a history |
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
@@ -52,7 +52,7 @@ threshold of `eq:level-threshold` has four properties:
 
 * Section 2 (geometry of loops): `lem:corners` to `lem:square-properties`. The definitions are
   in `../Geometry.lean`; no lemma about them is proved except for the unit square (`../Sanity`).
-* Section 3: `eq:tube-two-seven`, `lem:tube-cubes`(iii),
+* Section 3: `lem:tube-couplings`(iii), `lem:tube-cubes`(iii),
   `lem:tube-thresholds`, `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
   lengths of a loop at the step `k`), which needs `lem:separation`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
