@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.Adjacency
+import CoreLean.WilsonLoop.Proof.Admissible
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.BentPath
 import CoreLean.WilsonLoop.Proof.ChordArc
@@ -362,3 +363,15 @@ info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le
