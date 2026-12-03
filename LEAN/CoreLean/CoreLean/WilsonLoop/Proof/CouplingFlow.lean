@@ -34,6 +34,10 @@ This file proves that these three give the flow, by the intermediate value theor
   with `y_K = t = ḡ⁻²` and `y_{k+1} = y_k - β_k(y₀, …, y_k)` for `k < K`.  The bounds
   [WL] `eq:coupling-window` on the couplings `g_k = y_k^{-1/2}` are the statement that it is a
   history.
+* `CoreLean.WilsonLoop.Tube.ofFlow`: the tube of the proof, with `b = 2 c ln L - δ'` and
+  `b' = 2 c ln L + δ'` ([WL] `eq:flow-gamma`).
+* `CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop`: the flow from the bounds
+  `|β_k - b_k| ≤ δ'` and `|∑ b_j - 2 c (n - m) ln L| ≤ C_W`.
 
 ## Implementation notes
 
@@ -275,6 +279,60 @@ theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo h
   rw [flow_succ, hβt_eq k hk _ hstate]
   congr 1
   exact hdep k hk _ _ fun j hj ↦ flowState_apply_of_le βt x₀ hj
+
+/-! ### The constants of the flow ([WL] `eq:flow-gamma`) -/
+
+/-- The tube of the proof of [WL] `thm:coupling-flow`: with the decrease `A = 2 c ln L` of the
+inverse square of the coupling per step at zero coupling and the bound `δ' ≤ A / 5` of
+[WL] `prop:coefficients`(i), the numbers `b = A - δ'`, `b' = A + δ'`, and `C_W` form a tube with
+every `ḡ ≤ γ' = (γ⁻² + C_W)^{-1/2}`, if `γ⁻² ≥ (4 / β₀ - 1) C_W` ([WL] `eq:flow-gamma`).  In
+[WL], `b_* = A / 2` and `b^* = 3 A / 2` (`eq:tube-class-constants`). -/
+def ofFlow (𝔠 : TubeClass) (A δ CW gbar : ℝ) (hg : 0 < gbar) (hδ : 0 ≤ δ) (hδA : δ ≤ A / 5)
+    (hlow : 𝔠.bLow ≤ A - δ) (hupp : A + δ ≤ 𝔠.bUpp) (hCW : 0 ≤ CW)
+    (hγ : (4 / 𝔠.β₀ - 1) * CW ≤ 𝔠.γ ^ (-2 : ℤ)) (hgγ : 𝔠.γ ^ (-2 : ℤ) + CW ≤ gbar ^ (-2 : ℤ)) :
+    Tube 𝔠 where
+  b := A - δ
+  b' := A + δ
+  CW := CW
+  gbar := gbar
+  gbar_pos := hg
+  bLow_le := hlow
+  b_le := by linarith
+  b'_le := by linarith
+  b'_le_bUpp := hupp
+  CW_nonneg := hCW
+  gamma_le := hgγ
+  CW_le := by
+    have h : 4 * CW / 𝔠.β₀ = (4 / 𝔠.β₀ - 1) * CW + CW := by ring
+    rw [h]
+    linarith
+
+/-- **The coupling flow**, with the inputs in the form of [WL] `prop:coefficients` and
+`thm:one-loop-window`.  Let `bz k` be the coefficients at zero coupling (in [WL], `b_{k+1}`),
+with `|∑_{m ≤ j < n} bz j - A (n - m)| ≤ C_W` ([WL] `eq:one-loop-window`), and let the
+coefficients `β k` be continuous on the histories of the tube with `b = A - δ'`, `b' = A + δ'`
+and satisfy `|β k - bz k| ≤ δ'` there.  Then there is a history of the tube which is a flow and
+ends at `ḡ⁻²`. -/
+theorem exists_history_flow_of_oneLoop {A δ : ℝ} (hb : T.b = A - δ) (hb' : T.b' = A + δ)
+    (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (bz : ℕ → ℝ)
+    (hdep : ∀ k, k < K → ∀ x x' : ℕ → ℝ, (∀ j, j ≤ k → x j = x' j) → β k x = β k x')
+    (hcont : ∀ k, k < K → ContinuousOn (β k) (T.histories K k))
+    (hmem : ∀ k, k < K → ∀ x ∈ T.histories K k, |β k x - bz k| ≤ δ)
+    (hone : ∀ m n, m < n → n ≤ K → |∑ j ∈ Finset.Ico m n, bz j - A * ((n : ℝ) - m)| ≤ T.CW) :
+    ∃ y : ℕ → ℝ, T.IsHistory K K y ∧ y K = T.t ∧ ∀ k, k < K → y (k + 1) = y k - β k y := by
+  have hδ : 0 ≤ δ := by
+    have := T.b_le
+    linarith
+  refine T.exists_history_flow K β (fun k ↦ bz k - δ) (fun k ↦ bz k + δ) hdep hcont
+    (fun k _ ↦ by linarith) (fun k hk x hx ↦ ?_) fun m n hmn hn ↦ ?_
+  · have := abs_le.1 (hmem k hk x hx)
+    constructor <;> linarith
+  · have h := abs_le.1 (hone m n hmn hn)
+    have hcard : ((Finset.Ico m n).card : ℝ) = (n : ℝ) - m := by
+      rw [Nat.card_Ico, Nat.cast_sub hmn.le]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hcard,
+      hb, hb']
+    constructor <;> nlinarith [h.1, h.2]
 
 end Tube
 

@@ -153,6 +153,12 @@ def ratio : ℝ := max (T.b' / T.b) ((T.t + T.CW) / (T.t - 2 * T.CW))
 
 /-! ### The numbers of a tube -/
 
+/-- The coupling `t^{-1/2}` is `ḡ`. -/
+theorem inv_sqrt_t : (√T.t)⁻¹ = T.gbar := by
+  have h : T.t = (T.gbar⁻¹) ^ 2 := by
+    rw [t, zpow_neg_two_eq_inv_sq, inv_pow]
+  rw [h, Real.sqrt_sq (inv_nonneg.2 T.gbar_pos.le), inv_inv]
+
 theorem b_pos : 0 < T.b := 𝔠.bLow_pos.trans_le T.bLow_le
 
 theorem b'_pos : 0 < T.b' := T.b_pos.trans_le T.b_le
@@ -376,6 +382,28 @@ theorem le_mul_of_lt (h : T.IsHistory K k x) {m n : ℕ} (hmn : m < n) (hn : n �
     nlinarith [𝔠.β₀_le_one, 𝔠.β₀_pos, T.t_pos, T.CW_nonneg]
   have h7 : 𝔠.β₀ * (T.t - T.CW) ≤ 𝔠.β₀ * x m := mul_le_mul_of_nonneg_left h4 𝔠.β₀_pos.le
   linarith
+
+/-- `x_l - C_W ≤ x_k` for `k ≤ l`: the second part `g_k⁻² ≥ g_l⁻² - C_W` of
+[WL] `eq:coupling-window`. -/
+theorem sub_CW_le (h : T.IsHistory K k x) {m n : ℕ} (hmn : m ≤ n) (hn : n ≤ k) :
+    x n - T.CW ≤ x m := by
+  rcases hmn.eq_or_lt with rfl | hlt
+  · linarith [T.CW_nonneg]
+  · have h1 := h.le_sub m n hlt hn
+    have h2 : (0 : ℝ) ≤ T.b * ((n : ℝ) - m) := by
+      have : (m : ℝ) ≤ n := by exact_mod_cast hmn
+      exact mul_nonneg T.b_pos.le (by linarith)
+    linarith
+
+/-- The coupling `g_j = x_j^{-1/2}` of a history is positive. -/
+theorem coupling_pos (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) : 0 < (√(x j))⁻¹ :=
+  inv_pos.2 (Real.sqrt_pos.2 (h.pos hj))
+
+/-- `g_j⁻² = x_j` for the coupling `g_j = x_j^{-1/2}` of a history. -/
+theorem coupling_zpow (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) :
+    ((√(x j))⁻¹) ^ (-2 : ℤ) = x j := by
+  rw [zpow_neg, inv_zpow, inv_inv]
+  exact_mod_cast Real.sq_sqrt (h.pos hj).le
 
 end IsHistory
 

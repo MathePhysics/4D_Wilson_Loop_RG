@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CouplingFlow
+import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.UniformBound
@@ -102,3 +103,17 @@ info: 'CoreLean.WilsonLoop.Tube.exists_history_flow' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Tube.exists_history_flow
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.couplingFlow_of_histories

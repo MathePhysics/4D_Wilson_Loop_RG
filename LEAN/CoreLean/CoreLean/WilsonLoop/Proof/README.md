@@ -43,6 +43,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Parameters.lean` | `eq:stopping-coupling`, `eq:stopping-coupling-bound` | The constants which enter the statement; `γ_q ≤ γ_♯(c)` for `q ≥ q_♯(c, ḡ)` |
 | `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`(i), `eq:tube-two-six` | Tubes, histories, the bounds on the couplings of a history |
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
+| `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
@@ -54,10 +55,10 @@ threshold of `eq:level-threshold` has four properties:
 * Section 3: `eq:tube-two-seven`, `lem:tube-cubes`(iii),
   `lem:tube-thresholds`, `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
   lengths of a loop at the step `k`), which needs `lem:separation`.
-* Section 4: the choice of the constants in the proof of `thm:coupling-flow` (`eq:flow-gamma`:
-  the numbers `b`, `b'`, `γ'` form a tube), and the link from `Tube.exists_history_flow` to
-  `RGConstruction.CouplingFlow`, which needs the coefficients `β_{k+1} + β^c_{k+1}` of the
-  construction.
+* Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
+  `prop:coefficients` and `thm:one-loop-window`. Given them, `Tube.ofFlow`,
+  `Tube.exists_history_flow_of_oneLoop` and `RGConstruction.couplingFlow_of_histories` give
+  `RGConstruction.CouplingFlow`.
 * Everything which involves the densities of the core (`thm:densities`): CoreLean has no
   definition of the density after `k` steps, of the labelled terms, or of the `R`-operation, so
   that `thm:stopping-identity` and the statements after it cannot yet be stated in Lean.
