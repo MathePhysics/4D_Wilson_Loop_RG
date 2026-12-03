@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Proof.AxisIntervals
+import CoreLean.WilsonLoop.Proof.ChordArc
 import CoreLean.WilsonLoop.Proof.Construction
+import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.CouplingFlow
@@ -244,3 +246,15 @@ info: 'CoreLean.WilsonLoop.Loop.count_orients_eq' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.count_orients_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.length_corners_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.length_corners_mul_le
