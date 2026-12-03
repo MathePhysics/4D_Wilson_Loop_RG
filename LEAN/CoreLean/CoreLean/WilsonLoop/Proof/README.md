@@ -51,7 +51,7 @@ threshold of `eq:level-threshold` has four properties:
 | `CornerCount.lean` | `lem:chord-arc`, the corners | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement |
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
-| `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has a multiple of `n` bonds, `s(C) ≥ a` |
+| `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has exactly `n` bonds, a segment has fewer than `n` bonds (`prop:loops-on-torus`(ii)), `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
 | `Refine.lean` | l.102, `eq:lengths-at-step` | `Loop.refine`: a loop read on the lattice with `r` times as many sites per side is a loop (it visits no site twice), with `r` times as many bonds |
 | `RefineLift.lean` | `lem:stopping-index`, `eq:lengths-at-step` | For a loop read on the lattice with `r` times as many sites per side: its corners lie in `r ℤ⁴`, `s ≥ r`, `δ ≥ r`, `r(C) ≥ min(r/2, r P/8)` |

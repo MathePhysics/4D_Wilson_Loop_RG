@@ -272,3 +272,15 @@ info: 'CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.perimeter_eq_of_no_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.perimeter_eq_of_no_corner
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_lt
