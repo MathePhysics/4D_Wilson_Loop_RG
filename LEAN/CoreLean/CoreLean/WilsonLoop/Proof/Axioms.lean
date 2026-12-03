@@ -730,13 +730,15 @@ info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero' depends on axiom
 #print axioms CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero
 
 /--
-info: 'CoreLean.WilsonLoop.Reflection.expect_sum_observable_mul_observable_reflection_of_inOpenHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Reflection.posSemidef_of_inOpenHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.Reflection.expect_sum_observable_mul_observable_reflection_of_inOpenHalf
+#print axioms CoreLean.WilsonLoop.Reflection.posSemidef_of_inOpenHalf
 
 /--
-info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_map_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_map_translation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.RGConstruction.renormExpect_map_translation

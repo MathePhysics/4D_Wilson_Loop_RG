@@ -333,7 +333,7 @@ sites per side, and let `θ` be the reflection `x_μ ↦ 2a - x_μ`.  For ensemb
 `𝒟_1, …, 𝒟_k` whose loops lie in the open half `{a < x_μ < a + m}`, the matrix
 `(𝔼[W_{𝒟_a} · W_{θ 𝒟̄_b}])_{a,b}` of the lattice theory with `r * n` sites per side is positive
 semidefinite. -/
-theorem Reflection.expect_sum_observable_mul_observable_reflection_of_inOpenHalf {N n : ℕ}
+theorem Reflection.posSemidef_of_inOpenHalf {N n : ℕ}
     [NeZero n] {G : GaugeGroup N} [CompactSpace G.carrier] {r m : ℕ} [NeZero (r * n)]
     (hr : 0 < r) (hn : n = 2 * m) (β : ℝ) (μ : Fin 4) (a : ZMod n) {ι : Type*} [Fintype ι]
     {E : ι → Ensemble n G}
