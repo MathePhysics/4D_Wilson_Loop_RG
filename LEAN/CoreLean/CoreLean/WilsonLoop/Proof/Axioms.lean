@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 import CoreLean.WilsonLoop.Proof.CentreSymmetry
 import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
+import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 
 /-!
 # Axioms used by the proof files
@@ -748,3 +749,35 @@ info: 'CoreLean.WilsonLoop.Ensemble.expect_observable_conj' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Ensemble.expect_observable_conj
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.mod_eq_of_shares_two_corners' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.mod_eq_of_shares_two_corners
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.disjoint_of_mem_unfoldingSegments' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.disjoint_of_mem_unfoldingSegments
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_le_sub_shortestSegment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_le_sub_shortestSegment
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_le_div_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_le_div_three
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner
