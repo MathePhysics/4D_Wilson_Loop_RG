@@ -29,7 +29,7 @@ threshold of `eq:level-threshold` has four properties:
 | Property | [WL] | Lean | Rests on |
 |---|---|---|---|
 | Coupling flow | `thm:coupling-flow` | `RGConstruction.CouplingFlow` | `prop:coefficients`, `thm:one-loop-window`; the step from these to the flow is `Tube.exists_history_flow` |
-| Uniform bound | `thm:uniform-bound` | `RGConstruction.UniformBound` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight`; the step from these three is `norm_sum_weights_le` |
+| Uniform bound | `thm:uniform-bound` | `RGConstruction.UniformBound` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight`, stated together as `HasStoppingIdentity`; the step from them is `RGConstruction.uniformBound_of_stoppingIdentity` |
 | Comparison of two cutoffs | `thm:cauchy` | `RGConstruction.CutoffComparison` | Sections 9-11 |
 | Nonvanishing | `prop:nonvanishing` | `Nonvanishing` (`Statement.lean`) | Section 12.5 |
 
@@ -50,6 +50,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has a multiple of `n` bonds, `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
+| `StoppingIdentity.lean` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight` as hypotheses | `HasStoppingIdentity`; `RGConstruction.UniformBound` for a construction whose expectations have such identities with bounds independent of `K` |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
 

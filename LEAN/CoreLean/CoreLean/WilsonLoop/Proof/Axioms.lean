@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
+import CoreLean.WilsonLoop.Proof.StoppingIdentity
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.UniformBound
 
@@ -188,3 +189,11 @@ info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity
