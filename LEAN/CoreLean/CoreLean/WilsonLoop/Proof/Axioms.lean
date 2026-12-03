@@ -407,3 +407,9 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt

@@ -20,6 +20,8 @@ other end, at distance at least half its length from `x̃`.
 * `CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_related`: a segment of the unfolding whose
   end points are related to those of a segment `S` lies over `S`, over the segment after it, or
   over the segment before it.
+* `CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt`: two points of the unfolding
+  closer than `δ(C)` lie on one segment or on two adjacent ones ([WL] `lem:small-cubes`).
 * `CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_in`,
   `CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_out`: the distance from a point of `S_in`,
   respectively `S_out`, to the points of the unfolding off the two segments.
@@ -193,6 +195,25 @@ theorem IsSegment.corner_isolation_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k 
   exact (min_le_min h1 le_rfl).trans
     (sh.min_le_dist_out s s' hc₀ hc₀i (by exact_mod_cast hm) (by exact_mod_cast hmj) hy hin
       hout)
+
+/-- **[WL] `lem:small-cubes`**, the segments: a point of the unfolding closer than `δ(C)` to a
+point of a segment `S` lies on `S`, on the segment after `S`, or on the segment before `S`.  A
+cube of side less than `δ(C)` therefore meets one segment or two adjacent segments of the
+unfolding ("two segments which meet `Q` are within `ℓ^∞`-distance `t < δ(C)` of each other, so
+they are equal or adjacent"). -/
+theorem IsSegment.exists_point_of_dist_lt [NeZero n] {i j i' j' c₀ : ℕ} {k : Fin 4 → ℤ}
+    (s : C.IsSegment i j) (s' : C.IsSegment i' j') (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i)
+    {x y : Fin 4 → ℝ} (hx : x ∈ C.segSet i j 0) (hy : y ∈ C.segSet i' j' k)
+    (hlt : dist x y < C.separation) :
+    ∃ ρ : ℝ, C.point ρ = y ∧
+      (((i : ℝ) ≤ ρ ∧ ρ ≤ j) ∨ (∃ j₂, C.IsSegment j j₂ ∧ (j : ℝ) ≤ ρ ∧ ρ ≤ j₂) ∨
+        ∃ h, C.IsSegment h i ∧ (h : ℝ) ≤ ρ ∧ ρ ≤ i) := by
+  by_cases hrel : ∃ m₁ m₂, (m₁ = i ∨ m₁ = j) ∧ (m₂ = i' ∨ m₂ = j') ∧
+      ∀ μ, C.liftSite m₁ μ = C.liftSite m₂ μ + n * k μ
+  · obtain ⟨m₁, m₂, hm₁, hm₂, hx'⟩ := hrel
+    obtain ⟨τ', hτ', hτj', rfl⟩ := hy
+    exact s.exists_point_of_related s' hc₀ hc₀i hm₁ hm₂ hx' hτ' hτj'
+  · exact absurd (s.separation_le_dist_of_not s' k hrel hx hy) (not_le.2 hlt)
 
 /-- `r(C) ≤ min(s(C)/2, δ(C))`, by the definition of the corner isolation. -/
 theorem cornerIsolation_le_min (C : Loop n) :
