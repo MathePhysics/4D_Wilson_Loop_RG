@@ -4,7 +4,12 @@ import CoreLean.WilsonLoop.Proof.Tube
 /-!
 # The cube sizes of two scales
 
-This file proves [WL] `lem:tube-cubes`(iii) (`eq:tube-two-nine`), which compares the cube sizes
+The cube sizes `R^{[n]}` are defined in `CoreLean.WilsonLoop.StoppingData` for all couplings
+`ḡ` at once, because the stopping index of the statement of Theorem 1.5 is a function of `ḡ`.
+This file first connects them with the tubes: a tube, with the exponents `m` and `r`, gives the
+numbers of a `StoppingData`, and the number `u` of the two is the same.
+
+It then proves [WL] `lem:tube-cubes`(iii) (`eq:tube-two-nine`), which compares the cube sizes
 of two scales of a tube: for `m < n`,
 
 `R_m ≤ L (1 + ĝ_n² b' (n - m))^{β₀} R_n` and `R_m ≤ (L + 1) (n - m)^{β₀} R_n`.
@@ -13,11 +18,16 @@ In terms of the number `a` of steps between the scale `n` and the unit scale and
 `s = n - m`, with `u = ĝ⁻² = ḡ⁻² + b' a + C_W`, this reads
 `R^{[a + s]} ≤ L (1 + b' s / u)^{β₀} R^{[a]}`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.Tube.toStoppingData`: the numbers `m`, `r`, `b'`, `C_W` of a tube.
+
 ## Main results
 
+* `CoreLean.WilsonLoop.Tube.upper_toStoppingData`: the two definitions of `u` agree.
 * `CoreLean.WilsonLoop.StoppingData.upper_add`: `u_m = u_n (1 + ĝ_n² b' (n - m))`.
 * `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le`,
-  `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'`: the two inequalities.
+  `CoreLean.WilsonLoop.StoppingData.cubeSize_add_le_succ_mul_rpow`: the two inequalities.
 -/
 
 noncomputable section
@@ -25,6 +35,41 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
+
+namespace Tube
+
+variable {𝔠 : TubeClass} (T : Tube 𝔠) {L : ℕ}
+
+/-- The numbers of a tube on which the cube sizes and the stopping index depend, with the
+exponents `m` of the block size and `r` of the cube sizes. -/
+def toStoppingData (m r : ℕ) (hL : 2 ≤ L) : StoppingData L where
+  m := m
+  r := r
+  b' := T.b'
+  CW := T.CW
+  two_le_L := hL
+  b'_nonneg := T.b'_pos.le
+  CW_nonneg := T.CW_nonneg
+
+/-- The number `u = ḡ⁻² + b' n + C_W` of `CoreLean.WilsonLoop.StoppingData.upper`, at the coupling
+of the tube, is the upper end of the window of the tube. -/
+@[simp]
+theorem upper_toStoppingData (m r : ℕ) (hL : 2 ≤ L) (n : ℕ) :
+    (T.toStoppingData m r hL).upper T.gbar n = T.upper n :=
+  rfl
+
+/-- `ḡ ≤ 1` for the coupling of a tube with `γ ≤ 1`. -/
+theorem gbar_le_one (hγ : 𝔠.γ ≤ 1) : T.gbar ≤ 1 := by
+  have h1 : (1 : ℝ) ≤ T.gbar ^ (-2 : ℤ) :=
+    (one_le_zpow_neg_two 𝔠.γ_pos hγ).trans (by linarith [T.gamma_le, T.CW_nonneg])
+  by_contra hcon
+  have h2 := one_lt_zpow_neg_two (inv_pos.2 T.gbar_pos) (inv_lt_one_of_one_lt₀ (not_le.1 hcon))
+  rw [zpow_neg_two_eq_inv_sq, inv_pow, inv_inv] at h2
+  rw [zpow_neg_two_eq_inv_sq] at h1
+  have h3 : (T.gbar ^ 2)⁻¹ < 1 := inv_lt_one_of_one_lt₀ h2
+  linarith
+
+end Tube
 
 namespace StoppingData
 
@@ -36,10 +81,13 @@ theorem upper_add (a s : ℕ) : D.upper gbar (a + s) = D.upper gbar a + D.b' * s
   push_cast
   ring
 
+variable (hg : 0 < gbar) (hg1 : gbar ≤ 1)
+include hg hg1
+
 /-- **[WL] `lem:tube-cubes`(iii)**, the first inequality of `eq:tube-two-nine`:
 `R_m ≤ L (1 + ĝ_n² b' (n - m))^{β₀} R_n`, if `log ĝ_n⁻² ≥ 1` and `r / log ĝ_n⁻² ≤ β₀`
 (in [WL], `r / log γ⁻² ≤ β₀` by the second condition of `eq:gamma-conditions`). -/
-theorem cubeSize_add_le (hg : 0 < gbar) (hg1 : gbar ≤ 1) {β₀ : ℝ} (a s : ℕ)
+theorem cubeSize_add_le {β₀ : ℝ} (a s : ℕ)
     (hlog : 1 ≤ Real.log (D.upper gbar a))
     (hβ : (D.r : ℝ) ≤ β₀ * Real.log (D.upper gbar a)) :
     (D.cubeSize gbar (a + s) : ℝ) ≤
@@ -56,7 +104,7 @@ theorem cubeSize_add_le (hg : 0 < gbar) (hg1 : gbar ≤ 1) {β₀ : ℝ} (a s : 
     rw [← Real.log_mul hu.ne' (by linarith), upper_add]
     congr 1
     field_simp
-  have hpow := rpow_le_of_le_add_log (lam := Real.log (D.upper gbar a))
+  have hpow := Real.rpow_le_of_le_add_log (lam := Real.log (D.upper gbar a))
     (mu := Real.log (D.upper gbar (a + s))) (c := 1 + D.b' * s / D.upper gbar a)
     (p := (D.r : ℝ)) (e := β₀) (by linarith) (by linarith) (by linarith) hsplit.le
     (Nat.cast_nonneg _) hβ
@@ -76,9 +124,10 @@ theorem cubeSize_add_le (hg : 0 < gbar) (hg1 : gbar ≤ 1) {β₀ : ℝ} (a s : 
 `R_m ≤ (L + 1) (n - m)^{β₀} R_n` for `m < n`, with `β₀ ∈ [0, 1]`.
 
 [WL] derives it from the fifth condition of `eq:gamma-conditions`.  Here it follows from the
-first inequality under the condition `b' ĝ_n² ≤ 1 / L`, which is of the same kind: it holds for
-`γ` small, since `b' ĝ_n² ≤ b^* γ²`. -/
-theorem cubeSize_add_le' (hg : 0 < gbar) (hg1 : gbar ≤ 1) {β₀ : ℝ} (hβ0 : 0 ≤ β₀)
+first inequality under the condition `hsmall`, `b' ĝ_n² ≤ 1 / L`, which is not among the
+conditions of [WL] but is of the same kind: it holds for `γ` small, since
+`b' ĝ_n² ≤ b^* γ²`. -/
+theorem cubeSize_add_le_succ_mul_rpow {β₀ : ℝ} (hβ0 : 0 ≤ β₀)
     (hβ1 : β₀ ≤ 1) (a : ℕ) {s : ℕ} (hs : 1 ≤ s) (hlog : 1 ≤ Real.log (D.upper gbar a))
     (hβ : (D.r : ℝ) ≤ β₀ * Real.log (D.upper gbar a))
     (hsmall : D.b' * L ≤ D.upper gbar a) :

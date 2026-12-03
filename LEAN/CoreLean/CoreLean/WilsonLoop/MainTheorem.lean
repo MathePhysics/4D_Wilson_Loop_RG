@@ -4,7 +4,8 @@ import CoreLean.WilsonLoop.Proof.Construction
 # Theorem 1.5 of [WL] (Uniform Bound and Limit)
 
 The construction and its estimates remain to be formalised in
-`CoreLean.WilsonLoop.exists_parameters_flow`.
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`; the coupling flow is proved from the
+properties of its coefficients in `CoreLean.WilsonLoop.FlowData.couplingFlow`.
 The uniform bound and nonvanishing below use the same chosen construction.
 -/
 

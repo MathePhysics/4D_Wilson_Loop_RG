@@ -6,14 +6,18 @@ import CoreLean.WilsonLoop.Proof.ChordArc
 import CoreLean.WilsonLoop.Proof.ChordArcBound
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
+import CoreLean.WilsonLoop.Proof.ConstructionConstants
+import CoreLean.WilsonLoop.Proof.ConvexBound
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.CornerIsolation
 import CoreLean.WilsonLoop.Proof.Corners
-import CoreLean.WilsonLoop.Proof.Depth
-import CoreLean.WilsonLoop.Proof.EnsembleDistance
-import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
+import CoreLean.WilsonLoop.Proof.Depth
+import CoreLean.WilsonLoop.Proof.EnsembleDistance
+import CoreLean.WilsonLoop.Proof.FlowData
+import CoreLean.WilsonLoop.Proof.FourCorners
+import CoreLean.WilsonLoop.Proof.InverseSquare
 import CoreLean.WilsonLoop.Proof.LengthsAtStep
 import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.Normalisation
@@ -22,16 +26,17 @@ import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
-import CoreLean.WilsonLoop.Proof.StoppingIdentity
 import CoreLean.WilsonLoop.Proof.Tube
 import CoreLean.WilsonLoop.Proof.TubeCubes
-import CoreLean.WilsonLoop.Proof.UniformBound
+import CoreLean.WilsonLoop.Proof.TubeThresholds
+import CoreLean.WilsonLoop.Proof.LoopSymmetry
+import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 
 /-!
 # Axioms used by the proof files
 
 The one statement which remains to be proved is
-`CoreLean.WilsonLoop.exists_parameters_flow`.  The results below are proved from the three
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`.  The results below are proved from the three
 standard axioms of Lean and Mathlib.  Each `#guard_msgs` fails the build if the list of axioms
 of the declaration changes.
 -/
@@ -97,10 +102,10 @@ info: 'CoreLean.WilsonLoop.Tube.coupling_le_ref' depends on axioms: [propext, Cl
 #print axioms CoreLean.WilsonLoop.Tube.coupling_le_ref
 
 /--
-info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul_sub_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.Tube.IsHistory.le_mul'
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.le_mul_sub_mul
 
 /--
 info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -147,10 +152,10 @@ info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le' depends on axioms: [prope
 #print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le
 
 /--
-info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le_rpow_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le_rpow_mul
 
 /--
 info: 'CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -207,14 +212,6 @@ info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation
 
 /--
-info: 'CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity
-
-/--
 info: 'CoreLean.WilsonLoop.Loop.refine' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -245,12 +242,12 @@ info: 'CoreLean.WilsonLoop.Ensemble.le_dist_refine' depends on axioms: [propext,
 #print axioms CoreLean.WilsonLoop.Ensemble.le_dist_refine
 
 /--
-info: 'CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.StoppingData.sq_mul_cubeSize_stoppingIndex_add_le' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul
+#print axioms CoreLean.WilsonLoop.StoppingData.sq_mul_cubeSize_stoppingIndex_add_le
 
 /--
 info: 'CoreLean.WilsonLoop.Loop.count_orients_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -495,13 +492,224 @@ info: 'CoreLean.WilsonLoop.StoppingData.depthZero_mono' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.StoppingData.depthZero_mono
 
 /--
-info: 'CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.StoppingData.cubeSize_add_le_succ_mul_rpow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.StoppingData.cubeSize_add_le'
+#print axioms CoreLean.WilsonLoop.StoppingData.cubeSize_add_le_succ_mul_rpow
 
 /--
 info: 'CoreLean.WilsonLoop.StoppingData.pow_depthZero_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.pow_depthZero_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.cube_mul_cubeSize_stoppingIndex_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.cube_mul_cubeSize_stoppingIndex_le
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.step_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.step_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.log_upper_le_log_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.log_upper_le_log_add
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.toStoppingData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.toStoppingData
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.toParameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.toParameters
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.tube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.tube
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.step_le
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.cubeExp_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.cubeExp_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.cubeSize_add_le_succ_mul_rpow' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.cubeSize_add_le_succ_mul_rpow
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.sq_mul_cubeSize_stoppingIndex_add_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.sq_mul_cubeSize_stoppingIndex_add_le
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.depthZero_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.depthZero_mono
+
+/--
+info: 'CoreLean.WilsonLoop.ConstructionConstants.pow_depthZero_succ_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ConstructionConstants.pow_depthZero_succ_le
+
+/--
+info: 'Real.sq_div_log_zpow_neg_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Real.sq_div_log_zpow_neg_two_le
+
+/--
+info: 'Real.rpow_le_of_le_add_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Real.rpow_le_of_le_add_log
+
+/--
+info: 'CoreLean.WilsonLoop.flowState_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.flowState_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.bareInvSq_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.bareInvSq_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.bareInvSq_mem_of_oneLoop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.bareInvSq_mem_of_oneLoop
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.isHistory_invSq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.isHistory_invSq
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.invSq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.invSq_self
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.invSq_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.invSq_succ
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.rgConstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.rgConstruction
+
+/--
+info: 'CoreLean.WilsonLoop.FlowData.couplingFlow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.couplingFlow
+
+/--
+info: 'CoreLean.WilsonLoop.exists_flowData_stepCoefficients' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_flowData_stepCoefficients
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero
+
+/--
+info: 'List.norm_sum_map_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_sum_map_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.threshold_le_mul_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.threshold_le_mul_sqrt
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.threshold_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.threshold_add_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.one_add_rpow_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.one_add_rpow_le
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.norm_expect_observable_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.norm_expect_observable_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.expect_observable_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.expect_observable_map
+
+/--
+info: 'CoreLean.WilsonLoop.Reflection.expect_mul_conj_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Reflection.expect_mul_conj_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback

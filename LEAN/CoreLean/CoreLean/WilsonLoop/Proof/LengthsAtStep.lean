@@ -82,8 +82,8 @@ theorem lengths_at_step [NeZero n] (hg : 0 < gbar) (hg1 : gbar < 1)
       L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤ D.stepScale gbar q d :=
   ⟨C.perimeter_refine _ _, C.shortestSegment_refine _ _, C.separation_refine _ _,
     C.le_shortestSegment_refine _ _, C.le_separation_refine _ _,
-    (le_pow_stoppingIndex_sub_mul hg hg1 hstep q d).1,
-    (le_pow_stoppingIndex_sub_mul hg hg1 hstep q d).2⟩
+    cube_mul_cubeSize_stoppingIndex_le hg hg1.le q d,
+    sq_mul_cubeSize_stoppingIndex_add_le hg hg1 hstep q d⟩
 
 /-- **[WL] `lem:stopping-index`, last assertion**: two distinct loops of an ensemble at level
 `q`, read on the lattice of the step `k ≤ K'`, on which one bond of `𝕋_q` consists of

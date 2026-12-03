@@ -1,6 +1,5 @@
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import CoreLean.CascadeFactor
+import CoreLean.WilsonLoop.Proof.InverseSquare
 
 /-!
 # The tube of a target
@@ -28,6 +27,8 @@ contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.ratio`: the ratio `ρ` of [WL] `eq:tube-ratio`.
 * `CoreLean.WilsonLoop.Tube.IsHistory`: the histories `(x₀, …, x_k)` of the tube at the cutoff
   `K` ([WL] `def:tube`).
+* `CoreLean.WilsonLoop.Tube.ofFlow`: the tube of the proof of [WL] `thm:coupling-flow`, with
+  `b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'` ([WL] `eq:flow-gamma`).
 
 ## Main results
 
@@ -37,7 +38,10 @@ contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.ref_le_coupling`, `CoreLean.WilsonLoop.Tube.coupling_le_ref`,
   `CoreLean.WilsonLoop.Tube.coupling_le_gamma`: `ĝ_j ≤ g_j ≤ ρ^{1/2} ĝ_j` and `g_j ≤ γ`
   ([WL] `eq:tube-coupling-ratio`).
-* `CoreLean.WilsonLoop.Tube.IsHistory.le_mul`, `CoreLean.WilsonLoop.Tube.IsHistory.le_mul'`,
+* `CoreLean.WilsonLoop.Tube.log_le_log_upper`, `CoreLean.WilsonLoop.Tube.log_upper_le_log_add`:
+  `log g_j⁻² ≤ log ĝ_j⁻² ≤ log g_j⁻² + log ρ` ([WL] `eq:tube-coupling-ratio`).
+* `CoreLean.WilsonLoop.Tube.IsHistory.le_mul`,
+  `CoreLean.WilsonLoop.Tube.IsHistory.le_mul_sub_mul`,
   `CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt`: [WL] `eq:tube-two-six`, in terms of the
   inverse squares.
 * `CoreLean.WilsonLoop.Tube.isHistory_upper`: the upper ends of the window form a history, so
@@ -46,7 +50,7 @@ contain the integer `K`, which enters with the histories.
 * `CoreLean.WilsonLoop.Tube.threshold_le`, `CoreLean.WilsonLoop.Tube.le_threshold`:
   [WL] `lem:tube-thresholds`(i).
 * `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le`,
-  `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'`: [WL] `eq:tube-two-seven`.
+  `CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le_rpow_mul`: [WL] `eq:tube-two-seven`.
 
 ## Implementation notes
 
@@ -61,36 +65,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-- `x⁻² = (x²)⁻¹`, for the integer exponent `-2`. -/
-theorem zpow_neg_two_eq_inv_sq (x : ℝ) : x ^ (-2 : ℤ) = (x ^ 2)⁻¹ := by
-  rw [zpow_neg]
-  norm_cast
-
-/-- If `μ ≤ λ + log c` with `c ≥ 1` and `p ≤ e λ`, then `μ^p ≤ c^e λ^p`: the step
-`(1 + log c / λ)^p ≤ c^{p/λ}` of [WL] `eq:tube-log-first`. -/
-theorem rpow_le_of_le_add_log {lam mu c p e : ℝ} (hlam : 0 < lam) (hmu : 0 ≤ mu) (hc : 1 ≤ c)
-    (h : mu ≤ lam + Real.log c) (hp : 0 ≤ p) (hpe : p ≤ e * lam) :
-    mu ^ p ≤ c ^ e * lam ^ p := by
-  have hc0 : 0 < c := by linarith
-  have h1 : lam + Real.log c ≤ lam * Real.exp (Real.log c / lam) := by
-    have := Real.add_one_le_exp (Real.log c / lam)
-    calc lam + Real.log c = lam * (Real.log c / lam + 1) := by field_simp; ring
-      _ ≤ lam * Real.exp (Real.log c / lam) := mul_le_mul_of_nonneg_left this hlam.le
-  have h2 : (lam * Real.exp (Real.log c / lam)) ^ p =
-      lam ^ p * Real.exp (Real.log c / lam * p) := by
-    rw [Real.mul_rpow hlam.le (Real.exp_pos _).le, ← Real.exp_mul]
-  have h3 : Real.exp (Real.log c / lam * p) = c ^ (p / lam) := by
-    rw [Real.rpow_def_of_pos hc0]
-    congr 1
-    ring
-  have h4 : c ^ (p / lam) ≤ c ^ e :=
-    Real.rpow_le_rpow_of_exponent_le hc ((div_le_iff₀ hlam).2 hpe)
-  calc mu ^ p ≤ (lam * Real.exp (Real.log c / lam)) ^ p :=
-        Real.rpow_le_rpow hmu (h.trans h1) hp
-    _ = c ^ (p / lam) * lam ^ p := by rw [h2, h3, mul_comm]
-    _ ≤ c ^ e * lam ^ p :=
-        mul_le_mul_of_nonneg_right h4 (Real.rpow_nonneg hlam.le _)
 
 /-- The numbers which are fixed before the tubes ([WL] l.522 and `def:tube`): the constant
 `β₀ ∈ (0, √2 - 1]` of the inequalities between the couplings, the bounds `0 < b_* ≤ b^*` on the
@@ -329,9 +303,19 @@ theorem b'_add_CW_le (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (hx : T.
     nlinarith [𝔠.β₀_le_one, 𝔠.β₀_pos, T.t_pos, T.CW_nonneg]
   linarith
 
-/-- `log ((g²)⁻¹) = log x` for the coupling `g = x^{-1/2}`. -/
-theorem log_inv_sq_inv_sqrt {z : ℝ} (hz : 0 < z) : Real.log (((√z)⁻¹) ^ 2)⁻¹ = Real.log z := by
-  rw [inv_pow, Real.sq_sqrt hz.le, inv_inv]
+/-- `log g_j⁻² ≤ log ĝ_j⁻²` ([WL] `eq:tube-coupling-ratio`, the last chain). -/
+theorem log_le_log_upper (hx : T.lower n ≤ x) (hx' : x ≤ T.upper n) :
+    Real.log x ≤ Real.log (T.upper n) :=
+  Real.log_le_log ((T.lower_pos n).trans_le hx) hx'
+
+/-- `log ĝ_j⁻² ≤ log g_j⁻² + log ρ` ([WL] `eq:tube-coupling-ratio`, the last chain). -/
+theorem log_upper_le_log_add (hx : T.lower n ≤ x) :
+    Real.log (T.upper n) ≤ Real.log x + Real.log T.ratio := by
+  have hxpos : 0 < x := (T.lower_pos n).trans_le hx
+  have hρ : 0 < T.ratio := zero_lt_one.trans_le T.one_le_ratio
+  rw [← Real.log_mul hxpos.ne' hρ.ne', mul_comm]
+  exact Real.log_le_log (T.upper_pos n)
+    ((T.upper_le_ratio_mul_lower n).trans (mul_le_mul_of_nonneg_left hx hρ.le))
 
 /-- The thresholds of a tube are the smaller ones: `τ_j ≤ τ(g_j)` for a function
 `τ(g) = g (log g⁻²)^p` with `γ ≤ e^{-p}`, which is increasing on `(0, γ]`
@@ -343,7 +327,7 @@ theorem threshold_le {p : ℝ} (hp : 0 ≤ p) (hγ : 𝔠.γ ≤ Real.exp (-p)) 
   have h := Cascade.mono_xlog hp (inv_pos.2 (Real.sqrt_pos.2 (T.upper_pos n)))
     (ref_le_coupling hx hx') ((coupling_le_gamma hx).trans hγ)
     ((coupling_le_gamma hx).trans_lt hγ1)
-  rwa [log_inv_sq_inv_sqrt (T.upper_pos n), log_inv_sq_inv_sqrt hxpos] at h
+  rwa [Real.log_inv_sq_inv_sqrt (T.upper_pos n), Real.log_inv_sq_inv_sqrt hxpos] at h
 
 /-- The loss in the thresholds of a tube: `ρ^{-1/2} τ(g_j) ≤ τ_j`, in the form
 `τ(g_j) ≤ ρ^{1/2} τ_j` ([WL] `eq:tube-threshold-ratio`, the lower bound). -/
@@ -444,7 +428,7 @@ theorem le_mul (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (h : T.IsHisto
 
 /-- `x_m ≤ (1 + β₀) (n - m) x_n` for `m < n`, if `b^* γ² ≤ β₀ / 2`: the second inequality
 `g_n ≤ (1 + β₀) (n - m)^{1/2} g_m` of [WL] `eq:tube-two-six`, with `(1 + β₀)^{1/2} ≤ 1 + β₀`. -/
-theorem le_mul' (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (h : T.IsHistory K k x) {m n : ℕ}
+theorem le_mul_sub_mul (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (h : T.IsHistory K k x) {m n : ℕ}
     (hmn : m < n) (hn : n ≤ k) : x m ≤ (1 + 𝔠.β₀) * ((n : ℝ) - m) * x n := by
   have h1 := h.le_mul hγ hmn hn
   have h2 : (1 : ℝ) ≤ (n : ℝ) - m := by
@@ -493,7 +477,7 @@ theorem log_rpow_le (h : T.IsHistory K k x) {pstar p : ℝ}
   have hle : Real.log (x n) ≤ Real.log (x m) + Real.log (1 + 𝔠.β₀ / 3) := by
     rw [← Real.log_mul (h.pos hm).ne' (by linarith), mul_comm]
     exact Real.log_le_log (h.pos hn) (h.le_mul_of_lt hmn hn)
-  have := rpow_le_of_le_add_log (e := 1) hlm hln hc hle hp
+  have := Real.rpow_le_of_le_add_log (e := 1) hlm hln hc hle hp
     (by linarith [h.log_gamma_le hm])
   rw [Real.rpow_one] at this
   refine this.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hlm.le _))
@@ -502,7 +486,7 @@ theorem log_rpow_le (h : T.IsHistory K k x) {pstar p : ℝ}
 /-- `(log g_m⁻²)^p ≤ (1 + g_n² β' (n - m))^{β₀} (log g_n⁻²)^p` for `m < n` and `p ∈ [0, p^*]`,
 with `β' = b' + C_W`, if `log γ⁻² ≥ p^* / β₀`: the second inequality of
 [WL] `eq:tube-two-seven`. -/
-theorem log_rpow_le' (h : T.IsHistory K k x) {pstar p : ℝ}
+theorem log_rpow_le_rpow_mul (h : T.IsHistory K k x) {pstar p : ℝ}
     (hlog : pstar / 𝔠.β₀ ≤ Real.log (𝔠.γ ^ (-2 : ℤ))) (hp : 0 ≤ p) (hp' : p ≤ pstar)
     (hpos : 0 < pstar) {m n : ℕ} (hmn : m < n) (hn : n ≤ k) :
     Real.log (x m) ^ p ≤
@@ -526,7 +510,7 @@ theorem log_rpow_le' (h : T.IsHistory K k x) {pstar p : ℝ}
     rw [← Real.log_mul hxn.ne' (by linarith)]
     refine Real.log_le_log (h.pos hm) ((h.le_add hmn hn).trans (le_of_eq ?_))
     field_simp
-  refine rpow_le_of_le_add_log hln hlm (by linarith) hle hp ?_
+  refine Real.rpow_le_of_le_add_log hln hlm (by linarith) hle hp ?_
   have := mul_le_mul_of_nonneg_left (h.log_gamma_le hn) 𝔠.β₀_pos.le
   linarith
 
@@ -548,11 +532,37 @@ theorem coupling_pos (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) : 0 < (√
 
 /-- `g_j⁻² = x_j` for the coupling `g_j = x_j^{-1/2}` of a history. -/
 theorem coupling_zpow (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) :
-    ((√(x j))⁻¹) ^ (-2 : ℤ) = x j := by
-  rw [zpow_neg, inv_zpow, inv_inv]
-  exact_mod_cast Real.sq_sqrt (h.pos hj).le
+    ((√(x j))⁻¹) ^ (-2 : ℤ) = x j :=
+  inv_sqrt_zpow_neg_two (h.pos hj).le
 
 end IsHistory
+
+/-! ### The constants of the flow ([WL] `eq:flow-gamma`) -/
+
+/-- The tube of the proof of [WL] `thm:coupling-flow`: with the decrease `A = 2 c ln L` of the
+inverse square of the coupling per step at zero coupling and the bound `δ' ≤ A / 5` of
+[WL] `prop:coefficients`(i), the numbers `b = A - δ'`, `b' = A + δ'`, and `C_W` form a tube with
+every `ḡ ≤ γ' = (γ⁻² + C_W)^{-1/2}`, if `γ⁻² ≥ (4 / β₀ - 1) C_W` ([WL] `eq:flow-gamma`).  In
+[WL], `b_* = A / 2` and `b^* = 3 A / 2` (`eq:tube-class-constants`). -/
+def ofFlow (𝔠 : TubeClass) (A δ CW gbar : ℝ) (hg : 0 < gbar) (hδ : 0 ≤ δ) (hδA : δ ≤ A / 5)
+    (hlow : 𝔠.bLow ≤ A - δ) (hupp : A + δ ≤ 𝔠.bUpp) (hCW : 0 ≤ CW)
+    (hγ : (4 / 𝔠.β₀ - 1) * CW ≤ 𝔠.γ ^ (-2 : ℤ)) (hgγ : 𝔠.γ ^ (-2 : ℤ) + CW ≤ gbar ^ (-2 : ℤ)) :
+    Tube 𝔠 where
+  b := A - δ
+  b' := A + δ
+  CW := CW
+  gbar := gbar
+  gbar_pos := hg
+  bLow_le := hlow
+  b_le := by linarith
+  b'_le := by linarith
+  b'_le_bUpp := hupp
+  CW_nonneg := hCW
+  gamma_le := hgγ
+  CW_le := by
+    have h : 4 * CW / 𝔠.β₀ = (4 / 𝔠.β₀ - 1) * CW + CW := by ring
+    rw [h]
+    linarith
 
 end Tube
 

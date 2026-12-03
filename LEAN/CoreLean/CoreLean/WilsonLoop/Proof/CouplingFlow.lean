@@ -26,28 +26,38 @@ This file proves that these three give the flow, by the intermediate value theor
 
 * `CoreLean.WilsonLoop.Tube.histories`: the set `H_k` of the histories ([WL] `def:tube`).
 * `CoreLean.WilsonLoop.flow`: the sequence `y₀ = x₀`, `y_{k+1} = y_k - β_k(y₀, …, y_k)`.
+* `CoreLean.WilsonLoop.Tube.flowSolutions`: the set of the initial values `x₀` whose flow is a
+  history of the tube and ends at `t = ḡ⁻²`.
+* `CoreLean.WilsonLoop.Tube.bareInvSq`: the smallest of them, the inverse square
+  `g₀(K, ḡ)⁻²` of the bare coupling ([WL] l.1142).
 
 ## Main results
 
 * `CoreLean.WilsonLoop.Tube.isClosed_histories`: `H_k` is closed.
-* `CoreLean.WilsonLoop.Tube.exists_history_flow`: there is a history `(y₀, …, y_K)` of the tube
-  with `y_K = t = ḡ⁻²` and `y_{k+1} = y_k - β_k(y₀, …, y_k)` for `k < K`.  The bounds
-  [WL] `eq:coupling-window` on the couplings `g_k = y_k^{-1/2}` are the statement that it is a
-  history.
-* `CoreLean.WilsonLoop.Tube.ofFlow`: the tube of the proof, with `b = 2 c ln L - δ'` and
-  `b' = 2 c ln L + δ'` ([WL] `eq:flow-gamma`).
-* `CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop`: the flow from the bounds
+* `CoreLean.WilsonLoop.flowState_congr`: the flow of a family of coefficients depends only on
+  the values of the coefficients along the flow.
+* `CoreLean.WilsonLoop.Tube.bareInvSq_mem`: the set of solutions contains its infimum.  The flow
+  `y` which starts there is a history `(y₀, …, y_K)` of the tube with `y_K = t = ḡ⁻²` and
+  `y_{k+1} = y_k - β_k(y₀, …, y_k)` for `k < K`.  The bounds [WL] `eq:coupling-window` on the
+  couplings `g_k = y_k^{-1/2}` are the statement that it is a history.
+* `CoreLean.WilsonLoop.Tube.bareInvSq_mem_of_oneLoop`,
+  `CoreLean.WilsonLoop.Tube.exists_history_flow_of_oneLoop`: the same from the bounds
   `|β_k - b_k| ≤ δ'` and `|∑ b_j - 2 c (n - m) ln L| ≤ C_W`.
 
 ## Implementation notes
 
-* A history is a sequence `ℕ → ℝ` of which only the entries `x₀, …, x_k` are constrained, and a
-  coefficient `β k : (ℕ → ℝ) → ℝ` is assumed to depend on these entries only.
+* A history is a sequence `ℕ → ℝ` of which only the entries `x₀, …, x_k` are constrained.  The
+  coefficient `β k` of the flow is evaluated at the sequence `(y₀, …, y_k, y_k, y_k, …)`
+  (`flowState`), so that no hypothesis on the dependence of `β k` on the later entries is
+  needed.
 * [WL] defines the flow for every initial value with the Euclidean projection onto the closed
   convex set `H_k` (`eq:projected-flow`).  Here the coefficient is instead extended from the
   closed set `H_k` to all sequences by the Tietze extension theorem, with values in the same
   interval `[lo_k, hi_k]`.  This uses the bounds of the coefficients one by one, as
   [WL] `prop:coefficients`(i) gives them, and needs neither convexity nor a projection.
+* The set of the solutions `x₀` of `y_K(x₀) = t` does not depend on the extension: for a
+  solution the extended flow is a history, on which the extension is not active.  So
+  `bareInvSq` is the number `g₀(K, ḡ)⁻²` of [WL], the smallest solution for the projected flow.
 -/
 
 noncomputable section
@@ -94,6 +104,12 @@ theorem flowState_apply_of_le {j k : ℕ} (h : j ≤ k) : flowState β x₀ k j 
     · simp only [flowState, hle, ite_true]
       exact ih hle
 
+/-- The state at the step `k` is continued by the constant `y_k`. -/
+theorem flowState_apply_of_ge {j k : ℕ} (h : k ≤ j) : flowState β x₀ k j = flow β x₀ k := by
+  cases k with
+  | zero => rfl
+  | succ k => simp [flow, flowState, show ¬ j ≤ k by omega]
+
 /-- The decrease of the flow between two steps is the sum of the coefficients. -/
 theorem flow_sub_flow {m n : ℕ} (h : m ≤ n) :
     flow β x₀ m - flow β x₀ n = ∑ j ∈ Finset.Ico m n, β j (flowState β x₀ j) := by
@@ -103,8 +119,30 @@ theorem flow_sub_flow {m n : ℕ} (h : m ≤ n) :
     rw [Finset.sum_Ico_succ_top hmn, ← ih, flow_succ]
     ring
 
-variable {β}
+variable {β x₀}
 
+/-- The flow of a family of coefficients depends only on the values of the coefficients along
+the flow: two families which agree at the states of the flow of the first, up to the step `K`,
+have the same states up to the step `K`. -/
+theorem flowState_congr {β' : ℕ → (ℕ → ℝ) → ℝ} {K : ℕ}
+    (h : ∀ k, k < K → β k (flowState β x₀ k) = β' k (flowState β x₀ k)) {k : ℕ} (hk : k ≤ K) :
+    flowState β x₀ k = flowState β' x₀ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have ih' := ih (Nat.le_of_succ_le hk)
+    funext j
+    simp only [flowState]
+    rw [← ih', h k hk]
+
+/-- Two families of coefficients which agree at the states of the flow of the first have the
+same flow. -/
+theorem flow_congr {β' : ℕ → (ℕ → ℝ) → ℝ} {K : ℕ}
+    (h : ∀ k, k < K → β k (flowState β x₀ k) = β' k (flowState β x₀ k)) {k : ℕ} (hk : k ≤ K) :
+    flow β x₀ k = flow β' x₀ k :=
+  congrFun (flowState_congr h hk) k
+
+variable (x₀) in
 /-- The entries of the flow are continuous functions of its initial value, if the coefficients
 are continuous. -/
 theorem continuous_flowState (hβ : ∀ k, Continuous (β k)) (k : ℕ) :
@@ -119,6 +157,7 @@ theorem continuous_flowState (hβ : ∀ k, Continuous (β k)) (k : ℕ) :
     · simp only [flowState, hj, ite_false]
       exact ((continuous_apply k).comp ih).sub ((hβ k).comp ih)
 
+variable (x₀) in
 theorem continuous_flow (hβ : ∀ k, Continuous (β k)) (k : ℕ) :
     Continuous fun x₀ : ℝ ↦ flow β x₀ k :=
   (continuous_apply k).comp (continuous_flowState hβ k)
@@ -192,23 +231,37 @@ theorem exists_continuous_extension (K k : ℕ) {f : (ℕ → ℝ) → ℝ} {lo 
 
 /-! ### The coupling flow -/
 
+/-- The set of the initial values `x₀` whose flow `y₀ = x₀`, `y_{k+1} = y_k - β_k(y₀, …, y_k)` is
+a history `(y₀, …, y_K)` of the tube and ends at `y_K = t = ḡ⁻²`. -/
+def flowSolutions (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) : Set ℝ :=
+  {x₀ | T.IsHistory K K (flow β x₀) ∧ flow β x₀ K = T.t}
+
+/-- The inverse square `g₀(K, ḡ)⁻²` of the bare coupling of the target: the smallest initial
+value whose flow is a history of the tube and ends at `t = ḡ⁻²` ([WL] l.1142). -/
+def bareInvSq (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) : ℝ := sInf (T.flowSolutions K β)
+
+variable {T} in
+/-- The states of a flow which is a history are histories. -/
+theorem flowState_mem_histories {K : ℕ} {β : ℕ → (ℕ → ℝ) → ℝ} {x₀ : ℝ}
+    (h : T.IsHistory K K (flow β x₀)) {k : ℕ} (hk : k ≤ K) :
+    flowState β x₀ k ∈ T.histories K k :=
+  (h.mono hk).congr fun _ hj ↦ (flowState_apply_of_le β x₀ hj).symm
+
 /-- **The coupling flow** ([WL] `thm:coupling-flow`, from the inputs of its proof in
-[WL] Section 4.2).  Let the coefficients `β k`, `k < K`, depend on the entries `x₀, …, x_k` only,
-be continuous on the histories `H_k` of the tube ([WL] `prop:coefficients`(ii)), and take values
-in `[lo k, hi k]` there ([WL] `prop:coefficients`(i)), where the sums of the numbers `lo` and
-`hi` lie in the window of the tube ([WL] `eq:beta-window`).  Then there is a history
-`(y₀, …, y_K)` of the tube which is a flow, `y_{k+1} = y_k - β_k(y₀, …, y_k)`, and ends at
-`y_K = t = ḡ⁻²`: the bare coupling `g₀ = y₀^{-1/2}` has the running couplings
-`g_k = y_k^{-1/2}` with `g_K = ḡ`. -/
-theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo hi : ℕ → ℝ)
-    (hdep : ∀ k, k < K → ∀ x x' : ℕ → ℝ, (∀ j, j ≤ k → x j = x' j) → β k x = β k x')
+[WL] Section 4.2).  Let the coefficients `β k`, `k < K`, be continuous on the histories `H_k` of
+the tube ([WL] `prop:coefficients`(ii)) and take values in `[lo k, hi k]` there
+([WL] `prop:coefficients`(i)), where the sums of the numbers `lo` and `hi` lie in the window of
+the tube ([WL] `eq:beta-window`).  Then the set of the initial values whose flow is a history
+`(y₀, …, y_K)` of the tube with `y_K = t = ḡ⁻²` contains its infimum: the bare coupling
+`g₀ = y₀^{-1/2}` has the running couplings `g_k = y_k^{-1/2}` with `g_K = ḡ`. -/
+theorem bareInvSq_mem (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo hi : ℕ → ℝ)
     (hcont : ∀ k, k < K → ContinuousOn (β k) (T.histories K k))
     (hlohi : ∀ k, k < K → lo k ≤ hi k)
     (hmem : ∀ k, k < K → ∀ x ∈ T.histories K k, lo k ≤ β k x ∧ β k x ≤ hi k)
     (hwin : ∀ m n, m < n → n ≤ K →
       T.b * ((n : ℝ) - m) - T.CW ≤ ∑ j ∈ Finset.Ico m n, lo j ∧
         ∑ j ∈ Finset.Ico m n, hi j ≤ T.b' * ((n : ℝ) - m) + T.CW) :
-    ∃ y : ℕ → ℝ, T.IsHistory K K y ∧ y K = T.t ∧ ∀ k, k < K → y (k + 1) = y k - β k y := by
+    T.bareInvSq K β ∈ T.flowSolutions K β := by
   -- the extended coefficients
   have hext : ∀ k, ∃ g : (ℕ → ℝ) → ℝ, Continuous g ∧
       (k < K → ∀ x ∈ T.histories K k, g x = β k x) ∧
@@ -241,7 +294,7 @@ theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo h
     · obtain ⟨h1, h2⟩ := hwindow x₀ 0 K hK le_rfl
       simp only [flow_zero, Nat.cast_zero, sub_zero] at h1 h2
       constructor <;> linarith
-  -- the bare coupling, by the intermediate value theorem
+  -- a solution exists, by the intermediate value theorem
   have hIVT : T.t ∈ (fun x₀ : ℝ ↦ flow βt x₀ K) '' Icc (T.lower K) (T.upper K) := by
     refine intermediate_value_Icc (T.lower_le_upper K)
       (continuous_flow hβt_cont K).continuousOn ⟨?_, ?_⟩
@@ -251,10 +304,9 @@ theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo h
     · have h := (hlast (T.upper K)).1
       have e : T.upper K = T.t + T.b' * K + T.CW := rfl
       linarith
-  obtain ⟨x₀, -, hx₀⟩ := hIVT
-  have hyK : flow βt x₀ K = T.t := hx₀
-  -- the flow is a history, [WL] "the projection is inactive"
-  have hhist : T.IsHistory K K (flow βt x₀) := by
+  -- the extended flow of a solution is a history, [WL] "the projection is inactive"
+  have hhist : ∀ x₀ : ℝ, flow βt x₀ K = T.t → T.IsHistory K K (flow βt x₀) := by
+    intro x₀ hyK
     refine ⟨le_rfl, fun j hj ↦ ?_, fun j hj ↦ ?_, fun m n hmn hn ↦ (hwindow x₀ m n hmn hn).1,
       fun m n hmn hn ↦ (hwindow x₀ m n hmn hn).2⟩
     · rcases hj.eq_or_lt with rfl | hlt
@@ -273,57 +325,54 @@ theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo h
         rw [hyK] at h
         simp only [upper, Nat.cast_sub hj]
         linarith
-  refine ⟨flow βt x₀, hhist, hyK, fun k hk ↦ ?_⟩
-  have hstate : flowState βt x₀ k ∈ T.histories K k :=
-    (hhist.mono hk.le).congr fun j hj ↦ (flowState_apply_of_le βt x₀ hj).symm
-  rw [flow_succ, hβt_eq k hk _ hstate]
-  congr 1
-  exact hdep k hk _ _ fun j hj ↦ flowState_apply_of_le βt x₀ hj
+  -- the solutions are those of the extended flow
+  have hsol : T.flowSolutions K β = {x₀ | flow βt x₀ K = T.t} := by
+    ext x₀
+    constructor
+    · rintro ⟨h1, h2⟩
+      have hagree : ∀ k, k < K → β k (flowState β x₀ k) = βt k (flowState β x₀ k) :=
+        fun k hk ↦ (hβt_eq k hk _ (flowState_mem_histories h1 hk.le)).symm
+      exact (flow_congr hagree le_rfl).symm.trans h2
+    · intro h
+      have h1 := hhist x₀ h
+      have hagree : ∀ k, k < K → βt k (flowState βt x₀ k) = β k (flowState βt x₀ k) :=
+        fun k hk ↦ hβt_eq k hk _ (flowState_mem_histories h1 hk.le)
+      exact ⟨h1.congr fun j hj ↦ flow_congr hagree hj, (flow_congr hagree le_rfl).symm.trans h⟩
+  rw [bareInvSq, hsol]
+  refine IsClosed.csInf_mem (isClosed_eq (continuous_flow hβt_cont K) continuous_const) ?_
+    ⟨T.lower K, fun x₀ hx₀ ↦ ?_⟩
+  · obtain ⟨x₀, -, hx₀⟩ := hIVT
+    exact ⟨x₀, hx₀⟩
+  · simpa using (hhist x₀ hx₀).lower_le 0 (Nat.zero_le K)
 
-/-! ### The constants of the flow ([WL] `eq:flow-gamma`) -/
-
-/-- The tube of the proof of [WL] `thm:coupling-flow`: with the decrease `A = 2 c ln L` of the
-inverse square of the coupling per step at zero coupling and the bound `δ' ≤ A / 5` of
-[WL] `prop:coefficients`(i), the numbers `b = A - δ'`, `b' = A + δ'`, and `C_W` form a tube with
-every `ḡ ≤ γ' = (γ⁻² + C_W)^{-1/2}`, if `γ⁻² ≥ (4 / β₀ - 1) C_W` ([WL] `eq:flow-gamma`).  In
-[WL], `b_* = A / 2` and `b^* = 3 A / 2` (`eq:tube-class-constants`). -/
-def ofFlow (𝔠 : TubeClass) (A δ CW gbar : ℝ) (hg : 0 < gbar) (hδ : 0 ≤ δ) (hδA : δ ≤ A / 5)
-    (hlow : 𝔠.bLow ≤ A - δ) (hupp : A + δ ≤ 𝔠.bUpp) (hCW : 0 ≤ CW)
-    (hγ : (4 / 𝔠.β₀ - 1) * CW ≤ 𝔠.γ ^ (-2 : ℤ)) (hgγ : 𝔠.γ ^ (-2 : ℤ) + CW ≤ gbar ^ (-2 : ℤ)) :
-    Tube 𝔠 where
-  b := A - δ
-  b' := A + δ
-  CW := CW
-  gbar := gbar
-  gbar_pos := hg
-  bLow_le := hlow
-  b_le := by linarith
-  b'_le := by linarith
-  b'_le_bUpp := hupp
-  CW_nonneg := hCW
-  gamma_le := hgγ
-  CW_le := by
-    have h : 4 * CW / 𝔠.β₀ = (4 / 𝔠.β₀ - 1) * CW + CW := by ring
-    rw [h]
-    linarith
+/-- **The coupling flow**: under the hypotheses of `bareInvSq_mem` there is an initial value
+whose flow is a history `(y₀, …, y_K)` of the tube and ends at `y_K = t = ḡ⁻²`. -/
+theorem exists_history_flow (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (lo hi : ℕ → ℝ)
+    (hcont : ∀ k, k < K → ContinuousOn (β k) (T.histories K k))
+    (hlohi : ∀ k, k < K → lo k ≤ hi k)
+    (hmem : ∀ k, k < K → ∀ x ∈ T.histories K k, lo k ≤ β k x ∧ β k x ≤ hi k)
+    (hwin : ∀ m n, m < n → n ≤ K →
+      T.b * ((n : ℝ) - m) - T.CW ≤ ∑ j ∈ Finset.Ico m n, lo j ∧
+        ∑ j ∈ Finset.Ico m n, hi j ≤ T.b' * ((n : ℝ) - m) + T.CW) :
+    ∃ x₀ : ℝ, T.IsHistory K K (flow β x₀) ∧ flow β x₀ K = T.t :=
+  ⟨_, T.bareInvSq_mem K β lo hi hcont hlohi hmem hwin⟩
 
 /-- **The coupling flow**, with the inputs in the form of [WL] `prop:coefficients` and
 `thm:one-loop-window`.  Let `bz k` be the coefficients at zero coupling (in [WL], `b_{k+1}`),
 with `|∑_{m ≤ j < n} bz j - A (n - m)| ≤ C_W` ([WL] `eq:one-loop-window`), and let the
 coefficients `β k` be continuous on the histories of the tube with `b = A - δ'`, `b' = A + δ'`
-and satisfy `|β k - bz k| ≤ δ'` there.  Then there is a history of the tube which is a flow and
-ends at `ḡ⁻²`. -/
-theorem exists_history_flow_of_oneLoop {A δ : ℝ} (hb : T.b = A - δ) (hb' : T.b' = A + δ)
+and satisfy `|β k - bz k| ≤ δ'` there.  Then the flow which starts at the inverse square
+`g₀(K, ḡ)⁻²` of the bare coupling is a history of the tube and ends at `ḡ⁻²`. -/
+theorem bareInvSq_mem_of_oneLoop {A δ : ℝ} (hb : T.b = A - δ) (hb' : T.b' = A + δ)
     (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (bz : ℕ → ℝ)
-    (hdep : ∀ k, k < K → ∀ x x' : ℕ → ℝ, (∀ j, j ≤ k → x j = x' j) → β k x = β k x')
     (hcont : ∀ k, k < K → ContinuousOn (β k) (T.histories K k))
     (hmem : ∀ k, k < K → ∀ x ∈ T.histories K k, |β k x - bz k| ≤ δ)
     (hone : ∀ m n, m < n → n ≤ K → |∑ j ∈ Finset.Ico m n, bz j - A * ((n : ℝ) - m)| ≤ T.CW) :
-    ∃ y : ℕ → ℝ, T.IsHistory K K y ∧ y K = T.t ∧ ∀ k, k < K → y (k + 1) = y k - β k y := by
+    T.bareInvSq K β ∈ T.flowSolutions K β := by
   have hδ : 0 ≤ δ := by
     have := T.b_le
     linarith
-  refine T.exists_history_flow K β (fun k ↦ bz k - δ) (fun k ↦ bz k + δ) hdep hcont
+  refine T.bareInvSq_mem K β (fun k ↦ bz k - δ) (fun k ↦ bz k + δ) hcont
     (fun k _ ↦ by linarith) (fun k hk x hx ↦ ?_) fun m n hmn hn ↦ ?_
   · have := abs_le.1 (hmem k hk x hx)
     constructor <;> linarith
@@ -333,6 +382,17 @@ theorem exists_history_flow_of_oneLoop {A δ : ℝ} (hb : T.b = A - δ) (hb' : T
     rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hcard,
       hb, hb']
     constructor <;> nlinarith [h.1, h.2]
+
+/-- **The coupling flow**, with the inputs in the form of [WL] `prop:coefficients` and
+`thm:one-loop-window`: there is an initial value whose flow is a history of the tube and ends
+at `ḡ⁻²`. -/
+theorem exists_history_flow_of_oneLoop {A δ : ℝ} (hb : T.b = A - δ) (hb' : T.b' = A + δ)
+    (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) (bz : ℕ → ℝ)
+    (hcont : ∀ k, k < K → ContinuousOn (β k) (T.histories K k))
+    (hmem : ∀ k, k < K → ∀ x ∈ T.histories K k, |β k x - bz k| ≤ δ)
+    (hone : ∀ m n, m < n → n ≤ K → |∑ j ∈ Finset.Ico m n, bz j - A * ((n : ℝ) - m)| ≤ T.CW) :
+    ∃ x₀ : ℝ, T.IsHistory K K (flow β x₀) ∧ flow β x₀ K = T.t :=
+  ⟨_, T.bareInvSq_mem_of_oneLoop hb hb' K β bz hcont hmem hone⟩
 
 end Tube
 
