@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CornerCount
 import CoreLean.WilsonLoop.Proof.CornerIsolation
 import CoreLean.WilsonLoop.Proof.Corners
+import CoreLean.WilsonLoop.Proof.Depth
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.FourCorners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
@@ -413,3 +414,15 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.depthZero_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.depthZero_spec
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.depthZero_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.depthZero_mono
