@@ -31,6 +31,9 @@ import CoreLean.WilsonLoop.Proof.TubeCubes
 import CoreLean.WilsonLoop.Proof.TubeThresholds
 import CoreLean.WilsonLoop.Proof.LoopSymmetry
 import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+import CoreLean.WilsonLoop.Proof.CentreSymmetry
+import CoreLean.WilsonLoop.Proof.WilsonReflection
+import CoreLean.WilsonLoop.Proof.Symmetries
 
 /-!
 # Axioms used by the proof files
@@ -713,3 +716,33 @@ info: 'CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Reflection.expect_sum_mul_conj_pullback
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.expect_observable_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.expect_observable_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Reflection.expect_sum_observable_mul_observable_reflection_of_inOpenHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Reflection.expect_sum_observable_mul_observable_reflection_of_inOpenHalf
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_map_translation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.renormExpect_map_translation
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.expect_observable_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.expect_observable_conj
