@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.ScaleSums
+import CoreLean.WilsonLoop.Proof.Tube
+import CoreLean.WilsonLoop.Proof.UniformBound
 
 /-!
 # Axioms used by the proof files
@@ -57,3 +59,27 @@ info: 'CoreLean.WilsonLoop.tsum_scale_exp_le' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.tsum_scale_exp_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_sum_weights_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_sum_weights_le
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.coupling_le_ref' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.coupling_le_ref
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.le_mul'
+
+/--
+info: 'CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Tube.IsHistory.le_mul_of_lt
