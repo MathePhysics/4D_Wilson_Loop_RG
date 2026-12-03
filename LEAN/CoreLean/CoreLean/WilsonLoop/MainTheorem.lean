@@ -1,9 +1,10 @@
-import CoreLean.WilsonLoop.Statement
+import CoreLean.WilsonLoop.Proof.Construction
 
 /-!
 # Theorem 1.5 of [WL] (Uniform Bound and Limit)
 
-The construction and its estimates remain to be formalised in `existsBalabanRG`.
+The construction and its estimates remain to be formalised in
+`CoreLean.WilsonLoop.exists_rgConstruction`.
 The uniform bound and nonvanishing below use the same chosen construction.
 -/
 
@@ -20,7 +21,10 @@ theorem existsBalabanRG (G : GaugeGroup N) [CompactSpace G.carrier]
     ∃ L₀ : ℝ → ℕ, ∀ (Λstar : ℝ) (L : ℕ) [NeZero L],
       2 ≤ Λstar → Odd L → L₀ Λstar ≤ L →
       ∃ rg : RGConstruction G L, BoundAndLimit rg Λstar ∧ Nonvanishing rg Λstar := by
-  sorry
+  obtain ⟨L₀, h⟩ := exists_rgConstruction G hconn hsimple
+  refine ⟨L₀, fun Λstar L _ hΛ hOdd hL ↦ ?_⟩
+  obtain ⟨rg, hflow, hbound, hcomp, hn⟩ := h Λstar L hΛ hOdd hL
+  exact ⟨rg, RGConstruction.boundAndLimit_of hflow hbound hcomp, hn⟩
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier]
 variable (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
