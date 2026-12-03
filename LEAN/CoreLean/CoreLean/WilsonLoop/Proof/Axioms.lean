@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
+import CoreLean.WilsonLoop.Proof.Refine
 import CoreLean.WilsonLoop.Proof.ScaleSums
 import CoreLean.WilsonLoop.Proof.Segments
 import CoreLean.WilsonLoop.Proof.Separation
@@ -197,3 +198,9 @@ info: 'CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity' depe
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.RGConstruction.uniformBound_of_stoppingIdentity
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.refine
