@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Proof.Adjacency
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.BentPath
 import CoreLean.WilsonLoop.Proof.ChordArc
+import CoreLean.WilsonLoop.Proof.ChordArcBound
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CornerCount
@@ -355,3 +356,9 @@ info: 'CoreLean.WilsonLoop.Loop.point_eq_point_add_of_mod_eq' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.point_eq_point_add_of_mod_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max

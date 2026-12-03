@@ -49,6 +49,7 @@ threshold of `eq:level-threshold` has four properties:
 | `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two closed axis-parallel intervals with end points in `x_* + a ℤ^d` have a common point of this lattice or are at `ℓ^∞`-distance at least `a` |
 | `BentPath.lean` | `lem:square-properties`(iii), second half; `lem:chord-arc`, the adjacent case | A site of a segment and a site of the next one are at `ℓ^∞`-distance `max(α, β)` for the distances `α`, `β` from the corner between them, so that the arc through the corner is at most twice the distance |
 | `ChordArc.lean` | `lem:square-properties`(i), the sites; `lem:arcs-around-set`(i), (ii) in part; `lem:long-arcs` | If `Λ(C) ≤ Λ`, a set of sites of the loop of periodic diameter at most `D` has at most `2 Λ D + 1` elements, and lies in the arc of `2 Λ D` bonds around each of its sites, whose points are within `Λ D` of that site; two sites half the loop apart are at distance at least `P/(2Λ)` |
+| `ChordArcBound.lean` | `lem:chord-arc`, the upper bound; `prop:loops-on-torus`(v) | `Λ(C) ≤ max(2, P(C)/(2 δ(C)))` for every `Loop`: two points lie on one segment of the unfolding, on two adjacent ones, or at distance at least `δ(C)` |
 | `ChordBelowArc.lean` | `eq:chord-below-arc`, `prop:loops-on-torus`(iii), `lem:arcs-around-set`(iii) | The lift of a `Loop` is `1`-Lipschitz and returns after one turn translated by a period; `|x - y|_N ≤ d_C(x, y) ≤ P(C)/2`; `P(C)` is even if `n` is |
 | `CornerCount.lean` | `lem:chord-arc`, the corners | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement |
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
@@ -68,7 +69,8 @@ threshold of `eq:level-threshold` has four properties:
 
 * Section 2 (geometry of loops): `lem:corners`(iv); `lem:separation`(ii) in the
   generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
-  two loops read on a finer lattice, which is the one used); the bounds on `Λ(C)` in `lem:chord-arc`; in `lem:arcs-around-set`(ii), the gaps and the
+  two loops read on a finer lattice, which is the one used); the lower bound `Λ(C) ≥ 2` of `lem:chord-arc` as a statement about the supremum (the
+  definition `ChordArcLE` includes it); in `lem:arcs-around-set`(ii), the gaps and the
   uniqueness of the shortest arc; `lem:small-cubes`, `lem:cubes-along-arc`, `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),

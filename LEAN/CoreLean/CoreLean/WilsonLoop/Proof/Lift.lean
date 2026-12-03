@@ -158,21 +158,24 @@ theorem dvd_perimeter_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
   · rw [hσ, mul_neg, mul_one, dvd_neg] at hcast
     exact Int.natCast_dvd_natCast.1 hcast
 
+/-- The bonds of a loop without corners have one orientation. -/
+theorem orientAt_of_no_corner (hno : ¬ ∃ i, C.IsCornerAt i) (m : ℕ) :
+    C.orientAt m = C.orientAt 0 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    by_contra hne
+    exact hno ⟨m + 1, Nat.succ_le_succ (Nat.zero_le m), by
+      simpa [ih] using fun e : C.orientAt 0 = C.orientAt (m + 1) ↦ hne e.symm⟩
+
 /-- The lift of a loop without corners is a straight line. -/
 theorem liftSite_of_no_corner (hno : ¬ ∃ i, C.IsCornerAt i) (m : ℕ) :
     C.liftSite m = C.liftSite 0 + (m : ℤ) • orientVec (C.orientAt 0) := by
-  have hor : ∀ m, C.orientAt m = C.orientAt 0 := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      by_contra hne
-      exact hno ⟨m + 1, Nat.succ_le_succ (Nat.zero_le m), by
-        simpa [ih] using fun e : C.orientAt 0 = C.orientAt (m + 1) ↦ hne e.symm⟩
   induction m with
   | zero => simp
   | succ m ih =>
-    rw [C.liftSite_succ, ih, hor m, Nat.cast_succ, add_smul, one_smul, add_assoc]
+    rw [C.liftSite_succ, ih, C.orientAt_of_no_corner hno m, Nat.cast_succ, add_smul, one_smul,
+      add_assoc]
 
 /-- **[WL] `prop:loops-on-torus`(ii)**, the first case: a loop without corners is a closed line
 along a coordinate axis, and `P(C) = N`. -/
