@@ -27,6 +27,10 @@ tube of the target ([WL] l.972).  The lemmas of [WL] Section 3 which the files `
   `CoreLean.WilsonLoop.ConstructionConstants.toParameters`: the numbers on which the stopping
   index and the statement depend.
 * `CoreLean.WilsonLoop.ConstructionConstants.tube`: the tube of a coupling `ḡ ∈ (0, γ₀]`.
+* `CoreLean.WilsonLoop.DepthConstants`: the constants of the construction with the exponents
+  `p₀`, `q₁` of `ν_L = p₀ + q₁ + 7 r + 1` and the two conditions of [WL] `lem:depth`
+  (`p^* ≥ ν_L` and `eq:gamma-depth`).
+* `CoreLean.WilsonLoop.DepthConstants.depth`: the depth `N_k` ([WL] `def:depth`(iii)).
 
 ## Main results
 
@@ -44,13 +48,26 @@ tube of the target ([WL] l.972).  The lemmas of [WL] Section 3 which the files `
   `CoreLean.WilsonLoop.ConstructionConstants.depthZero_mono`,
   `CoreLean.WilsonLoop.ConstructionConstants.pow_depthZero_succ_le`: [WL] `lem:depth`(i) and the
   bound `eq:depth-n-zero-bound`.
+* `CoreLean.WilsonLoop.DepthConstants.depth_mono`,
+  `CoreLean.WilsonLoop.DepthConstants.zpow_neg_depth_le`,
+  `CoreLean.WilsonLoop.DepthConstants.pow_depth_le`: [WL] `lem:depth`(i) and (ii) for the depth
+  `N_k = max (N₀(k) + 1, N'_k)`.
+* `CoreLean.WilsonLoop.DepthConstants.zpow_neg_depth_le_of_isHistory`,
+  `CoreLean.WilsonLoop.DepthConstants.pow_depth_le_of_isHistory`,
+  `CoreLean.WilsonLoop.DepthConstants.depth_le_cubeSize`: [WL] `lem:depth`(iii),
+  `eq:depth-bounds`.
 
 ## Implementation notes
 
 * The condition `bUpp_mul_sq_le_inv`, `b^* γ² ≤ 1 / L`, is not among the conditions of [WL].
   It holds for all sufficiently small `γ`, as the conditions of `eq:gamma-conditions` do, and
-  `cubeSize_add_le_succ_mul_rpow` uses it in the place of the fifth of them.  The third and the
-  fifth condition of `eq:gamma-conditions` are fields of the structure and are not yet used.
+  `cubeSize_add_le_succ_mul_rpow` uses it in the place of the fifth of them, and so do the
+  bounds on the depth which rest on it (`pow_depth_le` and `pow_depth_le_of_isHistory`).  The
+  fifth condition of `eq:gamma-conditions` is a field of the structure and is not yet used.
+* The conditions which [WL] adds for `lem:depth`, `p^* ≥ ν_L` and `eq:gamma-depth`, are
+  fields of the extension `DepthConstants`, not of `ConstructionConstants`.
+* [WL] derives `N_k ≤ R_k` from `eq:gamma-depth` at `λ = log g_k⁻²` for a history; it is
+  proved here at `λ = log ĝ_k⁻²`, which needs no history (`DepthConstants.depth_le_cubeSize`).
 * For the constants of a tube class, the hypotheses of the lemmas on the histories of a tube in
   `CoreLean.WilsonLoop.Tube.IsHistory` are the fields `bUpp_mul_sq_le` and `pstar_div_le`.
 -/
@@ -394,6 +411,175 @@ theorem pow_depthZero_succ_le (n : ℕ) :
 end Target
 
 end ConstructionConstants
+
+/-! ### The depth ([WL] `def:depth`, `lem:depth`) -/
+
+/-- The constants of the construction together with the exponents `p₀` of the plaquette
+threshold and `q₁` of the radius `α₁`, which enter the exponent `ν_L = p₀ + q₁ + 7 r + 1` of the
+depth, and the two conditions which [WL] adds for `lem:depth`: `p^* ≥ ν_L`, and the condition
+`eq:gamma-depth` on `γ`. -/
+structure DepthConstants (L : ℕ) extends ConstructionConstants L where
+  /-- The exponent `p₀` of the plaquette threshold ([WL] `def:tube-parameters`(ii)). -/
+  p₀ : ℝ
+  /-- The exponent `q₁` of the radius `α₁` ([WL] `def:tube-parameters`(iv)). -/
+  q₁ : ℝ
+  p₀_nonneg : 0 ≤ p₀
+  q₁_nonneg : 0 ≤ q₁
+  /-- `p^* ≥ ν_L` ([WL], the hypothesis of `lem:depth`). -/
+  nu_le_pstar : p₀ + q₁ + 7 * r + 1 ≤ pstar
+  /-- The condition [WL] `eq:gamma-depth`: for every `λ ≥ log γ⁻²`,
+  `log_L (16 L⁴ (L + 1)²) + ν_L log_L λ ≤ λ^r`. -/
+  gamma_depth : ∀ l : ℝ, Real.log (γ ^ (-2 : ℤ)) ≤ l →
+    Real.logb L (16 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2) +
+      (p₀ + q₁ + 7 * r + 1) * Real.logb L l ≤ l ^ r
+
+namespace DepthConstants
+
+variable {L : ℕ} (C : DepthConstants L)
+
+/-- The exponent `ν_L = p₀ + q₁ + 7 r + 1` of the depth ([WL] `def:depth`). -/
+def ν : ℝ := C.p₀ + C.q₁ + 7 * C.r + 1
+
+/-- The constant `C_dep = 16 L⁴ (L + 1)²` of [WL] `eq:depth-bounds`. -/
+def Cdep (L : ℕ) : ℝ := 16 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2
+
+/-- The depth `N_k` of the `R`-operation at the scale `n = K - k` steps below the unit scale, for
+the coupling `ḡ` of the target ([WL] `def:depth`(iii)). -/
+def depth (gbar : ℝ) (n : ℕ) : ℕ := C.stoppingData.depth gbar C.ν n
+
+/-- `ν_L ≥ 2 r`. -/
+theorem two_mul_r_le_ν : 2 * (C.stoppingData.r : ℝ) ≤ C.ν := by
+  have := C.p₀_nonneg
+  have := C.q₁_nonneg
+  have : (0 : ℝ) ≤ C.r := Nat.cast_nonneg _
+  change 2 * (C.r : ℝ) ≤ C.ν
+  unfold ν
+  linarith
+
+theorem ν_nonneg : 0 ≤ C.ν := le_trans (by positivity) C.two_mul_r_le_ν
+
+theorem ν_le_pstar : C.ν ≤ C.pstar := C.nu_le_pstar
+
+section Target
+
+variable {C} {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ C.γ₀)
+include hg hle
+
+/-- **[WL] `lem:depth`(i)**: the depth `N_k` is nonincreasing in `k`, that is, nondecreasing
+in the number `n = K - k` of steps below the unit scale. -/
+theorem depth_mono {n n' : ℕ} (hnn' : n ≤ n') : C.depth gbar n ≤ C.depth gbar n' :=
+  StoppingData.depth_mono hg (ConstructionConstants.lt_one hle)
+    (ConstructionConstants.step_le hg hle) C.ν_nonneg hnn'
+
+/-- **[WL] `lem:depth`(i)**: `N'_k` is nonincreasing in `k`. -/
+theorem depthPrime_mono {n n' : ℕ} (hnn' : n ≤ n') :
+    C.stoppingData.depthPrime gbar C.ν n ≤ C.stoppingData.depthPrime gbar C.ν n' :=
+  StoppingData.depthPrime_mono hg (ConstructionConstants.lt_one hle).le C.ν_nonneg hnn'
+
+/-- **[WL] `lem:depth`(ii)**, the first inequality: `L^{-N_k} ≤ (log ĝ_k⁻²)^{-ν_L}`. -/
+theorem zpow_neg_depth_le (n : ℕ) :
+    (L : ℝ) ^ (-(C.depth gbar n : ℤ)) ≤ Real.log (C.stoppingData.upper gbar n) ^ (-C.ν) :=
+  StoppingData.zpow_neg_depth_le n
+    (by linarith [ConstructionConstants.two_le_log_upper hg hle n])
+
+/-- **[WL] `lem:depth`(ii)**, the second inequality:
+`L^{N_k} ≤ 4 L⁴ (L + 1)² (log ĝ_k⁻²)^{ν_L}`.  The proof uses the condition `b^* γ² ≤ 1 / L` in
+the place of the fifth condition of [WL] `eq:gamma-conditions`. -/
+theorem pow_depth_le (n : ℕ) :
+    (L : ℝ) ^ C.depth gbar n ≤
+      4 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2 * Real.log (C.stoppingData.upper gbar n) ^ C.ν :=
+  StoppingData.pow_depth_le hg (ConstructionConstants.lt_one hle).le C.three_le_L C.β₀_pos.le
+    C.β₀_le_one (ConstructionConstants.one_le_cubeExp hg hle) C.two_mul_r_le_ν n
+    (by linarith [ConstructionConstants.two_le_log_upper hg hle n])
+    (ConstructionConstants.r_le_mul_log_upper hg hle n)
+    (ConstructionConstants.b'_mul_le_upper hg hle n)
+
+/-- **[WL] `lem:depth`(iii)**, the third bound of `eq:depth-bounds`: `N_k ≤ R_k`. -/
+theorem depth_le_cubeSize (n : ℕ) : C.depth gbar n ≤ C.stoppingData.cubeSize gbar n :=
+  StoppingData.depth_le_cubeSize hg (ConstructionConstants.lt_one hle).le C.three_le_L
+    C.β₀_pos.le C.β₀_le_one (ConstructionConstants.one_le_cubeExp hg hle) C.two_mul_r_le_ν n
+    (by linarith [ConstructionConstants.two_le_log_upper hg hle n])
+    (ConstructionConstants.r_le_mul_log_upper hg hle n)
+    (ConstructionConstants.b'_mul_le_upper hg hle n)
+    (C.gamma_depth _ (ConstructionConstants.log_gamma_le_log_upper hg hle n))
+
+variable {K k k' : ℕ} {x : ℕ → ℝ} (h : (ConstructionConstants.tube hg hle).IsHistory K k' x)
+  (hk : k ≤ k')
+include h hk
+
+/-- `log g_k⁻² ≤ log ĝ_k⁻²` for a history ([WL] `eq:tube-coupling-ratio`). -/
+theorem log_le_log_upper_of_isHistory :
+    Real.log (x k) ≤ Real.log (C.stoppingData.upper gbar (K - k)) :=
+  Tube.log_le_log_upper (h.lower_le k hk) (h.le_upper k hk)
+
+/-- `(log ĝ_k⁻²)^{ν_L} ≤ 2 (log g_k⁻²)^{ν_L}` for a history: the third condition of
+[WL] `eq:gamma-conditions` with `ν_L ≤ p^*` ([WL], the proof of `lem:depth`(iii)). -/
+theorem rpow_log_upper_le_of_isHistory :
+    Real.log (C.stoppingData.upper gbar (K - k)) ^ C.ν ≤ 2 * Real.log (x k) ^ C.ν := by
+  set T := ConstructionConstants.tube hg hle
+  set l0 := Real.log (C.γ ^ (-2 : ℤ))
+  set a := Real.log (x k)
+  set c := Real.log (3 / 2) / l0
+  have hl0 : 2 ≤ l0 := C.two_le_log_gamma
+  have ha : l0 ≤ a := h.log_gamma_le hk
+  have hc : 0 ≤ c := div_nonneg (Real.log_nonneg (by norm_num)) (by linarith)
+  have hρ : 0 < T.ratio := zero_lt_one.trans_le T.one_le_ratio
+  -- `log ĝ⁻² ≤ log g⁻² + log ρ ≤ (1 + c) log g⁻²`
+  have h1 : Real.log (C.stoppingData.upper gbar (K - k)) ≤ a * (1 + c) := by
+    have h2 := Tube.log_upper_le_log_add (h.lower_le k hk)
+    have h3 : Real.log T.ratio ≤ Real.log (3 / 2) := Real.log_le_log hρ T.ratio_le
+    have h4 : Real.log (3 / 2) ≤ a * c := by
+      rw [mul_div_assoc', le_div_iff₀ (by linarith)]
+      rw [mul_comm a]
+      exact mul_le_mul_of_nonneg_left ha (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 3 / 2))
+    change Real.log (T.upper (K - k)) ≤ a * (1 + c)
+    linarith
+  have hlog0 : 0 ≤ Real.log (C.stoppingData.upper gbar (K - k)) :=
+    Real.log_nonneg (StoppingData.one_le_upper hg (ConstructionConstants.lt_one hle).le _)
+  have h5 : (1 + c) ^ C.ν ≤ 2 :=
+    (Real.rpow_le_rpow_of_exponent_le (by linarith) C.ν_le_pstar).trans
+      C.one_add_log_div_rpow_le
+  calc Real.log (C.stoppingData.upper gbar (K - k)) ^ C.ν ≤ (a * (1 + c)) ^ C.ν :=
+        Real.rpow_le_rpow hlog0 h1 C.ν_nonneg
+    _ = a ^ C.ν * (1 + c) ^ C.ν := Real.mul_rpow (by linarith) (by linarith)
+    _ ≤ a ^ C.ν * 2 := mul_le_mul_of_nonneg_left h5 (Real.rpow_nonneg (by linarith) _)
+    _ = 2 * a ^ C.ν := mul_comm _ _
+
+/-- **[WL] `lem:depth`(iii)**, the first bound of `eq:depth-bounds`: for a history
+`(x_0, …, x_{k'})` of the tube of the target and `k ≤ k'`, `L^{-N_k} ≤ (log g_k⁻²)^{-ν_L}`,
+with `g_k⁻² = x_k` and the scale `k` at `K - k` steps below the unit scale. -/
+theorem zpow_neg_depth_le_of_isHistory :
+    (L : ℝ) ^ (-(C.depth gbar (K - k) : ℤ)) ≤ Real.log (x k) ^ (-C.ν) := by
+  have ha : 0 < Real.log (x k) := by
+    linarith [h.log_gamma_le hk, C.two_le_log_gamma]
+  rw [zpow_neg, zpow_natCast, Real.rpow_neg ha.le]
+  refine inv_anti₀ (Real.rpow_pos_of_pos ha _) ?_
+  exact (Real.rpow_le_rpow ha.le (log_le_log_upper_of_isHistory hg hle h hk) C.ν_nonneg).trans
+    (StoppingData.rpow_log_le_pow_depth C.ν (K - k))
+
+/-- **[WL] `lem:depth`(iii)**, the second bound of `eq:depth-bounds`: for a history
+`(x_0, …, x_{k'})` of the tube of the target and `k ≤ k'`,
+`L^{N_k} ≤ C_dep (log g_k⁻²)^{ν_L}` with `C_dep = 16 L⁴ (L + 1)²`.  The proof uses the
+condition `b^* γ² ≤ 1 / L` in the place of the fifth condition of [WL] `eq:gamma-conditions`. -/
+theorem pow_depth_le_of_isHistory :
+    (L : ℝ) ^ C.depth gbar (K - k) ≤ Cdep L * Real.log (x k) ^ C.ν := by
+  have h1 := pow_depth_le hg hle (C := C) (K - k)
+  have h2 := rpow_log_upper_le_of_isHistory hg hle h hk
+  have hC : (0 : ℝ) ≤ 4 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2 := by positivity
+  calc (L : ℝ) ^ C.depth gbar (K - k)
+      ≤ 4 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2 *
+          Real.log (C.stoppingData.upper gbar (K - k)) ^ C.ν := h1
+    _ ≤ 4 * (L : ℝ) ^ 4 * ((L : ℝ) + 1) ^ 2 * (2 * Real.log (x k) ^ C.ν) :=
+        mul_le_mul_of_nonneg_left h2 hC
+    _ ≤ Cdep L * Real.log (x k) ^ C.ν := by
+        have : 0 ≤ Real.log (x k) ^ C.ν :=
+          Real.rpow_nonneg (by linarith [h.log_gamma_le hk, C.two_le_log_gamma]) _
+        unfold Cdep
+        nlinarith
+
+end Target
+
+end DepthConstants
 
 end WilsonLoop
 
