@@ -22,6 +22,9 @@ its initial point translated by a period of the torus.
 * `CoreLean.WilsonLoop.Loop.even_perimeter`: the perimeter is even if `n` is
   ([WL] `prop:loops-on-torus`(i)).
 * `CoreLean.WilsonLoop.Loop.arcDist_le_half`: `d_C ≤ P(C) / 2`.
+* `CoreLean.WilsonLoop.Loop.diam_le_half_of_closed`: [WL] `lem:corners`(iv), for a loop whose
+  lift is closed; `CoreLean.WilsonLoop.Loop.smallDiameter_of_closed`: such a loop with
+  `3 P(C) < 2 n` has small diameter.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_half`: two points of a loop are at periodic
   distance at most `P(C) / 2`, which gives [WL] `lem:arcs-around-set`(iii).
 -/
@@ -241,6 +244,56 @@ theorem torusDist_point_le_half [NeZero n] {t t' : ℝ} (ht : 0 ≤ t) (htP : t 
     (ht' : 0 ≤ t') (htP' : t' ≤ C.perimeter) :
     torusDist n (C.point t) (C.point t') ≤ (C.perimeter : ℝ) / 2 :=
   (C.torusDist_point_le_arcDist ht htP ht' htP').trans (C.arcDist_le_half t t')
+
+/-! ### Loops whose lift is closed ([WL] `lem:corners`(iv)) -/
+
+/-- For a loop whose lift is closed, the `ℓ^∞`-distance of two points of the lift is at most the
+length of the shorter of the two arcs between them ([WL] `eq:chord-below-arc`). -/
+theorem dist_point_le_arcDist_of_closed (h : C.liftSite C.perimeter = C.liftSite 0) {t t' : ℝ}
+    (ht : 0 ≤ t) (htP : t ≤ C.perimeter) (ht' : 0 ≤ t') (htP' : t' ≤ C.perimeter) :
+    dist (C.point t) (C.point t') ≤ C.arcDist t t' := by
+  have hw : ∀ (i : ℕ) (μ : Fin 4),
+      C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * (0 : Fin 4 → ℤ) μ := fun i μ ↦ by
+    rw [C.liftSite_add_perimeter h]
+    simp
+  have hper : ∀ u : ℝ, 0 ≤ u → C.point (u + C.perimeter) = C.point u := fun u hu ↦ by
+    rw [point_add_perimeter hw hu]
+    funext μ
+    simp [periodShift]
+  have hP : (0 : ℝ) ≤ C.perimeter := Nat.cast_nonneg _
+  unfold arcDist
+  refine le_min ?_ ?_
+  · refine (dist_pi_le_iff (abs_nonneg _)).2 fun μ ↦ ?_
+    rw [Real.dist_eq]
+    rcases le_total t t' with hle | hle
+    · rw [abs_sub_comm, abs_sub_comm t t', abs_of_nonneg (by linarith : 0 ≤ t' - t)]
+      exact C.abs_point_sub_le ht hle μ
+    · rw [abs_of_nonneg (by linarith : 0 ≤ t - t')]
+      exact C.abs_point_sub_le ht' hle μ
+  · rcases le_total t t' with hle | hle
+    · rw [abs_sub_comm t t', abs_of_nonneg (by linarith : 0 ≤ t' - t)]
+      refine (dist_pi_le_iff (by linarith)).2 fun μ ↦ ?_
+      rw [Real.dist_eq, ← hper t ht]
+      exact (C.abs_point_sub_le ht' (by linarith) μ).trans (by linarith)
+    · rw [abs_of_nonneg (by linarith : 0 ≤ t - t')]
+      refine (dist_pi_le_iff (by linarith)).2 fun μ ↦ ?_
+      rw [Real.dist_eq, ← hper t' ht', abs_sub_comm]
+      exact (C.abs_point_sub_le ht (by linarith) μ).trans (by linarith)
+
+/-- **[WL] `lem:corners`(iv)**, `diam(C) ≤ P(C)/2`, for a loop whose lift is closed: the
+`ℓ^∞`-diameter of the lift is at most half the perimeter. -/
+theorem diam_le_half_of_closed (h : C.liftSite C.perimeter = C.liftSite 0) :
+    Metric.diam (C.point '' Set.Icc (0 : ℝ) (C.perimeter : ℝ)) ≤ (C.perimeter : ℝ) / 2 := by
+  refine Metric.diam_le_of_forall_dist_le (by positivity) ?_
+  rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩
+  exact (C.dist_point_le_arcDist_of_closed h ht.1 ht.2 ht'.1 ht'.2).trans
+    (C.arcDist_le_half t t')
+
+/-- A loop whose lift is closed and whose perimeter satisfies `3 P(C) < 2 n` has small diameter
+([WL] `def:loop-ensemble`(ii)). -/
+theorem smallDiameter_of_closed (h : C.liftSite C.perimeter = C.liftSite 0)
+    (hP : 3 * (C.perimeter : ℝ) < 2 * n) : C.SmallDiameter :=
+  ⟨h, by linarith [C.diam_le_half_of_closed h]⟩
 
 end Loop
 

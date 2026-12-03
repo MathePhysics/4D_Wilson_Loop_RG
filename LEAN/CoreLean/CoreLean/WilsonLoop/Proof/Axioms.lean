@@ -375,3 +375,9 @@ info: 'CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.diam_le_half_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.diam_le_half_of_closed
