@@ -139,6 +139,84 @@ lemma mul_exp_le {ρ t : ℝ} (hρ : 0 < ρ) :
         rw [mul_assoc, ← Real.exp_add]; congr 2; ring
 
 set_option maxHeartbeats 3200000 in
+-- The signed cutoff difference acts at the input and output determining points.
+/-- The local commutator estimate for a block kernel and a Lipschitz cutoff. -/
+theorem comm_kernel_local (T : SeqDom) [NeZero N]
+    (X : Module.End ℂ (Site (SequenceAverages.N0 T) → Mat))
+    (χ ψ : Site (SequenceAverages.N0 T) → ℝ) {bX ρ Kh : ℝ}
+    (hbX : 0 ≤ bX) (hρ : 0 < ρ) (hKh0 : 0 ≤ Kh)
+    (hχ : ∀ x, |χ x| ≤ 1) (hψ : ∀ x y, |ψ x - ψ y| ≤ Kh * T.dF x y)
+    (hX : BB (aB T) (dB T) X (nrmD T) (nrmD T) Finset.univ Finset.univ bX (2 + 2) ρ) :
+    BB (aB T) (dB T)
+      (fun ν => (hmulL χ * X * hmulL ψ - hmulL ψ * (hmulL χ * X) :
+        Module.End ℂ (Site (SequenceAverages.N0 T) → Mat)) ν)
+      (nrmD T) (nrmD T) Finset.univ Finset.univ (bX * Kh * (2 / ρ)) (2 + 2) (ρ / 2) := by
+  intro ν y
+  refine ⟨fun hy => absurd (Finset.mem_univ y) hy, fun _ => ?_⟩
+  -- the value at `y`
+  set g : Site (SequenceAverages.N0 T) → Mat :=
+    hmulL ψ ν - ((ψ y.1 : ℝ) : ℂ) • (ν : Site (SequenceAverages.N0 T) → Mat)
+    with hgd
+  have hval : ((hmulL χ * X * hmulL ψ -
+      hmulL ψ * (hmulL χ * X) :
+        Module.End ℂ (Site (SequenceAverages.N0 T) → Mat)) ν) y.1 =
+      ((χ y.1 : ℝ) : ℂ) • (X g) y.1 := by
+    rw [hgd, map_sub, map_smul]
+    show ((χ y.1 : ℝ) : ℂ) • (X (hmulL ψ ν)) y.1 -
+        ((ψ y.1 : ℝ) : ℂ) • (((χ y.1 : ℝ) : ℂ) • (X ν) y.1) =
+      ((χ y.1 : ℝ) : ℂ) • ((X (hmulL ψ ν)) y.1 -
+        ((ψ y.1 : ℝ) : ℂ) • (X ν) y.1)
+    rw [smul_sub, smul_comm ((ψ y.1 : ℝ) : ℂ)]
+  have hchi := hχ y.1
+  -- the values of `g`
+  have hg : ∀ y1 : Bp T, nrmD T g y1 ≤
+      Kh * dB T y y1 * nrmD T ν y1 := by
+    intro y1
+    have e : g y1.1 = ((ψ y1.1 - ψ y.1 : ℝ) : ℂ) • ν y1.1 := by
+      show ((ψ y1.1 : ℝ) : ℂ) • ν y1.1 - ((ψ y.1 : ℝ) : ℂ) • ν y1.1 = _
+      rw [← sub_smul, Complex.ofReal_sub]
+    have hlip := hψ y.1 y1.1
+    rw [abs_sub_comm] at hlip
+    unfold nrmD dB
+    rw [e, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right hlip (norm_nonneg _)
+  have hd0 : ∀ y1 : Bp T, 0 ≤ dB T y y1 :=
+    fun y1 => ENNReal.toReal_nonneg
+  have hn0 : ∀ y1 : Bp T, 0 ≤ nrmD T ν y1 :=
+    fun y1 => by unfold nrmD; positivity
+  have ha4 : 0 ≤ aB T y ^ ((2 : ℤ) + 2) := by
+    have := aB_pos T y; positivity
+  calc nrmD T ((hmulL χ * X * hmulL ψ -
+        hmulL ψ * (hmulL χ * X) :
+          Module.End ℂ (Site (SequenceAverages.N0 T) → Mat)) ν) y
+      = |χ y.1| * nrmD T (X g) y := by
+        unfold nrmD
+        rw [hval, norm_smul, Complex.norm_real, Real.norm_eq_abs]
+    _ ≤ 1 * nrmD T (X g) y :=
+        mul_le_mul_of_nonneg_right hchi (by unfold nrmD; positivity)
+    _ ≤ bX * aB T y ^ ((2 : ℤ) + 2) *
+          ∑ y1 : Bp T, Real.exp (-(ρ * dB T y y1)) *
+            nrmD T g y1 := by
+        rw [one_mul]; exact (hX g y).2 (Finset.mem_univ _)
+    _ ≤ bX * aB T y ^ ((2 : ℤ) + 2) *
+          ∑ y1 : Bp T, Kh * (2 / ρ) *
+            (Real.exp (-(ρ / 2 * dB T y y1)) * nrmD T ν y1) := by
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y1 _ => ?_) (mul_nonneg hbX ha4)
+        calc Real.exp (-(ρ * dB T y y1)) * nrmD T g y1
+            ≤ Real.exp (-(ρ * dB T y y1)) *
+                (Kh * dB T y y1 * nrmD T ν y1) :=
+              mul_le_mul_of_nonneg_left (hg y1) (Real.exp_pos _).le
+          _ = Kh * (dB T y y1 * Real.exp (-(ρ * dB T y y1))) *
+                nrmD T ν y1 := by ring
+          _ ≤ Kh * (2 / ρ * Real.exp (-(ρ / 2 * dB T y y1))) *
+                nrmD T ν y1 :=
+              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_exp_le hρ) hKh0) (hn0 y1)
+          _ = _ := by ring
+    _ = _ := by
+        rw [← Finset.mul_sum]; ring
+
+set_option maxHeartbeats 1400000 in
+-- The torus kernel is specialized to the dependent local sequence.
 /-- **The kernel of `[χ_□X_□, h_□]` in the local sequence.** -/
 theorem comm_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {bX ρ C : ℝ} (hbX : 0 ≤ bX) (hρ : 0 < ρ) (hC0 : 0 ≤ C) (hC : ∀ x y, |prof x - prof y| ≤ C * |x - y|)
@@ -150,74 +228,13 @@ theorem comm_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Confi
           Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) ν)
       (nrmD (cubeT hM hR hq hme heM)) (nrmD (cubeT hM hR hq hme heM)) Finset.univ Finset.univ
       (bX * ((776 * max C 3 * S.L + 3) * S.L / (S.L : ℝ) ^ S.mM) * (2 / ρ)) (2 + 2) (ρ / 2) := by
-  set Kh : ℝ := (776 * max C 3 * S.L + 3) * S.L / (S.L : ℝ) ^ S.mM with hKh
-  have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
-  have hKh0 : 0 ≤ Kh := by
-    have : (0 : ℝ) ≤ max C 3 := le_max_of_le_right (by norm_num)
-    rw [hKh]; positivity
-  intro ν y
-  refine ⟨fun hy => absurd (Finset.mem_univ y) hy, fun _ => ?_⟩
-  -- the value at `y`
-  set g : Site (SequenceAverages.N0 S) → Mat :=
-    CoreLean.WalkLocal.hq hM hR q ν - ((hW S hM hR q y.1 : ℝ) : ℂ) • (ν : Site (SequenceAverages.N0 S) → Mat)
-    with hgd
-  have hval : ((chiq hM hR q * XqD hM hR hq hme heM hG U * CoreLean.WalkLocal.hq hM hR q -
-      CoreLean.WalkLocal.hq hM hR q * (chiq hM hR q * XqD hM hR hq hme heM hG U) :
-        Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) ν) y.1 =
-      ((chiC hM hR (q := q) y.1 : ℝ) : ℂ) • (XqD hM hR hq hme heM hG U g) y.1 := by
-    rw [hgd, map_sub, map_smul]
-    show ((chiC hM hR (q := q) y.1 : ℝ) : ℂ) • (XqD hM hR hq hme heM hG U (CoreLean.WalkLocal.hq hM hR q ν)) y.1 -
-        ((hW S hM hR q y.1 : ℝ) : ℂ) • (((chiC hM hR (q := q) y.1 : ℝ) : ℂ) • (XqD hM hR hq hme heM hG U ν) y.1) =
-      ((chiC hM hR (q := q) y.1 : ℝ) : ℂ) • ((XqD hM hR hq hme heM hG U (CoreLean.WalkLocal.hq hM hR q ν)) y.1 -
-        ((hW S hM hR q y.1 : ℝ) : ℂ) • (XqD hM hR hq hme heM hG U ν) y.1)
-    rw [smul_sub, smul_comm ((hW S hM hR q y.1 : ℝ) : ℂ)]
-  have hchi : |chiC hM hR (q := q) y.1| ≤ 1 := by unfold chiC; split_ifs <;> norm_num
-  -- the values of `g`
-  have hg : ∀ y1 : Bp (cubeT hM hR hq hme heM), nrmD (cubeT hM hR hq hme heM) g y1 ≤
-      Kh * dB (cubeT hM hR hq hme heM) y y1 * nrmD (cubeT hM hR hq hme heM) ν y1 := by
-    intro y1
-    have e : g y1.1 = ((hW S hM hR q y1.1 - hW S hM hR q y.1 : ℝ) : ℂ) • ν y1.1 := by
-      show ((hW S hM hR q y1.1 : ℝ) : ℂ) • ν y1.1 - ((hW S hM hR q y.1 : ℝ) : ℂ) • ν y1.1 = _
-      rw [← sub_smul, Complex.ofReal_sub]
-    have hlip := hW_lip_dT hM hR hq hme heM hC0 hC y1.1 y.1
-    rw [(cubeT hM hR hq hme heM).dF_comm] at hlip
-    unfold nrmD dB
-    rw [e, norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right hlip (norm_nonneg _)
-  have hd0 : ∀ y1 : Bp (cubeT hM hR hq hme heM), 0 ≤ dB (cubeT hM hR hq hme heM) y y1 :=
-    fun y1 => ENNReal.toReal_nonneg
-  have hn0 : ∀ y1 : Bp (cubeT hM hR hq hme heM), 0 ≤ nrmD (cubeT hM hR hq hme heM) ν y1 :=
-    fun y1 => by unfold nrmD; positivity
-  have ha4 : 0 ≤ aB (cubeT hM hR hq hme heM) y ^ ((2 : ℤ) + 2) := by
-    have := aB_pos (cubeT hM hR hq hme heM) y; positivity
-  calc nrmD (cubeT hM hR hq hme heM) ((chiq hM hR q * XqD hM hR hq hme heM hG U * CoreLean.WalkLocal.hq hM hR q -
-        CoreLean.WalkLocal.hq hM hR q * (chiq hM hR q * XqD hM hR hq hme heM hG U) :
-          Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)) ν) y
-      = |chiC hM hR (q := q) y.1| * nrmD (cubeT hM hR hq hme heM) (XqD hM hR hq hme heM hG U g) y := by
-        unfold nrmD
-        rw [hval, norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    _ ≤ 1 * nrmD (cubeT hM hR hq hme heM) (XqD hM hR hq hme heM hG U g) y :=
-        mul_le_mul_of_nonneg_right hchi (by unfold nrmD; positivity)
-    _ ≤ bX * aB (cubeT hM hR hq hme heM) y ^ ((2 : ℤ) + 2) *
-          ∑ y1 : Bp (cubeT hM hR hq hme heM), Real.exp (-(ρ * dB (cubeT hM hR hq hme heM) y y1)) *
-            nrmD (cubeT hM hR hq hme heM) g y1 := by
-        rw [one_mul]; exact (hX g y).2 (Finset.mem_univ _)
-    _ ≤ bX * aB (cubeT hM hR hq hme heM) y ^ ((2 : ℤ) + 2) *
-          ∑ y1 : Bp (cubeT hM hR hq hme heM), Kh * (2 / ρ) *
-            (Real.exp (-(ρ / 2 * dB (cubeT hM hR hq hme heM) y y1)) * nrmD (cubeT hM hR hq hme heM) ν y1) := by
-        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y1 _ => ?_) (mul_nonneg hbX ha4)
-        calc Real.exp (-(ρ * dB (cubeT hM hR hq hme heM) y y1)) * nrmD (cubeT hM hR hq hme heM) g y1
-            ≤ Real.exp (-(ρ * dB (cubeT hM hR hq hme heM) y y1)) *
-                (Kh * dB (cubeT hM hR hq hme heM) y y1 * nrmD (cubeT hM hR hq hme heM) ν y1) :=
-              mul_le_mul_of_nonneg_left (hg y1) (Real.exp_pos _).le
-          _ = Kh * (dB (cubeT hM hR hq hme heM) y y1 * Real.exp (-(ρ * dB (cubeT hM hR hq hme heM) y y1))) *
-                nrmD (cubeT hM hR hq hme heM) ν y1 := by ring
-          _ ≤ Kh * (2 / ρ * Real.exp (-(ρ / 2 * dB (cubeT hM hR hq hme heM) y y1))) *
-                nrmD (cubeT hM hR hq hme heM) ν y1 :=
-              mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (mul_exp_le hρ) hKh0) (hn0 y1)
-          _ = _ := by ring
-    _ = _ := by
-        rw [← Finset.mul_sum]; ring
+  have hh := comm_kernel_local (cubeT hM hR hq hme heM) (XqD (S := S) hM hR hq hme heM hG U)
+    (chiC (S := S) hM hR (q := q)) (hW S hM hR q) hbX hρ
+    (by have : (0 : ℝ) ≤ max C 3 := le_max_of_le_right (by norm_num); positivity)
+    (fun _ => by unfold chiC; split_ifs <;> norm_num)
+    (hW_lip_dT hM hR hq hme heM hC0 hC) hX
+  intro f y
+  exact hh f y
 
 open scoped Classical in
 set_option maxHeartbeats 3200000 in

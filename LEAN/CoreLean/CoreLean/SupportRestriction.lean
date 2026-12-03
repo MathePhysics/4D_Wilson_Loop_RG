@@ -12,6 +12,7 @@ lemma). The proof is the core's.
 -/
 import CoreLean.TacticBase
 import Mathlib.Basic.Real.Basic
+import Mathlib.Order.Minimal
 
 open Classical
 

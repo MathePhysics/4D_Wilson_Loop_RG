@@ -8,6 +8,8 @@ import Mathlib.RingTheory.HopfAlgebra.Basic
 import Mathlib.RingTheory.Coalgebra.IsFrobenius
 import Mathlib.Algebra.Order.Star.Real
 import CoreLean.GaussIntegral
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.MeasureTheory.Integral.Pi
 
 open Matrix Complex MeasureTheory Real
 

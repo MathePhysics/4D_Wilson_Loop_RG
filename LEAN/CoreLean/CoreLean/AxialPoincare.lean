@@ -11,6 +11,7 @@ import CoreLean.TacticBase
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Algebra.CharP.Defs
 
 open Finset
 

@@ -9,7 +9,7 @@ on the block inverse: "for the first, `(1 - χ_□)Q'G'^2Q'^*·h_□C_□h_□`,
 * `farF`, `nearF`; `hCh_BB_near`: the block bound of `h_□C'_□h_□` from `ptsB(□)` to the support of `h_□`;
 * `RC_far`: the far part `(1 - χ_□)Xh_□C'_□h_□`.
 -/
-import Mathlib
+import CoreLean.TacticBase
 import CoreLean.WalkXConcrete
 import CoreLean.SFPosBlock
 

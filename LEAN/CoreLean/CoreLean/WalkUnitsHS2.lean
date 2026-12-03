@@ -47,7 +47,31 @@ section Frame
 variable [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
 
-/-- **`holder_DF2` with its coefficient `QDF`.** -/
+/-- The first Hölder bound on the retained domain with its coefficient `QDF`. -/
+theorem holder_DF2_on' {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (hhl : ∀ x x', |h x - h x'| ≤ m1 * Blocks.d1 x x')
+    (hm20 : 0 ≤ m2)
+    (hm2 : ∀ (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4) (z : Site (SequenceAverages.N0 T)), z ∈ ΩD →
+      |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
+    (b : Bool) (κ : Fin 4)
+    {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq) {lam : Site (SequenceAverages.N0 T) → Mat}
+    {Λ : ℝ} (hΛ : 0 ≤ Λ) (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0)
+    (hbd : ∀ x', hs (lam x') ≤ Λ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (ζ : Site (SequenceAverages.N0 T) → ℝ)
+    {Zβ Zi : ℝ} (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi)
+    (hζs : ∀ x, (T.L : ℝ) ^ (T.toDomSeq).sc y ≤ (dinf x y : ℝ) → ζ x = 0) (hζb : ∀ x, |ζ x| ≤ Zi)
+    (hζm : ∀ x x', (Blocks.d1 x x' : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y →
+      |ζ x - ζ x'| ≤ Zβ * ((Blocks.d1 x x' : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y) ^ β) :
+    Transports.holderNorm T.L ((T.toDomSeq).sc y) SmallPlaquettes.triv β
+        (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dd b (cfgX X) κ (FL T (cfgX X) W ΩD h lam) x) ≤
+      QDF T N δ α₁ β m1 m2 Zβ Zi ((T.toDomSeq).sc y) *
+        (Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' Λ 0) := by
+  refine (holder_DF2_on H h hh1 hm1 hhl hm20 hm2 b κ hy' hΛ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm).trans (le_of_eq ?_)
+  unfold QDF
+  ring
+
+/-- The first Hölder bound with its coefficient `QDF`. -/
 theorem holder_DF2' {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
@@ -65,10 +89,9 @@ theorem holder_DF2' {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages
     Transports.holderNorm T.L ((T.toDomSeq).sc y) SmallPlaquettes.triv β
         (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • Dd b (cfgX X) κ (FL T (cfgX X) W ΩD h lam) x) ≤
       QDF T N δ α₁ β m1 m2 Zβ Zi ((T.toDomSeq).sc y) *
-        (Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' Λ 0) := by
-  refine (holder_DF2 H h hh1 hm1 hhl hm2 b κ hy' hΛ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm).trans (le_of_eq ?_)
-  unfold QDF
-  ring
+        (Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' Λ 0) :=
+  holder_DF2_on' H h hh1 hm1 hhl ((abs_nonneg _).trans (hm2 true 0 true 0 y))
+    (fun a i a' i' z _ => hm2 a i a' i' z) b κ hy' hΛ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm
 
 end Frame
 

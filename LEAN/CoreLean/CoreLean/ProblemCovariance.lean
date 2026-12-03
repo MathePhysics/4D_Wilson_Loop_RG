@@ -11,6 +11,7 @@ form unions of orbits (`orbits`).
 -/
 import CoreLean.TacticBase
 import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.Group.Action.Basic
 
 noncomputable section
 

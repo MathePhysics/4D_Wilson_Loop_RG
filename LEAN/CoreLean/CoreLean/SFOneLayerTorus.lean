@@ -15,6 +15,7 @@ The projection `P` enters through two properties: (a) `Pf` lies in `G'(range Q'^
 -/
 import CoreLean.MomentumTorus
 import CoreLean.SFOneLayerFibre
+import Mathlib.Order.Interval.Finset.Box
 
 open Real Complex Finset
 

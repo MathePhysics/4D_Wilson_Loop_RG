@@ -41,7 +41,7 @@ def HDFD2r (T : SeqDom) (N : ℕ) (δ α₁ β m1 m2 Zβ Zi : ℝ) (j j' : ℕ) 
           Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * (T.L : ℝ) ^ j) ^ 2 * NSf T δ *
             (m1 * (2 * Λ))) * (Real.exp (7 / 8 * δ * (8 * T.L + 2)) * Real.exp (-(7 / 8 * δ * d)))) +
       (T.L : ℝ) ^ j * (m1 *
-        ((KDV1 T N δ α₁ β Λ (Λm + m1 * (T.L : ℝ) ^ j' * Λ) +
+        ((KDV1 T N δ α₁ (min β (1 / 2)) Λ (Λm + m1 * (T.L : ℝ) ^ j' * Λ) +
             2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
               (T.L * (T.L : ℝ) ^ j) * NSf T δ * (m1 * (2 * Λ))) *
             (Real.exp (7 / 8 * δ * (8 * T.L + 2)) * Real.exp (-(7 / 8 * δ * d))) +
@@ -66,7 +66,7 @@ def KHu (T : SeqDom) (N : ℕ) (δ α₁ β K1 K2 : ℝ) : ℝ :=
     Real.sqrt N * Real.exp (7 / 8 * δ * (8 * T.L + 2)) *
       (2 * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * T.L * NSf T δ * K1 +
         2 * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ 2 * NSf T δ * K1 ^ 2 +
-        K1 * (KDV1 T N δ α₁ β 1 1 * (1 + 12 * T.L * α₁ + K1)) +
+        K1 * (KDV1 T N δ α₁ (min β (1 / 2)) 1 1 * (1 + 12 * T.L * α₁ + K1)) +
         4 * (T.L : ℝ) ^ 2 * Real.exp (7 / 8 * δ * (T.L + 4)) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
           NSf T δ * K1 ^ 2 +
         6 * α₁ * T.L * (2 * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * T.L * NSf T δ * K1 +
@@ -113,9 +113,12 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
   have hKhb := (hol_consts T (N := N) (δ := δ) hα hβ0 hβ1).2
   have hNW : 0 ≤ NW T := by unfold NW; positivity
   have hNS := NSf_nonneg T δ
-  have hC0 : 0 ≤ SFBHyp.C2nd T N 1 δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ β :=
-    C2nd_nonneg T hδ hCs (by positivity) hα hβ0 hβ1 1
-  have hK11 : 0 ≤ KDV1 T N δ α₁ β 1 1 := by unfold KDV1 Lw; positivity
+  let βp := min β (1 / 2)
+  have hβp₀ : 0 < βp := lt_min hβ0 (by norm_num)
+  have hβp₁ : βp < 1 := (min_le_left β _).trans_lt hβ1
+  have hC0 : 0 ≤ SFBHyp.C2nd T N 1 δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ βp :=
+    C2nd_nonneg T hδ hCs (by positivity) hα hβp₀ hβp₁ 1
+  have hK11 : 0 ≤ KDV1 T N δ α₁ βp 1 1 := by unfold KDV1 Lw; positivity
   have hE1 : Real.exp (-(δ * d)) ≤ Real.exp (-(7 / 8 * δ * d)) := Real.exp_le_exp.2 (by nlinarith)
   set E2 := Real.exp (-(7 / 8 * δ * d)) with hE2
   have hE20 : 0 ≤ E2 := (Real.exp_pos _).le
@@ -228,15 +231,15 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
   have he40 : 0 ≤ e4 := (Real.exp_pos _).le
   set CvN := Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) with hCvN
   set CgN := Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ with hCgN
-  set KD := KDV1 T N δ α₁ β Λ (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) with hKD
-  have hKDle : KD ≤ KDV1 T N δ α₁ β 1 1 * (1 + 12 * T.L * α₁ + K1) * (Λ + Hl) := by
-    refine (KDV1_le (N := N) T hδ hα hβ0 hβ1 hΛ (by positivity)).trans ?_
+  set KD := KDV1 T N δ α₁ βp Λ (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) with hKD
+  have hKDle : KD ≤ KDV1 T N δ α₁ βp 1 1 * (1 + 12 * T.L * α₁ + K1) * (Λ + Hl) := by
+    refine (KDV1_le (N := N) T hδ hα hβp₀ hβp₁ hΛ (by positivity)).trans ?_
     have h12 : 0 ≤ 12 * (T.L : ℝ) * α₁ := by positivity
     have hX : Λ + (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) ≤ (1 + 12 * T.L * α₁ + K1) * (Λ + Hl) := by
       have : m1 * A' * Λ ≤ K1 * Λ := mul_le_mul_of_nonneg_right hK1j' hΛ
       nlinarith [mul_nonneg h12 hHl, mul_nonneg hK10 hHl]
-    calc KDV1 T N δ α₁ β 1 1 * (Λ + (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ))
-        ≤ KDV1 T N δ α₁ β 1 1 * ((1 + 12 * T.L * α₁ + K1) * (Λ + Hl)) := mul_le_mul_of_nonneg_left hX hK11
+    calc KDV1 T N δ α₁ βp 1 1 * (Λ + (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ))
+        ≤ KDV1 T N δ α₁ βp 1 1 * ((1 + 12 * T.L * α₁ + K1) * (Λ + Hl)) := mul_le_mul_of_nonneg_left hX hK11
       _ = _ := by ring
   have hKD0 : 0 ≤ KD := by
     rw [hKD]; unfold KDV1 Lw; positivity
@@ -263,7 +266,7 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
   have tb2Λ : b2 * Λ ≤ K2 * (Λ + Hl) := mul_le_mul hK2j (by linarith) hΛ hK20
   have tb2aΛ : b2 * a * Λ ≤ K2 * K1 * (Λ + Hl) :=
     mul_le_mul (mul_le_mul hK2j hK1j ha0 hK20) (by linarith) hΛ (by positivity)
-  have taKD : a * KD ≤ K1 * (KDV1 T N δ α₁ β 1 1 * (1 + 12 * T.L * α₁ + K1)) * (Λ + Hl) := by
+  have taKD : a * KD ≤ K1 * (KDV1 T N δ α₁ βp 1 1 * (1 + 12 * T.L * α₁ + K1)) * (Λ + Hl) := by
     have := mul_le_mul hK1j hKDle hKD0 hK10
     linarith
   have c1 : 0 ≤ 2 * CvN * T.L * NSf T δ := by positivity
@@ -275,7 +278,7 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
         6 * α₁ * T.L * (2 * CvN * T.L * NSf T δ * (a * Λ) + 2 * CvN * (T.L : ℝ) ^ 2 * NSf T δ * (a ^ 2 * Λ)) +
         2 * CvN * T.L * NSf T δ * (b2 * Λ) + 2 * CvN * (T.L : ℝ) ^ 2 * NSf T δ * (b2 * a * Λ) ≤
       (2 * CvN * T.L * NSf T δ * K1 + 2 * CvN * (T.L : ℝ) ^ 2 * NSf T δ * K1 ^ 2 +
-        K1 * (KDV1 T N δ α₁ β 1 1 * (1 + 12 * T.L * α₁ + K1)) +
+        K1 * (KDV1 T N δ α₁ βp 1 1 * (1 + 12 * T.L * α₁ + K1)) +
         4 * (T.L : ℝ) ^ 2 * e4 * CgN * NSf T δ * K1 ^ 2 +
         6 * α₁ * T.L * (2 * CvN * T.L * NSf T δ * K1 + 2 * CvN * (T.L : ℝ) ^ 2 * NSf T δ * K1 ^ 2) +
         2 * CvN * T.L * NSf T δ * K2 + 2 * CvN * (T.L : ℝ) ^ 2 * NSf T δ * (K2 * K1)) * (Λ + Hl) := by

@@ -282,7 +282,9 @@ theorem walks_Gp_H_DD0 [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
       have hcLw : 0 ≤ cLw S (18 * (S.L : ℝ) ^ 2 * (α + α₁)) (Km1 S C1) := by unfold cLw Km1; positivity
       have hKDu : 0 ≤ KDu S S N (dsf0 S) (18 * (S.L : ℝ) ^ 2 * (α + α₁)) β C1 := by unfold KDu Km1; positivity
       have hKHu : 0 ≤ KHu S N (dsf0 S) (18 * (S.L : ℝ) ^ 2 * (α + α₁)) β (Km1 S C1) (Km2 S C1 C2) := by
-        unfold KHu Km1 Km2; positivity
+        unfold KHu Km1 Km2
+        rw [min_eq_left hβ1]
+        positivity
       positivity
     refine le_trans (le_of_eq ?_) hR0
     refine le_antisymm ((Transports.holderNorm_le_iff le_rfl).2 fun c x x' γ hne hd hγ => ?_)

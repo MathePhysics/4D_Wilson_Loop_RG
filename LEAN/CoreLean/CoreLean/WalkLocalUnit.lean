@@ -7,7 +7,7 @@ of the local sequence only see the links there (`Qpseq_local'`, `Mop_local`), an
 
 * `regOn_of_reg`, `local_ckern_unit`.
 -/
-import Mathlib
+import CoreLean.TacticBase
 import CoreLean.WalkLocalC
 import CoreLean.SFGaugeOps
 
@@ -32,7 +32,17 @@ lemma regOn_of_reg {T : SeqDom} {ΩD : Set (Site (SequenceAverages.N0 T))}
     {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ} (H : RegField T X α₁) : RegFieldOn T ΩD X α₁ :=
   ⟨fun i x μ _ h1 h2 => H.hA i x μ h1 h2, fun i x μ ν _ _ h1 h2 => H.hdA i x μ ν h1 h2⟩
 
-set_option maxHeartbeats 3200000 in
+/-- A field whose truncation to a domain is regular is regular near the domain, where the two coincide. -/
+lemma regOn_of_reg_truncD {T : SeqDom} {ΩD : Set (Site (SequenceAverages.N0 T))}
+    {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ} (H : RegField T (truncD T ΩD X) α₁) :
+    RegFieldOn T ΩD X α₁ :=
+  ⟨fun i x μ hx h1 h2 => by
+    have h := H.hA i x μ h1 h2
+    rwa [truncD_of_mem hx] at h,
+   fun i x μ ν hx hx' h1 h2 => by
+    have h := H.hdA i x μ ν h1 h2
+    rwa [truncD_of_mem hx, truncD_of_mem hx'] at h⟩
+
 /-- **The compressed local block kernel is invertible at the walk configuration.** -/
 theorem local_ckern_unit [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -55,16 +65,16 @@ theorem local_ckern_unit [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   obtain ⟨m0, hm0, a, ha, hops⟩ := ops_exist_sfG G hGc hG hN hconn L hL
   refine ⟨m0, hm0, a, ha, ?_⟩
   intro S hM hR e m' hme heM q hq hSL hm hRT hMC he U B u huG hBc α₁ hX hα0 hαa hbond
-  set V := cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B) with hVd
   have hW := cubeDir_wide hM hR hme heM (r := 0) hq he
   have hD : ∀ x, (cubeT hM hR hq hme heM).ef x ∈ (cubeT hM hR hq hme heM).Ω 1 →
       x ∈ cubeD (S := S) hM hR hq hme heM := fun x hx => (hW.hwide x hx).1
   have hUD : ∀ μ x, x ∈ cubeD (S := S) hM hR hq hme heM → x + unit _ μ ∈ cubeD (S := S) hM hR hq hme heM →
-      U μ x = V.gauge u μ x := fun μ x hx _ => hbond μ x (mem_nearD_of_mem hx)
+      U μ x = (cfgX (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)).gauge u μ x :=
+    fun μ x hx _ => hbond μ x (mem_nearD_of_mem hx)
   have hQp := Qpseq_local' (S := (cubeT hM hR hq hme heM)) hMC.hRM2' hMC.hn hD hW hUD
   rw [Mop_local (S := (cubeT hM hR hq hme heM)) hG hbond hQp 1]
-  exact (hops (cubeT hM hR hq hme heM) hSL hm hRT (truncD (cubeT hM hR hq hme heM) (cubeD (S := S) hM hR hq hme heM) B)
-    α₁ (cubeD (S := S) hM hR hq hme heM) hW.hwide (regOn_of_reg hX) hα0 hαa (truncD_lieC hBc) u huG).2.1
+  exact (hops (cubeT hM hR hq hme heM) hSL hm hRT B α₁ (cubeD (S := S) hM hR hq hme heM) hW.hwide
+    (regOn_of_reg_truncD hX) hα0 hαa hBc u huG).2.1
 
 end WalkLocal
 end CoreLean

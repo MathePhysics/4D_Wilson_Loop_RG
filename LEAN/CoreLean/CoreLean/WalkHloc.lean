@@ -46,12 +46,17 @@ lemma qT_surj (ℓ : ℝ) (z : Tor ℓ) : ∃ y : Fin 4 → ℝ, qT ℓ y = z :=
   ⟨fun ν => Classical.choose (QuotientAddGroup.mk_surjective (z ν)),
     funext fun ν => Classical.choose_spec (QuotientAddGroup.mk_surjective (z ν))⟩
 
-/-- **A cube `□ ∈ 𝒟` of the partition of unity is a cube of the walks** (`def:walk-cubes`(i)), with the centre the
-image of its corner in the torus. -/
-lemma isWalkCube_of_InD {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
-    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q) :
-    IsWalkCube S q.1 (qT (ellT S.L S.mT) (cen ((WalkBridge.toScales S hM hR).s q.1) q.2)) := by
-  obtain ⟨ε, h1, h2, -⟩ := hq
+/-- The chosen grid cell of a walk cube descends to a torus cell with the
+same points. -/
+lemma walk_gridCell {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
+    (q : (WalkBridge.toScales S hM hR).Idx) (ε : Fin 4 → Bool) :
+    let T := WalkBridge.toScales S hM hR
+    let g := gc T q.1 q.2 ε
+    let G := qT (ellT S.L S.mT) g
+    G ∈ Lat (ellT S.L S.mT) (sM S q.1) ∧
+      cell (sM S q.1) G ⊆ Metric.closedBall (qT (ellT S.L S.mT) (cen (T.s q.1) q.2)) (sM S q.1) ∧
+      (∀ y, qT (ellT S.L S.mT) y ∈ cell (sM S q.1) G ↔ y ∈ gcube T q.1 g) := by
+  dsimp only
   have hs : (WalkBridge.toScales S hM hR).s q.1 = sM S q.1 := rfl
   have hdT : ∀ y g : Fin 4 → ℝ, ‖qT (ellT S.L S.mT) y - qT (ellT S.L S.mT) g‖ =
       dT (WalkBridge.toScales S hM hR).hℓ y g := fun y g => (dT_eq _ y g).symm
@@ -60,7 +65,7 @@ lemma isWalkCube_of_InD {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤
     intro y
     rw [mem_cell, hdT, ← hs]
     rfl
-  refine ⟨Nat.lt_succ_iff.1 q.1.2, qT (ellT S.L S.mT) (gc (WalkBridge.toScales S hM hR) q.1 q.2 ε), ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, hmem⟩
   · intro ν
     by_cases he : ε ν = true
     · refine ⟨((q.2 ν).val : ℤ) + 1, ?_⟩
@@ -78,6 +83,15 @@ lemma isWalkCube_of_InD {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤
     have hy := (hmem y).1 hz
     rw [Metric.mem_closedBall, dist_eq_norm, hdT, ← hs]
     exact dT_cen_of_mem _ hy
+
+/-- **A cube `□ ∈ 𝒟` of the partition of unity is a cube of the walks** (`def:walk-cubes`(i)), with the centre the
+image of its corner in the torus. -/
+lemma isWalkCube_of_InD {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
+    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q) :
+    IsWalkCube S q.1 (qT (ellT S.L S.mT) (cen ((WalkBridge.toScales S hM hR).s q.1) q.2)) := by
+  obtain ⟨ε, h1, h2, -⟩ := hq
+  obtain ⟨hG, hGc, hmem⟩ := walk_gridCell hM hR q ε
+  refine ⟨Nat.lt_succ_iff.1 q.1.2, _, hG, hGc, ?_, ?_⟩
   · intro z hz
     obtain ⟨y, rfl⟩ := qT_surj _ z
     exact h1 ((hmem y).1 hz)

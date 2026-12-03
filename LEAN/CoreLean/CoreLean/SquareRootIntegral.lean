@@ -10,6 +10,7 @@
 import CoreLean.TacticBase
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 open MeasureTheory Set Filter Topology
 

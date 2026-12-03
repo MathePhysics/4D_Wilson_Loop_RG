@@ -14,6 +14,8 @@ import Mathlib.Algebra.CharP.Defs
 import Mathlib.Data.Finset.Sym
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 open Finset
 

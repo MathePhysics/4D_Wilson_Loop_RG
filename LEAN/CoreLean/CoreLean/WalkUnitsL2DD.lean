@@ -277,11 +277,12 @@ theorem fr_second {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
 
 set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `‖g𝒟𝒟'Fλ‖₂`**, in the frame, differences of either kinds. -/
-theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+theorem L2_DDF_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
     (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4)
-    (hm2 : ∀ z, |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
+    (hm20 : 0 ≤ m2)
+    (hm2 : ∀ z ∈ ΩD, |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
     {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
     (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
     (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
@@ -295,7 +296,6 @@ theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
   have hs' : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → hmul h lam x' = 0 := fun x' hx' => by
     simp only [hmul, hsupp x' hx', smul_zero]
   have hm10 : 0 ≤ m1 := (abs_nonneg _).trans (hm1 0 y).1
-  have hm20 : 0 ≤ m2 := (abs_nonneg _).trans (hm2 y)
   have hδ0 := H.hδ0
   set U := cfgX X
   set u := Gp' T.toDomSeq U W ΩD (hmul h lam) with hu
@@ -305,7 +305,9 @@ theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
   set w1 : Site (SequenceAverages.N0 T) → ℝ := fun x => g x * h (x + s + s')
   set w2 : Site (SequenceAverages.N0 T) → ℝ := fun x => g x * (h (x + s + s') - h (x + s'))
   set w3 : Site (SequenceAverages.N0 T) → ℝ := fun x => g x * (h (x + s + s') - h (x + s))
-  set w4 : Site (SequenceAverages.N0 T) → ℝ := fun x => g x * (h (x + s + s') - h (x + s) - h (x + s') + h x)
+  classical
+  set w4 : Site (SequenceAverages.N0 T) → ℝ := fun x =>
+    if x ∈ ΩD then g x * (h (x + s + s') - h (x + s) - h (x + s') + h x) else 0
   have e0 : Dd b' U ν (hmul h u) = hmul (fun z => h (z + s')) (Dd b' U ν u) +
       hmul (fun z => h (z + s') - h z) u := by
     funext x
@@ -316,8 +318,16 @@ theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
     rw [FL_apply, ← hu, e0, Dd_add]
     funext x
     simp only [Pi.add_apply, Dd_hmul, hmul, w1, w2, w3, w4]
-    push_cast
-    module
+    by_cases hx : x ∈ ΩD
+    · simp only [ite_eq_left hx]
+      push_cast
+      module
+    · have hu0 : u x = 0 := by
+        change piD ΩD (Ring.inverse (ckern (piD ΩD) (DeltaS T.toDomSeq U W)) (hmul h lam)) x = 0
+        rw [piD_apply, ite_eq_right hx]
+      simp only [ite_eq_right hx, hu0, smul_zero, Complex.ofReal_zero, add_zero]
+      push_cast
+      module
   rw [hsplit]
   -- the bounds of the weights
   have hw1 : ∀ x, |w1 x| ≤ Gg := fun x => by
@@ -332,15 +342,18 @@ theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
     simp only [w3]; rw [abs_mul]
     exact mul_le_mul (hgb x) (hm1_sh h hm1 b' ν (x + s)) (abs_nonneg _) hGg
   have hw4 : ∀ x, |w4 x| ≤ Gg * m2 := fun x => by
-    simp only [w4]; rw [abs_mul]
-    exact mul_le_mul (hgb x) (hm2 x) (abs_nonneg _) hGg
+    by_cases hx : x ∈ ΩD
+    · simp only [w4, ite_eq_left hx, abs_mul]
+      exact mul_le_mul (hgb x) (hm2 x hx) (abs_nonneg _) hGg
+    · simp only [w4, ite_eq_right hx, abs_zero]
+      exact mul_nonneg hGg hm20
   have b1 := fr_second H hy hy' hs' w1 hGg (fun x hx => by simp only [w1]; rw [hgs x hx, zero_mul]) hw1 b κ b' ν
   have b2 := fr_grad H hy hy' hs' w2 (mul_nonneg hGg hm10)
     (fun x hx => by simp only [w2]; rw [hgs x hx, zero_mul]) hw2 b' ν
   have b3 := fr_grad H hy hy' hs' w3 (mul_nonneg hGg hm10)
     (fun x hx => by simp only [w3]; rw [hgs x hx, zero_mul]) hw3 b κ
   have b4 := fr_vals H hy hy' hs' w4 (mul_nonneg hGg hm20)
-    (fun x hx => by simp only [w4]; rw [hgs x hx, zero_mul]) hw4
+    (fun x hx => by simp [w4, hgs x hx]) hw4
   -- the triangle inequality
   have t1 := SFBounds.l2_tri T (hmul w1 (Dd b U κ (Dd b' U ν u)) + hmul w2 (Dd b' U ν u) +
     hmul w3 (Dd b U κ u)) (hmul w4 u)
@@ -409,6 +422,25 @@ theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
         add_le_add (add_le_add (add_le_add b1 b2) b3) b4
     _ ≤ _ := add_le_add (add_le_add (add_le_add c1 c2) c2) c4
     _ = _ := by ring
+
+/-- The second-output L² estimate with a global second-difference cutoff bound. -/
+theorem L2_DDF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (b : Bool) (κ : Fin 4) (b' : Bool) (ν : Fin 4)
+    (hm2 : ∀ z, |h (z + sh b κ + sh b' ν) - h (z + sh b κ) - h (z + sh b' ν) + h z| ≤ m2)
+    {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
+    (g : Site (SequenceAverages.N0 T) → ℝ) {Gg : ℝ} (hGg : 0 ≤ Gg)
+    (hgs : ∀ x, x ∉ Blk T.toDomSeq ((T.toDomSeq).sc y) y → g x = 0) (hgb : ∀ x, |g x| ≤ Gg)
+    {lam : Site (SequenceAverages.N0 T) → Mat}
+    (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) :
+    Real.sqrt (∑ x, hs2 (hmul g (Dd b (cfgX X) κ (Dd b' (cfgX X) ν (FL T (cfgX X) W ΩD h lam))) x)) ≤
+      Gg * Real.exp (-(7 / 8 * δ * T.dF y y')) *
+        (K2s T N δ + (24 * T.L * m1 + m2 * (T.L : ℝ) ^ (T.toDomSeq).sc y) * Real.exp (2 * δ) *
+          (Csc T N * Real.exp (2 * δ) * (T.L : ℝ) ^ (T.toDomSeq).sc y')) *
+        Real.sqrt (∑ x, hs2 (lam x)) :=
+  L2_DDF_on H h hh1 hm1 b κ b' ν ((abs_nonneg _).trans (hm2 y))
+    (fun z _ => hm2 z) hy hy' g hGg hgs hgb hsupp
 
 end Frame
 

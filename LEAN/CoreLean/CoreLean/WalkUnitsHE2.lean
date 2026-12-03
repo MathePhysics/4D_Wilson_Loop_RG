@@ -157,16 +157,18 @@ theorem sup_src {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
 
 set_option maxHeartbeats 25600000 in
 /-- **The values of `E'u` near `y`** in the frame. -/
-theorem sup_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+theorem sup_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
-    (hm2 : ∀ μ z, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
+    (C : Set (Site (SequenceAverages.N0 T))) (hm20 : 0 ≤ m2)
+    (hm2 : ∀ μ, ∀ z ∈ C, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
     {y y' x : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
     (hx : (dinf x y : ℝ) < 2 * (T.L : ℝ) ^ (T.toDomSeq).sc y)
     (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y') y', ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y') y',
       |h x - h x'| ≤ m3)
     {lam : Site (SequenceAverages.N0 T) → Mat} {Λ : ℝ} (hΛ : 0 ≤ Λ)
     (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0)
+    (hDom : ∀ x ∉ C, lam x = 0)
     (hbd : ∀ x', hs (lam x') ≤ Λ) :
     hs (hmul h (Gp' T.toDomSeq (cfgX X) W ΩD (fun x => commE T.toDomSeq (cfgX X) W h x lam)) x) ≤
       QS T N δ ((T.toDomSeq).sc y) *
@@ -180,7 +182,6 @@ theorem sup_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
             M0 T (Csc T N) y' (m2 * (2 * Λ)) 0)))) := by
   have hRM1 : 1 ≤ T.R * T.L ^ T.mM := by have := Nat.one_le_pow T.mM T.L T.Lpos; nlinarith [T.one_le_R]
   have hm10 : 0 ≤ m1 := (abs_nonneg _).trans (hm1 0 y).1
-  have hm20 : 0 ≤ m2 := (abs_nonneg _).trans (hm2 0 y)
   set U := cfgX X
   set hC : Site (SequenceAverages.N0 T) → ℂ := fun z => ((h z : ℝ) : ℂ)
   set fN : Site (SequenceAverages.N0 T) → Mat :=
@@ -204,14 +205,15 @@ theorem sup_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
         add_sub_cancel_right, sub_add_cancel]
       rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
       exact (hm1 μ z).1
-  have hdd : ∀ μ z, ‖WalkCommutators.dbw 1 μ (WalkCommutators.dbw 1 μ hC) z‖ ≤ m2 := fun μ z => by
+  have hdd : ∀ μ z, z - unit _ μ ∈ C →
+      ‖WalkCommutators.dbw 1 μ (WalkCommutators.dbw 1 μ hC) z‖ ≤ m2 := fun μ z hz => by
     simp only [WalkCommutators.dbw, WalkCommutators.dF, inv_one, one_mul, hC]
     have e : ((h (z - unit _ μ - unit _ μ) : ℝ) : ℂ) - ((h (z - unit _ μ) : ℝ) : ℂ) -
         (((h (z - unit _ μ) : ℝ) : ℂ) - ((h z : ℝ) : ℂ)) =
         (((h (z - unit _ μ + unit _ μ) + h (z - unit _ μ - unit _ μ) - 2 * h (z - unit _ μ) : ℝ)) : ℂ) := by
       rw [sub_add_cancel]; push_cast; ring
     rw [e, Complex.norm_real, Real.norm_eq_abs]
-    exact hm2 μ (z - unit _ μ)
+    exact hm2 μ (z - unit _ μ) hz
   refine (hs_hmul_le h hh1 _ x).trans ?_
   rw [hsplit, map_add, map_add, map_sum, map_sum, Pi.add_apply, Pi.add_apply, Finset.sum_apply, Finset.sum_apply]
   refine (hs_add_le _ _).trans (le_trans (add_le_add ((hs_add_le _ _).trans (add_le_add ?_ ?_)) ?_)
@@ -258,7 +260,36 @@ theorem sup_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
       rw [hinv]
       have hT : hs (Ad (U μ (x - unit _ μ))⁻¹ (lam (x - unit _ μ))) ≤ 2 * Λ :=
         (H.hs_Ad_bw μ (x - unit _ μ) _).trans (by linarith [hbd (x - unit _ μ)])
-      exact mul_le_mul (hdd μ x) hT (hs_nonneg _) hm20
+      by_cases hx : x - unit _ μ ∈ C
+      · exact mul_le_mul (hdd μ x hx) hT (hs_nonneg _) hm20
+      · rw [hDom _ hx]
+        simp only [Ad, mul_zero, zero_mul, RegularAverages.hs_zero']
+        positivity
+
+/-- The transposed commutator factor with a global second cutoff bound. -/
+theorem sup_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    (hm2 : ∀ μ z, |h (z + unit _ μ) + h (z - unit _ μ) - 2 * h z| ≤ m2) (hm3 : 0 ≤ m3)
+    {y y' x : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
+    (hx : (dinf x y : ℝ) < 2 * (T.L : ℝ) ^ (T.toDomSeq).sc y)
+    (hh3 : ∀ x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y') y', ∀ x' ∈ Blk T.toDomSeq ((T.toDomSeq).sc y') y',
+      |h x - h x'| ≤ m3)
+    {lam : Site (SequenceAverages.N0 T) → Mat} {Λ : ℝ} (hΛ : 0 ≤ Λ)
+    (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0)
+    (hbd : ∀ x', hs (lam x') ≤ Λ) :
+    hs (hmul h (Gp' T.toDomSeq (cfgX X) W ΩD (fun x => commE T.toDomSeq (cfgX X) W h x lam)) x) ≤
+      QS T N δ ((T.toDomSeq).sc y) *
+          (Real.exp (δ * (T.L + 2)) * (T.L : ℝ) ^ 3 * (Real.exp (-phiY T δ y' y) *
+            M0 T (Csc T N) y' (4 * N * ((T.L : ℝ) ^ (2 * (T.toDomSeq).sc y'))⁻¹ * (m3 * Λ)) (m1 * Λ))) +
+        ((∑ _μ : Fin 4, QS T N δ ((T.toDomSeq).sc y) *
+          (Real.exp (δ * (T.L + 2)) * (T.L : ℝ) ^ 3 * (Real.exp (-phiY T δ y' y) *
+            M0 T (Csc T N) y' 0 (2 * (m1 * Λ))))) +
+        (∑ _μ : Fin 4, QS T N δ ((T.toDomSeq).sc y) *
+          (Real.exp (δ * (T.L + 2)) * (T.L : ℝ) ^ 3 * (Real.exp (-phiY T δ y' y) *
+            M0 T (Csc T N) y' (m2 * (2 * Λ)) 0)))) :=
+  sup_Ep_on H h hh1 hm1 Set.univ ((abs_nonneg _).trans (hm2 0 y))
+    (fun μ z _ => hm2 μ z) hm3 hy' hx hh3 hΛ hsupp (fun x hx => (hx (Set.mem_univ x)).elim) hbd
 
 end Frame
 

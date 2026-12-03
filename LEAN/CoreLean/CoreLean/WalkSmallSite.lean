@@ -17,10 +17,11 @@ namespace WalkLocal
 
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds WalkBridge PartitionUnity
 
-/-- **A site of a cube of the walks in `Ω_j \ Ω_{j+1}`**: the centre of its cube of the grid. -/
-theorem site_of_walkCube {S : SeqDom} {j : ℕ} {c : Tor (ellT S.L S.mT)} (hW : IsWalkCube S j c) :
-    ∃ x0 : Site (SequenceAverages.N0 S), dist (S.ef x0) c ≤ sM S j ∧ S.ef x0 ∈ S.Ω j ∧ S.ef x0 ∉ S.Ω (j + 1) := by
-  obtain ⟨G, hG, hGc, hGΩ, hGn⟩ := hW.cellb
+/-- The centre of a grid cell is a fine site. If the cell is not contained
+in the next domain, its centre lies outside the next domain. -/
+theorem site_of_walk_gridCell {S : SeqDom} {j : ℕ} {G : Tor (ellT S.L S.mT)}
+    (hG : G ∈ Lat (ellT S.L S.mT) (sM S j)) (hGn : ¬ cell (sM S j) G ⊆ S.Ω (j + 1)) :
+    ∃ x0 : Site (SequenceAverages.N0 S), S.ef x0 = G ∧ S.ef x0 ∉ S.Ω (j + 1) := by
   have hpos := sM_pos (S := S) j
   have hGG : G ∈ cell (sM S j) G := mem_cell.2 (by rw [sub_self, norm_zero]; exact (div_pos hpos two_pos).le)
   -- `G` is a site
@@ -32,9 +33,7 @@ theorem site_of_walkCube {S : SeqDom} {j : ℕ} {c : Tor (ellT S.L S.mT)} (hW : 
   rw [← range_emb (N := SequenceAverages.N0 S) S.Lpos (SequenceAverages.N0_eq S)] at hGT
   obtain ⟨x0, hx0⟩ := hGT
   have hx0' : S.ef x0 = G := hx0
-  refine ⟨x0, ?_, ?_, ?_⟩
-  · rw [hx0']; exact Metric.mem_closedBall.1 (hGc hGG)
-  · rw [hx0']; exact hGΩ hGG
+  refine ⟨x0, hx0', ?_⟩
   · rw [hx0']
     intro hG1
     apply hGn
@@ -56,6 +55,17 @@ theorem site_of_walkCube {S : SeqDom} {j : ℕ} {c : Tor (ellT S.L S.mT)} (hW : 
     refine mem_iUnion₂.2 ⟨c'', hc'', ?_⟩
     rw [e]
     exact hsub hz
+
+/-- **A site of a cube of the walks in `Ω_j \ Ω_{j+1}`**: the centre of its cube of the grid. -/
+theorem site_of_walkCube {S : SeqDom} {j : ℕ} {c : Tor (ellT S.L S.mT)} (hW : IsWalkCube S j c) :
+    ∃ x0 : Site (SequenceAverages.N0 S), dist (S.ef x0) c ≤ sM S j ∧
+      S.ef x0 ∈ S.Ω j ∧ S.ef x0 ∉ S.Ω (j + 1) := by
+  obtain ⟨G, hG, hGc, hGΩ, hGn⟩ := hW.cellb
+  obtain ⟨x, hx, hxn⟩ := site_of_walk_gridCell hG hGn
+  have hGG : G ∈ cell (sM S j) G := mem_cell.2 (by
+    rw [sub_self, norm_zero]
+    exact (div_pos (sM_pos (S := S) j) two_pos).le)
+  exact ⟨x, hx ▸ Metric.mem_closedBall.1 (hGc hGG), hx ▸ hGΩ hGG, hxn⟩
 
 end WalkLocal
 end CoreLean

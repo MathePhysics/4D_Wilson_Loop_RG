@@ -12,6 +12,7 @@ constant (the identity theorem in one variable), and its value at `z = i` is `E(
 core's argument ("holomorphic in the values of `u` and constant on the real form `G`").
 -/
 import CoreLean.WardIdentities
+import Mathlib.Analysis.Convex.Gauge
 
 open NormedSpace Filter Asymptotics
 open scoped Topology

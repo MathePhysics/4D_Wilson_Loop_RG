@@ -210,10 +210,10 @@ lemma mu_bounds {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
 
 omit [NeZero N] in
 /-- The modulus of `hλ` from those of `λ` and `h`: `Λ_m + m₁a_{j(y')}Λ`. -/
-lemma hmul_mod (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
+lemma hmul_mod_le_one (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
     (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
     {y' : Site (SequenceAverages.N0 T)} {lam : Site (SequenceAverages.N0 T) → Mat} {Λ Λm β : ℝ} (hβ0 : 0 < β)
-    (hβ1 : β ≤ 1 / 2) (hbd : ∀ x', hs (lam x') ≤ Λ)
+    (hβ1 : β ≤ 1) (hbd : ∀ x', hs (lam x') ≤ Λ)
     (hmod : ∀ (a b : Site (SequenceAverages.N0 T)), (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y' →
       hs (lam a - lam b) ≤ Λm * ((d1 a b : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y') ^ β)
     (a b : Site (SequenceAverages.N0 T)) (hab : (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y') :
@@ -227,7 +227,7 @@ lemma hmul_mod (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| �
   have ht0 : 0 ≤ t := by positivity
   have ht1 : t ≤ 1 := by rw [ht, div_le_one ha0]; exact hab
   have htb : t ≤ t ^ β := by
-    have := Real.rpow_le_rpow_of_exponent_ge' ht0 ht1 hβ0.le (by linarith : β ≤ 1)
+    have := Real.rpow_le_rpow_of_exponent_ge' ht0 ht1 hβ0.le hβ1
     rwa [Real.rpow_one] at this
   have hd : (d1 a b : ℝ) = (T.L : ℝ) ^ (T.toDomSeq).sc y' * t := by rw [ht]; field_simp
   have hlip := LipSteps.lip_of_steps h (fun z μ => (hm1 μ z).1) a b
@@ -242,6 +242,19 @@ lemma hmul_mod (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| �
     _ = Λm * t ^ β + m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y' * Λ * t := by rw [hd]; ring
     _ ≤ Λm * t ^ β + m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y' * Λ * t ^ β := by gcongr
     _ = _ := by ring
+
+omit [NeZero N] in
+/-- The cutoff product modulus for exponents up to one half. -/
+lemma hmul_mod (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
+    (hm1 : ∀ μ z, |h (z + unit _ μ) - h z| ≤ m1 ∧ |h (z - unit _ μ) - h z| ≤ m1)
+    {y' : Site (SequenceAverages.N0 T)} {lam : Site (SequenceAverages.N0 T) → Mat} {Λ Λm β : ℝ} (hβ0 : 0 < β)
+    (hβ1 : β ≤ 1 / 2) (hbd : ∀ x', hs (lam x') ≤ Λ)
+    (hmod : ∀ (a b : Site (SequenceAverages.N0 T)), (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y' →
+      hs (lam a - lam b) ≤ Λm * ((d1 a b : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y') ^ β)
+    (a b : Site (SequenceAverages.N0 T)) (hab : (d1 a b : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y') :
+    hs (hmul h lam a - hmul h lam b) ≤
+      (Λm + m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y' * Λ) * ((d1 a b : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y') ^ β :=
+  hmul_mod_le_one h hh1 hm1 hβ0 (hβ1.trans (by norm_num)) hbd hmod a b hab
 
 set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iii), `|𝒟F𝒟'λ(x)|`**, in the frame, differences of either kinds, for `λ` supported in
