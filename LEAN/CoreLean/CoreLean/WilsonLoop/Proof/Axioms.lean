@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.BlockAverage
+import CoreLean.WilsonLoop.Proof.IteratedAverage
 /-!
 # Axioms used by the proof files
 
@@ -855,3 +856,15 @@ info: 'CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm
+
+/--
+info: 'CoreLean.WilsonLoop.renormPow_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.renormPow_succ
+
+/--
+info: 'CoreLean.WilsonLoop.expect_eq_renormPow_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.expect_eq_renormPow_div
