@@ -369,10 +369,52 @@ info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max
 
 /--
-info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine_half_perimeter' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine_half_perimeter
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.admissible_refine_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.admissible_refine_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.shortestSegment_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.shortestSegment_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.isolationRatio_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.isolationRatio_refine
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_smul
 
 /--
 info: 'CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le' depends on axioms: [propext, Classical.choice, Quot.sound]

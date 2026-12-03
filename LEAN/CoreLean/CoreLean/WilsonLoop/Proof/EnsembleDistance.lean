@@ -17,10 +17,10 @@ would be a common site of the two loops.
 
 ## Main results
 
-* `CoreLean.WilsonLoop.Loop.point_refine`: the points of a refined loop.
 * `CoreLean.WilsonLoop.Loop.le_dist_refine`: the distance between two loops without a common
   site, read on the finer lattice.
 * `CoreLean.WilsonLoop.Ensemble.le_dist_refine`: the same for two loops of an ensemble.
+* `CoreLean.WilsonLoop.Ensemble.refine`: an ensemble read on a finer lattice.
 -/
 
 noncomputable section
@@ -50,26 +50,6 @@ theorem sub_mul_floor_div_mem {r : ℕ} (hr : 0 < r) {t : ℝ} (ht : 0 ≤ t) :
 namespace Loop
 
 variable [NeZero n] (C : Loop n) (r : ℕ) (hr : 0 < r)
-
-/-- The points of a loop read on the finer lattice: the point at the arc length `t` lies on the
-bond `i = ⌊t⌋ / r` of the loop, at `r x̃_i` displaced by `t - r i` times the orientation of the
-bond. -/
-theorem point_refine {t : ℝ} (ht : 0 ≤ t) (μ : Fin 4) :
-    (C.refine r hr).point t μ = r * C.liftSite (⌊t⌋₊ / r) μ +
-      (t - r * (⌊t⌋₊ / r : ℕ)) * orientVec (C.orientAt (⌊t⌋₊ / r)) μ := by
-  have hm : ⌊t⌋₊ = r * (⌊t⌋₊ / r) + ⌊t⌋₊ % r := (Nat.div_add_mod _ _).symm
-  have hl := congrFun (C.liftSite_refine_add r hr (⌊t⌋₊ / r) (⌊t⌋₊ % r)
-    (Nat.mod_lt _ hr).le) μ
-  rw [← hm, Pi.add_apply, C.liftSite_refine_mul r hr] at hl
-  simp only [Pi.smul_apply, smul_eq_mul] at hl
-  have hfr : (⌊t⌋₊ : ℝ) + Int.fract t = t := by
-    have := Int.floor_add_fract t
-    rwa [← natCast_floor_eq_intCast_floor ht] at this
-  have hmR : (⌊t⌋₊ : ℝ) = r * (⌊t⌋₊ / r : ℕ) + (⌊t⌋₊ % r : ℕ) := by exact_mod_cast hm
-  unfold point
-  rw [hl, C.orientAt_refine r hr]
-  simp only [Int.cast_add, Int.cast_mul, Int.cast_natCast]
-  linear_combination (orientVec (C.orientAt (⌊t⌋₊ / r)) μ : ℝ) * (hfr - hmR)
 
 /-- A bond of a loop, read on the finer lattice and translated by a period, is an axis-parallel
 interval with end points in `r ℤ⁴`, whose points in `r ℤ⁴` are `r` times translated sites of the
@@ -190,7 +170,56 @@ theorem le_dist_refine {C' : Loop n} (hdisj : ∀ x ∈ C.sites, x ∉ C'.sites)
     exact List.mem_map.2 ⟨_, List.getElem_mem (Nat.mod_lt m' C'.perimeter_pos), rfl⟩
   · exact hd
 
+/-- Two loops without a common site have no common site when they are read on a finer
+lattice. -/
+theorem sites_refine_disjoint {C' : Loop n} (hdisj : ∀ x ∈ C.sites, x ∉ C'.sites) :
+    ∀ x ∈ (C.refine r hr).sites, x ∉ (C'.refine r hr).sites := by
+  have : NeZero (r * n) := ⟨Nat.mul_ne_zero hr.ne' (NeZero.ne n)⟩
+  intro x hx hx'
+  obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hx
+  obtain ⟨b', hb', hbb'⟩ := List.mem_map.1 hx'
+  obtain ⟨I, hI, rfl⟩ := List.getElem_of_mem hb
+  obtain ⟨I', hI', rfl⟩ := List.getElem_of_mem hb'
+  -- the two lifted sites over the common site differ by a period of the torus
+  have hk : ∀ μ, ∃ k : ℤ, (C.refine r hr).liftSite I μ =
+      (C'.refine r hr).liftSite I' μ + ((r * n : ℕ) : ℤ) * k := by
+    intro μ
+    have h1 := (C.refine r hr).liftSite_cast I μ
+    have h2 := (C'.refine r hr).liftSite_cast I' μ
+    simp only [Nat.mod_eq_of_lt hI] at h1
+    simp only [Nat.mod_eq_of_lt hI'] at h2
+    have h3 : (((C.refine r hr).liftSite I μ - (C'.refine r hr).liftSite I' μ : ℤ) :
+        ZMod (r * n)) = 0 := by
+      rw [Int.cast_sub, h1, h2, hbb', sub_self]
+    obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).1 h3
+    exact ⟨k, by linarith⟩
+  choose k hk using hk
+  have h := Loop.le_dist_refine r hr hdisj (t := I) (t' := I') (Nat.cast_nonneg _)
+    (Nat.cast_nonneg _) 0 k
+  have h0 : (C.refine r hr).point I + periodShift (r * n) 0 =
+      (C'.refine r hr).point I' + periodShift (r * n) k := by
+    funext μ
+    simp only [Pi.add_apply, periodShift, point_natCast, Pi.zero_apply, Int.cast_zero, mul_zero,
+      add_zero]
+    exact_mod_cast hk μ
+  rw [h0, dist_self] at h
+  exact absurd h (not_le.2 (by exact_mod_cast hr))
+
 end Loop
+
+/-- An ensemble read on the lattice with `r ≥ 1` times as many sites per side: each of its loops
+is read on that lattice, with its representation ([WL] l.101). -/
+def Ensemble.refine {N : ℕ} {G : GaugeGroup N} [NeZero n] (E : Ensemble n G) (r : ℕ)
+    (hr : 0 < r) : Ensemble (r * n) G where
+  loops := E.loops.map fun p ↦ (p.1.refine r hr, p.2)
+  ne_nil := by simpa using E.ne_nil
+  disjoint := List.pairwise_map.2 (E.disjoint.imp fun h ↦ Loop.sites_refine_disjoint r hr h)
+
+/-- The loops of an ensemble read on a finer lattice. -/
+theorem Ensemble.mem_loops_refine {N : ℕ} {G : GaugeGroup N} [NeZero n] {E : Ensemble n G}
+    {r : ℕ} {hr : 0 < r} {q : Loop (r * n) × Irrep G} :
+    q ∈ (E.refine r hr).loops ↔ ∃ p ∈ E.loops, (p.1.refine r hr, p.2) = q :=
+  List.mem_map
 
 /-- **[WL] `lem:stopping-index`, last assertion**: two distinct loops of an ensemble, read on the
 lattice with `r` times as many sites per side, are at `ℓ^∞`-distance at least `r` on the
@@ -200,7 +229,7 @@ theorem Ensemble.le_dist_refine {N : ℕ} {G : GaugeGroup N} [NeZero n] (E : Ens
     (hne : p ≠ p') {t t' : ℝ} (ht : 0 ≤ t) (ht' : 0 ≤ t') (k k' : Fin 4 → ℤ) :
     (r : ℝ) ≤ dist ((p.1.refine r hr).point t + periodShift (r * n) k)
       ((p'.1.refine r hr).point t' + periodShift (r * n) k') := by
-  haveI : Std.Symm fun a b : Loop n × Irrep G ↦ ∀ x ∈ a.1.sites, x ∉ b.1.sites :=
+  have : Std.Symm fun a b : Loop n × Irrep G ↦ ∀ x ∈ a.1.sites, x ∉ b.1.sites :=
     ⟨fun a b h x hx hx' ↦ h x hx' hx⟩
   exact Loop.le_dist_refine r hr (E.disjoint.forall hp hp' hne) ht ht' k k'
 
