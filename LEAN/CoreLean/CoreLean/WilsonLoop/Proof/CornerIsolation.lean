@@ -194,6 +194,30 @@ theorem IsSegment.corner_isolation_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k 
     (sh.min_le_dist_out s s' hc₀ hc₀i (by exact_mod_cast hm) (by exact_mod_cast hmj) hy hin
       hout)
 
+/-- `r(C) ≤ min(s(C)/2, δ(C))`, by the definition of the corner isolation. -/
+theorem cornerIsolation_le_min (C : Loop n) :
+    C.cornerIsolation ≤ min ((C.shortestSegment : ℝ) / 2) C.separation := by
+  unfold cornerIsolation
+  exact le_min (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _))
+
+/-- [WL] `lem:corner-isolation` with the corner isolation: a bond of `S_in` assigned to the
+corner is at distance at least `r(C)` from the points of the unfolding off the two segments. -/
+theorem IsSegment.cornerIsolation_le_dist_in [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+    (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
+    (hc₀ : C.IsCornerAt c₀) (hc₀h : c₀ < h) (hm : m ≤ i) (hhalf : i - h ≤ 2 * (m - h))
+    {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
+    (hout : y ∉ C.segSet i j 0) : C.cornerIsolation ≤ dist (C.point (m : ℝ)) y :=
+  C.cornerIsolation_le_min.trans (sh.corner_isolation_in s s' hc₀ hc₀h hm hhalf hy hin hout)
+
+/-- [WL] `lem:corner-isolation` with the corner isolation: a bond of `S_out` assigned to the
+corner is at distance at least `r(C)` from the points of the unfolding off the two segments. -/
+theorem IsSegment.cornerIsolation_le_dist_out [NeZero n] {h i j i' j' c₀ m : ℕ} {k : Fin 4 → ℤ}
+    (sh : C.IsSegment h i) (s : C.IsSegment i j) (s' : C.IsSegment i' j')
+    (hc₀ : C.IsCornerAt c₀) (hc₀i : c₀ < i) (hm : i ≤ m) (hhalf : j - i ≤ 2 * (j - m))
+    {y : Fin 4 → ℝ} (hy : y ∈ C.segSet i' j' k) (hin : y ∉ C.segSet h i 0)
+    (hout : y ∉ C.segSet i j 0) : C.cornerIsolation ≤ dist (C.point (m : ℝ)) y :=
+  C.cornerIsolation_le_min.trans (sh.corner_isolation_out s s' hc₀ hc₀i hm hhalf hy hin hout)
+
 end Loop
 
 end WilsonLoop
