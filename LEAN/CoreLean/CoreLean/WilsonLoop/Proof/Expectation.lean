@@ -40,15 +40,20 @@ namespace CoreLean
 
 variable {N n : ℕ}
 
+/-- The summand of the action for a plaquette is a continuous function of the configuration. -/
+theorem continuous_actionTerm [NeZero n] (μ ν : Fin 4) (x : Site n) :
+    Continuous fun U : Config N n ↦ actionTerm U μ ν x := by
+  unfold actionTerm ntr reW
+  simp only [plaq_eq]
+  fun_prop
+
 /-- The action is a continuous function of the configuration. -/
 theorem continuous_action [NeZero n] : Continuous (action : Config N n → ℂ) := by
   unfold action
   refine continuous_finsetSum _ fun x _ ↦ continuous_finsetSum _ fun μ _ ↦
     continuous_finsetSum _ fun ν _ ↦ ?_
   split_ifs
-  · unfold actionTerm ntr reW
-    simp only [plaq_eq]
-    fun_prop
+  · exact continuous_actionTerm μ ν x
   · exact continuous_const
 
 namespace WilsonLoop
