@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
+import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.Refine
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ScaleSums
@@ -258,3 +259,9 @@ info: 'CoreLean.WilsonLoop.Loop.length_corners_mul_le' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.length_corners_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.Coefficients.norm_kappa_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Coefficients.norm_kappa_le
