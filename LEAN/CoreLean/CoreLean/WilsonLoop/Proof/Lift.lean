@@ -14,8 +14,8 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
   the bond `i`, the index being read modulo the perimeter.
 * `CoreLean.WilsonLoop.Loop.mod_eq_of_liftSite_add_eq`: two lifted sites which differ by a period
   of the torus have the same index modulo the perimeter, because the loop visits no site twice.
-* `CoreLean.WilsonLoop.Loop.liftSite_add_mul_perimeter'`: `x̃_{i + c P} = x̃_i + c (x̃_P - x̃_0)`;
-  the vector `x̃_P - x̃_0` is `n` times the winding vector of the loop.
+* `CoreLean.WilsonLoop.Loop.winding`: the winding vector `w(C)`, with
+  `CoreLean.WilsonLoop.Loop.liftSite_add_perimeter_apply`: `x̃_{i + P} = x̃_i + n w(C)`.
 * `CoreLean.WilsonLoop.Loop.dvd_perimeter_of_no_corner`,
   `CoreLean.WilsonLoop.Loop.perimeter_eq_of_no_corner`: a loop without corners is a straight
   line around the torus, and its perimeter is `n` ([WL] `prop:loops-on-torus`(ii)).
@@ -30,15 +30,15 @@ noncomputable section
 
 namespace CoreLean
 
-namespace WilsonLoop
-
 variable {n : ℕ}
 
 /-- The final site of a bond is its initial site displaced by its orientation. -/
 theorem Bond.plus_apply (b : Bond n) (μ : Fin 4) :
-    b.plus μ = b.site μ + ((orientVec b.orient μ : ℤ) : ZMod n) := by
-  unfold Bond.plus Bond.orient orientVec unit
+    b.plus μ = b.site μ + ((WilsonLoop.orientVec b.orient μ : ℤ) : ZMod n) := by
+  unfold Bond.plus Bond.orient WilsonLoop.orientVec unit
   cases b.pos <;> by_cases h : μ = b.dir <;> simp [h, sub_eq_add_neg]
+
+namespace WilsonLoop
 
 namespace Loop
 
@@ -118,8 +118,57 @@ theorem liftSite_add_mul_perimeter' (i c : ℕ) :
     rw [Nat.succ_mul, ← Nat.add_assoc, C.liftSite_add_perimeter', ih, succ_nsmul]
     abel
 
+/-! ### The winding vector ([WL] `def:loop-ensemble`(i)) -/
+
+/-- The lifted sites `x̃_P` and `x̃_0` lie over the same site of the torus: a loop is closed. -/
+theorem dvd_liftSite_perimeter_sub [NeZero n] (μ : Fin 4) :
+    (n : ℤ) ∣ C.liftSite C.perimeter μ - C.liftSite 0 μ := by
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, sub_eq_zero, C.liftSite_cast,
+    C.liftSite_cast]
+  have e : C.perimeter % C.bonds.length = 0 % C.bonds.length := by simp [perimeter]
+  rw [C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) e]
+
+/-- The winding vector `w(C) ∈ ℤ⁴` of a loop on the torus with `n` sites per side: after one
+turn the lift of the loop is translated by the period `n w(C)`
+([WL] `def:loop-ensemble`(i)). -/
+def winding (C : Loop n) : Fin 4 → ℤ :=
+  fun μ ↦ (C.liftSite C.perimeter μ - C.liftSite 0 μ) / n
+
+/-- `n w(C) = x̃_P - x̃_0`. -/
+theorem natCast_mul_winding [NeZero n] (μ : Fin 4) :
+    (n : ℤ) * C.winding μ = C.liftSite C.perimeter μ - C.liftSite 0 μ :=
+  Int.mul_ediv_cancel' (C.dvd_liftSite_perimeter_sub μ)
+
+/-- After one turn the lift of a loop is translated by a period of the torus:
+`x̃_{i + P} = x̃_i + n w(C)`. -/
+theorem liftSite_add_perimeter_apply [NeZero n] (i : ℕ) (μ : Fin 4) :
+    C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * C.winding μ := by
+  rw [C.natCast_mul_winding, C.liftSite_add_perimeter', Pi.add_apply, Pi.sub_apply]
+
+/-- After `c` turns the lift of a loop is translated by `c` periods:
+`x̃_{i + c P} = x̃_i + n c w(C)`. -/
+theorem liftSite_add_mul_perimeter_apply [NeZero n] (i c : ℕ) (μ : Fin 4) :
+    C.liftSite (i + c * C.perimeter) μ = C.liftSite i μ + n * (c * C.winding μ) := by
+  rw [C.liftSite_add_mul_perimeter', Pi.add_apply, Pi.smul_apply, Pi.sub_apply,
+    ← C.natCast_mul_winding, nsmul_eq_mul]
+  ring
+
+/-- The winding vector vanishes if and only if the lift of the loop is closed. -/
+theorem winding_eq_zero_iff [NeZero n] :
+    C.winding = 0 ↔ C.liftSite C.perimeter = C.liftSite 0 := by
+  constructor
+  · intro h
+    funext μ
+    have h1 := C.natCast_mul_winding μ
+    rw [h, Pi.zero_apply, mul_zero] at h1
+    exact (sub_eq_zero.1 h1.symm)
+  · intro h
+    funext μ
+    simp [winding, h]
+
 /-- The orientations do not change when the index is increased by a multiple of the
 perimeter. -/
+@[simp]
 theorem orientAt_add_mul_perimeter (i c : ℕ) :
     C.orientAt (i + c * C.perimeter) = C.orientAt i := by
   simp [orientAt]

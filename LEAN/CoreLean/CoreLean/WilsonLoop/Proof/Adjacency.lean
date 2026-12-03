@@ -139,17 +139,16 @@ theorem IsSegment.sub_eq_of_mod_eq' {i j i' j' : ℕ} (s : C.IsSegment i j)
     omega
 
 /-- After `c` turns the lift of a loop is translated by `c` periods. -/
-theorem point_add_mul_perimeter {w : Fin 4 → ℤ}
-    (hw : ∀ (i : ℕ) (μ : Fin 4), C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * w μ)
-    {u : ℝ} (hu : 0 ≤ u) (c : ℕ) (μ : Fin 4) :
-    C.point (u + (c * C.perimeter : ℕ)) μ = C.point u μ + n * (c * w μ) := by
+theorem point_add_mul_perimeter [NeZero n] (C : Loop n) {u : ℝ} (hu : 0 ≤ u) (c : ℕ)
+    (μ : Fin 4) :
+    C.point (u + (c * C.perimeter : ℕ)) μ = C.point u μ + n * (c * C.winding μ) := by
   induction c with
   | zero => simp
   | succ c ih =>
     have h1 : u + ((c + 1) * C.perimeter : ℕ) = u + (c * C.perimeter : ℕ) + C.perimeter := by
       push_cast
       ring
-    have h2 := congrFun (point_add_perimeter hw (t := u + (c * C.perimeter : ℕ))
+    have h2 := congrFun (C.point_add_perimeter (t := u + (c * C.perimeter : ℕ))
       (by positivity)) μ
     rw [h1, h2, Pi.add_apply, ih]
     simp only [periodShift]
@@ -163,7 +162,6 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
     (hmod : a % C.perimeter = a' % C.perimeter)
     (hx : ∀ μ, C.liftSite a μ = C.liftSite a' μ + n * k μ) {u u' : ℝ} (hu : 0 ≤ u)
     (hu' : 0 ≤ u') (huu' : u' - u = (a' : ℝ) - a) : C.point u = C.point u' + periodShift n k := by
-  obtain ⟨w, hw⟩ := C.exists_winding
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
   funext μ
   simp only [Pi.add_apply, periodShift]
@@ -171,8 +169,8 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
   · obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have ha : a' = a + c * C.perimeter := by rw [mul_comm]; omega
     have haR : (a' : ℝ) = a + (c * C.perimeter : ℕ) := by exact_mod_cast ha
-    have h1 := point_add_mul_perimeter hw hu c μ
-    have h2 := point_add_mul_perimeter hw (Nat.cast_nonneg a) c μ
+    have h1 := C.point_add_mul_perimeter hu c μ
+    have h2 := C.point_add_mul_perimeter (Nat.cast_nonneg a) c μ
     rw [← haR, C.point_natCast, C.point_natCast] at h2
     have h3 : (C.liftSite a μ : ℝ) = C.liftSite a' μ + n * k μ := by exact_mod_cast hx μ
     have hu'eq : u' = u + (c * C.perimeter : ℕ) := by linarith
@@ -181,8 +179,8 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
   · obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have ha : a = a' + c * C.perimeter := by rw [mul_comm]; omega
     have haR : (a : ℝ) = a' + (c * C.perimeter : ℕ) := by exact_mod_cast ha
-    have h1 := point_add_mul_perimeter hw hu' c μ
-    have h2 := point_add_mul_perimeter hw (Nat.cast_nonneg a') c μ
+    have h1 := C.point_add_mul_perimeter hu' c μ
+    have h2 := C.point_add_mul_perimeter (Nat.cast_nonneg a') c μ
     rw [← haR, C.point_natCast, C.point_natCast] at h2
     have h3 : (C.liftSite a μ : ℝ) = C.liftSite a' μ + n * k μ := by exact_mod_cast hx μ
     have hueq : u = u' + (c * C.perimeter : ℕ) := by linarith

@@ -74,18 +74,17 @@ theorem IsSegment.exists_same_dir [NeZero n] {i j : ℕ} (h : C.IsSegment i j) :
     ∃ m, j ≤ m ∧ m < i + C.perimeter ∧ (C.orientAt m).1 = (C.orientAt i).1 := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨w, hw⟩ := C.exists_winding
   have h1 := liftSite_apply_eq_of_dir_ne h.le_add_perimeter (μ := (C.orientAt i).1)
     fun m hm hmP ↦ hcon m hm hmP
   have h2 := congrFun (h.liftSite_eq h.1.le le_rfl) (C.orientAt i).1
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h2
-  rw [hw i, h2] at h1
+  rw [C.liftSite_add_perimeter_apply i, h2] at h1
   have hdvd : (n : ℤ) ∣ ((j - i : ℕ) : ℤ) := by
     rcases orientVec_apply_self (C.orientAt i) with hσ | hσ
     · rw [hσ, mul_one] at h1
-      exact ⟨w (C.orientAt i).1, by linarith⟩
+      exact ⟨C.winding (C.orientAt i).1, by linarith⟩
     · rw [hσ, mul_neg, mul_one] at h1
-      exact ⟨-w (C.orientAt i).1, by linarith⟩
+      exact ⟨-C.winding (C.orientAt i).1, by linarith⟩
   have hle := Nat.le_of_dvd (Nat.sub_pos_of_lt h.1) (Int.natCast_dvd_natCast.1 hdvd)
   exact absurd h.sub_lt (not_lt.2 hle)
 
@@ -143,8 +142,8 @@ theorem IsCornerAt.mod {c : ℕ} (h : C.IsCornerAt c) :
     exact h
   exact IsCornerAt.of_add_mul_perimeter (c := (c - 1) / C.perimeter) (by omega) h'
 
-/-- Two indices within one turn which agree modulo the perimeter are equal. -/
-theorem eq_of_mod_eq {P a b : ℕ} (ha : 1 ≤ a) (hab : a < b) (hb : b < a + P) :
+/-- Two distinct indices within one turn are distinct modulo the perimeter. -/
+theorem mod_add_one_ne_of_lt {P a b : ℕ} (ha : 1 ≤ a) (hab : a < b) (hb : b < a + P) :
     (a - 1) % P + 1 ≠ (b - 1) % P + 1 := by
   intro h
   have hmod : (a - 1) % P = (b - 1) % P := by omega
@@ -162,12 +161,12 @@ theorem four_le_card_cornerIndices [NeZero n] (h : ∃ c, C.IsCornerAt c) :
   have hc1 := h₁.1
   set f : ℕ → ℕ := fun c ↦ (c - 1) % C.perimeter + 1 with hf
   have hnd : [f c₁, f c₂, f c₃, f c₄].Nodup := by
-    have e12 : f c₁ ≠ f c₂ := eq_of_mod_eq hc1 h12 (by omega)
-    have e13 : f c₁ ≠ f c₃ := eq_of_mod_eq hc1 (by omega) (by omega)
-    have e14 : f c₁ ≠ f c₄ := eq_of_mod_eq hc1 (by omega) h4
-    have e23 : f c₂ ≠ f c₃ := eq_of_mod_eq (by omega) h23 (by omega)
-    have e24 : f c₂ ≠ f c₄ := eq_of_mod_eq (by omega) (by omega) (by omega)
-    have e34 : f c₃ ≠ f c₄ := eq_of_mod_eq (by omega) h34 (by omega)
+    have e12 : f c₁ ≠ f c₂ := mod_add_one_ne_of_lt hc1 h12 (by omega)
+    have e13 : f c₁ ≠ f c₃ := mod_add_one_ne_of_lt hc1 (by omega) (by omega)
+    have e14 : f c₁ ≠ f c₄ := mod_add_one_ne_of_lt hc1 (by omega) h4
+    have e23 : f c₂ ≠ f c₃ := mod_add_one_ne_of_lt (by omega) h23 (by omega)
+    have e24 : f c₂ ≠ f c₄ := mod_add_one_ne_of_lt (by omega) (by omega) (by omega)
+    have e34 : f c₃ ≠ f c₄ := mod_add_one_ne_of_lt (by omega) h34 (by omega)
     simp [e12, e13, e14, e23, e24, e34]
   have hsub : [f c₁, f c₂, f c₃, f c₄].toFinset ⊆ C.cornerIndices := by
     intro x hx

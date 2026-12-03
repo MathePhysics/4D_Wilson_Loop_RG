@@ -262,7 +262,6 @@ theorem chordArcLE_max [NeZero n] (C : Loop n) :
   by_cases hex : ∃ c, C.IsCornerAt c
   · -- a loop with corners
     obtain ⟨c, hc⟩ := hex
-    obtain ⟨w, hw⟩ := C.exists_winding
     classical
     obtain ⟨hc₀1, hc₀P, hc₀⟩ : 1 ≤ (c - 1) % C.perimeter + 1 ∧
         (c - 1) % C.perimeter + 1 ≤ C.perimeter ∧ C.IsCornerAt ((c - 1) % C.perimeter + 1) := by
@@ -271,10 +270,10 @@ theorem chordArcLE_max [NeZero n] (C : Loop n) :
     set c₀ := (c - 1) % C.perimeter + 1 with hc₀def
     have hcast : ((2 * C.perimeter : ℕ) : ℝ) = 2 * (C.perimeter : ℝ) := by push_cast; ring
     have hpt : ∀ u : ℝ, 0 ≤ u → C.point (u + ((2 * C.perimeter : ℕ) : ℝ)) =
-        C.point u + periodShift n fun μ ↦ 2 * w μ := by
+        C.point u + periodShift n fun μ ↦ 2 * C.winding μ := by
       intro u hu
       funext μ
-      have := point_add_mul_perimeter hw hu 2 μ
+      have := C.point_add_mul_perimeter hu 2 μ
       simp only [Pi.add_apply, periodShift]
       rw [this]
       push_cast

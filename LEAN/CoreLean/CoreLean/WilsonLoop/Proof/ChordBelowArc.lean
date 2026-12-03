@@ -16,8 +16,11 @@ its initial point translated by a period of the torus.
 ## Main results
 
 * `CoreLean.WilsonLoop.Loop.abs_point_sub_le`: the lift is `1`-Lipschitz in each coordinate.
-* `CoreLean.WilsonLoop.Loop.exists_winding`, `CoreLean.WilsonLoop.Loop.point_add_perimeter`:
-  after one turn the lift is translated by `n` times the winding vector.
+* `CoreLean.WilsonLoop.torusDist_comm`, `CoreLean.WilsonLoop.torusDist_le_dist`,
+  `CoreLean.WilsonLoop.torusDist_add_periodShift`, `CoreLean.WilsonLoop.torusDist_smul`: the
+  periodic distance.
+* `CoreLean.WilsonLoop.Loop.point_add_perimeter`: after one turn the lift is translated by `n`
+  times the winding vector.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_le_arcDist`: [WL] `eq:chord-below-arc`.
 * `CoreLean.WilsonLoop.Loop.even_perimeter`: the perimeter is even if `n` is
   ([WL] `prop:loops-on-torus`(i)).
@@ -196,22 +199,31 @@ theorem abs_point_sub_le {t t' : ℝ} (ht : 0 ≤ t) (htt' : t ≤ t') (μ : Fin
     rw [hp', hp, abs_le]
     constructor <;> nlinarith
 
-/-- After one turn the lift of a loop returns to its initial point translated by a period of the
-torus: `x̃_{i + P} = x̃_i + n w`, with the winding vector `w` of [WL] `def:loop-ensemble`(i). -/
-theorem exists_winding [NeZero n] :
-    ∃ w : Fin 4 → ℤ, ∀ (i : ℕ) (μ : Fin 4),
-      C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * w μ := by
-  have hdvd : ∀ μ, (n : ℤ) ∣ C.liftSite C.perimeter μ - C.liftSite 0 μ := by
-    intro μ
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, sub_eq_zero, C.liftSite_cast,
-      C.liftSite_cast]
-    have e : C.perimeter % C.bonds.length = 0 % C.bonds.length := by simp [perimeter]
-    rw [C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) e]
-  choose w hw using hdvd
-  refine ⟨w, fun i μ ↦ ?_⟩
-  have h := congrFun (C.liftSite_add_perimeter' i) μ
+/-- After one turn the lift of a loop is translated by `x̃_P - x̃_0`. -/
+theorem point_add_perimeter' {t : ℝ} (ht : 0 ≤ t) (μ : Fin 4) :
+    C.point (t + C.perimeter) μ =
+      C.point t μ + ((C.liftSite C.perimeter μ - C.liftSite 0 μ : ℤ) : ℝ) := by
+  have h := congrFun (C.liftSite_add_perimeter' ⌊t⌋₊) μ
   simp only [Pi.add_apply, Pi.sub_apply] at h
-  rw [h, hw μ]
+  simp only [point, Nat.floor_add_natCast ht, Int.fract_add_natCast, h, C.orientAt_add_perimeter]
+  push_cast
+  ring
+
+/-- After one turn the lift of a loop is translated by a period of the torus:
+`x̃(t + P) = x̃(t) + n w(C)`, with the winding vector `w(C)` of
+[WL] `def:loop-ensemble`(i). -/
+theorem point_add_perimeter [NeZero n] {t : ℝ} (ht : 0 ≤ t) :
+    C.point (t + C.perimeter) = C.point t + periodShift n C.winding := by
+  funext μ
+  rw [C.point_add_perimeter' ht, ← C.natCast_mul_winding]
+  simp [periodShift]
+
+/-- The lift of a loop which does not wind around the torus is periodic. -/
+theorem point_add_perimeter_of_closed (h : C.liftSite C.perimeter = C.liftSite 0) {t : ℝ}
+    (ht : 0 ≤ t) : C.point (t + C.perimeter) = C.point t := by
+  funext μ
+  rw [C.point_add_perimeter' ht, h]
+  simp
 
 /-- The perimeter is the sum of the numbers of the bonds of the eight orientations. -/
 theorem perimeter_eq_sum_count :
@@ -227,15 +239,10 @@ theorem perimeter_eq_sum_count :
 /-- **[WL] `prop:loops-on-torus`(i)**: on a torus with an even number of sites per side the
 perimeter of a loop is even. -/
 theorem even_perimeter [NeZero n] (hn : Even n) : Even C.perimeter := by
-  obtain ⟨w, hw⟩ := C.exists_winding
   rw [C.perimeter_eq_sum_count]
   refine Finset.even_sum _ fun μ _ ↦ ?_
-  have h1 := C.liftSite_perimeter_sub μ
-  have h2 := hw 0 μ
-  rw [Nat.zero_add] at h2
-  have h3 : (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) = n * w μ := by
-    rw [← h1, h2]
-    ring
+  have h3 : (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) = n * C.winding μ := by
+    rw [← C.liftSite_perimeter_sub μ, C.natCast_mul_winding]
   have h4 : Even ((C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false)) := by
     rw [h3]
     exact (Int.even_natCast n |>.2 hn).mul_right _
@@ -247,24 +254,12 @@ theorem even_perimeter [NeZero n] (hn : Even n) : Even C.perimeter := by
     exact h4.add (even_two_mul _)
   exact_mod_cast h5
 
-variable {C} in
-/-- After one turn the lift of a loop is translated by a period of the torus. -/
-theorem point_add_perimeter {w : Fin 4 → ℤ}
-    (hw : ∀ (i : ℕ) (μ : Fin 4), C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * w μ)
-    {t : ℝ} (ht : 0 ≤ t) : C.point (t + C.perimeter) = C.point t + periodShift n w := by
-  funext μ
-  simp only [point, Pi.add_apply, periodShift, Nat.floor_add_natCast ht, Int.fract_add_natCast,
-    hw, C.orientAt_add_perimeter]
-  push_cast
-  ring
-
 /-- **[WL] `eq:chord-below-arc`**, `|x - y|_N ≤ d_C(x, y)`: the periodic `ℓ^∞`-distance of two
 points of a loop is at most the length of the shorter of the two arcs which join them
 ([WL] `prop:loops-on-torus`(iii)). -/
 theorem torusDist_point_le_arcDist [NeZero n] {t t' : ℝ} (ht : 0 ≤ t) (htP : t ≤ C.perimeter)
     (ht' : 0 ≤ t') (htP' : t' ≤ C.perimeter) :
     torusDist n (C.point t) (C.point t') ≤ C.arcDist t t' := by
-  obtain ⟨w, hw⟩ := C.exists_winding
   unfold arcDist
   refine le_min ?_ ?_
   · -- the arc from `t` to `t'`
@@ -277,12 +272,13 @@ theorem torusDist_point_le_arcDist [NeZero n] {t t' : ℝ} (ht : 0 ≤ t) (htP :
   · -- the other arc, through the end of the turn
     rcases le_total t t' with h | h
     · rw [abs_sub_comm t t', abs_of_nonneg (by linarith : 0 ≤ t' - t),
-        ← torusDist_add_periodShift (C.point t) (C.point t') w, ← point_add_perimeter hw ht]
+        ← torusDist_add_periodShift (C.point t) (C.point t') C.winding,
+        ← C.point_add_perimeter ht]
       refine torusDist_le_of_forall fun μ ↦ ?_
       exact (C.abs_point_sub_le ht' (by linarith) μ).trans (by linarith)
     · rw [abs_of_nonneg (by linarith : 0 ≤ t - t')]
-      rw [← torusDist_add_periodShift_right (C.point t) (C.point t') w,
-        ← point_add_perimeter hw ht']
+      rw [← torusDist_add_periodShift_right (C.point t) (C.point t') C.winding,
+        ← C.point_add_perimeter ht']
       refine torusDist_le_of_forall fun μ ↦ ?_
       have := C.abs_point_sub_le ht (by linarith : t ≤ t' + C.perimeter) μ
       rw [abs_sub_comm] at this
@@ -310,14 +306,8 @@ length of the shorter of the two arcs between them ([WL] `eq:chord-below-arc`). 
 theorem dist_point_le_arcDist_of_closed (h : C.liftSite C.perimeter = C.liftSite 0) {t t' : ℝ}
     (ht : 0 ≤ t) (htP : t ≤ C.perimeter) (ht' : 0 ≤ t') (htP' : t' ≤ C.perimeter) :
     dist (C.point t) (C.point t') ≤ C.arcDist t t' := by
-  have hw : ∀ (i : ℕ) (μ : Fin 4),
-      C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * (0 : Fin 4 → ℤ) μ := fun i μ ↦ by
-    rw [C.liftSite_add_perimeter h]
-    simp
-  have hper : ∀ u : ℝ, 0 ≤ u → C.point (u + C.perimeter) = C.point u := fun u hu ↦ by
-    rw [point_add_perimeter hw hu]
-    funext μ
-    simp [periodShift]
+  have hper : ∀ u : ℝ, 0 ≤ u → C.point (u + C.perimeter) = C.point u := fun u hu ↦
+    C.point_add_perimeter_of_closed h hu
   have hP : (0 : ℝ) ≤ C.perimeter := Nat.cast_nonneg _
   unfold arcDist
   refine le_min ?_ ?_
