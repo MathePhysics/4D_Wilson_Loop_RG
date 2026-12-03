@@ -64,7 +64,7 @@ theorem liftSite_apply_eq_of_dir_ne {a b : ℕ} (hab : a ≤ b) {μ : Fin 4}
 /-- The next corner after a corner `x̃_i` comes within one turn. -/
 theorem IsSegment.le_add_perimeter {i j : ℕ} (h : C.IsSegment i j) : j ≤ i + C.perimeter := by
   by_contra hcon
-  exact h.2.2.2 (i + C.perimeter) (Nat.lt_add_of_pos_right C.perimeter_pos) (not_le.1 hcon)
+  exact h.not_isCornerAt (Nat.lt_add_of_pos_right C.perimeter_pos) (not_le.1 hcon)
     h.2.1.add_perimeter
 
 /-- The axis of a segment carries a bond of the same turn outside the segment: otherwise the
@@ -74,19 +74,18 @@ theorem IsSegment.exists_same_dir [NeZero n] {i j : ℕ} (h : C.IsSegment i j) :
     ∃ m, j ≤ m ∧ m < i + C.perimeter ∧ (C.orientAt m).1 = (C.orientAt i).1 := by
   by_contra hcon
   push Not at hcon
-  obtain ⟨w, hw⟩ := C.exists_winding
   have h1 := liftSite_apply_eq_of_dir_ne h.le_add_perimeter (μ := (C.orientAt i).1)
     fun m hm hmP ↦ hcon m hm hmP
-  have h2 := congrFun (h.liftSite_eq h.1.le le_rfl) (C.orientAt i).1
+  have h2 := congrFun (h.liftSite_eq h.lt.le le_rfl) (C.orientAt i).1
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h2
-  rw [hw i, h2] at h1
+  rw [C.liftSite_add_perimeter_apply i, h2] at h1
   have hdvd : (n : ℤ) ∣ ((j - i : ℕ) : ℤ) := by
     rcases orientVec_apply_self (C.orientAt i) with hσ | hσ
     · rw [hσ, mul_one] at h1
-      exact ⟨w (C.orientAt i).1, by linarith⟩
+      exact ⟨C.winding (C.orientAt i).1, by linarith⟩
     · rw [hσ, mul_neg, mul_one] at h1
-      exact ⟨-w (C.orientAt i).1, by linarith⟩
-  have hle := Nat.le_of_dvd (Nat.sub_pos_of_lt h.1) (Int.natCast_dvd_natCast.1 hdvd)
+      exact ⟨-C.winding (C.orientAt i).1, by linarith⟩
+  have hle := Nat.le_of_dvd (Nat.sub_pos_of_lt h.lt) (Int.natCast_dvd_natCast.1 hdvd)
   exact absurd h.sub_lt (not_lt.2 hle)
 
 /-- **[WL] `lem:corners`(iii)**: a loop with a corner has four corners within one turn. -/
@@ -94,14 +93,14 @@ theorem exists_four_corners [NeZero n] {c₁ : ℕ} (h₁ : C.IsCornerAt c₁) :
     ∃ c₂ c₃ c₄, c₁ < c₂ ∧ c₂ < c₃ ∧ c₃ < c₄ ∧ c₄ < c₁ + C.perimeter ∧
       C.IsCornerAt c₂ ∧ C.IsCornerAt c₃ ∧ C.IsCornerAt c₄ := by
   obtain ⟨c₂, s₁⟩ := h₁.exists_isSegment
-  obtain ⟨c₃, s₂⟩ := s₁.2.2.1.exists_isSegment
-  obtain ⟨c₄, s₃⟩ := s₂.2.2.1.exists_isSegment
+  obtain ⟨c₃, s₂⟩ := s₁.isCornerAt_right.exists_isSegment
+  obtain ⟨c₄, s₃⟩ := s₂.isCornerAt_right.exists_isSegment
   obtain ⟨m, hm1, hm2, hm⟩ := s₁.exists_same_dir
   have hend := h₁.add_perimeter
   -- the directions of the first three segments
   have hd₂ : (C.orientAt c₂).1 ≠ (C.orientAt c₁).1 := by
-    have := s₁.2.2.1.dir_ne
-    rw [s₁.orientAt_eq (m := c₂ - 1) (by have := s₁.1; omega) (by have := s₁.1; omega)]
+    have := s₁.isCornerAt_right.dir_ne
+    rw [s₁.orientAt_eq (m := c₂ - 1) (by have := s₁.lt; omega) (by have := s₁.lt; omega)]
       at this
     exact this.symm
   -- the third corner comes before the end of the turn
@@ -112,19 +111,20 @@ theorem exists_four_corners [NeZero n] {c₁ : ℕ} (h₁ : C.IsCornerAt c₁) :
   -- and so does the fourth
   have h4le : c₄ ≤ c₁ + C.perimeter := by
     by_contra hcon
-    exact s₃.2.2.2 _ h3 (not_le.1 hcon) hend
+    exact s₃.not_isCornerAt h3 (not_le.1 hcon) hend
   have h4 : c₄ < c₁ + C.perimeter := by
     refine lt_of_le_of_ne h4le fun heq ↦ ?_
     -- three segments: the third one has the direction of neither of the other two
     have hd₃ : (C.orientAt c₃).1 ≠ (C.orientAt c₁).1 := by
       have := hend.dir_ne
       rw [C.orientAt_add_perimeter, ← heq,
-        s₃.orientAt_eq (m := c₄ - 1) (by have := s₃.1; omega) (by have := s₃.1; omega)] at this
+        s₃.orientAt_eq (m := c₄ - 1) (by have := s₃.lt; omega) (by have := s₃.lt; omega)] at this
       exact this
     rcases Nat.lt_or_ge m c₃ with hlt | hge
     · exact hd₂ (by rw [← s₂.orientAt_eq hm1 hlt, hm])
     · exact hd₃ (by rw [← s₃.orientAt_eq hge (heq ▸ hm2), hm])
-  exact ⟨c₂, c₃, c₄, s₁.1, s₂.1, s₃.1, h4, s₁.2.2.1, s₂.2.2.1, s₃.2.2.1⟩
+  exact ⟨c₂, c₃, c₄, s₁.lt, s₂.lt, s₃.lt, h4, s₁.isCornerAt_right, s₂.isCornerAt_right,
+    s₃.isCornerAt_right⟩
 
 /-- A corner of the lift lies over a corner with an index in `1, …, P(C)`. -/
 theorem IsCornerAt.mod {c : ℕ} (h : C.IsCornerAt c) :
@@ -137,14 +137,14 @@ theorem IsCornerAt.mod {c : ℕ} (h : C.IsCornerAt c) :
     have := Nat.mod_add_div (c - 1) C.perimeter
     rw [mul_comm] at this
     omega
-  refine Finset.mem_filter.2 ⟨Finset.mem_Icc.2 ⟨by omega, by omega⟩, ?_⟩
+  refine mem_cornerIndices.2 ⟨by omega, ?_⟩
   have h' : C.IsCornerAt ((c - 1) % C.perimeter + 1 + (c - 1) / C.perimeter * C.perimeter) := by
     rw [hdec]
     exact h
   exact IsCornerAt.of_add_mul_perimeter (c := (c - 1) / C.perimeter) (by omega) h'
 
-/-- Two indices within one turn which agree modulo the perimeter are equal. -/
-theorem eq_of_mod_eq {P a b : ℕ} (ha : 1 ≤ a) (hab : a < b) (hb : b < a + P) :
+/-- Two distinct indices within one turn are distinct modulo the perimeter. -/
+theorem mod_add_one_ne_of_lt {P a b : ℕ} (ha : 1 ≤ a) (hab : a < b) (hb : b < a + P) :
     (a - 1) % P + 1 ≠ (b - 1) % P + 1 := by
   intro h
   have hmod : (a - 1) % P = (b - 1) % P := by omega
@@ -162,12 +162,12 @@ theorem four_le_card_cornerIndices [NeZero n] (h : ∃ c, C.IsCornerAt c) :
   have hc1 := h₁.1
   set f : ℕ → ℕ := fun c ↦ (c - 1) % C.perimeter + 1 with hf
   have hnd : [f c₁, f c₂, f c₃, f c₄].Nodup := by
-    have e12 : f c₁ ≠ f c₂ := eq_of_mod_eq hc1 h12 (by omega)
-    have e13 : f c₁ ≠ f c₃ := eq_of_mod_eq hc1 (by omega) (by omega)
-    have e14 : f c₁ ≠ f c₄ := eq_of_mod_eq hc1 (by omega) h4
-    have e23 : f c₂ ≠ f c₃ := eq_of_mod_eq (by omega) h23 (by omega)
-    have e24 : f c₂ ≠ f c₄ := eq_of_mod_eq (by omega) (by omega) (by omega)
-    have e34 : f c₃ ≠ f c₄ := eq_of_mod_eq (by omega) h34 (by omega)
+    have e12 : f c₁ ≠ f c₂ := mod_add_one_ne_of_lt hc1 h12 (by omega)
+    have e13 : f c₁ ≠ f c₃ := mod_add_one_ne_of_lt hc1 (by omega) (by omega)
+    have e14 : f c₁ ≠ f c₄ := mod_add_one_ne_of_lt hc1 (by omega) h4
+    have e23 : f c₂ ≠ f c₃ := mod_add_one_ne_of_lt (by omega) h23 (by omega)
+    have e24 : f c₂ ≠ f c₄ := mod_add_one_ne_of_lt (by omega) (by omega) (by omega)
+    have e34 : f c₃ ≠ f c₄ := mod_add_one_ne_of_lt (by omega) h34 (by omega)
     simp [e12, e13, e14, e23, e24, e34]
   have hsub : [f c₁, f c₂, f c₃, f c₄].toFinset ⊆ C.cornerIndices := by
     intro x hx

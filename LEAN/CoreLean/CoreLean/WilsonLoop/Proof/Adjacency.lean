@@ -62,8 +62,8 @@ theorem exists_isSegment_of_le {c : ℕ} (hc : C.IsCornerAt c) {τ : ℝ} (hτ :
   obtain ⟨j, hseg⟩ := hic.exists_isSegment
   have hj : ⌊τ⌋₊ < j := by
     by_contra hcon
-    exact Nat.findGreatest_is_greatest (P := fun x ↦ C.IsCornerAt x) hseg.1 (not_lt.1 hcon)
-      hseg.2.2.1
+    exact Nat.findGreatest_is_greatest (P := fun x ↦ C.IsCornerAt x) hseg.lt (not_lt.1 hcon)
+      hseg.isCornerAt_right
   refine ⟨i, j, hseg, hci, (Nat.cast_le.2 hile).trans (Nat.floor_le hτ0), ?_⟩
   have h1 : τ < ⌊τ⌋₊ + 1 := Nat.lt_floor_add_one τ
   have h2 : (⌊τ⌋₊ : ℝ) + 1 ≤ j := by exact_mod_cast hj
@@ -84,27 +84,28 @@ theorem IsCornerAt.exists_isSegment_before {c i : ℕ} (hc : C.IsCornerAt c)
 over the same corner. -/
 theorem IsSegment.eq_add_of_eq_add {i j i' j' c : ℕ} (s : C.IsSegment i j)
     (s' : C.IsSegment i' j') (hi : i' = i + c * C.perimeter) : j' = j + c * C.perimeter := by
-  have hi1 : 1 ≤ i := s.2.1.1
+  have hi1 : 1 ≤ i := s.one_le
   rcases lt_trichotomy j' (j + c * C.perimeter) with hlt | he | hgt
   · have hc : C.IsCornerAt (j' - c * C.perimeter) :=
-      IsCornerAt.of_add_mul_perimeter (c := c) (by have := s'.1; omega)
-        (by rw [Nat.sub_add_cancel (by have := s'.1; omega)]; exact s'.2.2.1)
-    exact (s.2.2.2 _ (by have := s'.1; omega) (by have := s.1; omega) hc).elim
+      IsCornerAt.of_add_mul_perimeter (c := c) (by have := s'.lt; omega)
+        (by rw [Nat.sub_add_cancel (by have := s'.lt; omega)]; exact s'.isCornerAt_right)
+    exact (s.not_isCornerAt (by have := s'.lt; omega) (by have := s.lt; omega) hc).elim
   · exact he
-  · exact (s'.2.2.2 _ (by have := s.1; omega) hgt (s.2.2.1.add_mul_perimeter c)).elim
+  · exact (s'.not_isCornerAt (by have := s.lt; omega) hgt
+      (s.isCornerAt_right.add_mul_perimeter c)).elim
 
 /-- Two segments which end over the same corner, one a number of turns after the other, begin
 over the same corner. -/
 theorem IsSegment.eq_add_of_eq_add' {i j i' j' c : ℕ} (s : C.IsSegment i j)
     (s' : C.IsSegment i' j') (hj : j' = j + c * C.perimeter) : i' = i + c * C.perimeter := by
-  have hi1 : 1 ≤ i := s.2.1.1
+  have hi1 : 1 ≤ i := s.one_le
   rcases lt_trichotomy i' (i + c * C.perimeter) with hlt | he | hgt
-  · exact (s'.2.2.2 _ hlt (by have := s.1; omega) (s.2.1.add_mul_perimeter c)).elim
+  · exact (s'.not_isCornerAt hlt (by have := s.lt; omega) (s.2.1.add_mul_perimeter c)).elim
   · exact he
   · have hc : C.IsCornerAt (i' - c * C.perimeter) :=
       IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-        (by rw [Nat.sub_add_cancel (by omega)]; exact s'.2.1)
-    exact (s.2.2.2 _ (by omega) (by have := s'.1; omega) hc).elim
+        (by rw [Nat.sub_add_cancel (by omega)]; exact s'.isCornerAt_left)
+    exact (s.not_isCornerAt (by omega) (by have := s'.lt; omega) hc).elim
 
 /-- Two segments which begin over the same corner of the loop have the same number of bonds. -/
 theorem IsSegment.sub_eq_of_mod_eq {i j i' j' : ℕ} (s : C.IsSegment i j)
@@ -114,12 +115,12 @@ theorem IsSegment.sub_eq_of_mod_eq {i j i' j' : ℕ} (s : C.IsSegment i j)
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have hi : i' = i + k * C.perimeter := by rw [mul_comm]; omega
     have := s.eq_add_of_eq_add s' hi
-    have := s.1
+    have := s.lt
     omega
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have hi : i = i' + k * C.perimeter := by rw [mul_comm]; omega
     have := s'.eq_add_of_eq_add s hi
-    have := s'.1
+    have := s'.lt
     omega
 
 /-- Two segments which end over the same corner of the loop have the same number of bonds. -/
@@ -130,26 +131,55 @@ theorem IsSegment.sub_eq_of_mod_eq' {i j i' j' : ℕ} (s : C.IsSegment i j)
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have hj : j' = j + k * C.perimeter := by rw [mul_comm]; omega
     have := s.eq_add_of_eq_add' s' hj
-    have := s.1
+    have := s.lt
     omega
   · obtain ⟨k, hk⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have hj : j = j' + k * C.perimeter := by rw [mul_comm]; omega
     have := s'.eq_add_of_eq_add' s hj
-    have := s'.1
+    have := s'.lt
     omega
 
+/-- A segment recurs after one turn. -/
+theorem IsSegment.add_perimeter {i j : ℕ} (s : C.IsSegment i j) :
+    C.IsSegment (i + C.perimeter) (j + C.perimeter) := by
+  refine ⟨Nat.add_lt_add_right s.lt _, s.isCornerAt_left.add_perimeter,
+    s.isCornerAt_right.add_perimeter, fun m him hmj hm ↦ ?_⟩
+  have h1 := s.one_le
+  have hc : C.IsCornerAt (m - C.perimeter) :=
+    IsCornerAt.of_add_mul_perimeter (c := 1) (by omega)
+      (by rw [one_mul, Nat.sub_add_cancel (by omega)]; exact hm)
+  exact s.not_isCornerAt (by omega) (by omega) hc
+
+/-- The segment of the unfolding one turn later is the segment translated by the period
+`n w(C)`. -/
+theorem add_periodShift_winding_mem_segSet_iff [NeZero n] {i j : ℕ} {k : Fin 4 → ℤ}
+    {x : Fin 4 → ℝ} :
+    x + periodShift n C.winding ∈ C.segSet (i + C.perimeter) (j + C.perimeter) k ↔
+      x ∈ C.segSet i j k := by
+  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
+  constructor
+  · rintro ⟨t, hit, htj, e⟩
+    rw [Nat.cast_add] at hit htj
+    refine ⟨t - C.perimeter, by linarith, by linarith, ?_⟩
+    have hp := C.point_add_perimeter (t := t - C.perimeter) (by linarith)
+    rw [sub_add_cancel] at hp
+    rw [hp, add_right_comm] at e
+    exact add_right_cancel e
+  · rintro ⟨t, hit, htj, rfl⟩
+    refine ⟨t + C.perimeter, by rw [Nat.cast_add]; linarith, by rw [Nat.cast_add]; linarith, ?_⟩
+    rw [C.point_add_perimeter (hi0.trans hit), add_right_comm]
+
 /-- After `c` turns the lift of a loop is translated by `c` periods. -/
-theorem point_add_mul_perimeter {w : Fin 4 → ℤ}
-    (hw : ∀ (i : ℕ) (μ : Fin 4), C.liftSite (i + C.perimeter) μ = C.liftSite i μ + n * w μ)
-    {u : ℝ} (hu : 0 ≤ u) (c : ℕ) (μ : Fin 4) :
-    C.point (u + (c * C.perimeter : ℕ)) μ = C.point u μ + n * (c * w μ) := by
+theorem point_add_mul_perimeter [NeZero n] (C : Loop n) {u : ℝ} (hu : 0 ≤ u) (c : ℕ)
+    (μ : Fin 4) :
+    C.point (u + (c * C.perimeter : ℕ)) μ = C.point u μ + n * (c * C.winding μ) := by
   induction c with
   | zero => simp
   | succ c ih =>
     have h1 : u + ((c + 1) * C.perimeter : ℕ) = u + (c * C.perimeter : ℕ) + C.perimeter := by
       push_cast
       ring
-    have h2 := congrFun (point_add_perimeter hw (t := u + (c * C.perimeter : ℕ))
+    have h2 := congrFun (C.point_add_perimeter (t := u + (c * C.perimeter : ℕ))
       (by positivity)) μ
     rw [h1, h2, Pi.add_apply, ih]
     simp only [periodShift]
@@ -163,7 +193,6 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
     (hmod : a % C.perimeter = a' % C.perimeter)
     (hx : ∀ μ, C.liftSite a μ = C.liftSite a' μ + n * k μ) {u u' : ℝ} (hu : 0 ≤ u)
     (hu' : 0 ≤ u') (huu' : u' - u = (a' : ℝ) - a) : C.point u = C.point u' + periodShift n k := by
-  obtain ⟨w, hw⟩ := C.exists_winding
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
   funext μ
   simp only [Pi.add_apply, periodShift]
@@ -171,8 +200,8 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
   · obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
     have ha : a' = a + c * C.perimeter := by rw [mul_comm]; omega
     have haR : (a' : ℝ) = a + (c * C.perimeter : ℕ) := by exact_mod_cast ha
-    have h1 := point_add_mul_perimeter hw hu c μ
-    have h2 := point_add_mul_perimeter hw (Nat.cast_nonneg a) c μ
+    have h1 := C.point_add_mul_perimeter hu c μ
+    have h2 := C.point_add_mul_perimeter (Nat.cast_nonneg a) c μ
     rw [← haR, C.point_natCast, C.point_natCast] at h2
     have h3 : (C.liftSite a μ : ℝ) = C.liftSite a' μ + n * k μ := by exact_mod_cast hx μ
     have hu'eq : u' = u + (c * C.perimeter : ℕ) := by linarith
@@ -181,8 +210,8 @@ theorem point_eq_point_add_of_mod_eq [NeZero n] {a a' : ℕ} {k : Fin 4 → ℤ}
   · obtain ⟨c, hc⟩ := (Nat.modEq_iff_dvd' hle).1 hmod.symm
     have ha : a = a' + c * C.perimeter := by rw [mul_comm]; omega
     have haR : (a : ℝ) = a' + (c * C.perimeter : ℕ) := by exact_mod_cast ha
-    have h1 := point_add_mul_perimeter hw hu' c μ
-    have h2 := point_add_mul_perimeter hw (Nat.cast_nonneg a') c μ
+    have h1 := C.point_add_mul_perimeter hu' c μ
+    have h2 := C.point_add_mul_perimeter (Nat.cast_nonneg a') c μ
     rw [← haR, C.point_natCast, C.point_natCast] at h2
     have h3 : (C.liftSite a μ : ℝ) = C.liftSite a' μ + n * k μ := by exact_mod_cast hx μ
     have hueq : u = u' + (c * C.perimeter : ℕ) := by linarith

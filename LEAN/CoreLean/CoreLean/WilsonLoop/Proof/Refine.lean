@@ -166,6 +166,7 @@ theorem map_site_refineBond (r : ℕ) (b : Bond n) :
   simp [refineBond, fineSite, Function.comp_def]
 
 /-- A path read on the finer lattice has `r` times as many bonds. -/
+@[simp]
 theorem length_refinePath (r : ℕ) (γ : List (Bond n)) :
     (refinePath r γ).length = r * γ.length := by
   induction γ with
@@ -237,6 +238,7 @@ def refine [NeZero n] (r : ℕ) (hr : 0 < r) : Loop (r * n) where
 
 /-- The perimeter of a loop read on the finer lattice: `P_K(C) = r P_q(C)`
 ([WL] `eq:lengths-at-step`). -/
+@[simp]
 theorem perimeter_refine [NeZero n] (r : ℕ) (hr : 0 < r) :
     (C.refine r hr).perimeter = r * C.perimeter :=
   length_refinePath r C.bonds

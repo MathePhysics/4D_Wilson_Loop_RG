@@ -19,6 +19,7 @@ are equal.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Loop.segSet`: a segment of the unfolding, as a set.
+* `CoreLean.WilsonLoop.Loop.separationDists`: the distances of which `δ(C)` is the infimum.
 
 ## Main results
 
@@ -30,7 +31,8 @@ are equal.
 * `CoreLean.WilsonLoop.Loop.min_le_cornerIsolation`: `r(C) ≥ min(a/2, P(C)/8)`.
 * `CoreLean.WilsonLoop.Loop.separation_le`, `CoreLean.WilsonLoop.Loop.one_le_separation`:
   `1 ≤ δ(C) ≤ n` ([WL] `prop:loops-on-torus`(iii)).
-* `CoreLean.WilsonLoop.Loop.cornerIsolation_pos`: `r(C) > 0`.
+* `CoreLean.WilsonLoop.Loop.separation_pos`, `CoreLean.WilsonLoop.Loop.cornerIsolation_pos`:
+  `δ(C) > 0` and `r(C) > 0`.
 -/
 
 noncomputable section
@@ -55,6 +57,7 @@ def segSet (C : Loop n) (i j : ℕ) (k : Fin 4 → ℤ) : Set (Fin 4 → ℝ) :=
 
 variable {C : Loop n}
 
+/-- The corners are periodic in the index: a corner recurs after every turn. -/
 theorem IsCornerAt.add_mul_perimeter {i : ℕ} (h : C.IsCornerAt i) (c : ℕ) :
     C.IsCornerAt (i + c * C.perimeter) := by
   induction c with
@@ -63,6 +66,8 @@ theorem IsCornerAt.add_mul_perimeter {i : ℕ} (h : C.IsCornerAt i) (c : ℕ) :
     rw [Nat.succ_mul, ← Nat.add_assoc]
     exact ih.add_perimeter
 
+/-- The corners are periodic in the index: an index `i ≥ 1` is a corner if it is one after
+some turns. -/
 theorem IsCornerAt.of_add_mul_perimeter {i c : ℕ} (hi : 1 ≤ i)
     (h : C.IsCornerAt (i + c * C.perimeter)) : C.IsCornerAt i := by
   refine ⟨hi, ?_⟩
@@ -82,8 +87,8 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
           axisInterval (fun μ ↦ (xs μ : ℝ)) a X (C.orientAt i).1 s t →
         ∃ m, i ≤ m ∧ m ≤ j ∧ ∀ μ, xs μ + a * p μ = C.liftSite m μ + n * k μ := by
   obtain ⟨n', hn'⟩ := hn
-  choose ci hci using fun μ ↦ hcorner i h.2.1 μ
-  choose cj hcj using fun μ ↦ hcorner j h.2.2.1 μ
+  choose ci hci using fun μ ↦ hcorner i h.isCornerAt_left μ
+  choose cj hcj using fun μ ↦ hcorner j h.isCornerAt_right μ
   set o := C.orientAt i with ho
   have haZ : (0 : ℤ) < a := by exact_mod_cast ha
   have haR : (0 : ℝ) < a := by exact_mod_cast ha
@@ -104,7 +109,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
     intro m him hmj μ
     have := congrFun (h.liftSite_eq him hmj) μ
     simpa using this
-  have hij : ((j - i : ℕ) : ℤ) = (j : ℤ) - i := Nat.cast_sub h.1.le
+  have hij : ((j - i : ℕ) : ℤ) = (j : ℤ) - i := Nat.cast_sub h.lt.le
   have hEiR : ∀ μ, (xs μ : ℝ) + a * ((ci μ + n' * k μ : ℤ) : ℝ) = C.liftSite i μ + n * k μ := by
     intro μ
     exact_mod_cast hEi μ
@@ -112,7 +117,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
     intro μ
     exact_mod_cast hEj μ
   have hjR : (C.liftSite j o.1 : ℝ) = C.liftSite i o.1 + ((j : ℝ) - i) * orientVec o o.1 := by
-    have := hlift j h.1.le le_rfl o.1
+    have := hlift j h.lt.le le_rfl o.1
     rw [hij] at this
     exact_mod_cast this
   have hminX : ((min (ci o.1 + n' * k o.1) (cj o.1 + n' * k o.1) : ℤ) : ℝ) ≤
@@ -169,7 +174,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
       have h' : (xs o.1 : ℝ) + a * p o.1 ≤ xs o.1 +
           a * ((max (ci o.1 + n' * k o.1) (cj o.1 + n' * k o.1) : ℤ) : ℝ) := hp3
       exact_mod_cast h'
-    have hjZ := hlift j h.1.le le_rfl o.1
+    have hjZ := hlift j h.lt.le le_rfl o.1
     rw [hij] at hjZ
     have hEio := hEi o.1
     have hEjo := hEj o.1
@@ -200,7 +205,7 @@ theorem IsSegment.exists_axisInterval {i j : ℕ} (h : C.IsSegment i j) {a : ℕ
       have hXY : cj o.1 + n' * k o.1 ≤ ci o.1 + n' * k o.1 := by
         refine le_of_mul_le_mul_left ?_ haZ
         have : (0 : ℤ) ≤ (j : ℤ) - i := by
-          have := h.1.le
+          have := h.lt.le
           omega
         linarith
       rw [min_eq_right hXY] at hp2'
@@ -227,24 +232,24 @@ theorem segSet_eq_of_interior {i j i' j' m c : ℕ} {k k' : Fin 4 → ℤ} (h : 
     (hmj' : m + c * C.perimeter < j')
     (heq : ∀ μ, C.liftSite m μ + n * k μ = C.liftSite (m + c * C.perimeter) μ + n * k' μ) :
     C.segSet i j k = C.segSet i' j' k' := by
-  have hi1 : 1 ≤ i := h.2.1.1
+  have hi1 : 1 ≤ i := h.one_le
   -- the two segments have the same indices up to the multiple of the perimeter
   have hi' : i' = i + c * C.perimeter := by
     rcases lt_trichotomy i' (i + c * C.perimeter) with hlt | he | hgt
-    · exact (h'.2.2.2 _ hlt (by omega) (h.2.1.add_mul_perimeter c)).elim
+    · exact (h'.not_isCornerAt hlt (by omega) (h.2.1.add_mul_perimeter c)).elim
     · exact he
     · have hc : C.IsCornerAt (i' - c * C.perimeter) :=
         IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.2.1)
-      exact (h.2.2.2 _ (by omega) (by omega) hc).elim
+          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.isCornerAt_left)
+      exact (h.not_isCornerAt (by omega) (by omega) hc).elim
   have hj' : j' = j + c * C.perimeter := by
     rcases lt_trichotomy j' (j + c * C.perimeter) with hlt | he | hgt
     · have hc : C.IsCornerAt (j' - c * C.perimeter) :=
         IsCornerAt.of_add_mul_perimeter (c := c) (by omega)
-          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.2.2.1)
-      exact (h.2.2.2 _ (by omega) (by omega) hc).elim
+          (by rw [Nat.sub_add_cancel (by omega)]; exact h'.isCornerAt_right)
+      exact (h.not_isCornerAt (by omega) (by omega) hc).elim
     · exact he
-    · exact (h'.2.2.2 _ (by omega) hgt (h.2.2.1.add_mul_perimeter c)).elim
+    · exact (h'.not_isCornerAt (by omega) hgt (h.isCornerAt_right.add_mul_perimeter c)).elim
   subst hi' hj'
   -- the translation between the two segments
   have hliftc : ∀ (l : ℕ) (μ : Fin 4), C.liftSite (l + c * C.perimeter) μ =
@@ -312,10 +317,10 @@ theorem segSet_eq_or_exists_cornerLift [NeZero n] {i j i' j' m m' : ℕ} {k k' :
     · exact ⟨_, ⟨m', k', hc, hpt⟩, hmem, hmem'⟩
   · left
     push Not at hc
-    have him1 : i < m := lt_of_le_of_ne him fun e ↦ hc.1 (e ▸ h.2.1)
-    have hmj1 : m < j := lt_of_le_of_ne hmj fun e ↦ hc.1 (e ▸ h.2.2.1)
-    have him1' : i' < m' := lt_of_le_of_ne him' fun e ↦ hc.2 (e ▸ h'.2.1)
-    have hmj1' : m' < j' := lt_of_le_of_ne hmj' fun e ↦ hc.2 (e ▸ h'.2.2.1)
+    have him1 : i < m := lt_of_le_of_ne him fun e ↦ hc.1 (e ▸ h.isCornerAt_left)
+    have hmj1 : m < j := lt_of_le_of_ne hmj fun e ↦ hc.1 (e ▸ h.isCornerAt_right)
+    have him1' : i' < m' := lt_of_le_of_ne him' fun e ↦ hc.2 (e ▸ h'.isCornerAt_left)
+    have hmj1' : m' < j' := lt_of_le_of_ne hmj' fun e ↦ hc.2 (e ▸ h'.isCornerAt_right)
     have hmod : m % C.perimeter = m' % C.perimeter := C.mod_eq_of_liftSite_add_eq heq
     rcases le_total m m' with hle | hle
     · obtain ⟨c, hc'⟩ := (Nat.modEq_iff_dvd' hle).1 hmod
@@ -375,6 +380,74 @@ theorem IsSegment.apply_of_mem_segSet {i j : ℕ} (h : C.IsSegment i j) {k : Fin
   obtain ⟨t, hit, htj, rfl⟩ := hx
   simp [periodShift, h.point_eq hit htj μ, orientVec_apply_ne _ hμ]
 
+/-! ### The distances between non-adjacent segments -/
+
+/-- The `ℓ^∞`-distances between the points of two distinct non-adjacent segments of the
+unfolding.  The separation `δ(C)` is the infimum of this set ([WL] `def:torus-lengths`). -/
+def separationDists (C : Loop n) : Set ℝ :=
+  {d | ∃ S ∈ C.unfoldingSegments, ∃ S' ∈ C.unfoldingSegments, S ≠ S' ∧
+    (¬ ∃ x ∈ C.cornerLifts, x ∈ S ∧ x ∈ S') ∧ ∃ x ∈ S, ∃ y ∈ S', d = dist x y}
+
+/-- The separation is the infimum of the distances between two distinct non-adjacent segments
+of the unfolding. -/
+theorem separation_eq_sInf (C : Loop n) : C.separation = sInf C.separationDists := rfl
+
+/-- The distances between segments are not negative. -/
+theorem nonneg_of_mem_separationDists {d : ℝ} (hd : d ∈ C.separationDists) : 0 ≤ d := by
+  obtain ⟨-, -, -, -, -, -, x, -, y, -, rfl⟩ := hd
+  exact dist_nonneg
+
+/-- The distances between segments are bounded below. -/
+theorem bddBelow_separationDists (C : Loop n) : BddBelow C.separationDists :=
+  ⟨0, fun _ ↦ nonneg_of_mem_separationDists⟩
+
+/-- A point and its translate by one period along an axis are at distance `n`. -/
+theorem dist_add_periodShift_single (p : Fin 4 → ℝ) (ν : Fin 4) :
+    dist (p + periodShift n 0) (p + periodShift n (Pi.single ν 1)) = n := by
+  rw [dist_add_left]
+  refine le_antisymm ((dist_pi_le_iff (Nat.cast_nonneg n)).2 fun μ ↦ ?_) ?_
+  · by_cases hμ : μ = ν <;> simp [periodShift, Real.dist_eq, hμ]
+  · refine le_trans ?_ (dist_le_pi_dist _ _ ν)
+    simp [periodShift, Real.dist_eq]
+
+/-- A segment of the unfolding and its translate by a period along a perpendicular axis are
+distinct, not adjacent, and at distance `n`.  In particular a loop has two distinct
+non-adjacent segments of its unfolding. -/
+theorem natCast_mem_separationDists [NeZero n] (C : Loop n) : (n : ℝ) ∈ C.separationDists := by
+  by_cases hex : ∃ i, C.IsCornerAt i
+  · obtain ⟨i, hi⟩ := hex
+    obtain ⟨j, hseg⟩ := hi.exists_isSegment
+    obtain ⟨ν, hν⟩ := exists_ne (C.orientAt i).1
+    have hdisj : ∀ z, z ∈ C.segSet i j 0 → z ∉ C.segSet i j (Pi.single ν 1) := by
+      intro z hz hz'
+      have h1 := hseg.apply_of_mem_segSet hz hν
+      have h2 := hseg.apply_of_mem_segSet hz' hν
+      rw [h1] at h2
+      exact NeZero.ne n (by simpa using h2)
+    have hx0 : C.point (i : ℝ) + periodShift n 0 ∈ C.segSet i j 0 :=
+      ⟨i, le_rfl, by exact_mod_cast hseg.lt.le, rfl⟩
+    have hy0 : C.point (i : ℝ) + periodShift n (Pi.single ν 1) ∈
+        C.segSet i j (Pi.single ν 1) := ⟨i, le_rfl, by exact_mod_cast hseg.lt.le, rfl⟩
+    exact ⟨C.segSet i j 0, Or.inl ⟨i, j, 0, hseg, rfl⟩, C.segSet i j (Pi.single ν 1),
+      Or.inl ⟨i, j, Pi.single ν 1, hseg, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
+      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
+      (dist_add_periodShift_single _ ν).symm⟩
+  · obtain ⟨ν, hν⟩ := exists_ne (C.orientAt 0).1
+    have hdisj : ∀ z, z ∈ C.lineSet 0 → z ∉ C.lineSet (Pi.single ν 1) := by
+      intro z hz hz'
+      have h1 := C.apply_of_mem_lineSet hz hν
+      have h2 := C.apply_of_mem_lineSet hz' hν
+      rw [h1] at h2
+      exact NeZero.ne n (by simpa using h2)
+    have hx0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
+        periodShift n 0 ∈ C.lineSet 0 := ⟨0, rfl⟩
+    have hy0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
+        periodShift n (Pi.single ν 1) ∈ C.lineSet (Pi.single ν 1) := ⟨0, rfl⟩
+    exact ⟨C.lineSet 0, Or.inr ⟨hex, 0, rfl⟩, C.lineSet (Pi.single ν 1),
+      Or.inr ⟨hex, Pi.single ν 1, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
+      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
+      (dist_add_periodShift_single _ ν).symm⟩
+
 /-- **[WL] `lem:separation`(i)**, `δ(C) ≥ a`: if all corners of a loop on the torus with `n`
 sites per side lie in `x_* + a ℤ⁴`, where `a ≥ 1` divides `n`, then the separation of the loop
 is at least `a`. -/
@@ -383,42 +456,8 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
     (a : ℝ) ≤ C.separation := by
   have hna : (a : ℝ) ≤ n := by
     exact_mod_cast Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne n)) hn
-  unfold separation
-  refine le_csInf ?_ ?_
-  · -- there are two distinct non-adjacent segments: a segment and a translate of it
-    by_cases hex : ∃ i, C.IsCornerAt i
-    · obtain ⟨i, hi⟩ := hex
-      obtain ⟨j, hseg⟩ := hi.exists_isSegment
-      obtain ⟨ν, hν⟩ := exists_ne (C.orientAt i).1
-      have hdisj : ∀ z, z ∈ C.segSet i j 0 → z ∉ C.segSet i j (Pi.single ν 1) := by
-        intro z hz hz'
-        have h1 := hseg.apply_of_mem_segSet hz hν
-        have h2 := hseg.apply_of_mem_segSet hz' hν
-        rw [h1] at h2
-        simp at h2
-        exact NeZero.ne n h2
-      have hx0 : C.point (i : ℝ) + periodShift n 0 ∈ C.segSet i j 0 :=
-        ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
-      have hy0 : C.point (i : ℝ) + periodShift n (Pi.single ν 1) ∈
-          C.segSet i j (Pi.single ν 1) := ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
-      exact ⟨_, C.segSet i j 0, Or.inl ⟨i, j, 0, hseg, rfl⟩, C.segSet i j (Pi.single ν 1),
-        Or.inl ⟨i, j, Pi.single ν 1, hseg, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
-        fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0, rfl⟩
-    · obtain ⟨ν, hν⟩ := exists_ne (C.orientAt 0).1
-      have hdisj : ∀ z, z ∈ C.lineSet 0 → z ∉ C.lineSet (Pi.single ν 1) := by
-        intro z hz hz'
-        have h1 := C.apply_of_mem_lineSet hz hν
-        have h2 := C.apply_of_mem_lineSet hz' hν
-        rw [h1] at h2
-        simp at h2
-        exact NeZero.ne n h2
-      have hx0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
-          periodShift n 0 ∈ C.lineSet 0 := ⟨0, rfl⟩
-      have hy0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
-          periodShift n (Pi.single ν 1) ∈ C.lineSet (Pi.single ν 1) := ⟨0, rfl⟩
-      exact ⟨_, C.lineSet 0, Or.inr ⟨hex, 0, rfl⟩, C.lineSet (Pi.single ν 1),
-        Or.inr ⟨hex, Pi.single ν 1, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
-        fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0, rfl⟩
+  rw [separation_eq_sInf]
+  refine le_csInf ⟨_, C.natCast_mem_separationDists⟩ ?_
   · rintro d ⟨S, hS, S', hS', hne, hnadj, x, hx, y, hy, rfl⟩
     rcases hS with ⟨i, j, k, hseg, rfl⟩ | ⟨hno, k, rfl⟩
     · rcases hS' with ⟨i', j', k', hseg', rfl⟩ | ⟨hno', -⟩
@@ -436,9 +475,9 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
           · exact hne he
           · exact hnadj hc
         · exact hd
-      · exact (hno' ⟨i, hseg.2.1⟩).elim
+      · exact (hno' ⟨i, hseg.isCornerAt_left⟩).elim
     · rcases hS' with ⟨i', j', k', hseg', -⟩ | ⟨-, k', rfl⟩
-      · exact (hno ⟨i', hseg'.2.1⟩).elim
+      · exact (hno ⟨i', hseg'.isCornerAt_left⟩).elim
       · -- two lines of a loop without corners
         by_cases hk : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = k' μ
         · exact (hne (Set.Subset.antisymm (C.lineSet_subset hk)
@@ -458,82 +497,37 @@ of the unfolding: the definition ([WL] `def:torus-lengths`). -/
 theorem separation_le_dist (C : Loop n) {S S' : Set (Fin 4 → ℝ)} (hS : S ∈ C.unfoldingSegments)
     (hS' : S' ∈ C.unfoldingSegments) (hne : S ≠ S')
     (hnadj : ¬ ∃ x ∈ C.cornerLifts, x ∈ S ∧ x ∈ S') {x y : Fin 4 → ℝ} (hx : x ∈ S)
-    (hy : y ∈ S') : C.separation ≤ dist x y := by
-  unfold separation
-  refine csInf_le ⟨0, ?_⟩ ⟨S, hS, S', hS', hne, hnadj, x, hx, y, hy, rfl⟩
-  rintro d ⟨-, -, -, -, -, -, x, -, y, -, rfl⟩
-  exact dist_nonneg
-
-/-- A point and its translate by one period along an axis are at distance `n`. -/
-theorem dist_add_periodShift_single (p : Fin 4 → ℝ) (ν : Fin 4) :
-    dist (p + periodShift n 0) (p + periodShift n (Pi.single ν 1)) = n := by
-  rw [dist_add_left]
-  refine le_antisymm ((dist_pi_le_iff (Nat.cast_nonneg n)).2 fun μ ↦ ?_) ?_
-  · by_cases hμ : μ = ν <;> simp [periodShift, Real.dist_eq, hμ]
-  · refine le_trans ?_ (dist_le_pi_dist _ _ ν)
-    simp [periodShift, Real.dist_eq]
+    (hy : y ∈ S') : C.separation ≤ dist x y :=
+  csInf_le C.bddBelow_separationDists ⟨S, hS, S', hS', hne, hnadj, x, hx, y, hy, rfl⟩
 
 /-- **[WL] `prop:loops-on-torus`(iii)**, `δ(C) ≤ N`: a segment of the unfolding and its translate
 by a period along a perpendicular axis are distinct, not adjacent, and at distance `n`. -/
-theorem separation_le [NeZero n] (C : Loop n) : C.separation ≤ n := by
-  unfold separation
-  refine csInf_le ⟨0, ?_⟩ ?_
-  · rintro d ⟨-, -, -, -, -, -, x, -, y, -, rfl⟩
-    exact dist_nonneg
-  by_cases hex : ∃ i, C.IsCornerAt i
-  · obtain ⟨i, hi⟩ := hex
-    obtain ⟨j, hseg⟩ := hi.exists_isSegment
-    obtain ⟨ν, hν⟩ := exists_ne (C.orientAt i).1
-    have hdisj : ∀ z, z ∈ C.segSet i j 0 → z ∉ C.segSet i j (Pi.single ν 1) := by
-      intro z hz hz'
-      have h1 := hseg.apply_of_mem_segSet hz hν
-      have h2 := hseg.apply_of_mem_segSet hz' hν
-      rw [h1] at h2
-      simp at h2
-      exact NeZero.ne n h2
-    have hx0 : C.point (i : ℝ) + periodShift n 0 ∈ C.segSet i j 0 :=
-      ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
-    have hy0 : C.point (i : ℝ) + periodShift n (Pi.single ν 1) ∈
-        C.segSet i j (Pi.single ν 1) := ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
-    exact ⟨C.segSet i j 0, Or.inl ⟨i, j, 0, hseg, rfl⟩, C.segSet i j (Pi.single ν 1),
-      Or.inl ⟨i, j, Pi.single ν 1, hseg, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
-      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
-      (dist_add_periodShift_single _ ν).symm⟩
-  · obtain ⟨ν, hν⟩ := exists_ne (C.orientAt 0).1
-    have hdisj : ∀ z, z ∈ C.lineSet 0 → z ∉ C.lineSet (Pi.single ν 1) := by
-      intro z hz hz'
-      have h1 := C.apply_of_mem_lineSet hz hν
-      have h2 := C.apply_of_mem_lineSet hz' hν
-      rw [h1] at h2
-      simp at h2
-      exact NeZero.ne n h2
-    have hx0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
-        periodShift n 0 ∈ C.lineSet 0 := ⟨0, rfl⟩
-    have hy0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
-        periodShift n (Pi.single ν 1) ∈ C.lineSet (Pi.single ν 1) := ⟨0, rfl⟩
-    exact ⟨C.lineSet 0, Or.inr ⟨hex, 0, rfl⟩, C.lineSet (Pi.single ν 1),
-      Or.inr ⟨hex, Pi.single ν 1, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
-      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
-      (dist_add_periodShift_single _ ν).symm⟩
+theorem separation_le [NeZero n] (C : Loop n) : C.separation ≤ n :=
+  csInf_le C.bddBelow_separationDists C.natCast_mem_separationDists
 
 /-- The separation of a loop is at least `1`, the mesh of the lattice ([WL] l.293). -/
 theorem one_le_separation [NeZero n] (C : Loop n) : 1 ≤ C.separation := by
   have h := C.le_separation (a := 1) one_pos (one_dvd n) 0 fun _ _ _ ↦ one_dvd _
   simpa using h
 
-/-- The corner isolation of a loop is positive: `r(C) ≥ 3/8`.  In particular the ratio
-`P(C)/r(C)` of [WL] l.119 is that of two positive numbers. -/
-theorem cornerIsolation_ge [NeZero n] (C : Loop n) : 3 / 8 ≤ C.cornerIsolation := by
-  have h1 : (1 : ℝ) ≤ C.shortestSegment := by
-    have := C.le_shortestSegment_of_dvd (a := 1) (one_dvd n) 0 fun _ _ _ ↦ one_dvd _
-    exact_mod_cast this
+/-- The separation of a loop is positive. -/
+theorem separation_pos [NeZero n] (C : Loop n) : 0 < C.separation :=
+  one_pos.trans_le C.one_le_separation
+
+/-- `r(C) ≥ 3/8`: the shortest segment has at least one bond, the separation is at least `1`,
+and a loop has at least three bonds. -/
+theorem three_eighths_le_cornerIsolation [NeZero n] (C : Loop n) :
+    3 / 8 ≤ C.cornerIsolation := by
+  have h1 : (1 : ℝ) ≤ C.shortestSegment := by exact_mod_cast C.shortestSegment_pos
   have h2 := C.one_le_separation
   have h3 : (3 : ℝ) ≤ C.perimeter := by exact_mod_cast C.three_le
   unfold cornerIsolation
   exact le_min (by linarith) (le_min (by linarith) (by linarith))
 
+/-- The corner isolation of a loop is positive.  In particular the ratio `P(C)/r(C)` of
+[WL] l.119 is that of two positive numbers. -/
 theorem cornerIsolation_pos [NeZero n] (C : Loop n) : 0 < C.cornerIsolation :=
-  lt_of_lt_of_le (by norm_num) C.cornerIsolation_ge
+  lt_of_lt_of_le (by norm_num) C.three_eighths_le_cornerIsolation
 
 /-- The corner isolation `r(C) = min(s(C)/2, δ(C), P(C)/8)` of a loop whose corners lie in
 `x_* + a ℤ⁴`, `a` dividing `n`, is at least `min(a/2, P(C)/8)` ([WL] `lem:separation`(i) and
@@ -548,6 +542,29 @@ theorem min_le_cornerIsolation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (h
   unfold cornerIsolation
   exact le_min ((min_le_left _ _).trans (by linarith))
     (le_min ((min_le_left _ _).trans (by linarith)) (min_le_right _ _))
+
+/-- `P(C)/r(C) ≤ max(2 P(C), 8)`: the ratio of the perimeter to the corner isolation is bounded
+by the number of the bonds ([WL] l.3463: "`P(C)/r(C) ≤ 2 P_q(C)`", for `P_q(C) ≥ 4`). -/
+theorem isolationRatio_le [NeZero n] (C : Loop n) :
+    C.isolationRatio ≤ max (2 * (C.perimeter : ℝ)) 8 := by
+  have hP : (0 : ℝ) ≤ C.perimeter := Nat.cast_nonneg _
+  have h1 : (1 : ℝ) ≤ C.shortestSegment := by exact_mod_cast C.shortestSegment_pos
+  have h2 := C.one_le_separation
+  have hM : (0 : ℝ) ≤ max (2 * (C.perimeter : ℝ)) 8 := le_trans (by norm_num) (le_max_right _ _)
+  unfold isolationRatio
+  rw [div_le_iff₀ C.cornerIsolation_pos]
+  unfold cornerIsolation
+  rw [mul_min_of_nonneg _ _ hM, mul_min_of_nonneg _ _ hM]
+  refine le_min ?_ (le_min ?_ ?_)
+  · calc (C.perimeter : ℝ) = 2 * C.perimeter * (1 / 2) := by ring
+      _ ≤ max (2 * (C.perimeter : ℝ)) 8 * (C.shortestSegment / 2) :=
+          mul_le_mul (le_max_left _ _) (by linarith) (by norm_num) hM
+  · calc (C.perimeter : ℝ) ≤ 2 * C.perimeter * 1 := by linarith
+      _ ≤ max (2 * (C.perimeter : ℝ)) 8 * C.separation :=
+          mul_le_mul (le_max_left _ _) h2 zero_le_one hM
+  · calc (C.perimeter : ℝ) = 8 * (C.perimeter / 8) := by ring
+      _ ≤ max (2 * (C.perimeter : ℝ)) 8 * (C.perimeter / 8) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
 
 end Loop
 

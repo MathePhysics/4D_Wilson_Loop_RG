@@ -40,9 +40,9 @@ theorem IsCornerAt.add_shortestSegment_le {c c' : ℕ} (hc : C.IsCornerAt c)
   obtain ⟨j, hseg⟩ := hc.exists_isSegment
   have hj : j ≤ c' := by
     by_contra hcon
-    exact hseg.2.2.2 c' hlt (not_le.1 hcon) hc'
-  have hs : C.shortestSegment ≤ j - c := Nat.sInf_le (Or.inl ⟨c, j, hseg, rfl⟩)
-  have := hseg.1
+    exact hseg.not_isCornerAt hlt (not_le.1 hcon) hc'
+  have hs : C.shortestSegment ≤ j - c := C.shortestSegment_le (Or.inl ⟨c, j, hseg, rfl⟩)
+  have := hseg.lt
   omega
 
 /-- **[WL] `lem:cubes-along-arc`**, the straight pieces: an arc of `m` bonds contains at most
@@ -87,11 +87,15 @@ theorem card_corners_sub_one_mul_le (C : Loop n) {a m : ℕ} (T : Finset ℕ)
   rwa [Finset.card_product, Finset.card_range, Nat.card_Ico, Nat.add_sub_cancel_left,
     Finset.card_erase_of_mem hmaxmem] at hcard
 
-open Classical in
 /-- The indices `1 ≤ i ≤ P(C)` of the corners of a loop: every corner occurs once
 ([WL] l.262). -/
 def cornerIndices (C : Loop n) : Finset ℕ :=
-  (Finset.Icc 1 C.perimeter).filter fun i ↦ C.IsCornerAt i
+  (Finset.Icc 1 C.perimeter).filter C.IsCornerAt
+
+/-- The indices of the corners are the corners `x̃_i` of the lift with `i ≤ P(C)`. -/
+theorem mem_cornerIndices {i : ℕ} : i ∈ C.cornerIndices ↔ i ≤ C.perimeter ∧ C.IsCornerAt i := by
+  rw [cornerIndices, Finset.mem_filter, Finset.mem_Icc]
+  exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨h.2.one_le, h.1⟩, h.2⟩⟩
 
 /-- **[WL] `lem:chord-arc`**, `|𝒦(C)| ≤ P(C) / s(C)`: the number of the corners of a loop times
 its shortest segment is at most its perimeter. -/
@@ -103,8 +107,8 @@ theorem card_cornerIndices_mul_le (C : Loop n) :
   set c₀ := C.cornerIndices.min' hne with hc₀
   have hmem : ∀ c ∈ C.cornerIndices, 1 ≤ c ∧ c ≤ C.perimeter ∧ C.IsCornerAt c := by
     intro c hc
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.1 hc
-    exact ⟨(Finset.mem_Icc.1 h1).1, (Finset.mem_Icc.1 h1).2, h2⟩
+    obtain ⟨h1, h2⟩ := mem_cornerIndices.1 hc
+    exact ⟨h2.one_le, h1, h2⟩
   have hc₀mem := hmem c₀ (Finset.min'_mem _ hne)
   have hinj : Set.InjOn (fun p : ℕ × ℕ ↦ p.1 + p.2)
       (C.cornerIndices ×ˢ Finset.range C.shortestSegment : Finset (ℕ × ℕ)) := by
@@ -137,7 +141,7 @@ theorem card_cornerIndices_mul_le (C : Loop n) :
 theorem zip_orients_rotate (C : Loop n) :
     C.orients.zip (C.orients.rotate 1) =
       (List.range C.perimeter).map fun i ↦ (C.orientAt i, C.orientAt (i + 1)) := by
-  have hlen : C.orients.length = C.perimeter := by simp [orients, perimeter]
+  have hlen := C.length_orients
   have hpos : 0 < C.perimeter := lt_of_lt_of_le (by norm_num) C.three_le
   refine List.ext_getElem (by simp [hlen]) fun i h1 h2 ↦ ?_
   have hi : i < C.perimeter := by simpa using h2
@@ -177,9 +181,9 @@ theorem length_corners_mul_le (C : Loop n) :
   exact C.card_cornerIndices_mul_le
 
 /-- `|𝒦(C)| ≤ P(C) / s(C)` ([WL] `eq:chord-arc-bounds`). -/
-theorem card_cornerIndices_le_div (C : Loop n) (hs : 0 < C.shortestSegment) :
+theorem card_cornerIndices_le_div (C : Loop n) :
     (C.cornerIndices.card : ℝ) ≤ (C.perimeter : ℝ) / C.shortestSegment := by
-  rw [le_div_iff₀ (by exact_mod_cast hs)]
+  rw [le_div_iff₀ (by exact_mod_cast C.shortestSegment_pos)]
   exact_mod_cast C.card_cornerIndices_mul_le
 
 end Loop

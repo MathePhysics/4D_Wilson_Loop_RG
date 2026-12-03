@@ -36,7 +36,7 @@ variable {C : Loop n} {h i j m m' : ℕ}
 theorem IsSegment.dir_ne_of_adjacent (s : C.IsSegment h i) (s' : C.IsSegment i j) :
     (C.orientAt h).1 ≠ (C.orientAt i).1 := by
   have := s'.2.1.dir_ne
-  rwa [s.orientAt_eq (m := i - 1) (by have := s.1; omega) (by have := s.1; omega)] at this
+  rwa [s.orientAt_eq (m := i - 1) (by have := s.lt; omega) (by have := s.lt; omega)] at this
 
 /-- A site of a segment and a site of the next one differ, in the direction of the second
 segment, by the distance of the second site from the corner between them. -/
@@ -60,7 +60,7 @@ theorem IsSegment.abs_liftSite_sub_of_adjacent' (s : C.IsSegment h i) (s' : C.Is
     (hm : h ≤ m) (hmi : m ≤ i) (hm' : i ≤ m') (hmj : m' ≤ j) :
     |C.liftSite m' (C.orientAt h).1 - C.liftSite m (C.orientAt h).1| = ((i - m : ℕ) : ℤ) := by
   have h1 := congrFun (s.liftSite_eq hm hmi) (C.orientAt h).1
-  have h1' := congrFun (s.liftSite_eq s.1.le le_rfl) (C.orientAt h).1
+  have h1' := congrFun (s.liftSite_eq s.lt.le le_rfl) (C.orientAt h).1
   have h2 : C.liftSite m' (C.orientAt h).1 = C.liftSite i (C.orientAt h).1 :=
     liftSite_apply_eq_of_dir_ne hm' fun k hk hkm ↦ by
       rw [s'.orientAt_eq hk (lt_of_lt_of_le hkm hmj)]
@@ -109,9 +109,9 @@ theorem IsSegment.sub_le_two_mul_dist_point (s : C.IsSegment h i) (s' : C.IsSegm
     t' - i ≤ dist (C.point t') (C.point t) ∧ i - t ≤ dist (C.point t') (C.point t) ∧
       t' - t ≤ 2 * dist (C.point t') (C.point t) := by
   have hne := s.dir_ne_of_adjacent s'
-  have hi := congrFun (s.liftSite_eq s.1.le le_rfl)
+  have hi := congrFun (s.liftSite_eq s.lt.le le_rfl)
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hi
-  have hhi : ((i - h : ℕ) : ℝ) = (i : ℝ) - h := Nat.cast_sub s.1.le
+  have hhi : ((i - h : ℕ) : ℝ) = (i : ℝ) - h := Nat.cast_sub s.lt.le
   -- the coordinate along the second segment
   have d1 := dist_le_pi_dist (C.point t') (C.point t) (C.orientAt i).1
   rw [Real.dist_eq, s'.point_eq ht' htj, s.point_eq ht hti, hi (C.orientAt i).1,

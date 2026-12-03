@@ -369,10 +369,52 @@ info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max
 
 /--
-info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine_half_perimeter' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine_half_perimeter
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_refine_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_refine_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.admissible_refine_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.admissible_refine_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.shortestSegment_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.shortestSegment_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.isolationRatio_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.isolationRatio_refine
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_smul
 
 /--
 info: 'CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -393,6 +435,18 @@ info: 'CoreLean.WilsonLoop.StoppingData.lengths_at_step' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.StoppingData.lengths_at_step
 
 /--
+info: 'CoreLean.WilsonLoop.StoppingData.le_dist_at_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.le_dist_at_step
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.point_add_perimeter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.point_add_perimeter
+
+/--
 info: 'CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -409,6 +463,18 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.min_le_dist_in
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_arc_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.exists_arc_le
 
 /--
 info: 'CoreLean.WilsonLoop.Loop.IsSegment.exists_point_of_dist_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
