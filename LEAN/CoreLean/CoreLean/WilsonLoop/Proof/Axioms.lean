@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.AxisIntervals
+import CoreLean.WilsonLoop.Proof.BentPath
 import CoreLean.WilsonLoop.Proof.ChordArc
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
@@ -333,3 +334,9 @@ info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.half_le_torusDist
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_le_two_mul_dist

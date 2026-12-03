@@ -453,6 +453,17 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
           · have := le_mul_sub_mul_of_lt (a := n) hgt
             exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
 
+/-- The separation is a lower bound for the distance between two distinct non-adjacent segments
+of the unfolding: the definition ([WL] `def:torus-lengths`). -/
+theorem separation_le_dist (C : Loop n) {S S' : Set (Fin 4 → ℝ)} (hS : S ∈ C.unfoldingSegments)
+    (hS' : S' ∈ C.unfoldingSegments) (hne : S ≠ S')
+    (hnadj : ¬ ∃ x ∈ C.cornerLifts, x ∈ S ∧ x ∈ S') {x y : Fin 4 → ℝ} (hx : x ∈ S)
+    (hy : y ∈ S') : C.separation ≤ dist x y := by
+  unfold separation
+  refine csInf_le ⟨0, ?_⟩ ⟨S, hS, S', hS', hne, hnadj, x, hx, y, hy, rfl⟩
+  rintro d ⟨-, -, -, -, -, -, x, -, y, -, rfl⟩
+  exact dist_nonneg
+
 /-- A point and its translate by one period along an axis are at distance `n`. -/
 theorem dist_add_periodShift_single (p : Fin 4 → ℝ) (ν : Fin 4) :
     dist (p + periodShift n 0) (p + periodShift n (Pi.single ν 1)) = n := by
