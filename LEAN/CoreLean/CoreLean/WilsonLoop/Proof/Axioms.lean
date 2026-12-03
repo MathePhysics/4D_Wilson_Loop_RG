@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
@@ -129,3 +130,9 @@ info: 'CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Tube.IsHistory.log_rpow_le'
+
+/--
+info: 'CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_dist_of_disjoint_axisInterval

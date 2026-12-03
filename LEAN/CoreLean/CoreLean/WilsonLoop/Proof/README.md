@@ -44,6 +44,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`(i), (ii) | Tubes, histories, the bounds on the couplings of a history |
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
+| `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two disjoint closed axis-parallel intervals with end points in `a ℤ^d` are at `ℓ^∞`-distance at least `a` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
 | `Construction.lean` | `def:construction` | The open statement |
@@ -52,6 +53,8 @@ threshold of `eq:level-threshold` has four properties:
 
 * Section 2 (geometry of loops): `lem:corners` to `lem:square-properties`. The definitions are
   in `../Geometry.lean`; no lemma about them is proved except for the unit square (`../Sanity`).
+  `AxisIntervals.lean` has the claim on which `lem:separation` rests, but not yet its
+  application to the segments of a `Loop`.
 * Section 3: `lem:tube-couplings`(iii), `lem:tube-cubes`(iii),
   `lem:tube-thresholds`, `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
   lengths of a loop at the step `k`), which needs `lem:separation`.
