@@ -39,7 +39,7 @@ threshold of `eq:level-threshold` has four properties:
 |---|---|---|
 | `Reduction.lean` | proof of `thm:main` (end of Section 11.6) | The three properties above; `BoundAndLimit` from them, with `K₀ = j_q + 1` |
 | `LevelThreshold.lean` | `eq:level-threshold`, `eq:level-threshold-consequence` | `q_♯`; it is nondecreasing in each argument and vanishes for small `ḡ` |
-| `StoppingIndex.lean` | `def:stopping-index`, `lem:stopping-index` (first part), `lem:tube-cubes`(i), (ii) | Cube sizes `R^{[n]}` with `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`, the stopping index `j_q`; existence, `j_q = q + q̄(j_q)`, `L^{j_q-q} = L³ M R^{[j_q+1]}`, `q ≤ j_q` |
+| `StoppingIndex.lean` | `def:stopping-index`, `lem:stopping-index` (first part), `lem:tube-cubes`(i), (ii) | Cube sizes `R^{[n]}` with `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`, the stopping index `j_q`; `a_k ≥ L³ M R_{K'} L^{K'-k} ≥ L² M R_k`; existence, `j_q = q + q̄(j_q)`, `L^{j_q-q} = L³ M R^{[j_q+1]}`, `q ≤ j_q` |
 | `Parameters.lean` | `eq:stopping-coupling`, `eq:stopping-coupling-bound` | The constants which enter the statement; `γ_q ≤ γ_♯(c)` for `q ≥ q_♯(c, ḡ)` |
 | `Tube.lean` | `def:tube`, `eq:tube-ratio-bound`, `eq:tube-mediant`, `lem:tube-couplings`, `lem:tube-thresholds`(i) | Tubes, histories, the bounds on the couplings of a history |
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
@@ -51,6 +51,7 @@ threshold of `eq:level-threshold` has four properties:
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
 | `Refine.lean` | l.102, `eq:lengths-at-step` | `Loop.refine`: a loop read on the lattice with `r` times as many sites per side is a loop (it visits no site twice), with `r` times as many bonds |
 | `RefineLift.lean` | `lem:stopping-index`, `eq:lengths-at-step` | For a loop read on the lattice with `r` times as many sites per side: its corners lie in `r ℤ⁴`, `s ≥ r`, `δ ≥ r`, `r(C) ≥ min(r/2, r P/8)` |
+| `EnsembleDistance.lean` | `lem:stopping-index` (last assertion), `lem:separation`(ii) | Two loops without a common site, read on the lattice with `r` times as many sites per side, are at `ℓ^∞`-distance at least `r` on the torus; the same for two loops of an ensemble |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `StoppingIdentity.lean` | `thm:stopping-identity`, `lem:term-bound`, `prop:large-field-weight` as hypotheses | `HasStoppingIdentity`; `RGConstruction.UniformBound` for a construction whose expectations have such identities with bounds independent of `K` |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
@@ -58,13 +59,13 @@ threshold of `eq:level-threshold` has four properties:
 
 ## Not yet formalised, in the order of the paper
 
-* Section 2 (geometry of loops): `lem:corners`(i), (iii), (iv); `lem:separation`(ii) (two loops
-  of an ensemble; the proof of (i) in `Separation.lean` should carry over); `lem:chord-arc` to
+* Section 2 (geometry of loops): `lem:corners`(i), (iii), (iv); `lem:separation`(ii) in the
+  generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
+  two loops read on a finer lattice, which is the one used); `lem:chord-arc` to
   `lem:square-properties`.
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
-  `def:depth`, `lem:depth`; in the second part of `lem:stopping-index`, the
-  distance between two loops of an ensemble (`lem:separation`(ii)) and the last chain
-  `a_k ≥ L³ M R_{K'} L^{K'-k} ≥ L² M R_k` of `eq:lengths-at-step`.
+  `def:depth`, `lem:depth`. `lem:stopping-index` is proved in the three files
+  `StoppingIndex.lean`, `RefineLift.lean`, `EnsembleDistance.lean`.
 * Section 4: the coefficients `β_{k+1} + β^c_{k+1}` of the construction with
   `prop:coefficients` and `thm:one-loop-window`. Given them, `Tube.ofFlow`,
   `Tube.exists_history_flow_of_oneLoop` and `RGConstruction.couplingFlow_of_histories` give

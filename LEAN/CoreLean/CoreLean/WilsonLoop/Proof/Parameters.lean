@@ -73,7 +73,7 @@ def rgConstruction {N : ℕ} (G : GaugeGroup N) (runningCoupling : ℕ → ℕ �
   constants := P.constants
   runningCoupling := runningCoupling
   stoppingIndex := P.toStoppingData.stoppingIndex
-  level_le_stoppingIndex gbar q hg hg' :=
+  level_le_stoppingIndex _ q hg hg' :=
     StoppingData.level_le_stoppingIndex hg (hg'.trans P.γ₀_le_one) q
   stepMass := stepMass
   stepCorner := stepCorner

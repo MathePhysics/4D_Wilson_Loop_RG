@@ -37,6 +37,8 @@ A parameter of the scale `j` of a tube depends on `K` and `j` only through `n = 
 * `CoreLean.WilsonLoop.StoppingData.cubeExp_mono`,
   `CoreLean.WilsonLoop.StoppingData.cubeExp_succ_le`: `R^{[n]} ≤ R^{[n+1]} ≤ L R^{[n]}`
   ([WL] `lem:tube-cubes`(ii)).
+* `CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul`: the last chain of
+  [WL] `eq:lengths-at-step`, `a_k ≥ L³ M R_{K'} L^{K'-k} ≥ L² M R_k`.
 
 ## Implementation notes
 
@@ -330,6 +332,52 @@ theorem stoppingIndex_mono (hg : 0 < gbar) (hg1 : gbar ≤ 1) {q q' : ℕ} (h : 
   have := add_qbar_stoppingIndex_le (D := D) hg hg1 q'
   simp only [Set.mem_ofPred_eq]
   omega
+
+/-- `R^{[n+d]} ≤ L^d R^{[n]}`, in terms of the exponents: `R_k ≤ L^{K'-k} R_{K'}`
+([WL] `lem:tube-cubes`(ii) applied `K' - k` times, l.943). -/
+theorem cubeExp_add_le (hg : 0 < gbar) (hg1 : gbar < 1)
+    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (n d : ℕ) :
+    D.cubeExp gbar (n + d) ≤ D.cubeExp gbar n + d := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    have := cubeExp_succ_le (D := D) hg hg1 hstep (n + d)
+    rw [← Nat.add_assoc]
+    omega
+
+/-- **[WL] `eq:lengths-at-step`, the last chain.**  The number `a_k = L^{j_q - q} L^{K' - k}` of
+bonds of the lattice of the step `k ≤ K'` in one bond of `𝕋_q` satisfies
+
+`a_k ≥ L³ M R_{K'} L^{K'-k}` and `a_k ≥ L² M R_k`,
+
+where `d = K' - k`, `R_{K'} = R^{[j_q]}`, and `R_k = R^{[j_q + d]}`: every segment of a loop is
+at least `L²` cubes of the step `k` long. -/
+theorem le_pow_stoppingIndex_sub_mul (hg : 0 < gbar) (hg1 : gbar < 1)
+    (hstep : (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ)) (q d : ℕ) :
+    L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d ≤
+        L ^ (D.stoppingIndex gbar q - q) * L ^ d ∧
+      L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤
+        L ^ (D.stoppingIndex gbar q - q) * L ^ d := by
+  have hL : 1 ≤ L := le_trans (by norm_num) D.two_le_L
+  have h1 : D.cubeSize gbar (D.stoppingIndex gbar q) ≤
+      D.cubeSize gbar (D.stoppingIndex gbar q + 1) :=
+    Nat.pow_le_pow_right hL (cubeExp_mono hg hg1.le (Nat.le_succ _))
+  have h2 : D.cubeSize gbar (D.stoppingIndex gbar q + d) ≤
+      L ^ d * D.cubeSize gbar (D.stoppingIndex gbar q) := by
+    unfold cubeSize
+    rw [← pow_add]
+    exact Nat.pow_le_pow_right hL
+      (by have := cubeExp_add_le (D := D) hg hg1 hstep (D.stoppingIndex gbar q) d; omega)
+  have h3 : L ^ 2 ≤ L ^ 3 := Nat.pow_le_pow_right hL (by norm_num)
+  rw [pow_stoppingIndex_sub hg hg1.le q]
+  constructor
+  · exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
+  · calc L ^ 2 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + d)
+        ≤ L ^ 3 * L ^ D.m * (L ^ d * D.cubeSize gbar (D.stoppingIndex gbar q)) :=
+          Nat.mul_le_mul (Nat.mul_le_mul_right _ h3) h2
+      _ = L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q) * L ^ d := by ring
+      _ ≤ L ^ 3 * L ^ D.m * D.cubeSize gbar (D.stoppingIndex gbar q + 1) * L ^ d :=
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h1)
 
 end StoppingData
 

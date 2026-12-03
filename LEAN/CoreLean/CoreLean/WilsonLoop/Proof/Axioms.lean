@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Proof.AxisIntervals
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.Corners
+import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Lift
@@ -223,3 +224,17 @@ info: 'CoreLean.WilsonLoop.Loop.min_le_cornerIsolation_refine' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.min_le_cornerIsolation_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.le_dist_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.le_dist_refine
+
+/--
+info: 'CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul
