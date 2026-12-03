@@ -47,7 +47,7 @@ threshold of `eq:level-threshold` has four properties:
 | `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two closed axis-parallel intervals with end points in `x_* + a ℤ^d` have a common point of this lattice or are at `ℓ^∞`-distance at least `a` |
 | `Corners.lean` | `lem:corners`(ii) | At every corner of a `Loop` the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
-| `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment |
+| `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has a multiple of `n` bonds, `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
 | `ScaleSums.lean` | `lem:scale-sums`, `eq:corner-part-sum` | Both bounds; the sum of the corner parts of the remainders (`cor:remainder-sum`) |
 | `UniformBound.lean` | proof of `thm:uniform-bound` | The bound for an abstract convex combination of terms |
@@ -56,9 +56,8 @@ threshold of `eq:level-threshold` has four properties:
 ## Not yet formalised, in the order of the paper
 
 * Section 2 (geometry of loops): `lem:corners`(i), (iii), (iv); `lem:separation`(ii) (two loops
-  of an ensemble; the proof of (i) in `Separation.lean` should carry over); for a loop without
-  corners, `P(C) ≥ a`, which `Segments.lean` and `Separation.lean` take as a hypothesis;
-  `lem:chord-arc` to `lem:square-properties`.
+  of an ensemble; the proof of (i) in `Separation.lean` should carry over); `lem:chord-arc` to
+  `lem:square-properties`.
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
   `def:depth`, `lem:depth`; the second part of `lem:stopping-index` (the
   lengths of a loop at the step `k`), which needs `lem:separation`.

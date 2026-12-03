@@ -451,15 +451,13 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
             exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
 
 /-- The corner isolation `r(C) = min(s(C)/2, δ(C), P(C)/8)` of a loop whose corners lie in
-`x_* + a ℤ⁴` is at least `min(a/2, P(C)/8)` ([WL] `lem:separation`(i) and
-`eq:corner-isolation`).  For a loop without corners the bound `a ≤ P(C)` is a hypothesis, as in
-`CoreLean.WilsonLoop.Loop.le_shortestSegment`. -/
+`x_* + a ℤ⁴`, `a` dividing `n`, is at least `min(a/2, P(C)/8)` ([WL] `lem:separation`(i) and
+`eq:corner-isolation`). -/
 theorem min_le_cornerIsolation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣ n)
-    (xs : Fin 4 → ℤ) (hcorner : ∀ i, C.IsCornerAt i → ∀ μ, (a : ℤ) ∣ C.liftSite i μ - xs μ)
-    (hline : (∃ i, C.IsCornerAt i) ∨ a ≤ C.perimeter) :
+    (xs : Fin 4 → ℤ) (hcorner : ∀ i, C.IsCornerAt i → ∀ μ, (a : ℤ) ∣ C.liftSite i μ - xs μ) :
     min ((a : ℝ) / 2) ((C.perimeter : ℝ) / 8) ≤ C.cornerIsolation := by
   have h1 : (a : ℝ) ≤ C.shortestSegment := by
-    exact_mod_cast C.le_shortestSegment a xs hcorner hline
+    exact_mod_cast C.le_shortestSegment_of_dvd hn xs hcorner
   have h2 := C.le_separation ha hn xs hcorner
   have h3 : (0 : ℝ) ≤ a := a.cast_nonneg
   unfold cornerIsolation

@@ -16,6 +16,10 @@ geometry is read on its lift `CoreLean.WilsonLoop.Loop.liftSite` to `ℤ⁴`
   of the torus have the same index modulo the perimeter, because the loop visits no site twice.
 * `CoreLean.WilsonLoop.Loop.liftSite_add_mul_perimeter'`: `x̃_{i + c P} = x̃_i + c (x̃_P - x̃_0)`;
   the vector `x̃_P - x̃_0` is `n` times the winding vector of the loop.
+* `CoreLean.WilsonLoop.Loop.dvd_perimeter_of_no_corner`: the perimeter of a loop without corners
+  is a multiple of `n`.
+* `CoreLean.WilsonLoop.Loop.le_shortestSegment_of_dvd`: `s(C) ≥ a` for a loop whose corners lie
+  in `x_* + a ℤ⁴`, `a` dividing `n`.
 * `CoreLean.WilsonLoop.Loop.IsSegment.point_eq`: the points of a segment, parametrised by arc
   length.
 -/
@@ -117,6 +121,52 @@ perimeter. -/
 theorem orientAt_add_mul_perimeter (i c : ℕ) :
     C.orientAt (i + c * C.perimeter) = C.orientAt i := by
   simp [orientAt]
+
+/-- A loop without corners is a closed line around the torus: its perimeter is a multiple of the
+number `n` of sites per side. -/
+theorem dvd_perimeter_of_no_corner [NeZero n] (hno : ¬ ∃ i, C.IsCornerAt i) :
+    n ∣ C.perimeter := by
+  have hor : ∀ m, C.orientAt m = C.orientAt 0 := by
+    intro m
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      by_contra hne
+      exact hno ⟨m + 1, Nat.succ_le_succ (Nat.zero_le m), by
+        simpa [ih] using fun e : C.orientAt 0 = C.orientAt (m + 1) ↦ hne e.symm⟩
+  have hl : ∀ m : ℕ, C.liftSite m = C.liftSite 0 + (m : ℤ) • orientVec (C.orientAt 0) := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [C.liftSite_succ, ih, hor m, Nat.cast_succ, add_smul, one_smul, add_assoc]
+  have hP := congrFun (hl C.perimeter) (C.orientAt 0).1
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hP
+  -- the sites `x̃_P` and `x̃_0` lie over the same site of the torus
+  have hcast : ((C.liftSite C.perimeter (C.orientAt 0).1 : ℤ) : ZMod n) =
+      ((C.liftSite 0 (C.orientAt 0).1 : ℤ) : ZMod n) := by
+    rw [C.liftSite_cast, C.liftSite_cast]
+    have e : C.perimeter % C.bonds.length = 0 % C.bonds.length := by
+      simp [perimeter]
+    rw [C.getElem_congr (Nat.mod_lt _ C.perimeter_pos) e]
+  rw [hP, Int.cast_add, add_eq_left, ZMod.intCast_zmod_eq_zero_iff_dvd] at hcast
+  rcases orientVec_apply_self (C.orientAt 0) with hσ | hσ
+  · rw [hσ, mul_one] at hcast
+    exact Int.natCast_dvd_natCast.1 hcast
+  · rw [hσ, mul_neg, mul_one, dvd_neg] at hcast
+    exact Int.natCast_dvd_natCast.1 hcast
+
+/-- **[WL] `lem:separation`(i)**, `s(C) ≥ a`, on the torus with `n` sites per side: if all
+corners of a loop lie in `x_* + a ℤ⁴` and `a` divides `n`, then its shortest segment has at
+least `a` bonds.  A loop without corners is a line around the torus, of at least `n ≥ a`
+bonds. -/
+theorem le_shortestSegment_of_dvd [NeZero n] {a : ℕ} (hn : a ∣ n) (xs : Fin 4 → ℤ)
+    (hcorner : ∀ i, C.IsCornerAt i → ∀ μ, (a : ℤ) ∣ C.liftSite i μ - xs μ) :
+    a ≤ C.shortestSegment := by
+  refine C.le_shortestSegment a xs hcorner ?_
+  by_cases hex : ∃ i, C.IsCornerAt i
+  · exact Or.inl hex
+  · exact Or.inr (Nat.le_of_dvd C.perimeter_pos (hn.trans (C.dvd_perimeter_of_no_corner hex)))
 
 variable {C}
 
