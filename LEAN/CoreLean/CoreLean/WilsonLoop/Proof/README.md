@@ -45,7 +45,7 @@ threshold of `eq:level-threshold` has four properties:
 | `CouplingFlow.lean` | proof of `thm:coupling-flow` (Section 4.2) | For coefficients which are continuous on the histories and lie in the window: a history which is a flow and ends at `ḡ⁻²`, by the intermediate value theorem. The paper's projection onto `H_k` is replaced by a Tietze extension |
 | `CouplingWindow.lean` | `eq:coupling-window` | `RGConstruction.CouplingFlow` holds if the inverse squares of the running couplings are histories of tubes which end at `ḡ⁻²` |
 | `AxisIntervals.lean` | the claim in the proof of `lem:separation` | Two closed axis-parallel intervals with end points in `x_* + a ℤ^d` have a common point of this lattice or are at `ℓ^∞`-distance at least `a` |
-| `Corners.lean` | `lem:corners`(ii) | At every corner of a `Loop` the incoming and the outgoing orientation are perpendicular |
+| `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
 | `Lift.lean` | Section 2.5 | The lift of a `Loop` to `ℤ⁴`: it lies over the loop, lifted sites which differ by a period have the same index modulo the perimeter, the points of a segment, a loop without corners has a multiple of `n` bonds, `s(C) ≥ a` |
 | `Separation.lean` | `lem:separation`(i), the separation | If the corners of a `Loop` on the torus of side `n` lie in `x_* + a ℤ⁴` and `a` divides `n`: `δ(C) ≥ a` and `r(C) ≥ min(a/2, P(C)/8)` |
@@ -59,7 +59,7 @@ threshold of `eq:level-threshold` has four properties:
 
 ## Not yet formalised, in the order of the paper
 
-* Section 2 (geometry of loops): `lem:corners`(i), (iii), (iv); `lem:separation`(ii) in the
+* Section 2 (geometry of loops): `lem:corners`(iii), (iv); `lem:separation`(ii) in the
   generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
   two loops read on a finer lattice, which is the one used); `lem:chord-arc` to
   `lem:square-properties`.

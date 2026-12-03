@@ -238,3 +238,9 @@ info: 'CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul' depends on
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StoppingData.le_pow_stoppingIndex_sub_mul
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.count_orients_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.count_orients_eq

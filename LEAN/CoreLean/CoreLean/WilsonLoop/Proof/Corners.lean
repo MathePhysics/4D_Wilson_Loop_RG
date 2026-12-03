@@ -3,8 +3,9 @@ import CoreLean.WilsonLoop.Geometry
 /-!
 # The corners of a loop
 
-This file proves [WL] `lem:corners`(ii) for the loops of `CoreLean.WilsonLoop.Loop`: at every
-corner the incoming and the outgoing orientation are perpendicular.  A loop on the torus may wind
+This file proves [WL] `lem:corners`(i) and (ii) for the loops of `CoreLean.WilsonLoop.Loop`: a
+loop which does not wind has as many bonds of an orientation as of the opposite one, and at
+every corner the incoming and the outgoing orientation are perpendicular.  A loop on the torus may wind
 around it, but the argument of [WL] applies as it stands: two consecutive bonds of opposite
 orientations would make the loop visit a site twice.
 
@@ -15,6 +16,10 @@ orientations would make the loop visit a site twice.
 * `CoreLean.WilsonLoop.Loop.dir_ne_of_orient_ne`: two consecutive bonds of different
   orientations have different directions.
 * `CoreLean.WilsonLoop.Loop.dir_ne_of_mem_corners`: [WL] `lem:corners`(ii).
+* `CoreLean.WilsonLoop.Loop.liftSite_perimeter_sub`: the displacement of the lift after one turn,
+  which is `n` times the winding vector, in terms of the numbers of bonds of each orientation.
+* `CoreLean.WilsonLoop.Loop.count_orients_eq`: [WL] `lem:corners`(i), for a loop which does not
+  wind.
 -/
 
 namespace CoreLean
@@ -98,6 +103,59 @@ theorem dir_ne_of_mem_corners {c : (Fin 4 × Bool) × (Fin 4 × Bool)}
       (C.bonds[(i + 1) % C.bonds.length]'(Nat.mod_lt _ C.perimeter_pos)).orient := by
     simpa [Loop.orients, List.getElem_rotate] using hne
   simpa [Loop.orients, List.getElem_rotate, Bond.orient] using C.dir_ne_of_orient_ne i hi' hne'
+
+/-! ### The orientations of a loop whose lift is closed ([WL] `lem:corners`(i)) -/
+
+/-- A sum over the indices of a list is the sum of the list. -/
+theorem sum_range_getD {α M : Type*} [AddCommMonoid M] (l : List α) (g : α → M) (d : α) :
+    ∑ j ∈ Finset.range l.length, g (l.getD j d) = (l.map g).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    rw [List.length_cons, Finset.sum_range_succ', List.map_cons, List.sum_cons, add_comm, ← ih]
+    simp
+
+/-- The component `μ` of the sum of the displacements of a list of orientations is the number of
+the orientations `e_μ` minus the number of the orientations `-e_μ`. -/
+theorem sum_orientVec_apply (l : List (Fin 4 × Bool)) (μ : Fin 4) :
+    (l.map orientVec).sum μ = (l.count (μ, true) : ℤ) - l.count (μ, false) := by
+  induction l with
+  | nil => simp
+  | cons o l ih =>
+    rw [List.map_cons, List.sum_cons, Pi.add_apply, ih, List.count_cons, List.count_cons]
+    obtain ⟨ν, b⟩ := o
+    by_cases hν : ν = μ
+    · subst hν
+      cases b <;> simp [orientVec] <;> ring
+    · have h1 : ((ν, b) == (μ, true)) = false := by simp [hν]
+      have h2 : ((ν, b) == (μ, false)) = false := by simp [hν]
+      have h3 : orientVec (ν, b) μ = 0 := by
+        unfold orientVec
+        cases b <;> simp [Ne.symm hν]
+      rw [h1, h2, h3]
+      simp
+
+/-- The lift of a loop after one turn: the sum of the displacements of its bonds. -/
+theorem liftSite_perimeter_sub (μ : Fin 4) :
+    C.liftSite C.perimeter μ - C.liftSite 0 μ =
+      (C.orients.count (μ, true) : ℤ) - C.orients.count (μ, false) := by
+  have hlen : C.orients.length = C.perimeter := by simp [orients, perimeter]
+  have h : ∑ j ∈ Finset.range C.perimeter, orientVec (C.orientAt j) =
+      (C.orients.map orientVec).sum := by
+    rw [← sum_range_getD C.orients orientVec (0, true), hlen]
+    refine Finset.sum_congr rfl fun j hj ↦ ?_
+    rw [orientAt, Nat.mod_eq_of_lt (Finset.mem_range.1 hj)]
+  simp only [liftSite, Finset.range_zero, Finset.sum_empty, Pi.add_apply]
+  rw [h, sum_orientVec_apply]
+  simp
+
+/-- **[WL] `lem:corners`(i)**: a loop whose lift is closed, that is, which does not wind around
+the torus, has as many bonds of orientation `e_μ` as of orientation `-e_μ`. -/
+theorem count_orients_eq (h : C.liftSite C.perimeter = C.liftSite 0) (μ : Fin 4) :
+    C.orients.count (μ, true) = C.orients.count (μ, false) := by
+  have h1 := C.liftSite_perimeter_sub μ
+  rw [h, sub_self] at h1
+  exact_mod_cast (sub_eq_zero.1 h1.symm)
 
 end Loop
 
