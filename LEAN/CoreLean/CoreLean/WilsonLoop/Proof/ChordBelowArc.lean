@@ -40,7 +40,7 @@ variable {n : ℕ}
 /-- The displacement of an orientation has coordinates of modulus at most `1`. -/
 theorem abs_orientVec_le (o : Fin 4 × Bool) (μ : Fin 4) : |(orientVec o μ : ℝ)| ≤ 1 := by
   unfold orientVec
-  by_cases h : μ = o.1 <;> cases o.2 <;> simp [Pi.single_apply, h]
+  by_cases h : μ = o.1 <;> cases o.2 <;> simp [h]
 
 /-- The periodic distance is at most the `ℓ^∞`-distance. -/
 theorem torusDist_le_of_forall {x y : Fin 4 → ℝ} {d : ℝ} (h : ∀ μ, |x μ - y μ| ≤ d) :
@@ -59,7 +59,52 @@ theorem torusDist_le_of_forall {x y : Fin 4 → ℝ} {d : ℝ} (h : ∀ μ, |x �
           field_simp
       _ ≤ |x μ - y μ| := h1
 
-/-- The periodic distance does not change when a point is translated by a period. -/
+/-- The nearest multiple of `N` is at least as near as any other one. -/
+theorem abs_sub_mul_round_div_le (N : ℕ) (d : ℝ) (z : ℤ) :
+    |d - N * round (d / N)| ≤ |d - N * z| := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  · have hNR : (0 : ℝ) < N := by exact_mod_cast hN
+    have key : ∀ z : ℤ, |d - N * z| = N * |d / N - z| := fun z ↦ by
+      rw [show d - N * z = N * (d / N - z) by field_simp, abs_mul, abs_of_pos hNR]
+    rw [key, key]
+    exact mul_le_mul_of_nonneg_left (round_le _ _) hNR.le
+
+/-- The distance to the nearest multiple of `N` is even. -/
+theorem abs_neg_sub_mul_round_div (N : ℕ) (d : ℝ) :
+    |-d - N * round (-d / N)| = |d - N * round (d / N)| := by
+  refine le_antisymm ?_ ?_
+  · refine (abs_sub_mul_round_div_le N (-d) (-round (d / N))).trans_eq ?_
+    rw [← abs_neg]
+    congr 1
+    push_cast
+    ring
+  · refine (abs_sub_mul_round_div_le N d (-round (-d / N))).trans_eq ?_
+    rw [← abs_neg]
+    congr 1
+    push_cast
+    ring
+
+/-- The periodic distance is symmetric. -/
+theorem torusDist_comm (N : ℕ) (x y : Fin 4 → ℝ) : torusDist N x y = torusDist N y x := by
+  unfold torusDist
+  congr 1
+  funext μ
+  rw [← abs_neg_sub_mul_round_div, neg_sub]
+
+/-- The periodic distance of a point to itself vanishes. -/
+@[simp]
+theorem torusDist_self (N : ℕ) (x : Fin 4 → ℝ) : torusDist N x x = 0 := by
+  simp [torusDist]
+
+/-- The periodic distance is at most the `ℓ^∞`-distance. -/
+theorem torusDist_le_dist (N : ℕ) (x y : Fin 4 → ℝ) : torusDist N x y ≤ dist x y :=
+  torusDist_le_of_forall fun μ ↦ by
+    rw [← Real.dist_eq]
+    exact dist_le_pi_dist x y μ
+
+/-- The periodic distance does not change when the first point is translated by a period. -/
+@[simp]
 theorem torusDist_add_periodShift [NeZero n] (x y : Fin 4 → ℝ) (k : Fin 4 → ℤ) :
     torusDist n (x + periodShift n k) y = torusDist n x y := by
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
@@ -74,6 +119,33 @@ theorem torusDist_add_periodShift [NeZero n] (x y : Fin 4 → ℝ) (k : Fin 4 �
   push_cast
   congr 1
   ring
+
+/-- The periodic distance does not change when the second point is translated by a period. -/
+@[simp]
+theorem torusDist_add_periodShift_right [NeZero n] (x y : Fin 4 → ℝ) (k : Fin 4 → ℤ) :
+    torusDist n x (y + periodShift n k) = torusDist n x y := by
+  rw [torusDist_comm, torusDist_add_periodShift, torusDist_comm]
+
+/-- The period vectors of a lattice with `r` times as many sites per side, in its own units. -/
+theorem periodShift_mul (r n : ℕ) (k : Fin 4 → ℤ) :
+    periodShift (r * n) k = (r : ℝ) • periodShift n k := by
+  funext μ
+  simp only [periodShift, Pi.smul_apply, smul_eq_mul]
+  push_cast
+  ring
+
+/-- **The periodic distance scales with the lattice**: on the torus with `r` times as many sites
+per side, in units of its own bonds, the distance is `r` times as large. -/
+theorem torusDist_smul {r : ℕ} (hr : 0 < r) (N : ℕ) (x y : Fin 4 → ℝ) :
+    torusDist (r * N) ((r : ℝ) • x) ((r : ℝ) • y) = r * torusDist N x y := by
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr
+  unfold torusDist
+  rw [Finset.apply_sup'_eq_sup'_comp Finset.univ_nonempty (fun d : ℝ ↦ (r : ℝ) * d)
+    fun a b ↦ mul_max_of_nonneg a b hrR.le]
+  congr 1
+  funext μ
+  simp only [Pi.smul_apply, smul_eq_mul, Function.comp_apply, Nat.cast_mul]
+  rw [← mul_sub, mul_div_mul_left _ _ hrR.ne', mul_assoc, ← mul_sub, abs_mul, abs_of_pos hrR]
 
 namespace Loop
 
@@ -209,22 +281,8 @@ theorem torusDist_point_le_arcDist [NeZero n] {t t' : ℝ} (ht : 0 ≤ t) (htP :
       refine torusDist_le_of_forall fun μ ↦ ?_
       exact (C.abs_point_sub_le ht' (by linarith) μ).trans (by linarith)
     · rw [abs_of_nonneg (by linarith : 0 ≤ t - t')]
-      have hsymm : torusDist n (C.point t) (C.point t') =
-          torusDist n (C.point t) (C.point t' + periodShift n w) := by
-        unfold torusDist
-        congr 1
-        funext μ
-        have hn : (n : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-        have h1 : (C.point t μ - (C.point t' μ + n * (w μ : ℝ))) / n =
-            (C.point t μ - C.point t' μ) / n - (w μ : ℤ) := by
-          field_simp
-          ring
-        simp only [Pi.add_apply, periodShift]
-        rw [h1, round_sub_intCast]
-        push_cast
-        congr 1
-        ring
-      rw [hsymm, ← point_add_perimeter hw ht']
+      rw [← torusDist_add_periodShift_right (C.point t) (C.point t') w,
+        ← point_add_perimeter hw ht']
       refine torusDist_le_of_forall fun μ ↦ ?_
       have := C.abs_point_sub_le ht (by linarith : t ≤ t' + C.perimeter) μ
       rw [abs_sub_comm] at this
