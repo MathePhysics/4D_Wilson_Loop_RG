@@ -22,6 +22,8 @@ which each is `a` bonds of that lattice, and its corners lie in a coset of `a �
 * `CoreLean.WilsonLoop.Loop.le_shortestSegment_refine`,
   `CoreLean.WilsonLoop.Loop.le_separation_refine`,
   `CoreLean.WilsonLoop.Loop.min_le_cornerIsolation_refine`: [WL] `eq:lengths-at-step`.
+* `CoreLean.WilsonLoop.Loop.isolationRatio_refine_le`: `P(C)/r(C) ≤ max(2 P_q(C), 8)` on every
+  finer lattice.
 -/
 
 noncomputable section
@@ -150,6 +152,29 @@ theorem min_le_cornerIsolation_refine :
   have h := (C.refine r hr).min_le_cornerIsolation hr (dvd_mul_right r n) 0
     fun _ h ↦ C.dvd_liftSite_of_isCornerAt_refine r hr h
   rwa [C.perimeter_refine r hr, Nat.cast_mul] at h
+
+/-- The ratio `P/r` of a loop read on a finer lattice is bounded by the number of its bonds on
+the lattice on which it is given: `P(C)/r(C) ≤ max(2 P_q(C), 8)`, whatever the finer lattice
+([WL] l.3463: "every loop of an ensemble at level `q` has `r(C) ≥ u L^{-q} / 2`, and
+`P(C)/r(C) ≤ 2 P_q(C)`"). -/
+theorem isolationRatio_refine_le :
+    (C.refine r hr).isolationRatio ≤ max (2 * (C.perimeter : ℝ)) 8 := by
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr
+  have hP : (0 : ℝ) < C.perimeter := by exact_mod_cast C.perimeter_pos
+  have hmin := C.min_le_cornerIsolation_refine r hr
+  have hmpos : 0 < min ((r : ℝ) / 2) (r * C.perimeter / 8) := lt_min (by positivity) (by positivity)
+  have hpos : 0 < (C.refine r hr).cornerIsolation := hmpos.trans_le hmin
+  unfold isolationRatio
+  rw [C.perimeter_refine r hr, Nat.cast_mul, div_le_iff₀ hpos]
+  rcases le_total ((r : ℝ) / 2) (r * C.perimeter / 8) with h | h
+  · rw [min_eq_left h] at hmin
+    calc (r : ℝ) * C.perimeter = 2 * C.perimeter * (r / 2) := by ring
+      _ ≤ max (2 * (C.perimeter : ℝ)) 8 * (C.refine r hr).cornerIsolation :=
+          mul_le_mul (le_max_left _ _) hmin (by positivity) (by positivity)
+  · rw [min_eq_right h] at hmin
+    calc (r : ℝ) * C.perimeter = 8 * (r * C.perimeter / 8) := by ring
+      _ ≤ max (2 * (C.perimeter : ℝ)) 8 * (C.refine r hr).cornerIsolation :=
+          mul_le_mul (le_max_right _ _) hmin (by positivity) (by positivity)
 
 end Loop
 

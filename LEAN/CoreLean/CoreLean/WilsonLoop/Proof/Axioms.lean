@@ -284,3 +284,21 @@ info: 'CoreLean.WilsonLoop.Loop.IsSegment.sub_lt' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.IsSegment.sub_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_pos
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.isolationRatio_refine_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.isolationRatio_refine_le

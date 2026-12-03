@@ -28,6 +28,9 @@ are equal.
   equal or share the preimage of a corner.
 * `CoreLean.WilsonLoop.Loop.le_separation`: `δ(C) ≥ a`.
 * `CoreLean.WilsonLoop.Loop.min_le_cornerIsolation`: `r(C) ≥ min(a/2, P(C)/8)`.
+* `CoreLean.WilsonLoop.Loop.separation_le`, `CoreLean.WilsonLoop.Loop.one_le_separation`:
+  `1 ≤ δ(C) ≤ n` ([WL] `prop:loops-on-torus`(iii)).
+* `CoreLean.WilsonLoop.Loop.cornerIsolation_pos`: `r(C) > 0`.
 -/
 
 noncomputable section
@@ -449,6 +452,77 @@ theorem le_separation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (hn : a ∣
             exact le_dist_of_le_sub μ (Or.inr (by rw [h1, h2]; linarith))
           · have := le_mul_sub_mul_of_lt (a := n) hgt
             exact le_dist_of_le_sub μ (Or.inl (by rw [h1, h2]; linarith))
+
+/-- A point and its translate by one period along an axis are at distance `n`. -/
+theorem dist_add_periodShift_single (p : Fin 4 → ℝ) (ν : Fin 4) :
+    dist (p + periodShift n 0) (p + periodShift n (Pi.single ν 1)) = n := by
+  rw [dist_add_left]
+  refine le_antisymm ((dist_pi_le_iff (Nat.cast_nonneg n)).2 fun μ ↦ ?_) ?_
+  · by_cases hμ : μ = ν <;> simp [periodShift, Real.dist_eq, hμ]
+  · refine le_trans ?_ (dist_le_pi_dist _ _ ν)
+    simp [periodShift, Real.dist_eq]
+
+/-- **[WL] `prop:loops-on-torus`(iii)**, `δ(C) ≤ N`: a segment of the unfolding and its translate
+by a period along a perpendicular axis are distinct, not adjacent, and at distance `n`. -/
+theorem separation_le [NeZero n] (C : Loop n) : C.separation ≤ n := by
+  unfold separation
+  refine csInf_le ⟨0, ?_⟩ ?_
+  · rintro d ⟨-, -, -, -, -, -, x, -, y, -, rfl⟩
+    exact dist_nonneg
+  by_cases hex : ∃ i, C.IsCornerAt i
+  · obtain ⟨i, hi⟩ := hex
+    obtain ⟨j, hseg⟩ := hi.exists_isSegment
+    obtain ⟨ν, hν⟩ := exists_ne (C.orientAt i).1
+    have hdisj : ∀ z, z ∈ C.segSet i j 0 → z ∉ C.segSet i j (Pi.single ν 1) := by
+      intro z hz hz'
+      have h1 := hseg.apply_of_mem_segSet hz hν
+      have h2 := hseg.apply_of_mem_segSet hz' hν
+      rw [h1] at h2
+      simp at h2
+      exact NeZero.ne n h2
+    have hx0 : C.point (i : ℝ) + periodShift n 0 ∈ C.segSet i j 0 :=
+      ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
+    have hy0 : C.point (i : ℝ) + periodShift n (Pi.single ν 1) ∈
+        C.segSet i j (Pi.single ν 1) := ⟨i, le_rfl, by exact_mod_cast hseg.1.le, rfl⟩
+    exact ⟨C.segSet i j 0, Or.inl ⟨i, j, 0, hseg, rfl⟩, C.segSet i j (Pi.single ν 1),
+      Or.inl ⟨i, j, Pi.single ν 1, hseg, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
+      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
+      (dist_add_periodShift_single _ ν).symm⟩
+  · obtain ⟨ν, hν⟩ := exists_ne (C.orientAt 0).1
+    have hdisj : ∀ z, z ∈ C.lineSet 0 → z ∉ C.lineSet (Pi.single ν 1) := by
+      intro z hz hz'
+      have h1 := C.apply_of_mem_lineSet hz hν
+      have h2 := C.apply_of_mem_lineSet hz' hν
+      rw [h1] at h2
+      simp at h2
+      exact NeZero.ne n h2
+    have hx0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
+        periodShift n 0 ∈ C.lineSet 0 := ⟨0, rfl⟩
+    have hy0 : C.point 0 + (0 : ℝ) • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
+        periodShift n (Pi.single ν 1) ∈ C.lineSet (Pi.single ν 1) := ⟨0, rfl⟩
+    exact ⟨C.lineSet 0, Or.inr ⟨hex, 0, rfl⟩, C.lineSet (Pi.single ν 1),
+      Or.inr ⟨hex, Pi.single ν 1, rfl⟩, fun e ↦ hdisj _ hx0 (e ▸ hx0),
+      fun ⟨z, _, hz, hz'⟩ ↦ hdisj z hz hz', _, hx0, _, hy0,
+      (dist_add_periodShift_single _ ν).symm⟩
+
+/-- The separation of a loop is at least `1`, the mesh of the lattice ([WL] l.293). -/
+theorem one_le_separation [NeZero n] (C : Loop n) : 1 ≤ C.separation := by
+  have h := C.le_separation (a := 1) one_pos (one_dvd n) 0 fun _ _ _ ↦ one_dvd _
+  simpa using h
+
+/-- The corner isolation of a loop is positive: `r(C) ≥ 3/8`.  In particular the ratio
+`P(C)/r(C)` of [WL] l.119 is that of two positive numbers. -/
+theorem cornerIsolation_ge [NeZero n] (C : Loop n) : 3 / 8 ≤ C.cornerIsolation := by
+  have h1 : (1 : ℝ) ≤ C.shortestSegment := by
+    have := C.le_shortestSegment_of_dvd (a := 1) (one_dvd n) 0 fun _ _ _ ↦ one_dvd _
+    exact_mod_cast this
+  have h2 := C.one_le_separation
+  have h3 : (3 : ℝ) ≤ C.perimeter := by exact_mod_cast C.three_le
+  unfold cornerIsolation
+  exact le_min (by linarith) (le_min (by linarith) (by linarith))
+
+theorem cornerIsolation_pos [NeZero n] (C : Loop n) : 0 < C.cornerIsolation :=
+  lt_of_lt_of_le (by norm_num) C.cornerIsolation_ge
 
 /-- The corner isolation `r(C) = min(s(C)/2, δ(C), P(C)/8)` of a loop whose corners lie in
 `x_* + a ℤ⁴`, `a` dividing `n`, is at least `min(a/2, P(C)/8)` ([WL] `lem:separation`(i) and
