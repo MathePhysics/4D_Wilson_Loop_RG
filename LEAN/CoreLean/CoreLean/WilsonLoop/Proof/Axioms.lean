@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.ChordArcBound
 import CoreLean.WilsonLoop.Proof.ChordBelowArc
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.CornerCount
+import CoreLean.WilsonLoop.Proof.CornerIsolation
 import CoreLean.WilsonLoop.Proof.Corners
 import CoreLean.WilsonLoop.Proof.EnsembleDistance
 import CoreLean.WilsonLoop.Proof.FourCorners
@@ -394,3 +395,15 @@ info: 'CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.card_corners_sub_one_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_in' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_in
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.corner_isolation_out

@@ -53,6 +53,7 @@ threshold of `eq:level-threshold` has four properties:
 | `ChordArcBound.lean` | `lem:chord-arc`, the upper bound; `prop:loops-on-torus`(v) | `Λ(C) ≤ max(2, P(C)/(2 δ(C)))` for every `Loop`: two points lie on one segment of the unfolding, on two adjacent ones, or at distance at least `δ(C)` |
 | `ChordBelowArc.lean` | `eq:chord-below-arc`, `prop:loops-on-torus`(iii), `lem:arcs-around-set`(iii) | The lift of a `Loop` is `1`-Lipschitz and returns after one turn translated by a period; `|x - y|_N ≤ d_C(x, y) ≤ P(C)/2`; `P(C)` is even if `n` is; `diam(C) ≤ P(C)/2` for a closed lift (`lem:corners`(iv)) |
 | `CornerCount.lean` | `lem:chord-arc`, the corners; `lem:cubes-along-arc`, the straight pieces | `|𝒦(C)| s(C) ≤ P(C)`, for the corner indices and for the list `Loop.corners` of the statement; an arc of `m` bonds contains at most `m/s(C) + 1` corners |
+| `CornerIsolation.lean` | `lem:corner-isolation`, `prop:loops-on-torus`(vi), for the unfolding | A bond assigned to a corner is at distance at least `min(s(C)/2, δ(C))` from the points of the unfolding off the two segments at the corner |
 | `Corners.lean` | `lem:corners`(i), (ii) | A `Loop` which does not wind has as many bonds of an orientation as of the opposite one; at every corner the incoming and the outgoing orientation are perpendicular |
 | `Segments.lean` | `lem:separation`(i), the segments | If the corners of a `Loop` lie in `x_* + a ℤ⁴`, every segment has a multiple of `a` bonds and `s(C) ≥ a` |
 | `FourCorners.lean` | `lem:corners`(iii), `prop:loops-on-torus`(ii) | A `Loop` with a corner has at least four corners, and `4 s(C) ≤ P(C)` |
@@ -73,7 +74,8 @@ threshold of `eq:level-threshold` has four properties:
   generality of two loops with corners in `x_* + a ℤ⁴` (`EnsembleDistance.lean` has the case of
   two loops read on a finer lattice, which is the one used); the lower bound `Λ(C) ≥ 2` of `lem:chord-arc` as a statement about the supremum (the
   definition `ChordArcLE` includes it); in `lem:arcs-around-set`(ii), the gaps and the
-  uniqueness of the shortest arc; `lem:small-cubes`, the count of the cubes in `lem:cubes-along-arc`, `lem:corner-isolation`; the count of the bonds in `lem:square-properties`(i) and its parts
+  uniqueness of the shortest arc; `lem:small-cubes`, the count of the cubes in `lem:cubes-along-arc`; in `lem:corner-isolation`, the sites
+  of the bent path beyond the two segments; the count of the bonds in `lem:square-properties`(i) and its parts
   (ii), (iii).
 * Section 3: `lem:tube-cubes`(iii), `lem:tube-thresholds`(ii),
   `def:depth`, `lem:depth`. `lem:stopping-index` is proved in `StoppingIndex.lean` and
