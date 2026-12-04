@@ -131,7 +131,7 @@ def QGood1 (h m k : ℕ) (U : Config N (nn h m k 0)) : (j : ℕ) → Fin 4 → S
 set_option maxHeartbeats 1600000 in
 /-- **The covariance of `Q_j` at a bond**: `Q_j(U^u)Ad_uA(κ, y) = Ad_{u(L^jy)}Q_j(U)A(κ, y)` under the cone condition
 at `(y, κ)`. -/
-theorem Qcomp_gauge_at1 (h m k : ℕ) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))
+theorem Qcomp_gauge_at1_active (h m k : ℕ) (hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))
     (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖) (A : Form1 N (nn h m k 0)) :
     ∀ j, j ≤ k → ∀ κ y, QGood1 h m k U j κ y →
       MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) j (AdF1 u A) κ y =
@@ -150,14 +150,35 @@ theorem Qcomp_gauge_at1 (h m k : ℕ) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U 
           Qlin ((Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j).gauge (u ∘ ups h m k j))
             (up h m k j y) κ h
               (AdF (u ∘ ups h m k j) (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j A)) :=
-        Qlin_box' _ (by have := hn j; omega) fun ρ z hb => by
+        Qlin_box' _ (by have := hn j (by omega); omega) fun ρ z hb => by
           rw [ih (by omega) ρ z (hrest ρ z hb)]; rfl
       rw [hloc]
       exact Qlin_gauge (u ∘ ups h m k j) hg hg' hl (fun X => hu _ X) (fun X => hu _ X) _
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qcomp_gauge_at1 (h m k : ℕ) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))
+    (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖) (A : Form1 N (nn h m k 0)) :
+    ∀ j, j ≤ k → ∀ κ y, QGood1 h m k U j κ y →
+      MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) j (AdF1 u A) κ y =
+        Ad (u (ups h m k j y)) (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j A κ y) := by
+  exact Qcomp_gauge_at1_active h m k (fun l _ => hn l) U u hu A
+
 variable (S : Lattices.SeqDom)
 
 /-- **The covariance of `Q` under the cone condition at the layer bonds**. -/
+theorem Qseq_gauge_loc_active (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
+    (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
+    (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+    (hg : ∀ c : SequenceIndex.LBond S, QGood1 (SequenceAverages.hS S) S.mT S.k U c.1.1 c.1.2.2
+      (SequenceAverages.crd S c.1.1 c.1.2.1))
+    (A : Form1 N (SequenceAverages.N0 S)) (c : SequenceIndex.LBond S) :
+    SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) c =
+      Ad (uC S u c) (SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A c) := by
+  rw [SequenceAverages.Qseq_apply, SequenceAverages.Qseq_apply,
+    Qcomp_gauge_at1_active (SequenceAverages.hS S) S.mT S.k hn U u hu A c.1.1 c.2.1 _ _ (hg c)]
+  rfl
+
+/-- Version with a bound on the whole sequence of levels. -/
 theorem Qseq_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -166,9 +187,7 @@ theorem Qseq_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (Sequenc
     (A : Form1 N (SequenceAverages.N0 S)) (c : SequenceIndex.LBond S) :
     SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) c =
       Ad (uC S u c) (SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A c) := by
-  rw [SequenceAverages.Qseq_apply, SequenceAverages.Qseq_apply,
-    Qcomp_gauge_at1 (SequenceAverages.hS S) S.mT S.k hn U u hu A c.1.1 c.2.1 _ _ (hg c)]
-  rfl
+  exact Qseq_gauge_loc_active S U u hu (fun l _ => hn l) hg A c
 
 /-- **The covariance of `Q^*`** on `1`-forms. -/
 theorem QseqStar_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)

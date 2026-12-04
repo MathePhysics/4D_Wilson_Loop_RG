@@ -63,13 +63,13 @@ theorem signedDiff_frame_eq {D : Set Fine}
 
 omit [NeZero N] in
 /-- Agreement on the one-bond neighbourhood suffices for a two-difference
-comparison. Beyond it the inner stencil has no value at the site of the link. -/
-theorem signedDiff_signedDiff_frame_hs_le {D : Set Fine}
+comparison. The transport bounds are needed only at the evaluation site. -/
+theorem signedDiff_signedDiff_frame_hs_le_at {D : Set Fine}
     {U V : Config N (SequenceAverages.N0 T)} (b c : Bool) (a : ℂ) (κ ν : Fin 4)
     (hUU : ∀ i x, x ∈ nearD T D → U i x = V i x)
-    (hU : ∀ i x Z, hs (Ad (U i x) Z) ≤ 2 * hs Z)
-    (hV : ∀ i x, x ∉ nearD T D → (V i x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
-    (w : Fine → Mat) (hw : ∀ x, x ∉ D → w x = 0) (x : Fine) :
+    (w : Fine → Mat) (hw : ∀ x, x ∉ D → w x = 0) (x : Fine)
+    (hU : ∀ Z, hs (Ad (U κ x) Z) ≤ 2 * hs Z)
+    (hV : x ∉ nearD T D → (V κ x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ) :
     hs (signedDiff b a U κ (signedDiff c a U ν w) x) ≤
       2 * hs (signedDiff b a V κ (signedDiff c a V ν w) x) := by
   rw [signedDiff_frame_eq c a ν hUU w hw]
@@ -94,8 +94,21 @@ theorem signedDiff_signedDiff_frame_hs_le {D : Set Fine}
     · let z := v (x + unit (SequenceAverages.N0 T) κ)
       change hs (a⁻¹ • (Ad (U κ x) z - v x)) ≤ 2 * hs (a⁻¹ • (Ad (V κ x) z - v x))
       rw [hv x hx, sub_zero, sub_zero, RegularAverages.hs_smul, RegularAverages.hs_smul,
-        hs_Ad_unitary (hV κ x hx)]
-      exact (mul_le_mul_of_nonneg_left (hU κ x z) (norm_nonneg _)).trans_eq (by ring)
+        hs_Ad_unitary (hV hx)]
+      exact (mul_le_mul_of_nonneg_left (hU z) (norm_nonneg _)).trans_eq (by ring)
+
+omit [NeZero N] in
+/-- Agreement on the one-bond neighbourhood suffices for a two-difference
+comparison under uniform transport bounds. -/
+theorem signedDiff_signedDiff_frame_hs_le {D : Set Fine}
+    {U V : Config N (SequenceAverages.N0 T)} (b c : Bool) (a : ℂ) (κ ν : Fin 4)
+    (hUU : ∀ i x, x ∈ nearD T D → U i x = V i x)
+    (hU : ∀ i x Z, hs (Ad (U i x) Z) ≤ 2 * hs Z)
+    (hV : ∀ i x, x ∉ nearD T D → (V i x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (w : Fine → Mat) (hw : ∀ x, x ∉ D → w x = 0) (x : Fine) :
+    hs (signedDiff b a U κ (signedDiff c a U ν w) x) ≤
+      2 * hs (signedDiff b a V κ (signedDiff c a V ν w) x) :=
+  signedDiff_signedDiff_frame_hs_le_at b c a κ ν hUU w hw x (hU κ x) (hV κ x)
 
 /-- Compare two unit-spacing stencils in a local gauge on a form supported
 in the retained domain. -/

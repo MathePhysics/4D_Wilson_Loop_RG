@@ -18,7 +18,9 @@ local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" x "]" => vectorBlockSpacing S x
 
-private theorem landau_Ad_inv_near_one (W : Matˣ) (hW : ‖(W : Mat) - 1‖ ≤ 1 / 2) (Z : Mat) :
+/-- An inverse adjoint action differs from the identity by a term
+controlled by the original matrix's distance to the identity. -/
+theorem landau_Ad_inv_near_one (W : Matˣ) (hW : ‖(W : Mat) - 1‖ ≤ 1 / 2) (Z : Mat) :
     ‖Ad W⁻¹ Z - Z‖ ≤ 4 * ‖(W : Mat) - 1‖ * ‖Z‖ := by
   let Wi : Mat := ↑W⁻¹
   have hWiW : Wi * (W : Mat) = 1 := by simp [Wi]

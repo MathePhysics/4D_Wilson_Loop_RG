@@ -165,7 +165,7 @@ noncomputable def physicalVectorFamilyL2 {ι : Type*} [Fintype ι] (J : ι → F
   Real.sqrt (∑ ν, physicalVectorL2 (J ν) ^ 2)
 
 omit [NeZero N] in
-private theorem physicalVectorL2_nonneg (J : Forms) : 0 ≤ physicalVectorL2 J :=
+theorem physicalVectorL2_nonneg (J : Forms) : 0 ≤ physicalVectorL2 J :=
   mul_nonneg (sq_nonneg _) (n2_nonneg J)
 
 omit [NeZero N] in
@@ -234,7 +234,7 @@ theorem retained_vector_propagator_output_L2
     simpa only [sqrt_card_fin4_prod] using h
 
 omit [NeZero N] in
-private theorem physicalVectorL2_le_family {ι : Type*} [Fintype ι] (J : ι → Forms) (i : ι) :
+theorem physicalVectorL2_le_family {ι : Type*} [Fintype ι] (J : ι → Forms) (i : ι) :
     physicalVectorL2 (J i) ≤ physicalVectorFamilyL2 J :=
   le_sqrt_sum_sq _ i (physicalVectorL2_nonneg _)
 

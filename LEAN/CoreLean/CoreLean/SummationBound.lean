@@ -559,8 +559,8 @@ def r1 (α δ : ℝ) : ℝ := max 1 ((16 * Real.log C.L + 4) / (α * δ))
 def c1 (α δ : ℝ) : ℝ := 2 ^ 21 * (C.L : ℝ) ^ 8 * Real.exp (2 * (α * δ)) * (α * δ)⁻¹ ^ 4
 
 /-- `eq:summation`: for `RM ≥ r₁(α, δ)` and `y ∈ 𝐁`, `Σ_{y' ∈ 𝐁} e^{-αδd(y, y')} ≤ c₁(α, δ)`. -/
-theorem summation {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hRM : C.r1 α δ ≤ C.RM) {y : Tor p}
-    (hy : y ∈ C.BF) : ∑ y' ∈ C.BF, Real.exp (-(α * δ * C.dd y y')) ≤ C.c1 α δ := by
+theorem summation_half_c1 {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hRM : C.r1 α δ ≤ C.RM) {y : Tor p}
+    (hy : y ∈ C.BF) : ∑ y' ∈ C.BF, Real.exp (-(α * δ * C.dd y y')) ≤ C.c1 α δ / 2 := by
   have ht : 0 < α * δ := mul_pos hα hδ
   have hRMpos : 0 < C.RM := lt_of_lt_of_le one_pos ((le_max_left _ _).trans hRM)
   have hRMt : 16 * Real.log C.L + 4 ≤ α * δ * C.RM := by
@@ -590,15 +590,22 @@ theorem summation {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hRM : C.r1 α δ 
     _ ≤ 2 ^ 14 * Real.exp (2 * t) / t ^ 4 * (2 * (C.L : ℝ) ^ 8 * 3) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (sum_half_pow_dist j _)
           (by positivity)) hpos
-    _ ≤ C.c1 α δ := by
+    _ ≤ C.c1 α δ / 2 := by
         unfold c1
         rw [← ht_def, inv_pow, ← div_eq_mul_inv]
         have h0 : (0 : ℝ) ≤ (C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4 := by positivity
         calc 2 ^ 14 * Real.exp (2 * t) / t ^ 4 * (2 * (C.L : ℝ) ^ 8 * 3)
             = (6 * 2 ^ 14) * ((C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4) := by ring
-          _ ≤ 2 ^ 21 * ((C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4) :=
+          _ ≤ 2 ^ 20 * ((C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4) :=
             mul_le_mul_of_nonneg_right (by norm_num) h0
-          _ = 2 ^ 21 * (C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4 := by ring
+          _ = 2 ^ 20 * (C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4 := by ring
+          _ = 2 ^ 21 * (C.L : ℝ) ^ 8 * Real.exp (2 * t) / t ^ 4 / 2 := by ring
+
+/-- The determining-site summation with the manuscript coefficient. -/
+theorem summation {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hRM : C.r1 α δ ≤ C.RM) {y : Tor p}
+    (hy : y ∈ C.BF) : ∑ y' ∈ C.BF, Real.exp (-(α * δ * C.dd y y')) ≤ C.c1 α δ := by
+  exact (C.summation_half_c1 hα hδ hRM hy).trans
+    (div_le_self (by unfold c1; positivity) (by norm_num))
 
 lemma one_le_c1 {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) : 1 ≤ C.c1 α δ := by
   have ht : 0 < α * δ := mul_pos hα hδ

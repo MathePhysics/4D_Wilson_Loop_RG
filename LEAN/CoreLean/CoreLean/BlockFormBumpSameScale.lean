@@ -106,9 +106,9 @@ set_option maxHeartbeats 1400000 in
 -- The local bounds are transferred across the equality of lattice ratios.
 /-- The linear change in one averaging row when the logarithms are small on
 its region. The smallness assumption is on the fine bonds of that region. -/
-theorem Qat_diff_le_of_local_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+theorem Qat_diff_le_of_local_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
-      ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+      ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
         {j : ℕ} {y : Site (SequenceAverages.N0 S)} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
         (X : Form1 N (SequenceAverages.N0 S)) {ε : ℝ} (hε : 0 ≤ ε) (hεδ : ε ≤ δ),
       (∀ ρ (x : Fin 4 → ℤ), RegularAverages.InR (hS S) j μ μ 0 x →
@@ -120,7 +120,7 @@ theorem Qat_diff_le_of_local_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) 
           C3 * ε * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ e ∈ Bq S j y μ, ‖A e.2 e.1‖ := by
   classical
   obtain ⟨c, Ko, C, hc, hKo, hC, hdiff⟩ :=
-    LevelsBridge.qcomp_diff ((L - 1) / 2) G hGc hN (by omega)
+    LevelsBridge.qcomp_diff_active ((L - 1) / 2) G hGc hN (by omega)
   let g : ℝ := 4 * (L : ℝ) ^ 3 * C * Ko
   have hg : 0 ≤ g := by dsimp [g]; positivity
   let δ := min c (min (c / (Ko + 1)) (1 / (g + 1)))
@@ -201,6 +201,26 @@ theorem Qat_diff_le_of_local_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   field_simp
   <;> ring
 
+open RelativeAverage BoxGeometry SFBox AxialStraightLattice in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qat_diff_le_of_local_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
+      ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+        {j : ℕ} {y : Site (SequenceAverages.N0 S)} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
+        (X : Form1 N (SequenceAverages.N0 S)) {ε : ℝ} (hε : 0 ≤ ε) (hεδ : ε ≤ δ),
+      (∀ ρ (x : Fin 4 → ℤ), RegularAverages.InR (hS S) j μ μ 0 x →
+        RegularAverages.InR (hS S) j μ μ 0 (x + Pi.single ρ 1) →
+        ‖X ρ (y + fun σ => (x σ : ZMod (SequenceAverages.N0 S)))‖ ≤
+          ε * ((S.L : ℝ) ^ j)⁻¹) →
+      ∀ A : Form1 N (SequenceAverages.N0 S),
+        ‖Qat S (cfgX X) A (j, y, μ) - Qat S oneC A (j, y, μ)‖ ≤
+          C3 * ε * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ e ∈ Bq S j y μ, ‖A e.2 e.1‖ := by
+  obtain ⟨δ, C3, hδ, hC3, hbound⟩ := Qat_diff_le_of_local_uniform_active G hGc hN L hL₀
+  refine ⟨δ, C3, hδ, hC3, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
+
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
 theorem Qat_diff_le_of_local (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
@@ -218,8 +238,8 @@ theorem Qat_diff_le_of_local (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 
   obtain ⟨δ, C3, hδ, hC3, h⟩ := Qat_diff_le_of_local_uniform G hGc hN S.L S.three_le_L
   exact ⟨δ, C3, hδ, hC3, h S rfl⟩
 
-lemma Qat_congr_config
-    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+lemma Qat_congr_config_active
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {U V : Config N (SequenceAverages.N0 S)} (A : Form1 N (SequenceAverages.N0 S))
     {j : ℕ} {y : Fine} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
     (hUV : ∀ e ∈ Bq S j y μ, U e.2 e.1 = V e.2 e.1) :
@@ -231,9 +251,22 @@ lemma Qat_congr_config
   obtain ⟨hjk, hlat, -⟩ := hq'
   have hj : j ≤ S.k := by omega
   rw [Qat_eq S U A hlat, Qat_eq S V A hlat, ← crd_ef S hj hlat]
-  apply SFLocality.Qcomp_local hn U V A
-  refine coneB_Xc S hn hq fun i x hx hx' => ?_
+  have hn₂ (l : ℕ) : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k l := by
+    unfold nn
+    have hpow := Nat.le_self_pow (show S.mT + (S.k - l) ≠ 0 by have := S.one_le_mT; omega) (2 * hS S + 1)
+    omega
+  apply SFLocality.Qcomp_local_small_dims hn₂ U V A
+  refine coneB_Xc_active S hn hq fun i x hx hx' => ?_
   exact hUV (x, i) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx, hx'⟩)
+
+/-- Version with a bound on the whole sequence of levels. -/
+lemma Qat_congr_config
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    {U V : Config N (SequenceAverages.N0 S)} (A : Form1 N (SequenceAverages.N0 S))
+    {j : ℕ} {y : Fine} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
+    (hUV : ∀ e ∈ Bq S j y μ, U e.2 e.1 = V e.2 e.1) :
+    Qat S U A (j, y, μ) = Qat S V A (j, y, μ) := by
+  exact Qat_congr_config_active S (fun l _ => hn l) A hq hUV
 
 open RelativeAverage RegularAverages SFLocal SFBox AxialStraightLattice in
 open scoped Matrix.Norms.L2Operator in
@@ -266,6 +299,27 @@ open RelativeAverage SFLocal SFBox in
 open scoped Matrix.Norms.L2Operator in
 /-- The local averaging comparison uses the logarithms of an arbitrary
 configuration on the bonds of the averaging box. -/
+theorem Qat_diff_le_of_box_logs_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
+      ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+        {j : ℕ} {y : Site (SequenceAverages.N0 S)} {μ : Fin 4}, (j, y, μ) ∈ QB S →
+        ∀ (U : Config N (SequenceAverages.N0 S)) {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
+        (∀ e ∈ Bq S j y μ, ∃ X : Mat, U e.2 e.1 = expU (Complex.I • X) ∧
+          ‖X‖ ≤ ε * ((S.L : ℝ) ^ j)⁻¹) →
+        ∀ A : Form1 N (SequenceAverages.N0 S),
+          ‖Qat S U A (j, y, μ) - Qat S oneC A (j, y, μ)‖ ≤
+            C3 * ε * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ e ∈ Bq S j y μ, ‖A e.2 e.1‖ := by
+  obtain ⟨δ, C3, hδ, hC3, hdiff⟩ := Qat_diff_le_of_local_uniform_active G hGc hN L hL₀
+  refine ⟨δ, C3, hδ, hC3, ?_⟩
+  intro S hSL hn j y μ hq U ε hε hεδ hlog A
+  obtain ⟨X, hX, _, hnorm⟩ := exists_config_log_of_box S hq U hlog
+  rw [Qat_congr_config_active S hn A hq fun e he => (hX e he).1]
+  exact hdiff S hSL hn hq X hε hεδ
+    (fun i x hx hx' => hnorm i x hx (by simpa only [pow_zero, one_smul] using hx')) A
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
 theorem Qat_diff_le_of_box_logs_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
       ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
@@ -276,13 +330,10 @@ theorem Qat_diff_le_of_box_logs_uniform (G : GaugeGroup N) (hGc : IsClosed G.mat
         ∀ A : Form1 N (SequenceAverages.N0 S),
           ‖Qat S U A (j, y, μ) - Qat S oneC A (j, y, μ)‖ ≤
             C3 * ε * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ e ∈ Bq S j y μ, ‖A e.2 e.1‖ := by
-  obtain ⟨δ, C3, hδ, hC3, hdiff⟩ := Qat_diff_le_of_local_uniform G hGc hN L hL₀
+  obtain ⟨δ, C3, hδ, hC3, hbound⟩ := Qat_diff_le_of_box_logs_uniform_active G hGc hN L hL₀
   refine ⟨δ, C3, hδ, hC3, ?_⟩
-  intro S hSL hn j y μ hq U ε hε hεδ hlog A
-  obtain ⟨X, hX, _, hnorm⟩ := exists_config_log_of_box S hq U hlog
-  rw [Qat_congr_config S hn A hq fun e he => (hX e he).1]
-  exact hdiff S hSL hn hq X hε hεδ
-    (fun i x hx hx' => hnorm i x hx (by simpa only [pow_zero, one_smul] using hx')) A
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -303,9 +354,9 @@ open SFBox in
 open scoped Matrix.Norms.L2Operator in
 /-- Averaging covariance at one bond follows from small logarithms in the
 transformed gauge on the averaging box of that bond. -/
-theorem Qseq_gauge_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem Qseq_gauge_of_box_logs_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
-    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)) (b : LBond S)
       (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
       (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
@@ -314,7 +365,7 @@ theorem Qseq_gauge_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsCl
       ∀ A : Form1 N (SequenceAverages.N0 S),
         Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) b =
           Ad (u (initialFine S b)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b) := by
-  obtain ⟨δ, hδ, hgood⟩ := QGood1_of_region ((L - 1) / 2) (by omega) G hGc hN
+  obtain ⟨δ, hδ, hgood⟩ := QGood1_of_region_active ((L - 1) / 2) (by omega) G hGc hN
   refine ⟨δ, hδ, ?_⟩
   intro S hSL hn U b u hu ε hε hεδ hbox A
   subst L
@@ -341,21 +392,40 @@ theorem Qseq_gauge_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsCl
     Qseq S (fun _ => True) (fun W => LogM (W : Mat)) W
   have hc : Q (V.gauge v) (AdF1 v (AdF1 u A)) b =
       Ad (SFCov.uC S v b) (Q V (AdF1 u A) b) :=
-    SFCov.Qcomp_gauge_at1 (hS S) S.mT S.k hn V v hv (AdF1 u A)
+    SFCov.Qcomp_gauge_at1_active (hS S) S.mT S.k hn V v hv (AdF1 u A)
       b.scale b.property.1 b.1.2.2 (crd S b.scale b.1.2.1) hV
   rw [hA, uC_eq] at hc
   have hl : Q (V.gauge v) A b = Q U A b := by
     dsimp only [Q]
     rw [qseq_rowIndex, qseq_rowIndex]
-    exact Qat_congr_config S hn A (rowIndex_mem S b) hVU
+    exact Qat_congr_config_active S hn A (rowIndex_mem S b) hVU
   have hr : Q (U.gauge u) (AdF1 u A) b = Q V (AdF1 u A) b := by
     dsimp only [Q]
     rw [qseq_rowIndex, qseq_rowIndex]
-    exact Qat_congr_config S hn (AdF1 u A) (rowIndex_mem S b) fun e he => (hX e he).1
+    exact Qat_congr_config_active S hn (AdF1 u A) (rowIndex_mem S b) fun e he => (hX e he).1
   rw [hl, ← hr] at hc
   change Q (U.gauge u) (AdF1 u A) b = Ad (u (initialFine S b)) (Q U A b)
   rw [hc, ← Ad_mul]
   simp [v, Ad]
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qseq_gauge_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)) (b : LBond S)
+      (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
+      (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+        ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧
+          ‖X‖ ≤ ε * ((S.L : ℝ) ^ b.scale)⁻¹) →
+      ∀ A : Form1 N (SequenceAverages.N0 S),
+        Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) b =
+          Ad (u (initialFine S b)) (Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b) := by
+  obtain ⟨δ, hδ, hbound⟩ := Qseq_gauge_of_box_logs_uniform_active G hGc hN L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -377,9 +447,9 @@ open SFBox in
 open scoped Matrix.Norms.L2Operator in
 /-- The average at a layer bond takes real forms to the real Lie algebra
 when a group-valued local gauge has small logarithms on the averaging box. -/
-theorem Qseq_mem_lie_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem Qseq_mem_lie_of_box_logs_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
-    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ (b : LBond S) (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
       (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
@@ -388,9 +458,9 @@ theorem Qseq_mem_lie_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : Is
       ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
         Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
   classical
-  obtain ⟨d, hd, hgood⟩ := QGoodLie_of_region ((L - 1) / 2) (by omega)
+  obtain ⟨d, hd, hgood⟩ := QGoodLie_of_region_active ((L - 1) / 2) (by omega)
     G hGc (NeZero.pos N) hG
-  obtain ⟨dg, hdg, hcov⟩ := Qseq_gauge_of_box_logs_uniform G hGc (NeZero.pos N) L hL₀
+  obtain ⟨dg, hdg, hcov⟩ := Qseq_gauge_of_box_logs_uniform_active G hGc (NeZero.pos N) L hL₀
   obtain ⟨r, hr, hreal⟩ := exp_lie_of_mem G hGc
   refine ⟨min (d / 2) (min dg r), lt_min (by positivity) (lt_min hdg hr), ?_⟩
   intro S hSL hn U hU b u hu ε hε hεδ hbox A hA
@@ -423,10 +493,28 @@ theorem Qseq_mem_lie_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : Is
   have hqeq : Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) b =
       Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X) (AdF1 u A) b := by
     rw [qseq_rowIndex, qseq_rowIndex]
-    exact Qat_congr_config S hn (AdF1 u A) (rowIndex_mem S b) fun e he => (hX e he).1
+    exact Qat_congr_config_active S hn (AdF1 u A) (rowIndex_mem S b) fun e he => (hX e he).1
   rw [← hqeq, hcov S rfl hn U b u hu hε (hεδ.trans ((min_le_right _ _).trans (min_le_left _ _))) hbox A] at hq
   have he := GaugeGroup.Ad_mem_lie (G.carrier.inv_mem (hu (initialFine S b))) hq
   rwa [Ad_inv_Ad] at he
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qseq_mem_lie_of_box_logs_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ (b : LBond S) (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
+      (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+        ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧
+          ‖X‖ ≤ ε * ((S.L : ℝ) ^ b.scale)⁻¹) →
+      ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
+        Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
+  obtain ⟨δ, hδ, hbound⟩ := Qseq_mem_lie_of_box_logs_uniform_active G hGc hG L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -538,8 +626,8 @@ open RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
 /-- In a gauge with controlled logarithms along the bump paths, the change
 in the same-scale entry is bounded by the averaging and path perturbations. -/
-theorem sameScaleEntry_bound_of_local {G : GaugeGroup N}
-    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
     (b c : LBond S) (hb : 0 < b.scale) (hs : c.scale = b.scale)
     {C3 ε : ℝ} (hC3 : 0 ≤ C3) (hε : 0 ≤ ε) (hle : ε ≤ 1 / 32)
@@ -598,7 +686,7 @@ theorem sameScaleEntry_bound_of_local {G : GaugeGroup N}
   have hsecond : ‖Q oneC (A - D) b‖ ≤ 2 * (1280 * (36 * ε * ‖Z‖)) := by
     dsimp only [Q]
     rw [qseq_rowIndex]
-    have hflat := Qat_one_le S (A - D) (rowIndex_mem S b) hn
+    have hflat := Qat_one_le_active S (A - D) (rowIndex_mem S b) hn
     change ‖Qat S oneC (A - D) (rowIndex S b)‖ ≤ 2 * r⁻¹ * ∑ e ∈ B, ‖(A - D) e.2 e.1‖ at hflat
     refine hflat.trans ((mul_le_mul_of_nonneg_left hmassD (by positivity)).trans ?_)
     change 2 * r⁻¹ * (r * (1280 * (36 * ε * ‖Z‖))) ≤ _
@@ -616,9 +704,62 @@ theorem sameScaleEntry_bound_of_local {G : GaugeGroup N}
   refine (norm_add_le _ _).trans ((add_le_add hfirst hsecond).trans ?_)
   nlinarith only [show 0 ≤ ε * ‖Z‖ from by positivity]
 
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem sameScaleEntry_bound_of_local {G : GaugeGroup N}
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    (b c : LBond S) (hb : 0 < b.scale) (hs : c.scale = b.scale)
+    {C3 ε : ℝ} (hC3 : 0 ≤ C3) (hε : 0 ≤ ε) (hle : ε ≤ 1 / 32)
+    (hQ : ∀ A : Form1 N (SequenceAverages.N0 S),
+      ‖Qat S U A (rowIndex S b) - Qat S oneC A (rowIndex S b)‖ ≤
+        C3 * ε * (((S.L : ℝ) ^ b.scale) ^ 4)⁻¹ *
+          ∑ e ∈ Bq S b.scale (initialFine S b) b.1.2.2, ‖A e.2 e.1‖)
+    (hpath : ∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+      coefficient S c e.2 e.1 ≠ 0 → ∀ d ∈ transportPath S c e.1,
+        ∃ X : Mat, U.val d = expU (Complex.I • X) ∧ ‖X‖ ≤ ε * ((S.L : ℝ) ^ c.scale)⁻¹)
+    (Z : Mat) : ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 192) * ε * 1280 * ‖Z‖ := by
+  exact sameScaleEntry_bound_of_local_active S (fun l _ => hn l) U hU b c hb hs hC3 hε hle hQ hpath Z
+
 open scoped Matrix.Norms.L2Operator in
 /-- The same-scale estimate in the original gauge from a local gauge with
 small logarithms on the averaging box and on the relevant bump paths. -/
+theorem sameScaleEntry_bound_of_gauge_logs_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ (b c : LBond S), 0 < b.scale → c.scale = b.scale →
+      ∀ (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ δ →
+      (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+        ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧
+          ‖X‖ ≤ ε * ((S.L : ℝ) ^ b.scale)⁻¹) →
+      (∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+        coefficient S c e.2 e.1 ≠ 0 → ∀ d ∈ transportPath S c e.1,
+          ∃ X : Mat, (U.gauge u).val d = expU (Complex.I • X) ∧
+            ‖X‖ ≤ ε * ((S.L : ℝ) ^ c.scale)⁻¹) →
+      ∀ Z : Mat, ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 192) * ε * 1280 * ‖Z‖ := by
+  letI : NeZero N := ⟨by omega⟩
+  obtain ⟨δ, C3, hδ, hC3, hdiff⟩ := Qat_diff_le_of_box_logs_uniform_active G hGc hN L hL₀
+  obtain ⟨δg, hδg, hcov⟩ := Qseq_gauge_of_box_logs_uniform_active G hGc hN L hL₀
+  refine ⟨min (min δ δg) (1 / 32), C3, lt_min (lt_min hδ hδg) (by norm_num), hC3, ?_⟩
+  intro S hSL hn U hU b c hb hs u hu ε hε hεδ hbox hpath Z
+  have hV : LatticeKappa.IsGField G (U.gauge u) := fun i x =>
+    G.carrier.mul_mem (G.carrier.mul_mem (hu x) (hU i x))
+      (G.carrier.inv_mem (hu (x + unit _ i)))
+  have hunit (x : Site (SequenceAverages.N0 S)) (W : Mat) : ‖Ad (u x) W‖ = ‖W‖ :=
+    SupportCont.opNorm_Ad_unitary (G.unitary _ (hu x)) W
+  have hεd : ε ≤ min δ δg := hεδ.trans (min_le_left _ _)
+  have hQ := hdiff S hSL hn (rowIndex_mem S b) (U.gauge u) hε
+    (hεd.trans (min_le_left _ _)) hbox
+  have h := sameScaleEntry_bound_of_local_active S hn (U.gauge u) hV b c hb hs hC3 hε
+    (hεδ.trans (min_le_right _ _)) hQ hpath (Ad (u (initialFine S c)) Z)
+  have hQcov := hcov S hSL hn U b u hu hε (hεd.trans (min_le_right _ _)) hbox
+  simpa only [sameScaleEntry_gauge_of_average S U u b c hQcov, hunit] using h
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
 theorem sameScaleEntry_bound_of_gauge_logs_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
@@ -633,23 +774,10 @@ theorem sameScaleEntry_bound_of_gauge_logs_uniform (G : GaugeGroup N) (hGc : IsC
           ∃ X : Mat, (U.gauge u).val d = expU (Complex.I • X) ∧
             ‖X‖ ≤ ε * ((S.L : ℝ) ^ c.scale)⁻¹) →
       ∀ Z : Mat, ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 192) * ε * 1280 * ‖Z‖ := by
-  letI : NeZero N := ⟨by omega⟩
-  obtain ⟨δ, C3, hδ, hC3, hdiff⟩ := Qat_diff_le_of_box_logs_uniform G hGc hN L hL₀
-  obtain ⟨δg, hδg, hcov⟩ := Qseq_gauge_of_box_logs_uniform G hGc hN L hL₀
-  refine ⟨min (min δ δg) (1 / 32), C3, lt_min (lt_min hδ hδg) (by norm_num), hC3, ?_⟩
-  intro S hSL hn U hU b c hb hs u hu ε hε hεδ hbox hpath Z
-  have hV : LatticeKappa.IsGField G (U.gauge u) := fun i x =>
-    G.carrier.mul_mem (G.carrier.mul_mem (hu x) (hU i x))
-      (G.carrier.inv_mem (hu (x + unit _ i)))
-  have hunit (x : Site (SequenceAverages.N0 S)) (W : Mat) : ‖Ad (u x) W‖ = ‖W‖ :=
-    SupportCont.opNorm_Ad_unitary (G.unitary _ (hu x)) W
-  have hεd : ε ≤ min δ δg := hεδ.trans (min_le_left _ _)
-  have hQ := hdiff S hSL hn (rowIndex_mem S b) (U.gauge u) hε
-    (hεd.trans (min_le_left _ _)) hbox
-  have h := sameScaleEntry_bound_of_local S hn (U.gauge u) hV b c hb hs hC3 hε
-    (hεδ.trans (min_le_right _ _)) hQ hpath (Ad (u (initialFine S c)) Z)
-  have hQcov := hcov S hSL hn U b u hu hε (hεd.trans (min_le_right _ _)) hbox
-  simpa only [sameScaleEntry_gauge_of_average S U u b c hQcov, hunit] using h
+  obtain ⟨δ, C3, hδ, hC3, hbound⟩ := sameScaleEntry_bound_of_gauge_logs_uniform_active G hGc hN L hL₀
+  refine ⟨δ, C3, hδ, hC3, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in

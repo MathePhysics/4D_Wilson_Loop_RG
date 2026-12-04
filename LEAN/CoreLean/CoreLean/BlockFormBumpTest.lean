@@ -76,11 +76,13 @@ private lemma inner_scaledLayer (μ η : LBond S → Mat)
 
 /-- The pairing, corrected data norm, and average norm of the concrete test
 field, given the two weighted operator bounds. -/
-theorem correctedField_estimates [NeZero N]
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+theorem correctedField_estimates_of_average [NeZero N]
     (U : Config N (SequenceAverages.N0 S)) (μ : LBond S → Mat)
     (hμ : ∀ c, (μ c).conjTranspose = μ c)
+
+    (haverage : Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U
+      (field S U ((1 - raisingError S U) (testInput S μ))) =
+        testInput S μ + sameScaleError S U ((1 - raisingError S U) (testInput S μ)))
     {M₀ M₁ : ℝ} (hM₀ : 0 ≤ M₀) (hM₁ : 0 ≤ M₁) (hsmall : M₀ * (1 + M₁) ≤ 1 / 2)
     (h₀ : ∀ ν, Real.sqrt (layerSq S (sameScaleError S U ν)) ≤ M₀ * Real.sqrt (layerSq S ν))
     (h₁ : ∀ ν, Real.sqrt (layerSq S (raisingError S U ν)) ≤ M₁ * Real.sqrt (layerSq S ν)) :
@@ -117,7 +119,7 @@ theorem correctedField_estimates [NeZero N]
         exact mul_le_mul_of_nonneg_left hn' hM₀
       _ ≤ (1 / 2) * ‖scaledLayer S ν‖ := mul_le_mul_of_nonneg_right hsmall (norm_nonneg _)
       _ = _ := by ring
-  have hq : q = ν + e := correctedField_average S hRM hn U ν
+  have hq : q = ν + e := haverage
   have hqN : ‖scaledLayer S q‖ ≤ (3 / 2) * ‖scaledLayer S ν‖ := by
     rw [hq, map_add]
     exact (norm_add_le _ _).trans (by linarith)
@@ -152,6 +154,24 @@ theorem correctedField_estimates [NeZero N]
     rw [hs, mul_pow, hnν] at hh
     norm_num at hh
     simpa only [mul_assoc, mul_left_comm, mul_comm] using hh
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem correctedField_estimates [NeZero N]
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (μ : LBond S → Mat)
+    (hμ : ∀ c, (μ c).conjTranspose = μ c)
+    {M₀ M₁ : ℝ} (hM₀ : 0 ≤ M₀) (hM₁ : 0 ≤ M₁) (hsmall : M₀ * (1 + M₁) ≤ 1 / 2)
+    (h₀ : ∀ ν, Real.sqrt (layerSq S (sameScaleError S U ν)) ≤ M₀ * Real.sqrt (layerSq S ν))
+    (h₁ : ∀ ν, Real.sqrt (layerSq S (raisingError S U ν)) ≤ M₁ * Real.sqrt (layerSq S ν)) :
+    let ν' := (1 - raisingError S U) (testInput S μ)
+    let q := Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U (field S U ν')
+    let m := ∑ c : LBond S, c.ac ^ 6 * hs2 (μ c)
+    m / 2 ≤ (pairLB S N μ q).re ∧
+      (∑ c, c.ac ^ 2 * hs2 (ν' c)) ≤ (1 + M₁) ^ 2 * m ∧
+      (∑ c, c.ac ^ 2 * hs2 (q c)) ≤ 9 / 4 * m := by
+  exact correctedField_estimates_of_average S U μ hμ
+    (correctedField_average S hRM hn U (testInput S μ)) hM₀ hM₁ hsmall h₀ h₁
 
 open BlockHolonomies in
 /-- The corrected test-field estimates follow from the scale-dependent

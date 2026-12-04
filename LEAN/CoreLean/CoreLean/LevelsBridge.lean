@@ -154,8 +154,8 @@ open BoxGeometry in
 /-- **`prop:relative-average-order` for `𝐔 = e^{iX}`** (the chain of averages of the trivial field moved by `X`): if
 `‖X‖ ≤ t'L^{-n}` on the region of the level `0`, `t' ≤ c`, then on the region of every level `l ≤ n`,
 `M^l(e^{iX}) = e^{iA'_l}` with `‖A'_l‖ ≤ K_ot'L^{-(n-l)}` (`order_levels` with `U_l = id`, `B = 0`, `g = 1`). -/
-theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
-    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+theorem levels_expX_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
+    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, l < k → 4 * h + 4 ≤ nn h m k l) →
       ∀ (c0 : Fin 4 → ℤ) (X : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
       (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
         ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
@@ -165,12 +165,12 @@ theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h
           Mpow h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (moveC oneC X) l ρ
               (img h (baseOf h m k c0 nl l) l x) = expU (Complex.I • A'l) ∧
             ‖A'l‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
-  obtain ⟨c, C₁, Ko, hc, hC₁, hKo, hord⟩ := order_levels G hGc hN h hh
+  obtain ⟨c, C₁, Ko, hc, hC₁, hKo, hord⟩ := order_levels_active G hGc hN h hh
   refine ⟨c, Ko, hc, hKo, ?_⟩
   intro m k nl μ hnl hn c0 X t' hX ht0 htc l hl ρ x hx1 hx2 hx3
   set V : ∀ l, Config N (nn h m k l) := fun l =>
     Mpow h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (moveC oneC X) l
-  have hlev := hord nl μ (nn h m k) hn (baseOf h m k c0 nl) (fun _ => oneC) V V (Bchain h m k X)
+  have hlev := hord nl μ (nn h m k) (fun l hl => hn l (hl.trans_le hnl)) (baseOf h m k c0 nl) (fun _ => oneC) V V (Bchain h m k X)
     (fun _ => 0) (gchain h m k X) (fun _ _ => 1) 0 t' 0
     (fun _ => fun _ _ => (G.carrier.one_mem))
     (fun l hl ρ x hx _ _ => by
@@ -194,6 +194,24 @@ theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h
   obtain ⟨⟨A'l, hA, hAn⟩, -, -⟩ := hlev.1 ρ x hx1 hx2 hx3
   exact ⟨A'l, by simpa [oneC] using hA, hAn⟩
 
+open BoxGeometry in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem levels_expX (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
+    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+      ∀ (c0 : Fin 4 → ℤ) (X : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      0 ≤ t' → t' ≤ c →
+      ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+        ∃ A'l : Matrix (Fin N) (Fin N) ℂ,
+          Mpow h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (moveC oneC X) l ρ
+              (img h (baseOf h m k c0 nl l) l x) = expU (Complex.I • A'l) ∧
+            ‖A'l‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
+  obtain ⟨c, Ko, hc, hKo, hbound⟩ := levels_expX_active h G hGc hN hh
+  refine ⟨c, Ko, hc, hKo, ?_⟩
+  intro m k nl μ hnl hn
+  exact hbound m k nl μ hnl (fun l _ => hn l)
+
 /-! ### The difference of the composite linear parts at `e^{iX}` and at `id` -/
 
 lemma oneC_gauge {n : ℕ} [NeZero n] : (oneC : Config N n).IsGaugeField := fun _ _ => by
@@ -209,8 +227,8 @@ open BoxGeometry Classical in
 /-- **`Q_n(e^{iX}) - Q_n(id)` in the per-level norms**: with `E_l = Lˡ(Q_l(e^{iX}) - Q_l(id))B` and `‖X‖ ≤ t'L^{-n}`
 on the region of the level `0`, `t', K_ot' ≤ c`, `‖E_n‖_{1,n} ≤ (e^{Σ_l 8L³CK_ot'L^{-(n-l)}} - 1)L^{-3n}‖B‖_{1,0}`
 (`levels_expX` and `average_kernels_diff`). -/
-theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
-    ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+theorem qcomp_diff_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
+    ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, l < k → 4 * h + 4 ≤ nn h m k l) →
       ∀ (c0 : Fin 4 → ℤ) (X B : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
       (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
         ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
@@ -223,8 +241,8 @@ theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh
             (Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹)) - 1) *
           (((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl *
             ell1 h nl μ 0 (fun x ν => ‖B ν (img h (baseOf h m k c0 nl 0) 0 x)‖)) := by
-  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := levels_expX h G hGc hN hh
-  obtain ⟨c2, C, hc2, hC, hdiff⟩ := average_kernels_diff (N := N) h
+  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := levels_expX_active h G hGc hN hh
+  obtain ⟨c2, C, hc2, hC, hdiff⟩ := average_kernels_diff_active (N := N) h
   refine ⟨min c1 c2, Ko, C, lt_min hc1 hc2, hKo, hC, ?_⟩
   intro m k nl μ hnl hn c0 X B t' hX ht0 htc hKtc
   set Lc : ℂ := ((2 * h + 1 : ℕ) : ℂ)
@@ -261,13 +279,13 @@ theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh
   have hup : ∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x →
       up h m k l (img h (base (l + 1)) (l + 1) x) = img h (base l) l x := fun l hl x hx =>
     up_img h m k base l (lt_of_lt_of_le hl hnl) (base_up h m k c0 nl l hl (lt_of_lt_of_le hl hnl)) x hx
-  have h := hdiff nl μ (nn h m k) hn base (fun _ => oneC) V A'f E D a₁ (fun _ => oneC_gauge)
+  have h := hdiff nl μ (nn h m k) (fun l hl => hn l (hl.trans_le hnl)) base (fun _ => oneC) V A'f E D a₁ (fun _ => oneC_gauge)
     (fun l hl ν x hx1 hx2 hx3 => by
       rw [(hreg l hl.le ν x hx1 hx2 hx3).1]
       simp [moveC, oneC])
     (fun l hl ρ x hx q0 q1 => ⟨fun μ' ν' z _ => by simp [plaq_oneC, RegularAverages.hs_zero'],
       fun ν z hb => by
-        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
+        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l (hl.trans_le hnl)) (base l) hx q0 q1 hb
         exact (hreg l hl.le ν x' hx' r0 r1).2⟩)
     (fun l _ => ha₁c l)
     (fun l hl ρ x hx _ _ => by
@@ -284,6 +302,27 @@ theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh
       ring_nf)
     (by simp [E, ell1])
   simpa [D, E] using h
+
+open BoxGeometry in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem qcomp_diff (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh : 1 ≤ h) :
+    ∃ c Ko C : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧ ∀ (m k nl : ℕ) (μ : Fin 4), nl ≤ k → (∀ l, 4 * h + 4 ≤ nn h m k l) →
+      ∀ (c0 : Fin 4 → ℤ) (X B : Fin 4 → Site (nn h m k 0) → Matrix (Fin N) (Fin N) ℂ) (t' : ℝ),
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        ‖X ρ (img h (baseOf h m k c0 nl 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      0 ≤ t' → t' ≤ c → Ko * t' ≤ c →
+      ell1 h nl μ nl (fun x ν => ‖(((((2 * h + 1 : ℕ) : ℂ)) ^ nl) •
+          (Qcomp h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (moveC oneC X) nl B -
+            Qcomp h m k (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) oneC nl B)) ν
+              (img h (baseOf h m k c0 nl nl) nl x)‖) ≤
+        (Real.exp (∑ l ∈ Finset.range nl, 8 * (((2 * h + 1 : ℕ) : ℝ)) ^ 3 * C *
+            (Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹)) - 1) *
+          (((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl *
+            ell1 h nl μ 0 (fun x ν => ‖B ν (img h (baseOf h m k c0 nl 0) 0 x)‖)) := by
+  obtain ⟨c, Ko, C, hc, hKo, hC, hbound⟩ := qcomp_diff_active h G hGc hN hh
+  refine ⟨c, Ko, C, hc, hKo, hC, ?_⟩
+  intro m k nl μ hnl hn
+  exact hbound m k nl μ hnl (fun l _ => hn l)
 
 end LevelsBridge
 end CoreLean

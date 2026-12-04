@@ -89,7 +89,8 @@ local notation "Lc" => (((2 * hS S + 1 : ℕ) : ℂ))
 set_option hygiene false in
 local notation "Lr" => (((2 * hS S + 1 : ℕ) : ℝ))
 
-private def layerLineFirst (U : Config N (SequenceAverages.N0 S)) (A : Forms)
+/-- The linear layer average in the chart units of each level. -/
+def layerLineFirst (U : Config N (SequenceAverages.N0 S)) (A : Forms)
     (l : ℕ) : Form1 N (Nₗ l) :=
   Lc ^ l • Qcomp h₀ S.mT S.k (fun _ => True) logM U l (aC S • A)
 
@@ -111,22 +112,23 @@ private def layerSecondRecursion (U : Config N (SequenceAverages.N0 S)) (A : For
     Lc • Qlin (V[U] l) w ρ h₀ (layerSecondRecursion U A l) +
       fderiv ℂ (fun B => fderiv ℂ (fun B' => Crem (V[U] l) B' w ρ h₀) B X) 0 X
 
-private theorem layer_relLog_chart_eq (U : Config N (SequenceAverages.N0 S)) (c : Layer)
-    (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e)
+private theorem layer_relLog_chart_eq_active (U : Config N (SequenceAverages.N0 S)) (c : Layer)
+    (hn : ∀ l < c.scale, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e)
     {l : ℕ} (hl : l < c.scale) {ρ : Fin 4} {x : Fin 4 → ℤ}
     (hx : RB h₀ c.scale c.1.2.2 (l + 1) x ρ) :
     let y := img h₀ (layerChartBase S c l) l x
     (fun B => relLog (V[U] l) B y ρ h₀) =
       fun B => relLog (AverageHolo.moveC (d.reference l) (d.relative l)) B y ρ h₀ := by
   intro y
-  apply relLog_fun_local (by have := hn l; omega)
+  apply relLog_fun_local (by have := hn l hl; omega)
   intro ν z hz hz'
   obtain ⟨w, hw, h₁, h₂, rfl⟩ :=
-    box_site (hn l) (layerChartBase S c l) hx.1 hx.2.1 hx.2.2 ⟨hz, hz'⟩
+    box_site (hn l hl) (layerChartBase S c l) hx.1 hx.2.1 hx.2.2 ⟨hz, hz'⟩
   exact d.agrees l hl ν w ⟨hw,h₁,h₂⟩
 
-private theorem layerLineFirst_rec (U : Config N (SequenceAverages.N0 S)) (c : Layer)
-    (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e) (A : Forms)
+/-- The physical first variation obeys the one-step average on the layer chart. -/
+theorem layerLineFirst_rec_active (U : Config N (SequenceAverages.N0 S)) (c : Layer)
+    (hn : ∀ l < c.scale, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e) (A : Forms)
     {l : ℕ} (hl : l < c.scale) {ρ : Fin 4} {x : Fin 4 → ℤ}
     (hx : RB h₀ c.scale c.1.2.2 (l + 1) x ρ) :
     layerLineFirst S U A (l + 1) ρ (img h₀ (layerChartBase S c (l + 1)) (l + 1) x) =
@@ -134,7 +136,7 @@ private theorem layerLineFirst_rec (U : Config N (SequenceAverages.N0 S)) (c : L
         (img h₀ (layerChartBase S c l) l x) ρ h₀ (layerLineFirst S U A l) := by
   have hup := LevelsBridge.up_img h₀ S.mT S.k (layerChartBase S c) l
     (hl.trans_le c.property.1) (layerBase_up S c l hl) x hx.1
-  have hh := layer_relLog_chart_eq S U c hn d hl hx
+  have hh := layer_relLog_chart_eq_active S U c hn d hl hx
   dsimp only at hh
   have hQ : Qlin (V[U] l) (img h₀ (layerChartBase S c l) l x) ρ h₀ =
       Qlin (AverageHolo.moveC (d.reference l) (d.relative l))
@@ -144,6 +146,25 @@ private theorem layerLineFirst_rec (U : Config N (SequenceAverages.N0 S)) (c : L
     hQ, map_smul, smul_smul, pow_succ]
   congr 1
   ring
+
+private theorem layer_relLog_chart_eq (U : Config N (SequenceAverages.N0 S)) (c : Layer)
+    (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e)
+    {l : ℕ} (hl : l < c.scale) {ρ : Fin 4} {x : Fin 4 → ℤ}
+    (hx : RB h₀ c.scale c.1.2.2 (l + 1) x ρ) :
+    let y := img h₀ (layerChartBase S c l) l x
+    (fun B => relLog (V[U] l) B y ρ h₀) =
+      fun B => relLog (AverageHolo.moveC (d.reference l) (d.relative l)) B y ρ h₀ :=
+  layer_relLog_chart_eq_active S U c (fun l _ => hn l) d hl hx
+
+/-- The first variation when the lattice-size bound is given at all levels. -/
+theorem layerLineFirst_rec (U : Config N (SequenceAverages.N0 S)) (c : Layer)
+    (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (d : LayerAverageLevelData S U c e) (A : Forms)
+    {l : ℕ} (hl : l < c.scale) {ρ : Fin 4} {x : Fin 4 → ℤ}
+    (hx : RB h₀ c.scale c.1.2.2 (l + 1) x ρ) :
+    layerLineFirst S U A (l + 1) ρ (img h₀ (layerChartBase S c (l + 1)) (l + 1) x) =
+      Lc • Qlin (AverageHolo.moveC (d.reference l) (d.relative l))
+        (img h₀ (layerChartBase S c l) l x) ρ h₀ (layerLineFirst S U A l) :=
+  layerLineFirst_rec_active S U c (fun l _ => hn l) d A hl hx
 
 open scoped Classical in
 private theorem layerSecondRecursion_rec (U : Config N (SequenceAverages.N0 S)) (c : Layer)
@@ -462,15 +483,15 @@ set_option maxHeartbeats 2800000 in
 -- The linear recursion supplies the row sum on the same charts as the quadratic probe.
 /-- The row bound for the actual layer average from the small level
 data, with one threshold for all sequences of fixed lattice ratio. -/
-theorem Qat_row_bound_of_small_level_data (h : ℕ) (hh : 1 ≤ h) :
+theorem Qat_row_bound_of_small_level_data_active (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
       ∀ (U : Config N (SequenceAverages.N0 S))
-        (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (he : 0 ≤ e) (heδ : e ≤ δ)
+        (hn : ∀ l < S.k, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (he : 0 ≤ e) (heδ : e ≤ δ)
         (hData : ∀ c : Layer, LayerAverageLevelData S U c e)
         (A : Forms) (q : ℕ × Fine × Fin 4), q ∈ QB S →
       ‖Qat S U A q‖ ≤ 2 * (((S.L : ℝ)^q.1)^4)⁻¹ *
         ∑ b ∈ Bq S q.1 q.2.1 q.2.2, ‖A b.2 b.1‖ := by
-  obtain ⟨δ₀, C, hδ₀, hC, hKernel⟩ := average_kernels_i (N := N) h hh
+  obtain ⟨δ₀, C, hδ₀, hC, hKernel⟩ := average_kernels_i_active (N := N) h hh
   let Lp : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   refine ⟨min δ₀ (1 / (8 * Lp ^ 3 * C + 1)), lt_min hδ₀ (by positivity), ?_⟩
   intro S hSeq U hn e he heδ hData A q hq
@@ -485,12 +506,12 @@ theorem Qat_row_bound_of_small_level_data (h : ℕ) (hh : 1 ≤ h) :
     have hp : 0 < 8 * Lr ^ 3 * C + 1 := by positivity
     have h := (le_div_iff₀ hp).mp (heδ.trans (min_le_right _ _))
     nlinarith only [h, he]
-  have hSum := hKernel j μ Nₗ hn base d.reference
+  have hSum := hKernel j μ Nₗ (fun l hl => hn l (hl.trans_le c.property.1)) base d.reference
     (fun l => AverageHolo.moveC (d.reference l) (d.relative l)) d.relative D d.curvature d.size e
     d.isGaugeField (fun _ _ _ _ _ _ _ => rfl)
     (fun l hl ρ x hx h₁ h₂ => d.boxBounds l hl ρ x ⟨hx,h₁,h₂⟩)
     d.small he (heδ.trans (min_le_left _ _)) hCe
-    (fun l hl ρ x hx h₁ h₂ => layerLineFirst_rec S U c hn d A hl ⟨hx,h₁,h₂⟩)
+    (fun l hl ρ x hx h₁ h₂ => layerLineFirst_rec_active S U c (fun l hl => hn l (hl.trans_le c.property.1)) d A hl ⟨hx,h₁,h₂⟩)
   have hTop := le_ell1 (f := fun x ν => ‖D j ν (img h₀ (base j) j x)‖)
     (fun _ _ => norm_nonneg _) (RB_top S j μ)
   rw [img_top] at hTop
@@ -533,6 +554,18 @@ theorem Qat_row_bound_of_small_level_data (h : ℕ) (hh : 1 ≤ h) :
       rw [hAc]
       field_simp [hL.ne']
       <;> ring
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qat_row_bound_of_small_level_data (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      ∀ (U : Config N (SequenceAverages.N0 S))
+        (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l) {e : ℝ} (he : 0 ≤ e) (heδ : e ≤ δ)
+        (hData : ∀ c : Layer, LayerAverageLevelData S U c e)
+        (A : Forms) (q : ℕ × Fine × Fin 4), q ∈ QB S →
+      ‖Qat S U A q‖ ≤ 2 * (((S.L : ℝ)^q.1)^4)⁻¹ *
+        ∑ b ∈ Bq S q.1 q.2.1 q.2.2, ‖A b.2 b.1‖ := by
+  obtain ⟨δ, hδ, hbound⟩ := Qat_row_bound_of_small_level_data_active (N := N) h hh
+  exact ⟨δ, hδ, fun S hS U hn => hbound S hS U (fun l _ => hn l)⟩
 
 end
 

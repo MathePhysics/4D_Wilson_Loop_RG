@@ -324,7 +324,119 @@ theorem retained_propagator_projection_bounds
 set_option maxHeartbeats 2000000 in
 /-- Uniform wide-field projection bounds together with the scalar and
 vector walk estimates at thresholds shared by the physical propagators.
-The coefficient inequalities account for the directional sums. -/
+The local size and separation exponents can be prescribed above their
+thresholds. The coefficient inequalities account for the directional sums. -/
+theorem retained_propagator_wide_bounds_at_local_exponents (R : SeqDom) (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ))
+    {Cn a_sf δ_base B_base : ℝ} (hCn : 1 ≤ Cn) (ha_sf : 0 < a_sf) (hδ_base : 0 < δ_base) :
+    ∃ m₀ e₀ mW : ℕ, 2 ≤ m₀ ∧ 3 ≤ mW ∧ ∃ aW δ B₀ B_sf B C_w B_G₀ : ℝ,
+      0 < aW ∧ aW ≤ a_sf ∧ 0 < δ ∧ δ ≤ δ_base ∧ B_base ≤ B_sf ∧ 0 < B_sf ∧ 0 ≤ B ∧ 0 < C_w ∧
+      96 * B_sf ≤ B₀ ∧ 1536 * B ≤ B₀ ∧ 0 ≤ B_G₀ ∧ 16 * B_G₀ ≤ B₀ ∧
+      B₀ = max (max (16 * B_G₀) (96 * B_sf))
+        (16 * (N : ℝ) * (R.L : ℝ)^10 * (projectionSummationConstant R δ)^2 *
+          (96 * max B_sf B)^2 * (96 * B_sf)) ∧
+      ∀ β₀ : ℝ, 0 ≤ β₀ → β₀ < 1 → ∃ Bβ B₁ B_G : ℝ, 0 ≤ B₁ ∧ 384 * B₁ ≤ Bβ ∧ 4 * B_G ≤ Bβ ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
+      ∃ B'₀ B'β C B₂ B'_G₀ B'_G : ℝ,
+        0 ≤ C ∧ 0 ≤ B₂ ∧ 384 * C ≤ B'₀ ∧ 4 * B'_G₀ ≤ B'₀ ∧
+        384 * B₂ ≤ B'β ∧ 4 * B'_G ≤ B'β ∧
+        ∀ S : SeqDom, S.L = R.L → mW ≤ S.mM → 21 * S.L ≤ S.R →
+          10 * S.L ^ S.mM < S.L ^ S.mT →
+          ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R),
+          ∀ {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
+            m₀ ≤ m' → max e₀ (m' + 4) ≤ e →
+          ∀ {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD),
+            WideDom S (S.ef ⁻¹' ΩD) →
+          ∀ (U₀ : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 ≤ α₀ →
+            LatticeKappa.IsGField G U₀ →
+            S.toDomSeq.RegWide G S.mM U₀ α₀ (dirichletRegularSites S ΩD) →
+          ∀ (A : Form1 N (SequenceAverages.N0 S)),
+            (∀ μ x, x ∈ nearD S (S.ef ⁻¹' ΩD) → A μ x ∈ G.lieC) →
+          ∀ α₁ : ℝ, 0 ≤ α₁ → RegCovFieldOn S (nearD S (S.ef ⁻¹' ΩD)) U₀ A α₁ →
+            (S.L : ℝ) ^ S.mM * α₀ + α₁ ≤ aW →
+          let V := AverageHolo.moveC U₀ (truncD S (S.ef ⁻¹' ΩD) A)
+          let δ₀ := δ / 2 ^ (15 : ℕ)
+          RetainedProjectionKernelClaims hG V ΩD δ₀ B₀ ∧
+          VectorWalkPointwiseClaims S hG ΩD U₀ V ε B_G₀ B'_G₀ δ₀ ∧
+          VectorWalkL2Claims S hG ΩD V B_G₀ δ₀ ∧
+          VectorWalkFullHolderClaims S hG ΩD U₀ V β₀ ε B_G B'_G δ₀ ∧
+          (∀ μ x, V μ x ∈ G.complexified) ∧
+          (∀ y ∈ detB S.toDomSeq, ∀ x, Wf S V y x ∈ G.complexified) ∧
+          RetainedWalkSeriesClaims S.L S hG hM hR hme heM hD V δ B_sf C_w ∧
+          ScalarWalkPlainPointwiseClaims hM hR hme heM hD V C_w B_sf B (δ / 2) ∧
+          ScalarWalkL2Claims hM hR hme heM hD V C_w B δ ∧
+          ScalarWalkFullHolderClaims hM hR hme heM hD U₀ V β₀ ε C_w B₁ B₂ (δ / 2) ∧
+          ScalarWalkMixedPointwiseClaims hM hR hme heM hD U₀ V ε C_w C (δ / 2) 1 := by
+  have hCn' : 0 < Cn := zero_lt_one.trans_le hCn
+  obtain ⟨m₀, e₀, m_w, hm₀, hmw₀, aW, δ, B_sf, C_w, BG₀, haW, ha, hδ, hδbase, hBase, hSf, hC_w,
+    hBG₀, hWalk⟩ := retained_walk_series_and_holder_bounds R G hGc hG hconn
+    (B_base := B_base) hCn' ha_sf hδ_base
+  obtain ⟨mSep, hSep₀⟩ := exists_projection_separation_exponent R.L R.three_le_L δ
+  let mW := max mSep m_w
+  let B := 24 * Cn * B_sf
+  let B' := 96 * max B_sf B
+  let BP := 16 * (N : ℝ) * (R.L : ℝ) ^ 10 * (projectionSummationConstant R δ) ^ 2 *
+    B' ^ 2 * (96 * B_sf)
+  let B₀ := max (16 * BG₀) (max (96 * B_sf) BP)
+  have hB : 0 ≤ B := by dsimp only [B]; positivity
+  have hB₀sf : 96 * B_sf ≤ B₀ := (le_max_left _ _).trans (le_max_right _ _)
+  have hB₀v : 16 * BG₀ ≤ B₀ := le_max_left _ _
+  have hB₀s : 1536 * B ≤ B₀ := by
+    dsimp only [B]
+    linarith only [hBG₀, hB₀v]
+  refine ⟨m₀, e₀, mW, hm₀, hmw₀.trans (le_max_right _ _), aW, δ, B₀, B_sf, B, C_w, BG₀,
+    haW, ha, hδ, hδbase, hBase, hSf, hB, hC_w, hB₀sf, hB₀s,
+    (by positivity : 0 ≤ 2304 * Cn * B_sf).trans hBG₀, hB₀v, ?_, ?_⟩
+  · exact (max_assoc _ _ _).symm
+  intro β₀ hβ₀ hβ₁
+  obtain ⟨Bs₀, Bsβ, BG, hBs₀, hBsβ, hBG, hε⟩ := hWalk β₀ hβ₀ hβ₁
+  let Be := B_sf + Bsβ
+  let B₁ := 24 * Cn * Be
+  have hB₁ : 0 ≤ B₁ := by dsimp only [B₁, Be]; positivity
+  refine ⟨4 * BG, B₁, BG, hB₁, ?_, le_rfl, ?_⟩
+  · dsimp only [B₁, Be]
+    linarith only [hBG]
+  intro ε hε₀ hε₁
+  obtain ⟨Bs'₀, Bs'β, BG'₀, BG', hBs'₀, hBs'β, hBG'₀, hBG', hShared⟩ := hε ε hε₀ hε₁
+  let Be'₀ := B_sf + Bs₀ + Bs'₀ + Bs'₀
+  let Ce' := Cn * ((Be + Bs'₀ + Bs'β) + Be * Be'₀ / B_sf)
+  let C := 24 * Cn * Be'₀
+  let B₂ := 24 * Ce'
+  have hC : 0 ≤ C := by dsimp only [C, Be'₀]; positivity
+  have hB₂ : 0 ≤ B₂ := by dsimp only [B₂, Ce', Be, Be'₀]; positivity
+  refine ⟨4 * max (96 * C) BG'₀, 4 * BG', C, B₂, BG'₀, BG', hC, hB₂,
+    ?_, mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num), ?_, le_rfl, ?_⟩
+  · exact (by ring : 384 * C = 4 * (96 * C)) ▸
+      mul_le_mul_of_nonneg_left (le_max_left _ _) (by norm_num)
+  · dsimp only [B₂, Ce', Be, Be'₀]
+    linarith only [hBG']
+  intro S hSL hmW hR₂₁ hTor hM hR e m' hme heM hm₀' he ΩD hD hWide
+    U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA hSmall V δ₀
+  obtain ⟨he₀, _, he₂, hM₃, _, _, hSep, hn, hRM⟩ :=
+    retained_walk_product_geometry S m' e₀ e he heM hR₂₁ hTor
+  have hmw : m_w ≤ S.mM := (le_max_right _ _).trans hmW
+  have hSep' : 21 * R.L ≤ S.L ^ (e - m') := by simpa only [← hSL] using hSep
+  obtain ⟨hSeries, _, hPlain, hL2, hHolder, hMix, hVecP, hVecL, hVecH, _, hV, hW⟩ :=
+    hShared S hSL hM hR hme heM hTor he₂ hm₀' he₀ hmw hSep' hn hRM hD hWide
+      U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA (AverageHolo.moveC U₀ A) (fun _ _ _ => rfl) hSmall
+  have hProjSize := hSep₀ S hSL ((le_max_left _ _).trans hmW)
+  have hProjCoeff : 16 * (N : ℝ) * (S.L : ℝ) ^ 10 * (projectionSummationConstant S δ) ^ 2 *
+      B' ^ 2 * (96 * B_sf) ≤ B₀ := by
+    simp only [projectionSummationConstant, hSL]
+    exact (le_max_right (96 * B_sf) BP).trans (le_max_right _ _)
+  have hSeries' : RetainedWalkSeriesClaims S.L S hG hM hR hme heM hD V δ B_sf C_w := by
+    rw [hSL]
+    exact hSeries
+  refine ⟨retained_propagator_projection_bounds hG V hM hR hme heM hM₃ hD hδ hC_w.le hSf.le hB
+    (mul_le_mul_of_nonneg_left (le_max_left _ _) (by norm_num))
+    (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num)) hB₀sf hProjCoeff
+    hSeries' hPlain hProjSize hV hW,
+    hVecP, hVecL, hVecH, hV, fun y hy x => (hW y hy x).1, hSeries', hPlain, hL2, hHolder, hMix⟩
+
+set_option maxHeartbeats 2000000 in
+/-- Uniform wide-field projection bounds together with the scalar and
+vector walk estimates at common thresholds. The local sequence can be
+chosen after the ambient sequence is given. -/
 theorem retained_propagator_wide_bounds (R : SeqDom) (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ))
     {Cn a_sf δ_base B_base : ℝ} (hCn : 1 ≤ Cn) (ha_sf : 0 < a_sf) (hδ_base : 0 < δ_base) :
@@ -363,74 +475,31 @@ theorem retained_propagator_wide_bounds (R : SeqDom) (G : GaugeGroup N)
             ScalarWalkL2Claims hM hR hme heM hD V C_w B δ ∧
             ScalarWalkFullHolderClaims hM hR hme heM hD U₀ V β₀ ε C_w B₁ B₂ (δ / 2) ∧
             ScalarWalkMixedPointwiseClaims hM hR hme heM hD U₀ V ε C_w C (δ / 2) 1 := by
-  have hCn' : 0 < Cn := zero_lt_one.trans_le hCn
-  obtain ⟨m₀, e₀, m_w, _, _, aW, δ, B_sf, C_w, BG₀, haW, ha, hδ, hδbase, hBase, hSf, hC_w,
-    hBG₀, hWalk⟩ := retained_walk_series_and_holder_bounds R G hGc hG hconn
-    (B_base := B_base) hCn' ha_sf hδ_base
-  obtain ⟨mSep, hSep₀⟩ := exists_projection_separation_exponent R.L R.three_le_L δ
-  let mW := max mSep (max m_w (max e₀ (m₀ + 4) + 1))
-  let B := 24 * Cn * B_sf
-  let B' := 96 * max B_sf B
-  let BP := 16 * (N : ℝ) * (R.L : ℝ) ^ 10 * (projectionSummationConstant R δ) ^ 2 *
-    B' ^ 2 * (96 * B_sf)
-  let B₀ := max (16 * BG₀) (max (96 * B_sf) BP)
-  have hB : 0 ≤ B := by dsimp only [B]; positivity
-  have hB₀sf : 96 * B_sf ≤ B₀ := (le_max_left _ _).trans (le_max_right _ _)
-  have hB₀v : 16 * BG₀ ≤ B₀ := le_max_left _ _
-  have hB₀s : 1536 * B ≤ B₀ := by
-    dsimp only [B]
-    linarith only [hBG₀, hB₀v]
-  refine ⟨mW, aW, δ, B₀, B_sf, B, C_w, BG₀, haW, ha, hδ, hδbase, hBase, hSf, hB, hC_w,
-    hB₀sf, hB₀s, (by positivity : 0 ≤ 2304 * Cn * B_sf).trans hBG₀, hB₀v, ?_⟩
-  intro β₀ hβ₀ hβ₁
-  obtain ⟨Bs₀, Bsβ, BG, hBs₀, hBsβ, hBG, hε⟩ := hWalk β₀ hβ₀ hβ₁
-  let Be := B_sf + Bsβ
-  let B₁ := 24 * Cn * Be
-  have hB₁ : 0 ≤ B₁ := by dsimp only [B₁, Be]; positivity
-  refine ⟨4 * BG, B₁, BG, hB₁, ?_, le_rfl, ?_⟩
-  · dsimp only [B₁, Be]
-    linarith only [hBG]
+  obtain ⟨m₀, e₀, mW, _, hmw, aW, δ, B₀, B_sf, B, C_w, B_G₀, haW, ha, hδ, hδbase, hBase, hSf,
+    hB, hC_w, hB₀sf, hB₀s, hG₀, hB₀v, _, hβ⟩ :=
+    retained_propagator_wide_bounds_at_local_exponents R G hGc hG hconn (B_base := B_base)
+      hCn ha_sf hδ_base
+  refine ⟨max mW (max e₀ (m₀ + 4) + 1), aW, δ, B₀, B_sf, B, C_w, B_G₀, haW, ha, hδ, hδbase,
+    hBase, hSf, hB, hC_w, hB₀sf, hB₀s, hG₀, hB₀v, ?_⟩
+  intro β hβ₀ hβ₁
+  obtain ⟨Bβ, B₁, B_G, hB₁, hBβ, hGβ, hε⟩ := hβ β hβ₀ hβ₁
+  refine ⟨Bβ, B₁, B_G, hB₁, hBβ, hGβ, ?_⟩
   intro ε hε₀ hε₁
-  obtain ⟨Bs'₀, Bs'β, BG'₀, BG', hBs'₀, hBs'β, hBG'₀, hBG', hShared⟩ := hε ε hε₀ hε₁
-  let Be'₀ := B_sf + Bs₀ + Bs'₀ + Bs'₀
-  let Ce' := Cn * ((Be + Bs'₀ + Bs'β) + Be * Be'₀ / B_sf)
-  let C := 24 * Cn * Be'₀
-  let B₂ := 24 * Ce'
-  have hC : 0 ≤ C := by dsimp only [C, Be'₀]; positivity
-  have hB₂ : 0 ≤ B₂ := by dsimp only [B₂, Ce', Be, Be'₀]; positivity
-  refine ⟨4 * max (96 * C) BG'₀, 4 * BG', C, B₂, BG'₀, BG', hC, hB₂,
-    ?_, mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num), ?_, le_rfl, ?_⟩
-  · exact (by ring : 384 * C = 4 * (96 * C)) ▸
-      mul_le_mul_of_nonneg_left (le_max_left _ _) (by norm_num)
-  · dsimp only [B₂, Ce', Be, Be'₀]
-    linarith only [hBG']
-  intro S hSL hmW hR₂₁ hTor hM hR ΩD hD hWide U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA hSmall V δ₀
+  obtain ⟨B'₀, B'β, C, B₂, B'_G₀, B'_G, hC, hB₂, hB'₀, hG'₀, hB'β, hG'β, hW⟩ :=
+    hε ε hε₀ hε₁
+  refine ⟨B'₀, B'β, C, B₂, B'_G₀, B'_G, hC, hB₂, hB'₀, hG'₀, hB'β, hG'β, ?_⟩
+  intro S hSL hSize hR₂₁ hTor hM hR ΩD hD hWide U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA hSmall
+  have hWSize := (le_max_left _ _).trans hSize
+  have hLocalSize := (le_max_right mW (max e₀ (m₀ + 4) + 1)).trans hSize
   let e := S.mM - 1
-  have he : max e₀ (m₀ + 4) ≤ e := by
-    have hh := (le_max_right m_w (max e₀ (m₀ + 4) + 1)).trans ((le_max_right _ _).trans hmW)
-    dsimp only [e]
+  have he : max e₀ (m₀ + 4) ≤ e := by omega
+  have hme : m₀ + 1 ≤ e := by
+    have := (le_max_right e₀ (m₀ + 4)).trans he
     omega
   have heM : e + 1 ≤ S.mM := by dsimp only [e]; omega
-  obtain ⟨he₀, hme, he₂, hM₃, _, _, hSep, hn, hRM⟩ :=
-    retained_walk_product_geometry S m₀ e₀ e he heM hR₂₁ hTor
-  have hmw : m_w ≤ S.mM := (le_max_left _ _).trans ((le_max_right _ _).trans hmW)
-  have hSep' : 21 * R.L ≤ S.L ^ (e - m₀) := by simpa only [← hSL] using hSep
-  obtain ⟨hSeries, _, hPlain, hL2, hHolder, hMix, hVecP, hVecL, hVecH, _, hV, hW⟩ :=
-    hShared S hSL hM hR hme heM hTor he₂ le_rfl he₀ hmw hSep' hn hRM hD hWide
-      U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA (AverageHolo.moveC U₀ A) (fun _ _ _ => rfl) hSmall
-  have hProjSize := hSep₀ S hSL ((le_max_left _ _).trans hmW)
-  have hProjCoeff : 16 * (N : ℝ) * (S.L : ℝ) ^ 10 * (projectionSummationConstant S δ) ^ 2 *
-      B' ^ 2 * (96 * B_sf) ≤ B₀ := by
-    simp only [projectionSummationConstant, hSL]
-    exact (le_max_right (96 * B_sf) BP).trans (le_max_right _ _)
-  have hSeries' : RetainedWalkSeriesClaims S.L S hG hM hR hme heM hD V δ B_sf C_w := by
-    rw [hSL]
-    exact hSeries
-  refine ⟨retained_propagator_projection_bounds hG V hM hR hme heM hM₃ hD hδ hC_w.le hSf.le hB
-    (mul_le_mul_of_nonneg_left (le_max_left _ _) (by norm_num))
-    (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num)) hB₀sf hProjCoeff
-    hSeries' hPlain hProjSize hV hW,
-    hVecP, hVecL, hVecH, hV, fun y hy x => (hW y hy x).1, e, m₀, hme, heM, hM₃,
-    hSeries', hPlain, hL2, hHolder, hMix⟩
+  obtain ⟨hProj, hP, hL2, hH, hV, hWf, hSeries⟩ :=
+    hW S hSL hWSize hR₂₁ hTor hM hR hme heM le_rfl he hD hWide
+      U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA hSmall
+  exact ⟨hProj, hP, hL2, hH, hV, hWf, e, m₀, hme, heM, hmw.trans hWSize, hSeries⟩
 
 end CoreLean.WalkLocal

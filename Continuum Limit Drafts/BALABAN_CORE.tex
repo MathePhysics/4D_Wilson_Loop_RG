@@ -3789,9 +3789,9 @@ Let $E_Q \coloneqq L^3e^{\delta_0L}$ and $\kappa_{\mathrm b} \coloneqq 32NC_QE_Q
 \end{equation}
 \item Let $G_\sharp$ be an operator on $1$-forms and $B_\sharp$ a number such that $\norm{\varpi G_\sharp f}_{\infty,(-1)} \leqslant B_\sharp\norm{\varpi f}_{\infty,(-3)}$ for all weights $\varpi$ and $1$-forms $f$, and let $\mathcal Y \coloneqq QG_\sharp Q^*$, with the scaled form $\hat{\mathcal Y}$ of \eqref{eq:scaled-form}. Then for all $c, c' \in \mathbf B_1$ and $Z \in \mathfrak g^c$,
 \begin{equation}\label{eq:block-entries}
-    \norm{\hat{\mathcal Y}[c, c']Z} \leqslant \kappa_{\mathrm b}B_\sharp e^{-\frac{1}{8}\delta_0d(c_-, c'_-)}\norm Z\;,
+    \norm{\hat{\mathcal Y}[c, c']Z} \leqslant \kappa_{\mathrm b}B_\sharp e^{-\frac{1}{8}\delta_0d(c_-, c'_-)}\norm Z\;.
 \end{equation}
-and for $0 \leqslant \theta \leqslant \frac{1}{16}\delta_0$ and $y_\star \in \mathbf B$ the operator with the entries $e^{\theta(d(c_-, y_\star) - d(c'_-, y_\star))}\hat{\mathcal Y}[c, c']$ has a norm of at most $C_{\mathrm S}B_\sharp$, with $C_{\mathrm S} \coloneqq 4\sqrt N\kappa_{\mathrm b}c_1(\frac{1}{2}, \frac{1}{8}\delta_0)$.
+If $RM \geqslant r_1(\frac{1}{2}, \frac{1}{8}\delta_0)$, then for $0 \leqslant \theta \leqslant \frac{1}{16}\delta_0$ and $y_\star \in \mathbf B$ the operator with the entries $e^{\theta(d(c_-, y_\star) - d(c'_-, y_\star))}\hat{\mathcal Y}[c, c']$ has a norm of at most $C_{\mathrm S}B_\sharp$, with $C_{\mathrm S} \coloneqq 4\sqrt N\kappa_{\mathrm b}c_1(\frac{1}{2}, \frac{1}{8}\delta_0)$.
 \end{enumerate}
 \end{lemma}
 
@@ -3800,7 +3800,15 @@ and for $0 \leqslant \theta \leqslant \frac{1}{16}\delta_0$ and $y_\star \in \ma
 
 (ii) By Proposition~\ref{prop:relative-average-order}(ii), $\norm{(QA)(c)} \leqslant 2\norm A_{\infty,\mathsf B_c}$, since $2C'_2c''_4 \leqslant 1$ by the choice of $c''_4$; with (i) this is the first bound. Let $q_c(b)$ be the linear map of $\mathfrak g^c$ which maps $Z$ to the average on $c$ of the form with the value $Z$ on $b$ and $0$ on the other positive bonds. Then $(Q^*\nu)(b) = a_0^{-4}\sum_ca_c^4q_c(b)^T\nu(c)$, with the transposes with respect to $(X, Y) \mapsto \tr XY$ and the sum over the $c \in \mathbf B_1$ with $b \in \mathsf B_c$, of which there are at most sixteen, eight of each of two scales. By the first bound \eqref{eq:average-kernels}, $\norm{q_c(b)Z} \leqslant C_Q(a_0/a_c)^4\norm Z$, and hence $\norm{q_c(b)^TZ} \leqslant NC_Q(a_0/a_c)^4\norm Z$ by Lemma~\ref{lem:norms}(i): $\abs{q_c(b)^TZ}^2$ is the trace of the product of $q_c(b)Y$ and $Z$ for $Y \coloneqq (q_c(b)^TZ)^*$, which is at most $C_Q(a_0/a_c)^4\norm Y\norm Z$, and $\norm Y \leqslant \sqrt N\abs Y$. With (i) this is the second bound.
 
-(iii) For $c' \in \mathbf B_1$ and $Z \in \mathfrak g^c$ let $\nu$ be the function with the value $Z$ at $c'$ and $0$ elsewhere, and $\varpi(y) \coloneqq e^{\frac{1}{8}\delta_0d(y, c'_-)}$, a weight by the triangle inequality. Then $\norm{\varpi\nu}_{\infty,(-3)} = a_{c'}^3\norm Z$, and \eqref{eq:average-weighted} and the hypothesis give $\varpi(c)a_c\norm{\mathcal Y[c, c']Z} \leqslant 32NC_QE_Q^2B_\sharp a_{c'}^3\norm Z$, which is \eqref{eq:block-entries}. The bound of the conjugated operator follows by the test of Schur as in the proof of Lemma~\ref{lem:kernel-inverse}.
+(iii) For $c' \in \mathbf B_1$ and $Z \in \mathfrak g^c$ let $\nu$ be the function with the value $Z$ at $c'$ and $0$ elsewhere, and $\varpi(y) \coloneqq e^{\frac{1}{8}\delta_0d(y, c'_-)}$, a weight by the triangle inequality. Then $\norm{\varpi\nu}_{\infty,(-3)} = a_{c'}^3\norm Z$, and \eqref{eq:average-weighted} and the hypothesis give $\varpi(c)a_c\norm{\mathcal Y[c, c']Z} \leqslant 32NC_QE_Q^2B_\sharp a_{c'}^3\norm Z$, which is \eqref{eq:block-entries}.
+
+Suppose that $RM \geqslant r_1(\frac{1}{2}, \frac{1}{8}\delta_0)$ and $0 \leqslant \theta \leqslant \frac{1}{16}\delta_0$. The triangle inequality bounds the conjugating factor by $e^{\theta d(c_-, c'_-)}$, so \eqref{eq:block-entries} and $\abs Z \leqslant \norm Z \leqslant \sqrt N\abs Z$ give
+\[
+    \norm{e^{\theta(d(c_-, y_\star) - d(c'_-, y_\star))}\hat{\mathcal Y}[c, c']}_2
+    \leqslant \sqrt N\kappa_{\mathrm b}B_\sharp e^{-\frac{1}{16}\delta_0d(c_-, c'_-)}\;.
+\]
+
+A bond at scale $i$ has its first end at scale $i$ or $i - 1$, so a point of $\Gamma_j$ is the first end of at most four positive bonds at each of the scales $j$ and $j + 1$. To sum the entry bounds, we keep the ball volume bound $(2\rho)^4/4!$ in the proof of Lemma~\ref{lem:summation}. This gives $K = 2^{14}(\alpha\delta)^{-4}$, so $5\cdot 2^{14} \leqslant 2^{20}$ gives $c_1(\alpha, \delta)/2$ in \eqref{eq:summation}. At $(\alpha, \delta) = (\frac{1}{2}, \frac{1}{8}\delta_0)$, the eight bonds per first end give row and column sums bounded by $8\sqrt N\kappa_{\mathrm b}B_\sharp c_1(\frac{1}{2}, \frac{1}{8}\delta_0)/2 = C_{\mathrm S}B_\sharp$, which is the operator bound by the test of Schur.
 \end{proof}
 
 We now pass to the operators at a pair. The complex part of the configuration is treated by the lemma of Schwarz, for which the hypotheses have to hold on a disc of complex multiples of it, and the second entry through the series of Proposition~\ref{prop:landau-divergence} and a second series of the same kind. We first collect what the configurations of the disc satisfy; later proofs use the same facts.
@@ -3814,7 +3822,7 @@ Let a sequence of domains with $RM \geqslant 4L$ be given, let $U$ be a gauge fi
     \norm{\mathbf U_z(\partial p) - \id} \leqslant \bigl(\sqrt N\varepsilon_{\mathrm p} + 10L^2\abs z\alpha_1\bigr)\Bigl(\frac{a_0}{a_j}\Bigr)^2 \leqslant \frac{1}{4}\Bigl(\frac{a_0}{a_j}\Bigr)^2\;,
 \]
 so that Lemma~\ref{lem:vertex} and Proposition~\ref{prop:landau-divergence} apply at $\mathbf U_z$;
-\item for every bond $c \in \mathbf B_1$ of a scale $j \geqslant 1$ the hypotheses of Proposition~\ref{prop:relative-average-order} and of Lemma~\ref{lem:average-kernels} hold for the gauge field $U$ and the form $zA'$, with $i = 0$, $n = j$, and the constants $L^2\varepsilon_{\mathrm p}$ and $Lc_{\mathrm z}$, and Lemma~\ref{lem:average-weighted} applies at $\mathbf U_z$.
+\item for every bond $c \in \mathbf B_1$ of scale $j \geqslant 1$ the hypotheses of Proposition~\ref{prop:relative-average-order} and of Lemma~\ref{lem:average-kernels} hold for $U$ and $zA'$, with $i = 0$, $n = j$, and constants $L^2\varepsilon_{\mathrm p}$ and $Lc_{\mathrm z}$. At $\mathbf U_z$, the weight comparison and the bounds for $Q$ and $Q^*$ in Lemma~\ref{lem:average-weighted} hold. Under the weighted bound on $G_\sharp$ in part (iii) of that lemma, \eqref{eq:block-entries} holds and, if $RM \geqslant r_1(\frac{1}{2}, \frac{1}{8}\delta_0)$, so does the conjugated operator bound.
 \end{enumerate}
 \end{lemma}
 
@@ -3823,7 +3831,7 @@ so that Lemma~\ref{lem:vertex} and Proposition~\ref{prop:landau-divergence} appl
 
 (ii) Since $RM \geqslant 4L$, every point within the distance $3a_j$ of $\Omega_j$ lies in $\Omega_{j-1}$, by \eqref{eq:separation}, with $\Omega_{-1} \coloneqq \Omega_0$. A plaquette of $\Omega_j$ has its corners in $\Omega_{j-1}$, where $a_j\norm{zA'(b)} \leqslant L\abs z\alpha_1$ and $a_j^2\norm{(\nabla_U(zA'))(x)} \leqslant L^2\abs z\alpha_1$ by \eqref{eq:regular-complex} for the index $j - 1$. By Corollary~\ref{cor:moved-plaquette}, whose proof uses Lemma~\ref{lem:product} only, and by $\norm{U(\partial p) - \id} \leqslant \sqrt N\abs{U(\partial p) - \id}$ (Lemma~\ref{lem:norms}(i)), this gives the first bound, and the second follows from $\sqrt N\varepsilon_{\mathrm p} \leqslant \frac{1}{512}$ and $10L^2c_{\mathrm z} \leqslant \frac{10}{512}$. The transports along the bonds change the operator norm by a factor of at most $2$ (Lemma~\ref{lem:transports}), which with this bound is the hypothesis of Lemma~\ref{lem:vertex} and of Proposition~\ref{prop:landau-divergence}.
 
-(iii) Let $c$ be of scale $j \geqslant 1$. The blocks $B^j(c_-)$ and $B^j(c_+)$ lie within $3a_j$ of $\Omega_j$, hence in $\Omega_{j-1}$, so that the plaquettes with corners in them are at most $L^2\varepsilon_{\mathrm p}(a_0/a_j)^2$, and by the last step the form $zA'$ and its differences are at most $Lc_{\mathrm z}a_j^{-1}$ and $L^2c_{\mathrm z}a_j^{-2}$ there. With $L^2\varepsilon_{\mathrm p} \leqslant c''_4$ and $Lc_{\mathrm z} \leqslant c''_4$ these are the hypotheses of Proposition~\ref{prop:relative-average-order} and of Lemma~\ref{lem:average-kernels} with $i = 0$ and $n = j$; with $RM \geqslant 4L$ they are those of Lemma~\ref{lem:average-weighted}.
+(iii) Let $c$ be of scale $j \geqslant 1$. The blocks $B^j(c_-)$ and $B^j(c_+)$ lie within $3a_j$ of $\Omega_j$, hence in $\Omega_{j-1}$, so that the plaquettes with corners in them are at most $L^2\varepsilon_{\mathrm p}(a_0/a_j)^2$, and by the last step the form $zA'$ and its differences are at most $Lc_{\mathrm z}a_j^{-1}$ and $L^2c_{\mathrm z}a_j^{-2}$ there. With $L^2\varepsilon_{\mathrm p} \leqslant c''_4$ and $Lc_{\mathrm z} \leqslant c''_4$ these are the hypotheses of Proposition~\ref{prop:relative-average-order} and of Lemma~\ref{lem:average-kernels} with $i = 0$ and $n = j$. Together with $RM \geqslant 4L$, they give parts (i) and (ii) of Lemma~\ref{lem:average-weighted}. Its part (iii) gives the entry bound under the hypothesis on $G_\sharp$, and the Schur bound under the additional separation.
 \end{proof}
 
 \begin{proposition}[The Operators at a Pair]\label{prop:pair-operators}
@@ -4779,7 +4787,7 @@ Let $\mathbf U_0 \in \mathscr G^{(0)}_c$ for which the operator $R$ of Definitio
 \begin{equation}\label{eq:averaged-gauge-transformation}
     \overline v(y) \coloneqq v(y)\exp\Bigl(\frac{1}{L^4}\sum_{x \in B^1(y)}\log\bigl(v(y)^{-1}\Ad_{\mathbf V_{0,\mathfrak t}(y, x)}v(x)\bigr)\Bigr)\;.
 \end{equation}
-The \emph{average of order $j$} of a complex gauge transformation $u$ of $T^{(0)}$ relative to $\mathbf U_0$ is the complex gauge transformation $N^j_{\mathbf U_0}(u)$ of $T^{(j)}$ obtained by applying \eqref{eq:averaged-gauge-transformation} $j$ times, at the step $n$ with $\mathbf V_0 = M^{n-1}(\mathbf U_0)$. The transformation $u$ is \emph{admissible} if $N^j_{\mathbf U_0}(u)(y) = \id$ for all $y \in \Gamma_j$, $j \in [k]_0$.
+The \emph{average of order $j$} of a complex gauge transformation $u$ of $T^{(0)}$ relative to $\mathbf U_0$ is the complex gauge transformation $N^j_{\mathbf U_0}(u)$ of $T^{(j)}$ obtained by applying \eqref{eq:averaged-gauge-transformation} $j$ times, at the step $n$ with $\mathbf V_0 = M^{n-1}(\mathbf U_0)$. At the sites where the average is used, require that the transports be defined and that the logarithms read in the recursion lie in $i\mathfrak g^c$. The transformation $u$ is \emph{admissible} if $N^j_{\mathbf U_0}(u)(y) = \id$ for all $y \in \Gamma_j$, $j \in [k]_0$.
 \end{enumerate}
 \end{definition}
 
@@ -4865,15 +4873,15 @@ Let a sequence of domains and a transport rule $\mathfrak t$ be given, let $\mat
     v_l(y') \coloneqq v^{(1)}(y')\,v^{(2)}(y')\cdots v^{(l)}(y')\;,
 \end{aligned}
 \end{equation}
-with $v_0 \coloneqq \id$, wherever the averages, the transports, and the logarithms are defined.
+with $v_0 \coloneqq \id$. Assume that the averages and transports used below are defined on their respective charts and that the logarithms in the first line of \eqref{eq:site-factors} are defined and lie in $i\mathfrak g^c$.
 \begin{enumerate}[label=(\roman*)]
-\item $M^l(W)(c) = v_l(c_-)\,W^{(l)}(c)\,v_l(c_+)^{-1}$ for the bonds $c$ of $T^{(l)}$. For the rule $\mathrm m$, $W^{(l)} = e^{ia_lA^{(l)}}\mathbf U^{(l)}_0$ with the forms $A^{(l)}$ of Definition~\ref{def:relative-average-order}, so that this is \eqref{eq:average-of-product-order} with the site factors $v_l(A) = v_l$.
+\item $M^l(W)(c) = v_l(c_-)\,W^{(l)}(c)\,v_l(c_+)^{-1}$ for the bonds $c$ of $T^{(l)}$. For the rule $\mathrm m$, wherever the relative forms $A^{(l)}$ of Definition~\ref{def:relative-average-order} are defined, we have $W^{(l)} = e^{ia_lA^{(l)}}\mathbf U^{(l)}_0$, so that this is \eqref{eq:average-of-product-order} with the site factors $v_l(A) = v_l$.
 \item Let $y \in \Gamma_j$, and let $u$ be a complex gauge transformation of the points of the block $B^j(y)$ for which $W^u$ satisfies the equations \eqref{eq:axial-gauge}, with $\mathbf U_0$ in the place of $U_0$, for the chains of this block. Then, for every chain and $0 \leqslant n < j$,
 \begin{equation}\label{eq:chain-recursion}
     u(x_n) = \mathbf U^{(n)}_{0,\mathfrak t}(x_{n+1}, x_n)^{-1}\,u(x_{n+1})\,M^n(W)_{\mathfrak t}(x_{n+1}, x_n)\;,
 \end{equation}
 so that $u$ is determined by $u(y)$, and $N^j_{\mathbf U_0}(u)(y) = u(y)\,v_j(y)$.
-\item There is exactly one complex gauge transformation $u_A$ of $T^{(0)}$ for which $W^{u_A}$ satisfies the equations \eqref{eq:axial-gauge} in every block and $N^j_{\mathbf U_0}(u_A)(y) = \id$ for $y \in \Gamma_j$, $j \in [k]_0$. It is given by $u_A(y) = v_j(y)^{-1}$ for $y \in \Gamma_j$ and by \eqref{eq:chain-recursion}. On a block $\Delta(y)$ it depends only on $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, it is a holomorphic function of them, and it has values in $G$ when $\mathbf U_0$ is a gauge field and $A$ has values in $\mathfrak g$.
+\item There is exactly one complex gauge transformation $u_A$ of $T^{(0)}$ for which $W^{u_A}$ satisfies the equations \eqref{eq:axial-gauge} in every block and $N^j_{\mathbf U_0}(u_A)(y) = \id$ for $y \in \Gamma_j$, $j \in [k]_0$. It is given by $u_A(y) = v_j(y)^{-1}$ for $y \in \Gamma_j$ and by \eqref{eq:chain-recursion}. On a block $\Delta(y)$ it depends only on the values of $\mathbf U_0$ and $A$ on its bonds and is holomorphic on the open charts of the defining operations. If $\mathbf U_0$ is a gauge field, $A$ has values in $\mathfrak g$, and the logarithms in the first line of \eqref{eq:site-factors} lie in $i\mathfrak g$, then $u_A$ has values in $G$.
 \item In the setting of Theorem~\ref{thm:landau-gauge}, an admissible gauge transformation $u$ as in that theorem is $u_A$, formed with $\mathbf U_0 = U_0$ and the field $A$ which the theorem associates with $u$.
 \end{enumerate}
 \end{lemma}
@@ -4887,7 +4895,7 @@ so that $u$ is determined by $u(y)$, and $N^j_{\mathbf U_0}(u)(y) = u(y)\,v_j(y)
 \]
 By \eqref{eq:chain-recursion} for the pair $(y', x)$, $T_0u(x) = u(y')M^{n-1}(W)_{\mathfrak t}(y', x)$, and by (i) and Definition~\ref{def:transports}, $M^{n-1}(W)_{\mathfrak t}(y', x) = v_{n-1}(y')W^{(n-1)}_{\mathfrak t}(y', x)v_{n-1}(x)^{-1}$. The argument of the logarithm is therefore $W^{(n-1)}_{\mathfrak t}(y', x)T_0^{-1}$, which does not depend on $u$, and by the first line of \eqref{eq:site-factors} the exponential in \eqref{eq:averaged-gauge-transformation} is $v^{(n)}(y')$. Hence $N^n(u)(y') = u(y')v_{n-1}(y')v^{(n)}(y') = u(y')v_n(y')$.
 
-(iii) By (ii) the two conditions hold in the block of $y \in \Gamma_j$ exactly when \eqref{eq:chain-recursion} holds and $u(y) = v_j(y)^{-1}$; the blocks form a partition of $T^{(0)}$. The factor $v_j(y)$ is formed from the configurations $W^{(l)}$ and $\mathbf U^{(l)}_0$, $l < j$, on the bonds between points of $B^j(y)$, and these and the transports in \eqref{eq:chain-recursion} are formed from $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, by the locality of the averages (Lemma~\ref{lem:average}(ii)). All the operations are holomorphic, and they preserve $G$ (Lemmata~\ref{lem:average} and~\ref{lem:group-mean}).
+(iii) By (ii) the two conditions hold in the block of $y \in \Gamma_j$ exactly when \eqref{eq:chain-recursion} holds and $u(y) = v_j(y)^{-1}$; the blocks form a partition of $T^{(0)}$. The factor $v_j(y)$ is formed from the configurations $W^{(l)}$ and $\mathbf U^{(l)}_0$, $l < j$, on the bonds between points of $B^j(y)$, and these and the transports in \eqref{eq:chain-recursion} are formed from $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, by the locality of the averages (Lemma~\ref{lem:average}(ii)). The averages, transports and logarithms are holomorphic on their open charts. The transports in \eqref{eq:chain-recursion} take values in $G^c$, and the site factors do as well, since their exponents are means of the assumed $i\mathfrak g^c$ logarithms. These logarithms also give the domain of the averaged transformation at the determining centres by the calculation in (ii). For real fields with the stated $i\mathfrak g$ condition, the transports and the site factors take values in $G$, so the recursion gives $u_A$ with values in $G$.
 
 (iv) In Theorem~\ref{thm:landau-gauge} the configuration $U = (e^{ia_0A}U_0)^u$ is in the axial gauge of $U_0$ and $u$ is admissible, which are the two conditions of (iii).
 \end{proof}
@@ -18395,7 +18403,7 @@ Applied to the domains $Y_2 \subset Y_3$ of $\mathbf D_n$, with $Y_2^\sim \subse
 The terms of the new density are needed at complex pairs, and there the configurations \eqref{eq:member-on-boundary} have to be given by formulae which are local and holomorphic in the field. The gauge transformations in them are those of Lemma~\ref{lem:admissible-explicit}, up to the normalisation of the axial gauge, and with that lemma each member is a function of the next member and of the field of its identity which is defined block by block.
 
 \begin{definition}[The Gauged Move]\label{def:gauged-move}
-Let a sequence of domains be given, on the torus or with a support, let $\mathbf W$ be a configuration and $\mathbf H$ a $1$-form with values in $\mathfrak g^c$ for which the objects \eqref{eq:site-factors} are defined with $\mathbf U_0 = \mathbf W$ and $A = \mathbf H$. The \emph{gauged move} of $\mathbf W$ by $\mathbf H$ is the configuration
+Let a sequence of domains be given, on the torus or with a support, let $\mathbf W$ be a configuration and $\mathbf H$ a $1$-form with values in $\mathfrak g^c$ for which the objects \eqref{eq:site-factors} are defined with $\mathbf U_0 = \mathbf W$ and $A = \mathbf H$, with the logarithms in its first line in $i\mathfrak g^c$. The \emph{gauged move} of $\mathbf W$ by $\mathbf H$ is the configuration
 \begin{equation}\label{eq:gauged-move}
     \mathcal G(\mathbf H; \mathbf W) \coloneqq \bigl(e^{ia_0\mathbf H}\mathbf W\bigr)^g\;,
     \qquad

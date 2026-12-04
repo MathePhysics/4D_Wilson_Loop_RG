@@ -43,6 +43,94 @@ theorem retainedFluctuation_block_source_of_fine_weight
     _ ≤ _ := h
 
 set_option maxRecDepth 4096 in
+set_option maxHeartbeats 4200000 in
+/-- The two Green corrections on a supported vector field in the weighted
+field norm, without applying either corrected inverse. -/
+theorem retainedFluctuation_regular_corrections_cutoff_signed {G : GaugeGroup N} (hG : G.LieInput)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {U V : Config N (SequenceAverages.N0 S)}
+    {r ρ β β₀ ε B₀ Bβ B'₀ B'β c C γ α CQ : ℝ}
+    (hP : PhysicalPropagatorBounds hG ΩD U V r β₀ ε B₀ Bβ B'₀ B'β)
+    (hUnits : RetainedPropagatorInvertible hG ΩD V)
+    (hr : 0 ≤ r) (hρ : 0 ≤ ρ) (hρr : ρ ≤ (r / 2) / 8)
+    (hScale : 4 * Real.log S.L ≤ ((r / 2) / 8) * RM)
+    (hSum : ∀ y : Bp S, (∑ p : Bp S, Real.exp (-((r / 2 - 2 * ((r / 2) / 8)) * dB S y p))) ≤ c)
+    (hRM : 8 * (S.L : ℝ)^2 ≤ RM) (hTrans : ∀ p : Bp S, VectorBlockTransports S V p C)
+    (hC : 1 ≤ C) (hB₀ : 0 ≤ B₀) (hBβ : 0 ≤ Bβ) (hB'β : 0 ≤ B'β)
+    (hε : 0 ≤ ε) (hβ : 0 ≤ β) (hβε₀ : β + ε ≤ β₀) (hβε₁ : β + ε ≤ 1)
+    (hWide : WideDom S (S.ef ⁻¹' ΩD)) (hU : LatticeKappa.IsGField G U)
+    (X : Forms) (hα : 0 ≤ α) (hαs : 32 * (S.L : ℝ) * α ≤ 1)
+    (hReg : RegCovFieldOn S (nearD S (S.ef ⁻¹' ΩD)) U X α)
+    (hMove : V = AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X))
+    (J : Forms) (hγ : 0 ≤ γ) (hCQ : 0 ≤ CQ)
+    (hV : ∀ i x, V i x ∈ G.complexified) (hJ : ∀ i x, J i x ∈ G.lieC)
+    (hJw : ∀ p : Bp S, ∀ i x, x ∈ block[p] → spacing[p]^3 * ‖J i x‖ ≤ γ)
+    (base : Bp S) :
+    let d : Data S N := ⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩
+    let P := piF1 hG (S.ef ⁻¹' ΩD)
+    let size := dirichletWeightedFieldNorm V ρ base
+    let L₄ := (S.L : ℝ) ^ (4 : ℝ) * c
+    let B := L₄ * B₀
+    let Z := 2 ^ 15 * (S.L : ℝ)^2
+    let H := L₄ * (Bβ * (1 + Z))
+    let E := Real.exp (ρ * (8 * S.L + 2))
+    let Bcut := (1 + C * Z) * (S.L : ℝ)^2 + 1 * C^2 * (S.L : ℝ)^3
+    let Dg := 4 * C * (S.L : ℝ)^2 * Real.exp ((2 * (Real.log S.L / RM) + ρ) * (S.L + 4))
+    let Fc := 1 + B * (1 + B) * Dg
+    let Kgrad := L₄ * (2 * B'β * (1 + Z))
+    let Kψ₁ := (1 + 12 * (S.L : ℝ) * α) * (E * Bcut * (B + 2 * B^2) + H) * (24 * Fc)
+    let K₁ := (H * (Real.sqrt N * (6 * Fc)) + Kgrad * Kψ₁) / 2
+    let Kψ₂ := (1 + 12 * (S.L : ℝ) * α) * (E * Bcut * B^2 + H)
+    let K₂ := H + Kgrad * Kψ₂
+    (∀ A, P A = A → ∀ i x, fineAveragingWeight S ρ 3 base x *
+      ‖dirichletDelta2 hG ΩD V J (dirichletPcal hG d A) i x‖ ≤ CQ * size A) →
+    ∀ (A : Forms), P A = A → ∀ (y : Bp S) (b : Bool) (i κ : Fin 4),
+      let cut (W : Forms) := weight[ρ,y,base] * scalarCutoffNorm V y β (determiningCutoff y)
+        (vectorSignedDiff b (aC S) V κ W i)
+      cut (Green[hG,V,ΩD] (dirichletDeltaPi S hG d A)) ≤ spacing[y]^(-2 : ℝ) * ((K₁ * γ) * size A) ∧
+        cut (Green[hG,V,ΩD] (dirichletDelta2pi hG ΩD V J A)) ≤
+          spacing[y]^(-2 : ℝ) * ((K₂ * (Real.sqrt N * CQ)) * size A) := by
+  intro d P size L₄ B Z H E Bcut Dg Fc Kgrad Kψ₁ K₁ Kψ₂ K₂ hSecond
+  let cutoff (y : Bp S) (b : Bool) (i κ : Fin 4) (v : Forms) :=
+    weight[ρ,y,base] * scalarCutoffNorm V y β (determiningCutoff y)
+      (vectorSignedDiff b (aC S) V κ v i)
+  have h₁ (A : Forms) (hPA : P A = A) (y : Bp S) (b : Bool) (i κ : Fin 4) :
+      cutoff y b i κ (Green[hG,V,ΩD] (dirichletDeltaPi S hG d A)) ≤
+        spacing[y] ^ (-2 : ℝ) * ((K₁ * γ) * size A) := by
+    have hData := (dirichletWeightedFieldNorm_le_iff V ρ base A).mp (le_rfl : size A ≤ size A)
+    have hForward (p : Bp S) (j : Fin 4) (x : Fine) (hx : x ∈ block[p]) :
+        weight[ρ,p,base] * ‖Dfw (aC S) V j (A j) x‖ ≤ spacing[p] ^ (-2 : ℤ) * size A := by
+      rw [zpow_neg, ← div_eq_inv_mul]
+      change weight[ρ,p,base] * ‖Dfw (aC S) V j (A j) x‖ ≤ size A / spacing[p]^2
+      apply (le_div_iff₀ (pow_pos (mul_pos (a0_pos S) (aB_pos S p)) 2)).2
+      calc
+        _ = weight[ρ,p,base] * spacing[p]^2 * ‖Dfw (aC S) V j (A j) x‖ := by ring
+        _ ≤ _ := by
+          simpa [vectorSignedDiff_apply, signedDiff, aC]
+            using hData.2 p true j j x hx
+    have hLie : ∀ i x, A i x ∈ G.lieC := by
+      rw [← hPA]
+      exact QLieC.piF1_mem hG (S.ef ⁻¹' ΩD) A
+    have h := retainedFluctuation_first_order_cutoff hG hP hUnits hr hρ hρr hScale hSum hRM hTrans
+      hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove A J
+      (dirichletWeightedFieldNorm_nonneg V ρ base A) hγ hV hLie hJ base y hData.1 hForward hJw b i κ
+    exact h
+  have h₂ (A : Forms) (hPA : P A = A) (y : Bp S) (b : Bool) (i κ : Fin 4) :
+      cutoff y b i κ (Green[hG,V,ΩD] (dirichletDelta2pi hG ΩD V J A)) ≤
+        spacing[y] ^ (-2 : ℝ) * ((K₂ * (Real.sqrt N * CQ)) * size A) := by
+    let f := piF1 hG Set.univ (dirichletDelta2 hG ΩD V J (dirichletPcal hG d A))
+    obtain ⟨hEq, hWeight⟩ := retainedFluctuation_delta2pi_projected_source hG ΩD V J A
+      hUnits hV base (hSecond A hPA)
+    have hMass : 0 ≤ Real.sqrt N * (CQ * size A) := mul_nonneg (Real.sqrt_nonneg _)
+      (mul_nonneg hCQ (dirichletWeightedFieldNorm_nonneg V ρ base A))
+    have h := retainedFluctuation_PcalT_cutoff hG hP hr hρ hρr hScale hSum hRM hTrans
+      hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove f J
+      hMass (QLieC.piF1_mem hG Set.univ _) base y hWeight b i κ
+    rw [hEq]
+    exact h.trans_eq (by dsimp only [K₂, Kψ₂, Kgrad]; ring)
+  intro A hPA y b i κ
+  exact ⟨h₁ A hPA y b i κ, h₂ A hPA y b i κ⟩
+
+set_option maxRecDepth 4096 in
 set_option maxHeartbeats 5400000 in
 /-- The weighted signed-gradient cutoff estimate for the corrected
 fine Green operator. The three terms use the plain, current-vertex and
@@ -118,40 +206,9 @@ theorem retainedFluctuation_corrected_weighted_cutoff_signed {G : GaugeGroup N} 
       hRM hBβ hβ ((le_add_of_nonneg_right hε).trans hβε₀) ((le_add_of_nonneg_right hε).trans hβε₁)
       base y (hSum' y) f hM hf b i κ
     exact h.trans_eq (by dsimp only [H, L₄, Z]; ring)
-  have h₁ (A : Forms) (hPA : P A = A) (y : Bp S) (b : Bool) (i κ : Fin 4) :
-      cutoff y b i κ (Green[hG,V,ΩD] (dirichletDeltaPi S hG d A)) ≤
-        spacing[y] ^ (-2 : ℝ) * ((K₁ * γ) * size A) := by
-    have hData := (dirichletWeightedFieldNorm_le_iff V ρ base A).mp (le_rfl : size A ≤ size A)
-    have hForward (p : Bp S) (j : Fin 4) (x : Fine) (hx : x ∈ block[p]) :
-        weight[ρ,p,base] * ‖Dfw (aC S) V j (A j) x‖ ≤ spacing[p] ^ (-2 : ℤ) * size A := by
-      rw [zpow_neg, ← div_eq_inv_mul]
-      change weight[ρ,p,base] * ‖Dfw (aC S) V j (A j) x‖ ≤ size A / spacing[p]^2
-      apply (le_div_iff₀ (pow_pos (mul_pos (a0_pos S) (aB_pos S p)) 2)).2
-      calc
-        _ = weight[ρ,p,base] * spacing[p]^2 * ‖Dfw (aC S) V j (A j) x‖ := by ring
-        _ ≤ _ := by
-          simpa [vectorSignedDiff_apply, signedDiff, aC]
-            using hData.2 p true j j x hx
-    have hLie : ∀ i x, A i x ∈ G.lieC := by
-      rw [← hPA]
-      exact QLieC.piF1_mem hG (S.ef ⁻¹' ΩD) A
-    have h := retainedFluctuation_first_order_cutoff hG hP hUnits hr hρ hρr hScale hSum hRM hTrans
-      hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove A J
-      (dirichletWeightedFieldNorm_nonneg V ρ base A) hγ hV hLie hJ base y hData.1 hForward hJw b i κ
-    exact h
-  have h₂ (A : Forms) (hPA : P A = A) (y : Bp S) (b : Bool) (i κ : Fin 4) :
-      cutoff y b i κ (Green[hG,V,ΩD] (dirichletDelta2pi hG ΩD V J A)) ≤
-        spacing[y] ^ (-2 : ℝ) * ((K₂ * (Real.sqrt N * CQ)) * size A) := by
-    let f := piF1 hG Set.univ (dirichletDelta2 hG ΩD V J (dirichletPcal hG d A))
-    obtain ⟨hEq, hWeight⟩ := retainedFluctuation_delta2pi_projected_source hG ΩD V J A
-      hUnits hV base (hSecond A hPA)
-    have hMass : 0 ≤ Real.sqrt N * (CQ * size A) := mul_nonneg (Real.sqrt_nonneg _)
-      (mul_nonneg hCQ (dirichletWeightedFieldNorm_nonneg V ρ base A))
-    have h := retainedFluctuation_PcalT_cutoff hG hP hr hρ hρr hScale hSum hRM hTrans
-      hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove f J
-      hMass (QLieC.piF1_mem hG Set.univ _) base y hWeight b i κ
-    rw [hEq]
-    exact h.trans_eq (by dsimp only [K₂, Kψ₂, Kgrad]; ring)
+  have hCorrections := retainedFluctuation_regular_corrections_cutoff_signed hG hP hUnits hr hρ hρr
+    hScale hSum hRM hTrans hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove
+    J hγ hCQ hV hJ hJw base hSecond
   intro y b i κ
   let G₀ := Green[hG,V,ΩD]
   let u := G₀ (dirichletDeltaPi S hG d (F f))
@@ -176,8 +233,8 @@ theorem retainedFluctuation_corrected_weighted_cutoff_signed {G : GaugeGroup N} 
     _ ≤ spacing[y] ^ (-2 : ℝ) * (H * Real.sqrt N * M) +
         spacing[y] ^ (-2 : ℝ) * ((K₁ * γ) * size (F f)) +
         ‖q‖ * (spacing[y] ^ (-2 : ℝ) * ((K₂ * (Real.sqrt N * CQ)) * size (F f))) :=
-      add_le_add (add_le_add (h₀ y b i κ) (h₁ _ hY y b i κ))
-        (mul_le_mul_of_nonneg_left (h₂ _ hY y b i κ) (norm_nonneg _))
+      add_le_add (add_le_add (h₀ y b i κ) (hCorrections (F f) hY y b i κ).1)
+        (mul_le_mul_of_nonneg_left (hCorrections (F f) hY y b i κ).2 (norm_nonneg _))
     _ = spacing[y] ^ (-2 : ℝ) *
         (H * Real.sqrt N * M + (K₁ * γ + ‖q‖ * (K₂ * (Real.sqrt N * CQ))) * size (F f)) := by ring
     _ ≤ _ := by

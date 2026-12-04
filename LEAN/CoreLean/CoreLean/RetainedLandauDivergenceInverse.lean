@@ -64,7 +64,7 @@ private theorem landauValueNorm_add_le {ι : Type*} [Finite ι] [Nonempty ι]
       rw [mul_add]
       exact add_le_add (landauValue_sample_le w σ f i x) (landauValue_sample_le w σ g i x)
 
-private theorem landauFieldNorm_nonneg (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ)
+theorem landauFieldNorm_nonneg (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ)
     (hw : ∀ p, 0 ≤ w p) (A : Forms) : 0 ≤ landauFieldNorm V w A :=
   (landauValueNorm_nonneg w hw (-1) A).trans (le_max_left _ _)
 
@@ -119,7 +119,7 @@ private theorem landauField_sample_le (V : Config N (SequenceAverages.N0 S)) (w 
       (fun i : Fin 4 × Fin 4 => Dfw (aC S) V i.1 (A i.2))))
   simpa [landauFieldNorm] using h
 
-private theorem landauFieldNorm_controls (V : Config N (SequenceAverages.N0 S))
+theorem landauFieldNorm_controls (V : Config N (SequenceAverages.N0 S))
     (w : Bp S → ℝ) (hw : ∀ p, 0 < w p) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ A : Forms, ‖A‖ ≤ c * landauFieldNorm V w A := by
   let t (x : Fine) := landauSiteWeight w x * vectorBlockSpacing S x

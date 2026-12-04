@@ -104,18 +104,18 @@ def RetainedWalkCubeProducts (U V : Config N (SequenceAverages.N0 S))
     ∀ β : ℝ, 0 ≤ β → β ≤ 1 → ∀ w : Fine, walkCubeCutoffHolder i β (fun z => h (z + w)) ≤ Ch) ∧
   (∀ (W : Config N (SequenceAverages.N0 S)), W = U ∨ W = V →
     ∀ i ≤ S.k, sp S.L S.k i ≤ S.L * sp S.L S.k j →
-    ∀ β : ℝ, 0 ≤ β → β ≤ 1 → ∀ (φ : Fine → ℝ) (f : Scalars),
-      holderNorm S.L i W β (fun (_ : Unit) => hmulL φ f) ≤
-        ‖φ‖ * holderNorm S.L i W β (fun (_ : Unit) => f) + walkCubeCutoffHolder i β φ * ‖f‖) ∧
+    ∀ β : ℝ, 0 ≤ β → β ≤ 1 → ∀ (φ : Fine → ℝ) {ι : Type} [Fintype ι] (f : ι → Scalars),
+      holderNorm S.L i W β (fun k => hmulL φ (f k)) ≤
+        ‖φ‖ * holderNorm S.L i W β f + walkCubeCutoffHolder i β φ * ‖f‖) ∧
   ∀ β : ℝ, 0 ≤ β → β ≤ 1 →
     (∀ (ζ : Fine → ℝ) (w : Fine), (∀ z ∉ walkCubeEnlargedBlock y, ζ z = 0) →
       walkCubeCutoffHolder (S.toDomSeq.sc y.1) β (fun z => ζ z * h (z + w)) +
         ‖fun z => ζ z * h (z + w)‖ ≤
         (1 + Ch) * (walkCubeCutoffHolder (S.toDomSeq.sc y.1) β ζ + ‖ζ‖)) ∧
-    ∀ f : Scalars, (∀ z ∉ walkCubeEnlargedBlock y', f z = 0) →
+    ∀ {ι : Type} [Fintype ι] (f : ι → Scalars), (∀ k z, z ∉ walkCubeEnlargedBlock y' → f k z = 0) →
       let i := S.toDomSeq.sc y'.1
-      let H := holderNorm S.L i U β (fun (_ : Unit) => f)
-      holderNorm S.L i V β (fun (_ : Unit) => hmulL h f) + ‖hmulL h f‖ ≤ H + (5 + Ch) * ‖f‖ ∧
+      let H := holderNorm S.L i U β f
+      holderNorm S.L i V β (fun k => hmulL h (f k)) + ‖fun k => hmulL h (f k)‖ ≤ H + (5 + Ch) * ‖f‖ ∧
         H + (5 + Ch) * ‖f‖ ≤ 6 * Ch * (H + ‖f‖)
 
 /-- The signed product identities and the bound of the transported shift. -/
@@ -675,6 +675,7 @@ private theorem walkCube_shortest_near
 
 omit [NeZero N] in
 set_option maxHeartbeats 800000 in
+-- Resolve the two Hölder seminorms for a general finite component type.
 /-- Hölder conversion in the small field chart with the exact additive error. -/
 theorem retained_walk_cube_transport
     {U V : Config N (SequenceAverages.N0 S)} {j : ℕ} {c : Tor (ellT S.L S.mT)}

@@ -32,13 +32,13 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 variable {h m k : ℕ}
 
 /-- **The averages of `1`-forms are local in the form**: `Q_j(U)B` at a bond depends on `B` only on its cone. -/
-theorem Qcomp_congrB (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0)) (B B' : Form1 N (nn h m k 0)) :
+theorem Qcomp_congrB_small_dims (hn : ∀ l, 4 * h + 2 ≤ nn h m k l) (U : Config N (nn h m k 0)) (B B' : Form1 N (nn h m k 0)) :
     ∀ j κ y, ConeB h m k (fun μ z => B μ z = B' μ z) j κ y →
       Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y =
         Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B' κ y
   | 0, _, _, hy => hy
   | j + 1, κ, y, hy => by
-      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j)
+      have h42 : 4 * h + 2 ≤ nn h m k j := hn j
       set y' := up h m k j y
       set V := Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j
       have e1 : Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U (j + 1) B κ y =
@@ -52,9 +52,16 @@ theorem Qcomp_congrB (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h 
         funext ν z
         simp only [restrictF]
         split_ifs with hz
-        · exact Qcomp_congrB hn U B B' j ν z (hy ν z hz)
+        · exact Qcomp_congrB_small_dims hn U B B' j ν z (hy ν z hz)
         · rfl
       rw [e1, e2, hr]
+
+/-- Version with the stronger dimension hypothesis. -/
+theorem Qcomp_congrB (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0)) (B B' : Form1 N (nn h m k 0)) :
+    ∀ j κ y, ConeB h m k (fun μ z => B μ z = B' μ z) j κ y →
+      Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y =
+        Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B' κ y := by
+  exact Qcomp_congrB_small_dims (fun l => le_trans (by omega) (hn l)) U B B'
 
 end SFLocality
 
@@ -71,7 +78,7 @@ local notation "NF" => SequenceAverages.N0 S
 
 set_option maxHeartbeats 3200000 in
 /-- **The cone of a positive bond of a layer lies in its box.** -/
-theorem coneB_Xc (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+theorem coneB_Xc_active (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
     {P : Fin 4 → Site NF → Prop} {j : ℕ} {y : Site NF} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
     (hP : ∀ ν z, z ∈ Xc S j y μ → z + unit NF ν ∈ Xc S j y μ → P ν z) :
     ConeB (SequenceAverages.hS S) S.mT S.k P j μ (SequenceAverages.crd S j (S.ef y)) := by
@@ -91,11 +98,11 @@ theorem coneB_Xc (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAver
     fun l x' v hx' σ => by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       exact (hx' σ).add (dvd_mul_right _ _)
-  have hsucc : ∀ l x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
+  have hsucc : ∀ l, l < S.k → ∀ x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
       (Bm (img h (base l) l x') h w ∨ Bp (img h (base l) l x') h κ w) →
       x' + Lz h ^ l • rep (img h (base l) l x') h w + Lz h ^ l • Pi.single ν 1 =
-        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l x' w κ ν hw => by
-    rw [StraightExtension.rep_succ (hn l) hw ν, smul_add, add_assoc]
+        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l hl x' w κ ν hw => by
+    rw [StraightExtension.rep_succ (hn l hl) hw ν, smul_add, add_assoc]
   have key : ∀ l, l ≤ j → ∀ κ x', BoxGeometry.Lat (Lz h) l x' → Rg h j μ l x' →
       Rg h j μ l (x' + Lz h ^ l • Pi.single κ 1) → ConeB h S.mT S.k P l κ (img h (base l) l x') := by
     intro l
@@ -118,7 +125,7 @@ theorem coneB_Xc (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAver
         rw [hup] at hb
         rw [himg l x' z hx'l]
         refine ih (by omega) ρ _ (hlatv l x' _ hx'l) (rg_box h1 h2 hb.1) ?_
-        rw [hsucc l x' z κ ρ hb.1]
+        rw [hsucc l hlk x' z κ ρ hb.1]
         exact rg_box h1 h2 hb.2
   have h0 := key j le_rfl μ 0 (fun σ => dvd_zero _) (fun σ => by
       have : (0 : ℤ) ≤ if σ = μ ∨ σ = μ then Lz h ^ j else 0 := by
@@ -134,9 +141,16 @@ theorem coneB_Xc (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAver
   rw [hi0] at h0
   exact h0
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem coneB_Xc (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+    {P : Fin 4 → Site NF → Prop} {j : ℕ} {y : Site NF} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
+    (hP : ∀ ν z, z ∈ Xc S j y μ → z + unit NF ν ∈ Xc S j y μ → P ν z) :
+    ConeB (SequenceAverages.hS S) S.mT S.k P j μ (SequenceAverages.crd S j (S.ef y)) := by
+  exact coneB_Xc_active S (fun l _ => hn l) hq hP
+
 /-- **`Q_at` depends on the form only on the bonds of the box.** -/
-theorem Qat_congrB [NeZero N]
-    (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l) (U : Config N NF)
+theorem Qat_congrB_active [NeZero N]
+    (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l) (U : Config N NF)
     (B B' : Fin 4 → Site NF → Mat) {q : ℕ × Site NF × Fin 4} (hq : q ∈ QB S)
     (hBB : ∀ b ∈ Bq S q.1 q.2.1 q.2.2, B b.2 b.1 = B' b.2 b.1) : Qat S U B q = Qat S U B' q := by
   obtain ⟨j, y, μ⟩ := q
@@ -145,8 +159,20 @@ theorem Qat_congrB [NeZero N]
   obtain ⟨hjk1, hlat, -⟩ := hq'
   have hjk : j ≤ S.k := by omega
   rw [Qat_eq S U B hlat, Qat_eq S U B' hlat, ← crd_ef S hjk hlat]
-  refine Qcomp_congrB hn U B B' j μ _ (coneB_Xc S hn hq fun ν z h1 h2 => ?_)
+  have hn₂ (l : ℕ) : 4 * SequenceAverages.hS S + 2 ≤ nn (SequenceAverages.hS S) S.mT S.k l := by
+    unfold nn
+    have hpow := Nat.le_self_pow (show S.mT + (S.k - l) ≠ 0 by have := S.one_le_mT; omega)
+      (2 * SequenceAverages.hS S + 1)
+    omega
+  refine Qcomp_congrB_small_dims hn₂ U B B' j μ _ (coneB_Xc_active S hn hq fun ν z h1 h2 => ?_)
   exact hBB (z, ν) (Finset.mem_filter.2 ⟨Finset.mem_univ _, h1, h2⟩)
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qat_congrB [NeZero N]
+    (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l) (U : Config N NF)
+    (B B' : Fin 4 → Site NF → Mat) {q : ℕ × Site NF × Fin 4} (hq : q ∈ QB S)
+    (hBB : ∀ b ∈ Bq S q.1 q.2.1 q.2.2, B b.2 b.1 = B' b.2 b.1) : Qat S U B q = Qat S U B' q := by
+  exact Qat_congrB_active S (fun l _ => hn l) U B B' hq hBB
 
 end SFBounds
 end CoreLean
