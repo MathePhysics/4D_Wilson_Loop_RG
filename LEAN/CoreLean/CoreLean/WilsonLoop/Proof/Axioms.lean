@@ -51,6 +51,7 @@ import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
 import CoreLean.WilsonLoop.Core.CubeProblem
+import CoreLean.WilsonLoop.Core.CubeTest
 
 /-!
 # Axioms used by the proof files
@@ -1465,3 +1466,63 @@ info: 'CoreLean.WilsonLoop.cubePlaqValue_gauge' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubePlaqValue_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_cubeGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_cubeGraph
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_cubeTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_cubeTest
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_eq_of_forall_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_forall_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.exists_cubeTest_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_cubeTest_eq
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.minimiserExists' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.minimiserExists
+
+/--
+info: 'CoreLean.WilsonLoop.sum_cubeSoftPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_cubeSoftPiece
+
+/--
+info: 'CoreLean.WilsonLoop.ae_cubeSoftPiece_passed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ae_cubeSoftPiece_passed
+
+/--
+info: 'CoreLean.WilsonLoop.cubeSoftPiece_renorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeSoftPiece_renorm
