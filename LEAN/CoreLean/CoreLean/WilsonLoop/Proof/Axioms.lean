@@ -43,6 +43,11 @@ import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.LoopDistance
 import CoreLean.WilsonLoop.Proof.SmallCubes
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
+import CoreLean.WilsonLoop.Core.Grid
+import CoreLean.WilsonLoop.Core.Localisation
+import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.Core.PlaquetteSites
 /-!
 # Axioms used by the proof files
 
@@ -1072,3 +1077,153 @@ info: 'CoreLean.WilsonLoop.sum_renormComplex_plaquette_apply_univ' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.sum_renormComplex_plaquette_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.mem_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.mem_sites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.existsUnique_mem_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.existsUnique_mem_sites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.card_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.card_sites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.parent_cubeOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.parent_cubeOf
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.sites_eq_unionSites_children' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.sites_eq_unionSites_children
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.card_children' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.card_children
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.card_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.card_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.cover_subset_iff_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.cover_subset_iff_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.mem_enlargeIter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.mem_enlargeIter
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_enlargeIter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_enlargeIter
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.mem_shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.mem_shrink
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_subset_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_subset_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_shrink_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_shrink_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.compl_shrink' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.compl_shrink
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.touch_of_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.touch_of_adj
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.Near.parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.Near.parent
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.unionSites_enlargeIter_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.unionSites_enlargeIter_refine
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.mem_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.mem_meet
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.touch_iff_grid_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.touch_iff_grid_touch
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.IsConn.enlargeIter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.IsConn.enlargeIter
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.isConn_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.isConn_component
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.components_eq_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.components_eq_singleton
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn
+
+/--
+info: 'CoreLean.WilsonLoop.cubeSites_eq_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeSites_eq_sites
+
+/--
+info: 'CoreLean.WilsonLoop.enlargedSites_eq_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.enlargedSites_eq_unionSites
