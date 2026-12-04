@@ -477,11 +477,13 @@ theorem softTerm_le_sharp (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) (f :
     · exact one_sub_softChi_le_one _ _
     · exact (not_lt.1 (mt (one_sub_softChi_div_pos_iff hκ ht0 htop).1 h))
 
+omit [DecidableEq ι] in
 /-- The difference of two products of numbers of absolute value at most `1` is at most the sum
 of the differences of the factors ([WL], the proof of `lem:soft-decomposition`(iii)). -/
 theorem abs_prod_sub_prod_le (s : Finset ι) (a b : ι → ℝ) (ha : ∀ i ∈ s, |a i| ≤ 1)
     (hb : ∀ i ∈ s, |b i| ≤ 1) :
     |∏ i ∈ s, a i - ∏ i ∈ s, b i| ≤ ∑ i ∈ s, |a i - b i| := by
+  classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert i s hi ih =>

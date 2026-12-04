@@ -39,8 +39,9 @@ minimisers form one gauge orbit, and in particular at the axial representative o
   in the ball of radius `r_G` (`def:average`, l.1036).  The fibre of `cubeGraph` over `V_j` is
   `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn W j`
   (`CoreLean.WilsonLoop.fineAvgDomainOn`) asks the first branch of `eq:average` only for the
-  averages of the orders `i ≤ j` and only at the bonds of `T^{(i)}` with both ends in `W = □^{∼4}`: exactly the averages which the
-  constraints of the minimal sequence of order `j` read, and those they depend on (the locality
+  averages of the orders `i ≤ j` and only at the bonds of `T^{(i)}` with both ends in
+  `W = □^{∼4}`: exactly the averages which the constraints of the minimal sequence of order `j`
+  read, and those they depend on (the locality
   of the average, `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`).  On `𝒪_W` these
   averages are continuous, and the data `V_□` of the orders `i ≤ j` are continuous in `V_j`
   everywhere (`CoreLean.WilsonLoop.continuous_cubeData_of_le`), which makes the graph closed.

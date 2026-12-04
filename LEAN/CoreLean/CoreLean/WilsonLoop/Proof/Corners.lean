@@ -89,8 +89,11 @@ theorem dir_ne_of_orient_ne (i : ℕ) (hi : i < C.bonds.length)
       exact h (Prod.ext hdir hpos)
     unfold Bond.plus at h1 ⊢
     rw [← h1, ← hdir]
-    cases hb : (C.bonds[i]).pos <;> cases hb' : (C.bonds[(i + 1) % C.bonds.length]).pos <;>
-      simp_all <;> rw [← h1] <;> simp
+    cases hb : (C.bonds[i]).pos <;> cases hb' : (C.bonds[(i + 1) % C.bonds.length]).pos
+    · exact absurd (hb.trans hb'.symm) hpos
+    · simp
+    · simp
+    · exact absurd (hb.trans hb'.symm) hpos
   refine C.site_getElem_ne hlt2 hi ?_ (by rw [← h2, hback])
   rcases Nat.lt_or_ge (i + 1) C.bonds.length with hlt | hge
   · rw [Nat.mod_eq_of_lt hlt]

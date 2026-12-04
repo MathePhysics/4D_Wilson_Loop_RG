@@ -75,20 +75,20 @@ theorem fineSite_eq_cases [NeZero n] {r : ℕ} (hr : 0 < r) {x x' : Site n} {μ 
         if ν = μ' then (if p' then (j' : ZMod r) else -(j' : ZMod r)) else 0 := by
     intro ν
     rw [← castHom_fineSite, ← castHom_fineSite, h]
-  have hzero : ∀ {i : ℕ}, i < r → (if p then (i : ZMod r) else -(i : ZMod r)) = 0 → i = 0 := by
-    intro i hi h0
-    cases p <;> simp at h0 <;> exact eq_zero_of_natCast_eq_zero hi h0
-  have hzero' : ∀ {i : ℕ}, i < r →
-      (if p' then (i : ZMod r) else -(i : ZMod r)) = 0 → i = 0 := by
-    intro i hi h0
-    cases p' <;> simp at h0 <;> exact eq_zero_of_natCast_eq_zero hi h0
+  have hzero : ∀ {q : Bool} {i : ℕ}, i < r →
+      (if q then (i : ZMod r) else -(i : ZMod r)) = 0 → i = 0 := by
+    intro q i hi h0
+    refine eq_zero_of_natCast_eq_zero hi ?_
+    split_ifs at h0
+    · exact h0
+    · exact neg_eq_zero.1 h0
   by_cases hj0 : j = 0
   · -- the first site is the image of a site of the coarse lattice
     subst hj0
     have hj'0 : j' = 0 := by
       have := hcast μ'
-      simp only [if_true] at this
-      refine hzero' hj' ?_
+      simp only [ite_true] at this
+      refine hzero (q := p') hj' ?_
       rw [← this]
       split_ifs <;> simp
     subst hj'0
@@ -97,11 +97,11 @@ theorem fineSite_eq_cases [NeZero n] {r : ℕ} (hr : 0 < r) {x x' : Site n} {μ 
   · have hμ : μ = μ' := by
       by_contra hne
       have := hcast μ
-      simp only [if_true, if_neg hne] at this
+      simp only [ite_true, hne, ite_false] at this
       exact hj0 (hzero hj this)
     subst hμ
     have hμ := hcast μ
-    simp only [if_true] at hμ
+    simp only [ite_true] at hμ
     have hj'0 : j' ≠ 0 := by
       rintro rfl
       exact hj0 (hzero hj (by rw [hμ]; split_ifs <;> simp))

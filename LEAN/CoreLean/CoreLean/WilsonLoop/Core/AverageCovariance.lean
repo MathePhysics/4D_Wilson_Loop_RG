@@ -532,10 +532,10 @@ def _root_.CoreLean.WilsonLoop.SupportField.gaugeEquiv (u : Site S.size → G.ca
   toFun U := U.gauge u
   invFun U := U.gauge u⁻¹
   left_inv U := by
-    show (U.gauge u).gauge u⁻¹ = U
+    change (U.gauge u).gauge u⁻¹ = U
     rw [SupportField.gauge_gauge, inv_mul_cancel, SupportField.gauge_one]
   right_inv U := by
-    show (U.gauge u⁻¹).gauge u = U
+    change (U.gauge u⁻¹).gauge u = U
     rw [SupportField.gauge_gauge, mul_inv_cancel, SupportField.gauge_one]
 
 omit [CompactSpace G.carrier] in
