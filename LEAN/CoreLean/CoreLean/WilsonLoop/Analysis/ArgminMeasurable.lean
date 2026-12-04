@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.MeasureTheory.Constructions.Polish.Basic
+import Mathlib.Topology.Semicontinuity.Basic
+import Mathlib.Topology.Order.Lattice
+import Mathlib.Data.EReal.Basic
+import Mathlib.Topology.Instances.EReal.Lemmas
+import Mathlib.Topology.Instances.ENNReal.Lemmas
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Parametrised minimisation: the set of minimisers and the measurability of its suprema
