@@ -38,6 +38,7 @@ import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.LoopDistance
+import CoreLean.WilsonLoop.Proof.SmallCubes
 
 /-!
 # Axioms used by the proof files
@@ -854,3 +855,9 @@ info: 'CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.card_sites_le_of_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.card_sites_le_of_dist_le
