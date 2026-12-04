@@ -175,7 +175,8 @@ noncomputable def deepCubes (X : Finset (Site n)) (d : ℕ) : Finset g.Idx :=
 
 /-- The union of the cubes of the grid which lie in `X` at an `ℓ^∞`-distance of at least `d` from
 the complement of `X`, as a set of sites. -/
-noncomputable def deep (X : Finset (Site n)) (d : ℕ) : Finset (Site n) := g.unionSites (g.deepCubes X d)
+noncomputable def deep (X : Finset (Site n)) (d : ℕ) : Finset (Site n) :=
+  g.unionSites (g.deepCubes X d)
 
 variable {g}
 
@@ -243,13 +244,15 @@ variable (S eMc M₁ X)
 
 /-- The domains of the minimal sequence of the order `n` of `X` (`def:minimal-sequence`):
 `Ω_m(X)` for `m ≤ n` and `∅` for `m > n`. -/
-noncomputable def minimalΩ (n m : ℕ) : Finset (Site S.size) := if m ≤ n then minimalΩAux S eMc M₁ X m else ∅
+noncomputable def minimalΩ (n m : ℕ) : Finset (Site S.size) :=
+  if m ≤ n then minimalΩAux S eMc M₁ X m else ∅
 
 /-- The minimal sequence of the order `n ≤ k` of a set `X` of fine sites
 (`def:minimal-sequence`): the sequence of domains `𝕋 ⊃ Ω₁(X) ⊃ ⋯ ⊃ Ω_n(X) ⊃ ∅ ⊃ ⋯` with the block
 size `M_c = L^{eMc}` and the separation `27`.  The Core takes `X` a union of cubes of
 `π^{M_c}_j`, `n ≤ j`; the definition does not need it. -/
-noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) : DomainSeq S eMc heMc 27 where
+noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) :
+    DomainSeq S eMc heMc 27 where
   Ω := minimalΩ S eMc M₁ X n
   Ω_zero := by simp [minimalΩ, minimalΩAux]
   Ω_succ_subset j := by

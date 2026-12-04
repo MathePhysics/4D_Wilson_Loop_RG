@@ -1,0 +1,531 @@
+import CoreLean.AverageHolo
+import CoreLean.Hessian
+import CoreLean.WilsonLoop.Proof.PlaquetteTest
+import CoreLean.WilsonLoop.Core.MinimalSequence
+
+/-!
+# Gauge fields on a support and the regular fields
+
+This file formalises the fields of the variational problem of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) on a set of fine sites `W`: the gauge fields on the
+bonds of `W`, the plaquettes and the action of `W`, the regular fields `𝔘_W(α)`, and their gauge
+transformations.  References `l.N` are to lines of that file.
+
+## The definitions of the Core
+
+* `def:regular-fields`(i) (l.4615-4619): `𝔘(α₀)` is the set of the gauge fields `U` on `T^{(0)}`
+  with `|U(∂p) - 1| ≤ α₀ (a₀/a_j)²` and `‖J(U)(b)‖ ≤ α₀ a_j⁻³` (`eq:plaquette-regular`) for the
+  plaquettes `p` and the bonds `b` of `Ω_j` at scale `0`, for `j ∈ [k]₀`.  Here `|·|` is the
+  Hilbert–Schmidt norm and `‖·‖` the operator norm (`def:group`(ii), l.120), and `J(U) = D^*_U F(U)`
+  is the current of `def:current` (l.455-461).
+* `def:support`(i), (iii) (l.6991-6999): on a support `W` the fields are the gauge fields on the
+  bonds of `W` at scale `0`; `𝔘_W(ε₀)` asks `eq:plaquette-regular` for the plaquettes of `W` and for
+  the bonds of `W` all of whose plaquettes are plaquettes of `W`; `A_W(U)` is the sum
+  `eq:action` over the plaquettes of `W`.
+* `lem:action` (l.329): `A(U^u) = A(U)`; `eq:current-covariance` (l.465):
+  `J(U^u) = Ad_u J(U)`.
+
+## The model
+
+* A bond of `W` is a positive fine bond `(μ, x)`, from `x` to `x + e_μ`, with both ends in `W`
+  (`CoreLean.WilsonLoop.bondsIn`); a plaquette of `W` is a positive plaquette with its four corners
+  in `W` (`CoreLean.WilsonLoop.plaquettesIn`).  The plaquettes of a bond `(μ, x)` are the six
+  plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`, `ν ≠ μ` (the plaquettes of `lem:current-plaquettes`,
+  l.473); `CoreLean.WilsonLoop.innerBondsIn W` are the bonds of `W` all of whose plaquettes are
+  plaquettes of `W`.
+* A field on `W` is a function `CoreLean.WilsonLoop.SupportField G W` from the bonds of `W` to
+  `G`.  Every quantity of the Core is formed from the field extended to the whole lattice by a
+  background field (`CoreLean.WilsonLoop.SupportField.extend`).  The plaquettes of `W` and the
+  action `A_W` do not depend on the background (`plaq_extend_congr`); the current at an inner bond
+  of `W` does not either (`current_extend_congr`).  The regularity conditions are formed with the
+  background `1`.
+* The spacings are `a_j = L^{j - k}` (`CoreLean.WilsonLoop.Scales.spacing`), and the current is
+  `CoreLean.current a₀ hG`, with the spacing `a₀` of the fine lattice and the input
+  `hG : G.LieInput` of `CoreLean` (`lem:lie-algebra`), which holds for a closed group
+  (`CoreLean.GaugeGroup.lieInput_of_isClosed`).
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.bondsIn`, `CoreLean.WilsonLoop.innerBondsIn`.
+* `CoreLean.WilsonLoop.SupportField`, `.extend`, `.restrict`, `.gauge`.
+* `CoreLean.WilsonLoop.SupportField.action`: the action `A_W`.
+* `CoreLean.WilsonLoop.SupportField.plaqSup`: `sup_{p ⊂ T} |U(∂p) - 1|` over the plaquettes in a
+  set `T ⊆ W`.
+* `CoreLean.WilsonLoop.regularFields D W hG α`: the set `𝔘_W(α)` of `def:support`(i) for the
+  sequence of domains `D`.
+
+## Main results
+
+* `CoreLean.WilsonLoop.SupportField.continuous_extend`: the extension is continuous; the space of
+  the fields on `W` is compact when `G` is (an instance of `Mathlib`).
+* `CoreLean.WilsonLoop.SupportField.continuous_action`,
+  `CoreLean.WilsonLoop.SupportField.continuous_plaqSup`: the action and the plaquette suprema are
+  continuous.
+* `CoreLean.WilsonLoop.SupportField.action_univ`: on `W = 𝕋` the action is `A` of `eq:action`.
+* `CoreLean.WilsonLoop.isClosed_regularFields`, `CoreLean.WilsonLoop.isCompact_regularFields`:
+  `𝔘_W(α)` is closed, hence compact.
+* `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
+  `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
+* `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
+  transformations, for a closed connected group (the remark after `def:regular-fields`, l.4623).
+-/
+
+open Finset
+
+open scoped Matrix.Norms.L2Operator NNReal ENNReal
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+variable {N n : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-! ### Bonds of a set of sites -/
+
+section Bonds
+
+variable [NeZero n]
+
+/-- The positive bonds `(μ, x)`, from `x` to `x + e_μ`, with both ends in the set `D` of sites:
+the bonds of `D` at scale `0` (Core, `def:support`). -/
+def bondsIn (D : Finset (Site n)) : Finset (Fin 4 × Site n) :=
+  univ.filter fun b ↦ b.2 ∈ D ∧ b.2 + unit n b.1 ∈ D
+
+theorem mem_bondsIn {D : Finset (Site n)} {b : Fin 4 × Site n} :
+    b ∈ bondsIn D ↔ b.2 ∈ D ∧ b.2 + unit n b.1 ∈ D := by
+  simp [bondsIn]
+
+theorem bondsIn_mono {D D' : Finset (Site n)} (h : D ⊆ D') : bondsIn D ⊆ bondsIn D' :=
+  fun _ hb ↦ mem_bondsIn.2 ⟨h (mem_bondsIn.1 hb).1, h (mem_bondsIn.1 hb).2⟩
+
+@[simp]
+theorem bondsIn_univ : bondsIn (univ : Finset (Site n)) = univ := by
+  ext b
+  simp [mem_bondsIn]
+
+/-- The bonds `(μ, x)` of `D` all of whose plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`,
+`ν ≠ μ`, are plaquettes of `D` (Core, `def:support`(i)). -/
+def innerBondsIn (D : Finset (Site n)) : Finset (Fin 4 × Site n) :=
+  univ.filter fun b ↦ ∀ ν, ν ≠ b.1 →
+    plaqCorners b.2 ν b.1 ⊆ D ∧ plaqCorners (b.2 - unit n ν) ν b.1 ⊆ D
+
+theorem mem_innerBondsIn {D : Finset (Site n)} {b : Fin 4 × Site n} :
+    b ∈ innerBondsIn D ↔ ∀ ν, ν ≠ b.1 →
+      plaqCorners b.2 ν b.1 ⊆ D ∧ plaqCorners (b.2 - unit n ν) ν b.1 ⊆ D := by
+  simp [innerBondsIn]
+
+omit [NeZero n] in
+/-- The corners of `p_{μν}(x)`, element by element. -/
+theorem plaqCorners_subset_iff {x : Site n} {μ ν : Fin 4} {D : Finset (Site n)} :
+    plaqCorners x μ ν ⊆ D ↔
+      x ∈ D ∧ x + unit n μ ∈ D ∧ x + unit n ν ∈ D ∧ x + unit n μ + unit n ν ∈ D := by
+  simp [plaqCorners, insert_subset_iff]
+
+omit [NeZero n] in
+/-- The corners of `p_{μν}(x)` and of `p_{νμ}(x)` agree. -/
+theorem plaqCorners_comm (x : Site n) (μ ν : Fin 4) : plaqCorners x μ ν = plaqCorners x ν μ := by
+  ext y
+  simp only [plaqCorners, mem_insert, mem_singleton]
+  rw [add_right_comm x (unit n μ) (unit n ν)]
+  tauto
+
+/-- An inner bond of `D` is a bond of `D`. -/
+theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ bondsIn D := by
+  intro b hb
+  obtain ⟨ν, hν⟩ : ∃ ν : Fin 4, ν ≠ b.1 := ⟨b.1 + 1, by simp⟩
+  obtain ⟨h1, -⟩ := mem_innerBondsIn.1 hb ν hν
+  obtain ⟨hx, -, hxμ, -⟩ := plaqCorners_subset_iff.1 h1
+  exact mem_bondsIn.2 ⟨hx, hxμ⟩
+
+end Bonds
+
+/-! ### The spacings -/
+
+namespace Scales
+
+/-- The spacing `a_j = L^{j - k}` of the lattice `T^{(j)}` (Core, `eq:spacings`, l.168). -/
+def spacing (S : Scales) (j : ℕ) : ℝ := (S.L : ℝ) ^ ((j : ℤ) - S.k)
+
+theorem spacing_pos (S : Scales) (j : ℕ) : 0 < S.spacing j :=
+  zpow_pos (by exact_mod_cast S.L_pos) _
+
+end Scales
+
+/-! ### Fields on a set of sites -/
+
+/-- A gauge field on the bonds of the set `D` of fine sites: an element of `G` for every positive
+bond with both ends in `D` (Core, `def:support`). -/
+abbrev SupportField (G : GaugeGroup N) {n : ℕ} [NeZero n] (D : Finset (Site n)) :=
+  bondsIn D → G.carrier
+
+namespace GField
+
+variable {G : GaugeGroup N}
+
+/-- The gauge transformation `V^u(b) = u(b₋) V(b) u(b₊)⁻¹` of a gauge field by a gauge
+transformation with values in `G` (`eq:gauge-transformation`). -/
+def gauge (V : GField G n) (u : Site n → G.carrier) : GField G n :=
+  fun μ x ↦ u x * V μ x * (u (x + unit n μ))⁻¹
+
+/-- The configuration of a gauge transform is the gauge transform of the configuration. -/
+theorem toConfig_gauge (V : GField G n) (u : Site n → G.carrier) :
+    (V.gauge u).toConfig = V.toConfig.gauge fun x ↦ (u x : GLN) := by
+  funext μ x
+  simp [gauge, toConfig, Config.gauge]
+
+end GField
+
+namespace SupportField
+
+variable {G : GaugeGroup N} [NeZero n] {D : Finset (Site n)}
+
+/-- The extension of a field on `D` to all bonds by a background field `B`: the field equals `U`
+on the bonds of `D` and `B` on the others. -/
+def extend (B : GField G n) (U : SupportField G D) : GField G n :=
+  fun μ x ↦ if h : (μ, x) ∈ bondsIn D then U ⟨(μ, x), h⟩ else B μ x
+
+/-- The restriction of a gauge field to the bonds of `D`. -/
+def restrict (D : Finset (Site n)) (V : GField G n) : SupportField G D := fun b ↦ V b.1.1 b.1.2
+
+theorem extend_of_mem (B : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
+    (h : (μ, x) ∈ bondsIn D) : U.extend B μ x = U ⟨(μ, x), h⟩ := by
+  simp [extend, h]
+
+theorem extend_of_notMem (B : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
+    (h : (μ, x) ∉ bondsIn D) : U.extend B μ x = B μ x := by
+  simp [extend, h]
+
+@[simp]
+theorem restrict_extend (B : GField G n) (U : SupportField G D) : restrict D (U.extend B) = U := by
+  funext b
+  exact extend_of_mem B U b.2
+
+@[simp]
+theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
+  funext μ x
+  by_cases h : (μ, x) ∈ bondsIn D
+  · rw [extend_of_mem _ _ h]; rfl
+  · rw [extend_of_notMem _ _ h]
+
+/-- Two backgrounds give extensions which agree on the bonds of `D`. -/
+theorem extend_congr (B B' : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
+    (h : (μ, x) ∈ bondsIn D) : U.extend B μ x = U.extend B' μ x := by
+  rw [extend_of_mem _ _ h, extend_of_mem _ _ h]
+
+/-- The extension depends continuously on the field. -/
+theorem continuous_extend (B : GField G n) :
+    Continuous fun U : SupportField G D ↦ U.extend B := by
+  refine continuous_pi fun μ ↦ continuous_pi fun x ↦ ?_
+  by_cases h : (μ, x) ∈ bondsIn D
+  · simp only [extend, h, ↓reduceDIte]
+    exact continuous_apply _
+  · simp only [extend, h, ↓reduceDIte]
+    exact continuous_const
+
+/-- The restriction depends continuously on the field. -/
+theorem continuous_restrict : Continuous (restrict (G := G) D) :=
+  continuous_pi fun b ↦ (continuous_apply b.1.2).comp (continuous_apply b.1.1)
+
+/-- The gauge transformation `U^u(b) = u(b₋) U(b) u(b₊)⁻¹` of a field on `D` by a gauge
+transformation of the sites (Core, `thm:support`: "the gauge transformations are those of the
+sites of `W`"; the values of `u` off `D` do not enter). -/
+def gauge (U : SupportField G D) (u : Site n → G.carrier) : SupportField G D :=
+  fun b ↦ u b.1.2 * U b * (u (b.1.2 + unit n b.1.1))⁻¹
+
+/-- The extension of a gauge transform by the gauge transform of the background. -/
+theorem extend_gauge (B : GField G n) (U : SupportField G D) (u : Site n → G.carrier) :
+    (U.gauge u).extend (B.gauge u) = (U.extend B).gauge u := by
+  funext μ x
+  by_cases h : (μ, x) ∈ bondsIn D
+  · simp [extend, h, gauge, GField.gauge]
+  · simp [extend, h, GField.gauge]
+
+/-- The gauge transformation is continuous. -/
+theorem continuous_gauge (u : Site n → G.carrier) :
+    Continuous fun U : SupportField G D ↦ U.gauge u :=
+  continuous_pi fun b ↦ (continuous_const.mul (continuous_apply b)).mul continuous_const
+
+theorem gauge_gauge (U : SupportField G D) (u v : Site n → G.carrier) :
+    (U.gauge u).gauge v = U.gauge (v * u) := by
+  funext b
+  simp only [gauge, Pi.mul_apply, mul_inv_rev]
+  group
+
+theorem gauge_one (U : SupportField G D) : U.gauge 1 = U := by
+  funext b
+  simp [gauge]
+
+/-! ### Plaquettes of `D` -/
+
+/-- The holonomy of a plaquette of `D` does not depend on the background. -/
+theorem plaq_extend_congr (B B' : GField G n) (U : SupportField G D) {x : Site n} {μ ν : Fin 4}
+    (hp : (x, μ, ν) ∈ plaquettesIn D) :
+    plaq (U.extend B).toConfig μ ν x = plaq (U.extend B').toConfig μ ν x := by
+  obtain ⟨hx, hxμ, hxν, hxμν⟩ := plaqCorners_subset_iff.1 (mem_plaquettesIn.1 hp).2
+  have hxνμ : x + unit n ν + unit n μ ∈ D := by rwa [add_right_comm]
+  simp only [plaq_eq, GField.toConfig]
+  rw [extend_congr B B' U (mem_bondsIn.2 ⟨hx, hxμ⟩),
+    extend_congr B B' U (mem_bondsIn.2 ⟨hxμ, hxμν⟩),
+    extend_congr B B' U (mem_bondsIn.2 ⟨hxν, hxνμ⟩),
+    extend_congr B B' U (mem_bondsIn.2 ⟨hx, hxν⟩)]
+
+/-- `|U(∂p) - 1|` for a plaquette of `D` does not depend on the background. -/
+theorem plaqDev_extend_congr (B B' : GField G n) (U : SupportField G D)
+    {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn D) :
+    plaqDev (U.extend B) p = plaqDev (U.extend B') p := by
+  obtain ⟨x, μ, ν⟩ := p
+  ext
+  simp only [coe_plaqDev, plaq_extend_congr B B' U hp]
+
+/-- The plaquettes of a gauge transform of a gauge field are conjugated: `|V^u(∂p) - 1|` equals
+`|V(∂p) - 1|` (`lem:norms`(ii)). -/
+theorem _root_.CoreLean.WilsonLoop.plaqDev_gauge (V : GField G n) (u : Site n → G.carrier)
+    (p : Site n × Fin 4 × Fin 4) : plaqDev (V.gauge u) p = plaqDev V p := by
+  ext
+  simp only [coe_plaqDev, GField.toConfig_gauge, plaq_gauge]
+  have h := G.hs_Ad (u p.1).2 (((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1)
+  rw [← h]
+  congr 1
+  simp only [Ad, Units.val_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one]
+  rw [Units.mul_inv]
+
+/-- The supremum `sup_{p ⊂ T} |U(∂p) - 1|` over the plaquettes in a set `T` of sites, for a field
+on `D` (the supremum of `eq:plaquette-test`, without the factor `(a_j/a₀)²`).  For `T ⊆ D` it does
+not depend on the background `1`. -/
+def plaqSup (T : Finset (Site n)) (U : SupportField G D) : ℝ≥0 :=
+  (plaquettesIn T).sup (plaqDev (U.extend 1))
+
+theorem plaqSup_congr {T : Finset (Site n)} (hT : T ⊆ D) (B : GField G n) (U : SupportField G D) :
+    U.plaqSup T = (plaquettesIn T).sup (plaqDev (U.extend B)) :=
+  Finset.sup_congr rfl fun _ hp ↦ plaqDev_extend_congr 1 B U (plaquettesIn_mono hT hp)
+
+/-- The plaquette supremum is a continuous function of the field. -/
+theorem continuous_plaqSup (T : Finset (Site n)) :
+    Continuous fun U : SupportField G D ↦ U.plaqSup T :=
+  Continuous.finset_sup_apply fun p _ ↦ (continuous_plaqDev p).comp (continuous_extend 1)
+
+/-- The plaquette supremum is gauge invariant. -/
+theorem plaqSup_gauge {T : Finset (Site n)} (hT : T ⊆ D) (U : SupportField G D)
+    (u : Site n → G.carrier) : (U.gauge u).plaqSup T = U.plaqSup T := by
+  rw [plaqSup_congr hT (GField.gauge 1 u), extend_gauge]
+  exact Finset.sup_congr rfl fun p _ ↦ plaqDev_gauge _ u p
+
+/-! ### The action of `D` -/
+
+/-- The action `A_D(U) = Σ_p (1 - tr Re U(∂p))`, the sum over the plaquettes of `D`
+(Core, `def:support`(iii), `eq:action`); it is real for a gauge field, and this is its real
+part. -/
+def action (U : SupportField G D) : ℝ :=
+  ∑ p ∈ plaquettesIn D, (actionTerm (U.extend 1).toConfig p.2.1 p.2.2 p.1).re
+
+theorem action_congr (B : GField G n) (U : SupportField G D) :
+    U.action = ∑ p ∈ plaquettesIn D, (actionTerm (U.extend B).toConfig p.2.1 p.2.2 p.1).re :=
+  Finset.sum_congr rfl fun p hp ↦ by
+    obtain ⟨x, μ, ν⟩ := p
+    simp only [actionTerm, plaq_extend_congr 1 B U hp]
+
+/-- The action of `D` is a continuous function of the field. -/
+theorem continuous_action : Continuous (action : SupportField G D → ℝ) :=
+  continuous_finsetSum _ fun p _ ↦ Complex.continuous_re.comp
+    ((continuous_actionTerm p.2.1 p.2.2 p.1).comp
+      (GField.continuous_toConfig.comp (continuous_extend 1)))
+
+/-- The action is gauge invariant (`lem:action`(ii)). -/
+theorem action_gauge (U : SupportField G D) (u : Site n → G.carrier) :
+    (U.gauge u).action = U.action := by
+  rw [action_congr (GField.gauge 1 u), extend_gauge]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  rw [GField.toConfig_gauge]
+  simp only [actionTerm, plaq_gauge, reW_conj, ntr, trace_conj]
+
+/-- On the whole lattice the action of a field is the action `A` of `eq:action`. -/
+theorem action_univ (V : GField G n) :
+    (restrict univ V).action = (CoreLean.action V.toConfig).re := by
+  rw [action_congr V, extend_restrict, CoreLean.action, Complex.re_sum]
+  have hP : plaquettesIn (univ : Finset (Site n)) = univ.filter fun p ↦ p.2.1 < p.2.2 := by
+    ext p
+    simp [mem_plaquettesIn]
+  rw [hP, Finset.sum_filter, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [Complex.re_sum, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  rw [Complex.re_sum]
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  split_ifs <;> simp
+
+end SupportField
+
+/-! ### The current at the inner bonds -/
+
+section Current
+
+variable {G : GaugeGroup N}
+
+/-- The orthogonal projection `π` onto `𝔤^c` is continuous. -/
+theorem continuous_piProj (hG : G.LieInput) : Continuous (piProj hG) := by
+  unfold piProj
+  exact (LinearMap.continuous_of_finiteDimensional _).comp
+    ((lieCE hG).starProjection.continuous.comp (LinearMap.continuous_of_finiteDimensional _))
+
+/-- The current of a configuration at a bond `(μ, x)` is formed from the plaquettes
+`p_{νμ}(x)`, `p_{νμ}(x - e_ν)` and the values `U_ν(x - e_ν)`, `ν ≠ μ` (`eq:current`,
+`eq:backward-difference`). -/
+theorem current_congr (a : ℂ) (hG : G.LieInput) {U U' : Config N n} {μ : Fin 4} {x : Site n}
+    (h : ∀ ν, ν ≠ μ → plaq U ν μ x = plaq U' ν μ x ∧
+      plaq U ν μ (x - unit n ν) = plaq U' ν μ (x - unit n ν) ∧
+      U ν (x - unit n ν) = U' ν (x - unit n ν)) :
+    current a hG U μ x = current a hG U' μ x := by
+  simp only [current, Ds2]
+  refine Finset.sum_congr rfl fun ν _ ↦ ?_
+  split_ifs with hν
+  · obtain ⟨h1, h2, h3⟩ := h ν hν
+    simp only [Dbw, curv, Config.val, Bool.false_eq_true, ↓reduceIte, h1, h2, h3]
+  · rfl
+
+/-- The current of a configuration at a bond depends continuously on a gauge field. -/
+theorem continuous_current (a : ℂ) (hG : G.LieInput) (μ : Fin 4) (x : Site n) :
+    Continuous fun V : GField G n ↦ current a hG V.toConfig μ x := by
+  have hplaq : ∀ ν μ z, Continuous fun V : GField G n ↦ plaq V.toConfig ν μ z := fun ν μ z ↦
+    continuous_subtype_val.comp (GField.continuous_hol (G := G) (plaqPath ν μ z))
+  have hcurv : ∀ ν μ z, Continuous fun V : GField G n ↦ curv a hG V.toConfig ν μ z :=
+    fun ν μ z ↦ by
+      unfold curv imW
+      have h := ((Units.continuous_val.comp (hplaq ν μ z)).sub
+        (Units.continuous_val.comp ((hplaq ν μ z).inv))).const_smul (1 / (2 * Complex.I))
+      exact ((continuous_piProj hG).comp h).const_smul ((a ^ 2)⁻¹ : ℂ)
+  simp only [current, Ds2]
+  refine continuous_finsetSum _ fun ν _ ↦ ?_
+  split_ifs
+  · simp only [Dbw, Ad]
+    have hv := GField.continuous_val_toConfig (G := G) (n := n) ⟨x, ν, false⟩
+    refine Continuous.const_smul ?_ (a⁻¹ : ℂ)
+    refine Continuous.sub (Continuous.mul (Continuous.mul ?_ (hcurv ν μ (x - unit n ν))) ?_)
+      (hcurv ν μ x)
+    · exact Units.continuous_val.comp hv
+    · exact Units.continuous_val.comp hv.inv
+  · exact continuous_const
+
+namespace SupportField
+
+variable [NeZero n] {D : Finset (Site n)}
+
+/-- At an inner bond of `D` the current does not depend on the background. -/
+theorem current_extend_congr (a : ℂ) (hG : G.LieInput) (B B' : GField G n)
+    (U : SupportField G D) {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn D) :
+    current a hG (U.extend B).toConfig b.1 b.2 = current a hG (U.extend B').toConfig b.1 b.2 := by
+  refine current_congr a hG fun ν hν ↦ ?_
+  obtain ⟨h1, h2⟩ := mem_innerBondsIn.1 hb ν hν
+  have hp1 : (b.2, ν, b.1) ∈ plaquettesIn D ∨ (b.2, b.1, ν) ∈ plaquettesIn D := by
+    rcases lt_or_gt_of_ne hν with h | h
+    · exact Or.inl (mem_plaquettesIn.2 ⟨h, h1⟩)
+    · refine Or.inr (mem_plaquettesIn.2 ⟨h, ?_⟩)
+      rwa [plaqCorners_comm]
+  have hp2 : (b.2 - unit n ν, ν, b.1) ∈ plaquettesIn D ∨
+      (b.2 - unit n ν, b.1, ν) ∈ plaquettesIn D := by
+    rcases lt_or_gt_of_ne hν with h | h
+    · exact Or.inl (mem_plaquettesIn.2 ⟨h, h2⟩)
+    · refine Or.inr (mem_plaquettesIn.2 ⟨h, ?_⟩)
+      rwa [plaqCorners_comm]
+  have key : ∀ z, ((z, ν, b.1) ∈ plaquettesIn D ∨ (z, b.1, ν) ∈ plaquettesIn D) →
+      plaq (U.extend B).toConfig ν b.1 z = plaq (U.extend B').toConfig ν b.1 z := by
+    intro z hz
+    rcases hz with hz | hz
+    · exact plaq_extend_congr B B' U hz
+    · rw [plaq_swap (U.extend B).toConfig b.1 ν z, plaq_swap (U.extend B').toConfig b.1 ν z,
+        plaq_extend_congr B B' U hz]
+  refine ⟨key _ hp1, key _ hp2, ?_⟩
+  obtain ⟨hx, hxν, -, -⟩ := plaqCorners_subset_iff.1 h2
+  simp only [GField.toConfig]
+  rw [extend_congr B B' U (mem_bondsIn.2 ⟨hx, hxν⟩)]
+
+end SupportField
+
+end Current
+
+/-! ### The regular fields `𝔘_W(α)` -/
+
+section Regular
+
+variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+
+/-- The set `𝔘_W(α)` of the regular fields on a set `W` of fine sites, for the sequence of
+domains `D` (Core, `def:regular-fields`(i) and `def:support`(i)): the fields `U` on the bonds of
+`W` with `|U(∂p) - 1| ≤ α (a₀/a_j)²` for the plaquettes `p` of `W` in `Ω_j`, and with
+`‖J(U)(b)‖ ≤ α a_j⁻³` for the bonds `b` of `W` in `Ω_j` all of whose plaquettes are plaquettes of
+`W`, for all `j ≤ k`.  The current is that of the fine lattice, with the spacing `a₀`. -/
+def regularFields (D : DomainSeq S e he R) (W : Finset (Site S.size)) (hG : G.LieInput)
+    (α : ℝ) : Set (SupportField G W) :=
+  {U | (∀ j ≤ S.k, ∀ p ∈ plaquettesIn (W ∩ D.Ω j),
+      (plaqDev (U.extend 1) p : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2) ∧
+    (∀ j ≤ S.k, ∀ b ∈ innerBondsIn W, b ∈ bondsIn (D.Ω j) →
+      ‖current (S.spacing 0 : ℂ) hG (U.extend 1).toConfig b.1 b.2‖ ≤ α / S.spacing j ^ 3)}
+
+variable (D : DomainSeq S e he R) (W : Finset (Site S.size)) (hG : G.LieInput) (α : ℝ)
+
+/-- `𝔘_W(α)` is closed. -/
+theorem isClosed_regularFields : IsClosed (regularFields D W hG α) := by
+  rw [regularFields, Set.ofPred_and]
+  refine IsClosed.inter ?_ ?_
+  · simp only [Set.ofPred_forall]
+    refine isClosed_iInter fun (j : ℕ) ↦ isClosed_iInter fun (_ : j ≤ S.k) ↦
+      isClosed_iInter fun (p : Site S.size × Fin 4 × Fin 4) ↦
+      isClosed_iInter fun (_ : p ∈ plaquettesIn (W ∩ D.Ω j)) ↦
+      isClosed_le ?_ continuous_const
+    exact NNReal.continuous_coe.comp ((continuous_plaqDev p).comp
+      (SupportField.continuous_extend 1))
+  · simp only [Set.ofPred_forall]
+    refine isClosed_iInter fun (j : ℕ) ↦ isClosed_iInter fun (_ : j ≤ S.k) ↦
+      isClosed_iInter fun (b : Fin 4 × Site S.size) ↦
+      isClosed_iInter fun (_ : b ∈ innerBondsIn W) ↦ isClosed_iInter fun (_ : b ∈ bondsIn (D.Ω j)) ↦
+      isClosed_le ?_ continuous_const
+    exact ((continuous_current _ hG b.1 b.2).comp (SupportField.continuous_extend 1)).norm
+
+/-- `𝔘_W(α)` is compact, for a compact group. -/
+theorem isCompact_regularFields [CompactSpace G.carrier] :
+    IsCompact (regularFields D W hG α) :=
+  (isClosed_regularFields D W hG α).isCompact
+
+variable {D W hG α}
+
+/-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
+remark after `def:regular-fields`, l.4623, from `lem:action`(ii) and `eq:current-covariance`). -/
+theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) {U : SupportField G W}
+    (hU : U ∈ regularFields D W hG α) (u : Site S.size → G.carrier) :
+    U.gauge u ∈ regularFields D W hG α := by
+  obtain ⟨h1, h2⟩ := hU
+  refine ⟨fun j hj p hp ↦ ?_, fun j hj b hb hbj ↦ ?_⟩
+  · have hpW : p ∈ plaquettesIn W := plaquettesIn_mono inter_subset_left hp
+    rw [SupportField.plaqDev_extend_congr 1 (GField.gauge 1 u) _ hpW,
+      SupportField.extend_gauge, plaqDev_gauge]
+    exact h1 j hj p hp
+  · rw [SupportField.current_extend_congr _ hG 1 (GField.gauge 1 u) _ hb,
+      SupportField.extend_gauge, GField.toConfig_gauge]
+    have hc : ∀ x, ((u x : G.carrier) : GLN) ∈ G.complexified := fun x ↦
+      AverageHolo.carrier_le_complexified G hGc hconn (u x).2
+    set V := (U.extend 1).toConfig
+    set w : Site S.size → GLN := fun x ↦ (u x : GLN)
+    have hcurv : curv (S.spacing 0 : ℂ) hG (V.gauge w) = AdF2 w (curv (S.spacing 0 : ℂ) hG V) := by
+      funext μ ν x
+      have e : imW (plaq (V.gauge w) μ ν x) = Ad (w x) (imW (plaq V μ ν x)) := by
+        rw [plaq_gauge, imW_conj, Ad]
+      simp only [curv, AdF2]
+      rw [e, proj_Ad hG (hc x), Ad_smul]
+    have key : current (S.spacing 0 : ℂ) hG (V.gauge w) b.1 b.2 =
+        Ad (w b.2) (current (S.spacing 0 : ℂ) hG V b.1 b.2) := by
+      unfold current
+      rw [hcurv, Ds2_gauge]
+      rfl
+    rw [key, G.opNorm_Ad (u b.2).2]
+    exact h2 j hj b hb hbj
+
+end Regular
+
+end WilsonLoop
+
+end CoreLean
