@@ -1,0 +1,356 @@
+import CoreLean.WilsonLoop.Core.Sequence
+
+/-!
+# Layer bonds, minimal sequences and supports
+
+This file formalises the combinatorial objects of the variational problem of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) which do not involve the fields: the bonds and the
+plaquettes of the layers of a sequence of domains, the minimal sequences of a union of cubes, and
+the supports of a sequence.  References `l.N` are to lines of that file.
+
+## The definitions of the Core
+
+* The remark after `def:sequence` (l.521): the *bonds of the layer* `Γ_j` are the bonds of
+  `T^{(j)}` with an end in `Ω_j` and no end in `Ω_{j+1}`.
+* `def:regular-data` (l.5415): a *plaquette of the data* of the layer `Γ_j` is a plaquette of
+  `T^{(j)}` with a corner in `Ω_j` and no corner in `Ω_{j+1}`.
+* `def:minimal-sequence` (l.7329-7361): for a union `X` of cubes of `π^{M_c}_j`, `Ω₁(X)` is the
+  union of the cubes of `π^{M_c}_1` which lie in `X` at an `ℓ^∞`-distance of at least `M₁ a₀` from
+  the complement of `X`, and `Ω_{n+1}(X)` is the union of the cubes of `π^{M_c}_{n+1}` which lie in
+  `Ω_n(X)` at an `ℓ^∞`-distance greater than `27 M_c a_n` from the complement of `Ω_n(X)`.  The
+  minimal sequence of the order `n` is `𝕋 ⊃ Ω₁(X) ⊃ ⋯ ⊃ Ω_n(X) ⊃ ∅ ⊃ ⋯`, with the block size
+  `M_c` and the separation `27`; its determining set is `𝐁_n(X)`.
+* `def:support` (l.6991-7000): a *support* of a sequence of domains with the block size `M₁` is a
+  union `W` of cubes of `π^{M₁}_0` which contains every point at an `ℓ^∞`-distance of at most
+  `R₂ M₁ a₁` from `Ω₁`.
+
+## The model
+
+All sets are `Finset`s of fine sites, as in `CoreLean.WilsonLoop.Core.SiteSets`.  The points of
+`T^{(j)}` are the indices of the cubes of the grid `π^1_j` of the cells
+(`CoreLean.WilsonLoop.Scales.cells`), that is the sites of the lattice with
+`CoreLean.WilsonLoop.Scales.cellNum j = 2 L^{m_𝕋 + k - j}` sites per side, and a point `y` of
+`T^{(j)}` lies in a union of cubes of a coarser grid if and only if its fine site, the centre of
+its cell, does.  A positive bond of `T^{(j)}` is a pair `(μ, y)`, the bond from `y` to `y + e_μ`;
+a positive plaquette is `(y, μ, ν)` with `μ < ν`, as in `CoreLean.WilsonLoop.plaquettesIn`.
+
+The block size `M_c` is `L^{e}` and `M₁` is a natural number (in the Core a power of `L`).  The
+numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
+(`eq:layer-condition`, `thm:minimiser`); here they are parameters.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.DomainSeq.layerBonds`: the positive bonds of the layer `Γ_j`.
+* `CoreLean.WilsonLoop.DomainSeq.layerPlaquettes`: the positive plaquettes of the data of `Γ_j`.
+* `CoreLean.WilsonLoop.CubeGrid.deep`: the cubes of a grid which lie in a set at a given distance
+  from its complement.
+* `CoreLean.WilsonLoop.minimalSeq`: the minimal sequence of the order `n` of a set `X`
+  (`def:minimal-sequence`), a `DomainSeq` with the block size `M_c` and the separation `27`.
+* `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`).
+
+## Main results
+
+* `CoreLean.WilsonLoop.minimalSeq_Ω_one`, `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one`: `Ω₁(X)`
+  lies in `X`, at the distance `M₁` from its complement.
+* `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_siteDist_le_one`: a fine site within the distance
+  `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
+  every support (the first sentence of the remark after `def:support`, l.7002).
+
+## Implementation notes
+
+* The inner domain `W°` of a support (`def:support`) is not formalised: it enters only the
+  analytic statements of `thm:support`.
+* The condition of `def:support` on the points of the torus is stated for the fine sites: a closed
+  union of cells contains every point at an `ℓ^∞`-distance of at most an integer `D` from a closed
+  union of cells `Ω` if and only if it contains every fine site `x` with `|x - y|_∞ ≤ D` for some
+  site `y` of `Ω`.  (A point `z` at a distance of at most `D` from the cell of `y` lies in the cell
+  of the site obtained by rounding `z - y` towards `0` in each coordinate.)
+-/
+
+open Finset
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+/-! ### The lattices `T^{(j)}` -/
+
+namespace Scales
+
+variable (S : Scales)
+
+/-- The number `ℓ_𝕋 / a_j = 2 L^{m_𝕋 + k - j}` of points per side of the lattice `T^{(j)}`; for
+`j ≤ k` it is the number of cubes per side of the grid `π^1_j` of the cells. -/
+def cellNum (j : ℕ) : ℕ := 2 * S.L ^ (S.mT + S.k - j)
+
+instance (j : ℕ) : NeZero (S.cellNum j) := ⟨by unfold cellNum; have := S.L_pos; positivity⟩
+
+@[simp]
+theorem cells_num (j : ℕ) (hj : j ≤ S.k) : (S.cells j hj).num = S.cellNum j := rfl
+
+/-- `T^{(0)}` is the fine lattice. -/
+theorem cellNum_zero : S.cellNum 0 = S.size := by simp [cellNum, size]
+
+/-- The lattice `T^{(j)}` has `L` times as many points per side as `T^{(j+1)}`. -/
+theorem L_mul_cellNum_succ {j : ℕ} (hj : j < S.mT + S.k) :
+    S.L * S.cellNum (j + 1) = S.cellNum j := by
+  unfold cellNum
+  rw [mul_left_comm, ← pow_succ']
+  congr 3
+  omega
+
+/-- `L^j` times the number of points per side of `T^{(j)}` is the number of fine sites per
+side. -/
+theorem L_pow_mul_cellNum {j : ℕ} (hj : j ≤ S.mT + S.k) :
+    S.L ^ j * S.cellNum j = S.size := by
+  unfold cellNum size
+  rw [mul_left_comm, ← pow_add]
+  congr 2
+  omega
+
+end Scales
+
+/-! ### Bonds and plaquettes of the layers -/
+
+namespace DomainSeq
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+
+/-- The positive bonds `(μ, y)`, from `y` to `y + e_μ`, of the layer `Γ_j`: the bonds of `T^{(j)}`
+with an end in `Ω_j` and no end in `Ω_{j+1}` (Core, the remark after `def:sequence`, l.521). -/
+def layerBonds (j : ℕ) (hj : j ≤ S.k) : Finset (Fin 4 × Site (S.cellNum j)) :=
+  univ.filter fun b ↦
+    ((S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j) ∧
+      (S.cells j hj).centre b.2 ∉ D.Ω (j + 1) ∧
+      (S.cells j hj).centre (b.2 + unit _ b.1) ∉ D.Ω (j + 1)
+
+theorem mem_layerBonds {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum j)} :
+    b ∈ D.layerBonds j hj ↔
+      ((S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j) ∧
+        (S.cells j hj).centre b.2 ∉ D.Ω (j + 1) ∧
+        (S.cells j hj).centre (b.2 + unit _ b.1) ∉ D.Ω (j + 1) := by
+  simp [layerBonds]
+
+/-- The corners `y`, `y + e_μ`, `y + e_ν`, `y + e_μ + e_ν` of the plaquette `p_{μν}(y)` of
+`T^{(j)}`, as fine sites. -/
+def plaqCornerSites (j : ℕ) (hj : j ≤ S.k) (p : Site (S.cellNum j) × Fin 4 × Fin 4) :
+    Finset (Site S.size) :=
+  {(S.cells j hj).centre p.1, (S.cells j hj).centre (p.1 + unit _ p.2.1),
+    (S.cells j hj).centre (p.1 + unit _ p.2.2),
+    (S.cells j hj).centre (p.1 + unit _ p.2.1 + unit _ p.2.2)}
+
+/-- The positive plaquettes `p_{μν}(y)`, `μ < ν`, of the data of the layer `Γ_j`: the plaquettes
+of `T^{(j)}` with a corner in `Ω_j` and no corner in `Ω_{j+1}` (Core, `def:regular-data`,
+l.5415). -/
+def layerPlaquettes (j : ℕ) (hj : j ≤ S.k) : Finset (Site (S.cellNum j) × Fin 4 × Fin 4) :=
+  univ.filter fun p ↦ p.2.1 < p.2.2 ∧ (∃ x ∈ plaqCornerSites j hj p, x ∈ D.Ω j) ∧
+    ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1)
+
+theorem mem_layerPlaquettes {j : ℕ} {hj : j ≤ S.k} {p : Site (S.cellNum j) × Fin 4 × Fin 4} :
+    p ∈ D.layerPlaquettes j hj ↔ p.2.1 < p.2.2 ∧ (∃ x ∈ plaqCornerSites j hj p, x ∈ D.Ω j) ∧
+      ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1) := by
+  simp [layerPlaquettes]
+
+/-- The bonds of the layer `Γ₀` are the bonds of the fine lattice with no end in `Ω₁`. -/
+theorem mem_layerBonds_zero {b : Fin 4 × Site (S.cellNum 0)} :
+    b ∈ D.layerBonds 0 (Nat.zero_le _) ↔
+      (S.cells 0 (Nat.zero_le _)).centre b.2 ∉ D.Ω 1 ∧
+        (S.cells 0 (Nat.zero_le _)).centre (b.2 + unit _ b.1) ∉ D.Ω 1 := by
+  simp [mem_layerBonds, D.Ω_zero]
+
+end DomainSeq
+
+/-! ### The cubes of a grid far from the complement of a set -/
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n] (g : CubeGrid n)
+
+open Classical in
+/-- The cubes of the grid which lie in `X` at an `ℓ^∞`-distance of at least `d` from the
+complement of `X` (in units of the fine spacing; the distance of closed unions of cells,
+`CoreLean.WilsonLoop.DistGE`). -/
+noncomputable def deepCubes (X : Finset (Site n)) (d : ℕ) : Finset g.Idx :=
+  univ.filter fun c ↦ g.sites c ⊆ X ∧ DistGE d Xᶜ (g.sites c)
+
+/-- The union of the cubes of the grid which lie in `X` at an `ℓ^∞`-distance of at least `d` from
+the complement of `X`, as a set of sites. -/
+noncomputable def deep (X : Finset (Site n)) (d : ℕ) : Finset (Site n) := g.unionSites (g.deepCubes X d)
+
+variable {g}
+
+theorem mem_deepCubes {X : Finset (Site n)} {d : ℕ} {c : g.Idx} :
+    c ∈ g.deepCubes X d ↔ g.sites c ⊆ X ∧ DistGE d Xᶜ (g.sites c) := by
+  simp [deepCubes]
+
+theorem deep_subset (X : Finset (Site n)) (d : ℕ) : g.deep X d ⊆ X := fun x hx ↦
+  (mem_deepCubes.1 (mem_unionSites.1 hx)).1 (mem_sites_cubeOf x)
+
+theorem isUnion_deep (X : Finset (Site n)) (d : ℕ) : g.IsUnion (g.deep X d) :=
+  isUnion_unionSites _
+
+/-- The union of the deep cubes has the distance `d` from the complement of the set. -/
+theorem distGE_deep (X : Finset (Site n)) (d : ℕ) : DistGE d Xᶜ (g.deep X d) :=
+  fun x hx y hy ↦ (mem_deepCubes.1 (mem_unionSites.1 hy)).2 x hx y (mem_sites_cubeOf y)
+
+theorem deep_mono {X Y : Finset (Site n)} (h : X ⊆ Y) (d : ℕ) : g.deep X d ⊆ g.deep Y d :=
+  fun x hx ↦ by
+    obtain ⟨h1, h2⟩ := mem_deepCubes.1 (mem_unionSites.1 hx)
+    exact mem_unionSites.2 (mem_deepCubes.2
+      ⟨h1.trans h, h2.mono le_rfl (compl_subset_compl.2 h) Subset.rfl⟩)
+
+end CubeGrid
+
+/-! ### The minimal sequence of a set (`def:minimal-sequence`) -/
+
+section MinimalSequence
+
+variable (S : Scales) (eMc : ℕ) (M₁ : ℕ) (X : Finset (Site S.size))
+
+/-- The domains `Ω_m(X)` of `def:minimal-sequence` for all `m`, before the truncation at the
+order: `Ω₀(X) = 𝕋`, `Ω₁(X)` the union of the cubes of `π^{M_c}_1` in `X` at the distance `M₁` from
+`Xᶜ`, and `Ω_{m+1}(X)` the union of the cubes of `π^{M_c}_{m+1}` in `Ω_m(X)` at a distance greater
+than `27 M_c L^m` from its complement (all in units of `a₀`).  Where the grid `π^{M_c}_m` does not
+fit into the torus the set is empty. -/
+noncomputable def minimalΩAux : ℕ → Finset (Site S.size)
+  | 0 => univ
+  | 1 => if h : eMc + 1 ≤ S.mT + S.k then (S.grid (eMc + 1) h).deep X M₁ else ∅
+  | m + 2 => if h : eMc + (m + 2) ≤ S.mT + S.k then
+      (S.grid (eMc + (m + 2)) h).deep (minimalΩAux (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1)
+    else ∅
+
+variable {S eMc M₁ X}
+
+theorem minimalΩAux_succ_subset (m : ℕ) :
+    minimalΩAux S eMc M₁ X (m + 1) ⊆ minimalΩAux S eMc M₁ X m := by
+  rcases m with _ | m
+  · exact subset_univ _
+  · simp only [minimalΩAux]
+    split_ifs
+    · exact CubeGrid.deep_subset _ _
+    · exact empty_subset _
+
+theorem isUnion_minimalΩAux {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
+    (S.grid (eMc + m) hm).IsUnion (minimalΩAux S eMc M₁ X m) := by
+  rcases m with _ | _ | m
+  · exact CubeGrid.isUnion_univ
+  · simp only [minimalΩAux, hm, ↓reduceDIte]
+    exact CubeGrid.isUnion_deep _ _
+  · simp only [minimalΩAux, hm, ↓reduceDIte]
+    exact CubeGrid.isUnion_deep _ _
+
+variable (S eMc M₁ X)
+
+/-- The domains of the minimal sequence of the order `n` of `X` (`def:minimal-sequence`):
+`Ω_m(X)` for `m ≤ n` and `∅` for `m > n`. -/
+noncomputable def minimalΩ (n m : ℕ) : Finset (Site S.size) := if m ≤ n then minimalΩAux S eMc M₁ X m else ∅
+
+/-- The minimal sequence of the order `n ≤ k` of a set `X` of fine sites
+(`def:minimal-sequence`): the sequence of domains `𝕋 ⊃ Ω₁(X) ⊃ ⋯ ⊃ Ω_n(X) ⊃ ∅ ⊃ ⋯` with the block
+size `M_c = L^{eMc}` and the separation `27`.  The Core takes `X` a union of cubes of
+`π^{M_c}_j`, `n ≤ j`; the definition does not need it. -/
+noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) : DomainSeq S eMc heMc 27 where
+  Ω := minimalΩ S eMc M₁ X n
+  Ω_zero := by simp [minimalΩ, minimalΩAux]
+  Ω_succ_subset j := by
+    unfold minimalΩ
+    split_ifs with h1 h2
+    · exact minimalΩAux_succ_subset j
+    · omega
+    · exact empty_subset _
+    · exact empty_subset _
+  Ω_eq_empty j hj := by
+    unfold minimalΩ
+    simp only [show ¬j ≤ n by omega, ↓reduceIte]
+  isUnion j hj := by
+    unfold minimalΩ
+    split_ifs
+    · exact isUnion_minimalΩAux _
+    · exact CubeGrid.isUnion_empty
+  sep j hj hjk := by
+    unfold minimalΩ
+    by_cases h2 : j + 1 ≤ n
+    · obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
+      have hg : eMc + (m + 2) ≤ S.mT + S.k := by omega
+      simp only [h2, show m + 1 ≤ n by omega, ↓reduceIte, minimalΩAux, hg, ↓reduceDIte]
+      exact CubeGrid.distGE_deep _ _
+    · simp only [h2, ↓reduceIte]
+      exact fun _ _ _ hy ↦ absurd hy (notMem_empty _)
+
+variable {S eMc M₁ X}
+
+theorem minimalSeq_Ω {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (m : ℕ) :
+    (minimalSeq S eMc M₁ X heMc n hn).Ω m = minimalΩ S eMc M₁ X n m := rfl
+
+/-- For `n ≥ 1`, `Ω₁(X)` is the union of the cubes of `π^{M_c}_1` which lie in `X` at the
+distance `M₁` from `Xᶜ`. -/
+theorem minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (h1 : 1 ≤ n) :
+    (minimalSeq S eMc M₁ X heMc n hn).Ω 1 =
+      (S.grid (eMc + 1) (by omega)).deep X M₁ := by
+  simp only [minimalSeq_Ω, minimalΩ, h1, ↓reduceIte, minimalΩAux,
+    show eMc + 1 ≤ S.mT + S.k by omega, ↓reduceDIte]
+
+/-- `Ω₁(X)` lies in `X`. -/
+theorem minimalSeq_Ω_one_subset {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} :
+    (minimalSeq S eMc M₁ X heMc n hn).Ω 1 ⊆ X := by
+  rcases Nat.eq_zero_or_pos n with rfl | h1
+  · simp [minimalSeq_Ω, minimalΩ]
+  · rw [minimalSeq_Ω_one h1]
+    exact CubeGrid.deep_subset _ _
+
+/-- `Ω₁(X)` has the `ℓ^∞`-distance `M₁ a₀` from the complement of `X`, so that `X` contains every
+point within `M₁ a₀` of `Ω₁(X)` (the support `X` of the minimal sequence, `def:minimal-sequence`;
+compare `def:support`). -/
+theorem distGE_minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} :
+    DistGE M₁ Xᶜ ((minimalSeq S eMc M₁ X heMc n hn).Ω 1) := by
+  rcases Nat.eq_zero_or_pos n with rfl | h1
+  · simp only [minimalSeq_Ω, minimalΩ, zero_lt_one, not_le.2, ite_false]
+    exact fun _ _ _ hy ↦ absurd hy (notMem_empty _)
+  · rw [minimalSeq_Ω_one h1]
+    exact CubeGrid.distGE_deep _ _
+
+end MinimalSequence
+
+/-! ### Supports (`def:support`) -/
+
+namespace DomainSeq
+
+variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+
+/-- A support of a sequence of domains (Core, `def:support`, l.6991), for the numbers
+`M₁ = L^{eM₁}` and `R₂` of the Core: a union `W` of cubes of `π^{M₁}_0` which contains every
+point at an `ℓ^∞`-distance of at most `R₂ M₁ a₁ = R₂ M₁ L a₀` from `Ω₁` (stated for the fine sites,
+see the implementation notes). -/
+structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) where
+  /-- The fine sites of the support. -/
+  sites : Finset (Site S.size)
+  /-- The support is a union of cubes of `π^{M₁}_0`. -/
+  isUnion : (S.grid eM₁ heM₁).IsUnion sites
+  /-- The support contains the sites within `R₂ M₁ a₁` of `Ω₁`. -/
+  mem_of_siteDist_le : ∀ x y, y ∈ D.Ω 1 → siteDist x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ sites
+
+namespace Support
+
+variable {D : DomainSeq S e he R} {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
+  (W : D.Support eM₁ heM₁ R₂)
+
+/-- A support contains the fine sites within the distance `1` of `Ω₁`, if `R₂ ≥ 1`. -/
+theorem mem_of_siteDist_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.Ω 1)
+    (hxy : siteDist x y ≤ 1) : x ∈ W.sites := by
+  refine W.mem_of_siteDist_le x y hy (hxy.trans ?_)
+  have := S.L_pos
+  have : 0 < S.L ^ eM₁ := pow_pos S.L_pos _
+  have : 1 ≤ R₂ * S.L ^ eM₁ := Nat.one_le_iff_ne_zero.2 (by positivity)
+  nlinarith
+
+/-- `Ω₁` lies in a support, if `R₂ ≥ 1`. -/
+theorem Ω_one_subset (hR₂ : 0 < R₂) : D.Ω 1 ⊆ W.sites := fun y hy ↦
+  W.mem_of_siteDist_le_one hR₂ hy (by simp [siteDist, Blocks.cd_zero])
+
+end Support
+
+end DomainSeq
+
+end WilsonLoop
+
+end CoreLean
