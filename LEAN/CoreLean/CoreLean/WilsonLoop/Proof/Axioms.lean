@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.BlockAverage
 import CoreLean.WilsonLoop.Proof.IteratedAverage
+import CoreLean.WilsonLoop.Proof.PlaquetteTest
 /-!
 # Axioms used by the proof files
 
@@ -868,3 +869,93 @@ info: 'CoreLean.WilsonLoop.expect_eq_renormPow_div' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.expect_eq_renormPow_div
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_plaqTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_plaqTest
+
+/--
+info: 'CoreLean.WilsonLoop.sum_softPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_softPiece
+
+/--
+info: 'CoreLean.WilsonLoop.ae_softPiece' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ae_softPiece
+
+/--
+info: 'CoreLean.WilsonLoop.sum_integral_softTerm_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_integral_softTerm_smul
+
+/--
+info: 'CoreLean.WilsonLoop.sum_withDensityᵥ_softTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_withDensityᵥ_softTerm
+
+/--
+info: 'CoreLean.WilsonLoop.softPiece_renorm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softPiece_renorm
+
+/--
+info: 'CoreLean.WilsonLoop.sum_plaquetteTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_plaquetteTerm
+
+/--
+info: 'CoreLean.WilsonLoop.sum_plaquetteTerm_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_plaquetteTerm_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.ae_plaquetteTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ae_plaquetteTerm
+
+/--
+info: 'CoreLean.WilsonLoop.ae_plaquetteTerm_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ae_plaquetteTerm_real
+
+/--
+info: 'CoreLean.WilsonLoop.sum_numerator_plaquette' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_numerator_plaquette
+
+/--
+info: 'CoreLean.WilsonLoop.sum_bareComplexMeasure_plaquette' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_bareComplexMeasure_plaquette
+
+/--
+info: 'CoreLean.WilsonLoop.sum_renorm_plaquetteTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_renorm_plaquetteTerm
+
+/--
+info: 'CoreLean.WilsonLoop.sum_renorm_plaquetteTerm_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_renorm_plaquetteTerm_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.sum_renormComplex_plaquette_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_renormComplex_plaquette_apply_univ
