@@ -29,7 +29,7 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {ι : Type*} [Fintype ι]
 
 /-- The closed interval of `ℝ^d` parallel to the axis `μ` on which the other coordinates are
 those of `o + a x`, `x ∈ ℤ^d`, and the coordinate `μ` runs from `o_μ + a s` to `o_μ + a t`.  Its
@@ -37,7 +37,6 @@ end points lie in `o + a ℤ^d`. -/
 def axisInterval (o : ι → ℝ) (a : ℕ) (x : ι → ℤ) (μ : ι) (s t : ℤ) : Set (ι → ℝ) :=
   {y | (∀ i, i ≠ μ → y i = o i + a * x i) ∧ o μ + (a : ℝ) * s ≤ y μ ∧ y μ ≤ o μ + a * t}
 
-omit [DecidableEq ι] in
 /-- A coordinate in which two points differ by at least `a` gives the `ℓ^∞`-distance at least
 `a`. -/
 theorem le_dist_of_le_sub {a : ℝ} {y z : ι → ℝ} (i : ι) (h : a ≤ y i - z i ∨ a ≤ z i - y i) :
@@ -64,6 +63,7 @@ theorem exists_lattice_point_or_le_dist (o : ι → ℝ) (a : ℕ) {x x' : ι �
     (∃ p : ι → ℤ, (fun i ↦ o i + (a : ℝ) * p i) ∈ axisInterval o a x μ s t ∧
         (fun i ↦ o i + (a : ℝ) * p i) ∈ axisInterval o a x' ν s' t') ∨
       (a : ℝ) ≤ dist y z := by
+  classical
   obtain ⟨hy1, hy2, hy3⟩ := hy
   obtain ⟨hz1, hz2, hz3⟩ := hz
   have ha : (0 : ℝ) ≤ a := a.cast_nonneg
