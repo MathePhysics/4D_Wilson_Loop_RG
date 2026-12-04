@@ -30,11 +30,12 @@ is the counterpart for gauge fields.
   identity, and transports compose.
 * `CoreLean.Config.cast_apply`: the value of a transported configuration at a site is its value
   at the transported site.
-* `CoreLean.Site.sum_cast`, `CoreLean.Site.forall_cast`, `CoreLean.Site.image_cast`: sums,
-  statements and images over the sites along an equality of sizes.
-* `CoreLean.Config.cast_gauge`, `CoreLean.plaq_cast`, `CoreLean.actionTerm_cast`: the transport
-  commutes with the gauge transformations and preserves the plaquettes and the terms of the
-  action.
+* `CoreLean.Site.sum_cast`, `CoreLean.Site.forall_cast`, `CoreLean.Site.image_cast`,
+  `CoreLean.Site.range_cast`: sums, statements, images and the range over the sites along an
+  equality of sizes.
+* `CoreLean.Config.cast_gauge`, `CoreLean.plaq_cast`, `CoreLean.actionTerm_cast`,
+  `CoreLean.action_cast`: the transport commutes with the gauge transformations and preserves
+  the plaquettes, the terms of the action and the action.
 -/
 
 namespace CoreLean
@@ -148,6 +149,19 @@ theorem cast_mem_image_cast {h : n = n'} {A : Set (Site n)} {x : Site n} :
     x.cast h ∈ cast h '' A ↔ x ∈ A :=
   (cast_injective h).mem_set_image
 
+/-- The transport of sites is onto. -/
+theorem cast_surjective (h : n = n') : Function.Surjective (cast h) :=
+  fun y ↦ ⟨y.cast h.symm, cast_cast_symm h y⟩
+
+/-- Every site is a transported site. -/
+@[simp]
+theorem range_cast (h : n = n') : Set.range (cast h) = Set.univ :=
+  (cast_surjective h).range_eq
+
+/-- The transport of all the sites is all the sites. -/
+theorem image_cast_univ (h : n = n') : cast h '' (Set.univ : Set (Site n)) = Set.univ := by
+  rw [Set.image_univ, range_cast]
+
 end Site
 
 /-! ### Configurations along an equality of sizes -/
@@ -214,6 +228,12 @@ theorem actionTerm_cast (h : n = n') (U : Config N n) (μ ν : Fin 4) (x : Site 
     actionTerm (U.cast h) μ ν (x.cast h) = actionTerm U μ ν x := by
   subst h
   rfl
+
+/-- The action of a transported configuration is the action of the configuration. -/
+@[simp]
+theorem action_cast [NeZero n] [NeZero n'] (h : n = n') (U : Config N n) :
+    action (U.cast h) = action U := by
+  simp only [action, Site.sum_cast h, actionTerm_cast]
 
 end Plaquettes
 

@@ -64,8 +64,10 @@ Upstream states the same problem on its retained layer: `CoreLean.RetainedVariat
 identified with upstream's supported problem (`RetainedSupportRestriction.lean`):
 `regularFields ↔ SupportedRegularField` in `Core/SupportedConfigBridge.lean`,
 `fieldsWithData ↔ SupportedDataFibre` and `IsMinimal ↔ SupportedMinimalField` in
-`Core/SupportedFibreBridge.lean`.  The bridges on the torus (`IsRegularData ↔ RegularData`, …)
-are still to be written.  Their gauge covariance is `Core/VariationalCovariance.lean`.
+`Core/SupportedFibreBridge.lean`.  On the torus `W = univ` they are upstream's torus problem
+(`Core/TorusProblemBridge.lean`, which also pulls upstream's `lem:support` back to our notions);
+the bridge `IsRegularData ↔ RegularData` on the torus is still to be written.  Their gauge
+covariance is `Core/VariationalCovariance.lean`.
 
 ## References
 

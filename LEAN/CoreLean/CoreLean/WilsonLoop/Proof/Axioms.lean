@@ -83,6 +83,7 @@ import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
+import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
 /-!
 # Axioms used by the proof files
@@ -2910,8 +2911,6 @@ info: 'CoreLean.WilsonLoop.blockPair_cast_iff' depends on axioms: [propext, Quot
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.blockPair_cast_iff
 
-
-
 /--
 info: 'CoreLean.WilsonLoop.avgG_scaleSite_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -3675,3 +3674,155 @@ info: 'CoreLean.WilsonLoop.monotone_regularFields' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.monotone_regularFields
+
+/--
+info: 'CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_univ
+
+/--
+info: 'CoreLean.RetainedVariational.restrictSupport_supportedConfigValue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.restrictSupport_supportedConfigValue
+
+/--
+info: 'CoreLean.RetainedVariational.restrictSupport_univ_mem_supportedDataFibre_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.restrictSupport_univ_mem_supportedDataFibre_iff
+
+/--
+info: 'CoreLean.RetainedVariational.supportAction_restrictSupport_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportAction_restrictSupport_univ
+
+/--
+info: 'CoreLean.RetainedVariational.supportedRegularField_restrictSupport_univ_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedRegularField_restrictSupport_univ_iff
+
+/--
+info: 'CoreLean.RetainedVariational.supportedMinimalField_restrictSupport_univ_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedMinimalField_restrictSupport_univ_iff
+
+/--
+info: 'CoreLean.RetainedVariational.supportedCriticalField_restrictSupport_univ_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedCriticalField_restrictSupport_univ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.supportCollar_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.supportCollar_univ
+
+/--
+info: 'CoreLean.WilsonLoop.restrict_univ_mem_constraintSet_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.restrict_univ_mem_constraintSet_iff
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_restrict_univ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_restrict_univ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.isCritical_restrict_univ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCritical_restrict_univ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.bijOn_restrict_constraintSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bijOn_restrict_constraintSet
+
+/--
+info: 'CoreLean.WilsonLoop.action_sub_action_restrict_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.action_sub_action_restrict_eq
+
+/--
+info: 'CoreLean.Site.range_cast' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.range_cast
+
+/--
+info: 'CoreLean.Site.image_cast_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.image_cast_univ
+
+/--
+info: 'CoreLean.action_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.action_cast
+
+/--
+info: 'CoreLean.RetainedVariational.retainedLayerBonds_range_ef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.retainedLayerBonds_range_ef
+
+/--
+info: 'CoreLean.RetainedVariational.retainedLayerBonds_ef_image_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.retainedLayerBonds_ef_image_univ
+
+/--
+info: 'CoreLean.WilsonLoop.restrict_mem_constraintSet_of_restrict_univ_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.restrict_mem_constraintSet_of_restrict_univ_mem
+
+/--
+info: 'CoreLean.WilsonLoop.isCritical_restrict_univ_iff_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCritical_restrict_univ_iff_restrict
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_restrict_univ_iff_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_restrict_univ_iff_restrict
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal
