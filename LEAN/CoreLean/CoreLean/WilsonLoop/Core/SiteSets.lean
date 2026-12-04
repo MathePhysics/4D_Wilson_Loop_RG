@@ -146,6 +146,14 @@ theorem inner_unionSites (Y : Finset g.Idx) : g.inner (g.unionSites Y) = Y := by
   ext c
   rw [mem_inner, ← unionSites_singleton, unionSites_subset_unionSites, singleton_subset_iff]
 
+/-- A site lies in a union of cubes iff the centre of its cube does. -/
+theorem IsUnion.mem_iff_centre (h : g.IsUnion X) (x : Site n) :
+    x ∈ X ↔ g.centre (g.cubeOf x) ∈ X := by
+  refine ⟨fun hx => h x hx (centre_mem_sites _), fun hc => ?_⟩
+  have := h _ hc
+  rw [cubeOf_centre] at this
+  exact this (mem_sites_cubeOf x)
+
 theorem isUnion_univ : g.IsUnion univ := fun _ _ _ _ => mem_univ _
 
 theorem isUnion_empty : g.IsUnion ∅ := fun _ hx => absurd hx (notMem_empty _)

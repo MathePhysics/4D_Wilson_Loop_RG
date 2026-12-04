@@ -34,8 +34,9 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 
 * `CoreLean.WilsonLoop.Scales`, `CoreLean.WilsonLoop.Scales.grid`.
 * `CoreLean.WilsonLoop.CubeSystem`: the cube part of a system of parameters.
-* `CoreLean.WilsonLoop.CubeSystem.pi`, `.r`, `.s`, `.m`, `.cells`: the grids `π_j`, `𝗋_j`,
-  `𝗌_j`, `𝗆_j`, `π^1_j`.
+* `CoreLean.WilsonLoop.Scales.cells`: the grid `π^1_j` of the cells of `T^{(j)}`.
+* `CoreLean.WilsonLoop.CubeSystem.pi`, `.r`, `.s`, `.m`: the grids `π_j`, `𝗋_j`, `𝗌_j`,
+  `𝗆_j`.
 
 ## Implementation notes
 
@@ -95,6 +96,13 @@ theorem grid_side (e : ℕ) (he : e ≤ S.mT + S.k) : (S.grid e he).side = S.L ^
 theorem grid_side_dvd {e e' : ℕ} (he : e ≤ S.mT + S.k) (he' : e' ≤ S.mT + S.k) (h : e ≤ e') :
     (S.grid e he).side ∣ (S.grid e' he').side :=
   pow_dvd_pow _ h
+
+variable (S)
+
+/-- The grid `π^1_j` of the cells `Δ_j(y)`, `y ∈ T^{(j)}` (Core, `def:lattices`(iii)); its cubes
+are indexed by the points of `T^{(j)}`, the centre of the cube of `y` being `y`, and the sites of
+the cube of `y` form the block `B^j(y)`. -/
+def cells (j : ℕ) (hj : j ≤ S.k) : CubeGrid S.size := S.grid j (by omega)
 
 end Scales
 
@@ -156,11 +164,6 @@ def s (j : ℕ) (hj : j ≤ C.k) : CubeGrid C.size :=
 /-- The grid `𝗆_j = π^{M₂ R_j}_j` (Core, `def:parameters`(i)). -/
 def m (j : ℕ) (hj : j ≤ C.k) : CubeGrid C.size :=
   C.grid (C.eM₂ + C.eR j + j) (by have := C.fits j hj; have := C.eM₂_add_two_le; omega)
-
-/-- The grid `π^1_j` of the cells `Δ_j(y)`, `y ∈ T^{(j)}` (Core, `def:lattices`(iii)); its cubes
-are indexed by the points of `T^{(j)}`, and the sites of the cube of `y` are the block
-`B^j(y)`. -/
-def cells (j : ℕ) (hj : j ≤ C.k) : CubeGrid C.size := C.grid j (by omega)
 
 variable {C}
 
