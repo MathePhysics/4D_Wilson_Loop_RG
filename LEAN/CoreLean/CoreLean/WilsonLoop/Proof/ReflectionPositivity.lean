@@ -406,24 +406,24 @@ theorem expect_mul_conj_pullback (hn : n = 2 * m) (β : ℝ) {F : GField G n →
   -- the field as a function on the set of the positive bonds
   set e := MeasurableEquiv.curry (Fin 4) (Site n) G.carrier with he
   have hc : MeasurePreserving e (Measure.pi fun _ ↦ haar G) (haarField G n) :=
-    measurePreserving_curry (haar G)
+    measurePreserving_curry fun _ _ ↦ haar G
   have hΘ : MeasurePreserving (fun W ↦ e.symm (θ.pullback (e W))) (Measure.pi fun _ ↦ haar G)
       (Measure.pi fun _ ↦ haar G) :=
     hc.symm.comp ((θ.measurePreserving_pullback (G := G)).comp hc)
-  have key := integral_mul_conj_comp_eq (haar G) (OnPositive μ a m) (OnPlane μ a m)
-    (fun j ↦ not_onPlane_of_onPositive μ a m) hΘ
+  have key := integral_mul_conj_comp_eq (haar G) {j | OnPositive μ a m j} {j | OnPlane μ a m j}
+    (Set.disjoint_left.2 fun _ ↦ not_onPlane_of_onPositive μ a m) hΘ
     (fun W j hj ↦ pullback_apply_of_onPlane hn (e W) hj)
     (fun V W h j hj ↦ pullback_apply_congr_of_onPositive hn (fun ν x ↦ h (ν, x)) hj)
     (hfm.comp e.measurable) (fun W ↦ hfC (e W))
     (fun V W h ↦ hfdep _ _ fun ν x ↦ h (ν, x))
   have hnum : ∫ V, (Real.exp (-β * (action V.toConfig).re) : ℂ) *
       (F V * conj (F (θ.pullback V))) ∂haarField G n =
-      ((∫ W, ‖planeMean (haar G) (OnPlane μ a m) (f ∘ e) W‖ ^ 2
+      ((∫ W, ‖planeMean (haar G) {j | OnPlane μ a m j} (f ∘ e) W‖ ^ 2
         ∂(Measure.pi fun _ ↦ haar G) : ℝ) : ℂ) := by
     simp only [hint]
     rw [← hc.integral_comp' (fun V ↦ f V * conj (f (θ.pullback V)))]
     simpa using key
-  refine ⟨(∫ W, ‖planeMean (haar G) (OnPlane μ a m) (f ∘ e) W‖ ^ 2
+  refine ⟨(∫ W, ‖planeMean (haar G) {j | OnPlane μ a m j} (f ∘ e) W‖ ^ 2
       ∂(Measure.pi fun _ ↦ haar G)) / partitionFunction G n β,
     div_nonneg (integral_nonneg fun W ↦ sq_nonneg _) (partitionFunction_pos G β).le, ?_⟩
   unfold expect

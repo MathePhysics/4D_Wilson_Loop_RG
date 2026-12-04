@@ -1863,6 +1863,106 @@ info: 'CoreLean.WilsonLoop.Cubes.near_iff'' depends on axioms: [propext, Classic
 #print axioms CoreLean.WilsonLoop.Cubes.near_iff'
 
 /--
+info: 'MeasureTheory.Measure.isMulInvariant_eq_of_measure_univ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.isMulInvariant_eq_of_measure_univ_eq
+
+/--
+info: 'MeasureTheory.Measure.compactSpace_of_isMulLeftInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.compactSpace_of_isMulLeftInvariant
+
+/--
+info: 'MeasureTheory.Measure.IsHaarMeasure.isMulRightInvariant_of_compactSpace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.IsHaarMeasure.isMulRightInvariant_of_compactSpace
+
+/--
+info: 'MeasureTheory.Measure.IsHaarMeasure.isInvInvariant_of_compactSpace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.IsHaarMeasure.isInvInvariant_of_compactSpace
+
+/--
+info: 'MeasureTheory.Measure.IsHaarMeasure.isMulRightInvariant_of_isFiniteMeasure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.IsHaarMeasure.isMulRightInvariant_of_isFiniteMeasure
+
+/--
+info: 'MeasureTheory.Measure.IsHaarMeasure.isInvInvariant_of_isFiniteMeasure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.IsHaarMeasure.isInvInvariant_of_isFiniteMeasure
+
+/--
+info: 'Units.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.instSecondCountableTopology
+
+/--
+info: 'MulOpposite.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MulOpposite.instSecondCountableTopology
+
+/--
+info: 'Matrix.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.instSecondCountableTopology
+
+/--
+info: 'MeasureTheory.measurePreserving_curry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_curry
+
+/--
+info: 'MeasureTheory.measurePreserving_piCurry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_piCurry
+
+/--
+info: 'Measurable.set_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Measurable.set_piecewise
+
+/--
+info: 'MeasurableEquiv.coe_piCongrLeft_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasurableEquiv.coe_piCongrLeft_symm
+
+/--
+info: 'MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable
+
+/--
+info: 'MeasureTheory.integral_mul_conj_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.integral_mul_conj_comp_eq
+
+/--
 info: 'CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -1993,3 +2093,27 @@ info: 'CoreLean.Blocks.cen_eq_self_iff' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms CoreLean.Blocks.cen_eq_self_iff
+
+/--
+info: 'MeasureTheory.measurePreserving_prodMk_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_prodMk_piecewise
+
+/--
+info: 'MeasureTheory.measurePreserving_prodMk_piecewise_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_prodMk_piecewise_self
+
+/--
+info: 'measurable_set_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurable_set_piecewise
+
+/--
+info: 'Subtype.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Subtype.instSecondCountableTopology

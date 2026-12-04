@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
 /-!
 # The lattice theory is invariant under the symmetries of the lattice
@@ -27,17 +28,6 @@ function `F` of the gauge field, `𝔼[F ∘ h] = 𝔼[F]`.
 open MeasureTheory
 
 noncomputable section
-
-namespace MeasureTheory
-
-/-- Reindexing the coordinates of a product of copies of one measure preserves the product
-measure. -/
-theorem measurePreserving_comp_equiv {ι ι' α : Type*} [Fintype ι] [Fintype ι']
-    [MeasurableSpace α] (μ : Measure α) [SigmaFinite μ] (e : ι ≃ ι') :
-    MeasurePreserving (fun f : ι' → α ↦ f ∘ e) (Measure.pi fun _ ↦ μ) (Measure.pi fun _ ↦ μ) :=
-  (measurePreserving_piCongrLeft (fun _ : ι' ↦ μ) e).symm
-
-end MeasureTheory
 
 namespace CoreLean
 
@@ -185,16 +175,17 @@ theorem measurePreserving_pullback :
       (Measure.pi fun _ ↦ haar G) := by
     intro μ
     by_cases hs : h.sign μ
-    · simpa [Φ, hs, Function.comp_def] using measurePreserving_comp_equiv (haar G) h.siteEquiv
-    · have h1 := measurePreserving_comp_equiv (haar G)
-        (h.siteEquiv.trans (Equiv.subRight (unit n (h.perm μ))))
+    · simpa [Φ, hs, Function.comp_def] using
+        (measurePreserving_piCongrLeft (fun _ ↦ haar G) h.siteEquiv).symm
+    · have h1 := (measurePreserving_piCongrLeft (fun _ ↦ haar G)
+        (h.siteEquiv.trans (Equiv.subRight (unit n (h.perm μ))))).symm
       have h2 : MeasurePreserving (fun (W : Site n → G.carrier) x ↦ (W x)⁻¹)
           (Measure.pi fun _ ↦ haar G) (Measure.pi fun _ ↦ haar G) :=
         measurePreserving_pi _ _ fun _ ↦ Measure.measurePreserving_inv (haar G)
       simpa [Φ, hs, Function.comp_def] using h2.comp h1
   have h1 : MeasurePreserving (fun (V : GField G n) μ ↦ V (h.perm μ)) (haarField G n)
       (haarField G n) :=
-    measurePreserving_comp_equiv (Measure.pi fun _ : Site n ↦ haar G) h.perm
+    (measurePreserving_piCongrLeft (fun _ ↦ Measure.pi fun _ : Site n ↦ haar G) h.perm).symm
   have h2 : MeasurePreserving (fun (V : GField G n) μ ↦ Φ μ (V μ)) (haarField G n)
       (haarField G n) :=
     measurePreserving_pi _ _ hΦ
