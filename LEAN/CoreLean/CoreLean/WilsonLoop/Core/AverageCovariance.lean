@@ -220,7 +220,101 @@ theorem avgLoopsIn_gauge (V : GField G (L * n)) (u : Site (L * n) → G.carrier)
   rw [GField.toConfig_gauge]
   exact Config.avgLoopsIn_gauge r L _ _ fun z ↦ (u z).2
 
+/-! ### The iterated average -/
+
+section Iterate
+
+variable [NeZero L]
+
+/-- The inclusion `y ↦ L^k y` of a lattice in the lattice `k` steps finer: a site is identified
+with the fine site at the centre of its block of order `k`. -/
+def coarseIncl : (k : ℕ) → Site n → Site (fineSize L n k)
+  | 0 => id
+  | k + 1 => fun y ↦ scaleSite L (coarseIncl k y)
+
+omit [NeZero (L * n)] [NeZero L] in
+/-- `coarseIncl L k y = L^k y`, coordinate by coordinate. -/
+theorem coarseIncl_apply (k : ℕ) (y : Site n) (μ : Fin 4) :
+    coarseIncl L k y μ = ((L ^ k * (y μ).val : ℕ) : ZMod (fineSize L n k)) := by
+  induction k with
+  | zero =>
+    rw [pow_zero, one_mul]
+    exact (ZMod.natCast_zmod_val (y μ)).symm
+  | succ k ih =>
+    change ((L * (coarseIncl L k y μ).val : ℕ) : ZMod (L * fineSize L n k)) =
+      ((L ^ (k + 1) * (y μ).val : ℕ) : ZMod (L * fineSize L n k))
+    rw [ih, ZMod.val_natCast, ← Nat.mul_mod_mul_left, ZMod.natCast_mod, pow_succ,
+      mul_comm (L ^ k) L, mul_assoc]
+
+omit [NeZero (L * n)] in
+/-- **`lem:average`(iii) iterated**: `M^k(V^u) = M^k(V)^{u ∘ L^k}`. -/
+theorem averagePow_gauge (k : ℕ) (V : GField G (fineSize L n k))
+    (u : Site (fineSize L n k) → G.carrier) :
+    averagePow G hr L k (V.gauge u) = (averagePow G hr L k V).gauge (u ∘ coarseIncl L k) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [averagePow_succ, averagePow_succ]
+    exact (congrArg (averagePow G hr L k)
+      (blockAverage_gauge G hr L (n := fineSize L n k) V u)).trans (ih _ _)
+
+omit [NeZero (L * n)] in
+/-- The domain `𝒪` of the iterated average is gauge invariant. -/
+theorem gauge_mem_avgDomain_iff (k : ℕ) (V : GField G (fineSize L n k))
+    (u : Site (fineSize L n k) → G.carrier) :
+    V.gauge u ∈ avgDomain hr L k ↔ V ∈ avgDomain hr L k := by
+  induction k with
+  | zero => exact Iff.rfl
+  | succ k ih =>
+    exact and_congr (avgLoopsIn_gauge G L (n := fineSize L n k) V u)
+      ((congrArg (· ∈ avgDomain hr L k)
+        (blockAverage_gauge G hr L (n := fineSize L n k) V u)).to_iff.trans (ih _ _))
+
+end Iterate
+
 end WilsonLoop
+
+namespace WilsonLoop
+
+/-! ### The averages from the fine lattice -/
+
+namespace GField
+
+variable {G : GaugeGroup N} {n n' : ℕ} [NeZero n]
+
+/-- Transporting a gauge transform along an equality of sizes. -/
+theorem cast_gauge (h : n = n') (V : GField G n) (u : Site n → G.carrier) :
+    (V.gauge u).cast h = (V.cast h).gauge fun x ↦ u fun μ ↦ ((x μ).val : ZMod n) := by
+  subst h
+  refine congrArg V.gauge (funext fun x ↦ congrArg u (funext fun μ ↦ ?_))
+  exact (ZMod.natCast_zmod_val (x μ)).symm
+
+end GField
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
+
+/-- **`lem:average`(iii) for the averages of the fine lattice**: `M^j(V^u) = M^j(V)^{u_j}`, where
+`u_j(y) = u(y)` at the centre `y ∈ T^{(j)}` of the cell `Δ_j(y)`. -/
+theorem fieldAverage_gauge (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size)
+    (u : Site S.size → G.carrier) :
+    fieldAverage S hr j hj (V.gauge u) =
+      (fieldAverage S hr j hj V).gauge fun y ↦ u ((S.cells j hj).centre y) := by
+  unfold fieldAverage
+  rw [GField.cast_gauge, averagePow_gauge]
+  refine congrArg _ (funext fun y ↦ congrArg u (funext fun μ ↦ ?_))
+  change ((coarseIncl S.L j y μ).val : ZMod S.size) = ((S.L ^ j * (y μ).val : ℕ) : ZMod S.size)
+  rw [coarseIncl_apply, ZMod.val_natCast, ← S.fineSize_cellNum (by omega), ZMod.natCast_mod]
+
+/-- The domain `𝒪` of the averages of all orders is gauge invariant. -/
+theorem gauge_mem_fineAvgDomain_iff (V : GField G S.size) (u : Site S.size → G.carrier) :
+    V.gauge u ∈ fineAvgDomain S hr ↔ V ∈ fineAvgDomain S hr := by
+  unfold fineAvgDomain
+  refine forall_congr' fun j ↦ forall_congr' fun hj ↦ ?_
+  rw [GField.cast_gauge]
+  exact gauge_mem_avgDomain_iff G hr S.L j _ _
+
+end WilsonLoop
+
 
 
 end CoreLean
