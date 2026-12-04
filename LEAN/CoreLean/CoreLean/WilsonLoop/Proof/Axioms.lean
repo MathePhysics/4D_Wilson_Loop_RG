@@ -37,6 +37,11 @@ import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.BlockAverage
 import CoreLean.WilsonLoop.Proof.IteratedAverage
+import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+import CoreLean.WilsonLoop.Proof.SmallLoops
+import CoreLean.WilsonLoop.Proof.SquareProperties
+import CoreLean.WilsonLoop.Proof.LoopDistance
+import CoreLean.WilsonLoop.Proof.SmallCubes
 /-!
 # Axioms used by the proof files
 
@@ -868,3 +873,111 @@ info: 'CoreLean.WilsonLoop.expect_eq_renormPow_div' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.expect_eq_renormPow_div
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.IsSegment.mod_eq_of_shares_two_corners' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.IsSegment.mod_eq_of_shares_two_corners
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.disjoint_of_mem_unfoldingSegments' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.disjoint_of_mem_unfoldingSegments
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_le_sub_shortestSegment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_le_sub_shortestSegment
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_le_div_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_le_div_three
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.LiftChordArcLE.two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.LiftChordArcLE.two_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_iff_liftChordArcLE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_iff_liftChordArcLE
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.torusDist_point_eq_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.torusDist_point_eq_dist
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_eq_liftSeparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_eq_liftSeparation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max_cornerIsolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max_cornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.card_cornerIndices_le_div_cornerIsolation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.card_cornerIndices_le_div_cornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_sites_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_sites_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_dist_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_dist_of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.card_sites_le_of_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.card_sites_le_of_dist_le
