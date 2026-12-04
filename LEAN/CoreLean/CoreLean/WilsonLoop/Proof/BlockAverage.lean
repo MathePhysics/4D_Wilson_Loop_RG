@@ -1,6 +1,7 @@
 import CoreLean.AverageCanonical
 import CoreLean.ChartLocal
 import CoreLean.WilsonLoop.Proof.Expectation
+import CoreLean.WilsonLoop.Lattice.GFieldCast
 import Mathlib.MeasureTheory.Measure.Complex
 import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
@@ -58,6 +59,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
   to the continuous map `U ↦ U([c])` off it.
 * `CoreLean.Config.blockAverage_eq_avgG_chart`: on that set the average is the one formed with
   the chart, which the estimates of `CoreLean` concern.
+* `CoreLean.WilsonLoop.blockAverage_cast`: the average commutes with the transport
+  `CoreLean.WilsonLoop.GField.cast` along an equality of sizes.
 * `CoreLean.WilsonLoop.renorm_apply_univ`, `CoreLean.WilsonLoop.renormComplex_apply_univ`:
   `T` preserves the total mass.
 * `CoreLean.WilsonLoop.integral_renorm`: `∫ F d(Tϱ) = ∫ F(M(U)) dϱ(U)`.
@@ -487,6 +490,25 @@ theorem expect_eq_renormComplex_div_renorm [NeZero (L * n)] (β : ℝ)
   rw [renormComplex_apply_univ, renorm_apply_univ, bareComplexMeasure_apply_univ G _ β hf,
     bareMeasure_apply_univ, ENNReal.toReal_ofReal (partitionFunction_pos G β).le,
     expect_eq_numerator_div]
+
+end WilsonLoop
+
+namespace WilsonLoop
+
+/-! ### Transport along an equality of sizes -/
+
+section Cast
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ)
+  [NeZero L]
+
+/-- The average commutes with the transport along an equality of sizes. -/
+theorem blockAverage_cast {p p' : ℕ} [NeZero p] [NeZero p'] (h : p = p') (V : GField G (L * p)) :
+    blockAverage G hr L (V.cast (congrArg (L * ·) h)) = (blockAverage G hr L V).cast h := by
+  subst h
+  rfl
+
+end Cast
 
 end WilsonLoop
 

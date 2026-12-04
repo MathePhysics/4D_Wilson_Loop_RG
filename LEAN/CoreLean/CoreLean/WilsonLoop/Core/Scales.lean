@@ -84,6 +84,8 @@ def size : ℕ := 2 * S.L ^ (S.mT + S.k)
 
 theorem L_pos : 0 < S.L := S.odd_L.pos
 
+instance instNeZeroNatL : NeZero S.L := ⟨S.L_pos.ne'⟩
+
 instance : NeZero S.size := ⟨by unfold size; have := S.L_pos; positivity⟩
 
 /-- The grid of the cubes of side `L^e` (in units of `a₀`), `e ≤ m_𝕋 + k`: the grid `π^M_j` of

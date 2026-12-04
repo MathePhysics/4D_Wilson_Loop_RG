@@ -28,6 +28,10 @@ the two images at every step ([WL] `eq:two-integrals`, `eq:numerator-integral`).
 * `CoreLean.WilsonLoop.renormPow_apply_univ`: `T^k` preserves the total mass.
 * `CoreLean.WilsonLoop.expect_eq_renormPow_div`: `𝔼_K[f] = (T^k N₀)(𝕋) / (T^k ϱ₀)(𝕋)` for every
   `k`.
+* `CoreLean.WilsonLoop.averagePow_succ'`: `M^{k+1} = M ∘ M^k`, the last step of the iterate
+  being a block average (`CoreLean.WilsonLoop.averagePow_succ` peels off the first step).
+* `CoreLean.WilsonLoop.averagePow_cast`: `M^k` commutes with the transport
+  `CoreLean.WilsonLoop.GField.cast` along an equality of sizes.
 
 ## Implementation notes
 
@@ -131,6 +135,46 @@ theorem expect_eq_renormPow_div (k : ℕ) (β : ℝ) {f : GField G (fineSize L n
   rw [renormPowComplex_apply_univ, renormPow_apply_univ, bareComplexMeasure_apply_univ G _ β hf,
     bareMeasure_apply_univ, ENNReal.toReal_ofReal (partitionFunction_pos G β).le,
     expect_eq_numerator_div]
+
+end WilsonLoop
+
+namespace WilsonLoop
+
+variable {N : ℕ}
+
+/-! ### Transport along an equality of sizes and the last step -/
+
+section Succ
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ)
+  [NeZero L]
+
+/-- The iterated average commutes with the transport along an equality of sizes. -/
+theorem averagePow_cast {m m' : ℕ} [NeZero m] [NeZero m'] (h : m = m') (k : ℕ)
+    (V : GField G (fineSize L m k)) :
+    averagePow G hr L k (V.cast (congrArg (fineSize L · k) h)) =
+      (averagePow G hr L k V).cast h := by
+  subst h
+  rfl
+
+omit [NeZero L] in
+/-- The lattice `k + 1` steps finer than the lattice with `n` sites per side is the lattice `k`
+steps finer than the lattice with `L n` sites per side. -/
+theorem fineSize_succ_eq (n k : ℕ) : fineSize L n (k + 1) = fineSize L (L * n) k := by
+  rw [fineSize_eq, fineSize_eq, pow_succ, mul_assoc]
+
+/-- **`M^{k+1} = M ∘ M^k`**: the last step of the iterated average is a block average. -/
+theorem averagePow_succ' {n : ℕ} [NeZero n] (k : ℕ) (V : GField G (fineSize L n (k + 1))) :
+    averagePow G hr L (k + 1) V =
+      blockAverage G hr L (averagePow G hr L (n := L * n) k (V.cast (fineSize_succ_eq L n k))) := by
+  induction k generalizing n with
+  | zero => rfl
+  | succ k ih =>
+    rw [averagePow_succ, ih, averagePow_succ]
+    congr 2
+    exact (blockAverage_cast hr L (fineSize_succ_eq L n k) V).symm
+
+end Succ
 
 end WilsonLoop
 

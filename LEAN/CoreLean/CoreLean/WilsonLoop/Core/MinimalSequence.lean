@@ -58,6 +58,10 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
   every support (the first sentence of the remark after `def:support`, l.7002).
+* `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
+  no bonds when `Ω_{j+1} = ∅`.
+* `CoreLean.WilsonLoop.Scales.two_mul_L_add_two_le`: the lattices `T^{(i)}`, `i ≤ k`, have at
+  least two points per side.
 
 ## Implementation notes
 
@@ -187,6 +191,15 @@ theorem dinf_centre_le_of_mem_bondCells {i : ℕ} {hi : i ≤ S.k}
     · simp [cd_zero]
   exact key _ _ (mem_bondCells.1 hx) hy
 
+/-- The lattices `T^{(i)}`, `i ≤ k`, have at least two points per side: `2L + 2 ≤ L ℓ_𝕋/a_i`. -/
+theorem two_mul_L_add_two_le {i : ℕ} (hi : i ≤ S.k) :
+    2 * S.L + 2 ≤ S.L * S.cellNum i := by
+  have hp : S.L ≤ S.L ^ (S.mT + S.k - i) :=
+    Nat.le_self_pow (by have := S.one_le_mT; omega) _
+  have h3 := S.three_le_L
+  unfold Scales.cellNum
+  nlinarith
+
 end Scales
 
 
@@ -267,6 +280,16 @@ theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi :
     calc 2 * S.L ^ (m + 1) = 2 * S.L * S.L ^ m := by ring
       _ ≤ R * S.L ^ e * S.L ^ m := Nat.mul_le_mul_right _ hRM
   omega
+
+variable {D} in
+/-- A bond of a layer of order `i > j` does not exist when `Ω_{j+1} = ∅`. -/
+theorem notMem_layerBonds_of_lt {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) {i : ℕ}
+    (hi : i ≤ S.k) (hji : j < i) (b : Fin 4 × Site (S.cellNum i)) : b ∉ D.layerBonds i hi :=
+  fun hb ↦ by
+    have hsub : D.Ω i ⊆ ∅ := hΩ ▸ D.Ω_anti hji
+    rcases (D.mem_layerBonds.1 hb).1 with h | h
+    · exact Finset.notMem_empty _ (hsub h)
+    · exact Finset.notMem_empty _ (hsub h)
 
 end DomainSeq
 

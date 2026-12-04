@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.AverageCovariance
+import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.BlockHolonomiesII
 
 /-!

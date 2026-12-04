@@ -53,6 +53,11 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.AverageCovariance
+import CoreLean.WilsonLoop.Core.VariationalCovariance
+import CoreLean.WilsonLoop.Core.BlockAverageLocality
+import CoreLean.WilsonLoop.Core.FieldAverageDomain
+import CoreLean.WilsonLoop.Core.Variational
+import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
@@ -69,6 +74,8 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.Lattice.GField
+import CoreLean.WilsonLoop.Lattice.GFieldCast
+import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
 /-!

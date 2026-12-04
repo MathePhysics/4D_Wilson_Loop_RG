@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.Variational
+import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.CubeUnion
 
 /-!

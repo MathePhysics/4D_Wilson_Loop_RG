@@ -66,6 +66,11 @@ at all scales are grids of this kind on the same fine lattice.
   centres are the points of `T^{(j)}` (`CoreLean.Blocks.InLat`).
 * `CoreLean.WilsonLoop.cd_sub_blockCtr_le_iff`: the one-dimensional fact behind all of this,
   `|v - s w| ≤ (s - 1) / 2 + s r ↔ |blockIdx v - w| ≤ r`.
+* `CoreLean.WilsonLoop.blockIdx_add_one`, `CoreLean.WilsonLoop.CubeGrid.cubeOf_add_unit`: the
+  cube of the neighbour `x + e_μ` of a site is the cube of the site or the next one in the
+  direction `μ`.
+* `CoreLean.WilsonLoop.natCast_val_add_unit`: the transport of a site along an equality of sizes
+  commutes with the steps.
 -/
 
 open Finset
@@ -629,6 +634,68 @@ theorem cover_subset_iff_unionSites (h : g.side ∣ G.side) {Y : Finset g.Idx}
 end Nesting
 
 end CubeGrid
+
+/-! ### The cells of a fine site and its neighbour -/
+
+section Cells
+
+variable {n m : ℕ} [NeZero n] [NeZero m]
+
+omit [NeZero m] in
+/-- The arc of `v + 1` is the arc of `v` or the next one. -/
+theorem blockIdx_add_one {s : ℕ} (h : s * m = n) (hs : Odd s) (v : ZMod n) :
+    blockIdx s m (v + 1) = blockIdx s m v ∨ blockIdx s m (v + 1) = blockIdx s m v + 1 := by
+  set a := v.val with ha
+  set k := (s - 1) / 2 with hk
+  have hs0 : 0 < s := hs.pos
+  have hks : k < s := by omega
+  have hv : v + 1 = ((a + 1 : ℕ) : ZMod n) := by
+    rw [Nat.cast_add, ha, ZMod.natCast_zmod_val, Nat.cast_one]
+  have hlt : a < n := ZMod.val_lt v
+  have key : blockIdx s m (v + 1) =
+      (((a + k) / s + if s ∣ a + k + 1 then 1 else 0 : ℕ) : ZMod m) := by
+    rw [← Nat.succ_div, blockIdx, hv, ZMod.val_natCast]
+    rcases Nat.lt_or_ge (a + 1) n with h1 | h1
+    · rw [Nat.mod_eq_of_lt h1, show a + 1 + (s - 1) / 2 = a + k + 1 by omega]
+    · have e : a + 1 = n := by omega
+      rw [e, Nat.mod_self, zero_add, Nat.div_eq_of_lt hks, show a + k + 1 = s * m + k by omega,
+        Nat.mul_add_div hs0, Nat.div_eq_of_lt hks, add_zero, ZMod.natCast_self, Nat.cast_zero]
+  rw [key, blockIdx]
+  split_ifs
+  · exact Or.inr (by push_cast; rfl)
+  · exact Or.inl (by rw [add_zero])
+
+variable (g : CubeGrid n)
+
+/-- The cube of the neighbour `x + e_μ` of a site is the cube of the site or the next one in the
+direction `μ`. -/
+theorem CubeGrid.cubeOf_add_unit (x : Site n) (μ : Fin 4) :
+    g.cubeOf (x + unit n μ) = g.cubeOf x ∨ g.cubeOf (x + unit n μ) = g.cubeOf x + unit g.num μ := by
+  have hσ : ∀ σ, σ ≠ μ → g.cubeOf (x + unit n μ) σ = g.cubeOf x σ := fun σ hσ ↦ by
+    simp [CubeGrid.cubeOf, unit, Pi.single_eq_of_ne hσ]
+  have hμ : (x + unit n μ) μ = x μ + 1 := by simp [unit]
+  rcases blockIdx_add_one g.side_mul_num g.odd_side (x μ) with h | h
+  · refine Or.inl (funext fun σ ↦ ?_)
+    by_cases hσμ : σ = μ
+    · subst hσμ
+      simp only [CubeGrid.cubeOf, hμ, h]
+    · exact hσ σ hσμ
+  · refine Or.inr (funext fun σ ↦ ?_)
+    by_cases hσμ : σ = μ
+    · subst hσμ
+      simp only [CubeGrid.cubeOf, h, Pi.add_apply, unit, Pi.single_eq_same]
+    · rw [hσ σ hσμ]
+      simp [unit, Pi.single_eq_of_ne hσμ]
+
+end Cells
+
+/-! ### Sites along an equality of sizes -/
+
+/-- The transport of a site along an equality of sizes commutes with the steps. -/
+theorem natCast_val_add_unit {n n' : ℕ} [NeZero n] (h : n = n') (x : Site n) (μ : Fin 4) :
+    (fun σ ↦ (((x + unit n μ) σ).val : ZMod n')) = (fun σ ↦ ((x σ).val : ZMod n')) + unit n' μ := by
+  subst h
+  simp only [ZMod.natCast_zmod_val]
 
 end WilsonLoop
 

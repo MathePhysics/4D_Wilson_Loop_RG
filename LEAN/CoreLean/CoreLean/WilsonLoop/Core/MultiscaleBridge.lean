@@ -11,8 +11,8 @@ exist in `CoreLean`:
   `GField G (L * n) → GField G n` with the domain `‖W - 1‖ ≤ r_G` and the series logarithm, which
   is `def:average` with both branches of `eq:average`, and its iterate
   `CoreLean.WilsonLoop.averagePow` (`Proof/IteratedAverage.lean`) on the lattices
-  `fineSize L n j = L^j n`, with the domain `𝒪 = avgDomain` (`Core/Variational.lean`) on which
-  every step takes the first branch;
+  `fineSize L n j = L^j n`, with the domain `𝒪 = avgDomain` (`Core/BlockAverageLocality.lean`)
+  on which every step takes the first branch;
 * upstream's, `CoreLean.MultiscaleAverages.Mcfg` and `Mpow` (`MultiscaleAverages.lean`), on the
   lattices `nn h m k j = 2 L^{m + (k - j)}`, `L = 2h + 1`, with the domain `inN` and the
   logarithm `log` as parameters.  Upstream's retained layer (`RetainedGauge.averaged`,
@@ -51,10 +51,11 @@ This file proves that they are the same map.
   holds for `j < k` only (`nn_succ`), `fineSize L n j = L^j n` is a recursion on `j`, and
   upstream's own `N0 S = 2 L^{m + k}` (`SequenceAverages.N0_eq`) and `S.L = 2 hS + 1`
   (`SequenceAverages.L_eq`) are propositional.  No choice of our definitions can make them
-  definitional, so the identifications go along `CoreLean.WilsonLoop.GField.cast` and its
-  counterpart `CoreLean.Config.cast` for configurations (`GField.toConfig_cast`).  The
-  statements for an arbitrary presentation `L = 2h + 1`, `n = nn j` of the sizes
-  (`toConfig_averagePow_cast`, …) let a user choose any equality proofs.
+  definitional, so the identifications go along `CoreLean.WilsonLoop.GField.cast`
+  (`Lattice/GFieldCast.lean`) and its counterpart `CoreLean.Config.cast` for configurations
+  (`Lattice/ConfigCast.lean`; `GField.toConfig_cast`).  The statements for an arbitrary
+  presentation `L = 2h + 1`, `n = nn j` of the sizes (`toConfig_averagePow_cast`, …) let a user
+  choose any equality proofs.
 * **The two branches.** `Mcfg` with the domain `True` does not take the second branch
   `U([c])` of `eq:average` off `𝒪_c`, so upstream's `RetainedGauge.averaged` is the Core's `M^j`
   only on `𝒪` (`toConfig_averagePow_eq_Mpow_LogM`).  Here `𝒪` is global: every level, every
@@ -82,45 +83,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### Configurations along an equality of sizes -/
-
-namespace Config
-
-variable {n n' : ℕ}
-
-/-- A configuration of the lattice with `n` sites per side as a configuration of the lattice
-with `n' = n` sites per side. -/
-def cast (h : n = n') (U : Config N n) : Config N n' := h ▸ U
-
-@[simp]
-theorem cast_rfl (U : Config N n) : U.cast rfl = U := rfl
-
-@[simp]
-theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (U : Config N n) :
-    (U.cast h).cast h' = U.cast (h.trans h') := by
-  subst h h'
-  rfl
-
-/-- The value of a transported configuration at a site is its value at the transported site. -/
-theorem cast_apply [NeZero n] (h : n = n') (U : Config N n) (μ : Fin 4) (x : Site n') :
-    U.cast h μ x = U μ fun σ ↦ ((x σ).val : ZMod n) := by
-  subst h
-  simp only [cast_rfl, ZMod.natCast_zmod_val]
-
-end Config
-
-namespace WilsonLoop.GField
-
-variable {G : GaugeGroup N} {n n' : ℕ}
-
-/-- The configuration of a transported gauge field is the transported configuration. -/
-@[simp]
-theorem toConfig_cast (h : n = n') (V : GField G n) : (V.cast h).toConfig = V.toConfig.cast h := by
-  subst h
-  rfl
-
-end WilsonLoop.GField
 
 open WilsonLoop
 
