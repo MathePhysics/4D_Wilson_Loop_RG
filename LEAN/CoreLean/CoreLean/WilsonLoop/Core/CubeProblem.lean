@@ -146,16 +146,12 @@ def cubeData (j : ℕ) (hj : j ≤ C.k) (V : GField G (C.cellNum j)) : Data G C.
   fun i ↦ if hi : i ≤ C.k then fieldAverage C.toScales hr i hi (straightExt C.toScales j hj V)
     else 1
 
-/-- The data of a cube depend continuously on the field where the straight extension lies in the
-domain `𝒪` of the averages. -/
-theorem continuousOn_cubeData (j : ℕ) (hj : j ≤ C.k) (i : ℕ) :
-    ContinuousOn (fun V : GField G (C.cellNum j) ↦ cubeData C hr j hj V i)
-      {V | straightExt C.toScales j hj V ∈ fineAvgDomain C.toScales hr} := by
-  unfold cubeData
-  split_ifs with hi
-  · exact (continuousOn_fieldAverage C.toScales hr i hi).comp
-      (continuous_straightExt C.toScales j hj).continuousOn fun _ hV ↦ hV
-  · exact continuousOn_const
+omit [CompactSpace G.carrier] in
+/-- `□^{∼l}` is a union of cells of `T^{(j)}`: the grid `𝗆_j` has the side `M₂ R_j L^j`, a
+multiple of `L^j` (the grids are nested, the remark after `def:grids`, l.495). -/
+theorem isUnion_cubeSupport (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (l : ℕ) :
+    (C.cells j hj).IsUnion (cubeSupport C j hj c l) :=
+  (CubeGrid.isUnion_unionSites _).of_dvd (Scales.grid_side_dvd _ _ (by omega))
 
 /-- The minimal sequence of the order `j` of `□^{∼4}` (Core, `def:minimal-sequence`,
 `def:cube-minimiser`(ii)), with the block size `M_c = L^{eMc}` and the distance `M₁` of its first
@@ -163,6 +159,13 @@ domain from the complement. -/
 def cubeSeq (eMc M₁ : ℕ) (heMc : eMc ≤ C.mT) (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
     DomainSeq C.toScales eMc heMc 27 :=
   minimalSeq C.toScales eMc M₁ (cubeSupport C j hj c 4) heMc j hj
+
+omit [CompactSpace G.carrier] in
+/-- The minimal sequence of the order `j` has no domain of the order `j + 1`, so no layers above
+`j` (`def:minimal-sequence`). -/
+theorem cubeSeq_Ω_succ (eMc M₁ : ℕ) (heMc : eMc ≤ C.mT) (j : ℕ) (hj : j ≤ C.k)
+    (c : (C.s j hj).Idx) : (cubeSeq C eMc M₁ heMc j hj c).Ω (j + 1) = ∅ := by
+  simp [cubeSeq, minimalSeq_Ω, minimalΩ]
 
 /-- The constraint set `𝔘_W(α) ∩ 𝔙_W(V_□)` of the problem of the cube `c` of `𝗌_j` on the support
 `W = □^{∼4}` (Core, `def:cube-minimiser`(ii)). -/

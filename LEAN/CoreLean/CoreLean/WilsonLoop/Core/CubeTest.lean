@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CubeProblem
+import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
 
 /-!
@@ -114,18 +114,6 @@ theorem isClosed_inter_setOf_eq {X Z : Type*} [TopologicalSpace X] [TopologicalS
     (hg : ContinuousOn g K) : IsClosed (K ∩ {x | f x = g x}) :=
   (hf.prodMk hg).preimage_isClosed_of_isClosed hK isClosed_diagonal
 
-/-- If a closed set `K` meets each of the sets `T i` in a closed set, it meets their intersection
-in a closed set. -/
-theorem isClosed_inter_iInter_of_inter {X : Type*} {ι : Sort*} [TopologicalSpace X] {K : Set X}
-    {T : ι → Set X} (hK : IsClosed K) (h : ∀ i, IsClosed (K ∩ T i)) :
-    IsClosed (K ∩ ⋂ i, T i) := by
-  have e : K ∩ ⋂ i, T i = K ∩ ⋂ i, (K ∩ T i) := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_iInter]
-    exact ⟨fun h ↦ ⟨h.1, fun i ↦ ⟨h.1, h.2 i⟩⟩, fun h ↦ ⟨h.1, fun i ↦ (h.2 i).2⟩⟩
-  rw [e]
-  exact hK.inter (isClosed_iInter h)
-
 end Aux
 
 namespace SupportField
@@ -235,16 +223,6 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
   (hr : G.IsLogRadius r) (eMc M₁ : ℕ) (heMc : eMc ≤ C.mT) (j : ℕ) (hj : j ≤ C.k)
   (c : (C.s j hj).Idx) (hG : G.LieInput)
 
-/-- The gauge fields `V_j` of `T^{(j)}` whose straight extension lies in the domain `𝒪` of the
-averages, on which the data `V_□` depend continuously on `V_j`
-(`CoreLean.WilsonLoop.continuousOn_cubeData`). -/
-def cubeDataDomain : Set (GField G (C.cellNum j)) :=
-  {V | straightExt C.toScales j hj V ∈ fineAvgDomain C.toScales hr}
-
-/-- The set of the parameters whose straight extension lies in `𝒪` is closed. -/
-theorem isClosed_cubeDataDomain : IsClosed (cubeDataDomain (G := G) C hr j hj) :=
-  (isClosed_fineAvgDomain C.toScales hr).preimage (continuous_straightExt C.toScales j hj)
-
 /-- The background `V₀ = Q^{s*}_j V_j` by which the fields on `□^{∼4}` are continued depends
 continuously on `V_j`. -/
 theorem continuous_cubeData_background :
@@ -254,26 +232,31 @@ theorem continuous_cubeData_background :
     (continuous_straightExt C.toScales j hj))
 
 /-- The graph of the problem of the cube `c` of `𝗌_j` (Core, `def:cube-minimiser`(ii)): the pairs
-of a gauge field `V_j` of `T^{(j)}` whose straight extension lies in `𝒪`, and of a field `U` on
-`W = □^{∼4}` in `𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪`. -/
+of a gauge field `V_j` of `T^{(j)}` and of a field `U` on `W = □^{∼4}` in
+`𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn W j` asks the first branch of `eq:average`
+only for the averages of the orders `i ≤ j` and at the bonds with both ends in `W`, which are the
+averages the constraints read. -/
 def cubeGraph (α : ℝ) :
     Set (GField G (C.cellNum j) × SupportField G (cubeSupport C j hj c 4)) :=
-  {p | p.1 ∈ cubeDataDomain C hr j hj ∧
-    p.2 ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α p.1 ∩
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj p.1)}
+  {p | p.2 ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α p.1 ∩
+    avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj p.1)}
 
-/-- **The graph of the problem of a cube is closed.** -/
+/-- **The graph of the problem of a cube is closed.**  The constraints of the orders `i ≤ j` read
+the averages at bonds with both ends in `□^{∼4}`, which are continuous on `𝒪_W`
+(`CoreLean.WilsonLoop.continuousOn_fieldAverage_apply`), and the data of these orders are
+continuous in `V_j` (`CoreLean.WilsonLoop.continuous_cubeData_of_le`); there are no constraints
+of the orders `i > j` (`CoreLean.WilsonLoop.cubeSeq_Ω_succ`). -/
 theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j hj c hG α) := by
   set W := cubeSupport C j hj c 4
   set D := cubeSeq C eMc M₁ heMc j hj c
+  have hW : (C.cells j hj).IsUnion W := isUnion_cubeSupport C j hj c 4
   set E : GField G (C.cellNum j) × SupportField G W → GField G C.size :=
     fun p ↦ p.2.extend (cubeData C hr j hj p.1).background with hE_def
   have hE : Continuous E := SupportField.continuous_extend_prod.comp
     (((continuous_cubeData_background C hr j hj).comp continuous_fst).prodMk continuous_snd)
   set K := {p : GField G (C.cellNum j) × SupportField G W |
-    p.1 ∈ cubeDataDomain C hr j hj ∧ E p ∈ fineAvgDomain C.toScales hr}
-  have hK : IsClosed K := ((isClosed_cubeDataDomain C hr j hj).preimage continuous_fst).inter
-    ((isClosed_fineAvgDomain C.toScales hr).preimage hE)
+    E p ∈ fineAvgDomainOn C.toScales hr W j hj}
+  have hK : IsClosed K := (isClosed_fineAvgDomainOn C.toScales hr hj hW).preimage hE
   have e : cubeGraph C hr eMc M₁ heMc j hj c hG α = (K ∩ {p | ∀ i (hi : i ≤ C.k),
       ∀ b ∈ D.layerBonds i hi, (C.cells i hi).centre b.2 ∈ W →
         (C.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
@@ -287,32 +270,27 @@ theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j
   refine IsClosed.inter ?_ ((isClosed_regularFields D W hG α).preimage continuous_snd)
   simp only [Set.ofPred_forall]
   refine isClosed_inter_iInter_of_inter hK fun i ↦ isClosed_inter_iInter_of_inter hK fun hi ↦
-    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun _ ↦
-    isClosed_inter_iInter_of_inter hK fun _ ↦ isClosed_inter_iInter_of_inter hK fun _ ↦ ?_
+    isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
+    isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
+  rcases Nat.lt_or_ge j i with hji | hij
+  · exact absurd hb (D.not_mem_layerBonds_of_lt (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hi hji b)
   refine isClosed_inter_setOf_eq hK ?_ ?_
-  · exact (continuous_apply b.2).comp_continuousOn ((continuous_apply b.1).comp_continuousOn
-      ((continuousOn_fieldAverage C.toScales hr i hi).comp hE.continuousOn fun p hp ↦ hp.2))
-  · exact (continuous_apply b.2).comp_continuousOn ((continuous_apply b.1).comp_continuousOn
-      ((continuousOn_cubeData C hr j hj i).comp continuous_fst.continuousOn fun p hp ↦ hp.1))
+  · exact (continuousOn_fieldAverage_apply C.toScales hr hj hW hij b.1 b.2 hb1 hb2).comp
+      hE.continuousOn fun p hp ↦ hp
+  · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
+      ((continuous_cubeData_of_le C hr hj hij).comp continuous_fst))).continuousOn
 
 variable {C hr eMc M₁ heMc j hj c hG}
 
-/-- Where the straight extension and the constraint set lie in `𝒪`, the fibre of the graph is the
-constraint set `𝔘_W(α) ∩ 𝔙_W(V_□)` of the Core. -/
+/-- Where the constraint set lies in `𝒪_W`, the fibre of the graph is the constraint set
+`𝔘_W(α) ∩ 𝔙_W(V_□)` of the Core. -/
 theorem mk_mem_cubeGraph_iff {α : ℝ} {V : GField G (C.cellNum j)}
-    (hdom : V ∈ cubeDataDomain C hr j hj)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)} :
     (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
       U ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V :=
-  ⟨fun h ↦ h.2.1, fun h ↦ ⟨hdom, h, hO h⟩⟩
-
-/-- Off `cubeDataDomain` the fibre of the graph is empty. -/
-theorem mk_notMem_cubeGraph {α : ℝ} {V : GField G (C.cellNum j)}
-    (hdom : V ∉ cubeDataDomain C hr j hj) (U : SupportField G (cubeSupport C j hj c 4)) :
-    (V, U) ∉ cubeGraph C hr eMc M₁ heMc j hj c hG α :=
-  fun h ↦ hdom h.1
+  ⟨fun h ↦ h.1, fun h ↦ ⟨h, hO h⟩⟩
 
 end Graph
 
@@ -406,15 +384,6 @@ theorem cubeTest_of_isRegularCubeData {V : GField G (C.cellNum j)}
         (fun U ↦ (SupportField.action U : EReal)) (cubeTestValue C j hj c) V := by
   simp only [cubeTest, h, ↓reduceIte]
 
-/-- If the straight extension does not lie in `𝒪`, the test is `∞`. -/
-theorem cubeTest_of_notMem_cubeDataDomain {V : GField G (C.cellNum j)}
-    (hdom : V ∉ cubeDataDomain C hr j hj) :
-    cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = ⊤ := by
-  by_cases h : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V
-  · rw [cubeTest_of_isRegularCubeData h]
-    exact argminSupOrTop_of_not_nonempty fun ⟨U, hU⟩ ↦ mk_notMem_cubeGraph hdom U hU
-  · exact cubeTest_of_not_isRegularCubeData h
-
 /-- A finite test has regular data, and a nonempty fibre. -/
 theorem isRegularCubeData_of_cubeTest_ne_top {V : GField G (C.cellNum j)}
     (h : cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≠ ⊤) :
@@ -441,9 +410,8 @@ extension and the constraint set lie in `𝒪`, and let `U` be a minimal field (
 every minimal field is a gauge transform of `U`, then `f_□(V_j) = φ(U)`. -/
 theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
     (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hdom : V ∈ cubeDataDomain C hr j hj)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U)
@@ -453,7 +421,7 @@ theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
   set Γ := cubeGraph C hr eMc M₁ heMc j hj c hG a₀v
   set A : SupportField G (cubeSupport C j hj c 4) → EReal := fun U ↦ (U.action : EReal)
   have hΓ : ∀ U', (V, U') ∈ Γ ↔ U' ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V :=
-    fun U' ↦ mk_mem_cubeGraph_iff hdom hO
+    fun U' ↦ mk_mem_cubeGraph_iff hO
   have hmin : minVal Γ A V = A U :=
     le_antisymm (minVal_le ((hΓ U).2 hU.1)) (le_minVal_iff.2 fun U' hU' ↦
       EReal.coe_le_coe_iff.2 (isMinOn_iff.1 hU.2 U' ((hΓ U').1 hU')))
@@ -477,14 +445,13 @@ theorem cubeTest_eq_of_isMinimal {β : Type*} [Zero β]
     {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
     {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hdom : V ∈ cubeDataDomain C hr j hj)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_forall_gauge hreg hdom hO hU fun U' hU' ↦
+  cubeTest_eq_of_forall_gauge hreg hO hU fun U' hU' ↦
     let ⟨u, _, hu⟩ := H.isMinimal_orbit _ a₁v le_rfl hreg U U' hU hU'
     ⟨u, hu⟩
 
@@ -494,16 +461,15 @@ theorem exists_cubeTest_eq {β : Type*} [Zero β]
     {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
     {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hdom : V ∈ cubeDataDomain C hr j hj)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj V)) :
+      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V)) :
     ∃ U ∈ regularFields (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG (B₃ * a₁v),
       IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
         (cubeData C hr j hj V) U ∧
       cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U ∧
       cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≠ ⊤ := by
   obtain ⟨U, hU, hmin, -⟩ := H.exists_isMinimal _ a₁v le_rfl hreg
-  have h := cubeTest_eq_of_isMinimal H hreg hdom hO hmin
+  have h := cubeTest_eq_of_isMinimal H hreg hO hmin
   exact ⟨U, hU, hmin, h, h ▸ ENNReal.ofReal_ne_top⟩
 
 end Test

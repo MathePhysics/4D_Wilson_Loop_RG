@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StraightAverages
+import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.BlockHolonomiesII
 
 /-!

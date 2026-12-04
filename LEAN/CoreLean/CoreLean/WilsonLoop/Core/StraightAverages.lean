@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.AverageCovariance
+import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.StraightExtension
 
 /-!
@@ -189,66 +189,6 @@ theorem gridExt_cast {n n' : ℕ} (g : CubeGrid n) (h : n = n') (V : GField G g.
 
 end GridExt
 
-/-! ### The blocks of the two ends of a bond -/
-
-section Blocks
-
-open AxialReference Blocks
-
-variable {h p : ℕ} [NeZero p]
-
-/-- A point of the block `B(c₋)` of `c₋ = L y`, `L = 2h + 1`, lies in the block of `y`. -/
-theorem blockIdx_of_bm [NeZero ((2 * h + 1) * p)] {y : Site p} {w : Site ((2 * h + 1) * p)}
-    (hw : Bm (scaleSite (2 * h + 1) y) h w) (σ : Fin 4) :
-    blockIdx (2 * h + 1) p (w σ) = y σ := by
-  rw [← cd_sub_blockCtr_le_iff_eq rfl (odd_two_mul_add_one h),
-    show (2 * h + 1 - 1) / 2 = h by omega]
-  have e : w σ - blockCtr (2 * h + 1) (y σ) =
-      ((rep (scaleSite (2 * h + 1) y) h w σ : ℤ) : ZMod ((2 * h + 1) * p)) := by
-    rw [rep_cast]
-    rfl
-  rw [e]
-  refine (cd_intCast_le _).trans ?_
-  have h1 := hw σ
-  rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
-  constructor <;> omega
-
-/-- A point of the block `B(c₊)` of `c₊ = L (y + e_μ)` lies in the block of `y + e_μ`. -/
-theorem blockIdx_of_bp [NeZero ((2 * h + 1) * p)] {y : Site p} {μ : Fin 4}
-    {w : Site ((2 * h + 1) * p)} (hw : Bp (scaleSite (2 * h + 1) y) h μ w) (σ : Fin 4) :
-    blockIdx (2 * h + 1) p (w σ) = (y + unit p μ) σ := by
-  rw [← cd_sub_blockCtr_le_iff_eq rfl (odd_two_mul_add_one h),
-    show (2 * h + 1 - 1) / 2 = h by omega]
-  by_cases hσ : σ = μ
-  · subst hσ
-    have hc : blockCtr (2 * h + 1) ((y + unit p σ) σ) =
-        (((2 * h + 1 : ℕ) * ((y σ).val + 1 : ℕ) : ℤ) : ZMod ((2 * h + 1) * p)) := by
-      refine blockCtr_eq_intCast rfl ?_
-      simp [unit]
-    have e : w σ - blockCtr (2 * h + 1) ((y + unit p σ) σ) =
-        ((rep (scaleSite (2 * h + 1) y) h w σ - (2 * h + 1 : ℕ) : ℤ) :
-          ZMod ((2 * h + 1) * p)) := by
-      rw [hc, Int.cast_sub, rep_cast]
-      simp only [scaleSite]
-      push_cast
-      ring
-    rw [e]
-    refine (cd_intCast_le _).trans ?_
-    have h1 := (hw σ).2 rfl
-    rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
-    push_cast
-    constructor <;> omega
-  · have e : w σ - blockCtr (2 * h + 1) ((y + unit p μ) σ) =
-        ((rep (scaleSite (2 * h + 1) y) h w σ : ℤ) : ZMod ((2 * h + 1) * p)) := by
-      rw [rep_cast, Pi.add_apply, unit, Pi.single_eq_of_ne hσ, add_zero]
-      rfl
-    rw [e]
-    refine (cd_intCast_le _).trans ?_
-    have h1 := (hw σ).1 hσ
-    rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
-    constructor <;> omega
-
-end Blocks
 
 /-! ### One step of the average of a straight extension -/
 
@@ -434,15 +374,6 @@ section Scales
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
-/-- The lattices `T^{(i)}`, `i ≤ k`, have at least two points per side: `2L + 2 ≤ L ℓ_𝕋/a_i`. -/
-theorem Scales.two_mul_L_add_two_le {i : ℕ} (hi : i ≤ S.k) :
-    2 * S.L + 2 ≤ S.L * S.cellNum i := by
-  have hp : S.L ≤ S.L ^ (S.mT + S.k - i) :=
-    Nat.le_self_pow (by have := S.one_le_mT; omega) _
-  have h3 := S.three_le_L
-  unfold Scales.cellNum
-  nlinarith
-
 /-- The grid of the blocks `B^j(y)`, `y ∈ T^{(j)}`, on the lattice `T^{(i)}`, `i ≤ j`: cubes of
 side `L^{j-i}` in units of `a_i`, indexed by the points of `T^{(j)}`. -/
 def Scales.cellsOn {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) : CubeGrid (S.cellNum i) :=
@@ -471,22 +402,25 @@ theorem fieldAverage_straightExt_self {j : ℕ} (hj : j ≤ S.k) (V : GField G (
     (by have := S.two_mul_L_add_two_le hj; nlinarith [S.three_le_L]) (S.cellsOn le_rfl hj)
     (by simp [Scales.cellsOn, CubeGrid.coarsen]) V).trans (GField.cast_rfl V)
 
-/-- The straight extension of a field of `T^{(j)}` lies in the domain `𝒪` of the averages of
-the fine lattice if and only if the averages of the orders `i ∈ (j, k]` of it take the first
-branch of `eq:average`; the orders `i ≤ j` are always in `𝒪`. -/
-theorem straightExt_mem_fineAvgDomain_iff {j : ℕ} (hj : j ≤ S.k) (V : GField G (S.cellNum j)) :
-    straightExt S j hj V ∈ fineAvgDomain S hr ↔ ∀ i (hi : i ≤ S.k), j < i →
-      (straightExt S j hj V).cast (S.fineSize_cellNum (by omega)) ∈ avgDomain hr S.L i := by
-  refine ⟨fun h i hi _ ↦ h i hi, fun h i hi ↦ ?_⟩
-  rcases Nat.lt_or_ge j i with hji | hij
-  · exact h i hi hji
-  · exact (fieldAverage_straightExt S hr hij hj V).2
-
-/-- At the last scale `j = k` the straight extension lies in the domain `𝒪` of the averages of
-the fine lattice. -/
-theorem straightExt_mem_fineAvgDomain_of_eq {j : ℕ} (hj : j ≤ S.k) (hjk : j = S.k)
-    (V : GField G (S.cellNum j)) : straightExt S j hj V ∈ fineAvgDomain S hr :=
-  (straightExt_mem_fineAvgDomain_iff S hr hj V).2 fun _ hi hji ↦ absurd hji (by omega)
+/-- **The straight extension lies in the domain of the averages of the orders `i ≤ j`, at every
+bond** (the remark after `def:cube-minimiser`, l.12791): for every set `W` of fine sites,
+`Q^{s*}_j V_j ∈ fineAvgDomainOn W j`, since the loops of every bond of `T^{(i+1)}`, `i < j`, of
+the straight extension `M^i(Q^{s*}_j V_j)` of `V_j` to `T^{(i)}` have the holonomy `1`.  This is
+the former hypothesis `hdom` of the identification of the plaquette test, now proved for every
+`V_j` and every `j`. -/
+theorem straightExt_mem_fineAvgDomainOn (W : Finset (Site S.size)) {j : ℕ} (hj : j ≤ S.k)
+    (V : GField G (S.cellNum j)) : straightExt S j hj V ∈ fineAvgDomainOn S hr W j hj := by
+  intro i hi μ y _ _
+  rw [(fieldAverage_straightExt S hr hi.le hj V).1,
+    gridExt_cast (S.cellsOn hi.le hj) (S.L_mul_cellNum_succ (by omega)).symm
+      (V : GField G (S.cellsOn hi.le hj).num)]
+  have hs : ((S.cellsOn hi.le hj).cast (S.L_mul_cellNum_succ (by omega)).symm).side =
+      S.L * S.L ^ (j - (i + 1)) := by
+    simp only [CubeGrid.cast, Scales.cellsOn, CubeGrid.coarsen]
+    rw [← pow_succ']
+    congr 1
+    omega
+  exact (blockAverage_gridExt hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _ _ hs V).2 μ y
 
 end Scales
 
@@ -520,36 +454,6 @@ theorem continuous_cubeData_of_le {i : ℕ} (hij : i ≤ j) :
   split_ifs
   · exact continuous_const
   · exact (continuous_apply _).comp (continuous_apply μ)
-
-/-- **`hdom` at the last scale**: for `j = k` every field of `T^{(j)}` lies in `cubeDataDomain`. -/
-theorem mem_cubeDataDomain_of_eq (hjk : j = C.k) (V : GField G (C.cellNum j)) :
-    V ∈ cubeDataDomain C hr j hj :=
-  straightExt_mem_fineAvgDomain_of_eq C.toScales hr hj hjk V
-
-/-- `cubeDataDomain` asks only the orders `i ∈ (j, k]` of the averages, which are the averages of
-`V_j` itself and do not enter the data of the cube. -/
-theorem mem_cubeDataDomain_iff (V : GField G (C.cellNum j)) :
-    V ∈ cubeDataDomain C hr j hj ↔ ∀ i (hi : i ≤ C.k), j < i →
-      (straightExt C.toScales j hj V).cast (C.fineSize_cellNum (by omega)) ∈
-        avgDomain hr C.L i :=
-  straightExt_mem_fineAvgDomain_iff C.toScales hr hj V
-
-/-- **Identification with the test of the Core at the last scale, without `hdom`**: for `j = k`,
-under `MinimalOrbit`, regular data and `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ⊆ 𝒪`, `f_□(V_j) = φ(U)` for every
-minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`). -/
-theorem cubeTest_eq_of_isMinimal_of_eq {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {c : (C.s j hj).Idx}
-    {hG : G.LieInput} {a₀v a₁v : ℝ} {β : Type*} [Zero β]
-    {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
-    (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    (hjk : j = C.k) {V : GField G (C.cellNum j)}
-    (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) (cubeData C hr j hj V))
-    {U : SupportField G (cubeSupport C j hj c 4)}
-    (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-      (cubeData C hr j hj V) U) :
-    cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_isMinimal H hreg (mem_cubeDataDomain_of_eq C hr hj hjk V) hO hU
 
 end Cube
 

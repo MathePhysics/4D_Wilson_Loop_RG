@@ -214,6 +214,16 @@ theorem Config.avgLoopsIn_gauge {G : GaugeGroup N} {n : ℕ} (r : ℝ) (L : ℕ)
   rw [hol_lpathZ_gauge]
   exact Average.inBall_conj (G.unitary _ (hu _)) (G.unitary _ (G.carrier.inv_mem (hu _))) r _
 
+/-- The loops of one bond of the average of a gauge transform lie in the ball if and only if those
+of the field do: `𝒪_c` is gauge invariant (`lem:average`(iii)). -/
+theorem Config.avgLoopsAt_gauge {G : GaugeGroup N} {n : ℕ} (r : ℝ) (L : ℕ) [NeZero (L * n)]
+    (U : Config N (L * n)) (u : Site (L * n) → GLN) (hu : ∀ z, u z ∈ G.carrier) (μ : Fin 4)
+    (y : Site n) : (U.gauge u).AvgLoopsAt r L μ y ↔ U.AvgLoopsAt r L μ y := by
+  unfold Config.AvgLoopsAt
+  refine forall_congr' fun x ↦ forall_congr' fun Γ ↦ forall_congr' fun Γ' ↦ ?_
+  rw [hol_lpathZ_gauge]
+  exact Average.inBall_conj (G.unitary _ (hu _)) (G.unitary _ (G.carrier.inv_mem (hu _))) r _
+
 namespace WilsonLoop
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ)
@@ -233,6 +243,15 @@ theorem avgLoopsIn_gauge (V : GField G (L * n)) (u : Site (L * n) → G.carrier)
     (V.gauge u).toConfig.AvgLoopsIn r L ↔ V.toConfig.AvgLoopsIn r L := by
   rw [GField.toConfig_gauge]
   exact Config.avgLoopsIn_gauge r L _ _ fun z ↦ (u z).2
+
+omit [CompactSpace G.carrier] [NeZero n] in
+/-- The loops of one bond of the average of `V^u` lie in the ball if and only if those of `V`
+do. -/
+theorem avgLoopsAt_gauge (V : GField G (L * n)) (u : Site (L * n) → G.carrier) (μ : Fin 4)
+    (y : Site n) :
+    (V.gauge u).toConfig.AvgLoopsAt r L μ y ↔ V.toConfig.AvgLoopsAt r L μ y := by
+  rw [GField.toConfig_gauge]
+  exact Config.avgLoopsAt_gauge r L _ _ (fun z ↦ (u z).2) μ y
 
 /-! ### The iterated average -/
 
@@ -319,13 +338,14 @@ theorem fieldAverage_gauge (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size)
   change ((coarseIncl S.L j y μ).val : ZMod S.size) = ((S.L ^ j * (y μ).val : ℕ) : ZMod S.size)
   rw [coarseIncl_apply, ZMod.val_natCast, ← S.fineSize_cellNum (by omega), ZMod.natCast_mod]
 
-/-- The domain `𝒪` of the averages of all orders is gauge invariant. -/
-theorem gauge_mem_fineAvgDomain_iff (V : GField G S.size) (u : Site S.size → G.carrier) :
-    V.gauge u ∈ fineAvgDomain S hr ↔ V ∈ fineAvgDomain S hr := by
-  unfold fineAvgDomain
-  refine forall_congr' fun j ↦ forall_congr' fun hj ↦ ?_
-  rw [GField.cast_gauge]
-  exact gauge_mem_avgDomain_iff G hr S.L j _ _
+/-- The domain `𝒪_W` of the averages read on `W` up to the order `j` is gauge invariant. -/
+theorem gauge_mem_fineAvgDomainOn_iff (W : Finset (Site S.size)) {j : ℕ} (hj : j ≤ S.k)
+    (V : GField G S.size) (u : Site S.size → G.carrier) :
+    V.gauge u ∈ fineAvgDomainOn S hr W j hj ↔ V ∈ fineAvgDomainOn S hr W j hj := by
+  refine forall_congr' fun i ↦ forall_congr' fun hi ↦ forall_congr' fun μ ↦
+    forall_congr' fun y ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
+  rw [fieldAverage_gauge, GField.cast_gauge]
+  exact avgLoopsAt_gauge G S.L _ _ μ y
 
 end WilsonLoop
 
@@ -498,11 +518,11 @@ theorem gauge_mem_fieldsWithData_iff (V : Data G S) (U : SupportField G W)
     Data.gauge_apply_of_le _ _ hj, GField.gauge_apply_eq_iff]
 
 /-- `U ↦ U^u` maps the fields whose continuation lies in `𝒪` to those for the transformed data. -/
-theorem gauge_mem_avgDomainOn_iff (V : Data G S) (U : SupportField G W)
+theorem gauge_mem_avgDomainOn_iff {j : ℕ} (hj : j ≤ S.k) (V : Data G S) (U : SupportField G W)
     (u : Site S.size → G.carrier) :
-    U.gauge u ∈ avgDomainOn hr W (V.gauge u) ↔ U ∈ avgDomainOn hr W V := by
+    U.gauge u ∈ avgDomainOn hr W j hj (V.gauge u) ↔ U ∈ avgDomainOn hr W j hj V := by
   simp only [avgDomainOn, Set.mem_ofPred_eq]
-  rw [Data.background_gauge, SupportField.extend_gauge, gauge_mem_fineAvgDomain_iff]
+  rw [Data.background_gauge, SupportField.extend_gauge, gauge_mem_fineAvgDomainOn_iff]
 
 /-- The gauge transformation of the fields on a support, as a bijection; its inverse is the
 transformation by `u⁻¹`. -/
@@ -618,14 +638,6 @@ theorem cubeData_gauge (V : GField G (C.cellNum j)) (u : Site (C.cellNum j) → 
     rw [straightExt_gauge, fieldAverage_gauge]
     rfl
   · simp [cubeData, Data.gauge, hi]
-
-/-- The straight extension of `V_j^u` lies in `𝒪` if and only if that of `V_j` does. -/
-theorem gauge_mem_cubeDataDomain_iff (V : GField G (C.cellNum j))
-    (u : Site (C.cellNum j) → G.carrier) :
-    V.gauge u ∈ cubeDataDomain C hr j hj ↔ V ∈ cubeDataDomain C hr j hj := by
-  simp only [cubeDataDomain, Set.mem_ofPred_eq]
-  rw [straightExt_gauge, gauge_mem_fineAvgDomain_iff]
-
 /-- The regularity of the data of a cube is gauge invariant. -/
 theorem isRegularCubeData_gauge_iff (V : GField G (C.cellNum j))
     (u : Site (C.cellNum j) → G.carrier) :
@@ -642,8 +654,8 @@ theorem mk_gauge_mem_cubeGraph_iff [NeZero N] (hconn : IsConnected (G.carrier : 
     (V.gauge u, U.gauge (cellGauge C j hj u)) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
       (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α := by
   simp only [cubeGraph, cubeConstraintSet, Set.mem_ofPred_eq, Set.mem_inter_iff]
-  rw [gauge_mem_cubeDataDomain_iff, cubeData_gauge,
-    gauge_mem_constraintSet_iff hr _ _ G.isClosed_mats hconn hG, gauge_mem_avgDomainOn_iff]
+  rw [cubeData_gauge,
+    gauge_mem_constraintSet_iff hr _ _ G.isClosed_mats hconn hG, gauge_mem_avgDomainOn_iff hr _ hj]
 
 /-- **The plaquette test is gauge invariant**: `f_□(V_j^u) = f_□(V_j)` for every gauge
 transformation `u` of `T^{(j)}` (Core, `def:cube-minimiser`(ii) with `lem:problem-covariance`;

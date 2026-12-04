@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.IteratedAverage
 import CoreLean.WilsonLoop.Core.RegularFields
+import CoreLean.StraightExtension
 
 /-!
 # The variational problem on a support
@@ -153,6 +154,36 @@ open CoreLean.Average
 
 variable {ι : Type*} [Fintype ι] {P P' : ι → Type*} [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)]
 
+/-- The average with the logarithm on the ball of radius `r < 1` depends continuously on a
+parameter on a set on which the transports depend continuously on it and every loop lies in the
+ball. -/
+theorem continuousOn_avg_inBall_of_continuousOn {α : Type*} [TopologicalSpace α] {r : ℝ}
+    (hr : r < 1) {s : Set α} {g : α → ∀ x, P x → GLN} {h : α → ι → GLN}
+    {g' : α → ∀ x, P' x → GLN} {k : α → GLN} (hg : ∀ x Γ, ContinuousOn (fun a ↦ g a x Γ) s)
+    (hh : ∀ x, ContinuousOn (fun a ↦ h a x) s) (hg' : ∀ x Γ', ContinuousOn (fun a ↦ g' a x Γ') s)
+    (hk : ContinuousOn k s)
+    (hs : ∀ a ∈ s, ∀ x Γ Γ', InBall r (loop (g a) (h a) (g' a) (k a) x Γ Γ')) :
+    ContinuousOn (fun a ↦ avg (InBall r) logU (g a) (h a) (g' a) (k a)) s := by
+  have hl : ∀ x Γ Γ', ContinuousOn
+      (fun a ↦ ((loop (g a) (h a) (g' a) (k a) x Γ Γ' : GLN) : Mat)) s :=
+    fun x Γ Γ' ↦ Units.continuous_val.comp_continuousOn
+      ((((hg x Γ).mul (hh x)).mul (hg' x Γ').inv).mul hk.inv)
+  have hlog : ∀ x Γ Γ', ContinuousOn
+      (fun a ↦ LogM ((loop (g a) (h a) (g' a) (k a) x Γ Γ' : GLN) : Mat)) s :=
+    fun x Γ Γ' ↦ (continuousOn_LogM hr).comp (hl x Γ Γ') fun a ha ↦ hs a ha x Γ Γ'
+  have hβ : ContinuousOn (fun a ↦ beta logU (g a) (h a) (g' a) (k a)) s := by
+    refine continuousOn_finsetSum _ fun x _ ↦ continuousOn_finsetSum _ fun Γ _ ↦
+      continuousOn_finsetSum _ fun Γ' _ ↦ ?_
+    exact ((hlog x Γ Γ').const_smul (1 / Complex.I : ℂ)).const_smul (wt P P' x)
+  have hf : ContinuousOn (fun a ↦ expU (Complex.I • beta logU (g a) (h a) (g' a) (k a)) * k a)
+      s :=
+    (continuous_expU.comp_continuousOn (hβ.const_smul Complex.I)).mul hk
+  refine hf.congr fun a ha ↦ ?_
+  simp only [avg]
+  split_ifs with h'
+  · rfl
+  · exact absurd (hs a ha) h'
+
 /-- The average with the logarithm on the ball of radius `r < 1` depends continuously on
 transports which depend continuously on a parameter, on the set of the parameters at which every
 loop lies in the ball. -/
@@ -161,26 +192,10 @@ theorem continuousOn_avg_inBall {α : Type*} [TopologicalSpace α] {r : ℝ} (hr
     (hg : ∀ x Γ, Continuous fun a ↦ g a x Γ) (hh : ∀ x, Continuous fun a ↦ h a x)
     (hg' : ∀ x Γ', Continuous fun a ↦ g' a x Γ') (hk : Continuous k) :
     ContinuousOn (fun a ↦ avg (InBall r) logU (g a) (h a) (g' a) (k a))
-      {a | ∀ x Γ Γ', InBall r (loop (g a) (h a) (g' a) (k a) x Γ Γ')} := by
-  set S : Set α := {a | ∀ x Γ Γ', InBall r (loop (g a) (h a) (g' a) (k a) x Γ Γ')}
-  have hl : ∀ x Γ Γ', Continuous fun a ↦ ((loop (g a) (h a) (g' a) (k a) x Γ Γ' : GLN) : Mat) :=
-    fun x Γ Γ' ↦ Units.continuous_val.comp
-      ((((hg x Γ).mul (hh x)).mul (hg' x Γ').inv).mul hk.inv)
-  have hlog : ∀ x Γ Γ', ContinuousOn
-      (fun a ↦ LogM ((loop (g a) (h a) (g' a) (k a) x Γ Γ' : GLN) : Mat)) S :=
-    fun x Γ Γ' ↦ (continuousOn_LogM hr).comp (hl x Γ Γ').continuousOn fun a ha ↦ ha x Γ Γ'
-  have hβ : ContinuousOn (fun a ↦ beta logU (g a) (h a) (g' a) (k a)) S := by
-    refine continuousOn_finsetSum _ fun x _ ↦ continuousOn_finsetSum _ fun Γ _ ↦
-      continuousOn_finsetSum _ fun Γ' _ ↦ ?_
-    exact ((hlog x Γ Γ').const_smul (1 / Complex.I : ℂ)).const_smul (wt P P' x)
-  have hf : ContinuousOn (fun a ↦ expU (Complex.I • beta logU (g a) (h a) (g' a) (k a)) * k a)
-      S :=
-    (continuous_expU.comp_continuousOn (hβ.const_smul Complex.I)).mul hk.continuousOn
-  refine hf.congr fun a ha ↦ ?_
-  simp only [avg]
-  split_ifs with h'
-  · rfl
-  · exact absurd ha h'
+      {a | ∀ x Γ Γ', InBall r (loop (g a) (h a) (g' a) (k a) x Γ Γ')} :=
+  continuousOn_avg_inBall_of_continuousOn hr (fun x Γ ↦ (hg x Γ).continuousOn)
+    (fun x ↦ (hh x).continuousOn) (fun x Γ' ↦ (hg' x Γ').continuousOn) hk.continuousOn
+    fun _ ha ↦ ha
 
 end Average
 
@@ -234,6 +249,189 @@ theorem continuousOn_averagePow (k : ℕ) :
 
 end AvgDomain
 
+/-! ### Locality of the average -/
+
+section Locality
+
+open AverageHolo BlockPaths LatticePaths AxialReference
+
+variable {G : GaugeGroup N} {n : ℕ}
+
+/-- The loops `ℓ_c(x, Γ, Γ')` of the bond `c` of the coarse lattice from `y` in the direction
+`μ` lie in the ball of radius `r` about `1`: the configuration lies in `𝒪_c` (Core,
+`def:average`). -/
+def _root_.CoreLean.Config.AvgLoopsAt (r : ℝ) (L : ℕ) (U : Config N (L * n)) (μ : Fin 4)
+    (y : Site n) : Prop :=
+  ∀ (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)),
+    Average.InBall r (U.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ'))
+
+theorem _root_.CoreLean.Config.avgLoopsIn_iff_forall_avgLoopsAt {r : ℝ} {L : ℕ}
+    {U : Config N (L * n)} : U.AvgLoopsIn r L ↔ ∀ μ y, U.AvgLoopsAt r L μ y :=
+  Iff.rfl
+
+/-- The fine sites of the two blocks `B(c₋) ∪ B(c₊)` of the bond `c` of the coarse lattice from
+`y` in the direction `μ` (Core, `def:average`, `def:block-paths`). -/
+def blockPair (L : ℕ) [NeZero (L * n)] (μ : Fin 4) (y : Site n) (w : Site (L * n)) : Prop :=
+  Bm (scaleSite L y) (L / 2) w ∨ Bp (scaleSite L y) (L / 2) μ w
+
+/-- The transport along a path depends continuously on a parameter if the values of the field on
+the bonds of the path do. -/
+theorem continuousOn_hol_of_forall {X : Type*} [TopologicalSpace X] {m : ℕ} [NeZero m]
+    {f : X → GField G m} {s : Set X} {P : Site m → Prop}
+    (hf : ∀ σ w, P w → P (w + unit m σ) → ContinuousOn (fun a ↦ f a σ w) s) :
+    ∀ γ : List (Bond m), (∀ t ∈ γ, P t.site ∧ P t.plus) →
+      ContinuousOn (fun a ↦ (f a).toConfig.hol γ) s
+  | [], _ => continuousOn_const
+  | t :: γ, hγ => by
+    simp only [LatticePaths.hol_cons]
+    refine ContinuousOn.mul ?_ (continuousOn_hol_of_forall hf γ fun t' ht' ↦
+      hγ t' (List.mem_cons_of_mem _ ht'))
+    obtain ⟨hs, hp⟩ := hγ t List.mem_cons_self
+    obtain ⟨w, σ, b⟩ := t
+    cases b
+    · simp only [Bond.plus, Bool.false_eq_true, ↓reduceIte] at hs hp
+      simp only [Config.val, Bool.false_eq_true, ↓reduceIte, GField.toConfig]
+      exact (continuous_subtype_val.comp_continuousOn
+        (hf σ (w - unit m σ) hp (by rwa [sub_add_cancel]))).inv
+    · simp only [Bond.plus, ↓reduceIte] at hs hp
+      simp only [Config.val, ↓reduceIte, GField.toConfig]
+      exact continuous_subtype_val.comp_continuousOn (hf σ w hs hp)
+
+
+
+section Block
+
+/-- If a closed set `K` meets each of the sets `T i` in a closed set, it meets their intersection
+in a closed set. -/
+theorem isClosed_inter_iInter_of_inter {X : Type*} {ι : Sort*} [TopologicalSpace X] {K : Set X}
+    {T : ι → Set X} (hK : IsClosed K) (h : ∀ i, IsClosed (K ∩ T i)) :
+    IsClosed (K ∩ ⋂ i, T i) := by
+  have e : K ∩ ⋂ i, T i = K ∩ ⋂ i, (K ∩ T i) := by
+    ext x
+    simp only [Set.mem_inter_iff, Set.mem_iInter]
+    exact ⟨fun h ↦ ⟨h.1, fun i ↦ ⟨h.1, h.2 i⟩⟩, fun h ↦ ⟨h.1, fun i ↦ (h.2 i).2⟩⟩
+  rw [e]
+  exact hK.inter (isClosed_iInter h)
+
+variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {L : ℕ} [NeZero (L * n)]
+
+/-- For an odd `L`, the paths of `def:block-paths` of a bond `c` and the bond `[c]` itself run in
+the two blocks `B(c₋) ∪ B(c₊)`. -/
+theorem blockPair_of_mem_blockPaths (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4)
+    (y : Site n) :
+    ∀ x : Pts (L / 2),
+      (∀ Γ, ∀ t ∈ stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0,
+        blockPair L μ y t.site ∧ blockPair L μ y t.plus) ∧
+      (∀ t ∈ segZ μ (ofs (scaleSite L y) (offP (L / 2) x)) (L : ℤ),
+        blockPair L μ y t.site ∧ blockPair L μ y t.plus) ∧
+      (∀ Γ', ∀ t ∈ stair (ofs (scaleSite L y) (Pi.single μ (L : ℤ))) (offP (L / 2) x)
+          (ordG (L / 2) x Γ') 0, blockPair L μ y t.site ∧ blockPair L μ y t.plus) ∧
+      (∀ t ∈ segZ μ (scaleSite L y) (L : ℤ),
+        blockPair L μ y t.site ∧ blockPair L μ y t.plus) := by
+  obtain ⟨h, rfl⟩ := hL
+  have hn2 : 4 * h + 2 ≤ (2 * h + 1) * n := by omega
+  unfold blockPair
+  generalize hk : (2 * h + 1) / 2 = k
+  obtain rfl : h = k := by omega
+  intro x
+  have hnd : ∀ Γ, (ordG h x Γ).Nodup := fun Γ ↦ (ordG_perm h x Γ).nodup_iff.2 (by decide)
+  refine ⟨fun Γ ↦ (StraightExtension.paths_in hn2 μ (offP_inM h x) _ (hnd Γ)).1,
+    (StraightExtension.paths_in hn2 μ (offP_inM h x) [] List.nodup_nil).2.2,
+    fun Γ' ↦ (StraightExtension.paths_in hn2 μ (offP_inM h x) _ (hnd Γ')).2.1, ?_⟩
+  have := (StraightExtension.paths_in (y := scaleSite (2 * h + 1) y) hn2 μ (inM_zero h) []
+    List.nodup_nil).2.2
+  rwa [ofs_zero] at this
+
+variable {X : Type*} [TopologicalSpace X] {f : X → GField G (L * n)} {s : Set X}
+
+omit [CompactSpace G.carrier] in
+/-- **Locality of the loops of a bond**: the holonomies of the loops of the bond `c` depend
+continuously on a parameter if the values of the field on the bonds of `B(c₋) ∪ B(c₊)` do. -/
+theorem continuousOn_hol_lpathZ (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4) (y : Site n)
+    (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
+      ContinuousOn (fun a ↦ f a σ w) s) (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
+    ContinuousOn (fun a ↦ (f a).toConfig.hol
+      (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')) s := by
+  obtain ⟨h1, h2, h3, h4⟩ := blockPair_of_mem_blockPaths hL hn μ y x
+  simp only [← loop_eq_holZ, Average.loop]
+  exact (((continuousOn_hol_of_forall hf _ (h1 Γ)).mul
+    (continuousOn_hol_of_forall hf _ h2)).mul
+    (continuousOn_hol_of_forall hf _ (h3 Γ')).inv).mul (continuousOn_hol_of_forall hf _ h4).inv
+
+omit [CompactSpace G.carrier] in
+/-- The parameters at which the loops of a bond lie in the ball form a closed subset of a closed
+set on which the values of the field on the bonds of the two blocks are continuous. -/
+theorem isClosed_inter_avgLoopsAt (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4) (y : Site n)
+    (hs : IsClosed s) (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
+      ContinuousOn (fun a ↦ f a σ w) s) :
+    IsClosed (s ∩ {a | (f a).toConfig.AvgLoopsAt r L μ y}) := by
+  simp only [Config.AvgLoopsAt, Set.ofPred_forall]
+  refine isClosed_inter_iInter_of_inter hs fun x ↦ isClosed_inter_iInter_of_inter hs fun Γ ↦
+    isClosed_inter_iInter_of_inter hs fun Γ' ↦ ?_
+  exact (continuousOn_hol_lpathZ hL hn μ y hf x Γ Γ').preimage_isClosed_of_isClosed hs
+    (isClosed_le ((Units.continuous_val.sub continuous_const).norm) continuous_const)
+
+/-- **Locality of the average**: the value `M(U)(c)` of the average at a bond `c` depends
+continuously on a parameter on a set on which the values of the field on the bonds of the two
+blocks `B(c₋) ∪ B(c₊)` are continuous and the loops of `c` lie in the ball of radius `r_G`. -/
+theorem continuousOn_blockAverage_apply (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4)
+    (y : Site n) (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
+      ContinuousOn (fun a ↦ f a σ w) s) (hs : ∀ a ∈ s, (f a).toConfig.AvgLoopsAt r L μ y) :
+    ContinuousOn (fun a ↦ blockAverage G hr L (f a) μ y) s := by
+  refine (Topology.IsInducing.subtypeVal.continuousOn_iff).2 ?_
+  simp only [Function.comp_def, coe_blockAverage_apply, Config.blockAverage, avgG, avgZ]
+  have hp := blockPair_of_mem_blockPaths hL hn μ y
+  refine Average.continuousOn_avg_inBall_of_continuousOn hr.lt_one
+    (fun x Γ ↦ continuousOn_hol_of_forall hf _ ((hp x).1 Γ))
+    (fun x ↦ continuousOn_hol_of_forall hf _ (hp x).2.1)
+    (fun x Γ' ↦ continuousOn_hol_of_forall hf _ ((hp x).2.2.1 Γ'))
+    (continuousOn_hol_of_forall hf _ (hp (fun _ ↦ 0)).2.2.2) fun a ha x Γ Γ' ↦ ?_
+  rw [loop_eq_holZ]
+  exact hs a ha x Γ Γ'
+
+end Block
+
+end Locality
+
+section Succ
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ)
+  [NeZero L]
+
+/-- The average commutes with the transport along an equality of sizes. -/
+theorem blockAverage_cast {p p' : ℕ} [NeZero p] [NeZero p'] (h : p = p') (V : GField G (L * p)) :
+    blockAverage G hr L (V.cast (congrArg (L * ·) h)) = (blockAverage G hr L V).cast h := by
+  subst h
+  rfl
+
+/-- The iterated average commutes with the transport along an equality of sizes. -/
+theorem averagePow_cast {m m' : ℕ} [NeZero m] [NeZero m'] (h : m = m') (k : ℕ)
+    (V : GField G (fineSize L m k)) :
+    averagePow G hr L k (V.cast (congrArg (fineSize L · k) h)) =
+      (averagePow G hr L k V).cast h := by
+  subst h
+  rfl
+
+omit [NeZero L] in
+/-- The lattice `k + 1` steps finer than the lattice with `n` sites per side is the lattice `k`
+steps finer than the lattice with `L n` sites per side. -/
+theorem fineSize_succ_eq (n k : ℕ) : fineSize L n (k + 1) = fineSize L (L * n) k := by
+  rw [fineSize_eq, fineSize_eq, pow_succ, mul_assoc]
+
+/-- **`M^{k+1} = M ∘ M^k`**: the last step of the iterated average is a block average. -/
+theorem averagePow_succ' {n : ℕ} [NeZero n] (k : ℕ) (V : GField G (fineSize L n (k + 1))) :
+    averagePow G hr L (k + 1) V =
+      blockAverage G hr L (averagePow G hr L (n := L * n) k (V.cast (fineSize_succ_eq L n k))) := by
+  induction k generalizing n with
+  | zero => rfl
+  | succ k ih =>
+    rw [averagePow_succ, ih, averagePow_succ]
+    congr 2
+    exact (blockAverage_cast hr L (fineSize_succ_eq L n k) V).symm
+
+end Succ
+
+
 /-! ### The averages from the fine lattice -/
 
 namespace Scales
@@ -249,29 +447,271 @@ theorem fineSize_cellNum {j : ℕ} (hj : j ≤ S.mT + S.k) :
 
 end Scales
 
+/-! ### The blocks of the two ends of a bond -/
+
+section Blocks
+
+open AxialReference Blocks
+
+variable {h p : ℕ} [NeZero p]
+
+/-- A point of the block `B(c₋)` of `c₋ = L y`, `L = 2h + 1`, lies in the block of `y`. -/
+theorem blockIdx_of_bm [NeZero ((2 * h + 1) * p)] {y : Site p} {w : Site ((2 * h + 1) * p)}
+    (hw : Bm (scaleSite (2 * h + 1) y) h w) (σ : Fin 4) :
+    blockIdx (2 * h + 1) p (w σ) = y σ := by
+  rw [← cd_sub_blockCtr_le_iff_eq rfl (odd_two_mul_add_one h),
+    show (2 * h + 1 - 1) / 2 = h by omega]
+  have e : w σ - blockCtr (2 * h + 1) (y σ) =
+      ((rep (scaleSite (2 * h + 1) y) h w σ : ℤ) : ZMod ((2 * h + 1) * p)) := by
+    rw [rep_cast]
+    rfl
+  rw [e]
+  refine (cd_intCast_le _).trans ?_
+  have h1 := hw σ
+  rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
+  constructor <;> omega
+
+/-- A point of the block `B(c₊)` of `c₊ = L (y + e_μ)` lies in the block of `y + e_μ`. -/
+theorem blockIdx_of_bp [NeZero ((2 * h + 1) * p)] {y : Site p} {μ : Fin 4}
+    {w : Site ((2 * h + 1) * p)} (hw : Bp (scaleSite (2 * h + 1) y) h μ w) (σ : Fin 4) :
+    blockIdx (2 * h + 1) p (w σ) = (y + unit p μ) σ := by
+  rw [← cd_sub_blockCtr_le_iff_eq rfl (odd_two_mul_add_one h),
+    show (2 * h + 1 - 1) / 2 = h by omega]
+  by_cases hσ : σ = μ
+  · subst hσ
+    have hc : blockCtr (2 * h + 1) ((y + unit p σ) σ) =
+        (((2 * h + 1 : ℕ) * ((y σ).val + 1 : ℕ) : ℤ) : ZMod ((2 * h + 1) * p)) := by
+      refine blockCtr_eq_intCast rfl ?_
+      simp [unit]
+    have e : w σ - blockCtr (2 * h + 1) ((y + unit p σ) σ) =
+        ((rep (scaleSite (2 * h + 1) y) h w σ - (2 * h + 1 : ℕ) : ℤ) :
+          ZMod ((2 * h + 1) * p)) := by
+      rw [hc, Int.cast_sub, rep_cast]
+      simp only [scaleSite]
+      push_cast
+      ring
+    rw [e]
+    refine (cd_intCast_le _).trans ?_
+    have h1 := (hw σ).2 rfl
+    rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
+    push_cast
+    constructor <;> omega
+  · have e : w σ - blockCtr (2 * h + 1) ((y + unit p μ) σ) =
+        ((rep (scaleSite (2 * h + 1) y) h w σ : ℤ) : ZMod ((2 * h + 1) * p)) := by
+      rw [rep_cast, Pi.add_apply, unit, Pi.single_eq_of_ne hσ, add_zero]
+      rfl
+    rw [e]
+    refine (cd_intCast_le _).trans ?_
+    have h1 := (hw σ).1 hσ
+    rw [← Int.ofNat_le, Int.natCast_natAbs, abs_le]
+    constructor <;> omega
+
+end Blocks
+
+/-! ### Sites transported along an equality of sizes -/
+
+namespace GField
+
+variable {G : GaugeGroup N} {n n' : ℕ}
+
+/-- The value of a transported field at a site is the value of the field at the transported
+site. -/
+theorem cast_apply [NeZero n] (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n') :
+    V.cast h μ x = V μ fun σ ↦ ((x σ).val : ZMod n) := by
+  subst h
+  simp only [cast_rfl, ZMod.natCast_zmod_val]
+
+end GField
+
+/-- The transport of a site along an equality of sizes commutes with the steps. -/
+theorem natCast_val_add_unit {n n' : ℕ} [NeZero n] (h : n = n') (x : Site n) (μ : Fin 4) :
+    (fun σ ↦ (((x + unit n μ) σ).val : ZMod n')) = (fun σ ↦ ((x σ).val : ZMod n')) + unit n' μ := by
+  subst h
+  simp only [ZMod.natCast_zmod_val]
+
+/-- A site of one of the two blocks of a bond lies in the block of one of the ends of the bond,
+for an odd `L`. -/
+theorem blockIdx_of_blockPair {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p)] {μ : Fin 4}
+    {y : Site p} {w : Site (L * p)} (hw : blockPair L μ y w) :
+    (∀ σ, blockIdx L p (w σ) = y σ) ∨ ∀ σ, blockIdx L p (w σ) = (y + unit p μ) σ := by
+  obtain ⟨h, rfl⟩ := hL
+  have hh : (2 * h + 1) / 2 = h := by omega
+  unfold blockPair at hw
+  rw [hh] at hw
+  rcases hw with hw | hw
+  · exact Or.inl (blockIdx_of_bm hw)
+  · exact Or.inr (blockIdx_of_bp hw)
+
+/-! ### The averages of the orders read on a set -/
+
 section FieldAverage
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
+
+/-- The lattices `T^{(i)}`, `i ≤ k`, have at least two points per side: `2L + 2 ≤ L ℓ_𝕋/a_i`. -/
+theorem Scales.two_mul_L_add_two_le {i : ℕ} (hi : i ≤ S.k) :
+    2 * S.L + 2 ≤ S.L * S.cellNum i := by
+  have hp : S.L ≤ S.L ^ (S.mT + S.k - i) :=
+    Nat.le_self_pow (by have := S.one_le_mT; omega) _
+  have h3 := S.three_le_L
+  unfold Scales.cellNum
+  nlinarith
+
+/-- The point of `T^{(i)}` of a site of the lattice `L (ℓ_𝕋/a_{i+1})` lies, as a fine site, in
+the cell of `T^{(i+1)}` of the block of `T^{(i+1)}` of the site: the cells of the scales are
+nested. -/
+theorem Scales.cubeOf_centre_natCast_val {i : ℕ} (hi : i + 1 ≤ S.k)
+    (w : Site (S.L * S.cellNum (i + 1))) :
+    (S.cells (i + 1) hi).cubeOf
+        ((S.cells i (by omega)).centre fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) =
+      fun σ ↦ blockIdx S.L (S.cellNum (i + 1)) (w σ) := by
+  funext σ
+  have h1 : S.L ^ i * S.cellNum i = S.size := S.L_pow_mul_cellNum (by omega)
+  have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
+  have hv : (((w σ).val : ZMod (S.cellNum i))).val = (w σ).val := by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt ((w σ).val_lt.trans_eq h2)]
+  change blockIdx (S.L ^ (i + 1)) (S.cellNum (i + 1))
+    (blockCtr (S.L ^ i) ((w σ).val : ZMod (S.cellNum i)) : ZMod S.size) = _
+  rw [pow_succ, ← blockIdx_blockIdx h1 h2 S.odd_L.pow S.odd_L, blockIdx_blockCtr h1 S.odd_L.pow]
+  simp only [blockIdx, hv]
+
+/-- If `W` is a union of cells of `T^{(j)}` and both ends of a bond of `T^{(i+1)}`, `i + 1 ≤ j`,
+are centres in `W`, then the sites of `T^{(i)}` of the two blocks of the bond are centres in
+`W`. -/
+theorem Scales.centre_natCast_val_mem {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j) {μ : Fin 4}
+    {y : Site (S.cellNum (i + 1))} (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+    (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
+    {w : Site (S.L * S.cellNum (i + 1))} (hw : blockPair S.L μ y w) :
+    (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W := by
+  have hik : i + 1 ≤ S.k := by omega
+  have hW' : (S.cells (i + 1) hik).IsUnion W := hW.of_dvd (Scales.grid_side_dvd _ _ hij)
+  have hc := S.cubeOf_centre_natCast_val hik w
+  rcases blockIdx_of_blockPair S.odd_L hw with h | h
+  · refine hW' _ hy (CubeGrid.mem_sites.2 ?_)
+    rw [hc]
+    exact (funext h).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) y).symm
+  · refine hW' _ hy' (CubeGrid.mem_sites.2 ?_)
+    rw [hc]
+    exact (funext h).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) _).symm
 
 /-- The average `M^j` of order `j` of a gauge field on the fine lattice, a gauge field on
 `T^{(j)}` (Core, `def:average`). -/
 def fieldAverage (j : ℕ) (hj : j ≤ S.k) (V : GField G S.size) : GField G (S.cellNum j) :=
   averagePow G hr S.L j (V.cast (S.fineSize_cellNum (by omega)))
 
-/-- The fields of the fine lattice at which the averages of all orders `j ≤ k` take the first
-branch of `eq:average` at every bond (the set `𝒪`). -/
-def fineAvgDomain : Set (GField G S.size) :=
-  {V | ∀ j (hj : j ≤ S.k), V.cast (S.fineSize_cellNum (by omega)) ∈ avgDomain hr S.L j}
+/-- **`M^{i+1} = M ∘ M^i`** for the averages of the fine lattice. -/
+theorem fieldAverage_succ {i : ℕ} (hi : i + 1 ≤ S.k) (V : GField G S.size) :
+    fieldAverage S hr (i + 1) hi V = blockAverage G hr S.L
+      ((fieldAverage S hr i (by omega) V).cast (S.L_mul_cellNum_succ (by omega)).symm) := by
+  unfold fieldAverage
+  rw [averagePow_succ', ← averagePow_cast hr S.L (S.L_mul_cellNum_succ (by omega)).symm,
+    GField.cast_cast, GField.cast_cast]
 
-theorem isClosed_fineAvgDomain : IsClosed (fineAvgDomain S hr) := by
-  simp only [fineAvgDomain, Set.ofPred_forall]
-  exact isClosed_iInter fun j ↦ isClosed_iInter fun hj ↦
-    (isClosed_avgDomain hr S.L j).preimage (GField.continuous_cast _)
+/-- **The domain of the averages read on a set `W` of fine sites up to the order `j`** (Core,
+`def:average`, l.1036-1053): the fields of the fine lattice at which, for every order
+`i + 1 ≤ j`, the average of order `i + 1` takes the first branch of `eq:average` at every bond of
+`T^{(i+1)}` both of whose ends are centres in `W`; that is, `⋂_c 𝒪_c` over these bonds `c`, for
+the field `M^i(U)` of `T^{(i)}`.  It reads neither the orders above `j` nor the bonds with an end
+off `W`.  When `W` is a union of cells of `T^{(j)}`, it is closed and the averages of the orders
+`i ≤ j` at the bonds of `T^{(i)}` with both ends in `W` are continuous on it
+(`CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`). -/
+def fineAvgDomainOn (W : Finset (Site S.size)) (j : ℕ) (hj : j ≤ S.k) :
+    Set (GField G S.size) :=
+  {V | ∀ i (hi : i < j) (μ : Fin 4) (y : Site (S.cellNum (i + 1))),
+    (S.cells (i + 1) (by omega)).centre y ∈ W →
+      (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W →
+        ((fieldAverage S hr i (by omega) V).cast
+          (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L μ y}
 
-theorem continuousOn_fieldAverage (j : ℕ) (hj : j ≤ S.k) :
-    ContinuousOn (fieldAverage S hr j hj) (fineAvgDomain S hr) :=
-  (continuousOn_averagePow hr S.L j).comp (GField.continuous_cast _).continuousOn
-    fun _ hV ↦ hV j hj
+theorem fineAvgDomainOn_zero (W : Finset (Site S.size)) :
+    fineAvgDomainOn S hr W 0 (Nat.zero_le _) = Set.univ :=
+  Set.eq_univ_of_forall fun _ i hi ↦ absurd hi (Nat.not_lt_zero i)
+
+theorem fineAvgDomainOn_succ (W : Finset (Site S.size)) {m : ℕ} (hm : m + 1 ≤ S.k) :
+    fineAvgDomainOn S hr W (m + 1) hm = fineAvgDomainOn S hr W m (by omega) ∩
+      ⋂ (μ : Fin 4) (y : Site (S.cellNum (m + 1)))
+        (_ : (S.cells (m + 1) hm).centre y ∈ W)
+        (_ : (S.cells (m + 1) hm).centre (y + unit _ μ) ∈ W),
+        {V | ((fieldAverage S hr m (by omega) V).cast
+          (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L μ y} := by
+  ext V
+  simp only [fineAvgDomainOn, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
+  refine ⟨fun h ↦ ⟨fun i hi ↦ h i (by omega), fun μ y hy hy' ↦ h m (by omega) μ y hy hy'⟩,
+    fun h i hi ↦ ?_⟩
+  rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
+  · exact h.1 i hi
+  · exact h.2
+
+theorem fineAvgDomainOn_anti (W : Finset (Site S.size)) {m j : ℕ} (hmj : m ≤ j) (hj : j ≤ S.k) :
+    fineAvgDomainOn S hr W j hj ⊆ fineAvgDomainOn S hr W m (hmj.trans hj) :=
+  fun _ hV i hi ↦ hV i (by omega)
+
+/-- **The domain of the averages read on `W` is closed, and the averages read are continuous on
+it**: if `W` is a union of cells of `T^{(j)}`, then `fineAvgDomainOn W m` is closed for `m ≤ j`,
+and for `i ≤ m` the value `M^i(U)(c)` at a bond `c` of `T^{(i)}` with both ends in `W` is a
+continuous function of `U` on it.  The proof is the locality of the average
+(`CoreLean.WilsonLoop.continuousOn_blockAverage_apply`): `M^{i+1}(U)(c)` reads `M^i(U)` only on
+the bonds of the two blocks of `c`, whose ends are centres in `W`. -/
+theorem isClosed_fineAvgDomainOn_and_continuousOn {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) :
+    ∀ m (hm : m ≤ j), IsClosed (fineAvgDomainOn S hr W m (hm.trans hj)) ∧
+      ∀ i (hi : i ≤ m) (μ : Fin 4) (y : Site (S.cellNum i)),
+        (S.cells i (by omega)).centre y ∈ W → (S.cells i (by omega)).centre (y + unit _ μ) ∈ W →
+          ContinuousOn (fun V ↦ fieldAverage S hr i (by omega) V μ y)
+            (fineAvgDomainOn S hr W m (hm.trans hj))
+  | 0, _ => by
+    rw [fineAvgDomainOn_zero]
+    refine ⟨isClosed_univ, fun i hi μ y _ _ ↦ ?_⟩
+    obtain rfl : i = 0 := by omega
+    exact ((continuous_apply y).comp ((continuous_apply μ).comp
+      (GField.continuous_cast _))).continuousOn
+  | m + 1, hm => by
+    obtain ⟨hC, hc⟩ := isClosed_fineAvgDomainOn_and_continuousOn hj hW m (by omega)
+    have hmk : m + 1 ≤ S.k := by omega
+    have hn : 2 * S.L + 2 ≤ S.L * S.cellNum (m + 1) := S.two_mul_L_add_two_le hmk
+    have h2 : S.L * S.cellNum (m + 1) = S.cellNum m := S.L_mul_cellNum_succ (by omega)
+    have hf : ∀ (μ : Fin 4) (y : Site (S.cellNum (m + 1))),
+        (S.cells (m + 1) hmk).centre y ∈ W → (S.cells (m + 1) hmk).centre (y + unit _ μ) ∈ W →
+        ∀ σ w, blockPair S.L μ y w → blockPair S.L μ y (w + unit _ σ) →
+          ContinuousOn (fun V ↦ (fieldAverage S hr m (by omega) V).cast h2.symm σ w)
+            (fineAvgDomainOn S hr W m (by omega)) := by
+      intro μ y hy hy' σ w hw hw'
+      simp only [GField.cast_apply]
+      refine hc m le_rfl σ _ (S.centre_natCast_val_mem hj hW (by omega) hy hy' hw) ?_
+      convert S.centre_natCast_val_mem hj hW (by omega) hy hy' hw' using 2
+      exact congrArg _ (natCast_val_add_unit h2 w σ).symm
+    rw [fineAvgDomainOn_succ S hr W hmk]
+    refine ⟨?_, fun i hi μ y hy hy' ↦ ?_⟩
+    · refine isClosed_inter_iInter_of_inter hC fun μ ↦ isClosed_inter_iInter_of_inter hC fun y ↦
+        isClosed_inter_iInter_of_inter hC fun hy ↦ isClosed_inter_iInter_of_inter hC fun hy' ↦ ?_
+      exact isClosed_inter_avgLoopsAt S.odd_L hn μ y hC (hf μ y hy hy')
+    rcases Nat.lt_or_ge i (m + 1) with h | h
+    · exact (hc i (by omega) μ y hy hy').mono Set.inter_subset_left
+    obtain rfl : i = m + 1 := by omega
+    have e : (fun V ↦ fieldAverage S hr (m + 1) (by omega) V μ y) = fun V ↦
+        blockAverage G hr S.L ((fieldAverage S hr m (by omega) V).cast h2.symm) μ y :=
+      funext fun V ↦ by rw [fieldAverage_succ]
+    rw [e]
+    refine continuousOn_blockAverage_apply hr S.odd_L hn μ y
+      (fun σ w hw hw' ↦ (hf μ y hy hy' σ w hw hw').mono Set.inter_subset_left) fun V hV ↦ ?_
+    simp only [Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq] at hV
+    exact hV.2 μ y hy hy'
+
+/-- The domain of the averages read on a union `W` of cells of `T^{(j)}` up to the order `j` is
+closed. -/
+theorem isClosed_fineAvgDomainOn {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) : IsClosed (fineAvgDomainOn S hr W j hj) :=
+  (isClosed_fineAvgDomainOn_and_continuousOn S hr hj hW j le_rfl).1
+
+/-- On the domain of the averages read on a union `W` of cells of `T^{(j)}`, the average of an
+order `i ≤ j` at a bond of `T^{(i)}` with both ends in `W` is continuous. -/
+theorem continuousOn_fieldAverage_apply {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i ≤ j) (μ : Fin 4) (y : Site (S.cellNum i))
+    (hy : (S.cells i (by omega)).centre y ∈ W)
+    (hy' : (S.cells i (by omega)).centre (y + unit _ μ) ∈ W) :
+    ContinuousOn (fun V ↦ fieldAverage S hr i (by omega) V μ y) (fineAvgDomainOn S hr W j hj) :=
+  (isClosed_fineAvgDomainOn_and_continuousOn S hr hj hW j le_rfl).2 i hij μ y hy hy'
 
 end FieldAverage
 
@@ -321,9 +761,11 @@ def fieldsWithData (V : Data G S) : Set (SupportField G W) :=
     (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W →
       fieldAverage S hr j hj (U.extend V.background) b.1 b.2 = V j b.1 b.2}
 
-/-- The fields on `W` whose continuation by `V₀` lies in the domain `𝒪` of the averages. -/
-def avgDomainOn (V : Data G S) : Set (SupportField G W) :=
-  {U | U.extend V.background ∈ fineAvgDomain S hr}
+/-- The fields on `W` whose continuation by `V₀` lies in the domain of the averages of the orders
+`i ≤ j` at the bonds of `T^{(i)}` with both ends in `W` (`fineAvgDomainOn`): the domain on which
+the constraints of `𝔙_W(V)` of the orders `i ≤ j` are continuous. -/
+def avgDomainOn (j : ℕ) (hj : j ≤ S.k) (V : Data G S) : Set (SupportField G W) :=
+  {U | U.extend V.background ∈ fineAvgDomainOn S hr W j hj}
 
 /-- The constraint set `𝔘_W(α) ∩ 𝔙_W(V)` of the variational problem on `W` (Core,
 `def:minimal`, `def:support`). -/
@@ -358,77 +800,89 @@ def MinimiserExists (hG : G.LieInput) (a₀v a₁v B₃ : ℝ) : Prop :=
 
 variable {hr D W}
 
-/-! ### Closedness and existence -/
+/-! ### Closedness and existence
 
-omit [CompactSpace G.carrier] in
-private theorem isClosed_inter_iInter {X : Type*} {ι : Sort*} [TopologicalSpace X] {A : Set X}
-    {T : ι → Set X} (hA : IsClosed A) (h : ∀ i, IsClosed (A ∩ T i)) :
-    IsClosed (A ∩ ⋂ i, T i) := by
-  have e : A ∩ ⋂ i, T i = A ∩ ⋂ i, (A ∩ T i) := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_iInter]
-    exact ⟨fun h ↦ ⟨h.1, fun i ↦ ⟨h.1, h.2 i⟩⟩, fun h ↦ ⟨h.1, fun i ↦ (h.2 i).2⟩⟩
-  rw [e]
-  exact hA.inter (isClosed_iInter h)
+The results below are stated for a support `W` which is a union of cells of `T^{(j)}` (`hW`) and
+a sequence of domains with no layers above `j` (`hΩ : Ω_{j+1} = ∅`), so that the constraints of
+`𝔙_W(V)` read only the averages of the orders `i ≤ j`, at bonds with both ends in `W`, and these
+are continuous on `avgDomainOn W j`.  For `j = k` the second condition holds for every sequence
+(`CoreLean.WilsonLoop.DomainSeq.Ω_eq_empty`). -/
 
-theorem isClosed_avgDomainOn (V : Data G S) : IsClosed (avgDomainOn hr W V) :=
-  (isClosed_fineAvgDomain S hr).preimage (SupportField.continuous_extend _)
+variable {j : ℕ} {hj : j ≤ S.k}
 
-/-- `𝔙_W(V) ∩ 𝒪` is closed. -/
-theorem isClosed_avgDomainOn_inter_fieldsWithData (V : Data G S) :
-    IsClosed (avgDomainOn hr W V ∩ fieldsWithData hr D W V) := by
-  have hA := isClosed_avgDomainOn (hr := hr) (W := W) V
+theorem isClosed_avgDomainOn (hW : (S.cells j hj).IsUnion W) (V : Data G S) :
+    IsClosed (avgDomainOn hr W j hj V) :=
+  (isClosed_fineAvgDomainOn S hr hj hW).preimage (SupportField.continuous_extend _)
+
+/-- A bond of a layer of order `i > j` does not exist when `Ω_{j+1} = ∅`. -/
+theorem DomainSeq.not_mem_layerBonds_of_lt (hΩ : D.Ω (j + 1) = ∅) {i : ℕ} (hi : i ≤ S.k)
+    (hji : j < i) (b : Fin 4 × Site (S.cellNum i)) : b ∉ D.layerBonds i hi := fun hb ↦ by
+  have hsub : D.Ω i ⊆ ∅ := hΩ ▸ D.Ω_anti hji
+  rcases (D.mem_layerBonds.1 hb).1 with h | h
+  · exact Finset.notMem_empty _ (hsub h)
+  · exact Finset.notMem_empty _ (hsub h)
+
+/-- `𝔙_W(V) ∩ 𝒪_W` is closed. -/
+theorem isClosed_avgDomainOn_inter_fieldsWithData (hW : (S.cells j hj).IsUnion W)
+    (hΩ : D.Ω (j + 1) = ∅) (V : Data G S) :
+    IsClosed (avgDomainOn hr W j hj V ∩ fieldsWithData hr D W V) := by
+  have hA := isClosed_avgDomainOn (hr := hr) hW V
   simp only [fieldsWithData, Set.ofPred_forall]
-  refine isClosed_inter_iInter hA fun j ↦ isClosed_inter_iInter hA fun hj ↦
-    isClosed_inter_iInter hA fun b ↦ isClosed_inter_iInter hA fun _ ↦
-    isClosed_inter_iInter hA fun _ ↦ isClosed_inter_iInter hA fun _ ↦ ?_
+  refine isClosed_inter_iInter_of_inter hA fun i ↦ isClosed_inter_iInter_of_inter hA fun hi ↦
+    isClosed_inter_iInter_of_inter hA fun b ↦ isClosed_inter_iInter_of_inter hA fun hb ↦
+    isClosed_inter_iInter_of_inter hA fun hb1 ↦ isClosed_inter_iInter_of_inter hA fun hb2 ↦ ?_
+  rcases Nat.lt_or_ge j i with hji | hij
+  · exact absurd hb (D.not_mem_layerBonds_of_lt hΩ hi hji b)
   have hc : ContinuousOn (fun U : SupportField G W ↦
-      fieldAverage S hr j hj (U.extend V.background) b.1 b.2) (avgDomainOn hr W V) := by
-    have h : ContinuousOn (fun U : SupportField G W ↦
-        fieldAverage S hr j hj (U.extend V.background)) (avgDomainOn hr W V) :=
-      (continuousOn_fieldAverage S hr j hj).comp
-        (SupportField.continuous_extend V.background).continuousOn fun _ hU ↦ hU
-    exact (continuous_apply b.2).comp_continuousOn ((continuous_apply b.1).comp_continuousOn h)
-  exact hc.preimage_isClosed_of_isClosed hA (isClosed_singleton (x := V j b.1 b.2))
+      fieldAverage S hr i hi (U.extend V.background) b.1 b.2) (avgDomainOn hr W j hj V) :=
+    (continuousOn_fieldAverage_apply S hr hj hW hij b.1 b.2 hb1 hb2).comp
+      (SupportField.continuous_extend V.background).continuousOn fun _ hU ↦ hU
+  exact hc.preimage_isClosed_of_isClosed hA (isClosed_singleton (x := V i b.1 b.2))
 
-/-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪` is closed. -/
-theorem isClosed_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S) :
-    IsClosed (constraintSet hr D W hG α V ∩ avgDomainOn hr W V) := by
+/-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is closed. -/
+theorem isClosed_constraintSet_inter (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
+    (hG : G.LieInput) (α : ℝ) (V : Data G S) :
+    IsClosed (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) := by
   rw [constraintSet, Set.inter_assoc, Set.inter_comm (fieldsWithData _ _ _ _)]
-  exact (isClosed_regularFields D W hG α).inter (isClosed_avgDomainOn_inter_fieldsWithData V)
+  exact (isClosed_regularFields D W hG α).inter
+    (isClosed_avgDomainOn_inter_fieldsWithData hW hΩ V)
 
-/-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪` is compact. -/
-theorem isCompact_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S) :
-    IsCompact (constraintSet hr D W hG α V ∩ avgDomainOn hr W V) :=
-  (isClosed_constraintSet_inter hG α V).isCompact
+/-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is compact. -/
+theorem isCompact_constraintSet_inter (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
+    (hG : G.LieInput) (α : ℝ) (V : Data G S) :
+    IsCompact (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) :=
+  (isClosed_constraintSet_inter hW hΩ hG α V).isCompact
 
-/-- The action attains its minimum on `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪` when this set is nonempty. -/
-theorem exists_isMinOn_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hne : (constraintSet hr D W hG α V ∩ avgDomainOn hr W V).Nonempty) :
-    ∃ U ∈ constraintSet hr D W hG α V ∩ avgDomainOn hr W V,
-      IsMinOn SupportField.action (constraintSet hr D W hG α V ∩ avgDomainOn hr W V) U :=
-  (isCompact_constraintSet_inter hG α V).exists_isMinOn hne
+/-- The action attains its minimum on `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` when this set is nonempty. -/
+theorem exists_isMinOn_constraintSet_inter (hW : (S.cells j hj).IsUnion W)
+    (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hne : (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V).Nonempty) :
+    ∃ U ∈ constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V,
+      IsMinOn SupportField.action (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) U :=
+  (isCompact_constraintSet_inter hW hΩ hG α V).exists_isMinOn hne
     SupportField.continuous_action.continuousOn
 
 /-- A minimal field exists (Core, `def:minimal`(ii)) when the constraint set `𝔘_W(α) ∩ 𝔙_W(V)`
-is nonempty and lies in the domain `𝒪` of the averages.  The nonemptiness for regular data is
-`thm:minimiser`(i) (`CoreLean.WilsonLoop.MinimiserExists`). -/
-theorem exists_isMinimal_of_nonempty (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W V)
+is nonempty and lies in the domain `𝒪_W` of the averages read by the constraints.  The
+nonemptiness for regular data is `thm:minimiser`(i) (`CoreLean.WilsonLoop.MinimiserExists`). -/
+theorem exists_isMinimal_of_nonempty (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
+    (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W j hj V)
     (hne : (constraintSet hr D W hG α V).Nonempty) :
     ∃ U, IsMinimal hr D W hG α V U := by
   rw [← Set.inter_eq_left.2 hsub] at hne
-  obtain ⟨U, hU, hmin⟩ := exists_isMinOn_constraintSet_inter hG α V hne
+  obtain ⟨U, hU, hmin⟩ := exists_isMinOn_constraintSet_inter hW hΩ hG α V hne
   rw [Set.inter_eq_left.2 hsub] at hU hmin
   exact ⟨U, hU, hmin⟩
 
-/-- The minimal fields of a constraint set inside `𝒪` form a compact set. -/
-theorem isCompact_setOf_isMinimal (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W V) :
+/-- The minimal fields of a constraint set inside `𝒪_W` form a compact set. -/
+theorem isCompact_setOf_isMinimal (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
+    (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W j hj V) :
     IsCompact {U | IsMinimal hr D W hG α V U} := by
   have hK : IsCompact (constraintSet hr D W hG α V) := by
     rw [← Set.inter_eq_left.2 hsub]
-    exact isCompact_constraintSet_inter hG α V
+    exact isCompact_constraintSet_inter hW hΩ hG α V
   rcases (constraintSet hr D W hG α V).eq_empty_or_nonempty with h | h
   · have : {U | IsMinimal hr D W hG α V U} = ∅ := by
       ext U

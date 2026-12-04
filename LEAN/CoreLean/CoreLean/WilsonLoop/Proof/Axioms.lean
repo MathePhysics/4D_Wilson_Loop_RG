@@ -1459,12 +1459,6 @@ info: 'CoreLean.WilsonLoop.isCompact_setOf_isMinimal' depends on axioms: [propex
 #print axioms CoreLean.WilsonLoop.isCompact_setOf_isMinimal
 
 /--
-info: 'CoreLean.WilsonLoop.continuousOn_cubeData' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.continuousOn_cubeData
-
-/--
 info: 'CoreLean.WilsonLoop.cubePlaqValue_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -1571,18 +1565,6 @@ info: 'CoreLean.WilsonLoop.cubeData_eq_gridExt' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeData_eq_gridExt
-
-/--
-info: 'CoreLean.WilsonLoop.mem_cubeDataDomain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.mem_cubeDataDomain_iff
-
-/--
-info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_eq
 
 /--
 info: 'CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
