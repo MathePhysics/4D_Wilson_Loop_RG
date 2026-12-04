@@ -167,7 +167,7 @@ lemma local_of_weighted (ha : a ≠ 0) {x z : Site n} (hxz : S.sc x ≤ S.sc z +
 /-- `lem:cubic-gradient` (`eq:cubic-gradient`): for a sequence of domains with `RM ≥ 1`, a configuration whose
 plaquettes with corners in `Ω_j` satisfy `‖𝐔(∂p) - 1‖ ≤ ε(η/a_j)²`, `L²ε ≤ c₆`, whose transports change the
 operator norm by a factor of at most `2`, and a `1`-form `A` with values in `𝔤^c` and `‖A‖_{∞,*} ≤ c₆/(2L)`:
-`‖𝖭₀(A)‖_{∞,(-3)} ≤ C₀‖A‖_{∞,*}²`, `C₀ = 4(84√NL³ + 108L³ + 6C₈L⁴)`, `C₈ = 512N`. -/
+`‖𝖭₀(A)‖_{∞,(-3)} ≤ C₀‖A‖_{∞,*}²`, `C₀ = 4(56√NL³ + 72L³ + 6C₈L⁴)`, `C₈ = 512N`. -/
 theorem cubic_gradient [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ S.RM) (U : Config N n)
     (hU : ∀ μ x, U μ x ∈ G.complexified) {ε : ℝ} (hε : 0 ≤ ε)
     (hLε : (S.L : ℝ) ^ 2 * ε ≤ 1 / (48 * Real.sqrt N))
@@ -178,7 +178,7 @@ theorem cubic_gradient [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ 
     (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)
     (hm : S.normStar a U A ≤ 1 / (48 * Real.sqrt N) / (2 * S.L)) :
     S.wnorm ‖a‖ (-3) (fun μ x => N0 a hG U A μ x) ≤
-      4 * (84 * Real.sqrt N * (S.L : ℝ) ^ 3 + 108 * (S.L : ℝ) ^ 3 + 6 * (512 * N) * (S.L : ℝ) ^ 4) *
+      4 * (56 * Real.sqrt N * (S.L : ℝ) ^ 3 + 72 * (S.L : ℝ) ^ 3 + 6 * (512 * N) * (S.L : ℝ) ^ 4) *
         S.normStar a U A ^ 2 := by
   have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
   set m := S.normStar a U A with hmdef
@@ -205,7 +205,7 @@ theorem cubic_gradient [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ 
     have e : s ^ (3 : ℤ) = s ^ 3 := by norm_cast
     rw [e]
     calc s ^ 3 * ‖N0 a hG U A μ x‖
-        ≤ s ^ 3 * (4 * (84 * Real.sqrt N * (S.L : ℝ) ^ 3 + 108 * (S.L : ℝ) ^ 3 +
+        ≤ s ^ 3 * (4 * (56 * Real.sqrt N * (S.L : ℝ) ^ 3 + 72 * (S.L : ℝ) ^ 3 +
             6 * (512 * N) * (S.L : ℝ) ^ 4) * (s ^ 3)⁻¹ * m ^ 2) :=
           mul_le_mul_of_nonneg_left hb (by positivity)
       _ = _ := by field_simp

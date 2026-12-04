@@ -44,7 +44,6 @@ lemma Kv_nonneg {δ β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) :
   have : (0 : ℝ) ≤ S.L := by positivity
   positivity
 
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(v), the interchanged form `‖ζG'∇λ‖_β`, on the torus**: for `λ = (λ_μ)` supported in `Δ̃(y')`
 with `|λ_μ| ≤ Γ`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` at the spacing `a₀`, and `ζ` supported in `Δ̃(y)`,
 `‖ζG'∇λ‖_β ≤ N_{cb}a₀√N(a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{(7/8)δ(8L² + L + 4)}e^{-(7/8)δd(y, y')}·2Γ`. -/
@@ -186,7 +185,6 @@ theorem Gp_holder_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
         have := card_blocks_near S H.hRM8 y'
         simp only [Ncb]; linarith
 
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(viii) with (v), the interchanged source `‖ζ(G∇K)_{k₀}‖_β` for `G`, on the torus**: with the
 hypotheses of `Gs_bounds_torus`, for `K = (K_ν)` supported in `Δ̃(y')` with `|K_ν| ≤ Γ`, `∇K = Σ_νD_{𝐔,ν}K_ν` on the
 components at the spacing `1`, and `ζ` supported in `Δ̃(y)` (the block decomposition of `K`, `DsU_srcFw`, `shift_ref`,
@@ -248,21 +246,19 @@ theorem Gs_holder_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
   obtain ⟨c, Ko, C, Ko', C', hc', hKo, hC, hGH⟩ := Gs_holder_torus h₀ hh₀ G hGc hG hN
   refine ⟨c, Ko, C, Ko', C', hc', hKo, hC, ?_⟩
   intro S hSL
-  subst hSL
   intro hRM2' hRM18 hRM11 hR1' hn hGG X α₁ η δ0 δ₁ H hsmallTb hXc hαc hKαc hKαc' hε' hα512 hω hαZ hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS ε hε0 hε hΘ hδ₁0 hδ₁L hδ₁θ hRMs₁ hRM1₁ hRMF hc hc0 ha
-  obtain ⟨-, hD, -⟩ := hGH S rfl hRM2' hRM18 hRM11 hR1' hn hGG H hsmallTb hXc hαc hKαc hKαc' hε' hα512 hω hαZ hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS hε0 hε hΘ hδ₁0 hδ₁L hδ₁θ hRMs₁ hRM1₁ hRMF hc hc0 ha
+  obtain ⟨-, hD, -⟩ := hGH S hSL hRM2' hRM18 hRM11 hR1' hn hGG H hsmallTb hXc hαc hKαc hKαc' hε' hα512 hω hαZ hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS hε0 hε hΘ hδ₁0 hδ₁L hδ₁θ hRMs₁ hRM1₁ hRMF hc hc0 ha
   intro y y' hy' K Γ hΓ hsupp hbd β hβ0 hβ1 k0 ζ Zβ Zi hZβ hZi hζs hζb hζm
   set Gop := Gs S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ ha
   have hδ0 := hδ₁0
-  have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+  have hL : (0 : ℝ) ≤ S.L := Nat.cast_nonneg _
   have hAd0 : ∀ (W' : (Matrix (Fin N) (Fin N) ℂ)ˣ), Ad W' (0 : Mat) = 0 := fun W' => by
     simpa using Ad_smul W' (0 : ℂ) (0 : Mat)
   set Kw : Fin 4 → Site NF → Fin 4 → Site NF → Mat := fun ν w k x =>
     if x ∈ Blk S.toDomSeq (jj w) w then K ν k x else 0
   have hdec : ∀ ν k, K ν k = fun x => ∑ w ∈ nearB S y', Kw ν w k x := fun ν k => by
     have := sum_blk_restrict S y' (fun (p : Fin 4 × Fin 4) => K p.1 p.2) fun p x hx => hsupp p.1 p.2 x (by
-      have h0 : (0 : ℝ) ≤ (S.L : ℝ) ^ jj y' := by positivity
-      linarith)
+      exact (le_mul_of_one_le_left (pow_nonneg hL _) (by norm_num)).trans hx.le)
     exact congrFun this (ν, k)
   have hDsum : ∀ ν (s : Finset (Site NF)) (g : Site NF → Site NF → Mat),
       Dfw 1 (cfgX X) ν (fun x => ∑ w ∈ s, g w x) = ∑ w ∈ s, Dfw 1 (cfgX X) ν (g w) := fun ν s g => by
@@ -324,12 +320,16 @@ theorem Gs_holder_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
         unfold nsq at hb ⊢
         calc ∑ k, hs2 (-Ad (cfgX X μ x) (Kw μ w k (x + unit NF μ))) ≤ ∑ k, 4 * hs2 (Kw μ w k (x + unit NF μ)) := by
               refine Finset.sum_le_sum fun k _ => ?_
-              rw [← hs_sq, ← hs_sq, SupportCont.hs_neg]
-              have h := H.hs_Ad_fw μ x (Kw μ w k (x + unit NF μ))
-              have h0 := hs_nonneg (Ad (cfgX X μ x) (Kw μ w k (x + unit NF μ)))
-              nlinarith
+              let Z := Kw μ w k (x + unit NF μ)
+              have hn := H.hs_Ad_fw μ x Z
+              calc hs2 (-Ad (cfgX X μ x) Z) = hs (Ad (cfgX X μ x) Z) ^ 2 := by
+                    rw [← hs_sq, SupportCont.hs_neg]
+                _ ≤ (2 * hs Z) ^ 2 := pow_le_pow_left₀ (hs_nonneg _) hn 2
+                _ = 4 * hs2 Z := by rw [← hs_sq, mul_pow]; norm_num
           _ = 4 * ∑ k, hs2 (Kw μ w k (x + unit NF μ)) := by rw [Finset.mul_sum]
-          _ ≤ (2 * Γ) ^ 2 := by nlinarith
+          _ ≤ (2 * Γ) ^ 2 := by
+              rw [mul_pow, show (2 : ℝ)^2 = 4 by norm_num]
+              exact mul_le_mul_of_nonneg_left hb (by norm_num)
       · rw [Pi.single_eq_of_ne hne]
         simp [nsq, hs2, ntr]; positivity
     have hb := hD hw''B (by positivity : (0 : ℝ) ≤ 2 * Γ) hsuppF hbdF hβ0 hβ1 k0 ζ hZβ hZi hζs hζb hζm
@@ -341,11 +341,22 @@ theorem Gs_holder_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
         Real.exp (7 / 8 * δ₁ * (8 * (S.L : ℝ) ^ 2 + S.L + 4)) * Real.exp (-(7 / 8 * δ₁ * S.dF y y')) := by
       rw [← Real.exp_add]
       refine Real.exp_le_exp.2 ?_
-      have : S.dF y y' ≤ S.dF y w'' + (8 * (S.L : ℝ) ^ 2 + S.L + 4) := by linarith
-      nlinarith
-    have ha0 : 0 ≤ SequenceAverages.a0 S ^ 2 := by positivity
-    simp only [T]
-    gcongr
+      have hdist : S.dF y y' ≤ S.dF y w'' + (8 * (S.L : ℝ) ^ 2 + S.L + 4) := by
+        linarith only [ht1, ht2, hd1, hdist'']
+      let r : ℝ := 7 / 8 * δ₁
+      let B : ℝ := 8 * (S.L : ℝ) ^ 2 + S.L + 4
+      change -(r * S.dF y w'') ≤ r * B + -(r * S.dF y y')
+      calc -(r * S.dF y w'') = (-r) * S.dF y w'' := (neg_mul _ _).symm
+        _ ≤ (-r) * (S.dF y y' - B) :=
+          mul_le_mul_of_nonpos_left (sub_le_iff_le_add.mpr hdist) (neg_nonpos.mpr (by positivity))
+        _ = r * B + -(r * S.dF y y') := by rw [mul_sub, neg_mul, neg_mul, sub_neg_eq_add, add_comm]
+    have hscale : 0 ≤ ((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ jj y) ^ β :=
+      Real.rpow_nonneg (div_nonneg (pow_nonneg hL _) (pow_nonneg hL _)) _
+    have hDecay := mul_le_mul_of_nonneg_left hE (mul_nonneg hKv (pow_nonneg hL (jj y)))
+    have hSource := mul_le_mul_of_nonneg_right hDecay (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hΓ)
+    exact mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hSource (add_nonneg hZβ hZi)) hscale)
+      (sq_nonneg (SequenceAverages.a0 S))
   calc ∑ p ∈ (Finset.univ : Finset (Fin 4)) ×ˢ nearB S y', Transports.holderNorm S.L S.k SmallPlaquettes.triv β
         (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) •
           Gop ((0 : Fin 4 → Site NF → Mat) + DsU S X (srcFw S X p.1 (fun k => Kw p.1 p.2 k))) k0 x)
@@ -355,5 +366,4 @@ theorem Gs_holder_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
     _ ≤ Ncb S * T := by
         have hT0 : 0 ≤ T := by simp only [T]; positivity
         refine mul_le_mul_of_nonneg_right ?_ hT0
-        have := card_blocks_near S H.hRM8 y'
-        simp only [Ncb]; linarith
+        exact mul_le_mul_of_nonneg_left (card_blocks_near S H.hRM8 y') (by norm_num)

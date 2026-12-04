@@ -12,7 +12,7 @@ The four factors are bounded by `norm_Eop_sub_one_le` (`‖E_Z - 1‖ ≤ 4‖Z�
 `norm_g_scale` is the bound of the core in the quantities of the scale `j` (`s = a_j ≥ η`):
 `‖A‖ ≤ Ls⁻¹m`, first differences `≤ L²s⁻²m`, `‖𝐔(∂p) - 1‖ ≤ L²ε(η/s)²` on the plaquettes at `b`, and
 `|z|Lm ≤ c₆`, `L²ε ≤ c₆`; it gives `‖g(z)‖ ≤ C_g s⁻³|z|m(|z|m + ε)` with the core's
-`C_g = 84√NL³ + 108L³ + 6C₈L⁴`. With Cauchy's estimate on the circle `|z| = c₆/(Lm)` (`norm_N0_le`) this
+`C_g = 56√NL³ + 72L³ + 6C₈L⁴`. With Cauchy's estimate on the circle `|z| = c₆/(Lm)` (`norm_N0_le`) this
 gives `cubic_gradient_bond`: `‖𝖭₀(A)(b)‖ ≤ C₀s⁻³m²`, `C₀ = 4C_g`, for `m ≤ c₆/(2L)`, which is
 `eq:cubic-gradient` at the bond `b` (the weighted norms supply exactly these local bounds).
 -/
@@ -204,7 +204,7 @@ theorem norm_g_le [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Config N n)
     (mul_le_mul hE hJ' (norm_nonneg _) (by positivity))
 
 /-- The bound of `g` in the quantities of the scale `s = a_j` (the core's
-`‖g(z)‖ ≤ C_g a^{-3}|z|m(|z|m + ε_𝐔)`, `C_g = 84√NL³ + 108L³ + 6C₈L⁴`). -/
+`‖g(z)‖ ≤ C_g a^{-3}|z|m(|z|m + ε_𝐔)`, `C_g = 56√NL³ + 72L³ + 6C₈L⁴`). -/
 theorem norm_g_scale [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Config N n)
     (hU : ∀ μ x, U μ x ∈ G.complexified) (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)
     (μ : Fin 4) (x : Site n) (z : ℂ) {s L m ε : ℝ} (hs : ‖a‖ ≤ s) (hL : 1 ≤ L) (hm : 0 ≤ m)
@@ -222,7 +222,7 @@ theorem norm_g_scale [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Config N n
       ‖Dfw a U ν (A μ) y‖ ≤ L ^ 2 / s ^ 2 * m ∧ ‖Dfw a U μ (A ν) y‖ ≤ L ^ 2 / s ^ 2 * m)
     (hDν : ∀ ν, ν ≠ μ → ‖Dfw a U ν (A ν) (x - unit n ν)‖ ≤ L ^ 2 / s ^ 2 * m) :
     ‖gradAction a hG U (z • A) μ x - current a hG U μ x - z • Ds2 a U (D1 a U A) μ x‖ ≤
-      (84 * Real.sqrt N * L ^ 3 + 108 * L ^ 3 + 6 * (512 * N) * L ^ 4) * (s ^ 3)⁻¹ *
+      (56 * Real.sqrt N * L ^ 3 + 72 * L ^ 3 + 6 * (512 * N) * L ^ 4) * (s ^ 3)⁻¹ *
         (‖z‖ * m) * (‖z‖ * m + ε) := by
   have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
   have hs0 : 0 < s := hη.trans_le hs
@@ -301,14 +301,14 @@ theorem norm_g_scale [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Config N n
         exact add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_right hP4 hR0)) le_rfl
     _ ≤ 54 * Real.sqrt N * L ^ 3 * ε * t * K + 72 * L ^ 3 * t ^ 2 * K +
         2 * (3 * (512 * N) * L ^ 4 * (t * (t + ε)) * K) := by linarith
-    _ ≤ (84 * Real.sqrt N * L ^ 3 + 108 * L ^ 3 + 6 * (512 * N) * L ^ 4) * K * t * (t + ε) := by
-        have hd : (84 * Real.sqrt N * L ^ 3 + 108 * L ^ 3 + 6 * (512 * N) * L ^ 4) * K * t * (t + ε) -
+    _ ≤ (56 * Real.sqrt N * L ^ 3 + 72 * L ^ 3 + 6 * (512 * N) * L ^ 4) * K * t * (t + ε) := by
+        have hd : (56 * Real.sqrt N * L ^ 3 + 72 * L ^ 3 + 6 * (512 * N) * L ^ 4) * K * t * (t + ε) -
             (54 * Real.sqrt N * L ^ 3 * ε * t * K + 72 * L ^ 3 * t ^ 2 * K +
               2 * (3 * (512 * N) * L ^ 4 * (t * (t + ε)) * K)) =
-            Real.sqrt N * L ^ 3 * K * (84 * t ^ 2 + 30 * (ε * t)) +
-              L ^ 3 * K * (36 * t ^ 2 + 108 * (ε * t)) := by ring
-        have hp : 0 ≤ Real.sqrt N * L ^ 3 * K * (84 * t ^ 2 + 30 * (ε * t)) +
-            L ^ 3 * K * (36 * t ^ 2 + 108 * (ε * t)) := by
+            Real.sqrt N * L ^ 3 * K * (56 * t ^ 2 + 2 * (ε * t)) +
+              L ^ 3 * K * (72 * (ε * t)) := by ring
+        have hp : 0 ≤ Real.sqrt N * L ^ 3 * K * (56 * t ^ 2 + 2 * (ε * t)) +
+            L ^ 3 * K * (72 * (ε * t)) := by
           have hεt : 0 ≤ ε * t := mul_nonneg hε ht0
           have hL3 : 0 ≤ L ^ 3 := pow_nonneg hL0 3
           positivity
@@ -334,7 +334,7 @@ lemma nonpos_of_forall_sq {X K d : ℝ} (hK : 0 ≤ K) (hd : 0 < d)
 
 /-- `lem:cubic-gradient` at one bond `b = (μ, x)` whose first end lies in the layer of the scale
 `s = a_j`: with `m = ‖A‖_{∞,*}`, the local bounds which the weighted norms give on the bonds and
-plaquettes of `st(b)`, and `m ≤ c₆/(2L)`, `‖𝖭₀(A)(b)‖ ≤ C₀s⁻³m²`, `C₀ = 4(84√NL³ + 108L³ + 6C₈L⁴)`. -/
+plaquettes of `st(b)`, and `m ≤ c₆/(2L)`, `‖𝖭₀(A)(b)‖ ≤ C₀s⁻³m²`, `C₀ = 4(56√NL³ + 72L³ + 6C₈L⁴)`. -/
 theorem cubic_gradient_bond [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Config N n)
     (hU : ∀ μ x, U μ x ∈ G.complexified) (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)
     (μ : Fin 4) (x : Site n) {s L m ε : ℝ} (hs : ‖a‖ ≤ s) (hL : 1 ≤ L) (hm : 0 ≤ m)
@@ -352,7 +352,7 @@ theorem cubic_gradient_bond [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Con
       ‖Dfw a U ν (A μ) y‖ ≤ L ^ 2 / s ^ 2 * m ∧ ‖Dfw a U μ (A ν) y‖ ≤ L ^ 2 / s ^ 2 * m)
     (hDν : ∀ ν, ν ≠ μ → ‖Dfw a U ν (A ν) (x - unit n ν)‖ ≤ L ^ 2 / s ^ 2 * m) :
     ‖N0 a hG U A μ x‖ ≤
-      4 * (84 * Real.sqrt N * L ^ 3 + 108 * L ^ 3 + 6 * (512 * N) * L ^ 4) * (s ^ 3)⁻¹ * m ^ 2 := by
+      4 * (56 * Real.sqrt N * L ^ 3 + 72 * L ^ 3 + 6 * (512 * N) * L ^ 4) * (s ^ 3)⁻¹ * m ^ 2 := by
   have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
   have hs0 : 0 < s := hη.trans_le hs
   have hL0 : 0 < L := by linarith
@@ -360,7 +360,7 @@ theorem cubic_gradient_bond [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Con
     rw [Real.one_le_sqrt]; exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
   set c₆ : ℝ := 1 / (48 * Real.sqrt N) with hc₆
   have hc0 : 0 < c₆ := by positivity
-  set Cg : ℝ := 84 * Real.sqrt N * L ^ 3 + 108 * L ^ 3 + 6 * (512 * N) * L ^ 4 with hCg
+  set Cg : ℝ := 56 * Real.sqrt N * L ^ 3 + 72 * L ^ 3 + 6 * (512 * N) * L ^ 4 with hCg
   have hCg0 : 0 ≤ Cg := by positivity
   -- the case `m > 0`: Cauchy's estimate on the circle `|z| = r₀/m`, `r₀ = c₆/L`
   have pos : ∀ m' : ℝ, 0 < m' → m ≤ m' → m' ≤ c₆ / (2 * L) →
