@@ -297,21 +297,23 @@ def retainedLandauArbitraryCutoffLoss (S : SeqDom) (ρ : ℝ) : ℝ :=
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 3800000 in
 -- Recover the local norm before imposing the requested output cutoff.
-/-- Transfer signed determining-cutoff estimates to an arbitrary cutoff,
-in the complex local and real largest-scale Hölder norms. -/
-theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
+/-- Transfer a weighted family of determining-cutoff estimates for one
+scalar field to an arbitrary cutoff in the two physical Hölder norms. -/
+theorem retained_landau_scalar_cutoff_of_determining {G : GaugeGroup N}
     {D : Set Fine} (hWide : WideDom S D) (U V : Config N (SequenceAverages.N0 S))
-    (F : Module.End ℂ Forms) (X : Forms) {α ρ β₀ B : ℝ}
-    (hU : LatticeKappa.IsGField G U) (hα : 0 ≤ α) (hαs : 32 * (S.L : ℝ) * α ≤ 1)
-    (hReg : RegCovFieldOn S (nearD S D) U X α)
+    (X : Forms) {α ρ β M : ℝ} (hU : LatticeKappa.IsGField G U) (hα : 0 ≤ α)
+    (hαs : 32 * (S.L : ℝ) * α ≤ 1) (hReg : RegCovFieldOn S (nearD S D) U X α)
     (hMove : V = AverageHolo.moveC U (truncD S D X))
-    (hRM : 8 * (S.L : ℝ)^2 ≤ RM) (hρ : 0 ≤ ρ) (hβ₀ : β₀ ≤ 1) (hB : 0 ≤ B)
+    (hRM : 8 * (S.L : ℝ)^2 ≤ RM) (hρ : 0 ≤ ρ) (hβ : 0 ≤ β) (hβ₁ : β ≤ 1) (hM : 0 ≤ M)
     (hTrans : ∀ y : Bp S, VectorBlockTransports S V y 2)
-    (hFixed : RetainedLandauDeterminingGreenCutoff V F ρ β₀ B) :
-    RetainedLandauWeightedGreenCutoff U V F ρ β₀ (retainedLandauArbitraryCutoffLoss S ρ * B) := by
-  intro base f M hM hf y β hβ hβmax ζ Z₀ Zβ hZ₀ hZβ hζ i κ b
+    (y base : Bp S) (g : Fine → Mat) (ζ : Fine → ℝ) {Z₀ Zβ : ℝ}
+    (hZ₀ : 0 ≤ Z₀) (hZβ : 0 ≤ Zβ) (hζ : BlockHolderCutoff S y β ζ Z₀ Zβ)
+    (hFixed : ∀ p : Bp S, Real.exp (ρ * dB S p base) * scalarCutoffNorm V p β (determiningCutoff p) g ≤
+      spacing[p]⁻¹ ^ 2 * M) :
+    ScalarCutoffHolderBound U V y β (fun x => (ζ x : ℂ) • g x)
+      (retainedLandauArbitraryCutoffLoss S ρ * (Z₀ + Zβ) * spacing[y]⁻¹ ^ 2 *
+        Real.exp (-(ρ * dB S y base)) * M) := by
   let w (p : Bp S) := Real.exp (ρ * dB S p base)
-  let g : Fine → Mat := vectorSignedDiff b (aC S) V κ (F f) i
   let k := (48 + 288 * (S.L : ℝ)) * ((S.L : ℝ)^2 * Real.exp (ρ * (16 * S.L)))
   have hw : landauWeightOfRate ρ w := by
     refine ⟨fun _ => Real.exp_pos _, fun p q => ?_⟩
@@ -320,21 +322,20 @@ theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
     apply Real.exp_le_exp.mpr
     have h := mul_le_mul_of_nonneg_left (S.dF_triangle p.val q.val base.val) hρ
     simpa only [dB, mul_add] using h
-  have hβ₁ := hβmax.trans hβ₀
   have hk : 0 ≤ k := by dsimp only [k]; positivity
-  have hwCut (p : Bp S) : w p * spacing[p]^2 * scalarCutoffNorm V p β (determiningCutoff p) g ≤ B * M := by
+  have hwCut (p : Bp S) : w p * spacing[p]^2 * scalarCutoffNorm V p β (determiningCutoff p) g ≤ M := by
     let s := spacing[p]
     have hs : 0 < s := mul_pos (a0_pos S) (aB_pos S p)
-    have h := hFixed base f M hM hf p β hβ hβmax i κ b
-    change w p * scalarCutoffNorm V p β (determiningCutoff p) g ≤ s⁻¹ ^ 2 * (B * M) at h
+    have h := hFixed p
+    change w p * scalarCutoffNorm V p β (determiningCutoff p) g ≤ s⁻¹ ^ 2 * M at h
     calc
       _ = s^2 * (w p * scalarCutoffNorm V p β (determiningCutoff p) g) := by
         change w p * s^2 * scalarCutoffNorm V p β (determiningCutoff p) g = _
         ring
-      _ ≤ s^2 * (s⁻¹ ^ 2 * (B * M)) := mul_le_mul_of_nonneg_left h (sq_nonneg _)
+      _ ≤ s^2 * (s⁻¹ ^ 2 * M) := mul_le_mul_of_nonneg_left h (sq_nonneg _)
       _ = _ := by field_simp [hs.ne']
   have hRecovered := retained_landau_localHolder_of_cutoffs V hρ hβ hβ₁
-    (mul_nonneg hB hM) hRM w hw hTrans g hwCut
+    hM hRM w hw hTrans g hwCut
   have hPow : spacing[y]^(-2 : ℝ) = spacing[y]⁻¹ ^ 2 := by
     rw [show (-2 : ℝ) = -(2 : ℕ) by norm_num, Real.rpow_neg_natCast, zpow_neg, zpow_natCast, inv_pow]
   have hTransport (x x' : Fine) (path : List (Bond (SequenceAverages.N0 S)))
@@ -342,7 +343,7 @@ theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
       (hlen : Blocks.d1 x x' ≤ S.L ^ S.toDomSeq.sc y.1) (hPath : IsShortest x x' path) :
       ‖Ad (V.hol path) (g x')‖ ≤ 2 * ‖g x'‖ :=
     hTrans y x path (Or.inr (by rwa [hPath.2.1])) hPath.1 (hPath.2.2.le.trans hlen) (g x')
-  let A := (2 * k * B) * (Z₀ + Zβ) * spacing[y]⁻¹ ^ 2 * Real.exp (-(ρ * dB S y base)) * M
+  let A := (2 * k) * (Z₀ + Zβ) * spacing[y]⁻¹ ^ 2 * Real.exp (-(ρ * dB S y base)) * M
   have hA : 0 ≤ A := by dsimp only [A]; positivity
   have hSize : scalarCutoffNorm V y β ζ g ≤ A := by
     have h := landauScalarCutoffNorm_le_localHolder V w (fun p => (hw.1 p).le) y β (-2) ζ
@@ -353,7 +354,7 @@ theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
     apply (mul_le_mul_iff_right₀ (hw.1 y)).mp
     rw [mul_comm (w y) A]
     refine hbound.trans ?_
-    change (Z₀ + Zβ * 2) * spacing[y]⁻¹ ^ 2 * (k * (B * M)) ≤ A * w y
+    change (Z₀ + Zβ * 2) * spacing[y]⁻¹ ^ 2 * (k * M) ≤ A * w y
     have hZ : Z₀ + Zβ * 2 ≤ 2 * (Z₀ + Zβ) := by linarith
     refine (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hZ (sq_nonneg _)) (by positivity)).trans_eq ?_
@@ -389,6 +390,28 @@ theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
   apply retainedMinimiserCutoff_mono (M := 4 * A)
   · exact ⟨hLocV.trans (by linarith), hGlobal.trans_eq (by ring)⟩
   · exact le_of_eq (by dsimp only [retainedLandauArbitraryCutoffLoss, A, k]; ring)
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1800000 in
+/-- Transfer signed determining-cutoff estimates to an arbitrary cutoff,
+in the complex local and real largest-scale Hölder norms. -/
+theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
+    {D : Set Fine} (hWide : WideDom S D) (U V : Config N (SequenceAverages.N0 S))
+    (F : Module.End ℂ Forms) (X : Forms) {α ρ β₀ B : ℝ}
+    (hU : LatticeKappa.IsGField G U) (hα : 0 ≤ α) (hαs : 32 * (S.L : ℝ) * α ≤ 1)
+    (hReg : RegCovFieldOn S (nearD S D) U X α)
+    (hMove : V = AverageHolo.moveC U (truncD S D X))
+    (hRM : 8 * (S.L : ℝ)^2 ≤ RM) (hρ : 0 ≤ ρ) (hβ₀ : β₀ ≤ 1) (hB : 0 ≤ B)
+    (hTrans : ∀ y : Bp S, VectorBlockTransports S V y 2)
+    (hFixed : RetainedLandauDeterminingGreenCutoff V F ρ β₀ B) :
+    RetainedLandauWeightedGreenCutoff U V F ρ β₀ (retainedLandauArbitraryCutoffLoss S ρ * B) := by
+  intro base f M hM hf y β hβ hβmax ζ Z₀ Zβ hZ₀ hZβ hζ i κ b
+  apply retainedMinimiserCutoff_mono
+    (retained_landau_scalar_cutoff_of_determining hWide U V X hU hα hαs hReg hMove
+      hRM hρ hβ (hβmax.trans hβ₀) (mul_nonneg hB hM) hTrans y base
+      (vectorSignedDiff b (aC S) V κ (F f) i) ζ hZ₀ hZβ hζ
+      (fun p => hFixed base f M hM hf p β hβ hβmax i κ b))
+  exact le_of_eq (by ring)
 
 open scoped Classical in
 set_option maxRecDepth 4096 in

@@ -63,6 +63,15 @@ structure RetainedLandauWeightedPairData {G : GaugeGroup N} (hG : G.LieInput)
       fineAveragingWeight S σ 3 base x *
         ‖dirichletDelta2 hG ΩD V J (dirichletPcal hG data[V,J,ΩD] A) i x‖ ≤
         CQ * dirichletWeightedFieldNorm V σ base A
+  firstRelative : ∀ σ : ℝ, 0 ≤ σ → σ ≤ ρ → ∀ (base : Bp S) (A : Forms),
+    dirichletWeightedFieldNorm V σ base (dirichletGpi S hG data[V,J,ΩD] A) ≤
+      2 * dirichletWeightedFieldNorm V σ base (GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S) A)
+  series : let d := data[V,J,ΩD]
+    let G₀ := GsD S hG (fun _ => True) logM V 1 d.ΩD (aC_ne S)
+    let Cπ := dirichletDeltaPi S hG d
+    let C₁ := Cπ + dirichletDelta2pi hG ΩD V J
+    ∀ A : Forms, HasSum (fun n : ℕ => (G₀ * (Cπ * G₀)^n) A) (dirichletGpi S hG d A) ∧
+      HasSum (fun n : ℕ => (G₀ * (C₁ * G₀)^n) A) (dirichletG1 hG ΩD V J A)
 
 set_option maxRecDepth 4096 in
 -- Combine the two already checked pointwise orders into one weighted fine norm.
@@ -189,7 +198,7 @@ theorem retained_landau_weighted_pair_of_contractions {G : GaugeGroup N} (hG : G
   have hRef₁ := hLayer F₁ fun p A M hM hA =>
     (((h₁ ρ hρ le_rfl p).2.2 A M hM hA).2).trans (mul_le_mul_of_nonneg_right hDiff₁ hM)
   refine ⟨hUnits, (hπ ρ hρ le_rfl base₀).1, (h₁ ρ hρ le_rfl base₀).1, hRefπ, hRef₁,
-    ?_, ?_, ?_, hQuad⟩
+    ?_, ?_, ?_, hQuad, ?_, ?_⟩
   · intro σ hσ hσρ p A M hM hA
     exact ⟨((hπ σ hσ hσρ p).2.2 A M hM hA).1, ((h₁ σ hσ hσρ p).2.2 A M hM hA).1⟩
   · intro σ hσ hσρ p A
@@ -216,6 +225,16 @@ theorem retained_landau_weighted_pair_of_contractions {G : GaugeGroup N} (hG : G
         (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hLoss (by positivity : 0 ≤ 24 * (N : ℝ) * K))
           (by positivity : 0 ≤ 2 * B)) (by positivity : 0 ≤ C * c₁ * Real.sqrt N)) hM
     exact ⟨hFirst.trans hCoeff, hFull.trans hCoeff⟩
+  · intro σ hσ hσρ p A
+    let n := dirichletWeightedFieldNorm V σ p
+    let T := DeltaAD S hG d.inN d.log V 1 d.ΩD (aC_ne S)
+    exact (compressed_inverse_of_size_contraction P T Cπ (piF1_idem hG d.ΩD) hUnits.2.2 n
+      (dirichletWeightedFieldNorm_nonneg V σ p)
+      (eq_zero_of_dirichletWeightedFieldNorm_eq_zero V σ p)
+      (dirichletWeightedFieldNorm_add_le V σ p) hqπ hqπ'
+      (fun A hA => (hContract σ hσ hσρ p A hA).1)).2 A |>.1
+  · intro d' G₀ Cπ' C₁' A
+    exact ⟨(hπ ρ hρ le_rfl base₀).2.1 A, (h₁ ρ hρ le_rfl base₀).2.1 A⟩
 
 end
 

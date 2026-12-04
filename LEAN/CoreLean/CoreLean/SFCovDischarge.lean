@@ -294,10 +294,10 @@ set_option maxHeartbeats 6400000 in
 -- Propagating the conditions through the cone uses dependent level indices.
 /-- The cone condition for `1`-forms follows from small logarithms on the
 fine region of the averaging bond. -/
-theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+theorem QGood1_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
-      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+      ∀ (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
         {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
         ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t ≤ c →
         (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
@@ -305,7 +305,7 @@ theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
             ‖X ρ (y + fun σ => (x σ : ZMod NF))‖ ≤ t * ((S.L : ℝ) ^ j)⁻¹) →
         SFCov.QGood1 (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ (SequenceAverages.crd S j (S.ef y)) := by
   classical
-  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX h₀ G hGc hN hh₀
+  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX_active h₀ G hGc hN hh₀
   have hcg : ∀ μ : Fin 4, ∃ c : ℝ, 0 < c ∧
       ∀ {n : ℕ} [NeZero n] (U : Config N n), U.IsGaugeField → 4 * h₀ + 4 ≤ n → ∀ (y : Site n) (α₀ α₁ : ℝ),
         0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ c → α₁ ≤ c →
@@ -391,26 +391,26 @@ theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
     fun l x' v hx' σ => by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       exact (hx' σ).add (dvd_mul_right _ _)
-  have hsucc : ∀ l x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
+  have hsucc : ∀ l, l < S.k → ∀ x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
       (Bm (img h (base l) l x') h w ∨ Bp (img h (base l) l x') h κ w) →
       x' + Lz h ^ l • rep (img h (base l) l x') h w + Lz h ^ l • Pi.single ν 1 =
-        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l x' w κ ν hw => by
-    rw [StraightExtension.rep_succ (hn l) hw ν, smul_add, add_assoc]
+        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l hlk x' w κ ν hw => by
+    rw [StraightExtension.rep_succ (hn l hlk) hw ν, smul_add, add_assoc]
   -- `GoodAt` at a point of the region of the level `l + 1`
   have hgoodpt : ∀ l, l < j → ∀ x'', BoxGeometry.Lat (Lz h) (l + 1) x'' → Rg h j κ0 (l + 1) x'' →
       GoodAt (Mpow h S.mT S.k (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X) l) (img h (base l) l x'') h := by
     intro l hl x'' hx'' hr''
     obtain ⟨A', hA'b, hA'eq⟩ := hlevel l hl
     have hx''l : BoxGeometry.Lat (Lz h) l x'' := fun σ => (pow_dvd_pow (Lz h) (Nat.le_succ l)).trans (hx'' σ)
-    have hg := (hcgf κ0 oneC LevelsBridge.oneC_gauge (hn l) (img h (base l) l x'') 0 _ le_rfl (by positivity)
+    have hg := (hcgf κ0 oneC LevelsBridge.oneC_gauge (hn l (hl.trans_le hjk)) (img h (base l) l x'') 0 _ le_rfl (by positivity)
       (hc2f κ0).le (hα'c l κ0)
       (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
       (fun ρ z _ => hA'b ρ z)).1
-    have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l)
+    have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l (by omega))
     refine (goodAt_local h42 fun μ z hz hz' => ?_).2 hg
     rw [himg l x'' z hx''l]
     refine hA'eq μ _ (hlatv l x'' _ hx''l) (rg_bm hr'' hz) ?_
-    rw [hsucc l x'' z κ0 μ (Or.inl hz)]
+    rw [hsucc l (by omega) x'' z κ0 μ (Or.inl hz)]
     exact rg_bm hr'' hz'
   -- the induction over the levels
   have key : ∀ l, l ≤ j → ∀ κ x', BoxGeometry.Lat (Lz h) l x' → Rg h j κ0 l x' →
@@ -436,11 +436,11 @@ theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
           · simp [Pi.single_apply, hσ]
         have hlat2 : BoxGeometry.Lat (Lz h) (l + 1) (x' + Lz h ^ (l + 1) • Pi.single κ 1) := hlatv (l + 1) x' _ hx'
         obtain ⟨A', hA'b, hA'eq⟩ := hlevel l (by omega)
-        have hcore := hcgf κ oneC LevelsBridge.oneC_gauge (hn l) (img h (base l) l x') 0 _ le_rfl (by positivity)
+        have hcore := hcgf κ oneC LevelsBridge.oneC_gauge (hn l hlk) (img h (base l) l x') 0 _ le_rfl (by positivity)
           (hc2f κ).le (hα'c l κ)
           (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A'
           (fun ρ z _ => hA'b ρ z)
-        have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l)
+        have h42 : 4 * h + 2 ≤ nn h S.mT S.k l := le_trans (by omega : 4 * h + 2 ≤ 4 * h + 4) (hn l (by omega))
         refine ⟨?_, ?_, ?_, ?_⟩
         · rw [hup]; exact hgoodpt l (by omega) x' hx' h1
         · rw [hup, hcP]; exact hgoodpt l (by omega) _ hlat2 h2
@@ -448,13 +448,13 @@ theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
           refine (loopsGood_local h42 fun ν z hz hz' => ?_).2 hcore.2.2.1
           rw [himg l x' z hx'l]
           refine hA'eq ν _ (hlatv l x' _ hx'l) (rg_box h1 h2 hz) ?_
-          rw [hsucc l x' z κ ν hz]
+          rw [hsucc l (by omega) x' z κ ν hz]
           exact rg_box h1 h2 hz'
         · intro ρ z hb
           rw [hup] at hb
           rw [himg l x' z hx'l]
           refine ih (by omega) ρ _ (hlatv l x' _ hx'l) (rg_box h1 h2 hb.1) ?_
-          rw [hsucc l x' z κ ρ hb.1]
+          rw [hsucc l (by omega) x' z κ ρ hb.1]
           exact rg_box h1 h2 hb.2
   have h0 := key j le_rfl κ0 0 (fun σ => dvd_zero _) (fun σ => by
       have : (0 : ℤ) ≤ if σ = κ0 ∨ σ = κ0 then Lz h ^ j else 0 := by
@@ -469,6 +469,22 @@ theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
     funext σ; simp [img, qt, ofs]
   rw [hi0] at h0
   exact h0
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem QGood1_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
+      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+        {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
+        ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t ≤ c →
+        (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
+          Rg (SequenceAverages.hS S) j κ 0 (x + Lz (SequenceAverages.hS S) ^ 0 • Pi.single ρ 1) →
+            ‖X ρ (y + fun σ => (x σ : ZMod NF))‖ ≤ t * ((S.L : ℝ) ^ j)⁻¹) →
+        SFCov.QGood1 (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ (SequenceAverages.crd S j (S.ef y)) := by
+  obtain ⟨c, hc, hbound⟩ := QGood1_of_region_active h₀ hh₀ G hGc hN
+  refine ⟨c, hc, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 /-- For a regular field `X` with `α₁L` sufficiently small, the averaging
 conditions hold on the cone below every layer bond. -/

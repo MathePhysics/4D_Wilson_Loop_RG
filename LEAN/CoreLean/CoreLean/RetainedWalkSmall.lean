@@ -517,6 +517,37 @@ theorem retained_walk_small_truncD_with_operators [NeZero N]
   exact cube_small_field_operators_agree hG _ _ _ hsep (hn_of_mM S (by omega))
     (retainedFluctuation_wideDom_of_isWide hWide) (fun μ x hx => by rw [truncD_of_mem hx])
 
+/-- Every clipped local domain inherits the ambient collar agreement. -/
+theorem retained_walk_small_truncD_local_operators [NeZero N]
+    {G : GaugeGroup N} (hG : G.LieInput)
+    (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
+    {e m' r : ℕ} (hm' : 2 ≤ m') (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+    (hr : r ≤ 4) (hSep : 21 * S.L ≤ S.L ^ (e - m'))
+    {q : (toScales S hM hR).Idx} (hq : (toDomains S hM hR).InD q)
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hWide : S.IsWide ΩD)
+    (U₀ : Config N (SequenceAverages.N0 S)) (A : Form1 N (SequenceAverages.N0 S)) :
+    let T := (cubeLoc hM hR hme heM (r := r) hq).toSeqDom
+    let Ω := cubeSmallFieldDomain hM hR hme heM (r := r) hq ΩD
+    let U : Config N (SequenceAverages.N0 S) := fun μ x => expU (Complex.I • A μ x) * U₀ μ x
+    let V : Config N (SequenceAverages.N0 S) :=
+      fun μ x => expU (Complex.I • truncD S (S.ef ⁻¹' ΩD) A μ x) * U₀ μ x
+    CubeSmallFieldOperatorAgreement (S := T) hG (T.ef ⁻¹' Ω) U V := by
+  dsimp only
+  let T := (cubeLoc hM hR hme heM (r := r) hq).toSeqDom
+  let Ω := cubeSmallFieldDomain hM hR hme heM (r := r) hq ΩD
+  have hWide' : T.IsWide Ω :=
+    cube_small_field_clipped_isWide hM hR hme heM hq (by omega) hr hWide
+  have hSep' : 21 * T.L ≤ T.R := hSep
+  have hSep₂ : 2 * T.L ≤ T.R := by omega
+  have hRM : 2 * (T.L : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+    exact_mod_cast hSep₂.trans (Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _))
+  apply cube_small_field_operators_agree (S := T) hG _ _ _ hRM (hn_of_mM T hm')
+    (retainedFluctuation_wideDom_of_isWide hWide')
+  intro i x hx
+  obtain ⟨z, hz, hxz⟩ := hx
+  have hx' : x ∈ nearD S (S.ef ⁻¹' ΩD) := ⟨z, hz.1, hxz⟩
+  rw [truncD_of_mem hx']
+
 end
 
 end CoreLean.WalkLocal

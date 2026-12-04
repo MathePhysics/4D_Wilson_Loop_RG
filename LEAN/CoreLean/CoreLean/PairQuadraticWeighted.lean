@@ -90,20 +90,20 @@ theorem hpiTransposeCurrent_le {G : GaugeGroup N} (hG : G.LieInput) (d : Data S 
   have hQ := hAverage (Gpi S hG d d.J) (B * γ) (mul_nonneg hB hγ) hGπ
   exact (hInverse _ (K * (B * γ)) (by positivity) hQ c).trans_eq (by ring)
 
-private theorem layer_quadratic_bound_from_terms
+/-- Sum the trace estimates for the boxes meeting a fine bond. -/
+theorem layer_quadratic_bound_from_count
     (Q₂ : Form →ₗ[ℂ] Form →ₗ[ℂ] (Layer → Mat)) (D : Module.End ℂ Form) (μ : Layer → Mat)
     (hPair : ∀ X A, pairForm1 (aC S) X (D A) = 2 * pairLB S N μ (Q₂ X A))
-    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (A : Form) (i : Fin 4) (x : Fine) {w C : ℝ} (hw : 0 ≤ w) (hC : 0 ≤ C)
+    (A : Form) (i : Fin 4) (x : Fine) {n : ℕ}
+    (hCard : (layerAveragesThrough S x i).card ≤ n) {w C : ℝ} (hw : 0 ≤ w) (hC : 0 ≤ C)
     (hTerm : ∀ (Z : Mat) (c : Layer),
       w * ‖((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Q₂ (sgl S i x Z) A c)‖ ≤
         if (x, i) ∈ layerAverageSupport S c then (a0 S)^4 * C * ‖Z‖ else 0) :
-    w * ‖D A i x‖ ≤ 48 * (N : ℝ) * C := by
+    w * ‖D A i x‖ ≤ 2 * (N : ℝ) * n * C := by
   classical
-  have hCount : ((layerAveragesThrough S x i).card : ℝ) ≤ 24 := by
-    exact_mod_cast layerAveragesThrough_card_le S hRM x i
+  have hCount : ((layerAveragesThrough S x i).card : ℝ) ≤ n := by exact_mod_cast hCard
   have hNorm := pairForm1_single_weighted_norm_le S (D A) i x (w := w)
-    (K := 48 * C) (by positivity) ?_
+    (K := 2 * (n : ℝ) * C) (by positivity) ?_
   · exact hNorm.trans_eq (by ring)
   intro Z
   let term (c : Layer) := ((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Q₂ (sgl S i x Z) A c)
@@ -121,8 +121,20 @@ private theorem layer_quadratic_bound_from_terms
     _ = 2 * (((layerAveragesThrough S x i).card : ℝ) * T) := by
       rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
       rfl
-    _ ≤ 2 * (24 * T) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hCount hT) (by norm_num)
-    _ = (a0 S)^4 * (48 * C) * ‖Z‖ := by dsimp only [T]; ring
+    _ ≤ 2 * ((n : ℝ) * T) := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hCount hT) (by norm_num)
+    _ = (a0 S)^4 * (2 * (n : ℝ) * C) * ‖Z‖ := by dsimp only [T]; ring
+
+private theorem layer_quadratic_bound_from_terms
+    (Q₂ : Form →ₗ[ℂ] Form →ₗ[ℂ] (Layer → Mat)) (D : Module.End ℂ Form) (μ : Layer → Mat)
+    (hPair : ∀ X A, pairForm1 (aC S) X (D A) = 2 * pairLB S N μ (Q₂ X A))
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (A : Form) (i : Fin 4) (x : Fine) {w C : ℝ} (hw : 0 ≤ w) (hC : 0 ≤ C)
+    (hTerm : ∀ (Z : Mat) (c : Layer),
+      w * ‖((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Q₂ (sgl S i x Z) A c)‖ ≤
+        if (x, i) ∈ layerAverageSupport S c then (a0 S)^4 * C * ‖Z‖ else 0) :
+    w * ‖D A i x‖ ≤ 48 * (N : ℝ) * C := by
+  exact (layer_quadratic_bound_from_count S Q₂ D μ hPair A i x
+    (layerAveragesThrough_card_le S hRM x i) hw hC hTerm).trans_eq (by push_cast; ring)
 
 set_option maxHeartbeats 1800000 in
 -- A fine-bond probe cancels the fine and coarse volume factors.

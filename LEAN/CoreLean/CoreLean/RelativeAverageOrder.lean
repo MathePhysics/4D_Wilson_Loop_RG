@@ -130,7 +130,7 @@ lemma box_site {n : ℕ} [NeZero n] {h nl l : ℕ} (hn : 4 * h + 4 ≤ n) {μ ρ
 /-- **`eq:order-gauge-form`**: if the averages of the levels are `V_{l+1} = M(V_l)` (of `𝐔`) and `W_{l+1} = M(W_l)` (of
 `e^{ia_iA}𝐔`), the forms `B_{l+1} = (1/i) log 𝓜_{V_l}(B_l)`, and the gauge transformations `𝐠_{l+1} = 𝐠_l v_{V_l}(B_l)`, on
 the regions, and `W_0 = (e^{iB_0}V_0)^{𝐠_0}`, then `W_l = (e^{iB_l}V_l)^{𝐠_l}` on the region of every level `l ≤ n`. -/
-theorem gauge_form (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)] (hn : ∀ l, 4 * h + 4 ≤ nn l)
+theorem gauge_form_active (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)] (hn : ∀ l, l < nl → 4 * h + 4 ≤ nn l)
     (base : ∀ l, Site (nn l)) (V W : ∀ l, Config N (nn l)) (B : ∀ l, Fin 4 → Site (nn l) → Mat)
     (g : ∀ l, Site (nn l) → GLN)
     (hW0 : ∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
@@ -157,13 +157,13 @@ theorem gauge_form (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (
   | succ l ih =>
     intro hl ρ x hx h0 h1
     have hll : l < nl := by omega
-    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hll; omega
     have hxl := lat_succ_le hx
     set y := img h (base l) l x
     -- `W_l` agrees with `(e^{iB_l}V_l)^{𝐠_l}` on the blocks of the bond
     have hagree : avgM (W l) y ρ h = avgM ((moveC (V l) (B l)).gauge (g l)) y ρ h := by
       refine avgM_local hn2 fun ν z hz1 hz2 => ?_
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 ⟨hz1, hz2⟩
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hll) (base l) hx h0 h1 ⟨hz1, hz2⟩
       exact ih (by omega) ν x' hx' r0 r1
     rw [hW l hll ρ x hx h0 h1, hagree, avgM_step _ _ _ _ _ _ (hr l hll ρ x hx h0 h1)]
     have hc : cPlus y ρ h = img h (base l) l (x + Lz h ^ (l + 1) • Pi.single ρ 1) := cPlus_img (base l) hxl ρ
@@ -171,6 +171,30 @@ theorem gauge_form (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (
     rw [hc, ← hg l hll x hx h0, ← hg l hll _ hx1 h1, ← hB l hll ρ x hx h0 h1, ← hV l hll ρ x hx h0 h1,
       ← img_unit (base (l + 1)) hx ρ]
     simp only [Config.gauge, moveC, mul_assoc]
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem gauge_form (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)] (hn : ∀ l, 4 * h + 4 ≤ nn l)
+    (base : ∀ l, Site (nn l)) (V W : ∀ l, Config N (nn l)) (B : ∀ l, Fin 4 → Site (nn l) → Mat)
+    (g : ∀ l, Site (nn l) → GLN)
+    (hW0 : ∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+      W 0 ρ (img h (base 0) 0 x) = ((moveC (V 0) (B 0)).gauge (g 0)) ρ (img h (base 0) 0 x))
+    (hV : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+      V (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (V l) (img h (base l) l x) ρ h)
+    (hW : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+      W (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (W l) (img h (base l) l x) ρ h)
+    (hB : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+      B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h)
+    (hg : ∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      g (l + 1) (img h (base (l + 1)) (l + 1) x) = g l (img h (base l) l x) * siteFactor (V l) (B l) (img h (base l) l x) h)
+    (hr : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+      ‖((relAvg (V l) (B l) (img h (base l) l x) ρ h : GLN) : Mat) - 1‖ < 1) :
+    ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+      W l ρ (img h (base l) l x) = ((moveC (V l) (B l)).gauge (g l)) ρ (img h (base l) l x) := by
+  exact gauge_form_active h nl μ nn (fun l _ => hn l) base V W B g hW0 hV hW hB hg hr
 
 
 /-! ### The bound of one step -/
@@ -301,9 +325,9 @@ theorem step_bound (h : ℕ) (μ : Fin 4) :
 on the regions, plaquettes at most `α₀⁽ˡ⁾` and `‖A'_l‖ ≤ α₁⁽ˡ⁾` on the blocks of the bonds of the next level, and
 `B_{l+1} = (1/i) log 𝓜_{V_l}(B_l)`, the forms satisfy `‖B_l‖ ≤ s_l` on the region of every level, where
 `s_{l+1} = (L + C(α₀⁽ˡ⁾ + α₁⁽ˡ⁾))s_l + Cs_l²`, as long as `α₀⁽ˡ⁾, α₁⁽ˡ⁾ ≤ c` and `s_l < c`. -/
-theorem forms_bound (h : ℕ) :
+theorem forms_bound_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -339,21 +363,21 @@ theorem forms_bound (h : ℕ) :
     intro hl ρ x hx h0 h1
     have hll : l < nl := by omega
     obtain ⟨ha0, ha1, ha0c, ha1c, hs0, hsc, hsrec⟩ := hsl l hll
-    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hll; omega
     set y := img h (base l) l x
     -- the bound of `B_l` on the blocks of the bond
     have hRB : ‖restrictF (B l) (InBoxB y h ρ)‖ ≤ s l := by
       refine norm_restrictF_box_le hs0 fun ν z hb => ?_
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hb
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hll) (base l) hx h0 h1 hb
       exact ih (by omega) ν x' hx' r0 r1
     -- `V_l = e^{iA'_l}U_l` on the blocks of the bond
     have hrel : relLog (V l) (B l) y ρ h = relLog (moveC (U l) (A' l)) (B l) y ρ h := by
       simp only [relLog]
       rw [relAvg_local hn2 fun ν z hz1 hz2 => ⟨?_, rfl⟩]
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 ⟨hz1, hz2⟩
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hll) (base l) hx h0 h1 ⟨hz1, hz2⟩
       exact hVU l hll ν x' hx' r0 r1
     obtain ⟨hpl, hA⟩ := hdat l hll ρ x hx h0 h1
-    have hst := hstep ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
+    have hst := hstep ρ (U l) (hU l) (hn l hll) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
       hpl (A' l) hA (B l) (lt_of_le_of_lt hRB (hsc.trans_le (hcle ρ)))
     rw [hB l hll ρ x hx h0 h1, hrel, hsrec]
     refine hst.trans ?_
@@ -366,6 +390,33 @@ theorem forms_bound (h : ℕ) :
     have e2 : Cμ ρ * ‖restrictF (B l) (InBoxB y h ρ)‖ ^ 2 ≤ C * s l ^ 2 :=
       mul_le_mul (hCle ρ) (pow_le_pow_left₀ hR0 hRB 2) (by positivity) hC0
     linarith
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem forms_bound (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ c ∧ a₁ l ≤ c ∧ 0 ≤ s l ∧ s l < c ∧
+        s (l + 1) = (((2 * h + 1 : ℕ) : ℝ) + C * (a₀ l + a₁ l)) * s l + C * s l ^ 2) →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖B 0 ν (img h (base 0) 0 x)‖ ≤ s 0) →
+      ∀ l, l ≤ nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        ‖B l ν (img h (base l) l x)‖ ≤ s l := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := forms_bound_active (N := N) h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-! ### The geometric series of the levels -/
@@ -435,9 +486,9 @@ theorem growth {Lr : ℝ} (hL : 3 ≤ Lr) (n : ℕ) (σ : ℕ → ℝ) {t E : �
 /-- **`eq:order-fluctuation-bound`**: the forms of all levels satisfy `‖B_l‖ ≤ 2tL^{-(n-l)}` on the regions, where
 `t = Lⁿ‖B_0‖` is the size of the fluctuation in the units of the final scale, provided the data of the levels are
 at most `e₀L^{-(n-l)}`, `e₀ ≤ c`, `2t < c`, and `C(e₀ + 2t) ≤ 1`. -/
-theorem order_forms (h : ℕ) (hh : 1 ≤ h) :
+theorem order_forms_active (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (t e₀ : ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -456,7 +507,7 @@ theorem order_forms (h : ℕ) (hh : 1 ≤ h) :
         ‖B 0 ν (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
       ∀ l, l ≤ nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
         ‖B l ν (img h (base l) l x)‖ ≤ 2 * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
-  obtain ⟨c, C, hc, hC, hfb⟩ := forms_bound (N := N) h
+  obtain ⟨c, C, hc, hC, hfb⟩ := forms_bound_active (N := N) h
   refine ⟨c, C, hc, hC, ?_⟩
   intro nl μ nn _ hn base U V A' B a₀ a₁ t e₀ hU hVU hdat hB ha ht he0 he0c htc hCE hB0
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
@@ -537,6 +588,33 @@ theorem order_forms (h : ℕ) (hh : 1 ≤ h) :
   intro l hl ν x hx h0 h1
   exact (hb l hl ν x hx h0 h1).trans (hs2 l hl)
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem order_forms (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (t e₀ : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l + a₁ l ≤ e₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ t → 0 ≤ e₀ → e₀ ≤ c → 2 * t < c → C * (e₀ + 2 * t) ≤ 1 →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖B 0 ν (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      ∀ l, l ≤ nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        ‖B l ν (img h (base l) l x)‖ ≤ 2 * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := order_forms_active (N := N) h hh
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
+
 
 /-! ### The linear parts of higher order -/
 
@@ -582,9 +660,9 @@ theorem linear_bound (h : ℕ) (μ : Fin 4) :
 /-- **`prop:relative-average-order`(ii) for `Q_n`**: for forms related by the linear parts of the levels,
 `D_{l+1} = LQ(V_l)D_l` on the regions, with the per-level data of `forms_bound`, `‖D_l‖ ≤ s_l` on the region of every
 level, where `s_{l+1} = (L + C(α₀⁽ˡ⁾ + α₁⁽ˡ⁾))s_l`. -/
-theorem linear_forms_bound (h : ℕ) :
+theorem linear_forms_bound_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l < nl, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -620,11 +698,11 @@ theorem linear_forms_bound (h : ℕ) :
     intro hl ρ x hx h0 h1
     have hll : l < nl := by omega
     obtain ⟨ha0, ha1, ha0c, ha1c, hs0, hsrec⟩ := hsl l hll
-    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hll; omega
     set y := img h (base l) l x
     have hRD : ‖restrictF (D l) (InBoxB y h ρ)‖ ≤ s l := by
       refine norm_restrictF_box_le hs0 fun ν z hb => ?_
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hb
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hll) (base l) hx h0 h1 hb
       exact ih (by omega) ν x' hx' r0 r1
     -- `Q(V_l) = Q(e^{iA'_l}U_l)` at the bond: the functions `B ↦ (1/i) log 𝓜` agree
     have hrel : Qlin (V l) y ρ h = Qlin (moveC (U l) (A' l)) y ρ h := by
@@ -632,17 +710,43 @@ theorem linear_forms_bound (h : ℕ) :
         funext B
         simp only [relLog]
         rw [relAvg_local hn2 fun ν z hz1 hz2 => ⟨?_, rfl⟩]
-        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 ⟨hz1, hz2⟩
+        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hll) (base l) hx h0 h1 ⟨hz1, hz2⟩
         exact hVU l hll ν x' hx' r0 r1
       simp only [Qlin, e]
     obtain ⟨hpl, hA⟩ := hdat l hll ρ x hx h0 h1
-    have hst := hlin ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
+    have hst := hlin ρ (U l) (hU l) (hn l hll) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
       hpl (A' l) hA (D l)
     rw [hD l hll ρ x hx h0 h1, hrel, hsrec]
     refine hst.trans ?_
     have hR0 : 0 ≤ ‖restrictF (D l) (InBoxB y h ρ)‖ := norm_nonneg _
     have hCa : Cμ ρ * (a₀ l + a₁ l) ≤ C * (a₀ l + a₁ l) := mul_le_mul_of_nonneg_right (hCle ρ) (by positivity)
     exact mul_le_mul (by linarith) hRD hR0 (by nlinarith [hC0])
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem linear_forms_bound (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        D (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ c ∧ a₁ l ≤ c ∧ 0 ≤ s l ∧
+        s (l + 1) = (((2 * h + 1 : ℕ) : ℝ) + C * (a₀ l + a₁ l)) * s l) →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖D 0 ν (img h (base 0) 0 x)‖ ≤ s 0) →
+      ∀ l, l ≤ nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        ‖D l ν (img h (base l) l x)‖ ≤ s l := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := linear_forms_bound_active (N := N) h
+  exact ⟨c, C, hc, hC, fun nl μ nn _ hn => hbound nl μ nn (fun l _ => hn l)⟩
 
 /-- `∏_{l<n}(L + Cx_l) ≤ Lⁿ exp(CΣx_l/L)`. -/
 lemma prod_le_exp {Lr C : ℝ} (hL : 0 < Lr) (hC : 0 ≤ C) (x : ℕ → ℝ) (hx : ∀ l, 0 ≤ x l) :
@@ -668,9 +772,9 @@ lemma prod_le_exp {Lr C : ℝ} (hL : 0 < Lr) (hC : 0 ≤ C) (x : ℕ → ℝ) (h
 /-- **`prop:relative-average-order`(ii) for `Q_n`**: if the data of the levels are at most `e L^{-(n-l)}`, then the forms
 of the linear parts satisfy `‖D_n‖ ≤ Lⁿ(1 + Ce)‖D_0‖`, that is `‖(Q_n(𝐔)A)(c)‖ ≤ (1 + Ce)‖A‖_{∞,𝖡_c}` in the units of
 the scale of each form; `c, C` depend on `L` and `G` only. -/
-theorem order_ii (h : ℕ) (hh : 1 ≤ h) :
+theorem order_ii_active (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l < nl, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (s₀ e : ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -690,7 +794,7 @@ theorem order_ii (h : ℕ) (hh : 1 ≤ h) :
         ‖D 0 ν (img h (base 0) 0 x)‖ ≤ s₀) →
       ∀ ν x, Lat (Lz h) nl x → Rg h nl μ nl x → Rg h nl μ nl (x + Lz h ^ nl • Pi.single ν 1) →
         ‖D nl ν (img h (base nl) nl x)‖ ≤ (((2 * h + 1 : ℕ) : ℝ)) ^ nl * (1 + C * e) * s₀ := by
-  obtain ⟨c, C, hc, hC, hlb⟩ := linear_forms_bound (N := N) h
+  obtain ⟨c, C, hc, hC, hlb⟩ := linear_forms_bound_active (N := N) h
   refine ⟨c, C, hc, hC, ?_⟩
   intro nl μ nn _ hn base U V A' D a₀ a₁ s₀ e hU hVU hdat hD ha hs₀ he he_c hCe hD0
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
@@ -741,6 +845,31 @@ theorem order_ii (h : ℕ) (hh : 1 ≤ h) :
   calc s nl ≤ s₀ * (Lr ^ nl * (1 + C * e)) := hfin
     _ = Lr ^ nl * (1 + C * e) * s₀ := by ring
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem order_ii (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (s₀ e : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        D (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l + a₁ l ≤ e * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ s₀ → 0 ≤ e → e ≤ c → C * e ≤ 1 →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖D 0 ν (img h (base 0) 0 x)‖ ≤ s₀) →
+      ∀ ν x, Lat (Lz h) nl x → Rg h nl μ nl x → Rg h nl μ nl (x + Lz h ^ nl • Pi.single ν 1) →
+        ‖D nl ν (img h (base nl) nl x)‖ ≤ (((2 * h + 1 : ℕ) : ℝ)) ^ nl * (1 + C * e) * s₀ := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := order_ii_active (N := N) h hh
+  exact ⟨c, C, hc, hC, fun nl μ nn _ hn => hbound nl μ nn (fun l _ => hn l)⟩
 
 /-! ### The gauge transformations of the levels -/
 
@@ -879,9 +1008,9 @@ lemma boxBond_of_end {n : ℕ} [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n) {y : 
 /-- **The site factors of the levels**: under the hypotheses of `forms_bound`, with `‖B_l‖ ≤ s_l < c` on the region
 of the level `l`, the exponents of the site factors of the step `l → l + 1` satisfy `‖S_l(z)‖ ≤ C s_l` at the sites `z`
 of the region of the level `l + 1` (`prop:relative-average`(vi) at the ends of the bonds of the level `l + 1`). -/
-theorem site_level (h : ℕ) :
+theorem site_level_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -909,7 +1038,7 @@ theorem site_level (h : ℕ) :
   refine ⟨c, C, hc0, hC0, ?_⟩
   intro nl μ nn _ hn base U V A' B a₀ a₁ s hU hVU hdat hsl hBl l hl x hx hR
   obtain ⟨ha0, ha1, ha0c, ha1c, hs0, hsc⟩ := hsl l hl
-  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hl; omega
   obtain ⟨x', hx', r0, r1, hxx⟩ := rg_end (by omega) hx hR
   obtain ⟨hpl, hA⟩ := hdat l hl μ x' hx' r0 r1
   obtain ⟨b, hb⟩ : ∃ b : Bool, img h (base l) l x =
@@ -923,7 +1052,7 @@ theorem site_level (h : ℕ) :
       Bm (ofs (img h (base l) l x') (if b then Pi.single μ ((2 * h + 1 : ℕ) : ℤ) else 0)) h (z + unit (nn l) ν) →
       ∃ x'', Lat (Lz h) l x'' ∧ Rg h nl μ l x'' ∧ Rg h nl μ l (x'' + Lz h ^ l • Pi.single ν 1) ∧
         z = img h (base l) l x'' := fun ν z h1 h2 =>
-    box_site (hn l) (base l) hx' r0 r1 (boxBond_of_end hn2 b h1 h2)
+    box_site (hn l hl) (base l) hx' r0 r1 (boxBond_of_end hn2 b h1 h2)
   have hloc : sExp (V l) (B l) (ofs (img h (base l) l x') (if b then Pi.single μ ((2 * h + 1 : ℕ) : ℤ) else 0)) h =
       sExp (moveC (U l) (A' l)) (B l)
         (ofs (img h (base l) l x') (if b then Pi.single μ ((2 * h + 1 : ℕ) : ℤ) else 0)) h :=
@@ -936,9 +1065,32 @@ theorem site_level (h : ℕ) :
       obtain ⟨x'', hx'', q0, q1, rfl⟩ := hreg ν z h1 h2
       exact hBl l hl ν x'' hx'' q0 q1
   rw [hloc]
-  have hst := hsite (μ, b) (U l) (hU l) (hn l) (img h (base l) l x') (a₀ l) (a₁ l) ha0 ha1
+  have hst := hsite (μ, b) (U l) (hU l) (hn l hl) (img h (base l) l x') (a₀ l) (a₁ l) ha0 ha1
     (ha0c.trans (hcle _)) (ha1c.trans (hcle _)) hpl (A' l) hA (B l) (lt_of_le_of_lt hRB (hsc.trans_le (hcle _)))
   exact hst.trans (mul_le_mul (hCle _) hRB (norm_nonneg _) hC0)
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem site_level (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ s : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ c ∧ a₁ l ≤ c ∧ 0 ≤ s l ∧ s l < c) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        ‖B l ν (img h (base l) l x)‖ ≤ s l) →
+      ∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        ‖sExp (V l) (B l) (img h (base l) l x) h‖ ≤ C * s l := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := site_level_active (N := N) h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-- **The geometric bound of the gauge transformations**: if the exponents of the site factors of the step
@@ -993,6 +1145,56 @@ theorem gauge_geom (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (
 /-- **`H(l)(c)` of `prop:relative-average-order`**: under the hypotheses of `order_forms`, the gauge transformations
 `𝐠_{l+1} = 𝐠_l v_l`, `𝐠_0 = id`, of the levels are `𝐠_l = e^{iG_l}` with `‖G_l‖ ≤ C₁ t L^{-(n-l)}` on the region of
 every level, as long as `C₁t ≤ 1/256`; the constants depend on `L` and `G` only. -/
+theorem order_gauge_active (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (g : ∀ l, Site (nn l) → GLN) (a₀ a₁ : ℕ → ℝ) (t e₀ : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        g (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g l (img h (base l) l x) * siteFactor (V l) (B l) (img h (base l) l x) h) →
+      (∀ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → g 0 (img h (base 0) 0 x) = 1) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l + a₁ l ≤ e₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ t → 0 ≤ e₀ → e₀ ≤ c → 2 * t < c → C * (e₀ + 2 * t) ≤ 1 → C₁ * t ≤ 1 / 256 →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖B 0 ν (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      ∀ l, l ≤ nl → ∀ x, Lat (Lz h) l x → Rg h nl μ l x →
+        ∃ G : Mat, g l (img h (base l) l x) = expU (Complex.I • G) ∧
+          ‖G‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
+  obtain ⟨cf, Cf, hcf, hCf, hof⟩ := order_forms_active (N := N) h hh
+  obtain ⟨cs, Cs, hcs, hCs, hsl⟩ := site_level_active (N := N) h
+  refine ⟨min cf cs, Cf, 2 * Cs, lt_min hcf hcs, hCf, by positivity, ?_⟩
+  intro nl μ nn _ hn base U V A' B g a₀ a₁ t e₀ hU hVU hdat hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
+  set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
+  have hL3 : 3 ≤ Lr := by rw [hLr]; push_cast; have : (1 : ℝ) ≤ h := by exact_mod_cast hh
+                          linarith
+  have hforms := hof nl μ nn hn base U V A' B a₀ a₁ t e₀ hU hVU hdat hB ha ht he0
+    (he0c.trans (min_le_left _ _)) (htc.trans_le (min_le_left _ _)) hCE hB0
+  have hp1 : ∀ l, (Lr ^ (nl - l))⁻¹ ≤ 1 := fun l => inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith))
+  have hsite := hsl nl μ nn hn base U V A' B a₀ a₁ (fun l => 2 * t * (Lr ^ (nl - l))⁻¹) hU hVU hdat
+    (fun l hl => by
+      obtain ⟨h1, h2, h3⟩ := ha l hl
+      have he1 : e₀ * (Lr ^ (nl - l))⁻¹ ≤ e₀ := by have := hp1 l; nlinarith
+      have hs1 : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := by have := hp1 l; nlinarith
+      have hcs' : e₀ ≤ cs := he0c.trans (min_le_right _ _)
+      have hts : 2 * t < cs := htc.trans_le (min_le_right _ _)
+      refine ⟨h1, h2, by linarith, by linarith, by positivity, by linarith⟩)
+    (fun l hl => hforms l hl.le)
+  refine gauge_geom h nl μ nn base V B g hL3 (by positivity) (by linarith) hg hg0 fun l hl x hx hR => ?_
+  refine (hsite l hl x hx hR).trans (le_of_eq ?_)
+  ring
+
+/-- Version with a bound on the whole sequence of levels. -/
 theorem order_gauge (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
       (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
@@ -1019,28 +1221,10 @@ theorem order_gauge (h : ℕ) (hh : 1 ≤ h) :
       ∀ l, l ≤ nl → ∀ x, Lat (Lz h) l x → Rg h nl μ l x →
         ∃ G : Mat, g l (img h (base l) l x) = expU (Complex.I • G) ∧
           ‖G‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
-  obtain ⟨cf, Cf, hcf, hCf, hof⟩ := order_forms (N := N) h hh
-  obtain ⟨cs, Cs, hcs, hCs, hsl⟩ := site_level (N := N) h
-  refine ⟨min cf cs, Cf, 2 * Cs, lt_min hcf hcs, hCf, by positivity, ?_⟩
-  intro nl μ nn _ hn base U V A' B g a₀ a₁ t e₀ hU hVU hdat hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
-  set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
-  have hL3 : 3 ≤ Lr := by rw [hLr]; push_cast; have : (1 : ℝ) ≤ h := by exact_mod_cast hh
-                          linarith
-  have hforms := hof nl μ nn hn base U V A' B a₀ a₁ t e₀ hU hVU hdat hB ha ht he0
-    (he0c.trans (min_le_left _ _)) (htc.trans_le (min_le_left _ _)) hCE hB0
-  have hp1 : ∀ l, (Lr ^ (nl - l))⁻¹ ≤ 1 := fun l => inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith))
-  have hsite := hsl nl μ nn hn base U V A' B a₀ a₁ (fun l => 2 * t * (Lr ^ (nl - l))⁻¹) hU hVU hdat
-    (fun l hl => by
-      obtain ⟨h1, h2, h3⟩ := ha l hl
-      have he1 : e₀ * (Lr ^ (nl - l))⁻¹ ≤ e₀ := by have := hp1 l; nlinarith
-      have hs1 : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := by have := hp1 l; nlinarith
-      have hcs' : e₀ ≤ cs := he0c.trans (min_le_right _ _)
-      have hts : 2 * t < cs := htc.trans_le (min_le_right _ _)
-      refine ⟨h1, h2, by linarith, by linarith, by positivity, by linarith⟩)
-    (fun l hl => hforms l hl.le)
-  refine gauge_geom h nl μ nn base V B g hL3 (by positivity) (by linarith) hg hg0 fun l hl x hx hR => ?_
-  refine (hsite l hl x hx hR).trans (le_of_eq ?_)
-  ring
+  obtain ⟨c, C, C₁, hc, hC, hC₁, hbound⟩ := order_gauge_active (N := N) h hh
+  refine ⟨c, C, C₁, hc, hC, hC₁, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-! ### The block averages of one step -/
@@ -1436,6 +1620,101 @@ with `V_{l+1} = M(V_l)`, averages `W_{l+1} = M(W_l)` of `e^{ia_iA}𝐔` with `W_
 regions, with the data of the level `l` at most `e₀L^{-(n-l)}` and `‖B_0‖ ≤ tL^{-n}`: on the region of every level
 `W_l = (e^{iB_l}V_l)^{𝐠_l}` (`eq:order-gauge-form`), `‖B_l‖ ≤ 2tL^{-(n-l)}` (`eq:order-fluctuation-bound`), and
 `𝐠_l = e^{iG_l}` with `‖G_l‖ ≤ C₁tL^{-(n-l)}`. The constants depend on `L` and `G` only. -/
+theorem order_H_active (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V W : ∀ l, Config N (nn l))
+      (A' B : ∀ l, Fin 4 → Site (nn l) → Mat) (g : ∀ l, Site (nn l) → GLN) (a₀ a₁ : ℕ → ℝ) (t e₀ : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        V (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (V l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        W (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (W l) (img h (base l) l x) ρ h) →
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        W 0 ρ (img h (base 0) 0 x) = moveC (V 0) (B 0) ρ (img h (base 0) 0 x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        g (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g l (img h (base l) l x) * siteFactor (V l) (B l) (img h (base l) l x) h) →
+      (∀ z, g 0 z = 1) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l + a₁ l ≤ e₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ t → 0 ≤ e₀ → e₀ ≤ c → 2 * t < c → C * (e₀ + 2 * t) ≤ 1 → C₁ * t ≤ 1 / 256 →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖B 0 ν (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      ∀ l, l ≤ nl →
+        (∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+          W l ρ (img h (base l) l x) = ((moveC (V l) (B l)).gauge (g l)) ρ (img h (base l) l x) ∧
+          ‖B l ρ (img h (base l) l x)‖ ≤ 2 * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) ∧
+        (∀ x, Lat (Lz h) l x → Rg h nl μ l x →
+          ∃ G : Mat, g l (img h (base l) l x) = expU (Complex.I • G) ∧
+            ‖G‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
+  classical
+  obtain ⟨cg, C, C₁, hcg, hC, hC₁, hog⟩ := order_gauge_active (N := N) h hh
+  obtain ⟨cf, Cf, hcf, hCf, hof⟩ := order_forms_active (N := N) h hh
+  choose cr hcr hnear using fun ρ : Fin 4 => relAvg_near (N := N) h ρ
+  set crm := Finset.univ.inf' Finset.univ_nonempty cr
+  have hcr0 : 0 < crm := (Finset.lt_inf'_iff _).2 fun ρ _ => hcr ρ
+  have hcrle : ∀ ρ, crm ≤ cr ρ := fun ρ => Finset.inf'_le _ (Finset.mem_univ ρ)
+  refine ⟨min (min cg cf) crm, max C Cf, C₁, lt_min (lt_min hcg hcf) hcr0, hC.trans (le_max_left _ _), hC₁, ?_⟩
+  intro nl μ nn _ hn base U V W A' B g a₀ a₁ t e₀ hU hVU hdat hV hW hW0 hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
+  have hc_g : min (min cg cf) crm ≤ cg := (min_le_left _ _).trans (min_le_left _ _)
+  have hc_f : min (min cg cf) crm ≤ cf := (min_le_left _ _).trans (min_le_right _ _)
+  have hc_r : min (min cg cf) crm ≤ crm := min_le_right _ _
+  have hCE' : C * (e₀ + 2 * t) ≤ 1 :=
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)).trans hCE
+  have hCEf : Cf * (e₀ + 2 * t) ≤ 1 :=
+    (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)).trans hCE
+  set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
+  have hL1 : 1 ≤ Lr := by rw [hLr]; push_cast; have : (0 : ℝ) ≤ h := by positivity
+                          linarith
+  have hp1 : ∀ l, (Lr ^ (nl - l))⁻¹ ≤ 1 := fun l => inv_le_one_of_one_le₀ (one_le_pow₀ hL1)
+  -- the forms and the gauge transformations
+  have hforms := hof nl μ nn hn base U V A' B a₀ a₁ t e₀ hU hVU hdat hB ha ht he0 (he0c.trans hc_f)
+    (htc.trans_le hc_f) hCEf hB0
+  have hgauge := hog nl μ nn hn base U V A' B g a₀ a₁ t e₀ hU hVU hdat hB hg (fun x _ _ => hg0 _) ha ht he0
+    (he0c.trans hc_g) (htc.trans_le hc_g) hCE' hCt hB0
+  -- the hypothesis `‖𝓜 - id‖ < 1` of the gauge form
+  have hr : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+      ‖((relAvg (V l) (B l) (img h (base l) l x) ρ h : GLN) : Mat) - 1‖ < 1 := by
+    intro l hl ρ x hx h0 h1
+    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hl; omega
+    obtain ⟨h1a, h2a, h3a⟩ := ha l hl
+    have he1 : e₀ * (Lr ^ (nl - l))⁻¹ ≤ e₀ := by have := hp1 l; nlinarith
+    have hcr' : e₀ ≤ cr ρ := (he0c.trans hc_r).trans (hcrle ρ)
+    have hrel : relAvg (V l) (B l) (img h (base l) l x) ρ h =
+        relAvg (moveC (U l) (A' l)) (B l) (img h (base l) l x) ρ h := by
+      rw [relAvg_local hn2 fun ν z hz1 hz2 => ⟨?_, rfl⟩]
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hl) (base l) hx h0 h1 ⟨hz1, hz2⟩
+      exact hVU l hl ν x' hx' r0 r1
+    have hRB : ‖restrictF (B l) (InBoxB (img h (base l) l x) h ρ)‖ ≤ 2 * t * (Lr ^ (nl - l))⁻¹ := by
+      refine norm_restrictF_box_le (by positivity) fun ν z hb => ?_
+      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hl) (base l) hx h0 h1 hb
+      exact hforms l (by omega) ν x' hx' r0 r1
+    have hs1 : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := by have := hp1 l; nlinarith
+    obtain ⟨hpl, hA⟩ := hdat l hl ρ x hx h0 h1
+    rw [hrel]
+    exact hnear ρ (U l) (hU l) (hn l hl) (img h (base l) l x) (a₀ l) (a₁ l) h1a h2a (by linarith) (by linarith) hpl
+      (A' l) hA (B l) (by linarith [htc.trans_le ((hc_r).trans (hcrle ρ))])
+  have hform := gauge_form_active h nl μ nn hn base V W B g
+    (fun ρ x hx h0 h1 => by
+      rw [hW0 ρ x hx h0 h1]
+      simp only [Config.gauge, hg0, one_mul, _root_.inv_one, mul_one])
+    hV hW hB hg hr
+  intro l hl
+  exact ⟨fun ρ x hx h0 h1 => ⟨hform l hl ρ x hx h0 h1, hforms l hl ρ x hx h0 h1⟩, hgauge l hl⟩
+
+/-- Version with a bound on the whole sequence of levels. -/
 theorem order_H (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
       (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V W : ∀ l, Config N (nn l))
@@ -1474,61 +1753,10 @@ theorem order_H (h : ℕ) (hh : 1 ≤ h) :
         (∀ x, Lat (Lz h) l x → Rg h nl μ l x →
           ∃ G : Mat, g l (img h (base l) l x) = expU (Complex.I • G) ∧
             ‖G‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
-  classical
-  obtain ⟨cg, C, C₁, hcg, hC, hC₁, hog⟩ := order_gauge (N := N) h hh
-  obtain ⟨cf, Cf, hcf, hCf, hof⟩ := order_forms (N := N) h hh
-  choose cr hcr hnear using fun ρ : Fin 4 => relAvg_near (N := N) h ρ
-  set crm := Finset.univ.inf' Finset.univ_nonempty cr
-  have hcr0 : 0 < crm := (Finset.lt_inf'_iff _).2 fun ρ _ => hcr ρ
-  have hcrle : ∀ ρ, crm ≤ cr ρ := fun ρ => Finset.inf'_le _ (Finset.mem_univ ρ)
-  refine ⟨min (min cg cf) crm, max C Cf, C₁, lt_min (lt_min hcg hcf) hcr0, hC.trans (le_max_left _ _), hC₁, ?_⟩
-  intro nl μ nn _ hn base U V W A' B g a₀ a₁ t e₀ hU hVU hdat hV hW hW0 hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
-  have hc_g : min (min cg cf) crm ≤ cg := (min_le_left _ _).trans (min_le_left _ _)
-  have hc_f : min (min cg cf) crm ≤ cf := (min_le_left _ _).trans (min_le_right _ _)
-  have hc_r : min (min cg cf) crm ≤ crm := min_le_right _ _
-  have hCE' : C * (e₀ + 2 * t) ≤ 1 :=
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)).trans hCE
-  have hCEf : Cf * (e₀ + 2 * t) ≤ 1 :=
-    (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)).trans hCE
-  set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
-  have hL1 : 1 ≤ Lr := by rw [hLr]; push_cast; have : (0 : ℝ) ≤ h := by positivity
-                          linarith
-  have hp1 : ∀ l, (Lr ^ (nl - l))⁻¹ ≤ 1 := fun l => inv_le_one_of_one_le₀ (one_le_pow₀ hL1)
-  -- the forms and the gauge transformations
-  have hforms := hof nl μ nn hn base U V A' B a₀ a₁ t e₀ hU hVU hdat hB ha ht he0 (he0c.trans hc_f)
-    (htc.trans_le hc_f) hCEf hB0
-  have hgauge := hog nl μ nn hn base U V A' B g a₀ a₁ t e₀ hU hVU hdat hB hg (fun x _ _ => hg0 _) ha ht he0
-    (he0c.trans hc_g) (htc.trans_le hc_g) hCE' hCt hB0
-  -- the hypothesis `‖𝓜 - id‖ < 1` of the gauge form
-  have hr : ∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
-      Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
-      ‖((relAvg (V l) (B l) (img h (base l) l x) ρ h : GLN) : Mat) - 1‖ < 1 := by
-    intro l hl ρ x hx h0 h1
-    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
-    obtain ⟨h1a, h2a, h3a⟩ := ha l hl
-    have he1 : e₀ * (Lr ^ (nl - l))⁻¹ ≤ e₀ := by have := hp1 l; nlinarith
-    have hcr' : e₀ ≤ cr ρ := (he0c.trans hc_r).trans (hcrle ρ)
-    have hrel : relAvg (V l) (B l) (img h (base l) l x) ρ h =
-        relAvg (moveC (U l) (A' l)) (B l) (img h (base l) l x) ρ h := by
-      rw [relAvg_local hn2 fun ν z hz1 hz2 => ⟨?_, rfl⟩]
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 ⟨hz1, hz2⟩
-      exact hVU l hl ν x' hx' r0 r1
-    have hRB : ‖restrictF (B l) (InBoxB (img h (base l) l x) h ρ)‖ ≤ 2 * t * (Lr ^ (nl - l))⁻¹ := by
-      refine norm_restrictF_box_le (by positivity) fun ν z hb => ?_
-      obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hb
-      exact hforms l (by omega) ν x' hx' r0 r1
-    have hs1 : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := by have := hp1 l; nlinarith
-    obtain ⟨hpl, hA⟩ := hdat l hl ρ x hx h0 h1
-    rw [hrel]
-    exact hnear ρ (U l) (hU l) (hn l) (img h (base l) l x) (a₀ l) (a₁ l) h1a h2a (by linarith) (by linarith) hpl
-      (A' l) hA (B l) (by linarith [htc.trans_le ((hc_r).trans (hcrle ρ))])
-  have hform := gauge_form h nl μ nn hn base V W B g
-    (fun ρ x hx h0 h1 => by
-      rw [hW0 ρ x hx h0 h1]
-      simp only [Config.gauge, hg0, one_mul, _root_.inv_one, mul_one])
-    hV hW hB hg hr
-  intro l hl
-  exact ⟨fun ρ x hx h0 h1 => ⟨hform l hl ρ x hx h0 h1, hforms l hl ρ x hx h0 h1⟩, hgauge l hl⟩
+  obtain ⟨c, C, C₁, hc, hC, hC₁, hbound⟩ := order_H_active (N := N) h hh
+  refine ⟨c, C, C₁, hc, hC, hC₁, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-! ### `(iii)`: the remainder of the composite map -/

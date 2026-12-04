@@ -383,9 +383,9 @@ lemma Qat_one (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {q : ℕ ×
 
 /-- **`Q(id)` at a bond of the layers against the box**: `‖Q(id)B(c)‖ ≤ 2a_j^{-4}Σ_{b ∈ Bq}‖B(b)‖`
 (`average_kernels_i` at the trivial configuration of the levels). -/
-theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : ℕ} {y : Site NF} {μ : Fin 4}
+theorem Qat_one_le_active (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : ℕ} {y : Site NF} {μ : Fin 4}
     (hq : (j, y, μ) ∈ QB S)
-    (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) :
+    (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) :
     ‖Qat S RelativeAverage.oneC B (j, y, μ)‖ ≤
       2 * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ b ∈ Bq S j y μ, ‖B b.2 b.1‖ := by
   have hq' := hq
@@ -393,7 +393,7 @@ theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : �
   obtain ⟨hjk, hlat, -⟩ := hq'
   set h := SequenceAverages.hS S
   have hh := one_le_hS S S.three_le_L
-  obtain ⟨c, C, hc, hC, hk⟩ := RelativeAverage.average_kernels_i (N := N) h hh
+  obtain ⟨c, C, hc, hC, hk⟩ := RelativeAverage.average_kernels_i_active (N := N) h hh
   set base := LevelsBridge.baseOf h S.mT S.k (c0Of S hlat) j
   set Lc : ℂ := ((2 * h + 1 : ℕ) : ℂ)
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
@@ -414,7 +414,7 @@ theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : �
   have hmove : ∀ l (ν : Fin 4) (z : Site (MultiscaleAverages.nn h S.mT S.k l)),
       (RelativeAverage.oneC : Config N _) ν z = AverageHolo.moveC RelativeAverage.oneC 0 ν z := fun l ν z => by
     simp [AverageHolo.moveC, RelativeAverage.oneC]
-  have H := hk j μ (MultiscaleAverages.nn h S.mT S.k) hn base (fun _ => RelativeAverage.oneC)
+  have H := hk j μ (MultiscaleAverages.nn h S.mT S.k) (fun l hl => hn l (by omega)) base (fun _ => RelativeAverage.oneC)
     (fun _ => RelativeAverage.oneC) (fun _ => 0) D (fun _ => 0) (fun _ => 0) 0
     (fun _ => LevelsBridge.oneC_gauge)
     (fun l _ ν x _ _ _ => hmove l ν _)
@@ -443,6 +443,14 @@ theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : �
   rw [← le_div_iff₀' hL0] at key
   refine key.trans (le_of_eq ?_)
   field_simp
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qat_one_le (B : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) {j : ℕ} {y : Site NF} {μ : Fin 4}
+    (hq : (j, y, μ) ∈ QB S)
+    (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) :
+    ‖Qat S RelativeAverage.oneC B (j, y, μ)‖ ≤
+      2 * (((S.L : ℝ) ^ j) ^ 4)⁻¹ * ∑ b ∈ Bq S j y μ, ‖B b.2 b.1‖ := by
+  exact Qat_one_le_active S B hq (fun l _ => hn l)
 
 /-- **`Q(𝐔) - Q(id)` at a bond of the layers against the box**: for a regular field `X` with `α₁L, K_oα₁L ≤ c`,
 `‖(Q(e^{iX}) - Q(id))B(c)‖ ≤ (e^{4L³CK_oα₁L} - 1)a_j^{-4}Σ_{b ∈ Bq}‖B(b)‖` (`qseq_level_diff` at the bond itself,

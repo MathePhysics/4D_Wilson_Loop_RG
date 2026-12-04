@@ -89,7 +89,7 @@ theorem retained_walk_cube_vector_block_transports
 
 set_option maxHeartbeats 2500000 in
 /-- The cutoff Hölder estimate with the manuscript's coefficient three. -/
-theorem retained_walk_cube_first_differences
+theorem retained_walk_cube_first_differences [NeZero N]
     {U V : Config N (SequenceAverages.N0 S)} {ΩD : Set (Tor (ellT S.L S.mT))}
     {j : ℕ} {c : Tor (ellT S.L S.mT)} {c_sf δ Ch : ℝ}
     (hPath : RetainedWalkCubePathBounds U V j c c_sf)
@@ -116,20 +116,21 @@ theorem retained_walk_cube_first_differences
     · have hPrefix (π : List Bnd) (hπ : π <+: γ) (Z : Mat) :
           ‖Ad (1 : Matˣ) (Ad (U.hol π) Z)‖ ≤ 2 * ‖Z‖ := by
         rw [Ad_one]
+        have hLenπ := hπ.length_le.trans hLen
         obtain ⟨l, hl⟩ := hπ
         have hP : IsPath x π := (isPath_append.mp (hl.symm ▸ hγ.1)).1
-        exact hTrans x π (Or.inl hx) hP (hπ.length_le.trans hLen) Z
+        exact hTrans x π (Or.inl hx) hP hLenπ Z
       have hTel := telescope_le U f γ x 1 hγ.1 hPrefix
       rw [Ad_one, hγ.2.1] at hTel
       have hsum : (γ.map fun b => ‖bondDiff U f b‖).sum ≤ γ.length * (t / aB S p) := by
-        refine (List.sum_le_length_nsmul _ _ ?_).trans_eq ?_
-        · intro w hw
+        have h := List.sum_le_length_nsmul (γ.map fun b => ‖bondDiff U f b‖) (t / aB S p)
+            (fun w hw => by
           obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hw
           have hbDist := dinf_le_two_radius_of_start p hx hγ.1 hLen hb
           rw [bondDiff_eq_physicalSignedDiff, norm_smul, Complex.norm_real,
             Real.norm_of_nonneg (a0_pos S).le, le_div_iff₀ hK]
-          simpa only [mul_assoc, mul_left_comm, mul_comm] using hDiff hi b.pos b.dir b.site hbDist
-        · rw [List.length_map, nsmul_eq_mul]
+          simpa only [mul_assoc, mul_left_comm, mul_comm] using hDiff hi b.pos b.dir b.site hbDist)
+        simpa only [List.length_map, nsmul_eq_mul] using h
       let r : ℝ := (Blocks.d1 x x' : ℝ) / aB S p
       have hr : 0 < r := div_pos (by exact_mod_cast d1_pos hne) hK
       have hr₁ : r ≤ 1 := (div_le_one hK).mpr (by dsimp only [aB]; exact_mod_cast hd)

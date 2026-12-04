@@ -192,8 +192,8 @@ private lemma raisingEntry_nonzero (U : Config N (SequenceAverages.N0 S)) (b c :
 
 /-- A fixed source can contribute to at most eight rows of the next scale.
 All those row bonds pass through the same coarse centre. -/
-theorem raisingColumn_card [NeZero N]
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+theorem raisingColumn_card_active [NeZero N]
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
     (raisingColumn S U c).card ≤ 8 := by
   classical
@@ -202,7 +202,7 @@ theorem raisingColumn_card [NeZero N]
     intro b hb
     have hh : raisingEntry S U b c ≠ 0 := by simpa [raisingColumn] using hb
     obtain ⟨hs, Z, hZ⟩ := raisingEntry_nonzero S U b c hh
-    have hp := raising_center_coarse S hn U b c Z hs hZ
+    have hp := raising_center_coarse_active S hn U b c Z hs hZ
     refine ⟨hs.symm, ?_⟩
     rw [← hs] at hp
     rcases hp with hp | hp
@@ -210,13 +210,20 @@ theorem raisingColumn_card [NeZero N]
     · exact Or.inr (Finset.mem_singleton.mpr (by simpa only [fineTerminal, ← hs] using hp.symm)))
   simpa using h
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem raisingColumn_card [NeZero N]
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
+    (raisingColumn S U c).card ≤ 8 := by
+  exact raisingColumn_card_active S (fun l _ => hn l) U c
+
 set_option maxHeartbeats 1600000 in
 -- The cell-incidence proof unfolds the dependent lattice and bond indices.
 /-- The nonzero raising entries of a row number at most `16 L^4`. The
 source centre belongs to one of the two row cells and the source bond
 is specified by an endpoint, direction and orientation relative to it. -/
-theorem raisingRow_card [NeZero N]
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+theorem raisingRow_card_active [NeZero N]
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b : LBond S) :
     (raisingRow S U b).card ≤ 16 * S.L ^ 4 := by
   classical
@@ -249,7 +256,7 @@ theorem raisingRow_card [NeZero N]
     have hh : raisingEntry S U b c ≠ 0 := by simpa [raisingRow] using hc
     obtain ⟨hs, Z, hZ⟩ := raisingEntry_nonzero S U b c hh
     have hr : c.scale = j := by omega
-    have hp := raising_center_coarse S hn U b c Z hs hZ
+    have hp := raising_center_coarse_active S hn U b c Z hs hZ
     have hlat : InLat S.L j (crd S 0 (center S c)) := by
       rw [← hr]
       exact center_fine_inLat S c
@@ -271,6 +278,13 @@ theorem raisingRow_card [NeZero N]
     · rw [he] at hsite
       exact ⟨hr, Or.inr hsite⟩)
   omega
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem raisingRow_card [NeZero N]
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (b : LBond S) :
+    (raisingRow S U b).card ≤ 16 * S.L ^ 4 := by
+  exact raisingRow_card_active S (fun l _ => hn l) U b
 
 open scoped Matrix.Norms.L2Operator
 
@@ -336,8 +350,8 @@ private theorem weighted_schur [NeZero N] (K : LBond S → LBond S → Mat →�
 
 /-- The weighted `ℓ²` bound on the actual scale-raising error in the
 function-field identity, with bump constant `Cφ = 1280`. -/
-theorem raisingError_weighted_bound [NeZero N] {G : GaugeGroup N}
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+theorem raisingError_weighted_bound_active [NeZero N] {G : GaugeGroup N}
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
     {CQ : ℝ} (hCQ : 0 ≤ CQ)
     (hQ : ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Fine × Fin 4), q ∈ QB S →
@@ -385,11 +399,24 @@ theorem raisingError_weighted_bound [NeZero N] {G : GaugeGroup N}
     push_cast
     exact FunctionField.constant_one hL (Nat.cast_nonneg N) hCQ (by norm_num)
   simpa only [raisingError_apply] using weighted_schur S (raisingEntry S U) he
-    (16 * S.L ^ 4) 8 hK (raisingRow_card S hn U) (raisingColumn_card S hn U) hconst ν
+    (16 * S.L ^ 4) 8 hK (raisingRow_card_active S hn U) (raisingColumn_card_active S hn U) hconst ν
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem raisingError_weighted_bound [NeZero N] {G : GaugeGroup N}
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    {CQ : ℝ} (hCQ : 0 ≤ CQ)
+    (hQ : ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Fine × Fin 4), q ∈ QB S →
+      ‖Qat S U A q‖ ≤ CQ * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
+        ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖)
+    (ν : LBond S → Mat) :
+    Real.sqrt (∑ b, b.ac ^ 2 * hs2 (raisingError S U ν b)) ≤
+      (4 * Real.sqrt N * CQ * 1280) * Real.sqrt (∑ c, c.ac ^ 2 * hs2 (ν c)) := by
+  exact raisingError_weighted_bound_active S (fun l _ => hn l) U hU hCQ hQ ν
 
 private lemma sameScaleEntry_support [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c : LBond S)
     (h : sameScaleEntry S U b c ≠ 0) :
     c.scale = b.scale ∧ (crd S 0 (center S c) = initialFine S b ∨
@@ -413,7 +440,7 @@ private lemma sameScaleEntry_support [NeZero N]
     by_contra hz
     exact hh ⟨Z, hz⟩
   obtain ⟨Z, hZ⟩ := hnz
-  rcases averagedBump_support S hRM hn U b c Z hZ with ⟨_, hcen | hcen⟩ | ⟨hi, _⟩
+  rcases averagedBump_support_active S hRM hn U b c Z hZ with ⟨_, hcen | hcen⟩ | ⟨hi, _⟩
   · exact ⟨hs, Or.inl (congrArg (crd S 0) hcen)⟩
   · refine ⟨hs, Or.inr ?_⟩
     apply emb_injective S.Lpos (N0_eq S)
@@ -425,9 +452,9 @@ private lemma sameScaleEntry_support [NeZero N]
 
 open scoped Classical in
 /-- A column of the actual same-scale error has at most eight nonzero entries. -/
-theorem sameScaleColumn_card [NeZero N]
+theorem sameScaleColumn_card_active [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
     (Finset.univ.filter fun b => sameScaleEntry S U b c ≠ 0).card ≤ 8 := by
   classical
@@ -441,10 +468,19 @@ theorem sameScaleColumn_card [NeZero N]
   simpa using h
 
 open scoped Classical in
-/-- A row of the actual same-scale error has at most sixteen nonzero entries. -/
-theorem sameScaleRow_card [NeZero N]
+/-- Version with a bound on the whole sequence of levels. -/
+theorem sameScaleColumn_card [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
+    (Finset.univ.filter fun b => sameScaleEntry S U b c ≠ 0).card ≤ 8 := by
+  exact sameScaleColumn_card_active S hRM (fun l _ => hn l) U c
+
+open scoped Classical in
+/-- A row of the actual same-scale error has at most sixteen nonzero entries. -/
+theorem sameScaleRow_card_active [NeZero N]
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b : LBond S) :
     (Finset.univ.filter fun c => sameScaleEntry S U b c ≠ 0).card ≤ 16 := by
   classical
@@ -460,11 +496,20 @@ theorem sameScaleRow_card [NeZero N]
       · exact ⟨hs, Or.inr (he ▸ hp)⟩)
   omega
 
-/-- The weighted same-scale Schur bound from the positive-scale entry
-estimate. The weight cancels within each scale and the scale-zero entries vanish. -/
-theorem sameScaleError_weighted_bound [NeZero N]
+open scoped Classical in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem sameScaleRow_card [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
     (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (b : LBond S) :
+    (Finset.univ.filter fun c => sameScaleEntry S U b c ≠ 0).card ≤ 16 := by
+  exact sameScaleRow_card_active S hRM (fun l _ => hn l) U b
+
+/-- The weighted same-scale Schur bound from the positive-scale entry
+estimate. The weight cancels within each scale and the scale-zero entries vanish. -/
+theorem sameScaleError_weighted_bound_active [NeZero N]
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) {C3 εp : ℝ} (hC3 : 0 ≤ C3) (hεp : 0 ≤ εp)
     (hentry : ∀ b c : LBond S, 0 < b.scale → c.scale = b.scale → ∀ Z : Mat,
       ‖sameScaleEntry S U b c Z‖ ≤
@@ -510,7 +555,21 @@ theorem sameScaleError_weighted_bound [NeZero N]
       304 * N * 1280 * (C3 + 192) * (S.L : ℝ) ^ 2 * εp :=
     FunctionField.constant_zero (Nat.cast_nonneg N) hC3 (by norm_num) hεp
   simpa only [sameScaleError_apply, Nat.cast_ofNat] using weighted_schur S (sameScaleEntry S U) he
-    16 8 hK (sameScaleRow_card S hRM hn U) (sameScaleColumn_card S hRM hn U) (by simpa using hconst) ν
+    16 8 hK (sameScaleRow_card_active S hRM hn U) (sameScaleColumn_card_active S hRM hn U) (by simpa using hconst) ν
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem sameScaleError_weighted_bound [NeZero N]
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) {C3 εp : ℝ} (hC3 : 0 ≤ C3) (hεp : 0 ≤ εp)
+    (hentry : ∀ b c : LBond S, 0 < b.scale → c.scale = b.scale → ∀ Z : Mat,
+      ‖sameScaleEntry S U b c Z‖ ≤
+        (19 * Real.sqrt N * (C3 + 192) * 1280 * (S.L : ℝ) ^ 2 * εp) * ‖Z‖)
+    (ν : LBond S → Mat) :
+    Real.sqrt (∑ b, b.ac ^ 2 * hs2 (sameScaleError S U ν b)) ≤
+      (304 * N * 1280 * (C3 + 192) * (S.L : ℝ) ^ 2 * εp) *
+        Real.sqrt (∑ c, c.ac ^ 2 * hs2 (ν c)) := by
+  exact sameScaleError_weighted_bound_active S hRM (fun l _ => hn l) U hC3 hεp hentry ν
 
 end LayerBump
 end BlockFormDirichlet

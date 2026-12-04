@@ -31,9 +31,9 @@ open Classical in
 /-- **The real levels are gauge fields** (`lem:average`(i) on the levels): under the hypotheses of `background_lip`, with
 `U_l` taking values in `G`, for a form `a` with values in `𝔤` and `‖a‖ < tL^{-n}` the levels `W(a)_l` take values in `G`
 on the bonds of the regions. -/
-theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+theorem levels_real_G_active (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l))
       (Bf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Fin 4 → Site (nn l) → Mat)
       (gf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Site (nn l) → GLN)
       (Wf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Config N (nn l)) (a₀ : ℕ → ℝ) (t e₀ : ℝ),
@@ -57,7 +57,7 @@ theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 
       ∀ a : Fin 4 → Site (nn 0) → Mat, (∀ ρ z, a ρ z ∈ G.lie) → ‖a‖ < t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹ →
       ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
         Wf a l ρ (img h (base l) l x) ∈ G.carrier := by
-  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels (N := N) h hh
+  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels_active (N := N) h hh
   obtain ⟨rl, hrl, hrl4, hlog⟩ := log_mem_lie G hG
   obtain ⟨c₀, hc₀, han⟩ := average_analytic G hG
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
@@ -114,7 +114,7 @@ theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 
   | succ l ih =>
     intro hl ρ x hx q0 q1
     have hll : l < nl := by omega
-    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+    have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hll; omega
     obtain ⟨hpl, -, hrec⟩ := hdat l hll ρ x hx q0 q1
     rw [(hrec a).1]
     set y := img h (base l) l x
@@ -124,7 +124,7 @@ theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 
     set B := restrictF F (InBoxB y h ρ) with hB
     have hbox : ∀ ν z, BoxBond y h ρ ν z →
         F ν z ∈ G.lie ∧ ‖F ν z‖ ≤ K * t ∧ Wf a l ν z = expU (Complex.I • F ν z) * U l ν z := fun ν z hb => by
-      obtain ⟨x'', hx'', s0, s1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
+      obtain ⟨x'', hx'', s0, s1, rfl⟩ := box_site (hn l hll) (base l) hx q0 q1 hb
       obtain ⟨Bt, hW, hbt⟩ := hBt l hll.le ν x'' hx'' s0 s1
       have hbt' := hsmall l Bt hbt
       have hl2 := Real.log_two_gt_d9
@@ -202,6 +202,38 @@ theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 
     have hVG : IsGField G (moveC (U l) B) := fun ν z =>
       G.carrier.mul_mem (exp_mem_of_lie G (hBlie ν z)) (hUG l ν z)
     exact hVG.hol_mem _
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l))
+      (Bf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Fin 4 → Site (nn l) → Mat)
+      (gf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Site (nn l) → GLN)
+      (Wf : (Fin 4 → Site (nn 0) → Mat) → ∀ l, Config N (nn l)) (a₀ : ℕ → ℝ) (t e₀ : ℝ),
+      (∀ l, IsGField G (U l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        U (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (U l) (img h (base l) l x) ρ h ∧
+        ∀ a, Wf a (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (Wf a l) (img h (base l) l x) ρ h ∧
+          Bf a (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (U l) (Bf a l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x → ∀ a,
+        gf a (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          gf a l (img h (base l) l x) * siteFactor (U l) (Bf a l) (img h (base l) l x) h) →
+      (∀ a z, gf a 0 z = 1) →
+      (∀ a ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        Wf a 0 ρ (img h (base 0) 0 x) = moveC (U 0) (Bf a 0) ρ (img h (base 0) 0 x) ∧
+        Bf a 0 ρ (img h (base 0) 0 x) = a ρ (img h (base 0) 0 x)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ a₀ l ≤ e₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 < t → 0 ≤ e₀ → e₀ ≤ c → t ≤ c → C * (e₀ + 2 * t) ≤ 1 →
+      ∀ a : Fin 4 → Site (nn 0) → Mat, (∀ ρ z, a ρ z ∈ G.lie) → ‖a‖ < t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹ →
+      ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+        Wf a l ρ (img h (base l) l x) ∈ G.carrier := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := levels_real_G_active G hG h hh
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 set_option maxHeartbeats 8000000 in
 /-- **`lem:block-average-transports`, `W(y, x) ∈ G^c` from the data on `T^{(i)}`**, without a hypothesis on the levels of

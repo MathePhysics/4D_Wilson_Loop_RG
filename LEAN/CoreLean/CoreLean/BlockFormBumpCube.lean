@@ -424,10 +424,10 @@ theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM
 
 /-- The actual average maps real Lie algebra fields to real layer data under
 the scaled plaquette hypothesis. -/
-theorem Qseq_mem_lie_of_plaquettes_uniform_on [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem Qseq_mem_lie_of_plaquettes_uniform_on_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
       ∀ D : Set (Site (SequenceAverages.N0 S)),
@@ -437,7 +437,7 @@ theorem Qseq_mem_lie_of_plaquettes_uniform_on [NeZero N] (G : GaugeGroup N) (hGc
       ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
         Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
   classical
-  obtain ⟨d, hd, hreal⟩ := Qseq_mem_lie_of_box_logs_uniform G hGc hG L hL₀
+  obtain ⟨d, hd, hreal⟩ := Qseq_mem_lie_of_box_logs_uniform_active G hGc hG L hL₀
   let K := 19 * Real.sqrt N * (L : ℝ) ^ 2
   have hK : 0 ≤ K := by dsimp [K]; positivity
   refine ⟨min d (1 / 32) / (K + 1), div_pos (lt_min hd (by norm_num)) (by positivity), ?_⟩
@@ -463,8 +463,46 @@ theorem Qseq_mem_lie_of_plaquettes_uniform_on [NeZero N] (G : GaugeGroup N) (hGc
   obtain ⟨_, h₀, h₁⟩ := Finset.mem_filter.mp he
   exact hlogs ⟨e.1, e.2, true⟩ (Xc_subset_rowBox S b h₀) (Xc_subset_rowBox S b h₁)
 
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qseq_mem_lie_of_plaquettes_uniform_on [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      ∀ D : Set (Site (SequenceAverages.N0 S)),
+      (∀ b : LBond S, 0 < b.scale → rowBox S b ⊆ D) →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j ∩ D)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
+        Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
+  obtain ⟨δ, hδ, hbound⟩ := Qseq_mem_lie_of_plaquettes_uniform_on_active G hGc hG L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hRM hn
+  exact hbound S hSL hRM (fun l _ => hn l)
+
 /-- The vector average is real when the plaquette bounds hold on the
 whole sequence of domains. -/
+theorem Qseq_mem_lie_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
+        Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
+  obtain ⟨δ, hδ, h⟩ := Qseq_mem_lie_of_plaquettes_uniform_on_active G hGc hG L hL₀
+  exact ⟨δ, hδ, fun S hSL hRM hn U hU εp hε hs hP =>
+    h S hSL hRM hn U hU hε hs Set.univ (fun _ _ _ _ => Set.mem_univ _)
+      (by simpa only [Set.inter_univ] using hP)⟩
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
 theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
@@ -475,10 +513,10 @@ theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : 
         (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
       ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
         Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
-  obtain ⟨δ, hδ, h⟩ := Qseq_mem_lie_of_plaquettes_uniform_on G hGc hG L hL₀
-  exact ⟨δ, hδ, fun S hSL hRM hn U hU εp hε hs hP =>
-    h S hSL hRM hn U hU hε hs Set.univ (fun _ _ _ _ => Set.mem_univ _)
-      (by simpa only [Set.inter_univ] using hP)⟩
+  obtain ⟨δ, hδ, hbound⟩ := Qseq_mem_lie_of_plaquettes_uniform_active G hGc hG L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hRM hn
+  exact hbound S hSL hRM (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -498,10 +536,10 @@ theorem Qseq_mem_lie_of_plaquettes [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
 open scoped Matrix.Norms.L2Operator in
 /-- The positive-scale same-scale entry bound from the plaquette hypothesis,
 with a smallness threshold depending on the lattice ratio and gauge group. -/
-theorem sameScaleEntry_bound_of_plaquettes_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
       (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
@@ -510,7 +548,7 @@ theorem sameScaleEntry_bound_of_plaquettes_uniform (G : GaugeGroup N) (hGc : IsC
         ‖sameScaleEntry S U b c Z‖ ≤
           (19 * Real.sqrt N * (C3 + 192) * 1280 * (S.L : ℝ) ^ 2 * εp) * ‖Z‖ := by
   classical
-  obtain ⟨r, C3, hr, hC3, hentry⟩ := sameScaleEntry_bound_of_gauge_logs_uniform G hGc hN L hL₀
+  obtain ⟨r, C3, hr, hC3, hentry⟩ := sameScaleEntry_bound_of_gauge_logs_uniform_active G hGc hN L hL₀
   let K := 19 * Real.sqrt N * (L : ℝ) ^ 2
   have hK : 0 ≤ K := by dsimp [K]; positivity
   let δ := min r (1 / 32) / (K + 1)
@@ -539,6 +577,25 @@ theorem sameScaleEntry_bound_of_plaquettes_uniform (G : GaugeGroup N) (hGc : IsC
   refine H.trans (le_of_eq ?_)
   dsimp [K]
   ring
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem sameScaleEntry_bound_of_plaquettes_uniform (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ (b c : LBond S), 0 < b.scale → c.scale = b.scale → ∀ Z : Mat,
+        ‖sameScaleEntry S U b c Z‖ ≤
+          (19 * Real.sqrt N * (C3 + 192) * 1280 * (S.L : ℝ) ^ 2 * εp) * ‖Z‖ := by
+  obtain ⟨δ, C3, hδ, hC3, hbound⟩ := sameScaleEntry_bound_of_plaquettes_uniform_active G hGc hN L hL₀
+  refine ⟨δ, C3, hδ, hC3, ?_⟩
+  intro S hSL hRM hn
+  exact hbound S hSL hRM (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -599,10 +656,10 @@ open RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
 /-- The local averaging kernel bound follows from the same plaquette
 hypothesis used for the same-scale perturbation. -/
-theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
+theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
       (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
@@ -611,8 +668,8 @@ theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : I
         ‖Qat S U A q‖ ≤ 3 * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
           ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖ := by
   classical
-  obtain ⟨δ₁, C, hδ₁, hC, hdiff⟩ := Qat_diff_le_of_box_logs_uniform G hGc (NeZero.pos N) L hL₀
-  obtain ⟨δ₂, hδ₂, hcov⟩ := Qseq_gauge_of_box_logs_uniform G hGc (NeZero.pos N) L hL₀
+  obtain ⟨δ₁, C, hδ₁, hC, hdiff⟩ := Qat_diff_le_of_box_logs_uniform_active G hGc (NeZero.pos N) L hL₀
+  obtain ⟨δ₂, hδ₂, hcov⟩ := Qseq_gauge_of_box_logs_uniform_active G hGc (NeZero.pos N) L hL₀
   let K := 19 * Real.sqrt N * (L : ℝ) ^ 2
   have hK : 0 ≤ K := by dsimp [K]; positivity
   let d := min (min δ₁ δ₂) (min (1 / 32) (1 / (C + 1)))
@@ -638,7 +695,7 @@ theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : I
       rw [← hrow, ← qseq_rowIndex, Qseq_scale_zero _ _ _ _ _ _ (hrow'.trans hj)]
       exact congrArg (A i) hi
     rw [he U, ← he oneC]
-    exact (Qat_one_le S A hq hn).trans (by gcongr; norm_num)
+    exact (Qat_one_le_active S A hq hn).trans (by gcongr; norm_num)
   have hδ : K * εp ≤ min (1 / 32) (1 / (C + 1)) := hεd.trans (min_le_right _ _)
   have hsmall' : 12 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1 / 4 := by
     have h := hδ.trans (min_le_left (1 / 32) (1 / (C + 1)))
@@ -669,7 +726,7 @@ theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : I
     simpa only [hrow', hi, hdir] using hlog
   have hD := hdiff S rfl hn hq (U.gauge u) hb
     (hεd.trans ((min_le_left _ _).trans (min_le_left _ _))) hlog' (AdF1 u A)
-  have hF := Qat_one_le S (AdF1 u A) hq hn
+  have hF := Qat_one_le_active S (AdF1 u A) hq hn
   rw [hsum] at hD hF
   change ‖Qat S U A (j, y, i)‖ ≤ 3 * w * s
   rw [ha]
@@ -682,6 +739,25 @@ theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : I
   have he := mul_le_mul_of_nonneg_right hCε hs
   change C * (K * εp) * w * s + 2 * w * s ≤ 3 * w * s
   nlinarith only [he]
+
+open SFBox RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem Qat_norm_le_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Site (SequenceAverages.N0 S) × Fin 4), q ∈ QB S →
+        ‖Qat S U A q‖ ≤ 3 * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
+          ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖ := by
+  obtain ⟨δ, hδ, hbound⟩ := Qat_norm_le_of_plaquettes_uniform_active G hGc L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hRM hn
+  exact hbound S hSL hRM (fun l _ => hn l)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in

@@ -84,8 +84,15 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
     let Kψ := (1 + 12 * (S.L : ℝ) * α) *
       (Real.exp (ρ * (8 * S.L + 2)) * Bcut * (B + 2 * B^2) + H) * 24
     let Kgrad := (S.L : ℝ) ^ (4 : ℝ) * max (768 * Bβ * (1 + Z)) (2 * B'₀) * c
-    dirichletWeightedFieldNorm V ρ base (F (dirichletDeltaPi S hG d A)) ≤
-      (6 * B + Kgrad * Kψ) * γ * Nₐ := by
+    let l := dirichletGaugeFunction S hG d A
+    let ψ := RsD S hG d.inN d.log V 1 d.ΩD (Gp S hG d.inN d.log V 1 d.ΩD (currentVertexSource S d A l))
+    (∀ p : Bp S, ∀ i x, x ∈ block[p] → wt[ρ,p,base] * spacing[p] * ‖A i x‖ ≤ Nₐ) ∧
+    (∀ p : Bp S, ∀ i x, x ∈ block[p] → wt[ρ,p,base] * spacing[p] * ‖Dfw (aC S) V i l x‖ ≤ Nₐ) ∧
+    (∀ i x, fineAveragingWeight S ρ 3 base x * ‖mVert (aC S) V J l i x‖ ≤ 6 * γ * Nₐ) ∧
+    (∀ p : Bp S, wt[ρ,p,base] * scalarCutoffNorm U p ε (determiningCutoff p) ψ ≤
+      spacing[p]^(-2 : ℝ) * (Kψ * γ * Nₐ)) ∧
+    (dirichletWeightedFieldNorm V ρ base (F (dirichletDeltaPi S hG d A)) ≤
+      (6 * B + Kgrad * Kψ) * γ * Nₐ) := by
   intro F A d B B' Z H Nₐ Bcut Kψ Kgrad
   let l := dirichletGaugeFunction S hG d A
   let ψ := RsD S hG d.inN d.log V 1 d.ΩD (Gp S hG d.inN d.log V 1 d.ΩD (currentVertexSource S d A l))
@@ -130,7 +137,9 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
     have hs : 0 < spacing[p] := mul_pos (a0_pos S) (aB_pos S p)
     have hh := (le_inv_mul_iff₀ hs).1 h
     have hWeighted : wt[ρ,p,base] * spacing[p] * ‖A i x‖ ≤ Mv := by
-      simpa only [mul_assoc, mul_left_comm, mul_comm] using hh
+      calc
+        _ = spacing[p] * (wt[ρ,p,base] * ‖A i x‖) := by ring
+        _ ≤ _ := hh
     exact hWeighted.trans (by
       rw [hEnvelope]
       have h₁ := mul_le_mul_of_nonneg_right (show 1 ≤ 1 + B + 8 * B^2 by
@@ -146,15 +155,19 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
   have hDL (p : Bp S) (i : Fin 4) (x : Fine) (hx : x ∈ block[p]) :
       wt[ρ,p,base] * spacing[p] * ‖Dfw (aC S) V i l x‖ ≤ Nₐ := by
     have h := (hSize p x hx).2 true i
-    simp only [physicalScalarDifference_apply, if_true] at h
+    simp only [physicalScalarDifference_apply, ite_true] at h
     have hs : 0 < spacing[p] := mul_pos (a0_pos S) (aB_pos S p)
     have hh := (le_inv_mul_iff₀ hs).1 h
     have hWeighted : wt[ρ,p,base] * spacing[p] * ‖Dfw (aC S) V i l x‖ ≤ B' * Mh + 4 * B^2 * Mv := by
-      simpa only [mul_assoc, mul_left_comm, mul_comm] using hh
+      calc
+        _ = spacing[p] * (wt[ρ,p,base] * ‖Dfw (aC S) V i l x‖) := by ring
+        _ ≤ _ := hh
     refine hWeighted.trans ?_
     rw [hEnvelope]
     rw [add_comm (B' * Mh)]
-    exact add_le_add_right (mul_le_mul_of_nonneg_right (by nlinarith only [hB, sq_nonneg B]) hMv) _
+    apply add_le_add_left
+    exact mul_le_mul_of_nonneg_right (show 4 * B^2 ≤ 1 + B + 8 * B^2 by
+      nlinarith only [hB, sq_nonneg B]) hMv
   have hLie (x : Fine) : l x ∈ G.lieC := by
     let f := RsD S hG d.inN d.log V 1 d.ΩD (Ds1L (aC S) V A)
     change Gp S hG d.inN d.log V 1 d.ΩD f x ∈ G.lieC
@@ -196,14 +209,23 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
       Real.rpow_nonneg (mul_nonneg (a0_pos S).le (aB_pos S p).le) j
     constructor
     · refine h.1.trans ?_
-      dsimp only [Kgrad, Z]
       have hle := le_max_left (768 * Bβ * (1 + 2 ^ 15 * (S.L : ℝ)^2)) (2 * B'₀)
-      gcongr
+      have hCoeff : (S.L : ℝ) ^ (4 : ℝ) * (768 * Bβ * (1 + Z)) * c ≤ Kgrad :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity)) hc
+      calc
+        _ ≤ Kgrad * spacing[p]^(-1 : ℝ) * (Kψ * γ * Nₐ) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-1))) (by positivity)
+        _ = _ := by ring
     · intro b κ
       refine (h.2 b κ).trans ?_
-      dsimp only [Kgrad, Z]
       have hle := le_max_right (768 * Bβ * (1 + 2 ^ 15 * (S.L : ℝ)^2)) (2 * B'₀)
-      gcongr
+      have hCoeff : (S.L : ℝ) ^ (4 : ℝ) * (2 * B'₀) * c ≤ Kgrad :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity)) hc
+      calc
+        _ ≤ Kgrad * spacing[p]^(-2 : ℝ) * (Kψ * γ * Nₐ) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-2))) (by positivity)
+        _ = _ := by ring
+  refine ⟨hAw, hDL, hm, hψ, ?_⟩
   apply dirichletWeightedFieldNorm_le_of_double
   have hEq : (2 : ℂ) • F (dirichletDeltaPi S hG d A) = F m + F (D0L (aC S) V ψ) := by
     rw [← map_smul, dirichletDeltaPi_current_vertex S hG d hUnit.1 hUnit.2.1 A, map_add]

@@ -57,10 +57,10 @@ set_option maxHeartbeats 8000000 in
 -- The proof propagates real Lie algebra membership through the dependent levels.
 /-- The reality condition for one averaging cone follows from small real
 logarithms on its fine region. -/
-theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+theorem QGoodLie_of_region_active (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
-      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+      ∀ (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
         {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
         ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t < c → (∀ μ x, X μ x ∈ G.lie) →
         (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
@@ -69,7 +69,7 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
         QLie.QGoodLie G (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ
           (SequenceAverages.crd S j (S.ef y)) := by
   classical
-  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX h₀ G hGc hN hh₀
+  obtain ⟨c1, Ko, hc1, hKo, hlev⟩ := LevelsBridge.levels_expX_active h₀ G hGc hN hh₀
   have hcg : ∀ μ : Fin 4, ∃ c : ℝ, 0 < c ∧
       ∀ {n : ℕ} [NeZero n] (U : Config N n), IsGField G U → 4 * h₀ + 4 ≤ n → ∀ (y : Site n) (α₀ α₁ : ℝ),
         0 ≤ α₀ → 0 ≤ α₁ → α₀ ≤ c → α₁ ≤ c →
@@ -87,7 +87,7 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
     · exact (min_le_left _ _).trans (min_le_right _ _)
     · exact (min_le_right _ _).trans (min_le_left _ _)
     · exact (min_le_right _ _).trans (min_le_right _ _)
-  obtain ⟨cG, CG, hcG, hCG, hmem⟩ := RelativeAverage.levels_real_G G hGc h₀ hh₀
+  obtain ⟨cG, CG, hcG, hCG, hmem⟩ := RelativeAverage.levels_real_G_active G hGc h₀ hh₀
   obtain ⟨re, hre, hexl⟩ := exp_lie_of_mem (N := N) G hGc
   set c := min (min c1 (c2 / (Ko + 1))) (min (min cG (1 / (4 * (CG + 1)))) (re / (Ko + 1))) with hc_def
   have hc0 : 0 < c := lt_min (lt_min hc1 (by positivity)) (lt_min (lt_min hcG (by positivity)) (by positivity))
@@ -151,7 +151,7 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
       MultiscaleAverages.up h S.mT S.k l (img h (base (l + 1)) (l + 1) x') = img h (base l) l x' := fun l hl x' hx' =>
     LevelsBridge.up_img h S.mT S.k base l (hlt l hl)
       (LevelsBridge.base_up h S.mT S.k (c0Of S hlat) j l hl (hlt l hl)) x' hx'
-  have hW := hmem j κ0 (MultiscaleAverages.nn h S.mT S.k) hn base (fun _ => RelativeAverage.oneC)
+  have hW := hmem j κ0 (MultiscaleAverages.nn h S.mT S.k) (fun l hl => hn l (hl.trans_le hjk)) base (fun _ => RelativeAverage.oneC)
     (fun a => LevelsBridge.Bchain h S.mT S.k a) (fun a => LevelsBridge.gchain h S.mT S.k a) Wfa (fun _ => 0) c 0
     (fun _ _ _ => G.carrier.one_mem)
     (fun l hl ρ x' hx' _ _ => ⟨fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero'],
@@ -267,11 +267,11 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
     fun l x' v hx' σ => by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       exact (hx' σ).add (dvd_mul_right _ _)
-  have hsucc : ∀ l x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
+  have hsucc : ∀ l, l < S.k → ∀ x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
       (Bm (img h (base l) l x') h w ∨ Bp (img h (base l) l x') h κ w) →
       x' + Lz h ^ l • rep (img h (base l) l x') h w + Lz h ^ l • Pi.single ν 1 =
-        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l x' w κ ν hw => by
-    rw [StraightExtension.rep_succ (hn l) hw ν, smul_add, add_assoc]
+        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l hlk x' w κ ν hw => by
+    rw [StraightExtension.rep_succ (hn l hlk) hw ν, smul_add, add_assoc]
   -- the sites of a box as images of the region
   have himg : ∀ l x' (w : Site (nn h S.mT S.k l)), BoxGeometry.Lat (Lz h) l x' →
       w = img h (base l) l (x' + Lz h ^ l • rep (img h (base l) l x') h w) := fun l x' w hx' => by
@@ -280,11 +280,11 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
     fun l x' v hx' σ => by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       exact (hx' σ).add (dvd_mul_right _ _)
-  have hsucc : ∀ l x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
+  have hsucc : ∀ l, l < S.k → ∀ x' (w : Site (nn h S.mT S.k l)) (κ ν : Fin 4),
       (Bm (img h (base l) l x') h w ∨ Bp (img h (base l) l x') h κ w) →
       x' + Lz h ^ l • rep (img h (base l) l x') h w + Lz h ^ l • Pi.single ν 1 =
-        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l x' w κ ν hw => by
-    rw [StraightExtension.rep_succ (hn l) hw ν, smul_add, add_assoc]
+        x' + Lz h ^ l • rep (img h (base l) l x') h (w + unit _ ν) := fun l hlk x' w κ ν hw => by
+    rw [StraightExtension.rep_succ (hn l hlk) hw ν, smul_add, add_assoc]
   -- the induction over the levels
   have key : ∀ l, l ≤ j → ∀ κ x', BoxGeometry.Lat (Lz h) l x' → Rg h j κ0 l x' →
       Rg h j κ0 l (x' + Lz h ^ l • Pi.single κ 1) →
@@ -308,19 +308,19 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
           linarith [hc2le κ]
         refine ⟨?_, ?_⟩
         · rw [hup]
-          refine hcgf κ oneC (fun _ _ => G.carrier.one_mem) (hn l) (img h (base l) l x') 0 _ le_rfl
+          refine hcgf κ oneC (fun _ _ => G.carrier.one_mem) (hn l hlk) (img h (base l) l x') 0 _ le_rfl
             (by positivity) (hc2f κ).le hα'c
             (fun μ' ν' z _ => by simp [LevelsBridge.plaq_oneC, RegularAverages.hs_zero']) A' hA'l
             (fun ρ z _ => hA'b ρ z) _ (fun ν z hz hz' => ?_)
           rw [himg l x' z hx'l]
           refine hA'eq ν _ (hlatv l x' _ hx'l) (rg_box h1 h2 hz) ?_
-          rw [hsucc l x' z κ ν hz]
+          rw [hsucc l hlk x' z κ ν hz]
           exact rg_box h1 h2 hz'
         · intro ρ z hz hz'
           rw [hup] at hz hz'
           rw [himg l x' z hx'l]
           refine ih (by omega) ρ _ (hlatv l x' _ hx'l) (rg_box h1 h2 hz) ?_
-          rw [hsucc l x' z κ ρ hz]
+          rw [hsucc l hlk x' z κ ρ hz]
           exact rg_box h1 h2 hz'
   have h0 := key j le_rfl κ0 0 (fun σ => dvd_zero _) (fun σ => by
       have : (0 : ℤ) ≤ if σ = κ0 ∨ σ = κ0 then Lz h ^ j else 0 := by
@@ -335,6 +335,23 @@ theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
     funext σ; simp [img, qt, ofs]
   rw [hi0] at h0
   exact h0
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem QGoodLie_of_region (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
+      ∀ (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
+        {j : ℕ} {y : Site NF} {κ : Fin 4}, (j, y, κ) ∈ QB S →
+        ∀ {X : Form1 N NF} {t : ℝ}, 0 ≤ t → t < c → (∀ μ x, X μ x ∈ G.lie) →
+        (∀ ρ (x : Fin 4 → ℤ), Rg (SequenceAverages.hS S) j κ 0 x →
+          Rg (SequenceAverages.hS S) j κ 0 (x + Lz (SequenceAverages.hS S) ^ 0 • Pi.single ρ 1) →
+            ‖X ρ (y + fun σ => (x σ : ZMod NF))‖ ≤ t * ((S.L : ℝ) ^ j)⁻¹) →
+        QLie.QGoodLie G (SequenceAverages.hS S) S.mT S.k (cfgX X) j κ
+          (SequenceAverages.crd S j (S.ef y)) := by
+  obtain ⟨c, hc, hbound⟩ := QGoodLie_of_region_active h₀ hh₀ G hGc hN hG
+  refine ⟨c, hc, ?_⟩
+  intro S hSL hn
+  exact hbound S hSL (fun l _ => hn l)
 
 /-- The real cone condition at all layer bonds of a regular small field. -/
 theorem QGoodLie_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :

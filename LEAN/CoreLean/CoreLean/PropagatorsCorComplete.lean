@@ -10,8 +10,8 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
--- At exponent zero the mixed coefficient also supplies the separate pointwise bound.
-private theorem replace_pointwise_mixed_constant {G : GaugeGroup N} {hG : G.LieInput}
+/-- The bounds at exponent zero supply the common pointwise mixed coefficient. -/
+theorem replace_pointwise_mixed_constant {G : GaugeGroup N} {hG : G.LieInput}
     {ΩD : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
     {A : Form1 N (SequenceAverages.N0 S)} {r β ε B Bβ C₀ Cβ Z Z₀ Zβ : ℝ}
     (h : RetainedPropagatorConclusion hG ΩD U A r β ε B Bβ C₀ Cβ)

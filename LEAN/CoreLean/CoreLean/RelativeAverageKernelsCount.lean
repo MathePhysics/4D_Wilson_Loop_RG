@@ -431,9 +431,9 @@ open Classical in
 /-- **One step of the kernel bound** (the proof of `lem:average-kernels`, "One step"): under the per-level
 hypotheses, the linear parts `D_{l+1} = LQ(V_l)D_l` satisfy `Σ_{c'}‖D_{l+1}(c')‖ ≤ (L⁻³ + 8C(α₀⁽ˡ⁾ + α₁⁽ˡ⁾))Σ_{b'}‖D_l(b')‖`,
 the sums over the bonds of the regions: `‖Q⁽ˡ⁾A‖_{1,l+1} ≤ (1 + 8L³C(α₀⁽ˡ⁾ + α₁⁽ˡ⁾))‖A‖_{1,l}`. -/
-theorem kernel_step (h : ℕ) :
+theorem kernel_step_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -461,7 +461,7 @@ theorem kernel_step (h : ℕ) :
   have hC0 : 0 ≤ C := (hCp 0).trans (hCle 0)
   refine ⟨c, C, hc0, hC0, ?_⟩
   intro nl μ nn _ hn base U V A' D a₀ a₁ hU hVU hdat ha hD l hl
-  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hl; omega
   obtain ⟨ha0, ha1, ha0c, ha1c⟩ := ha l hl
   set f : (Fin 4 → ℤ) → Fin 4 → ℝ := fun x ν => ‖D l ν (img h (base l) l x)‖ with hf
   have hf0 : ∀ x ν, 0 ≤ f x ν := fun x ν => norm_nonneg _
@@ -482,15 +482,15 @@ theorem kernel_step (h : ℕ) :
       set y := img h (base l) l x
       have hbox : ∀ ν z, (Bm y h z ∨ Bp y h ρ z) → (Bm y h (z + unit (nn l) ν) ∨ Bp y h ρ (z + unit (nn l) ν)) →
           V l ν z = moveC (U l) (A' l) ν z := fun ν z h1 h2 => by
-        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 ⟨h1, h2⟩
+        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hl) (base l) hx q0 q1 ⟨h1, h2⟩
         exact hVU l hl ν x' hx' r0 r1
       have hQ : Qlin (V l) y ρ h = Qlin (moveC (U l) (A' l)) y ρ h := by
         simp only [Qlin, relLog_fun_local (y := y) (μ := ρ) (h := h) hn2 hbox]
       obtain ⟨hpl, hA⟩ := hdat l hl ρ x hx q0 q1
-      have hp := hpert ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
+      have hp := hpert ρ (U l) (hU l) (hn l hl) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
         hpl (A' l) hA (D l)
       have hq := norm_Q0L_lines (h := h) (hU l) y ρ (D l)
-      have hR := restrict_le_sum_box (nl := nl) (μ := μ) (hn l) (base l) hx q0 q1 (D l)
+      have hR := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (D l)
       have hxl := lat_succ_le hx
       have hlines : ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1),
           ‖D l ρ (ofs y (offP h xp) + j • unit (nn l) ρ)‖ =
@@ -537,15 +537,43 @@ theorem kernel_step (h : ℕ) :
     _ = ((Lr ^ 3)⁻¹ + 8 * C * α) * ell1 h nl μ l f := by
         field_simp
 
+open Classical in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem kernel_step (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ c ∧ a₁ l ≤ c) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        D (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l)) →
+      ∀ l, l < nl →
+        ell1 h nl μ (l + 1) (fun x ν => ‖D (l + 1) ν (img h (base (l + 1)) (l + 1) x)‖) ≤
+          ((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹ + 8 * C * (a₀ l + a₁ l)) *
+            ell1 h nl μ l (fun x ν => ‖D l ν (img h (base l) l x)‖) := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := kernel_step_active (N := N) h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
+
 
 open Classical in
 /-- **`lem:average-kernels`, the first bound**: under the per-level hypotheses with the data of the level `l` at most
 `eL^{-(n-l)}`, `e ≤ c`, `8L³Ce ≤ 1`, the linear parts `D_{l+1} = LQ(V_l)D_l` satisfy
 `Σ_{c'}‖D_n(c')‖ ≤ 2L^{-3n}Σ_{b'}‖D_0(b')‖`; for `D_0` supported on one bond `b`, `‖D_n(c)‖ ≤ 2L^{-3n}‖D_0(b)‖`, that is
 `‖(Q_n(𝐔)A₁)(c)‖ ≤ 2(a_i/a_j)⁴‖A₁(b)‖` (`C_Q = 2`). -/
-theorem average_kernels_i (h : ℕ) (hh : 1 ≤ h) :
+theorem average_kernels_i_active (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (e : ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -563,7 +591,7 @@ theorem average_kernels_i (h : ℕ) (hh : 1 ≤ h) :
           ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l)) →
       ell1 h nl μ nl (fun x ν => ‖D nl ν (img h (base nl) nl x)‖) ≤
         2 * ((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl * ell1 h nl μ 0 (fun x ν => ‖D 0 ν (img h (base 0) 0 x)‖) := by
-  obtain ⟨c, C, hc, hC, hks⟩ := kernel_step (N := N) h
+  obtain ⟨c, C, hc, hC, hks⟩ := kernel_step_active (N := N) h
   refine ⟨c, C, hc, hC, ?_⟩
   intro nl μ nn _ hn base U V A' D a₀ a₁ e hU hVU hdat ha he hec hCe hD
   set Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ) with hLr
@@ -630,6 +658,33 @@ theorem average_kernels_i (h : ℕ) (hh : 1 ≤ h) :
     _ ≤ (q ^ nl * 2) * E 0 :=
         mul_le_mul_of_nonneg_right (hprod.trans (mul_le_mul_of_nonneg_left hexp (by positivity))) (hE0 0)
     _ = 2 * q ^ nl * E 0 := by ring
+
+open Classical in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem average_kernels_i (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ) (e : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l + a₁ l ≤ e * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ e → e ≤ c → 8 * (((2 * h + 1 : ℕ) : ℝ)) ^ 3 * C * e ≤ 1 →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        D (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l)) →
+      ell1 h nl μ nl (fun x ν => ‖D nl ν (img h (base nl) nl x)‖) ≤
+        2 * ((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl * ell1 h nl μ 0 (fun x ν => ‖D 0 ν (img h (base 0) 0 x)‖) := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := average_kernels_i_active (N := N) h hh
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 open Classical in
 /-- The `ℓ¹`-sum of a form supported on one bond of the region is its value there. -/

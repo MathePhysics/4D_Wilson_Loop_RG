@@ -67,29 +67,36 @@ lemma trans_local {n : ℕ} [NeZero n] {hh : ℕ} (hn : 4 * hh + 2 ≤ n) {y : S
   simp only [hhol]
 
 /-- **The levels are local**: configurations which agree on the cone of a bond have the same level there. -/
-theorem Mpow_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) :
+theorem Mpow_local_small_dims (hn : ∀ l, 4 * h + 2 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) :
     ∀ j κ y, ConeB h m k (fun μ z => U μ z = U' μ z) j κ y →
       Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j κ y =
         Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j κ y
   | 0, _, _, hy => hy
   | j + 1, κ, y, hy => by
-      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j)
+      have h42 : 4 * h + 2 ≤ nn h m k j := hn j
       show Mcfg h m k (fun _ => True) (fun W => LogM (W : Mat)) j
           (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j) κ y =
         Mcfg h m k (fun _ => True) (fun W => LogM (W : Mat)) j
           (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j) κ y
       rw [Mcfg_LogM, Mcfg_LogM]
-      exact avgM_local h42 fun ν z h1 h2 => Mpow_local hn U U' j ν z (hy ν z ⟨h1, h2⟩)
+      exact avgM_local h42 fun ν z h1 h2 => Mpow_local_small_dims hn U U' j ν z (hy ν z ⟨h1, h2⟩)
+
+/-- Version with the stronger dimension hypothesis. -/
+theorem Mpow_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) :
+    ∀ j κ y, ConeB h m k (fun μ z => U μ z = U' μ z) j κ y →
+      Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j κ y =
+        Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j κ y := by
+  exact Mpow_local_small_dims (fun l => le_trans (by omega) (hn l)) U U'
 
 set_option maxHeartbeats 3200000 in
 /-- **The averages of `1`-forms are local** in the configuration. -/
-theorem Qcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) (B : Form1 N (nn h m k 0)) :
+theorem Qcomp_local_small_dims (hn : ∀ l, 4 * h + 2 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) (B : Form1 N (nn h m k 0)) :
     ∀ j κ y, ConeB h m k (fun μ z => U μ z = U' μ z) j κ y →
       Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y =
         Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j B κ y
   | 0, _, _, _ => rfl
   | j + 1, κ, y, hy => by
-      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j)
+      have h42 : 4 * h + 2 ≤ nn h m k j := hn j
       set y' := up h m k j y
       set V := Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j
       set V' := Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j
@@ -100,7 +107,7 @@ theorem Qcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn 
           Qlin V' y' κ h (restrictF (Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j B) (InBoxB y' h κ)) :=
         Qlin_restrict h42 V' _ y' κ
       have hf : (fun B' => relLog V B' y' κ h) = (fun B' => relLog V' B' y' κ h) :=
-        relLog_fun_local h42 fun ν z h1 h2 => Mpow_local hn U U' j ν z (hy ν z ⟨h1, h2⟩)
+        relLog_fun_local h42 fun ν z h1 h2 => Mpow_local_small_dims hn U U' j ν z (hy ν z ⟨h1, h2⟩)
       have hQ : Qlin V y' κ h = Qlin V' y' κ h := by
         unfold Qlin; rw [hf]
       have hr : restrictF (Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B) (InBoxB y' h κ) =
@@ -108,9 +115,16 @@ theorem Qcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn 
         funext ν z
         simp only [restrictF]
         split_ifs with hz
-        · exact Qcomp_local hn U U' B j ν z (hy ν z hz)
+        · exact Qcomp_local_small_dims hn U U' B j ν z (hy ν z hz)
         · rfl
       rw [e1, e2, hQ, hr]
+
+/-- Version with the stronger dimension hypothesis. -/
+theorem Qcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) (B : Form1 N (nn h m k 0)) :
+    ∀ j κ y, ConeB h m k (fun μ z => U μ z = U' μ z) j κ y →
+      Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y =
+        Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j B κ y := by
+  exact Qcomp_local_small_dims (fun l => le_trans (by omega) (hn l)) U U' B
 
 set_option maxHeartbeats 3200000 in
 /-- **The averages of `0`-forms are local** in the configuration. -/

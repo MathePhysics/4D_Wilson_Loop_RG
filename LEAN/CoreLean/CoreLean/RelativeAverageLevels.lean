@@ -72,9 +72,9 @@ lemma rg_sub {h nl l m : ℕ} {μ μ' ν' : Fin 4} (hlm : m ≤ l) (hl : l ≤ n
 the regions, with values in `G`, and the plaquettes of `U_0` with corners in the region satisfy
 `|U_0(∂p) - id| ≤ α L^{-2n}`, `α ≤ c₂`, then the plaquettes of `U_l` with corners in the region of the level `l`
 satisfy `|U_l(∂p) - id| ≤ 2α L^{-2(n-l)}`. -/
-theorem plaq_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
+theorem plaq_levels_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c₂ : ℝ, 0 < c₂ ∧ ∀ (h : ℕ), 1 ≤ h → ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
       (∀ l, l ≤ nl → IsGField G (U l)) →
       ∀ {ι : Type} [Fintype ι] {P : ι → Type} [∀ x, Fintype (P x)] (off : ι → Fin 4 → ℤ)
         (ord : ∀ x, P x → List (Fin 4)), 0 < Fintype.card ι → (∀ x, 0 < Fintype.card (P x)) →
@@ -104,7 +104,7 @@ theorem plaq_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
   have hα'c : α' ≤ c₂ := (mul_le_of_le_one_right hα (pow_le_one₀ hK0 hK1)).trans hαc
   have hxm : ∀ m, m ≤ l → Lat (Lz h) m x := fun m hm σ => (pow_dvd_pow (Lz h) hm).trans (hx σ)
   set base' : ∀ m, Site (nn m) := fun m => img h (base m) m x with hbase'
-  have key := hRA h hh l μ' ν' hμν nn (fun m _ => hn m) base' U (fun m hm => hU m (hm.trans hl)) off ord hι hP
+  have key := hRA h hh l μ' ν' hμν nn (fun m hm => hn m (hm.trans_le hl)) base' U (fun m hm => hU m (hm.trans hl)) off ord hι hP
     hoff hord ?_ α' hα'0 hα'c ?_
   · exact key.1.trans key.2
   · -- the averages of the sub-hierarchy are those of the levels
@@ -128,6 +128,32 @@ theorem plaq_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
       (by have := rg_sub (Nat.zero_le _) hl r0 r1 r2 q3; simpa [add_assoc] using this)
     refine hb.trans (le_of_eq ?_)
     rw [hα', mul_assoc, ← pow_add, Nat.sub_add_cancel hl]
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem plaq_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) :
+    ∃ c₂ : ℝ, 0 < c₂ ∧ ∀ (h : ℕ), 1 ≤ h → ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
+      (∀ l, l ≤ nl → IsGField G (U l)) →
+      ∀ {ι : Type} [Fintype ι] {P : ι → Type} [∀ x, Fintype (P x)] (off : ι → Fin 4 → ℤ)
+        (ord : ∀ x, P x → List (Fin 4)), 0 < Fintype.card ι → (∀ x, 0 < Fintype.card (P x)) →
+      (∀ x, AxialReference.InM h (off x)) → (∀ x Γ, (ord x Γ).Perm [0, 1, 2, 3]) →
+      ∀ α : ℝ, 0 ≤ α → α ≤ c₂ →
+      (∀ μ' ν' x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Pi.single μ' 1) →
+        Rg h nl μ 0 (x + Pi.single ν' 1) → Rg h nl μ 0 (x + Pi.single μ' 1 + Pi.single ν' 1) →
+        hs (((plaq (U 0) μ' ν' (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤
+          α * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ nl) →
+      ∀ l, l ≤ nl →
+      (∀ m, m < l → ∀ (ρ : Fin 4) (x : Fin 4 → ℤ), Lat (Lz h) (m + 1) x → Rg h nl μ (m + 1) x →
+        Rg h nl μ (m + 1) (x + Lz h ^ (m + 1) • Pi.single ρ 1) →
+        U (m + 1) ρ (img h (base (m + 1)) (m + 1) x) = avgB G (U m) (img h (base m) m x) ρ (2 * h + 1) off ord) →
+      ∀ μ' ν', μ' ≠ ν' → ∀ x, Lat (Lz h) l x → Rg h nl μ l x →
+        Rg h nl μ l (x + Lz h ^ l • Pi.single μ' 1) → Rg h nl μ l (x + Lz h ^ l • Pi.single ν' 1) →
+        hs (((plaq (U l) μ' ν' (img h (base l) l x) : GLN) : Mat) - 1) ≤
+          2 * (α * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l)) := by
+  obtain ⟨c, hc, hbound⟩ := plaq_levels_active G hG hN
+  refine ⟨c, hc, ?_⟩
+  intro h hh nl μ nn _ hn
+  exact hbound h hh nl μ nn (fun l _ => hn l)
 
 
 /-! ### The average with `Log` is the average with the chart of `G` -/
@@ -262,9 +288,9 @@ on the regions, with the average with `Log`, the fields `U_l` have values in `G`
 corners in the region satisfy `|U_0(∂p) - id| ≤ α L^{-2n}`, `α ≤ c`, then the plaquettes of `U_l` with corners in the
 region of the level `l` satisfy `|U_l(∂p) - id| ≤ 2α L^{-2(n-l)}`; `c` depends on `L` and `G` only. The two averages
 agree level by level (`avgM_eq_avgB`), by the bound at the level below. -/
-theorem levels_plaq (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+theorem levels_plaq_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
       (∀ l, l ≤ nl → IsGField G (U l)) →
       (∀ l, l < nl → ∀ (ρ : Fin 4) (x : Fin 4 → ℤ), Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
         Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
@@ -278,7 +304,7 @@ theorem levels_plaq (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h 
         Rg h nl μ l (x + Lz h ^ l • Pi.single μ' 1) → Rg h nl μ l (x + Lz h ^ l • Pi.single ν' 1) →
         hs (((plaq (U l) μ' ν' (img h (base l) l x) : GLN) : Mat) - 1) ≤
           2 * (α * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l)) := by
-  obtain ⟨c₂, hc₂, hPL⟩ := plaq_levels G hG hN
+  obtain ⟨c₂, hc₂, hPL⟩ := plaq_levels_active G hG hN
   choose ce hce heq using fun ρ : Fin 4 => avgM_eq_avgB G hG h ρ
   set cem := Finset.univ.inf' Finset.univ_nonempty ce
   have hce0 : 0 < cem := (Finset.lt_inf'_iff _).2 fun ρ _ => hce ρ
@@ -304,13 +330,35 @@ theorem levels_plaq (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h 
       (offP_inM h) (ordG_perm h) α hα hαc2 hbase l hl ?_ μ' ν' hμν x hx r0 r1 r2
     intro m hm ρ y hy q0 q1
     rw [hrel m (by omega) ρ y hy q0 q1]
-    refine heq ρ (U m) (hU m (by omega)) (hn m) (img h (base m) m y) (2 * (α * K ^ (nl - m))) (by positivity)
+    refine heq ρ (U m) (hU m (by omega)) (hn m (hm.trans_le hl)) (img h (base m) m y) (2 * (α * K ^ (nl - m))) (by positivity)
       ?_ ?_
     · calc 2 * (α * K ^ (nl - m)) ≤ 2 * (α * 1) := by gcongr; exact pow_le_one₀ hK0 hK1
         _ ≤ ce ρ := by linarith [hcele ρ]
     · intro μ'' ν'' z hz
-      obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn m) (base m) hy q0 q1 hz
+      obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn m (hm.trans_le hl)) (base m) hy q0 q1 hz
       exact ih m hm (by omega) μ'' ν'' x' hx' s0 s1 s2
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem levels_plaq (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U : ∀ l, Config N (nn l)),
+      (∀ l, l ≤ nl → IsGField G (U l)) →
+      (∀ l, l < nl → ∀ (ρ : Fin 4) (x : Fin 4 → ℤ), Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        U (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (U l) (img h (base l) l x) ρ h) →
+      ∀ α : ℝ, 0 ≤ α → α ≤ c →
+      (∀ μ' ν' x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Pi.single μ' 1) →
+        Rg h nl μ 0 (x + Pi.single ν' 1) → Rg h nl μ 0 (x + Pi.single μ' 1 + Pi.single ν' 1) →
+        hs (((plaq (U 0) μ' ν' (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤
+          α * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ nl) →
+      ∀ l, l ≤ nl → ∀ μ' ν' x, Lat (Lz h) l x → Rg h nl μ l x →
+        Rg h nl μ l (x + Lz h ^ l • Pi.single μ' 1) → Rg h nl μ l (x + Lz h ^ l • Pi.single ν' 1) →
+        hs (((plaq (U l) μ' ν' (img h (base l) l x) : GLN) : Mat) - 1) ≤
+          2 * (α * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l)) := by
+  obtain ⟨c, hc, hbound⟩ := levels_plaq_active G hG hN h hh
+  refine ⟨c, hc, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-! ### The real background: `M^l(e^{ia_iA'}U) = e^{ia_{i+l}A'_l}U_l` -/
@@ -361,6 +409,63 @@ theorem real_background {n : ℕ} [NeZero n] (W U : Config N n) (B : Fin 4 → S
 `U_{l+1} = M(U_l)`, the averages `W_{l+1} = M(W_l)` of `W_0 = e^{ia_iA'}U` are `W_l = e^{iA'_l}U_l` on the bonds of the
 region of every level, with `‖A'_l‖ ≤ K_o tL^{-(n-l)}`, `K_o = 4C₁ + 4`, where `t` bounds `‖a_jA'‖`
 (`M^l(e^{ia_iA'}U) = e^{ia_{i+l}A'_l}U_l` in the proof). -/
+theorem background_levels_active (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U W : ∀ l, Config N (nn l))
+      (B : ∀ l, Fin 4 → Site (nn l) → Mat) (g : ∀ l, Site (nn l) → GLN) (a₀ : ℕ → ℝ) (t e₀ : ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        ∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        U (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (U l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        W (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (W l) (img h (base l) l x) ρ h) →
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        W 0 ρ (img h (base 0) 0 x) = moveC (U 0) (B 0) ρ (img h (base 0) 0 x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (U l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        g (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g l (img h (base l) l x) * siteFactor (U l) (B l) (img h (base l) l x) h) →
+      (∀ z, g 0 z = 1) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ a₀ l ≤ e₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) →
+      0 ≤ t → 0 ≤ e₀ → e₀ ≤ c → 2 * t < c → C * (e₀ + 2 * t) ≤ 1 → (2 * C₁ + 2) * t ≤ 1 / 1024 →
+      (∀ ν x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ν 1) →
+        ‖B 0 ν (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+        ∃ Bt : Mat, W l ρ (img h (base l) l x) = expU (Complex.I • Bt) * U l ρ (img h (base l) l x) ∧
+          ‖Bt‖ ≤ (4 * C₁ + 4) * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
+  obtain ⟨c, C, C₁, hc, hC, hC₁, hH⟩ := order_H_active (N := N) h hh
+  refine ⟨c, C, C₁, hc, hC, hC₁, ?_⟩
+  intro nl μ nn _ hn base U W B g a₀ t e₀ hU hplq hV hW hW0 hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
+  have hCt' : C₁ * t ≤ 1 / 256 := by nlinarith
+  have hH' := hH nl μ nn hn base U U W (fun _ => 0) B g a₀ (fun _ => 0) t e₀ hU
+    (fun l _ ν x _ _ _ => by rw [moveC_zero])
+    (fun l hl ρ x hx h0 h1 => ⟨hplq l hl ρ x hx h0 h1, fun ν z _ => by simp⟩)
+    hV hW hW0 hB hg hg0 (fun l hl => ⟨(ha l hl).1, le_rfl, by simpa using (ha l hl).2⟩) ht he0 he0c htc hCE hCt'
+    hB0
+  intro l hl ρ x hx h0 h1
+  set q : ℝ := ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ with hq
+  have hq0 : 0 ≤ q := by positivity
+  have hq1 : q ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by push_cast; linarith))
+  obtain ⟨hform, hgau⟩ := hH' l hl
+  obtain ⟨hWf, hBn⟩ := hform ρ x hx h0 h1
+  obtain ⟨Gm, hGm, hGmn⟩ := hgau x hx h0
+  obtain ⟨Gp, hGp, hGpn⟩ := hgau _ (lat_add_smul hx _) h1
+  rw [← img_unit (base l) hx] at hGp
+  have hsum : ‖Gm‖ + ‖B l ρ (img h (base l) l x)‖ + ‖Gp‖ ≤ (2 * C₁ + 2) * t * q := by linarith
+  have hsmall : (2 * C₁ + 2) * t * q ≤ 1 / 1024 := by
+    calc (2 * C₁ + 2) * t * q ≤ (2 * C₁ + 2) * t * 1 := by gcongr
+      _ ≤ 1 / 1024 := by linarith
+  obtain ⟨Bt, hBt, hBtn⟩ := real_background (W l) (U l) (B l) (g l) hWf (hU l ρ _) hGm hGp (hsum.trans hsmall)
+  exact ⟨Bt, hBt, hBtn.trans (by nlinarith)⟩
+
+/-- Version with a bound on the whole sequence of levels. -/
 theorem background_levels (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C C₁ : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ C₁ ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
       (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U W : ∀ l, Config N (nn l))
@@ -392,30 +497,10 @@ theorem background_levels (h : ℕ) (hh : 1 ≤ h) :
       ∀ l, l ≤ nl → ∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
         ∃ Bt : Mat, W l ρ (img h (base l) l x) = expU (Complex.I • Bt) * U l ρ (img h (base l) l x) ∧
           ‖Bt‖ ≤ (4 * C₁ + 4) * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ := by
-  obtain ⟨c, C, C₁, hc, hC, hC₁, hH⟩ := order_H (N := N) h hh
+  obtain ⟨c, C, C₁, hc, hC, hC₁, hbound⟩ := background_levels_active (N := N) h hh
   refine ⟨c, C, C₁, hc, hC, hC₁, ?_⟩
-  intro nl μ nn _ hn base U W B g a₀ t e₀ hU hplq hV hW hW0 hB hg hg0 ha ht he0 he0c htc hCE hCt hB0
-  have hCt' : C₁ * t ≤ 1 / 256 := by nlinarith
-  have hH' := hH nl μ nn hn base U U W (fun _ => 0) B g a₀ (fun _ => 0) t e₀ hU
-    (fun l _ ν x _ _ _ => by rw [moveC_zero])
-    (fun l hl ρ x hx h0 h1 => ⟨hplq l hl ρ x hx h0 h1, fun ν z _ => by simp⟩)
-    hV hW hW0 hB hg hg0 (fun l hl => ⟨(ha l hl).1, le_rfl, by simpa using (ha l hl).2⟩) ht he0 he0c htc hCE hCt'
-    hB0
-  intro l hl ρ x hx h0 h1
-  set q : ℝ := ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹ with hq
-  have hq0 : 0 ≤ q := by positivity
-  have hq1 : q ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (by push_cast; linarith))
-  obtain ⟨hform, hgau⟩ := hH' l hl
-  obtain ⟨hWf, hBn⟩ := hform ρ x hx h0 h1
-  obtain ⟨Gm, hGm, hGmn⟩ := hgau x hx h0
-  obtain ⟨Gp, hGp, hGpn⟩ := hgau _ (lat_add_smul hx _) h1
-  rw [← img_unit (base l) hx] at hGp
-  have hsum : ‖Gm‖ + ‖B l ρ (img h (base l) l x)‖ + ‖Gp‖ ≤ (2 * C₁ + 2) * t * q := by linarith
-  have hsmall : (2 * C₁ + 2) * t * q ≤ 1 / 1024 := by
-    calc (2 * C₁ + 2) * t * q ≤ (2 * C₁ + 2) * t * 1 := by gcongr
-      _ ≤ 1 / 1024 := by linarith
-  obtain ⟨Bt, hBt, hBtn⟩ := real_background (W l) (U l) (B l) (g l) hWf (hU l ρ _) hGm hGp (hsum.trans hsmall)
-  exact ⟨Bt, hBt, hBtn.trans (by nlinarith)⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-- `L^{-2m} ≤ L^{-m}`. -/
@@ -437,9 +522,9 @@ two pairs `(0, A')` and `(A', A)`. If the plaquettes of `U` with corners in `B�
 `‖a_jA'‖ ≤ t'`, `‖a_jA‖ ≤ t`, and `α₀, t', t ≤ c`, then on the region of every level: `V_l = e^{iA'_l}U_l` with
 `‖A'_l‖ ≤ K_ot'L^{-(n-l)}`, `W_l = (e^{iB_l}V_l)^{𝐠_l}`, `‖B_l‖ ≤ 2tL^{-(n-l)}`, and `𝐠_l = e^{iG_l}` with
 `‖G_l‖ ≤ C₁tL^{-(n-l)}`. The constants depend on `L` and `G` only. -/
-theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+theorem order_levels_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C₁ Ko : ℝ, 0 < c ∧ 0 ≤ C₁ ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V W : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V W : ∀ l, Config N (nn l))
       (B' B : ∀ l, Fin 4 → Site (nn l) → Mat) (g' g : ∀ l, Site (nn l) → GLN) (α₀ t' t : ℝ),
       (∀ l, IsGField G (U l)) →
       (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
@@ -474,9 +559,9 @@ theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h
         (∀ x, Lat (Lz h) l x → Rg h nl μ l x →
           ∃ Gl : Mat, g l (img h (base l) l x) = expU (Complex.I • Gl) ∧
             ‖Gl‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
-  obtain ⟨cp, hcp, hLP⟩ := levels_plaq G hG hN h hh
-  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels (N := N) h hh
-  obtain ⟨cH, CH, C₁H, hcH, hCH, hC₁H, hH⟩ := order_H (N := N) h hh
+  obtain ⟨cp, hcp, hLP⟩ := levels_plaq_active G hG hN h hh
+  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels_active (N := N) h hh
+  obtain ⟨cH, CH, C₁H, hcH, hCH, hC₁H, hH⟩ := order_H_active (N := N) h hh
   set Ko : ℝ := 4 * C₁b + 4 with hKo
   have hKo0 : 0 ≤ Ko := by positivity
   set c := min (min (min cp (cb / 4)) (min (1 / (4 * (Cb + 1))) (1 / (1024 * (2 * C₁b + 2)))))
@@ -505,7 +590,7 @@ theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h
       Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
       ∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
         hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l := fun l hl ρ x hx q0 q1 μ' ν' z hz => by
-    obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn l) (base l) hx q0 q1 hz
+    obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn l hl) (base l) hx q0 q1 hz
     exact hpl l hl.le μ' ν' x' hx' s0 s1 s2
   have ha₀ : ∀ l, 0 ≤ a₀ l ∧ a₀ l ≤ 2 * α₀ * (Lr ^ (nl - l))⁻¹ := fun l => by
     refine ⟨by positivity, ?_⟩
@@ -572,7 +657,7 @@ theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h
   have hHH := hH nl μ nn hn base U V W A'f B g a₀ (fun l => Ko * t' * (Lr ^ (nl - l))⁻¹) t (2 * α₀ + Ko * t') hUg
     (fun l hl ν x hx q0 q1 => (hA'val l hl.le ν x hx q0 q1).1)
     (fun l hl ρ x hx q0 q1 => ⟨hbox l hl ρ x hx q0 q1, fun ν z hb => by
-      obtain ⟨x', hx', s0, s1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
+      obtain ⟨x', hx', s0, s1, rfl⟩ := box_site (hn l hl) (base l) hx q0 q1 hb
       exact (hA'val l (by omega) ν x' hx' s0 s1).2⟩)
     (fun l hl ρ x hx q0 q1 => (hrel l hl ρ x hx q0 q1).2.1) (fun l hl ρ x hx q0 q1 => (hrel l hl ρ x hx q0 q1).2.2.1)
     (fun ρ x hx q0 q1 => (h0 ρ x hx q0 q1).2.1) (fun l hl ρ x hx q0 q1 => (hrel l hl ρ x hx q0 q1).2.2.2.2)
@@ -584,6 +669,49 @@ theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h
   refine ⟨fun ρ x hx q0 q1 => ⟨?_, (hform ρ x hx q0 q1).1, (hform ρ x hx q0 q1).2⟩, hgau⟩
   obtain ⟨hv, hvn⟩ := hA'val l hl ρ x hx q0 q1
   exact ⟨A'f l ρ (img h (base l) l x), hv, hvn⟩
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem order_levels (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C₁ Ko : ℝ, 0 < c ∧ 0 ≤ C₁ ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V W : ∀ l, Config N (nn l))
+      (B' B : ∀ l, Fin 4 → Site (nn l) → Mat) (g' g : ∀ l, Site (nn l) → GLN) (α₀ t' t : ℝ),
+      (∀ l, IsGField G (U l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        U (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (U l) (img h (base l) l x) ρ h ∧
+        V (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (V l) (img h (base l) l x) ρ h ∧
+        W (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (W l) (img h (base l) l x) ρ h ∧
+        B' (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (U l) (B' l) (img h (base l) l x) ρ h ∧
+        B (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (V l) (B l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        g' (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g' l (img h (base l) l x) * siteFactor (U l) (B' l) (img h (base l) l x) h ∧
+        g (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g l (img h (base l) l x) * siteFactor (V l) (B l) (img h (base l) l x) h) →
+      (∀ z, g' 0 z = 1) → (∀ z, g 0 z = 1) →
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        V 0 ρ (img h (base 0) 0 x) = moveC (U 0) (B' 0) ρ (img h (base 0) 0 x) ∧
+        W 0 ρ (img h (base 0) 0 x) = moveC (V 0) (B 0) ρ (img h (base 0) 0 x) ∧
+        ‖B' 0 ρ (img h (base 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹ ∧
+        ‖B 0 ρ (img h (base 0) 0 x)‖ ≤ t * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      (∀ μ' ν' x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Pi.single μ' 1) →
+        Rg h nl μ 0 (x + Pi.single ν' 1) → Rg h nl μ 0 (x + Pi.single μ' 1 + Pi.single ν' 1) →
+        hs (((plaq (U 0) μ' ν' (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤
+          α₀ * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ nl) →
+      0 ≤ α₀ → 0 ≤ t' → 0 ≤ t → α₀ ≤ c → t' ≤ c → t ≤ c →
+      ∀ l, l ≤ nl →
+        (∀ ρ x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ρ 1) →
+          (∃ A'l : Mat, V l ρ (img h (base l) l x) = expU (Complex.I • A'l) * U l ρ (img h (base l) l x) ∧
+            ‖A'l‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) ∧
+          W l ρ (img h (base l) l x) = ((moveC (V l) (B l)).gauge (g l)) ρ (img h (base l) l x) ∧
+          ‖B l ρ (img h (base l) l x)‖ ≤ 2 * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) ∧
+        (∀ x, Lat (Lz h) l x → Rg h nl μ l x →
+          ∃ Gl : Mat, g l (img h (base l) l x) = expU (Complex.I • Gl) ∧
+            ‖Gl‖ ≤ C₁ * t * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
+  obtain ⟨c, C₁, Ko, hc, hC₁, hKo, hbound⟩ := order_levels_active G hG hN h hh
+  refine ⟨c, C₁, Ko, hc, hC₁, hKo, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 
 /-! ### `(v)`: the gauge directions through the levels -/
@@ -829,9 +957,9 @@ plaquettes of `U` on `Bⁿ(c₋) ∪ Bⁿ(c₊)` at most `α₀L^{-2n}`, `‖a_j
 `V_l = e^{iA'_l}U_l` and `‖A'_l‖ ≤ K_ot'L^{-(n-l)}` on the region of every level, and the plaquettes of `U_l` on the
 blocks of the bonds of the level `l + 1` are at most `2α₀L^{-2(n-l)}`: the per-level hypotheses of the theorems
 above, with `α₀⁽ˡ⁾ + α₁⁽ˡ⁾ ≤ (2α₀ + K_ot')L^{-(n-l)}`. -/
-theorem order_data (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+theorem order_data_active (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
     ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l < nl, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (B' : ∀ l, Fin 4 → Site (nn l) → Mat) (g' : ∀ l, Site (nn l) → GLN) (α₀ t' : ℝ),
       (∀ l, IsGField G (U l)) →
       (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
@@ -863,8 +991,8 @@ theorem order_data (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h :
             ‖A' l ν z‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹)) ∧
         (∀ l, 2 * (α₀ * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l)) ≤
           2 * α₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
-  obtain ⟨cp, hcp, hLP⟩ := levels_plaq G hG hN h hh
-  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels (N := N) h hh
+  obtain ⟨cp, hcp, hLP⟩ := levels_plaq_active G hG hN h hh
+  obtain ⟨cb, Cb, C₁b, hcb, hCb, hC₁b, hBL⟩ := background_levels_active (N := N) h hh
   set Ko : ℝ := 4 * C₁b + 4 with hKo
   have hKo0 : 0 ≤ Ko := by positivity
   set c := min (min cp (cb / 4)) (min (1 / (4 * (Cb + 1))) (1 / (1024 * (2 * C₁b + 2)))) with hc_def
@@ -886,7 +1014,7 @@ theorem order_data (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h :
       Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
       ∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
         hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l := fun l hl ρ x hx q0 q1 μ' ν' z hz => by
-    obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn l) (base l) hx q0 q1 hz
+    obtain ⟨x', hx', s0, s1, s2, rfl⟩ := box_plaq (hn l hl) (base l) hx q0 q1 hz
     exact hpl l hl.le μ' ν' x' hx' s0 s1 s2
   have ha₀ : ∀ l, 0 ≤ a₀ l ∧ a₀ l ≤ 2 * α₀ * (Lr ^ (nl - l))⁻¹ := fun l => by
     refine ⟨by positivity, ?_⟩
@@ -928,9 +1056,46 @@ theorem order_data (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h :
     show V l ρ (img h (base l) l x) = expU (Complex.I • A'f l ρ (img h (base l) l x)) * U l ρ (img h (base l) l x)
     rw [hval, hBt]
   refine ⟨A'f, hA'val, fun l hl ρ x hx q0 q1 => ⟨hbox l hl ρ x hx q0 q1, fun ν z hb => ?_⟩, fun l => (ha₀ l).2⟩
-  obtain ⟨x', hx', s0, s1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
+  obtain ⟨x', hx', s0, s1, rfl⟩ := box_site (hn l hl) (base l) hx q0 q1 hb
   exact (hA'val l (by omega) ν x' hx' s0 s1).2
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem order_data (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c Ko : ℝ, 0 < c ∧ 0 ≤ Ko ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (B' : ∀ l, Fin 4 → Site (nn l) → Mat) (g' : ∀ l, Site (nn l) → GLN) (α₀ t' : ℝ),
+      (∀ l, IsGField G (U l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        U (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (U l) (img h (base l) l x) ρ h ∧
+        V (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = avgM (V l) (img h (base l) l x) ρ h ∧
+        B' (l + 1) ρ (img h (base (l + 1)) (l + 1) x) = relLog (U l) (B' l) (img h (base l) l x) ρ h) →
+      (∀ l, l < nl → ∀ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        g' (l + 1) (img h (base (l + 1)) (l + 1) x) =
+          g' l (img h (base l) l x) * siteFactor (U l) (B' l) (img h (base l) l x) h) →
+      (∀ z, g' 0 z = 1) →
+      (∀ ρ x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Lz h ^ 0 • Pi.single ρ 1) →
+        V 0 ρ (img h (base 0) 0 x) = moveC (U 0) (B' 0) ρ (img h (base 0) 0 x) ∧
+        ‖B' 0 ρ (img h (base 0) 0 x)‖ ≤ t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ nl)⁻¹) →
+      (∀ μ' ν' x, Lat (Lz h) 0 x → Rg h nl μ 0 x → Rg h nl μ 0 (x + Pi.single μ' 1) →
+        Rg h nl μ 0 (x + Pi.single ν' 1) → Rg h nl μ 0 (x + Pi.single μ' 1 + Pi.single ν' 1) →
+        hs (((plaq (U 0) μ' ν' (img h (base 0) 0 x) : GLN) : Mat) - 1) ≤
+          α₀ * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ nl) →
+      0 ≤ α₀ → 0 ≤ t' → α₀ ≤ c → t' ≤ c →
+      ∃ A' : ∀ l, Fin 4 → Site (nn l) → Mat,
+        (∀ l, l ≤ nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+          V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x) ∧
+          ‖A' l ν (img h (base l) l x)‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) ∧
+        (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+          Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+          (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+            hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ 2 * (α₀ * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l))) ∧
+          (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z →
+            ‖A' l ν z‖ ≤ Ko * t' * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹)) ∧
+        (∀ l, 2 * (α₀ * ((((2 * h + 1 : ℕ) : ℝ) ^ 2)⁻¹) ^ (nl - l)) ≤
+          2 * α₀ * ((((2 * h + 1 : ℕ) : ℝ)) ^ (nl - l))⁻¹) := by
+  obtain ⟨c, Ko, hc, hKo, hdata⟩ := order_data_active G hG hN h hh
+  exact ⟨c, Ko, hc, hKo, fun nl μ nn _ hn => hdata nl μ nn (fun l _ => hn l)⟩
 
 /-- The arithmetic of the smallness: `2α₀ + K_ot' ≤ c'` and `C(2α₀ + K_ot') ≤ 1` for `α₀, t' ≤ c` with
 `c ≤ c'/(2 + K_o)` and `c ≤ 1/((C + 1)(2 + K_o))`. -/

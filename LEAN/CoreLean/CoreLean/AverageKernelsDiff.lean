@@ -54,9 +54,9 @@ lemma accum_le {q d0 : ℝ} (hq : 0 ≤ q) (hd0 : 0 ≤ d0) (x β : ℕ → ℝ)
 open Classical in
 /-- **One step of the difference**: if `E_{l+1} = LQ(V_l)E_l + (LQ(V_l) - Q₀(U_l))D_l` on the region, then
 `‖E_{l+1}‖_{1,l+1} ≤ (L^{-3} + 8Cα_l)‖E_l‖_{1,l} + 8Cα_l‖D_l‖_{1,l}`, `α_l = α₀⁽ˡ⁾ + α₁⁽ˡ⁾`. -/
-theorem kernel_step_diff (h : ℕ) :
+theorem kernel_step_diff_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' E D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -87,7 +87,7 @@ theorem kernel_step_diff (h : ℕ) :
   have hC0 : 0 ≤ C := (hCp 0).trans (hCle 0)
   refine ⟨c, C, hc0, hC0, ?_⟩
   intro nl μ nn _ hn base U V A' E D a₀ a₁ hU hVU hdat ha hE l hl
-  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
+  have hn2 : 4 * h + 2 ≤ nn l := by have := hn l hl; omega
   obtain ⟨ha0, ha1, ha0c, ha1c⟩ := ha l hl
   set f : (Fin 4 → ℤ) → Fin 4 → ℝ := fun x ν => ‖E l ν (img h (base l) l x)‖ with hf
   set g : (Fin 4 → ℤ) → Fin 4 → ℝ := fun x ν => ‖D l ν (img h (base l) l x)‖ with hg
@@ -113,18 +113,18 @@ theorem kernel_step_diff (h : ℕ) :
       set y := img h (base l) l x
       have hbox : ∀ ν z, (Bm y h z ∨ Bp y h ρ z) → (Bm y h (z + unit (nn l) ν) ∨ Bp y h ρ (z + unit (nn l) ν)) →
           V l ν z = moveC (U l) (A' l) ν z := fun ν z h1 h2 => by
-        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 ⟨h1, h2⟩
+        obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l hl) (base l) hx q0 q1 ⟨h1, h2⟩
         exact hVU l hl ν x' hx' r0 r1
       have hQ : Qlin (V l) y ρ h = Qlin (moveC (U l) (A' l)) y ρ h := by
         simp only [Qlin, relLog_fun_local (y := y) (μ := ρ) (h := h) hn2 hbox]
       obtain ⟨hpl, hA⟩ := hdat l hl ρ x hx q0 q1
-      have hpE := hpert ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
+      have hpE := hpert ρ (U l) (hU l) (hn l hl) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
         hpl (A' l) hA (E l)
-      have hpD := hpert ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
+      have hpD := hpert ρ (U l) (hU l) (hn l hl) y (a₀ l) (a₁ l) ha0 ha1 (ha0c.trans (hcle ρ)) (ha1c.trans (hcle ρ))
         hpl (A' l) hA (D l)
       have hq := norm_Q0L_lines (h := h) (hU l) y ρ (E l)
-      have hRE := restrict_le_sum_box (nl := nl) (μ := μ) (hn l) (base l) hx q0 q1 (E l)
-      have hRD := restrict_le_sum_box (nl := nl) (μ := μ) (hn l) (base l) hx q0 q1 (D l)
+      have hRE := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (E l)
+      have hRD := restrict_le_sum_box (nl := nl) (μ := μ) (hn l hl) (base l) hx q0 q1 (D l)
       have hxl := lat_succ_le hx
       have hlines : ∑ xp : Pts h, ∑ j ∈ Finset.range (2 * h + 1),
           ‖E l ρ (ofs y (offP h xp) + j • unit (nn l) ρ)‖ =
@@ -185,15 +185,46 @@ theorem kernel_step_diff (h : ℕ) :
           (mul_le_mul_of_nonneg_left hbxf hCα0)) (mul_le_mul_of_nonneg_left hbxg hCα0)
     _ = _ := by field_simp
 
+open Classical in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem kernel_step_diff (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' E D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₀ a₁ : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ a₀ l) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ c ∧ a₁ l ≤ c) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        E (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (E l) +
+            (((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l) -
+              Q0L (U l) (img h (base l) l x) ρ h (D l))) →
+      ∀ l, l < nl →
+        ell1 h nl μ (l + 1) (fun x ν => ‖E (l + 1) ν (img h (base (l + 1)) (l + 1) x)‖) ≤
+          ((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹ + 8 * C * (a₀ l + a₁ l)) *
+            ell1 h nl μ l (fun x ν => ‖E l ν (img h (base l) l x)‖) +
+          8 * C * (a₀ l + a₁ l) * ell1 h nl μ l (fun x ν => ‖D l ν (img h (base l) l x)‖) := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := kernel_step_diff_active (N := N) h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
+
 
 open Classical in
 /-- **The difference of the composite linear parts** (`lem:average-kernels` for `Q_n(𝐔) - Q_n(U)` at a gauge field with
 trivial plaquettes, by the recursion over the levels in place of the lemma of Schwarz): with `D_{l+1} = LQ(U_l)D_l`,
 `E_{l+1} = LQ(V_l)E_l + (LQ(V_l) - LQ(U_l))D_l`, `E_0 = 0`, `V_l = e^{iA'_l}U_l` with `‖A'_l‖ ≤ a₁⁽ˡ⁾ ≤ c` on the boxes,
 `‖E_n‖_{1,n} ≤ (e^{Σ_l 8L³Ca₁⁽ˡ⁾} - 1)L^{-3n}‖D_0‖_{1,0}`. -/
-theorem average_kernels_diff (h : ℕ) :
+theorem average_kernels_diff_active (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
-      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (∀ l, l < nl → 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
       (A' E D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₁ : ℕ → ℝ),
       (∀ l, U l |>.IsGaugeField) →
       (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
@@ -218,8 +249,8 @@ theorem average_kernels_diff (h : ℕ) :
       ell1 h nl μ nl (fun x ν => ‖E nl ν (img h (base nl) nl x)‖) ≤
         (Real.exp (∑ l ∈ Finset.range nl, 8 * (((2 * h + 1 : ℕ) : ℝ)) ^ 3 * C * a₁ l) - 1) *
           (((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl * ell1 h nl μ 0 (fun x ν => ‖D 0 ν (img h (base 0) 0 x)‖)) := by
-  obtain ⟨c1, C1, hc1, hC1, hstep⟩ := kernel_step_diff (N := N) h
-  obtain ⟨c2, C2, hc2, hC2, hks⟩ := kernel_step (N := N) h
+  obtain ⟨c1, C1, hc1, hC1, hstep⟩ := kernel_step_diff_active (N := N) h
+  obtain ⟨c2, C2, hc2, hC2, hks⟩ := kernel_step_active (N := N) h
   choose cp Cp hcp hCp hpert using fun ρ : Fin 4 => pert_bound (N := N) h ρ
   refine ⟨c1, C1, hc1, hC1, ?_⟩
   intro nl μ nn _ hn base U V A' E D a₁ hU hVU hdat ha hD hE hE0
@@ -232,7 +263,7 @@ theorem average_kernels_diff (h : ℕ) :
       Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) → ∀ B : Fin 4 → Site (nn l) → Mat,
       ((2 * h + 1 : ℕ) : ℂ) • Qlin (U l) (img h (base l) l x) ρ h B = Q0L (U l) (img h (base l) l x) ρ h B := by
     intro l hl ρ x hx q0 q1 B
-    have hp := hpert ρ (U l) (hU l) (hn l) (img h (base l) l x) 0 0 le_rfl le_rfl (hcp ρ).le (hcp ρ).le
+    have hp := hpert ρ (U l) (hU l) (hn l hl) (img h (base l) l x) 0 0 le_rfl le_rfl (hcp ρ).le (hcp ρ).le
       (hdat l hl ρ x hx q0 q1).1 0 (fun _ _ _ => by simp) B
     rw [moveC_zero] at hp
     simp only [add_zero, mul_zero, zero_mul] at hp
@@ -280,6 +311,40 @@ theorem average_kernels_diff (h : ℕ) :
     Finset.sum_congr rfl fun i hi => by rw [if_pos (Finset.mem_range.1 hi)]
   rw [hsum] at hacc
   exact hacc
+
+open Classical in
+/-- Version with a bound on the whole sequence of levels. -/
+theorem average_kernels_diff (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn l)],
+      (∀ l, 4 * h + 4 ≤ nn l) → ∀ (base : ∀ l, Site (nn l)) (U V : ∀ l, Config N (nn l))
+      (A' E D : ∀ l, Fin 4 → Site (nn l) → Mat) (a₁ : ℕ → ℝ),
+      (∀ l, U l |>.IsGaugeField) →
+      (∀ l, l < nl → ∀ ν x, Lat (Lz h) l x → Rg h nl μ l x → Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
+        V l ν (img h (base l) l x) = moveC (U l) (A' l) ν (img h (base l) l x)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        (∀ μ' ν' z, PlaqIn (boxR (img h (base l) l x) (loD h) (hiD h ρ ρ)) μ' ν' z →
+          hs (((plaq (U l) μ' ν' z : GLN) : Mat) - 1) ≤ 0) ∧
+        (∀ ν z, BoxBond (img h (base l) l x) h ρ ν z → ‖A' l ν z‖ ≤ a₁ l)) →
+      (∀ l, l < nl → 0 ≤ a₁ l ∧ a₁ l ≤ c) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        D (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (U l) (img h (base l) l x) ρ h (D l)) →
+      (∀ l, l < nl → ∀ ρ x, Lat (Lz h) (l + 1) x → Rg h nl μ (l + 1) x →
+        Rg h nl μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
+        E (l + 1) ρ (img h (base (l + 1)) (l + 1) x) =
+          ((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (E l) +
+            (((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (D l) -
+              ((2 * h + 1 : ℕ) : ℂ) • Qlin (U l) (img h (base l) l x) ρ h (D l))) →
+      ell1 h nl μ 0 (fun x ν => ‖E 0 ν (img h (base 0) 0 x)‖) = 0 →
+      ell1 h nl μ nl (fun x ν => ‖E nl ν (img h (base nl) nl x)‖) ≤
+        (Real.exp (∑ l ∈ Finset.range nl, 8 * (((2 * h + 1 : ℕ) : ℝ)) ^ 3 * C * a₁ l) - 1) *
+          (((((2 * h + 1 : ℕ) : ℝ) ^ 3)⁻¹) ^ nl * ell1 h nl μ 0 (fun x ν => ‖D 0 ν (img h (base 0) 0 x)‖)) := by
+  obtain ⟨c, C, hc, hC, hbound⟩ := average_kernels_diff_active (N := N) h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro nl μ nn _ hn
+  exact hbound nl μ nn (fun l _ => hn l)
 
 end RelativeAverage
 end CoreLean

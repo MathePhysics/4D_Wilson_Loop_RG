@@ -58,7 +58,7 @@ lemma qseq_rowIndex (U : Config N (SequenceAverages.N0 S))
   rw [hc]
 
 private lemma nonzero_entry_has_bond [NeZero N]
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
     (h : averagedBump S U b c Z ≠ 0) :
     ∃ e ∈ Bq S b.scale (initialFine S b) b.1.2.2, coefficient S c e.2 e.1 ≠ 0 := by
@@ -68,7 +68,7 @@ private lemma nonzero_entry_has_bond [NeZero N]
     intro e he
     by_contra he'
     exact hh ⟨e, he, he'⟩
-  have heq := Qat_congrB S hn U (singleBump S U c Z) 0 (rowIndex_mem S b)
+  have heq := Qat_congrB_active S hn U (singleBump S U c Z) 0 (rowIndex_mem S b)
     (fun e he => by simp [singleBump, hz e he])
   have hzero : Qat S U 0 (rowIndex S b) = 0 := by
     rw [← qseq_rowIndex S U 0 b, map_zero]
@@ -92,8 +92,8 @@ private lemma box_site_endpoint (b : LBond S) {x : Fine}
 
 /-- In a nonzero raising entry, the coarse cell of the source centre is
 centred at one of the endpoints of the row bond. -/
-theorem raising_center_coarse [NeZero N]
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+theorem raising_center_coarse_active [NeZero N]
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
     (hs : c.scale + 1 = b.scale) (h : averagedBump S U b c Z ≠ 0) :
     Blocks.cen S.L b.scale (crd S 0 (center S c)) = initialFine S b ∨
@@ -117,14 +117,24 @@ theorem raising_center_coarse [NeZero N]
   · exact Or.inl (Finset.mem_filter.mp hh).2
   · exact Or.inr (Finset.mem_filter.mp hh).2
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem raising_center_coarse [NeZero N]
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
+    (hs : c.scale + 1 = b.scale) (h : averagedBump S U b c Z ≠ 0) :
+    Blocks.cen S.L b.scale (crd S 0 (center S c)) = initialFine S b ∨
+      Blocks.cen S.L b.scale (crd S 0 (center S c)) =
+        ynext S b.scale (initialFine S b) b.1.2.2 := by
+  exact raising_center_coarse_active S (fun l _ => hn l) U b c Z hs h
+
 set_option maxHeartbeats 2400000 in
 /-- A nonzero entry of the averaged field has either the same scale, with the
 source centre at a row endpoint, or the next larger row scale. In the latter
 case an exterior endpoint of the row is within half the sum of the two
 spacings of the source centre. -/
-theorem averagedBump_support [NeZero N]
+theorem averagedBump_support_active [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
     (h : averagedBump S U b c Z ≠ 0) :
     (c.scale = b.scale ∧
@@ -198,6 +208,19 @@ theorem averagedBump_support [NeZero N]
     rw [dist_comm (S.ef z) (S.ef x)]
     linarith
 
+/-- Version with a bound on the whole sequence of levels. -/
+theorem averagedBump_support [NeZero N]
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
+    (h : averagedBump S U b c Z ≠ 0) :
+    (c.scale = b.scale ∧
+      (center S c = b.1.2.1 ∨ center S c = S.bend b.scale b.1.2.1 b.1.2.2)) ∨
+    (c.scale + 1 = b.scale ∧ ∃ e : Tor (ellT S.L S.mT),
+      (e = b.1.2.1 ∨ e = S.bend b.scale b.1.2.1 b.1.2.2) ∧
+      e ∉ S.Ω b.scale ∧ dist e (center S c) ≤ (b.ac + c.ac) / 2) := by
+  exact averagedBump_support_active S hRM (fun l _ => hn l) U b c Z h
+
 private lemma distance_between_endpoints (b : LBond S) {e f : Tor (ellT S.L S.mT)}
     (he : e = b.1.2.1 ∨ e = S.bend b.scale b.1.2.1 b.1.2.2)
     (hf : f = b.1.2.1 ∨ f = S.bend b.scale b.1.2.1 b.1.2.2) : dist e f ≤ b.ac := by
@@ -212,9 +235,9 @@ set_option maxHeartbeats 2400000 in
 /-- Two successive scale-raising entries have zero composite. The exterior
 endpoint of the intermediate bond would otherwise lie within three larger
 spacings of the last layer domain, contradicting separation. -/
-theorem averagedBump_two_raises_zero [NeZero N]
+theorem averagedBump_two_raises_zero_active [NeZero N]
     (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c d : LBond S)
     (hbc : c.scale + 1 = b.scale) (hcd : d.scale + 1 = c.scale) (Z : Mat) :
     averagedBump S U b c (averagedBump S U c d Z) = 0 := by
@@ -229,9 +252,9 @@ theorem averagedBump_two_raises_zero [NeZero N]
     simp [averagedBump, hs]
   have hRM' : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
   obtain ⟨_, e, he, _, hdist⟩ :=
-    (averagedBump_support S hRM' hn U b c _ h).resolve_left (fun hsame => by omega)
+    (averagedBump_support_active S hRM' hn U b c _ h).resolve_left (fun hsame => by omega)
   obtain ⟨_, e', he', he'out, _⟩ :=
-    (averagedBump_support S hRM' hn U c d _ hinner).resolve_left (fun hsame => by omega)
+    (averagedBump_support_active S hRM' hn U c d _ hinner).resolve_left (fun hsame => by omega)
   obtain ⟨f, hf, hfΩ⟩ : ∃ f : Tor (ellT S.L S.mT),
       (f = b.1.2.1 ∨ f = S.bend b.scale b.1.2.1 b.1.2.2) ∧ f ∈ S.Ω b.scale := by
     rcases (row_layerBond S b).2.1 with hh | hh
@@ -254,6 +277,15 @@ theorem averagedBump_two_raises_zero [NeZero N]
   have he'Ω := S.layer_bonds_i_four hRM (j := b.scale) b.property.1 hfΩ he'f
   rw [show b.scale - 1 = c.scale by omega] at he'Ω
   exact he'out he'Ω
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem averagedBump_two_raises_zero [NeZero N]
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (b c d : LBond S)
+    (hbc : c.scale + 1 = b.scale) (hcd : d.scale + 1 = c.scale) (Z : Mat) :
+    averagedBump S U b c (averagedBump S U c d Z) = 0 := by
+  exact averagedBump_two_raises_zero_active S hRM (fun l _ => hn l) U b c d hbc hcd Z
 
 open scoped Matrix.Norms.L2Operator in
 private noncomputable def singleBumpLinear (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
@@ -289,9 +321,9 @@ lemma raisingError_apply (U : Config N (SequenceAverages.N0 S)) (ν : LBond S �
     LinearMap.comp_apply, LinearMap.proj_apply]
 
 /-- The concrete scale-raising error squares to zero. -/
-theorem raisingError_sq_zero [NeZero N]
+theorem raisingError_sq_zero_active [NeZero N]
     (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) :
     raisingError S U * raisingError S U = 0 := by
   apply LinearMap.ext
@@ -303,9 +335,17 @@ theorem raisingError_sq_zero [NeZero N]
   unfold raisingEntry
   split_ifs with hc hd
   · rw [averagedEntry_apply, averagedEntry_apply]
-    exact averagedBump_two_raises_zero S hRM hn U b c d hc hd (ν d)
+    exact averagedBump_two_raises_zero_active S hRM hn U b c d hc hd (ν d)
   · rw [LinearMap.zero_apply, map_zero]
   all_goals simp only [LinearMap.zero_apply]
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem raisingError_sq_zero [NeZero N]
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) :
+    raisingError S U * raisingError S U = 0 := by
+  exact raisingError_sq_zero_active S hRM (fun l _ => hn l) U
 
 /-- The same-scale part less the identity, `E₀` of the averaged bump field. -/
 noncomputable def sameScaleError (U : Config N (SequenceAverages.N0 S)) :
@@ -371,9 +411,9 @@ theorem sameScaleEntry_scale_zero (U : Config N (SequenceAverages.N0 S)) (b c : 
 
 /-- The average of the transported bump field is the identity plus the
 same-scale and scale-raising errors. -/
-theorem averagedField_decomposition [NeZero N]
+theorem averagedField_decomposition_active [NeZero N]
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (ν : LBond S → Mat) :
     Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U (field S U ν) =
       ν + sameScaleError S U ν + raisingError S U ν := by
@@ -395,10 +435,19 @@ theorem averagedField_decomposition [NeZero N]
     · simp [hc, raisingEntry, he, averagedEntry_apply]
     · have hzero : averagedBump S U b c (ν c) = 0 := by
         by_contra hh
-        rcases averagedBump_support S hRM hn U b c _ hh with ⟨hs, _⟩ | ⟨hs, _⟩
+        rcases averagedBump_support_active S hRM hn U b c _ hh with ⟨hs, _⟩ | ⟨hs, _⟩
         · exact hc hs
         · exact he hs
       simp [hc, he, raisingEntry, hzero]
+
+/-- Version with a bound on the whole sequence of levels. -/
+theorem averagedField_decomposition [NeZero N]
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (ν : LBond S → Mat) :
+    Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U (field S U ν) =
+      ν + sameScaleError S U ν + raisingError S U ν := by
+  exact averagedField_decomposition_active S hRM (fun l _ => hn l) U ν
 
 open scoped Matrix.Norms.L2Operator in
 /-- The quantitative bound on the actual scale-raising entry from the local

@@ -47,11 +47,10 @@ private lemma pairForm1_single_left (A : Form) (i : Fin 4) (x : Fine) (Z : Mat) 
     simp [wpair_apply, sgl, hj, ntr]
   · simp
 
-/-- A one-bond test in the physical pairing bounds the matrix norm at that bond. -/
-theorem pairForm1_single_weighted_norm_le (A : Form) (i : Fin 4) (x : Fine)
+private theorem pairForm1_single_weighted_hs_le (A : Form) (i : Fin 4) (x : Fine)
     {w K : ℝ} (hK : 0 ≤ K)
     (h : ∀ Z : Mat, w * ‖pairForm1 (a0 S : ℂ) (sgl S i x Z) A‖ ≤ a0 S ^ 4 * K * ‖Z‖) :
-    w * ‖A i x‖ ≤ (N : ℝ) * K := by
+    w * hs (A i x) ≤ Real.sqrt N * K := by
   let Y := A i x
   let a := a0 S
   have ha : 0 < a := a0_pos S
@@ -67,27 +66,33 @@ theorem pairForm1_single_weighted_norm_le (A : Form) (i : Fin 4) (x : Fine)
       _ ≤ a ^ 4 * K * ‖Y‖ := hProbe
       _ = a ^ 4 * (K * ‖Y‖) := by ring
   have hSY := opNorm_le_sqrt_mul_hs Y
-  have hN : 0 ≤ (N : ℝ) := Nat.cast_nonneg _
-  change w * ‖Y‖ ≤ (N : ℝ) * K
+  change w * hs Y ≤ _
+  by_cases h0 : hs Y = 0
+  · rw [h0, mul_zero]
+    positivity
+  have hpos : 0 < hs Y := lt_of_le_of_ne (hs_nonneg _) (Ne.symm h0)
+  apply le_of_mul_le_mul_left _ hpos
+  calc
+    hs Y * (w * hs Y) = w * hs Y ^ 2 := by ring
+    _ ≤ K * ‖Y‖ := hY
+    _ ≤ K * (Real.sqrt N * hs Y) := mul_le_mul_of_nonneg_left hSY hK
+    _ = hs Y * (Real.sqrt N * K) := by ring
+
+/-- A one-bond test in the physical pairing bounds the matrix norm at that bond. -/
+theorem pairForm1_single_weighted_norm_le (A : Form) (i : Fin 4) (x : Fine)
+    {w K : ℝ} (hK : 0 ≤ K)
+    (h : ∀ Z : Mat, w * ‖pairForm1 (a0 S : ℂ) (sgl S i x Z) A‖ ≤ a0 S ^ 4 * K * ‖Z‖) :
+    w * ‖A i x‖ ≤ (N : ℝ) * K := by
   by_cases hw : 0 ≤ w
-  · by_cases h0 : hs Y = 0
-    · have hz : ‖Y‖ = 0 := le_antisymm (hSY.trans_eq (by rw [h0, mul_zero])) (norm_nonneg _)
-      rw [hz, mul_zero]
-      positivity
-    have hpos : 0 < hs Y := lt_of_le_of_ne (hs_nonneg _) (Ne.symm h0)
-    have h1 : w * hs Y ≤ Real.sqrt N * K := by
-      apply le_of_mul_le_mul_left _ hpos
-      calc
-        hs Y * (w * hs Y) = w * hs Y ^ 2 := by ring
-        _ ≤ K * ‖Y‖ := hY
-        _ ≤ K * (Real.sqrt N * hs Y) := mul_le_mul_of_nonneg_left hSY hK
-        _ = hs Y * (Real.sqrt N * K) := by ring
-    calc
-      w * ‖Y‖ ≤ w * (Real.sqrt N * hs Y) := mul_le_mul_of_nonneg_left hSY hw
-      _ = Real.sqrt N * (w * hs Y) := by ring
-      _ ≤ Real.sqrt N * (Real.sqrt N * K) := mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)
-      _ = (N : ℝ) * K := by rw [← mul_assoc, Real.mul_self_sqrt hN]
-  · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hw) (norm_nonneg _)).trans (mul_nonneg hN hK)
+  · calc
+      _ ≤ w * (Real.sqrt N * hs (A i x)) :=
+        mul_le_mul_of_nonneg_left (opNorm_le_sqrt_mul_hs _) hw
+      _ = Real.sqrt N * (w * hs (A i x)) := by ring
+      _ ≤ Real.sqrt N * (Real.sqrt N * K) :=
+        mul_le_mul_of_nonneg_left (pairForm1_single_weighted_hs_le S A i x hK h) (Real.sqrt_nonneg _)
+      _ = _ := by rw [← mul_assoc, Real.mul_self_sqrt (Nat.cast_nonneg _)]
+  · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge hw) (norm_nonneg _)).trans
+      (mul_nonneg (Nat.cast_nonneg _) hK)
 
 private lemma norm_single_probe (i : Fin 4) (x : Fine) (Z : Mat) (b : Fine × Fin 4) :
     ‖sgl S i x Zᴴ b.2 b.1‖ = if b = (x, i) then ‖Z‖ else 0 := by
@@ -121,21 +126,21 @@ private lemma average_single_probe (U : Config N (SequenceAverages.N0 S)) {K : �
 
 set_option maxHeartbeats 1800000 in
 -- Test the physical transpose against one bond and cancel its site volume.
-/-- The actual transpose reads only the layer data whose boxes meet the
-observed fine bond. The physical layer weights cancel the row factors. -/
-theorem qseqStar_site_le_of_rows (U : Config N (SequenceAverages.N0 S)) {K : ℝ} (hK : 0 ≤ K)
+/-- The Hilbert–Schmidt norm of the actual transpose at one fine bond.
+The physical layer weights cancel the factors in the row estimate. -/
+theorem qseqStar_site_hs_le_of_rows (U : Config N (SequenceAverages.N0 S)) {K : ℝ} (hK : 0 ≤ K)
     (hRow : ∀ (A : Form) (q : ℕ × Fine × Fin 4), q ∈ QB S →
       ‖Qat S U A q‖ ≤ K * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
         ∑ b ∈ Bq S q.1 q.2.1 q.2.2, ‖A b.2 b.1‖)
     (μ : Layer → Mat) (i : Fin 4) (x : Fine) :
-    ‖Qstar[U] μ i x‖ ≤ (N : ℝ) * K * ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ := by
+    hs (Qstar[U] μ i x) ≤ Real.sqrt N * K * ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ := by
   classical
   let a := a0 S
   let M := ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖
   have hM : 0 ≤ M := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  change ‖Qstar[U] μ i x‖ ≤ (N : ℝ) * K * M
+  change hs (Qstar[U] μ i x) ≤ Real.sqrt N * K * M
   rw [mul_assoc]
-  have h := pairForm1_single_weighted_norm_le S (Qstar[U] μ) i x
+  have h := pairForm1_single_weighted_hs_le S (Qstar[U] μ) i x
     (w := 1) (K := K * M) (mul_nonneg hK hM) (fun Z => by
       rw [one_mul, pairForm1_symm, QseqStar_spec]
       change ‖∑ c : Layer, ((c.ac ^ 4 : ℝ) : ℂ) * ntr (μ c * Q[U] (sgl S i x Z) c)‖ ≤ _
@@ -160,6 +165,21 @@ theorem qseqStar_site_le_of_rows (U : Config N (SequenceAverages.N0 S)) {K : ℝ
       change a ^ 4 * K * ‖Z‖ * M = _
       ring)
   simpa only [one_mul] using h
+
+set_option maxHeartbeats 1800000 in
+-- Test the physical transpose against one bond and cancel its site volume.
+/-- The actual transpose reads only the layer data whose boxes meet the
+observed fine bond. The physical layer weights cancel the row factors. -/
+theorem qseqStar_site_le_of_rows (U : Config N (SequenceAverages.N0 S)) {K : ℝ} (hK : 0 ≤ K)
+    (hRow : ∀ (A : Form) (q : ℕ × Fine × Fin 4), q ∈ QB S →
+      ‖Qat S U A q‖ ≤ K * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
+        ∑ b ∈ Bq S q.1 q.2.1 q.2.2, ‖A b.2 b.1‖)
+    (μ : Layer → Mat) (i : Fin 4) (x : Fine) :
+    ‖Qstar[U] μ i x‖ ≤ (N : ℝ) * K * ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ := by
+  refine (opNorm_le_sqrt_mul_hs _).trans ?_
+  exact (mul_le_mul_of_nonneg_left (qseqStar_site_hs_le_of_rows S U hK hRow μ i x)
+    (Real.sqrt_nonneg _)).trans_eq (by
+      rw [← mul_assoc, ← mul_assoc, Real.mul_self_sqrt (Nat.cast_nonneg _)])
 
 private lemma layerRow_injective : Function.Injective (rowIndex S) := by
   intro c c' h
