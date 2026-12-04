@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.CentreSymmetry
 import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+import CoreLean.WilsonLoop.Proof.SmallLoops
 
 /-!
 # Axioms used by the proof files
@@ -781,3 +782,35 @@ info: 'CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.separation_eq_of_no_corner
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.LiftChordArcLE.two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.LiftChordArcLE.two_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_iff_liftChordArcLE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_iff_liftChordArcLE
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.torusDist_point_eq_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.torusDist_point_eq_dist
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.separation_eq_liftSeparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.separation_eq_liftSeparation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation
