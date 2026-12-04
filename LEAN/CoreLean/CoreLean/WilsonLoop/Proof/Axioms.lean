@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.WilsonReflection
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.SmallLoops
+import CoreLean.WilsonLoop.Proof.SquareProperties
 
 /-!
 # Axioms used by the proof files
@@ -814,3 +815,29 @@ info: 'CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.cornerIsolation_eq_liftCornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.chordArcLE_max_cornerIsolation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.chordArcLE_max_cornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.card_cornerIndices_le_div_cornerIsolation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.card_cornerIndices_le_div_cornerIsolation
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_sites_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_sites_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le
