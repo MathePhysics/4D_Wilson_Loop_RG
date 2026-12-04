@@ -588,40 +588,6 @@ end WilsonLoop
 
 namespace WilsonLoop
 
-/-! ### Invariance of the largest value over the minimisers -/
-
-section Argmin
-
-variable {X Y γ β : Type*} [CompleteLattice γ] [CompleteLattice β] {Γ : Set (X × Y)} {A : Y → γ}
-  {φ : Y → β} {x x' : X}
-
-/-- A bijection of the fibres over `x` and `x'` which preserves `A` and `φ` preserves the largest
-value of `φ` over the minimisers of `A`. -/
-theorem argminSupOrTop_eq_of_equiv (e : Y ≃ Y) (hΓ : ∀ y, (x', e y) ∈ Γ ↔ (x, y) ∈ Γ)
-    (hA : ∀ y, A (e y) = A y) (hφ : ∀ y, φ (e y) = φ y) :
-    argminSupOrTop Γ A φ x' = argminSupOrTop Γ A φ x := by
-  have hm : minVal Γ A x' = minVal Γ A x := by
-    refine le_antisymm (le_minVal_iff.2 fun y hy ↦ ?_) (le_minVal_iff.2 fun y' hy' ↦ ?_)
-    · exact (minVal_le ((hΓ y).2 hy)).trans_eq (hA y)
-    · obtain ⟨y, rfl⟩ := e.surjective y'
-      exact (minVal_le ((hΓ y).1 hy')).trans_eq (hA y).symm
-  have hmem : ∀ y, e y ∈ argmin Γ A x' ↔ y ∈ argmin Γ A x := fun y ↦ by
-    simp only [argmin, Set.mem_ofPred_eq, hΓ, hA, hm]
-  have hs : argminSup Γ A φ x' = argminSup Γ A φ x := by
-    refine le_antisymm (iSup₂_le fun y' hy' ↦ ?_) (iSup₂_le fun y hy ↦ ?_)
-    · obtain ⟨y, rfl⟩ := e.surjective y'
-      exact (hφ y).trans_le (le_biSup φ ((hmem y).1 hy'))
-    · exact (hφ y).symm.trans_le (le_biSup φ ((hmem y).2 hy))
-  have hne : (Prod.mk x' ⁻¹' Γ).Nonempty ↔ (Prod.mk x ⁻¹' Γ).Nonempty :=
-    ⟨fun ⟨y', hy'⟩ ↦ by
-      obtain ⟨y, rfl⟩ := e.surjective y'
-      exact ⟨y, (hΓ y).1 hy'⟩, fun ⟨y, hy⟩ ↦ ⟨e y, (hΓ y).2 hy⟩⟩
-  by_cases h : (Prod.mk x ⁻¹' Γ).Nonempty
-  · rw [argminSupOrTop_of_nonempty h, argminSupOrTop_of_nonempty (hne.2 h), hs]
-  · rw [argminSupOrTop_of_not_nonempty h, argminSupOrTop_of_not_nonempty (mt hne.1 h)]
-
-end Argmin
-
 /-! ### The gauge invariance of the plaquette test -/
 
 section CubeTest
@@ -676,7 +642,8 @@ theorem cubeTest_gauge [NeZero N] (hconn : IsConnected (G.carrier : Set GLN))
   have hiff := isRegularCubeData_gauge_iff C hr eMc M₁ heMc j hj c a₁v V u
   by_cases h : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V
   · rw [cubeTest_of_isRegularCubeData h, cubeTest_of_isRegularCubeData (hiff.2 h)]
-    exact argminSupOrTop_eq_of_equiv (SupportField.gaugeEquiv _ (cellGauge C j hj u))
+    exact SetRel.fiberArgminSupOrTop_eq_of_equiv
+      (SupportField.gaugeEquiv _ (cellGauge C j hj u))
       (mk_gauge_mem_cubeGraph_iff C hr eMc M₁ heMc j hj c hG hconn a₀v V u)
       (fun U ↦ by simp only [SupportField.gaugeEquiv, Equiv.coe_fn_mk, SupportField.action_gauge])
       (fun U ↦ cubeTestValue_gauge C j hj c U _)

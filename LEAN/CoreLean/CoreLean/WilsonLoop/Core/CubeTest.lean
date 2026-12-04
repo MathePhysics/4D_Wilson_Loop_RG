@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.StraightAverages
-import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 
 /-!
 # The plaquette test of a cube at the scale `j`
@@ -28,7 +28,7 @@ The minimal configurations are those of `𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of lea
 `a^v_1`, and otherwise the largest value of the plaquette quantity `φ = cubePlaqValue` over *all*
 the minimisers of the action on the fibre over `V_j` of the closed graph
 `CoreLean.WilsonLoop.cubeGraph`, which is `⊤` when the fibre is empty
-(`CoreLean.WilsonLoop.argminSupOrTop`).  Since `φ` is gauge invariant
+(`SetRel.fiberArgminSupOrTop`).  Since `φ` is gauge invariant
 (`CoreLean.WilsonLoop.cubePlaqValue_gauge`), this is `φ` at any one minimiser as soon as the
 minimisers form one gauge orbit, and in particular at the axial representative of the Core
 (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).
@@ -348,7 +348,7 @@ over the minimisers `U` of the action `A_W` on `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) 
 is empty.  See the module docstring for the departures from the Core. -/
 def cubeTest (V : GField G (C.cellNum j)) : ℝ≥0∞ :=
   if IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V then
-    argminSupOrTop (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+    SetRel.fiberArgminSupOrTop (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
       (fun U ↦ (SupportField.action U : EReal)) (cubeTestValue C j hj c) V
   else ⊤
 
@@ -371,7 +371,8 @@ theorem measurable_cubeTest : Measurable (cubeTest C hr eMc M₁ heMc j hj c hG 
   classical
   refine Measurable.ite (measurableSet_isRegularCubeData C hr eMc M₁ heMc j hj c a₁v) ?_
     measurable_const
-  exact measurable_argminSupOrTop (isClosed_cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+  exact SetRel.measurable_fiberArgminSupOrTop
+    (isClosed_cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
     (continuous_coe_real_ereal.comp SupportField.continuous_action)
     (fun _ ↦ EReal.coe_ne_top _) (continuous_cubeTestValue C j hj c)
 
@@ -387,7 +388,7 @@ theorem cubeTest_of_not_isRegularCubeData {V : GField G (C.cellNum j)}
 theorem cubeTest_of_isRegularCubeData {V : GField G (C.cellNum j)}
     (h : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V =
-      argminSupOrTop (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+      SetRel.fiberArgminSupOrTop (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
         (fun U ↦ (SupportField.action U : EReal)) (cubeTestValue C j hj c) V := by
   simp only [cubeTest, h, ↓reduceIte]
 
@@ -398,18 +399,18 @@ theorem isRegularCubeData_of_cubeTest_ne_top {V : GField G (C.cellNum j)}
       (Prod.mk V ⁻¹' cubeGraph C hr eMc M₁ heMc j hj c hG a₀v).Nonempty := by
   by_cases hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V
   · refine ⟨hreg, not_not.1 fun hne ↦ h ?_⟩
-    rw [cubeTest_of_isRegularCubeData hreg, argminSupOrTop_of_not_nonempty hne]
+    rw [cubeTest_of_isRegularCubeData hreg, SetRel.fiberArgminSupOrTop_of_not_nonempty hne]
   · exact absurd (cubeTest_of_not_isRegularCubeData hreg) h
 
 /-- With regular data, `φ` at every minimiser is at most the test. -/
 theorem cubeTestValue_le_cubeTest {V : GField G (C.cellNum j)}
     (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     {U : SupportField G (cubeSupport C j hj c 4)}
-    (hU : U ∈ argmin (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+    (hU : U ∈ SetRel.fiberArgmin (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
       (fun U ↦ (SupportField.action U : EReal)) V) :
     cubeTestValue C j hj c U ≤ cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V := by
   have hne : (Prod.mk V ⁻¹' cubeGraph C hr eMc M₁ heMc j hj c hG a₀v).Nonempty := ⟨U, hU.1⟩
-  rw [cubeTest_of_isRegularCubeData hreg, argminSupOrTop_of_nonempty hne]
+  rw [cubeTest_of_isRegularCubeData hreg, SetRel.fiberArgminSupOrTop_of_nonempty hne]
   exact le_biSup (cubeTestValue C j hj c) hU
 
 /-- **The test reads the minimisers only through `φ`.**  Let the data be regular, let the
@@ -428,20 +429,17 @@ theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U := by
   set Γ := cubeGraph C hr eMc M₁ heMc j hj c hG a₀v
   set A : SupportField G (cubeSupport C j hj c 4) → EReal := fun U ↦ (U.action : EReal)
-  have hΓ : ∀ U', (V, U') ∈ Γ ↔ U' ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V :=
-    fun U' ↦ mk_mem_cubeGraph_iff hO
-  have hmin : minVal Γ A V = A U :=
-    le_antisymm (minVal_le ((hΓ U).2 hU.1)) (le_minVal_iff.2 fun U' hU' ↦
-      EReal.coe_le_coe_iff.2 (isMinOn_iff.1 hU.2 U' ((hΓ U').1 hU')))
-  have hmem : U ∈ argmin Γ A V := ⟨(hΓ U).2 hU.1, hmin.symm⟩
-  have hne : (Prod.mk V ⁻¹' Γ).Nonempty := ⟨U, hmem.1⟩
-  rw [cubeTest_of_isRegularCubeData hreg, argminSupOrTop_of_nonempty hne]
-  refine le_antisymm (iSup₂_le fun U' hU' ↦ ?_) (le_biSup (cubeTestValue C j hj c) hmem)
-  have hA : U'.action = U.action := EReal.coe_injective (hU'.2.trans hmin)
-  have hU'min : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-      (cubeData C hr j hj V) U' :=
-    ⟨(hΓ U').1 hU'.1, isMinOn_iff.2 fun U'' hU'' ↦ hA.le.trans (isMinOn_iff.1 hU.2 U'' hU'')⟩
-  obtain ⟨u, rfl⟩ := horb U' hU'min
+  have hΓ : Prod.mk V ⁻¹' Γ = cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V :=
+    Set.ext fun _ ↦ mk_mem_cubeGraph_iff hO
+  -- the minimisers of the fibre are the minimal fields
+  have hmem : ∀ U', U' ∈ SetRel.fiberArgmin Γ A V ↔ IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c)
+      (cubeSupport C j hj c 4) hG a₀v (cubeData C hr j hj V) U' := fun U' ↦ by
+    rw [SetRel.mem_fiberArgmin_iff_isMinOn, ← Set.mem_preimage (f := Prod.mk V), hΓ]
+    simp only [IsMinimal, isMinOn_iff, A, EReal.coe_le_coe_iff, cubeConstraintSet]
+  have hne : (Prod.mk V ⁻¹' Γ).Nonempty := ⟨U, ((hmem U).2 hU).1⟩
+  rw [cubeTest_of_isRegularCubeData hreg, SetRel.fiberArgminSupOrTop_of_nonempty hne]
+  refine le_antisymm (iSup₂_le fun U' hU' ↦ ?_) (le_biSup (cubeTestValue C j hj c) ((hmem U).2 hU))
+  obtain ⟨u, rfl⟩ := horb U' ((hmem U').1 hU')
   rw [cubeTestValue_gauge]
 
 /-- **Identification with the test of the Core.**  Under the hypothesis `MinimalOrbit` for the
@@ -526,7 +524,7 @@ theorem ae_cubeSoftPiece_passed (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0
     ∀ᵐ V ∂cubeSoftPiece C hr eMc M₁ heMc j hj hG a₀v a₁v ϱ κ t s P, ∀ c ∈ s \ P,
       IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V ∧
       (Prod.mk V ⁻¹' cubeGraph C hr eMc M₁ heMc j hj c hG a₀v).Nonempty ∧
-      ∀ U ∈ argmin (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
+      ∀ U ∈ SetRel.fiberArgmin (cubeGraph C hr eMc M₁ heMc j hj c hG a₀v)
           (fun U ↦ (SupportField.action U : EReal)) V,
         cubeTestValue C j hj c U < (1 + ENNReal.ofReal κ) * t := by
   filter_upwards [ae_cubeSoftPiece C hr eMc M₁ heMc j hj hG a₀v a₁v ϱ hκ ht0 htop s P]

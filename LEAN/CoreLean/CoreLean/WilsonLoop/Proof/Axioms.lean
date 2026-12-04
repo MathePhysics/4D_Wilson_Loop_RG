@@ -49,7 +49,7 @@ import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.StepRegions
-import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.AverageCovariance
@@ -1325,66 +1325,6 @@ info: 'CoreLean.WilsonLoop.Label.step_confinedRelics' depends on axioms: [propex
 #print axioms CoreLean.WilsonLoop.Label.step_confinedRelics
 
 /--
-info: 'CoreLean.WilsonLoop.lowerSemicontinuous_minVal' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.lowerSemicontinuous_minVal
-
-/--
-info: 'CoreLean.WilsonLoop.isCompact_argmin' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.isCompact_argmin
-
-/--
-info: 'CoreLean.WilsonLoop.argmin_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.argmin_nonempty_iff
-
-/--
-info: 'CoreLean.WilsonLoop.iInf_sublevelSup_eq_argminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.iInf_sublevelSup_eq_argminSupOrTop
-
-/--
-info: 'CoreLean.WilsonLoop.iInf_nearMinSup_eq_argminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.iInf_nearMinSup_eq_argminSup
-
-/--
-info: 'CoreLean.WilsonLoop.measurable_sublevelSup' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.measurable_sublevelSup
-
-/--
-info: 'CoreLean.WilsonLoop.measurable_argminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.measurable_argminSupOrTop
-
-/--
-info: 'CoreLean.WilsonLoop.measurable_argminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.measurable_argminSup
-
-/--
-info: 'CoreLean.WilsonLoop.measurable_of_measurableSet_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.measurable_of_measurableSet_graph
-
-/--
-info: 'CoreLean.WilsonLoop.measurable_of_mem_argmin' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.measurable_of_mem_argmin
-
-/--
 info: 'CoreLean.WilsonLoop.minimalSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -2117,3 +2057,117 @@ info: 'Subtype.instSecondCountableTopology' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms Subtype.instSecondCountableTopology
+
+/--
+info: 'Measurable.measurableSet_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Measurable.measurableSet_graph
+
+/--
+info: 'measurable_of_measurableSet_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurable_of_measurableSet_graph
+
+/--
+info: 'measurable_iff_measurableSet_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurable_iff_measurableSet_graph
+
+/--
+info: 'SetRel.isClosed_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isClosed_preimage
+
+/--
+info: 'SetRel.isClosed_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isClosed_dom
+
+/--
+info: 'SetRel.fiberArgmin_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.fiberArgmin_nonempty_iff
+
+/--
+info: 'SetRel.isCompact_fiberArgmin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isCompact_fiberArgmin
+
+/--
+info: 'SetRel.lowerSemicontinuous_fiberInf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.lowerSemicontinuous_fiberInf
+
+/--
+info: 'SetRel.iInf_fiberSublevelSup_eq_fiberArgminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.iInf_fiberSublevelSup_eq_fiberArgminSupOrTop
+
+/--
+info: 'SetRel.iInf_fiberNearMinSup_eq_fiberArgminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.iInf_fiberNearMinSup_eq_fiberArgminSup
+
+/--
+info: 'SetRel.fiberArgminSupOrTop_eq_of_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.fiberArgminSupOrTop_eq_of_equiv
+
+/--
+info: 'SetRel.measurableSet_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.measurableSet_preimage
+
+/--
+info: 'SetRel.measurable_fiberSublevelSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.measurable_fiberSublevelSup
+
+/--
+info: 'SetRel.measurable_fiberArgminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.measurable_fiberArgminSupOrTop
+
+/--
+info: 'SetRel.measurable_fiberArgminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.measurable_fiberArgminSup
+
+/--
+info: 'SetRel.measurable_of_mem_fiberArgmin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.measurable_of_mem_fiberArgmin
+
+/--
+info: 'SetRel.mem_fiberArgmin' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms SetRel.mem_fiberArgmin
+
+/--
+info: 'SetRel.mem_fiberArgmin_iff_isMinOn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.mem_fiberArgmin_iff_isMinOn
+
+/--
+info: 'SetRel.preimage_eq_image_fst' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.preimage_eq_image_fst
