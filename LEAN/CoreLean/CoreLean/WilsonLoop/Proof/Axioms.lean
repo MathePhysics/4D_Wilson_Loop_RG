@@ -1854,3 +1854,9 @@ info: 'CoreLean.Blocks.dinf_self' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms CoreLean.Blocks.dinf_self
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.near_iff'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.near_iff'
