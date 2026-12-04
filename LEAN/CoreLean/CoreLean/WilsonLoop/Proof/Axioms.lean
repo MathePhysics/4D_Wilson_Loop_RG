@@ -52,6 +52,9 @@ import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
 import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.WilsonLoop.Core.CubeTest
+import CoreLean.WilsonLoop.Core.AverageCovariance
+import CoreLean.WilsonLoop.Core.StraightAverages
+import CoreLean.WilsonLoop.Core.AverageDomain
 
 /-!
 # Axioms used by the proof files
@@ -1526,3 +1529,63 @@ info: 'CoreLean.WilsonLoop.cubeSoftPiece_renorm' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeSoftPiece_renorm
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_gauge_iff
+
+/--
+info: 'CoreLean.WilsonLoop.averagePow_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.averagePow_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.blockAverage_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockAverage_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.averagePow_gridExt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.averagePow_gridExt
+
+/--
+info: 'CoreLean.WilsonLoop.cubeData_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeData_self
+
+/--
+info: 'CoreLean.WilsonLoop.cubeData_eq_gridExt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeData_eq_gridExt
+
+/--
+info: 'CoreLean.WilsonLoop.mem_cubeDataDomain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_cubeDataDomain_iff
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_eq
+
+/--
+info: 'CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le
