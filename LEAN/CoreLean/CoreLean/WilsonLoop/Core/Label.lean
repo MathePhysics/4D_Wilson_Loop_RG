@@ -1,0 +1,210 @@
+import CoreLean.WilsonLoop.Core.Filling
+import CoreLean.WilsonLoop.Core.Sequence
+
+/-!
+# Labels
+
+This file formalises the combinatorial part of the labels of the terms of a density in the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:label`, l.12620-12627, and the paragraphs after
+it, l.12629-12635).
+
+## The definitions of the Core
+
+A label of the order `n ∈ [k]₀` consists of sets `Ω_j`, `Λ_j`, `S_j`, `1 ≤ j ≤ n`, such that
+(i) `Ω_j` and `Λ_j` are unions of cubes of `π_j` and `Ω₁ ⊃ Λ₁ ⊃ Ω₂ ⊃ ⋯ ⊃ Ω_n ⊃ Λ_n`; (ii) the
+sequence `𝕋 ⊃ Ω₁ ⊃ ⋯ ⊃ Ω_n`, continued by empty sets, is a sequence of domains with the block
+size `M` and a separation of at least `27`; (iii) `S_j` is a union of cubes of `𝗌_j` contained in
+`Ω_j` and in the closure `Z_j` of the complement of `Λ_j`, the region of large fields
+(`Z₀ := ∅`).  The label of the order `0` is empty.
+
+* A label is *separated* (l.12629) if for `1 ≤ j < n` every point of `Ω_{j+1}` has an
+  `ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`.
+* A label may carry finitely many *relic regions* (l.12631): pairs `(X, m)`, `1 ≤ m ≤ n`, with
+  `X ⊂ Ω_m ∩ Z_m` a union of cubes of `𝗋_m` and a product of four intervals with sides of at most
+  `100 M R_m a_m`; the sets `X` of different relic regions have no cube in common.
+* A label has *confined relic regions* (l.12633) if its sets `Λ_j` are unions of cubes of `𝗋_j`
+  and for every relic region `(X, m)` and `m < i ≤ n` every point of `Ω_i` has an
+  `ℓ^∞`-distance of at least `M R_i a_i` from `X`.
+
+## The model
+
+The sets are `Finset`s of fine sites (`CoreLean.WilsonLoop.Core.SiteSets`), indexed by all
+`j : ℕ`, with the conventions `Ω₀ = Λ₀ = 𝕋`, `S₀ = ∅` (so that `Z₀ = ∅`, as in the Core) and
+`Ω_j = Λ_j = S_j = ∅` for `j > n`.  The region `Z_j` is described by the complement of the set
+of sites of `Λ_j`.  The pending variables of the relic regions and the fields of a label are
+data of the analytic part and are not recorded.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.CubeSystem.IsRelicBox`: a union of cubes of `𝗋_m` which is a box of at
+  most `100` cubes per side.
+* `CoreLean.WilsonLoop.Label`: a label of the order `n` with its relic regions.
+* `CoreLean.WilsonLoop.Label.Z`: the regions of large fields.
+* `CoreLean.WilsonLoop.Label.toDomainSeq`: the sequence of domains of a label.
+* `CoreLean.WilsonLoop.Label.Separated`, `CoreLean.WilsonLoop.Label.ConfinedRelics`.
+
+## Departure from [WL]
+
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, l.698-701) calls `Ω_j`
+and `Λ_j` "localisation domains `Ω_j, Λ_j ∈ 𝐃_j`", which are connected; the Core requires only
+unions of cubes, and the new domain `Ω_{n+1}` of a step (`def:step-regions`(iv)) need not be
+connected.  We follow the Core.
+-/
+
+open Finset
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- `X` is a union of cubes of `𝗋_m` and a product of four intervals with sides of at most
+`100 M R_m a_m`: a box of at most `100` cubes of `𝗋_m` per side (Core, the relic regions after
+`def:label`, l.12631). -/
+def IsRelicBox (m : ℕ) (X : Finset (Site C.size)) : Prop :=
+  ∃ (hm : m ≤ C.k) (c : (C.r m hm).Idx) (l : Fin 4 → ℕ),
+    (∀ μ, 1 ≤ l μ ∧ l μ ≤ 100) ∧ X = (C.r m hm).unionSites (Cubes.box c l)
+
+end CubeSystem
+
+/-- A label of the order `ord` (Core, `def:label`, l.12620), with its relic regions, the sets
+described by their fine sites. -/
+structure Label (C : CubeSystem) (ord : ℕ) where
+  ord_le : ord ≤ C.k
+  /-- The domains `Ω_j` of the steps. -/
+  Ω : ℕ → Finset (Site C.size)
+  /-- The regions `Λ_j` of small fluctuation fields. -/
+  Λ : ℕ → Finset (Site C.size)
+  /-- The sets `S_j`. -/
+  S : ℕ → Finset (Site C.size)
+  Ω_zero : Ω 0 = univ
+  Λ_zero : Λ 0 = univ
+  S_zero : S 0 = ∅
+  Ω_of_lt : ∀ j, ord < j → Ω j = ∅
+  Λ_of_lt : ∀ j, ord < j → Λ j = ∅
+  S_of_lt : ∀ j, ord < j → S j = ∅
+  /-- (i) `Ω_j` is a union of cubes of `π_j`. -/
+  isUnion_Ω : ∀ j (hj : j ≤ ord), (C.pi j (hj.trans ord_le)).IsUnion (Ω j)
+  /-- (i) `Λ_j` is a union of cubes of `π_j`. -/
+  isUnion_Λ : ∀ j (hj : j ≤ ord), (C.pi j (hj.trans ord_le)).IsUnion (Λ j)
+  /-- (i) `Λ_j ⊂ Ω_j`. -/
+  Λ_subset_Ω : ∀ j, Λ j ⊆ Ω j
+  /-- (i) `Ω_{j+1} ⊂ Λ_j`. -/
+  Ω_succ_subset_Λ : ∀ j, Ω (j + 1) ⊆ Λ j
+  /-- (ii) the separation `27`: `dist(Ω_j^c, Ω_{j+1}) > 27 M a_j` for `1 ≤ j < n`. -/
+  sep : ∀ j, 1 ≤ j → j < ord → DistGE (27 * C.M * C.L ^ j + 1) (Ω j)ᶜ (Ω (j + 1))
+  /-- (iii) `S_j` is a union of cubes of `𝗌_j`. -/
+  isUnion_S : ∀ j (hj : j ≤ ord), (C.s j (hj.trans ord_le)).IsUnion (S j)
+  /-- (iii) `S_j ⊂ Ω_j`. -/
+  S_subset_Ω : ∀ j, S j ⊆ Ω j
+  /-- (iii) `S_j ⊂ Z_j`. -/
+  disjoint_S_Λ : ∀ j, Disjoint (S j) (Λ j)
+  /-- The relic regions `(X, m)`, as the pairs `(m, X)`. -/
+  relics : Finset (ℕ × Finset (Site C.size))
+  /-- A relic region `(X, m)` has `1 ≤ m ≤ n`. -/
+  relic_scale : ∀ p ∈ relics, 1 ≤ p.1 ∧ p.1 ≤ ord
+  /-- `X ⊂ Ω_m`. -/
+  relic_subset_Ω : ∀ p ∈ relics, p.2 ⊆ Ω p.1
+  /-- `X ⊂ Z_m`. -/
+  relic_disjoint_Λ : ∀ p ∈ relics, Disjoint p.2 (Λ p.1)
+  /-- `X` is a box of at most `100` cubes of `𝗋_m` per side. -/
+  relic_box : ∀ p ∈ relics, C.IsRelicBox p.1 p.2
+  /-- The sets of different relic regions have no cube in common. -/
+  relic_disjoint : ∀ p ∈ relics, ∀ q ∈ relics, p ≠ q → Disjoint p.2 q.2
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- The region of large fields `Z_j`, the closure of the complement of `Λ_j`; `Z₀ = ∅`. -/
+def Z (j : ℕ) : Finset (Site C.size) := (ℓ.Λ j)ᶜ
+
+@[simp]
+theorem Z_zero : ℓ.Z 0 = ∅ := by simp [Z, ℓ.Λ_zero]
+
+theorem Ω_succ_subset (j : ℕ) : ℓ.Ω (j + 1) ⊆ ℓ.Ω j :=
+  (ℓ.Ω_succ_subset_Λ j).trans (ℓ.Λ_subset_Ω j)
+
+theorem Λ_succ_subset (j : ℕ) : ℓ.Λ (j + 1) ⊆ ℓ.Λ j :=
+  (ℓ.Λ_subset_Ω _).trans (ℓ.Ω_succ_subset_Λ j)
+
+theorem Λ_anti {i j : ℕ} (h : i ≤ j) : ℓ.Λ j ⊆ ℓ.Λ i := by
+  induction h with
+  | refl => exact Subset.rfl
+  | step _ ih => exact (ℓ.Λ_succ_subset _).trans ih
+
+/-- The regions of large fields increase. -/
+theorem Z_mono {i j : ℕ} (h : i ≤ j) : ℓ.Z i ⊆ ℓ.Z j :=
+  compl_subset_compl.2 (ℓ.Λ_anti h)
+
+theorem compl_Ω_subset_Z (j : ℕ) : (ℓ.Ω j)ᶜ ⊆ ℓ.Z j := compl_subset_compl.2 (ℓ.Λ_subset_Ω j)
+
+/-- The sequence of domains of a label (Core, `def:label`(ii)), with the block size `M` and the
+separation `27`. -/
+def toDomainSeq : DomainSeq C.toScales C.eM C.eM_le_mT 27 where
+  Ω := ℓ.Ω
+  Ω_zero := ℓ.Ω_zero
+  Ω_succ_subset := ℓ.Ω_succ_subset
+  Ω_eq_empty j hj := ℓ.Ω_of_lt j (by have := ℓ.ord_le; omega)
+  isUnion j hj := by
+    rcases le_or_gt j ord with h | h
+    · exact ℓ.isUnion_Ω j h
+    · rw [ℓ.Ω_of_lt j h]; exact CubeGrid.isUnion_empty
+  sep j hj hjk := by
+    rcases lt_or_ge j ord with h | h
+    · exact ℓ.sep j hj h
+    · rw [ℓ.Ω_of_lt (j + 1) (by omega)]; exact fun _ _ _ hy => absurd hy (notMem_empty _)
+
+/-- A label is *separated* (Core, l.12629): for `1 ≤ j < n` every point of `Ω_{j+1}` has an
+`ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`. -/
+def Separated : Prop :=
+  ∀ j, 1 ≤ j → j < ord →
+    DistGE (8 * C.M * C.R (j + 1) * C.L ^ (j + 1)) (ℓ.Ω (j + 1)) (ℓ.Z j)
+
+/-- A label has *confined relic regions* (Core, l.12633): its sets `Λ_j` are unions of cubes of
+`𝗋_j`, and for every relic region `(X, m)` and `m < i ≤ n` every point of `Ω_i` has an
+`ℓ^∞`-distance of at least `M R_i a_i` from `X`. -/
+def ConfinedRelics : Prop :=
+  (∀ j (hj : j ≤ ord), 1 ≤ j → (C.r j (hj.trans ℓ.ord_le)).IsUnion (ℓ.Λ j)) ∧
+    ∀ p ∈ ℓ.relics, ∀ i, p.1 < i → i ≤ ord →
+      DistGE (C.M * C.R i * C.L ^ i) (ℓ.Ω i) p.2
+
+/-- The label of the order `0`: `Ω₀ = Λ₀ = 𝕋`, all other sets empty, no relic regions. -/
+def zero (C : CubeSystem) : Label C 0 where
+  ord_le := Nat.zero_le _
+  Ω j := if j = 0 then univ else ∅
+  Λ j := if j = 0 then univ else ∅
+  S _ := ∅
+  Ω_zero := rfl
+  Λ_zero := rfl
+  S_zero := rfl
+  Ω_of_lt j hj := ite_eq_right_iff.2 fun h => absurd h (by omega)
+  Λ_of_lt j hj := ite_eq_right_iff.2 fun h => absurd h (by omega)
+  S_of_lt _ _ := rfl
+  isUnion_Ω j hj := by
+    obtain rfl : j = 0 := by omega
+    exact CubeGrid.isUnion_univ
+  isUnion_Λ j hj := by
+    obtain rfl : j = 0 := by omega
+    exact CubeGrid.isUnion_univ
+  Λ_subset_Ω _ := Subset.rfl
+  Ω_succ_subset_Λ j := by simp
+  sep _ _ h := absurd h (Nat.not_lt_zero _)
+  isUnion_S _ _ := CubeGrid.isUnion_empty
+  S_subset_Ω _ := empty_subset _
+  disjoint_S_Λ _ := disjoint_empty_left _
+  relics := ∅
+  relic_scale _ h := absurd h (notMem_empty _)
+  relic_subset_Ω _ h := absurd h (notMem_empty _)
+  relic_disjoint_Λ _ h := absurd h (notMem_empty _)
+  relic_box _ h := absurd h (notMem_empty _)
+  relic_disjoint _ h := absurd h (notMem_empty _)
+
+end Label
+
+end WilsonLoop
+
+end CoreLean
