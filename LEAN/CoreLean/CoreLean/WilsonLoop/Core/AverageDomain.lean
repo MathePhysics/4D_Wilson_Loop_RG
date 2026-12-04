@@ -127,8 +127,8 @@ plaquettes of `M^i(U)` for `i ≥ 1` are those of `lem:average`(iv) and
 `prop:relative-average-order`, which are not formalised; at the order `i = 0` they are the
 regularity of `U` (`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`). -/
 theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
-    (hW : (S.cells j hj).IsUnion W) {V : GField G S.size} {α : ℕ → ℝ} (hα : ∀ i, 0 ≤ α i)
-    (hsmall : ∀ i, Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α i) ≤ r)
+    (hW : (S.cells j hj).IsUnion W) {V : GField G S.size} {α : ℕ → ℝ} (hα : ∀ i < j, 0 ≤ α i)
+    (hsmall : ∀ i < j, Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α i) ≤ r)
     (hP : ∀ i (hi : i < j) (p : Site (S.cellNum i) × Fin 4 × Fin 4),
       DomainSeq.plaqCornerSites i (by omega) p ⊆ W →
         (plaqDev (fieldAverage S hr i (by omega) V) p : ℝ) ≤ α i) :
@@ -136,7 +136,7 @@ theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (
   intro i hi μ y hy hy'
   have hn := S.two_mul_L_add_two_le (by omega : i + 1 ≤ S.k)
   have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
-  refine avgLoopsIn_bond_of_plaqBound S.odd_L _ (hα i) (hsmall i) μ y fun ν ρ x hx ↦ ?_
+  refine avgLoopsIn_bond_of_plaqBound S.odd_L _ (hα i hi) (hsmall i hi) μ y fun ν ρ x hx ↦ ?_
   have hc : ∀ z, z ∈ RegB (scaleSite S.L y) (S.L / 2) ∪
       RegB (ofs (scaleSite S.L y) (Pi.single μ (S.L : ℤ))) (S.L / 2) →
       (S.cells i (by omega)).centre (fun σ ↦ ((z σ).val : ZMod (S.cellNum i))) ∈ W :=
@@ -204,8 +204,8 @@ theorem extend_mem_fineAvgDomainOn_one {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D 
     {α : ℝ} (hα : 0 ≤ α) (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r)
     {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) :
     U.extend B ∈ fineAvgDomainOn S hr W 1 h1 := by
-  refine mem_fineAvgDomainOn_of_plaqDev_le S hr h1 hW (α := fun _ ↦ α) (fun _ ↦ hα)
-    (fun _ ↦ hsmall) fun i hi p hp ↦ ?_
+  refine mem_fineAvgDomainOn_of_plaqDev_le S hr h1 hW (α := fun _ ↦ α) (fun _ _ ↦ hα)
+    (fun _ _ ↦ hsmall) fun i hi p hp ↦ ?_
   obtain rfl : i = 0 := by omega
   have h0 : S.cellNum 0 = S.size := S.cellNum_zero
   change (plaqDev ((U.extend B).cast h0.symm) p : ℝ) ≤ α
