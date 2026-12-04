@@ -1,55 +1,65 @@
 import CoreLean.WilsonLoop.Core.AverageDomain
 
 /-!
-# The plaquettes of the averages of a field with small plaquettes
+# The plaquettes of the averages of a regular field, and the domain of the averages read
 
-This file proves `prop:regular-averages`(i) of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, l.1112, `eq:averaged-plaquette`) for the average
-`CoreLean.WilsonLoop.blockAverage` (the ball average of `def:average`, l.1036), iterates it over
-the orders on a union `W` of cells of `T^{(j)}`, and deduces the hypothesis `hO` of
-`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`: the constraint set `𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of a
-cube of `𝗌_j` lies in the domain `𝒪_W = avgDomainOn W j` of the averages it reads.  References
-`l.N` are to lines of the Core.
+This file proves `prop:regular-averages` of the Core
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) for the average `CoreLean.WilsonLoop.blockAverage`
+(the ball average of `def:average`): (i), `eq:averaged-plaquette`, for one step, and (ii), the
+bound uniform in the number of orders, for the iterated averages of a fine field on a union of
+cells.  It deduces that the regular fields lie in the domain `layerAvgDomain` of the averages
+which the constraints of the layers read (the remark after `def:average`, with
+`lem:average-domain`(i)), under a smallness condition independent of the scale; for the problem
+of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`.
 
-## The bridge to `CoreLean`
+## Main definitions
 
-`CoreLean.BlockPaths.regular_averages_i_G` proves `prop:regular-averages`(i) for the *chart*
-average `CoreLean.RegularAverages.avgB` with the family `𝐆` of `def:block-paths`, in the
-Hilbert–Schmidt norm, for any closed `G ≤ U(N)`: if the plaquettes of the fine field with corners
-in the box `Δ(p')` of a coarse plaquette `p'` are at most `α`, `α L² ≤ c_*`, then
-`|M(U)(∂p') - 1| ≤ L² α + 2²⁷ N L⁴ α²`.  Its only hypotheses are these plaquette bounds (no
-current bound).  The constant `c_*` is the existential constant of that theorem, named here
-`CoreLean.WilsonLoop.regAvgConst`.  When moreover `√N · 4L² α ≤ r_G`, the loops of the four bonds
-of `p'` lie in the ball (`lem:average-domain`(i)), so that `blockAverage` agrees with the chart
-average there (`CoreLean.Config.blockAverage_eq_avgG_chart`); this gives
-`CoreLean.WilsonLoop.plaqDev_blockAverage_le`.
-
-## Departure from the Core: the smallness condition depends on `j`
-
-The Core bounds the averages of the order `i` of a field of `𝔘(α₀)` by
-`prop:regular-averages`(ii) (l.1112), with constants independent of the number of orders, using
-the bounds `|U(∂p) - 1| ≤ α₀ (a₀/a_i)²` on `Ω_i` (`def:regular-fields`(i), l.4615), and only at
-the bonds whose blocks of order `i` lie in `Ω_i` (e.g. the proof of `lem:landau-constraint`(ii),
-l.4929: "the points of `B¹(y)` lie in `Ω_{j-1}`, and so do the blocks of the order `j - 1`").
-The domain `fineAvgDomainOn W j` of this formalisation asks the first branch of `eq:average` at
-*every* bond of `T^{(i+1)}`, `i < j`, with both ends in `W`, including those near `∂W` where a
-field of `𝔘_W(a^v_0)` is only known to have plaquettes at most `a^v_0`.  There the iteration of
-(i) gives the bound `(2L²)^i a^v_0` on the plaquettes of `M^i(U)`, and the smallness condition is
-on `β = (2L²)^j a^v_0`: `β ≤ c_*`, `2²⁷ N β ≤ 1` and `√N · 2β ≤ r_G`.  It is explicit, but not
-uniform in `j`.  A uniform condition needs the domain restricted to the bonds the constraints of
-the layers actually read, together with the regularity on `Ω_i` and the formalised
-`prop:regular-averages`(ii) (`CoreLean.BlockPaths.regular_averages_ii_G`); this is not done.
+* `CoreLean.WilsonLoop.regAvgConst`: the constant `c_*` of `prop:regular-averages`(i).
+* `CoreLean.WilsonLoop.regAvgSmallConst`: the constant `c₂ = min {α_M, c_*/2, 1/(4C₀)}` of
+  `prop:regular-averages`, with `α_M = r_G/(8√N L²)` and `C₀ = 2²⁷ N`.
 
 ## Main results
 
 * `CoreLean.WilsonLoop.plaqDev_blockAverage_le`: `prop:regular-averages`(i) for `blockAverage`.
-* `CoreLean.WilsonLoop.plaqDev_fieldAverage_le`: the plaquettes of `M^i(V)`, `i < j`, with
-  corners in `W` are at most `(2L²)^i a`.
-* `CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn`: a field of `𝔘_W(a)`, continued by any
-  background, lies in `fineAvgDomainOn W j`.
-* `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`: `hO` for the problem of a cube.
-* `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`: the identification of the plaquette
-  test with the `f_□` of the Core with no hypothesis on the domain.
+* `CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le`: (i) on `T^{(i)}`, for the plaquettes of
+  `M^{i+1}(V)` with corners in a union of cells.
+* `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`,
+  `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_cells`: `prop:regular-averages`(ii):
+  if the plaquettes of `V` with corners in a union `W` of cells of `T^{(j)}` are at most
+  `α (a₀/a_n)²`, `α ≤ c₂`, `n ≤ j`, then those of `M^n(V)` with corners in `W` are at most
+  `α + 2C₀α² ≤ 2α`.
+* `CoreLean.WilsonLoop.extend_mem_layerAvgDomain`: a field of `𝔘_W(a)`, `a ≤ c₂`, continued by
+  any background, lies in `layerAvgDomain D W`, for a sequence with `2L ≤ RM` and no domain
+  above the order `j` of `W`.
+* `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`,
+  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`: `hO` for the problem of a cube, and
+  the identification of the plaquette test with the `f_□` of the Core with no hypothesis on the
+  domain, for `a^v_0 ≤ c₂`, uniformly in `j`.
+
+## Implementation notes
+
+* **The bridge to `CoreLean`.**  `CoreLean.BlockPaths.regular_averages_i_G` proves
+  `prop:regular-averages`(i) for the *chart* average `CoreLean.RegularAverages.avgB` with the
+  family `𝐆` of `def:block-paths`, in the Hilbert–Schmidt norm, for any closed `G ≤ U(N)`, with an
+  unspecified positive constant depending on `G` only, named here `regAvgConst`; it plays the
+  role of the Core's `c_*` (`= r_G/(2¹⁴√N)` in the Core's proof), but is not that value.
+  Only the outer bound `L²α + C₀L⁴α²` of `eq:averaged-plaquette` is carried here; the middle
+  bound by the mean of the fine plaquettes (the first conjunct of `regular_averages_i_G`) is
+  dropped.  When
+  `√N · 4L² α ≤ r_G` the loops of the four bonds of the plaquette lie in the ball
+  (`lem:average-domain`(i)), so that `blockAverage` agrees with the chart average there
+  (`CoreLean.Config.blockAverage_eq_avgG_chart`).
+* **(ii) is proved here, not taken from `CoreLean.BlockPaths.regular_averages_ii_G`.**  That
+  theorem iterates the chart average on a family of lattices in its own coordinates (`img`,
+  `InR`, `PlaqR`), with the averages of the levels as hypotheses; the bridge to `fieldAverage` on
+  the cells of `Scales` would be longer than the induction of the Core's proof, which is
+  `plaqDev_fieldAverage_le_of_le_pow` on top of the step (i).
+* **(ii) for fields of the fine lattice.**  The Core states (ii) for a field on any `T^{(i)}`;
+  `CoreLean.WilsonLoop.fieldAverage` averages fields of the fine lattice, and (ii) is proved for
+  `i = 0`, which is the case the domain of the averages needs.
+* **The blocks of a bond of a layer** lie in `Ω_{i-1}` when `RM ≥ 2L` (`lem:layer-bonds`(ii),
+  `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`).  For the minimal sequences of a
+  cube, `R = 27` and the Core's `M_c ≥ L`.
 -/
 
 open Matrix
@@ -84,10 +94,11 @@ section Constant
 
 variable (G) [CompactSpace G.carrier] [NeZero N]
 
-/-- The constant `c_*` of `prop:regular-averages`(i) (Core, l.1112; `c_* = r_G/(2¹⁴√N)` in the
-proof, l.1119) for the family of paths of `def:block-paths`, as provided by
-`CoreLean.BlockPaths.regular_averages_i_G`: the bound `eq:averaged-plaquette` holds when the
-plaquettes of the fine field in the four blocks are at most `α` with `α L² ≤ c_*`. -/
+/-- A constant in the role of `c_*` of `prop:regular-averages`(i), for the family of paths of
+`def:block-paths`: the unspecified positive witness of `CoreLean.BlockPaths.regular_averages_i_G`,
+which depends on `G` only.  The bound `eq:averaged-plaquette` holds when the plaquettes of the
+fine field in the four blocks are at most `α` with `α L² ≤ regAvgConst G`.  The Core's proof
+takes `c_* = r_G/(2¹⁴√N)`; this constant is not that value. -/
 def regAvgConst : ℝ :=
   (regular_averages_i_G G G.isClosed_mats (Nat.one_le_iff_ne_zero.2 (NeZero.ne N))).choose
 
@@ -117,7 +128,7 @@ variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
 
 /-- At a bond whose two blocks lie in a set on which the plaquettes of the fine field are at most
 `α`, with `√N · 4L² α ≤ r_G`, the average is the chart average of `CoreLean.RegularAverages`
-for the family `𝐆` of `def:block-paths` (`lem:average-domain`(i), l.1054, and
+for the family `𝐆` of `def:block-paths` (`lem:average-domain`(i), and
 `CoreLean.Config.blockAverage_eq_avgG_chart`). -/
 theorem blockAverage_eq_avgB {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
     (X : GField G ((2 * h + 1) * n)) {R : Set (Site ((2 * h + 1) * n))} {α : ℝ} (hα : 0 ≤ α)
@@ -135,11 +146,14 @@ theorem blockAverage_eq_avgB {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
   rw [coe_blockAverage_apply, Config.blockAverage_eq_avgG_chart hr _ hX κ y hloops, hh]
   rfl
 
-/-- **`prop:regular-averages`(i) for the average `blockAverage`** (Core, l.1112,
-`eq:averaged-plaquette`): for an odd `L`, if the plaquettes of a gauge field `X` of the fine
-lattice with corners in the box `Δ(p')` of the plaquette `p' = p_{μν}(y)` of the coarse lattice
-(the union of the blocks of its four corners) are at most `α` in the Hilbert–Schmidt norm, with
-`α L² ≤ c_*` and `√N · 4L² α ≤ r_G`, then `|M(X)(∂p') - 1| ≤ L² α + 2²⁷ N L⁴ α²`. -/
+/-- **`prop:regular-averages`(i) for the average `blockAverage`** (Core,
+`eq:averaged-plaquette`, its outer bound): for an odd `L`, if the plaquettes of a gauge field `X`
+of the fine lattice with corners in the box `Δ(p')` of the plaquette `p' = p_{μν}(y)` of the
+coarse lattice (the union of the blocks of its four corners) are at most `α` in the
+Hilbert–Schmidt norm, with `α L² ≤ c_*` (`c_* = regAvgConst G`) and `√N · 4L² α ≤ r_G`, then
+`|M(X)(∂p') - 1| ≤ L² α + 2²⁷ N L⁴ α²`.  The middle bound of `eq:averaged-plaquette`, by
+`L⁻⁴` times the sum of the fine plaquettes in the translates of `p'` plus `C₀L⁴α²`, is the first
+conjunct of `CoreLean.BlockPaths.regular_averages_i_G` and is not carried here. -/
 theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)] (hL : Odd L)
     (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) {α : ℝ} (hα : 0 ≤ α)
     (hc : α * (L : ℝ) ^ 2 ≤ regAvgConst G)
@@ -284,37 +298,31 @@ theorem plaqDev_fieldAverage_zero_le {W : Finset (Site S.size)} {V : GField G S.
 
 variable [NeZero N]
 
-theorem one_le_two_mul_L_sq : (1 : ℝ) ≤ 2 * (S.L : ℝ) ^ 2 := by
-  have : (1 : ℝ) ≤ S.L := by exact_mod_cast (by have := S.three_le_L; omega : 1 ≤ S.L)
-  nlinarith
-
-/-- **The step from the order `i` to the order `i + 1`** (`prop:regular-averages`(i), l.1112,
-on `T^{(i)}`): let `W` be a union of cells of `T^{(j)}` and `i + 1 ≤ j`.  If the plaquettes of
-`M^i(V)` whose corners are centres in `W` are at most `α ≥ 0`, with `α L² ≤ c_*`,
-`2²⁷ N L² α ≤ 1` and `√N · 4L² α ≤ r_G`, then the plaquettes of `M^{i+1}(V)` whose corners are
-centres in `W` are at most `2L² α`. -/
+/-- **The step from the order `i` to the order `i + 1`** (`prop:regular-averages`(i) on
+`T^{(i)}`, the outer bound of `eq:averaged-plaquette` only): let `W` be a union of cells of
+`T^{(j)}` and `i + 1 ≤ j`.  If the plaquettes of `M^i(V)` whose corners are centres in `W` are
+at most `α ≥ 0`, with `α L² ≤ c_*` and `√N · 4L² α ≤ r_G`, then the plaquettes of `M^{i+1}(V)`
+whose corners are centres in `W` are at most `L² α + C₀ L⁴ α²`, `C₀ = 2²⁷ N`. -/
 theorem plaqDev_fieldAverage_succ_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
     (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j) {V : GField G S.size} {α : ℝ}
     (hα : 0 ≤ α) (hc : α * (S.L : ℝ) ^ 2 ≤ regAvgConst G)
-    (hC : 2 ^ 27 * N * (S.L : ℝ) ^ 2 * α ≤ 1)
     (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r)
     (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
       DomainSeq.plaqCornerSites i (by omega) p ⊆ W →
         (plaqDev (fieldAverage S hr i (by omega) V) p : ℝ) ≤ α)
     (p : Site (S.cellNum (i + 1)) × Fin 4 × Fin 4)
     (hp : DomainSeq.plaqCornerSites (i + 1) (by omega) p ⊆ W) :
-    (plaqDev (fieldAverage S hr (i + 1) (by omega) V) p : ℝ) ≤ 2 * (S.L : ℝ) ^ 2 * α := by
+    (plaqDev (fieldAverage S hr (i + 1) (by omega) V) p : ℝ) ≤
+      (S.L : ℝ) ^ 2 * α + 2 ^ 27 * N * (S.L : ℝ) ^ 4 * α ^ 2 := by
   obtain ⟨y, μ, ν⟩ := p
   have hik : i + 1 ≤ S.k := by omega
   have hn := S.two_mul_L_add_two_le hik
   have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
-  have hL0 : (0 : ℝ) ≤ (S.L : ℝ) ^ 2 * α := by positivity
   rcases eq_or_ne μ ν with rfl | hμν
   · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, hs_zero']
     positivity
   rw [fieldAverage_succ]
-  refine (plaqDev_blockAverage_le hr S.odd_L hn _ hα hc hsmall y μ ν
-    fun μ' ν' z hz ↦ ?_).trans (by nlinarith [mul_le_mul_of_nonneg_right hC hL0])
+  refine plaqDev_blockAverage_le hr S.odd_L hn _ hα hc hsmall y μ ν fun μ' ν' z hz ↦ ?_
   have hc' : ∀ w, w ∈ boxR (scaleSite S.L y) (loD (S.L / 2)) (hiD (S.L / 2) μ ν) →
       (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W :=
     fun w hw ↦ S.centre_mem_of_mem_boxR hj hW hij hμν hp hw
@@ -334,73 +342,223 @@ theorem plaqDev_fieldAverage_succ_le {W : Finset (Site S.size)} {j : ℕ} (hj : 
     rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
     rfl
 
-/-- **The plaquettes of the averages of the orders `i < j`** (`prop:regular-averages`(i) iterated,
-l.1112): let `W` be a union of cells of `T^{(j)}`, and let the plaquettes of a fine field `V`
-with corners in `W` be at most `a ≥ 0`.  If `β = (2L²)^j a` satisfies `β ≤ c_*`,
-`2²⁷ N β ≤ 1` and `√N · 2β ≤ r_G`, then for every `i < j` the plaquettes of `M^i(V)` whose
-corners are centres in `W` are at most `(2L²)^i a`.
-
-This is the bound in the units of the coarser lattice of the Core; the smallness condition
-depends on `j`, since the field is only assumed to have small plaquettes at the scale `0`
-(see the module docstring). -/
-theorem plaqDev_fieldAverage_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
-    (hW : (S.cells j hj).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
-    (hc : (2 * (S.L : ℝ) ^ 2) ^ j * a ≤ regAvgConst G)
-    (hC : 2 ^ 27 * N * ((2 * (S.L : ℝ) ^ 2) ^ j * a) ≤ 1)
-    (hsmall : Real.sqrt N * (2 * ((2 * (S.L : ℝ) ^ 2) ^ j * a)) ≤ r)
-    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W → (plaqDev V (x, ν, ρ) : ℝ) ≤ a) :
-    ∀ i (hi : i < j) (p : Site (S.cellNum i) × Fin 4 × Fin 4),
-      DomainSeq.plaqCornerSites i (by omega) p ⊆ W →
-        (plaqDev (fieldAverage S hr i (by omega) V) p : ℝ) ≤ (2 * (S.L : ℝ) ^ 2) ^ i * a
-  | 0, _ => fun p hp ↦ by
-    rw [pow_zero, one_mul]
-    exact plaqDev_fieldAverage_zero_le S hr hV p hp
-  | i + 1, hi => fun p hp ↦ by
-    have ih := plaqDev_fieldAverage_le hj hW ha hc hC hsmall hV i (by omega)
-    have hK := one_le_two_mul_L_sq S
-    have hKa : (2 * (S.L : ℝ) ^ 2) ^ (i + 1) * a ≤ (2 * (S.L : ℝ) ^ 2) ^ j * a :=
-      mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hK (by omega)) ha
-    have h0 : 0 ≤ (2 * (S.L : ℝ) ^ 2) ^ (i + 1) * a := by positivity
-    have e : (S.L : ℝ) ^ 2 * ((2 * (S.L : ℝ) ^ 2) ^ i * a) =
-        (2 * (S.L : ℝ) ^ 2) ^ (i + 1) * a / 2 := by
-      rw [pow_succ]
-      ring
-    have hα : 0 ≤ (2 * (S.L : ℝ) ^ 2) ^ i * a := by positivity
-    have h := plaqDev_fieldAverage_succ_le S hr hj hW (by omega : i + 1 ≤ j) hα
-      (by rw [mul_comm, e]; linarith) (by rw [mul_assoc, e]; nlinarith)
-      (by rw [mul_assoc, e]; nlinarith [Real.sqrt_nonneg (N : ℝ)]) ih p hp
-    rw [pow_succ]
-    linarith
-
-/-- **`hO` at every order** (`lem:average-domain`(i), l.1054, with `prop:regular-averages`(i)):
-let `W` be a union of cells of `T^{(j)}`.  A field `U ∈ 𝔘_W(a)`, continued off `W` by any
-background, lies in the domain `fineAvgDomainOn W j` of the averages of the orders `i ≤ j` at
-the bonds with both ends in `W`, if `β = (2L²)^j a` satisfies `β ≤ c_*`, `2²⁷ N β ≤ 1` and
-`√N · 2β ≤ r_G`.  Only the plaquette bounds of `def:regular-fields`(i) at the order `0` are
-used: the current bounds and the bounds on `Ω_i`, `i ≥ 1`, are not. -/
-theorem extend_mem_fineAvgDomainOn {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
-    {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W)
-    (hG : G.LieInput) {a : ℝ} (ha : 0 ≤ a)
-    (hc : (2 * (S.L : ℝ) ^ 2) ^ j * a ≤ regAvgConst G)
-    (hC : 2 ^ 27 * N * ((2 * (S.L : ℝ) ^ 2) ^ j * a) ≤ 1)
-    (hsmall : Real.sqrt N * (2 * ((2 * (S.L : ℝ) ^ 2) ^ j * a)) ≤ r)
-    {U : SupportField G W} (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
-    U.extend B ∈ fineAvgDomainOn S hr W j hj := by
-  have hK := one_le_two_mul_L_sq S
-  refine mem_fineAvgDomainOn_of_plaqDev_le S hr hj hW
-    (α := fun i ↦ (2 * (S.L : ℝ) ^ 2) ^ i * a) (fun i _ ↦ by positivity) (fun i hi ↦ ?_)
-    (plaqDev_fieldAverage_le S hr hj hW ha hc hC hsmall
-      fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG ha hU B hx)
-  have hKa : (2 * (S.L : ℝ) ^ 2) ^ (i + 1) * a ≤ (2 * (S.L : ℝ) ^ 2) ^ j * a :=
-    mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hK (by omega)) ha
-  have e : 4 * (S.L : ℝ) ^ 2 * ((2 * (S.L : ℝ) ^ 2) ^ i * a) =
-      2 * ((2 * (S.L : ℝ) ^ 2) ^ (i + 1) * a) := by
-    rw [pow_succ]
-    ring
-  simp only [e]
-  exact (mul_le_mul_of_nonneg_left (by linarith) (Real.sqrt_nonneg _)).trans hsmall
-
 end Orders
+
+/-! ### `prop:regular-averages`(ii) -/
+
+section Iterated
+
+variable (G) [NeZero N]
+
+/-- The constant `c₂` of `prop:regular-averages` (Core; `c₂ = min {α_M, c_*/2, 1/(4C₀)}` in the
+proof), with `α_M = r_G/(8√N L²)` of `lem:average-domain`, the constant `c_* = regAvgConst G` of
+`prop:regular-averages`(i), and `C₀ = 2²⁷ N`.  It depends on `L`, `G` and `r_G` only. -/
+def regAvgSmallConst [CompactSpace G.carrier] (r : ℝ) (L : ℕ) : ℝ :=
+  min (r / (8 * Real.sqrt N * (L : ℝ) ^ 2)) (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
+
+variable [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+
+theorem regAvgSmallConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < regAvgSmallConst G r L := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  exact lt_min (div_pos hr (by positivity))
+    (lt_min (half_pos (regAvgConst_pos G)) (by positivity))
+
+/-- `c₂ ≤ α_M`: `√N · 8L² c₂ ≤ r_G`. -/
+theorem sqrt_mul_regAvgSmallConst_le (hL : 0 < L) :
+    Real.sqrt N * (8 * (L : ℝ) ^ 2 * regAvgSmallConst G r L) ≤ r := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast (NeZero.pos N))
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  have h := min_le_left (r / (8 * Real.sqrt N * (L : ℝ) ^ 2))
+    (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
+  rw [← regAvgSmallConst, le_div_iff₀ (by positivity)] at h
+  linarith
+
+/-- `c₂ ≤ c_*/2`. -/
+theorem two_mul_regAvgSmallConst_le : 2 * regAvgSmallConst G r L ≤ regAvgConst G := by
+  have h : regAvgSmallConst G r L ≤ regAvgConst G / 2 := by
+    unfold regAvgSmallConst
+    exact (min_le_right _ _).trans (min_le_left _ _)
+  linarith
+
+/-- `c₂ ≤ 1/(4C₀)`. -/
+theorem mul_regAvgSmallConst_le_one : 4 * (2 ^ 27 * N) * regAvgSmallConst G r L ≤ 1 := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have h : regAvgSmallConst G r L ≤ 1 / (4 * (2 ^ 27 * N)) := by
+    unfold regAvgSmallConst
+    exact (min_le_right _ _).trans (min_le_right _ _)
+  rw [le_div_iff₀ (by positivity)] at h
+  linarith
+
+variable {G} (S : Scales) (hr : G.IsLogRadius r)
+
+/-- **The induction of `prop:regular-averages`(ii)** (Core, the proof of (ii)): let `W` be a union
+of cells of `T^{(j)}`, `n ≤ j`, and let the plaquettes of a fine field `V` with corners in `W` be
+at most `ε ≥ 0`, with `ε L^{2n} ≤ c₂`.  Then for every `m ≤ n` the plaquettes of `M^m(V)` whose
+corners are centres in `W` are at most `ε_m (1 + 2C₀ ε_m)`, `ε_m = ε L^{2m}`, `C₀ = 2²⁷ N`. -/
+theorem plaqDev_fieldAverage_le_of_le_pow {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size} {ε : ℝ}
+    (hε : 0 ≤ ε) (hεn : ε * ((S.L : ℝ) ^ 2) ^ n ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W → (plaqDev V (x, ν, ρ) : ℝ) ≤ ε) :
+    ∀ m (hm : m ≤ n) (p : Site (S.cellNum m) × Fin 4 × Fin 4),
+      DomainSeq.plaqCornerSites m (by omega) p ⊆ W →
+        (plaqDev (fieldAverage S hr m (by omega) V) p : ℝ) ≤
+          ε * ((S.L : ℝ) ^ 2) ^ m * (1 + 2 * (2 ^ 27 * N) * (ε * ((S.L : ℝ) ^ 2) ^ m))
+  | 0, _ => fun p hp ↦ (plaqDev_fieldAverage_zero_le S hr hV p hp).trans (by
+      have h0 : 0 ≤ 2 * (2 ^ 27 * (N : ℝ)) * ε := by positivity
+      rw [pow_zero, mul_one]
+      exact le_mul_of_one_le_right hε (by linarith))
+  | m + 1, hm => fun p hp ↦ by
+    have ih := plaqDev_fieldAverage_le_of_le_pow hj hW hn hε hεn hV m (by omega)
+    set t := (S.L : ℝ) ^ 2 with ht_def
+    set C₀ : ℝ := 2 ^ 27 * N with hC₀
+    set c₂ := regAvgSmallConst G r S.L
+    set e := ε * t ^ m with he_def
+    have hL3 : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+    have ht : 9 ≤ t := by nlinarith
+    have hC0 : 0 < C₀ := by
+      have : (1 : ℝ) ≤ N := by exact_mod_cast (NeZero.one_le : 1 ≤ N)
+      positivity
+    have he0 : 0 ≤ e := by positivity
+    have het : e * t ≤ c₂ := by
+      refine le_trans ?_ hεn
+      rw [he_def, mul_assoc, ← pow_succ]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by linarith) hm) hε
+    have hc₂ := mul_regAvgSmallConst_le_one G (r := r) (L := S.L)
+    have hCe0 : 0 ≤ C₀ * e := by positivity
+    have hu : C₀ * e ≤ 1 / 36 := by
+      have h1 : C₀ * (e * t) ≤ C₀ * c₂ := mul_le_mul_of_nonneg_left het hC0.le
+      nlinarith [mul_nonneg hCe0 (by linarith : (0 : ℝ) ≤ t - 9)]
+    set β := e * (1 + 2 * C₀ * e) with hβ_def
+    have hβ0 : 0 ≤ β := by positivity
+    have hβ : β ≤ 2 * e := by nlinarith [mul_le_mul_of_nonneg_left hu he0]
+    have hc0 : 0 ≤ c₂ := le_trans (by positivity) het
+    have hβt : β * t ≤ 2 * c₂ := by
+      nlinarith [mul_le_mul_of_nonneg_right hβ (by positivity : 0 ≤ t)]
+    have h4 : 4 * t * β ≤ 8 * t * c₂ := by
+      have h2 : c₂ ≤ t * c₂ := le_mul_of_one_le_left hc0 (by linarith)
+      nlinarith
+    have hstep := plaqDev_fieldAverage_succ_le S hr hj hW (by omega : m + 1 ≤ j) hβ0
+      (hβt.trans (two_mul_regAvgSmallConst_le G))
+      ((mul_le_mul_of_nonneg_left h4 (Real.sqrt_nonneg _)).trans
+        (sqrt_mul_regAvgSmallConst_le G S.L_pos))
+      ih p hp
+    refine hstep.trans ?_
+    have e1 : (S.L : ℝ) ^ 2 * β + 2 ^ 27 * N * (S.L : ℝ) ^ 4 * β ^ 2 =
+        e * t + C₀ * e ^ 2 * t * (2 + t * (1 + 2 * (C₀ * e)) ^ 2) := by
+      rw [hβ_def, hC₀, ht_def]
+      ring
+    have e2 : ε * t ^ (m + 1) = e * t := by rw [he_def, pow_succ, mul_assoc]
+    rw [e1, e2]
+    have hsq : (1 + 2 * (C₀ * e)) ^ 2 ≤ 6 / 5 := by nlinarith
+    have key : 2 + t * (1 + 2 * (C₀ * e)) ^ 2 ≤ 2 * t := by
+      nlinarith [mul_le_mul_of_nonneg_left hsq (by positivity : (0 : ℝ) ≤ t)]
+    have h0 : 0 ≤ C₀ * e ^ 2 * t := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left key h0]
+
+/-- **`prop:regular-averages`(ii)** (Core) for the averages of the fine lattice, on a union of
+cells: let `W` be a union of cells of `T^{(j)}` and `n ≤ j`.  If the plaquettes of a fine field
+`V` with corners in `W` are at most `α (a₀/a_n)²` with `0 ≤ α ≤ c₂`, then the plaquettes of
+`M^n(V)` whose corners are centres in `W` are at most `α + 2C₀ α²`, `C₀ = 2²⁷ N`.
+
+The Core's hypothesis concerns the plaquettes with corners in the blocks of order `n` of the four
+corners of the plaquette `p'` of `T^{(n)}`; these blocks form a union of cells of `T^{(n)}`, and
+the statement for this union (`j = n`) is the Core's.  The Core states (ii) for a field on any
+`T^{(i)}`, `i ≤ n`; here `i = 0`, the fields of the fine lattice. -/
+theorem plaqDev_fieldAverage_le_of_cells {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size} {α : ℝ}
+    (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2)
+    (p : Site (S.cellNum n) × Fin 4 × Fin 4)
+    (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ W) :
+    (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ α + 2 * (2 ^ 27 * N) * α ^ 2 := by
+  have e : α * (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = α := by
+    rw [mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have h := plaqDev_fieldAverage_le_of_le_pow S hr hj hW hn (by positivity) (e.trans_le hc) hV n
+    le_rfl p hp
+  rw [e] at h
+  linarith
+
+/-- **`prop:regular-averages`(ii), the bound `2α`**: under the hypotheses of
+`CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`, the plaquettes of `M^n(V)` whose corners
+are centres in `W` are at most `2α`. -/
+theorem plaqDev_fieldAverage_le_two_mul_of_cells {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size}
+    {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2)
+    (p : Site (S.cellNum n) × Fin 4 × Fin 4)
+    (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ W) :
+    (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ 2 * α := by
+  have h := plaqDev_fieldAverage_le_of_cells S hr hj hW hn hα hc hV p hp
+  have hC : 0 ≤ (2 : ℝ) ^ 27 * N := by positivity
+  have h1 : 2 * (2 ^ 27 * N) * α ≤ 1 := by
+    nlinarith [mul_le_mul_of_nonneg_left hc hC, mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
+  nlinarith [mul_le_mul_of_nonneg_left h1 hα]
+
+end Iterated
+
+/-! ### The domain of the averages read by the constraints -/
+
+section Domain
+
+variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
+
+/-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the
+remark after `def:average`, with `lem:average-domain`(i), `prop:regular-averages`(ii) and
+`def:regular-fields`(i)): let `D` be a sequence of domains with `2L ≤ R M`, `W` a union of cells
+of `T^{(j)}`, and `Ω_{j+1} = ∅`.  A field `U ∈ 𝔘_W(a)` with `0 ≤ a ≤ c₂`, continued off `W` by
+any background, lies in `layerAvgDomain D W`: for every bond `c` of a layer `Γ_i` with both ends
+in `W`, the averages of the orders `l + 1 ≤ i` take the first branch of `eq:average` on the
+blocks `B^i(c₋) ∪ B^i(c₊)`.
+
+The condition on `a` does not depend on `j`.  These blocks lie in `W ∩ Ω_{i-1}`
+(`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`), where the plaquettes of `U` are at
+most `a (a₀/a_{i-1})²`; by `prop:regular-averages`(ii) the plaquettes of `M^l(U)`, `l < i`, there
+are at most `2a`, and `√N · 4L² · 2a ≤ r_G` puts the loops of the averages of order `l + 1` in the
+ball (`lem:average-domain`(i)). -/
+theorem extend_mem_layerAvgDomain {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) {a : ℝ}
+    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) {U : SupportField G W}
+    (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
+    U.extend B ∈ layerAvgDomain hr D W := by
+  intro i hi b hb hb1 hb2
+  have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
+  have hX := S.isUnion_bondCells hi b
+  have hXW : S.bondCells hi b ⊆ W :=
+    S.bondCells_subset hi (hW.of_dvd (Scales.grid_side_dvd _ _ hij)) hb1 hb2
+  have hXΩ : S.bondCells hi b ⊆ D.Ω (i - 1) := D.bondCells_subset_Ω_pred hRM hi hb
+  refine mem_fineAvgDomainOn_of_plaqDev_le S hr hi hX (α := fun _ ↦ 2 * a)
+    (fun _ _ ↦ by positivity) (fun _ _ ↦ ?_) fun l hl p hp ↦ ?_
+  · have h8 := sqrt_mul_regAvgSmallConst_le G (r := r) S.L_pos
+    have hN := Real.sqrt_nonneg (N : ℝ)
+    have hL : 0 ≤ (S.L : ℝ) ^ 2 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc hL) hN]
+  set ε := a * (S.spacing 0 / S.spacing (i - 1)) ^ 2 with hε_def
+  have hεn : ε * ((S.L : ℝ) ^ 2) ^ (i - 1) = a := by
+    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ S.bondCells hi b →
+      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ ε := fun x ν ρ hx ↦
+    plaqDev_extend_le_of_mem_regularFields S D hG ha hU B (by omega)
+      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
+  have h := plaqDev_fieldAverage_le_of_le_pow S hr hi hX (n := i - 1) (by omega)
+    (by positivity) (hεn.trans_le hc) hV l (by omega) p hp
+  have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
+    have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+    nlinarith
+  have hpow : ε * ((S.L : ℝ) ^ 2) ^ l ≤ a := by
+    rw [← hεn]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 (by omega)) (by positivity)
+  have hC : 0 ≤ (2 : ℝ) ^ 27 * N := by positivity
+  have hx1 : 2 * (2 ^ 27 * N) * (ε * ((S.L : ℝ) ^ 2) ^ l) ≤ 1 := by
+    nlinarith [mul_le_mul_of_nonneg_left (hpow.trans hc) hC,
+      mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
+  have h0 : 0 ≤ ε * ((S.L : ℝ) ^ 2) ^ l := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left hx1 h0]
+
+end Domain
 
 /-! ### The hypothesis `hO` for the problem of a cube -/
 
@@ -410,36 +568,33 @@ variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : G.IsLogRadius r) (C
   {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k} {c : (C.s j hj).Idx}
   {hG : G.LieInput} {a₀v : ℝ}
 
-/-- **`hO`**: if `β = (2L²)^j a^v_0` satisfies `β ≤ c_*`, `2²⁷ N β ≤ 1` and `√N · 2β ≤ r_G`, the
-constraint set `𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of a cube of `𝗌_j` lies in the domain `𝒪_W` of the
-averages it reads (`lem:average-domain`(i), l.1054, with `prop:regular-averages`(i)). -/
-theorem cubeConstraintSet_subset_avgDomainOn (ha : 0 ≤ a₀v)
-    (hc : (2 * (C.L : ℝ) ^ 2) ^ j * a₀v ≤ regAvgConst G)
-    (hC : 2 ^ 27 * N * ((2 * (C.L : ℝ) ^ 2) ^ j * a₀v) ≤ 1)
-    (hsmall : Real.sqrt N * (2 * ((2 * (C.L : ℝ) ^ 2) ^ j * a₀v)) ≤ r)
-    (V : GField G (C.cellNum j)) :
+/-- **`hO`** (Core, the remark after `def:average`, with `lem:average-domain`(i) and
+`prop:regular-averages`(ii)): if `0 ≤ a^v_0 ≤ c₂` and `2L ≤ 27 M_c`, the constraint set
+`𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of a cube of `𝗌_j` lies in the domain `𝒪_W` of the averages it reads,
+for every `j`.  The condition `2L ≤ 27 M_c` holds for the Core's `M_c ≥ L R₂ M₁ ≥ L`
+(`eq:layer-condition`); here `M_c = L^{eMc}` is a parameter. -/
+theorem cubeConstraintSet_subset_avgDomainOn (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (ha : 0 ≤ a₀v)
+    (hc : a₀v ≤ regAvgSmallConst G r C.L) (V : GField G (C.cellNum j)) :
     cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V) :=
-  fun _ hU ↦ extend_mem_fineAvgDomainOn C.toScales hr _ hj (isUnion_cubeSupport C j hj c 4) hG
-    ha hc hC hsmall hU.1 _
+      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+        (cubeData C hr j hj V) :=
+  fun _ hU ↦ extend_mem_layerAvgDomain C.toScales hr _ hM hj (isUnion_cubeSupport C j hj c 4)
+    (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hG ha hc hU.1 _
 
 /-- **Identification with the test of the Core with no hypothesis on the domain**: under
-`MinimalOrbit`, regular data, and the smallness of `β = (2L²)^j a^v_0` of
-`CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`, `f_□(V_j) = φ(U)` for every minimal
-field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`). -/
+`MinimalOrbit`, regular data, `0 ≤ a^v_0 ≤ c₂` and `2L ≤ 27 M_c`, `f_□(V_j) = φ(U)` for every
+minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).  The condition on `a^v_0` is
+uniform in the scale `j`, as in the Core. -/
 theorem cubeTest_eq_of_isMinimal_of_small {a₁v : ℝ} {β : Type*} [Zero β]
     {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    (ha : 0 ≤ a₀v) (hc : (2 * (C.L : ℝ) ^ 2) ^ j * a₀v ≤ regAvgConst G)
-    (hC : 2 ^ 27 * N * ((2 * (C.L : ℝ) ^ 2) ^ j * a₀v) ≤ 1)
-    (hsmall : Real.sqrt N * (2 * ((2 * (C.L : ℝ) ^ 2) ^ j * a₀v)) ≤ r)
+    (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r C.L)
     {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_isMinimal H hreg
-    (cubeConstraintSet_subset_avgDomainOn hr C ha hc hC hsmall V) hU
+  cubeTest_eq_of_isMinimal H hreg (cubeConstraintSet_subset_avgDomainOn hr C hM ha hc V) hU
 
 end Cube
 

@@ -40,6 +40,7 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.Scales.bondCells`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond of `T^{(i)}`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds`: the positive bonds of the layer `Γ_j`.
 * `CoreLean.WilsonLoop.DomainSeq.layerPlaquettes`: the positive plaquettes of the data of `Γ_j`.
 * `CoreLean.WilsonLoop.CubeGrid.deep`: the cubes of a grid which lie in a set at a given distance
@@ -50,6 +51,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 
 ## Main results
 
+* `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`: if `2L ≤ RM`, the blocks of a bond of
+  the layer `Γ_i` lie in `Ω_{i-1}` (the proof of `prop:sf-vector`).
 * `CoreLean.WilsonLoop.minimalSeq_Ω_one`, `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one`: `Ω₁(X)`
   lies in `X`, at the distance `M₁` from its complement.
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_siteDist_le_one`: a fine site within the distance
@@ -72,6 +75,13 @@ open Finset
 namespace CoreLean
 
 namespace WilsonLoop
+
+open Blocks in
+/-- A coordinate of a unit vector has the circular absolute value at most `1`. -/
+theorem cd_unit_apply_le (n : ℕ) [NeZero n] (μ σ : Fin 4) : cd (unit n μ σ) ≤ 1 := by
+  rcases eq_or_ne σ μ with rfl | h
+  · simpa [unit] using Cubes.cd_one_le (m := n)
+  · simp [unit, Pi.single_eq_of_ne h, cd_zero]
 
 /-! ### The lattices `T^{(j)}` -/
 
@@ -108,7 +118,73 @@ theorem L_pow_mul_cellNum {j : ℕ} (hj : j ≤ S.mT + S.k) :
   congr 2
   omega
 
+/-- The blocks `B^i(c₋) ∪ B^i(c₊)` of order `i` of the two ends of the bond `c = (μ, y)` of
+`T^{(i)}`, as a set of fine sites: the cells of `y` and of `y + e_μ` (the set `B^i(c)` of the
+Core, `lem:layer-bonds`).  By the locality of the average (Core, `lem:average`(ii)), `M^i(U)(c)`
+depends on `U` only on the bonds with both ends in this set.  Upstream counterparts:
+`CoreLean.SFBounds.Xc` (`SFComponentsFine.lean`, on the lattice `Blocks.DomSeq`) and
+`CoreLean.Lattices.SeqDom.blocks` (`LayerBonds2.lean`, in the continuum model). -/
+def bondCells {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) : Finset (Site S.size) :=
+  (S.cells i hi).unionSites {(b.2 : (S.cells i hi).Idx), b.2 + unit (S.cellNum i) b.1}
+
+variable {S}
+
+theorem mem_bondCells {i : ℕ} {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
+    {x : Site S.size} :
+    x ∈ S.bondCells hi b ↔ (S.cells i hi).cubeOf x = b.2 ∨
+      (S.cells i hi).cubeOf x = b.2 + unit (S.cellNum i) b.1 := by
+  rw [bondCells, CubeGrid.mem_unionSites]
+  exact mem_insert.trans (or_congr_right mem_singleton)
+
+variable (S)
+
+/-- The blocks of a bond of `T^{(i)}` form a union of cells of `T^{(i)}`. -/
+theorem isUnion_bondCells {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) :
+    (S.cells i hi).IsUnion (S.bondCells hi b) :=
+  CubeGrid.isUnion_unionSites _
+
+theorem centre_mem_bondCells_left {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) :
+    (S.cells i hi).centre b.2 ∈ S.bondCells hi b :=
+  mem_bondCells.2 (Or.inl (CubeGrid.cubeOf_centre _))
+
+theorem centre_mem_bondCells_right {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) :
+    (S.cells i hi).centre (b.2 + unit _ b.1) ∈ S.bondCells hi b :=
+  mem_bondCells.2 (Or.inr (CubeGrid.cubeOf_centre _))
+
+/-- The blocks of a bond of `T^{(i)}` whose ends are centres in a union `W` of cells of `T^{(i)}`
+lie in `W`. -/
+theorem bondCells_subset {i : ℕ} (hi : i ≤ S.k) {W : Finset (Site S.size)}
+    (hW : (S.cells i hi).IsUnion W) {b : Fin 4 × Site (S.cellNum i)}
+    (hb1 : (S.cells i hi).centre b.2 ∈ W) (hb2 : (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W) :
+    S.bondCells hi b ⊆ W := by
+  intro x hx
+  rcases mem_bondCells.1 hx with h | h
+  · exact hW _ hb1 (CubeGrid.mem_sites.2
+      (h.trans (CubeGrid.cubeOf_centre (g := S.cells i hi) _).symm))
+  · exact hW _ hb2 (CubeGrid.mem_sites.2
+      (h.trans (CubeGrid.cubeOf_centre (g := S.cells i hi) _).symm))
+
+open Blocks in
+/-- A site in the blocks of a bond of `T^{(i)}` lies within the `ℓ^∞`-distance
+`(L^i - 1) / 2 + L^i` of the centre of either end. -/
+theorem siteDist_centre_le_of_mem_bondCells {i : ℕ} {hi : i ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum i)} {x : Site S.size} (hx : x ∈ S.bondCells hi b)
+    {y : Site (S.cellNum i)} (hy : y = b.2 ∨ y = b.2 + unit _ b.1) :
+    siteDist x ((S.cells i hi).centre y) ≤ (S.L ^ i - 1) / 2 + S.L ^ i := by
+  refine (CubeGrid.siteDist_centre_le (r := 1) fun σ ↦ ?_).trans_eq (by rw [mul_one]; rfl)
+  have key : ∀ u v : Site (S.cellNum i), (u = b.2 ∨ u = b.2 + unit _ b.1) →
+      (v = b.2 ∨ v = b.2 + unit _ b.1) → cd (u σ - v σ) ≤ 1 := by
+    rintro u v (rfl | rfl) (rfl | rfl)
+    · simp [cd_zero]
+    · rw [Pi.add_apply, sub_add_cancel_left, cd_neg]
+      exact cd_unit_apply_le _ _ _
+    · rw [Pi.add_apply, add_sub_cancel_left]
+      exact cd_unit_apply_le _ _ _
+    · simp [cd_zero]
+  exact key _ _ (mem_bondCells.1 hx) hy
+
 end Scales
+
 
 /-! ### Bonds and plaquettes of the layers -/
 
@@ -157,6 +233,36 @@ theorem mem_layerBonds_zero {b : Fin 4 × Site (S.cellNum 0)} :
       (S.cells 0 (Nat.zero_le _)).centre b.2 ∉ D.Ω 1 ∧
         (S.cells 0 (Nat.zero_le _)).centre (b.2 + unit _ b.1) ∉ D.Ω 1 := by
   simp [mem_layerBonds, D.Ω_zero]
+
+/-- **The blocks of a bond of a layer lie in the next finer domain** (Core, `lem:layer-bonds`(ii),
+for a sequence of domains with `RM ≥ 2L`): the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond `c` of the
+layer `Γ_i` lie in `Ω_{i-1}` (with `Ω_{-1} = Ω₀ = 𝕋`).  An end of `c` lies in `Ω_i`, and the
+blocks are within the distance `3L^i/2` of it, less than the distance `R M a_{i-1}` of `Ω_i` from
+the complement of `Ω_{i-1}` (`eq:separation`; this is `lem:layer-bonds`(i)).  Upstream
+counterparts: `CoreLean.Lattices.SeqDom.layer_bonds_ii` and `layer_bonds_i` (`LayerBonds2.lean`,
+`LayerBonds.lean`, in the continuum model), and `CoreLean.SFBounds.Xc_scale` and
+`CoreLean.SFIMSBounds.box_scale_low` (on the lattice `Blocks.DomSeq`). -/
+theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
+    S.bondCells hi b ⊆ D.Ω (i - 1) := by
+  intro x hx
+  obtain _ | m := i
+  · rw [D.Ω_zero]; exact mem_univ x
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · rw [Nat.add_sub_cancel, D.Ω_zero]; exact mem_univ x
+  rw [Nat.add_sub_cancel]
+  by_contra hxΩ
+  obtain ⟨y, hy, hyΩ⟩ : ∃ y : Site (S.cellNum (m + 1)), (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+      (S.cells (m + 1) hi).centre y ∈ D.Ω (m + 1) := by
+    rcases (D.mem_layerBonds.1 hb).1 with h | h
+    · exact ⟨_, Or.inl rfl, h⟩
+    · exact ⟨_, Or.inr rfl, h⟩
+  have hsep := D.sep m hm (by omega) x (mem_compl.2 hxΩ) _ hyΩ
+  have hdist := S.siteDist_centre_le_of_mem_bondCells hx hy
+  have hLm : 2 * S.L ^ (m + 1) ≤ R * S.L ^ e * S.L ^ m := by
+    calc 2 * S.L ^ (m + 1) = 2 * S.L * S.L ^ m := by ring
+      _ ≤ R * S.L ^ e * S.L ^ m := Nat.mul_le_mul_right _ hRM
+  omega
 
 end DomainSeq
 

@@ -1632,34 +1632,10 @@ info: 'CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le' depends on axioms:
 #print axioms CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le
 
 /--
-info: 'CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one
-
-/--
-info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one
-
-/--
 info: 'CoreLean.WilsonLoop.plaqDev_blockAverage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.plaqDev_blockAverage_le
-
-/--
-info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le
-
-/--
-info: 'CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn
 
 /--
 info: 'CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1672,3 +1648,115 @@ info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondCells_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondCells_subset
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.spacing_zero_div_sq_mul_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.spacing_zero_div_sq_mul_pow
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_layerAvgDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.regAvgSmallConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.regAvgSmallConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_le_pow
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_cells' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_cells
+
+/--
+info: 'CoreLean.WilsonLoop.extend_mem_layerAvgDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.extend_mem_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_fieldAverage_bondCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_fieldAverage_bondCells
+
+/--
+info: 'CoreLean.WilsonLoop.straightExt_mem_layerAvgDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.straightExt_mem_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.fineAvgDomainOn_subset_layerAvgDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fineAvgDomainOn_subset_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.layerAvgDomain_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerAvgDomain_anti
+
+/--
+info: 'CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset

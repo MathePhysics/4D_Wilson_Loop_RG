@@ -36,26 +36,26 @@ minimisers form one gauge orbit, and in particular at the axial representative o
 ## Departures from the Core
 
 * **The domain `𝒪_W` of the averages read.**  The average is continuous only where the loops lie
-  in the ball of radius `r_G` (`def:average`, l.1036).  The fibre of `cubeGraph` over `V_j` is
-  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn W j`
-  (`CoreLean.WilsonLoop.fineAvgDomainOn`) asks the first branch of `eq:average` only for the
-  averages of the orders `i ≤ j` and only at the bonds of `T^{(i)}` with both ends in
-  `W = □^{∼4}`: exactly the averages which the constraints of the minimal sequence of order `j`
-  read, and those they depend on (the locality
-  of the average, `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`).  On `𝒪_W` these
-  averages are continuous, and the data `V_□` of the orders `i ≤ j` are continuous in `V_j`
-  everywhere (`CoreLean.WilsonLoop.continuous_cubeData_of_le`), which makes the graph closed.
-  There is no condition on `V_j`: the straight extension lies in `𝒪_W` for every `V_j`
-  (`CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn`).  (An earlier version asked the first
-  branch at every order `i ≤ k` and every bond, which fails for general `V_j` at the orders
-  above `j` and at the bonds across `∂W`, so that the test was `∞` on fields where the Core's
-  `f_□` is finite.)  The one remaining hypothesis of the identification is `hO`:
-  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ⊆ 𝒪_W`, the remark after `def:average` (l.1053) and
-  `lem:average-domain`(i) (l.1054); it is proved for `j ≤ 1` and small `a^v_0`
-  (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`), and for every `j` when
-  `(2L²)^j a^v_0` is small (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small` in
-  `CoreLean.WilsonLoop.Core.AveragePlaquettes`, by `prop:regular-averages`(i) iterated).  The
-  Core's condition is uniform in `j`; see that file for the departure.
+  in the ball of radius `r_G` (`def:average`).  The fibre of `cubeGraph` over `V_j` is
+  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn D W V_□`
+  (`CoreLean.WilsonLoop.layerAvgDomain`) asks the first branch of `eq:average` exactly for the
+  averages which the constraints of the minimal sequence `D` of order `j` read: for every bond `c`
+  of a layer `Γ_i` with both ends in `W = □^{∼4}`, the averages of the orders `l + 1 ≤ i` at the
+  bonds of `T^{(l+1)}` with both ends in the blocks `B^i(c₋) ∪ B^i(c₊)`, on which `M^i(U)(c)`
+  depends (the locality of the average, `lem:average`(ii),
+  `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`).  On `𝒪_W` these averages are
+  continuous, and the data `V_□` of the orders `i ≤ j` are continuous in `V_j` everywhere
+  (`CoreLean.WilsonLoop.continuous_cubeData_of_le`), which makes the graph closed.  There is no
+  condition on `V_j`: the straight extension lies in `𝒪_W` for every `V_j`
+  (`CoreLean.WilsonLoop.straightExt_mem_layerAvgDomain`).  (Earlier
+  versions asked the first branch at every order `i ≤ k` and every bond, which fails for general
+  `V_j`, and then at every bond of `T^{(i)}`, `i ≤ j`, with both ends in `W`, which near `∂W`
+  needs a smallness condition depending on `j`.)  The hypothesis `hO` of the identification,
+  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ⊆ 𝒪_W`, is the remark after `def:average` with
+  `lem:average-domain`(i) and `prop:regular-averages`(ii); it is proved for
+  `0 ≤ a^v_0 ≤ c₂`, a condition uniform in `j`, and `2L ≤ 27 M_c`, which the Core's `M_c` satisfies
+  (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small` in
+  `CoreLean.WilsonLoop.Core.AveragePlaquettes`).
 * **Regularity with a constant `ε₁ ≤ a^v_1`** is regularity with the constant `a^v_1`, since the
   condition of `def:regular-data` is monotone in the constant; the test uses the latter.
 * **The minimal configuration** of the Core is replaced by the supremum over all minimisers (no
@@ -240,30 +240,29 @@ theorem continuous_cubeData_background :
 
 /-- The graph of the problem of the cube `c` of `𝗌_j` (Core, `def:cube-minimiser`(ii)): the pairs
 of a gauge field `V_j` of `T^{(j)}` and of a field `U` on `W = □^{∼4}` in
-`𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn W j` asks the first branch of `eq:average`
-only for the averages of the orders `i ≤ j` and at the bonds with both ends in `W`, which are the
-averages the constraints read. -/
+`𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn D W V_□` asks the first branch of
+`eq:average` only for the averages which the constraints of the layers read
+(`CoreLean.WilsonLoop.layerAvgDomain`). -/
 def cubeGraph (α : ℝ) :
     Set (GField G (C.cellNum j) × SupportField G (cubeSupport C j hj c 4)) :=
   {p | p.2 ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α p.1 ∩
-    avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj p.1)}
+    avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+      (cubeData C hr j hj p.1)}
 
 /-- **The graph of the problem of a cube is closed.**  The constraints of the orders `i ≤ j` read
-the averages at bonds with both ends in `□^{∼4}`, which are continuous on `𝒪_W`
-(`CoreLean.WilsonLoop.continuousOn_fieldAverage_apply`), and the data of these orders are
+the averages at the bonds of the layers with both ends in `□^{∼4}`, which are continuous on `𝒪_W`
+(`CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`), and the data of these orders are
 continuous in `V_j` (`CoreLean.WilsonLoop.continuous_cubeData_of_le`); there are no constraints
 of the orders `i > j` (`CoreLean.WilsonLoop.cubeSeq_Ω_succ`). -/
 theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j hj c hG α) := by
   set W := cubeSupport C j hj c 4
   set D := cubeSeq C eMc M₁ heMc j hj c
-  have hW : (C.cells j hj).IsUnion W := isUnion_cubeSupport C j hj c 4
   set E : GField G (C.cellNum j) × SupportField G W → GField G C.size :=
     fun p ↦ p.2.extend (cubeData C hr j hj p.1).background with hE_def
   have hE : Continuous E := SupportField.continuous_extend_prod.comp
     (((continuous_cubeData_background C hr j hj).comp continuous_fst).prodMk continuous_snd)
-  set K := {p : GField G (C.cellNum j) × SupportField G W |
-    E p ∈ fineAvgDomainOn C.toScales hr W j hj}
-  have hK : IsClosed K := (isClosed_fineAvgDomainOn C.toScales hr hj hW).preimage hE
+  set K := {p : GField G (C.cellNum j) × SupportField G W | E p ∈ layerAvgDomain hr D W}
+  have hK : IsClosed K := (isClosed_layerAvgDomain hr D W).preimage hE
   have e : cubeGraph C hr eMc M₁ heMc j hj c hG α = (K ∩ {p | ∀ i (hi : i ≤ C.k),
       ∀ b ∈ D.layerBonds i hi, (C.cells i hi).centre b.2 ∈ W →
         (C.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
@@ -280,9 +279,9 @@ theorem isClosed_cubeGraph (α : ℝ) : IsClosed (cubeGraph C hr eMc M₁ heMc j
     isClosed_inter_iInter_of_inter hK fun b ↦ isClosed_inter_iInter_of_inter hK fun hb ↦
     isClosed_inter_iInter_of_inter hK fun hb1 ↦ isClosed_inter_iInter_of_inter hK fun hb2 ↦ ?_
   rcases Nat.lt_or_ge j i with hji | hij
-  · exact absurd hb (D.not_mem_layerBonds_of_lt (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hi hji b)
+  · exact absurd hb (D.notMem_layerBonds_of_lt (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hi hji b)
   refine isClosed_inter_setOf_eq hK ?_ ?_
-  · exact (continuousOn_fieldAverage_apply C.toScales hr hj hW hij b.1 b.2 hb1 hb2).comp
+  · exact (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
       hE.continuousOn fun p hp ↦ hp
   · exact ((continuous_apply b.2).comp ((continuous_apply b.1).comp
       ((continuous_cubeData_of_le C hr hj hij).comp continuous_fst))).continuousOn
@@ -293,7 +292,8 @@ variable {C hr eMc M₁ heMc j hj c hG}
 `𝔘_W(α) ∩ 𝔙_W(V_□)` of the Core. -/
 theorem mk_mem_cubeGraph_iff {α : ℝ} {V : GField G (C.cellNum j)}
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+        (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)} :
     (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α ↔
       U ∈ cubeConstraintSet C hr eMc M₁ heMc j hj c hG α V :=
@@ -418,7 +418,8 @@ every minimal field is a gauge transform of `U`, then `f_□(V_j) = φ(U)`. -/
 theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
     (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+        (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U)
@@ -453,7 +454,8 @@ theorem cubeTest_eq_of_isMinimal {β : Type*} [Zero β]
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
     {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V))
+      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+        (cubeData C hr j hj V))
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U) :
@@ -469,7 +471,8 @@ theorem exists_cubeTest_eq {β : Type*} [Zero β]
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
     {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V)) :
+      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
+        (cubeData C hr j hj V)) :
     ∃ U ∈ regularFields (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG (B₃ * a₁v),
       IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
         (cubeData C hr j hj V) U ∧

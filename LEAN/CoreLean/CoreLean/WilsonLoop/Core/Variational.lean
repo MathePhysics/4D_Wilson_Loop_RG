@@ -57,19 +57,23 @@ constraints of `𝔙_W(V)` read the averages `M^i(U)(c)` only at the bonds `c` o
 both ends in `W`, and only at the orders `i` of the layers.  By the **locality of the average**
 (`CoreLean.WilsonLoop.continuousOn_blockAverage_apply`; `def:block-paths`: the paths of a bond
 `c` run in the two blocks `B(c₋) ∪ B(c₊)`), `M^{i+1}(U)(c)` reads `M^i(U)` only on the bonds of
-the two blocks of `c`; if `W` is a union of cells of `T^{(j)}` and `i < j`, their ends are again
-centres in `W`.  So we use the set `𝒪_W = fineAvgDomainOn W j` of the fine fields at which the
-averages of the orders `i ≤ j` take the first branch of `eq:average` at the bonds of `T^{(i)}`
-with both ends in `W` (and nowhere else); it is closed and the averages read are continuous on it
-(`CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`).  The results on the support
-take `W` a union of cells of `T^{(j)}` and a sequence of domains with `Ω_{j+1} = ∅`, so that no
-constraint reads an order above `j`; for `j = k` the second condition always holds.
+the two blocks of `c`, and so `M^i(U)(c)` reads only the averages of the orders `l + 1 ≤ i` at
+the bonds of `T^{(l+1)}` with both ends in the blocks `B^i(c₋) ∪ B^i(c₊)` of order `i`
+(`CoreLean.WilsonLoop.Scales.bondCells`).  The set `fineAvgDomainOn X i` of the fine fields at
+which these averages take the first branch of `eq:average`, for a union `X` of cells of
+`T^{(i)}`, is closed, and the averages read are continuous on it
+(`CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`).  The domain
+`𝒪_W = layerAvgDomain D W` asks it on the blocks of every bond of a layer with both ends in `W`,
+and nowhere else; it is closed for every sequence and every `W`
+(`CoreLean.WilsonLoop.isClosed_layerAvgDomain`).
 
-In the Core every estimate concerns fields in `𝒪` (the remark after `def:average`, l.1053, and
-`lem:average-domain`); that `𝔘_W(α)` lies in `𝒪_W` for small `α` is proved for `j ≤ 1`
-(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`) and for every `j` when `(2L²)^j α` is
-small (`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn`); the existence theorem here takes the
-inclusion as a hypothesis.
+In the Core every estimate concerns fields in `𝒪` (the remark after `def:average`, and
+`lem:average-domain`).  That `𝔘_W(α)` lies in `𝒪_W` for `α ≤ c₂`, uniformly in the order, is
+`CoreLean.WilsonLoop.extend_mem_layerAvgDomain` (with `prop:regular-averages`(ii)), for a sequence
+with `RM ≥ 2L`, `W` a union of cells of `T^{(j)}` and `Ω_{j+1} = ∅`; the existence
+theorem here takes the inclusion as a hypothesis.  (An earlier `𝒪_W` asked the first branch at
+every bond of `T^{(i)}`, `i ≤ j`, with both ends in `W`; near `∂W`, where a field of `𝔘_W(α)` is
+only known to have plaquettes at most `α`, this needed a smallness condition depending on `j`.)
 
 The global set `CoreLean.WilsonLoop.avgDomain` (the first branch at every bond of every step) is
 kept for the iterated average itself (`CoreLean.WilsonLoop.continuousOn_averagePow`); it is not
@@ -85,8 +89,10 @@ not read, where it fails in general.
 * `CoreLean.WilsonLoop.blockPair`: the sites of the two blocks `B(c₋) ∪ B(c₊)` of a bond.
 * `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background`.
 * `CoreLean.WilsonLoop.fieldAverage S hr j`: `M^j` from the fine lattice to `T^{(j)}`.
-* `CoreLean.WilsonLoop.fineAvgDomainOn`, `CoreLean.WilsonLoop.avgDomainOn`: the domain `𝒪_W` of
-  the averages read on `W` up to the order `j`, for fine fields and for fields on `W`.
+* `CoreLean.WilsonLoop.fineAvgDomainOn`: the domain of the averages read on a set `X` up to the
+  order `j`.
+* `CoreLean.WilsonLoop.layerAvgDomain`, `CoreLean.WilsonLoop.avgDomainOn`: the domain `𝒪_W` of
+  the averages read by the constraints of the layers, for fine fields and for fields on `W`.
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`).
 * `CoreLean.WilsonLoop.fieldsWithData`: `𝔙_W(V)`.
@@ -101,8 +107,10 @@ not read, where it fails in general.
   average at a bond.
 * `CoreLean.WilsonLoop.averagePow_succ'`, `CoreLean.WilsonLoop.fieldAverage_succ`:
   `M^{i+1} = M ∘ M^i`.
-* `CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`: `𝒪_W` is closed and the
-  averages read are continuous on it.
+* `CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`: the domain of the averages
+  read on a union of cells is closed and the averages read are continuous on it.
+* `CoreLean.WilsonLoop.isClosed_layerAvgDomain`,
+  `CoreLean.WilsonLoop.continuousOn_fieldAverage_layerAvgDomain`: the same for `𝒪_W`.
 * `CoreLean.WilsonLoop.isClosed_constraintSet_inter`,
   `CoreLean.WilsonLoop.isCompact_constraintSet_inter`: `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is compact.
 * `CoreLean.WilsonLoop.exists_isMinOn_constraintSet_inter`: the action attains its minimum on it
@@ -672,6 +680,12 @@ theorem fineAvgDomainOn_anti (W : Finset (Site S.size)) {m j : ℕ} (hmj : m ≤
     fineAvgDomainOn S hr W j hj ⊆ fineAvgDomainOn S hr W m (hmj.trans hj) :=
   fun _ hV i hi ↦ hV i (by omega)
 
+/-- The domain of the averages read on a set is antitone in the set: a smaller set reads fewer
+bonds. -/
+theorem fineAvgDomainOn_subset_of_subset {X W : Finset (Site S.size)} (h : X ⊆ W) {j : ℕ}
+    (hj : j ≤ S.k) : fineAvgDomainOn S hr W j hj ⊆ fineAvgDomainOn S hr X j hj :=
+  fun _ hV i hi μ y hy hy' ↦ hV i hi μ y (h hy) (h hy')
+
 /-- **The domain of the averages read on `W` is closed, and the averages read are continuous on
 it**: if `W` is a union of cells of `T^{(j)}`, then `fineAvgDomainOn W m` is closed for `m ≤ j`,
 and for `i ≤ m` the value `M^i(U)(c)` at a bond `c` of `T^{(i)}` with both ends in `W` is a
@@ -738,6 +752,15 @@ theorem continuousOn_fieldAverage_apply {W : Finset (Site S.size)} {j : ℕ} (hj
     ContinuousOn (fun V ↦ fieldAverage S hr i (by omega) V μ y) (fineAvgDomainOn S hr W j hj) :=
   (isClosed_fineAvgDomainOn_and_continuousOn S hr hj hW j le_rfl).2 i hij μ y hy hy'
 
+/-- On the domain of the averages read on the blocks of order `i` of the ends of a bond `c` of
+`T^{(i)}`, the average `M^i(U)(c)` is continuous. -/
+theorem continuousOn_fieldAverage_bondCells {i : ℕ} (hi : i ≤ S.k)
+    (b : Fin 4 × Site (S.cellNum i)) :
+    ContinuousOn (fun V ↦ fieldAverage S hr i hi V b.1 b.2)
+      (fineAvgDomainOn S hr (S.bondCells hi b) i hi) :=
+  continuousOn_fieldAverage_apply S hr hi (S.isUnion_bondCells hi b) le_rfl b.1 b.2
+    (S.centre_mem_bondCells_left hi b) (S.centre_mem_bondCells_right hi b)
+
 end FieldAverage
 
 /-! ### Data -/
@@ -786,11 +809,34 @@ def fieldsWithData (V : Data G S) : Set (SupportField G W) :=
     (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W →
       fieldAverage S hr j hj (U.extend V.background) b.1 b.2 = V j b.1 b.2}
 
-/-- The fields on `W` whose continuation by `V₀` lies in the domain of the averages of the orders
-`i ≤ j` at the bonds of `T^{(i)}` with both ends in `W` (`fineAvgDomainOn`): the domain on which
-the constraints of `𝔙_W(V)` of the orders `i ≤ j` are continuous. -/
-def avgDomainOn (j : ℕ) (hj : j ≤ S.k) (V : Data G S) : Set (SupportField G W) :=
-  {U | U.extend V.background ∈ fineAvgDomainOn S hr W j hj}
+/-- **The domain of the averages read by the constraints of `𝔙_W(V)`** (Core, `def:average` and
+the remark after it, `def:regular-fields`(ii)): the fine fields at which, for every bond `c` of
+a layer `Γ_i` with both ends in `W`, every average of an order `l + 1 ≤ i` takes the first branch
+of `eq:average` at the bonds of `T^{(l+1)}` with both ends in the blocks `B^i(c₋) ∪ B^i(c₊)`
+(`CoreLean.WilsonLoop.Scales.bondCells`).  By the locality of the average (`lem:average`(ii)),
+these are the averages on which the constraint `M^i(U)(c) = V(c)` depends, and the only
+ones: a bond of `T^{(l+1)}` which lies in no such pair of blocks is not read. -/
+def layerAvgDomain : Set (GField G S.size) :=
+  {V | ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
+    (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
+      V ∈ fineAvgDomainOn S hr (S.bondCells hi b) i hi}
+
+@[simp]
+theorem mem_layerAvgDomain {V : GField G S.size} :
+    V ∈ layerAvgDomain hr D W ↔ ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi,
+      (S.cells i hi).centre b.2 ∈ W → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
+        V ∈ fineAvgDomainOn S hr (S.bondCells hi b) i hi :=
+  Iff.rfl
+
+/-- The domain of the averages read by the constraints on `W` is antitone in `W`. -/
+theorem layerAvgDomain_anti {W' : Finset (Site S.size)} (h : W ⊆ W') :
+    layerAvgDomain hr D W' ⊆ layerAvgDomain hr D W :=
+  fun _ hV i hi b hb hb1 hb2 ↦ hV i hi b hb (h hb1) (h hb2)
+
+/-- The fields on `W` whose continuation by `V₀` lies in the domain `layerAvgDomain` of the
+averages read by the constraints of `𝔙_W(V)`, on which these constraints are continuous. -/
+def avgDomainOn (V : Data G S) : Set (SupportField G W) :=
+  {U | U.extend V.background ∈ layerAvgDomain hr D W}
 
 /-- The constraint set `𝔘_W(α) ∩ 𝔙_W(V)` of the variational problem on `W` (Core,
 `def:minimal`, `def:support`). -/
@@ -827,87 +873,103 @@ variable {hr D W}
 
 /-! ### Closedness and existence
 
-The results below are stated for a support `W` which is a union of cells of `T^{(j)}` (`hW`) and
-a sequence of domains with no layers above `j` (`hΩ : Ω_{j+1} = ∅`), so that the constraints of
-`𝔙_W(V)` read only the averages of the orders `i ≤ j`, at bonds with both ends in `W`, and these
-are continuous on `avgDomainOn W j`.  For `j = k` the second condition holds for every sequence
-(`CoreLean.WilsonLoop.DomainSeq.Ω_eq_empty`). -/
+The constraints of `𝔙_W(V)` read the average `M^i(U)(c)` at the bonds `c` of the layers with both
+ends in `W`, which is continuous on `layerAvgDomain` (`continuousOn_fieldAverage_layerAvgDomain`);
+so the results below hold for every sequence of domains and every set `W`. -/
 
-variable {j : ℕ} {hj : j ≤ S.k}
-
-theorem isClosed_avgDomainOn (hW : (S.cells j hj).IsUnion W) (V : Data G S) :
-    IsClosed (avgDomainOn hr W j hj V) :=
-  (isClosed_fineAvgDomainOn S hr hj hW).preimage (SupportField.continuous_extend _)
-
+omit [CompactSpace G.carrier] in
 /-- A bond of a layer of order `i > j` does not exist when `Ω_{j+1} = ∅`. -/
-theorem DomainSeq.not_mem_layerBonds_of_lt (hΩ : D.Ω (j + 1) = ∅) {i : ℕ} (hi : i ≤ S.k)
-    (hji : j < i) (b : Fin 4 × Site (S.cellNum i)) : b ∉ D.layerBonds i hi := fun hb ↦ by
-  have hsub : D.Ω i ⊆ ∅ := hΩ ▸ D.Ω_anti hji
-  rcases (D.mem_layerBonds.1 hb).1 with h | h
-  · exact Finset.notMem_empty _ (hsub h)
-  · exact Finset.notMem_empty _ (hsub h)
+theorem DomainSeq.notMem_layerBonds_of_lt {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) {i : ℕ}
+    (hi : i ≤ S.k) (hji : j < i) (b : Fin 4 × Site (S.cellNum i)) : b ∉ D.layerBonds i hi :=
+  fun hb ↦ by
+    have hsub : D.Ω i ⊆ ∅ := hΩ ▸ D.Ω_anti hji
+    rcases (D.mem_layerBonds.1 hb).1 with h | h
+    · exact Finset.notMem_empty _ (hsub h)
+    · exact Finset.notMem_empty _ (hsub h)
+
+/-- **The bridge from the domain read on `W` up to the order `j`**: if `W` is a union of cells of
+`T^{(j)}` and `Ω_{j+1} = ∅`, then `fineAvgDomainOn W j ⊆ layerAvgDomain D W`, since the blocks of
+a bond of a layer with both ends in `W` lie in `W` and its order is at most `j`. -/
+theorem fineAvgDomainOn_subset_layerAvgDomain {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) :
+    fineAvgDomainOn S hr W j hj ⊆ layerAvgDomain hr D W := by
+  intro V hV i hi b hb hb1 hb2
+  have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
+  exact fineAvgDomainOn_subset_of_subset S hr
+    (S.bondCells_subset hi (hW.of_dvd (Scales.grid_side_dvd _ _ hij)) hb1 hb2) _
+    (fineAvgDomainOn_anti S hr W hij hj hV)
+
+variable (hr D W) in
+/-- The domain of the averages read by the constraints is closed. -/
+theorem isClosed_layerAvgDomain : IsClosed (layerAvgDomain hr D W) := by
+  simp only [layerAvgDomain, Set.ofPred_forall]
+  exact isClosed_iInter fun i ↦ isClosed_iInter fun hi ↦ isClosed_iInter fun b ↦
+    isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦ isClosed_iInter fun _ ↦
+      isClosed_fineAvgDomainOn S hr hi (S.isUnion_bondCells hi b)
+
+/-- On the domain of the averages read by the constraints, the average `M^i(U)(c)` at a bond `c`
+of the layer `Γ_i` with both ends in `W` is continuous. -/
+theorem continuousOn_fieldAverage_layerAvgDomain {i : ℕ} (hi : i ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi)
+    (hb1 : (S.cells i hi).centre b.2 ∈ W) (hb2 : (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W) :
+    ContinuousOn (fun V ↦ fieldAverage S hr i hi V b.1 b.2) (layerAvgDomain hr D W) :=
+  (continuousOn_fieldAverage_bondCells S hr hi b).mono fun _ hV ↦ hV i hi b hb hb1 hb2
+
+theorem isClosed_avgDomainOn (V : Data G S) : IsClosed (avgDomainOn hr D W V) :=
+  (isClosed_layerAvgDomain hr D W).preimage (SupportField.continuous_extend _)
 
 /-- `𝔙_W(V) ∩ 𝒪_W` is closed. -/
-theorem isClosed_avgDomainOn_inter_fieldsWithData (hW : (S.cells j hj).IsUnion W)
-    (hΩ : D.Ω (j + 1) = ∅) (V : Data G S) :
-    IsClosed (avgDomainOn hr W j hj V ∩ fieldsWithData hr D W V) := by
-  have hA := isClosed_avgDomainOn (hr := hr) hW V
+theorem isClosed_avgDomainOn_inter_fieldsWithData (V : Data G S) :
+    IsClosed (avgDomainOn hr D W V ∩ fieldsWithData hr D W V) := by
+  have hA := isClosed_avgDomainOn (hr := hr) (D := D) (W := W) V
   simp only [fieldsWithData, Set.ofPred_forall]
   refine isClosed_inter_iInter_of_inter hA fun i ↦ isClosed_inter_iInter_of_inter hA fun hi ↦
     isClosed_inter_iInter_of_inter hA fun b ↦ isClosed_inter_iInter_of_inter hA fun hb ↦
     isClosed_inter_iInter_of_inter hA fun hb1 ↦ isClosed_inter_iInter_of_inter hA fun hb2 ↦ ?_
-  rcases Nat.lt_or_ge j i with hji | hij
-  · exact absurd hb (D.not_mem_layerBonds_of_lt hΩ hi hji b)
   have hc : ContinuousOn (fun U : SupportField G W ↦
-      fieldAverage S hr i hi (U.extend V.background) b.1 b.2) (avgDomainOn hr W j hj V) :=
-    (continuousOn_fieldAverage_apply S hr hj hW hij b.1 b.2 hb1 hb2).comp
+      fieldAverage S hr i hi (U.extend V.background) b.1 b.2) (avgDomainOn hr D W V) :=
+    (continuousOn_fieldAverage_layerAvgDomain hi hb hb1 hb2).comp
       (SupportField.continuous_extend V.background).continuousOn fun _ hU ↦ hU
   exact hc.preimage_isClosed_of_isClosed hA (isClosed_singleton (x := V i b.1 b.2))
 
 /-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is closed. -/
-theorem isClosed_constraintSet_inter (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
-    (hG : G.LieInput) (α : ℝ) (V : Data G S) :
-    IsClosed (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) := by
+theorem isClosed_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S) :
+    IsClosed (constraintSet hr D W hG α V ∩ avgDomainOn hr D W V) := by
   rw [constraintSet, Set.inter_assoc, Set.inter_comm (fieldsWithData _ _ _ _)]
-  exact (isClosed_regularFields D W hG α).inter
-    (isClosed_avgDomainOn_inter_fieldsWithData hW hΩ V)
+  exact (isClosed_regularFields D W hG α).inter (isClosed_avgDomainOn_inter_fieldsWithData V)
 
 /-- `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is compact. -/
-theorem isCompact_constraintSet_inter (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
-    (hG : G.LieInput) (α : ℝ) (V : Data G S) :
-    IsCompact (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) :=
-  (isClosed_constraintSet_inter hW hΩ hG α V).isCompact
+theorem isCompact_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S) :
+    IsCompact (constraintSet hr D W hG α V ∩ avgDomainOn hr D W V) :=
+  (isClosed_constraintSet_inter hG α V).isCompact
 
 /-- The action attains its minimum on `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` when this set is nonempty. -/
-theorem exists_isMinOn_constraintSet_inter (hW : (S.cells j hj).IsUnion W)
-    (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hne : (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V).Nonempty) :
-    ∃ U ∈ constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V,
-      IsMinOn SupportField.action (constraintSet hr D W hG α V ∩ avgDomainOn hr W j hj V) U :=
-  (isCompact_constraintSet_inter hW hΩ hG α V).exists_isMinOn hne
+theorem exists_isMinOn_constraintSet_inter (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hne : (constraintSet hr D W hG α V ∩ avgDomainOn hr D W V).Nonempty) :
+    ∃ U ∈ constraintSet hr D W hG α V ∩ avgDomainOn hr D W V,
+      IsMinOn SupportField.action (constraintSet hr D W hG α V ∩ avgDomainOn hr D W V) U :=
+  (isCompact_constraintSet_inter hG α V).exists_isMinOn hne
     SupportField.continuous_action.continuousOn
 
 /-- A minimal field exists (Core, `def:minimal`(ii)) when the constraint set `𝔘_W(α) ∩ 𝔙_W(V)`
 is nonempty and lies in the domain `𝒪_W` of the averages read by the constraints.  The
 nonemptiness for regular data is `thm:minimiser`(i) (`CoreLean.WilsonLoop.MinimiserExists`). -/
-theorem exists_isMinimal_of_nonempty (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
-    (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W j hj V)
+theorem exists_isMinimal_of_nonempty (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V)
     (hne : (constraintSet hr D W hG α V).Nonempty) :
     ∃ U, IsMinimal hr D W hG α V U := by
   rw [← Set.inter_eq_left.2 hsub] at hne
-  obtain ⟨U, hU, hmin⟩ := exists_isMinOn_constraintSet_inter hW hΩ hG α V hne
+  obtain ⟨U, hU, hmin⟩ := exists_isMinOn_constraintSet_inter hG α V hne
   rw [Set.inter_eq_left.2 hsub] at hU hmin
   exact ⟨U, hU, hmin⟩
 
 /-- The minimal fields of a constraint set inside `𝒪_W` form a compact set. -/
-theorem isCompact_setOf_isMinimal (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅)
-    (hG : G.LieInput) (α : ℝ) (V : Data G S)
-    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr W j hj V) :
+theorem isCompact_setOf_isMinimal (hG : G.LieInput) (α : ℝ) (V : Data G S)
+    (hsub : constraintSet hr D W hG α V ⊆ avgDomainOn hr D W V) :
     IsCompact {U | IsMinimal hr D W hG α V U} := by
   have hK : IsCompact (constraintSet hr D W hG α V) := by
     rw [← Set.inter_eq_left.2 hsub]
-    exact isCompact_constraintSet_inter hW hΩ hG α V
+    exact isCompact_constraintSet_inter hG α V
   rcases (constraintSet hr D W hG α V).eq_empty_or_nonempty with h | h
   · have : {U | IsMinimal hr D W hG α V U} = ∅ := by
       ext U

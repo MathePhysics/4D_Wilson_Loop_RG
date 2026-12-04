@@ -30,8 +30,9 @@ lines of that file.
   gauge covariant.
 * `CoreLean.WilsonLoop.averagePow_gauge`, `CoreLean.WilsonLoop.fieldAverage_gauge`,
   `CoreLean.WilsonLoop.gauge_mem_avgDomain_iff`, `CoreLean.WilsonLoop.avgLoopsAt_gauge`,
-  `CoreLean.WilsonLoop.gauge_mem_fineAvgDomainOn_iff`: the iterated average is covariant, and its
-  domains (the global `𝒪` and the domain `𝒪_W` read on a support) are gauge invariant.
+  `CoreLean.WilsonLoop.gauge_mem_fineAvgDomainOn_iff`,
+  `CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff`: the iterated average is covariant, and its
+  domains (the global `𝒪` and the domains `𝒪_W` read on a support) are gauge invariant.
 * `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
   `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
@@ -518,12 +519,19 @@ theorem gauge_mem_fieldsWithData_iff (V : Data G S) (U : SupportField G W)
   rw [Data.background_gauge, SupportField.extend_gauge, fieldAverage_gauge,
     Data.gauge_apply_of_le _ _ hj, GField.gauge_apply_eq_iff]
 
+/-- The domain of the averages read by the constraints of the layers is gauge invariant. -/
+theorem gauge_mem_layerAvgDomain_iff (V : GField G S.size) (u : Site S.size → G.carrier) :
+    V.gauge u ∈ layerAvgDomain hr D W ↔ V ∈ layerAvgDomain hr D W := by
+  refine forall_congr' fun i ↦ forall_congr' fun hi ↦ forall_congr' fun b ↦
+    forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
+  exact gauge_mem_fineAvgDomainOn_iff S hr _ hi V u
+
 /-- `U ↦ U^u` maps the fields whose continuation lies in `𝒪_W` to those for the transformed data. -/
-theorem gauge_mem_avgDomainOn_iff {j : ℕ} (hj : j ≤ S.k) (V : Data G S) (U : SupportField G W)
+theorem gauge_mem_avgDomainOn_iff (V : Data G S) (U : SupportField G W)
     (u : Site S.size → G.carrier) :
-    U.gauge u ∈ avgDomainOn hr W j hj (V.gauge u) ↔ U ∈ avgDomainOn hr W j hj V := by
+    U.gauge u ∈ avgDomainOn hr D W (V.gauge u) ↔ U ∈ avgDomainOn hr D W V := by
   simp only [avgDomainOn, Set.mem_ofPred_eq]
-  rw [Data.background_gauge, SupportField.extend_gauge, gauge_mem_fineAvgDomainOn_iff]
+  rw [Data.background_gauge, SupportField.extend_gauge, gauge_mem_layerAvgDomain_iff]
 
 /-- The gauge transformation of the fields on a support, as a bijection; its inverse is the
 transformation by `u⁻¹`. -/
@@ -656,7 +664,7 @@ theorem mk_gauge_mem_cubeGraph_iff [NeZero N] (hconn : IsConnected (G.carrier : 
       (V, U) ∈ cubeGraph C hr eMc M₁ heMc j hj c hG α := by
   simp only [cubeGraph, cubeConstraintSet, Set.mem_ofPred_eq, Set.mem_inter_iff]
   rw [cubeData_gauge,
-    gauge_mem_constraintSet_iff hr _ _ G.isClosed_mats hconn hG, gauge_mem_avgDomainOn_iff hr _ hj]
+    gauge_mem_constraintSet_iff hr _ _ G.isClosed_mats hconn hG, gauge_mem_avgDomainOn_iff hr]
 
 /-- **The plaquette test is gauge invariant**: `f_□(V_j^u) = f_□(V_j)` for every gauge
 transformation `u` of `T^{(j)}` (Core, `def:cube-minimiser`(ii) with `lem:problem-covariance`;

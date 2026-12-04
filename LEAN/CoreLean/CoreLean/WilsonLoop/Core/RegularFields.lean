@@ -157,6 +157,20 @@ def spacing (S : Scales) (j : ℕ) : ℝ := (S.L : ℝ) ^ ((j : ℤ) - S.k)
 theorem spacing_pos (S : Scales) (j : ℕ) : 0 < S.spacing j :=
   zpow_pos (by exact_mod_cast S.L_pos) _
 
+/-- `a_i / a_j = L^{i - j}`. -/
+theorem spacing_div_spacing (S : Scales) (i j : ℕ) :
+    S.spacing i / S.spacing j = (S.L : ℝ) ^ ((i : ℤ) - j) := by
+  rw [spacing, spacing, ← zpow_sub₀ (by exact_mod_cast S.L_pos.ne')]
+  congr 1
+  ring
+
+/-- `(a₀/a_n)² (L²)ⁿ = 1`: the factor `(a₀/a_n)²` of `def:regular-fields`(i) is `L^{-2n}`. -/
+theorem spacing_zero_div_sq_mul_pow (S : Scales) (n : ℕ) :
+    (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = 1 := by
+  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
+  rw [spacing_div_spacing, Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast, inv_pow, ← pow_mul,
+    ← pow_mul, mul_comm n 2, inv_mul_cancel₀ (pow_ne_zero _ hL)]
+
 end Scales
 
 /-! ### Fields on a set of sites -/

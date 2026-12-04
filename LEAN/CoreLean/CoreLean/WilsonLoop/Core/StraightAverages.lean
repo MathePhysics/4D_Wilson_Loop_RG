@@ -418,6 +418,17 @@ theorem straightExt_mem_fineAvgDomainOn (W : Finset (Site S.size)) {j : ℕ} (hj
     omega
   exact (blockAverage_gridExt hr S.odd_L (S.two_mul_L_add_two_le (by omega)) _ _ hs V).2 μ y
 
+/-- **The straight extension lies in the domain of the averages read by the constraints**: for
+a sequence of domains with `Ω_{j+1} = ∅` and every set `W`, `Q^{s*}_j V_j ∈ layerAvgDomain D W`
+for every `V_j`; the bonds of the layers have orders `i ≤ j`, and
+`CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn` holds on every set. -/
+theorem straightExt_mem_layerAvgDomain {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    (W : Finset (Site S.size)) {j : ℕ} (hj : j ≤ S.k) (hΩ : D.Ω (j + 1) = ∅)
+    (V : GField G (S.cellNum j)) : straightExt S j hj V ∈ layerAvgDomain hr D W := by
+  intro i hi b hb _ _
+  have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
+  exact fineAvgDomainOn_anti S hr _ hij hj (straightExt_mem_fineAvgDomainOn S hr _ hj V)
+
 end Scales
 
 /-! ### The data of a cube -/

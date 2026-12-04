@@ -181,6 +181,15 @@ theorem IsUnion.of_dvd {G : CubeGrid n} (hgG : g.side ∣ G.side) (h : G.IsUnion
   refine h x hx (mem_sites.2 ?_)
   rw [← parent_cubeOf hgG, ← parent_cubeOf hgG x, mem_sites.1 hy]
 
+/-- A site whose cube lies within the index distance `r` of the cube `c` in every coordinate lies
+within the `ℓ^∞`-distance `(s - 1) / 2 + s r` of the centre of `c`, `s` the side of the grid. -/
+theorem siteDist_centre_le {x : Site n} {c : g.Idx} {r : ℕ}
+    (h : ∀ μ, cd (g.cubeOf x μ - c μ) ≤ r) :
+    siteDist x (g.centre c) ≤ (g.side - 1) / 2 + g.side * r :=
+  siteDist_le_iff.2 fun μ => by
+    rw [centre, cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side]
+    exact h μ
+
 /-- Two unions of cubes of a grid of side `s`, no cube of one of which lies within the index
 distance `r` of a cube of the other, have an `ℓ^∞`-distance of at least `r s`. -/
 theorem distGE_unionSites {r : ℕ} {X Y : Finset g.Idx}

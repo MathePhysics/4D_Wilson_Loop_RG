@@ -13,9 +13,12 @@ branch of `eq:average`.  The proof is `lem:block-holonomies`(i), (ii)
 (`CoreLean.BlockHolonomies.loop_close`): a loop is reduced to the trivial path by at most `4L²`
 moves across such plaquettes.  References `l.N` are to lines of the Core.
 
-It then proves the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal` (the
-constraint set lies in the domain `𝒪_W = avgDomainOn W j` of the averages it reads) at the scales
-`j ≤ 1`, and reduces it at every scale to bounds on the plaquettes of the averages.
+It then reduces the membership of a field in the domain `fineAvgDomainOn W j` of the averages read
+on a union `W` of cells of `T^{(j)}` to bounds on the plaquettes of the averages of the orders
+`i < j` (`mem_fineAvgDomainOn_of_plaqDev_le`), and bounds the plaquettes of a regular field on
+`W ∩ Ω_j` (`plaqDev_extend_le_of_mem_regularFields`).  These are the two ingredients of the
+hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`, which is proved, with
+constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 
 ## Main results
 
@@ -25,21 +28,8 @@ constraint set lies in the domain `𝒪_W = avgDomainOn W j` of the averages it 
 * `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`: if `W` is a union of cells of
   `T^{(j)}` and, for every `i < j`, the plaquettes of `M^i(U)` with corners (as centres) in `W`
   are at most `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`.
-* `CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`: **`hO` at the order `1`**: a field of
-  `𝔘_W(α)`, `√N · 4L² α ≤ r_G`, continued by any background, lies in `fineAvgDomainOn W 1`.
-* `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn_of_le_one`,
-  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`: `hO` for the problem of a cube of
-  `𝗌_j`, `j ≤ 1`, and the identification of the plaquette test with no hypothesis on the domain.
-
-## `hO` at the scales `j ≥ 2`
-
-At a bond of `T^{(i+1)}`, `1 ≤ i < j`, with both ends in `W`, the loops of the average of order
-`i + 1` lie in the ball if the plaquettes of `M^i(U)` in the two blocks are small
-(`mem_fineAvgDomainOn_of_plaqDev_le`, hypothesis `hP`).  The bound `hP` on the plaquettes of the
-averages (`prop:regular-averages`(i), l.1112, iterated) and `hO` at every scale, under a
-smallness condition on `(2L²)^j a^v_0`, are proved in `CoreLean.WilsonLoop.AveragePlaquettes`
-(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn`,
-`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`).
+* `CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields`: the plaquettes of a field of
+  `𝔘_W(α)` with corners in `W ∩ Ω_j` are at most `α (a₀/a_j)²` (`def:regular-fields`(i)).
 -/
 
 open Matrix
@@ -120,9 +110,8 @@ variable [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 for every order `i < j`, the plaquettes of `M^i(U)` whose corners are centres in `W` are at most
 `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`: at every bond of `T^{(i+1)}` with
 both ends in `W`, the loops of the average of order `i + 1` lie in the ball.  The bounds on the
-plaquettes of `M^i(U)` for `i ≥ 1` are those of `prop:regular-averages`(i)
-(`CoreLean.WilsonLoop.plaqDev_fieldAverage_le`); at the order `i = 0` they are the
-regularity of `U` (`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`). -/
+plaquettes of `M^i(U)` are those of `prop:regular-averages`(ii)
+(`CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`). -/
 theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
     (hW : (S.cells j hj).IsUnion W) {V : GField G S.size} {α : ℕ → ℝ} (hα : ∀ i < j, 0 ≤ α i)
     (hsmall : ∀ i < j, Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α i) ≤ r)
@@ -156,27 +145,27 @@ theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (
     rfl
 
 omit [CompactSpace G.carrier] in
-/-- The plaquettes of a regular field with corners in `W`, of either orientation, are at most
-`α` (`def:regular-fields`(i) at the order `0`, `Ω₀ = 𝕋`). -/
+/-- **The plaquettes of a regular field on `Ω_j`** (`def:regular-fields`(i)): the plaquettes
+of a field of `𝔘_W(α)`, `α ≥ 0`, with corners in `W ∩ Ω_j`, of either orientation and for any
+background, are at most `α (a₀/a_j)²`. -/
 theorem plaqDev_extend_le_of_mem_regularFields {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
     (D : DomainSeq S e he R) {W : Finset (Site S.size)} (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α)
-    {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size)
-    {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ W) :
-    (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α := by
-  have key : ∀ ν ρ, ν < ρ → plaqCorners x ν ρ ⊆ W →
-      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α := by
+    {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) {j : ℕ}
+    (hj : j ≤ S.k) {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ W ∩ D.Ω j) :
+    (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
+  have key : ∀ ν ρ, ν < ρ → plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
+      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
     intro ν ρ hlt hc
-    have hp : (x, ν, ρ) ∈ plaquettesIn (W ∩ D.Ω 0) :=
-      mem_plaquettesIn.2 ⟨hlt, by rw [D.Ω_zero, Finset.inter_univ]; exact hc⟩
-    have := hU.1 0 (Nat.zero_le _) _ hp
-    rw [div_self (S.spacing_pos 0).ne', one_pow, mul_one] at this
+    have hp : (x, ν, ρ) ∈ plaquettesIn (W ∩ D.Ω j) := mem_plaquettesIn.2 ⟨hlt, hc⟩
+    have := hU.1 j hj _ hp
     simp only [coe_plaqDev] at this ⊢
-    rw [SupportField.plaq_extend_congr B 1 U (mem_plaquettesIn.2 ⟨hlt, hc⟩)]
+    rw [SupportField.plaq_extend_congr B 1 U
+      (mem_plaquettesIn.2 ⟨hlt, hc.trans Finset.inter_subset_left⟩)]
     exact this
   rcases lt_trichotomy ν ρ with h | rfl | h
   · exact key ν ρ h hx
   · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
-    exact hα
+    positivity
   · rw [plaqCorners_comm] at hx
     have := key ρ ν h hx
     simp only [coe_plaqDev] at this ⊢
@@ -190,77 +179,6 @@ theorem Scales.centre_cells_zero (z : Site (S.cellNum 0)) :
   funext σ
   simp only [CubeGrid.centre, Scales.cells, blockCtr, Scales.grid_side, pow_zero, one_mul]
   rfl
-
-/-- **`hO` at the order `1`** (`lem:average-domain`(i), l.1054, with `def:regular-fields`(i)):
-let `W` be a union of cells of `T^{(1)}`.  A field `U ∈ 𝔘_W(α)` with `√N · 4L² α ≤ r_G`,
-continued off `W` by any background, lies in the domain of the averages of order `1` at the bonds
-of `T^{(1)}` with both ends in `W`.  With `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`
-the orders `i ≥ 2` need the bound on the plaquettes of `M^{i-1}(U)`, which is
-`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn` (under a stronger smallness condition). -/
-theorem extend_mem_fineAvgDomainOn_one {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
-    {W : Finset (Site S.size)} (h1 : 1 ≤ S.k) (hW : (S.cells 1 h1).IsUnion W) (hG : G.LieInput)
-    {α : ℝ} (hα : 0 ≤ α) (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r)
-    {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) :
-    U.extend B ∈ fineAvgDomainOn S hr W 1 h1 := by
-  refine mem_fineAvgDomainOn_of_plaqDev_le S hr h1 hW (α := fun _ ↦ α) (fun _ _ ↦ hα)
-    (fun _ _ ↦ hsmall) fun i hi p hp ↦ ?_
-  obtain rfl : i = 0 := by omega
-  have h0 : S.cellNum 0 = S.size := S.cellNum_zero
-  change (plaqDev ((U.extend B).cast h0.symm) p : ℝ) ≤ α
-  rw [plaqDev_cast h0.symm]
-  refine plaqDev_extend_le_of_mem_regularFields S D hG hα hU B fun z hz ↦ ?_
-  simp only [plaqCorners, Finset.mem_insert, Finset.mem_singleton] at hz
-  have hp' := fun z (hz : z ∈ DomainSeq.plaqCornerSites 0 (Nat.zero_le _) p) ↦ hp hz
-  simp only [DomainSeq.plaqCornerSites, Finset.mem_insert, Finset.mem_singleton,
-    forall_eq_or_imp, forall_eq, S.centre_cells_zero] at hp'
-  rcases hz with rfl | rfl | rfl | rfl
-  · exact hp'.1
-  · convert hp'.2.1 using 1
-    exact (natCast_val_add_unit h0 _ _).symm.trans (S.centre_cells_zero _).symm
-  · convert hp'.2.2.1 using 1
-    exact (natCast_val_add_unit h0 _ _).symm.trans (S.centre_cells_zero _).symm
-  · convert hp'.2.2.2 using 1
-    refine Eq.trans ?_ (S.centre_cells_zero _).symm
-    exact ((natCast_val_add_unit h0 _ _).trans
-      (congrArg (· + unit S.size _) (natCast_val_add_unit h0 _ _))).symm
-
-/-! ### The hypothesis `hO` for the problem of a cube at the scales `j ≤ 1` -/
-
-section Cube
-
-variable (C : CubeSystem) {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
-  {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v : ℝ}
-
-/-- **`hO` at the scales `j ≤ 1`**: if `√N · 4L² a^v_0 ≤ r_G`, the constraint set
-`𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of a cube of `𝗌_j`, `j ≤ 1`, lies in the domain `𝒪_W` of the averages
-it reads (`lem:average-domain`(i), l.1054).  For every `j` the same holds under a smallness
-condition on `(2L²)^j a^v_0` (`CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`). -/
-theorem cubeConstraintSet_subset_avgDomainOn_of_le_one (hj1 : j ≤ 1) (ha : 0 ≤ a₀v)
-    (hsmall : Real.sqrt N * (4 * (C.L : ℝ) ^ 2 * a₀v) ≤ r) (V : GField G (C.cellNum j)) :
-    cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSupport C j hj c 4) j hj (cubeData C hr j hj V) := by
-  intro U hU
-  obtain rfl | rfl : j = 0 ∨ j = 1 := by omega
-  · exact fun i hi ↦ absurd hi (Nat.not_lt_zero i)
-  · exact extend_mem_fineAvgDomainOn_one C.toScales hr _ hj (isUnion_cubeSupport C 1 hj c 4) hG
-      ha hsmall hU.1 _
-
-/-- **Identification with the test of the Core at the scales `j ≤ 1`, with no hypothesis on the
-domain**: under `MinimalOrbit`, regular data and `√N · 4L² a^v_0 ≤ r_G`, `f_□(V_j) = φ(U)` for
-every minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`). -/
-theorem cubeTest_eq_of_isMinimal_of_le_one {a₁v : ℝ} {β : Type*} [Zero β]
-    {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
-    (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    (hj1 : j ≤ 1) (ha : 0 ≤ a₀v) (hsmall : Real.sqrt N * (4 * (C.L : ℝ) ^ 2 * a₀v) ≤ r)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    {U : SupportField G (cubeSupport C j hj c 4)}
-    (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-      (cubeData C hr j hj V) U) :
-    cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_isMinimal H hreg
-    (cubeConstraintSet_subset_avgDomainOn_of_le_one hr C hj1 ha hsmall V) hU
-
-end Cube
 
 end WilsonLoop
 
