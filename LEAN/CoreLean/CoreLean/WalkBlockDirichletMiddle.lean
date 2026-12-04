@@ -27,6 +27,55 @@ private theorem block_transpose_apply (U : Config N (SequenceAverages.N0 S))
   change Ad (Wf S U (bc S.toDomSeq x) x)⁻¹ (extB S (RpL S f) (bc S.toDomSeq x)) = _
   rw [extB_RpL S f, ite_eq_left (bc_mem_detB S x)]
 
+open Classical in
+/-- The transpose of the block average applied to a one-point datum. -/
+theorem block_transpose_single_apply (U : Config N (SequenceAverages.N0 S))
+    (y : Bp S) (Z : Mat) (x : Fine) :
+    Qsd S U (Pi.single y.1 Z) x =
+      if x ∈ Blk S.toDomSeq (S.toDomSeq.sc y.1) y.1 then Ad (Wf S U y.1 x)⁻¹ Z else 0 := by
+  rw [block_transpose_apply]
+  by_cases hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y.1) y.1
+  · rw [ite_eq_left hx, bc_of_mem_blk S.toDomSeq y.2 hx, Pi.single_eq_same]
+  · have hne : bc S.toDomSeq x ≠ y.1 := fun h => hx (h ▸ mem_blk_bc S x)
+    rw [ite_eq_right hx, Pi.single_eq_of_ne hne]
+    simp [Ad]
+
+/-- The source for a single block datum is supported on that block, and
+its supremum is bounded by twice the norm of the datum. -/
+theorem block_transpose_single_bounds (U : Config N (SequenceAverages.N0 S))
+    (y : Bp S) (Z : Mat)
+    (hW : ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc y.1) y.1, ‖Ad (Wf S U y.1 x)⁻¹ Z‖ ≤ 2 * ‖Z‖) :
+    let f := Qsd S U (Pi.single y.1 Z)
+    (∀ x ∉ Blk S.toDomSeq (S.toDomSeq.sc y.1) y.1, f x = 0) ∧
+      (∀ x, ‖f x‖ ≤ 2 * ‖Z‖) := by
+  intro f
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    change Qsd S U (Pi.single y.1 Z) x = 0
+    rw [block_transpose_single_apply U y Z x, ite_eq_right hx]
+  · intro x
+    change ‖Qsd S U (Pi.single y.1 Z) x‖ ≤ _
+    rw [block_transpose_single_apply U y Z x]
+    split_ifs with hx
+    · exact hW x hx
+    · rw [norm_zero]
+      positivity
+
+/-- Block basis expansion of the data read by the transpose of the average. -/
+theorem block_transpose_sum_single (U : Config N (SequenceAverages.N0 S)) (f : Form) :
+    Qsd S U f = ∑ y : Bp S, Qsd S U (Pi.single y.1 (f y.1)) := by
+  classical
+  rw [← map_sum]
+  funext x
+  rw [block_transpose_apply, block_transpose_apply, Finset.sum_apply]
+  let y : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
+  have h : (∑ p : Bp S, (Pi.single p.1 (f p.1) : Form) y.1) = f y.1 := by
+    rw [Finset.sum_eq_single_of_mem y (Finset.mem_univ _), Pi.single_eq_same]
+    intro p _ hp
+    have hne : y.1 ≠ p.1 := fun hp' => hp (Subtype.ext hp'.symm)
+    rw [Pi.single_eq_of_ne hne]
+  exact congrArg (Ad (Wf S U (bc S.toDomSeq x) x)⁻¹) h.symm
+
 set_option maxHeartbeats 2200000 in
 -- The determining blocks of the local and given sequences have dependent indices.
 /-- A single retained datum near the cutoff gives a source in one local

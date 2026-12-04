@@ -11,6 +11,7 @@ import CoreLean.WalkVectorDirichletGlobalHolder
 import CoreLean.WalkVectorDirichletHolderCommon
 import CoreLean.WalkVectorDirichletPlainPointwise
 import CoreLean.WalkVectorDirichletPlainL2
+import CoreLean.PropagatorsCorWideAverages
 
 /-! The joint thresholds and Hölder constants for the concrete Dirichlet walks. -/
 
@@ -62,7 +63,8 @@ set_option maxHeartbeats 6500000 in
 /-- The concrete Dirichlet series and the scalar and vector Hölder
 estimates have common boundary and size thresholds on one configuration.
 The vector constants have the prescribed lower bounds in terms of the
-scalar constants. -/
+scalar constants. The same threshold gives the group membership and
+transport bounds needed to express the kernels in the physical pairing. -/
 theorem retained_walk_series_and_holder_bounds (R : SeqDom) (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ))
     {Cn a_sf δ_base B_base : ℝ} (hCn : 0 < Cn) (ha_sf : 0 < a_sf) (hδ_base : 0 < δ_base) :
@@ -105,7 +107,11 @@ theorem retained_walk_series_and_holder_bounds (R : SeqDom) (G : GaugeGroup N)
           VectorWalkPointwiseClaims S hG ΩD U₀ V ε B_G₀ B'_G₀ (δ_sf / 2 ^ (15 : ℕ)) ∧
           VectorWalkL2Claims S hG ΩD V B_G₀ (δ_sf / 2 ^ (15 : ℕ)) ∧
           VectorWalkFullHolderClaims S hG ΩD U₀ V β₀ ε B_G B'_G (δ_sf / 2 ^ (15 : ℕ)) ∧
-          RetainedWalkHolderTransferClaims S U₀ V := by
+          RetainedWalkHolderTransferClaims S U₀ V ∧
+          (∀ μ x, V μ x ∈ G.complexified) ∧
+          ∀ y ∈ detB S.toDomSeq, ∀ x, Wf S V y x ∈ G.complexified ∧
+            ∀ Z : Mat, ‖Ad (Wf S V y x) Z‖ ≤ 2 * ‖Z‖ ∧
+              ‖Ad (Wf S V y x)⁻¹ Z‖ ≤ 2 * ‖Z‖ := by
   have hL := R.three_le_L
   obtain ⟨mV, eV, mwV, hmV, hmwV, aV, σ, haV, hσ, hVector⟩ :=
     retained_vector_walk_holder_common G hGc hG hconn R.L hL
@@ -136,11 +142,12 @@ theorem retained_walk_series_and_holder_bounds (R : SeqDom) (G : GaugeGroup N)
   have hBpSf' : Bplain ≤ 24 * Cn * Bsf := hBP.trans hBPSf'
   obtain ⟨mF, mwF, hmF, hmwF, aF, haF, haFsmall, hFrames⟩ :=
     retained_scalar_walk_data_of_boundary G hGc hG hconn R.L hL
+  obtain ⟨aW, haW, hAverages⟩ := Wf_analyticAt_and_good_of_wide_regular G hGc hconn R.L hL
   let m₀ := max mC (max mF (max mV (max mVP mVL)))
   let e₀ := max eC (max eV (max eVP eVL))
   let mw := max mwC (max mwF (max mwV (max mwVP mwVL)))
-  let aw := min aC (min aF (min aV (min aVP aVL)))
-  have haw : 0 < aw := lt_min haC (lt_min haF (lt_min haV (lt_min haVP haVL)))
+  let aw := min aC (min aF (min aV (min aVP (min aVL aW))))
+  have haw : 0 < aw := lt_min haC (lt_min haF (lt_min haV (lt_min haVP (lt_min haVL haW))))
   have haw_sf : aw ≤ a_sf := (min_le_left _ _).trans haCsf
   have hδbase' : δ ≤ δ_base := hδmax'.trans (min_le_left _ _)
   have hδσ : δ / 2 ^ (15 : ℕ) ≤ σ₀ :=
@@ -218,7 +225,17 @@ theorem retained_walk_series_and_holder_bounds (R : SeqDom) (G : GaugeGroup N)
   rcases hm with ⟨hmC', hmF', hmV', hmVP', hmVL'⟩
   rcases he₀ with ⟨heC', heV', heVP', heVL'⟩
   rcases hmw with ⟨hmwC', hmwF', hmwV', hmwVP', hmwVL'⟩
-  rcases hSmall with ⟨hSmC, hSmF, hSmV, hSmVP, hSmVL⟩
+  rcases hSmall with ⟨hSmC, hSmF, hSmV, hSmVP, hSmVL, hSmW⟩
+  have hR₂₁ : 21 * S.L ≤ S.R := by
+    have hpos : 0 < (S.L : ℝ) ^ S.mM := pow_pos (by exact_mod_cast S.Lpos) _
+    rw [Nat.cast_mul, Nat.cast_pow] at hRM
+    have h := (mul_le_mul_iff_of_pos_right hpos).1
+      (show (21 * (S.L : ℝ)) * (S.L : ℝ) ^ S.mM ≤ (S.R : ℝ) * (S.L : ℝ) ^ S.mM from
+        by simpa only [mul_assoc] using hRM)
+    exact_mod_cast h
+  obtain ⟨hV, hAverage⟩ :=
+    hAverages S hSL hR₂₁ hn hWide U₀ α₀ hα₀ hU₀ hReg A hAc α₁ hα₁ hA hSmW
+  have hW (y) (hy : y ∈ detB S.toDomSeq) := (hAverage y hy).2.2
   have hActual : RetainedWalkSeriesClaims R.L S hG hM hR hme heM hD V δ Bsf Cw :=
     RetainedWalkSeriesClaims.mono_block_coefficient R.L S hG hM hR hme heM hD V hBsfLe
       (hSeries S hSL hM hR hme heM hTor he hmC' heC' hmwC' hRe hn hRM hD hWide
@@ -285,7 +302,7 @@ theorem retained_walk_series_and_holder_bounds (R : SeqDom) (G : GaugeGroup N)
     VectorWalkPointwiseClaims.mono S hG ΩD U₀ V ((le_max_left _ _).trans (le_max_right _ _)) le_rfl hvp,
     VectorWalkL2Claims.mono S hG ΩD V ((le_max_right _ _).trans (le_max_right _ _)) hvl,
     vector_walk_full_holder_of_local S hG ΩD U₀ V hβ₁ (by dsimp only [BG]; positivity)
-      (by dsimp only [BG']; positivity) hData.fine_size ?_ hHolderTransfer, hHolderTransfer⟩
+      (by dsimp only [BG']; positivity) hData.fine_size ?_ hHolderTransfer, hHolderTransfer, hV, hW⟩
   · unfold ScalarWalkHolderClaims at hs₁ hs₂ ⊢
     intro M q l hq hLast β hβ hβ' y p ζ Z₀ Zβ hZ₀ hZβ hζ s κ t ν f A₀ B₀ hA₀ hB₀ hf hfA Dω hDω H G₀ Δ P
     have hone := hs₁ q l hq hLast β hβ hβ' y p ζ hZ₀ hZβ hζ s κ t ν f hA₀ hB₀ hf hfA Dω hDω

@@ -187,7 +187,7 @@ theorem retained_vector_walk_mixed_l2_of_boundary
   rw [hVP.trans hV.symm] at hUnits hProj
   rw [hVK.trans hV.symm] at hAd hAdHS hKData
   rw [hVE.trans hV.symm] at hEData
-  obtain ⟨_, _, _, _, _, _, hF⟩ := hFData
+  obtain ⟨_, _, _, _, _, _, hF, _⟩ := hFData
   let Fine := Site (SequenceAverages.N0 S)
   let Forms := Form1 N (SequenceAverages.N0 S)
   let Op := Module.End ℂ Forms

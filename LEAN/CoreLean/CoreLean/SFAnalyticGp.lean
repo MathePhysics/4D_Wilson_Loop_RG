@@ -39,32 +39,71 @@ lemma Ad_analyticAt {W : E → GLN} {Z : E → Mat} {p₀ : E} (hW : AnalyticAt 
 lemma pi_analyticAt {ι : Type*} [Fintype ι] {F : E → ι → Mat} {p₀ : E} (h : ∀ i, AnalyticAt ℂ (fun p => F p i) p₀) :
     AnalyticAt ℂ F p₀ := analyticAt_pi_iff.2 h
 
+lemma Dfw_analyticAt_of_links {n : ℕ} [NeZero n] (a : ℂ)
+    {f : E → Site n → Mat} {U : E → Config N n} {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => (U p μ z : Mat)) p₀)
+    (hf : ∀ z, AnalyticAt ℂ (fun p => f p z) p₀) (μ : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun p => Dfw a (U p) μ (f p) x) p₀ := by
+  simp only [Dfw]
+  exact ((Ad_analyticAt (hU μ x) (hf _)).sub (hf x)).fun_const_smul (c := a⁻¹)
+
+lemma Dbw_analyticAt_of_links {n : ℕ} [NeZero n] (a : ℂ)
+    {f : E → Site n → Mat} {U : E → Config N n} {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => (U p μ z : Mat)) p₀)
+    (hf : ∀ z, AnalyticAt ℂ (fun p => f p z) p₀) (μ : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun p => Dbw a (U p) μ (f p) x) p₀ := by
+  have hv (p : E) : (U p).val ⟨x, μ, false⟩ = (U p μ (x - unit n μ))⁻¹ := rfl
+  simp only [Dbw, hv]
+  exact ((Ad_analyticAt (inv_analyticAt (hU μ _)) (hf _)).sub (hf x)).fun_const_smul (c := a⁻¹)
+
 lemma Dfw_cfgX_analyticAt {n : ℕ} [NeZero n] (a : ℂ) {f : E → Site n → Mat} {g : E → Fin 4 → Site n → Mat}
     {p₀ : E} (hg : ∀ μ z, AnalyticAt ℂ (fun p => g p μ z) p₀) (hf : ∀ z, AnalyticAt ℂ (fun p => f p z) p₀)
     (μ : Fin 4) (x : Site n) : AnalyticAt ℂ (fun p => Dfw a (cfgX (g p)) μ (f p) x) p₀ := by
-  simp only [Dfw]
-  refine ((Ad_analyticAt ?_ (hf _)).sub (hf x)).fun_const_smul (c := a⁻¹)
+  refine Dfw_analyticAt_of_links a (U := fun p => cfgX (g p)) (fun μ z => ?_) hf μ x
   simp only [cfgX, expU_val]
-  exact (NormedSpace.exp_analytic _).comp_of_eq ((hg μ x).fun_const_smul (c := Complex.I)) rfl
+  exact (NormedSpace.exp_analytic _).comp_of_eq ((hg μ z).fun_const_smul (c := Complex.I)) rfl
 
 lemma Dbw_cfgX_analyticAt {n : ℕ} [NeZero n] (a : ℂ) {f : E → Site n → Mat} {g : E → Fin 4 → Site n → Mat}
     {p₀ : E} (hg : ∀ μ z, AnalyticAt ℂ (fun p => g p μ z) p₀) (hf : ∀ z, AnalyticAt ℂ (fun p => f p z) p₀)
     (μ : Fin 4) (x : Site n) : AnalyticAt ℂ (fun p => Dbw a (cfgX (g p)) μ (f p) x) p₀ := by
-  have hv : ∀ p, (cfgX (g p)).val ⟨x, μ, false⟩ = (cfgX (g p) μ (x - unit n μ))⁻¹ := fun p => rfl
-  simp only [Dbw, hv]
-  refine ((Ad_analyticAt (inv_analyticAt ?_) (hf _)).sub (hf x)).fun_const_smul (c := a⁻¹)
+  refine Dbw_analyticAt_of_links a (U := fun p => cfgX (g p)) (fun μ z => ?_) hf μ x
   simp only [cfgX, expU_val]
-  exact (NormedSpace.exp_analytic _).comp_of_eq ((hg μ _).fun_const_smul (c := Complex.I)) rfl
+  exact (NormedSpace.exp_analytic _).comp_of_eq ((hg μ z).fun_const_smul (c := Complex.I)) rfl
+
+/-- The scalar average of an analytic family depends analytically on its transports. -/
+lemma Qpseq_analyticAt_of_transports [NeZero N] {U : E → Config N NF} {p₀ : E}
+    (hWa : ∀ y ∈ detB S.toDomSeq, ∀ x, AnalyticAt ℂ (fun p => (Wf S (U p) y x : Mat)) p₀)
+    {f : E → Site NF → Mat} (hf : ∀ x, AnalyticAt ℂ (fun p => f p x) p₀)
+    (b : SequenceIndex.BPt S) :
+    AnalyticAt ℂ (fun p => SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (U p) (f p) b) p₀ := by
+  simp only [Qpseq_eq, avgW]
+  obtain ⟨hb, -⟩ := ptOfBP_spec S b
+  refine AnalyticAt.fun_const_smul (Finset.analyticAt_fun_sum _ fun o _ => ?_)
+  exact Ad_analyticAt (hWa _ hb _) (hf _)
 
 /-- `Q'(e^{iX})f` at a point of `𝐁` is analytic in `X` where the transports are. -/
 lemma Qpseq_analyticAt [NeZero N] {X : Fin 4 → Site NF → Mat}
     (hWa : ∀ y ∈ detB S.toDomSeq, ∀ x, AnalyticAt ℂ (fun X' => ((Wf S (cfgX X') y x : GLN) : Mat)) X)
     (f : Site NF → Mat) (b : SequenceIndex.BPt S) :
-    AnalyticAt ℂ (fun X' => SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') f b) X := by
-  simp only [Qpseq_eq, avgW]
-  obtain ⟨hb, -⟩ := ptOfBP_spec S b
-  refine AnalyticAt.fun_const_smul (Finset.analyticAt_fun_sum _ fun o _ => ?_)
-  exact Ad_analyticAt (hWa _ hb _) analyticAt_const
+    AnalyticAt ℂ (fun X' => SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') f b) X :=
+  Qpseq_analyticAt_of_transports S (f := fun _ => f) hWa (fun _ => analyticAt_const) b
+
+/-- The transpose of the scalar average depends analytically on its transports. -/
+lemma QpseqStar_analyticAt_of_transports [NeZero N] {U : E → Config N NF} {p₀ : E}
+    (hWa : ∀ y ∈ detB S.toDomSeq, ∀ x, AnalyticAt ℂ (fun p => (Wf S (U p) y x : Mat)) p₀)
+    {μ : E → SequenceIndex.BPt S → Mat} (hμ : ∀ b, AnalyticAt ℂ (fun p => μ p b) p₀)
+    (x : Site NF) :
+    AnalyticAt ℂ (fun p => SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (U p)
+      (μ p) x) p₀ := by
+  have e (p : E) : SequenceOperators.QpseqStar S (fun _ => True)
+      (fun W => LogM (W : Mat)) (U p) (μ p) x =
+      Ad (Wf S (U p) (bc S.toDomSeq x) x)⁻¹ (extB S (μ p) (bc S.toDomSeq x)) := by
+    rw [QpseqStar_eq S (U p) (μ p)]; rfl
+  simp only [e, extB]
+  refine Ad_analyticAt (inv_analyticAt (hWa _ (bc_mem_detB S x) x)) ?_
+  split_ifs with h
+  · exact hμ _
+  · exact analyticAt_const
 
 /-- `Q'^*(e^{iX})μ(X)` is analytic in `X` for an analytic family `μ`. -/
 lemma QpseqStar_analyticAt [NeZero N] {X : Fin 4 → Site NF → Mat}
@@ -72,16 +111,35 @@ lemma QpseqStar_analyticAt [NeZero N] {X : Fin 4 → Site NF → Mat}
     {μ : (Fin 4 → Site NF → Mat) → SequenceIndex.BPt S → Mat} (hμ : ∀ b, AnalyticAt ℂ (fun X' => μ X' b) X)
     (x : Site NF) :
     AnalyticAt ℂ (fun X' => SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X')
-      (μ X') x) X := by
-  have e : ∀ X' : Fin 4 → Site NF → Mat, SequenceOperators.QpseqStar S (fun _ => True)
-      (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') (μ X') x =
-      Ad (Wf S (cfgX X') (bc S.toDomSeq x) x)⁻¹ (extB S (μ X') (bc S.toDomSeq x)) := fun X' => by
-    rw [QpseqStar_eq S (cfgX X') (μ X')]; rfl
-  simp only [e, extB]
-  refine Ad_analyticAt (inv_analyticAt (hWa _ (bc_mem_detB S x) x)) ?_
-  split_ifs with h
-  · exact hμ _
-  · exact analyticAt_const
+      (μ X') x) X :=
+  QpseqStar_analyticAt_of_transports S hWa hμ x
+
+/-- The retained scalar inverse is analytic where the links and scalar
+transports are analytic and the compressed kernel is a unit. -/
+theorem Gp_analyticAt_of_transports [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (D : Set (Site NF)) {U : E → Config N NF} {p₀ : E}
+    (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀)
+    (hW : ∀ y ∈ detB S.toDomSeq, ∀ x, AnalyticAt ℂ (fun p => (Wf S (U p) y x : Mat)) p₀)
+    (hK : IsUnit (ckern (SequenceOperators.piF0 hG D)
+      (SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Mat)) (U p₀) 1))) :
+    ∀ f : Site NF → Mat, AnalyticAt ℂ (fun p =>
+      SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) (U p) 1 D f) p₀ := by
+  let a : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
+  let Q (p : E) := SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (U p)
+  let w (b : SequenceIndex.BPt S) :=
+    ((SequenceOperators.aseq 1 S.L b.1.1 : ℝ) : ℂ) * (((b.ay : ℝ) : ℂ) ^ 2)⁻¹
+  refine cinv_analyticAt (SequenceOperators.piF0 hG D)
+    (T := fun p : E => SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Mat)) (U p) 1)
+    (p₀ := p₀) ?_ hK
+  intro f
+  refine pi_analyticAt fun x => AnalyticAt.add ?_ ?_
+  · change AnalyticAt ℂ (fun p => ∑ μ : Fin 4, Dbw a (U p) μ (Dfw a (U p) μ f) x) p₀
+    exact Finset.analyticAt_fun_sum _ fun μ _ =>
+      Dbw_analyticAt_of_links a hU
+        (fun z => Dfw_analyticAt_of_links (f := fun _ => f) a hU (fun _ => analyticAt_const) μ z) μ x
+  · exact QpseqStar_analyticAt_of_transports S hW (μ := fun p => mulW w (Q p f))
+      (fun b => (Qpseq_analyticAt_of_transports S (f := fun _ => f) hW (fun _ => analyticAt_const) b).fun_const_smul)
+      x
 
 set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) for `G'`, on the torus**: `X ↦ G'(e^{iX})f` is analytic at every regular `X₀` with `α₁L`
@@ -104,30 +162,7 @@ theorem Gp_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   have hcomm := DeltaS_comm_pi S hG (cfgX X) (Wf S (cfgX X)) (fun μ x Z => proj_Ad hG (hUc μ x) Z)
     (fun y hy x hx Z => proj_Ad hG (hWc y hy x hx) Z)
   have hUG := Gp_exists S hG (cfgX X) hcomm (H.hK (N := N))
-  have hid : ∀ μ z, AnalyticAt ℂ (fun X' : Fin 4 → Site NF → Mat => X' μ z) X := fun μ z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site NF → Mat) μ)).analyticAt X
-  have hDP : ∀ f', AnalyticAt ℂ (fun X' => SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 f') X := by
-    intro f'
-    have e : ∀ X' : Fin 4 → Site NF → Mat, SequenceOperators.DeltaP S (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') 1 f' =
-        Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') (D0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') f') +
-          SequenceOperators.constraintOp0 S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X')
-            1 f' := fun X' => rfl
-    simp only [e]
-    refine pi_analyticAt fun x => AnalyticAt.add ?_ ?_
-    · have hs : ∀ μ, AnalyticAt ℂ (fun X' : Fin 4 → Site NF → Mat => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ))
-          (cfgX X') μ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') μ f') x) X := fun μ =>
-        Dbw_cfgX_analyticAt (g := fun p => p) (f := fun p => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX p) μ f') _
-          hid (fun z => Dfw_cfgX_analyticAt (g := fun p => p) (f := fun _ => f') _ hid (fun _ => analyticAt_const) μ z)
-          μ x
-      exact Finset.analyticAt_fun_sum _ fun μ _ => hs μ
-    · refine QpseqStar_analyticAt S hWa (μ := fun X' => mulW (fun y : SequenceIndex.BPt S =>
-        ((SequenceOperators.aseq 1 S.L y.1.1 : ℝ) : ℂ) * (((y.ay : ℝ) : ℂ) ^ 2)⁻¹)
-          (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') f'))
-        (fun b => (Qpseq_analyticAt S hWa f' b).fun_const_smul) x
-  exact cinv_analyticAt _ hDP hUG f
+  exact Gp_analyticAt_of_transports S hG Set.univ (cfgX_analyticAt X) hWa hUG f
 
 set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `(Q'G'²Q'^*)^{-1}`, `P`, and `R`, on the torus**: at every regular `X₀` with `α₁L` small,

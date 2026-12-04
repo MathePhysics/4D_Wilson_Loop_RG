@@ -282,15 +282,15 @@ private lemma rowBox_bondCoords (b : LBond S) (i : Fin 4) {x : Fine} (hx : x ∈
     Nat.mod_eq_of_lt (show m' i < SequenceAverages.N0 S by omega)] at hei
   omega
 
-private lemma rowBoxData {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+private lemma rowBoxData {G : GaugeGroup N}
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
-    (b : LBond S) {α : ℝ} (hP : PlaqBoundHS U ((S.toDomSeq).Ω (b.scale - 1)) α) :
+    (b : LBond S) {α : ℝ} (hP : PlaqBoundHS U (rowBox S b) α) :
     BoxData U (rowBoxOrigin S b) (rowBoxWidth S b) α := by
   refine ⟨fun _ _ _ _ => G.unitary _ (hU _ _), ?_⟩
   intro m i j hij hm hi hj
   have hmBox (m' : Fin 4 → ℕ) (hm' : CoreLean.InBox (rowBoxWidth S b) m') :
-      pt (rowBoxOrigin S b) m' ∈ (S.toDomSeq).Ω (b.scale - 1) :=
-    rowBox_mem_prev S hRM b ((mem_rowBox_iff S b _).mpr ⟨m', hm', rfl⟩)
+      pt (rowBoxOrigin S b) m' ∈ rowBox S b :=
+    (mem_rowBox_iff S b _).mpr ⟨m', hm', rfl⟩
   have hnext {m' : Fin 4 → ℕ} (hm' : CoreLean.InBox (rowBoxWidth S b) m')
       {ν : Fin 4} (hν : m' ν + 1 < rowBoxWidth S b ν) :
       CoreLean.InBox (rowBoxWidth S b) (Function.update m' ν (m' ν + 1)) := by
@@ -328,12 +328,12 @@ private lemma treeGauge_mem {G : GaugeGroup N} (U : Config N (SequenceAverages.N
 open scoped Matrix.Norms.L2Operator in
 /-- The plaquette bound supplies a gauge with small logarithms on all bonds
 in the row box. The bound applies to both orientations. -/
-theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+theorem rowBox_gauge_logs_on_box {G : GaugeGroup N}
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
     {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 12 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1 / 4)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
-    (b : LBond S) (hb : 0 < b.scale) :
+    (b : LBond S) (hb : 0 < b.scale)
+    (hP : PlaqBoundHS U (rowBox S b)
+      (εp * (SequenceAverages.a0 S / sp S.L S.k (b.scale - 1)) ^ 2)) :
     ∃ u : Fine → GLN, (∀ x, u x ∈ G.carrier) ∧
       ∀ d : Bond (SequenceAverages.N0 S), d.site ∈ rowBox S b → d.plus ∈ rowBox S b →
         ∃ X : Mat, (U.gauge u).val d = expU (Complex.I • X) ∧
@@ -349,14 +349,13 @@ theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM
   have hstep : r * SequenceAverages.a0 S = S.L * sp S.L S.k (b.scale - 1) := by
     change sp S.L S.k b.scale = S.L * sp S.L S.k (b.scale - 1)
     rw [← SeqDom.sp_succ, Nat.sub_add_cancel hb]
-  have hpl : PlaqBoundHS U ((S.toDomSeq).Ω (b.scale - 1)) α := by
+  have hpl : PlaqBoundHS U (rowBox S b) α := by
     have heq : SequenceAverages.a0 S / sp S.L S.k (b.scale - 1) = S.L * r⁻¹ := by
       field_simp
       nlinarith only [hstep]
-    have h := hP (b.scale - 1) ((Nat.sub_le _ _).trans b.property.1)
-    rw [heq] at h
+    rw [heq] at hP
     have he : εp * ((S.L : ℝ) * r⁻¹) ^ 2 = α := by dsimp [α]; ring
-    rwa [he] at h
+    rwa [he] at hP
   have hwidth (i : Fin 4) : rowBoxWidth S b i ≤ SequenceAverages.N0 S :=
     (rowBoxWidth_le S b i).trans ((by omega : 4 * S.L ^ b.scale ≤ 6 * S.L ^ b.scale).trans
       (fineSize_ge S (j := b.scale) b.property.1))
@@ -370,7 +369,7 @@ theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM
     let W := (U.gauge u) i (pt (rowBoxOrigin S b) m)
     have hw : ‖(W : Mat) - 1‖ ≤ δ := by
       have h := (cube_gauge (rowBoxWidth_le S b) hwidth (by dsimp [α]; positivity)
-        (rowBoxData S hRM U hU b hpl) hm hi).2
+        (rowBoxData S U hU b hpl) hm hi).2
       refine h.trans (le_of_eq ?_)
       push_cast
       change 3 * Real.sqrt N * (4 * r) * α = δ
@@ -406,15 +405,34 @@ theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM
     rw [hX, expU_inv, smul_neg]
   · exact hpos i x h₀ h₁
 
+open scoped Matrix.Norms.L2Operator in
+/-- Restrict the sequence plaquette estimate to the row box. -/
+theorem rowBox_gauge_logs {G : GaugeGroup N} (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 12 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1 / 4)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
+    (b : LBond S) (hb : 0 < b.scale) :
+    ∃ u : Fine → GLN, (∀ x, u x ∈ G.carrier) ∧
+      ∀ d : Bond (SequenceAverages.N0 S), d.site ∈ rowBox S b → d.plus ∈ rowBox S b →
+        ∃ X : Mat, (U.gauge u).val d = expU (Complex.I • X) ∧
+          ‖X‖ ≤ 19 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp * ((S.L : ℝ) ^ b.scale)⁻¹ :=
+  rowBox_gauge_logs_on_box S U hU hε hsmall b hb fun i j x hx =>
+    hP _ ((Nat.sub_le _ _).trans b.property.1) i j x
+      ⟨rowBox_mem_prev S hRM b hx.1, rowBox_mem_prev S hRM b hx.2.1,
+        rowBox_mem_prev S hRM b hx.2.2.1, rowBox_mem_prev S hRM b hx.2.2.2⟩
+
 /-- The actual average maps real Lie algebra fields to real layer data under
 the scaled plaquette hypothesis. -/
-theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem Qseq_mem_lie_of_plaquettes_uniform_on [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
       (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
-      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+      ∀ D : Set (Site (SequenceAverages.N0 S)),
+      (∀ b : LBond S, 0 < b.scale → rowBox S b ⊆ D) →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j ∩ D)
         (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
       ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
         Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
@@ -423,7 +441,7 @@ theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : 
   let K := 19 * Real.sqrt N * (L : ℝ) ^ 2
   have hK : 0 ≤ K := by dsimp [K]; positivity
   refine ⟨min d (1 / 32) / (K + 1), div_pos (lt_min hd (by norm_num)) (by positivity), ?_⟩
-  intro S hSL hRM hn U hU εp hεp hεδ hP A hA b
+  intro S hSL hRM hn U hU εp hεp hεδ D hD hP A hA b
   subst L
   by_cases hb : b.scale = 0
   · rw [Qseq_scale_zero _ _ _ _ _ _ hb]
@@ -434,11 +452,33 @@ theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : 
     have h := hKε.trans (min_le_right d (1 / 32))
     dsimp [K] at h
     nlinarith only [h, show 0 ≤ Real.sqrt N * (S.L : ℝ) ^ 2 * εp by positivity]
-  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs S hRM U hU hεp hsmall hP b (Nat.pos_of_ne_zero hb)
+  have hbpos := Nat.pos_of_ne_zero hb
+  have hbox (x : Site (SequenceAverages.N0 S)) (hx : x ∈ rowBox S b) :
+      x ∈ (S.toDomSeq).Ω (b.scale - 1) ∩ D := ⟨rowBox_mem_prev S hRM b hx, hD b hbpos hx⟩
+  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs_on_box S U hU hεp hsmall b hbpos fun i j x hx =>
+    hP _ ((Nat.sub_le _ _).trans b.property.1) i j x
+      ⟨hbox _ hx.1, hbox _ hx.2.1, hbox _ hx.2.2.1, hbox _ hx.2.2.2⟩
   refine hreal S rfl hn U hU b u hu (mul_nonneg hK hεp) (hKε.trans (min_le_left _ _)) ?_ A hA
   intro e he
   obtain ⟨_, h₀, h₁⟩ := Finset.mem_filter.mp he
   exact hlogs ⟨e.1, e.2, true⟩ (Xc_subset_rowBox S b h₀) (Xc_subset_rowBox S b h₁)
+
+/-- The vector average is real when the plaquette bounds hold on the
+whole sequence of domains. -/
+theorem Qseq_mem_lie_of_plaquettes_uniform [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) → ∀ b : LBond S,
+        Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A b ∈ G.lie := by
+  obtain ⟨δ, hδ, h⟩ := Qseq_mem_lie_of_plaquettes_uniform_on G hGc hG L hL₀
+  exact ⟨δ, hδ, fun S hSL hRM hn U hU εp hε hs hP =>
+    h S hSL hRM hn U hU hε hs Set.univ (fun _ _ _ _ => Set.mem_univ _)
+      (by simpa only [Set.inter_univ] using hP)⟩
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in

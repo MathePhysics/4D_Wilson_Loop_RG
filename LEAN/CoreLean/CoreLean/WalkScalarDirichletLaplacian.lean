@@ -12,7 +12,7 @@ variable {N n : ℕ} [NeZero n]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero n] in
-private lemma lap_one_eq_signed (U : Config N n) (v : Site n → Mat) (x : Site n) :
+lemma lap_one_eq_signed (U : Config N n) (v : Site n → Mat) (x : Site n) :
     Lap 1 U v x = -(∑ κ : Fin 4, (Dd true U κ v x + Dd false U κ v x)) := by
   rw [← Finset.sum_neg_distrib]
   unfold Lap

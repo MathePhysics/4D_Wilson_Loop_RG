@@ -10,7 +10,7 @@ namespace CoreLean
 namespace WalkLocal
 
 open Lattices SeqDom WalkBridge PartitionUnity SmallFieldBlocks SFBounds SequenceOperators
-  CompressedInverse BlockCalc SmallPlaquettes SFBox SmallFieldDecay
+  CompressedInverse BlockCalc SmallPlaquettes SFBox SmallFieldDecay PairConcrete SequenceSymmetry
 open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
@@ -128,10 +128,12 @@ theorem retained_vector_walk_contraction_and_series
                   (∀ i x, bc S.toDomSeq x ≠ p.1 → J i x = 0) →
                   ∀ i x, ‖R J i x‖ ≤ (C / (S.L : ℝ) ^ S.mM) *
                     Real.exp (-(r * S.dF (bc S.toDomSeq x) p.1)) * m) ∧
-                ∀ q (p : Bp S) (J : Forms) (m : ℝ), (∀ i x, ‖J i x‖ ≤ m) →
+                (∀ q (p : Bp S) (J : Forms) (m : ℝ), (∀ i x, ‖J i x‖ ≤ m) →
                   (∀ i x, bc S.toDomSeq x ≠ p.1 → J i x = 0) →
                   ∀ i x, ‖(P * vectorDirichletFactor hM hR hme heM hD hG V q) J i x‖ ≤
-                    (C / (S.L : ℝ) ^ S.mM) * Real.exp (-(r * S.dF (bc S.toDomSeq x) p.1)) * m := by
+                    (C / (S.L : ℝ) ^ S.mM) * Real.exp (-(r * S.dF (bc S.toDomSeq x) p.1)) * m) ∧
+                let d : Data S N := ⟨fun _ => True, fun W => LogM (W : Mat), V, 0, 1, D⟩
+                UnitG' S hG d ∧ UnitMD S hG d := by
   classical
   by_cases hSeq : ∃ S₀ : SeqDom, S₀.L = L
   swap
@@ -209,11 +211,11 @@ theorem retained_vector_walk_contraction_and_series
   obtain ⟨V, hV, hAgree, hGroup, hAd, hElli⟩ :=
     hElliptic S hSL hM hR hme heM hTor he hmE' hRe hRM hD hW
       U₀ α₀ hα₀ hU₀ hreg A hAc α₁ hα₁ hA U hU (hSmall.trans (min_le_left _ _))
-  obtain ⟨VP, hVP, _, _, _, hRateV, _, hProj⟩ :=
+  obtain ⟨VP, hVP, _, _, _, hRateV, hUnits, hProj⟩ :=
     hProjection S hSL hM hR hme heM hTor he hmP' ((le_max_left _ _).trans he₀) hmwP
       hRe hn hRM hD hW U₀ α₀ hα₀ hU₀ hreg A hAc α₁ hα₁ hA U hU
       (hSmall.trans (min_le_right _ _))
-  rw [hVP.trans hV.symm] at hProj
+  rw [hVP.trans hV.symm] at hUnits hProj
   refine ⟨V, hV, hAgree, ?_⟩
   obtain ⟨⟨_, hεS⟩, hSumS⟩ := hSum S hSL hRM₀
   have hεS' := hεS
@@ -351,7 +353,7 @@ theorem retained_vector_walk_contraction_and_series
         dsimp only [b]; ring
       _ = _ := by rw [Real.mul_self_sqrt (Nat.cast_nonneg N), hCEq]
   rw [hCoeff] at hRows
-  refine ⟨hRows, ?_⟩
+  refine ⟨hRows, ?_, hUnits⟩
   intro q p J m hJ hSrc i x
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N from NeZero.pos N)
   have hNN : (N : ℝ) ≤ (N : ℝ) ^ 2 := by

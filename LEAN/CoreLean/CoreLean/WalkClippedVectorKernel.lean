@@ -186,7 +186,108 @@ def ClippedVectorL2Kernel (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
       √(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw (spacing : ℂ) U ν (v k) x) ≤
         SequenceAverages.a0 T ^ 2 / spacing ^ 2 * (3 * T.L * B)
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 650000 in
+/-- Rescale the gauge-transformed vector Green bounds from unit
+stencils to any positive physical spacing. -/
+theorem vector_l2_kernel_of_gauge_rows (T : SeqDom)
+    (Uc U' : Config N (SequenceAverages.N0 T))
+    (P : Module.End ℂ (Form1 N (SequenceAverages.N0 T)))
+    (u : Site (SequenceAverages.N0 T) → Matˣ)
+    {ρ C : ℝ}
+    (hAgree : ∀ J K, P (J + DsUc Uc K) = P (J + DsUc U' K))
+    (hGradAgree : ∀ J (ν k : Fin 4) (x : Site (SequenceAverages.N0 T)),
+      Dfw 1 Uc ν (P J k) x = Dfw 1 U' ν (P J k) x)
+    (hLocal : ∀ {y p : Site (SequenceAverages.N0 T)},
+      y ∈ detB T.toDomSeq → p ∈ detB T.toDomSeq →
+      ∀ (J : Form1 N (SequenceAverages.N0 T)) (K : Fin 4 → Form1 N (SequenceAverages.N0 T)),
+        (∀ k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc p) p → J k x = 0) →
+        (∀ ν k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc p) p → K ν k x = 0) →
+        ∀ (h : Site (SequenceAverages.N0 T) → ℝ) (H : ℝ), 0 ≤ H →
+          (∀ x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc y) y → h x = 0) →
+          (∀ x, |h x| ≤ H) →
+          let v := P (AdF1 u J + DsUc U' (fun i => AdF1 u (K i)))
+          let W := Real.exp (2 * ρ) * Real.exp (-(ρ * T.dF y p)) * H
+          let I := C * Real.exp (2 * ρ) * ((T.L : ℝ) ^ T.toDomSeq.sc p *
+            √(∑ x, nsq fun k => AdF1 u J k x) +
+            √(∑ x, ∑ ν : Fin 4, nsq fun k => AdF1 u (K ν) k x))
+          √(∑ x, h x ^ 2 * nsq fun k => v k x) ≤
+            SequenceAverages.a0 T ^ 2 * ((T.L : ℝ) ^ T.toDomSeq.sc y *
+              Real.exp (2 * ρ) * Real.exp (-(ρ * T.dF y p)) * H * I) ∧
+          √(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw 1 U' ν (v k) x) ≤
+            SequenceAverages.a0 T ^ 2 * (3 * T.L * W * I)) :
+    ClippedVectorL2Kernel T Uc P ρ C := by
+  intro y y' hy hy' s hs J K hJs hKs h H hH hhs hhb
+  let Js : Form1 N (SequenceAverages.N0 T) := (s : ℂ) • J
+  let g : Site (SequenceAverages.N0 T) → Matˣ := fun x => (u x)⁻¹
+  have hJ₂ : AdF1 (n := SequenceAverages.N0 T) u (AdF1 g Js) = Js :=
+    AdF1_inv_cancel u Js
+  have hK₂ : (fun i => AdF1 (n := SequenceAverages.N0 T) u (AdF1 g (K i))) = K :=
+    funext fun i => AdF1_inv_cancel u (K i)
+  have hKs' : ∀ μ k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc y') y' → AdF1 g (K μ) k x = 0 := by
+    intro μ k x hx
+    change Ad (g x) (K μ k x) = 0
+    rw [hKs μ k x hx]
+    simp [Ad]
+  have hJs' : ∀ k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc y') y' → AdF1 g Js k x = 0 := by
+    intro k x hx
+    change Ad (g x) ((s : ℂ) • J k x) = 0
+    rw [hJs k x hx, smul_zero]
+    simp [Ad]
+  obtain ⟨hval, hgrad⟩ := @hLocal y y' hy hy' (AdF1 g Js) (fun i => AdF1 g (K i))
+    hJs' hKs' h H hH hhs hhb
+  rw [hJ₂, hK₂] at hval hgrad
+  have hK_apply (i : Fin 4) : AdF1 u (AdF1 g (K i)) = K i := AdF1_inv_cancel u (K i)
+  let v := P (Js + DsUc U' K)
+  have heq : P (Js + DsUc Uc K) = v := hAgree Js K
+  have hdiff (ν : Fin 4) (x : Site (SequenceAverages.N0 T)) :
+      (fun k => Dfw 1 Uc ν (v k) x) = fun k => Dfw 1 U' ν (v k) x :=
+    funext fun k => hGradAgree (Js + DsUc U' K) ν k x
+  have hsource : P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) = (s : ℂ)⁻¹ • v := by
+    have he : (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i)) =
+        (s : ℂ)⁻¹ • DsUc Uc K := by
+      funext i x
+      simp only [DsUc, Finset.sum_apply, Dbw_scale (s : ℂ), Pi.smul_apply, Finset.smul_sum]
+    have hc : (s : ℂ)⁻¹ * (s : ℂ) = 1 :=
+      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hs.ne')
+    rw [← heq, ← map_smul, smul_add, he]
+    simp only [Js, smul_smul, hc, one_smul]
+  have hJnorm : √(∑ x, nsq fun k => Js k x) = s * √(∑ x, nsq fun k => J k x) := by
+    simp_rw [Js, nsq, Pi.smul_apply, RegularAverages.hs2_smul, Complex.norm_real,
+      Real.norm_of_nonneg hs.le, ← Finset.mul_sum]
+    rw [Real.sqrt_mul (sq_nonneg s), Real.sqrt_sq hs.le]
+  rw [hJnorm] at hval hgrad
+  change (√(∑ x, h x ^ 2 * nsq fun k =>
+      P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) k x) ≤ _) ∧
+    (√(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw (s : ℂ) Uc ν
+      (P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) k) x) ≤ _)
+  rw [hsource]
+  constructor
+  · have hn : 0 ≤ s⁻¹ := inv_nonneg.mpr hs.le
+    simp_rw [nsq, Pi.smul_apply, RegularAverages.hs2_smul, norm_inv, Complex.norm_real,
+      Real.norm_of_nonneg hs.le, ← Finset.mul_sum, mul_left_comm (h _ ^ 2) (s⁻¹ ^ 2),
+      ← Finset.mul_sum]
+    rw [Real.sqrt_mul (sq_nonneg s⁻¹), Real.sqrt_sq hn]
+    refine (mul_le_mul_of_nonneg_left hval hn).trans_eq ?_
+    simp only [div_eq_mul_inv, nsq, hK_apply]
+    ring
+  · have hscale (ν : Fin 4) (x : Site (SequenceAverages.N0 T)) :
+        (fun k => Dfw (s : ℂ) Uc ν (((s : ℂ)⁻¹ • v) k) x) =
+          fun k => (((s ^ 2)⁻¹ : ℝ) : ℂ) • Dfw 1 U' ν (v k) x := by
+      have hc : (s : ℂ)⁻¹ * (s : ℂ)⁻¹ = (((s ^ 2)⁻¹ : ℝ) : ℂ) := by
+        push_cast
+        rw [← inv_pow, pow_two]
+      simp only [Pi.smul_apply, Dfw_scale (s : ℂ), Dfw_one_smul, smul_smul, hc]
+      exact congrArg (fun f k => (((s ^ 2)⁻¹ : ℝ) : ℂ) • f k) (hdiff ν x)
+    simp_rw [hscale, nsq, RegularAverages.hs2_smul, ← Finset.mul_sum]
+    have hs' : 0 ≤ (s ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg s)
+    rw [Complex.norm_real, Real.norm_of_nonneg hs']
+    simp_rw [mul_left_comm (h _ ^ 2) (((s ^ 2)⁻¹) ^ 2), ← Finset.mul_sum]
+    rw [Real.sqrt_mul (sq_nonneg ((s ^ 2)⁻¹)), Real.sqrt_sq hs']
+    refine (mul_le_mul_of_nonneg_left hgrad hs').trans_eq ?_
+    simp only [div_eq_mul_inv, nsq, hK_apply]
+    ring
+
+set_option maxHeartbeats 900000 in
 -- Rescale the source and the output in the Hilbert–Schmidt norm.
 /-- The local Hilbert–Schmidt bounds for values and forward differences
 on the retained cube, also for sources with a physical backward divergence. -/
@@ -239,101 +340,21 @@ theorem clipped_cube_vector_l2_of_agree (G : GaugeGroup N) (hGc : IsClosed G.mat
   have hfr := GsD_frame hG T hRM (hn_of_mM T (hm₀.trans hm)) hW hUU 1 ha₀
   have hlocal := @hGs T hTl hm hTr B α D hW.hwide hreg (by dsimp [α]; positivity) ha' hBc u huG
   let P := GsD T hG (fun _ => True) (fun W => LogM (W : Mat)) U' 1 D ha₀
-  have hu (x : Site (SequenceAverages.N0 T)) : (u x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-    G.unitary _ (huG x)
-  dsimp only
-  rw [hfr]
-  intro y y' hy hy' s hs J K hJs hKs h H hH hhs hhb
-  let Js : Form1 N (SequenceAverages.N0 T) := (s : ℂ) • J
-  let g : Site (SequenceAverages.N0 T) → Matˣ := fun x => (u x)⁻¹
-  have hJ₂ : AdF1 (n := SequenceAverages.N0 T) u (AdF1 g Js) = Js :=
-    AdF1_inv_cancel u Js
-  have hK₂ : (fun i => AdF1 (n := SequenceAverages.N0 T) u (AdF1 g (K i))) = K :=
-    funext fun i => AdF1_inv_cancel u (K i)
-  have hKs' : ∀ μ k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc y') y' → AdF1 g (K μ) k x = 0 := by
-    intro μ k x hx
-    change Ad (g x) (K μ k x) = 0
-    rw [hKs μ k x hx]
-    simp [Ad]
-  have hJs' : ∀ k x, x ∉ Blk T.toDomSeq (T.toDomSeq.sc y') y' → AdF1 g Js k x = 0 := by
-    intro k x hx
-    change Ad (g x) ((s : ℂ) • J k x) = 0
-    rw [hJs k x hx, smul_zero]
-    simp [Ad]
-  obtain ⟨hval, hgrad⟩ := @hlocal y y' hy hy' (AdF1 g Js) (fun i => AdF1 g (K i))
-    hJs' hKs' h H hH hhs hhb
-  rw [hJ₂, hK₂] at hval hgrad
-  let v := P (Js + DsUc U' K)
-  have heq : P (Js + DsUc Uc K) = v := by
+  have hAgree (J : Form1 N (SequenceAverages.N0 T)) (K : Fin 4 → Form1 N (SequenceAverages.N0 T)) :
+      P (J + DsUc Uc K) = P (J + DsUc U' K) := by
     let E := piF1 hG D
     have hs := piF1_DsUc_agree (T := T) hG hUU K
-    have he : E (Js + DsUc Uc K) = E (Js + DsUc U' K) := by
-      rw [map_add, map_add, hs]
+    have he : E (J + DsUc Uc K) = E (J + DsUc U' K) := by rw [map_add, map_add, hs]
     exact (cinv_P (piF1_idem hG D) _).symm.trans
       ((congrArg P he).trans (cinv_P (piF1_idem hG D) _))
-  have hdiff (ν : Fin 4) (x : Site (SequenceAverages.N0 T)) :
-      (fun k => Dfw 1 Uc ν (v k) x) = fun k => Dfw 1 U' ν (v k) x := by
-    exact funext fun k => Dfw_frame_eq T hUU 1 ν
-      (fun z hz => GsD_out hG T U' 1 D ha₀ (Js + DsUc U' K) k hz) x
-  have hsource : P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) = (s : ℂ)⁻¹ • v := by
-    have he : (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i)) =
-        (s : ℂ)⁻¹ • DsUc Uc K := by
-      funext i x
-      simp only [DsUc, Finset.sum_apply, Dbw_scale (s : ℂ), Pi.smul_apply, Finset.smul_sum]
-    have hc : (s : ℂ)⁻¹ * (s : ℂ) = 1 :=
-      inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hs.ne')
-    rw [← heq, ← map_smul, smul_add, he]
-    simp only [Js, smul_smul, hc, one_smul]
-  have hJnorm : √(∑ x, nsq fun k => Js k x) = s * √(∑ x, nsq fun k => J k x) := by
-    simp_rw [Js, nsq, Pi.smul_apply, RegularAverages.hs2_smul, Complex.norm_real,
-      Real.norm_of_nonneg hs.le, ← Finset.mul_sum]
-    rw [Real.sqrt_mul (sq_nonneg s), Real.sqrt_sq hs.le]
-  rw [hJnorm] at hval hgrad
-  let C := CsV T N (dsf0 T) α (cDec T N (dsf0 T) α (etaW T N KoW CW' α) Cₜ Koₜ (dsf1 T N))
-  let E := Real.exp (2 * dsf1 T N)
-  let W := Real.exp (-(dsf1 T N * T.dF y y'))
-  let Jn := √(∑ x, nsq fun k => J k x)
-  let Kn := √(∑ x, ∑ μ : Fin 4, nsq fun k => K μ k x)
-  let u₀ := (T.L : ℝ) ^ T.toDomSeq.sc y
-  let u₁ := (T.L : ℝ) ^ T.toDomSeq.sc y'
-  let B := (E * W * H) * (C * E * (s * u₁ * Jn + Kn))
-  change (√(∑ x, h x ^ 2 * nsq fun k =>
-      P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) k x) ≤ _) ∧
-    (√(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw (s : ℂ) Uc ν
-      (P (J + (fun i => ∑ μ : Fin 4, Dbw (s : ℂ) Uc μ (K μ i))) k) x) ≤ _)
-  rw [hsource]
-  constructor
-  · have hn : 0 ≤ s⁻¹ := inv_nonneg.mpr hs.le
-    simp_rw [nsq, Pi.smul_apply, RegularAverages.hs2_smul, norm_inv, Complex.norm_real,
-      Real.norm_of_nonneg hs.le, ← Finset.mul_sum, mul_left_comm (h _ ^ 2) (s⁻¹ ^ 2),
-      ← Finset.mul_sum]
-    rw [Real.sqrt_mul (sq_nonneg s⁻¹), Real.sqrt_sq hn]
-    refine (mul_le_mul_of_nonneg_left hval hn).trans_eq ?_
-    change s⁻¹ * (SequenceAverages.a0 T ^ 2 * (u₀ * E * W * H * (C * E * (u₁ * (s * Jn) + Kn)))) =
-      SequenceAverages.a0 T ^ 2 / s * u₀ * B
-    dsimp only [B]
-    rw [div_eq_mul_inv]
-    ring
-  · have hscale (ν : Fin 4) (x : Site (SequenceAverages.N0 T)) :
-        (fun k => Dfw (s : ℂ) Uc ν (((s : ℂ)⁻¹ • v) k) x) =
-          fun k => (((s ^ 2)⁻¹ : ℝ) : ℂ) • Dfw 1 U' ν (v k) x := by
-      have hc : (s : ℂ)⁻¹ * (s : ℂ)⁻¹ = (((s ^ 2)⁻¹ : ℝ) : ℂ) := by
-        push_cast
-        rw [← inv_pow, pow_two]
-      simp only [Pi.smul_apply, Dfw_scale (s : ℂ), Dfw_one_smul, smul_smul, hc]
-      exact congrArg (fun f k => (((s ^ 2)⁻¹ : ℝ) : ℂ) • f k) (hdiff ν x)
-    simp_rw [hscale, nsq, RegularAverages.hs2_smul, ← Finset.mul_sum]
-    have hs' : 0 ≤ (s ^ 2)⁻¹ := inv_nonneg.mpr (sq_nonneg s)
-    rw [Complex.norm_real, Real.norm_of_nonneg hs']
-    simp_rw [mul_left_comm (h _ ^ 2) (((s ^ 2)⁻¹) ^ 2), ← Finset.mul_sum]
-    rw [Real.sqrt_mul (sq_nonneg ((s ^ 2)⁻¹)), Real.sqrt_sq hs']
-    refine (mul_le_mul_of_nonneg_left hgrad hs').trans_eq ?_
-    change (s ^ 2)⁻¹ * (SequenceAverages.a0 T ^ 2 *
-      (3 * T.L * (E * W * H) * (C * E * (u₁ * (s * Jn) + Kn)))) =
-        SequenceAverages.a0 T ^ 2 / s ^ 2 * (3 * T.L * B)
-    dsimp only [B]
-    rw [div_eq_mul_inv]
-    ring
+  have hGradAgree (J : Form1 N (SequenceAverages.N0 T)) (ν k : Fin 4)
+      (x : Site (SequenceAverages.N0 T)) :
+      Dfw 1 Uc ν (P J k) x = Dfw 1 U' ν (P J k) x :=
+    Dfw_frame_eq T hUU 1 ν (fun z hz => GsD_out hG T U' 1 D ha₀ J k hz) x
+  dsimp only
+  rw [hfr]
+  intro y p
+  exact @vector_l2_kernel_of_gauge_rows _ _ T Uc U' P u _ _ hAgree hGradAgree hlocal y p
 
 end WalkLocal
 end CoreLean

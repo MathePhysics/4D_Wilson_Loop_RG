@@ -33,29 +33,30 @@ private lemma ups_coord : ∀ (j : ℕ), j ≤ S.k →
     change SFCov.ups (hS S) S.mT S.k j (up (hS S) S.mT S.k j y) i = _
     rw [ups_coord j (by omega), hu, pow_succ, Nat.mul_assoc]
 
-private lemma uC_eq (u : Fine → GLN) (b : LBond S) :
-    SFCov.uC S u b = u (initialFine S b) := by
-  unfold SFCov.uC
-  congr 1
-  have hj : b.scale ≤ S.k := b.property.1
-  change SFCov.ups (hS S) S.mT S.k b.scale (crd S b.scale b.1.2.1) = initialFine S b
+/-- Lifting the coarse coordinate of a fine site on the coarse lattice
+returns the original fine site. -/
+lemma ups_crd_ef {j : ℕ} {x : Fine} (hj : j ≤ S.k) (hx : Blocks.InLat S.L j x) :
+    SFCov.ups (hS S) S.mT S.k j (crd S j (S.ef x)) = x := by
   funext i
-  rw [ups_coord S _ hj, ← ef_initialFine S b]
+  rw [ups_coord S _ hj]
   have hinj := emb_injective (N := SequenceAverages.N0 S) (L := S.L) (k := S.k) (m := S.mT)
     S.Lpos (N0_eq S)
-  have hinv : Function.invFun S.ef (S.ef (initialFine S b)) = initialFine S b :=
-    Function.leftInverse_invFun hinj _
+  have hinv : Function.invFun S.ef (S.ef x) = x := Function.leftInverse_invFun hinj _
   simp only [crd, hinv]
   have hN := NF_eq_mul S hj
   have hd := dvd_val_of_isMul (S := S)
-    (show S.L ^ b.scale ∣ SequenceAverages.N0 S by rw [hN]; exact dvd_mul_right _ _)
-    (initialFine_inLat S b i)
-  have hp : 0 < S.L ^ b.scale := pow_pos S.Lpos _
-  have hval : ((initialFine S b i).val / S.L ^ b.scale) < nn (hS S) S.mT S.k b.scale := by
+    (show S.L ^ j ∣ SequenceAverages.N0 S by rw [hN]; exact dvd_mul_right _ _) (hx i)
+  have hp : 0 < S.L ^ j := pow_pos S.Lpos _
+  have hval : ((x i).val / S.L ^ j) < nn (hS S) S.mT S.k j := by
     rw [Nat.div_lt_iff_lt_mul hp, Nat.mul_comm, ← hN]
     exact ZMod.val_lt _
   rw [ZMod.val_natCast, Nat.mod_eq_of_lt hval, Nat.mul_div_cancel' hd, ZMod.natCast_val,
     ZMod.cast_id', id_eq]
+
+private lemma uC_eq (u : Fine → GLN) (b : LBond S) :
+    SFCov.uC S u b = u (initialFine S b) := by
+  unfold SFCov.uC
+  rw [← ef_initialFine S b, ups_crd_ef S b.property.1 (initialFine_inLat S b)]
 
 private lemma singleBump_gauge (U : Config N (SequenceAverages.N0 S)) (u : Fine → GLN) (c : LBond S)
     (Z : Mat) : singleBump S (U.gauge u) c (Ad (u (initialFine S c)) Z) =
@@ -217,7 +218,7 @@ theorem Qat_diff_le_of_local (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 
   obtain ⟨δ, C3, hδ, hC3, h⟩ := Qat_diff_le_of_local_uniform G hGc hN S.L S.three_le_L
   exact ⟨δ, C3, hδ, hC3, h S rfl⟩
 
-private lemma Qat_congr_config
+lemma Qat_congr_config
     (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     {U V : Config N (SequenceAverages.N0 S)} (A : Form1 N (SequenceAverages.N0 S))
     {j : ℕ} {y : Fine} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)
@@ -236,7 +237,7 @@ private lemma Qat_congr_config
 
 open RelativeAverage RegularAverages SFLocal SFBox AxialStraightLattice in
 open scoped Matrix.Norms.L2Operator in
-private lemma exists_config_log_of_box {j : ℕ} {y : Fine} {μ : Fin 4}
+lemma exists_config_log_of_box {j : ℕ} {y : Fine} {μ : Fin 4}
     (hq : (j, y, μ) ∈ QB S) (U : Config N (SequenceAverages.N0 S)) {ε : ℝ}
     (hlog : ∀ e ∈ Bq S j y μ, ∃ X : Mat, U e.2 e.1 = expU (Complex.I • X) ∧
       ‖X‖ ≤ ε * ((S.L : ℝ) ^ j)⁻¹) :
