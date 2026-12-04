@@ -15,17 +15,10 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5500000 in
--- Assemble all three clauses with the coefficients of the global weighted estimates.
-/-- The retained divergence-form Landau proposition with the very same
-coefficients as the global Green and Hölder estimates. -/
-theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
-    {L : ℕ} (hL : 3 ≤ L) {β r B₀ Bβ B'₀ B'β : ℝ}
-    (hβ : 0 < β) (hβ₁ : β < 1) (hr : 0 < r)
-    (hB₀ : 0 ≤ B₀) (hBβ : 0 ≤ Bβ) (hB'₀ : 0 ≤ B'₀) :
-    ∃ a : ℝ, 0 < a ∧
+/-- The positive-scale divergence conclusion at a fixed regularity cutoff. -/
+def RetainedLandauDivergenceCanonicalAt {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (a : ℝ) : Prop :=
+    ∀ {β r B₀ Bβ B'₀ B'β : ℝ},
+      0 < β → β < 1 → 0 < r → 0 ≤ B₀ → 0 ≤ Bβ → 0 ≤ B'₀ →
     ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R → 2 ≤ S.mM →
       max (S.toContSeq.r1 (1 / 2) (r / 2)) (max (32 * r⁻¹ * Real.log L) ((L : ℝ)^2)) ≤
         ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
@@ -50,7 +43,7 @@ theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG 
     let Θ := EL^3 * (1 + Bg) * (1 + LR)
     let Cψ := (1 + 4 * EL * Bg) * (5 + 6 * EL * Bg * 400 + 6 * Bph * 400)
     let CK := Θ * (Bg + Bh) * (30 + 80 * (L : ℝ)^2 * EL * Cψ + 2 * 400)
-    (∀ j ≤ S.k, LatticePaths.PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2)) →
+    (∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2)) →
     ∀ (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S))
         (p : Form1 N (SequenceAverages.N0 S)) (γ : ℝ), 0 ≤ γ →
       (∀ μ ν x, K ν μ x = -K μ ν x) →
@@ -85,10 +78,20 @@ theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG 
       landauLocalHolderNorm V w β (-2) Ks ≤ 10 * Θ * γ * landauFieldNorm V w A ∧
       landauLocalHolderNorm V w β (-2) (fun (_ : Unit) => landauDivergencePsi hG d K ψ p A) ≤
         Cψ * Θ * γ * landauFieldNorm V w A ∧
-      landauValueNorm w (-3) m ≤ 3 * 400 * Θ * γ * landauFieldNorm V w A := by
+      landauValueNorm w (-3) m ≤ 3 * 400 * Θ * γ * landauFieldNorm V w A
+
+set_option maxRecDepth 4096 in
+-- Assemble all three clauses with the coefficients of the global weighted estimates.
+/-- The retained divergence-form Landau proposition with the very same
+coefficients as the global Green and Hölder estimates. -/
+theorem retained_landau_divergence_with_global_constants_positive_uniform {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    {L : ℕ} (hL : 3 ≤ L) :
+    ∃ a : ℝ, 0 < a ∧ RetainedLandauDivergenceCanonicalAt hG L a := by
   obtain ⟨a, ha, hSetup⟩ := retained_landau_divergence_setup_of_wide_regular G hG hGc hconn hL
   refine ⟨a, ha, ?_⟩
-  intro S hSL hR hM hRM ΩD hWide U α₀ hα₀ hU hRegU X hX α₁ hα₁ hαs hRegX
+  intro β r B₀ Bβ B'₀ B'β hβ hβ₁ hr hB₀ hBβ hB'₀
+    S hSL hR hM hRM ΩD hWide U α₀ hα₀ hU hRegU X hX α₁ hα₁ hαs hRegX
     hSmall hProp V D F EL Bg Bh Bph LR Θ Cψ CK hPlaq K ψ p γ hγ hAnti hKLie hψLie hpLie
     hK hψ hp J d
   subst L
@@ -158,7 +161,7 @@ theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG 
       rw [mul_comm]
       exact hRegY.value i μ x (Set.mem_univ x) (S.mem_toDomSeq_Ω.mp hx)
         (S.mem_toDomSeq_Ω.mp hx'))
-  have hOld := retained_landau_divergence_of_physical_bounds hG X hU hr hα₁ hαs hβ.le hβ₁.le
+  have hOld := retained_landau_divergence_of_physical_bounds_positive hG X hU hr hα₁ hαs hβ.le hβ₁.le
     hγ hWide hRegX hRate hSize hB₀ hBβ hB'₀ hc hSum K ψ p hAnti hKLie hψLie hpLie
     hProp hV hTrans hQ hPlaq hK hψ hp
   have hFieldNonneg (w : Bp S → ℝ) (hw : landauWeightOfRate (r / 8) w) (A : Forms) :
@@ -259,6 +262,151 @@ theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG 
   exact retained_landau_divergence_inverse_of_contraction hG d K ψ p rfl
     (mul_nonneg hCK hγ) hSmall (by positivity : 0 ≤ r / 8)
     hProp.invertible.2.2 hContraction hPlain
+
+/-- The positive-scale divergence estimates for fixed source and Green constants. -/
+theorem retained_landau_divergence_with_global_constants_positive {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    {L : ℕ} (hL : 3 ≤ L) {β r B₀ Bβ B'₀ B'β : ℝ}
+    (hβ : 0 < β) (hβ₁ : β < 1) (hr : 0 < r)
+    (hB₀ : 0 ≤ B₀) (hBβ : 0 ≤ Bβ) (hB'₀ : 0 ≤ B'₀) :
+    ∃ a : ℝ, 0 < a ∧
+    ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R → 2 ≤ S.mM →
+      max (S.toContSeq.r1 (1 / 2) (r / 2)) (max (32 * r⁻¹ * Real.log L) ((L : ℝ)^2)) ≤
+        ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    ∀ ΩD : Set (Tor (ellT S.L S.mT)), WideDom S (S.ef ⁻¹' ΩD) →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 ≤ α₀ →
+      LatticeKappa.IsGField G U →
+      S.toDomSeq.RegWide G S.mM U α₀ (dirichletRegularSites S ΩD) →
+    ∀ (X : Form1 N (SequenceAverages.N0 S)),
+      (∀ μ x, x ∈ nearD S (S.ef ⁻¹' ΩD) → X μ x ∈ G.lieC) →
+    ∀ α₁ : ℝ, 0 ≤ α₁ → 32 * (L : ℝ) * α₁ ≤ 1 →
+      RegCovFieldOn S (nearD S (S.ef ⁻¹' ΩD)) U X α₁ →
+      (S.L : ℝ) ^ S.mM * α₀ + α₁ ≤ a →
+      RetainedPropagatorConclusion hG ΩD U X r β β B₀ Bβ B'₀ B'β →
+    let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)
+    let D := S.ef ⁻¹' ΩD
+    let F := GsD S hG (fun _ => True) logM V 1 D (aC_ne S)
+    let EL := retainedHolderNeighbourConstant S r
+    let Bg := retainedGlobalBoundConstant S r B₀
+    let Bh := retainedGlobalMixedHolderConstant S r B₀ B'₀
+    let Bph := retainedGlobalSourceHolderConstant S r B₀ Bβ
+    let LR := 8 * EL * (1 + Bg)
+    let Θ := EL^3 * (1 + Bg) * (1 + LR)
+    let Cψ := (1 + 4 * EL * Bg) * (5 + 6 * EL * Bg * 400 + 6 * Bph * 400)
+    let CK := Θ * (Bg + Bh) * (30 + 80 * (L : ℝ)^2 * EL * Cψ + 2 * 400)
+    (∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2)) →
+    ∀ (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S))
+        (p : Form1 N (SequenceAverages.N0 S)) (γ : ℝ), 0 ≤ γ →
+      (∀ μ ν x, K ν μ x = -K μ ν x) →
+      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
+      landauLocalHolderNorm V (fun _ => 1) β (-2) (fun i : Fin 4 × Fin 4 => K i.1 i.2) ≤ γ →
+      landauLocalHolderNorm V (fun _ => 1) β (-2) (fun (_ : Unit) => ψ) ≤ γ →
+      landauValueNorm (fun _ => 1) (-3) p ≤ γ →
+    let J := landauDivergenceCurrent V K ψ p
+    let d : Data S N := ⟨fun _ => True, logM, V, J, 1, D⟩
+    (∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+      ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG D A = A →
+        landauFieldNorm V w (F (dirichletDeltaPi S hG d A)) ≤
+          CK * γ * landauFieldNorm V w A) ∧
+    (CK * γ ≤ 1 / 2 →
+      IsUnit (ckern (piF1 hG D)
+        (DeltaAD S hG (fun _ => True) logM V 1 D (aC_ne S) - dirichletDeltaPi S hG d)) ∧
+      (∀ f : Form1 N (SequenceAverages.N0 S),
+        HasSum (fun n : ℕ => ((F * dirichletDeltaPi S hG d)^n) (F f))
+          (dirichletGpi S hG d f)) ∧
+      (∀ f : Form1 N (SequenceAverages.N0 S),
+        AnalyticAt ℂ (fun q : Form2 N (SequenceAverages.N0 S) ×
+          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
+          dirichletGpi S hG {d with J := landauDivergenceCurrent V q.1 q.2.1 q.2.2} f) (K, ψ, p)) ∧
+      ∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+        ∀ f : Form1 N (SequenceAverages.N0 S),
+          landauFieldNorm V w (dirichletGpi S hG d f) ≤ 2 * Bg * landauValueNorm w (-3) f) ∧
+    ∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+      ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG D A = A →
+      let lam := dirichletGaugeFunction S hG d A
+      let Ks := fun (i : Fin 4 × Fin 4) x => Complex.I • brk (K i.1 i.2 x) (lam x)
+      let m := mTilde (aC S) V K ψ p J lam
+      landauLocalHolderNorm V w β (-2) Ks ≤ 10 * Θ * γ * landauFieldNorm V w A ∧
+      landauLocalHolderNorm V w β (-2) (fun (_ : Unit) => landauDivergencePsi hG d K ψ p A) ≤
+        Cψ * Θ * γ * landauFieldNorm V w A ∧
+      landauValueNorm w (-3) m ≤ 3 * 400 * Θ * γ * landauFieldNorm V w A := by
+  obtain ⟨a,ha,h⟩ := retained_landau_divergence_with_global_constants_positive_uniform hG hGc hconn hL
+  exact ⟨a,ha,h hβ hβ₁ hr hB₀ hBβ hB'₀⟩
+
+/-- The original form of the divergence theorem with a whole-sequence plaquette bound. -/
+theorem retained_landau_divergence_with_global_constants {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    {L : ℕ} (hL : 3 ≤ L) {β r B₀ Bβ B'₀ B'β : ℝ}
+    (hβ : 0 < β) (hβ₁ : β < 1) (hr : 0 < r)
+    (hB₀ : 0 ≤ B₀) (hBβ : 0 ≤ Bβ) (hB'₀ : 0 ≤ B'₀) :
+    ∃ a : ℝ, 0 < a ∧
+    ∀ S : SeqDom, S.L = L → 21 * S.L ≤ S.R → 2 ≤ S.mM →
+      max (S.toContSeq.r1 (1 / 2) (r / 2)) (max (32 * r⁻¹ * Real.log L) ((L : ℝ)^2)) ≤
+        ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    ∀ ΩD : Set (Tor (ellT S.L S.mT)), WideDom S (S.ef ⁻¹' ΩD) →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 ≤ α₀ →
+      LatticeKappa.IsGField G U →
+      S.toDomSeq.RegWide G S.mM U α₀ (dirichletRegularSites S ΩD) →
+    ∀ (X : Form1 N (SequenceAverages.N0 S)),
+      (∀ μ x, x ∈ nearD S (S.ef ⁻¹' ΩD) → X μ x ∈ G.lieC) →
+    ∀ α₁ : ℝ, 0 ≤ α₁ → 32 * (L : ℝ) * α₁ ≤ 1 →
+      RegCovFieldOn S (nearD S (S.ef ⁻¹' ΩD)) U X α₁ →
+      (S.L : ℝ) ^ S.mM * α₀ + α₁ ≤ a →
+      RetainedPropagatorConclusion hG ΩD U X r β β B₀ Bβ B'₀ B'β →
+    let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)
+    let D := S.ef ⁻¹' ΩD
+    let F := GsD S hG (fun _ => True) logM V 1 D (aC_ne S)
+    let EL := retainedHolderNeighbourConstant S r
+    let Bg := retainedGlobalBoundConstant S r B₀
+    let Bh := retainedGlobalMixedHolderConstant S r B₀ B'₀
+    let Bph := retainedGlobalSourceHolderConstant S r B₀ Bβ
+    let LR := 8 * EL * (1 + Bg)
+    let Θ := EL^3 * (1 + Bg) * (1 + LR)
+    let Cψ := (1 + 4 * EL * Bg) * (5 + 6 * EL * Bg * 400 + 6 * Bph * 400)
+    let CK := Θ * (Bg + Bh) * (30 + 80 * (L : ℝ)^2 * EL * Cψ + 2 * 400)
+    (∀ j ≤ S.k, LatticePaths.PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2)) →
+    ∀ (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S))
+        (p : Form1 N (SequenceAverages.N0 S)) (γ : ℝ), 0 ≤ γ →
+      (∀ μ ν x, K ν μ x = -K μ ν x) →
+      (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
+      landauLocalHolderNorm V (fun _ => 1) β (-2) (fun i : Fin 4 × Fin 4 => K i.1 i.2) ≤ γ →
+      landauLocalHolderNorm V (fun _ => 1) β (-2) (fun (_ : Unit) => ψ) ≤ γ →
+      landauValueNorm (fun _ => 1) (-3) p ≤ γ →
+    let J := landauDivergenceCurrent V K ψ p
+    let d : Data S N := ⟨fun _ => True, logM, V, J, 1, D⟩
+    (∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+      ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG D A = A →
+        landauFieldNorm V w (F (dirichletDeltaPi S hG d A)) ≤
+          CK * γ * landauFieldNorm V w A) ∧
+    (CK * γ ≤ 1 / 2 →
+      IsUnit (ckern (piF1 hG D)
+        (DeltaAD S hG (fun _ => True) logM V 1 D (aC_ne S) - dirichletDeltaPi S hG d)) ∧
+      (∀ f : Form1 N (SequenceAverages.N0 S),
+        HasSum (fun n : ℕ => ((F * dirichletDeltaPi S hG d)^n) (F f))
+          (dirichletGpi S hG d f)) ∧
+      (∀ f : Form1 N (SequenceAverages.N0 S),
+        AnalyticAt ℂ (fun q : Form2 N (SequenceAverages.N0 S) ×
+          Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
+          dirichletGpi S hG {d with J := landauDivergenceCurrent V q.1 q.2.1 q.2.2} f) (K, ψ, p)) ∧
+      ∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+        ∀ f : Form1 N (SequenceAverages.N0 S),
+          landauFieldNorm V w (dirichletGpi S hG d f) ≤ 2 * Bg * landauValueNorm w (-3) f) ∧
+    ∀ w : Bp S → ℝ, landauWeightOfRate (r / 8) w →
+      ∀ A : Form1 N (SequenceAverages.N0 S), piF1 hG D A = A →
+      let lam := dirichletGaugeFunction S hG d A
+      let Ks := fun (i : Fin 4 × Fin 4) x => Complex.I • brk (K i.1 i.2 x) (lam x)
+      let m := mTilde (aC S) V K ψ p J lam
+      landauLocalHolderNorm V w β (-2) Ks ≤ 10 * Θ * γ * landauFieldNorm V w A ∧
+      landauLocalHolderNorm V w β (-2) (fun (_ : Unit) => landauDivergencePsi hG d K ψ p A) ≤
+        Cψ * Θ * γ * landauFieldNorm V w A ∧
+      landauValueNorm w (-3) m ≤ 3 * 400 * Θ * γ * landauFieldNorm V w A := by
+  obtain ⟨a,ha,h⟩ := retained_landau_divergence_with_global_constants_positive hG hGc hconn
+    hL hβ hβ₁ hr hB₀ hBβ hB'₀ (B'β := B'β)
+  refine ⟨a,ha,?_⟩
+  intro S hSL hR hM hRM ΩD hWide U α₀ hα₀ hU hReg X hX α₁ hα₁ hαs hRegX
+    hSmall hProp V D F EL Bg Bh Bph LR Θ Cψ CK hPlaq
+  exact h S hSL hR hM hRM ΩD hWide U α₀ hα₀ hU hReg X hX α₁ hα₁ hαs hRegX
+    hSmall hProp (fun j _ hj => hPlaq j hj)
 
 end
 

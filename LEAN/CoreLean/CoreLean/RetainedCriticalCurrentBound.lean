@@ -21,7 +21,8 @@ local notation "a" => a0 S
 local notation "logUnit" => (fun W : Matˣ => LogM (W : Mat))
 local notation "Q[" U "]" => Qseq S (fun _ => True) logUnit U
 
-private theorem supportCurrent_mem_lie (hG : G.LieInput) (W : Set Fine)
+/-- The masked curvature divergence of a real gauge field is Lie-valued. -/
+theorem supportCurrent_mem_lie (hG : G.LieInput) (W : Set Fine)
     (U : Cfg) (hU : LatticeKappa.IsGField G U) (i : Fin 4) (x : Fine) :
     supportCurrent S hG W U i x ∈ G.lie := by
   classical
@@ -127,7 +128,8 @@ private theorem current_single_layer_bound (D : Set (LBond S)) (U : Cfg)
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast layerAveragesThrough_card_le S hRM x i) hC
     _ = _ := by unfold C; ring
 
-private theorem current_single_pair (A : Forms) (i : Fin 4) (x : Fine) (Z : Mat) :
+/-- A one-bond probe selects its trace pairing at the physical fine spacing. -/
+theorem current_single_pair (A : Forms) (i : Fin 4) (x : Fine) (Z : Mat) :
     pairForm1 (aC S) (sgl S i x Z) A = (aC S)^4 * ntr (Z * A i x) := by
   classical
   rw [pairForm1_apply', Finset.sum_eq_single i]

@@ -176,6 +176,44 @@ theorem correctedField_estimates [NeZero N]
 open BlockHolonomies in
 /-- The corrected test-field estimates follow from the scale-dependent
 plaquette bound for the actual gauge field. -/
+theorem correctedField_estimates_of_row_plaquettes [NeZero N]
+    (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ b : LBond S, 0 < b.scale → PlaqBoundHS U (rowBox S b)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k (b.scale - 1)) ^ 2)) →
+      ∀ μ : LBond S → Mat, (∀ c, (μ c).conjTranspose = μ c) →
+        let ν' := (1 - raisingError S U) (testInput S μ)
+        let q := Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U (field S U ν')
+        let m := ∑ c : LBond S, c.ac ^ 6 * hs2 (μ c)
+        m / 2 ≤ (pairLB S N μ q).re ∧
+          layerSq S ν' ≤ (1 + 4 * Real.sqrt N * 3 * 1280) ^ 2 * m ∧
+          layerSq S q ≤ 9 / 4 * m := by
+  obtain ⟨d₀, C3, hd₀, hC3, hEntry⟩ := sameScaleEntry_bound_of_row_plaquettes G hGc (NeZero.pos N) L hL₀
+  obtain ⟨d₁, hd₁, hQ⟩ := Qat_norm_le_of_row_plaquettes G hGc L hL₀
+  let C₀ := 304 * N * 1280 * (C3 + 192) * (L : ℝ) ^ 2
+  let C₁ := 4 * Real.sqrt N * 3 * 1280
+  have hC₀ : 0 ≤ C₀ := by dsimp [C₀]; positivity
+  have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
+  let d := min (min d₀ d₁) ((1 / 2 : ℝ) / (C₀ * (1 + C₁) + 1))
+  refine ⟨d, lt_min (lt_min hd₀ hd₁) (by positivity), ?_⟩
+  intro S hSL hRM hn U hU εp hεp hd hP μ hμ
+  subst L
+  have hε : εp ≤ min d₀ d₁ := hd.trans (min_le_left _ _)
+  have hsmall : (C₀ * εp) * (1 + C₁) ≤ 1 / 2 := by
+    have ht := (le_div_iff₀ (by positivity : 0 < C₀ * (1 + C₁) + 1)).mp
+      (hd.trans (min_le_right _ _))
+    nlinarith only [ht, hεp]
+  exact correctedField_estimates S hRM hn U μ hμ (mul_nonneg hC₀ hεp) hC₁ hsmall
+    (sameScaleError_weighted_bound S (by omega) hn U hC3 hεp
+      (hEntry S rfl (fun l _ => hn l) U hU hεp (hε.trans (min_le_left _ _)) hP))
+    (raisingError_weighted_bound S hn U hU (by norm_num)
+      (hQ S rfl (fun l _ => hn l) U hU hεp (hε.trans (min_le_right _ _)) hP))
+
+open BlockHolonomies in
+/-- The whole-torus bound restricts to each positive row box. -/
 theorem correctedField_estimates_of_plaquettes_uniform [NeZero N]
     (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) : ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
@@ -191,25 +229,13 @@ theorem correctedField_estimates_of_plaquettes_uniform [NeZero N]
         m / 2 ≤ (pairLB S N μ q).re ∧
           layerSq S ν' ≤ (1 + 4 * Real.sqrt N * 3 * 1280) ^ 2 * m ∧
           layerSq S q ≤ 9 / 4 * m := by
-  obtain ⟨d₀, C3, hd₀, hC3, hE₀⟩ := sameScaleError_weighted_of_plaquettes_uniform G hGc L hL₀
-  obtain ⟨d₁, hd₁, hQ⟩ := Qat_norm_le_of_plaquettes_uniform G hGc L hL₀
-  let C₀ := 304 * N * 1280 * (C3 + 192) * (L : ℝ) ^ 2
-  let C₁ := 4 * Real.sqrt N * 3 * 1280
-  have hC₀ : 0 ≤ C₀ := by dsimp [C₀]; positivity
-  have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
-  let d := min (min d₀ d₁) ((1 / 2 : ℝ) / (C₀ * (1 + C₁) + 1))
-  refine ⟨d, lt_min (lt_min hd₀ hd₁) (by positivity), ?_⟩
-  intro S hSL hRM hn U hU εp hεp hd hP μ hμ
-  subst L
-  have hε : εp ≤ min d₀ d₁ := hd.trans (min_le_left _ _)
-  have hsmall : (C₀ * εp) * (1 + C₁) ≤ 1 / 2 := by
-    have ht := (le_div_iff₀ (by positivity : 0 < C₀ * (1 + C₁) + 1)).mp
-      (hd.trans (min_le_right _ _))
-    nlinarith only [ht, hεp]
-  exact correctedField_estimates S hRM hn U μ hμ (mul_nonneg hC₀ hεp) hC₁ hsmall
-    (hE₀ S rfl hRM hn U hU hεp (hε.trans (min_le_left _ _)) hP)
-    (raisingError_weighted_bound S hn U hU (by norm_num)
-      (hQ S rfl hRM hn U hU hεp (hε.trans (min_le_right _ _)) hP))
+  obtain ⟨δ, hδ, hBounds⟩ := correctedField_estimates_of_row_plaquettes G hGc L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hRM hn U hU εp hεp hεδ hP
+  exact hBounds S hSL hRM hn U hU hεp hεδ fun b _ i j x hx =>
+    hP _ ((Nat.sub_le _ _).trans b.property.1) i j x
+      ⟨rowBox_mem_prev S hRM b hx.1, rowBox_mem_prev S hRM b hx.2.1,
+        rowBox_mem_prev S hRM b hx.2.2.1, rowBox_mem_prev S hRM b hx.2.2.2⟩
 
 open SFBox RelativeAverage BlockHolonomies in
 open scoped Matrix.Norms.L2Operator in

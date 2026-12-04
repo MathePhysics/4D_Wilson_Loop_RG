@@ -84,6 +84,13 @@ private theorem complexCurrentProjection_fix (S : SeqDom) (hG : G.LieInput)
   rw [piF1_apply_mem S hG A (Set.mem_univ x) (Set.mem_univ _)]
   exact RelativeAverage.piProj_self hG (hA i x)
 
+/-- The transposed current takes values in the complexified Lie algebra. -/
+theorem retainedComplexCurrent_mem (S : SeqDom) (hG : G.LieInput) (U : Cfg[S])
+    (T : Module.End ℂ Layer[S]) (A : Forms[S]) (i : Fin 4) (x : Fine[S]) :
+    retainedComplexCurrent S hG U T A i x ∈ G.lieC := by
+  unfold retainedComplexCurrent
+  exact complexCurrentProjection_mem S hG _ i x
+
 /-- The transported tests at the real gauge field preserve the complexified
 Lie algebra. -/
 theorem complexCurrentTestField_mem (S : SeqDom) (hG : G.LieInput) (U : Cfg[S])
@@ -93,6 +100,33 @@ theorem complexCurrentTestField_mem (S : SeqDom) (hG : G.LieInput) (U : Cfg[S])
   change (∑ c, (coefficient S c i x : ℂ) • Ad (U.hol (transportPath S c x)) (ν c)) ∈ G.lieC
   refine (G.lieCSubmodule hG).sum_mem fun c _ => (G.lieCSubmodule hG).smul_mem _ ?_
   exact RelativeAverage.Ad_mem_lieC_of_mem G (hU.hol_mem _) (hν c)
+
+/-- The current of the actual complex perturbation takes values in the
+complexified Lie algebra. This uses conjugation by the real link and by
+the exponential separately, so disconnected real gauge groups are allowed. -/
+theorem complexCurrent_moved_mem (S : SeqDom) (hG : G.LieInput) (U : Cfg[S])
+    (hU : LatticeKappa.IsGField G U) (A : Forms[S]) (hA : ∀ i x, A i x ∈ G.lieC)
+    (i : Fin 4) (x : Fine[S]) :
+    current (aC S) hG (AverageHolo.moveC U (aC S • A)) i x ∈ G.lieC := by
+  let V := AverageHolo.moveC U (aC S • A)
+  let F := curv (aC S) hG V
+  let P := G.lieCSubmodule hG
+  have hF (i j : Fin 4) (z : Fine[S]) : F i j z ∈ P := P.smul_mem _ (proj_mem hG _)
+  change (∑ j, if j ≠ i then Dbw (aC S) V j (F j i) x else 0) ∈ P
+  apply P.sum_mem
+  intro j _
+  by_cases hji : j = i
+  · rw [ite_eq_right (not_not_intro hji)]
+    exact P.zero_mem
+  rw [ite_eq_left hji, Dbw]
+  apply P.smul_mem
+  apply P.sub_mem _ (hF j i x)
+  let z := x - unit (SequenceAverages.N0 S) j
+  have hz : -((aC S • A) j z) ∈ P := P.neg_mem (P.smul_mem _ (hA j z))
+  change Ad ((expU (Complex.I • (aC S • A) j z) * U j z)⁻¹) (F j i z) ∈ P
+  rw [_root_.mul_inv_rev, expU_inv, ← smul_neg, Ad_mul]
+  exact RelativeAverage.Ad_mem_lieC_of_mem G (G.carrier.inv_mem (hU j z))
+    (GaugeGroup.Ad_expU_mem hG hz (hF j i z))
 
 /-- Testing the transposed current applies the actual test-field projection
 to the variation in the physical pairing. -/

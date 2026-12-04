@@ -29,7 +29,7 @@ theorem extendedFix_eq (P : Data X Y) {A : X} (hA : ‖A‖ ≤ P.a₃) :
   have hd := Classical.choose_spec he.exists
   exact P.linearising_unique hA hd.1 h.1 hd.2 h.2.1
 
-private theorem extendedFix_locally_unique (P : Data X Y)
+theorem extendedFix_locally_unique (P : Data X Y)
     (hWide : ∀ A, ‖A‖ ≤ 3 * P.r₀ / 2 → HasFDerivAt P.C (P.C' A) A ∧ ‖P.C' A‖ ≤ P.κ' * ‖A‖)
     {A : X} (hA : ‖A‖ ≤ 3 * P.a₃ / 2) {D D' : Y}
     (hD : ‖D‖ ≤ P.a₃) (hD' : ‖D'‖ ≤ P.a₃)
@@ -73,6 +73,19 @@ private theorem extendedFix_locally_unique (P : Data X Y)
   rw [norm_sub_rev D' D] at hFinal
   exact sub_eq_zero.1 (norm_eq_zero.1 (by linarith [norm_nonneg (D - D')]))
 
+theorem fix_inside (P : Data X Y) (hB : 1 ≤ P.B) {A₀ : X} (hA₀ : ‖A₀‖ ≤ P.a₃) :
+    ‖P.fix A₀‖ < P.a₃ := by
+  have hQuad := (P.fix_spec hA₀).2.2
+  have hB₂ : (4 : ℝ) ≤ (1 + P.B)^2 := by nlinarith
+  have hk : 4 * P.κ * P.a₃ ≤ 1 := by
+    have h := mul_le_mul_of_nonneg_right hB₂ (mul_nonneg P.κ_nonneg P.a₃_pos.le)
+    nlinarith [P.cond₂]
+  have hn : 2 * P.κ * ‖A₀‖^2 ≤ P.a₃ / 2 := by
+    have hA := pow_le_pow_left₀ (norm_nonneg A₀) hA₀ 2
+    have hMult := mul_le_mul_of_nonneg_left hA (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) P.κ_nonneg)
+    nlinarith [mul_le_mul_of_nonneg_right hk P.a₃_pos.le]
+  exact (hQuad.trans hn).trans_lt (by linarith [P.a₃_pos])
+
 /-- Analytic implicit inversion of the nonlinear fixed-point equation. -/
 theorem extendedFix_analytic_equation [FiniteDimensional ℂ X] [FiniteDimensional ℂ Y]
     (P : Data X Y) (hB : 1 ≤ P.B)
@@ -82,17 +95,8 @@ theorem extendedFix_analytic_equation [FiniteDimensional ℂ X] [FiniteDimension
       ∀ᶠ A in 𝓝 A₀, P.extendedFix A = P.C (A - P.H (P.extendedFix A)) := by
   let D₀ := P.fix A₀
   let p : X × Y := (A₀, D₀)
-  obtain ⟨hD₀, hFix, hQuad⟩ := P.fix_spec hA₀
-  have hD₀' : ‖D₀‖ < P.a₃ := by
-    have hB₂ : (4 : ℝ) ≤ (1 + P.B)^2 := by nlinarith
-    have hk : 4 * P.κ * P.a₃ ≤ 1 := by
-      have h := mul_le_mul_of_nonneg_right hB₂ (mul_nonneg P.κ_nonneg P.a₃_pos.le)
-      nlinarith [P.cond₂]
-    have hn : 2 * P.κ * ‖A₀‖^2 ≤ P.a₃ / 2 := by
-      have hA := pow_le_pow_left₀ (norm_nonneg A₀) hA₀ 2
-      have hMult := mul_le_mul_of_nonneg_left hA (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) P.κ_nonneg)
-      nlinarith [mul_le_mul_of_nonneg_right hk P.a₃_pos.le]
-    exact (hQuad.trans hn).trans_lt (by linarith [P.a₃_pos])
+  obtain ⟨hD₀, hFix, -⟩ := P.fix_spec hA₀
+  have hD₀' : ‖D₀‖ < P.a₃ := P.fix_inside hB hA₀
   have hT : ‖P.T A₀‖ ≤ P.r₀ := (P.norm_arg_le hA₀ hD₀).trans P.cond₁
   have hr₀ : 0 < P.r₀ :=
     (mul_pos (by linarith [P.B_nonneg]) P.a₃_pos).trans_le P.cond₁

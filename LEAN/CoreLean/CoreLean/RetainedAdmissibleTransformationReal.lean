@@ -301,6 +301,32 @@ private theorem block_expsG_le_of_chart (S : SeqDom) (p : BPt S) (j : ℕ) {r : 
   simp only [norm_smul, norm_div, norm_one, Complex.norm_I, div_one, one_mul]
   exact (norm_LogM_le (hq.trans (hr.trans (by norm_num)))).trans (by linarith)
 
+/-- A real averaging chart supplies the group-valued mean transports and
+their logarithm bounds throughout a determining block. -/
+theorem retained_mean_transports_on_group_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) :
+    ∃ r : ℝ, 0 < r ∧ ∀ (S : SeqDom) (W : Cfg[S]) (p : BPt S), IsGField G W →
+      (∀ j < p.val.1, 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j) →
+      (∀ j < p.val.1, BlockAveragingGroupChart S p j r (averaged S W j)) →
+      (∀ j < p.val.1, BlockTransportGroupChart S .mean p j r (averaged S W j)) →
+      ∀ j < p.val.1, ∀ y : Level[S,j + 1], levelPoint S (j + 1) y ∈ S.Δy p.val →
+      ∀ x : Pts (hS S),
+        blockTransport .mean (averaged S W j) (embedSite[S] j y) (hS S) x ∈ G.carrier ∧
+          ∀ i, ‖expsG (averaged S W j) (embedSite[S] j y) (hS S) x i‖ ≤ 1 / 1024 := by
+  obtain ⟨r₀, hr₀, hMean, hLog⟩ := G_radius G hGc
+  let r := min r₀ (1 / 2048)
+  refine ⟨r, lt_min hr₀ (by norm_num), ?_⟩
+  intro S W p hW hSize hAverage hTransport j hj y hy x
+  have hr : r ≤ r₀ := min_le_left _ _
+  have hLog' : LogChartMem G r := by
+    intro W hG hSmall
+    exact hLog hG (hSmall.trans hr)
+  have hMean' : MeanChartMem G r := fun hG hSmall => hMean hG (fun i => (hSmall i).trans hr)
+  have hField := averaged_mem_on_determining_block S p hSize G hGc hLog'
+    (fun μ z _ _ => hW μ z) hAverage j hj.le
+  exact ⟨blockTransport_mem_on_determining_block S .mean p hj (hSize j hj) G hMean'
+    hField (hTransport j hj) y hy x,
+    block_expsG_le_of_chart S p j (min_le_right _ _) (hTransport j hj) y hy x⟩
+
 /-- On a sufficiently small real group chart the physical axial and
 admissibility equations have exactly one group-valued solution. -/
 theorem existsUnique_real_admissibleTransformation_on_group_chart

@@ -60,7 +60,6 @@ lemma clm_apply_analyticAt {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ
 
 variable {n : ℕ} [NeZero n]
 
-set_option maxHeartbeats 3200000 in
 /-- **`(p, B) ↦ (1/i)log𝓜_{V(p)}(B)(c)` is analytic at `(p₀, 0)`.** -/
 theorem relLog_pair_analyticAt (V : E → Config N n) {p₀ : E}
     (hV : ∀ μ z, AnalyticAt ℂ (fun p => ((V p μ z : GLN) : Mat)) p₀) {y : Site n} {μ : Fin 4} {h : ℕ}
@@ -98,7 +97,6 @@ theorem relLog_pair_analyticAt (V : E → Config N n) {p₀ : E}
   have hL := analyticOnNhd_LogM (N := N) _ hdom
   exact (hL.comp_of_eq hR rfl).fun_const_smul (c := (1 / Complex.I : ℂ))
 
-set_option maxHeartbeats 1600000 in
 /-- **`p ↦ Q(V(p))` is analytic** at `p₀` under the conditions at `V(p₀)`. -/
 theorem Qlin_family_analyticAt (V : E → Config N n) {p₀ : E}
     (hV : ∀ μ z, AnalyticAt ℂ (fun p => ((V p μ z : GLN) : Mat)) p₀) {y : Site n} {μ : Fin 4} {h : ℕ}
@@ -133,15 +131,17 @@ lemma boxCfg_analyticAt {n : ℕ} [NeZero n] (V : E → Config N n) {p₀ : E} (
 
 variable {h m k}
 
-/-- **The levels are analytic along the cone condition.** -/
-theorem Mpow_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
-    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) :
+/-- The levels are analytic along the cone condition. Only levels on
+which averaging is performed need the size bound. -/
+theorem Mpow_analyticAt_active (U : E → Config N (nn h m k 0)) {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀)
+    (hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l) :
     ∀ j ≤ k, ∀ κ y, SFCov.QGood1 h m k (U p₀) j κ y →
       AnalyticAt ℂ (fun p => ((Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j κ y : GLN) : Mat)) p₀
   | 0, _ => fun κ y _ => hU κ y
   | j + 1, hj => fun κ y hy => by
       obtain ⟨-, -, hl, hrec⟩ := hy
-      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j)
+      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j (Nat.lt_of_succ_le hj))
       set V : E → Config N (nn h m k j) := fun p => Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j
       have e : ∀ p, Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) (j + 1) κ y =
           avgM (boxCfg h (V p) (up h m k j y) κ) (up h m k j y) κ h := fun p => by
@@ -151,19 +151,29 @@ theorem Mpow_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
       simp only [e]
       refine avgM_analyticAt (fun p => boxCfg h (V p) (up h m k j y) κ)
         (boxCfg_analyticAt h V (up h m k j y) κ fun ν z hb =>
-          Mpow_analyticAt U hU hn j (by omega) ν z (hrec ν z hb)) _ κ h ?_
+          Mpow_analyticAt_active U hU hn j (by omega) ν z (hrec ν z hb)) _ κ h ?_
       exact (loopsGood_local h42 (boxCfg_eq h (V p₀) (up h m k j y) κ)).1 hl
 
-/-- **The averages `Q_j(U(p))B` are analytic along the cone condition.** -/
-theorem Qcomp_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
-    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l)
+/-- The levels are analytic with a size bound on the whole sequence. -/
+theorem Mpow_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀)
+    (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) :
+    ∀ j ≤ k, ∀ κ y, SFCov.QGood1 h m k (U p₀) j κ y →
+      AnalyticAt ℂ (fun p => ((Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j κ y : GLN) : Mat)) p₀ :=
+  Mpow_analyticAt_active U hU (fun l _ => hn l)
+
+/-- The averages `Q_j(U(p))B` are analytic along the cone condition
+with size bounds at the averaging steps. -/
+theorem Qcomp_analyticAt_active (U : E → Config N (nn h m k 0)) {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀)
+    (hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l)
     (B : Form1 N (nn h m k 0)) :
     ∀ j ≤ k, ∀ κ y, SFCov.QGood1 h m k (U p₀) j κ y →
       AnalyticAt ℂ (fun p => Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j B κ y) p₀
   | 0, _ => fun κ y _ => by simp only [Qcomp_zero, LinearMap.id_apply]; exact analyticAt_const
   | j + 1, hj => fun κ y hy => by
       obtain ⟨hg, hg', hl, hrec⟩ := hy
-      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j)
+      have h42 : 4 * h + 2 ≤ nn h m k j := le_trans (by omega) (hn j (Nat.lt_of_succ_le hj))
       set V : E → Config N (nn h m k j) := fun p => Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j
       set y' := up h m k j y
       have eQ : ∀ p, Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) (j + 1) B κ y =
@@ -175,7 +185,8 @@ theorem Qcomp_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
         simp only [Qlin, V, y'] at hf ⊢
         rw [hf]
       simp only [eQ]
-      have hVb := boxCfg_analyticAt h V y' κ fun ν z hb => Mpow_analyticAt U hU hn j (by omega) ν z (hrec ν z hb)
+      have hVb := boxCfg_analyticAt h V y' κ fun ν z hb =>
+        Mpow_analyticAt_active U hU hn j (by omega) ν z (hrec ν z hb)
       have hgb : GoodAt (boxCfg h (V p₀) y' κ) y' h :=
         (goodAt_local h42 fun ν z hz hz' => boxCfg_eq h (V p₀) y' κ ν z (Or.inl hz) (Or.inl hz')).1 hg
       have hgb' : GoodAt (boxCfg h (V p₀) y' κ) (cPlus y' κ h) h :=
@@ -189,9 +200,17 @@ theorem Qcomp_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
         refine analyticAt_pi_iff.2 fun ν => analyticAt_pi_iff.2 fun z => ?_
         simp only [restrictF]
         split_ifs with hz
-        · exact Qcomp_analyticAt U hU hn B j (by omega) ν z (hrec ν z hz)
+        · exact Qcomp_analyticAt_active U hU hn B j (by omega) ν z (hrec ν z hz)
         · exact analyticAt_const
       exact clm_apply_analyticAt hQ hR
+
+/-- The averages are analytic with a size bound on the whole sequence. -/
+theorem Qcomp_analyticAt (U : E → Config N (nn h m k 0)) {p₀ : E}
+    (hU : ∀ μ z, AnalyticAt ℂ (fun p => ((U p μ z : GLN) : Mat)) p₀)
+    (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (B : Form1 N (nn h m k 0)) :
+    ∀ j ≤ k, ∀ κ y, SFCov.QGood1 h m k (U p₀) j κ y →
+      AnalyticAt ℂ (fun p => Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U p) j B κ y) p₀ :=
+  Qcomp_analyticAt_active U hU (fun l _ => hn l) B
 
 end Cones
 

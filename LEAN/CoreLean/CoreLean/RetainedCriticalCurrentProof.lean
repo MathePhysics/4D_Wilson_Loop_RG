@@ -9,7 +9,7 @@ import CoreLean.RetainedInteriorAveragesStep
 namespace CoreLean.RetainedVariational
 
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators LatticePaths
-  BlockFormDirichlet LayerBump SFBounds BlockHolonomies RelativeAverage ConcretePairing
+  BlockFormDirichlet LayerBump SFBounds BlockHolonomies RelativeAverage ConcretePairing PairConcrete
 open scoped Classical Matrix.Norms.L2Operator
 
 noncomputable section
@@ -23,11 +23,26 @@ local notation "GLN" => Matˣ
 local notation "logUnit" => (fun W : GLN => LogM (W : Mat))
 local notation "Q[" S "," V "]" => Qseq S (fun _ => True) logUnit V
 
--- Select global constants and apply the supported one-bond test.
-/-- The Section 9 estimate for the actual masked divergence on a retained
-support, with constants uniform in the sequence of domains. -/
-theorem retained_critical_current (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (L : ℕ) (hL : 3 ≤ L) : RetainedCriticalCurrentTheorem hG hGc L hL := by
+/-- The supported physical averaging range and critical-current bound at the common test-field radius. -/
+theorem retained_supported_test_operator (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ εb CJ : ℝ, 0 < εb ∧ εb ≤ blockFormPlaquetteThresholdFor hG hGc L hL ∧ 0 ≤ CJ ∧
+      ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (W : Set Fine[S]) (V : Cfg[S]), CriticalCurrentSupport S W V → LatticeKappa.IsGField G V →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ εb →
+      (∀ j ≤ S.k, PlaqBoundHS V (W ∩ S.toDomSeq.Ω j)
+        (εp * (a0 S / sp S.L S.k j) ^ 2)) →
+      let D := retainedLayerBonds S (S.ef '' W)
+      (∀ A : Form[S], (∀ i x, A i x ∈ G.lie) → ∀ c ∈ D, Q[S,V] A c ∈ G.lie) ∧
+      (∀ ξ : LBond S → Mat, (∀ c, ξ c ∈ G.lie) → (∀ c ∉ D, ξ c = 0) →
+        ∃ A : Form[S], (∀ i x, A i x ∈ G.lie) ∧ (∀ i x, x ∉ bondsOf W i → A i x = 0) ∧
+          ∀ c ∈ D, Q[S,V] A c = ξ c) ∧
+      ((∀ A : Form[S], (∀ i x, A i x ∈ G.lie) →
+        (∀ i x, x ∉ bondsOf W i → A i x = 0) →
+        (∀ c ∈ D, Q[S,V] A c = 0) →
+        pairForm1 (aC S) A (supportCurrent S hG W V) = 0) →
+      ∀ j ≤ S.k, ∀ i x, x ∈ bondsOf (W ∩ S.toDomSeq.Ω j) i →
+        ‖supportCurrent S hG W V i x‖ ≤ CJ * εp / sp S.L S.k j ^ 3) := by
   obtain ⟨d, C, hd, hC, hrows⟩ := supportedRow_analytic_bounds hG hGc L hL
   let K := 19 * Real.sqrt N * (L : ℝ)^2
   let K₀ := (C + 264) * K * 1280
@@ -49,14 +64,7 @@ theorem retained_critical_current (hG : G.LieInput) (hGc : IsClosed G.mats)
   have hs : 0 < s := by dsimp [s]; positivity
   have hb : 0 < b := blockFormPlaquetteThresholdFor_pos hG hGc L hL
   refine ⟨εb, CJ, lt_min hb (lt_min hr hs), min_le_left _ _, by dsimp [CJ]; positivity, ?_⟩
-  intro S hSL hRM W U hW hU εp hεp hεb hP hcrit j _ i x hx
-  let V := currentSupportExtension S W U
-  let D := retainedLayerBonds S (S.ef '' W)
-  have hV : LatticeKappa.IsGField G V := currentSupportExtension_isGField S W U hU
-  have hWV : CriticalCurrentSupport S W V := currentSupportExtension_support S hW
-  have hPV (l : ℕ) (hl : l ≤ S.k) :
-      PlaqBoundHS V (W ∩ S.toDomSeq.Ω l) (εp * (a0 S / sp S.L S.k l)^2) :=
-    currentSupportExtension_plaquettes S Set.inter_subset_left (hP l hl)
+  intro S hSL hRM W V hWV hV εp hεp hεb hPV D
   have hn (l : ℕ) (hl : l < S.k) : 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l :=
     RetainedInteriorAveragesStep.level_size S hl
   have hrε : εp ≤ r := hεb.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -143,6 +151,47 @@ theorem retained_critical_current (hG : G.LieInput) (hGc : IsClosed G.mats)
       simpa only [K₁, hSL] using ht
     have ht : 0 ≤ K₁ * ‖Z‖ := by positivity
     simpa [raisingEntry, hj] using ht
+  refine ⟨hReal, ?_, ?_⟩
+  · intro ξ hξ hξD
+    obtain ⟨v, hv, hvD, hvQ, _⟩ := criticalCurrent_test_preimage S hG D V hV hRM hn
+      hReal (mul_nonneg hK₀ hεp) hK₁ hE₀ hE₁ hTest ξ hξ hξD
+    have hf := (field_dirichlet S hG Set.univ (Set.subset_univ _) V hV v
+      (fun _ hc => (hc ⟨Set.mem_univ _, Set.mem_univ _⟩).elim) hv).1
+    refine ⟨field S V v, hf, ?_, hvQ⟩
+    intro i x hx
+    change (∑ c, singleBump S V c (v c) i x) = 0
+    refine Finset.sum_eq_zero fun c _ => ?_
+    by_cases hc : c ∈ D
+    · exact (hWV c hc).2.2 (v c) i x hx
+    · simp [singleBump, hvD c hc, Ad]
+  intro hcritV j _ i x hx
+  have ht := supportCurrent_bound_of_local_tests hG W V hWV hV hRM hn hεp
+    (K := 3) (K₀ := K₀ * εp) (K₁ := K₁) (by norm_num) (mul_nonneg hK₀ hεp) hK₁
+    hPV hReal hRow hE₀ hE₁ hTest
+    (fun c hc μ κ y _ Z =>
+      (supportedGradient_bound S hRM V hV hWV hεp hGrad hPV c hc μ κ y Z).trans
+        (mul_le_mul_of_nonneg_left (hs_le_opNorm (NeZero.pos N) Z) (by positivity [c.ac_pos])))
+    hcritV j i x hx
+  rw [hSL] at ht
+  simpa only [CJ, hSL] using ht
+
+-- Select global constants and apply the supported one-bond test.
+/-- The Section 9 estimate for the actual masked divergence on a retained
+support, with constants uniform in the sequence of domains. -/
+theorem retained_critical_current (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) : RetainedCriticalCurrentTheorem hG hGc L hL := by
+  obtain ⟨εb, CJ, hεb, hb, hCJ, hTest⟩ := retained_supported_test_operator hG hGc L hL
+  refine ⟨εb, CJ, hεb, hb, hCJ, ?_⟩
+  intro S hSL hRM W U hW hU εp hεp hεb hP hcrit j hj i x hx
+  let V := currentSupportExtension S W U
+  let D := retainedLayerBonds S (S.ef '' W)
+  have hV : LatticeKappa.IsGField G V := currentSupportExtension_isGField S W U hU
+  have hWV : CriticalCurrentSupport S W V := currentSupportExtension_support S hW
+  have hPV (l : ℕ) (hl : l ≤ S.k) :
+      PlaqBoundHS V (W ∩ S.toDomSeq.Ω l) (εp * (a0 S / sp S.L S.k l)^2) :=
+    currentSupportExtension_plaquettes S Set.inter_subset_left (hP l hl)
+  have hn (l : ℕ) (hl : l < S.k) : 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l :=
+    RetainedInteriorAveragesStep.level_size S hl
   have hcritV (A : Form[S]) (hA : ∀ i x, A i x ∈ G.lie)
       (hAW : ∀ i x, x ∉ bondsOf W i → A i x = 0) (hQ : ∀ c ∈ D, Q[S, V] A c = 0) :
       pairForm1 (PairConcrete.aC S) A (supportCurrent S hG W V) = 0 := by
@@ -152,15 +201,8 @@ theorem retained_critical_current (hG : G.LieInput) (hGc : IsClosed G.mats)
       funext fun i => funext fun x => currentSupportExtension_current S hG i x
     rw [ht]
     exact hcrit A hA hAW hc
-  have ht := supportCurrent_bound_of_local_tests hG W V hWV hV hRM hn hεp
-    (K := 3) (K₀ := K₀ * εp) (K₁ := K₁) (by norm_num) (mul_nonneg hK₀ hεp) hK₁
-    hPV hReal hRow hE₀ hE₁ hTest
-    (fun c hc μ κ y _ Z =>
-      (supportedGradient_bound S hRM V hV hWV hεp hGrad hPV c hc μ κ y Z).trans
-        (mul_le_mul_of_nonneg_left (hs_le_opNorm (NeZero.pos N) Z) (by positivity [c.ac_pos])))
-    hcritV j i x hx
-  rw [currentSupportExtension_current S hG i x, hSL] at ht
-  simpa only [CJ, hSL] using ht
+  have ht := (hTest S hSL hRM W V hWV hV hεp hεb hPV).2.2 hcritV j hj i x hx
+  rwa [currentSupportExtension_current S hG i x] at ht
 
 end
 

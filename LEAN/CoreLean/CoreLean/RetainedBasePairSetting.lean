@@ -590,20 +590,37 @@ private theorem retained_base_grid_dirichlet {m : ℕ} (hm : m ≤ S.mM)
   rw [hRef]
   exact Set.mem_iUnion₂.mpr ⟨z, ⟨hLat', hz⟩, hx⟩
 
-/-- The base setting with the box-gauge coefficients at the common grid
-of the propagator and box estimates. -/
-theorem retained_base_pair_setting_at_exponent {G : GaugeGroup N} (hG : G.LieInput)
+/-- The chosen physical box-gauge bound, with constants fixed before the domain sequence. -/
+def RetainedBaseBoxGaugeAt {G : GaugeGroup N} (hG : G.LieInput)
+    (L m₁ R₁ : ℕ) (c₅ B₂ : ℝ) : Prop :=
+  ∀ k j : ℕ, j ≤ k → ∀ (B : CoverGridBox) (M' : ℕ),
+  (∀ μ, B.cells μ * L ^ m₁ ≤ M') → (∃ μ, B.cells μ * L ^ m₁ = M') →
+  let width := L ^ (m₁ + j)
+  let P := B.fineSites width 0
+  let Pe := B.fineSites width (R₁ * width)
+  let a₀ := eta L k
+  let a := sp L k j
+  ∀ (U₀ : Fin 4 → CoverSite → Matˣ) (α₀ : ℝ), 0 ≤ α₀ → (M' : ℝ) * α₀ ≤ c₅ →
+  (∀ μ x, x ∈ Pe → x + coverUnit μ ∈ Pe → U₀ μ x ∈ G.carrier) →
+  (∀ μ ν x, μ ≠ ν → CoverPlaqIn Pe μ ν x →
+    hs ((coverPlaquette U₀ μ ν x : Mat) - 1) ≤ α₀ * (a₀ / a) ^ 2) →
+  (∀ μ x, x ∈ Pe → x + coverUnit μ ∈ Pe →
+    (∀ ν, ν ≠ μ → CoverPlaqIn Pe μ ν x ∧ CoverPlaqIn Pe μ ν (x - coverUnit ν)) →
+    ‖coverCurrent hG a₀ U₀ μ x‖ ≤ α₀ / a ^ 3) →
+  ∃ (u : CoverSite → Matˣ) (A : Fin 4 → CoverSite → Mat),
+    (∀ x ∈ Pe, u x ∈ G.carrier) ∧ (∀ μ x, A μ x ∈ G.lie) ∧
+    (∀ μ x, x ∈ Pe → x + coverUnit μ ∈ Pe →
+      (u x)⁻¹ * U₀ μ x * u (x + coverUnit μ) = expU (Complex.I • ((a₀ : ℂ) • A μ x))) ∧
+    CoverGaugeBounds P a₀ a (B₂ * M' * α₀) A
+
+/-- Assemble the base setting from fixed physical box-gauge constants. -/
+theorem retained_base_pair_setting_of_box_bounds {G : GaugeGroup N} (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     (P : RetainedPropagatorCorollaryParameters S.L) (cPair cAvg c₆ cS θ ϱ : ℝ)
-    (hcAvg : 0 < cAvg) (hBox : RetainedBoxGaugeTheorem hG S.L P.size.m₁ P.size.R_sf) :
-    ∃ c₅ B₂ : ℝ, 0 < c₅ ∧ 0 ≤ B₂ ∧
-      RetainedBaseSettingTheorem (S := S) hG P cPair cAvg c₆ cS θ ϱ c₅ B₂ := by
+    (hcAvg : 0 < cAvg) {c₅ B₂ : ℝ} (hB₂ : 0 ≤ B₂)
+    (hGauge : RetainedBaseBoxGaugeAt hG S.L P.size.m₁ P.size.R_sf c₅ B₂) :
+    RetainedBaseSettingTheorem (S := S) hG P cPair cAvg c₆ cS θ ϱ c₅ B₂ := by
   have hRge := P.size.R_sf_ge
-  have hR₁ : 2 ≤ P.size.R_sf := by have := S.three_le_L; omega
-  have hMargin : 2 ≤ P.size.R_sf * S.L^P.size.m₁ :=
-    hR₁.trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
-  obtain ⟨c₅, B₂, hc₅, hB₂, hGauge⟩ := hBox S.three_le_L S.L_odd hMargin
-  refine ⟨c₅, B₂, hc₅, hB₂, ?_⟩
   unfold RetainedBaseSettingTheorem
   intro R₁ M₁ Creg K₁ K₂ cSet hm hRM ΩD hΩ hGrid Z hZ U α hα hU hField hSmall
   let hCells := retained_base_cells (S := S) hm
@@ -740,6 +757,22 @@ theorem retained_base_pair_setting_at_exponent {G : GaugeGroup N} (hG : G.LieInp
     cPair cAvg c₆ cS θ ϱ hcAvg ΩD U₀ hGeo
     (retained_base_extension_mem Z U hU) α₀ hα₀ hReg X α₁ hα₁ hLie hXReg hBudget).1
   exact ⟨hBase, fun _ _ _ hJ => ⟨hBase, hJ⟩⟩
+
+/-- The base setting with the box-gauge coefficients at the common grid
+of the propagator and box estimates. -/
+theorem retained_base_pair_setting_at_exponent {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    (P : RetainedPropagatorCorollaryParameters S.L) (cPair cAvg c₆ cS θ ϱ : ℝ)
+    (hcAvg : 0 < cAvg) (hBox : RetainedBoxGaugeTheorem hG S.L P.size.m₁ P.size.R_sf) :
+    ∃ c₅ B₂ : ℝ, 0 < c₅ ∧ 0 ≤ B₂ ∧
+      RetainedBaseSettingTheorem (S := S) hG P cPair cAvg c₆ cS θ ϱ c₅ B₂ := by
+  have hRge := P.size.R_sf_ge
+  have hR₁ : 2 ≤ P.size.R_sf := by have := S.three_le_L; omega
+  have hMargin : 2 ≤ P.size.R_sf * S.L^P.size.m₁ :=
+    hR₁.trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
+  obtain ⟨c₅, B₂, hc₅, hB₂, hGauge⟩ := hBox S.three_le_L S.L_odd hMargin
+  exact ⟨c₅, B₂, hc₅, hB₂,
+    retained_base_pair_setting_of_box_bounds hG hGc hconn P cPair cAvg c₆ cS θ ϱ hcAvg hB₂ hGauge⟩
 
 /-- The box coefficients work on any admissible propagator grid above
 the box-gauge threshold, which is chosen before the field and domain. -/

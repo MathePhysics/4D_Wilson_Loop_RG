@@ -24,7 +24,8 @@ private theorem four_site_bound (x : Fine) (μ : Fin 4) :
   rw [ef_add_unit, dist_comm]
   simpa only [sp, pow_zero, one_mul] using (S.dist_bend 0 (S.ef x) μ)
 
-private theorem bump_plaquette_in_previous (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+/-- The plaquettes meeting the two translates of a bump belong to its previous layer. -/
+theorem bump_plaquette_in_previous (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (c : LBond S) (μ ν : Fin 4) (x : Fine)
     (h : coefficient S c ν x ≠ 0 ∨ coefficient S c ν (x + unit _ μ) ≠ 0) :
     PlaqIn (S.toDomSeq.Ω (c.scale - 1)) μ ν x := by
@@ -111,13 +112,14 @@ private theorem supportCurvature_of_bump (hG : G.LieInput) (W : Set Fine) (U : C
     (pow_le_pow_left₀ (by positivity) hrat 2) hεp).trans_eq ?_)
   ring
 
-private def bumpTests (S : SeqDom) (c : LBond S) (κ : Fin 4) :
+/-- The two translated supports read by the forward difference of one bump. -/
+def bumpTests (S : SeqDom) (c : LBond S) (κ : Fin 4) :
     Finset (Fin 4 × Site (SequenceAverages.N0 S)) := by
   classical
   exact
   bumpSupport S c ∪ (bumpSupport S c).image (fun b => (b.1, b.2 - unit _ κ))
 
-private theorem mem_bumpTests (c : LBond S) (κ ν : Fin 4) (x : Fine) :
+theorem mem_bumpTests (c : LBond S) (κ ν : Fin 4) (x : Fine) :
     (ν, x) ∈ bumpTests S c κ ↔
       coefficient S c ν x ≠ 0 ∨ coefficient S c ν (x + unit _ κ) ≠ 0 := by
   classical
@@ -134,7 +136,7 @@ private theorem mem_bumpTests (c : LBond S) (κ ν : Fin 4) (x : Fine) :
     exact ⟨(ν, x + unit _ κ), h,
       Prod.ext rfl (add_sub_cancel_right _ _)⟩
 
-private theorem bumpTests_card (c : LBond S) (κ : Fin 4) :
+theorem bumpTests_card (c : LBond S) (κ : Fin 4) :
     (bumpTests S c κ).card ≤ 2 * (S.L ^ c.scale) ^ 4 := by
   unfold bumpTests
   have h₀ := bumpSupport_card S c

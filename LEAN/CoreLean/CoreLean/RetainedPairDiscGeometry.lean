@@ -69,6 +69,42 @@ theorem retained_pair_disc_previous_bounds (U : Cfg) (X : Forms) (z : ℂ) {t : 
       _ = (S.L : ℝ)^2 * (((S.L : ℝ)^(j - 1))^2 * (η * ‖d‖)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_left H (sq_nonneg _)
 
+/-- The plaquette part of the disc estimate holds on any region
+where the base plaquettes satisfy the scaled bound. -/
+theorem retained_pair_disc_plaquettes_on [NeZero N] {G : GaugeGroup N}
+    (U : Cfg) (hU : IsGField G U) (X : Forms) (z : ℂ) (E : Set Fine)
+    {t εp : ℝ} (ht : 0 ≤ t) (hεp : 0 ≤ εp)
+    (hReg : RegCovFieldOn S Set.univ U (retainedPairDiscRelative S X z) t)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j ∩ E) (εp * (a0 S / sp S.L S.k j)^2))
+    (hεsmall : Real.sqrt N * εp ≤ 1 / 512) (htsmall : (S.L : ℝ)^2 * t ≤ 1 / 512) :
+    ∀ j ≤ S.k,
+      PlaqBound (retainedPairDiscField S U X z) (S.toDomSeq.Ω j ∩ E)
+        ((Real.sqrt N * εp + 10 * ((S.L : ℝ)^2 * t)) * (a0 S / sp S.L S.k j)^2) ∧
+      PlaqBound (retainedPairDiscField S U X z) (S.toDomSeq.Ω j ∩ E)
+        ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2) := by
+  intro j hj
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hmono : S.toDomSeq.Ω j ⊆ S.toDomSeq.Ω (j - 1) := S.toDomSeq.Ω_anti (Nat.sub_le _ _)
+  have hsp : a0 S ≤ sp S.L S.k j := by
+    change a0 S ≤ (S.L : ℝ)^j * a0 S
+    exact le_mul_of_one_le_left (a0_pos S).le (one_le_pow₀ hL)
+  obtain ⟨hV, hD⟩ := retained_pair_disc_previous_bounds U X z hReg j
+  have hBound (μ ν : Fin 4) (x : Fine) (hx : PlaqIn (S.toDomSeq.Ω j ∩ E) μ ν x) := by
+    have hx' : PlaqIn (S.toDomSeq.Ω (j - 1)) μ ν x :=
+      ⟨hmono hx.1.1, hmono hx.2.1.1, hmono hx.2.2.1.1, hmono hx.2.2.2.1⟩
+    have hxq : PlaqIn (S.toDomSeq.Ω (j - 1)) ν μ x :=
+      ⟨hx'.1, hx'.2.2.1, hx'.2.1, by simpa only [add_right_comm x (unit _ ν) (unit _ μ)] using hx'.2.2.2⟩
+    exact MovedPlaquette.pair_disc_plaquette G (NeZero.pos N) U hU (z • X) μ ν x (a0_pos S) hsp hL ht hεp
+      (hP j hj μ ν x hx)
+      (hV μ x (S.mem_toDomSeq_Ω.1 hx'.1) (S.mem_toDomSeq_Ω.1 hx'.2.1))
+      (hV ν (x + unit _ μ) (S.mem_toDomSeq_Ω.1 hx'.2.1) (S.mem_toDomSeq_Ω.1 hx'.2.2.2))
+      (hV μ (x + unit _ ν) (S.mem_toDomSeq_Ω.1 hx'.2.2.1) (S.mem_toDomSeq_Ω.1 hxq.2.2.2))
+      (hV ν x (S.mem_toDomSeq_Ω.1 hx'.1) (S.mem_toDomSeq_Ω.1 hx'.2.2.1))
+      (hD μ ν x hx') (hD ν μ x hxq) hεsmall htsmall
+  rw [retained_pair_disc_move]
+  exact ⟨fun μ ν x _ hx => (hBound μ ν x hx).1,
+    fun μ ν x _ hx => (hBound μ ν x hx).1.trans (hBound μ ν x hx).2⟩
+
 set_option maxHeartbeats 2700000 in
 /-- The actual configurations of the disc satisfy the scaled regularity,
 transport, plaquette and layer-local bounds. -/
@@ -127,26 +163,12 @@ theorem retained_pair_disc_geometry [NeZero N] {G : GaugeGroup N} (hG : G.LieInp
   · exact AverageWeighted2.disc_regular hα₀ hz₀
   · exact hTransport
   · intro j hj
-    have hmono : S.toDomSeq.Ω j ⊆ S.toDomSeq.Ω (j - 1) := S.toDomSeq.Ω_anti (Nat.sub_le _ _)
-    have hPj (μ ν : Fin 4) (x : Fine) (hx : PlaqIn (S.toDomSeq.Ω j) μ ν x) := by
-      obtain ⟨hV, hD⟩ := hPrev j
-      have hx' : PlaqIn (S.toDomSeq.Ω (j - 1)) μ ν x :=
-        ⟨hmono hx.1, hmono hx.2.1, hmono hx.2.2.1, hmono hx.2.2.2⟩
-      have hxq : PlaqIn (S.toDomSeq.Ω (j - 1)) ν μ x :=
-        ⟨hx'.1, hx'.2.2.1, hx'.2.1, by simpa only [add_right_comm x (unit _ ν) (unit _ μ)] using hx'.2.2.2⟩
-      have hsp : a0 S ≤ sp S.L S.k j := by
-        change a0 S ≤ (S.L : ℝ)^j * a0 S
-        exact le_mul_of_one_le_left (a0_pos S).le (one_le_pow₀ hL)
-      exact MovedPlaquette.pair_disc_plaquette G (NeZero.pos N) U hU (z • X) μ ν x (a0_pos S) hsp hL ht hεp
-        (hP j hj μ ν x hx)
-        (hV μ x (S.mem_toDomSeq_Ω.1 hx'.1) (S.mem_toDomSeq_Ω.1 hx'.2.1))
-        (hV ν (x + unit _ μ) (S.mem_toDomSeq_Ω.1 hx'.2.1) (S.mem_toDomSeq_Ω.1 hx'.2.2.2))
-        (hV μ (x + unit _ ν) (S.mem_toDomSeq_Ω.1 hx'.2.2.1) (S.mem_toDomSeq_Ω.1 hxq.2.2.2))
-        (hV ν x (S.mem_toDomSeq_Ω.1 hx'.1) (S.mem_toDomSeq_Ω.1 hx'.2.2.1))
-        (hD μ ν x hx') (hD ν μ x hxq) hεsmall
-        ((mul_le_mul_of_nonneg_left hz (sq_nonneg (S.L : ℝ))).trans hL₂)
-    rw [retained_pair_disc_move]
-    exact ⟨fun μ ν x _ hx => (hPj μ ν x hx).1, fun μ ν x _ hx => (hPj μ ν x hx).1.trans (hPj μ ν x hx).2⟩
+    have hP' : ∀ l ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω l ∩ Set.univ)
+        (εp * (a0 S / sp S.L S.k l)^2) := by
+      simpa only [Set.inter_univ] using hP
+    have ht' := (mul_le_mul_of_nonneg_left hz (sq_nonneg (S.L : ℝ))).trans hL₂
+    simpa only [Set.inter_univ] using
+      retained_pair_disc_plaquettes_on U hU X z Set.univ ht hεp hMoveReg hP' hεsmall ht' j hj
   · exact ⟨hεlayer, hLc⟩
   · intro c hc
     let j := c.scale

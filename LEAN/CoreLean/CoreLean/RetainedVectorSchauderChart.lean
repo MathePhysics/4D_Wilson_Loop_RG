@@ -16,16 +16,18 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "a" => a0 S
 local notation "spacing[" y "]" => (a * aB S y)
 
+/-- The fine sites of a chart with radius four times its scale. -/
+def schauderCubeAt (x : Fine) (K : ℕ) : Set Fine :=
+  {z | Blocks.dinf z x ≤ 4 * K}
+
 private theorem schauder_fine_spacing_le (y : Bp S) : a ≤ spacing[y] := by
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   exact le_mul_of_one_le_right (a0_pos S).le (one_le_pow₀ hL)
 
-set_option maxHeartbeats 1600000 in
--- The norm estimate for one exponential applies to both orientations.
 /-- The small chart bounds both adjoint transports on a bond of the cube. -/
-theorem retained_schauder_chart_transport (V : Config N (SequenceAverages.N0 S))
-    (A : Forms) (y : Bp S) (i : Fin 4) (x : Fine)
-    (hA : spacing[y] * ‖A i x‖ ≤ 1 / 32)
+theorem retained_schauder_chart_transport_on_region (V : Config N (SequenceAverages.N0 S))
+    (A : Forms) {b : ℝ} (hb : a ≤ b) (i : Fin 4) (x : Fine)
+    (hA : b * ‖A i x‖ ≤ 1 / 32)
     (hV : V i x = expU (Complex.I • ((a : ℂ) • A i x))) :
     ∀ Z : Mat, ‖Ad (V i x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (V i x)⁻¹ Z‖ ≤ 2 * ‖Z‖ := by
   intro Z
@@ -34,7 +36,7 @@ theorem retained_schauder_chart_transport (V : Config N (SequenceAverages.N0 S))
     rw [show ‖Y‖ = a * ‖A i x‖ by
       dsimp only [Y]
       rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (a0_pos S).le]]
-    exact (mul_le_mul_of_nonneg_right (schauder_fine_spacing_le y) (norm_nonneg _)).trans hA
+    exact (mul_le_mul_of_nonneg_right hb (norm_nonneg _)).trans hA
   have hSmall (X : Mat) (hx : ‖X‖ ≤ 1 / 32) : ‖Ad (expU (Complex.I • X)) Z‖ ≤ 2 * ‖Z‖ := by
     have h := norm_Ad_exp_sub_le hx Z
     have ht := mul_le_mul_of_nonneg_right hx (norm_nonneg Z)
@@ -47,39 +49,45 @@ theorem retained_schauder_chart_transport (V : Config N (SequenceAverages.N0 S))
   rw [hV, expU_inv, ← smul_neg]
   exact ⟨hSmall Y hY, hSmall (-Y) (by simpa only [norm_neg] using hY)⟩
 
-set_option maxHeartbeats 5000000 in
--- The linear terms cancel to the two physical derivatives of the chart field.
+/-- The small chart bounds both adjoint transports on a bond of the cube. -/
+theorem retained_schauder_chart_transport (V : Config N (SequenceAverages.N0 S))
+    (A : Forms) (y : Bp S) (i : Fin 4) (x : Fine)
+    (hA : spacing[y] * ‖A i x‖ ≤ 1 / 32)
+    (hV : V i x = expU (Complex.I • ((a : ℂ) • A i x))) :
+    ∀ Z : Mat, ‖Ad (V i x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (V i x)⁻¹ Z‖ ≤ 2 * ‖Z‖ :=
+  retained_schauder_chart_transport_on_region V A (schauder_fine_spacing_le y) i x hA hV
+
 /-- The scaled plaquette estimate for the actual chart configuration. -/
-theorem retained_schauder_chart_plaquette (V : Config N (SequenceAverages.N0 S))
-    (A : Forms) (y : Bp S) {c : ℝ} (hc₀ : 0 ≤ c) (hc : c ≤ 1 / 32)
-    (hA : ∀ i x, x ∈ schauderCube y 4 → x + unit _ i ∈ schauderCube y 4 →
-      spacing[y] * ‖A i x‖ ≤ c ∧ V i x = expU (Complex.I • ((a : ℂ) • A i x)))
-    (hdA : ∀ i j x, x ∈ schauderCube y 4 → x + unit _ i ∈ schauderCube y 4 →
-      x + unit _ j ∈ schauderCube y 4 → x + unit _ j + unit _ i ∈ schauderCube y 4 →
-      spacing[y] ^ 2 * ‖Dfw (a : ℂ) RelativeAverage.oneC j (A i) x‖ ≤ c)
+theorem retained_schauder_chart_plaquette_on_region (V : Config N (SequenceAverages.N0 S))
+    (A : Forms) (Q : Set Fine) {b c : ℝ} (hb : a ≤ b) (hc₀ : 0 ≤ c) (hc : c ≤ 1 / 32)
+    (hA : ∀ i x, x ∈ Q → x + unit _ i ∈ Q →
+      b * ‖A i x‖ ≤ c ∧ V i x = expU (Complex.I • ((a : ℂ) • A i x)))
+    (hdA : ∀ i j x, x ∈ Q → x + unit _ i ∈ Q →
+      x + unit _ j ∈ Q → x + unit _ j + unit _ i ∈ Q →
+      b ^ 2 * ‖Dfw (a : ℂ) RelativeAverage.oneC j (A i) x‖ ≤ c)
     (i j : Fin 4) (x : Fine)
-    (hx : x ∈ schauderCube y 4) (hxᵢ : x + unit _ i ∈ schauderCube y 4)
-    (hxⱼ : x + unit _ j ∈ schauderCube y 4)
-    (hxᵢⱼ : x + unit _ i + unit _ j ∈ schauderCube y 4) :
-    ‖((plaq V i j x : Matˣ) : Mat) - 1‖ ≤ 3 * c * (a / spacing[y]) ^ 2 := by
-  let t := a / spacing[y]
+    (hx : x ∈ Q) (hxᵢ : x + unit _ i ∈ Q)
+    (hxⱼ : x + unit _ j ∈ Q)
+    (hxᵢⱼ : x + unit _ i + unit _ j ∈ Q) :
+    ‖((plaq V i j x : Matˣ) : Mat) - 1‖ ≤ 3 * c * (a / b) ^ 2 := by
+  let t := a / b
   let Y₁ : Mat := (a : ℂ) • A i x
   let Y₂ : Mat := (a : ℂ) • A j (x + unit _ i)
   let Y₃ : Mat := -((a : ℂ) • A i (x + unit _ j))
   let Y₄ : Mat := -((a : ℂ) • A j x)
   have ha : 0 < a := a0_pos S
-  have hb : 0 < spacing[y] := mul_pos ha (aB_pos S y)
-  have ht : 0 ≤ t := div_nonneg ha.le hb.le
-  have ht₁ : t ≤ 1 := (div_le_one hb).2 (schauder_fine_spacing_le y)
-  have hxⱼᵢ : x + unit _ j + unit _ i ∈ schauderCube y 4 := by
+  have hbpos : 0 < b := ha.trans_le hb
+  have ht : 0 ≤ t := div_nonneg ha.le hbpos.le
+  have ht₁ : t ≤ 1 := (div_le_one hbpos).2 hb
+  have hxⱼᵢ : x + unit _ j + unit _ i ∈ Q := by
     rwa [show x + unit _ j + unit _ i = x + unit _ i + unit _ j by abel]
   obtain ⟨h₁, hV₁⟩ := hA i x hx hxᵢ
   obtain ⟨h₂, hV₂⟩ := hA j (x + unit _ i) hxᵢ hxᵢⱼ
   obtain ⟨h₃, hV₃⟩ := hA i (x + unit _ j) hxⱼ hxⱼᵢ
   obtain ⟨h₄, hV₄⟩ := hA j x hx hxⱼ
-  have hScale (X : Mat) (h : spacing[y] * ‖X‖ ≤ c) : ‖(a : ℂ) • X‖ ≤ c * t := by
+  have hScale (X : Mat) (h : b * ‖X‖ ≤ c) : ‖(a : ℂ) • X‖ ≤ c * t := by
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-    have hBound : ‖X‖ ≤ c / spacing[y] := (le_div_iff₀ hb).2 (by rwa [mul_comm])
+    have hBound : ‖X‖ ≤ c / b := (le_div_iff₀ hbpos).2 (by rwa [mul_comm])
     exact (mul_le_mul_of_nonneg_left hBound ha.le).trans_eq (by dsimp only [t]; ring)
   have hNorm : ‖Y₁‖ + ‖Y₂‖ + ‖Y₃‖ + ‖Y₄‖ ≤ 4 * c * t := by
     have h₁' := hScale _ h₁
@@ -91,12 +99,12 @@ theorem retained_schauder_chart_plaquette (V : Config N (SequenceAverages.N0 S))
     linarith only [h₁', h₂', h₃', h₄']
   let D₁ := Dfw (a : ℂ) RelativeAverage.oneC i (A j) x
   let D₂ := Dfw (a : ℂ) RelativeAverage.oneC j (A i) x
-  have hD₁ : ‖D₁‖ ≤ c / spacing[y] ^ 2 := by
-    apply (le_div_iff₀ (pow_pos hb 2)).2
+  have hD₁ : ‖D₁‖ ≤ c / b ^ 2 := by
+    apply (le_div_iff₀ (pow_pos hbpos 2)).2
     rw [mul_comm]
     exact hdA j i x hx hxⱼ hxᵢ hxᵢⱼ
-  have hD₂ : ‖D₂‖ ≤ c / spacing[y] ^ 2 := by
-    apply (le_div_iff₀ (pow_pos hb 2)).2
+  have hD₂ : ‖D₂‖ ≤ c / b ^ 2 := by
+    apply (le_div_iff₀ (pow_pos hbpos 2)).2
     rw [mul_comm]
     exact hdA i j x hx hxᵢ hxⱼ hxⱼᵢ
   have hSum : Y₁ + Y₂ + Y₃ + Y₄ = (a : ℂ)^2 • (D₁ - D₂) := by
@@ -109,9 +117,9 @@ theorem retained_schauder_chart_plaquette (V : Config N (SequenceAverages.N0 S))
   have hSumNorm : ‖Y₁ + Y₂ + Y₃ + Y₄‖ ≤ 2 * c * t ^ 2 := by
     rw [hSum, norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha.le]
     calc
-      _ ≤ a ^ 2 * (c / spacing[y]^2 + c / spacing[y]^2) :=
+      _ ≤ a ^ 2 * (c / b^2 + c / b^2) :=
         mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add hD₁ hD₂)) (sq_nonneg _)
-      _ = _ := by dsimp only [t]; field_simp [hb.ne']; ring
+      _ = _ := by dsimp only [t]; field_simp [hbpos.ne']; ring
   have he₁ : V i x = expU (Complex.I • Y₁) := hV₁
   have he₂ : V j (x + unit _ i) = expU (Complex.I • Y₂) := hV₂
   have he₃ : (V i (x + unit _ j))⁻¹ = expU (Complex.I • Y₃) := by
@@ -130,6 +138,22 @@ theorem retained_schauder_chart_plaquette (V : Config N (SequenceAverages.N0 S))
   simp only [Units.val_mul, expU_val] at hpMat
   rw [hpMat]
   exact InteriorSchauder.plaquette_gauge Y₁ Y₂ Y₃ Y₄ hc₀ hc ht ht₁ hSumNorm hNorm
+
+/-- The scaled plaquette estimate for the actual chart configuration. -/
+theorem retained_schauder_chart_plaquette (V : Config N (SequenceAverages.N0 S))
+    (A : Forms) (y : Bp S) {c : ℝ} (hc₀ : 0 ≤ c) (hc : c ≤ 1 / 32)
+    (hA : ∀ i x, x ∈ schauderCube y 4 → x + unit _ i ∈ schauderCube y 4 →
+      spacing[y] * ‖A i x‖ ≤ c ∧ V i x = expU (Complex.I • ((a : ℂ) • A i x)))
+    (hdA : ∀ i j x, x ∈ schauderCube y 4 → x + unit _ i ∈ schauderCube y 4 →
+      x + unit _ j ∈ schauderCube y 4 → x + unit _ j + unit _ i ∈ schauderCube y 4 →
+      spacing[y] ^ 2 * ‖Dfw (a : ℂ) RelativeAverage.oneC j (A i) x‖ ≤ c)
+    (i j : Fin 4) (x : Fine)
+    (hx : x ∈ schauderCube y 4) (hxᵢ : x + unit _ i ∈ schauderCube y 4)
+    (hxⱼ : x + unit _ j ∈ schauderCube y 4)
+    (hxᵢⱼ : x + unit _ i + unit _ j ∈ schauderCube y 4) :
+    ‖((plaq V i j x : Matˣ) : Mat) - 1‖ ≤ 3 * c * (a / spacing[y]) ^ 2 :=
+  retained_schauder_chart_plaquette_on_region V A (schauderCube y 4) (schauder_fine_spacing_le y)
+    hc₀ hc hA hdA i j x hx hxᵢ hxⱼ hxᵢⱼ
 
 end
 

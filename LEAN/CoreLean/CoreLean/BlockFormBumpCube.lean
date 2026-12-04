@@ -536,14 +536,13 @@ theorem Qseq_mem_lie_of_plaquettes [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
 open scoped Matrix.Norms.L2Operator in
 /-- The positive-scale same-scale entry bound from the plaquette hypothesis,
 with a smallness threshold depending on the lattice ratio and gauge group. -/
-theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+theorem sameScaleEntry_bound_of_row_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
-    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
-      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      (∀ b : LBond S, 0 < b.scale → PlaqBoundHS U (rowBox S b)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k (b.scale - 1)) ^ 2)) →
       ∀ (b c : LBond S), 0 < b.scale → c.scale = b.scale → ∀ Z : Mat,
         ‖sameScaleEntry S U b c Z‖ ≤
           (19 * Real.sqrt N * (C3 + 192) * 1280 * (S.L : ℝ) ^ 2 * εp) * ‖Z‖ := by
@@ -553,7 +552,7 @@ theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hG
   have hK : 0 ≤ K := by dsimp [K]; positivity
   let δ := min r (1 / 32) / (K + 1)
   refine ⟨δ, C3, div_pos (lt_min hr (by norm_num)) (by positivity), hC3, ?_⟩
-  intro S hSL hRM hn U hU εp hεp hεδ hP b c hb hs Z
+  intro S hSL hn U hU εp hεp hεδ hP b c hb hs Z
   subst L
   have ht : εp * (K + 1) ≤ min r (1 / 32) := (le_div_iff₀ (by positivity)).mp hεδ
   have hKε : K * εp ≤ min r (1 / 32) := by linarith
@@ -561,7 +560,7 @@ theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hG
     have h := hKε.trans (min_le_right r (1 / 32))
     dsimp [K] at h
     nlinarith only [h, show 0 ≤ Real.sqrt N * (S.L : ℝ) ^ 2 * εp by positivity]
-  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs S hRM U hU hεp hsmall hP b hb
+  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs_on_box S U hU hεp hsmall b hb (hP b hb)
   have hbox (e : Site (SequenceAverages.N0 S) × Fin 4) (he : e ∈ Bq S b.scale (initialFine S b) b.1.2.2) :=
     Finset.mem_filter.mp he
   have H := hentry S rfl hn U hU b c hb hs u hu (mul_nonneg hK hεp)
@@ -577,6 +576,27 @@ theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hG
   refine H.trans (le_of_eq ?_)
   dsimp [K]
   ring
+
+open scoped Matrix.Norms.L2Operator in
+/-- The torus estimate follows by restricting the plaquette bound to each row box. -/
+theorem sameScaleEntry_bound_of_plaquettes_uniform_active (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ C3 : ℝ, 0 < δ ∧ 0 ≤ C3 ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ (b c : LBond S), 0 < b.scale → c.scale = b.scale → ∀ Z : Mat,
+        ‖sameScaleEntry S U b c Z‖ ≤
+          (19 * Real.sqrt N * (C3 + 192) * 1280 * (S.L : ℝ) ^ 2 * εp) * ‖Z‖ := by
+  obtain ⟨δ, C3, hδ, hC3, hEntry⟩ := sameScaleEntry_bound_of_row_plaquettes G hGc hN L hL₀
+  refine ⟨δ, C3, hδ, hC3, ?_⟩
+  intro S hSL hRM hn U hU εp hεp hεδ hP
+  exact hEntry S hSL hn U hU hεp hεδ fun b _ i j x hx =>
+    hP _ ((Nat.sub_le _ _).trans b.property.1) i j x
+      ⟨rowBox_mem_prev S hRM b hx.1, rowBox_mem_prev S hRM b hx.2.1,
+        rowBox_mem_prev S hRM b hx.2.2.1, rowBox_mem_prev S hRM b hx.2.2.2⟩
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
@@ -656,14 +676,13 @@ open RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
 /-- The local averaging kernel bound follows from the same plaquette
 hypothesis used for the same-scale perturbation. -/
-theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
+theorem Qat_norm_le_of_row_plaquettes [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧
-    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+    ∀ (S : SeqDom), S.L = L → ∀ (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
       (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
       ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
-      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      (∀ b : LBond S, 0 < b.scale → PlaqBoundHS U (rowBox S b)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k (b.scale - 1)) ^ 2)) →
       ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Site (SequenceAverages.N0 S) × Fin 4), q ∈ QB S →
         ‖Qat S U A q‖ ≤ 3 * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
           ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖ := by
@@ -675,7 +694,7 @@ theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (
   let d := min (min δ₁ δ₂) (min (1 / 32) (1 / (C + 1)))
   have hd : 0 < d := lt_min (lt_min hδ₁ hδ₂) (lt_min (by norm_num) (by positivity))
   refine ⟨d / (K + 1), div_pos hd (by positivity), ?_⟩
-  intro S hSL hRM hn U hU εp hεp hsmall hP A q hq
+  intro S hSL hn U hU εp hεp hsmall hP A q hq
   subst L
   rcases q with ⟨j, y, i⟩
   let b := toLB S (j, y, i) hq
@@ -704,8 +723,8 @@ theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (
   have hCε : C * (K * εp) ≤ 1 := by
     have h := (le_div_iff₀ (by positivity : 0 < C + 1)).mp (hδ.trans (min_le_right _ _))
     nlinarith only [h, hb]
-  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs S hRM U hU hεp hsmall' hP b
-    (hrow'.symm ▸ Nat.pos_of_ne_zero hj)
+  have hbpos : 0 < b.scale := hrow'.symm ▸ Nat.pos_of_ne_zero hj
+  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs_on_box S U hU hεp hsmall' b hbpos (hP b hbpos)
   have hlog (e : Site (SequenceAverages.N0 S) × Fin 4) (he : e ∈ Bq S b.scale (initialFine S b) b.1.2.2) :
       ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧
         ‖X‖ ≤ K * εp * ((S.L : ℝ) ^ b.scale)⁻¹ := by
@@ -739,6 +758,28 @@ theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (
   have he := mul_le_mul_of_nonneg_right hCε hs
   change C * (K * εp) * w * s + 2 * w * s ≤ 3 * w * s
   nlinarith only [he]
+
+open RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- The torus estimate follows by restricting the plaquette bound to each row box. -/
+theorem Qat_norm_le_of_plaquettes_uniform_active [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) (hL₀ : 3 ≤ L) :
+    ∃ δ : ℝ, 0 < δ ∧
+    ∀ (S : SeqDom), S.L = L → ∀ (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+      (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
+      (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+      ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ δ →
+      (∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+        (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Site (SequenceAverages.N0 S) × Fin 4), q ∈ QB S →
+        ‖Qat S U A q‖ ≤ 3 * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
+          ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖ := by
+  obtain ⟨δ, hδ, hEntry⟩ := Qat_norm_le_of_row_plaquettes G hGc L hL₀
+  refine ⟨δ, hδ, ?_⟩
+  intro S hSL hRM hn U hU εp hεp hεδ hP
+  exact hEntry S hSL hn U hU hεp hεδ fun b _ i j x hx =>
+    hP _ ((Nat.sub_le _ _).trans b.property.1) i j x
+      ⟨rowBox_mem_prev S hRM b hx.1, rowBox_mem_prev S hRM b hx.2.1,
+        rowBox_mem_prev S hRM b hx.2.2.1, rowBox_mem_prev S hRM b hx.2.2.2⟩
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in

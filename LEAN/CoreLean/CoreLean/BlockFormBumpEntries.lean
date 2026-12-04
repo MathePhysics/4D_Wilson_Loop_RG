@@ -57,7 +57,9 @@ lemma qseq_rowIndex (U : Config N (SequenceAverages.N0 S))
     (fun W => LogM (W : Mat)) U b.scale A b.1.2.2 (crd S b.scale b.1.2.1) = _
   rw [hc]
 
-private lemma nonzero_entry_has_bond [NeZero N]
+/-- A nonzero averaged bump has a fine bond in the intersection of the row
+and bump supports. -/
+theorem nonzero_entry_has_bond [NeZero N]
     (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (b c : LBond S) (Z : Mat)
     (h : averagedBump S U b c Z ≠ 0) :

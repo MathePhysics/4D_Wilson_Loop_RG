@@ -82,4 +82,50 @@ theorem critical_analytic_curve {E F : Type*}
   · filter_upwards [hLineAnalytic.continuousAt.tendsto.eventually hPI] with t ht
     exact congrArg Prod.snd ht
 
+/-- The kernel curve can be formed in prescribed real submodules when the
+constraint takes values in the target submodule near zero. -/
+theorem critical_analytic_curve_of_submodules {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (V : Submodule ℝ E) (W : Submodule ℝ F) {X : E → F} {Q : E →L[ℝ] F}
+    (hX : AnalyticAt ℝ X 0) (hX₀ : X 0 = 0) (hD : HasFDerivAt X Q 0)
+    (hReal : ∀ᶠ A : V in 𝓝 (0 : V), X A.val ∈ W)
+    (hSurj : ∀ ν : W, ∃ A : V, Q A.val = ν.val) (δ : V) (hδ : Q δ.val = 0) :
+    ∃ γ : ℝ → V, γ 0 = 0 ∧ AnalyticAt ℝ γ 0 ∧ HasDerivAt γ δ 0 ∧
+      ∀ᶠ t : ℝ in 𝓝 0, X (γ t).val = 0 := by
+  obtain ⟨K, hK⟩ := W.exists_isCompl
+  let P : F →L[ℝ] W := (W.projectionOnto K hK).toContinuousLinearMap
+  let Y := P ∘ X ∘ V.subtypeL
+  let Qp : V →L[ℝ] W := P.comp (Q.comp V.subtypeL)
+  have hP (ν : W) : P ν.val = ν := Submodule.projectionOnto_apply_left hK ν
+  have hY₀ : Y 0 = 0 := by
+    change P (X (V.subtypeL 0)) = 0
+    rw [map_zero, hX₀, map_zero]
+  have hXA : AnalyticAt ℝ (X ∘ V.subtypeL) 0 :=
+    hX.comp_of_eq (V.subtypeL.analyticAt 0) V.subtypeL.map_zero
+  have hYA : AnalyticAt ℝ Y 0 := (P.analyticAt _).comp hXA
+  have hD' : HasFDerivAt X Q (V.subtypeL 0) := by rw [map_zero]; exact hD
+  have hRestricted : HasFDerivAt (X ∘ V.subtypeL) (Q.comp V.subtypeL) 0 :=
+    hD'.comp 0 V.subtypeL.hasFDerivAt
+  have hYD : HasFDerivAt Y Qp 0 := P.hasFDerivAt.comp 0 hRestricted
+  have hQp : Function.Surjective Qp := by
+    intro ν
+    obtain ⟨A, hA⟩ := hSurj ν
+    refine ⟨A, ?_⟩
+    change P (Q A.val) = ν
+    rw [hA, hP]
+  have hδp : Qp δ = 0 := by
+    change P (Q δ.val) = 0
+    rw [hδ, map_zero]
+  let _ : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
+  obtain ⟨γ, hγ₀, hγA, hγD, hγX⟩ := critical_analytic_curve hYA hY₀ hYD hQp δ hδp
+  refine ⟨γ, hγ₀, hγA, hγD, ?_⟩
+  have hγ : Tendsto γ (𝓝 0) (𝓝 0) := by
+    have h : Tendsto γ (𝓝 0) (𝓝 (γ 0)) := hγA.continuousAt
+    rwa [hγ₀] at h
+  filter_upwards [hγ.eventually hReal, hγX] with t ht hzero
+  change P (X (γ t).val) = 0 at hzero
+  rw [hP (⟨X (γ t).val, ht⟩ : W)] at hzero
+  exact congrArg Subtype.val hzero
+
 end CoreLean.Critical

@@ -70,8 +70,6 @@ private lemma energy_diagonal_real (hU : LatticeKappa.IsGField G d.U)
   rw [lattice_energy_decomposition S hG d, Complex.add_im, Complex.add_im, hH, hdiv]
   simp only [Complex.mul_im, hconstraint, Complex.ofReal_im, mul_zero, zero_mul, add_zero]
 
-set_option maxHeartbeats 2000000 in
--- Polarization uses the weighted complex pairing on retained forms.
 /-- The vector energy pairing is real on the retained real forms of
 a gauge field whose constraint average preserves the real Lie algebra. -/
 theorem retained_vector_energy_real
@@ -128,8 +126,76 @@ theorem blockFormPlaquetteThreshold_pos (hGc : IsClosed G.mats) :
     0 < blockFormPlaquetteThreshold S hG hGc :=
   blockFormPlaquetteThresholdFor_pos hG hGc S.L S.three_le_L
 
-set_option maxHeartbeats 5200000 in
--- The assembly uses the concrete weighted pairings.
+/-- The block-form estimate from the weighted corrected-test estimates at the actual
+real Dirichlet operator. The plaquette inputs enter through these test estimates. -/
+theorem block_form_dirichlet_of_test_field_bounds
+    (hi : d.inN = fun _ => True) (hl : d.log = fun (W : Matˣ) => LogM (W : Mat))
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hΩD : d.ΩD = S.ef ⁻¹' ΩD)
+    (hD : ∀ z ∈ S.Ω 1, ∀ x, dist x z ≤ 2 * sp S.L S.k 1 → x ∈ ΩD)
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (hU : LatticeKappa.IsGField G d.U) (hα : d.aa ≤ 1)
+    (hK0 : UnitG' S hG d) (hKM : UnitMD S hG d) (hKG : IsUnit (ckern P Δ))
+    (hpos : ∀ v, P v = v → (∀ i z, v i z ∈ G.lie) → 0 ≤ (B v (Δ v)).re)
+    (hW : ∀ y ∈ SmallFieldBlocks.detB S.toDomSeq,
+      ∀ x ∈ SmallFieldBlocks.Blk S.toDomSeq ((S.toDomSeq).sc y) y,
+        (Wf S d.U y x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hQr : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
+      ∀ b, Qseq S (fun _ => True) (fun W => LogM (W : Mat)) d.U A b ∈ G.lie)
+    (μ : retainedLayerBonds S ΩD → Mat) (hμ : ∀ c, μ c ∈ G.lie) :
+    let v := extendLayerData S μ
+    let ν' := (1 - raisingError S d.U) (testInput S v)
+    let f := field S d.U ν'
+    let m := ∑ c : LBond S, c.ac ^ 6 * hs2 (v c)
+    let C := (2 : ℝ) ^ 10 * 1280 ^ 2 * (1 + 4 * Real.sqrt N * 3 * 1280) ^ 2
+    m / 2 ≤ (pairLB S N v (Q f)).re →
+    layerSq S ν' ≤ (1 + 4 * Real.sqrt N * 3 * 1280) ^ 2 * m →
+    (∑ c : LBond S, c.ac ^ 2 * hs2 (Q f c)) ≤ 9 / 4 * m →
+    gradientSq S d.U f ≤ 128 * (1280 : ℝ) ^ 2 * layerSq S ν' →
+    (∀ u : Form1 N (SequenceAverages.N0 S), P u = u → (∀ i x, u i x ∈ G.lie) →
+      |(hessBil (a : ℂ) u u d.U).re| ≤ fineWeightedSq S u) →
+    (∑ c : retainedLayerBonds S ΩD, c.val.ac ^ 6 * hs2 (μ c)) / (4 * C) ≤
+      (pairLB S N v (Q (Gd (Qstar v)))).re := by
+  intro v ν' f m C hpair hcorrected havg hGradient hCurvature
+  let C₁ := 4 * Real.sqrt N * 3 * 1280
+  have hvr (c : LBond S) : v c ∈ G.lie := extendLayerData_mem_lie S μ hμ c
+  have hvs (c : LBond S) (hc : c ∉ retainedLayerBonds S ΩD) : v c = 0 :=
+    extendLayerData_zero S μ hc
+  have hQ : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
+      ∀ b, Q A b ∈ G.lie := by
+    simpa only [hi, hl] using hQr
+  have hRr (w : Form0 N (SequenceAverages.N0 S)) (hw : ∀ z, w z ∈ G.lie) :
+      ∀ z, (R w z).conjTranspose = R w z :=
+    RsD_hermitian_of_scalar_averages S hG d hU.gauge hK0 hKM
+      (Qpseq_commutes_of_unitary_transports S d hi hl hW)
+      (QpseqStar_commutes_of_unitary_transports S d hi hl hW) w (fun z => (hw z).1)
+  have hcross := retained_vector_energy_real S hG d hi hl hU hK0 hKM hW hQ
+  have hGr := GsD_mem_lie_of_pair_real S hG d hKG hcross
+  obtain ⟨hfR, hfD⟩ := correctedField_dirichlet S hG (by omega) hD d.U hU hQr v hvr hvs
+  have hf : P f = f := by simpa only [hΩD] using hfD
+  have hmuPair : m / 2 ≤ (pairLB S N v (Q f)).re := hpair
+  have hqSq : (∑ c : LBond S, c.ac ^ 2 * hs2 (Q f c)) ≤ 9 / 4 * m := havg
+  have hweight : fineWeightedSq S f ≤ 2 * (1280 : ℝ) ^ 2 * layerSq S ν' := by
+    rw [fineWeightedSq_apply]
+    exact field_weighted_bound S d.U hU ν'
+  have hgrad : gradientSq S d.U f ≤ 128 * (1280 : ℝ) ^ 2 * layerSq S ν' :=
+    hGradient
+  have hcurl := curl_energy_le_gradient S d.U f
+  have hdiv := divergence_energy_le_gradient S d.U hU.gauge f
+  have hv : ∀ z, Ds1L (aC S) d.U f z ∈ G.lie := divergence_mem_lie S hG d.U hU f hfR
+  have hcurv := hCurvature f hf hfR
+  have hm : 0 ≤ m := Finset.sum_nonneg fun c _ =>
+    mul_nonneg (pow_nonneg (LBond.ac_pos c).le _) (hs2_nonneg _)
+  have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
+  have hC : 0 < C := by dsimp [C]; positivity
+  have henergy : (B f (Δ f)).re ≤ C * m := lattice_energy_of_test_field_bounds S hG d
+    hK0 hKM f hα (fun c => (hQ f hfR c).1) (fun z => (hv z).1) (hRr _ hv)
+    (by norm_num : (1 : ℝ) ≤ 1280) hC₁ hm (hessian_energy_split S hG d.U f hfR)
+    hcurl hcurv hdiv hqSq hweight hgrad hcorrected
+  have hg := block_solution_mem_lie S hG d (fun A _ => hQ A) hGr v hvr
+  rw [← extendLayerData_weight S μ]
+  exact block_form_dirichlet_lattice S hG d hK0 hKM hKG hpos v hg f hf hfR hC hmuPair henergy
+
+/-- The torus plaquette estimates supply the corrected-test bounds. -/
 theorem block_form_dirichlet_from_real_operators_at_threshold (hGc : IsClosed G.mats)
     (hi : d.inN = fun _ => True) (hl : d.log = fun (W : Matˣ) => LogM (W : Mat))
     {ΩD : Set (Tor (ellT S.L S.mT))} (hΩD : d.ΩD = S.ef ⁻¹' ΩD)
@@ -183,55 +249,21 @@ theorem block_form_dirichlet_from_real_operators_at_threshold (hGc : IsClosed G.
   let v := extendLayerData S μ
   let ν' := (1 - raisingError S d.U) (testInput S v)
   let f := field S d.U ν'
-  let m := ∑ c : LBond S, c.ac ^ 6 * hs2 (v c)
-  let C₁ := 4 * Real.sqrt N * 3 * 1280
-  let C := (2 : ℝ) ^ 10 * 1280 ^ 2 * (1 + C₁) ^ 2
   have hvr (c : LBond S) : v c ∈ G.lie := extendLayerData_mem_lie S μ hμ c
-  have hvs (c : LBond S) (hc : c ∉ retainedLayerBonds S ΩD) : v c = 0 :=
-    extendLayerData_zero S μ hc
-  have hQr : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
-      ∀ b, Qseq S (fun _ => True) (fun W => LogM (W : Mat)) d.U A b ∈ G.lie := by
-    exact hreal hRM hn d.U hU hε (hδ'.trans (min_le_right _ _)) hP
-  have hQ : ∀ A : Form1 N (SequenceAverages.N0 S), (∀ i x, A i x ∈ G.lie) →
-      ∀ b, Q A b ∈ G.lie := by
-    simpa only [hi, hl] using hQr
-  have hRr (w : Form0 N (SequenceAverages.N0 S)) (hw : ∀ z, w z ∈ G.lie) :
-      ∀ z, (R w z).conjTranspose = R w z :=
-    RsD_hermitian_of_scalar_averages S hG d hU.gauge hK0 hKM
-      (Qpseq_commutes_of_unitary_transports S d hi hl hW)
-      (QpseqStar_commutes_of_unitary_transports S d hi hl hW) w (fun z => (hw z).1)
-  have hcross := retained_vector_energy_real S hG d hi hl hU hK0 hKM hW hQ
-  have hGr := GsD_mem_lie_of_pair_real S hG d hKG hcross
-  obtain ⟨hfR, hfD⟩ := correctedField_dirichlet S hG (by omega) hD d.U hU hQr v hvr hvs
-  have hf : P f = f := by simpa only [hΩD] using hfD
-  obtain ⟨hpair, hcorrected, havg⟩ := htests hRM hn d.U hU hε (hδ'.trans (min_le_left _ _)) hP v
-    (fun c => (hvr c).1)
-  have hmuPair : m / 2 ≤ (pairLB S N v (Q f)).re := by simpa only [hi, hl] using hpair
-  have hqSq : (∑ c : LBond S, c.ac ^ 2 * hs2 (Q f c)) ≤ 9 / 4 * m := by
-    simpa only [hi, hl, layerSq] using havg
-  have hweight : fineWeightedSq S f ≤ 2 * (1280 : ℝ) ^ 2 * layerSq S ν' := by
-    rw [fineWeightedSq_apply]
-    exact field_weighted_bound S d.U hU ν'
-  have hgrad : gradientSq S d.U f ≤ 128 * (1280 : ℝ) ^ 2 * layerSq S ν' :=
+  have hQr := hreal hRM hn d.U hU hε (hδ'.trans (min_le_right _ _)) hP
+  obtain ⟨hPair, hCorrected, hAverage⟩ := htests hRM hn d.U hU hε
+    (hδ'.trans (min_le_left _ _)) hP v (fun c => (hvr c).1)
+  have hGradient : gradientSq S d.U f ≤ 128 * (1280 : ℝ) ^ 2 * layerSq S ν' :=
     field_gradient_bound S hRM d.U hU hε hsmallg hP ν'
-  have hcurl := curl_energy_le_gradient S d.U f
-  have hdiv := divergence_energy_le_gradient S d.U hU.gauge f
-  have hv : ∀ z, Ds1L (aC S) d.U f z ∈ G.lie := divergence_mem_lie S hG d.U hU f hfR
   have hRML : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
     exact_mod_cast (show S.L < S.R * S.L ^ S.mM by have := S.Lpos; omega)
-  have hcurv := curvature_energy_le_weighted S hG hRML d.U hU.gauge hε hsmallp hsmallc hP f
-    (fun i z => GaugeGroup.lie_subset_lieC (hfR i z))
-  have hm : 0 ≤ m := Finset.sum_nonneg fun c _ =>
-    mul_nonneg (pow_nonneg (LBond.ac_pos c).le _) (hs2_nonneg _)
-  have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
-  have hC : 0 < C := by dsimp [C]; positivity
-  have henergy : (B f (Δ f)).re ≤ C * m := lattice_energy_of_test_field_bounds S hG d
-    hK0 hKM f hα (fun c => (hQ f hfR c).1) (fun z => (hv z).1) (hRr _ hv)
-    (by norm_num : (1 : ℝ) ≤ 1280) hC₁ hm (hessian_energy_split S hG d.U f hfR)
-    hcurl hcurv hdiv hqSq hweight hgrad hcorrected
-  have hg := block_solution_mem_lie S hG d (fun A _ => hQ A) hGr v hvr
-  rw [← extendLayerData_weight S μ]
-  exact block_form_dirichlet_lattice S hG d hK0 hKM hKG hpos v hg f hf hfR hC hmuPair henergy
+  refine block_form_dirichlet_of_test_field_bounds S hG d hi hl hΩD hD hRM hU hα
+    hK0 hKM hKG hpos hW hQr μ hμ ?_ hCorrected ?_ hGradient ?_
+  · simpa only [hi, hl] using hPair
+  · simpa only [hi, hl, layerSq] using hAverage
+  · intro u _ hu
+    exact curvature_energy_le_weighted S hG hRML d.U hU.gauge hε hsmallp hsmallc hP u
+      (fun i x => GaugeGroup.lie_subset_lieC (hu i x))
 
 /-- The concrete block form under the retained real operator hypotheses. -/
 theorem block_form_dirichlet_from_real_operators (hGc : IsClosed G.mats)

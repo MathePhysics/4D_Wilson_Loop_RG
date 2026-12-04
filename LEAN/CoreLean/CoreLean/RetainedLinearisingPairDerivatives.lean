@@ -152,22 +152,25 @@ theorem retainedLinearisingFixedPoint_direction_bounds (ΩD : Set Torus) {U : Cf
     simpa only [W, v, X.symm_apply_apply, hs₀] using he.1
   refine ⟨hdz, ?_, ?_⟩
   · have hκB : 6 * P.κ' * P.B * ‖A₀‖ ≤ 3 := by
-      have hp : P.B ≤ (1 + P.B)^2 := by nlinarith [P.B_nonneg]
+      have hp : P.B ≤ (1 + P.B)^2 := by nlinarith only [P.B_nonneg, sq_nonneg P.B]
       have h₁ := mul_le_mul_of_nonneg_right hp (mul_nonneg P.κ'_nonneg P.a₃_pos.le)
       have h₂ := mul_le_mul_of_nonneg_left ha (mul_nonneg P.κ'_nonneg P.B_nonneg)
       nlinarith only [h₁, h₂, P.cond₃]
     rw [hs₀] at hκB
+    let z := landauValueNorm w (-1) Z
+    let s := landauFieldNorm U w Z
+    have hz : 0 ≤ z := retainedLinearisingValue_nonneg w (fun _ => (hw.1 _).le) Z
+    have hzs : z ≤ s := le_max_left _ _
+    have hHd : landauFieldNorm U w (H d) ≤ P.B * retainedLinearisingLayerNorm ΩD w d := hH w hw d
     calc
-      _ ≤ landauFieldNorm U w Z + landauFieldNorm U w (H d) :=
-        landauFieldNorm_sub_le U w (fun _ => (hw.1 _).le) _ _
-      _ ≤ landauFieldNorm U w Z + P.B * retainedLinearisingLayerNorm ΩD w d := add_le_add_left (hH w hw _) _
-      _ ≤ _ := by
-        have h₁ := mul_le_mul_of_nonneg_left hdz P.B_nonneg
-        have h₂ := mul_le_mul_of_nonneg_right hκB (hv₀ (X Z))
-        change 6 * P.κ' * P.B * V[A'] * landauValueNorm w (-1) (X.symm (X Z)) ≤ _ at h₂
-        rw [X.symm_apply_apply] at h₂
-        linarith only [h₁, h₂, le_max_left (landauValueNorm w (-1) Z)
-          (landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 => Dfw (aC S) U i.1 (Z i.2)))]
+      _ ≤ s + landauFieldNorm U w (H d) := landauFieldNorm_sub_le U w (fun _ => (hw.1 _).le) Z (H d)
+      _ ≤ s + P.B * retainedLinearisingLayerNorm ΩD w d := add_le_add (le_refl s) hHd
+      _ ≤ s + P.B * (6 * P.κ' * V[A'] * z) :=
+        add_le_add (le_refl s) (mul_le_mul_of_nonneg_left hdz P.B_nonneg)
+      _ = s + (6 * P.κ' * P.B * V[A']) * z := by ring
+      _ ≤ s + 3 * z := add_le_add (le_refl s) (mul_le_mul_of_nonneg_right hκB hz)
+      _ ≤ s + 3 * s := add_le_add (le_refl s) (mul_le_mul_of_nonneg_left hzs (by norm_num))
+      _ = 4 * s := by ring
   · have hsplit (A Z : Forms) : P.C' A Z = C₃s A Z + (2 : ℂ) • C₂s A Z := by
       change _ = (P.C' A Z - (2 : ℂ) • C₂s A Z) + (2 : ℂ) • C₂s A Z
       rw [sub_add_cancel]
@@ -177,8 +180,9 @@ theorem retainedLinearisingFixedPoint_direction_bounds (ΩD : Set Torus) {U : Cf
     change retainedLinearisingLayerNorm ΩD w (fderiv ℂ (fun A => D A - retainedConstraintQuadratic ΩD U A A) A' Z) ≤ _
     rw [fderiv_fun_sub hAn.differentiableAt (hDiag A'), sub_apply, layerQuadratic_diagonal_fderiv ΩD U h₀]
     change retainedLinearisingLayerNorm ΩD w (d - (2 : ℂ) • retainedConstraintQuadratic ΩD U A' Z) ≤ _
-    rw [hd, ← show X.symm (X A') = A' from X.symm_apply_apply A', ← show X.symm (X Z) = Z from X.symm_apply_apply Z,
-      ← hq₀, ← map_sub]
+    have hQ' : Y.symm ((2 : ℂ) • C₂s A₀ (X Z)) = (2 : ℂ) • retainedConstraintQuadratic ΩD U A' Z := by
+      simpa only [A₀, X.symm_apply_apply] using hq₀ A₀ (X Z)
+    rw [hd, ← hQ', ← map_sub]
     simpa only [W, v, X.symm_apply_apply, hs₀, q] using hc
 
 end

@@ -33,10 +33,10 @@ private theorem norm_nonneg_of_weight (w : Bp S → ℝ) (hw : ∀ p, 0 ≤ w p)
   exact mul_nonneg (mul_nonneg (hw _) (Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _))
     (norm_nonneg _)
 
-private theorem constraintSize_nonneg (A : Forms) : 0 ≤ t[A] :=
+theorem constraintSize_nonneg (A : Forms) : 0 ≤ t[A] :=
   mul_nonneg (Nat.cast_nonneg _) (norm_nonneg_of_weight _ (fun _ => zero_le_one) A)
 
-private theorem constraintSize_le_on_support (hRM : 2 * (S.L : ℝ) ≤ RM)
+theorem constraintSize_le_on_support (hRM : 2 * (S.L : ℝ) ≤ RM)
     (A : Forms) (c : LBond S) (b : Fine × Fin 4) (hb : b ∈ layerAverageSupport S c) :
     c.ac * ‖A b.2 b.1‖ ≤ t[A] := by
   apply RetainedGauge.gauge_layer_support_values S hRM A _ c b hb

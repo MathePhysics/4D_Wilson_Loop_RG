@@ -20,7 +20,7 @@ local notation "Form" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "logUnit" => (fun W : GLN => LogM (W : Mat))
-local notation "Q[" V "]" => Qseq S (fun _ => True) logUnit V
+local notation "Q[" S "," V "]" => Qseq S (fun _ => True) logUnit V
 
 /-- On a positive averaging row, the physical value bound yields the
 dimensionless link bound for its exponential perturbation. -/
@@ -105,7 +105,7 @@ theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (h
       ∀ (c : LBond S) (B : Form1 N (SequenceAverages.N0 S)),
         let m := (((S.L : ℝ)^c.scale)^4)⁻¹ *
           ∑ e ∈ Bq S c.scale (initialFine S c) c.val.2.2, ‖B e.2 e.1‖
-        ‖Q[V] B c‖ ≤ 3 * m ∧ ‖Q[V] B c - Q[U] B c‖ ≤ D * (εp + α) * m := by
+        ‖Q[S, V] B c‖ ≤ 3 * m ∧ ‖Q[S, V] B c - Q[S, U] B c‖ ≤ D * (εp + α) * m := by
   obtain ⟨d₁, C, hd₁, hC, hdiff⟩ := Qat_diff_le_of_box_logs_uniform_active G hGc (NeZero.pos N) L hL
   obtain ⟨d₂, hd₂, hcov⟩ := Qseq_gauge_of_box_logs_uniform_active G hGc (NeZero.pos N) L hL
   let K := 19 * Real.sqrt N * (L : ℝ)^2
@@ -154,10 +154,11 @@ theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (h
     positivity
   by_cases h₀ : c.scale = 0
   · have hEq (W : Config N (SequenceAverages.N0 S)) :
-        Q[W] B c = Q[oneC] B c := by rw [Qseq_scale_zero _ _ _ _ _ _ h₀, Qseq_scale_zero _ _ _ _ _ _ h₀]
+        Q[S, W] B c = Q[S, oneC] B c := by rw [Qseq_scale_zero _ _ _ _ _ _ h₀, Qseq_scale_zero _ _ _ _ _ _ h₀]
     rw [hEq V, hEq U, sub_self, norm_zero]
     have hF := Qat_one_le_active S B (rowIndex_mem S c) hn
-    rw [← qseq_rowIndex] at hF
+    change ‖Qat S oneC B (rowIndex S c)‖ ≤ _ at hF
+    rw [qseq_rowIndex S oneC B c]
     refine ⟨hF.trans ?_, by positivity⟩
     change 2 * (((S.L : ℝ)^c.scale)^4)⁻¹ *
       (∑ e ∈ Bq S c.scale (initialFine S c) c.val.2.2, ‖B e.2 e.1‖) ≤ 3 * m
@@ -190,18 +191,20 @@ theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (h
     Finset.sum_congr rfl fun e _ => SupportCont.opNorm_Ad_unitary (G.unitary _ (hu e.1)) _
   constructor
   · have hdiff' (F : Form1 N (SequenceAverages.N0 S)) :
-        ‖Q[V.gauge u] F c - Q[oneC] F c‖ ≤ C * p * (((S.L : ℝ)^c.scale)^4)⁻¹ *
+        ‖Q[S, V.gauge u] F c - Q[S, oneC] F c‖ ≤ C * p * (((S.L : ℝ)^c.scale)^4)⁻¹ *
           ∑ e ∈ Bq S c.scale (initialFine S c) c.val.2.2, ‖F e.2 e.1‖ := by
-      simpa only [qseq_rowIndex] using hVdiff F
+      simpa only [qseq_rowIndex, rowIndex] using hVdiff F
     have h := supportedRow_norm S hn V c u hu hCε hdiff' hVcov B
     simpa only [m, mul_assoc] using h
-  have hDiff : ‖Q[V] B c - Q[U] B c‖ =
-      ‖Q[V.gauge u] (AdF1 u B) c - Q[U.gauge u] (AdF1 u B) c‖ := by
+  have hDiff : ‖Q[S, V] B c - Q[S, U] B c‖ =
+      ‖Q[S, V.gauge u] (AdF1 u B) c - Q[S, U.gauge u] (AdF1 u B) c‖ := by
     rw [hVcov, hUcov, ← Ad_sub, SupportCont.opNorm_Ad_unitary (G.unitary _ (hu (initialFine S c)))]
   rw [hDiff]
-  let f := Q[oneC] (AdF1 u B) c
-  have htri : ‖Q[V.gauge u] (AdF1 u B) c - Q[U.gauge u] (AdF1 u B) c‖ ≤
-      ‖Q[V.gauge u] (AdF1 u B) c - f‖ + ‖Q[U.gauge u] (AdF1 u B) c - f‖ := norm_sub_le _ _ _
+  let f := Q[S, oneC] (AdF1 u B) c
+  have htri : ‖Q[S, V.gauge u] (AdF1 u B) c - Q[S, U.gauge u] (AdF1 u B) c‖ ≤
+      ‖Q[S, V.gauge u] (AdF1 u B) c - f‖ + ‖Q[S, U.gauge u] (AdF1 u B) c - f‖ := by
+    simpa only [dist_eq_norm, norm_sub_rev f] using
+      dist_triangle (Q[S, V.gauge u] (AdF1 u B) c) f (Q[S, U.gauge u] (AdF1 u B) c)
   have hv := hVdiff (AdF1 u B)
   have hf := hUdiff (AdF1 u B)
   change ‖Qat S (V.gauge u) (AdF1 u B) (rowIndex S c) - Qat S oneC (AdF1 u B) (rowIndex S c)‖ ≤

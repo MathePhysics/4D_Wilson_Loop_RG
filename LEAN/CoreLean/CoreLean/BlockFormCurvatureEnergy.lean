@@ -8,7 +8,7 @@ namespace CoreLean
 namespace BlockFormDirichlet
 namespace LayerBump
 
-open Lattices SequenceAverages BlockHolonomies LatticePaths SFBounds
+open Lattices SequenceAverages BlockHolonomies LatticePaths SFBounds SequenceOperators
 open scoped Matrix.Norms.L2Operator
 
 variable (S : SeqDom) {N : ℕ}
@@ -40,14 +40,35 @@ private lemma nearby_scales (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ
     (fun _ _ => by simp) x q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2
   exact ⟨h.1, h.2.1⟩
 
-set_option maxHeartbeats 3000000 in
--- Applying the local Hessian estimate involves casts at the fine lattice spacing.
+private theorem plaquette_in_nearD_of_contains {D : Set Fine} {i κ μ : Fin 4} {y x : Fine}
+    (hx : x ∈ bondsOf D μ) (hc : Contains i κ y μ x) : PlaqIn (nearD S D) i κ y := by
+  have near_add {z : Fine} (hz : z ∈ D) (ν : Fin 4) : z + unit _ ν ∈ nearD S D :=
+    ⟨z, hz, dinf_add_unit z ν⟩
+  have near_sub {z : Fine} (hz : z ∈ D) (ν : Fin 4) : z - unit _ ν ∈ nearD S D :=
+    ⟨z, hz, dinf_sub_unit z ν⟩
+  rcases hc with ⟨hμ, rfl | hy⟩ | ⟨hμ, hy | rfl⟩ <;> subst μ
+  · exact ⟨mem_nearD_of_mem hx.1, mem_nearD_of_mem hx.2, near_add hx.1 κ, near_add hx.2 κ⟩
+  · have hy₀ : y = x - unit _ κ := eq_sub_of_add_eq hy
+    have hy₁ : y + unit _ i = (x + unit _ i) - unit _ κ := by rw [hy₀]; abel
+    have hy₃ : y + unit _ i + unit _ κ = x + unit _ i := by rw [add_right_comm, hy]
+    exact ⟨hy₀.symm ▸ near_sub hx.1 κ, hy₁.symm ▸ near_sub hx.2 κ,
+      hy.symm ▸ mem_nearD_of_mem hx.1, hy₃.symm ▸ mem_nearD_of_mem hx.2⟩
+  · have hy₀ : y = x - unit _ i := eq_sub_of_add_eq hy
+    have hy₂ : y + unit _ κ = (x + unit _ κ) - unit _ i := by rw [hy₀]; abel
+    have hy₃ : y + unit _ i + unit _ κ = x + unit _ κ := by rw [hy]
+    exact ⟨hy₀.symm ▸ near_sub hx.1 i, hy.symm ▸ mem_nearD_of_mem hx.1,
+      hy₂.symm ▸ near_sub hx.2 i, hy₃.symm ▸ mem_nearD_of_mem hx.2⟩
+  · refine ⟨mem_nearD_of_mem hx.1, near_add hx.1 i, mem_nearD_of_mem hx.2, ?_⟩
+    rw [add_right_comm]
+    exact near_add hx.2 i
+
 private theorem hessian_row_le [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
     {εp : ℝ} (hε : 0 ≤ εp) (hsmall : Real.sqrt N * εp ≤ 1 / 2)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j) (εp * (a / sp S.L S.k j) ^ 2))
-    (f : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) (x : Fine) :
+    {D : Set Fine} (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j ∩ nearD S D)
+      (εp * (a / sp S.L S.k j) ^ 2))
+    (f : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) (x : Fine) (hx : x ∈ bondsOf D μ) :
     ‖hessOp' (a : ℂ) hG U f μ x‖ ≤
       (252 * (N : ℝ) ^ 2 * (S.L : ℝ) ^ 4 * εp) *
         (sp S.L S.k (jₓ x) ^ 2)⁻¹ * neighborMass S f x := by
@@ -77,7 +98,9 @@ private theorem hessian_row_le [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
   have hp (i κ : Fin 4) (y : Fine) (_ : i < κ) (hc : Contains i κ y μ x) :
       ‖(plaq U i κ y : Mat) - 1‖ ≤ 1 / 2 ∧ hs ((plaq U i κ y : Mat) - 1) ≤ ω := by
     obtain ⟨h₀, h₁, h₂, h₃⟩ := corners_nbz S hc
-    have H := hP j hj i κ y ⟨hcorner y h₀, hcorner _ h₁, hcorner _ h₂, hcorner _ h₃⟩
+    obtain ⟨n₀, n₁, n₂, n₃⟩ := plaquette_in_nearD_of_contains S hx hc
+    have H := hP j hj i κ y ⟨⟨hcorner y h₀, n₀⟩, ⟨hcorner _ h₁, n₁⟩,
+      ⟨hcorner _ h₂, n₂⟩, ⟨hcorner _ h₃, n₃⟩⟩
     change hs ((plaq U i κ y : Mat) - 1) ≤ εp * (a / s') ^ 2 at H
     have hratio0 : 0 ≤ a / s' := div_nonneg has.le hsp'.le
     constructor
@@ -151,8 +174,6 @@ private lemma near_weight_le (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : �
   change a ^ 4 * (r ^ 2)⁻¹ ≤ (S.L : ℝ) ^ 4 * (a ^ 4 * (s ^ 2)⁻¹)
   simpa only [mul_left_comm] using mul_le_mul_of_nonneg_left hinv (by positivity : 0 ≤ a ^ 4)
 
-set_option maxHeartbeats 2000000 in
--- The neighbor sum has translations indexed by directions and signed steps.
 private lemma neighbor_form_le (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (f : Form1 N (SequenceAverages.N0 S)) :
     (∑ μ : Fin 4, ∑ x : Fine, fineSiteWeight S x * hs (f μ x) * neighborMass S f x) ≤
@@ -204,20 +225,20 @@ private lemma neighbor_form_le (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : 
     _ = _ := by
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Fintype.card_prod, nsmul_eq_mul]
       norm_num
-      <;> ring
+      ring
 
-set_option maxHeartbeats 1600000 in
--- The estimate sums over all directed lattice bonds with scale-dependent weights.
-/-- Under a sufficiently small scaled plaquette bound, the curvature energy
-is bounded by the scale-weighted squared norm of the field. -/
-theorem curvature_energy_le_weighted [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+/-- The supported curvature energy uses only the scaled plaquette bounds
+within one fine step of the support. -/
+theorem curvature_energy_le_weighted_on [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ))
-    (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
+    (D : Set Fine) (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
     {εp : ℝ} (hε : 0 ≤ εp) (hsmall : Real.sqrt N * εp ≤ 1 / 2)
     (hsize : (252 * (N : ℝ) ^ 2 * (S.L : ℝ) ^ 4 * εp) *
       (2304 * (1 + (S.L : ℝ) ^ 4)) ≤ 1)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j) (εp * (a / sp S.L S.k j) ^ 2))
-    (f : Form1 N (SequenceAverages.N0 S)) (hf : ∀ μ x, f μ x ∈ G.lieC) :
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j ∩ nearD S D)
+      (εp * (a / sp S.L S.k j) ^ 2))
+    (f : Form1 N (SequenceAverages.N0 S)) (hf : ∀ μ x, f μ x ∈ G.lieC)
+    (hfD : ∀ μ x, x ∉ bondsOf D μ → f μ x = 0) :
     |(hessBil (a : ℂ) f f U).re| ≤ fineWeightedSq S f := by
   let H := hessOp' (a : ℂ) hG U f
   let K := 252 * (N : ℝ) ^ 2 * (S.L : ℝ) ^ 4 * εp
@@ -225,9 +246,12 @@ theorem curvature_energy_le_weighted [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
   have ha := a0_pos S
   have hterm (i : Fin 4) (x : Fine) : ‖(a : ℂ) ^ 4 * ntr (f i x * H i x)‖ ≤
       K * (fineSiteWeight S x * hs (f i x) * neighborMass S f x) := by
+    by_cases hx : x ∈ bondsOf D i
+    swap
+    · simp [hfD i x hx, ntr, RegularAverages.hs_zero']
     rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha.le]
     have hh := (hs_le_opNorm (NeZero.pos N) (H i x)).trans
-      (hessian_row_le S hG hRM U hU hε hsmall hP f i x)
+      (hessian_row_le S hG hRM U hU hε hsmall hP f i x hx)
     calc
       _ ≤ a ^ 4 * (hs (f i x) * hs (H i x)) :=
         mul_le_mul_of_nonneg_left (norm_ntr_mul_le _ _) (by positivity)
@@ -252,6 +276,23 @@ theorem curvature_energy_le_weighted [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
     _ ≤ _ := by
       rw [← mul_assoc]
       exact mul_le_of_le_one_left hW hsize
+
+/-- Under a sufficiently small scaled plaquette bound, the curvature energy
+on the torus is bounded by the scale-weighted squared norm of the field. -/
+theorem curvature_energy_le_weighted [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (hRM : (S.L : ℝ) < ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
+    {εp : ℝ} (hε : 0 ≤ εp) (hsmall : Real.sqrt N * εp ≤ 1 / 2)
+    (hsize : (252 * (N : ℝ) ^ 2 * (S.L : ℝ) ^ 4 * εp) *
+      (2304 * (1 + (S.L : ℝ) ^ 4)) ≤ 1)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j) (εp * (a / sp S.L S.k j) ^ 2))
+    (f : Form1 N (SequenceAverages.N0 S)) (hf : ∀ μ x, f μ x ∈ G.lieC) :
+    |(hessBil (a : ℂ) f f U).re| ≤ fineWeightedSq S f := by
+  refine curvature_energy_le_weighted_on S hG hRM Set.univ U hU hε hsmall hsize ?_ f hf ?_
+  · intro j hj i κ y hy
+    exact hP j hj i κ y ⟨hy.1.1, hy.2.1.1, hy.2.2.1.1, hy.2.2.2.1⟩
+  · intro μ x hx
+    exact (hx ⟨Set.mem_univ _, Set.mem_univ _⟩).elim
 
 end LayerBump
 end BlockFormDirichlet

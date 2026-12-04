@@ -37,20 +37,18 @@ private theorem retainedPairExtend_bound {ΩD : Set Torus} {w : Bp S → ℝ} {�
   · rw [extendLayerData_zero S ν hp, norm_zero, mul_zero]
     exact hM
 
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2200000 in
-/-- A retained block inverse, the adjoint average, and the physical Green
-bound give the minimiser estimate of part (iii). -/
-theorem retained_pair_minimiser_of_inverse (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
-    (F : Module.End ℂ Forms) {δ₀ CQ θ BInv B : ℝ}
-    (hθ : θ / 2 ≤ δ₀ / 8) (hInv₀ : 0 ≤ BInv) (hCQ : 0 ≤ CQ) (hB : 0 ≤ B)
+/-- The adjoint average applied to the retained layer response, before
+the final fine Green operator in the minimiser. -/
+theorem retained_pair_adjoint_average_inverse_bound (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
+    (F : Module.End ℂ Forms) {δ₀ CQ θ BInv : ℝ}
+    (hθ : θ / 2 ≤ δ₀ / 8) (hInv₀ : 0 ≤ BInv)
     (hA : RetainedAverageWeighted S hG V δ₀ CQ)
     (hInv : RetainedPairBlockInverse hG ΩD V F θ BInv)
-    (hF : ∀ w : Bp S → ℝ, landauWeightOfRate (δ₀ / 8) w → ∀ f : Forms,
-      landauFieldNorm V w (F f) ≤ B * landauValueNorm w (-3) f) :
-    RetainedPairMinimiserBound ΩD V (F ∘ₗ Qs[V] ∘ₗ retainedLayerInverseL hG ΩD V F) θ
-      (16 * (N : ℝ) * CQ * retainedAverageWeightLoss S δ₀ * BInv * B) := by
-  intro w r hr hrθ hw ν M hM hν
+    (w : Bp S → ℝ) (r : ℝ) (hr : 0 ≤ r) (hrθ : r ≤ θ / 2)
+    (hw : landauWeightOfRate r w) (ν : Layer[ΩD] → Mat) (M : ℝ)
+    (hM : 0 ≤ M) (hν : RetainedPairLayerBound ΩD w (-1) ν M) :
+    landauValueNorm w (-3) (Qs[V] (retainedLayerInverseL hG ΩD V F (extendLayerData S ν))) ≤
+      16 * (N : ℝ) * CQ * retainedAverageWeightLoss S δ₀ * BInv * M := by
   let η := retainedLayerGreenSolve hG V F ν
   have hw' := retained_pair_weight_mono (hrθ.trans hθ) hw
   have hη := hInv.weighted w r hr hrθ hw ν M hM hν
@@ -66,10 +64,27 @@ theorem retained_pair_minimiser_of_inverse (hG : G.LieInput) {ΩD : Set Torus} (
     apply landauValueNorm_le
     exact (hA.weighted_bounds w hw' (-3) (by norm_num)).2 _ _ (mul_nonneg hInv₀ hM)
       (retainedPairExtend_bound η (mul_nonneg hInv₀ hM) hη)
+  rw [funext hExt]
+  exact hnorm.trans_eq (by ring)
+
+/-- A retained block inverse, the adjoint average, and the physical Green
+bound give the minimiser estimate of part (iii). -/
+theorem retained_pair_minimiser_of_inverse (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
+    (F : Module.End ℂ Forms) {δ₀ CQ θ BInv B : ℝ}
+    (hθ : θ / 2 ≤ δ₀ / 8) (hInv₀ : 0 ≤ BInv) (hCQ : 0 ≤ CQ) (hB : 0 ≤ B)
+    (hA : RetainedAverageWeighted S hG V δ₀ CQ)
+    (hInv : RetainedPairBlockInverse hG ΩD V F θ BInv)
+    (hF : ∀ w : Bp S → ℝ, landauWeightOfRate (δ₀ / 8) w → ∀ f : Forms,
+      landauFieldNorm V w (F f) ≤ B * landauValueNorm w (-3) f) :
+    RetainedPairMinimiserBound ΩD V (F ∘ₗ Qs[V] ∘ₗ retainedLayerInverseL hG ΩD V F) θ
+      (16 * (N : ℝ) * CQ * retainedAverageWeightLoss S δ₀ * BInv * B) := by
+  intro w r hr hrθ hw ν M hM hν
+  have hw' := retained_pair_weight_mono (hrθ.trans hθ) hw
+  have h := retained_pair_adjoint_average_inverse_bound hG V F hθ hInv₀ hA hInv
+    w r hr hrθ hw ν M hM hν
   change landauFieldNorm V w
     (F (Qs[V] (retainedLayerInverseL hG ΩD V F (extendLayerData S ν)))) ≤ _
-  rw [funext hExt]
-  exact (hF w hw' _).trans ((mul_le_mul_of_nonneg_left hnorm hB).trans_eq (by ring))
+  exact (hF w hw' _).trans ((mul_le_mul_of_nonneg_left h hB).trans_eq (by ring))
 
 set_option maxRecDepth 4500 in
 set_option maxHeartbeats 2200000 in
