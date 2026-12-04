@@ -4787,7 +4787,7 @@ Let $\mathbf U_0 \in \mathscr G^{(0)}_c$ for which the operator $R$ of Definitio
 \begin{equation}\label{eq:averaged-gauge-transformation}
     \overline v(y) \coloneqq v(y)\exp\Bigl(\frac{1}{L^4}\sum_{x \in B^1(y)}\log\bigl(v(y)^{-1}\Ad_{\mathbf V_{0,\mathfrak t}(y, x)}v(x)\bigr)\Bigr)\;.
 \end{equation}
-The \emph{average of order $j$} of a complex gauge transformation $u$ of $T^{(0)}$ relative to $\mathbf U_0$ is the complex gauge transformation $N^j_{\mathbf U_0}(u)$ of $T^{(j)}$ obtained by applying \eqref{eq:averaged-gauge-transformation} $j$ times, at the step $n$ with $\mathbf V_0 = M^{n-1}(\mathbf U_0)$. The transformation $u$ is \emph{admissible} if $N^j_{\mathbf U_0}(u)(y) = \id$ for all $y \in \Gamma_j$, $j \in [k]_0$.
+The \emph{average of order $j$} of a complex gauge transformation $u$ of $T^{(0)}$ relative to $\mathbf U_0$ is the complex gauge transformation $N^j_{\mathbf U_0}(u)$ of $T^{(j)}$ obtained by applying \eqref{eq:averaged-gauge-transformation} $j$ times, at the step $n$ with $\mathbf V_0 = M^{n-1}(\mathbf U_0)$. At the sites where the average is used, require that the transports be defined and that the logarithms read in the recursion lie in $i\mathfrak g^c$. The transformation $u$ is \emph{admissible} if $N^j_{\mathbf U_0}(u)(y) = \id$ for all $y \in \Gamma_j$, $j \in [k]_0$.
 \end{enumerate}
 \end{definition}
 
@@ -4873,15 +4873,15 @@ Let a sequence of domains and a transport rule $\mathfrak t$ be given, let $\mat
     v_l(y') \coloneqq v^{(1)}(y')\,v^{(2)}(y')\cdots v^{(l)}(y')\;,
 \end{aligned}
 \end{equation}
-with $v_0 \coloneqq \id$, wherever the averages, the transports, and the logarithms are defined.
+with $v_0 \coloneqq \id$. Assume that the averages and transports used below are defined on their respective charts and that the logarithms in the first line of \eqref{eq:site-factors} are defined and lie in $i\mathfrak g^c$.
 \begin{enumerate}[label=(\roman*)]
-\item $M^l(W)(c) = v_l(c_-)\,W^{(l)}(c)\,v_l(c_+)^{-1}$ for the bonds $c$ of $T^{(l)}$. For the rule $\mathrm m$, $W^{(l)} = e^{ia_lA^{(l)}}\mathbf U^{(l)}_0$ with the forms $A^{(l)}$ of Definition~\ref{def:relative-average-order}, so that this is \eqref{eq:average-of-product-order} with the site factors $v_l(A) = v_l$.
+\item $M^l(W)(c) = v_l(c_-)\,W^{(l)}(c)\,v_l(c_+)^{-1}$ for the bonds $c$ of $T^{(l)}$. For the rule $\mathrm m$, wherever the relative forms $A^{(l)}$ of Definition~\ref{def:relative-average-order} are defined, we have $W^{(l)} = e^{ia_lA^{(l)}}\mathbf U^{(l)}_0$, so that this is \eqref{eq:average-of-product-order} with the site factors $v_l(A) = v_l$.
 \item Let $y \in \Gamma_j$, and let $u$ be a complex gauge transformation of the points of the block $B^j(y)$ for which $W^u$ satisfies the equations \eqref{eq:axial-gauge}, with $\mathbf U_0$ in the place of $U_0$, for the chains of this block. Then, for every chain and $0 \leqslant n < j$,
 \begin{equation}\label{eq:chain-recursion}
     u(x_n) = \mathbf U^{(n)}_{0,\mathfrak t}(x_{n+1}, x_n)^{-1}\,u(x_{n+1})\,M^n(W)_{\mathfrak t}(x_{n+1}, x_n)\;,
 \end{equation}
 so that $u$ is determined by $u(y)$, and $N^j_{\mathbf U_0}(u)(y) = u(y)\,v_j(y)$.
-\item There is exactly one complex gauge transformation $u_A$ of $T^{(0)}$ for which $W^{u_A}$ satisfies the equations \eqref{eq:axial-gauge} in every block and $N^j_{\mathbf U_0}(u_A)(y) = \id$ for $y \in \Gamma_j$, $j \in [k]_0$. It is given by $u_A(y) = v_j(y)^{-1}$ for $y \in \Gamma_j$ and by \eqref{eq:chain-recursion}. On a block $\Delta(y)$ it depends only on $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, it is a holomorphic function of them, and it has values in $G$ when $\mathbf U_0$ is a gauge field and $A$ has values in $\mathfrak g$.
+\item There is exactly one complex gauge transformation $u_A$ of $T^{(0)}$ for which $W^{u_A}$ satisfies the equations \eqref{eq:axial-gauge} in every block and $N^j_{\mathbf U_0}(u_A)(y) = \id$ for $y \in \Gamma_j$, $j \in [k]_0$. It is given by $u_A(y) = v_j(y)^{-1}$ for $y \in \Gamma_j$ and by \eqref{eq:chain-recursion}. On a block $\Delta(y)$ it depends only on the values of $\mathbf U_0$ and $A$ on its bonds and is holomorphic on the open charts of the defining operations. If $\mathbf U_0$ is a gauge field, $A$ has values in $\mathfrak g$, and the logarithms in the first line of \eqref{eq:site-factors} lie in $i\mathfrak g$, then $u_A$ has values in $G$.
 \item In the setting of Theorem~\ref{thm:landau-gauge}, an admissible gauge transformation $u$ as in that theorem is $u_A$, formed with $\mathbf U_0 = U_0$ and the field $A$ which the theorem associates with $u$.
 \end{enumerate}
 \end{lemma}
@@ -4895,7 +4895,7 @@ so that $u$ is determined by $u(y)$, and $N^j_{\mathbf U_0}(u)(y) = u(y)\,v_j(y)
 \]
 By \eqref{eq:chain-recursion} for the pair $(y', x)$, $T_0u(x) = u(y')M^{n-1}(W)_{\mathfrak t}(y', x)$, and by (i) and Definition~\ref{def:transports}, $M^{n-1}(W)_{\mathfrak t}(y', x) = v_{n-1}(y')W^{(n-1)}_{\mathfrak t}(y', x)v_{n-1}(x)^{-1}$. The argument of the logarithm is therefore $W^{(n-1)}_{\mathfrak t}(y', x)T_0^{-1}$, which does not depend on $u$, and by the first line of \eqref{eq:site-factors} the exponential in \eqref{eq:averaged-gauge-transformation} is $v^{(n)}(y')$. Hence $N^n(u)(y') = u(y')v_{n-1}(y')v^{(n)}(y') = u(y')v_n(y')$.
 
-(iii) By (ii) the two conditions hold in the block of $y \in \Gamma_j$ exactly when \eqref{eq:chain-recursion} holds and $u(y) = v_j(y)^{-1}$; the blocks form a partition of $T^{(0)}$. The factor $v_j(y)$ is formed from the configurations $W^{(l)}$ and $\mathbf U^{(l)}_0$, $l < j$, on the bonds between points of $B^j(y)$, and these and the transports in \eqref{eq:chain-recursion} are formed from $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, by the locality of the averages (Lemma~\ref{lem:average}(ii)). All the operations are holomorphic, and they preserve $G$ (Lemmata~\ref{lem:average} and~\ref{lem:group-mean}).
+(iii) By (ii) the two conditions hold in the block of $y \in \Gamma_j$ exactly when \eqref{eq:chain-recursion} holds and $u(y) = v_j(y)^{-1}$; the blocks form a partition of $T^{(0)}$. The factor $v_j(y)$ is formed from the configurations $W^{(l)}$ and $\mathbf U^{(l)}_0$, $l < j$, on the bonds between points of $B^j(y)$, and these and the transports in \eqref{eq:chain-recursion} are formed from $\mathbf U_0$ and $A$ on the bonds of $\Delta(y)$, by the locality of the averages (Lemma~\ref{lem:average}(ii)). The averages, transports and logarithms are holomorphic on their open charts. The transports in \eqref{eq:chain-recursion} take values in $G^c$, and the site factors do as well, since their exponents are means of the assumed $i\mathfrak g^c$ logarithms. These logarithms also give the domain of the averaged transformation at the determining centres by the calculation in (ii). For real fields with the stated $i\mathfrak g$ condition, the transports and the site factors take values in $G$, so the recursion gives $u_A$ with values in $G$.
 
 (iv) In Theorem~\ref{thm:landau-gauge} the configuration $U = (e^{ia_0A}U_0)^u$ is in the axial gauge of $U_0$ and $u$ is admissible, which are the two conditions of (iii).
 \end{proof}
@@ -18403,7 +18403,7 @@ Applied to the domains $Y_2 \subset Y_3$ of $\mathbf D_n$, with $Y_2^\sim \subse
 The terms of the new density are needed at complex pairs, and there the configurations \eqref{eq:member-on-boundary} have to be given by formulae which are local and holomorphic in the field. The gauge transformations in them are those of Lemma~\ref{lem:admissible-explicit}, up to the normalisation of the axial gauge, and with that lemma each member is a function of the next member and of the field of its identity which is defined block by block.
 
 \begin{definition}[The Gauged Move]\label{def:gauged-move}
-Let a sequence of domains be given, on the torus or with a support, let $\mathbf W$ be a configuration and $\mathbf H$ a $1$-form with values in $\mathfrak g^c$ for which the objects \eqref{eq:site-factors} are defined with $\mathbf U_0 = \mathbf W$ and $A = \mathbf H$. The \emph{gauged move} of $\mathbf W$ by $\mathbf H$ is the configuration
+Let a sequence of domains be given, on the torus or with a support, let $\mathbf W$ be a configuration and $\mathbf H$ a $1$-form with values in $\mathfrak g^c$ for which the objects \eqref{eq:site-factors} are defined with $\mathbf U_0 = \mathbf W$ and $A = \mathbf H$, with the logarithms in its first line in $i\mathfrak g^c$. The \emph{gauged move} of $\mathbf W$ by $\mathbf H$ is the configuration
 \begin{equation}\label{eq:gauged-move}
     \mathcal G(\mathbf H; \mathbf W) \coloneqq \bigl(e^{ia_0\mathbf H}\mathbf W\bigr)^g\;,
     \qquad
