@@ -55,6 +55,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.AverageDomain
+import CoreLean.WilsonLoop.Core.AveragePlaquettes
 
 /-!
 # Axioms used by the proof files
@@ -1641,3 +1642,33 @@ info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_blockAverage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_blockAverage_le
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le
+
+/--
+info: 'CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn
+
+/--
+info: 'CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small

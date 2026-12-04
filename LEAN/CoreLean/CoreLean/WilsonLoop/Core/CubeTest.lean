@@ -51,9 +51,10 @@ minimisers form one gauge orbit, and in particular at the axial representative o
   `f_□` is finite.)  The one remaining hypothesis of the identification is `hO`:
   `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ⊆ 𝒪_W`, the remark after `def:average` (l.1053) and
   `lem:average-domain`(i) (l.1054); it is proved for `j ≤ 1` and small `a^v_0`
-  (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`), and for `j ≥ 2` it needs bounds on
-  the plaquettes of the averages `M^i(U)`, `1 ≤ i < j` (`lem:average`(iv), not formalised; see
-  `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`).
+  (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`), and for every `j` when
+  `(2L²)^j a^v_0` is small (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small` in
+  `CoreLean.WilsonLoop.Core.AveragePlaquettes`, by `prop:regular-averages`(i) iterated).  The
+  Core's condition is uniform in `j`; see that file for the departure.
 * **Regularity with a constant `ε₁ ≤ a^v_1`** is regularity with the constant `a^v_1`, since the
   condition of `def:regular-data` is monotone in the constant; the test uses the latter.
 * **The minimal configuration** of the Core is replaced by the supremum over all minimisers (no

@@ -31,18 +31,15 @@ constraint set lies in the domain `𝒪_W = avgDomainOn W j` of the averages it 
   `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`: `hO` for the problem of a cube of
   `𝗌_j`, `j ≤ 1`, and the identification of the plaquette test with no hypothesis on the domain.
 
-## What is not proved here: `hO` at the scales `j ≥ 2`
+## `hO` at the scales `j ≥ 2`
 
-The orders `i > j` and the bonds across `∂W` are no longer asked (`fineAvgDomainOn`).  What
-remains for `j ≥ 2` is the iteration: at a bond of `T^{(i+1)}`, `1 ≤ i < j`, with both ends in
-`W`, the loops of the average of order `i + 1` lie in the ball if the plaquettes of `M^i(U)` in
-the two blocks are small (`mem_fineAvgDomainOn_of_plaqDev_le`, hypothesis `hP`).  This is the
-bound of the plaquettes of the average in terms of those of the field, `lem:average`(iv) (l.1046)
-and `prop:relative-average-order`, used with `lem:average-domain` in the Core; it is not
-formalised for `CoreLean.WilsonLoop.blockAverage`.  Precisely, `hO` at the scale `j` follows from
-`hP`: for `1 ≤ i < j` and every plaquette `p` of `T^{(i)}` whose corners are centres in
-`□^{∼4}`, `|M^i(U)(∂p) - 1| ≤ α_i` with `√N · 4L² α_i ≤ r_G`, for every
-`U ∈ 𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` continued by `Q^{s*}_j V_j`.
+At a bond of `T^{(i+1)}`, `1 ≤ i < j`, with both ends in `W`, the loops of the average of order
+`i + 1` lie in the ball if the plaquettes of `M^i(U)` in the two blocks are small
+(`mem_fineAvgDomainOn_of_plaqDev_le`, hypothesis `hP`).  The bound `hP` on the plaquettes of the
+averages (`prop:regular-averages`(i), l.1112, iterated) and `hO` at every scale, under a
+smallness condition on `(2L²)^j a^v_0`, are proved in `CoreLean.WilsonLoop.AveragePlaquettes`
+(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn`,
+`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`).
 -/
 
 open Matrix
@@ -123,8 +120,8 @@ variable [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 for every order `i < j`, the plaquettes of `M^i(U)` whose corners are centres in `W` are at most
 `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`: at every bond of `T^{(i+1)}` with
 both ends in `W`, the loops of the average of order `i + 1` lie in the ball.  The bounds on the
-plaquettes of `M^i(U)` for `i ≥ 1` are those of `lem:average`(iv) and
-`prop:relative-average-order`, which are not formalised; at the order `i = 0` they are the
+plaquettes of `M^i(U)` for `i ≥ 1` are those of `prop:regular-averages`(i)
+(`CoreLean.WilsonLoop.plaqDev_fieldAverage_le`); at the order `i = 0` they are the
 regularity of `U` (`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`). -/
 theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
     (hW : (S.cells j hj).IsUnion W) {V : GField G S.size} {α : ℕ → ℝ} (hα : ∀ i < j, 0 ≤ α i)
@@ -198,7 +195,8 @@ theorem Scales.centre_cells_zero (z : Site (S.cellNum 0)) :
 let `W` be a union of cells of `T^{(1)}`.  A field `U ∈ 𝔘_W(α)` with `√N · 4L² α ≤ r_G`,
 continued off `W` by any background, lies in the domain of the averages of order `1` at the bonds
 of `T^{(1)}` with both ends in `W`.  With `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`
-the orders `i ≥ 2` need the bound on the plaquettes of `M^{i-1}(U)` (`lem:average`(iv)). -/
+the orders `i ≥ 2` need the bound on the plaquettes of `M^{i-1}(U)`, which is
+`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn` (under a stronger smallness condition). -/
 theorem extend_mem_fineAvgDomainOn_one {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
     {W : Finset (Site S.size)} (h1 : 1 ≤ S.k) (hW : (S.cells 1 h1).IsUnion W) (hG : G.LieInput)
     {α : ℝ} (hα : 0 ≤ α) (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r)
@@ -235,9 +233,8 @@ variable (C : CubeSystem) {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj :
 
 /-- **`hO` at the scales `j ≤ 1`**: if `√N · 4L² a^v_0 ≤ r_G`, the constraint set
 `𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of a cube of `𝗌_j`, `j ≤ 1`, lies in the domain `𝒪_W` of the averages
-it reads (`lem:average-domain`(i), l.1054).  For `j ≥ 2` the same follows from
-`CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le` given the bounds on the plaquettes of the
-averages `M^i(U)`, `1 ≤ i < j`, of `lem:average`(iv), which are not formalised. -/
+it reads (`lem:average-domain`(i), l.1054).  For every `j` the same holds under a smallness
+condition on `(2L²)^j a^v_0` (`CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`). -/
 theorem cubeConstraintSet_subset_avgDomainOn_of_le_one (hj1 : j ≤ 1) (ha : 0 ≤ a₀v)
     (hsmall : Real.sqrt N * (4 * (C.L : ℝ) ^ 2 * a₀v) ≤ r) (V : GField G (C.cellNum j)) :
     cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆

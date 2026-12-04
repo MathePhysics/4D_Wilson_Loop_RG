@@ -67,9 +67,9 @@ constraint reads an order above `j`; for `j = k` the second condition always hol
 
 In the Core every estimate concerns fields in `𝒪` (the remark after `def:average`, l.1053, and
 `lem:average-domain`); that `𝔘_W(α)` lies in `𝒪_W` for small `α` is proved for `j ≤ 1`
-(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`) and reduced for `j ≥ 2` to bounds on the
-plaquettes of the averages (`CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`); the
-existence theorem takes the inclusion as a hypothesis.
+(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`) and for every `j` when `(2L²)^j α` is
+small (`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn`); the existence theorem here takes the
+inclusion as a hypothesis.
 
 The global set `CoreLean.WilsonLoop.avgDomain` (the first branch at every bond of every step) is
 kept for the iterated average itself (`CoreLean.WilsonLoop.continuousOn_averagePow`); it is not
