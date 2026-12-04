@@ -45,23 +45,50 @@ private theorem principalFactorData_identity (S : SeqDom) (U : Cfg[S]) :
     simp [admissibleStepFactorWith, expMeanLogWith, Logarithm.principalLog]
 
 @[simp]
+theorem principalAdmissibleTransformation_self (S : SeqDom) (U : Cfg[S]) :
+    principalAdmissibleTransformation S .mean U U = fun _ => 1 := by
+  funext x
+  let p := determiningBlockOfFine S x
+  unfold principalAdmissibleTransformation admissibleTransformationWith
+  change admissibleBlockRepresentativeWith S .mean slitLog U U p 0 x = 1
+  unfold admissibleBlockRepresentativeWith
+  rw [principalFactorData_identity S U p.val.1 p.property.1]
+  symm
+  refine Axial.rep_unique (p := RetainedInteriorParentChain.parent S) (fun _ _ => (1 : GLN)) ?_ ?_ 0 x
+  · intros
+    exact (_root_.inv_one : (1 : GLN)⁻¹ = 1).symm
+  · intros
+    simp only [one_mul, _root_.inv_one, mul_one]
+
+@[simp]
 theorem constraintChartMove_zero (S : SeqDom) (U : Cfg[S]) : constraintChartMove S U 0 = U := by
-  have hId (x : Site (SequenceAverages.N0 S)) : principalAdmissibleTransformation S .mean U U x = 1 := by
-    let p := determiningBlockOfFine S x
-    unfold principalAdmissibleTransformation admissibleTransformationWith
-    change admissibleBlockRepresentativeWith S .mean slitLog U U p 0 x = 1
-    unfold admissibleBlockRepresentativeWith
-    rw [principalFactorData_identity S U p.val.1 p.property.1]
-    symm
-    refine Axial.rep_unique (p := RetainedInteriorParentChain.parent S) (fun _ _ => (1 : GLN)) ?_ ?_ 0 x
-    · intros
-      exact (_root_.inv_one : (1 : GLN)⁻¹ = 1).symm
-    · intros
-      simp only [one_mul, _root_.inv_one, mul_one]
   unfold constraintChartMove
-  simp only [smul_zero, RelativeAverage.moveC_zero]
+  simp only [smul_zero, RelativeAverage.moveC_zero, principalAdmissibleTransformation_self]
   funext μ x
-  simp [Config.gauge, hId]
+  simp only [Config.gauge, one_mul, _root_.inv_one, mul_one]
+
+private theorem principalRelativeRatio_zero (S : SeqDom) (U : Cfg[S]) {j : ℕ} (hj : j ≤ S.k)
+    (μ : Fin 4) (x : Level[S,j]) : principalRelativeRatio S U 0 j μ x = 1 := by
+  have hcfg := averaged_eq_gauge_factorDataWith S .mean slitLog U U j hj
+  rw [principalFactorData_identity S U j hj] at hcfg
+  have hval := congrFun (congrFun hcfg μ) x
+  simp only [Config.gauge, one_mul, _root_.inv_one, mul_one] at hval
+  unfold principalRelativeRatio
+  rw [smul_zero, RelativeAverage.moveC_zero, ← hval, mul_inv_cancel]
+
+@[simp]
+theorem principalRelativeAverage_zero (S : SeqDom) (U : Cfg[S]) :
+    principalRelativeAverage S U 0 = 0 := by
+  have hz (j : ℕ) (hj : j ≤ S.k) (μ : Fin 4) (x : Level[S,j]) :
+      principalScaledRelativeForm S U 0 j μ x = 0 := by
+    cases j with
+    | zero => simp only [principalScaledRelativeForm, smul_zero, Pi.zero_apply]
+    | succ j =>
+      simp only [principalScaledRelativeForm, principalRelativeRatio_zero S U hj μ x, Units.val_one]
+      simp [Logarithm.principalLog]
+  funext c
+  unfold principalRelativeAverage
+  rw [hz c.scale c.property.1, smul_zero, Pi.zero_apply]
 
 /-- The admissible transformation does not change the action of the move. -/
 theorem constraintChartMove_action (S : SeqDom) (U : Cfg[S]) (A : Forms[S]) :
@@ -173,6 +200,30 @@ theorem constraintChartMove_relative_eq (S : SeqDom) (U : Cfg[S]) (A B : Forms[S
   have hA' := (retained_principal_layerConstraintIdentityAt S U A c hRM (hA c)).2 (hSmallA c)
   have hB' := (retained_principal_layerConstraintIdentityAt S U B c hRM (hB c)).2 (hSmallB c)
   exact hA'.trans ((congrArg (fun V => principalConstraintField S V (layerData S U) c) hData).trans hB'.symm)
+
+/-- The zero set of the relative average is the fibre with the reference data. -/
+theorem constraintChartMove_data_iff (S : SeqDom) (U : Cfg[S]) (A : Forms[S])
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hA : ∀ c, PrincipalRelativeLogDomainAt S U A c)
+    (hSmall : ∀ c : LBond S, ‖(c.ac : ℂ) • principalRelativeAverage S U A c‖ < Real.log 2) :
+    layerData S (constraintChartMove S U A) = layerData S U ↔ principalRelativeAverage S U A = 0 := by
+  have hZero : ∀ c, PrincipalRelativeLogDomainAt S U 0 c := by
+    intro c _
+    have hj : c.scale ≤ S.k := c.property.1
+    have he := principalRelativeRatio_zero S U hj c.val.2.2 (crd S c.scale c.val.2.1)
+    rw [he]
+    exact Logarithm.principalLog_domain_of_norm_lt_one (by simp : ‖(1 : Mat) - 1‖ < 1)
+  have hSize (c : LBond S) : ‖(c.ac : ℂ) • principalRelativeAverage S U 0 c‖ < Real.log 2 := by
+    rw [principalRelativeAverage_zero, Pi.zero_apply, smul_zero, norm_zero]
+    exact Real.log_pos one_lt_two
+  constructor
+  · intro he
+    have rel := constraintChartMove_relative_eq S U A 0 hRM hA hZero hSmall hSize (by simpa using he)
+    rwa [principalRelativeAverage_zero] at rel
+  · intro he
+    have hh : principalRelativeAverage S U A = principalRelativeAverage S U 0 := by
+      rw [he, principalRelativeAverage_zero]
+    simpa using constraintChartMove_data_eq S U A 0 hRM hA hZero hh
 
 /-- A zero-layer constraint is exactly the corresponding fine form component. -/
 theorem principalRelativeAverage_scale_zero (S : SeqDom) (U : Cfg[S]) (A : Forms[S])

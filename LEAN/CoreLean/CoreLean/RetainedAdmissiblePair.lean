@@ -1,6 +1,7 @@
 import CoreLean.RetainedAdmissibleSize
 import CoreLean.RetainedAdmissibleTransformationReal
 import CoreLean.RetainedAdmissiblePrincipalSeries
+import CoreLean.RetainedAxialRepresentative
 
 /-! The admissible transformation of a move over a complex configuration. -/
 
@@ -75,6 +76,15 @@ structure AdmissiblePairAt (G : GaugeGroup N) (S : SeqDom) (U₀ : Cfg[S])
     let U := moveC U₀ (aC S • A)
     let W := moveC U (aC S • H)
     principalAdmissibleTransformation S .mean U W x = pairTransformation S U₀ A H x
+  mean_transports : (∀ μ x, A μ x ∈ G.lie) → (∀ μ x, H μ x ∈ G.lie) →
+    let U := moveC U₀ (aC S • A)
+    let W := moveC U (aC S • H)
+    RetainedAxialRepresentative.AxialTransportData G S .mean U ∧
+      RetainedAxialRepresentative.AxialTransportData G S .mean W
+  open_charts : ∀ p : BPt S,
+    let U := moveC U₀ (aC S • A)
+    let W := moveC U (aC S • H)
+    AdmissibleTransformationAnalyticChart S .mean U W p
 
 /-- The constants may be fixed for the group and the block scale. The
 background has the small-field plaquette bounds on the sequence. -/

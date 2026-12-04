@@ -73,6 +73,21 @@ theorem supportedGradient_bound (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (hP _ ((Nat.sub_le _ _).trans c.property.1))
     (currentRow_ladder S hRM hW c hc hj hx hx')
 
+/-- The squared gradient bound for test data supported on the retained layer
+bonds uses only plaquettes of the support. -/
+theorem supported_field_gradient_bound (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    {W : Set Fine} (U : Cfg) (hU : LatticeKappa.IsGField G U) (hW : CriticalCurrentSupport S W U)
+    {εp : ℝ} (hε : 0 ≤ εp) (hSmall : 18 * Real.sqrt N * (S.L : ℝ)^2 * εp ≤ 1)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U (W ∩ S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2))
+    (ν : LBond S → Mat) (hν : ∀ c ∉ retainedLayerBonds S (S.ef '' W), ν c = 0) :
+    (∑ κ : Fin 4, ∑ i : Fin 4, ∑ x : Fine, a0 S ^ 4 *
+        hs2 (Dfw (a0 S : ℂ) U κ (field S U ν i) x)) ≤
+      128 * (1280 : ℝ)^2 * ∑ c, c.ac ^ 2 * hs2 (ν c) := by
+  refine field_gradient_bound_of_terms S U ν fun c i κ x => ?_
+  by_cases hc : c ∈ retainedLayerBonds S (S.ef '' W)
+  · exact supportedGradient_bound S hRM U hU hW hε hSmall hP c hc i κ x (ν c)
+  · simp [gradientTerm, hν c hc, Ad, Dfw, RegularAverages.hs_zero']
+
 end
 
 end CoreLean.RetainedVariational

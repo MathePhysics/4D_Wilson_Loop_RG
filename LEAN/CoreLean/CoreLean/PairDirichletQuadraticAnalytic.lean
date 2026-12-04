@@ -93,7 +93,8 @@ theorem remMap_joint_analyticAt (U : E → Config N (SequenceAverages.N0 S)) {p�
   exact h.comp_of_eq (analyticAt_fst.prod (analyticAt_snd.fun_const_smul (c := aC S)))
     (by simp)
 
-private theorem partial_fderiv_joint_analyticAt {F H : Type*}
+/-- Taking a derivative in the second argument preserves joint holomorphy. -/
+theorem partial_fderiv_joint_analyticAt {F H : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup H] [NormedSpace ℂ H]
     [CompleteSpace H] {f : E × F → H} {p₀ : E} {b₀ : F} (hf : AnalyticAt ℂ f (p₀, b₀)) :
     AnalyticAt ℂ (fun q : E × F => fderiv ℂ (fun b => f (q.1, b)) q.2) (p₀, b₀) := by
@@ -118,8 +119,8 @@ theorem C2_background_analyticAt (U : E → Config N (SequenceAverages.N0 S)) {p
   let D (q : E × Forms) := fderiv ℂ (fun b => f (q.1, b)) q.2
   have hD : AnalyticAt ℂ D (p₀, 0) := partial_fderiv_joint_analyticAt hf
   have h2 := analyticAt_partial_fderiv D hD
-  have hA := ((ContinuousLinearMap.apply ℂ (Forms →L[ℂ] Mat) A).analyticAt _).comp_of_eq h2 rfl
-  have hB := ((ContinuousLinearMap.apply ℂ Mat B).analyticAt _).comp_of_eq hA rfl
+  have hA := clm_apply_analyticAt h2 (analyticAt_const (v := A))
+  have hB := clm_apply_analyticAt hA (analyticAt_const (v := B))
   exact hB.fun_const_smul
 
 end Family

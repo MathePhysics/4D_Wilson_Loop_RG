@@ -24,58 +24,67 @@ private def realConstraintData (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
   add_mem' hν hη c := hG.add_mem _ (hν c) _ (hη c)
   smul_mem' r _ hν c := G.smul_mem_lie (hν c) r
 
-/-- The analytic implicit step for the actual principal relative average and
+@[simp]
+theorem relativeAverage_zero (S : SeqDom) (U : Cfg[S]) : relativeAverage S U 0 = 0 := by
+  funext c
+  simp only [relativeAverage, RemainderLink.Cseq_zero, map_zero, Pi.zero_apply, smul_zero, add_zero]
+
+/-- The row expansions give the derivative of the full physical relative average. -/
+theorem relativeAverage_expansion_at_zero_of_rows (S : SeqDom) (U : Cfg[S])
+    (hRows : ∀ c : LBond S, AnalyticAt ℂ (PairConcrete.remMap S (fun _ => True) logUnit U c) 0)
+    (hDerivRows : ∀ c : LBond S, HasFDerivAt (PairConcrete.remMap S (fun _ => True) logUnit U c)
+      (RemainderLink.Lseq S (fun _ => True) logUnit U c) 0) :
+    AnalyticAt ℂ (relativeAverage S U) 0 ∧ HasFDerivAt (relativeAverage S U)
+      (Qseq S (fun _ => True) logUnit U).toContinuousLinearMap 0 := by
+  let Q := (Qseq S (fun _ => True) logUnit U).toContinuousLinearMap
+  have hScale (c : LBond S) : (fun A => relativeAverage S U A c) =
+      fun A => (c.ac : ℂ)⁻¹ • PairConcrete.remMap S (fun _ => True) logUnit U c A := by
+    funext A
+    have hc : (c.ac : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr c.ac_pos.ne'
+    rw [← scaledRelativeAverage_eq_remMap, smul_smul, inv_mul_cancel₀ hc, one_smul]
+  have hX : AnalyticAt ℂ (relativeAverage S U) 0 := by
+    rw [analyticAt_pi_iff]
+    intro c
+    rw [hScale c]
+    exact (hRows c).fun_const_smul
+  have hXQ : HasFDerivAt (relativeAverage S U) Q 0 := by
+    refine hasFDerivAt_pi'' fun c => ?_
+    rw [hScale c]
+    have hc : (c.ac : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr c.ac_pos.ne'
+    have hMap : (c.ac : ℂ)⁻¹ • RemainderLink.Lseq S (fun _ => True) logUnit U c =
+        (ContinuousLinearMap.proj c).comp Q := by
+      apply ContinuousLinearMap.ext
+      intro A
+      change (c.ac : ℂ)⁻¹ • RemainderLink.Lseq S (fun _ => True) logUnit U c A = _
+      rw [RemainderLink.Lseq_apply, smul_smul, inv_mul_cancel₀ hc, one_smul]
+      rfl
+    rw [← hMap]
+    exact (hDerivRows c).const_smul (c.ac : ℂ)⁻¹
+  exact ⟨hX, hXQ⟩
+
+/-- The analytic implicit step for the physical relative average and
 its derivative `Qseq`, on the real Lie form and layer spaces. -/
-theorem principalRelativeAverage_kernel_curve (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+theorem relativeAverage_kernel_curve (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (U : Cfg[S])
-    (hX : AnalyticAt ℂ (principalRelativeAverage S U) 0)
-    (hX₀ : principalRelativeAverage S U 0 = 0)
-    (hXQ : HasFDerivAt (principalRelativeAverage S U)
-      (Qseq S (fun _ => True) logUnit U).toContinuousLinearMap 0)
+    (hRows : ∀ c : LBond S, AnalyticAt ℂ (PairConcrete.remMap S (fun _ => True) logUnit U c) 0)
+    (hDerivRows : ∀ c : LBond S, HasFDerivAt (PairConcrete.remMap S (fun _ => True) logUnit U c)
+      (RemainderLink.Lseq S (fun _ => True) logUnit U c) 0)
     (hReal : ∀ᶠ A : realTorusForms S hG in 𝓝 (0 : realTorusForms S hG),
-      ∀ c, principalRelativeAverage S U A.val c ∈ G.lie)
+      ∀ c, relativeAverage S U A.val c ∈ G.lie)
     (hQSurj : ∀ ν : LBond S → Mat, (∀ c, ν c ∈ G.lie) →
       ∃ A : Forms[S], (∀ μ x, A μ x ∈ G.lie) ∧ Qseq S (fun _ => True) logUnit U A = ν)
     (δ : realTorusForms S hG) (hδ : Qseq S (fun _ => True) logUnit U δ.val = 0) :
     ∃ γ : ℝ → realTorusForms S hG, γ 0 = 0 ∧ AnalyticAt ℝ γ 0 ∧ HasDerivAt γ δ 0 ∧
-      ∀ᶠ t : ℝ in 𝓝 0, principalRelativeAverage S U (γ t).val = 0 := by
-  let E := realTorusForms S hG
-  let F := realConstraintData S hG
-  obtain ⟨K, hK⟩ := F.exists_isCompl
-  let P : (LBond S → Mat) →L[ℝ] F := (F.projectionOnto K hK).toContinuousLinearMap
-  let X := principalRelativeAverage S U
-  let Q := (Qseq S (fun _ => True) logUnit U).toContinuousLinearMap.restrictScalars ℝ
-  let Y (A : E) := P (X A.val)
-  let Qp : E →L[ℝ] F := P.comp (Q.comp E.subtypeL)
-  have hP (ν : F) : P ν.val = ν := Submodule.projectionOnto_apply_left hK ν
-  have hY₀ : Y 0 = 0 := by
-    change P (principalRelativeAverage S U 0) = 0
-    rw [hX₀, map_zero]
-  have hXReal : AnalyticAt ℝ X 0 := hX.restrictScalars
-  have hAnalytic : AnalyticAt ℝ (X ∘ E.subtypeL) 0 :=
-    hXReal.comp_of_eq (E.subtypeL.analyticAt 0) E.subtypeL.map_zero
-  have hYA : AnalyticAt ℝ Y 0 := (P.analyticAt _).comp hAnalytic
-  have hXDeriv : HasFDerivAt X Q 0 := hXQ.restrictScalars ℝ
-  have hRestricted : HasFDerivAt (X ∘ E.subtypeL) (Q.comp E.subtypeL) 0 :=
-    hXDeriv.comp 0 E.subtypeL.hasFDerivAt
-  have hYD : HasFDerivAt Y Qp 0 := P.hasFDerivAt.comp 0 hRestricted
-  have hQp : Function.Surjective Qp := by
-    intro ν
-    obtain ⟨A, hA, hq⟩ := hQSurj ν.val ν.property
-    refine ⟨⟨A, hA⟩, ?_⟩
-    change P (Qseq S (fun _ => True) logUnit U A) = ν
-    rw [hq, hP]
-  have hδp : Qp δ = 0 := by
-    change P (Qseq S (fun _ => True) logUnit U δ.val) = 0
-    rw [hδ, map_zero]
-  haveI : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  obtain ⟨γ, hγ₀, hγA, hγD, hγX⟩ := Critical.critical_analytic_curve hYA hY₀ hYD hQp δ hδp
-  refine ⟨γ, hγ₀, hγA, hγD, ?_⟩
-  have hγ : Tendsto γ (𝓝 0) (𝓝 0) := by rw [← hγ₀]; exact hγA.continuousAt
-  filter_upwards [hγ.eventually hReal, hγX] with t ht hzero
-  change P (X (γ t).val) = 0 at hzero
-  rw [hP (⟨X (γ t).val, ht⟩ : F)] at hzero
-  exact congrArg Subtype.val hzero
+      ∀ᶠ t : ℝ in 𝓝 0, relativeAverage S U (γ t).val = 0 := by
+  obtain ⟨hX, hXQ⟩ := relativeAverage_expansion_at_zero_of_rows S U hRows hDerivRows
+  let Q := (Qseq S (fun _ => True) logUnit U).toContinuousLinearMap
+  have hAnalytic : AnalyticAt ℝ (relativeAverage S U) 0 := hX.restrictScalars
+  have hDeriv : HasFDerivAt (relativeAverage S U) (Q.restrictScalars ℝ) 0 := hXQ.restrictScalars ℝ
+  apply Critical.critical_analytic_curve_of_submodules (realTorusForms S hG)
+    (realConstraintData S hG) hAnalytic (relativeAverage_zero S U) hDeriv hReal _ δ hδ
+  intro ν
+  obtain ⟨A, hA, hq⟩ := hQSurj ν.val ν.property
+  exact ⟨⟨A, hA⟩, hq⟩
 
 end
 

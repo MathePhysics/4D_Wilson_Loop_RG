@@ -71,6 +71,28 @@ theorem retainedLinearisingScaledRemainder_fderiv (ΩD : Set Torus) {U : Cfg} {A
     (hA.differentiableAt.hasFDerivAt.comp A X.symm.toContinuousLinearMap.hasFDerivAt)
   exact congrArg (fun D : Forms →L[ℂ] Rows[ΩD] => D B) h.fderiv
 
+private theorem layerNorm_derivative_bound (ΩD : Set Torus) {U : Cfg} (A B : Forms)
+    {δ c₄ c₄''' C₂ C₃ C_Q C_K θ : ℝ} (hθ : 0 ≤ θ) (hθδ : θ ≤ δ / 8) (hC₃ : 0 ≤ C₃)
+    (hR : RetainedConstraintRemainderAt ΩD U δ c₄ c₄''' C₂ C₃ C_Q C_K)
+    (hA : (S.L : ℝ) * landauValueNorm (fun _ => 1) (-1) A < c₄) :
+    retainedLinearisingLayerNorm ΩD (fun _ => 1) (fderiv ℂ (retainedConstraintRemainder ΩD U) A B) ≤
+      ((C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ) *
+        landauValueNorm (fun _ => 1) (-1) A * landauValueNorm (fun _ => 1) (-1) B := by
+  have hL : 0 ≤ (S.L : ℝ) := Nat.cast_nonneg _
+  have hLoss : 0 ≤ retainedAverageWeightLoss S δ := by unfold retainedAverageWeightLoss; positivity
+  have hCoeff : 0 ≤ (C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ :=
+    mul_nonneg (mul_nonneg (add_nonneg hC₃ zero_le_one) hL) hLoss
+  have hAn := retainedLinearisingValue_nonneg (fun _ => 1) (fun _ => zero_le_one) A
+  have hBn := retainedLinearisingValue_nonneg (fun _ => 1) (fun _ => zero_le_one) B
+  apply (retainedLinearisingLayerNorm_le ΩD _ _ (mul_nonneg (mul_nonneg hCoeff hAn) hBn)).2
+  have hOne : RetainedAverageWeight S δ (fun _ => 1) :=
+    retainedLinearisingWeight_mono (fun _ => 1) hθδ (retainedLinearisingWeight_one (S := S) θ hθ)
+  have h := hR.derivative_bound (fun _ => 1) hOne A B hA
+  intro c
+  exact (h c).trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) hL) hLoss)
+    hAn) hBn)
+
 theorem retainedLinearisingScaledRemainder_fderiv_le (ΩD : Set Torus) {U : Cfg} {A : Forms}
     {δ c₄ c₄''' C₂ C₃ C_Q C_K θ : ℝ} (hθ : 0 ≤ θ) (hθδ : θ ≤ δ / 8) (hC₃ : 0 ≤ C₃)
     (hR : RetainedConstraintRemainderAt ΩD U δ c₄ c₄''' C₂ C₃ C_Q C_K)
@@ -78,27 +100,25 @@ theorem retainedLinearisingScaledRemainder_fderiv_le (ΩD : Set Torus) {U : Cfg}
     ‖fderiv ℂ (retainedLinearisingScaledRemainder ΩD U) A‖ ≤
       ((C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ) * ‖A‖ := by
   let X := retainedLinearisingFineScale (N := N) S
-  have hFine (A : Forms) : landauValueNorm (fun _ => 1) (-1) (X.symm A) = ‖A‖ := by
-    rw [← retainedLinearisingFineScale_norm, show X (X.symm A) = A from X.apply_symm_apply A]
-  have hChart : (S.L : ℝ) * landauValueNorm (fun _ => 1) (-1) (X.symm A) < c₄ := by
-    rw [hFine]; exact hA
-  have hL : 0 ≤ (S.L : ℝ) := Nat.cast_nonneg _
-  have hLoss : 0 ≤ retainedAverageWeightLoss S δ := by unfold retainedAverageWeightLoss; positivity
-  have hCoeff : 0 ≤ (C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ :=
-    mul_nonneg (mul_nonneg (add_nonneg hC₃ zero_le_one) hL) hLoss
-  apply ContinuousLinearMap.opNorm_le_bound (mul_nonneg hCoeff (norm_nonneg A))
-  intro B
-  have hDer := retainedLinearisingScaledRemainder_fderiv ΩD (hR.analytic (X.symm A) hChart) B
-  rw [hDer, retainedLinearisingLayerScale_norm]
-  apply (retainedLinearisingLayerNorm_le ΩD _ _ (mul_nonneg (mul_nonneg hCoeff (norm_nonneg A)) (norm_nonneg B))).2
-  have hOne := retainedLinearisingWeight_mono _ hθδ (retainedLinearisingWeight_one (S := S) θ hθ)
-  have h := hR.derivative_bound _ hOne (X.symm A) (X.symm B) hChart
-  intro c
-  refine (h c).trans ?_
-  rw [hFine A, hFine B]
-  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hL) hLoss)
-    (norm_nonneg _)) (norm_nonneg _)
+  let Y := retainedLinearisingLayerScale (N := N) ΩD
+  let K := (C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ
+  have hFine (Z : Forms) : landauValueNorm (fun _ => 1) (-1) (X.symm Z) = ‖Z‖ :=
+    (retainedLinearisingFineScale_norm (X.symm Z)).symm.trans
+      (congrArg (fun V : Forms => ‖V‖) (X.apply_symm_apply Z))
+  have hChart : (S.L : ℝ) * landauValueNorm (fun _ => 1) (-1) (X.symm A) < c₄ := by rw [hFine A]; exact hA
+  have hAn := hR.analytic (X.symm A) hChart
+  have hK : 0 ≤ K := by dsimp only [K, retainedAverageWeightLoss]; positivity
+  let F' : Forms →L[ℂ] Rows[ΩD] := fderiv ℂ (retainedLinearisingScaledRemainder ΩD U) A
+  change ‖F'‖ ≤ K * ‖A‖
+  refine F'.opNorm_le_bound (mul_nonneg hK (norm_nonneg A)) fun B => ?_
+  let z := fderiv ℂ (retainedConstraintRemainder ΩD U) (X.symm A) (X.symm B)
+  calc
+    ‖fderiv ℂ (retainedLinearisingScaledRemainder ΩD U) A B‖ = ‖Y z‖ :=
+      congrArg (fun ν : Rows[ΩD] => ‖ν‖) (retainedLinearisingScaledRemainder_fderiv ΩD (A := A) hAn B)
+    _ = retainedLinearisingLayerNorm ΩD (fun _ => 1) z := retainedLinearisingLayerScale_norm ΩD z
+    _ ≤ K * landauValueNorm (fun _ => 1) (-1) (X.symm A) * landauValueNorm (fun _ => 1) (-1) (X.symm B) :=
+      layerNorm_derivative_bound ΩD (X.symm A) (X.symm B) hθ hθδ hC₃ hR hChart
+    _ = K * ‖A‖ * ‖B‖ := congrArg₂ (fun s t : ℝ => K * s * t) (hFine A) (hFine B)
 
 /-- Build the existing contraction data from the physical weighted bounds. -/
 def retainedLinearisingData (ΩD : Set Torus) {U : Cfg} (H : Rows[ΩD] →ₗ[ℂ] Forms)

@@ -22,6 +22,28 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable {N : ℕ}
 
+/-- Every site in the level-zero averaging region is within two spacings of its centre. -/
+theorem region_dinf_le_two_scale (S : SeqDom) {j : ℕ} (y : Site (SequenceAverages.N0 S))
+    {μ : Fin 4} (x : Fin 4 → ℤ) (hx : RelativeAverage.Rg (SequenceAverages.hS S) j μ 0 x) :
+    dinf (y + fun σ => ((x σ : ℤ) : ZMod (SequenceAverages.N0 S))) y ≤ 2 * S.L ^ j := by
+  unfold dinf
+  refine Finset.sup_le fun ν _ => ?_
+  rw [Pi.add_apply, add_sub_cancel_left]
+  refine (cd_intCast_le (x ν)).trans ?_
+  have h1 := hx ν
+  rw [Hw_zero, Lz_hS] at h1
+  simp only [or_self] at h1
+  have hL : (0 : ℤ) ≤ (S.L : ℤ) ^ j := by positivity
+  have hH : (half S.L j : ℤ) ≤ (S.L : ℤ) ^ j := by exact_mod_cast half_le_pow S j
+  have hAbs : |x ν| ≤ 2 * (S.L : ℤ) ^ j := by
+    rw [abs_le]
+    split_ifs at h1 <;> constructor <;> linarith [h1.1, h1.2]
+  have hCast : ((x ν).natAbs : ℤ) ≤ ((2 * S.L ^ j : ℕ) : ℤ) := by
+    rw [Int.natCast_natAbs]
+    push_cast
+    exact hAbs
+  exact_mod_cast hCast
+
 /-- **The region of a point of `Ω_j` lies in `Ω_{j-1}`**: for `y ∈ Ω_j` and `x` in the region of the level `0` of
 `j` levels, the scale of `y + x` is at least `j - 1` (`detB_region_scale` for a point which need not be in `𝐁`). -/
 theorem region_scale_gen {S : SeqDom} (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)) {j : ℕ} {y : Site (SequenceAverages.N0 S)}
@@ -39,26 +61,7 @@ theorem region_scale_gen {S : SeqDom} (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S
   have hRMd : (S.toDomSeq).RM = ((S.R * S.L ^ S.mM : ℕ) : ℝ) := rfl
   have hLd : (S.toDomSeq).L = S.L := rfl
   rw [hRMd, hLd] at hs
-  have hh := half_le_pow S j
-  have hd : dinf p y ≤ 2 * S.L ^ j := by
-    unfold dinf
-    refine Finset.sup_le fun ν _ => ?_
-    have e : p ν - y ν = ((x ν : ℤ) : ZMod (SequenceAverages.N0 S)) := by simp only [p, Pi.add_apply]; ring
-    rw [e]
-    refine (cd_intCast_le (x ν)).trans ?_
-    have h1 := hx ν
-    rw [Hw_zero, Lz_hS] at h1
-    simp only [or_self] at h1
-    have hL : (0 : ℤ) ≤ (S.L : ℤ) ^ j := by positivity
-    have hH : ((half S.L j : ℕ) : ℤ) ≤ ((S.L ^ j : ℕ) : ℤ) := by exact_mod_cast hh
-    push_cast at hH
-    have : (x ν).natAbs ≤ 2 * S.L ^ j := by
-      have : |x ν| ≤ 2 * (S.L : ℤ) ^ j := by
-        rw [abs_le]; split_ifs at h1 <;> constructor <;> linarith [h1.1, h1.2]
-      have h2 : ((x ν).natAbs : ℤ) ≤ ((2 * S.L ^ j : ℕ) : ℤ) := by
-        rw [Int.natCast_natAbs]; push_cast; exact this
-      exact_mod_cast h2
-    exact this
+  have hd : dinf p y ≤ 2 * S.L ^ j := region_dinf_le_two_scale S y x hx
   have hd' : ((dinf p y : ℕ) : ℝ) ≤ 2 * (S.L : ℝ) ^ j := by
     have := Nat.cast_le (α := ℝ) |>.2 hd; push_cast at this; exact this
   have hj : (S.L : ℝ) ^ j = S.L * (S.L : ℝ) ^ (j - 1) := by rw [← pow_succ']; congr 1; omega

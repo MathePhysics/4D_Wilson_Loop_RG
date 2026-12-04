@@ -77,7 +77,7 @@ def RetainedDivergenceSourcesTheorem : Prop :=
     32 * (S.L : ℝ) * α ≤ 1 → RegA S.toDomSeq X α →
     let V := expMul 1 X U
     (∀ μ x, V μ x ∈ G.complexified) →
-    (∀ j ≤ S.k, LatticePaths.PlaqBound V (S.toDomSeq.Ω j)
+    (∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound V (S.toDomSeq.Ω j)
       ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2)) →
     PhysicalPropagatorBounds hG ΩD U V r β β B₀ Bβ B'₀ B'β →
     0 < r → 0 < β → β < 1 → 0 ≤ B₀ → 0 ≤ Bβ → 0 ≤ B'₀ →
@@ -308,32 +308,33 @@ private theorem retained_shortest_translate {x x' : Fine} {γ : List (Bond (Sequ
   · rw [pend_eq_endpt, LatticePaths.endpt_shift, ← pend_eq_endpt, hγ.2.1]
   · rw [List.length_map, hγ.2.2, d1_add_add]
 
-set_option maxHeartbeats 2000000 in
 private theorem retained_divergence_short_ladder
     (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α : ℝ}
     (hU : ∀ μ x, (U μ x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     (hα : 32 * (S.L : ℝ) * α ≤ 1) (hReg : RegA S.toDomSeq X α)
-    (hPlaq : ∀ j ≤ S.k, LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
+    (hPlaq : ∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
       ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
     (hRM : 2 * (S.L : ℝ) ≤ RM) (y : Bp S)
     {x x' : Fine} {γ : List (Bond (SequenceAverages.N0 S))} (hγ : IsShortest x x' γ)
-    (hx : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1) (hLen₀ : 1 ≤ γ.length)
+    (hx : Blocks.dinf x y.1 ≤ S.L ^ S.toDomSeq.sc y.1) (hLen₀ : 1 ≤ γ.length)
     (hLen : 2 * γ.length * S.L ≤ S.L ^ S.toDomSeq.sc y.1) (μ : Fin 4) (Z : Mat) :
     let V := expMul 1 X U
     ‖Ad (V μ x * V.hol (γ.map (Bond.shift · (unit _ μ)))) Z -
-      Ad (V.hol γ * V μ x') Z‖ ≤ 4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y) * ‖Z‖ := by
+      Ad (V.hol γ * V μ x') Z‖ ≤
+      4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y) * (‖Z‖ / aB S y) := by
   intro V
   let j := S.toDomSeq.sc y.1
   let ρ := S.L ^ j
   let R := S.toDomSeq.Ω (j - 1)
   have hL3 := S.three_le_L
   have hj : j ≤ S.toDomSeq.k := S.toDomSeq.sc_le y.1
-  have hj₀ : 1 ≤ j := by
+  have hj₀ : 2 ≤ j := by
     by_contra! h
-    have he : j = 0 := by omega
-    change 2 * γ.length * S.L ≤ S.L ^ j at hLen
-    rw [he, pow_zero] at hLen
-    nlinarith [Nat.mul_le_mul_right S.L (show 2 ≤ 2 * γ.length by omega)]
+    have hPow := Nat.pow_le_pow_right S.Lpos (show j ≤ 1 by omega)
+    rw [pow_one] at hPow
+    have hTwo := (Nat.mul_le_mul_right S.L (show 2 ≤ 2 * γ.length by omega)).trans hLen
+    change 2 * S.L ≤ S.L ^ j at hTwo
+    omega
   have hρ : ρ = S.L ^ (j - 1) * S.L := by
     dsimp only [ρ]
     conv_lhs => rw [show j = (j - 1) + 1 by omega]
@@ -347,9 +348,9 @@ private theorem retained_divergence_short_ladder
     have hℓ := Blocks.dinf_le_d1 x z
     rw [Blocks.dinf_comm z x] at hline
     have hshift := retained_dinf_translate_unit_le z y.1 μ
-    have hdist : Blocks.dinf z y.1 ≤ 2 * ρ := by change Blocks.dinf x y.1 < ρ at hx; omega
+    have hdist : Blocks.dinf z y.1 ≤ 2 * ρ := by change Blocks.dinf x y.1 ≤ ρ at hx; omega
     have hdist' : Blocks.dinf (z + unit _ μ) y.1 ≤ 2 * ρ := by
-      change Blocks.dinf x y.1 < ρ at hx
+      change Blocks.dinf x y.1 ≤ ρ at hx
       omega
     have hRM' : 2 * (ρ : ℝ) ≤ S.toDomSeq.RM * (S.toDomSeq.L : ℝ)^(j - 1) := by
       rw [toDomSeq_RM, toDomSeq_L, hρ, Nat.cast_mul, Nat.cast_pow]
@@ -382,33 +383,133 @@ private theorem retained_divergence_short_ladder
     dsimp only [δ]
     linarith
   have hP : LatticePaths.PlaqBound V R δ := by
-    have h := hPlaq (j - 1) (by change j - 1 ≤ S.toDomSeq.k; omega)
+    have h := hPlaq (j - 1) (by omega) (by change j - 1 ≤ S.toDomSeq.k; omega)
     rwa [hRatio] at h
   have h := retained_shift_ladder_bound V (by dsimp only [δ]; positivity) hδ hP hTrans μ γ x hγ.1 hCorners hLen' Z
   rw [← pend_eq_endpt, hγ.2.1] at h
-  refine h.trans ?_
+  refine h.trans_eq ?_
   rw [show aB S y = (ρ : ℝ) by simp only [aB, ρ, j, Nat.cast_pow]]
-  have hρ₁ : (1 : ℝ) ≤ ρ := by exact_mod_cast (show 1 ≤ ρ from Nat.succ_le_of_lt (pow_pos S.Lpos j))
-  calc
-    _ = (4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / (ρ : ℝ)) * ‖Z‖) / (ρ : ℝ) := by
-      dsimp only [δ]
-      ring
-    _ ≤ _ := div_le_self (by positivity) hρ₁
+  dsimp only [δ]
+  ring
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
-/-- The transported forward translate obeys the order minus two Hölder
+private theorem retained_divergence_short_ladder_oriented
+    (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α : ℝ}
+    (hU : ∀ μ x, (U μ x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hα : 32 * (S.L : ℝ) * α ≤ 1) (hReg : RegA S.toDomSeq X α)
+    (hPlaq : ∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
+      ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
+    (hRM : 3 * (S.L : ℝ) ≤ RM) (y : Bp S)
+    {x x' : Fine} {γ : List (Bond (SequenceAverages.N0 S))} (hγ : IsShortest x x' γ)
+    (hx : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1)
+    (hx' : Blocks.dinf x' y.1 < S.L ^ S.toDomSeq.sc y.1)
+    (hLen₀ : 1 ≤ γ.length) (hLen : 2 * γ.length * S.L ≤ S.L ^ S.toDomSeq.sc y.1)
+    (μ : Fin 4) (b : Bool) (Z : Mat) :
+    let V := expMul 1 X U
+    let e := if b then unit _ μ else -(unit _ μ : Fine)
+    ‖Ad (V.val ⟨x, μ, b⟩ * V.hol (γ.map (Bond.shift · e))) Z -
+      Ad (V.hol γ * V.val ⟨x', μ, b⟩) Z‖ ≤
+        4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y) * ‖Z‖ := by
+  intro V e
+  have hRM₂ : 2 * (S.L : ℝ) ≤ RM :=
+    (by linarith [Nat.cast_nonneg (α := ℝ) S.L] : 2 * (S.L : ℝ) ≤ 3 * S.L).trans hRM
+  have ha := aB_pos S y
+  have hc : 0 ≤ 4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y) := by positivity
+  cases b with
+  | true =>
+    have h := retained_divergence_short_ladder U X hU hα hReg hPlaq hRM₂ y hγ hx.le hLen₀ hLen μ Z
+    have hRadius : 1 ≤ aB S y := one_le_pow₀ (by exact_mod_cast S.Lpos)
+    exact h.trans (mul_le_mul_of_nonneg_left (div_le_self (norm_nonneg _) hRadius) hc)
+  | false =>
+    let s : Fine := unit _ μ
+    let z := x - s
+    let z' := x' - s
+    let η := γ.map (Bond.shift · (-s))
+    have hEta : IsShortest z z' η := by
+      simpa only [z, z', η, sub_eq_add_neg] using retained_shortest_translate hγ (-s)
+    have hEtaLen : η.length = γ.length := by simp only [η, List.length_map]
+    have hz : Blocks.dinf z y.1 ≤ S.L ^ S.toDomSeq.sc y.1 := by
+      have hn : Blocks.dinf z x ≤ 1 := dinf_sub_unit x μ
+      exact (Blocks.dinf_triangle z x y.1).trans (by omega)
+    have hShift : η.map (Bond.shift · s) = γ := by
+      dsimp only [η]
+      have he : (Bond.shift · s) ∘ (Bond.shift · (-s)) = id := by
+        funext c
+        cases c
+        simp [Function.comp_apply, Bond.shift, add_assoc]
+      rw [List.map_map, he, List.map_id]
+    let A := V μ z
+    let B := V μ z'
+    let X' := Ad B⁻¹ Z
+    have hTr := vectorBlockTransports_expMul hRM X U hU hα hReg
+    have hInv (u : Fine) (hu : Blocks.dinf u y.1 < S.L ^ S.toDomSeq.sc y.1) (M : Mat) :
+        ‖Ad (V μ (u - s))⁻¹ M‖ ≤ 2 * ‖M‖ := by
+      have hOne : 1 ≤ S.L ^ S.toDomSeq.sc y.1 := pow_pos S.Lpos _
+      have hh := hTr y u [⟨u, μ, false⟩] (Or.inl hu)
+        (by simp [Transports.IsPath]) (by simpa only [List.length_singleton] using hOne) M
+      simpa only [LatticePaths.hol_cons, LatticePaths.hol_nil, mul_one, Config.val, Bool.false_eq_true,
+        ite_false, s] using hh
+    have hPrecise := retained_divergence_short_ladder U X hU hα hReg hPlaq hRM₂ y hEta hz
+      (by rwa [hEtaLen]) (by rwa [hEtaLen]) μ X'
+    rw [hShift, hEtaLen] at hPrecise
+    have hAdj := hInv x hx (Ad (A * V.hol γ) X' - Ad (V.hol η * B) X')
+    change ‖Ad A⁻¹ (Ad (A * V.hol γ) X' - Ad (V.hol η * B) X')‖ ≤ _ at hAdj
+    have hLeft : A⁻¹ * (A * V.hol γ) * B⁻¹ = V.hol γ * B⁻¹ := by group
+    have hRight : A⁻¹ * (V.hol η * B) * B⁻¹ = A⁻¹ * V.hol η := by group
+    have hRewrite :
+        Ad A⁻¹ (Ad (A * V.hol γ) X' - Ad (V.hol η * B) X') =
+          -(Ad (A⁻¹ * V.hol η) Z - Ad (V.hol γ * B⁻¹) Z) := by
+      have hl : Ad A⁻¹ (Ad (A * V.hol γ) X') = Ad (V.hol γ * B⁻¹) Z := by
+        dsimp only [X']
+        rw [← Ad_mul, ← Ad_mul, hLeft]
+      have hr : Ad A⁻¹ (Ad (V.hol η * B) X') = Ad (A⁻¹ * V.hol η) Z := by
+        dsimp only [X']
+        rw [← Ad_mul, ← Ad_mul, hRight]
+      rw [Ad_sub, hl, hr]
+      abel
+    rw [hRewrite, norm_neg] at hAdj
+    change ‖Ad (A⁻¹ * V.hol η) Z - Ad (V.hol γ * B⁻¹) Z‖ ≤ _
+    have hRadius : 4 ≤ aB S y := by
+      have hR : 4 ≤ S.L ^ S.toDomSeq.sc y.1 := by
+        have hL := S.three_le_L
+        exact (show 4 ≤ 2 * S.L by omega).trans
+          ((Nat.mul_le_mul_right _ (show 2 ≤ 2 * γ.length by omega)).trans hLen)
+      unfold aB
+      exact_mod_cast hR
+    have hNorm : ‖X'‖ ≤ 2 * ‖Z‖ := hInv x' hx' Z
+    have hFour : 4 * (‖Z‖ / aB S y) ≤ ‖Z‖ := by
+      rw [← mul_div_assoc]
+      exact (div_le_iff₀ ha).2 (by
+        simpa only [mul_comm (aB S y) ‖Z‖] using mul_le_mul_of_nonneg_right hRadius (norm_nonneg Z))
+    refine (hAdj.trans (mul_le_mul_of_nonneg_left hPrecise (by norm_num))).trans ?_
+    change 2 * ((4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y)) *
+      (‖X'‖ / aB S y)) ≤ _
+    calc
+      _ ≤ 2 * ((4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y)) *
+          ((2 * ‖Z‖) / aB S y)) := by
+        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right hNorm ha.le) hc) (by norm_num)
+      _ = (4 * (S.L : ℝ)^2 * ((γ.length : ℝ) / aB S y)) * (4 * (‖Z‖ / aB S y)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hFour hc
+
+/-- Parallel transport along one oriented bond, applied to the
+translated scalar field. -/
+def retainedDivergenceOrientedTranslate (V : Config N (SequenceAverages.N0 S))
+    (μ : Fin 4) (b : Bool) (ψ : Scalars) : Scalars :=
+  let e : Fine := if b then unit _ μ else -(unit _ μ : Fine)
+  fun x => -Ad (V.val ⟨x, μ, b⟩) (ψ (x + e))
+
+/-- A transported translate in either direction obeys the order minus two Hölder
 bound in clause (i). -/
-theorem retained_divergence_translate_holder
+theorem retained_divergence_translate_oriented_holder
     (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α r β : ℝ}
     (hU : ∀ μ x, (U μ x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
     (hα : 32 * (S.L : ℝ) * α ≤ 1) (hReg : RegA S.toDomSeq X α)
-    (hPlaq : ∀ j ≤ S.k, LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
+    (hPlaq : ∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
       ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
     (hr : 0 < r) (hβ : 0 < β) (hβ₁ : β ≤ 1) (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
-    (w : Bp S → ℝ) (hw : landauWeightOfRate (r / 8) w) (μ : Fin 4) (ψ : Scalars) :
+    (w : Bp S → ℝ) (hw : landauWeightOfRate (r / 8) w) (μ : Fin 4) (b : Bool) (ψ : Scalars) :
     let V := expMul 1 X U
-    landauLocalHolderNorm V w β (-2) oneField[retainedDivergenceTranslate V μ ψ] ≤
+    landauLocalHolderNorm V w β (-2) oneField[retainedDivergenceOrientedTranslate V μ b ψ] ≤
       20 * (S.L : ℝ)^2 * retainedHolderNeighbourConstant S r * landauLocalHolderNorm V w β (-2) oneField[ψ] := by
   intro V
   let E := retainedHolderNeighbourConstant S r
@@ -416,7 +517,8 @@ theorem retained_divergence_translate_holder
   let P (y : Bp S) := w y * spacing[y]^2
   let D (y : Bp S) := E * M / P y
   let center (z : Fine) : Bp S := ⟨bc S.toDomSeq z, bc_mem_detB S z⟩
-  let φ := retainedDivergenceTranslate V μ ψ
+  let e : Fine := if b then unit _ μ else -(unit _ μ : Fine)
+  let φ := retainedDivergenceOrientedTranslate V μ b ψ
   have hL₃ : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
   have hL₁ : (1 : ℝ) ≤ S.L := by linarith
   have hTr := vectorBlockTransports_expMul (by nlinarith only [hRM, hL₃] : 3 * (S.L : ℝ) ≤ RM) X U hU hα hReg
@@ -472,20 +574,26 @@ theorem retained_divergence_translate_holder
     have hp := pow_pos S.Lpos (S.toDomSeq.sc (center z).1)
     omega
   have hShift (y : Bp S) (x : Fine) (hx : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1) :
-      Blocks.dinf (x + unit _ μ) y.1 < 2 * S.L ^ S.toDomSeq.sc y.1 := by
+      Blocks.dinf (x + e) y.1 < 2 * S.L ^ S.toDomSeq.sc y.1 := by
     have hp := pow_pos S.Lpos (S.toDomSeq.sc y.1)
-    have hh := retained_dinf_translate_unit_le x y.1 μ
+    have hh : Blocks.dinf (x + e) y.1 ≤ Blocks.dinf x y.1 + 1 := by
+      cases b with
+      | true => exact retained_dinf_translate_unit_le x y.1 μ
+      | false =>
+        have hh : Blocks.dinf (x + e) x ≤ 1 := by simpa only [e, Bool.false_eq_true,
+          ite_false, sub_eq_add_neg] using dinf_sub_unit x μ
+        exact (Blocks.dinf_triangle (x + e) x y.1).trans (by omega)
     omega
   have hψ (y : Bp S) (z : Fine) (hz : Blocks.dinf z y.1 < 2 * S.L ^ S.toDomSeq.sc y.1) : ‖ψ z‖ ≤ D y :=
     (hValue (center z) () z (hRange z)).trans ((le_add_of_nonneg_right (hH _)).trans (hCompare y z hz).1)
   have hLink (y : Bp S) (x : Fine) (hx : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1) (Z : Mat) :
-      ‖Ad (V μ x) Z‖ ≤ 2 * ‖Z‖ := by
+      ‖Ad (V.val ⟨x, μ, b⟩) Z‖ ≤ 2 * ‖Z‖ := by
     have hp := pow_pos S.Lpos (S.toDomSeq.sc y.1)
-    have h := hTr y x [(⟨x, μ, true⟩ : Bond (SequenceAverages.N0 S))] (Or.inl hx)
+    have h := hTr y x [(⟨x, μ, b⟩ : Bond (SequenceAverages.N0 S))] (Or.inl hx)
       (by simp [IsPath]) (by simpa using (Nat.succ_le_of_lt hp)) Z
-    simpa only [LatticePaths.hol_cons, LatticePaths.hol_nil, mul_one, Config.val, ite_true] using h
+    simpa only [LatticePaths.hol_cons, LatticePaths.hol_nil, mul_one] using h
   have hφ (y : Bp S) (x : Fine) (hx : Blocks.dinf x y.1 < S.L ^ S.toDomSeq.sc y.1) : ‖φ x‖ ≤ 2 * D y := by
-    change ‖-Ad (V μ x) (ψ (x + unit _ μ))‖ ≤ _
+    change ‖-Ad (V.val ⟨x, μ, b⟩) (ψ (x + e))‖ ≤ _
     rw [norm_neg]
     exact (hLink y x hx _).trans (mul_le_mul_of_nonneg_left (hψ y _ (hShift y x hx)) (by norm_num))
   refine retained_local_holder_norm_le V w (fun y => (hw.1 y).le) β (-2) oneField[φ]
@@ -503,8 +611,8 @@ theorem retained_divergence_translate_holder
     have hPow : 0 ≤ t^β := Real.rpow_nonneg ht₀ _
     have hγLen : γ.length ≤ radius := by rw [hγ.2.2]; exact hlen
     by_cases hSmall : 2 * l * S.L ≤ radius
-    · let z := x + unit _ μ
-      let z' := x' + unit _ μ
+    · let z := x + e
+      let z' := x' + e
       let q := center z
       have hQ := hCompare y z (hShift y x hx)
       have hq : Blocks.dinf z q.1 < S.L ^ S.toDomSeq.sc q.1 := hRange z
@@ -515,7 +623,7 @@ theorem retained_divergence_translate_holder
         have hh' : radius ≤ S.L * (S.L ^ S.toDomSeq.sc q.1) := by exact_mod_cast hh
         have hc : 2 * l * S.L ≤ (S.L ^ S.toDomSeq.sc q.1) * S.L := by rw [mul_comm (S.L ^ _)]; exact hSmall.trans hh'
         exact Nat.le_of_mul_le_mul_right hc S.Lpos
-      have hzDist : Blocks.d1 z z' = l := d1_add_add x x' (unit _ μ)
+      have hzDist : Blocks.d1 z z' = l := d1_add_add x x' e
       have hq' : Blocks.dinf z' q.1 < S.L ^ S.toDomSeq.sc q.1 := by
         have hd := Blocks.dinf_triangle z' z q.1
         have hi := Blocks.dinf_le_d1 z z'
@@ -527,8 +635,8 @@ theorem retained_divergence_translate_holder
         omega
       have hzNe : z ≠ z' := fun h => hxx (add_right_cancel h)
       have hzLen : Blocks.d1 z z' ≤ S.L ^ S.toDomSeq.sc q.1 := by omega
-      let γ' := γ.map (Bond.shift · (unit _ μ))
-      have hzPath : IsShortest z z' γ' := retained_shortest_translate hγ (unit _ μ)
+      let γ' := γ.map (Bond.shift · e)
+      have hzPath : IsShortest z z' γ' := retained_shortest_translate hγ e
       have hrQ : aB S y / aB S q ≤ S.L := (div_le_iff₀ (aB_pos S q)).2 hQ.2
       have hrQ₀ : 0 ≤ aB S y / aB S q := div_nonneg (aB_pos S y).le (aB_pos S q).le
       have hRatio : ((Blocks.d1 z z' : ℝ) / aB S q)^β ≤ (S.L : ℝ) * t^β := by
@@ -546,19 +654,19 @@ theorem retained_divergence_translate_holder
           (mul_le_mul hRatio ((le_add_of_nonneg_left (hA _)).trans hQ.1) (hH _) (by positivity))
       have hLen₀ : 1 ≤ γ.length := by rw [hγ.2.2]; exact d1_pos hxx
       have hLen : 2 * γ.length * S.L ≤ radius := by rwa [hγ.2.2]
-      have hLadder := retained_divergence_short_ladder U X hU hα hReg hPlaq
-        (by nlinarith only [hRM, hL₃]) y hγ hx hLen₀ hLen μ (ψ z')
+      have hLadder := retained_divergence_short_ladder_oriented U X hU hα hReg hPlaq
+        (by nlinarith only [hRM, hL₃]) y hγ hx hx' hLen₀ hLen μ b (ψ z')
       rw [hγ.2.2] at hLadder
-      change ‖Ad (V μ x * V.hol γ') (ψ z') - Ad (V.hol γ * V μ x') (ψ z')‖ ≤ 4 * (S.L : ℝ)^2 * t * ‖ψ z'‖ at hLadder
-      let B := Ad (V.hol γ * V μ x') (ψ z')
-      let C := Ad (V μ x * V.hol γ') (ψ z')
-      have hSplit : Ad (V.hol γ) (φ x') - φ x = (C - B) - Ad (V μ x) (Ad (V.hol γ') (ψ z') - ψ z) := by
-        simp only [φ, retainedDivergenceTranslate, Ad_neg, Ad_sub, C, B, Ad_mul, z, z']
+      change ‖Ad (V.val ⟨x, μ, b⟩ * V.hol γ') (ψ z') - Ad (V.hol γ * V.val ⟨x', μ, b⟩) (ψ z')‖ ≤ 4 * (S.L : ℝ)^2 * t * ‖ψ z'‖ at hLadder
+      let B := Ad (V.hol γ * V.val ⟨x', μ, b⟩) (ψ z')
+      let C := Ad (V.val ⟨x, μ, b⟩ * V.hol γ') (ψ z')
+      have hSplit : Ad (V.hol γ) (φ x') - φ x = (C - B) - Ad (V.val ⟨x, μ, b⟩) (Ad (V.hol γ') (ψ z') - ψ z) := by
+        simp only [φ, retainedDivergenceOrientedTranslate, Ad_neg, Ad_sub, C, B, Ad_mul, z, z', e]
         abel
       change ‖Ad (V.hol γ) (φ x') - φ x‖ ≤ _
       rw [hSplit]
       calc
-        _ ≤ ‖C - B‖ + ‖Ad (V μ x) (Ad (V.hol γ') (ψ z') - ψ z)‖ := norm_sub_le _ _
+        _ ≤ ‖C - B‖ + ‖Ad (V.val ⟨x, μ, b⟩) (Ad (V.hol γ') (ψ z') - ψ z)‖ := norm_sub_le _ _
         _ ≤ 4 * (S.L : ℝ)^2 * t * ‖ψ z'‖ + 2 * ‖Ad (V.hol γ') (ψ z') - ψ z‖ :=
           add_le_add hLadder (hLink y x hx _)
         _ ≤ 4 * (S.L : ℝ)^2 * t^β * D y + 2 * ((S.L : ℝ) * t^β * D y) := by
@@ -597,7 +705,26 @@ theorem retained_divergence_translate_holder
       _ = (2 + 18 * (S.L : ℝ)^2) * (E * M) := by rw [hPD]
       _ ≤ _ := by nlinarith only [mul_le_mul_of_nonneg_right hC (mul_nonneg hE hM)]
 
-set_option maxHeartbeats 2000000 in
+/-- The transported forward translate obeys the order minus two Hölder
+bound in clause (i). -/
+theorem retained_divergence_translate_holder
+    (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α r β : ℝ}
+    (hU : ∀ μ x, (U μ x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hα : 32 * (S.L : ℝ) * α ≤ 1) (hReg : RegA S.toDomSeq X α)
+    (hPlaq : ∀ j, 0 < j → j ≤ S.k → LatticePaths.PlaqBound (expMul 1 X U) (S.toDomSeq.Ω j)
+      ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
+    (hr : 0 < r) (hβ : 0 < β) (hβ₁ : β ≤ 1) (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
+    (w : Bp S → ℝ) (hw : landauWeightOfRate (r / 8) w) (μ : Fin 4) (ψ : Scalars) :
+    let V := expMul 1 X U
+    landauLocalHolderNorm V w β (-2) oneField[retainedDivergenceTranslate V μ ψ] ≤
+      20 * (S.L : ℝ)^2 * retainedHolderNeighbourConstant S r * landauLocalHolderNorm V w β (-2) oneField[ψ] := by
+  intro V
+  have hEq : retainedDivergenceOrientedTranslate V μ true ψ = retainedDivergenceTranslate V μ ψ := rfl
+  have h := retained_divergence_translate_oriented_holder U X hU hα hReg hPlaq hr hβ hβ₁ hRM w hw μ true ψ
+  change landauLocalHolderNorm V w β (-2) oneField[retainedDivergenceOrientedTranslate V μ true ψ] ≤ _
+    at h
+  rwa [hEq] at h
+
 /-- All four conclusions of the retained sources-in-divergence-form lemma. -/
 theorem retained_divergence_sources : RetainedDivergenceSourcesTheorem (N := N) (S := S) := by
   intro G hG ΩD U X α β r B₀ Bβ B'₀ B'β _hWide hR hmM hU hα hReg V hV hPlaq hProp hr hβ hβ'

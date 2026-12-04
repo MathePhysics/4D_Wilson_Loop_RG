@@ -509,15 +509,11 @@ private lemma gradientSupport_weight (c : LBond S) :
       mul_le_mul_of_nonneg_right h (by positivity)
     _ = _ := by rw [he]; ring
 
-/-- The covariant gradient estimate of `cor:test-field`(i) for the concrete
-multiscale field. -/
-theorem field_gradient_bound [NeZero N] {G : GaugeGroup N}
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
-    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
-    {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 18 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
-    (ν : LBond S → Mat) :
+/-- Sum the differentiated bump estimate using the overlap bound. -/
+theorem field_gradient_bound_of_terms [NeZero N]
+    (U : Config N (SequenceAverages.N0 S)) (ν : LBond S → Mat)
+    (hTerm : ∀ (c : LBond S) (i κ : Fin 4) (x : Fine),
+      hs (gradientTerm S U c i κ x (ν c)) ≤ 2 * 1280 * c.ac⁻¹ * hs (ν c)) :
     (∑ κ : Fin 4, ∑ i : Fin 4, ∑ x : Fine, SequenceAverages.a0 S ^ 4 *
         hs2 (Dfw (SequenceAverages.a0 S : ℂ) U κ (field S U ν i) x)) ≤
       128 * (1280 : ℝ) ^ 2 * ∑ c, c.ac ^ 2 * hs2 (ν c) := by
@@ -544,7 +540,7 @@ theorem field_gradient_bound [NeZero N] {G : GaugeGroup N}
         refine Finset.sum_subset (Finset.filter_subset _ _) fun c _ hc => ?_
         rw [hz c (by simpa using hc), RegularAverages.hs_zero']
       _ ≤ _ := Finset.sum_le_sum fun c _ =>
-        gradientTerm_bound S hRM U hU hε hsmall hP c b.2.1 b.1 b.2.2 (ν c)
+        hTerm c b.2.1 b.1 b.2.2
   have hcount (b : DerivativeIndex) :
       (Finset.univ.filter (fun c => b ∈ gradientSupport S c)).card ≤ 4 := by
     have he : Finset.univ.filter (fun c => b ∈ gradientSupport S c) =
@@ -558,6 +554,21 @@ theorem field_gradient_bound [NeZero N] {G : GaugeGroup N}
     (fun _ => by positivity) (fun _ => hs_nonneg _) LBond.ac_pos
     (show 0 ≤ (1280 : ℝ) by norm_num) hF hcount (gradientSupport_weight S)
   simpa only [Fintype.sum_prod_type, F, hs_sq] using h
+
+/-- The covariant gradient estimate of `cor:test-field`(i) for the concrete
+multiscale field. -/
+theorem field_gradient_bound [NeZero N] {G : GaugeGroup N}
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 18 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
+    (ν : LBond S → Mat) :
+    (∑ κ : Fin 4, ∑ i : Fin 4, ∑ x : Fine, SequenceAverages.a0 S ^ 4 *
+        hs2 (Dfw (SequenceAverages.a0 S : ℂ) U κ (field S U ν i) x)) ≤
+      128 * (1280 : ℝ) ^ 2 * ∑ c, c.ac ^ 2 * hs2 (ν c) :=
+  field_gradient_bound_of_terms S U ν fun c i κ x =>
+    gradientTerm_bound S hRM U hU hε hsmall hP c i κ x (ν c)
 
 end LayerBump
 end BlockFormDirichlet

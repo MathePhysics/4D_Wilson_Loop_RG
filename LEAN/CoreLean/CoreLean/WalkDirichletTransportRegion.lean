@@ -83,34 +83,6 @@ theorem dirichlet_regular_box_of_near (hwide : WideDom S (S.ef ⁻¹' ΩD))
   rw [pow_add]
   ring
 
-private theorem region_fine_distance_le {j : ℕ} (y : Fine) {μ : Fin 4} (x : Fin 4 → ℤ)
-    (hx : RelativeAverage.Rg (SequenceAverages.hS S) j μ 0 x) :
-    Blocks.dinf (y + fun σ => ((x σ : ℤ) : ZMod (SequenceAverages.N0 S))) y ≤ 2 * S.L ^ j := by
-  let p : Fine := y + fun σ => ((x σ : ℤ) : ZMod (SequenceAverages.N0 S))
-  change Blocks.dinf p y ≤ _
-  unfold Blocks.dinf
-  refine Finset.sup_le fun ν _ => ?_
-  have he : p ν - y ν = ((x ν : ℤ) : ZMod (SequenceAverages.N0 S)) := by
-    simp only [p, Pi.add_apply]
-    ring
-  rw [he]
-  refine (Blocks.cd_intCast_le (x ν)).trans ?_
-  have h := hx ν
-  rw [Hw_zero, Lz_hS] at h
-  simp only [or_self] at h
-  have hL : (0 : ℤ) ≤ (S.L : ℤ) ^ j := by positivity
-  have hH : ((Blocks.half S.L j : ℕ) : ℤ) ≤ ((S.L ^ j : ℕ) : ℤ) := by
-    exact_mod_cast half_le_pow S j
-  push_cast at hH
-  have habs : |x ν| ≤ 2 * (S.L : ℤ) ^ j := by
-    rw [abs_le]
-    split_ifs at h <;> constructor <;> linarith [h.1, h.2]
-  have hc : ((x ν).natAbs : ℤ) ≤ ((2 * S.L ^ j : ℕ) : ℤ) := by
-    rw [Int.natCast_natAbs]
-    push_cast
-    exact habs
-  exact_mod_cast hc
-
 /-- All fine sites of an averaging region of positive scale are retained.
 At scale one the width of the domain is used. At larger scales the
 averaging region lies inside the first positive layer. -/
@@ -124,7 +96,7 @@ theorem positive_average_region_retained (hwide : WideDom S (S.ef ⁻¹' ΩD))
   by_cases h1 : j = 1
   · subst j
     apply hwide p y (S.mem_toDomSeq_Ω.mp hy)
-    exact (region_fine_distance_le y x hx).trans (by rw [pow_one]; omega)
+    exact (region_dinf_le_two_scale S y x hx).trans (by rw [pow_one]; omega)
   · have hs : j ≤ S.toDomSeq.sc p + 1 := region_scale_gen hRM hy x hx
     have hm : p ∈ S.toDomSeq.Ω 1 := (S.toDomSeq.mem_iff p _).2 (by omega)
     exact hwide p p (S.mem_toDomSeq_Ω.mp hm) (by rw [dinf_self'']; omega)

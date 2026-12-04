@@ -106,7 +106,7 @@ private theorem landauLocalHolderNorm_le_of_select {ι κ : Type} [Finite ι] [F
         mul_le_mul_of_nonneg_left (hTotal y) (Real.rpow_nonneg ha.le _)
       _ = _ := by rw [← mul_assoc, ← Real.rpow_add ha, neg_add_cancel, Real.rpow_zero, one_mul]
 
-private theorem retained_landau_value_bound_of_local {ι : Type} [Finite ι]
+theorem retained_landau_value_bound_of_local {ι : Type} [Finite ι]
     (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y)
     (β σ : ℝ) (f : ι → Scalars) {M : ℝ} (hM : landauLocalHolderNorm V w β σ f ≤ M) :
     RetainedWeightedValueBound w σ f M := by

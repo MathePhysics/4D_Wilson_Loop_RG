@@ -360,28 +360,27 @@ theorem retained_layerConstraintIdentityAt_of_chart (S : SeqDom) (G : GaugeGroup
     (fun j hj => le_trans (by omega) (hSize j hj)) hAdm hAx hDomain
     (layerNormalizedField_of_chart S G U₀ A c basePoint hSize hBase hChart)
 
-set_option maxHeartbeats 850000 in
--- Identify the chart support with the already checked averaging box of each layer bond.
-/-- Fine regularity and the weighted value bound put every actual layer bond in the
-local chart of the constraint identity. The chart radius is uniform in the sequence. -/
-theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- Fine plaquettes on a row's two endpoint blocks suffice for its constraint chart. -/
+theorem retained_layerConstraintChart_of_row_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
       (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       2 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
       LatticeKappa.IsGField G U₀ →
-      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
       0 ≤ t → (S.L : ℝ) * t ≤ δ →
       ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
-      ∀ c : LBond S, ∃ basePoint : Fin 4 → ℤ,
+      ∀ c : LBond S,
+      (∀ μ ν x, μ ≠ ν →
+        PlaqIn ((S.ef ⁻¹' S.Ω (c.scale - 1)) ∩ Xc S c.scale (initialFine S c) c.val.2.2) μ ν x →
+        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k (c.scale - 1)) ^ 2) →
+      ∃ basePoint : Fin 4 → ℤ,
         baseOf (hS S) S.mT S.k basePoint c.scale c.scale = crd S c.scale c.val.2.1 ∧
         AdmissibleChartLevels G S U₀ (aC S • A) c.scale c.val.2.2 basePoint
           ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) := by
   obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_quantitative_chart G hGc h hh
   refine ⟨δ, hδ, ?_⟩
-  intro S hEq hSize hRM U₀ α t hα hαδ hU hP ht htδ A hA c
+  intro S hEq hSize hRM U₀ α t hα hαδ hU ht htδ A hA c hP
   let n := c.scale
   let d := c.val.2.2
   let basePoint := c0Of S (initialFine_inLat S c)
@@ -401,6 +400,11 @@ theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (h
   have hΩ (x : Fin 4 → ℤ) (hx : Rg (hS S) n d 0 x) :
       img (hS S) (base 0) 0 x ∈ S.ef ⁻¹' S.Ω (n - 1) :=
     (S.toDomSeq.mem_iff _ _).2 (by have := hReg x hx; omega)
+  have hInside (x : Fin 4 → ℤ) (hx : Rg (hS S) n d 0 x) :
+      img (hS S) (base 0) 0 x ∈ (S.ef ⁻¹' S.Ω (n - 1)) ∩ Xc S n y₀ d := by
+    refine ⟨hΩ x hx, ?_⟩
+    rw [hBase₀, SFBounds.img_zero]
+    exact region_Xc S (rowIndex_mem S c) x hx
   have hStep (x : Fin 4 → ℤ) (μ : Fin 4) :
       img (hS S) (base 0) 0 (x + Pi.single μ 1) =
         img (hS S) (base 0) 0 x + unit _ μ := by
@@ -427,15 +431,16 @@ theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (h
     · subst ν
       rw [plaq_self, Units.val_one, sub_self, hs_zero']
       positivity
-    have hPlaq : PlaqIn (S.ef ⁻¹' S.Ω (n - 1)) μ ν (img (hS S) (base 0) 0 x) := by
-      refine ⟨hΩ x hx, ?_, ?_, ?_⟩
-      · rw [← hStep]; exact hΩ _ hxμ
-      · rw [← hStep]; exact hΩ _ hxν
-      · rw [← hStep, ← hStep]; exact hΩ _ hxμν
+    have hPlaq : PlaqIn ((S.ef ⁻¹' S.Ω (n - 1)) ∩ Xc S n y₀ d) μ ν
+        (img (hS S) (base 0) 0 x) := by
+      refine ⟨hInside x hx, ?_, ?_, ?_⟩
+      · rw [← hStep]; exact hInside _ hxμ
+      · rw [← hStep]; exact hInside _ hxν
+      · rw [← hStep, ← hStep]; exact hInside _ hxμν
     have hIdent : a0 S / sp S.L S.k (n - 1) = ((S.L : ℝ) ^ (n - 1))⁻¹ := by
       change eta S.L S.k / ((S.L : ℝ) ^ (n - 1) * eta S.L S.k) = _
       field_simp [(a0_pos S).ne']
-    have hLocal := hP (n - 1) (by omega) μ ν _ heq hPlaq
+    have hLocal := hP μ ν _ heq hPlaq
     rw [hIdent] at hLocal
     refine hLocal.trans ((mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hScale 2) hα).trans ?_)
     have hPowEq : (((S.L : ℝ) ^ 2)⁻¹) ^ n = (((S.L : ℝ) ^ n)⁻¹) ^ 2 := by
@@ -469,6 +474,30 @@ theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (h
     (by positivity) hαδ (by positivity) htδ hPlaquettes (aC S • A)
     (fun ρ x hx => (hMove ρ x hx).le)
   exact ⟨basePoint, hBase, hLevels⟩
+
+/-- Fine regularity puts every layer bond in the chart of the constraint identity. -/
+theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      LatticeKappa.IsGField G U₀ →
+      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+      0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      ∀ c : LBond S, ∃ basePoint : Fin 4 → ℤ,
+        baseOf (hS S) S.mT S.k basePoint c.scale c.scale = crd S c.scale c.val.2.1 ∧
+        AdmissibleChartLevels G S U₀ (aC S • A) c.scale c.val.2.2 basePoint
+          ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) := by
+  obtain ⟨δ, hδ, hRow⟩ := retained_layerConstraintChart_of_row_plaquettes G hGc h hh
+  refine ⟨δ, hδ, ?_⟩
+  intro S hS' hSize hRM U₀ α t hα hSmall hU hP ht htδ A hA c
+  refine hRow S hS' hSize hRM U₀ α t hα hSmall hU ht htδ A hA c ?_
+  intro μ ν x hμν hx
+  exact hP (c.scale - 1) ((Nat.sub_le _ _).trans c.property.1) μ ν x hμν
+    ⟨hx.1.1, hx.2.1.1, hx.2.2.1.1, hx.2.2.2.1⟩
 
 /-- The local chart, with a size condition on all levels. -/
 theorem retained_layerConstraintChart_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)

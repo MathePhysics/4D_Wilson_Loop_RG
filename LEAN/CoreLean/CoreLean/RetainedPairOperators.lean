@@ -71,8 +71,27 @@ private theorem retainedPair_probe_mono {V : Config N (SequenceAverages.N0 S)} {
     gcongr
   · rfl
 
+private theorem retainedPair_block_budget {CT CS C Bg γb α γ : ℝ}
+    (hCT : 0 ≤ CT) (hCS : 0 ≤ CS) (hC : 0 ≤ C) (hBg : 0 ≤ Bg) (hγb : 0 < γb)
+    (hα : α ≤ γb / (8 * (CT + 2 * CS * C * Bg + 1)))
+    (hγ : γ ≤ γb / (8 * (CT + 2 * CS * C * Bg + 1))) :
+    CT * α + CS * (2 * C * Bg * γ) ≤ γb / 4 := by
+  let A := 2 * CS * C * Bg
+  let Q := CT + A + 1
+  let t := γb / (8 * Q)
+  have hA : 0 ≤ A := by dsimp only [A]; positivity
+  have hQ : 0 < Q := by dsimp only [Q]; linarith only [hCT, hA]
+  have ht : 0 ≤ t := div_nonneg hγb.le (by positivity)
+  have hJ : CS * (2 * C * Bg * γ) ≤ A * t := calc
+    _ = A * γ := by dsimp only [A]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left hγ hA
+  calc
+    _ ≤ (CT + A) * t := (add_le_add (mul_le_mul_of_nonneg_left hα hCT) hJ).trans_eq (add_mul CT A t).symm
+    _ ≤ Q * t := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) ht
+    _ = γb / 8 := by dsimp only [t]; field_simp [hQ.ne']
+    _ ≤ γb / 4 := by linarith only [hγb]
+
 set_option maxRecDepth 6000 in
-set_option maxHeartbeats 7500000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Proposition on the operators at a pair, with one set of bounds for
 all sequences of the fixed lattice ratio and the two gauge regimes. -/
@@ -435,20 +454,10 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       have hs := (le_div_iff₀ (show 0 < 2 * (sc.C1 + 1) by positivity)).mp
         (hγcap.trans (min_le_left _ _))
       nlinarith only [hs, hγ]
-    let Ccap := CT₀ + 2 * CS * sc.C1 * Bg
-    let t := γb / (8 * (Ccap + 1))
-    have ht : 0 ≤ t := by dsimp only [t, Ccap]; positivity
-    have hCcap : 0 < Ccap + 1 := by dsimp only [Ccap]; positivity
     have hBlockSmall : CT₀ * α + retainedPairSchurConstant S N r CQ * (2 * scS.C1 * Bg * γ) ≤ γb / 4 := by
       rw [hCSS, hC1S]
-      have hA := mul_le_mul_of_nonneg_left (show α ≤ t from hαcap.trans (min_le_right _ _)) hCT₀
-      have hJ := mul_le_mul_of_nonneg_left (show γ ≤ t from hγcap.trans (min_le_right _ _))
-        (show 0 ≤ 2 * CS * sc.C1 * Bg by positivity)
-      calc
-        _ ≤ Ccap * t := by dsimp only [Ccap]; nlinarith only [hA, hJ]
-        _ ≤ (Ccap + 1) * t := mul_le_mul_of_nonneg_right (by linarith) ht
-        _ = γb / 8 := by dsimp only [t]; field_simp [hCcap.ne']
-        _ ≤ _ := by linarith only [hγb]
+      exact retainedPair_block_budget hCT₀ hCS hC1 hBg hγb
+        (hαcap.trans (min_le_right _ _)) (hγcap.trans (min_le_right _ _))
     have hAvg₁ : RetainedAverageWeighted S hG W r CQ := by
       have h := hAvgZ 1 h1
       rw [hV1] at h
@@ -457,13 +466,15 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       rw [hV1] at hProbe
       exact hProbe
     have hResult : RetainedPairOperatorsAt hG ΩD U X J r Bg θ scS.Bb κ γb CT₀ α γ :=
-      retained_pair_operators_of_bounds hG ΩD U X J hr hBg hθ hκ hγb hγb₁ hCQn
-        hCK hCP hCT hγ hRM hSepθ hJsize hθS hSmallγ hBlockSmall hProp1.invertible hProp1.analytic
-        hAn1 hAvg₁ hProbe₁ hRef' hFirst
+      retained_pair_operators_of_bounds hG ΩD U X J
+        (δ₀ := r) (Bg := Bg) (θ := θ) (κ := κ) (γb := γb) (CT₀ := CT₀)
+        (α₁ := α) (γ := γ) (CQ := CQ) (CK := CK) (CP := CP) (CT := CT)
+        hr hBg hθ hκ hγb hγb₁ hCQn hCK hCP hCT hγ hRM hSepθ hJsize hθS hSmallγ hBlockSmall
+        hProp1.invertible hProp1.analytic hAn1 hAvg₁ hProbe₁ hRef' hFirst
         (retained_pair_green_field_norm hG hGlobal1) hProjection.value hProjection.response
     change RetainedPairOperatorsAt hG ΩD U X J r (retainedGlobalBoundConstant S r B₀) θ sc.Bb κ γb CT₀ α γ
-    rw [hBgS]
-    simpa only [hBbS] using hResult
+    rw [hBgS, ← hBbS]
+    exact hResult
 
 /-- The uniform pair-operator proposition for a fixed lattice ratio,
 without a choice of sequence among its hypotheses. -/

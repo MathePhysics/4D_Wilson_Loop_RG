@@ -12,7 +12,9 @@ noncomputable section
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-private theorem two_error_preimage {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V]
+/-- A small first error and a nilpotent second error give an inverse
+estimate in a positive, subadditive data norm. -/
+theorem two_error_preimage {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V]
     [Module 𝕜 V] [FiniteDimensional 𝕜 V] (n : V → ℝ)
     (hn : ∀ v, 0 ≤ n v) (hz : ∀ v, n v = 0 → v = 0)
     (hnadd : ∀ v w, n (v + w) ≤ n v + n w) (hnneg : ∀ v, n (-v) = n v)
@@ -61,6 +63,32 @@ private theorem two_error_preimage {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V
     rw [hzξ] at h
     exact (hP z).trans (by linarith only [h])
 
+/-- The preimages of the finite-dimensional test map form a linear inverse. -/
+theorem two_error_inverse {𝕜 V : Type*} [Field 𝕜] [AddCommGroup V]
+    [Module 𝕜 V] [FiniteDimensional 𝕜 V] (n : V → ℝ)
+    (hn : ∀ v, 0 ≤ n v) (hz : ∀ v, n v = 0 → v = 0)
+    (hnadd : ∀ v w, n (v + w) ≤ n v + n w) (hnneg : ∀ v, n (-v) = n v)
+    (M E₀ E₁ : Module.End 𝕜 V) (hM : ∀ v, M v = v + E₀ v + E₁ v)
+    (hE₁ : ∀ v, E₁ (E₁ v) = 0)
+    {C₀ C₁ : ℝ} (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
+    (hb₀ : ∀ v, n (E₀ v) ≤ C₀ * n v) (hb₁ : ∀ v, n (E₁ v) ≤ C₁ * n v)
+    (hsmall : C₀ * (1 + C₁) ≤ 1 / 2) :
+    ∃ T : Module.End 𝕜 V, (∀ ξ, M (T ξ) = ξ) ∧ (∀ ν, T (M ν) = ν) ∧
+      ∀ ξ, n (T ξ) ≤ 2 * (1 + C₁) * n ξ := by
+  classical
+  have hPre (ξ : V) : ∃ ν, M ν = ξ ∧ n ν ≤ 2 * (1 + C₁) * n ξ := by
+    obtain ⟨ν, hν, hnν⟩ := two_error_preimage n hn hz hnadd hnneg E₀ E₁ hE₁ hC₀ hC₁ hb₀ hb₁ hsmall ξ
+    exact ⟨ν, (hM ν).trans hν, hnν⟩
+  have hsurj : Function.Surjective M := fun ξ => (hPre ξ).imp fun _ h => h.1
+  have hinj : Function.Injective M := LinearMap.injective_iff_surjective.mpr hsurj
+  let e := LinearEquiv.ofBijective M ⟨hinj, hsurj⟩
+  have hApp (ν) : e ν = M ν := rfl
+  refine ⟨e.symm.toLinearMap, fun ξ => e.apply_symm_apply ξ, fun ξ => e.symm_apply_apply ξ, ?_⟩
+  intro ξ
+  obtain ⟨ν, hν, hnν⟩ := hPre ξ
+  have h : e.symm ξ = ν := e.injective ((e.apply_symm_apply ξ).trans ((hApp ν).trans hν).symm)
+  simpa only [LinearEquiv.coe_coe, h] using hnν
+
 /-- The physical weighted sum norm of layer data. -/
 def currentDataNorm {S : SeqDom} (ν : LBond S → Mat) : ℝ :=
   ∑ c, c.ac * ‖ν c‖
@@ -88,19 +116,28 @@ private theorem currentDataNorm_neg {S : SeqDom} (ν : LBond S → Mat) :
     currentDataNorm (-ν) = currentDataNorm ν := by
   simp [currentDataNorm]
 
-private theorem currentDataNorm_le_of_column {S : SeqDom}
-    (E : LBond S → LBond S → Mat →ₗ[ℂ] Mat) {C : ℝ}
-    (hcol : ∀ c Z, ∑ b, b.ac * ‖E b c Z‖ ≤ C * (c.ac * ‖Z‖)) (ν : LBond S → Mat) :
-    currentDataNorm (fun b => ∑ c, E b c (ν c)) ≤ C * currentDataNorm ν := by
+/-- A column estimate controls the weighted sum of the output norms. -/
+theorem currentDataWeightedNorm_le_of_column {S : SeqDom}
+    (w : LBond S → ℝ) (hw : ∀ b, 0 ≤ w b)
+    (E : LBond S → LBond S → Mat → Mat) {C : ℝ}
+    (hcol : ∀ c Z, ∑ b, w b * ‖E b c Z‖ ≤ C * (w c * ‖Z‖)) (ν : LBond S → Mat) :
+    (∑ b, w b * ‖∑ c, E b c (ν c)‖) ≤ C * ∑ c, w c * ‖ν c‖ := by
   calc
-    _ ≤ ∑ b, ∑ c, b.ac * ‖E b c (ν c)‖ := by
+    _ ≤ ∑ b, ∑ c, w b * ‖E b c (ν c)‖ := by
       apply Finset.sum_le_sum
       intro b _
       rw [← Finset.mul_sum]
-      exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) b.ac_pos.le
-    _ = ∑ c, ∑ b, b.ac * ‖E b c (ν c)‖ := Finset.sum_comm
-    _ ≤ ∑ c, C * (c.ac * ‖ν c‖) := Finset.sum_le_sum fun c _ => hcol c (ν c)
-    _ = C * currentDataNorm ν := by rw [currentDataNorm, Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) (hw b)
+    _ = ∑ c, ∑ b, w b * ‖E b c (ν c)‖ := Finset.sum_comm
+    _ ≤ ∑ c, C * (w c * ‖ν c‖) := Finset.sum_le_sum fun c _ => hcol c (ν c)
+    _ = _ := by rw [Finset.mul_sum]
+
+private theorem currentDataNorm_le_of_column {S : SeqDom}
+    (E : LBond S → LBond S → Mat →ₗ[ℂ] Mat) {C : ℝ}
+    (hcol : ∀ c Z, ∑ b, b.ac * ‖E b c Z‖ ≤ C * (c.ac * ‖Z‖)) (ν : LBond S → Mat) :
+    currentDataNorm (fun b => ∑ c, E b c (ν c)) ≤ C * currentDataNorm ν :=
+  currentDataWeightedNorm_le_of_column (fun b => b.ac) (fun b => b.ac_pos.le)
+    (fun b c Z => E b c Z) hcol ν
 
 open scoped Classical in
 private theorem currentData_column_bound {S : SeqDom} (E : LBond S → LBond S → Mat →ₗ[ℂ] Mat)

@@ -15,7 +15,7 @@ namespace CoreLean.RetainedAxialRepresentative
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages
   LatticePaths LatticeKappa RelativeAverage RegularAverages BlockPaths
   RetainedGauge RetainedInteriorParentChain RetainedChainTransport
-  RetainedCloseTransports RetainedInteriorAveragesStep SFAnalytic
+  RetainedCloseTransports RetainedInteriorAveragesStep SFAnalytic AxialReference
 
 variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -77,6 +77,65 @@ def AxialRepresentativeAnalyticDomain (S : SeqDom) (t : TransportRule) (U : Cfg[
       (∀ i, ‖((holG V z (hS S) q (enumG (hS S) q i) *
         (holG V z (hS S) q (firstG (hS S) q))⁻¹ : GLN) : Mat) - 1‖ < 1) ∧
       ‖expsG V z (hS S) q‖ < 1 / 512)
+
+/-- The open averaging and transport charts give the analytic domain of the
+axial normalisation on the determining chains. -/
+theorem axialRepresentativeAnalyticDomain_of_block_charts (S : SeqDom) (U : Cfg[S])
+    (hAverage : ∀ p j, j < p.val.1 → BlockAveragingChart S p j (averaged S U j))
+    (hTransport : ∀ p j, j < p.val.1 → BlockTransportChart S .mean p j (averaged S U j)) :
+    AxialRepresentativeAnalyticDomain S .mean U := by
+  intro p j hj x hx
+  have hAverageAt : ∀ l ≤ p.val.1, ∀ μ (y : Level[S,l]), levelPoint S l y ∈ S.Δy p.val →
+      levelPoint S l (y + unit _ μ) ∈ S.Δy p.val → AverageAnalyticDomain S U l μ y := by
+    intro l
+    induction l with
+    | zero => intros; trivial
+    | succ l ih =>
+      intro hl μ y hy hy'
+      have hp := Nat.lt_of_succ_le hl
+      have hk := hp.trans_le p.property.1
+      have hSize : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k l :=
+        (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans (level_size S hk)
+      let z := embedSite[S] l y
+      have hMem (w : Level[S,l]) (hw : Bm z (hS S) w ∨ Bp z (hS S) μ w) :
+          levelPoint S l w ∈ S.Δy p.val := by
+        rcases hw with hm | hp'
+        · exact bm_mem_determining_block S p hp y hy w hm
+        · exact bm_mem_determining_block S p hp (y + unit _ μ) hy' w (bp_is_next_bm S hk hSize y μ w hp')
+      exact ⟨hAverage p l hp μ y hy hy',
+        fun ν w hw => ih hp.le ν w (hMem w hw.1) (hMem _ hw.2)⟩
+  let y := parent S j x
+  have hy := parent_mem_determining_block S p hj x hx
+  have hsize : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j :=
+    (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans (level_size S (hj.trans_le p.property.1))
+  have hBm (z : Level[S,j]) (hz : z ∈ block (embedSite[S] j y) (hS S)) :
+      Bm (embedSite[S] j y) (hS S) z := by
+    obtain ⟨w, hw, rfl⟩ := hz
+    exact bm_ofs hsize hw
+  refine ⟨fun ν z hz hz' => hAverageAt j hj.le ν z
+    (bm_mem_determining_block S p hj y hy z (hBm _ hz))
+    (bm_mem_determining_block S p hj y hy _ (hBm _ hz')), ?_⟩
+  intro _
+  have h := (BlockTransportChart.toOpenChart S .mean p j (averaged S U j) (hTransport p j hj)) y hy
+  exact ⟨h.1 (parentCoordinate S j x), h.2 (parentCoordinate S j x)⟩
+
+/-- The same analytic domain is available after a unitary change of gauge
+of the fields on the determining blocks. -/
+theorem axialRepresentativeAnalyticDomain_gauge_of_block_charts (S : SeqDom) (U : Cfg[S])
+    (G : GaugeGroup N) (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier)
+    (hAverage : ∀ p j, j < p.val.1 → BlockAveragingChart S p j (averaged S U j))
+    (hTransport : ∀ p j, j < p.val.1 → BlockTransportChart S .mean p j (averaged S U j)) :
+    AxialRepresentativeAnalyticDomain S .mean (U.gauge u) := by
+  have hAvg (p : BPt S) (j : ℕ) (hj : j < p.val.1) :
+      averaged S (U.gauge u) j = (averaged S U j).gauge (u ∘ liftSite[S] j) :=
+    SFCov.Mpow_gauge _ _ _ U u j (hj.trans_le p.property.1).le
+  apply axialRepresentativeAnalyticDomain_of_block_charts
+  · intro p j hj μ y hy hy'
+    rw [hAvg p j hj]
+    exact (loopsGood_gauge (fun x => G.unitary _ (hu (liftSite[S] j x)))).2 (hAverage p j hj μ y hy hy')
+  · intro p j hj y hy
+    rw [hAvg p j hj]
+    exact (goodAt_gauge (fun x => G.unitary _ (hu (liftSite[S] j x)))).2 (hTransport p j hj y hy)
 
 universe u
 
@@ -245,6 +304,30 @@ private theorem block_gauge_on_child {G : GaugeGroup N} (S : SeqDom) (t : Transp
   rw [hAvg, blockTransport_unitary_covariant t (averaged S U j) g z (hS S) x
     (G.unitary _ (hu _)) hD]
   rfl
+
+/-- A real gauge transformation preserves the admissible mean-transport
+data on the determining chains. -/
+theorem AxialTransportData.gauge {G : GaugeGroup N} {S : SeqDom} {t : TransportRule}
+    {U : Cfg[S]} (hU : AxialTransportData G S t U) (u : Fine[S] → GLN)
+    (hu : ∀ x, u x ∈ G.carrier) : AxialTransportData G S t (U.gauge u) := by
+  constructor
+  · intro p j hj x hx
+    let y := parent S j x
+    let q := parentCoordinate S j x
+    have hy := parent_mem_determining_block S p hj x hx
+    change blockTransport t (averaged S (U.gauge u) j) (embedSite[S] j y) (hS S) q ∈ G.carrier
+    rw [block_gauge_on_child S t U hU u hu p hj y hy q]
+    exact G.carrier.mul_mem (G.carrier.mul_mem (hu _) (hU.real p j hj x hx))
+      (G.carrier.inv_mem (hu _))
+  · intro p j hj x hx ht i
+    have hAvg : averaged S (U.gauge u) j = (averaged S U j).gauge (u ∘ liftSite[S] j) :=
+      SFCov.Mpow_gauge _ _ _ U u j (hj.trans_le p.property.1).le
+    rw [hAvg, expsG_gauge]
+    change ‖Ad (u (liftSite[S] j (embedSite[S] j (parent S j x))))
+      (expsG (averaged S U j) (embedSite[S] j (parent S j x)) (hS S)
+        (parentCoordinate S j x) i)‖ ≤ 1 / 512
+    rw [GaugeGroup.opNorm_Ad (hu _)]
+    exact hU.mean p j hj x hx ht i
 
 private theorem axial_representative_is_axial {G : GaugeGroup N} (S : SeqDom) (t : TransportRule)
     (U₀ U : Cfg[S]) (h₀ : AxialTransportData G S t U₀) (h : AxialTransportData G S t U) :

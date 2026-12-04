@@ -19,7 +19,30 @@ local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
 set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2300000 in
+/-- A corrected Green response is controlled by the uncorrected response
+to the same source. The statement uses the response norm directly. -/
+theorem retained_pair_green_response_of_contraction (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
+    (hBase : RetainedPropagatorInvertible hG ΩD V) (C : Module.End ℂ Forms)
+    {K γ : ℝ} (hK : 0 ≤ K) (hγ : 0 ≤ γ) (hSmall : K * γ ≤ 1 / 2)
+    (w : Bp S → ℝ) (hw : ∀ y, 0 < w y) :
+    let D := S.ef ⁻¹' ΩD
+    let P := piF1 hG D
+    let T := DeltaAD S hG (fun _ => True) logM V 1 D (aC_ne S)
+    let F := GsD S hG (fun _ => True) logM V 1 D (aC_ne S)
+    let H := cinv P (T - C)
+    (∀ A : Forms, P A = A →
+      landauFieldNorm V w (F (C A)) ≤ K * γ * landauFieldNorm V w A) →
+    IsUnit (ckern P (T - C)) ∧ ∀ A : Forms,
+      landauFieldNorm V w (H A) ≤ 2 * landauFieldNorm V w (F A) ∧
+      landauFieldNorm V w (H A - F A) ≤ 2 * (K * γ) * landauFieldNorm V w (F A) := by
+  intro D P T F H hContract
+  obtain ⟨c, hc, hControl⟩ := landauFieldNorm_controls V w hw
+  exact compressed_inverse_of_size_contraction P T C (piF1_idem hG D) hBase.2.2
+    (landauFieldNorm V w) (landauFieldNorm_nonneg V w (fun p => (hw p).le))
+    (fun A hA => norm_eq_zero.mp (le_antisymm ((hControl A).trans_eq (by rw [hA, mul_zero]))
+      (norm_nonneg _))) (landauFieldNorm_add_le V w (fun p => (hw p).le))
+    (mul_nonneg hK hγ) hSmall hContract
+
 /-- A weighted contraction for a physical correction gives the inverse and
 the estimates of part (i), including the difference from the reference Green. -/
 theorem retained_pair_green_of_contraction (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
@@ -43,13 +66,8 @@ theorem retained_pair_green_of_contraction (hG : G.LieInput) {ΩD : Set Torus} (
   have hAt (w : Bp S → ℝ) (hw : landauWeightOfRate (δ₀ / 8) w) :
       IsUnit (ckern P (T - C)) ∧ ∀ A : Forms,
         landauFieldNorm V w (H A) ≤ 2 * landauFieldNorm V w (F A) ∧
-        landauFieldNorm V w (H A - F A) ≤ 2 * (K * γ) * landauFieldNorm V w (F A) := by
-    obtain ⟨c, hc, hControl⟩ := landauFieldNorm_controls V w hw.1
-    exact compressed_inverse_of_size_contraction P T C (piF1_idem hG D) hT
-      (landauFieldNorm V w) (landauFieldNorm_nonneg V w (fun p => (hw.1 p).le))
-      (fun A hA => norm_eq_zero.mp (le_antisymm ((hControl A).trans_eq (by rw [hA, mul_zero]))
-        (norm_nonneg _))) (landauFieldNorm_add_le V w (fun p => (hw.1 p).le))
-      (mul_nonneg hK hγ) hSmall (hContract w hw)
+        landauFieldNorm V w (H A - F A) ≤ 2 * (K * γ) * landauFieldNorm V w (F A) :=
+    retained_pair_green_response_of_contraction hG V hBase C hK hγ hSmall w hw.1 (hContract w hw)
   have hOne : landauWeightOfRate (S := S) (δ₀ / 8) (fun _ => 1) := by
     refine ⟨fun _ => zero_lt_one, fun y z => ?_⟩
     rw [mul_one]

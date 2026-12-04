@@ -300,11 +300,8 @@ theorem admissibleBlockFieldSize_bounds (S : SeqDom) (p : BPt S) (A : Forms[S])
     exact (le_div_iff₀ ha).1 hSup.2
   · exact mul_le_mul_of_nonneg_left (le_csSup hBound ⟨μ, x, hx, hx', rfl⟩) ha.le
 
-theorem determiningBlock_chart_plaquettes (S : SeqDom) (p : BPt S) (hj : 1 ≤ p.val.1)
-    (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
-    (U₀ : Cfg[S]) {α : ℝ} (hα : 0 ≤ α)
-    (hP : ∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-      hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) :
+/-- The scaled plaquette bound on the fine averaging region of a determining block. -/
+def DeterminingBlockPlaquetteChart (S : SeqDom) (p : BPt S) (U₀ : Cfg[S]) (α : ℝ) : Prop :=
     ∃ c : Fin 4 → ℤ,
       baseOf (hS S) S.mT S.k c p.val.1 p.val.1 = crd S p.val.1 p.val.2 ∧
       let n := p.val.1
@@ -314,7 +311,17 @@ theorem determiningBlock_chart_plaquettes (S : SeqDom) (p : BPt S) (hj : 1 ≤ p
         Rg h n 0 0 (z + Pi.single μ 1) → Rg h n 0 0 (z + Pi.single ν 1) →
         Rg h n 0 0 (z + Pi.single μ 1 + Pi.single ν 1) →
         hs ((plaq U₀ μ ν (img h (b 0) 0 z) : Mat) - 1) ≤
-          ((S.L : ℝ) ^ 2 * α) * ((Lreal[h] ^ 2)⁻¹) ^ n := by
+          ((S.L : ℝ) ^ 2 * α) * ((Lreal[h] ^ 2)⁻¹) ^ n
+
+/-- Only plaquettes in the averaging region's support and preceding layer enter the chart. -/
+theorem determiningBlock_chart_plaquettes_local (S : SeqDom) (p : BPt S) (hj : 1 ≤ p.val.1)
+    (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (U₀ : Cfg[S]) {α : ℝ} (hα : 0 ≤ α) (W : Set Fine[S])
+    (hCover : ∀ x : Fine[S], S.ef x ∈ S.Ω (p.val.1 - 1) →
+      dist (S.ef x) p.val.2 ≤ 2 * sp S.L S.k p.val.1 → x ∈ W)
+    (hP : ∀ μ ν x, μ ≠ ν → PlaqIn (W ∩ (S.ef ⁻¹' S.Ω (p.val.1 - 1))) μ ν x →
+      hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k (p.val.1 - 1)) ^ 2) :
+    DeterminingBlockPlaquetteChart S p U₀ α := by
   let n := p.val.1
   let h := hS S
   obtain ⟨y, hy⟩ :
@@ -341,16 +348,34 @@ theorem determiningBlock_chart_plaquettes (S : SeqDom) (p : BPt S) (hj : 1 ≤ p
     · subst ν
       rw [plaq_self, Units.val_one, sub_self, hs_zero']
       positivity
-    have hOn (w : Fin 4 → ℤ) (hw : Rg h n 0 0 w) : S.ef (img h (b 0) 0 w) ∈ S.Ω (n - 1) := by
-      have hScale : n ≤ S.toDomSeq.sc (img h (b 0) 0 w) + 1 := by
+    have hOn (w : Fin 4 → ℤ) (hw : Rg h n 0 0 w) :
+        img h (b 0) 0 w ∈ W ∩ (S.ef ⁻¹' S.Ω (n - 1)) := by
+      let x := img h (b 0) 0 w
+      have hScale : n ≤ S.toDomSeq.sc x + 1 := by
+        dsimp only [x]
         rw [hBase, SFBounds.img_zero]
         exact region_scale_gen hRM hyΩ w hw
-      exact S.mem_toDomSeq_Ω.1 (((S.toDomSeq).mem_iff _ _).2 (by omega))
+      have hxΩ : S.ef x ∈ S.Ω (n - 1) :=
+        S.mem_toDomSeq_Ω.1 (((S.toDomSeq).mem_iff x (n - 1)).2 (by omega))
+      have hDistance : Blocks.dinf x y ≤ 2 * S.L ^ n := by
+        dsimp only [x]
+        rw [hBase, SFBounds.img_zero]
+        exact region_dinf_le_two_scale S y w hw
+      have hDistReal : (Blocks.dinf x y : ℝ) ≤ 2 * (S.L : ℝ) ^ n := by
+        exact_mod_cast hDistance
+      have hDist : dist (S.ef x) p.val.2 ≤ 2 * sp S.L S.k n := by
+        rw [← hy, dist_eq_norm]
+        change ‖Lattices.emb S.L S.k S.mT x - Lattices.emb S.L S.k S.mT y‖ ≤ _
+        rw [norm_emb_sub S.Lpos (N0_eq S) x y]
+        change (Blocks.dinf x y : ℝ) * a0 S ≤ 2 * ((S.L : ℝ) ^ n * a0 S)
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_right hDistReal (a0_pos S).le
+      exact ⟨hCover x hxΩ hDist, hxΩ⟩
     have hNext (w : Fin 4 → ℤ) (i : Fin 4) : img h (b 0) 0 (w + Pi.single i 1) =
         img h (b 0) 0 w + unit _ i := by
       simpa only [pow_zero, one_smul] using (img_unit (b 0) (x := w) (k := 0)
         (by intro i; simp) i).symm
-    have hPla : PlaqIn (S.ef ⁻¹' S.Ω (n - 1)) μ ν (img h (b 0) 0 z) := by
+    have hPla : PlaqIn (W ∩ (S.ef ⁻¹' S.Ω (n - 1))) μ ν (img h (b 0) 0 z) := by
       refine ⟨hOn z hz, ?_, ?_, ?_⟩
       · rw [← hNext]; exact hOn _ hzμ
       · rw [← hNext]; exact hOn _ hzν
@@ -364,9 +389,21 @@ theorem determiningBlock_chart_plaquettes (S : SeqDom) (p : BPt S) (hj : 1 ≤ p
       rw [← pow_succ, Nat.sub_add_cancel hj]
     have hEven : (((S.L : ℝ) ^ 2)⁻¹) ^ n = (((S.L : ℝ) ^ n)⁻¹) ^ 2 := by
       rw [inv_pow, inv_pow, ← pow_mul, ← pow_mul, Nat.mul_comm 2 n]
-    refine (hP (n - 1) (by have := p.property.1; omega) _ _ _ hDiag hPla).trans_eq ?_
+    refine (hP _ _ _ hDiag hPla).trans_eq ?_
     rw [hRatio, hCast, hEven, hPow]
     field_simp [hLpos.ne']
+
+theorem determiningBlock_chart_plaquettes (S : SeqDom) (p : BPt S) (hj : 1 ≤ p.val.1)
+    (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (U₀ : Cfg[S]) {α : ℝ} (hα : 0 ≤ α)
+    (hP : ∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+      hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) :
+    DeterminingBlockPlaquetteChart S p U₀ α := by
+  apply determiningBlock_chart_plaquettes_local S p hj hRM U₀ hα Set.univ
+    (fun _ _ _ => Set.mem_univ _)
+  intro μ ν x hμν hx
+  have hScale := p.property.1
+  exact hP (p.val.1 - 1) (by omega) μ ν x hμν ⟨hx.1.2, hx.2.1.2, hx.2.2.1.2, hx.2.2.2.2⟩
 
 def determiningBlockForm (S : SeqDom) (p : BPt S) (A : Forms[S]) : Forms[S] := by
   classical

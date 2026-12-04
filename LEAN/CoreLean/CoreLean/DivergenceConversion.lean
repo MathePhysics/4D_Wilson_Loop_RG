@@ -45,7 +45,7 @@ structure DivSize (U : Config N n) (K : Fin 4 → Fin 4 → Site n → Mat) (ψ 
 
 /-- `a_{j(y)}²(‖f‖_{∞,Δ̃(y)} + [f]_{β;y}) ≤ c`, the seminorm with the transports of `V`. -/
 def LocalHolder (V : Config N n) (y : Site n) {ι : Type*} (f : ι → Site n → Mat) (β c : ℝ) : Prop :=
-  ∃ M₁ M₂ : ℝ, (S.L : ℝ) ^ (2 * S.sc y) * (M₁ + M₂) ≤ c ∧
+  ∃ M₁ M₂ : ℝ, 0 ≤ M₁ ∧ 0 ≤ M₂ ∧ (S.L : ℝ) ^ (2 * S.sc y) * (M₁ + M₂) ≤ c ∧
     (∀ x, Blocks.dinf x y < S.L ^ S.sc y → ∀ i, ‖f i x‖ ≤ M₁) ∧
     (∀ x x' γ', Blocks.dinf x y < S.L ^ S.sc y → Blocks.dinf x' y < S.L ^ S.sc y →
       IsShortest x x' γ' → 0 < Blocks.d1 x x' → Blocks.d1 x x' ≤ S.L ^ S.sc y →
@@ -112,7 +112,8 @@ theorem local_holder (hRM : (S.L : ℝ) ≤ S.RM) (A' : Form1 N n) (U : Config N
   have hM1 : ∀ x, Blocks.dinf x y < S.L ^ j → ∀ i, ‖f i x‖ ≤ S.L ^ 2 * γ / a ^ 2 := by
     intro x hx i
     exact (hsup (j - 1) (by omega) x (hcube x hx) i).trans hprev
-  refine ⟨S.L ^ 2 * γ / a ^ 2, (2 * S.L ^ 3 + 12 * S.L ^ 3 * α₁) * γ / a ^ 2, ?_, hM1, ?_⟩
+  refine ⟨S.L ^ 2 * γ / a ^ 2, (2 * S.L ^ 3 + 12 * S.L ^ 3 * α₁) * γ / a ^ 2,
+    by positivity, by positivity, ?_, hM1, ?_⟩
   · -- `L² + 2L³ + 12L³α₁ ≤ 4L³`
     rw [ea2]
     have e : a ^ 2 * (S.L ^ 2 * γ / a ^ 2 + (2 * S.L ^ 3 + 12 * S.L ^ 3 * α₁) * γ / a ^ 2) =

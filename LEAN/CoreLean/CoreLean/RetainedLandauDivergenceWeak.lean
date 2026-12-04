@@ -30,7 +30,7 @@ set_option maxHeartbeats 7000000 in
 /-- The actual two weak sources of the supported Landau vertex satisfy
 the local orders needed for the scalar response. Only the order-minus-four
 source is compressed, since the Green inverse already uses that compression. -/
-theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInput)
+theorem retained_landau_weak_sources_weighted_positive {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} {U V : Config N (SequenceAverages.N0 S)}
     {r β₀ ε β B₀ Bβ B'₀ B'β c γ : ℝ} (hr : 0 < r) (hγ : 0 ≤ γ)
     (hProp : PhysicalPropagatorBounds hG ΩD U V r β₀ ε B₀ Bβ B'₀ B'β)
@@ -43,7 +43,7 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
     (hV : ∀ μ x, V μ x ∈ G.complexified)
     (hQ : ∀ f : Scalars, piF0 hG (S.ef ⁻¹' ΩD) f = f →
       piB S hG (S.ef ⁻¹' ΩD) (Qpseq S (fun _ => True) logM V f) = Qpseq S (fun _ => True) logM V f)
-    (hPlaq : ∀ j ≤ S.k, PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
+    (hPlaq : ∀ j, 0 < j → j ≤ S.k → PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
     (A : Forms) (hA : ∀ μ x, A μ x ∈ G.lieC)
     (K : TwoForms) (ψ : Scalars) (p : Forms)
     (hKLie : ∀ μ ν x, K μ ν x ∈ G.lieC) (hψLie : ∀ x, ψ x ∈ G.lieC)
@@ -80,11 +80,11 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
     exact ((mul_nonneg (mul_nonneg (hw.1 _).le
       (Real.rpow_nonneg (vectorBlockSpacing_pos S 0).le _)) (norm_nonneg _)).trans h).trans
         (le_max_left _ _)
-  have hPower : (4 : ℝ) * (S.L : ℝ)^2 ≤ (S.L : ℝ)^10 := by
+  have hPower : (8 : ℝ) * (S.L : ℝ)^2 ≤ (S.L : ℝ)^10 := by
     rw [show 10 = 8 + 2 by norm_num, pow_add]
     have h2 : (S.L : ℝ)^2 ≤ (S.L : ℝ)^8 := pow_le_pow_right₀ hL (by norm_num)
     exact mul_le_mul_of_nonneg_right (by nlinarith only [h2, hL3, sq_nonneg ((S.L : ℝ) - 3)]) (sq_nonneg _)
-  have hEL2 : 4 * (S.L : ℝ)^2 ≤ EL :=
+  have hEL2 : 8 * (S.L : ℝ)^2 ≤ EL :=
     hPower.trans (le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity)))
   have hE : 2 * (S.L : ℝ)^2 * Real.exp (6 * ρ) ≤ EL := by
     dsimp only [EL]
@@ -93,7 +93,7 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
       dsimp only [ρ]
       linarith only [hr, mul_le_mul_of_nonneg_left hm hr.le]
     exact mul_le_mul ((by linarith only [sq_nonneg (S.L : ℝ)] :
-      2 * (S.L : ℝ)^2 ≤ 4 * (S.L : ℝ)^2).trans hPower)
+      2 * (S.L : ℝ)^2 ≤ 8 * (S.L : ℝ)^2).trans hPower)
       (Real.exp_le_exp.mpr hRate) (Real.exp_pos _).le (by positivity)
   have hTransfer (k : ℕ) (hk : k ≤ 2) (x z : Fine) (hz : Blocks.d1 x z ≤ 2)
       {u m : ℝ} (hu : 0 ≤ u)
@@ -144,7 +144,7 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
       _ = (S.L : ℝ)^2 * γ * spacing[x]⁻¹^2 := by rw [mul_pow]; ring
       _ ≤ _ := by
         have hP : (S.L : ℝ)^2 ≤ EL :=
-          (le_mul_of_one_le_left (sq_nonneg (S.L : ℝ)) (by norm_num : (1 : ℝ) ≤ 4)).trans hEL2
+          (le_mul_of_one_le_left (sq_nonneg (S.L : ℝ)) (by norm_num : (1 : ℝ) ≤ 8)).trans hEL2
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hP hγ) (sq_nonneg _)
   have hTr (i : Fin 4) (x : Fine) (b : Bool) (X : Mat) :
       ‖Ad (V.val ⟨x, i, b⟩) X‖ ≤ 2 * ‖X‖ := by
@@ -269,13 +269,13 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
       (by dsimp only [Λ₁, Λ₀]; rw [pow_one, mul_assoc EL Bg LR])
   have hCurvature (x : Fine) (i j : Fin 4) :
       ‖D1 (aC S) V (D0 (aC S) V lam) i j x‖ ≤ Φ x * Λ₀ x := by
-    refine (retained_landau_vertex_curvature hRM hPlaq hTr' lam x i j).1.trans ?_
+    refine (retained_landau_vertex_curvature_positive hRM hPlaq hTr' lam x i j).1.trans ?_
     exact mul_le_mul (mul_le_mul_of_nonneg_right hEL2 (sq_nonneg _))
       (hlamVal x _ (hPlus₂ x i j)) (norm_nonneg _)
       (mul_nonneg (by linarith only [hEL]) (sq_nonneg _))
   have hTorsion (x : Fine) (i j : Fin 4) (f : Scalars) :
       ‖kappaT (aC S) V i j f x‖ ≤ Φ x * ‖f (x - unit _ i - unit _ j)‖ :=
-    (retained_landau_vertex_curvature hRM hPlaq hTr' f x i j).2.trans
+    (retained_landau_vertex_curvature_positive hRM hPlaq hTr' f x i j).2.trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hEL2 (sq_nonneg _)) (norm_nonneg _))
   have hEnv (x : Fine) (lapSize : ℝ) (hLap : ‖Lap (aC S) V lam x‖ ≤ lapSize) :
       VWHyp (aC S) V A lam K ψ p x (P x) (Kb x) (Kb x) (ΛA x) (Λ₀ x) (Λ₁ x)
@@ -307,6 +307,44 @@ theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInpu
     hγ hN (fun x => ⟨ΛdA x, ‖Lap (aC S) V lam x‖, Φ x, hEnv x _ le_rfl⟩)
     (fun x hx => hEnv x _ (hLap x hx)) (fun x _ => hk₀Lie x)
   simpa only [M, Θ, n, mul_assoc] using h
+
+/-- The weak source estimates under the original whole-sequence plaquette assumption. -/
+theorem retained_landau_weak_sources_weighted {G : GaugeGroup N} (hG : G.LieInput)
+    {ΩD : Set (Tor (ellT S.L S.mT))} {U V : Config N (SequenceAverages.N0 S)}
+    {r β₀ ε β B₀ Bβ B'₀ B'β c γ : ℝ} (hr : 0 < r) (hγ : 0 ≤ γ)
+    (hProp : PhysicalPropagatorBounds hG ΩD U V r β₀ ε B₀ Bβ B'₀ B'β)
+    (hUnit : RetainedPropagatorInvertible hG ΩD V)
+    (hScale : 4 * Real.log S.L ≤ (r / 8) * RM) (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
+    (hB₀ : 0 ≤ B₀) (hc : 0 ≤ c)
+    (hSum : ∀ y : Bp S, (∑ p : Bp S, Real.exp (-((r / 2 - 2 * (r / 8)) * dB S y p))) ≤ c)
+    (w : Bp S → ℝ) (hw : landauWeightOfRate (r / 8) w)
+    (hTrans : ∀ y, VectorBlockTransports S V y 2)
+    (hV : ∀ μ x, V μ x ∈ G.complexified)
+    (hQ : ∀ f : Scalars, piF0 hG (S.ef ⁻¹' ΩD) f = f →
+      piB S hG (S.ef ⁻¹' ΩD) (Qpseq S (fun _ => True) logM V f) = Qpseq S (fun _ => True) logM V f)
+    (hPlaq : ∀ j ≤ S.k, PlaqBound V (S.toDomSeq.Ω j) ((1 / 4 : ℝ) * (a0 S / sp S.L S.k j)^2))
+    (A : Forms) (hA : ∀ μ x, A μ x ∈ G.lieC)
+    (K : TwoForms) (ψ : Scalars) (p : Forms)
+    (hKLie : ∀ μ ν x, K μ ν x ∈ G.lieC) (hψLie : ∀ x, ψ x ∈ G.lieC)
+    (hpLie : ∀ μ x, p μ x ∈ G.lieC)
+    (hK : landauLocalHolderNorm V (fun _ => 1) β (-2) (fun i : Fin 4 × Fin 4 => K i.1 i.2) ≤ γ)
+    (hψ : landauLocalHolderNorm V (fun _ => 1) β (-2) (fun (_ : Unit) => ψ) ≤ γ)
+    (hp : landauValueNorm (fun _ => 1) (-3) p ≤ γ) :
+    let J := landauDivergenceCurrent V K ψ p
+    let d : Data S N := ⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩
+    let lam := dirichletGaugeFunction S hG d A
+    let k₀ := k0V (aC S) V A lam K ψ p
+    let k₁ := kV (aC S) V A lam K ψ p
+    let EL := (S.L : ℝ)^10 * Real.exp (r * (S.L : ℝ)^4)
+    let Bg := (S.L : ℝ)^(4 : ℝ) * B₀ * c
+    let LR := 8 * EL * (1 + Bg)
+    let Θ := EL^3 * (1 + Bg) * (1 + LR)
+    let M := 3 * 400 * (Θ * γ) * landauFieldNorm V w A
+    (∀ i x, k₁ i x ∈ G.lieC) ∧
+    landauValueNorm w (-3) k₁ ≤ M ∧
+    landauValueNorm w (-4) (fun (_ : Unit) => piF0 hG d.ΩD k₀) ≤ M :=
+  retained_landau_weak_sources_weighted_positive hG hr hγ hProp hUnit hScale hRM hB₀ hc hSum
+    w hw hTrans hV hQ (fun j _ hj => hPlaq j hj) A hA K ψ p hKLie hψLie hpLie hK hψ hp
 
 end
 

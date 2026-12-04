@@ -8,7 +8,7 @@ namespace CoreLean.RetainedAdmissiblePair
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages LatticePaths
   LatticeKappa RelativeAverage PairConcrete RetainedGauge WalkLocal Set AverageHolo
   RetainedGaugedBound RetainedInteriorParentChain BlockPaths LevelsBridge
-  RegularAverages AxialStraightLattice BoxGeometry
+  RegularAverages AxialStraightLattice BoxGeometry RetainedAxialRepresentative
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -28,20 +28,16 @@ private theorem real_move (G : GaugeGroup N) (S : SeqDom) (V : Cfg[S]) (A : Form
     IsGField G (moveC V (aC S • A)) := fun μ x =>
   G.carrier.mul_mem (exp_mem_of_lie G (G.smul_mem_lie (hA μ x) (a0 S))) (hV μ x)
 
-set_option maxHeartbeats 2600000 in
 -- Use the exact block supremum for each of the two moves and transfer all chart facts back.
-/-- The retained pair conclusions on a larger small-field neighbourhood,
-with a uniform bound on the displacement from the identity. -/
-theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- The retained pair conclusions using the plaquette charts of the positive determining blocks. -/
+theorem retained_admissible_pair_small_fields_of_block_charts (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ c₄ c₄' cSmall C₁ C₂ : ℝ, 0 < c₄ ∧ 0 < c₄' ∧ 0 < cSmall ∧ 0 < C₁ ∧ 0 < C₂ ∧
       cSmall ≤ c₄' / Lreal[h] ∧ cSmall ≤ 1 / 64 ∧ cSmall ≤ (4 * Lreal[h] * C₂)⁻¹ ∧
-      ∀ (S : SeqDom), hS S = h → 11 ≤ S.L →
-        2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (S : SeqDom), hS S = h →
         ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ cSmall →
           IsGField G U₀ →
-          (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-            hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+          (∀ p : BPt S, 1 ≤ p.val.1 → DeterminingBlockPlaquetteChart S p U₀ α) →
           (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ cSmall / 2 ∧
             vectorBlockSpacing S x * ‖H μ x‖ ≤ cSmall / 2) →
           AdmissiblePairAt G S U₀ A H c₄ C₁ C₂ ∧
@@ -49,12 +45,16 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
   obtain ⟨δOrder, C₂old, hδOrder, hC₂old, hOrder⟩ := admissiblePair_order_levels G hGc h hh
   obtain ⟨rMean, hrMean, hMean, _⟩ := G_radius G hGc
   obtain ⟨rReal, hrReal, hReal⟩ := admissibleTransformation_mem_on_group_chart G hGc
-  let r := min r₀ (min rMean (min rReal (1 / 131072)))
-  have hr : 0 < r := lt_min hr₀ (lt_min hrMean (lt_min hrReal (by norm_num)))
-  have hr0 : r ≤ r₀ := min_le_left _ _
-  have hrM : r ≤ rMean := (min_le_right _ _).trans (min_le_left _ _)
-  have hrR : r ≤ rReal := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have hrP : r ≤ 1 / 131072 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨rAxial, hrAxial, hAxial⟩ := retained_mean_transports_on_group_chart G hGc
+  let rBase := min r₀ (min rMean (min rReal (1 / 131072)))
+  let r := min rBase rAxial
+  have hrBase : r ≤ rBase := min_le_left _ _
+  have hr : 0 < r := lt_min (lt_min hr₀ (lt_min hrMean (lt_min hrReal (by norm_num)))) hrAxial
+  have hr0 : r ≤ r₀ := hrBase.trans (min_le_left _ _)
+  have hrM : r ≤ rMean := hrBase.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hrR : r ≤ rReal := hrBase.trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hrP : r ≤ 1 / 131072 := hrBase.trans ((min_le_right _ _).trans
+    ((min_le_right _ _).trans (min_le_right _ _)))
   have hrS : r ≤ 1 / 4096 := hrP.trans (by norm_num)
   let C₂ := C₂old + 1
   have hC₂ : 0 < C₂ := by dsimp only [C₂]; linarith
@@ -65,6 +65,7 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
   let C := 4 * (2 * C₂ + 5)
   let M := 384 * L
   let C₁ := 1 + M + 192 * L * C
+  let C₁' := 3 * C₁
   have hL : 1 ≤ L := by dsimp only [L]; exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
   have hC : 0 ≤ C := by dsimp only [C]; positivity
   have hM : 0 ≤ M := by dsimp only [M]; positivity
@@ -78,7 +79,7 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
   have hP : 0 ≤ P := by dsimp only [P]; positivity
   have hT₀ : 0 ≤ T₀ := by dsimp only [T₀]; positivity
   have hT₁ : 0 ≤ T₁ := by dsimp only [T₁]; positivity
-  let K := 1 + P + T₀ + T₁ + C₂ + 2 * M + 36 * C₁ + Cb + 4 * L * C₂
+  let K := 1 + P + T₀ + T₁ + C₂ + 2 * M + 108 * C₁ + Cb + 4 * L * C₂
   have hLC₂ : 0 ≤ 4 * L * C₂ := by positivity
   have hK : 0 < K := by dsimp only [K]; positivity
   let cSmall := min (c₄ / L) (r / K)
@@ -95,9 +96,10 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
     rw [inv_eq_one_div, le_div_iff₀ (by positivity)]
     have h := hBudget hSmall.le le_rfl (show 4 * L * C₂ ≤ K by dsimp only [K]; linarith)
     linarith
-  refine ⟨c₄, c₄, cSmall, C₁, C₂, hc₄, hc₄, hSmall, hC₁, hC₂,
+  have hC₁' : 0 < C₁' := mul_pos (by norm_num) hC₁
+  refine ⟨c₄, c₄, cSmall, C₁', C₂, hc₄, hc₄, hSmall, hC₁', hC₂,
     min_le_left _ _, hs₁, hs₂, ?_⟩
-  intro S hSh hLarge hRM U₀ A H α hα hαc hU₀ hPla hForms
+  intro S hSh U₀ A H α hα hαc hU₀ hPla hForms
   let U := moveC U₀ (aC S • A)
   let W := moveC U (aC S • H)
   let u := pairTransformation S U₀ A H
@@ -113,9 +115,9 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
         ∃ Z : Mat, (admissibleFactorData S .mean U W j).2 y = expU (Complex.I • Z) ∧
           ‖Z‖ ≤ C₂ * t) ∧
       ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
-        ‖(u x : Mat) - 1‖ ≤ 12 * C₁ * t ∧ ‖((u x)⁻¹ : GLN) - (1 : Mat)‖ ≤ 12 * C₁ * t ∧
-        ∀ X : Mat, ‖Ad (u x) X‖ ≤ (1 + 36 * C₁ * t) * ‖X‖ ∧
-          ‖Ad (u x)⁻¹ X‖ ≤ (1 + 36 * C₁ * t) * ‖X‖ := by
+        ‖(u x : Mat) - 1‖ ≤ 28 * C₁ * t ∧ ‖((u x)⁻¹ : GLN) - (1 : Mat)‖ ≤ 28 * C₁ * t ∧
+        ∀ X : Mat, ‖Ad (u x) X‖ ≤ (1 + 3 * (28 * C₁ * t)) * ‖X‖ ∧
+          ‖Ad (u x)⁻¹ X‖ ≤ (1 + 3 * (28 * C₁ * t)) * ‖X‖ := by
     intro t t'
     obtain ⟨ht, htc, hHt⟩ := admissibleBlockFieldSize_bounds S p H (by positivity)
       (fun μ x => (hForms μ x).2)
@@ -129,7 +131,7 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
     let W' := moveC U' (aC S • H')
     let α' := (S.L : ℝ) ^ 2 * α
     have hα' : 0 ≤ α' := by dsimp only [α']; positivity
-    obtain ⟨c, hCentre, hBaseP⟩ := determiningBlock_chart_plaquettes S p hp hRM U₀ hα hPla
+    obtain ⟨c, hCentre, hBaseP⟩ := hPla p hp
     have hSize (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 4 ≤ nn (hS S) S.mT S.k j :=
       RetainedInteriorAveragesStep.level_size S (hj.trans_le p.property.1)
     have hSize' (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j :=
@@ -206,8 +208,8 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
         (hrS.trans (by norm_num))
       have ht'B : Cb * t' ≤ 1 := (hBudget ht' ht'S (by dsimp only [K]; linarith)).trans
         (hrS.trans (by norm_num))
-      simpa only [he] using admissible_pair_size_of_chain_data S p U' W'
-        hLarge hC₁.le hC₂.le ht' ht htB ht'B hStep x hx
+      simpa only [he] using admissible_pair_size_of_chain_data_ge_three S p U' W'
+        hC₁.le hC₂.le ht' ht htB ht'B hStep x hx
   have hChart (p : BPt S) : AdmissibleTransformationGroupChart S .mean U W p r := by
     by_cases hp : 1 ≤ p.val.1
     · exact (hBlock p hp).1
@@ -219,10 +221,11 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
     · have hB := (hBlock p hp).2.2 x hx
       have ht := admissibleBlockFieldSize_bounds S p H (show 0 ≤ cSmall / 2 by positivity)
         (fun μ x => (hForms μ x).2)
-      have hb := hBudget ht.1 (ht.2.1.trans (by linarith)) (show 36 * C₁ ≤ K by dsimp only [K]; linarith)
+      have hb := hBudget ht.1 (ht.2.1.trans (by linarith))
+        (show 84 * C₁ ≤ K by dsimp only [K]; linarith)
       refine ⟨hB.1.trans ?_, fun X => (hB.2.2 X).1.trans ?_⟩
-      · linarith [mul_nonneg hC₁.le ht.1]
-      · exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg X)
+      · linarith only [hb, hr0, mul_nonneg hC₁.le ht.1]
+      · exact mul_le_mul_of_nonneg_right (by linarith only [hb, hrS]) (norm_nonneg X)
     · have he := pairTransformation_scale_zero S U₀ A H p (by omega) x hx
       change u x = 1 at he
       rw [he]
@@ -257,7 +260,7 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
       exact (norm_le_pi_norm _ i).trans ((expsG_bound_of_quot hr.le hrS
         ((hChart p j hj).2.2.2.2.2.1 y hy q)).trans (by linarith))
   have hAnalytic (p : BPt S) := admissiblePair_analyticChart_of_groupChart S p U W hr.le hrS (hChart p)
-  refine ⟨⟨admissibleTransformation_spec S .mean U W hDomain, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨admissibleTransformation_spec S .mean U W hDomain, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hAnalytic⟩, ?_⟩
   · intro p U₀' A' H' hU hA hH x hx
     exact pairTransformation_local S U₀ U₀' A H A' H' p hU hA hH x hx
   · intro x
@@ -275,7 +278,21 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
   · intro v hv
     exact pairTransformation_covariant_of_chart S U₀ A H v hv hAnalytic
   · intro p hp _ _ _ _ x hx
-    exact (hBlock p hp).2.2 x hx
+    let t := admissibleBlockFieldSize S p H
+    have ht : 0 ≤ t := (admissibleBlockFieldSize_bounds S p H (show 0 ≤ cSmall / 2 by positivity)
+      (fun μ z => (hForms μ z).2)).1
+    have hsize : 28 * C₁ * t ≤ 12 * C₁' * t := by
+      calc
+        _ ≤ 36 * C₁ * t := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by norm_num) hC₁.le) ht
+        _ = _ := by dsimp only [C₁']; ring
+    have hadj : 1 + 3 * (28 * C₁ * t) ≤ 1 + 36 * C₁' * t := by
+      calc
+        _ ≤ 1 + 3 * (12 * C₁' * t) := add_le_add le_rfl (mul_le_mul_of_nonneg_left hsize (by norm_num))
+        _ = _ := by ring
+    obtain ⟨hu, hu', hAd⟩ := (hBlock p hp).2.2 x hx
+    exact ⟨hu.trans hsize, hu'.trans hsize, fun X =>
+      ⟨(hAd X).1.trans (mul_le_mul_of_nonneg_right hadj (norm_nonneg X)),
+        (hAd X).2.trans (mul_le_mul_of_nonneg_right hadj (norm_nonneg X))⟩⟩
   · intro p hp x hx
     exact pairTransformation_scale_zero S U₀ A H p hp x hx
   · intro x
@@ -286,8 +303,74 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
         (RetainedInteriorAveragesStep.level_size S (hj.trans_le p.property.1))
     exact principalAdmissibleTransformation_eq_series_on_block S .mean U W p hsize
       (hrS.trans_lt (by norm_num)) (hChart p) x (mem_determiningBlockOfFine S x)
+  · intro hA hH
+    have hUreal := real_move G S U₀ A hU₀ hA
+    have hWreal := real_move G S U H hUreal hH
+    have hrAx : r ≤ rAxial := min_le_right _ _
+    have hRaw (V : Cfg[S]) (hV : IsGField G V)
+        (hAv : ∀ p j, j < p.val.1 → BlockAveragingGroupChart S p j r (averaged S V j))
+        (hTr : ∀ p j, j < p.val.1 → BlockTransportGroupChart S .mean p j r (averaged S V j)) :
+        AxialTransportData G S .mean V := by
+      have hLocal (p : BPt S) (j : ℕ) (hj : j < p.val.1) (x : Level[S,j])
+          (hx : levelPoint S j x ∈ S.Δy p.val) :=
+        hAxial S V p hV
+          (fun l hl => (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans
+            (RetainedInteriorAveragesStep.level_size S (hl.trans_le p.property.1)))
+          (fun l hl μ y hy hy' q Γ Γ' => (hAv p l hl μ y hy hy' q Γ Γ').trans hrAx)
+          (fun l hl y hy q i => (hTr p l hl y hy q i).trans hrAx)
+          j hj (parent S j x) (parent_mem_determining_block S p hj x hx) (parentCoordinate S j x)
+      exact ⟨fun p j hj x hx => (hLocal p j hj x hx).1,
+        fun p j hj x hx _ i => ((hLocal p j hj x hx).2 i).trans (by norm_num)⟩
+    exact ⟨hRaw U hUreal (fun p j hj => (hChart p j hj).1)
+      (fun p j hj => (hChart p j hj).2.2.2.1),
+      hRaw W hWreal (fun p j hj => (hChart p j hj).2.1)
+      (fun p j hj => (hChart p j hj).2.2.2.2.1)⟩
   · intro x
     exact (hNorm (p := determiningBlockOfFine S x) x (mem_determiningBlockOfFine S x)).1
+
+/-- The retained pair conclusions on the torus for all odd lattice spacings, with a uniform
+bound on the displacement from the identity. -/
+theorem retained_admissible_pair_small_fields_all_scales (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ c₄ c₄' cSmall C₁ C₂ : ℝ, 0 < c₄ ∧ 0 < c₄' ∧ 0 < cSmall ∧ 0 < C₁ ∧ 0 < C₂ ∧
+      cSmall ≤ c₄' / Lreal[h] ∧ cSmall ≤ 1 / 64 ∧ cSmall ≤ (4 * Lreal[h] * C₂)⁻¹ ∧
+      ∀ (S : SeqDom), hS S = h →
+        2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+        ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ cSmall →
+          IsGField G U₀ →
+          (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+            hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+          (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ cSmall / 2 ∧
+            vectorBlockSpacing S x * ‖H μ x‖ ≤ cSmall / 2) →
+          AdmissiblePairAt G S U₀ A H c₄ C₁ C₂ ∧
+            ∀ x : Fine[S], ‖(pairTransformation S U₀ A H x : Mat) - 1‖ ≤ r₀ := by
+  obtain ⟨c₄, c₄', cSmall, C₁, C₂, h₄, h₄', hs, h₁, h₂, hs₁, hs₂, hs₃, h⟩ :=
+    retained_admissible_pair_small_fields_of_block_charts G hGc h hh hr₀
+  refine ⟨c₄, c₄', cSmall, C₁, C₂, h₄, h₄', hs, h₁, h₂, hs₁, hs₂, hs₃, ?_⟩
+  intro S hSh hRM U₀ A H α hα hαc hU₀ hPla hForms
+  exact h S hSh U₀ A H α hα hαc hU₀
+    (fun p hp => determiningBlock_chart_plaquettes S p hp hRM U₀ hα hPla) hForms
+
+/-- The original large-spacing interface is a specialisation of the
+small-field chart for all odd lattice spacings. -/
+theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ c₄ c₄' cSmall C₁ C₂ : ℝ, 0 < c₄ ∧ 0 < c₄' ∧ 0 < cSmall ∧ 0 < C₁ ∧ 0 < C₂ ∧
+      cSmall ≤ c₄' / Lreal[h] ∧ cSmall ≤ 1 / 64 ∧ cSmall ≤ (4 * Lreal[h] * C₂)⁻¹ ∧
+      ∀ (S : SeqDom), hS S = h → 11 ≤ S.L →
+        2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+        ∀ (U₀ : Cfg[S]) (A H : Forms[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ cSmall →
+          IsGField G U₀ →
+          (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+            hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+          (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ cSmall / 2 ∧
+            vectorBlockSpacing S x * ‖H μ x‖ ≤ cSmall / 2) →
+          AdmissiblePairAt G S U₀ A H c₄ C₁ C₂ ∧
+            ∀ x : Fine[S], ‖(pairTransformation S U₀ A H x : Mat) - 1‖ ≤ r₀ := by
+  obtain ⟨c₄, c₄', cSmall, C₁, C₂, h₄, h₄', hs, h₁, h₂, hs₁, hs₂, hs₃, h⟩ :=
+    retained_admissible_pair_small_fields_all_scales G hGc h hh hr₀
+  exact ⟨c₄, c₄', cSmall, C₁, C₂, h₄, h₄', hs, h₁, h₂, hs₁, hs₂, hs₃,
+    fun S hS' _ => h S hS'⟩
 
 /-- The admissible transformation over a complex configuration, with
 all three clauses and the assertion on the sites of the first layer. -/
