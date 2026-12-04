@@ -18,8 +18,6 @@ points lie on one line of the unfolding or on two lines at the distance `n ≥ �
 
 ## Main results
 
-* `CoreLean.WilsonLoop.exists_dist_le_torusDist`: the periodic distance is attained by a
-  translate.
 * `CoreLean.WilsonLoop.Loop.chordArcLE_max`: `Λ(C) ≤ max(2, P(C) / (2 δ(C)))`.
 -/
 
@@ -30,19 +28,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {n : ℕ}
-
-/-- The periodic distance of two points is the distance of the first from a translate of the
-second by a period. -/
-theorem exists_dist_le_torusDist (x y : Fin 4 → ℝ) :
-    ∃ k : Fin 4 → ℤ, dist x (y + periodShift n k) ≤ torusDist n x y := by
-  refine ⟨fun μ ↦ round ((x μ - y μ) / n), (dist_pi_le_iff (torusDist_nonneg n x y)).2 fun μ ↦ ?_⟩
-  rw [Real.dist_eq]
-  have h := Finset.le_sup' (fun μ ↦ |(x μ - y μ) - n * round ((x μ - y μ) / n)|)
-    (Finset.mem_univ μ)
-  simp only [Pi.add_apply, periodShift]
-  rw [show x μ - (y μ + n * (round ((x μ - y μ) / n) : ℝ)) =
-    x μ - y μ - n * round ((x μ - y μ) / n) by ring]
-  exact h
 
 /-- The shorter of the two arcs between two points less than one turn apart is at most the
 distance of the parameters modulo the perimeter. -/
@@ -327,7 +312,7 @@ theorem chordArcLE_max [NeZero n] (C : Loop n) :
     · refine hfar ?_
       rw [← hdist]
       exact s.separation_le_dist_of_not s' k hrel
-        ⟨_, hiτ, hτj, by funext μ; simp [periodShift]⟩ ⟨_, hiτ', hτj', rfl⟩
+        ⟨_, hiτ, hτj, by funext μ; simp⟩ ⟨_, hiτ', hτj', rfl⟩
   · -- a loop without corners: a line around the torus
     have hPn : (C.perimeter : ℝ) = n := by exact_mod_cast C.perimeter_eq_of_no_corner hex
     by_cases hk0 : ∀ μ, μ ≠ (C.orientAt 0).1 → k μ = 0

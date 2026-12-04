@@ -4,19 +4,19 @@ import CoreLean.WilsonLoop.Proof.PlaquetteTest
 /-!
 # The sets of sites of `PlaquetteTest` as unions of cubes
 
-`CoreLean.WilsonLoop.cubeSites` and `CoreLean.WilsonLoop.enlargedSites`
-(`WilsonLoop/Proof/PlaquetteTest.lean`) describe a cube `□` of the grid of side `s` and its
-enlargement `□^{∼l}` by `l` layers of cubes of the grid of side `s'`, `s = L s'`, directly by
-their sites, as the sites within `(s - 1) / 2` and `(s - 1) / 2 + l s'` of the centre.  This file
-shows that these are the sites of the cube and of `□^{∼l}` formed as in the Core
-(`def:localisation`(ii) with the operation of the finer grid, `def:parameters`(ii), l.12596):
-`□` written as the union of the `L⁴` cubes of side `s'` in it, then enlarged `l` times in the
-grid of side `s'`.
+`CoreLean.WilsonLoop.enlargedSites` (`WilsonLoop/Proof/PlaquetteTest.lean`) describes the
+enlargement `□^{∼l}` of a cube `□` of the grid of side `s` by `l` layers of cubes of the grid of
+side `s'`, `s = L s'`, directly by its sites, as the `ℓ^∞`-ball of radius `(s - 1) / 2 + l s'`
+about the centre.  This file shows that this is the set of sites of `□^{∼l}` formed as in the
+Core (`def:localisation`(ii) with the operation of the finer grid, `def:parameters`(ii)): `□`
+written as the union of the `L⁴` cubes of side `s'` in it, then enlarged `l` times in the grid
+of side `s'`.
 
 ## Main results
 
-* `CoreLean.WilsonLoop.cubeSites_eq_sites`: `cubeSites s c` is the cube `c` of the grid of side
-  `s`.
+* `CoreLean.WilsonLoop.CubeGrid.sites_ofSide`: the cube `c` of the grid of side `s` is the ball of
+  radius `(s - 1) / 2` about `scaleSite s c`.
+* `CoreLean.WilsonLoop.CubeGrid.sites_ofSide_subset_enlargedSites`: `□ ⊆ □^{∼l}`.
 * `CoreLean.WilsonLoop.enlargedSites_eq_unionSites`: `enlargedSites (L s') s' l c` is the set of
   sites of `□^{∼l}` in the grid of side `s'`.
 -/
@@ -40,12 +40,27 @@ def CubeGrid.fineOfSide (L s' m : ℕ) (hs' : Odd s') : CubeGrid (L * s' * m) :=
 
 variable {L s' m : ℕ}
 
-/-- `cubeSites s c` is the set of sites of the cube `c` of the grid of side `s`. -/
-theorem cubeSites_eq_sites {s : ℕ} (hs : Odd s) [NeZero (s * m)] (c : Fin 4 → ZMod m) :
-    cubeSites s c = (CubeGrid.ofSide s m hs).sites c := by
-  ext x
-  simp [cubeSites, CubeGrid.sites, mem_siteBox, CubeGrid.centre, CubeGrid.ofSide, blockCtr,
-    scaleSite]
+/-- The centre of the cube `c` of the grid of side `s` is `scaleSite s c`. -/
+@[simp]
+theorem CubeGrid.centre_ofSide {s : ℕ} (hs : Odd s) [NeZero (s * m)] (c : Fin 4 → ZMod m) :
+    (CubeGrid.ofSide s m hs).centre c = scaleSite s c := by
+  ext μ
+  simp [CubeGrid.centre, CubeGrid.ofSide, blockCtr, scaleSite]
+
+/-- The cube `c` of the grid of side `s` is the ball of radius `(s - 1) / 2` about its centre
+`scaleSite s c`. -/
+theorem CubeGrid.sites_ofSide {s : ℕ} (hs : Odd s) [NeZero (s * m)] (c : Fin 4 → ZMod m) :
+    (CubeGrid.ofSide s m hs).sites c = siteBox (scaleSite s c) ((s - 1) / 2) := by
+  unfold CubeGrid.sites
+  rw [CubeGrid.centre_ofSide]
+  rfl
+
+/-- A cube lies in its enlargements. -/
+theorem CubeGrid.sites_ofSide_subset_enlargedSites {s : ℕ} (hs : Odd s) (s' l : ℕ)
+    [NeZero (s * m)] (c : Fin 4 → ZMod m) :
+    (CubeGrid.ofSide s m hs).sites c ⊆ enlargedSites s s' l c := by
+  rw [CubeGrid.sites_ofSide]
+  exact siteBox_mono _ (Nat.le_add_right _ _)
 
 /-- `enlargedSites (L s') s' l c`, the sites within `(L s' - 1) / 2 + l s'` of the centre of the
 cube `c` of side `L s'`, is the set of sites of `□^{∼l}` formed in the grid of side `s'`: the cube
@@ -60,7 +75,7 @@ theorem enlargedSites_eq_unionSites (hL : Odd L) (hs' : Odd s') [NeZero (L * s' 
       (CubeGrid.ofSide (L * s') m (hL.mul hs')).side := Dvd.intro_left L rfl
   rw [CubeGrid.unionSites_enlargeIter_refine h]
   ext x
-  simp only [enlargedSites, mem_siteBox, mem_filter, mem_univ, true_and]
+  simp only [enlargedSites, mem_siteBox, mem_biUnion]
   exact ⟨fun hx => ⟨c, mem_singleton_self c, hx⟩, fun ⟨Q, hQ, hx⟩ => mem_singleton.1 hQ ▸ hx⟩
 
 end WilsonLoop

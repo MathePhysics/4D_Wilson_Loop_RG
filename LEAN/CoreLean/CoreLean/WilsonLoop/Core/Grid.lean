@@ -1,5 +1,4 @@
-import CoreLean.BlockLattice
-import CoreLean.Lattice
+import CoreLean.WilsonLoop.Core.LinfDist
 
 /-!
 # The grids of cubes of the torus
@@ -29,12 +28,12 @@ grids on the lattice of the fine scale, as finite combinatorial objects.
 ## The model
 
 Since the side `s` of a grid is odd, the cube of index `c` contains exactly the sites `x` with
-`|x - s c|_∞ ≤ (s - 1) / 2` (torus distance in each coordinate, `CoreLean.Blocks.cd`), and every
-site lies in exactly one cube.  We therefore describe a cube by its set of sites,
-`CoreLean.WilsonLoop.CubeGrid.sites`, and a union of cubes by the `Finset` of the indices of its
-cubes.  A grid is a `CoreLean.WilsonLoop.CubeGrid n`: an odd side `s` and a number `m` of cubes
-per direction with `s * m = n`.  All the grids of the Core at all scales are grids of this kind
-on the same fine lattice.
+`|x - s c|_∞ ≤ (s - 1) / 2` (the torus distance `CoreLean.Blocks.dinf`), and every site lies in
+exactly one cube.  We therefore describe a cube by its set of sites,
+`CoreLean.WilsonLoop.CubeGrid.sites`, a ball `CoreLean.WilsonLoop.siteBox`, and a union of cubes
+by the `Finset` of the indices of its cubes.  A grid is a `CoreLean.WilsonLoop.CubeGrid n`: an
+odd side `s` and a number `m` of cubes per direction with `s * m = n`.  All the grids of the Core
+at all scales are grids of this kind on the same fine lattice.
 
 ## Main definitions
 
@@ -318,8 +317,7 @@ def centre (c : g.Idx) : Site n := fun μ => blockCtr g.side (c μ)
 /-- The sites of the cube of index `c`: those within the `ℓ^∞`-distance `(side - 1) / 2` of its
 centre.  These are the sites of the closed cube `{z | |z - side * c|_∞ ≤ side / 2}` of the Core
 (`def:grids`), none of which lies on its boundary since the side is odd. -/
-def sites (c : g.Idx) : Finset (Site n) :=
-  univ.filter fun x => ∀ μ, cd (x μ - g.centre c μ) ≤ (g.side - 1) / 2
+def sites (c : g.Idx) : Finset (Site n) := siteBox (g.centre c) ((g.side - 1) / 2)
 
 /-- The index of the cube of the grid which contains a site. -/
 def cubeOf (x : Site n) : g.Idx := fun μ => blockIdx g.side g.num (x μ)
@@ -331,7 +329,7 @@ variable {g}
 
 /-- A site lies in a cube if and only if the cube is the cube of the site. -/
 theorem mem_sites {x : Site n} {c : g.Idx} : x ∈ g.sites c ↔ g.cubeOf x = c := by
-  simp only [sites, mem_filter, mem_univ, true_and, centre,
+  simp only [sites, mem_siteBox, dinf_le_iff, centre,
     cd_sub_blockCtr_le_iff_eq g.side_mul_num g.odd_side, funext_iff, cubeOf]
 
 theorem mem_sites_cubeOf (x : Site n) : x ∈ g.sites (g.cubeOf x) := mem_sites.2 rfl

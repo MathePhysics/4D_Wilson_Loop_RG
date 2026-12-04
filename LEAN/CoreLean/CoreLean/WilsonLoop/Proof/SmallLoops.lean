@@ -35,8 +35,6 @@ below do not depend on these choices.
 
 ## Main results
 
-* `CoreLean.WilsonLoop.torusDist_eq_dist`: the periodic distance of two points less than
-  `N / 2` apart is their `ℓ^∞`-distance.
 * `CoreLean.WilsonLoop.Loop.LiftChordArcLE.two_le`: `Λ(C₀) ≥ 2`, the lower bound of
   [WL] `lem:chord-arc`.
 * `CoreLean.WilsonLoop.Loop.torusDist_point_eq_dist`,
@@ -61,38 +59,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {n : ℕ}
-
-/-- A number of absolute value at most `N / 2` is a representative of least absolute value of
-its class modulo `N`. -/
-theorem abs_le_abs_sub_mul_of_abs_le_half {N d : ℝ} (hd : |d| ≤ N / 2) (z : ℤ) :
-    |d| ≤ |d - N * z| := by
-  rcases eq_or_ne z 0 with rfl | hz
-  · simp
-  · have h1 : (1 : ℝ) ≤ |(z : ℝ)| := by exact_mod_cast Int.one_le_abs hz
-    have hN : 0 ≤ N := by linarith [abs_nonneg d]
-    have h2 : |N * z| - |d| ≤ |d - N * z| := by
-      have := abs_sub_abs_le_abs_sub (N * z) d
-      rwa [abs_sub_comm (N * z) d] at this
-    rw [abs_mul, abs_of_nonneg hN] at h2
-    nlinarith
-
-/-- The periodic distance of two points at `ℓ^∞`-distance at most `N / 2` is their
-`ℓ^∞`-distance. -/
-theorem torusDist_eq_dist {N : ℕ} {x y : Fin 4 → ℝ} (h : dist x y ≤ N / 2) :
-    torusDist N x y = dist x y := by
-  refine le_antisymm (torusDist_le_dist N x y)
-    ((dist_pi_le_iff (torusDist_nonneg N x y)).2 fun μ ↦ ?_)
-  rw [Real.dist_eq]
-  have hμ := dist_le_pi_dist x y μ
-  rw [Real.dist_eq] at hμ
-  exact (abs_le_abs_sub_mul_of_abs_le_half (hμ.trans h) _).trans
-    (Finset.le_sup' (fun μ ↦ |(x μ - y μ) - N * round ((x μ - y μ) / N)|) (Finset.mem_univ μ))
-
-/-- The translate by the zero period. -/
-@[simp]
-theorem periodShift_zero (n : ℕ) : periodShift n 0 = 0 := by
-  funext μ
-  simp [periodShift]
 
 namespace Loop
 

@@ -33,7 +33,8 @@ take these index descriptions as the definitions: `CoreLean.WilsonLoop.Cubes.Tou
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Cubes.Near r c c'`: `|c' - c|_∞ ≤ r` on the torus of indices.
+* `CoreLean.WilsonLoop.Cubes.Near r c c'`: `|c - c'|_∞ ≤ r` on the torus of indices, that is,
+  `CoreLean.Blocks.dinf c c' ≤ r`.
 * `CoreLean.WilsonLoop.Cubes.Touch`: `Near 1`.
 * `CoreLean.WilsonLoop.Cubes.enlarge`, `CoreLean.WilsonLoop.Cubes.enlargeIter`,
   `CoreLean.WilsonLoop.Cubes.shrink`: `X^∼`, `X^{∼n}` and `X^{∼-n}`.
@@ -79,44 +80,54 @@ variable {m : ℕ} [NeZero m]
 /-! ### Near and touching cubes -/
 
 /-- The cubes of indices `c` and `c'` are within `ℓ^∞`-distance `r` (in units of the side), the
-distance being that of the torus `(ℤ / m ℤ)⁴`. -/
-def Near (r : ℕ) (c c' : Fin 4 → ZMod m) : Prop := ∀ μ, cd (c' μ - c μ) ≤ r
-
-instance (r : ℕ) : DecidableRel (Near (m := m) r) := fun c c' =>
-  inferInstanceAs (Decidable (∀ μ, cd (c' μ - c μ) ≤ r))
+distance `CoreLean.Blocks.dinf` of the torus `(ℤ / m ℤ)⁴`. -/
+abbrev Near (r : ℕ) (c c' : Fin 4 → ZMod m) : Prop := dinf c c' ≤ r
 
 /-- Two cubes of a grid touch, that is, have a point in common (Core, `def:localisation`(i)):
 their indices differ by at most one in each coordinate. -/
 abbrev Touch (c c' : Fin 4 → ZMod m) : Prop := Near 1 c c'
 
-theorem near_refl (r : ℕ) (c : Fin 4 → ZMod m) : Near r c c := fun _ => by simp [cd_zero]
+omit [NeZero m] in
+/-- `Near r c c'` in coordinates: `cd (c μ - c' μ) ≤ r` for every `μ`. -/
+theorem near_iff {r : ℕ} {c c' : Fin 4 → ZMod m} : Near r c c' ↔ ∀ μ, cd (c μ - c' μ) ≤ r :=
+  dinf_le_iff
 
-theorem Near.symm {r : ℕ} {c c' : Fin 4 → ZMod m} (h : Near r c c') : Near r c' c := fun μ => by
-  rw [cd_sub_comm]; exact h μ
+omit [NeZero m] in
+/-- Every cube is near itself. -/
+theorem near_refl (r : ℕ) (c : Fin 4 → ZMod m) : Near r c c := by simp
 
+/-- `Near r` is symmetric. -/
+theorem Near.symm {r : ℕ} {c c' : Fin 4 → ZMod m} (h : Near r c c') : Near r c' c :=
+  (dinf_comm c' c).trans_le h
+
+/-- `Near r` is symmetric. -/
 theorem near_comm {r : ℕ} {c c' : Fin 4 → ZMod m} : Near r c c' ↔ Near r c' c :=
   ⟨Near.symm, Near.symm⟩
 
+/-- `Near r c c'` in coordinates, in the order `c' - c`. -/
+theorem near_iff' {r : ℕ} {c c' : Fin 4 → ZMod m} : Near r c c' ↔ ∀ μ, cd (c' μ - c μ) ≤ r :=
+  near_comm.trans near_iff
+
+/-- The triangle inequality for `Near`. -/
 theorem Near.trans {r r' : ℕ} {c c' c'' : Fin 4 → ZMod m} (h : Near r c c')
-    (h' : Near r' c' c'') : Near (r + r') c c'' := fun μ =>
-  (cd_sub_le _ (c' μ) _).trans (by rw [add_comm r]; exact add_le_add (h' μ) (h μ))
+    (h' : Near r' c' c'') : Near (r + r') c c'' :=
+  (dinf_triangle c c' c'').trans (add_le_add h h')
 
 omit [NeZero m] in
 theorem Near.mono {r r' : ℕ} {c c' : Fin 4 → ZMod m} (h : Near r c c') (hr : r ≤ r') :
-    Near r' c c' := fun μ => (h μ).trans hr
+    Near r' c c' := le_trans h hr
 
 @[simp]
 theorem near_zero {c c' : Fin 4 → ZMod m} : Near 0 c c' ↔ c = c' := by
-  refine ⟨fun h => funext fun μ => (sub_eq_zero.1 (cd_eq_zero (Nat.le_zero.1 (h μ)))).symm,
-    fun h => h ▸ near_refl 0 c⟩
+  simp [Near]
 
 /-- A pair of cubes at distance at most `a + b` is joined through a cube at distance at most `a`
 from the first and `b` from the second. -/
 theorem Near.exists_mid {a b : ℕ} {c c'' : Fin 4 → ZMod m} (h : Near (a + b) c c'') :
     ∃ c', Near a c c' ∧ Near b c' c'' := by
-  have := fun μ => exists_cd_split (h μ)
+  have := fun μ => exists_cd_split (near_iff'.1 h μ)
   choose w hw hw' using this
-  refine ⟨c + w, fun μ => ?_, fun μ => ?_⟩
+  refine ⟨c + w, near_iff'.2 fun μ => ?_, near_iff'.2 fun μ => ?_⟩
   · simpa using hw μ
   · simpa [sub_add_eq_sub_sub] using hw' μ
 
@@ -264,7 +275,7 @@ theorem cd_one_le : cd (1 : ZMod m) ≤ 1 := by
 /-- Cubes which share a wall touch. -/
 theorem touch_of_adj (h : (wallGraph (ZMod m)).Adj c c') : Touch c c' := by
   obtain ⟨-, ⟨μ, b⟩, rfl⟩ := h
-  intro ν
+  refine near_iff.2 fun ν => ?_
   by_cases hν : ν = μ
   · subst hν
     cases b <;> simp [wallNbr, cd_neg, cd_one_le]

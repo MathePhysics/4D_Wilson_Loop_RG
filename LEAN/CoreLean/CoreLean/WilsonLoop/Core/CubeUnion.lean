@@ -31,8 +31,8 @@ those of `cover (Y^∼)` (`CoreLean.WilsonLoop.CubeGrid.meet`), which is the `X'
   a fine cube of the coarse cube `Q` iff it is within `(t - 1) / 2 + k` fine steps of the centre
   of `Q`, `t` the ratio of the sides.
 * `CoreLean.WilsonLoop.CubeGrid.unionSites_enlargeIter_refine`: the sites of `X^{∼k}`, for a union
-  `X` of coarse cubes enlarged in the fine grid, are the sites within
-  `(t s - 1) / 2 + k s` of the centre of a cube of `X`.
+  `X` of coarse cubes enlarged in the fine grid, are the union of the balls of radius
+  `(t s - 1) / 2 + k s` about the centres of the cubes of `X`.
 -/
 
 open Finset
@@ -49,10 +49,9 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n}
 
 /-- The parents of two cubes within distance `r` are within distance `r`. -/
 theorem Near.parent (h : g.side ∣ G.side) {r : ℕ} {c c' : g.Idx} (hcc' : Cubes.Near r c c') :
-    Cubes.Near r (parent g G c) (parent g G c') := fun μ => by
+    Cubes.Near r (parent g G c) (parent g G c') := near_iff.2 fun μ => by
   have ht := odd_div_side h
   have hmul := div_side_mul_num h
-  rw [cd_sub_comm]
   simp only [CubeGrid.parent]
   rw [← cd_sub_blockCtr_le_iff hmul ht]
   calc cd (c μ - blockCtr (G.side / g.side) (blockIdx (G.side / g.side) G.num (c' μ)))
@@ -60,8 +59,7 @@ theorem Near.parent (h : g.side ∣ G.side) {r : ℕ} {c c' : g.Idx} (hcc' : Cub
         cd (c' μ - blockCtr (G.side / g.side) (blockIdx (G.side / g.side) G.num (c' μ))) :=
         cd_sub_le _ _ _
     _ ≤ r + (G.side / g.side - 1) / 2 := by
-        rw [cd_sub_comm]
-        exact add_le_add (hcc' μ) (cd_sub_blockCtr_blockIdx_le hmul ht _)
+        exact add_le_add (near_iff.1 hcc' μ) (cd_sub_blockCtr_blockIdx_le hmul ht _)
     _ ≤ (G.side / g.side - 1) / 2 + G.side / g.side * r := by
         rw [add_comm]
         exact Nat.add_le_add_left (Nat.le_mul_of_pos_left r ht.pos) _
@@ -86,12 +84,12 @@ theorem exists_parent_eq_near_iff (h : g.side ∣ G.side) (Q : G.Idx) (c : g.Idx
   · rintro ⟨q, hq, hqc⟩ μ
     refine (cd_sub_le _ (q μ) _).trans ?_
     rw [add_comm]
-    exact add_le_add ((hpar q).1 hq μ) (hqc μ)
+    exact add_le_add ((hpar q).1 hq μ) (near_iff'.1 hqc μ)
   · intro hc
     have := fun μ => exists_cd_split (hc μ)
     choose w hw hw' using this
     refine ⟨fun μ => blockCtr (G.side / g.side) (Q μ) + w μ, (hpar _).2 fun μ => ?_,
-      fun μ => ?_⟩
+      near_iff'.2 fun μ => ?_⟩
     · simpa using hw μ
     · simpa [sub_add_eq_sub_sub] using hw' μ
 
@@ -100,20 +98,19 @@ grid `G` (Core, `def:parameters`(ii)): the sites within `(side_G - 1) / 2 + k si
 centre of a cube of `X`. -/
 theorem unionSites_enlargeIter_refine (h : g.side ∣ G.side) (X : Finset G.Idx) (k : ℕ) :
     g.unionSites (enlargeIter k (refine g G X)) =
-      univ.filter fun x => ∃ Q ∈ X, ∀ μ, cd (x μ - G.centre Q μ) ≤ (G.side - 1) / 2 + k * g.side
-      := by
+      X.biUnion fun Q => siteBox (G.centre Q) ((G.side - 1) / 2 + k * g.side) := by
   have ht := odd_div_side h
   have hmul := div_side_mul_num h
   have harith : (g.side - 1) / 2 + g.side * ((G.side / g.side - 1) / 2 + k) =
       (G.side - 1) / 2 + k * g.side := by
     rw [mul_add, ← add_assoc, half_add_mul_half g.odd_side ht, side_mul_div_side h, mul_comm]
   ext x
-  simp only [mem_unionSites, mem_enlargeIter, mem_refine, mem_filter, mem_univ, true_and]
+  simp only [mem_unionSites, mem_enlargeIter, mem_refine, mem_biUnion, mem_siteBox]
   constructor
   · rintro ⟨q, hq, hqx⟩
     refine ⟨_, hq, ?_⟩
     have := (exists_parent_eq_near_iff h _ _ k).1 ⟨q, rfl, hqx⟩
-    intro μ
+    refine dinf_le_iff.2 fun μ => ?_
     have hμ := (cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side (x μ) _ _).2 (this μ)
     rw [blockCtr_blockCtr hmul, side_mul_div_side h, harith] at hμ
     exact hμ
@@ -122,7 +119,7 @@ theorem unionSites_enlargeIter_refine (h : g.side ∣ G.side) (X : Finset G.Idx)
       rw [show g.cubeOf x μ = blockIdx g.side g.num (x μ) from rfl,
         ← cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side, blockCtr_blockCtr hmul,
         side_mul_div_side h, harith]
-      exact hx μ
+      exact dinf_le_iff.1 hx μ
     exact ⟨q, hq ▸ hQ, hqx⟩
 
 /-! ### The coarse cubes which meet a union of fine cubes -/

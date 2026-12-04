@@ -55,7 +55,7 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   the layer `Γ_i` lie in `Ω_{i-1}` (the proof of `prop:sf-vector`).
 * `CoreLean.WilsonLoop.minimalSeq_Ω_one`, `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one`: `Ω₁(X)`
   lies in `X`, at the distance `M₁` from its complement.
-* `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_siteDist_le_one`: a fine site within the distance
+* `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
   every support (the first sentence of the remark after `def:support`, l.7002).
 
@@ -167,11 +167,11 @@ theorem bondCells_subset {i : ℕ} (hi : i ≤ S.k) {W : Finset (Site S.size)}
 open Blocks in
 /-- A site in the blocks of a bond of `T^{(i)}` lies within the `ℓ^∞`-distance
 `(L^i - 1) / 2 + L^i` of the centre of either end. -/
-theorem siteDist_centre_le_of_mem_bondCells {i : ℕ} {hi : i ≤ S.k}
+theorem dinf_centre_le_of_mem_bondCells {i : ℕ} {hi : i ≤ S.k}
     {b : Fin 4 × Site (S.cellNum i)} {x : Site S.size} (hx : x ∈ S.bondCells hi b)
     {y : Site (S.cellNum i)} (hy : y = b.2 ∨ y = b.2 + unit _ b.1) :
-    siteDist x ((S.cells i hi).centre y) ≤ (S.L ^ i - 1) / 2 + S.L ^ i := by
-  refine (CubeGrid.siteDist_centre_le (r := 1) fun σ ↦ ?_).trans_eq (by rw [mul_one]; rfl)
+    dinf x ((S.cells i hi).centre y) ≤ (S.L ^ i - 1) / 2 + S.L ^ i := by
+  refine (CubeGrid.dinf_centre_le (r := 1) fun σ ↦ ?_).trans_eq (by rw [mul_one]; rfl)
   have key : ∀ u v : Site (S.cellNum i), (u = b.2 ∨ u = b.2 + unit _ b.1) →
       (v = b.2 ∨ v = b.2 + unit _ b.1) → cd (u σ - v σ) ≤ 1 := by
     rintro u v (rfl | rfl) (rfl | rfl)
@@ -258,7 +258,7 @@ theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi :
     · exact ⟨_, Or.inl rfl, h⟩
     · exact ⟨_, Or.inr rfl, h⟩
   have hsep := D.sep m hm (by omega) x (mem_compl.2 hxΩ) _ hyΩ
-  have hdist := S.siteDist_centre_le_of_mem_bondCells hx hy
+  have hdist := S.dinf_centre_le_of_mem_bondCells hx hy
   have hLm : 2 * S.L ^ (m + 1) ≤ R * S.L ^ e * S.L ^ m := by
     calc 2 * S.L ^ (m + 1) = 2 * S.L * S.L ^ m := by ring
       _ ≤ R * S.L ^ e * S.L ^ m := Nat.mul_le_mul_right _ hRM
@@ -436,7 +436,7 @@ structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.m
   /-- The support is a union of cubes of `π^{M₁}_0`. -/
   isUnion : (S.grid eM₁ heM₁).IsUnion sites
   /-- The support contains the sites within `R₂ M₁ a₁` of `Ω₁`. -/
-  mem_of_siteDist_le : ∀ x y, y ∈ D.Ω 1 → siteDist x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ sites
+  mem_of_dinf_le : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ sites
 
 namespace Support
 
@@ -444,9 +444,9 @@ variable {D : DomainSeq S e he R} {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} 
   (W : D.Support eM₁ heM₁ R₂)
 
 /-- A support contains the fine sites within the distance `1` of `Ω₁`, if `R₂ ≥ 1`. -/
-theorem mem_of_siteDist_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.Ω 1)
-    (hxy : siteDist x y ≤ 1) : x ∈ W.sites := by
-  refine W.mem_of_siteDist_le x y hy (hxy.trans ?_)
+theorem mem_of_dinf_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.Ω 1)
+    (hxy : Blocks.dinf x y ≤ 1) : x ∈ W.sites := by
+  refine W.mem_of_dinf_le x y hy (hxy.trans ?_)
   have := S.L_pos
   have : 0 < S.L ^ eM₁ := pow_pos S.L_pos _
   have : 1 ≤ R₂ * S.L ^ eM₁ := Nat.one_le_iff_ne_zero.2 (by positivity)
@@ -454,7 +454,7 @@ theorem mem_of_siteDist_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y �
 
 /-- `Ω₁` lies in a support, if `R₂ ≥ 1`. -/
 theorem Ω_one_subset (hR₂ : 0 < R₂) : D.Ω 1 ⊆ W.sites := fun y hy ↦
-  W.mem_of_siteDist_le_one hR₂ hy (by simp [siteDist, Blocks.cd_zero])
+  W.mem_of_dinf_le_one hR₂ hy (by simp)
 
 end Support
 

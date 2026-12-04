@@ -56,6 +56,8 @@ import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.LinfDist
+import CoreLean.WilsonLoop.Proof.TorusDist
 
 /-!
 # Axioms used by the proof files
@@ -1226,12 +1228,6 @@ info: 'CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn' depends on axioms: [pr
 #print axioms CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn
 
 /--
-info: 'CoreLean.WilsonLoop.cubeSites_eq_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.cubeSites_eq_sites
-
-/--
 info: 'CoreLean.WilsonLoop.enlargedSites_eq_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -1760,3 +1756,101 @@ info: 'CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset
+
+/--
+info: 'CoreLean.Blocks.dinf_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.dinf_le_iff
+
+/--
+info: 'CoreLean.Blocks.dinf_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.dinf_eq_zero
+
+/--
+info: 'CoreLean.Blocks.dinf_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.dinf_le_half
+
+/--
+info: 'CoreLean.WilsonLoop.mem_siteBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_siteBox
+
+/--
+info: 'CoreLean.WilsonLoop.siteBox_eq_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.siteBox_eq_univ
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.sites_ofSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.sites_ofSide
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.sites_ofSide_subset_enlargedSites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.sites_ofSide_subset_enlargedSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.dinf_centre_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.dinf_centre_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.dinf_centre_le_of_mem_bondCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.dinf_centre_le_of_mem_bondCells
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_eq_dist_projT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_eq_dist_projT
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_triangle
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_comm
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_add_periodShift' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_add_periodShift
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_intCast_eq_dinf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_intCast_eq_dinf
+
+/--
+info: 'CoreLean.WilsonLoop.torusDist_val_eq_dinf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.torusDist_val_eq_dinf
+
+/--
+info: 'CoreLean.Blocks.dinf_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.dinf_self

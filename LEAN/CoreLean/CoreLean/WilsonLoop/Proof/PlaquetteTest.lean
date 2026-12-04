@@ -1,4 +1,4 @@
-import CoreLean.BlockLattice
+import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Proof.BlockAverage
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
@@ -58,10 +58,9 @@ decomposition of `ϱ₀` by the tests composed with the average
 * `CoreLean.WilsonLoop.plaqDev`: `|V(∂p) - 1|`, in the Hilbert–Schmidt norm.
 * `CoreLean.WilsonLoop.plaqTest`: the test `f_□(V) = sup_{p ⊂ D_□} |V(∂p) - 1|` of a family of
   sets of sites `D_□`.
-* `CoreLean.WilsonLoop.siteBox`, `CoreLean.WilsonLoop.cubeSites`,
-  `CoreLean.WilsonLoop.enlargedSites`: the sites of a cube of a grid of odd side `s` on the
-  lattice with `s * m` sites per side, and of its enlargement by `l` layers of cubes of side
-  `s'`.
+* `CoreLean.WilsonLoop.enlargedSites`: the sites of the enlargement of a cube of a grid of odd
+  side `s` on the lattice with `s * m` sites per side by `l` layers of cubes of side `s'`, an
+  `ℓ^∞`-ball `CoreLean.WilsonLoop.siteBox`.
 * `CoreLean.WilsonLoop.gridPlaqTest`: the plaquette test `f_□(V₀)` at `j = 0` for the cubes of a
   grid, with `□^∼` formed with the grid of side `s'`.
 * `CoreLean.WilsonLoop.softPiece`: the term `Π_P ϱ = ϱ · χ(D \ P; f, t) χ^c(P; f, t)` of the soft
@@ -95,9 +94,10 @@ decomposition of `ϱ₀` by the tests composed with the average
 
 * Lengths are in units of the fine spacing `a₀`.  A cube of `π^M_0` of side `s = M` (odd) with
   the centre `s c` contains the sites `x` with `|x - s c|_∞ ≤ (s - 1) / 2`, the distance being
-  that of the torus in each coordinate (`CoreLean.Blocks.cd`): no site lies on the boundary of a
-  cube.  The cubes of side `s` are indexed by `c ∈ (ℤ / m ℤ)⁴` on the lattice with `n = s m`
-  sites per side, with the centre `scaleSite s c`.
+  that of the torus (`CoreLean.Blocks.dinf`): no site lies on the boundary of a cube.  This cube
+  is `CoreLean.WilsonLoop.CubeGrid.sites`.  The cubes of side `s` are indexed by
+  `c ∈ (ℤ / m ℤ)⁴` on the lattice with `n = s m` sites per side, with the centre
+  `scaleSite s c`.
 * `□^∼` for a cube of side `s` and the finer grid of side `s'` (`s = L s'` in the Core) is the
   set of the sites with `|x - s c|_∞ ≤ (s - 1) / 2 + s'`.  In each coordinate the intervals of
   the finer grid which touch the interval of `□` are the `L` intervals of `□` and one on each
@@ -232,41 +232,12 @@ theorem measurable_plaqTest (i : ι) : Measurable fun V : GField G n ↦ plaqTes
 
 /-! ### The cubes of a grid -/
 
-/-- The sites within the `ℓ^∞`-distance `ρ` of the site `c` on the torus. -/
-def siteBox (c : Site n) (ρ : ℕ) : Finset (Site n) :=
-  Finset.univ.filter fun x ↦ ∀ μ, Blocks.cd (x μ - c μ) ≤ ρ
-
-theorem mem_siteBox {c x : Site n} {ρ : ℕ} :
-    x ∈ siteBox c ρ ↔ ∀ μ, Blocks.cd (x μ - c μ) ≤ ρ := by
-  simp [siteBox]
-
-theorem siteBox_mono (c : Site n) {ρ ρ' : ℕ} (h : ρ ≤ ρ') : siteBox c ρ ⊆ siteBox c ρ' :=
-  fun _ hx ↦ mem_siteBox.2 fun μ ↦ (mem_siteBox.1 hx μ).trans h
-
-theorem self_mem_siteBox (c : Site n) (ρ : ℕ) : c ∈ siteBox c ρ :=
-  mem_siteBox.2 fun μ ↦ by simp [Blocks.cd_zero]
-
-/-- The sites of the cube with the index `c` of the grid of side `s` on the lattice with `s * m`
-sites per side: the sites within `(s - 1) / 2` of its centre `s c` (Core, `def:grids`, for an odd
-side `s`). -/
-def cubeSites (s : ℕ) {m : ℕ} [NeZero (s * m)] (c : Fin 4 → ZMod m) : Finset (Site (s * m)) :=
-  siteBox (scaleSite s c) ((s - 1) / 2)
-
 /-- The sites of the enlargement `□^{∼l}` of the cube `□` with the index `c` of the grid of
 side `s` by `l` layers of cubes of the grid of side `s'` (Core, `def:localisation`(ii) with the
 operation of `def:parameters`(ii)): the sites within `(s - 1) / 2 + l s'` of the centre. -/
 def enlargedSites (s s' l : ℕ) {m : ℕ} [NeZero (s * m)] (c : Fin 4 → ZMod m) :
     Finset (Site (s * m)) :=
   siteBox (scaleSite s c) ((s - 1) / 2 + l * s')
-
-theorem cubeSites_subset_enlargedSites (s s' l : ℕ) {m : ℕ} [NeZero (s * m)]
-    (c : Fin 4 → ZMod m) : cubeSites s c ⊆ enlargedSites s s' l c :=
-  siteBox_mono _ (Nat.le_add_right _ _)
-
-/-- The centre of a cube is one of its sites. -/
-theorem scaleSite_mem_cubeSites (s : ℕ) {m : ℕ} [NeZero (s * m)] (c : Fin 4 → ZMod m) :
-    scaleSite s c ∈ cubeSites s c :=
-  self_mem_siteBox _ _
 
 /-- The plaquette test `f_□(V₀)` at `j = 0` of the Core (`def:cube-minimiser`(ii),
 `eq:plaquette-test`) for the cubes `□` of the grid of side `s`: the supremum of `|V₀(∂p) - 1|`

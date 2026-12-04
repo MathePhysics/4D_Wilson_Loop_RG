@@ -109,7 +109,7 @@ theorem IsSegment.exists_point_of_related [NeZero n] {i j i' j' c₀ m₁ m₂ :
 /-- A point of the lift on a segment, as a point of the unfolding. -/
 theorem mem_segSet_zero {i j : ℕ} {ρ : ℝ} (hρ : (i : ℝ) ≤ ρ) (hρj : ρ ≤ j) :
     C.point ρ ∈ C.segSet i j 0 :=
-  ⟨ρ, hρ, hρj, by funext μ; simp [periodShift]⟩
+  ⟨ρ, hρ, hρj, by funext μ; simp⟩
 
 /-- The distance from a point `x̃` of the segment `S_in` which ends at a corner to the points of
 the unfolding which lie neither on `S_in` nor on the segment `S_out` which begins at the corner:

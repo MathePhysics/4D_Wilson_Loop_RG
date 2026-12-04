@@ -48,7 +48,7 @@ an infimum of real distances, and proves the same three statements and `lem:summ
 The two descriptions are equivalent (a closed union of cells is determined by its fine sites,
 and the distance of two unions of cells is `max (0, |x - y|_∞ - 1)` minimised over their
 sites), but the map from `DomainSeq` to `SeqDom` is not formalised here: it needs the
-comparison of `CoreLean.WilsonLoop.siteDist` with the real distance of the cells, which is the
+comparison of `CoreLean.Blocks.dinf` with the real distance of the cells, which is the
 bridge to write when `lem:summation` is needed for the sequences of the labels.
 -/
 

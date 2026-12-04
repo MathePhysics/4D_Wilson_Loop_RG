@@ -76,9 +76,10 @@ theorem touch_iff_grid_touch :
   constructor
   · intro h
     refine ⟨fun μ => (c' μ - c μ).valMinAbs, fun μ => ?_, funext fun μ => ?_⟩
-    · rw [← Int.natCast_natAbs]; exact_mod_cast h μ
+    · rw [← Int.natCast_natAbs]; exact_mod_cast near_iff'.1 h μ
     · simp [ZMod.coe_valMinAbs]
-  · rintro ⟨δ, hδ, rfl⟩ μ
+  · rintro ⟨δ, hδ, rfl⟩
+    refine near_iff'.2 fun μ => ?_
     simp only [Pi.add_apply, add_sub_cancel_left]
     refine (cd_intCast_le _).trans ?_
     have := hδ μ
