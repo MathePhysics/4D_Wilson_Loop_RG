@@ -364,10 +364,10 @@ set_option maxHeartbeats 850000 in
 -- Identify the chart support with the already checked averaging box of each layer bond.
 /-- Fine regularity and the weighted value bound put every actual layer bond in the
 local chart of the constraint identity. The chart radius is uniform in the sequence. -/
-theorem retained_layerConstraintChart_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem retained_layerConstraintChart_of_plaquettes_active (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
-      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       2 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
       LatticeKappa.IsGField G U₀ →
@@ -379,7 +379,7 @@ theorem retained_layerConstraintChart_of_plaquettes (G : GaugeGroup N) (hGc : Is
         baseOf (hS S) S.mT S.k basePoint c.scale c.scale = crd S c.scale c.val.2.1 ∧
         AdmissibleChartLevels G S U₀ (aC S • A) c.scale c.val.2.2 basePoint
           ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) := by
-  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_chart_with_levels G hGc h hh
+  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_quantitative_chart G hGc h hh
   refine ⟨δ, hδ, ?_⟩
   intro S hEq hSize hRM U₀ α t hα hαδ hU hP ht htδ A hA c
   let n := c.scale
@@ -465,9 +465,29 @@ theorem retained_layerConstraintChart_of_plaquettes (G : GaugeGroup N) (hGc : Is
       _ ≤ ((S.L : ℝ) * ((S.L : ℝ) ^ n)⁻¹) * t := mul_le_mul_of_nonneg_right (hp.trans hScale) ht
       _ = _ := by ring
   obtain ⟨hLevels, -⟩ := hChart S hEq U₀ hU n hn d basePoint
-    ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) hSize (by positivity) hαδ (by positivity) htδ
-    hPlaquettes (aC S • A) hMove
+    ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) (fun l hl => hSize l (hl.trans_le hn))
+    (by positivity) hαδ (by positivity) htδ hPlaquettes (aC S • A)
+    (fun ρ x hx => (hMove ρ x hx).le)
   exact ⟨basePoint, hBase, hLevels⟩
+
+/-- The local chart, with a size condition on all levels. -/
+theorem retained_layerConstraintChart_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      LatticeKappa.IsGField G U₀ →
+      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+      0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      ∀ c : LBond S, ∃ basePoint : Fin 4 → ℤ,
+        baseOf (hS S) S.mT S.k basePoint c.scale c.scale = crd S c.scale c.val.2.1 ∧
+        AdmissibleChartLevels G S U₀ (aC S • A) c.scale c.val.2.2 basePoint
+          ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) := by
+  obtain ⟨δ, hδ, hChart⟩ := retained_layerConstraintChart_of_plaquettes_active G hGc h hh
+  exact ⟨δ, hδ, fun S hS hSize => hChart S hS (fun l _ => hSize l)⟩
 
 /-- The local layer-bond chart specialized to a regular reference field. -/
 theorem retained_layerConstraintChart_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)

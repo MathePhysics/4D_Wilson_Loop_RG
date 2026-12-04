@@ -48,19 +48,17 @@ theorem regWide_oneC (S : SeqDom) (G : GaugeGroup N) (α : ℝ) (hα : 0 ≤ α)
   · intro h
     cases h
 
-set_option maxHeartbeats 3000000 in
 -- Choose the block size, separation and smallness cutoffs before the auxiliary box.
-/-- `prop:landau-variants` at the retained propagator block size, with the four
-estimates taken on the original covering rectangle. -/
-theorem retained_landau_box (R : SeqDom) (G : GaugeGroup N)
+/-- The four box estimates hold at every grid exponent above the common
+threshold, with any margin separation at least `21 * L`. -/
+theorem retained_landau_box_at_least (R : SeqDom) (G : GaugeGroup N)
     (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) :
-    ∃ m₁ : ℕ, RetainedBoxGaugeTheorem hG R.L m₁ (21 * R.L) := by
+    ∃ mMin : ℕ, ∀ m₁ R₁ : ℕ, mMin ≤ m₁ → 21 * R.L ≤ R₁ →
+      RetainedBoxGaugeTheorem hG R.L m₁ R₁ := by
   obtain ⟨mW, r, c₅, B₂, hr, hc₅, hB₂, hLandau⟩ := retained_landau_gauge_torus R G hG hGc hconn
   let L := R.L
-  let m₁ := max 2 mW
-  let R₁ := 21 * L
-  refine ⟨m₁, ?_⟩
-  intro hL hOdd hMargin
+  refine ⟨max 2 mW, ?_⟩
+  intro m₁ R₁ hm₁ hR₁ hL hOdd hMargin
   let h := hS R
   have hh : 1 ≤ h := by dsimp only [h, hS]; have := R.three_le_L; omega
   have hLp : 0 < L := R.Lpos
@@ -72,7 +70,7 @@ theorem retained_landau_box (R : SeqDom) (G : GaugeGroup N)
   let τ := max (R.toContSeq.r1 (1 / 2) (r / 2)) (32 * Real.log L / r)
   obtain ⟨Q, hQ⟩ := exists_nat_ge τ
   let Rq := max R₁ Q
-  have hRq : 1 ≤ Rq := (by dsimp [R₁]; omega : 1 ≤ R₁).trans (le_max_left _ _)
+  have hRq : 1 ≤ Rq := (by omega : 1 ≤ R₁).trans (le_max_left _ _)
   obtain ⟨p, hp⟩ := exists_retained_box_auxiliary L m₁ R₁ Rq hL hOdd hMargin hRq
   let q : ℝ := (L : ℝ) ^ p
   have hq : 1 ≤ q := one_le_pow₀ hLR
@@ -91,9 +89,9 @@ theorem retained_landau_box (R : SeqDom) (G : GaugeGroup N)
   have hAct : active ≤ j := Nat.sub_le _ _
   have hActK : active ≤ S.k := hAct.trans (by simpa only [hSk] using hj)
   have hSeq : hS S = h := by simp [hS, hSL, L, h]
-  have hRbig : 21 * S.L ≤ S.R := by rw [hSL, hSR]; exact le_max_left _ _
-  have hMbig : mW ≤ S.mM := by rw [hSM]; exact le_max_right _ _
-  have hM₂ : 2 ≤ S.mM := by rw [hSM]; exact le_max_left _ _
+  have hRbig : 21 * S.L ≤ S.R := by rw [hSL, hSR]; exact hR₁.trans (le_max_left _ _)
+  have hMbig : mW ≤ S.mM := by rw [hSM]; exact (le_max_right _ _).trans hm₁
+  have hM₂ : 2 ≤ S.mM := by rw [hSM]; exact (le_max_left _ _).trans hm₁
   have hRM : S.L ≤ S.R * S.L ^ S.mM :=
     (by omega : S.L ≤ S.R).trans (Nat.le_mul_of_pos_right _ (pow_pos S.Lpos _))
   have hQ' : (Q : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
@@ -169,6 +167,14 @@ theorem retained_landau_box (R : SeqDom) (G : GaugeGroup N)
       dsimp [α₀, α₁, s]
       ring
     rwa [ha₀, H] at hBounds
+
+/-- `prop:landau-variants` at the retained propagator block size, with the four
+estimates taken on the original covering rectangle. -/
+theorem retained_landau_box (R : SeqDom) (G : GaugeGroup N)
+    (hG : G.LieInput) (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) :
+    ∃ m₁ : ℕ, RetainedBoxGaugeTheorem hG R.L m₁ (21 * R.L) := by
+  obtain ⟨mMin, hBox⟩ := retained_landau_box_at_least R G hG hGc hconn
+  exact ⟨mMin, hBox mMin (21 * R.L) le_rfl le_rfl⟩
 
 end
 

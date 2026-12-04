@@ -1,5 +1,6 @@
 import CoreLean.RetainedAdmissibleSize
 import CoreLean.RetainedAdmissibleTransformationReal
+import CoreLean.RetainedAdmissiblePrincipalSeries
 
 /-! The admissible transformation of a move over a complex configuration. -/
 
@@ -70,6 +71,10 @@ structure AdmissiblePairAt (G : GaugeGroup N) (S : SeqDom) (U₀ : Cfg[S])
         ‖Ad u⁻¹ X‖ ≤ (1 + 36 * C₁ * t) * ‖X‖
   scale_zero : ∀ p : BPt S, p.val.1 = 0 → ∀ x : Fine[S], S.ef x ∈ S.Δy p.val →
     pairTransformation S U₀ A H x = 1
+  principal : ∀ x : Fine[S],
+    let U := moveC U₀ (aC S • A)
+    let W := moveC U (aC S • H)
+    principalAdmissibleTransformation S .mean U W x = pairTransformation S U₀ A H x
 
 /-- The constants may be fixed for the group and the block scale. The
 background has the small-field plaquette bounds on the sequence. -/

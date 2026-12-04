@@ -183,26 +183,25 @@ private lemma previousLayer_ladder (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
   rw [hsite, hplus]
   exact ⟨h₀, h₂, h₁, h₃⟩
 
-private def beforeDirection (κ : Fin 4) : List (Fin 4) :=
+def beforeDirection (κ : Fin 4) : List (Fin 4) :=
   ([3, 2, 1, 0] : List (Fin 4)).take (3 - κ.val)
 private def afterDirection (κ : Fin 4) : List (Fin 4) :=
   ([3, 2, 1, 0] : List (Fin 4)).drop (4 - κ.val)
 
-/-- The strip of the actual neighbouring bump paths lies in the previous
-layer and uses at most `9L^j` fine plaquettes. -/
-theorem transport_strip_hs (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+/-- Neighbouring bump transports sweep at most `9L^j` plaquettes of any
+region containing the ladder between their prefixes. -/
+theorem transport_strip_hs_of_ladder
     (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
     (c : LBond S) (hj : c.scale ≠ 0) {i : Fin 4} {x : Fine}
     (hx : coefficient S c i x ≠ 0) (κ : Fin 4) {α : ℝ} (hα : 0 ≤ α)
-    (hP : PlaqBoundHS U ((S.toDomSeq).Ω (c.scale - 1)) α) :
+    {D : Set Fine} (hP : PlaqBoundHS U D α)
+    (hL : LadderIn D (unit _ κ) (stair x (displacement S c x) (beforeDirection κ) 0)) :
     hs (((U κ x * U.hol (transportPath S c (x + unit _ κ)) *
       (U.hol (transportPath S c x))⁻¹ : GLN) : Mat) - 1) ≤
         9 * (S.L : ℝ) ^ c.scale * α := by
   have horder : beforeDirection κ ++ κ :: afterDirection κ = [3, 2, 1, 0] := by fin_cases κ <;> rfl
   have hpre : κ ∉ beforeDirection κ := by fin_cases κ <;> decide
   have htail : κ ∉ afterDirection κ := by fin_cases κ <;> decide
-  have hnodup : (beforeDirection κ).Nodup := by fin_cases κ <;> decide
-  have hL := previousLayer_ladder S hRM c hj hx κ (beforeDirection κ) hnodup
   have hstrip := forward_strip U hU x (displacement S c x)
     (beforeDirection κ) (afterDirection κ) κ hpre htail hP hL
   dsimp only at hstrip
@@ -227,15 +226,29 @@ theorem transport_strip_hs (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
       9 * S.L ^ c.scale := hs'.trans (hmul.trans (by omega))
   exact_mod_cast hf
 
+/-- The strip of the actual neighbouring bump paths lies in the previous
+layer and uses at most `9L^j` fine plaquettes. -/
+theorem transport_strip_hs (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
+    (c : LBond S) (hj : c.scale ≠ 0) {i : Fin 4} {x : Fine}
+    (hx : coefficient S c i x ≠ 0) (κ : Fin 4) {α : ℝ} (hα : 0 ≤ α)
+    (hP : PlaqBoundHS U ((S.toDomSeq).Ω (c.scale - 1)) α) :
+    hs (((U κ x * U.hol (transportPath S c (x + unit _ κ)) *
+      (U.hol (transportPath S c x))⁻¹ : GLN) : Mat) - 1) ≤
+        9 * (S.L : ℝ) ^ c.scale * α :=
+  transport_strip_hs_of_ladder S U hU c hj hx κ hα hP
+    (previousLayer_ladder S hRM c hj hx κ (beforeDirection κ) (by fin_cases κ <;> decide))
+
 /-- The scale-dependent plaquette hypothesis gives the stated strip bound for
 the transports of the multiscale bump. -/
-theorem transport_strip_small (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+theorem transport_strip_small_of_ladder
     (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
     {εp : ℝ} (hε : 0 ≤ εp)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
     (c : LBond S) (hj : c.scale ≠ 0) {i : Fin 4} {x : Fine}
-    (hx : coefficient S c i x ≠ 0) (κ : Fin 4) :
+    (hx : coefficient S c i x ≠ 0) (κ : Fin 4)
+    {D : Set Fine} (hP : PlaqBoundHS U D
+      (εp * (SequenceAverages.a0 S / sp S.L S.k (c.scale - 1)) ^ 2))
+    (hL : LadderIn D (unit _ κ) (stair x (displacement S c x) (beforeDirection κ) 0)) :
     hs (((U κ x * U.hol (transportPath S c (x + unit _ κ)) *
       (U.hol (transportPath S c x))⁻¹ : GLN) : Mat) - 1) ≤
         9 * (S.L : ℝ) ^ 2 * εp * (SequenceAverages.a0 S / c.ac) := by
@@ -245,17 +258,15 @@ theorem transport_strip_small (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
   have hstep : c.ac = (S.L : ℝ) * ap := by
     change sp S.L S.k c.scale = S.L * sp S.L S.k (c.scale - 1)
     rw [← SeqDom.sp_succ, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hj)]
-  have hlocal : PlaqBoundHS U ((S.toDomSeq).Ω (c.scale - 1)) α := by
-    have hck : c.scale ≤ S.k := c.property.1
-    have h := hP (c.scale - 1) ((Nat.sub_le _ _).trans hck)
+  have hlocal : PlaqBoundHS U D α := by
     have he : εp * (a / ap) ^ 2 = α := by
       dsimp only [α]
       rw [hstep]
       have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.Lpos.ne'
       have hap : ap ≠ 0 := (sp_pos S.Lpos _).ne'
       field_simp
-    exact he ▸ h
-  have h := transport_strip_hs S hRM U hU c hj hx κ (by dsimp [α]; positivity) hlocal
+    exact he ▸ hP
+  have h := transport_strip_hs_of_ladder S U hU c hj hx κ (by dsimp [α]; positivity) hlocal hL
   refine h.trans (le_of_eq ?_)
   have hac : c.ac = (S.L : ℝ) ^ c.scale * a := rfl
   dsimp only [α]
@@ -264,6 +275,21 @@ theorem transport_strip_small (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
   have ha : a ≠ 0 := (SequenceAverages.a0_pos S).ne'
   field_simp
   ring
+
+/-- Scale-dependent plaquette bound for a strip in the previous layer. -/
+theorem transport_strip_small (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Config N (SequenceAverages.N0 S)) (hU : U.IsGaugeField)
+    {εp : ℝ} (hε : 0 ≤ εp)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
+    (c : LBond S) (hj : c.scale ≠ 0) {i : Fin 4} {x : Fine}
+    (hx : coefficient S c i x ≠ 0) (κ : Fin 4) :
+    hs (((U κ x * U.hol (transportPath S c (x + unit _ κ)) *
+      (U.hol (transportPath S c x))⁻¹ : GLN) : Mat) - 1) ≤
+        9 * (S.L : ℝ) ^ 2 * εp * (SequenceAverages.a0 S / c.ac) :=
+  transport_strip_small_of_ladder S U hU hε c hj hx κ
+    (hP _ ((Nat.sub_le _ _).trans c.property.1))
+    (previousLayer_ladder S hRM c hj hx κ (beforeDirection κ) (by fin_cases κ <;> decide))
 
 open scoped Matrix.Norms.L2Operator in
 private theorem hs_adjoint_difference (W : GLN) (hW : (W : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -310,15 +336,17 @@ private lemma unit_ne_same (x : Fine) (κ : Fin 4) : x + unit _ κ ≠ x := by
   have hz : (1 : ZMod (SequenceAverages.N0 S)) = 0 := add_left_cancel (hh.trans (add_zero _).symm)
   exact one_ne_zero hz
 
-/-- The local Hilbert–Schmidt estimate for a differentiated transported bump
-from the plaquette bound of the manuscript. -/
-theorem gradientTerm_bound [NeZero N] {G : GaugeGroup N}
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+/-- The differentiated bump only needs a strip bound when both coefficients
+are nonzero. -/
+theorem gradientTerm_bound_of_strip [NeZero N] {G : GaugeGroup N}
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
     {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 18 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
-      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
-    (c : LBond S) (i κ : Fin 4) (x : Fine) (Z : Mat) :
+    (c : LBond S) (i κ : Fin 4) (x : Fine) (Z : Mat)
+    (hstrip : c.scale ≠ 0 → coefficient S c i x ≠ 0 →
+      coefficient S c i (x + unit _ κ) ≠ 0 →
+      hs (((U κ x * U.hol (transportPath S c (x + unit _ κ)) *
+        (U.hol (transportPath S c x))⁻¹ : GLN) : Mat) - 1) ≤
+          9 * (S.L : ℝ) ^ 2 * εp * (SequenceAverages.a0 S / c.ac)) :
     hs (gradientTerm S U c i κ x Z) ≤ 2 * 1280 * c.ac⁻¹ * hs Z := by
   let a := SequenceAverages.a0 S
   let b := coefficient S c i x
@@ -374,9 +402,8 @@ theorem gradientTerm_bound [NeZero N] {G : GaugeGroup N}
       by_contra hd
       exact hz (by simp [coefficient, hj, hd])
     exact unit_ne_same S x κ ((hxpos _ hnon.2).trans (hxpos _ hnon.1).symm)
-  have hUg : U.IsGaugeField := fun i z => G.unitary _ (hU i z)
   have hloop : hs (((A * B⁻¹ : GLN) : Mat) - 1) ≤ 9 * (S.L : ℝ) ^ 2 * εp * (a / c.ac) :=
-    transport_strip_small S hRM U hUg hε hP c hj hnon.1 κ
+    hstrip hj hnon.1 hnon.2
   have hXY : X = Ad (A * B⁻¹) Y := by
     change Ad A Z = Ad (A * B⁻¹) (Ad B Z)
     rw [← Ad_mul, mul_assoc, inv_mul_cancel, mul_one]
@@ -401,6 +428,19 @@ theorem gradientTerm_bound [NeZero N] {G : GaugeGroup N}
   rw [show a⁻¹ * (|b| * hs (X - Y)) = |b| / a * hs (X - Y) by ring]
   simpa only [mul_assoc] using
     (mul_le_mul_of_nonneg_left hdiff (show 0 ≤ |b| / a by positivity))
+
+/-- The local Hilbert–Schmidt estimate for a differentiated transported bump
+from the plaquette bound of the manuscript. -/
+theorem gradientTerm_bound [NeZero N] {G : GaugeGroup N}
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    {εp : ℝ} (hε : 0 ≤ εp) (hsmall : 18 * Real.sqrt N * (S.L : ℝ) ^ 2 * εp ≤ 1)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U ((S.toDomSeq).Ω j)
+      (εp * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2))
+    (c : LBond S) (i κ : Fin 4) (x : Fine) (Z : Mat) :
+    hs (gradientTerm S U c i κ x Z) ≤ 2 * 1280 * c.ac⁻¹ * hs Z :=
+  gradientTerm_bound_of_strip S U hU hε hsmall c i κ x Z fun hj hx _ =>
+    transport_strip_small S hRM U (fun i z => G.unitary _ (hU i z)) hε hP c hj hx κ
 
 /-! ### Summation of the differentiated bump terms -/
 

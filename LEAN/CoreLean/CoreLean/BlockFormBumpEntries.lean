@@ -453,12 +453,13 @@ open scoped Matrix.Norms.L2Operator in
 /-- The quantitative bound on the actual scale-raising entry from the local
 kernel bound for the averaging operator. Its support contributes at most
 the number of sites in one source cell. -/
-theorem raisingEntry_bound {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
+theorem raisingEntry_bound_at {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
     (hU : LatticeKappa.IsGField G U) {CQ : ℝ} (hCQ : 0 ≤ CQ)
-    (hQ : ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Fine × Fin 4), q ∈ QB S →
-      ‖Qat S U A q‖ ≤ CQ * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
-        ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖)
-    (b c : LBond S) (hs : c.scale + 1 = b.scale) (Z : Mat) :
+    (b c : LBond S) (hs : c.scale + 1 = b.scale)
+    (hQ : ∀ (A : Form1 N (SequenceAverages.N0 S)),
+      ‖Qat S U A (rowIndex S b)‖ ≤ CQ * (((S.L : ℝ) ^ b.scale) ^ 4)⁻¹ *
+        ∑ e ∈ Bq S b.scale (initialFine S b) b.val.2.2, ‖A e.2 e.1‖)
+    (Z : Mat) :
     ‖averagedBump S U b c Z‖ ≤ CQ * 1280 * ((S.L : ℝ) ^ 4)⁻¹ * ‖Z‖ := by
   classical
   let A := singleBump S U c Z
@@ -492,7 +493,7 @@ theorem raisingEntry_bound {G : GaugeGroup N} (U : Config N (SequenceAverages.N0
       _ ≤ ∑ _ ∈ T', 1280 * ‖Z‖ := Finset.sum_le_sum fun e _ => hsingle e
       _ = (T'.card : ℝ) * (1280 * ‖Z‖) := by rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
-  have hrow := hQ A (rowIndex S b) (rowIndex_mem S b)
+  have hrow := hQ A
   change ‖Qat S U A (rowIndex S b)‖ ≤ CQ * (((S.L : ℝ) ^ b.scale) ^ 4)⁻¹ *
     ∑ e ∈ T, ‖A e.2 e.1‖ at hrow
   have hentry : averagedBump S U b c Z = Qat S U A (rowIndex S b) := qseq_rowIndex S U A b
@@ -502,6 +503,18 @@ theorem raisingEntry_bound {G : GaugeGroup N} (U : Config N (SequenceAverages.N0
   have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.Lpos.ne'
   field_simp
   ring
+
+open scoped Matrix.Norms.L2Operator in
+/-- The quantitative scale-raising entry bound from the full collection of
+averaging row bounds. -/
+theorem raisingEntry_bound {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
+    (hU : LatticeKappa.IsGField G U) {CQ : ℝ} (hCQ : 0 ≤ CQ)
+    (hQ : ∀ (A : Form1 N (SequenceAverages.N0 S)) (q : ℕ × Fine × Fin 4), q ∈ QB S →
+      ‖Qat S U A q‖ ≤ CQ * (((S.L : ℝ) ^ q.1) ^ 4)⁻¹ *
+        ∑ e ∈ Bq S q.1 q.2.1 q.2.2, ‖A e.2 e.1‖)
+    (b c : LBond S) (hs : c.scale + 1 = b.scale) (Z : Mat) :
+    ‖averagedBump S U b c Z‖ ≤ CQ * 1280 * ((S.L : ℝ) ^ 4)⁻¹ * ‖Z‖ :=
+  raisingEntry_bound_at S U hU hCQ b c hs (fun A => hQ A (rowIndex S b) (rowIndex_mem S b)) Z
 
 /-- Applying the scale-raising correction once leaves precisely the same-scale
 error in the average of the actual corrected field. -/

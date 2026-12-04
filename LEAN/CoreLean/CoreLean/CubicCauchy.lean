@@ -312,6 +312,36 @@ lemma gradRep_spec [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (μ : Fin 4) (x :
   rw [hℓ, LinearEquiv.symm_apply_apply, Submodule.coe_smul, smul_smul,
     inv_mul_cancel₀ (pow_ne_zero 4 ha), one_smul]
 
+/-- The gradient of the cubic action remainder is represented by its derivative. -/
+theorem N0_eq_gradRep [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) {U : Config N n}
+    (hU : ∀ μ x, U μ x ∈ G.complexified) {B : Form1 N n} (hB : B ∈ lieForms hG)
+    (μ : Fin 4) (x : Site n) :
+    N0 a hG U B μ x = gradRep a hG μ x (fderiv ℂ (V0 a hG U) B) := by
+  refine (gradRep_spec a hG ha μ x _ (N0_mem a hG hU hB) fun δ hδ => ?_).symm
+  have h₁ := hasDerivAt_V0 a hG ha hU hB hδ
+  have hline : HasDerivAt (fun t : ℂ => B + t • δ) δ 0 := by
+    simpa using ((hasDerivAt_id (0 : ℂ)).smul_const δ).const_add B
+  have h₂ := (analyticAt_V0 a hG ha U (B + (0 : ℂ) • δ)).differentiableAt.hasFDerivAt.comp_hasDerivAt
+    0 hline
+  rw [zero_smul, add_zero] at h₂
+  exact h₂.unique h₁
+
+/-- The cubic gradient is entire on the complex Lie-valued forms. -/
+theorem analyticAt_N0 [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) {U : Config N n}
+    (hU : ∀ μ x, U μ x ∈ G.complexified) (B : lieForms hG) :
+    AnalyticAt ℂ (fun A : lieForms hG => N0 a hG U A.val) B := by
+  rw [analyticAt_pi_iff]
+  intro μ
+  rw [analyticAt_pi_iff]
+  intro x
+  let L := LinearMap.toContinuousLinearMap (gradRep a hG μ x)
+  have heq : (fun A : lieForms hG => N0 a hG U A.val μ x) =
+      fun A => L (fderiv ℂ (V0 a hG U) A.val) :=
+    funext fun A => N0_eq_gradRep a hG ha hU A.property μ x
+  rw [heq]
+  exact (L.analyticAt _).comp ((analyticAt_V0 a hG ha U B.val).fderiv.comp
+    ((lieForms hG).subtypeL.analyticAt B))
+
 /-- `def:potential`(iii) and `lem:cubic-gradient`: for `A` with values in `𝔤^c` and a bond `(μ, x)`,
 `z ↦ 𝖭₀(zA)(μ, x)` is entire, vanishes at `0`, and has the derivative `0` at `0`. -/
 theorem N0_ray [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) {U : Config N n}
@@ -323,14 +353,7 @@ theorem N0_ray [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) {U : Config N n}
   have hF : ∀ B, AnalyticAt ℂ F B := analyticAt_V0 a hG ha U
   set L := LinearMap.toContinuousLinearMap (gradRep a hG μ x)
   have hrep : ∀ B ∈ lieForms hG, N0 a hG U B μ x = L (fderiv ℂ F B) := by
-    intro B hB
-    refine (gradRep_spec a hG ha μ x _ (N0_mem a hG hU hB) fun δ hδ => ?_).symm
-    have h1 := hasDerivAt_V0 a hG ha hU hB hδ
-    have hl : HasDerivAt (fun t : ℂ => B + t • δ) δ 0 := by
-      simpa using ((hasDerivAt_id (0 : ℂ)).smul_const δ).const_add B
-    have h2 := (hF (B + (0 : ℂ) • δ)).differentiableAt.hasFDerivAt.comp_hasDerivAt 0 hl
-    rw [zero_smul, add_zero] at h2
-    exact h2.unique h1
+    exact fun B hB => N0_eq_gradRep a hG ha hU hB μ x
   have hray : ∀ z : ℂ, z • A ∈ lieForms hG := fun z => (lieForms hG).smul_mem z hA
   have hfun : (fun z : ℂ => N0 a hG U (z • A) μ x) = fun z => L (fderiv ℂ F (z • A)) :=
     funext fun z => hrep _ (hray z)

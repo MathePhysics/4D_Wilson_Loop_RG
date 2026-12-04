@@ -257,7 +257,7 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
       exact (norm_le_pi_norm _ i).trans ((expsG_bound_of_quot hr.le hrS
         ((hChart p j hj).2.2.2.2.2.1 y hy q)).trans (by linarith))
   have hAnalytic (p : BPt S) := admissiblePair_analyticChart_of_groupChart S p U W hr.le hrS (hChart p)
-  refine ⟨⟨admissibleTransformation_spec S .mean U W hDomain, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  refine ⟨⟨admissibleTransformation_spec S .mean U W hDomain, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro p U₀' A' H' hU hA hH x hx
     exact pairTransformation_local S U₀ U₀' A H A' H' p hU hA hH x hx
   · intro x
@@ -278,6 +278,14 @@ theorem retained_admissible_pair_small_fields (G : GaugeGroup N) (hGc : IsClosed
     exact (hBlock p hp).2.2 x hx
   · intro p hp x hx
     exact pairTransformation_scale_zero S U₀ A H p hp x hx
+  · intro x
+    let p := determiningBlockOfFine S x
+    change principalAdmissibleTransformation S .mean U W x = admissibleTransformation S .mean U W x
+    have hsize (j : ℕ) (hj : j < p.val.1) : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k j :=
+      (by omega : 4 * hS S + 2 ≤ 4 * hS S + 4).trans
+        (RetainedInteriorAveragesStep.level_size S (hj.trans_le p.property.1))
+    exact principalAdmissibleTransformation_eq_series_on_block S .mean U W p hsize
+      (hrS.trans_lt (by norm_num)) (hChart p) x (mem_determiningBlockOfFine S x)
   · intro x
     exact (hNorm (p := determiningBlockOfFine S x) x (mem_determiningBlockOfFine S x)).1
 

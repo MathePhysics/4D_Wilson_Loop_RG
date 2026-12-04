@@ -66,7 +66,8 @@ private lemma singleBump_gauge (U : Config N (SequenceAverages.N0 S)) (u : Fine 
   change LatticePaths.endpt x (transportPath S c x) = initialFine S c at hend
   simp only [singleBump, AdF1, RegularAverages.hol_gauge U u _ _ hchain, hend, Ad_gauge, Ad_smul]
 
-private lemma sameScaleEntry_gauge_of_average (U : Config N (SequenceAverages.N0 S))
+/-- Covariance of one same-scale entry follows from covariance of its row. -/
+theorem sameScaleEntry_gauge_of_average (U : Config N (SequenceAverages.N0 S))
     (u : Fine → GLN) (b c : LBond S)
     (hQ : ∀ A : Form1 N (SequenceAverages.N0 S),
       Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) b =
@@ -544,7 +545,8 @@ private lemma transportPath_length_le (c : LBond S) (hc : 0 < c.scale) {i : Fin 
   omega
 
 open scoped Matrix.Norms.L2Operator in
-private lemma norm_Ad_hol_sub_le {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
+/-- Summing the adjoint perturbation bounds over a path gives its holonomy bound. -/
+theorem norm_Ad_hol_sub_le {G : GaugeGroup N} (U : Config N (SequenceAverages.N0 S))
     (hU : LatticeKappa.IsGField G U) {δ : ℝ} (hδ : δ ≤ 1 / 32)
     (Z : Mat) (γ : List (Bond (SequenceAverages.N0 S)))
     (hγ : ∀ b ∈ γ, ∃ X : Mat, U.val b = expU (Complex.I • X) ∧ ‖X‖ ≤ δ) :
@@ -624,24 +626,25 @@ private lemma row_bump_mass_le (b c : LBond S) (A : Form1 N (SequenceAverages.N0
 
 open RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
-/-- In a gauge with controlled logarithms along the bump paths, the change
-in the same-scale entry is bounded by the averaging and path perturbations. -/
-theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
+/-- The same-scale entry can be compared with a fixed adjoint transport on
+the bump. On the diagonal the comparison transport must act as the identity. -/
+theorem sameScaleEntry_bound_of_reference {G : GaugeGroup N}
     (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
     (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
-    (b c : LBond S) (hb : 0 < b.scale) (hs : c.scale = b.scale)
-    {C3 ε : ℝ} (hC3 : 0 ≤ C3) (hε : 0 ≤ ε) (hle : ε ≤ 1 / 32)
+    (b c : LBond S) (hs : c.scale = b.scale)
+    {C3 ε K : ℝ} (hC3 : 0 ≤ C3) (hε : 0 ≤ ε) (hK : 0 ≤ K)
     (hQ : ∀ A : Form1 N (SequenceAverages.N0 S),
       ‖Qat S U A (rowIndex S b) - Qat S oneC A (rowIndex S b)‖ ≤
         C3 * ε * (((S.L : ℝ) ^ b.scale) ^ 4)⁻¹ *
           ∑ e ∈ Bq S b.scale (initialFine S b) b.1.2.2, ‖A e.2 e.1‖)
+    (T : GLN) (hT : c = b → T = 1) (Z : Mat)
     (hpath : ∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
-      coefficient S c e.2 e.1 ≠ 0 → ∀ d ∈ transportPath S c e.1,
-        ∃ X : Mat, U.val d = expU (Complex.I • X) ∧ ‖X‖ ≤ ε * ((S.L : ℝ) ^ c.scale)⁻¹)
-    (Z : Mat) : ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 192) * ε * 1280 * ‖Z‖ := by
+      coefficient S c e.2 e.1 ≠ 0 →
+        ‖Ad (U.hol (transportPath S c e.1)) Z - Ad T Z‖ ≤ K * ε * ‖Z‖) :
+    ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 2 * K) * ε * 1280 * ‖Z‖ := by
   classical
   let A := singleBump S U c Z
-  let D : Form1 N (SequenceAverages.N0 S) := fun i x => (coefficient S c i x : ℂ) • Z
+  let D : Form1 N (SequenceAverages.N0 S) := fun i x => (coefficient S c i x : ℂ) • Ad T Z
   let Q (V : Config N (SequenceAverages.N0 S)) :=
     Qseq S (fun _ => True) (fun W => LogM (W : Mat)) V
   let B := Bq S b.scale (initialFine S b) b.1.2.2
@@ -662,7 +665,7 @@ theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
       change ‖(coefficient S c e.2 e.1 : ℂ) • Ad (U.hol (transportPath S c e.1)) Z‖ ≤ _
       rw [norm_smul, SupportCont.opNorm_Ad_unitary hu]
       exact mul_le_mul_of_nonneg_right (hφ _ _) (norm_nonneg _)
-  have hmassD : ∑ e ∈ B, ‖(A - D) e.2 e.1‖ ≤ r * (1280 * (36 * ε * ‖Z‖)) := by
+  have hmassD : ∑ e ∈ B, ‖(A - D) e.2 e.1‖ ≤ r * (1280 * (K * ε * ‖Z‖)) := by
     unfold r
     rw [← hs]
     apply row_bump_mass_le S b c (A - D) (by positivity)
@@ -670,11 +673,9 @@ theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
       simp [A, D, singleBump, hz]
     · intro e he hz
       change ‖(coefficient S c e.2 e.1 : ℂ) • Ad (U.hol (transportPath S c e.1)) Z -
-        (coefficient S c e.2 e.1 : ℂ) • Z‖ ≤ _
+        (coefficient S c e.2 e.1 : ℂ) • Ad T Z‖ ≤ _
       rw [← smul_sub, norm_smul]
-      exact mul_le_mul (hφ _ _)
-        (transportPath_Ad_sub_le S U hU hε hle c (hs ▸ hb) hz (hpath e he hz) Z)
-        (norm_nonneg _) (by norm_num)
+      exact mul_le_mul (hφ _ _) (hpath e he hz) (norm_nonneg _) (by norm_num)
   have hfirst : ‖Q U A b - Q oneC A b‖ ≤ C3 * ε * (1280 * ‖Z‖) := by
     dsimp only [Q]
     rw [qseq_rowIndex, qseq_rowIndex]
@@ -683,26 +684,53 @@ theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
     calc
       _ = C3 * ε * (r⁻¹ * r) * (1280 * ‖Z‖) := by ring
       _ ≤ _ := by rw [inv_mul_cancel₀ hr.ne', mul_one]
-  have hsecond : ‖Q oneC (A - D) b‖ ≤ 2 * (1280 * (36 * ε * ‖Z‖)) := by
+  have hsecond : ‖Q oneC (A - D) b‖ ≤ 2 * (1280 * (K * ε * ‖Z‖)) := by
     dsimp only [Q]
     rw [qseq_rowIndex]
     have hflat := Qat_one_le_active S (A - D) (rowIndex_mem S b) hn
     change ‖Qat S oneC (A - D) (rowIndex S b)‖ ≤ 2 * r⁻¹ * ∑ e ∈ B, ‖(A - D) e.2 e.1‖ at hflat
     refine hflat.trans ((mul_le_mul_of_nonneg_left hmassD (by positivity)).trans ?_)
-    change 2 * r⁻¹ * (r * (1280 * (36 * ε * ‖Z‖))) ≤ _
+    change 2 * r⁻¹ * (r * (1280 * (K * ε * ‖Z‖))) ≤ _
     calc
-      _ = 2 * (r⁻¹ * r) * (1280 * (36 * ε * ‖Z‖)) := by ring
+      _ = 2 * (r⁻¹ * r) * (1280 * (K * ε * ‖Z‖)) := by ring
       _ ≤ _ := by rw [inv_mul_cancel₀ hr.ne', mul_one]
   have hcal : sameScaleEntry S U b c Z = (Q U A b - Q oneC A b) + Q oneC (A - D) b := by
     rw [sameScaleEntry_apply, ite_eq_left hs]
     change Q U A b - (if c = b then Z else 0) = _
     have hf : Q oneC D b = if c = b then Z else 0 := by
-      simpa only [eq_comm] using coefficient_average_same_scale S c b hs.symm Z
+      have e : Q oneC D b = if c = b then Ad T Z else 0 := by
+        simpa only [eq_comm] using coefficient_average_same_scale S c b hs.symm (Ad T Z)
+      by_cases h : c = b
+      · simpa [h, hT h, Ad] using e
+      · simpa [h] using e
     rw [← hf, map_sub, Pi.sub_apply]
     abel
   rw [hcal]
   refine (norm_add_le _ _).trans ((add_le_add hfirst hsecond).trans ?_)
-  nlinarith only [show 0 ≤ ε * ‖Z‖ from by positivity]
+  exact le_of_eq (by ring)
+
+open RelativeAverage in
+open scoped Matrix.Norms.L2Operator in
+/-- In a gauge with controlled logarithms along the bump paths, the change
+in the same-scale entry is bounded by the averaging and path perturbations. -/
+theorem sameScaleEntry_bound_of_local_active {G : GaugeGroup N}
+    (hn : ∀ l, l < S.k → 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    (U : Config N (SequenceAverages.N0 S)) (hU : LatticeKappa.IsGField G U)
+    (b c : LBond S) (hb : 0 < b.scale) (hs : c.scale = b.scale)
+    {C3 ε : ℝ} (hC3 : 0 ≤ C3) (hε : 0 ≤ ε) (hle : ε ≤ 1 / 32)
+    (hQ : ∀ A : Form1 N (SequenceAverages.N0 S),
+      ‖Qat S U A (rowIndex S b) - Qat S oneC A (rowIndex S b)‖ ≤
+        C3 * ε * (((S.L : ℝ) ^ b.scale) ^ 4)⁻¹ *
+          ∑ e ∈ Bq S b.scale (initialFine S b) b.1.2.2, ‖A e.2 e.1‖)
+    (hpath : ∀ e ∈ Bq S b.scale (initialFine S b) b.1.2.2,
+      coefficient S c e.2 e.1 ≠ 0 → ∀ d ∈ transportPath S c e.1,
+        ∃ X : Mat, U.val d = expU (Complex.I • X) ∧ ‖X‖ ≤ ε * ((S.L : ℝ) ^ c.scale)⁻¹)
+    (Z : Mat) : ‖sameScaleEntry S U b c Z‖ ≤ (C3 + 192) * ε * 1280 * ‖Z‖ := by
+  have h := sameScaleEntry_bound_of_reference S hn U hU b c hs hC3 hε
+    (K := 36) (by norm_num) hQ 1 (fun _ => rfl) Z (by
+      intro e he hz
+      simpa [Ad] using transportPath_Ad_sub_le S U hU hε hle c (hs ▸ hb) hz (hpath e he hz) Z)
+  exact h.trans (by gcongr <;> norm_num)
 
 open SFBox RelativeAverage in
 open scoped Matrix.Norms.L2Operator in
