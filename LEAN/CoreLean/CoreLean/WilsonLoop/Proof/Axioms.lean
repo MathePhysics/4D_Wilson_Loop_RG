@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.StepRegions
+import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
 /-!
 # Axioms used by the proof files
 
@@ -1318,3 +1319,63 @@ info: 'CoreLean.WilsonLoop.Label.step_confinedRelics' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.step_confinedRelics
+
+/--
+info: 'CoreLean.WilsonLoop.lowerSemicontinuous_minVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lowerSemicontinuous_minVal
+
+/--
+info: 'CoreLean.WilsonLoop.isCompact_argmin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCompact_argmin
+
+/--
+info: 'CoreLean.WilsonLoop.argmin_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.argmin_nonempty_iff
+
+/--
+info: 'CoreLean.WilsonLoop.iInf_sublevelSup_eq_argminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.iInf_sublevelSup_eq_argminSupOrTop
+
+/--
+info: 'CoreLean.WilsonLoop.iInf_nearMinSup_eq_argminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.iInf_nearMinSup_eq_argminSup
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_sublevelSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_sublevelSup
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_argminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_argminSupOrTop
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_argminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_argminSup
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_of_measurableSet_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_of_measurableSet_graph
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_of_mem_argmin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_of_mem_argmin
