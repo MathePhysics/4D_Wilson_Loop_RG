@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SquareProperties
+import CoreLean.WilsonLoop.Proof.LoopDistance
 
 /-!
 # Axioms used by the proof files
@@ -841,3 +842,15 @@ info: 'CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Loop.ChordArcLE.card_bonds_le
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_dist_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_dist_of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.le_torusDist_of_dvd
