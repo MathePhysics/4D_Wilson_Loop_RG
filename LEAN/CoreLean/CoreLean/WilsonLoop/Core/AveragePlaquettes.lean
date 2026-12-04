@@ -28,9 +28,12 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   if the plaquettes of `V` with corners in a union `W` of cells of `T^{(j)}` are at most
   `α (a₀/a_n)²`, `α ≤ c₂`, `n ≤ j`, then those of `M^n(V)` with corners in `W` are at most
   `α + 2C₀α² ≤ 2α`.
-* `CoreLean.WilsonLoop.extend_mem_layerAvgDomain`: a field of `𝔘_W(a)`, `a ≤ c₂`, continued by
-  any background, lies in `layerAvgDomain D W`, for a sequence with `2L ≤ RM` and no domain
-  above the order `j` of `W`.
+* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain`: a field of
+  `𝔘_W(a)`, `a ≤ c₂`, continued by any background, lies in `layerAvgDomain D W`, for a sequence
+  with `2L ≤ RM` and a set `W` which contains the blocks of the bonds of the layers it reads (a
+  support of `def:support`, the torus, the support of a cube);
+  `CoreLean.WilsonLoop.extend_mem_layerAvgDomain` is the case of a union of cells of `T^{(j)}`
+  with no domain above the order `j`.
 * `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`,
   `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`: `hO` for the problem of a cube, and
   the identification of the plaquette test with the `f_□` of the Core with no hypothesis on the
@@ -506,29 +509,29 @@ section Domain
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
 /-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the
-remark after `def:average`, with `lem:average-domain`(i), `prop:regular-averages`(ii) and
-`def:regular-fields`(i)): let `D` be a sequence of domains with `2L ≤ R M`, `W` a union of cells
-of `T^{(j)}`, and `Ω_{j+1} = ∅`.  A field `U ∈ 𝔘_W(a)` with `0 ≤ a ≤ c₂`, continued off `W` by
-any background, lies in `layerAvgDomain D W`: for every bond `c` of a layer `Γ_i` with both ends
-in `W`, the averages of the orders `l + 1 ≤ i` take the first branch of `eq:average` on the
-blocks `B^i(c₋) ∪ B^i(c₊)`.
+remark after `def:average` and the remark after `def:support`, with `lem:average-domain`(i),
+`prop:regular-averages`(ii) and `def:regular-fields`(i)): let `D` be a sequence of domains with
+`2L ≤ R M`, and `W` a set which contains the blocks of the bonds of the layers with both ends in
+`W` (`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a support of `def:support`, the torus,
+the support of a cube).  A field `U ∈ 𝔘_W(a)` with `0 ≤ a ≤ c₂`, continued off `W` by any
+background, lies in `layerAvgDomain D W`: for every bond `c` of a layer `Γ_i` with both ends in
+`W`, the averages of the orders `l + 1 ≤ i` take the first branch of `eq:average` on the blocks
+`B^i(c₋) ∪ B^i(c₊)`.
 
-The condition on `a` does not depend on `j`.  These blocks lie in `W ∩ Ω_{i-1}`
+The condition on `a` does not depend on `W`.  The blocks lie in `W ∩ Ω_{i-1}`
 (`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`), where the plaquettes of `U` are at
 most `a (a₀/a_{i-1})²`; by `prop:regular-averages`(ii) the plaquettes of `M^l(U)`, `l < i`, there
 are at most `2a`, and `√N · 4L² · 2a ≤ r_G` puts the loops of the averages of order `l + 1` in the
 ball (`lem:average-domain`(i)). -/
-theorem extend_mem_layerAvgDomain {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
-    (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
-    (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) {a : ℝ}
-    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) {U : SupportField G W}
-    (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
+theorem DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+    (hW : D.ContainsLayerBlocks W) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hG : G.LieInput) {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
+    {U : SupportField G W} (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
     U.extend B ∈ layerAvgDomain hr D W := by
   intro i hi b hb hb1 hb2
-  have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
   have hX := S.isUnion_bondCells hi b
-  have hXW : S.bondCells hi b ⊆ W :=
-    S.bondCells_subset hi (hW.of_dvd (Scales.grid_side_dvd _ _ hij)) hb1 hb2
+  have hXW : S.bondCells hi b ⊆ W := hW i hi b hb hb1 hb2
   have hXΩ : S.bondCells hi b ⊆ D.Ω (i - 1) := D.bondCells_subset_Ω_pred hRM hi hb
   refine mem_fineAvgDomainOn_of_plaqDev_le S hr hi hX (α := fun _ ↦ 2 * a)
     (fun _ _ ↦ by positivity) (fun _ _ ↦ ?_) fun l hl p hp ↦ ?_
@@ -557,6 +560,18 @@ theorem extend_mem_layerAvgDomain {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : Dom
       mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
   have h0 : 0 ≤ ε * ((S.L : ℝ) ^ 2) ^ l := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hx1 h0]
+
+/-- **The regular fields on a union of cells lie in the domain of the averages read by the
+constraints**: `DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain` for a union `W` of cells
+of `T^{(j)}` and `Ω_{j+1} = ∅` (the torus, `W = univ`, `j = k`; the support of a cube). -/
+theorem extend_mem_layerAvgDomain {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) {a : ℝ}
+    (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L) {U : SupportField G W}
+    (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
+    U.extend B ∈ layerAvgDomain hr D W :=
+  (DomainSeq.containsLayerBlocks_of_isUnion hj hW hΩ).extend_mem_layerAvgDomain hr hRM hG ha hc
+    hU B
 
 end Domain
 

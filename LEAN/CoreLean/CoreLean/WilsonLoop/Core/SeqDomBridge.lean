@@ -31,6 +31,8 @@ sequence `D.toSeqDom` has these sets as its domains.
   of `X` if and only if it lies in `X`; so `toTorus` is injective and order-reflecting.
 * `CoreLean.WilsonLoop.Scales.toTorus_sites`: the cells of the sites of a cube of the grid of side
   `L^e` make up the closed cube of side `a_e` centred at its centre (Core, `def:grids`).
+* `CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le`: a fine site within `d a₀` of a point of the
+  cell of `y` is within the `ℓ^∞`-distance `d` of `y`.
 * `CoreLean.WilsonLoop.Scales.le_dist_of_distGE`: our separation `DistGE` of two sets of sites
   bounds the distance of the points of their closed unions of cells.
 * `CoreLean.WilsonLoop.Scales.sp_eq_spacing`, `CoreLean.WilsonLoop.Scales.eta_eq_spacing_zero`:
@@ -188,6 +190,20 @@ variable {S}
 theorem norm_emb_sub (x y : Site S.size) :
     ‖S.emb x - S.emb y‖ = Blocks.dinf x y * eta S.L S.k :=
   Lattices.norm_emb_sub S.L_pos rfl x y
+
+/-- A fine site within the distance `d a₀` of a point of the cell `Δ₀(y)` of a fine site `y` lies
+within the `ℓ^∞`-distance `d` of `y`: the cell has the radius `a₀ / 2`, and `|x - y|_∞` is an
+integer. -/
+theorem dinf_le_of_dist_le {x y : Site S.size} {z : Tor (ellT S.L S.mT)}
+    (hz : z ∈ Δ S.L S.k S.mT 0 (S.emb y)) {d : ℕ} (hd : dist (S.emb x) z ≤ d * eta S.L S.k) :
+    Blocks.dinf x y ≤ d := by
+  have he : 0 < eta S.L S.k := eta_pos S.L_pos
+  rw [Δ, mem_cell, sp_eq_natCast_mul_eta, pow_zero, Nat.cast_one, one_mul] at hz
+  have tri : ‖S.emb x - S.emb y‖ ≤ ‖S.emb x - z‖ + ‖z - S.emb y‖ :=
+    norm_sub_le_norm_sub_add_norm_sub _ _ _
+  rw [norm_emb_sub, ← dist_eq_norm] at tri
+  have hlt : (Blocks.dinf x y : ℝ) * eta S.L S.k < ((d : ℝ) + 1) * eta S.L S.k := by nlinarith
+  exact Nat.lt_succ_iff.1 (by exact_mod_cast lt_of_mul_lt_mul_right hlt he.le)
 
 theorem emb_injective : Function.Injective S.emb :=
   Lattices.emb_injective S.L_pos rfl

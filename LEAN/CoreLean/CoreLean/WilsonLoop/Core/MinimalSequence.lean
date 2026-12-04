@@ -48,6 +48,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.minimalSeq`: the minimal sequence of the order `n` of a set `X`
   (`def:minimal-sequence`), a `DomainSeq` with the block size `M_c` and the separation `27`.
 * `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`).
+* `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a set contains the blocks of the bonds of
+  the layers with both ends in it (the remark after `def:support`).
 
 ## Main results
 
@@ -60,6 +62,12 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   every support (the first sentence of the remark after `def:support`, l.7002).
 * `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
   no bonds when `Ω_{j+1} = ∅`.
+* `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion`,
+  `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`,
+  `CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`: a union of cells of `T^{(j)}` with
+  `Ω_{j+1} = ∅`, a set containing the `2 a₁`-neighbourhood of `Ω₁` (if `2L ≤ RM`), and a support
+  with `R₂ M₁ ≥ 2` contain the blocks of the bonds of the layers they read (the remark after
+  `def:support`, l.7002).
 * `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
   per side.
 * `CoreLean.WilsonLoop.Scales.two_mul_L_add_two_le`: the lattices `T^{(i)}`, `i ≤ k`, have at
@@ -136,8 +144,9 @@ depends on `U` only on the bonds with both ends in this set.  Upstream counterpa
 `CoreLean.SmallFieldBlocks.Blk` of the lattice model `Blocks.DomSeq`, for the sequences
 `CoreLean.Lattices.SeqDom` of the continuum model) and `CoreLean.Lattices.SeqDom.blocks`
 (`LayerBonds2.lean`, in the continuum model).  The cells of the two lattice models agree
-(`CoreLean.WilsonLoop.Scales.centre_cubeOf_cells`), but an equation with `Xc` needs a map from
-`CoreLean.WilsonLoop.DomainSeq` to `SeqDom`, which is not formalised. -/
+(`CoreLean.WilsonLoop.Scales.centre_cubeOf_cells`), and the map `DomainSeq.toSeqDom` to
+`SeqDom` exists (`Core/SeqDomBridge.lean`); the equation `bondCells = Xc` is still to be
+proved. -/
 def bondCells {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) : Finset (Site S.size) :=
   (S.cells i hi).unionSites {(b.2 : (S.cells i hi).Idx), b.2 + unit (S.cellNum i) b.1}
 
@@ -296,6 +305,60 @@ theorem notMem_layerBonds_of_lt {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) {i : ℕ}
     rcases (D.mem_layerBonds.1 hb).1 with h | h
     · exact Finset.notMem_empty _ (hsub h)
     · exact Finset.notMem_empty _ (hsub h)
+
+/-! ### Sets which contain the blocks of the bonds of the layers they read -/
+
+/-- **`W` contains the blocks of the bonds of the layers with both ends in `W`** (Core, the remark
+after `def:support`, l.7002): for every bond `c` of a layer `Γ_i` with both ends in `W`, the
+blocks `B^i(c₋) ∪ B^i(c₊)` (`CoreLean.WilsonLoop.Scales.bondCells`) lie in `W`.  By the locality
+of the average (`lem:average`(ii)), `M^i(U)(c)` is then determined by the field on the bonds of
+`W`, and the constraints of `𝔙_W(V)` (`def:support`(ii)) read only the field on `W`.
+Upstream's parallel, for its `SupportCollar`, is
+`CoreLean.RetainedVariational.support_row_inside` (`RetainedSupportGeometry.lean`).
+
+This is what the problem on `W` uses of `W`.  It holds for a union of cells of `T^{(j)}` with
+`Ω_{j+1} = ∅` (`containsLayerBlocks_of_isUnion`: the torus, the supports of the cubes), for every
+set which contains the fine sites within the `ℓ^∞`-distance `2 a₁` of `Ω₁`, if `2L ≤ RM`
+(`containsLayerBlocks_of_mem_of_dinf_le`), and so for the supports of `def:support` with
+`R₂ M₁ ≥ 2` (`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`). -/
+def ContainsLayerBlocks (W : Finset (Site S.size)) : Prop :=
+  ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi, (S.cells i hi).centre b.2 ∈ W →
+    (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W → S.bondCells hi b ⊆ W
+
+variable {D}
+
+/-- **A union of cells of `T^{(j)}` contains the blocks of the bonds of the layers**, if
+`Ω_{j+1} = ∅`: the layers of the orders `i ≤ j` are the only ones with bonds, and a union of
+cells of `T^{(j)}` is a union of cells of `T^{(i)}`. -/
+theorem containsLayerBlocks_of_isUnion {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) : D.ContainsLayerBlocks W :=
+  fun i hi b hb hb1 hb2 ↦
+    have hij : i ≤ j := not_lt.1 fun h ↦ D.notMem_layerBonds_of_lt hΩ hi h b hb
+    S.bondCells_subset hi (hW.of_dvd (Scales.grid_side_dvd _ _ hij)) hb1 hb2
+
+/-- **A set which contains the `2 a₁`-neighbourhood of `Ω₁` contains the blocks of the bonds of
+the layers** (Core, the remark after `def:support`), for a sequence with `2L ≤ RM`.  The blocks of
+a bond of `Γ₀` are its ends; those of a bond of `Γ₁` lie within `3 a₁ / 2` of its end in `Ω₁`;
+those of a bond of `Γ_i`, `i ≥ 2`, lie in `Ω_{i-1} ⊂ Ω₁`
+(`CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`).  Upstream's parallel is
+`CoreLean.RetainedVariational.support_row_inside` (`RetainedSupportGeometry.lean`), for the rows
+`SFBounds.Xc` of the retained bonds of a set with its `SupportCollar`. -/
+theorem containsLayerBlocks_of_mem_of_dinf_le (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {W : Finset (Site S.size)}
+    (hW : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ 2 * S.L → x ∈ W) : D.ContainsLayerBlocks W := by
+  intro i hi b hb hb1 hb2 x hx
+  obtain _ | _ | m := i
+  · exact S.bondCells_subset hi (CubeGrid.isUnion_of_side_eq_one (by simp) W) hb1 hb2 hx
+  · obtain ⟨y, hy, hyΩ⟩ : ∃ y : Site (S.cellNum 1), (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
+        (S.cells 1 hi).centre y ∈ D.Ω 1 := by
+      rcases (D.mem_layerBonds.1 hb).1 with h | h
+      · exact ⟨_, Or.inl rfl, h⟩
+      · exact ⟨_, Or.inr rfl, h⟩
+    refine hW x _ hyΩ ((S.dinf_centre_le_of_mem_bondCells hx hy).trans ?_)
+    rw [pow_one]
+    omega
+  · have hx' : x ∈ D.Ω (m + 1) := D.bondCells_subset_Ω_pred hRM hi hb hx
+    exact hW x x (D.Ω_anti (by omega) hx') (by rw [Blocks.dinf_self]; exact Nat.zero_le _)
 
 end DomainSeq
 
@@ -462,7 +525,12 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 /-- A support of a sequence of domains (Core, `def:support`, l.6991), for the numbers
 `M₁ = L^{eM₁}` and `R₂` of the Core: a union `W` of cubes of `π^{M₁}_0` which contains every
 point at an `ℓ^∞`-distance of at most `R₂ M₁ a₁ = R₂ M₁ L a₀` from `Ω₁` (stated for the fine sites,
-see the implementation notes). -/
+see the implementation notes).
+
+The Core's condition `M₁ ≥ L²` of `def:support` (and `R₂ ≥ 1`) is not a field: the results which
+need the collar to reach the distance `2 a₁` assume `2 ≤ R₂ * L^{eM₁}` where needed
+(`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`,
+`CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`). -/
 structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) where
   /-- The fine sites of the support. -/
   sites : Finset (Site S.size)
@@ -485,9 +553,22 @@ theorem mem_of_dinf_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.
   have : 1 ≤ R₂ * S.L ^ eM₁ := Nat.one_le_iff_ne_zero.2 (by positivity)
   nlinarith
 
-/-- `Ω₁` lies in a support, if `R₂ ≥ 1`. -/
-theorem Ω_one_subset (hR₂ : 0 < R₂) : D.Ω 1 ⊆ W.sites := fun y hy ↦
-  W.mem_of_dinf_le_one hR₂ hy (by simp)
+/-- `Ω₁` lies in a support. -/
+theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
+  W.mem_of_dinf_le y y hy (by simp)
+
+/-- A support contains the fine sites within the distance `2 a₁ = 2L a₀` of `Ω₁`, if
+`R₂ M₁ ≥ 2` (the Core has `M₁ ≥ L²`, `def:support`). -/
+theorem mem_of_dinf_le_two_mul (hM : 2 ≤ R₂ * S.L ^ eM₁) {x y : Site S.size} (hy : y ∈ D.Ω 1)
+    (hxy : Blocks.dinf x y ≤ 2 * S.L) : x ∈ W.sites :=
+  W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
+
+/-- **A support contains the blocks of the bonds of the layers with both ends in it** (Core, the
+remark after `def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the averages read by
+the constraints of `𝔙_W(V)` are determined by the field on `W`. -/
+theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
+    D.ContainsLayerBlocks W.sites :=
+  containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
 
 end Support
 

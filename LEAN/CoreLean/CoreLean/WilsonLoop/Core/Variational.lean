@@ -60,10 +60,12 @@ The definitions of this file are the problem on the torus-level data of `CoreLea
 Upstream states the same problem on its retained layer: `CoreLean.RetainedVariational.DataFibre`,
 `RegularData`, `MinimalField` and `CriticalField` (`RetainedVariationalProblem.lean`), with
 `CoreLean.RetainedGauge.RegularField` and the covariance theorem
-`CoreLean.RetainedVariational.retained_problem_covariance`.  These definitions are to be bridged
-to upstream's (`fieldsWithData ↔ DataFibre`, `IsRegularData ↔ RegularData`,
-`IsMinimal ↔ MinimalField`, …), and are kept together here for that purpose; their gauge
-covariance is `Core/VariationalCovariance.lean`.
+`CoreLean.RetainedVariational.retained_problem_covariance`.  On a support they are
+identified with upstream's supported problem (`RetainedSupportRestriction.lean`):
+`regularFields ↔ SupportedRegularField` in `Core/SupportedConfigBridge.lean`,
+`fieldsWithData ↔ SupportedDataFibre` and `IsMinimal ↔ SupportedMinimalField` in
+`Core/SupportedFibreBridge.lean`.  The bridges on the torus (`IsRegularData ↔ RegularData`, …)
+are still to be written.  Their gauge covariance is `Core/VariationalCovariance.lean`.
 
 ## References
 

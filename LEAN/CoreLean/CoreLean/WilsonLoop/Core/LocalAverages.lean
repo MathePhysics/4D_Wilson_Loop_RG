@@ -22,11 +22,11 @@ On the lattices of a run the cone of a bond `c` of `T^{(i)}` is that of
 `CoreLean.WilsonLoop.fineAvgDomainOn` on the blocks `B^i(c₋) ∪ B^i(c₊)` of order `i`
 (`CoreLean.WilsonLoop.Scales.bondCells`), and the domain `𝒪_W = layerAvgDomain` asks exactly this
 for the bonds of the layers.  For `U ∈ 𝔘_W(α)` with `0 ≤ α ≤ c₂`, a sequence with `2L ≤ RM`,
-`W` a union of cells of `T^{(j)}` and `Ω_{j+1} = ∅`
-(`CoreLean.WilsonLoop.extend_mem_layerAvgDomain`; these hold on the torus, `W = univ`, `j = k`)
-the constraints of `𝔙_W(V)` therefore read
-upstream's holomorphic averages.  For the Core's supports of deep sequences the hypotheses on `W`
-need not hold; a variant for `DomainSeq.Support` is still owed.
+and a set `W` which contains the blocks of the bonds of the layers with both ends in `W`
+(`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: the supports of `def:support` (with
+`R₂ M₁ ≥ 2`), the torus, the supports of the cubes;
+`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain`) the constraints
+of `𝔙_W(V)` therefore read upstream's holomorphic averages.
 
 ## Main statements
 
@@ -44,9 +44,12 @@ need not hold; a variant for `DomainSeq.Support` is still owed.
 * `CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM_of_mem_layerAvgDomain`: the same on `𝒪_W`
   for the bonds of the layers.
 * `CoreLean.WilsonLoop.mem_fieldsWithData_iff_Mpow_LogM`,
-  `CoreLean.WilsonLoop.mem_constraintSet_iff_Mpow_LogM`: on `𝒪_W`, and on `𝔘_W(α)` for
-  `α ≤ c₂`, the constraints of `𝔙_W(V)` are the constraints `Mpow U j (c) = V(c)` of upstream's
-  data fibres.
+  `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM`: on `𝒪_W`,
+  and on `𝔘_W(α)` for `α ≤ c₂`, the constraints of `𝔙_W(V)` are the constraints
+  `Mpow U j (c) = V(c)` of upstream's data fibres;
+  `CoreLean.WilsonLoop.DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM` and
+  `CoreLean.WilsonLoop.mem_constraintSet_iff_Mpow_LogM` are the cases of a support of
+  `def:support` and of a union of cells of `T^{(j)}` with `Ω_{j+1} = ∅`.
 
 ## Implementation notes
 
@@ -323,12 +326,29 @@ theorem mem_fieldsWithData_iff_Mpow_LogM {V : Data G S} {U : SupportField G W}
 variable [NeZero N]
 
 /-- **The constraint set `𝔘_W(α) ∩ 𝔙_W(V)` in upstream's terms** (Core, `def:minimal`,
-`def:support`, `def:regular-fields`): for `0 ≤ α ≤ c₂`, a sequence with `RM ≥ 2L`, a union `W` of
-cells of `T^{(j)}` and `Ω_{j+1} = ∅`, a field on `W` lies in `𝔘_W(α) ∩ 𝔙_W(V)` if and only if it
-lies in `𝔘_W(α)` and satisfies the constraints `Mpow U i (c) = V(c)` of upstream's data fibres
-at the bonds of the layers with both ends in `W`: the fields of `𝔘_W(α)` lie in `𝒪_W`
-(`CoreLean.WilsonLoop.extend_mem_layerAvgDomain`, `lem:average-domain`(i) and
-`prop:regular-averages`(ii)), where the two averages agree. -/
+`def:support`, `def:regular-fields`): for `0 ≤ α ≤ c₂`, a sequence with `RM ≥ 2L` and a set `W`
+which contains the blocks of the bonds of the layers with both ends in `W`, a field on `W` lies in
+`𝔘_W(α) ∩ 𝔙_W(V)` if and only if it lies in `𝔘_W(α)` and satisfies the constraints
+`Mpow U i (c) = V(c)` of upstream's data fibres at the bonds of the layers with both ends in `W`:
+the fields of `𝔘_W(α)` lie in `𝒪_W`
+(`CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain`,
+`lem:average-domain`(i) and `prop:regular-averages`(ii)), where the two averages agree. -/
+theorem DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM
+    (hW : D.ContainsLayerBlocks W) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L) {V : Data G S}
+    {U : SupportField G W} :
+    U ∈ constraintSet hr D W hG α V ↔ U ∈ regularFields D W hG α ∧
+      ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi,
+        (S.cells i hi).centre b.2 ∈ W → (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W →
+          Mpow S.blockRadius S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
+            ((U.extend V.background).cast S.size_eq_nn).toConfig i b.1
+            (b.2.cast (Scales.cellNum_eq_nn hi)) = (V i b.1 b.2 : GLN) :=
+  and_congr_right fun hU ↦ mem_fieldsWithData_iff_Mpow_LogM hr
+    (hW.extend_mem_layerAvgDomain hr hRM hG hα hc hU V.background)
+
+/-- **The constraint set on a union of cells in upstream's terms**:
+`DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM` for a union `W` of cells of
+`T^{(j)}` and `Ω_{j+1} = ∅` (the torus, `W = univ`, `j = k`; the support of a cube). -/
 theorem mem_constraintSet_iff_Mpow_LogM (hRM : 2 * S.L ≤ R * S.L ^ e) {j : ℕ} (hj : j ≤ S.k)
     (hW : (S.cells j hj).IsUnion W) (hΩ : D.Ω (j + 1) = ∅) (hG : G.LieInput) {α : ℝ}
     (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L) {V : Data G S} {U : SupportField G W} :
@@ -338,8 +358,27 @@ theorem mem_constraintSet_iff_Mpow_LogM (hRM : 2 * S.L ≤ R * S.L ^ e) {j : ℕ
           Mpow S.blockRadius S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
             ((U.extend V.background).cast S.size_eq_nn).toConfig i b.1
             (b.2.cast (Scales.cellNum_eq_nn hi)) = (V i b.1 b.2 : GLN) :=
-  and_congr_right fun hU ↦ mem_fieldsWithData_iff_Mpow_LogM hr
-    (extend_mem_layerAvgDomain S hr D hRM hj hW hΩ hG hα hc hU V.background)
+  (DomainSeq.containsLayerBlocks_of_isUnion hj hW hΩ).mem_constraintSet_iff_Mpow_LogM hr hRM hG
+    hα hc
+
+/-- **The constraint set on a support in upstream's terms** (Core, `def:support`, the remark
+after it, `def:minimal`): for a support `W` of `def:support` with `R₂ M₁ ≥ 2` (the Core has
+`M₁ ≥ L²`), a sequence with `RM ≥ 2L` and `0 ≤ α ≤ c₂`, a field on `W` lies in
+`𝔘_W(α) ∩ 𝔙_W(V)` if and only if it lies in `𝔘_W(α)` and satisfies the constraints
+`Mpow U i (c) = V(c)` of upstream's data fibres at the bonds of the layers with both ends in
+`W`. -/
+theorem DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k}
+    {R₂ : ℕ} (W : D.Support eM₁ heM₁ R₂) (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hM : 2 ≤ R₂ * S.L ^ eM₁) (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) {V : Data G S} {U : SupportField G W.sites} :
+    U ∈ constraintSet hr D W.sites hG α V ↔ U ∈ regularFields D W.sites hG α ∧
+      ∀ i (hi : i ≤ S.k), ∀ b ∈ D.layerBonds i hi,
+        (S.cells i hi).centre b.2 ∈ W.sites →
+          (S.cells i hi).centre (b.2 + unit _ b.1) ∈ W.sites →
+          Mpow S.blockRadius S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
+            ((U.extend V.background).cast S.size_eq_nn).toConfig i b.1
+            (b.2.cast (Scales.cellNum_eq_nn hi)) = (V i b.1 b.2 : GLN) :=
+  (W.containsLayerBlocks hRM hM).mem_constraintSet_iff_Mpow_LogM hr hRM hG hα hc
 
 end Layers
 

@@ -145,6 +145,13 @@ theorem isUnion_univ : g.IsUnion univ := fun _ _ _ _ => mem_univ _
 
 theorem isUnion_empty : g.IsUnion ∅ := fun _ hx => absurd hx (notMem_empty _)
 
+/-- Every set of sites is a union of cubes of a grid of side `1`, whose cubes are the sites. -/
+theorem isUnion_of_side_eq_one (hg : g.side = 1) (X : Finset (Site n)) : g.IsUnion X :=
+  fun x hx y hy => by
+    have hc : ∀ z : Site n, g.centre (g.cubeOf z) = z := fun z =>
+      centre_cubeOf_eq_self_iff.2 fun μ => ⟨(z μ).val, by rw [hg]; simp⟩
+    rwa [← hc y, mem_sites.1 hy, hc x]
+
 theorem IsUnion.compl (h : g.IsUnion X) : g.IsUnion Xᶜ := by
   obtain ⟨Y, rfl⟩ := isUnion_iff_exists.1 h
   rw [← unionSites_compl]

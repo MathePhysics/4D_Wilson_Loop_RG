@@ -81,6 +81,7 @@ import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
+import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 
 /-!
 # Axioms used by the proof files
@@ -3471,3 +3472,127 @@ info: 'CoreLean.WilsonLoop.image_toSupported_regularFields' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.image_toSupported_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.isUnion_of_side_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.isUnion_of_side_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_two_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_two_mul
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.supportCollar_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.supportCollar_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.supportCollar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.supportCollar
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_supportCollar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_supportCollar
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff
+
+/--
+info: 'CoreLean.WilsonLoop.layerData_supportedConfigValue_toLBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerData_supportedConfigValue_toLBond
+
+/--
+info: 'CoreLean.WilsonLoop.toSupported_mem_supportedDataFibre_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toSupported_mem_supportedDataFibre_iff
+
+/--
+info: 'CoreLean.WilsonLoop.toSupported_mem_supported_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toSupported_mem_supported_iff
+
+/--
+info: 'CoreLean.WilsonLoop.image_toSupported_constraintSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.image_toSupported_constraintSet
+
+/--
+info: 'CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff

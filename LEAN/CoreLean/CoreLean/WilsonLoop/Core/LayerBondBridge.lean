@@ -37,6 +37,9 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
   `V_j(μ, y)`.
 * `CoreLean.WilsonLoop.DomainSeq.layerData_toLBond`: on the domain of the averages read by the
   constraints, upstream's `layerData` at a bond of a layer is our average `M^j(U)` there.
+* `CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff`: upstream's retained layer
+  bonds (`BlockFormDirichlet.retainedLayerBonds`) of a support `W` are the bonds of the layers
+  with both ends in `W`.
 * `CoreLean.WilsonLoop.DomainSeq.layerData_eq_toLayer_iff`: on that domain (for `W = 𝕋`), the
   constraints `M^j(U)(c) = V(c)` of `𝔙(V)` at all the bonds of the layers say that upstream's
   `layerData` of `U` is `V.toLayer`.
@@ -279,6 +282,28 @@ def layerBondEquiv : D.LayerBond ≃ LBond D.toSeqDom where
 theorem layerBondEquiv_apply (b : D.LayerBond) :
     D.layerBondEquiv b = D.toLBond (Fin.is_le b.1) b.2.1 b.2.2 :=
   rfl
+
+/-! ### The retained layer bonds of a support -/
+
+variable {D} in
+/-- **Upstream's retained layer bonds of a support** are the bonds of the layers with both ends
+in it: the bond `(j, y, μ)` of the layers of `D.toSeqDom` of a bond `(μ, y)` of `Γ_j` lies in
+`retainedLayerBonds` of the points of the transported support `W` if and only if both ends of
+`(μ, y)` lie in `W` (Core, `def:support`(ii)). -/
+theorem toLBond_mem_retainedLayerBonds_iff {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (b : Fin 4 × Site (S.cellNum j)) (hb : b ∈ D.layerBonds j hj) :
+    D.toLBond hj b hb ∈ BlockFormDirichlet.retainedLayerBonds D.toSeqDom
+        (D.toSeqDom.ef '' (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))) ↔
+      (S.cells j hj).centre b.2 ∈ W ∧ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W := by
+  have hbend : D.toSeqDom.bend j (S.emb ((S.cells j hj).centre b.2)) b.1 =
+      S.emb ((S.cells j hj).centre (b.2 + unit _ b.1)) :=
+    (emb_centre_add_unit hj b.2 b.1).symm
+  have hW : D.toSeqDom.ef '' (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) =
+      S.emb '' (W : Set (Site S.size)) := D.ef_image_cast
+  change S.emb ((S.cells j hj).centre b.2) ∈ D.toSeqDom.ef '' _ ∧
+    D.toSeqDom.bend j (S.emb ((S.cells j hj).centre b.2)) b.1 ∈ D.toSeqDom.ef '' _ ↔ _
+  rw [hbend, hW]
+  exact and_congr S.emb_injective.mem_set_image S.emb_injective.mem_set_image
 
 end DomainSeq
 
