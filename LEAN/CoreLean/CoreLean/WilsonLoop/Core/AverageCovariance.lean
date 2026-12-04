@@ -29,8 +29,9 @@ lines of that file.
 * `CoreLean.Config.blockAverage_gauge`, `CoreLean.WilsonLoop.blockAverage_gauge`: the average is
   gauge covariant.
 * `CoreLean.WilsonLoop.averagePow_gauge`, `CoreLean.WilsonLoop.fieldAverage_gauge`,
-  `CoreLean.WilsonLoop.gauge_mem_avgDomain_iff`, `CoreLean.WilsonLoop.gauge_mem_fineAvgDomain_iff`:
-  the iterated average is covariant, and its domain `𝒪` is gauge invariant.
+  `CoreLean.WilsonLoop.gauge_mem_avgDomain_iff`, `CoreLean.WilsonLoop.avgLoopsAt_gauge`,
+  `CoreLean.WilsonLoop.gauge_mem_fineAvgDomainOn_iff`: the iterated average is covariant, and its
+  domains (the global `𝒪` and the domain `𝒪_W` read on a support) are gauge invariant.
 * `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
   `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
@@ -517,7 +518,7 @@ theorem gauge_mem_fieldsWithData_iff (V : Data G S) (U : SupportField G W)
   rw [Data.background_gauge, SupportField.extend_gauge, fieldAverage_gauge,
     Data.gauge_apply_of_le _ _ hj, GField.gauge_apply_eq_iff]
 
-/-- `U ↦ U^u` maps the fields whose continuation lies in `𝒪` to those for the transformed data. -/
+/-- `U ↦ U^u` maps the fields whose continuation lies in `𝒪_W` to those for the transformed data. -/
 theorem gauge_mem_avgDomainOn_iff {j : ℕ} (hj : j ≤ S.k) (V : Data G S) (U : SupportField G W)
     (u : Site S.size → G.carrier) :
     U.gauge u ∈ avgDomainOn hr W j hj (V.gauge u) ↔ U ∈ avgDomainOn hr W j hj V := by

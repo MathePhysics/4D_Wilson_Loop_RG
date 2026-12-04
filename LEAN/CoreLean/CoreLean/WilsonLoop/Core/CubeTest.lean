@@ -35,19 +35,25 @@ minimisers form one gauge orbit, and in particular at the axial representative o
 
 ## Departures from the Core
 
-* **The domain `𝒪` of the averages.**  The average is continuous only on the closed set `𝒪` of
-  the fields whose loops lie in the ball of radius `r_G` (`def:average`, l.1036;
-  `CoreLean.WilsonLoop.fineAvgDomain`).  The fibre of `cubeGraph` over `V_j` is
-  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪`, and it is empty unless the straight extension `Q^{s*}_j V_j`
-  lies in `𝒪` (`CoreLean.WilsonLoop.cubeDataDomain`); on that set the data are continuous in
-  `V_j` (`CoreLean.WilsonLoop.continuousOn_cubeData`), which makes the graph closed.  Neither
-  restriction changes the test in the Core's regime, but neither is proved here:
-  - the loops of the straight extension have trivial holonomy (the remark after
-    `def:cube-minimiser`, l.12791), so `Q^{s*}_j V_j ∈ 𝒪`; this needs the comparison of the
-    averages described in `CoreLean.WilsonLoop.CubeProblem` ("Not formalised");
-  - `𝔘_W(a^v_0) ⊆ 𝒪` for small `a^v_0` (the remark after `def:average`, l.1053,
-    `lem:average-domain`; `CoreLean.BlockHolonomies.block_holonomies_i`).
-  The identification theorems take both as explicit hypotheses (`hdom`, `hO`).
+* **The domain `𝒪_W` of the averages read.**  The average is continuous only where the loops lie
+  in the ball of radius `r_G` (`def:average`, l.1036).  The fibre of `cubeGraph` over `V_j` is
+  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, where `𝒪_W = avgDomainOn W j`
+  (`CoreLean.WilsonLoop.fineAvgDomainOn`) asks the first branch of `eq:average` only for the
+  averages of the orders `i ≤ j` and only at the bonds of `T^{(i)}` with both ends in `W = □^{∼4}`: exactly the averages which the
+  constraints of the minimal sequence of order `j` read, and those they depend on (the locality
+  of the average, `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`).  On `𝒪_W` these
+  averages are continuous, and the data `V_□` of the orders `i ≤ j` are continuous in `V_j`
+  everywhere (`CoreLean.WilsonLoop.continuous_cubeData_of_le`), which makes the graph closed.
+  There is no condition on `V_j`: the straight extension lies in `𝒪_W` for every `V_j`
+  (`CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn`).  (An earlier version asked the first
+  branch at every order `i ≤ k` and every bond, which fails for general `V_j` at the orders
+  above `j` and at the bonds across `∂W`, so that the test was `∞` on fields where the Core's
+  `f_□` is finite.)  The one remaining hypothesis of the identification is `hO`:
+  `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ⊆ 𝒪_W`, the remark after `def:average` (l.1053) and
+  `lem:average-domain`(i) (l.1054); it is proved for `j ≤ 1` and small `a^v_0`
+  (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one`), and for `j ≥ 2` it needs bounds on
+  the plaquettes of the averages `M^i(U)`, `1 ≤ i < j` (`lem:average`(iv), not formalised; see
+  `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`).
 * **Regularity with a constant `ε₁ ≤ a^v_1`** is regularity with the constant `a^v_1`, since the
   condition of `def:regular-data` is monotone in the constant; the test uses the latter.
 * **The minimal configuration** of the Core is replaced by the supremum over all minimisers (no
@@ -67,8 +73,7 @@ minimisers form one gauge orbit, and in particular at the axial representative o
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.cubeDataDomain`, `CoreLean.WilsonLoop.cubeGraph`: the parameters at which
-  the data are continuous, and the closed graph `{(V_j, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪}`.
+* `CoreLean.WilsonLoop.cubeGraph`: the closed graph `{(V_j, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪_W}`.
 * `CoreLean.WilsonLoop.cubeTestValue`: `φ(U) = sup_{p ⊂ □^∼} (a_j/a₀)² |U(∂p) - 1|` in `[0, ∞]`.
 * `CoreLean.WilsonLoop.cubeTest`: the plaquette test `f_□(V_j)`.
 * `CoreLean.WilsonLoop.DomainSeq.detGauges`: `𝒢_𝐁`.
@@ -337,7 +342,7 @@ open scoped Classical in
 /-- **The plaquette test `f_□(V_j)` of a cube `□` of `𝗌_j`** (Core, `def:cube-minimiser`(ii),
 `eq:plaquette-test`), without a choice of minimiser: `∞` if the data `V_□` are not regular with
 the constant `a^v_1`; otherwise the largest value of `φ(U) = sup_{p ⊂ □^∼} (a_j/a₀)² |U(∂p) - 1|`
-over the minimisers `U` of the action `A_W` on `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪`, and `∞` if this set
+over the minimisers `U` of the action `A_W` on `𝔘_W(a^v_0) ∩ 𝔙_W(V_□) ∩ 𝒪_W`, and `∞` if this set
 is empty.  See the module docstring for the departures from the Core. -/
 def cubeTest (V : GField G (C.cellNum j)) : ℝ≥0∞ :=
   if IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V then
@@ -405,8 +410,8 @@ theorem cubeTestValue_le_cubeTest {V : GField G (C.cellNum j)}
   rw [cubeTest_of_isRegularCubeData hreg, argminSupOrTop_of_nonempty hne]
   exact le_biSup (cubeTestValue C j hj c) hU
 
-/-- **The test reads the minimisers only through `φ`.**  Let the data be regular, let the straight
-extension and the constraint set lie in `𝒪`, and let `U` be a minimal field (`def:minimal`).  If
+/-- **The test reads the minimisers only through `φ`.**  Let the data be regular, let the
+constraint set lie in `𝒪_W`, and let `U` be a minimal field (`def:minimal`).  If
 every minimal field is a gauge transform of `U`, then `f_□(V_j) = φ(U)`. -/
 theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
     (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
@@ -438,7 +443,7 @@ theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
 
 /-- **Identification with the test of the Core.**  Under the hypothesis `MinimalOrbit` for the
 problem of the cube (`thm:minimiser`(i), (i′), (ii) with `thm:support`), if the data are regular
-and the straight extension and the constraint set lie in `𝒪`, then `f_□(V_j) = φ(U)` for every
+and the constraint set lies in `𝒪_W`, then `f_□(V_j) = φ(U)` for every
 minimal field `U`; in particular for the minimal configuration `U_{j,□}(V_j)` in the axial gauge
 of `def:cube-minimiser`(ii), so that `cubeTest` is the `f_□` of `eq:plaquette-test`. -/
 theorem cubeTest_eq_of_isMinimal {β : Type*} [Zero β]

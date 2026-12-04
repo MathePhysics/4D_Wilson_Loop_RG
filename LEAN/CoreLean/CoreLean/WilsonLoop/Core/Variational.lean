@@ -51,24 +51,42 @@ in the domain on which the averages are continuous.  References `l.N` are to lin
 
 ## The domain of the averages and the closedness of the constraint set
 
-The average is not continuous: it jumps where a loop leaves the ball of radius `r_G`.  The set
-`𝔙(V)` is therefore not closed in general.  We use the closed set
-`CoreLean.WilsonLoop.avgDomain` of the fine fields at which every average of the iteration takes
-the first branch of `eq:average`, at every bond; on it `M^j` is continuous
-(`CoreLean.WilsonLoop.isClosed_avgDomain`, `CoreLean.WilsonLoop.continuousOn_averagePow`), and
-`𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪` is compact.  In the Core every estimate concerns fields in `𝒪`
-(the remark after `def:average`, l.1053, and `lem:average-domain`); that `𝔘_W(α)` lies in `𝒪`
-for small `α` is not proved here, and the existence theorem takes the inclusion as a hypothesis.
-Note that `𝒪` asks the first branch at *every* bond of every scale, of the field continued by
-`V₀`; the Core needs it only at the bonds which the constraints read.
+The average is not continuous: it jumps where a loop leaves the ball of radius `r_G`
+(`def:average`, l.1036-1051).  The set `𝔙_W(V)` is therefore not closed in general.  The
+constraints of `𝔙_W(V)` read the averages `M^i(U)(c)` only at the bonds `c` of the layers with
+both ends in `W`, and only at the orders `i` of the layers.  By the **locality of the average**
+(`CoreLean.WilsonLoop.continuousOn_blockAverage_apply`; `def:block-paths`: the paths of a bond
+`c` run in the two blocks `B(c₋) ∪ B(c₊)`), `M^{i+1}(U)(c)` reads `M^i(U)` only on the bonds of
+the two blocks of `c`; if `W` is a union of cells of `T^{(j)}` and `i < j`, their ends are again
+centres in `W`.  So we use the set `𝒪_W = fineAvgDomainOn W j` of the fine fields at which the
+averages of the orders `i ≤ j` take the first branch of `eq:average` at the bonds of `T^{(i)}`
+with both ends in `W` (and nowhere else); it is closed and the averages read are continuous on it
+(`CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`).  The results on the support
+take `W` a union of cells of `T^{(j)}` and a sequence of domains with `Ω_{j+1} = ∅`, so that no
+constraint reads an order above `j`; for `j = k` the second condition always holds.
+
+In the Core every estimate concerns fields in `𝒪` (the remark after `def:average`, l.1053, and
+`lem:average-domain`); that `𝔘_W(α)` lies in `𝒪_W` for small `α` is proved for `j ≤ 1`
+(`CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one`) and reduced for `j ≥ 2` to bounds on the
+plaquettes of the averages (`CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`); the
+existence theorem takes the inclusion as a hypothesis.
+
+The global set `CoreLean.WilsonLoop.avgDomain` (the first branch at every bond of every step) is
+kept for the iterated average itself (`CoreLean.WilsonLoop.continuousOn_averagePow`); it is not
+used for the problem on a support, since it asks the first branch at bonds the constraints do
+not read, where it fails in general.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.GField.cast`: a gauge field transported along an equality of sizes.
-* `CoreLean.WilsonLoop.Config.AvgLoopsIn`, `CoreLean.WilsonLoop.avgDomain`: the set `𝒪` for one
-  step and for `k` steps.
+* `CoreLean.Config.AvgLoopsAt`, `CoreLean.Config.AvgLoopsIn`,
+  `CoreLean.WilsonLoop.avgDomain`: `𝒪_c` for one bond, `⋂_c 𝒪_c` for one step, and the global
+  set for `k` steps.
+* `CoreLean.WilsonLoop.blockPair`: the sites of the two blocks `B(c₋) ∪ B(c₊)` of a bond.
 * `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background`.
 * `CoreLean.WilsonLoop.fieldAverage S hr j`: `M^j` from the fine lattice to `T^{(j)}`.
+* `CoreLean.WilsonLoop.fineAvgDomainOn`, `CoreLean.WilsonLoop.avgDomainOn`: the domain `𝒪_W` of
+  the averages read on `W` up to the order `j`, for fine fields and for fields on `W`.
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`).
 * `CoreLean.WilsonLoop.fieldsWithData`: `𝔙_W(V)`.
@@ -78,12 +96,19 @@ Note that `𝒪` asks the first branch at *every* bond of every scale, of the fi
 
 ## Main results
 
+* `CoreLean.WilsonLoop.continuousOn_hol_lpathZ`, `CoreLean.WilsonLoop.isClosed_inter_avgLoopsAt`,
+  `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`: the locality of the loops and of the
+  average at a bond.
+* `CoreLean.WilsonLoop.averagePow_succ'`, `CoreLean.WilsonLoop.fieldAverage_succ`:
+  `M^{i+1} = M ∘ M^i`.
+* `CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`: `𝒪_W` is closed and the
+  averages read are continuous on it.
 * `CoreLean.WilsonLoop.isClosed_constraintSet_inter`,
-  `CoreLean.WilsonLoop.isCompact_constraintSet_inter`: `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪` is compact.
+  `CoreLean.WilsonLoop.isCompact_constraintSet_inter`: `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is compact.
 * `CoreLean.WilsonLoop.exists_isMinOn_constraintSet_inter`: the action attains its minimum on it
   when it is nonempty.
 * `CoreLean.WilsonLoop.exists_isMinimal_of_nonempty`: if `𝔘_W(α) ∩ 𝔙_W(V)` is nonempty and lies in
-  `𝒪`, a minimal field exists.
+  `𝒪_W`, a minimal field exists.
 -/
 
 open Finset

@@ -34,24 +34,20 @@ transport along the bond.  References `l.N` are to lines of the Core.
   extension of `V_j` to `T^{(i)}` for `i ≤ j`, and `M^j(Q^{s*}_j V_j) = V_j`.
 * `CoreLean.WilsonLoop.cubeData_eq_gridExt`, `CoreLean.WilsonLoop.cubeData_self`,
   `CoreLean.WilsonLoop.continuous_cubeData_of_le`: the data `V_□` of a cube on the layers `i ≤ j`.
-* `CoreLean.WilsonLoop.mem_cubeDataDomain_iff`, `CoreLean.WilsonLoop.mem_cubeDataDomain_of_eq`,
-  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_eq`: the hypothesis `hdom` of
-  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`.
+* `CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn`: for every `j` and every `V_j`, the
+  straight extension lies in the domain `fineAvgDomainOn W j` of the averages of the orders
+  `i ≤ j` (at every bond).
 
-## The hypothesis `hdom` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`
+## The former hypothesis `hdom`
 
-`hdom` asks that the straight extension `Q^{s*}_j V_j` lie in `fineAvgDomain`, the set where the
-averages of *all* the orders `i ≤ k` take their first branch at every bond.  For `i ≤ j` this
-holds for every `V_j` (`fieldAverage_straightExt`).  For `j < i ≤ k` the averages of order `i` of
-`Q^{s*}_j V_j` are the averages `M^{i-j}(V_j)` of the field `V_j` itself, whose loops are not
-small for a general `V_j`; so `hdom` is not true for every `V_j` when `j < k`
-(`mem_cubeDataDomain_iff` states exactly what it asks).  These orders do not enter the problem
-of the cube: the minimal sequence of the order `j` has no layers of order above `j`
-(`CoreLean.WilsonLoop.minimalSeq`), so neither the constraints `𝔙_W(V_□)` nor the regularity of
-the data read them.  Thus `hdom` is a defect of `CoreLean.WilsonLoop.cubeDataDomain` (it should ask
-the orders `i ≤ j` only), not a property of the Core's problem; it is proved here for `j = k`
-(`mem_cubeDataDomain_of_eq`, `cubeTest_eq_of_isMinimal_of_eq`), and for the orders `i ≤ j` at
-every `j`.
+An earlier version of the plaquette test asked the straight extension `Q^{s*}_j V_j` to lie in
+the set where the averages of *all* the orders `i ≤ k` take their first branch at every bond.
+For `j < i ≤ k` these are averages `M^{i-j}(V_j)` of `V_j` itself, whose loops are not small for
+a general `V_j`, so that hypothesis failed although these orders do not enter the problem of the
+cube (the minimal sequence of order `j` has no layers above `j`).  The domain is now restricted
+to the orders `i ≤ j` (`CoreLean.WilsonLoop.fineAvgDomainOn`), where it holds for every `V_j`
+(`straightExt_mem_fineAvgDomainOn`), and the hypothesis is gone: the graph of the problem of a
+cube asks no condition on `V_j` (`CoreLean.WilsonLoop.cubeGraph`).
 -/
 
 open Matrix

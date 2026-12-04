@@ -51,21 +51,18 @@ of that file.
 ## Main results
 
 * `CoreLean.WilsonLoop.continuous_straightExt`: the straight extension is continuous in `V_j`.
-* `CoreLean.WilsonLoop.continuousOn_cubeData`: the data `V_□` depend continuously on `V_j` where
-  the straight extension lies in the domain `𝒪` of the averages.
+* `CoreLean.WilsonLoop.isUnion_cubeSupport`, `CoreLean.WilsonLoop.cubeSeq_Ω_succ`: `□^{∼l}` is a
+  union of cells of `T^{(j)}`, and the minimal sequence of order `j` has no layers above `j`; so
+  the constraints of the problem read only the averages of the orders `i ≤ j` at bonds with both
+  ends in `□^{∼4}` (`CoreLean.WilsonLoop.fineAvgDomainOn`).
 * `CoreLean.WilsonLoop.cubePlaqValue_gauge`: the plaquette value is gauge invariant, so that it
   takes the same value on all the minimisers of one gauge orbit.
 * `CoreLean.WilsonLoop.cubeSupport_one_subset_four`: `□^∼ ⊆ □^{∼4}`.
 
-## Not formalised
+## Elsewhere and not formalised
 
-* The identities `M^i(Q^{s*}_j V_j) = Q^{s*}_{j,i} V_j` of the remark after `def:cube-minimiser`.
-  `CoreLean.StraightExtension.straight_extension_averages` proves them for the average formed with
-  the chart domain `CoreLean.GaugeGroup.inChart` and on the lattices of
-  `CoreLean.BoxGeometry` (`img`, `Bd`, `sval`); applying it here needs the comparison of that
-  average with `CoreLean.WilsonLoop.blockAverage` (they agree where all loops lie in the ball of
-  radius `r_G`, `CoreLean.Config.blockAverage_eq_avgG_chart`) and the identification of the
-  lattices of `BoxGeometry` with `Site (S.cellNum i)`, which are not written.
+* The identities `M^i(Q^{s*}_j V_j) = Q^{s*}_{j,i} V_j` of the remark after `def:cube-minimiser`
+  are proved in `CoreLean.WilsonLoop.StraightAverages` (`fieldAverage_straightExt`).
 * The minimiser `U_{j,□}(V_j)` and `f_□` itself (which need `thm:minimiser`, the axial gauge, and a
   measurable choice).
 -/
