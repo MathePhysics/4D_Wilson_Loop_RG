@@ -1,5 +1,6 @@
 import CoreLean.AverageHolo
 import CoreLean.Hessian
+import CoreLean.WilsonLoop.Sanity.Gauge
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Core.MinimalSequence
 
@@ -47,7 +48,9 @@ transformations.  References `l.N` are to lines of that file.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.bondsIn`, `CoreLean.WilsonLoop.innerBondsIn`.
-* `CoreLean.WilsonLoop.SupportField`, `.extend`, `.restrict`, `.gauge`.
+* `CoreLean.WilsonLoop.SupportField`, `.extend`, `.restrict`, `.gauge` (the gauge transformation
+  of a gauge field on the whole lattice is `CoreLean.WilsonLoop.GField.gauge` of
+  `CoreLean.WilsonLoop.Sanity.Gauge`).
 * `CoreLean.WilsonLoop.SupportField.action`: the action `A_W`.
 * `CoreLean.WilsonLoop.SupportField.plaqSup`: `sup_{p ⊂ T} |U(∂p) - 1|` over the plaquettes in a
   set `T ⊆ W`.
@@ -163,22 +166,6 @@ bond with both ends in `D` (Core, `def:support`). -/
 abbrev SupportField (G : GaugeGroup N) {n : ℕ} [NeZero n] (D : Finset (Site n)) :=
   bondsIn D → G.carrier
 
-namespace GField
-
-variable {G : GaugeGroup N}
-
-/-- The gauge transformation `V^u(b) = u(b₋) V(b) u(b₊)⁻¹` of a gauge field by a gauge
-transformation with values in `G` (`eq:gauge-transformation`). -/
-def gauge (V : GField G n) (u : Site n → G.carrier) : GField G n :=
-  fun μ x ↦ u x * V μ x * (u (x + unit n μ))⁻¹
-
-/-- The configuration of a gauge transform is the gauge transform of the configuration. -/
-theorem toConfig_gauge (V : GField G n) (u : Site n → G.carrier) :
-    (V.gauge u).toConfig = V.toConfig.gauge fun x ↦ (u x : GLN) := by
-  funext μ x
-  simp [gauge, toConfig, Config.gauge]
-
-end GField
 
 namespace SupportField
 

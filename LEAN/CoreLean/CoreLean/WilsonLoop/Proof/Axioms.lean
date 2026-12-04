@@ -50,6 +50,8 @@ import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Analysis.ArgminMeasurable
+import CoreLean.WilsonLoop.Core.CubeProblem
+
 /-!
 # Axioms used by the proof files
 
@@ -1379,3 +1381,87 @@ info: 'CoreLean.WilsonLoop.measurable_of_mem_argmin' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_of_mem_argmin
+
+/--
+info: 'CoreLean.WilsonLoop.minimalSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalSeq
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.Ω_one_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.Ω_one_subset
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.gauge_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gauge_mem_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_univ
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.current_extend_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.current_extend_congr
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_avgDomain_and_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_avgDomain_and_continuousOn
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_constraintSet_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_constraintSet_inter
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isMinimal_of_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isMinimal_of_nonempty
+
+/--
+info: 'CoreLean.WilsonLoop.isCompact_setOf_isMinimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCompact_setOf_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_cubeData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_cubeData
+
+/--
+info: 'CoreLean.WilsonLoop.cubePlaqValue_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubePlaqValue_gauge
