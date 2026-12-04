@@ -68,6 +68,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
+import CoreLean.WilsonLoop.Lattice.GField
 
 /-!
 # Axioms used by the proof files
@@ -2450,3 +2451,237 @@ info: 'CoreLean.WilsonLoop.softPiece_le' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.softPiece_le
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.ext' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.ext
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.comp_smul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.comp_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.smul_apply_eq_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.smul_apply_eq_iff
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.continuous_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.continuous_apply
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.measurable_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.measurable_apply
+
+/--
+info: 'CoreLean.Config.smul_eq_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.smul_eq_gauge
+
+/--
+info: 'CoreLean.Config.gauge_eq_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.gauge_eq_smul
+
+/--
+info: 'CoreLean.Config.val_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.val_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.ext
+
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_injective
+
+/--
+info: 'CoreLean.WilsonLoop.GField.hol_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.hol_cons
+
+/--
+info: 'CoreLean.WilsonLoop.GField.smul_eq_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.smul_eq_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.GField.gauge_eq_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.gauge_eq_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.gauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.gauge_one
+
+/--
+info: 'CoreLean.WilsonLoop.GField.gauge_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.gauge_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_smul_eq_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_smul_eq_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.GField.val_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.val_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.hol_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.hol_smul
+
+/--
+info: 'CoreLean.WilsonLoop.Loop.hol_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Loop.hol_smul
+
+/--
+info: 'CoreLean.WilsonLoop.Ensemble.observable_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Ensemble.observable_smul
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.smul_eq_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.smul_eq_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.gauge_eq_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.gauge_eq_smul
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.restrict_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.restrict_smul
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.extend_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.extend_smul
+
+/--
+info: 'CoreLean.WilsonLoop.Data.gauge_apply_of_not_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.gauge_apply_of_not_le
+
+/--
+info: 'CoreLean.WilsonLoop.Data.gauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.gauge_one
+
+/--
+info: 'CoreLean.WilsonLoop.Data.gauge_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.gauge_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Data.smul_eq_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.smul_eq_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Data.gauge_eq_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.gauge_eq_smul
+
+/--
+info: 'CoreLean.WilsonLoop.measurePreserving_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurePreserving_smul
+
+/--
+info: 'CoreLean.WilsonLoop.gibbsWeight_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gibbsWeight_smul
+
+/--
+info: 'CoreLean.WilsonLoop.expect_comp_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.expect_comp_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.smul_def' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.smul_def
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.map_id' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.map_id
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.map_comp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.map_comp
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.measurable_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.measurable_coe
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.measurable_ofFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.measurable_ofFun
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeTransform.equivFun_apply' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeTransform.equivFun_apply

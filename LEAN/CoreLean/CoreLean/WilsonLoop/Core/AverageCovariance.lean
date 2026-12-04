@@ -461,6 +461,50 @@ theorem gauge_apply_of_le (V : Data G S) (u : Site S.size → G.carrier) {i : �
     V.gauge u i = (V i).gauge fun y ↦ u ((S.cells i hi).centre y) := by
   simp [gauge, hi]
 
+theorem gauge_apply_of_not_le (V : Data G S) (u : Site S.size → G.carrier) {i : ℕ}
+    (hi : ¬ i ≤ S.k) : V.gauge u i = V i := by
+  simp [gauge, hi]
+
+@[simp]
+theorem gauge_one (V : Data G S) : V.gauge 1 = V := by
+  funext i
+  by_cases hi : i ≤ S.k
+  · rw [gauge_apply_of_le _ _ hi]
+    exact GField.gauge_one _
+  · rw [gauge_apply_of_not_le _ _ hi]
+
+/-- `(V^u)^v = V^{v u}`. -/
+theorem gauge_gauge (V : Data G S) (u v : Site S.size → G.carrier) :
+    (V.gauge u).gauge v = V.gauge (v * u) := by
+  funext i
+  by_cases hi : i ≤ S.k
+  · simp only [gauge_apply_of_le _ _ hi, GField.gauge_gauge]
+    rfl
+  · simp only [gauge_apply_of_not_le _ _ hi]
+
+/-- The gauge action of the gauge transformations of the fine lattice on data:
+`u • V = V^u`, the transform on `T^{(i)}` by the values of `u` at the centres of the cells
+(`lem:average`(iii), `lem:problem-covariance`).  Declared on its own, before the `MulAction`:
+`Data G S` is an abbreviation of a dependent function type, and without a direct `SMul`
+instance the search for `u • V` tries `Pi.instSMul`, which times out unifying
+`S.cellNum j =?= S.size`. -/
+instance instSMulGaugeTransform : SMul (GaugeTransform G.carrier S.size) (Data G S) where
+  smul u V := V.gauge u
+
+/-- The gauge transformations of the fine lattice act on data: `1 • V = V` and
+`(u v) • V = u • (v • V)` (`Data.gauge_one`, `Data.gauge_gauge`). -/
+instance instMulActionGaugeTransform : MulAction (GaugeTransform G.carrier S.size) (Data G S) where
+  one_smul V := gauge_one V
+  mul_smul u v V := (gauge_gauge V v u).symm
+
+/-- The gauge action on data is `Data.gauge`. -/
+theorem smul_eq_gauge (u : GaugeTransform G.carrier S.size) (V : Data G S) :
+    u • V = V.gauge u := rfl
+
+/-- `Data.gauge` is the gauge action. -/
+theorem gauge_eq_smul (V : Data G S) (u : Site S.size → G.carrier) :
+    V.gauge u = GaugeTransform.ofFun u • V := rfl
+
 /-- The background of the gauge transform of data is the gauge transform of the background. -/
 theorem background_gauge (V : Data G S) (u : Site S.size → G.carrier) :
     (V.gauge u).background = V.background.gauge u := by
@@ -472,13 +516,6 @@ theorem background_gauge (V : Data G S) (u : Site S.size → G.carrier) :
   rw [pow_zero, one_mul, ZMod.val_natCast, Nat.mod_eq_of_lt h, ZMod.natCast_zmod_val]
 
 end Data
-
-/-- Two gauge fields agree at a bond after a gauge transformation if and only if they agree
-before. -/
-theorem GField.gauge_apply_eq_iff {G : GaugeGroup N} {n : ℕ} (X Y : GField G n)
-    (w : Site n → G.carrier) (μ : Fin 4) (y : Site n) :
-    X.gauge w μ y = Y.gauge w μ y ↔ X μ y = Y μ y := by
-  simp [GField.gauge]
 
 section Problem
 

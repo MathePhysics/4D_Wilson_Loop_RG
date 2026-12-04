@@ -212,11 +212,6 @@ theorem zpow_center_mul_comm (k : ℤ) (g : G.carrier) :
     g * (z : G.carrier) ^ k = (z : G.carrier) ^ k * g :=
   Subgroup.mem_center_iff.1 (Subgroup.zpow_mem _ z.2 k) g
 
-/-- The value of a gauge field on a negative bond. -/
-theorem GField.val_neg (V : GField G n) (x : Site n) (ν : Fin 4) :
-    V.val ⟨x, ν, false⟩ = (V ν (x - unit n ν))⁻¹ := by
-  ext1; simp [Config.val, GField.toConfig]
-
 /-- `(τU)(b) = z ^ c U(b)` on every bond `b`, where `c` is the signed number of the crossings
 of the hyperplane by `b`. -/
 theorem val_centreTwist (V : GField G n) (b : Bond n) :

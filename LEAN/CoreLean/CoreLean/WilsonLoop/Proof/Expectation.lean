@@ -21,6 +21,7 @@ measure* `Z⁻¹ exp (-β A(U)) dU`, and derives the elementary properties of th
 * `CoreLean.WilsonLoop.expect_eq_integral`: the expectation is the integral with respect to the
   Gibbs measure.
 * `CoreLean.WilsonLoop.norm_expect_le`: `|𝔼[f]| ≤ C` if `|f| ≤ C`.
+* `CoreLean.WilsonLoop.expect_comp_smul`: the expectation is gauge invariant.
 * `CoreLean.WilsonLoop.expect_conj`: `𝔼[f̄]` is the complex conjugate of `𝔼[f]`
   ([WL] `lem:lattice-invariance`, second assertion).
 
@@ -58,29 +59,7 @@ theorem continuous_action [NeZero n] : Continuous (action : Config N n → ℂ) 
 
 namespace WilsonLoop
 
-variable {G : GaugeGroup N}
-
-/-- The configuration of a gauge field with values in `G` depends continuously on it. -/
-theorem GField.continuous_toConfig :
-    Continuous (GField.toConfig : GField G n → Config N n) := by
-  unfold GField.toConfig
-  fun_prop
-
-/-- The value of a gauge field on a bond depends continuously on the field. -/
-theorem GField.continuous_val_toConfig (b : Bond n) :
-    Continuous fun V : GField G n ↦ V.toConfig.val b := by
-  unfold Config.val GField.toConfig
-  split_ifs <;> fun_prop
-
-/-- The parallel transport along a path depends continuously on the gauge field. -/
-theorem GField.continuous_hol (γ : List (Bond n)) :
-    Continuous fun V : GField G n ↦ V.hol γ := by
-  refine Continuous.subtype_mk ?_ _
-  unfold Config.hol
-  exact continuous_list_prod _ fun b _ ↦ by
-    simpa using GField.continuous_val_toConfig (G := G) b
-
-variable (G) [NeZero n]
+variable (G : GaugeGroup N) [NeZero n]
 
 /-- The weight `exp (-β A(U))` of the lattice theory at `β = g₀⁻²`
 ([WL] `eq:lattice-measure`). -/
@@ -205,6 +184,25 @@ theorem expect_finset_sum (β : ℝ) {ι : Type*} (s : Finset ι) {f : ι → GF
     (hf : ∀ i ∈ s, Integrable (f i) (gibbsMeasure G n β)) :
     expect G n β (fun V ↦ ∑ i ∈ s, f i V) = ∑ i ∈ s, expect G n β (f i) := by
   simp only [expect_eq_integral, integral_finsetSum s hf]
+
+/-! ### Gauge invariance -/
+
+omit [CompactSpace G.carrier] in
+/-- The weight `exp (-β A(U))` is gauge invariant (Core `lem:action`(ii)). -/
+@[simp]
+theorem gibbsWeight_smul (β : ℝ) (u : GaugeTransform G.carrier n) (V : GField G n) :
+    gibbsWeight G β (u • V) = gibbsWeight G β V := by
+  rw [gibbsWeight, GField.toConfig_smul_eq_gauge, action_gauge, gibbsWeight]
+
+/-- `𝔼[F ∘ u] = 𝔼[F]` for every gauge transformation `u` and every function `F` of the gauge
+field: the measure `dU` and the action are gauge invariant. -/
+theorem expect_comp_smul (β : ℝ) (u : GaugeTransform G.carrier n) (f : GField G n → ℂ) :
+    expect G n β (fun V ↦ f (u • V)) = expect G n β f := by
+  unfold expect
+  congr 1
+  simpa only [GField.toConfig_smul_eq_gauge, action_gauge] using
+    (measurePreserving_smul (G := G) u).integral_comp (MeasurableEquiv.smul u).measurableEmbedding
+    fun V ↦ (Real.exp (-β * (action V.toConfig).re) : ℂ) * f V
 
 end WilsonLoop
 

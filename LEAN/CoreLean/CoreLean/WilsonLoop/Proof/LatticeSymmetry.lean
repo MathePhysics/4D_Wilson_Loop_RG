@@ -13,9 +13,8 @@ on the gauge fields by `(hU)(b) = U(hb)` ([WL] l.4421).
   `h(x)_{σ μ} = ε_μ x_μ + t_{σ μ}`.
 * `CoreLean.WilsonLoop.LatticeSymm.site`, `CoreLean.WilsonLoop.LatticeSymm.bond`: the action on
   the sites and on the bonds.
-* `CoreLean.WilsonLoop.GField.val`: the value of a gauge field with values in `G` on a bond, as
-  an element of `G`.
-* `CoreLean.WilsonLoop.LatticeSymm.pullback`: the gauge field `hU`.
+* `CoreLean.WilsonLoop.LatticeSymm.pullback`: the gauge field `hU`, in terms of the values
+  `CoreLean.WilsonLoop.GField.val` of `CoreLean.WilsonLoop.Lattice.GField`.
 
 ## Main results
 
@@ -118,34 +117,6 @@ end LatticeSymm
 /-! ### The action on the gauge fields -/
 
 variable {G : GaugeGroup N}
-
-/-- The value `U(b)` of a gauge field with values in `G` on a bond, as an element of `G`. -/
-def GField.val (V : GField G n) (b : Bond n) : G.carrier := ⟨V.toConfig.val b, V.val_mem b⟩
-
-@[simp] theorem GField.coe_val (V : GField G n) (b : Bond n) :
-    (V.val b : (Matrix (Fin N) (Fin N) ℂ)ˣ) = V.toConfig.val b := rfl
-
-@[simp] theorem GField.val_pos (V : GField G n) (x : Site n) (μ : Fin 4) :
-    V.val ⟨x, μ, true⟩ = V μ x := by
-  ext1; simp [Config.val, GField.toConfig]
-
-/-- `U(b⁻¹) = U(b)⁻¹`. -/
-theorem GField.val_rev [NeZero n] (V : GField G n) (b : Bond n) : V.val b.rev = (V.val b)⁻¹ := by
-  ext1; simp [Config.val_rev]
-
-/-- The value of a gauge field on a bond depends continuously on the field. -/
-theorem GField.continuous_val (b : Bond n) : Continuous fun V : GField G n ↦ V.val b :=
-  (GField.continuous_val_toConfig b).subtype_mk _
-
-/-- The parallel transport as the product of the values on the bonds. -/
-theorem GField.hol_eq_prod (V : GField G n) (γ : List (Bond n)) :
-    V.hol γ = (γ.map V.val).prod := by
-  ext1
-  induction γ with
-  | nil => rfl
-  | cons b γ ih =>
-    simp only [List.map_cons, List.prod_cons, Subgroup.coe_mul, ← ih]
-    rfl
 
 namespace LatticeSymm
 

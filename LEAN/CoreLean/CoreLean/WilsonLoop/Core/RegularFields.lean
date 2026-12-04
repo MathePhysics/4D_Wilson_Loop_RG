@@ -1,6 +1,6 @@
 import CoreLean.AverageHolo
 import CoreLean.Hessian
-import CoreLean.WilsonLoop.Sanity.Gauge
+import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Core.MinimalSequence
 
@@ -236,6 +236,43 @@ theorem gauge_gauge (U : SupportField G D) (u v : Site n → G.carrier) :
 theorem gauge_one (U : SupportField G D) : U.gauge 1 = U := by
   funext b
   simp [gauge]
+
+/-- The gauge action of the gauge transformations of the lattice on the fields on `D`:
+`u • U = U^u` (Core, `thm:support`). -/
+instance instMulActionGaugeTransform :
+    MulAction (GaugeTransform G.carrier n) (SupportField G D) where
+  smul u U := U.gauge u
+  one_smul U := gauge_one U
+  mul_smul u v U := (gauge_gauge U v u).symm
+
+/-- The gauge action on the fields on `D` is `SupportField.gauge`. -/
+theorem smul_eq_gauge (u : GaugeTransform G.carrier n) (U : SupportField G D) :
+    u • U = U.gauge u := rfl
+
+/-- `SupportField.gauge` is the gauge action. -/
+theorem gauge_eq_smul (U : SupportField G D) (u : Site n → G.carrier) :
+    U.gauge u = GaugeTransform.ofFun u • U := rfl
+
+@[simp]
+theorem smul_apply (u : GaugeTransform G.carrier n) (U : SupportField G D) (b : bondsIn D) :
+    (u • U) b = u b.1.2 * U b * (u (b.1.2 + unit n b.1.1))⁻¹ := rfl
+
+/-- The restriction to `D` commutes with the gauge action. -/
+@[simp]
+theorem restrict_smul (u : GaugeTransform G.carrier n) (V : GField G n) :
+    restrict D (u • V) = u • restrict D V := rfl
+
+/-- The extension of `u • U` by `u • B` is `u • (U.extend B)`. -/
+theorem extend_smul (u : GaugeTransform G.carrier n) (B : GField G n) (U : SupportField G D) :
+    (u • U).extend (u • B) = u • U.extend B :=
+  extend_gauge B U u
+
+/-- The gauge action on the fields on `D` is jointly continuous. -/
+instance instContinuousSMulGaugeTransform :
+    ContinuousSMul (GaugeTransform G.carrier n) (SupportField G D) where
+  continuous_smul := continuous_pi fun b ↦ by
+    simp only [smul_apply]
+    fun_prop
 
 /-! ### Plaquettes of `D` -/
 
