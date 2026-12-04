@@ -122,8 +122,12 @@ theorem L_pow_mul_cellNum {j : ℕ} (hj : j ≤ S.mT + S.k) :
 `T^{(i)}`, as a set of fine sites: the cells of `y` and of `y + e_μ` (the set `B^i(c)` of the
 Core, `lem:layer-bonds`).  By the locality of the average (Core, `lem:average`(ii)), `M^i(U)(c)`
 depends on `U` only on the bonds with both ends in this set.  Upstream counterparts:
-`CoreLean.SFBounds.Xc` (`SFComponentsFine.lean`, on the lattice `Blocks.DomSeq`) and
-`CoreLean.Lattices.SeqDom.blocks` (`LayerBonds2.lean`, in the continuum model). -/
+`CoreLean.SFBounds.Xc` (`SFComponentsFine.lean`, the union of the blocks
+`CoreLean.SmallFieldBlocks.Blk` of the lattice model `Blocks.DomSeq`, for the sequences
+`CoreLean.Lattices.SeqDom` of the continuum model) and `CoreLean.Lattices.SeqDom.blocks`
+(`LayerBonds2.lean`, in the continuum model).  The cells of the two lattice models agree
+(`CoreLean.WilsonLoop.Scales.centre_cubeOf_cells`), but an equation with `Xc` needs a map from
+`CoreLean.WilsonLoop.DomainSeq` to `SeqDom`, which is not formalised. -/
 def bondCells {i : ℕ} (hi : i ≤ S.k) (b : Fin 4 × Site (S.cellNum i)) : Finset (Site S.size) :=
   (S.cells i hi).unionSites {(b.2 : (S.cells i hi).Idx), b.2 + unit (S.cellNum i) b.1}
 

@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Proof.TorusDist
+import CoreLean.WilsonLoop.Core.SequenceNorms
 
 /-!
 # Axioms used by the proof files
@@ -1860,3 +1861,135 @@ info: 'CoreLean.WilsonLoop.Cubes.near_iff'' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Cubes.near_iff'
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing
+
+/--
+info: 'CoreLean.WilsonLoop.isMul_blockCtr' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMul_blockCtr
+
+/--
+info: 'CoreLean.WilsonLoop.blockCtr_blockIdx_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockCtr_blockIdx_eq_self_iff
+
+/--
+info: 'CoreLean.WilsonLoop.blockCtr_blockIdx_eq_cen1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockCtr_blockIdx_eq_cen1
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.isMul_centre' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.isMul_centre
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_self_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.mem_range_centre_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.mem_range_centre_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_cen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_cen
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.inLat_centre' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.inLat_centre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_cubeOf_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_cubeOf_grid
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_cubeOf_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_cubeOf_cells
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_range_centre_cells_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_range_centre_cells_iff
+
+/--
+info: 'CoreLean.Blocks.DomSeq.mem_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.DomSeq.mem_B
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toDomSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toDomSeq
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Ω_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Ω_anti
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_sdiff_iff_eq_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_sdiff_iff_eq_sc
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_sdiff_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_sdiff_sc
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.existsUnique_mem_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.existsUnique_mem_sdiff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_layer_iff_centre_mem_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_layer_iff_centre_mem_B
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_B_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_B_iff
+
+/--
+info: 'CoreLean.Blocks.inLat_cen' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.inLat_cen
+
+/--
+info: 'CoreLean.Blocks.cen_eq_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.cen_eq_self_iff

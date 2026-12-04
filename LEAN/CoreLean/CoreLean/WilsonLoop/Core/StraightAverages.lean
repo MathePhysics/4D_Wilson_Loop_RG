@@ -96,7 +96,7 @@ theorem Config.blockAverage_of_eq_V0 {r : ℝ} (hr : 0 ≤ r) {h n : ℕ} [NeZer
         Bp (WilsonLoop.scaleSite (2 * h + 1) y) h μ w) →
       (Bm (WilsonLoop.scaleSite (2 * h + 1) y) h (w + unit _ σ) ∨
         Bp (WilsonLoop.scaleSite (2 * h + 1) y) h μ (w + unit _ σ)) →
-      U σ w = V0 (WilsonLoop.scaleSite (2 * h + 1) y) h μ W σ w) :
+      U σ w = AxialReference.V0 (WilsonLoop.scaleSite (2 * h + 1) y) h μ W σ w) :
     (∀ x Γ Γ', Average.InBall r (U.hol (lpathZ (WilsonLoop.scaleSite (2 * h + 1) y) μ
       ((2 * h + 1 : ℕ) : ℤ) (offP h) (ordG h) x Γ Γ'))) ∧
       U.blockAverage r (2 * h + 1) μ y = W := by
@@ -105,20 +105,22 @@ theorem Config.blockAverage_of_eq_V0 {r : ℝ} (hr : 0 ≤ r) {h n : ℕ} [NeZer
   have hh : (2 * h + 1) / 2 = h := by omega
   have hnd : ∀ x Γ, (ordG h x Γ).Nodup := fun x Γ ↦ (ordG_perm h x Γ).nodup_iff.2 (by decide)
   have e1 : ∀ x Γ, U.hol (stair c (offP h x) (ordG h x Γ) 0) =
-      (V0 c h μ W).hol (stair c (offP h x) (ordG h x Γ) 0) := fun x Γ ↦
+      (AxialReference.V0 c h μ W).hol (stair c (offP h x) (ordG h x Γ) 0) := fun x Γ ↦
     StraightExtension.hol_agree hU _
       (StraightExtension.paths_in hn2 μ (offP_inM h x) _ (hnd x Γ)).1
   have e2 : ∀ x, U.hol (segZ μ (ofs c (offP h x)) ((2 * h + 1 : ℕ) : ℤ)) =
-      (V0 c h μ W).hol (segZ μ (ofs c (offP h x)) ((2 * h + 1 : ℕ) : ℤ)) := fun x ↦
+      (AxialReference.V0 c h μ W).hol (segZ μ (ofs c (offP h x)) ((2 * h + 1 : ℕ) : ℤ)) :=
+    fun x ↦
     StraightExtension.hol_agree hU _
       (StraightExtension.paths_in hn2 μ (offP_inM h x) [] List.nodup_nil).2.2
   have e3 : ∀ x Γ', U.hol (stair (ofs c (Pi.single μ ((2 * h + 1 : ℕ) : ℤ))) (offP h x)
-      (ordG h x Γ') 0) = (V0 c h μ W).hol (stair (ofs c (Pi.single μ ((2 * h + 1 : ℕ) : ℤ)))
-      (offP h x) (ordG h x Γ') 0) := fun x Γ' ↦
+      (ordG h x Γ') 0) = (AxialReference.V0 c h μ W).hol
+        (stair (ofs c (Pi.single μ ((2 * h + 1 : ℕ) : ℤ))) (offP h x) (ordG h x Γ') 0) :=
+    fun x Γ' ↦
     StraightExtension.hol_agree hU _
       (StraightExtension.paths_in hn2 μ (offP_inM h x) _ (hnd x Γ')).2.1
   have e4 : U.hol (segZ μ c ((2 * h + 1 : ℕ) : ℤ)) =
-      (V0 c h μ W).hol (segZ μ c ((2 * h + 1 : ℕ) : ℤ)) := by
+      (AxialReference.V0 c h μ W).hol (segZ μ c ((2 * h + 1 : ℕ) : ℤ)) := by
     have := (StraightExtension.paths_in (y := c) hn2 μ (inM_zero h) [] List.nodup_nil).2.2
     rw [ofs_zero] at this
     exact StraightExtension.hol_agree hU _ this
@@ -215,7 +217,7 @@ theorem gridExt_eq_V0 (hn : 4 * h + 4 ≤ (2 * h + 1) * p) (g : CubeGrid ((2 * h
     (hw : Bm (scaleSite (2 * h + 1) y) h w ∨ Bp (scaleSite (2 * h + 1) y) h μ w)
     (hw' : Bm (scaleSite (2 * h + 1) y) h (w + unit _ σ) ∨
       Bp (scaleSite (2 * h + 1) y) h μ (w + unit _ σ)) :
-    (gridExt g V).toConfig σ w = V0 (scaleSite (2 * h + 1) y) h μ
+    (gridExt g V).toConfig σ w = AxialReference.V0 (scaleSite (2 * h + 1) y) h μ
       ((gridExt (g.coarsen (2 * h + 1) s (by omega) rfl hs) V μ y : G.carrier) : GLN) σ w := by
   set c := scaleSite (2 * h + 1) y
   have hstep : rep c h (w + unit _ σ) μ = rep c h w μ + (Pi.single σ (1 : ℤ) : Fin 4 → ℤ) μ := by
@@ -231,7 +233,7 @@ theorem gridExt_eq_V0 (hn : 4 * h + 4 ≤ (2 * h + 1) * p) (g : CubeGrid ((2 * h
   have hP : ∀ {u}, Bp c h μ u →
       g.cubeOf u = (g.coarsen (2 * h + 1) s (by omega) rfl hs).cubeOf (y + unit p μ) :=
     fun hu ↦ cubeOf_eq_coarsen_cubeOf g s hs (blockIdx_of_bp hu)
-  simp only [GField.toConfig, gridExt, V0]
+  simp only [GField.toConfig, gridExt, AxialReference.V0]
   rcases hw with hm | hp <;> rcases hw' with hm' | hp'
   · rw [ite_eq_left_of_eq_true _ _ (eq_true (by rw [hM hm, hM hm'])),
       ite_eq_right_of_eq_false _ _ (eq_false (by rintro ⟨rfl, -, hp⟩; exact disj hm' hp))]

@@ -60,6 +60,10 @@ at all scales are grids of this kind on the same fine lattice.
 * `CoreLean.WilsonLoop.CubeGrid.sites_eq_unionSites_children`,
   `CoreLean.WilsonLoop.CubeGrid.card_children`: a cube of side `t s` is the union of `t⁴` cubes
   of side `s`.
+* `CoreLean.WilsonLoop.CubeGrid.centre_cubeOf_eq_cen`,
+  `CoreLean.WilsonLoop.CubeGrid.mem_range_centre_iff`: for a grid of side `L^j`, the centre of
+  the cube of a site is upstream's `CoreLean.Blocks.cen L j` (`BlockPartition.lean`), and the
+  centres are the points of `T^{(j)}` (`CoreLean.Blocks.InLat`).
 * `CoreLean.WilsonLoop.cd_sub_blockCtr_le_iff`: the one-dimensional fact behind all of this,
   `|v - s w| ≤ (s - 1) / 2 + s r ↔ |blockIdx v - w| ≤ r`.
 -/
@@ -281,6 +285,28 @@ theorem card_filter_blockIdx_eq {s : ℕ} (h : s * m = n) (hs : Odd s) (u : ZMod
   refine (Nat.eq_of_mul_eq_mul_left (NeZero.pos m) ?_).symm
   rw [← hsum, ← h, mul_comm]
 
+/-! ### Comparison with the cells of `CoreLean.BlockLattice` -/
+
+omit [NeZero n] [NeZero m] in
+/-- The centre of an arc of `s` points is a multiple of `s`. -/
+theorem isMul_blockCtr (s : ℕ) (u : ZMod m) : IsMul s (blockCtr s u : ZMod n) :=
+  ⟨u.val, by simp [blockCtr]⟩
+
+/-- A point is the centre of its arc if and only if it is a multiple of `s`. -/
+theorem blockCtr_blockIdx_eq_self_iff {s : ℕ} (h : s * m = n) (hs : Odd s) {v : ZMod n} :
+    (blockCtr s (blockIdx s m v) : ZMod n) = v ↔ IsMul s v := by
+  refine ⟨fun hv => hv ▸ isMul_blockCtr s _, fun ⟨r, hr⟩ => ?_⟩
+  have hc : (blockCtr s (r : ZMod m) : ZMod n) = v := hr ▸ blockCtr_eq_intCast h rfl
+  rw [← hc, blockIdx_blockCtr h hs]
+
+omit [NeZero n] in
+/-- For `s = L^j`, the centre of the arc of a point is upstream's `CoreLean.Blocks.cen1`, the
+coordinate of the point of `T^{(j)}` whose cell contains it. -/
+theorem blockCtr_blockIdx_eq_cen1 {L j : ℕ} (h : L ^ j * m = n) (v : ZMod n) :
+    (blockCtr (L ^ j) (blockIdx (L ^ j) m v) : ZMod n) = cen1 L j v := by
+  rw [blockIdx, blockCtr_eq_intCast h (t := ((v.val + (L ^ j - 1) / 2) / L ^ j : ℕ))
+    (Int.cast_natCast _), cen1, half, ← Nat.cast_mul, Int.cast_natCast]
+
 end Block
 
 /-! ### Grids of cubes -/
@@ -357,6 +383,39 @@ theorem centre_mem_sites (c : g.Idx) : g.centre c ∈ g.sites c := mem_sites.2 (
 theorem cubeOf_add_centre (x : Site n) (u : g.Idx) :
     g.cubeOf (x + g.centre u) = g.cubeOf x + u :=
   funext fun μ => blockIdx_add_blockCtr g.side_mul_num g.odd_side (x μ) (u μ)
+
+/-! ### Comparison with the cells of `CoreLean.BlockLattice` -/
+
+omit [NeZero n] in
+/-- The centre of a cube has coordinates which are multiples of the side. -/
+theorem isMul_centre (c : g.Idx) (μ : Fin 4) : IsMul g.side (g.centre c μ) :=
+  isMul_blockCtr _ _
+
+/-- A site is the centre of its cube if and only if its coordinates are multiples of the side. -/
+theorem centre_cubeOf_eq_self_iff {x : Site n} :
+    g.centre (g.cubeOf x) = x ↔ ∀ μ, IsMul g.side (x μ) := by
+  simp only [funext_iff, centre, cubeOf, blockCtr_blockIdx_eq_self_iff g.side_mul_num g.odd_side]
+
+/-- The centres of the cubes are the sites whose coordinates are multiples of the side (Core,
+`def:grids`: the centres of the cubes of `π^M_j` form the lattice `(M a_j ℤ / ℓ_𝕋 ℤ)⁴`). -/
+theorem mem_range_centre_iff {x : Site n} :
+    x ∈ Set.range g.centre ↔ ∀ μ, IsMul g.side (x μ) :=
+  ⟨fun ⟨c, hc⟩ μ => hc ▸ isMul_centre c μ,
+    fun h => ⟨_, centre_cubeOf_eq_self_iff.2 h⟩⟩
+
+/-- For a grid of side `L^j`, the centre of the cube of a site is upstream's
+`CoreLean.Blocks.cen L j`, the point of `T^{(j)}` whose cell contains the site. -/
+theorem centre_cubeOf_eq_cen {L j : ℕ} (hs : g.side = L ^ j) (x : Site n) :
+    g.centre (g.cubeOf x) = cen L j x :=
+  funext fun μ => by
+    simp only [centre, cubeOf, cen, hs]
+    exact blockCtr_blockIdx_eq_cen1 (hs ▸ g.side_mul_num) _
+
+omit [NeZero n] in
+/-- For a grid of side `L^j`, the centres of the cubes are points of `T^{(j)}` (Core,
+`def:lattices`(ii), `def:grids`), upstream's `CoreLean.Blocks.InLat`. -/
+theorem inLat_centre {L j : ℕ} (hs : g.side = L ^ j) (c : g.Idx) : InLat L j (g.centre c) :=
+  fun μ => hs ▸ isMul_centre c μ
 
 theorem sites_eq_filter (c : g.Idx) : g.sites c = univ.filter fun x => g.cubeOf x = c := by
   ext x

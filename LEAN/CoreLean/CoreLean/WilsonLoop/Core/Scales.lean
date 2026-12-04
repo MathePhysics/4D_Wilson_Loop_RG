@@ -8,17 +8,17 @@ the units of the fine spacing, and the grids of cubes of `def:parameters`.
 
 ## The definitions of the Core
 
-* `def:lattices` (l.165-180): `L ≥ 3` odd, `k ≥ 0`, `m_𝕋 ≥ 1`, `a_j = L^{j-k}`,
+* `def:lattices`: `L ≥ 3` odd, `k ≥ 0`, `m_𝕋 ≥ 1`, `a_j = L^{j-k}`,
   `ℓ_𝕋 = 2 L^{m_𝕋}`; the fine lattice `T^{(0)}` has `ℓ_𝕋 / a₀ = 2 L^{m_𝕋 + k}` sites per side, and
   the lattice `T^{(j)}` of scale `j` consists of the fine sites whose coordinates are multiples
   of `L^j`.  The cells `Δ_j(y)`, `y ∈ T^{(j)}`, are the cubes of the grid `π^1_j`.
-* `def:grids` (l.488-493): for a power `M` of `L` with `M a_j ≤ L^{m_𝕋}`, the grid `π^M_j` of
+* `def:grids`: for a power `M` of `L` with `M a_j ≤ L^{m_𝕋}`, the grid `π^M_j` of
   side `M a_j`; in units of `a₀` its side is `M L^j`.  All the sides are powers of `L`, so that
-  any two grids are nested (the remark after `def:grids`, l.495).
-* `def:parameters` (l.12592-12599): powers `M` and `M₂` of `L` with `M_c ≤ M₂` and
+  any two grids are nested (the remark after `def:grids`).
+* `def:parameters`: powers `M` and `M₂` of `L` with `M_c ≤ M₂` and
   `L² M₂ ≤ M`; for each scale `j ∈ [k]₀` a power `R_j` of `L` with `R_{j+1} ≤ R_j ≤ L R_{j+1}`;
   and (i) the grids `𝗋_j = π^{M R_j}_j`, `𝗌_j = π^{L M₂ R_j}_j`, `𝗆_j = π^{M₂ R_j}_j`.
-  `def:localisation`(iv) (l.623) writes `π_j = π^M_j`.  The couplings, thresholds and radii of
+  `def:localisation`(iv) writes `π_j = π^M_j`.  The couplings, thresholds and radii of
   `def:parameters` do not enter the combinatorics and are not part of this structure.
 
 ## The model
@@ -33,6 +33,7 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Scales`, `CoreLean.WilsonLoop.Scales.grid`.
+* `CoreLean.WilsonLoop.Scales.spacing`: the spacing `a_j = L^{j - k}` (`eq:spacings`).
 * `CoreLean.WilsonLoop.CubeSystem`: the cube part of a system of parameters.
 * `CoreLean.WilsonLoop.Scales.cells`: the grid `π^1_j` of the cells of `T^{(j)}`.
 * `CoreLean.WilsonLoop.CubeSystem.pi`, `.r`, `.s`, `.m`: the grids `π_j`, `𝗋_j`, `𝗌_j`,
@@ -40,11 +41,18 @@ the lattices `T^{(j)}` (as the grid `π^1_j` of the cells) for `j ≤ k`.
 
 ## Implementation notes
 
+* The fields of `CoreLean.WilsonLoop.Scales` are the fields `L`, `L_odd`, `three_le_L`, `k`,
+  `mT`, `one_le_mT` of upstream's sequence of domains `CoreLean.Blocks.DomSeq`, whose lattice has
+  `N = 2 L^{m_𝕋 + k}` sites per side (`N_eq`, here the definition of `size`).  Upstream has no
+  structure for the scales alone; `CoreLean.WilsonLoop.DomainSeq.toDomSeq` maps a sequence of
+  domains to upstream's, with these fields.  The centres of the cubes of the grids of side `L^e`
+  are upstream's `CoreLean.Blocks.cen L e` (`CoreLean.WilsonLoop.Scales.centre_cubeOf_grid`).
+
 * The condition that the grids fit into the torus, `M R_j a_j ≤ L^{m_𝕋}` for `j ≤ k`
   (`CoreLean.WilsonLoop.CubeSystem.fits`), is implicit in the Core: `def:grids` defines `π^M_j`
   only for `M a_j ≤ L^{m_𝕋}`, and `def:parameters`(i) uses `π^{M R_j}_j`.
 * The condition `M_c ≤ M₂` of `def:parameters` concerns the constant `M_c` of the analytic part
-  (`eq:layer-condition`, l.7331) and is not recorded here.
+  (`eq:layer-condition`) and is not recorded here.
 -/
 
 open Finset
@@ -53,7 +61,7 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-- The lattices of a run of the Core (`def:lattices`, l.165): an odd `L ≥ 3`, the number `k` of
+/-- The lattices of a run of the Core (`def:lattices`): an odd `L ≥ 3`, the number `k` of
 steps, and `m_𝕋 ≥ 1` with the side `ℓ_𝕋 = 2 L^{m_𝕋}` of the torus.  In units of the fine
 spacing `a₀ = L^{-k}` the torus has `2 L^{m_𝕋 + k}` sites per side. -/
 structure Scales where
@@ -79,7 +87,7 @@ theorem L_pos : 0 < S.L := S.odd_L.pos
 instance : NeZero S.size := ⟨by unfold size; have := S.L_pos; positivity⟩
 
 /-- The grid of the cubes of side `L^e` (in units of `a₀`), `e ≤ m_𝕋 + k`: the grid `π^M_j` of
-`def:grids` (l.488) with `M L^j = L^e`. -/
+`def:grids` with `M L^j = L^e`. -/
 def grid (e : ℕ) (he : e ≤ S.mT + S.k) : CubeGrid S.size where
   side := S.L ^ e
   num := 2 * S.L ^ (S.mT + S.k - e)
@@ -104,9 +112,57 @@ are indexed by the points of `T^{(j)}`, the centre of the cube of `y` being `y`,
 the cube of `y` form the block `B^j(y)`. -/
 def cells (j : ℕ) (hj : j ≤ S.k) : CubeGrid S.size := S.grid j (by omega)
 
+/-! ### The spacings -/
+
+/-- The spacing `a_j = L^{j - k}` of the lattice `T^{(j)}` (Core, `eq:spacings`). -/
+noncomputable def spacing (j : ℕ) : ℝ := (S.L : ℝ) ^ ((j : ℤ) - S.k)
+
+theorem spacing_pos (j : ℕ) : 0 < S.spacing j :=
+  zpow_pos (by exact_mod_cast S.L_pos) _
+
+/-- `a_i / a_j = L^{i - j}`. -/
+theorem spacing_div_spacing (i j : ℕ) :
+    S.spacing i / S.spacing j = (S.L : ℝ) ^ ((i : ℤ) - j) := by
+  rw [spacing, spacing, ← zpow_sub₀ (by exact_mod_cast S.L_pos.ne')]
+  congr 1
+  ring
+
+/-- `(a₀/a_n)² (L²)ⁿ = 1`: the factor `(a₀/a_n)²` of `def:regular-fields`(i) is `L^{-2n}`. -/
+theorem spacing_zero_div_sq_mul_pow (n : ℕ) :
+    (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = 1 := by
+  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
+  rw [spacing_div_spacing, Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast, inv_pow, ← pow_mul,
+    ← pow_mul, mul_comm n 2, inv_mul_cancel₀ (pow_ne_zero _ hL)]
+
+variable {S}
+
+@[simp]
+theorem cells_side (j : ℕ) (hj : j ≤ S.k) : (S.cells j hj).side = S.L ^ j := rfl
+
+open Blocks in
+/-- The centre of the cube of the grid of side `L^e` which contains a site is upstream's
+`CoreLean.Blocks.cen L e` of the site. -/
+theorem centre_cubeOf_grid (e : ℕ) (he : e ≤ S.mT + S.k) (x : Site S.size) :
+    (S.grid e he).centre ((S.grid e he).cubeOf x) = cen S.L e x :=
+  CubeGrid.centre_cubeOf_eq_cen rfl x
+
+open Blocks in
+/-- The centre of the cell of scale `j` of a site is upstream's `CoreLean.Blocks.cen L j`: the
+cells `Δ_j(y)` of the two models agree. -/
+theorem centre_cubeOf_cells (j : ℕ) (hj : j ≤ S.k) (x : Site S.size) :
+    (S.cells j hj).centre ((S.cells j hj).cubeOf x) = cen S.L j x :=
+  CubeGrid.centre_cubeOf_eq_cen rfl x
+
+open Blocks in
+/-- The centres of the cells of scale `j` are the points of `T^{(j)}` (Core, `def:lattices`(ii),
+(iii)), upstream's `CoreLean.Blocks.InLat`. -/
+theorem mem_range_centre_cells_iff (j : ℕ) (hj : j ≤ S.k) {x : Site S.size} :
+    x ∈ Set.range (S.cells j hj).centre ↔ InLat S.L j x :=
+  CubeGrid.mem_range_centre_iff
+
 end Scales
 
-/-- The cubes of a system of parameters (Core, `def:parameters`, l.12592): the powers
+/-- The cubes of a system of parameters (Core, `def:parameters`): the powers
 `M = L^{e_M}` and `M₂ = L^{e_{M₂}}` with `L² M₂ ≤ M`, and the powers `R_j = L^{e_R(j)}`,
 `j ∈ [k]₀`, with `R_{j+1} ≤ R_j ≤ L R_{j+1}`, such that the cubes of the grids `𝗋_j` fit into the
 torus. -/
@@ -151,7 +207,7 @@ theorem le_of_le_k (hj : j ≤ C.k) {e : ℕ} (he : e ≤ C.eM) : e + j ≤ C.mT
 
 variable (C)
 
-/-- The grid `π_j = π^M_j` of side `M a_j` (Core, `def:localisation`(iv), l.623). -/
+/-- The grid `π_j = π^M_j` of side `M a_j` (Core, `def:localisation`(iv)). -/
 def pi (j : ℕ) (hj : j ≤ C.k) : CubeGrid C.size := C.grid (C.eM + j) (le_of_le_k hj le_rfl)
 
 /-- The grid `𝗋_j = π^{M R_j}_j` (Core, `def:parameters`(i)). -/

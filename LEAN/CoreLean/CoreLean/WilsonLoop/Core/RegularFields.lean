@@ -40,7 +40,9 @@ transformations.  References `l.N` are to lines of that file.
   action `A_W` do not depend on the background (`plaq_extend_congr`); the current at an inner bond
   of `W` does not either (`current_extend_congr`).  The regularity conditions are formed with the
   background `1`.
-* The spacings are `a_j = L^{j - k}` (`CoreLean.WilsonLoop.Scales.spacing`), and the current is
+* The spacings are `a_j = L^{j - k}` (`CoreLean.WilsonLoop.Scales.spacing`; they are upstream's
+  `CoreLean.Blocks.DomSeq.spacing` with `η = a₀`, by
+  `CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing`), and the current is
   `CoreLean.current a₀ hG`, with the spacing `a₀` of the fine lattice and the input
   `hG : G.LieInput` of `CoreLean` (`lem:lie-algebra`), which holds for a closed group
   (`CoreLean.GaugeGroup.lieInput_of_isClosed`).
@@ -146,32 +148,6 @@ theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ b
   exact mem_bondsIn.2 ⟨hx, hxμ⟩
 
 end Bonds
-
-/-! ### The spacings -/
-
-namespace Scales
-
-/-- The spacing `a_j = L^{j - k}` of the lattice `T^{(j)}` (Core, `eq:spacings`, l.168). -/
-def spacing (S : Scales) (j : ℕ) : ℝ := (S.L : ℝ) ^ ((j : ℤ) - S.k)
-
-theorem spacing_pos (S : Scales) (j : ℕ) : 0 < S.spacing j :=
-  zpow_pos (by exact_mod_cast S.L_pos) _
-
-/-- `a_i / a_j = L^{i - j}`. -/
-theorem spacing_div_spacing (S : Scales) (i j : ℕ) :
-    S.spacing i / S.spacing j = (S.L : ℝ) ^ ((i : ℤ) - j) := by
-  rw [spacing, spacing, ← zpow_sub₀ (by exact_mod_cast S.L_pos.ne')]
-  congr 1
-  ring
-
-/-- `(a₀/a_n)² (L²)ⁿ = 1`: the factor `(a₀/a_n)²` of `def:regular-fields`(i) is `L^{-2n}`. -/
-theorem spacing_zero_div_sq_mul_pow (S : Scales) (n : ℕ) :
-    (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = 1 := by
-  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
-  rw [spacing_div_spacing, Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast, inv_pow, ← pow_mul,
-    ← pow_mul, mul_comm n 2, inv_mul_cancel₀ (pow_ne_zero _ hL)]
-
-end Scales
 
 /-! ### Fields on a set of sites -/
 
