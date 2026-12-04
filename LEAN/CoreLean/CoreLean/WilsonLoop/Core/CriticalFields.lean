@@ -1,0 +1,223 @@
+import CoreLean.RetainedVariationalSupportedCritical
+import CoreLean.WilsonLoop.Core.SupportedFibreBridge
+
+/-!
+# Critical fields on a support — the constraint operator `Q(U)`, minimal fields are critical
+
+`def:minimal`(i) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5429) calls a field
+`U ∈ 𝔘(ε₀) ∩ 𝔙(V)` *critical* if `⟨δA, J(U)⟩ = 0` for every `1`-form `δA` with values in `𝔤`
+and `Q(U) δA = 0`, where `Q(U)` is the operator of `def:operators`, the derivative at `U` of the
+averages which define `𝔙(V)`.  On a support `W` (`def:support`(iii), l.6995) the forms live on
+the bonds of `W` and the action is `A_W`, whose current `J_W(U)` is that of the plaquettes of
+`W`.  `lem:critical`(ii) (l.5468, with the sentence after its list) says that a minimal field
+with a strict margin in the plaquette bound is critical.
+
+This file defines the critical fields of our problem on `W` (`Core/Variational.lean`) through
+upstream's formalisation of `def:support`(iii) and proves `lem:critical`(ii) on a support from
+upstream's `CoreLean.RetainedVariational.retained_critical_supported`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.IsCritical`: `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`.
+* `CoreLean.WilsonLoop.criticalMarginConst`: the threshold of `lem:critical`(ii), in the role of
+  the Core's `c_b`.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.isCritical_iff_supported`: for `0 ≤ ε₀ ≤ c₂`, a set with upstream's collar
+  and `2L ≤ RM`, `IsCritical` is membership in upstream's supported constraint set together with
+  `SupportedCriticalField`.
+* `CoreLean.WilsonLoop.IsMinimal.isCritical`: `lem:critical`(ii) on a support: a field
+  `U ∈ 𝔘_W(ε'₀)`, `ε'₀ ≤ criticalMarginConst G L`, which is minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)` with
+  `ε'₀ < ε₀ ≤ c₂`, is critical, for every sequence with `RM ≥ 4L` and every `W` with upstream's
+  collar.
+* `CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal`: the same for a support of
+  `def:support`.
+
+## Implementation notes
+
+* **The definition.**  `IsCritical hr D W hG ε₀ V U` is `U ∈ 𝔘_W(ε₀) ∩ 𝔙_W(V)` (the standing
+  hypothesis of `def:minimal`) and upstream's `SupportedCriticalField` of the supported
+  configuration `U.toSupported` for the sequence `D.toSeqDom` and the support transported to
+  upstream's fine lattice (`Core/SupportedConfigBridge.lean`).  That predicate is the Core's
+  condition: the forms `δA` take values in `𝔤` and vanish off the bonds of `W`; `Q(U) δA = 0` is
+  read at the bonds of the layers with both ends in `W` (`retainedLayerBonds`), with upstream's
+  operator `Qseq`, the derivative of the holomorphic averages `Mpow` of the field continued by
+  `1`; the current is `supportCurrent`, the covariant divergence of the curvature of the
+  plaquettes of `W`, the gradient of `A_W`.  Upstream has no operator `Q(U)` on our lattices, and
+  restating `Qseq` on them would duplicate it, so the definition is a pull-back rather than an
+  intrinsic restatement.
+* **The current and the continuation.**  The Core pairs with `J(U)` and notes that on forms with
+  `Q δA = 0` the pairing is determined by the field on `W` (the remark after `def:support`); the
+  masked current `J_W` gives the same pairing on these forms (upstream's
+  `CoreLean.RetainedVariational.support_active_pairing`).  Our averages read the field continued
+  by the datum `V₀`, upstream's `Qseq` the field continued by `1`; under the collar and
+  `2L ≤ RM` the operator and the constraints read only the field on `W`.
+* **The hypotheses of `lem:critical`(ii).**  The Core takes `ε'₀ ≤ c_b` (`prop:block-form`) and
+  `0 < ε₀ ≤ L⁻² c'₄`; upstream's theorem gives a threshold `δ > 0` depending on `L` and `G`, for
+  a closed connected group (the Core's standing assumption on `G`) and `L ≥ 3`, which is named
+  `criticalMarginConst G L` here and plays the role of `c_b`.  Our `ε₀ ≤ c₂`
+  (`regAvgSmallConst`, `prop:regular-averages`(ii)) is the range on which our `𝔙_W(V)` is
+  upstream's supported data fibre (`Core/SupportedFibreBridge.lean`); like `L⁻² c'₄` it depends
+  on `L` and `G` only.  The support enters through upstream's `SupportCollar`, which a support of
+  `def:support` with `R₂ M₁ ≥ 2` has (`CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`).
+
+## References
+
+* Core, `def:operators`, `def:minimal`, `def:support`, `lem:critical`, the remark after
+  `def:support`.
+-/
+
+open Set
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+namespace WilsonLoop
+
+open RetainedVariational
+
+section Critical
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} [NeZero R] (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.size))
+
+/-- A field is *critical* in `𝔘_W(ε₀) ∩ 𝔙_W(V)` (Core, `def:minimal`(i), `def:support`(iii)): it
+lies in this set, and `⟨δA, J_W(U)⟩ = 0` for every `1`-form `δA` with values in `𝔤` which
+vanishes off the bonds of `W` and satisfies `Q(U) δA = 0` at the bonds of the layers with both
+ends in `W`, with the operator `Q(U)` of `def:operators`.  The second condition is upstream's
+`SupportedCriticalField` of the supported configuration of `U` for `D.toSeqDom` (see the
+implementation notes).  On a set with upstream's `SupportCollar` and for `2L ≤ RM` (in particular
+on a support) this pull-back is the Core's notion: there `𝔘_W(ε₀) ∩ 𝔙_W(V)` is upstream's
+supported constraint set (`isCritical_iff_supported`). -/
+def IsCritical (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) (U : SupportField G W) : Prop :=
+  U ∈ constraintSet hr D W hG ε₀ V ∧
+    SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+      (U.toSupported D.toSeqDom D.size_eq_N0)
+
+variable {hr D W} {hG : G.LieInput} {ε₀ : ℝ} {V : Data G S} {U : SupportField G W}
+
+/-- Unfolding `IsCritical`: the constraint set and upstream's `SupportedCriticalField`. -/
+theorem isCritical_iff :
+    IsCritical hr D W hG ε₀ V U ↔ U ∈ constraintSet hr D W hG ε₀ V ∧
+      SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+        (U.toSupported D.toSeqDom D.size_eq_N0) :=
+  Iff.rfl
+
+/-- A critical field lies in `𝔘_W(ε₀) ∩ 𝔙_W(V)`. -/
+theorem IsCritical.mem_constraintSet (h : IsCritical hr D W hG ε₀ V U) :
+    U ∈ constraintSet hr D W hG ε₀ V :=
+  h.1
+
+/-- The supported configuration of a critical field is upstream's `SupportedCriticalField`. -/
+theorem IsCritical.supportedCriticalField (h : IsCritical hr D W hG ε₀ V U) :
+    SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+      (U.toSupported D.toSeqDom D.size_eq_N0) :=
+  h.2
+
+/-- **Our critical fields are upstream's critical supported fields of the supported constraint
+set** (Core, `def:minimal`(i), `def:support`(iii)): for `0 ≤ ε₀ ≤ c₂`, a set `W` with upstream's
+collar and a sequence with `2L ≤ RM`, `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` if and only if its
+supported configuration lies in `SupportedDataFibre` with the data `V.toLayer`, is a
+`SupportedRegularField` and is a `SupportedCriticalField`. -/
+theorem isCritical_iff_supported (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
+    [NeZero N] (hε : 0 ≤ ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) :
+    IsCritical hr D W hG ε₀ V U ↔
+      U.toSupported D.toSeqDom D.size_eq_N0 ∈
+          SupportedDataFibre D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+            (V.toLayer D) ∧
+        SupportedRegularField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+          (U.toSupported D.toSeqDom D.size_eq_N0) ε₀ ∧
+        SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+          (U.toSupported D.toSeqDom D.size_eq_N0) := by
+  rw [isCritical_iff, ← toSupported_mem_supported_iff hr hRM hW hG hε hc, and_assoc]
+
+end Critical
+
+/-! ### Minimal fields are critical -/
+
+section MinimalCritical
+
+variable [NeZero N]
+
+open Classical in
+/-- **The margin constant of `lem:critical`(ii)**: the threshold `δ > 0` of upstream's
+`CoreLean.RetainedVariational.retained_critical_supported` for the scale factor `L`, a Lie input
+and a connected group, chosen once and for all (and `1` otherwise, when that theorem does not
+apply).  It depends only on `L` and `G`, and plays the role of the Core's `c_b`
+(`prop:block-form`) in `lem:critical`: a field `U ∈ 𝔘_W(ε'₀)` with `ε'₀ ≤ criticalMarginConst G L`
+which is minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)`, `ε'₀ < ε₀`, is critical (`IsMinimal.isCritical`).  A proof
+of `thm:minimiser` from this file has to choose `a^v_0 ≤ c₂` and
+`B₃ a^v_1 ≤ criticalMarginConst G L`. -/
+def criticalMarginConst (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) : ℝ :=
+  if h : 3 ≤ L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) then
+    Classical.choose (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 L h.1)
+  else 1
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier]
+
+variable (G) in
+/-- The margin constant of `lem:critical`(ii) is positive. -/
+theorem criticalMarginConst_pos (L : ℕ) : 0 < criticalMarginConst G L := by
+  unfold criticalMarginConst
+  split_ifs with h
+  · exact (Classical.choose_spec (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 L
+      h.1)).1
+  · exact one_pos
+
+variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+  [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput} {ε₀ ε'₀ : ℝ} {V : Data G S}
+
+/-- **`lem:critical`(ii) on a support** (Core, l.5468, with the sentence after its list): for a
+sequence of domains with `RM ≥ 4L`, a set `W` of fine sites with upstream's collar (in particular
+a support, `DomainSeq.Support.isCritical_of_isMinimal`), `0 < ε₀ ≤ c₂` and `ε'₀ < ε₀` with
+`ε'₀ ≤ criticalMarginConst G L` (the Core's `ε'₀ ≤ c_b`), a field `U ∈ 𝔘_W(ε'₀)` which is
+minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)` is critical there.  The group is connected, as in the Core; the
+Core's `ε₀ ≤ L⁻² c'₄` is `ε₀ ≤ c₂` here (see the implementation notes). -/
+theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
+    (hmin : IsMinimal hr D W hG ε₀ V U) (hconn : IsConnected (G.carrier : Set GLN))
+    (hRM : 4 * S.L ≤ R * S.L ^ e)
+    (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
+    (hε₀ : 0 < ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) (hlt : ε'₀ < ε₀)
+    (hε'₀ : ε'₀ ≤ criticalMarginConst G S.L) (hU : U ∈ regularFields D W hG ε'₀) :
+    IsCritical hr D W hG ε₀ V U := by
+  have h : 3 ≤ S.L ∧ G.LieInput ∧ IsConnected (G.carrier : Set GLN) := ⟨S.three_le_L, hG, hconn⟩
+  have hδ := criticalMarginConst_pos G S.L
+  rw [criticalMarginConst, dite_eq_left h] at hε'₀ hδ
+  have H := (Classical.choose_spec
+    (retained_critical_supported h.2.1 G.isClosed_mats h.2.2 S.L h.1)).2
+  -- `0 ≤ ε'₀` is not assumed: the margin `β = max ε'₀ 0` has `U ∈ 𝔘_W(β)`, `0 ≤ β ≤ δ`, `β < ε₀`
+  set β := max ε'₀ 0
+  have hβ : 0 ≤ β := le_max_right _ _
+  have hUβ := (supportedRegularField_toSupported_iff hG β U hβ).2
+    (regularFields_mono (le_max_left _ _) hU)
+  have hRM₂ : 2 * S.L ≤ R * S.L ^ e := le_trans (by omega) hRM
+  refine ⟨hmin.1, (H D.toSeqDom rfl hRM _ hW _ (SupportField.toSupported_mem _ _ U) β hβ
+    (max_le hε'₀ hδ.le) hUβ.supportedChartPlaquettes).2 ε₀ (V.toLayer D)
+    (max_lt hlt hε₀) hUβ ?_⟩
+  exact (supportedMinimalField_toSupported_iff hr hRM₂ hW hG hε₀.le hc).2 hmin
+
+/-- **`lem:critical`(ii) on a support of `def:support`**: for a support `W` with `R₂ M₁ ≥ 2` (the
+Core has `M₁ ≥ L²`) of a sequence with `RM ≥ 4L`, a field `U ∈ 𝔘_W(ε'₀)`,
+`ε'₀ ≤ criticalMarginConst G L`, minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)` with `ε'₀ < ε₀`, `0 < ε₀ ≤ c₂`,
+is critical. -/
+theorem DomainSeq.Support.isCritical_of_isMinimal {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
+    (W : D.Support eM₁ heM₁ R₂) (hM : 2 ≤ R₂ * S.L ^ eM₁) {U : SupportField G W.sites}
+    (hmin : IsMinimal hr D W.sites hG ε₀ V U) (hconn : IsConnected (G.carrier : Set GLN))
+    (hRM : 4 * S.L ≤ R * S.L ^ e) (hε₀ : 0 < ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L)
+    (hlt : ε'₀ < ε₀) (hε'₀ : ε'₀ ≤ criticalMarginConst G S.L)
+    (hU : U ∈ regularFields D W.sites hG ε'₀) :
+    IsCritical hr D W.sites hG ε₀ V U :=
+  hmin.isCritical hconn hRM (W.supportCollar hM) hε₀ hc hlt hε'₀ hU
+
+end MinimalCritical
+
+end WilsonLoop
+
+end CoreLean

@@ -34,10 +34,10 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   support of `def:support`, the torus, the support of a cube);
   `CoreLean.WilsonLoop.extend_mem_layerAvgDomain` is the case of a union of cells of `T^{(j)}`
   with no domain above the order `j`.
-* `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`,
-  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small`: `hO` for the problem of a cube, and
-  the identification of the plaquette test with the `f_□` of the Core with no hypothesis on the
-  domain, for `a^v_0 ≤ c₂`, uniformly in `j`.
+* `CoreLean.WilsonLoop.cubeConstraintSet_subset_avgDomainOn`: `hO` for the problem of a cube,
+  for `a^v_0 ≤ c₂`, uniformly in `j`; with it
+  `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_small` (`Core/MinimalOrbit.lean`) identifies
+  the plaquette test with the `f_□` of the Core with no hypothesis on the domain.
 
 ## Implementation notes
 
@@ -595,21 +595,6 @@ theorem cubeConstraintSet_subset_avgDomainOn (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (
         (cubeData C hr j hj V) :=
   fun _ hU ↦ extend_mem_layerAvgDomain C.toScales hr _ hM hj (isUnion_cubeSupport C j hj c 4)
     (cubeSeq_Ω_succ C eMc M₁ heMc j hj c) hG ha hc hU.1 _
-
-/-- **Identification with the test of the Core with no hypothesis on the domain**: under
-`MinimalOrbit`, regular data, `0 ≤ a^v_0 ≤ c₂` and `2L ≤ 27 M_c`, `f_□(V_j) = φ(U)` for every
-minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).  The condition on `a^v_0` is
-uniform in the scale `j`, as in the Core. -/
-theorem cubeTest_eq_of_isMinimal_of_small {a₁v : ℝ} {β : Type*} [Zero β]
-    {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
-    (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r C.L)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    {U : SupportField G (cubeSupport C j hj c 4)}
-    (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-      (cubeData C hr j hj V) U) :
-    cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_isMinimal H hreg (cubeConstraintSet_subset_avgDomainOn hr C hM ha hc V) hU
 
 end Cube
 

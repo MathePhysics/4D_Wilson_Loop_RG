@@ -1,4 +1,5 @@
 import CoreLean.RetainedSupportGeometry
+import CoreLean.RetainedVariationalSupportedChart
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
@@ -30,6 +31,8 @@ a support are stated.  This file identifies the two, completing the bridge of
   supported constraint set.
 * `CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff`: our minimal fields on `W` are
   upstream's `SupportedMinimalField`.
+* `CoreLean.RetainedVariational.SupportedRegularField.supportedChartPlaquettes`: upstream's
+  regular supported fields satisfy the plaquette bounds of its supported constraint chart.
 
 ## Implementation notes
 
@@ -118,6 +121,18 @@ theorem containsLayerBlocks_of_supportCollar (hRM : 2 * S.L ≤ R * S.L ^ e)
   containsLayerBlocks_of_mem_of_dinf_le hRM (supportCollar_iff.1 hW)
 
 end DomainSeq
+
+/-! ### The chart plaquettes of a regular supported field -/
+
+/-- Upstream's regular supported fields satisfy the plaquette bounds of upstream's supported
+constraint chart, with the same constant (Core, `def:support`(i): the plaquette half of
+`eq:plaquette-regular`).  Stated for upstream's objects; a candidate for upstream
+(`RetainedVariationalSupportedChart.lean`). -/
+theorem _root_.CoreLean.RetainedVariational.SupportedRegularField.supportedChartPlaquettes
+    {S : Lattices.SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
+    {W : Set (Site (SequenceAverages.N0 S))} {U : SupportedConfig S W N} {ε : ℝ}
+    (h : SupportedRegularField S hG W U ε) : SupportedChartPlaquettes S W U ε :=
+  fun j hj μ ν x _ hx ↦ (h.2 j hj).1 μ ν x hx
 
 /-! ### The data fibre -/
 

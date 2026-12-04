@@ -2,13 +2,13 @@ import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.RegularFields
 
 /-!
-# The variational problem on a support: data, constraint sets, minimal and critical fields
+# The variational problem on a support: data, constraint sets, minimal fields
 
 This file sets up the variational problem of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`)
-on a support: the data, the fields with given averages, the constraint set, and the minimal and
-critical fields.  That a minimiser exists when the constraint set is nonempty and lies in the
-domain on which the averages are continuous is `Core/MinimiserExistence.lean`.  References `l.N`
-are to lines of the Core.
+on a support: the data, the fields with given averages, the constraint set, and the minimal
+fields; the critical fields are in `Core/CriticalFields.lean`.  That a minimiser exists when the
+constraint set is nonempty and lies in the domain on which the averages are continuous is
+`Core/MinimiserExistence.lean`.  References `l.N` are to lines of the Core.
 
 ## The definitions of the Core
 
@@ -40,9 +40,9 @@ are to lines of the Core.
   continued field is the field on the torus which `lem:support` associates with the field on `W`,
   and `M^j` of the continued field is `M^j` of the Core.
 * The averages of order `j` are `CoreLean.WilsonLoop.fieldAverage` (`Core/FieldAverageDomain.lean`).
-* The operator `Q(U)` of `def:operators` (the relative averages of `def:relative-average`) is not
-  formalised on the lattice of `CoreLean.WilsonLoop`: criticality is defined for a given family
-  `Q` of maps from `1`-forms to any type with a zero, to be instantiated with the relative average.
+* The critical fields (`def:minimal`(i)) need the operator `Q(U)` of `def:operators`, which is
+  upstream's `Qseq`; they are `CoreLean.WilsonLoop.IsCritical` in `Core/CriticalFields.lean`,
+  after the bridge to upstream's supported problem.
 
 ## Main definitions
 
@@ -51,7 +51,7 @@ are to lines of the Core.
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`).
 * `CoreLean.WilsonLoop.fieldsWithData`: `𝔙_W(V)`.
 * `CoreLean.WilsonLoop.constraintSet`: `𝔘_W(α) ∩ 𝔙_W(V)`.
-* `CoreLean.WilsonLoop.IsMinimal`, `CoreLean.WilsonLoop.IsCritical`: `def:minimal` on `W`.
+* `CoreLean.WilsonLoop.IsMinimal`: `def:minimal`(ii) on `W`.
 * `CoreLean.WilsonLoop.MinimiserExists`: the statement of `thm:minimiser`(i) on `W`, as a `Prop`.
 
 ## Implementation notes
@@ -137,18 +137,6 @@ def constraintSet (hG : G.LieInput) (α : ℝ) (V : Data G S) : Set (SupportFiel
 def IsMinimal (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) (U : SupportField G W) : Prop :=
   U ∈ constraintSet hr D W hG ε₀ V ∧
     IsMinOn SupportField.action (constraintSet hr D W hG ε₀ V) U
-
-/-- A field is *critical* (Core, `def:minimal`(i), `def:support`(iii)): it lies in
-`𝔘_W(ε₀) ∩ 𝔙_W(V)`, and `⟨δA, J(U)⟩ = 0` for every `1`-form `δA` on the bonds of `W` with values
-in `𝔤` and `Q(U) δA = 0`.  The operator `Q(U)` of `def:operators` is the argument `Q`; the pairing
-`eq:pairing` and the current are those of the fine lattice, of the field continued by `V₀`. -/
-def IsCritical (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) {β : Type*} [Zero β]
-    (Q : SupportField G W → Form1 N S.size → β) (U : SupportField G W) : Prop :=
-  U ∈ constraintSet hr D W hG ε₀ V ∧
-    ∀ δA : Form1 N S.size, (∀ μ x, δA μ x ∈ G.lie) → (∀ μ x, (μ, x) ∉ bondsIn W → δA μ x = 0) →
-      Q U δA = 0 →
-        pair1 (S.spacing 0 : ℂ) δA
-          (current (S.spacing 0 : ℂ) hG (U.extend V.background).toConfig) = 0
 
 /-- The statement of `thm:minimiser`(i) on `W` (Core, `thm:support`), for given numbers
 `a^v_0`, `a^v_1`, `B₃`: for data which are regular on `W` with a constant `ε₁ ≤ a^v_1` there is a

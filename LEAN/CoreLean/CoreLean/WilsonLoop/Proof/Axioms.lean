@@ -82,6 +82,7 @@ import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
+import CoreLean.WilsonLoop.Core.MinimalOrbit
 
 /-!
 # Axioms used by the proof files
@@ -3596,3 +3597,81 @@ info: 'CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff
+
+/--
+info: 'CoreLean.WilsonLoop.regularFields_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.regularFields_mono
+
+/--
+info: 'CoreLean.RetainedVariational.SupportedRegularField.supportedChartPlaquettes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.SupportedRegularField.supportedChartPlaquettes
+
+/--
+info: 'CoreLean.WilsonLoop.isCritical_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCritical_iff
+
+/--
+info: 'CoreLean.WilsonLoop.IsCritical.mem_constraintSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCritical.mem_constraintSet
+
+/--
+info: 'CoreLean.WilsonLoop.IsCritical.supportedCriticalField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCritical.supportedCriticalField
+
+/--
+info: 'CoreLean.WilsonLoop.isCritical_iff_supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCritical_iff_supported
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_of_isMinimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_of_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.criticalMarginConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.criticalMarginConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.IsMinimal.isCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsMinimal.isCritical
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_exists_detGauges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_exists_detGauges
+
+/--
+info: 'CoreLean.WilsonLoop.monotone_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.monotone_regularFields

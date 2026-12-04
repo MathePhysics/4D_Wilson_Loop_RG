@@ -28,9 +28,12 @@ problem of a cube.  References `l.N` are to lines of the Core.
 * `CoreLean.WilsonLoop.straightExt_gauge`: `Q^{s*}_j(V^u) = (Q^{s*}_j V)^{ũ}`, `ũ(x) = u(y)` for
   `x ∈ B^j(y)`.
 * `CoreLean.WilsonLoop.isRegularData_gauge_iff`, `CoreLean.WilsonLoop.gauge_mem_constraintSet_iff`,
-  `CoreLean.WilsonLoop.isMinimal_gauge_iff`: `lem:problem-covariance` on a support (for the
-  minimal fields; the critical fields are defined with an abstract operator `Q` and are not
-  treated here).
+  `CoreLean.WilsonLoop.isMinimal_gauge_iff`: `lem:problem-covariance` on a support, for the
+  minimal fields.  The covariance of the critical fields (`CoreLean.WilsonLoop.IsCritical`,
+  `Core/CriticalFields.lean`) needs the covariance of upstream's operator `Qseq` and current
+  `supportCurrent` on a support, which upstream proves only on the torus
+  (`CoreLean.RetainedVariational.CriticalField.gauge_of_rows`, `retained_problem_covariance`);
+  it is not treated here.
 * `CoreLean.WilsonLoop.cubeData_gauge`, `CoreLean.WilsonLoop.mk_gauge_mem_cubeGraph_iff`: the data
   and the graph of the problem of a cube are covariant.
 * `CoreLean.WilsonLoop.cubeTest_gauge`: **the plaquette test is gauge invariant**,

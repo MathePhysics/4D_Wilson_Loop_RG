@@ -68,7 +68,8 @@ transformations.  References `l.N` are to lines of that file.
   continuous.
 * `CoreLean.WilsonLoop.SupportField.action_univ`: on `W = 𝕋` the action is `A` of `eq:action`.
 * `CoreLean.WilsonLoop.isClosed_regularFields`, `CoreLean.WilsonLoop.isCompact_regularFields`:
-  `𝔘_W(α)` is closed, hence compact.
+  `𝔘_W(α)` is closed, hence compact; `CoreLean.WilsonLoop.regularFields_mono`,
+  `CoreLean.WilsonLoop.monotone_regularFields`: it is monotone in `α`.
 * `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
@@ -497,6 +498,19 @@ theorem isCompact_regularFields [CompactSpace G.carrier] :
   (isClosed_regularFields D W hG α).isCompact
 
 variable {D W hG α}
+
+/-- `𝔘_W(α)` is monotone in `α`: the bounds of `def:regular-fields`(i) are. -/
+@[gcongr]
+theorem regularFields_mono {α' : ℝ} (h : α ≤ α') :
+    regularFields D W hG α ⊆ regularFields D W hG α' :=
+  fun _ hU ↦ ⟨fun j hj p hp ↦ (hU.1 j hj p hp).trans (by gcongr),
+    fun j hj b hb hbj ↦ (hU.2 j hj b hb hbj).trans
+      (div_le_div_of_nonneg_right h (pow_pos (S.spacing_pos j) 3).le)⟩
+
+variable (D W hG) in
+/-- `α ↦ 𝔘_W(α)` is monotone. -/
+theorem monotone_regularFields : Monotone (regularFields D W hG) :=
+  fun _ _ h ↦ regularFields_mono h
 
 /-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
 remark after `def:regular-fields`, l.4623, from `lem:action`(ii) and `eq:current-covariance`). -/

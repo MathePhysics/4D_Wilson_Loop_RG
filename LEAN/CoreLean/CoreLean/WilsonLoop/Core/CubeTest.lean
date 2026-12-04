@@ -6,11 +6,12 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 
 This file defines, without any choice of a minimiser, the plaquette test `f_□(V_j)` of a cube
 `□` of the grid `𝗌_j` (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`, l.12780-12792), proves
-that it is a Borel function of the gauge field `V_j` on `T^{(j)}`, identifies it with the Core's
-test under an explicit hypothesis carrying `thm:minimiser`(i), (ii) and the uniqueness of the
-minimal orbit, and decomposes a measure on the gauge fields of `T^{(j)}` by these tests
-(`def:soft-test`, l.12794).  Here "the Core" is `Continuum Limit Drafts/BALABAN_CORE.tex`, and
-`l.N` are lines of that file.
+that it is a Borel function of the gauge field `V_j` on `T^{(j)}`, shows that it reads the
+minimisers only through a gauge invariant quantity (so that, under the hypothesis
+`CoreLean.WilsonLoop.MinimalOrbit` carrying `thm:minimiser`(i), (ii) and the uniqueness of the
+minimal orbit, it is the Core's test: `Core/MinimalOrbit.lean`), and decomposes a measure on
+the gauge fields of `T^{(j)}` by these tests (`def:soft-test`, l.12794).  Here "the Core" is
+`Continuum Limit Drafts/BALABAN_CORE.tex`, and `l.N` are lines of that file.
 
 ## The definition of the Core
 
@@ -30,8 +31,9 @@ the minimisers of the action on the fibre over `V_j` of the closed graph
 `CoreLean.WilsonLoop.cubeGraph`, which is `⊤` when the fibre is empty
 (`SetRel.fiberArgminSupOrTop`).  Since `φ` is gauge invariant
 (`CoreLean.WilsonLoop.cubePlaqValue_gauge`), this is `φ` at any one minimiser as soon as the
-minimisers form one gauge orbit, and in particular at the axial representative of the Core
-(`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).
+minimisers form one gauge orbit (`CoreLean.WilsonLoop.cubeTest_eq_of_forall_gauge`), and in
+particular at the axial representative of the Core (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`
+in `Core/MinimalOrbit.lean`).
 
 ## Departures from the Core
 
@@ -63,23 +65,19 @@ minimisers form one gauge orbit, and in particular at the axial representative o
   the orbit property for the *critical* configurations (`thm:minimiser`(ii)), and the property of
   the minimisers, called (i′) here, follows from the strict convexity in its proof (l.6883,
   `lem:slice-convexity`, `lem:admissible-explicit`(iii)) but is not stated in the Core.  The
-  hypothesis `CoreLean.WilsonLoop.MinimalOrbit` carries (i), (i′) and (ii).
+  hypothesis `CoreLean.WilsonLoop.MinimalOrbit` (`Core/MinimalOrbit.lean`) carries (i), (i′) and
+  (ii).
 * **The axial gauge** (`def:axial-gauge`, l.4641) is not formalised; it is not needed, since the
   value at the axial minimiser is the value at every minimiser
   (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal` holds for every minimal `U`).
 * **The scale `j = 0`.**  The definition makes sense for every `j ≤ k`; the Core uses it for
   `j ≥ 1`, and at `j = 0` uses the plaquettes of `V₀` itself (`CoreLean.WilsonLoop.plaqTest`).
-* **`𝒢_𝐁`** is the set of the gauge transformations of the fine sites equal to `1` at the points
-  of the determining set `𝐁 = ⨆_j Γ_j`, a point `y ∈ T^{(j)}` being the centre of its block
-  (the convention of `CoreLean.WilsonLoop.DomainSeq.layerBonds`).
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.cubeGraph`: the closed graph `{(V_j, U) | U ∈ 𝔘_W(α) ∩ 𝔙_W(V_□) ∩ 𝒪_W}`.
 * `CoreLean.WilsonLoop.cubeTestValue`: `φ(U) = sup_{p ⊂ □^∼} (a_j/a₀)² |U(∂p) - 1|` in `[0, ∞]`.
 * `CoreLean.WilsonLoop.cubeTest`: the plaquette test `f_□(V_j)`.
-* `CoreLean.WilsonLoop.DomainSeq.detGauges`: `𝒢_𝐁`.
-* `CoreLean.WilsonLoop.MinimalOrbit`: `thm:minimiser`(i), (i′), (ii) on a support, as a `Prop`.
 * `CoreLean.WilsonLoop.cubeSoftPiece`: the term `P` of the soft decomposition of a measure on the
   gauge fields of `T^{(j)}` by the tests of the cubes of `𝗌_j` in a finite set.
 
@@ -89,9 +87,6 @@ minimisers form one gauge orbit, and in particular at the axial representative o
 * `CoreLean.WilsonLoop.measurable_cubeTest`: the test is Borel measurable.
 * `CoreLean.WilsonLoop.cubeTestValue_gauge`, `CoreLean.WilsonLoop.cubeTest_eq_of_forall_gauge`:
   the test reads the minimisers only through the gauge invariant `φ`.
-* `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`: under `MinimalOrbit`, `f_□(V_j) = φ(U)` for
-  every minimal `U`, in particular for `U_{j,□}(V_j)`; `CoreLean.WilsonLoop.exists_cubeTest_eq`:
-  such a `U` exists in `𝔘_W(B₃ a^v_1)`, so that the test is finite.
 * `CoreLean.WilsonLoop.sum_cubeSoftPiece`, `CoreLean.WilsonLoop.ae_cubeSoftPiece`: the soft
   decomposition and the supports of its terms.
 * `CoreLean.WilsonLoop.cubeSoftPiece_renorm`: the decomposition of `Tϱ` by the tests at the scale
@@ -173,54 +168,6 @@ theorem measurableSet_isRegularData (hd : ∀ i, Measurable fun a ↦ d a i) (ε
     measurable_const
 
 end RegularData
-
-/-! ### The gauge transformations trivial on the determining set and the minimal orbit -/
-
-section MinimalOrbit
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
-  {R : ℕ}
-
-variable (G) in
-/-- The group `𝒢_𝐁` of the gauge transformations of the fine sites which equal `1` on the
-determining set `𝐁 = ⨆_{j ≤ k} Γ_j` of the sequence of domains (Core, `def:regular-fields`,
-l.4615), a point `y` of `Γ_j ⊆ T^{(j)}` being the centre of its block `B^j(y)`. -/
-def DomainSeq.detGauges (D : DomainSeq S e he R) : Set (Site S.size → G.carrier) :=
-  {u | ∀ i (hi : i ≤ S.k), ∀ y ∈ D.layer i hi, u ((S.cells i hi).centre y) = 1}
-
-variable (hr : G.IsLogRadius r) (D : DomainSeq S e he R) (W : Finset (Site S.size))
-  (hG : G.LieInput)
-
-/-- **The minimal orbit on a support** (Core, `thm:minimiser`(i), (ii) with `thm:support`, and the
-statement (i′) on the minimisers), for given numbers `a^v_0`, `a^v_1`, `B₃` and a family `Q` of the
-operators `Q(U)` of `def:operators` (which define the critical fields,
-`CoreLean.WilsonLoop.IsCritical`).  It is a hypothesis, not proved here. -/
-structure MinimalOrbit {β : Type*} [Zero β] (Q : SupportField G W → Form1 N S.size → β)
-    (a₀v a₁v B₃ : ℝ) : Prop where
-  /-- `thm:minimiser`(i) and (ii): for data regular with a constant `ε₁ ≤ a^v_1` there is a field
-  `U ∈ 𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`, and the critical configurations in
-  `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form exactly the orbit of `U` under `𝒢_𝐁`. -/
-  exists_isMinimal : ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
-    ∃ U ∈ regularFields D W hG (B₃ * ε₁), IsMinimal hr D W hG a₀v V U ∧
-      ∀ U', IsCritical hr D W hG a₀v V Q U' ↔ ∃ u ∈ D.detGauges G, U' = U.gauge u
-  /-- (i′): the minimal fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit of `𝒢_𝐁`.  This is not
-  stated in the Core; it follows from the strictness of the minimum in its proof of (i) (l.6883,
-  `lem:slice-convexity`) and `lem:admissible-explicit`(iii). -/
-  isMinimal_orbit : ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
-    ∀ U U', IsMinimal hr D W hG a₀v V U → IsMinimal hr D W hG a₀v V U' →
-      ∃ u ∈ D.detGauges G, U' = U.gauge u
-
-variable {hr D W hG}
-
-/-- The hypothesis `MinimalOrbit` contains the existence statement `MinimiserExists`. -/
-theorem MinimalOrbit.minimiserExists {β : Type*} [Zero β]
-    {Q : SupportField G W → Form1 N S.size → β} {a₀v a₁v B₃ : ℝ}
-    (H : MinimalOrbit hr D W hG Q a₀v a₁v B₃) : MinimiserExists hr D W hG a₀v a₁v B₃ :=
-  fun V ε₁ hε₁ hV ↦
-    let ⟨U, hU, hmin, _⟩ := H.exists_isMinimal V ε₁ hε₁ hV
-    ⟨U, hU, hmin⟩
-
-end MinimalOrbit
 
 /-! ### The graph of the problem of a cube -/
 
@@ -441,44 +388,6 @@ theorem cubeTest_eq_of_forall_gauge {V : GField G (C.cellNum j)}
   refine le_antisymm (iSup₂_le fun U' hU' ↦ ?_) (le_biSup (cubeTestValue C j hj c) ((hmem U).2 hU))
   obtain ⟨u, rfl⟩ := horb U' ((hmem U').1 hU')
   rw [cubeTestValue_gauge]
-
-/-- **Identification with the test of the Core.**  Under the hypothesis `MinimalOrbit` for the
-problem of the cube (`thm:minimiser`(i), (i′), (ii) with `thm:support`), if the data are regular
-and the constraint set lies in `𝒪_W`, then `f_□(V_j) = φ(U)` for every
-minimal field `U`; in particular for the minimal configuration `U_{j,□}(V_j)` in the axial gauge
-of `def:cube-minimiser`(ii), so that `cubeTest` is the `f_□` of `eq:plaquette-test`. -/
-theorem cubeTest_eq_of_isMinimal {β : Type*} [Zero β]
-    {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
-    (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
-        (cubeData C hr j hj V))
-    {U : SupportField G (cubeSupport C j hj c 4)}
-    (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-      (cubeData C hr j hj V) U) :
-    cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_forall_gauge hreg hO hU fun U' hU' ↦
-    let ⟨u, _, hu⟩ := H.isMinimal_orbit _ a₁v le_rfl hreg U U' hU hU'
-    ⟨u, hu⟩
-
-/-- Under the hypotheses of `cubeTest_eq_of_isMinimal`, a minimal field `U ∈ 𝔘_W(B₃ a^v_1)` exists
-and `f_□(V_j) = φ(U) < ∞`. -/
-theorem exists_cubeTest_eq {β : Type*} [Zero β]
-    {Q : SupportField G (cubeSupport C j hj c 4) → Form1 N C.size → β} {B₃ : ℝ}
-    (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG Q a₀v a₁v B₃)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
-    (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
-      avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
-        (cubeData C hr j hj V)) :
-    ∃ U ∈ regularFields (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG (B₃ * a₁v),
-      IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
-        (cubeData C hr j hj V) U ∧
-      cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U ∧
-      cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≠ ⊤ := by
-  obtain ⟨U, hU, hmin, -⟩ := H.exists_isMinimal _ a₁v le_rfl hreg
-  have h := cubeTest_eq_of_isMinimal H hreg hO hmin
-  exact ⟨U, hU, hmin, h, h ▸ ENNReal.ofReal_ne_top⟩
 
 end Test
 
