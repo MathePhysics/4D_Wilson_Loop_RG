@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.PlaquetteSites
+import CoreLean.WilsonLoop.Core.StepRegions
 /-!
 # Axioms used by the proof files
 
@@ -1227,3 +1228,93 @@ info: 'CoreLean.WilsonLoop.enlargedSites_eq_unionSites' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.enlargedSites_eq_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.distGE_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.distGE_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsUnion.of_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsUnion.of_dvd
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.existsUnique_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.existsUnique_layer
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unionSites_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unionSites_layer
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.cascadeStep_cascadeLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.cascadeStep_cascadeLimit
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.disjoint_enlarge_cascadeLimit_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.disjoint_enlarge_cascadeLimit_bad
+
+/--
+info: 'CoreLean.WilsonLoop.Label.toDomainSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.toDomainSeq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.distGE_newΩ_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.distGE_newΩ_Z
+
+/--
+info: 'CoreLean.WilsonLoop.Label.distGE_newΩ_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.distGE_newΩ_P
+
+/--
+info: 'CoreLean.WilsonLoop.Label.distGE_newΩ_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.distGE_newΩ_Q
+
+/--
+info: 'CoreLean.WilsonLoop.Label.newΩ_subset_D₃' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.newΩ_subset_D₃
+
+/--
+info: 'CoreLean.WilsonLoop.Label.StepChoice.distGE_bad_newΛ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.StepChoice.distGE_bad_newΛ
+
+/--
+info: 'CoreLean.WilsonLoop.Label.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.step
+
+/--
+info: 'CoreLean.WilsonLoop.Label.step_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.step_separated
+
+/--
+info: 'CoreLean.WilsonLoop.Label.step_confinedRelics' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.step_confinedRelics
