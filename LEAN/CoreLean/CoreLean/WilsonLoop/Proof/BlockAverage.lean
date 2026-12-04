@@ -1,7 +1,7 @@
 import CoreLean.AverageCanonical
 import CoreLean.ChartLocal
 import CoreLean.WilsonLoop.Proof.Expectation
-import CoreLean.WilsonLoop.Lattice.GFieldCast
+import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import Mathlib.MeasureTheory.Measure.Complex
 import Mathlib.MeasureTheory.VectorMeasure.WithDensity
 
@@ -317,7 +317,7 @@ include hr in
 (`lem:average`(i) of the Core). -/
 theorem blockAverage_mem [NeZero (L * n)] (V : GField G (L * n)) (μ : Fin 4) (y : Site n) :
     V.toConfig.blockAverage r L μ y ∈ G.carrier := by
-  have hV : LatticeKappa.IsGField G V.toConfig := fun μ x ↦ (V μ x).2
+  have hV := V.isGField_toConfig
   exact GaugeGroup.avg_logU_mem G.isClosed_mats hr _ _ _ _ (fun _ _ ↦ hV.hol_mem _)
     (fun _ ↦ hV.hol_mem _) (fun _ _ ↦ hV.hol_mem _) (hV.hol_mem _)
 

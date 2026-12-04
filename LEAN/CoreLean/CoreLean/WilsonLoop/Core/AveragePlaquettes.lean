@@ -140,7 +140,7 @@ theorem blockAverage_eq_avgB {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
     ((blockAverage G hr (2 * h + 1) X κ y : G.carrier) : GLN) =
       avgB G X.toConfig (scaleSite (2 * h + 1) y) κ (2 * h + 1) (offP h) (ordG h) := by
   have hh : (2 * h + 1) / 2 = h := by omega
-  have hX : LatticeKappa.IsGField G X.toConfig := fun μ x ↦ (X μ x).2
+  have hX := X.isGField_toConfig
   have hloops := avgLoopsIn_bond_of_plaqBound ⟨h, rfl⟩ X hα hsmall κ y
     (by rw [hh]; exact fun μ' ν' z hz ↦ hP μ' ν' z (PlaqIn.mono hR hz))
   rw [coe_blockAverage_apply, Config.blockAverage_eq_avgG_chart hr _ hX κ y hloops, hh]
@@ -190,7 +190,7 @@ theorem plaqDev_blockAverage_le [NeZero N] {L : ℕ} [NeZero n] [NeZero (L * n)]
       fun σ h1 h2 ↦ by simp [sμ, sν, Pi.single_eq_of_ne h1, Pi.single_eq_of_ne h2]⟩
   have h0 : RegB y₀ h ⊆ boxR y₀ (loD h) (hiD h μ ν) := by
     simpa only [ofs_zero] using hbox 0 c0
-  have hX : LatticeKappa.IsGField G X.toConfig := fun μ x ↦ (X μ x).2
+  have hX := X.isGField_toConfig
   have e1 := blockAverage_eq_avgB hr X hα hsmall hP μ y (Set.union_subset h0 (hbox _ cμ))
   have e2 := blockAverage_eq_avgB hr X hα hsmall hP ν (y + unit n μ) (by
     rw [scaleSite_add_unit, ofs_ofs]

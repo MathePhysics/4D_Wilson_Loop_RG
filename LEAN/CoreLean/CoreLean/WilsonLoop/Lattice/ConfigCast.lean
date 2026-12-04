@@ -20,7 +20,8 @@ is the counterpart for gauge fields.
 
 ## Main statements
 
-* `CoreLean.Site.cast_eq_natCast_val`: the transported site is the site read modulo `n'`.
+* `CoreLean.Site.cast_eq_natCast_val`: the transported site is the site read modulo `n'`;
+  `CoreLean.Site.val_cast_apply`: its coordinates have the same representatives.
 * `CoreLean.Site.cast_add`, `CoreLean.Site.cast_unit`: the transport of sites is additive and
   maps the unit vectors to the unit vectors.
 * `CoreLean.Config.cast_apply_cast`: the transported configuration at the transported site is
@@ -72,6 +73,12 @@ theorem cast_eq_natCast_val [NeZero n] (h : n = n') (x : Site n) :
   subst h
   funext σ
   simp only [cast_rfl, ZMod.natCast_zmod_val]
+
+/-- The transport of sites does not change the representatives `val` of the coordinates. -/
+@[simp]
+theorem val_cast_apply (h : n = n') (x : Site n) (σ : Fin 4) : (x.cast h σ).val = (x σ).val := by
+  subst h
+  rfl
 
 /-- The transport of sites is additive. -/
 @[simp]

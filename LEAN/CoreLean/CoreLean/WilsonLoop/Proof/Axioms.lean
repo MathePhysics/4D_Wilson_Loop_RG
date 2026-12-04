@@ -78,6 +78,8 @@ import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.LocalAverages
+import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Lattice.GFieldConfig
 
 /-!
 # Axioms used by the proof files
@@ -2988,3 +2990,251 @@ info: 'CoreLean.RelativeAverage.avgM_eq_avgG' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.avgM_eq_avgG
+
+/--
+info: 'CoreLean.Lattices.le_setDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.le_setDist
+
+/--
+info: 'CoreLean.Lattices.emb_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.emb_cast
+
+/--
+info: 'CoreLean.Blocks.DomSeq.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.DomSeq.ext
+
+/--
+info: 'CoreLean.Blocks.DomSeq.mem_cast_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.DomSeq.mem_cast_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.emb_mem_cell_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.emb_mem_cell_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.emb_mem_Δ_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.emb_mem_Δ_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.emb_mem_toTorus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.emb_mem_toTorus
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_injective
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_univ
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.compl_toTorus_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.compl_toTorus_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.le_dist_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.le_dist_of_distGE
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_sites
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_eq_biUnion_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_eq_biUnion_cell
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_toTorus_eq_biUnion_cell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_toTorus_eq_biUnion_cell
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.lt_setDist_toTorus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.lt_setDist_toTorus
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ef_mem_toSeqDom_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ef_mem_toSeqDom_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_toSeqDom_toDomSeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_toSeqDom_toDomSeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom_toDomSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom_toDomSeq
+
+/--
+info: 'CoreLean.Lattices.coe_val_mul_eta' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.coe_val_mul_eta
+
+/--
+info: 'CoreLean.SequenceIndex.step_eq_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SequenceIndex.step_eq_single
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.val_centre_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.val_centre_cells
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.emb_centre_add_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.emb_centre_add_unit
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.crd_emb' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.crd_emb
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.crd_emb_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.crd_emb_centre
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.emb_centre_crd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.emb_centre_crd
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isLayerBond_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isLayerBond_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_layerBonds_lbondSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_layerBonds_lbondSite
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.lbondSite_toLBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.lbondSite_toLBond
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerBondEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerBondEquiv
+
+/--
+info: 'CoreLean.WilsonLoop.Data.toLayer_toLBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.toLayer_toLBond
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerData_toLBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerData_toLBond
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerData_eq_toLayer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerData_eq_toLayer_iff
+
+/--
+info: 'CoreLean.LatticeKappa.isGField_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticeKappa.isGField_cast
+
+/--
+info: 'CoreLean.WilsonLoop.GField.isGField_toConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.isGField_toConfig
+
+/--
+info: 'CoreLean.WilsonLoop.GField.range_toConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.range_toConfig
+
+/--
+info: 'CoreLean.WilsonLoop.GField.equivIsGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.equivIsGField
+
+/--
+info: 'CoreLean.Site.val_cast_apply' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.val_cast_apply
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_toSeqDom_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_toSeqDom_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.emb_mem_toSeqDom_Ω'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.emb_mem_toSeqDom_Ω'
+
+/--
+info: 'CoreLean.WilsonLoop.GField.ofConfig_toConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.ofConfig_toConfig
