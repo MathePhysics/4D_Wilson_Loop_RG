@@ -49,15 +49,16 @@ set_option maxHeartbeats 2500000 in
 -- The transported source may meet several blocks, all at bounded distance from its input block.
 /-- Transfer a block bound for a backward source difference to the
 forward source difference, without a fine-site count. -/
-theorem vector_operator_forward_source_l2 (T : Op) (U : Config N (SequenceAverages.N0 S))
+theorem vector_operator_forward_source_l2_at (T : Op) (U : Config N (SequenceAverages.N0 S))
     (a : ℂ) (κ : Fin 4) (hRM : 1 ≤ S.R * S.L ^ S.mM)
     {B τ c : ℝ} (hB : 0 ≤ B) (hτ : 0 ≤ τ)
     (hsum : ∀ y : Bp S, ∑ p : Bp S, Real.exp (-(τ * S.dF y.1 p.1)) ≤ c)
     (hAd : ∀ x Z, hs (Ad (U κ x) Z) ≤ 2 * hs Z)
-    (hBack : ∀ y p : Bp S, ∀ J : Forms, SuppIn (↑(block(p.1)) : Set Fine) J →
+    (y : Bp S)
+    (hBack : ∀ p : Bp S, ∀ J : Forms, SuppIn (↑(block(p.1)) : Set Fine) J →
       n2 (restr (↑(block(y.1)) : Set Fine) (T (vectorDbw a U κ J))) ≤
         B * Real.exp (-(τ * S.dF y.1 p.1)) * n2 J)
-    (y p : Bp S) (J : Forms) (hJ : SuppIn (↑(block(p.1)) : Set Fine) J) :
+    (p : Bp S) (J : Forms) (hJ : SuppIn (↑(block(p.1)) : Set Fine) J) :
     n2 (restr (↑(block(y.1)) : Set Fine) (T (vectorDfw a U κ J))) ≤
       (2 * Real.exp (2 * τ * (S.L + 4)) * c * B) * Real.exp (-(τ * S.dF y.1 p.1)) * n2 J := by
   classical
@@ -124,7 +125,7 @@ theorem vector_operator_forward_source_l2 (T : Op) (U : Config N (SequenceAverag
         dsimp only [E, W]
         rw [← Real.exp_add]
         exact Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_left hd' hτ])
-      exact (hBack y z _ (restr_supp _ _)).trans
+      exact (hBack z _ (restr_supp _ _)).trans
         (mul_le_mul (mul_le_mul_of_nonneg_left he hB) hzJ (n2_nonneg _) (by dsimp only [E, W]; positivity)))
   have hNeg (f : Forms) : restr (Bk y) (-f) = -restr (Bk y) f := by
     funext i x
@@ -136,6 +137,20 @@ theorem vector_operator_forward_source_l2 (T : Op) (U : Config N (SequenceAverag
   dsimp only [w, E, W]
   rw [show Real.exp (2 * τ * R) = Real.exp (τ * R) ^ 2 by rw [pow_two, ← Real.exp_add]; congr 1; ring]
   ring
+
+/-- Transfer a uniform backward-source bound at all blocks. -/
+theorem vector_operator_forward_source_l2 (T : Op) (U : Config N (SequenceAverages.N0 S))
+    (a : ℂ) (κ : Fin 4) (hRM : 1 ≤ S.R * S.L ^ S.mM)
+    {B τ c : ℝ} (hB : 0 ≤ B) (hτ : 0 ≤ τ)
+    (hsum : ∀ y : Bp S, ∑ p : Bp S, Real.exp (-(τ * S.dF y.1 p.1)) ≤ c)
+    (hAd : ∀ x Z, hs (Ad (U κ x) Z) ≤ 2 * hs Z)
+    (hBack : ∀ y p : Bp S, ∀ J : Forms, SuppIn (↑(block(p.1)) : Set Fine) J →
+      n2 (restr (↑(block(y.1)) : Set Fine) (T (vectorDbw a U κ J))) ≤
+        B * Real.exp (-(τ * S.dF y.1 p.1)) * n2 J)
+    (y p : Bp S) (J : Forms) (hJ : SuppIn (↑(block(p.1)) : Set Fine) J) :
+    n2 (restr (↑(block(y.1)) : Set Fine) (T (vectorDfw a U κ J))) ≤
+      (2 * Real.exp (2 * τ * (S.L + 4)) * c * B) * Real.exp (-(τ * S.dF y.1 p.1)) * n2 J :=
+  vector_operator_forward_source_l2_at T U a κ hRM hB hτ hsum hAd y (hBack y) p J hJ
 
 /-- Transfer a forward-output block bound to a backward-output bound
 by transporting the translated block. -/

@@ -84,6 +84,22 @@ local notation "NF" => SequenceAverages.N0 S
 set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 
+/-- The vector constraint is analytic where its average is analytic. Its
+transpose uses the fixed physical bilinear pairings. -/
+theorem constraintOp_analyticAt_of_average [NeZero N]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {U : E → Config N NF} {p₀ : E}
+    (hQ : ∀ A : Form1 N NF, AnalyticAt ℂ (fun p => SequenceAverages.Qseq S (fun _ => True)
+      (fun W => LogM (W : Mat)) (U p) A) p₀) (aa : ℂ) (A : Form1 N NF) :
+    AnalyticAt ℂ (fun p => SequenceAverages.constraintOp S (fun _ => True)
+      (fun W => LogM (W : Mat)) (U p) aa A) p₀ := by
+  unfold SequenceAverages.constraintOp SequenceAverages.QseqStar
+  simp only [LinearMap.comp_apply]
+  refine transpose_analyticAt _ _ _ hQ ?_
+  refine analyticAt_pi_iff.2 fun b => ?_
+  simp only [mulW, LinearMap.coe_mk, AddHom.coe_mk]
+  exact (analyticAt_pi_iff.1 (hQ A) b).fun_const_smul
+
 /-- **The constraint term `Q^*𝖺Q(e^{iX})A` is analytic** at every regular `X₀` with `α₁L` small, on the torus. -/
 theorem constraintOp_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ RMS)
@@ -97,14 +113,7 @@ theorem constraintOp_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero 
   subst hSL
   have hQv : ∀ v : Fin 4 → Site NF → Mat, AnalyticAt ℂ (fun X => SequenceAverages.Qseq S (fun _ => True)
       (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) v) X₀ := fun v => analyticAt_pi_iff.2 fun cb => hQ S rfl hRM hn hX hα0 hαc v cb
-  show AnalyticAt ℂ (fun X => transpose (pairForm1 ((SequenceAverages.a0 S : ℝ) : ℂ)) (SequenceIndex.pairLB S N)
-    (pairForm1_nondegenerate (SequenceAverages.a0_pos S)) (SequenceAverages.Qseq S (fun _ => True)
-      (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X)) (mulW (fun c : SequenceIndex.LBond S => aa * (((c.ac : ℝ) : ℂ) ^ 2)⁻¹)
-        (SequenceAverages.Qseq S (fun _ => True) (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) A))) X₀
-  refine transpose_analyticAt _ _ _ hQv ?_
-  refine analyticAt_pi_iff.2 fun cb => ?_
-  simp only [mulW, LinearMap.coe_mk, AddHom.coe_mk]
-  exact (hQ S rfl hRM hn hX hα0 hαc A cb).fun_const_smul
+  exact constraintOp_analyticAt_of_average S hQv aa A
 
 end SFBounds
 
@@ -146,40 +155,57 @@ lemma commPBil_analyticAt {B B' : P → Fin 4 → Mat} {p₀ : P} (hB : ∀ k, A
   exact ((t 2 3).fun_add ((t 2 0).fun_add ((t 2 1).fun_add ((t 3 0).fun_add ((t 3 1).fun_add
     (t 0 1)))))).fun_const_smul
 
-lemma D1_cfgX_analyticAt (a : ℂ) {X₀ : Fin 4 → Site n → Mat} (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
-    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => D1 a (cfgX X) A μ ν x) X₀ := by
-  have hid : ∀ μ z, AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => X μ z) X₀ := fun μ z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site n => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site n → Mat) μ)).analyticAt X₀
+lemma D1_analyticAt_of_links (a : ℂ) {U : P → Config N n} {p₀ : P}
+    (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀)
+    (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun p => D1 a (U p) A μ ν x) p₀ := by
   simp only [D1]
-  exact (Dfw_cfgX_analyticAt (g := fun p => p) (f := fun _ => A ν) a hid (fun _ => analyticAt_const) μ x).sub
-    (Dfw_cfgX_analyticAt (g := fun p => p) (f := fun _ => A μ) a hid (fun _ => analyticAt_const) ν x)
+  exact (Dfw_analyticAt_of_links (f := fun _ => A ν) a hU (fun _ => analyticAt_const) μ x).sub
+    (Dfw_analyticAt_of_links (f := fun _ => A μ) a hU (fun _ => analyticAt_const) ν x)
 
-lemma pexp_cfgX_analyticAt {X₀ : Fin 4 → Site n → Mat} (A : Form1 N n) (μ ν : Fin 4) (x : Site n) (k : Fin 4) :
-    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => pexp A (cfgX X) μ ν x k) X₀ := by
+lemma D1_cfgX_analyticAt (a : ℂ) {X₀ : Fin 4 → Site n → Mat} (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => D1 a (cfgX X) A μ ν x) X₀ :=
+  D1_analyticAt_of_links a (cfgX_analyticAt X₀) A μ ν x
+
+lemma pexp_analyticAt_of_links {U : P → Config N n} {p₀ : P}
+    (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀)
+    (A : Form1 N n) (μ ν : Fin 4) (x : Site n) (k : Fin 4) :
+    AnalyticAt ℂ (fun p => pexp A (U p) μ ν x k) p₀ := by
   fin_cases k
   · exact analyticAt_const
-  · exact Ad_analyticAt (cfgX_analyticAt X₀ μ x) analyticAt_const
-  · exact Ad_analyticAt (cfgX_analyticAt X₀ ν x) analyticAt_const
+  · exact Ad_analyticAt (hU μ x) analyticAt_const
+  · exact Ad_analyticAt (hU ν x) analyticAt_const
   · exact analyticAt_const
 
+lemma pexp_cfgX_analyticAt {X₀ : Fin 4 → Site n → Mat} (A : Form1 N n) (μ ν : Fin 4) (x : Site n) (k : Fin 4) :
+    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => pexp A (cfgX X) μ ν x k) X₀ :=
+  pexp_analyticAt_of_links (cfgX_analyticAt X₀) A μ ν x k
+
 /-- **`β(A, B)` is analytic in the field** for fixed `A`, `B`. -/
-lemma hessBil_cfgX_analyticAt (a : ℂ) {X₀ : Fin 4 → Site n → Mat} (A B : Form1 N n) :
-    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessBil a A B (cfgX X)) X₀ := by
+lemma hessBil_analyticAt_of_links (a : ℂ) {U : P → Config N n} {p₀ : P}
+    (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀) (A B : Form1 N n) :
+    AnalyticAt ℂ (fun p => hessBil a A B (U p)) p₀ := by
   unfold hessBil
   refine Finset.analyticAt_fun_sum _ fun x _ => Finset.analyticAt_fun_sum _ fun μ _ =>
     Finset.analyticAt_fun_sum _ fun ν _ => ?_
   split_ifs
   · unfold hessTermBil
+    have hpla : AnalyticAt ℂ (fun p => (plaq (U p) μ ν x : Mat)) p₀ :=
+      RelativeAverage.hol_analyticAt U hU _
+    have hA := D1_analyticAt_of_links a hU A μ ν x
+    have hB := D1_analyticAt_of_links a hU B μ ν x
     refine AnalyticAt.fun_add ?_ ?_
     · refine analyticAt_const.fun_mul (ntr_analyticAt ?_)
-      refine AnalyticAt.fun_mul ?_ ((reW_analyticAt (plaq_cfgX_analyticAt X₀ μ ν x)).sub analyticAt_const)
-      exact (((D1_cfgX_analyticAt a A μ ν x).fun_mul (D1_cfgX_analyticAt a B μ ν x)).fun_add
-        ((D1_cfgX_analyticAt a B μ ν x).fun_mul (D1_cfgX_analyticAt a A μ ν x))).fun_const_smul
+      refine AnalyticAt.fun_mul ?_ ((reW_analyticAt hpla).sub analyticAt_const)
+      exact ((hA.fun_mul hB).fun_add (hB.fun_mul hA)).fun_const_smul
     · refine analyticAt_const.fun_mul (ntr_analyticAt ?_)
-      exact (commPBil_analyticAt (pexp_cfgX_analyticAt A μ ν x) (pexp_cfgX_analyticAt B μ ν x)).fun_mul
-        (imW_analyticAt (plaq_cfgX_analyticAt X₀ μ ν x))
+      exact (commPBil_analyticAt (pexp_analyticAt_of_links hU A μ ν x)
+        (pexp_analyticAt_of_links hU B μ ν x)).fun_mul (imW_analyticAt hpla)
   · exact analyticAt_const
+
+lemma hessBil_cfgX_analyticAt (a : ℂ) {X₀ : Fin 4 → Site n → Mat} (A B : Form1 N n) :
+    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessBil a A B (cfgX X)) X₀ :=
+  hessBil_analyticAt_of_links a (cfgX_analyticAt X₀) A B
 
 end Hessian
 
@@ -188,6 +214,7 @@ section HessOp
 open SFBounds SFBox
 
 variable {N : ℕ} {n : ℕ} [NeZero n]
+variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℂ P]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
@@ -209,29 +236,38 @@ lemma hessOp'_basis [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ) (U
   rw [map_smul, Submodule.coe_smul]
   congr 1
 
-/-- **`Δ'(e^{iX})A` is analytic in the field.** -/
-lemma hessOp'_cfgX_analyticAt [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ) {X₀ : Fin 4 → Site n → Mat}
+/-- The trace-pairing correction is analytic in the links. -/
+lemma hessOp'_analyticAt_of_links [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ)
+    {U : P → Config N n} {p₀ : P} (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀)
     (A : Form1 N n) (μ : Fin 4) (x : Site n) :
-    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessOp' a hG (cfgX X) A μ x) X₀ := by
+    AnalyticAt ℂ (fun p => hessOp' a hG (U p) A μ x) p₀ := by
   simp only [hessOp'_basis hG a _ A μ x]
   exact Finset.analyticAt_fun_sum _ fun k _ =>
-    (analyticAt_const.fun_mul (hessBil_cfgX_analyticAt a A _)).smul analyticAt_const
+    (analyticAt_const.fun_mul (hessBil_analyticAt_of_links a hU A _)).smul analyticAt_const
 
-/-- **`Δ(e^{iX})A = D^*D A + Δ'A` is analytic in the field.** -/
-lemma hessOp_cfgX_analyticAt [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ) {X₀ : Fin 4 → Site n → Mat}
+lemma hessOp'_cfgX_analyticAt [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ) {X₀ : Fin 4 → Site n → Mat}
     (A : Form1 N n) (μ : Fin 4) (x : Site n) :
-    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessOp a hG (cfgX X) A μ x) X₀ := by
-  have hid : ∀ μ z, AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => X μ z) X₀ := fun μ z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site n => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site n → Mat) μ)).analyticAt X₀
+    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessOp' a hG (cfgX X) A μ x) X₀ :=
+  hessOp'_analyticAt_of_links hG a (cfgX_analyticAt X₀) A μ x
+
+/-- The Yang–Mills Hessian is analytic for any analytic family of links. -/
+lemma hessOp_analyticAt_of_links [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ)
+    {U : P → Config N n} {p₀ : P} (hU : ∀ μ x, AnalyticAt ℂ (fun p => (U p μ x : Mat)) p₀)
+    (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun p => hessOp a hG (U p) A μ x) p₀ := by
   simp only [hessOp, Pi.add_apply]
-  refine AnalyticAt.fun_add ?_ (hessOp'_cfgX_analyticAt hG a A μ x)
+  refine AnalyticAt.fun_add ?_ (hessOp'_analyticAt_of_links hG a hU A μ x)
   simp only [Ds2]
   refine Finset.analyticAt_fun_sum _ fun ν _ => ?_
   split_ifs
-  · exact Dbw_cfgX_analyticAt (g := fun p => p) (f := fun p => D1 a (cfgX p) A ν μ) a hid
-      (fun z => D1_cfgX_analyticAt a A ν μ z) ν x
+  · exact Dbw_analyticAt_of_links (f := fun p => D1 a (U p) A ν μ) a hU
+      (fun z => D1_analyticAt_of_links a hU A ν μ z) ν x
   · exact analyticAt_const
+
+lemma hessOp_cfgX_analyticAt [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℂ) {X₀ : Fin 4 → Site n → Mat}
+    (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    AnalyticAt ℂ (fun X : Fin 4 → Site n → Mat => hessOp a hG (cfgX X) A μ x) X₀ :=
+  hessOp_analyticAt_of_links hG a (cfgX_analyticAt X₀) A μ x
 
 end HessOp
 

@@ -55,36 +55,9 @@ theorem DeltaA_analyticAt_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
   refine ⟨min cR cQ, lt_min hcR hcQ, fun S hSL hRM hn hGG X α₁ η δ ΩD H hwide hRMb hRMs4 hsmallT hXc hαc ha A => ?_⟩
   subst hSL
   have hR := (hPR S rfl hRM hn hGG ΩD H hwide hRMb hRMs4 hsmallT hXc (lt_of_lt_of_le hαc (min_le_left _ _))).2.2
-  have hC := hQ S rfl hRM hn H.hX H.hα0 ((lt_of_lt_of_le hαc (min_le_right _ _)).le) (((1 : ℝ) : ℂ)) A
-  set a : ℂ := ((SequenceAverages.a0 S : ℝ) : ℂ)
-  have hid : ∀ μ z, AnalyticAt ℂ (fun X' : Fin 4 → Site NF → Mat => X' μ z) X := fun μ z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site NF → Mat) μ)).analyticAt X
-  -- `R(e^{iX})` as a continuous linear map, and `R D^* A`
-  have hRcl : AnalyticAt ℂ (fun X' => eclm (RsD S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD)) X := eclm_analyticAt fun f => pi_analyticAt fun z => hR f z
-  have hDs : AnalyticAt ℂ (fun X' => SequenceOperators.Ds1L a (cfgX X') A) X := pi_analyticAt fun x => by
-    simp only [SequenceOperators.Ds1L_apply, Ds1]
-    exact Finset.analyticAt_fun_sum _ fun μ _ =>
-      Dbw_cfgX_analyticAt (g := fun p => p) (f := fun _ => A μ) a hid (fun _ => analyticAt_const) μ x
-  have hRD : AnalyticAt ℂ (fun X' => RsD S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD (SequenceOperators.Ds1L a (cfgX X') A)) X := clm_apply_analyticAt hRcl hDs
-  have hRDz : ∀ z, AnalyticAt ℂ (fun X' => RsD S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD (SequenceOperators.Ds1L a (cfgX X') A) z) X := fun z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).analyticAt _).comp_of_eq hRD rfl
-  refine analyticAt_pi_iff.2 fun μ => analyticAt_pi_iff.2 fun x => ?_
-  have e : ∀ X' : Fin 4 → Site NF → Mat, DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD ha A μ x = hessOp a hG (cfgX X') A μ x +
-        Dfw a (cfgX X') μ (RsD S hG (fun _ => True) (fun W => LogM (W : Mat))
-          (cfgX X') 1 ΩD (SequenceOperators.Ds1L a (cfgX X') A)) x +
-        SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') ((1 : ℝ) : ℂ) A μ x :=
-    fun X' => rfl
-  simp only [e]
-  refine ((hessOp_cfgX_analyticAt hG a A μ x).add ?_).add
-    (analyticAt_pi_iff.1 (analyticAt_pi_iff.1 hC μ) x)
-  exact Dfw_cfgX_analyticAt (g := fun p => p)
-    (f := fun X' => RsD S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD (SequenceOperators.Ds1L a (cfgX X') A)) a hid hRDz μ x
+  have hC := hQ S rfl hRM hn H.hX H.hα0 ((lt_of_lt_of_le hαc (min_le_right _ _)).le) 1
+  exact DeltaAD_analyticAt_of_constituents S hG ΩD (cfgX_analyticAt X)
+    (fun f => pi_analyticAt (hR f)) hC A
 
 end SFBounds
 end CoreLean

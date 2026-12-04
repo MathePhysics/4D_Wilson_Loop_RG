@@ -1,4 +1,5 @@
 import CoreLean.WalkScalarDirichletMixedChain
+import CoreLean.WalkScalarDirichletTerms
 
 /-! Source and output support at the two ends of a retained scalar walk. -/
 
@@ -15,11 +16,11 @@ local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
 
 set_option maxHeartbeats 2400000 in
 -- The distance estimate uses the given scale and the scale of the source block.
-/-- The centres of the enlarged source blocks meeting the cutoff
-stencil lie in the corresponding walk cube. -/
-theorem ptsQt_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
+/-- The centres of the enlarged blocks meeting the cutoff stencil lie
+strictly inside the corresponding walk cube. -/
+theorem ptsQt_strict_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
     (hy : y ∈ ptsQt hM hR (q := q)) :
-    dist (S.ef y) (cubeC hM hR (q := q)) ≤ sM S q.1 := by
+    dist (S.ef y) (cubeC hM hR (q := q)) < sM S q.1 := by
   classical
   obtain ⟨_, x, hxy, w, hdist, hw⟩ := Finset.mem_filter.1 hy
   have hq : (WalkBridge.toDomains S hM hR).InD q := by
@@ -46,8 +47,8 @@ theorem ptsQt_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
     rw [dist_eq_norm, norm_emb_sub S.Lpos (SequenceAverages.N0_eq S), Blocks.dinf_comm]
     exact (mul_le_mul_of_nonneg_right (by exact_mod_cast hdist : (Blocks.dinf w x : ℝ) ≤ 1)
       ht.le).trans_eq (one_mul _)
-  have hwc : dist (S.ef w) c ≤ 2 / 3 * sM S q.1 :=
-    (dist_lt_of_hW_ne hM hR hw).le
+  have hwc : dist (S.ef w) c < 2 / 3 * sM S q.1 :=
+    dist_lt_of_hW_ne hM hR hw
   have hM3 : (S.L : ℝ) ^ 3 ≤ M := pow_le_pow_right₀ hL₁ hM₃
   have hL2 : (9 : ℝ) ≤ (S.L : ℝ) ^ 2 := by nlinarith only [sq_nonneg ((S.L : ℝ) - 3), hL]
   have hL3 : 9 * (S.L : ℝ) ≤ (S.L : ℝ) ^ 3 := by
@@ -67,7 +68,26 @@ theorem ptsQt_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
   have htri : dist (S.ef y) c ≤ dist (S.ef y) (S.ef x) + (dist (S.ef x) (S.ef w) + dist (S.ef w) c) :=
     (dist_triangle (S.ef y) (S.ef x) c).trans
       (add_le_add le_rfl (dist_triangle (S.ef x) (S.ef w) c))
-  exact htri.trans (by linarith only [hxy', hxw, hwc, hEdge])
+  exact htri.trans_lt (by linarith only [hxy', hxw, hwc, hEdge])
+
+/-- The closed-cube form of the enlarged-block containment. -/
+theorem ptsQt_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
+    (hy : y ∈ ptsQt hM hR (q := q)) :
+    dist (S.ef y) (cubeC hM hR (q := q)) ≤ sM S q.1 :=
+  (ptsQt_strict_mem_walk_cube hM hR hM₃ q hy).le
+
+/-- A cube contributing on the enlarged block is at most one scale away. -/
+theorem ptsQt_walk_cube_scales (hM₃ : 3 ≤ S.mM) (q : Cube) {y : Fine}
+    (hy : y ∈ ptsQt hM hR (q := q)) :
+    (q.1 : ℕ) ≤ S.toDomSeq.sc y + 1 ∧ S.toDomSeq.sc y ≤ (q.1 : ℕ) + 1 := by
+  classical
+  obtain ⟨_, _, _, w, _, hw⟩ := Finset.mem_filter.1 hy
+  have hq : (WalkBridge.toDomains S hM hR).InD q := by
+    by_contra hn
+    exact hw (by simp [hW, Domains.hpu, hn])
+  have hyc := ptsQt_strict_mem_walk_cube hM hR hM₃ q hy
+  have hpos := sM_pos (S := S) q.1
+  exact ⟨sc_ge_of_near hM hR hq (by linarith only [hyc, hpos]), ptsQt_scale hM hR hq hM₃ hy⟩
 
 lemma ptsQ_subset_ptsQt (q : Cube) {y : Fine} (hy : y ∈ ptsQ hM hR (q := q)) :
     y ∈ ptsQt hM hR (q := q) := by
@@ -76,6 +96,54 @@ lemma ptsQ_subset_ptsQt (q : Cube) {y : Fine} (hy : y ∈ ptsQ hM hR (q := q)) :
   have hx := mem_blk_bc S x
   rw [hbx] at hx
   exact Finset.mem_filter.2 ⟨hB, x, dinf_lt_of_blk S hx, w, hwx, hw⟩
+
+open Classical in
+set_option maxHeartbeats 1600000 in
+-- The cube index is a dependent grid over the scales of the sequence.
+/-- At most 48 cubes have cutoff stencils that meet a fixed enlarged block. -/
+theorem card_ptsQt_cubes_le (hM₃ : 3 ≤ S.mM) (y : Bp S) :
+    (Finset.univ.filter fun q : Cube => y.1 ∈ ptsQt hM hR (q := q)).card ≤ 48 := by
+  let T := WalkBridge.toScales S hM hR
+  let j := S.toDomSeq.sc y.1
+  let I := Finset.univ.filter
+    (fun i : Fin (T.k + 1) => (i : ℕ) ≤ j + 1 ∧ j ≤ (i : ℕ) + 1)
+  let F (i : Fin (T.k + 1)) := Fintype.piFinset fun μ =>
+    Finset.univ.filter fun m : ZMod (T.P i) =>
+      |rep T.hℓ (WalkBridge.lift S y.1 μ - corner (T.s i) m)| < T.s i
+  have hsub : (Finset.univ.filter fun q : Cube => y.1 ∈ ptsQt hM hR (q := q)) ⊆ I.sigma F := by
+    intro q hq
+    have hy := (Finset.mem_filter.mp hq).2
+    have hscale := ptsQt_walk_cube_scales hM hR hM₃ q hy
+    have hdist : dT T.hℓ (WalkBridge.lift S y.1) (cen (T.s q.1) q.2) < T.s q.1 := by
+      rw [WalkBridge.dT_eq, ← dist_eq_norm]
+      exact ptsQt_strict_mem_walk_cube hM hR hM₃ q hy
+    refine Finset.mem_sigma.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hscale⟩, ?_⟩
+    apply Fintype.mem_piFinset.mpr
+    intro μ
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    exact (le_dT T.hℓ (WalkBridge.lift S y.1) (cen (T.s q.1) q.2) μ).trans_lt hdist
+  refine (Finset.card_le_card hsub).trans ?_
+  rw [Finset.card_sigma]
+  have hF (i : Fin (T.k + 1)) : (F i).card ≤ 16 := by
+    dsimp only [F]
+    rw [Fintype.card_piFinset]
+    have : NeZero (T.P i) := ⟨by have := T.hP2 i; omega⟩
+    calc
+      _ ≤ ∏ _μ : Fin 4, 2 := Finset.prod_le_prod' fun μ _ =>
+        card_near_le T.hℓ (T.hP' i) (T.s_pos i) _
+      _ = 16 := by simp
+  have hI : I.card ≤ 3 := by
+    have hc : I.card ≤ (Finset.Icc (j - 1) (j + 1)).card := by
+      refine Finset.card_le_card_of_injOn (fun i => (i : ℕ)) (fun i hi => ?_) (fun a _ b _ h => Fin.ext h)
+      simp only [I, Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hi
+      simp only [Finset.coe_Icc, Set.mem_Icc]
+      omega
+    rw [Nat.card_Icc] at hc
+    omega
+  calc
+    ∑ i ∈ I, (F i).card ≤ ∑ _i ∈ I, 16 := Finset.sum_le_sum fun i _ => hF i
+    _ = I.card * 16 := by rw [Finset.sum_const, smul_eq_mul]
+    _ ≤ 48 := by omega
 
 /-- Every block used in a retained scalar factor lies in its walk cube. -/
 theorem ptsB_mem_walk_cube (hM₃ : 3 ≤ S.mM) (q : Cube) (y : Bp S) (hy : y ∈ ptsB hM hR q) :
@@ -88,10 +156,40 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
+open Classical in
+/-- Count adjacent scalar walks with at most 48 choices of the start. -/
+theorem card_scalar_dirichlet_walks_with_starts_le (starts : Cube → Prop)
+    [DecidablePred starts] (hcard : (Finset.univ.filter starts).card ≤ 48) (n : ℕ) :
+    Fintype.card (Σ q : {q : Cube // starts q},
+      {l : Fin n → Cube // List.IsChain (scalarDirichletAdjacent hM hR hD) (q.1 :: List.ofFn l)}) ≤
+      48 * (5 ^ 4 + 3 ^ 4 + (2 * S.L + 3) ^ 4) ^ n := by
+  let Starts := {q : Cube // starts q}
+  let N' := 5 ^ 4 + 3 ^ 4 + (2 * S.L + 3) ^ 4
+  have hStart : Fintype.card Starts ≤ 48 := by
+    simpa only [Starts, Fintype.card_subtype] using hcard
+  rw [Fintype.card_sigma]
+  calc
+    _ ≤ ∑ _q : Starts, N' ^ n := Finset.sum_le_sum fun q _ =>
+      card_chains_from_le (scalarDirichletAdjacent hM hR hD)
+        (card_scalar_dirichlet_adjacent_le hM hR hD) n q.1
+    _ = Fintype.card Starts * N' ^ n := by simp [Finset.sum_const]
+    _ ≤ _ := Nat.mul_le_mul_right _ hStart
+
+open Classical in
+/-- At most `48 N'^n` adjacent scalar walks of length `n` contribute
+to an enlarged block from the first cube. -/
+theorem card_scalar_dirichlet_walks_at_enlarged_block_le
+    (hM₃ : 3 ≤ S.mM) (y : Bp S) (n : ℕ) :
+    Fintype.card (Σ q : {q : Cube // y.1 ∈ ptsQt hM hR (q := q)},
+      {l : Fin n → Cube // List.IsChain (scalarDirichletAdjacent hM hR hD) (q.1 :: List.ofFn l)}) ≤
+      48 * (5 ^ 4 + 3 ^ 4 + (2 * S.L + 3) ^ 4) ^ n :=
+  card_scalar_dirichlet_walks_with_starts_le hM hR hD (fun q => y.1 ∈ ptsQt hM hR (q := q))
+    (card_ptsQt_cubes_le hM hR hM₃ y) n
+
 omit [NeZero N] in
 set_option maxHeartbeats 2200000 in
 -- The last cutoff is in the first factor for the empty walk.
-private lemma walk_zero_of_last_cutoff (U : Config N (SequenceAverages.N0 S))
+lemma walk_zero_of_last_cutoff (U : Config N (SequenceAverages.N0 S))
     (q : Cube) (l : List Cube) (f : Form)
     (hcut : hCDir (N := N) S hM hR hD (WalksG.lastCube q l) f = 0) :
     let H := hCDir (N := N) S hM hR hD

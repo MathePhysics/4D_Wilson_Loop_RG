@@ -101,7 +101,7 @@ private theorem clipped_source_signed_holder_raw (d : Bool) (G : GaugeGroup N) (
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 5200000 in
 -- Apply the analytic source estimate to one component of the divergence.
-private theorem pure_clipped_source_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem pure_clipped_source_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
     ∃ m₀ : ℕ, 2 ≤ m₀ ∧ ∃ a : ℝ, 0 < a ∧ ∃ KoW CW' Koₜ Cₜ : ℝ,
       ∀ T : SeqDom, T.L = L → m₀ ≤ T.mM → 21 * L ≤ T.R →

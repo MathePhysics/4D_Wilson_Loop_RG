@@ -158,7 +158,7 @@ theorem retained_vector_walk_pure_second_l2_of_boundary
       U₀ α₀ hα₀ hU₀ hreg A hAc α₁ hα₁ hA U hU (haOI.trans (min_le_right _ _))
   rw [hVO.trans hV.symm] at hOData
   rw [hVI.trans hV.symm] at hIData
-  obtain ⟨_, _, _, _, _, _, hF⟩ := hFData
+  obtain ⟨_, _, _, _, _, _, hF, _⟩ := hFData
   let Fine := Site (SequenceAverages.N0 S)
   let Forms := Form1 N (SequenceAverages.N0 S)
   let Op := Module.End ℂ Forms

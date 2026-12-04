@@ -12,7 +12,7 @@ import CoreLean.WalkScalarDirichletTransposeSeries
 namespace CoreLean.WalkLocal
 
 open Lattices WalkBridge PartitionUnity SmallFieldBlocks SmallFieldDecay SFBounds SFBox
-  SequenceOperators CompressedInverse BlockCalc
+  SequenceOperators CompressedInverse BlockCalc PairConcrete SequenceSymmetry
 open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
@@ -149,7 +149,35 @@ def RetainedWalkSeriesClaims (L : ℕ) (S : SeqDom) {G : GaugeGroup N} (hG : G.L
     ‖Rᵥ J i x‖ ≤ b * m ∧ ‖Rt J i x‖ ≤ b * m) ∧
   (∀ f : Forms, √(∑ x, SequenceAverages.a0 S ^ 4 * ∑ i, hs2 (Rᵥ f i x)) ≤
     (1 / 2) * √(∑ x, SequenceAverages.a0 S ^ 4 * ∑ i, hs2 (f i x))) ∧
-  ScalarTransposeSeriesClaims hM hR hme heM hD V
+  ScalarTransposeSeriesClaims hM hR hme heM hD V ∧
+  let d : Data S N := ⟨fun _ => True, fun W => LogM (W : Mat), V, 0, 1, D⟩
+  UnitG' S hG d ∧ UnitMD S hG d ∧ IsUnit (ckern Pᵥ Δᵥ) ∧ IsUnit (ckern Pₛ Δₛ)
+
+/-- The three operators inverted by the retained walk series are units on
+their respective retained spaces, at the same field and thresholds. -/
+theorem RetainedWalkSeriesClaims.units {L : ℕ} {S : SeqDom}
+    {G : GaugeGroup N} {hG : G.LieInput} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    {e m' : ℕ} {hme : m' + 1 ≤ e} {heM : e + 1 ≤ S.mM}
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD}
+    {V : Config N (SequenceAverages.N0 S)} {δ B C : ℝ}
+    (h : RetainedWalkSeriesClaims L S hG hM hR hme heM hD V δ B C) :
+    let d : Data S N := ⟨fun _ => True, fun W => LogM (W : Mat), V, 0, 1, S.ef ⁻¹' ΩD⟩
+    UnitG' S hG d ∧ UnitMD S hG d ∧
+      IsUnit (ckern (piF1 hG d.ΩD) (DeltaAD S hG d.inN d.log V 1 d.ΩD (aC_ne S))) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hG', hM', hG, _⟩ := h
+  exact ⟨hG', hM', hG⟩
+
+/-- The unprojected scalar kernel used to identify the walk inverse
+with the physical inverse is invertible at the same thresholds. -/
+theorem RetainedWalkSeriesClaims.scalarKernelUnit {L : ℕ} {S : SeqDom}
+    {G : GaugeGroup N} {hG : G.LieInput} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+    {e m' : ℕ} {hme : m' + 1 ≤ e} {heM : e + 1 ≤ S.mM}
+    {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD}
+    {V : Config N (SequenceAverages.N0 S)} {δ B C : ℝ}
+    (h : RetainedWalkSeriesClaims L S hG hM hR hme heM hD V δ B C) :
+    IsUnit (ckern (piD (S.ef ⁻¹' ΩD)) (DeltaS S.toDomSeq V (Wf S V))) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hUnit⟩ := h
+  exact hUnit
 
 /-- Enlarging the small-field constant preserves the shared series
 claims and the exact factor (96) in the physical block bound. -/
@@ -270,11 +298,11 @@ theorem retained_walk_common_series (G : GaugeGroup N) (hGc : IsClosed G.mats)
   rcases he₀ with ⟨heB', heV', heT', he₂'⟩
   rcases hmw with ⟨hmwSize, hmwS', hmwB', hmwV', hmwT', hmw₂'⟩
   rcases hSmall with ⟨hSmallS, hSmallB, hSmallV, hSmallT, hSmall₂, _⟩
-  obtain ⟨V, hCanonical, hAgree, hvNorm, _, hvInv, _, _, hvR, _⟩ :=
+  obtain ⟨V, hCanonical, hAgree, hvNorm, hvUnit, hvInv, _, _, hvR, _, hsUnit, hbUnit⟩ :=
     hVector S hSL hM hR hme heM hTor he hmV' heV' hmwV' hRe hn hRM hD hWide
       U₀ α₀ hα₀ hU₀ hReg A hA α₁ hα₁ hAreg U hU hSmallV
   have hV (μ x) (hx : x ∈ nearD S (S.ef ⁻¹' ΩD)) := (hAgree μ x hx).symm.trans (hU μ x hx)
-  obtain ⟨hsNorm, _, hsInv, hsR⟩ := hScalar S hM hR hme heM hSL hmwS' hTor he hmS' hRe hRM hD hWide
+  obtain ⟨hsNorm, hsKernelUnit, hsInv, hsR⟩ := hScalar S hM hR hme heM hSL hmwS' hTor he hmS' hRe hRM hD hWide
     U₀ α₀ hα₀ hU₀ hReg A hA α₁ hα₁ hAreg V hV hSmallS
   have hblock := hBlock S hSL hM hR hme heM hTor he hmB' heB' hmwB' hRe
     hn hRM hD hWide U₀ α₀ hα₀ hU₀ hReg A hA α₁ hα₁ hAreg U hU hSmallB
@@ -336,7 +364,7 @@ theorem retained_walk_common_series (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hTransposedWalks := scalar_dirichlet_transpose_walk_hasSum hM hR hme heM hD V'
     (hms.trans hmwSize) hsNorm hsInv
   refine ⟨hCount, hδSmall, walk_spacing_ratio_at_rate S hRM', hBB', hConv.1, hConv.2.1, hConv.2.2,
-    ?_, ?_, ?_, hvL2, hTransposedWalks⟩
+    ?_, ?_, ?_, hvL2, hTransposedWalks, hsUnit, hbUnit, hvUnit, hsKernelUnit⟩
   · intro p f m hm hf hs x
     have h := hsR p f hm hf hs x
     have hd := S.dF_nonneg (bc S.toDomSeq x) p.1

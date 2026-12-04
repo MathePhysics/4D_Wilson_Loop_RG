@@ -79,7 +79,7 @@ private theorem clipped_vector_signed_holder_raw (d : Bool) (G : GaugeGroup N) (
 set_option maxRecDepth 3800 in
 set_option maxHeartbeats 4300000 in
 -- Specialize the small-field estimate before substituting the local sequence.
-private theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
+theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
     ∃ m₀ : ℕ, 2 ≤ m₀ ∧ ∃ a : ℝ, 0 < a ∧ ∃ KoW CW' Koₜ Cₜ : ℝ,
       ∀ T : SeqDom, T.L = L → m₀ ≤ T.mM → 21 * L ≤ T.R →
@@ -95,7 +95,7 @@ private theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) 
               (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos T).ne')
               ∀ (y p : Bp T),
               ∀ (i ν : Fin 4) (J : Form1 N (SequenceAverages.N0 T)) (m : ℝ), 0 ≤ m →
-              SuppIn (↑(Blk T.toDomSeq (T.toDomSeq.sc p.1) p.1) : Set (Site (SequenceAverages.N0 T))) J →
+              (∀ i x, aB T p ≤ (Blocks.dinf x p.1 : ℝ) → J i x = 0) →
               (∀ i x, ‖J i x‖ ≤ m) →
               ∀ (ζ : Site (SequenceAverages.N0 T) → ℝ) (β Zβ Zi : ℝ), 0 < β → β < 1 →
                 0 ≤ Zβ → 0 ≤ Zi →
@@ -132,8 +132,7 @@ private theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) 
   have hJs (k : Fin 4) (x : Site (SequenceAverages.N0 T))
       (hx : (T.L : ℝ) ^ T.toDomSeq.sc p.1 ≤ (Blocks.dinf x p.1 : ℝ)) : AdF1 uInv J k x = 0 := by
     change Ad (uInv x) (J k x) = 0
-    have hOut : x ∉ Blk T.toDomSeq (T.toDomSeq.sc p.1) p.1 := fun h => (dinf_lt_of_blk T h).not_ge hx
-    rw [hJ k x hOut]
+    rw [hJ k x hx]
     simp [Ad]
   have hJamp (x : Site (SequenceAverages.N0 T)) :
       nsq (fun k => AdF1 uInv J k x) ≤ (2 * m) ^ 2 := by
@@ -264,8 +263,10 @@ theorem clipped_cube_vector_signed_holder_of_agree (d : Bool) (G : GaugeGroup N)
   rw [hfr]
   intro y p hyPos i ν J m hmJ hJ hJn ζ β Zβ Zi F hβ₀ hβ₁ hZβ hZi hζ hζi hζb hF
   let s := SequenceAverages.a0 T
+  have hJTilde (k x) (hx : aB T p ≤ (Blocks.dinf x p.1 : ℝ)) : J k x = 0 :=
+    hJ k x (fun h => (dinf_lt_of_blk T h).not_ge hx)
   have hSmall := hGs T hTl hm hTr B α D hW hreg hα' hαa hBc u huG
-    y p i ν J m hmJ hJ hJn ζ β Zβ Zi hβ₀ hβ₁ hZβ hZi hζ hζi hζb
+    y p i ν J m hmJ hJTilde hJn ζ β Zβ Zi hβ₀ hβ₁ hZβ hZi hζ hζi hζb
   have hReg := regField_truncD (fun x hx => (hW.hwide x hx).1) hreg hα'
   have hFrame := signed_gradient_cutoff_holder_frame_positive hW hRM hReg hα' hαL Uc u
     (fun x => G.unitary _ (huG x)) hUU (P J)

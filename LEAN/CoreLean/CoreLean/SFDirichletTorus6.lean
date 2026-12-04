@@ -6,7 +6,7 @@ domain `Ω_D`, and `Ω_1 ⊂ Ω_D⁻` (`hwide`); the proofs are those of the tor
 -/
 import CoreLean.SFDirichletExist
 import CoreLean.SFDirichletBlock
-import CoreLean.SFAnalyticGp
+import CoreLean.SFDirichletAnalytic
 import CoreLean.SFWfReal
 
 open Finset Matrix
@@ -158,30 +158,7 @@ theorem Gp_analyticAt_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
   have hcomm := DeltaS_comm_pi S hG (cfgX X) (Wf S (cfgX X)) (fun μ x Z => proj_Ad hG (hUc μ x) Z)
     (fun y hy x hx Z => proj_Ad hG (hWc y hy x hx) Z)
   have hUG := Gp_exists_dir S hG (cfgX X) ΩD hcomm (H.hK (N := N))
-  have hid : ∀ μ z, AnalyticAt ℂ (fun X' : Fin 4 → Site NF → Mat => X' μ z) X := fun μ z =>
-    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).comp
-      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => Site NF → Mat) μ)).analyticAt X
-  have hDP : ∀ f', AnalyticAt ℂ (fun X' => SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 f') X := by
-    intro f'
-    have e : ∀ X' : Fin 4 → Site NF → Mat, SequenceOperators.DeltaP S (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') 1 f' =
-        Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') (D0 (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') f') +
-          SequenceOperators.constraintOp0 S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X')
-            1 f' := fun X' => rfl
-    simp only [e]
-    refine pi_analyticAt fun x => AnalyticAt.add ?_ ?_
-    · have hs : ∀ μ, AnalyticAt ℂ (fun X' : Fin 4 → Site NF → Mat => Dbw (((SequenceAverages.a0 S : ℝ) : ℂ))
-          (cfgX X') μ (Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX X') μ f') x) X := fun μ =>
-        Dbw_cfgX_analyticAt (g := fun p => p) (f := fun p => Dfw (((SequenceAverages.a0 S : ℝ) : ℂ)) (cfgX p) μ f') _
-          hid (fun z => Dfw_cfgX_analyticAt (g := fun p => p) (f := fun _ => f') _ hid (fun _ => analyticAt_const) μ z)
-          μ x
-      exact Finset.analyticAt_fun_sum _ fun μ _ => hs μ
-    · refine QpseqStar_analyticAt S hWa (μ := fun X' => mulW (fun y : SequenceIndex.BPt S =>
-        ((SequenceOperators.aseq 1 S.L y.1.1 : ℝ) : ℂ) * (((y.ay : ℝ) : ℂ) ^ 2)⁻¹)
-          (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') f'))
-        (fun b => (Qpseq_analyticAt S hWa f' b).fun_const_smul) x
-  exact cinv_analyticAt _ hDP hUG f
+  exact Gp_analyticAt_of_transports S hG ΩD (cfgX_analyticAt X) hWa hUG f
 
 set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `(Q'G'²Q'^*)^{-1}`, `P`, and `R`, on the torus**: at every regular `X₀` with `α₁L` small,
@@ -222,54 +199,10 @@ theorem PR_analyticAt_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
   have hK := H.hK (N := N)
   have hT := (H.block_inverse hRMb hRMs4 hsmallT).1
   have hKM := (PsD_eq S hG X ΩD hU' hW' hK hT).1
-  -- `G'` applied to an analytic family
-  have hGcl : AnalyticAt ℂ (fun X' => eclm (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Mat))
-      (cfgX X') 1 ΩD)) X := eclm_analyticAt hGp
-  have hGapp : ∀ {v : (Fin 4 → Site NF → Mat) → Site NF → Mat}, AnalyticAt ℂ v X →
-      AnalyticAt ℂ (fun X' => SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Mat))
-        (cfgX X') 1 ΩD (v X')) X := fun hv => clm_apply_analyticAt hGcl hv
-  -- `Q'` applied to an analytic family
-  have hQapp : ∀ {v : (Fin 4 → Site NF → Mat) → Site NF → Mat}, AnalyticAt ℂ v X → ∀ b,
-      AnalyticAt ℂ (fun X' => SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') (v X') b)
-        X := fun {v} hv b => by
-    have hvz : ∀ z, AnalyticAt ℂ (fun X' => v X' z) X := fun z =>
-      ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).analyticAt _).comp_of_eq hv rfl
-    have e : ∀ X' : Fin 4 → Site NF → Mat, SequenceOperators.Qpseq S (fun _ => True)
-        (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') (v X') b =
-        avgW S.toDomSeq (Wf S (cfgX X')) (ptOfBP S b) (v X') := fun X' => Qpseq_eq S (cfgX X') (v X') b
-    simp only [e, avgW]
-    obtain ⟨hb, -⟩ := ptOfBP_spec S b
-    exact AnalyticAt.fun_const_smul (Finset.analyticAt_fun_sum _ fun o _ => Ad_analyticAt (hWa _ hb _) (hvz _))
-  -- `Q'^*` applied to an analytic family
-  have hQsapp : ∀ {μ : (Fin 4 → Site NF → Mat) → SequenceIndex.BPt S → Mat}, AnalyticAt ℂ μ X →
-      AnalyticAt ℂ (fun X' => SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X')
-        (μ X')) X := fun {μ} hμ =>
-    pi_analyticAt fun x => QpseqStar_analyticAt S hWa (fun b =>
-      ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : SequenceIndex.BPt S => Mat) b).analyticAt _).comp_of_eq hμ rfl) x
-  -- the block operator and its inverse
-  have hMop : ∀ μ : SequenceIndex.BPt S → Mat, AnalyticAt ℂ (fun X' => Mop
-      (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') 1 ΩD)
-      (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X'))
-      (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X')) μ) X := fun μ =>
-    pi_analyticAt fun b => hQapp (hGapp (hGapp (hQsapp analyticAt_const))) b
-  have hBinv := cinv_analyticAt (piB S hG ΩD) hMop hKM
-  have hBinv' : ∀ {μ : (Fin 4 → Site NF → Mat) → SequenceIndex.BPt S → Mat}, AnalyticAt ℂ μ X →
-      AnalyticAt ℂ (fun X' => CompressedInverse.cinv (piB S hG ΩD) (Mop
-        (SequenceOperators.Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X') 1 ΩD)
-        (SequenceOperators.Qpseq S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X'))
-        (SequenceOperators.QpseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (cfgX X'))) (μ X')) X :=
-    fun hμ => clm_apply_analyticAt (eclm_analyticAt hBinv) hμ
-  have hP : ∀ f : Site NF → Mat, AnalyticAt ℂ (fun X' => PsD S hG (fun _ => True)
-      (fun W => LogM (W : Mat)) (cfgX X') 1 ΩD f) X := fun f =>
-    hGapp (hQsapp (hBinv' (pi_analyticAt fun b => hQapp (hGp f) b)))
-  refine ⟨fun μ b => ?_, fun f z => ?_, fun f z => ?_⟩
-  · exact ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : SequenceIndex.BPt S => Mat) b).analyticAt _).comp_of_eq
-      (hBinv μ) rfl
-  · exact ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).analyticAt _).comp_of_eq (hP f) rfl
-  · show AnalyticAt ℂ (fun X' => SequenceOperators.piF0 hG ΩD f z - PsD S hG (fun _ => True)
-      (fun W => LogM (W : Mat)) (cfgX X') 1 ΩD f z) X
-    exact analyticAt_const.sub
-      (((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site NF => Mat) z).analyticAt _).comp_of_eq (hP f) rfl)
+  obtain ⟨hB, hP, hR⟩ := PRD_analyticAt_of_scalar_inverse S hG ΩD hWa hGp hKM
+  exact ⟨fun μ b => analyticAt_pi_iff.1 (hB μ) b,
+    fun f z => analyticAt_pi_iff.1 (hP f) z,
+    fun f z => analyticAt_pi_iff.1 (hR f) z⟩
 
 end SFBounds
 end CoreLean

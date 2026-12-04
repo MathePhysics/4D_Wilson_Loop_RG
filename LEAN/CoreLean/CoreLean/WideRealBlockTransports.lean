@@ -19,7 +19,7 @@ set_option maxHeartbeats 9000000 in
 -- The real levels and the concrete levels agree on each block's determining regions.
 /-- At a real gauge field with the scaled plaquette bounds, the block
 averaging transports stay in the gauge group. -/
-theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N]
+theorem Wf_mem_G_of_scaled_plaquettes_on (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N]
     (G : GaugeGroup N) (hGc : IsClosed G.mats) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
@@ -27,7 +27,11 @@ theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero 
         MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
       ∀ (U0 : Config N (SequenceAverages.N0 S)), IsGField G U0 →
       ∀ ε : ℝ, 0 ≤ ε → ε * (S.L : ℝ) ^ 2 ≤ c →
-      (∀ j ≤ S.k, PlaqBoundHS U0 ((S.toDomSeq).Ω j)
+      ∀ D : Set (Site (SequenceAverages.N0 S)),
+      (∀ y ∈ detB S.toDomSeq, 0 < S.toDomSeq.sc y → ∀ z : Fin 4 → ℤ,
+        RelativeAverage.Rg (SequenceAverages.hS S) (S.toDomSeq.sc y) 0 0 z →
+        (y + fun σ => ((z σ : ℤ) : ZMod (SequenceAverages.N0 S))) ∈ D) →
+      (∀ j ≤ S.k, PlaqBoundHS U0 ((S.toDomSeq).Ω j ∩ D)
         (ε * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
       ∀ y ∈ detB S.toDomSeq, ∀ x, Wf S U0 y x ∈ G.carrier := by
   classical
@@ -39,12 +43,20 @@ theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero 
   have hcele : ∀ ρ, cem ≤ ce ρ := fun ρ => Finset.inf'_le _ (Finset.mem_univ ρ)
   let c := min c₂ (min (cem / 2) (cT / 2))
   refine ⟨c, lt_min hc₂ (lt_min (by positivity) (by positivity)), ?_⟩
-  intro S hSL hRM2 hn U0 hU0G ε hε hsmall hP y hy x
+  intro S hSL hRM2 hn U0 hU0G ε hε hsmall D hD hP y hy x
   subst hSL
   set h := SequenceAverages.hS S
   have hh : 1 ≤ h := hh₀
   obtain ⟨hlat, hjk, -⟩ := detB_facts S hy
   set j := (S.toDomSeq).sc y
+  by_cases hj : j = 0
+  · unfold Wf
+    rw [dite_eq_left hlat]
+    have hzero (i : ℕ) (hi : i = 0) (hl : InLat S.L i y) :
+        Wlev S U0 i y hl x ∈ G.carrier := by
+      subst i
+      exact G.carrier.one_mem
+    exact hzero j hj hlat
   set base := LevelsBridge.baseOf h S.mT S.k (c0Of S hlat) j
   let Lr : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   have hLr : Lr = S.L := Lr_hS S
@@ -85,7 +97,14 @@ theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero 
     rw [e1] at p1
     rw [e2] at p2
     rw [e3] at p3
-    have hw := hP (j - 1) (by omega) μ' ν' _ ⟨p0, p1, p2, p3⟩
+    have d0 := hD y hy (Nat.pos_of_ne_zero hj) x' r0
+    have d1 := hD y hy (Nat.pos_of_ne_zero hj) _ r1
+    have d2 := hD y hy (Nat.pos_of_ne_zero hj) _ r2
+    have d3 := hD y hy (Nat.pos_of_ne_zero hj) _ r3
+    rw [e1] at d1
+    rw [e2] at d2
+    rw [e3] at d3
+    have hw := hP (j - 1) (by omega) μ' ν' _ ⟨⟨p0, d0⟩, ⟨p1, d1⟩, ⟨p2, d2⟩, ⟨p3, d3⟩⟩
     change hs (((plaq (VB 0) μ' ν' _ : Matˣ) : Mat) - 1) ≤ _ at hw
     refine hw.trans ?_
     have hη := eta_pos (k := S.k) S.Lpos
@@ -181,5 +200,23 @@ theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero 
   unfold Wf
   rw [dite_eq_left hlat]
   exact hfin
+
+/-- The same real averaging result when the plaquette bounds hold on the
+whole sequence of domains. -/
+theorem Wf_mem_G_of_scaled_plaquettes (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N]
+    (G : GaugeGroup N) (hGc : IsClosed G.mats) :
+    ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      (∀ l, 4 * SequenceAverages.hS S + 4 ≤
+        MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
+      ∀ (U0 : Config N (SequenceAverages.N0 S)), IsGField G U0 →
+      ∀ ε : ℝ, 0 ≤ ε → ε * (S.L : ℝ) ^ 2 ≤ c →
+      (∀ j ≤ S.k, PlaqBoundHS U0 ((S.toDomSeq).Ω j)
+        (ε * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2)) →
+      ∀ y ∈ detB S.toDomSeq, ∀ x, Wf S U0 y x ∈ G.carrier := by
+  obtain ⟨c, hc, h⟩ := Wf_mem_G_of_scaled_plaquettes_on h₀ hh₀ G hGc
+  exact ⟨c, hc, fun S hS hR hn U hU ε hε hs hP =>
+    h S hS hR hn U hU ε hε hs Set.univ (fun _ _ _ _ _ => Set.mem_univ _)
+      (by simpa only [Set.inter_univ] using hP)⟩
 
 end CoreLean.SFBounds
