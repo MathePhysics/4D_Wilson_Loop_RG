@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.RGConstruction
@@ -59,23 +60,6 @@ ensemble vanishes unless the product is `1` ([WL] `eq:centre-condition`).
 open MeasureTheory
 
 noncomputable section
-
-/-- For `n > 0`, the quotients of `y` and of `y - 1` by `n` differ, by one, if and only if `n`
-divides `y`. -/
-theorem Int.ediv_sub_sub_one_ediv {n : ℤ} (hn : 0 < n) (y : ℤ) :
-    y / n - (y - 1) / n = if n ∣ y then 1 else 0 := by
-  split_ifs with h
-  · obtain ⟨k, rfl⟩ := h
-    have h1 : (n * k - 1) / n = k - 1 :=
-      ((Int.ediv_emod_unique hn (r := n - 1)).2 ⟨by ring, by omega, by omega⟩).1
-    rw [h1, Int.mul_ediv_cancel_left _ hn.ne']
-    ring
-  · have hpos : 0 < y % n := (Int.emod_pos_of_not_dvd h).resolve_left hn.ne'
-    have hlt : y % n < n := Int.emod_lt_of_pos y hn
-    have h1 : (y - 1) / n = y / n :=
-      ((Int.ediv_emod_unique hn (r := y % n - 1)).2
-        ⟨by linarith [Int.emod_add_mul_ediv y n], by omega, by omega⟩).1
-    rw [h1, sub_self]
 
 namespace CoreLean
 

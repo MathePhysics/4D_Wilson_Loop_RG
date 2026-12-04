@@ -24,6 +24,8 @@ between it and the unit scale, so that `R_{k - N₀ + 1} = R^{[n + N₀ - 1]}`.
 
 * `CoreLean.WilsonLoop.exists_eq_of_step_le_one`: an integer sequence with steps at most `1`
   takes every value between two of its values.
+* `CoreLean.WilsonLoop.add_two_sq_le_four_mul_pow`: `(x + 2)² ≤ 4 L^x` for `L ≥ 3`
+  ([WL] `eq:depth-n-zero`).
 * `CoreLean.WilsonLoop.StoppingData.exists_depthZero`: `N₀` exists.
 * `CoreLean.WilsonLoop.StoppingData.depthZero_spec`: `L^{N₀ - 1} = R^{[n + N₀ - 1]}`.
 * `CoreLean.WilsonLoop.StoppingData.two_le_depthZero`: `N₀ ≥ 2`, if the cube sizes are at least
@@ -65,6 +67,21 @@ theorem exists_eq_of_step_le_one (h : ℕ → ℤ) (hstep : ∀ t, h (t + 1) ≤
     · obtain ⟨t, h1, h2, h3⟩ := ih hv
       exact ⟨t, h1, h2.trans (Nat.le_succ b), h3⟩
     · exact ⟨b + 1, hab.trans (Nat.le_succ b), le_rfl, by have := hstep b; omega⟩
+
+/-- `(x + 2)² ≤ 4 L^x` for `L ≥ 3`: the inequality `x + 2 ≤ 2 L^{x/2}` of
+[WL] `eq:depth-n-zero`. -/
+theorem add_two_sq_le_four_mul_pow {L : ℕ} (hL : 3 ≤ L) (x : ℕ) :
+    (x + 2) ^ 2 ≤ 4 * L ^ x := by
+  induction x with
+  | zero => simp
+  | succ x ih =>
+    have h1 : 3 * L ^ x ≤ L ^ (x + 1) := by
+      rw [pow_succ, mul_comm]
+      exact Nat.mul_le_mul_left _ hL
+    have h2 : (x + 1 + 2) ^ 2 ≤ 3 * (x + 2) ^ 2 := by
+      have e : 3 * (x + 2) ^ 2 = (x + 1 + 2) ^ 2 + (2 * x ^ 2 + 6 * x + 3) := by ring
+      omega
+    linarith
 
 namespace StoppingData
 
@@ -179,7 +196,7 @@ theorem pow_depthZero_succ_le (hL : 3 ≤ L) {β₀ : ℝ}
     h3.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left h4 (by linarith)) hR)
   have h6 : ((x : ℝ) + 2) ^ 2 ≤ 4 * (L : ℝ) ^ x := by
-    exact_mod_cast Nat.add_two_sq_le_four_mul_pow hL x
+    exact_mod_cast add_two_sq_le_four_mul_pow hL x
   have hpow : (0 : ℝ) < (L : ℝ) ^ x := pow_pos hLR x
   -- `(L^x)² ≤ (L + 1)² (x + 2)² R² ≤ 4 (L + 1)² R² L^x`
   have h7 : (L : ℝ) ^ x * (L : ℝ) ^ x ≤

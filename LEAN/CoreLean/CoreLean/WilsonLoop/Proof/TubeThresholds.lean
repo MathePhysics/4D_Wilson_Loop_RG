@@ -50,7 +50,7 @@ theorem b'_le_mul_upper (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (n : 
 
 /-- `1 ≤ u` if `γ ≤ 1`. -/
 theorem one_le_upper (hγ1 : 𝔠.γ ≤ 1) (n : ℕ) : 1 ≤ T.upper n :=
-  (one_le_zpow_neg_two 𝔠.γ_pos hγ1).trans
+  (one_le_zpow_of_nonpos₀ (n := -2) 𝔠.γ_pos hγ1 (by norm_num)).trans
     ((T.gamma_le_lower n).trans (T.lower_le_upper n))
 
 /-- **[WL] `lem:tube-thresholds`(ii)**, the first inequality of `eq:tube-two-eight`:
@@ -109,7 +109,7 @@ theorem threshold_add_le {pstar p : ℝ} (hlog : pstar / 𝔠.β₀ ≤ Real.log
     rw [← Real.log_mul hua.ne' (by linarith), T.upper_add]
     congr 1
     field_simp
-  have hpow := Real.rpow_le_of_le_add_log (e := 𝔠.β₀) hlam (hlam.le.trans hmono)
+  have hpow := rpow_le_of_le_add_log (e := 𝔠.β₀) hlam (hlam.le.trans hmono)
     (by linarith) hsplit.le hp
     (hp'.trans (hγlog.trans (mul_le_mul_of_nonneg_left hlogle 𝔠.β₀_pos.le)))
   -- `ĝ_m ≤ ĝ_n`

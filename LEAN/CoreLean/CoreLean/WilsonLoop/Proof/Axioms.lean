@@ -59,6 +59,15 @@ import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Proof.TorusDist
 import CoreLean.WilsonLoop.Core.SequenceNorms
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
+import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
+import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 
 /-!
 # Axioms used by the proof files
@@ -614,18 +623,6 @@ info: 'CoreLean.WilsonLoop.ConstructionConstants.pow_depthZero_succ_le' depends 
 #print axioms CoreLean.WilsonLoop.ConstructionConstants.pow_depthZero_succ_le
 
 /--
-info: 'Real.sq_div_log_zpow_neg_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Real.sq_div_log_zpow_neg_two_le
-
-/--
-info: 'Real.rpow_le_of_le_add_log' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Real.rpow_le_of_le_add_log
-
-/--
 info: 'CoreLean.WilsonLoop.flowState_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -687,12 +684,6 @@ info: 'CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.RGConstruction.normalisation_ne_zero
-
-/--
-info: 'List.norm_sum_map_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms List.norm_sum_map_le
 
 /--
 info: 'CoreLean.WilsonLoop.Tube.threshold_le_mul_sqrt' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2035,6 +2026,120 @@ info: 'CoreLean.Blocks.cen_eq_self_iff' depends on axioms: [propext, Classical.c
 #print axioms CoreLean.Blocks.cen_eq_self_iff
 
 /--
+info: 'Int.add_one_ediv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Int.add_one_ediv
+
+/--
+info: 'Int.ediv_sub_sub_one_ediv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Int.ediv_sub_sub_one_ediv
+
+/--
+info: 'List.norm_sum_le_length_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_sum_le_length_mul
+
+/--
+info: 'zpow_le_zpow_left_of_nonpos₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms zpow_le_zpow_left_of_nonpos₀
+
+/--
+info: 'Finset.abs_prod_sub_prod_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.abs_prod_sub_prod_le
+
+/--
+info: 'Finset.norm_prod_sub_prod_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.norm_prod_sub_prod_le
+
+/--
+info: 'Finset.sum_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.sum_powersetWeight
+
+/--
+info: 'Finset.powersetWeight_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_ne_zero_iff
+
+/--
+info: 'Finset.powersetWeight_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_mem_Icc
+
+/--
+info: 'Finset.abs_powersetWeight_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.abs_powersetWeight_sub_le
+
+/--
+info: 'ENNReal.absDiff_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.absDiff_div
+
+/--
+info: 'Finset.measurable_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.measurable_powersetWeight
+
+/--
+info: 'MeasureTheory.Measure.sum_withDensity_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.sum_withDensity_powersetWeight
+
+/--
+info: 'MeasureTheory.Measure.withDensity_powersetWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.withDensity_powersetWeight_le
+
+/--
+info: 'MeasureTheory.ae_withDensity_powersetWeight_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.ae_withDensity_powersetWeight_ne_zero
+
+/--
+info: 'MeasureTheory.sum_integral_powersetWeight_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.sum_integral_powersetWeight_smul
+
+/--
+info: 'MeasureTheory.sum_withDensityᵥ_powersetWeight_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.sum_withDensityᵥ_powersetWeight_smul
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_eq_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_eq_powersetWeight
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_softChi_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_softChi_div
+
+/--
 info: 'MeasureTheory.measurePreserving_prodMk_piecewise' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -2171,3 +2276,177 @@ info: 'SetRel.preimage_eq_image_fst' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms SetRel.preimage_eq_image_fst
+
+/--
+info: 'CoreLean.WilsonLoop.sq_div_log_zpow_neg_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sq_div_log_zpow_neg_two_le
+
+/--
+info: 'CoreLean.WilsonLoop.rpow_le_of_le_add_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.rpow_le_of_le_add_log
+
+/--
+info: 'CoreLean.WilsonLoop.add_two_sq_le_four_mul_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.add_two_sq_le_four_mul_pow
+
+/--
+info: 'Finset.powersetWeight_eq_prod_inter_mul_prod_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_eq_prod_inter_mul_prod_sdiff
+
+/--
+info: 'Finset.powersetWeight_eq_prod_mul_prod_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_eq_prod_mul_prod_sdiff
+
+/--
+info: 'Finset.sum_powersetWeight_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.sum_powersetWeight_univ
+
+/--
+info: 'Finset.powersetWeight_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_inter
+
+/--
+info: 'Finset.powersetWeight_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_nonneg
+
+/--
+info: 'Finset.powersetWeight_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.powersetWeight_le_one
+
+/--
+info: 'Finset.aemeasurable_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Finset.aemeasurable_powersetWeight
+
+/--
+info: 'absDiff_eq_zero' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms absDiff_eq_zero
+
+/--
+info: 'absDiff_triangle' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms absDiff_triangle
+
+/--
+info: 'absDiff_eq_max' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms absDiff_eq_max
+
+/--
+info: 'absDiff_of_le' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms absDiff_of_le
+
+/--
+info: 'absDiff_of_ge' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms absDiff_of_ge
+
+/--
+info: 'NNReal.absDiff_eq_nndist' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms NNReal.absDiff_eq_nndist
+
+/--
+info: 'ENNReal.coe_absDiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.coe_absDiff
+
+/--
+info: 'ENNReal.absDiff_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.absDiff_coe
+
+/--
+info: 'ENNReal.absDiff_of_ne_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.absDiff_of_ne_top
+
+/--
+info: 'ENNReal.absDiff_top_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.absDiff_top_left
+
+/--
+info: 'ENNReal.absDiff_top_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ENNReal.absDiff_top_right
+
+/--
+info: 'CoreLean.WilsonLoop.sharpTerm_eq_powersetWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sharpTerm_eq_powersetWeight
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_eq_powersetWeight_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_eq_powersetWeight_union
+
+/--
+info: 'CoreLean.WilsonLoop.sum_powerset_sharpTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_powerset_sharpTerm
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_eq_prod_ite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_eq_prod_ite
+
+/--
+info: 'CoreLean.WilsonLoop.abs_softTerm_sub_le_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.abs_softTerm_sub_le_sum
+
+/--
+info: 'CoreLean.WilsonLoop.abs_softTerm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.abs_softTerm_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_softTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_softTerm
+
+/--
+info: 'CoreLean.WilsonLoop.softPiece_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softPiece_le

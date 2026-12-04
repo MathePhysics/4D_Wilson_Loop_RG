@@ -156,7 +156,7 @@ variable (hg : 0 < gbar) (hg1 : gbar ≤ 1)
 include hg hg1
 
 theorem one_le_upper (n : ℕ) : 1 ≤ D.upper gbar n := by
-  have h1 := one_le_zpow_neg_two hg hg1
+  have h1 := one_le_zpow_of_nonpos₀ (n := -2) hg hg1 (by norm_num)
   have h2 : 0 ≤ D.b' * n := mul_nonneg D.b'_nonneg n.cast_nonneg
   have h3 := D.CW_nonneg
   unfold upper
@@ -187,7 +187,7 @@ theorem exists_add_qbar_le (q : ℕ) :
   set c : ℕ := q + (3 + D.m) with hc
   set A : ℝ := gbar ^ (-2 : ℤ) + D.CW + 2 * D.b' with hA
   have hApos : 0 < A := by
-    have := one_le_zpow_neg_two hg hg1
+    have := one_le_zpow_of_nonpos₀ (n := -2) hg hg1 (by norm_num)
     have := D.CW_nonneg
     have := D.b'_nonneg
     positivity
@@ -204,7 +204,7 @@ theorem exists_add_qbar_le (q : ℕ) :
   have hu1 := one_le_upper (D := D) hg hg1 (j + 1)
   have hulin : D.upper gbar (j + 1) ≤ A * j := by
     unfold upper
-    have h1 := one_le_zpow_neg_two hg hg1
+    have h1 := one_le_zpow_of_nonpos₀ (n := -2) hg hg1 (by norm_num)
     have h2 := D.CW_nonneg
     have h3 := D.b'_nonneg
     push_cast
@@ -305,9 +305,10 @@ theorem step_of_le {γ bUpp : ℝ} (hg : 0 < gbar) (hgγ : gbar ≤ γ) (hγ : �
     (h : (1 + bUpp * γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) ^ D.r < (L : ℝ)) :
     (1 + D.b' * gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ^ D.r ≤ (L : ℝ) := by
   have hγ0 : 0 < γ := hg.trans_le hgγ
-  have h1 := Real.sq_div_log_zpow_neg_two_le hg hgγ hγ
+  have h1 := sq_div_log_zpow_neg_two_le hg hgγ hγ
   have h2 : 0 ≤ gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ)) :=
-    div_nonneg (sq_nonneg _) (Real.log_nonneg (one_le_zpow_neg_two hg (hgγ.trans hγ.le)))
+    div_nonneg (sq_nonneg _)
+      (Real.log_nonneg (one_le_zpow_of_nonpos₀ (n := -2) hg (hgγ.trans hγ.le) (by norm_num)))
   have h3 : D.b' * (gbar ^ 2 / Real.log (gbar ^ (-2 : ℤ))) ≤
       bUpp * (γ ^ 2 / Real.log (γ ^ (-2 : ℤ))) :=
     mul_le_mul hb h1 h2 (D.b'_nonneg.trans hb)

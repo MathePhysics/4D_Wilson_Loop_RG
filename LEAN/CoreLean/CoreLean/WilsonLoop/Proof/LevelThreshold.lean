@@ -46,14 +46,14 @@ theorem levelThreshold_mono_left (hb : 0 < b) {c c' : ℝ} (gbar : ℝ)
     (hpos : 0 < γsharp c') (hle : γsharp c' ≤ γsharp c) :
     levelThreshold b CW γsharp c gbar ≤ levelThreshold b CW γsharp c' gbar := by
   unfold levelThreshold
-  have := zpow_neg_two_le_zpow_neg_two hpos hle
+  have := zpow_le_zpow_left_of_nonpos₀ (n := -2) (by norm_num) hpos hle
   gcongr
 
 /-- `q_♯` is nondecreasing in `ḡ`. -/
 theorem levelThreshold_mono_right (hb : 0 < b) (c : ℝ) {g g' : ℝ} (hg : 0 < g) (hgg' : g ≤ g') :
     levelThreshold b CW γsharp c g ≤ levelThreshold b CW γsharp c g' := by
   unfold levelThreshold
-  have := zpow_neg_two_le_zpow_neg_two hg hgg'
+  have := zpow_le_zpow_left_of_nonpos₀ (n := -2) (by norm_num) hg hgg'
   gcongr
 
 /-- `q_♯(c, ḡ) = 0` as soon as `ḡ⁻² ≥ γ_♯(c)⁻² + C_W`. -/
@@ -71,7 +71,8 @@ theorem exists_levelThreshold_eq_zero (hb : 0 < b) (hCW : 0 ≤ CW) {c : ℝ}
   set A : ℝ := (γsharp c) ^ (-2 : ℤ) + CW with hA
   have hApos : 0 < A := by positivity
   refine ⟨(Real.sqrt A)⁻¹, by positivity, fun g hg hle ↦ levelThreshold_eq_zero hb ?_⟩
-  have h1 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) ≤ g ^ (-2 : ℤ) := zpow_neg_two_le_zpow_neg_two hg hle
+  have h1 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) ≤ g ^ (-2 : ℤ) :=
+    zpow_le_zpow_left_of_nonpos₀ (by norm_num) hg hle
   have h2 : ((Real.sqrt A)⁻¹) ^ (-2 : ℤ) = A := inv_sqrt_zpow_neg_two hApos.le
   rw [← hA]
   linarith

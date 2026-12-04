@@ -196,7 +196,7 @@ theorem two_le_log_gamma : 2 ≤ Real.log (C.γ ^ (-2 : ℤ)) := by
 theorem γ_lt_one : C.γ < 1 := by
   by_contra hcon
   have h1 : C.γ ^ (-2 : ℤ) ≤ 1 := by
-    simpa using zpow_neg_two_le_zpow_neg_two one_pos (not_lt.1 hcon)
+    simpa using zpow_le_zpow_left_of_nonpos₀ (n := -2) (by norm_num) one_pos (not_lt.1 hcon)
   have h2 := Real.log_nonpos (zpow_pos C.γ_pos _).le h1
   linarith [C.two_le_log_gamma]
 
@@ -256,7 +256,7 @@ include hg hle
 /-- `ḡ⁻² ≥ γ⁻² + C_W` for `ḡ ≤ γ₀` ([WL] l.1126). -/
 theorem gamma_zpow_add_le : C.γ ^ (-2 : ℤ) + C.CW ≤ gbar ^ (-2 : ℤ) := by
   rw [← C.γ₀_zpow]
-  exact zpow_neg_two_le_zpow_neg_two hg hle
+  exact zpow_le_zpow_left_of_nonpos₀ (n := -2) (by norm_num) hg hle
 
 omit hg in
 theorem le_gamma : gbar ≤ C.γ := hle.trans C.γ₀_le_gamma

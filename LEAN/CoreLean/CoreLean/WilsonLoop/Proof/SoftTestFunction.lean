@@ -1,5 +1,5 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Topology.MetricSpace.Lipschitz
 
@@ -22,10 +22,10 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 
 * `CoreLean.WilsonLoop.softChiReal`: the function `χ̄` on `ℝ`.
 * `CoreLean.WilsonLoop.softChi`: the function `χ̄` on `[0, ∞]`, with `χ̄(∞) = 0`.
-* `CoreLean.WilsonLoop.absDiff`: the number `|a - b| ∈ [0, ∞]` for `a, b ∈ [0, ∞]`, with the
-  convention of [WL] `lem:soft-decomposition`(iii).
 * `CoreLean.WilsonLoop.softTerm`, `CoreLean.WilsonLoop.sharpTerm`: the term `P` of the soft and
-  of the sharp decomposition, for a family of cubes indexed by a `Finset`.
+  of the sharp decomposition, for a family of cubes indexed by a `Finset`.  For `P ⊆ s` they are
+  the terms `Finset.powersetWeight` of the partitions of unity of the weights `χ̄(f_□ / t)` and
+  `1_{f_□ < t}` (`softTerm_eq_powersetWeight`, `sharpTerm_eq_powersetWeight`).
 
 ## Main results
 
@@ -34,6 +34,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * `CoreLean.WilsonLoop.softChi_antitone`, `CoreLean.WilsonLoop.continuous_softChi`,
   `CoreLean.WilsonLoop.lipschitzWith_softChi_coe`: `χ̄` is nonincreasing and continuous, and it
   is Lipschitz continuous with the constant `1 / κ_s` on the finite arguments.
+* `CoreLean.WilsonLoop.sum_powerset_sharpTerm`: the sharp decomposition of unity
+  [WL] `eq:sharp-decomposition`.
 * `CoreLean.WilsonLoop.sum_powerset_softTerm`, `CoreLean.WilsonLoop.softTerm_mem_Icc`:
   [WL] `lem:soft-decomposition`(i), the identity `eq:soft-decomposition` and the values of its
   terms.
@@ -54,6 +56,14 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
 * The threshold `t` is an element of `ℝ≥0∞` as well, with the hypotheses `t ≠ 0` and `t ≠ ∞`
   where [WL] uses `0 < t < ∞`.  The identity `eq:soft-decomposition` holds for every `t`.
 * The unions `P` of cubes are the subsets `P` of a finite set `s` of indices.
+* The general half of [WL] `lem:soft-decomposition` holds for any weights in `[0, 1]`, and is
+  `CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight` (the partition of unity
+  of a powerset) and `CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition` (the
+  decomposition of a measure).  The differences `|f_□ - f'_□|` in `[0, ∞]` are `absDiff`
+  (`CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff`).
+* The terms `softTerm κ t f s P` and `sharpTerm t f s P` are defined for every `P`, as in [WL],
+  by products over `s \ P` and over `P`; for `P ⊄ s` the soft term is the term `P` of the
+  partition of unity of `s ∪ P` (`softTerm_eq_powersetWeight_union`).
 * [WL] states (ii) as an implication.  The converse holds as well, and
   `softTerm_ne_zero_iff` is the equivalence.
 -/
@@ -280,58 +290,9 @@ theorem continuous_softChi (hκ : 0 < κ) : Continuous (softChi κ) := by
 
 end ENNReal
 
-/-! ### The absolute difference in `[0, ∞]` -/
+/-! ### The soft test function and the absolute difference in `[0, ∞]` -/
 
 section AbsDiff
-
-variable {a b t : ℝ≥0∞}
-
-/-- The number `|a - b| ∈ [0, ∞]` for `a, b ∈ [0, ∞]`, with the convention of
-[WL] `lem:soft-decomposition`(iii): it is `0` if both numbers are infinite, and `∞` if exactly
-one is. -/
-def absDiff (a b : ℝ≥0∞) : ℝ≥0∞ := (a - b) + (b - a)
-
-theorem absDiff_comm (a b : ℝ≥0∞) : absDiff a b = absDiff b a := add_comm _ _
-
-@[simp]
-theorem absDiff_self (a : ℝ≥0∞) : absDiff a a = 0 := by simp [absDiff]
-
-/-- `|∞ - ∞| = 0`, the convention of [WL] `lem:soft-decomposition`(iii). -/
-theorem absDiff_top_top : absDiff ∞ ∞ = 0 := absDiff_self ∞
-
-/-- `|∞ - b| = ∞` for `b < ∞`, the convention of [WL] `lem:soft-decomposition`(iii). -/
-theorem absDiff_top_left (hb : b ≠ ∞) : absDiff ∞ b = ∞ := by simp [absDiff, hb]
-
-/-- `|a - ∞| = ∞` for `a < ∞`, the convention of [WL] `lem:soft-decomposition`(iii). -/
-theorem absDiff_top_right (ha : a ≠ ∞) : absDiff a ∞ = ∞ := by simp [absDiff, ha]
-
-theorem absDiff_of_le (h : a ≤ b) : absDiff a b = b - a := by
-  simp [absDiff, tsub_eq_zero_of_le h]
-
-theorem absDiff_of_ge (h : b ≤ a) : absDiff a b = a - b := by
-  simp [absDiff, tsub_eq_zero_of_le h]
-
-/-- On finite arguments `|a - b|` is the absolute value of the difference of the real
-numbers. -/
-theorem absDiff_of_ne_top (ha : a ≠ ∞) (hb : b ≠ ∞) :
-    absDiff a b = ENNReal.ofReal |a.toReal - b.toReal| := by
-  rcases le_total a b with h | h
-  · rw [absDiff_of_le h, abs_of_nonpos (sub_nonpos.2 ((ENNReal.toReal_le_toReal ha hb).2 h)),
-      neg_sub, ← ENNReal.toReal_sub_of_le h hb, ENNReal.ofReal_toReal (by finiteness)]
-  · rw [absDiff_of_ge h, abs_of_nonneg (sub_nonneg.2 ((ENNReal.toReal_le_toReal hb ha).2 h)),
-      ← ENNReal.toReal_sub_of_le h ha, ENNReal.ofReal_toReal (by finiteness)]
-
-@[simp]
-theorem absDiff_eq_zero : absDiff a b = 0 ↔ a = b := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ absDiff_self a⟩
-  rw [absDiff, add_eq_zero, tsub_eq_zero_iff_le, tsub_eq_zero_iff_le] at h
-  exact le_antisymm h.1 h.2
-
-/-- `|a / t - b / t| = |a - b| / t` for `t > 0`. -/
-theorem absDiff_div (ht0 : t ≠ 0) (a b : ℝ≥0∞) :
-    absDiff (a / t) (b / t) = absDiff a b / t := by
-  rw [absDiff, absDiff, ENNReal.add_div, ENNReal.sub_div fun _ _ ↦ ht0,
-    ENNReal.sub_div fun _ _ ↦ ht0]
 
 /-- **[WL] `lem:soft-decomposition`(iii)**, the first assertion, on `[0, ∞]`:
 `|χ̄(x) - χ̄(y)| ≤ |x - y| / κ_s`, with the convention of `absDiff` on the right. -/
@@ -340,11 +301,11 @@ theorem ofReal_abs_softChi_sub_le {κ : ℝ} (hκ : 0 < κ) (x y : ℝ≥0∞) :
   have hκ' : ENNReal.ofReal κ ≠ ∞ := ENNReal.ofReal_ne_top
   rcases eq_or_ne x ∞ with rfl | hx <;> rcases eq_or_ne y ∞ with rfl | hy
   · simp
-  · rw [absDiff_top_left hy, ENNReal.top_div_of_ne_top hκ']
+  · rw [ENNReal.absDiff_top_left hy, ENNReal.top_div_of_ne_top hκ']
     exact le_top
-  · rw [absDiff_top_right hx, ENNReal.top_div_of_ne_top hκ']
+  · rw [ENNReal.absDiff_top_right hx, ENNReal.top_div_of_ne_top hκ']
     exact le_top
-  · rw [absDiff_of_ne_top hx hy, ← ENNReal.ofReal_div_of_pos hκ]
+  · rw [ENNReal.absDiff_of_ne_top hx hy, ← ENNReal.ofReal_div_of_pos hκ]
     exact ENNReal.ofReal_le_ofReal (abs_softChi_sub_le hκ hx hy)
 
 end AbsDiff
@@ -368,25 +329,41 @@ of `P`. -/
 def softTerm (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) : ℝ :=
   (∏ i ∈ s \ P, softChi κ (f i / t)) * ∏ i ∈ P, (1 - softChi κ (f i / t))
 
+/-- The term `P ⊆ s` of the sharp decomposition is the term `P` of the partition of unity of the
+powerset of `s` with the weights `1_{f_□ < t}`. -/
+theorem sharpTerm_eq_powersetWeight (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (hP : P ⊆ s) :
+    sharpTerm t f s P = s.powersetWeight (fun i ↦ if f i < t then 1 else 0) P := by
+  rw [Finset.powersetWeight_eq_prod_mul_prod_sdiff _ hP, sharpTerm, mul_comm]
+  refine congrArg (· * _) (Finset.prod_congr rfl fun i _ ↦ ?_)
+  by_cases h : f i < t
+  · simp [h, not_le.2 h]
+  · simp [h, not_lt.1 h]
+
+/-- The term `P` of the soft decomposition is the term `P` of the partition of unity of the
+powerset of `s ∪ P` with the weights `χ̄(f_□ / t)`. -/
+theorem softTerm_eq_powersetWeight_union (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
+    softTerm κ t f s P = (s ∪ P).powersetWeight (fun i ↦ softChi κ (f i / t)) P := by
+  rw [Finset.powersetWeight_eq_prod_mul_prod_sdiff _ Finset.subset_union_right,
+    Finset.union_sdiff_right, softTerm, mul_comm]
+
+/-- The term `P ⊆ s` of the soft decomposition is the term `P` of the partition of unity of the
+powerset of `s` with the weights `χ̄(f_□ / t)`. -/
+theorem softTerm_eq_powersetWeight (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (hP : P ⊆ s) :
+    softTerm κ t f s P = s.powersetWeight (fun i ↦ softChi κ (f i / t)) P := by
+  rw [softTerm_eq_powersetWeight_union, Finset.union_eq_left.2 hP]
+
 /-- The sharp decomposition of unity [WL] `eq:sharp-decomposition`. -/
 theorem sum_powerset_sharpTerm (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
     ∑ P ∈ s.powerset, sharpTerm t f s P = 1 := by
-  have h : ∀ i ∈ s, ((if t ≤ f i then 1 else 0) + if f i < t then 1 else 0 : ℝ) = 1 :=
-    fun i _ ↦ by
-      rcases lt_or_ge (f i) t with h | h
-      · simp [h, not_le.2 h]
-      · simp [h, not_lt.2 h]
-  rw [← Finset.prod_const_one (s := s), ← Finset.prod_congr rfl h, Finset.prod_add]
-  exact Finset.sum_congr rfl fun P _ ↦ mul_comm _ _
+  rw [← s.sum_powersetWeight fun i ↦ if f i < t then 1 else 0]
+  exact Finset.sum_congr rfl fun P hP ↦ sharpTerm_eq_powersetWeight t f (Finset.mem_powerset.1 hP)
 
 /-- **[WL] `lem:soft-decomposition`(i)**: the soft decomposition of unity
 `eq:soft-decomposition`. -/
 theorem sum_powerset_softTerm (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
     ∑ P ∈ s.powerset, softTerm κ t f s P = 1 := by
-  have h : ∀ i ∈ s, (1 - softChi κ (f i / t)) + softChi κ (f i / t) = 1 :=
-    fun i _ ↦ sub_add_cancel _ _
-  rw [← Finset.prod_const_one (s := s), ← Finset.prod_congr rfl h, Finset.prod_add]
-  exact Finset.sum_congr rfl fun P _ ↦ mul_comm _ _
+  rw [← s.sum_powersetWeight fun i ↦ softChi κ (f i / t)]
+  exact Finset.sum_congr rfl fun P hP ↦ softTerm_eq_powersetWeight κ t f (Finset.mem_powerset.1 hP)
 
 /-- **[WL] `lem:soft-decomposition`(i)** for the family of all cubes of a finite type. -/
 theorem sum_softTerm_univ [Fintype ι] (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) :
@@ -395,17 +372,14 @@ theorem sum_softTerm_univ [Fintype ι] (κ : ℝ) (t : ℝ≥0∞) (f : ι → �
   exact sum_powerset_softTerm κ t f Finset.univ
 
 theorem softTerm_nonneg (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
-    0 ≤ softTerm κ t f s P :=
-  mul_nonneg (Finset.prod_nonneg fun _ _ ↦ softChi_nonneg _ _)
-    (Finset.prod_nonneg fun _ _ ↦ one_sub_softChi_nonneg _ _)
+    0 ≤ softTerm κ t f s P := by
+  rw [softTerm_eq_powersetWeight_union]
+  exact Finset.powersetWeight_nonneg (fun _ _ ↦ softChi_nonneg _ _) fun _ _ ↦ softChi_le_one _ _
 
 theorem softTerm_le_one (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
-    softTerm κ t f s P ≤ 1 :=
-  (mul_le_mul
-    (Finset.prod_le_one₀ (fun _ _ ↦ softChi_nonneg _ _) fun _ _ ↦ softChi_le_one _ _)
-    (Finset.prod_le_one₀ (fun _ _ ↦ one_sub_softChi_nonneg _ _)
-      fun _ _ ↦ one_sub_softChi_le_one _ _)
-    (Finset.prod_nonneg fun _ _ ↦ one_sub_softChi_nonneg _ _) zero_le_one).trans_eq (one_mul 1)
+    softTerm κ t f s P ≤ 1 := by
+  rw [softTerm_eq_powersetWeight_union]
+  exact Finset.powersetWeight_le_one (fun _ _ ↦ softChi_nonneg _ _) fun _ _ ↦ softChi_le_one _ _
 
 /-- **[WL] `lem:soft-decomposition`(i)**: each term of the soft decomposition has values in
 `[0, 1]`. -/
@@ -416,11 +390,8 @@ theorem softTerm_mem_Icc (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s 
 /-- The term `P ⊆ s` of the soft decomposition as one product over the cubes of `s`. -/
 theorem softTerm_eq_prod_ite (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (hP : P ⊆ s) :
     softTerm κ t f s P =
-      ∏ i ∈ s, if i ∈ P then 1 - softChi κ (f i / t) else softChi κ (f i / t) := by
-  rw [softTerm, ← Finset.prod_sdiff hP]
-  congr 1
-  · exact Finset.prod_congr rfl fun i hi ↦ by simp [(Finset.mem_sdiff.1 hi).2]
-  · exact Finset.prod_congr rfl fun i hi ↦ by simp [hi]
+      ∏ i ∈ s, if i ∈ P then 1 - softChi κ (f i / t) else softChi κ (f i / t) :=
+  softTerm_eq_powersetWeight κ t f hP
 
 /-- The factor of a passed test function is positive exactly for `f_□ < (1 + κ_s) t`. -/
 theorem softChi_div_pos_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) {a : ℝ≥0∞} :
@@ -439,10 +410,12 @@ The converse holds as well. -/
 theorem softTerm_ne_zero_iff (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) :
     softTerm κ t f s P ≠ 0 ↔
       (∀ i ∈ s \ P, f i < (1 + ENNReal.ofReal κ) * t) ∧ ∀ i ∈ P, t < f i := by
-  rw [softTerm, mul_ne_zero_iff, Finset.prod_ne_zero_iff, Finset.prod_ne_zero_iff]
+  rw [softTerm_eq_powersetWeight_union, Finset.powersetWeight_ne_zero_iff, Finset.union_sdiff_right,
+    Finset.union_inter_cancel_right]
   refine and_congr (forall₂_congr fun i _ ↦ ?_) (forall₂_congr fun i _ ↦ ?_)
   · rw [← softChi_div_pos_iff hκ ht0 htop, (softChi_nonneg κ _).lt_iff_ne']
-  · rw [← one_sub_softChi_div_pos_iff hκ ht0 htop, (one_sub_softChi_nonneg κ _).lt_iff_ne']
+  · rw [← one_sub_softChi_div_pos_iff hκ ht0 htop, (one_sub_softChi_nonneg κ _).lt_iff_ne',
+      Ne, Ne, sub_eq_zero, eq_comm]
 
 /-- **[WL] `lem:soft-decomposition`(ii)**, as it is used: a term of the soft decomposition
 which does not vanish has `f_□ < (1 + κ_s) t` for the cubes whose test functions have
@@ -477,54 +450,14 @@ theorem softTerm_le_sharp (hκ : 0 < κ) (ht0 : t ≠ 0) (htop : t ≠ ∞) (f :
     · exact one_sub_softChi_le_one _ _
     · exact (not_lt.1 (mt (one_sub_softChi_div_pos_iff hκ ht0 htop).1 h))
 
-omit [DecidableEq ι] in
-/-- The difference of two products of numbers of absolute value at most `1` is at most the sum
-of the differences of the factors ([WL], the proof of `lem:soft-decomposition`(iii)). -/
-theorem abs_prod_sub_prod_le (s : Finset ι) (a b : ι → ℝ) (ha : ∀ i ∈ s, |a i| ≤ 1)
-    (hb : ∀ i ∈ s, |b i| ≤ 1) :
-    |∏ i ∈ s, a i - ∏ i ∈ s, b i| ≤ ∑ i ∈ s, |a i - b i| := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.sum_insert hi]
-    have hai := ha i (Finset.mem_insert_self i s)
-    have hB : |∏ j ∈ s, b j| ≤ 1 := by
-      rw [Finset.abs_prod]
-      exact Finset.prod_le_one₀ (fun _ _ ↦ abs_nonneg _)
-        fun j hj ↦ hb j (Finset.mem_insert_of_mem hj)
-    have ih' := ih (fun j hj ↦ ha j (Finset.mem_insert_of_mem hj))
-      fun j hj ↦ hb j (Finset.mem_insert_of_mem hj)
-    calc |a i * ∏ j ∈ s, a j - b i * ∏ j ∈ s, b j|
-        = |(a i - b i) * ∏ j ∈ s, b j + a i * (∏ j ∈ s, a j - ∏ j ∈ s, b j)| := by
-          congr 1
-          ring
-      _ ≤ |a i - b i| * |∏ j ∈ s, b j| + |a i| * |∏ j ∈ s, a j - ∏ j ∈ s, b j| := by
-          rw [← abs_mul, ← abs_mul]
-          exact abs_add_le _ _
-      _ ≤ |a i - b i| * 1 + 1 * ∑ j ∈ s, |a j - b j| :=
-          add_le_add (mul_le_mul_of_nonneg_left hB (abs_nonneg _))
-            (mul_le_mul hai ih' (abs_nonneg _) zero_le_one)
-      _ = |a i - b i| + ∑ j ∈ s, |a j - b j| := by ring
-
 /-- The difference of the terms `P` of the soft decompositions of two families is at most the
 sum of the differences of the values of `χ̄`. -/
 theorem abs_softTerm_sub_le_sum (κ : ℝ) (t : ℝ≥0∞) (f f' : ι → ℝ≥0∞) (hP : P ⊆ s) :
     |softTerm κ t f s P - softTerm κ t f' s P| ≤
       ∑ i ∈ s, |softChi κ (f i / t) - softChi κ (f' i / t)| := by
-  rw [softTerm_eq_prod_ite κ t f hP, softTerm_eq_prod_ite κ t f' hP]
-  have hbound : ∀ (g : ι → ℝ≥0∞), ∀ i ∈ s,
-      |if i ∈ P then 1 - softChi κ (g i / t) else softChi κ (g i / t)| ≤ 1 := fun g i _ ↦ by
-    split_ifs
-    · rw [abs_of_nonneg (one_sub_softChi_nonneg _ _)]
-      exact one_sub_softChi_le_one _ _
-    · rw [abs_softChi]
-      exact softChi_le_one _ _
-  refine (abs_prod_sub_prod_le s _ _ (hbound f) (hbound f')).trans_eq
-    (Finset.sum_congr rfl fun i _ ↦ ?_)
-  split_ifs
-  · rw [sub_sub_sub_cancel_left, abs_sub_comm]
-  · rfl
+  rw [softTerm_eq_powersetWeight κ t f hP, softTerm_eq_powersetWeight κ t f' hP]
+  exact Finset.abs_powersetWeight_sub_le (fun _ _ ↦ softChi_mem_Icc _ _)
+    fun _ _ ↦ softChi_mem_Icc _ _
 
 /-- **[WL] `lem:soft-decomposition`(iii)**, the bound `eq:soft-difference`: for two families
 `(f_□)`, `(f'_□)` with values in `[0, ∞]`, the terms `P` of their soft decompositions satisfy
@@ -546,7 +479,7 @@ theorem ofReal_abs_softTerm_sub_le (hκ : 0 < κ) (ht0 : t ≠ 0) (f f' : ι →
     _ ≤ ∑ i ∈ s, absDiff (f i) (f' i) / (ENNReal.ofReal κ * t) :=
         Finset.sum_le_sum fun i _ ↦ by
           refine (ofReal_abs_softChi_sub_le hκ _ _).trans_eq ?_
-          rw [absDiff_div ht0, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
+          rw [ENNReal.absDiff_div ht0, div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_assoc,
             ENNReal.mul_inv (Or.inl hκ0) (Or.inr ht0), mul_comm t⁻¹]
     _ = (∑ i ∈ s, absDiff (f i) (f' i)) / (ENNReal.ofReal κ * t) := by
         simp only [div_eq_mul_inv, Finset.sum_mul]
@@ -564,8 +497,7 @@ theorem abs_softTerm_sub_le (hκ : 0 < κ) {t : ℝ≥0} (ht : 0 < t) (g g' : ι
       ENNReal.ofReal (∑ i ∈ s, |(g i : ℝ) - g' i|) := by
     rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ abs_nonneg _]
     exact Finset.sum_congr rfl fun i _ ↦ by
-      rw [absDiff_of_ne_top ENNReal.coe_ne_top ENNReal.coe_ne_top]
-      rfl
+      rw [ENNReal.absDiff_coe, ← edist_nndist, edist_dist, NNReal.dist_eq]
   have ht2 : (t : ℝ≥0∞) = ENNReal.ofReal t := (ENNReal.ofReal_coe_nnreal).symm
   rw [hsum, ht2, ← ENNReal.ofReal_mul hκ.le, ← ENNReal.ofReal_div_of_pos (mul_pos hκ ht'),
     ENNReal.ofReal_le_ofReal_iff (div_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)

@@ -61,9 +61,11 @@ theorem upper_toStoppingData (m r : ℕ) (hL : 2 ≤ L) (n : ℕ) :
 /-- `ḡ ≤ 1` for the coupling of a tube with `γ ≤ 1`. -/
 theorem gbar_le_one (hγ : 𝔠.γ ≤ 1) : T.gbar ≤ 1 := by
   have h1 : (1 : ℝ) ≤ T.gbar ^ (-2 : ℤ) :=
-    (one_le_zpow_neg_two 𝔠.γ_pos hγ).trans (by linarith [T.gamma_le, T.CW_nonneg])
+    (one_le_zpow_of_nonpos₀ (n := -2) 𝔠.γ_pos hγ (by norm_num)).trans
+      (by linarith [T.gamma_le, T.CW_nonneg])
   by_contra hcon
-  have h2 := one_lt_zpow_neg_two (inv_pos.2 T.gbar_pos) (inv_lt_one_of_one_lt₀ (not_le.1 hcon))
+  have h2 := one_lt_zpow_of_neg₀ (n := -2) (inv_pos.2 T.gbar_pos)
+    (inv_lt_one_of_one_lt₀ (not_le.1 hcon)) (by norm_num)
   rw [zpow_neg_two_eq_inv_sq, inv_pow, inv_inv] at h2
   rw [zpow_neg_two_eq_inv_sq] at h1
   have h3 : (T.gbar ^ 2)⁻¹ < 1 := inv_lt_one_of_one_lt₀ h2
@@ -104,7 +106,7 @@ theorem cubeSize_add_le {β₀ : ℝ} (a s : ℕ)
     rw [← Real.log_mul hu.ne' (by linarith), upper_add]
     congr 1
     field_simp
-  have hpow := Real.rpow_le_of_le_add_log (lam := Real.log (D.upper gbar a))
+  have hpow := rpow_le_of_le_add_log (lam := Real.log (D.upper gbar a))
     (mu := Real.log (D.upper gbar (a + s))) (c := 1 + D.b' * s / D.upper gbar a)
     (p := (D.r : ℝ)) (e := β₀) (by linarith) (by linarith) (by linarith) hsplit.le
     (Nat.cast_nonneg _) hβ

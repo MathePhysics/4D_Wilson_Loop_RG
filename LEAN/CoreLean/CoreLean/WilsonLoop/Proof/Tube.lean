@@ -327,7 +327,7 @@ theorem threshold_le {p : ℝ} (hp : 0 ≤ p) (hγ : 𝔠.γ ≤ Real.exp (-p)) 
   have h := Cascade.mono_xlog hp (inv_pos.2 (Real.sqrt_pos.2 (T.upper_pos n)))
     (ref_le_coupling hx hx') ((coupling_le_gamma hx).trans hγ)
     ((coupling_le_gamma hx).trans_lt hγ1)
-  rwa [Real.log_inv_sq_inv_sqrt (T.upper_pos n), Real.log_inv_sq_inv_sqrt hxpos] at h
+  rwa [log_inv_sq_inv_sqrt (T.upper_pos n), log_inv_sq_inv_sqrt hxpos] at h
 
 /-- The loss in the thresholds of a tube: `ρ^{-1/2} τ(g_j) ≤ τ_j`, in the form
 `τ(g_j) ≤ ρ^{1/2} τ_j` ([WL] `eq:tube-threshold-ratio`, the lower bound). -/
@@ -477,7 +477,7 @@ theorem log_rpow_le (h : T.IsHistory K k x) {pstar p : ℝ}
   have hle : Real.log (x n) ≤ Real.log (x m) + Real.log (1 + 𝔠.β₀ / 3) := by
     rw [← Real.log_mul (h.pos hm).ne' (by linarith), mul_comm]
     exact Real.log_le_log (h.pos hn) (h.le_mul_of_lt hmn hn)
-  have := Real.rpow_le_of_le_add_log (e := 1) hlm hln hc hle hp
+  have := rpow_le_of_le_add_log (e := 1) hlm hln hc hle hp
     (by linarith [h.log_gamma_le hm])
   rw [Real.rpow_one] at this
   refine this.trans (mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hlm.le _))
@@ -510,7 +510,7 @@ theorem log_rpow_le_rpow_mul (h : T.IsHistory K k x) {pstar p : ℝ}
     rw [← Real.log_mul hxn.ne' (by linarith)]
     refine Real.log_le_log (h.pos hm) ((h.le_add hmn hn).trans (le_of_eq ?_))
     field_simp
-  refine Real.rpow_le_of_le_add_log hln hlm (by linarith) hle hp ?_
+  refine rpow_le_of_le_add_log hln hlm (by linarith) hle hp ?_
   have := mul_le_mul_of_nonneg_left (h.log_gamma_le hn) 𝔠.β₀_pos.le
   linarith
 

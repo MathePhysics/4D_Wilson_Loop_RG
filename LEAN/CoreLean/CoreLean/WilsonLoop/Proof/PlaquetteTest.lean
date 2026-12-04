@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Proof.BlockAverage
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 
 /-!
@@ -118,7 +119,10 @@ decomposition of `ϱ₀` by the tests composed with the average
   cubes of a grid.  The supremum over no plaquette is `0`.
 * The decomposition `softPiece` is formulated for an arbitrary measure and an arbitrary
   measurable family of tests with values in `[0, ∞]`, and so applies to the tests of the later
-  steps as soon as they are defined.
+  steps as soon as they are defined.  It is the instance, for the weights `χ̄(f_□ / t)`, of the
+  soft partition of a measure by any measurable weights in `[0, 1]`
+  (`CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition`), from which its properties are
+  derived.
 -/
 
 open MeasureTheory
@@ -256,19 +260,24 @@ section SoftPiece
 variable {α ι : Type*} [MeasurableSpace α] [DecidableEq ι] {κ : ℝ} {t : ℝ≥0∞}
   {f : ι → α → ℝ≥0∞} {s P : Finset ι}
 
+omit [DecidableEq ι] in
+/-- The weights `χ̄(f_□ / t)` of the soft decomposition are measurable when the tests are. -/
+theorem measurable_softChi_div (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (i : ι) :
+    Measurable fun a ↦ softChi κ (f i a / t) :=
+  (continuous_softChi hκ).measurable.comp ((hf i).div_const t)
+
 /-- The term `P` of the soft decomposition, as a function of the point, is measurable when the
 tests are. -/
 theorem measurable_softTerm (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
     Measurable fun a ↦ softTerm κ t (fun i ↦ f i a) s P := by
-  have h : ∀ i, Measurable fun a ↦ softChi κ (f i a / t) := fun i ↦
-    (continuous_softChi hκ).measurable.comp ((hf i).div_const t)
-  unfold softTerm
-  exact (Finset.measurable_prod _ fun i _ ↦ h i).mul
-    (Finset.measurable_prod _ fun i _ ↦ measurable_const.sub (h i))
+  simpa only [softTerm_eq_powersetWeight_union] using
+    (s ∪ P).measurable_powersetWeight (fun i _ ↦ measurable_softChi_div hκ hf i) P
 
 /-- The term `Π_P ϱ` of the soft decomposition of the measure `ϱ` by the tests `f_□`, `□ ∈ s`,
 at the threshold `t`: `ϱ` with the density `χ(s \ P; f, t) χ^c(P; f, t)`
-(Core, `def:soft-test`, `eq:soft-term`; [WL] `eq:soft-decomposition`). -/
+(Core, `def:soft-test`, `eq:soft-term`; [WL] `eq:soft-decomposition`).  It is the term `P` of
+the soft partition of `ϱ` by the weights `χ̄(f_□ / t)`
+(`MeasureTheory.Measure.sum_withDensity_powersetWeight`). -/
 def softPiece (ϱ : Measure α) (κ : ℝ) (t : ℝ≥0∞) (f : ι → α → ℝ≥0∞) (s P : Finset ι) :
     Measure α :=
   ϱ.withDensity fun a ↦ ENNReal.ofReal (softTerm κ t (fun i ↦ f i a) s P)
@@ -277,15 +286,10 @@ def softPiece (ϱ : Measure α) (κ : ℝ) (t : ℝ≥0∞) (f : ι → α → �
 `lem:soft-decomposition`(i)): `ϱ = ∑_{P ⊆ s} Π_P ϱ`. -/
 theorem sum_softPiece (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
     (s : Finset ι) : ∑ P ∈ s.powerset, softPiece ϱ κ t f s P = ϱ := by
-  ext S hS
-  rw [FunLike.coe_sum, Finset.sum_apply]
-  simp only [softPiece, withDensity_apply _ hS]
-  rw [← lintegral_finsetSum _ fun P _ ↦ (measurable_softTerm hκ hf s P).ennreal_ofReal]
-  have h : ∀ a, ∑ P ∈ s.powerset, ENNReal.ofReal (softTerm κ t (fun i ↦ f i a) s P) = 1 :=
-    fun a ↦ by
-      rw [← ENNReal.ofReal_sum_of_nonneg fun P _ ↦ softTerm_nonneg _ _ _ _ _,
-        sum_powerset_softTerm, ENNReal.ofReal_one]
-  simp only [h, setLIntegral_one]
+  refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (ϱ.sum_withDensity_powersetWeight
+    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable) fun _ _ _ ↦
+      softChi_mem_Icc _ _)
+  simp only [softPiece, softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
 /-- The masses of the terms of the soft decomposition add up to that of the measure. -/
 theorem sum_softPiece_apply (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
@@ -295,10 +299,9 @@ theorem sum_softPiece_apply (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measur
 
 /-- A term of the soft decomposition is bounded by the measure. -/
 theorem softPiece_le (ϱ : Measure α) (κ : ℝ) (t : ℝ≥0∞) (f : ι → α → ℝ≥0∞) (s P : Finset ι) :
-    softPiece ϱ κ t f s P ≤ ϱ :=
-  (withDensity_mono (Filter.Eventually.of_forall fun _ ↦
-    ENNReal.ofReal_le_one.2 (softTerm_le_one _ _ _ _ _))).trans_eq
-    (withDensity_one (μ := ϱ))
+    softPiece ϱ κ t f s P ≤ ϱ := by
+  simpa only [softPiece, softTerm_eq_powersetWeight_union] using
+    ϱ.withDensity_powersetWeight_le (s := s ∪ P) fun _ _ _ ↦ softChi_mem_Icc _ _
 
 /-- A term of the soft decomposition of a finite measure is a finite measure. -/
 instance (ϱ : Measure α) [IsFiniteMeasure ϱ] (κ : ℝ) (t : ℝ≥0∞) (f : ι → α → ℝ≥0∞)
@@ -310,9 +313,9 @@ vanish. -/
 theorem ae_softPiece_softTerm_ne_zero (ϱ : Measure α) (hκ : 0 < κ)
     (hf : ∀ i, Measurable (f i)) (s P : Finset ι) :
     ∀ᵐ a ∂softPiece ϱ κ t f s P, softTerm κ t (fun i ↦ f i a) s P ≠ 0 := by
-  rw [softPiece, ae_withDensity_iff (measurable_softTerm hκ hf s P).ennreal_ofReal]
-  refine Filter.Eventually.of_forall fun a ha h ↦ ha ?_
-  rw [h, ENNReal.ofReal_zero]
+  simpa only [softPiece, softTerm_eq_powersetWeight_union] using
+    ae_withDensity_powersetWeight_ne_zero ϱ (s := s ∪ P)
+      (fun i _ ↦ (measurable_softChi_div hκ hf i).aemeasurable) P
 
 /-- **The support of a term of the soft decomposition** ([WL] `lem:soft-decomposition`(ii)):
 `Π_P ϱ` lives on the points at which `f_□ < (1 + κ_s) t` for the cubes `□ ∈ s` outside `P`,
@@ -330,14 +333,10 @@ theorem sum_integral_softTerm_smul {E : Type*} [NormedAddCommGroup E] [NormedSpa
     {ϱ : Measure α} (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s : Finset ι) {g : α → E}
     (hg : Integrable g ϱ) :
     ∑ P ∈ s.powerset, ∫ a, softTerm κ t (fun i ↦ f i a) s P • g a ∂ϱ = ∫ a, g a ∂ϱ := by
-  have hint : ∀ P ∈ s.powerset,
-      Integrable (fun a ↦ softTerm κ t (fun i ↦ f i a) s P • g a) ϱ := fun P _ ↦
-    hg.bdd_smul 1 (measurable_softTerm hκ hf s P).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun a ↦ by
-        rw [Real.norm_of_nonneg (softTerm_nonneg _ _ _ _ _)]
-        exact softTerm_le_one _ _ _ _ _)
-  rw [← integral_finsetSum _ hint]
-  simp only [← Finset.sum_smul, sum_powerset_softTerm, one_smul]
+  refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (sum_integral_powersetWeight_smul
+    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable)
+      (fun _ _ _ ↦ softChi_mem_Icc _ _) hg)
+  simp only [softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
 /-- The soft decomposition of a complex measure with a density:
 `g ϱ = ∑_{P ⊆ s} χ(s \ P; f, t) χ^c(P; f, t) g ϱ`. -/
@@ -345,17 +344,10 @@ theorem sum_withDensityᵥ_softTerm {ϱ : Measure α} (hκ : 0 < κ) (hf : ∀ i
     (s : Finset ι) {g : α → ℂ} (hg : Integrable g ϱ) :
     ∑ P ∈ s.powerset, ϱ.withDensityᵥ (fun a ↦ (softTerm κ t (fun i ↦ f i a) s P : ℂ) * g a) =
       ϱ.withDensityᵥ g := by
-  have hint : ∀ P, Integrable (fun a ↦ (softTerm κ t (fun i ↦ f i a) s P : ℂ) * g a) ϱ :=
-    fun P ↦ hg.bdd_mul (Complex.measurable_ofReal.comp
-      (measurable_softTerm hκ hf s P)).aestronglyMeasurable
-      (Filter.Eventually.of_forall fun a ↦ by
-        rw [Complex.norm_real, Real.norm_of_nonneg (softTerm_nonneg _ _ _ _ _)]
-        exact softTerm_le_one _ _ _ _ _)
-  refine VectorMeasure.ext fun S hS ↦ ?_
-  rw [FunLike.coe_sum, Finset.sum_apply]
-  simp only [withDensityᵥ_apply (hint _) hS, withDensityᵥ_apply hg hS]
-  have := sum_integral_softTerm_smul (ϱ := ϱ.restrict S) (t := t) hκ hf s hg.restrict
-  simpa only [Complex.real_smul] using this
+  refine Eq.trans (Finset.sum_congr rfl fun P hP ↦ ?_) (sum_withDensityᵥ_powersetWeight_smul
+    (fun i _ ↦ (measurable_softChi_div (t := t) hκ hf i).aemeasurable)
+      (fun _ _ _ ↦ softChi_mem_Icc _ _) hg)
+  simp only [Complex.real_smul, softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
 end SoftPiece
 
