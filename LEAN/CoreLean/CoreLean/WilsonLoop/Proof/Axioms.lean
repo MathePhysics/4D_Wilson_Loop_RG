@@ -1571,3 +1571,73 @@ info: 'CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_blockAverage_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_blockAverage_apply
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_inter_avgLoopsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_inter_avgLoopsAt
+
+/--
+info: 'CoreLean.WilsonLoop.averagePow_succ'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.averagePow_succ'
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_succ
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_avgDomainOn_inter_fieldsWithData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_avgDomainOn_inter_fieldsWithData
+
+/--
+info: 'CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.straightExt_mem_fineAvgDomainOn
+
+/--
+info: 'CoreLean.WilsonLoop.gauge_mem_fineAvgDomainOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gauge_mem_fineAvgDomainOn_iff
+
+/--
+info: 'CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.extend_mem_fineAvgDomainOn_one
+
+/--
+info: 'CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal_of_le_one
