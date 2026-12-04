@@ -60,6 +60,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   every support (the first sentence of the remark after `def:support`, l.7002).
 * `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
   no bonds when `Ω_{j+1} = ∅`.
+* `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
+  per side.
 * `CoreLean.WilsonLoop.Scales.two_mul_L_add_two_le`: the lattices `T^{(i)}`, `i ≤ k`, have at
   least two points per side.
 
@@ -98,6 +100,10 @@ variable (S : Scales)
 def cellNum (j : ℕ) : ℕ := 2 * S.L ^ (S.mT + S.k - j)
 
 instance (j : ℕ) : NeZero (S.cellNum j) := ⟨by unfold cellNum; have := S.L_pos; positivity⟩
+
+/-- Every lattice `T^{(j)}` has at least two points per side. -/
+theorem two_le_cellNum (j : ℕ) : 2 ≤ S.cellNum j :=
+  Nat.le_mul_of_pos_right 2 (Nat.pow_pos S.L_pos)
 
 @[simp]
 theorem cells_num (j : ℕ) (hj : j ≤ S.k) : (S.cells j hj).num = S.cellNum j := rfl

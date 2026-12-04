@@ -61,9 +61,11 @@ This file proves that they are the same map.
   only on `𝒪` (`toConfig_averagePow_eq_Mpow_LogM`).  Here `𝒪` is global: every level, every
   bond.  The regular fields `𝔘(α₀)` of the Core control plaquettes only on the `Ω_j`
   (`def:regular-fields`(i)), so they need not lie in `𝒪`; for the fibres `𝔙(V)` only the
-  averages feeding the bonds of each `Γ_j` matter, and identifying upstream's
-  `RetainedVariational.DataFibre` with ours needs a local, iterated version of
-  `Mcfg_LogM_of_avgLoopsAt` on those bonds (not yet proved; see the deviation ledger).
+  averages feeding the bonds of each `Γ_j` matter.  The local, iterated version of
+  `Mcfg_LogM_of_avgLoopsAt` on the backward cone of a bond, and its consequence for the
+  constraints of `𝔙_W(V)`, are in `Core/LocalAverages.lean`
+  (`CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone`,
+  `CoreLean.WilsonLoop.mem_constraintSet_iff_Mpow_LogM`).
 * The block of `L = 2h + 1` points has `h = L / 2` points on each side of its centre in
   `Config.blockAverage`, and `h` in `Mcfg`; for odd `L` these agree.
 
@@ -106,6 +108,10 @@ end AverageHolo
 namespace MultiscaleAverages
 
 variable {h m k j : ℕ}
+
+/-- The lattices `T^{(j)}` of upstream have at least two points per side. -/
+theorem two_le_nn (h m k j : ℕ) : 2 ≤ nn h m k j :=
+  Nat.le_mul_of_pos_right 2 (Nat.pow_pos (Nat.succ_pos _))
 
 /-- **The average of upstream's `Mcfg` is the block average** `avgG` at `L y` of the
 configuration transported to the lattice with `L · nn (j + 1)` sites per side, `L = 2h + 1`,

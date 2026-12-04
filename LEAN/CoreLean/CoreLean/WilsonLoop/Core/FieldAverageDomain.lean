@@ -232,7 +232,7 @@ theorem isClosed_fineAvgDomainOn_and_continuousOn {W : Finset (Site S.size)} {j 
   | m + 1, hm => by
     obtain ⟨hC, hc⟩ := isClosed_fineAvgDomainOn_and_continuousOn hj hW m (by omega)
     have hmk : m + 1 ≤ S.k := by omega
-    have hn : 2 * S.L + 2 ≤ S.L * S.cellNum (m + 1) := S.two_mul_L_add_two_le hmk
+    have hn := S.two_le_cellNum (m + 1)
     have h2 : S.L * S.cellNum (m + 1) = S.cellNum m := S.L_mul_cellNum_succ (by omega)
     have hf : ∀ (μ : Fin 4) (y : Site (S.cellNum (m + 1))),
         (S.cells (m + 1) hmk).centre y ∈ W → (S.cells (m + 1) hmk).centre (y + unit _ μ) ∈ W →

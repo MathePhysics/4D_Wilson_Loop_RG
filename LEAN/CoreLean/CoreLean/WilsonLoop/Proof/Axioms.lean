@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.LocalAverages
 
 /-!
 # Axioms used by the proof files
@@ -2855,3 +2856,135 @@ info: 'CoreLean.WilsonLoop.fineSize_eq_nn' depends on axioms: [propext, Quot.sou
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fineSize_eq_nn
+
+/--
+info: 'CoreLean.Site.cast_eq_natCast_val' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_eq_natCast_val
+
+/--
+info: 'CoreLean.Site.cast_add' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_add
+
+/--
+info: 'CoreLean.Site.cast_unit' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_unit
+
+/--
+info: 'CoreLean.Site.cast_cast' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_cast
+
+/--
+info: 'CoreLean.Site.cast_injective' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_injective
+
+/--
+info: 'CoreLean.Config.cast_apply_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.cast_apply_cast
+
+/--
+info: 'CoreLean.Config.avgLoopsAt_cast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.avgLoopsAt_cast_iff
+
+/--
+info: 'CoreLean.WilsonLoop.blockPair_cast_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_cast_iff
+
+
+
+/--
+info: 'CoreLean.WilsonLoop.avgG_scaleSite_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.avgG_scaleSite_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_le_cellNum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_le_cellNum
+
+/--
+info: 'CoreLean.MultiscaleAverages.two_le_nn' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.two_le_nn
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_apply_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_apply_congr
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_cast_mem_of_blockPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_cast_mem_of_blockPair
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM_of_mem_bondCells' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM_of_mem_bondCells
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM_of_mem_layerAvgDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_apply_eq_Mpow_LogM_of_mem_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.mem_fieldsWithData_iff_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_fieldsWithData_iff_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.mem_constraintSet_iff_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_constraintSet_iff_Mpow_LogM
+
+/--
+info: 'CoreLean.AverageHolo.avgG_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.avgG_congr
+
+/--
+info: 'CoreLean.RelativeAverage.avgM_eq_avgG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.avgM_eq_avgG

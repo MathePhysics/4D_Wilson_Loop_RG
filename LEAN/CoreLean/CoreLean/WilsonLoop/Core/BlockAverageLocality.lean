@@ -19,12 +19,13 @@ The average is `CoreLean.WilsonLoop.blockAverage` (`Proof/BlockAverage.lean`) an
 `CoreLean.WilsonLoop.averagePow` (`Proof/IteratedAverage.lean`).  Upstream's
 `CoreLean.StraightExtension.average_locality` (`CoreLean/AverageLocality.lean`) is the same
 locality in the form of an equality (two configurations which agree on the bonds of the two
-blocks have the same average), and
+blocks have the same average) for the chart average, `CoreLean.AverageHolo.avgG_congr`
+(`Core/LocalAverages.lean`) for the average with any domain and logarithm, and
 `CoreLean.RelativeAverage.retainedAverageTransport_congr_on_block`
 (`CoreLean/RetainedBlockAverageLocality.lean`) is a counterpart for upstream's retained
-averages; the form here is a continuity statement, which is what the closedness of the
-constraint sets of the variational problem needs (`Core/FieldAverageDomain.lean`,
-`Core/MinimiserExistence.lean`).
+averages.  Besides the equality, the locality is stated here as a continuity statement, which
+is what the closedness of the constraint sets of the variational problem needs
+(`Core/FieldAverageDomain.lean`, `Core/MinimiserExistence.lean`).
 
 ## Main definitions
 
@@ -43,6 +44,8 @@ constraint sets of the variational problem needs (`Core/FieldAverageDomain.lean`
   average at a bond.
 * `CoreLean.WilsonLoop.blockIdx_of_blockPair`: a site of the two blocks of a bond lies in the
   block of one of its ends.
+* `CoreLean.Config.avgLoopsAt_cast_iff`, `CoreLean.WilsonLoop.blockPair_cast_iff`: `𝒪_c` and the
+  blocks of a bond are invariant under the transport along equalities of sizes.
 
 ## Implementation notes
 
@@ -226,6 +229,21 @@ theorem _root_.CoreLean.Config.avgLoopsIn_iff_forall_avgLoopsAt {r : ℝ} {L : �
 def blockPair (L : ℕ) [NeZero (L * n)] (μ : Fin 4) (y : Site n) (w : Site (L * n)) : Prop :=
   Bm (scaleSite L y) (L / 2) w ∨ Bp (scaleSite L y) (L / 2) μ w
 
+/-- The loops of a bond lie in the ball for a configuration if and only if they do for the
+configuration transported along equalities of sizes, at the transported bond. -/
+theorem _root_.CoreLean.Config.avgLoopsAt_cast_iff {r : ℝ} {L L' n' : ℕ} (hL : L = L')
+    (hn : n = n') (e : L * n = L' * n') (U : Config N (L * n)) (μ : Fin 4) (y : Site n) :
+    (U.cast e).AvgLoopsAt r L' μ (y.cast hn) ↔ U.AvgLoopsAt r L μ y := by
+  subst hL hn
+  rfl
+
+/-- The blocks of a bond are invariant under the transport along equalities of sizes. -/
+theorem blockPair_cast_iff {L L' n' : ℕ} [NeZero (L * n)] [NeZero (L' * n')] (hL : L = L')
+    (hn : n = n') (e : L * n = L' * n') {μ : Fin 4} {y : Site n} {w : Site (L * n)} :
+    blockPair L' μ (y.cast hn) (w.cast e) ↔ blockPair L μ y w := by
+  subst hL hn
+  rfl
+
 /-- The transport along a path depends continuously on a parameter if the values of the field on
 the bonds of the path do. -/
 theorem continuousOn_hol_of_forall {X : Type*} [TopologicalSpace X] {m : ℕ} [NeZero m]
@@ -267,7 +285,7 @@ variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {L : ℕ} [Ne
 
 /-- For an odd `L`, the paths of `def:block-paths` of a bond `c` and the bond `[c]` itself run in
 the two blocks `B(c₋) ∪ B(c₊)`. -/
-theorem blockPair_of_mem_blockPaths (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4)
+theorem blockPair_of_mem_blockPaths (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4)
     (y : Site n) :
     ∀ x : Pts (L / 2),
       (∀ Γ, ∀ t ∈ stair (scaleSite L y) (offP (L / 2) x) (ordG (L / 2) x Γ) 0,
@@ -279,7 +297,9 @@ theorem blockPair_of_mem_blockPaths (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ 
       (∀ t ∈ segZ μ (scaleSite L y) (L : ℤ),
         blockPair L μ y t.site ∧ blockPair L μ y t.plus) := by
   obtain ⟨h, rfl⟩ := hL
-  have hn2 : 4 * h + 2 ≤ (2 * h + 1) * n := by omega
+  have hn2 : 4 * h + 2 ≤ (2 * h + 1) * n := by
+    have := Nat.mul_le_mul_left (2 * h + 1) hn
+    omega
   unfold blockPair
   generalize hk : (2 * h + 1) / 2 = k
   obtain rfl : h = k := by omega
@@ -297,7 +317,7 @@ variable {X : Type*} [TopologicalSpace X] {f : X → GField G (L * n)} {s : Set 
 omit [CompactSpace G.carrier] in
 /-- **Locality of the loops of a bond**: the holonomies of the loops of the bond `c` depend
 continuously on a parameter if the values of the field on the bonds of `B(c₋) ∪ B(c₊)` do. -/
-theorem continuousOn_hol_lpathZ (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4) (y : Site n)
+theorem continuousOn_hol_lpathZ (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4) (y : Site n)
     (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
       ContinuousOn (fun a ↦ f a σ w) s) (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
     ContinuousOn (fun a ↦ (f a).toConfig.hol
@@ -311,7 +331,7 @@ theorem continuousOn_hol_lpathZ (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fi
 omit [CompactSpace G.carrier] in
 /-- The parameters at which the loops of a bond lie in the ball form a closed subset of a closed
 set on which the values of the field on the bonds of the two blocks are continuous. -/
-theorem isClosed_inter_avgLoopsAt (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4) (y : Site n)
+theorem isClosed_inter_avgLoopsAt (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4) (y : Site n)
     (hs : IsClosed s) (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
       ContinuousOn (fun a ↦ f a σ w) s) :
     IsClosed (s ∩ {a | (f a).toConfig.AvgLoopsAt r L μ y}) := by
@@ -324,7 +344,7 @@ theorem isClosed_inter_avgLoopsAt (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : 
 /-- **Locality of the average**: the value `M(U)(c)` of the average at a bond `c` depends
 continuously on a parameter on a set on which the values of the field on the bonds of the two
 blocks `B(c₋) ∪ B(c₊)` are continuous and the loops of `c` lie in the ball of radius `r_G`. -/
-theorem continuousOn_blockAverage_apply (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (μ : Fin 4)
+theorem continuousOn_blockAverage_apply (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4)
     (y : Site n) (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
       ContinuousOn (fun a ↦ f a σ w) s) (hs : ∀ a ∈ s, (f a).toConfig.AvgLoopsAt r L μ y) :
     ContinuousOn (fun a ↦ blockAverage G hr L (f a) μ y) s := by
