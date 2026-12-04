@@ -69,6 +69,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.Lattice.GField
+import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
 /-!
 # Axioms used by the proof files
@@ -2685,3 +2686,165 @@ info: 'CoreLean.WilsonLoop.GaugeTransform.equivFun_apply' depends on axioms: [Qu
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GaugeTransform.equivFun_apply
+
+/--
+info: 'CoreLean.Config.cast_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.cast_apply
+
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_cast
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_apply
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_inBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_inBall
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsAt
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsIn
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_blockAverage_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_blockAverage_cast
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_blockAverage_eq_Mcfg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_blockAverage_eq_Mcfg
+
+/--
+info: 'CoreLean.WilsonLoop.fineSize_nn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fineSize_nn
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_averagePow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_averagePow
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_averagePow_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_averagePow_cast
+
+/--
+info: 'CoreLean.WilsonLoop.mem_avgDomain_succ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_avgDomain_succ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.mem_avgDomain_iff_Mpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_avgDomain_iff_Mpow
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_averagePow_eq_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_averagePow_eq_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_averagePow_cast_eq_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_averagePow_cast_eq_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.up_eq_scaleSite' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.up_eq_scaleSite
+
+/--
+info: 'CoreLean.WilsonLoop.coarseIncl_cast_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coarseIncl_cast_apply
+
+/--
+info: 'CoreLean.WilsonLoop.coarseIncl_succ_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coarseIncl_succ_cast
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.cellNum_eq_nn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.cellNum_eq_nn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.size_eq_nn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.size_eq_nn
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_fieldAverage_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_fieldAverage_cast
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_fieldAverage_cast_eq_Mpow_LogM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_fieldAverage_cast_eq_Mpow_LogM
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_blockAverage_cellNum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_blockAverage_cellNum
+
+/--
+info: 'CoreLean.AverageHolo.avgG_natCast_mul_eq_avgG_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.avgG_natCast_mul_eq_avgG_cast
+
+/--
+info: 'CoreLean.WilsonLoop.mul_eq_nn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mul_eq_nn
+
+/--
+info: 'CoreLean.WilsonLoop.fineSize_eq_nn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fineSize_eq_nn

@@ -45,6 +45,9 @@ in the domain on which the averages are continuous.  References `l.N` are to lin
 * The average of order `j` is `CoreLean.WilsonLoop.averagePow`, which reads a field of the lattice
   with `fineSize L (cellNum j) j` sites per side; this is the fine lattice, and
   `CoreLean.WilsonLoop.GField.cast` transports the fields along the equality of the sizes.
+  These averages are upstream's `CoreLean.MultiscaleAverages.Mpow` on its lattices
+  `nn h m_𝕋 k j = cellNum j` (`CoreLean.WilsonLoop.toConfig_fieldAverage_cast`, in
+  `Core/MultiscaleBridge.lean`).
 * The operator `Q(U)` of `def:operators` (the relative averages of `def:relative-average`) is not
   formalised on the lattice of `CoreLean.WilsonLoop`: criticality is defined for a given family
   `Q` of maps from `1`-forms to any type with a zero, to be instantiated with the relative average.
