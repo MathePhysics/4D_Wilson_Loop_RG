@@ -56,7 +56,8 @@ decomposition of `ϱ₀` by the tests composed with the average
 
 * `CoreLean.WilsonLoop.plaquettesIn`: the positive plaquettes of the lattice with their four
   corners in a set of sites.
-* `CoreLean.WilsonLoop.plaqDev`: `|V(∂p) - 1|`, in the Hilbert–Schmidt norm.
+* `CoreLean.WilsonLoop.plaqDev`: `|V(∂p) - 1|`, in the Hilbert–Schmidt norm; it does not depend
+  on the orientation of the plaquette (`CoreLean.WilsonLoop.plaqDev_swap`).
 * `CoreLean.WilsonLoop.plaqTest`: the test `f_□(V) = sup_{p ⊂ D_□} |V(∂p) - 1|` of a family of
   sets of sites `D_□`.
 * `CoreLean.WilsonLoop.enlargedSites`: the sites of the enlargement of a cube of a grid of odd
@@ -151,6 +152,13 @@ def plaqCorners (x : Site n) (μ ν : Fin 4) : Finset (Site n) :=
 theorem mem_plaqCorners_self (x : Site n) (μ ν : Fin 4) : x ∈ plaqCorners x μ ν := by
   simp [plaqCorners]
 
+/-- The corners of `p_{μν}(x)` and of `p_{νμ}(x)` agree. -/
+theorem plaqCorners_comm (x : Site n) (μ ν : Fin 4) : plaqCorners x μ ν = plaqCorners x ν μ := by
+  ext y
+  simp only [plaqCorners, Finset.mem_insert, Finset.mem_singleton]
+  rw [add_right_comm x (unit n μ) (unit n ν)]
+  tauto
+
 variable [NeZero n]
 
 /-- The positive plaquettes `p_{μν}(x)`, `μ < ν`, which are contained in the set of sites `D`,
@@ -181,6 +189,32 @@ omit [NeZero n] in
 @[simp]
 theorem coe_plaqDev (V : GField G n) (p : Site n × Fin 4 × Fin 4) :
     (plaqDev V p : ℝ) = hs (((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) := rfl
+
+/-- `|V(∂p_{νμ}(x)) - 1| = |V(∂p_{μν}(x)) - 1|`: the plaquette of the opposite orientation is the
+inverse, and the plaquettes of a gauge field are unitary. -/
+theorem plaqDev_swap (V : GField G n) (x : Site n) (μ ν : Fin 4) :
+    plaqDev V (x, ν, μ) = plaqDev V (x, μ, ν) := by
+  ext
+  have h1 : ((1 : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
+    rw [Units.val_one]
+    exact one_mem _
+  have h := SupportCont.hs_inv_sub_inv (G.unitary _ (V.hol_mem (plaqPath μ ν x))) h1
+  rw [inv_one, Units.val_one] at h
+  simp only [coe_plaqDev]
+  rw [plaq_swap]
+  exact h
+
+/-- If the positive plaquettes of `D` satisfy `|V(∂p) - 1| ≤ c` with `c ≥ 0`, then so do the
+plaquettes of `D` of every orientation. -/
+theorem plaqDev_le_of_forall_mem_plaquettesIn {D : Finset (Site n)} {V : GField G n} {c : ℝ}
+    (hc : 0 ≤ c) (hV : ∀ p ∈ plaquettesIn D, (plaqDev V p : ℝ) ≤ c) {x : Site n} {μ ν : Fin 4}
+    (hx : plaqCorners x μ ν ⊆ D) : (plaqDev V (x, μ, ν) : ℝ) ≤ c := by
+  rcases lt_trichotomy μ ν with hμν | rfl | hμν
+  · exact hV _ (mem_plaquettesIn.2 ⟨hμν, hx⟩)
+  · simpa only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
+      RegularAverages.hs_zero'] using hc
+  · rw [plaqDev_swap]
+    exact hV _ (mem_plaquettesIn.2 ⟨hμν, by rwa [plaqCorners_comm]⟩)
 
 omit [NeZero n] in
 /-- The deviation of a plaquette depends continuously on the field. -/

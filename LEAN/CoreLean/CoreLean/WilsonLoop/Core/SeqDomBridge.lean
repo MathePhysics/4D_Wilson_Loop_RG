@@ -33,6 +33,12 @@ sequence `D.toSeqDom` has these sets as its domains.
   `L^e` make up the closed cube of side `a_e` centred at its centre (Core, `def:grids`).
 * `CoreLean.WilsonLoop.Scales.le_dist_of_distGE`: our separation `DistGE` of two sets of sites
   bounds the distance of the points of their closed unions of cells.
+* `CoreLean.WilsonLoop.Scales.sp_eq_spacing`, `CoreLean.WilsonLoop.Scales.eta_eq_spacing_zero`:
+  upstream's spacings `sp L k j` and `a₀ = eta L k` are `CoreLean.WilsonLoop.Scales.spacing`.
+* `CoreLean.WilsonLoop.DomainSeq.ef_image_cast`,
+  `CoreLean.WilsonLoop.DomainSeq.image_cast_inter_toDomSeq_Ω`: a set of fine sites transported to
+  upstream's fine lattice has the same points of the torus, and meets the domains `Ω_j` in the
+  transport of its intersection with `Ω_j`.
 * `CoreLean.WilsonLoop.DomainSeq.toSeqDom_toDomSeq`: upstream's passage
   `CoreLean.Lattices.SeqDom.toDomSeq` from the torus to the fine lattice, applied to
   `D.toSeqDom`, gives our `D.toDomSeq`, transported along `S.size = N₀`
@@ -342,6 +348,25 @@ theorem toTorus_eq_biUnion_cell {e : ℕ} (he : e ≤ S.mT + S.k) (hX : (S.grid 
 
 end Scales
 
+/-! ### The spacings -/
+
+namespace Scales
+
+variable (S : Scales)
+
+/-- Upstream's spacing `a_j = L^j a₀` (`CoreLean.Lattices.sp`) is `a_j = L^{j - k}`
+(`CoreLean.WilsonLoop.Scales.spacing`, Core `eq:spacings`). -/
+theorem sp_eq_spacing (j : ℕ) : Lattices.sp S.L S.k j = S.spacing j := by
+  have hL : (S.L : ℝ) ≠ 0 := by exact_mod_cast S.L_pos.ne'
+  rw [Lattices.sp, Lattices.eta, spacing, zpow_sub₀ hL, zpow_natCast, zpow_natCast,
+    div_eq_mul_inv]
+
+/-- Upstream's fine spacing `a₀ = L^{-k}` is `a₀` of `CoreLean.WilsonLoop.Scales.spacing`. -/
+theorem eta_eq_spacing_zero : Lattices.eta S.L S.k = S.spacing 0 := by
+  rw [← sp_eq_spacing, Lattices.sp, pow_zero, one_mul]
+
+end Scales
+
 /-! ### A sequence of domains as upstream's `SeqDom` -/
 
 namespace DomainSeq
@@ -472,6 +497,36 @@ theorem toSeqDom_toDomSeq : D.toSeqDom.toDomSeq = D.toDomSeq.cast D.size_eq_N0 :
   · rw [Blocks.DomSeq.mem_cast_Ω, mem_toSeqDom_toDomSeq_Ω]
     rfl
   · rw [Blocks.DomSeq.cast_RM]; rfl
+
+/-! ### The supports on upstream's fine lattice -/
+
+variable {W : Finset (Site S.size)}
+
+/-- The points of the torus of the transported support are those of `W`: upstream's
+`SupportedDataFibre` reads the layer bonds of `S.ef '' W`. -/
+theorem ef_image_cast :
+    D.toSeqDom.ef '' (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) =
+      S.emb '' (W : Set (Site S.size)) := by
+  rw [image_image]
+  refine image_congr fun x _ ↦ ?_
+  rw [D.ef_eq_emb, Site.cast_symm_cast]
+
+/-- Upstream's fine spacing `a₀` of `D.toSeqDom` is `a₀` of the scales. -/
+theorem a0_toSeqDom : SequenceAverages.a0 D.toSeqDom = S.spacing 0 :=
+  S.eta_eq_spacing_zero
+
+/-- Upstream's spacings `a_j` of `D.toSeqDom` are those of the scales. -/
+theorem sp_toSeqDom (j : ℕ) : Lattices.sp D.toSeqDom.L D.toSeqDom.k j = S.spacing j :=
+  S.sp_eq_spacing j
+
+/-- The transported support in the domain `Ω_j` of `D.toSeqDom.toDomSeq` is the transport of
+`W ∩ Ω_j`. -/
+theorem image_cast_inter_toDomSeq_Ω (j : ℕ) :
+    Site.cast D.size_eq_N0 '' (W : Set (Site S.size)) ∩ D.toSeqDom.toDomSeq.Ω j =
+      Site.cast D.size_eq_N0 '' ((W ∩ D.Ω j : Finset (Site S.size)) : Set (Site S.size)) := by
+  ext y
+  simp only [mem_inter_iff, Site.mem_image_cast, Finset.coe_inter, D.mem_toSeqDom_toDomSeq_Ω,
+    Finset.mem_coe]
 
 end DomainSeq
 

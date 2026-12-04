@@ -80,6 +80,7 @@ import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
+import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
 /-!
 # Axioms used by the proof files
@@ -3238,3 +3239,235 @@ info: 'CoreLean.WilsonLoop.GField.ofConfig_toConfig' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.ofConfig_toConfig
+
+/--
+info: 'CoreLean.Site.sum_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.sum_cast
+
+/--
+info: 'CoreLean.Site.forall_cast' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.forall_cast
+
+/--
+info: 'CoreLean.Site.image_cast' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.image_cast
+
+/--
+info: 'CoreLean.Config.cast_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.cast_gauge
+
+/--
+info: 'CoreLean.plaq_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.plaq_cast
+
+/--
+info: 'CoreLean.actionTerm_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.actionTerm_cast
+
+/--
+info: 'CoreLean.LatticePaths.plaqIn_image_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.plaqIn_image_cast
+
+/--
+info: 'CoreLean.SupportCont.six_plaqIn_image_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SupportCont.six_plaqIn_image_cast
+
+/--
+info: 'CoreLean.SequenceOperators.cast_mem_bondsOf_image_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SequenceOperators.cast_mem_bondsOf_image_cast
+
+/--
+info: 'CoreLean.BlockHolonomies.plaqBoundHS_cast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.plaqBoundHS_cast_iff
+
+/--
+info: 'CoreLean.current_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.current_cast
+
+/--
+info: 'CoreLean.WilsonLoop.plaqIn_coe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqIn_coe_iff
+
+/--
+info: 'CoreLean.WilsonLoop.six_plaqIn_coe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.six_plaqIn_coe_iff
+
+/--
+info: 'CoreLean.WilsonLoop.mem_bondsOf_coe_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_bondsOf_coe_iff
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_swap
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn
+
+/--
+info: 'CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff
+
+/--
+info: 'CoreLean.WilsonLoop.cast_mem_supportBondSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cast_mem_supportBondSet
+
+/--
+info: 'CoreLean.WilsonLoop.mem_supportBondSet_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_supportBondSet_iff
+
+/--
+info: 'CoreLean.WilsonLoop.bondsInEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondsInEquiv
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toSupported_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toSupported_injective
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.range_toSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.range_toSupported
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.equivSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.equivSupported
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.continuous_toSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.continuous_toSupported
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toSupported_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toSupported_restrict
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.supportedConfigValue_toSupported' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.supportedConfigValue_toSupported
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.action_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.action_eq_sum
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.supportAction_toSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.supportAction_toSupported
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toSupported_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toSupported_smul
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.sp_eq_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.sp_eq_spacing
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.eta_eq_spacing_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.eta_eq_spacing_zero
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ef_image_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ef_image_cast
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.image_cast_inter_toDomSeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.image_cast_inter_toDomSeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.plaqBoundHS_toSupported_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqBoundHS_toSupported_iff
+
+/--
+info: 'CoreLean.WilsonLoop.currentBound_toSupported_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.currentBound_toSupported_iff
+
+/--
+info: 'CoreLean.WilsonLoop.supportedRegularField_toSupported_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.supportedRegularField_toSupported_iff
+
+/--
+info: 'CoreLean.WilsonLoop.mem_regularFields_of_supportedRegularField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_regularFields_of_supportedRegularField
+
+/--
+info: 'CoreLean.WilsonLoop.image_toSupported_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.image_toSupported_regularFields

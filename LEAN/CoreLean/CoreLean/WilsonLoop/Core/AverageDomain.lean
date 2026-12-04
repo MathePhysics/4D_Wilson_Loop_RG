@@ -153,25 +153,9 @@ theorem plaqDev_extend_le_of_mem_regularFields {e : ℕ} {he : e ≤ S.mT} {R : 
     {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) {j : ℕ}
     (hj : j ≤ S.k) {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ W ∩ D.Ω j) :
     (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
-  have key : ∀ ν ρ, ν < ρ → plaqCorners x ν ρ ⊆ W ∩ D.Ω j →
-      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
-    intro ν ρ hlt hc
-    have hp : (x, ν, ρ) ∈ plaquettesIn (W ∩ D.Ω j) := mem_plaquettesIn.2 ⟨hlt, hc⟩
-    have := hU.1 j hj _ hp
-    simp only [coe_plaqDev] at this ⊢
-    rw [SupportField.plaq_extend_congr B 1 U
-      (mem_plaquettesIn.2 ⟨hlt, hc.trans Finset.inter_subset_left⟩)]
-    exact this
-  rcases lt_trichotomy ν ρ with h | rfl | h
-  · exact key ν ρ h hx
-  · simp only [coe_plaqDev, plaq_self, Units.val_one, sub_self, RegularAverages.hs_zero']
-    positivity
-  · rw [plaqCorners_comm] at hx
-    have := key ρ ν h hx
-    simp only [coe_plaqDev] at this ⊢
-    rw [plaq_swap, hs_inv_sub_one (W := plaq (U.extend B).toConfig ρ ν x)
-      (G.unitary _ ((U.extend B).hol_mem _))]
-    exact this
+  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_) hx
+  rw [SupportField.plaqDev_extend_congr B 1 U (plaquettesIn_mono Finset.inter_subset_left hp)]
+  exact hU.1 j hj p hp
 
 /-- The centre of a point of `T^{(0)}` is the point. -/
 theorem Scales.centre_cells_zero (z : Site (S.cellNum 0)) :

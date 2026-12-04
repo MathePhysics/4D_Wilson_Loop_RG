@@ -131,14 +131,6 @@ theorem plaqCorners_subset_iff {x : Site n} {μ ν : Fin 4} {D : Finset (Site n)
       x ∈ D ∧ x + unit n μ ∈ D ∧ x + unit n ν ∈ D ∧ x + unit n μ + unit n ν ∈ D := by
   simp [plaqCorners, insert_subset_iff]
 
-omit [NeZero n] in
-/-- The corners of `p_{μν}(x)` and of `p_{νμ}(x)` agree. -/
-theorem plaqCorners_comm (x : Site n) (μ ν : Fin 4) : plaqCorners x μ ν = plaqCorners x ν μ := by
-  ext y
-  simp only [plaqCorners, mem_insert, mem_singleton]
-  rw [add_right_comm x (unit n μ) (unit n ν)]
-  tauto
-
 /-- An inner bond of `D` is a bond of `D`. -/
 theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ bondsIn D := by
   intro b hb

@@ -30,6 +30,11 @@ is the counterpart for gauge fields.
   identity, and transports compose.
 * `CoreLean.Config.cast_apply`: the value of a transported configuration at a site is its value
   at the transported site.
+* `CoreLean.Site.sum_cast`, `CoreLean.Site.forall_cast`, `CoreLean.Site.image_cast`: sums,
+  statements and images over the sites along an equality of sizes.
+* `CoreLean.Config.cast_gauge`, `CoreLean.plaq_cast`, `CoreLean.actionTerm_cast`: the transport
+  commutes with the gauge transformations and preserves the plaquettes and the terms of the
+  action.
 -/
 
 namespace CoreLean
@@ -92,6 +97,57 @@ theorem cast_unit (h : n = n') (μ : Fin 4) : (unit n μ).cast h = unit n' μ :=
   subst h
   rfl
 
+/-- The transport of sites is subtractive. -/
+@[simp]
+theorem cast_sub (h : n = n') (x y : Site n) : (x - y).cast h = x.cast h - y.cast h := by
+  subst h
+  rfl
+
+/-- Transporting a site there and back gives the site. -/
+@[simp]
+theorem cast_symm_cast (h : n = n') (x : Site n) : (x.cast h).cast h.symm = x := by
+  subst h
+  rfl
+
+/-- Transporting a site back and there gives the site. -/
+@[simp]
+theorem cast_cast_symm (h : n = n') (x : Site n') : (x.cast h.symm).cast h = x := by
+  subst h
+  rfl
+
+/-- A statement about all the sites of the lattice with `n'` sites per side is a statement about
+the transports of the sites of the lattice with `n = n'` sites per side. -/
+theorem forall_cast (h : n = n') {P : Site n' → Prop} : (∀ y, P y) ↔ ∀ x : Site n, P (x.cast h) :=
+  ⟨fun hP _ ↦ hP _, fun hP y ↦ cast_cast_symm h y ▸ hP _⟩
+
+/-- A sum over the sites of the lattice with `n'` sites per side is the sum over the transports of
+the sites of the lattice with `n = n'` sites per side. -/
+theorem sum_cast [NeZero n] [NeZero n'] {M : Type*} [AddCommMonoid M] (h : n = n')
+    (f : Site n' → M) : ∑ y, f y = ∑ x : Site n, f (x.cast h) := by
+  subst h
+  rfl
+
+/-- The image of a set of sites under the transport is the preimage under the transport back. -/
+theorem image_cast (h : n = n') (A : Set (Site n)) :
+    cast h '' A = cast h.symm ⁻¹' A := by
+  ext y
+  refine ⟨?_, fun hy ↦ ⟨_, hy, cast_cast_symm h y⟩⟩
+  rintro ⟨x, hx, rfl⟩
+  rwa [Set.mem_preimage, cast_symm_cast]
+
+/-- A site lies in the transport of a set of sites if and only if the site transported back lies
+in the set. -/
+theorem mem_image_cast {h : n = n'} {A : Set (Site n)} {y : Site n'} :
+    y ∈ cast h '' A ↔ y.cast h.symm ∈ A := by
+  rw [image_cast, Set.mem_preimage]
+
+/-- A transported site lies in the transport of a set of sites if and only if the site lies in
+the set. -/
+@[simp]
+theorem cast_mem_image_cast {h : n = n'} {A : Set (Site n)} {x : Site n} :
+    x.cast h ∈ cast h '' A ↔ x ∈ A :=
+  (cast_injective h).mem_set_image
+
 end Site
 
 /-! ### Configurations along an equality of sizes -/
@@ -128,6 +184,37 @@ theorem cast_apply_cast (h : n = n') (U : Config N n) (μ : Fin 4) (x : Site n) 
   subst h
   rfl
 
+/-- The transport of a gauge transform is the gauge transform of the transport by the transported
+gauge transformation. -/
+theorem cast_gauge (h : n = n') (U : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    (U.gauge u).cast h = (U.cast h).gauge fun y ↦ u (y.cast h.symm) := by
+  subst h
+  rfl
+
 end Config
+
+/-! ### Plaquettes along an equality of sizes -/
+
+section Plaquettes
+
+variable {n n' : ℕ}
+
+/-- The holonomy of the plaquette `p_{μν}(x)` of a transported configuration at the transported
+site is the holonomy of the plaquette of the configuration. -/
+@[simp]
+theorem plaq_cast (h : n = n') (U : Config N n) (μ ν : Fin 4) (x : Site n) :
+    plaq (U.cast h) μ ν (x.cast h) = plaq U μ ν x := by
+  subst h
+  rfl
+
+/-- The term of the action of a plaquette of a transported configuration at the transported site
+is the term of the plaquette of the configuration. -/
+@[simp]
+theorem actionTerm_cast (h : n = n') (U : Config N n) (μ ν : Fin 4) (x : Site n) :
+    actionTerm (U.cast h) μ ν (x.cast h) = actionTerm U μ ν x := by
+  subst h
+  rfl
+
+end Plaquettes
 
 end CoreLean
