@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
@@ -188,6 +189,20 @@ info: 'AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball
+
+/-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
+
+/--
+info: 'norm_fderiv_le_of_forall_mem_ball_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_fderiv_le_of_forall_mem_ball_norm_le
+
+/--
+info: 'Complex.differentiableOn_tsum_of_summable_norm'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Complex.differentiableOn_tsum_of_summable_norm'
 
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 

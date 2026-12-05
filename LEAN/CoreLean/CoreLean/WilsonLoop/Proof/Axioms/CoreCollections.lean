@@ -395,10 +395,16 @@ info: 'CoreLean.WilsonLoop.Label.unionSites_largeCubes_subset' depends on axioms
 /-! ### `Core.LinearSize` -/
 
 /--
-info: 'CoreLean.Contracted.Grid.d_congr_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.Contracted.Grid.d_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.Contracted.Grid.d_congr_a
+#print axioms CoreLean.Contracted.Grid.d_congr
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.linSize_eq_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.linSize_eq_size
 
 /-! ### `Core.LocalDensity` -/
 

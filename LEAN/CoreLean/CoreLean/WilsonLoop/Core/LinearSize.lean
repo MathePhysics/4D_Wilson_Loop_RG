@@ -47,7 +47,10 @@ components, as in the Core.
   `CoreLean.WilsonLoop.Cubes.components_eq_singleton`: the components are connected, cover the
   union, and a connected union is its only component.
 * `CoreLean.WilsonLoop.CubeGrid.linSizeRel_of_isConn`: for a connected union the linear size is
-  the infimum `CoreLean.Contracted.Grid.d` of `CoreLean`.
+  the infimum `CoreLean.Contracted.Grid.d` of `CoreLean`; `CubeGrid.linSize_eq_size`: it is then
+  upstream's `CoreLean.size` of `lem:cube-count`.
+* `CoreLean.Contracted.Grid.d_congr`: the linear size of a grid depends only on the side of its
+  cubes and their number per direction.
 -/
 
 open Finset
@@ -224,15 +227,34 @@ end Cubes
 
 /-! ### The linear size -/
 
-/-- The linear size `CoreLean.Contracted.Grid.d` of a grid depends on its side through its
-value only. -/
-theorem _root_.CoreLean.Contracted.Grid.d_congr_a {s : ℝ} {N m : ℕ} {a a' : ℝ} {ha : 0 < a}
-    {ha' : 0 < a'} {hP : a * m = s * N} {hP' : a' * m = s * N} {hm hm' : NeZero m} (e : a = a')
-    (X D : Finset (Fin 4 → ZMod m)) :
+/-- The linear size of `CoreLean.Contracted.Grid.d` written with the period `p = s N` of the
+torus `(ℝ / s N ℤ)⁴` in the place of the pair `(s, N)`: the definition unfolded, with the cubes
+of side `a` centred at the points `a c`.  It mirrors `CoreLean.Contracted.Grid.d`
+(`ContractedGrid.lean:581`, with `cost`, `Adm`, `seg` and `ball` there) and is used only to see
+that `d` depends on `(s, N)` through `s N` (`CoreLean.Contracted.Grid.d_congr`). -/
+private noncomputable def dOfPeriod (p a : ℝ) {m : ℕ} (X D : Finset (Fin 4 → ZMod m)) : ℝ :=
+  let ball : (Fin 4 → ZMod m) → Set (Fin 4 → AddCircle p) := fun c ↦
+    Metric.closedBall (fun ν ↦ ((a * ((c ν).val : ℝ) : ℝ) : AddCircle p)) (a / 2)
+  let seg : Contracted.Seg → Set (Fin 4 → AddCircle p) := fun σ ↦
+    (fun θ : ℝ ↦ fun ν ↦ (((σ.1 + θ • σ.2) ν : ℝ) : AddCircle p)) '' Set.Icc 0 1
+  a⁻¹ * sInf ((fun S : Finset Contracted.Seg ↦ ∑ σ ∈ S, CoreLean.eu σ.2 *
+      (MeasureTheory.volume {θ ∈ Set.Icc (0 : ℝ) 1 |
+        (fun ν ↦ (((σ.1 + θ • σ.2) ν : ℝ) : AddCircle p)) ∉ ⋃ c ∈ D, ball c}).toReal) ''
+    {S | (∀ σ ∈ S, seg σ ⊆ ⋃ c ∈ X, ball c) ∧ (∀ c ∈ X, ∃ σ ∈ S, (seg σ ∩ ball c).Nonempty) ∧
+      IsPreconnected ((⋃ σ ∈ S, seg σ) ∪ ⋃ c ∈ D, ball c)})
+
+/-- **The linear size of a grid depends only on the side of its cubes**: two grids
+`(s, N, a, m)` and `(s', N', a', m)` of the tori `(ℝ / s N ℤ)⁴` and `(ℝ / s' N' ℤ)⁴` with the same
+number `m` of cubes per direction and the same side `a = a'` have the same
+`CoreLean.Contracted.Grid.d`; the periods agree, `s N = a m = s' N'`. -/
+theorem _root_.CoreLean.Contracted.Grid.d_congr {s s' : ℝ} {N N' m : ℕ} {a a' : ℝ}
+    {ha : 0 < a} {ha' : 0 < a'} {hP : a * m = s * N} {hP' : a' * m = s' * N'}
+    {hm hm' : NeZero m} (e : a = a') (X D : Finset (Fin 4 → ZMod m)) :
     (⟨s, N, a, m, ha, hP, hm⟩ : Contracted.Grid).d X D =
-      (⟨s, N, a', m, ha', hP', hm'⟩ : Contracted.Grid).d X D := by
+      (⟨s', N', a', m, ha', hP', hm'⟩ : Contracted.Grid).d X D := by
   subst e
-  rfl
+  change dOfPeriod (s * N) a X D = dOfPeriod (s' * N') a X D
+  rw [← hP, ← hP']
 
 namespace CubeGrid
 
@@ -273,6 +295,15 @@ theorem linSizeRel_of_isConn {X : Finset g.Idx} (hX : Cubes.IsConn X) (D : Finse
 theorem linSize_of_isConn {X : Finset g.Idx} (hX : Cubes.IsConn X) :
     g.linSize X = g.toContracted.d X ∅ := by
   rw [linSize, linSizeRel_of_isConn hX, empty_inter]
+
+variable (g) in
+/-- **The linear size of the Core is upstream's** on the connected unions:
+`d(X) = CoreLean.size s N X` for the grid of side `s` with `N` cubes per direction
+(`lem:cube-count`). -/
+theorem linSize_eq_size {X : Finset g.Idx} (hX : Cubes.IsConn X) :
+    g.linSize X = size g.side g.num X := by
+  rw [linSize_of_isConn hX, ← Contracted.Grid.d_empty_eq_size _ _ (by exact_mod_cast g.side_pos)]
+  exact Contracted.Grid.d_congr rfl X ∅
 
 end CubeGrid
 
