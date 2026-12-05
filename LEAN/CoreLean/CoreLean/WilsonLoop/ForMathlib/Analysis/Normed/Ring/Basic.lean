@@ -17,6 +17,9 @@ ring, commutative or not, a product deviates from `1` by at most
   ([WL] `eq:product-deviation`), and `List.norm_prod_map_one_add_sub_one_le`, the same for
   `W_l = 1 + a_l`.
 * `List.norm_prod_sub_one_le_pow`: `‖W₁ ⋯ W_m - 1‖ ≤ (1 + t)^m - 1` if `‖W_l - 1‖ ≤ t`.
+* `Units.norm_mul_inv_sub_one_le`, `Units.norm_inv_mul_sub_one_le`: `‖x u⁻¹ - 1‖` and
+  `‖u⁻¹ x - 1‖` are at most `(δ₁ + δ₂)/(1 - δ₂)` if `‖x - 1‖ ≤ δ₁` and `‖u - 1‖ ≤ δ₂ < 1`;
+  `Units.norm_inv_sub_one_le`, the case `x = 1`.
 
 ## Implementation notes
 
@@ -110,3 +113,59 @@ theorem norm_prod_sub_one_le_pow {l : List R} {t : ℝ} (h : ∀ W ∈ l, ‖W -
       (by linarith [h.1, norm_nonneg (W - 1)])
 
 end List
+
+namespace Units
+
+variable {R : Type*} [SeminormedRing R]
+
+/-- **The quotient of two elements near `1`**: if `‖x - 1‖ ≤ δ₁` and the unit `u` has
+`‖u - 1‖ ≤ δ₂ < 1`, then `‖x u⁻¹ - 1‖ ≤ (δ₁ + δ₂)/(1 - δ₂)`.  The bound uses no norm of `1`:
+`e = x u⁻¹ - 1` solves `e = (x - u) - e (u - 1)`. -/
+theorem norm_mul_inv_sub_one_le (x : R) (u : Rˣ) {δ₁ δ₂ : ℝ} (hx : ‖x - 1‖ ≤ δ₁)
+    (hu : ‖(u : R) - 1‖ ≤ δ₂) (hδ₂ : δ₂ < 1) :
+    ‖x * ↑u⁻¹ - 1‖ ≤ (δ₁ + δ₂) / (1 - δ₂) := by
+  set e := x * ↑u⁻¹ - 1
+  have he : e = (x - 1) - (u - 1) - e * (u - 1) := by
+    have h1 : (↑u⁻¹ : R) * u = 1 := u.inv_mul
+    have : e * u = x - u := by
+      simp only [e, sub_mul, mul_assoc, h1, mul_one, one_mul]
+    calc e = e * u - e * (u - 1) := by noncomm_ring
+      _ = (x - 1) - (u - 1) - e * (u - 1) := by rw [this]; abel
+  have hle : ‖e‖ ≤ δ₁ + δ₂ + ‖e‖ * δ₂ := by
+    calc ‖e‖ = ‖(x - 1) - (u - 1) - e * (u - 1)‖ := by rw [← he]
+      _ ≤ ‖x - 1‖ + ‖(u : R) - 1‖ + ‖e‖ * ‖(u : R) - 1‖ :=
+          (norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) (norm_mul_le _ _))
+      _ ≤ δ₁ + δ₂ + ‖e‖ * δ₂ := by gcongr
+  rw [le_div_iff₀ (by linarith)]
+  linarith
+
+/-- **The left quotient of two elements near `1`**: if `‖x - 1‖ ≤ δ₁` and the unit `u` has
+`‖u - 1‖ ≤ δ₂ < 1`, then `‖u⁻¹ x - 1‖ ≤ (δ₁ + δ₂)/(1 - δ₂)`; `e = u⁻¹ x - 1` solves
+`e = (x - u) - (u - 1) e`. -/
+theorem norm_inv_mul_sub_one_le (x : R) (u : Rˣ) {δ₁ δ₂ : ℝ} (hx : ‖x - 1‖ ≤ δ₁)
+    (hu : ‖(u : R) - 1‖ ≤ δ₂) (hδ₂ : δ₂ < 1) :
+    ‖↑u⁻¹ * x - 1‖ ≤ (δ₁ + δ₂) / (1 - δ₂) := by
+  set e := ↑u⁻¹ * x - 1
+  have he : e = (x - 1) - (u - 1) - (u - 1) * e := by
+    have h1 : (u : R) * ↑u⁻¹ = 1 := u.mul_inv
+    have : (u : R) * e = x - u := by
+      simp only [e, mul_sub, ← mul_assoc, h1, one_mul, mul_one]
+    calc e = u * e - (u - 1) * e := by noncomm_ring
+      _ = (x - 1) - (u - 1) - (u - 1) * e := by rw [this]; abel
+  have hle : ‖e‖ ≤ δ₁ + δ₂ + δ₂ * ‖e‖ := by
+    calc ‖e‖ = ‖(x - 1) - (u - 1) - (u - 1) * e‖ := by rw [← he]
+      _ ≤ ‖x - 1‖ + ‖(u : R) - 1‖ + ‖(u : R) - 1‖ * ‖e‖ :=
+          (norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) (norm_mul_le _ _))
+      _ ≤ δ₁ + δ₂ + δ₂ * ‖e‖ := by gcongr
+  rw [le_div_iff₀ (by linarith)]
+  linarith
+
+/-- **The inverse of a unit near `1`**: if `‖u - 1‖ ≤ δ < 1`, then
+`‖u⁻¹ - 1‖ ≤ δ/(1 - δ)`.  For `δ ≤ 1/2` this gives `‖u⁻¹ - 1‖ ≤ 2δ`, the bound of upstream's
+`CoreLean.CubeGaugeArith.norm_inv_sub_one_le` (which proves, in a complete normed ring with
+`‖1‖ = 1`, that `u` is invertible as well). -/
+theorem norm_inv_sub_one_le (u : Rˣ) {δ : ℝ} (hu : ‖(u : R) - 1‖ ≤ δ) (hδ : δ < 1) :
+    ‖(↑u⁻¹ : R) - 1‖ ≤ δ / (1 - δ) := by
+  simpa using norm_mul_inv_sub_one_le 1 u (δ₁ := 0) (by simp) hu hδ
+
+end Units

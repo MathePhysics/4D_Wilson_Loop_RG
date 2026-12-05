@@ -25,10 +25,11 @@ whose values are products of two exponentials.
 ## Implementation notes
 
 The bound on a path is `CoreLean.Config.norm_hol_sub_one_le_exp` (`Lattice/ConfigHol.lean`),
-and the bonds of the loops lie in the two blocks by
-`CoreLean.WilsonLoop.blockPair_of_mem_lpathZ` (`Core/BlockAverageLocality.lean`).  The norms
+and the loops have at most `6L` bonds, which lie in the two blocks
+(`CoreLean.WilsonLoop.length_lpathZ_le`, `CoreLean.WilsonLoop.blockPair_of_mem_lpathZ`,
+`Core/BlockAverageLocality.lean`).  The norms
 `‖·‖_c` are the seminorms `Form1.supNormOn` of the two blocks (`blockNorm` of
-`Core/UnitAverageEstimates.lean`).  The statements ask nothing of the field off the two blocks,
+`Core/UnitAverageNearTrivial.lean`).  The statements ask nothing of the field off the two blocks,
 nor of the size of `A` and `B`: the smallness enters only through the constant.
 
 ## References
@@ -70,15 +71,6 @@ theorem norm_expU_mul_expU_sub_one_le (X Y : Mat) :
       (-(Complex.I • X))
     rw [_root_.mul_inv_rev, expU_inv, expU_inv, Units.val_mul, expU_val, expU_val]
     simpa [norm_neg, norm_smul, add_comm] using h
-
-/-- The loops of a bond have at most `6L` bonds, for odd `L`. -/
-theorem length_lpathZ_le (hL : Odd L) (c : Site (L * m)) (μ : Fin 4) (x : Pts (L / 2))
-    (Γ Γ' : Ords (offP (L / 2) x)) :
-    (lpathZ c μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ').length ≤ 6 * L := by
-  have h := length_lpath c μ (offP (L / 2)) (ordG (L / 2)) (offP_inM (L / 2)) (ordG_perm (L / 2))
-    x Γ Γ'
-  rw [Nat.two_mul_div_two_add_one_of_odd hL] at h
-  exact h
 
 /-- The values of `(e^{iB}V)^u = e^{iB^u} e^{iA}` on the bonds of the two blocks of `c`, and
 their inverses, lie within `e^{‖B‖_c + ‖A‖_c} - 1` of `1`. -/

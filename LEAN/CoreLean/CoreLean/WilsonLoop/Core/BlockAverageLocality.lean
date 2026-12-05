@@ -46,7 +46,7 @@ is what the closedness of the constraint sets of the variational problem needs
   families of configurations.
 * `CoreLean.WilsonLoop.blockPair_of_mem_blockPaths`,
   `CoreLean.WilsonLoop.blockPair_of_mem_lpathZ`: the paths and the loops of a bond run in its two
-  blocks.
+  blocks; `CoreLean.WilsonLoop.length_lpathZ_le`: the loops have at most `6L` bonds.
 * `CoreLean.WilsonLoop.continuousOn_hol_lpathZ`, `CoreLean.WilsonLoop.isClosed_inter_avgLoopsAt`,
   `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`: the locality of the loops and of the
   average at a bond.
@@ -387,6 +387,15 @@ theorem blockPair_of_mem_lpathZ (hL : Odd L) (hn : 2 ≤ n) {μ : Fin 4} {y : Si
   simp only [lpathZ, List.mem_append] at ht
   rcases ht with ((ht | ht) | ht) | ht
   exacts [h1 Γ t ht, h2 t ht, hrv _ (h3 Γ') t ht, hrv _ h4 t ht]
+
+/-- For an odd `L`, the loops `ℓ_c(x, Γ, Γ')` of a bond have at most `6L` bonds. -/
+theorem length_lpathZ_le (hL : Odd L) (c : Site (L * n)) (μ : Fin 4) (x : Pts (L / 2))
+    (Γ Γ' : Ords (offP (L / 2) x)) :
+    (lpathZ c μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ').length ≤ 6 * L := by
+  have h := length_lpath c μ (offP (L / 2)) (ordG (L / 2)) (offP_inM (L / 2)) (ordG_perm (L / 2))
+    x Γ Γ'
+  rw [Nat.two_mul_div_two_add_one_of_odd hL] at h
+  exact h
 
 variable {X : Type*} [TopologicalSpace X] {f : X → GField G (L * n)} {s : Set X}
 

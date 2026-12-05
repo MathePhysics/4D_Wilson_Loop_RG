@@ -24,12 +24,14 @@ are in `Core/UnitAverage.lean`.
 
 ## Main statements
 
-* `lem:unit-average-bond`, sorried: (i) `norm_blockAverage_mul_inv_sub_one_le` (the bound `1/4`),
-  `exists_unitQc_eq`; (ii) `norm_unitC2_apply_le`; (iii) `differentiableOn_unitD_apply`,
-  `differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
+* `lem:unit-average-bond`, sorried: (i) `exists_unitQc_eq`; (ii) `norm_unitC2_apply_le`;
+  (iii) `differentiableOn_unitD_apply`, `differentiableOn_unitD_apply_gauge`,
+  `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
   `unitC_apply_mem_lie`, `mem_lie_of_unitFixedPoint`; on `𝔤^c`, `unitQc_mapsTo_lieC`,
   `unitC_apply_mem_lieC`, `mem_lieC_of_unitFixedPoint`.
-* Proved from these leaves and upstream's lemmas: (i) `norm_unitAvgLog_apply_le_half`,
+* Proved from the bound `1/4` of the matrix under the logarithm
+  (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), these leaves and
+  upstream's lemmas: (i) `norm_unitAvgLog_apply_le_half`,
   `norm_unitAvgLog_apply_le_one` (`RegularAverages.norm_LogM_le`),
   `differentiableOn_unitAvgLog_apply`, `differentiableOn_unitAvgLog_apply_gauge` (upstream's
   holomorphy of `avgM`, through `Core/UnitAverageBridge.lean`), `norm_unitQ_apply_le`
@@ -55,8 +57,9 @@ are in `Core/UnitAverage.lean`.
   `eq:unit-remainder` now ask for a complex differentiable one, which is what (i) gives
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.
-* **The bound `1/4`.**  The bound `1/4` of the matrix under the logarithm (`β_c`, the straight
-  transport, the covariance) is the remaining leaf of the first statement of (i).
+* **What rests on a leaf.**  The holomorphy and the bounds of (i) and the bounds
+  `eq:unit-remainder` of (ii) rest on no leaf; the form of `q_c`, its inverse and (iii) rest on
+  `exists_unitQc_eq`.
 * **Total definitions.**  `D̃(B)(c)` is the unique fixed point of `Φ_c` in the ball of radius
   `a_7` of `M_N(ℂ)`, and zero where there is not exactly one.  Being unique in that ball, it is
   unique in the ball of `𝔤^c`, where it lies (`unitD_apply_mem_lieC`).
@@ -142,15 +145,6 @@ section Estimates
 
 variable {G : GaugeGroup N} {c : Fin 4 × Site m}
   {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)}
-
-/-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
-within `1/4` of `1`. -/
-theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
-    ‖(((moveC V B).blockAverage r L c.1 c.2 * (V.blockAverage r L c.1 c.2)⁻¹ : GLN) : Mat) -
-      1‖ ≤ 1 / 4 := by
-  sorry
 
 /-- **`lem:unit-average-bond`(i), a bound stronger than the source's `1`**: for `‖B‖_c < r_0`
 the left side of `eq:unit-average` has a norm of at most `1/2`, by the bound `1/4` of the matrix

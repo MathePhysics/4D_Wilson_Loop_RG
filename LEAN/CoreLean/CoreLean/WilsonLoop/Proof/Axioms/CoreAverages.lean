@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
+import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.LocalAverages
@@ -13,9 +14,10 @@ import CoreLean.WilsonLoop.Core.StraightAverages
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/Core/` on the
 averages: the block averages and their iterates (`M^j`), their domains for fields with small
 plaquettes and the domains read by the constraints of the layers, the plaquettes of the averages
-of a regular field, the averages of a straight extension, and the locality and gauge covariance of
-the averages.  The guards are grouped by the module which declares the result; each fails the
-build if the list of axioms of the declaration changes.
+of a regular field, the averages of a straight extension, the locality and gauge covariance of
+the averages, and the bounds of the average of a field near the trivial field.  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.AverageCovariance` -/
@@ -229,6 +231,44 @@ info: 'CoreLean.WilsonLoop.blockPair_of_mem_lpathZ' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.blockPair_of_mem_lpathZ
+
+/--
+info: 'CoreLean.WilsonLoop.length_lpathZ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.length_lpathZ_le
+
+/-! ### `Core.BlockAverageNearOne` -/
+
+/--
+info: 'CoreLean.Average.sum_norm_wt_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.sum_norm_wt_le_one
+
+/--
+info: 'CoreLean.Average.norm_beta_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.norm_beta_le
+
+/--
+info: 'CoreLean.Average.norm_avg_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.norm_avg_sub_one_le
+
+/--
+info: 'CoreLean.Config.norm_blockAverage_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.norm_blockAverage_sub_one_le
+
+/--
+info: 'CoreLean.Average.norm_wsum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.norm_wsum_le
 
 /-! ### `Core.FieldAverageDomain` -/
 

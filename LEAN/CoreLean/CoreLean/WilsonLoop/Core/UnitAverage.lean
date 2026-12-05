@@ -21,8 +21,10 @@ These objects are defined here on the *unit lattice* of a pair of lattices: the 
 `L * m` sites per side and its block lattice with `m` sites per side, for any configuration `V`
 (complex, in `GL(N, ℂ)`) and any finite set `cs` of coarse bonds; the step of the Core takes the
 background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the operation of
-`sec:r-operation` a part of a layer (`def:coordinate-setting`).  The estimates of
-`lem:unit-average-bond` and the fixed point `D̃` are in `Core/UnitAverageEstimates.lean`.
+`sec:r-operation` a part of a layer (`def:coordinate-setting`).  The hypothesis of
+`lem:unit-average-bond` and the bound `1/4` of the matrix under the logarithm are in
+`Core/UnitAverageNearTrivial.lean`, the other estimates of the lemma and the fixed point `D̃` in
+`Core/UnitAverageEstimates.lean`.
 
 ## Main definitions
 

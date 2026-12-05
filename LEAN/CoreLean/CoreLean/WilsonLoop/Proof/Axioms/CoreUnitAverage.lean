@@ -116,12 +116,6 @@ info: 'CoreLean.WilsonLoop.norm_expU_mul_expU_sub_one_le' depends on axioms: [pr
 #print axioms CoreLean.WilsonLoop.norm_expU_mul_expU_sub_one_le
 
 /--
-info: 'CoreLean.WilsonLoop.length_lpathZ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.length_lpathZ_le
-
-/--
 info: 'CoreLean.WilsonLoop.norm_moveC_gauge_apply_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -289,6 +283,40 @@ info: 'CoreLean.WilsonLoop.isNearTrivialWith_gauge_moveC_one' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isNearTrivialWith_gauge_moveC_one
 
+/--
+info: 'CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.natCast_mul_unitRadius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.natCast_mul_unitRadius_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_32' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_32
+
 /-! ### `Core.UnitAverageEstimates` -/
 
 /--
@@ -316,39 +344,6 @@ info: 'CoreLean.WilsonLoop.unitD_apply_eq' depends on axioms: [propext, Classica
 #print axioms CoreLean.WilsonLoop.unitD_apply_eq
 
 /--
-info: 'CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one
-
-/--
-info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply
-
-/--
-info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge
-
-/--
 info: 'CoreLean.WilsonLoop.exists_unitQc_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -365,24 +360,6 @@ info: 'CoreLean.WilsonLoop.norm_inverse_unitQc_le' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_inverse_unitQc_le
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitQ_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitQ_apply_le
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le
 
 /--
 info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
@@ -502,54 +479,6 @@ info: 'CoreLean.WilsonLoop.norm_single_inverse_unitQc_le' depends on axioms: [pr
 #print axioms CoreLean.WilsonLoop.norm_single_inverse_unitQc_le
 
 /--
-info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_two' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_two
-
-/--
-info: 'CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero
-
-/--
-info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le
-
-/--
-info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le
-
-/--
 info: 'CoreLean.WilsonLoop.unitFixedMap_eq_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -562,7 +491,85 @@ info: 'CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC' depends on axioms: [propext
 #print axioms CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC
 
 /--
-info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitQ_apply_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitQ_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_two
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half

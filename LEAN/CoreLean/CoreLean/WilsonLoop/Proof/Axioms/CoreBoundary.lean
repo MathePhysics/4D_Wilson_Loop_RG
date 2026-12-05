@@ -13,8 +13,7 @@ The guards of the boundary fields of a step of the Core (`Continuum Limit Drafts
 algebra (`Core/BoundaryField.lean`), the locality and covariance of the mixed data
 (`Core/BoundaryDataCovariance.lean`), the boundary fields of a label and of a formation
 (`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), and their gauge covariance
-(`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`), whose guards record `sorryAx`
-where they rest on the minimiser branch (through `eq_axialMinimiser`).  The guards are grouped by
+(`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`).  The guards are grouped by
 the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/

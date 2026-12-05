@@ -70,7 +70,7 @@ The guards are split by layer, each file grouping them by the module which decla
   (`lem:unit-average-bond`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
-  `lem:boundary-covariance`, `def:other-terms`(ii)), two of them stated with a `sorry`;
+  `lem:boundary-covariance`, `def:other-terms`(ii));
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

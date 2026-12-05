@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.GaugeGroup
 
@@ -9,8 +10,10 @@ at one bond `c` of the block lattice (Core, `Continuum Limit Drafts/BALABAN_CORE
 `lem:unit-average-bond`): a configuration `V` which is, after a gauge transformation `u` with
 values in `G` and `u(c_-) = 1`, the small field `e^{iA}` on the bonds of the two blocks `B^1(c)`
 of `c` (`IsNearTrivialWith`).  Under this hypothesis the loops of `c` of `V` and of `e^{iB}V` lie
-strictly inside the ball of radius `r_G`, and `Q̃ = Q^{pl}(V)` at `c`.  The estimates of the lemma
-are `Core/UnitAverageEstimates.lean`.
+strictly inside the ball of radius `r_G`, `Q̃ = Q^{pl}(V)` at `c`, and the matrix under the
+logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
+`lem:unit-average-bond`(i)).  The other estimates of the lemma are
+`Core/UnitAverageEstimates.lean`.
 
 ## Main definitions
 
@@ -30,6 +33,11 @@ are `Core/UnitAverageEstimates.lean`.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq_Qpl`,
   `IsNearTrivialWith.unitQc_apply_eq_Qpl`: under the hypothesis of the lemma, `Q̃ = Q^{pl}(V)`
   at `c` (`def:unit-average`(i)), with upstream's `RelativeAverage.Qpl`.
+* `CoreLean.WilsonLoop.IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le`,
+  `IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le`: the averages at `c` of `(e^{iB}V)^u` and
+  of `V^u` lie within `1/9` of `1`.
+* `CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le`: `lem:unit-average-bond`(i), the
+  matrix `M(e^{iB}V)(c) M(V)(c)⁻¹` under the logarithm lies within `1/4` of `1` for `‖B‖_c < r_0`.
 
 ## Implementation notes
 
@@ -39,6 +47,13 @@ are `Core/UnitAverageEstimates.lean`.
   bound `e^{6L(‖B‖_c + ‖A‖_c)} - 1 < r_G` directly
   (`exp_six_mul_sub_one_lt_of_lt_unitRadius`).  Upstream's `avgM` is holomorphic where the loops
   lie within `1` of `1`, so that `lem:average-domain`(ii) is not needed.
+* **The bound `1/4`.**  As in the Core, the covariance of the average with `u(c_-) = 1`
+  (`Config.blockAverage_gauge`, which asks only `u(c_-) ∈ G`) moves the matrix under the logarithm
+  to `M((e^{iB}V)^u)(c) M(V^u)(c)⁻¹`, and both averages are bounded by multiplying out the
+  exponentials (`Config.norm_blockAverage_sub_one_le`, `Core/BlockAverageNearOne.lean`).  With the
+  bound `s = ‖B‖_c + ‖A‖_c < (33/32) r_0` of the values of `(e^{iB}V)^u` on the bonds, in place of
+  the Core's `3 r_0` (and `s < (5/4) r_0` for `‖A‖_c ≤ r_0/4`), each average lies within `1/9`
+  of `1` (the Core: `0.1`), and the quotient within `(2/9)/(8/9) = 1/4` (the Core: `0.2/0.9`).
 * `r_M = r_G/(16L)` is the number of `lem:average-domain` as its proof fixes it.
 * `‖Y‖_c` is the largest norm, for the operator norm of `M_N(ℂ)`, of the values of `Y` on the
   positive bonds with both ends in `B^1(c_-) ∪ B^1(c_+)`.
@@ -47,8 +62,8 @@ are `Core/UnitAverageEstimates.lean`.
 
 ## References
 
-* Core, `lem:average-domain`, `lem:unit-average-bond`, `def:coordinate-setting`,
-  `def:unit-average`.
+* Core, `lem:average`(iii), `lem:average-domain`, `lem:unit-average-bond`,
+  `def:coordinate-setting`, `def:unit-average`.
 -/
 
 open Matrix
@@ -306,6 +321,131 @@ theorem isNearTrivialWith_gauge_moveC_one {G : GaugeGroup N} {c : Fin 4 × Site 
   apply_minus := hu₁
   blockNorm_le := hA
   gauge_eq σ w _ _ := by simp [Config.gauge, moveC, mul_assoc]
+
+/-! ### The matrix under the logarithm: the bound `1/4` -/
+
+/-- `L r_0 ≤ 1/256`. -/
+theorem natCast_mul_unitRadius_le (hL : 0 < L) : (L : ℝ) * unitRadius r L ≤ 1 / 256 := by
+  have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  calc (L : ℝ) * unitRadius r L ≤ L * (256 * L : ℝ)⁻¹ :=
+        mul_le_mul_of_nonneg_left (min_le_left _ _) hL'.le
+    _ = 1 / 256 := by field_simp
+
+/-- `r_0²/(32 L³) ≤ r_0/32`. -/
+theorem unitNearRadius_le_unitRadius_div_32 (hr : 0 < r) (hL : 0 < L) :
+    unitNearRadius r L ≤ unitRadius r L / 32 := by
+  have h0 := unitRadius_pos hr hL
+  have h1 := unitRadius_le_one (r := r) hL
+  have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (Nat.one_le_cast.2 hL)
+  unfold unitNearRadius
+  rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith
+
+/-- The arithmetic of the bound `1/4`: for `0 ≤ t ≤ 1/200`, `e^{6t} - 1 ≤ 1/32`. -/
+private theorem exp_six_mul_sub_one_le {t : ℝ} (ht₀ : 0 ≤ t) (ht : t ≤ 1 / 200) :
+    Real.exp (6 * t) - 1 ≤ 1 / 32 := by
+  have h := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (x := 6 * t)
+    (by rw [abs_le]; constructor <;> linarith))).2
+  nlinarith
+
+/-- The arithmetic of the bound `1/4`: for `0 ≤ t ≤ 1/200`,
+`e^{2(e^{6t} - 1)} e^t - 1 ≤ 1/9`; indeed `2(e^{6t} - 1) ≤ 1/16`, `e^{1/16} ≤ 1 + 1/16 + 1/256` and
+`e^t ≤ 1 + 1/200 + 1/200²`. -/
+private theorem exp_two_mul_exp_six_mul_sub_one_mul_exp_sub_one_le {t : ℝ} (ht₀ : 0 ≤ t)
+    (ht : t ≤ 1 / 200) : Real.exp (2 * (Real.exp (6 * t) - 1)) * Real.exp t - 1 ≤ 1 / 9 := by
+  have hexp : ∀ x : ℝ, 0 ≤ x → x ≤ 1 → Real.exp x ≤ 1 + x + x ^ 2 := fun x h0 h1 ↦ by
+    have := (abs_le.1 (Real.abs_exp_sub_one_sub_id_le (x := x)
+      (by rw [abs_le]; constructor <;> linarith))).2
+    linarith
+  have h6 := exp_six_mul_sub_one_le ht₀ ht
+  have h6₀ : 0 ≤ Real.exp (6 * t) - 1 := by linarith [Real.add_one_le_exp (6 * t)]
+  have h1 : Real.exp (2 * (Real.exp (6 * t) - 1)) ≤ 1 + 1 / 16 + (1 / 16) ^ 2 :=
+    (Real.exp_le_exp.2 (by linarith)).trans (hexp _ (by norm_num) (by norm_num))
+  have h2 : Real.exp t ≤ 1 + 1 / 200 + (1 / 200) ^ 2 :=
+    (Real.exp_le_exp.2 ht).trans (hexp _ (by norm_num) (by norm_num))
+  have := mul_le_mul h1 h2 (Real.exp_pos t).le (by norm_num)
+  linarith
+
+variable {G : GaugeGroup N} {c : Fin 4 × Site m} {ρ : ℝ}
+  {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)}
+
+/-- **The average of `(e^{iB}V)^u` is near `1`** under the hypothesis of `lem:unit-average-bond`
+with `‖A‖_c ≤ ρ ≤ r_0/4` (Core, the proof of the lemma, "A bounded holomorphic function"): for
+`‖B‖_c < r_0`, `(e^{iB}V)^u = e^{iB^u} V^u` (`RelativeAverage.moveC_gauge`) has values within
+`e^s - 1` of `1` on the bonds of `B^1(c)`, `s = ‖B‖_c + ‖A‖_c`
+(`norm_moveC_gauge_apply_sub_one_le`), with `L s ≤ 5/1024 ≤ 1/200`, so that its average at `c`
+lies within `1/9` of `1` (`Config.norm_blockAverage_sub_one_le`).  The Core's hypothesis is
+`ρ = r_0²/(32 L³) ≤ r_0/32`; the larger radius `r_0/4` serves the bounds in `A` of the proof of
+`lem:unit-average-bond`(i). -/
+theorem IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le
+    (h : IsNearTrivialWith L G V c ρ u A) (hL : Odd L) (hm : 2 ≤ m)
+    (hρ : ρ ≤ unitRadius r L / 4) {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+    ‖(((moveC (V.gauge u) (RelativeAverage.AdF u B)).blockAverage r L c.1 c.2 : GLN) : Mat) -
+      1‖ ≤ 1 / 9 := by
+  set s := blockNorm L c B + blockNorm L c A
+  have hs₀ : 0 ≤ s := add_nonneg (blockNorm_nonneg c B) (blockNorm_nonneg c A)
+  have hLs : (L : ℝ) * s ≤ 1 / 200 := by
+    have hL' : (0 : ℝ) ≤ L := Nat.cast_nonneg L
+    have h1 := natCast_mul_unitRadius_le (r := r) hL.pos
+    have hA := h.blockNorm_le.trans hρ
+    have : (L : ℝ) * s ≤ L * unitRadius r L * (5 / 4) := by
+      simp only [s]
+      nlinarith
+    linarith
+  have hLs₀ : 0 ≤ (L : ℝ) * s := mul_nonneg (Nat.cast_nonneg L) hs₀
+  have e : 6 * (L : ℝ) * s = 6 * (L * s) := by ring
+  have hU := fun σ w hw hw' ↦ norm_moveC_gauge_apply_sub_one_le (B := B) h.mem h.gauge_eq σ w hw hw'
+  have h6 : Real.exp (6 * L * s) - 1 ≤ 1 / 2 := by
+    rw [e]
+    exact (exp_six_mul_sub_one_le hLs₀ hLs).trans (by norm_num)
+  refine (Config.norm_blockAverage_sub_one_le (r := r) hL hm hs₀ hU h6).trans ?_
+  rw [e]
+  exact exp_two_mul_exp_six_mul_sub_one_mul_exp_sub_one_le hLs₀ hLs
+
+/-- **The average of `V^u` is near `1`** under the hypothesis of `lem:unit-average-bond` with
+`‖A‖_c ≤ ρ ≤ r_0/4`: the case `B = 0` of
+`IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le`. -/
+theorem IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le
+    (h : IsNearTrivialWith L G V c ρ u A) (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m)
+    (hρ : ρ ≤ unitRadius r L / 4) :
+    ‖(((V.gauge u).blockAverage r L c.1 c.2 : GLN) : Mat) - 1‖ ≤ 1 / 9 := by
+  have h0 := h.norm_blockAverage_moveC_gauge_sub_one_le hL hm hρ (B := 0)
+    (by simpa [blockNorm_zero] using unitRadius_pos hr hL.pos)
+  have e : RelativeAverage.AdF u (0 : Form1 N (L * m)) = 0 := by
+    funext μ z
+    simp [RelativeAverage.AdF, Ad]
+  rwa [e, AverageHolo.moveC_zero] at h0
+
+/-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
+within `1/4` of `1`.  By the covariance of the average (`Config.blockAverage_gauge`, with
+`u(c_-) = 1`), `M(e^{iB}V)(c) M(V)(c)⁻¹ = M((e^{iB}V)^u)(c) M(V^u)(c)⁻¹`, two matrices within
+`δ = 1/9` of `1` (`IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le`), whence the bound
+`2δ/(1 - δ) = 1/4` (`Units.norm_mul_inv_sub_one_le`).  The Core's proof bounds both averages by
+`0.1`, through the product formula of `lem:product`, and obtains `0.2/0.9`. -/
+theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+    ‖(((moveC V B).blockAverage r L c.1 c.2 * (V.blockAverage r L c.1 c.2)⁻¹ : GLN) : Mat) -
+      1‖ ≤ 1 / 4 := by
+  have : NeZero m := ⟨by omega⟩
+  have hρ : unitNearRadius r L ≤ unitRadius r L / 4 :=
+    (unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos).trans
+      (by linarith [unitRadius_pos hr.pos hL.pos])
+  have hmem : u (scaleSite L c.2) ∈ G.carrier := h.apply_minus ▸ G.carrier.one_mem
+  have e₁ := Config.blockAverage_gauge r L (moveC V B) u c.1 c.2 hmem
+  have e₂ := Config.blockAverage_gauge r L V u c.1 c.2 hmem
+  rw [← RelativeAverage.moveC_gauge, h.apply_minus, one_mul] at e₁
+  rw [h.apply_minus, one_mul] at e₂
+  have e : (moveC V B).blockAverage r L c.1 c.2 * (V.blockAverage r L c.1 c.2)⁻¹ =
+      (moveC (V.gauge u) (RelativeAverage.AdF u B)).blockAverage r L c.1 c.2 *
+        ((V.gauge u).blockAverage r L c.1 c.2)⁻¹ := by
+    rw [e₁, e₂]
+    group
+  rw [e, Units.val_mul]
+  refine (Units.norm_mul_inv_sub_one_le _ _
+    (h.norm_blockAverage_moveC_gauge_sub_one_le hL hm hρ hB)
+    (h.norm_blockAverage_gauge_sub_one_le hr.pos hL hm hρ) (by norm_num)).trans ?_
+  norm_num
 
 end UnitAverageNearTrivial
 

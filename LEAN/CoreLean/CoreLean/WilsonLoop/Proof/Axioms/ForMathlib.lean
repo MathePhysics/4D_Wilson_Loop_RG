@@ -191,6 +191,24 @@ info: 'List.norm_prod_sub_one_le_pow' depends on axioms: [propext, Classical.cho
 #guard_msgs in
 #print axioms List.norm_prod_sub_one_le_pow
 
+/--
+info: 'Units.norm_mul_inv_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.norm_mul_inv_sub_one_le
+
+/--
+info: 'Units.norm_inv_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.norm_inv_sub_one_le
+
+/--
+info: 'Units.norm_inv_mul_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.norm_inv_mul_sub_one_le
+
 /-! ### `ForMathlib.Basic.ENNReal.AbsDiff` -/
 
 /--
