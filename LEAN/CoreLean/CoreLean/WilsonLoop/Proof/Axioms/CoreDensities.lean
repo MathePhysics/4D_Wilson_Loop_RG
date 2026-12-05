@@ -755,3 +755,21 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.image_translation_site' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.image_translation_site
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_invSite' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_invSite
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_site' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_site
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.mem_image_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.mem_image_site

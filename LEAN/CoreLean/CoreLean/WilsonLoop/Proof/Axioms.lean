@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
+import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 
 /-!
 # Axioms used by the proof files
@@ -47,6 +48,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;
 * `Proof/Axioms/CoreProblems.lean`: bridges to upstream's variational problems;
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
+* `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their
+  covariance under the symmetries of the lattice;
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

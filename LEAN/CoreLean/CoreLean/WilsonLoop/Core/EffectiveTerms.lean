@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LatticeTransport
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.SiteSets
@@ -13,14 +14,15 @@ families:
 
 * a **family of regular terms** at scale `j` (Core, `def:regular-terms`): functions
   `𝐄(X, ·, z)`, `X ∈ 𝐃_j`, `z ∈ T^{(j)} ∩ X`, holomorphic on the spaces `𝔘^c_j(X; α₀, α₁)`, gauge
-  invariant, bounded by `E₀ e^{-κ d_j(X)}` and covariant under the translations of the grid; the
-  families of the second kind `𝐄^{(j)}_c` have the same properties on the pairs `𝔓_j(X)` of the
-  constructions, with holomorphy along the families of the constructions (Core,
-  `def:derived-terms`);
+  invariant, bounded by `E₀ e^{-κ d_j(X)}` and covariant under the translations of the grid and
+  the signed permutations of the coordinates; the families of the second kind `𝐄^{(j)}_c` have
+  the same properties on the pairs `𝔓_j(X)` of the constructions, with holomorphy along the
+  families of the constructions (Core, `def:derived-terms`);
 * a **family of `𝐑`-terms** at scale `j` (Core, `def:other-terms`(i)): a width `w ∈ {0, 3}` and
   functions `𝐑(X, ·)` on a domain of pairs on `X^{∼w}`, holomorphic along its families, invariant
   under the complex gauge transformations, bounded by `ϱ_j e^{-κ d_j(X)}` ([WL] `eq:r-bound`),
-  and covariant under the translations of the grid `𝗋_j`;
+  and covariant under the translations of the grid `𝗋_j` and, at the real pairs, under the
+  isometries of the torus which preserve `𝗋_j`;
 * a **family of boundary terms** at scale `j` (Core, `def:other-terms`(ii)): functions
   `𝐁(X, q, F, p, r, h)` of a pair `q` on the support `X^♮`, of the fluctuation fields `F` of the
   label, of the pending variables `p` of its relic regions, of a rotation `r` and of a boundary
@@ -42,7 +44,8 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
   `def:derived-terms`).
 * `CoreLean.WilsonLoop.RegularFamily`, with `IsRegular` (Core, `def:regular-terms`),
   `IsRegularAlong` (Core, `def:derived-terms`) and `RegularFamily.sumIn` (Core,
-  `eq:regular-sum`).
+  `eq:regular-sum`); the covariance clauses `RegularFamily.TranslationCovariant` and
+  `RegularFamily.PermutationCovariant` ((v), (vi)).
 * `CoreLean.WilsonLoop.RTermFamily`, with `IsBounded` (Core, `def:other-terms`(i)), and
   `RTermFamily.SameTermAt` (two families have the same term at a domain, `def:local-density`).
 * `CoreLean.WilsonLoop.ScaleForms`, `CoreLean.WilsonLoop.BoundaryRadii`,
@@ -57,6 +60,7 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 * `CoreLean.WilsonLoop.RegularFamily.IsRegular.isRegularAlong`: a family of regular terms is a
   family of regular terms on the pairs of the constructions, for every family of sets inside its
   spaces and every class of families (Core, the remark after `def:derived-terms`).
+* `CoreLean.WilsonLoop.RegularFamily.isRegular_zero`: the vanishing family is regular.
 
 ## Implementation notes
 
@@ -76,7 +80,10 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 * The translations of the grid `π_j` are those by the centres `π.centre u` of its cubes, the
   vectors whose coordinates are multiples of the side (`CubeGrid.mem_range_centre_iff`); the
   translate of a domain `X` is `u +ᵥ X`, and the transport of a pair is `PairOn.translate`
-  (`CubeGrid.unionSites_vadd`).
+  (`CubeGrid.unionSites_vadd`).  The signed permutations and the isometries which preserve a
+  grid are the lifts `π.liftSymm h` of the symmetries `h : LatticeSymm π.num` of the lattice of
+  the cubes; the image of a domain `X` is `X.image h.site`, and the transport of a pair is
+  `PairOn.transport` (Core, `def:grid-maps`(iii); `Core/LatticeTransport.lean`).
 * The rotation `r` of a boundary term is an argument of its own: the term `𝐁(X, q, F, p, r, h)`
   is the Core's `𝐁(X, q, Ad_r F, h)` with the pending variables `p`, and the invariance reads
   `𝐁(X, q^u, F, p, u r, Ad_u h) = 𝐁(X, q, F, p, r, h)`.  The fields of each scale are `1`-forms on
@@ -183,16 +190,33 @@ def TranslationCovariant (𝔘 : PairSets N π) : Prop :=
       ∀ q ∈ 𝔘 X, q.translate (π.centre u) (π.unionSites_vadd u X) ∈ 𝔘 (u +ᵥ X) →
         E (u +ᵥ X) (q.translate (π.centre u) (π.unionSites_vadd u X)) z' = E X q z
 
+/-- **The covariance of the terms under the signed permutations of the coordinates on the sets
+`𝔘`** (Core, `def:regular-terms`(vi), `def:derived-terms`(vi)): for the map `r : x ↦ P x` of a
+signed permutation `P` of the coordinates (`LatticeSymm.signedPerm σ ε`, which maps the cubes of
+the grid onto its cubes, the domain `X` onto `PX`), a domain `X ∈ 𝐃_j`, a point `z ∈ T^{(j)} ∩ X`
+and its image `z' = P z`, and a pair `q ∈ 𝔘 X` with values in `G` and `𝔤` whose transport `r_* q`
+of `def:grid-maps`(iii) (`PairOn.transport`) lies in `𝔘 (PX)`, `𝐄(PX, r_* q, Pz) = 𝐄(X, q, z)`. -/
+def PermutationCovariant (𝔘 : PairSets N π) : Prop :=
+  ∀ (σ : Equiv.Perm (Fin 4)) (ε : Fin 4 → Bool), ∀ X ∈ Cubes.domains π.num,
+    ∀ z ∈ c.pointsIn (π.unionSites X), ∀ z' : c.Idx,
+      c.centre z' = (LatticeSymm.signedPerm σ ε).site (c.centre z) →
+      ∀ q ∈ 𝔘 X, q.IsReal G →
+        q.transport (π.liftSymm (.signedPerm σ ε)) (π.unionSites_image_site _ X) ∈
+          𝔘 (X.image (LatticeSymm.signedPerm σ ε).site) →
+        E (X.image (LatticeSymm.signedPerm σ ε).site)
+          (q.transport (π.liftSymm (.signedPerm σ ε)) (π.unionSites_image_site _ X)) z' = E X q z
+
 /-- **A family of regular terms with the bound `E₀ e^{-κ d_j(X)}` on the spaces `𝔘`** (Core,
 `def:regular-terms`): at every domain `X ∈ 𝐃_j` and every point `z ∈ T^{(j)} ∩ X`, the term is
 (i) holomorphic on the set `𝔘 X`, (ii) invariant under the gauge transformations with values in
-`G`, (iii) bounded there by `E₀ e^{-κ d_j(X)}`, with the linear size `d_j(X)`, and (v) covariant
-under the translations of the grid.  The spaces of the Core are `𝔘 X = 𝔘^c_j(X; α₀, α₁)`.
+`G`, (iii) bounded there by `E₀ e^{-κ d_j(X)}`, with the linear size `d_j(X)`, (v) covariant
+under the translations of the grid and (vi) under the signed permutations of the coordinates, at
+the real pairs.  The spaces of the Core are `𝔘 X = 𝔘^c_j(X; α₀, α₁)`.
 
-Partial: Core clauses (iv) (the covariance of the sums under the isometries of the torus at the
-minimal configurations, which needs the minimisers) and (vi) (the covariance under the signed
-permutations of the coordinates, which needs the transport of `def:grid-maps`(iii)) are not yet
-stated (ledger #85). -/
+Core clause (iv), the covariance of the sums over the torus under its isometries at the minimal
+configurations of the sequence with `Ω₁ = ⋯ = Ω_j = 𝕋`, is a property of the family read through
+the minimisers of a cube system rather than of its terms one by one; it is stated separately
+(ledger #85). -/
 structure IsRegular (𝔘 : PairSets N π) (E₀ κ : ℝ) : Prop where
   /-- (i) Locality and analyticity: holomorphic on `𝔘^c_j(X; α₀, α₁)`. -/
   holomorphicOn : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
@@ -205,15 +229,17 @@ structure IsRegular (𝔘 : PairSets N π) (E₀ κ : ℝ) : Prop where
     ‖E X q z‖ ≤ E₀ * Real.exp (-κ * π.linSize X)
   /-- (v) Covariance of the terms under the translations of the grid. -/
   translationCovariant : E.TranslationCovariant 𝔘
+  /-- (vi) Covariance of the terms under the signed permutations of the coordinates, at the real
+  pairs. -/
+  permutationCovariant : E.PermutationCovariant G 𝔘
 
 /-- **A family of regular terms on the pairs of the constructions** (Core, `def:derived-terms`),
 with the sets `𝔓 X = 𝔓_j(X)` and the classes `𝒜 X` of the families of the pairs of
 `𝔈°_j(X; ρ̄)`: at every domain and point, the term is (i) holomorphic along the families of
 `𝒜 X` in `𝔓 X`, (ii) equal at two pairs of `𝔓 X` which are transforms of each other by a gauge
-transformation with values in `G`, (iii) bounded on `𝔓 X` by `E₀ e^{-κ d_j(X)}`, and (v)
-covariant under the translations of the grid.
-
-Partial: Core clauses (iv) and (vi) are not yet stated, as for `IsRegular` (ledger #85). -/
+transformation with values in `G`, (iii) bounded on `𝔓 X` by `E₀ e^{-κ d_j(X)}`, (v) covariant
+under the translations of the grid and (vi) under the signed permutations of the coordinates, at
+the real pairs.  Core clause (iv) is stated separately, as for `IsRegular` (ledger #85). -/
 structure IsRegularAlong (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X))))
     (𝔓 : PairSets N π) (E₀ κ : ℝ) : Prop where
   /-- (i) Holomorphic along the families of the constructions in `𝔓_j(X)`. -/
@@ -228,12 +254,29 @@ structure IsRegularAlong (𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (Pa
     ‖E X q z‖ ≤ E₀ * Real.exp (-κ * π.linSize X)
   /-- (v) Covariance of the terms under the translations of the grid. -/
   translationCovariant : E.TranslationCovariant 𝔓
+  /-- (vi) Covariance of the terms under the signed permutations of the coordinates, at the real
+  pairs. -/
+  permutationCovariant : E.PermutationCovariant G 𝔓
 
 variable {E G}
 
 theorem TranslationCovariant.mono {𝔘 𝔓 : PairSets N π} (hE : E.TranslationCovariant 𝔘)
     (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) : E.TranslationCovariant 𝔓 :=
   fun X hX hXs u z hz z' hz' q hq hq' ↦ hE X hX hXs u z hz z' hz' q (h𝔓 X hq) (h𝔓 _ hq')
+
+theorem PermutationCovariant.mono {𝔘 𝔓 : PairSets N π} (hE : E.PermutationCovariant G 𝔘)
+    (h𝔓 : ∀ X, 𝔓 X ⊆ 𝔘 X) : E.PermutationCovariant G 𝔓 :=
+  fun σ ε X hX z hz z' hz' q hq hqr hq' ↦ hE σ ε X hX z hz z' hz' q (h𝔓 X hq) hqr (h𝔓 _ hq')
+
+/-- The vanishing family is covariant under the translations of the grid. -/
+theorem translationCovariant_zero (𝔘 : PairSets N π) :
+    (0 : RegularFamily N π c).TranslationCovariant 𝔘 :=
+  fun _ _ _ _ _ _ _ _ _ _ _ ↦ rfl
+
+/-- The vanishing family is covariant under the signed permutations of the coordinates. -/
+theorem permutationCovariant_zero (𝔘 : PairSets N π) :
+    (0 : RegularFamily N π c).PermutationCovariant G 𝔘 :=
+  fun _ _ _ _ _ _ _ _ _ _ _ _ ↦ rfl
 
 /-- **A family of regular terms is a family of regular terms on the pairs of the constructions**
 for every family of sets inside its spaces and every class of families (Core, the remark after
@@ -246,6 +289,17 @@ theorem IsRegular.isRegularAlong {𝔘 𝔓 : PairSets N π} {E₀ κ : ℝ} (hE
   gauge_invariant X hX z hz q hq w hw _ := hE.gauge_invariant X hX z hz q (h𝔓 X hq) w hw
   norm_le X hX z hz q hq := hE.norm_le X hX z hz q (h𝔓 X hq)
   translationCovariant := hE.translationCovariant.mono h𝔓
+  permutationCovariant := hE.permutationCovariant.mono h𝔓
+
+/-- **The vanishing family is a family of regular terms**, with every nonnegative bound, on every
+family of sets of pairs. -/
+theorem isRegular_zero (𝔘 : PairSets N π) {E₀ : ℝ} (hE₀ : 0 ≤ E₀) (κ : ℝ) :
+    (0 : RegularFamily N π c).IsRegular G 𝔘 E₀ κ where
+  holomorphicOn _ _ _ _ := holomorphicOnSet_const 0
+  gauge_invariant _ _ _ _ _ _ _ _ := rfl
+  norm_le _ _ _ _ _ _ := by simpa using mul_nonneg hE₀ (Real.exp_pos _).le
+  translationCovariant := translationCovariant_zero 𝔘
+  permutationCovariant := permutationCovariant_zero 𝔘
 
 variable (E G) in
 /-- The terms of the family take real values at the real pairs of the sets `𝔘` (ledger #80). -/
@@ -304,6 +358,12 @@ theorem sites_vadd (u : π.Idx) (X : Finset π.Idx) :
     R.sites (u +ᵥ X) = π.centre u +ᵥ R.sites X := by
   rw [sites, Cubes.enlargeIter_vadd, π.unionSites_vadd]
 
+/-- The set of the term of the image of a domain under a symmetry of the grid is the image of the
+set of the term. -/
+theorem sites_image (h : LatticeSymm π.num) (X : Finset π.Idx) :
+    R.sites (X.image h.site) = (R.sites X).image (π.liftSymm h).site := by
+  rw [sites, Cubes.enlargeIter_image_site, π.unionSites_image_site]
+
 /-- **A family of `𝐑`-terms with the bound `ϱ e^{-κ d_j(X)}`, inside the spaces `𝔘`** (Core,
 `def:other-terms`(i); [WL] `eq:r-bound`): the width is `0` or `3`, and at every domain
 `X ∈ 𝐃_j` the domain of the term lies in the space `𝔘 X = 𝔘^c_j(X^{∼w}; α_{0,j}, α_{1,j})`, is
@@ -312,10 +372,13 @@ term is holomorphic along the families of its domain, takes the same value at tw
 domain which are transforms of each other by a complex gauge transformation, is bounded there by
 `ϱ e^{-κ d_j(X)}`, and is covariant under the translations which preserve the grid `ρ = 𝗋_j`:
 if `X^{∼w}` is the projection of a set in a cube of a side of less than half the period, then
-`𝐑(rX, r_* q) = 𝐑(X, q)` for every pair `q` on `X^{∼w}` whenever one of the two sides is defined.
-
-Partial: the covariance under the other isometries of the torus which preserve `𝗋_j`, at the
-real pairs, with the transport of `def:grid-maps`(iii), is not yet stated (ledger #86). -/
+`𝐑(rX, r_* q) = 𝐑(X, q)` for every pair `q` on `X^{∼w}` whenever one of the two sides is defined;
+and `𝐑(rX, r_* q) = 𝐑(X, q)` for every isometry `r` of the torus which preserves `𝗋_j`, with the
+transport `r_*` of `def:grid-maps`(iii) (`PairOn.transport`), at the pairs `q` with values in `G`
+and `𝔤`, whenever one of the two sides is defined.  The isometries of the torus which preserve
+`𝗋_j` are the maps `x ↦ O x + t` with a signed permutation matrix `O` and a centre `t` of a cube
+of `𝗋_j`; they are the lifts `π.liftSymm h` of the symmetries `h` of the lattice of the cubes of
+`π_j` whose shift has its centre among the centres of `𝗋_j`. -/
 structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) (ρ : CubeGrid n)
     (ϱ κ : ℝ) : Prop where
   /-- The width is `0` or `3`. -/
@@ -341,6 +404,15 @@ structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) 
       (q ∈ R.domain X ∨ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X)) →
         q ∈ R.domain X ∧ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X) ∧
           R (u +ᵥ X) (q.translate (π.centre u) (R.sites_vadd u X)) = R X q
+  /-- Covariance under the isometries of the torus which preserve `𝗋_j`, at the real pairs,
+  whenever one side is defined. -/
+  isometryCovariant : ∀ X ∈ Cubes.domains π.num, ∀ h : LatticeSymm π.num,
+    π.centre h.shift ∈ Set.range ρ.centre → ∀ q : PairOn N (R.sites X), q.IsReal G →
+      (q ∈ R.domain X ∨ q.transport (π.liftSymm h) (R.sites_image h X) ∈
+        R.domain (X.image h.site)) →
+        q ∈ R.domain X ∧ q.transport (π.liftSymm h) (R.sites_image h X) ∈
+          R.domain (X.image h.site) ∧
+          R (X.image h.site) (q.transport (π.liftSymm h) (R.sites_image h X)) = R X q
 
 /-- The terms of the family take real values at the real pairs of their domains (ledger #80). -/
 def IsRealOnReal : Prop := ∀ X, PairOn.IsRealOn G (R.domain X) (R X)

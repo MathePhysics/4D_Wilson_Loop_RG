@@ -156,12 +156,6 @@ namespace LatticeSymm
 
 variable (h : LatticeSymm n)
 
-/-- The action of a symmetry on the sites, as a permutation of the sites. -/
-def siteEquiv : Site n ≃ Site n := Equiv.ofBijective h.site
-  (Finite.injective_iff_bijective.1 h.site_injective)
-
-@[simp] theorem siteEquiv_apply (x : Site n) : h.siteEquiv x = h.site x := rfl
-
 variable [CompactSpace G.carrier]
 
 /-- The map `U ↦ hU` preserves the product of the Haar measures: `h` permutes the unoriented

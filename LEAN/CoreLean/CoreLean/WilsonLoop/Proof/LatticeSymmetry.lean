@@ -14,6 +14,8 @@ on the gauge fields by `(hU)(b) = U(hb)` ([WL] l.4421).
   `h(x)_{σ μ} = ε_μ x_μ + t_{σ μ}`.
 * `CoreLean.WilsonLoop.LatticeSymm.site`, `CoreLean.WilsonLoop.LatticeSymm.bond`: the action on
   the sites and on the bonds.
+* `CoreLean.WilsonLoop.LatticeSymm.invSite`, `CoreLean.WilsonLoop.LatticeSymm.siteEquiv`: the
+  inverse of the action on the sites, and the action as a permutation of the sites.
 * `CoreLean.WilsonLoop.LatticeSymm.translation t`: the translation `x ↦ x + t`.
 * `CoreLean.WilsonLoop.LatticeSymm.pullback`: the gauge field `hU`, in terms of the values
   `CoreLean.WilsonLoop.GField.val` of `CoreLean.WilsonLoop.Lattice.GField`.
@@ -66,6 +68,43 @@ theorem site_injective : Function.Injective h.site := by
   have := congrFun hxy (h.perm μ)
   simp only [site_apply_perm, add_left_inj] at this
   simpa [← mul_assoc] using congrArg (h.eps μ * ·) this
+
+/-- The inverse of the action on the sites: `h⁻¹(y)_μ = ε_μ (y_{σ μ} - t_{σ μ})`. -/
+def invSite (y : Site n) : Site n := fun μ ↦ h.eps μ * (y (h.perm μ) - h.shift (h.perm μ))
+
+@[simp]
+theorem site_invSite (y : Site n) : h.site (h.invSite y) = y := by
+  funext ν
+  obtain ⟨μ, rfl⟩ := h.perm.surjective ν
+  simp [invSite, ← mul_assoc]
+
+@[simp]
+theorem invSite_site (x : Site n) : h.invSite (h.site x) = x := by
+  funext μ
+  simp [invSite, ← mul_assoc]
+
+/-- The action on the sites as a permutation of the sites. -/
+def siteEquiv : Site n ≃ Site n := ⟨h.site, h.invSite, h.invSite_site, h.site_invSite⟩
+
+@[simp] theorem siteEquiv_apply (x : Site n) : h.siteEquiv x = h.site x := rfl
+
+@[simp] theorem siteEquiv_symm_apply (y : Site n) : h.siteEquiv.symm y = h.invSite y := rfl
+
+theorem invSite_injective : Function.Injective h.invSite :=
+  h.siteEquiv.symm.injective
+
+/-- A site lies in the image of `X` iff its preimage lies in `X`. -/
+theorem mem_image_site {X : Finset (Site n)} {y : Site n} :
+    y ∈ X.image h.site ↔ h.invSite y ∈ X := by
+  constructor
+  · intro hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+    simpa using hx
+  · exact fun hy ↦ Finset.mem_image.2 ⟨_, hy, h.site_invSite y⟩
+
+theorem site_mem_image_site {X : Finset (Site n)} {x : Site n} :
+    h.site x ∈ X.image h.site ↔ x ∈ X := by
+  rw [mem_image_site, invSite_site]
 
 /-- `h(x + e_μ) = h(x) + ε_μ e_{σ μ}`. -/
 theorem site_add_unit (x : Site n) (μ : Fin 4) :

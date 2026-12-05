@@ -354,6 +354,24 @@ info: 'CoreLean.WilsonLoop.BoundaryFamily.zero_vanishesAt' depends on axioms: [p
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.BoundaryFamily.zero_vanishesAt
 
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.PermutationCovariant.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.PermutationCovariant.mono
+
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.isRegular_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.isRegular_zero
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.sites_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.sites_image
+
 /-! ### `Core.Label` -/
 
 /--
