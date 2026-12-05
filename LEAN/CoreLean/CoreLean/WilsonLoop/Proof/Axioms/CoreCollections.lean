@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.Collection
+import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LinearSize
@@ -14,7 +15,9 @@ Core (`def:collection`, `def:local-density`):
   `CoreLean.Contracted.Grid.prime` (`Core/CubeUnion.lean`, `Core/LinearSize.lean`), the iterates
   `X ↦ X^{(D)}`, the depths `D_j`, and the collected domains of a label and of a term
   (`Core/Collection.lean`), with the lemmas on the scales and the cubes of the regions of large
-  fields which they use (`Core/Scales.lean`, `Core/Label.lean`).
+  fields which they use (`Core/Scales.lean`, `Core/Label.lean`);
+* the components of the region of large fields and the component form of a term
+  (`Core/ComponentForm.lean`).
 
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
@@ -153,6 +156,68 @@ info: 'CoreLean.WilsonLoop.TermAction.isCollection_of_ord_zero' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TermAction.isCollection_of_ord_zero
+
+/-! ### `Core.ComponentForm` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isConn_of_mem_largeComponents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isConn_of_mem_largeComponents
+
+/--
+info: 'CoreLean.WilsonLoop.Label.unionSites_subset_Z_of_mem_largeComponents' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.unionSites_subset_Z_of_mem_largeComponents
+
+/--
+info: 'CoreLean.WilsonLoop.Label.largeComponents_eq_empty_of_Z_eq_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.largeComponents_eq_empty_of_Z_eq_empty
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.componentBonds_disjoint_haarBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.componentBonds_disjoint_haarBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.haarBonds_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.haarBonds_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.ComponentForm.restrict_toBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.ComponentForm.restrict_toBlock
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.ComponentForm.toBlock_eq_of_mem_componentBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.ComponentForm.toBlock_eq_of_mem_componentBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.ComponentForm.hasLocalFormOffRelics' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.ComponentForm.hasLocalFormOffRelics
 
 /-! ### `Core.CubeUnion` -/
 
