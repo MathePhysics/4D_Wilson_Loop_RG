@@ -30,7 +30,11 @@ and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
 `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
-`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`.  The results
+`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the three
+statements of the boundary field of a step (Core, the remark after `def:minimal-sequence` and
+`lem:boundary-covariance`(i)), `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`,
+`CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
+`CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`.  The results
 guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
 except those which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds
 in terms of `c_π`, and the roots of the minimiser branch with their consequences), whose guards
@@ -59,8 +63,9 @@ The guards are split by layer, each file grouping them by the module which decla
   with a history (`def:history`);
 * `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
   lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
-* `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of the Core
-  (`def:localised-sequence`, `def:boundary-field`);
+* `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
+  a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
+  `lem:boundary-covariance`, `def:other-terms`(ii)), three of them stated with a `sorry`;
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

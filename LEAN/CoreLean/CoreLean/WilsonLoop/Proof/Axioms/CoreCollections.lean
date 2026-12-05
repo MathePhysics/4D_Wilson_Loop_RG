@@ -328,6 +328,12 @@ info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.hasLocalFormOffRelics' depends
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.hasLocalFormOffRelics
 
+/--
+info: 'CoreLean.WilsonLoop.DensityConstants.M₁_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityConstants.M₁_le
+
 /-! ### `Core.EffectiveTerms` -/
 
 /--

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
+import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 
 /-!
@@ -6,9 +7,12 @@ import CoreLean.WilsonLoop.Core.LocalisedSequence
 
 The guards of the boundary fields of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:boundary-field`): the localised sequences (`def:localised-sequence`,
-`Core/LocalisedSequence.lean`), and the boundary field `𝐇^{(n)}(𝐔)` of a step and its covariance
-algebra (`Core/BoundaryField.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+`Core/LocalisedSequence.lean`), the boundary field `𝐇^{(n)}(𝐔)` of a step and its covariance
+algebra (`Core/BoundaryField.lean`), and the boundary fields of a label and of a formation
+(`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), where three statements (the geometry of
+the localised sequence and `lem:boundary-covariance`(i)) are stated with a `sorry` and their guards
+record `sorryAx`.  The guards are grouped by the module which declares the result; each fails
+the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.BoundaryField` -/
@@ -112,6 +116,174 @@ info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem' depend
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem
+
+/-! ### `Core.LabelBoundaryField` -/
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryParams.eMc_le_eM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryParams.eMc_le_eM
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_boundaryRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_boundaryRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryRegion_eq_Z_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryRegion_eq_Z_sdiff
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryRegion_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryRegion_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.disjoint_boundaryRegion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.disjoint_boundaryRegion
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundarySeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundarySeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundarySeq_Ω_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundarySeq_Ω_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryData_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryData_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryData_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryData_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepBoundaryField_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_fineBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepBoundaryField_fineBond
+
+/--
+info: 'CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepBoundaryField_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryBonds_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_step_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryBonds_step_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_step_of_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryBonds_step_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_operation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryBonds_operation
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_step_self' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_step_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_step_of_ne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_step_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_operation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_operation
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_eq_zero_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_eq_zero_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryBonds_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_of_lt
 
 /-! ### `Core.LocalisedSequence` -/
 

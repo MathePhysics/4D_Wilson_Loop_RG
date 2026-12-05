@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.LabelBoundaryField
 
 /-!
 # Densities of the order `n` — terms with their data, the density predicate, `ϱ₀`
@@ -64,9 +65,11 @@ statement about a measure.
   `Label.Formation.HasHistory`, Core `def:history`), with the tests of `c.historyTests`; the
   minimisers of the deviation tests are taken in the axial gauge of the transport rule `c.𝔱`
   (`CubeTestParams.deviationTest`, an abstract rule, ledger #117).
-* **What is still data** (each fixed by a later definition, recorded as debts): the boundary
-  fields `h_i` (`eq:covariant-boundary-field` needs the localised minimisers `U_𝖸`).  The spaces
-  are a
+* **The boundary fields** are those of the steps which formed the label, at the background
+  (`IsDensityTerm.boundaryField_eq`, `Label.Formation.boundaryFields`, Core `def:other-terms`(ii),
+  `eq:covariant-boundary-field`), formed with the numbers `c.boundaryParams`; the bonds `𝖲_i` which
+  the boundary terms read are those of these steps (`Label.Formation.boundaryBonds`).
+* **What is still data**: the spaces are a
   parameter `DensitySpaces` of the predicate; the Core's spaces are `DensitySpaces.core`, built
   from `pairSpace` and `layerPairSpace`, in which the condition (iv) of `def:pair-space`, the sets
   `𝔓_j` and the classes of families are still parameters (ledger #89).  The constructions must set
@@ -97,10 +100,11 @@ statement about a measure.
   `X^♮ ∩ Ω₁^∼` meets `Ω_j` if it shares a site with it (#114): a component which only touches
   `Ω_j` counts as far, so the independence of the far components is asked on more components
   than under the wider reading, which strengthens the requirement.  The bonds `𝖲_i` of the
-  boundary fields are those of the label (`Label.boundaryBonds`, `def:boundary-field`(ii)), and the
-  marked cube of a relic term is that of its region (`CubeSystem.IsMarkedCube`).  No theorem takes
-  `IsDensity` as a hypothesis
-  while these and #97–#99 remain.
+  boundary fields are those of the steps which formed the label (`Label.Formation.boundaryBonds`,
+  the bonds `Label.boundaryBonds` of `def:boundary-field`(ii) of the label each step formed,
+  `def:other-terms`(ii)), and the marked cube of a relic term is that of its region
+  (`CubeSystem.IsMarkedCube`).  No sorried theorem takes `IsDensity` as a
+  hypothesis while these remain.
 -/
 
 open MeasureTheory Finset
@@ -132,8 +136,8 @@ expansion of a measure on the gauge fields of `T^{(n)}` with a label (`DensityTe
 * the fluctuation fields of the label and the pending variables of its relic regions, as
   functions of the fields;
 * the boundary fields `h_i` at the background, on the bonds `𝖲_i` of the steps which formed the
-  label (Core, `def:other-terms`(ii), `def:boundary-field`(ii); the bonds are
-  `Label.boundaryBonds`);
+  label (Core, `def:other-terms`(ii), `def:boundary-field`(ii); `IsDensityTerm.boundaryField_eq`
+  ties them to `Label.Formation.boundaryFields`);
 * the formation of its label from the empty label by steps and operations, and the set of the
   fields whose data have a history for it (Core, `def:history`).
 
@@ -162,9 +166,14 @@ namespace CoreTerm
 
 variable {C G n} (t : CoreTerm C G n)
 
+/-- The background on the torus, as a gauge field: `U_n` on `W⁺`, continued by the datum `V₀` of
+the layer `0`. -/
+def backgroundField (x : t.Field) : GField G C.size :=
+  (t.background x).extend (t.data x).background
+
 /-- The background on the torus: `U_n` on `W⁺`, continued by the datum `V₀` of the layer `0`. -/
 def backgroundConfig (x : t.Field) : Config N C.size :=
-  ((t.background x).extend (t.data x).background).toConfig
+  (t.backgroundField x).toConfig
 
 /-- The background of a term is a gauge field with values in `G`. -/
 theorem isGField_backgroundConfig (x : t.Field) :
@@ -388,9 +397,14 @@ bound `B₀` of the boundary terms; and the radii `ρ`, the number `θ` and the 
 `ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` enter also through the sets `𝔓_j` of `DensitySpaces`.
 
 As in the Core ("here they are independent data, and the relations which the theorems need are
-stated where they are used", after `def:parameters`), no relation among the numbers is recorded
-here: neither the bounds on `ᾱ₀`, `ᾱ₁` nor any positivity (`κ_s ∈ (0, 1]`, `ε_j > 0`) besides the
-relations which `MinimiserConstants` carries. -/
+stated where they are used", after `def:parameters`), the relations among the numbers are not
+recorded here: neither the bounds on `ᾱ₀`, `ᾱ₁` nor any positivity (`κ_s ∈ (0, 1]`, `ε_j > 0`),
+besides the relations which `MinimiserConstants` carries and two standing conditions of the Core
+on the block sizes, which fix the objects of the density: `M ≥ L² M_c` (`eq:block-size`) and
+`M_c ≥ L R₂ M₁` (the first condition of `eq:layer-condition`).  Under them the boundary fields
+`h_i` of a term (`IsDensityTerm.boundaryField_eq`) are formed with sequences localised to sets
+which reach the boundaries of the new domains (`Label.distGE_step_Ω_sdiff_boundarySeq`), as the
+Core's are. -/
 structure DensityConstants where
   /-- The log radius `r_G` of the gauge group. -/
   r : ℝ
@@ -404,6 +418,13 @@ structure DensityConstants where
   eMc : ℕ
   /-- `eMc ≤ m_𝕋`, the bound on the block exponent of a sequence of domains. -/
   heMc : eMc ≤ C.mT
+  /-- `M ≥ L² M_c` for the block size `M = L^{eM}` of the labels (Core, `eq:block-size`), so that
+  the sequences of a label localised to a set are sequences of domains with the block size `M_c`
+  (`def:localised-sequence`, the boundary fields of `def:boundary-field`). -/
+  eMc_add_two_le : eMc + 2 ≤ C.eM
+  /-- `M_c ≥ L R₂ M₁` (Core, the first condition of `eq:layer-condition`, which defines `M_c` as
+  the least power of `L` with it and the other conditions there). -/
+  L_mul_R₂_mul_M₁_le : C.L * minimiser.R₂ * minimiser.M₁ ≤ C.L ^ eMc
   /-- The softness `κ_s` of the test functions. -/
   κs : ℝ
   /-- The thresholds `ε_j` of the plaquette tests. -/
@@ -446,6 +467,10 @@ abbrev a₀v : ℝ := c.minimiser.a₀v
 /-- The number `a^v_1` of `thm:minimiser`. -/
 abbrev a₁v : ℝ := c.minimiser.a₁v
 
+/-- `M₁ ≤ M_c`, from `M_c ≥ L R₂ M₁` (`eq:layer-condition`). -/
+theorem M₁_le : c.minimiser.M₁ ≤ C.L ^ c.eMc :=
+  (Nat.le_mul_of_pos_left _ (Nat.mul_pos C.L_pos c.minimiser.R₂_pos)).trans c.L_mul_R₂_mul_M₁_le
+
 /-- The numbers of the plaquette tests of a density: those of `thm:minimiser` and the block size
 `M_c` of the minimal sequences of the cubes. -/
 @[simps]
@@ -458,6 +483,16 @@ def cubeTest : CubeTestParams C G where
   M₁ := c.minimiser.M₁
   a₀v := c.a₀v
   a₁v := c.a₁v
+
+/-- The numbers of the boundary fields of the terms (`def:boundary-field`, `def:other-terms`(ii)):
+those of the plaquette tests, the transport rule `𝔱`, and the conditions `M ≥ L² M_c` and
+`M₁ ≤ M_c` (`eMc_add_two_le`, `M₁_le`). -/
+@[simps toCubeTestParams 𝔱]
+def boundaryParams : BoundaryParams C G where
+  toCubeTestParams := c.cubeTest
+  𝔱 := c.𝔱
+  eMc_add_two_le := c.eMc_add_two_le
+  M₁_le := c.M₁_le
 
 /-- The numbers and functions of the tests which the histories of the terms record (Core,
 `def:history`). -/
@@ -563,12 +598,11 @@ Departures, each recorded in the ledger:
 * (i) asks the background to be minimal, not to be the axial representative; the boundary and
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
-* **Unconstrained data, recorded as debts**: the boundary fields `boundaryField` (the Core's
-  `h_i = 𝐇^{(i-1)}(U_n)`, `eq:covariant-boundary-field`) are free data, and the spaces and
-  classes are a parameter `S : DensitySpaces N C`; the Core's are `DensitySpaces.core`, in which
-  the condition (iv) of `def:pair-space`, the sets `𝔓_j` and the classes of families are still
-  parameters (ledger #89).  The constructions must set them to the Core's objects before a
-  conclusion about a constructed density is faithful. -/
+* **Unconstrained data, recorded as debts**: the spaces and classes are a parameter
+  `S : DensitySpaces N C`; the Core's are `DensitySpaces.core`, in which the condition (iv) of
+  `def:pair-space`, the sets `𝔓_j` and the classes of families are still parameters (ledger #89).
+  The constructions must set them to the Core's objects before a conclusion about a constructed
+  density is faithful. -/
 structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Prop where
   /-- `eq:density`: the function under the operation, zero off the fields with a history. -/
   integrand_eq : ∀ x, t.integrand x =
@@ -592,6 +626,13 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   /-- (`def:history`) The fields with a history are those at which the data of the label have a
   history for the formation of the label, with the tests of `c`. -/
   history_eq : ∀ x, x ∈ t.history ↔ t.formation.HasHistory c.historyTests (t.data x)
+  /-- (`def:other-terms`(ii), last sentence) The boundary fields are `h_i = 𝐇^{(i-1)}(U_n)`, the
+  fields `eq:covariant-boundary-field` of the steps which formed the label, at the background;
+  formed with the numbers `c.boundaryParams`, which carry the Core's conditions `M ≥ L² M_c` and
+  `M_c ≥ L R₂ M₁` on the block sizes (`DensityConstants.eMc_add_two_le`,
+  `DensityConstants.L_mul_R₂_mul_M₁_le`). -/
+  boundaryField_eq : ∀ x, t.boundaryField x =
+    t.formation.boundaryFields c.boundaryParams (t.backgroundField x)
   /-- (iv) Almost every field at which `χ_n(Ω_n)` does not vanish has a history. -/
   ae_history : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history
   /-- (iii) The domains which carry no term of `𝐑_n` are the collected domains (Core,
@@ -607,14 +648,15 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
     (t.bFamily j).IsBounded G (t.label.boundaryDomains j)
       (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.bFamily j).support X)) t.label.Ω ρ
-      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.label.boundaryBonds Set.univ
+      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.formation.boundaryBonds Set.univ
       c.B₀ c.κ
   /-- (iii) The relic terms, inside the spaces of the pairs on `□^♮ ∩ W`. -/
   relic : ∀ r (hr : r ∈ t.label.relics), ∃ ρ : BoundaryRadii,
     (t.relicTerm r hr).term.IsRelicTerm G (t.relicTerm r hr).cube
       (fun X ↦ S.layerPairsIn r.1 t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.relicTerm r hr).term.support X))
-      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr)) t.label.boundaryBonds
+      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr))
+      t.formation.boundaryBonds
       (S.relicFamiliesIn r.1 t.label.support
         ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}))
       c.B₀ (S.relicNumber r) (C.relicAnchors r) (C.anchorConst * c.collection.ρ₂ r.1)
@@ -740,7 +782,8 @@ theorem backgroundConfig_initialTerm (g₀ : ℝ) :
     (initialTerm g₀).backgroundConfig =
       fun V : GField G (C.cellNum 0) ↦ (V.cast C.cellNum_zero).toConfig := by
   funext V
-  rw [CoreTerm.backgroundConfig, initialTerm_background, initialTerm_data]
+  rw [CoreTerm.backgroundConfig, CoreTerm.backgroundField, initialTerm_background,
+    initialTerm_data]
   exact congrArg GField.toConfig
     ((SupportField.extend_restrict (Data.ofZero V).background).trans (Data.background_ofZero V))
 
@@ -761,6 +804,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
   history_eq _ := iff_of_true trivial trivial
+  boundaryField_eq _ := rfl
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩
   ae_history := Filter.Eventually.of_forall fun _ _ ↦ Set.mem_univ _
