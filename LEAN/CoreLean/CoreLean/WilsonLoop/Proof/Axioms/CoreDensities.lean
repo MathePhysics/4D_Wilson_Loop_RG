@@ -1,5 +1,8 @@
 import CoreLean.WilsonLoop.Core.DensityExpansion
+import CoreLean.WilsonLoop.Core.PairFamilies
+import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.TermExpansion
+import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 
 /-!
 # Axiom guards: CoreDensities
@@ -32,6 +35,138 @@ info: 'CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn
+
+/-! ### `Core.PairFamilies` -/
+
+/--
+info: 'CoreLean.WilsonLoop.HolomorphicOnSet.holomorphicAlongFamilies' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HolomorphicOnSet.holomorphicAlongFamilies
+
+/--
+info: 'CoreLean.WilsonLoop.HolomorphicAlongFamilies.anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HolomorphicAlongFamilies.anti
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.HolomorphicOn.holomorphicAlong' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.HolomorphicOn.holomorphicAlong
+
+/-! ### `Core.Pairs` -/
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lie_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lie_iff
+
+/--
+info: 'CoreLean.GaugeGroup.piProj_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.piProj_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.LieInput.sum_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieInput.sum_mem
+
+/--
+info: 'CoreLean.GaugeGroup.LieInput.sub_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieInput.sub_mem
+
+/--
+info: 'CoreLean.imW_conjTranspose' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.imW_conjTranspose
+
+/--
+info: 'CoreLean.LatticeKappa.IsGField.isGaugeField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticeKappa.IsGField.isGaugeField
+
+/--
+info: 'CoreLean.curv_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.curv_mem_lie_of_isGField
+
+/--
+info: 'CoreLean.current_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.current_mem_lie_of_isGField
+
+/--
+info: 'CoreLean.WilsonLoop.mem_bondsIn_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_bondsIn_vadd
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toAmbient_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toAmbient_injective
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.gauge_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.gauge_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.gauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.gauge_one
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.IsComplex.gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.IsComplex.gauge
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.IsReal.gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.IsReal.gauge
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.isReal_ofCurrent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.isReal_ofCurrent
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.translate_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.translate_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.IsComplex.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.IsComplex.translate
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.IsReal.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.IsReal.translate
 
 /-! ### `Core.TermExpansion` -/
 
@@ -176,3 +311,11 @@ info: 'CoreLean.WilsonLoop.ExpansionTerm.measurable_density' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ExpansionTerm.measurable_density
+
+/-! ### `Proof.LatticeSymmetry` -/
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.image_translation_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.image_translation_site

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Proof.Observable
+import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
 /-!
 # The symmetries of the lattice
@@ -13,6 +14,7 @@ on the gauge fields by `(hU)(b) = U(hb)` ([WL] l.4421).
   `h(x)_{σ μ} = ε_μ x_μ + t_{σ μ}`.
 * `CoreLean.WilsonLoop.LatticeSymm.site`, `CoreLean.WilsonLoop.LatticeSymm.bond`: the action on
   the sites and on the bonds.
+* `CoreLean.WilsonLoop.LatticeSymm.translation t`: the translation `x ↦ x + t`.
 * `CoreLean.WilsonLoop.LatticeSymm.pullback`: the gauge field `hU`, in terms of the values
   `CoreLean.WilsonLoop.GField.val` of `CoreLean.WilsonLoop.Lattice.GField`.
 
@@ -102,6 +104,20 @@ theorem bond_rev (b : Bond n) : h.bond b.rev = (h.bond b).rev := by
   obtain ⟨x, μ, s⟩ := b
   have hp := h.bond_plus ⟨x, μ, s⟩
   cases s <;> cases hs : h.sign μ <;> simp_all [bond, Bond.rev]
+
+/-- The translation `x ↦ x + t` by the vector `t` of the lattice: `σ = 1`, `ε = 1`. -/
+def translation (t : Site n) : LatticeSymm n := ⟨Equiv.refl _, fun _ ↦ true, t⟩
+
+@[simp] theorem translation_site (t x : Site n) : (translation t).site x = x + t := by
+  funext ν
+  simp [translation, site, eps]
+
+open scoped Pointwise in
+/-- The image of a set under the translation by `t` is its translate `t +ᵥ X`. -/
+theorem image_translation_site (t : Site n) (X : Finset (Site n)) :
+    X.image (translation t).site = t +ᵥ X := by
+  ext y
+  simp [Finset.mem_vadd_finset, add_comm]
 
 theorem bond_injective : Function.Injective h.bond := by
   rintro ⟨x, μ, s⟩ ⟨y, ν, s'⟩ hb

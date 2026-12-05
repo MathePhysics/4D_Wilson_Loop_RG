@@ -10,9 +10,8 @@ the loops (i), and it is invariant under the translations of the lattice of the 
 half).  The normalisation of a loop depends on the loop only through the orientations of its
 bonds, which a translation does not change.
 
-## Main definitions
-
-* `CoreLean.WilsonLoop.LatticeSymm.translation`: the translation by a vector of the lattice.
+The translations of the lattice are `CoreLean.WilsonLoop.LatticeSymm.translation`
+(`Proof/LatticeSymmetry.lean`).
 
 ## Main results
 
@@ -29,14 +28,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N n : ℕ} {G : GaugeGroup N}
-
-/-- The translation by the vector `t` of the lattice. -/
-def LatticeSymm.translation (t : Site n) : LatticeSymm n := ⟨Equiv.refl _, fun _ ↦ true, t⟩
-
-@[simp] theorem LatticeSymm.translation_site (t x : Site n) :
-    (LatticeSymm.translation t).site x = x + t := by
-  funext ν
-  simp [LatticeSymm.translation, LatticeSymm.site, LatticeSymm.eps]
 
 /-- A translation does not change the orientation of a bond. -/
 @[simp] theorem LatticeSymm.orient_translation_bond (t : Site n) (b : Bond n) :
