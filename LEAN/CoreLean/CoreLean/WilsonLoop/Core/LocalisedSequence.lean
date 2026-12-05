@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+import CoreLean.WilsonLoop.Core.SequenceSupport
 
 /-!
 # The localised sequences of a sequence of domains — `def:localised-sequence`

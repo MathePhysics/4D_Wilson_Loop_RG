@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.SequenceSupport
 
 /-!
 # The local iterated averages — `M^j = Mpow` on the backward cone of a bond

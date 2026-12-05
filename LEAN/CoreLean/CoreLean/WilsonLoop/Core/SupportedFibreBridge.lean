@@ -1,6 +1,7 @@
 import CoreLean.RetainedSupportGeometry
 import CoreLean.RetainedVariationalSupportedChart
 import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
 /-!

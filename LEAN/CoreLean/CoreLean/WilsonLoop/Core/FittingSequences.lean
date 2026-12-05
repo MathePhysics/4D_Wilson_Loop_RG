@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.MinimalSequence
+import CoreLean.WilsonLoop.Core.SequenceSupport
 
 /-!
 # Sequences of domains fitting a block size, and properties of all their supports

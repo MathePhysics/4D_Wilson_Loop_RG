@@ -1,12 +1,13 @@
 import CoreLean.WilsonLoop.Core.Sequence
 
 /-!
-# Layer bonds, minimal sequences and supports
+# Layer bonds and minimal sequences
 
 This file formalises the combinatorial objects of the variational problem of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) which do not involve the fields: the bonds and the
-plaquettes of the layers of a sequence of domains, the minimal sequences of a union of cubes, and
-the supports of a sequence.  References `l.N` are to lines of that file.
+plaquettes of the layers of a sequence of domains, and the minimal sequences of a union of cubes.
+The supports of a sequence are in `CoreLean.WilsonLoop.Core.SequenceSupport`.  References `l.N`
+are to lines of that file.
 
 ## The definitions of the Core
 
@@ -20,9 +21,6 @@ the supports of a sequence.  References `l.N` are to lines of that file.
   `Ω_n(X)` at an `ℓ^∞`-distance greater than `27 M_c a_n` from the complement of `Ω_n(X)`.  The
   minimal sequence of the order `n` is `𝕋 ⊃ Ω₁(X) ⊃ ⋯ ⊃ Ω_n(X) ⊃ ∅ ⊃ ⋯`, with the block size
   `M_c` and the separation `27`; its determining set is `𝐁_n(X)`.
-* `def:support` (l.6991-7000): a *support* of a sequence of domains with the block size `M₁` is a
-  union `W` of cubes of `π^{M₁}_0` which contains every point at an `ℓ^∞`-distance of at most
-  `R₂ M₁ a₁` from `Ω₁`.
 
 ## The model
 
@@ -50,10 +48,6 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   from its complement.
 * `CoreLean.WilsonLoop.minimalSeq`: the minimal sequence of the order `n` of a set `X`
   (`def:minimal-sequence`), a `DomainSeq` with the block size `M_c` and the separation `27`.
-* `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`);
-  `CoreLean.WilsonLoop.DomainSeq.Support.univ`: the torus.
-* `CoreLean.WilsonLoop.minimalSeqSupport`: `X` as a support of its minimal sequences (the remark
-  after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a set contains the blocks of the bonds of
   the layers with both ends in it (the remark after `def:support`).
 
@@ -70,23 +64,17 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   lies in `X`, at the distance `M₁` from its complement;
   `CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le`: `X` contains every fine site
   within the distance `M₁` of `Ω₁(X)` (upstream's collar for `M₁ ≥ 2L`, `Core/CubeCollar.lean`).
-* `CoreLean.WilsonLoop.CubeGrid.distGE_side_deep`,
-  `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion`: for a union `X` of cubes of a grid,
-  the deep cubes lie a side away from `Xᶜ`; so `Ω₁(X)` lies at the distance `M_c a₁` from `Xᶜ`
-  (the remark after `def:minimal-sequence`).
-* `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
-  `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
-  every support (the first sentence of the remark after `def:support`, l.7002).
+* `CoreLean.WilsonLoop.CubeGrid.distGE_side_deep`: for a union `X` of cubes of a grid, the deep
+  cubes lie a side away from `Xᶜ` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff`: the layer `Γ_j` has the bonds meeting
   `Ω_j` and not `Ω_{j+1}`; `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites`: for a union
   of cells, a bond meets the set iff the cell of an end lies in it.
 * `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
   no bonds when `Ω_{j+1} = ∅`.
 * `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion`,
-  `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`,
-  `CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`: a union of cells of `T^{(j)}` with
-  `Ω_{j+1} = ∅`, a set containing the `2 a₁`-neighbourhood of `Ω₁` (if `2L ≤ RM`), and a support
-  with `R₂ M₁ ≥ 2` contain the blocks of the bonds of the layers they read (the remark after
+  `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`: a union of cells of
+  `T^{(j)}` with `Ω_{j+1} = ∅`, and a set containing the `2 a₁`-neighbourhood of `Ω₁` (if
+  `2L ≤ RM`), contain the blocks of the bonds of the layers they read (the remark after
   `def:support`, l.7002).
 * `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
   per side; `two_mul_L_le_cellNum`, `three_le_cellNum`: those with `j < m_𝕋 + k` have at least
@@ -96,15 +84,6 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow`, `CoreLean.WilsonLoop.Scales.two_mul_L_le_sq`:
   `aL ≤ RL^e` for `a ≤ R`, `e ≥ 1` (the conditions `2L ≤ RM`, `4L ≤ RM`), and `2L ≤ L²`.
 
-## Implementation notes
-
-* The inner domain `W°` of a support (`def:support`) is not formalised: it enters only the
-  analytic statements of `thm:support`.
-* The condition of `def:support` on the points of the torus is stated for the fine sites: a closed
-  union of cells contains every point at an `ℓ^∞`-distance of at most an integer `D` from a closed
-  union of cells `Ω` if and only if it contains every fine site `x` with `|x - y|_∞ ≤ D` for some
-  site `y` of `Ω`.  (A point `z` at a distance of at most `D` from the cell of `y` lies in the cell
-  of the site obtained by rounding `z - y` towards `0` in each coordinate.)
 -/
 
 open Finset
@@ -763,157 +742,6 @@ theorem mem_of_mem_minimalSeq_Ω_one_of_dinf_le {heMc : eMc ≤ S.mT} {n : ℕ} 
     (fun h ↦ mem_compl.1 h (minimalSeq_Ω_one_subset hy)) hxy (mem_compl.2 hx)
 
 end MinimalSequence
-
-/-! ### Supports (`def:support`) -/
-
-namespace DomainSeq
-
-variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-
-/-- A support of a sequence of domains (Core, `def:support`, l.6991), for the numbers
-`M₁ = L^{eM₁}` and `R₂` of the Core: a union `W` of cubes of `π^{M₁}_0` which contains every
-point at an `ℓ^∞`-distance of at most `R₂ M₁ a₁ = R₂ M₁ L a₀` from `Ω₁` (stated for the fine sites,
-see the implementation notes).
-
-The Core's condition `M₁ ≥ L²` of `def:support` (and `R₂ ≥ 1`) is not a field: the results which
-need the collar to reach the distance `2 a₁` assume `2 ≤ R₂ * L^{eM₁}` where needed
-(`CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`,
-`CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`). -/
-structure Support (D : DomainSeq S e he R) (eM₁ : ℕ) (heM₁ : eM₁ ≤ S.mT + S.k) (R₂ : ℕ) where
-  /-- The fine sites of the support. -/
-  sites : Finset (Site S.size)
-  /-- The support is a union of cubes of `π^{M₁}_0`. -/
-  isUnion : (S.grid eM₁ heM₁).IsUnion sites
-  /-- The support contains the sites within `R₂ M₁ a₁` of `Ω₁`. -/
-  mem_of_dinf_le : ∀ x y, y ∈ D.Ω 1 → Blocks.dinf x y ≤ R₂ * S.L ^ eM₁ * S.L → x ∈ sites
-
-namespace Support
-
-variable {D : DomainSeq S e he R} {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
-  (W : D.Support eM₁ heM₁ R₂)
-
-/-- A support contains the fine sites within the distance `1` of `Ω₁`, if `R₂ ≥ 1`. -/
-theorem mem_of_dinf_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.Ω 1)
-    (hxy : Blocks.dinf x y ≤ 1) : x ∈ W.sites := by
-  refine W.mem_of_dinf_le x y hy (hxy.trans ?_)
-  have := S.L_pos
-  have : 0 < S.L ^ eM₁ := pow_pos S.L_pos _
-  have : 1 ≤ R₂ * S.L ^ eM₁ := Nat.one_le_iff_ne_zero.2 (by positivity)
-  nlinarith
-
-variable (D eM₁ heM₁ R₂) in
-/-- The torus is a support of every sequence of domains: the problem on the torus of
-`thm:minimiser` is the case `W = 𝕋` of the problem on a support (Core, the remark after
-`thm:support`). -/
-protected def univ : D.Support eM₁ heM₁ R₂ where
-  sites := univ
-  isUnion := CubeGrid.isUnion_univ
-  mem_of_dinf_le _ _ _ _ := mem_univ _
-
-@[simp]
-theorem univ_sites : (Support.univ D eM₁ heM₁ R₂).sites = univ :=
-  rfl
-
-/-- **Supports for larger numbers**: a support for `M₁' = L^{eM₁'} ≥ M₁` and `R₂' ≥ R₂` is a
-support for `M₁` and `R₂`, with the same sites: a union of cubes of `π^{M₁'}_0` is one of
-`π^{M₁}_0`, and the collar of the width `R₂' M₁' a₁` contains the one of the width `R₂ M₁ a₁`. -/
-def mono {eM₁' : ℕ} {heM₁' : eM₁' ≤ S.mT + S.k} {R₂' : ℕ} (W' : D.Support eM₁' heM₁' R₂')
-    (he : eM₁ ≤ eM₁') (hR : R₂ ≤ R₂') : D.Support eM₁ heM₁ R₂ where
-  sites := W'.sites
-  isUnion := W'.isUnion.of_dvd (Scales.grid_side_dvd _ _ he)
-  mem_of_dinf_le x y hy hxy := W'.mem_of_dinf_le x y hy (hxy.trans
-    (Nat.mul_le_mul_right _ (Nat.mul_le_mul hR (Nat.pow_le_pow_right S.L_pos he))))
-
-@[simp]
-theorem mono_sites {eM₁' : ℕ} {heM₁' : eM₁' ≤ S.mT + S.k} {R₂' : ℕ} (W' : D.Support eM₁' heM₁' R₂')
-    (he : eM₁ ≤ eM₁') (hR : R₂ ≤ R₂') : (W'.mono (heM₁ := heM₁) he hR).sites = W'.sites :=
-  rfl
-
-/-- **A support of a sequence is a support of every sequence with a smaller first domain**
-(`def:support` reads the sequence through `Ω₁` only), with the same sites: the collar of the width
-`R₂ M₁ a₁` about the smaller `Ω₁` lies in the one about the larger.  With `mono` it changes the
-sequence, where `mono` changes the numbers. -/
-def ofΩOneSubset {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'}
-    (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : D.Support eM₁ heM₁ R₂ where
-  sites := W'.sites
-  isUnion := W'.isUnion
-  mem_of_dinf_le x y hy hxy := W'.mem_of_dinf_le x y (h hy) hxy
-
-@[simp]
-theorem ofΩOneSubset_sites {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'}
-    (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : (W'.ofΩOneSubset h).sites = W'.sites :=
-  rfl
-
-/-- `Ω₁` lies in a support. -/
-theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
-  W.mem_of_dinf_le y y hy (by simp)
-
-/-- A support contains the fine sites within the distance `2 a₁ = 2L a₀` of `Ω₁`, if
-`R₂ M₁ ≥ 2` (the Core has `M₁ ≥ L²`, `def:support`). -/
-theorem mem_of_dinf_le_two_mul (hM : 2 ≤ R₂ * S.L ^ eM₁) {x y : Site S.size} (hy : y ∈ D.Ω 1)
-    (hxy : Blocks.dinf x y ≤ 2 * S.L) : x ∈ W.sites :=
-  W.mem_of_dinf_le x y hy (hxy.trans (Nat.mul_le_mul_right _ hM))
-
-/-- **A support contains the blocks of the bonds of the layers with both ends in it** (Core, the
-remark after `def:support`), for a sequence with `2L ≤ RM` and `R₂ M₁ ≥ 2`: the averages read by
-the constraints of `𝔙_W(V)` are determined by the field on `W`. -/
-theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
-    D.ContainsLayerBlocks W.sites :=
-  containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
-
-end Support
-
-end DomainSeq
-
-/-! ### The support of a minimal sequence -/
-
-section MinimalSequenceSupport
-
-variable {S : Scales} {eMc M₁ : ℕ} {X : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {n : ℕ}
-  {hn : n ≤ S.k}
-
-/-- **`Ω₁(X)` lies at the distance `M_c a₁` from the complement of `X`** (Core, the remark after
-`def:minimal-sequence`), if `X` is a union of cubes of `π^{M_c}_1` and `M₁ ≥ 1` (for `n = 0`,
-`Ω₁ = ∅` and the condition on `X` is void): a cube of
-`π^{M_c}_1` at a positive distance from `Xᶜ` has all the cubes of the grid which touch it in
-`X`. -/
-theorem distGE_minimalSeq_Ω_one_of_isUnion
-    {hg : eMc + 1 ≤ S.mT + S.k} (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁) :
-    DistGE (S.L ^ (eMc + 1)) Xᶜ ((minimalSeq S eMc M₁ X heMc n hn).Ω 1) := by
-  rcases Nat.eq_zero_or_pos n with rfl | h1
-  · simp
-  · rw [minimalSeq_Ω_one h1]
-    exact CubeGrid.distGE_side_deep (hX h1) hM₁
-
-/-- **`X` is a support of its minimal sequences** (Core, the remark after
-`def:minimal-sequence`): for a union `X` of cubes of `π^{M₁}_0` and of `π^{M_c}_1`, `M₁ ≥ 1`
-and `R₂ M₁ ≤ M_c` (the Core has `M_c ≥ L R₂ M₁`, `eq:layer-condition`), `X` contains every
-point within `R₂ M₁ a₁` of `Ω₁(X)`, which lies at the distance `M_c a₁` from `Xᶜ`. -/
-def minimalSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
-    (hX₀ : (S.grid eM₁ heM₁).IsUnion X) {hg : eMc + 1 ≤ S.mT + S.k}
-    (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁)
-    (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
-    (minimalSeq S eMc M₁ X heMc n hn).Support eM₁ heM₁ R₂ where
-  sites := X
-  isUnion := hX₀
-  mem_of_dinf_le x y hy hxy := by
-    by_contra hx
-    have h := distGE_minimalSeq_Ω_one_of_isUnion hX hM₁ x (mem_compl.2 hx) y hy
-    have h2 : R₂ * S.L ^ eM₁ * S.L ≤ S.L ^ (eMc + 1) := by
-      rw [pow_succ]
-      exact Nat.mul_le_mul_right _ hR₂
-    have := pow_pos S.L_pos (eMc + 1)
-    omega
-
-@[simp]
-theorem minimalSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
-    (hX₀ : (S.grid eM₁ heM₁).IsUnion X) {hg : eMc + 1 ≤ S.mT + S.k}
-    (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁)
-    (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
-    (minimalSeqSupport (heMc := heMc) (hn := hn) hX₀ hX hM₁ hR₂).sites = X :=
-  rfl
-
-end MinimalSequenceSupport
 
 end WilsonLoop
 
