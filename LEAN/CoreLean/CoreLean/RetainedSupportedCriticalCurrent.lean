@@ -91,9 +91,9 @@ theorem retained_supported_critical_regular_iteration {G : GaugeGroup N} (hG : G
     induction n with
     | zero => exact hReg
     | succ n ih =>
-      exact hStep _ (hNonneg n) (CriticalRegularArith.iterate_small hBε hε₀ hCut hCut₁ n) ih
+      exact hStep _ (hNonneg n) (CriticalRegularArith.iterate_small hε₀ hCut hCut₁ n) ih
   intro ε hε hb
-  obtain ⟨n, hn⟩ := CriticalRegularArith.iterate_reaches hBε hε₀ hε hb
+  obtain ⟨n, hn⟩ := CriticalRegularArith.iterate_reaches hε₀ hε hb
   exact retained_supported_regularField_mono hG S W U hn (hIter n)
 
 end

@@ -67,9 +67,9 @@ theorem retained_critical_regular_iteration {G : GaugeGroup N} (hG : G.LieInput)
     induction n with
     | zero => exact hReg
     | succ n ih =>
-      exact hStep _ (hNonneg n) (CriticalRegularArith.iterate_small hBε hε₀ hCut hCut₁ n) ih
+      exact hStep _ (hNonneg n) (CriticalRegularArith.iterate_small hε₀ hCut hCut₁ n) ih
   intro ε hε hb
-  obtain ⟨n, hn⟩ := CriticalRegularArith.iterate_reaches hBε hε₀ hε hb
+  obtain ⟨n, hn⟩ := CriticalRegularArith.iterate_reaches hε₀ hε hb
   exact retained_regularField_mono hG S U hn (hIter n)
 
 /-- The bounds are closed in the regularity coefficient. The exact

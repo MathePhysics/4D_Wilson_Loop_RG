@@ -183,7 +183,10 @@ theorem retainedTripleSet_potential_analytic (hG : G.LieInput) (Z : Set Torus)
     (lieForms hG).subtypeL.analyticAt A
   have hQ : AnalyticAt ℂ (fun B : lieForms (n := SequenceAverages.N0 S) hG =>
       retainedTripleSetQuadratic Z V B.val B.val) A :=
-    (Q.analyticAt_bilinear (A.val,A.val)).comp_of_eq (hI.prod hI) rfl
+    -- matching the composite with the quadratic coordinatewise; a bare `rfl` on the whole
+    -- function times out in `whnf`
+    ((Q.analyticAt_bilinear (A.val, A.val)).comp_of_eq (hI.prod hI) rfl).congr
+      (Filter.Eventually.of_forall fun _ => funext fun _ => rfl)
   have hD' := hD.comp (f := fun B : lieForms (n := SequenceAverages.N0 S) hG => B.val) hI
   exact retainedPotential_Vpot_analytic_of_corrections hG V J (retainedTripleSetLift hG Z op) D _
     (hessLin (aC S) hG (aC_ne S) V) hD' (hD'.sub hQ)
