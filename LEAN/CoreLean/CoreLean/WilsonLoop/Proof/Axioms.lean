@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 
 /-!
@@ -64,7 +65,9 @@ The guards are split by layer, each file grouping them by the module which decla
   cannot split, the new label of the operation `𝐑`, the deviation tests of a step and the data
   with a history (`def:history`);
 * `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
-  lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
+  lattice (`def:step-setting`, `def:unit-average`);
+* `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
+  (`lem:unit-average-bond`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii)), two of them stated with a `sorry`;
