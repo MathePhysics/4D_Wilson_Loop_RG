@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
@@ -156,6 +157,32 @@ info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
+
+/-! ### `ForMathlib.Analysis.Complex.CauchyEstimates` -/
+
+/--
+info: 'ContDiffAt.iteratedDeriv_comp_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContDiffAt.iteratedDeriv_comp_line
+
+/--
+info: 'ContDiffOn.iteratedDeriv_comp_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContDiffOn.iteratedDeriv_comp_line
+
+/--
+info: 'AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line
+
+/--
+info: 'AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball
 
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 

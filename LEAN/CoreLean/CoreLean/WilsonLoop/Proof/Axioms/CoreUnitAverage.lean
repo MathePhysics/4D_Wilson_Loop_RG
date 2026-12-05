@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
@@ -11,16 +12,60 @@ import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 The guards of the average on the unit lattice at one bond of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): the block average as
-upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), the loops of a bond of a
-field near a gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the numbers, the
-norm `‖·‖_c` and the hypothesis of the lemma (`Core/UnitAverageNearTrivial.lean`), the value
-`q_c = L⁻⁴` at the trivial field (`Core/UnitAverageTrivial.lean`), the covariance and locality of
-`F`, `Q̃` and `q_c` (`Core/UnitAverageCovariance.lean`), the form of `q_c` near the trivial field
+upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), the analyticity of the
+block average and of `F` (`Core/BlockAverageAnalytic.lean`), the loops of a bond of a field near a
+gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the numbers, the norm `‖·‖_c`
+and the hypothesis of the lemma (`Core/UnitAverageNearTrivial.lean`), the value `q_c = L⁻⁴` at the
+trivial field (`Core/UnitAverageTrivial.lean`), the covariance and locality of `F`, `Q̃` and `q_c`
+(`Core/UnitAverageCovariance.lean`), the form of `q_c` near the trivial field
 (`Core/UnitAverageLinearPart.lean`), and the fixed point `D̃` and the parts of
 `lem:unit-average-bond`, some stated with a `sorry`, whose guards record `sorryAx` (directly or
-through the results they are proved from) (`Core/UnitAverageEstimates.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+through the results they are proved from) (`Core/UnitAverageEstimates.lean`).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
 -/
+
+/-! ### `Core.BlockAverageAnalytic` -/
+
+/--
+info: 'CoreLean.Config.analyticAt_blockAverage_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_blockAverage_apply
+
+/--
+info: 'CoreLean.Config.analyticAt_gauge_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.analyticAt_gauge_apply
+
+/--
+info: 'CoreLean.AverageHolo.analyticAt_moveC_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.analyticAt_moveC_apply
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp
+
+/--
+info: 'CoreLean.WilsonLoop.analyticOnNhd_unitAvgLog_apply_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticOnNhd_unitAvgLog_apply_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall
 
 /-! ### `Core.UnitAverageBridge` -/
 
@@ -103,14 +148,6 @@ info: 'CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp
-
-/--
-info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall
 
 /-! ### `Core.UnitAverageCovariance` -/
 
@@ -245,6 +282,14 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.exists_unitQc_eq_of_lt' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.exists_unitQc_eq_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply
 
 /-! ### `Core.UnitAverageLoops` -/
 
@@ -521,7 +566,7 @@ info: 'CoreLean.WilsonLoop.norm_inverse_unitQc_le' depends on axioms: [propext, 
 #print axioms CoreLean.WilsonLoop.norm_inverse_unitQc_le
 
 /--
-info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_unitC2_apply_le
@@ -733,6 +778,28 @@ info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half
 
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC2_apply_le_two_mul
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitC_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitC_apply
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall
+
 /-! ### `Core.UnitAverageTrivial` -/
 
 /--
@@ -776,3 +843,9 @@ info: 'CoreLean.WilsonLoop.unitQc_one' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitQc_one
+
+/--
+info: 'CoreLean.RelativeAverage.oneC_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.oneC_eq_one

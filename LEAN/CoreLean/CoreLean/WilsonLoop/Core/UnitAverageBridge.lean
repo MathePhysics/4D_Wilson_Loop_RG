@@ -47,10 +47,10 @@ holomorphy of `avgM`.
   `avgRatioLog` where the loops of `V` and of `e^{iB}V` lie in `𝒪_c`.
 * `CoreLean.WilsonLoop.unitQ_apply_eq_Qpl`, `unitQc_apply_eq_Qpl`: **`Q̃ = Q^{pl}(V)`**
   (`def:unit-average`(i)) at a bond whose loops lie strictly inside the ball of radius `r_G`.
-* `CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp`,
-  `differentiableOn_unitAvgLog_apply_of_forall`: `F(B)(c)` is holomorphic, jointly in the
-  configuration and in `B`, where the loops lie strictly inside the ball and the matrix under the
-  logarithm lies within `1` of `1`.
+* `CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp`: `F(B)(c)` is holomorphic,
+  jointly in the configuration and in `B`, where the loops lie strictly inside the ball and the
+  matrix under the logarithm lies within `1` of `1`.  Its analyticity, and the holomorphy for a
+  fixed configuration derived from it, are in `Core/BlockAverageAnalytic.lean`.
 
 ## Implementation notes
 
@@ -233,11 +233,11 @@ theorem unitQc_apply_eq_Qpl (hL : Odd L) {c : Fin 4 × Site m}
       RelativeAverage.Qpl V (scaleSite L c.2) c.1 (L / 2) (Form1.single (unitCentralBond L c) Z) :=
   unitQ_apply_eq_Qpl hL hV _
 
-/-- **`F` is holomorphic, jointly in the configuration and the form** (Core, the first statement
-of `lem:unit-average-bond`(i), from `lem:average-domain`(ii)): for odd `L` and `r ≤ 1`, along
-families `V(p)`, `B(p)` holomorphic at `p₀`, `p ↦ F(B(p))(c)` formed with `V(p)` is holomorphic
-at `p₀` if at `p₀` the loops of `c` of `V` and of `e^{iB}V` lie strictly inside the ball of
-radius `r` and the matrix under the logarithm lies within `1` of `1`. -/
+/-- **`F` is holomorphic, jointly in the configuration and the form** (Core, the holomorphy in
+the first statement of `lem:unit-average-bond`(i), from `lem:average-domain`(ii)): for odd `L`
+and `r ≤ 1`, along families `V(p)`, `B(p)` holomorphic at `p₀`, `p ↦ F(B(p))(c)` formed with
+`V(p)` is holomorphic at `p₀` if at `p₀` the loops of `c` of `V` and of `e^{iB}V` lie strictly
+inside the ball of radius `r` and the matrix under the logarithm lies within `1` of `1`. -/
 theorem differentiableAt_unitAvgLog_apply_comp {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℂ E] (hL : Odd L) (hr : r ≤ 1) {V : E → Config N (L * m)}
     {B : E → Form1 N (L * m)} {p₀ : E}
@@ -255,18 +255,6 @@ theorem differentiableAt_unitAvgLog_apply_comp {E : Type*} [NormedAddCommGroup E
     (analyticOnNhd_LogM (N := N) _ hlog).differentiableAt
   simp only [unitAvgLog, Units.val_mul] at hlogd ⊢
   exact (hlogd.comp p₀ (h1.mul h2)).const_smul (1 / Complex.I : ℂ)
-
-/-- `F(·)(c)` is holomorphic on a set of forms `B` at which the loops of `c` of `e^{iB}V` lie
-strictly inside the ball of radius `r` and the matrix under the logarithm lies within `1` of
-`1`, if the loops of `V` do, for odd `L` and `r ≤ 1`. -/
-theorem differentiableOn_unitAvgLog_apply_of_forall (hL : Odd L) (hr : r ≤ 1)
-    {s : Set (Form1 N (L * m))} (hV : V.AvgLoopsLtAt r L μ y)
-    (hs : ∀ B ∈ s, (moveC V B).AvgLoopsLtAt r L μ y ∧
-      ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
-    DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B μ y) s := fun B hB ↦
-  (differentiableAt_unitAvgLog_apply_comp (V := fun _ ↦ V) hL hr
-    (fun _ _ ↦ differentiableAt_const _) differentiableAt_id hV (hs B hB).1
-    (hs B hB).2).differentiableWithinAt
 
 end WilsonLoop
 

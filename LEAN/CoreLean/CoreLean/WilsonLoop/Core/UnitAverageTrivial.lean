@@ -24,6 +24,7 @@ line term is `L⁻⁴ · L · Z`; so `L q_c Z = L⁻³ Z`.
   the bonds of the block only.
 * `CoreLean.RelativeAverage.TsumL_single_ofs_single`: the line sums of the block carry the bond
   from `y + h e_μ` to `y + (h + 1) e_μ` exactly `L = 2h + 1` times: `TsumL(δ Z) = L⁻³ Z`.
+* `CoreLean.RelativeAverage.oneC_eq_one`: upstream's trivial configuration is `1`.
 * `CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC`: the linear part of
   `(1/i) Log(M(e^{iB})(c) M(1)(c)⁻¹)` at `B = 0`.
 * `CoreLean.RelativeAverage.Qpl_oneC_single_ofs_single`: `L Q^{pl}(1) δ_{b_0} Z = L⁻³ Z`.
@@ -175,6 +176,11 @@ theorem TsumL_single_ofs_single (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin 4)
 
 /-! ### The linear part at the trivial configuration -/
 
+omit [NeZero n] in
+/-- Upstream's trivial configuration `oneC` is the unit `1` of the configurations. -/
+theorem oneC_eq_one : (oneC : Config N n) = 1 :=
+  rfl
+
 /-- **The linear part of `(1/i) Log(M(e^{iB})(c) M(1)(c)⁻¹)` at `B = 0`** is
 `siteL(c_-) - siteL(c_+) + TsumL`: the average at the trivial configuration is `1`
 (`avgM_oneC`), and the logarithm at `1` has the derivative `1` (upstream's
@@ -259,7 +265,7 @@ theorem unitQc_one (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m
   rw [smul_apply, one_apply_eq_self]
   have hQ' := congrArg (fun X : Mat ↦ ((L : ℂ))⁻¹ • X) hQ
   simp only [smul_smul, inv_mul_cancel₀ hL0, one_smul] at hQ'
-  rw [show (oneC : Config N (L * m)) = 1 from rfl] at hQ'
+  rw [RelativeAverage.oneC_eq_one] at hQ'
   rw [hQ', ← mul_inv, ← pow_succ']
 
 end WilsonLoop

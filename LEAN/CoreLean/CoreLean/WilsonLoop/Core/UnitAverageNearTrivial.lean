@@ -465,7 +465,8 @@ theorem unitNearRadius_le_unitRadius_div_four (hr : 0 < r) (hL : 0 < L) :
   (unitNearRadius_le_unitRadius_div_32 hr hL).trans (by linarith [unitRadius_pos hr hL])
 
 /-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
-within `1/4` of `1` (`IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le`). -/
+within `1/4` of `1`.  This specialises `IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le`
+(any `ρ ≤ r_0/4`) to `ρ = r_0²/(32 L³)`. -/
 theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :

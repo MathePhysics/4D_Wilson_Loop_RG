@@ -1,0 +1,154 @@
+import CoreLean.WilsonLoop.Core.UnitAverageBridge
+import CoreLean.RelativeAverageAnalytic
+
+/-!
+# The analyticity of the block average and of the left side of `eq:unit-average`
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) calls the block average and the left side
+`F(B)(c) = (1/i) log(M(e^{iB}V)(c) M(V)(c)⁻¹)` of `eq:unit-average` holomorphic
+(`lem:average-domain`(ii), `lem:unit-average-bond`(i)), and the proof of
+`lem:unit-average-bond`(ii) bounds Taylor coefficients of `C̃(·)(c)` at `0` by Cauchy estimates.
+Complex differentiability does not give the iterated derivatives which these coefficients are,
+since Mathlib does not know that a complex differentiable map of several variables is analytic.
+This file proves the analyticity as `Core/UnitAverageBridge.lean` proves the differentiability:
+the block average is upstream's `avgM` where the loops lie strictly inside the ball, and `avgM`
+is analytic there (upstream's `RelativeAverage.avgM_analyticAt`).
+
+## Main statements
+
+* `CoreLean.Config.analyticAt_blockAverage_apply`: the block average is analytic where the loops
+  lie strictly inside the ball, along analytic families of configurations (the holomorphy part
+  of `lem:average-domain`(ii)).
+* `CoreLean.Config.analyticAt_gauge_apply`, `CoreLean.AverageHolo.analyticAt_moveC_apply`: gauge
+  transforms and `e^{iB}U` of analytic families are analytic.
+* `CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp`,
+  `analyticOnNhd_unitAvgLog_apply_of_forall`, `differentiableOn_unitAvgLog_apply_of_forall`:
+  `F(B)(c)` is analytic, jointly in the configuration and in `B`, where the loops lie strictly
+  inside the ball and the matrix under the logarithm lies within `1` of `1`.
+
+## Implementation notes
+
+The `DifferentiableAt` forms along differentiable families (`Core/UnitAverageBridge.lean`) are
+kept: their hypotheses on the families are weaker.  For a fixed configuration the holomorphy of
+`F(·)(c)` is derived from its analyticity (`differentiableOn_unitAvgLog_apply_of_forall`).
+
+## References
+
+* Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i).
+-/
+
+open Matrix Metric
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-! ### The block average and the configurations -/
+
+namespace Config
+
+variable {n : ℕ} {r : ℝ} {L : ℕ} {μ : Fin 4} {y : Site n} {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℂ E]
+
+/-- **The block average is analytic where the loops lie strictly inside the ball** (Core, the
+holomorphy part of `lem:average-domain`(ii), at points of the strict set): for odd `L` and
+`r ≤ 1`, along a family of configurations with analytic values at `p₀` whose loops at the bond
+`c` lie strictly inside the ball of radius `r` at `p₀`, `p ↦ M(U p)(c)` is analytic at `p₀`; from
+upstream's `RelativeAverage.avgM_analyticAt`.  The rest of `lem:average-domain`(ii), that
+`e^{iaA}U ∈ 𝒪_c ∩ 𝒪_{c⁻¹}` and that the values lie in `G^c`, is not formalised (ledger #168). -/
+theorem analyticAt_blockAverage_apply [NeZero (L * n)] (hL : Odd L) (hr : r ≤ 1)
+    {U : E → Config N (L * n)} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h : (U p₀).AvgLoopsLtAt r L μ y) :
+    AnalyticAt ℂ (fun p ↦ (((U p).blockAverage r L μ y : GLN) : Mat)) p₀ := by
+  have he := blockAverage_eventuallyEq_avgM hL (fun σ w ↦ (hU σ w).continuousAt) h
+  exact (RelativeAverage.avgM_analyticAt U hU _ μ (L / 2) (h.loopsGood hL hr)).congr
+    (he.fun_comp fun W : GLN ↦ (W : Mat)).symm
+
+/-- The values on the positive bonds of the gauge transform `U(p)^g` by a fixed `g` are analytic
+in `p` where those of `U(p)` are. -/
+theorem analyticAt_gauge_apply {U : E → Config N n} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (g : Site n → GLN)
+    (σ : Fin 4) (w : Site n) :
+    AnalyticAt ℂ (fun p ↦ (((U p).gauge g σ w : GLN) : Mat)) p₀ := by
+  simp only [gauge, Units.val_mul]
+  exact (analyticAt_const.mul (hU σ w)).mul analyticAt_const
+
+end Config
+
+/-- The values on the positive bonds of `e^{iB(p)} U(p)` are analytic in `p` where those of `U(p)`
+and the form `B(p)` are.  This generalises upstream's `RelativeAverage.moveC_analyticAt` (a fixed
+configuration, `B(p) = p`). -/
+theorem AverageHolo.analyticAt_moveC_apply {n : ℕ} [NeZero n] {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {U : E → Config N n} {B : E → Form1 N n} {p₀ : E}
+    (hU : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (σ : Fin 4) (w : Site n) :
+    AnalyticAt ℂ (fun p ↦ ((moveC (U p) (B p) σ w : GLN) : Mat)) p₀ := by
+  simp only [moveC, Units.val_mul, expU_val]
+  have hBσw : AnalyticAt ℂ (fun p ↦ B p σ w) p₀ :=
+    ((ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Site n ↦ Mat) w).comp
+      (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 ↦ Site n → Mat) σ)).analyticAt _
+      |>.comp hB
+  exact ((NormedSpace.exp_analytic _).comp_of_eq (hBσw.fun_const_smul (c := Complex.I)) rfl).mul
+    (hU σ w)
+
+/-! ### The left side of `eq:unit-average` -/
+
+namespace WilsonLoop
+
+open AverageHolo
+
+variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)} {μ : Fin 4}
+  {y : Site m}
+
+/-- **`F` is analytic, jointly in the configuration and the form** (Core, the holomorphy in the
+first statement of `lem:unit-average-bond`(i), from `lem:average-domain`(ii)): for odd `L` and
+`r ≤ 1`, along families `V(p)`, `B(p)` analytic at `p₀`, `p ↦ F(B(p))(c)` formed with `V(p)` is
+analytic at `p₀` if at `p₀` the loops of `c` of `V` and of `e^{iB}V` lie strictly inside the ball
+of radius `r` and the matrix under the logarithm lies within `1` of `1`. -/
+theorem analyticAt_unitAvgLog_apply_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hL : Odd L) (hr : r ≤ 1) {V : E → Config N (L * m)} {B : E → Form1 N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (hV₀ : (V p₀).AvgLoopsLtAt r L μ y) (hVB₀ : (moveC (V p₀) (B p₀)).AvgLoopsLtAt r L μ y)
+    (hlog : ‖(((moveC (V p₀) (B p₀)).blockAverage r L μ y * ((V p₀).blockAverage r L μ y)⁻¹ :
+      GLN) : Mat) - 1‖ < 1) :
+    AnalyticAt ℂ (fun p ↦ unitAvgLog r L (V p) (B p) μ y) p₀ := by
+  have h1 := Config.analyticAt_blockAverage_apply hL hr
+    (AverageHolo.analyticAt_moveC_apply hV hB) hVB₀
+  have h2 := RelativeAverage.inv_analyticAt (Config.analyticAt_blockAverage_apply hL hr hV hV₀)
+  have hlogd := analyticOnNhd_LogM (N := N) _ hlog
+  simp only [unitAvgLog, Units.val_mul] at hlogd ⊢
+  exact (hlogd.comp_of_eq (h1.mul h2) rfl).fun_const_smul
+
+/-- `F(·)(c)` is analytic on an open set of forms `B` at which the loops of `c` of `e^{iB}V` lie
+strictly inside the ball of radius `r` and the matrix under the logarithm lies within `1` of `1`,
+if the loops of `V` do, for odd `L` and `r ≤ 1`. -/
+theorem analyticOnNhd_unitAvgLog_apply_of_forall (hL : Odd L) (hr : r ≤ 1)
+    {s : Set (Form1 N (L * m))} (hV : V.AvgLoopsLtAt r L μ y)
+    (hs : ∀ B ∈ s, (moveC V B).AvgLoopsLtAt r L μ y ∧
+      ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    AnalyticOnNhd ℂ (fun B ↦ unitAvgLog r L V B μ y) s := fun B hB ↦
+  analyticAt_unitAvgLog_apply_comp (V := fun _ ↦ V) hL hr (fun _ _ ↦ analyticAt_const)
+    analyticAt_id hV (hs B hB).1 (hs B hB).2
+
+/-- `F(·)(c)` is holomorphic on a set of forms `B` at which the loops of `c` of `e^{iB}V` lie
+strictly inside the ball of radius `r` and the matrix under the logarithm lies within `1` of
+`1`, if the loops of `V` do, for odd `L` and `r ≤ 1` (`analyticOnNhd_unitAvgLog_apply_of_forall`).
+-/
+theorem differentiableOn_unitAvgLog_apply_of_forall (hL : Odd L) (hr : r ≤ 1)
+    {s : Set (Form1 N (L * m))} (hV : V.AvgLoopsLtAt r L μ y)
+    (hs : ∀ B ∈ s, (moveC V B).AvgLoopsLtAt r L μ y ∧
+      ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B μ y) s :=
+  (analyticOnNhd_unitAvgLog_apply_of_forall hL hr hV hs).differentiableOn
+
+end WilsonLoop
+
+end CoreLean

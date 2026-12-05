@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 import CoreLean.RelativeAverageKernelsHoloEst
@@ -26,8 +27,9 @@ trivial field (`unitQc_one`, `Core/UnitAverageTrivial.lean`) this gives
 * `CoreLean.WilsonLoop.isNearTrivialWith_moveC_one`: `e^{iA}` satisfies the hypothesis of
   `lem:unit-average-bond` with `u = 1`.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitAvgLog_apply_le_half`,
-  `IsNearTrivialWith.differentiableOn_unitAvgLog_apply`: the bound `1/2` and the holomorphy in `B`
-  of the left side of `eq:unit-average` for `‖A‖_c ≤ ρ ≤ r_0/4`.
+  `IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply`,
+  `IsNearTrivialWith.differentiableOn_unitAvgLog_apply`: the bound `1/2` and the analyticity in
+  `B` of the left side of `eq:unit-average` for `‖A‖_c ≤ ρ ≤ r_0/4`.
 * `CoreLean.WilsonLoop.differentiableOn_unitAvgLog_moveC_one_apply`: the joint holomorphy of
   `G(A', B)`.
 * `CoreLean.WilsonLoop.norm_unitAvgLog_moveC_one_sub_le`: `lem:holomorphic-estimates`(i) for `f`.
@@ -100,18 +102,27 @@ theorem IsNearTrivialWith.norm_unitAvgLog_apply_le_half (h : IsNearTrivialWith L
   rw [unitAvgLog, norm_smul, hI, one_mul]
   exact (RegularAverages.norm_LogM_le (h4.trans (by norm_num))).trans (by linarith)
 
-/-- **The holomorphy in `B` of the left side of `eq:unit-average`** under the hypothesis of
+/-- **The analyticity in `B` of the left side of `eq:unit-average`** under the hypothesis of
 `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, on `‖B‖_c < r_0`: the loops of `V` and of
 `e^{iB}V` lie strictly inside the ball of radius `r_G`, and the matrix under the logarithm within
-`1/4` of `1` (`differentiableOn_unitAvgLog_apply_of_forall`). -/
+`1/4` of `1` (`analyticOnNhd_unitAvgLog_apply_of_forall`). -/
+theorem IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L / 4) :
+    AnalyticOnNhd ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2)
+      {B | blockNorm L c B < unitRadius r L} := by
+  have hρ' : ρ ≤ unitRadius r L := hρ.trans (by linarith [unitRadius_pos hr.pos hL.pos])
+  exact analyticOnNhd_unitAvgLog_apply_of_forall hL hr.lt_one.le
+    (h.avgLoopsLtAt hr hL hm hρ') fun B hB ↦ ⟨h.avgLoopsLtAt_moveC hr hL hm hρ' hB,
+      (h.norm_blockAverage_mul_inv_sub_one_le hr.pos hL hm hρ hB).trans_lt (by norm_num)⟩
+
+/-- **The holomorphy in `B` of the left side of `eq:unit-average`** under the hypothesis of
+`lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, on `‖B‖_c < r_0`
+(`IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply`). -/
 theorem IsNearTrivialWith.differentiableOn_unitAvgLog_apply (h : IsNearTrivialWith L G V c ρ u A)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L / 4) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2)
-      {B | blockNorm L c B < unitRadius r L} := by
-  have hρ' : ρ ≤ unitRadius r L := hρ.trans (by linarith [unitRadius_pos hr.pos hL.pos])
-  exact differentiableOn_unitAvgLog_apply_of_forall hL hr.lt_one.le
-    (h.avgLoopsLtAt hr hL hm hρ') fun B hB ↦ ⟨h.avgLoopsLtAt_moveC hr hL hm hρ' hB,
-      (h.norm_blockAverage_mul_inv_sub_one_le hr.pos hL hm hρ hB).trans_lt (by norm_num)⟩
+      {B | blockNorm L c B < unitRadius r L} :=
+  (h.analyticOnNhd_unitAvgLog_apply hr hL hm hρ).differentiableOn
 
 /-! ### The function `G(A', B) = F(e^{iA'}; B)(c)` -/
 

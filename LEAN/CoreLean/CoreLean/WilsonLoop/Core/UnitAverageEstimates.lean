@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.UnitAverageBond
 import CoreLean.UnitAverageQ
@@ -24,9 +25,8 @@ are in `Core/UnitAverage.lean`.
 
 ## Main statements
 
-* `lem:unit-average-bond`, sorried: (ii) `norm_unitC2_apply_le`;
-  (iii) `differentiableOn_unitD_apply`, `differentiableOn_unitD_apply_gauge`,
-  `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
+* `lem:unit-average-bond`, sorried: (iii) `differentiableOn_unitD_apply`,
+  `differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
   `unitC_apply_mem_lie`, `mem_lie_of_unitFixedPoint`; on `𝔤^c`, `unitQc_mapsTo_lieC`,
   `unitC_apply_mem_lieC`, `mem_lieC_of_unitFixedPoint`.
 * Proved from the bound `1/4` of the matrix under the logarithm
@@ -41,7 +41,10 @@ are in `Core/UnitAverage.lean`.
   `isUnit_unitQc`, `norm_inverse_unitQc_le` (`UnitAverageQ.q_inverse_bound`),
   `exists_unitQc_eq_of_lieC` (`E_c` is a map of `𝔤^c`); (ii) `norm_unitC_apply_le_of_lt`,
   `norm_unitC_apply_le` (`UnitRemainder.remainder_square`), `norm_unitC_apply_sub_le`
-  (`UnitRemainder.remainder_lipschitz`); (iii) `existsUnique_unitFixedPoint`,
+  (`UnitRemainder.remainder_lipschitz`), `norm_unitC2_apply_le_two_mul`, `norm_unitC2_apply_le`
+  (a Cauchy estimate, `IsNearTrivialWith.norm_unitC2_apply_le_of_forall`, from the analyticity
+  `IsNearTrivialWith.analyticOnNhd_unitC_apply`); (iii)
+  `existsUnique_unitFixedPoint`,
   `norm_le_of_unitFixedPoint` (`UnitAverageBond.unit_fixed_point`, `unit_fixed_bound`),
   `unitD_apply_spec_of_le`, `unitD_apply_eq_of_le`, `norm_unitD_apply_le`, `unitD_apply_mem_lie`,
   `unitD_apply_mem_lieC`.
@@ -58,9 +61,10 @@ are in `Core/UnitAverage.lean`.
 * **Holomorphy.**  Upstream's `UnitRemainder` asked for an analytic remainder; its two bounds of
   `eq:unit-remainder` now ask for a complex differentiable one, which is what (i) gives
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
-  several variables.
-* **What rests on a leaf.**  All of (i), the bounds `eq:unit-remainder` of (ii), and the
-  existence, uniqueness and bound of the fixed point of (iii) rest on no leaf.
+  several variables.  The bound of `C̃^{(2)}`, an iterated derivative, needs the analyticity,
+  which `Core/BlockAverageAnalytic.lean` proves from upstream's analyticity of `avgM`.
+* **What rests on a leaf.**  All of (i) and (ii), and the existence, uniqueness and bound of the
+  fixed point of (iii) rest on no leaf.
 * **Total definitions.**  `D̃(B)(c)` is the unique fixed point of `Φ_c` in the ball of radius
   `a_7` of `M_N(ℂ)`, and zero where there is not exactly one.  Being unique in that ball, it is
   unique in the ball of `𝔤^c`, where it lies (`unitD_apply_mem_lieC`).
@@ -150,7 +154,8 @@ variable {G : GaugeGroup N} {c : Fin 4 × Site m}
 /-- **`lem:unit-average-bond`(i), a bound stronger than the source's `1`**: for `‖B‖_c < r_0`
 the left side of `eq:unit-average` has a norm of at most `1/2`, by the bound `1/4` of the matrix
 under the logarithm and `‖log W‖ ≤ 2‖W - 1‖` (upstream's `RegularAverages.norm_LogM_le`).  The
-constant `1/2` is that of this proof; the Core's proof gives `-log(3/4)`. -/
+constant `1/2` is that of this proof; the Core's proof gives `-log(3/4)`.  This specialises
+`IsNearTrivialWith.norm_unitAvgLog_apply_le_half` (any `ρ ≤ r_0/4`) to `ρ = r_0²/(32 L³)`. -/
 theorem norm_unitAvgLog_apply_le_half (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
@@ -169,8 +174,9 @@ theorem norm_unitAvgLog_apply_le_one (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2
 /-- **`lem:unit-average-bond`(i), holomorphy in `B`**: the left side of `eq:unit-average` at `c`
 is holomorphic on `‖B‖_c < r_0`.  There the loops of `e^{iB}V` lie strictly inside the ball of
 radius `r_G` (`IsNearTrivialWith.avgLoopsLtAt_moveC`), where the block average is upstream's
-holomorphic `avgM` (`differentiableOn_unitAvgLog_apply_of_forall`, `Core/UnitAverageBridge.lean`),
-and the matrix under the logarithm lies within `1/4` of `1`. -/
+analytic `avgM` (`Core/BlockAverageAnalytic.lean`), and the matrix under the logarithm lies within
+`1/4` of `1`.  This specialises `IsNearTrivialWith.differentiableOn_unitAvgLog_apply` (any
+`ρ ≤ r_0/4`) to `ρ = r_0²/(32 L³)`. -/
 theorem differentiableOn_unitAvgLog_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2)
@@ -306,12 +312,21 @@ normed space of the forms, whose norm is at least `‖·‖_c` (`blockNorm_le_no
 abstract bounds apply to it; by the locality of `C̃` (`unitC_restrictOn`) they apply to `B` through
 the restriction `1_{B^1(c)} B`, whose norm is `‖B‖_c` (`blockNorm_eq_norm_restrictOn`). -/
 
+/-- **`C̃(·)(c)` is analytic on `‖B‖_c < r_0`** under the hypothesis of `lem:unit-average-bond`
+with `‖A‖_c ≤ ρ ≤ r_0/4`: `F(·)(c)` is, and `L Q̃(·)(c)` is linear. -/
+theorem IsNearTrivialWith.analyticOnNhd_unitC_apply {ρ : ℝ}
+    (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L / 4) :
+    AnalyticOnNhd ℂ (fun B ↦ unitC r L V B c.1 c.2) {B | blockNorm L c B < unitRadius r L} :=
+  fun B hB ↦ (h.analyticOnNhd_unitAvgLog_apply hr hL hm hρ B hB).sub
+    ((Form1.eval c ∘L ((L : ℂ) • unitQ r L V)).analyticAt B)
+
 /-- `C̃(·)(c)` is holomorphic on `‖B‖_c < r_0` (by `lem:unit-average-bond`(i)). -/
 theorem differentiableOn_unitC_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
     DifferentiableOn ℂ (fun B ↦ unitC r L V B c.1 c.2) {B | blockNorm L c B < unitRadius r L} :=
-  (differentiableOn_unitAvgLog_apply hr hL hm h).sub
-    (Form1.eval c ∘L ((L : ℂ) • unitQ r L V)).differentiable.differentiableOn
+  (h.analyticOnNhd_unitC_apply hr hL hm
+    (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos)).differentiableOn
 
 /-- `‖C̃(B)(c)‖ ≤ 2` for `‖B‖_c < r_0` (Core, the proof of `lem:unit-average-bond`(ii), by (i)). -/
 theorem norm_unitC_apply_le_two (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
@@ -383,14 +398,49 @@ theorem norm_unitC_apply_sub_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ 
     (fun _ hX ↦ norm_unitC_apply_le_two hr hL hm h (blockNorm_lt_of_mem_ball hX))
     (hasFDerivAt_unitC_apply_zero hr hL hm h).fderiv hB hB'
 
+/-- **The Cauchy estimate of `C̃^{(2)}`** (Core, the proof of `lem:unit-average-bond`(ii)): under
+the hypothesis of `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, if `‖C̃(B)(c)‖ ≤ M` for
+`‖B‖_c < r_0`, then `‖C̃^{(2)}(B)(c)‖ ≤ M ‖B‖_c² / r_0²` for every form `B`: the Cauchy estimate
+of the second derivative along the line `t ↦ t B`, which stays in `‖·‖_c < r_0` for
+`|t| ‖B‖_c < r_0` (`AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line`). -/
+theorem IsNearTrivialWith.norm_unitC2_apply_le_of_forall {ρ : ℝ}
+    (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L / 4) {M : ℝ}
+    (hM : ∀ B, blockNorm L c B < unitRadius r L → ‖unitC r L V B c.1 c.2‖ ≤ M)
+    (B : Form1 N (L * m)) :
+    ‖unitC2 r L V B c.1 c.2‖ ≤ M * blockNorm L c B ^ 2 / unitRadius r L ^ 2 := by
+  have hline : ∀ t : ℂ, ‖t‖ * blockNorm L c B < unitRadius r L →
+      blockNorm L c (0 + t • B) < unitRadius r L := fun t ht ↦ by
+    rwa [zero_add, blockNorm_smul]
+  have hk := (h.analyticOnNhd_unitC_apply hr hL hm hρ).norm_iteratedFDeriv_apply_le_of_line
+    (blockNorm_nonneg c B) (unitRadius_pos hr.pos hL.pos) hline (fun t ht ↦ hM _ (hline t ht)) 2
+  rw [unitC2, norm_smul, norm_inv, Complex.norm_ofNat]
+  calc 2⁻¹ * ‖iteratedFDeriv ℂ 2 (fun B ↦ unitC r L V B c.1 c.2) 0 fun _ ↦ B‖
+      ≤ 2⁻¹ * ((Nat.factorial 2 : ℝ) * M * blockNorm L c B ^ 2 / unitRadius r L ^ 2) :=
+        mul_le_mul_of_nonneg_left hk (by norm_num)
+    _ = M * blockNorm L c B ^ 2 / unitRadius r L ^ 2 := by
+        rw [Nat.factorial_two]; push_cast; ring
+
+/-- **The part of the second order, with the constant of the Cauchy estimate**:
+`‖C̃^{(2)}(B)(c)‖ ≤ 2 ‖B‖_c² / r_0²` for every form `B`, from the bound `2` of `C̃(·)(c)` on
+`‖B‖_c < r_0` (`IsNearTrivialWith.norm_unitC2_apply_le_of_forall`). -/
+theorem norm_unitC2_apply_le_two_mul (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (B : Form1 N (L * m)) :
+    ‖unitC2 r L V B c.1 c.2‖ ≤ 2 * blockNorm L c B ^ 2 / unitRadius r L ^ 2 :=
+  h.norm_unitC2_apply_le_of_forall hr hL hm (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos)
+    (fun _ hB ↦ norm_unitC_apply_le_two hr hL hm h hB) B
+
 /-- **`lem:unit-average-bond`(ii), the part of the second order**:
-`‖C̃^{(2)}(B)(c)‖ ≤ 8 ‖B‖_c² / r_0²`.  The Core states it for `‖B‖_c ≤ r_0/4`; `C̃^{(2)}` being
-quadratic (`unitC2_smul`) and local, it holds for all `B`. -/
+`‖C̃^{(2)}(B)(c)‖ ≤ 8 ‖B‖_c² / r_0²`.  The Core states it for `‖B‖_c ≤ r_0/4`; it holds for all
+`B`, with the constant `2` (`norm_unitC2_apply_le_two_mul`). -/
 theorem norm_unitC2_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (B : Form1 N (L * m)) :
-    ‖unitC2 r L V B c.1 c.2‖ ≤ 8 * blockNorm L c B ^ 2 / unitRadius r L ^ 2 := by
-  sorry
+    ‖unitC2 r L V B c.1 c.2‖ ≤ 8 * blockNorm L c B ^ 2 / unitRadius r L ^ 2 :=
+  (norm_unitC2_apply_le_two_mul hr hL hm h B).trans <| by
+    gcongr
+    norm_num
 
 /-! #### The fixed point, from upstream's `CoreLean.UnitAverageBond`
 
