@@ -1,12 +1,11 @@
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
-import CoreLean.UnitAverageBond
 import CoreLean.UnitAverageQ
 import CoreLean.UnitRemainder
 
 /-!
-# The average on the unit lattice at one bond: `lem:unit-average-bond` and the fixed point `D̃`
+# The average on the unit lattice at one bond: `lem:unit-average-bond`(i), (ii), (iv)
 
 The estimates of the average on the unit lattice at one bond `c` of the block lattice (Core,
 `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`), for a configuration `V`
@@ -14,21 +13,14 @@ which is, after a gauge transformation `u` with values in `G` and `u(c_-) = 1`, 
 `e^{iA}` on the bonds of the two blocks `B^1(c)` of `c` (`IsNearTrivialWith`,
 `Core/UnitAverageNearTrivial.lean`): the holomorphy and the bounds of the left side `F` of
 `eq:unit-average`, the form `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}` and its inverse, the bounds
-`eq:unit-remainder` of the remainder `C̃`, the fixed point `D̃(B)(c)` of
-`Φ_c(z) = C̃(B - δ_c (L q_c)⁻¹ z)(c)`, and the reality of these objects.  The objects themselves
-are in `Core/UnitAverage.lean`.
-
-## Main definitions
-
-* `CoreLean.WilsonLoop.unitFixedMap`, `unitD`: the map `Φ_c` and its fixed point `D̃(B)(c)` in the
-  ball of radius `a_7` (`lem:unit-average-bond`(iii)).
+`eq:unit-remainder` of the remainder `C̃`, and the reality of `q_c` and `C̃`.  The objects
+themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) is in
+`Core/UnitAverageFixedPoint.lean`.
 
 ## Main statements
 
-* `lem:unit-average-bond`, sorried: (iii) `differentiableOn_unitD_apply`,
-  `differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
-  `unitC_apply_mem_lie`, `mem_lie_of_unitFixedPoint`; on `𝔤^c`, `unitQc_mapsTo_lieC`,
-  `unitC_apply_mem_lieC`, `mem_lieC_of_unitFixedPoint`.
+* `lem:unit-average-bond`, sorried: (iv) `unitQc_mapsTo_lie`, `unitC_apply_mem_lie`; on `𝔤^c`,
+  `unitQc_mapsTo_lieC`, `unitC_apply_mem_lieC`.
 * Proved from the bound `1/4` of the matrix under the logarithm
   (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), the form of `q_c`
   near the trivial field (`IsNearTrivialWith.exists_unitQc_eq_of_lt`,
@@ -43,31 +35,23 @@ are in `Core/UnitAverage.lean`.
   `norm_unitC_apply_le` (`UnitRemainder.remainder_square`), `norm_unitC_apply_sub_le`
   (`UnitRemainder.remainder_lipschitz`), `norm_unitC2_apply_le_two_mul`, `norm_unitC2_apply_le`
   (a Cauchy estimate, `IsNearTrivialWith.norm_unitC2_apply_le_of_forall`, from the analyticity
-  `IsNearTrivialWith.analyticOnNhd_unitC_apply`); (iii)
-  `existsUnique_unitFixedPoint`,
-  `norm_le_of_unitFixedPoint` (`UnitAverageBond.unit_fixed_point`, `unit_fixed_bound`),
-  `unitD_apply_spec_of_le`, `unitD_apply_eq_of_le`, `norm_unitD_apply_le`, `unitD_apply_mem_lie`,
-  `unitD_apply_mem_lieC`.
+  `IsNearTrivialWith.analyticOnNhd_unitC_apply`).
 
 ## Implementation notes
 
-* **Upstream.**  The analytic content of (i)–(iii) is proved upstream in abstract form, for
+* **Upstream.**  The analytic content of (i) and (ii) is proved upstream in abstract form, for
   holomorphic maps of normed spaces: `CoreLean.UnitAverageQ` (the inverse of `q_c`),
-  `CoreLean.UnitRemainder` (`eq:unit-remainder`), `CoreLean.UnitAverageBond` (the fixed point).
-  They are applied on the normed space of the forms of the unit lattice with its supremum norm,
-  which is at least `‖·‖_c` (`blockNorm_le_norm`), to `C̃(·)(c)` and to the restriction
-  `1_{B^1(c)} B` of `B`, whose norm is `‖B‖_c` (`blockNorm_eq_norm_restrictOn`): `C̃(·)(c)` reads
-  `B` on the bonds of `B^1(c)` only (`unitC_restrictOn`).
+  `CoreLean.UnitRemainder` (`eq:unit-remainder`).  They are applied on the normed space of the
+  forms of the unit lattice with its supremum norm, which is at least `‖·‖_c`
+  (`blockNorm_le_norm`), to `C̃(·)(c)` and to the restriction `1_{B^1(c)} B` of `B`, whose norm is
+  `‖B‖_c` (`blockNorm_eq_norm_restrictOn`): `C̃(·)(c)` reads `B` on the bonds of `B^1(c)` only
+  (`unitC_restrictOn`).
 * **Holomorphy.**  Upstream's `UnitRemainder` asked for an analytic remainder; its two bounds of
   `eq:unit-remainder` now ask for a complex differentiable one, which is what (i) gives
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.  The bound of `C̃^{(2)}`, an iterated derivative, needs the analyticity,
   which `Core/BlockAverageAnalytic.lean` proves from upstream's analyticity of `avgM`.
-* **What rests on a leaf.**  All of (i) and (ii), and the existence, uniqueness and bound of the
-  fixed point of (iii) rest on no leaf.
-* **Total definitions.**  `D̃(B)(c)` is the unique fixed point of `Φ_c` in the ball of radius
-  `a_7` of `M_N(ℂ)`, and zero where there is not exactly one.  Being unique in that ball, it is
-  unique in the ball of `𝔤^c`, where it lies (`unitD_apply_mem_lieC`).
+* **What rests on a leaf.**  All of (i) and (ii) rest on no leaf.
 * **`𝔤^c`.**  The Core states the lemma for forms `A`, `B` with values in `𝔤^c`.  The hypothesis
   `IsNearTrivialWith` asks nothing of the values of `A`, and the statements hold for all forms
   `B`; the statements on `𝔤^c` and `𝔤` ask for these values where they are needed.  As in
@@ -76,8 +60,7 @@ are in `Core/UnitAverage.lean`.
 
 ## References
 
-* Core, `lem:average-domain`, `lem:unit-average-bond`, `def:coordinate-setting`,
-  `prop:unit-linearising`.
+* Core, `lem:average-domain`, `lem:unit-average-bond`, `def:coordinate-setting`.
 -/
 
 open Matrix
@@ -100,49 +83,6 @@ open AverageHolo
 section UnitAverageEstimates
 
 variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
-
-/-! ### The fixed point `D̃` -/
-
-variable (r L V)
-
-/-- **The map `Φ_c`** (Core, the proof of `lem:unit-average-bond`(iii)):
-`Φ_c(z) = C̃(B - δ_c (L q_c)⁻¹ z)(c)`, where `δ_c Z` is the form with the value `Z` at the
-central bond `b_0(c)` and `0` on the other bonds (`Form1.single`).  Its fixed point in the ball
-of radius `a_7` is `D̃(B)(c)` (`unitD`). -/
-def unitFixedMap (c : Fin 4 × Site m) (B : Form1 N (L * m)) (z : Mat) : Mat :=
-  unitC r L V
-    (B - Form1.single (unitCentralBond L c) (Ring.inverse ((L : ℂ) • unitQc r L V c) z)) c.1 c.2
-
-open Classical in
-/-- **The fixed point `D̃`** (Core, `lem:unit-average-bond`(iii)): `D̃(B)(c)` is the unique
-solution `z` of `z = C̃(B - δ_c (L q_c)⁻¹ z)(c)` (`unitFixedMap`) with `‖z‖ ≤ a_7`, and `0` at the
-bonds where there is not exactly one such solution; under the hypothesis of the lemma there is
-exactly one for `‖B‖_c ≤ a_7` (`existsUnique_unitFixedPoint`).  Proposition `unit-linearising`(ii)
-of the Core assembles these values over the bonds of a setting into the solution of
-`D̃(B) = C̃(B - h D̃(B))`. -/
-def unitD (B : Form1 N (L * m)) : Form1 N m := fun μ y ↦
-  if h : ∃! z : Mat, ‖z‖ ≤ unitFixedRadius r L ∧ z = unitFixedMap r L V (μ, y) B z then
-    h.exists.choose else 0
-
-variable {r L V}
-
-/-- Where the fixed point problem at `c` has exactly one solution in the ball of radius `a_7`,
-`D̃(B)(c)` is that solution. -/
-theorem unitD_apply_spec {c : Fin 4 × Site m} {B : Form1 N (L * m)}
-    (h : ∃! z : Mat, ‖z‖ ≤ unitFixedRadius r L ∧ z = unitFixedMap r L V c B z) :
-    ‖unitD r L V B c.1 c.2‖ ≤ unitFixedRadius r L ∧
-      unitD r L V B c.1 c.2 = unitFixedMap r L V c B (unitD r L V B c.1 c.2) := by
-  have e : unitD r L V B c.1 c.2 = h.exists.choose := by simp only [unitD, h, ↓reduceDIte]
-  rw [e]
-  exact h.exists.choose_spec
-
-/-- Where the fixed point problem at `c` has exactly one solution in the ball of radius `a_7`,
-every solution in that ball is `D̃(B)(c)`. -/
-theorem unitD_apply_eq {c : Fin 4 × Site m} {B : Form1 N (L * m)}
-    (h : ∃! z : Mat, ‖z‖ ≤ unitFixedRadius r L ∧ z = unitFixedMap r L V c B z) {z : Mat}
-    (hz : ‖z‖ ≤ unitFixedRadius r L) (hfix : z = unitFixedMap r L V c B z) :
-    unitD r L V B c.1 c.2 = z :=
-  h.unique (unitD_apply_spec h) ⟨hz, hfix⟩
 
 /-! ### `lem:unit-average-bond`, sorried -/
 
@@ -442,139 +382,6 @@ theorem norm_unitC2_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     gcongr
     norm_num
 
-/-! #### The fixed point, from upstream's `CoreLean.UnitAverageBond`
-
-Upstream's abstract fixed point problem `z = 𝒞(B - ι z)` is taken on the normed space of the forms,
-with `𝒞 = C̃(·)(c)`, `ι z = δ_c (L q_c)⁻¹ z` and `1_{B^1(c)} B` in the place of `B`; the bounds of
-`eq:unit-remainder` it asks for hold on the ball of radius `r_0/4` of the forms, whose norm is at
-least `‖·‖_c`. -/
-
-/-- `eq:unit-remainder`, the bound, for the supremum norm of the forms. -/
-theorem norm_unitC_apply_le_of_norm_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {X : Form1 N (L * m)} (hX : ‖X‖ ≤ unitRadius r L / 4) :
-    ‖unitC r L V X c.1 c.2‖ ≤ 4 * ‖X‖ ^ 2 / unitRadius r L ^ 2 := by
-  have hc := blockNorm_le_norm c X
-  refine (norm_unitC_apply_le hr hL hm h (hc.trans hX)).trans ?_
-  gcongr
-  exact apply_nonneg _ _
-
-/-- `eq:unit-remainder`, the Lipschitz bound, for the supremum norm of the forms. -/
-theorem norm_unitC_apply_sub_le_of_norm_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {X X' : Form1 N (L * m)} (hX : ‖X‖ ≤ unitRadius r L / 4) (hX' : ‖X'‖ ≤ unitRadius r L / 4) :
-    ‖unitC r L V X c.1 c.2 - unitC r L V X' c.1 c.2‖ ≤
-      16 / unitRadius r L ^ 2 * max ‖X‖ ‖X'‖ * ‖X - X'‖ := by
-  refine (norm_unitC_apply_sub_le hr hL hm h ((blockNorm_le_norm c X).trans hX)
-    ((blockNorm_le_norm c X').trans hX')).trans ?_
-  have hr0 := unitRadius_pos hr.pos hL.pos
-  exact mul_le_mul (mul_le_mul_of_nonneg_left
-    (max_le_max (blockNorm_le_norm c X) (blockNorm_le_norm c X')) (by positivity))
-    (blockNorm_le_norm c _) (apply_nonneg _ _) (by positivity)
-
-/-- The map `Φ_c` reads `B` on the bonds of `B^1(c)` only:
-`Φ_c(z) = C̃(1_{B^1(c)} B - δ_c (L q_c)⁻¹ z)(c)`, upstream's `𝒞(B - ι z)`. -/
-theorem unitFixedMap_eq_restrictOn (hL : Odd L) (hm : 2 ≤ m) (B : Form1 N (L * m)) (z : Mat) :
-    unitFixedMap r L V c B z = unitC r L V (Form1.restrictOn (blockPair L c.1 c.2) B -
-      Form1.single (unitCentralBond L c) (Ring.inverse ((L : ℂ) • unitQc r L V c) z)) c.1 c.2 :=
-  unitC_apply_congr hL hm fun _ _ hw hw' ↦ by
-    rw [Pi.sub_apply, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply,
-      Form1.restrictOn_apply_of_mem B ⟨hw, hw'⟩]
-
-/-- **`lem:unit-average-bond`(iii), the fixed point**: for `‖B‖_c ≤ a_7` the equation
-`z = C̃(B - δ_c (L q_c)⁻¹ z)(c)` (`unitFixedMap`) has exactly one solution with `‖z‖ ≤ a_7`, the
-value `D̃(B)(c)` of `unitD` (`unitD_apply_spec_of_le`, `unitD_apply_eq_of_le`): upstream's
-`CoreLean.UnitAverageBond.unit_fixed_point`.  Its holomorphy and its part of the second order:
-`differentiableOn_unitD_apply`, `differentiableOn_unitD_apply_gauge`,
-`iteratedFDeriv_two_unitD_apply`. -/
-theorem existsUnique_unitFixedPoint (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) :
-    ∃! z : Mat, ‖z‖ ≤ unitFixedRadius r L ∧ z = unitFixedMap r L V c B z := by
-  obtain ⟨z, ⟨hz, hfix⟩, huniq⟩ := UnitAverageBond.unit_fixed_point (Nat.one_le_cast.2 hL.pos)
-    (unitRadius_pos hr.pos hL.pos) (unitRadius_le_one hL.pos)
-    (((Form1.single (unitCentralBond L c)).comp
-      (Ring.inverse ((L : ℂ) • unitQc r L V c))).restrictScalars ℝ)
-    (norm_single_inverse_unitQc_le hr hL hm h) (fun X ↦ unitC r L V X c.1 c.2)
-    (fun _ ↦ norm_unitC_apply_le_of_norm_le hr hL hm h)
-    (fun _ _ ↦ norm_unitC_apply_sub_le_of_norm_le hr hL hm h)
-    (Form1.restrictOn (blockPair L c.1 c.2) B) hB
-  exact ⟨z, ⟨hz, hfix.symm.trans (unitFixedMap_eq_restrictOn hL hm B z).symm⟩,
-    fun z' hz' ↦ huniq z' ⟨hz'.1, (unitFixedMap_eq_restrictOn hL hm B z').symm.trans hz'.2.symm⟩⟩
-
-/-- **`lem:unit-average-bond`(iii), the bound of the fixed point**:
-`‖D̃(B)(c)‖ ≤ C_ul ‖B‖_c²`: upstream's `CoreLean.UnitAverageBond.unit_fixed_bound`. -/
-theorem norm_le_of_unitFixedPoint (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat}
-    (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hfix : z = unitFixedMap r L V c B z) :
-    ‖z‖ ≤ unitConst r L * blockNorm L c B ^ 2 := by
-  rw [unitFixedMap_eq_restrictOn hL hm] at hfix
-  have hb := UnitAverageBond.unit_fixed_bound (Nat.one_le_cast.2 hL.pos)
-    (unitRadius_pos hr.pos hL.pos) (unitRadius_le_one hL.pos)
-    (((Form1.single (unitCentralBond L c)).comp
-      (Ring.inverse ((L : ℂ) • unitQc r L V c))).restrictScalars ℝ)
-    (norm_single_inverse_unitQc_le hr hL hm h) (fun X ↦ unitC r L V X c.1 c.2)
-    (fun _ ↦ norm_unitC_apply_le_of_norm_le hr hL hm h)
-    (Form1.restrictOn (blockPair L c.1 c.2) B) hB hz hfix.symm
-  rw [unitConst, blockNorm_eq_norm_restrictOn]
-  exact hb.trans_eq (by ring)
-
-/-- **`lem:unit-average-bond`(iii)**: for `‖B‖_c ≤ a_7`, `D̃(B)(c)` is a fixed point of `Φ_c` in
-the ball of radius `a_7`. -/
-theorem unitD_apply_spec_of_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) :
-    ‖unitD r L V B c.1 c.2‖ ≤ unitFixedRadius r L ∧
-      unitD r L V B c.1 c.2 = unitFixedMap r L V c B (unitD r L V B c.1 c.2) :=
-  unitD_apply_spec (existsUnique_unitFixedPoint hr hL hm h hB)
-
-/-- **`lem:unit-average-bond`(iii)**: for `‖B‖_c ≤ a_7`, every fixed point of `Φ_c` in the ball
-of radius `a_7` is `D̃(B)(c)`. -/
-theorem unitD_apply_eq_of_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat}
-    (hz : ‖z‖ ≤ unitFixedRadius r L) (hfix : z = unitFixedMap r L V c B z) :
-    unitD r L V B c.1 c.2 = z :=
-  unitD_apply_eq (existsUnique_unitFixedPoint hr hL hm h hB) hz hfix
-
-/-- **`lem:unit-average-bond`(iii), the bound of `D̃`**: `‖D̃(B)(c)‖ ≤ C_ul ‖B‖_c²` for
-`‖B‖_c ≤ a_7`. -/
-theorem norm_unitD_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) :
-    ‖unitD r L V B c.1 c.2‖ ≤ unitConst r L * blockNorm L c B ^ 2 :=
-  have hD := unitD_apply_spec_of_le hr hL hm h hB
-  norm_le_of_unitFixedPoint hr hL hm h hB hD.1 hD.2
-
-/-- **`lem:unit-average-bond`(iii), holomorphy of `D̃` in `B`**: `D̃(·)(c)` is holomorphic on
-`‖B‖_c < a_7`. -/
-theorem differentiableOn_unitD_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
-    DifferentiableOn ℂ (fun B ↦ unitD r L V B c.1 c.2)
-      {B | blockNorm L c B < unitFixedRadius r L} := by
-  sorry
-
-/-- **`lem:unit-average-bond`(iii), holomorphy of `D̃` in `A` at a fixed `u`**: with
-`V = (e^{iA})^{u⁻¹}`, `D̃(B)(c)` is holomorphic in `A` on `‖A‖_c < r_0²/(32 L³)`
-(`unitNearRadius`), for `‖B‖_c ≤ a_7`. -/
-theorem differentiableOn_unitD_apply_gauge (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (hu : ∀ w, blockPair L c.1 c.2 w → u w ∈ G.carrier) (hu₁ : u (scaleSite L c.2) = 1)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B ≤ unitFixedRadius r L) :
-    DifferentiableOn ℂ
-      (fun A ↦ unitD r L ((moveC (1 : Config N (L * m)) A).gauge fun w ↦ (u w)⁻¹) B c.1 c.2)
-      {A | blockNorm L c A < unitNearRadius r L} := by
-  sorry
-
-/-- **`lem:unit-average-bond`(iii), the part of the second order of `D̃`**: the quadratic term
-`½ D²D̃(0)(B, B)` of the Taylor expansion of `D̃(·)(c)` at `0` is `C̃^{(2)}(B)(c)`. -/
-theorem iteratedFDeriv_two_unitD_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) (B : Form1 N (L * m)) :
-    (2 : ℂ)⁻¹ • iteratedFDeriv ℂ 2 (fun B ↦ unitD r L V B c.1 c.2) 0 (fun _ ↦ B) =
-      unitC2 r L V B c.1 c.2 := by
-  sorry
-
 /-- **`lem:unit-average-bond`(iv), `q_c` is real**: if `A` has values in `𝔤`, `q_c` maps `𝔤` to
 itself. -/
 theorem unitQc_mapsTo_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
@@ -592,28 +399,6 @@ theorem unitC_apply_mem_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
     (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lie := by
   sorry
-
-/-- **`lem:unit-average-bond`(iv), the fixed point is real**: if `A` and `B` have values in `𝔤`
-on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, the fixed point lies in `𝔤`. -/
-theorem mem_lie_of_unitFixedPoint (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
-    {B : Form1 N (L * m)}
-    (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
-    (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lie := by
-  sorry
-
-/-- **`lem:unit-average-bond`(iv), `D̃` is real**: if `A` and `B` have values in `𝔤` on the bonds
-of `B^1(c)` and `‖B‖_c ≤ a_7`, then `D̃(B)(c) ∈ 𝔤`. -/
-theorem unitD_apply_mem_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
-    {B : Form1 N (L * m)}
-    (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
-    (hB : blockNorm L c B ≤ unitFixedRadius r L) : unitD r L V B c.1 c.2 ∈ G.lie :=
-  have hD := unitD_apply_spec_of_le hr hL hm h hB
-  mem_lie_of_unitFixedPoint hr hL hm h hA hBg hB hD.1 hD.2
 
 /-! #### The statements on `𝔤^c`
 
@@ -663,29 +448,6 @@ theorem unitC_apply_mem_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd 
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
     (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lieC := by
   sorry
-
-/-- **`lem:unit-average-bond`(iii), the fixed point in `𝔤^c`**: if `A` and `B` have values in
-`𝔤^c` on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, the fixed point of `Φ_c` in the ball of radius
-`a_7` lies in `𝔤^c`. -/
-theorem mem_lieC_of_unitFixedPoint (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)
-    {B : Form1 N (L * m)}
-    (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
-    (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lieC := by
-  sorry
-
-/-- **`lem:unit-average-bond`(iii), `D̃` on `𝔤^c`**: if `A` and `B` have values in `𝔤^c` on the
-bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, then `D̃(B)(c) ∈ 𝔤^c`. -/
-theorem unitD_apply_mem_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)
-    {B : Form1 N (L * m)}
-    (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
-    (hB : blockNorm L c B ≤ unitFixedRadius r L) : unitD r L V B c.1 c.2 ∈ G.lieC :=
-  have hD := unitD_apply_spec_of_le hr hL hm h hB
-  mem_lieC_of_unitFixedPoint hG hr hL hm h hA hBg hB hD.1 hD.2
 
 end Estimates
 

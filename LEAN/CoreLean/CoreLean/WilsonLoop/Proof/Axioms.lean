@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitFixedPoint
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGaussian
@@ -30,9 +31,10 @@ The statements which remain to be proved are `CoreLean.WilsonLoop.exists_flowDat
 and the two statements of Lie theory behind the representation constant `c_π`,
 `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
 `CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`; the parts of the Core's `lem:unit-average-bond`,
-stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and, off the path of the roots of the
-minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
-criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
+stated with a `sorry` in `Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean`;
+and, off the path of the roots of the minimiser branch,
+`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of criticality of
+`lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
 the boundary field of a step (Core, `lem:boundary-covariance`(i),
@@ -71,6 +73,8 @@ The guards are split by layer, each file grouping them by the module which decla
   lattice (`def:step-setting`, `def:unit-average`);
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
   (`lem:unit-average-bond`);
+* `Proof/Axioms/CoreUnitFixedPoint.lean`: the fixed point `D̃` of the average on the unit lattice
+  (`lem:unit-average-bond`(iii), (iv));
 * `Proof/Axioms/CoreFluctuation.lean`: the fluctuation field of a step: the setting of the
   coordinates, the linearising transformation and the coordinates of the fluctuation
   (`def:coordinate-setting`, `prop:unit-linearising`, `def:haar-density`,

@@ -13,7 +13,7 @@ of `c` (`IsNearTrivialWith`).  Under this hypothesis the loops of `c` of `V` and
 strictly inside the ball of radius `r_G`, `Q̃ = Q^{pl}(V)` at `c`, and the matrix under the
 logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 `lem:unit-average-bond`(i)).  The other estimates of the lemma are
-`Core/UnitAverageEstimates.lean`.
+`Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean`.
 
 ## Main definitions
 

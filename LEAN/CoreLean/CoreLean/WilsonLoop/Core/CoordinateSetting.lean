@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 import CoreLean.UnitLinearising
 
 /-!
@@ -11,7 +11,8 @@ the solution of `D̃(B) = C̃(B - h D̃(B))` (`eq:unit-linearising`).  This file
 setting in which the Core forms these coordinates (`def:coordinate-setting`), and proves the
 existence, uniqueness and locality of `D̃` and the properties of the linearising transformation
 (`prop:unit-linearising`(ii), (iii)) from the estimates at one bond of
-`Core/UnitAverageEstimates.lean` (`lem:unit-average-bond`).
+`Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean`
+(`lem:unit-average-bond`).
 
 ## Main definitions
 

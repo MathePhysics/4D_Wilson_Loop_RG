@@ -23,8 +23,8 @@ These objects are defined here on the *unit lattice* of a pair of lattices: the 
 background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the operation of
 `sec:r-operation` a part of a layer (`def:coordinate-setting`).  The hypothesis of
 `lem:unit-average-bond` and the bound `1/4` of the matrix under the logarithm are in
-`Core/UnitAverageNearTrivial.lean`, the other estimates of the lemma and the fixed point `D̃` in
-`Core/UnitAverageEstimates.lean`.
+`Core/UnitAverageNearTrivial.lean`, the other estimates of the lemma in
+`Core/UnitAverageEstimates.lean`, and the fixed point `D̃` in `Core/UnitAverageFixedPoint.lean`.
 
 ## Main definitions
 
@@ -55,7 +55,8 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
 * **Forms with values in `M_N(ℂ)`.**  The Core's `B` has values in `𝔤^c`.  The objects here are
   defined on the forms with values in all matrices (`Form1`, upstream's type of the forms of
   `RelativeAverage.Qpl`), a generalisation: the formulas are the same, and the statements of
-  `Core/UnitAverageEstimates.lean` on `𝔤^c` and `𝔤` say that they preserve these spaces.
+  `Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean` on `𝔤^c` and `𝔤` say
+  that they preserve these spaces.
 * **Total definitions.**  `Q̃` is `L⁻¹` times the Fréchet derivative at `0` of each component
   of `F` (zero where it is not differentiable, which does not happen in the Core's setting by
   `lem:unit-average-bond`(i)); `(L q_c)⁻¹` is `Ring.inverse` in the normed ring

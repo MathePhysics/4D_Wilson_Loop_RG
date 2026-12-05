@@ -10,7 +10,8 @@ setting of the coordinates and the linearising transformation (`def:coordinate-s
 `prop:unit-linearising`), the coordinates of the fluctuation (`def:haar-density`,
 `thm:fluctuation-coordinates`), and the gauge fixing in the blocks (`def:gauge-fixing`,
 `lem:gauge-fixing`, the weights of `def:step-weights`).  The results resting on the parts of
-`lem:unit-average-bond` stated with a `sorry` in `Core/UnitAverageEstimates.lean` record `sorryAx`,
+`lem:unit-average-bond` stated with a `sorry` in `Core/UnitAverageEstimates.lean` and
+`Core/UnitAverageFixedPoint.lean` record `sorryAx`,
 and so do the statements of `def:haar-density` and `thm:fluctuation-coordinates`, stated with a
 `sorry`.  The guards are grouped by the module which declares the result; each fails the build if
 the list of axioms of the declaration changes.
