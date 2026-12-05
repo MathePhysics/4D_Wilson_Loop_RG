@@ -775,6 +775,18 @@ info: 'CoreLean.WilsonLoop.Data.background_ofZero' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.background_ofZero
 
+/--
+info: 'CoreLean.WilsonLoop.Data.instBorelSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.instBorelSpace
+
+/--
+info: 'CoreLean.WilsonLoop.Data.continuous_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.continuous_background
+
 /-! ### `Core.VariationalCovariance` -/
 
 /--

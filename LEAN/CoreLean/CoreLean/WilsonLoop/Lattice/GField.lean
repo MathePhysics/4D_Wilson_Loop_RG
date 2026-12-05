@@ -23,7 +23,9 @@ The definitions `GField`, `GField.toConfig` and `GField.hol` are in
 ## Main statements
 
 * `CoreLean.WilsonLoop.GField.ext`: two gauge fields with the same values on the positive bonds
-  are equal.
+  are equal; `CoreLean.WilsonLoop.GField.val_eq_of_forall_pos` is the local form: two fields
+  which agree on the positive bonds with both ends in a set agree on every bond with both ends in
+  it.
 * `CoreLean.WilsonLoop.GField.smul_eq_gauge`, `CoreLean.WilsonLoop.GField.gauge_eq_smul`: the
   action is `GField.gauge`; hence `GField.gauge_one` and `GField.gauge_gauge`.
 * `CoreLean.WilsonLoop.GField.toConfig_smul`: the configuration of `u • V` is the gauge
@@ -94,6 +96,17 @@ theorem val_pos (V : GField G n) (x : Site n) (μ : Fin 4) :
 theorem val_neg (V : GField G n) (x : Site n) (ν : Fin 4) :
     V.val ⟨x, ν, false⟩ = (V ν (x - unit n ν))⁻¹ := by
   ext1; simp [Config.val, GField.toConfig]
+
+/-- Two fields agree on a bond whose ends satisfy `P` if they agree on every positive bond whose
+ends satisfy `P`. -/
+theorem val_eq_of_forall_pos {V V' : GField G n} {P : Site n → Prop} {b : Bond n}
+    (hs : P b.site) (hp : P b.plus) (h : ∀ μ w, P w → P (w + unit n μ) → V μ w = V' μ w) :
+    V.val b = V'.val b := by
+  obtain ⟨x, μ, _ | _⟩ := b
+  · simp only [Bond.plus, Bool.false_eq_true, ↓reduceIte] at hp
+    rw [val_neg, val_neg, h μ _ hp (by simpa using hs)]
+  · simp only [Bond.plus, ↓reduceIte] at hp
+    rw [val_pos, val_pos, h μ x hs hp]
 
 /-- `U(b⁻¹) = U(b)⁻¹`. -/
 theorem val_rev [NeZero n] (V : GField G n) (b : Bond n) : V.val b.rev = (V.val b)⁻¹ := by

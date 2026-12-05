@@ -24,6 +24,8 @@ of the boundary of a strip of at most `3D` plaquettes ([WL] `lem:flat-holonomy`,
 
 ## Main statements
 
+* `CoreLean.LatticePaths.Chain.isPathFromTo_endpt`: a chain of bonds (upstream's
+  `CoreLean.LatticePaths.Chain`, the form of `stair`) is a path from its start to its end.
 * `CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_val_sub_one_le`: [WL] `eq:axial-bond`,
   in the sharper additive form `‖U^γ(b) - 1‖ ≤ 3Dt` for every bond `b` of `B`.
 * `CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_hol_sub_one_le`: for a path `C` of `P`
@@ -62,6 +64,13 @@ variable {N n : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- A chain of bonds is a path from its start to its end. -/
+theorem _root_.CoreLean.LatticePaths.Chain.isPathFromTo_endpt {x : Site n} {γ : List (Bond n)}
+    (h : Chain x γ) : IsPathFromTo x γ (endpt x γ) := by
+  induction γ generalizing x with
+  | nil => rfl
+  | cons b γ ih => exact isPathFromTo_cons.2 ⟨h.1, ih h.2⟩
 
 /-- A box of side `D` in the lattice `Site n`: the sites `o + m` with `0 ≤ m_μ ≤ D`, for a
 corner `o` and `D < n`, so that `m ↦ o + m` embeds the cube `{0, …, D}⁴` in the lattice

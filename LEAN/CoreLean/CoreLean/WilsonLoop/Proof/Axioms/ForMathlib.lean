@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 
 /-!
@@ -275,6 +276,12 @@ info: 'measurable_iff_measurableSet_graph' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms measurable_iff_measurableSet_graph
 
+/--
+info: 'measurable_of_unique_mem_measurableSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms measurable_of_unique_mem_measurableSet
+
 /-! ### `ForMathlib.MeasureTheory.FiberArgmin` -/
 
 /--
@@ -512,6 +519,20 @@ info: 'SetRel.mem_fiberArgmin_iff_isMinOn' depends on axioms: [propext, Quot.sou
 -/
 #guard_msgs in
 #print axioms SetRel.mem_fiberArgmin_iff_isMinOn
+
+/-! ### `ForMathlib.Topology.Polish` -/
+
+/--
+info: 'PolishSpace.of_compactSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms PolishSpace.of_compactSpace
+
+/--
+info: 'Units.instMetrizableSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.instMetrizableSpace
 
 /-! ### `ForMathlib.Topology.SecondCountable` -/
 

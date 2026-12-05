@@ -89,6 +89,12 @@ info: 'CoreLean.WilsonLoop.LatticeBox.axialGauge_smul_hol' depends on axioms: [p
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeBox.axialGauge_smul_hol
 
+/--
+info: 'CoreLean.LatticePaths.Chain.isPathFromTo_endpt' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.Chain.isPathFromTo_endpt
+
 /-! ### `Lattice.ConfigCast` -/
 
 /--
@@ -304,6 +310,12 @@ info: 'CoreLean.WilsonLoop.Ensemble.observable_smul' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Ensemble.observable_smul
+
+/--
+info: 'CoreLean.WilsonLoop.GField.val_eq_of_forall_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.val_eq_of_forall_pos
 
 /-! ### `Lattice.GFieldCast` -/
 

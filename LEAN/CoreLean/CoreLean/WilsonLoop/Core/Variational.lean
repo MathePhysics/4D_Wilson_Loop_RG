@@ -46,7 +46,9 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background`.
+* `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background` (continuous in the data,
+  `CoreLean.WilsonLoop.Data.continuous_background`); the data form a Borel space
+  (`CoreLean.WilsonLoop.Data.instBorelSpace`).
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`);
   `dataPlaqField` is `V_j` on the bonds with an end in `Ω_j` (`dataPlaqField_apply_of_mem`) and
@@ -113,6 +115,14 @@ theorem ofZero_zero (V : GField G (S.cellNum 0)) : ofZero V 0 = V :=
 @[simp]
 theorem ofZero_of_ne_zero (V : GField G (S.cellNum 0)) {j : ℕ} (hj : j ≠ 0) : ofZero V j = 1 :=
   Pi.mulSingle_eq_of_ne hj _
+
+/-- The data form a Borel space: a countable product of second countable Borel spaces. -/
+instance instBorelSpace : BorelSpace (Data G S) :=
+  Pi.borelSpace
+
+/-- The background `V₀` of the data depends continuously on the data. -/
+theorem continuous_background : Continuous (Data.background (G := G) (S := S)) :=
+  (GField.continuous_cast _).comp (continuous_apply 0)
 
 /-- The background of the data of the order `0` is their datum `V`. -/
 @[simp]
