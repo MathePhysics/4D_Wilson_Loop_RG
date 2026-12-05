@@ -31,14 +31,13 @@ and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
 `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
-`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the
-covariance of the boundary field of a step (Core, `lem:boundary-covariance`(i)),
-`CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`.  The results
+`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`.  The results
 guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
 except those which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds
-in terms of `c_π`, and the roots of the minimiser branch with their consequences), whose guards
-record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the declaration
-changes.
+in terms of `c_π`, and the roots of the minimiser branch with their consequences, among them the
+covariance of the boundary field of a step, `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`),
+whose guards record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
+declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 

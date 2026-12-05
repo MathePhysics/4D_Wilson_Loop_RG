@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.Locality
@@ -18,7 +19,9 @@ both halves, for a general sequence of domains:
 * the locality of the data on the plaquettes of the layers (`dataPlaqField`, `def:regular-data`),
   from those of the deviation of a plaquette (`plaqDev_congr`) and of the average `M` of a step
   (`stepAverage_apply_congr`, `lem:average`(ii));
-* the covariance of the mixed data of `def:boundary-field`(i) under `ŵ`, bond by bond.
+* the covariance of the mixed data of `def:boundary-field`(i) under `ŵ`, bond by bond, and the
+  reduction of the covariance of the boundary field `𝐇^{(n)}` (`eq:covariant-boundary-field`) to
+  that of the localised minimiser.
 
 ## Main statements
 
@@ -33,6 +36,10 @@ both halves, for a general sequence of domains:
   `T^{(i)}`, `i ≥ n + 1`.
 * `CoreLean.WilsonLoop.DomainSeq.isAxialGauge_gauge_stepCentre`: `ŵ` preserves the axial gauge of
   the localised sequence.
+* `CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_gauge`: the localised minimiser is covariant
+  for data which agree with a gauge transform where the problem reads them.
+* `CoreLean.WilsonLoop.DomainSeq.localisedField_gauge`, `DomainSeq.covariantBoundaryField_gauge`:
+  the covariance of `V^{(n)}_𝖸` and of `𝐇^{(n)}` follow from that of the localised minimiser.
 
 ## References
 
@@ -239,6 +246,75 @@ theorem isAxialGauge_gauge_stepCentre {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
     rw [stepCentre_of_notMem (mt (hmem _ (by omega)).1 hx),
       stepCentre_of_notMem (mt (hmem _ (by omega)).1 hx),
       Scales.cubeOf_centre_cubeOf _ _ hmn', Scales.cubeOf_centre_cubeOf _ _ (by omega)]
+
+/-! ### The covariance of the boundary field from that of the localised minimiser -/
+
+variable {Y : Finset (Site S.size)}
+
+/-- **The localised minimiser is covariant** (Core, the proof of `lem:boundary-covariance`(i), with
+`lem:problem-covariance` and the uniqueness of `thm:minimiser`(ii)): under the hypotheses of
+`thm:minimiser` on the support `Y` of the localised sequence (those of `eq_axialMinimiser`), if the
+mixed data at the fields `V'_{n+1}`, `V_n` are regular with the constant `a^v_1`, the mixed data at
+`V''_{n+1}`, `V''_n` are regular too and agree where the problem on `Y` reads them
+(`Data.EqOnProblem`) with the transform of the former by a gauge transformation `u` of `T^{(0)}`
+which preserves the axial gauge of the localised sequence, then the localised minimiser at
+`V''_{n+1}`, `V''_n` is the transform by `u` of that at `V'_{n+1}`, `V_n`. -/
+theorem localisedMinimiser_gauge [NeZero N] (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hRM : 2 * S.L ≤ 27 * S.L ^ P.eMc) (hWL : (D.boundarySeq P Y n hn).ContainsLayerBlocks Y)
+    (hW : (D.boundarySeq P Y n hn).ContainsΩOneBonds Y) {B₃ : ℝ}
+    (hM : MinimalOrbit P.hr (D.boundarySeq P Y n hn) Y P.hG P.a₀v P.a₁v B₃) (ha₁ : 0 ≤ P.a₁v)
+    {V' V'' : GField G (S.cellNum (n + 1))} {Vn Vn' : GField G (S.cellNum n)}
+    (hV : IsRegularData P.hr (D.boundarySeq P Y n hn) Y (D.boundaryData P n hn V' Vn) P.a₁v)
+    (u : Site S.size → G.carrier)
+    (hu : ∀ F : GField G S.size, (D.boundarySeq P Y n hn).IsAxialGauge P.𝔱 P.hr F →
+      (D.boundarySeq P Y n hn).IsAxialGauge P.𝔱 P.hr (F.gauge u))
+    (hV'' : IsRegularData P.hr (D.boundarySeq P Y n hn) Y (D.boundaryData P n hn V'' Vn') P.a₁v)
+    (h : (D.boundaryData P n hn V'' Vn').EqOnProblem (D.boundarySeq P Y n hn) Y
+      ((D.boundaryData P n hn V' Vn).gauge u)) :
+    D.localisedMinimiser P Y n hn V'' Vn' = (D.localisedMinimiser P Y n hn V' Vn).gauge u := by
+  rw [localisedMinimiser, localisedMinimiser,
+    axialMinimiser_congr (iff_of_true hV'' ((isRegularData_gauge_iff _ _ _ _ _ _).2 hV)) h]
+  exact axialMinimiser_gauge hGc hconn hRM hWL hW hM ha₁ hV u hu
+
+/-- **The field `V^{(n)}_𝖸 = M^n(U_𝖸)` is covariant when the localised minimiser is** (Core, the
+proof of `lem:boundary-covariance`(i)): if the localised minimiser at the fields `V''_{n+1}`,
+`V''_n` is the transform by a gauge transformation `u` of `T^{(0)}` of that at `V'_{n+1}`, `V_n`,
+and the data `V''₀` of the layer `0` agree with the transform of the data `V'₀` off the bonds of
+`Y` (where the minimiser is continued by them), then `M^n(U_𝖸)` is transformed by `u` at the
+centres of the cells of the scale `n` (`lem:average`(iii), `fieldAverage_gauge`). -/
+theorem localisedField_gauge {V' V'' : GField G (S.cellNum (n + 1))}
+    {Vn Vn' : GField G (S.cellNum n)} (u : Site S.size → G.carrier)
+    (hU : D.localisedMinimiser P Y n hn V'' Vn' = (D.localisedMinimiser P Y n hn V' Vn).gauge u)
+    (hB : ∀ b ∉ bondsIn Y, (D.boundaryData P n hn V'' Vn').background b.1 b.2 =
+      ((D.boundaryData P n hn V' Vn).gauge u).background b.1 b.2) :
+    D.localisedField P Y n hn V'' Vn' =
+      (D.localisedField P Y n hn V' Vn).gauge
+        fun y ↦ u ((S.cells n (Nat.le_of_succ_le hn)).centre y) := by
+  rw [localisedField, localisedField, hU, SupportField.extend_congr_background hB,
+    Data.background_gauge, SupportField.extend_gauge, fieldAverage_gauge]
+
+/-- **`𝐇^{(n)}` is covariant when `V^{(n)}_𝖸` is** (Core, the end of the proof of
+`lem:boundary-covariance`(i)): if the field `V^{(n)}_𝖸(𝐔^w)` is the transform of `V^{(n)}_𝖸(𝐔)`
+by `ŵ = w ∘ c` (`DomainSeq.stepCentre`) at the centres of the cells of the scale `n`, then at every
+bond `b` of `T^{(n)}`, `𝐇^{(n)}(𝐔^w)(b) = Ad_{w(b₋)} 𝐇^{(n)}(𝐔)(b)`.  The transports `τ_x` are
+transformed by `ŵ` on the left and by `w` on the right (`stepTransport_gauge`), `M^n(𝐔)` by `w`
+(`fieldAverage_gauge`), and the algebra is `boundaryValue_gauge`. -/
+theorem covariantBoundaryField_gauge (F : GField G S.size) (w : Site S.size → G.carrier)
+    (h : D.localisedField P Y n hn (fieldAverage S P.hr (n + 1) hn (F.gauge w))
+        (fieldAverage S P.hr n (Nat.le_of_succ_le hn) (F.gauge w)) =
+      (D.localisedField P Y n hn (fieldAverage S P.hr (n + 1) hn F)
+        (fieldAverage S P.hr n (Nat.le_of_succ_le hn) F)).gauge
+          fun y ↦ w (D.stepCentre n hn ((S.cells n (Nat.le_of_succ_le hn)).centre y)))
+    (b : Fin 4 × Site (S.cellNum n)) :
+    D.covariantBoundaryField P Y n hn (F.gauge w) b =
+      Ad (w ((S.cells n (Nat.le_of_succ_le hn)).centre b.2) : (Matrix (Fin N) (Fin N) ℂ)ˣ)
+        (D.covariantBoundaryField P Y n hn F b) := by
+  rw [covariantBoundaryField, covariantBoundaryField, h, fieldAverage_gauge]
+  simp only [stepTransport_gauge (hn := hn) F w b.2,
+    stepTransport_gauge (hn := hn) F w (b.2 + unit _ b.1), GField.gauge, Subgroup.coe_mul,
+    Subgroup.coe_inv]
+  exact boundaryValue_gauge _ _ _ _ _ _ _ _
 
 end DomainSeq
 

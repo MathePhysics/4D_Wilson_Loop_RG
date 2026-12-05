@@ -14,8 +14,9 @@ algebra (`Core/BoundaryField.lean`), the locality and covariance of the mixed da
 (`Core/BoundaryDataCovariance.lean`), the boundary fields of a label and of a formation
 (`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), and their gauge covariance
 (`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`), whose guards record `sorryAx`
-where they rest on a `sorry`.  The guards are grouped by the module which declares the result;
-each fails the build if the list of axioms of the declaration changes.
+where they rest on the minimiser branch (through `eq_axialMinimiser`).  The guards are grouped by
+the module which declares the result; each fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.BoundaryDataCovariance` -/
@@ -47,6 +48,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.background_boundaryData_gauge_apply' depend
 #print axioms CoreLean.WilsonLoop.DomainSeq.background_boundaryData_gauge_apply
 
 /--
+info: 'CoreLean.WilsonLoop.DomainSeq.localisedField_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.localisedField_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_gauge
+
+/--
 info: 'CoreLean.WilsonLoop.dataPlaqField_succ_apply_congr_of_notMem' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -75,6 +88,15 @@ info: 'CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_notMem_bondsMee
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_notMem_bondsMeeting
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.localisedMinimiser_gauge
 
 /-! ### `Core.BoundaryField` -/
 
@@ -217,6 +239,27 @@ info: 'CoreLean.WilsonLoop.Label.background_boundaryData_gauge_of_notMem' depend
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.background_boundaryData_gauge_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.eqOnProblem_boundaryData_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.eqOnProblem_boundaryData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.localisedMinimiser_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.localisedMinimiser_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.covariantBoundaryField_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.covariantBoundaryField_gauge
 
 /--
 info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
