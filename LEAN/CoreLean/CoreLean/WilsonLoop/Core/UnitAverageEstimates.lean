@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.UnitAverage
+import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.UnitAverageBond
@@ -30,14 +30,23 @@ objects themselves are in `Core/UnitAverage.lean`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius`: `12 L³ C_ul a_7 = L⁻³`.
-* `lem:unit-average-bond`, sorried: (i) `norm_blockAverage_mul_inv_sub_one_le`,
-  `norm_unitAvgLog_apply_le_one`, `differentiableOn_unitAvgLog_apply`,
-  `differentiableOn_unitAvgLog_apply_gauge`, `exists_unitQc_eq`, `norm_unitQ_apply_le`;
-  (ii) `norm_unitC2_apply_le`; (iii) `differentiableOn_unitD_apply`,
+* `CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt_moveC`, `IsNearTrivialWith.avgLoopsLtAt`:
+  under the hypothesis of the lemma, the loops of `c` of `V` and of `e^{iB}V` (`‖B‖_c < r_0`)
+  lie strictly inside the ball of radius `r_G` (an open subset of `𝒪_c`,
+  `Core/UnitAverageLoops.lean`); `isNearTrivialWith_gauge_moveC_one`.
+* `CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq_Qpl`,
+  `IsNearTrivialWith.unitQc_apply_eq_Qpl`: under the hypothesis of the lemma, `Q̃ = Q^{pl}(V)`
+  at `c` (`def:unit-average`(i)), with upstream's `RelativeAverage.Qpl`.
+* `lem:unit-average-bond`, sorried: (i) `norm_blockAverage_mul_inv_sub_one_le` (the bound `1/4`),
+  `exists_unitQc_eq`; (ii) `norm_unitC2_apply_le`; (iii) `differentiableOn_unitD_apply`,
   `differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
   `unitC_apply_mem_lie`, `mem_lie_of_unitFixedPoint`; on `𝔤^c`, `unitQc_mapsTo_lieC`,
   `unitC_apply_mem_lieC`, `mem_lieC_of_unitFixedPoint`.
-* Proved from these leaves and upstream's abstract lemmas: (i) `exists_inverse_unitQc`,
+* Proved from these leaves and upstream's lemmas: (i) `norm_unitAvgLog_apply_le_half`,
+  `norm_unitAvgLog_apply_le_one` (`RegularAverages.norm_LogM_le`),
+  `differentiableOn_unitAvgLog_apply`, `differentiableOn_unitAvgLog_apply_gauge` (upstream's
+  holomorphy of `avgM`, through `Core/UnitAverageBridge.lean`), `norm_unitQ_apply_le`
+  (`CauchyBanach.norm_fderiv_le`), `exists_inverse_unitQc`,
   `isUnit_unitQc`, `norm_inverse_unitQc_le` (`UnitAverageQ.q_inverse_bound`),
   `exists_unitQc_eq_of_lieC` (`E_c` is a map of `𝔤^c`); (ii) `norm_unitC_apply_le_of_lt`,
   `norm_unitC_apply_le` (`UnitRemainder.remainder_square`), `norm_unitC_apply_sub_le`
@@ -59,6 +68,14 @@ objects themselves are in `Core/UnitAverage.lean`.
   `eq:unit-remainder` now ask for a complex differentiable one, which is what (i) gives
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.
+* **The loops.**  The Core bounds the loops of `e^{iB}V` through the product formula of
+  `lem:product` and `‖Ψ(B, A)‖_c ≤ 3 r_0`; here the loops, closed at `c_-` where `u = 1`, are
+  those of `e^{iB^u} e^{iA}`, and the product of the two exponentials on each bond gives the
+  bound `e^{6L(‖B‖_c + ‖A‖_c)} - 1 < r_G` directly
+  (`exp_six_mul_sub_one_lt_of_lt_unitRadius`).  Upstream's `avgM` is holomorphic where the loops
+  lie within `1` of `1`, so that `lem:average-domain`(ii) is not needed.  The bound `1/4` of the
+  matrix under the logarithm (`β_c`, the straight transport, the covariance) is the remaining
+  leaf of the first statement of (i).
 * `r_M = r_G/(16L)` is the number of `lem:average-domain` as its proof fixes it.
 * `‖Y‖_c` is the largest norm, for the operator norm of `M_N(ℂ)`, of the values of `Y` on the
   positive bonds with both ends in `B^1(c_-) ∪ B^1(c_+)`.
@@ -236,6 +253,103 @@ theorem IsNearTrivialWith.apply_unitCentralBond_mem {G : GaugeGroup N} {c : Fin 
     (hL : Odd L) (hm : 2 ≤ m) : u (unitCentralBond L c).2 ∈ G.carrier :=
   h.mem _ (blockPair_unitCentralBond hL hm c)
 
+/-! ### The loops of the bond, and `Q̃ = Q^{pl}` -/
+
+/-- `r_0 ≤ r_M/4 = r_G/(64 L)`. -/
+theorem unitRadius_le (hL : 0 < L) : unitRadius r L ≤ r / (64 * L) := by
+  have : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  refine (min_le_right _ _).trans_eq ?_
+  unfold avgHoloRadius
+  field_simp
+  ring
+
+/-- `r_0²/(32 L³) ≤ r_0`: the forms `A` of the hypothesis of `lem:unit-average-bond` are smaller
+than `r_0`. -/
+theorem unitNearRadius_le_unitRadius (hr : 0 < r) (hL : 0 < L) :
+    unitNearRadius r L ≤ unitRadius r L := by
+  have h0 := unitRadius_pos hr hL
+  have h1 := unitRadius_le_one (r := r) hL
+  have hL3 : (1 : ℝ) ≤ 32 * L ^ 3 := by
+    have : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+    nlinarith [pow_le_pow_left₀ zero_le_one this 3]
+  unfold unitNearRadius
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith
+
+/-- **The constant of the loops is below `r_G`** (Core, the proof of `lem:unit-average-bond`): for
+`b < r_0` and `a ≤ r_0`, `e^{6L(b + a)} - 1 < r_G`; indeed `6L(b + a) < 12 L r_0 ≤ 3 r_G/16`. -/
+theorem exp_six_mul_sub_one_lt_of_lt_unitRadius (hr : 0 < r) (hr₁ : r < 1) (hL : 0 < L) {a b : ℝ}
+    (ha : a ≤ unitRadius r L) (hb : b < unitRadius r L) : Real.exp (6 * L * (b + a)) - 1 < r := by
+  have hL' : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  have hle := unitRadius_le (r := r) hL
+  have hs : 6 * L * (b + a) < 3 * r / 16 := by
+    have h12 : 6 * L * (b + a) < 12 * L * unitRadius r L := by nlinarith
+    have : 12 * L * (r / (64 * L)) = 3 * r / 16 := by field_simp; ring
+    nlinarith
+  have ht0 : 0 < 3 * r / 16 := by positivity
+  have ht1 : 3 * r / 16 < 1 := by linarith
+  have hexp := Real.exp_bound_div_one_sub_of_interval' ht0 ht1
+  have hfrac : 1 / (1 - 3 * r / 16) - 1 < r := by
+    rw [div_sub_one (by linarith), div_lt_iff₀ (by linarith)]
+    nlinarith
+  linarith [Real.exp_lt_exp.2 hs]
+
+/-- **Under the hypothesis of `lem:unit-average-bond`, the loops of `e^{iB}V` lie strictly inside
+the ball of radius `r_G`** for `‖B‖_c < r_0` (an open subset of `𝒪_c`): they lie within
+`e^{6L(‖B‖_c + ‖A‖_c)} - 1 < r_G` of `1` (`norm_hol_lpathZ_moveC_sub_one_le`). -/
+theorem IsNearTrivialWith.avgLoopsLtAt_moveC {G : GaugeGroup N} {c : Fin 4 × Site m} {ρ : ℝ}
+    {u : Site (L * m) → GLN} {A : Form1 N (L * m)} (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L)
+    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+    (moveC V B).AvgLoopsLtAt r L c.1 c.2 :=
+  avgLoopsLtAt_moveC_of_lt hL hm h.mem h.apply_minus h.gauge_eq
+    (exp_six_mul_sub_one_lt_of_lt_unitRadius hr.pos hr.lt_one hL.pos (h.blockNorm_le.trans hρ) hB)
+
+/-- Under the hypothesis of `lem:unit-average-bond`, the loops of `V` lie strictly inside the ball
+of radius `r_G`. -/
+theorem IsNearTrivialWith.avgLoopsLtAt {G : GaugeGroup N} {c : Fin 4 × Site m} {ρ : ℝ}
+    {u : Site (L * m) → GLN} {A : Form1 N (L * m)} (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L) :
+    V.AvgLoopsLtAt r L c.1 c.2 := by
+  have h0 := h.avgLoopsLtAt_moveC hr hL hm hρ (B := 0)
+    (by simpa [blockNorm_zero] using unitRadius_pos hr.pos hL.pos)
+  rwa [AverageHolo.moveC_zero] at h0
+
+/-- **`Q̃ = Q^{pl}(V)` under the hypothesis of `lem:unit-average-bond`** (Core,
+`def:unit-average`(i)): `(Q̃ B)(c)` is upstream's `Q^{pl}(V) B` at the image `L y` of the first
+end of `c`, for odd `L`, `m ≥ 2` and every form `B` (`unitQ_apply_eq_Qpl`). -/
+theorem IsNearTrivialWith.unitQ_apply_eq_Qpl {G : GaugeGroup N} {c : Fin 4 × Site m}
+    {u : Site (L * m) → GLN} {A : Form1 N (L * m)}
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (B : Form1 N (L * m)) :
+    unitQ r L V B c.1 c.2 = RelativeAverage.Qpl V (scaleSite L c.2) c.1 (L / 2) B :=
+  WilsonLoop.unitQ_apply_eq_Qpl hL
+    (h.avgLoopsLtAt hr hL hm (unitNearRadius_le_unitRadius hr.pos hL.pos)) B
+
+/-- **`q_c` through `Q^{pl}` under the hypothesis of `lem:unit-average-bond`**:
+`q_c Z = Q^{pl}(V)(δ_{b_0(c)} Z)` at the image `L y` of the first end of `c`
+(`unitQc_apply_eq_Qpl`). -/
+theorem IsNearTrivialWith.unitQc_apply_eq_Qpl {G : GaugeGroup N} {c : Fin 4 × Site m}
+    {u : Site (L * m) → GLN} {A : Form1 N (L * m)}
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (Z : Mat) :
+    unitQc r L V c Z =
+      RelativeAverage.Qpl V (scaleSite L c.2) c.1 (L / 2) (Form1.single (unitCentralBond L c) Z) :=
+  WilsonLoop.unitQc_apply_eq_Qpl hL
+    (h.avgLoopsLtAt hr hL hm (unitNearRadius_le_unitRadius hr.pos hL.pos)) Z
+
+/-- **`V = (e^{iA})^{u⁻¹}` satisfies the hypothesis of `lem:unit-average-bond`** with `u` and `A`,
+for `u` with values in `G` on the two blocks of `c`, `u(c_-) = 1` and `‖A‖_c ≤ ρ`. -/
+theorem isNearTrivialWith_gauge_moveC_one {G : GaugeGroup N} {c : Fin 4 × Site m} {ρ : ℝ}
+    {u : Site (L * m) → GLN} {A : Form1 N (L * m)}
+    (hu : ∀ w, blockPair L c.1 c.2 w → u w ∈ G.carrier) (hu₁ : u (scaleSite L c.2) = 1)
+    (hA : blockNorm L c A ≤ ρ) :
+    IsNearTrivialWith L G ((moveC (1 : Config N (L * m)) A).gauge fun w ↦ (u w)⁻¹) c ρ u A where
+  mem := hu
+  apply_minus := hu₁
+  blockNorm_le := hA
+  gauge_eq σ w _ _ := by simp [Config.gauge, moveC, mul_assoc]
+
 /-! ### The fixed point `D̃` -/
 
 variable (r L V)
@@ -295,39 +409,64 @@ theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L)
       1‖ ≤ 1 / 4 := by
   sorry
 
+/-- **`lem:unit-average-bond`(i), a bound stronger than the source's `1`**: for `‖B‖_c < r_0`
+the left side of `eq:unit-average` has a norm of at most `1/2`, by the bound `1/4` of the matrix
+under the logarithm and `‖log W‖ ≤ 2‖W - 1‖` (upstream's `RegularAverages.norm_LogM_le`).  The
+constant `1/2` is that of this proof; the Core's proof gives `-log(3/4)`. -/
+theorem norm_unitAvgLog_apply_le_half (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+    ‖unitAvgLog r L V B c.1 c.2‖ ≤ 1 / 2 := by
+  have h4 := norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB
+  have hI : ‖(1 / Complex.I : ℂ)‖ = 1 := by simp
+  rw [unitAvgLog, norm_smul, hI, one_mul]
+  exact (RegularAverages.norm_LogM_le (h4.trans (by norm_num))).trans (by linarith)
+
 /-- **`lem:unit-average-bond`(i), the bound**: for `‖B‖_c < r_0` the left side of
-`eq:unit-average` has a norm of at most `1`. -/
+`eq:unit-average` has a norm of at most `1` (`norm_unitAvgLog_apply_le_half`). -/
 theorem norm_unitAvgLog_apply_le_one (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
-    ‖unitAvgLog r L V B c.1 c.2‖ ≤ 1 := by
-  sorry
+    ‖unitAvgLog r L V B c.1 c.2‖ ≤ 1 :=
+  (norm_unitAvgLog_apply_le_half hr hL hm h hB).trans (by norm_num)
 
 /-- **`lem:unit-average-bond`(i), holomorphy in `B`**: the left side of `eq:unit-average` at `c`
-is holomorphic on `‖B‖_c < r_0`.  Where the loops of `c` lie inside the ball of radius `r_G`, the
-left side of `eq:unit-average` is the function `(1/i) Log(M(e^{iB}V)(c) M(V)(c)⁻¹)` of upstream's
-`CoreLean.RelativeAverage.Qpl`, formed with the average `avgM` (`avgLogU`, without the branch of
-`def:average`); the bridge, through which upstream's holomorphy of `avgM` would give this, is
-pending.  (Upstream's `CoreLean.RelativeAverage.relLog` is the logarithm of the relative average,
-with the site factors of `def:relative-average`: a different function.) -/
+is holomorphic on `‖B‖_c < r_0`.  There the loops of `e^{iB}V` lie strictly inside the ball of
+radius `r_G` (`IsNearTrivialWith.avgLoopsLtAt_moveC`), where the block average is upstream's
+holomorphic `avgM` (`differentiableOn_unitAvgLog_apply_of_forall`, `Core/UnitAverageBridge.lean`),
+and the matrix under the logarithm lies within `1/4` of `1`. -/
 theorem differentiableOn_unitAvgLog_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2)
       {B | blockNorm L c B < unitRadius r L} := by
-  sorry
+  have hρ := unitNearRadius_le_unitRadius hr.pos hL.pos
+  exact differentiableOn_unitAvgLog_apply_of_forall hL hr.lt_one.le
+    (h.avgLoopsLtAt hr hL hm hρ) fun B hB ↦ ⟨h.avgLoopsLtAt_moveC hr hL hm hρ hB,
+      (norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB).trans_lt (by norm_num)⟩
 
 /-- **`lem:unit-average-bond`(i), holomorphy in `A` at a fixed `u`**: with
 `V = (e^{iA})^{u⁻¹}`, the left side of `eq:unit-average` at `c` is holomorphic in `A` on
-`‖A‖_c < r_0²/(32 L³)` (`unitNearRadius`), for `‖B‖_c < r_0`.  As for
-`differentiableOn_unitAvgLog_apply`, the bridge to the function of upstream's
-`CoreLean.RelativeAverage.Qpl` is pending. -/
+`‖A‖_c < r_0²/(32 L³)` (`unitNearRadius`), for `‖B‖_c < r_0`: at each such `A` the hypothesis of
+the lemma holds (`isNearTrivialWith_gauge_moveC_one`), and the values of `(e^{iA})^{u⁻¹}` are
+holomorphic in `A` (`differentiableAt_unitAvgLog_apply_comp`). -/
 theorem differentiableOn_unitAvgLog_apply_gauge (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (hu : ∀ w, blockPair L c.1 c.2 w → u w ∈ G.carrier) (hu₁ : u (scaleSite L c.2) = 1)
     {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
     DifferentiableOn ℂ
       (fun A ↦ unitAvgLog r L ((moveC (1 : Config N (L * m)) A).gauge fun w ↦ (u w)⁻¹) B c.1 c.2)
       {A | blockNorm L c A < unitNearRadius r L} := by
-  sorry
+  intro A₀ hA₀
+  have hρ := unitNearRadius_le_unitRadius hr.pos hL.pos
+  have h := isNearTrivialWith_gauge_moveC_one (G := G) hu hu₁ (le_of_lt hA₀)
+  have hV : ∀ σ w, DifferentiableAt ℂ (fun A ↦
+      ((((moveC (1 : Config N (L * m)) A).gauge fun w ↦ (u w)⁻¹) σ w : GLN) : Mat)) A₀ :=
+    fun σ w ↦ Config.differentiableAt_gauge_apply
+      (AverageHolo.differentiableAt_moveC_apply (fun _ _ ↦ differentiableAt_const _)
+        differentiableAt_id) _ σ w
+  exact (differentiableAt_unitAvgLog_apply_comp (B := fun _ ↦ B) hL hr.lt_one.le hV
+    (differentiableAt_const _) (h.avgLoopsLtAt hr hL hm hρ) (h.avgLoopsLtAt_moveC hr hL hm hρ hB)
+    ((norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB).trans_lt
+      (by norm_num))).differentiableWithinAt
 
 /-- **`lem:unit-average-bond`(i), the form of `q_c`**: `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`, with the
 first end `z_c` of the central bond and a linear map `E_c` of norm at most `1/4`; on `𝔤^c`,
@@ -396,12 +535,25 @@ theorem norm_single_inverse_unitQc_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 
   exact (ContinuousLinearMap.le_opNorm _ z).trans
     (mul_le_mul_of_nonneg_right (norm_inverse_unitQc_le hr hL hm h) (norm_nonneg _))
 
-/-- **`lem:unit-average-bond`(i): `‖L (Q̃ B)(c)‖ ≤ ‖B‖_c / r_0`.** -/
+/-- **`lem:unit-average-bond`(i): `‖L (Q̃ B)(c)‖ ≤ ‖B‖_c / r_0`**: Cauchy's estimate at `0` for
+`F(·)(c)`, holomorphic and bounded by `1/2` on the ball of radius `r_0`
+(upstream's `CauchyBanach.norm_fderiv_le`), applied to `1_{B^1(c)} B`, whose norm is `‖B‖_c`. -/
 theorem norm_unitQ_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (B : Form1 N (L * m)) :
     ‖(L : ℂ) • unitQ r L V B c.1 c.2‖ ≤ blockNorm L c B / unitRadius r L := by
-  sorry
+  have h0 := unitRadius_pos hr.pos hL.pos
+  have hL' : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
+  have hD := CauchyBanach.norm_fderiv_le (M := 1 / 2) h0
+    ((differentiableOn_unitAvgLog_apply hr hL hm h).mono fun _ ↦ blockNorm_lt_of_mem_ball)
+    (fun _ hX ↦ norm_unitAvgLog_apply_le_half hr hL hm h (blockNorm_lt_of_mem_ball hX))
+    (X := 0) (by rw [norm_zero]; positivity)
+  rw [← unitQ_restrictOn hL hm B, unitQ_apply, smul_smul, mul_inv_cancel₀ hL', one_smul,
+    blockNorm_eq_norm_restrictOn]
+  refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+  rw [div_eq_inv_mul]
+  refine mul_le_mul_of_nonneg_right (hD.trans_eq ?_) (norm_nonneg _)
+  field_simp
 
 /-! #### `eq:unit-remainder`, from upstream's `CoreLean.UnitRemainder`
 

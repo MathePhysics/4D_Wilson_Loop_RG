@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+import CoreLean.WilsonLoop.Core.UnitAverageLoops
 
 /-!
 # Axiom guards: CoreStep
@@ -11,11 +12,12 @@ The guards of the setting of a step of the Core (`Continuum Limit Drafts/BALABAN
 `def:step-setting`): the central bonds and the bonds `𝖻^*(𝒪)` (`Core/StepSetting.lean`), and the
 average on the unit lattice `Q̃`, `C̃`, `q_c`, `h`, `C` with their algebraic identities
 (`Core/UnitAverage.lean`), the block average as upstream's `avgM` and `Q̃ = Q^{pl}(V)`
-(`Core/UnitAverageBridge.lean`), the fixed point `D̃` and the parts of `lem:unit-average-bond`,
-stated with a `sorry`, whose guards record `sorryAx` (directly or through the results they are
-proved from) (`Core/UnitAverageEstimates.lean`), and the field `V^{(n)}` about which a step expands
-(`Core/StepBackground.lean`).  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+(`Core/UnitAverageBridge.lean`), the loops of a bond of a field near a gauge transform of the
+trivial field (`Core/UnitAverageLoops.lean`), the fixed point `D̃` and the parts of
+`lem:unit-average-bond`, stated with a `sorry`, whose guards record `sorryAx` (directly or through
+the results they are proved from) (`Core/UnitAverageEstimates.lean`), and the field `V^{(n)}` about
+which a step expands (`Core/StepBackground.lean`).  The guards are grouped by the module which
+declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.StepBackground` -/
@@ -745,3 +747,89 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.apply_unitCentralBond_mem' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.apply_unitCentralBond_mem
+
+/--
+info: 'CoreLean.WilsonLoop.unitRadius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRadius_le
+
+/--
+info: 'CoreLean.WilsonLoop.unitNearRadius_le_unitRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitNearRadius_le_unitRadius
+
+/--
+info: 'CoreLean.WilsonLoop.exp_six_mul_sub_one_lt_of_lt_unitRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exp_six_mul_sub_one_lt_of_lt_unitRadius
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt_moveC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt_moveC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq_Qpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq_Qpl
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_apply_eq_Qpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_apply_eq_Qpl
+
+/--
+info: 'CoreLean.WilsonLoop.isNearTrivialWith_gauge_moveC_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isNearTrivialWith_gauge_moveC_one
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half
+
+/-! ### `Core.UnitAverageLoops` -/
+
+/--
+info: 'CoreLean.WilsonLoop.norm_expU_mul_expU_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_expU_mul_expU_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.length_lpathZ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.length_lpathZ_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_moveC_gauge_apply_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_moveC_gauge_apply_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_hol_lpathZ_moveC_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_hol_lpathZ_moveC_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.avgLoopsLtAt_moveC_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.avgLoopsLtAt_moveC_of_lt
