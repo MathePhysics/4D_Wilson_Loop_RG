@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
+import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 
@@ -8,11 +9,11 @@ import CoreLean.WilsonLoop.Core.LocalisedSequence
 The guards of the boundary fields of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:boundary-field`): the localised sequences (`def:localised-sequence`,
 `Core/LocalisedSequence.lean`), the boundary field `𝐇^{(n)}(𝐔)` of a step and its covariance
-algebra (`Core/BoundaryField.lean`), and the boundary fields of a label and of a formation
-(`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), where two statements
-(`lem:boundary-covariance`(i)) are stated with a `sorry` and their guards record `sorryAx`.  The
-guards are grouped by the module which declares the result; each fails the build if the list of
-axioms of the declaration changes.
+algebra (`Core/BoundaryField.lean`), the boundary fields of a label and of a formation
+(`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), and their gauge covariance
+(`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`), where two statements are
+stated with a `sorry` and their guards record `sorryAx`.  The guards are grouped by the module
+which declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.BoundaryField` -/
@@ -117,6 +118,23 @@ info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem
 
+/-! ### `Core.LabelBoundaryCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.stepBoundaryField_gauge
+
 /-! ### `Core.LabelBoundaryField` -/
 
 /--
@@ -190,21 +208,6 @@ info: 'CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq
-
-/--
-info: 'CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge
-
-/--
-info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Label.stepBoundaryField_gauge
 
 /--
 info: 'CoreLean.WilsonLoop.Label.Formation.boundaryBonds_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
