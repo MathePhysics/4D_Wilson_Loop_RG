@@ -24,6 +24,9 @@ derivatives of positive order vanish on the diagonal.
 * `AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line`: the Cauchy estimate along a line.
 * `AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball`: the Cauchy estimate on a ball,
   `‖D^k g(x)(v, …, v)‖ ≤ k! M ‖v‖^k / R^k` if `‖g‖ ≤ M` on `ball x R`.
+* `AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line`: if `‖g (x + t • v)‖ ≤ K ‖t‖^(k+1)` for
+  small `t`, then `D^k g(x)(v, …, v) = 0`; the Taylor coefficients of a map which vanishes to the
+  order `k + 1` along a line vanish up to the order `k`.
 
 ## Implementation notes
 
@@ -127,5 +130,34 @@ theorem AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball {x : E} {R M : ℝ}
     simpa [norm_smul] using ht
   exact hg.norm_iteratedFDeriv_apply_le_of_line (norm_nonneg v) hR hline
     (fun t ht ↦ hM _ (hline t ht)) k
+
+/-- **A map vanishing to the order `k + 1` along a line has no Taylor coefficient of order `k`
+there**: for `g` analytic on `s`, if `x + t • v ∈ s` and `‖g (x + t • v)‖ ≤ K ‖t‖^(k+1)` for
+`‖t‖ < δ`, then `D^k g(x)(v, …, v) = 0`.  The Cauchy estimate on the circle of radius `ρ < δ`
+(`AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_line`) bounds it by `k! K ρ`, for every such `ρ`. -/
+theorem AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line {s : Set E} (hg : AnalyticOnNhd ℂ g s)
+    {x v : E} {k : ℕ} {K δ : ℝ} (hδ : 0 < δ) (hline : ∀ t : ℂ, ‖t‖ < δ → x + t • v ∈ s)
+    (hK : ∀ t : ℂ, ‖t‖ < δ → ‖g (x + t • v)‖ ≤ K * ‖t‖ ^ (k + 1)) :
+    iteratedFDeriv ℂ k g x (fun _ ↦ v) = 0 := by
+  have hK0 : 0 ≤ K := by
+    have ht : ‖((δ / 2 : ℝ) : ℂ)‖ < δ := by
+      rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      linarith
+    exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hK _ ht)) (pow_pos (by
+      rw [Complex.norm_real, Real.norm_of_nonneg (by positivity)]; positivity) _)
+  have hle : ∀ ρ ∈ Ioo 0 δ, ‖iteratedFDeriv ℂ k g x fun _ ↦ v‖ ≤ k.factorial * K * ρ := by
+    rintro ρ ⟨hρ, hρδ⟩
+    have hlt : ∀ t : ℂ, ‖t‖ * 1 < ρ → ‖t‖ < δ := fun t ht ↦ by linarith
+    have h := hg.norm_iteratedFDeriv_apply_le_of_line (M := K * ρ ^ (k + 1)) zero_le_one hρ
+      (fun t ht ↦ hline t (hlt t ht)) (fun t ht ↦ (hK t (hlt t ht)).trans <| by
+        gcongr
+        linarith) k
+    refine h.trans_eq ?_
+    field_simp
+    ring
+  have hcont : Tendsto (fun ρ : ℝ ↦ k.factorial * K * ρ) (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds ?_
+    simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).const_mul ((k.factorial : ℝ) * K)
+  exact norm_le_zero_iff.1 (ge_of_tendsto hcont (eventually_of_mem (Ioo_mem_nhdsGT hδ) hle))
 
 end Cauchy

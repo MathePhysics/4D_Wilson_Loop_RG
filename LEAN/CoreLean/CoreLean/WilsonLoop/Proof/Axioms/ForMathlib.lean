@@ -2,6 +2,8 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.FixedPoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
@@ -144,6 +146,58 @@ info: 'absDiff_of_ge' depends on axioms: [propext]
 #guard_msgs in
 #print axioms absDiff_of_ge
 
+/-! ### `ForMathlib.Analysis.Analytic.Constructions` -/
+
+/--
+info: 'AnalyticAt.clm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.clm_apply
+
+/--
+info: 'AnalyticAt.clm_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.clm_comp
+
+/-! ### `ForMathlib.Analysis.Analytic.FixedPoint` -/
+
+/--
+info: 'continuousAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousAt_of_isFixedPt_of_lipschitzOnWith
+
+/--
+info: 'AnalyticAt.analyticAt_fderiv_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.analyticAt_fderiv_right
+
+/--
+info: 'ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one
+
+/--
+info: 'analyticAt_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms analyticAt_of_isFixedPt
+
+/--
+info: 'analyticAt_of_isFixedPt_of_norm_fderiv_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms analyticAt_of_isFixedPt_of_norm_fderiv_lt_one
+
+/--
+info: 'analyticOnNhd_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms analyticOnNhd_of_isFixedPt_of_lipschitzOnWith
+
 /-! ### `ForMathlib.Analysis.CStarAlgebra.Exponential` -/
 
 /--
@@ -189,6 +243,12 @@ info: 'AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball
+
+/--
+info: 'AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.iteratedFDeriv_apply_eq_zero_of_line
 
 /-! ### `ForMathlib.Analysis.Complex.LocallyUniformLimit` -/
 
