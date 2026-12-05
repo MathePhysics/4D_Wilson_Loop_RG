@@ -80,6 +80,12 @@ theorem cast_eq_natCast_val [NeZero n] (h : n = n') (x : Site n) :
   funext σ
   simp only [cast_rfl, ZMod.natCast_zmod_val]
 
+/-- A site given by natural coordinates is transported to the site with the same coordinates. -/
+theorem cast_natCast (h : n = n') (t : Fin 4 → ℕ) :
+    Site.cast h (fun σ ↦ (t σ : ZMod n)) = fun σ ↦ (t σ : ZMod n') := by
+  subst h
+  rfl
+
 /-- The transport of sites does not change the representatives `val` of the coordinates. -/
 @[simp]
 theorem val_cast_apply (h : n = n') (x : Site n) (σ : Fin 4) : (x.cast h σ).val = (x σ).val := by

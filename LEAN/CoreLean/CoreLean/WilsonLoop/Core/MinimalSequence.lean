@@ -89,7 +89,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   with `R₂ M₁ ≥ 2` contain the blocks of the bonds of the layers they read (the remark after
   `def:support`, l.7002).
 * `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
-  per side.
+  per side; `two_mul_L_le_cellNum`, `three_le_cellNum`: those with `j < m_𝕋 + k` have at least
+  `2L ≥ 6`.
 * `CoreLean.WilsonLoop.Scales.two_mul_L_add_two_le`: the lattices `T^{(i)}`, `i ≤ k`, have at
   least two points per side.
 * `CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow`, `CoreLean.WilsonLoop.Scales.two_mul_L_le_sq`:
@@ -154,6 +155,16 @@ instance (j : ℕ) : NeZero (S.cellNum j) := ⟨by unfold cellNum; have := S.L_p
 /-- Every lattice `T^{(j)}` has at least two points per side. -/
 theorem two_le_cellNum (j : ℕ) : 2 ≤ S.cellNum j :=
   Nat.le_mul_of_pos_right 2 (Nat.pow_pos S.L_pos)
+
+/-- The lattices `T^{(j)}`, `j < m_𝕋 + k`, have at least `2L` points per side. -/
+theorem two_mul_L_le_cellNum {j : ℕ} (hj : j < S.mT + S.k) : 2 * S.L ≤ S.cellNum j :=
+  Nat.mul_le_mul_left 2 (Nat.le_self_pow (by omega) _)
+
+/-- The lattices `T^{(j)}`, `j < m_𝕋 + k`, have at least `2L ≥ 6` points per side. -/
+theorem three_le_cellNum {j : ℕ} (hj : j < S.mT + S.k) : 3 ≤ S.cellNum j := by
+  have := S.two_mul_L_le_cellNum hj
+  have := S.three_le_L
+  omega
 
 @[simp]
 theorem cells_num (j : ℕ) (hj : j ≤ S.k) : (S.cells j hj).num = S.cellNum j := rfl

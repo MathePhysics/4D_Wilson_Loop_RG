@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.Label
-import CoreLean.WilsonLoop.Core.MinimalSequence
+import CoreLean.WilsonLoop.Core.StepSetting
 
 /-!
 # The sets of a label which its boundary terms read
@@ -24,9 +24,8 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
 * `CoreLean.WilsonLoop.CubeGrid.meeting`: the cubes of a grid which share a site with a set.
 * `CoreLean.WilsonLoop.CubeGrid.IsLexFirst`: the first cube of a set in the lexicographic order of
   the coordinates of the centres; `CubeSystem.IsMarkedCube`: the marked cube of a relic region.
-* `CoreLean.WilsonLoop.Scales.centralBond`, `Scales.starBonds`: the central bonds `b_0(c)` and
-  the bonds `𝖻^*(Ω)` of a step (`def:step-setting`(ii)); `Label.boundaryBonds`: the bonds `𝖲_i`
-  of `def:boundary-field`(ii), the bonds of `𝖻^*(Ω_i)` with an end in `S_i^{∼2}`.
+* `CoreLean.WilsonLoop.Label.boundaryBonds`: the bonds `𝖲_i` of `def:boundary-field`(ii), the
+  bonds of `𝖻^*(Ω_i)` (`Scales.starBonds`, `Core/StepSetting.lean`) with an end in `S_i^{∼2}`.
 * `CoreLean.WilsonLoop.CubeSystem.relicPlus`: the set `X^+ = X^{∼2}` (operation of `𝗋_m`) of a
   relic region `(X, m)`; `CubeSystem.relicCubes`: the set `X̂^+_{r,j}` of the cubes of `π_j` which
   meet the interior of `X^+`; `CubeSystem.relicAnchors`: the anchors of the region, the points of
@@ -132,42 +131,6 @@ theorem IsLexFirst.unique {A : Finset g.Idx} {c c' : g.Idx} (h : g.IsLexFirst A 
   g.centre_injective (Site.lexKey_injective (le_antisymm (h.2 c' h'.1) (h'.2 c h.1)))
 
 end CubeGrid
-
-/-! ### The bonds `𝖻^*(Ω)` of a step -/
-
-namespace Scales
-
-variable (S : Scales)
-
-/-- The record `(μ, x)` of a positive bond `(μ, y)` of `T^{(j)}`, from `y` to `y + e_μ`: its
-direction and the fine site `x` of its first end, the centre of the cell of `y`.  The fields of
-the scale `j + 1` (`ScaleForms`) are recorded at these pairs. -/
-def fineBond (j : ℕ) (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j)) : Fin 4 × Site S.size :=
-  (b.1, (S.cells j hj).centre b.2)
-
-theorem fineBond_injective (j : ℕ) (hj : j ≤ S.k) : Function.Injective (S.fineBond j hj) :=
-  fun _ _ h ↦ by
-    simp only [fineBond, Prod.mk.injEq] at h
-    exact Prod.ext h.1 ((S.cells j hj).centre_injective h.2)
-
-/-- **The central bond `b_0(c)`** of a positive bond `c = (μ, y)` of `T^{(j)}`, `j ≥ 1` (Core,
-`def:step-setting`(ii), `def:block-paths`(ii)): the bond of the straight path `[c]` of `L` bonds
-of `T^{(j-1)}` from `y` to `y + e_μ` which goes from the block `B^1(y)` to the block
-`B^1(y + e_μ)`; its first end is `y + ((L - 1)/2) a_{j-1} e_μ`.  Given by its record. -/
-def centralBond (j : ℕ) (hj : j ≤ S.k) (c : Fin 4 × Site (S.cellNum j)) : Fin 4 × Site S.size :=
-  (c.1, (S.cells j hj).centre c.2 + ((S.L - 1) / 2 * S.L ^ (j - 1)) • unit _ c.1)
-
-/-- **The bonds `𝖻^*(Ω)` of a step to the scale `j`** (Core, `def:step-setting`(i), (ii), with
-`𝒪 = Ω`): the positive bonds of `T^{(j-1)}` with an end in `Ω`, but the central bonds of the
-positive bonds of `T^{(j)}` with an end in `Ω`; given by their records. -/
-def starBonds (j : ℕ) (hj : j ≤ S.k) (Ω : Finset (Site S.size)) : Set (Fin 4 × Site S.size) :=
-  S.fineBond (j - 1) (by omega) '' ↑(S.bondsMeeting (j - 1) (by omega) Ω) \
-    S.centralBond j hj '' ↑(S.bondsMeeting j hj Ω)
-
-theorem starBonds_empty (j : ℕ) (hj : j ≤ S.k) : S.starBonds j hj ∅ = ∅ := by
-  simp [starBonds, bondsMeeting]
-
-end Scales
 
 /-! ### Relic regions: the sets `X^+`, `X̂^+_{r,j}` and the anchors -/
 

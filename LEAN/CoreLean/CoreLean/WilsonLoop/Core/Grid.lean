@@ -233,6 +233,13 @@ theorem blockIdx_add_blockCtr {s : ℕ} (h : s * m = n) (hs : Odd s) (v : ZMod n
   rw [← cd_sub_blockCtr_le_iff_eq h hs, blockCtr_add h, add_sub_add_right_eq_sub]
   exact cd_sub_blockCtr_blockIdx_le h hs v
 
+/-- A point `s u + t` with `|t| ≤ (s - 1)/2` lies in the arc of `u`. -/
+theorem blockIdx_blockCtr_add_intCast {s : ℕ} (h : s * m = n) (hs : Odd s) (u : ZMod m) {t : ℤ}
+    (ht : t.natAbs ≤ (s - 1) / 2) : blockIdx s m ((blockCtr s u : ZMod n) + (t : ZMod n)) = u := by
+  refine (cd_sub_blockCtr_le_iff_eq h hs _ u).1 ?_
+  rw [add_sub_cancel_left]
+  exact (cd_intCast_le t).trans ht
+
 theorem blockIdx_sub_blockCtr {s : ℕ} (h : s * m = n) (hs : Odd s) (v : ZMod n) (u : ZMod m) :
     blockIdx s m (v - blockCtr s u) = blockIdx s m v - u := by
   rw [sub_eq_add_neg, ← blockCtr_neg h, blockIdx_add_blockCtr h hs, ← sub_eq_add_neg]

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
@@ -199,6 +200,12 @@ info: 'CoreLean.action_cast' depends on axioms: [propext, Classical.choice, Quot
 #guard_msgs in
 #print axioms CoreLean.action_cast
 
+/--
+info: 'CoreLean.Site.cast_natCast' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_natCast
+
 /-! ### `Lattice.ConfigCastSupport` -/
 
 /--
@@ -230,6 +237,50 @@ info: 'CoreLean.current_cast' depends on axioms: [propext, Classical.choice, Quo
 -/
 #guard_msgs in
 #print axioms CoreLean.current_cast
+
+/-! ### `Lattice.Form1Single` -/
+
+/--
+info: 'CoreLean.Form1.single_apply_eq_piSingle' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.single_apply_eq_piSingle
+
+/--
+info: 'CoreLean.Form1.single_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.single_apply
+
+/--
+info: 'CoreLean.Form1.single_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.single_apply_self
+
+/--
+info: 'CoreLean.Form1.single_apply_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.single_apply_of_ne
+
+/--
+info: 'CoreLean.Form1.eval_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.eval_apply
+
+/--
+info: 'CoreLean.Form1.eval_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.eval_single
+
+/--
+info: 'CoreLean.Form1.eval_single_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.eval_single_of_ne
 
 /-! ### `Lattice.GField` -/
 
@@ -316,6 +367,12 @@ info: 'CoreLean.WilsonLoop.GField.val_eq_of_forall_pos' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.val_eq_of_forall_pos
+
+/--
+info: 'CoreLean.Config.val_eq_of_forall_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.val_eq_of_forall_pos
 
 /-! ### `Lattice.GFieldCast` -/
 

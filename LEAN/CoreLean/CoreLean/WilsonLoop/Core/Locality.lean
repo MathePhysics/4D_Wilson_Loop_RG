@@ -173,15 +173,9 @@ theorem _root_.CoreLean.Transports.IsShortest.mem_of_forall_boxHull {x x' : Site
 /-- The value of a configuration on a bond whose ends lie in `X` is read on the bonds of `X`. -/
 theorem Config.val_congr {U U' : Config N n} {X : Finset (Site n)}
     (h : EqOnBondsIn X U U') {b : Bond n} (hs : b.site ∈ X)
-    (hp : b.plus ∈ X) : U.val b = U'.val b := by
-  obtain ⟨x, μ, s⟩ := b
-  cases s
-  · simp only [Bond.plus, Bool.false_eq_true, ↓reduceIte] at hp
-    simp only [Config.val, Bool.false_eq_true, ↓reduceIte]
-    rw [h (μ, x - unit n μ) (mem_bondsIn.2 ⟨hp, by simpa using hs⟩)]
-  · simp only [Bond.plus, ↓reduceIte] at hp
-    simp only [Config.val, ↓reduceIte]
-    rw [h (μ, x) (mem_bondsIn.2 ⟨hs, hp⟩)]
+    (hp : b.plus ∈ X) : U.val b = U'.val b :=
+  Config.val_eq_of_forall_pos (P := (· ∈ X)) hs hp fun μ w hw hw' ↦
+    h (μ, w) (mem_bondsIn.2 ⟨hw, hw'⟩)
 
 /-- The transport along a path in `X` is read on the bonds of `X` (upstream's
 `CoreLean.StraightExtension.hol_congr_of`, for the bonds of a path in `X`). -/

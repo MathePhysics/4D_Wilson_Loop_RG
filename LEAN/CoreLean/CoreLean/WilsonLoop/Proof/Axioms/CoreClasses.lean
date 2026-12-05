@@ -86,18 +86,6 @@ info: 'CoreLean.WilsonLoop.CubeGrid.IsLexFirst.unique' depends on axioms: [prope
 #print axioms CoreLean.WilsonLoop.CubeGrid.IsLexFirst.unique
 
 /--
-info: 'CoreLean.WilsonLoop.Scales.fineBond_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.fineBond_injective
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.starBonds_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.starBonds_empty
-
-/--
 info: 'CoreLean.WilsonLoop.Label.boundaryBonds_of_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

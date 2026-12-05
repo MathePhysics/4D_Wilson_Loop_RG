@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
+import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 
 /-!
 # Axioms used by the proof files
@@ -26,12 +27,13 @@ and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
 `CoreLean.WilsonLoop.exists_hasCriticalFields`, `CoreLean.WilsonLoop.exists_criticalRegularBound`,
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
-`CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`.  The results guarded in the files
-imported here are proved from the three standard axioms of Lean and Mathlib, except those which
-rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds in terms of
-`c_π`, and the roots of the minimiser branch with their consequences), whose guards record
-`sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
-declaration changes.
+`CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
+`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`.  The results
+guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
+except those which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds
+in terms of `c_π`, and the roots of the minimiser branch with their consequences), whose guards
+record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the declaration
+changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 
@@ -50,6 +52,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
 * `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their
   covariance under the symmetries of the lattice;
+* `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
+  lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

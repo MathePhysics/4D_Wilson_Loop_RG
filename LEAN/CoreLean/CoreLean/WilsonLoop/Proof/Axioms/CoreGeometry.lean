@@ -214,6 +214,12 @@ info: 'CoreLean.WilsonLoop.CubeGrid.pointsIn_mono' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.pointsIn_mono
 
+/--
+info: 'CoreLean.WilsonLoop.blockIdx_blockCtr_add_intCast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockIdx_blockCtr_add_intCast
+
 /-! ### `Core.Label` -/
 
 /--
@@ -553,6 +559,18 @@ info: 'CoreLean.WilsonLoop.minimalSeq_zero_Ω_one' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.minimalSeq_zero_Ω_one
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le_cellNum' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le_cellNum
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.three_le_cellNum' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.three_le_cellNum
 
 /-! ### `Core.PlaquetteSites` -/
 
