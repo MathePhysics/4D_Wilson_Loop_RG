@@ -1,6 +1,7 @@
 import CoreLean.RetainedLandauGaugeData
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.SeqDomBridge
+import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
 /-!
 # The bonds of the layers and the data on them — `layerBonds ≃ LBond`, `Data.toLayer`
@@ -44,8 +45,9 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
   constraints `M^j(U)(c) = V(c)` of `𝔙(V)` at all the bonds of the layers say that upstream's
   `layerData` of `U` is `V.toLayer`.
 
-Additions to upstream: `CoreLean.Lattices.coe_val_mul_eta` (a coordinate of the torus from any
-integer representative) and `CoreLean.SequenceIndex.step_eq_single` (`a_j e_μ = Pi.single μ a_j`).
+The additions to upstream which this file uses, `CoreLean.Lattices.coe_val_mul_eta` (a coordinate
+of the torus from any integer representative) and `CoreLean.SequenceIndex.step_eq_single`
+(`a_j e_μ = Pi.single μ a_j`), are in `Core/TorusLatticesPatches.lean`.
 
 ## Implementation notes
 
@@ -65,34 +67,6 @@ noncomputable section
 namespace CoreLean
 
 open Lattices SequenceAverages SequenceIndex MultiscaleAverages
-
-/-! ### Additions to upstream's torus and layer bonds -/
-
-namespace Lattices
-
-/-- The coordinate `u a₀` of the torus of a residue `u` modulo `N = ℓ_𝕋 / a₀` is `t a₀` for any
-integer representative `t` of `u`. -/
-theorem coe_val_mul_eta {N L k m : ℕ} [NeZero N] (hL : 0 < L) (hN : N = 2 * L ^ (m + k))
-    {u : ZMod N} {t : ℤ} (ht : (t : ZMod N) = u) :
-    (((u.val : ℝ) * eta L k : ℝ) : AddCircle (ellT L m)) =
-      (((t : ℝ) * eta L k : ℝ) : AddCircle (ellT L m)) := by
-  rw [← sub_eq_zero, ← AddCircle.coe_sub, ← sub_mul]
-  have e : (u.val : ℝ) - t = ((u.val - t : ℤ) : ℝ) := by push_cast; ring
-  rw [e, coe_mul_eq_zero_iff (eta_pos hL) (ellT_eq_N hL hN), ← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  push_cast
-  rw [ht, ZMod.natCast_zmod_val, sub_self]
-
-end Lattices
-
-namespace SequenceIndex
-
-/-- Upstream's step `a_j e_μ` is `Pi.single μ a_j`. -/
-theorem step_eq_single (S : SeqDom) (j : ℕ) (μ : Fin 4) :
-    step S j μ = Pi.single μ ((sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) := by
-  funext ν
-  simp [step, Pi.single_apply]
-
-end SequenceIndex
 
 namespace WilsonLoop
 

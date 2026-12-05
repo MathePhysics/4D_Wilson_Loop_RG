@@ -1,4 +1,5 @@
 import CoreLean.SeqDomFine
+import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 import CoreLean.WilsonLoop.Core.Sequence
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 
@@ -22,8 +23,6 @@ sequence `D.toSeqDom` has these sets as its domains.
   `CoreLean.Lattices.emb`.
 * `CoreLean.WilsonLoop.Scales.toTorus`: the closed union of the cells of a set of fine sites.
 * `CoreLean.WilsonLoop.DomainSeq.toSeqDom`: a sequence of domains as upstream's `SeqDom`.
-* `CoreLean.Blocks.DomSeq.cast`: upstream's sequences of domains of the fine lattice, transported
-  along an equality of sizes.
 
 ## Main statements
 
@@ -70,6 +69,10 @@ sequence `D.toSeqDom` has these sets as its domains.
   along `CoreLean.Site.cast`, which does not move the points of the torus
   (`CoreLean.Lattices.emb_cast`).
 
+The lemmas this file needs in upstream's namespaces are in `Core/TorusLatticesPatches.lean`
+(`CoreLean.Lattices.le_setDist`, `CoreLean.Lattices.emb_cast`, the spacings) and
+`Core/BlocksPatches.lean` (`CoreLean.Blocks.DomSeq.cast`, `CoreLean.Blocks.DomSeq.ext`).
+
 ## References
 
 * Core, `def:lattices`, `def:grids`, `def:sequence`, `eq:separation`.
@@ -80,91 +83,6 @@ open Set
 noncomputable section
 
 namespace CoreLean
-
-/-! ### Additions to upstream's torus -/
-
-namespace Lattices
-
-variable {p : ℝ}
-
-/-- A lower bound of the distances of the points of two nonempty sets bounds their distance
-`setDist`. -/
-theorem le_setDist {A B : Set (Tor p)} (hA : A.Nonempty) (hB : B.Nonempty) {d : ℝ}
-    (h : ∀ x ∈ A, ∀ y ∈ B, d ≤ dist x y) : d ≤ setDist A B := by
-  obtain ⟨x, hx⟩ := hA
-  obtain ⟨y, hy⟩ := hB
-  refine le_csInf ⟨_, x, hx, y, hy, rfl⟩ ?_
-  rintro _ ⟨x, hx, y, hy, rfl⟩
-  exact h x hx y hy
-
-/-- The spacing `a_j = L^j a₀` as a natural multiple of `a₀`. -/
-theorem sp_eq_natCast_mul_eta (L k j : ℕ) : sp L k j = ((L ^ j : ℕ) : ℝ) * eta L k := by
-  rw [sp, Nat.cast_pow]
-
-/-- `L^a a_j = a_{a + j}`: the additive form of upstream's `CoreLean.Lattices.sp_sub`. -/
-theorem natCast_pow_mul_sp (L k a j : ℕ) : ((L ^ a : ℕ) : ℝ) * sp L k j = sp L k (a + j) := by
-  rw [sp, sp, Nat.cast_pow, pow_add, mul_assoc]
-
-/-- The point of the torus of a site does not change under the transport of the site along an
-equality of sizes. -/
-theorem emb_cast {N N' : ℕ} [NeZero N] [NeZero N'] (h : N = N') (L k m : ℕ) (x : Site N) :
-    emb L k m (x.cast h) = emb L k m x := by
-  subst h
-  rfl
-
-end Lattices
-
-/-! ### Upstream's sequences of domains of the fine lattice along an equality of sizes -/
-
-namespace Blocks.DomSeq
-
-variable {N N' : ℕ}
-
-/-- Two sequences of domains of the fine lattice with the same `L`, `k`, `m_𝕋`, domains and `RM`
-are equal. -/
-theorem ext {D D' : DomSeq N} (hL : D.L = D'.L) (hk : D.k = D'.k) (hmT : D.mT = D'.mT)
-    (hΩ : D.Ω = D'.Ω) (hRM : D.RM = D'.RM) : D = D' := by
-  obtain ⟨⟩ := D
-  obtain ⟨⟩ := D'
-  cases hL
-  cases hk
-  cases hmT
-  cases hΩ
-  cases hRM
-  rfl
-
-/-- A sequence of domains of the fine lattice with `N` sites per side as one of the lattice with
-`N' = N` sites per side. -/
-def cast (h : N = N') (D : DomSeq N) : DomSeq N' := h ▸ D
-
-@[simp]
-theorem cast_L (h : N = N') (D : DomSeq N) : (D.cast h).L = D.L := by
-  subst h
-  rfl
-
-@[simp]
-theorem cast_k (h : N = N') (D : DomSeq N) : (D.cast h).k = D.k := by
-  subst h
-  rfl
-
-@[simp]
-theorem cast_mT (h : N = N') (D : DomSeq N) : (D.cast h).mT = D.mT := by
-  subst h
-  rfl
-
-@[simp]
-theorem cast_RM (h : N = N') (D : DomSeq N) : (D.cast h).RM = D.RM := by
-  subst h
-  rfl
-
-/-- A site lies in a domain of the transported sequence if and only if the site transported back
-lies in the domain of the sequence. -/
-theorem mem_cast_Ω (h : N = N') (D : DomSeq N) {j : ℕ} {x : Pt N'} :
-    x ∈ (D.cast h).Ω j ↔ Site.cast h.symm x ∈ D.Ω j := by
-  subst h
-  rfl
-
-end Blocks.DomSeq
 
 namespace WilsonLoop
 
