@@ -129,6 +129,22 @@ theorem spacing_div_spacing (i j : ℕ) :
   congr 1
   ring
 
+/-- The spacings increase with the scale. -/
+theorem spacing_monotone : Monotone S.spacing :=
+  fun _ _ h ↦ zpow_le_zpow_right₀ (by exact_mod_cast S.L_pos) (by omega)
+
+/-- `4 a_j < ℓ_𝕋` for `j ≤ k`: four times the side `L^j` of a cell of scale `j` is less than the
+number `2 L^{m_𝕋 + k}` of fine sites per side of the torus, since `m_𝕋 ≥ 1` and `L ≥ 3`. -/
+theorem four_mul_pow_lt_size {j : ℕ} (hj : j ≤ S.k) : 4 * S.L ^ j < S.size := by
+  have h1 : S.L ^ (j + 1) ≤ S.L ^ (S.mT + S.k) :=
+    Nat.pow_le_pow_right S.L_pos (by have := S.one_le_mT; omega)
+  have h2 : 3 * S.L ^ j ≤ S.L ^ (j + 1) := by
+    rw [pow_succ, mul_comm 3]
+    exact Nat.mul_le_mul_left _ S.three_le_L
+  have h3 : 0 < S.L ^ j := pow_pos S.L_pos j
+  unfold size
+  omega
+
 /-- `(a₀/a_n)² (L²)ⁿ = 1`: the factor `(a₀/a_n)²` of `def:regular-fields`(i) is `L^{-2n}`. -/
 theorem spacing_zero_div_sq_mul_pow (n : ℕ) :
     (S.spacing 0 / S.spacing n) ^ 2 * ((S.L : ℝ) ^ 2) ^ n = 1 := by

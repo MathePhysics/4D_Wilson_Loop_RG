@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
 import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
+import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 
 /-!
 # Axioms used by the proof files

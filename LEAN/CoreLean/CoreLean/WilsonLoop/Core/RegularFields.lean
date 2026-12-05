@@ -139,6 +139,12 @@ theorem mem_bondsIn_vadd {X : Finset (Site n)} {t : Site n} {b : Fin 4 × Site n
     b ∈ bondsIn (t +ᵥ X) ↔ (b.1, -t + b.2) ∈ bondsIn X := by
   simp only [mem_bondsIn, ← Finset.neg_vadd_mem_iff, vadd_eq_add, add_assoc]
 
+/-- The inner bonds of a set are inner bonds of every larger set. -/
+theorem innerBondsIn_mono {D D' : Finset (Site n)} (h : D ⊆ D') :
+    innerBondsIn D ⊆ innerBondsIn D' :=
+  fun _ hb ↦ mem_innerBondsIn.2 fun ν hν ↦
+    ⟨((mem_innerBondsIn.1 hb) ν hν).1.trans h, ((mem_innerBondsIn.1 hb) ν hν).2.trans h⟩
+
 /-- An inner bond of `D` is a bond of `D`. -/
 theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ bondsIn D := by
   intro b hb
