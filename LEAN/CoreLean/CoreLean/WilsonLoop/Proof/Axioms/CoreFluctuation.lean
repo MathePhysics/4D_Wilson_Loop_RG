@@ -1,14 +1,17 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
+import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 
 /-!
 # Axiom guards: the fluctuation field of a step
 
 The results on the fluctuation field of a step of the Core (`sec:fluctuation-field`): the
 setting of the coordinates and the linearising transformation (`def:coordinate-setting`,
-`prop:unit-linearising`).  The results resting on the parts of `lem:unit-average-bond` stated with
-a `sorry` in `Core/UnitAverageEstimates.lean` record `sorryAx`.  The guards are grouped by the
-module which declares the result; each fails the build if the list of axioms of the declaration
-changes.
+`prop:unit-linearising`), and the coordinates of the fluctuation (`def:haar-density`,
+`thm:fluctuation-coordinates`).  The results resting on the parts of `lem:unit-average-bond` stated
+with a `sorry` in `Core/UnitAverageEstimates.lean` record `sorryAx`, and so do the statements of
+`def:haar-density` and `thm:fluctuation-coordinates`, stated with a `sorry`.  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.CoordinateSetting` -/
@@ -149,4 +152,132 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.exists_unitLinearising_eq' depend
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.exists_unitLinearising_eq
+
+/-! ### `Core.FluctuationCoordinates` -/
+
+/--
+info: 'CoreLean.WilsonLoop.mem_chartBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_chartBall
+
+/--
+info: 'CoreLean.WilsonLoop.injOn_expChart_chartBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.injOn_expChart_chartBall
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensityZero_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensityZero_def
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensity_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensity_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.integral_eq_setIntegral_haarDensity' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_eq_setIntegral_haarDensity
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_haarDensity' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_haarDensity
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensityZero_pos' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensityZero_pos
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensity_ae_eq_rnDeriv' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensity_ae_eq_rnDeriv
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_apply_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_apply_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_apply_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_apply_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.compressForms_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.compressForms_apply
+
+/--
+info: 'CoreLean.WilsonLoop.val_compressForms_apply_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.val_compressForms_apply_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.fluctCoord_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctCoord_apply
+
+/--
+info: 'CoreLean.WilsonLoop.linearisedForm_apply_of_mem_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.linearisedForm_apply_of_mem_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.linearisedField_apply_of_mem_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.linearisedField_apply_of_mem_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.fluctCoord_apply_of_mem_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctCoord_apply_of_mem_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.coarseAverage_glue_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coarseAverage_glue_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.injOn_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.injOn_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.exists_fluctCoord_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_fluctCoord_eq
+
+/--
+info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
 

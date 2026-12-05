@@ -70,8 +70,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
   (`lem:unit-average-bond`);
 * `Proof/Axioms/CoreFluctuation.lean`: the fluctuation field of a step: the setting of the
-  coordinates and the linearising transformation (`def:coordinate-setting`,
-  `prop:unit-linearising`);
+  coordinates, the linearising transformation and the coordinates of the fluctuation
+  (`def:coordinate-setting`, `prop:unit-linearising`, `def:haar-density`,
+  `thm:fluctuation-coordinates`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));
