@@ -1,3 +1,5 @@
+import CoreLean.WilsonLoop.Core.BoundaryGeometry
+import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.LatticeTransport
 
 /-!
@@ -10,6 +12,80 @@ symmetries on the unions of cubes of a grid (`Core/LatticeTransport.lean`; Core
 by the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/
+
+/-! ### `Core.BoundaryGeometry` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.subset_unionSites_meeting' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.subset_unionSites_meeting
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.meeting_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.meeting_mono
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.anchorConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.anchorConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.Label.enlargeIter_subset_boundarySupport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.enlargeIter_subset_boundarySupport
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryFieldReach_subset_boundarySupport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryFieldReach_subset_boundarySupport
+
+/--
+info: 'CoreLean.WilsonLoop.Label.disjoint_farPart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.disjoint_farPart
+
+/-! ### `Core.EffectiveTerms` -/
+
+/--
+info: 'CoreLean.WilsonLoop.anchorBound_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.anchorBound_one
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.EqOff.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.EqOff.refl
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryGeometry.boundaryBondsIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryGeometry.boundaryBondsIn_mono
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryGeometry.FieldsEqOff.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryGeometry.FieldsEqOff.refl
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.zero_pendingFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.zero_pendingFree
 
 /-! ### `Core.LatticeTransport` -/
 

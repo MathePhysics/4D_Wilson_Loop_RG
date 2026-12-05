@@ -52,6 +52,10 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
   `CoreLean.WilsonLoop.BoundaryFamily`, with `IsBoundaryShape`, `IsBounded` (Core,
   `def:other-terms`(ii)) and `IsRelicTerm` (Core, `def:other-terms`(iii));
   `BoundaryFamily.ReadsOn`, the terms read the pairs on `X^♮ ∩ W` only (Core, `def:label`);
+  `CoreLean.WilsonLoop.BoundaryGeometry`, the sets of a label which the boundary terms read
+  (supports, the reach of the boundary field, the far parts, the bound of the range), with
+  `PairOn.EqOff`, `BoundaryGeometry.FieldsEqOff` (fields which agree off a set);
+  `BoundaryFamily.PendingFree` and `AnchorBound` (`eq:anchor-rotation`);
   `BoundaryFamily.VanishesAt`, a term vanishes identically on its domain (Core, `eq:countable`).
 * The vanishing families (`Zero` instances).
 
@@ -508,6 +512,79 @@ def IsBoundaryField (ρ : BoundaryRadii) (j : ℕ) (Sb : ℕ → Set (Fin 4 × S
   ∀ (i : Fin j) μ x, (μ, x) ∈ Sb (i + 1) → h i μ x ∈ G.lieC ∧
     ‖h i μ x‖ < ρ.field (i + 1) * (1 + ρ.margin * 2⁻¹ ^ (j - (i + 1))) / 2
 
+/-- `‖W - 1‖ ≤ c` and `‖W⁻¹ - 1‖ ≤ c` in the operator norm (Core, `eq:anchor-rotation`). -/
+def AnchorBound (W : GLN) (c : ℝ) : Prop := ‖(W : Mat) - 1‖ ≤ c ∧ ‖((W⁻¹ : GLN) : Mat) - 1‖ ≤ c
+
+/-- The identity satisfies the anchor bound for every `c ≥ 0`. -/
+theorem anchorBound_one {c : ℝ} (hc : 0 ≤ c) : AnchorBound (1 : GLN) c := by
+  simp [AnchorBound, hc]
+
+/-- **Two pairs on `X` agree off the bonds of `K`**: they have the same values at the bonds of
+`X` which are not bonds of `K` (Core, `def:other-terms`(ii): "independent of the fields on" a set,
+the fields on a set being those on its bonds). -/
+def PairOn.EqOff (K : Finset (Site n)) {X : Finset (Site n)} (q q' : PairOn N X) : Prop :=
+  ∀ b : bondsIn X, (b : Fin 4 × Site n) ∉ bondsIn K → q.U b = q'.U b ∧ q.J b = q'.J b
+
+theorem PairOn.EqOff.refl (K : Finset (Site n)) {X : Finset (Site n)} (q : PairOn N X) :
+    q.EqOff K q :=
+  fun _ _ ↦ ⟨rfl, rfl⟩
+
+/-- **The sets of a label which the families of boundary terms at the scale `j` read** (Core,
+`def:other-terms`(ii)), on the grid `π = π_j`: the support `X^♮` of the term of a domain `X` for a
+width `w` and a range `k`; the part of the support at whose bonds of `𝖲_i` a term reads the
+boundary field (`X^{∼w}`, `(X^{∼w} ∩ Z_j^{[k]})^{[k]}` and the sets `(X̂^+_{r,j})^{∼1}`); the part
+of a set `Y` on which a term does not depend on the fields (the union of the connected components
+of `Y ∩ Ω₁^∼` which do not meet `Ω_j`); the bound `⌊R_j/8⌋ + 4` of the range; and the lengths
+`L^{i-1}` of the bonds of `T^{(i-1)}`, which carry the fields of the scale `i`.  The sets of a
+label are `Label.boundaryGeometry` (`Core/BoundaryGeometry.lean`). -/
+structure BoundaryGeometry (π : CubeGrid n) where
+  /-- The support `X^♮` of the term of the domain `X`, for the width `w` and the range `k`. -/
+  support : ℕ → ℕ → Finset π.Idx → Finset (Site n)
+  /-- The part of the support at whose bonds of `𝖲_i` the term reads the boundary field. -/
+  fieldReach : ℕ → ℕ → Finset π.Idx → Finset (Site n)
+  /-- The part of a set on which the term does not depend on the fields. -/
+  farPart : Finset (Site n) → Finset (Site n)
+  /-- The bound of the range. -/
+  maxRange : ℕ
+  /-- The length, in fine units, of the bonds which carry the fields of the scale `i`. -/
+  bondLength : ℕ → ℕ
+
+namespace BoundaryGeometry
+
+variable {π : CubeGrid n} (geo : BoundaryGeometry π)
+
+/-- The bonds `(μ, x)`, from `x` to `x + L^{i-1} e_μ`, of the fields of the scale `i` with both
+ends in `Y`. -/
+def fieldBondsIn (Y : Finset (Site n)) (i : ℕ) : Set (Fin 4 × Site n) :=
+  {b | b.2 ∈ Y ∧ b.2 + geo.bondLength i • unit n b.1 ∈ Y}
+
+omit [NeZero n] in
+theorem fieldBondsIn_mono {Y Y' : Finset (Site n)} (h : Y ⊆ Y') (i : ℕ) :
+    geo.fieldBondsIn Y i ⊆ geo.fieldBondsIn Y' i :=
+  fun _ hb ↦ ⟨h hb.1, h hb.2⟩
+
+/-- The bonds of the set `S i = 𝖲_i` with both ends in `Y` (for `Y` the support `X^♮` of a
+boundary term). -/
+def boundaryBondsIn (S : ℕ → Set (Fin 4 × Site n)) (Y : Finset (Site n)) (i : ℕ) :
+    Set (Fin 4 × Site n) :=
+  S i ∩ geo.fieldBondsIn Y i
+
+omit [NeZero n] in
+theorem boundaryBondsIn_mono (S : ℕ → Set (Fin 4 × Site n)) {Y Y' : Finset (Site n)}
+    (h : Y ⊆ Y') (i : ℕ) : geo.boundaryBondsIn S Y i ⊆ geo.boundaryBondsIn S Y' i :=
+  Set.inter_subset_inter_right _ (geo.fieldBondsIn_mono h i)
+
+/-- **Two fluctuation fields agree off the bonds of `K`**: at every scale `i` they have the same
+values at the bonds of the fields of the scale `i` which are not bonds of `K`. -/
+def FieldsEqOff (K : Finset (Site n)) (F F' : ScaleForms N n) : Prop :=
+  ∀ i μ x, (μ, x) ∉ geo.fieldBondsIn K i → F i μ x = F' i μ x
+
+omit [NeZero n] in
+theorem FieldsEqOff.refl (K : Finset (Site n)) (F : ScaleForms N n) : geo.FieldsEqOff K F F :=
+  fun _ _ _ _ ↦ rfl
+
+end BoundaryGeometry
+
 variable (N) in
 /-- **A family of boundary terms at the scale `j`** (Core, `def:other-terms`(ii), (iii)), on the
 grid `π = π_j`: a width, a range, and for every union `X` of cubes of `π`, a support `X^♮` (a set
@@ -578,35 +655,46 @@ variable (G)
 
 /-- **The properties of a family of boundary terms other than the bound** (Core,
 `def:other-terms`(ii)), at the domains `X ∈ 𝒟`, inside the spaces `𝔘̃ X = 𝔘̃^c_j(X^♮; α̃₀, α̃₁)`
-of `def:pair-space-layers`, with the sequence `Ω` of the label, the numbers `ρ` of the family and
-the bonds `Sb X i` of `𝖲_i` in `X^♮`: the width is `0` or `3` and the numbers have their ranges;
-the support contains `X^{∼w}`; for all fluctuation fields `F` and pending variables `p` the pairs
-of the domain lie in `𝔘̃ X` and its rotations and boundary fields are admissible; the domain is
-mapped to itself by the simultaneous gauge transformations with values in `G` of the pair, the
-rotation and the boundary field; the term is holomorphic jointly in the pair, the rotation and the
-boundary field along the families of its domain with values in `G^c × G^c × 𝔤^c`, invariant
-under the simultaneous complex gauge transformations at which both sides are defined, a function
-of the rotation on the sites of `X^♮` only and of the boundary field on the bonds `Sb X i` of
-`𝖲_i` in `X^♮` only, and independent of the fluctuation fields of the scales above `j`.
+of `def:pair-space-layers`, with the sequence `Ω` of the label, the numbers `ρ` of the family, the
+sets `geo` of the label (`BoundaryGeometry`) and the sets `S i = 𝖲_i` of bonds of the boundary
+fields:
 
-Partial: the independence of the fields on the components of `X^♮ ∩ Ω₁^∼` which do not meet
-`Ω_j`, the finer dependence on the boundary field only at the bonds of `𝖲_i` in `X^{∼w}`, in
-`(X^{∼w} ∩ Z_j^{[k_j]})^{[k_j]}` and in `(X̂^+_{r,j})^{∼1}`, the range bound
-`k_j ≤ ⌊R_j/8⌋ + 4` and the formula of the support are not yet stated (ledger #87). -/
+* the width is `0` or `3`, the range is at most `⌊R_j/8⌋ + 4`, and the numbers have their ranges;
+* the support is the support `X^♮` of the label for the width and the range of the family, and
+  contains `X^{∼w}`;
+* for all fluctuation fields `F` and pending variables `p` the pairs of the domain lie in `𝔘̃ X`,
+  and its rotations and boundary fields are admissible (the boundary fields on the bonds of `𝖲_i`
+  in `X^♮`);
+* the domain is mapped to itself by the simultaneous gauge transformations with values in `G` of
+  the pair, the rotation and the boundary field;
+* the term is holomorphic jointly in the pair, the rotation and the boundary field along the
+  families of its domain with values in `G^c × G^c × 𝔤^c`, and invariant under the simultaneous
+  complex gauge transformations at which both sides are defined;
+* it is a function of the rotation on the sites of `X^♮` only and of the boundary field on the
+  bonds of `𝖲_i` in `X^♮` only, and it depends on the boundary field only at the bonds of `𝖲_i`
+  in `X^{∼w}`, in `(X^{∼w} ∩ Z_j^{[k_j]})^{[k_j]}` and in the sets `(X̂^+_{r,j})^{∼1}`;
+* it is independent of the fields on the connected components of `X^♮ ∩ Ω₁^∼` which do not meet
+  `Ω_j`, and of the fluctuation fields of the scales above `j`. -/
 structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
-    (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)) : Prop where
+    (ρ : BoundaryRadii) (geo : BoundaryGeometry π) (S : ℕ → Set (Fin 4 × Site n)) : Prop where
   /-- The width is `0` or `3`. -/
   width_eq : B.width = 0 ∨ B.width = 3
+  /-- The range is at most `⌊R_j/8⌋ + 4`. -/
+  range_le : B.range ≤ geo.maxRange
   /-- The numbers of the family have their ranges. -/
   radii_valid : ρ.IsValid j
+  /-- The support is the support `X^♮` of the label, for the width and the range of the
+  family. -/
+  support_eq : ∀ X ∈ 𝒟, B.support X = geo.support B.width B.range X
   /-- The support contains `X^{∼w}`. -/
   enlarge_subset_support : ∀ X ∈ 𝒟, π.unionSites (Cubes.enlargeIter B.width X) ⊆ B.support X
   /-- The pairs of the domain lie in the space `𝔘 X`. -/
   domain_subset : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, t.1 ∈ 𝔘 X
   /-- The rotations and boundary fields of the domain are admissible. -/
   domain_admissible : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
-    IsRotation G Ω ρ j (B.support X) t.2.1 ∧ IsBoundaryField G ρ j (Sb X) t.2.2
+    IsRotation G Ω ρ j (B.support X) t.2.1 ∧
+      IsBoundaryField G ρ j (geo.boundaryBondsIn S (B.support X)) t.2.2
   /-- The domain is invariant under the gauge transformations with values in `G`. -/
   gauge_mem : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ∀ u : Site n → GLN,
     (∀ x, u x ∈ G.carrier) → (t.1.gauge u, u * t.2.1, adForms u t.2.2) ∈ B.domain X F p
@@ -614,7 +702,8 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
   holomorphicAlong : ∀ X ∈ 𝒟, ∀ F p,
     HolomorphicAlongFamilies (B.tripleEmbedding X) Set.univ
       (B.domain X F p ∩ {t | t.1.MemComplexified G ∧ (∀ x, t.2.1 x ∈ G.complexified) ∧
-        ∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → t.2.2 i μ x ∈ G.lieC})
+        ∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn S (B.support X) (i + 1) →
+          t.2.2 i μ x ∈ G.lieC})
       fun t ↦ B X t.1 F p t.2.1 t.2.2
   /-- `𝐁(X, q^u, Ad_{ur} F, Ad_u h) = 𝐁(X, q, Ad_r F, h)` where both sides are defined. -/
   gauge_invariant : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ∀ u : Site n → GLN,
@@ -624,23 +713,35 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
   /-- The rotation is a gauge transformation of the sites of `X^♮`. -/
   rotation_local : ∀ X ∈ 𝒟, ∀ F p q h, ∀ r r' : Site n → GLN, (∀ x ∈ B.support X, r x = r' x) →
     ((q, r, h) ∈ B.domain X F p ↔ (q, r', h) ∈ B.domain X F p) ∧ B X q F p r h = B X q F p r' h
-  /-- The boundary field is a function on the bonds `Sb X i` of `𝖲_i` in `X^♮`: the domain and
-  the term depend on it through its values there only. -/
+  /-- The boundary field is a function on the bonds of `𝖲_i` in `X^♮`: the domain and the term
+  depend on it through its values there only. -/
   boundary_local : ∀ X ∈ 𝒟, ∀ F p q r, ∀ h h' : Fin j → Form1 N n,
-    (∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → h i μ x = h' i μ x) →
+    (∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn S (B.support X) (i + 1) →
+      h i μ x = h' i μ x) →
     ((q, r, h) ∈ B.domain X F p ↔ (q, r, h') ∈ B.domain X F p) ∧ B X q F p r h = B X q F p r h'
+  /-- The term depends on the boundary field only at the bonds of `𝖲_i` in the part of the support
+  which `BoundaryGeometry.fieldReach` describes. -/
+  boundary_reach : ∀ X ∈ 𝒟, ∀ F p q r, ∀ h h' : Fin j → Form1 N n,
+    (q, r, h) ∈ B.domain X F p → (q, r, h') ∈ B.domain X F p →
+    (∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn S (geo.fieldReach B.width B.range X) (i + 1) →
+      h i μ x = h' i μ x) →
+    B X q F p r h = B X q F p r h'
+  /-- The term is independent of the fields (the pair and the fluctuation fields) on the
+  connected components of `X^♮ ∩ Ω₁^∼` which do not meet `Ω_j`. -/
+  far_local : ∀ X ∈ 𝒟, ∀ F F' p, ∀ q q' : PairOn N (B.support X), ∀ r h,
+    (q, r, h) ∈ B.domain X F p → (q', r, h) ∈ B.domain X F' p →
+    q.EqOff (geo.farPart (B.support X)) q' → geo.FieldsEqOff (geo.farPart (B.support X)) F F' →
+    B X q F p r h = B X q' F' p r h
   /-- The term depends on the fluctuation fields at scales `i ≤ j` only. -/
   scale_local : ∀ X ∈ 𝒟, ∀ F F' : ScaleForms N n, (∀ i ≤ j, F i = F' i) → ∀ p,
     B.domain X F p = B.domain X F' p ∧ ∀ q r h, B X q F p r h = B X q F' p r h
 
 /-- **A family of boundary terms with the bound `B₀ e^{-κ d_j(X)}`** (Core,
-`def:other-terms`(ii)): the properties of `IsBoundaryShape` and the bound on the domain.
-
-Partial: the clauses listed in `IsBoundaryShape` are not yet stated (ledger #87). -/
+`def:other-terms`(ii)): the properties of `IsBoundaryShape` and the bound on the domain. -/
 structure IsBounded (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
-    (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)) (B₀ κ : ℝ) : Prop
-    extends B.IsBoundaryShape G 𝒟 𝔘 Ω ρ Sb where
+    (ρ : BoundaryRadii) (geo : BoundaryGeometry π) (S : ℕ → Set (Fin 4 × Site n)) (B₀ κ : ℝ) :
+    Prop extends B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S where
   /-- The bound `|𝐁(X, q, Ad_r F, h)| ≤ B₀ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
     ‖B X t.1 F p t.2.1 t.2.2‖ ≤ B₀ * Real.exp (-κ * π.linSize X)
@@ -673,26 +774,37 @@ def IsRealOnReal : Prop := ∀ X, B.IsRealAt G X
 
 variable {G} in
 /-- For a family with the shape of a family of boundary terms, the reality at the real arguments
-gives the reality at the arguments whose boundary field is real on the bonds `Sb X i` of `𝖲_i`
+gives the reality at the arguments whose boundary field is real on the bonds of `𝖲_i` in `X^♮`
 only, the Core's boundary field being a function on these bonds
 (`IsBoundaryShape.boundary_local`). -/
 theorem IsBoundaryShape.im_eq_zero {𝒟 : Set (Finset π.Idx)}
     {𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))} {Ω : ℕ → Finset (Site n)}
-    {ρ : BoundaryRadii} {Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)}
-    (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ Sb) (hR : B.IsRealOnReal G) {X : Finset π.Idx} (hX : X ∈ 𝒟)
-    {F : ScaleForms N n} {p : P} {q : PairOn N (B.support X)} {r : Site n → GLN}
+    {ρ : BoundaryRadii} {geo : BoundaryGeometry π} {S : ℕ → Set (Fin 4 × Site n)}
+    (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ geo S) (hR : B.IsRealOnReal G) {X : Finset π.Idx}
+    (hX : X ∈ 𝒟) {F : ScaleForms N n} {p : P} {q : PairOn N (B.support X)} {r : Site n → GLN}
     {h : Fin j → Form1 N n} (ht : (q, r, h) ∈ B.domain X F p) (hq : q.IsReal G)
     (hF : ∀ i μ x, F i μ x ∈ G.lie) (hr : ∀ x, r x ∈ G.carrier)
-    (hh : ∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → h i μ x ∈ G.lie) :
+    (hh : ∀ (i : Fin j) μ x, (μ, x) ∈ geo.boundaryBondsIn S (B.support X) (i + 1) →
+      h i μ x ∈ G.lie) :
     (B X q F p r h).im = 0 := by
   classical
-  let h' : Fin j → Form1 N n := fun i μ x ↦ if (μ, x) ∈ Sb X (i + 1) then h i μ x else 0
+  let h' : Fin j → Form1 N n := fun i μ x ↦
+    if (μ, x) ∈ geo.boundaryBondsIn S (B.support X) (i + 1) then h i μ x else 0
   have hloc := hB.boundary_local X hX F p q r h h' fun i μ x hb ↦ by simp [h', hb]
   rw [hloc.2]
   refine hR X F p (q, r, h') (hloc.1.1 ht) ⟨hq, hF, hr, fun i μ x ↦ ?_⟩
-  by_cases hb : (μ, x) ∈ Sb X (i + 1)
+  by_cases hb : (μ, x) ∈ geo.boundaryBondsIn S (B.support X) (i + 1)
   · simpa [h', hb] using hh i μ x hb
   · simpa [h', hb] using G.zero_mem_lie
+
+/-- **The term of the domain `X` does not depend on the pending variables**: its domain and its
+values are the same at all values of the pending variables (Core, `def:other-terms`(iii): "a term
+which depends on pending variables"). -/
+def PendingFree (X : Finset π.Idx) : Prop :=
+  ∀ F p p', B.domain X F p = B.domain X F p' ∧ ∀ q r h, B X q F p r h = B X q F p' r h
+
+theorem zero_pendingFree (X : Finset π.Idx) : (0 : BoundaryFamily N π j P).PendingFree X :=
+  fun _ _ _ ↦ ⟨rfl, fun _ _ _ ↦ rfl⟩
 
 /-- **A relic term** of a relic region with the marked cube `□` (Core, `def:other-terms`(iii)):
 a family of boundary terms at the scale `m` read at the domain `{□}`, with every property of a
@@ -700,15 +812,21 @@ boundary term except the bound, with the margin `7/8`; in the place of the bound
 bounded above at the real arguments of its domain, and any two of its values along a family of
 the class `𝒜` (the families of the pairs of the sets `𝔈_m(□^♮; θρ)` of `def:evaluation-pairs`
 which lie in its domain together with their real point, with holomorphic families of rotations
-and of boundary fields) differ by at most `B₀ 𝒩_X`.
+and of boundary fields) differ by at most `B₀ 𝒩_X`.  If it depends on the pending variables of
+the region, its rotations satisfy `eq:anchor-rotation`, `‖r(y)^{±1} - 1‖ ≤ λ θ^a_m`, at the
+anchors `y` of the region (`anchors`), with `θa = θ^a_m`.
 
-Partial: the anchor conditions on the rotations and on the pairs of a term which depends on the
-pending variables (`eq:anchor-rotation`, `eq:anchor-move`) and the reality of the pending
-variables are not yet stated (ledger #88). -/
+Partial: the anchor condition `eq:anchor-move` on the pairs of a term which depends on the pending
+variables (it needs the field of the move of the pairs of `def:evaluation-pairs`), and the
+anchor conditions of the boundary terms of the later scales which depend on the pending variables
+of the region (they need the pending variables of each region, S3g), are not yet stated (ledger
+#88). -/
 structure IsRelicTerm (cube : π.Idx) (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X)))
-    (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n))
+    (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (geo : BoundaryGeometry π)
+    (S : ℕ → Set (Fin 4 × Site n))
     (𝒜 : Set (PolydiscFamily (PairOn N (B.support {cube}) × (Site n → GLN) × (Fin j → Form1 N n))))
-    (B₀ 𝒩 : ℝ) : Prop extends B.IsBoundaryShape G {{cube}} 𝔘 Ω ρ Sb where
+    (B₀ 𝒩 : ℝ) (anchors : Finset (Site n)) (θa : ℝ) : Prop
+    extends B.IsBoundaryShape G {{cube}} 𝔘 Ω ρ geo S where
   /-- The margin is `7/8`. -/
   margin_eq : ρ.margin = 7 / 8
   /-- Real at the real arguments of the domain. -/
@@ -721,6 +839,10 @@ structure IsRelicTerm (cube : π.Idx) (𝔘 : (X : Finset π.Idx) → Set (PairO
     Set.MapsTo φ.toFun φ.domain (B.domain {cube} F p) → ∀ s ∈ φ.domain, ∀ s' ∈ φ.domain,
       ‖B {cube} (φ.toFun s).1 F p (φ.toFun s).2.1 (φ.toFun s).2.2 -
         B {cube} (φ.toFun s').1 F p (φ.toFun s').2.1 (φ.toFun s').2.2‖ ≤ B₀ * 𝒩
+  /-- `eq:anchor-rotation`: a term which depends on the pending variables is defined at the
+  rotations with `‖r(y)^{±1} - 1‖ ≤ λ θ^a_m` at the anchors only. -/
+  anchor_rotation : ¬ B.PendingFree {cube} → ∀ F p, ∀ t ∈ B.domain {cube} F p, ∀ y ∈ anchors,
+    AnchorBound (t.2.1 y) (ρ.margin * θa)
 
 end BoundaryFamily
 

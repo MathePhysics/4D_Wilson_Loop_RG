@@ -1,4 +1,5 @@
 import CoreLean.CubeCountTorus
+import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeTest
@@ -73,9 +74,17 @@ statement about a measure.
   `α_{0,n}`, `α_{1,n}`), the families of the relic terms restrict into their classes on `□^♮ ∩ W`
   (`DensitySpaces.relicFamiliesIn`), and the terms depend on the restriction only
   (`BoundaryFamily.ReadsOn`).
-* The classes of terms (`IsRegular`, `IsRegularAlong`, `RTermFamily.IsBounded`,
-  `BoundaryFamily.IsBounded`, `IsRelicTerm`) are still partial (ledger #85–#88): no theorem takes
-  `IsDensity` as a hypothesis until they are completed.
+* **The classes of terms** (`IsRegular`, `IsRegularAlong`, `RTermFamily.IsBounded`,
+  `BoundaryFamily.IsBounded`, `IsRelicTerm`) state every clause of `def:regular-terms`,
+  `def:derived-terms` and `def:other-terms` except (ledger #85–#88): the covariance (iv) of the
+  sums at the minimal configurations of the regular families (#85); the anchor condition
+  `eq:anchor-move` on the pairs of a relic term which depends on its pending variables, which
+  needs the field of the move of `def:evaluation-pairs` (#88, with #89); and the anchor conditions
+  of the boundary terms of the later scales which depend on the pending variables of a region,
+  which need the pending variables of each region (#88, S3g).  The boundary terms read the sets of
+  the label (`Label.boundaryGeometry`: supports, the reach of the boundary field, the far parts,
+  the bound of the range) and the bonds `𝖲_i` of the term (`CoreTerm.boundaryBonds`, free data,
+  #98).  No theorem takes `IsDensity` as a hypothesis while these and #97–#99 remain.
 -/
 
 open MeasureTheory Finset
@@ -144,11 +153,6 @@ def backgroundConfig (x : t.Field) : Config N C.size :=
 theorem isGField_backgroundConfig (x : t.Field) :
     LatticeKappa.IsGField G (t.backgroundConfig x) :=
   GField.isGField_toConfig _
-
-/-- The bonds of `𝖲_i` with both ends in the set `Y` (for `Y` the support `X^♮` of a boundary
-term: the bonds `Sb X i` of `BoundaryFamily.IsBoundaryShape`). -/
-def boundaryBondsIn (Y : Finset (Site C.size)) (i : ℕ) : Set (Fin 4 × Site C.size) :=
-  {b | b ∈ t.boundaryBonds i ∧ b.2 ∈ Y ∧ b.2 + (C.L ^ (i - 1)) • unit C.size b.1 ∈ Y}
 
 /-- The family `𝐑^{(j+1)}` of `𝐑`-terms of the scale `j + 1 ≤ n` of the term. -/
 abbrev rFamily (j : Fin n) : RTermFamily N (C.pi (j + 1) (t.label.succ_le_k j)) :=
@@ -572,16 +576,16 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
     (t.bFamily j).IsBounded G (t.label.boundaryDomains j)
       (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.bFamily j).support X)) t.label.Ω ρ
-      (fun X ↦ t.boundaryBondsIn ((t.bFamily j).support X)) c.B₀ c.κ
+      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.boundaryBonds c.B₀ c.κ
   /-- (iii) The relic terms, inside the spaces of the pairs on `□^♮ ∩ W`. -/
   relic : ∀ r (hr : r ∈ t.label.relics), ∃ ρ : BoundaryRadii,
     (t.relicTerm r hr).term.IsRelicTerm G (t.relicTerm r hr).cube
       (fun X ↦ S.layerPairsIn r.1 t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.relicTerm r hr).term.support X))
-      t.label.Ω ρ (fun X ↦ t.boundaryBondsIn ((t.relicTerm r hr).term.support X))
+      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr)) t.boundaryBonds
       (S.relicFamiliesIn r.1 t.label.support
         ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}))
-      c.B₀ (S.relicNumber r)
+      c.B₀ (S.relicNumber r) (C.relicAnchors r) (C.anchorConst * c.collection.ρ₂ r.1)
   /-- (`def:label`) The boundary terms read the pairs on `X^♮ ∩ W` only. -/
   boundary_readsOn : ∀ j : Fin n,
     (t.bFamily j).ReadsOn (t.label.boundaryDomains j) t.label.support
