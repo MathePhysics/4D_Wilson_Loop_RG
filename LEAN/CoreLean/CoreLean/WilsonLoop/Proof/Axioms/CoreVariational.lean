@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.CubeCollar
 import CoreLean.WilsonLoop.Core.CubeProblem
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
+import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimiserExistence
@@ -429,6 +430,20 @@ info: 'CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset
 
+/-! ### `Core.FieldAverageLocality` -/
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_apply_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_apply_congr
+
+/--
+info: 'CoreLean.WilsonLoop.fieldAverage_apply_congr_of_bondCells' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldAverage_apply_congr_of_bondCells
+
 /-! ### `Core.LocalAverages` -/
 
 /--
@@ -442,12 +457,6 @@ info: 'CoreLean.MultiscaleAverages.Mcfg_apply_congr' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.Mcfg_apply_congr
-
-/--
-info: 'CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone
 
 /--
 info: 'CoreLean.WilsonLoop.Scales.centre_cast_mem_of_blockPair' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -529,6 +538,24 @@ info: 'CoreLean.WilsonLoop.stepAverage_apply_congr' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.stepAverage_apply_congr
 
+/--
+info: 'CoreLean.MultiscaleAverages.IsBlockCone.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.IsBlockCone.mono
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_apply_congr_of_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_apply_congr_of_cone
+
 /-! ### `Core.MinimalOrbit` -/
 
 /--
@@ -602,6 +629,14 @@ info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_mem_orbit' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_mem_orbit
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.apply_centre_eq_one_of_mem_detGauges_of_mem_layerBonds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.apply_centre_eq_one_of_mem_detGauges_of_mem_layerBonds
 
 /-! ### `Core.MinimiserExistence` -/
 

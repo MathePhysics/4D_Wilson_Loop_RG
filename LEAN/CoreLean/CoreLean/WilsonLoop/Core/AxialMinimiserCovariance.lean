@@ -17,11 +17,10 @@ of `𝐔` only where the problem reads them.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Data.EqOnProblem`: data which agree where the problem on a support reads
-  them.
-* `CoreLean.WilsonLoop.fieldsWithData_congr`, `isMinimal_congr`,
-  `DomainSeq.isAxialGaugeOn_congr`, `axialMinimiser_congr`: the constraint set, the minimal fields,
-  the axial gauge on the support and the minimiser read the data only where the problem does.
+* `CoreLean.WilsonLoop.isMinimal_congr`, `DomainSeq.isAxialGaugeOn_congr`,
+  `axialMinimiser_congr`: the minimal fields, the axial gauge on the support and the minimiser read
+  the data only where the problem does (`CoreLean.WilsonLoop.Data.EqOnProblem`; for the
+  constraint set, `CoreLean.WilsonLoop.fieldsWithData_congr`, `Core/ConstraintLocality.lean`).
 * `CoreLean.WilsonLoop.axialMinimiser_gauge`: the minimiser of `V^u` is the transform by `u` of the
   minimiser of `V`, for every gauge transformation `u` which preserves the axial gauge.
 
@@ -46,54 +45,6 @@ section Congr
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
   {W : Finset (Site S.size)} {V V' : Data G S}
-
-omit [CompactSpace G.carrier] in
-/-- **Data which agree where the variational problem on `W` reads them** (Core,
-`def:regular-fields`(ii), `def:support`(ii)): `V` and `V'` agree on the bonds of the layers of `D`
-with both ends in `W` (the constraints `𝔙_W`), and their datum `V₀` agrees off the bonds of `W`
-(the background by which a field on `W` is continued).  The minimiser reads the data only there
-and through their regularity (`axialMinimiser_congr`). -/
-structure Data.EqOnProblem (D : DomainSeq S e he R) (W : Finset (Site S.size)) (V V' : Data G S) :
-    Prop where
-  /-- The data agree on the bonds of the layers with both ends in `W`. -/
-  layer : ∀ j (hj : j ≤ S.k), ∀ b ∈ D.layerBonds j hj, (S.cells j hj).centre b.2 ∈ W →
-    (S.cells j hj).centre (b.2 + unit _ b.1) ∈ W → V j b.1 b.2 = V' j b.1 b.2
-  /-- The data `V₀` agree off the bonds of `W`. -/
-  background : ∀ b ∉ bondsIn W, V.background b.1 b.2 = V'.background b.1 b.2
-
-namespace Data.EqOnProblem
-
-variable {V'' : Data G S}
-
-omit [CompactSpace G.carrier] in
-@[refl]
-theorem refl (D : DomainSeq S e he R) (W : Finset (Site S.size)) (V : Data G S) :
-    V.EqOnProblem D W V :=
-  ⟨fun _ _ _ _ _ _ ↦ rfl, fun _ _ ↦ rfl⟩
-
-omit [CompactSpace G.carrier] in
-@[symm]
-theorem symm (h : V.EqOnProblem D W V') : V'.EqOnProblem D W V :=
-  ⟨fun j hj b hb h1 h2 ↦ (h.layer j hj b hb h1 h2).symm, fun b hb ↦ (h.background b hb).symm⟩
-
-omit [CompactSpace G.carrier] in
-theorem trans (h : V.EqOnProblem D W V') (h' : V'.EqOnProblem D W V'') :
-    V.EqOnProblem D W V'' :=
-  ⟨fun j hj b hb h1 h2 ↦ (h.layer j hj b hb h1 h2).trans (h'.layer j hj b hb h1 h2),
-    fun b hb ↦ (h.background b hb).trans (h'.background b hb)⟩
-
-end Data.EqOnProblem
-
-/-- **The constraints `𝔙_W(V)` read the data only where the problem does** (Core,
-`def:regular-fields`(ii), `def:support`(ii)): data which agree on the bonds of the layers with both
-ends in `W` and off the bonds of `W` have the same fields with these data. -/
-theorem fieldsWithData_congr (h : V.EqOnProblem D W V') :
-    fieldsWithData hr D W V = fieldsWithData hr D W V' := by
-  ext U
-  simp only [fieldsWithData, Set.mem_ofPred_eq, SupportField.extend_congr_background h.background U]
-  refine forall_congr' fun j ↦ forall_congr' fun hj ↦ forall_congr' fun b ↦
-    forall_congr' fun hb ↦ forall_congr' fun h1 ↦ forall_congr' fun h2 ↦ ?_
-  rw [h.layer j hj b hb h1 h2]
 
 /-- Data with the same constraints `𝔙_W` have the same minimal fields. -/
 theorem isMinimal_congr {hG : G.LieInput} {ε₀ : ℝ}

@@ -1,3 +1,4 @@
+import CoreLean.RetainedSupportCovariance
 import CoreLean.RetainedSupportedCriticalRegular
 import CoreLean.RetainedSupportedMinimalOrbit
 import CoreLean.WilsonLoop.Core.SupportBridge
@@ -6,11 +7,15 @@ import CoreLean.WilsonLoop.Core.SupportBridge
 # Upstream's theorems on a support, in the form used here
 
 Upstream formalises two theorems of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) on the
-variational problem on a support (`thm:support`): `lem:critical-regular`
+variational problem on a support (`thm:support`), `lem:critical-regular`
 (`CoreLean.RetainedVariational.retained_supported_critical_regular_at_least`) and
-`thm:minimiser`(i), (i′) (`CoreLean.RetainedVariational.retained_supported_minimal_orbit`).  Both
-are stated with many constants, for a sequence `S : SeqDom` which serves only to fix the scale
-factor `L`, and for the sets `S.ef ⁻¹' W` of fine sites of a set `W` of the torus with the wide
+`thm:minimiser`(i), (i′) (`CoreLean.RetainedVariational.retained_supported_minimal_orbit`), and
+the comparison of the action in the proof of the latter
+(`CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`), and the covariance
+of the critical fields of `lem:problem-covariance`
+(`CoreLean.RetainedVariational.retained_support_problem_covariance`).  They are stated
+with many constants, for a sequence `S : SeqDom` which serves only to fix the scale factor `L`,
+and for the sets `S.ef ⁻¹' W` of fine sites of a set `W` of the torus with the wide
 collar.  This file restates each of them once, with the hypotheses as
 `CoreLean.WilsonLoop.UpstreamSupportAt` (`Core/SupportBridge.lean`) and with only the constants and
 the properties of them that the proofs of this library use, so that those proofs do not take the
@@ -28,6 +33,14 @@ upstream statements apart by position.
 * `CoreLean.WilsonLoop.exists_supportedMinimiser`: upstream's `thm:minimiser`(i), (i′) on a
   support: for data regular with `0 ≤ ε₁ ≤ a^v_1` there is a minimiser in `𝔘_W(B₃ ε₁)`, whose
   minimal fields are critical and form one orbit (`RetainedSupportedMinimalOrbitAt`).
+* `CoreLean.WilsonLoop.exists_supportedOrbitComparison`: upstream's comparison of the action on a
+  support, for all data: a critical field regular with `a^v_0` has the least action on the
+  fibre, and the fields with the same action form its orbit
+  (`RetainedSupportedOrbitComparisonAt`).
+* `CoreLean.WilsonLoop.exists_supportedCriticalField_gaugeSupportedConfig`: upstream's
+  covariance of the critical fields on a support, below its threshold `δ` and for `4L ≤ RM`.
+* `CoreLean.RetainedVariational.mem_supportedDataFibre_layerData`: a supported configuration lies
+  in the fibre of its own data.
 
 ## References
 
@@ -69,6 +82,18 @@ theorem torus_L (L : ℕ) (hodd : Odd L) (hL : 3 ≤ L) : (torus L hodd hL).L = 
   rfl
 
 end Lattices.SeqDom
+
+namespace RetainedVariational
+
+/-- **A supported configuration lies in the fibre of its own data**: the data of the fibre
+`SupportedDataFibre T X V` read by a supported configuration `U` are
+`RetainedGauge.layerData T (supportedConfigValue T X U)`. -/
+theorem mem_supportedDataFibre_layerData {N : ℕ} (T : SeqDom)
+    (X : Set (Site (SequenceAverages.N0 T))) (U : SupportedConfig T X N) :
+    U ∈ SupportedDataFibre T X (RetainedGauge.layerData T (supportedConfigValue T X U)) :=
+  fun _ _ ↦ rfl
+
+end RetainedVariational
 
 namespace WilsonLoop
 
@@ -118,12 +143,12 @@ theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats
 by `thm:support`; `CoreLean.RetainedVariational.retained_supported_minimal_orbit`).  For a gauge
 group with a Lie input, closed and connected, an odd `L ≥ 3` and every `m_min`, there are
 `m₁ ≥ max {m_min, 2}`, `R₂ ≥ 21 L`, `a^v_0`, `a^v_1 > 0` and `B₃ ≥ 1` with: on every support
-satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₂`, of a sequence with `20 M₁ a_k < ℓ_𝕋`,
-for data `V` with values in `G`, regular with `0 ≤ ε₁ ≤ a^v_1`, there is a field in `𝔘_W(B₃ ε₁)`
-minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`, the minimal fields are critical, and the critical fields in
-`𝔘_W(a^v_0) ∩ 𝔙_W(V)` are its gauge transforms by the transformations trivial on `𝐁`
-(`RetainedSupportedMinimalOrbitAt`).  (Upstream's further constraints on the constants and its
-covering bounds are not used here.) -/
+satisfying upstream's hypotheses for `M₁ = L^{m₁}` and `R₂`, of a sequence with `20 M₁ a_k < ℓ_𝕋`
+(`10 M₁ < L^{m_𝕋}` in upstream's units), for data `V` with values in `G`, regular with
+`0 ≤ ε₁ ≤ a^v_1`, there is a field in `𝔘_W(B₃ ε₁)` minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`, the minimal
+fields are critical, and the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` are its gauge transforms by
+the transformations trivial on `𝐁` (`RetainedSupportedMinimalOrbitAt`).  (Upstream's further
+constraints on the constants and its covering bounds are not used here.) -/
 theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L) (mMin : ℕ) :
     ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * L ≤ R₂ ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
@@ -137,6 +162,61 @@ theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
   refine ⟨m₁, R₂, aV0, aV1, B₃, hm, hm₂, hR₁.trans hR₁₂, haV1, hB₃, ?_⟩
   rintro T _ ⟨hTL, hTm, hTR, W, hW, rfl⟩ hT V hVG ε₁ hε₁ hε₁a hV
   exact (hup T hTL hTm hTR hT W hW V hVG ε₁ hε₁ hε₁a hV).orbit hG T W
+
+/-- **Upstream's comparison of the action on a support** (Core, the proof of `thm:minimiser`(i),
+(ii), l.6887, "Minimality" and "(ii)", with the strictness of `lem:slice-convexity`, on a support by
+`thm:support`; `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider` with the
+plaquette fields and the zero slice of
+`CoreLean.RetainedVariational.retained_plaquette_fields_with_zero_slice`).  For a gauge group with a
+Lie input, closed and connected, an odd `L ≥ 3`, every `m_min` and every `R₀`, there are
+`m₁ ≥ max {m_min, 2}`, `R₂ ≥ R₀` and `c > 0` with: on every support satisfying upstream's hypotheses
+for `M₁ = L^{m₁}` and `R₂`, of a sequence with `20 M₁ a_k < ℓ_𝕋` (`10 M₁ < L^{m_𝕋}` in upstream's
+units), for **all** data `V` and every `0 < a^v_0 ≤ c`, a field critical and regular with `a^v_0` in
+the fibre of `V` has the least action on the fields of the fibre regular with `a^v_0`, and the
+fields with the same action are its gauge transforms by transformations with values in `G` fixing
+the determining set (`RetainedSupportedOrbitComparisonAt`).  No regularity of the data is
+assumed. -/
+theorem exists_supportedOrbitComparison (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hodd : Odd L) (hL : 3 ≤ L)
+    (mMin R₀ : ℕ) :
+    ∃ (m₁ R₂ : ℕ) (c : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ R₀ ≤ R₂ ∧ 0 < c ∧
+      ∀ ⦃T : SeqDom⦄ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, UpstreamSupportAt T L m₁ R₂ X →
+      10 * T.L ^ T.mM < T.L ^ T.mT → ∀ (V : LBond T → GLN) (aV0 : ℝ), 0 < aV0 → aV0 ≤ c →
+        RetainedSupportedOrbitComparisonAt hG T X V aV0 := by
+  obtain ⟨m₁, R₁, ρ, cBox, BBox, hm, hm₂, -, -, hcBox, -, -, hP36, Rzero, cZero, aZero, rReal,
+      hcZero, haZero, hrReal, hZero⟩ :=
+    retained_plaquette_fields_with_zero_slice (SeqDom.torus L hodd hL) hG hGc hconn mMin
+  obtain ⟨Rmin, c, hc, hup⟩ := retained_supported_orbit_comparison_provider hG hGc hconn L m₁ R₁
+    hL hm₂ ρ cBox BBox hcBox hP36 Rzero cZero aZero rReal hcZero haZero hrReal hZero
+  refine ⟨m₁, max Rmin R₀, c, hm, hm₂, le_max_right _ _, hc, fun T X hX hT V aV0 ha hac ↦ ?_⟩
+  obtain ⟨hTL, hTm, hTR, W, hW, rfl⟩ := hX.mono (le_max_left _ _)
+  exact hup T hTL hTm hTR hT W hW V aV0 ha hac
+
+/-- **Upstream's covariance of the critical fields on a support** (Core, `lem:problem-covariance`,
+the critical clause, on a support by `thm:support`;
+`CoreLean.RetainedVariational.retained_support_problem_covariance`, its third clause).  For a
+gauge group with a Lie input, closed and connected, and `L ≥ 3`, there is `δ > 0` with: for every
+sequence `T` with the scale factor `L` and `4L ≤ RM`, every set `X` of fine sites with the collar
+of the constraints, `0 ≤ α ≤ δ`, all data `V` and every function `u` with values in `G`, the gauge
+transform (`gaugeSupportedConfig`) of a critical field of the fibre of `V` regular with `α` is
+critical.
+
+Upstream proves it through its `lem:critical` (`retained_critical_supported`: below `δ` a
+supported field is critical if and only if it is stationary in its fibre), so that
+`δ = min {ε_b, ε/L²}` plays the part of the threshold `min {c_b, L⁻² c'₄}` of the Core's
+`lem:critical`, and the hypothesis `4L ≤ RM` is that of upstream's `lem:critical` (ledger #143).
+The Core states `lem:problem-covariance` for `ε₀ ≤ L⁻² c'₄` and `2L ≤ RM`. -/
+theorem exists_supportedCriticalField_gaugeSupportedConfig (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃T : SeqDom⦄, T.L = L → 4 * T.L ≤ T.R * T.L ^ T.mM →
+      ∀ ⦃X : Set (Site (SequenceAverages.N0 T))⦄, SupportCollar T X →
+      ∀ ⦃α : ℝ⦄, 0 ≤ α → α ≤ δ → ∀ (V : LBond T → GLN) (u : Site (SequenceAverages.N0 T) → GLN),
+      (∀ x, u x ∈ G.carrier) → ∀ U ∈ SupportedDataFibre T X V, SupportedRegularField T hG X U α →
+        SupportedCriticalField T hG X U →
+          SupportedCriticalField T hG X (gaugeSupportedConfig T X u U) := by
+  obtain ⟨δ, hδ, h⟩ := retained_support_problem_covariance hG hGc hconn L hL
+  exact ⟨δ, hδ, fun T hTL hRM X hX α hα hαδ V u hu U hU hreg hcrit ↦
+    (h T hTL hRM X hX α hα hαδ V u hu).2.2.1 U ⟨hU, hreg⟩ hcrit⟩
 
 end WilsonLoop
 

@@ -248,8 +248,8 @@ theorem eqOnProblem_boundaryData_gauge {ℓ₀ : Label C n} {hk : n < C.k}
       ((ℓ₀.step σ hLR).boundarySeq P n hk) ((ℓ₀.step σ hLR).boundaryRegion n)
       (((ℓ₀.step σ hLR).boundaryData P n hk F).gauge
         fun z ↦ w ((ℓ₀.step σ hLR).toDomainSeq.stepCentre n hk z)) :=
-  ⟨fun _ hj _ hb _ _ ↦ boundaryData_gauge_apply_of_notMem F w hj
-      ((DomainSeq.mem_layerBonds _).1 hb).2.1 ((DomainSeq.mem_layerBonds _).1 hb).2.2,
+  ⟨⟨fun _ hj _ hb _ _ ↦ boundaryData_gauge_apply_of_notMem F w hj
+      ((DomainSeq.mem_layerBonds _).1 hb).2.1 ((DomainSeq.mem_layerBonds _).1 hb).2.2⟩,
     fun _ hb ↦ background_boundaryData_gauge_of_notMem F w hb⟩
 
 /-- **The localised minimiser is covariant: `U_𝖸(𝐔^w) = U_𝖸(𝐔)^ŵ`** (Core, the proof of

@@ -21,23 +21,22 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 /-!
 # Axioms used by the proof files
 
-The statements which remain to be proved are
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients` and the two statements of Lie theory
-behind the representation constant `c_π`, `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and the five leaves of the minimiser branch
-(Core, `thm:minimiser` with `thm:support`; its roots `CoreLean.WilsonLoop.exists_isCriticalOrbit`
-and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
-`CoreLean.WilsonLoop.exists_hasCriticalFields`, `CoreLean.WilsonLoop.exists_criticalRegularBound`,
-`CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
-`CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
-`CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
-`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`.  The results
-guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
-except those which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds
-in terms of `c_π`, and the roots of the minimiser branch with their consequences, among them the
-covariance of the boundary field of a step, `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`),
-whose guards record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
-declaration changes.
+The statements which remain to be proved are `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`
+and the two statements of Lie theory behind the representation constant `c_π`,
+`CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
+`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`; the parts of the Core's `lem:unit-average-bond`,
+stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and, off the path of the roots of the
+minimiser branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
+criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
+(Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
+`CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
+the boundary field of a step (Core, `lem:boundary-covariance`(i),
+`CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
+`CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`) are proved.  The results guarded in the files
+imported here are proved from the three standard axioms of Lean and Mathlib, except those which rest
+on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds in terms of `c_π`, and
+the consequences of the open statements), whose guards record `sorryAx`.  Each `#guard_msgs` fails
+the build if the list of axioms of the declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 
@@ -50,7 +49,7 @@ The guards are split by layer, each file grouping them by the module which decla
   and their depth, and the supports;
 * `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;
 * `Proof/Axioms/CoreMinimiser.lean`: the minimal orbit of the Core (`thm:minimiser`,
-  `thm:support`) and the nodes of its proof, five of them stated with a `sorry`;
+  `thm:support`) and the nodes of its proof;
 * `Proof/Axioms/CoreAxial.lean`: the axial gauge of the Core (`def:transports`,
   `def:axial-gauge`, `lem:axial-representative`) and the minimiser in the axial gauge;
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;

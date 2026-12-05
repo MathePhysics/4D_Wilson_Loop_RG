@@ -40,8 +40,12 @@ This file provides the bridges between the shapes.
 * `CoreLean.WilsonLoop.UpstreamSupportAt T L m₁ R₂ X`: `T` and the set `X` of fine sites satisfy
   the hypotheses of upstream's theorems on a support for `L`, `M₁ = L^{m₁}` and `R₂`.
 
+* `CoreLean.WilsonLoop.HoldsOnCollaredAt κ L P`: `P D W` holds for every sequence `D` with the
+  scale factor `L` and `κ L ≤ R L^e`, and every set `W` with upstream's collar.
+
 ## Main statements
 
+* `CoreLean.WilsonLoop.UpstreamSupportAt.mono`: upstream's hypotheses are monotone in `R₂`.
 * `CoreLean.WilsonLoop.DomainSeq.toSeqDom_reblock`: `(D.reblock e' _).toSeqDom` is upstream's
   `retainedBaseReblock D.toSeqDom e' _ _`.
 * `CoreLean.WilsonLoop.DomainSeq.isRegularData_reblock_iff`,
@@ -111,7 +115,51 @@ theorem two_mul_L_le (h : UpstreamSupportAt T L m₁ R₂ X) (hR : 2 * L ≤ R�
   rw [h.L_eq]
   exact (hR.trans h.le_R).trans (Nat.le_mul_of_pos_right _ (pow_pos (h.L_eq ▸ T.Lpos) _))
 
+/-- **Monotonicity in the separation**: upstream's hypotheses for `R₂` give those for every
+`R₂' ≤ R₂` (a wider collar is a collar). -/
+theorem mono (h : UpstreamSupportAt T L m₁ R₂ X) {R₂' : ℕ} (hR : R₂' ≤ R₂) :
+    UpstreamSupportAt T L m₁ R₂' X := by
+  obtain ⟨W, hW, hX⟩ := h.exists_wideCollar
+  refine ⟨h.L_eq, h.mM_eq, hR.trans h.le_R, W, fun x hx y hy ↦ ?_, hX⟩
+  refine lt_of_le_of_lt ?_ (hW x hx y hy)
+  gcongr
+  exact (Lattices.sp_pos T.Lpos 1).le
+
 end UpstreamSupportAt
+
+/-- **A property holds on every set with upstream's collar** (the hypotheses under which the
+Core's lemmas on the variational problem on a set `W` of fine sites are stated, `def:support`,
+`thm:support`, and the form of upstream's theorems on a support): `P D W` holds for every sequence
+of domains `D` with the scale factor `L` and `κ L ≤ R L^e`, and every set `W` of fine sites with
+the collar of the constraints (`CoreLean.RetainedVariational.SupportCollar`, read on upstream's
+fine sites of `D.toSeqDom`).  The Core's standing hypothesis is `κ = 2` (`lem:layer-bonds`);
+upstream's covariance of criticality on a support asks `κ = 4`.  The supports of `def:support`
+have the collar (`CoreLean.WilsonLoop.DomainSeq.Support.retainedSupportWideCollar`). -/
+def HoldsOnCollaredAt (κ L : ℕ) (P : DomainSeq.SupportPred) : Prop :=
+  ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] (D : DomainSeq S e he R)
+    (W : Finset (Site S.size)), S.L = L → κ * S.L ≤ R * S.L ^ e →
+    RetainedVariational.SupportCollar D.toSeqDom
+      (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) → P D W
+
+namespace HoldsOnCollaredAt
+
+variable {κ L : ℕ} {P P' : DomainSeq.SupportPred}
+
+/-- **Monotonicity**: a property which holds on every set with the collar for `κ L ≤ R L^e`
+holds, and so does every weaker property, for every `κ' ≥ κ`. -/
+theorem mono (h : HoldsOnCollaredAt κ L P)
+    (hP : ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R)
+      (W : Finset (Site S.size)), P D W → P' D W)
+    {κ' : ℕ} (hκ : κ ≤ κ') : HoldsOnCollaredAt κ' L P' :=
+  fun _ _ _ _ _ D W hL hRM hW ↦
+    hP D W (h D W hL ((Nat.mul_le_mul_right _ hκ).trans hRM) hW)
+
+/-- Two properties which hold on every set with the collar hold together. -/
+theorem and (h : HoldsOnCollaredAt κ L P) (h' : HoldsOnCollaredAt κ L P') :
+    HoldsOnCollaredAt κ L fun D W ↦ P D W ∧ P' D W :=
+  fun _ _ _ _ _ D W hL hRM hW ↦ ⟨h D W hL hRM hW, h' D W hL hRM hW⟩
+
+end HoldsOnCollaredAt
 
 namespace DomainSeq
 

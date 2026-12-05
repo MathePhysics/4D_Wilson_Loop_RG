@@ -211,6 +211,7 @@ theorem axialMinimiser_spec {V : Data G S} (hV : IsRegularData hr D W V a₁v)
 
 variable [NeZero R]
 
+omit [NeZero R] in
 /-- `𝒢_𝐁` preserves the minimal fields: `𝔙_W(V^u) = 𝔙_W(V)` for `u ∈ 𝒢_𝐁`
 (`fieldsWithData_gauge_of_mem_detGauges`) and `lem:problem-covariance`. -/
 theorem IsMinimal.gauge_of_mem_detGauges [NeZero N] (hGc : IsClosed G.mats)

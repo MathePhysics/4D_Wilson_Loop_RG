@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.FittingSequences
-import CoreLean.WilsonLoop.Core.MinimalOrbit
+import CoreLean.WilsonLoop.Core.DeterminingSetBridge
+import CoreLean.WilsonLoop.Core.SupportedTheorems
 
 /-!
 # A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`
@@ -32,8 +32,12 @@ uniqueness of the admissible transformation (`lem:admissible-explicit`(iii)).
   orbit under `𝒢_𝐁`.
 * `CoreLean.WilsonLoop.CriticalIsStrictMin.mem_orbit_of_isCritical`: two critical fields in
   `𝔘_W(c) ∩ 𝔘_W(a₀)` lie in one orbit.
+* `CoreLean.WilsonLoop.criticalIsStrictMin_of_supportedOrbitComparison`: upstream's comparison
+  of the action on a support (`CoreLean.RetainedVariational.RetainedSupportedOrbitComparisonAt`)
+  gives `CriticalIsStrictMin`.
 * `CoreLean.WilsonLoop.exists_criticalIsStrictMin`: the statement holds at suitable numbers on
-  every support (`sorry`).
+  every support, from upstream's
+  `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`.
 
 ## Implementation notes
 
@@ -45,7 +49,9 @@ uniqueness of the admissible transformation (`lem:admissible-explicit`(iii)).
   `F(B_*) = A(U)`, and the hypotheses of `thm:landau-gauge` for `W` hold with `α₁ = 0`.  The data
   `V` enter only through `𝔙_W(V)`, and no regularity of `V` is needed.  The uniqueness (ii) then
   follows from the strictness (`mem_orbit_of_isCritical`), and `thm:critical`(ii) is not used
-  separately.
+  separately.  Upstream formalises the argument in this form, for all data, on a support
+  (`CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`); the proof of
+  `exists_criticalIsStrictMin` reads it on our fields.
 * **The numbers** `a₀` (the Core's conditions on `a^v_0`: `(20L + 3R₁) M₁ L³ a₀ ≤ c'₅`,
   `2(M₁ + 1) C_pf a₀ ≤ min {c₅, a₅}`, `8 B₂ C_pf a₀ ≤ min {a₃, a₄, a₅}`) and `c` (the bound of the
   critical field, `(M₁ + 1) C_pf c ≤ a₅` and `B₂ C_pf c ≤ a₅`) are upper bounds, chosen by the
@@ -116,6 +122,27 @@ theorem CriticalIsStrictMin.mem_orbit_of_isCritical (h : CriticalIsStrictMin hr 
     U' ∈ MulAction.orbit (D.detGauges G) U :=
   h.mem_orbit_of_isMinimal hU hU₀ (h.isMinimal hU' hU'₀)
 
+/-- **Upstream's comparison of the action is `CriticalIsStrictMin`** (the bridge to
+`CoreLean.RetainedVariational.RetainedSupportedOrbitComparisonAt`): on a set `W` with upstream's
+collar, for a sequence with `2L ≤ RM` and `0 < a ≤ c₂`, if upstream's comparison holds on the
+transported support at `a` for the data `V.toLayer` of all data `V`, then `CriticalIsStrictMin`
+holds at `a₀ = c = a`.  The action, the constraint sets, the critical fields and the orbits of
+`𝒢_𝐁` are upstream's through `SupportField.supportAction_toSupported`,
+`toSupported_mem_supported_iff` and `DomainSeq.mem_orbit_detGauges_iff_toSupported`. -/
+theorem criticalIsStrictMin_of_supportedOrbitComparison [NeZero N] (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : RetainedVariational.SupportCollar D.toSeqDom
+      (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
+    {a : ℝ} (ha : 0 < a) (hc : a ≤ regAvgSmallConst G r S.L)
+    (h : ∀ V : Data G S, RetainedVariational.RetainedSupportedOrbitComparisonAt hG D.toSeqDom
+      (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) (V.toLayer D) a) :
+    CriticalIsStrictMin hr D W hG a a := by
+  intro V U hU U' hU'
+  obtain ⟨hUF, hUR⟩ := (toSupported_mem_supported_iff hr hRM hW hG ha.le hc U).2 hU.1
+  obtain ⟨hU'F, hU'R⟩ := (toSupported_mem_supported_iff hr hRM hW hG ha.le hc U').2 hU'
+  obtain ⟨hle, heq⟩ := h V _ hUF hUR hU.2 _ hU'F hU'R
+  simp only [SupportField.supportAction_toSupported] at hle heq
+  exact ⟨hle, fun h ↦ D.mem_orbit_detGauges_iff_toSupported.2 (heq h.symm)⟩
+
 end StrictMin
 
 /-- **A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`, on every
@@ -145,9 +172,18 @@ the file): for `U'` in the set,
   `CoreLean.RetainedAdmissiblePair.retained_admissible_pair`), and `U' = U^{g⁻¹}`.
 The numbers: choose `c ≤ a₀`; the proof needs `(M₁ + 1) C_pf c ≤ a₅` for `thm:critical` at the
 pair `(U, J(U))`, and `8 B₂ C_pf a₀ ≤ a₄` so that `B_W ∈ 𝒦₀`.
-Missing in Lean: `def:background-field`, `prop:fixed-points` and `thm:critical` at the pair
-`(U, J(U))`, `lem:slice-convexity` on the lattice, and the bridges of upstream's Landau-gauge,
-axial and admissible pieces to our fields on a support (the Dirichlet domain `W°`).
+
+**The proof here** takes upstream's formalisation of this argument on a support,
+`CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`, in the form
+`exists_supportedOrbitComparison` (`Core/SupportedTheorems.lean`: for all data, on a support for
+the block size exactly `M₁ = L^{m₁}` and a separation `R ≥ R₂` with upstream's wide collar, of a
+sequence with `10 M₁ < L^{m_𝕋}`, and every `0 < a ≤ c_cmp`), and reads it on our objects through
+`criticalIsStrictMin_of_supportedOrbitComparison`: the sequence reblocked to `M₁`
+(`DomainSeq.reblock`) and a support for `R₂ + 1` satisfy upstream's hypotheses for `R₂`
+(`DomainSeq.Support.upstreamSupportAt`), the constraint sets and the action are upstream's
+(`toSupported_mem_supported_iff`, `SupportField.supportAction_toSupported`), and the orbits are
+those of `𝒢_𝐁` (`DomainSeq.mem_orbit_detGauges_iff_toSupported`).  The numbers: `M₁ = L^{m₁}`,
+`R = R₂ + 1` with `R₂ ≥ 2L`, and `a₀ = c = min {c_cmp, c₂}`.
 
 Departures from the source: the numbers are chosen by the theorem (ledger #94); the Core's
 relations of `a^v_0` with the numbers of unformalised results are part of the choice of `a₀`
@@ -157,7 +193,21 @@ theorem exists_criticalIsStrictMin {G : GaugeGroup N} [CompactSpace G.carrier] [
     {L : ℕ} (hL : 3 ≤ L) :
     ∃ (eM₁ R : ℕ) (a₀ c : ℝ), 0 < a₀ ∧ 0 < c ∧
       HoldsOnSupportsAt L eM₁ R fun D W ↦ CriticalIsStrictMin hr D W hG a₀ c := by
-  sorry
+  by_cases hodd : Odd L
+  swap
+  · exact ⟨0, 0, 1, 1, one_pos, one_pos, .of_not_odd hodd⟩
+  obtain ⟨m₁, R₂, c, -, -, hR₂, hc, hup⟩ :=
+    exists_supportedOrbitComparison hG G.isClosed_mats hconn hodd hL 0 (2 * L)
+  have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
+  refine ⟨m₁, R₂ + 1, min c (regAvgSmallConst G r L), min c (regAvgSmallConst G r L),
+    lt_min hc hc₂, lt_min hc hc₂, ?_⟩
+  intro S e he R _ D hD heM₁ W
+  -- reblock to the block size `M₁`: our support satisfies upstream's hypotheses there
+  have hX := W.upstreamSupportAt hD (Nat.lt_succ_self R₂)
+  have hcomp := hup hX hD.ten_mul_lt_toSeqDom_reblock
+  exact criticalIsStrictMin_of_supportedOrbitComparison (D := D.reblock m₁ hD.eM₁_le)
+    (hX.two_mul_L_le hR₂) (hX.supportCollar (by omega)) (lt_min hc hc₂)
+    (hD.L_eq ▸ min_le_right _ _) fun V ↦ hcomp _ _ (lt_min hc hc₂) (min_le_left _ _)
 
 end WilsonLoop
 

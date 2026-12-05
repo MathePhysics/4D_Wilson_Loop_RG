@@ -183,8 +183,10 @@ variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.m
 sequence of domains with `RM ≥ 4L`, a set `W` of fine sites with upstream's collar (in particular
 a support, `DomainSeq.Support.isCritical_of_isMinimal`), `0 < ε₀ ≤ c₂` and `ε'₀ < ε₀` with
 `ε'₀ ≤ criticalMarginConst G L` (the Core's `ε'₀ ≤ c_b`), a field `U ∈ 𝔘_W(ε'₀)` which is
-minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)` is critical there.  The group is connected, as in the Core; the
-Core's `ε₀ ≤ L⁻² c'₄` is `ε₀ ≤ c₂` here (see the implementation notes). -/
+minimal in `𝔘_W(ε₀) ∩ 𝔙_W(V)` is critical there.  The group is connected, as in the Core.  The
+range `ε₀ ≤ c₂` here contains the Core's `ε₀ ≤ L⁻² c'₄` (`c'₄ ≤ c₂`); on the excess, criticality
+is upstream's supported notion, the Core defining it only below `L⁻² c'₄` (see the implementation
+notes). -/
 theorem IsMinimal.isCritical {W : Finset (Site S.size)} {U : SupportField G W}
     (hmin : IsMinimal hr D W hG ε₀ V U) (hconn : IsConnected (G.carrier : Set GLN))
     (hRM : 4 * S.L ≤ R * S.L ^ e)

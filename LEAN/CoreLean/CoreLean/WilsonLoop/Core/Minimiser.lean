@@ -23,8 +23,9 @@ file states the two theorems together, at the generality of the support, as
 with the extension (i′) (the minimal fields form one orbit) as
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`.  Both are proved here from the nodes of the Core's
 proof, which are stated in `Core/CriticalExistence.lean`, `Core/CriticalRegular.lean`,
-`Core/CriticalMinimality.lean` and `Core/CriticalCovariance.lean` (with `sorry`s in the last
-two; the first two are proved from upstream's theorems on a support).  The file derives from
+`Core/CriticalMinimality.lean` and `Core/CriticalCovariance.lean`, all proved from upstream's
+theorems on a support (`Core/SupportedTheorems.lean`, `Core/SupportBridge.lean`,
+`Core/DeterminingSetBridge.lean`).  The file derives from
 these what the rest of the library uses: the hypothesis `CoreLean.WilsonLoop.MinimalOrbit` of
 `Core/MinimalOrbit.lean` at the Core's numbers, the part of (i′) which the Core proves, the
 statements with upstream's supported critical fields, and the problem of a cube.
@@ -422,14 +423,18 @@ of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (i
 * `exists_criticalRegularBound` (`Core/CriticalRegular.lean`): `lem:critical-regular`, from
   upstream's `CoreLean.RetainedVariational.retained_supported_critical_regular_at_least`
   (`exists_supportedCriticalRegular`, `Core/SupportedTheorems.lean`);
-* `exists_criticalIsStrictMin`: the minimality, with the strictness of `lem:slice-convexity`
-  (`sorry`);
-* `criticalFieldsOrbitClosed`: `lem:problem-covariance` for the critical fields and `𝒢_𝐁`, from
-  `SupportField.supportedCriticalField_gauge` and `fieldsWithData_gauge_of_mem_detGauges`
-  (`sorry`).
+* `exists_criticalIsStrictMin` (`Core/CriticalMinimality.lean`): the minimality, with the
+  strictness of `lem:slice-convexity`, from upstream's
+  `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider`
+  (`exists_supportedOrbitComparison`);
+* `exists_criticalFieldsOrbitClosed` (`Core/CriticalCovariance.lean`): `lem:problem-covariance`
+  for the critical fields and `𝒢_𝐁`, for `4L ≤ RM` and below upstream's threshold
+  `δ = min {ε_b, ε/L²}` of its `lem:critical`, from
+  `CoreLean.RetainedVariational.retained_support_problem_covariance` and
+  `fieldsWithData_gauge_of_mem_detGauges`.
 The numbers: `M₁` and `R₂` are the largest of the nodes' and the floors (with `M₁ ≥ L³ ≥ 10`,
-`R₂ ≥ 21 L`), `a^v_0 = min {a₀, c_lc, c₂, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and `a^v_1` is
-small enough for `B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
+`R₂ ≥ 21 L`), `a^v_0 = min {a₀, c_lc, c₂, δ, ā₀(eM₁, R₂)}`, `B₃ = B` of the induction, and
+`a^v_1` is small enough for `B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
 `B₃ a^v_1 ≤ criticalMarginConst G L`.  The nodes' numbers do not depend on the ceiling, which is
 why it may depend on `M₁` and `R₂`.
 
@@ -437,8 +442,15 @@ Departures from the source: (iii) and (iv) of `thm:minimiser` are not stated (le
 they are added they must be a further conjunct on the same numbers `K`, not a separate
 existential.  The relations with the numbers of unformalised results are the floors and the
 ceiling (#93).  `M₁` is one of the chosen numbers rather than the number of `thm:propagators`
-(#94).  `c₂` and `criticalMarginConst G L` stand for `L⁻² c'₄` and `c_b` (#65).  The condition
-`20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part of `MinimiserConstants.Fits` (#95). -/
+(#94).  The Core's `a^v_0 ≤ L⁻² c'₄` and `B₃ a^v_1 ≤ c_b` appear as `a^v_0 ≤ c₂`, implied by
+`L⁻² c'₄ ≤ c₂`, and `B₃ a^v_1 ≤ criticalMarginConst G L`, the threshold of upstream's
+`lem:critical`, a consequence of the Core's statement for a smaller `a^v_1` (#65; see the
+implementation notes of the file).  The proof uses
+`lem:problem-covariance` for the critical fields in upstream's form, for `4L ≤ RM` and below
+upstream's threshold `δ = min {ε_b, ε/L²}`, the threshold of upstream's `lem:critical` (the part
+of `min {c_b, L⁻² c'₄}`), so that `a^v_0 ≤ δ` is one more upper bound on the chosen number
+`a^v_0` (#143).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is part of
+`MinimiserConstants.Fits` (#95). -/
 theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) (e₀ R₀ : ℕ)
     (ā₀ : ℕ → ℕ → ℝ) (hā₀ : ∀ e R, 0 < ā₀ e R) :
@@ -447,14 +459,16 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hconn hL
   obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hconn hL
   obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hconn hL
+  obtain ⟨δ, hδ, hcov⟩ := exists_criticalFieldsOrbitClosed_of_four_mul_le hr hconn hG hL
   generalize heM₁ : max (max eE eC) (max eM (max 3 e₀)) = eM₁
   generalize hR₂ : max (max RE RC) (max RM (max (21 * L) R₀)) = R₂
   have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
   have hcm := criticalMarginConst_pos G L
   have hBE₀ : 0 < BE := zero_lt_one.trans_le hBE
   have hBC₀ : 0 < BC := zero_lt_one.trans_le hBC
-  generalize ha₀def : min (min a₀M cC) (min (regAvgSmallConst G r L) (ā₀ eM₁ R₂)) = a₀
-  have ha₀ : 0 < a₀ := ha₀def ▸ lt_min (lt_min ha₀M hcC) (lt_min hc₂ (hā₀ _ _))
+  generalize ha₀def :
+    min (min a₀M cC) (min (min (regAvgSmallConst G r L) δ) (ā₀ eM₁ R₂)) = a₀
+  have ha₀ : 0 < a₀ := ha₀def ▸ lt_min (lt_min ha₀M hcC) (lt_min (lt_min hc₂ hδ) (hā₀ _ _))
   have ha₀le := ha₀def.symm.le
   simp only [le_min_iff] at ha₀le
   generalize ha₁def : min (min a₁E (min (cM / BE) (a₀ / (2 * BE))))
@@ -482,7 +496,7 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
       a₁v_pos := ha₁
       one_le_B₃ := hBE
       two_mul_B₃_mul_a₁v_le := h₃
-      a₀v_le_regAvgSmallConst := ha₀le.2.1
+      a₀v_le_regAvgSmallConst := ha₀le.2.1.1
       B₃_mul_a₁v_le_criticalMarginConst := h₆ }
   refine ⟨K, (by omega : e₀ ≤ eM₁), (by omega : R₀ ≤ R₂),
     ha₀le.2.2, fun S e he R _ D hK heK W ↦ ?_⟩
@@ -492,16 +506,13 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
   have hRE : RE ≤ K.R₂ := by simp only [K]; omega
   have hRC : RC ≤ K.R₂ := by simp only [K]; omega
   have hRM : RM ≤ K.R₂ := by simp only [K]; omega
-  have hRM₂ : 2 * S.L ≤ R * S.L ^ e :=
-    le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK)
   have hcol := W.supportCollar (MinimiserConstants.Fits.two_le_R₂_mul hK)
-  have ha₀c₂ := MinimiserConstants.Fits.a₀v_le_regAvgSmallConst hK
   exact minimalOrbit_of_criticalIsStrictMin
     ((hE D (DomainSeq.FitsBlock.mono hK heE hRE) (heE.trans heK) (W.mono heE hRE)).mono h₁)
     (hC D (DomainSeq.FitsBlock.mono hK heC hRC) (heC.trans heK) (W.mono heC hRC))
     ((hM D (DomainSeq.FitsBlock.mono hK heM hRM) (heM.trans heK) (W.mono heM hRM)).mono
       ha₀le.1.1 le_rfl)
-    (criticalFieldsOrbitClosed hr G.isClosed_mats hconn hRM₂ hcol ha₀.le ha₀c₂)
+    (hcov D W.sites hK.L_eq (MinimiserConstants.Fits.four_mul_L_le hK) hcol ha₀.le ha₀le.2.1.2)
     hBE₀.le hcM hBC₀.le h₂ (by nlinarith) ha₀le.1.2 h₄ h₅
 
 /-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii), l.5604, proof l.6887, on a support by
@@ -518,9 +529,9 @@ sequence of domains which fits them (a block size `M ≥ M₁`, `RM ≥ R₂ M�
 It is the part (i), (ii) of `exists_isMinimalOrbit`
 (`MinimiserConstants.IsMinimalOrbit.isCriticalOrbit`), whose proof from the nodes of the Core's
 proof is described there; (ii) uses the strictness of `lem:slice-convexity`, which the Core
-states, as (i′) does, so the two theorems rest on the same open statements.  Upstream's proved
-pieces, to be connected at the nodes (namespaces `CoreLean.RetainedVariational`,
-`CoreLean.WalkLocal`, `CoreLean.RetainedGauge`):
+states, as (i′) does.  The nodes are proved from upstream's theorems on a support; the pieces of
+upstream's proofs of those theorems (namespaces `CoreLean.RetainedVariational`,
+`CoreLean.WalkLocal`, `CoreLean.RetainedGauge`) are:
 * `lem:critical` on a support: `retained_critical_supported`
   (`CoreLean/RetainedVariationalSupportedCritical.lean`; here through `IsMinimal.isCritical`);
 * `lem:support`: `retained_support_restriction` (`CoreLean/RetainedSupportRestrictionProof.lean`);

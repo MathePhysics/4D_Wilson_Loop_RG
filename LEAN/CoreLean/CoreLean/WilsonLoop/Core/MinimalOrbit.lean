@@ -30,6 +30,8 @@ of this file at those numbers without hypothesis.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.apply_centre_eq_one_of_mem_detGauges_of_mem_layerBonds`: for
+  `2L ≤ RM`, an element of `𝒢_𝐁` is `1` at both ends of every bond of a layer.
 * `CoreLean.WilsonLoop.CriticalOrbit.minimiserExists`: `CriticalOrbit` contains
   `CoreLean.WilsonLoop.MinimiserExists`.
 * `CoreLean.WilsonLoop.CriticalOrbit.isCritical_iff_mem_orbit`: under `CriticalOrbit`, the
@@ -109,6 +111,39 @@ theorem DomainSeq.mem_orbit_detGauges_iff {D : DomainSeq S e he R} {W : Finset (
     {U U' : SupportField G W} :
     U' ∈ MulAction.orbit (D.detGauges G) U ↔ ∃ u ∈ D.detGauges G, U' = U.gauge u :=
   ⟨fun ⟨g, hg⟩ ↦ ⟨g, g.2, hg.symm⟩, fun ⟨u, hu, h⟩ ↦ ⟨⟨u, hu⟩, h.symm⟩⟩
+
+/-- **Both ends of a bond of a layer are centres of cubes of the determining set** (Core,
+`def:regular-fields`; the step "`u ∈ 𝒢_𝐁`, for which `V^u = V`" of the proof of
+`lem:problem-covariance`): for `2L ≤ RM`, an element `u ∈ 𝒢_𝐁` equals `1` at both ends of every
+bond of the layer `Γ_j`.  An end in `Ω_j` is the centre of a cube of `Γ_j`; an end outside `Ω_j`
+lies in `Ω_{j-1}` (`DomainSeq.bondCells_subset_Ω_pred`) and, a point of `T^{(j)} ⊆ T^{(j-1)}`, is
+the centre of a cube of `Γ_{j-1}`. -/
+theorem DomainSeq.apply_centre_eq_one_of_mem_detGauges_of_mem_layerBonds
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {D : DomainSeq S e he R} {u : GaugeTransform G.carrier S.size}
+    (hu : u ∈ D.detGauges G) {j : ℕ} {hj : j ≤ S.k}
+    {b : Fin 4 × Site (S.cellNum j)} (hb : b ∈ D.layerBonds j hj) :
+    u ((S.cells j hj).centre b.2) = 1 ∧
+      u ((S.cells j hj).centre (b.2 + unit (S.cellNum j) b.1 : Site (S.cellNum j))) = 1 := by
+  have key : ∀ z : Site (S.cellNum j), (S.cells j hj).centre z ∈ S.bondCells hj b →
+      (S.cells j hj).centre z ∉ D.Ω (j + 1) → u ((S.cells j hj).centre z) = 1 := by
+    intro z hzb hz
+    by_cases hzj : (S.cells j hj).centre z ∈ D.Ω j
+    · exact hu j hj z (D.mem_layer.2 (Finset.mem_sdiff.2 ⟨hzj, hz⟩))
+    obtain _ | i := j
+    · exact absurd (D.Ω_zero ▸ Finset.mem_univ _) hzj
+    -- the end outside `Ω_{i+1}` is a centre of a cube of `Γ_i`
+    have hzi : (S.cells (i + 1) hj).centre z ∈ D.Ω i := D.bondCells_subset_Ω_pred hRM hj hb hzb
+    set x := (S.cells (i + 1) hj).centre z
+    have hx : (S.cells i (by omega)).centre ((S.cells i (by omega)).cubeOf x) = x :=
+      CubeGrid.centre_cubeOf_eq_self_iff.2 fun μ ↦ Blocks.IsMul.of_mul (l := S.L) <| by
+        change Blocks.IsMul (S.L ^ i * S.L) _
+        rw [← pow_succ]
+        exact (S.cells (i + 1) hj).isMul_centre z μ
+    have h := hu i (by omega) ((S.cells i (by omega)).cubeOf x)
+      (D.mem_layer.2 (Finset.mem_sdiff.2 ⟨hx ▸ hzi, hx ▸ hzj⟩))
+    rwa [hx] at h
+  obtain ⟨-, h₁, h₂⟩ := D.mem_layerBonds.1 hb
+  exact ⟨key _ (S.centre_mem_bondCells_left hj b) h₁, key _ (S.centre_mem_bondCells_right hj b) h₂⟩
 
 variable [CompactSpace G.carrier] [NeZero R] (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput)

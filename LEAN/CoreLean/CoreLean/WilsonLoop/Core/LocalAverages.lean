@@ -40,6 +40,10 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
   the ends of the bond.
 * `CoreLean.MultiscaleAverages.Mcfg_apply_congr`: the locality of upstream's average `Mcfg`, for
   every domain and logarithm.
+* `CoreLean.MultiscaleAverages.IsBlockCone`: a union of backward cones of the iterated average.
+* `CoreLean.MultiscaleAverages.Mpow_apply_congr_of_cone`: upstream's iterated average, for every
+  domain and logarithm of the group mean, reads a configuration on a union of backward cones only
+  at its bonds of `T^{(0)}`.
 * `CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone`: on a family of bonds closed under the
   locality of the average, on which every average takes the first branch of `eq:average`,
   upstream's holomorphic `Mpow` is `Mpow` with the domain and the logarithm of the Core.
@@ -183,21 +187,57 @@ theorem Mcfg_apply_congr (hj : j < k) (inN : GLN → Prop) (log : GLN → Mat)
   have e := avgG_scaleSite_congr (odd_two_mul_add_one h) (two_le_nn h m k (j + 1)) inN log κ y hV
   rwa [show (2 * h + 1) / 2 = h by omega] at e
 
+/-- **A union of backward cones of the iterated average** (Core, `def:average`,
+`lem:average`(ii)): a family `C i` of bonds of the lattices `T^{(i)}`, `i ≤ j`, which with a bond
+`c` of `T^{(i+1)}`, `i < j`, contains the bonds of `T^{(i)}` of its two blocks `B(c₋) ∪ B(c₊)`
+(`blockPair`).  The iterated average on `C j` reads the configuration only on `C 0`
+(`CoreLean.MultiscaleAverages.Mpow_apply_congr_of_cone`).
+
+Upstream's `CoreLean.SFLocality.ConeB` (`SFLocality.lean`) is the least such family over a set of
+bonds of `T^{(0)}`, built with the boxes `BoxBond` of the holomorphic average; its locality
+`CoreLean.SFLocality.Mpow_local` is stated for the holomorphic `Mpow` (the domain `True` and the
+series `LogM`) and for lattices with `4h + 4 ≤ nn`.  This notion serves every domain and logarithm
+of the group mean, with no bound on the size of the lattices. -/
+def IsBlockCone (hj : j ≤ k) (C : ∀ i, Fin 4 → Site (nn h m k i) → Prop) : Prop :=
+  ∀ i (hi : i < j) μ y, C (i + 1) μ y → ∀ σ (w : Site ((2 * h + 1) * nn h m k (i + 1))),
+    blockPair (2 * h + 1) μ y w → blockPair (2 * h + 1) μ y (w + unit _ σ) →
+      C i σ (w.cast (nn_succ h m k i (by omega)).symm)
+
+/-- A union of backward cones up to the order `j` is one up to every lower order. -/
+theorem IsBlockCone.mono {hj : j ≤ k} {C : ∀ i, Fin 4 → Site (nn h m k i) → Prop}
+    (hC : IsBlockCone hj C) {i : ℕ} (hij : i ≤ j) : IsBlockCone (hij.trans hj) C :=
+  fun l hl ↦ hC l (by omega)
+
+/-- **The locality of the iterated average on a backward cone** (Core, `def:average`,
+`lem:average`(ii)): let `C i` be a union of backward cones (`IsBlockCone`).  Two
+configurations of `T^{(0)}` which agree at the bonds of `C 0` have the same iterated average
+`Mpow` at the bonds of `C j`, for every domain and logarithm of the group mean. -/
+theorem Mpow_apply_congr_of_cone (inN : GLN → Prop) (log : GLN → Mat)
+    {U U' : Config N (nn h m k 0)} (hj : j ≤ k)
+    (C : ∀ i, Fin 4 → Site (nn h m k i) → Prop) (hC : IsBlockCone hj C)
+    (hU : ∀ μ y, C 0 μ y → U μ y = U' μ y) {μ : Fin 4} {y : Site (nn h m k j)} (hy : C j μ y) :
+    Mpow h m k inN log U j μ y = Mpow h m k inN log U' j μ y := by
+  induction j generalizing μ with
+  | zero => exact hU μ y hy
+  | succ j ih =>
+    have hjk : j < k := by omega
+    have e := nn_succ h m k j hjk
+    change Mcfg h m k _ _ j (Mpow h m k _ _ U j) μ y = Mcfg h m k _ _ j (Mpow h m k _ _ U' j) μ y
+    refine Mcfg_apply_congr hjk _ _ μ y fun σ w hw hw' ↦ ?_
+    rw [show w = (w.cast e.symm).cast e by simp, Config.cast_apply_cast, Config.cast_apply_cast]
+    exact ih hjk.le (hC.mono j.le_succ) (hC j (by omega) μ y hy σ w hw hw')
+
 variable {r : ℝ}
 
 /-- **The local iterated average** (Core, `def:average`, `lem:average`(ii)): let `C i` be a
-family of bonds of the lattices `T^{(i)}`, `i ≤ j`, which with a bond `c` of `T^{(i+1)}` contains
-the bonds of `T^{(i)}` of the two blocks `B(c₋) ∪ B(c₊)` (a union of backward cones), and suppose
+union of backward cones (`IsBlockCone`), and suppose
 that the loops of every bond of `C (i + 1)` lie in the ball of radius `r` for `M^i(U)` (the first
 branch of `eq:average` at every step of the cone).  Then on `C j` upstream's holomorphic `Mpow`
 (the domain `True` and the series `LogM`, `RetainedGauge.averaged`) agrees with `Mpow` with the
 domain and the logarithm of the Core, which is `M^j` (`CoreLean.WilsonLoop.toConfig_averagePow`).
 -/
 theorem Mpow_LogM_apply_of_cone (U : Config N (nn h m k 0)) (hj : j ≤ k)
-    (C : ∀ i, Fin 4 → Site (nn h m k i) → Prop)
-    (hC : ∀ i (hi : i < j) μ y, C (i + 1) μ y → ∀ σ (w : Site ((2 * h + 1) * nn h m k (i + 1))),
-      blockPair (2 * h + 1) μ y w → blockPair (2 * h + 1) μ y (w + unit _ σ) →
-        C i σ (w.cast (nn_succ h m k i (by omega)).symm))
+    (C : ∀ i, Fin 4 → Site (nn h m k i) → Prop) (hC : IsBlockCone hj C)
     (hU : ∀ i (hi : i < j) μ y, C (i + 1) μ y →
       ((Mpow h m k (Average.InBall r) Average.logU U i).cast
         (nn_succ h m k i (by omega))).AvgLoopsAt r (2 * h + 1) μ y)
@@ -213,7 +253,7 @@ theorem Mpow_LogM_apply_of_cone (U : Config N (nn h m k 0)) (hj : j ≤ k)
     rw [Mcfg_apply_congr hjk _ _ μ y fun σ w hw hw' ↦ ?_,
       Mcfg_LogM_of_avgLoopsAt hjk _ μ y (hU j (by omega) μ y hy), ← Mcfg_inBall hjk]
     rw [show w = (w.cast e.symm).cast e by simp, Config.cast_apply_cast, Config.cast_apply_cast]
-    exact ih hjk.le (fun i hi ↦ hC i (by omega)) (fun i hi ↦ hU i (by omega))
+    exact ih hjk.le (hC.mono j.le_succ) (fun i hi ↦ hU i (by omega))
       (hC j (by omega) μ y hy σ w hw hw')
 
 end MultiscaleAverages

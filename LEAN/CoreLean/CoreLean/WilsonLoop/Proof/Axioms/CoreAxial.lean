@@ -12,11 +12,9 @@ Guards for the transport rules and the axial gauge of a sequence of domains (`de
 `def:axial-gauge`, `lem:axial-representative`, `Core/AxialGauge.lean`), the axial transport rule
 (`Core/AxialTransport.lean`), a compact gauge group as a Polish space (`Core/MeasurableData.lean`),
 the minimiser in the axial gauge (`thm:minimiser`(i), (ii), `Core/AxialMinimiser.lean`) and the
-background of the densities in the axial gauge (`Core/DensityAxialBackground.lean`).  Some
-results on the minimiser in the axial gauge record `sorryAx` through the open leaf
-`CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges` of the minimiser branch; the others
-are proved from the three standard axioms.  Each guard fails the build if the list of axioms of
-the declaration changes.
+background of the densities in the axial gauge (`Core/DensityAxialBackground.lean`).  All are
+proved from the three standard axioms.  Each guard fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.AxialGauge` -/
@@ -246,46 +244,37 @@ info: 'CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.gauge_eq_self' depends o
 #print axioms CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.gauge_eq_self
 
 /--
-info: 'CoreLean.WilsonLoop.IsMinimal.gauge_of_mem_detGauges' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.IsMinimal.gauge_of_mem_detGauges' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsMinimal.gauge_of_mem_detGauges
 
 /--
-info: 'CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn
 
 /--
-info: 'CoreLean.WilsonLoop.isMinimal_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isMinimal_axialMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isMinimal_axialMinimiser
 
 /--
-info: 'CoreLean.WilsonLoop.isAxialGaugeOn_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isAxialGaugeOn_axialMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isAxialGaugeOn_axialMinimiser
 
 /--
-info: 'CoreLean.WilsonLoop.eq_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.eq_axialMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eq_axialMinimiser
 
 /--
-info: 'CoreLean.WilsonLoop.axialMinimiser_mem_regularFields' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.axialMinimiser_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.axialMinimiser_mem_regularFields
@@ -315,16 +304,13 @@ info: 'CoreLean.WilsonLoop.measurableSet_isMinimal_isAxialGaugeOn' depends on ax
 #print axioms CoreLean.WilsonLoop.measurableSet_isMinimal_isAxialGaugeOn
 
 /--
-info: 'CoreLean.WilsonLoop.measurable_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.measurable_axialMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_axialMinimiser
 
 /--
-info: 'CoreLean.WilsonLoop.measurable_axialMinimiser_of_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.measurable_axialMinimiser_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_axialMinimiser_of_le
@@ -336,10 +322,7 @@ info: 'CoreLean.WilsonLoop.constraintSet_subset_avgDomainOn' depends on axioms: 
 #print axioms CoreLean.WilsonLoop.constraintSet_subset_avgDomainOn
 
 /--
-info: 'CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical
@@ -359,34 +342,10 @@ info: 'CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr' depends on axioms: [p
 #print axioms CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr
 
 /--
-info: 'CoreLean.WilsonLoop.axialMinimiser_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.axialMinimiser_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.axialMinimiser_gauge
-
-/--
-info: 'CoreLean.WilsonLoop.Data.EqOnProblem.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.refl
-
-/--
-info: 'CoreLean.WilsonLoop.Data.EqOnProblem.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.symm
-
-/--
-info: 'CoreLean.WilsonLoop.Data.EqOnProblem.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.trans
-
-/--
-info: 'CoreLean.WilsonLoop.fieldsWithData_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.fieldsWithData_congr
 
 /--
 info: 'CoreLean.WilsonLoop.axialMinimiser_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -472,7 +431,6 @@ info: 'CoreLean.WilsonLoop.TransportRule.ax_transport' depends on axioms: [prope
 
 /--
 info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -481,7 +439,6 @@ info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal' dep
 
 /--
 info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.measurable_background' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
