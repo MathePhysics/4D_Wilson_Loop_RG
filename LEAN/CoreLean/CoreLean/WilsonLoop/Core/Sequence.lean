@@ -33,6 +33,9 @@ indexed by the points of `T^{(j)}`.
   `CoreLean.Blocks.DomSeq.sc`; the determining set `𝐁`, `CoreLean.Blocks.DomSeq.B`; the partition
   of unity `τ_y`, `ζ_y` of `lem:block-partition`) applies to it.
 * `CoreLean.WilsonLoop.DomainSeq.layer`: the layer `Γ_j`.
+* `CoreLean.WilsonLoop.DomainSeq.inter`: the intersection `Ω_j ∩ Ω'_j` of two sequences of domains,
+  a sequence of domains for every block size `L^e` dividing both block sizes and every separation
+  `R` with `R L^e` at most both products `R_i L^{e_i}` (the remark after `def:localised-sequence`).
 
 ## Main results
 
@@ -217,6 +220,56 @@ theorem mem_B_iff {y : Site S.size} :
   have hcy : (S.cells _ hj).centre ((S.cells _ hj).cubeOf y) = y :=
     CubeGrid.centre_cubeOf_eq_self_iff.2 hlat
   exact ⟨_, hj, _, D.mem_layer.2 (by rw [hcy]; exact D.mem_sdiff_sc y), hcy⟩
+
+end DomainSeq
+
+/-! ### The intersection of two sequences of domains -/
+
+namespace DomainSeq
+
+variable {S : Scales}
+
+section Inter
+
+variable {e₁ e₂ e : ℕ} {he₁ : e₁ ≤ S.mT} {he₂ : e₂ ≤ S.mT} {R₁ R₂ R : ℕ}
+
+/-- **The intersection of two sequences of domains** `Ω_j ∩ Ω'_j`: a sequence of domains with the
+block size `L^e` and the separation `R` whenever `L^e` divides the block sizes `L^{e₁}`, `L^{e₂}`
+of the two sequences (so that a union of cubes of `π^{L^{e_i}}_j` is one of `π^{L^e}_j`) and
+`R L^e ≤ R_i L^{e_i}` (so that the two separations give the new one: the complement of
+`Ω_j ∩ Ω'_j` is the union of the complements). -/
+def inter (D₁ : DomainSeq S e₁ he₁ R₁) (D₂ : DomainSeq S e₂ he₂ R₂) (he : e ≤ S.mT)
+    (h₁ : e ≤ e₁) (h₂ : e ≤ e₂) (hR₁ : R * S.L ^ e ≤ R₁ * S.L ^ e₁)
+    (hR₂ : R * S.L ^ e ≤ R₂ * S.L ^ e₂) : DomainSeq S e he R where
+  Ω j := D₁.Ω j ∩ D₂.Ω j
+  Ω_zero := by rw [D₁.Ω_zero, D₂.Ω_zero, inter_self]
+  Ω_succ_subset j := inter_subset_inter (D₁.Ω_succ_subset j) (D₂.Ω_succ_subset j)
+  Ω_eq_empty j hj := by rw [D₁.Ω_eq_empty j hj, empty_inter]
+  isUnion j hj :=
+    ((D₁.isUnion j hj).of_dvd (Scales.grid_side_dvd _ _ (by omega))).inter
+      ((D₂.isUnion j hj).of_dvd (Scales.grid_side_dvd _ _ (by omega)))
+  sep j hj hjk := by
+    rw [compl_inter, distGE_union_left]
+    have hm : ∀ {R' e'}, R * S.L ^ e ≤ R' * S.L ^ e' →
+        R * S.L ^ e * S.L ^ j + 1 ≤ R' * S.L ^ e' * S.L ^ j + 1 :=
+      fun h ↦ Nat.add_le_add_right (Nat.mul_le_mul_right _ h) 1
+    exact ⟨(D₁.sep j hj hjk).mono (hm hR₁) le_rfl inter_subset_left,
+      (D₂.sep j hj hjk).mono (hm hR₂) le_rfl inter_subset_right⟩
+
+variable (D₁ : DomainSeq S e₁ he₁ R₁) (D₂ : DomainSeq S e₂ he₂ R₂) {he : e ≤ S.mT} {h₁ : e ≤ e₁}
+  {h₂ : e ≤ e₂} {hR₁ : R * S.L ^ e ≤ R₁ * S.L ^ e₁} {hR₂ : R * S.L ^ e ≤ R₂ * S.L ^ e₂}
+
+@[simp]
+theorem inter_Ω (j : ℕ) : (D₁.inter D₂ he h₁ h₂ hR₁ hR₂).Ω j = D₁.Ω j ∩ D₂.Ω j :=
+  rfl
+
+theorem inter_Ω_subset_left (j : ℕ) : (D₁.inter D₂ he h₁ h₂ hR₁ hR₂).Ω j ⊆ D₁.Ω j :=
+  inter_subset_left
+
+theorem inter_Ω_subset_right (j : ℕ) : (D₁.inter D₂ he h₁ h₂ hR₁ hR₂).Ω j ⊆ D₂.Ω j :=
+  inter_subset_right
+
+end Inter
 
 end DomainSeq
 

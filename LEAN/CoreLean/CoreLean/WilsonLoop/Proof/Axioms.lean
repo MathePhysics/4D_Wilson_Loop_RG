@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
+import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 
 /-!
 # Axioms used by the proof files
@@ -58,6 +59,8 @@ The guards are split by layer, each file grouping them by the module which decla
   with a history (`def:history`);
 * `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
   lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
+* `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of the Core
+  (`def:localised-sequence`, `def:boundary-field`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

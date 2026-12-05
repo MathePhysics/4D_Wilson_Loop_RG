@@ -572,6 +572,12 @@ info: 'CoreLean.WilsonLoop.Scales.three_le_cellNum' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.three_le_cellNum
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites
+
 /-! ### `Core.PlaquetteSites` -/
 
 /--
@@ -675,6 +681,24 @@ info: 'CoreLean.WilsonLoop.DomainSeq.mem_B_iff' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.mem_B_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_left
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right
 
 /-! ### `Core.SequenceNorms` -/
 

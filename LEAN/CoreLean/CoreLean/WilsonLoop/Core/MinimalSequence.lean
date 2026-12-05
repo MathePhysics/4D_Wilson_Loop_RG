@@ -829,6 +829,21 @@ theorem mono_sites {eM₁' : ℕ} {heM₁' : eM₁' ≤ S.mT + S.k} {R₂' : ℕ
     (he : eM₁ ≤ eM₁') (hR : R₂ ≤ R₂') : (W'.mono (heM₁ := heM₁) he hR).sites = W'.sites :=
   rfl
 
+/-- **A support of a sequence is a support of every sequence with a smaller first domain**
+(`def:support` reads the sequence through `Ω₁` only), with the same sites: the collar of the width
+`R₂ M₁ a₁` about the smaller `Ω₁` lies in the one about the larger.  With `mono` it changes the
+sequence, where `mono` changes the numbers. -/
+def ofΩOneSubset {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'}
+    (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : D.Support eM₁ heM₁ R₂ where
+  sites := W'.sites
+  isUnion := W'.isUnion
+  mem_of_dinf_le x y hy hxy := W'.mem_of_dinf_le x y (h hy) hxy
+
+@[simp]
+theorem ofΩOneSubset_sites {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ} {D' : DomainSeq S e' he' R'}
+    (W' : D'.Support eM₁ heM₁ R₂) (h : D.Ω 1 ⊆ D'.Ω 1) : (W'.ofΩOneSubset h).sites = W'.sites :=
+  rfl
+
 /-- `Ω₁` lies in a support. -/
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)
