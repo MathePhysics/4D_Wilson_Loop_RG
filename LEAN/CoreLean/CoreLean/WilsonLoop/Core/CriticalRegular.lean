@@ -1,3 +1,4 @@
+import CoreLean.CriticalRegularArith
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.CriticalFields
 
@@ -25,7 +26,8 @@ bound `U ∈ 𝔘(B_lc ε₁)` at the last step, and, in the proof of (ii), plac
 ## Main statements
 
 * `CoreLean.WilsonLoop.CriticalRegularBound.mem_regularFields`: the "consequently" of the lemma,
-  proved by iterating the halving.
+  proved by iterating the halving, with upstream's arithmetic
+  (`CoreLean/CriticalRegularArith.lean`).
 * `CoreLean.WilsonLoop.exists_criticalRegularBound`: `lem:critical-regular` with `thm:support`
   (`sorry`).
 
@@ -82,37 +84,31 @@ theorem CriticalRegularBound.mono (h : CriticalRegularBound hr D W hG c B) {c' :
 /-- **The consequence of `lem:critical-regular`** (Core, its last sentence): under
 `CriticalRegularBound`, a field critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)`, `ε₀ ≤ c_lc`, for data regular
 with a constant `ε₁ ≥ 0`, `B_lc ε₁ ≤ c_lc`, lies in `𝔘_W(ε)` for every `ε > 0` with
-`ε ≥ B_lc ε₁`.  The bound `max {B_lc ε₁, ε₀ 2⁻ⁿ}` holds for every `n` by induction, the field
-being critical in each of these sets. -/
+`ε ≥ B_lc ε₁`.
+
+The field is critical in `𝔘_W(ε^{(l)}) ∩ 𝔙_W(V)` for the sequence `ε^{(0)} = ε₀`,
+`ε^{(l+1)} = max {B_lc ε₁, ε^{(l)}/2}` of upstream's `CoreLean/CriticalRegularArith.lean`
+(`CriticalRegularArith.iter`), by induction, since every `ε^{(l)}` is at most
+`max {B_lc ε₁, ε₀} ≤ c_lc` (`CriticalRegularArith.iterate_small`); and some `ε^{(l)}` is at most
+`ε` (`CriticalRegularArith.iterate_reaches`).  The Core's proof says that "each of them is at most
+`ε₀`", which fails when `B_lc ε₁ > ε₀` (`CriticalRegularArith.iterate_counterexample`); the
+bound by `max {B_lc ε₁, ε₀}` is what the iteration needs. -/
 theorem CriticalRegularBound.mem_regularFields (h : CriticalRegularBound hr D W hG c B)
     {V : Data G S} {ε₁ ε₀ : ℝ} (hε₁ : 0 ≤ ε₁) (hV : IsRegularData hr D W V ε₁) (hε₀ : ε₀ ≤ c)
     (hBε₁ : B * ε₁ ≤ c) {U : SupportField G W} (hU : IsCritical hr D W hG ε₀ V U) {ε : ℝ}
     (hε : 0 < ε) (hBε : B * ε₁ ≤ ε) : U ∈ regularFields D W hG ε := by
   rcases le_or_gt ε₀ ε with hle | hlt
   · exact regularFields_mono hle hU.1.1
-  have hε₀pos : 0 < ε₀ := hε.trans hlt
-  -- the bound after `n` halvings
-  have key : ∀ n : ℕ, U ∈ regularFields D W hG (max (B * ε₁) (ε₀ * (1 / 2) ^ n)) := by
-    intro n
-    induction n with
-    | zero => exact regularFields_mono (by simp) hU.1.1
-    | succ n ih =>
-      have hx : (0 : ℝ) < ε₀ * (1 / 2) ^ n := by positivity
-      have hmc : max (B * ε₁) (ε₀ * (1 / 2) ^ n) ≤ c :=
-        max_le hBε₁ ((mul_le_of_le_one_right hε₀pos.le (pow_le_one₀ (by norm_num)
-          (by norm_num))).trans hε₀)
-      refine regularFields_mono ?_ (h V ε₁ _ hε₁ hV hmc hBε₁ U (hU.of_mem_regularFields ih))
-      refine max_le (le_max_left _ _) ?_
-      rw [pow_succ, ← mul_assoc]
-      rcases le_total (B * ε₁) (ε₀ * (1 / 2) ^ n) with hab | hab
-      · rw [max_eq_right hab]
-        exact le_max_of_le_right (by linarith)
-      · rw [max_eq_left hab]
-        exact le_max_of_le_left (by linarith)
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (div_pos hε hε₀pos) (by norm_num : (1 / 2 : ℝ) < 1)
-  refine regularFields_mono (max_le hBε ?_) (key n)
-  rw [lt_div_iff₀ hε₀pos] at hn
-  linarith
+  have hε₀pos : 0 ≤ ε₀ := (hε.trans hlt).le
+  have key : ∀ l, IsCritical hr D W hG (CriticalRegularArith.iter B ε₁ ε₀ l) V U := by
+    intro l
+    induction l with
+    | zero => exact hU
+    | succ l ih =>
+      exact ih.of_mem_regularFields (h V ε₁ _ hε₁ hV
+        (CriticalRegularArith.iterate_small hε₀pos hε₀ hBε₁ l) hBε₁ U ih)
+  obtain ⟨l, hl⟩ := CriticalRegularArith.iterate_reaches hε₀pos hε hBε
+  exact regularFields_mono hl (key l).1.1
 
 end Bound
 

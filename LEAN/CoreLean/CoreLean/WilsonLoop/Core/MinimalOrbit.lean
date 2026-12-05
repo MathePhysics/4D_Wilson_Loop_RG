@@ -115,14 +115,14 @@ variable [CompactSpace G.carrier] [NeZero R] (hr : G.IsLogRadius r) (D : DomainS
 
 /-- **The critical orbit of a minimiser on a support** (Core, `thm:minimiser`(i), (ii), on a
 support by `thm:support`), for given numbers `a^v_0`, `a^v_1`, `B₃`: for data regular on `W` with
-a constant `ε₁ ≤ a^v_1` there is a field `U ∈ 𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` minimal in
+a constant `0 ≤ ε₁ ≤ a^v_1` there is a field `U ∈ 𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` minimal in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)`, and the critical configurations in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form exactly the
 orbit of `U` under `𝒢_𝐁`.  The critical fields are those of `def:minimal`(i), with the operator
 `Q(U)` of `def:operators` (`CoreLean.WilsonLoop.IsCritical`).  That this holds at the Core's
 numbers, for every sequence of domains and every support, is
 `CoreLean.WilsonLoop.exists_isCriticalOrbit` (`Core/Minimiser.lean`). -/
 def CriticalOrbit (a₀v a₁v B₃ : ℝ) : Prop :=
-  ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
+  ∀ (V : Data G S) (ε₁ : ℝ), 0 ≤ ε₁ → ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
     ∃ U ∈ regularFields D W hG (B₃ * ε₁), IsMinimal hr D W hG a₀v V U ∧
       {U' | IsCritical hr D W hG a₀v V U'} = MulAction.orbit (D.detGauges G) U
 
@@ -137,7 +137,7 @@ structure MinimalOrbit (a₀v a₁v B₃ : ℝ) : Prop where
   /-- (i′): the minimal fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit of `𝒢_𝐁`.  This is not
   stated in the Core; it follows from the strictness of the minimum in its proof of (i) (l.6908,
   `lem:slice-convexity`) and `lem:admissible-explicit`(iii). -/
-  isMinimal_orbit : ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
+  isMinimal_orbit : ∀ (V : Data G S) (ε₁ : ℝ), 0 ≤ ε₁ → ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
     ∀ U U', IsMinimal hr D W hG a₀v V U → IsMinimal hr D W hG a₀v V U' →
       U' ∈ MulAction.orbit (D.detGauges G) U
 
@@ -146,29 +146,34 @@ variable {hr D W hG} {a₀v a₁v B₃ : ℝ}
 /-- `CriticalOrbit` contains the existence statement `MinimiserExists` (`thm:minimiser`(i)). -/
 theorem CriticalOrbit.minimiserExists (H : CriticalOrbit hr D W hG a₀v a₁v B₃) :
     MinimiserExists hr D W hG a₀v a₁v B₃ :=
-  fun V ε₁ hε₁ hV ↦
-    let ⟨U, hU, hmin, _⟩ := H V ε₁ hε₁ hV
+  fun V ε₁ hε₁₀ hε₁ hV ↦
+    let ⟨U, hU, hmin, _⟩ := H V ε₁ hε₁₀ hε₁ hV
     ⟨U, hU, hmin⟩
 
 /-- Under `CriticalOrbit`, for regular data the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the
 orbit under `𝒢_𝐁` of *any* critical field (`thm:minimiser`(ii)). -/
 theorem CriticalOrbit.isCritical_iff_mem_orbit (H : CriticalOrbit hr D W hG a₀v a₁v B₃)
-    {V : Data G S} {ε₁ : ℝ} (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁)
+    {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁)
     {U : SupportField G W} (hU : IsCritical hr D W hG a₀v V U) (U' : SupportField G W) :
     IsCritical hr D W hG a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U := by
-  obtain ⟨U₀, -, -, horb⟩ := H V ε₁ hε₁ hV
+  obtain ⟨U₀, -, -, horb⟩ := H V ε₁ hε₁₀ hε₁ hV
   have hU₀ : U ∈ MulAction.orbit (D.detGauges G) U₀ := horb ▸ hU
   rw [MulAction.orbit_eq_iff.2 hU₀, ← horb]; rfl
 
-/-- `CriticalOrbit` for a smaller bound `a^v_1' ≤ a^v_1` of the regularity of the data. -/
-theorem CriticalOrbit.mono (H : CriticalOrbit hr D W hG a₀v a₁v B₃) {a₁v' : ℝ} (h : a₁v' ≤ a₁v) :
-    CriticalOrbit hr D W hG a₀v a₁v' B₃ :=
-  fun V ε₁ hε₁ hV ↦ H V ε₁ (hε₁.trans h) hV
+/-- `CriticalOrbit` for a smaller bound `a^v_1' ≤ a^v_1` of the regularity of the data and a
+larger constant `B₃' ≥ B₃` of the regularity of the minimiser. -/
+theorem CriticalOrbit.mono (H : CriticalOrbit hr D W hG a₀v a₁v B₃) {a₁v' B₃' : ℝ}
+    (h : a₁v' ≤ a₁v) (hB : B₃ ≤ B₃') : CriticalOrbit hr D W hG a₀v a₁v' B₃' :=
+  fun V ε₁ hε₁₀ hε₁ hV ↦
+    let ⟨U, hU, hmin, horb⟩ := H V ε₁ hε₁₀ (hε₁.trans h) hV
+    ⟨U, regularFields_mono (mul_le_mul_of_nonneg_right hB hε₁₀) hU, hmin, horb⟩
 
-/-- `MinimalOrbit` for a smaller bound `a^v_1' ≤ a^v_1` of the regularity of the data. -/
-theorem MinimalOrbit.mono (H : MinimalOrbit hr D W hG a₀v a₁v B₃) {a₁v' : ℝ} (h : a₁v' ≤ a₁v) :
-    MinimalOrbit hr D W hG a₀v a₁v' B₃ :=
-  ⟨H.criticalOrbit.mono h, fun V ε₁ hε₁ hV ↦ H.isMinimal_orbit V ε₁ (hε₁.trans h) hV⟩
+/-- `MinimalOrbit` for a smaller bound `a^v_1' ≤ a^v_1` of the regularity of the data and a larger
+constant `B₃' ≥ B₃` of the regularity of the minimiser. -/
+theorem MinimalOrbit.mono (H : MinimalOrbit hr D W hG a₀v a₁v B₃) {a₁v' B₃' : ℝ}
+    (h : a₁v' ≤ a₁v) (hB : B₃ ≤ B₃') : MinimalOrbit hr D W hG a₀v a₁v' B₃' :=
+  ⟨H.criticalOrbit.mono h hB,
+    fun V ε₁ hε₁₀ hε₁ hV ↦ H.isMinimal_orbit V ε₁ hε₁₀ (hε₁.trans h) hV⟩
 
 /-- The hypothesis `MinimalOrbit` contains the existence statement `MinimiserExists`. -/
 theorem MinimalOrbit.minimiserExists (H : MinimalOrbit hr D W hG a₀v a₁v B₃) :
@@ -177,21 +182,22 @@ theorem MinimalOrbit.minimiserExists (H : MinimalOrbit hr D W hG a₀v a₁v B�
 
 /-- Under `MinimalOrbit`, for regular data every minimal field is critical. -/
 theorem MinimalOrbit.isCritical_of_isMinimal (H : MinimalOrbit hr D W hG a₀v a₁v B₃)
-    {V : Data G S} {ε₁ : ℝ} (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁)
+    {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁)
     {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U) :
     IsCritical hr D W hG a₀v V U := by
-  obtain ⟨U₀, -, hmin₀, horb⟩ := H.criticalOrbit V ε₁ hε₁ hV
+  obtain ⟨U₀, -, hmin₀, horb⟩ := H.criticalOrbit V ε₁ hε₁₀ hε₁ hV
   have h : U ∈ {U' | IsCritical hr D W hG a₀v V U'} :=
-    horb ▸ H.isMinimal_orbit V ε₁ hε₁ hV U₀ U hmin₀ hU
+    horb ▸ H.isMinimal_orbit V ε₁ hε₁₀ hε₁ hV U₀ U hmin₀ hU
   exact h
 
 /-- Under `MinimalOrbit`, for regular data the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form the
 orbit under `𝒢_𝐁` of *any* minimal field (`thm:minimiser`(ii) with (i′)). -/
 theorem MinimalOrbit.isCritical_iff_mem_orbit (H : MinimalOrbit hr D W hG a₀v a₁v B₃)
-    {V : Data G S} {ε₁ : ℝ} (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) {U : SupportField G W}
-    (hU : IsMinimal hr D W hG a₀v V U) (U' : SupportField G W) :
+    {V : Data G S} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁)
+    {U : SupportField G W} (hU : IsMinimal hr D W hG a₀v V U) (U' : SupportField G W) :
     IsCritical hr D W hG a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U :=
-  H.criticalOrbit.isCritical_iff_mem_orbit hε₁ hV (H.isCritical_of_isMinimal hε₁ hV hU) U'
+  H.criticalOrbit.isCritical_iff_mem_orbit hε₁₀ hε₁ hV
+    (H.isCritical_of_isMinimal hε₁₀ hε₁ hV hU) U'
 
 end MinimalOrbit
 
@@ -204,13 +210,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {C : CubeSystem}
   {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v a₁v : ℝ}
 
 /-- **Identification with the test of the Core.**  Under `MinimalOrbit` for the problem of the
-cube (`thm:minimiser`(i), (i′), (ii) with `thm:support`), if the data are regular
-and the constraint set lies in `𝒪_W`, then `f_□(V_j) = φ(U)` for every
-minimal field `U`; in particular for the minimal configuration `U_{j,□}(V_j)` in the axial gauge
-of `def:cube-minimiser`(ii), so that `cubeTest` is the `f_□` of `eq:plaquette-test`. -/
+cube (`thm:minimiser`(i), (i′), (ii) with `thm:support`), if `a^v_1 ≥ 0` (the Core's
+`a^v_1 > 0`), the data are regular and the constraint set lies in `𝒪_W`, then
+`f_□(V_j) = φ(U)` for every minimal field `U`; in particular for the minimal configuration
+`U_{j,□}(V_j)` in the axial gauge of `def:cube-minimiser`(ii), so that `cubeTest` is the `f_□`
+of `eq:plaquette-test`. -/
 theorem cubeTest_eq_of_isMinimal {B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v a₁v B₃)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
+    (ha₁ : 0 ≤ a₁v) {V : GField G (C.cellNum j)}
+    (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
       avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
         (cubeData C hr j hj V))
@@ -220,14 +228,15 @@ theorem cubeTest_eq_of_isMinimal {B₃ : ℝ}
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
   cubeTest_eq_of_forall_gauge hreg hO hU fun U' hU' ↦
     let ⟨u, _, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1
-      (H.isMinimal_orbit _ a₁v le_rfl hreg U U' hU hU')
+      (H.isMinimal_orbit _ a₁v ha₁ le_rfl hreg U U' hU hU')
     ⟨u, hu⟩
 
 /-- Under the hypotheses of `cubeTest_eq_of_isMinimal`, a minimal field `U ∈ 𝔘_W(B₃ a^v_1)` exists
 and `f_□(V_j) = φ(U) < ∞`. -/
 theorem exists_cubeTest_eq {B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v a₁v B₃)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
+    (ha₁ : 0 ≤ a₁v) {V : GField G (C.cellNum j)}
+    (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     (hO : cubeConstraintSet C hr eMc M₁ heMc j hj c hG a₀v V ⊆
       avgDomainOn hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4)
         (cubeData C hr j hj V)) :
@@ -236,8 +245,8 @@ theorem exists_cubeTest_eq {B₃ : ℝ}
         (cubeData C hr j hj V) U ∧
       cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U ∧
       cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V ≠ ⊤ := by
-  obtain ⟨U, hU, hmin, -⟩ := H.criticalOrbit _ a₁v le_rfl hreg
-  have h := cubeTest_eq_of_isMinimal H hreg hO hmin
+  obtain ⟨U, hU, hmin, -⟩ := H.criticalOrbit _ a₁v ha₁ le_rfl hreg
+  have h := cubeTest_eq_of_isMinimal H ha₁ hreg hO hmin
   exact ⟨U, hU, hmin, h, h ▸ ENNReal.ofReal_ne_top⟩
 
 end Test
@@ -251,18 +260,19 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : 
   {hG : G.LieInput} {a₀v : ℝ}
 
 /-- **Identification with the test of the Core with no hypothesis on the domain**: under
-`MinimalOrbit`, regular data, `0 ≤ a^v_0 ≤ c₂` and `2L ≤ 27 M_c`, `f_□(V_j) = φ(U)` for every
-minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).  The condition on `a^v_0` is
-uniform in the scale `j`, as in the Core. -/
+`MinimalOrbit`, regular data, `0 ≤ a^v_0 ≤ c₂`, `0 ≤ a^v_1` and `2L ≤ 27 M_c`,
+`f_□(V_j) = φ(U)` for every minimal field `U` (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`).
+The condition on `a^v_0` is uniform in the scale `j`, as in the Core. -/
 theorem cubeTest_eq_of_isMinimal_of_small {a₁v B₃ : ℝ}
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v a₁v B₃)
     (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r C.L)
-    {V : GField G (C.cellNum j)} (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
+    (ha₁ : 0 ≤ a₁v) {V : GField G (C.cellNum j)}
+    (hreg : IsRegularCubeData C hr eMc M₁ heMc j hj c a₁v V)
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v
       (cubeData C hr j hj V) U) :
     cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V = cubeTestValue C j hj c U :=
-  cubeTest_eq_of_isMinimal H hreg (cubeConstraintSet_subset_avgDomainOn hr C hM ha hc V) hU
+  cubeTest_eq_of_isMinimal H ha₁ hreg (cubeConstraintSet_subset_avgDomainOn hr C hM ha hc V) hU
 
 end Cube
 

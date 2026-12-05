@@ -169,7 +169,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {hr : 
 
 /-- **`thm:minimiser`(ii) with the Core's critical fields**: under `MinimalOrbit`, on a set `W`
 with upstream's collar, for a sequence with `2L ≤ RM`, `0 ≤ a^v_0 ≤ c₂` and data regular with a
-constant `ε₁ ≤ a^v_1`, the fields `U'` on `W` whose supported configuration is a critical
+constant `0 ≤ ε₁ ≤ a^v_1`, the fields `U'` on `W` whose supported configuration is a critical
 configuration of upstream's supported problem with the constant `a^v_0` (`IsSupportedCritical`,
 the critical configurations of `def:support`(iii)) form the orbit of any minimal field under
 `𝒢_𝐁`. -/
@@ -178,11 +178,11 @@ theorem MinimalOrbit.supported_iff_mem_orbit {S : Scales} {e : ℕ} {he : e ≤ 
     {a₀v a₁v B₃ : ℝ} (H : MinimalOrbit hr D W hG a₀v a₁v B₃) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
     (ha : 0 ≤ a₀v) (hc : a₀v ≤ regAvgSmallConst G r S.L) {V : Data G S} {ε₁ : ℝ}
-    (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) {U : SupportField G W}
+    (hε₁₀ : 0 ≤ ε₁) (hε₁ : ε₁ ≤ a₁v) (hV : IsRegularData hr D W V ε₁) {U : SupportField G W}
     (hU : IsMinimal hr D W hG a₀v V U) (U' : SupportField G W) :
     IsSupportedCritical D W hG a₀v V U' ↔ U' ∈ MulAction.orbit (D.detGauges G) U := by
   rw [← isCritical_iff_supported hRM hW ha hc]
-  exact H.isCritical_iff_mem_orbit hε₁ hV hU U'
+  exact H.isCritical_iff_mem_orbit hε₁₀ hε₁ hV hU U'
 
 variable {C : CubeSystem} {eMc M₁ : ℕ} {heMc : eMc ≤ C.mT} {j : ℕ} {hj : j ≤ C.k}
   {c : (C.s j hj).Idx} {hG : G.LieInput} {a₀v a₁v B₃ : ℝ}
@@ -195,14 +195,15 @@ under `𝒢_𝐁`. -/
 theorem MinimalOrbit.supported_iff_mem_orbit_cubeSeq
     (H : MinimalOrbit hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v a₁v B₃)
     (hM₁ : 2 * C.L ≤ M₁) (hM : 2 * C.L ≤ 27 * C.L ^ eMc) (ha : 0 ≤ a₀v)
-    (hc : a₀v ≤ regAvgSmallConst G r C.L) {V : Data G C.toScales} {ε₁ : ℝ} (hε₁ : ε₁ ≤ a₁v)
+    (hc : a₀v ≤ regAvgSmallConst G r C.L) {V : Data G C.toScales} {ε₁ : ℝ} (hε₁₀ : 0 ≤ ε₁)
+    (hε₁ : ε₁ ≤ a₁v)
     (hV : IsRegularData hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) V ε₁)
     {U : SupportField G (cubeSupport C j hj c 4)}
     (hU : IsMinimal hr (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v V U)
     (U' : SupportField G (cubeSupport C j hj c 4)) :
     IsSupportedCritical (cubeSeq C eMc M₁ heMc j hj c) (cubeSupport C j hj c 4) hG a₀v V U' ↔
       U' ∈ MulAction.orbit ((cubeSeq C eMc M₁ heMc j hj c).detGauges G) U :=
-  H.supported_iff_mem_orbit hM (cubeSeq_supportCollar C hM₁) ha hc hε₁ hV hU U'
+  H.supported_iff_mem_orbit hM (cubeSeq_supportCollar C hM₁) ha hc hε₁₀ hε₁ hV hU U'
 
 end MinimalOrbit
 

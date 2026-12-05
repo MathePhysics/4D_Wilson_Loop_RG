@@ -21,8 +21,8 @@ the node of the proof of `thm:minimiser` on which the minimality and the uniquen
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.HasCriticalFields`: for data regular on `W` with a constant `ε₁ ≤ a₁` there
-  is a field critical in `𝔘_W(B ε₁) ∩ 𝔙_W(V)`.
+* `CoreLean.WilsonLoop.HasCriticalFields`: for data regular on `W` with a constant
+  `0 ≤ ε₁ ≤ a₁` there is a field critical in `𝔘_W(B ε₁) ∩ 𝔙_W(V)`.
 
 ## Main statements
 
@@ -34,13 +34,8 @@ the node of the proof of `thm:minimiser` on which the minimality and the uniquen
 * **The numbers** are chosen by the theorem, as in `Core/CriticalRegular.lean`; the statement is
   monotone in `M₁` and `R` (`CoreLean.WilsonLoop.HoldsOnSupportsAt.mono`) and in `a₁`
   (`CoreLean.WilsonLoop.HasCriticalFields.mono`).
-* **Negative constants.**  The Core's constants `ε₁` are nonnegative.  `HasCriticalFields`
-  quantifies over every `ε₁ ≤ a₁`, as `CoreLean.WilsonLoop.CriticalOrbit` does, because the
-  conclusion `U ∈ 𝔘_W(B ε₁)` does not follow from the case `ε₁ = 0`.  For `ε₁ < 0` the hypothesis
-  says that `W` carries no plaquette of the data; on a support this should force `W` to carry no
-  plaquette at all (a support with a plaquette has a plaquette of the data: a plaquette of `W`
-  with no corner in `Ω₁` is one of `Γ₀`, and otherwise the top nonempty layer has one near `Ω₁`),
-  so that `𝔘_W(B ε₁)` is everything.  This case is part of the open statement.
+* **The constant `ε₁`** is nonnegative, as in the Core (l.6895, and `lem:critical-regular`), and
+  as in `CoreLean.WilsonLoop.CriticalOrbit`.
 
 ## References
 
@@ -65,10 +60,10 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
 
 /-- **Critical fields for regular data** on `W`, for given numbers `a₁` and `B` (the outcome of
 the induction in the proof of `thm:minimiser`(i), Core, l.6887, on a support by `thm:support`):
-for data `V` regular on `W` with a constant `ε₁ ≤ a₁` there is a field critical in
+for data `V` regular on `W` with a constant `0 ≤ ε₁ ≤ a₁` there is a field critical in
 `𝔘_W(B ε₁) ∩ 𝔙_W(V)`. -/
 def HasCriticalFields (a₁ B : ℝ) : Prop :=
-  ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁ → IsRegularData hr D W V ε₁ →
+  ∀ (V : Data G S) (ε₁ : ℝ), 0 ≤ ε₁ → ε₁ ≤ a₁ → IsRegularData hr D W V ε₁ →
     ∃ U : SupportField G W, IsCritical hr D W hG (B * ε₁) V U
 
 variable {hr D W hG}
@@ -76,7 +71,7 @@ variable {hr D W hG}
 /-- `HasCriticalFields` for a smaller bound `a₁' ≤ a₁` of the regularity of the data. -/
 theorem HasCriticalFields.mono {a₁ B : ℝ} (h : HasCriticalFields hr D W hG a₁ B) {a₁' : ℝ}
     (ha : a₁' ≤ a₁) : HasCriticalFields hr D W hG a₁' B :=
-  fun V ε₁ hε₁ hV ↦ h V ε₁ (hε₁.trans ha) hV
+  fun V ε₁ hε₁₀ hε₁ hV ↦ h V ε₁ hε₁₀ (hε₁.trans ha) hV
 
 end Exists
 
@@ -86,7 +81,7 @@ the last step"; on a support by `thm:support`, l.7026).  For a compact connected
 logarithm radius `r_G` and a Lie input, and for `L ≥ 3`, there are numbers `M₁ = L^{eM₁}`, `R`,
 `a₁ > 0` and `B ≥ 1` such that for every sequence of domains which fits `M₁` and `R`
 (`DomainSeq.FitsBlock`) and every support `W` for `M₁` and `R`, data regular on `W` with a constant
-`ε₁ ≤ a₁` have a field critical in `𝔘_W(B ε₁) ∩ 𝔙_W(V)`.  In the Core `B = B_lc`, the number of
+`0 ≤ ε₁ ≤ a₁` have a field critical in `𝔘_W(B ε₁) ∩ 𝔙_W(V)`.  In the Core `B = B_lc`, the number of
 `lem:critical-regular`, and the conditions on `a₁` are those on `a^v_1` in the proof of
 `thm:minimiser`.
 
@@ -109,8 +104,7 @@ Upstream pieces: `retained_landau_gauge` (`thm:landau-gauge`, behind `lem:plaque
 setting, `lem:data-extension`, `def:background-field`, `thm:critical`(i), `lem:nearby-critical`.
 
 Departures from the source: the numbers `M₁`, `R` are chosen by the theorem (ledger #94); the
-sequences include the condition `20 M₁ a_k < ℓ_𝕋` (#95); `ε₁ < 0` is allowed (see the
-implementation notes of the file). -/
+sequences include the condition `20 M₁ a_k < ℓ_𝕋` (#95). -/
 theorem exists_hasCriticalFields {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
     {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set GLN))
     {L : ℕ} (hL : 3 ≤ L) :

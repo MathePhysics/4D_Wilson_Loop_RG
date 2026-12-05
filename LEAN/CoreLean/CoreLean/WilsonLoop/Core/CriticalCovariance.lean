@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.VariationalCovariance
+import Mathlib.GroupTheory.GroupAction.Blocks
 
 /-!
 # Gauge covariance of the critical fields on a support — `lem:problem-covariance`
@@ -16,6 +17,12 @@ The clauses on the constraint set and the minimal fields are
 (`Core/VariationalCovariance.lean`).  This file adds the clause on the critical fields and the
 orbits of `𝒢_𝐁`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.CriticalFieldsOrbitClosed`: the critical fields on `W` form a union of
+  orbits of `𝒢_𝐁`, that is an invariant block (`MulAction.IsInvariantBlock`,
+  `CoreLean.WilsonLoop.criticalFieldsOrbitClosed_iff_isInvariantBlock`).
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge`: upstream's critical condition
@@ -25,8 +32,9 @@ orbits of `𝒢_𝐁`.
 * `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`: `𝔙_W(V^u) = 𝔙_W(V)` for
   `u ∈ 𝒢_𝐁` (`sorry`).
 * `CoreLean.WilsonLoop.IsCritical.gauge_of_mem_detGauges`,
-  `CoreLean.WilsonLoop.IsCritical.of_mem_orbit`: the critical fields form a union of orbits of
-  `𝒢_𝐁` (the last sentence of `lem:problem-covariance`).
+  `CoreLean.WilsonLoop.IsCritical.of_mem_orbit`, `CoreLean.WilsonLoop.criticalFieldsOrbitClosed`:
+  the critical fields form a union of orbits of `𝒢_𝐁` (the last sentence of
+  `lem:problem-covariance`).
 
 ## Implementation notes
 
@@ -75,7 +83,13 @@ is upstream's `SupportedCriticalField`, so is that of `U^u`, for every gauge tra
 The proof, as in the Core, is `J(U^u) = Ad_u J(U)` and `Q(U^u) Ad_u = Ad_u Q(U)`, so that
 `δA ↦ Ad_u δA` maps the kernel of `Q(U)` onto that of `Q(U^u)` and preserves the pairing; upstream
 has the torus form `CoreLean.RetainedVariational.CriticalField.gauge_of_rows` (with the covariance
-of the rows as a hypothesis) and `CoreLean.RetainedGauge.gauge_current_covariance`. -/
+of the rows as a hypothesis) and `CoreLean.RetainedGauge.gauge_current_covariance`.  On the torus,
+`CoreLean.RetainedVariational.retained_problem_covariance`
+(`CoreLean/RetainedVariationalAveraging.lean`, its step on the critical fields) discharges the
+row-covariance hypothesis of `gauge_of_rows`, through `variationalRowCharts_of_plaquettes` and
+`CoreLean.SFCov.Qseq_gauge_loc_active`; the proof here should follow it.  On a support the field
+is continued by `1` off `W`; the masked current and the collar make this continuation harmless
+(as in `retained_support_restriction`). -/
 theorem SupportField.supportedCriticalField_gauge (hr : G.IsLogRadius r) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
@@ -110,12 +124,19 @@ theorem isCritical_gauge_iff (hr : G.IsLogRadius r) (hGc : IsClosed G.mats)
 set `W` which contains the blocks of the bonds of the layers with both ends in it (in particular a
 support) and `2L ≤ RM`, `𝔙_W(V^u) = 𝔙_W(V)` for every `u ∈ 𝒢_𝐁`.
 
-Both ends of a bond of the layer `Γ_j` are centres of blocks of the determining set: one lies in
-`Ω_j \ Ω_{j+1}`, and the other, if it is not in `Ω_j`, is the centre of a block of `Γ_{j-1}`
-(`L` is odd, and the `a_j`-neighbourhood of `Ω_j` lies in `Ω_{j-1}` by `eq:separation`); so
+Proof sketch: a bond of the layer `Γ_j` with both ends in `W` has `u = 1` at both ends, since
+both are centres of blocks of the determining set: one lies in `Ω_j \ Ω_{j+1}`, and the other,
+if it is not in `Ω_j`, is the centre of a block of `Γ_{j-1}` (`L` is odd, and the
+`a_j`-neighbourhood of `Ω_j` lies in `Ω_{j-1}` by `eq:separation`, using `2L ≤ RM`); so
 `V^u = V` there.  The averages of these bonds read the field on `W` only
 (`DomainSeq.ContainsLayerBlocks`), so the continuation of the field by `V₀` or by `(V^u)₀` off `W`
-does not matter. -/
+does not matter.
+
+The torus analogue is `CoreLean.RetainedGauge.layerData_gauge_fixing_determining`
+(`CoreLean/RetainedLandauBoxAxial.lean`), used in the same way in
+`CoreLean.RetainedVariational.retained_problem_covariance`
+(`CoreLean/RetainedVariationalAveraging.lean`).  A first step is a bridge between
+`DomainSeq.detGauges` and upstream's `CoreLean.RetainedAxialRepresentative.FixesDetermining`. -/
 theorem fieldsWithData_gauge_of_mem_detGauges (hr : G.IsLogRadius r)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hW : D.ContainsLayerBlocks W) (V : Data G S)
     {u : GaugeTransform G.carrier S.size} (hu : u ∈ D.detGauges G) :
@@ -148,6 +169,36 @@ theorem IsCritical.of_mem_orbit (hr : G.IsLogRadius r) (hGc : IsClosed G.mats)
     IsCritical hr D W hG ε₀ V U' := by
   obtain ⟨u, hu, rfl⟩ := DomainSeq.mem_orbit_detGauges_iff.1 hU'
   exact h.gauge_of_mem_detGauges hr hGc hconn hRM hW hε hc hu
+
+/-- **The critical fields form a union of orbits of `𝒢_𝐁`** on `W` (Core, `lem:problem-covariance`,
+the last sentence), as a property of `W` and `ε₀`: for all data `V`, every field of the orbit
+under `𝒢_𝐁` of a field critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` is critical. -/
+def CriticalFieldsOrbitClosed (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
+    (W : Finset (Site S.size)) (hG : G.LieInput) (ε₀ : ℝ) : Prop :=
+  ∀ (V : Data G S) (U U' : SupportField G W), IsCritical hr D W hG ε₀ V U →
+    U' ∈ MulAction.orbit (D.detGauges G) U → IsCritical hr D W hG ε₀ V U'
+
+/-- `lem:problem-covariance` on a support: under the hypotheses of `IsCritical.of_mem_orbit`, the
+critical fields form a union of orbits of `𝒢_𝐁`. -/
+theorem criticalFieldsOrbitClosed (hr : G.IsLogRadius r) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set GLN)) (hRM : 2 * S.L ≤ R * S.L ^ e)
+    (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
+    (hε : 0 ≤ ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) :
+    CriticalFieldsOrbitClosed hr D W hG ε₀ :=
+  fun _ _ _ h hU' ↦ h.of_mem_orbit hr hGc hconn hRM hW hε hc hU'
+
+omit [NeZero N] in
+/-- `CriticalFieldsOrbitClosed` says that, for all data, the set of critical fields is an invariant
+block of the action of `𝒢_𝐁` (`MulAction.IsInvariantBlock`): it is a union of orbits. -/
+theorem criticalFieldsOrbitClosed_iff_isInvariantBlock {hr : G.IsLogRadius r} :
+    CriticalFieldsOrbitClosed hr D W hG ε₀ ↔
+      ∀ V : Data G S,
+        MulAction.IsInvariantBlock (D.detGauges G) {U | IsCritical hr D W hG ε₀ V U} := by
+  refine ⟨fun h V g ↦ ?_, fun h V U U' hU hU' ↦ ?_⟩
+  · rintro _ ⟨U, hU, rfl⟩
+    exact h V U _ hU (MulAction.mem_orbit U g)
+  · obtain ⟨g, rfl⟩ := hU'
+    exact h V g (Set.smul_mem_smul_set hU)
 
 end WilsonLoop
 

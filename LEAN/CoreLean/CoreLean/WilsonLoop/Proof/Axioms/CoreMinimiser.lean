@@ -62,6 +62,20 @@ info: 'CoreLean.WilsonLoop.IsCritical.of_mem_orbit' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCritical.of_mem_orbit
 
+/--
+info: 'CoreLean.WilsonLoop.criticalFieldsOrbitClosed' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.criticalFieldsOrbitClosed
+
+/--
+info: 'CoreLean.WilsonLoop.criticalFieldsOrbitClosed_iff_isInvariantBlock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.criticalFieldsOrbitClosed_iff_isInvariantBlock
+
 /-! ### `Core.CriticalExistence` -/
 
 /--
@@ -245,12 +259,6 @@ info: 'CoreLean.WilsonLoop.MinimiserConstants.Fits.of_le' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.MinimiserConstants.Fits.of_le
-
-/--
-info: 'CoreLean.WilsonLoop.MinimiserConstants.Fits.eM₁_le_add' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.MinimiserConstants.Fits.eM₁_le_add
 
 /--
 info: 'CoreLean.WilsonLoop.MinimiserConstants.Fits.two_le_R₂_mul' depends on axioms: [propext, Classical.choice, Quot.sound]

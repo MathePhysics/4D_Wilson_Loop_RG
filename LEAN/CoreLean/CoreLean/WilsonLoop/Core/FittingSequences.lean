@@ -16,6 +16,8 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.DomainSeq.SupportPred`: a property of the sets of sites of every sequence
+  of domains.
 * `CoreLean.WilsonLoop.DomainSeq.FitsBlock L eM₁ R₂ D`: the sequence `D` has the scale factor
   `L`, a block size `L^e ≥ M₁ = L^{eM₁}`, `R L^e ≥ R₂ M₁`, and `20 M₁ a_k < ℓ_𝕋`.
 * `CoreLean.WilsonLoop.HoldsOnSupportsAt L eM₁ R₂ P`: `P D W` holds for every sequence `D` which
@@ -107,23 +109,25 @@ theorem four_mul_L_le (h : D.FitsBlock L eM₁ R₂) (hR₂ : 4 * L ≤ R₂) : 
 
 end FitsBlock
 
+/-- A property of a set of sites of a sequence of domains, for every sequence: the shape of the
+statements of the Core on the variational problem on a support (`HoldsOnSupportsAt`). -/
+abbrev SupportPred :=
+  ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], DomainSeq S e he R →
+    Finset (Site S.size) → Prop
+
 end DomainSeq
 
 /-- **A property holds on every support for `M₁ = L^{eM₁}` and `R₂`** (the shape of the
 statements of the Core on the variational problem, by `thm:support`): `P D W` holds for every
 sequence of domains `D` which fits `M₁` and `R₂` (`DomainSeq.FitsBlock`) and every support `W` of
 it for `M₁` and `R₂` (`def:support`), the torus included (`DomainSeq.Support.univ`). -/
-def HoldsOnSupportsAt (L eM₁ R₂ : ℕ)
-    (P : ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], DomainSeq S e he R →
-      Finset (Site S.size) → Prop) : Prop :=
+def HoldsOnSupportsAt (L eM₁ R₂ : ℕ) (P : DomainSeq.SupportPred) : Prop :=
   ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] (D : DomainSeq S e he R),
     D.FitsBlock L eM₁ R₂ → ∀ (heM₁ : eM₁ ≤ S.mT + S.k) (W : D.Support eM₁ heM₁ R₂), P D W.sites
 
 namespace HoldsOnSupportsAt
 
-variable {L eM₁ R₂ : ℕ}
-  {P P' : ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], DomainSeq S e he R →
-    Finset (Site S.size) → Prop}
+variable {L eM₁ R₂ : ℕ} {P P' : DomainSeq.SupportPred}
 
 /-- **Monotonicity**: a property which holds on every support for `M₁ = L^{eM₁}` and `R₂` holds,
 and so does every weaker property, on every support for a larger `M₁' = L^{eM₁'}` and `R₂'`: the

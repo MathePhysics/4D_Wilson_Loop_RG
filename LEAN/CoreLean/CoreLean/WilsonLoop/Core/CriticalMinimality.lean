@@ -125,7 +125,7 @@ connected gauge group with a logarithm radius `r_G` and a Lie input, and for `L 
 numbers `M₁ = L^{eM₁}`, `R`, `a₀ > 0` and `c > 0` such that for every sequence of domains which
 fits `M₁` and `R` (`DomainSeq.FitsBlock`), every support `W` for `M₁` and `R`, and all data `V`,
 every field critical in `𝔘_W(c) ∩ 𝔙_W(V)` has the least action `A_W` on `𝔘_W(a₀) ∩ 𝔙_W(V)`, and
-the fields of this set with the same action form its orbit under `𝒢_𝐁`.
+the fields of this set with the same action lie in its orbit under `𝒢_𝐁`.
 
 The proof (the Core's argument at the base point `U` with `𝔟 = 0`, see the implementation notes of
 the file): for `U'` in the set,
@@ -143,6 +143,8 @@ the file): for `U'` in the set,
 * so `A_W(U') = F(B) ≥ F(B_*) = A_W(U)`, and in the case of equality `A = 0`, `u = 1` by the
   uniqueness in `lem:admissible-explicit`(iii) (upstream:
   `CoreLean.RetainedAdmissiblePair.retained_admissible_pair`), and `U' = U^{g⁻¹}`.
+The numbers: choose `c ≤ a₀`; the proof needs `(M₁ + 1) C_pf c ≤ a₅` for `thm:critical` at the
+pair `(U, J(U))`, and `8 B₂ C_pf a₀ ≤ a₄` so that `B_W ∈ 𝒦₀`.
 Missing in Lean: `def:background-field`, `prop:fixed-points` and `thm:critical` at the pair
 `(U, J(U))`, `lem:slice-convexity` on the lattice, and the bridges of upstream's Landau-gauge,
 axial and admissible pieces to our fields on a support (the Dirichlet domain `W°`).
