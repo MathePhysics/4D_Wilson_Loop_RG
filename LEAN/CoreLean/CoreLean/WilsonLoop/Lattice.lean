@@ -82,6 +82,11 @@ variable {G : GaugeGroup N}
 /-- The configuration of a gauge field with values in `G`. -/
 def toConfig (V : GField G n) : Config N n := fun μ x ↦ (V μ x : GLN)
 
+/-- The configuration of a gauge field with values in `G` is a gauge field: its values are
+unitary. -/
+theorem isGaugeField_toConfig (V : GField G n) : V.toConfig.IsGaugeField :=
+  fun _ _ ↦ G.unitary _ (V _ _).2
+
 /-- The value of a gauge field with values in `G` on a bond lies in `G`. -/
 lemma val_mem (V : GField G n) (b : Bond n) : V.toConfig.val b ∈ G.carrier := by
   unfold Config.val toConfig

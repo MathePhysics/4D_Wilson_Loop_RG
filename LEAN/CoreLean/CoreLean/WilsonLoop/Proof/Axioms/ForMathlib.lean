@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
@@ -134,6 +135,26 @@ info: 'absDiff_of_ge' depends on axioms: [propext]
 #guard_msgs in
 #print axioms absDiff_of_ge
 
+/-! ### `ForMathlib.Analysis.CStarAlgebra.Exponential` -/
+
+/--
+info: 'norm_exp_sub_one_le_of_forall_mem_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_exp_sub_one_le_of_forall_mem_unitary
+
+/--
+info: 'NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint
+
+/--
+info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
+
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 
 /--
@@ -149,6 +170,24 @@ info: 'Finset.norm_prod_sub_prod_le' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Finset.norm_prod_sub_prod_le
+
+/--
+info: 'List.norm_prod_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_prod_sub_one_le
+
+/--
+info: 'List.norm_prod_map_one_add_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_prod_map_one_add_sub_one_le
+
+/--
+info: 'List.norm_prod_sub_one_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms List.norm_prod_sub_one_le_pow
 
 /-! ### `ForMathlib.Basic.ENNReal.AbsDiff` -/
 

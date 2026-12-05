@@ -1,3 +1,5 @@
+import CoreLean.WilsonLoop.Lattice
+import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.GField
@@ -9,11 +11,82 @@ import CoreLean.WilsonLoop.Lattice.Glue
 /-!
 # Axiom guards: lattice gauge fields (`Lattice/`)
 
-`#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/Lattice/`: gauge
-fields, gauge transformations, and the transport of configurations and fields along an equality
-of sizes.  The guards are grouped by the module which declares the result; each fails the build
-if the list of axioms of the declaration changes.
+`#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/Lattice.lean`
+and `CoreLean/WilsonLoop/Lattice/`: gauge fields, gauge transformations, the axial gauge in a
+box, and the transport of configurations and fields along an equality of sizes.  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
 -/
+
+/-! ### `Lattice` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GField.isGaugeField_toConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.isGaugeField_toConfig
+
+/-! ### `Lattice.AxialGauge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.offset_ofs' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.offset_ofs
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.mem_sites_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.mem_sites_iff
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.one_le_side_of_inCube' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.one_le_side_of_inCube
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.nonneg_of_plaqBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.nonneg_of_plaqBound
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.one_le_side_of_isBond' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.one_le_side_of_isBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_val_pos_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_val_pos_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_val_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_val_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_hol_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_axialGauge_smul_hol_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.axialGauge_smul_hol' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.axialGauge_smul_hol
 
 /-! ### `Lattice.ConfigCast` -/
 

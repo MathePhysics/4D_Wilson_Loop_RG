@@ -68,11 +68,10 @@ theorem avgLoopsIn_bond_of_plaqBound {L : ℕ} [NeZero (L * n)] (hL : Odd L) (V 
     ∀ x Γ Γ', Average.InBall r (V.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ)
       (offP (L / 2)) (ordG (L / 2)) x Γ Γ')) := by
   obtain ⟨h, rfl⟩ := hL
-  have hU : V.toConfig.IsGaugeField := fun μ x ↦ G.unitary _ (V μ x).2
   generalize hk : (2 * h + 1) / 2 = k at hP ⊢
   obtain rfl : k = h := by omega
   intro x Γ Γ'
-  have h2 := (loop_close hU hα _ μ hP x Γ Γ').2
+  have h2 := (loop_close V.isGaugeField_toConfig hα _ μ hP x Γ Γ').2
   push_cast at hsmall
   exact h2.trans hsmall
 
