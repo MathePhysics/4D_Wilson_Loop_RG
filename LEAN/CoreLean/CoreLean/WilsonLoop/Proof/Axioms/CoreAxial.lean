@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialMinimiser
+import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.MeasurableData
@@ -342,6 +343,56 @@ info: 'CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical
+
+/-! ### `Core.AxialMinimiserCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_congr
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isAxialGaugeOn_congr
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Data.EqOnProblem.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.refl
+
+/--
+info: 'CoreLean.WilsonLoop.Data.EqOnProblem.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.symm
+
+/--
+info: 'CoreLean.WilsonLoop.Data.EqOnProblem.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.EqOnProblem.trans
+
+/--
+info: 'CoreLean.WilsonLoop.fieldsWithData_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fieldsWithData_congr
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_congr
 
 /-! ### `Core.AxialTransport` -/
 
