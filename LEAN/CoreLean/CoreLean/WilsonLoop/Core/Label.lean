@@ -39,7 +39,7 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.CubeSystem.IsRelicBox`: a union of cubes of `𝗋_m` which is a box of at
   most `100` cubes per side.
 * `CoreLean.WilsonLoop.Label`: a label of the order `n` with its relic regions.
-* `CoreLean.WilsonLoop.Label.Z`: the regions of large fields.
+* `CoreLean.WilsonLoop.Label.Z`: the regions of large fields; `Label.largeCubes`: their cubes.
 * `CoreLean.WilsonLoop.Label.toDomainSeq`: the sequence of domains of a label.
 * `CoreLean.WilsonLoop.Label.Separated`, `CoreLean.WilsonLoop.Label.ConfinedRelics`.
 * `CoreLean.WilsonLoop.Label.innerΛ`, `CoreLean.WilsonLoop.Label.enlargedZ`: `Λ_j^{∼-1}` (with the
@@ -235,9 +235,21 @@ theorem relic_scale_le_k (ℓ : Label C m) {r : ℕ × Finset (Site C.size)} (hr
 def innerΛ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
   (C.r j hj).unionSites (Cubes.shrink 1 ((C.r j hj).inner (ℓ.Λ j)))
 
+/-- The cubes of `π_j` of the region `Z_j` of large fields (a union of cubes of `π_j`,
+`def:density`(i)). -/
+def largeCubes (j : ℕ) (hj : j ≤ C.k) : Finset (C.pi j hj).Idx := (C.pi j hj).inner (ℓ.Z j)
+
+theorem mem_largeCubes {j : ℕ} {hj : j ≤ C.k} {c : (C.pi j hj).Idx} :
+    c ∈ ℓ.largeCubes j hj ↔ (C.pi j hj).sites c ⊆ ℓ.Z j :=
+  CubeGrid.mem_inner
+
+theorem unionSites_largeCubes_subset (j : ℕ) (hj : j ≤ C.k) :
+    (C.pi j hj).unionSites (ℓ.largeCubes j hj) ⊆ ℓ.Z j :=
+  CubeGrid.unionSites_inner_subset _
+
 /-- `Z_j^∼`: the region `Z_j` of large fields enlarged by one layer of cubes of `π_j`. -/
 def enlargedZ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
-  (C.pi j hj).unionSites (Cubes.enlarge ((C.pi j hj).inner (ℓ.Z j)))
+  (C.pi j hj).unionSites (Cubes.enlarge (ℓ.largeCubes j hj))
 
 /-- **The cut-off function of the scale `j`** (Core, `def:density`(i); [WL] after
 `eq:position-coupling`): `φ_j` has values in `[0, 1]`, vanishes outside `Λ_j`, and equals one on

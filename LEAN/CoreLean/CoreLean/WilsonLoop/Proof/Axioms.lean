@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
+import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 
 /-!
 # Axioms used by the proof files

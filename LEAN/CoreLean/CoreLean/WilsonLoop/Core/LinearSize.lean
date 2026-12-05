@@ -224,6 +224,16 @@ end Cubes
 
 /-! ### The linear size -/
 
+/-- The linear size `CoreLean.Contracted.Grid.d` of a grid depends on its side through its
+value only. -/
+theorem _root_.CoreLean.Contracted.Grid.d_congr_a {s : ℝ} {N m : ℕ} {a a' : ℝ} {ha : 0 < a}
+    {ha' : 0 < a'} {hP : a * m = s * N} {hP' : a' * m = s * N} {hm hm' : NeZero m} (e : a = a')
+    (X D : Finset (Fin 4 → ZMod m)) :
+    (⟨s, N, a, m, ha, hP, hm⟩ : Contracted.Grid).d X D =
+      (⟨s, N, a', m, ha', hP', hm'⟩ : Contracted.Grid).d X D := by
+  subst e
+  rfl
+
 namespace CubeGrid
 
 variable {n : ℕ} [NeZero n] (g : CubeGrid n)

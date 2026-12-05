@@ -69,7 +69,8 @@ families of `𝐑`-terms and of boundary terms, the constant `E` and the relic t
   in the condition on the domains of the boundary terms, with the grid `π_j` of the family (Core,
   `def:other-terms`(ii), which does not name the grid; the support `X^♮` is formed with `π_j`).
 * The domains of the `𝐑`-terms which are collected (Core, `def:collection`) are data of the
-  term (ledger #90).
+  term; that they are the collected domains of the label is `TermAction.IsCollection`
+  (`Core/Collection.lean`), a clause of the density predicate (ledger #90).
 -/
 
 open Finset

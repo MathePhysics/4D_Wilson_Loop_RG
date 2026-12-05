@@ -84,6 +84,27 @@ def size : ℕ := 2 * S.L ^ (S.mT + S.k)
 
 theorem L_pos : 0 < S.L := S.odd_L.pos
 
+theorem one_lt_L : 1 < S.L := by have := S.three_le_L; omega
+
+variable {S} in
+/-- `L^{-D} ρ ≤ r` stays true for a larger `D`. -/
+theorem inv_pow_mul_le_of_le {ρ r : ℝ} (hρ : 0 ≤ ρ) {D D' : ℕ} (hD : D ≤ D')
+    (h : ((S.L : ℝ) ^ D)⁻¹ * ρ ≤ r) : ((S.L : ℝ) ^ D')⁻¹ * ρ ≤ r := by
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ hρ) h
+  exact inv_anti₀ (pow_pos (by exact_mod_cast S.L_pos) _)
+    (pow_le_pow_right₀ (by exact_mod_cast S.one_lt_L.le) hD)
+
+variable {S} in
+/-- `L^{-D} ρ ≤ r` for a positive `r` and every large `D`. -/
+theorem exists_inv_pow_mul_le (ρ : ℝ) {r : ℝ} (hr : 0 < r) :
+    ∃ D : ℕ, ((S.L : ℝ) ^ D)⁻¹ * ρ ≤ r := by
+  have hL : (1 : ℝ) < S.L := by exact_mod_cast S.one_lt_L
+  have hm : 0 < max ρ 1 := lt_of_lt_of_le zero_lt_one (le_max_right ρ 1)
+  obtain ⟨D, hD⟩ := exists_pow_lt_of_lt_one (div_pos hr hm) (inv_lt_one_of_one_lt₀ hL)
+  refine ⟨D, ?_⟩
+  rw [inv_pow, lt_div_iff₀ hm] at hD
+  exact (mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)).trans hD.le
+
 instance instNeZeroNatL : NeZero S.L := ⟨S.L_pos.ne'⟩
 
 instance : NeZero S.size := ⟨by unfold size; have := S.L_pos; positivity⟩
@@ -279,6 +300,16 @@ theorem cells_side_dvd_pi_succ (hj : j + 1 ≤ C.k) :
 theorem pi_side_dvd_r_succ (hj : j + 1 ≤ C.k) :
     (C.pi j (by omega)).side ∣ (C.r (j + 1) hj).side :=
   Scales.grid_side_dvd _ _ (by omega)
+
+/-- The grid `π_i` of a scale `i ≥ j` is coarser than `π_j`. -/
+theorem pi_side_dvd_pi_of_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
+    (C.pi j (hji.trans hi)).side ∣ (C.pi i hi).side :=
+  Scales.grid_side_dvd _ _ (by omega)
+
+/-- `L^D ≥ M R_j` iff `D ≥ e_M + e_{R_j}`. -/
+theorem M_mul_R_le_pow_iff {D : ℕ} : C.M * C.R j ≤ C.L ^ D ↔ C.eM + C.eR j ≤ D := by
+  rw [M, R, ← pow_add]
+  exact Nat.pow_le_pow_iff_right C.one_lt_L
 
 /-- The grid `𝗋_i` of a scale `i ≥ j` is coarser than `π_j`. -/
 theorem pi_side_dvd_r_of_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :

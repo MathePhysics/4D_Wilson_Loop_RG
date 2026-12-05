@@ -1,0 +1,271 @@
+import CoreLean.WilsonLoop.Core.Collection
+import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.Label
+import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.Core.Scales
+
+/-!
+# Axiom guards: CoreCollections
+
+The guards of the collection of the terms of the operation and of the local densities of the
+Core (`def:collection`, `def:local-density`):
+
+* the contraction `Z ↦ Z'` of `lem:contracted-geometry` and its bridge to upstream's
+  `CoreLean.Contracted.Grid.prime` (`Core/CubeUnion.lean`, `Core/LinearSize.lean`), the iterates
+  `X ↦ X^{(D)}`, the depths `D_j`, and the collected domains of a label and of a term
+  (`Core/Collection.lean`), with the lemmas on the scales and the cubes of the regions of large
+  fields which they use (`Core/Scales.lean`, `Core/Label.lean`).
+
+The guards are grouped by the module which declares the result; each fails the build if the list
+of axioms of the declaration changes.
+-/
+
+/-! ### `Core.Collection` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.contractIter_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.contractIter_succ
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.contractIter_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.contractIter_mono
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.IsConn.contractIter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.IsConn.contractIter
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.contractIter_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.contractIter_nonempty
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.unionSites_subset_contractIter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.unionSites_subset_contractIter
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.linSizeRel_contractIter_succ_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.linSizeRel_contractIter_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.IsDepth.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.IsDepth.mono
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.exists_isDepth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.exists_isDepth
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.depth_le_of_isDepth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.depth_le_of_isDepth
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.depth_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.depth_le_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.isDepth_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.isDepth_depth
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.two_le_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.two_le_depth
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.eM_add_eR_le_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.eM_add_eR_le_depth
+
+/--
+info: 'CoreLean.WilsonLoop.CollectionRadii.le_collectScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CollectionRadii.le_collectScale
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isCollected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.isCollected_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsCollectedInterior.isCollected' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsCollectedInterior.isCollected
+
+/--
+info: 'CoreLean.WilsonLoop.Label.not_isCollected_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.not_isCollected_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.IsCollectedInterior.not_isCollectedBoundary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.IsCollectedInterior.not_isCollectedBoundary
+
+/--
+info: 'CoreLean.WilsonLoop.Label.collectSites_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.collectSites_nonempty
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.rDomains_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.rDomains_eq
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.isCollection_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.isCollection_of_ord_zero
+
+/-! ### `Core.CubeUnion` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.meet_subset_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.meet_subset_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.subset_refine_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.subset_refine_meet
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.meet_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.meet_nonempty_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.unionSites_subset_meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.unionSites_subset_meet
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.meet_subset_iff_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.meet_subset_iff_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.two_mul_add_one_eq_of_num_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.two_mul_add_one_eq_of_num_eq
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.parent_eq_K' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.parent_eq_K
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.meet_eq_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.meet_eq_prime
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsConn.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsConn.cover
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsConn.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsConn.meet
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.linSizeRel_meet_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.linSizeRel_meet_le
+
+/-! ### `Core.Label` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_largeCubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_largeCubes
+
+/--
+info: 'CoreLean.WilsonLoop.Label.unionSites_largeCubes_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.unionSites_largeCubes_subset
+
+/-! ### `Core.LinearSize` -/
+
+/--
+info: 'CoreLean.Contracted.Grid.d_congr_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Contracted.Grid.d_congr_a
+
+/-! ### `Core.Scales` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.one_lt_L' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.one_lt_L
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.exists_inv_pow_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.exists_inv_pow_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.pi_side_dvd_pi_of_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.pi_side_dvd_pi_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.M_mul_R_le_pow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.M_mul_R_le_pow_iff

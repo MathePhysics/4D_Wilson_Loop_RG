@@ -93,7 +93,7 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord) (hk : ord < C.k)
 /-- `Z'_n`: the cubes of `𝗋_{n+1}` which meet the region `Z_n` of large fields (a union of cubes
 of `π_n`). -/
 def Zp : Finset (C.r (ord + 1) hk).Idx :=
-  meet (C.pi ord hk.le) (C.r (ord + 1) hk) ((C.pi ord hk.le).inner (ℓ.Z ord))
+  meet (C.pi ord hk.le) (C.r (ord + 1) hk) (ℓ.largeCubes ord hk.le)
 
 /-- `D₁ = 𝕋 \ Z'^{∼4}_n` (Core, `def:step-regions`(i)). -/
 def D₁ : Finset (C.r (ord + 1) hk).Idx := (enlargeIter 4 (ℓ.Zp hk))ᶜ
