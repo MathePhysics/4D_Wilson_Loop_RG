@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlib
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
+import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGeometry
 import CoreLean.WilsonLoop.Proof.Axioms.CoreVariational
@@ -11,16 +12,20 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 /-!
 # Axioms used by the proof files
 
-The one statement which remains to be proved is
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`.  The results guarded in the files
-imported here are proved from the three standard axioms of Lean and Mathlib, except
-`CoreLean.WilsonLoop.exists_rgConstruction`, which rests on that statement.  Each `#guard_msgs`
-fails the build if the list of axioms of the declaration changes.
+The statements which remain to be proved are
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients` and the two statements of Lie theory
+behind the representation constant `c_π`, `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
+`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`.  The results guarded in the files imported here
+are proved from the three standard axioms of Lean and Mathlib, except those which rest on these
+statements (`CoreLean.WilsonLoop.exists_rgConstruction`, and the bounds in terms of `c_π`), whose
+guards record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
+declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 
 * `Proof/Axioms/ForMathlib.lean`: general lemmas (`ForMathlib/`);
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
+* `Proof/Axioms/GaugeGroup.lean`: the gauge group and its representations (`GaugeGroup/`);
 * `Proof/Axioms/Loops.lean`: the geometry of loops (`Proof/`, [WL] §2–§3);
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
 * `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;

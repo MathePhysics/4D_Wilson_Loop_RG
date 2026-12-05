@@ -1,0 +1,107 @@
+import CoreLean.ChartLocal
+import CoreLean.RegularAverages
+import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
+
+/-!
+# The logarithm of the gauge group near the identity
+
+`lem:logarithm`(ii) of `Continuum Limit Drafts/BALABAN_CORE.tex` ("the Core") gives a number
+`r_G ∈ (0, 1)` such that every `W ∈ G` with `‖W - 1‖ ≤ r_G` is `W = e^{iA}` for a unique
+`A ∈ 𝔤` with `‖A‖ < π`, and `log W = iA` for the logarithm series `CoreLean.LogM`.  [WL] uses
+this number in `lem:flat-holonomy` (the holonomy of a nearly flat loop is `e^{iY}` up to
+conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average (`def:average`).
+
+## Main definitions
+
+* `CoreLean.GaugeGroup.IsLogRadius`: `r` is a number `r_G` as in `lem:logarithm`(ii).
+
+## Main results
+
+* `CoreLean.GaugeGroup.exists_isLogRadius`: such a number exists for a compact group.
+* `CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_eq`,
+  `CoreLean.GaugeGroup.IsLogRadius.logM_eq`: on the ball `‖W - 1‖ ≤ r_G` the element `A` of
+  the chart is Mathlib's `Unitary.argSelfAdjoint W`, the argument of `W` by the continuous
+  functional calculus, so that `log W = i arg W`.
+
+## Implementation notes
+
+The chart is upstream's `CoreLean.RegularAverages.ChartR`, and its existence is upstream's
+`CoreLean.chart_ii`.  The bridge to `Unitary.argSelfAdjoint` connects it with Mathlib's
+C⋆-algebraic logarithm of unitaries (`Mathlib/Analysis/CStarAlgebra/Unitary/Connected.lean`).
+-/
+
+namespace CoreLean
+
+namespace GaugeGroup
+
+variable {N : ℕ}
+
+open scoped Matrix.Norms.L2Operator
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- The set of the matrices of a compact group is closed. -/
+theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.mats := by
+  have : G.mats = Set.range fun g : G.carrier ↦ ((g : GLN) : Mat) := by
+    ext M
+    simp [mats]
+  rw [this]
+  exact (isCompact_range (by fun_prop)).isClosed
+
+/-- `r` is a number `r_G` as in `lem:logarithm`(ii) of the Core: `r ∈ (0, 1)`, and every
+`W ∈ G` with `‖W - 1‖ ≤ r` is `W = e^{iA}` with `A ∈ 𝔤`, `‖A‖ < π`, and `log W = iA`
+(`CoreLean.RegularAverages.ChartR`). -/
+structure IsLogRadius (G : GaugeGroup N) (r : ℝ) : Prop where
+  /-- The number is positive. -/
+  pos : 0 < r
+  /-- The number is smaller than one, so that the series of the logarithm converges. -/
+  lt_one : r < 1
+  /-- The property of `lem:logarithm`(ii). -/
+  chart : RegularAverages.ChartR G r
+
+/-- There is a number `r_G` as in `lem:logarithm`(ii) of the Core, for a closed group. -/
+theorem exists_isLogRadius_of_isClosed {G : GaugeGroup N} (hG : IsClosed G.mats) :
+    ∃ r, G.IsLogRadius r := by
+  obtain ⟨r, h0, h1, h⟩ := chart_ii hG
+  exact ⟨r, h0, h1, h⟩
+
+/-- There is a number `r_G` as in `lem:logarithm`(ii) of the Core. -/
+theorem exists_isLogRadius (G : GaugeGroup N) [CompactSpace G.carrier] : ∃ r, G.IsLogRadius r :=
+  exists_isLogRadius_of_isClosed G.isClosed_mats
+
+namespace IsLogRadius
+
+variable {G : GaugeGroup N} {r : ℝ}
+
+/-- The element of the chart at `W ∈ G`, `‖W - 1‖ ≤ r_G`, is Mathlib's
+`Unitary.argSelfAdjoint W`: if `A ∈ 𝔤`, `‖A‖ < π` and `e^{iA} = W`, then `A = arg W`. -/
+theorem argSelfAdjoint_eq {W : G.carrier} {A : Mat} (hA : A ∈ G.lie)
+    (hπ : ‖A‖ < Real.pi) (hW : NormedSpace.exp (Complex.I • A) = ((W : GLN) : Mat)) :
+    (Unitary.argSelfAdjoint ⟨((W : GLN) : Mat), G.unitary _ W.2⟩ : Mat) = A := by
+  have hsa : IsSelfAdjoint A := hA.1
+  have e : (⟨((W : GLN) : Mat), G.unitary _ W.2⟩ : _root_.unitary Mat) =
+      selfAdjoint.expUnitary ⟨A, hsa⟩ :=
+    Subtype.ext (by rw [selfAdjoint.expUnitary_coe]; exact hW.symm)
+  rw [e, argSelfAdjoint_expUnitary (x := ⟨A, hsa⟩) hπ]
+
+/-- On the ball `‖W - 1‖ ≤ r_G` of `G`, the logarithm series is `log W = i arg W`, with
+Mathlib's `Unitary.argSelfAdjoint`. -/
+theorem logM_eq (hr : G.IsLogRadius r) {W : G.carrier} (hW : ‖((W : GLN) : Mat) - 1‖ ≤ r) :
+    LogM ((W : GLN) : Mat) =
+      Complex.I • (Unitary.argSelfAdjoint ⟨((W : GLN) : Mat), G.unitary _ W.2⟩ : Mat) := by
+  obtain ⟨A, hA, hπ, hexp, hlog, -⟩ := hr.chart W W.2 hW
+  rw [argSelfAdjoint_eq hA hπ hexp, hlog]
+
+/-- On the ball `‖W - 1‖ ≤ r_G` of `G`, the argument `arg W` lies in `𝔤`. -/
+theorem argSelfAdjoint_mem_lie (hr : G.IsLogRadius r) {W : G.carrier}
+    (hW : ‖((W : GLN) : Mat) - 1‖ ≤ r) :
+    (Unitary.argSelfAdjoint ⟨((W : GLN) : Mat), G.unitary _ W.2⟩ : Mat) ∈ G.lie := by
+  obtain ⟨A, hA, hπ, hexp, -, -⟩ := hr.chart W W.2 hW
+  rwa [argSelfAdjoint_eq hA hπ hexp]
+
+end IsLogRadius
+
+end GaugeGroup
+
+end CoreLean

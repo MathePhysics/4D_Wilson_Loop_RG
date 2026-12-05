@@ -15,8 +15,12 @@ algebra is `CoreLean.GaugeGroup.lie`, the space `𝔤 = i Lie G` of the Hermitia
 
 * `CoreLean.GaugeGroup.IsSimple`: the Lie algebra of the group is simple.
 * `CoreLean.WilsonLoop.Irrep.IsDifferential`: `D = dπ(iA)` for `A ∈ 𝔤`.
+* `CoreLean.WilsonLoop.Irrep.repConstSet`: the set of the norms `‖dπ(X)‖`, `X ∈ Lie G`,
+  `‖X‖ ≤ 1`.
 * `CoreLean.WilsonLoop.Irrep.repConst`, `CoreLean.WilsonLoop.Ensemble.repConst`: the constants
   `c_π` and `c_𝒞 = maxᵢ c_{πᵢ}`.
+
+The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.Representation`.
 
 ## Implementation notes
 
@@ -71,10 +75,15 @@ def Irrep.IsDifferential (π : Irrep G) (A : Mat)
     (π.toHom ⟨expU ((I * t) • A), h⟩ : Matrix (Fin π.dim) (Fin π.dim) ℂ) =
       NormedSpace.exp (t • D)
 
+/-- The set `{‖dπ(iA)‖ | A ∈ 𝔤, ‖A‖ ≤ 1}` of the norms whose supremum is `c_π`
+([WL] `eq:representation-constant`). -/
+def Irrep.repConstSet (π : Irrep G) : Set ℝ :=
+  {c | ∃ A ∈ G.lie, ‖A‖ ≤ 1 ∧ ∃ D, π.IsDifferential A D ∧ c = ‖D‖}
+
 /-- The constant `c_π = sup { ‖dπ(X)‖ : X ∈ Lie G, ‖X‖ ≤ 1 }` of a representation, with the
 operator norms ([WL] `eq:representation-constant`); here `X = iA` with `A ∈ 𝔤`. -/
 def Irrep.repConst (π : Irrep G) : ℝ :=
-  sSup {c | ∃ A ∈ G.lie, ‖A‖ ≤ 1 ∧ ∃ D, π.IsDifferential A D ∧ c = ‖D‖}
+  sSup π.repConstSet
 
 /-- The constant `c_𝒞 = maxᵢ c_{πᵢ}` of an ensemble ([WL] l.149). -/
 def Ensemble.repConst {n : ℕ} (E : Ensemble n G) : ℝ :=

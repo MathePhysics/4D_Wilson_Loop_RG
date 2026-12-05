@@ -1,5 +1,6 @@
 import CoreLean.AverageCanonical
 import CoreLean.ChartLocal
+import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.Proof.Expectation
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import Mathlib.MeasureTheory.Measure.Complex
@@ -41,7 +42,6 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 
 ## Main definitions
 
-* `CoreLean.GaugeGroup.IsLogRadius`: `r` is a number `r_G` as in `lem:logarithm`(ii) of the Core.
 * `CoreLean.Config.blockAverage`: the average `M(U)` of a configuration (`def:average`).
 * `CoreLean.WilsonLoop.blockAverage`: the average as a map `GField G (L * n) → GField G n`.
 * `CoreLean.WilsonLoop.renorm`: the renormalisation transformation `T` on measures.
@@ -117,39 +117,6 @@ theorem continuous_expU : Continuous (expU : Mat → GLN) := by
 theorem continuousOn_LogM {r : ℝ} (hr : r < 1) :
     ContinuousOn (LogM (N := N)) {W | ‖W - 1‖ ≤ r} :=
   (analyticOnNhd_LogM (N := N)).continuousOn.mono fun _ hW ↦ lt_of_le_of_lt hW hr
-
-namespace GaugeGroup
-
-/-- The set of the matrices of a compact group is closed. -/
-theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.mats := by
-  have : G.mats = Set.range fun g : G.carrier ↦ ((g : GLN) : Mat) := by
-    ext M
-    simp [mats]
-  rw [this]
-  exact (isCompact_range (by fun_prop)).isClosed
-
-/-- `r` is a number `r_G` as in `lem:logarithm`(ii) of the Core: `r ∈ (0, 1)`, and every
-`W ∈ G` with `‖W - 1‖ ≤ r` is `W = e^{iA}` with `A ∈ 𝔤`, `‖A‖ < π`, and `log W = iA`
-(`CoreLean.RegularAverages.ChartR`). -/
-structure IsLogRadius (G : GaugeGroup N) (r : ℝ) : Prop where
-  /-- The number is positive. -/
-  pos : 0 < r
-  /-- The number is smaller than one, so that the series of the logarithm converges. -/
-  lt_one : r < 1
-  /-- The property of `lem:logarithm`(ii). -/
-  chart : RegularAverages.ChartR G r
-
-/-- There is a number `r_G` as in `lem:logarithm`(ii) of the Core, for a closed group. -/
-theorem exists_isLogRadius_of_isClosed {G : GaugeGroup N} (hG : IsClosed G.mats) :
-    ∃ r, G.IsLogRadius r := by
-  obtain ⟨r, h0, h1, h⟩ := chart_ii hG
-  exact ⟨r, h0, h1, h⟩
-
-/-- There is a number `r_G` as in `lem:logarithm`(ii) of the Core. -/
-theorem exists_isLogRadius (G : GaugeGroup N) [CompactSpace G.carrier] : ∃ r, G.IsLogRadius r :=
-  exists_isLogRadius_of_isClosed G.isClosed_mats
-
-end GaugeGroup
 
 /-! ### The average with the logarithm on a ball -/
 
