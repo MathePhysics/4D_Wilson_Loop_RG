@@ -1,5 +1,7 @@
 import CoreLean.RetainedCriticalCurrentTorus
-import CoreLean.RetainedSupportRestriction
+import CoreLean.RetainedDataExtensionStatement
+import CoreLean.RetainedSupportCovariance
+import CoreLean.RetainedVariationalSupportedGeometry
 
 /-!
 # Upstream's supported problem on the support `univ` is its torus problem
@@ -22,8 +24,9 @@ are.
 
 ## Main statements
 
-* `CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_univ`,
-  `restrictSupport_supportedConfigValue`: on `univ`, restriction and extension are inverse.
+* `CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_univ`: on `univ`, the
+  extension of the restriction is the configuration; the other composite is upstream's
+  `CoreLean.RetainedVariational.support_config_restrict`, on every support.
 * `CoreLean.RetainedVariational.retainedLayerBonds_range_ef`: every bond of the layers is
   retained by the fine lattice.
 * `CoreLean.RetainedVariational.restrictSupport_univ_mem_supportedDataFibre_iff`,
@@ -32,12 +35,25 @@ are.
   `supportedCriticalField_restrictSupport_univ_iff`: the supported data fibre, regular fields
   (for `ε ≥ 0`), action, minimal fields (for `ε ≥ 0`) and critical fields on `univ` are the
   torus ones.
+* `CoreLean.RetainedVariational.supportedRegularData_univ_iff`: the regular supported data on
+  `univ` are the regular data.
 
 ## Implementation notes
 
 The regular supported fields bound the plaquettes `p_{μμ}` too, whose holonomy is `1`; this is
 why `0 ≤ ε` is needed for the regular and minimal fields.  The current of the plaquettes of
 `univ` is the current (upstream's `CoreLean.RetainedVariational.supportCurrent_univ`).
+
+`supportedConfigValue_restrictSupport_univ` is the case `W = univ` of upstream's
+`CoreLean.RetainedVariational.supportedConfigValue_restrictSupport`
+(`RetainedSupportRestrictionProof.lean`), whose extension `currentSupportExtension S univ U` is
+`U`.  It is not derived from it: upstream's lemma carries an unused `[NeZero N]` (a section
+variable without `omit`), which ours does not need.
+
+Upstream's `CoreLean.RetainedVariational.support_config_restrict`
+(`restrictSupport S W (supportedConfigValue S W U) = U`) is made a global `simp` lemma here
+(`attribute [simp]`), so that it is a `simp` lemma in every file which imports this one; the
+former name `restrictSupport_supportedConfigValue` is a deprecated alias.
 
 ## References
 
@@ -69,20 +85,18 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 theorem mem_supportBondSet_univ (b : Fin 4 × Fine) : b ∈ supportBondSet S (univ : Set Fine) :=
   ⟨trivial, trivial⟩
 
-/-- On `univ`, the extension of the restriction of a configuration is the configuration. -/
+/-- On `univ`, the extension of the restriction of a configuration is the configuration (the case
+`W = univ` of upstream's `supportedConfigValue_restrictSupport`, see the implementation notes). -/
 @[simp]
 theorem supportedConfigValue_restrictSupport_univ (U : Cfg) :
     supportedConfigValue S univ (restrictSupport S univ U) = U := by
   funext μ x
   simp [supportedConfigValue, restrictSupport]
 
-/-- The restriction of the extension of a supported configuration is the configuration, on every
-support. -/
-@[simp]
-theorem restrictSupport_supportedConfigValue (W : Set Fine) (U : SupportedConfig S W N) :
-    restrictSupport S W (supportedConfigValue S W U) = U := by
-  funext b
-  simp [restrictSupport, supportedConfigValue, b.2]
+attribute [simp] support_config_restrict
+
+@[deprecated support_config_restrict (since := "2026-12-05")]
+alias restrictSupport_supportedConfigValue := support_config_restrict
 
 /-- **The configurations are the supported configurations on `univ`**: `restrictSupport` and
 `supportedConfigValue` are inverse on `univ`. -/
@@ -90,7 +104,7 @@ def restrictSupportUnivEquiv : Cfg ≃ SupportedConfig S (univ : Set Fine) N whe
   toFun := restrictSupport S univ
   invFun := supportedConfigValue S univ
   left_inv := supportedConfigValue_restrictSupport_univ S
-  right_inv := restrictSupport_supportedConfigValue S univ
+  right_inv := support_config_restrict S univ
 
 @[simp]
 theorem restrictSupportUnivEquiv_apply (U : Cfg) :
@@ -166,10 +180,26 @@ theorem supportedMinimalField_restrictSupport_univ_iff (hG : G.LieInput) {ε : �
     ⟨fun h U' h₁ h₂ ↦ ?_, fun h U' h₁ h₂ ↦ ?_⟩
   · have := h _ ((hmem U').2 ⟨h₁, h₂⟩).1 ((hmem U').2 ⟨h₁, h₂⟩).2
     rwa [supportAction_restrictSupport_univ] at this
-  · rw [← restrictSupport_supportedConfigValue S univ U'] at h₁ h₂ ⊢
+  · rw [← support_config_restrict S univ U'] at h₁ h₂ ⊢
     obtain ⟨h₁, h₂⟩ := (hmem _).1 ⟨h₁, h₂⟩
     rw [supportAction_restrictSupport_univ]
     exact h _ h₁ h₂
+
+/-- **The regular supported data are the data regular on the points of the support**:
+upstream's `SupportedRegularData S W` (`RetainedSupportCovariance.lean`) is its
+`RegularDataOn S (S.ef '' W)` (`RetainedDataExtensionStatement.lean`). -/
+theorem supportedRegularData_iff_regularDataOn (W : Set Fine) (V : LBond S → GLN) (ε : ℝ) :
+    SupportedRegularData S W V ε ↔ RegularDataOn S (S.ef '' W) V ε :=
+  Iff.rfl
+
+/-- **The regular supported data on `univ` are the regular data**: every corner of a plaquette of
+the data is a point of the fine lattice. -/
+theorem supportedRegularData_univ_iff (V : LBond S → GLN) (ε : ℝ) :
+    SupportedRegularData S univ V ε ↔ RegularData S V ε :=
+  ⟨fun h j μ ν x hp ↦ h j μ ν x hp fun _ _ ↦ by
+      rw [image_univ]
+      exact TL_subset_range_ef S j (levelPoint_mem_lattice S hp.1 _),
+    fun h j μ ν x hp _ ↦ h j μ ν x hp⟩
 
 variable [NeZero N]
 

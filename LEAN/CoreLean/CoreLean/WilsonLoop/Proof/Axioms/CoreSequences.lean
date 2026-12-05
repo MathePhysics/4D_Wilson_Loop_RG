@@ -330,6 +330,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.reblock_mul_pow' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.reblock_mul_pow
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.reblock_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.reblock_Ω
+
 /-! ### `Core.SequenceNorms` -/
 
 /--
@@ -371,3 +383,21 @@ info: 'CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.reblock_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.reblock_sites
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.distGE_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.distGE_compl
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.isUnion_grid_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.isUnion_grid_one

@@ -301,6 +301,10 @@ theorem toLayer_toLBond (V : Data G S) {j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × 
   rw [toLayer, D.lbondSite_toLBond]
   rfl
 
+/-- The data on the bonds of the layers take their values in `G`. -/
+theorem toLayer_mem (V : Data G S) (c : LBond D.toSeqDom) : V.toLayer D c ∈ G.carrier :=
+  (V _ _ _).2
+
 end Data
 
 /-! ### Upstream's `layerData` of a fine field -/

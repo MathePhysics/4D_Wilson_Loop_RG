@@ -18,7 +18,9 @@ to lines of that file.
 
 * `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`);
   `CoreLean.WilsonLoop.DomainSeq.Support.univ`: the torus; `Support.mono`, `Support.ofΩOneSubset`:
-  a support for larger numbers, and of a sequence with a larger first domain.
+  a support for larger numbers, and of a sequence with a larger first domain;
+  `Support.reblock`: a support of a sequence as one of its reblocking
+  (`CoreLean.WilsonLoop.DomainSeq.reblock`), with the same sites.
 * `CoreLean.WilsonLoop.minimalSeqSupport`: `X` as a support of its minimal sequences (the remark
   after `def:minimal-sequence`).
 
@@ -30,6 +32,8 @@ to lines of that file.
 * `CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`: a support with `R₂ M₁ ≥ 2`
   contains the blocks of the bonds of the layers it reads (the remark after `def:support`,
   l.7002).
+* `CoreLean.WilsonLoop.DomainSeq.Support.distGE_compl`: the complement of a support for `R₂`
+  lies at the distance `R₂ M₁ a₁` from `Ω₁`, in the sense of `DistGE`.
 * `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion`: for a union `X` of cubes of
   `π^{M_c}_1`, `Ω₁(X)` lies at the distance `M_c a₁` from `Xᶜ` (the remark after
   `def:minimal-sequence`).
@@ -147,6 +151,27 @@ the constraints of `𝔙_W(V)` are determined by the field on `W`. -/
 theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S.L ^ eM₁) :
     D.ContainsLayerBlocks W.sites :=
   containsLayerBlocks_of_mem_of_dinf_le hRM fun _ _ hy hxy ↦ W.mem_of_dinf_le_two_mul hM hy hxy
+
+/-- **The complement of a support lies at the distance `R₂ M₁ a₁` from `Ω₁`** (`def:support`):
+`|x - y|_∞ - 1 ≥ R₂ M₁ L` for `x ∉ W` and `y ∈ Ω₁`, in units of `a₀`. -/
+theorem distGE_compl : DistGE (R₂ * S.L ^ eM₁ * S.L) W.sitesᶜ (D.Ω 1) := fun x hx y hy ↦ by
+  have h : ¬ Blocks.dinf x y ≤ R₂ * S.L ^ eM₁ * S.L := fun h ↦
+    mem_compl.1 hx (W.mem_of_dinf_le x y hy h)
+  omega
+
+/-- A support for `M₁ = L^{eM₁}`, `eM₁ ≥ 1`, is a union of cells of `T^{(1)}`. -/
+theorem isUnion_grid_one (h : 1 ≤ eM₁) :
+    (S.grid 1 (S.one_le_mT.trans le_self_add)).IsUnion W.sites :=
+  W.isUnion.of_dvd (Scales.grid_side_dvd _ _ h)
+
+/-- **A support of a sequence is a support of its reblocking**, with the same sites
+(`def:support` reads the sequence through `Ω₁` only; the first remark after `thm:minimiser`). -/
+def reblock {e' : ℕ} (he' : e' ≤ e) : (D.reblock e' he').Support eM₁ heM₁ R₂ :=
+  W.ofΩOneSubset subset_rfl
+
+@[simp]
+theorem reblock_sites {e' : ℕ} (he' : e' ≤ e) : (W.reblock he').sites = W.sites :=
+  rfl
 
 end Support
 

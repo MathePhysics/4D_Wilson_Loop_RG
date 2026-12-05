@@ -93,6 +93,48 @@ info: 'CoreLean.WilsonLoop.IsRegularData.plaqDev_le_of_isDataPlaquette' depends 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRegularData.plaqDev_le_of_isDataPlaquette
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_dataCorner_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_dataCorner_cast
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.forall_levelPoint_dataCorner_mem_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.forall_levelPoint_dataCorner_mem_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Data.isInteriorRegular_of_supportedRegularData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.isInteriorRegular_of_supportedRegularData
+
+/--
+info: 'CoreLean.WilsonLoop.Data.supportedRegularData_cast_univ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.supportedRegularData_cast_univ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData
+
+/--
+info: 'CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData_of_le_avgDomainConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData_of_le_avgDomainConst
+
 /-! ### `Core.RetainedSupportUniv` -/
 
 /--
@@ -164,6 +206,20 @@ info: 'CoreLean.RetainedVariational.retainedLayerBonds_ef_image_univ' depends on
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedVariational.retainedLayerBonds_ef_image_univ
+
+/--
+info: 'CoreLean.RetainedVariational.supportedRegularData_iff_regularDataOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedRegularData_iff_regularDataOn
+
+/--
+info: 'CoreLean.RetainedVariational.supportedRegularData_univ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedRegularData_univ_iff
 
 /-! ### `Core.SupportedConfigBridge` -/
 

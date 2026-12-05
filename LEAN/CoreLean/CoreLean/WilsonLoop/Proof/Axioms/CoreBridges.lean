@@ -1,16 +1,21 @@
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
+import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SeqDomBridge
+import CoreLean.WilsonLoop.Core.SupportBridge
+import CoreLean.WilsonLoop.Core.SupportedTheorems
 
 /-!
 # Axiom guards: bridges to upstream's multiscale lattices (`Core/`)
 
 `#guard_msgs` checks of `#print axioms` for the bridges of `CoreLean/WilsonLoop/Core/` to
 upstream's sequences of domains on the torus (`Core/SeqDomBridge.lean`), layer bonds
-(`Core/LayerBondBridge.lean`) and multiscale averages (`Core/MultiscaleBridge.lean`).  The guards
-are grouped by the module which declares the result; each fails the build if the list of axioms
-of the declaration changes.
+(`Core/LayerBondBridge.lean`), multiscale averages (`Core/MultiscaleBridge.lean`) and supports
+(`Core/SupportBridge.lean`: reblocking, the wide collar, regular data on a support), and
+upstream's theorems on a support in the form used here (`Core/SupportedTheorems.lean`).  The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
 
 /-! ### `Core.BondsIn` -/
@@ -114,6 +119,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff' depends
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Data.toLayer_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.toLayer_mem
 
 /-! ### `Core.MultiscaleBridge` -/
 
@@ -273,6 +284,14 @@ info: 'CoreLean.MultiscaleAverages.two_le_nn' depends on axioms: [propext]
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.two_le_nn
 
+/-! ### `Core.RegularDataBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Data.IsInteriorRegular.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.IsInteriorRegular.mono
+
 /-! ### `Core.SeqDomBridge` -/
 
 /--
@@ -408,3 +427,137 @@ info: 'CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le
+
+/-! ### `Core.SupportBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerBonds_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerBonds_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerPlaquettes_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerPlaquettes_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layer_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layer_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isRegularData_reblock_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isRegularData_reblock_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.regularFields_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.regularFields_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.fieldsWithData_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.fieldsWithData_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.constraintSet_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.constraintSet_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isMinimal_reblock_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isMinimal_reblock_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isCritical_reblock_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isCritical_reblock_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.detGauges_reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.detGauges_reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ef_preimage_toTorus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ef_preimage_toTorus
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.retainedSupportWideCollar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.retainedSupportWideCollar
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.isRegularData_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.isRegularData_iff
+
+/--
+info: 'CoreLean.WilsonLoop.UpstreamSupportAt.two_mul_L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UpstreamSupportAt.two_mul_L_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.upstreamSupportAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.upstreamSupportAt
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.FitsBlock.ten_mul_lt_toSeqDom_reblock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.FitsBlock.ten_mul_lt_toSeqDom_reblock
+
+/-! ### `Core.SupportedTheorems` -/
+
+/--
+info: 'CoreLean.Lattices.SeqDom.torus_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.torus_L
+
+/--
+info: 'CoreLean.WilsonLoop.UpstreamSupportAt.supportCollar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UpstreamSupportAt.supportCollar
+
+/--
+info: 'CoreLean.WilsonLoop.exists_supportedCriticalRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_supportedCriticalRegular
+
+/--
+info: 'CoreLean.WilsonLoop.exists_supportedMinimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_supportedMinimiser

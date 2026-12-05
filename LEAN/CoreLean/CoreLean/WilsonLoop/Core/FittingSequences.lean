@@ -27,8 +27,12 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
 
 * `CoreLean.WilsonLoop.DomainSeq.FitsBlock.mono`: a sequence which fits a larger `M₁` and `R₂`
   fits the smaller ones.
+* `CoreLean.WilsonLoop.DomainSeq.FitsBlock.reblock`,
+  `CoreLean.WilsonLoop.DomainSeq.FitsBlock.le_reblock_R`: a fitting sequence reblocked to `M₁`
+  fits `M₁` and `R₂`, with the separation at least `R₂`.
 * `CoreLean.WilsonLoop.HoldsOnSupportsAt.mono`: a property which holds on every support for `M₁`
   and `R₂` holds, and so does every weaker property, on every support for larger numbers.
+* `CoreLean.WilsonLoop.HoldsOnSupportsAt.of_not_odd`: every property holds for an even `L`.
 
 ## Implementation notes
 
@@ -107,6 +111,26 @@ theorem four_mul_L_le (h : D.FitsBlock L eM₁ R₂) (hR₂ : 4 * L ≤ R₂) : 
   rw [h.L_eq] at this ⊢
   nlinarith
 
+/-- `L` is odd for a fitting sequence (`L` is the odd scale factor of the Core). -/
+theorem odd_L (h : D.FitsBlock L eM₁ R₂) : Odd L :=
+  h.L_eq ▸ S.odd_L
+
+/-- **A fitting sequence reblocked to `M₁`** (Core, the first remark after `thm:minimiser`): a
+sequence which fits `M₁ = L^{eM₁}` and `R₂` fits them with the block size `M₁` itself. -/
+theorem reblock (h : D.FitsBlock L eM₁ R₂) : (D.reblock eM₁ h.eM₁_le).FitsBlock L eM₁ R₂ where
+  L_eq := h.L_eq
+  eM₁_le := le_rfl
+  R₂_mul_le := by
+    rw [← h.L_eq, reblock_mul_pow S h.eM₁_le]
+    exact h.R₂_mul_pow_le
+  ten_mul_lt := h.ten_mul_lt
+
+/-- The separation `R L^{e - eM₁}` of a fitting sequence reblocked to `M₁` is at least `R₂`. -/
+theorem le_reblock_R (h : D.FitsBlock L eM₁ R₂) : R₂ ≤ R * S.L ^ (e - eM₁) := by
+  have := h.R₂_mul_pow_le
+  rw [← reblock_mul_pow S h.eM₁_le] at this
+  exact Nat.le_of_mul_le_mul_right this (pow_pos S.L_pos _)
+
 end FitsBlock
 
 /-- A property of a set of sites of a sequence of domains, for every sequence: the shape of the
@@ -143,6 +167,11 @@ theorem mono (h : HoldsOnSupportsAt L eM₁ R₂ P)
 theorem and (h : HoldsOnSupportsAt L eM₁ R₂ P) (h' : HoldsOnSupportsAt L eM₁ R₂ P') :
     HoldsOnSupportsAt L eM₁ R₂ fun D W ↦ P D W ∧ P' D W :=
   fun _ _ _ _ _ D hD heM₁ W ↦ ⟨h D hD heM₁ W, h' D hD heM₁ W⟩
+
+/-- **Even scale factors**: every property holds on every support for an even `L`, since no
+sequence of domains has an even scale factor (`L` is odd in the Core). -/
+theorem of_not_odd (hL : ¬ Odd L) : HoldsOnSupportsAt L eM₁ R₂ P :=
+  fun _ _ _ _ _ _ hD ↦ absurd hD.odd_L hL
 
 end HoldsOnSupportsAt
 

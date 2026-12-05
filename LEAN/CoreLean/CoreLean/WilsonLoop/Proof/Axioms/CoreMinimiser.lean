@@ -184,6 +184,30 @@ info: 'CoreLean.WilsonLoop.HoldsOnSupportsAt.and' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HoldsOnSupportsAt.and
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.FitsBlock.odd_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.FitsBlock.odd_L
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.FitsBlock.reblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.FitsBlock.reblock
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.FitsBlock.le_reblock_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.FitsBlock.le_reblock_R
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsOnSupportsAt.of_not_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsOnSupportsAt.of_not_odd
+
 /-! ### `Core.Minimiser` -/
 
 /--

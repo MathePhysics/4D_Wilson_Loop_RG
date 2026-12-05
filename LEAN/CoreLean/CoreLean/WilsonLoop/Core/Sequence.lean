@@ -36,6 +36,9 @@ indexed by the points of `T^{(j)}`.
 * `CoreLean.WilsonLoop.DomainSeq.inter`: the intersection `Ω_j ∩ Ω'_j` of two sequences of domains,
   a sequence of domains for every block size `L^e` dividing both block sizes and every separation
   `R` with `R L^e` at most both products `R_i L^{e_i}` (the remark after `def:localised-sequence`).
+* `CoreLean.WilsonLoop.DomainSeq.reblock`: a sequence with the block size `L^e` regarded with a
+  smaller block size `L^{e'}` and the separation `R L^{e - e'}` (the first remark after
+  `thm:minimiser`).
 
 ## Main results
 
@@ -270,6 +273,44 @@ theorem inter_Ω_subset_right (j : ℕ) : (D₁.inter D₂ he h₁ h₂ hR₁ hR
   inter_subset_right
 
 end Inter
+
+/-! ### Reblocking -/
+
+section Reblock
+
+variable {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+
+/-- `R L^{e - e'} M₁ = R M` for `M₁ = L^{e'}`, `M = L^e`, `e' ≤ e`: reblocking keeps the
+separation product. -/
+theorem reblock_mul_pow (S : Scales) {e e' : ℕ} (he' : e' ≤ e) (R : ℕ) :
+    R * S.L ^ (e - e') * S.L ^ e' = R * S.L ^ e := by
+  rw [mul_assoc, Nat.pow_sub_mul_pow _ he']
+
+/-- **A sequence regarded with a smaller block size** (Core, the first remark after
+`thm:minimiser`): a sequence of domains with the block size `M = L^e` and the separation `R` is
+one with the block size `M₁ = L^{e'}`, `e' ≤ e`, and the separation `R L^{e - e'}`, with the same
+domains.  It is upstream's `CoreLean.WalkLocal.retainedBaseReblock`
+(`CoreLean.WilsonLoop.DomainSeq.toSeqDom_reblock`, `Core/SupportBridge.lean`).
+
+`DomainSeq.inter D D` is the same sequence up to `Ω_j ∩ Ω_j = Ω_j`; `reblock` keeps the field
+`Ω` itself, so that every notion which reads a sequence through its domains is unchanged by
+reblocking by definition. -/
+def reblock (D : DomainSeq S e he R) (e' : ℕ) (he' : e' ≤ e) :
+    DomainSeq S e' (he'.trans he) (R * S.L ^ (e - e')) where
+  Ω := D.Ω
+  Ω_zero := D.Ω_zero
+  Ω_succ_subset := D.Ω_succ_subset
+  Ω_eq_empty := D.Ω_eq_empty
+  isUnion j hj := (D.isUnion j hj).of_dvd (Scales.grid_side_dvd _ _ (by omega))
+  sep j h₁ h₂ := by
+    rw [reblock_mul_pow S he']
+    exact D.sep j h₁ h₂
+
+@[simp]
+theorem reblock_Ω (D : DomainSeq S e he R) {e' : ℕ} (he' : e' ≤ e) : (D.reblock e' he').Ω = D.Ω :=
+  rfl
+
+end Reblock
 
 end DomainSeq
 
