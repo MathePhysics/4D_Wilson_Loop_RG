@@ -22,6 +22,7 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
   `CoreLean.GaugeGroup.IsLogRadius.logM_eq`: on the ball `‖W - 1‖ ≤ r_G` the element `A` of
   the chart is Mathlib's `Unitary.argSelfAdjoint W`, the argument of `W` by the continuous
   functional calculus, so that `log W = i arg W`.
+* `CoreLean.continuous_expU`: the exponential `M_N(ℂ) → GL(N, ℂ)` is continuous.
 
 ## Implementation notes
 
@@ -32,14 +33,23 @@ C⋆-algebraic logarithm of unitaries (`Mathlib/Analysis/CStarAlgebra/Unitary/Co
 
 namespace CoreLean
 
-namespace GaugeGroup
-
 variable {N : ℕ}
 
 open scoped Matrix.Norms.L2Operator
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- The exponential, as a map to `GL(N, ℂ)`, is continuous. -/
+theorem continuous_expU : Continuous (expU : Mat → GLN) := by
+  have hexp : Continuous (NormedSpace.exp : Mat → Mat) :=
+    continuous_iff_continuousAt.2 fun X ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) X).continuousAt
+  refine Units.continuous_iff.2 ⟨?_, ?_⟩
+  · exact hexp.congr fun X ↦ (expU_val X).symm
+  · refine (hexp.comp continuous_neg).congr fun X ↦ ?_
+    simp only [Function.comp_apply, expU_inv, expU_val]
+
+namespace GaugeGroup
 
 /-- The set of the matrices of a compact group is closed. -/
 theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.mats := by

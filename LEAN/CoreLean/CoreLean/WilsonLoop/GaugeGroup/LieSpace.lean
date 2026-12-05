@@ -1,0 +1,310 @@
+import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import CoreLean.OpNorm
+import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+import CoreLean.WilsonLoop.Lattice
+
+/-!
+# The Lie algebra `𝔤` as a Euclidean space — scalar product, Lebesgue measure, exponential chart
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:group`(ii)) puts on `M_N(ℂ)` the scalar
+product `⟨X, Y⟩ = tr X^* Y`, with the normalised trace `tr X = N⁻¹ Tr X`, and the step of the
+Core integrates over functions with values in `𝔤` against "the Lebesgue measure of `𝔤` which
+belongs to the scalar product of `def:group`" (`def:haar-density`, `thm:fluctuation-coordinates`,
+`def:unit-form`(iii)).  This file makes `M_N(ℂ)` a real inner product space with the real part of
+this scalar product, and `𝔤` a subspace of it, so that Mathlib's `volume` of an inner product
+space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
+
+## Main definitions
+
+* `CoreLean.traceForm`: the real bilinear form `(X, Y) ↦ Re tr X^* Y` on `M_N(ℂ)`, built on
+  upstream's normalised trace `CoreLean.ntr`; `traceForm X X = hs2 X` (`traceForm_self`).
+* `CoreLean.TraceSpace N`: a type synonym of `M_N(ℂ)` with the real inner product `traceForm`, its
+  norm (the Hilbert–Schmidt norm `CoreLean.hs`), the Borel σ-algebra and the Lebesgue measure.
+* `CoreLean.GaugeGroup.lieTrace hG`: `𝔤` as a subspace of `TraceSpace N`, and
+  `CoreLean.GaugeGroup.LieSpace hG` the Euclidean space `↥(lieTrace hG)`, with the inner product
+  and the norm of the subspace, the Borel σ-algebra and the Lebesgue measure `volume`.
+* `CoreLean.GaugeGroup.LieSpace.val`: the inclusion `𝔤 → M_N(ℂ)`, a real linear map.
+* `CoreLean.GaugeGroup.LieSpace.expChart`: the exponential chart `X ↦ e^{iX}` of `G`, and
+  `LieSpace.logChart` its left inverse on the ball `‖X‖ < π` (operator norm).
+* `CoreLean.GaugeGroup.LieSpace.proj`: the orthogonal projection of `M_N(ℂ)` onto `𝔤`
+  (`Submodule.orthogonalProjectionOnto`), and `LieSpace.compress T = proj ∘ T ∘ val`, the real
+  linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`; it is the restriction of `T`
+  when `T` maps `𝔤` to itself (`LieSpace.compress_eq_restrict`).
+
+## Main statements
+
+* `CoreLean.GaugeGroup.LieSpace.inner_def`: `⟨A, B⟩ = Re tr A^* B`;
+  `LieSpace.norm_eq_hs`: `‖A‖ = |A|`, the Hilbert–Schmidt norm; `LieSpace.norm_val_le`:
+  `‖A‖_op ≤ √N |A|`.
+* `CoreLean.GaugeGroup.LieSpace.logChart_expChart`, `LieSpace.injOn_expChart`: the exponential
+  chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `def:haar-density`).
+
+## Implementation notes
+
+* `TraceSpace N` is a type synonym, so that its norm, the Hilbert–Schmidt norm of the inner
+  product, does not clash with the operator norm of `M_N(ℂ)` (`Matrix.Norms.L2Operator`) used
+  elsewhere: the balls `‖X‖ < log 2` of `def:haar-density` and the supremum norms of the forms are
+  taken for the operator norm of the underlying matrices, `‖val X‖`.
+* The scalar product is the real part of `tr X^* Y`; on `𝔤`, whose elements are Hermitian,
+  `tr A^* B = tr AB` is real.
+* `proj` turns the maps of `M_N(ℂ)` of the unit lattice, which preserve `𝔤` in the Core's real
+  settings (`lem:unit-average-bond`(iv)), into total real linear maps of `𝔤` whose determinants
+  appear in the Jacobian `eq:jacobian`.
+
+## References
+
+* Core, `def:group`(i), (ii), `lem:logarithm`(i), `def:haar-density`,
+  `thm:fluctuation-coordinates`.
+-/
+
+open Matrix Complex MeasureTheory
+
+open scoped ComplexOrder
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-! ### The scalar product of `def:group`(ii) -/
+
+variable (N) in
+/-- **The scalar product of `def:group`(ii)**, real part: `⟨X, Y⟩ = Re tr X^* Y`, with the
+normalised trace `tr X = N⁻¹ Tr X` (`ntr`), as a real bilinear form on `M_N(ℂ)`. -/
+def traceForm : Mat →ₗ[ℝ] Mat →ₗ[ℝ] ℝ :=
+  LinearMap.mk₂ ℝ (fun X Y ↦ (ntr (Xᴴ * Y)).re)
+    (fun X X' Y ↦ by simp [ntr, conjTranspose_add, add_mul, trace_add, mul_add])
+    (fun a X Y ↦ by simp [ntr, conjTranspose_smul, trace_smul, mul_left_comm])
+    (fun X Y Y' ↦ by simp [ntr, mul_add, trace_add])
+    (fun a X Y ↦ by simp [ntr, trace_smul, mul_left_comm])
+
+theorem traceForm_apply (X Y : Mat) : traceForm N X Y = (ntr (Xᴴ * Y)).re := rfl
+
+theorem traceForm_comm (X Y : Mat) : traceForm N X Y = traceForm N Y X := by
+  have e : (Yᴴ * X).trace = star (Xᴴ * Y).trace := by
+    rw [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose]
+  simp only [traceForm_apply, ntr, e, Complex.mul_re, Complex.star_def, Complex.conj_re,
+    Complex.conj_im, inv_re, inv_im, natCast_re, natCast_im]
+  ring
+
+/-- `⟨X, X⟩ = |X|²`, the square of the Hilbert–Schmidt norm. -/
+theorem traceForm_self (X : Mat) : traceForm N X X = hs2 X := rfl
+
+theorem traceForm_self_nonneg (X : Mat) : 0 ≤ traceForm N X X := hs2_nonneg X
+
+theorem traceForm_self_eq_zero {X : Mat} (h : traceForm N X X = 0) : X = 0 := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · exact Subsingleton.elim _ _
+  have hN' : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hN.ne'
+  rw [traceForm_apply, ntr, Complex.mul_re, inv_re, inv_im, natCast_re, natCast_im, neg_zero,
+    zero_div, zero_mul, sub_zero, mul_eq_zero] at h
+  refine trace_conjTranspose_mul_self_eq_zero_iff.1 ?_
+  rcases h with h | h
+  · simp [Complex.normSq_natCast] at h
+    omega
+  refine Complex.ext h ?_
+  exact (Complex.nonneg_iff.1 (posSemidef_conjTranspose_mul_self X).trace_nonneg).2.symm
+
+/-! ### `M_N(ℂ)` with the scalar product of `def:group`(ii) -/
+
+variable (N) in
+/-- **`M_N(ℂ)` as a real Euclidean space** with the scalar product `Re tr X^* Y` of `def:group`(ii)
+(`traceForm`): a type synonym of `M_N(ℂ)`, whose norm is the Hilbert–Schmidt norm `|X|`
+(`TraceSpace.norm_def`), not the operator norm. -/
+def TraceSpace : Type := Matrix (Fin N) (Fin N) ℂ
+
+namespace TraceSpace
+
+instance : AddCommGroup (TraceSpace N) := inferInstanceAs (AddCommGroup Mat)
+
+instance : Module ℝ (TraceSpace N) := inferInstanceAs (Module ℝ Mat)
+
+variable (N) in
+/-- The identification of `TraceSpace N` with `M_N(ℂ)`, a real linear equivalence. -/
+def equiv : TraceSpace N ≃ₗ[ℝ] Mat := LinearEquiv.refl ℝ _
+
+/-- The scalar product of `def:group`(ii). -/
+instance instCore : InnerProductSpace.Core ℝ (TraceSpace N) where
+  inner X Y := traceForm N (equiv N X) (equiv N Y)
+  conj_inner_symm X Y := by simp [traceForm_comm]
+  re_inner_nonneg X := traceForm_self_nonneg _
+  add_left X Y Z := by simp
+  smul_left X Y a := by simp
+  definite X h := (equiv N).injective (by rw [map_zero]; exact traceForm_self_eq_zero h)
+
+instance : NormedAddCommGroup (TraceSpace N) :=
+  InnerProductSpace.Core.toNormedAddCommGroup (𝕜 := ℝ)
+
+instance : InnerProductSpace ℝ (TraceSpace N) := InnerProductSpace.ofCore instCore.toCore
+
+instance : FiniteDimensional ℝ (TraceSpace N) := inferInstanceAs (FiniteDimensional ℝ Mat)
+
+instance : MeasurableSpace (TraceSpace N) := borel _
+
+instance : BorelSpace (TraceSpace N) := ⟨rfl⟩
+
+/-- **The scalar product of `TraceSpace N`**: `⟨X, Y⟩ = Re tr X^* Y`. -/
+theorem inner_def (X Y : TraceSpace N) :
+    inner ℝ X Y = traceForm N (equiv N X) (equiv N Y) := rfl
+
+/-- **The norm of `TraceSpace N` is the Hilbert–Schmidt norm** `|X| = (tr X^* X)^{1/2}`. -/
+theorem norm_def (X : TraceSpace N) : ‖X‖ = hs (equiv N X) := rfl
+
+end TraceSpace
+
+namespace GaugeGroup
+
+/-! ### The space `𝔤` -/
+
+variable {G : GaugeGroup N}
+
+/-- **`𝔤` as a subspace of `M_N(ℂ)` with the scalar product of `def:group`(ii)**: the
+submodule `G.lieSubmodule hG` of `TraceSpace N`. -/
+def lieTrace (hG : G.LieInput) : Submodule ℝ (TraceSpace N) :=
+  (G.lieSubmodule hG).comap (TraceSpace.equiv N).toLinearMap
+
+theorem mem_lieTrace {hG : G.LieInput} {X : TraceSpace N} :
+    X ∈ lieTrace hG ↔ TraceSpace.equiv N X ∈ G.lie :=
+  Iff.rfl
+
+/-- **The Lie algebra `𝔤` as a Euclidean space** (Core, `def:group`): the real vector space `𝔤`
+with the scalar product `⟨A, B⟩ = Re tr A^* B` of `def:group`(ii) (normalised trace), its norm
+(the Hilbert–Schmidt norm `|A|`), and the Lebesgue measure `volume` of this scalar product. -/
+abbrev LieSpace (hG : G.LieInput) : Type := ↥(lieTrace hG)
+
+namespace LieSpace
+
+variable {hG : G.LieInput}
+
+/-- The inclusion `𝔤 → M_N(ℂ)`, a real linear map. -/
+def val : LieSpace hG →ₗ[ℝ] Mat := (TraceSpace.equiv N).toLinearMap ∘ₗ (lieTrace hG).subtype
+
+/-- The element of `𝔤` given by a matrix of `𝔤`. -/
+def mk (A : Mat) (hA : A ∈ G.lie) : LieSpace hG := ⟨(TraceSpace.equiv N).symm A, hA⟩
+
+@[simp]
+theorem val_mk (A : Mat) (hA : A ∈ G.lie) : val (mk (hG := hG) A hA) = A := rfl
+
+theorem val_mem (X : LieSpace hG) : val X ∈ G.lie := X.2
+
+@[simp]
+theorem mk_val (X : LieSpace hG) : mk (val X) (val_mem X) = X := rfl
+
+theorem val_injective : Function.Injective (val (hG := hG)) := Subtype.val_injective
+
+@[ext]
+theorem ext {X Y : LieSpace hG} (h : val X = val Y) : X = Y := val_injective h
+
+/-- **The scalar product of `𝔤`** (Core, `def:group`(ii)): `⟨A, B⟩ = Re tr A^* B`. -/
+theorem inner_def (X Y : LieSpace hG) : inner ℝ X Y = traceForm N (val X) (val Y) := rfl
+
+/-- **The norm of `𝔤` is the Hilbert–Schmidt norm** `|A| = (tr A^* A)^{1/2}`. -/
+theorem norm_eq_hs (X : LieSpace hG) : ‖X‖ = hs (val X) := rfl
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The operator norm is at most `√N` times the Hilbert–Schmidt norm** on `𝔤`. -/
+theorem norm_val_le (X : LieSpace hG) : ‖val X‖ ≤ Real.sqrt N * ‖X‖ := by
+  rw [norm_eq_hs]
+  exact opNorm_le_sqrt_mul_hs _
+
+/-- The inclusion `𝔤 → M_N(ℂ)` is continuous. -/
+theorem continuous_val : Continuous (val (hG := hG)) := LinearMap.continuous_of_finiteDimensional _
+
+/-! ### The exponential chart -/
+
+theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier := by
+  simpa using (val_mem X).2 1
+
+/-- **The exponential chart** `X ↦ e^{iX}` of `G` on `𝔤` (Core, `def:haar-density`). -/
+def expChart (X : LieSpace hG) : G.carrier := ⟨expU (Complex.I • val X), expU_mem X⟩
+
+@[simp]
+theorem coe_expChart (X : LieSpace hG) :
+    ((expChart X : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ) = expU (Complex.I • val X) :=
+  rfl
+
+@[simp]
+theorem expChart_zero : expChart (0 : LieSpace hG) = 1 := Subtype.ext (by simp [expChart])
+
+/-- The exponential chart is continuous. -/
+theorem continuous_expChart : Continuous (expChart (hG := hG)) :=
+  (continuous_expU.comp (continuous_val.const_smul Complex.I)).subtype_mk _
+
+/-- The exponential chart is measurable. -/
+theorem measurable_expChart : Measurable (expChart (hG := hG)) :=
+  continuous_expChart.measurable
+
+variable (hG) in
+open scoped Matrix.Norms.L2Operator in
+/-- **The logarithm of the exponential chart**: `W ↦ arg W`, Mathlib's `Unitary.argSelfAdjoint`
+(the logarithm `log W = i arg W` near `1`, `GaugeGroup.IsLogRadius.logM_eq`), projected onto
+`𝔤`; a left inverse of `expChart` on the ball `‖X‖ < π` (`logChart_expChart`). -/
+def logChart (W : G.carrier) : LieSpace hG :=
+  (lieTrace hG).orthogonalProjectionOnto
+    ((TraceSpace.equiv N).symm
+      (Unitary.argSelfAdjoint ⟨(((W : (Matrix (Fin N) (Fin N) ℂ)ˣ)) : Mat), G.unitary _ W.2⟩ :
+        Mat))
+
+open scoped Matrix.Norms.L2Operator in
+/-- **`logChart` is a left inverse of the exponential chart on the ball `‖X‖ < π`** (operator
+norm; Core, `lem:logarithm`(i)). -/
+theorem logChart_expChart {X : LieSpace hG} (hX : ‖val X‖ < Real.pi) :
+    logChart hG (expChart X) = X := by
+  have h := IsLogRadius.argSelfAdjoint_eq (W := expChart X) (val_mem X) hX
+    (by rw [coe_expChart, expU_val])
+  rw [logChart, h]
+  exact Submodule.orthogonalProjectionOnto_mem_subspace_eq_self X
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The exponential chart is injective on the ball `‖X‖ < π`** (operator norm; Core,
+`lem:logarithm`(i), `def:haar-density`, which uses the smaller ball `‖X‖ < log 2`). -/
+theorem injOn_expChart : Set.InjOn (expChart (hG := hG)) {X | ‖val X‖ < Real.pi} :=
+  fun X hX Y hY h ↦ by
+    rw [← logChart_expChart hX, ← logChart_expChart (X := Y) hY, h]
+
+/-! ### The orthogonal projection onto `𝔤` -/
+
+variable (hG) in
+/-- **The orthogonal projection of `M_N(ℂ)` onto `𝔤`** for the real scalar product
+`Re tr X^* Y` of `def:group`(ii) (`Submodule.orthogonalProjectionOnto`). -/
+def proj : Mat →ₗ[ℝ] LieSpace hG :=
+  (lieTrace hG).orthogonalProjectionOnto.toLinearMap ∘ₗ (TraceSpace.equiv N).symm.toLinearMap
+
+/-- **`proj` is the identity on `𝔤`.** -/
+@[simp]
+theorem proj_val (X : LieSpace hG) : proj hG (val X) = X :=
+  Submodule.orthogonalProjectionOnto_mem_subspace_eq_self X
+
+theorem proj_eq_mk {A : Mat} (hA : A ∈ G.lie) : proj hG A = mk A hA := proj_val (mk A hA)
+
+variable (hG) in
+/-- **The real linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`**: `proj ∘ T ∘ val`.
+If `T` maps `𝔤` to itself, it is the restriction of `T` to `𝔤` (`compress_eq_restrict`); the
+Core's determinants "of real linear maps of `𝔤`" (`eq:jacobian`) are those of these maps. -/
+def compress (T : Mat →ₗ[ℝ] Mat) : LieSpace hG →ₗ[ℝ] LieSpace hG := proj hG ∘ₗ T ∘ₗ val
+
+theorem compress_apply (T : Mat →ₗ[ℝ] Mat) (X : LieSpace hG) :
+    compress hG T X = proj hG (T (val X)) := rfl
+
+/-- If `T` maps `𝔤` to itself, `compress T` is the restriction of `T`. -/
+theorem val_compress_of_mapsTo {T : Mat →ₗ[ℝ] Mat} (hT : Set.MapsTo T G.lie G.lie)
+    (X : LieSpace hG) : val (compress hG T X) = T (val X) := by
+  rw [compress_apply, proj_eq_mk (hT (val_mem X)), val_mk]
+
+/-- **If `T` maps `𝔤` to itself, `compress T` is the restriction `LinearMap.restrict` of `T`**
+(read on `TraceSpace N`) to `𝔤`. -/
+theorem compress_eq_restrict {T : Mat →ₗ[ℝ] Mat} (hT : Set.MapsTo T G.lie G.lie) :
+    compress hG T =
+      (((TraceSpace.equiv N).symm.toLinearMap ∘ₗ T ∘ₗ (TraceSpace.equiv N).toLinearMap).restrict
+        (p := lieTrace hG) (q := lieTrace hG) fun _ hX ↦ hT hX) :=
+  LinearMap.ext fun X ↦ ext (val_compress_of_mapsTo hT X)
+
+end LieSpace
+
+end GaugeGroup
+
+end CoreLean

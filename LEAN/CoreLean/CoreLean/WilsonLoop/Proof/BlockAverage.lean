@@ -104,15 +104,6 @@ variable {N n : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The exponential, as a map to `GL(N, ℂ)`, is continuous. -/
-theorem continuous_expU : Continuous (expU : Mat → GLN) := by
-  have hexp : Continuous (NormedSpace.exp : Mat → Mat) :=
-    continuous_iff_continuousAt.2 fun X ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) X).continuousAt
-  refine Units.continuous_iff.2 ⟨?_, ?_⟩
-  · exact hexp.congr fun X ↦ (expU_val X).symm
-  · refine (hexp.comp continuous_neg).congr fun X ↦ ?_
-    simp only [Function.comp_apply, expU_inv, expU_val]
-
 /-- The logarithm is continuous on the matrices `W` with `‖W - 1‖ ≤ r`, for `r < 1`. -/
 theorem continuousOn_LogM {r : ℝ} (hr : r < 1) :
     ContinuousOn (LogM (N := N)) {W | ‖W - 1‖ ≤ r} :=

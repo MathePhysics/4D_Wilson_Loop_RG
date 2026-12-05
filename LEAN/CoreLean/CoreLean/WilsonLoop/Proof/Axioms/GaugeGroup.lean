@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 
@@ -7,9 +8,10 @@ import CoreLean.WilsonLoop.GaugeGroup.Representation
 # Axiom guards: the gauge group and its representations (`GaugeGroup/`)
 
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/GaugeGroup/`: the
-logarithm of the group near the identity, the differential of a representation and the constant
-`c_π`.  The guards are grouped by the module which declares the result; each fails the build if
-the list of axioms of the declaration changes.
+logarithm of the group near the identity, the Lie algebra as a Euclidean space (the scalar
+product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), the differential of
+a representation and the constant `c_π`.  The guards are grouped by the module which declares the
+result; each fails the build if the list of axioms of the declaration changes.
 
 The guards which record `sorryAx` are those of the two statements of Lie theory behind
 `c_π` ([WL] `eq:representation-constant`), `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
@@ -53,6 +55,182 @@ info: 'CoreLean.RelativeAverage.norm_AdL_le_one_of_mem' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.norm_AdL_le_one_of_mem
 
+/-! ### `GaugeGroup.LieSpace` -/
+
+/--
+info: 'CoreLean.traceForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_apply
+
+/--
+info: 'CoreLean.traceForm_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_comm
+
+/--
+info: 'CoreLean.traceForm_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_self
+
+/--
+info: 'CoreLean.traceForm_self_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_self_nonneg
+
+/--
+info: 'CoreLean.traceForm_self_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_self_eq_zero
+
+/--
+info: 'CoreLean.TraceSpace.inner_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TraceSpace.inner_def
+
+/--
+info: 'CoreLean.TraceSpace.norm_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TraceSpace.norm_def
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lieTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lieTrace
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_mk
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_mem
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.mk_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.mk_val
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_injective
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.ext
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.inner_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.inner_def
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.norm_eq_hs' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.norm_eq_hs
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.norm_val_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.norm_val_le
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.continuous_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.continuous_val
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expU_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expU_mem
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.coe_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.coe_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChart_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChart_zero
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.continuous_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.continuous_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.measurable_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.measurable_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.logChart_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.logChart_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.injOn_expChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.injOn_expChart
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.proj_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.proj_val
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.proj_eq_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.proj_eq_mk
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_apply
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_compress_of_mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_compress_of_mapsTo
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_eq_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_eq_restrict
+
 /-! ### `GaugeGroup.Logarithm` -/
 
 /--
@@ -90,6 +268,12 @@ info: 'CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_mem_lie' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_mem_lie
+
+/--
+info: 'CoreLean.continuous_expU' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.continuous_expU
 
 /-! ### `GaugeGroup.Representation` -/
 
