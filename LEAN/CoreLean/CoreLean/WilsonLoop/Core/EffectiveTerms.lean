@@ -43,11 +43,13 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 * `CoreLean.WilsonLoop.RegularFamily`, with `IsRegular` (Core, `def:regular-terms`),
   `IsRegularAlong` (Core, `def:derived-terms`) and `RegularFamily.sumIn` (Core,
   `eq:regular-sum`).
-* `CoreLean.WilsonLoop.RTermFamily`, with `IsBounded` (Core, `def:other-terms`(i)).
+* `CoreLean.WilsonLoop.RTermFamily`, with `IsBounded` (Core, `def:other-terms`(i)), and
+  `RTermFamily.SameTermAt` (two families have the same term at a domain, `def:local-density`).
 * `CoreLean.WilsonLoop.ScaleForms`, `CoreLean.WilsonLoop.BoundaryRadii`,
   `CoreLean.WilsonLoop.BoundaryFamily`, with `IsBoundaryShape`, `IsBounded` (Core,
   `def:other-terms`(ii)) and `IsRelicTerm` (Core, `def:other-terms`(iii));
-  `BoundaryFamily.ReadsOn`, the terms read the pairs on `X^♮ ∩ W` only (Core, `def:label`).
+  `BoundaryFamily.ReadsOn`, the terms read the pairs on `X^♮ ∩ W` only (Core, `def:label`);
+  `BoundaryFamily.VanishesAt`, a term vanishes identically on its domain (Core, `eq:countable`).
 * The vanishing families (`Zero` instances).
 
 ## Main results
@@ -343,6 +345,33 @@ structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) 
 /-- The terms of the family take real values at the real pairs of their domains (ledger #80). -/
 def IsRealOnReal : Prop := ∀ X, PairOn.IsRealOn G (R.domain X) (R X)
 
+/-- **The term `𝐑'(X, ·)` is the term `𝐑(X, ·)`**: the same set `X^{∼w}`, the same domain and the
+same values (Core, `def:local-density`(L): "is a term of the other, with the same function"). -/
+def SameTermAt (R R' : RTermFamily N π) (X : Finset π.Idx) : Prop :=
+  ∃ h : R'.sites X = R.sites X, ∀ q : PairOn N (R.sites X),
+    (q ∈ R.domain X ↔ q.restrict h.subset ∈ R'.domain X) ∧ R X q = R' X (q.restrict h.subset)
+
+variable {R} {X : Finset π.Idx}
+
+theorem SameTermAt.refl (R : RTermFamily N π) (X : Finset π.Idx) : R.SameTermAt R X :=
+  ⟨rfl, fun _ ↦ ⟨Iff.rfl, rfl⟩⟩
+
+theorem SameTermAt.symm {R' : RTermFamily N π} (h : R.SameTermAt R' X) : R'.SameTermAt R X := by
+  obtain ⟨hs, h⟩ := h
+  refine ⟨hs.symm, fun q ↦ ?_⟩
+  have := h (q.restrict hs.symm.subset)
+  simp only [PairOn.restrict_restrict] at this
+  exact ⟨this.1.symm, this.2.symm⟩
+
+theorem SameTermAt.trans {R' R'' : RTermFamily N π} (h : R.SameTermAt R' X)
+    (h' : R'.SameTermAt R'' X) : R.SameTermAt R'' X := by
+  obtain ⟨hs, h⟩ := h
+  obtain ⟨hs', h'⟩ := h'
+  refine ⟨hs'.trans hs, fun q ↦ ?_⟩
+  have := h' (q.restrict hs.subset)
+  simp only [PairOn.restrict_restrict] at this
+  exact ⟨(h q).1.trans this.1, (h q).2.trans this.2⟩
+
 end RTermFamily
 
 /-! ### Boundary terms and relic terms -/
@@ -448,6 +477,14 @@ instance : Zero (BoundaryFamily N π j P) := ⟨⟨0, 0, fun _ ↦ ∅, fun _ _ 
 
 @[simp] theorem zero_support (X : Finset π.Idx) : (0 : BoundaryFamily N π j P).support X = ∅ :=
   rfl
+
+/-- **The term of the domain `X` vanishes identically** (Core, `eq:countable`): it vanishes on its
+domain, at every fluctuation field and every value of the pending variables. -/
+def VanishesAt (X : Finset π.Idx) : Prop :=
+  ∀ F p, ∀ x ∈ B.domain X F p, B X x.1 F p x.2.1 x.2.2 = 0
+
+theorem zero_vanishesAt (X : Finset π.Idx) : (0 : BoundaryFamily N π j P).VanishesAt X :=
+  fun _ _ _ _ ↦ rfl
 
 @[simp]
 theorem zero_domain (X : Finset π.Idx) (F : ScaleForms N n) (p : P) :

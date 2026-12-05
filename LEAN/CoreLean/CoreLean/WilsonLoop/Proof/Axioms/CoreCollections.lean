@@ -1,8 +1,11 @@
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeUnion
+import CoreLean.WilsonLoop.Core.Density
+import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LinearSize
+import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.Scales
 
 /-!
@@ -17,7 +20,11 @@ Core (`def:collection`, `def:local-density`):
   (`Core/Collection.lean`), with the lemmas on the scales and the cubes of the regions of large
   fields which they use (`Core/Scales.lean`, `Core/Label.lean`);
 * the components of the region of large fields and the component form of a term
-  (`Core/ComponentForm.lean`).
+  (`Core/ComponentForm.lean`);
+* the history slots, the conditions (L) and (G₀), and the count `eq:countable` of the boundary
+  terms (`Core/LocalDensity.lean`), with what they use: the same `𝐑`-terms and the boundary terms
+  which vanish identically (`Core/EffectiveTerms.lean`), the numbers `c_dom`, `κ_c` and the
+  component form of a term of a density (`Core/Density.lean`).
 
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
@@ -287,6 +294,66 @@ info: 'CoreLean.WilsonLoop.CubeGrid.linSizeRel_meet_le' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.linSizeRel_meet_le
 
+/-! ### `Core.Density` -/
+
+/--
+info: 'CoreLean.WilsonLoop.one_le_cDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.one_le_cDom
+
+/--
+info: 'CoreLean.WilsonLoop.cDom_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cDom_pos
+
+/--
+info: 'CoreLean.WilsonLoop.kappaC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.kappaC_pos
+
+/--
+info: 'CoreLean.WilsonLoop.tsum_exp_neg_size_le_cDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.tsum_exp_neg_size_le_cDom
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.hasLocalFormOffRelics' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.hasLocalFormOffRelics
+
+/-! ### `Core.EffectiveTerms` -/
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.SameTermAt.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.SameTermAt.refl
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.SameTermAt.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.SameTermAt.symm
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.SameTermAt.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.SameTermAt.trans
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.zero_vanishesAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.zero_vanishesAt
+
 /-! ### `Core.Label` -/
 
 /--
@@ -308,6 +375,92 @@ info: 'CoreLean.Contracted.Grid.d_congr_a' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms CoreLean.Contracted.Grid.d_congr_a
+
+/-! ### `Core.LocalDensity` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.HistorySlot.succ_le' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.HistorySlot.succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.AgreeOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.AgreeOn.mono
+
+/--
+info: 'CoreLean.WilsonLoop.Density.HistoryIndexing.label_eq_of_index_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.HistoryIndexing.label_eq_of_index_eq
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.tildeConst_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.tildeConst_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.AgreeIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.AgreeIn.refl
+
+/--
+info: 'CoreLean.WilsonLoop.Label.AgreeIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.AgreeIn.symm
+
+/--
+info: 'CoreLean.WilsonLoop.Density.HistoryIndexing.agreeNear_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.HistoryIndexing.agreeNear_self
+
+/--
+info: 'CoreLean.WilsonLoop.Label.topLayer_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.topLayer_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.le_topLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.le_topLayer
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.boundaryCount_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.boundaryCount_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.hasCountableBoundaryTerms_of_ord_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.hasCountableBoundaryTerms_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Density.hasCountableBoundaryTerms_initial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.hasCountableBoundaryTerms_initial
+
+/--
+info: 'CoreLean.WilsonLoop.Density.glues_initialIndexing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.glues_initialIndexing
 
 /-! ### `Core.Scales` -/
 

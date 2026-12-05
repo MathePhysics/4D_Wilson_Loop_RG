@@ -1,3 +1,6 @@
+import CoreLean.CubeCountTorus
+import CoreLean.WilsonLoop.Core.Collection
+import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.EffectiveAction
@@ -233,10 +236,42 @@ theorem mem_relicFamiliesIn {m : ℕ} {W Y : Finset (Site C.size)}
 end DensitySpaces
 
 /-- The number `c_dom = 2^{6·2^{10}} + 1` bounding the sum of `e^{-κ d_n(Y)}` over the domains `Y`
-containing a given cube (Core, `eq:domain-sum`); the sum is bounded in `CoreLean.domain_sum`
-(`CoreLean/CubeCount.lean`) and on the torus in `CoreLean.domain_sum_torus`
-(`CoreLean/CubeCountTorus.lean`). -/
-def cDom : ℝ := 2 ^ (6 * 2 ^ 10) + 1
+containing a given cube, for `κ ≥ κ_c` (Core, `eq:domain-sum`); the sum is bounded in
+`CoreLean.domain_sum` (`CoreLean/CubeCount.lean`) and on the torus in `CoreLean.domain_sum_torus`
+(`CoreLean/CubeCountTorus.lean`), restated as `CoreLean.WilsonLoop.tsum_exp_neg_size_le_cDom`.
+It is irreducible (use `cDom_def`): a definitional-equality check which unfolds it evaluates the
+power `2^{6144}` in `ℝ` and exhausts the recursion depth. -/
+irreducible_def cDom : ℝ := 2 ^ (6 * 2 ^ 10) + 1
+
+/-- `c_dom ≥ 1`. -/
+theorem one_le_cDom : 1 ≤ cDom := by
+  rw [cDom_def]
+  exact le_add_of_nonneg_left (pow_nonneg zero_le_two _)
+
+/-- `c_dom > 0`. -/
+theorem cDom_pos : 0 < cDom := zero_lt_one.trans_le one_le_cDom
+
+/-- The number `κ_c = 2⁹ (6 log 2 + 1)` of the count of the domains (Core, the remark after
+`def:density`, `eq:domain-sum`; `lem:cube-count`). -/
+def kappaC : ℝ := 2 ^ 9 * (6 * Real.log 2 + 1)
+
+theorem kappaC_pos : 0 < kappaC := by
+  unfold kappaC
+  have := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  positivity
+
+/-- **`eq:domain-sum` on the torus with `κ_c` and `c_dom`** (upstream's
+`CoreLean.domain_sum_torus`): for `κ ≥ κ_c` and every cube `x`, the sum of `e^{-κ d(X)}` over the
+connected unions `X` of cubes containing `x` converges and is at most `c_dom`; here `d` is
+upstream's linear size `CoreLean.size` on the torus. -/
+theorem tsum_exp_neg_size_le_cDom {s : ℝ} (hs : 0 < s) {M : ℕ} [NeZero M] {κ : ℝ}
+    (hκ : kappaC ≤ κ) (x : Fin 4 → ZMod M) :
+    Summable (fun X : {X : Finset (Fin 4 → ZMod M) // x ∈ X ∧ Cubes.IsConn X} ↦
+      Real.exp (-κ * size s M X.1)) ∧
+    ∑' X : {X : Finset (Fin 4 → ZMod M) // x ∈ X ∧ Cubes.IsConn X},
+      Real.exp (-κ * size s M X.1) ≤ cDom := by
+  rw [cDom_def]
+  exact domain_sum_torus hs hκ x
 
 /-- **The number `𝒩_X = 2 c_dom (104 R_m)⁴ ℓ_m²` of a relic region `(X, m)`**, with
 `ℓ_m = log ĝ_m⁻²` (Core, `def:other-terms`(iii)): the bound of the oscillation of a relic term
@@ -326,8 +361,9 @@ the exponent of the block size `M_c = L^{eMc}` of the minimal sequences of the c
 constants of the families of terms: the rate `κ`, the bound `E₀` and the radii `ᾱ₀`, `ᾱ₁` of the
 regular terms, the bounds `E^c_j` of the regular terms on the pairs of the constructions, the
 radii `α_{0,j}`, `α_{1,j}` of the system of parameters, the bounds `ϱ_j` of the `𝐑`-terms and the
-bound `B₀` of the boundary terms.  The numbers `ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` enter through the sets `𝔓_j`
-of `DensitySpaces`.
+bound `B₀` of the boundary terms; and the radii `ρ`, the number `θ` and the numbers `ρ̄` of
+`def:collection`, which fix the depths `D_j` of the collection (`CollectionRadii`).  The numbers
+`ρ̄`, `ᾱ^c_0`, `ᾱ^c_1` enter also through the sets `𝔓_j` of `DensitySpaces`.
 
 As in the Core ("here they are independent data, and the relations which the theorems need are
 stated where they are used", after `def:parameters`), no relation among the numbers is recorded
@@ -368,6 +404,9 @@ structure DensityConstants where
   ϱ : ℕ → ℝ
   /-- The bound `B₀` of the boundary terms. -/
   B₀ : ℝ
+  /-- The radii `ρ`, the number `θ` and the numbers `ρ̄` of the collection (Core,
+  `def:collection`). -/
+  collection : CollectionRadii
 
 namespace DensityConstants
 
@@ -459,9 +498,14 @@ terms of the density, the numbers `c` and the spaces `S`:
   `n ≥ 1` the background is a minimal configuration on `W⁺` for the data of the label at every
   field of the term (a field with a history at which `χ_n(Ω_n)` does not vanish); at the order `0`
   it is the datum `V₀`;
-* (iv) the datum `V_n` on the bonds with an end in `Ω_n` is the block field; the term is in local
-  form off the relic regions of the scale `n`; almost every field at which `χ_n(Ω_n)` does not
+* (iv) the datum `V_n` on the bonds with an end in `Ω_n` is the block field; the measure of the
+  term is a product over the components of the region `Z_n` of large fields, with the Haar measure
+  on the bonds with an end in `Ω_n` off the relic regions of the scale `n`
+  (`DensityTerm.ComponentForm`; ledger #81), so that the term is in local form off these relic
+  regions (`IsDensityTerm.hasLocalFormOffRelics`); almost every field at which `χ_n(Ω_n)` does not
   vanish has a history;
+* (iii) the domains of the `𝐑`-terms which carry no term of `𝐑_n` are the collected domains of
+  `def:collection`, with the depths of `c.collection` (ledger #90);
 * (iii) the families `𝐑^{(j)}`, `𝐁^{(j)}`, `1 ≤ j ≤ n`, and the relic terms are in their classes
   (`def:other-terms`), the boundary and relic terms reading the pairs on `X^♮ ∩ W` only
   (`def:label`): their domains restrict into the spaces on `X^♮ ∩ W`, and their values depend on
@@ -475,9 +519,14 @@ Departures, each recorded in the ledger:
 * At the order `0` the Core's condition (i) asks for the minimal configuration in `𝔘(a^v_0)` with
   the data `V₀`, which does not exist when `V₀` is not regular, while the proof of
   `thm:inductive` takes `V₀` as the background of `ϱ₀`; we follow the latter (tentative).
-* (iv) is **weaker than the letter of `def:density`(iv)**: the local form is asked off the relic
-  regions of the scale `n` only (`DensityTerm.HasLocalFormOffRelics`), resting on the tentative
-  ledger #79; if #79 is refuted, `localForm` reverts to `HasLocalForm`, on `innerBonds`.
+* (iv) is **weaker than the letter of `def:density`(iv)**: the Haar factor is on the bonds with
+  an end in `Ω_n` off the relic regions of the scale `n` only (`DensityTerm.haarBonds`), resting on
+  the tentative ledger #79; if #79 is refuted, the Haar factor of `componentForm` reverts to
+  `innerBonds`.  The measures `τ_X` are σ-finite (the Core: positive) and free of the background
+  (their relic terms are factors of the integrand, `Core/DensityExpansion.lean`).
+* (iii) **misses the last clause of `def:density`(iii)**: the collected boundary terms of the
+  families `𝐑^{(j)}` with `m_j = m` (`def:collection`(ii)) are not yet defined, so they are not
+  placed among the boundary terms of the scale `m` (ledger #113, gate #97).
 * (i) asks the background to be minimal, not to be the axial representative; the boundary and
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
@@ -504,11 +553,15 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   background_eq_data : n = 0 → ∀ x, t.background x = SupportField.restrict _ (t.data x).background
   /-- (iv) The datum `V_n` on the bonds with an end in `Ω_n` is the block field. -/
   data_eq_toBlock : ∀ x, ∀ b ∈ t.innerBonds, t.data x n b.1 b.2 = t.toBlock x b.1 b.2
-  /-- (iv) The local form off the relic regions of the scale `n`: weaker than the letter of
+  /-- (iv) The measure of the term is a product over the components of `Z_n` (ledger #81), with
+  the Haar factor off the relic regions of the scale `n`: weaker than the letter of
   `def:density`(iv), resting on the tentative ledger #79 (see the docstring of the structure). -/
-  localForm : t.HasLocalFormOffRelics
+  componentForm : Nonempty t.ComponentForm
   /-- (iv) Almost every field at which `χ_n(Ω_n)` does not vanish has a history. -/
   ae_history : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history
+  /-- (iii) The domains which carry no term of `𝐑_n` are the collected domains (Core,
+  `def:collection`; ledger #90). -/
+  collection : t.action.IsCollection t.label c.collection
   /-- (iii) The families of `𝐑`-terms. -/
   rTerm : ∀ j : Fin n, (t.rFamily j).IsBounded G
     (fun X ↦ S.pairs (j + 1) ((t.rFamily j).sites X) (c.α₀ (j + 1)) (c.α₁ (j + 1)))
@@ -547,6 +600,11 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   boundaryField_mem : ∀ x ∈ t.history, ∀ i μ y, t.boundaryField x i μ y ∈ G.lie
 
 variable {t c}
+
+/-- A term of a density is in local form off the relic regions of the scale `n`. -/
+theorem IsDensityTerm.hasLocalFormOffRelics {D : DensityCouplings N C} {S : DensitySpaces N C}
+    (ht : t.IsDensityTerm c D S) : t.HasLocalFormOffRelics :=
+  ht.componentForm.some.hasLocalFormOffRelics
 
 /-- **A term of a density is a positive measure** (ledger #80): at a field with a history and a
 nonvanishing test function the exponent is real (`TermAction.im_eval_eq_zero`,
@@ -662,8 +720,10 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   data_eq_toBlock V b _ := by
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
-  localForm := ExpansionTerm.isLocalOn_ofWithDensity_haarField (f := 1) measurable_const _
+  componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
+    (MeasurePreserving.id _) fun _ ↦ rfl⟩
   ae_history := Filter.Eventually.of_forall fun _ _ ↦ Set.mem_univ _
+  collection := TermAction.isCollection_of_ord_zero _ _
   rTerm j := j.elim0
   boundary j := j.elim0
   relic _ hr := by simp at hr
