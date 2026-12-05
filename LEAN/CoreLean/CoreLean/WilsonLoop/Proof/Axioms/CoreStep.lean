@@ -1,19 +1,21 @@
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.UnitAverage
+import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 
 /-!
 # Axiom guards: CoreStep
 
 The guards of the setting of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
-`def:step-setting`): the central bonds and the bonds `𝖻^*(𝒪)` (`Core/StepSetting.lean`), and
-the average on the unit lattice `Q̃`, `C̃`, `q_c`, `h`, `C` with their algebraic identities
-(`Core/UnitAverage.lean`), the fixed point `D̃` and the parts of `lem:unit-average-bond`, stated
-with a `sorry`, whose guards record `sorryAx` (directly or through the results they are proved
-from) (`Core/UnitAverageEstimates.lean`), and the field `V^{(n)}` about which a step expands
-(`Core/StepBackground.lean`).  The guards are grouped by the module which declares the result;
-each fails the build if the list of axioms of the declaration changes.
+`def:step-setting`): the central bonds and the bonds `𝖻^*(𝒪)` (`Core/StepSetting.lean`), and the
+average on the unit lattice `Q̃`, `C̃`, `q_c`, `h`, `C` with their algebraic identities
+(`Core/UnitAverage.lean`), the block average as upstream's `avgM` and `Q̃ = Q^{pl}(V)`
+(`Core/UnitAverageBridge.lean`), the fixed point `D̃` and the parts of `lem:unit-average-bond`,
+stated with a `sorry`, whose guards record `sorryAx` (directly or through the results they are
+proved from) (`Core/UnitAverageEstimates.lean`), and the field `V^{(n)}` about which a step expands
+(`Core/StepBackground.lean`).  The guards are grouped by the module which declares the result; each
+fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.StepBackground` -/
@@ -281,6 +283,96 @@ info: 'CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn
+
+/-! ### `Core.UnitAverageBridge` -/
+
+/--
+info: 'CoreLean.Config.AvgLoopsLtAt.loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.AvgLoopsLtAt.loopsGood
+
+/--
+info: 'CoreLean.Config.blockAverage_eventuallyEq_avgM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_eventuallyEq_avgM
+
+/--
+info: 'CoreLean.Config.differentiableAt_blockAverage_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.differentiableAt_blockAverage_apply
+
+/--
+info: 'CoreLean.Config.differentiableAt_gauge_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.differentiableAt_gauge_apply
+
+/--
+info: 'CoreLean.AverageHolo.differentiableAt_moveC_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.differentiableAt_moveC_apply
+
+/--
+info: 'CoreLean.RelativeAverage.avgRatioLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.avgRatioLog
+
+/--
+info: 'CoreLean.RelativeAverage.Qpl_eq_smul_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.Qpl_eq_smul_fderiv
+
+/--
+info: 'CoreLean.RelativeAverage.avgRatioLog_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.avgRatioLog_zero
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eq_avgRatioLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eq_avgRatioLog
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_avgRatioLog' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_avgRatioLog
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_apply_eq_Qpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_apply_eq_Qpl
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_apply_eq_Qpl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_apply_eq_Qpl
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall
 
 /-! ### `Core.UnitAverageEstimates` -/
 

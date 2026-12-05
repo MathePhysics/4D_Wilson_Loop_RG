@@ -74,7 +74,8 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
 * **Upstream.**  `CoreLean.RelativeAverage.Qpl V y μ h` is `Q^{pl}(V)` with the average
   `avgLogU` (the logarithm series on all of `GL(N, ℂ)`); the Core says `Q̃ = Q^{pl}(V^{(n)})`.
   The two averages agree near a configuration whose loops lie strictly inside the ball of radius
-  `r_G`; the bridge lemma is left for a later unit.
+  `r_G`, and there `Q̃ = Q^{pl}(V)` (`CoreLean.WilsonLoop.unitQ_apply_eq_Qpl`,
+  `Core/UnitAverageBridge.lean`).
 
 ## References
 
@@ -124,8 +125,9 @@ def unitAvgLog (B : Form1 N (L * m)) : Form1 N m :=
 
 /-- **The linear map `Q̃`** (Core, `def:unit-average`(i)): `L⁻¹` times the linear part at `B = 0`
 of `F(B)(c)`, at each bond `c`.  The Core identifies it with `Q^{pl}(V^{(n)})` of
-`def:relative-average`; the bridge to upstream's `RelativeAverage.Qpl`, which is built on a
-different average (`avgLogU`), is pending. -/
+`def:relative-average`: at a bond whose loops lie strictly inside the ball of radius `r_G` it is
+upstream's `RelativeAverage.Qpl`, built on the average `avgM` (`unitQ_apply_eq_Qpl`,
+`Core/UnitAverageBridge.lean`). -/
 def unitQ : Form1 N (L * m) →L[ℂ] Form1 N m :=
   (L : ℂ)⁻¹ • ContinuousLinearMap.pi fun μ ↦ ContinuousLinearMap.pi fun y ↦
     fderiv ℂ (fun B ↦ unitAvgLog r L V B μ y) 0

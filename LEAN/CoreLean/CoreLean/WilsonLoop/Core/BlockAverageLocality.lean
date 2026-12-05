@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.IteratedAverage
 import CoreLean.WilsonLoop.Lattice.GFieldCast
+import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.StraightExtension
 
@@ -32,6 +33,8 @@ is what the closedness of the constraint sets of the variational problem needs
 * `CoreLean.Config.AvgLoopsAt`, `CoreLean.Config.AvgLoopsIn`,
   `CoreLean.WilsonLoop.avgDomain`: `𝒪_c` for one bond, `⋂_c 𝒪_c` for one step, and the global
   set for `k` steps.
+* `CoreLean.Config.AvgLoopsLtAt`: the strict condition `‖U(ℓ) - 1‖ < r` at the loops of a bond,
+  which defines an open subset of `𝒪_c`.
 * `CoreLean.WilsonLoop.blockPair`: the sites of the two blocks `B(c₋) ∪ B(c₊)` of a bond.
 
 ## Main statements
@@ -39,6 +42,11 @@ is what the closedness of the constraint sets of the variational problem needs
 * `CoreLean.WilsonLoop.continuousOn_blockAverage`,
   `CoreLean.WilsonLoop.isClosed_avgDomain_and_continuousOn`: the average and its iterate are
   continuous on the closed sets on which every step takes the first branch.
+* `CoreLean.Config.eventually_avgLoopsLtAt`: the strict condition is open along continuous
+  families of configurations.
+* `CoreLean.WilsonLoop.blockPair_of_mem_blockPaths`,
+  `CoreLean.WilsonLoop.blockPair_of_mem_lpathZ`: the paths and the loops of a bond run in its two
+  blocks.
 * `CoreLean.WilsonLoop.continuousOn_hol_lpathZ`, `CoreLean.WilsonLoop.isClosed_inter_avgLoopsAt`,
   `CoreLean.WilsonLoop.continuousOn_blockAverage_apply`: the locality of the loops and of the
   average at a bond.
@@ -237,6 +245,55 @@ theorem _root_.CoreLean.Config.avgLoopsAt_cast_iff {r : ℝ} {L L' n' : ℕ} (hL
   subst hL hn
   rfl
 
+/-- The loops `ℓ_c(x, Γ, Γ')` of the bond `c` of the coarse lattice from `y` in the direction `μ`
+lie in the open ball of radius `r` about `1` in the operator norm: the strict condition, which
+defines an open subset of `𝒪_c` (Core, `def:average`; `Config.AvgLoopsAt` is the condition of
+`𝒪_c`).  Equalities of germs at a configuration, which derivatives need, hold on it
+(`Config.eventually_avgLoopsLtAt`). -/
+def _root_.CoreLean.Config.AvgLoopsLtAt (r : ℝ) (L : ℕ) (U : Config N (L * n)) (μ : Fin 4)
+    (y : Site n) : Prop :=
+  ∀ (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)),
+    ‖((U.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') : GLN) :
+      Mat) - 1‖ < r
+
+section AvgLoopsLtAt
+
+variable {r r' : ℝ} {L : ℕ} {μ : Fin 4} {y : Site n} {U : Config N (L * n)}
+
+/-- The strict condition implies the condition of `𝒪_c`. -/
+theorem _root_.CoreLean.Config.AvgLoopsLtAt.avgLoopsAt (h : U.AvgLoopsLtAt r L μ y) :
+    U.AvgLoopsAt r L μ y :=
+  fun x Γ Γ' ↦ (h x Γ Γ').le
+
+/-- The strict condition is monotone in the radius. -/
+theorem _root_.CoreLean.Config.AvgLoopsLtAt.mono (h : U.AvgLoopsLtAt r L μ y) (hr : r ≤ r') :
+    U.AvgLoopsLtAt r' L μ y :=
+  fun x Γ Γ' ↦ (h x Γ Γ').trans_le hr
+
+/-- The condition of `𝒪_c` for a radius implies the strict condition for every larger radius. -/
+theorem _root_.CoreLean.Config.AvgLoopsAt.avgLoopsLtAt (h : U.AvgLoopsAt r L μ y) (hr : r < r') :
+    U.AvgLoopsLtAt r' L μ y :=
+  fun x Γ Γ' ↦ (h x Γ Γ').trans_lt hr
+
+/-- The loops of the trivial configuration are trivial: it satisfies the strict condition for
+every positive radius. -/
+theorem _root_.CoreLean.Config.avgLoopsLtAt_one (hr : 0 < r) :
+    (1 : Config N (L * n)).AvgLoopsLtAt r L μ y :=
+  fun x Γ Γ' ↦ by simpa only [Config.hol_one, Units.val_one, sub_self, norm_zero] using hr
+
+/-- **The strict condition is open**: along a family of configurations whose values on the
+positive bonds are continuous at `p₀`, the loops of a bond stay in the open ball near `p₀`. -/
+theorem _root_.CoreLean.Config.eventually_avgLoopsLtAt {X : Type*} [TopologicalSpace X]
+    {U : X → Config N (L * n)} {p₀ : X}
+    (hU : ∀ σ w, ContinuousAt (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (h : (U p₀).AvgLoopsLtAt r L μ y) : ∀ᶠ p in nhds p₀, (U p).AvgLoopsLtAt r L μ y := by
+  refine Filter.eventually_all.2 fun x ↦ Filter.eventually_all.2 fun Γ ↦
+    Filter.eventually_all.2 fun Γ' ↦ ?_
+  exact ((Config.continuousAt_hol hU _).sub continuousAt_const).norm.eventually_lt
+    continuousAt_const (h x Γ Γ')
+
+end AvgLoopsLtAt
+
 /-- The blocks of a bond are invariant under the transport along equalities of sizes. -/
 theorem blockPair_cast_iff {L L' n' : ℕ} [NeZero (L * n)] [NeZero (L' * n')] (hL : L = L')
     (hn : n = n') (e : L * n = L' * n') {μ : Fin 4} {y : Site n} {w : Site (L * n)} :
@@ -312,6 +369,25 @@ theorem blockPair_of_mem_blockPaths (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4)
     List.nodup_nil).2.2
   rwa [ofs_zero] at this
 
+/-- For an odd `L`, the bonds of the loops `ℓ_c(x, Γ, Γ')` of a bond `c` have both ends in the two
+blocks `B(c₋) ∪ B(c₊)` (Core, `def:block-paths`). -/
+theorem blockPair_of_mem_lpathZ (hL : Odd L) (hn : 2 ≤ n) {μ : Fin 4} {y : Site n}
+    {x : Pts (L / 2)} {Γ Γ' : Ords (offP (L / 2) x)} {t : Bond (L * n)}
+    (ht : t ∈ lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') :
+    blockPair L μ y t.site ∧ blockPair L μ y t.plus := by
+  obtain ⟨h1, h2, h3, h4⟩ := blockPair_of_mem_blockPaths hL hn μ y x
+  have hrv : ∀ γ : List (Bond (L * n)), (∀ t ∈ γ, blockPair L μ y t.site ∧
+      blockPair L μ y t.plus) → ∀ t ∈ RegularAverages.rv γ,
+      blockPair L μ y t.site ∧ blockPair L μ y t.plus := by
+    intro γ hγ t ht
+    simp only [RegularAverages.rv, List.mem_reverse, List.mem_map] at ht
+    obtain ⟨t', ht', rfl⟩ := ht
+    rw [Bond.rev_site, Bond.rev_plus]
+    exact (hγ t' ht').symm
+  simp only [lpathZ, List.mem_append] at ht
+  rcases ht with ((ht | ht) | ht) | ht
+  exacts [h1 Γ t ht, h2 t ht, hrv _ (h3 Γ') t ht, hrv _ h4 t ht]
+
 variable {X : Type*} [TopologicalSpace X] {f : X → GField G (L * n)} {s : Set X}
 
 omit [CompactSpace G.carrier] in
@@ -321,12 +397,8 @@ theorem continuousOn_hol_lpathZ (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4) (y : Si
     (hf : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) →
       ContinuousOn (fun a ↦ f a σ w) s) (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
     ContinuousOn (fun a ↦ (f a).toConfig.hol
-      (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')) s := by
-  obtain ⟨h1, h2, h3, h4⟩ := blockPair_of_mem_blockPaths hL hn μ y x
-  simp only [← loop_eq_holZ, Average.loop]
-  exact (((continuousOn_hol_of_forall hf _ (h1 Γ)).mul
-    (continuousOn_hol_of_forall hf _ h2)).mul
-    (continuousOn_hol_of_forall hf _ (h3 Γ')).inv).mul (continuousOn_hol_of_forall hf _ h4).inv
+      (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ')) s :=
+  continuousOn_hol_of_forall hf _ fun _ ht ↦ blockPair_of_mem_lpathZ hL hn ht
 
 omit [CompactSpace G.carrier] in
 /-- The parameters at which the loops of a bond lie in the ball form a closed subset of a closed

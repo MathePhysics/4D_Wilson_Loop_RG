@@ -23,6 +23,11 @@ This file proves that they are the same map.
 
 ## Main statements
 
+* `CoreLean.RelativeAverage.avgM_eq_avgG`, `CoreLean.Config.blockAverage_eq_avgM`: upstream's
+  average `avgM` of a bond is `avgG` with the domain `True` and the series `LogM`, and on `𝒪_c`
+  it is the block average, for odd `L`.
+* `CoreLean.MultiscaleAverages.Mcfg_LogM_eq_avgM`, `Mpow_LogM_succ_apply`: upstream's holomorphic
+  `Mcfg` and `Mpow` are `avgM`, read on the lattice `L · nn (j + 1)` at `scaleSite L y`.
 * `CoreLean.MultiscaleAverages.Mcfg_inBall`: `Mcfg` with the domain and the logarithm of the
   Core is the block average, at every configuration.
 * `CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsAt`, `Mcfg_LogM_of_avgLoopsIn`: on `𝒪_c`
@@ -105,6 +110,28 @@ theorem avgG_natCast_mul_eq_avgG_cast {L n p : ℕ} [NeZero n] [NeZero p] [NeZer
 
 end AverageHolo
 
+/-- Upstream's average `avgM` with `Log` is the average `avgG` with the domain `True` and the
+series `LogM`. -/
+theorem RelativeAverage.avgM_eq_avgG {n : ℕ} [NeZero n] (V : Config N n) (y : Site n)
+    (μ : Fin 4) (h : ℕ) :
+    RelativeAverage.avgM V y μ h =
+      avgG (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) V y μ h (2 * h + 1 : ℕ) := by
+  unfold RelativeAverage.avgM
+  rw [avgLogU_eq_avgLogZ, avgLogZ_eq_avgZ]
+  rfl
+
+/-- **On `𝒪_c` the block average is upstream's `avgM`** (Core, `def:average`, the first branch of
+`eq:average`): for odd `L`, `M(U)(c)` at the bond `c` from `y` in the direction `μ` is
+`avgM U (L y) μ (L / 2)`, the average with the series `LogM` at the image `L y` of `y`. -/
+theorem Config.blockAverage_eq_avgM {r : ℝ} {L n : ℕ} [NeZero (L * n)] (hL : Odd L)
+    {U : Config N (L * n)} {μ : Fin 4} {y : Site n} (hU : U.AvgLoopsAt r L μ y) :
+    U.blockAverage r L μ y = RelativeAverage.avgM U (scaleSite L y) μ (L / 2) := by
+  rw [RelativeAverage.avgM_eq_avgG, Nat.two_mul_div_two_add_one_of_odd hL]
+  unfold blockAverage avgG avgZ
+  refine Average.avg_congr _ _ _ _ (fun x Γ Γ' ↦ ?_) (fun _ _ _ ↦ trivial) fun _ _ _ ↦ rfl
+  rw [loop_eq_holZ]
+  exact hU x Γ Γ'
+
 namespace MultiscaleAverages
 
 variable {h m k j : ℕ}
@@ -138,6 +165,17 @@ theorem Mcfg_inBall (hj : j < k) (V : Config N (nn h m k j)) :
   funext κ y
   rw [Mcfg_apply hj, Config.blockAverage, show (2 * h + 1) / 2 = h by omega]
 
+/-- **Upstream's holomorphic average is `avgM`**, in the form of the block averages: `Mcfg` with
+the domain `True` and the series `LogM` (the average of `RetainedGauge.averaged`) at the bond of
+`T^{(j+1)}` from `y` is `avgM` at `scaleSite L y`, `L = 2h + 1`, of the configuration transported
+to the lattice with `L · nn (j + 1)` sites per side (Core, `def:average`).  Upstream's
+`MultiscaleAverages.Mcfg_LogM` is the same average read on `T^{(j)}` itself, at `up y`. -/
+theorem Mcfg_LogM_eq_avgM (hj : j < k) (V : Config N (nn h m k j)) (κ : Fin 4)
+    (y : Site (nn h m k (j + 1))) :
+    Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) j V κ y =
+      RelativeAverage.avgM (V.cast (nn_succ h m k j hj)) (scaleSite (2 * h + 1) y) κ h := by
+  rw [Mcfg_apply hj, RelativeAverage.avgM_eq_avgG]
+
 /-- **On `𝒪_c`, upstream's holomorphic average is the block average**: where the loops of the
 bond `c = (κ, y)` lie in the ball of radius `r` (the first branch of `eq:average`, Core
 `def:average`), `Mcfg` with the domain `True` and the series `LogM` (upstream's
@@ -147,13 +185,9 @@ theorem Mcfg_LogM_of_avgLoopsAt (hj : j < k) (V : Config N (nn h m k j)) (κ : F
     (hV : (V.cast (nn_succ h m k j hj)).AvgLoopsAt r (2 * h + 1) κ y) :
     Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) j V κ y =
       (V.cast (nn_succ h m k j hj)).blockAverage r (2 * h + 1) κ y := by
-  rw [← Mcfg_inBall hj, Mcfg_apply hj, Mcfg_apply hj]
-  unfold avgG avgZ
-  unfold Config.AvgLoopsAt at hV
-  rw [show (2 * h + 1) / 2 = h by omega] at hV
-  refine Average.avg_congr _ _ _ _ (fun _ _ _ ↦ trivial) (fun x Γ Γ' ↦ ?_) fun _ _ _ ↦ rfl
-  rw [loop_eq_holZ]
-  exact hV x Γ Γ'
+  have e := Config.blockAverage_eq_avgM ⟨h, rfl⟩ hV
+  rw [show (2 * h + 1) / 2 = h by omega] at e
+  rw [Mcfg_LogM_eq_avgM hj, e]
 
 /-- Upstream's holomorphic average `Mcfg` is the block average `M` on `⋂_c 𝒪_c`. -/
 theorem Mcfg_LogM_of_avgLoopsIn (hj : j < k) (V : Config N (nn h m k j))
@@ -177,6 +211,15 @@ theorem Mpow_LogM_of_avgLoopsIn (U : Config N (nn h m k 0)) (hj : j ≤ k)
   | succ j ih =>
     rw [Mpow, Mpow, ih (by omega) fun i hi ↦ hU i (by omega), Mcfg_inBall (by omega)]
     exact Mcfg_LogM_of_avgLoopsIn (by omega) _ (hU j (by omega))
+
+/-- Upstream's holomorphic iterated average at the level `j + 1` is `avgM` of the level `j`, in
+the form of the block averages (`Mcfg_LogM_eq_avgM`). -/
+theorem Mpow_LogM_succ_apply (hj : j < k) (U : Config N (nn h m k 0)) (κ : Fin 4)
+    (y : Site (nn h m k (j + 1))) :
+    Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U (j + 1) κ y =
+      RelativeAverage.avgM ((Mpow h m k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U j).cast
+        (nn_succ h m k j hj)) (scaleSite (2 * h + 1) y) κ h :=
+  Mcfg_LogM_eq_avgM hj _ κ y
 
 end MultiscaleAverages
 

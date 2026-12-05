@@ -188,6 +188,48 @@ info: 'CoreLean.WilsonLoop.blockPair_cast_iff' depends on axioms: [propext, Quot
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.blockPair_cast_iff
 
+/--
+info: 'CoreLean.Config.AvgLoopsLtAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.AvgLoopsLtAt
+
+/--
+info: 'CoreLean.Config.AvgLoopsLtAt.avgLoopsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.AvgLoopsLtAt.avgLoopsAt
+
+/--
+info: 'CoreLean.Config.AvgLoopsLtAt.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.AvgLoopsLtAt.mono
+
+/--
+info: 'CoreLean.Config.AvgLoopsAt.avgLoopsLtAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.AvgLoopsAt.avgLoopsLtAt
+
+/--
+info: 'CoreLean.Config.avgLoopsLtAt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.avgLoopsLtAt_one
+
+/--
+info: 'CoreLean.Config.eventually_avgLoopsLtAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.eventually_avgLoopsLtAt
+
+/--
+info: 'CoreLean.WilsonLoop.blockPair_of_mem_lpathZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_of_mem_lpathZ
+
 /-! ### `Core.FieldAverageDomain` -/
 
 /--
@@ -315,12 +357,6 @@ info: 'CoreLean.AverageHolo.avgG_congr' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms CoreLean.AverageHolo.avgG_congr
-
-/--
-info: 'CoreLean.RelativeAverage.avgM_eq_avgG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.avgM_eq_avgG
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.mem_constraintSet_iff_Mpow_LogM' depends on axioms: [propext,

@@ -65,7 +65,8 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
 * The locality as an equality has two special cases upstream:
   `CoreLean.StraightExtension.average_locality` (the chart average `avgB`) and
   `CoreLean.RelativeAverage.avgM_local` (the average `avgM` with `Log`, which is `avgG` with the
-  domain `True` and the series `LogM`, `CoreLean.RelativeAverage.avgM_eq_avgG`).
+  domain `True` and the series `LogM`, `CoreLean.RelativeAverage.avgM_eq_avgG` in
+  `Core/MultiscaleBridge.lean`).
   `CoreLean.AverageHolo.avgG_congr` states it once for `avgG` with any domain and logarithm,
   reusing upstream's `CoreLean.RelativeAverage.val_eq_of_pos` and
   `CoreLean.StraightExtension.hol_congr_of`.
@@ -135,16 +136,6 @@ theorem avgG_congr {h : ℕ} (hn : 4 * h + 2 ≤ n) (inN : GLN → Prop) (log : 
   · exact hpath _ hseg
 
 end AverageHolo
-
-/-- Upstream's average `avgM` with `Log` is the average `avgG` with the domain `True` and the
-series `LogM`. -/
-theorem RelativeAverage.avgM_eq_avgG {n : ℕ} [NeZero n] (V : Config N n) (y : Site n)
-    (μ : Fin 4) (h : ℕ) :
-    RelativeAverage.avgM V y μ h =
-      avgG (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) V y μ h (2 * h + 1 : ℕ) := by
-  unfold RelativeAverage.avgM
-  rw [avgLogU_eq_avgLogZ, avgLogZ_eq_avgZ]
-  rfl
 
 /-- **Locality of the average at a bond of the coarse lattice**: two configurations of the lattice
 `L` times finer which agree on the bonds of the two blocks `B(c₋) ∪ B(c₊)` of a bond `c` have the

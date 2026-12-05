@@ -341,6 +341,30 @@ info: 'CoreLean.MultiscaleAverages.two_le_nn' depends on axioms: [propext]
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.two_le_nn
 
+/--
+info: 'CoreLean.RelativeAverage.avgM_eq_avgG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.avgM_eq_avgG
+
+/--
+info: 'CoreLean.Config.blockAverage_eq_avgM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_eq_avgM
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_LogM_eq_avgM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_LogM_eq_avgM
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mpow_LogM_succ_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mpow_LogM_succ_apply
+
 /-! ### `Core.RegularDataBridge` -/
 
 /--

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.Form1Single
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
@@ -16,9 +17,9 @@ import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/Lattice.lean`
 and `CoreLean/WilsonLoop/Lattice/`: gauge fields, gauge transformations, the axial gauge in a
-box, and the transport of configurations and fields along an equality of sizes.  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of
-the declaration changes.
+box, the transport of configurations and fields along an equality of sizes, and the parallel
+transport of configurations near the identity.  The guards are grouped by the module which
+declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Lattice` -/
@@ -238,6 +239,50 @@ info: 'CoreLean.current_cast' depends on axioms: [propext, Classical.choice, Quo
 -/
 #guard_msgs in
 #print axioms CoreLean.current_cast
+
+/-! ### `Lattice.ConfigHol` -/
+
+/--
+info: 'CoreLean.Config.coe_hol' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.coe_hol
+
+/--
+info: 'CoreLean.Config.val_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.val_one
+
+/--
+info: 'CoreLean.Config.hol_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.hol_one
+
+/--
+info: 'CoreLean.Config.continuousAt_hol' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.continuousAt_hol
+
+/--
+info: 'CoreLean.Config.norm_val_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.norm_val_sub_one_le
+
+/--
+info: 'CoreLean.Config.norm_hol_sub_one_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.norm_hol_sub_one_le_pow
+
+/--
+info: 'CoreLean.Config.norm_hol_sub_one_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.norm_hol_sub_one_le_exp
 
 /-! ### `Lattice.Form1Single` -/
 
