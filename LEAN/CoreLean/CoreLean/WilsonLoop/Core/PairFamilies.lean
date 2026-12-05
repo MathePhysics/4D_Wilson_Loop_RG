@@ -46,6 +46,9 @@ arguments.
   holomorphic on `D` is holomorphic along all families of `D ∩ M`, hence along those of every
   class (`HolomorphicAlongFamilies.anti`).
 * `CoreLean.WilsonLoop.PairOn.HolomorphicOn.holomorphicAlong`: the same for pairs.
+* Both notions are closed under sums, differences, products, finite sums and composition with
+  entire functions (`HolomorphicAlongFamilies.mul`, `HolomorphicOnSet.comp_differentiable`,
+  `HolomorphicOnSet.cexp`, …), as the integrand `χ exp A` of a term needs.
 
 ## Implementation notes
 
@@ -78,12 +81,19 @@ namespace WilsonLoop
 def polydisc {m : ℕ} (c : Fin m → ℂ) (r : Fin m → ℝ) : Set (Fin m → ℂ) :=
   univ.pi fun i ↦ Metric.ball (c i) (r i)
 
+/-- Polydiscs are open. -/
 theorem isOpen_polydisc {m : ℕ} (c : Fin m → ℂ) (r : Fin m → ℝ) : IsOpen (polydisc c r) :=
   isOpen_set_pi finite_univ fun _ _ ↦ Metric.isOpen_ball
 
+/-- Membership in a polydisc, coordinate by coordinate. -/
 theorem mem_polydisc {m : ℕ} {c : Fin m → ℂ} {r : Fin m → ℝ} {s : Fin m → ℂ} :
     s ∈ polydisc c r ↔ ∀ i, s i ∈ Metric.ball (c i) (r i) := by
   simp [polydisc]
+
+/-- A polydisc with equal positive radii is a ball of the sup norm. -/
+theorem polydisc_const {m : ℕ} (c : Fin m → ℂ) {r : ℝ} (hr : 0 < r) :
+    polydisc c (fun _ ↦ r) = Metric.ball c r :=
+  (ball_pi c hr).symm
 
 /-! ### Families on polydiscs -/
 
@@ -107,6 +117,7 @@ variable {P Q E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 /-- The polydisc on which a family is given. -/
 def domain (φ : PolydiscFamily P) : Set (Fin φ.dim → ℂ) := polydisc φ.centre φ.radius
 
+/-- The polydisc of a family is open. -/
 theorem isOpen_domain (φ : PolydiscFamily P) : IsOpen φ.domain := isOpen_polydisc _ _
 
 /-- The family is holomorphic through the map `e : P → E` into a complex normed space. -/
@@ -151,6 +162,7 @@ def HolomorphicOnSet (e : P → E) (M D : Set P) (f : P → ℂ) : Prop :=
 
 variable {e : P → E} {𝒜 𝒜' : Set (PolydiscFamily P)} {M D D' : Set P} {f g : P → ℂ}
 
+/-- Holomorphy along the families in a set implies it in a smaller set. -/
 theorem HolomorphicAlongFamilies.mono (hf : HolomorphicAlongFamilies e 𝒜 D f) (h : D' ⊆ D) :
     HolomorphicAlongFamilies e 𝒜 D' f :=
   fun φ h𝒜 hφ hD ↦ hf φ h𝒜 hφ (hD.mono_right h)
@@ -160,22 +172,131 @@ theorem HolomorphicAlongFamilies.anti (hf : HolomorphicAlongFamilies e 𝒜 D f)
     HolomorphicAlongFamilies e 𝒜' D f :=
   fun φ h𝒜 ↦ hf φ (h h𝒜)
 
+/-- Holomorphy along families depends only on the values in the set. -/
 theorem HolomorphicAlongFamilies.congr (hf : HolomorphicAlongFamilies e 𝒜 D f)
     (h : EqOn f g D) : HolomorphicAlongFamilies e 𝒜 D g :=
   fun φ h𝒜 hφ hD ↦ (hf φ h𝒜 hφ hD).congr fun _ hs ↦ (h (hD hs)).symm
 
+/-- Sums of functions holomorphic along families are holomorphic along them. -/
 theorem HolomorphicAlongFamilies.add (hf : HolomorphicAlongFamilies e 𝒜 D f)
     (hg : HolomorphicAlongFamilies e 𝒜 D g) : HolomorphicAlongFamilies e 𝒜 D (f + g) :=
   fun φ h𝒜 hφ hD ↦ (hf φ h𝒜 hφ hD).add (hg φ h𝒜 hφ hD)
 
+/-- Constants are holomorphic along every family. -/
 theorem holomorphicAlongFamilies_const (z : ℂ) :
     HolomorphicAlongFamilies e 𝒜 D fun _ ↦ z :=
   fun _ _ _ _ ↦ differentiableOn_const z
 
+/-- Negation preserves holomorphy along families. -/
+theorem HolomorphicAlongFamilies.neg (hf : HolomorphicAlongFamilies e 𝒜 D f) :
+    HolomorphicAlongFamilies e 𝒜 D (-f) :=
+  fun φ h𝒜 hφ hD ↦ (hf φ h𝒜 hφ hD).neg
+
+/-- Differences preserve holomorphy along families. -/
+theorem HolomorphicAlongFamilies.sub (hf : HolomorphicAlongFamilies e 𝒜 D f)
+    (hg : HolomorphicAlongFamilies e 𝒜 D g) : HolomorphicAlongFamilies e 𝒜 D (f - g) :=
+  fun φ h𝒜 hφ hD ↦ (hf φ h𝒜 hφ hD).sub (hg φ h𝒜 hφ hD)
+
+/-- Products preserve holomorphy along families. -/
+theorem HolomorphicAlongFamilies.mul (hf : HolomorphicAlongFamilies e 𝒜 D f)
+    (hg : HolomorphicAlongFamilies e 𝒜 D g) : HolomorphicAlongFamilies e 𝒜 D (f * g) :=
+  fun φ h𝒜 hφ hD ↦ (hf φ h𝒜 hφ hD).mul (hg φ h𝒜 hφ hD)
+
+/-- Finite sums preserve holomorphy along families. -/
+theorem HolomorphicAlongFamilies.sum {ι : Type*} (s : Finset ι) {f : ι → P → ℂ}
+    (hf : ∀ i ∈ s, HolomorphicAlongFamilies e 𝒜 D (f i)) :
+    HolomorphicAlongFamilies e 𝒜 D fun p ↦ ∑ i ∈ s, f i p :=
+  fun φ h𝒜 hφ hD ↦ by
+    simpa [Function.comp_def] using
+      DifferentiableOn.fun_sum fun i hi ↦ hf i hi φ h𝒜 hφ hD
+
+/-- The composition with an entire function (such as `exp`) of a function which is holomorphic
+along the families of a class is holomorphic along them. -/
+theorem HolomorphicAlongFamilies.comp_differentiable (hf : HolomorphicAlongFamilies e 𝒜 D f)
+    {h : ℂ → ℂ} (hh : Differentiable ℂ h) : HolomorphicAlongFamilies e 𝒜 D (h ∘ f) :=
+  fun φ h𝒜 hφ hD ↦ hh.comp_differentiableOn (hf φ h𝒜 hφ hD)
+
+/-- `exp f` is holomorphic along the families along which `f` is. -/
+theorem HolomorphicAlongFamilies.cexp (hf : HolomorphicAlongFamilies e 𝒜 D f) :
+    HolomorphicAlongFamilies e 𝒜 D fun p ↦ Complex.exp (f p) :=
+  hf.comp_differentiable Complex.differentiable_exp
+
+/-- Holomorphy on a set implies it on a smaller set. -/
 theorem HolomorphicOnSet.mono (hf : HolomorphicOnSet e M D f) (h : D' ⊆ D) :
     HolomorphicOnSet e M D' f := by
   obtain ⟨O, hO, hDO, F, hF, hloc⟩ := hf
   exact ⟨O, hO, (image_mono h).trans hDO, F, hF.mono h, hloc⟩
+
+/-- Holomorphy on a set depends only on the values in the set. -/
+theorem HolomorphicOnSet.congr (hf : HolomorphicOnSet e M D f) (h : EqOn f g D) :
+    HolomorphicOnSet e M D g := by
+  obtain ⟨O, hO, hDO, F, hF, hloc⟩ := hf
+  exact ⟨O, hO, hDO, F, hF.trans h, hloc⟩
+
+/-- Constants are holomorphic on every set. -/
+theorem holomorphicOnSet_const (z : ℂ) : HolomorphicOnSet e M D fun _ ↦ z :=
+  ⟨univ, isOpen_univ, subset_univ _, fun _ ↦ z, fun _ _ ↦ rfl, fun _ _ _ ↦
+    ⟨univ, univ_mem, fun _ ↦ z, differentiableOn_const z, fun _ _ _ _ ↦ rfl⟩⟩
+
+/-- The composition with an entire function (such as `exp`) of a function which is holomorphic on
+a set is holomorphic on it. -/
+theorem HolomorphicOnSet.comp_differentiable (hf : HolomorphicOnSet e M D f) {h : ℂ → ℂ}
+    (hh : Differentiable ℂ h) : HolomorphicOnSet e M D (h ∘ f) := by
+  obtain ⟨O, hO, hDO, F, hF, hloc⟩ := hf
+  refine ⟨O, hO, hDO, h ∘ F, fun p hp ↦ by simp [hF hp], fun q hq hqO ↦ ?_⟩
+  obtain ⟨V, hV, H, hH, hFH⟩ := hloc q hq hqO
+  exact ⟨V, hV, h ∘ H, hh.comp_differentiableOn hH, fun p hp hpV hpO ↦ by
+    simp [hFH p hp hpV hpO]⟩
+
+/-- The composition with an entire function of two variables of two functions which are
+holomorphic on a set is holomorphic on it. -/
+theorem HolomorphicOnSet.comp₂_differentiable (hf : HolomorphicOnSet e M D f)
+    (hg : HolomorphicOnSet e M D g) {h : ℂ × ℂ → ℂ} (hh : Differentiable ℂ h) :
+    HolomorphicOnSet e M D fun p ↦ h (f p, g p) := by
+  obtain ⟨O, hO, hDO, F, hF, hloc⟩ := hf
+  obtain ⟨O', hO', hDO', F', hF', hloc'⟩ := hg
+  refine ⟨O ∩ O', hO.inter hO', subset_inter hDO hDO', fun p ↦ h (F p, F' p),
+    fun p hp ↦ by simp [hF hp, hF' hp], fun q hq hqO ↦ ?_⟩
+  obtain ⟨V, hV, H, hH, hFH⟩ := hloc q hq hqO.1
+  obtain ⟨V', hV', H', hH', hFH'⟩ := hloc' q hq hqO.2
+  exact ⟨V ∩ V', inter_mem hV hV', fun x ↦ h (H x, H' x),
+    hh.comp_differentiableOn ((hH.mono inter_subset_left).prodMk (hH'.mono inter_subset_right)),
+    fun p hp hpV hpO ↦ by simp [hFH p hp hpV.1 hpO.1, hFH' p hp hpV.2 hpO.2]⟩
+
+/-- Sums preserve holomorphy on a set. -/
+theorem HolomorphicOnSet.add (hf : HolomorphicOnSet e M D f) (hg : HolomorphicOnSet e M D g) :
+    HolomorphicOnSet e M D (f + g) :=
+  hf.comp₂_differentiable hg (differentiable_fst.add differentiable_snd)
+
+/-- Differences preserve holomorphy on a set. -/
+theorem HolomorphicOnSet.sub (hf : HolomorphicOnSet e M D f) (hg : HolomorphicOnSet e M D g) :
+    HolomorphicOnSet e M D (f - g) :=
+  hf.comp₂_differentiable hg (differentiable_fst.sub differentiable_snd)
+
+/-- Products preserve holomorphy on a set. -/
+theorem HolomorphicOnSet.mul (hf : HolomorphicOnSet e M D f) (hg : HolomorphicOnSet e M D g) :
+    HolomorphicOnSet e M D (f * g) :=
+  hf.comp₂_differentiable hg (differentiable_fst.mul differentiable_snd)
+
+/-- Negation preserves holomorphy on a set. -/
+theorem HolomorphicOnSet.neg (hf : HolomorphicOnSet e M D f) : HolomorphicOnSet e M D (-f) :=
+  hf.comp_differentiable differentiable_neg
+
+/-- Finite sums preserve holomorphy on a set. -/
+theorem HolomorphicOnSet.sum {ι : Type*} (s : Finset ι) {f : ι → P → ℂ}
+    (hf : ∀ i ∈ s, HolomorphicOnSet e M D (f i)) :
+    HolomorphicOnSet e M D fun p ↦ ∑ i ∈ s, f i p := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using holomorphicOnSet_const (e := e) (M := M) (D := D) 0
+  | insert i s hi ih =>
+    simp only [Finset.sum_insert hi]
+    exact (hf i (Finset.mem_insert_self i s)).add (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
+
+/-- `exp f` is holomorphic on the sets on which `f` is. -/
+theorem HolomorphicOnSet.cexp (hf : HolomorphicOnSet e M D f) :
+    HolomorphicOnSet e M D fun p ↦ Complex.exp (f p) :=
+  hf.comp_differentiable Complex.differentiable_exp
 
 /-- **A function which is holomorphic on `D` is holomorphic along the families of `D ∩ M`**, of
 every class: near a point of the polydisc the composition is that of a holomorphic function on a
@@ -212,14 +333,14 @@ every holomorphic map of `𝒜` from an open polydisc to the complex manifold `(
 the pairs with image in `D` is holomorphic. -/
 def HolomorphicAlong (𝒜 : Set (PolydiscFamily (PairOn N X))) (D : Set (PairOn N X))
     (f : PairOn N X → ℂ) : Prop :=
-  HolomorphicAlongFamilies toAmbient 𝒜 (D ∩ {q | q.IsComplex G}) f
+  HolomorphicAlongFamilies toAmbient 𝒜 (D ∩ {q | q.MemComplexified G}) f
 
 variable (G) in
 /-- **A function holomorphic on a set `D` of pairs on `X`** (Core, the paragraph before
 `def:pair-families`): the restriction to `D` of a holomorphic function on an open subset of the
 complex manifold `(G^c)^𝖻 × (𝔤^c)^𝖻` of the pairs which contains `D`. -/
 def HolomorphicOn (D : Set (PairOn N X)) (f : PairOn N X → ℂ) : Prop :=
-  HolomorphicOnSet toAmbient {q | q.IsComplex G} D f
+  HolomorphicOnSet toAmbient {q | q.MemComplexified G} D f
 
 variable {𝒜 𝒜' : Set (PolydiscFamily (PairOn N X))}
 

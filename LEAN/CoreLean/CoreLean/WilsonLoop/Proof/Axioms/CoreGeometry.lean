@@ -202,6 +202,18 @@ info: 'CoreLean.WilsonLoop.CubeGrid.centre_neg' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.centre_neg
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.mem_pointsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.mem_pointsIn
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.pointsIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.pointsIn_mono
+
 /-! ### `Core.Label` -/
 
 /--
@@ -209,6 +221,18 @@ info: 'CoreLean.WilsonLoop.Label.toDomainSeq' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.toDomainSeq
+
+/--
+info: 'CoreLean.WilsonLoop.Label.succ_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.succ_le_k
+
+/--
+info: 'CoreLean.WilsonLoop.Label.relic_scale_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.relic_scale_le_k
 
 /-! ### `Core.LinearSize` -/
 
@@ -279,6 +303,12 @@ info: 'CoreLean.Blocks.dinf_self' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms CoreLean.Blocks.dinf_self
+
+/--
+info: 'CoreLean.WilsonLoop.FitsHalfTorus.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FitsHalfTorus.mono
 
 /-! ### `Core.Localisation` -/
 

@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Core.MinimalSequence
+import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
 /-!
 # Gauge fields on a support and the regular fields
@@ -79,7 +80,7 @@ transformations.  References `l.N` are to lines of that file.
 
 open Finset
 
-open scoped Matrix.Norms.L2Operator NNReal ENNReal
+open scoped Matrix.Norms.L2Operator NNReal ENNReal Pointwise
 
 noncomputable section
 
@@ -132,6 +133,11 @@ theorem plaqCorners_subset_iff {x : Site n} {μ ν : Fin 4} {D : Finset (Site n)
     plaqCorners x μ ν ⊆ D ↔
       x ∈ D ∧ x + unit n μ ∈ D ∧ x + unit n ν ∈ D ∧ x + unit n μ + unit n ν ∈ D := by
   simp [plaqCorners, insert_subset_iff]
+
+/-- The bonds of a translate of a set are the translates of its bonds. -/
+theorem mem_bondsIn_vadd {X : Finset (Site n)} {t : Site n} {b : Fin 4 × Site n} :
+    b ∈ bondsIn (t +ᵥ X) ↔ (b.1, -t + b.2) ∈ bondsIn X := by
+  simp only [mem_bondsIn, ← Finset.neg_vadd_mem_iff, vadd_eq_add, add_assoc]
 
 /-- An inner bond of `D` is a bond of `D`. -/
 theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ bondsIn D := by
@@ -426,9 +432,56 @@ theorem continuous_current (a : ℂ) (hG : G.LieInput) (μ : Fin 4) (x : Site n)
     · exact Units.continuous_val.comp hv.inv
   · exact continuous_const
 
+variable [NeZero n]
+
+/-- **At a real spacing the curvature of a gauge field with values in `G` lies in `𝔤`** (Core,
+the remark after `def:current`: "its values lie in `𝔤^c`, and in `𝔤` if `𝐔` is a gauge field, by
+Lemma `lem:norms`(iv)"). -/
+theorem curv_mem_lie_of_isGField (hG : G.LieInput) {a : ℂ} (ha : a.im = 0) {U : Config N n}
+    (hU : LatticeKappa.IsGField G U) (μ ν : Fin 4) (x : Site n) :
+    curv a hG U μ ν x ∈ G.lie := by
+  have hreal : (a ^ 2)⁻¹ = (((a.re ^ 2)⁻¹ : ℝ) : ℂ) := by
+    rw [show a = (a.re : ℂ) from Complex.ext rfl (by simp [ha])]
+    push_cast
+    simp
+  rw [curv, hreal]
+  exact G.smul_mem_lie (proj_mem_lie hG (imW_herm (plaq_mem_unitary hU.gauge μ ν x))) _
+
+/-- **At a real spacing the current of a gauge field with values in `G` lies in `𝔤`** (Core,
+the remark after `def:current`; `lem:norms`(iv)): the backward differences of the curvature are
+formed with `Ad` of the values of the field and with the real number `a⁻¹`. -/
+theorem current_mem_lie_of_isGField (hG : G.LieInput) {a : ℂ} (ha : a.im = 0) {U : Config N n}
+    (hU : LatticeKappa.IsGField G U) (μ : Fin 4) (x : Site n) :
+    current a hG U μ x ∈ G.lie := by
+  have hreal : a⁻¹ = ((a.re⁻¹ : ℝ) : ℂ) := by
+    rw [show a = (a.re : ℂ) from Complex.ext rfl (by simp [ha])]
+    simp
+  refine hG.sum_mem _ fun ν _ ↦ ?_
+  split_ifs
+  · rw [Dbw, hreal]
+    exact G.smul_mem_lie (hG.sub_mem (GaugeGroup.Ad_mem_lie (hU.val_mem _)
+      (curv_mem_lie_of_isGField hG ha hU _ _ _)) (curv_mem_lie_of_isGField hG ha hU _ _ _)) _
+  · exact G.zero_mem_lie
+
+/-- The curvature of the trivial configuration vanishes: its plaquettes are `1`. -/
+@[simp]
+theorem curv_one (a : ℂ) (hG : G.LieInput) : curv a hG (1 : Config N n) = 0 := by
+  have hplaq : ∀ μ ν x, plaq (1 : Config N n) μ ν x = 1 := fun μ ν x ↦ by
+    rw [plaq_eq]; simp
+  funext μ ν x
+  have h0 : piProj hG (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
+    simpa using proj_smul hG 0 (0 : Matrix (Fin N) (Fin N) ℂ)
+  simp [curv, hplaq, imW, h0]
+
+/-- The current of the trivial configuration vanishes. -/
+@[simp]
+theorem current_one (a : ℂ) (hG : G.LieInput) : current a hG (1 : Config N n) = 0 := by
+  funext μ x
+  simp [current, Ds2, Dbw, Ad]
+
 namespace SupportField
 
-variable [NeZero n] {D : Finset (Site n)}
+variable {D : Finset (Site n)}
 
 /-- At an inner bond of `D` the current does not depend on the background. -/
 theorem current_extend_congr (a : ℂ) (hG : G.LieInput) (B B' : GField G n)

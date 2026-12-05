@@ -140,12 +140,10 @@ theorem retained_landau_deltaPi_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
   rw [Complex.mul_im, Complex.add_im, h₁, h₂, show ((2 : ℂ)⁻¹).im = 0 by norm_num]
   ring
 
+/-- A Hermitian element of `𝔤^c` lies in `𝔤` (`GaugeGroup.mem_lie_iff`). -/
 lemma retained_lie_of_hermitian {G : GaugeGroup N} {X : Mat}
-    (hX : X ∈ G.lieC) (hHerm : X.conjTranspose = X) : X ∈ G.lie := by
-  obtain ⟨A, hA, B, hB, h, _, _⟩ := RelativeAverage.lieC_parts hX
-  have hB₀ := herm_decomp_unique hA.1 hB.1 hHerm h.symm
-  rw [hB₀, smul_zero, add_zero] at h
-  rwa [h]
+    (hX : X ∈ G.lieC) (hHerm : X.conjTranspose = X) : X ∈ G.lie :=
+  GaugeGroup.mem_lie_iff.2 ⟨hX, hHerm⟩
 
 /-- The supported covariant gradient and divergence preserve the
 real Lie spaces at unitary configurations. -/

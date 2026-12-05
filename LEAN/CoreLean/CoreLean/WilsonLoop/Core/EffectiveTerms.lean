@@ -37,18 +37,15 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeGrid.pointsIn`: `T^{(j)} ∩ S`, the points of a lattice in a set.
-* `CoreLean.WilsonLoop.FitsHalfTorus`: a set of sites is the projection of a set which lies in a
-  cube of a side of less than half the period (Core, `def:regular-terms`(v)).
 * `CoreLean.WilsonLoop.PairSets N π`: a set of pairs on every union of cubes of the grid `π`, the
   place of the spaces `𝔘^c_j(X; α₀, α₁)` (Core, `def:pair-space`) and of the sets `𝔓_j(X)` (Core,
   `def:derived-terms`).
 * `CoreLean.WilsonLoop.RegularFamily`, with `IsRegular` (Core, `def:regular-terms`),
   `IsRegularAlong` (Core, `def:derived-terms`) and `RegularFamily.sumIn` (Core,
   `eq:regular-sum`).
-* `CoreLean.WilsonLoop.RTermFamily`, with `IsRTermFamily` (Core, `def:other-terms`(i)).
+* `CoreLean.WilsonLoop.RTermFamily`, with `IsBounded` (Core, `def:other-terms`(i)).
 * `CoreLean.WilsonLoop.ScaleForms`, `CoreLean.WilsonLoop.BoundaryRadii`,
-  `CoreLean.WilsonLoop.BoundaryFamily`, with `IsBoundaryShape`, `IsBoundaryFamily` (Core,
+  `CoreLean.WilsonLoop.BoundaryFamily`, with `IsBoundaryShape`, `IsBounded` (Core,
   `def:other-terms`(ii)) and `IsRelicTerm` (Core, `def:other-terms`(iii)).
 
 ## Main results
@@ -81,8 +78,11 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
   `𝐁(X, q^u, F, p, u r, Ad_u h) = 𝐁(X, q, F, p, r, h)`.  The fields of each scale are `1`-forms on
   the fine lattice (`ScaleForms`), a bond `(x, x + a_i e_μ)` of `T^{(i)}` being recorded at its
   first site `x` and its direction `μ`.  The boundary fields of the scales `1 ≤ i ≤ j` are indexed
-  by `Fin j` (`h i` is `h_{i+1}`), with the value `0` off the bonds of `𝖲_{i+1}` in `X^♮`, so
-  that they form a finite-dimensional space in which the holomorphy is stated.
+  by `Fin j` (`h i` is `h_{i+1}`).  The Core's boundary field is a function on the bonds of
+  `𝖲_{i+1}` in `X^♮`; here it is a `1`-form on all the bonds, constrained only on these bonds
+  (`IsBoundaryField`), and the terms depend on it through its values there only
+  (`IsBoundaryShape.boundary_local`).  So one boundary field of the background serves all the
+  domains of a density, as in the Core (`h_i = 𝐇^{(i-1)}(U)`).
 -/
 
 open Finset
@@ -99,39 +99,6 @@ variable {N n : ℕ} [NeZero n]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### Points of a lattice in a set, and small sets -/
-
-namespace CubeGrid
-
-/-- The points of the lattice of the cells of the grid `c` in the set `S` of fine sites: the
-indices of the cells whose centres lie in `S` (`T^{(j)} ∩ S` for the grid `π^1_j` of the cells of
-`T^{(j)}`). -/
-def pointsIn (c : CubeGrid n) (S : Finset (Site n)) : Finset c.Idx :=
-  univ.filter fun z ↦ c.centre z ∈ S
-
-@[simp]
-theorem mem_pointsIn {c : CubeGrid n} {S : Finset (Site n)} {z : c.Idx} :
-    z ∈ c.pointsIn S ↔ c.centre z ∈ S := by
-  simp [pointsIn]
-
-theorem pointsIn_mono {c : CubeGrid n} {S S' : Finset (Site n)} (h : S ⊆ S') :
-    c.pointsIn S ⊆ c.pointsIn S' :=
-  fun _ hz ↦ mem_pointsIn.2 (h (mem_pointsIn.1 hz))
-
-end CubeGrid
-
-/-- **The set is the image, under the projection onto the torus, of a set which lies in a cube of
-a side of less than half the period** (Core, `def:regular-terms`(v), `def:other-terms`(i)): its
-sites lie in a box `x + [0, d]⁴` of the lattice with `2d < n`. -/
-def FitsHalfTorus (S : Finset (Site n)) : Prop :=
-  ∃ (x : Site n) (d : ℕ), 2 * d < n ∧ ∀ y ∈ S, ∀ μ, ((y - x) μ).val ≤ d
-
-omit [NeZero n] in
-theorem FitsHalfTorus.mono {S S' : Finset (Site n)} (h : FitsHalfTorus S') (hS : S ⊆ S') :
-    FitsHalfTorus S := by
-  obtain ⟨x, d, hd, hS'⟩ := h
-  exact ⟨x, d, hd, fun y hy ↦ hS' y (hS hy)⟩
 
 /-! ### Real values at the real pairs of a set -/
 
@@ -178,6 +145,18 @@ variable {π c : CubeGrid n}
 instance : CoeFun (RegularFamily N π c)
     fun _ ↦ (X : Finset π.Idx) → PairOn N (π.unionSites X) → c.Idx → ℂ :=
   ⟨RegularFamily.toFun⟩
+
+@[simp]
+theorem coe_mk (f : (X : Finset π.Idx) → PairOn N (π.unionSites X) → c.Idx → ℂ) :
+    ⇑(⟨f⟩ : RegularFamily N π c) = f := rfl
+
+/-- Two families of regular terms with the same terms are equal. -/
+@[ext]
+theorem ext {E E' : RegularFamily N π c} (h : ∀ X q z, E X q z = E' X q z) : E = E' := by
+  cases E; cases E'
+  congr
+  funext X q z
+  exact h X q z
 
 variable (E : RegularFamily N π c) (G : GaugeGroup N)
 
@@ -276,7 +255,7 @@ variable (N) in
 /-- **A family of `𝐑`-terms at a scale** (Core, `def:other-terms`(i)): a width `w`, and for every
 union `X` of cubes of the grid `π = π_j` a domain of pairs on the set `X^{∼w}` of the term and a
 function `𝐑(X, ·)` of these pairs.  The Core requires `w ∈ {0, 3}` and the properties of
-`RTermFamily.IsRTermFamily` at the domains `X ∈ 𝐃_j`. -/
+`RTermFamily.IsBounded` at the domains `X ∈ 𝐃_j`. -/
 structure RTermFamily (π : CubeGrid n) where
   /-- The width `w`. -/
   width : ℕ
@@ -313,21 +292,27 @@ if `X^{∼w}` is the projection of a set in a cube of a side of less than half t
 
 Partial: the covariance under the other isometries of the torus which preserve `𝗋_j`, at the
 real pairs, with the transport of `def:grid-maps`(iii), is not yet stated (ledger #86). -/
-structure IsRTermFamily (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) (ρ : CubeGrid n)
+structure IsBounded (𝔘 : (X : Finset π.Idx) → Set (PairOn N (R.sites X))) (ρ : CubeGrid n)
     (ϱ κ : ℝ) : Prop where
+  /-- The width is `0` or `3`. -/
   width_eq : R.width = 0 ∨ R.width = 3
+  /-- The domain lies in the space `𝔘 X`. -/
   domain_subset : ∀ X ∈ Cubes.domains π.num, R.domain X ⊆ 𝔘 X
+  /-- The domain is invariant under the gauge transformations with values in `G`. -/
   gauge_mem : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, ∀ w : Site n → GLN,
     (∀ x, w x ∈ G.carrier) → q.gauge w ∈ R.domain X
+  /-- The domain contains the trivial pair. -/
   trivial_mem : ∀ X ∈ Cubes.domains π.num, PairOn.trivial ∈ R.domain X
+  /-- The term is holomorphic along the families of its domain. -/
   holomorphicAlong : ∀ X ∈ Cubes.domains π.num,
     PairOn.HolomorphicAlong G Set.univ (R.domain X) (R X)
   /-- Equal values at two pairs of the domain related by a complex gauge transformation. -/
   gauge_invariant : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, ∀ u : Site n → GLN,
     (∀ x, u x ∈ G.complexified) → q.gauge u ∈ R.domain X → R X (q.gauge u) = R X q
+  /-- The bound `|𝐑(X, q)| ≤ ϱ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ Cubes.domains π.num, ∀ q ∈ R.domain X, ‖R X q‖ ≤ ϱ * Real.exp (-κ * π.linSize X)
   /-- Covariance under the translations which preserve `𝗋_j`, whenever one side is defined. -/
-  translate : ∀ X ∈ Cubes.domains π.num, FitsHalfTorus (R.sites X) → ∀ u : π.Idx,
+  translationCovariant : ∀ X ∈ Cubes.domains π.num, FitsHalfTorus (R.sites X) → ∀ u : π.Idx,
     π.centre u ∈ Set.range ρ.centre → ∀ q : PairOn N (R.sites X),
       (q ∈ R.domain X ∨ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X)) →
         q ∈ R.domain X ∧ q.translate (π.centre u) (R.sites_vadd u X) ∈ R.domain (u +ᵥ X) ∧
@@ -348,7 +333,7 @@ abbrev ScaleForms := ℕ → Form1 N n
 
 /-- The rotation `Ad_u` of fields of all the scales by a complex gauge transformation `u` of the
 fine sites: `(Ad_u F)_i(b) = Ad_{u(b₋)} F_i(b)` (Core, `def:other-terms`(ii)). -/
-def ScaleForms.ad {ι : Type*} (u : Site n → GLN) (F : ι → Form1 N n) : ι → Form1 N n :=
+def adForms {ι : Type*} (u : Site n → GLN) (F : ι → Form1 N n) : ι → Form1 N n :=
   fun i ↦ AdF1 u (F i)
 
 /-- `‖Ad_W^{±1}‖ ≤ c`: `‖W Z W⁻¹‖ ≤ c ‖Z‖` and `‖W⁻¹ Z W‖ ≤ c ‖Z‖` for all matrices `Z`, in the
@@ -369,8 +354,11 @@ structure BoundaryRadii where
 /-- The ranges of the numbers of a family of boundary terms at scale `j` (Core,
 `def:other-terms`(ii)): `θ_i, 𝔡_i ∈ (0, 1]` for `1 ≤ i ≤ j`, and `λ ∈ {7/8, 1}`. -/
 structure BoundaryRadii.IsValid (ρ : BoundaryRadii) (j : ℕ) : Prop where
+  /-- `θ_i ∈ (0, 1]`. -/
   rotation_mem : ∀ i, 1 ≤ i → i ≤ j → ρ.rotation i ∈ Set.Ioc 0 1
+  /-- `λ ∈ {7/8, 1}`. -/
   margin_eq : ρ.margin = 7 / 8 ∨ ρ.margin = 1
+  /-- `𝔡_i ∈ (0, 1]`. -/
   field_mem : ∀ i, 1 ≤ i → i ≤ j → ρ.field i ∈ Set.Ioc 0 1
 
 variable (G : GaugeGroup N)
@@ -388,12 +376,13 @@ def IsRotation (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (j : ℕ) (S 
 /-- **A boundary field for a term at scale `j`** (Core, `def:other-terms`(ii),
 `eq:boundary-field-bound`): a family `h = (h_{i+1})_{i < j}` of `1`-forms, with values in `𝔤^c`
 and `‖h_{i+1}(b)‖ < ½ 𝔡_{i+1} (1 + λ 2^{-(j-i-1)})` on the set `Sb (i + 1)` of bonds (the bonds of
-`𝖲_{i+1}` in the support of the term), and `0` elsewhere. -/
+`𝖲_{i+1}` in the support of the term).  The Core's boundary field is a function on these bonds
+only; its values elsewhere are not constrained, and the terms do not depend on them
+(`BoundaryFamily.IsBoundaryShape.boundary_local`). -/
 def IsBoundaryField (ρ : BoundaryRadii) (j : ℕ) (Sb : ℕ → Set (Fin 4 × Site n))
     (h : Fin j → Form1 N n) : Prop :=
-  ∀ (i : Fin j) μ x, ((μ, x) ∈ Sb (i + 1) → h i μ x ∈ G.lieC ∧
-      ‖h i μ x‖ < ρ.field (i + 1) * (1 + ρ.margin * 2⁻¹ ^ (j - (i + 1))) / 2) ∧
-    ((μ, x) ∉ Sb (i + 1) → h i μ x = 0)
+  ∀ (i : Fin j) μ x, (μ, x) ∈ Sb (i + 1) → h i μ x ∈ G.lieC ∧
+    ‖h i μ x‖ < ρ.field (i + 1) * (1 + ρ.margin * 2⁻¹ ^ (j - (i + 1))) / 2
 
 variable (N) in
 /-- **A family of boundary terms at the scale `j`** (Core, `def:other-terms`(ii), (iii)), on the
@@ -444,37 +433,49 @@ mapped to itself by the simultaneous gauge transformations with values in `G` of
 rotation and the boundary field; the term is holomorphic jointly in the pair, the rotation and the
 boundary field along the families of its domain with values in `G^c × G^c × 𝔤^c`, invariant
 under the simultaneous complex gauge transformations at which both sides are defined, a function
-of the rotation on the sites of `X^♮` only, and independent of the fluctuation fields of the
-scales above `j`.
+of the rotation on the sites of `X^♮` only and of the boundary field on the bonds `Sb X i` of
+`𝖲_i` in `X^♮` only, and independent of the fluctuation fields of the scales above `j`.
 
 Partial: the independence of the fields on the components of `X^♮ ∩ Ω₁^∼` which do not meet
-`Ω_j`, the dependence on the boundary fields only near the named bonds, the range bound
+`Ω_j`, the finer dependence on the boundary field only at the bonds of `𝖲_i` in `X^{∼w}`, in
+`(X^{∼w} ∩ Z_j^{[k_j]})^{[k_j]}` and in `(X̂^+_{r,j})^{∼1}`, the range bound
 `k_j ≤ ⌊R_j/8⌋ + 4` and the formula of the support are not yet stated (ledger #87). -/
 structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
     (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)) : Prop where
+  /-- The width is `0` or `3`. -/
   width_eq : B.width = 0 ∨ B.width = 3
+  /-- The numbers of the family have their ranges. -/
   radii_valid : ρ.IsValid j
+  /-- The support contains `X^{∼w}`. -/
   enlarge_subset_support : ∀ X ∈ 𝒟, π.unionSites (Cubes.enlargeIter B.width X) ⊆ B.support X
+  /-- The pairs of the domain lie in the space `𝔘 X`. -/
   domain_subset : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, t.1 ∈ 𝔘 X
   /-- The rotations and boundary fields of the domain are admissible. -/
   domain_admissible : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
     IsRotation G Ω ρ j (B.support X) t.2.1 ∧ IsBoundaryField G ρ j (Sb X) t.2.2
+  /-- The domain is invariant under the gauge transformations with values in `G`. -/
   gauge_mem : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ∀ u : Site n → GLN,
-    (∀ x, u x ∈ G.carrier) → (t.1.gauge u, u * t.2.1, ScaleForms.ad u t.2.2) ∈ B.domain X F p
+    (∀ x, u x ∈ G.carrier) → (t.1.gauge u, u * t.2.1, adForms u t.2.2) ∈ B.domain X F p
+  /-- Holomorphic jointly in the pair, the rotation and the boundary field. -/
   holomorphicAlong : ∀ X ∈ 𝒟, ∀ F p,
     HolomorphicAlongFamilies (B.tripleEmbedding X) Set.univ
-      (B.domain X F p ∩ {t | t.1.IsComplex G ∧ (∀ x, t.2.1 x ∈ G.complexified) ∧
-        ∀ i μ x, t.2.2 i μ x ∈ G.lieC})
+      (B.domain X F p ∩ {t | t.1.MemComplexified G ∧ (∀ x, t.2.1 x ∈ G.complexified) ∧
+        ∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → t.2.2 i μ x ∈ G.lieC})
       fun t ↦ B X t.1 F p t.2.1 t.2.2
   /-- `𝐁(X, q^u, Ad_{ur} F, Ad_u h) = 𝐁(X, q, Ad_r F, h)` where both sides are defined. -/
   gauge_invariant : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p, ∀ u : Site n → GLN,
     (∀ x, u x ∈ G.complexified) →
-    (t.1.gauge u, u * t.2.1, ScaleForms.ad u t.2.2) ∈ B.domain X F p →
-    B X (t.1.gauge u) F p (u * t.2.1) (ScaleForms.ad u t.2.2) = B X t.1 F p t.2.1 t.2.2
+    (t.1.gauge u, u * t.2.1, adForms u t.2.2) ∈ B.domain X F p →
+    B X (t.1.gauge u) F p (u * t.2.1) (adForms u t.2.2) = B X t.1 F p t.2.1 t.2.2
   /-- The rotation is a gauge transformation of the sites of `X^♮`. -/
   rotation_local : ∀ X ∈ 𝒟, ∀ F p q h, ∀ r r' : Site n → GLN, (∀ x ∈ B.support X, r x = r' x) →
     ((q, r, h) ∈ B.domain X F p ↔ (q, r', h) ∈ B.domain X F p) ∧ B X q F p r h = B X q F p r' h
+  /-- The boundary field is a function on the bonds `Sb X i` of `𝖲_i` in `X^♮`: the domain and
+  the term depend on it through its values there only. -/
+  boundary_local : ∀ X ∈ 𝒟, ∀ F p q r, ∀ h h' : Fin j → Form1 N n,
+    (∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → h i μ x = h' i μ x) →
+    ((q, r, h) ∈ B.domain X F p ↔ (q, r, h') ∈ B.domain X F p) ∧ B X q F p r h = B X q F p r h'
   /-- The term depends on the fluctuation fields at scales `i ≤ j` only. -/
   scale_local : ∀ X ∈ 𝒟, ∀ F F' : ScaleForms N n, (∀ i ≤ j, F i = F' i) → ∀ p,
     B.domain X F p = B.domain X F' p ∧ ∀ q r h, B X q F p r h = B X q F' p r h
@@ -483,24 +484,53 @@ structure IsBoundaryShape (𝒟 : Set (Finset π.Idx))
 `def:other-terms`(ii)): the properties of `IsBoundaryShape` and the bound on the domain.
 
 Partial: the clauses listed in `IsBoundaryShape` are not yet stated (ledger #87). -/
-structure IsBoundaryFamily (𝒟 : Set (Finset π.Idx))
+structure IsBounded (𝒟 : Set (Finset π.Idx))
     (𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))) (Ω : ℕ → Finset (Site n))
     (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)) (B₀ κ : ℝ) : Prop
     extends B.IsBoundaryShape G 𝒟 𝔘 Ω ρ Sb where
+  /-- The bound `|𝐁(X, q, Ad_r F, h)| ≤ B₀ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
     ‖B X t.1 F p t.2.1 t.2.2‖ ≤ B₀ * Real.exp (-κ * π.linSize X)
 
 /-- The arguments `(q, F, r, h)` of a boundary term are real: the pair has its values in `G` and
 `𝔤`, the rotation in `G`, and the fluctuation fields and the boundary field in `𝔤` (Core,
-`def:other-terms`(iii)). -/
+`def:other-terms`(iii)).  The boundary field is asked to be real at every bond; for a family with
+the shape of boundary terms the reality on the bonds of `𝖲_i` suffices
+(`IsBoundaryShape.im_eq_zero`). -/
 def IsRealArg {S : Finset (Site n)} (q : PairOn N S) (F : ScaleForms N n) (r : Site n → GLN)
     (h : Fin j → Form1 N n) : Prop :=
   q.IsReal G ∧ (∀ i μ x, F i μ x ∈ G.lie) ∧ (∀ x, r x ∈ G.carrier) ∧ ∀ i μ x, h i μ x ∈ G.lie
 
-/-- **The terms take real values at the real arguments of their domains** (ledger #80; Core,
-`def:other-terms`(iii) for the relic terms). -/
-def IsRealOnReal : Prop :=
-  ∀ X F p, ∀ t ∈ B.domain X F p, IsRealArg G t.1 F t.2.1 t.2.2 → (B X t.1 F p t.2.1 t.2.2).im = 0
+/-- **The term of the domain `X` takes real values at the real arguments of its domain**
+(ledger #80; Core, `def:other-terms`(iii) for the relic terms). -/
+def IsRealAt (X : Finset π.Idx) : Prop :=
+  ∀ F p, ∀ t ∈ B.domain X F p, IsRealArg G t.1 F t.2.1 t.2.2 → (B X t.1 F p t.2.1 t.2.2).im = 0
+
+/-- **The terms take real values at the real arguments of their domains** (ledger #80). -/
+def IsRealOnReal : Prop := ∀ X, B.IsRealAt G X
+
+variable {G} in
+/-- For a family with the shape of a family of boundary terms, the reality at the real arguments
+gives the reality at the arguments whose boundary field is real on the bonds `Sb X i` of `𝖲_i`
+only, the Core's boundary field being a function on these bonds
+(`IsBoundaryShape.boundary_local`). -/
+theorem IsBoundaryShape.im_eq_zero {𝒟 : Set (Finset π.Idx)}
+    {𝔘 : (X : Finset π.Idx) → Set (PairOn N (B.support X))} {Ω : ℕ → Finset (Site n)}
+    {ρ : BoundaryRadii} {Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n)}
+    (hB : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ Sb) (hR : B.IsRealOnReal G) {X : Finset π.Idx} (hX : X ∈ 𝒟)
+    {F : ScaleForms N n} {p : P} {q : PairOn N (B.support X)} {r : Site n → GLN}
+    {h : Fin j → Form1 N n} (ht : (q, r, h) ∈ B.domain X F p) (hq : q.IsReal G)
+    (hF : ∀ i μ x, F i μ x ∈ G.lie) (hr : ∀ x, r x ∈ G.carrier)
+    (hh : ∀ (i : Fin j) μ x, (μ, x) ∈ Sb X (i + 1) → h i μ x ∈ G.lie) :
+    (B X q F p r h).im = 0 := by
+  classical
+  let h' : Fin j → Form1 N n := fun i μ x ↦ if (μ, x) ∈ Sb X (i + 1) then h i μ x else 0
+  have hloc := hB.boundary_local X hX F p q r h h' fun i μ x hb ↦ by simp [h', hb]
+  rw [hloc.2]
+  refine hR X F p (q, r, h') (hloc.1.1 ht) ⟨hq, hF, hr, fun i μ x ↦ ?_⟩
+  by_cases hb : (μ, x) ∈ Sb X (i + 1)
+  · simpa [h', hb] using hh i μ x hb
+  · simpa [h', hb] using G.zero_mem_lie
 
 /-- **A relic term** of a relic region with the marked cube `□` (Core, `def:other-terms`(iii)):
 a family of boundary terms at the scale `m` read at the domain `{□}`, with every property of a
@@ -517,10 +547,10 @@ structure IsRelicTerm (cube : π.Idx) (𝔘 : (X : Finset π.Idx) → Set (PairO
     (Ω : ℕ → Finset (Site n)) (ρ : BoundaryRadii) (Sb : Finset π.Idx → ℕ → Set (Fin 4 × Site n))
     (𝒜 : Set (PolydiscFamily (PairOn N (B.support {cube}) × (Site n → GLN) × (Fin j → Form1 N n))))
     (B₀ 𝒩 : ℝ) : Prop extends B.IsBoundaryShape G {{cube}} 𝔘 Ω ρ Sb where
+  /-- The margin is `7/8`. -/
   margin_eq : ρ.margin = 7 / 8
   /-- Real at the real arguments of the domain. -/
-  real : ∀ F p, ∀ t ∈ B.domain {cube} F p, IsRealArg G t.1 F t.2.1 t.2.2 →
-    (B {cube} t.1 F p t.2.1 t.2.2).im = 0
+  isRealAt : B.IsRealAt G {cube}
   /-- Bounded above at the real arguments of the domain. -/
   bddAbove : ∃ M : ℝ, ∀ F p, ∀ t ∈ B.domain {cube} F p, IsRealArg G t.1 F t.2.1 t.2.2 →
     (B {cube} t.1 F p t.2.1 t.2.2).re ≤ M

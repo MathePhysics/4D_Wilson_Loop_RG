@@ -42,6 +42,13 @@ data of the analytic part and are not recorded.
 * `CoreLean.WilsonLoop.Label.Z`: the regions of large fields.
 * `CoreLean.WilsonLoop.Label.toDomainSeq`: the sequence of domains of a label.
 * `CoreLean.WilsonLoop.Label.Separated`, `CoreLean.WilsonLoop.Label.ConfinedRelics`.
+* `CoreLean.WilsonLoop.Label.innerΛ`, `CoreLean.WilsonLoop.Label.enlargedZ`: `Λ_j^{∼-1}` (with the
+  operation of `𝗋_j`) and `Z_j^∼` (with that of `π_j`), the regions of the effective action of a
+  term (Core, `def:density`(i), `def:other-terms`(ii)).
+* `CoreLean.WilsonLoop.Label.IsCutoff`: the cut-off functions `φ_j` of the position-dependent
+  coupling (Core, `def:density`(i)).
+* `CoreLean.WilsonLoop.Label.boundaryDomains`: the domains of the boundary terms (Core,
+  `def:other-terms`(ii)).
 
 ## Departure from [WL]
 
@@ -202,6 +209,55 @@ def zero (C : CubeSystem) : Label C 0 where
   relic_disjoint_Λ _ h := absurd h (notMem_empty _)
   relic_box _ h := absurd h (notMem_empty _)
   relic_disjoint _ h := absurd h (notMem_empty _)
+
+end Label
+
+/-! ### The regions and the cut-off functions of the effective action -/
+
+namespace Label
+
+variable {C : CubeSystem} {m : ℕ} (ℓ : Label C m)
+
+/-- A scale `1 ≤ j + 1 ≤ m` of a label of the order `m` is at most `k`. -/
+theorem succ_le_k (ℓ : Label C m) (j : Fin m) : (j : ℕ) + 1 ≤ C.k := by
+  have := ℓ.ord_le
+  omega
+
+/-- The scale of a relic region of a label is at most `k`. -/
+theorem relic_scale_le_k (ℓ : Label C m) {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics) :
+    r.1 ≤ C.k :=
+  (ℓ.relic_scale r hr).2.trans ℓ.ord_le
+
+/-- `Λ_j^{∼-1}`: the union of the cubes of `𝗋_j` all of whose neighbours lie in `Λ_j` (Core,
+`def:density`(i), with the operation of `𝗋_j`, the last sentence of `def:density`). -/
+def innerΛ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
+  (C.r j hj).unionSites (Cubes.shrink 1 ((C.r j hj).inner (ℓ.Λ j)))
+
+/-- `Z_j^∼`: the region `Z_j` of large fields enlarged by one layer of cubes of `π_j`. -/
+def enlargedZ (j : ℕ) (hj : j ≤ C.k) : Finset (Site C.size) :=
+  (C.pi j hj).unionSites (Cubes.enlarge ((C.pi j hj).inner (ℓ.Z j)))
+
+/-- **The cut-off function of the scale `j`** (Core, `def:density`(i); [WL] after
+`eq:position-coupling`): `φ_j` has values in `[0, 1]`, vanishes outside `Λ_j`, and equals one on
+`Λ_j^{∼-1}`. -/
+structure IsCutoff (j : ℕ) (hj : j ≤ C.k) (φ : Site C.size → ℝ) : Prop where
+  /-- `φ_j ≥ 0`. -/
+  nonneg : ∀ x, 0 ≤ φ x
+  /-- `φ_j ≤ 1`. -/
+  le_one : ∀ x, φ x ≤ 1
+  /-- `φ_j` vanishes outside `Λ_j`. -/
+  eq_zero : ∀ x, x ∉ ℓ.Λ j → φ x = 0
+  /-- `φ_j` equals one on `Λ_j^{∼-1}`. -/
+  eq_one : ∀ x ∈ ℓ.innerΛ j hj, φ x = 1
+
+/-- The domains `X ∈ 𝐃_j` of the boundary terms of the scale `j + 1` of a term with the label
+`ℓ`: those which meet `Ω_{j+1}` and `Z_{j+1}^∼` (Core, `def:other-terms`(ii)). -/
+noncomputable def boundaryDomains (j : Fin m) :
+    Finset (Finset (C.pi (j + 1) (ℓ.succ_le_k j)).Idx) :=
+  (Cubes.domains (C.pi (j + 1) (ℓ.succ_le_k j)).num).filter fun X ↦
+    ¬ Disjoint ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) (ℓ.Ω (j + 1)) ∧
+      ¬ Disjoint ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X)
+        (ℓ.enlargedZ (j + 1) (ℓ.succ_le_k j))
 
 end Label
 

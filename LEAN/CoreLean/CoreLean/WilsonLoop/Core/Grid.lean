@@ -658,6 +658,24 @@ theorem cover_subset_iff_unionSites (h : g.side ∣ G.side) {Y : Finset g.Idx}
 
 end Nesting
 
+/-! ### The points of a lattice in a set -/
+
+/-- The points of the lattice of the cells of the grid `c` in the set `S` of fine sites: the
+indices of the cells whose centres lie in `S` (`T^{(j)} ∩ S` for the grid `π^1_j` of the cells of
+`T^{(j)}`). -/
+def pointsIn (c : CubeGrid n) (S : Finset (Site n)) : Finset c.Idx :=
+  univ.filter fun z ↦ c.centre z ∈ S
+
+@[simp]
+theorem mem_pointsIn {c : CubeGrid n} {S : Finset (Site n)} {z : c.Idx} :
+    z ∈ c.pointsIn S ↔ c.centre z ∈ S := by
+  simp [pointsIn]
+
+/-- The points of a lattice in a set increase with the set. -/
+theorem pointsIn_mono {c : CubeGrid n} {S S' : Finset (Site n)} (h : S ⊆ S') :
+    c.pointsIn S ⊆ c.pointsIn S' :=
+  fun _ hz ↦ mem_pointsIn.2 (h (mem_pointsIn.1 hz))
+
 end CubeGrid
 
 /-! ### The cells of a fine site and its neighbour -/

@@ -208,7 +208,9 @@ def toTermExpansion : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) where
 @[simp] theorem toTermExpansion_term (ℓ : ϱ.Index) :
     ϱ.toTermExpansion.term ℓ = (ϱ.term ℓ).toExpansionTerm := rfl
 
-/-- The measure `ϱ = ∑_ℓ 𝐓_ℓ[F_ℓ]` on the gauge fields of `T^{(n)}` (Core, `eq:density`). -/
+/-- The measure `ϱ = ∑_ℓ 𝐓_ℓ[F_ℓ]` on the gauge fields of `T^{(n)}` (Core, `eq:density`), for a
+positive density (`DensityExpansion.IsPositive`); for a non-positive term it is formed with
+`(Re F_ℓ)⁺`, and the complex measures of the terms are `ExpansionTerm.complexMeasure`. -/
 def toMeasure : Measure (GField G (C.cellNum n)) := ϱ.toTermExpansion.toMeasure
 
 /-- **An expansion is positive** if the integrands of its terms are real and nonnegative: its

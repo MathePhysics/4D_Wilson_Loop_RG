@@ -112,6 +112,28 @@ noncomputable def reW (W : GLN) : Mat := (1 / 2 : ℂ) • ((W : Mat) + ((W⁻¹
 /-- `Im W = (2i)⁻¹ (W - W⁻¹)` (`eq:real-imaginary`). -/
 noncomputable def imW (W : GLN) : Mat := (1 / (2 * I) : ℂ) • ((W : Mat) - ((W⁻¹ : GLN) : Mat))
 
+/-- The inverse of a unitary matrix is its adjoint. -/
+lemma inv_coe_unitary {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) :
+    ((W⁻¹ : GLN) : Mat) = (W : Mat)ᴴ :=
+  Units.inv_eq_of_mul_eq_one_right <| by
+    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff.1 hW
+
+/-- `Re W` is Hermitian for a unitary matrix `W`. -/
+lemma reW_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) : (reW W)ᴴ = reW W := by
+  unfold reW
+  rw [inv_coe_unitary hW, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose]
+  simp only [one_div, star_inv₀, Complex.star_def, map_ofNat]
+  rw [add_comm]
+
+/-- `Im W` is Hermitian for a unitary matrix `W`. -/
+lemma imW_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) : (imW W)ᴴ = imW W := by
+  unfold imW
+  rw [inv_coe_unitary hW, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
+  have e : star (1 / (2 * Complex.I) : ℂ) = -(1 / (2 * Complex.I)) := by
+    simp only [one_div, star_inv₀, star_mul', Complex.star_def, Complex.conj_I, map_ofNat]
+    field_simp
+  rw [e, neg_smul, ← smul_neg, neg_sub]
+
 /-- The summand of the action for the plaquette `p_{μν}(x)`. -/
 noncomputable def actionTerm (U : Config N n) (μ ν : Fin 4) (x : Site n) : ℂ :=
   1 - ntr (reW (plaq U μ ν x))
@@ -124,15 +146,8 @@ noncomputable def action (U : Config N n) : ℂ :=
 lemma plaq_mem_unitary {U : Config N n} (hU : U.IsGaugeField) (μ ν : Fin 4) (x : Site n) :
     ((plaq U μ ν x : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := by
   have hinv : ∀ W : GLN, (W : Mat) ∈ unitaryGroup (Fin N) ℂ →
-      ((W⁻¹ : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := by
-    intro W hW
-    have : ((W⁻¹ : GLN) : Mat) = star (W : Mat) := by
-      have h1 : (W : Mat) * star (W : Mat) = 1 := hW.2
-      calc ((W⁻¹ : GLN) : Mat) = ((W⁻¹ : GLN) : Mat) * ((W : Mat) * star (W : Mat)) := by
-            rw [h1, Matrix.mul_one]
-        _ = star (W : Mat) := by
-            rw [← Matrix.mul_assoc, Units.inv_mul, Matrix.one_mul]
-    rw [this]; exact Unitary.star_mem hW
+      ((W⁻¹ : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := fun W hW ↦ by
+    rw [inv_coe_unitary hW, ← star_eq_conjTranspose]; exact Unitary.star_mem hW
   rw [plaq_eq]
   simp only [Units.val_mul]
   exact Submonoid.mul_mem _ (Submonoid.mul_mem _ (Submonoid.mul_mem _ (hU _ _) (hU _ _))

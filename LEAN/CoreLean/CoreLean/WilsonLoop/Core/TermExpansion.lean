@@ -32,8 +32,8 @@ labels and the local form of their measures, are `CoreLean.WilsonLoop.DensityTer
 * `CoreLean.WilsonLoop.ExpansionTerm V`: a term: fields, measure `τ`, map `π` to `V`, and a
   complex integrand `F`.
 * `ExpansionTerm.IsPositive`: the integrand is real and nonnegative.
-* `ExpansionTerm.density`: the positive part `(Re F)⁺ : ℝ≥0` of the integrand, which is `F` for a
-  positive term (`ExpansionTerm.IsPositive.coe_density`).
+* `ExpansionTerm.posPart`: the positive part `(Re F)⁺ : ℝ≥0` of the integrand, which is `F` for
+  a positive term (`ExpansionTerm.IsPositive.coe_posPart`).
 * `ExpansionTerm.complexMeasure`: the complex measure `π_*(F τ)` of a term with integrable `F`.
 * `ExpansionTerm.weighted`: the measure `F τ` on the fields, for a positive term.
 * `ExpansionTerm.toMeasure`: the measure `𝐓[F] = π_*(F τ)` on `V`.
@@ -68,10 +68,12 @@ labels and the local form of their measures, are `CoreLean.WilsonLoop.DensityTer
   `thm:stopping-identity`: "every term of the construction is a positive measure") is the
   predicate `ExpansionTerm.IsPositive`.
 * **The positive-measure quantities are total.**  The measure `F τ`, the mass `Z_ℓ`, the weights
-  and the term expectations are defined for every term through `ExpansionTerm.density`, the
+  and the term expectations are defined for every term through `ExpansionTerm.posPart`, the
   positive part of the real part of `F`; for a positive term this is `F`
-  (`ExpansionTerm.IsPositive.coe_density`), and for another term these quantities are those of
-  the positive term with integrand `(Re F)⁺`.  So the convex-combination results of [WL] §8 hold
+  (`ExpansionTerm.IsPositive.coe_posPart`), and for another term these quantities are those of
+  the positive term with integrand `(Re F)⁺`.  For a positive term of finite mass the complex
+  measure is `𝐓[F]` read as a complex measure (`ExpansionTerm.IsPositive.complexMeasure_apply`).
+  So the convex-combination results of [WL] §8 hold
   without hypotheses and read as stated for positive terms, as Mathlib's `Real.sqrt` does for
   nonnegative arguments.  A parallel complex variant of the structure would duplicate the fields,
   the maps of the operations, and the expansions over them; a positivity field in the structure
@@ -138,28 +140,28 @@ measure ([WL], the proof of `thm:stopping-identity`). -/
 def IsPositive : Prop := ∀ x, 0 ≤ t.integrand x
 
 /-- The positive part `(Re F)⁺` of the integrand of a term: the integrand of a positive term
-(`ExpansionTerm.IsPositive.coe_density`), through which the positive-measure quantities (the
+(`ExpansionTerm.IsPositive.coe_posPart`), through which the positive-measure quantities (the
 measure `F τ`, the mass, the expectations) are defined for every term. -/
-def density (x : t.Field) : ℝ≥0 := (t.integrand x).re.toNNReal
+def posPart (x : t.Field) : ℝ≥0 := (t.integrand x).re.toNNReal
 
 @[fun_prop]
-theorem measurable_density : Measurable t.density :=
+theorem measurable_posPart : Measurable t.posPart :=
   (Complex.measurable_re.comp t.measurable_integrand).real_toNNReal
 
 open scoped ComplexOrder in
-theorem isPositive_iff : t.IsPositive ↔ ∀ x, (t.density x : ℂ) = t.integrand x := by
-  refine ⟨fun h x ↦ ?_, fun h x ↦ by rw [← h]; exact_mod_cast (t.density x).2⟩
+theorem isPositive_iff : t.IsPositive ↔ ∀ x, (t.posPart x : ℂ) = t.integrand x := by
+  refine ⟨fun h x ↦ ?_, fun h x ↦ by rw [← h]; exact_mod_cast (t.posPart x).2⟩
   obtain ⟨h1, h2⟩ := Complex.nonneg_iff.1 (h x)
-  apply Complex.ext <;> simp [density, h1, h2.symm]
+  apply Complex.ext <;> simp [posPart, h1, h2.symm]
 
-/-- The integrand of a positive term is its density. -/
-theorem IsPositive.coe_density {t : ExpansionTerm.{u} V} (h : t.IsPositive) (x : t.Field) :
-    (t.density x : ℂ) = t.integrand x :=
+/-- The integrand of a positive term is its positive part. -/
+theorem IsPositive.coe_posPart {t : ExpansionTerm.{u} V} (h : t.IsPositive) (x : t.Field) :
+    (t.posPart x : ℂ) = t.integrand x :=
   t.isPositive_iff.1 h x
 
-theorem IsPositive.density_eq {t : ExpansionTerm.{u} V} (h : t.IsPositive) (x : t.Field) :
-    (t.density x : ℝ) = (t.integrand x).re := by
-  rw [← h.coe_density x, Complex.ofReal_re]
+theorem IsPositive.posPart_eq {t : ExpansionTerm.{u} V} (h : t.IsPositive) (x : t.Field) :
+    (t.posPart x : ℝ) = (t.integrand x).re := by
+  rw [← h.coe_posPart x, Complex.ofReal_re]
 
 /-- **The complex measure `𝐓[F] = π_*(F τ)` of a term** (Core, `def:density`(iv),
 `def:r-operation`): the image under `π` of the complex measure with density `F` with respect to
@@ -174,17 +176,20 @@ theorem complexMeasure_apply (hF : Integrable t.integrand t.measure) {s : Set V}
     withDensityᵥ_apply hF (t.measurable_toBlock hs)]
 
 /-- The measure `F τ` on the fields of a term, for a positive term; in general `(Re F)⁺ τ`. -/
-def weighted : Measure t.Field := t.measure.withDensity fun x ↦ t.density x
+def weighted : Measure t.Field := t.measure.withDensity fun x ↦ t.posPart x
 
-/-- The measure `𝐓[F] = π_*(F τ)` of a term on the block fields (Core, `def:density`(iv)). -/
+/-- The measure `𝐓[F] = π_*(F τ)` of a term on the block fields (Core, `def:density`(iv)), for
+a positive term.  For a non-positive term it is the measure of `(Re F)⁺`; use `complexMeasure`
+(`IsPositive.complexMeasure_apply` relates the two). -/
 def toMeasure : Measure V := t.weighted.map t.toBlock
 
 /-- **The integral `Z_ℓ = ∫ F dτ` of a term** ([WL] `eq:term-integral`), for a positive term;
 in general `∫ (Re F)⁺ dτ`. -/
-def mass : ℝ≥0∞ := ∫⁻ x, t.density x ∂t.measure
+def mass : ℝ≥0∞ := ∫⁻ x, t.posPart x ∂t.measure
 
 /-- **The term expectation** `⟨G⟩_ℓ = Z_ℓ⁻¹ ∫ G F dτ` of a function `G` of the fields of the
-term ([WL] `eq:term-expectation`).  It is `0` if `Z_ℓ` is `0` or `∞`. -/
+term ([WL] `eq:term-expectation`), for a positive term; for a non-positive term it is formed with
+`(Re F)⁺`.  It is `0` if `Z_ℓ` is `0` or `∞`. -/
 def expect (G : t.Field → E) : E := t.mass.toReal⁻¹ • ∫ x, G x ∂t.weighted
 
 @[simp]
@@ -197,16 +202,38 @@ theorem toMeasure_apply_univ : t.toMeasure univ = t.mass := by
     weighted_apply_univ]
 
 theorem toMeasure_apply {s : Set V} (hs : MeasurableSet s) :
-    t.toMeasure s = ∫⁻ x in t.toBlock ⁻¹' s, t.density x ∂t.measure := by
+    t.toMeasure s = ∫⁻ x in t.toBlock ⁻¹' s, t.posPart x ∂t.measure := by
   rw [toMeasure, Measure.map_apply t.measurable_toBlock hs, weighted,
     withDensity_apply _ (t.measurable_toBlock hs)]
 
 /-- The lower integral against `𝐓[F]` is the lower integral of `F · (f ∘ π)` against `τ`. -/
 theorem lintegral_toMeasure {f : V → ℝ≥0∞} (hf : Measurable f) :
-    ∫⁻ v, f v ∂t.toMeasure = ∫⁻ x, t.density x * f (t.toBlock x) ∂t.measure := by
+    ∫⁻ v, f v ∂t.toMeasure = ∫⁻ x, t.posPart x * f (t.toBlock x) ∂t.measure := by
   rw [toMeasure, lintegral_map hf t.measurable_toBlock, weighted]
-  exact lintegral_withDensity_eq_lintegral_mul _ t.measurable_density.coe_nnreal_ennreal
+  exact lintegral_withDensity_eq_lintegral_mul _ t.measurable_posPart.coe_nnreal_ennreal
     (hf.comp t.measurable_toBlock)
+
+/-- The integrand of a positive term is integrable iff its mass is finite. -/
+theorem IsPositive.integrable_iff {t : ExpansionTerm.{u} V} (h : t.IsPositive) :
+    Integrable t.integrand t.measure ↔ t.mass ≠ ∞ := by
+  have he : ∀ x, ‖t.integrand x‖ₑ = t.posPart x := fun x ↦ by
+    rw [← h.coe_posPart x, ← ofReal_norm, Complex.norm_real]
+    simp
+  simp only [Integrable, HasFiniteIntegral, he, t.measurable_integrand.aestronglyMeasurable,
+    true_and, mass, lt_top_iff_ne_top]
+
+/-- **For a positive term of finite mass, the complex measure is the measure `𝐓[F]`**, read as a
+complex measure. -/
+theorem IsPositive.complexMeasure_apply {t : ExpansionTerm.{u} V} (h : t.IsPositive)
+    (hm : t.mass ≠ ∞) {s : Set V} (hs : MeasurableSet s) :
+    t.complexMeasure s = t.toMeasure.real s := by
+  rw [t.complexMeasure_apply (h.integrable_iff.2 hm) hs, Measure.real, t.toMeasure_apply hs]
+  simp_rw [← h.coe_posPart]
+  rw [integral_complex_ofReal (f := fun x ↦ (t.posPart x : ℝ)),
+    integral_eq_lintegral_of_nonneg_ae]
+  · simp
+  · exact Filter.Eventually.of_forall fun x ↦ (t.posPart x).2
+  · exact t.measurable_posPart.coe_nnreal_real.aestronglyMeasurable
 
 theorem isFiniteMeasure_weighted (h : t.mass ≠ ∞) : IsFiniteMeasure t.weighted :=
   isFiniteMeasure_withDensity h
@@ -216,14 +243,14 @@ theorem weighted_eq_zero_iff : t.weighted = 0 ↔ t.mass = 0 := by
 
 /-- The integral against `(Re F)⁺ τ` is the integral of `(Re F)⁺ • G` against `τ`. -/
 theorem integral_weighted (G : t.Field → E) :
-    ∫ x, G x ∂t.weighted = ∫ x, (t.density x : ℝ) • G x ∂t.measure :=
-  integral_withDensity_eq_integral_smul t.measurable_density G
+    ∫ x, G x ∂t.weighted = ∫ x, (t.posPart x : ℝ) • G x ∂t.measure :=
+  integral_withDensity_eq_integral_smul t.measurable_posPart G
 
 /-- The integral against `F τ` is the integral of `F • G` against `τ`, for a positive term. -/
 theorem IsPositive.integral_weighted {t : ExpansionTerm.{u} V} (h : t.IsPositive)
     (G : t.Field → E) :
     ∫ x, G x ∂t.weighted = ∫ x, (t.integrand x).re • G x ∂t.measure := by
-  simp_rw [t.integral_weighted, h.density_eq]
+  simp_rw [t.integral_weighted, h.posPart_eq]
 
 /-- The integral of a function of the block field against `𝐓[F]` is the integral of its
 composition with `π` against `F τ`. -/
@@ -285,20 +312,20 @@ def ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0) (hf : Measur
   measurable_integrand := Complex.measurable_ofReal.comp hf.coe_nnreal_real
 
 @[simp]
-theorem density_ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0) (hf : Measurable f) :
-    (ofWithDensity μ f hf).density = f := by
+theorem posPart_ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0) (hf : Measurable f) :
+    (ofWithDensity μ f hf).posPart = f := by
   ext v
-  simp [density, ofWithDensity]
+  simp [posPart, ofWithDensity]
 
 theorem isPositive_ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0)
     (hf : Measurable f) : (ofWithDensity μ f hf).IsPositive := by
-  rw [isPositive_iff, density_ofWithDensity]
+  rw [isPositive_iff, posPart_ofWithDensity]
   exact fun _ ↦ rfl
 
 @[simp]
 theorem toMeasure_ofWithDensity (μ : Measure V) [SFinite μ] (f : V → ℝ≥0) (hf : Measurable f) :
     (ofWithDensity μ f hf).toMeasure = μ.withDensity fun v ↦ f v := by
-  rw [toMeasure, weighted, density_ofWithDensity]
+  rw [toMeasure, weighted, posPart_ofWithDensity]
   exact Measure.map_id
 
 end ExpansionTerm
@@ -325,7 +352,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def IsPositive : Prop := ∀ ℓ, (𝔈.term ℓ).IsPositive
 
 /-- The measure `ϱ = ∑_ℓ 𝐓_ℓ[F_ℓ]` of a positive expansion; in general the sum of the measures
-`(Re F_ℓ)⁺ τ_ℓ` pushed forward to `V` (see `ExpansionTerm.density`). -/
+`(Re F_ℓ)⁺ τ_ℓ` pushed forward to `V` (see `ExpansionTerm.posPart`). -/
 def toMeasure : Measure V := Measure.sum fun ℓ ↦ (𝔈.term ℓ).toMeasure
 
 /-- The integral `Z_ℓ` of the term `ℓ` ([WL] `eq:term-integral`). -/
@@ -353,7 +380,7 @@ theorem toMeasure_apply {s : Set V} (hs : MeasurableSet s) :
 /-- The lower integral against `ϱ` is the sum of the lower integrals against the terms. -/
 theorem lintegral_toMeasure {f : V → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ v, f v ∂𝔈.toMeasure =
-      ∑' ℓ, ∫⁻ x, (𝔈.term ℓ).density x * f ((𝔈.term ℓ).toBlock x) ∂(𝔈.term ℓ).measure := by
+      ∑' ℓ, ∫⁻ x, (𝔈.term ℓ).posPart x * f ((𝔈.term ℓ).toBlock x) ∂(𝔈.term ℓ).measure := by
   simp_rw [toMeasure, lintegral_sum_measure, (𝔈.term _).lintegral_toMeasure hf]
 
 theorem mass_le_totalMass (ℓ : 𝔈.Index) : 𝔈.mass ℓ ≤ 𝔈.totalMass :=

@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
+import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 /-!
 # Axiom guards: lattice gauge fields (`Lattice/`)
@@ -455,3 +456,65 @@ info: 'CoreLean.WilsonLoop.GField.glue_restrict' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.glue_restrict
+
+/-! ### `Lattice.WeightedAction` -/
+
+/--
+info: 'CoreLean.WilsonLoop.weightedAction_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.weightedAction_one
+
+/--
+info: 'CoreLean.WilsonLoop.weightedAction_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.weightedAction_add
+
+/--
+info: 'CoreLean.WilsonLoop.weightedAction_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.weightedAction_smul
+
+/--
+info: 'CoreLean.WilsonLoop.weightedAction_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.weightedAction_sub
+
+/--
+info: 'CoreLean.WilsonLoop.actionTerm_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.actionTerm_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.weightedAction_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.weightedAction_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.im_actionTerm_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.im_actionTerm_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.im_weightedAction_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.im_weightedAction_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.invCouplingSq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.invCouplingSq_eq
+
+/--
+info: 'CoreLean.WilsonLoop.invCouplingSq_of_forall_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.invCouplingSq_of_forall_eq_one

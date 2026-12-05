@@ -17,6 +17,8 @@ which are the cubes of the grids of the Core and their enlargements.
 
 * `CoreLean.WilsonLoop.siteBox c ρ`: the closed `ℓ^∞`-ball of radius `ρ` about the site `c`,
   as a `Finset` of sites.
+* `CoreLean.WilsonLoop.FitsHalfTorus S`: `S` lies in a box of the lattice of a side of less than
+  half the period (Core, `def:regular-terms`(v), `def:other-terms`(i)).
 
 ## Main results
 
@@ -125,6 +127,26 @@ theorem mem_siteBox_add_right {z : Site n} : x + z ∈ siteBox (c + z) ρ ↔ x 
   simp
 
 end SiteBox
+
+/-! ### Sets which fit in half the torus -/
+
+section HalfTorus
+
+variable {n : ℕ}
+
+/-- **The set is the image, under the projection onto the torus, of a set which lies in a cube of
+a side of less than half the period** (Core, `def:regular-terms`(v), `def:other-terms`(i)): its
+sites lie in a box `x + [0, d]⁴` of the lattice with `2d < n`. -/
+def FitsHalfTorus (S : Finset (Site n)) : Prop :=
+  ∃ (x : Site n) (d : ℕ), 2 * d < n ∧ ∀ y ∈ S, ∀ μ, ((y - x) μ).val ≤ d
+
+/-- A subset of a set which fits in half the torus fits in half the torus. -/
+theorem FitsHalfTorus.mono {S S' : Finset (Site n)} (h : FitsHalfTorus S') (hS : S ⊆ S') :
+    FitsHalfTorus S := by
+  obtain ⟨x, d, hd, hS'⟩ := h
+  exact ⟨x, d, hd, fun y hy ↦ hS' y (hS hy)⟩
+
+end HalfTorus
 
 end WilsonLoop
 

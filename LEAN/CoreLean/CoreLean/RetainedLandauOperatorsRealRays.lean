@@ -17,12 +17,6 @@ variable {N : ℕ} [NeZero N] {n : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
-private def retainedLandauLie (hG : G.LieInput) : Submodule ℝ Mat where
-  carrier := G.lie
-  zero_mem' := G.zero_mem_lie
-  add_mem' hX hY := hG.add_mem _ hX _ hY
-  smul_mem' t X hX := G.smul_mem_lie hX t
-
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1700000 in
 -- Analytically continue the quotient of the logarithm along each real ray.
@@ -37,7 +31,7 @@ theorem retained_landau_relLog_lie_on_ball (hG : G.LieInput) (hGc : IsClosed G.m
   have hF₀ : AnalyticAt ℂ F 0 := hAn
   obtain ⟨r, hr, hF⟩ := Metric.mem_nhds_iff.mp hF₀.eventually_analyticAt
   refine ⟨r, hr, fun A hA hAlie => ?_⟩
-  let L := retainedLandauLie hG
+  let L := GaugeGroup.lieSubmodule hG
   letI : IsClosed (L : Set Mat) := GaugeGroup.isClosed_lie hGc
   let q : Mat →L[ℝ] (Mat ⧸ L) := L.mkQL
   let g (t : ℝ) := q (F ((t : ℂ) • A))
