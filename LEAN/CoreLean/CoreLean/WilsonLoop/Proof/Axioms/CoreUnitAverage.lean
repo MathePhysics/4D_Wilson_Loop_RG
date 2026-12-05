@@ -317,6 +317,12 @@ info: 'CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_32' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_32
 
+/--
+info: 'CoreLean.WilsonLoop.unitFixedRadius_le_unitRadius_div_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedRadius_le_unitRadius_div_two
+
 /-! ### `Core.UnitAverageEstimates` -/
 
 /--

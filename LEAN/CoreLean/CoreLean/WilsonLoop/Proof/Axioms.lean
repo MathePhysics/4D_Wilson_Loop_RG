@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
+import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
 
 /-!
 # Axioms used by the proof files
@@ -68,6 +69,9 @@ The guards are split by layer, each file grouping them by the module which decla
   lattice (`def:step-setting`, `def:unit-average`);
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
   (`lem:unit-average-bond`);
+* `Proof/Axioms/CoreFluctuation.lean`: the fluctuation field of a step: the setting of the
+  coordinates and the linearising transformation (`def:coordinate-setting`,
+  `prop:unit-linearising`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));

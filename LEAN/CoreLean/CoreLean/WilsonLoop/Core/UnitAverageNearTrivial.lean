@@ -122,6 +122,16 @@ theorem unitRadius_le_one (hL : 0 < L) : unitRadius r L ≤ 1 :=
     have : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
     linarith))
 
+/-- `a_7 ≤ r_0/2`. -/
+theorem unitFixedRadius_le_unitRadius_div_two (hr : 0 < r) (hL : 0 < L) :
+    unitFixedRadius r L ≤ unitRadius r L / 2 := by
+  have h0 := unitRadius_pos hr hL
+  have h1 := unitRadius_le_one (r := r) hL
+  have hL1 : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+  have hL6 : (1 : ℝ) ≤ (L : ℝ) ^ 6 := one_le_pow₀ hL1
+  rw [unitFixedRadius, div_le_iff₀ (by positivity)]
+  nlinarith [mul_le_mul_of_nonneg_left h1 h0.le]
+
 /-- `12 L³ C_ul a_7 = L⁻³` (`lem:unit-average-bond`), the contraction factor of the fixed point
 problem. -/
 theorem twelve_mul_unitConst_mul_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
