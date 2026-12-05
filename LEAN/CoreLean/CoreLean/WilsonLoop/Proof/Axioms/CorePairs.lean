@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.PairSpace
+import CoreLean.WilsonLoop.Core.PairSpaceBridge
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.Scales
 
@@ -614,6 +615,124 @@ info: 'CoreLean.WilsonLoop.PairOn.toConfig_ofConfig' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.toConfig_ofConfig
+
+/-! ### `Core.PairSpaceBridge` -/
+
+/--
+info: 'CoreLean.LatticePaths.ofs_zero_eq_proj' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.ofs_zero_eq_proj
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.cube' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.sites_cube' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.sites_cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.side_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.side_cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.isCube_cube' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.isCube_cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.IsCube.len_eq_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.IsCube.len_eq_side
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.IsCube.eq_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.IsCube.eq_cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.isCube_iff_eq_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.isCube_iff_eq_cube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.isUnionOfCubes_pow_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.isUnionOfCubes_pow_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.isClassCube_cube_iff_liftCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.isClassCube_cube_iff_liftCube
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.isClassCube_iff_liftCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.isClassCube_iff_liftCube
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isClassCube_cube_iff_liftCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isClassCube_cube_iff_liftCube
+
+/--
+info: 'CoreLean.WilsonLoop.regWide_iff_hasGaugeOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.regWide_iff_hasGaugeOn
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.eqOnBondsIn_toConfig_expMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.eqOnBondsIn_toConfig_expMul
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toConfig_eq_expMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toConfig_eq_expMul
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_layerOf_univ_min_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_layerOf_univ_min_sc
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.regA' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.regA
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty
 
 /-! ### `Core.RegularFields` -/
 

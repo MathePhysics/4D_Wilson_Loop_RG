@@ -51,12 +51,18 @@ Its pairs are those of the space `𝔘̃^c_j(X; α̃₀, α̃₁)` of Core `def:
 * The sequence of domains is a function `Ω : ℕ → Finset`, with the Core's convention `Ω₀ = 𝕋`
   supplied by the caller (`Label.Ω`); no property of the sequence is needed for the definitions.
 
-## Planned
+## Bridges
 
-The bridge to the regularity of the transports is the next unit (`wl/pair-space-bridge`): for
-`X = 𝕋` a representative of several scales gives `Transports.RegA`, the size of
-`Transports.DivSize` and `Blocks.DomSeq.RegWide`, and the cubes `CoverBox.IsClassCube`
-correspond to the lifted cubes `Blocks.DomSeq.LiftCube` of the classes.
+`Core/PairSpaceBridge.lean` connects these objects to upstream's: the cubes of the classes are
+upstream's lifted cubes (`CoverBox.isClassCube_iff_liftCube`,
+`DomainSeq.isClassCube_cube_iff_liftCube`), and for `X = 𝕋` a representative of several scales
+has the gauges on the lifted cubes of the classes of the indices `i ≤ j`
+(`IsLayerPairRep.hasGaugeOn_of_liftCube`) and, for `Ω_{j+1} = ∅`, satisfies `Transports.RegA`
+(`IsLayerPairRep.regA`).  Upstream's `Blocks.DomSeq.RegWide` (the
+wide class) is not asked of these pairs: the Core takes the regularity on the wide class from the
+base (`lem:base-setting`, `lem:plaquette-fields`).  Upstream's `Transports.DivSize` asks more than
+`def:regular-pairs`(v) (Hölder bounds over all the pairs of the torus); see the module docstring
+there.
 -/
 
 open Finset Matrix Complex

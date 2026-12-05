@@ -62,12 +62,13 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
   recorded debt (ledger #89).
 * The definitions are stated for every `j`; the Core's `j ∈ [k]` enters the lemmas which need it.
 
-## Planned
+## Bridges
 
-The bridges to the existing torus objects are the next unit (`wl/pair-space-bridge`): the boxes
-`CoverBox` with `IsUnionOfCubes` against `Blocks.Box` and the lifted cubes
-`Blocks.DomSeq.LiftCube` (through `DomainSeq.toDomSeq`), and `HasGaugeOn` against the gauge part
-of `Blocks.DomSeq.RegWide`.
+`Core/PairSpaceBridge.lean` connects these objects to upstream's encodings
+(`CoreLean/WideClassCover.lean`): `CoverBox.sites_cube` (`Blocks.Box`), `ofs_zero_eq_proj`
+(`Blocks.proj`), `CoverBox.isUnionOfCubes_pow_iff` (the congruence of the corners),
+`CoverBox.isClassCube_cube_iff_liftCube` (`Blocks.DomSeq.LiftCube`), `regWide_iff_hasGaugeOn`
+(`Blocks.DomSeq.RegWide`) and `PairOn.eqOnBondsIn_toConfig_expMul` (`expMul`).
 -/
 
 open Finset Matrix Complex
