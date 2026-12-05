@@ -72,7 +72,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreFluctuation.lean`: the fluctuation field of a step: the setting of the
   coordinates, the linearising transformation and the coordinates of the fluctuation
   (`def:coordinate-setting`, `prop:unit-linearising`, `def:haar-density`,
-  `thm:fluctuation-coordinates`);
+  `thm:fluctuation-coordinates`), and the gauge fixing in the blocks (`def:gauge-fixing`,
+  `lem:gauge-fixing`, `def:step-weights`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));

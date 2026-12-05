@@ -205,6 +205,42 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.gauge' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.gauge
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_eq_centreChild' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_eq_centreChild
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_centreChild' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_centreChild
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_eq_self_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_eq_self_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.card_children_cells_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.card_children_cells_succ
+
 /-! ### `Core.AxialMinimiser` -/
 
 /--

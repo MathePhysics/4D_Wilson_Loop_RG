@@ -1,17 +1,19 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+import CoreLean.WilsonLoop.Core.StepWeights
 
 /-!
 # Axiom guards: the fluctuation field of a step
 
 The results on the fluctuation field of a step of the Core (`sec:fluctuation-field`): the
 setting of the coordinates and the linearising transformation (`def:coordinate-setting`,
-`prop:unit-linearising`), and the coordinates of the fluctuation (`def:haar-density`,
-`thm:fluctuation-coordinates`).  The results resting on the parts of `lem:unit-average-bond` stated
-with a `sorry` in `Core/UnitAverageEstimates.lean` record `sorryAx`, and so do the statements of
-`def:haar-density` and `thm:fluctuation-coordinates`, stated with a `sorry`.  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+`prop:unit-linearising`), the coordinates of the fluctuation (`def:haar-density`,
+`thm:fluctuation-coordinates`), and the gauge fixing in the blocks (`def:gauge-fixing`,
+`lem:gauge-fixing`, the weights of `def:step-weights`).  The results resting on the parts of
+`lem:unit-average-bond` stated with a `sorry` in `Core/UnitAverageEstimates.lean` record `sorryAx`,
+and so do the statements of `def:haar-density` and `thm:fluctuation-coordinates`, stated with a
+`sorry`.  The guards are grouped by the module which declares the result; each fails the build if
+the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CoordinateSetting` -/
@@ -281,3 +283,64 @@ info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
 
+/-! ### `Core.StepWeights` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_offCentrePoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_offCentrePoints
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_offCentrePoints_iff_mem_refine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_offCentrePoints_iff_mem_refine
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_notMem_offCentrePoints' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_notMem_offCentrePoints
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.offCentrePoints_eq_biUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.offCentrePoints_eq_biUnion
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.card_offCentrePoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.card_offCentrePoints
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.extendOne_apply_coe' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.extendOne_apply_coe
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.extendOne_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.extendOne_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.transport_gauge_extendOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.transport_gauge_extendOne
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.integral_axialCutoff_mul_exp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.integral_axialCutoff_mul_exp

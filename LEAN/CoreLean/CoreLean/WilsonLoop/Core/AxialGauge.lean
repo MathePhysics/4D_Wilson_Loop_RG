@@ -18,7 +18,9 @@ gauge.  This file formalises these statements.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Scales.blockCentre`: the centre `x_{n+1}` of the block of order one of a
-  point `x_n` of `T^{(n)}`, as a point of `T^{(n)}`.
+  point `x_n` of `T^{(n)}`, as a point of `T^{(n)}`; it is `Scales.centreChild` of the block
+  (`Scales.blockCentre_eq_centreChild`), and a block has `L⁴` points
+  (`Scales.card_children_cells_succ`).
 * `CoreLean.WilsonLoop.TransportRule`: a transport rule (`def:transports`): for every order `n < k`,
   a transport `V_𝔱(y, x) ∈ G` of the gauge fields `V` of `T^{(n)}` from the centre `y` of the block
   of order one of `x` to `x`, covariant (`V^u_𝔱(y, x) = u(y) V_𝔱(y, x) u(x)⁻¹`), trivial at a
@@ -171,6 +173,56 @@ theorem blockCentre_cubeOf_centre {m n : ℕ} (hm : m + 1 ≤ S.k) (hn : n ≤ S
     S.blockCentre m hm ((S.cells m (by omega)).cubeOf ((S.cells n hn).centre c)) =
       (S.cells m (by omega)).cubeOf ((S.cells n hn).centre c) := by
   rw [blockCentre_cubeOf, centre_cubeOf_centre _ _ h]
+
+/-! ### The centres of the blocks of order one -/
+
+variable (S) in
+/-- The point of `T^{(n)}` at the centre of the block `B¹(y)` of order one of a point `y` of
+`T^{(n+1)}`. -/
+def centreChild (n : ℕ) (hn : n + 1 ≤ S.k) (y : (S.cells (n + 1) hn).Idx) : Site (S.cellNum n) :=
+  (S.cells n (by omega)).cubeOf ((S.cells (n + 1) hn).centre y)
+
+/-- The centre of the block of order one of a point is the centre of the block of its parent. -/
+theorem blockCentre_eq_centreChild {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    S.blockCentre n hn z =
+      S.centreChild n hn (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) :=
+  rfl
+
+/-- The centre of a block of order one lies in the block. -/
+@[simp]
+theorem parent_centreChild {n : ℕ} (hn : n + 1 ≤ S.k) (y : (S.cells (n + 1) hn).Idx) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (S.centreChild n hn y) = y := by
+  rw [centreChild, CubeGrid.parent_cubeOf (cells_side_dvd_cells _ _ (Nat.le_succ n)),
+    CubeGrid.cubeOf_centre]
+
+/-- The centre of the block of order one of a point lies in the same block. -/
+@[simp]
+theorem parent_blockCentre {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (S.blockCentre n hn z) =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z :=
+  parent_centreChild hn _
+
+/-- The centre of a block of order one is its own centre. -/
+@[simp]
+theorem blockCentre_blockCentre {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    S.blockCentre n hn (S.blockCentre n hn z) = S.blockCentre n hn z := by
+  rw [blockCentre_eq_centreChild hn (S.blockCentre n hn z), parent_blockCentre]
+  rfl
+
+/-- A point is the centre of its block of order one exactly when it is the centre of the block of
+its parent. -/
+theorem blockCentre_eq_self_iff {n : ℕ} (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
+    S.blockCentre n hn z = z ↔
+      S.centreChild n hn (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) = z :=
+  Iff.rfl
+
+/-- **A block of order one has `L⁴` points.** -/
+theorem card_children_cells_succ {n : ℕ} (hn : n + 1 ≤ S.k) (y : (S.cells (n + 1) hn).Idx) :
+    (CubeGrid.children (S.cells n (by omega)) (S.cells (n + 1) hn) y).card = S.L ^ 4 := by
+  have hL : S.L ^ (n + 1) / S.L ^ n = S.L := by
+    rw [pow_succ, Nat.mul_div_cancel_left _ (pow_pos S.L_pos n)]
+  rw [CubeGrid.card_children (cells_side_dvd_cells _ _ (Nat.le_succ n)), cells_side, cells_side,
+    hL]
 
 end Scales
 
