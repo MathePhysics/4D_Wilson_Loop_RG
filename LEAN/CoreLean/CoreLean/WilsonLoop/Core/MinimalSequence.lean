@@ -50,7 +50,10 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   from its complement.
 * `CoreLean.WilsonLoop.minimalSeq`: the minimal sequence of the order `n` of a set `X`
   (`def:minimal-sequence`), a `DomainSeq` with the block size `M_c` and the separation `27`.
-* `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`).
+* `CoreLean.WilsonLoop.DomainSeq.Support`: a support of a sequence of domains (`def:support`);
+  `CoreLean.WilsonLoop.DomainSeq.Support.univ`: the torus.
+* `CoreLean.WilsonLoop.minimalSeqSupport`: `X` as a support of its minimal sequences (the remark
+  after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks`: a set contains the blocks of the bonds of
   the layers with both ends in it (the remark after `def:support`).
 
@@ -67,6 +70,10 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   lies in `X`, at the distance `M₁` from its complement;
   `CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le`: `X` contains every fine site
   within the distance `M₁` of `Ω₁(X)` (upstream's collar for `M₁ ≥ 2L`, `Core/CubeCollar.lean`).
+* `CoreLean.WilsonLoop.CubeGrid.distGE_side_deep`,
+  `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion`: for a union `X` of cubes of a grid,
+  the deep cubes lie a side away from `Xᶜ`; so `Ω₁(X)` lies at the distance `M_c a₁` from `Xᶜ`
+  (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
   every support (the first sentence of the remark after `def:support`, l.7002).
@@ -597,6 +604,25 @@ theorem deep_mono {X Y : Finset (Site n)} (h : X ⊆ Y) (d : ℕ) : g.deep X d �
     exact mem_unionSites.2 (mem_deepCubes.2
       ⟨h1.trans h, h2.mono le_rfl (compl_subset_compl.2 h) Subset.rfl⟩)
 
+/-- **The deep cubes of a union of cubes lie a side away from its complement** (Core, the remark
+after `def:minimal-sequence`): for a union `X` of cubes of the grid and `d ≥ 1`, a cube in `X` at
+the distance `d` from `Xᶜ` has all the cubes which touch it in `X`, so that the deep cubes lie at
+the distance `s`, the side of the grid, from `Xᶜ`. -/
+theorem distGE_side_deep {X : Finset (Site n)} (hX : g.IsUnion X) {d : ℕ} (hd : 0 < d) :
+    DistGE g.side Xᶜ (g.deep X d) := by
+  intro x hx y hy
+  have hdist := (mem_deepCubes.1 (mem_unionSites.1 hy)).2
+  by_contra hlt
+  have htouch : Cubes.Touch (g.cubeOf x) (g.cubeOf y) := by
+    by_contra hn
+    refine hlt ?_
+    simpa using distGE_unionSites (r := 1) (X := {g.cubeOf x}) (Y := {g.cubeOf y})
+      (fun c hc c' hc' ↦ by rwa [mem_singleton.1 hc, mem_singleton.1 hc'])
+      x (mem_unionSites.2 (mem_singleton_self _)) y (mem_unionSites.2 (mem_singleton_self _))
+  obtain ⟨x', hx', y', hy', hxy⟩ := exists_dinf_le_one_of_touch htouch
+  have := hdist x' (hX.compl x hx hx') y' hy'
+  omega
+
 end CubeGrid
 
 /-! ### The minimal sequence of a set (`def:minimal-sequence`) -/
@@ -690,11 +716,17 @@ theorem minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (h1 :
   simp only [minimalSeq_Ω, minimalΩ, h1, ↓reduceIte, minimalΩAux,
     show eMc + 1 ≤ S.mT + S.k by omega, ↓reduceDIte]
 
+/-- For `n = 0`, the minimal sequence has the single domain `Ω₀ = X`, and `Ω₁ = ∅`. -/
+@[simp]
+theorem minimalSeq_zero_Ω_one {heMc : eMc ≤ S.mT} {hn : 0 ≤ S.k} :
+    (minimalSeq S eMc M₁ X heMc 0 hn).Ω 1 = ∅ := by
+  simp [minimalSeq_Ω, minimalΩ]
+
 /-- `Ω₁(X)` lies in `X`. -/
 theorem minimalSeq_Ω_one_subset {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} :
     (minimalSeq S eMc M₁ X heMc n hn).Ω 1 ⊆ X := by
   rcases Nat.eq_zero_or_pos n with rfl | h1
-  · simp [minimalSeq_Ω, minimalΩ]
+  · simp
   · rw [minimalSeq_Ω_one h1]
     exact CubeGrid.deep_subset _ _
 
@@ -704,8 +736,7 @@ compare `def:support`). -/
 theorem distGE_minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} :
     DistGE M₁ Xᶜ ((minimalSeq S eMc M₁ X heMc n hn).Ω 1) := by
   rcases Nat.eq_zero_or_pos n with rfl | h1
-  · simp only [minimalSeq_Ω, minimalΩ, zero_lt_one, not_le.2, ite_false]
-    exact fun _ _ _ hy ↦ absurd hy (notMem_empty _)
+  · simp
   · rw [minimalSeq_Ω_one h1]
     exact CubeGrid.distGE_deep _ _
 
@@ -759,6 +790,34 @@ theorem mem_of_dinf_le_one (hR₂ : 0 < R₂) {x y : Site S.size} (hy : y ∈ D.
   have : 1 ≤ R₂ * S.L ^ eM₁ := Nat.one_le_iff_ne_zero.2 (by positivity)
   nlinarith
 
+variable (D eM₁ heM₁ R₂) in
+/-- The torus is a support of every sequence of domains: the problem on the torus of
+`thm:minimiser` is the case `W = 𝕋` of the problem on a support (Core, the remark after
+`thm:support`). -/
+protected def univ : D.Support eM₁ heM₁ R₂ where
+  sites := univ
+  isUnion := CubeGrid.isUnion_univ
+  mem_of_dinf_le _ _ _ _ := mem_univ _
+
+@[simp]
+theorem univ_sites : (Support.univ D eM₁ heM₁ R₂).sites = univ :=
+  rfl
+
+/-- **Supports for larger numbers**: a support for `M₁' = L^{eM₁'} ≥ M₁` and `R₂' ≥ R₂` is a
+support for `M₁` and `R₂`, with the same sites: a union of cubes of `π^{M₁'}_0` is one of
+`π^{M₁}_0`, and the collar of the width `R₂' M₁' a₁` contains the one of the width `R₂ M₁ a₁`. -/
+def mono {eM₁' : ℕ} {heM₁' : eM₁' ≤ S.mT + S.k} {R₂' : ℕ} (W' : D.Support eM₁' heM₁' R₂')
+    (he : eM₁ ≤ eM₁') (hR : R₂ ≤ R₂') : D.Support eM₁ heM₁ R₂ where
+  sites := W'.sites
+  isUnion := W'.isUnion.of_dvd (Scales.grid_side_dvd _ _ he)
+  mem_of_dinf_le x y hy hxy := W'.mem_of_dinf_le x y hy (hxy.trans
+    (Nat.mul_le_mul_right _ (Nat.mul_le_mul hR (Nat.pow_le_pow_right S.L_pos he))))
+
+@[simp]
+theorem mono_sites {eM₁' : ℕ} {heM₁' : eM₁' ≤ S.mT + S.k} {R₂' : ℕ} (W' : D.Support eM₁' heM₁' R₂')
+    (he : eM₁ ≤ eM₁') (hR : R₂ ≤ R₂') : (W'.mono (heM₁ := heM₁) he hR).sites = W'.sites :=
+  rfl
+
 /-- `Ω₁` lies in a support. -/
 theorem Ω_one_subset : D.Ω 1 ⊆ W.sites := fun y hy ↦
   W.mem_of_dinf_le y y hy (by simp)
@@ -779,6 +838,56 @@ theorem containsLayerBlocks (hRM : 2 * S.L ≤ R * S.L ^ e) (hM : 2 ≤ R₂ * S
 end Support
 
 end DomainSeq
+
+/-! ### The support of a minimal sequence -/
+
+section MinimalSequenceSupport
+
+variable {S : Scales} {eMc M₁ : ℕ} {X : Finset (Site S.size)} {heMc : eMc ≤ S.mT} {n : ℕ}
+  {hn : n ≤ S.k}
+
+/-- **`Ω₁(X)` lies at the distance `M_c a₁` from the complement of `X`** (Core, the remark after
+`def:minimal-sequence`), if `X` is a union of cubes of `π^{M_c}_1` and `M₁ ≥ 1` (for `n = 0`,
+`Ω₁ = ∅` and the condition on `X` is void): a cube of
+`π^{M_c}_1` at a positive distance from `Xᶜ` has all the cubes of the grid which touch it in
+`X`. -/
+theorem distGE_minimalSeq_Ω_one_of_isUnion
+    {hg : eMc + 1 ≤ S.mT + S.k} (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁) :
+    DistGE (S.L ^ (eMc + 1)) Xᶜ ((minimalSeq S eMc M₁ X heMc n hn).Ω 1) := by
+  rcases Nat.eq_zero_or_pos n with rfl | h1
+  · simp
+  · rw [minimalSeq_Ω_one h1]
+    exact CubeGrid.distGE_side_deep (hX h1) hM₁
+
+/-- **`X` is a support of its minimal sequences** (Core, the remark after
+`def:minimal-sequence`): for a union `X` of cubes of `π^{M₁}_0` and of `π^{M_c}_1`, `M₁ ≥ 1`
+and `R₂ M₁ ≤ M_c` (the Core has `M_c ≥ L R₂ M₁`, `eq:layer-condition`), `X` contains every
+point within `R₂ M₁ a₁` of `Ω₁(X)`, which lies at the distance `M_c a₁` from `Xᶜ`. -/
+def minimalSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
+    (hX₀ : (S.grid eM₁ heM₁).IsUnion X) {hg : eMc + 1 ≤ S.mT + S.k}
+    (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁)
+    (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
+    (minimalSeq S eMc M₁ X heMc n hn).Support eM₁ heM₁ R₂ where
+  sites := X
+  isUnion := hX₀
+  mem_of_dinf_le x y hy hxy := by
+    by_contra hx
+    have h := distGE_minimalSeq_Ω_one_of_isUnion hX hM₁ x (mem_compl.2 hx) y hy
+    have h2 : R₂ * S.L ^ eM₁ * S.L ≤ S.L ^ (eMc + 1) := by
+      rw [pow_succ]
+      exact Nat.mul_le_mul_right _ hR₂
+    have := pow_pos S.L_pos (eMc + 1)
+    omega
+
+@[simp]
+theorem minimalSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ : ℕ}
+    (hX₀ : (S.grid eM₁ heM₁).IsUnion X) {hg : eMc + 1 ≤ S.mT + S.k}
+    (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁)
+    (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
+    (minimalSeqSupport (heMc := heMc) (hn := hn) hX₀ hX hM₁ hR₂).sites = X :=
+  rfl
+
+end MinimalSequenceSupport
 
 end WilsonLoop
 

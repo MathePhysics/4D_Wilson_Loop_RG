@@ -7,9 +7,10 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 This file defines, without any choice of a minimiser, the plaquette test `f_□(V_j)` of a cube
 `□` of the grid `𝗌_j` (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`, l.12780-12792), proves
 that it is a Borel function of the gauge field `V_j` on `T^{(j)}`, shows that it reads the
-minimisers only through a gauge invariant quantity (so that, under the hypothesis
+minimisers only through a gauge invariant quantity (so that, under
 `CoreLean.WilsonLoop.MinimalOrbit` carrying `thm:minimiser`(i), (ii) and the uniqueness of the
-minimal orbit, it is the Core's test: `Core/MinimalOrbit.lean`), and decomposes a measure on
+minimal orbit, it is the Core's test: `Core/MinimalOrbit.lean`, and at the Core's numbers
+`Core/Minimiser.lean`), and decomposes a measure on
 the gauge fields of `T^{(j)}` by these tests (`def:soft-test`, l.12794).  Here "the Core" is
 `Continuum Limit Drafts/BALABAN_CORE.tex`, and `l.N` are lines of that file.
 
@@ -64,9 +65,9 @@ in `Core/MinimalOrbit.lean`).
   choice).  The identification needs that the minimisers form one orbit of `𝒢_𝐁`; the Core states
   the orbit property for the *critical* configurations (`thm:minimiser`(ii)), and the property of
   the minimisers, called (i′) here, follows from the strict convexity in its proof (l.6883,
-  `lem:slice-convexity`, `lem:admissible-explicit`(iii)) but is not stated in the Core.  The
-  hypothesis `CoreLean.WilsonLoop.MinimalOrbit` (`Core/MinimalOrbit.lean`) carries (i), (i′) and
-  (ii).
+  `lem:slice-convexity`, `lem:admissible-explicit`(iii)) but is not stated in the Core.
+  `CoreLean.WilsonLoop.MinimalOrbit` (`Core/MinimalOrbit.lean`) carries (i), (i′) and (ii); it
+  holds at the numbers of `CoreLean.WilsonLoop.exists_isMinimalOrbit`.
 * **The axial gauge** (`def:axial-gauge`, l.4641) is not formalised; it is not needed, since the
   value at the axial minimiser is the value at every minimiser
   (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal` holds for every minimal `U`).

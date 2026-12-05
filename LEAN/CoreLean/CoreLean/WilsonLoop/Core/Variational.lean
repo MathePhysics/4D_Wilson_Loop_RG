@@ -178,8 +178,9 @@ def IsMinimal (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) (U : SupportField G
 
 /-- The statement of `thm:minimiser`(i) on `W` (Core, `thm:support`), for given numbers
 `a^v_0`, `a^v_1`, `B₃`: for data which are regular on `W` with a constant `ε₁ ≤ a^v_1` there is a
-field in `𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` which is minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`.  It is not proved
-here. -/
+field in `𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` which is minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`.  It holds at the
+Core's numbers on every support by `CoreLean.WilsonLoop.exists_isCriticalOrbit`
+(`CoreLean.WilsonLoop.CriticalOrbit.minimiserExists`). -/
 def MinimiserExists (hG : G.LieInput) (a₀v a₁v B₃ : ℝ) : Prop :=
   ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
     ∃ U ∈ regularFields D W hG (B₃ * ε₁), IsMinimal hr D W hG a₀v V U

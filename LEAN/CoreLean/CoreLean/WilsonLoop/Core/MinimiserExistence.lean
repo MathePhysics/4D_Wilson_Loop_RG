@@ -10,7 +10,8 @@ layers with both ends in `W`, which is continuous on the closed domain `layerAvg
 So `𝔘_W(α) ∩ 𝔙_W(V) ∩ 𝒪_W` is compact, for every sequence of domains and every set `W`, and the
 action attains its minimum on it.  This gives a minimal field (`def:minimal`(ii)) whenever the
 constraint set is nonempty and lies in `𝒪_W`; the nonemptiness for regular data is
-`thm:minimiser`(i) (`CoreLean.WilsonLoop.MinimiserExists`, not proved).
+`thm:minimiser`(i) (`CoreLean.WilsonLoop.MinimiserExists`, stated at the Core's numbers in
+`CoreLean.WilsonLoop.exists_isCriticalOrbit`).
 
 ## Main definitions
 

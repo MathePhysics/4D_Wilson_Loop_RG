@@ -434,6 +434,24 @@ info: 'CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.distGE_side_deep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.distGE_side_deep
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion
+
+/--
+info: 'CoreLean.WilsonLoop.minimalSeq_zero_Ω_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalSeq_zero_Ω_one
+
 /-! ### `Core.PlaquetteSites` -/
 
 /--
@@ -589,6 +607,18 @@ info: 'CoreLean.WilsonLoop.CubeGrid.IsUnion.centre_mem_iff' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.IsUnion.centre_mem_iff
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_empty_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_empty_right
 
 /-! ### `Core.StepRegions` -/
 

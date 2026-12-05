@@ -262,20 +262,24 @@ info: 'CoreLean.WilsonLoop.IsMinimal.isCritical_cubeSeq' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.IsMinimal.isCritical_cubeSeq
 
 /--
-info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.le_of_mul_pow_le_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges
+#print axioms CoreLean.WilsonLoop.le_of_mul_pow_le_pow
 
 /--
-info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges_cubeSeq' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_mem_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_mem_orbit
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_mem_orbit_cubeSeq' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges_cubeSeq
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_mem_orbit_cubeSeq
 
 /-! ### `Core.CubeProblem` -/
 
@@ -516,12 +520,46 @@ info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_of_isMinimal' depends on axio
 #print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_of_isMinimal
 
 /--
-info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_exists_detGauges' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.CriticalOrbit.minimiserExists' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_exists_detGauges
+#print axioms CoreLean.WilsonLoop.CriticalOrbit.minimiserExists
+
+/--
+info: 'CoreLean.WilsonLoop.CriticalOrbit.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CriticalOrbit.mono
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.mono
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_orbit_detGauges_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_orbit_detGauges_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_detGauges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_detGauges
+
+/--
+info: 'CoreLean.WilsonLoop.CriticalOrbit.isCritical_iff_mem_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CriticalOrbit.isCritical_iff_mem_orbit
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_mem_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.isCritical_iff_mem_orbit
 
 /-! ### `Core.MinimiserExistence` -/
 

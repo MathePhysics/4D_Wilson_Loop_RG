@@ -41,6 +41,8 @@ sites.
   of at least `r s` (Core, the proof of `lem:region-cascade`(v), l.12866: "two cubes of a grid
   of side `s` which do not touch have, in some coordinate, indices which differ by at least
   two, so that their points differ by at least `s` in that coordinate").
+* `CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch`: conversely, two touching cubes
+  contain sites at the distance at most `1`.
 -/
 
 open Finset
@@ -101,7 +103,12 @@ theorem DistGE.mem_of_dinf_le [NeZero n] {X : Finset (Site n)} (h : DistGE D X�
   exact h.notMem_of_dinf_le hy (fun h' ↦ disjoint_left.1 (h.disjoint hD) h' hy) hxy
     (mem_compl.2 hx)
 
+@[simp]
 theorem distGE_empty_left (D : ℕ) (B : Finset (Site n)) : DistGE D ∅ B := by
+  simp [DistGE]
+
+@[simp]
+theorem distGE_empty_right (D : ℕ) (A : Finset (Site n)) : DistGE D A ∅ := by
   simp [DistGE]
 
 theorem distGE_union_left : DistGE D (A ∪ A') B ↔ DistGE D A B ∧ DistGE D A' B := by
@@ -228,6 +235,37 @@ theorem distGE_unionSites {r : ℕ} {X Y : Finset g.Idx}
   rw [cd_sub_comm] at hxy
   rw [mul_comm] at hy'
   omega
+
+/-- **Touching cubes have neighbouring sites**: two cubes of a grid whose indices differ by at
+most one in each coordinate (`Cubes.Touch`, they have a point in common, Core,
+`def:localisation`(i)) contain sites at the `ℓ^∞`-distance at most `1`. -/
+theorem exists_dinf_le_one_of_touch {c c' : g.Idx} (h : Cubes.Touch c c') :
+    ∃ x ∈ g.sites c, ∃ y ∈ g.sites c', dinf x y ≤ 1 := by
+  set k := (g.side - 1) / 2 with hk
+  have hs : (g.side : ℤ) = 2 * k + 1 := by obtain ⟨a, ha⟩ := g.odd_side; omega
+  -- the index difference `t μ ∈ {-1, 0, 1}` in each coordinate
+  set t : Fin 4 → ℤ := fun μ ↦ (c' μ - c μ).valMinAbs
+  have ht μ : (t μ).natAbs ≤ 1 := Cubes.near_iff'.1 h μ
+  have hct μ : g.centre c' μ - g.centre c μ = ((g.side * t μ : ℤ) : ZMod n) := by
+    rw [centre, centre, ← blockCtr_sub g.side_mul_num,
+      blockCtr_eq_intCast g.side_mul_num (ZMod.coe_valMinAbs _)]
+  have hcd {a : ℤ} (ha : a.natAbs ≤ k) : cd (a : ZMod n) ≤ k := (cd_intCast_le a).trans ha
+  have hmem {x : Site n} {c₀ : g.Idx} (hx : ∀ μ, cd (x μ - g.centre c₀ μ) ≤ k) :
+      x ∈ g.sites c₀ :=
+    mem_sites.2 (funext fun μ ↦
+      (cd_sub_blockCtr_le_iff_eq g.side_mul_num g.odd_side (x μ) (c₀ μ)).1 (hx μ))
+  refine ⟨fun μ ↦ g.centre c μ + ((t μ * k : ℤ) : ZMod n), hmem fun μ ↦ ?_,
+    fun μ ↦ g.centre c μ + ((t μ * (k + 1) : ℤ) : ZMod n), hmem fun μ ↦ ?_,
+    dinf_le_iff.2 fun μ ↦ ?_⟩
+  · rw [add_sub_cancel_left]
+    exact hcd (by simpa [Int.natAbs_mul] using Nat.mul_le_mul_right k (ht μ))
+  · rw [show ∀ p q a : ZMod n, p + a - q = a - (q - p) by intros; ring, hct, ← Int.cast_sub]
+    exact hcd (by
+      rw [show t μ * (k + 1) - g.side * t μ = -(t μ * k) by rw [hs]; ring, Int.natAbs_neg]
+      simpa [Int.natAbs_mul] using Nat.mul_le_mul_right k (ht μ))
+  · rw [add_sub_add_left_eq_sub, ← Int.cast_sub,
+      show t μ * k - t μ * (k + 1) = -t μ by ring]
+    exact (cd_intCast_le _).trans (by rw [Int.natAbs_neg]; exact ht μ)
 
 end CubeGrid
 

@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
 import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
+import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 
 /-!
 # Axioms used by the proof files
@@ -15,7 +16,9 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 The statements which remain to be proved are
 `CoreLean.WilsonLoop.exists_flowData_stepCoefficients` and the two statements of Lie theory
 behind the representation constant `c_π`, `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`.  The results guarded in the files imported here
+`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and the two roots of the minimiser branch,
+`CoreLean.WilsonLoop.exists_isCriticalOrbit` and `CoreLean.WilsonLoop.exists_isMinimalOrbit`
+(Core, `thm:minimiser` with `thm:support`).  The results guarded in the files imported here
 are proved from the three standard axioms of Lean and Mathlib, except those which rest on these
 statements (`CoreLean.WilsonLoop.exists_rgConstruction`, and the bounds in terms of `c_π`), whose
 guards record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
@@ -29,6 +32,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/Loops.lean`: the geometry of loops (`Proof/`, [WL] §2–§3);
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
 * `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;
+* `Proof/Axioms/CoreMinimiser.lean`: the minimal orbit of the Core (`thm:minimiser`,
+  `thm:support`), whose two roots are stated with a `sorry`;
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;
 * `Proof/Axioms/CoreProblems.lean`: bridges to upstream's variational problems;
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
