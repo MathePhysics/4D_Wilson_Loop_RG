@@ -84,6 +84,7 @@ import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
+import CoreLean.WilsonLoop.Core.CubeCollar
 
 /-!
 # Axioms used by the proof files
@@ -3826,3 +3827,91 @@ info: 'CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.DistGE.notMem_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DistGE.notMem_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le_sq
+
+/--
+info: 'CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.supportCollar_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.supportCollar_of_distGE
+
+/--
+info: 'CoreLean.WilsonLoop.minimalSeq_supportCollar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.minimalSeq_supportCollar
+
+/--
+info: 'CoreLean.WilsonLoop.cubeSeq_supportCollar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeSeq_supportCollar
+
+/--
+info: 'CoreLean.WilsonLoop.isCritical_cubeSeq_iff_supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isCritical_cubeSeq_iff_supported
+
+/--
+info: 'CoreLean.WilsonLoop.IsMinimal.isCritical_cubeSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsMinimal.isCritical_cubeSeq
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges
+
+/--
+info: 'CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges_cubeSeq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges_cubeSeq
+
+/--
+info: 'CoreLean.WilsonLoop.DistGE.mem_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DistGE.mem_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsSupportedCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsSupportedCritical
+
+/--
+info: 'CoreLean.WilsonLoop.isSupportedCritical_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isSupportedCritical_iff

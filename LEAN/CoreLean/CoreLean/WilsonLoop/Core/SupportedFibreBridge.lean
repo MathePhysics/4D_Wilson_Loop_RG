@@ -21,6 +21,8 @@ a support are stated.  This file identifies the two, completing the bridge of
 * `CoreLean.WilsonLoop.DomainSeq.supportCollar_iff`: upstream's collar `SupportCollar` of the
   transported support is the condition that `W` contains the fine sites within the
   `ℓ^∞`-distance `2L a₀ = 2 a₁` of `Ω₁`.
+* `CoreLean.WilsonLoop.DomainSeq.supportCollar_of_distGE`: a set whose complement has the
+  `ℓ^∞`-distance `d ≥ 2L` from `Ω₁` has upstream's collar.
 * `CoreLean.WilsonLoop.DomainSeq.Support.supportCollar`: a support of `def:support` with
   `R₂ M₁ ≥ 2` satisfies upstream's `SupportCollar`.
 * `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_supportCollar`: a set with upstream's
@@ -31,6 +33,8 @@ a support are stated.  This file identifies the two, completing the bridge of
   supported constraint set.
 * `CoreLean.WilsonLoop.supportedMinimalField_toSupported_iff`: our minimal fields on `W` are
   upstream's `SupportedMinimalField`.
+* `CoreLean.WilsonLoop.IsSupportedCritical`: the critical configurations of upstream's supported
+  problem, pulled back to our fields on `W`.
 * `CoreLean.RetainedVariational.SupportedRegularField.supportedChartPlaquettes`: upstream's
   regular supported fields satisfy the plaquette bounds of its supported constraint chart.
 
@@ -103,6 +107,15 @@ theorem supportCollar_iff :
   · obtain ⟨y, hy, hzy⟩ := mem_toTorus.1 (D.mem_toSeqDom_Ω.1 hz)
     rw [h2, ef_eq_emb] at hxz
     exact Site.mem_image_cast.2 (hW _ y hy (dinf_le_of_dist_le hzy hxz))
+
+/-- **A set whose complement is far from `Ω₁` has upstream's collar**: if the closed unions of
+cells of `Wᶜ` and of `Ω₁` have the `ℓ^∞`-distance `d ≥ 2L` (in units of `a₀`), then `W`
+contains every fine site within the distance `2 a₁` of `Ω₁`, which is upstream's
+`SupportCollar` of the transported set (`supportCollar_iff`). -/
+theorem supportCollar_of_distGE {d : ℕ} (hd : 2 * S.L ≤ d) (hW : DistGE d Wᶜ (D.Ω 1)) :
+    SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))) :=
+  supportCollar_iff.2 fun _ _ hy hxy ↦
+    hW.mem_of_dinf_le (lt_of_lt_of_le (by have := S.L_pos; omega) hd) hy (hxy.trans hd)
 
 /-- **A support of `def:support` has upstream's collar**, if `R₂ M₁ ≥ 2` (the Core has
 `M₁ ≥ L²`). -/
@@ -261,6 +274,45 @@ theorem supportedMinimalField_toSupported_iff (hRM : 2 * S.L ≤ R * S.L ^ e)
     simpa only [SupportField.supportAction_toSupported] using h U₁ hU₁
 
 end Fibre
+
+/-! ### Critical configurations of upstream's supported problem -/
+
+section Critical
+
+variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+  {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+
+variable (D W) in
+/-- The supported configuration of a field `U` on `W` is a *critical configuration of upstream's
+supported problem* (Core, `def:minimal`(i), `def:support`(iii)): it lies in upstream's
+`SupportedDataFibre` with the data `V.toLayer`, is a `SupportedRegularField` with the constant
+`ε₀`, and is a `SupportedCriticalField`.  Modelled on upstream's `SupportedMinimalField`.  On a
+set with upstream's collar, for `2L ≤ RM` and `0 ≤ ε₀ ≤ c₂`, this is our `IsCritical`
+(`CoreLean.WilsonLoop.isCritical_iff_supported`). -/
+def IsSupportedCritical (hG : G.LieInput) (ε₀ : ℝ) (V : Data G S) (U : SupportField G W) :
+    Prop :=
+  U.toSupported D.toSeqDom D.size_eq_N0 ∈
+      SupportedDataFibre D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+        (V.toLayer D) ∧
+    SupportedRegularField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+      (U.toSupported D.toSeqDom D.size_eq_N0) ε₀ ∧
+    SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+      (U.toSupported D.toSeqDom D.size_eq_N0)
+
+/-- Unfolding `IsSupportedCritical`. -/
+theorem isSupportedCritical_iff {hG : G.LieInput} {ε₀ : ℝ} {V : Data G S}
+    {U : SupportField G W} :
+    IsSupportedCritical D W hG ε₀ V U ↔
+      U.toSupported D.toSeqDom D.size_eq_N0 ∈
+          SupportedDataFibre D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+            (V.toLayer D) ∧
+        SupportedRegularField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+          (U.toSupported D.toSeqDom D.size_eq_N0) ε₀ ∧
+        SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
+          (U.toSupported D.toSeqDom D.size_eq_N0) :=
+  Iff.rfl
+
+end Critical
 
 end WilsonLoop
 

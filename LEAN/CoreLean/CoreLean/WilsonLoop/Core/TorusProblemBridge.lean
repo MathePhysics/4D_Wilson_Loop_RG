@@ -99,9 +99,9 @@ theorem DomainSeq.image_cast_univ :
 /-- The torus has upstream's collar. -/
 theorem DomainSeq.supportCollar_univ :
     SupportCollar D.toSeqDom
-      (Site.cast D.size_eq_N0 '' ((Finset.univ : Finset (Site S.size)) : Set (Site S.size))) := by
-  rw [DomainSeq.image_cast_univ]
-  exact fun _ _ _ _ ↦ mem_univ _
+      (Site.cast D.size_eq_N0 '' ((Finset.univ : Finset (Site S.size)) : Set (Site S.size))) :=
+  DomainSeq.supportCollar_of_distGE le_rfl
+    (by rw [Finset.compl_univ]; exact distGE_empty_left _ _)
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : G.IsLogRadius r)
 

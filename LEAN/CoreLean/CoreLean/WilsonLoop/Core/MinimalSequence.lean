@@ -56,7 +56,9 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`: if `2L ≤ RM`, the blocks of a bond of
   the layer `Γ_i` lie in `Ω_{i-1}` (the proof of `prop:sf-vector`).
 * `CoreLean.WilsonLoop.minimalSeq_Ω_one`, `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one`: `Ω₁(X)`
-  lies in `X`, at the distance `M₁` from its complement.
+  lies in `X`, at the distance `M₁` from its complement;
+  `CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le`: `X` contains every fine site
+  within the distance `M₁` of `Ω₁(X)` (upstream's collar for `M₁ ≥ 2L`, `Core/CubeCollar.lean`).
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
   every support (the first sentence of the remark after `def:support`, l.7002).
@@ -72,6 +74,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   per side.
 * `CoreLean.WilsonLoop.Scales.two_mul_L_add_two_le`: the lattices `T^{(i)}`, `i ≤ k`, have at
   least two points per side.
+* `CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow`, `CoreLean.WilsonLoop.Scales.two_mul_L_le_sq`:
+  `aL ≤ RL^e` for `a ≤ R`, `e ≥ 1` (the conditions `2L ≤ RM`, `4L ≤ RM`), and `2L ≤ L²`.
 
 ## Implementation notes
 
@@ -213,6 +217,17 @@ theorem two_mul_L_add_two_le {i : ℕ} (hi : i ≤ S.k) :
     Nat.le_self_pow (by have := S.one_le_mT; omega) _
   have h3 := S.three_le_L
   unfold Scales.cellNum
+  nlinarith
+
+/-- `a L ≤ R L^e` for `a ≤ R` and `e ≥ 1`: the conditions `2L ≤ RM` and `4L ≤ RM` on a sequence
+of domains with the block size `M = L^e`.  The block sizes of the Core are powers `L^e` with
+`e ≥ 1`; for the minimal sequences `M_c ≥ L R₂ M₁ ≥ L` (`eq:layer-condition`). -/
+theorem mul_L_le_mul_pow {a R e : ℕ} (haR : a ≤ R) (he : 0 < e) : a * S.L ≤ R * S.L ^ e :=
+  Nat.mul_le_mul haR (Nat.le_self_pow he.ne' _)
+
+/-- `2L ≤ L²`: the Core's condition `M₁ ≥ L²` (`def:support`) gives `M₁ ≥ 2L`. -/
+theorem two_mul_L_le_sq : 2 * S.L ≤ S.L ^ 2 := by
+  have := S.three_le_L
   nlinarith
 
 end Scales
@@ -513,6 +528,17 @@ theorem distGE_minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k
     exact fun _ _ _ hy ↦ absurd hy (notMem_empty _)
   · rw [minimalSeq_Ω_one h1]
     exact CubeGrid.distGE_deep _ _
+
+/-- `X` contains every fine site within the `ℓ^∞`-distance `M₁ a₀` of `Ω₁(X)`
+(`def:minimal-sequence`; compare `def:support`: a support "contains every point at an
+`ℓ^∞`-distance of at most `M₁ a₀` from `Ω₁`").  For `M₁ ≥ 2L` this is upstream's collar
+(`CoreLean.WilsonLoop.minimalSeq_supportCollar`). -/
+theorem mem_of_mem_minimalSeq_Ω_one_of_dinf_le {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k}
+    {x y : Site S.size} (hy : y ∈ (minimalSeq S eMc M₁ X heMc n hn).Ω 1)
+    (hxy : Blocks.dinf x y ≤ M₁) : x ∈ X := by
+  by_contra hx
+  exact distGE_minimalSeq_Ω_one.notMem_of_dinf_le hy
+    (fun h ↦ mem_compl.1 h (minimalSeq_Ω_one_subset hy)) hxy (mem_compl.2 hx)
 
 end MinimalSequence
 

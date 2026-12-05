@@ -124,19 +124,13 @@ theorem IsCritical.supportedCriticalField (h : IsCritical hr D W hG ε₀ V U) :
 set** (Core, `def:minimal`(i), `def:support`(iii)): for `0 ≤ ε₀ ≤ c₂`, a set `W` with upstream's
 collar and a sequence with `2L ≤ RM`, `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` if and only if its
 supported configuration lies in `SupportedDataFibre` with the data `V.toLayer`, is a
-`SupportedRegularField` and is a `SupportedCriticalField`. -/
+`SupportedRegularField` and is a `SupportedCriticalField` (`IsSupportedCritical`). -/
 theorem isCritical_iff_supported (hRM : 2 * S.L ≤ R * S.L ^ e)
     (hW : SupportCollar D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size))))
     [NeZero N] (hε : 0 ≤ ε₀) (hc : ε₀ ≤ regAvgSmallConst G r S.L) :
-    IsCritical hr D W hG ε₀ V U ↔
-      U.toSupported D.toSeqDom D.size_eq_N0 ∈
-          SupportedDataFibre D.toSeqDom (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
-            (V.toLayer D) ∧
-        SupportedRegularField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
-          (U.toSupported D.toSeqDom D.size_eq_N0) ε₀ ∧
-        SupportedCriticalField D.toSeqDom hG (Site.cast D.size_eq_N0 '' (W : Set (Site S.size)))
-          (U.toSupported D.toSeqDom D.size_eq_N0) := by
-  rw [isCritical_iff, ← toSupported_mem_supported_iff hr hRM hW hG hε hc, and_assoc]
+    IsCritical hr D W hG ε₀ V U ↔ IsSupportedCritical D W hG ε₀ V U := by
+  rw [isCritical_iff, isSupportedCritical_iff, ← toSupported_mem_supported_iff hr hRM hW hG hε hc,
+    and_assoc]
 
 end Critical
 

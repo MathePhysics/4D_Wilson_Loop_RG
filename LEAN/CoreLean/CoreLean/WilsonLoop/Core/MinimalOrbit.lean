@@ -41,6 +41,12 @@ file states with the critical fields of `def:minimal`(i) (`CoreLean.WilsonLoop.I
 * **`𝒢_𝐁`** is the set of the gauge transformations of the fine sites equal to `1` at the points
   of the determining set `𝐁 = ⨆_j Γ_j`, a point `y ∈ T^{(j)}` being the centre of its block
   (the convention of `CoreLean.WilsonLoop.DomainSeq.layerBonds`).
+* **The critical fields of a cube.**  On the problem of a cube `IsCritical` is the Core's notion
+  of `def:support`(iii): `□^{∼4}` has upstream's collar for its minimal sequence when `M₁ ≥ 2L`
+  (`CoreLean.WilsonLoop.cubeSeq_supportCollar`), and `(ii)` of `MinimalOrbit` there is restated
+  with upstream's supported critical fields in
+  `CoreLean.WilsonLoop.MinimalOrbit.supported_iff_exists_detGauges_cubeSeq`
+  (`Core/CubeCollar.lean`).
 * **The constants.**  `MinimalOrbit` is stated for given numbers `a^v_0`, `a^v_1`, `B₃` and a
   given sequence and support; the Core's theorem chooses them (depending on `L` and `G` only) and
   then holds for every sequence with `R ≥ R₂`.

@@ -81,6 +81,26 @@ theorem DistGE.disjoint [NeZero n] (h : DistGE D A B) (hD : 0 < D) : Disjoint A 
     simp only [dinf_self, zero_tsub, Nat.le_zero] at this
     omega
 
+/-- If `A` and `B` have the distance `D`, a site within the `ℓ^∞`-distance `D` of a site of `B`
+outside `A` lies outside `A`: the cells of two distinct sites at the distance `d ≤ D` have the
+distance `d - 1 < D`.  In particular a set `X ⊇ B` with `DistGE D Xᶜ B` contains every site
+within the distance `D` of `B`. -/
+theorem DistGE.notMem_of_dinf_le [NeZero n] (h : DistGE D A B) {x y : Site n} (hy : y ∈ B)
+    (hyA : y ∉ A) (hxy : dinf x y ≤ D) : x ∉ A := fun hx ↦ by
+  rcases eq_or_ne x y with rfl | hne
+  · exact hyA hx
+  · have h1 := h x hx y hy
+    have h2 := dinf_pos.2 hne
+    omega
+
+/-- **A set far from `B` contains a neighbourhood of `B`**: if the complement of `X` has the
+distance `D > 0` from `B`, then `X` contains every site within the `ℓ^∞`-distance `D` of `B`. -/
+theorem DistGE.mem_of_dinf_le [NeZero n] {X : Finset (Site n)} (h : DistGE D Xᶜ B) (hD : 0 < D)
+    {x y : Site n} (hy : y ∈ B) (hxy : dinf x y ≤ D) : x ∈ X := by
+  by_contra hx
+  exact h.notMem_of_dinf_le hy (fun h' ↦ disjoint_left.1 (h.disjoint hD) h' hy) hxy
+    (mem_compl.2 hx)
+
 theorem distGE_empty_left (D : ℕ) (B : Finset (Site n)) : DistGE D ∅ B := by
   simp [DistGE]
 
