@@ -188,7 +188,7 @@ private theorem supportSetting_supported_regular (hG : G.LieInput) (W : Set Fine
       obtain ⟨ν, hν⟩ := exists_ne μ
       exact (h.2 j hj).2 μ x ⟨(hs ν hν).1.1, hx.1⟩ ⟨(hs ν hν).1.2.2.1, hx.2⟩ hs
 
-private theorem supportSetting_restricted_data (W : Set Fine) (hW : SupportCollar S W)
+theorem supportSetting_restricted_data (W : Set Fine) (hW : SupportCollar S W)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (U : Cfg)
     (c : LBond S) (hc : c ∈ retainedLayerBonds S (S.ef '' W)) :
     layerData S (supportedConfigValue S W (restrictSupport S W U)) c = layerData S U c := by

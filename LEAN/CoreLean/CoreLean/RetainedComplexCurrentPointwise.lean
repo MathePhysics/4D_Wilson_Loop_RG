@@ -1,10 +1,11 @@
+import CoreLean.RetainedSupportedComplexCurrent
 import CoreLean.RetainedComplexCurrentTestDataComparison
 
 /-! Pointwise recovery of the weighted current bound from its physical probes. -/
 
 namespace CoreLean.RetainedVariational
 
-open Lattices SeqDom SequenceAverages SequenceIndex LatticePaths
+open Lattices SeqDom SequenceAverages SequenceIndex LatticePaths SequenceOperators
   BlockFormDirichlet LayerBump ConcretePairing PairConcrete WalkLocal SmallFieldBlocks SFBounds
 open scoped Matrix.Norms.L2Operator
 
@@ -139,6 +140,120 @@ theorem complexCurrent_weighted_pointwise
     dsimp only [Cpair, p]
     ring
   have h := complexCurrent_probe_recovery S hw.1 (J' - J) i x hPair₀ hPair
+  exact h.trans_eq (by dsimp [Cpair]; ring)
+
+/-- Recover the weighted bound using only probes and transported tests supported on the Dirichlet domain. -/
+theorem complexCurrent_weighted_pointwise_on_domain
+    (hG : G.LieInput) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (hΩ : S.IsWide ΩD)
+    (U : Cfg) (hU : LatticeKappa.IsGField G U)
+    (A A' : Form) {δ C Cq B : ℝ}
+    (hδ : 0 ≤ δ) (hC : 0 ≤ C) (hCq : 0 ≤ Cq) (hB : 0 ≤ B)
+    {w : Bp S → ℝ} (hw : RetainedAverageWeight S δ w) :
+    let V := AverageHolo.moveC U (aC S • A)
+    let V' := AverageHolo.moveC U (aC S • A')
+    let T := retainedComplexTestInverse S U A
+    let T' := retainedComplexTestInverse S U A'
+    let K := retainedAverageWeightLoss S δ
+    let M := landauFieldNorm U w (A' - A)
+    (∀ ξ, Q[V] (complexCurrentTestField S U (T ξ)) = ξ) →
+    (∀ ξ, Q[V'] (complexCurrentTestField S U (T' ξ)) = ξ) →
+    (∀ ν, T (Q[V] (complexCurrentTestField S U ν)) = ν) →
+    (∀ ν, T' (Q[V'] (complexCurrentTestField S U ν)) = ν) →
+    (∀ u : Bp S → ℝ, RetainedAverageWeight S δ u → ∀ ξ,
+      complexCurrentWeightedDataNorm S u (T ξ) ≤ C * complexCurrentWeightedDataNorm S u ξ) →
+    (∀ u : Bp S → ℝ, RetainedAverageWeight S δ u → ∀ ξ,
+      complexCurrentWeightedDataNorm S u (T' ξ) ≤ C * complexCurrentWeightedDataNorm S u ξ) →
+    (∀ (b : LBond S) (B₀ : Form), ‖Q[V] B₀ b‖ ≤ 3 * (((S.L : ℝ)^b.scale)^4)⁻¹ *
+      ∑ e ∈ layerAverageSupport S b, ‖B₀ e.2 e.1‖) →
+    (∀ (b : LBond S) (B₀ : Form), w (layerInitialCenter b) * ‖Q[V'] B₀ b - Q[V] B₀ b‖ ≤
+      (Cq * M) * (((S.L : ℝ)^b.scale)^4)⁻¹ * ∑ e ∈ layerAverageSupport S b, ‖B₀ e.2 e.1‖) →
+    (∀ B : Form, (∀ i x, B i x ∈ G.lieC) → ∀ c, Q[V] B c ∈ G.lieC) →
+    (∀ B : Form, (∀ i x, B i x ∈ G.lieC) → ∀ c, Q[V'] B c ∈ G.lieC) →
+    (∀ ν, RetainedDirichletLayerSupport ΩD ν → ‖complexCurrent_test_pair S hG U V' ν‖ ≤ 128000 * currentDataNorm ν ∧
+      ‖complexCurrent_test_pair S hG U V' ν - complexCurrent_test_pair S hG U V ν‖ ≤
+      12800000 * B * M * complexCurrentWeightedDataNorm S (fun y => (w y)⁻¹) ν) →
+    landauValueNorm w (-3) (piF1 hG (S.ef ⁻¹' ΩD) (retainedComplexCurrent S hG U T' A' - retainedComplexCurrent S hG U T A)) ≤
+      ((N : ℝ) * (128000 * C * (24 * K + 24 * 1280 * K^2 * (C * (72 * K))) * Cq +
+        12800000 * B * (C * (72 * K)))) * M := by
+  intro V V' T T' K M hRight hRight' hLeft hLeft' hInv hInv' hRow hDiff hQ hQ' hFlux
+  let J := retainedComplexCurrent S hG U T A
+  let J' := retainedComplexCurrent S hG U T' A'
+  let Cpair := 128000 * C * (24 * K + 24 * 1280 * K^2 * (C * (72 * K))) * Cq +
+    12800000 * B * (C * (72 * K))
+  have hK : 0 ≤ K := by dsimp [K, retainedAverageWeightLoss]; positivity
+  have hM : 0 ≤ M := landauFieldNorm_nonneg _ _ (fun y => (hw.1 y).le) _
+  have hPair₀ : 0 ≤ Cpair * M := by dsimp [Cpair]; positivity
+  apply landauValueNorm_le
+  intro i x
+  let P := piF1 hG (S.ef ⁻¹' ΩD)
+  let X := (P (J' - J)) i x
+  by_cases hx : x ∉ bondsOf (S.ef ⁻¹' ΩD) i
+  · have hz : X = 0 := by
+      change (bondsOf (S.ef ⁻¹' ΩD) i).indicator (fun y => piProj hG ((J'-J) i y)) x = 0
+      rw [Set.indicator_of_notMem hx]
+    change _ * ‖X‖ ≤ _
+    rw [hz,norm_zero,mul_zero]
+    have hPos : 0 ≤ Cpair := by dsimp only [Cpair]; positivity
+    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg N) hPos) hM
+  have hx0 : x ∈ bondsOf (S.ef ⁻¹' ΩD) i := not_not.mp hx
+  let Z := X.conjTranspose
+  let B₀ := sgl S i x Z
+  let ν := T (Q[V] B₀)
+  let ν' := T' (Q[V'] B₀)
+  have hZ : Z ∈ G.lieC := GaugeGroup.conjTranspose_mem_lieC
+    (QLieC.piF1_mem hG (S.ef ⁻¹' ΩD) (J'-J) i x)
+  have hB₀ (j : Fin 4) (y : Fine) : B₀ j y ∈ G.lieC := by
+    have hZero : (0 : Mat) ∈ G.lieC := (G.lieCSubmodule hG).zero_mem
+    by_cases hj : j = i <;> by_cases hy : y = x <;>
+      simp [B₀, sgl, hj, hy, hZ, hZero]
+  have hBsup : P B₀ = B₀ := by
+    funext j y
+    change (bondsOf (S.ef ⁻¹' ΩD) j).indicator (fun z => piProj hG (B₀ j z)) y = B₀ j y
+    by_cases hy : y ∈ bondsOf (S.ef ⁻¹' ΩD) j
+    · rw [Set.indicator_of_mem hy,RelativeAverage.piProj_self hG (hB₀ j y)]
+    · rw [Set.indicator_of_notMem hy]
+      by_cases hj : j = i
+      · subst j
+        have hne : y ≠ x := fun h => hy (h ▸ hx0)
+        simp [B₀,sgl,hne]
+      · simp [B₀,sgl,hj]
+  have hRM₂ : 2*S.L ≤ S.R*S.L^S.mM := (Nat.mul_le_mul_right S.L (by decide : 2 ≤ 4)).trans hRM
+  have hνsup : RetainedDirichletLayerSupport ΩD ν :=
+    (retained_complex_test_inverse_supported hG ΩD hΩ hRM₂ U V hU T hLeft hQ _ 
+      (retained_complex_average_supported hG ΩD hΩ hRM₂ V B₀ hBsup) (hQ B₀ hB₀)).1
+  have hν'sup : RetainedDirichletLayerSupport ΩD ν' :=
+    (retained_complex_test_inverse_supported hG ΩD hΩ hRM₂ U V' hU T' hLeft' hQ' _
+      (retained_complex_average_supported hG ΩD hΩ hRM₂ V' B₀ hBsup) (hQ' B₀ hB₀)).1
+  have hνdiff : RetainedDirichletLayerSupport ΩD (ν'-ν) := by
+    intro c hc
+    change ν' c-ν c = 0
+    rw [hν'sup c hc,hνsup c hc,sub_zero]
+  have hP₀ : pairForm1 (aC S) B₀ J = complexCurrent_test_pair S hG U V ν := by
+    unfold J complexCurrent_test_pair
+    rw [pairForm1_symm _ B₀, retainedComplexCurrent_pair S hG U T A B₀ hB₀, pairForm1_symm]
+  have hP₁ : pairForm1 (aC S) B₀ J' = complexCurrent_test_pair S hG U V' ν' := by
+    unfold J' complexCurrent_test_pair
+    rw [pairForm1_symm _ B₀, retainedComplexCurrent_pair S hG U T' A' B₀ hB₀, pairForm1_symm]
+  let f := complexCurrent_test_pair S hG U V
+  let f' := complexCurrent_test_pair S hG U V'
+  have hfsub : f' (ν' - ν) = f' ν' - f' ν := by
+    simp only [f', complexCurrent_test_pair, map_sub, LinearMap.sub_apply]
+  have hP : pairForm1 (aC S) B₀ (J' - J) = f' (ν' - ν) + (f' ν - f ν) := by
+    rw [map_sub, hP₀, hP₁, hfsub]
+    change f' ν' - f ν = _
+    abel
+  obtain ⟨hν, hνd⟩ := complexCurrent_test_data_comparison S hRM U V V' hU
+    hδ hC (mul_nonneg hCq hM) hw T T' hRight hRight' hLeft' hInv hInv' hRow hDiff i x Z
+  let p := a0 S ^ 4 * retainedAverageFineWeight S (fun y => (w y)⁻¹) 3 x * ‖Z‖
+  have hPair : ‖pairForm1 (aC S) B₀ (P (J' - J))‖ ≤ (Cpair * M) * p := by
+    rw [← CriticalSequence.piF1_symm hG (S.ef ⁻¹' ΩD),hBsup,hP]
+    refine (norm_add_le _ _).trans ((add_le_add (hFlux (ν' - ν) hνdiff).1 (hFlux ν hνsup).2).trans ?_)
+    refine (add_le_add (mul_le_mul_of_nonneg_left hνd (by norm_num))
+      (mul_le_mul_of_nonneg_left hν (by positivity))).trans_eq ?_
+    dsimp only [Cpair, p]
+    ring
+  have h := complexCurrent_probe_recovery S hw.1 (P (J' - J)) i x hPair₀ hPair
   exact h.trans_eq (by dsimp [Cpair]; ring)
 
 end

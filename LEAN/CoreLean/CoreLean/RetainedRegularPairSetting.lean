@@ -382,16 +382,32 @@ theorem retained_pair_small_cube_gauges {G : GaugeGroup N} (hG : G.LieInput)
 
 set_option maxRecDepth 6000 in
 -- Use the original wide-class constant to form the physical plaquette bound.
-/-- The regularity of the wide class implies (S1)–(S5), and the real
-divergence bounds imply (S6) with the stated factor (4L^3). -/
-theorem retained_regular_pair_setting {G : GaugeGroup N} (hG : G.LieInput)
+/-- The regularity of the wide class gives (S1)–(S5). The supplied
+divergence sources give (S6) with the factor `4 * L^3`. -/
+theorem retained_regular_pair_setting_with_source {G : GaugeGroup N} (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     (P : RetainedPropagatorCorollaryParameters S.L) (cPair cAvg c₆ cS θ ϱ : ℝ)
     (hcAvg : 0 < cAvg) :
-    RetainedRegularSettingTheorem G P cPair cAvg c₆ cS θ ϱ := by
+    ∀ (ΩD : Set Torus) (U : Cfg), RetainedPairSettingGeometry G ΩD U P θ ϱ →
+      LatticeKappa.IsGField G U →
+    ∀ α₀ : ℝ, 0 ≤ α₀ → S.toDomSeq.RegWide G S.mM U α₀ (dirichletRegularSites S ΩD) →
+    ∀ (X : Forms) (α₁ : ℝ), 0 ≤ α₁ →
+      (∀ μ x, x ∈ nearD S (S.ef ⁻¹' ΩD) → X μ x ∈ G.lieC) →
+      RegCovFieldOn S (nearD S (S.ef ⁻¹' ΩD)) U X α₁ →
+      30 * (N : ℝ) * (S.L : ℝ)^3 * (S.L : ℝ)^S.mM * α₀ + α₁ ≤
+        retainedRegularSettingCutoff P N cPair cAvg c₆ cS →
+      let εp := 30 * Real.sqrt N * (S.L : ℝ)^3 * (S.L : ℝ)^S.mM * α₀
+      let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)
+      RetainedPairBackgroundSetting G ΩD U X P cPair cAvg c₆ cS θ ϱ α₀ α₁ εp ∧
+      ∀ (β γ : ℝ), 0 < β → β < 1 → 0 ≤ γ →
+        ∀ (K : TwoForms) (ψ : Scalars) (p : Forms),
+        (∀ μ ν x, K μ ν x ∈ G.lieC) → (∀ μ ν x, K μ ν x = -K ν μ x) →
+        (∀ x, ψ x ∈ G.lieC) → (∀ μ x, p μ x ∈ G.lieC) →
+        Transports.DivSize S.toDomSeq U (((aC S)^2) • K) (((aC S)^2) • ψ) (((aC S)^3) • p) β γ →
+        RetainedPairDivergenceWitness G V (landauDivergenceCurrent U K ψ p) β (4 * (S.L : ℝ)^3 * γ)
+          K ψ (retainedDivergenceCorrection U V K ψ p) := by
   classical
-  unfold RetainedRegularSettingTheorem
-  intro ΩD U hGeo hU α₀ hα₀ hReg X α₁ hα₁ hXc hX hBudget εp
+  intro ΩD U hGeo hU α₀ hα₀ hReg X α₁ hα₁ hXc hX hBudget εp V
   let M : ℝ := (S.L : ℝ)^S.mM
   let σ := 30 * (N : ℝ) * (S.L : ℝ)^3 * M * α₀ + α₁
   let t := 10 * (S.L : ℝ) * M * α₀
@@ -488,9 +504,20 @@ theorem retained_regular_pair_setting {G : GaugeGroup N} (hG : G.LieInput)
     apply (le_div_iff₀ (pow_pos hL0 i)).2
     rw [mul_comm]
     exact hY.value i μ x trivial (S.mem_toDomSeq_Ω.mp hx) (S.mem_toDomSeq_Ω.mp hx')
-  have hConv := retained_pair_divergence_conversion hG hGc hconn U Y hU hYc hRMl hα hA
+  exact retained_pair_divergence_conversion hG hGc hconn U Y hU hYc hRMl hα hA
     hβ hβ' K ψ p hK hKskew hψ hp hJ
-  exact ⟨hBackground, hβ, hβ', by positivity, K, ψ, _, hConv⟩
+
+theorem retained_regular_pair_setting {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    (P : RetainedPropagatorCorollaryParameters S.L) (cPair cAvg c₆ cS θ ϱ : ℝ)
+    (hcAvg : 0 < cAvg) :
+    RetainedRegularSettingTheorem G P cPair cAvg c₆ cS θ ϱ := by
+  intro ΩD U hGeo hU α₀ hα₀ hReg X α₁ hα₁ hXc hX hBudget εp
+  obtain ⟨hBg, hSource⟩ := retained_regular_pair_setting_with_source hG hGc hconn
+    P cPair cAvg c₆ cS θ ϱ hcAvg ΩD U hGeo hU α₀ hα₀ hReg X α₁ hα₁ hXc hX hBudget
+  refine ⟨hBg, ?_⟩
+  intro β γ hβ hβ' hγ K ψ p hK hSkew hψ hp hNorm
+  exact ⟨hBg, hβ, hβ', by positivity, K, ψ, _, hSource β γ hβ hβ' hγ K ψ p hK hSkew hψ hp hNorm⟩
 
 end
 

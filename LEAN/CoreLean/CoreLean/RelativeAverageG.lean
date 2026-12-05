@@ -108,6 +108,25 @@ theorem G_radius (G : GaugeGroup N) (hG : IsClosed G.mats) :
     exact ⟨h1, h3⟩
 
 
+/-- The group-valued logarithmic average needs the logarithm radius only
+on the loops occurring in its definition. -/
+theorem avgM_mem_of_log_radius (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    {r : ℝ} (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r →
+      (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
+    {m : ℕ} [NeZero m] (V : Config N m) (hV : IsGField G V) (y : Site m) (μ : Fin 4) (h : ℕ)
+    (hLoop : ∀ x Γ Γ', ‖(V.hol (lpath y μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') : Mat) - 1‖ ≤ r) :
+    avgM V y μ h ∈ G.carrier := by
+  have hβ : betaLog V y μ (2 * h + 1) (offP h) (ordG h) ∈ G.lie := by
+    refine sum_mem_lie G hGc _ _ fun x _ => sum_mem_lie G hGc _ _ fun Γ _ => sum_mem_lie G hGc _ _ fun Γ' _ => ?_
+    have hw : Average.wt (fun x : Pts h => Ords (offP h x)) (fun x : Pts h => Ords (offP h x)) x =
+        (((Fintype.card (Pts h) : ℝ) * Fintype.card (Ords (offP h x)) * Fintype.card (Ords (offP h x)))⁻¹ : ℝ) := by
+      simp [Average.wt]
+    rw [hw]
+    exact G.smul_mem_lie (hLog _ (hV.hol_mem _) (hLoop x Γ Γ')) _
+  show expU (Complex.I • betaLog V y μ (2 * h + 1) (offP h) (ordG h)) *
+    V.hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ)) ∈ G.carrier
+  exact G.carrier.mul_mem (exp_mem_of_lie G hβ) (hV.hol_mem _)
+
 /-- The radius of `G`-membership with all four objects: for configurations `V` and `𝐔_B = moveC V B` with values in
 `G` whose quotients, transport ratios, and loops are within `r` of `id`, the site factors, the averages, and `𝓜`
 lie in `G`. -/
@@ -149,20 +168,10 @@ theorem G_radius_all (G : GaugeGroup N) (hG : IsClosed G.mats) :
       congr 1
       rw [Finset.sum_congr rfl fun x _ => hL x, ← Finset.smul_sum, hc, smul_comm]
     rw [e]; exact exp_mem_of_lie G hsum
-  -- the averages
-  have havg : ∀ V' : Config N m, IsGField G V' →
-      (∀ x Γ Γ', ‖(((V'.hol (lpath (ι := Pts h) (P := fun x => Ords (offP h x)) y μ (2 * h + 1) (offP h)
-        (ordG h) x Γ Γ')) : GLN) : Mat) - 1‖ ≤ r) → avgM V' y μ h ∈ G.carrier := fun V' hV' hl' => by
-    have hβ : betaLog V' y μ (2 * h + 1) (offP h) (ordG h) ∈ G.lie := by
-      refine sum_mem_lie G hG _ _ fun x _ => sum_mem_lie G hG _ _ fun Γ _ => sum_mem_lie G hG _ _ fun Γ' _ => ?_
-      have hw : Average.wt (fun x : Pts h => Ords (offP h x)) (fun x : Pts h => Ords (offP h x)) x =
-          (((Fintype.card (Pts h) : ℝ) * Fintype.card (Ords (offP h x)) * Fintype.card (Ords (offP h x)))⁻¹ : ℝ) := by
-        simp [Average.wt]
-      rw [hw]
-      exact G.smul_mem_lie (hlg (hV'.hol_mem _) (hl' x Γ Γ')).1 _
-    show expU (Complex.I • betaLog V' y μ (2 * h + 1) (offP h) (ordG h)) *
-      V'.hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ)) ∈ G.carrier
-    exact G.carrier.mul_mem (exp_mem_of_lie G hβ) (hV'.hol_mem _)
+  have havg (V' : Config N m) (hV' : IsGField G V') (hLoop : ∀ x Γ Γ',
+      ‖(V'.hol (lpath y μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') : Mat) - 1‖ ≤ r) :
+      avgM V' y μ h ∈ G.carrier :=
+    avgM_mem_of_log_radius G hG (fun _ hW hs => (hlg hW hs).1) V' hV' y μ h hLoop
   have s0 := hsite y hq hqA ht
   have s1 := hsite (cPlus y μ h) hq' hqA' ht'
   have a0 := havg V hV hl

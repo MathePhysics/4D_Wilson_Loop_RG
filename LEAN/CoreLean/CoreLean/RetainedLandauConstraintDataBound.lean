@@ -162,10 +162,9 @@ private theorem lowerConstraintChart_reference (S : SeqDom) (G : GaugeGroup N)
     rw [show n + 1 - n = 1 by omega, pow_one, hLen] at H
     exact H.trans_eq (by field_simp [hL])
 
-set_option maxHeartbeats 1300000 in
 -- The same lower-level data and close-transport theorem apply at either exterior endpoint.
 /-- Bounds on the mean factor made from the actual data on an exterior endpoint block. -/
-theorem constraintFactorExterior_mem_near_of_chart (S : SeqDom) (G : GaugeGroup N)
+theorem constraintFactorExterior_mem_near_of_interior_data (S : SeqDom) (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (U₀ : Cfg[S]) (V : LBond S → GLN)
     (hU₀ : IsGField G U₀) (hV : ∀ c, V c ∈ G.carrier)
     (exteriorRight : Bool) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
@@ -177,7 +176,9 @@ theorem constraintFactorExterior_mem_near_of_chart (S : SeqDom) (G : GaugeGroup 
     (hCurv : 2 * α₀ ≤ ρ_G / (200 * Real.sqrt N * (S.L : ℝ) ^ 2))
     (hTransport : α₁ ≤ ρ_G / (24 * Real.pi * S.L))
     (hSmall : 48 * Real.pi * (S.L : ℝ) * α₁ < Real.log 2)
-    (hData : ∀ c, ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) :
+    (hData : ∀ c : LBond S, c.val.2.1 ∈ S.Ω c.scale →
+      S.bend c.scale c.val.2.1 c.val.2.2 ∈ S.Ω c.scale →
+      ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) :
     let base := baseOf (hS S) S.mT S.k basePoint (n + 1)
     let left := base (n + 1)
     let right := left + unit _ d
@@ -295,7 +296,10 @@ theorem constraintFactorExterior_mem_near_of_chart (S : SeqDom) (G : GaugeGroup 
         levelPoint S n x ∉ S.Ω (n + 1) ∧ levelPoint S n x + step S n μ ∉ S.Ω (n + 1)
       rw [← levelPoint_step S hn.le x μ]
       exact ⟨hn.le, h₀.1.2, Or.inl h₀.1.1, h₀.2, h₁.2⟩
-    have H := hData (⟨(n, levelPoint S n x, μ), hb⟩ : LBond S)
+    have hEnd : S.bend n (levelPoint S n x) μ ∈ S.Ω n := by
+      rw [SFBounds.bend_eq_step, ← levelPoint_step S hn.le x μ]
+      exact h₁.1.1
+    have H := hData (⟨(n, levelPoint S n x, μ), hb⟩ : LBond S) h₀.1.1 hEnd
     simpa only [F, F₀, layerConfig, dite_eq_left hb] using H
   have hRelative (b : Bond (nn (hS S) S.mT S.k n)) (hb : b.site ∈ block zExterior (hS S))
       (hb' : b.plus ∈ block zExterior (hS S)) :
@@ -340,6 +344,34 @@ theorem constraintFactorExterior_mem_near_of_chart (S : SeqDom) (G : GaugeGroup 
   have h := hNorm.trans_lt (by simpa only [← L_eq S] using hSmall)
   simpa [norm_smul] using h
 
+/-- The original bound when every layer datum is nearby. -/
+theorem constraintFactorExterior_mem_near_of_chart (S : SeqDom) (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (U₀ : Cfg[S]) (V : LBond S → GLN)
+    (hU₀ : IsGField G U₀) (hV : ∀ c, V c ∈ G.carrier)
+    (exteriorRight : Bool) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    {n : ℕ} (hn : n < S.k) (d : Fin 4) (basePoint : Fin 4 → ℤ)
+    {α₀ α₁ ρ_G t : ℝ} (hClose : CloseTransportsAt G ρ_G)
+    (hh : 1 ≤ hS S) (hSize : 4 * hS S + 4 ≤ nn (hS S) S.mT S.k n)
+    (hChart : AdmissibleChartLevels G S U₀ 0 (n + 1) d basePoint ((S.L : ℝ) ^ 2 * α₀) t)
+    (hα₁ : 0 ≤ α₁)
+    (hCurv : 2 * α₀ ≤ ρ_G / (200 * Real.sqrt N * (S.L : ℝ) ^ 2))
+    (hTransport : α₁ ≤ ρ_G / (24 * Real.pi * S.L))
+    (hSmall : 48 * Real.pi * (S.L : ℝ) * α₁ < Real.log 2)
+    (hData : ∀ c, ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) :
+    let base := baseOf (hS S) S.mT S.k basePoint (n + 1)
+    let left := base (n + 1)
+    let right := left + unit _ d
+    let p := levelPoint S (n + 1) (if exteriorRight then right else left)
+    let q := levelPoint S (n + 1) (if exteriorRight then left else right)
+    p ∉ S.Ω (n + 1) → q ∈ S.Ω (n + 1) →
+    constraintFactor S .mean V (layerData S U₀) (n + 1) p ∈ G.carrier ∧
+      ‖(constraintFactor S .mean V (layerData S U₀) (n + 1) p : Mat) - 1‖ ≤
+        48 * Real.pi * S.L * α₁ ∧
+      principalConstraintFactor S (layerData S U₀) V (n + 1) p =
+        constraintFactor S .mean V (layerData S U₀) (n + 1) p := by
+  exact constraintFactorExterior_mem_near_of_interior_data S G hGc U₀ V hU₀ hV exteriorRight hRM hn
+    d basePoint hClose hh hSize hChart hα₁ hCurv hTransport hSmall (fun c _ _ => hData c)
+
 /-- The base field in any actual layer-bond chart gives G-valued layer data. -/
 theorem layerData_mem_of_chart (S : SeqDom) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (U₀ : Cfg[S]) (hU₀ : IsGField G U₀) (c : LBond S) (basePoint : Fin 4 → ℤ)
@@ -362,25 +394,34 @@ theorem layerData_mem_of_chart (S : SeqDom) (G : GaugeGroup N) (hGc : IsClosed G
   rw [h]
   exact VBchain_mem (hS S) S.mT S.k G hGc U₀ hU₀ j d _
 
-set_option maxHeartbeats 1650000 in
--- The exterior endpoint estimate is instantiated twice on each actual layer bond.
-/-- The constraint field of G-valued layer data lies in the real logarithm chart and
-satisfies the manuscript's bound with the constant 480L. -/
-theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- Both endpoint factors are in the reference chart using only the data of
+layer bonds internal to their own region. -/
+theorem retained_layerConstraintFactors_of_row_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ c_rep r_G : ℝ, 0 < c_rep ∧ 0 < r_G ∧ r_G ≤ 1 / 4 ∧
+      (∀ W : GLN, W ∈ G.carrier → ∀ r : ℝ, ‖(W : Mat) - 1‖ ≤ r → r ≤ r_G →
+        (1 / Complex.I) • LogM (W : Mat) ∈ G.lie ∧
+        ‖(1 / Complex.I) • LogM (W : Mat)‖ ≤ Real.pi / 2 * r) ∧
       ∀ (S : SeqDom), hS S = h →
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       2 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (U₀ : Cfg[S]) (V : LBond S → GLN) (α₀ α₁ : ℝ),
       0 ≤ α₀ → α₀ ≤ c_rep → 0 ≤ α₁ → α₁ ≤ c_rep →
       IsGField G U₀ →
-      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k j) ^ 2) →
+      LayerConstraintRowPlaquettes S U₀ α₀ →
       (∀ c, V c ∈ G.carrier) →
-      (∀ c, ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
-      LayerConstraintDataBoundAt S U₀ V α₁ r_G := by
-  obtain ⟨δ, hδ, hChart⟩ := retained_layerConstraintChart_of_plaquettes G hGc h hh
+      (∀ c : LBond S, c.val.2.1 ∈ S.Ω c.scale → S.bend c.scale c.val.2.1 c.val.2.2 ∈ S.Ω c.scale →
+        ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
+      (96 * Real.pi * S.L + 1) * α₁ ≤ r_G ∧
+      ∀ c : LBond S, layerData S U₀ c ∈ G.carrier ∧
+        ∀ side : Bool,
+          let p := if side then S.bend c.scale c.val.2.1 c.val.2.2 else c.val.2.1
+          constraintFactor S .mean V (layerData S U₀) c.scale p ∈ G.carrier ∧
+          ‖(constraintFactor S .mean V (layerData S U₀) c.scale p : Mat) - 1‖ ≤
+            48 * Real.pi * S.L * α₁ ∧
+          principalConstraintFactor S (layerData S U₀) V c.scale p =
+            constraintFactor S .mean V (layerData S U₀) c.scale p := by
+  obtain ⟨δ, hδ, hChart⟩ := retained_layerConstraintChart_of_positive_row_plaquettes G hGc h hh
   obtain ⟨ρ_G, hρ_G, hClose⟩ := retained_close_transports G hGc
   obtain ⟨r_G, hr_G, hr_G', hLog⟩ := log_mem_lie G hGc
   let L : ℝ := (2 * h + 1 : ℕ)
@@ -395,8 +436,9 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
   let c_rep := min cChart (min cCurv (min cTransport (min cSmall cNear)))
   refine ⟨c_rep, r_G, lt_min (by dsimp [cChart]; positivity)
     (lt_min (by dsimp [cCurv]; positivity) (lt_min (by dsimp [cTransport]; positivity)
-      (lt_min (by dsimp [cSmall]; positivity) (by dsimp [cNear]; positivity)))), hr_G, hr_G', ?_⟩
-  intro S hEq hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP hV hData c
+      (lt_min (by dsimp [cSmall]; positivity) (by dsimp [cNear]; positivity)))), hr_G, hr_G', (fun W hW r hNear hr => ⟨(hLog W hW r hNear hr).1,
+      (hLog W hW r hNear hr).2.1⟩), ?_⟩
+  intro S hEq hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP hV hData
   have hSL : (S.L : ℝ) = L := by
     change (S.L : ℝ) = (↑(2 * h + 1 : ℕ) : ℝ)
     rw [L_eq S, hEq]
@@ -427,6 +469,8 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
     apply (le_div_iff₀ (show 0 < 96 * Real.pi * L + 1 by positivity)).1
     exact hα₁c.trans ((min_le_right _ _).trans ((min_le_right _ _).trans
       ((min_le_right _ _).trans (min_le_right _ _))))
+  refine ⟨hα₁Near, ?_⟩
+  intro c
   let t := δ / (2 * L)
   have ht : 0 < t := div_pos hδ (by positivity)
   have htδ : (S.L : ℝ) * t ≤ δ := by
@@ -434,8 +478,8 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
     have he : L * t = δ / 2 := by dsimp only [t]; field_simp [hL.ne']
     rw [he]
     linarith
-  obtain ⟨basePoint, hBase, hLevels⟩ := hChart S hEq hSize hRM U₀ α₀ t hα₀ hα₀Chart hU₀ hP
-    ht.le htδ 0 (by simp; exact ht) c
+  obtain ⟨basePoint, hBase, hLevels⟩ := hChart S hEq (fun l _ => hSize l) hRM U₀ α₀ t hα₀ hα₀Chart hU₀
+    ht.le htδ 0 (by simp; exact ht) c (hP c)
   let j := c.scale
   let d := c.val.2.2
   let p := c.val.2.1
@@ -490,7 +534,7 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
             unit _ d) = q := by
           rw [levelPoint_step S hnTop, hLeft, ← SFBounds.bend_eq_step]
           simp only [q, hLevel]
-        have H := constraintFactorExterior_mem_near_of_chart S G hGc U₀ V hU₀ hV side hRM
+        have H := constraintFactorExterior_mem_near_of_interior_data S G hGc U₀ V hU₀ hV side hRM
           hn d basePoint (hClose ρ_G hρ_G le_rfl) (by simpa [hEq] using hh) (hSize n) hChart'
           hα₁ hα₀Curv hα₁Transport hα₁Small hData
         rw [hLevel] at hSome hInside
@@ -501,6 +545,68 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
         · have hOut : q ∉ S.Ω (n + 1) := hInside
           have hIn : p ∈ S.Ω (n + 1) := hSome.resolve_right hOut
           simpa [V₀, pSide, hLeft, hRight] using H (by simpa [hRight] using hOut) (by simpa [hLeft] using hIn)
+  exact ⟨hV₀, hEndpoint⟩
+
+/-- The original endpoint factors under the whole-torus plaquette hypotheses. -/
+theorem retained_layerConstraintFactors_of_interior_data (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c_rep r_G : ℝ, 0 < c_rep ∧ 0 < r_G ∧ r_G ≤ 1 / 4 ∧
+      (∀ W : GLN, W ∈ G.carrier → ∀ r : ℝ, ‖(W : Mat) - 1‖ ≤ r → r ≤ r_G →
+        (1 / Complex.I) • LogM (W : Mat) ∈ G.lie ∧
+        ‖(1 / Complex.I) • LogM (W : Mat)‖ ≤ Real.pi / 2 * r) ∧
+      ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (V : LBond S → GLN) (α₀ α₁ : ℝ),
+      0 ≤ α₀ → α₀ ≤ c_rep → 0 ≤ α₁ → α₁ ≤ c_rep →
+      IsGField G U₀ →
+      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k j) ^ 2) →
+      (∀ c, V c ∈ G.carrier) →
+      (∀ c : LBond S, c.val.2.1 ∈ S.Ω c.scale → S.bend c.scale c.val.2.1 c.val.2.2 ∈ S.Ω c.scale →
+        ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
+      (96 * Real.pi * S.L + 1) * α₁ ≤ r_G ∧
+      ∀ c : LBond S, layerData S U₀ c ∈ G.carrier ∧
+        ∀ side : Bool,
+          let p := if side then S.bend c.scale c.val.2.1 c.val.2.2 else c.val.2.1
+          constraintFactor S .mean V (layerData S U₀) c.scale p ∈ G.carrier ∧
+          ‖(constraintFactor S .mean V (layerData S U₀) c.scale p : Mat) - 1‖ ≤
+            48 * Real.pi * S.L * α₁ ∧
+          principalConstraintFactor S (layerData S U₀) V c.scale p =
+            constraintFactor S .mean V (layerData S U₀) c.scale p := by
+  obtain ⟨c_rep,r_G,hc,hr_G,hr_G',hLog,hChart⟩ :=
+    retained_layerConstraintFactors_of_row_plaquettes G hGc h hh
+  refine ⟨c_rep,r_G,hc,hr_G,hr_G',hLog,?_⟩
+  intro S hS hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP
+  exact hChart S hS hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀
+    (LayerConstraintRowPlaquettes.of_layers S U₀ α₀ hP)
+
+/-- The constraint field of G-valued layer data lies in the real logarithm chart and
+satisfies the manuscript's bound with the constant 480L. -/
+theorem retained_layerConstraintData_bound_of_row_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c_rep r_G : ℝ, 0 < c_rep ∧ 0 < r_G ∧ r_G ≤ 1 / 4 ∧
+      ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (V : LBond S → GLN) (α₀ α₁ : ℝ),
+      0 ≤ α₀ → α₀ ≤ c_rep → 0 ≤ α₁ → α₁ ≤ c_rep →
+      IsGField G U₀ →
+      LayerConstraintRowPlaquettes S U₀ α₀ →
+      (∀ c, V c ∈ G.carrier) →
+      (∀ c, ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
+      LayerConstraintDataBoundAt S U₀ V α₁ r_G := by
+  obtain ⟨c_rep, r_G, hc, hr_G, hr_G', hLog, hChart⟩ :=
+    retained_layerConstraintFactors_of_row_plaquettes G hGc h hh
+  refine ⟨c_rep, r_G, hc, hr_G, hr_G', ?_⟩
+  intro S hEq hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP hV hData c
+  let V₀ := layerData S U₀
+  let p := c.val.2.1
+  let q := S.bend c.scale p c.val.2.2
+  let j := c.scale
+  obtain ⟨hα₁Near, hEach⟩ :=
+    hChart S hEq hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP hV (fun d _ _ => hData d)
+  obtain ⟨hV₀, hEndpoint⟩ := hEach c
   have hFactors y (hy : y ∈ ({p, q} : Finset (Tor (ellT S.L S.mT)))) :
       constraintFactor S .mean V V₀ j y ∈ G.carrier ∧
         ‖(constraintFactor S .mean V V₀ j y : Mat) - 1‖ ≤ 48 * Real.pi * S.L * α₁ := by
@@ -509,7 +615,7 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
     · exact ⟨(hEndpoint false).1, (hEndpoint false).2.1⟩
     · exact ⟨(hEndpoint true).1, (hEndpoint true).2.1⟩
   have h := constraintField_bound_of_endpointFactors S G V V₀ c hα₁ (hV c) hV₀ (hData c) hFactors
-    hα₁Near (fun W hW r hNear hr => (hLog W hW r hNear hr).2.1)
+    hα₁Near (fun W hW r hNear hr => (hLog W hW r hNear hr).2)
   have hNear : ‖(constraintDataQuotient S V V₀ c : Mat) - 1‖ < 1 :=
     h.1.trans_lt (hr_G'.trans_lt (by norm_num))
   have h₀ : principalConstraintFactor S V₀ V j p = constraintFactor S .mean V V₀ j p :=
@@ -526,6 +632,88 @@ theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.
     exact h.2
   · rw [hQuotient]
     exact Logarithm.principalLog_domain_of_norm_lt_one hNear
+
+/-- The constraint data estimate under the whole-torus plaquette hypotheses. -/
+theorem retained_layerConstraintData_bound (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c_rep r_G : ℝ, 0 < c_rep ∧ 0 < r_G ∧ r_G ≤ 1 / 4 ∧
+      ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (V : LBond S → GLN) (α₀ α₁ : ℝ),
+      0 ≤ α₀ → α₀ ≤ c_rep → 0 ≤ α₁ → α₁ ≤ c_rep →
+      IsGField G U₀ →
+      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+        hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k j) ^ 2) →
+      (∀ c, V c ∈ G.carrier) →
+      (∀ c, ‖((V c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
+      LayerConstraintDataBoundAt S U₀ V α₁ r_G := by
+  obtain ⟨c_rep,r_G,hc_rep,hr_G,hr_G',hBound⟩ :=
+    retained_layerConstraintData_bound_of_row_plaquettes G hGc h hh
+  refine ⟨c_rep,r_G,hc_rep,hr_G,hr_G',?_⟩
+  intro S hS hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP
+  exact hBound S hS hSize hRM U₀ V α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀
+    (LayerConstraintRowPlaquettes.of_layers S U₀ α₀ hP)
+
+/-- The representative identity and its 480L bound from the plaquettes
+of the averaging rows and determining regions. -/
+theorem retained_layerRepresentative_constraint_of_row_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ ρ c_rep : ℝ, 0 < ρ ∧ 0 < c_rep ∧
+      ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U₀ : Cfg[S]) (α₀ α₁ t : ℝ),
+      0 ≤ α₀ → (S.L : ℝ) ^ 2 * α₀ ≤ ρ → α₀ ≤ c_rep →
+      0 ≤ α₁ → α₁ ≤ c_rep → 0 ≤ t → (S.L : ℝ) * t ≤ ρ →
+      IsGField G U₀ → LayerConstraintRowPlaquettes S U₀ α₀ →
+      ∀ D : Set Fine[S], AdmissibilityPlaquettesOn S U₀ D α₀ →
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      (∀ μ x, A μ x ∈ G.lie) →
+      ∀ (u : Fine[S] → GLN), (∀ x, u x ∈ G.carrier) → Admissible S .mean U₀ u →
+      let W := (AverageHolo.moveC U₀ (aC S • A)).gauge u
+      IsGField G W → LayerConstraintRowPlaquettes S W α₀ → InAxialGauge S .mean U₀ W →
+      (∀ c, ‖((layerData S W c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁) →
+      (∀ c, ‖(c.ac : ℂ) • relativeAverage S U₀ A c‖ < Real.log 2) →
+    relativeAverage S U₀ A = constraintField S .mean (layerData S W) (layerData S U₀) ∧
+      (∀ c, ‖(c.ac : ℂ) • relativeAverage S U₀ A c‖ ≤ 480 * (S.L : ℝ) * α₁) ∧
+      relativeAverage S U₀ A = principalConstraintField S (layerData S W) (layerData S U₀) ∧
+      ∀ c, expU (Complex.I • ((c.ac : ℂ) • relativeAverage S U₀ A c)) =
+        constraintQuotientWithFactor S (principalConstraintFactor S (layerData S U₀))
+          (layerData S W) (layerData S U₀) c := by
+  obtain ⟨ρc, hρc, hChart⟩ := retained_layerConstraintChart_of_positive_row_plaquettes G hGc h hh
+  obtain ⟨ρd, hρd, hDomain⟩ := admissibleFactors_and_domains_of_real_of_local_plaquettes G hGc h hh
+  obtain ⟨c_rep, r_G, hc, -, -, hBound⟩ := retained_layerConstraintData_bound_of_row_plaquettes G hGc h hh
+  refine ⟨min ρc ρd, c_rep, lt_min hρc hρd, hc, ?_⟩
+  intro S hEq hSize hRM U₀ α₀ α₁ t hα₀ hα₀ρ hα₀c hα₁ hα₁c ht htρ hU₀ hP₀ D hLocal A hA hLie u hu hAdm
+    W hW hP hAx hData hSmall
+  have hαc := hα₀ρ.trans (min_le_left ρc ρd)
+  have htc := htρ.trans (min_le_left ρc ρd)
+  have hαd := hα₀ρ.trans (min_le_right ρc ρd)
+  have htd := htρ.trans (min_le_right ρc ρd)
+  have hRM' : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
+  have hDom := (hDomain S hEq hSize hRM' U₀ α₀ t hα₀ hαd hU₀ D hLocal ht htd A hA hLie).2 u hu
+  have htpos : 0 < t := (mul_nonneg (vectorBlockSpacing_pos S 0).le (norm_nonneg _)).trans_lt (hA 0 0)
+  have hV (c : LBond S) : layerData S W c ∈ G.carrier := by
+    obtain ⟨basePoint, hBase, hLevels⟩ := hChart S hEq (fun l _ => hSize l) hRM W α₀ t hα₀ hαc hW ht htc 0
+      (by simpa using htpos) c (hP c)
+    exact layerData_mem_of_chart S G hGc W hW c basePoint _ _ _ hBase hLevels
+  have hIdentity (c : LBond S) : LayerConstraintIdentityAt S U₀ A u c := by
+    obtain ⟨basePoint, hBase, hLevels⟩ :=
+      hChart S hEq (fun l _ => hSize l) hRM U₀ α₀ t hα₀ hαc hU₀ ht htc A hA c (hP₀ c)
+    exact retained_layerConstraintIdentityAt_of_chart S G U₀ A u c basePoint hRM
+      (fun l _ => hSize l) hAdm hAx hDom hBase hLevels
+  have hEq' : relativeAverage S U₀ A = constraintField S .mean (layerData S W) (layerData S U₀) :=
+    funext fun c => (hIdentity c).2 (hSmall c)
+  have hDataBound := hBound S hEq hSize hRM U₀ (layerData S W) α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀ hP₀ hV hData
+  refine ⟨hEq', ?_, hEq'.trans ?_, ?_⟩
+  · intro c
+    rw [congrFun hEq' c, ← (hDataBound c).2.2.1]
+    exact (hDataBound c).2.1
+  · funext c
+    exact (hDataBound c).2.2.1.symm
+  · intro c
+    exact (hIdentity c).1.trans (hDataBound c).2.2.2.2.symm
 
 /-- The representative identity and its 480L bound in the same regular weighted chart. -/
 theorem retained_layerRepresentative_constraint (G : GaugeGroup N) (hGc : IsClosed G.mats)
@@ -551,39 +739,13 @@ theorem retained_layerRepresentative_constraint (G : GaugeGroup N) (hGc : IsClos
       ∀ c, expU (Complex.I • ((c.ac : ℂ) • relativeAverage S U₀ A c)) =
         constraintQuotientWithFactor S (principalConstraintFactor S (layerData S U₀))
           (layerData S W) (layerData S U₀) c := by
-  obtain ⟨ρc, hρc, hChart⟩ := retained_layerConstraintChart_regular G hGc hG h hh
-  obtain ⟨ρd, hρd, hDomain⟩ := admissibleFactors_and_domains_of_real G hGc hG h hh
-  obtain ⟨c_rep, r_G, hc, -, -, hBound⟩ := retained_layerConstraintData_bound G hGc h hh
-  refine ⟨min ρc ρd, c_rep, lt_min hρc hρd, hc, ?_⟩
-  intro S hEq hSize hRM U₀ α₀ α₁ t hα₀ hα₀ρ hα₀c hα₁ hα₁c ht htρ hU₀ A hA hLie u hu hAdm
-    W hW hAx hData hSmall
-  have hαc := hα₀ρ.trans (min_le_left ρc ρd)
-  have htc := htρ.trans (min_le_left ρc ρd)
-  have hαd := hα₀ρ.trans (min_le_right ρc ρd)
-  have htd := htρ.trans (min_le_right ρc ρd)
-  have hRM' : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
-  have hDom := (hDomain S hEq hSize hRM' U₀ α₀ t hα₀ hαd hU₀ ht htd A hA hLie).2 u hu
-  have htpos : 0 < t := (mul_nonneg (vectorBlockSpacing_pos S 0).le (norm_nonneg _)).trans_lt (hA 0 0)
-  have hV (c : LBond S) : layerData S W c ∈ G.carrier := by
-    obtain ⟨basePoint, hBase, hLevels⟩ := hChart S hEq hSize hRM W α₀ t hα₀ hαc hW ht htc 0
-      (by simpa using htpos) c
-    exact layerData_mem_of_chart S G hGc W hW.1 c basePoint _ _ _ hBase hLevels
-  have hIdentity (c : LBond S) : LayerConstraintIdentityAt S U₀ A u c := by
-    obtain ⟨basePoint, hBase, hLevels⟩ := hChart S hEq hSize hRM U₀ α₀ t hα₀ hαc hU₀ ht htc A hA c
-    exact retained_layerConstraintIdentityAt_of_chart S G U₀ A u c basePoint hRM
-      (fun l _ => hSize l) hAdm hAx hDom hBase hLevels
-  have hEq' : relativeAverage S U₀ A = constraintField S .mean (layerData S W) (layerData S U₀) :=
-    funext fun c => (hIdentity c).2 (hSmall c)
-  have hDataBound := hBound S hEq hSize hRM U₀ (layerData S W) α₀ α₁ hα₀ hα₀c hα₁ hα₁c hU₀.1
-    (fun j hj => (hU₀.2 j hj).1) hV hData
-  refine ⟨hEq', ?_, hEq'.trans ?_, ?_⟩
-  · intro c
-    rw [congrFun hEq' c, ← (hDataBound c).2.2.1]
-    exact (hDataBound c).2.1
-  · funext c
-    exact (hDataBound c).2.2.1.symm
-  · intro c
-    exact (hIdentity c).1.trans (hDataBound c).2.2.2.2.symm
+  obtain ⟨ρ,c_rep,hρ,hc_rep,hConstraint⟩ := retained_layerRepresentative_constraint_of_row_plaquettes G hGc h hh
+  refine ⟨ρ,c_rep,hρ,hc_rep,?_⟩
+  intro S hS hSize hRM U₀ α₀ α₁ t hα₀ hα₀ρ hα₀c hα₁ hα₁c ht htρ hU₀ A hA hLie u hu hAdm W hW
+  exact hConstraint S hS hSize hRM U₀ α₀ α₁ t hα₀ hα₀ρ hα₀c hα₁ hα₁c ht htρ hU₀.1
+    (LayerConstraintRowPlaquettes.of_layers S U₀ α₀ (fun j hj => (hU₀.2 j hj).1))
+    Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α₀ hU₀) A hA hLie u hu hAdm hW.1
+    (LayerConstraintRowPlaquettes.of_layers S W α₀ (fun j hj => (hW.2 j hj).1))
 
 end
 

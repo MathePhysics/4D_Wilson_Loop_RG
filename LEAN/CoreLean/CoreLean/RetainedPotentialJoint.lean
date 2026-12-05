@@ -44,7 +44,7 @@ private theorem retainedPotential_pair_of_family {A B : E → Forms}
   let P := pairL (N := N) (n := SequenceAverages.N0 S) (aC S)
   exact (P.analyticAt_bilinear (A p₀,B p₀)).comp (f := fun p : E => (A p,B p)) (hA.prod hB)
 
-private theorem retainedPotential_V0_of_family (hG : G.LieInput) {U : E → Cfg} {A : E → Forms}
+theorem retainedPotential_V0_of_family (hG : G.LieInput) {U : E → Cfg} {A : E → Forms}
     (hU : ∀ i x, AnalyticAt ℂ (fun p => (U p i x : Mat)) p₀) (hA : AnalyticAt ℂ A p₀) :
     AnalyticAt ℂ (fun p => V0 (aC S) hG (U p) (A p)) p₀ := by
   have hMove (i : Fin 4) (x : Site (SequenceAverages.N0 S)) :
@@ -93,7 +93,9 @@ private theorem retainedPotential_Vpot_of_family (hG : G.LieInput) (ΩD : Set To
   have h₄ := retainedPotential_V0_of_family hG hU (hA.sub hHR)
   exact ((h₁.sub h₂).add h₃).add h₄
 
-private theorem retainedPotential_scalars_of_family (hG : G.LieInput) (ΩD : Set Torus)
+/-- The two physical scalar potentials are analytic along an analytic
+family of their actual coefficients and linearising values. -/
+theorem retainedPotential_scalars_of_family (hG : G.LieInput) (ΩD : Set Torus)
     {U : E → Cfg} {J A : E → Forms} (D : E → Forms → Rows[ΩD])
     (hU : ∀ i x, AnalyticAt ℂ (fun p => (U p i x : Mat)) p₀) (hJ : AnalyticAt ℂ J p₀)
     (hA : AnalyticAt ℂ A p₀) (hD : AnalyticAt ℂ (fun p => D p (A p)) p₀)

@@ -135,11 +135,12 @@ theorem constraintRemainderRow_joint (h : ℕ) (hh : 1 ≤ h) :
   rw [hTop] at hb
   exact hb
 
-private theorem constraintLinearRow_joint (V : Forms → Cfg) (c : LBond S) (X A : Forms)
+theorem constraintLinearRow_joint {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (V : E → Cfg) (c : LBond S) (X : E) (A : Forms)
     (hV : ∀ B : Forms,
       AnalyticAt ℂ (fun p => Qseq S (fun _ => True) unitLog (V p) B c) X) :
-    AnalyticAt ℂ (fun p : Forms × Forms => RemainderLink.Lseq S (fun _ => True) unitLog (V p.1) c p.2) (X,A) := by
-  let M (p : Forms) : Module.End ℂ (Forms × Mat) :=
+    AnalyticAt ℂ (fun p : E × Forms => RemainderLink.Lseq S (fun _ => True) unitLog (V p.1) c p.2) (X,A) := by
+  let M (p : E) : Module.End ℂ (Forms × Mat) :=
     (0 : (Forms × Mat) →ₗ[ℂ] Forms).prod
       ((RemainderLink.Lseq S (fun _ => True) unitLog (V p) c).toLinearMap.comp (LinearMap.fst ℂ Forms Mat))
   have hM (z : Forms × Mat) : AnalyticAt ℂ (fun p => M p z) X := by
@@ -147,9 +148,9 @@ private theorem constraintLinearRow_joint (V : Forms → Cfg) (c : LBond S) (X A
     simp only [← RemainderLink.Lseq_apply] at h
     exact analyticAt_const.prod h
   have hMc := eclm_analyticAt hM
-  have hMpair : AnalyticAt ℂ (fun p : Forms × Forms => eclm (M p.1)) (X,A) :=
+  have hMpair : AnalyticAt ℂ (fun p : E × Forms => eclm (M p.1)) (X,A) :=
     hMc.comp_of_eq analyticAt_fst rfl
-  have hInput : AnalyticAt ℂ (fun p : Forms × Forms => (p.2, (0 : Mat))) (X,A) :=
+  have hInput : AnalyticAt ℂ (fun p : E × Forms => (p.2, (0 : Mat))) (X,A) :=
     analyticAt_snd.prod analyticAt_const
   exact analyticAt_snd.comp_of_eq (clm_apply_analyticAt hMpair hInput) rfl
 

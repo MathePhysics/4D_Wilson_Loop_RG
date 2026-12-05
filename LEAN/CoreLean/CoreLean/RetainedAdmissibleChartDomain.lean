@@ -269,22 +269,23 @@ private theorem small_expsG_of_box {n : ℕ} [NeZero n] (V : Config N n)
   rw [norm_smul, norm_div, norm_one, Complex.norm_I, div_one, one_mul]
   exact (norm_LogM_le (he.trans (by norm_num))).trans (by linarith)
 
-set_option maxHeartbeats 1800000 in
-/-- The reference regularity controls the path exponents at all the
-centres used by a determining block, including its lower levels. -/
-theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)
-    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+/-- The derivative chart only reads plaquettes in the positive
+averaging regions of its determining blocks. -/
+theorem smallBaseTransports_of_local_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
       (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
-      RegularField S hG U₀ α → SmallBaseTransports S U₀ := by
+      LatticeKappa.IsGField G U₀ → ∀ W : Set Fine[S],
+        AdmissibilityPlaquettesOn S U₀ W α →
+        SmallBaseTransports S U₀ := by
   obtain ⟨δR, hδR, hRef⟩ := vbchain_chart_reference G hGc h hh
   let C := 12 * (h : ℝ) ^ 2 * Real.sqrt N + 1
   let δ := min δR (1 / (4096 * C))
   have hC : 0 < C := by dsimp [C]; positivity
   refine ⟨δ, lt_min hδR (by positivity), ?_⟩
-  intro S hEq hSize hRM U₀ α hα hαδ hU p j hj y hy x i
+  intro S hEq hSize hRM U₀ α hα hαδ hU W hLocal p j hj y hy x i
   subst h
   let h := hS S
   let n := j + 1
@@ -327,11 +328,14 @@ theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats
     rw [hTop] at ho
     exact ho.symm
   have hjΩ (w : Fin 4 → ℤ) (hw : Rg h n 0 0 w) :
-      img h (base 0) 0 w ∈ S.ef ⁻¹' S.Ω j := by
-    have hreg := region_scale_gen hRM hΩ w hw
-    apply S.mem_toDomSeq_Ω.1
-    rw [hBase₀, SFBounds.img_zero]
-    exact (S.toDomSeq.mem_iff _ _).2 (by change j + 1 ≤ _ at hreg; omega)
+      img h (base 0) 0 w ∈ W ∩ (S.ef ⁻¹' S.Ω j) := by
+    constructor
+    · rw [hBase₀,SFBounds.img_zero]
+      exact hLocal.region (Nat.zero_lt_succ j) y₀ hΩ w hw
+    · have hreg := region_scale_gen hRM hΩ w hw
+      apply S.mem_toDomSeq_Ω.1
+      rw [hBase₀, SFBounds.img_zero]
+      exact (S.toDomSeq.mem_iff _ _).2 (by change j + 1 ≤ _ at hreg; omega)
   have hStep (w : Fin 4 → ℤ) (μ : Fin 4) :
       img h (base 0) 0 (w + Pi.single μ 1) = img h (base 0) 0 w + unit _ μ := by
     simpa only [pow_zero, one_smul] using (img_unit (base 0) (x := w) (k := 0)
@@ -348,7 +352,7 @@ theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats
       rw [plaq_self, Units.val_one, sub_self, hs_zero']
       dsimp [α']
       positivity
-    · have hp : PlaqIn (S.ef ⁻¹' S.Ω j) μ ν (img h (base 0) 0 w) := by
+    · have hp : PlaqIn (W ∩ (S.ef ⁻¹' S.Ω j)) μ ν (img h (base 0) 0 w) := by
         refine ⟨hjΩ _ hw, ?_, ?_, ?_⟩
         · rw [← hStep]; exact hjΩ _ hwμ
         · rw [← hStep]; exact hjΩ _ hwν
@@ -356,7 +360,7 @@ theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats
       have hScale : a0 S / sp S.L S.k j = ((S.L : ℝ) ^ j)⁻¹ := by
         change eta S.L S.k / ((S.L : ℝ) ^ j * eta S.L S.k) = _
         field_simp [(a0_pos S).ne']
-      have h := (hU.2 j hjk.le).1 _ _ _ he hp
+      have h := hLocal.bound j hjk.le _ _ _ he hp
       rw [hScale] at h
       refine h.trans_eq ?_
       have hPowEq : (((S.L : ℝ) ^ 2)⁻¹) ^ j = (((S.L : ℝ) ^ j)⁻¹) ^ 2 := by
@@ -368,7 +372,7 @@ theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats
       dsimp only [α']
       field_simp [hLNonzero]
   have hα' : 0 ≤ α' := by dsimp [α']; positivity
-  obtain ⟨hBase, hRec⟩ := hRef S.mT S.k n hn U₀ hU.1 0 c α' (fun l hl => hSize l (hl.trans_le hn))
+  obtain ⟨hBase, hRec⟩ := hRef S.mT S.k n hn U₀ hU 0 c α' (fun l hl => hSize l (hl.trans_le hn))
     hα' (hαδ.trans (min_le_left _ _)) hPlaq
   have hR₀ : Rg h n 0 n 0 := by
     have hH : Hw h n n = 0 := by simp [Hw]
@@ -423,7 +427,35 @@ theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats
     have hle := mul_le_mul_of_nonneg_left ha' (show 0 ≤ 6 * (h : ℝ) ^ 2 * Real.sqrt N by positivity)
     dsimp only [β, C] at *
     nlinarith only [hMul, hle, hα']
-  exact small_expsG_of_box (V j) ((VBchain_mem h S.mT S.k G hGc U₀ hU.1 j).gauge) z h hβ hP hProd x i
+  exact small_expsG_of_box (V j) ((VBchain_mem h S.mT S.k G hGc U₀ hU j).gauge) z h hβ hP hProd x i
+
+/-- The reference regularity controls the path exponents at all the
+centres used by a determining block, including its lower levels. -/
+theorem smallBaseTransports_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      RegularField S hG U₀ α → SmallBaseTransports S U₀ := by
+  obtain ⟨δ,hδ,hChart⟩ := smallBaseTransports_of_local_plaquettes G hGc h hh
+  refine ⟨δ,hδ,?_⟩
+  intro S hS hSize hRM U₀ α hα hαδ hU
+  exact hChart S hS hSize hRM U₀ α hα hαδ hU.1 Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α hU)
+
+/-- The chart neighbourhood from the plaquettes of its positive averaging regions. -/
+theorem admissibilityChartAtZero_of_local_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l < S.k, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      LatticeKappa.IsGField G U₀ → ∀ W : Set Fine[S],
+        AdmissibilityPlaquettesOn S U₀ W α → AdmissibilityChartAtZero S U₀ := by
+  obtain ⟨δ,hδ,hChart⟩ := smallBaseTransports_of_local_plaquettes G hGc h hh
+  exact ⟨δ,hδ,fun S hS hSize hRM U₀ α hα hαδ hU W hLocal =>
+    admissibilityChartAtZero_of_smallBaseTransports S U₀
+      (hChart S hS hSize hRM U₀ α hα hαδ hU W hLocal)⟩
 
 /-- The chart neighbourhood in the actual regularity and separation hypotheses. -/
 theorem admissibilityChartAtZero_of_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)

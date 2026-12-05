@@ -156,27 +156,36 @@ def aprioriRegionalCoefficient (L N : ℕ) (B K : ℝ) : ℝ :=
   max K ((L : ℝ) ^ 3 * (3 + 3 * (512 * N) * K + 60 * Real.sqrt N) +
     max B 2 * (4 * (L : ℝ) ^ 2 * K))
 
-set_option maxHeartbeats 2000000 in
--- Scale the same two current terms and the projected divergence at each site.
-/-- The first-order bound implies all four regional estimates in the Landau gauge. -/
-theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInput)
+/-- The four regional bounds sampled at sites of the prescribed set. -/
+def RegionalGaugeBoundsOn (F : Set Fine) (U : Cfg) (A : Forms) (K : ℝ) : Prop :=
+  ∀ j ≤ S.k, ∀ μ x, S.ef x ∈ S.Ω j → x ∈ F →
+    let a := sp S.L S.k j
+    a * ‖A μ x‖ ≤ K ∧
+      (∀ ν : Fin 4, a^2 * ‖Dfw (aC S) U ν (A μ) x‖ ≤ K) ∧
+      a^3 * ‖Ds2 (aC S) U (D1 (aC S) U A) μ x‖ ≤ K ∧
+      a^3 * ‖Lap (aC S) U (A μ) x‖ ≤ K
+
+/-- The first-order Landau estimate and local stencil bounds imply
+the four regional estimates on the prescribed set. -/
+theorem gauge_apriori_regional_from_stencil {G : GaugeGroup N} (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
-    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
     (hRM' : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     {ΩD : Set (Tor (ellT S.L S.mT))} (hWide : S.IsWide ΩD)
-    (U₀ : Cfg) (A : Forms) (hA : ∀ μ x, A μ x ∈ G.lieC)
+    (U₀ : Cfg) (A : Forms) (F : Set Fine) (hA : ∀ μ x, A μ x ∈ G.lieC)
     {α₀ α₁ α₂ r B K : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂)
-    (hSmall₀ : α₀ ≤ 1 / (48 * Real.sqrt N))
-    (hSmall₂ : α₂ ≤ min 1 (1 / (48 * Real.sqrt N)))
+    (hα₂' : α₂ ≤ 1)
     (hQuad : (4 * (512 * N : ℝ)) * (α₀ + α₂) * α₂ ≤ α₀ + α₁)
     (hr : 0 ≤ r) (hK : 0 ≤ K)
-    (hU₀ : RegularField S hG U₀ α₀)
-    (hMoved : RegularField S hG (AverageHolo.moveC U₀ (aC S • A)) α₀)
+    (hU₀ : LatticeKappa.IsGField G U₀)
     (hGauge : InLandauGauge S hG ΩD U₀ A)
-    (hVal : ∀ j ≤ S.k, ∀ μ x, S.ef x ∈ S.Ω j → sp S.L S.k j * ‖A μ x‖ ≤ α₂)
     (hGreen : RetainedGlobalGreenClaims hG ΩD U₀ r B)
-    (hFirst : landauFieldNorm U₀ (fun _ => 1) A ≤ K * (α₀ + α₁)) :
-    RegionalGaugeBounds S U₀ A (aprioriRegionalCoefficient S.L N B K * (α₀ + α₁)) := by
+    (hFirst : landauFieldNorm U₀ (fun _ => 1) A ≤ K * (α₀ + α₁))
+    (hStencil : ∀ μ x, x ∈ F →
+      let s := sp S.L S.k (S.toDomSeq.sc x - 1)
+      ‖Ds2 (aC S) U₀ (D1 (aC S) U₀ A) μ x‖ ≤
+        (2 * α₀ + 512 * N * (3 * α₂ * (K * (α₀ + α₁)) + 3 * α₂ * α₀ + α₂^3)) / s^3 ∧
+      ‖Kop (aC S) U₀ A μ x‖ ≤ 60 * Real.sqrt N * α₀ * α₂ / s^3) :
+    RegionalGaugeBoundsOn F U₀ A (aprioriRegionalCoefficient S.L N B K * (α₀ + α₁)) := by
   let ε := α₀ + α₁
   let L := (S.L : ℝ)
   let C₈ := (512 : ℝ) * N
@@ -189,18 +198,11 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
   have hd : 0 ≤ d := mul_nonneg hK hε
   have hL : 0 ≤ L := Nat.cast_nonneg _
   have h₈ : 0 ≤ C₈ := by dsimp only [C₈]; positivity
-  have hα₂' : α₂ ≤ 1 := hSmall₂.trans (min_le_left _ _)
   have hFirstAt (μ : Fin 4) (x : Fine) := gauge_field_norm_pointwise U₀ A hFirst μ x
   have hGrad : ∀ μ ν x, vectorBlockSpacing S x ^ 2 * ‖Dfw (aC S) U₀ ν (A μ) x‖ ≤ d :=
     fun μ ν x => (hFirstAt μ x).2 ν
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
-  obtain ⟨hDiv, hDivBound⟩ := gauge_divergence_weighted hG hU₀.1 hComplex hRM' A hA hGrad
-  have hRegDiff (j : ℕ) (hj : j ≤ S.k) (ν μ : Fin 4) (y : Fine) (hy : S.ef y ∈ S.Ω j) :
-      ‖Dfw (aC S) U₀ ν (A μ) y‖ ≤ d / sp S.L S.k j ^ 2 := by
-    apply (le_div_iff₀ (pow_pos (Lattices.sp_pos S.Lpos _) 2)).2
-    rw [mul_comm]
-    exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Lattices.sp_pos S.Lpos _).le
-      (regional_spacing_le hj hy) 2) (norm_nonneg _)).trans (hGrad μ ν y)
+  obtain ⟨hDiv, hDivBound⟩ := gauge_divergence_weighted hG hU₀ hComplex hRM' A hA hGrad
   have hRemainder : C₈ * (3 * α₀ * α₂ + α₂ ^ 3) ≤ ε := by
     have hCube : α₂ ^ 3 ≤ α₂ ^ 2 := by
       simpa only [← pow_succ, mul_one] using mul_le_mul_of_nonneg_left hα₂' (sq_nonneg α₂)
@@ -209,19 +211,13 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
     have h₃ := mul_nonneg h₈ (sq_nonneg α₂)
     have hq : 4 * C₈ * (α₀ + α₂) * α₂ ≤ ε := hQuad
     nlinarith only [h₁, h₂, h₃, hq]
-  have hTerms (μ : Fin 4) (x : Fine) :
+  have hTerms (μ : Fin 4) (x : Fine) (hx : x ∈ F) :
       vectorBlockSpacing S x ^ 3 * ‖Ds2 (aC S) U₀ (D1 (aC S) U₀ A) μ x‖ ≤ C_D * ε ∧
       vectorBlockSpacing S x ^ 3 * ‖Kop (aC S) U₀ A μ x‖ ≤ C_K * ε := by
     let j := S.toDomSeq.sc x
     let s := sp S.L S.k (j - 1)
     let a := vectorBlockSpacing S x
-    have hj : j ≤ S.k := S.toDomSeq.sc_le x
-    have hx : S.ef x ∈ S.Ω j := S.ef_mem_sc x
-    have hj' : j - 1 ≤ S.k := (Nat.sub_le j 1).trans hj
     have hs : 0 < s := Lattices.sp_pos S.Lpos _
-    have hVal' (κ : Fin 4) (y : Fine) (hy : S.ef y ∈ S.Ω (j - 1)) :
-        ‖A κ y‖ ≤ α₂ / s :=
-      (le_div_iff₀ hs).2 (by rw [mul_comm]; exact hVal _ hj' κ y hy)
     have ha : a ≤ L * s := by
       have h := S.sp_mono (show j ≤ (j - 1) + 1 by omega)
       rw [SeqDom.sp_succ] at h
@@ -233,8 +229,9 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
           (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le ha 3) hY
           (norm_nonneg _) (by positivity)
         _ = _ := by field_simp
-    have hCur := current_second_difference_at hG hGc hconn hRM U₀ A hA
-      hα₀ hα₂ hd hSmall₀ (hSmall₂.trans (min_le_right _ _)) hU₀ hMoved hj hx μ hVal' (hRegDiff _ hj')
+    obtain ⟨hCur,hKop⟩ := hStencil μ x hx
+    change ‖Ds2 (aC S) U₀ (D1 (aC S) U₀ A) μ x‖ ≤
+      (2 * α₀ + C₈ * (3 * α₂ * d + 3 * α₂ * α₀ + α₂^3)) / s^3 at hCur
     have hCurBound : 2 * α₀ + C₈ * (3 * α₂ * d + 3 * α₀ * α₂ + α₂ ^ 3) ≤
         (3 + 3 * C₈ * K) * ε := by
       have h := mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hd hα₂')
@@ -242,7 +239,6 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
       dsimp only [d] at h
       dsimp only [ε] at h hRemainder ⊢
       nlinarith only [h, hRemainder, hα₁]
-    have hKop := (gauge_curvature_terms_at hG hRM U₀ A hα₀ hSmall₀ hU₀ hj hx μ hVal').2
     have hCur' := liftBound _ (by positivity) hCur
     have hKop' := liftBound _ (by positivity) hKop
     have hCold := mul_le_mul_of_nonneg_left hCurBound (pow_nonneg hL 3)
@@ -250,8 +246,11 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
       (mul_le_of_le_one_right hα₀ hα₂').trans (le_add_of_nonneg_right hα₁)
     refine ⟨hCur'.trans (by simpa only [C_D, C₈, mul_assoc, mul_left_comm, mul_comm] using hCold), ?_⟩
     have h := mul_le_mul_of_nonneg_left hKold (show 0 ≤ C_K by dsimp only [C_K]; positivity)
-    exact hKop'.trans (by dsimp only [C_K] at h ⊢; convert h using 1 <;> ring)
-  have hLap (μ : Fin 4) (x : Fine) :
+    refine hKop'.trans ?_
+    dsimp only [C_K] at h ⊢
+    convert h using 1
+    ring
+  have hLap (μ : Fin 4) (x : Fine) (hx : x ∈ F) :
       vectorBlockSpacing S x ^ 3 * ‖Lap (aC S) U₀ (A μ) x‖ ≤ C_L * ε := by
     let a := vectorBlockSpacing S x
     let X := Ds2 (aC S) U₀ (D1 (aC S) U₀ A) μ x
@@ -260,8 +259,8 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
     have he : Lap (aC S) U₀ (A μ) x = X + Y - Z := by
       change _ = X + Y - (X + Y - _)
       abel
-    obtain ⟨hX, hZ⟩ := hTerms μ x
-    have hY := gauge_divergence_gradient_wide hG hWide hU₀.1 hGreen hr
+    obtain ⟨hX, hZ⟩ := hTerms μ x hx
+    have hY := gauge_divergence_gradient_wide hG hWide hU₀ hGreen hr
       (show 0 ≤ 4 * L ^ 2 * d by positivity) A hGauge hDiv hDivBound μ x
     have hY' : a ^ 3 * ‖Y‖ ≤ C_P * ε := hY.trans_eq (by dsimp only [d, C_P]; ring)
     have hAdd : ‖X + Y‖ ≤ ‖X‖ + ‖Y‖ := norm_add_le _ _
@@ -287,7 +286,7 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
     have h₂ : 0 ≤ C_P := by dsimp only [C_P]; positivity
     dsimp only [C_L]
     linarith only [h₁, h₂]
-  intro j hj μ x hx
+  intro j hj μ x hx hxF
   have hs := regional_spacing_le hj hx
   have ha := (Lattices.sp_pos (k := S.k) S.Lpos j).le
   dsimp only
@@ -297,9 +296,53 @@ theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInpu
   · exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hs 2) (norm_nonneg _)).trans
       (((hFirstAt μ x).2 ν).trans (mul_le_mul_of_nonneg_right hK2 hε))
   · exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hs 3) (norm_nonneg _)).trans
-      ((hTerms μ x).1.trans (mul_le_mul_of_nonneg_right hD2 hε))
+      ((hTerms μ x hxF).1.trans (mul_le_mul_of_nonneg_right hD2 hε))
   · exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ ha hs 3) (norm_nonneg _)).trans
-      ((hLap μ x).trans (mul_le_mul_of_nonneg_right hL2 hε))
+      ((hLap μ x hxF).trans (mul_le_mul_of_nonneg_right hL2 hε))
+
+/-- The first-order bound implies all four regional estimates in the Landau gauge. -/
+theorem gauge_apriori_regional_of_first_order {G : GaugeGroup N} (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM)
+    (hRM' : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    {ΩD : Set (Tor (ellT S.L S.mT))} (hWide : S.IsWide ΩD)
+    (U₀ : Cfg) (A : Forms) (hA : ∀ μ x, A μ x ∈ G.lieC)
+    {α₀ α₁ α₂ r B K : ℝ} (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂)
+    (hSmall₀ : α₀ ≤ 1 / (48 * Real.sqrt N))
+    (hSmall₂ : α₂ ≤ min 1 (1 / (48 * Real.sqrt N)))
+    (hQuad : (4 * (512 * N : ℝ)) * (α₀ + α₂) * α₂ ≤ α₀ + α₁)
+    (hr : 0 ≤ r) (hK : 0 ≤ K)
+    (hU₀ : RegularField S hG U₀ α₀)
+    (hMoved : RegularField S hG (AverageHolo.moveC U₀ (aC S • A)) α₀)
+    (hGauge : InLandauGauge S hG ΩD U₀ A)
+    (hVal : ∀ j ≤ S.k, ∀ μ x, S.ef x ∈ S.Ω j → sp S.L S.k j * ‖A μ x‖ ≤ α₂)
+    (hGreen : RetainedGlobalGreenClaims hG ΩD U₀ r B)
+    (hFirst : landauFieldNorm U₀ (fun _ => 1) A ≤ K * (α₀ + α₁)) :
+    RegionalGaugeBounds S U₀ A (aprioriRegionalCoefficient S.L N B K * (α₀ + α₁)) := by
+  have hd : 0 ≤ K * (α₀ + α₁) := mul_nonneg hK (add_nonneg hα₀ hα₁)
+  have hReg := gauge_apriori_regional_from_stencil hG hGc hconn hRM' hWide U₀ A Set.univ hA
+    hα₀ hα₁ hα₂ (hSmall₂.trans (min_le_left _ _)) hQuad hr hK hU₀.1 hGauge hGreen hFirst
+    (by
+      intro μ x _
+      let j := S.toDomSeq.sc x
+      let s := sp S.L S.k (j - 1)
+      have hj : j ≤ S.k := S.toDomSeq.sc_le x
+      have hPrev : j - 1 ≤ S.k := (Nat.sub_le j 1).trans hj
+      have hx : S.ef x ∈ S.Ω j := S.ef_mem_sc x
+      have hs : 0 < s := Lattices.sp_pos S.Lpos _
+      have hVal' (κ : Fin 4) (y : Fine) (hy : S.ef y ∈ S.Ω (j - 1)) : ‖A κ y‖ ≤ α₂ / s :=
+        (le_div_iff₀ hs).2 (by rw [mul_comm]; exact hVal _ hPrev κ y hy)
+      have hDiff (κ ρ : Fin 4) (y : Fine) (hy : S.ef y ∈ S.Ω (j - 1)) :
+          ‖Dfw (aC S) U₀ κ (A ρ) y‖ ≤ (K * (α₀ + α₁)) / s^2 := by
+        apply (le_div_iff₀ (pow_pos hs 2)).2
+        rw [mul_comm]
+        exact (mul_le_mul_of_nonneg_right
+          (pow_le_pow_left₀ hs.le (regional_spacing_le hPrev hy) 2) (norm_nonneg _)).trans
+          ((gauge_field_norm_pointwise U₀ A hFirst ρ y).2 κ)
+      exact ⟨current_second_difference_at hG hGc hconn hRM U₀ A hA
+          hα₀ hα₂ hd hSmall₀ (hSmall₂.trans (min_le_right _ _)) hU₀ hMoved hj hx μ hVal' hDiff,
+        (gauge_curvature_terms_at hG hRM U₀ A hα₀ hSmall₀ hU₀ hj hx μ hVal').2⟩)
+  exact fun j hj μ x hx => hReg j hj μ x hx (Set.mem_univ _)
 
 end
 

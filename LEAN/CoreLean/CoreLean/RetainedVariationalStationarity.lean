@@ -24,21 +24,26 @@ private theorem gauge_one_config {n : ℕ} [NeZero n] (U : Config N n) : U.gauge
   funext μ x
   simp only [Config.gauge, one_mul, _root_.inv_one, mul_one]
 
+/-- Continuity of the matrix entries of an invertible link curve. -/
+theorem continuousAt_link_of_entries (Γ : ℝ → GLN)
+    (hC : ContinuousAt (fun t => (Γ t : Mat)) 0) : ContinuousAt Γ 0 := by
+  have hI : AnalyticAt ℂ Ring.inverse (Γ 0 : Mat) :=
+    analyticAt_inverse (𝕜 := ℂ) (Γ 0)
+  have hComp : ContinuousAt (fun t => Ring.inverse (Γ t : Mat)) 0 :=
+    hI.continuousAt.comp_of_eq hC rfl
+  have hInv : ContinuousAt (fun t => (((Γ t)⁻¹ : GLN) : Mat)) 0 := by
+    simpa only [Ring.inverse_unit] using hComp
+  have hOp : ContinuousAt (fun t => MulOpposite.op (((Γ t)⁻¹ : GLN) : Mat)) 0 :=
+    MulOpposite.continuous_op.continuousAt.comp_of_eq hInv rfl
+  exact (Units.isInducing_embedProduct (M := Mat)).continuousAt_iff.2
+    (by simpa only [Function.comp_def, Units.embedProduct_apply] using hC.prodMk hOp)
+
 /-- Continuity of the matrix entries of a field curve implies continuity
 of the curve in the topology on invertible link configurations. -/
 theorem continuousAt_config_of_entries (S : SeqDom) (Γ : ℝ → Cfg[S])
-    (hC : ∀ μ x, ContinuousAt (fun t => (Γ t μ x : Mat)) 0) : ContinuousAt Γ 0 := by
-  refine continuousAt_pi.2 fun μ => continuousAt_pi.2 fun x => ?_
-  have hI : AnalyticAt ℂ Ring.inverse (Γ 0 μ x : Mat) :=
-    analyticAt_inverse (𝕜 := ℂ) (Γ 0 μ x)
-  have hComp : ContinuousAt (fun t => Ring.inverse (Γ t μ x : Mat)) 0 :=
-    hI.continuousAt.comp_of_eq (hC μ x) rfl
-  have hInv : ContinuousAt (fun t => (((Γ t μ x)⁻¹ : GLN) : Mat)) 0 := by
-    simpa only [Ring.inverse_unit] using hComp
-  have hOp : ContinuousAt (fun t => MulOpposite.op (((Γ t μ x)⁻¹ : GLN) : Mat)) 0 :=
-    MulOpposite.continuous_op.continuousAt.comp_of_eq hInv rfl
-  exact (Units.isInducing_embedProduct (M := Mat)).continuousAt_iff.2
-    (by simpa only [Function.comp_def, Units.embedProduct_apply] using (hC μ x).prodMk hOp)
+    (hC : ∀ μ x, ContinuousAt (fun t => (Γ t μ x : Mat)) 0) : ContinuousAt Γ 0 :=
+  continuousAt_pi.2 fun μ => continuousAt_pi.2 fun x =>
+    continuousAt_link_of_entries (fun t => Γ t μ x) (hC μ x)
 
 private theorem derivative_mem_real_form (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     {Y : ℝ → Forms[S]} {A : Forms[S]} (hY₀ : Y 0 = 0) (hD : HasDerivAt Y A 0)

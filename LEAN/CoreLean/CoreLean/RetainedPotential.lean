@@ -26,19 +26,18 @@ private theorem retainedPotential_analytic_pair (hG : G.LieInput) {F K : Lie[hG]
   have h := (P.analyticAt_bilinear (F A,K A)).comp (f := fun B : Lie[hG] => (F B,K B)) hFK
   exact h
 
-/-- Analyticity of the physical potential expression from its analytic
-linearising map. -/
-theorem retainedPotential_Vpot_analytic (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (J : Forms)
-    (H : Rows[ΩD] →ₗ[ℂ] Forms) (D : Forms → Rows[ΩD]) (Δ : Module.End ℂ Forms)
-    {A : Lie[hG]} (hD : AnalyticAt ℂ (fun B : Lie[hG] => D B.val) A) :
-    AnalyticAt ℂ (fun B : Lie[hG] => Vpot (aC S) hG U J H D
-      (fun X => D X - retainedConstraintQuadratic ΩD U X X) Δ B.val) A := by
+/-- Analyticity of the physical potential from its correction and
+the part of the correction above quadratic order. -/
+theorem retainedPotential_Vpot_analytic_of_corrections
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [FiniteDimensional ℂ F]
+    (hG : G.LieInput) (U : Cfg) (J : Forms)
+    (H : F →ₗ[ℂ] Forms) (D D₃ : Forms → F) (Δ : Module.End ℂ Forms)
+    {A : Lie[hG]} (hD : AnalyticAt ℂ (fun B : Lie[hG] => D B.val) A)
+    (hD₃ : AnalyticAt ℂ (fun B : Lie[hG] => D₃ B.val) A) :
+    AnalyticAt ℂ (fun B : Lie[hG] => Vpot (aC S) hG U J H D D₃ Δ B.val) A := by
   let HL := H.toContinuousLinearMap
   let DL := LinearMap.toContinuousLinearMap (Δ : Forms →ₗ[ℂ] Forms)
-  let D₃ (X : Forms) := D X - retainedConstraintQuadratic ΩD U X X
   have hI : AnalyticAt ℂ (fun B : Lie[hG] => B.val) A := (lieForms hG).subtypeL.analyticAt A
-  have hQ := (retainedConstraintQuadratic_analytic ΩD U A.val).comp hI
-  have hD₃ : AnalyticAt ℂ (fun B : Lie[hG] => D₃ B.val) A := hD.sub hQ
   have hH : AnalyticAt ℂ (fun B : Lie[hG] => H (D B.val)) A := (HL.analyticAt _).comp hD
   have hH₃ : AnalyticAt ℂ (fun B : Lie[hG] => H (D₃ B.val)) A := (HL.analyticAt _).comp hD₃
   have hΔ : AnalyticAt ℂ (fun B : Lie[hG] => Δ (H (D B.val))) A := (DL.analyticAt _).comp hH
@@ -49,6 +48,16 @@ theorem retainedPotential_Vpot_analytic (hG : G.LieInput) (ΩD : Set Torus) (U :
   have h₄ := (analyticAt_V0 (aC S) hG (aC_ne S) U (A.val - H (D A.val))).comp
     (f := fun B : Lie[hG] => B.val - H (D B.val)) hT
   exact ((h₁.sub h₂).add h₃).add h₄
+
+/-- Analyticity of the physical potential expression from its analytic
+linearising map. -/
+theorem retainedPotential_Vpot_analytic (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (J : Forms)
+    (H : Rows[ΩD] →ₗ[ℂ] Forms) (D : Forms → Rows[ΩD]) (Δ : Module.End ℂ Forms)
+    {A : Lie[hG]} (hD : AnalyticAt ℂ (fun B : Lie[hG] => D B.val) A) :
+    AnalyticAt ℂ (fun B : Lie[hG] => Vpot (aC S) hG U J H D
+      (fun X => D X - retainedConstraintQuadratic ΩD U X X) Δ B.val) A :=
+  retainedPotential_Vpot_analytic_of_corrections hG U J H D _ Δ hD
+    (hD.sub ((retainedConstraintQuadratic_analytic ΩD U A.val).comp ((lieForms hG).subtypeL.analyticAt A)))
 
 private theorem retainedPotential_Vpot_order (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (J : Forms)
     (hU : ∀ i x, U i x ∈ G.complexified) (H : Rows[ΩD] →ₗ[ℂ] Forms)

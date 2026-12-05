@@ -29,13 +29,13 @@ private theorem complexCurrent_row_spacing_le (hRM : 4 * S.L ≤ S.R * S.L ^ S.m
 
 /-- Small moved configurations have bounded averaging kernels, and their
 kernel difference carries the inverse weight of the averaging row. -/
-theorem complexCurrent_weighted_average_control
+theorem complexCurrent_weighted_average_control_of_row_plaquettes
     (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) {δ : ℝ} (hδ : 0 ≤ δ) :
     ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
     ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (ε * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U ε →
       ∀ (A A' : Form1 N (SequenceAverages.N0 S)),
         landauFieldNorm U (fun _ => 1) A ≤ r → landauFieldNorm U (fun _ => 1) A' ≤ r →
         let QX (X : Form1 N (SequenceAverages.N0 S)) :=
@@ -46,8 +46,8 @@ theorem complexCurrent_weighted_average_control
         ∀ (w : Bp S → ℝ), RetainedAverageWeight S δ w → ∀ c F,
           w (layerInitialCenter c) * ‖QX A' F c - QX A F c‖ ≤
             C * landauFieldNorm U w (A' - A) * mass c F := by
-  obtain ⟨r₀, _, hr₀, _, hRow⟩ := complexCurrent_moved_average_bounds hGc L hL
-  obtain ⟨r₁, C₁, hr₁, hC₁, hDiff⟩ := complexCurrent_moved_average_difference hGc L hL
+  obtain ⟨r₀, _, hr₀, _, hRow⟩ := complexCurrent_moved_average_bounds_of_row_plaquettes hGc L hL
+  obtain ⟨r₁, C₁, hr₁, hC₁, hDiff⟩ := complexCurrent_moved_average_difference_of_row_plaquettes hGc L hL
   let K := (L : ℝ)^3 * Real.exp (δ * L)
   let r := min r₀ (r₁ / ((L : ℝ) + 1))
   let C := C₁ * K
@@ -110,6 +110,27 @@ theorem complexCurrent_weighted_average_control
         ((le_div_iff₀ hwc).mp (min_le_right _ _)) hC₁) hm
     _ = _ := by dsimp [C]; ring
 
+theorem complexCurrent_weighted_average_control
+    (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) {δ : ℝ} (hδ : 0 ≤ δ) :
+    ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+    ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (ε * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (A A' : Form1 N (SequenceAverages.N0 S)),
+        landauFieldNorm U (fun _ => 1) A ≤ r → landauFieldNorm U (fun _ => 1) A' ≤ r →
+        let QX (X : Form1 N (SequenceAverages.N0 S)) :=
+          Qseq S (fun _ => True) logUnit (AverageHolo.moveC U (aC S • X))
+        let mass (c : LBond S) (F : Form1 N (SequenceAverages.N0 S)) :=
+          (((S.L : ℝ)^c.scale)^4)⁻¹ * ∑ e ∈ layerAverageSupport S c, ‖F e.2 e.1‖
+        (∀ c F, ‖QX A F c‖ ≤ 3 * mass c F) ∧
+        ∀ (w : Bp S → ℝ), RetainedAverageWeight S δ w → ∀ c F,
+          w (layerInitialCenter c) * ‖QX A' F c - QX A F c‖ ≤
+            C * landauFieldNorm U w (A' - A) * mass c F := by
+  obtain ⟨r,C,hr,hC,h⟩ := complexCurrent_weighted_average_control_of_row_plaquettes hGc L hL hδ
+  refine ⟨r,C,hr,hC,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

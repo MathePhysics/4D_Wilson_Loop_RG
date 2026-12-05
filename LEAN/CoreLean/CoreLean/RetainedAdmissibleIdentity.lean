@@ -226,7 +226,8 @@ lemma levelPoint_mem_lattice (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Level[
   intro ν
   exact ⟨(x ν).val, by rw [levelPoint_apply S hj]; push_cast; rfl⟩
 
-private lemma levelPoint_intCast (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Fin 4 → ℤ) :
+/-- The physical site of an integer lattice lift is independent of the chosen representative. -/
+lemma levelPoint_intCast (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Fin 4 → ℤ) :
     levelPoint S j (fun ν => (x ν : ZMod (nn (hS S) S.mT S.k j))) =
       fun ν => ((((x ν : ℤ) : ℝ) * sp S.L S.k j : ℝ) : AddCircle (ellT S.L S.mT)) := by
   funext ν

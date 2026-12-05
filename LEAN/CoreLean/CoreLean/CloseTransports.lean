@@ -34,23 +34,33 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {n : ℕ} [NeZero n]
 
-/-- The holonomies of two close fields. -/
-theorem hol_ratio {V V0 : Config N n} (hV : V.IsGaugeField) (hV0 : V0.IsGaugeField) {α : ℝ} :
-    ∀ γ : List (Bond n), (∀ t ∈ γ, ‖((V.val t * (V0.val t)⁻¹ : GLN) : Mat) - 1‖ ≤ α) →
+/-- The holonomy comparison needs unitarity only on the path being read. -/
+theorem hol_ratio_of_bonds {V V0 : Config N n} {α : ℝ} :
+    ∀ γ : List (Bond n), (∀ t ∈ γ, IsU (V.val t) ∧ IsU (V0.val t)) →
+      (∀ t ∈ γ, ‖((V.val t * (V0.val t)⁻¹ : GLN) : Mat) - 1‖ ≤ α) →
       ‖((V.hol γ * (V0.hol γ)⁻¹ : GLN) : Mat) - 1‖ ≤ γ.length * α
-  | [], _ => by simp [Config.hol]
-  | t :: γ, hγ => by
-    have ih := hol_ratio hV hV0 γ fun t' ht' => hγ t' (by simp [ht'])
+  | [], _, _ => by simp [Config.hol]
+  | t :: γ, hUnit, hγ => by
+    have ih := hol_ratio_of_bonds γ
+      (fun t' ht' => hUnit t' (List.mem_cons_of_mem _ ht'))
+      (fun t' ht' => hγ t' (List.mem_cons_of_mem _ ht'))
     have ht := hγ t (by simp)
+    have hUt := hUnit t (List.mem_cons_self ..)
     have e : V.hol (t :: γ) * (V0.hol (t :: γ))⁻¹ =
         (V.val t * (V0.val t)⁻¹) * (V0.val t * (V.hol γ * (V0.hol γ)⁻¹) * (V0.val t)⁻¹) := by
       rw [hol_cons, hol_cons]; group
     rw [e]
-    have hu : IsU (V.val t * (V0.val t)⁻¹) := (val_isU hV t).mul (val_isU hV0 t).inv
+    have hu : IsU (V.val t * (V0.val t)⁻¹) := hUt.1.mul hUt.2.inv
     refine (norm_mul_sub_one_le hu).trans ?_
-    rw [norm_conj_sub_one' (val_isU hV0 t)]
+    rw [norm_conj_sub_one' hUt.2]
     simp only [List.length_cons, Nat.cast_add, Nat.cast_one]
     linarith
+
+/-- The holonomies of two close fields. -/
+theorem hol_ratio {V V0 : Config N n} (hV : V.IsGaugeField) (hV0 : V0.IsGaugeField) {α : ℝ}
+    (γ : List (Bond n)) (hγ : ∀ t ∈ γ, ‖((V.val t * (V0.val t)⁻¹ : GLN) : Mat) - 1‖ ≤ α) :
+    ‖((V.hol γ * (V0.hol γ)⁻¹ : GLN) : Mat) - 1‖ ≤ γ.length * α :=
+  hol_ratio_of_bonds γ (fun t _ => ⟨val_isU hV t, val_isU hV0 t⟩) hγ
 
 /-- The uniqueness of the mean transport. -/
 theorem isMeanOf_unique {k : ℕ} (hk : 0 < k) (W : Fin k → GLN) (x₀ : Fin k) (Y : Fin k → Mat)

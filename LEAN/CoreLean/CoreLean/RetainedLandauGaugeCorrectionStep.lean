@@ -122,10 +122,102 @@ theorem correctionRadius_choose (L : ℕ) {ρ B_R C_H C : ℝ} (hρ : 0 < ρ)
       _ ≤ D * β := mul_le_mul_of_nonneg_right h₃ hβ
       _ ≤ 1 := hOnehalf.trans (by norm_num)
 
+/-- The quantitative correction and its residual on the same selected gauge parameter. -/
+def RetainedLandauCorrectionWithResidualAt (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (m : ℕ) (cₐ Cₐ : ℝ)
+    (Y₂ : Forms[S] → Scalars[S] → Coarse[S.truncate m]) (Adm : (Fine[S] → GLN) → Prop) : Prop :=
+  let T := S.truncate m
+  ∀ (A₁ : Forms[S]) (u₁ : Site (SequenceAverages.N0 S) → GLN) (β : ℝ),
+    0 ≤ β → β ≤ cₐ →
+    (∀ μ x, A₁ μ x ∈ G.lie) → (∀ x, u₁ x ∈ G.carrier) →
+    (∀ j ≤ m, ∀ μ x, S.ef x ∈ S.Ω j →
+      let a := sp S.L S.k (min j (m - 1))
+      a * ‖A₁ μ x‖ ≤ β ∧ ∀ ν : Fin 4, a ^ 2 * ‖Dfw (aC S) U₀ ν (A₁ μ) x‖ ≤ β) →
+    Adm u₁ →
+    InAxialGauge T .mean U₀ ((AverageHolo.moveC U₀ (aC S • A₁)).gauge u₁) →
+    ∃ lam : Scalars[S],
+      let A' := correctedField T U₀ A₁ lam
+      let u' := fun x => expU (Complex.I • lam x)
+      (∀ x, lam x ∈ G.lie) ∧ (∀ μ x, A' μ x ∈ G.lie) ∧
+      Admissible T .mean U₀ (fun x => u₁ x * u' x) ∧
+      (AverageHolo.moveC U₀ (aC S • A₁)).gauge (fun x => (u' x)⁻¹) =
+        AverageHolo.moveC U₀ (aC S • A') ∧
+      InLandauGauge T hG ΩD U₀ A' ∧
+      (∀ x, ‖lam x‖ ≤ Cₐ * β) ∧
+      (∀ μ x, vectorBlockSpacing T x * ‖D0 (aC S) U₀ lam μ x‖ ≤ Cₐ * β) ∧
+      (∀ μ x, vectorBlockSpacing T x * ‖A' μ x‖ ≤ Cₐ * β) ∧
+      ‖correctionDiamondMap T U₀ lam‖ ≤
+        2 * ‖correctionDiamondMap T U₀ (correctionFixedPointMap T hG ΩD U₀ A₁ (Y₂ A₁) 0)‖
+
+/-- The quantitative correction with the residual estimate implies the
+original induction-step statement. -/
+theorem RetainedLandauCorrectionWithResidualAt.toCorrection (S : SeqDom) {G : GaugeGroup N}
+    (hG : G.LieInput) (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (m : ℕ)
+    (cₐ Cₐ : ℝ) (Y₂ : Forms[S] → Scalars[S] → Coarse[S.truncate m]) (Adm : (Fine[S] → GLN) → Prop)
+    (hAdm : ∀ u, Admissible (S.truncate (m - 1)) .mean U₀ u → Adm u)
+    (h : RetainedLandauCorrectionWithResidualAt S hG ΩD U₀ m cₐ Cₐ Y₂ Adm) :
+    RetainedLandauCorrectionAt S hG ΩD U₀ m cₐ Cₐ := by
+  intro A u β hβ hβc hLie hu hInput huAdm hAxial
+  obtain ⟨lam, hL, hA, hAd, he, hGauge, hB₀, hB₁, hB₂, _⟩ :=
+    h A u β hβ hβc hLie hu hInput (hAdm u huAdm) hAxial
+  exact ⟨lam, correctedField (S.truncate m) U₀ A lam, hL, hA, hAd, he, hGauge, hB₀, hB₁, hB₂⟩
+
 set_option maxHeartbeats 600000 in
 -- The fine lattice is definitionally the same on the prefix and on the original sequence.
 /-- Assemble the exact retained statement of the induction step from the concrete
 admissibility remainder. The smallness constant is uniform in the fields on the prefix. -/
+theorem retainedLandauCorrectionAt_with_residual_of_admissibilityRemainder_at
+    (S : SeqDom) (m : ℕ) {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S])
+    (Y₂ : Forms[S] → Scalars[S] → Coarse[S.truncate m]) (Adm : (Fine[S] → GLN) → Prop)
+    {ρ B_R C_H C C_ap c_ap : ℝ}
+    (hρs : ρ ≤ (2 : ℝ)⁻¹ ^ 14) (hBR : 0 ≤ B_R) (hCH : 0 ≤ C_H) (hC : 0 ≤ C)
+    (hCap : 2 * (S.L : ℝ) + 16 * (S.L : ℝ) ^ 4 * B_R ≤ C_ap)
+    (hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (hU : LatticeKappa.IsGField G U₀)
+    (hW : let T := S.truncate m
+      ∀ y ∈ detB T.toDomSeq, ∀ x ∈ Blk T.toDomSeq (T.toDomSeq.sc y) y,
+      (Wf T U₀ y x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hK0 : let T := S.truncate m
+      SequenceSymmetry.UnitG' T hG
+        (⟨fun _ => True, logUnit, U₀, 0, 1, T.ef ⁻¹' ΩD⟩ : Data T N))
+    (hKD : let T := S.truncate m
+      UnitMD T hG (⟨fun _ => True, logUnit, U₀, 0, 1, T.ef ⁻¹' ΩD⟩ : Data T N))
+    (hOps : GaugeStepOperatorProperties (S.truncate m) hG ΩD U₀ B_R C_H)
+    (hChoose : CorrectionRadiusControl S.L ρ B_R C_H C c_ap)
+    (hY : let T := S.truncate m
+      ∀ (A₁ : Forms[S]) (u₁ : Fine[S] → GLN) (β : ℝ),
+      let K := (S.L : ℝ) * β
+      let r := 8 * (S.L : ℝ) ^ 4 * B_R * β
+      0 ≤ β → K < ρ → 2 * r ≤ ρ →
+      (∀ μ x, A₁ μ x ∈ G.lie) → (∀ x, u₁ x ∈ G.carrier) →
+      Adm u₁ →
+      InAxialGauge T .mean U₀ ((AverageHolo.moveC U₀ (aC S • A₁)).gauge u₁) →
+      (∀ μ x, vectorBlockSpacing T x * ‖A₁ μ x‖ ≤ K) →
+      CorrectionConstraintRemainder T hG ΩD U₀ u₁ r K C (Y₂ A₁)) :
+    RetainedLandauCorrectionWithResidualAt S hG ΩD U₀ m c_ap C_ap Y₂ Adm := by
+  let T := S.truncate m
+  intro A₁ u₁ β hβ hβc hLieA hu hInput hAdm hAxial
+  let K := (S.L : ℝ) * β
+  let r := 8 * (S.L : ℝ) ^ 4 * B_R * β
+  obtain ⟨hr, hKρ, hrρ, hRad, hSmall⟩ := hChoose β hβ hβc
+  obtain ⟨hA, hD⟩ := correctionPrefixInput_bounds S m U₀ A₁ hInput
+  have hConstraint := hY A₁ u₁ β hβ hKρ hrρ hLieA hu hAdm hAxial hA
+  have hAssembly := gaugeCorrectionAssembly_with_residual T hG ΩD U₀ A₁ u₁ (Y₂ A₁)
+    hβ hr hC hBR hCH hRM hU hW hK0 hKD hLieA hA hD
+    (le_of_lt (hKρ.trans_le hρs)) (hrρ.trans hρs) hRad hSmall hOps hConstraint
+  obtain ⟨lam, ⟨hReal, hDiamond, hNewAdm, hGauge, hFieldReal, hExp, hField⟩, hResidual⟩ := hAssembly
+  have hFieldCap : 2 * K + 2 * r ≤ C_ap * β := calc
+    _ = (2 * (S.L : ℝ) + 16 * (S.L : ℝ) ^ 4 * B_R) * β := by dsimp [K, r]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hCap hβ
+  have hK : 0 ≤ K := by dsimp [K]; positivity
+  have hLamCap : r ≤ C_ap * β := by linarith
+  exact ⟨lam, hReal.2, hFieldReal, hNewAdm, hExp, hGauge,
+    fun x => (hDiamond.1 x).trans hLamCap,
+    fun μ x => (hDiamond.2.1 μ x).trans hLamCap,
+    fun μ x => (hField μ x).trans hFieldCap, hResidual⟩
+
+/-- Assemble the original correction conclusion from the same retained proof. -/
 theorem retainedLandauCorrectionAt_of_admissibilityRemainder_at
     (S : SeqDom) (m : ℕ) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S])
@@ -156,26 +248,10 @@ theorem retainedLandauCorrectionAt_of_admissibilityRemainder_at
       (∀ μ x, vectorBlockSpacing T x * ‖A₁ μ x‖ ≤ K) →
       CorrectionConstraintRemainder T hG ΩD U₀ u₁ r K C (Y₂ A₁)) :
     RetainedLandauCorrectionAt S hG ΩD U₀ m c_ap C_ap := by
-  let T := S.truncate m
-  intro A₁ u₁ β hβ hβc hLieA hu hInput hAdm hAxial
-  let K := (S.L : ℝ) * β
-  let r := 8 * (S.L : ℝ) ^ 4 * B_R * β
-  obtain ⟨hr, hKρ, hrρ, hRad, hSmall⟩ := hChoose β hβ hβc
-  obtain ⟨hA, hD⟩ := correctionPrefixInput_bounds S m U₀ A₁ hInput
-  have hConstraint := hY A₁ u₁ β hβ hKρ hrρ hLieA hu hAdm hAxial hA
-  have hAssembly := gaugeCorrectionAssembly T hG ΩD U₀ A₁ u₁ (Y₂ A₁)
-    hβ hr hC hBR hCH hRM hU hW hK0 hKD hLieA hA hD
-    (le_of_lt (hKρ.trans_le hρs)) (hrρ.trans hρs) hRad hSmall hOps hConstraint
-  obtain ⟨lam, hReal, hDiamond, hNewAdm, hGauge, hFieldReal, hExp, hField⟩ := hAssembly
-  have hFieldCap : 2 * K + 2 * r ≤ C_ap * β := calc
-    _ = (2 * (S.L : ℝ) + 16 * (S.L : ℝ) ^ 4 * B_R) * β := by dsimp [K, r]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right hCap hβ
-  have hK : 0 ≤ K := by dsimp [K]; positivity
-  have hLamCap : r ≤ C_ap * β := by linarith
-  exact ⟨lam, correctedField T U₀ A₁ lam, hReal.2, hFieldReal, hNewAdm, hExp, hGauge,
-    fun x => (hDiamond.1 x).trans hLamCap,
-    fun μ x => (hDiamond.2.1 μ x).trans hLamCap,
-    fun μ x => (hField μ x).trans hFieldCap⟩
+  let Adm := Admissible (S.truncate (m - 1)) .mean U₀
+  apply RetainedLandauCorrectionWithResidualAt.toCorrection _ _ _ _ _ _ _ Y₂ Adm (fun _ h => h)
+  exact retainedLandauCorrectionAt_with_residual_of_admissibilityRemainder_at S m hG ΩD U₀ Y₂ Adm
+    hρs hBR hCH hC hCap hRM hU hW hK0 hKD hOps hChoose hY
 
 /-- Choose the common contraction radius and solve the retained induction step. -/
 theorem retainedLandauCorrectionAt_of_admissibilityRemainder

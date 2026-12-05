@@ -600,7 +600,7 @@ theorem retained_divergence_fluctuation_formula {G : GaugeGroup N} (hG : G.LieIn
     dirichletH1 hG ΩD V J (retainedFluctuationQ hG ΩD V v) = _
   rw [hR, hQ, hD]
 
-private theorem retained_divergence_local_norm_zero {ι : Type} [Finite ι]
+theorem retained_divergence_local_norm_zero {ι : Type} [Finite ι]
     (V : Cfg) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y) (β σ : ℝ) :
     landauLocalHolderNorm V w β σ (0 : ι → Fine → Mat) = 0 := by
   apply le_antisymm

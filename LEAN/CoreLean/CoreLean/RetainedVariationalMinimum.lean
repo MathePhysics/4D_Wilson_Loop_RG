@@ -72,7 +72,7 @@ private theorem continuous_hs_matrix : Continuous (hs : Mat → ℝ) := by
   have h := hs_le_opNorm (NeZero.pos N) (X - Y)
   constructor <;> linarith only [hx, hy, h]
 
-private theorem action_im_zero_of_real (S : SeqDom) (G : GaugeGroup N) {U : Cfg[S]}
+theorem action_im_zero_of_real (S : SeqDom) (G : GaugeGroup N) {U : Cfg[S]}
     (hU : IsGField G U) : (action U).im = 0 := by
   change Complex.imCLM (action U) = 0
   simp only [action, map_sum]

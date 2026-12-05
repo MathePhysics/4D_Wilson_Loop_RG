@@ -91,14 +91,40 @@ theorem complexCurrent_moved_row_logs (U : Cfg) (b : LBond S)
   simp only [Config.gauge]
   group
 
+/-- The base plaquettes actually read by the positive-scale rows. -/
+def ComplexCurrentRowPlaquettes (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (ε : ℝ) : Prop :=
+  ∀ c : LBond S, 0 < c.scale → PlaqBoundHS U (rowBox S c)
+    (ε*(a0 S/sp S.L S.k (c.scale-1))^2)
+
+theorem complexCurrent_row_plaquettes_of_region (S : SeqDom)
+    {F : Set (Site (SequenceAverages.N0 S))} (U : Config N (SequenceAverages.N0 S)) {ε : ℝ}
+    (hRM : 4*S.L ≤ S.R*S.L^S.mM)
+    (hF : ∀ c : LBond S, 0 < c.scale → rowBox S c ⊆ F)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j ∩ F) (ε*(a0 S/sp S.L S.k j)^2)) :
+    ComplexCurrentRowPlaquettes S U ε := by
+  intro c hc i j x hx
+  exact hP _ ((Nat.sub_le _ _).trans c.property.1) i j x
+    ⟨⟨rowBox_mem_prev S hRM c hx.1,hF c hc hx.1⟩,⟨rowBox_mem_prev S hRM c hx.2.1,hF c hc hx.2.1⟩,
+      ⟨rowBox_mem_prev S hRM c hx.2.2.1,hF c hc hx.2.2.1⟩,
+      ⟨rowBox_mem_prev S hRM c hx.2.2.2,hF c hc hx.2.2.2⟩⟩
+
+theorem complexCurrent_row_plaquettes_of_global (S : SeqDom)
+    (U : Config N (SequenceAverages.N0 S)) {ε : ℝ} (hRM : 4*S.L ≤ S.R*S.L^S.mM)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (ε*(a0 S/sp S.L S.k j)^2)) :
+    ComplexCurrentRowPlaquettes S U ε := by
+  intro c hc i j x hx
+  exact hP _ ((Nat.sub_le _ _).trans c.property.1) i j x
+    ⟨rowBox_mem_prev S hRM c hx.1,rowBox_mem_prev S hRM c hx.2.1,
+      rowBox_mem_prev S hRM c hx.2.2.1,rowBox_mem_prev S hRM c hx.2.2.2⟩
+
 /-- The physical complex average has a uniform local row bound. Its
 difference from the real row is small on the same chart. -/
-theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
+theorem complexCurrent_moved_average_bounds_of_row_plaquettes (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
     ∃ r D : ℝ, 0 < r ∧ 0 ≤ D ∧
     ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ U : Config N (SequenceAverages.N0 S), LatticeKappa.IsGField G U →
     ∀ {εp α : ℝ}, 0 ≤ εp → εp ≤ r → 0 ≤ α → α ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ A : Form1 N (SequenceAverages.N0 S),
         (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ α) →
       let V := AverageHolo.moveC U (aC S • A)
@@ -169,7 +195,7 @@ theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (h
     rw [hSL]
     have h0 : 19 * Real.sqrt N * (L : ℝ)^2 * εp ≤ 1 / 256 := le_trans (le_add_of_nonneg_right ht) hδ
     nlinarith only [h0, show 0 ≤ Real.sqrt N * (L : ℝ)^2 * εp by positivity]
-  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs S hRM U hU hεp hSmall hP c hpos
+  obtain ⟨u, hu, hlogs⟩ := rowBox_gauge_logs_on_box S U hU hεp hSmall c hpos (hP c hpos)
   have hUlog (e : Site (SequenceAverages.N0 S) × Fin 4)
       (he : e ∈ Bq S c.scale (initialFine S c) c.val.2.2) :
       ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧ ‖X‖ ≤ s * ((S.L : ℝ)^c.scale)⁻¹ := by
@@ -224,6 +250,25 @@ theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (h
     mul_nonneg (mul_nonneg hC (Nat.cast_nonneg L)) hεp,
     mul_nonneg (mul_nonneg hC (Nat.cast_nonneg L)) hα]
 
+/-- The physical complex average has a uniform local row bound. Its
+difference from the real row is small on the same chart. -/
+theorem complexCurrent_moved_average_bounds (hGc : IsClosed G.mats) (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r D : ℝ, 0 < r ∧ 0 ≤ D ∧
+    ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ U : Config N (SequenceAverages.N0 S), LatticeKappa.IsGField G U →
+    ∀ {εp α : ℝ}, 0 ≤ εp → εp ≤ r → 0 ≤ α → α ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ A : Form1 N (SequenceAverages.N0 S),
+        (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ α) →
+      let V := AverageHolo.moveC U (aC S • A)
+      ∀ (c : LBond S) (B : Form1 N (SequenceAverages.N0 S)),
+        let m := (((S.L : ℝ)^c.scale)^4)⁻¹ *
+          ∑ e ∈ Bq S c.scale (initialFine S c) c.val.2.2, ‖B e.2 e.1‖
+        ‖Q[S, V] B c‖ ≤ 3 * m ∧ ‖Q[S, V] B c - Q[S, U] B c‖ ≤ D * (εp + α) * m := by
+  obtain ⟨r,D,hr,hD,h⟩ := complexCurrent_moved_average_bounds_of_row_plaquettes hGc L hL
+  refine ⟨r,D,hr,hD,?_⟩
+  intro S hSL hRM U hU εp α hεp hεr hα hαr hP
+  exact h S hSL hRM U hU hεp hεr hα hαr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

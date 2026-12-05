@@ -39,7 +39,8 @@ theorem retainedConstraintRemainder_shrink {ΩD : Set Torus} {U : Cfg}
   exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hCo hK) (sq_nonneg _)) hB)
 
-private theorem analyticAt_scaledRemainder_family {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+/-- The moving relative-average remainder in the physical spacing coordinates. -/
+theorem analyticAt_scaledRemainder_family {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (ΩD : Set Torus) (U : E → Cfg) (H : E → Rows[ΩD] →L[ℂ] Forms) (p : (E × Forms) × Rows[ΩD])
     (hHa : AnalyticAt ℂ H p.1.1) :
     let X := retainedLinearisingFineScale (N := N) S
@@ -63,7 +64,7 @@ private theorem analyticAt_scaledRemainder_family {E : Type} [NormedAddCommGroup
   have hComp : AnalyticAt ℂ (C ∘ Coord) p := hC.comp hCoord
   exact (Y.toContinuousLinearMap.analyticAt (C (Coord p))).comp (f := C ∘ Coord) hComp
 
-theorem retainedLinearising_joint_of_chart {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+theorem retainedLinearising_joint_with_pointwise_fixed {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     [CompleteSpace E] (ΩD : Set Torus) (U : E → Cfg) (H : E → Rows[ΩD] →L[ℂ] Forms) (p₀ : E)
     {B θ δ c₄ η C₂ C₃ C_Q C_K : ℝ} (hB : 1 ≤ B) (hθ : 0 ≤ θ) (hθδ : θ ≤ δ / 8)
     (hc₄ : 0 < c₄) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hHa : AnalyticAt ℂ H p₀)
@@ -79,7 +80,12 @@ theorem retainedLinearising_joint_of_chart {E : Type} [NormedAddCommGroup E] [No
       (∀ᶠ p in 𝓝 p₀, ∀ A : Forms, V[A] ≤ a₃ →
         retainedLinearisingLayerNorm ΩD (fun _ => 1) (D (p,A)) ≤ a₃ ∧
         D (p,A) = retainedConstraintRemainder ΩD (U p) (A - H p (D (p,A)))) ∧
-      ∀ A : Forms, V[A] ≤ a₃ → AnalyticAt ℂ D (p₀,A) := by
+      (∀ A : Forms, V[A] ≤ a₃ → AnalyticAt ℂ D (p₀,A)) ∧
+      ∀ᶠ p in 𝓝 p₀,
+        ∃ (hHp : RetainedLinearisingHBound ΩD (U p) (H p).toLinearMap B θ)
+          (hRp : RetainedConstraintRemainderAt ΩD (U p) δ c₄ η C₂ C₃ C_Q C_K),
+        (fun A => D (p,A)) = retainedLinearisingFixedPoint ΩD
+          (retainedLinearisingData ΩD (H p).toLinearMap (zero_le_one.trans hB) hθ hθδ hc₄ hC₂ hC₃ hHp hRp) := by
   intro κ κ' a₃
   let X := retainedLinearisingFineScale (N := N) S
   let Y := retainedLinearisingLayerScale (N := N) ΩD
@@ -92,7 +98,7 @@ theorem retainedLinearising_joint_of_chart {E : Type} [NormedAddCommGroup E] [No
   let D (q : E × Forms) := Y.symm ((P q.1).extendedFix (X q.2))
   have hP (p : E) (hp : valid p) : P p = make p hp := dif_pos hp
   have hP₀ : P p₀ = make p₀ hvalid₀ := hP p₀ hvalid₀
-  refine ⟨D, ?_, ?_⟩
+  refine ⟨D, ?_, ?_, ?_⟩
   · filter_upwards [hData] with p hp A hA
     change retainedLinearisingLayerNorm ΩD (fun _ => 1) (retainedLinearisingFixedPoint ΩD (P p) A) ≤ a₃ ∧
       retainedLinearisingFixedPoint ΩD (P p) A = retainedConstraintRemainder ΩD (U p)
@@ -157,6 +163,33 @@ theorem retainedLinearising_joint_of_chart {E : Type} [NormedAddCommGroup E] [No
     let Dscaled (q : E × Forms) := (P q.1).extendedFix (X q.2)
     have hDscaled : AnalyticAt ℂ Dscaled (p₀,A) := hj.comp_of_eq hScaled rfl
     exact (Y.symm.toContinuousLinearMap.analyticAt (Dscaled (p₀,A))).comp (f := Dscaled) hDscaled
+  · filter_upwards [hData] with p hp
+    refine ⟨hp.1,hp.2,?_⟩
+    funext A
+    change retainedLinearisingFixedPoint ΩD (P p) A = retainedLinearisingFixedPoint ΩD (make p hp) A
+    rw [hP p hp]
+
+theorem retainedLinearising_joint_of_chart {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    [CompleteSpace E] (ΩD : Set Torus) (U : E → Cfg) (H : E → Rows[ΩD] →L[ℂ] Forms) (p₀ : E)
+    {B θ δ c₄ η C₂ C₃ C_Q C_K : ℝ} (hB : 1 ≤ B) (hθ : 0 ≤ θ) (hθδ : θ ≤ δ / 8)
+    (hc₄ : 0 < c₄) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hHa : AnalyticAt ℂ H p₀)
+    (hData : ∀ᶠ p in 𝓝 p₀,
+      RetainedLinearisingHBound ΩD (U p) (H p).toLinearMap B θ ∧
+      RetainedConstraintRemainderAt ΩD (U p) δ c₄ η C₂ C₃ C_Q C_K)
+    (hRa : ∀ A : Forms, (S.L : ℝ) * V[A] ≤ c₄ →
+      AnalyticAt ℂ (fun q : E × Forms => retainedConstraintRemainder ΩD (U q.1) q.2) (p₀,A)) :
+    let κ := (C₂ + 1) * (S.L : ℝ)^2
+    let κ' := (C₃ + 1) * (S.L : ℝ) * retainedAverageWeightLoss S δ
+    let a₃ := retainedLinearisingRadius S.L c₄ κ κ' B
+    ∃ D : E × Forms → Rows[ΩD],
+      (∀ᶠ p in 𝓝 p₀, ∀ A : Forms, V[A] ≤ a₃ →
+        retainedLinearisingLayerNorm ΩD (fun _ => 1) (D (p,A)) ≤ a₃ ∧
+        D (p,A) = retainedConstraintRemainder ΩD (U p) (A - H p (D (p,A)))) ∧
+      ∀ A : Forms, V[A] ≤ a₃ → AnalyticAt ℂ D (p₀,A) := by
+  dsimp only
+  obtain ⟨D,hD,hAnalytic,_⟩ := retainedLinearising_joint_with_pointwise_fixed ΩD U H p₀
+    hB hθ hθδ hc₄ hC₂ hC₃ hHa hData hRa
+  exact ⟨D,hD,hAnalytic⟩
 
 /-- The holomorphic family refinement of the physical linearising proposition. -/
 theorem retained_linearising_pair_joint (G : GaugeGroup N) (hGc : IsClosed G.mats)

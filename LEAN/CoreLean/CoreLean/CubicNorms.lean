@@ -164,6 +164,105 @@ lemma local_of_weighted (ha : a ≠ 0) {x z : Site n} (hxz : S.sc x ≤ S.sc z +
     _ = (S.L : ℝ) ^ p * (S.spacing ‖a‖ (S.sc z) ^ p * v) := by ring
     _ ≤ (S.L : ℝ) ^ p * m := mul_le_mul_of_nonneg_left h (by positivity)
 
+/-- The cubic action gradient at a single bond needs only the
+predecessor-scale plaquettes in its incident stencil. -/
+theorem cubic_gradient_at_of_local [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ S.RM) (U : Config N n)
+    (hU : ∀ μ x, U μ x ∈ G.complexified) {ε : ℝ} (hε : 0 ≤ ε)
+    (hLε : (S.L : ℝ)^2 * ε ≤ 1 / (48 * Real.sqrt N))
+    (hTr : ∀ μ x (Z : Mat), ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (U μ x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
+    (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)
+    {m : ℝ} (hm0 : 0 ≤ m) (hm : m ≤ 1 / (48 * Real.sqrt N) / (2 * S.L))
+    (μ : Fin 4) (x : Site n)
+    (hAloc : ∀ ν, ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        ∀ l : Fin 4, ‖A l z‖ ≤ (S.L : ℝ) / S.spacing ‖a‖ (S.sc x) * m)
+    (hDloc : ∀ ν, ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        ∀ κ l : Fin 4, ‖Dfw a U κ (A l) z‖ ≤ (S.L : ℝ)^2 / (S.spacing ‖a‖ (S.sc x))^2 * m)
+    (hP : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      (∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        z ∈ S.Ω (S.sc x - 1)) →
+      ‖(plaq U ν μ y : Mat) - 1‖ ≤ ε * (‖a‖ / S.spacing ‖a‖ (S.sc x - 1))^2) :
+    (S.spacing ‖a‖ (S.sc x))^3 * ‖N0 a hG U A μ x‖ ≤
+      4 * (56 * Real.sqrt N * (S.L : ℝ)^3 + 72 * (S.L : ℝ)^3 + 6 * (512 * N) * (S.L : ℝ)^4) *
+        m^2 := by
+  have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
+  set s := S.spacing ‖a‖ (S.sc x) with hsdef
+  have hs0 : 0 < s := S.spacing_pos hη _
+  -- the sites of `st(b)` have the scale `≥ j(x) - 1`
+  have hnear : ∀ ν, ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        S.sc x ≤ S.sc z + 1 := fun ν y hy z hz => S.near hRM (star_near x μ ν hy hz)
+  have hb := cubic_gradient_bond a hG ha U hU A hA μ x (s := s) (L := S.L) (m := m) (ε := ε)
+    (S.le_spacing hη _) S.one_le_L hm0 hε hLε hm ?_ ?_ ?_ ?_ ?_ ?_
+  · calc s ^ 3 * ‖N0 a hG U A μ x‖
+        ≤ s ^ 3 * (4 * (56 * Real.sqrt N * (S.L : ℝ) ^ 3 + 72 * (S.L : ℝ) ^ 3 +
+            6 * (512 * N) * (S.L : ℝ) ^ 4) * (s ^ 3)⁻¹ * m ^ 2) :=
+          mul_le_mul_of_nonneg_left hb (by positivity)
+      _ = _ := by field_simp
+  · -- the plaquettes: their corners lie in `Ω_{j-1}`
+    intro ν hν y hy
+    have hcorner : ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        z ∈ S.Ω (S.sc x - 1) := fun z hz =>
+      (S.mem_iff z _).mpr (by have := hnear ν y hy z hz; omega)
+    refine (hP ν hν y hy hcorner).trans ?_
+    have hle : s ≤ S.L * S.spacing ‖a‖ (S.sc x - 1) := S.spacing_le hη (by omega)
+    have hpos := S.spacing_pos hη (S.sc x - 1)
+    have hq : ‖a‖ / S.spacing ‖a‖ (S.sc x - 1) ≤ S.L * (‖a‖ / s) := by
+      rw [div_le_iff₀ hpos, mul_comm (S.L : ℝ), mul_assoc, div_mul_eq_mul_div, le_div_iff₀ hs0]
+      nlinarith
+    calc ε * (‖a‖ / S.spacing ‖a‖ (S.sc x - 1)) ^ 2 ≤ ε * (S.L * (‖a‖ / s)) ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hq 2) hε
+      _ = (S.L : ℝ) ^ 2 * ε * (‖a‖ / s) ^ 2 := by ring
+  · intro ν _ y hy
+    exact ⟨hAloc ν y hy y (by simp) ν, hAloc ν y hy y (by simp) μ,
+      hAloc ν y hy (y + unit _ ν) (by simp) μ, hAloc ν y hy (y + unit _ μ) (by simp) ν⟩
+  · intro ν _ y _ Z
+    exact ⟨(hTr ν y Z).1, (hTr μ y Z).1⟩
+  · intro ν _ Z
+    simp only [Config.val, Bond.pos, Bond.dir, Bond.site, if_false]
+    exact (hTr ν (x - unit n ν) Z).2
+  · intro ν _ y hy
+    exact ⟨hDloc ν y hy y (by simp) ν μ, hDloc ν y hy y (by simp) μ ν⟩
+  · intro ν _
+    exact hDloc ν (x - unit _ ν) (by simp) (x - unit _ ν) (by simp) ν ν
+
+/-- The cubic gradient bound from the global order-star norm. -/
+theorem cubic_gradient_at [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ S.RM) (U : Config N n)
+    (hU : ∀ μ x, U μ x ∈ G.complexified) {ε : ℝ} (hε : 0 ≤ ε)
+    (hLε : (S.L : ℝ)^2 * ε ≤ 1 / (48 * Real.sqrt N))
+    (hTr : ∀ μ x (Z : Mat), ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖ ∧ ‖Ad (U μ x)⁻¹ Z‖ ≤ 2 * ‖Z‖)
+    (A : Form1 N n) (hA : ∀ μ x, A μ x ∈ G.lieC)
+    (hm : S.normStar a U A ≤ 1 / (48 * Real.sqrt N) / (2 * S.L))
+    (μ : Fin 4) (x : Site n)
+    (hP : ∀ ν, ν ≠ μ → ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      (∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        z ∈ S.Ω (S.sc x - 1)) →
+      ‖(plaq U ν μ y : Mat) - 1‖ ≤ ε * (‖a‖ / S.spacing ‖a‖ (S.sc x - 1))^2) :
+    (S.spacing ‖a‖ (S.sc x))^3 * ‖N0 a hG U A μ x‖ ≤
+      4 * (56 * Real.sqrt N * (S.L : ℝ)^3 + 72 * (S.L : ℝ)^3 + 6 * (512 * N) * (S.L : ℝ)^4) *
+        S.normStar a U A^2 := by
+  have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
+  set m := S.normStar a U A with hmdef
+  have hm0 : 0 ≤ m := (S.wnorm_nonneg hη (-1) fun μ x => A μ x).trans (le_max_left _ _)
+  set s := S.spacing ‖a‖ (S.sc x) with hsdef
+  have hs0 : 0 < s := S.spacing_pos hη _
+  -- the sites of `st(b)` have the scale `≥ j(x) - 1`
+  have hnear : ∀ ν, ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
+      ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
+        S.sc x ≤ S.sc z + 1 := fun ν y hy z hz => S.near hRM (star_near x μ ν hy hz)
+  have hAloc : ∀ (l : Fin 4) (z : Site n), S.sc x ≤ S.sc z + 1 → ‖A l z‖ ≤ S.L / s * m := by
+    intro l z hxz
+    have := S.local_of_weighted a ha hxz 1 (norm_nonneg _)
+      (by simpa using S.normStar_A a U A l z)
+    simpa [hsdef] using this
+  have hDloc : ∀ (κ l : Fin 4) (z : Site n), S.sc x ≤ S.sc z + 1 →
+      ‖Dfw a U κ (A l) z‖ ≤ (S.L : ℝ) ^ 2 / s ^ 2 * m := fun κ l z hxz =>
+    S.local_of_weighted a ha hxz 2 (norm_nonneg _) (S.normStar_D a U A κ l z)
+  exact S.cubic_gradient_at_of_local a hG ha hRM U hU hε hLε hTr A hA hm0 hm μ x
+    (fun ν y hy z hz l => hAloc l z (hnear ν y hy z hz))
+    (fun ν y hy z hz κ l => hDloc κ l z (hnear ν y hy z hz)) hP
+
 /-- `lem:cubic-gradient` (`eq:cubic-gradient`): for a sequence of domains with `RM ≥ 1`, a configuration whose
 plaquettes with corners in `Ω_j` satisfy `‖𝐔(∂p) - 1‖ ≤ ε(η/a_j)²`, `L²ε ≤ c₆`, whose transports change the
 operator norm by a factor of at most `2`, and a `1`-form `A` with values in `𝔤^c` and `‖A‖_{∞,*} ≤ c₆/(2L)`:
@@ -180,66 +279,10 @@ theorem cubic_gradient [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (hRM : 1 ≤ 
     S.wnorm ‖a‖ (-3) (fun μ x => N0 a hG U A μ x) ≤
       4 * (56 * Real.sqrt N * (S.L : ℝ) ^ 3 + 72 * (S.L : ℝ) ^ 3 + 6 * (512 * N) * (S.L : ℝ) ^ 4) *
         S.normStar a U A ^ 2 := by
-  have hη : 0 < ‖a‖ := norm_pos_iff.mpr ha
-  set m := S.normStar a U A with hmdef
-  have hm0 : 0 ≤ m := (S.wnorm_nonneg hη (-1) fun μ x => A μ x).trans (le_max_left _ _)
   refine S.wnorm_le ‖a‖ (-3) _ fun μ x => ?_
-  simp only [neg_neg]
-  set s := S.spacing ‖a‖ (S.sc x) with hsdef
-  have hs0 : 0 < s := S.spacing_pos hη _
-  -- the sites of `st(b)` have the scale `≥ j(x) - 1`
-  have hnear : ∀ ν, ∀ y ∈ ({x, x - unit n ν} : Finset (Site n)),
-      ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
-        S.sc x ≤ S.sc z + 1 := fun ν y hy z hz => S.near hRM (star_near x μ ν hy hz)
-  have hAloc : ∀ (l : Fin 4) (z : Site n), S.sc x ≤ S.sc z + 1 → ‖A l z‖ ≤ S.L / s * m := by
-    intro l z hxz
-    have := S.local_of_weighted a ha hxz 1 (norm_nonneg _)
-      (by simpa using S.normStar_A a U A l z)
-    simpa [hsdef] using this
-  have hDloc : ∀ (κ l : Fin 4) (z : Site n), S.sc x ≤ S.sc z + 1 →
-      ‖Dfw a U κ (A l) z‖ ≤ (S.L : ℝ) ^ 2 / s ^ 2 * m := fun κ l z hxz =>
-    S.local_of_weighted a ha hxz 2 (norm_nonneg _) (S.normStar_D a U A κ l z)
-  have hb := cubic_gradient_bond a hG ha U hU A hA μ x (s := s) (L := S.L) (m := m) (ε := ε)
-    (S.le_spacing hη _) S.one_le_L hm0 hε hLε hm ?_ ?_ ?_ ?_ ?_ ?_
-  · -- `‖𝖭₀(A)(b)‖ ≤ C₀s⁻³m²` gives `s³‖𝖭₀(A)(b)‖ ≤ C₀m²`
-    have e : s ^ (3 : ℤ) = s ^ 3 := by norm_cast
-    rw [e]
-    calc s ^ 3 * ‖N0 a hG U A μ x‖
-        ≤ s ^ 3 * (4 * (56 * Real.sqrt N * (S.L : ℝ) ^ 3 + 72 * (S.L : ℝ) ^ 3 +
-            6 * (512 * N) * (S.L : ℝ) ^ 4) * (s ^ 3)⁻¹ * m ^ 2) :=
-          mul_le_mul_of_nonneg_left hb (by positivity)
-      _ = _ := by field_simp
-  · -- the plaquettes: their corners lie in `Ω_{j-1}`
-    intro ν hν y hy
-    have hcorner : ∀ z ∈ ({y, y + unit n ν, y + unit n μ, y + unit n ν + unit n μ} : Finset (Site n)),
-        z ∈ S.Ω (S.sc x - 1) := fun z hz =>
-      (S.mem_iff z _).mpr (by have := hnear ν y hy z hz; omega)
-    refine (hP (S.sc x - 1) ν μ y hcorner).trans ?_
-    have hle : s ≤ S.L * S.spacing ‖a‖ (S.sc x - 1) := S.spacing_le hη (by omega)
-    have hpos := S.spacing_pos hη (S.sc x - 1)
-    have hq : ‖a‖ / S.spacing ‖a‖ (S.sc x - 1) ≤ S.L * (‖a‖ / s) := by
-      rw [div_le_iff₀ hpos, mul_comm (S.L : ℝ), mul_assoc, div_mul_eq_mul_div, le_div_iff₀ hs0]
-      nlinarith
-    calc ε * (‖a‖ / S.spacing ‖a‖ (S.sc x - 1)) ^ 2 ≤ ε * (S.L * (‖a‖ / s)) ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hq 2) hε
-      _ = (S.L : ℝ) ^ 2 * ε * (‖a‖ / s) ^ 2 := by ring
-  · -- the values of `A`
-    intro ν hν y hy
-    have h0 := hnear ν y hy y (by simp)
-    have h1 := hnear ν y hy (y + unit n ν) (by simp)
-    have h2 := hnear ν y hy (y + unit n μ) (by simp)
-    exact ⟨hAloc ν y h0, hAloc μ y h0, hAloc μ _ h1, hAloc ν _ h2⟩
-  · intro ν _ y _ Z
-    exact ⟨(hTr ν y Z).1, (hTr μ y Z).1⟩
-  · intro ν _ Z
-    simp only [Config.val, Bond.pos, Bond.dir, Bond.site, if_false]
-    exact (hTr ν (x - unit n ν) Z).2
-  · -- the first differences
-    intro ν hν y hy
-    have h0 := hnear ν y hy y (by simp)
-    exact ⟨hDloc ν μ y h0, hDloc μ ν y h0⟩
-  · intro ν hν
-    exact hDloc ν ν _ (hnear ν (x - unit n ν) (by simp) (x - unit n ν) (by simp))
+  simp only [neg_neg,zpow_natCast]
+  exact S.cubic_gradient_at a hG ha hRM U hU hε hLε hTr A hA hm μ x
+    (fun ν _ y _ hc => hP (S.sc x - 1) ν μ y hc)
 
 end Blocks.DomSeq
 

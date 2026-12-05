@@ -66,7 +66,7 @@ private theorem real_pair_self_nonneg (f : Forms) (hf : ∀ i x, f i x ∈ G.lie
   exact Finset.sum_nonneg fun x _ =>
     mul_nonneg (pow_nonneg (a0_pos S).le _) (Finset.sum_nonneg fun i _ => hs2_nonneg _)
 
-private theorem real_pair_self_positive (f : Forms) (hf : ∀ i x, f i x ∈ G.lie) (hf0 : f ≠ 0) :
+theorem real_pair_self_positive (f : Forms) (hf : ∀ i x, f i x ∈ G.lie) (hf0 : f ≠ 0) :
     0 < (pairForm1 (aC S) f f).re := by
   classical
   obtain ⟨i, x, hx⟩ : ∃ i x, f i x ≠ 0 := by

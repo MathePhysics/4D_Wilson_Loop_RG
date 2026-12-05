@@ -74,13 +74,13 @@ theorem complexCurrent_Qseq_analyticAt_of_row_chart
 
 /-- The actual layer average is analytic at small physical perturbations.
 The same chart gives real Lie preservation when the perturbation is real. -/
-theorem complexCurrent_moved_average_analytic_and_real (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem complexCurrent_moved_average_analytic_and_real_of_row_plaquettes (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r : ℝ, 0 < r ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
     ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ (A : Forms[S]), (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
       ∀ (B : Forms[S]),
         AnalyticAt ℂ (fun X : Forms[S] => Q[S, AverageHolo.moveC U (aC S • X)] B) A ∧
@@ -120,7 +120,7 @@ theorem complexCurrent_moved_average_analytic_and_real (hG : G.LieInput) (hGc : 
     · simp only [Qseq_scale_zero _ _ _ _ _ _ hc]
       exact ⟨analyticAt_const, fun _ hB => hB _ _⟩
     have hj := Nat.pos_of_ne_zero hc
-    obtain ⟨u, hu, hUlog⟩ := rowBox_gauge_logs S hRM U hU hεp hBaseSmall hP c hj
+    obtain ⟨u, hu, hUlog⟩ := rowBox_gauge_logs_on_box S U hU hεp hBaseSmall c hj (hP c hj)
     have hBase (e : Fine[S] × Fin 4) (he : e ∈ Bq S c.scale (initialFine S c) c.val.2.2) :
         ∃ X : Mat, (U.gauge u) e.2 e.1 = expU (Complex.I • X) ∧ ‖X‖ ≤ s * ((S.L : ℝ)^c.scale)⁻¹ := by
       have h := (Finset.mem_filter.mp he).2
@@ -166,8 +166,37 @@ theorem complexCurrent_moved_average_analytic_and_real (hG : G.LieInput) (hGc : 
       hNear'.self_of_nhds B hBr
   exact ⟨analyticAt_pi_iff.mpr fun c => (hAt c).1, fun hAr hBr c => (hAt c).2 hAr hBr⟩
 
+theorem complexCurrent_moved_average_analytic_and_real (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r : ℝ, 0 < r ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (A : Forms[S]), (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
+      ∀ (B : Forms[S]),
+        AnalyticAt ℂ (fun X : Forms[S] => Q[S, AverageHolo.moveC U (aC S • X)] B) A ∧
+        ((∀ i x, A i x ∈ G.lie) → (∀ i x, B i x ∈ G.lie) →
+          ∀ c, Q[S, AverageHolo.moveC U (aC S • A)] B c ∈ G.lie) := by
+  obtain ⟨r,hr,h⟩ := complexCurrent_moved_average_analytic_and_real_of_row_plaquettes hG hGc L hL
+  refine ⟨r,hr,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 /-- The actual layer average is analytic at every sufficiently small
 physical perturbation of a plaquette-regular gauge field. -/
+theorem complexCurrent_moved_average_analytic_of_row_plaquettes (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r : ℝ, 0 < r ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      ComplexCurrentRowPlaquettes S U εp →
+      ∀ (A : Forms[S]), (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
+      ∀ (B : Forms[S]), AnalyticAt ℂ (fun X : Forms[S] => Q[S, AverageHolo.moveC U (aC S • X)] B) A := by
+  obtain ⟨r, hr, h⟩ := complexCurrent_moved_average_analytic_and_real_of_row_plaquettes
+    (GaugeGroup.lieInput_of_isClosed hGc) hGc L hL
+  exact ⟨r, hr, fun S hSL hRM U hU _ hε hle hP A hA B => (h S hSL hRM U hU hε hle hP A hA B).1⟩
+
 theorem complexCurrent_moved_average_analytic (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r : ℝ, 0 < r ∧
@@ -177,24 +206,24 @@ theorem complexCurrent_moved_average_analytic (hGc : IsClosed G.mats)
       (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
       ∀ (A : Forms[S]), (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
       ∀ (B : Forms[S]), AnalyticAt ℂ (fun X : Forms[S] => Q[S, AverageHolo.moveC U (aC S • X)] B) A := by
-  obtain ⟨r, hr, h⟩ := complexCurrent_moved_average_analytic_and_real
-    (GaugeGroup.lieInput_of_isClosed hGc) hGc L hL
-  exact ⟨r, hr, fun S hSL hRM U hU _ hε hle hP A hA B => (h S hSL hRM U hU hε hle hP A hA B).1⟩
-
+  obtain ⟨r,hr,h⟩ := complexCurrent_moved_average_analytic_of_row_plaquettes hGc L hL
+  refine ⟨r,hr,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 /-- Real Lie preservation extends to the actual complex layer average by
 analytic continuation along the line through the two real parts. -/
-theorem complexCurrent_moved_average_mem_lieC (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem complexCurrent_moved_average_mem_lieC_of_row_plaquettes (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r : ℝ, 0 < r ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
     ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ (A B : Forms[S]), (∀ i x, A i x ∈ G.lieC) → (∀ i x, B i x ∈ G.lieC) →
         (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
         ∀ c, Q[S, AverageHolo.moveC U (aC S • A)] B c ∈ G.lieC := by
   classical
-  obtain ⟨r₀, hr₀, hQ⟩ := complexCurrent_moved_average_analytic_and_real hG hGc L hL
+  obtain ⟨r₀, hr₀, hQ⟩ := complexCurrent_moved_average_analytic_and_real_of_row_plaquettes hG hGc L hL
   let r := r₀ / 3
   have hr : 0 < r := div_pos hr₀ (by norm_num)
   refine ⟨r, hr, ?_⟩
@@ -266,6 +295,20 @@ theorem complexCurrent_moved_average_mem_lieC (hG : G.LieInput) (hGc : IsClosed 
   rw [hgI]
   exact proj_mem hG _
 
+theorem complexCurrent_moved_average_mem_lieC (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r : ℝ, 0 < r ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Cfg[S]), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (A B : Forms[S]), (∀ i x, A i x ∈ G.lieC) → (∀ i x, B i x ∈ G.lieC) →
+        (∀ i x, vectorBlockSpacing S x * ‖A i x‖ ≤ r) →
+        ∀ c, Q[S, AverageHolo.moveC U (aC S • A)] B c ∈ G.lieC := by
+  obtain ⟨r,hr,h⟩ := complexCurrent_moved_average_mem_lieC_of_row_plaquettes hG hGc L hL
+  refine ⟨r,hr,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

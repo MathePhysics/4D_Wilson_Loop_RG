@@ -115,7 +115,8 @@ private theorem affine_real_precision_positive {E : Type*}
   have h := retainedFluctuation_bilinear_posdef_path B T hSep hCont hSym hSurj hStart 1 x hx
   simpa only [T, htOne, sub_self, one_smul, zero_smul, zero_add] using h
 
-private theorem affine_compressed_precision_positive {E : Type*}
+/-- Positivity is preserved along an invertible affine path of supported real precisions. -/
+theorem affine_compressed_precision_positive {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E]
     [FiniteDimensional ℝ E] (X : Submodule ℝ E) (B : LinearMap.BilinForm ℝ X)
     (P T C : Module.End ℂ E) (hP : ∀ x, P (P x) = P x)

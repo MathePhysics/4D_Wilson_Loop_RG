@@ -44,9 +44,9 @@ private theorem relativeAverage_scaled_bound_of_chart (S : SeqDom) (G : GaugeGro
     2 * t * (((((2 * hS S + 1 : ℕ) : ℝ)) ^ (n - n)))⁻¹ at hNorm
   simpa only [Nat.sub_self, pow_zero, _root_.inv_one, mul_one] using hNorm
 
-/-- In a uniform small chart the relative averages and the data fibres of
-the canonical representatives have the same equality relation. -/
-theorem retained_constraintChart_data_fibre_of_local_charts (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- The row identity and the data fibre use the same small chart of the
+canonical representative. -/
+theorem retained_constraintChart_data_fibre_and_row_identity_of_local_charts (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ (S : SeqDom), hS S = h →
       2 * S.L ≤ S.R * S.L ^ S.mM →
@@ -55,6 +55,9 @@ theorem retained_constraintChart_data_fibre_of_local_charts (G : GaugeGroup N) (
       (∀ (c : LBond S) μ ν x, μ ≠ ν →
         PlaqIn ((S.ef ⁻¹' S.Ω (c.scale - 1)) ∩ Xc S c.scale (initialFine S c) c.val.2.2) μ ν x →
         hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k (c.scale - 1)) ^ 2) →
+      (∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < ε) →
+        ∀ c, LayerConstraintIdentityAt S U A
+          (principalAdmissibleTransformation S .mean U (AverageHolo.moveC U (aC S • A))) c) ∧
       (∀ (A B : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < ε) →
         (∀ μ x, vectorBlockSpacing S x * ‖B μ x‖ < ε) →
         (layerData S (constraintChartMove S U A) = layerData S (constraintChartMove S U B) ↔
@@ -108,7 +111,7 @@ theorem retained_constraintChart_data_fibre_of_local_charts (G : GaugeGroup N) (
         relativeAverage S U A = relativeAverage S U B :=
     constraintChartMove_series_data_iff S U A B (hChart A hA).1 (hChart B hB).1
       (hChart A hA).2 (hChart B hB).2
-  refine ⟨hData, fun A hA hLie => ?_⟩
+  refine ⟨fun A hA => (hChart A hA).1,hData, fun A hA hLie => ?_⟩
   have hZero (μ : Fin 4) (x : Fine[S]) : vectorBlockSpacing S x * ‖(0 : Forms[S]) μ x‖ < ε := by
     simpa only [Pi.zero_apply, norm_zero, mul_zero] using hε
   have hX₀ : relativeAverage S U 0 = 0 := by
@@ -118,6 +121,27 @@ theorem retained_constraintChart_data_fibre_of_local_charts (G : GaugeGroup N) (
   rw [constraintChartMove_zero, hX₀] at hEq
   exact ⟨fun hMem => hEq.1 hMem.2, fun hX =>
     ⟨(constraintChartMove_real_axial S G U A (hPair A hA) hU hLie).1, hEq.2 hX⟩⟩
+
+/-- In a uniform small chart the relative averages and the data fibres of
+the canonical representatives have the same equality relation. -/
+theorem retained_constraintChart_data_fibre_of_local_charts (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ (S : SeqDom), hS S = h →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ)^2 * α ≤ ε → IsGField G U →
+      (∀ p : BPt S, 1 ≤ p.val.1 → DeterminingBlockPlaquetteChart S p U α) →
+      (∀ (c : LBond S) μ ν x, μ ≠ ν →
+        PlaqIn ((S.ef ⁻¹' S.Ω (c.scale - 1)) ∩ Xc S c.scale (initialFine S c) c.val.2.2) μ ν x →
+        hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k (c.scale - 1)) ^ 2) →
+      (∀ (A B : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < ε) →
+        (∀ μ x, vectorBlockSpacing S x * ‖B μ x‖ < ε) →
+        (layerData S (constraintChartMove S U A) = layerData S (constraintChartMove S U B) ↔
+          relativeAverage S U A = relativeAverage S U B)) ∧
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < ε) →
+        (∀ μ x, A μ x ∈ G.lie) →
+        (constraintChartMove S U A ∈ DataFibre S G (layerData S U) ↔ relativeAverage S U A = 0) := by
+  obtain ⟨ε,hε,hRows⟩ := retained_constraintChart_data_fibre_and_row_identity_of_local_charts G hGc h hh
+  exact ⟨ε,hε,fun S hS hRM U α hα hSmall hU hBlock hP => (hRows S hS hRM U α hα hSmall hU hBlock hP).2⟩
 
 /-- Equality of relative averages for a globally regular reference field. -/
 theorem retained_constraintChart_data_fibre (G : GaugeGroup N) (hGc : IsClosed G.mats)

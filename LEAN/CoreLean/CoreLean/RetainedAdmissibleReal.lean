@@ -280,20 +280,21 @@ private lemma chart_anchor (h n : ℕ) : RB h n 0 n 0 0 := by
 set_option maxHeartbeats 1800000 in
 /-- Real small fields over a regular base give group-valued site factors
 and the physical mean-transport covariance domains. -/
-theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed G.mats)
-    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+theorem admissibleFactors_and_domains_of_real_of_local_plaquettes (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∀ (U₀ : Config N (SequenceAverages.N0 S)) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
-      RegularField S hG U₀ α → 0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      LatticeKappa.IsGField G U₀ → ∀ W : Set (Site (SequenceAverages.N0 S)),
+      AdmissibilityPlaquettesOn S U₀ W α → 0 ≤ t → (S.L : ℝ) * t ≤ δ →
       ∀ (A : Form1 N (SequenceAverages.N0 S)), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
       (∀ μ x, A μ x ∈ G.lie) →
       (∀ y : BPt S, determiningSiteFactor S U₀ A y ∈ G.carrier) ∧
       ∀ (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) →
         ∀ y, AdmissibilityBlockDomain S U₀ (AverageHolo.moveC U₀ (aC S • A)) u y := by
   classical
-  obtain ⟨δC, C₁, hδC, hC₁, hChart⟩ := admissibleFactorData_weighted_chart_at G hGc hG h hh
+  obtain ⟨δC, C₁, hδC, hC₁, hChart⟩ := admissibleFactorData_weighted_chart_at_of_local_plaquettes G hGc h hh
   obtain ⟨δR, hδR, hReal⟩ := gchainV_real_of_local_chart G hGc h hh
   let C : ℝ := 6 * (h : ℝ) ^ 2 * Real.sqrt N + 16 * h + 1
   let ε : ℝ := 1 / (2048 * C)
@@ -301,7 +302,7 @@ theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed
   have hC : 0 < C := by dsimp [C]; positivity
   have hε : 0 < ε := by dsimp [ε]; positivity
   refine ⟨δ, lt_min hδC (lt_min (by positivity) (by positivity)), ?_⟩
-  intro S hEq hSize hRM U₀ α t hα hαδ hU ht htδ A hA hRealA
+  intro S hEq hSize hRM U₀ α t hα hαδ hU W hLocal ht htδ A hA hRealA
   subst h
   let h := hS S
   let m := S.mT
@@ -332,7 +333,7 @@ theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed
     pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ hL))
   have hChartAt (n : ℕ) (hn : n ≤ k) (y : Site (nn h m k n)) (hy : levelPoint S n y ∈ S.Ω n) :
       ∃ c : Fin 4 → ℤ, baseOf h m k c n n = y ∧ AdmissibleChartLevels G S U₀ A' n 0 c a b :=
-    (hChart S rfl hSize hRM U₀ α t hα (hαδ.trans (min_le_left _ _)) hU ht
+    (hChart S rfl hSize hRM U₀ α t hα (hαδ.trans (min_le_left _ _)) hU W hLocal ht
       (htδ.trans (min_le_left _ _)) A hA n hn y hy).1
   have hAllReal (n : ℕ) (hn : n ≤ k) (c : Fin 4 → ℤ)
       (hp : AdmissibleChartLevels G S U₀ A' n 0 c a b) :
@@ -340,7 +341,7 @@ theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed
       ∀ l ≤ n,
         (∀ ρ x, RB h n 0 l x ρ → B l ρ (img h (base l) l x) ∈ G.lie) ∧
         ∀ x, Lat (Lz h) l x → Rg h n 0 l x → g l (img h (base l) l x) ∈ G.carrier := by
-    apply hReal m k n hn 0 c (fun l _ => hSize l) V (VBchain_mem h m k G hGc U₀ hU.1) A' hA'
+    apply hReal m k n hn 0 c (fun l _ => hSize l) V (VBchain_mem h m k G hGc U₀ hU) A' hA'
     · intro l hl ρ x hx μ ν z hz
       exact (hp.2.1 l hl ρ x hx μ ν z hz).trans
         ((mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (by dsimp [a]; positivity) (hK _))
@@ -453,7 +454,7 @@ theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed
         rw [(hbBox ν q hqBox).1]
         simp only [AverageHolo.moveC, hqB]
       rw [expsG_local hSize' he]
-      exact expsG_real_move_bound G (V j) (VBchain_mem h m k G hGc U₀ hU.1 j)
+      exact expsG_real_move_bound G (V j) (VBchain_mem h m k G hGc U₀ hU j)
         B' hBReal z h hε.le hεhalf hPlaq hNorm hεsmall x i
     change BlockTransportGaugeDomain .mean (averaged S (AverageHolo.moveC U₀ A') j)
         (u ∘ SFCov.ups h m k j) z h ∧ BlockTransportGaugeDomain .mean (F j).1 (F j).2 z h
@@ -467,6 +468,24 @@ theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed
       exact hX x i
     · rw [SmallPlaquettes.norm_Ad_unitary G hGFactor]
       linarith [norm_nonneg X]
+
+/-- Real site factors and transport domains for a whole-torus regular reference. -/
+theorem admissibleFactors_and_domains_of_real (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Config N (SequenceAverages.N0 S)) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      RegularField S hG U₀ α → 0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      ∀ (A : Form1 N (SequenceAverages.N0 S)), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      (∀ μ x, A μ x ∈ G.lie) →
+      (∀ y : BPt S, determiningSiteFactor S U₀ A y ∈ G.carrier) ∧
+      ∀ (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.carrier) →
+        ∀ y, AdmissibilityBlockDomain S U₀ (AverageHolo.moveC U₀ (aC S • A)) u y := by
+  obtain ⟨δ,hδ,hChart⟩ := admissibleFactors_and_domains_of_real_of_local_plaquettes G hGc h hh
+  refine ⟨δ,hδ,?_⟩
+  intro S hS hSize hRM U₀ α t hα hαδ hU
+  exact hChart S hS hSize hRM U₀ α t hα hαδ hU.1 Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α hU)
 
 end
 

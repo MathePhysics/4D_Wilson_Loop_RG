@@ -114,14 +114,14 @@ theorem CoverGridBox.exists_lift_of_near (B : CoverGridBox) (width margin n : �
 
 /-- A containing auxiliary torus can be chosen large enough for the enlarged box and
 for the large-torus hypothesis of the retained Landau theorem. -/
-theorem exists_box_auxiliary_period (L m₁ k : ℕ) (hL : 3 ≤ L) (B : CoverGridBox)
+theorem exists_box_auxiliary_period_above (L m₁ k mMin : ℕ) (hL : 3 ≤ L) (B : CoverGridBox)
     (width margin : ℕ) :
-    ∃ mT : ℕ, 1 ≤ mT ∧ m₁ ≤ mT ∧ 10 * L ^ m₁ < L ^ mT ∧
+    ∃ mT : ℕ, mMin ≤ mT ∧ 1 ≤ mT ∧ m₁ ≤ mT ∧ 10 * L ^ m₁ < L ^ mT ∧
       ∀ μ, B.fineLengths width margin μ < 2 * L ^ (mT + k) := by
   let Q : ℕ := 10 * L ^ m₁ + ∑ μ : Fin 4, B.fineLengths width margin μ
-  let mT := m₁ + 1 + Q
+  let mT := max m₁ mMin + 1 + Q
   have hLarge : mT < L ^ mT := Nat.lt_pow_self (by omega : 1 < L)
-  refine ⟨mT, by dsimp [mT]; omega, by dsimp [mT]; omega, ?_, ?_⟩
+  refine ⟨mT, by dsimp [mT]; omega, by dsimp [mT]; omega, by dsimp [mT]; omega, ?_, ?_⟩
   · exact lt_of_le_of_lt (by dsimp [mT, Q]; omega) hLarge
   · intro μ
     have hSum : B.fineLengths width margin μ ≤ ∑ ν : Fin 4, B.fineLengths width margin ν :=
@@ -129,5 +129,12 @@ theorem exists_box_auxiliary_period (L m₁ k : ℕ) (hL : 3 ≤ L) (B : CoverGr
         (Finset.mem_univ μ)
     have hPow : L ^ mT ≤ L ^ (mT + k) := Nat.pow_le_pow_right (by omega : 0 < L) (by omega)
     exact (lt_of_le_of_lt (by dsimp [mT, Q]; omega) (hLarge.trans_le hPow)).trans_le (by omega)
+
+theorem exists_box_auxiliary_period (L m₁ k : ℕ) (hL : 3 ≤ L) (B : CoverGridBox)
+    (width margin : ℕ) :
+    ∃ mT : ℕ, 1 ≤ mT ∧ m₁ ≤ mT ∧ 10 * L ^ m₁ < L ^ mT ∧
+      ∀ μ, B.fineLengths width margin μ < 2 * L ^ (mT + k) := by
+  obtain ⟨mT, _, h⟩ := exists_box_auxiliary_period_above L m₁ k 0 hL B width margin
+  exact ⟨mT, h⟩
 
 end CoreLean.RetainedGauge

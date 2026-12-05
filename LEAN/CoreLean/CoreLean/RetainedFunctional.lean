@@ -113,7 +113,7 @@ theorem retainedFunctional_landau_pairings (hG : G.LieInput) (ΩD : Set Torus) (
       retainedFunctional_Pcal_fixed hG ΩD V J A₁ h₁,retainedFunctional_Pcal_fixed hG ΩD V J A₂ h₂,
       pairForm1_symm]
 
-private theorem retainedFunctional_Hpi_gauge (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) (J : Forms)
+theorem retainedFunctional_Hpi_gauge (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) (J : Forms)
     (hCurrent : RetainedLandauCurrentClauses hG ΩD V J) (hJ : J = current (aC S) hG V)
     (ν : Rows[ΩD]) : retainedFunctionalGauge hG ΩD V (retainedLinearisingHpi hG ΩD V J ν) = 0 := by
   let d := retainedFunctionalData ΩD V J

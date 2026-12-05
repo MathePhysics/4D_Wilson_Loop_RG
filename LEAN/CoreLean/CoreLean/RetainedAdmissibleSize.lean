@@ -12,6 +12,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages RelativeA
 open PairConcrete AverageHolo LatticePaths WalkLocal RetainedInteriorParentChain BlockPaths
   SFBounds AxialStraightLattice BoxGeometry LevelsBridge RegularAverages LatticeKappa
 open RetainedGaugedBound RetainedCloseTransports
+open SmallFieldBlocks
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -241,8 +242,11 @@ private theorem admissibleTransformation_size_of_near_one [NeZero N] (S : SeqDom
       _ ≤ (3 / 2) * ‖X‖ * (5 / 4) := by gcongr
       _ ≤ 2 * ‖X‖ := by linarith [norm_nonneg X]
 
-private theorem determiningBlock_local_spacing (S : SeqDom) (p : BPt S) :
-    ∀ x : Fine[S], S.ef x ∈ S.Δy p.val → vectorBlockSpacing S x = sp S.L S.k p.val.1 := by
+/-- The fine-lattice centre of a determining block has the same scale and
+the same fine sites as the physical block. -/
+theorem determiningBlock_fine_centre (S : SeqDom) (p : BPt S) :
+    ∃ y : Bp S, S.ef y.val = p.val.2 ∧ S.toDomSeq.sc y.val = p.val.1 ∧
+      ∀ x : Fine[S], S.ef x ∈ S.Δy p.val → bc S.toDomSeq x = y.val := by
   let n := p.val.1
   obtain ⟨y, hy⟩ :
       p.val.2 ∈ Set.range (Lattices.emb (N := SequenceAverages.N0 S) S.L S.k S.mT) := by
@@ -263,12 +267,17 @@ private theorem determiningBlock_local_spacing (S : SeqDom) (p : BPt S) :
     omega
   have hDet : y ∈ SmallFieldBlocks.detB S.toDomSeq := (mem_detB_iff_inLat S y).2
     (by rw [hScale]; exact hLat)
+  refine ⟨⟨y, hDet⟩, hy, hScale, ?_⟩
   intro x hx
   have hBlk : x ∈ SmallFieldBlocks.Blk S.toDomSeq n y := (mem_Blk_iff S p.property.1 hLat x).2
     (by simpa only [hy] using hx)
-  have hs : S.toDomSeq.sc x = n := by
-    have := sc_of_mem_blk S hDet (by rwa [hScale])
-    rwa [hScale] at this
+  exact bc_of_mem_blk S.toDomSeq hDet (by rwa [hScale])
+
+/-- The fine sites of a determining block have its physical spacing. -/
+theorem determiningBlock_local_spacing (S : SeqDom) (p : BPt S) (x : Fine[S])
+    (hx : S.ef x ∈ S.Δy p.val) : vectorBlockSpacing S x = sp S.L S.k p.val.1 := by
+  obtain ⟨y, _, hScale, hCentre⟩ := determiningBlock_fine_centre S p
+  have hs : S.toDomSeq.sc x = p.val.1 := by rw [← sc_bc, hCentre x hx, hScale]
   simp only [vectorBlockSpacing, sp, hs, a0]
   exact mul_comm _ _
 

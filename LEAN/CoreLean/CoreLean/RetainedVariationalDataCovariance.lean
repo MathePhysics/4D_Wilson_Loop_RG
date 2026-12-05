@@ -28,7 +28,8 @@ private theorem levelPoint_dataCorner (S : SeqDom) {j : ℕ} (hj : j ≤ S.k)
         (if b then SequenceIndex.step S j ν else 0) := by
   cases a <;> cases b <;> simp [dataCorner, levelPoint_step S hj]
 
-private theorem dist_dataCorners_le (S : SeqDom) {j : ℕ} (hj : j ≤ S.k)
+/-- All corners of a retained plaquette are within one level spacing. -/
+theorem dist_dataCorners_le (S : SeqDom) {j : ℕ} (hj : j ≤ S.k)
     {μ ν : Fin 4} (hμν : μ ≠ ν) (x : Level[S,j]) (a b a' b' : Bool) :
     dist (levelPoint S j (dataCorner S j μ ν x a b))
       (levelPoint S j (dataCorner S j μ ν x a' b')) ≤ sp S.L S.k j := by
@@ -65,12 +66,14 @@ private theorem dist_dataCorners_le (S : SeqDom) {j : ℕ} (hj : j ≤ S.k)
     rw [hv]
     simpa using hD b b' (w i) (hStep ν i)
 
-private theorem fineAtLevel (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Level[S,j]) :
+/-- Lifting a level site to the fine lattice preserves its physical coordinates. -/
+theorem fineAtLevel (S : SeqDom) {j : ℕ} (hj : j ≤ S.k) (x : Level[S,j]) :
     SFCov.ups (hS S) S.mT S.k j x = crd S 0 (levelPoint S j x) := by
   have H := ups_crd S hj (levelPoint_mem_lattice S hj x)
   rwa [levelCoordinates S hj] at H
 
-private theorem layerConfig_gauge_at_bond (S : SeqDom) (V : LBond S → GLN)
+/-- The layer configuration transforms by the lifted endpoint gauges on its actual data bonds. -/
+theorem layerConfig_gauge_at_bond (S : SeqDom) (V : LBond S → GLN)
     (u : Fine[S] → GLN) {j : ℕ} (μ : Fin 4) (x : Level[S,j])
     (hc : IsLayerBond S (j, levelPoint S j x, μ)) :
     layerConfig S (gaugeLayerData S V u) j μ x =
@@ -155,14 +158,14 @@ private theorem dataAtLevel_gauge_edge (S : SeqDom) (V : LBond S → GLN)
       simpa only [dataAtLevel, hNo, dite_false, Config.gauge, Function.comp_apply, g,
         SFCov.ups] using hAvg
 
-/-- Regularity of the data survives a unitary gauge transformation,
-including the plaquettes with exterior edges read at the lower scale. -/
-theorem RegularData.gauge {S : SeqDom} {G : GaugeGroup N} {V : LBond S → GLN} {ε : ℝ}
-    (hV : RegularData S V ε) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
-    (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier) :
-    RegularData S (gaugeLayerData S V u) ε := by
-  intro j μ ν x hp
-  have hOld := hV j μ ν x hp
+/-- Every plaquette of the prescribed data is conjugated by the
+gauge at its initial site, including when an edge is an exterior average. -/
+theorem dataPlaquette_gauge (S : SeqDom) (V : LBond S → GLN) (u : Fine[S] → GLN)
+    (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (j : ℕ) (μ ν : Fin 4) (x : Level[S,j])
+    (hp : IsDataPlaquette S j μ ν x) :
+    plaq (dataAtLevel S (gaugeLayerData S V u) j) μ ν x =
+      u (crd S 0 (levelPoint S j x)) * plaq (dataAtLevel S V j) μ ν x *
+        (u (crd S 0 (levelPoint S j x)))⁻¹ := by
   obtain ⟨hj, hμν, ⟨a, b, hIn⟩, hOut⟩ := hp
   let y := levelPoint S j (dataCorner S j μ ν x a b)
   have hNear a' b' : dist (levelPoint S j (dataCorner S j μ ν x a' b')) y ≤ sp S.L S.k j :=
@@ -189,9 +192,19 @@ theorem RegularData.gauge {S : SeqDom} {G : GaugeGroup N} {V : LBond S → GLN} 
       plaq ((dataAtLevel S V j).gauge g) μ ν x := by
     rw [plaq_eq, plaq_eq, h1, h2, h3, h4]
   rw [hP, plaq_gauge]
-  change hs (Ad (g x) (plaq (dataAtLevel S V j) μ ν x : Mat) - 1) ≤ ε
-  rw [Ad_sub_one, GaugeGroup.hs_Ad (show g x ∈ G.carrier from hu _)]
-  exact hOld
+  simp only [g, Function.comp_apply, fineAtLevel S hj]
+
+/-- Regularity of the data survives a unitary gauge transformation,
+including the plaquettes with exterior edges read at the lower scale. -/
+theorem RegularData.gauge {S : SeqDom} {G : GaugeGroup N} {V : LBond S → GLN} {ε : ℝ}
+    (hV : RegularData S V ε) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier) :
+    RegularData S (gaugeLayerData S V u) ε := by
+  intro j μ ν x hp
+  rw [dataPlaquette_gauge S V u hRM j μ ν x hp]
+  change hs (Ad (u (crd S 0 (levelPoint S j x))) (plaq (dataAtLevel S V j) μ ν x : Mat) - 1) ≤ ε
+  rw [Ad_sub_one, GaugeGroup.hs_Ad (hu _)]
+  exact hV j μ ν x hp
 
 end
 

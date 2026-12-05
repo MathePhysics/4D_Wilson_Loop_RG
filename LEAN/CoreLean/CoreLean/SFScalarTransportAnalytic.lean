@@ -65,6 +65,35 @@ theorem averagingBoxesGood_of_perturbed_levels (h : ℕ) :
   · exact (goodAt_local hn₂ fun ν z hz hz' =>
       hAgree ν z ⟨Or.inr (bp_of_bm_plus hn₂ hz), Or.inr (bp_of_bm_plus hn₂ hz')⟩).2 hG₁
 
+/-- The principal-average recursion has good logarithm data throughout
+the averaging cone whenever its boxes have the required logarithms. -/
+theorem QGood1_of_averagingBoxesGood {j : ℕ} {μ : Fin 4} (hj : j ≤ k)
+    (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (base : ∀ l, Site (nn h m k l))
+    (hbase : ∀ l < j, up h m k l (base (l + 1)) = base l)
+    (U : Config N (nn h m k 0)) :
+    let V (l : ℕ) := Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U l
+    AveragingBoxesGood base j μ V →
+    ∀ l ≤ j, ∀ ρ x, Lat (Lz h) l x → Rg h j μ l x →
+      Rg h j μ l (x + Lz h ^ l • Pi.single ρ 1) →
+      SFCov.QGood1 h m k U l ρ (img h (base l) l x) := by
+  intro V hBoxes
+  intro l
+  induction l with
+  | zero => intros; trivial
+  | succ l ih =>
+      intro hl ρ x hx h0 h1
+      have hlt : l < j := by omega
+      have hup := LevelsBridge.up_img h m k base l (hlt.trans_le hj) (hbase l hlt) x hx
+      change (let z := up h m k l (img h (base (l + 1)) (l + 1) x)
+        GoodAt (V l) z h ∧ GoodAt (V l) (cPlus z ρ h) h ∧
+        LoopsGood (V l) z ρ h ∧
+        ∀ ν z', BoxBond z h ρ ν z' → SFCov.QGood1 h m k U l ν z')
+      rw [hup]
+      obtain ⟨hG₀, hG₁, hLoop⟩ := hBoxes l hlt ρ x hx h0 h1
+      refine ⟨hG₀, hG₁, hLoop, fun ν z hz => ?_⟩
+      obtain ⟨x', hx', hx₀, hx₁, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hz
+      exact ih hlt.le ν x' hx' hx₀ hx₁
+
 set_option maxHeartbeats 3300000 in
 -- Dependence is checked only on the bonds of a block before evaluating its transport.
 /-- The composite transports of an averaging region are analytic when the
@@ -82,25 +111,7 @@ theorem WB_analyticAt_of_boxes {E : Type*} [NormedAddCommGroup E] [NormedSpace �
         AnalyticAt ℂ (fun p => (WB h (nn h m k) base (V p) l y path : Mat)) p₀ := by
   classical
   intro V hBoxes
-  have hCone : ∀ l ≤ j, ∀ ρ x, Lat (Lz h) l x → Rg h j μ l x →
-      Rg h j μ l (x + Lz h ^ l • Pi.single ρ 1) →
-      SFCov.QGood1 h m k (U p₀) l ρ (img h (base l) l x) := by
-    intro l
-    induction l with
-    | zero => intros; trivial
-    | succ l ih =>
-        intro hl ρ x hx h0 h1
-        have hlt : l < j := by omega
-        have hup := LevelsBridge.up_img h m k base l (hlt.trans_le hj) (hbase l hlt) x hx
-        change (let z := up h m k l (img h (base (l + 1)) (l + 1) x)
-          GoodAt (V p₀ l) z h ∧ GoodAt (V p₀ l) (cPlus z ρ h) h ∧
-          LoopsGood (V p₀ l) z ρ h ∧
-          ∀ ν z', BoxBond z h ρ ν z' → SFCov.QGood1 h m k (U p₀) l ν z')
-        rw [hup]
-        obtain ⟨hG₀, hG₁, hLoop⟩ := hBoxes l hlt ρ x hx h0 h1
-        refine ⟨hG₀, hG₁, hLoop, fun ν z hz => ?_⟩
-        obtain ⟨x', hx', hx₀, hx₁, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hz
-        exact ih hlt.le ν x' hx' hx₀ hx₁
+  have hCone := QGood1_of_averagingBoxesGood hj hn base hbase (U p₀) hBoxes
   intro l
   induction l with
   | zero =>
