@@ -28,7 +28,7 @@ statement about a measure.
 
 * `CoreLean.WilsonLoop.CoreTerm`: a term of a density with its data: the effective-action data
   (`TermAction`), the data of the label, the background on `W⁺`, the fluctuation fields, the
-  pending variables, the boundary fields, the bonds `𝖲_i` and the fields with a history;
+  pending variables, the boundary fields and the fields with a history;
   `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
 * `CoreLean.WilsonLoop.Density`: a countable family of terms and the data shared by them
   (`DensityCouplings`); `Density.toDensityExpansion`.
@@ -58,8 +58,8 @@ statement about a measure.
   defined measurably (S3e); the predicate asks only that the background be minimal.  At the order
   `0` the background is the datum `V₀` itself (see the docstring of `IsDensityTerm`).
 * **What is still data** (each fixed by a later definition, recorded as debts): the boundary
-  fields `h_i` (`eq:covariant-boundary-field` needs the localised minimisers `U_𝖸`), the bonds
-  `𝖲_i` (`def:boundary-field`(ii)), the set of fields with a history (`def:history` is defined for
+  fields `h_i` (`eq:covariant-boundary-field` needs the localised minimisers `U_𝖸`), the set of
+  fields with a history (`def:history` is defined for
   the labels formed by the steps and the operations, with the construction).  The spaces are a
   parameter `DensitySpaces` of the predicate; the Core's spaces are `DensitySpaces.core`, built
   from `pairSpace` and `layerPairSpace`, in which the condition (iv) of `def:pair-space`, the sets
@@ -76,15 +76,25 @@ statement about a measure.
   (`BoundaryFamily.ReadsOn`).
 * **The classes of terms** (`IsRegular`, `IsRegularAlong`, `RTermFamily.IsBounded`,
   `BoundaryFamily.IsBounded`, `IsRelicTerm`) state every clause of `def:regular-terms`,
-  `def:derived-terms` and `def:other-terms` except (ledger #85–#88): the covariance (iv) of the
-  sums at the minimal configurations of the regular families (#85); the anchor condition
-  `eq:anchor-move` on the pairs of a relic term which depends on its pending variables, which
-  needs the field of the move of `def:evaluation-pairs` (#88, with #89); and the anchor conditions
-  of the boundary terms of the later scales which depend on the pending variables of a region,
-  which need the pending variables of each region (#88, S3g).  The boundary terms read the sets of
-  the label (`Label.boundaryGeometry`: supports, the reach of the boundary field, the far parts,
-  the bound of the range) and the bonds `𝖲_i` of the term (`CoreTerm.boundaryBonds`, free data,
-  #98).  No theorem takes `IsDensity` as a hypothesis while these and #97–#99 remain.
+  `def:derived-terms` and `def:other-terms` except (ledger #85–#88):
+  * the covariance (iv) of the sums at the minimal configurations of the regular families
+    (#85(iv));
+  * the anchor condition `eq:anchor-move` on the pairs of a relic term which depends on its
+    pending variables, which needs the field of the move of `def:evaluation-pairs` (#88, #89);
+  * the anchor conditions `eq:anchor-rotation` of the boundary terms of the later scales
+    `j > m` which depend on the pending variables of a region (with the radius
+    `λ θ^a_m 2^{-(j-m)}`), which need the pending variables of each region (#88, S3g); their
+    invariance under the gauge transformations is asked at all rotations (`Set.univ`).
+
+  The boundary terms read the sets of the label (`Label.boundaryGeometry`: supports, the pieces
+  in which the boundary field is read, the far parts, the bound of the range).  A component of
+  `X^♮ ∩ Ω₁^∼` meets `Ω_j` if it shares a site with it (#114): a component which only touches
+  `Ω_j` counts as far, so the independence of the far components is asked on more components
+  than under the wider reading, which strengthens the requirement.  The bonds `𝖲_i` of the
+  boundary fields are those of the label (`Label.boundaryBonds`, `def:boundary-field`(ii)), and the
+  marked cube of a relic term is that of its region (`CubeSystem.IsMarkedCube`).  No theorem takes
+  `IsDensity` as a hypothesis
+  while these and #97–#99 remain.
 -/
 
 open MeasureTheory Finset
@@ -115,8 +125,9 @@ expansion of a measure on the gauge fields of `T^{(n)}` with a label (`DensityTe
 * the background `U_n` on the set `W⁺`, as a function of the fields;
 * the fluctuation fields of the label and the pending variables of its relic regions, as
   functions of the fields;
-* the boundary fields `h_i` at the background and the bonds `𝖲_i` of the steps which formed the
-  label (Core, `def:other-terms`(ii), `def:boundary-field`(ii));
+* the boundary fields `h_i` at the background, on the bonds `𝖲_i` of the steps which formed the
+  label (Core, `def:other-terms`(ii), `def:boundary-field`(ii); the bonds are
+  `Label.boundaryBonds`);
 * the set of the fields whose data have a history (Core, `def:history`).
 
 What these data must satisfy is `CoreTerm.IsDensityTerm`. -/
@@ -135,9 +146,6 @@ structure CoreTerm extends DensityTerm C G n where
   pending : Field → Pending
   /-- The boundary fields `h_i` of the background at a field. -/
   boundaryField : Field → ScaleForms N C.size
-  /-- The bonds `𝖲_i` of `T^{(i-1)}` on which the boundary field of the scale `i` is defined,
-  recorded at their first end and their direction. -/
-  boundaryBonds : ℕ → Set (Fin 4 × Site C.size)
   /-- The fields whose data have a history. -/
   history : Set Field
 
@@ -535,8 +543,8 @@ Departures, each recorded in the ledger:
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
 * **Unconstrained data, recorded as debts**: the boundary fields `boundaryField` (the Core's
-  `h_i = 𝐇^{(i-1)}(U_n)`, `eq:covariant-boundary-field`), the bonds `boundaryBonds` (the Core's
-  `𝖲_i`, `def:boundary-field`(ii)) and the set `history` (`def:history`) are free data, and the
+  `h_i = 𝐇^{(i-1)}(U_n)`, `eq:covariant-boundary-field`) and the set `history` (`def:history`)
+  are free data, and the
   spaces and classes are a parameter `S : DensitySpaces N C`; the Core's are
   `DensitySpaces.core`, in which the condition (iv) of `def:pair-space`, the sets `𝔓_j` and the
   classes of families are still parameters (ledger #89).  The constructions must set them to the
@@ -576,16 +584,21 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
     (t.bFamily j).IsBounded G (t.label.boundaryDomains j)
       (fun X ↦ S.layerPairsIn (j + 1) t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.bFamily j).support X)) t.label.Ω ρ
-      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.boundaryBonds c.B₀ c.κ
+      (t.label.boundaryGeometry (j + 1) (t.label.succ_le_k j)) t.label.boundaryBonds Set.univ
+      c.B₀ c.κ
   /-- (iii) The relic terms, inside the spaces of the pairs on `□^♮ ∩ W`. -/
   relic : ∀ r (hr : r ∈ t.label.relics), ∃ ρ : BoundaryRadii,
     (t.relicTerm r hr).term.IsRelicTerm G (t.relicTerm r hr).cube
       (fun X ↦ S.layerPairsIn r.1 t.label.Ω c.α₀ c.α₁ t.label.support
         ((t.relicTerm r hr).term.support X))
-      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr)) t.boundaryBonds
+      t.label.Ω ρ (t.label.boundaryGeometry r.1 (t.label.relic_scale_le_k hr)) t.label.boundaryBonds
       (S.relicFamiliesIn r.1 t.label.support
         ((t.relicTerm r hr).term.support {(t.relicTerm r hr).cube}))
       c.B₀ (S.relicNumber r) (C.relicAnchors r) (C.anchorConst * c.collection.ρ₂ r.1)
+  /-- (`def:label`) The marked cube of a relic term is the marked cube of its region: the first
+  cube of `π_m` in `X`, in the lexicographic order of the coordinates of its centre. -/
+  relic_cube : ∀ r (hr : r ∈ t.label.relics),
+    C.IsMarkedCube r.1 (t.label.relic_scale_le_k hr) r.2 (t.relicTerm r hr).cube
   /-- (`def:label`) The boundary terms read the pairs on `X^♮ ∩ W` only. -/
   boundary_readsOn : ∀ j : Fin n,
     (t.bFamily j).ReadsOn (t.label.boundaryDomains j) t.label.support
@@ -669,7 +682,7 @@ omit [NeZero N] in
 identity map, the integrand `e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the
 action. -/
 @[simps -fullyApplied measure toBlock integrand label action data background fluct pending
-  boundaryField boundaryBonds history]
+  boundaryField history]
 def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   Field := GField G (C.cellNum 0)
   measure := haarField G (C.cellNum 0)
@@ -685,7 +698,6 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   fluct _ := 0
   pending _ := PUnit.unit
   boundaryField _ := 0
-  boundaryBonds _ := ∅
   history := Set.univ
 
 omit [NeZero N] in
@@ -731,6 +743,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   rTerm j := j.elim0
   boundary j := j.elim0
   relic _ hr := by simp at hr
+  relic_cube _ hr := by simp at hr
   boundary_readsOn j := j.elim0
   relic_readsOn _ hr := by simp at hr
   backgroundIn _ _ _ :=

@@ -42,18 +42,74 @@ info: 'CoreLean.WilsonLoop.Label.enlargeIter_subset_boundarySupport' depends on 
 #print axioms CoreLean.WilsonLoop.Label.enlargeIter_subset_boundarySupport
 
 /--
-info: 'CoreLean.WilsonLoop.Label.boundaryFieldReach_subset_boundarySupport' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Label.boundaryFieldReach_subset_boundarySupport
-
-/--
 info: 'CoreLean.WilsonLoop.Label.disjoint_farPart' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.disjoint_farPart
+
+/--
+info: 'CoreLean.WilsonLoop.Label.subset_boundarySupport_of_mem_boundaryFieldReach' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.subset_boundarySupport_of_mem_boundaryFieldReach
+
+/--
+info: 'CoreLean.WilsonLoop.Label.reachBondsIn_subset_boundaryBondsIn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.reachBondsIn_subset_boundaryBondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.Site.lexKey_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Site.lexKey_injective
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.exists_isLexFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.exists_isLexFirst
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsLexFirst.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsLexFirst.unique
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.fineBond_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.fineBond_injective
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.starBonds_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.starBonds_empty
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryBonds_of_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryBonds_of_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryBonds_subset_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryBonds_subset_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryBonds_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryBonds_of_lt
 
 /-! ### `Core.EffectiveTerms` -/
 
@@ -86,6 +142,40 @@ info: 'CoreLean.WilsonLoop.BoundaryFamily.zero_pendingFree' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.BoundaryFamily.zero_pendingFree
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryGeometry.reachBondsIn_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryGeometry.reachBondsIn_subset
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryGeometry.mem_reachBondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryGeometry.mem_reachBondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.pendingFree_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.pendingFree_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.anchoredRotations_eq_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.anchoredRotations_eq_univ
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.mem_anchoredRotations_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.mem_anchoredRotations_iff
 
 /-! ### `Core.LatticeTransport` -/
 
