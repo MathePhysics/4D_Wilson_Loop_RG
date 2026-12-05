@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Core.UnitAverage
+import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 
 /-!
 # Axiom guards: CoreStep
@@ -220,3 +221,217 @@ info: 'CoreLean.WilsonLoop.unitProj_apply_of_forall_ne' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitProj_apply_of_forall_ne
+
+/-! ### `Core.UnitAverageEstimates` -/
+
+/--
+info: 'CoreLean.WilsonLoop.unitRadius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRadius_pos
+
+/--
+info: 'CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedMap
+
+/--
+info: 'CoreLean.WilsonLoop.unitD' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_spec
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_eq
+
+/--
+info: 'CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.exists_unitQc_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_unitQc_eq
+
+/--
+info: 'CoreLean.WilsonLoop.isUnit_unitQc' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isUnit_unitQc
+
+/--
+info: 'CoreLean.WilsonLoop.norm_inverse_unitQc_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_inverse_unitQc_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitQ_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitQ_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC2_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.existsUnique_unitFixedPoint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.existsUnique_unitFixedPoint
+
+/--
+info: 'CoreLean.WilsonLoop.norm_le_of_unitFixedPoint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_le_of_unitFixedPoint
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_spec_of_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_spec_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_eq_of_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_eq_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitD_apply_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitD_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitD_apply' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitD_apply
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitD_apply_gauge' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitD_apply_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.iteratedFDeriv_two_unitD_apply' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.iteratedFDeriv_two_unitD_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_mapsTo_lie
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_apply_mem_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.mem_lie_of_unitFixedPoint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_lie_of_unitFixedPoint
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_mem_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_mapsTo_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_apply_mem_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.mem_lieC_of_unitFixedPoint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_lieC_of_unitFixedPoint
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_mem_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_mem_lieC
