@@ -1,0 +1,223 @@
+import CoreLean.WilsonLoop.Core.AxialGauge
+import CoreLean.WilsonLoop.Lattice.AxialGauge
+
+/-!
+# The axial transport rule — `def:transports`, the rule `ax`
+
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:transports`, l.4637) defines the axial
+transport `𝐔_ax(y, x)` of a field on `T^{(n)}` from the centre `y` of a block of order one to a
+point `x` of the block as the value of the field on the path of `𝐆(y, x)` which traverses the
+coordinates in increasing order.  This file defines this path and the transport, and shows that
+they form a `CoreLean.WilsonLoop.TransportRule`.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.Scales.axialOffset`: the offsets of a point of `T^{(n)}` from the centre of
+  its block of order one, in `[-(L-1)/2, (L-1)/2]`.
+* `CoreLean.WilsonLoop.Scales.axialBlockPath`: the path from the centre of the block to the point
+  which changes first the coordinate `0`, then `1`, `2` and `3`: upstream's staircase
+  `CoreLean.LatticePaths.stair` (`def:block-paths`(i)).
+* `CoreLean.WilsonLoop.TransportRule.ax`: the axial transport rule.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le`: a point of `T^{(n)}` is within `(L - 1) / 2`
+  of the centre of its block of order one in every coordinate;
+  `CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le`: conversely, a point within
+  `(L - 1) / 2` of the centre lies in the block.
+* `CoreLean.WilsonLoop.Scales.isPathFromTo_axialBlockPath`: the axial path joins the centre to the
+  point; `CoreLean.WilsonLoop.Scales.parent_site_of_mem_axialBlockPath`,
+  `CoreLean.WilsonLoop.Scales.parent_plus_of_mem_axialBlockPath`: it stays in the block.
+
+## Implementation notes
+
+* Upstream's `CoreLean.RetainedGauge.blockTransport .axial` is the same transport for the
+  configurations of upstream's retained lattice, with the points of a block indexed by
+  `CoreLean.BlockPaths.Pts` and the path of the coordinates with a nonzero offset in increasing
+  order (the segments of length zero are empty, so the two paths agree); here the points of the
+  block are the points of `T^{(n)}` and the values lie in `G`.
+* The rule `m` (the group mean of `def:group-mean`(ii), upstream's `CoreLean.trans`) is covariant
+  only where the mean is defined (upstream's `CoreLean.trans_gauge` asks the exponents to be
+  small); it needs a covariant extension off this domain and is not supplied here.
+
+## References
+
+* Core, `def:transports`, `def:block-paths`(i), `sec:axial-gauge`.
+-/
+
+noncomputable section
+
+namespace CoreLean
+
+namespace WilsonLoop
+
+open LatticePaths Blocks
+
+variable {N : ℕ}
+
+/-! ### The blocks of order one in `T^{(n)}` -/
+
+namespace Scales
+
+variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
+
+/-- The block of order one of a point of `T^{(n)}` in coordinates: the arc of `L` points of
+`ℤ / L^{…} ℤ` which contains the coordinate. -/
+theorem parent_cells_apply (z : Site (S.cellNum n)) (μ : Fin 4) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ =
+      blockIdx S.L (S.cellNum (n + 1)) (z μ) := by
+  have e : (S.cells (n + 1) hn).side / (S.cells n (by omega)).side = S.L := by
+    simp only [cells, grid_side]
+    rw [Nat.pow_div (Nat.le_succ n) S.L_pos]
+    simp
+  change blockIdx ((S.cells (n + 1) hn).side / (S.cells n (by omega)).side) (S.cellNum (n + 1))
+    (z μ) = _
+  rw [e]
+
+/-- The centre of the block of order one in coordinates: the centre of the arc. -/
+theorem blockCentre_apply (z : Site (S.cellNum n)) (μ : Fin 4) :
+    S.blockCentre n hn z μ =
+      blockCtr S.L (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ) := by
+  have h' : S.L * S.cellNum (n + 1) = S.cellNum n := S.L_mul_cellNum_succ (by omega)
+  have h : S.L ^ n * S.cellNum n = S.size := S.L_pow_mul_cellNum (by omega)
+  change blockIdx (S.L ^ n) (S.cellNum n) (blockCtr (S.L ^ (n + 1))
+    (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ : ZMod (S.cellNum (n + 1))) :
+      ZMod S.size) = _
+  generalize (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ :
+    ZMod (S.cellNum (n + 1))) = P
+  have h'' : S.L * (S.cells (n + 1) hn).num = S.cellNum n := h'
+  rw [pow_succ, ← blockCtr_blockCtr h'']
+  exact blockIdx_blockCtr h S.odd_L.pow _
+
+/-- A point of `T^{(n)}` is within `(L - 1) / 2` of the centre of its block of order one in every
+coordinate. -/
+theorem cd_sub_blockCentre_le (z : Site (S.cellNum n)) (μ : Fin 4) :
+    cd (z μ - S.blockCentre n hn z μ) ≤ (S.L - 1) / 2 := by
+  rw [blockCentre_apply, parent_cells_apply]
+  exact cd_sub_blockCtr_blockIdx_le (S.L_mul_cellNum_succ (by omega)) S.odd_L (z μ)
+
+/-- A point of `T^{(n)}` within `(L - 1) / 2` of the centre of the block of order one of `z` in
+every coordinate lies in that block. -/
+theorem parent_eq_of_cd_sub_blockCentre_le {z w : Site (S.cellNum n)}
+    (h : ∀ μ, cd (w μ - S.blockCentre n hn z μ) ≤ (S.L - 1) / 2) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  funext μ
+  have hμ := h μ
+  rw [blockCentre_apply] at hμ
+  generalize (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ :
+    ZMod (S.cellNum (n + 1))) = P at hμ ⊢
+  exact (parent_cells_apply hn w μ).trans
+    ((cd_sub_blockCtr_le_iff_eq (S.L_mul_cellNum_succ (by omega)) S.odd_L _ _).1 hμ)
+
+/-! ### The axial path in a block of order one -/
+
+/-- The offsets `x - y ∈ [-(L-1)/2, (L-1)/2]⁴` of a point `x` of `T^{(n)}` from the centre `y` of
+its block of order one. -/
+def axialOffset (z : Site (S.cellNum n)) : Fin 4 → ℤ :=
+  fun μ ↦ (z μ - S.blockCentre n hn z μ).valMinAbs
+
+/-- **The axial path** (Core, `def:transports`): the path of `𝐆(y, x)` from the centre `y` of the
+block of order one of a point `x` of `T^{(n)}` to `x` which traverses the coordinates in increasing
+order, upstream's staircase `CoreLean.LatticePaths.stair` (`def:block-paths`(i)). -/
+def axialBlockPath (z : Site (S.cellNum n)) : List (Bond (S.cellNum n)) :=
+  stair (S.blockCentre n hn z) (S.axialOffset hn z) LatticeBox.axialOrder 0
+
+/-- The offsets of a point from the centre of its block are at most `(L - 1) / 2`. -/
+theorem natAbs_axialOffset_le (z : Site (S.cellNum n)) (μ : Fin 4) :
+    (S.axialOffset hn z μ).natAbs ≤ (S.L - 1) / 2 :=
+  S.cd_sub_blockCentre_le hn z μ
+
+/-- The centre plus the offsets is the point. -/
+theorem ofs_axialOffset (z : Site (S.cellNum n)) :
+    ofs (S.blockCentre n hn z) (S.axialOffset hn z) = z := by
+  funext μ
+  simp [ofs, axialOffset, ZMod.coe_valMinAbs]
+
+/-- The axial path joins the centre of the block to the point. -/
+theorem isPathFromTo_axialBlockPath (z : Site (S.cellNum n)) :
+    IsPathFromTo (S.blockCentre n hn z) (S.axialBlockPath hn z) z := by
+  obtain ⟨hc, he⟩ := chain_endpt_stair (S.blockCentre n hn z) (S.axialOffset hn z)
+    LatticeBox.axialOrder 0
+  rw [ofs_zero, zero_add, LatticeBox.offs_axialOrder, ofs_axialOffset] at he
+  rw [ofs_zero] at hc
+  have h := hc.isPathFromTo_endpt
+  rwa [he] at h
+
+/-- At the centre of the block the axial path is empty. -/
+theorem axialBlockPath_of_blockCentre_eq {z : Site (S.cellNum n)}
+    (h : S.blockCentre n hn z = z) : S.axialBlockPath hn z = [] := by
+  have h0 : S.axialOffset hn z = 0 := by
+    funext μ
+    simp [axialOffset, h]
+  simp [axialBlockPath, h0, LatticeBox.axialOrder, stair, segZ, seg]
+
+/-- The points of the axial path lie within `(L - 1) / 2` of the centre in every coordinate. -/
+theorem cd_sub_blockCentre_le_of_partial {z : Site (S.cellNum n)} {v : Fin 4 → ℤ}
+    (hv : Partial 0 (S.axialOffset hn z) LatticeBox.axialOrder v) (μ : Fin 4) :
+    cd (ofs (S.blockCentre n hn z) v μ - S.blockCentre n hn z μ) ≤ (S.L - 1) / 2 := by
+  have hb := (hv μ).2 (by fin_cases μ <;> simp [LatticeBox.axialOrder])
+  rw [Pi.zero_apply, sub_zero] at hb
+  have hle : (v μ).natAbs ≤ (S.axialOffset hn z μ).natAbs := by
+    obtain ⟨h1, h2⟩ := hb
+    rcases le_total 0 (S.axialOffset hn z μ) with h | h
+    · rw [min_eq_left h] at h1; rw [max_eq_right h] at h2; omega
+    · rw [min_eq_right h] at h1; rw [max_eq_left h] at h2; omega
+  simp only [ofs, Pi.add_apply, add_sub_cancel_left]
+  exact (cd_intCast_le _).trans (hle.trans (S.natAbs_axialOffset_le hn z μ))
+
+/-- The bonds of the axial path start in the block. -/
+theorem parent_site_of_mem_axialBlockPath {z : Site (S.cellNum n)} {b : Bond (S.cellNum n)}
+    (hb : b ∈ S.axialBlockPath hn z) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.site =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  obtain ⟨v, -, hv, -, hs, -⟩ := mem_stair _ _ _ _ LatticeBox.nodup_axialOrder b hb
+  rw [hs]
+  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hv)
+
+/-- The bonds of the axial path end in the block. -/
+theorem parent_plus_of_mem_axialBlockPath {z : Site (S.cellNum n)} {b : Bond (S.cellNum n)}
+    (hb : b ∈ S.axialBlockPath hn z) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.plus =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  obtain ⟨-, v, -, hv, -, hp⟩ := mem_stair _ _ _ _ LatticeBox.nodup_axialOrder b hb
+  rw [hp]
+  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hv)
+
+end Scales
+
+/-! ### The axial transport rule -/
+
+namespace TransportRule
+
+variable {G : GaugeGroup N} {S : Scales}
+
+variable (G S) in
+/-- **The axial transport rule** (Core, `def:transports`, the rule `ax`): the transport from the
+centre `y` of the block of order one of a point `x` of `T^{(n)}` to `x` is the value of the field
+on the path of `𝐆(y, x)` which traverses the coordinates in increasing order
+(`CoreLean.WilsonLoop.Scales.axialBlockPath`). -/
+def ax : TransportRule G S where
+  transport n hn V z := V.hol (S.axialBlockPath hn z)
+  transport_gauge n hn V u z := by
+    rw [GField.gauge_eq_smul, GField.hol_smul _ _ (S.isPathFromTo_axialBlockPath hn z)]
+    rfl
+  transport_of_blockCentre_eq n hn V z h := by
+    rw [S.axialBlockPath_of_blockCentre_eq hn h]
+    rfl
+  transport_congr n hn V V' z h := by
+    rw [GField.hol_eq_prod, GField.hol_eq_prod]
+    exact congrArg List.prod (List.map_congr_left fun b hb ↦ GField.val_eq_of_forall_pos
+      (S.parent_site_of_mem_axialBlockPath hn hb) (S.parent_plus_of_mem_axialBlockPath hn hb) h)
+  measurable_transport n hn z := (GField.continuous_hol _).measurable
+
+/-- The axial transport is the value of the field on the axial path. -/
+theorem ax_transport {n : ℕ} (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
+    (z : Site (S.cellNum n)) : (ax G S).transport n hn V z = V.hol (S.axialBlockPath hn z) :=
+  rfl
+
+end TransportRule
+
+end WilsonLoop
+
+end CoreLean

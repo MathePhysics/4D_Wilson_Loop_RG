@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
+import CoreLean.WilsonLoop.Core.AxialTransport
 
 /-!
 # Axiom guards: the axial gauge of the Core (`Core/AxialGauge.lean`)
@@ -195,3 +196,77 @@ info: 'CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf' depends on
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf
+
+/-! ### `Core.AxialTransport` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_cells_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_cells_apply
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_apply
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.ofs_axialOffset' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.ofs_axialOffset
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.isPathFromTo_axialBlockPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.isPathFromTo_axialBlockPath
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.axialBlockPath_of_blockCentre_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.axialBlockPath_of_blockCentre_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_site_of_mem_axialBlockPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_site_of_mem_axialBlockPath
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_plus_of_mem_axialBlockPath' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_plus_of_mem_axialBlockPath
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.ax' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.ax
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.ax_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.ax_transport
