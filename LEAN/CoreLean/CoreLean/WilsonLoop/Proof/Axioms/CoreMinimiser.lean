@@ -12,8 +12,7 @@ Guards for `thm:minimiser` and `thm:support` of the Core, the nodes of their pro
 (`Core/FittingSequences.lean`, `Core/CriticalCovariance.lean`, `Core/CriticalRegular.lean`,
 `Core/CriticalExistence.lean`, `Core/CriticalMinimality.lean`) and their consequences.  The two
 roots `CoreLean.WilsonLoop.exists_isCriticalOrbit` and `CoreLean.WilsonLoop.exists_isMinimalOrbit`
-are proved from the nodes; they record `sorryAx` through the five open leaves
-`CoreLean.WilsonLoop.exists_hasCriticalFields`, `CoreLean.WilsonLoop.exists_criticalRegularBound`,
+are proved from the nodes; they record `sorryAx` through the three open leaves
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
 `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges` (and so do the results proved from
@@ -85,7 +84,7 @@ info: 'CoreLean.WilsonLoop.HasCriticalFields.mono' depends on axioms: [propext, 
 #print axioms CoreLean.WilsonLoop.HasCriticalFields.mono
 
 /--
-info: 'CoreLean.WilsonLoop.exists_hasCriticalFields' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_hasCriticalFields' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_hasCriticalFields
@@ -141,7 +140,7 @@ info: 'CoreLean.WilsonLoop.CriticalRegularBound.mem_regularFields' depends on ax
 #print axioms CoreLean.WilsonLoop.CriticalRegularBound.mem_regularFields
 
 /--
-info: 'CoreLean.WilsonLoop.exists_criticalRegularBound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_criticalRegularBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_criticalRegularBound

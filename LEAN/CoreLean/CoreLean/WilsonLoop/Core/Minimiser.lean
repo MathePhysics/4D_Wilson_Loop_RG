@@ -23,11 +23,11 @@ file states the two theorems together, at the generality of the support, as
 with the extension (i′) (the minimal fields form one orbit) as
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`.  Both are proved here from the nodes of the Core's
 proof, which are stated in `Core/CriticalExistence.lean`, `Core/CriticalRegular.lean`,
-`Core/CriticalMinimality.lean` and `Core/CriticalCovariance.lean` (with `sorry`s there).  The
-file derives from these what the rest of the library uses: the hypothesis
-`CoreLean.WilsonLoop.MinimalOrbit` of `Core/MinimalOrbit.lean` at the Core's numbers, the part of
-(i′) which the Core proves, the statements with upstream's supported critical fields, and the
-problem of a cube.
+`Core/CriticalMinimality.lean` and `Core/CriticalCovariance.lean` (with `sorry`s in the last
+two; the first two are proved from upstream's theorems on a support).  The file derives from
+these what the rest of the library uses: the hypothesis `CoreLean.WilsonLoop.MinimalOrbit` of
+`Core/MinimalOrbit.lean` at the Core's numbers, the part of (i′) which the Core proves, the
+statements with upstream's supported critical fields, and the problem of a cube.
 
 ## Main definitions
 
@@ -415,8 +415,13 @@ of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (i
 
 **The proof** chooses the numbers from those of four nodes and applies
 `minimalOrbit_of_criticalIsStrictMin` on each support:
-* `exists_hasCriticalFields`: the induction of the proof of `thm:minimiser` (`sorry`);
-* `exists_criticalRegularBound`: `lem:critical-regular` (`sorry`);
+* `exists_hasCriticalFields` (`Core/CriticalExistence.lean`): the induction of the proof of
+  `thm:minimiser`, from upstream's `CoreLean.RetainedVariational.retained_supported_minimal_orbit`
+  (`exists_supportedMinimiser`, `Core/SupportedTheorems.lean`, read on our supports through
+  `Core/SupportBridge.lean`);
+* `exists_criticalRegularBound` (`Core/CriticalRegular.lean`): `lem:critical-regular`, from
+  upstream's `CoreLean.RetainedVariational.retained_supported_critical_regular_at_least`
+  (`exists_supportedCriticalRegular`, `Core/SupportedTheorems.lean`);
 * `exists_criticalIsStrictMin`: the minimality, with the strictness of `lem:slice-convexity`
   (`sorry`);
 * `criticalFieldsOrbitClosed`: `lem:problem-covariance` for the critical fields and `𝒢_𝐁`, from
