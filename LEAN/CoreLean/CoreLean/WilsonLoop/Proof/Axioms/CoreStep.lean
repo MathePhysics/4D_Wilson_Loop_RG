@@ -279,3 +279,9 @@ info: 'CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.unitC2_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2_apply

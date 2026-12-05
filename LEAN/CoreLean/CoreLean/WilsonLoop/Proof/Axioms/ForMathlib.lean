@@ -3,12 +3,15 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.FixedPoint
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
@@ -24,7 +27,9 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 
@@ -160,25 +165,13 @@ info: 'AnalyticAt.clm_comp' depends on axioms: [propext, Classical.choice, Quot.
 #guard_msgs in
 #print axioms AnalyticAt.clm_comp
 
-/-! ### `ForMathlib.Analysis.Analytic.FixedPoint` -/
+/-! ### `ForMathlib.Analysis.Analytic.ImplicitFunction` -/
 
 /--
-info: 'continuousAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'AnalyticAt.analyticAt_of_eventually_apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms continuousAt_of_isFixedPt_of_lipschitzOnWith
-
-/--
-info: 'AnalyticAt.analyticAt_fderiv_right' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms AnalyticAt.analyticAt_fderiv_right
-
-/--
-info: 'ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one
+#print axioms AnalyticAt.analyticAt_of_eventually_apply_eq
 
 /--
 info: 'analyticAt_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -217,6 +210,28 @@ info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
+
+/-! ### `ForMathlib.Analysis.Calculus.FDeriv.Analytic` -/
+
+/--
+info: 'AnalyticAt.fderiv_curry_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.fderiv_curry_right
+
+/--
+info: 'AnalyticAt.fderiv_curry_right_curry_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticAt.fderiv_curry_right_curry_left
+
+/-! ### `ForMathlib.Analysis.Calculus.FDeriv.Prod` -/
+
+/--
+info: 'DifferentiableAt.fderiv_comp_prodMk_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms DifferentiableAt.fderiv_comp_prodMk_right
 
 /-! ### `ForMathlib.Analysis.Complex.CauchyEstimates` -/
 
@@ -285,6 +300,14 @@ info: 'QuadraticMap.PosDef.exists_mul_norm_sq_le' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms QuadraticMap.PosDef.exists_mul_norm_sq_le
+
+/-! ### `ForMathlib.Analysis.Normed.Operator.Invertible` -/
+
+/--
+info: 'ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInvertible_id_sub_of_norm_lt_one
 
 /-! ### `ForMathlib.Analysis.Normed.Ring.Basic` -/
 
@@ -736,6 +759,26 @@ info: 'ProbabilityTheory.map_gaussianOfForm' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms ProbabilityTheory.map_gaussianOfForm
 
+/-! ### `ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible` -/
+
+/--
+info: 'ContinuousLinearMap.isInvertible_iff_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInvertible_iff_isUnit
+
+/--
+info: 'ContinuousLinearMap.IsInvertible.isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInvertible.isUnit
+
+/--
+info: 'IsUnit.isInvertible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsUnit.isInvertible
+
 /-! ### `ForMathlib.Topology.FiberArgmin` -/
 
 /--
@@ -797,6 +840,20 @@ info: 'SetRel.mem_fiberArgmin_iff_isMinOn' depends on axioms: [propext, Quot.sou
 -/
 #guard_msgs in
 #print axioms SetRel.mem_fiberArgmin_iff_isMinOn
+
+/-! ### `ForMathlib.Topology.MetricSpace.Contracting` -/
+
+/--
+info: 'LipschitzOnWith.dist_le_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LipschitzOnWith.dist_le_of_isFixedPt
+
+/--
+info: 'continuousAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousAt_of_isFixedPt_of_lipschitzOnWith
 
 /-! ### `ForMathlib.Topology.Polish` -/
 

@@ -383,16 +383,20 @@ theorem norm_unitC2_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     norm_num
 
 /-- **`lem:unit-average-bond`(iv), `q_c` is real**: if `A` has values in `𝔤`, `q_c` maps `𝔤` to
-itself. -/
-theorem unitQc_mapsTo_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+itself.  As for the statements on `𝔤^c`, the
+hypothesis `G.LieInput` (`𝔤` closed under addition and the bracket, `lem:lie-algebra`) stands for
+the Core's `G` compact connected, under which it holds (`GaugeGroup.lieInput_of_isClosed`); it is
+true without the hypothesis (Yamabe's theorem), which is out of scope here. -/
+theorem unitQc_mapsTo_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
     Set.MapsTo (unitQc r L V c) G.lie G.lie := by
   sorry
 
 /-- **`lem:unit-average-bond`(iv), `C̃` is real**: if `A` and `B` have values in `𝔤` on the bonds
-of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤`. -/
-theorem unitC_apply_mem_lie (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤`.  The hypothesis `G.LieInput` is as in
+`unitQc_mapsTo_lie`. -/
+theorem unitC_apply_mem_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}

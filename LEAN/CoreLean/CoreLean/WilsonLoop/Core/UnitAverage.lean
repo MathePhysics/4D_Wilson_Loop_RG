@@ -146,6 +146,11 @@ def unitC2 (B : Form1 N (L * m)) : Form1 N m :=
 
 variable {r L V}
 
+@[simp]
+theorem unitC2_apply (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) :
+    unitC2 r L V B μ y = (2 : ℂ)⁻¹ • iteratedFDeriv ℂ 2 (fun B ↦ unitC r L V B μ y) 0 fun _ ↦ B :=
+  rfl
+
 theorem unitQ_apply (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) :
     unitQ r L V B μ y = (L : ℂ)⁻¹ • fderiv ℂ (fun B ↦ unitAvgLog r L V B μ y) 0 B := rfl
 

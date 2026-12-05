@@ -107,7 +107,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitD_apply_eq_of_unitC' depends 
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.differentiableOn_unitD_apply' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/

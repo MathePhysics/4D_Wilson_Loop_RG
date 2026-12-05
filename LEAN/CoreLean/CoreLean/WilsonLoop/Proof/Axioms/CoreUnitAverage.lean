@@ -67,6 +67,24 @@ info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall' depends 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall
 
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_fderiv_unitAvgLog_apply_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_fderiv_unitAvgLog_apply_comp
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_smul_unitQc_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_smul_unitQc_comp
+
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_unitC_apply_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_unitC_apply_comp
+
 /-! ### `Core.UnitAverageBridge` -/
 
 /--
@@ -520,6 +538,24 @@ info: 'CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_four' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitNearRadius_le_unitRadius_div_four
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedRadius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedRadius_pos
+
+/--
+info: 'CoreLean.WilsonLoop.unitConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.unitConst_mul_unitFixedRadius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConst_mul_unitFixedRadius_le
 
 /-! ### `Core.UnitAverageEstimates` -/
 

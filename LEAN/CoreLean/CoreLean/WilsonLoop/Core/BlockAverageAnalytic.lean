@@ -1,4 +1,6 @@
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.RelativeAverageAnalytic
 
 /-!
@@ -25,6 +27,10 @@ is analytic there (upstream's `RelativeAverage.avgM_analyticAt`).
   `analyticOnNhd_unitAvgLog_apply_of_forall`, `differentiableOn_unitAvgLog_apply_of_forall`:
   `F(B)(c)` is analytic, jointly in the configuration and in `B`, where the loops lie strictly
   inside the ball and the matrix under the logarithm lies within `1` of `1`.
+* `CoreLean.WilsonLoop.analyticAt_fderiv_unitAvgLog_apply_comp`,
+  `analyticAt_smul_unitQc_comp`, `analyticAt_unitC_apply_comp`: along analytic families of
+  configurations, the linear part `L Q̃` of `F`, the map `L q_c` and the remainder `C̃` are analytic
+  (the holomorphy "in `A` at a fixed `u`" of `lem:unit-average-bond`(i)–(iii)).
 
 ## Implementation notes
 
@@ -34,7 +40,7 @@ kept: their hypotheses on the families are weaker.  For a fixed configuration th
 
 ## References
 
-* Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i).
+* Core, `lem:average-domain`(ii), `lem:unit-average-bond`(i)–(iii).
 -/
 
 open Matrix Metric
@@ -148,6 +154,63 @@ theorem differentiableOn_unitAvgLog_apply_of_forall (hL : Odd L) (hr : r ≤ 1)
       ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B μ y) s :=
   (analyticOnNhd_unitAvgLog_apply_of_forall hL hr hV hs).differentiableOn
+
+/-- **The linear part of `F` is analytic in the configuration**: for odd `L` and `r ≤ 1`, along
+a family of configurations `V(p)` analytic at `p₀` whose loops of `c` lie strictly inside the ball
+of radius `r` at `p₀`, the derivative `D_B F(0)(c)` formed with `V(p)` is analytic at `p₀`.  It is
+the partial derivative at `(p₀, 0)` of the analytic map `(p, B) ↦ F(B)(c)` formed with `V(p)`
+(`analyticAt_unitAvgLog_apply_comp`, `AnalyticAt.fderiv_curry_right_curry_left`). -/
+theorem analyticAt_fderiv_unitAvgLog_apply_comp {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] (hL : Odd L) (hr : r ≤ 1) {V : E → Config N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀)
+    (hV₀ : (V p₀).AvgLoopsLtAt r L μ y) :
+    AnalyticAt ℂ (fun p ↦ fderiv ℂ (fun B ↦ unitAvgLog r L (V p) B μ y) 0) p₀ := by
+  have hG : AnalyticAt ℂ (fun q : E × Form1 N (L * m) ↦ unitAvgLog r L (V q.1) q.2 μ y)
+      (p₀, 0) := by
+    refine analyticAt_unitAvgLog_apply_comp hL hr
+      (fun σ w ↦ (hV σ w).comp_of_eq (analyticAt_fst (p := (p₀, 0))) rfl)
+      analyticAt_snd hV₀ (by rwa [AverageHolo.moveC_zero]) ?_
+    simp [AverageHolo.moveC_zero]
+  exact hG.fderiv_curry_right_curry_left
+
+/-- **`L q_c` is analytic in the configuration** (Core, `lem:unit-average-bond`(i)): along a
+family of configurations `V(p)` analytic at `p₀` whose loops of `c` lie strictly inside the ball
+of radius `r` at `p₀`, `p ↦ L q_c(V(p)) = D_B F(0)(c) ∘ δ_{b_0(c)}` is analytic at `p₀`
+(`analyticAt_fderiv_unitAvgLog_apply_comp`). -/
+theorem analyticAt_smul_unitQc_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hL : Odd L) (hr : r ≤ 1) {V : E → Config N (L * m)} {c : Fin 4 × Site m} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀)
+    (hV₀ : (V p₀).AvgLoopsLtAt r L c.1 c.2) :
+    AnalyticAt ℂ (fun p ↦ (L : ℂ) • unitQc r L (V p) c) p₀ := by
+  have hL0 : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
+  have e : ∀ p, (L : ℂ) • unitQc r L (V p) c = fderiv ℂ (fun B ↦ unitAvgLog r L (V p) B c.1 c.2)
+      0 ∘L Form1.single (unitCentralBond L c) := fun p ↦ by
+    ext1 Z
+    rw [smul_apply, ContinuousLinearMap.comp_apply, unitQc_apply, unitQ_apply,
+      smul_smul, mul_inv_cancel₀ hL0, one_smul]
+  simp_rw [e]
+  exact (analyticAt_fderiv_unitAvgLog_apply_comp hL hr hV hV₀).clm_comp analyticAt_const
+
+/-- **`C̃` is analytic, jointly in the configuration and the form** (Core, the holomorphy of
+`C̃ = F - L Q̃` in `lem:unit-average-bond`(ii), (iii)): for odd `L` and `r ≤ 1`, along families
+`V(p)`, `B(p)` analytic at `p₀`, `p ↦ C̃(B(p))(c)` formed with `V(p)` is analytic at `p₀` if at `p₀`
+the loops of `c` of `V` and of `e^{iB}V` lie strictly inside the ball of radius `r` and the matrix
+under the logarithm lies within `1` of `1`. -/
+theorem analyticAt_unitC_apply_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hL : Odd L) (hr : r ≤ 1) {V : E → Config N (L * m)} {B : E → Form1 N (L * m)} {p₀ : E}
+    (hV : ∀ σ w, AnalyticAt ℂ (fun p ↦ ((V p σ w : GLN) : Mat)) p₀) (hB : AnalyticAt ℂ B p₀)
+    (hV₀ : (V p₀).AvgLoopsLtAt r L μ y) (hVB₀ : (moveC (V p₀) (B p₀)).AvgLoopsLtAt r L μ y)
+    (hlog : ‖(((moveC (V p₀) (B p₀)).blockAverage r L μ y * ((V p₀).blockAverage r L μ y)⁻¹ :
+      GLN) : Mat) - 1‖ < 1) :
+    AnalyticAt ℂ (fun p ↦ unitC r L (V p) (B p) μ y) p₀ := by
+  have hL0 : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
+  have e : ∀ p, unitC r L (V p) (B p) μ y = unitAvgLog r L (V p) (B p) μ y -
+      fderiv ℂ (fun B ↦ unitAvgLog r L (V p) B μ y) 0 (B p) := fun p ↦ by
+    rw [unitC, Pi.sub_apply, Pi.sub_apply, Pi.smul_apply, Pi.smul_apply, unitQ_apply, smul_smul,
+      mul_inv_cancel₀ hL0, one_smul]
+  simp_rw [e]
+  exact (analyticAt_unitAvgLog_apply_comp hL hr hV hB hV₀ hVB₀ hlog).sub
+    ((analyticAt_fderiv_unitAvgLog_apply_comp hL hr hV hV₀).clm_apply hB)
 
 end WilsonLoop
 

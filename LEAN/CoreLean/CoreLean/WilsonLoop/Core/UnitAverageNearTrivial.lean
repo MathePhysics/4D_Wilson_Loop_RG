@@ -117,6 +117,17 @@ theorem unitRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < unitRadius r L := by
   have : (0 : ℝ) < L := Nat.cast_pos.2 hL
   exact lt_min (by positivity) (by unfold avgHoloRadius; positivity)
 
+theorem unitFixedRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < unitFixedRadius r L := by
+  have := unitRadius_pos hr hL
+  have : (0 : ℝ) < L := Nat.cast_pos.2 hL
+  unfold unitFixedRadius
+  positivity
+
+theorem unitConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < unitConst r L := by
+  have := unitRadius_pos hr hL
+  unfold unitConst
+  positivity
+
 /-- `r_0 ≤ (256 L)⁻¹ ≤ 1`. -/
 theorem unitRadius_le_one (hL : 0 < L) : unitRadius r L ≤ 1 :=
   (min_le_left _ _).trans (inv_le_one_of_one_le₀ (by
@@ -142,6 +153,14 @@ theorem twelve_mul_unitConst_mul_unitFixedRadius (hr : 0 < r) (hL : 0 < L) :
   unfold unitConst unitFixedRadius
   field_simp
   ring
+
+/-- `C_ul a_7 = 1/(12 L⁶) ≤ 1/12` (`twelve_mul_unitConst_mul_unitFixedRadius`). -/
+theorem unitConst_mul_unitFixedRadius_le (hr : 0 < r) (hL : 0 < L) :
+    unitConst r L * unitFixedRadius r L ≤ 1 / 12 := by
+  have h12 := twelve_mul_unitConst_mul_unitFixedRadius hr hL
+  have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ (Nat.one_le_cast.2 hL)
+  have hinv : ((L : ℝ) ^ 3)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hL3
+  nlinarith [mul_pos (unitConst_pos hr hL) (unitFixedRadius_pos hr hL)]
 
 variable (L)
 
