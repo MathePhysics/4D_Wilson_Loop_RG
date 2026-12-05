@@ -48,7 +48,9 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 
 * `CoreLean.WilsonLoop.Data`, `CoreLean.WilsonLoop.Data.background`.
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
-  averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`).
+  averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`);
+  `dataPlaqField` is `V_j` on the bonds with an end in `Ω_j` (`dataPlaqField_apply_of_mem`) and
+  the average `M(V_{j-1})` on the others (`dataPlaqField_succ_apply_of_not_mem`).
 * `CoreLean.WilsonLoop.fieldsWithData`: `𝔙_W(V)`.
 * `CoreLean.WilsonLoop.constraintSet`: `𝔘_W(α) ∩ 𝔙_W(V)`.
 * `CoreLean.WilsonLoop.IsMinimal`: `def:minimal`(ii) on `W`.
@@ -66,8 +68,8 @@ identified with upstream's supported problem (`RetainedSupportRestriction.lean`)
 `fieldsWithData ↔ SupportedDataFibre` and `IsMinimal ↔ SupportedMinimalField` in
 `Core/SupportedFibreBridge.lean`.  On the torus `W = univ` they are upstream's torus problem
 (`Core/TorusProblemBridge.lean`, which also pulls upstream's `lem:support` back to our notions);
-the bridge `IsRegularData ↔ RegularData` on the torus is still to be written.  Their gauge
-covariance is `Core/VariationalCovariance.lean`.
+`IsRegularData ↔ RegularData` on the torus, for `√N · 4L² ε₁ ≤ r_G` and `2L ≤ RM`, is
+`Core/RegularDataBridge.lean`.  Their gauge covariance is `Core/VariationalCovariance.lean`.
 
 ## References
 
@@ -120,6 +122,40 @@ corners lie in `W`, with the averages `M(V)` on the bonds of `p'` with no end in
 def IsRegularData (V : Data G S) (ε₁ : ℝ) : Prop :=
   ∀ j (hj : j ≤ S.k), ∀ p ∈ D.layerPlaquettes j hj, DomainSeq.plaqCornerSites j hj p ⊆ W →
     (plaqDev (dataPlaqField hr D V j hj) p : ℝ) ≤ ε₁
+
+/-- On a bond with an end in `Ω_j`, our data on the plaquettes of `Γ_j` is the datum `V_j`. -/
+theorem dataPlaqField_apply_of_mem (V : Data G S) {j : ℕ} (hj : j ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum j)}
+    (hb : (S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j) :
+    dataPlaqField hr D V j hj b.1 b.2 = V j b.1 b.2 := by
+  cases j with
+  | zero => rfl
+  | succ j => exact ite_eq_left_of_eq_true _ _ (eq_true hb)
+
+/-- On a bond with no end in `Ω_{j+1}`, our data on the plaquettes of `Γ_{j+1}` is the average
+`M(V_j)` (Core, `def:regular-data`). -/
+theorem dataPlaqField_succ_apply_of_not_mem (V : Data G S) {j : ℕ} (hj : j + 1 ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum (j + 1))}
+    (hb : ¬ ((S.cells (j + 1) hj).centre b.2 ∈ D.Ω (j + 1) ∨
+      (S.cells (j + 1) hj).centre (b.2 + unit _ b.1) ∈ D.Ω (j + 1))) :
+    dataPlaqField hr D V (j + 1) hj b.1 b.2 =
+      blockAverage G hr S.L ((V j).cast (S.L_mul_cellNum_succ (by omega)).symm) b.1 b.2 :=
+  ite_eq_right_of_eq_false _ _ (eq_false hb)
+
+/-- On a plaquette with all corners in `Ω_j`, our data on the plaquettes of `Γ_j` is `V_j`. -/
+theorem plaqDev_dataPlaqField_of_subset (V : Data G S) {j : ℕ} (hj : j ≤ S.k)
+    {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : DomainSeq.plaqCornerSites j hj p ⊆ D.Ω j) :
+    plaqDev (dataPlaqField hr D V j hj) p = plaqDev (V j) p := by
+  obtain ⟨y, μ, ν⟩ := p
+  simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff,
+    Finset.singleton_subset_iff] at hp
+  obtain ⟨h1, h2, h3, -⟩ := hp
+  ext
+  simp only [coe_plaqDev, plaq_eq, GField.toConfig_apply]
+  rw [dataPlaqField_apply_of_mem hr D V hj (b := (μ, y)) (Or.inl h1),
+    dataPlaqField_apply_of_mem hr D V hj (b := (ν, y + unit _ μ)) (Or.inl h2),
+    dataPlaqField_apply_of_mem hr D V hj (b := (μ, y + unit _ ν)) (Or.inl h3),
+    dataPlaqField_apply_of_mem hr D V hj (b := (ν, y)) (Or.inl h1)]
 
 /-- The set `𝔙_W(V)` of the fields on `W` with the data `V` (Core, `def:regular-fields`(ii),
 `def:support`(ii)): `M^j(U)(c) = V(c)` for the bonds `c` of `Γ_j` with both ends in `W`, the field

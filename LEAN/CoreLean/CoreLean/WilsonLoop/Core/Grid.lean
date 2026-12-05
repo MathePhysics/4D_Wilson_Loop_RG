@@ -384,6 +384,14 @@ theorem cubeOf_centre (c : g.Idx) : g.cubeOf (g.centre c) = c :=
 
 theorem centre_mem_sites (c : g.Idx) : g.centre c ∈ g.sites c := mem_sites.2 (cubeOf_centre c)
 
+/-- Distinct cubes have distinct centres. -/
+theorem centre_injective : Function.Injective g.centre :=
+  fun c c' h => by rw [← cubeOf_centre (g := g) c, h, cubeOf_centre]
+
+@[simp]
+theorem centre_inj {c c' : g.Idx} : g.centre c = g.centre c' ↔ c = c' :=
+  centre_injective.eq_iff
+
 /-- Translating a site by the centre of the cube `u` translates its cube by `u`. -/
 theorem cubeOf_add_centre (x : Site n) (u : g.Idx) :
     g.cubeOf (x + g.centre u) = g.cubeOf x + u :=

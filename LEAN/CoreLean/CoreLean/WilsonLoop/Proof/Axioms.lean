@@ -85,6 +85,7 @@ import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.CubeCollar
+import CoreLean.WilsonLoop.Core.RegularDataBridge
 
 /-!
 # Axioms used by the proof files
@@ -3915,3 +3916,125 @@ info: 'CoreLean.WilsonLoop.isSupportedCritical_iff' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isSupportedCritical_iff
+
+/--
+info: 'CoreLean.WilsonLoop.isRegularData_univ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRegularData_univ_iff
+
+/--
+info: 'CoreLean.WilsonLoop.IsRegularData.isInteriorRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRegularData.isInteriorRegular
+
+/--
+info: 'CoreLean.WilsonLoop.Data.isInteriorRegular_of_regularData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.isInteriorRegular_of_regularData
+
+/--
+info: 'CoreLean.WilsonLoop.Data.plaq_dataAtLevel_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.plaq_dataAtLevel_cast
+
+/--
+info: 'CoreLean.WilsonLoop.Data.dataAtLevel_cast_eq_dataPlaqField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.dataAtLevel_cast_eq_dataPlaqField
+
+/--
+info: 'CoreLean.WilsonLoop.Data.dataAtLevel_succ_cast_eq_blockAverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.dataAtLevel_succ_cast_eq_blockAverage
+
+/--
+info: 'CoreLean.WilsonLoop.Data.dataAtLevel_cast_of_mem_layerBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.dataAtLevel_cast_of_mem_layerBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Data.plaq_dataAtLevel_cast_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.plaq_dataAtLevel_cast_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isDataPlaquette_cast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isDataPlaquette_cast_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_cast
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.avgLoopsAt_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.avgLoopsAt_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.sqrt_mul_le_of_le_avgDomainConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sqrt_mul_le_of_le_avgDomainConst
+
+/--
+info: 'CoreLean.WilsonLoop.avgDomainConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.avgDomainConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_dataPlaqField_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_dataPlaqField_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.isRegularData_univ_iff_of_le_avgDomainConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRegularData_univ_iff_of_le_avgDomainConst
+
+/--
+info: 'CoreLean.WilsonLoop.IsRegularData.plaqDev_le_of_isDataPlaquette' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRegularData.plaqDev_le_of_isDataPlaquette
+
+/--
+info: 'CoreLean.WilsonLoop.sqrt_mul_eight_mul_le_of_le_avgDomainConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sqrt_mul_eight_mul_le_of_le_avgDomainConst

@@ -20,9 +20,17 @@ on a union `W` of cells of `T^{(j)}` to bounds on the plaquettes of the averages
 hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`, which is proved, with
 constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.avgDomainConst`: the constant `α_M = r_G/(8√N L²)` of
+  `lem:average-domain`.
+
 ## Main results
 
 * `CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`: the loops of one bond lie in the ball.
+* `CoreLean.WilsonLoop.Scales.avgLoopsAt_of_plaqDev_le`: the same at a bond of `T^{(i+1)}` whose
+  ends are centres in a union `W` of cells, from the plaquettes of the field of `T^{(i)}` with
+  corners in `W`.
 * `CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le`: if every plaquette is at most `α`, the field
   lies in `⋂_c 𝒪_c` (the first condition of `CoreLean.WilsonLoop.avgDomain`).
 * `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`: if `W` is a union of cells of
@@ -103,6 +111,78 @@ theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p
     rw [ofs_ofs]
     exact AxialReference.bp_ofs hn2 (AxialReference.inP_shift hv)
 
+/-- The constant `α_M = r_G/(8√N L²)` of `lem:average-domain` (Core, the proof of
+`lem:average-domain`, l.1042), for a number `r` in the role of `r_G`: plaquettes at most
+`α ≤ α_M` in the blocks of a bond put the loops of the bond in the ball of radius `r_G`
+(`CoreLean.WilsonLoop.sqrt_mul_le_of_le_avgDomainConst` with
+`CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`).  It depends on `N`, `r` and `L` only. -/
+def avgDomainConst (N : ℕ) (r : ℝ) (L : ℕ) : ℝ :=
+  r / (8 * Real.sqrt N * (L : ℝ) ^ 2)
+
+theorem avgDomainConst_pos [NeZero N] {r : ℝ} (hr : 0 < r) {L : ℕ} (hL : 0 < L) :
+    0 < avgDomainConst N r L := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  exact div_pos hr (by positivity)
+
+/-- `α ≤ α_M` means `√N · 8L² α ≤ r_G`, for `N, L > 0`. -/
+theorem sqrt_mul_eight_mul_le_of_le_avgDomainConst [NeZero N] {r α : ℝ} {L : ℕ} (hL : 0 < L)
+    (hα : α ≤ avgDomainConst N r L) : Real.sqrt N * (8 * (L : ℝ) ^ 2 * α) ≤ r := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  have h := (le_div_iff₀ (by positivity : (0 : ℝ) < 8 * Real.sqrt N * (L : ℝ) ^ 2)).1 hα
+  linarith
+
+/-- Below `α_M` the bound of `lem:average-domain`(i) applies: `√N · 4L² α ≤ r_G` for
+`α ≤ α_M` (the Core's proof has `√N · 4L² α ≤ r_G/2`). -/
+theorem sqrt_mul_le_of_le_avgDomainConst {r α : ℝ} (hr : 0 ≤ r) {L : ℕ}
+    (hα : α ≤ avgDomainConst N r L) : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r := by
+  rcases (by positivity : 0 ≤ Real.sqrt N * (L : ℝ) ^ 2).eq_or_lt with h | h
+  · rw [show Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) = 4 * α * (Real.sqrt N * (L : ℝ) ^ 2) by ring,
+      ← h, mul_zero]
+    exact hr
+  · have h8 : α * (8 * Real.sqrt N * (L : ℝ) ^ 2) ≤ r :=
+      (le_div_iff₀ (by linarith)).1 hα
+    nlinarith
+
+/-- **`lem:average-domain`(i) at a bond of `T^{(i+1)}`, from the plaquettes on a union of
+cells**: let `W` be a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and let both ends of a bond `c` of
+`T^{(i+1)}` be centres in `W`.  If the plaquettes of a gauge field `V` of `T^{(i)}` whose corners
+are centres in `W` are at most `α ≥ 0`, with `√N · 4L² α ≤ r`, then the loops of `c` lie in the
+ball of radius `r`: `V ∈ 𝒪_c`. -/
+theorem Scales.avgLoopsAt_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {V : GField G (S.cellNum i)} {r α : ℝ} (hα : 0 ≤ α)
+    (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r) (μ : Fin 4)
+    (y : Site (S.cellNum (i + 1))) (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+    (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
+    (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites i (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
+    (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L μ y := by
+  have hn := S.two_mul_L_add_two_le (by omega : i + 1 ≤ S.k)
+  have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
+  refine avgLoopsIn_bond_of_plaqBound S.odd_L _ hα hsmall μ y fun ν ρ x hx ↦ ?_
+  have hc : ∀ z, z ∈ RegB (scaleSite S.L y) (S.L / 2) ∪
+      RegB (ofs (scaleSite S.L y) (Pi.single μ (S.L : ℤ))) (S.L / 2) →
+      (S.cells i (by omega)).centre (fun σ ↦ ((z σ).val : ZMod (S.cellNum i))) ∈ W :=
+    fun z hz ↦ S.centre_natCast_val_mem hj hW (by omega) hy hy'
+      (blockPair_of_mem_regB S.odd_L hn hz)
+  obtain ⟨h1, h2', h3, h4⟩ := hx
+  change (plaqDev _ (x, ν, ρ) : ℝ) ≤ α
+  rw [plaqDev_cast h2.symm]
+  refine hP _ fun z hz ↦ ?_
+  simp only [DomainSeq.plaqCornerSites, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact hc x h1
+  · convert hc _ h2' using 2
+    exact congrArg _ (natCast_val_add_unit h2 x ν).symm
+  · convert hc _ h3 using 2
+    exact congrArg _ (natCast_val_add_unit h2 x ρ).symm
+  · convert hc _ h4 using 2
+    refine congrArg _ ?_
+    rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
+    rfl
+
 variable [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
 /-- **The domain read on a support from bounds on the plaquettes of the averages**
@@ -118,31 +198,9 @@ theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (
     (hP : ∀ i (hi : i < j) (p : Site (S.cellNum i) × Fin 4 × Fin 4),
       DomainSeq.plaqCornerSites i (by omega) p ⊆ W →
         (plaqDev (fieldAverage S hr i (by omega) V) p : ℝ) ≤ α i) :
-    V ∈ fineAvgDomainOn S hr W j hj := by
-  intro i hi μ y hy hy'
-  have hn := S.two_mul_L_add_two_le (by omega : i + 1 ≤ S.k)
-  have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
-  refine avgLoopsIn_bond_of_plaqBound S.odd_L _ (hα i hi) (hsmall i hi) μ y fun ν ρ x hx ↦ ?_
-  have hc : ∀ z, z ∈ RegB (scaleSite S.L y) (S.L / 2) ∪
-      RegB (ofs (scaleSite S.L y) (Pi.single μ (S.L : ℤ))) (S.L / 2) →
-      (S.cells i (by omega)).centre (fun σ ↦ ((z σ).val : ZMod (S.cellNum i))) ∈ W :=
-    fun z hz ↦ S.centre_natCast_val_mem hj hW (by omega) hy hy'
-      (blockPair_of_mem_regB S.odd_L hn hz)
-  obtain ⟨h1, h2', h3, h4⟩ := hx
-  change (plaqDev _ (x, ν, ρ) : ℝ) ≤ α i
-  rw [plaqDev_cast h2.symm]
-  refine hP i hi _ fun z hz ↦ ?_
-  simp only [DomainSeq.plaqCornerSites, Finset.mem_insert, Finset.mem_singleton] at hz
-  rcases hz with rfl | rfl | rfl | rfl
-  · exact hc x h1
-  · convert hc _ h2' using 2
-    exact congrArg _ (natCast_val_add_unit h2 x ν).symm
-  · convert hc _ h3 using 2
-    exact congrArg _ (natCast_val_add_unit h2 x ρ).symm
-  · convert hc _ h4 using 2
-    refine congrArg _ ?_
-    rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
-    rfl
+    V ∈ fineAvgDomainOn S hr W j hj :=
+  fun i hi μ y hy hy' ↦ S.avgLoopsAt_of_plaqDev_le hj hW (by omega) (hα i hi) (hsmall i hi) μ y
+    hy hy' (hP i hi)
 
 omit [CompactSpace G.carrier] in
 /-- **The plaquettes of a regular field on `Ω_j`** (`def:regular-fields`(i)): the plaquettes

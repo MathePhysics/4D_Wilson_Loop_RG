@@ -354,28 +354,27 @@ section Iterated
 variable (G) [NeZero N]
 
 /-- The constant `c₂` of `prop:regular-averages` (Core; `c₂ = min {α_M, c_*/2, 1/(4C₀)}` in the
-proof), with `α_M = r_G/(8√N L²)` of `lem:average-domain`, the constant `c_* = regAvgConst G` of
+proof), with `α_M = r_G/(8√N L²)` of `lem:average-domain` (`avgDomainConst`), the constant
+`c_* = regAvgConst G` of
 `prop:regular-averages`(i), and `C₀ = 2²⁷ N`.  It depends on `L`, `G` and `r_G` only. -/
 def regAvgSmallConst [CompactSpace G.carrier] (r : ℝ) (L : ℕ) : ℝ :=
-  min (r / (8 * Real.sqrt N * (L : ℝ) ^ 2)) (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
+  min (avgDomainConst N r L) (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
 
 variable [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
 theorem regAvgSmallConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < regAvgSmallConst G r L := by
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   have hL' : (0 : ℝ) < L := by exact_mod_cast hL
-  exact lt_min (div_pos hr (by positivity))
-    (lt_min (half_pos (regAvgConst_pos G)) (by positivity))
+  exact lt_min (avgDomainConst_pos hr hL) (lt_min (half_pos (regAvgConst_pos G)) (by positivity))
+
+/-- `c₂ ≤ α_M`, the constant of `lem:average-domain`. -/
+theorem regAvgSmallConst_le_avgDomainConst : regAvgSmallConst G r L ≤ avgDomainConst N r L :=
+  min_le_left _ _
 
 /-- `c₂ ≤ α_M`: `√N · 8L² c₂ ≤ r_G`. -/
 theorem sqrt_mul_regAvgSmallConst_le (hL : 0 < L) :
-    Real.sqrt N * (8 * (L : ℝ) ^ 2 * regAvgSmallConst G r L) ≤ r := by
-  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast (NeZero.pos N))
-  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
-  have h := min_le_left (r / (8 * Real.sqrt N * (L : ℝ) ^ 2))
-    (min (regAvgConst G / 2) (1 / (4 * (2 ^ 27 * N))))
-  rw [← regAvgSmallConst, le_div_iff₀ (by positivity)] at h
-  linarith
+    Real.sqrt N * (8 * (L : ℝ) ^ 2 * regAvgSmallConst G r L) ≤ r :=
+  sqrt_mul_eight_mul_le_of_le_avgDomainConst hL (regAvgSmallConst_le_avgDomainConst G)
 
 /-- `c₂ ≤ c_*/2`. -/
 theorem two_mul_regAvgSmallConst_le : 2 * regAvgSmallConst G r L ≤ regAvgConst G := by

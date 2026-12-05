@@ -98,6 +98,11 @@ theorem cast_unit (h : n = n') (μ : Fin 4) : (unit n μ).cast h = unit n' μ :=
   subst h
   rfl
 
+/-- The transport of the neighbour `x + e_μ` is the neighbour of the transport. -/
+theorem cast_add_unit (h : n = n') (x : Site n) (μ : Fin 4) :
+    (x + unit n μ).cast h = x.cast h + unit n' μ := by
+  rw [cast_add, cast_unit]
+
 /-- The transport of sites is subtractive. -/
 @[simp]
 theorem cast_sub (h : n = n') (x y : Site n) : (x - y).cast h = x.cast h - y.cast h := by

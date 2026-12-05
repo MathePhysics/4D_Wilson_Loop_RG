@@ -63,11 +63,11 @@ Our problem on the torus:
   holomorphic `Mpow`, and the two agree on the averages the constraints read for such fields.
   `lem:support` needs in addition the collar of `W`; upstream's proof needs `0 ≤ ε₀` only.
 * **Regular data.**  The identification of `IsRegularData` at `W = univ` with upstream's
-  `RegularData` is not in this file: our data plaquettes read the averages `M(V_j)` of the whole
-  field `V_j` with the second branch of `eq:average`, upstream's the holomorphic average of the
-  field which is `V` on the bonds of the layer `Γ_j` and `1` elsewhere.  The two are expected to
-  agree for small `ε₁` and `2L ≤ RM`, by the locality of the average and `lem:average-domain`;
-  the bridge is owed (PR 7′g; ledger #70).
+  `RegularData` is `CoreLean.WilsonLoop.isRegularData_univ_iff` (`Core/RegularDataBridge.lean`):
+  our data plaquettes read the averages `M(V_j)` of the whole field `V_j` with the second branch
+  of `eq:average`, upstream's the holomorphic average of the field which is `V` on the bonds of
+  the layer `Γ_j` and `1` elsewhere, and the two agree for `√N · 4L² ε₁ ≤ r_G` and `2L ≤ RM`,
+  by the locality of the average and `lem:average-domain`.
 
 ## References
 

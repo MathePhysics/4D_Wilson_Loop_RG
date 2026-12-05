@@ -42,7 +42,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 
 * `CoreLean.WilsonLoop.Scales.bondCells`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond of `T^{(i)}`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds`: the positive bonds of the layer `Γ_j`.
-* `CoreLean.WilsonLoop.DomainSeq.layerPlaquettes`: the positive plaquettes of the data of `Γ_j`.
+* `CoreLean.WilsonLoop.DomainSeq.IsDataPlaquette`, `CoreLean.WilsonLoop.DomainSeq.layerPlaquettes`:
+  the plaquettes of the data of `Γ_j`, and the positive ones.
 * `CoreLean.WilsonLoop.CubeGrid.deep`: the cubes of a grid which lie in a set at a given distance
   from its complement.
 * `CoreLean.WilsonLoop.minimalSeq`: the minimal sequence of the order `n` of a set `X`
@@ -55,6 +56,11 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 
 * `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`: if `2L ≤ RM`, the blocks of a bond of
   the layer `Γ_i` lie in `Ω_{i-1}` (the proof of `prop:sf-vector`).
+* `CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch`,
+  `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff`: if `2L ≤ RM`, the cells touching a
+  cell of `Ω_{i+1}` lie in `Ω_i` (a case of `lem:layer-bonds`(i)), and the blocks of a bond of a
+  plaquette of the data of `Γ_{i+1}` with no end in `Ω_{i+1}` lie in `Ω_i \ Ω_{i+1}` (the remark
+  after `def:regular-data`).
 * `CoreLean.WilsonLoop.minimalSeq_Ω_one`, `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one`: `Ω₁(X)`
   lies in `X`, at the distance `M₁` from its complement;
   `CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le`: `X` contains every fine site
@@ -100,6 +106,26 @@ theorem cd_unit_apply_le (n : ℕ) [NeZero n] (μ σ : Fin 4) : cd (unit n μ σ
   rcases eq_or_ne σ μ with rfl | h
   · simpa [unit] using Cubes.cd_one_le (m := n)
   · simp [unit, Pi.single_eq_of_ne h, cd_zero]
+
+open Blocks in
+/-- Two corners `u`, `v` of a plaquette `p_{μν}(y)`, `μ ≠ ν`, touch: their coordinates differ by
+at most `1` in the circular absolute value. -/
+theorem touch_of_corners {n : ℕ} [NeZero n] {μ ν : Fin 4} (hμν : μ ≠ ν) {y u v : Site n}
+    (hu : u = y ∨ u = y + unit n μ ∨ u = y + unit n ν ∨ u = y + unit n μ + unit n ν)
+    (hv : v = y ∨ v = y + unit n μ ∨ v = y + unit n ν ∨ v = y + unit n μ + unit n ν) :
+    Cubes.Touch u v := by
+  refine Cubes.near_iff.2 fun σ ↦ ?_
+  have h1 := Cubes.cd_one_le (m := n)
+  by_cases hσμ : σ = μ
+  · subst hσμ
+    rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
+      simp [unit, Pi.single_eq_of_ne hμν, cd_zero, cd_neg, h1]
+  by_cases hσν : σ = ν
+  · subst hσν
+    rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
+      simp [unit, Pi.single_eq_of_ne hσμ, cd_zero, cd_neg, h1]
+  · rcases hu with rfl | rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl | rfl <;>
+      simp [unit, Pi.single_eq_of_ne hσμ, Pi.single_eq_of_ne hσν, cd_zero]
 
 /-! ### The lattices `T^{(j)}` -/
 
@@ -274,6 +300,67 @@ theorem mem_layerPlaquettes {j : ℕ} {hj : j ≤ S.k} {p : Site (S.cellNum j) �
       ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1) := by
   simp [layerPlaquettes]
 
+/-- The plaquette `p_{μν}(y)` of `T^{(j)}`, of either orientation, is a *plaquette of the data*
+of the layer `Γ_j`: it has a corner in `Ω_j` and no corner in `Ω_{j+1}` (Core,
+`def:regular-data`, l.5415).  The positive ones form `layerPlaquettes`. -/
+def IsDataPlaquette (j : ℕ) (hj : j ≤ S.k) (p : Site (S.cellNum j) × Fin 4 × Fin 4) : Prop :=
+  (∃ x ∈ plaqCornerSites j hj p, x ∈ D.Ω j) ∧ ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1)
+
+theorem mem_layerPlaquettes_iff_isDataPlaquette {j : ℕ} {hj : j ≤ S.k}
+    {p : Site (S.cellNum j) × Fin 4 × Fin 4} :
+    p ∈ D.layerPlaquettes j hj ↔ p.2.1 < p.2.2 ∧ D.IsDataPlaquette j hj p :=
+  D.mem_layerPlaquettes
+
+omit D in
+/-- The plaquettes `p_{νμ}(y)` and `p_{μν}(y)` have the same corners. -/
+theorem plaqCornerSites_swap (j : ℕ) (hj : j ≤ S.k) (y : Site (S.cellNum j)) (μ ν : Fin 4) :
+    plaqCornerSites j hj (y, ν, μ) = plaqCornerSites j hj (y, μ, ν) := by
+  have h : (S.cells j hj).centre (y + unit _ ν + unit _ μ) =
+      (S.cells j hj).centre (y + unit _ μ + unit _ ν) :=
+    congrArg (S.cells j hj).centre (add_right_comm y (unit (S.cellNum j) ν) (unit (S.cellNum j) μ))
+  ext x
+  simp only [plaqCornerSites, Finset.mem_insert, Finset.mem_singleton, h]
+  tauto
+
+theorem isDataPlaquette_swap {j : ℕ} {hj : j ≤ S.k} {y : Site (S.cellNum j)} {μ ν : Fin 4} :
+    D.IsDataPlaquette j hj (y, ν, μ) ↔ D.IsDataPlaquette j hj (y, μ, ν) := by
+  rw [IsDataPlaquette, IsDataPlaquette, plaqCornerSites_swap]
+
+omit D in
+/-- The corners of the plaquette `p_{μν}(y)` lie in `plaqCornerSites`, the last one in either
+order of the two steps. -/
+theorem centre_mem_plaqCornerSites {j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j))
+    (μ ν : Fin 4) :
+    (S.cells j hj).centre y ∈ plaqCornerSites j hj (y, μ, ν) ∧
+      (S.cells j hj).centre (y + unit _ μ) ∈ plaqCornerSites j hj (y, μ, ν) ∧
+      (S.cells j hj).centre (y + unit _ ν) ∈ plaqCornerSites j hj (y, μ, ν) ∧
+      (S.cells j hj).centre (y + unit _ μ + unit _ ν) ∈ plaqCornerSites j hj (y, μ, ν) ∧
+      (S.cells j hj).centre (y + unit _ ν + unit _ μ) ∈ plaqCornerSites j hj (y, μ, ν) := by
+  refine ⟨by simp [plaqCornerSites], by simp [plaqCornerSites], by simp [plaqCornerSites],
+    by simp [plaqCornerSites], ?_⟩
+  rw [← plaqCornerSites_swap]
+  simp [plaqCornerSites]
+
+/-- A plaquette with all corners in `Ω_j \ Ω_{j+1}` is a plaquette of the data of `Γ_j`. -/
+theorem isDataPlaquette_of_subset_sdiff {j : ℕ} {hj : j ≤ S.k}
+    {p : Site (S.cellNum j) × Fin 4 × Fin 4} (hp : plaqCornerSites j hj p ⊆ D.Ω j \ D.Ω (j + 1)) :
+    D.IsDataPlaquette j hj p :=
+  ⟨⟨_, Finset.mem_insert_self _ _, (Finset.mem_sdiff.1 (hp (Finset.mem_insert_self _ _))).1⟩,
+    fun _ hx ↦ (Finset.mem_sdiff.1 (hp hx)).2⟩
+
+omit D in
+/-- Two corners of a plaquette `p_{μν}(y)`, `μ ≠ ν`, of `T^{(j)}` touch: their coordinates differ by
+at most `1`. -/
+theorem touch_of_mem_plaqCornerSites {j : ℕ} {hj : j ≤ S.k} {y : Site (S.cellNum j)}
+    {μ ν : Fin 4} (hμν : μ ≠ ν) {u v : Site (S.cellNum j)}
+    (hu : (S.cells j hj).centre u ∈ plaqCornerSites j hj (y, μ, ν))
+    (hv : (S.cells j hj).centre v ∈ plaqCornerSites j hj (y, μ, ν)) : Cubes.Touch u v := by
+  simp only [plaqCornerSites, Finset.mem_insert, Finset.mem_singleton] at hu hv
+  have hc : ∀ {a b : Site (S.cellNum j)}, (S.cells j hj).centre a = (S.cells j hj).centre b →
+      a = b := fun h ↦ CubeGrid.centre_injective h
+  exact touch_of_corners hμν (hu.imp hc (Or.imp hc (Or.imp hc hc)))
+    (hv.imp hc (Or.imp hc (Or.imp hc hc)))
+
 /-- The bonds of the layer `Γ₀` are the bonds of the fine lattice with no end in `Ω₁`. -/
 theorem mem_layerBonds_zero {b : Fin 4 × Site (S.cellNum 0)} :
     b ∈ D.layerBonds 0 (Nat.zero_le _) ↔
@@ -310,6 +397,48 @@ theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi :
     calc 2 * S.L ^ (m + 1) = 2 * S.L * S.L ^ m := by ring
       _ ≤ R * S.L ^ e * S.L ^ m := Nat.mul_le_mul_right _ hRM
   omega
+
+open Blocks in
+/-- **A site next to a cell of `Ω_{i+1}` lies in `Ω_i`** (Core, a case of `lem:layer-bonds`(i),
+for a sequence of domains with `RM ≥ 2L`): if the cell of `T^{(i+1)}` of a fine site `x` touches
+a cell `q` whose centre lies in `Ω_{i+1}`, then `x` lies in `Ω_i`.  The site lies within the
+distance `(L^{i+1} - 1)/2 + L^{i+1} < 2 L^{i+1} ≤ R M a_i` of the centre of `q`, less than the
+distance of `Ω_{i+1}` from the complement of `Ω_i` (`eq:separation`). -/
+theorem mem_Ω_of_touch (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i + 1 ≤ S.k)
+    {q : Site (S.cellNum (i + 1))} (hq : (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1))
+    {x : Site S.size} (hx : Cubes.Touch ((S.cells (i + 1) hi).cubeOf x) q) : x ∈ D.Ω i := by
+  rcases Nat.eq_zero_or_pos i with rfl | hi0
+  · rw [D.Ω_zero]; exact mem_univ x
+  by_contra hxΩ
+  have hsep := D.sep i hi0 (by omega) x (mem_compl.2 hxΩ) _ hq
+  have hdist : dinf x ((S.cells (i + 1) hi).centre q) ≤
+      (S.L ^ (i + 1) - 1) / 2 + S.L ^ (i + 1) :=
+    (CubeGrid.dinf_centre_le (r := 1) (Cubes.near_iff.1 hx)).trans_eq (by rw [mul_one]; rfl)
+  have hLm : 2 * S.L ^ (i + 1) ≤ R * S.L ^ e * S.L ^ i := by
+    calc 2 * S.L ^ (i + 1) = 2 * S.L * S.L ^ i := by ring
+      _ ≤ R * S.L ^ e * S.L ^ i := Nat.mul_le_mul_right _ hRM
+  omega
+
+open Blocks in
+/-- **The blocks of a bond next to `Ω_{i+1}` with no end in it lie in `Ω_i \ Ω_{i+1}`** (Core, the
+remark after `def:regular-data`, for a sequence of domains with `RM ≥ 2L`): if no end of a bond `c`
+of `T^{(i+1)}` lies in `Ω_{i+1}`, and both ends touch a point `q` of `T^{(i+1)}` whose centre lies
+in `Ω_{i+1}` (as for a bond with no end in `Ω_{i+1}` of a plaquette of the data of `Γ_{i+1}`),
+then the blocks `B^{i+1}(c₋) ∪ B^{i+1}(c₊)` lie in `Ω_i \ Ω_{i+1}`: the bonds of `T^{(i)}` in them
+are bonds of the layer `Γ_i`. -/
+theorem bondCells_subset_sdiff (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i + 1 ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum (i + 1))} (hb₁ : (S.cells (i + 1) hi).centre b.2 ∉ D.Ω (i + 1))
+    (hb₂ : (S.cells (i + 1) hi).centre (b.2 + unit _ b.1) ∉ D.Ω (i + 1))
+    {q : Site (S.cellNum (i + 1))} (hq : (S.cells (i + 1) hi).centre q ∈ D.Ω (i + 1))
+    (hq₁ : Cubes.Touch b.2 q) (hq₂ : Cubes.Touch (b.2 + unit _ b.1) q) :
+    S.bondCells hi b ⊆ D.Ω i \ D.Ω (i + 1) := by
+  intro x hx
+  have hU := D.isUnion_cells hi
+  rcases Scales.mem_bondCells.1 hx with h | h
+  · refine mem_sdiff.2 ⟨D.mem_Ω_of_touch hRM hi hq (h ▸ hq₁), fun hxΩ ↦ hb₁ ?_⟩
+    exact hU x hxΩ (CubeGrid.mem_sites.2 ((CubeGrid.cubeOf_centre _).trans h.symm))
+  · refine mem_sdiff.2 ⟨D.mem_Ω_of_touch hRM hi hq (h ▸ hq₂), fun hxΩ ↦ hb₂ ?_⟩
+    exact hU x hxΩ (CubeGrid.mem_sites.2 ((CubeGrid.cubeOf_centre _).trans h.symm))
 
 variable {D} in
 /-- A bond of a layer of order `i > j` does not exist when `Ω_{j+1} = ∅`. -/
