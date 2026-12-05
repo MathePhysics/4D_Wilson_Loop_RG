@@ -476,12 +476,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_one_subset' depends on axio
 #print axioms CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_one_subset
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_of_minimalΩAux_eq_univ' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_of_minimalDomain_eq_univ' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_of_minimalΩAux_eq_univ
+#print axioms CoreLean.WilsonLoop.DomainSeq.localisedSeq_Ω_of_minimalDomain_eq_univ
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.localisedSeqSupport_sites' depends on axioms: [propext, Classical.choice, Quot.sound]

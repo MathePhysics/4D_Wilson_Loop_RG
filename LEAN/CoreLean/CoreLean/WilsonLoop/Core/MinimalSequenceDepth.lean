@@ -20,11 +20,11 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.subset_minimalΩAux_of_distGE`: **the depth estimate**, a set at the
+* `CoreLean.WilsonLoop.subset_minimalDomain_of_distGE`: **the depth estimate**, a set at the
   distance `t_m` from `Xᶜ` lies in `Ω_m(X)` (the proof of `prop:near-derivatives`).
 * `CoreLean.WilsonLoop.sub_one_mul_minimalDepth_le`, `minimalDepth_le_two_mul`: for `M₁ ≤ M_c`,
   `(L - 1) t_m ≤ M_c (L + 27) a_m`, and `t_m ≤ 2 (27 + L) M_c a_{m-1}`; so
-  `subset_minimalSeq_Ω_of_distGE_two_mul` (and `subset_minimalΩAux_of_distGE_two_mul`): `Ω_m(X)`
+  `subset_minimalSeq_Ω_of_distGE_two_mul` (and `subset_minimalDomain_of_distGE_two_mul`): `Ω_m(X)`
   contains every point of `X` at a distance of at least `2 (27 + L) M_c a_{m-1}` from `Xᶜ` (the
   remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.minimalDepth_add_pow_le`: `t_m + a_m ≤ 2 L² M_c a_m`, the margin which a
@@ -37,7 +37,7 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   `a₀ = 1`, so that `a_m = L^m` and `M_c a_m = L^{eMc + m}`.  "The point `x` is at the distance
   `D` from `Xᶜ`" is `DistGE D Xᶜ {x}`.
 * The estimate holds for every set `X`, not only for the unions of cubes of `π^{M_c}_j` of
-  `def:minimal-sequence`, and with the domains `minimalΩAux` before the truncation at the order.
+  `def:minimal-sequence`, and with the domains `minimalDomain` before the truncation at the order.
   It needs the grid `π^{M_c}_m` to fit into the torus (`eMc + m ≤ m_𝕋 + k`); otherwise
   `Ω_m(X) = ∅`.
 * The induction rests on two general lemmas: the points deep in `X` lie in deep cubes
@@ -69,7 +69,7 @@ variable (S eMc M₁) in
 `prop:near-derivatives`): `t₀ = 0`, `t₁ = M₁ a₀ + M_c a₁` and
 `t_{m+1} = t_m + 27 M_c a_m + M_c a_{m+1}`, in units of `a₀`, with `M_c = L^{eMc}` and
 `a_m = L^m`.  A point of `X` at the distance `t_m` from `Xᶜ` lies in `Ω_m(X)`
-(`subset_minimalΩAux_of_distGE`). -/
+(`subset_minimalDomain_of_distGE`). -/
 def minimalDepth : ℕ → ℕ
   | 0 => 0
   | 1 => M₁ + S.L ^ (eMc + 1)
@@ -94,20 +94,20 @@ theorem minimalDepth_add_two (m : ℕ) :
 distance `t_{m+1}` from `Xᶜ` has its points at the distance `t_m + 27 M_c a_m` from `Xᶜ`, so in
 `Ω_m(X)` and at a distance greater than `27 M_c a_m` from its complement, which lies within the
 distance `t_m` of `Xᶜ`.  The statement holds for every set `X`. -/
-theorem subset_minimalΩAux_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k)
+theorem subset_minimalDomain_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k)
     {A : Finset (Site S.size)} (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ A) :
-    A ⊆ minimalΩAux S eMc M₁ X m := by
+    A ⊆ minimalDomain S eMc M₁ X m := by
   induction m generalizing A with
   | zero => exact subset_univ _
   | succ m ih =>
     obtain _ | m := m
-    · rw [minimalΩAux_one hm]
+    · rw [minimalDomain_one hm]
       have := pow_pos S.L_pos (eMc + 1)
       exact CubeGrid.subset_deep_of_distGE (D := M₁ + S.L ^ (eMc + 1))
         (by rw [Scales.grid_side]; omega) (by omega) h
-    · rw [minimalΩAux_add_two hm]
+    · rw [minimalDomain_add_two hm]
       have h' : DistGE (27 * S.L ^ eMc * S.L ^ (m + 1) + S.L ^ (eMc + (m + 2)))
-          (minimalΩAux S eMc M₁ X (m + 1))ᶜ A := by
+          (minimalDomain S eMc M₁ X (m + 1))ᶜ A := by
         refine DistGE.compl_of_forall_distGE_mem (D := minimalDepth S eMc M₁ (m + 1))
           (fun w hw ↦ ih (by omega) hw (mem_singleton_self w)) ?_
         simpa only [minimalDepth_add_two, add_assoc] using h
@@ -115,18 +115,18 @@ theorem subset_minimalΩAux_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k)
       exact CubeGrid.subset_deep_of_distGE (by rw [Scales.grid_side]; omega) (by omega) h'
 
 /-- A point at the distance `t_m` from `Xᶜ` lies in `Ω_m(X)`
-(`subset_minimalΩAux_of_distGE`). -/
-theorem mem_minimalΩAux_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) {x : Site S.size}
-    (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ {x}) : x ∈ minimalΩAux S eMc M₁ X m :=
-  subset_minimalΩAux_of_distGE hm h (mem_singleton_self x)
+(`subset_minimalDomain_of_distGE`). -/
+theorem mem_minimalDomain_of_distGE {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) {x : Site S.size}
+    (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ {x}) : x ∈ minimalDomain S eMc M₁ X m :=
+  subset_minimalDomain_of_distGE hm h (mem_singleton_self x)
 
 /-- Up to the order `n`, the domains of the minimal sequence of the order `n` contain the sets at
-the distance `t_m` from `Xᶜ` (`subset_minimalΩAux_of_distGE`). -/
+the distance `t_m` from `Xᶜ` (`subset_minimalDomain_of_distGE`). -/
 theorem subset_minimalSeq_Ω_of_distGE {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} {m : ℕ}
     (hmn : m ≤ n) {A : Finset (Site S.size)} (h : DistGE (minimalDepth S eMc M₁ m) Xᶜ A) :
     A ⊆ (minimalSeq S eMc M₁ X heMc n hn).Ω m := by
   rw [minimalSeq_Ω_of_le hmn]
-  exact subset_minimalΩAux_of_distGE (by omega) h
+  exact subset_minimalDomain_of_distGE (by omega) h
 
 /-! ### The size of the depth -/
 
@@ -190,11 +190,11 @@ theorem minimalDepth_le_two_mul (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
 `M₁ ≤ M_c` and the grid `π^{M_c}_m` in the torus, `Ω_m(X)` contains every point of `X` at a
 distance of at least `2 (27 + L) M_c a_{m-1}` from the complement of `X`.  Stated for every set
 `X`. -/
-theorem subset_minimalΩAux_of_distGE_two_mul (hM₁ : M₁ ≤ S.L ^ eMc) {m : ℕ}
+theorem subset_minimalDomain_of_distGE_two_mul (hM₁ : M₁ ≤ S.L ^ eMc) {m : ℕ}
     (hfit : eMc + m ≤ S.mT + S.k) {A : Finset (Site S.size)}
     (h : DistGE (2 * (27 + S.L) * S.L ^ eMc * S.L ^ (m - 1)) Xᶜ A) :
-    A ⊆ minimalΩAux S eMc M₁ X m :=
-  subset_minimalΩAux_of_distGE hfit (h.mono (minimalDepth_le_two_mul hM₁ m) Subset.rfl
+    A ⊆ minimalDomain S eMc M₁ X m :=
+  subset_minimalDomain_of_distGE hfit (h.mono (minimalDepth_le_two_mul hM₁ m) Subset.rfl
     Subset.rfl)
 
 /-- **The remark after `def:minimal-sequence`**: for `M₁ ≤ M_c`, the domain `Ω_m(X)` of the

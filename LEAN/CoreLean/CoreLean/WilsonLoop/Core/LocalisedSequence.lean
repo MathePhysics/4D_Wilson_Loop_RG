@@ -94,7 +94,7 @@ theorem localisedSeq_Ω (i : ℕ) :
 (`eq:localised-sequence`). -/
 theorem localisedSeq_Ω_of_le {i : ℕ} (hi : i ≤ p) :
     (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).Ω i =
-      D.Ω i ∩ minimalΩAux S eMc M₁ X i := by
+      D.Ω i ∩ minimalDomain S eMc M₁ X i := by
   rw [localisedSeq_Ω, minimalΩ_of_le hi]
 
 /-- Above the order, the domains of the localised sequence are empty (`eq:localised-sequence`). -/
@@ -119,8 +119,8 @@ theorem localisedSeq_Ω_one_subset : (D.localisedSeq eMc M₁ X heMc heMc_le hR 
 
 /-- Up to the order, where the domain `Ω_i(X)` of the minimal sequence is the torus, the domain
 of the localised sequence is `Ω_i`. -/
-theorem localisedSeq_Ω_of_minimalΩAux_eq_univ {i : ℕ} (hi : i ≤ p)
-    (h : minimalΩAux S eMc M₁ X i = univ) :
+theorem localisedSeq_Ω_of_minimalDomain_eq_univ {i : ℕ} (hi : i ≤ p)
+    (h : minimalDomain S eMc M₁ X i = univ) :
     (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).Ω i = D.Ω i := by
   rw [localisedSeq_Ω_of_le hi, h, inter_univ]
 

@@ -141,40 +141,40 @@ info: 'CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE' depends on axioms: [p
 #print axioms CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_one
+#print axioms CoreLean.WilsonLoop.minimalDomain_one
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_add_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_add_two
+#print axioms CoreLean.WilsonLoop.minimalDomain_add_two
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_of_lt
+#print axioms CoreLean.WilsonLoop.minimalDomain_of_lt
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_anti
+#print axioms CoreLean.WilsonLoop.minimalDomain_anti
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_subset
+#print axioms CoreLean.WilsonLoop.minimalDomain_subset
 
 /--
-info: 'CoreLean.WilsonLoop.minimalΩAux_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.minimalDomain_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalΩAux_mono
+#print axioms CoreLean.WilsonLoop.minimalDomain_mono
 
 /--
 info: 'CoreLean.WilsonLoop.minimalΩ_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -203,16 +203,16 @@ info: 'CoreLean.WilsonLoop.minimalDepth' depends on axioms: [propext]
 #print axioms CoreLean.WilsonLoop.minimalDepth
 
 /--
-info: 'CoreLean.WilsonLoop.subset_minimalΩAux_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.subset_minimalDomain_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.subset_minimalΩAux_of_distGE
+#print axioms CoreLean.WilsonLoop.subset_minimalDomain_of_distGE
 
 /--
-info: 'CoreLean.WilsonLoop.mem_minimalΩAux_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.mem_minimalDomain_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.mem_minimalΩAux_of_distGE
+#print axioms CoreLean.WilsonLoop.mem_minimalDomain_of_distGE
 
 /--
 info: 'CoreLean.WilsonLoop.subset_minimalSeq_Ω_of_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -239,10 +239,10 @@ info: 'CoreLean.WilsonLoop.minimalDepth_le_two_mul' depends on axioms: [propext,
 #print axioms CoreLean.WilsonLoop.minimalDepth_le_two_mul
 
 /--
-info: 'CoreLean.WilsonLoop.subset_minimalΩAux_of_distGE_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.subset_minimalDomain_of_distGE_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.subset_minimalΩAux_of_distGE_two_mul
+#print axioms CoreLean.WilsonLoop.subset_minimalDomain_of_distGE_two_mul
 
 /--
 info: 'CoreLean.WilsonLoop.minimalDepth_add_pow_le' depends on axioms: [propext, Classical.choice, Quot.sound]

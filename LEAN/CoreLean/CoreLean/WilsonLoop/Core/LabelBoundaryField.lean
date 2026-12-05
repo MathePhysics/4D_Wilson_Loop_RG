@@ -257,7 +257,7 @@ This is the geometry on which the proof of `lem:boundary-covariance`(i) rests ("
 scales `n + 1` and `n`, which the localised sequence has away from the boundary of `𝖸`").
 
 The Core's argument: `Ω_{n+1}(𝖸)` contains every point of `𝖸` at the distance `t_{n+1}` from
-`𝖸ᶜ` (`subset_minimalΩAux_of_distGE`, the depth estimate of the remark after
+`𝖸ᶜ` (`subset_minimalDomain_of_distGE`, the depth estimate of the remark after
 `def:minimal-sequence`), so a point `x` of `Ω_{n+1}` outside it lies within `t_{n+1}` of a point
 `z ∉ 𝖸 = Λ_n \ Λ_{n+1}`.  If `z ∉ Λ_n`, `x` is at the distance `8 M R_{n+1} a_{n+1}` from `z`
 (`Label.distGE_newΩ_Z`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of `Ω_{n+1}ᶜ` is at the
@@ -275,7 +275,7 @@ theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
   have hxY' := hxY hxΩ
   -- `x` lies within the depth `t_{n+1}` of a point `z ∉ 𝖸`
   obtain ⟨z, hz, hzx⟩ := exists_dinf_le_of_not_distGE fun h ↦
-    hxY' (mem_minimalΩAux_of_distGE (by have := P.heMc; omega) h)
+    hxY' (mem_minimalDomain_of_distGE (by have := P.heMc; omega) h)
   rw [step_Ω_succ] at hxΩ hy
   -- the margin `t_{n+1} + a_{n+1} ≤ 2 M R_{n+1} a_{n+1}`
   have hmargin : minimalDepth C.toScales P.eMc P.M₁ (n + 1) + C.L ^ (n + 1) ≤

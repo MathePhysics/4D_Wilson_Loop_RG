@@ -70,8 +70,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE`: conversely, the points at the distance
   `d + s - 1 > 0` from `Xᶜ` lie in the cubes of the grid of side `s` at the distance `d` from
   `Xᶜ`.
-* `CoreLean.WilsonLoop.minimalΩAux_anti`, `CoreLean.WilsonLoop.minimalΩAux_subset`,
-  `CoreLean.WilsonLoop.minimalΩAux_mono`: the domains `Ω_m(X)` decrease, lie in `X` for `m ≥ 1`,
+* `CoreLean.WilsonLoop.minimalDomain_anti`, `CoreLean.WilsonLoop.minimalDomain_subset`,
+  `CoreLean.WilsonLoop.minimalDomain_mono`: the domains `Ω_m(X)` decrease, lie in `X` for `m ≥ 1`,
   and increase with `X`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff`: the layer `Γ_j` has the bonds meeting
   `Ω_j` and not `Ω_{j+1}`; `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites`: for a union
@@ -654,86 +654,86 @@ order: `Ω₀(X) = 𝕋`, `Ω₁(X)` the union of the cubes of `π^{M_c}_1` in `
 `Xᶜ`, and `Ω_{m+1}(X)` the union of the cubes of `π^{M_c}_{m+1}` in `Ω_m(X)` at a distance greater
 than `27 M_c L^m` from its complement (all in units of `a₀`).  Where the grid `π^{M_c}_m` does not
 fit into the torus the set is empty. -/
-noncomputable def minimalΩAux : ℕ → Finset (Site S.size)
+noncomputable def minimalDomain : ℕ → Finset (Site S.size)
   | 0 => univ
   | 1 => if h : eMc + 1 ≤ S.mT + S.k then (S.grid (eMc + 1) h).deep X M₁ else ∅
   | m + 2 => if h : eMc + (m + 2) ≤ S.mT + S.k then
-      (S.grid (eMc + (m + 2)) h).deep (minimalΩAux (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1)
+      (S.grid (eMc + (m + 2)) h).deep (minimalDomain (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1)
     else ∅
 
 variable {S eMc M₁ X}
 
-theorem minimalΩAux_succ_subset (m : ℕ) :
-    minimalΩAux S eMc M₁ X (m + 1) ⊆ minimalΩAux S eMc M₁ X m := by
+theorem minimalDomain_succ_subset (m : ℕ) :
+    minimalDomain S eMc M₁ X (m + 1) ⊆ minimalDomain S eMc M₁ X m := by
   rcases m with _ | m
   · exact subset_univ _
-  · simp only [minimalΩAux]
+  · simp only [minimalDomain]
     split_ifs
     · exact CubeGrid.deep_subset _ _
     · exact empty_subset _
 
-theorem isUnion_minimalΩAux {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
-    (S.grid (eMc + m) hm).IsUnion (minimalΩAux S eMc M₁ X m) := by
+theorem isUnion_minimalDomain {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
+    (S.grid (eMc + m) hm).IsUnion (minimalDomain S eMc M₁ X m) := by
   rcases m with _ | _ | m
   · exact CubeGrid.isUnion_univ
-  · simp only [minimalΩAux, hm, ↓reduceDIte]
+  · simp only [minimalDomain, hm, ↓reduceDIte]
     exact CubeGrid.isUnion_deep _ _
-  · simp only [minimalΩAux, hm, ↓reduceDIte]
+  · simp only [minimalDomain, hm, ↓reduceDIte]
     exact CubeGrid.isUnion_deep _ _
 
 variable {Y : Finset (Site S.size)}
 
 /-- `Ω₀(X)` is the torus. -/
 @[simp]
-theorem minimalΩAux_zero : minimalΩAux S eMc M₁ X 0 = univ :=
+theorem minimalDomain_zero : minimalDomain S eMc M₁ X 0 = univ :=
   rfl
 
 /-- `Ω₁(X)` is the union of the cubes of `π^{M_c}_1` in `X` at the distance `M₁` from `Xᶜ`. -/
-theorem minimalΩAux_one (h : eMc + 1 ≤ S.mT + S.k) :
-    minimalΩAux S eMc M₁ X 1 = (S.grid (eMc + 1) h).deep X M₁ := by
-  simp [minimalΩAux, h]
+theorem minimalDomain_one (h : eMc + 1 ≤ S.mT + S.k) :
+    minimalDomain S eMc M₁ X 1 = (S.grid (eMc + 1) h).deep X M₁ := by
+  simp [minimalDomain, h]
 
 /-- `Ω_{m+2}(X)` is the union of the cubes of `π^{M_c}_{m+2}` in `Ω_{m+1}(X)` at a distance
 greater than `27 M_c a_{m+1}` from its complement. -/
-theorem minimalΩAux_add_two {m : ℕ} (h : eMc + (m + 2) ≤ S.mT + S.k) :
-    minimalΩAux S eMc M₁ X (m + 2) = (S.grid (eMc + (m + 2)) h).deep
-      (minimalΩAux S eMc M₁ X (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1) := by
-  simp only [minimalΩAux, h, ↓reduceDIte]
+theorem minimalDomain_add_two {m : ℕ} (h : eMc + (m + 2) ≤ S.mT + S.k) :
+    minimalDomain S eMc M₁ X (m + 2) = (S.grid (eMc + (m + 2)) h).deep
+      (minimalDomain S eMc M₁ X (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1) := by
+  simp only [minimalDomain, h, ↓reduceDIte]
 
 /-- Where the grid `π^{M_c}_m` does not fit into the torus, `Ω_m(X)` is empty. -/
-theorem minimalΩAux_of_lt {m : ℕ} (hm : 0 < m) (h : S.mT + S.k < eMc + m) :
-    minimalΩAux S eMc M₁ X m = ∅ := by
+theorem minimalDomain_of_lt {m : ℕ} (hm : 0 < m) (h : S.mT + S.k < eMc + m) :
+    minimalDomain S eMc M₁ X m = ∅ := by
   obtain _ | _ | m := m
   · omega
-  · simp [minimalΩAux, show ¬eMc + 1 ≤ S.mT + S.k by omega]
-  · simp only [minimalΩAux, show ¬eMc + (m + 2) ≤ S.mT + S.k by omega, ↓reduceDIte]
+  · simp [minimalDomain, show ¬eMc + 1 ≤ S.mT + S.k by omega]
+  · simp only [minimalDomain, show ¬eMc + (m + 2) ≤ S.mT + S.k by omega, ↓reduceDIte]
 
 /-- The domains of the minimal sequence decrease. -/
-theorem minimalΩAux_anti : Antitone (minimalΩAux S eMc M₁ X) :=
-  antitone_nat_of_succ_le minimalΩAux_succ_subset
+theorem minimalDomain_anti : Antitone (minimalDomain S eMc M₁ X) :=
+  antitone_nat_of_succ_le minimalDomain_succ_subset
 
 /-- The domains `Ω_m(X)`, `m ≥ 1`, lie in `X`. -/
-theorem minimalΩAux_subset {m : ℕ} (hm : 1 ≤ m) : minimalΩAux S eMc M₁ X m ⊆ X := by
-  refine (minimalΩAux_anti hm).trans ?_
+theorem minimalDomain_subset {m : ℕ} (hm : 1 ≤ m) : minimalDomain S eMc M₁ X m ⊆ X := by
+  refine (minimalDomain_anti hm).trans ?_
   by_cases h : eMc + 1 ≤ S.mT + S.k
-  · rw [minimalΩAux_one h]
+  · rw [minimalDomain_one h]
     exact CubeGrid.deep_subset _ _
-  · rw [minimalΩAux_of_lt one_pos (by omega)]
+  · rw [minimalDomain_of_lt one_pos (by omega)]
     exact empty_subset _
 
 /-- The domains of the minimal sequence increase with the set. -/
-theorem minimalΩAux_mono (hXY : X ⊆ Y) (m : ℕ) :
-    minimalΩAux S eMc M₁ X m ⊆ minimalΩAux S eMc M₁ Y m := by
+theorem minimalDomain_mono (hXY : X ⊆ Y) (m : ℕ) :
+    minimalDomain S eMc M₁ X m ⊆ minimalDomain S eMc M₁ Y m := by
   induction m with
   | zero => exact subset_univ _
   | succ m ih =>
     by_cases h : eMc + (m + 1) ≤ S.mT + S.k
     · obtain _ | m := m
-      · rw [minimalΩAux_one h, minimalΩAux_one h]
+      · rw [minimalDomain_one h, minimalDomain_one h]
         exact CubeGrid.deep_mono hXY _
-      · rw [minimalΩAux_add_two h, minimalΩAux_add_two h]
+      · rw [minimalDomain_add_two h, minimalDomain_add_two h]
         exact CubeGrid.deep_mono ih _
-    · rw [minimalΩAux_of_lt (Nat.succ_pos m) (by omega)]
+    · rw [minimalDomain_of_lt (Nat.succ_pos m) (by omega)]
       exact empty_subset _
 
 variable (S eMc M₁ X)
@@ -741,7 +741,7 @@ variable (S eMc M₁ X)
 /-- The domains of the minimal sequence of the order `n` of `X` (`def:minimal-sequence`):
 `Ω_m(X)` for `m ≤ n` and `∅` for `m > n`. -/
 noncomputable def minimalΩ (n m : ℕ) : Finset (Site S.size) :=
-  if m ≤ n then minimalΩAux S eMc M₁ X m else ∅
+  if m ≤ n then minimalDomain S eMc M₁ X m else ∅
 
 /-- The minimal sequence of the order `n ≤ k` of a set `X` of fine sites
 (`def:minimal-sequence`): the sequence of domains `𝕋 ⊃ Ω₁(X) ⊃ ⋯ ⊃ Ω_n(X) ⊃ ∅ ⊃ ⋯` with the block
@@ -750,11 +750,11 @@ size `M_c = L^{eMc}` and the separation `27`.  The Core takes `X` a union of cub
 noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) :
     DomainSeq S eMc heMc 27 where
   Ω := minimalΩ S eMc M₁ X n
-  Ω_zero := by simp [minimalΩ, minimalΩAux]
+  Ω_zero := by simp [minimalΩ, minimalDomain]
   Ω_succ_subset j := by
     unfold minimalΩ
     split_ifs with h1 h2
-    · exact minimalΩAux_succ_subset j
+    · exact minimalDomain_succ_subset j
     · omega
     · exact empty_subset _
     · exact empty_subset _
@@ -764,14 +764,14 @@ noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) :
   isUnion j hj := by
     unfold minimalΩ
     split_ifs
-    · exact isUnion_minimalΩAux _
+    · exact isUnion_minimalDomain _
     · exact CubeGrid.isUnion_empty
   sep j hj hjk := by
     unfold minimalΩ
     by_cases h2 : j + 1 ≤ n
     · obtain ⟨m, rfl⟩ : ∃ m, j = m + 1 := ⟨j - 1, by omega⟩
       have hg : eMc + (m + 2) ≤ S.mT + S.k := by omega
-      simp only [h2, show m + 1 ≤ n by omega, ↓reduceIte, minimalΩAux, hg, ↓reduceDIte]
+      simp only [h2, show m + 1 ≤ n by omega, ↓reduceIte, minimalDomain, hg, ↓reduceDIte]
       exact CubeGrid.distGE_deep _ _
     · simp only [h2, ↓reduceIte]
       exact fun _ _ _ hy ↦ absurd hy (notMem_empty _)
@@ -780,7 +780,7 @@ variable {S eMc M₁ X}
 
 /-- Up to the order, the domains of the minimal sequence are the domains `Ω_m(X)`. -/
 theorem minimalΩ_of_le {n m : ℕ} (h : m ≤ n) :
-    minimalΩ S eMc M₁ X n m = minimalΩAux S eMc M₁ X m := by
+    minimalΩ S eMc M₁ X n m = minimalDomain S eMc M₁ X m := by
   simp [minimalΩ, h]
 
 /-- Above the order, the domains of the minimal sequence are empty. -/
@@ -792,7 +792,7 @@ theorem minimalSeq_Ω {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (m : ℕ)
 
 /-- Up to the order, the domains of the minimal sequence are the domains `Ω_m(X)`. -/
 theorem minimalSeq_Ω_of_le {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} {m : ℕ} (h : m ≤ n) :
-    (minimalSeq S eMc M₁ X heMc n hn).Ω m = minimalΩAux S eMc M₁ X m :=
+    (minimalSeq S eMc M₁ X heMc n hn).Ω m = minimalDomain S eMc M₁ X m :=
   minimalΩ_of_le h
 
 /-- For `n ≥ 1`, `Ω₁(X)` is the union of the cubes of `π^{M_c}_1` which lie in `X` at the
@@ -800,7 +800,7 @@ distance `M₁` from `Xᶜ`. -/
 theorem minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (h1 : 1 ≤ n) :
     (minimalSeq S eMc M₁ X heMc n hn).Ω 1 =
       (S.grid (eMc + 1) (by omega)).deep X M₁ := by
-  rw [minimalSeq_Ω_of_le h1, minimalΩAux_one]
+  rw [minimalSeq_Ω_of_le h1, minimalDomain_one]
 
 /-- For `n = 0`, the minimal sequence has the single domain `Ω₀ = X`, and `Ω₁ = ∅`. -/
 @[simp]
