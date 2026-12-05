@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
+import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
@@ -107,6 +108,74 @@ info: 'CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.differentiableOn_unitAvgLog_apply_of_forall
+
+/-! ### `Core.UnitAverageCovariance` -/
+
+/--
+info: 'CoreLean.RelativeAverage.AdF_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdF_single
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.gauge_apply_eq_moveC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.gauge_apply_eq_moveC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_apply_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_apply_eq
 
 /-! ### `Core.UnitAverageLoops` -/
 
