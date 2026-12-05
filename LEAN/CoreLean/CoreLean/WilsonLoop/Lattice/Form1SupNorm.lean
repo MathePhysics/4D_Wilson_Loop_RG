@@ -184,6 +184,10 @@ variable [NeZero n]
 theorem norm_single (b : Fin 4 × Site n) (Z : Mat) : ‖single b Z‖ = ‖Z‖ := by
   rw [single_apply_eq_piSingle, Pi.norm_single, Pi.norm_single]
 
+/-- `‖δ_b‖ ≤ 1` as an operator from the matrices to the forms with the supremum norm. -/
+theorem norm_single_le_one (b : Fin 4 × Site n) : ‖(single b : Mat →L[ℂ] Form1 N n)‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun Z ↦ by rw [norm_single, one_mul]
+
 variable (P) in
 /-- **The supremum norm `‖Y‖_{∞,X}`** of a form on the bonds of a set `X` of sites: the largest
 operator norm of the values of `Y` on the bonds of `X`, those with both ends in `X`

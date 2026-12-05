@@ -37,7 +37,8 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
   `IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le`: the averages at `c` of `(e^{iB}V)^u` and
   of `V^u` lie within `1/9` of `1`.
 * `CoreLean.WilsonLoop.norm_blockAverage_mul_inv_sub_one_le`: `lem:unit-average-bond`(i), the
-  matrix `M(e^{iB}V)(c) M(V)(c)⁻¹` under the logarithm lies within `1/4` of `1` for `‖B‖_c < r_0`.
+  matrix `M(e^{iB}V)(c) M(V)(c)⁻¹` under the logarithm lies within `1/4` of `1` for `‖B‖_c < r_0`;
+  `IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le`: the same for `‖A‖_c ≤ ρ ≤ r_0/4`.
 
 ## Implementation notes
 
@@ -426,21 +427,21 @@ theorem IsNearTrivialWith.norm_blockAverage_gauge_sub_one_le
     simp [RelativeAverage.AdF, Ad]
   rwa [e, AverageHolo.moveC_zero] at h0
 
-/-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
-within `1/4` of `1`.  By the covariance of the average (`Config.blockAverage_gauge`, with
-`u(c_-) = 1`), `M(e^{iB}V)(c) M(V)(c)⁻¹ = M((e^{iB}V)^u)(c) M(V^u)(c)⁻¹`, two matrices within
-`δ = 1/9` of `1` (`IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le`), whence the bound
+/-- **The matrix under the logarithm lies within `1/4` of `1`** under the hypothesis of
+`lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, for `‖B‖_c < r_0`.  By the covariance of the
+average (`Config.blockAverage_gauge`, with `u(c_-) = 1`),
+`M(e^{iB}V)(c) M(V)(c)⁻¹ = M((e^{iB}V)^u)(c) M(V^u)(c)⁻¹`, two matrices within `δ = 1/9` of `1`
+(`IsNearTrivialWith.norm_blockAverage_moveC_gauge_sub_one_le`), whence the bound
 `2δ/(1 - δ) = 1/4` (`Units.norm_mul_inv_sub_one_le`).  The Core's proof bounds both averages by
-`0.1`, through the product formula of `lem:product`, and obtains `0.2/0.9`. -/
-theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+`0.1`, through the product formula of `lem:product`, and obtains `0.2/0.9`; it uses the bound for
+the forms `A'` with `‖A'‖_c < r_0` of the function `G(A', B)` of its proof, and the radius `r_0/4`
+serves the same purpose here. -/
+theorem IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le
+    (h : IsNearTrivialWith L G V c ρ u A) (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m)
+    (hρ : ρ ≤ unitRadius r L / 4) {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
     ‖(((moveC V B).blockAverage r L c.1 c.2 * (V.blockAverage r L c.1 c.2)⁻¹ : GLN) : Mat) -
       1‖ ≤ 1 / 4 := by
   have : NeZero m := ⟨by omega⟩
-  have hρ : unitNearRadius r L ≤ unitRadius r L / 4 :=
-    (unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos).trans
-      (by linarith [unitRadius_pos hr.pos hL.pos])
   have hmem : u (scaleSite L c.2) ∈ G.carrier := h.apply_minus ▸ G.carrier.one_mem
   have e₁ := Config.blockAverage_gauge r L (moveC V B) u c.1 c.2 hmem
   have e₂ := Config.blockAverage_gauge r L V u c.1 c.2 hmem
@@ -454,8 +455,24 @@ theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L)
   rw [e, Units.val_mul]
   refine (Units.norm_mul_inv_sub_one_le _ _
     (h.norm_blockAverage_moveC_gauge_sub_one_le hL hm hρ hB)
-    (h.norm_blockAverage_gauge_sub_one_le hr.pos hL hm hρ) (by norm_num)).trans ?_
+    (h.norm_blockAverage_gauge_sub_one_le hr hL hm hρ) (by norm_num)).trans ?_
   norm_num
+
+/-- `r_0²/(32 L³) ≤ r_0/4`: the radius of the hypothesis of `lem:unit-average-bond` is within the
+radius of the bound `1/4`. -/
+theorem unitNearRadius_le_unitRadius_div_four (hr : 0 < r) (hL : 0 < L) :
+    unitNearRadius r L ≤ unitRadius r L / 4 :=
+  (unitNearRadius_le_unitRadius_div_32 hr hL).trans (by linarith [unitRadius_pos hr hL])
+
+/-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
+within `1/4` of `1` (`IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le`). -/
+theorem norm_blockAverage_mul_inv_sub_one_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
+    ‖(((moveC V B).blockAverage r L c.1 c.2 * (V.blockAverage r L c.1 c.2)⁻¹ : GLN) : Mat) -
+      1‖ ≤ 1 / 4 :=
+  h.norm_blockAverage_mul_inv_sub_one_le hr.pos hL hm
+    (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos) hB
 
 end UnitAverageNearTrivial
 

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.UnitAverageBond
 import CoreLean.UnitAverageQ
@@ -24,14 +24,16 @@ are in `Core/UnitAverage.lean`.
 
 ## Main statements
 
-* `lem:unit-average-bond`, sorried: (i) `exists_unitQc_eq`; (ii) `norm_unitC2_apply_le`;
+* `lem:unit-average-bond`, sorried: (ii) `norm_unitC2_apply_le`;
   (iii) `differentiableOn_unitD_apply`, `differentiableOn_unitD_apply_gauge`,
   `iteratedFDeriv_two_unitD_apply`; (iv) `unitQc_mapsTo_lie`,
   `unitC_apply_mem_lie`, `mem_lie_of_unitFixedPoint`; on `𝔤^c`, `unitQc_mapsTo_lieC`,
   `unitC_apply_mem_lieC`, `mem_lieC_of_unitFixedPoint`.
 * Proved from the bound `1/4` of the matrix under the logarithm
-  (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), these leaves and
-  upstream's lemmas: (i) `norm_unitAvgLog_apply_le_half`,
+  (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), the form of `q_c`
+  near the trivial field (`IsNearTrivialWith.exists_unitQc_eq_of_lt`,
+  `Core/UnitAverageLinearPart.lean`), these leaves and upstream's lemmas: (i) `exists_unitQc_eq`
+  (with `UnitAverageQ.E_small`), `norm_unitAvgLog_apply_le_half`,
   `norm_unitAvgLog_apply_le_one` (`RegularAverages.norm_LogM_le`),
   `differentiableOn_unitAvgLog_apply`, `differentiableOn_unitAvgLog_apply_gauge` (upstream's
   holomorphy of `avgM`, through `Core/UnitAverageBridge.lean`), `norm_unitQ_apply_le`
@@ -57,9 +59,8 @@ are in `Core/UnitAverage.lean`.
   `eq:unit-remainder` now ask for a complex differentiable one, which is what (i) gives
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.
-* **What rests on a leaf.**  The holomorphy and the bounds of (i) and the bounds
-  `eq:unit-remainder` of (ii) rest on no leaf; the form of `q_c`, its inverse and (iii) rest on
-  `exists_unitQc_eq`.
+* **What rests on a leaf.**  All of (i), the bounds `eq:unit-remainder` of (ii), and the
+  existence, uniqueness and bound of the fixed point of (iii) rest on no leaf.
 * **Total definitions.**  `D̃(B)(c)` is the unique fixed point of `Φ_c` in the ball of radius
   `a_7` of `M_N(ℂ)`, and zero where there is not exactly one.  Being unique in that ball, it is
   unique in the ball of `𝔤^c`, where it lies (`unitD_apply_mem_lieC`).
@@ -153,11 +154,9 @@ constant `1/2` is that of this proof; the Core's proof gives `-log(3/4)`. -/
 theorem norm_unitAvgLog_apply_le_half (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     {B : Form1 N (L * m)} (hB : blockNorm L c B < unitRadius r L) :
-    ‖unitAvgLog r L V B c.1 c.2‖ ≤ 1 / 2 := by
-  have h4 := norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB
-  have hI : ‖(1 / Complex.I : ℂ)‖ = 1 := by simp
-  rw [unitAvgLog, norm_smul, hI, one_mul]
-  exact (RegularAverages.norm_LogM_le (h4.trans (by norm_num))).trans (by linarith)
+    ‖unitAvgLog r L V B c.1 c.2‖ ≤ 1 / 2 :=
+  h.norm_unitAvgLog_apply_le_half hr hL hm
+    (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos) hB
 
 /-- **`lem:unit-average-bond`(i), the bound**: for `‖B‖_c < r_0` the left side of
 `eq:unit-average` has a norm of at most `1` (`norm_unitAvgLog_apply_le_half`). -/
@@ -175,11 +174,9 @@ and the matrix under the logarithm lies within `1/4` of `1`. -/
 theorem differentiableOn_unitAvgLog_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2)
-      {B | blockNorm L c B < unitRadius r L} := by
-  have hρ := unitNearRadius_le_unitRadius hr.pos hL.pos
-  exact differentiableOn_unitAvgLog_apply_of_forall hL hr.lt_one.le
-    (h.avgLoopsLtAt hr hL hm hρ) fun B hB ↦ ⟨h.avgLoopsLtAt_moveC hr hL hm hρ hB,
-      (norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB).trans_lt (by norm_num)⟩
+      {B | blockNorm L c B < unitRadius r L} :=
+  h.differentiableOn_unitAvgLog_apply hr hL hm
+    (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos)
 
 /-- **`lem:unit-average-bond`(i), holomorphy in `A` at a fixed `u`**: with
 `V = (e^{iA})^{u⁻¹}`, the left side of `eq:unit-average` at `c` is holomorphic in `A` on
@@ -207,16 +204,25 @@ theorem differentiableOn_unitAvgLog_apply_gauge (hr : G.IsLogRadius r) (hL : Odd
 
 /-- **`lem:unit-average-bond`(i), the form of `q_c`**: `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`, with the
 first end `z_c` of the central bond and a linear map `E_c` of norm at most `1/4`; on `𝔤^c`,
-`exists_unitQc_eq_of_lieC`.  The Core's proof: the covariance `eq:unit-average-gauge`, the value
-`L⁻³` of the linear part at the trivial field, `lem:holomorphic-estimates`(i) for
-`G(A', B) - G(0, B)` (upstream's `RelativeAverage.holomorphic_estimates`) and the arithmetic of
+`exists_unitQc_eq_of_lieC`.  As in the Core's proof: the covariance `eq:unit-average-gauge`, the
+value `L⁻³` of the linear part at the trivial field, `lem:holomorphic-estimates`(i) for
+`G(A', B) - G(0, B)` (upstream's `RelativeAverage.holomorphic_estimates`), which give
+`‖E_c‖ ≤ 4 L³ ‖A‖_c / r_0²` (`IsNearTrivialWith.exists_unitQc_eq_of_lt`), and the arithmetic of
 upstream's `CoreLean.UnitAverageQ.E_small`. -/
 theorem exists_unitQc_eq (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
     ∃ E : Mat →L[ℂ] Mat, ‖E‖ ≤ 1 / 4 ∧ ∀ Z, unitQc r L V c Z =
       ((L : ℂ) ^ 4)⁻¹ •
         (Ad (u (unitCentralBond L c).2) Z + E (Ad (u (unitCentralBond L c).2) Z)) := by
-  sorry
+  have h0 := unitRadius_pos hr.pos hL.pos
+  obtain ⟨E, hE, hq⟩ := h.exists_unitQc_eq_of_lt hr hL hm
+    ((unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos).trans_lt (by linarith))
+  refine ⟨E, hE.trans ?_, hq⟩
+  have hL0 : (0 : ℝ) < L := Nat.cast_pos.2 hL.pos
+  have hA := blockNorm_nonneg (L := L) c A
+  calc 4 * (L : ℝ) ^ 3 * blockNorm L c A / unitRadius r L ^ 2
+      ≤ 8 * L ^ 3 * blockNorm L c A / unitRadius r L ^ 2 := by gcongr; norm_num
+    _ ≤ 1 / 4 := UnitAverageQ.E_small hL0 h0 h.blockNorm_le
 
 /-- **`lem:unit-average-bond`(i): `L q_c` has an inverse of norm at most `2 L³`**: from
 `L q_c = L⁻³ (I + E_c) Ad_{u(z_c)}` (`exists_unitQc_eq`) by the series of Neumann and

@@ -76,7 +76,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitQ_apply_le' depends on a
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitD_apply_eq_unitC' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -85,7 +84,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitD_apply_eq_unitC' depends on 
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le_unitFixedRadius' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -93,17 +91,13 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le_unitFixedRadi
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le_unitFixedRadius
 
 /--
-info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitD_apply_le
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitD_apply_eq_of_unitC' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -120,17 +114,13 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.differentiableOn_unitD_apply' dep
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.differentiableOn_unitD_apply
 
 /--
-info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitH_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitH_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitH_le
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitQ_unitLinearising_add_unitC' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -139,7 +129,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitQ_unitLinearising_add_unitC' 
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.injOn_unitLinearising' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -148,7 +137,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.injOn_unitLinearising' depends on
 
 /--
 info: 'CoreLean.WilsonLoop.IsCoordinateSetting.exists_unitLinearising_eq' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
