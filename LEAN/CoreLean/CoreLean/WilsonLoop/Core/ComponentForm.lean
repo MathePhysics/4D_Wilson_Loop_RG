@@ -15,8 +15,6 @@ two terms ("the same measures on the same fields"), so the component measures ar
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Label.largeComponents`: the connected components of the region `Z_n` of
-  large fields, as unions of cubes of `π_n`.
 * `CoreLean.WilsonLoop.DensityTerm.componentBonds`: the bonds of `T^{(n)}` which meet a union `X`
   of cubes and are not Haar distributed (they have no end in `Ω_n`, or meet a relic region of the
   scale `n`).
@@ -59,42 +57,6 @@ noncomputable section
 namespace CoreLean
 
 namespace WilsonLoop
-
-namespace Label
-
-variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
-
-/-- **The connected components of the region `Z_n` of large fields** (Core, `def:density`(iv)), as
-unions of cubes of `π_n`. -/
-def largeComponents : Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
-  Cubes.components (ℓ.largeCubes n ℓ.ord_le)
-
-variable {ℓ}
-
-/-- A component of `Z_n` is a connected union of cubes. -/
-theorem isConn_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : Cubes.IsConn X :=
-  Cubes.isConn_of_mem_components hX
-
-/-- A component of `Z_n` lies in `Z_n`. -/
-theorem unionSites_subset_Z_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : X ∈ ℓ.largeComponents) : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.Z n := by
-  obtain ⟨c, -, rfl⟩ := Cubes.mem_components.1 hX
-  exact (CubeGrid.unionSites_mono (Cubes.component_subset _ c)).trans
-    (ℓ.unionSites_largeCubes_subset _ _)
-
-/-- Without large fields at the order `n` there are no components. -/
-theorem largeComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) : ℓ.largeComponents = ∅ := by
-  have hc : ℓ.largeCubes n ℓ.ord_le = ∅ := by
-    refine eq_empty_of_forall_notMem fun c hc ↦ ?_
-    have := ℓ.mem_largeCubes.1 hc
-    rw [h] at this
-    exact notMem_empty _ (this ((C.pi n ℓ.ord_le).centre_mem_sites c))
-  rw [largeComponents, hc]
-  ext Y
-  simp [Cubes.mem_components]
-
-end Label
 
 namespace DensityTerm
 

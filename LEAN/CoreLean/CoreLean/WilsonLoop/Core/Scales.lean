@@ -316,6 +316,55 @@ theorem pi_side_dvd_r_of_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
     (C.pi j (hji.trans hi)).side ∣ (C.r i hi).side :=
   Scales.grid_side_dvd _ _ (by omega)
 
+/-- `R_j a_j ≤ R_i a_i` for `j ≤ i ≤ k`, in exponents: `R_j ≤ L R_{j+1}` gives
+`e_R(j) + j ≤ e_R(j + 1) + j + 1`. -/
+theorem eR_add_le_of_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) : C.eR j + j ≤ C.eR i + i := by
+  induction i, hji using Nat.le_induction with
+  | base => exact le_rfl
+  | succ i hji ih =>
+    have := C.eR_le_succ i (by omega)
+    have := ih (by omega)
+    omega
+
+/-- The grid `𝗋_i` of a scale `i ≥ j` is coarser than `𝗋_j`: the numbers `R_j a_j` do not
+decrease (Core, the proof of `lem:relic-reach`(i)). -/
+theorem r_side_dvd_r_of_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
+    (C.r j (hji.trans hi)).side ∣ (C.r i hi).side :=
+  Scales.grid_side_dvd _ _ (by have := C.eR_add_le_of_le hji hi; omega)
+
+/-- `M R_j a_j ≤ M R_i a_i` for `j ≤ i ≤ k` (in units of `a₀`): the sides of the grids `𝗋_j` do
+not decrease. -/
+theorem M_mul_R_mul_pow_le {i : ℕ} (hji : j ≤ i) (hi : i ≤ C.k) :
+    C.M * C.R j * C.L ^ j ≤ C.M * C.R i * C.L ^ i := by
+  simp only [M, R, ← pow_add]
+  exact Nat.pow_le_pow_right C.L_pos (by have := C.eR_add_le_of_le hji hi; omega)
+
+variable (C) in
+/-- The side `M R_i a_i` of `𝗋_i`, in units of `a₀`, is at least `1`. -/
+theorem one_le_M_mul_R_mul_pow (i : ℕ) : 1 ≤ C.M * C.R i * C.L ^ i := by
+  have := C.L_pos
+  simp only [M, R]
+  exact Nat.one_le_iff_ne_zero.2 (by positivity)
+
+/-- The standing assumption `L ≥ 28` of `sec:r-operation` (Core, l.15045) gives `27 < L R_i`,
+the condition of the new label of an operation (`Label.rLabel`). -/
+theorem lt_L_mul_R_of_le_L (hL : 28 ≤ C.L) (i : ℕ) : 27 < C.L * C.R i := by
+  have : 1 ≤ C.R i := Nat.one_le_pow _ _ C.L_pos
+  nlinarith
+
+/-- `27 M a_j < M R_i a_i` for `j < i` when `27 < L R_i`, in units of `a₀`: the separation of
+the domains of the new label of an operation (`Label.rLabel`, `def:label`(ii)). -/
+theorem mul_M_mul_pow_lt_M_mul_R_mul_pow {i : ℕ} (hLR : 27 < C.L * C.R i) (hj : j < i) :
+    27 * C.M * C.L ^ j < C.M * C.R i * C.L ^ i := by
+  have ha : 1 ≤ C.M * C.L ^ j := by
+    have := C.L_pos
+    simp only [M]
+    exact Nat.one_le_iff_ne_zero.2 (by positivity)
+  have hp : C.L ^ (j + 1) ≤ C.L ^ i := Nat.pow_le_pow_right C.L_pos hj
+  calc 27 * C.M * C.L ^ j < (C.L * C.R i) * (C.M * C.L ^ j) := by nlinarith
+    _ = C.M * C.R i * C.L ^ (j + 1) := by ring
+    _ ≤ C.M * C.R i * C.L ^ i := Nat.mul_le_mul_left _ hp
+
 end CubeSystem
 
 end WilsonLoop

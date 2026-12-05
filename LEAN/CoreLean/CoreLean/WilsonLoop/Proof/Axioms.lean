@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
+import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 
 /-!
@@ -52,6 +53,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
 * `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their
   covariance under the symmetries of the lattice;
+* `Proof/Axioms/CoreLabels.lean`: the labels of the Core and their formation: sets which a gap
+  cannot split, the new label of the operation `𝐑`, the deviation tests of a step and the data
+  with a history (`def:history`);
 * `Proof/Axioms/CoreStep.lean`: the setting of a step of the Core and the average on the unit
   lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

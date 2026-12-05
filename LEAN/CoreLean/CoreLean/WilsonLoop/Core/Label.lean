@@ -51,6 +51,9 @@ data of the analytic part and are not recorded.
   `def:other-terms`(ii)).
 * `CoreLean.WilsonLoop.Label.support`, `CoreLean.WilsonLoop.Label.supportPlus`: the support
   `W = Ω₁^∼` of a label and the set `W⁺ = W^∼` of Core `def:density`(i); `𝕋` at the order `0`.
+* `CoreLean.WilsonLoop.Label.largeComponents`: the connected components of the region `Z_n` of
+  large fields, as unions of cubes of `π_n`.
+* `CoreLean.WilsonLoop.Label.AgreeIn`: the sets of two labels agree in a set.
 
 ## Departure from [WL]
 
@@ -76,6 +79,14 @@ variable (C : CubeSystem)
 def IsRelicBox (m : ℕ) (X : Finset (Site C.size)) : Prop :=
   ∃ (hm : m ≤ C.k) (c : (C.r m hm).Idx) (l : Fin 4 → ℕ),
     (∀ μ, 1 ≤ l μ ∧ l μ ≤ 100) ∧ X = (C.r m hm).unionSites (Cubes.box c l)
+
+/-- The set of a relic box is nonempty. -/
+theorem IsRelicBox.nonempty {C : CubeSystem} {m : ℕ} {X : Finset (Site C.size)}
+    (h : C.IsRelicBox m X) : X.Nonempty := by
+  obtain ⟨hm, c, l, hl, rfl⟩ := h
+  refine ⟨(C.r m hm).centre c, CubeGrid.mem_unionSites.2 ?_⟩
+  rw [CubeGrid.cubeOf_centre, Cubes.mem_box]
+  exact fun μ ↦ Cubes.mem_arc.2 (by rw [sub_self, ZMod.val_zero]; exact (hl μ).1)
 
 end CubeSystem
 
@@ -127,6 +138,14 @@ structure Label (C : CubeSystem) (ord : ℕ) where
 namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- Two labels of the same order with the same sets and the same relic regions are equal. -/
+@[ext]
+theorem ext {ℓ ℓ' : Label C ord} (hΩ : ℓ.Ω = ℓ'.Ω) (hΛ : ℓ.Λ = ℓ'.Λ) (hS : ℓ.S = ℓ'.S)
+    (hr : ℓ.relics = ℓ'.relics) : ℓ = ℓ' := by
+  cases ℓ
+  cases ℓ'
+  congr
 
 /-- The region of large fields `Z_j`, the closure of the complement of `Λ_j`; `Z₀ = ∅`. -/
 def Z (j : ℕ) : Finset (Site C.size) := (ℓ.Λ j)ᶜ
@@ -334,6 +353,56 @@ theorem support_subset_supportPlus : ℓ.support ⊆ ℓ.supportPlus := by
   split_ifs with h
   · exact CubeGrid.unionSites_mono (Cubes.enlargeIter_mono_left (k := 1) (l := 2) (by norm_num) _)
   · exact Subset.rfl
+
+end Label
+
+/-! ### The components of the region of large fields, and agreement of labels -/
+
+namespace Label
+
+variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n)
+
+/-- **The connected components of the region `Z_n` of large fields** (Core, `def:density`(iv)), as
+unions of cubes of `π_n`. -/
+noncomputable def largeComponents : Finset (Finset (C.pi n ℓ.ord_le).Idx) :=
+  Cubes.components (ℓ.largeCubes n ℓ.ord_le)
+
+variable {ℓ}
+
+/-- A component of `Z_n` is a connected union of cubes. -/
+theorem isConn_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : Cubes.IsConn X :=
+  Cubes.isConn_of_mem_components hX
+
+/-- A component of `Z_n` lies in `Z_n`. -/
+theorem unionSites_subset_Z_of_mem_largeComponents {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : X ∈ ℓ.largeComponents) : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.Z n := by
+  obtain ⟨c, -, rfl⟩ := Cubes.mem_components.1 hX
+  exact (CubeGrid.unionSites_mono (Cubes.component_subset _ c)).trans
+    (ℓ.unionSites_largeCubes_subset _ _)
+
+/-- Without large fields at the order `n` there are no components. -/
+theorem largeComponents_eq_empty_of_Z_eq_empty (h : ℓ.Z n = ∅) : ℓ.largeComponents = ∅ := by
+  have hc : ℓ.largeCubes n ℓ.ord_le = ∅ := by
+    refine eq_empty_of_forall_notMem fun c hc ↦ ?_
+    have := ℓ.mem_largeCubes.1 hc
+    rw [h] at this
+    exact notMem_empty _ (this ((C.pi n ℓ.ord_le).centre_mem_sites c))
+  rw [largeComponents, hc]
+  ext Y
+  simp [Cubes.mem_components]
+
+/-- **The sets of two labels agree in a set `S`** (Core, `def:local-density`(L)): the domains
+`Ω_j`, the sets `Λ_j` and the sets `S_j` of the two labels have the same intersections with `S`. -/
+def AgreeIn (ℓ ℓ' : Label C n) (S : Finset (Site C.size)) : Prop :=
+  ∀ j, ℓ.Ω j ∩ S = ℓ'.Ω j ∩ S ∧ ℓ.Λ j ∩ S = ℓ'.Λ j ∩ S ∧ ℓ.S j ∩ S = ℓ'.S j ∩ S
+
+theorem AgreeIn.refl (ℓ : Label C n) (S : Finset (Site C.size)) : ℓ.AgreeIn ℓ S :=
+  fun _ ↦ ⟨rfl, rfl, rfl⟩
+
+theorem AgreeIn.symm {ℓ ℓ' : Label C n} {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) :
+    ℓ'.AgreeIn ℓ S :=
+  fun j ↦ ⟨(h j).1.symm, (h j).2.1.symm, (h j).2.2.symm⟩
 
 end Label
 

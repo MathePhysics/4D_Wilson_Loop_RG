@@ -23,7 +23,6 @@ from `def:density`:
   `HistorySlot.nbhd` (`□` and `□^{∼w}`); `CubeSystem.AgreeOn`: two indices agree on a set.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing`: the indices of the terms of a density.
 * `CoreLean.WilsonLoop.TermAction.tildeConst`: the number `Ẽ_t` of `def:local-density`.
-* `CoreLean.WilsonLoop.Label.AgreeIn`: the sets of two labels agree in a set.
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.Glues`: the condition (G₀).
 * `CoreLean.WilsonLoop.Density.HistoryIndexing.SatisfiesL`: the condition (L), partial (see
   below); `Density.HistoryIndexing.IsLocal`: (L) and (G₀), "local with the width `w`".
@@ -170,24 +169,6 @@ theorem tildeConst_of_ord_zero (ℓ : Label C 0) : T.tildeConst D ℓ a hG = T.c
 end TermAction
 
 /-! ### The conditions (G₀) and (L) -/
-
-namespace Label
-
-variable {C : CubeSystem} {n : ℕ}
-
-/-- **The sets of two labels agree in a set `S`** (Core, `def:local-density`(L)): the domains
-`Ω_j`, the sets `Λ_j` and the sets `S_j` of the two labels have the same intersections with `S`. -/
-def AgreeIn (ℓ ℓ' : Label C n) (S : Finset (Site C.size)) : Prop :=
-  ∀ j, ℓ.Ω j ∩ S = ℓ'.Ω j ∩ S ∧ ℓ.Λ j ∩ S = ℓ'.Λ j ∩ S ∧ ℓ.S j ∩ S = ℓ'.S j ∩ S
-
-theorem AgreeIn.refl (ℓ : Label C n) (S : Finset (Site C.size)) : ℓ.AgreeIn ℓ S :=
-  fun _ ↦ ⟨rfl, rfl, rfl⟩
-
-theorem AgreeIn.symm {ℓ ℓ' : Label C n} {S : Finset (Site C.size)} (h : ℓ.AgreeIn ℓ' S) :
-    ℓ'.AgreeIn ℓ S :=
-  fun j ↦ ⟨(h j).1.symm, (h j).2.1.symm, (h j).2.2.symm⟩
-
-end Label
 
 namespace Density
 

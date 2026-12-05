@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
@@ -255,6 +256,20 @@ info: 'Int.ediv_sub_sub_one_ediv' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms Int.ediv_sub_sub_one_ediv
+
+/-! ### `ForMathlib.Data.ZMod.Basic` -/
+
+/--
+info: 'ZMod.val_sub_one_of_ne_zero' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZMod.val_sub_one_of_ne_zero
+
+/--
+info: 'ZMod.val_sub_one_lt' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ZMod.val_sub_one_lt
 
 /-! ### `ForMathlib.MeasureTheory.BorelGraph` -/
 
