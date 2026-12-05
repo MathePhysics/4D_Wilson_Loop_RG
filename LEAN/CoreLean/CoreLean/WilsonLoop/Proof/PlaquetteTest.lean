@@ -349,8 +349,7 @@ theorem toMeasure_softExpansion (ϱ : Measure α) [SFinite ϱ] (hκ : 0 < κ)
     (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
     (softExpansion (t := t) ϱ hκ hf s).toMeasure = ϱ := by
   conv_rhs => rw [← sum_softPiece ϱ hκ hf s (t := t)]
-  change Measure.sum (fun P : s.powerset ↦ (ExpansionTerm.ofWithDensity _ _ _).toMeasure) = _
-  simp_rw [ExpansionTerm.toMeasure_ofWithDensity]
+  simp_rw [softExpansion, TermExpansion.toMeasure, ExpansionTerm.toMeasure_ofWithDensity]
   rw [Measure.sum_fintype]
   exact Finset.sum_coe_sort s.powerset fun P ↦ softPiece ϱ κ t f s P
 

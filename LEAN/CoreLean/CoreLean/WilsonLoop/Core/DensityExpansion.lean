@@ -34,7 +34,8 @@ is a tension in the Core, recorded below.
   `T^{(n)}` with a label of the order `n`.
 * `CoreLean.WilsonLoop.DensityTerm.HasLocalForm`: the local form of Core `def:density`(iv).
 * `CoreLean.WilsonLoop.DensityExpansion C G n`: a countable family of such terms, with its
-  measure `DensityExpansion.toMeasure`.
+  measure `DensityExpansion.toMeasure`; `DensityExpansion.IsPositive`: its terms are positive
+  (the integrands are complex, `Core/TermExpansion.lean`).
 
 ## Main results
 
@@ -209,6 +210,12 @@ def toTermExpansion : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) where
 
 /-- The measure `ϱ = ∑_ℓ 𝐓_ℓ[F_ℓ]` on the gauge fields of `T^{(n)}` (Core, `eq:density`). -/
 def toMeasure : Measure (GField G (C.cellNum n)) := ϱ.toTermExpansion.toMeasure
+
+/-- **An expansion is positive** if the integrands of its terms are real and nonnegative: its
+measure is then the positive measure of Core `def:density`, as [WL] (the proof of
+`thm:stopping-identity`) asserts of every term of the construction.  That the Core's integrands
+are real is ledger #80. -/
+def IsPositive : Prop := ϱ.toTermExpansion.IsPositive
 
 /-- The total mass of the measure of an expansion is the sum of the integrals of its terms. -/
 @[simp]

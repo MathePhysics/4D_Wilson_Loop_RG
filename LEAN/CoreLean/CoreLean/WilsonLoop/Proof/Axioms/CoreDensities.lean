@@ -126,3 +126,53 @@ info: 'CoreLean.WilsonLoop.TermExpansion.lintegral_toMeasure' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TermExpansion.lintegral_toMeasure
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.isPositive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.isPositive_iff
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.IsPositive.coe_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.IsPositive.coe_density
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.IsPositive.density_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.IsPositive.density_eq
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.complexMeasure_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.complexMeasure_apply
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.IsPositive.integral_weighted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.IsPositive.integral_weighted
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.density_ofWithDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.density_ofWithDensity
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.isPositive_ofWithDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.isPositive_ofWithDensity
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.measurable_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.measurable_density
