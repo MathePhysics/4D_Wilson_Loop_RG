@@ -6,11 +6,13 @@ import CoreLean.WilsonLoop.Proof.ConstructionConstants
 import CoreLean.WilsonLoop.Proof.CouplingFlow
 import CoreLean.WilsonLoop.Proof.CouplingWindow
 import CoreLean.WilsonLoop.Proof.Expectation
+import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Proof.Haar
 import CoreLean.WilsonLoop.Proof.InverseSquare
 import CoreLean.WilsonLoop.Proof.IteratedAverage
 import CoreLean.WilsonLoop.Proof.LatticeInvariance
+import CoreLean.WilsonLoop.Proof.LogBound
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.Observable
 import CoreLean.WilsonLoop.Proof.Parameters
@@ -33,9 +35,11 @@ measures and expectations, the symmetries and reflection positivity, block and i
 and the test functions.  The guards are grouped by the module which declares the result; each
 fails the build if the list of axioms of the declaration changes.
 
-Two guards record `sorryAx`: `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, the one
-statement which remains to be proved, and `CoreLean.WilsonLoop.exists_rgConstruction`, which
-rests on it.
+The guards which record `sorryAx` are those of
+`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, a statement which remains to be proved,
+of `CoreLean.WilsonLoop.exists_rgConstruction`, which rests on it, and of the bounds of
+`Proof/FlatHolonomy.lean` in terms of `c_π`, which rest on the two statements of Lie theory
+guarded in `Proof/Axioms/GaugeGroup.lean`.
 -/
 
 /-! ### `Proof.BlockAverage` -/
@@ -249,6 +253,56 @@ info: 'CoreLean.WilsonLoop.expect_comp_smul' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.expect_comp_smul
 
+/-! ### `Proof.FlatHolonomy` -/
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.exists_conj_hol_eq_expU' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.exists_conj_hol_eq_expU
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.min_log_one_add_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.min_log_one_add_le_min
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le_of_le_log' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le_of_le_log
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le_of_le_log' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le_of_le_log
+
 /-! ### `Proof.FlowData` -/
 
 /--
@@ -330,6 +384,28 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.expect_comp_pullback
+
+/-! ### `Proof.LogBound` -/
+
+/--
+info: 'CoreLean.WilsonLoop.exp_sub_one_le_of_le_one_div_ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exp_sub_one_le_of_le_one_div_ten
+
+/--
+info: 'CoreLean.WilsonLoop.le_mul_of_two_mul_sin_half_le_exp_sub_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_mul_of_two_mul_sin_half_le_exp_sub_one
+
+/--
+info: 'CoreLean.WilsonLoop.norm_le_of_norm_exp_I_smul_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_le_of_norm_exp_I_smul_sub_one_le
 
 /-! ### `Proof.Normalisation` -/
 
