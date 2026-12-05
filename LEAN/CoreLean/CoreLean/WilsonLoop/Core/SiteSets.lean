@@ -43,6 +43,11 @@ sites.
   two, so that their points differ by at least `s` in that coordinate").
 * `CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch`: conversely, two touching cubes
   contain sites at the distance at most `1`.
+* `CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem`: if `Y` contains the sites at the
+  distance `D` from `Xᶜ`, a set at the distance `D + e` from `Xᶜ` is at the distance `e` from
+  `Yᶜ`.
+* `CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites`: two sites of a cube of side
+  `s` lie within the distance `s - 1`.
 -/
 
 open Finset
@@ -115,6 +120,55 @@ theorem distGE_union_left : DistGE D (A ∪ A') B ↔ DistGE D A B ∧ DistGE D 
   simp only [DistGE, mem_union]
   exact ⟨fun h => ⟨fun x hx => h x (Or.inl hx), fun x hx => h x (Or.inr hx)⟩,
     fun h x hx => hx.elim (h.1 x) (h.2 x)⟩
+
+/-- A set is at the distance `D` from a site `x` iff each of its sites `z` has
+`D ≤ |z - x|_∞ - 1`.  (For `D = 0` the condition is empty, so it is not `D < |z - x|_∞`; for
+`D > 0` it is, `distGE_singleton_right_iff_of_pos`.) -/
+@[simp]
+theorem distGE_singleton_right_iff {x : Site n} :
+    DistGE D A {x} ↔ ∀ z ∈ A, D ≤ dinf z x - 1 := by
+  simp [DistGE]
+
+/-- A site `x` is at the distance `D` from a set iff `D ≤ |x - z|_∞ - 1` for each of its sites
+`z`. -/
+@[simp]
+theorem distGE_singleton_left_iff {x : Site n} :
+    DistGE D {x} B ↔ ∀ z ∈ B, D ≤ dinf x z - 1 := by
+  simp [DistGE]
+
+/-- For `D > 0`, a set is at the distance `D` from a site `x` iff its sites are at an
+`ℓ^∞`-distance greater than `D` from `x`. -/
+theorem distGE_singleton_right_iff_of_pos {x : Site n} (hD : 0 < D) :
+    DistGE D A {x} ↔ ∀ z ∈ A, D < dinf z x := by
+  rw [distGE_singleton_right_iff]
+  exact forall₂_congr fun _ _ ↦ by omega
+
+/-- For `D > 0`, a site `x` is at the distance `D` from a set iff its sites are at an
+`ℓ^∞`-distance greater than `D` from `x`. -/
+theorem distGE_singleton_left_iff_of_pos {x : Site n} (hD : 0 < D) :
+    DistGE D {x} B ↔ ∀ z ∈ B, D < dinf x z := by
+  rw [distGE_singleton_left_iff]
+  exact forall₂_congr fun _ _ ↦ by omega
+
+/-- A site which is not at the distance `D` from `A` lies within the `ℓ^∞`-distance `D` of a site
+of `A`. -/
+theorem exists_dinf_le_of_not_distGE {x : Site n}
+    (h : ¬ DistGE D A {x}) : ∃ z ∈ A, dinf z x ≤ D := by
+  simp only [distGE_singleton_right_iff, not_forall, not_le] at h
+  obtain ⟨z, hz, hzx⟩ := h
+  exact ⟨z, hz, by omega⟩
+
+/-- **The distance to the complement of a set of deep points**: if `Y` contains every site at the
+distance `D` from `Xᶜ`, then a set at the distance `D + e` from `Xᶜ` is at the distance `e` from
+`Yᶜ`.  A site `w ∉ Y` lies within `D` of a site `z ∉ X`, and the triangle inequality at `z`
+gives the rest. -/
+theorem DistGE.compl_of_forall_distGE_mem [NeZero n] {X Y : Finset (Site n)} {e : ℕ}
+    (hY : ∀ w, DistGE D Xᶜ {w} → w ∈ Y) (h : DistGE (D + e) Xᶜ A) : DistGE e Yᶜ A := by
+  intro w hw y hy
+  obtain ⟨z, hz, hzw⟩ := exists_dinf_le_of_not_distGE fun h' ↦ mem_compl.1 hw (hY w h')
+  have := h z hz y hy
+  have := dinf_triangle z w y
+  omega
 
 end Dist
 
@@ -215,6 +269,26 @@ theorem dinf_centre_le {x : Site n} {c : g.Idx} {r : ℕ}
   dinf_le_iff.2 fun μ => by
     rw [centre, cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side]
     exact h μ
+
+/-- A cube of side `s` lies in the `ℓ^∞`-ball of radius `(s - 1) / 2` about its centre. -/
+theorem sites_subset_siteBox (c : g.Idx) : g.sites c ⊆ siteBox (g.centre c) ((g.side - 1) / 2) :=
+  fun x hx ↦ mem_siteBox.2 <| by
+    simpa using dinf_centre_le (g := g) (r := 0) fun μ ↦ by simp [mem_sites.1 hx, cd_zero]
+
+/-- Two sites of a cube of side `s` lie within the `ℓ^∞`-distance `s - 1`. -/
+theorem dinf_le_side_sub_one_of_mem_sites {c : g.Idx} {x y : Site n} (hx : x ∈ g.sites c)
+    (hy : y ∈ g.sites c) : dinf x y ≤ g.side - 1 := by
+  have hx' := mem_siteBox.1 (sites_subset_siteBox c hx)
+  have hy' := mem_siteBox.1 (sites_subset_siteBox c hy)
+  have htri := dinf_triangle x (g.centre c) y
+  rw [dinf_comm (g.centre c) y] at htri
+  obtain ⟨a, ha⟩ := g.odd_side
+  omega
+
+/-- Two sites of the same cube of a grid of side `s` lie within the `ℓ^∞`-distance `s - 1`. -/
+theorem dinf_le_side_sub_one {x y : Site n} (h : g.cubeOf x = g.cubeOf y) :
+    dinf x y ≤ g.side - 1 :=
+  dinf_le_side_sub_one_of_mem_sites (mem_sites_cubeOf x) (mem_sites.2 h.symm)
 
 /-- Two unions of cubes of a grid of side `s`, no cube of one of which lies within the index
 distance `r` of a cube of the other, have an `ℓ^∞`-distance of at least `r s`. -/

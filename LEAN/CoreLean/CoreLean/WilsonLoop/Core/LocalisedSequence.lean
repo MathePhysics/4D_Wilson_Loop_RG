@@ -95,12 +95,12 @@ theorem localisedSeq_Ω (i : ℕ) :
 theorem localisedSeq_Ω_of_le {i : ℕ} (hi : i ≤ p) :
     (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).Ω i =
       D.Ω i ∩ minimalΩAux S eMc M₁ X i := by
-  simp [localisedSeq_Ω, minimalΩ, hi]
+  rw [localisedSeq_Ω, minimalΩ_of_le hi]
 
 /-- Above the order, the domains of the localised sequence are empty (`eq:localised-sequence`). -/
 theorem localisedSeq_Ω_of_lt {i : ℕ} (hi : p < i) :
     (D.localisedSeq eMc M₁ X heMc heMc_le hR p hp).Ω i = ∅ := by
-  simp [localisedSeq_Ω, minimalΩ, show ¬i ≤ p by omega]
+  rw [localisedSeq_Ω, minimalΩ_of_lt hi, inter_empty]
 
 /-- The domains of the localised sequence lie in those of the sequence. -/
 theorem localisedSeq_Ω_subset (i : ℕ) :

@@ -6,12 +6,8 @@ import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Core.Localisation
-import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Scales
-import CoreLean.WilsonLoop.Core.Sequence
-import CoreLean.WilsonLoop.Core.SequenceNorms
-import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
@@ -20,11 +16,11 @@ import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 # Axiom guards: the multiscale geometry of the Core (`Core/`)
 
 `#guard_msgs` checks of `#print axioms` for the geometric results of `CoreLean/WilsonLoop/Core/`:
-scales, grids of cubes, unions of cubes and their localisation, site sets and step regions, the
-sequences of domains, layer bonds and minimal sequences, and the additions to upstream's
-namespaces (`Core/BlocksPatches.lean`, `Core/TorusLatticesPatches.lean`).  The guards are grouped
-by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+scales, grids of cubes, unions of cubes and their localisation, site sets and step regions, and
+the additions to upstream's namespaces (`Core/BlocksPatches.lean`,
+`Core/TorusLatticesPatches.lean`).  The sequences of domains are in `CoreSequences.lean`.  The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
 
 /-! ### `Core.BlocksPatches` -/
@@ -427,126 +423,6 @@ info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_vadd' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_vadd
 
-/-! ### `Core.MinimalSequence` -/
-
-/--
-info: 'CoreLean.WilsonLoop.minimalSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalSeq
-
-/--
-info: 'CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.bondCells_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.bondCells_subset
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.dinf_centre_le_of_mem_bondCells' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.dinf_centre_le_of_mem_bondCells
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.two_le_cellNum' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.two_le_cellNum
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.mul_L_le_mul_pow
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le_sq
-
-/--
-info: 'CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.mem_of_mem_minimalSeq_Ω_one_of_dinf_le
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff
-
-/--
-info: 'CoreLean.WilsonLoop.CubeGrid.distGE_side_deep' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.CubeGrid.distGE_side_deep
-
-/--
-info: 'CoreLean.WilsonLoop.minimalSeq_zero_Ω_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.minimalSeq_zero_Ω_one
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le_cellNum' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le_cellNum
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.three_le_cellNum' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.three_le_cellNum
-
 /-! ### `Core.PlaquetteSites` -/
 
 /--
@@ -594,122 +470,6 @@ info: 'CoreLean.WilsonLoop.Scales.mem_range_centre_cells_iff' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.mem_range_centre_cells_iff
-
-/-! ### `Core.Sequence` -/
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.existsUnique_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.existsUnique_layer
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.unionSites_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.unionSites_layer
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.toDomSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.toDomSeq
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.Ω_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.Ω_anti
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.mem_sdiff_iff_eq_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.mem_sdiff_iff_eq_sc
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.mem_sdiff_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.mem_sdiff_sc
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.existsUnique_mem_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.existsUnique_mem_sdiff
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.mem_layer_iff_centre_mem_B' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.mem_layer_iff_centre_mem_B
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.mem_B_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.mem_B_iff
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_left' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_left
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.inter_Ω_subset_right
-
-/-! ### `Core.SequenceNorms` -/
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.toDomSeq_spacing
-
-/-! ### `Core.SequenceSupport` -/
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.Support.Ω_one_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.Support.Ω_one_subset
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_two_mul' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_two_mul
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks
-
-/--
-info: 'CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.Support.ofΩOneSubset_sites
 
 /-! ### `Core.SiteSets` -/
 
@@ -772,6 +532,62 @@ info: 'CoreLean.WilsonLoop.CubeGrid.near_cubeOf_of_dinf_le' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.near_cubeOf_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.exists_dinf_le_of_not_distGE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_dinf_le_of_not_distGE
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_singleton_right_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_singleton_right_iff
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_singleton_left_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_singleton_left_iff
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_singleton_right_iff_of_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_singleton_right_iff_of_pos
+
+/--
+info: 'CoreLean.WilsonLoop.distGE_singleton_left_iff_of_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.distGE_singleton_left_iff_of_pos
+
+/--
+info: 'CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DistGE.compl_of_forall_distGE_mem
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.sites_subset_siteBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.sites_subset_siteBox
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites
 
 /-! ### `Core.StepRegions` -/
 

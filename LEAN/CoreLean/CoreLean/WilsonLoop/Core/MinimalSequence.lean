@@ -6,7 +6,8 @@ import CoreLean.WilsonLoop.Core.Sequence
 This file formalises the combinatorial objects of the variational problem of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) which do not involve the fields: the bonds and the
 plaquettes of the layers of a sequence of domains, and the minimal sequences of a union of cubes.
-The supports of a sequence are in `CoreLean.WilsonLoop.Core.SequenceSupport`.  References `l.N`
+The supports of a sequence are in `CoreLean.WilsonLoop.Core.SequenceSupport`, the depth estimate
+for the minimal sequences in `CoreLean.WilsonLoop.Core.MinimalSequenceDepth`.  References `l.N`
 are to lines of that file.
 
 ## The definitions of the Core
@@ -66,6 +67,12 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   within the distance `M₁` of `Ω₁(X)` (upstream's collar for `M₁ ≥ 2L`, `Core/CubeCollar.lean`).
 * `CoreLean.WilsonLoop.CubeGrid.distGE_side_deep`: for a union `X` of cubes of a grid, the deep
   cubes lie a side away from `Xᶜ` (the remark after `def:minimal-sequence`).
+* `CoreLean.WilsonLoop.CubeGrid.subset_deep_of_distGE`: conversely, the points at the distance
+  `d + s - 1 > 0` from `Xᶜ` lie in the cubes of the grid of side `s` at the distance `d` from
+  `Xᶜ`.
+* `CoreLean.WilsonLoop.minimalΩAux_anti`, `CoreLean.WilsonLoop.minimalΩAux_subset`,
+  `CoreLean.WilsonLoop.minimalΩAux_mono`: the domains `Ω_m(X)` decrease, lie in `X` for `m ≥ 1`,
+  and increase with `X`.
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff`: the layer `Γ_j` has the bonds meeting
   `Ω_j` and not `Ω_{j+1}`; `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites`: for a union
   of cells, a bond meets the set iff the cell of an end lies in it.
@@ -613,6 +620,27 @@ theorem distGE_side_deep {X : Finset (Site n)} (hX : g.IsUnion X) {d : ℕ} (hd 
   have := hdist x' (hX.compl x hx hx') y' hy'
   omega
 
+open Blocks in
+/-- **The deep points lie in deep cubes**: if `A` is at the distance `D > 0` from `Xᶜ` and
+`d + s ≤ D + 1`, `s` the side of the grid, then the cubes of the points of `A` lie in `X` at the
+distance `d` from `Xᶜ`: their points are within `s - 1` of a point of `A`. -/
+theorem subset_deep_of_distGE {X A : Finset (Site n)} {d D : ℕ} (hd : d + g.side ≤ D + 1)
+    (hD : 0 < D) (h : DistGE D Xᶜ A) : A ⊆ g.deep X d := by
+  intro x hx
+  have key : ∀ z ∈ Xᶜ, ∀ y ∈ g.sites (g.cubeOf x), d + 1 ≤ dinf z y := fun z hz y hy ↦ by
+    have h1 := h z hz x hx
+    have h2 := dinf_le_side_sub_one_of_mem_sites hy (mem_sites_cubeOf (g := g) x)
+    have h3 := dinf_triangle z y x
+    have := g.side_pos
+    omega
+  refine mem_unionSites.2 (mem_deepCubes.2 ⟨fun y hy ↦ ?_, fun z hz y hy ↦ ?_⟩)
+  · by_contra hyX
+    have := key y (mem_compl.2 hyX) y hy
+    rw [dinf_self] at this
+    omega
+  · have := key z hz y hy
+    omega
+
 end CubeGrid
 
 /-! ### The minimal sequence of a set (`def:minimal-sequence`) -/
@@ -652,6 +680,61 @@ theorem isUnion_minimalΩAux {m : ℕ} (hm : eMc + m ≤ S.mT + S.k) :
     exact CubeGrid.isUnion_deep _ _
   · simp only [minimalΩAux, hm, ↓reduceDIte]
     exact CubeGrid.isUnion_deep _ _
+
+variable {Y : Finset (Site S.size)}
+
+/-- `Ω₀(X)` is the torus. -/
+@[simp]
+theorem minimalΩAux_zero : minimalΩAux S eMc M₁ X 0 = univ :=
+  rfl
+
+/-- `Ω₁(X)` is the union of the cubes of `π^{M_c}_1` in `X` at the distance `M₁` from `Xᶜ`. -/
+theorem minimalΩAux_one (h : eMc + 1 ≤ S.mT + S.k) :
+    minimalΩAux S eMc M₁ X 1 = (S.grid (eMc + 1) h).deep X M₁ := by
+  simp [minimalΩAux, h]
+
+/-- `Ω_{m+2}(X)` is the union of the cubes of `π^{M_c}_{m+2}` in `Ω_{m+1}(X)` at a distance
+greater than `27 M_c a_{m+1}` from its complement. -/
+theorem minimalΩAux_add_two {m : ℕ} (h : eMc + (m + 2) ≤ S.mT + S.k) :
+    minimalΩAux S eMc M₁ X (m + 2) = (S.grid (eMc + (m + 2)) h).deep
+      (minimalΩAux S eMc M₁ X (m + 1)) (27 * S.L ^ eMc * S.L ^ (m + 1) + 1) := by
+  simp only [minimalΩAux, h, ↓reduceDIte]
+
+/-- Where the grid `π^{M_c}_m` does not fit into the torus, `Ω_m(X)` is empty. -/
+theorem minimalΩAux_of_lt {m : ℕ} (hm : 0 < m) (h : S.mT + S.k < eMc + m) :
+    minimalΩAux S eMc M₁ X m = ∅ := by
+  obtain _ | _ | m := m
+  · omega
+  · simp [minimalΩAux, show ¬eMc + 1 ≤ S.mT + S.k by omega]
+  · simp only [minimalΩAux, show ¬eMc + (m + 2) ≤ S.mT + S.k by omega, ↓reduceDIte]
+
+/-- The domains of the minimal sequence decrease. -/
+theorem minimalΩAux_anti : Antitone (minimalΩAux S eMc M₁ X) :=
+  antitone_nat_of_succ_le minimalΩAux_succ_subset
+
+/-- The domains `Ω_m(X)`, `m ≥ 1`, lie in `X`. -/
+theorem minimalΩAux_subset {m : ℕ} (hm : 1 ≤ m) : minimalΩAux S eMc M₁ X m ⊆ X := by
+  refine (minimalΩAux_anti hm).trans ?_
+  by_cases h : eMc + 1 ≤ S.mT + S.k
+  · rw [minimalΩAux_one h]
+    exact CubeGrid.deep_subset _ _
+  · rw [minimalΩAux_of_lt one_pos (by omega)]
+    exact empty_subset _
+
+/-- The domains of the minimal sequence increase with the set. -/
+theorem minimalΩAux_mono (hXY : X ⊆ Y) (m : ℕ) :
+    minimalΩAux S eMc M₁ X m ⊆ minimalΩAux S eMc M₁ Y m := by
+  induction m with
+  | zero => exact subset_univ _
+  | succ m ih =>
+    by_cases h : eMc + (m + 1) ≤ S.mT + S.k
+    · obtain _ | m := m
+      · rw [minimalΩAux_one h, minimalΩAux_one h]
+        exact CubeGrid.deep_mono hXY _
+      · rw [minimalΩAux_add_two h, minimalΩAux_add_two h]
+        exact CubeGrid.deep_mono ih _
+    · rw [minimalΩAux_of_lt (Nat.succ_pos m) (by omega)]
+      exact empty_subset _
 
 variable (S eMc M₁ X)
 
@@ -695,22 +778,35 @@ noncomputable def minimalSeq (heMc : eMc ≤ S.mT) (n : ℕ) (hn : n ≤ S.k) :
 
 variable {S eMc M₁ X}
 
+/-- Up to the order, the domains of the minimal sequence are the domains `Ω_m(X)`. -/
+theorem minimalΩ_of_le {n m : ℕ} (h : m ≤ n) :
+    minimalΩ S eMc M₁ X n m = minimalΩAux S eMc M₁ X m := by
+  simp [minimalΩ, h]
+
+/-- Above the order, the domains of the minimal sequence are empty. -/
+theorem minimalΩ_of_lt {n m : ℕ} (h : n < m) : minimalΩ S eMc M₁ X n m = ∅ := by
+  simp [minimalΩ, Nat.not_le.2 h]
+
 theorem minimalSeq_Ω {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (m : ℕ) :
     (minimalSeq S eMc M₁ X heMc n hn).Ω m = minimalΩ S eMc M₁ X n m := rfl
+
+/-- Up to the order, the domains of the minimal sequence are the domains `Ω_m(X)`. -/
+theorem minimalSeq_Ω_of_le {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} {m : ℕ} (h : m ≤ n) :
+    (minimalSeq S eMc M₁ X heMc n hn).Ω m = minimalΩAux S eMc M₁ X m :=
+  minimalΩ_of_le h
 
 /-- For `n ≥ 1`, `Ω₁(X)` is the union of the cubes of `π^{M_c}_1` which lie in `X` at the
 distance `M₁` from `Xᶜ`. -/
 theorem minimalSeq_Ω_one {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} (h1 : 1 ≤ n) :
     (minimalSeq S eMc M₁ X heMc n hn).Ω 1 =
       (S.grid (eMc + 1) (by omega)).deep X M₁ := by
-  simp only [minimalSeq_Ω, minimalΩ, h1, ↓reduceIte, minimalΩAux,
-    show eMc + 1 ≤ S.mT + S.k by omega, ↓reduceDIte]
+  rw [minimalSeq_Ω_of_le h1, minimalΩAux_one]
 
 /-- For `n = 0`, the minimal sequence has the single domain `Ω₀ = X`, and `Ω₁ = ∅`. -/
 @[simp]
 theorem minimalSeq_zero_Ω_one {heMc : eMc ≤ S.mT} {hn : 0 ≤ S.k} :
     (minimalSeq S eMc M₁ X heMc 0 hn).Ω 1 = ∅ := by
-  simp [minimalSeq_Ω, minimalΩ]
+  rw [minimalSeq_Ω, minimalΩ_of_lt zero_lt_one]
 
 /-- `Ω₁(X)` lies in `X`. -/
 theorem minimalSeq_Ω_one_subset {heMc : eMc ≤ S.mT} {n : ℕ} {hn : n ≤ S.k} :

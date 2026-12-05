@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.History
+import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 
 /-!
 # The boundary fields of a label and of a formation — `def:boundary-field`, `def:other-terms`(ii)
@@ -41,7 +42,7 @@ file takes them to a label formed by a step, and to the formation of a label.
 * `CoreLean.WilsonLoop.Label.Formation.boundaryFields_eq_zero_of_notMem`: the field of the index
   `i` vanishes off `𝖲_i`.
 * `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`: the localised sequence reaches the
-  boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`; sorried).
+  boundary of `Ω_{n+1}` (the remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge`: the data of `𝐔^w` are regular when
   those of `𝐔` are (`lem:boundary-covariance`(i), first statement; sorried).
 * `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`: `lem:boundary-covariance`(i) (sorried).
@@ -221,6 +222,7 @@ theorem stepBoundaryField_fineBond {F : GField G C.size} {b : Fin 4 × Site (C.c
   simp only [stepBoundaryField, hb', ↓reduceIte]
   exact congrArg _ (Prod.ext rfl (CubeGrid.cubeOf_centre (g := C.cells n _) b.2))
 
+omit [CompactSpace G.carrier] in
 variable (P) in
 /-- **The localised sequence reaches the boundary of the new domain** (Core, the remark after
 `def:minimal-sequence`, with `eq:block-size`, `eq:layer-condition` and `def:step-regions`(vi)):
@@ -234,18 +236,58 @@ layers `n` and `n + 1` of the localised sequence are those of the label.
 This is the geometry on which the proof of `lem:boundary-covariance`(i) rests ("on the layers at
 scales `n + 1` and `n`, which the localised sequence has away from the boundary of `𝖸`").
 
-The Core's argument: `Ω_j(X)` contains every point of `X` at a distance of at least
-`2(27 + L) M_c a_{j-1}` from `Xᶜ` (the remark after `def:minimal-sequence`, which uses `M₁ ≤ M_c`),
-and the boundary of `Ω_{n+1}` lies in `𝖸 = Λ_n \ Λ_{n+1}` at a distance of at least
-`2 M R_{n+1} a_{n+1}` from `Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}` and of at least `8 M R_{n+1} a_{n+1}` from
-`Λ_nᶜ` (`Label.distGE_newΩ_Z`), which is larger since `M ≥ L² M_c` and `R_{n+1} ≥ 1` (the
-condition `hLR` is only that of `Label.step`).  Not yet proved. -/
+The Core's argument: `Ω_{n+1}(𝖸)` contains every point of `𝖸` at the distance `t_{n+1}` from
+`𝖸ᶜ` (`subset_minimalΩAux_of_distGE`, the depth estimate of the remark after
+`def:minimal-sequence`), so a point `x` of `Ω_{n+1}` outside it lies within `t_{n+1}` of a point
+`z ∉ 𝖸 = Λ_n \ Λ_{n+1}`.  If `z ∉ Λ_n`, `x` is at the distance `8 M R_{n+1} a_{n+1}` from `z`
+(`Label.distGE_newΩ_Z`); if `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, every point of `Ω_{n+1}ᶜ` is at the
+distance `2 M R_{n+1} a_{n+1}` from `z`.  Both exceed `t_{n+1} + a_{n+1}`, since `M₁ ≤ M_c`,
+`M ≥ L² M_c` and `R_{n+1} ≥ 1` (`minimalDepth_add_pow_le`; the condition `hLR` is only that of
+`Label.step`). -/
 theorem distGE_step_Ω_sdiff_boundarySeq {ℓ₀ : Label C n} {hk : n < C.k}
     {σ : ℓ₀.StepChoice hk} {hLR : 27 < 8 * C.L * C.R (n + 1)} :
     DistGE (C.L ^ (n + 1))
       ((ℓ₀.step σ hLR).Ω (n + 1) \ ((ℓ₀.step σ hLR).boundarySeq P n hk).Ω (n + 1))
       ((ℓ₀.step σ hLR).Ω (n + 1))ᶜ := by
-  sorry
+  intro x hx y hy
+  rw [mem_sdiff, boundarySeq_Ω, minimalΩ_of_le le_rfl, mem_inter, not_and] at hx
+  obtain ⟨hxΩ, hxY⟩ := hx
+  have hxY' := hxY hxΩ
+  -- `x` lies within the depth `t_{n+1}` of a point `z ∉ 𝖸`
+  obtain ⟨z, hz, hzx⟩ := exists_dinf_le_of_not_distGE fun h ↦
+    hxY' (mem_minimalΩAux_of_distGE (by have := P.heMc; omega) h)
+  rw [step_Ω_succ] at hxΩ hy
+  -- the margin `t_{n+1} + a_{n+1} ≤ 2 M R_{n+1} a_{n+1}`
+  have hmargin : minimalDepth C.toScales P.eMc P.M₁ (n + 1) + C.L ^ (n + 1) ≤
+      2 * (C.r (n + 1) hk).side := by
+    refine (minimalDepth_add_pow_le P.M₁_le (n + 1)).trans ?_
+    rw [C.r_side (j := n + 1) hk, CubeSystem.M, CubeSystem.R]
+    have h1 : C.L ^ (P.eMc + 2) ≤ C.L ^ C.eM := Nat.pow_le_pow_right C.L_pos P.eMc_add_two_le
+    have h2 : 0 < C.L ^ C.eR (n + 1) := pow_pos C.L_pos _
+    rw [mul_assoc]
+    exact Nat.mul_le_mul_left 2
+      (Nat.mul_le_mul_right _ (h1.trans (Nat.le_mul_of_pos_right _ h2)))
+  have hpos : 0 < C.L ^ (n + 1) := pow_pos C.L_pos _
+  by_contra hlt
+  rw [mem_compl, mem_boundaryRegion, not_and_or, not_not] at hz
+  rcases hz with hzΛ | hzΛ
+  · -- `z ∈ Z_n`, at the distance `8 M R_{n+1} a_{n+1}` from `Ω_{n+1}`
+    rw [step_Λ_of_ne _ _ (by omega)] at hzΛ
+    have h := ℓ₀.distGE_newΩ_Z hk x hxΩ z (mem_compl.2 hzΛ)
+    have hs : 8 * C.M * C.R (n + 1) * C.L ^ (n + 1) = 8 * (C.r (n + 1) hk).side := by
+      rw [C.r_side (j := n + 1) hk]; ring
+    rw [hs, Blocks.dinf_comm] at h
+    omega
+  · -- `z ∈ Λ_{n+1} ⊆ Ω_{n+1}^{∼-2}`, at the distance `2 M R_{n+1} a_{n+1}` from `Ω_{n+1}ᶜ`
+    rw [step_Λ_succ] at hzΛ
+    have hz2 : z ∈ (C.r (n + 1) hk).unionSites (Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) :=
+      CubeGrid.unionSites_mono (σ.newΛ_subset_Λ0.trans (ℓ₀.Λ0_subset_shrink_two hk)) hzΛ
+    have h := (C.r (n + 1) hk).distGE_unionSites (r := 2)
+      (X := Cubes.shrink 2 (ℓ₀.newΩ hk σ.P σ.Q)) (Y := (ℓ₀.newΩ hk σ.P σ.Q)ᶜ)
+      (fun c hc c' hc' hn ↦ mem_compl.1 hc' (Cubes.mem_shrink.1 hc c' hn)) z hz2 y
+      (by rw [CubeGrid.unionSites_compl]; exact hy)
+    have := Blocks.dinf_triangle z x y
+    omega
 
 /-- **The data of `𝐔^w` are regular with the constant of the data of `𝐔`** (Core, the proof of
 `lem:boundary-covariance`(i), "it is regular with the same constant"): for a label formed by a

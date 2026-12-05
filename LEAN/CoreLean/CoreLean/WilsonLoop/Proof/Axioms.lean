@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.Lattice
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGeometry
+import CoreLean.WilsonLoop.Proof.Axioms.CoreSequences
 import CoreLean.WilsonLoop.Proof.Axioms.CoreVariational
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
@@ -30,9 +31,8 @@ and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
 `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
-`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the three
-statements of the boundary field of a step (Core, the remark after `def:minimal-sequence` and
-`lem:boundary-covariance`(i)), `CoreLean.WilsonLoop.Label.distGE_step_Ω_sdiff_boundarySeq`,
+`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the two
+statements of the boundary field of a step (Core, `lem:boundary-covariance`(i)),
 `CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
 `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`.  The results
 guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
@@ -48,6 +48,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/GaugeGroup.lean`: the gauge group and its representations (`GaugeGroup/`);
 * `Proof/Axioms/Loops.lean`: the geometry of loops (`Proof/`, [WL] §2–§3);
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
+* `Proof/Axioms/CoreSequences.lean`: the sequences of domains of the Core, the minimal sequences
+  and their depth, and the supports;
 * `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;
 * `Proof/Axioms/CoreMinimiser.lean`: the minimal orbit of the Core (`thm:minimiser`,
   `thm:support`) and the nodes of its proof, five of them stated with a `sorry`;
@@ -65,7 +67,7 @@ The guards are split by layer, each file grouping them by the module which decla
   lattice (`def:step-setting`, `def:unit-average`, `lem:unit-average-bond`);
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
-  `lem:boundary-covariance`, `def:other-terms`(ii)), three of them stated with a `sorry`;
+  `lem:boundary-covariance`, `def:other-terms`(ii)), two of them stated with a `sorry`;
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which
