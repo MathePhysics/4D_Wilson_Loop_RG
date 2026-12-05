@@ -99,6 +99,27 @@ variable {G : GaugeGroup N} {S : Scales}
 field on a support is continued. -/
 def background (V : Data G S) : GField G S.size := (V 0).cast S.cellNum_zero
 
+/-- The data whose datum of the layer `0` is `V` and whose other data are trivial: the data of a
+label of the order `0` (Core, the proof of `thm:inductive`), which reads the layer `0` only. -/
+def ofZero (V : GField G (S.cellNum 0)) : Data G S :=
+  Pi.mulSingle (M := fun j ↦ GField G (S.cellNum j)) 0 V
+
+/-- The datum of the layer `0` of `ofZero V` is `V`. -/
+@[simp]
+theorem ofZero_zero (V : GField G (S.cellNum 0)) : ofZero V 0 = V :=
+  Pi.mulSingle_eq_same _ _
+
+/-- The data of the other layers of `ofZero V` are trivial. -/
+@[simp]
+theorem ofZero_of_ne_zero (V : GField G (S.cellNum 0)) {j : ℕ} (hj : j ≠ 0) : ofZero V j = 1 :=
+  Pi.mulSingle_eq_of_ne hj _
+
+/-- The background of the data of the order `0` is their datum `V`. -/
+@[simp]
+theorem background_ofZero (V : GField G (S.cellNum 0)) :
+    (ofZero V).background = V.cast S.cellNum_zero := by
+  rw [background, ofZero_zero]
+
 end Data
 
 section Problem

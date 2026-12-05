@@ -357,6 +357,18 @@ info: 'CoreLean.WilsonLoop.measurable_cubeTestProduct' depends on axioms: [prope
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.measurable_cubeTestProduct
 
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.testProduct_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.testProduct_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.CubeTestParams.measurable_testProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeTestParams.measurable_testProduct
+
 /-! ### `Core.FieldAverageDomain` -/
 
 /--
@@ -744,6 +756,24 @@ info: 'CoreLean.WilsonLoop.IsRegularData.mono' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRegularData.mono
+
+/--
+info: 'CoreLean.WilsonLoop.Data.ofZero_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofZero_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Data.ofZero_of_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.ofZero_of_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Data.background_ofZero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.background_ofZero
 
 /-! ### `Core.VariationalCovariance` -/
 

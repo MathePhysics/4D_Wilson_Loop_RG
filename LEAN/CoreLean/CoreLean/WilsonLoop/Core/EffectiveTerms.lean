@@ -46,7 +46,9 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 * `CoreLean.WilsonLoop.RTermFamily`, with `IsBounded` (Core, `def:other-terms`(i)).
 * `CoreLean.WilsonLoop.ScaleForms`, `CoreLean.WilsonLoop.BoundaryRadii`,
   `CoreLean.WilsonLoop.BoundaryFamily`, with `IsBoundaryShape`, `IsBounded` (Core,
-  `def:other-terms`(ii)) and `IsRelicTerm` (Core, `def:other-terms`(iii)).
+  `def:other-terms`(ii)) and `IsRelicTerm` (Core, `def:other-terms`(iii));
+  `BoundaryFamily.ReadsOn`, the terms read the pairs on `X^♮ ∩ W` only (Core, `def:label`).
+* The vanishing families (`Zero` instances).
 
 ## Main results
 
@@ -76,10 +78,11 @@ families.  The Core calls a rotation `g`; it is `r` here, the letter `π` being 
 * The rotation `r` of a boundary term is an argument of its own: the term `𝐁(X, q, F, p, r, h)`
   is the Core's `𝐁(X, q, Ad_r F, h)` with the pending variables `p`, and the invariance reads
   `𝐁(X, q^u, F, p, u r, Ad_u h) = 𝐁(X, q, F, p, r, h)`.  The fields of each scale are `1`-forms on
-  the fine lattice (`ScaleForms`), a bond `(x, x + a_i e_μ)` of `T^{(i)}` being recorded at its
-  first site `x` and its direction `μ`.  The boundary fields of the scales `1 ≤ i ≤ j` are indexed
-  by `Fin j` (`h i` is `h_{i+1}`).  The Core's boundary field is a function on the bonds of
-  `𝖲_{i+1}` in `X^♮`; here it is a `1`-form on all the bonds, constrained only on these bonds
+  the fine lattice (`ScaleForms`): those of the scale `i` live on the bonds of `T^{(i-1)}`, a bond
+  `(x, x + a_{i-1} e_μ)` being recorded at its first site `x` and its direction `μ`.  The
+  boundary fields of the scales `1 ≤ i ≤ j` are indexed by `Fin j` (`h i` is `h_{i+1}`).  The
+  Core's boundary field is a function on the bonds of `𝖲_{i+1}` in `X^♮`; here it is a `1`-form
+  on all the bonds, constrained only on these bonds
   (`IsBoundaryField`), and the terms depend on it through its values there only
   (`IsBoundaryShape.boundary_local`).  So one boundary field of the background serves all the
   domains of a density, as in the Core (`h_i = 𝐇^{(i-1)}(U)`).
@@ -157,6 +160,13 @@ theorem ext {E E' : RegularFamily N π c} (h : ∀ X q z, E X q z = E' X q z) : 
   congr
   funext X q z
   exact h X q z
+
+/-- The family of vanishing regular terms. -/
+instance : Zero (RegularFamily N π c) := ⟨⟨fun _ _ _ ↦ 0⟩⟩
+
+@[simp]
+theorem zero_apply (X : Finset π.Idx) (q : PairOn N (π.unionSites X)) (z : c.Idx) :
+    (0 : RegularFamily N π c) X q z = 0 := rfl
 
 variable (E : RegularFamily N π c) (G : GaugeGroup N)
 
@@ -272,6 +282,18 @@ instance : CoeFun (RTermFamily N π)
     fun R ↦ (X : Finset π.Idx) → PairOn N (π.unionSites (Cubes.enlargeIter R.width X)) → ℂ :=
   ⟨RTermFamily.toFun⟩
 
+/-- The family of vanishing `𝐑`-terms, of the width `0`, defined on all pairs. -/
+instance : Zero (RTermFamily N π) := ⟨⟨0, fun _ ↦ Set.univ, fun _ _ ↦ 0⟩⟩
+
+@[simp] theorem zero_width : (0 : RTermFamily N π).width = 0 := rfl
+
+@[simp] theorem zero_domain (X : Finset π.Idx) : (0 : RTermFamily N π).domain X = Set.univ := rfl
+
+@[simp]
+theorem zero_apply (X : Finset π.Idx)
+    (q : PairOn N (π.unionSites (Cubes.enlargeIter (0 : RTermFamily N π).width X))) :
+    (0 : RTermFamily N π) X q = 0 := rfl
+
 /-- The set `X^{∼w}` of the term of the domain `X`, as a set of fine sites. -/
 abbrev sites (X : Finset π.Idx) : Finset (Site n) := π.unionSites (Cubes.enlargeIter R.width X)
 
@@ -326,9 +348,10 @@ end RTermFamily
 /-! ### Boundary terms and relic terms -/
 
 variable (N n) in
-/-- Fields of all the scales: for every scale `i` a `1`-form with values in `M_N(ℂ)`, the value at
-a bond `(x, x + a_i e_μ)` of `T^{(i)}` recorded at `(μ, x)`.  The fluctuation fields of a label
-(Core, `def:other-terms`(ii)) are of this kind. -/
+/-- Fields of all the scales: for every scale `i` a `1`-form with values in `M_N(ℂ)`; the entry
+`i` holds the fields of the scale `i`, which live on the bonds of `T^{(i-1)}`, the value at a bond
+`(x, x + a_{i-1} e_μ)` being recorded at `(μ, x)`.  The fluctuation fields of a label and the
+boundary fields `h_i` (Core, `def:other-terms`(ii), `def:boundary-field`) are of this kind. -/
 abbrev ScaleForms := ℕ → Form1 N n
 
 /-- The rotation `Ad_u` of fields of all the scales by a complex gauge transformation `u` of the
@@ -414,6 +437,27 @@ instance : CoeFun (BoundaryFamily N π j P)
       (Site n → GLN) → (Fin j → Form1 N n) → ℂ :=
   ⟨BoundaryFamily.toFun⟩
 
+/-- The family of vanishing boundary terms: the width and the range `0`, empty supports, and
+all the triples in its domains. -/
+instance : Zero (BoundaryFamily N π j P) := ⟨⟨0, 0, fun _ ↦ ∅, fun _ _ _ ↦ Set.univ,
+  fun _ _ _ _ _ _ ↦ 0⟩⟩
+
+@[simp] theorem zero_width : (0 : BoundaryFamily N π j P).width = 0 := rfl
+
+@[simp] theorem zero_range : (0 : BoundaryFamily N π j P).range = 0 := rfl
+
+@[simp] theorem zero_support (X : Finset π.Idx) : (0 : BoundaryFamily N π j P).support X = ∅ :=
+  rfl
+
+@[simp]
+theorem zero_domain (X : Finset π.Idx) (F : ScaleForms N n) (p : P) :
+    (0 : BoundaryFamily N π j P).domain X F p = Set.univ := rfl
+
+@[simp]
+theorem zero_apply (X : Finset π.Idx) (q : PairOn N ((0 : BoundaryFamily N π j P).support X))
+    (F : ScaleForms N n) (p : P) (r : Site n → GLN) (h : Fin j → Form1 N n) :
+    (0 : BoundaryFamily N π j P) X q F p r h = 0 := rfl
+
 /-- The embedding of the triples `(q, r, h)` into the complex vector space in which the
 holomorphy jointly in the pair, the rotation and the boundary field is stated. -/
 def tripleEmbedding (X : Finset π.Idx) :
@@ -491,6 +535,15 @@ structure IsBounded (𝒟 : Set (Finset π.Idx))
   /-- The bound `|𝐁(X, q, Ad_r F, h)| ≤ B₀ e^{-κ d_j(X)}` on the domain. -/
   norm_le : ∀ X ∈ 𝒟, ∀ F p, ∀ t ∈ B.domain X F p,
     ‖B X t.1 F p t.2.1 t.2.2‖ ≤ B₀ * Real.exp (-κ * π.linSize X)
+
+/-- **The terms read the pairs on `X^♮ ∩ W` only** (Core, `def:label`: for a domain `X` of a term
+with a label of the support `W`, a pair on `X` is a pair on the bonds of `X ∩ W`): at the domains
+of `𝒟`, the domain and the value of a boundary term depend on the pair through its restriction
+to the bonds of `X^♮ ∩ W` only. -/
+def ReadsOn (𝒟 : Set (Finset π.Idx)) (W : Finset (Site n)) : Prop :=
+  ∀ X ∈ 𝒟, ∀ F p r h, ∀ q q' : PairOn N (B.support X),
+    q.restrict inter_subset_left = q'.restrict (inter_subset_left (s₂ := W)) →
+      ((q, r, h) ∈ B.domain X F p ↔ (q', r, h) ∈ B.domain X F p) ∧ B X q F p r h = B X q' F p r h
 
 /-- The arguments `(q, F, r, h)` of a boundary term are real: the pair has its values in `G` and
 `𝔤`, the rotation in `G`, and the fluctuation fields and the boundary field in `𝔤` (Core,

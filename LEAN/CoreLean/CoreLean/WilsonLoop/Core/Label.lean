@@ -49,6 +49,8 @@ data of the analytic part and are not recorded.
   coupling (Core, `def:density`(i)).
 * `CoreLean.WilsonLoop.Label.boundaryDomains`: the domains of the boundary terms (Core,
   `def:other-terms`(ii)).
+* `CoreLean.WilsonLoop.Label.support`, `CoreLean.WilsonLoop.Label.supportPlus`: the support
+  `W = Ω₁^∼` of a label and the set `W⁺ = W^∼` of Core `def:density`(i); `𝕋` at the order `0`.
 
 ## Departure from [WL]
 
@@ -258,6 +260,68 @@ noncomputable def boundaryDomains (j : Fin m) :
     ¬ Disjoint ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) (ℓ.Ω (j + 1)) ∧
       ¬ Disjoint ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X)
         (ℓ.enlargedZ (j + 1) (ℓ.succ_le_k j))
+
+/-- A label of the order `0` has no relic regions. -/
+@[simp]
+theorem relics_eq_empty_of_ord_zero (ℓ : Label C 0) : ℓ.relics = ∅ :=
+  eq_empty_of_forall_notMem fun r hr ↦ by have := ℓ.relic_scale r hr; omega
+
+end Label
+
+/-! ### The support of a label -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- **The support `W = Ω₁^∼` of a label** (Core, `def:label`): the union of `Ω₁` and of the cubes
+of `π₁` which touch it; `W = 𝕋` for a label of the order `0`. -/
+def support : Finset (Site C.size) :=
+  if h : 1 ≤ ord then
+    (C.pi 1 (h.trans ℓ.ord_le)).unionSites
+      (Cubes.enlarge ((C.pi 1 (h.trans ℓ.ord_le)).inner (ℓ.Ω 1)))
+  else univ
+
+/-- **The set `W⁺ = W^∼`** of Core `def:density`(i): the union of the support `W` and of the cubes
+of `π₁` which touch it, on which the background of a term is formed; `𝕋` at the order `0`. -/
+def supportPlus : Finset (Site C.size) :=
+  if h : 1 ≤ ord then
+    (C.pi 1 (h.trans ℓ.ord_le)).unionSites
+      (Cubes.enlargeIter 2 ((C.pi 1 (h.trans ℓ.ord_le)).inner (ℓ.Ω 1)))
+  else univ
+
+/-- At the order `n ≥ 1` the support is `Ω₁^∼`, formed with the grid `π₁`. -/
+theorem support_of_one_le (h : 1 ≤ ord) :
+    ℓ.support = (C.pi 1 (h.trans ℓ.ord_le)).unionSites
+      (Cubes.enlarge ((C.pi 1 (h.trans ℓ.ord_le)).inner (ℓ.Ω 1))) := by
+  simp only [support, h, ↓reduceDIte]
+
+/-- At the order `n ≥ 1` the set `W⁺` is `Ω₁^{∼2}`, formed with the grid `π₁`. -/
+theorem supportPlus_of_one_le (h : 1 ≤ ord) :
+    ℓ.supportPlus = (C.pi 1 (h.trans ℓ.ord_le)).unionSites
+      (Cubes.enlargeIter 2 ((C.pi 1 (h.trans ℓ.ord_le)).inner (ℓ.Ω 1))) := by
+  simp only [supportPlus, h, ↓reduceDIte]
+
+/-- The support of a label of the order `0` is the torus. -/
+theorem support_of_ord_eq_zero (h : ord = 0) : ℓ.support = univ := by
+  simp [support, h]
+
+/-- The set `W⁺` of a label of the order `0` is the torus. -/
+theorem supportPlus_of_ord_eq_zero (h : ord = 0) : ℓ.supportPlus = univ := by
+  simp [supportPlus, h]
+
+/-- `Ω₁ ⊂ W`. -/
+theorem Ω_one_subset_support (h : 1 ≤ ord) : ℓ.Ω 1 ⊆ ℓ.support := by
+  rw [ℓ.support_of_one_le h]
+  conv_lhs => rw [← (ℓ.isUnion_Ω 1 h).unionSites_inner]
+  exact CubeGrid.unionSites_mono (Cubes.subset_enlarge _)
+
+/-- `W ⊂ W⁺`. -/
+theorem support_subset_supportPlus : ℓ.support ⊆ ℓ.supportPlus := by
+  unfold support supportPlus
+  split_ifs with h
+  · exact CubeGrid.unionSites_mono (Cubes.enlargeIter_mono_left (k := 1) (l := 2) (by norm_num) _)
+  · exact Subset.rfl
 
 end Label
 

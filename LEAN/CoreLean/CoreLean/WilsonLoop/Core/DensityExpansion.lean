@@ -32,7 +32,9 @@ is a tension in the Core, recorded below.
   identity on `B` and a function of the other fields off `B` (Core `def:density`(iv) on `B`).
 * `CoreLean.WilsonLoop.DensityTerm C G n`: a term of an expansion on the gauge fields of
   `T^{(n)}` with a label of the order `n`.
-* `CoreLean.WilsonLoop.DensityTerm.HasLocalForm`: the local form of Core `def:density`(iv).
+* `CoreLean.WilsonLoop.DensityTerm.HasLocalForm`: the local form of Core `def:density`(iv);
+  `DensityTerm.HasLocalFormOffRelics`, the same off the relic regions of the scale `n`, on the
+  bonds `DensityTerm.haarBonds` (ledger #79).
 * `CoreLean.WilsonLoop.DensityExpansion C G n`: a countable family of such terms, with its
   measure `DensityExpansion.toMeasure`; `DensityExpansion.IsPositive`: its terms are positive
   (the integrands are complex, `Core/TermExpansion.lean`).
@@ -170,6 +172,41 @@ of their relic regions (ledger #79, tentative; see the module docstring), so it 
 a term and not part of `DensityTerm`. -/
 def HasLocalForm [CompactSpace G.carrier] : Prop :=
   t.toExpansionTerm.IsLocalOn t.innerBonds
+
+/-- The bonds of `T^{(n)}` which meet a relic region of the scale `n` of the label (Core, the
+relic regions after `def:label`). -/
+def relicBonds : Finset (Fin 4 × Site (C.cellNum n)) :=
+  (t.label.relics.filter fun r ↦ r.1 = n).biUnion fun r ↦
+    C.bondsMeeting n t.label.ord_le r.2
+
+/-- The bonds of `T^{(n)}` with an end in `Ω_n` which meet no relic region of the scale `n`: those
+on which `DensityTerm.HasLocalFormOffRelics` asks the local form (ledger #79). -/
+def haarBonds : Finset (Fin 4 × Site (C.cellNum n)) := t.innerBonds \ t.relicBonds
+
+/-- The bonds off the relic regions are bonds with an end in `Ω_n`. -/
+theorem haarBonds_subset_innerBonds : t.haarBonds ⊆ t.innerBonds :=
+  Finset.sdiff_subset
+
+/-- Without relic regions of the scale `n` the bonds off the relic regions are all the bonds with
+an end in `Ω_n`, those of Core `def:density`(iv). -/
+theorem haarBonds_eq_innerBonds (h : ∀ r ∈ t.label.relics, r.1 ≠ n) :
+    t.haarBonds = t.innerBonds := by
+  rw [haarBonds, Finset.sdiff_eq_self_iff_disjoint, relicBonds, Finset.filter_false_of_mem h,
+    Finset.biUnion_empty]
+  exact Finset.disjoint_empty_right _
+
+/-- **The local form of Core `def:density`(iv) off the relic regions of the scale `n`**: the
+field `V_n` on the bonds with an end in `Ω_n` which meet no relic region of the scale `n` is a
+field of the label, Haar distributed independently of the other fields, on which the map to `V_n`
+is the identity.
+
+This is **weaker than the letter of `def:density`(iv)**, which asks it on all the bonds with an
+end in `Ω_n` (`HasLocalForm`).  It rests on ledger #79 (tentative): the box fields of a relic
+region carry the measure `ν_Y` of Core `thm:r-operation`(v), which is not the Haar measure (see
+the module docstring).  If #79 is refuted, the density predicate reverts to `HasLocalForm`, on
+`innerBonds`; without relic regions of the scale `n` the two agree (`haarBonds_eq_innerBonds`). -/
+def HasLocalFormOffRelics [CompactSpace G.carrier] : Prop :=
+  t.toExpansionTerm.IsLocalOn t.haarBonds
 
 /-- The integral `Z_ℓ` of a term ([WL] `eq:term-integral`). -/
 abbrev mass : ℝ≥0∞ := t.toExpansionTerm.mass

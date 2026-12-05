@@ -36,6 +36,8 @@ families of `𝐑`-terms and of boundary terms, the constant `E` and the relic t
   real arguments of their domains (ledger #80); `TermAction.BackgroundIn`: the background lies in
   the domains of the terms (Core, `def:density`(v)).
 * `CoreLean.WilsonLoop.coreIntegrand`: `χ exp A`.
+* `TermAction.ofCutoff`, `DensityCouplings.ofCoupling`: the data with no terms besides the action
+  (those of the density `ϱ₀`).
 
 ## Main results
 
@@ -43,6 +45,8 @@ families of `𝐑`-terms and of boundary terms, the constant `E` and the relic t
   field with values in `G`, at a real spacing, at real fluctuation and boundary fields, when the
   background lies in the domains of the terms and the families are real at the real arguments of
   their domains; `TermAction.im_relicPart_eq_zero`, the same for the relic terms.
+* `CoreLean.WilsonLoop.TermAction.eval_of_ord_zero`: at the order `0` the effective action is
+  `−g₀⁻² A(U) − E`.
 * `CoreLean.WilsonLoop.coreIntegrand_nonneg`: at a nonnegative test function and a real exponent,
   `χ exp A` is real and nonnegative; `ExpansionTerm.isPositive_of_coreIntegrand`.
 
@@ -97,6 +101,14 @@ structure RelicTerm (C : CubeSystem) (P : Type*) (m : ℕ) (hm : m ≤ C.k) wher
   cube : (C.pi m hm).Idx
   /-- The term, as a family of boundary terms at the scale `m` read at the domain `{□}`. -/
   term : BoundaryFamily N (C.pi m hm) m P
+
+/-- The vanishing relic term, with the marked cube `0`. -/
+instance {C : CubeSystem} {P : Type*} {m : ℕ} {hm : m ≤ C.k} : Zero (RelicTerm N C P m hm) :=
+  ⟨⟨0, 0⟩⟩
+
+@[simp]
+theorem RelicTerm.zero_term {C : CubeSystem} {P : Type*} {m : ℕ} {hm : m ≤ C.k} :
+    (0 : RelicTerm N C P m hm).term = 0 := rfl
 
 variable (N) in
 /-- **The data of an effective action shared by the terms of a density** (Core, `def:density`:
@@ -208,17 +220,54 @@ def relicPart (U : Config N C.size) (F : ScaleForms N C.size) (p : P)
 
 variable (G)
 
-/-- **The terms of a term action take real values at the real arguments of their domains**
-(ledger #80; see `PairOn.IsRealOn`; for the relic terms, Core `def:other-terms`(iii)). -/
-structure IsRealOnReal : Prop where
+/-- **The terms of a term action of the order `ord` take real values at the real arguments of
+their domains** (ledger #80; see `PairOn.IsRealOn`; for the relic terms, Core
+`def:other-terms`(iii)): the families of the scales `1 ≤ j ≤ ord` and the relic terms of the
+scales `1 ≤ m ≤ ord`, the ones which the effective action of a term of the order `ord` reads.
+The families of the other scales are not constrained. -/
+structure IsRealOnReal (ord : ℕ) : Prop where
   /-- The `𝐑`-terms are real at the real pairs of their domains. -/
-  rTerm : ∀ j hj, (T.R j hj).IsRealOnReal G
+  rTerm : ∀ j hj, 1 ≤ j → j ≤ ord → (T.R j hj).IsRealOnReal G
   /-- The boundary terms are real at the real arguments of their domains. -/
-  boundary : ∀ j hj, (T.B j hj).IsRealOnReal G
+  boundary : ∀ j hj, 1 ≤ j → j ≤ ord → (T.B j hj).IsRealOnReal G
   /-- The relic terms are real at the real arguments of their domains. -/
-  relic : ∀ r hr, (T.relic r hr).term.IsRealAt G {(T.relic r hr).cube}
+  relic : ∀ r hr, 1 ≤ r.1 → r.1 ≤ ord → (T.relic r hr).term.IsRealAt G {(T.relic r hr).cube}
 
-variable {G}
+/-- At the order `0` there is nothing to ask. -/
+theorem isRealOnReal_zero : T.IsRealOnReal G 0 :=
+  ⟨fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num),
+    fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num),
+    fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num)⟩
+
+variable {G T}
+
+/-- The reality up to the order `m` gives the reality up to every lower order. -/
+theorem IsRealOnReal.mono {m m' : ℕ} (h : T.IsRealOnReal G m) (hm : m' ≤ m) :
+    T.IsRealOnReal G m' :=
+  ⟨fun j hj h1 h' ↦ h.rTerm j hj h1 (h'.trans hm),
+    fun j hj h1 h' ↦ h.boundary j hj h1 (h'.trans hm),
+    fun r hr h1 h' ↦ h.relic r hr h1 (h'.trans hm)⟩
+
+/-- The `𝐑`-terms of the scale `j + 1` of a term with a label of the order `m`, `j : Fin m`, are
+real at the real pairs of their domains. -/
+theorem IsRealOnReal.rTerm_succ (h : T.IsRealOnReal G m) (j : Fin m) :
+    (T.R (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G :=
+  h.rTerm _ _ (Nat.succ_pos _) j.isLt
+
+/-- The boundary terms of the scale `j + 1` of a term with a label of the order `m`, `j : Fin m`,
+are real at the real arguments of their domains. -/
+theorem IsRealOnReal.boundary_succ (h : T.IsRealOnReal G m) (j : Fin m) :
+    (T.B (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G :=
+  h.boundary _ _ (Nat.succ_pos _) j.isLt
+
+variable {ℓ} in
+/-- The relic terms of the relic regions of a label of the order `m` are real at the real
+arguments of their domains. -/
+theorem IsRealOnReal.relic_mem (h : T.IsRealOnReal G m) {r : ℕ × Finset (Site C.size)}
+    (hr : r ∈ ℓ.relics) :
+    (T.relic r (ℓ.relic_scale_le_k hr)).term.IsRealAt G
+      {(T.relic r (ℓ.relic_scale_le_k hr)).cube} :=
+  h.relic _ _ (ℓ.relic_scale _ hr).1 (ℓ.relic_scale _ hr).2
 
 /-- **The background lies in the domains of the terms** (Core, `def:density`(v), and the spaces of
 the regular terms, on which these are defined): the pairs `(U|_X, J(U)|_X)` of the background `U`
@@ -253,13 +302,42 @@ namespace DensityCouplings
 
 variable {C : CubeSystem} (D : DensityCouplings N C) (G : GaugeGroup N)
 
-/-- **The regular terms of a density take real values at the real pairs of their sets** `𝔘`,
-`𝔓` (ledger #80). -/
-structure IsRealOnReal (𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)) : Prop where
+/-- **The regular terms of a density of the order `ord` take real values at the real pairs of
+their sets** `𝔘`, `𝔓` (ledger #80), at the scales `1 ≤ j ≤ ord`.  The families of the other
+scales are not constrained. -/
+structure IsRealOnReal (𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)) (ord : ℕ) :
+    Prop where
   /-- The regular terms `𝐄^{(j)}` are real at the real pairs of `𝔘`. -/
-  regular : ∀ j hj, (D.E j hj).IsRealOnReal G (𝔘 j hj)
+  regular : ∀ j hj, 1 ≤ j → j ≤ ord → (D.E j hj).IsRealOnReal G (𝔘 j hj)
   /-- The regular terms `𝐄^{(j)}_c` are real at the real pairs of `𝔓`. -/
-  regularC : ∀ j hj, (D.Ec j hj).IsRealOnReal G (𝔓 j hj)
+  regularC : ∀ j hj, 1 ≤ j → j ≤ ord → (D.Ec j hj).IsRealOnReal G (𝔓 j hj)
+
+variable {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
+
+/-- At the order `0` there is nothing to ask. -/
+theorem isRealOnReal_zero : D.IsRealOnReal G 𝔘 𝔓 0 :=
+  ⟨fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num),
+    fun _ _ h1 h0 ↦ absurd (h1.trans h0) (by norm_num)⟩
+
+variable {D G}
+
+/-- The reality up to the order `m` gives the reality up to every lower order. -/
+theorem IsRealOnReal.mono {m m' : ℕ} (h : D.IsRealOnReal G 𝔘 𝔓 m) (hm : m' ≤ m) :
+    D.IsRealOnReal G 𝔘 𝔓 m' :=
+  ⟨fun j hj h1 h' ↦ h.regular j hj h1 (h'.trans hm),
+    fun j hj h1 h' ↦ h.regularC j hj h1 (h'.trans hm)⟩
+
+/-- The regular terms `𝐄^{(j+1)}` of a density with a label of the order `m`, `j : Fin m`, are
+real at the real pairs of `𝔘`. -/
+theorem IsRealOnReal.regular_succ {m : ℕ} (h : D.IsRealOnReal G 𝔘 𝔓 m) (ℓ : Label C m)
+    (j : Fin m) : (D.E (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G (𝔘 _ (ℓ.succ_le_k j)) :=
+  h.regular _ _ (Nat.succ_pos _) j.isLt
+
+/-- The regular terms `𝐄^{(j+1)}_c` of a density with a label of the order `m`, `j : Fin m`, are
+real at the real pairs of `𝔓`. -/
+theorem IsRealOnReal.regularC_succ {m : ℕ} (h : D.IsRealOnReal G 𝔘 𝔓 m) (ℓ : Label C m)
+    (j : Fin m) : (D.Ec (j + 1) (ℓ.succ_le_k j)).IsRealOnReal G (𝔓 _ (ℓ.succ_le_k j)) :=
+  h.regularC _ _ (Nat.succ_pos _) j.isLt
 
 end DensityCouplings
 
@@ -286,7 +364,7 @@ domains of the terms (Core, `def:density`(v)) and all the families of terms take
 the real arguments of their domains (ledger #80: the exponent of a term of a density is real at
 the real configurations). -/
 theorem im_eval_eq_zero {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)}
-    (hD : D.IsRealOnReal G 𝔘 𝔓) (hT : T.IsRealOnReal G) (ha : a.im = 0) {U : Config N C.size}
+    (hD : D.IsRealOnReal G 𝔘 𝔓 m) (hT : T.IsRealOnReal G m) (ha : a.im = 0) {U : Config N C.size}
     (hU : LatticeKappa.IsGField G U) {F : ScaleForms N C.size} (hF : ∀ i μ x, F i μ x ∈ G.lie)
     {p : P} {h : ScaleForms N C.size} (hh : ∀ i μ x, h i μ x ∈ G.lie)
     (hmem : T.BackgroundIn ℓ a hG 𝔘 𝔓 U F p h) : (T.eval D ℓ a hG U F p h).im = 0 := by
@@ -300,31 +378,31 @@ theorem im_eval_eq_zero {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets
       Complex.ofReal_im, Complex.ofReal_re, zero_mul, im_weightedAction_eq_zero _ hgf, mul_zero,
       add_zero, sub_zero]
     refine sum_eq_zero fun j _ ↦ sum_eq_zero fun z _ ↦ ?_
-    rw [im_sumIn_eq_zero (hD.regular _ _) (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ U
-        (by simp)).1, hq _⟩),
-      im_sumIn_eq_zero (hD.regular _ _) (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ 1
-        (by simp)).1, h1 _⟩),
-      im_sumIn_eq_zero (hD.regularC _ _) (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ U
-        (by simp)).2, hq _⟩),
-      im_sumIn_eq_zero (hD.regularC _ _) (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ 1
-        (by simp)).2, h1 _⟩)]
+    have hE := hD.regular_succ ℓ j
+    have hEc := hD.regularC_succ ℓ j
+    rw [im_sumIn_eq_zero hE (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ U (by simp)).1, hq _⟩),
+      im_sumIn_eq_zero hE (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ 1 (by simp)).1, h1 _⟩),
+      im_sumIn_eq_zero hEc (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ U (by simp)).2, hq _⟩),
+      im_sumIn_eq_zero hEc (fun X hX hXΛ ↦ ⟨(hmem.regular j X hX hXΛ 1 (by simp)).2, h1 _⟩)]
     simp
   have hr : (T.rPart ℓ a hG U).im = 0 := by
     simp only [rPart, Complex.im_sum, Complex.sub_im]
     refine sum_eq_zero fun j _ ↦ sum_eq_zero fun X hX ↦ ?_
-    rw [hT.rTerm _ _ X _ (hmem.rTerm j X hX U (by simp)) (hq _),
-      hT.rTerm _ _ X _ (hmem.rTerm j X hX 1 (by simp)) (h1 _), sub_zero]
+    have hR := hT.rTerm_succ ℓ j
+    rw [hR X _ (hmem.rTerm j X hX U (by simp)) (hq _),
+      hR X _ (hmem.rTerm j X hX 1 (by simp)) (h1 _), sub_zero]
   have hb : (T.boundaryPart ℓ a hG U F p h).im = 0 := by
     simp only [boundaryPart, Complex.im_sum]
-    exact sum_eq_zero fun j _ ↦ sum_eq_zero fun X hX ↦ hT.boundary _ _ X F p _
-      (hmem.boundary j X hX) ⟨hq _, hF, fun _ ↦ G.carrier.one_mem, fun i ↦ hh (i + 1)⟩
+    exact sum_eq_zero fun j _ ↦ sum_eq_zero fun X hX ↦
+      hT.boundary_succ ℓ j X F p _
+        (hmem.boundary j X hX) ⟨hq _, hF, fun _ ↦ G.carrier.one_mem, fun i ↦ hh (i + 1)⟩
   simp [eval, hreg, hr, hb, im_weightedAction_eq_zero _ hgf]
 
 /-- **The relic part is real** at a gauge field with values in `G`, at a real spacing, at
 fluctuation and boundary fields with values in `𝔤`, when the background lies in the domains of
 the relic terms (Core, `def:density`(v)) and these take real values at the real arguments of
 their domains (Core, `def:other-terms`(iii)). -/
-theorem im_relicPart_eq_zero (hT : T.IsRealOnReal G) (ha : a.im = 0) {U : Config N C.size}
+theorem im_relicPart_eq_zero (hT : T.IsRealOnReal G m) (ha : a.im = 0) {U : Config N C.size}
     (hU : LatticeKappa.IsGField G U) {F : ScaleForms N C.size} (hF : ∀ i μ x, F i μ x ∈ G.lie)
     {p : P} {h : ScaleForms N C.size} (hh : ∀ i μ x, h i μ x ∈ G.lie)
     (hmem : ∀ r (hr : r ∈ ℓ.relics), (PairOn.ofCurrent a hG _ U, 1, fun i : Fin _ ↦ h (i + 1)) ∈
@@ -332,10 +410,86 @@ theorem im_relicPart_eq_zero (hT : T.IsRealOnReal G) (ha : a.im = 0) {U : Config
         {(T.relic r (ℓ.relic_scale_le_k hr)).cube} F p) :
     (T.relicPart ℓ a hG U F p h).im = 0 := by
   simp only [relicPart, Complex.im_sum]
-  exact sum_eq_zero fun r _ ↦ hT.relic _ _ F p _ (hmem r.1 r.2)
+  exact sum_eq_zero fun r _ ↦ hT.relic_mem r.2 F p _ (hmem r.1 r.2)
     ⟨PairOn.isReal_ofCurrent hG ha hU, hF, fun _ ↦ G.carrier.one_mem, fun i ↦ hh (i + 1)⟩
 
 end TermAction
+
+/-! ### Effective actions with no terms, and the order `0` -/
+
+namespace TermAction
+
+variable {C : CubeSystem} {P : Type*}
+
+/-- **The effective action with no terms besides the action**: the cut-off functions `φ`, the
+constant `E`, vanishing families and relic terms, and no collected domains. -/
+def ofCutoff (φ : ℕ → Site C.size → ℝ) (E : ℝ) : TermAction N C P where
+  cutoff := φ
+  R _ _ := 0
+  collected _ _ := ∅
+  B _ _ := 0
+  const := E
+  relic _ _ := 0
+
+@[simp] theorem ofCutoff_cutoff (φ : ℕ → Site C.size → ℝ) (E : ℝ) :
+    (ofCutoff (N := N) (P := P) φ E).cutoff = φ := rfl
+
+@[simp] theorem ofCutoff_R (φ : ℕ → Site C.size → ℝ) (E : ℝ) (j : ℕ) (hj : j ≤ C.k) :
+    (ofCutoff (N := N) (P := P) φ E).R j hj = 0 := rfl
+
+@[simp] theorem ofCutoff_B (φ : ℕ → Site C.size → ℝ) (E : ℝ) (j : ℕ) (hj : j ≤ C.k) :
+    (ofCutoff (N := N) (P := P) φ E).B j hj = 0 := rfl
+
+@[simp] theorem ofCutoff_const (φ : ℕ → Site C.size → ℝ) (E : ℝ) :
+    (ofCutoff (N := N) (P := P) φ E).const = E := rfl
+
+@[simp] theorem ofCutoff_relic (φ : ℕ → Site C.size → ℝ) (E : ℝ) (r : ℕ × Finset (Site C.size))
+    (hr : r.1 ≤ C.k) : (ofCutoff (N := N) (P := P) φ E).relic r hr = 0 := rfl
+
+variable (T : TermAction N C P) (D : DensityCouplings N C) (ℓ : Label C 0) {G : GaugeGroup N}
+  (a : ℂ) (hG : G.LieInput) (U : Config N C.size) (F : ScaleForms N C.size) (p : P)
+  (h : ScaleForms N C.size)
+
+/-- **The effective action of a term of the order `0`** is `−g₀⁻² A(U) − E`: there are no regular,
+`𝐑`- or boundary terms. -/
+theorem eval_of_ord_zero :
+    T.eval D ℓ a hG U F p h = -weightedAction (fun _ ↦ (D.coupling 0 ^ 2)⁻¹) U - T.const := by
+  simp [eval, regularPart, rPart, boundaryPart, invCouplingSq]
+
+/-- A term of the order `0` has no relic terms. -/
+@[simp]
+theorem relicPart_of_ord_zero : T.relicPart ℓ a hG U F p h = 0 :=
+  sum_eq_zero fun ⟨r, hr⟩ _ ↦ by simp at hr
+
+end TermAction
+
+namespace DensityCouplings
+
+variable {C : CubeSystem}
+
+/-- The data shared by the terms of a density with the couplings `g`, the coefficients `0` and no
+regular terms. -/
+def ofCoupling (g : ℕ → ℝ) : DensityCouplings N C where
+  coupling := g
+  β _ := 0
+  βc _ := 0
+  E _ _ := 0
+  Ec _ _ := 0
+
+@[simp] theorem ofCoupling_coupling (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).coupling = g :=
+  rfl
+
+@[simp] theorem ofCoupling_β (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).β = 0 := rfl
+
+@[simp] theorem ofCoupling_βc (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).βc = 0 := rfl
+
+@[simp] theorem ofCoupling_E (g : ℕ → ℝ) (j : ℕ) (hj : j ≤ C.k) :
+    (ofCoupling (N := N) (C := C) g).E j hj = 0 := rfl
+
+@[simp] theorem ofCoupling_Ec (g : ℕ → ℝ) (j : ℕ) (hj : j ≤ C.k) :
+    (ofCoupling (N := N) (C := C) g).Ec j hj = 0 := rfl
+
+end DensityCouplings
 
 /-! ### The integrand of a term -/
 

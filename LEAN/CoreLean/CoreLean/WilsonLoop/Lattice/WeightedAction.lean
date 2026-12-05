@@ -1,4 +1,6 @@
 import CoreLean.Lattice
+import Mathlib.Topology.Algebra.Group.Units
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # The weighted action and the position-dependent coupling
@@ -17,6 +19,8 @@ reality, and the position-dependent coupling with its closed form (Core `eq:coup
 
 ## Main results
 
+* `CoreLean.continuous_actionTerm`, `CoreLean.continuous_action`,
+  `CoreLean.WilsonLoop.continuous_weightedAction`: continuity in the configuration.
 * `CoreLean.WilsonLoop.weightedAction_one`: `A(1, U) = A(U)`.
 * `CoreLean.WilsonLoop.weightedAction_gauge`: gauge invariance under complex gauge
   transformations (Core `lem:action`(ii)); `CoreLean.WilsonLoop.actionTerm_gauge`, the same for
@@ -37,6 +41,20 @@ noncomputable section
 
 namespace CoreLean
 
+section Continuity
+
+variable {N n : ℕ}
+
+/-- The summand of the action for a plaquette is a continuous function of the configuration. -/
+@[fun_prop]
+theorem continuous_actionTerm [NeZero n] (μ ν : Fin 4) (x : Site n) :
+    Continuous fun U : Config N n ↦ actionTerm U μ ν x := by
+  unfold actionTerm ntr reW
+  simp only [plaq_eq]
+  fun_prop
+
+end Continuity
+
 namespace WilsonLoop
 
 variable {N n : ℕ}
@@ -56,10 +74,26 @@ the plaquette `p`. -/
 def weightedAction (w : Site n → ℝ) (U : Config N n) : ℂ :=
   ∑ x : Site n, ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then (w x : ℂ) * actionTerm U μ ν x else 0
 
+/-- The weighted action is a continuous function of the configuration. -/
+@[fun_prop]
+theorem continuous_weightedAction (w : Site n → ℝ) :
+    Continuous (weightedAction (N := N) w) := by
+  unfold weightedAction
+  refine continuous_finsetSum _ fun x _ ↦ continuous_finsetSum _ fun μ _ ↦
+    continuous_finsetSum _ fun ν _ ↦ ?_
+  split_ifs
+  · exact continuous_const.mul (continuous_actionTerm μ ν x)
+  · exact continuous_const
+
 /-- The action with the weight one is the action. -/
 @[simp]
 theorem weightedAction_one (U : Config N n) : weightedAction 1 U = action U := by
   simp [weightedAction, action]
+
+/-- The action is a continuous function of the configuration: `A = A(1, ·)`. -/
+@[fun_prop]
+theorem _root_.CoreLean.continuous_action : Continuous (action : Config N n → ℂ) := by
+  simpa [funext weightedAction_one] using continuous_weightedAction (N := N) (1 : Site n → ℝ)
 
 theorem weightedAction_add (w w' : Site n → ℝ) (U : Config N n) :
     weightedAction (w + w') U = weightedAction w U + weightedAction w' U := by

@@ -2,6 +2,7 @@ import CoreLean.Algebra
 import CoreLean.Hessian
 import CoreLean.Lattice
 import CoreLean.Projection
+import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
@@ -23,13 +24,89 @@ The guards of the densities of the Core (`def:density`):
   holomorphic families (`Core/Pairs.lean`, `Core/PairFamilies.lean`, and the translations of the
   lattice in `Proof/LatticeSymmetry.lean`);
 * the families of terms of an effective action (`Core/EffectiveTerms.lean`), and the effective
-  action of a term with its integrand (`Core/EffectiveAction.lean`).
+  action of a term with its integrand (`Core/EffectiveAction.lean`);
+* the terms of a density with their data, the density predicate and the density `ϱ₀`
+  (`Core/Density.lean`);
 * the lemmas on upstream's Lie algebra, projection, plaquettes and current which the pairs use
   (`CoreLean.Algebra`, `CoreLean.Projection`, `CoreLean.Lattice`, `CoreLean.Hessian`).
 
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
 -/
+
+/-! ### `Core.Density` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.isGField_backgroundConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.isGField_backgroundConfig
+
+/--
+info: 'CoreLean.WilsonLoop.DensitySpaces.mem_layerPairsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensitySpaces.mem_layerPairsIn
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.testFunction_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.testFunction_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.testFunction_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.testFunction_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.testFunction_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.testFunction_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.measurable_testFunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.measurable_testFunction
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.isPositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.IsDensityTerm.isPositive
+
+/--
+info: 'CoreLean.WilsonLoop.Density.IsDensity.isPositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.IsDensity.isPositive
+
+/--
+info: 'CoreLean.WilsonLoop.Density.measurable_initialWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.measurable_initialWeight
+
+/--
+info: 'CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.backgroundConfig_initialTerm
+
+/--
+info: 'CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.isDensityTerm_initialTerm
+
+/--
+info: 'CoreLean.WilsonLoop.Density.isDensity_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Density.isDensity_initial
 
 /-! ### `Core.DensityExpansion` -/
 
@@ -52,6 +129,18 @@ info: 'CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.haarBonds_subset_innerBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.haarBonds_subset_innerBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DensityTerm.haarBonds_eq_innerBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityTerm.haarBonds_eq_innerBonds
 
 /-! ### `Core.EffectiveAction` -/
 
@@ -98,6 +187,76 @@ info: 'CoreLean.WilsonLoop.Measurable.coreIntegrand' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Measurable.coreIntegrand
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.eval_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.eval_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.relicPart_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.relicPart_of_ord_zero
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.isRealOnReal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.isRealOnReal_zero
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.IsRealOnReal.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.IsRealOnReal.mono
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.IsRealOnReal.rTerm_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.IsRealOnReal.rTerm_succ
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.IsRealOnReal.boundary_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.IsRealOnReal.boundary_succ
+
+/--
+info: 'CoreLean.WilsonLoop.TermAction.IsRealOnReal.relic_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermAction.IsRealOnReal.relic_mem
+
+/--
+info: 'CoreLean.WilsonLoop.DensityCouplings.isRealOnReal_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityCouplings.isRealOnReal_zero
+
+/--
+info: 'CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.mono
+
+/--
+info: 'CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regular_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regular_succ
+
+/--
+info: 'CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regularC_succ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityCouplings.IsRealOnReal.regularC_succ
 
 /-! ### `Core.EffectiveTerms` -/
 

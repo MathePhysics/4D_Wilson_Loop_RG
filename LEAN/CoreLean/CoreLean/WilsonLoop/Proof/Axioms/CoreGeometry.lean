@@ -234,6 +234,48 @@ info: 'CoreLean.WilsonLoop.Label.relic_scale_le_k' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.relic_scale_le_k
 
+/--
+info: 'CoreLean.WilsonLoop.Label.support_of_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.support_of_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.supportPlus_of_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.supportPlus_of_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.support_of_ord_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.support_of_ord_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.supportPlus_of_ord_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.supportPlus_of_ord_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.Label.Ω_one_subset_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.Ω_one_subset_support
+
+/--
+info: 'CoreLean.WilsonLoop.Label.support_subset_supportPlus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.support_subset_supportPlus
+
+/--
+info: 'CoreLean.WilsonLoop.Label.relics_eq_empty_of_ord_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.relics_eq_empty_of_ord_zero
+
 /-! ### `Core.LinearSize` -/
 
 /--

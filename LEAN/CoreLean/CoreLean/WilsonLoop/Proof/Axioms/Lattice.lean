@@ -518,3 +518,21 @@ info: 'CoreLean.WilsonLoop.invCouplingSq_of_forall_eq_one' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.invCouplingSq_of_forall_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.continuous_weightedAction' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuous_weightedAction
+
+/--
+info: 'CoreLean.continuous_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.continuous_action
+
+/--
+info: 'CoreLean.continuous_actionTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.continuous_actionTerm

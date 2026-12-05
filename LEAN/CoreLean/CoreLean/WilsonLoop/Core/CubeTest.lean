@@ -82,7 +82,8 @@ in `Core/MinimalOrbit.lean`).
 * `CoreLean.WilsonLoop.cubeSoftPiece`: the term `P` of the soft decomposition of a measure on the
   gauge fields of `T^{(j)}` by the tests of the cubes of `𝗌_j` in a finite set.
 * `CoreLean.WilsonLoop.cubeTestProduct`: the test function `χ_j(X)` of the step `j`
-  ([WL] `eq:test-function`).
+  ([WL] `eq:test-function`); `CoreLean.WilsonLoop.CubeTestParams`, its numbers bundled, with
+  `CubeTestParams.testProduct`.
 
 ## Main results
 
@@ -479,6 +480,54 @@ theorem measurable_cubeTestProduct (hκ : 0 < κ) (t : ℝ≥0∞) (X : Finset (
   measurable_softProduct hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
 
 end Soft
+
+/-! ### The numbers of the plaquette tests, bundled -/
+
+/-- **The numbers of the plaquette tests** `f_□` of Core `def:cube-minimiser`(ii): a log radius
+`r_G` of the gauge group (`hr`: Core `lem:logarithm`(ii), the logarithm on the ball of radius
+`r_G` about `1`, on which the averages are defined), the closure of `𝔤` under sums and `i[·, ·]`
+(`hG`: the first sentence of Core `lem:lie-algebra`, a named input), the exponent `eMc` of the
+block size `M_c = L^{eMc}` of the minimal sequences of the cubes (`def:minimal-sequence`,
+`eq:layer-condition`) with `heMc : eMc ≤ m_𝕋` (the bound on the block exponent of a sequence of
+domains, `DomainSeq`), the distance `M₁` of the first domain of these sequences from the
+complement (the block size of `thm:minimiser`), and the numbers `a^v_0`, `a^v_1` of the
+minimisers. -/
+structure CubeTestParams (C : CubeSystem) (G : GaugeGroup N) where
+  /-- The log radius `r_G` of the gauge group. -/
+  r : ℝ
+  /-- `r_G` is a log radius of the group (Core, `lem:logarithm`(ii)). -/
+  hr : G.IsLogRadius r
+  /-- `𝔤` is closed under sums and `i[·, ·]` (Core, `lem:lie-algebra`). -/
+  hG : G.LieInput
+  /-- The exponent of the block size `M_c = L^{eMc}` of the minimal sequences of the cubes. -/
+  eMc : ℕ
+  /-- `eMc ≤ m_𝕋`, the bound on the block exponent of a sequence of domains. -/
+  heMc : eMc ≤ C.mT
+  /-- The distance `M₁` of the first domain of the minimal sequences from the complement. -/
+  M₁ : ℕ
+  /-- The number `a^v_0` of the minimisers. -/
+  a₀v : ℝ
+  /-- The number `a^v_1` of the minimisers. -/
+  a₁v : ℝ
+
+namespace CubeTestParams
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
+
+/-- The test function `χ_j(X)` (`cubeTestProduct`) at the numbers `P`. -/
+def testProduct (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) : ℝ :=
+  cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v κ t X V
+
+theorem testProduct_mem_Icc (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) : P.testProduct j hj κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
+  cubeTestProduct_mem_Icc ..
+
+theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0∞)
+    (X : Finset (Site C.size)) : Measurable (P.testProduct j hj κ t X) :=
+  measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v hκ t X
+
+end CubeTestParams
 
 end WilsonLoop
 
