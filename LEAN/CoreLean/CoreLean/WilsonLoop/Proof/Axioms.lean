@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGeometry
 import CoreLean.WilsonLoop.Proof.Axioms.CoreSequences
+import CoreLean.WilsonLoop.Proof.Axioms.CoreAverages
 import CoreLean.WilsonLoop.Proof.Axioms.CoreVariational
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
@@ -47,7 +48,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
 * `Proof/Axioms/CoreSequences.lean`: the sequences of domains of the Core, the minimal sequences
   and their depth, and the supports;
-* `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;
+* `Proof/Axioms/CoreAverages.lean`: the averages of the Core, their domains, locality and
+  covariance;
+* `Proof/Axioms/CoreVariational.lean`: the variational problems of the Core;
 * `Proof/Axioms/CoreMinimiser.lean`: the minimal orbit of the Core (`thm:minimiser`,
   `thm:support`) and the nodes of its proof;
 * `Proof/Axioms/CoreAxial.lean`: the axial gauge of the Core (`def:transports`,
