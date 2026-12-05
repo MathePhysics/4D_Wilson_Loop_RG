@@ -5,17 +5,22 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
@@ -192,6 +197,20 @@ info: 'List.norm_sum_le_length_mul' depends on axioms: [propext, Classical.choic
 #guard_msgs in
 #print axioms List.norm_sum_le_length_mul
 
+/-! ### `ForMathlib.Analysis.Normed.Module.QuadraticForm` -/
+
+/--
+info: 'QuadraticMap.continuous_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.continuous_of_finiteDimensional
+
+/--
+info: 'QuadraticMap.PosDef.exists_mul_norm_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.exists_mul_norm_sq_le
+
 /-! ### `ForMathlib.Analysis.Normed.Ring.Basic` -/
 
 /--
@@ -316,6 +335,54 @@ info: 'ZMod.val_sub_one_lt' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms ZMod.val_sub_one_lt
 
+/-! ### `ForMathlib.LinearAlgebra.BilinearForm.Properties` -/
+
+/--
+info: 'LinearMap.BilinForm.symmCompOfNondegenerate_comp_symmCompOfNondegenerate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.symmCompOfNondegenerate_comp_symmCompOfNondegenerate
+
+/--
+info: 'LinearMap.BilinForm.isUnit_symmCompOfNondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.isUnit_symmCompOfNondegenerate
+
+/--
+info: 'LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate
+
+/-! ### `ForMathlib.LinearAlgebra.QuadraticForm.Basic` -/
+
+/--
+info: 'QuadraticMap.PosDef.comp_of_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.comp_of_injective
+
+/--
+info: 'QuadraticForm.nondegenerate_associated_of_anisotropic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.nondegenerate_associated_of_anisotropic
+
+/--
+info: 'QuadraticMap.PosDef.nondegenerate_associated' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticMap.PosDef.nondegenerate_associated
+
+/--
+info: 'QuadraticForm.apply_eq_dotProduct_toMatrix'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms QuadraticForm.apply_eq_dotProduct_toMatrix'
+
 /-! ### `ForMathlib.MeasureTheory.BorelGraph` -/
 
 /--
@@ -430,6 +497,26 @@ info: 'MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable' de
 #guard_msgs in
 #print axioms MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable
 
+/-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
+
+/--
+info: 'MeasureTheory.Measure.tilted_smul_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.tilted_smul_measure
+
+/--
+info: 'MeasureTheory.Measure.map_tilted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.map_tilted
+
+/--
+info: 'MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral
+
 /-! ### `ForMathlib.MeasureTheory.ProductPi` -/
 
 /--
@@ -517,6 +604,62 @@ info: 'Finset.aemeasurable_powersetWeight' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms Finset.aemeasurable_powersetWeight
+
+/-! ### `ForMathlib.Probability.GaussianForm` -/
+
+/--
+info: 'ProbabilityTheory.gaussianOfForm_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.gaussianOfForm_def
+
+/--
+info: 'ProbabilityTheory.integral_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integral_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.gaussianOfForm_of_not_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.gaussianOfForm_of_not_integrable
+
+/--
+info: 'ProbabilityTheory.integrable_exp_neg_half_of_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integrable_exp_neg_half_of_posDef
+
+/--
+info: 'ProbabilityTheory.tilted_eq_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.tilted_eq_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.withDensity_eq_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.withDensity_eq_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.isProbabilityMeasure_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.isProbabilityMeasure_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.integral_exp_associated_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.integral_exp_associated_gaussianOfForm
+
+/--
+info: 'ProbabilityTheory.map_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ProbabilityTheory.map_gaussianOfForm
 
 /-! ### `ForMathlib.Topology.FiberArgmin` -/
 

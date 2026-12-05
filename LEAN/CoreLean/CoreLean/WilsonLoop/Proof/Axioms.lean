@@ -20,6 +20,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
+import CoreLean.WilsonLoop.Proof.Axioms.CoreGaussian
 
 /-!
 # Axioms used by the proof files
