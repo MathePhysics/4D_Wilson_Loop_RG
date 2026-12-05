@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.EffectiveAction
+import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Minimiser
 
@@ -28,7 +29,8 @@ statement about a measure.
 
 * `CoreLean.WilsonLoop.CoreTerm`: a term of a density with its data: the effective-action data
   (`TermAction`), the data of the label, the background on `W⁺`, the fluctuation fields, the
-  pending variables, the boundary fields and the fields with a history;
+  pending variables, the boundary fields, the formation of the label and the fields with a
+  history;
   `CoreTerm.bFamily`, `CoreTerm.relicTerm`: its boundary families and relic terms.
 * `CoreLean.WilsonLoop.Density`: a countable family of terms and the data shared by them
   (`DensityCouplings`); `Density.toDensityExpansion`.
@@ -57,10 +59,14 @@ statement about a measure.
   transformation of the background alone.  The construction will take the axial minimiser,
   defined measurably (S3e); the predicate asks only that the background be minimal.  At the order
   `0` the background is the datum `V₀` itself (see the docstring of `IsDensityTerm`).
+* **The fields with a history** are the fields at which the data of the label have a history
+  for the formation of the label which the term carries (`IsDensityTerm.history_eq`,
+  `Label.Formation.HasHistory`, Core `def:history`), with the tests of `c.historyTests`; the
+  minimisers of the deviation tests are taken in the axial gauge of the transport rule `c.𝔱`
+  (`CubeTestParams.deviationTest`, an abstract rule, ledger #117).
 * **What is still data** (each fixed by a later definition, recorded as debts): the boundary
-  fields `h_i` (`eq:covariant-boundary-field` needs the localised minimisers `U_𝖸`), the set of
-  fields with a history (`def:history` is defined for
-  the labels formed by the steps and the operations, with the construction).  The spaces are a
+  fields `h_i` (`eq:covariant-boundary-field` needs the localised minimisers `U_𝖸`).  The spaces
+  are a
   parameter `DensitySpaces` of the predicate; the Core's spaces are `DensitySpaces.core`, built
   from `pairSpace` and `layerPairSpace`, in which the condition (iv) of `def:pair-space`, the sets
   `𝔓_j` and the classes of families are still parameters (ledger #89).  The constructions must set
@@ -128,7 +134,8 @@ expansion of a measure on the gauge fields of `T^{(n)}` with a label (`DensityTe
 * the boundary fields `h_i` at the background, on the bonds `𝖲_i` of the steps which formed the
   label (Core, `def:other-terms`(ii), `def:boundary-field`(ii); the bonds are
   `Label.boundaryBonds`);
-* the set of the fields whose data have a history (Core, `def:history`).
+* the formation of its label from the empty label by steps and operations, and the set of the
+  fields whose data have a history for it (Core, `def:history`).
 
 What these data must satisfy is `CoreTerm.IsDensityTerm`. -/
 structure CoreTerm extends DensityTerm C G n where
@@ -146,6 +153,8 @@ structure CoreTerm extends DensityTerm C G n where
   pending : Field → Pending
   /-- The boundary fields `h_i` of the background at a field. -/
   boundaryField : Field → ScaleForms N C.size
+  /-- The formation of the label by steps and operations (Core, `def:history`). -/
+  formation : label.Formation
   /-- The fields whose data have a history. -/
   history : Set Field
 
@@ -369,7 +378,8 @@ variable [CompactSpace G.carrier] [NeZero N]
 `lem:lie-algebra`); the numbers `M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`, `B₃` of `thm:minimiser`
 (`MinimiserConstants`), at which the backgrounds are minimal and the plaquette tests are formed;
 the exponent of the block size `M_c = L^{eMc}` of the minimal sequences of the cubes, with
-`eMc ≤ m_𝕋` (`heMc`); the softness `κ_s` and the thresholds `ε_j` of the test functions; and the
+`eMc ≤ m_𝕋` (`heMc`); the softness `κ_s` and the thresholds `ε_j` of the test functions, the
+numbers `ϑ_j` and the transport rule `𝔱` of the deviation tests of the histories; and the
 constants of the families of terms: the rate `κ`, the bound `E₀` and the radii `ᾱ₀`, `ᾱ₁` of the
 regular terms, the bounds `E^c_j` of the regular terms on the pairs of the constructions, the
 radii `α_{0,j}`, `α_{1,j}` of the system of parameters, the bounds `ϱ_j` of the `𝐑`-terms and the
@@ -398,6 +408,12 @@ structure DensityConstants where
   κs : ℝ
   /-- The thresholds `ε_j` of the plaquette tests. -/
   ε : ℕ → ℝ≥0∞
+  /-- The numbers `ϑ_j`: `2 ϑ_j` is the threshold of the deviation tests of the step `j + 1`
+  (Core, `def:step-regions`(iii)). -/
+  ϑ : ℕ → ℝ≥0∞
+  /-- The transport rule of the axial gauge in which the minimisers of the deviation tests are
+  taken (Core, `eq:deviation-test`; the Core takes the mean transports, ledger #117). -/
+  𝔱 : TransportRule G C.toScales
   /-- The rate `κ`. -/
   κ : ℝ
   /-- The bound `E₀` of the regular terms. -/
@@ -443,6 +459,16 @@ def cubeTest : CubeTestParams C G where
   a₀v := c.a₀v
   a₁v := c.a₁v
 
+/-- The numbers and functions of the tests which the histories of the terms record (Core,
+`def:history`). -/
+@[simps]
+def historyTests : HistoryTests C G where
+  cubeTest := c.cubeTest
+  κs := c.κs
+  ε := c.ε
+  ϑ := c.ϑ
+  𝔱 := c.𝔱
+
 end DensityConstants
 
 variable {C G} in
@@ -461,21 +487,17 @@ variable {C G n} (t : CoreTerm C G n) (c : DensityConstants C G)
 `eq:test-function`): the product over the cubes `□` of `𝗌_n` in `Ω_n` of `χ̄(f_□(V_n)/ε_n)`, at the
 block field `V_n` of the field; `χ₀ = 1`. -/
 def testFunction (x : t.Field) : ℝ :=
-  if n = 0 then 1 else
-    c.cubeTest.testProduct n t.label.ord_le c.κs (c.ε n) (t.label.Ω n) (t.toBlock x)
+  c.historyTests.labelTest t.label (t.toBlock x)
 
 /-- The test function of a term of the order `0` is `1`. -/
 @[simp]
 theorem testFunction_of_ord_zero (t : CoreTerm C G 0) (x : t.Field) :
-    t.testFunction c x = 1 := by
-  simp [testFunction]
+    t.testFunction c x = 1 :=
+  HistoryTests.labelTest_of_ord_zero ..
 
 /-- The test function takes its values in `[0, 1]`. -/
-theorem testFunction_mem_Icc (x : t.Field) : t.testFunction c x ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold testFunction
-  split_ifs
-  · simp
-  · exact CubeTestParams.testProduct_mem_Icc ..
+theorem testFunction_mem_Icc (x : t.Field) : t.testFunction c x ∈ Set.Icc (0 : ℝ) 1 :=
+  HistoryTests.labelTest_mem_Icc ..
 
 /-- The test function is nonnegative. -/
 theorem testFunction_nonneg (x : t.Field) : 0 ≤ t.testFunction c x :=
@@ -483,11 +505,8 @@ theorem testFunction_nonneg (x : t.Field) : 0 ≤ t.testFunction c x :=
 
 /-- The test function is a measurable function of the fields of the term, for a positive softness
 `κ_s` (`def:soft-test`). -/
-theorem measurable_testFunction (hκ : 0 < c.κs) : Measurable (t.testFunction c) := by
-  unfold testFunction
-  split_ifs
-  · exact measurable_const
-  · exact (c.cubeTest.measurable_testProduct _ _ hκ _ _).comp t.measurable_toBlock
+theorem measurable_testFunction (hκ : 0 < c.κs) : Measurable (t.testFunction c) :=
+  (c.historyTests.measurable_labelTest hκ t.label).comp t.measurable_toBlock
 
 /-- **The exponent of a term** (Core, `eq:density`; [WL] `eq:effective-action`): the effective
 action `−A(g_n(·)⁻², U_n) + 𝐄_n + 𝐑_n + 𝐁_n − E` at the background, the fluctuation fields, the
@@ -506,6 +525,8 @@ terms of the density, the numbers `c` and the spaces `S`:
 
 * (`eq:density`) the integrand is `χ_n(Ω_n) exp(exponent)` at the fields with a history and zero
   elsewhere;
+* (`def:history`) the fields with a history are those at which the data of the label have a
+  history for the formation of the label which the term carries;
 * (i) the cut-off functions `φ_j`, `1 ≤ j ≤ n`, have the properties of `def:density`(i); for
   `n ≥ 1` the background is a minimal configuration on `W⁺` for the data of the label at every
   field of the term (a field with a history at which `χ_n(Ω_n)` does not vanish); at the order `0`
@@ -543,12 +564,11 @@ Departures, each recorded in the ledger:
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
 * **Unconstrained data, recorded as debts**: the boundary fields `boundaryField` (the Core's
-  `h_i = 𝐇^{(i-1)}(U_n)`, `eq:covariant-boundary-field`) and the set `history` (`def:history`)
-  are free data, and the
-  spaces and classes are a parameter `S : DensitySpaces N C`; the Core's are
-  `DensitySpaces.core`, in which the condition (iv) of `def:pair-space`, the sets `𝔓_j` and the
-  classes of families are still parameters (ledger #89).  The constructions must set them to the
-  Core's objects before a conclusion about a constructed density is faithful. -/
+  `h_i = 𝐇^{(i-1)}(U_n)`, `eq:covariant-boundary-field`) are free data, and the spaces and
+  classes are a parameter `S : DensitySpaces N C`; the Core's are `DensitySpaces.core`, in which
+  the condition (iv) of `def:pair-space`, the sets `𝔓_j` and the classes of families are still
+  parameters (ledger #89).  The constructions must set them to the Core's objects before a
+  conclusion about a constructed density is faithful. -/
 structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Prop where
   /-- `eq:density`: the function under the operation, zero off the fields with a history. -/
   integrand_eq : ∀ x, t.integrand x =
@@ -569,6 +589,9 @@ structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Pro
   the Haar factor off the relic regions of the scale `n`: weaker than the letter of
   `def:density`(iv), resting on the tentative ledger #79 (see the docstring of the structure). -/
   componentForm : Nonempty t.ComponentForm
+  /-- (`def:history`) The fields with a history are those at which the data of the label have a
+  history for the formation of the label, with the tests of `c`. -/
+  history_eq : ∀ x, x ∈ t.history ↔ t.formation.HasHistory c.historyTests (t.data x)
   /-- (iv) Almost every field at which `χ_n(Ω_n)` does not vanish has a history. -/
   ae_history : ∀ᵐ x ∂t.measure, t.testFunction c x ≠ 0 → x ∈ t.history
   /-- (iii) The domains which carry no term of `𝐑_n` are the collected domains (Core,
@@ -682,7 +705,7 @@ omit [NeZero N] in
 identity map, the integrand `e^{−g₀⁻² A(V₀)}`, the background `V₀`, and no terms besides the
 action. -/
 @[simps -fullyApplied measure toBlock integrand label action data background fluct pending
-  boundaryField history]
+  boundaryField formation history]
 def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   Field := GField G (C.cellNum 0)
   measure := haarField G (C.cellNum 0)
@@ -698,6 +721,7 @@ def initialTerm (g₀ : ℝ) : CoreTerm C G 0 where
   fluct _ := 0
   pending _ := PUnit.unit
   boundaryField _ := 0
+  formation := .zero
   history := Set.univ
 
 omit [NeZero N] in
@@ -736,6 +760,7 @@ theorem isDensityTerm_initialTerm (g : ℕ → ℝ) (c : DensityConstants C G)
   data_eq_toBlock V b _ := by
     rw [initialTerm_data, initialTerm_toBlock]
     exact congrFun (congrFun (Data.ofZero_zero V) b.1) b.2
+  history_eq _ := iff_of_true trivial trivial
   componentForm := ⟨DensityTerm.ComponentForm.ofOrdZero _ (MeasurableEquiv.refl _)
     (MeasurePreserving.id _) fun _ ↦ rfl⟩
   ae_history := Filter.Eventually.of_forall fun _ _ ↦ Set.mem_univ _

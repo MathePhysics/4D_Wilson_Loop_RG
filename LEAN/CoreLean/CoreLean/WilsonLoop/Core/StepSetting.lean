@@ -41,7 +41,9 @@ of `T^{(n+1)}`, along `cellNum n = L * cellNum (n + 1)`.
   have distinct central bonds (the remark after `def:coordinate-setting`, which makes `h` of
   `def:unit-average`(ii) well defined).
 * `CoreLean.WilsonLoop.Scales.fineBond_centralBondAt`: the record of `b_0(c)` is
-  `Scales.centralBond`; `Scales.starBonds_succ`: the records of `𝖻^*(𝒪)` are `Scales.starBonds`.
+  `Scales.centralBond`; `Scales.starBonds_succ`: the records of `𝖻^*(𝒪)` are `Scales.starBonds`,
+  and `Scales.preimage_fineBond_starBonds_succ`: the bonds of `𝖻^*(𝒪)` are those with records in
+  `Scales.starBonds`.
 * `CoreLean.WilsonLoop.Scales.mem_stepStarBonds`, `Scales.centralBondAt_notMem_stepStarBonds`.
 
 ## Implementation notes
@@ -266,6 +268,11 @@ theorem starBonds_succ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)
     Set.image_image]
   simp only [fineBond_centralBondAt]
   rfl
+
+/-- **The bonds of `𝖻^*(𝒪)` are the bonds whose records lie in `Scales.starBonds`.** -/
+theorem preimage_fineBond_starBonds_succ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
+    S.fineBond n (by omega) ⁻¹' S.starBonds (n + 1) hn Ω = ↑(S.stepStarBonds n hn Ω) := by
+  rw [starBonds_succ, Set.preimage_image_eq _ (S.fineBond_injective n _)]
 
 end Scales
 

@@ -514,10 +514,26 @@ namespace CubeTestParams
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem} (P : CubeTestParams C G)
 
+/-- The plaquette test `f_□(V_j)` of a cube `□` of `𝗌_j` (`cubeTest`) at the numbers `P`. -/
+def test (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (V : GField G (C.cellNum j)) : ℝ≥0∞ :=
+  cubeTest C P.hr P.eMc P.M₁ P.heMc j hj c P.hG P.a₀v P.a₁v V
+
+/-- The plaquette test at the numbers `P` is a Borel function of the field. -/
+theorem measurable_test (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) :
+    Measurable (P.test j hj c) :=
+  measurable_cubeTest ..
+
 /-- The test function `χ_j(X)` (`cubeTestProduct`) at the numbers `P`. -/
 def testProduct (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
     (V : GField G (C.cellNum j)) : ℝ :=
   cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v κ t X V
+
+/-- The test function `χ_j(X)` is the product of the soft test functions of the plaquette tests
+of the cubes of `𝗌_j` in `X`. -/
+theorem testProduct_eq_softProduct (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞)
+    (X : Finset (Site C.size)) (V : GField G (C.cellNum j)) :
+    P.testProduct j hj κ t X V = softProduct κ t (fun c ↦ P.test j hj c V) ((C.s j hj).inner X) :=
+  rfl
 
 /-- The test function `χ_j(X)` takes its values in `[0, 1]`. -/
 theorem testProduct_mem_Icc (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))

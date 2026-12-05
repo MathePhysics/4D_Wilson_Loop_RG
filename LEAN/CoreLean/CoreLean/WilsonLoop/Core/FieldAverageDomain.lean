@@ -52,6 +52,7 @@ averages are upstream's `CoreLean.MultiscaleAverages.Mpow` on its lattices
 ## Main definitions
 
 * `CoreLean.WilsonLoop.fieldAverage S hr j`: `M^j` from the fine lattice to `T^{(j)}`.
+* `CoreLean.WilsonLoop.stepAverage S hr j`: `M` from `T^{(j)}` to `T^{(j+1)}`.
 * `CoreLean.WilsonLoop.fineAvgDomainOn`: the domain of the averages read on a set `X` up to the
   order `j`.
 * `CoreLean.WilsonLoop.layerAvgDomain`: the domain `𝒪_W` of the averages read by the constraints
@@ -59,8 +60,10 @@ averages are upstream's `CoreLean.MultiscaleAverages.Mpow` on its lattices
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.fieldAverage_succ`: `M^{i+1} = M ∘ M^i` for the averages of the fine
-  lattice.
+* `CoreLean.WilsonLoop.fieldAverage_succ`, `fieldAverage_succ_eq_stepAverage`:
+  `M^{i+1} = M ∘ M^i` for the averages of the fine lattice.
+* `CoreLean.WilsonLoop.toConfig_stepAverage`: `stepAverage` is `Config.blockAverage` on the unit
+  lattice of `T^{(j+1)}`.
 * `CoreLean.WilsonLoop.isClosed_fineAvgDomainOn_and_continuousOn`: the domain of the averages
   read on a union of cells is closed and the averages read are continuous on it.
 * `CoreLean.WilsonLoop.isClosed_layerAvgDomain`,
@@ -164,6 +167,29 @@ theorem fieldAverage_succ {i : ℕ} (hi : i + 1 ≤ S.k) (V : GField G S.size) :
   unfold fieldAverage
   rw [averagePow_succ', ← averagePow_cast hr S.L (S.L_mul_cellNum_succ (by omega)).symm,
     GField.cast_cast, GField.cast_cast]
+
+/-- **The average `M` from `T^{(j)}` to `T^{(j+1)}`** (Core, `def:average`): the block average of
+a gauge field on `T^{(j)}`, a lattice with `L` times as many points on a side as `T^{(j+1)}`. -/
+def stepAverage (j : ℕ) (hj : j + 1 ≤ S.k) (V : GField G (S.cellNum j)) :
+    GField G (S.cellNum (j + 1)) :=
+  blockAverage G hr S.L (V.cast (S.L_mul_cellNum_succ (by omega)).symm)
+
+/-- The average `M` from `T^{(j)}` to `T^{(j+1)}` is the average `Config.blockAverage` of the
+configuration of the field read on the unit lattice of `T^{(j+1)}` (as `evaluationConfig`). -/
+theorem toConfig_stepAverage (j : ℕ) (hj : j + 1 ≤ S.k) (V : GField G (S.cellNum j)) :
+    (stepAverage S hr j hj V).toConfig =
+      (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.blockAverage r S.L :=
+  rfl
+
+/-- The average `M` from `T^{(j)}` to `T^{(j+1)}` is a Borel function of the field. -/
+theorem measurable_stepAverage (j : ℕ) (hj : j + 1 ≤ S.k) :
+    Measurable (stepAverage (G := G) S hr j hj) :=
+  (measurable_blockAverage G hr S.L).comp (GField.continuous_cast _).measurable
+
+/-- **`M^{i+1} = M ∘ M^i`**, with the average `M` from `T^{(i)}` to `T^{(i+1)}`. -/
+theorem fieldAverage_succ_eq_stepAverage {i : ℕ} (hi : i + 1 ≤ S.k) (V : GField G S.size) :
+    fieldAverage S hr (i + 1) hi V = stepAverage S hr i hi (fieldAverage S hr i (by omega) V) :=
+  fieldAverage_succ S hr hi V
 
 /-- **The domain of the averages read on a set `W` of fine sites up to the order `j`** (Core,
 `def:average`, l.1036-1053): the fields of the fine lattice at which, for every order
