@@ -236,13 +236,13 @@ theorem complexCurrent_weighted_test_inverse_of_rows
 
 /-- A single inverse works for all admissible weights at the specified rate.
 The constants are chosen before the sequence and its gauge field. -/
-theorem complexCurrent_weighted_test_inverse (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem complexCurrent_weighted_test_inverse_of_row_plaquettes (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r θ C : ℝ, 0 < r ∧ 0 < θ ∧ 0 ≤ C ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
     ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ (A : Form1 N (SequenceAverages.N0 S)), landauFieldNorm U (fun _ => 1) A ≤ r →
       let V := AverageHolo.moveC U (aC S • A)
       let M := (Qseq S (fun _ => True) logUnit V).comp (complexCurrentTestField S U)
@@ -250,9 +250,12 @@ theorem complexCurrent_weighted_test_inverse (hG : G.LieInput) (hGc : IsClosed G
         (∀ ξ, M (T ξ) = ξ) ∧ (∀ ν, T (M ν) = ν) ∧
         ∀ (w : Bp S → ℝ), landauWeightOfRate θ w → ∀ ξ,
           complexCurrentWeightedDataNorm S w (T ξ) ≤ C * complexCurrentWeightedDataNorm S w ξ := by
-  obtain ⟨rr, D, hrr, hD, hRows⟩ := complexCurrent_moved_average_bounds hGc L hL
-  obtain ⟨rf, C3, hrf, _, hC3, hField⟩ :=
-    retained_function_field G hGc hG L hL (c4 := 1) (CQ := 3) (by norm_num) le_rfl
+  obtain ⟨rr, D, hrr, hD, hRows⟩ := complexCurrent_moved_average_bounds_of_row_plaquettes hGc L hL
+  obtain ⟨rf₀,C3,hrf₀,hC3,hField₀⟩ :=
+    sameScaleEntry_bound_of_row_plaquettes G hGc (NeZero.pos N) L hL
+  obtain ⟨rf₁,hrf₁,hField₁⟩ := Qat_norm_le_of_row_plaquettes G hGc L hL
+  let rf := min rf₀ rf₁
+  have hrf : 0 < rf := lt_min hrf₀ hrf₁
   let δ := 1 / ((L : ℝ) + 1)
   let θ := δ / 8
   let B := ((L : ℝ)^3 * Real.exp (δ * L))^2
@@ -274,26 +277,34 @@ theorem complexCurrent_weighted_test_inverse (hG : G.LieInput) (hGc : IsClosed G
       vectorBlockSpacing S x * ‖A i x‖ ≤ r := complexCurrent_value_le_of_fieldNorm S U A hA i x
   have hrRow : r ≤ rr := (min_le_left _ _).trans (min_le_left _ _)
   have hV := hRows S hSL hRM U hU hε (hεr.trans hrRow) hr.le hrRow hP A hA'
-  have hFU := hField S hSL hRM U hU hε (hεr.trans ((min_le_left _ _).trans (min_le_right _ _))) hP
-  have h₀ (b c : LBond S) (Z : Mat) : ‖sameScaleEntry S U b c Z‖ ≤ (K₀ * εp) * ‖Z‖ := by
-    by_cases he : sameScaleEntry S U b c = 0
-    · simpa [he] using (show 0 ≤ (K₀ * εp) * ‖Z‖ by positivity)
-    have h := (hFU.same_scale_entry b c he).2 Z
-    rw [hSL] at h
-    exact h
-  have h₁ (b c : LBond S) (Z : Mat) : ‖raisingEntry S U b c Z‖ ≤ K₁ * ‖Z‖ := by
-    by_cases he : raisingEntry S U b c = 0
-    · simpa [he] using (show 0 ≤ K₁ * ‖Z‖ by positivity)
-    have h := (hFU.raising_entry b c he).2 Z
-    rw [hSL] at h
-    exact h
+  have hn (l : ℕ) (hl : l < S.k) : 4*hS S+4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l :=
+    RetainedInteriorAveragesStep.level_size S hl
+  have hrF : r ≤ rf := (min_le_left _ _).trans (min_le_right _ _)
+  have hFU := hField₀ S hSL hn U hU hε (hεr.trans (hrF.trans (min_le_left _ _))) hP
+  have hQU := hField₁ S hSL hn U hU hε (hεr.trans (hrF.trans (min_le_right _ _))) hP
+  have h₀ (b c : LBond S) (Z : Mat) : ‖sameScaleEntry S U b c Z‖ ≤ (K₀*εp)*‖Z‖ := by
+    by_cases hb : b.scale = 0
+    · rw [sameScaleEntry_scale_zero S U b c hb,LinearMap.zero_apply,norm_zero]
+      positivity
+    by_cases hc : c.scale = b.scale
+    · change _ ≤ (19*Real.sqrt N*(C3+192)*1280*(L : ℝ)^2*εp)*‖Z‖
+      rw [← hSL]
+      exact hFU b c (Nat.pos_of_ne_zero hb) hc Z
+    · have hbc : c ≠ b := fun h => hc (congrArg LBond.scale h)
+      simp only [sameScaleEntry,hc,hbc,ite_false,sub_zero,LinearMap.zero_apply,norm_zero,smul_zero]
+      positivity
+  have h₁ (b c : LBond S) (Z : Mat) : ‖raisingEntry S U b c Z‖ ≤ K₁*‖Z‖ := by
+    by_cases hs : c.scale+1 = b.scale
+    · rw [raisingEntry_apply_of_next S U b c hs]
+      have h := raisingEntry_bound S U hU (by norm_num : (0 : ℝ) ≤ 3) hQU b c hs Z
+      simpa only [K₁,hSL,show (-4 : ℤ) = -(4 : ℤ) by norm_num,zpow_neg,zpow_ofNat] using h
+    · simp only [raisingEntry,hs,ite_false,LinearMap.zero_apply,norm_zero]
+      positivity
   have hRow (b : LBond S) (F : Form1 N (SequenceAverages.N0 S)) :
       ‖Qseq S (fun _ => True) logUnit V F b - Qseq S (fun _ => True) logUnit U F b‖ ≤
         D * (εp + r) * (((S.L : ℝ)^b.scale)^4)⁻¹ *
           ∑ e ∈ layerAverageSupport S b, ‖F e.2 e.1‖ := by
     simpa only [layerAverageSupport, mul_assoc] using (hV b F).2
-  have hn (l : ℕ) (hl : l < S.k) : 4 * hS S + 4 ≤ MultiscaleAverages.nn (hS S) S.mT S.k l :=
-    RetainedInteriorAveragesStep.level_size S hl
   have hSmall : (8 * B * (K₀ * εp) + 24 * 1280 * B * (D * (εp + r))) *
       (1 + 8 * B * K₁) ≤ 1 / 2 := by
     have hr₁ : r ≤ 1 / (2 * (H + 1)) := min_le_right _ _
@@ -330,6 +341,24 @@ theorem complexCurrent_weighted_test_inverse (hG : G.LieInput) (hGc : IsClosed G
   rw [he]
   exact hnorm ξ
 
+theorem complexCurrent_weighted_test_inverse (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r θ C : ℝ, 0 < r ∧ 0 < θ ∧ 0 ≤ C ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (A : Form1 N (SequenceAverages.N0 S)), landauFieldNorm U (fun _ => 1) A ≤ r →
+      let V := AverageHolo.moveC U (aC S • A)
+      let M := (Qseq S (fun _ => True) logUnit V).comp (complexCurrentTestField S U)
+      ∃ T : Module.End ℂ (LBond S → Mat),
+        (∀ ξ, M (T ξ) = ξ) ∧ (∀ ν, T (M ν) = ν) ∧
+        ∀ (w : Bp S → ℝ), landauWeightOfRate θ w → ∀ ξ,
+          complexCurrentWeightedDataNorm S w (T ξ) ≤ C * complexCurrentWeightedDataNorm S w ξ := by
+  obtain ⟨r,θ,C,hr,hθ,hC,h⟩ := complexCurrent_weighted_test_inverse_of_row_plaquettes hG hGc L hL
+  refine ⟨r,θ,C,hr,hθ,hC,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

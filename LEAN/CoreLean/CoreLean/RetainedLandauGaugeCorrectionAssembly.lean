@@ -1,3 +1,4 @@
+import CoreLean.RetainedLandauGaugeCorrectionResidual
 import CoreLean.RetainedLandauGaugeFixedPoint
 
 /-! The quantitative self-map and contraction estimates for the Landau correction. -/
@@ -67,7 +68,7 @@ set_option maxHeartbeats 2600000 in
 set_option maxRecDepth 4096 in
 /-- Solve the actual correction, assuming the quantitative site-factor remainder for the
 same supported data. The radius satisfies the manuscript contraction inequalities. -/
-theorem gaugeCorrectionAssembly (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+theorem gaugeCorrectionAssembly_with_residual (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (A₁ : Forms[S])
     (u₁ : Fine[S] → GLN) (Y₂ : Scalars[S] → Coarse[S])
     {β r C B_R C_H : ℝ} (hβ : 0 ≤ β) (hr : 0 ≤ r) (hC : 0 ≤ C)
@@ -88,7 +89,9 @@ theorem gaugeCorrectionAssembly (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput
       ((S.L : ℝ) ^ 4 * β + 2 * r) ≤ 1)
     (hOps : GaugeStepOperatorProperties S hG ΩD U₀ B_R C_H)
     (hY : CorrectionConstraintRemainder S hG ΩD U₀ u₁ r ((S.L : ℝ) * β) C Y₂) :
-    GaugeCorrectionAssemblyAt S hG ΩD U₀ A₁ u₁ r ((S.L : ℝ) * β) := by
+    ∃ lam : Scalars[S], GaugeCorrectionSolutionAt S hG ΩD U₀ A₁ u₁ r ((S.L : ℝ) * β) lam ∧
+      ‖correctionDiamondMap S U₀ lam‖ ≤
+        2 * ‖correctionDiamondMap S U₀ (correctionFixedPointMap S hG ΩD U₀ A₁ Y₂ 0)‖ := by
   let H := correctionLift S hG ΩD U₀
   let F := correctionGreen S hG ΩD U₀
   let Z := divergenceRemainder S U₀ A₁
@@ -211,10 +214,38 @@ theorem gaugeCorrectionAssembly (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput
     (fun v hv hvb => ⟨hMapReal v hv hvb, hMaps v hv hvb⟩) hLip
   have hSolves := correctionFixedPoint_solves S hG ΩD U₀ A₁ u₁ Y₂ hK0 hKD hOps hY
     lam hLamReal hLamBound hFixed
-  exact ⟨lam, hLamReal, hLamBound, hSolves.1, hSolves.2,
+  refine ⟨lam, ⟨hLamReal, hLamBound, hSolves.1, hSolves.2,
     correctedField_mem_lie S U₀ A₁ lam hβs hRsmall hA hLamBound hG hU hLieA hLamReal.2,
     correctedField_move_eq_gauge S U₀ A₁ lam hβs hRsmall hA hLamBound,
-    correctedField_weighted_bound S U₀ A₁ lam hβs hRsmall hA hLamBound⟩
+    correctedField_weighted_bound S U₀ A₁ lam hβs hRsmall hA hLamBound⟩, ?_⟩
+  exact correction_fixed_point_residual_bound S hG ΩD U₀ Φ hr lam hLamReal hLamBound hFixed hLip
+
+/-- The supported correction with the original quantitative bounds. -/
+theorem gaugeCorrectionAssembly (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (A₁ : Forms[S])
+    (u₁ : Fine[S] → GLN) (Y₂ : Scalars[S] → Coarse[S])
+    {β r C B_R C_H : ℝ} (hβ : 0 ≤ β) (hr : 0 ≤ r) (hC : 0 ≤ C)
+    (hBR : 0 ≤ B_R) (hCH : 0 ≤ C_H)
+    (hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (hU : LatticeKappa.IsGField G U₀)
+    (hW : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y,
+      (Wf S U₀ y x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hK0 : SequenceSymmetry.UnitG' S hG
+      (⟨fun _ => True, logUnit, U₀, 0, 1, S.ef ⁻¹' ΩD⟩ : Data S N))
+    (hKD : UnitMD S hG (⟨fun _ => True, logUnit, U₀, 0, 1, S.ef ⁻¹' ΩD⟩ : Data S N))
+    (hLieA : ∀ μ x, A₁ μ x ∈ G.lie)
+    (hA : ∀ μ x, vectorBlockSpacing S x * ‖A₁ μ x‖ ≤ (S.L : ℝ) * β)
+    (hD : ∀ μ ν x, vectorBlockSpacing S x ^ 2 * ‖Dfw (aC S) U₀ ν (A₁ μ) x‖ ≤ (S.L : ℝ) ^ 2 * β)
+    (hβs : (S.L : ℝ) * β ≤ (2 : ℝ)⁻¹ ^ 14) (hrs : 2 * r ≤ (2 : ℝ)⁻¹ ^ 14)
+    (hRad : 4 * (S.L : ℝ) ^ 4 * B_R * β ≤ r / 2)
+    (hSmall : 16 * (B_R * (32 * 2 ^ 12 * (S.L : ℝ) ^ 2) + (1 + B_R) * C_H * C) *
+      ((S.L : ℝ) ^ 4 * β + 2 * r) ≤ 1)
+    (hOps : GaugeStepOperatorProperties S hG ΩD U₀ B_R C_H)
+    (hY : CorrectionConstraintRemainder S hG ΩD U₀ u₁ r ((S.L : ℝ) * β) C Y₂) :
+    GaugeCorrectionAssemblyAt S hG ΩD U₀ A₁ u₁ r ((S.L : ℝ) * β) := by
+  obtain ⟨lam, h, _⟩ := gaugeCorrectionAssembly_with_residual S hG ΩD U₀ A₁ u₁ Y₂
+    hβ hr hC hBR hCH hRM hU hW hK0 hKD hLieA hA hD hβs hrs hRad hSmall hOps hY
+  exact ⟨lam, h⟩
 
 end
 

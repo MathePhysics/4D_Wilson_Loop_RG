@@ -17,6 +17,31 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Rows[" ΩD "]" => (retainedLayerBonds S ΩD → Mat)
 
+/-- The preimage identity uses the real remainder only at the image
+field where the fixed-point equation evaluates it. -/
+theorem retained_real_preimage_of_remainder (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) (J : Forms)
+    (A A' : Forms) (hA : ∀ i x, A i x ∈ G.lie)
+    (hH : ∀ ν : Rows[ΩD], (∀ c, ν c ∈ G.lie) → ∀ i x, retainedLinearisingHpi hG ΩD V J ν i x ∈ G.lie)
+    (hC : ∀ c, retainedConstraintRemainder ΩD V A c ∈ G.lie)
+    (hT : A' - retainedLinearisingHpi hG ΩD V J (retainedConstraintRemainder ΩD V A) = A)
+    (hX : retainedLinearisingAverage ΩD V A' = retainedLinearisingConstraint ΩD V A) :
+    let H := retainedLinearisingHpi hG ΩD V J
+    let Rd := RsD S hG (fun _ => True) (fun W : Matˣ => LogM (W : Mat)) V 1
+      (S.ef ⁻¹' ΩD) ∘ₗ Ds1L (aC S) V
+    (∀ i x, A' i x ∈ G.lie) ∧
+    retainedLinearisingAverage ΩD V A' = retainedLinearisingConstraint ΩD V A ∧
+    (Rd A = 0 → Rd ∘ₗ H = 0 → Rd A' = 0) := by
+  intro H Rd
+  let C := retainedConstraintRemainder ΩD V
+  have hInv : A' = A + H (C A) := eq_add_of_sub_eq hT
+  refine ⟨?_, hX, ?_⟩
+  · intro i x
+    rw [hInv]
+    exact hG.add_mem _ (hA i x) _ (hH (C A) hC i x)
+  · intro hRd hRdH
+    have hz : Rd (H (C A)) = 0 := DFunLike.congr_fun hRdH (C A)
+    rw [hInv, map_add, hRd, hz, add_zero]
+
 /-- The fixed-point equation recovers the preimage explicitly as the
 real image plus the lift of its real nonlinear remainder. -/
 theorem retained_real_preimage (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (X J : Forms)
@@ -26,33 +51,18 @@ theorem retained_real_preimage (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (X 
   let H := retainedLinearisingHpi hG ΩD V J
   let T := fun A : Forms => A - H (D A)
   let C := retainedConstraintRemainder ΩD V
-  let Rd := RsD S hG (fun _ => True) (fun W : Matˣ => LogM (W : Mat)) V 1
-    (S.ef ⁻¹' ΩD) ∘ₗ Ds1L (aC S) V
   change T A' = A at hT
   have hBall : (∀ i x, A' i x ∈ G.lieC) ∧ landauValueNorm (fun _ => 1) (-1) A' ≤ a₃ := hA'
   have hD : D A' = C (T A') := (hAt.1 A' hBall.1 hBall.2).2.2.1
   have hDA : D A' = C A := hD.trans (congrArg C hT)
-  have hInv : A' = A + H (C A) := by
-    have h := hT
-    change A' - H (D A') = A at h
-    rw [hDA] at h
-    exact eq_add_of_sub_eq h
   have hCreal := hC A ⟨A',hA',hT⟩ hA
-  refine ⟨?_, ?_, ?_⟩
-  · intro i x
-    rw [hInv]
-    exact hG.add_mem _ (hA i x) _ (hH (C A) hCreal i x)
-  · have hQ := (hAt.2.2.1 A' hBall.1 hBall.2).1
-    change retainedLinearisingConstraint ΩD V (T A') = retainedLinearisingAverage ΩD V A' at hQ
-    exact hQ.symm.trans (congrArg (retainedLinearisingConstraint ΩD V) hT)
-  · intro hRd hRdH
-    change Rd A = 0 at hRd
-    change Rd ∘ₗ H = 0 at hRdH
-    change Rd A' = 0
-    have hz : Rd (H (C A)) = 0 := by
-      have he := congrArg (fun F : Rows[ΩD] →ₗ[ℂ] Form0 N (SequenceAverages.N0 S) => F (C A)) hRdH
-      exact he
-    rw [hInv, map_add, hRd, hz, add_zero]
+  have hQ := (hAt.2.2.1 A' hBall.1 hBall.2).1
+  change retainedLinearisingConstraint ΩD V (T A') = retainedLinearisingAverage ΩD V A' at hQ
+  have hX := hQ.symm.trans (congrArg (retainedLinearisingConstraint ΩD V) hT)
+  have hEq : A' - H (C A) = A := by
+    change A' - H (D A') = A at hT
+    rwa [hDA] at hT
+  exact retained_real_preimage_of_remainder hG ΩD V J A A' hA hH hCreal hEq hX
 
 end
 

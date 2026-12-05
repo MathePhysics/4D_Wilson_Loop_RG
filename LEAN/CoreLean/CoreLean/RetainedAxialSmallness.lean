@@ -70,7 +70,8 @@ private theorem inM_of_right {h : ℕ} {μ : Fin 4} {v : Fin 4 → ℤ} (hv : In
     omega
   · simpa only [Pi.sub_apply, Pi.single_eq_of_ne hσ, sub_zero] using (hv σ).1 hσ
 
-private theorem rep_cases {n : ℕ} [NeZero n] {y x : Site n} {h : ℕ} {μ : Fin 4}
+/-- The two-block box is covered by its left and right one-block regions. -/
+theorem twoBlocks_endpoints {n : ℕ} [NeZero n] {y x : Site n} {h : ℕ} {μ : Fin 4}
     (hn : 4 * h + 4 ≤ n) (hx : x ∈ twoBlocks y h μ) :
     Bm y h x ∨ Bp y h μ x := by
   obtain ⟨v, hv, rfl⟩ := hx
@@ -361,13 +362,13 @@ theorem retained_axial_smallness [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.
     let m := rep y h x
     let m' := rep y h (x + unit n ν)
     let y' := nextCentre y h μ
-    have he : m' = m + Pi.single ν 1 := rep_succ hn (rep_cases hn hx) ν
+    have he : m' = m + Pi.single ν 1 := rep_succ hn (twoBlocks_endpoints hn hx) ν
     have hM : ofs y m = x := ofs_rep y h x
     have hM' : ofs y' (m - s) = x := by
       change ofs (ofs y s) (m - s) = x
       rw [ofs_ofs, show s + (m - s) = m by abel, hM]
-    have hCases : InM h m ∨ InP h μ m := rep_cases hn hx
-    have hCases' : InM h m' ∨ InP h μ m' := rep_cases hn hx'
+    have hCases : InM h m ∨ InP h μ m := twoBlocks_endpoints hn hx
+    have hCases' : InM h m' ∨ InP h μ m' := twoBlocks_endpoints hn hx'
     rcases hCases with hm | hm <;> rcases hCases' with hm' | hm'
     · rw [← hM]
       exact hOne y (left_subset y h μ) hAx₁ m ν hm (he ▸ hm')

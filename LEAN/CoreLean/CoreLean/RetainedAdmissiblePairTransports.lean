@@ -107,12 +107,12 @@ private theorem moved_holonomy_exps {k : ℕ} (V : Config N n) (H : Form1 N n)
     simpa only [expU_val, Units.val_mul] using (hX' i).1
   rw [← hMove, moved_prod, hZ', hBase, hHol i, hEq, mul_assoc]
 
-set_option maxHeartbeats 600000 in
--- Apply the product-chart inequality at equal exponents and at the moved exponent.
-private theorem norm_psi_of_difference (A B : Mat) (hA : ‖A‖ ≤ 1 / 256)
+/-- The product logarithm of nearby exponents is controlled by their difference. -/
+theorem norm_psi_of_difference (A B : Mat) (hA : ‖A‖ ≤ 1 / 256)
     (hB : ‖B‖ ≤ 1 / 256) : ‖psi B (-A)‖ ≤ 2 * ‖B - A‖ := by
-  have h := Phi_lip_left (X := A) (X' := B) (Y := -A)
-    (hA.trans (by norm_num)) (hB.trans (by norm_num)) (by simpa using hA.trans (by norm_num : (1 : ℝ) / 256 ≤ 1 / 32))
+  have hCut : (1 : ℝ) / 256 ≤ 1 / 32 := by norm_num
+  have hAn : ‖-A‖ ≤ 1 / 32 := by rw [norm_neg]; exact hA.trans hCut
+  have h := Phi_lip_left (X := A) (X' := B) (Y := -A) (hA.trans hCut) (hB.trans hCut) hAn
   have h₀ : psi A (-A) = 0 := by
     rw [psi_eq_Log, smul_neg, BakerCampbellHausdorff.exp_mul_exp_neg ℂ, LogM_one, smul_zero]
   have he : psi B (-A) - (B - A) = Phi B (-A) - Phi A (-A) := by unfold Phi; rw [h₀]; abel

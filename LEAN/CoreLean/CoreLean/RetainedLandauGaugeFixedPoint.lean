@@ -57,10 +57,9 @@ def correctionFixedPointMap (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (Ds1 (aC S) U₀ A₁ + divergenceRemainder S U₀ A₁ lam - Lap (aC S) U₀ H)
 
 /-- The supported solution of the two correction equations with the quantitative field bound. -/
-def GaugeCorrectionAssemblyAt (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+def GaugeCorrectionSolutionAt (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (A₁ : Forms[S])
-    (u₁ : Fine[S] → GLN) (r K : ℝ) : Prop :=
-  ∃ lam : Scalars[S],
+    (u₁ : Fine[S] → GLN) (r K : ℝ) (lam : Scalars[S]) : Prop :=
     CorrectionRealSupported S hG ΩD lam ∧ GaugeCorrectionBound S U₀ lam r ∧
     Admissible S .mean U₀ (fun x => u₁ x * expU (Complex.I • lam x)) ∧
     InLandauGauge S hG ΩD U₀ (correctedField S U₀ A₁ lam) ∧
@@ -68,6 +67,12 @@ def GaugeCorrectionAssemblyAt (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (AverageHolo.moveC U₀ (aC S • A₁)).gauge (fun x => (expU (Complex.I • lam x))⁻¹) =
       AverageHolo.moveC U₀ (aC S • correctedField S U₀ A₁ lam) ∧
     (∀ μ x, vectorBlockSpacing S x * ‖correctedField S U₀ A₁ lam μ x‖ ≤ 2 * K + 2 * r)
+
+/-- The supported solution of the two correction equations with the quantitative field bound. -/
+def GaugeCorrectionAssemblyAt (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (A₁ : Forms[S])
+    (u₁ : Fine[S] → GLN) (r K : ℝ) : Prop :=
+  ∃ lam : Scalars[S], GaugeCorrectionSolutionAt S hG ΩD U₀ A₁ u₁ r K lam
 
 def correctionRealSubspace (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) : Submodule ℝ (Scalars[S]) where

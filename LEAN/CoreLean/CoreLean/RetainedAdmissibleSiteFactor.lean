@@ -473,15 +473,48 @@ theorem admissibleFactorData_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)
   intro S hEq U₀ hU n hn d c α t hSize hα hαδ ht htδ _ hP A hA
   exact (hChart S hEq U₀ hU n hn d c α t hSize hα hαδ ht htδ hP A hA).2
 
-set_option maxHeartbeats 1800000 in
-/-- The full physical chart of a coarse centre lying in its layer domain. -/
-theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClosed G.mats)
-    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+/-- The positive averaging regions and their plaquette bounds for
+the determining-block charts. -/
+structure AdmissibilityPlaquettesOn (S : SeqDom) (U₀ : Cfg[S])
+    (W : Set (Site (SequenceAverages.N0 S))) (α : ℝ) : Prop where
+  region : ∀ {n : ℕ}, 0 < n → ∀ y ∈ S.toDomSeq.Ω n, ∀ z : Fin 4 → ℤ,
+    Rg (hS S) n 0 0 z → y + (fun ν => ((z ν : ℤ) : ZMod (SequenceAverages.N0 S))) ∈ W
+  bound : ∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (W ∩ (S.ef ⁻¹' S.Ω j)) μ ν x →
+    hs ((plaq U₀ μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j)^2
+
+/-- Whole-torus field regularity supplies the chart plaquettes. -/
+theorem AdmissibilityPlaquettesOn.of_regular {G : GaugeGroup N} (hG : G.LieInput)
+    (S : SeqDom) (U₀ : Cfg[S]) (α : ℝ) (hU : RegularField S hG U₀ α) :
+    AdmissibilityPlaquettesOn S U₀ Set.univ α :=
+  ⟨fun _ _ _ _ _ => Set.mem_univ _, by simpa only [Set.univ_inter] using fun j hj => (hU.2 j hj).1⟩
+
+theorem no_distinct_plaquette_in_zero_region (h : ℕ) {d μ ν : Fin 4} (hμν : μ ≠ ν)
+    (x : Fin 4 → ℤ) (hx : Rg h 0 d 0 x)
+    (hμ : Rg h 0 d 0 (x + Pi.single μ 1)) (hν : Rg h 0 d 0 (x + Pi.single ν 1)) : False := by
+  have hZero (κ : Fin 4) (hκ : κ ≠ d) (z : Fin 4 → ℤ) (hz : Rg h 0 d 0 z) : z κ = 0 := by
+    have H := hz κ
+    simp only [Hw_self,neg_zero,hκ,false_or,ite_false] at H
+    exact le_antisymm H.2 H.1
+  by_cases hμ₀ : μ = d
+  · have hν₀ : ν ≠ d := fun h => hμν (hμ₀.trans h.symm)
+    have h := hZero ν hν₀ _ hν
+    rw [Pi.add_apply,Pi.single_eq_same,hZero ν hν₀ x hx,zero_add] at h
+    exact one_ne_zero h
+  · have h := hZero μ hμ₀ _ hμ
+    rw [Pi.add_apply,Pi.single_eq_same,hZero μ hμ₀ x hx,zero_add] at h
+    exact one_ne_zero h
+
+/-- The full physical chart of a coarse centre from the plaquettes of
+its averaging region. -/
+theorem admissibleFactorData_weighted_chart_at_of_local_plaquettes (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ C₁ : ℝ, 0 < δ ∧ 0 ≤ C₁ ∧ ∀ (S : SeqDom), hS S = h →
       (∀ l, 4 * hS S + 4 ≤ LevelN[S] l) →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
-      RegularField S hG U₀ α → 0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      LatticeKappa.IsGField G U₀ →
+      ∀ W : Set (Site (SequenceAverages.N0 S)), AdmissibilityPlaquettesOn S U₀ W α →
+      0 ≤ t → (S.L : ℝ) * t ≤ δ →
       ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
       ∀ n ≤ S.k, ∀ y : Site (LevelN[S] n), levelPoint S n y ∈ S.Ω n →
         (∃ c : Fin 4 → ℤ, baseOf (hS S) S.mT S.k c n n = y ∧
@@ -492,7 +525,7 @@ theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClose
           ((admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A')) n).2 y : Mat)) A := by
   obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_chart_with_levels G hGc h hh
   refine ⟨δ, C₁, hδ, hC₁, ?_⟩
-  intro S hEq hSize hRM U₀ α t hα hαδ hU ht htδ A hA n hn y hyΩ
+  intro S hEq hSize hRM U₀ α t hα hαδ hU W hLocal ht htδ A hA n hn y hyΩ
   let hS₀ := hS S
   let p := levelPoint S n y
   let y₀ := crd S 0 p
@@ -525,9 +558,12 @@ theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClose
       n ≤ S.toDomSeq.sc (img hS₀ (base 0) 0 x) + 1 := by
     rw [hBase₀, SFBounds.img_zero]
     exact region_scale_gen hRM hΩ x hx
-  have hOnΩ (x : Fin 4 → ℤ) (hx : Rg hS₀ n 0 0 x) :
-      img hS₀ (base 0) 0 x ∈ S.ef ⁻¹' S.Ω (n - 1) :=
-    (S.toDomSeq.mem_iff _ _).2 (by have := hReg x hx; omega)
+  have hOnΩ (hn₀ : 0 < n) (x : Fin 4 → ℤ) (hx : Rg hS₀ n 0 0 x) :
+      img hS₀ (base 0) 0 x ∈ W ∩ (S.ef ⁻¹' S.Ω (n - 1)) := by
+    constructor
+    · rw [hBase₀,SFBounds.img_zero]
+      exact hLocal.region hn₀ y₀ hΩ x hx
+    · exact (S.toDomSeq.mem_iff _ _).2 (by have := hReg x hx; omega)
   have hstep (x : Fin 4 → ℤ) (μ : Fin 4) :
       img hS₀ (base 0) 0 (x + Pi.single μ 1) = img hS₀ (base 0) 0 x + unit _ μ := by
     simpa only [pow_zero, one_smul] using (img_unit (base 0) (x := x) (k := 0)
@@ -550,15 +586,20 @@ theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClose
     · subst ν
       rw [plaq_self, Units.val_one, sub_self, hs_zero']
       positivity
-    · have hPlaq : PlaqIn (S.ef ⁻¹' S.Ω (n - 1)) μ ν (img hS₀ (base 0) 0 x) := by
-        refine ⟨hOnΩ x hx, ?_, ?_, ?_⟩
-        · rw [← hstep]; exact hOnΩ _ hxμ
-        · rw [← hstep]; exact hOnΩ _ hxν
-        · rw [← hstep, ← hstep]; exact hOnΩ _ hxμν
+    · have hn₀ : 0 < n := by
+        by_contra! hn₀
+        have hnEq : n = 0 := by omega
+        subst n
+        exact no_distinct_plaquette_in_zero_region hS₀ hEq x hx hxμ hxν
+      have hPlaq : PlaqIn (W ∩ (S.ef ⁻¹' S.Ω (n - 1))) μ ν (img hS₀ (base 0) 0 x) := by
+        refine ⟨hOnΩ hn₀ x hx, ?_, ?_, ?_⟩
+        · rw [← hstep]; exact hOnΩ hn₀ _ hxμ
+        · rw [← hstep]; exact hOnΩ hn₀ _ hxν
+        · rw [← hstep, ← hstep]; exact hOnΩ hn₀ _ hxμν
       have hIdent : a0 S / sp S.L S.k (n - 1) = ((S.L : ℝ) ^ (n - 1))⁻¹ := by
         change eta S.L S.k / ((S.L : ℝ) ^ (n - 1) * eta S.L S.k) = _
         field_simp [(a0_pos S).ne']
-      have hm := (hU.2 (n - 1) (by omega)).1 _ _ _ hEq hPlaq
+      have hm := hLocal.bound (n - 1) (by omega) _ _ _ hEq hPlaq
       rw [hIdent] at hm
       refine hm.trans ((mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hScale 2) hα).trans ?_)
       have hPowEq : (((S.L : ℝ) ^ 2)⁻¹) ^ n = (((S.L : ℝ) ^ n)⁻¹) ^ 2 := by
@@ -592,13 +633,61 @@ theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClose
     intro σ
     simp only [Pi.zero_apply, hH, neg_zero, add_zero, or_self]
     split_ifs <;> constructor <;> linarith
-  obtain ⟨hChartLevels, hCSite⟩ := hChart S hEq U₀ hU.1 n hn 0 c
+  obtain ⟨hChartLevels, hCSite⟩ := hChart S hEq U₀ hU n hn 0 c
     ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t) hSize (by positivity) hαδ (by positivity) htδ
     hP (aC S • A) hMove
   obtain ⟨hNorm, hDiff⟩ := hCSite n le_rfl 0 (by intro i; simp) hTop
   rw [hFinal] at hNorm hDiff
   refine ⟨⟨c, hTopBase, hChartLevels⟩, by simpa using hNorm, ?_⟩
   exact hDiff.comp A ((aC S • ContinuousLinearMap.id ℂ (Forms[S])).differentiableAt)
+
+/-- The full physical chart of a coarse centre lying in its layer domain. -/
+theorem admissibleFactorData_weighted_chart_at (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ C₁ : ℝ, 0 < δ ∧ 0 ≤ C₁ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ LevelN[S] l) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      RegularField S hG U₀ α → 0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      ∀ n ≤ S.k, ∀ y : Site (LevelN[S] n), levelPoint S n y ∈ S.Ω n →
+        (∃ c : Fin 4 → ℤ, baseOf (hS S) S.mT S.k c n n = y ∧
+          AdmissibleChartLevels G S U₀ (aC S • A) n 0 c ((S.L : ℝ) ^ 2 * α) ((S.L : ℝ) * t)) ∧
+        (∃ Z : Mat, (admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A)) n).2 y =
+          expU (Complex.I • Z) ∧ ‖Z‖ ≤ C₁ * ((S.L : ℝ) * t)) ∧
+        DifferentiableAt ℂ (fun A' : Forms[S] =>
+          ((admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A')) n).2 y : Mat)) A := by
+  obtain ⟨δ,C₁,hδ,hC₁,hChart⟩ := admissibleFactorData_weighted_chart_at_of_local_plaquettes G hGc h hh
+  refine ⟨δ,C₁,hδ,hC₁,?_⟩
+  intro S hS hSize hRM U₀ α t hα hαδ hU
+  exact hChart S hS hSize hRM U₀ α t hα hαδ hU.1 Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α hU)
+
+/-- The canonical factor at a determining point has the same weighted
+holomorphic chart when its local plaquette bounds are supplied. -/
+theorem admissibleFactorData_determining_chart_of_local_plaquettes (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ C₁ : ℝ, 0 < δ ∧ 0 ≤ C₁ ∧ ∀ (S : SeqDom), hS S = h →
+      (∀ l, 4 * hS S + 4 ≤ LevelN[S] l) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Cfg[S]) (α t : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      LatticeKappa.IsGField G U₀ →
+      ∀ W : Set (Site (SequenceAverages.N0 S)), AdmissibilityPlaquettesOn S U₀ W α →
+      0 ≤ t → (S.L : ℝ) * t ≤ δ →
+      ∀ (A : Forms[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < t) →
+      ∀ y : BPt S,
+        (∃ Z : Mat, (admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A)) y.val.1).2
+          (crd S y.val.1 y.val.2) = expU (Complex.I • Z) ∧ ‖Z‖ ≤ C₁ * ((S.L : ℝ) * t)) ∧
+        DifferentiableAt ℂ (fun A' : Forms[S] =>
+          ((admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A')) y.val.1).2
+            (crd S y.val.1 y.val.2) : Mat)) A := by
+  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_weighted_chart_at_of_local_plaquettes G hGc h hh
+  refine ⟨δ, C₁, hδ, hC₁, ?_⟩
+  intro S hEq hSize hRM U₀ α t hα hαδ hU W hLocal ht htδ A hA y
+  have hΩ : levelPoint S y.val.1 (crd S y.val.1 y.val.2) ∈ S.Ω y.val.1 := by
+    rw [levelPoint_crd S y.property.1 y.property.2.1.2]
+    exact y.property.2.1.1
+  exact (hChart S hEq hSize hRM U₀ α t hα hαδ hU W hLocal ht htδ A hA
+    y.val.1 y.property.1 (crd S y.val.1 y.val.2) hΩ).2
 
 /-- The canonical factor at a determining point is holomorphic on the
 physical weighted chart and has a logarithm bounded by the input size. -/
@@ -616,14 +705,10 @@ theorem admissibleFactorData_determining_chart (G : GaugeGroup N) (hGc : IsClose
         DifferentiableAt ℂ (fun A' : Forms[S] =>
           ((admissibleFactorData S .mean U₀ (AverageHolo.moveC U₀ (aC S • A')) y.val.1).2
             (crd S y.val.1 y.val.2) : Mat)) A := by
-  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_weighted_chart_at G hGc hG h hh
-  refine ⟨δ, C₁, hδ, hC₁, ?_⟩
-  intro S hEq hSize hRM U₀ α t hα hαδ hU ht htδ A hA y
-  have hΩ : levelPoint S y.val.1 (crd S y.val.1 y.val.2) ∈ S.Ω y.val.1 := by
-    rw [levelPoint_crd S y.property.1 y.property.2.1.2]
-    exact y.property.2.1.1
-  exact (hChart S hEq hSize hRM U₀ α t hα hαδ hU ht htδ A hA
-    y.val.1 y.property.1 (crd S y.val.1 y.val.2) hΩ).2
+  obtain ⟨δ,C₁,hδ,hC₁,hChart⟩ := admissibleFactorData_determining_chart_of_local_plaquettes G hGc h hh
+  refine ⟨δ,C₁,hδ,hC₁,?_⟩
+  intro S hS hSize hRM U₀ α t hα hαδ hU
+  exact hChart S hS hSize hRM U₀ α t hα hαδ hU.1 Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α hU)
 
 end GaugeChart
 

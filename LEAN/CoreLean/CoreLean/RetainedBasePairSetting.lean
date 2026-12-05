@@ -231,7 +231,8 @@ private theorem retained_base_box_close (B : CoverGridBox) {w d : ℕ}
       split_ifs <;> omega
     exact hClamp (lo μ) (hi μ) (x μ) (hle μ) (hx μ).1 (hx μ).2
 
-private theorem retained_base_cover_dist (x y : Blocks.Zp) :
+/-- Reducing a cover displacement to the fine torus cannot increase its distance. -/
+theorem retained_base_cover_dist (x y : Blocks.Zp) :
     dist (S.ef (Blocks.proj x)) (S.ef (Blocks.proj y)) ≤
       (Blocks.supZ x y : ℝ) * sp S.L S.k 0 := by
   rw [dist_eq_norm, norm_emb_sub S.Lpos (SequenceAverages.N0_eq S)]
@@ -321,13 +322,15 @@ theorem retained_base_cover_region {R₁ j s : ℕ} {B : CoverGridBox} {c : Bloc
       have hNonneg : 0 ≤ (R₁ : ℝ) * (S.L : ℝ)^S.mM * (S.L : ℝ)^(j - 1) * S.L := by positivity
       nlinarith only [hβ, hMul, hNonneg]
 
-private theorem retained_base_cover_plaquette (U : Cfg) (μ ν : Fin 4) (x : CoverSite) :
+/-- Pulling a torus configuration back to the covering lattice preserves its plaquettes. -/
+theorem retained_base_cover_plaquette (U : Cfg) (μ ν : Fin 4) (x : CoverSite) :
     coverPlaquette (fun d z => U d (reduceCover (SequenceAverages.N0 S) z)) μ ν x =
       plaq U μ ν (reduceCover (SequenceAverages.N0 S) x) := by
   simp only [coverPlaquette, plaq_eq, zero_add, coverStencil_zero, coverStencil_unit,
     reduceCover_step]
 
-private theorem retained_base_cover_current {G : GaugeGroup N} (hG : G.LieInput)
+/-- Pulling a torus configuration back to the covering lattice preserves its current. -/
+theorem retained_base_cover_current {G : GaugeGroup N} (hG : G.LieInput)
     (U : Cfg) (μ : Fin 4) (x : CoverSite) :
     coverCurrent hG (a0 S) (fun d z => U d (reduceCover (SequenceAverages.N0 S) z)) μ x =
       current (a0 S : ℂ) hG U μ (reduceCover (SequenceAverages.N0 S) x) := by
@@ -357,7 +360,8 @@ private theorem retained_base_cover_plaquette_mem {P : Set CoverSite} {D : Set F
     by simpa only [reduceCover_step] using hP _ hxν,
     by simpa only [reduceCover_step] using hP _ hxμν⟩
 
-private theorem retained_base_cover_field_bounds {G : GaugeGroup N} (hG : G.LieInput)
+/-- The retained scaled plaquette and current bounds on a covering region. -/
+theorem retained_base_cover_field_bounds {G : GaugeGroup N} (hG : G.LieInput)
     {Z : Set Fine} {P : Set CoverSite} {U : Cfg} {α : ℝ} (hα : 0 ≤ α)
     (hField : RetainedBaseFieldBounds (S := S) hG Z U α)
     {j : ℕ} (hj : j ≤ S.k)
@@ -485,9 +489,10 @@ private theorem retained_base_cover_log_bounds (P : Set CoverSite) (j : ℕ) (K 
         (q * a0 S)^3 * ((a0 S)⁻¹ ^ 2 * ‖Blocks.DomSeq.DsDA A μ x‖) by
       field_simp [ha.ne']).le.trans hs
 
-private theorem retained_base_near_sites {m R₁ : ℕ} (ΩD : Set Torus) (Z : Set Fine)
+/-- The neighbourhood contains each fine stencil within two steps of an operator site. -/
+theorem retained_base_near_sites_two {m R₁ : ℕ} (ΩD : Set Torus) (Z : Set Fine)
     (hZ : RetainedBaseNeighbourhood S m R₁ ΩD Z) :
-    ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), ∀ z, Blocks.dinf z x ≤ 1 → z ∈ Z := by
+    ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), ∀ z, Blocks.dinf z x ≤ 2 → z ∈ Z := by
   intro x hx z hz
   obtain ⟨y, hy, hxy⟩ := hx
   let j := S.toDomSeq.sc y
@@ -495,10 +500,10 @@ private theorem retained_base_near_sites {m R₁ : ℕ} (ΩD : Set Torus) (Z : S
   apply hZ j (S.toDomSeq.sc_le y) (S.ef y) (S.toDomSeq.mem_sc y)
     (S.toDomSeq.not_mem_sc_succ y)
     ⟨S.ef y, hy', by rw [dist_self]; exact mul_nonneg (by norm_num) (Lattices.sp_pos S.Lpos _).le⟩
-  have hzy : Blocks.dinf z y ≤ 2 := (Blocks.dinf_triangle z x y).trans (Nat.add_le_add hz hxy)
-  have hzR : (Blocks.dinf z y : ℝ) ≤ 2 := by exact_mod_cast hzy
+  have hzy : Blocks.dinf z y ≤ 3 := (Blocks.dinf_triangle z x y).trans (Nat.add_le_add hz hxy)
+  have hzR : (Blocks.dinf z y : ℝ) ≤ 3 := by exact_mod_cast hzy
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have hRadius : (2 : ℝ) ≤ (20 + 5 * (R₁ : ℝ)) * (S.L : ℝ)^m * (S.L : ℝ)^j := calc
+  have hRadius : (3 : ℝ) ≤ (20 + 5 * (R₁ : ℝ)) * (S.L : ℝ)^m * (S.L : ℝ)^j := calc
     _ ≤ 20 + 5 * (R₁ : ℝ) := by linarith [Nat.cast_nonneg (α := ℝ) R₁]
     _ ≤ (20 + 5 * (R₁ : ℝ)) * (S.L : ℝ)^m :=
       le_mul_of_one_le_right (by positivity) (one_le_pow₀ hL)
@@ -508,6 +513,11 @@ private theorem retained_base_near_sites {m R₁ : ℕ} (ΩD : Set Torus) (Z : S
   rw [← mul_assoc]
   simpa only [mul_comm] using
     mul_le_mul_of_nonneg_right (hzR.trans hRadius) (eta_pos (k := S.k) S.Lpos).le
+
+private theorem retained_base_near_sites {m R₁ : ℕ} (ΩD : Set Torus) (Z : Set Fine)
+    (hZ : RetainedBaseNeighbourhood S m R₁ ΩD Z) :
+    ∀ x ∈ nearD S (S.ef ⁻¹' ΩD), ∀ z, Blocks.dinf z x ≤ 1 → z ∈ Z :=
+  fun x hx z hz => retained_base_near_sites_two ΩD Z hZ x hx z (hz.trans (by decide))
 
 private theorem retained_base_extension_mem {G : GaugeGroup N} (Z : Set Fine) (U : Cfg)
     (hU : ∀ μ x, x ∈ Z → x + unit _ μ ∈ Z → U μ x ∈ G.carrier) :
@@ -563,7 +573,7 @@ theorem retained_base_complex_regular {G : GaugeGroup N} {m R₁ : ℕ} (ΩD : S
     exact (mul_le_mul_of_nonneg_right hScale₂ (norm_nonneg _)).trans
       ((le_add_of_nonneg_left hNonneg).trans hB)
 
-private theorem retained_base_grid_dirichlet {m : ℕ} (hm : m ≤ S.mM)
+theorem retained_base_grid_dirichlet {m : ℕ} (hm : m ≤ S.mM)
     (hCells : RetainedBaseCells S m) (ΩD : Set Torus)
     (hGrid : ∃ C : Set Torus, C ⊆ Lat (ellT S.L S.mT) (sM S 0) ∧
       ΩD = ⋃ c ∈ C, cell (sM S 0) c) :

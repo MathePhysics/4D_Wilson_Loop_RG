@@ -70,13 +70,13 @@ private theorem currentRowRestriction_value_bound
 
 /-- A change of the perturbation on the row's own links produces a change
 of the physical average bounded by the same row kernel. -/
-theorem complexCurrent_moved_average_difference (hGc : IsClosed G.mats)
+theorem complexCurrent_moved_average_difference_of_row_plaquettes (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
     ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ (c : LBond S) (A A' F : Form1 N (SequenceAverages.N0 S)) {d : ℝ}, 0 ≤ d → d ≤ 2 * r →
         (∀ e ∈ layerAverageSupport S c, c.ac * ‖A e.2 e.1‖ ≤ r) →
         (∀ e ∈ layerAverageSupport S c, c.ac * ‖(A' - A) e.2 e.1‖ ≤ d) →
@@ -85,8 +85,8 @@ theorem complexCurrent_moved_average_difference (hGc : IsClosed G.mats)
         ‖QX A' F c - QX A F c‖ ≤ C * d * (((S.L : ℝ)^c.scale)^4)⁻¹ *
           ∑ e ∈ layerAverageSupport S c, ‖F e.2 e.1‖ := by
   classical
-  obtain ⟨rr, _, hrr, _, hRows⟩ := complexCurrent_moved_average_bounds hGc L hL
-  obtain ⟨ra, hra, hAnalytic⟩ := complexCurrent_moved_average_analytic hGc L hL
+  obtain ⟨rr, _, hrr, _, hRows⟩ := complexCurrent_moved_average_bounds_of_row_plaquettes hGc L hL
+  obtain ⟨ra, hra, hAnalytic⟩ := complexCurrent_moved_average_analytic_of_row_plaquettes hGc L hL
   let q := min rr ra
   let r := q / 8
   let C := 12 / q
@@ -154,6 +154,24 @@ theorem complexCurrent_moved_average_difference (hGc : IsClosed G.mats)
     field_simp [hq.ne', hd.ne']
     <;> ring)
 
+theorem complexCurrent_moved_average_difference (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r C : ℝ, 0 < r ∧ 0 ≤ C ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (c : LBond S) (A A' F : Form1 N (SequenceAverages.N0 S)) {d : ℝ}, 0 ≤ d → d ≤ 2 * r →
+        (∀ e ∈ layerAverageSupport S c, c.ac * ‖A e.2 e.1‖ ≤ r) →
+        (∀ e ∈ layerAverageSupport S c, c.ac * ‖(A' - A) e.2 e.1‖ ≤ d) →
+        let QX (X : Form1 N (SequenceAverages.N0 S)) :=
+          Qseq S (fun _ => True) logUnit (AverageHolo.moveC U (aC S • X))
+        ‖QX A' F c - QX A F c‖ ≤ C * d * (((S.L : ℝ)^c.scale)^4)⁻¹ *
+          ∑ e ∈ layerAverageSupport S c, ‖F e.2 e.1‖ := by
+  obtain ⟨r,C,hr,hC,h⟩ := complexCurrent_moved_average_difference_of_row_plaquettes hGc L hL
+  refine ⟨r,C,hr,hC,?_⟩
+  intro S hSL hRM U hU εp hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

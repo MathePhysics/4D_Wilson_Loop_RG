@@ -23,8 +23,41 @@ def aprioriSourceCoefficients (S : SeqDom) (N : ℕ) (C_Q C_R : ℝ) : ℝ × �
   (3 + 16 * N * C_Q * (480 * S.L),
     4 * (512 * N) + 252 * ((N : ℝ) * Real.sqrt N) + 16 * N * C_Q * C_R)
 
-set_option maxHeartbeats 1800000 in
--- Bound the source without requiring the form to be supported.
+omit [NeZero N] in
+/-- The nonlinear part of the order-three source stays within the
+original quadratic threshold for the a priori argument. -/
+theorem apriori_source_balance {α₀ α₁ α₂ C_Q C_R d : ℝ}
+    (hα₀ : 0 ≤ α₀) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) (hSmall₂ : α₂ ≤ 1)
+    (hC_Q : 0 ≤ C_Q) (hC_R : 0 ≤ C_R)
+    (hQuadratic : (aprioriSourceCoefficients S N C_Q C_R).2 * (α₀ + α₂) * α₂ ≤ α₀ + α₁) :
+    (S.L : ℝ)^3 * (2 * α₀ + 512 * N * (3 * α₂ * d + 3 * α₂ * α₀ + α₂^3) +
+        252 * ((N : ℝ) * Real.sqrt N) * α₀ * α₂ + 16 * N * C_Q * (480 * S.L * α₁ + C_R * α₂^2)) ≤
+      (S.L : ℝ)^3 * (aprioriSourceCoefficients S N C_Q C_R).1 * (α₀ + α₁) +
+        ((S.L : ℝ)^3 * (512 * N) * (3 * α₂)) * d := by
+  let L := (S.L : ℝ)
+  let C₈ := (512 : ℝ) * N
+  let CΔ := 252 * ((N : ℝ) * Real.sqrt N)
+  let Kq := 16 * (N : ℝ) * C_Q
+  have hL : 0 ≤ L := Nat.cast_nonneg _
+  have hKq : 0 ≤ Kq := by dsimp only [Kq]; positivity
+  have h₈ : 0 ≤ C₈ := by dsimp only [C₈]; positivity
+  have hΔ : 0 ≤ CΔ := by dsimp only [CΔ]; positivity
+  have hRest :
+      3 * C₈ * α₀ * α₂ + C₈ * α₂^3 + CΔ * α₀ * α₂ + Kq * (C_R * α₂^2) ≤ α₀ + α₁ := by
+    have hCube : α₂^3 ≤ α₂^2 := by
+      simpa only [← pow_succ,mul_one] using mul_le_mul_of_nonneg_left hSmall₂ (sq_nonneg α₂)
+    have hE : (4 * C₈ + CΔ + Kq * C_R) * (α₀ + α₂) * α₂ ≤ α₀ + α₁ := hQuadratic
+    have hc₁ := mul_le_mul_of_nonneg_left hCube h₈
+    have hc₂ := mul_nonneg (add_nonneg h₈ (mul_nonneg hKq hC_R)) (mul_nonneg hα₀ hα₂)
+    have hc₃ := mul_nonneg (add_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) h₈) hΔ) (sq_nonneg α₂)
+    linarith only [hE,hc₁,hc₂,hc₃]
+  have hst := mul_le_mul_of_nonneg_left hRest (pow_nonneg hL 3)
+  have hExtras : 0 ≤ L^3 * (2 * α₁ + Kq * (480 * L) * α₀) := by positivity
+  dsimp only [aprioriSourceCoefficients,Prod.fst]
+  change L^3 * (2 * α₀ + C₈ * (3 * α₂ * d + 3 * α₂ * α₀ + α₂^3) +
+      CΔ * α₀ * α₂ + Kq * (480 * L * α₁ + C_R * α₂^2)) ≤ _
+  nlinarith only [hst,hExtras]
+
 /-- The first-order source, with its quadratic part controlled by the input size. -/
 theorem gauge_apriori_source_of_remainder_bound {G : GaugeGroup N} (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
@@ -51,11 +84,6 @@ theorem gauge_apriori_source_of_remainder_bound {G : GaugeGroup N} (hG : G.LieIn
   classical
   let w : Bp S → ℝ := fun _ => 1
   let d := landauFieldNorm U₀ w A
-  let L := (S.L : ℝ)
-  let C₈ := (512 : ℝ) * N
-  let CΔ := 252 * ((N : ℝ) * Real.sqrt N)
-  let Kq := 16 * (N : ℝ) * C_Q
-  let M := L ^ 3 * (aprioriSourceCoefficients S N C_Q C_R).1 * (α₀ + α₁)
   have hd := landauFieldNorm_nonneg U₀ w (fun _ => zero_le_one) A
   have hDiff (j : ℕ) (hj : j ≤ S.k) (κ μ : Fin 4)
       (x : Site (SequenceAverages.N0 S)) (hx : S.ef x ∈ S.Ω j) :
@@ -64,34 +92,15 @@ theorem gauge_apriori_source_of_remainder_bound {G : GaugeGroup N} (hG : G.LieIn
     have hSample := (gauge_field_norm_pointwise U₀ A (le_refl d) μ x).2 κ
     exact (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Lattices.sp_pos S.Lpos _).le hSpacing 2)
       (norm_nonneg _)).trans hSample
-  have hL : 0 ≤ L := Nat.cast_nonneg _
-  have hKq : 0 ≤ Kq := by dsimp only [Kq]; positivity [hLocal.nonneg]
-  have h₈ : 0 ≤ C₈ := by dsimp only [C₈]; positivity
-  have hΔ : 0 ≤ CΔ := by dsimp only [CΔ]; positivity
-  have hRest :
-      3 * C₈ * α₀ * α₂ + C₈ * α₂ ^ 3 + CΔ * α₀ * α₂ + Kq * (C_R * α₂ ^ 2) ≤ α₀ + α₁ := by
-    have hCube : α₂ ^ 3 ≤ α₂ ^ 2 := by
-      simpa only [← pow_succ, mul_one] using
-        mul_le_mul_of_nonneg_left (hSmall₂.trans (min_le_left _ _))
-          (sq_nonneg α₂)
-    have hE : (4 * C₈ + CΔ + Kq * C_R) * (α₀ + α₂) * α₂ ≤ α₀ + α₁ := hQuadratic
-    have hc₁ := mul_le_mul_of_nonneg_left hCube h₈
-    have hc₂ := mul_nonneg (add_nonneg h₈ (mul_nonneg hKq hC_R)) (mul_nonneg hα₀ hα₂)
-    have hc₃ := mul_nonneg (add_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 3) h₈) hΔ)
-      (sq_nonneg α₂)
-    nlinarith only [hE, hc₁, hc₂, hc₃]
-  change _ ≤ M + (L ^ 3 * C₈ * (3 * α₂)) * d
   apply landauValueNorm_le
   intro μ x
-  simp only [landauSiteWeight, w, one_mul, neg_neg, Real.rpow_ofNat]
+  simp only [landauSiteWeight, one_mul, neg_neg, Real.rpow_ofNat]
   refine (gauge_apriori_source_at hG hGc hconn hRM ΩD U₀ A hA hα₀ hα₂ hd
     (by positivity : 0 ≤ (480 : ℝ) * S.L * α₁) (by positivity : 0 ≤ C_R * α₂ ^ 2)
     hSmall₀ (hSmall₂.trans (min_le_right _ _)) hU₀ hMoved hGauge hVal hDiff hLocal
     hAverage hRemainder μ x).trans ?_
-  have hst := mul_le_mul_of_nonneg_left hRest (pow_nonneg hL 3)
-  have hExtras : 0 ≤ L ^ 3 * (2 * α₁ + Kq * (480 * L) * α₀) := by positivity
-  dsimp only [M, L, C₈, CΔ, Kq, aprioriSourceCoefficients, Prod.fst] at hst hExtras ⊢
-  nlinarith only [hst, hExtras]
+  exact apriori_source_balance hα₀ hα₁ hα₂ (hSmall₂.trans (min_le_left _ _))
+    hLocal.nonneg hC_R hQuadratic
 
 /-- Apply the supported inverse to the first-order source. -/
 theorem gauge_apriori_first_order_of_remainder_bound {G : GaugeGroup N} (hG : G.LieInput)

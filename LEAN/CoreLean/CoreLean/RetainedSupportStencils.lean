@@ -79,7 +79,7 @@ private theorem support_neighbor_sub_dist (κ : Fin 4) (x : Fine) :
   rw [dist_comm]
   exact h
 
-private theorem supportCurrentLinks_dist (i : Fin 4) (x : Fine) {b : Link}
+theorem supportCurrentLinks_dist (i : Fin 4) (x : Fine) {b : Link}
     (hb : b ∈ supportCurrentLinks S i x) :
     dist (S.ef b.2) (S.ef x) ≤ 3 * a0 S ∧
       dist (S.ef (b.2 + unit _ b.1)) (S.ef x) ≤ 3 * a0 S := by

@@ -27,7 +27,7 @@ private theorem complexCurrent_inverse_eq (S : SeqDom) (U : Cfg[S]) (A : Form[S]
     ⟨M, T, LinearMap.ext hRight, LinearMap.ext hLeft⟩
   exact Ring.inverse_unit e
 
-private theorem complexCurrent_lipschitz_smallness {r B E : ℝ}
+theorem complexCurrent_lipschitz_smallness {r B E : ℝ}
     (hr : 0 ≤ r) (hB : 0 ≤ B) (hE : 0 ≤ E)
     (hrB : r ≤ 1 / (4096 * (B + 1))) (hrE : r ≤ 1 / (512 * (E + 1))) :
     B * r ≤ 1 / 4096 ∧ E * r ≤ 1 / 512 := by

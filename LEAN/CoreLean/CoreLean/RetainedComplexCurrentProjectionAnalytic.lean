@@ -107,13 +107,13 @@ private theorem retainedComplexTestInverse_lie (hG : G.LieInput)
 
 /-- The first clause of the current-near-a-gauge-field lemma, with the
 weighted inverse estimate for its actual transported test map. -/
-theorem retained_complex_current_analytic_inverse (hG : G.LieInput) (hGc : IsClosed G.mats)
+theorem retained_complex_current_analytic_inverse_of_row_plaquettes (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 3 ≤ L) :
     ∃ r θ C : ℝ, 0 < r ∧ 0 < θ ∧ 0 ≤ C ∧ r ≤ blockFormPlaquetteThresholdFor hG hGc L hL ∧
     ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
     ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
-      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ComplexCurrentRowPlaquettes S U εp →
       ∀ (A : lieCForms S hG), landauFieldNorm U (fun _ => 1) A.val ≤ r →
       let V := AverageHolo.moveC U (aC S • A.val)
       let Q := Qseq S (fun _ => True) logUnit V
@@ -127,9 +127,9 @@ theorem retained_complex_current_analytic_inverse (hG : G.LieInput) (hGc : IsClo
       AnalyticAt ℂ Jhat A ∧
       ((∀ δ : Form1 N (SequenceAverages.N0 S), (∀ i x, δ i x ∈ G.lieC) → Q δ = 0 →
         pairForm1 (aC S) δ (current (aC S) hG V) = 0) → Jhat A = current (aC S) hG V) := by
-  obtain ⟨ri, θ, C, hri, hθ, hC, hi⟩ := complexCurrent_weighted_test_inverse hG hGc L hL
-  obtain ⟨ra, hra, ha⟩ := complexCurrent_moved_average_analytic hGc L hL
-  obtain ⟨rl, hrl, hl⟩ := complexCurrent_moved_average_mem_lieC hG hGc L hL
+  obtain ⟨ri, θ, C, hri, hθ, hC, hi⟩ := complexCurrent_weighted_test_inverse_of_row_plaquettes hG hGc L hL
+  obtain ⟨ra, hra, ha⟩ := complexCurrent_moved_average_analytic_of_row_plaquettes hGc L hL
+  obtain ⟨rl, hrl, hl⟩ := complexCurrent_moved_average_mem_lieC_of_row_plaquettes hG hGc L hL
   let d := blockFormPlaquetteThresholdFor hG hGc L hL
   let r := min (min ri (min ra rl)) d
   have hr : 0 < r := lt_min (lt_min hri (lt_min hra hrl)) (blockFormPlaquetteThresholdFor_pos hG hGc L hL)
@@ -170,6 +170,30 @@ theorem retained_complex_current_analytic_inverse (hG : G.LieInput) (hGc : IsClo
       (complexCurrent_moved_mem S hG U hU A.val hA_lie) hQlie hTlie
       (fun ξ _ => by change M (T A ξ) = ξ; rw [hTe, hRight]) hCrit
 
+theorem retained_complex_current_analytic_inverse (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 3 ≤ L) :
+    ∃ r θ C : ℝ, 0 < r ∧ 0 < θ ∧ 0 ≤ C ∧ r ≤ blockFormPlaquetteThresholdFor hG hGc L hL ∧
+    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (U : Config N (SequenceAverages.N0 S)), LatticeKappa.IsGField G U →
+    ∀ {εp : ℝ}, 0 ≤ εp → εp ≤ r →
+      (∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (εp * (a0 S / sp S.L S.k j)^2)) →
+      ∀ (A : lieCForms S hG), landauFieldNorm U (fun _ => 1) A.val ≤ r →
+      let V := AverageHolo.moveC U (aC S • A.val)
+      let Q := Qseq S (fun _ => True) logUnit V
+      let M := Q.comp (complexCurrentTestField S U)
+      let T (X : lieCForms S hG) := retainedComplexTestInverse S U X.val
+      let Jhat (X : lieCForms S hG) := retainedComplexCurrent S hG U (T X) X.val
+      (∀ ν : LBond S → Mat, (∀ c, ν c ∈ G.lieC) →
+        (∀ c, M ν c ∈ G.lieC) ∧ (∀ c, T A ν c ∈ G.lieC) ∧ M (T A ν) = ν ∧ T A (M ν) = ν) ∧
+      (∀ w : Bp S → ℝ, landauWeightOfRate θ w → ∀ ξ,
+        complexCurrentWeightedDataNorm S w (T A ξ) ≤ C * complexCurrentWeightedDataNorm S w ξ) ∧
+      AnalyticAt ℂ Jhat A ∧
+      ((∀ δ : Form1 N (SequenceAverages.N0 S), (∀ i x, δ i x ∈ G.lieC) → Q δ = 0 →
+        pairForm1 (aC S) δ (current (aC S) hG V) = 0) → Jhat A = current (aC S) hG V) := by
+  obtain ⟨r,θ,C,hr,hθ,hC,hBlock,h⟩ := retained_complex_current_analytic_inverse_of_row_plaquettes hG hGc L hL
+  refine ⟨r,θ,C,hr,hθ,hC,hBlock,?_⟩
+  intro S hSL hRM U hU ε hε hεr hP
+  exact h S hSL hRM U hU hε hεr (complexCurrent_row_plaquettes_of_global S U hRM hP)
 end
 
 end CoreLean.RetainedVariational

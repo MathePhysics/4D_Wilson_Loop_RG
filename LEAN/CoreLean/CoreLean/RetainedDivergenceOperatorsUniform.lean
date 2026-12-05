@@ -375,26 +375,50 @@ private theorem uniform_divergence_constants_eq {T : SeqDom} (hL : S.L = T.L)
   exact ⟨hC1, hCSchur, hBg, hCv, hm, hn, hCg, hBd⟩
 
 omit [NeZero N] in
-private theorem uniform_divergence_rate_cast {L L' : ℕ} (h : L = L')
+theorem uniform_divergence_rate_cast {L L' : ℕ} (h : L = L')
     (P : RetainedPropagatorCorollaryParameters L') :
     let P' : RetainedPropagatorCorollaryParameters L := h.symm ▸ P
     P'.rate = P.rate ∧ P'.coefficient N = P.coefficient N := by
   subst L
   exact ⟨rfl, rfl⟩
 
-set_option maxRecDepth 4096 in
-/-- The uniform divergence-form proposition from the current-independent
-physical chart and its canonical vertex estimate. -/
-theorem retained_divergence_operators_of_uniform_chart (hG : G.LieInput)
+/-- Common numerical choices with the background chart available at each entry. -/
+def RetainedDivergenceOperatorsWithChart {G : GaugeGroup N} (hG : G.LieInput)
+    (L : ℕ) (cAvg c₆ cS a : ℝ) : Prop :=
+  ∃ (P : RetainedPropagatorCorollaryParameters L) (cPair θ ϱ CQ κ γb CT CP CR : ℝ),
+    0 < cPair ∧ 0 < θ ∧ 0 < P.rate ∧ θ ≤ P.rate / 16 ∧ 3 ≤ CQ ∧
+    1 ≤ κ ∧ 0 < γb ∧ 0 ≤ CT ∧ 0 ≤ P.coefficient N ∧
+    ∀ β : ℝ, 0 < β → β < 1 →
+    ∃ cDiv Bd : ℝ, 0 < cDiv ∧ cDiv ≤ cPair ∧ 1 ≤ Bd ∧
+    ∀ (T : SeqDom) (hL : T.L = L),
+    ∀ (ΩD : Set (Tor (ellT T.L T.mT))) (U : Config N (SequenceAverages.N0 T))
+      (X : Form1 N (SequenceAverages.N0 T)) (K : Form2 N (SequenceAverages.N0 T))
+      (ψ : Form0 N (SequenceAverages.N0 T)) (p : Form1 N (SequenceAverages.N0 T))
+      (α₀ α₁ εp γ : ℝ),
+      let P' : RetainedPropagatorCorollaryParameters T.L := hL.symm ▸ P
+      let V := AverageHolo.moveC U (truncD T (T.ef ⁻¹' ΩD) X)
+      0 ≤ γ → γ ≤ cDiv →
+      RetainedPairBackgroundSetting (S := T) G ΩD U X P' cPair cAvg c₆ cS θ ϱ α₀ α₁ εp →
+      (10 * T.L ^ T.mM < T.L ^ T.mT ∨
+        (P'.size.m_sf ≤ T.mM ∧ ∃ u : Site (SequenceAverages.N0 T) → Matˣ,
+          (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u)) →
+      RetainedPairDivergenceWitness (S := T) G V (landauDivergenceCurrent (S := T) V K ψ p)
+        β γ K ψ p →
+      RetainedDivergenceOperatorChartAt hG P ΩD U X α₀ α₁ a θ CQ κ γb CT CP CR ∧
+      RetainedDivergenceOperatorsAt (S := T) hG ΩD U X K ψ p P'.rate
+        (retainedGlobalBoundConstant T P'.rate (P'.coefficient N)) θ Bd κ γb CT α₁ β γ CQ
+
+/-- The uniform divergence operators and their current-independent physical chart. -/
+theorem retained_divergence_operators_with_chart (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     (T : SeqDom) {cAvg c₆ cS a : ℝ}
     (hSmallGauge : cS ≤ retainedVectorSchauderGaugeCutoff N)
     (hChart : RetainedDivergenceOperatorUniformChart hG T.L cAvg c₆ cS a)
     (hDiv : RetainedLandauDivergenceCanonicalAt hG T.L a) :
-    RetainedDivergenceOperatorsTheorem hG T.L cAvg c₆ cS := by
+    RetainedDivergenceOperatorsWithChart hG T.L cAvg c₆ cS a := by
   obtain ⟨P, cPair, θ, ϱ, CQ, κ, γb, CT₀, CP, CT, hcPair, hθ, hr, hθr, hCQ,
     hκ, hγb, hγb₁, hCT₀, hCP, hCT, hB₀, hBCoeff, hSetup⟩ := hChart
-  refine ⟨P, cPair, θ, ϱ, CQ, κ, γb, CT₀, hcPair, hθ, hr, hθr, hCQ, hκ, hγb, hCT₀, ?_⟩
+  refine ⟨P, cPair, θ, ϱ, CQ, κ, γb, CT₀, CP, CT, hcPair, hθ, hr, hθr, hCQ, hκ, hγb, hCT₀, hB₀, ?_⟩
   intro β hβ hβ₁
   obtain ⟨hBβ, hB'₀⟩ := hBCoeff β hβ hβ₁
   have hCQ₀ : 0 ≤ CQ := by linarith only [hCQ]
@@ -405,8 +429,7 @@ theorem retained_divergence_operators_of_uniform_chart (hG : G.LieInput)
       hB₀ hBβ hB'₀ hCQ₀ hγb hCP hCT
   obtain ⟨cDiv, q, hcDiv, hcPair', hq, hq₁, hSmall, hTiny⟩ :=
     retained_divergence_select_current_cutoff hcPair hγb hCg hC1 hCSchur hBg hCv hm hn hCP
-  have hBd : 0 < C.Bd := by
-    exact zero_lt_one.trans_le ((le_max_left _ _).trans (le_max_left _ _))
+  have hBd : 1 ≤ C.Bd := (le_max_left _ _).trans (le_max_left _ _)
   refine ⟨cDiv, C.Bd, hcDiv, hcPair', hBd, ?_⟩
   intro S hSL ΩD U X K ψ p α₀ α₁ εp γ P' V hγ hγc hBackground hWalk hWitness
   let C' : RetainedDivergenceOperatorConstants S N P.rate β (P.coefficient N)
@@ -429,10 +452,29 @@ theorem retained_divergence_operators_of_uniform_chart (hG : G.LieInput)
     hα₀ hα₁ hU hRegU hX hRegX hSmallGauge
     hFirst' hSchur' hVertex' hQuad' hQuadπ' hSmall' hWitness hGauge
   obtain ⟨hRate', hCoefficient'⟩ := uniform_divergence_rate_cast (N := N) hSL P
+  refine ⟨hData,?_⟩
   change RetainedDivergenceOperatorsAt hG ΩD U X K ψ p P'.rate
     (retainedGlobalBoundConstant S P'.rate (P'.coefficient N)) θ C.Bd κ γb CT₀ α₁ β γ CQ
   rw [hRate', hCoefficient']
   exact hBd' ▸ hResult
+
+
+/-- The divergence-operator statement with its original public type. -/
+theorem retained_divergence_operators_of_uniform_chart (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
+    (T : SeqDom) {cAvg c₆ cS a : ℝ}
+    (hSmallGauge : cS ≤ retainedVectorSchauderGaugeCutoff N)
+    (hChart : RetainedDivergenceOperatorUniformChart hG T.L cAvg c₆ cS a)
+    (hDiv : RetainedLandauDivergenceCanonicalAt hG T.L a) :
+    RetainedDivergenceOperatorsTheorem hG T.L cAvg c₆ cS := by
+  obtain ⟨P,cPair,θ,ϱ,CQ,κ,γb,CT,_,_,hcPair,hθ,hr,hθr,hCQ,hκ,hγb,hCT,_,h⟩ :=
+    retained_divergence_operators_with_chart hG hGc hconn T hSmallGauge hChart hDiv
+  refine ⟨P,cPair,θ,ϱ,CQ,κ,γb,CT,hcPair,hθ,hr,hθr,hCQ,hκ,hγb,hCT,?_⟩
+  intro β hβ hβ₁
+  obtain ⟨cDiv,Bd,hcDiv,hcPair',hBd,hOps⟩ := h β hβ hβ₁
+  refine ⟨cDiv,Bd,hcDiv,hcPair',zero_lt_one.trans_le hBd,?_⟩
+  intro S hSL ΩD U X K ψ p α₀ α₁ εp γ P' V hγ hγc hBackground hWalk hWitness
+  exact (hOps S hSL ΩD U X K ψ p α₀ α₁ εp γ hγ hγc hBackground hWalk hWitness).2
 
 end
 

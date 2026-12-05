@@ -6,7 +6,7 @@ namespace CoreLean.RetainedVariational
 
 open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators MultiscaleAverages
   BlockFormDirichlet LayerBump RetainedGauge RetainedAdmissiblePair LatticePaths LatticeKappa
-  AverageHolo PairConcrete Filter Topology
+  AverageHolo PairConcrete Filter Topology WalkLocal
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
@@ -26,6 +26,22 @@ theorem support_determining_plaquettes {W : Set Fine} (hW : SupportCollar S W)
   apply determiningBlock_chart_plaquettes_local S p hp hRMreal _ hα W
     (fun _ hx hd => support_pair_chart_cover S hW p hp hx hd)
   exact hP _ ((Nat.sub_le _ _).trans p.property.1)
+
+/-- The determining-block plaquettes of the continued representative
+read only the original support. -/
+theorem retained_support_continued_determining_plaquettes (hG : G.LieInput)
+    {W : Set Fine} (hW : SupportCollar S W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (U : Cfg) {α : ℝ} (hα : 0 ≤ α) (hBase : RetainedBaseFieldBounds hG W U α)
+    (p : BPt S) (hp : 1 ≤ p.val.1) : DeterminingBlockPlaquetteChart S p U α := by
+  have hr : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM
+  apply determiningBlock_chart_plaquettes_local S p hp hr U hα W
+    (fun _ hx hd => support_pair_chart_cover S hW p hp hx hd)
+  intro i j x _ hx
+  have hm (y : Fine) (hy : y ∈ W ∩ S.ef ⁻¹' S.Ω (p.val.1 - 1)) :
+      y ∈ W ∩ S.toDomSeq.Ω (p.val.1 - 1) :=
+    ⟨hy.1,S.mem_toDomSeq_Ω.mpr hy.2⟩
+  exact (hBase _ ((Nat.sub_le _ _).trans p.property.1)).1 i j x
+    ⟨hm _ hx.1,hm _ hx.2.1,hm _ hx.2.2.1,hm _ hx.2.2.2⟩
 
 theorem support_supported_data_eq {W : Set Fine} (hW : SupportCollar S W)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (U V : SupportedConfig S W N) :

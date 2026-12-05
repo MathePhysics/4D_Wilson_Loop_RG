@@ -101,13 +101,11 @@ private theorem expMeanLog_mem_of_log_chart (S : SeqDom) (G : GaugeGroup N)
   rw [heq]
   exact exp_mem_of_lie G hZ
 
-private theorem loop_hol_local {n : ℕ} [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n)
-    {z : Site n} {μ : Fin 4} {V V' : Config N n}
-    (hV : ∀ ν w, (Bm z h w ∨ Bp z h μ w) →
-      (Bm z h (w + unit _ ν) ∨ Bp z h μ (w + unit _ ν)) → V ν w = V' ν w)
-    (x : Pts h) (Γ Γ' : Ords (offP h x)) :
-    V.hol (lpath z μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') =
-      V'.hol (lpath z μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') := by
+/-- Every bond in an averaging loop stays in its two endpoint blocks. -/
+theorem averaging_loop_bonds {n : ℕ} [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n)
+    (z : Site n) (μ : Fin 4) (x : Pts h) (Γ Γ' : Ords (offP h x))
+    {b : Bond n} (hb : b ∈ lpath z μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') :
+    (Bm z h b.site ∨ Bp z h μ b.site) ∧ (Bm z h b.plus ∨ Bp z h μ b.plus) := by
   have hnd (Θ : Ords (offP h x)) := (ordG_perm h x Θ).nodup_iff.2 (by decide)
   have hseg : ∀ b ∈ segZ μ z ((2 * h + 1 : ℕ) : ℤ),
       (Bm z h b.site ∨ Bp z h μ b.site) ∧ (Bm z h b.plus ∨ Bp z h μ b.plus) := by
@@ -118,14 +116,22 @@ private theorem loop_hol_local {n : ℕ} [NeZero n] {h : ℕ} (hn : 4 * h + 2 �
     have hd := hγ _ (mem_rv_iff.1 hb)
     rw [Bond.rev_site, Bond.rev_plus] at hd
     exact ⟨hd.2, hd.1⟩
+  simp only [lpath, List.mem_append] at hb
+  rcases hb with ((hb | hb) | hb) | hb
+  · exact (paths_in hn μ (offP_inM h x) _ (hnd Γ)).1 b hb
+  · exact (paths_in hn μ (offP_inM h x) [] List.nodup_nil).2.2 b hb
+  · exact hrev hb (paths_in hn μ (offP_inM h x) _ (hnd Γ')).2.1
+  · exact hrev hb hseg
+
+private theorem loop_hol_local {n : ℕ} [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n)
+    {z : Site n} {μ : Fin 4} {V V' : Config N n}
+    (hV : ∀ ν w, (Bm z h w ∨ Bp z h μ w) →
+      (Bm z h (w + unit _ ν) ∨ Bp z h μ (w + unit _ ν)) → V ν w = V' ν w)
+    (x : Pts h) (Γ Γ' : Ords (offP h x)) :
+    V.hol (lpath z μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') =
+      V'.hol (lpath z μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') := by
   refine StraightExtension.hol_congr_of _ fun b hb => ?_
-  have he : (Bm z h b.site ∨ Bp z h μ b.site) ∧ (Bm z h b.plus ∨ Bp z h μ b.plus) := by
-    simp only [lpath, List.mem_append] at hb
-    rcases hb with ((hb | hb) | hb) | hb
-    · exact (paths_in hn μ (offP_inM h x) _ (hnd Γ)).1 b hb
-    · exact (paths_in hn μ (offP_inM h x) [] List.nodup_nil).2.2 b hb
-    · exact hrev hb (paths_in hn μ (offP_inM h x) _ (hnd Γ')).2.1
-    · exact hrev hb hseg
+  have he := averaging_loop_bonds hn z μ x Γ Γ' hb
   exact val_eq_of_pos hV b he.1 he.2
 
 private theorem one_step_average_mem_on_determining_block

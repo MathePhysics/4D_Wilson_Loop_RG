@@ -1,5 +1,6 @@
 import CoreLean.RetainedDivergenceOperators
 import CoreLean.RetainedPotentialFormula
+import CoreLean.RetainedLinearisingStatement
 
 /-! Fixed points for the two retained potentials at a divergence-form pair. -/
 
@@ -64,6 +65,7 @@ def RetainedDivergenceFixedPointsAt (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg
     (X : Forms) (K : Tensors) (ψ : Scalars) (p : Forms)
     (β γ B θ c₄ κ κ' a₃' a₄ C₄ C₆ : ℝ) : Prop :=
   let q₀ : Chart := (X,K,ψ,p)
+  let P := piF1 hG (S.ef ⁻¹' ΩD)
   let V (q : Chart) := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) q.1)
   let J (q : Chart) := landauDivergenceCurrent (V q) q.2.1 q.2.2.1 q.2.2.2
   let H (q : Chart) := retainedLinearisingHpi hG ΩD (V q) (J q)
@@ -75,8 +77,10 @@ def RetainedDivergenceFixedPointsAt (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg
   let ns := retainedDivergenceOperatorSourceNorm (V q₀) (fun _ => 1) β
   let nr := retainedDivergenceFixedResponse (V q₀) β
   let a₃ := retainedLinearisingRadius S.L c₄ κ κ' B
+  let C₅ := (1 + κ') * (1 + B) * (2 * κ + 18 * κ' + 72 * S.L / c₄)
   ∃ D : Chart × Forms → Rows[ΩD],
     RetainedLinearisingPairAt ΩD (V q₀) (H q₀) B θ c₄ κ κ' (fun A => D (q₀,A)) ∧
+    RetainedLinearisingAt hG ΩD U X (J q₀) a₃ θ C₅ (fun A => D (q₀,A)) ∧
     (∀ A : Lie[hG], v A.val ≤ a₃ →
       AnalyticAt ℂ D (q₀,A.val) ∧
       (∀ᶠ z in 𝓝 (q₀,A.val), D z =
@@ -94,8 +98,8 @@ def RetainedDivergenceFixedPointsAt (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg
       (∀ A : Lie[hG], n A.val ≤ a₃' →
         let z := (q₀,A)
         AnalyticAt ℂ s₀ z ∧ AnalyticAt ℂ s₁ z ∧
-        (∀ᶠ q in 𝓝 z, landauDivergenceCurrent (V q.1) (s₀ q).1 (s₀ q).2.1 (s₀ q).2.2 = N₀ q) ∧
-        (∀ᶠ q in 𝓝 z, landauDivergenceCurrent (V q.1) (s₁ q).1 (s₁ q).2.1 (s₁ q).2.2 = N₁ q) ∧
+        (∀ᶠ q in 𝓝 z, P (landauDivergenceCurrent (V q.1) (s₀ q).1 (s₀ q).2.1 (s₀ q).2.2) = P (N₀ q)) ∧
+        (∀ᶠ q in 𝓝 z, P (landauDivergenceCurrent (V q.1) (s₁ q).1 (s₁ q).2.1 (s₁ q).2.2) = P (N₁ q)) ∧
         ns (s₀ z).1 (s₀ z).2.1 (s₀ z).2.2 ≤ C₄ * n A.val ^ 2 ∧
         ns (s₁ z).1 (s₁ z).2.1 (s₁ z).2.2 ≤ C₄ * n A.val ^ 2) ∧
       (γ ≤ a₄ / C₆ →
@@ -125,31 +129,29 @@ def RetainedDivergenceFixedPointsAt (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg
             retainedLinearisingConstraint ΩD (V q₀) (g₀ z) = ν ∧
             nr (g₀ z) ≤ C₆ * (γ + nb ν) ∧ nr (g₁ z) ≤ C₆ * (γ + nb ν)))
 
-/-- The conclusions with uniform radii and constants once the physical
-divergence-operator estimates at the entry have been established. -/
-def RetainedDivergenceFixedPointsTheorem (hG : G.LieInput) (L : ℕ)
-    (β cAvg c₆ cS cPair cDiv θ ϱ Bd CQ κRef γb CT : ℝ)
-    (P : RetainedPropagatorCorollaryParameters L) : Prop :=
-  ∃ c₄ κ κ' a₃' a₄ C₄ C₆ : ℝ,
-    0 < c₄ ∧ 0 < κ ∧ 0 < κ' ∧ 0 < a₃' ∧
-    a₃' ≤ retainedLinearisingRadius L c₄ κ κ' (max 1 Bd) ∧
-    0 < a₄ ∧ a₄ ≤ a₃' / 4 ∧ 0 ≤ C₄ ∧ 1 ≤ C₆ ∧
-    ∀ (S : SeqDom) (hL : S.L = L),
-    ∀ (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
-      (X : Form1 N (SequenceAverages.N0 S)) (K : Form2 N (SequenceAverages.N0 S))
-      (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S))
-      (α₀ α₁ εp γ : ℝ),
-      let P' : RetainedPropagatorCorollaryParameters S.L := hL.symm ▸ P
-      let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)
-      0 ≤ γ → γ ≤ cDiv →
-      RetainedPairBackgroundSetting (S := S) G ΩD U X P' cPair cAvg c₆ cS θ ϱ α₀ α₁ εp →
-      RetainedPairDivergenceWitness (S := S) G V (landauDivergenceCurrent (S := S) V K ψ p)
-        β γ K ψ p →
-      RetainedDivergenceOperatorsAt (S := S) hG ΩD U X K ψ p P'.rate
-        (retainedGlobalBoundConstant S P'.rate (P'.coefficient N)) θ Bd κRef γb CT α₁ β γ CQ →
-      RetainedDivergenceFixedPointsAt (S := S) hG ΩD U X K ψ p β γ (max 1 Bd) (θ / 2)
-        c₄ κ κ' a₃' a₄ C₄ C₆
-
+/-- Uniform radii and coefficients for the physical divergence-form entry. -/
+def RetainedDivergenceFixedPointsTheorem (hG : G.LieInput) (L : ℕ) (cAvg c₆ cS : ℝ) : Prop :=
+  ∃ (P : RetainedPropagatorCorollaryParameters L) (cPair θ ϱ : ℝ),
+    0 < cPair ∧ 0 < θ ∧ 0 < P.rate ∧ θ ≤ P.rate / 16 ∧
+    ∀ β : ℝ, 0 < β → β < 1 →
+    ∃ cDiv Bd c₄ κ κ' a₃' a₄ C₄ C₆ : ℝ,
+      0 < cDiv ∧ cDiv ≤ cPair ∧ 1 ≤ Bd ∧ 0 < c₄ ∧ 0 < κ ∧ 0 < κ' ∧
+      0 < a₃' ∧ a₃' ≤ retainedLinearisingRadius L c₄ κ κ' Bd ∧
+      0 < a₄ ∧ a₄ ≤ a₃' / 4 ∧ 0 ≤ C₄ ∧ 1 ≤ C₆ ∧
+      ∀ (S : SeqDom) (hL : S.L = L)
+        (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
+        (X : Form1 N (SequenceAverages.N0 S)) (K : Form2 N (SequenceAverages.N0 S))
+        (ψ : Form0 N (SequenceAverages.N0 S)) (p : Form1 N (SequenceAverages.N0 S))
+        (α₀ α₁ εp γ : ℝ),
+        let P' : RetainedPropagatorCorollaryParameters S.L := hL.symm ▸ P
+        let V := AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) X)
+        0 ≤ γ → γ ≤ cDiv →
+        RetainedPairBackgroundSetting (S := S) G ΩD U X P' cPair cAvg c₆ cS θ ϱ α₀ α₁ εp →
+        (10 * S.L ^ S.mM < S.L ^ S.mT ∨
+          (P'.size.m_sf ≤ S.mM ∧ ∃ u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ,
+            (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u)) →
+        RetainedPairDivergenceWitness (S := S) G V (landauDivergenceCurrent (S := S) V K ψ p) β γ K ψ p →
+        RetainedDivergenceFixedPointsAt (S := S) hG ΩD U X K ψ p β γ Bd (θ / 2) c₄ κ κ' a₃' a₄ C₄ C₆
 end
 
 end CoreLean.WalkLocal

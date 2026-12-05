@@ -144,7 +144,8 @@ theorem support_scale_zero_off_active {A : Form} (hA : VanishesOnScaleZero S A)
   change A μ (crd S 0 (S.ef x)) = 0 at h
   rwa [crd_zero_emb] at h
 
-private theorem no_plaquette_at_scale_zero (c : LBond S) (hc : c.scale = 0)
+/-- The two endpoints of a fine row contain no nontrivial plaquette. -/
+theorem no_plaquette_at_scale_zero (c : LBond S) (hc : c.scale = 0)
     (μ ν : Fin 4) (x : Fine) (hμν : μ ≠ ν) :
     ¬PlaqIn (Xc S c.scale (initialFine S c) c.val.2.2 : Set Fine) μ ν x := by
   intro h

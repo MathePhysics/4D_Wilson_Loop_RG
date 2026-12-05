@@ -135,16 +135,18 @@ theorem parentRegionSite_distance (S : SeqDom) {j : ℕ} (hj : j < S.k)
     (by funext ν; simp [baseOf]) x hx
 
 
-set_option maxHeartbeats 1100000 in
--- Apply the regional regular-averaging estimate on the two child blocks of the parent bond.
-private theorem retained_parent_region_regular_at_scale [NeZero N] {G : GaugeGroup N}
+/-- Apply the regional regular-averaging estimate on the two child blocks
+using only the fine plaquettes of the parent averaging region. -/
+theorem retained_parent_region_regular_at_scale_of_local_plaquettes [NeZero N] {G : GaugeGroup N}
     (S : SeqDom) (hG : G.LieInput) (U : Cfg[S]) {ε α₀ : ℝ}
     (hRegional : RegionalAveragesAt G (hS S) ε)
-    (hU : RegularField S hG U α₀)
+    (hU : LatticeKappa.IsGField G U)
     (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
     {j : ℕ} (hj : j < S.k) (y : Level[S,j + 1]) (μ : Fin 4)
-    {d : ℕ} (hjd : j ≤ d) (hd : d ≤ S.k)
-    (hReg : ∀ x, Rg (hS S) (j + 1) μ 0 x → S.ef (parentRegionSite S j y x) ∈ S.Ω d) :
+    {d : ℕ} (hjd : j ≤ d) (Z : Set (Site (SequenceAverages.N0 S)))
+    (hReg : ∀ x, Rg (hS S) (j + 1) μ 0 x → parentRegionSite S j y x ∈ Z)
+    (hPlaquettes : ∀ ν κ x, ν ≠ κ → PlaqIn Z ν κ x →
+      hs ((plaq U ν κ x : Mat) - 1) ≤ α₀ * (a0 S / sp S.L S.k d) ^ 2) :
     let z := up (hS S) S.mT S.k j y
     let B := twoBlocks z (hS S) μ
     averaged S U (j + 1) μ y ∈ G.carrier ∧
@@ -198,7 +200,7 @@ private theorem retained_parent_region_regular_at_scale [NeZero N] {G : GaugeGro
       _ = αj * K ^ j := by rw [hCancel, mul_one]
       _ = α₀ * K ^ d := by dsimp only [αj]; rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hjd]
   have hRoom (x : Fin 4 → ℤ) (hx : Rg h (j + 1) μ 0 x) :
-      S.ef (img h (base 0) 0 x) ∈ S.Ω d := hReg x hx
+      img h (base 0) 0 x ∈ Z := hReg x hx
   have hShift0 (x : Fin 4 → ℤ) (ν : Fin 4) : img h (base 0) 0 (x + Pi.single ν 1) =
       img h (base 0) 0 x + unit _ ν := by
     simpa only [pow_zero, one_smul] using (img_unit (base 0) (AxialRegular.lat_zero' x) ν).symm
@@ -211,17 +213,16 @@ private theorem retained_parent_region_regular_at_scale [NeZero N] {G : GaugeGro
     · subst κ; rw [plaq_self, Units.val_one, sub_self, hs_zero']
       positivity
     · rw [hScale]
-      have h := (hU.2 d hd).1 ν κ (img h (base 0) 0 x) hνκ
-      apply h
+      apply hPlaquettes ν κ (img h (base 0) 0 x) hνκ
       refine ⟨hRoom x r₀, ?_, ?_, ?_⟩
       · rw [← hShift0 x ν]; exact hRoom _ r₁
       · rw [← hShift0 x κ]; exact hRoom _ r₂
       · rw [← hShift0 x ν, ← hShift0 (x + Pi.single ν 1) κ]; exact hRoom _ r₃
   obtain ⟨hReal, hPlaq⟩ := hRegional S.mT S.k (j + 1) μ (Nat.succ_le_of_lt hj) hSize
-    c U α hU.1 (by positivity) hαc hBase j (Nat.le_succ _)
+    c U α hU (by positivity) hαc hBase j (Nat.le_succ _)
   have hParentG : averaged S U (j + 1) μ y ∈ G.carrier := by
     obtain ⟨hParentReal, _⟩ := hRegional S.mT S.k (j + 1) μ (Nat.succ_le_of_lt hj) hSize
-      c U α hU.1 (by positivity) hαc hBase (j + 1) le_rfl
+      c U α hU (by positivity) hαc hBase (j + 1) le_rfl
     have hPow : 0 ≤ Lz h ^ (j + 1) := pow_nonneg (Lz_pos h).le _
     have hZero : Rg h (j + 1) μ (j + 1) (0 : Fin 4 → ℤ) := by
       intro ν
@@ -319,6 +320,91 @@ private theorem retained_parent_region_regular_at_scale [NeZero N] {G : GaugeGro
       rw [hImg, he] at HP
       simpa only [αj, hK, ← mul_assoc, averaged] using HP
 
+/-- The parent averaging estimate on a whole layer. -/
+theorem retained_parent_region_regular_at_scale [NeZero N] {G : GaugeGroup N}
+    (S : SeqDom) (hG : G.LieInput) (U : Cfg[S]) {ε α₀ : ℝ}
+    (hRegional : RegionalAveragesAt G (hS S) ε)
+    (hU : RegularField S hG U α₀)
+    (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
+    {j : ℕ} (hj : j < S.k) (y : Level[S,j + 1]) (μ : Fin 4)
+    {d : ℕ} (hjd : j ≤ d) (hd : d ≤ S.k)
+    (hReg : ∀ x, Rg (hS S) (j + 1) μ 0 x → S.ef (parentRegionSite S j y x) ∈ S.Ω d) :
+    let z := up (hS S) S.mT S.k j y
+    let B := twoBlocks z (hS S) μ
+    averaged S U (j + 1) μ y ∈ G.carrier ∧
+    LocalGaugeField G B (averaged S U j) ∧
+      BlockHolonomies.PlaqBoundHS (averaged S U j) B
+        (2 * α₀ * (((S.L : ℝ) ^ 2)⁻¹) ^ (d - j)) :=
+  retained_parent_region_regular_at_scale_of_local_plaquettes S hG U hRegional hU.1 hα₀ hαε
+    hj y μ hjd (S.ef ⁻¹' S.Ω d) hReg (hU.2 d hd).1
+
+/-- The averaged configurations and plaquettes used by the interior
+parent chain, with an anchor in one of its positive domains. -/
+structure ParentAveragingChart (S : SeqDom) (G : GaugeGroup N) (U : Cfg[S]) (α₀ : ℝ) : Prop where
+  gauge : LatticeKappa.IsGField G U
+  regular : ∀ {j e : ℕ}, j + 1 ≤ e → e ≤ S.k → ∀ (y : Level[S,j + 1]) (μ : Fin 4)
+    (v : Tor (ellT S.L S.mT)), v ∈ S.Ω e →
+    dist (levelPoint S (j + 1) y) v ≤ 3 / 2 * sp S.L S.k e →
+    let z := up (hS S) S.mT S.k j y
+    let B := twoBlocks z (hS S) μ
+    averaged S U (j + 1) μ y ∈ G.carrier ∧
+      LocalGaugeField G B (averaged S U j) ∧
+      BlockHolonomies.PlaqBoundHS (averaged S U j) B (2 * α₀ * (((S.L : ℝ)^2)⁻¹)^(e - 1 - j))
+
+/-- Whole-torus regularity supplies the same parent observations. -/
+theorem ParentAveragingChart.ofRegular [NeZero N] {G : GaugeGroup N} (S : SeqDom) (hG : G.LieInput)
+    (U : Cfg[S]) {ε α₀ : ℝ} (hRegional : RegionalAveragesAt G (hS S) ε)
+    (hU : RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ)^2*α₀ ≤ ε)
+    (hRM : 4 * S.L ≤ S.R * S.L^S.mM) : ParentAveragingChart S G U α₀ := by
+  refine ⟨hU.1,?_⟩
+  intro j e hje he y μ v hv hvDist
+  have hj : j < S.k := lt_of_lt_of_le (Nat.lt_of_succ_le hje) he
+  refine retained_parent_region_regular_at_scale S hG U hRegional hU hα₀ hαε hj y μ
+    (by omega : j ≤ e - 1) ((Nat.sub_le _ _).trans he) ?_
+  intro x hx
+  have hNear := (parentRegionSite_distance S hj μ y x hx).trans
+    (mul_le_mul_of_nonneg_left (S.sp_mono hje) (by norm_num))
+  have hTriangle := (dist_triangle (S.ef (parentRegionSite S j y x)) (levelPoint S (j + 1) y) v).trans
+    (add_le_add hNear hvDist)
+  exact S.layer_bonds_i_four hRM he hv (by linarith only [hTriangle])
+
+/-- Both endpoint blocks are regular when either endpoint of their
+parent bond is in the positive domain. -/
+theorem ParentAveragingChart.endpoints {G : GaugeGroup N} {S : SeqDom} {U : Cfg[S]} {α₀ : ℝ}
+    (H : ParentAveragingChart S G U α₀) {j : ℕ} (hj : j < S.k)
+    (y : Level[S,j + 1]) (μ : Fin 4)
+    (hIn : levelPoint S (j + 1) y ∈ S.Ω (j + 1) ∨ levelPoint S (j + 1) (y + unit _ μ) ∈ S.Ω (j + 1)) :
+    let z := up (hS S) S.mT S.k j y
+    let B := twoBlocks z (hS S) μ
+    averaged S U (j + 1) μ y ∈ G.carrier ∧
+      LocalGaugeField G B (averaged S U j) ∧ BlockHolonomies.PlaqBoundHS (averaged S U j) B (2 * α₀) := by
+  have hSp := Lattices.sp_pos (k := S.k) S.Lpos (j + 1)
+  obtain ⟨v,hv,hDist⟩ : ∃ v ∈ S.Ω (j + 1),
+      dist (levelPoint S (j + 1) y) v ≤ 3 / 2 * sp S.L S.k (j + 1) := by
+    rcases hIn with hIn | hIn
+    · exact ⟨levelPoint S (j+1) y,hIn,by rw [dist_self]; positivity⟩
+    · refine ⟨levelPoint S (j + 1) (y + unit _ μ),hIn,?_⟩
+      have hBend : levelPoint S (j + 1) (y + unit _ μ) = S.bend (j + 1) (levelPoint S (j + 1) y) μ := by
+        rw [levelPoint_step S (Nat.succ_le_of_lt hj) y μ,SeqDom.bend]
+        congr 1
+        funext ν
+        simp [SequenceIndex.step,Pi.single_apply]
+      rw [hBend]
+      exact (S.dist_bend (j+1) (levelPoint S (j+1) y) μ).trans (by linarith only [hSp])
+  have h := H.regular (e := j + 1) le_rfl (Nat.succ_le_of_lt hj) y μ v hv hDist
+  simpa only [Nat.add_sub_cancel,Nat.sub_self,pow_zero,mul_one] using h
+
+/-- Each oriented group-valued level can be read using the local
+endpoint observations of the positive layers. -/
+theorem ParentAveragingChart.bond {G : GaugeGroup N} {S : SeqDom} {U : Cfg[S]} {α₀ : ℝ}
+    (H : ParentAveragingChart S G U α₀) {j : ℕ} (hj : j ≤ S.k)
+    (x : Level[S,j]) (μ : Fin 4)
+    (hIn : levelPoint S j x ∈ S.Ω j ∨ levelPoint S j (x + unit _ μ) ∈ S.Ω j) :
+    averaged S U j μ x ∈ G.carrier := by
+  cases j with
+  | zero => exact H.gauge μ x
+  | succ j => exact (H.endpoints hj x μ hIn).1
+
 /-- Regularity on the finer endpoint blocks with the scale of the
 containing domain carried explicitly. -/
 theorem retained_parent_box_regular_at_scale [NeZero N] {G : GaugeGroup N}
@@ -392,6 +478,34 @@ theorem retained_parent_box_regular [NeZero N] {G : GaugeGroup N}
       (parentRegionSite_distance S hj μ y x hx))
   simpa only [Nat.sub_self, pow_zero, mul_one] using H
 
+/-- The retained straddling inequality from the two observed parent blocks. -/
+theorem retained_interior_straddling_from_parent [NeZero N] {G : GaugeGroup N}
+    (S : SeqDom) (U₀ U : Cfg[S]) {cax ρG α₀ α₁ : ℝ}
+    (hLocal : InteriorStraddlingAt G (hS S) cax ρG)
+    (hRM : 5 * S.L ≤ S.R * S.L ^ S.mM) (hAx : InAxialGauge S .mean U₀ U)
+    (hU₀ : ParentAveragingChart S G U₀ α₀) (hU : ParentAveragingChart S G U α₀)
+    (hData : ∀ c : LBond S,
+      ‖((layerData S U c * (layerData S U₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ α₁)
+    {j : ℕ} (hj : j < S.k) (y : Level[S,j + 1]) (μ : Fin 4)
+    (hIn : levelPoint S (j + 1) y ∈ S.Ω (j + 1))
+    (hOut : levelPoint S (j + 1) (y + unit _ μ) ∉ S.Ω (j + 1)) :
+    let z := up (hS S) S.mT S.k j y
+    let V₀ := averaged S U₀ j
+    let V := averaged S U j
+    0 ≤ α₀ →
+    2 * (S.L : ℝ) ^ 2 * α₀ + α₁ ≤ cax →
+    2 * α₀ ≤ ρG / (200 * Real.sqrt N * (S.L : ℝ) ^ 2) →
+    α₁ ≤ ρG / (24 * Real.pi * (S.L : ℝ)) →
+    ∀ b : Bond (nn (hS S) S.mT S.k j),
+      b.site ∈ block z (hS S) → b.plus ∈ block (nextCentre z (hS S) μ) (hS S) →
+      ‖((V.val b * (V₀.val b)⁻¹ : GLN) : Mat) - 1‖ ≤
+        (1 + 48 * Real.pi * (S.L : ℝ)) * α₁ + 2 * (S.L : ℝ) ^ 2 * (59 * Real.sqrt N) * α₀ := by
+  intro z V₀ V hα₀ hSmall hPlaq hα₁ b hb₁ hb₂
+  obtain ⟨_, hG₀, hP₀⟩ := hU₀.endpoints hj y μ (Or.inl hIn)
+  obtain ⟨_, hG', hP'⟩ := hU.endpoints hj y μ (Or.inl hIn)
+  exact retained_interior_straddling_of_level_plaquettes S U₀ U hLocal hRM hAx hData hj y μ hIn hOut
+    hG₀ hG' hα₀ hSmall hPlaq hα₁ hP₀ hP' b hb₁ hb₂
+
 /-- The retained straddling inequality from fine regularity and the prescribed layer data. -/
 theorem retained_interior_straddling_from_regular [NeZero N] {G : GaugeGroup N}
     (S : SeqDom) (hG : G.LieInput) (U₀ U : Cfg[S]) {ε cax ρG α₀ α₁ : ℝ}
@@ -415,11 +529,10 @@ theorem retained_interior_straddling_from_regular [NeZero N] {G : GaugeGroup N}
       b.site ∈ block z (hS S) → b.plus ∈ block (nextCentre z (hS S) μ) (hS S) →
       ‖((V.val b * (V₀.val b)⁻¹ : GLN) : Mat) - 1‖ ≤
         (1 + 48 * Real.pi * (S.L : ℝ)) * α₁ + 2 * (S.L : ℝ) ^ 2 * (59 * Real.sqrt N) * α₀ := by
-  intro z V₀ V hα₀ hαε hSmall hPlaq hα₁ b hb₁ hb₂
-  have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
-  obtain ⟨hG₀, hP₀⟩ := retained_parent_box_regular S hG U₀ hRegional hRM₂ hU₀ hα₀ hαε hj y μ hIn
-  obtain ⟨hG', hP'⟩ := retained_parent_box_regular S hG U hRegional hRM₂ hU hα₀ hαε hj y μ hIn
-  exact retained_interior_straddling_of_level_plaquettes S U₀ U hLocal hRM hAx hData hj y μ hIn hOut
-    hG₀ hG' hα₀ hSmall hPlaq hα₁ hP₀ hP' b hb₁ hb₂
+  intro z V₀ V hα₀ hαε
+  have hRM₄ : 4 * S.L ≤ S.R * S.L^S.mM := by omega
+  exact retained_interior_straddling_from_parent S U₀ U hLocal hRM hAx
+    (ParentAveragingChart.ofRegular S hG U₀ hRegional hU₀ hα₀ hαε hRM₄)
+    (ParentAveragingChart.ofRegular S hG U hRegional hU hα₀ hαε hRM₄) hData hj y μ hIn hOut hα₀
 
 end CoreLean.RetainedStraddlingRegularity

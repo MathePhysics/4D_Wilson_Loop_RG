@@ -211,13 +211,15 @@ private theorem correctedField_differentiableAt_pair (S : SeqDom) (U₀ : Cfg[S]
 
 /-- On a uniform weighted neighbourhood the admissibility logarithm is
 defined, bounded by one, and holomorphic in the two input fields. -/
-theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)
-    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+theorem admissibilityLog_weighted_chart_of_local_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ r : ℝ, 0 < δ ∧ 0 < r ∧ r ≤ (2 : ℝ)⁻¹ ^ 14 ∧
       ∀ (S : SeqDom), hS S = h →
       (∀ j, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k j) →
       2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ → RegularField S hG U₀ α →
+      ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      LatticeKappa.IsGField G U₀ → ∀ W : Set (Site (SequenceAverages.N0 S)),
+        AdmissibilityPlaquettesOn S U₀ W α →
       ∀ (A : Forms[S]) (lam : Scalars[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ r) →
       GaugeCorrectionBound S U₀ lam r →
       ∀ y : BPt S,
@@ -225,7 +227,7 @@ theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mat
         ‖admissibilityLog S U₀ A lam y‖ ≤ 1 ∧
         DifferentiableAt ℂ (fun p : Forms[S] × Scalars[S] => admissibilityLog S U₀ p.1 p.2 y)
           (A, lam) := by
-  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_determining_chart G hGc hG h hh
+  obtain ⟨δ, C₁, hδ, hC₁, hChart⟩ := admissibleFactorData_determining_chart_of_local_plaquettes G hGc h hh
   let L : ℝ := ((2 * h + 1 : ℕ) : ℝ)
   have hL : 0 < L := by dsimp [L]; positivity
   let r := min ((2 : ℝ)⁻¹ ^ 14) (min (δ / (5 * L)) (1 / (16 * (7 * C₁ * L + 1))))
@@ -241,7 +243,7 @@ theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mat
     have h := (le_div_iff₀ (show 0 < 16 * (7 * C₁ * L + 1) by positivity)).1 hr'
     nlinarith only [h]
   refine ⟨δ, r, hδ, hr, hrSmall, ?_⟩
-  intro S hEq hSize hRM U₀ α hα hαδ hU A lam hA hLam y
+  intro S hEq hSize hRM U₀ α hα hαδ hU W hLocal A lam hA hLam y
   have hL' : (S.L : ℝ) = L := by dsimp [L]; exact_mod_cast (L_eq S).trans (by rw [hEq])
   have hL₀ : 0 < (S.L : ℝ) := by rw [hL']; exact hL
   have hA' : ∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ < 2 * r :=
@@ -253,9 +255,9 @@ theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mat
     rw [hL']
     nlinarith only [hrFactor, mul_nonneg hL.le hr.le]
   have hrFactorC : (S.L : ℝ) * (5 * r) ≤ δ := by rw [hL']; linarith only [hrFactor]
-  obtain ⟨⟨Z, hZ, hZn⟩, hzD⟩ := hChart S hEq hSize hRM U₀ α (2 * r) hα hαδ hU
+  obtain ⟨⟨Z, hZ, hZn⟩, hzD⟩ := hChart S hEq hSize hRM U₀ α (2 * r) hα hαδ hU W hLocal
     (by positivity) hrFactorA A hA' y
-  obtain ⟨⟨Z', hZ', hZ'n⟩, hzD'⟩ := hChart S hEq hSize hRM U₀ α (5 * r) hα hαδ hU
+  obtain ⟨⟨Z', hZ', hZ'n⟩, hzD'⟩ := hChart S hEq hSize hRM U₀ α (5 * r) hα hαδ hU W hLocal
     (by positivity) hrFactorC (correctedField S U₀ A lam) hCorrected y
   let w := crd S 0 y.val.2
   have hExp : (admissibilityProduct S U₀ A lam y : Mat) =
@@ -311,6 +313,26 @@ theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mat
     have hLogD := analyticOnNhd_LogM (admissibilityProduct S U₀ A lam y : Mat)
       (hNear.trans_lt (by norm_num : (1 / 8 : ℝ) < 1))
     exact (hLogD.differentiableAt.comp (A, lam) hProduct).const_smul (1 / Complex.I : ℂ)
+
+/-- The weighted admissibility logarithm on the whole-torus chart. -/
+theorem admissibilityLog_weighted_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ r : ℝ, 0 < δ ∧ 0 < r ∧ r ≤ (2 : ℝ)⁻¹ ^ 14 ∧
+      ∀ (S : SeqDom), hS S = h →
+      (∀ j, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k j) →
+      2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+      ∀ (U₀ : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ → RegularField S hG U₀ α →
+      ∀ (A : Forms[S]) (lam : Scalars[S]), (∀ μ x, vectorBlockSpacing S x * ‖A μ x‖ ≤ r) →
+      GaugeCorrectionBound S U₀ lam r →
+      ∀ y : BPt S,
+        ‖(admissibilityProduct S U₀ A lam y : Mat) - 1‖ < 1 ∧
+        ‖admissibilityLog S U₀ A lam y‖ ≤ 1 ∧
+        DifferentiableAt ℂ (fun p : Forms[S] × Scalars[S] => admissibilityLog S U₀ p.1 p.2 y)
+          (A, lam) := by
+  obtain ⟨δ,r,hδ,hr,hrSmall,hChart⟩ := admissibilityLog_weighted_chart_of_local_plaquettes G hGc h hh
+  refine ⟨δ,r,hδ,hr,hrSmall,?_⟩
+  intro S hS hSize hRM U₀ α hα hαδ hU
+  exact hChart S hS hSize hRM U₀ α hα hαδ hU.1 Set.univ (AdmissibilityPlaquettesOn.of_regular hG S U₀ α hU)
 
 end WeightedChart
 

@@ -59,6 +59,52 @@ private theorem landau_backward_bond_transport (V : Config N (SequenceAverages.N
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2700000 in
 -- A backward difference is a forward difference at its adjacent site, transported back.
+/-- The weighted backward divergence needs the transport bound only
+on the forward differences of the field being tested. -/
+theorem retained_landau_Ds1_weighted_of_backward_transport
+    (V : Config N (SequenceAverages.N0 S))
+    {ρ : ℝ} (hρ : 0 ≤ ρ) (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
+    (w : Bp S → ℝ) (hw : landauWeightOfRate ρ w) (A : Forms)
+    (hTransport : ∀ (i : Fin 4) (x : Fine),
+      ‖Ad (V i (x-unit _ i))⁻¹ (Dfw (aC S) V i (A i) (x-unit _ i))‖ ≤
+        2*‖Dfw (aC S) V i (A i) (x-unit _ i)‖) :
+    ∀ x, landauSiteWeight w x * a[x]^2 * ‖Ds1L (aC S) V A x‖ ≤
+      8 * (S.L : ℝ)^2 * Real.exp (6 * ρ) * landauFieldNorm V w A := by
+  intro x
+  let n := landauFieldNorm V w A
+  let E := (S.L : ℝ)^2 * Real.exp (6 * ρ)
+  have hTerm (i : Fin 4) :
+      landauSiteWeight w x * a[x]^2 * ‖Dbw (aC S) V i (A i) x‖ ≤ 2 * E * n := by
+    let z := x - unit _ i
+    let f := Dfw (aC S) V i (A i) z
+    obtain ⟨hW, hA'⟩ := landau_near_weight_spacing hρ hRM w hw x z
+      ((d1_sub_unit_le x i).trans (by norm_num))
+    have hf : landauSiteWeight w z * a[z]^2 * ‖f‖ ≤ n := by
+      have h := landauValue_sample_le w (-2)
+        (fun q : Fin 4 × Fin 4 => Dfw (aC S) V q.1 (A q.2)) (i, i) z
+      rw [show -(-2 : ℝ) = (2 : ℕ) by norm_num, Real.rpow_natCast] at h
+      exact h.trans (le_max_right _ _)
+    have hb : ‖Dbw (aC S) V i (A i) x‖ ≤ 2 * ‖f‖ := by
+      rw [Dbw_eq_neg_Ad_Dfw, norm_neg]
+      exact hTransport i x
+    calc
+      _ ≤ (Real.exp (6 * ρ) * landauSiteWeight w z) * ((S.L : ℝ) * a[z])^2 * (2 * ‖f‖) := by
+        apply mul_le_mul _ hb (norm_nonneg _) _
+        · exact mul_le_mul hW
+            (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le hA' 2) (sq_nonneg _)
+            (mul_nonneg (Real.exp_pos _).le (hw.1 _).le)
+        · exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (hw.1 _).le) (sq_nonneg _)
+      _ = (2 * E) * (landauSiteWeight w z * a[z]^2 * ‖f‖) := by dsimp only [E]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hf (by dsimp only [E]; positivity)
+  change landauSiteWeight w x * a[x]^2 * ‖∑ i, Dbw (aC S) V i (A i) x‖ ≤ _
+  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
+    (mul_nonneg (hw.1 _).le (sq_nonneg _))).trans ?_
+  rw [Finset.mul_sum]
+  exact (Finset.sum_le_sum fun i _ => hTerm i).trans_eq (by
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    dsimp only [E, n]
+    ring)
+
 /-- The covariant divergence has order minus two in an arbitrary
 Landau weight. The factor is the one-bond transport and its scale change. -/
 theorem retained_landau_Ds1_weighted {G : GaugeGroup N} (hG : G.LieInput)
@@ -78,40 +124,8 @@ theorem retained_landau_Ds1_weighted {G : GaugeGroup N} (hG : G.LieInput)
     rw [Dbw_eq_neg_Ad_Dfw]
     refine Lc.neg_mem (GaugeGroup.Ad_mem_lieC hG (G.complexified.inv_mem (hV i (x - unit _ i))) ?_)
     exact Lc.smul_mem _ (Lc.sub_mem (GaugeGroup.Ad_mem_lieC hG (hV i _) (hA i _)) (hA i _))
-  intro x
-  let n := landauFieldNorm V w A
-  let E := (S.L : ℝ)^2 * Real.exp (6 * ρ)
-  have hTerm (i : Fin 4) :
-      landauSiteWeight w x * a[x]^2 * ‖Dbw (aC S) V i (A i) x‖ ≤ 2 * E * n := by
-    let z := x - unit _ i
-    let f := Dfw (aC S) V i (A i) z
-    obtain ⟨hW, hA'⟩ := landau_near_weight_spacing hρ hRM w hw x z
-      ((d1_sub_unit_le x i).trans (by norm_num))
-    have hf : landauSiteWeight w z * a[z]^2 * ‖f‖ ≤ n := by
-      have h := landauValue_sample_le w (-2)
-        (fun q : Fin 4 × Fin 4 => Dfw (aC S) V q.1 (A q.2)) (i, i) z
-      rw [show -(-2 : ℝ) = (2 : ℕ) by norm_num, Real.rpow_natCast] at h
-      exact h.trans (le_max_right _ _)
-    have hb : ‖Dbw (aC S) V i (A i) x‖ ≤ 2 * ‖f‖ := by
-      rw [Dbw_eq_neg_Ad_Dfw, norm_neg]
-      exact landau_backward_bond_transport V hTrans x i f
-    calc
-      _ ≤ (Real.exp (6 * ρ) * landauSiteWeight w z) * ((S.L : ℝ) * a[z])^2 * (2 * ‖f‖) := by
-        apply mul_le_mul _ hb (norm_nonneg _) _
-        · exact mul_le_mul hW
-            (pow_le_pow_left₀ (vectorBlockSpacing_pos S x).le hA' 2) (sq_nonneg _)
-            (mul_nonneg (Real.exp_pos _).le (hw.1 _).le)
-        · exact mul_nonneg (mul_nonneg (Real.exp_pos _).le (hw.1 _).le) (sq_nonneg _)
-      _ = (2 * E) * (landauSiteWeight w z * a[z]^2 * ‖f‖) := by dsimp only [E]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left hf (by dsimp only [E]; positivity)
-  change landauSiteWeight w x * a[x]^2 * ‖∑ i, Dbw (aC S) V i (A i) x‖ ≤ _
-  refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _)
-    (mul_nonneg (hw.1 _).le (sq_nonneg _))).trans ?_
-  rw [Finset.mul_sum]
-  exact (Finset.sum_le_sum fun i _ => hTerm i).trans_eq (by
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    dsimp only [E, n]
-    ring)
+  · exact retained_landau_Ds1_weighted_of_backward_transport V hρ hRM w hw A
+      (fun i x => landau_backward_bond_transport V hTrans x i (Dfw (aC S) V i (A i) (x - unit _ i)))
 
 private theorem landauScalarCompression_mem {G : GaugeGroup N} (hG : G.LieInput)
     (D : Set Fine) (f : Scalars) (x : Fine) : piF0 hG D f x ∈ G.lieC := by

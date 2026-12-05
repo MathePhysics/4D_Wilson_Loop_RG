@@ -154,12 +154,15 @@ private theorem complexCurrent_test_pair_sum (hG : G.LieInput) (U V : Cfg) (ν :
 
 /-- The transported test pairing and its variation in the physical
 weighted sum norms, under the plaquette and field-norm hypotheses. -/
-theorem complexCurrent_test_pair_bounds
+theorem complexCurrent_test_pair_bounds_of_local
     (hG : G.LieInput) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) (U : Cfg)
     (hU : LatticeKappa.IsGField G U) {ε δ : ℝ} (hε : 0 ≤ ε)
     (hεs : Real.sqrt N * ((S.L : ℝ)^2 * ε) ≤ 1 / 512) (hδ : 0 ≤ δ)
-    (hP : ∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (ε * (a0 S / sp S.L S.k j)^2))
-    {w : Bp S → ℝ} (hw : RetainedAverageWeight S δ w) (A A' : Form) (ν : Layer) :
+    {w : Bp S → ℝ} (hw : RetainedAverageWeight S δ w) (A A' : Form) (ν : Layer)
+    (R : Set (LBond S)) (hν : ∀ c ∉ R, ν c = 0)
+    (hP : ∀ c ∈ R, ∀ κ i x, (i,x) ∈ bumpTests S c κ →
+      hs ((plaq U κ i x : Mat)-1) ≤ ((S.L : ℝ)^2*ε)*(a0 S/c.ac)^2)
+    (hGrad : ∀ c ∈ R, ∀ i κ x, hs (gradientTerm S U c i κ x (ν c)) ≤ 2*1280*c.ac⁻¹*hs (ν c)) :
     let B := (S.L : ℝ)^2 * Real.exp ((δ / 8) * (8 * S.L + 7))
     B * landauFieldNorm U (fun _ => 1) A ≤ 1 / 4096 →
     B * landauFieldNorm U (fun _ => 1) A' ≤ 1 / 4096 →
@@ -172,8 +175,16 @@ theorem complexCurrent_test_pair_bounds
   intro B hA hA' V V'
   let M := landauFieldNorm U w (A' - A)
   have hM : 0 ≤ M := landauFieldNorm_nonneg _ _ (fun y => (hw.1 y).le) _
-  have hp (c : LBond S) (i κ : Fin 4) (x : Fine) (hx : (i, x) ∈ bumpTests S c κ) :=
-    complexCurrent_bump_integrands S hG hRM U hU hε hεs hδ hP hw A A' c κ i x (ν c) hx hA hA'
+  have hp (c : LBond S) (i κ : Fin 4) (x : Fine) (hx : (i,x) ∈ bumpTests S c κ) :
+      ‖ntr (complexCurrent_test_gradient S U V' c i κ x (ν c) * curv (aC S) hG V' κ i x)‖ ≤
+        4000*(c.ac⁻¹)^3*‖ν c‖ ∧
+      ‖ntr (complexCurrent_test_gradient S U V' c i κ x (ν c) * curv (aC S) hG V' κ i x -
+        complexCurrent_test_gradient S U V c i κ x (ν c) * curv (aC S) hG V κ i x)‖ ≤
+        400000*B*M/w (layerInitialCenter c)*(c.ac⁻¹)^3*‖ν c‖ := by
+    by_cases hc : c ∈ R
+    · exact complexCurrent_bump_integrands_of_base S hG hRM U hU hε hεs hδ hw A A' c κ i x (ν c)
+        hx (hP c hc κ i x hx) (hGrad c hc i κ x) hA hA'
+    · simp [hν c hc,complexCurrent_test_gradient,singleBump,Dfw,Ad,ntr]
   rw [complexCurrent_test_pair_sum S hG U V' ν, complexCurrent_test_pair_sum S hG U V ν]
   constructor
   · refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun c _ =>
@@ -192,6 +203,32 @@ theorem complexCurrent_test_pair_bounds
   refine Finset.sum_congr rfl fun c _ => ?_
   ring
 
+theorem complexCurrent_test_pair_bounds
+    (hG : G.LieInput) (hRM : 4 * S.L ≤ S.R * S.L ^ S.mM) (U : Cfg)
+    (hU : LatticeKappa.IsGField G U) {ε δ : ℝ} (hε : 0 ≤ ε)
+    (hεs : Real.sqrt N * ((S.L : ℝ)^2 * ε) ≤ 1 / 512) (hδ : 0 ≤ δ)
+    (hP : ∀ j ≤ S.k, PlaqBoundHS U (S.toDomSeq.Ω j) (ε * (a0 S / sp S.L S.k j)^2))
+    {w : Bp S → ℝ} (hw : RetainedAverageWeight S δ w) (A A' : Form) (ν : Layer) :
+    let B := (S.L : ℝ)^2 * Real.exp ((δ / 8) * (8 * S.L + 7))
+    B * landauFieldNorm U (fun _ => 1) A ≤ 1 / 4096 →
+    B * landauFieldNorm U (fun _ => 1) A' ≤ 1 / 4096 →
+    let V := AverageHolo.moveC U (aC S • A)
+    let V' := AverageHolo.moveC U (aC S • A')
+    ‖complexCurrent_test_pair S hG U V' ν‖ ≤ 128000 * currentDataNorm ν ∧
+    ‖complexCurrent_test_pair S hG U V' ν - complexCurrent_test_pair S hG U V ν‖ ≤
+      12800000 * B * landauFieldNorm U w (A' - A) *
+        complexCurrentWeightedDataNorm S (fun y => (w y)⁻¹) ν := by
+  have hP' (c : LBond S) (κ i : Fin 4) (x : Fine) (hx : (i,x) ∈ bumpTests S c κ) :
+      hs ((plaq U κ i x : Mat)-1) ≤ ((S.L : ℝ)^2*ε)*(a0 S/c.ac)^2 :=
+    complexCurrent_bump_base_plaquette S hRM U hε hP c κ i x hx
+  have hsmall : 18*Real.sqrt N*(S.L : ℝ)^2*ε ≤ 1 := by
+    calc
+      _ = 18*(Real.sqrt N*((S.L : ℝ)^2*ε)) := by ring
+      _ ≤ 18*(1/512) := mul_le_mul_of_nonneg_left hεs (by norm_num)
+      _ ≤ _ := by norm_num
+  exact complexCurrent_test_pair_bounds_of_local S hG hRM U hU hε hεs hδ hw A A' ν Set.univ
+    (by simp) (fun c _ κ i x hx => hP' c κ i x hx)
+    (fun c _ i κ x => gradientTerm_bound S hRM U hU hε hsmall hP c i κ x (ν c))
 end
 
 end CoreLean.RetainedVariational

@@ -65,14 +65,16 @@ theorem admissible_one (S : SeqDom) (t : TransportRule) (U₀ : Config N (Sequen
   intro y
   rw [averagedGauge_one]
 
-private theorem truncate_zero_bond_scale (S : SeqDom) (c : LBond (S.truncate 0)) :
+/-- All bonds of the zero truncation are on its fine layer. -/
+theorem truncate_zero_bond_scale (S : SeqDom) (c : LBond (S.truncate 0)) :
     c.scale = 0 := by
   by_contra h
   have he := truncate_Ω_of_lt S (Nat.pos_of_ne_zero h)
   rcases c.property.2.2.1 with hx | hx <;>
     change _ ∈ (S.truncate 0).Ω c.scale at hx <;> rw [he] at hx <;> exact hx
 
-private def initialBond (S : SeqDom) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
+/-- The fine bond viewed as a data bond of the zero truncation. -/
+def initialBond (S : SeqDom) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
     LBond (S.truncate 0) := by
   refine ⟨(0, S.ef x, μ), Nat.zero_le _, S.ef_mem_TL0 x, Or.inl ?_, ?_, ?_⟩
   · change S.ef x ∈ (S.truncate 0).Ω 0
@@ -85,7 +87,8 @@ private def initialBond (S : SeqDom) (μ : Fin 4) (x : Site (SequenceAverages.N0
     rw [truncate_Ω_of_lt _ (by decide : 0 < 1)]
     exact Set.notMem_empty _
 
-private theorem layerData_scale_zero (U : Cfg) (c : LBond S) (hc : c.scale = 0) :
+/-- The scale-zero data are the fine bond values. -/
+theorem layerData_scale_zero (U : Cfg) (c : LBond S) (hc : c.scale = 0) :
     layerData S U c = U c.val.2.2 (crd S 0 c.val.2.1) := by
   obtain ⟨⟨j, y, μ⟩, h⟩ := c
   change j = 0 at hc

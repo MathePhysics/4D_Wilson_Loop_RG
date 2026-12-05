@@ -86,12 +86,11 @@ set_option maxHeartbeats 1050000 in
 -- Supply the scaled plaquettes on the parent block and the exact next-bond average.
 /-- The actual downward estimate on an interior parent chain. The fine
 averaging regions lie in the penultimate domain of the chain. -/
-theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
-    (S : SeqDom) (hG : G.LieInput) (U₀ U : Cfg[S]) {ε cax α₀ : ℝ}
-    (hReg : RegionalAveragesAt G (hS S) ε) (hSmall : MeanAxialSmallnessAt G (hS S) cax)
-    (hU₀ : RegularField S hG U₀ α₀) (hU : RegularField S hG U α₀)
-    (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
-    (hRM : 5 * S.L ≤ S.R * S.L ^ S.mM) (hAx : InAxialGauge S .mean U₀ U)
+theorem retained_interior_chain_step_from_parent [NeZero N] {G : GaugeGroup N}
+    (S : SeqDom) (U₀ U : Cfg[S]) {cax α₀ : ℝ}
+    (hSmall : MeanAxialSmallnessAt G (hS S) cax)
+    (hU₀ : ParentAveragingChart S G U₀ α₀) (hU : ParentAveragingChart S G U α₀)
+    (hα₀ : 0 ≤ α₀) (hAx : InAxialGauge S .mean U₀ U)
     {n r : ℕ} (hr : n + r ≤ S.k) (x : Level[S,n]) (ν : Fin 4)
     (hSteps : ∀ i < r, Continues S (n + i) (chainSite S n x i) ν)
     {i : ℕ} (hi : i < r) :
@@ -102,7 +101,6 @@ theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
   intro δ a hStep
   have hj : n + i < S.k := by omega
   let j := n + i
-  let d := n + r - 1
   let t := chainSite S n x i
   let y := parent S j t
   let z := up (hS S) S.mT S.k j y
@@ -110,7 +108,6 @@ theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
   let W₀ := averaged S U₀ j
   let W := averaged S U j
   let yTop := levelPoint S (n + r) (chainSite S n x r)
-  have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
   have hParent : levelPoint S (j + 1) y ∈ S.Ω (j + 1) ∧
       levelPoint S (j + 1) (y + unit _ ν) ∈ S.Ω (j + 1) :=
     parent_bond_interior S hj t ν (hSteps i hi)
@@ -120,19 +117,14 @@ theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
       sp S.L S.k (n + r) - sp S.L S.k (j + 1) :=
     parent_chain_origin_distance S hr x (i := i + 1) (by omega)
   have hMono : sp S.L S.k (j + 1) ≤ sp S.L S.k (n + r) := S.sp_mono (by dsimp [j]; omega)
-  have hRoom (v : Fin 4 → ℤ) (hv : Rg (hS S) (j + 1) ν 0 v) :
-      S.ef (parentRegionSite S j y v) ∈ S.Ω d := by
-    have hPoint := parentRegionSite_distance S hj ν y v hv
-    have hTot := (dist_triangle (S.ef (parentRegionSite S j y v)) (levelPoint S (j + 1) y) yTop).trans
-      (add_le_add hPoint hDist)
-    exact S.layer_bonds_i_two hRM₂ hr hTop (by linarith only [hTot, hMono])
-  obtain ⟨hW₀, hP₀⟩ := retained_parent_box_regular_at_scale S hG U₀ hReg hU₀ hα₀ hαε hj y ν
-    (d := d) (by dsimp [j, d]; omega) (by dsimp [d]; omega) hRoom
-  obtain ⟨hW, hP⟩ := retained_parent_box_regular_at_scale S hG U hReg hU hα₀ hαε hj y ν
-    (d := d) (by dsimp [j, d]; omega) (by dsimp [d]; omega) hRoom
-  have hD : d - j = r - 1 - i := by dsimp [d, j]; omega
+  have hRoom : dist (levelPoint S (j + 1) y) yTop ≤ 3 / 2 * sp S.L S.k (n + r) := by
+    linarith only [hDist,Lattices.sp_pos (k := S.k) S.Lpos (j + 1),hMono]
+  have hje : j + 1 ≤ n + r := by dsimp only [j]; omega
+  obtain ⟨_, hW₀, hP₀⟩ := hU₀.regular hje hr y ν yTop hTop hRoom
+  obtain ⟨_, hW, hP⟩ := hU.regular hje hr y ν yTop hTop hRoom
+  have hD : n + r - 1 - j = r - 1 - i := by dsimp only [j]; omega
   have hScale : a / (((2 * hS S + 1 : ℕ) : ℝ) ^ 2) =
-      2 * α₀ * (((S.L : ℝ) ^ 2)⁻¹) ^ (d - j) := by
+      2 * α₀ * (((S.L : ℝ) ^ 2)⁻¹) ^ (n + r - 1 - j) := by
     rw [hD, ← L_eq]
     have hLpos : 0 < (S.L : ℝ) := by exact_mod_cast S.Lpos
     dsimp [a]
@@ -163,5 +155,24 @@ theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
     (by rw [hScale]; exact hP₀) (by rw [hScale]; exact hP)
     hAxl (by rw [hEnd]; exact hAxr) hRel ⟨t, ν, true⟩
     (left_subset z (hS S) ν hf₀) (right_subset z (hS S) ν hf₁)
+
+/-- The parent-chain step under the whole-torus regularity hypotheses. -/
+theorem retained_interior_chain_step [NeZero N] {G : GaugeGroup N}
+    (S : SeqDom) (hG : G.LieInput) (U₀ U : Cfg[S]) {ε cax α₀ : ℝ}
+    (hReg : RegionalAveragesAt G (hS S) ε) (hSmall : MeanAxialSmallnessAt G (hS S) cax)
+    (hU₀ : RegularField S hG U₀ α₀) (hU : RegularField S hG U α₀)
+    (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
+    (hRM : 5 * S.L ≤ S.R * S.L ^ S.mM) (hAx : InAxialGauge S .mean U₀ U)
+    {n r : ℕ} (hr : n + r ≤ S.k) (x : Level[S,n]) (ν : Fin 4)
+    (hSteps : ∀ i < r, Continues S (n + i) (chainSite S n x i) ν)
+    {i : ℕ} (hi : i < r) :
+    let δ := chainDelta S U₀ U n x ν
+    let a := 2 * (S.L : ℝ) ^ 2 * α₀ * (((S.L : ℝ) ^ 2)⁻¹) ^ (r - 1 - i)
+    a + δ (i + 1) ≤ cax →
+      δ i ≤ 59 * Real.sqrt N * a + δ (i + 1) := by
+  have hRM₄ : 4 * S.L ≤ S.R * S.L^S.mM := by omega
+  exact retained_interior_chain_step_from_parent S U₀ U hSmall
+    (ParentAveragingChart.ofRegular S hG U₀ hReg hU₀ hα₀ hαε hRM₄)
+    (ParentAveragingChart.ofRegular S hG U hReg hU hα₀ hαε hRM₄) hα₀ hAx hr x ν hSteps hi
 
 end CoreLean.RetainedInteriorAveragesStep

@@ -35,19 +35,29 @@ theorem supportAction_gauge (W : Set Fine) (U : Cfg) (u : Fine → GLN) :
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
   simp only [actionTerm, plaq_gauge, reW_conj, ntr, trace_conj]
 
-private theorem supportAction_move_offset {W : Set Fine} (hW : SupportCollar S W) (U : Cfg)
-    (B : Form) (hB : VanishesOnScaleZero S B) :
-    (action (moveC U (aC S • B))).re - supportAction S W (restrictSupport S W (moveC U (aC S • B))) =
+/-- The ambient real action and the action on the support have the same
+offset for fields that agree on the inactive fine bonds. -/
+theorem supportAction_offset_of_eq_off_active {W : Set Fine} (hW : SupportCollar S W) (U V : Cfg)
+    (he : ∀ μ x, (μ,x) ∉ supportInteriorBonds S → V μ x = U μ x) :
+    (action V).re - supportAction S W (restrictSupport S W V) =
       (action U).re - supportAction S W (restrictSupport S W U) := by
   rw [supportAction_restrict_sum, supportAction_restrict_sum]
   simp only [action, Complex.re_sum, apply_ite Complex.re, Complex.zero_re, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
   by_cases h : PlaqIn W μ ν x
   · simp only [h, and_true, sub_self]
-  · have hp := support_plaq_local S (moveC U (aC S • B)) U μ ν x fun b hb => by
-      have he := support_scale_zero_off_active S hB b.1 b.2 (supportPlaquetteLinks_off_active S hW μ ν x h b hb)
-      simp only [moveC, Pi.smul_apply, he, smul_zero, expU_zero, one_mul]
+  · have hp := support_plaq_local S V U μ ν x fun b hb =>
+      he b.1 b.2 (supportPlaquetteLinks_off_active S hW μ ν x h b hb)
     simp only [h, and_false, ite_false, sub_zero, actionTerm, hp]
+
+private theorem supportAction_move_offset {W : Set Fine} (hW : SupportCollar S W) (U : Cfg)
+    (B : Form) (hB : VanishesOnScaleZero S B) :
+    (action (moveC U (aC S • B))).re - supportAction S W (restrictSupport S W (moveC U (aC S • B))) =
+      (action U).re - supportAction S W (restrictSupport S W U) := by
+  apply supportAction_offset_of_eq_off_active S hW
+  intro μ x hx
+  have he := support_scale_zero_off_active S hB μ x hx
+  simp only [moveC,Pi.smul_apply,he,smul_zero,expU_zero,one_mul]
 
 /-- The actual restricted action has the masked-current derivative along
 any differentiable form curve trivial on the scale-zero rows. -/

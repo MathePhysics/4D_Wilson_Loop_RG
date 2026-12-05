@@ -17,7 +17,7 @@ local notation "Form" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logUnit" => (fun W : Matˣ => LogM (W : Mat))
 
-private theorem supportedConfigValue_restrictSupport (W : Set Fine) (U : Cfg) :
+theorem supportedConfigValue_restrictSupport (W : Set Fine) (U : Cfg) :
     supportedConfigValue S W (restrictSupport S W U) = currentSupportExtension S W U := by
   funext i x
   by_cases hx : x ∈ bondsOf W i
@@ -26,7 +26,8 @@ private theorem supportedConfigValue_restrictSupport (W : Set Fine) (U : Cfg) :
   · have hb : (i, x) ∉ supportBondSet S W := hx
     simp [supportedConfigValue, currentSupportExtension, hb, hx]
 
-private theorem supportCurrent_eq_at_star (hG : G.LieInput) (W : Set Fine) (U : Cfg)
+/-- On a full plaquette star, the supported current is the physical current. -/
+theorem supportCurrent_eq_at_star (hG : G.LieInput) (W : Set Fine) (U : Cfg)
     (i : Fin 4) (x : Fine) (hx : Six (PlaqIn W) i x) :
     supportCurrent S hG W U i x = current (aC S) hG U i x := by
   unfold supportCurrent current Ds2

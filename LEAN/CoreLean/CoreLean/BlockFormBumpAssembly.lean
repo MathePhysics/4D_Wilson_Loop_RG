@@ -26,17 +26,18 @@ local notation "R" => RsD S hG d.inN d.log d.U d.aa d.ΩD
 local notation "Q" => Qseq S d.inN d.log d.U
 local notation "Qstar" => QseqStar S d.inN d.log d.U
 
-private lemma energy_diagonal_real (hU : LatticeKappa.IsGField G d.U)
-    (f : Form1 N (SequenceAverages.N0 S)) (hf : ∀ i x, f i x ∈ G.lie)
-    (hQ : ∀ c, (Q f c).conjTranspose = Q f c)
-    (hR : ∀ x, (R (Ds1L (aC S) d.U f) x).conjTranspose = R (Ds1L (aC S) d.U f) x) :
-    (B f (Δ f)).im = 0 := by
+/-- The real quadratic action Hessian at a gauge field has real trace
+pairing in every real Lie direction. -/
+theorem retained_hessian_diagonal_real (U : Config N (SequenceAverages.N0 S))
+    (hU : LatticeKappa.IsGField G U) (f : Form1 N (SequenceAverages.N0 S))
+    (hf : ∀ i x, f i x ∈ G.lie) :
+    (B (hessLin (aC S) hG (aC_ne S) U f) f).im = 0 := by
   have hD (i j : Fin 4) (x : Fine) :
-      (D1 (aC S) d.U f i j x).conjTranspose = D1 (aC S) d.U f i j x := by
-    rw [D1_scale (aC S) d.U f]
+      (D1 (aC S) U f i j x).conjTranspose = D1 (aC S) U f i j x := by
+    rw [D1_scale (aC S) U f]
     simp only [Pi.smul_apply, Matrix.conjTranspose_smul, aC, ← Complex.ofReal_inv,
       Complex.star_def, Complex.conj_ofReal, D1_herm hU.gauge (fun μ z => (hf μ z).1)]
-  have hcurl : (pair2 (aC S) (D1 (aC S) d.U f) (D1 (aC S) d.U f)).im = 0 := by
+  have hcurl : (pair2 (aC S) (D1 (aC S) U f) (D1 (aC S) U f)).im = 0 := by
     unfold pair2
     simp only [Complex.im_sum]
     refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_
@@ -47,13 +48,20 @@ private lemma energy_diagonal_real (hU : LatticeKappa.IsGField G d.U)
       simp only [aC, ← Complex.ofReal_pow, Complex.mul_im, Complex.ofReal_im, zero_mul,
         ntr_herm_im (hD i j x) (hD i j x), mul_zero, add_zero]
     · exact Complex.zero_im
-  have hH : (B (hessLin (aC S) hG (aC_ne S) d.U f) f).im = 0 := by
-    rw [pairForm1_symm (aC S), pairForm1_apply]
-    change (pair1 (aC S) f (hessOp (aC S) hG d.U f)).im = 0
-    rw [pair1_hessOp_eq (aC S) hG (aC_ne S) d.U f (fun i z => GaugeGroup.lie_subset_lieC (hf i z)),
-      hessBil_scale (aC_ne S), hessBil_self, Complex.add_im, hcurl]
-    simp only [aC, ← Complex.ofReal_pow, Complex.mul_im, Complex.ofReal_im, zero_mul,
-      hessForm_im hU.gauge (fun i z => (hf i z).1), mul_zero, add_zero]
+
+  rw [pairForm1_symm (aC S), pairForm1_apply]
+  change (pair1 (aC S) f (hessOp (aC S) hG U f)).im = 0
+  rw [pair1_hessOp_eq (aC S) hG (aC_ne S) U f (fun i z => GaugeGroup.lie_subset_lieC (hf i z)),
+    hessBil_scale (aC_ne S), hessBil_self, Complex.add_im, hcurl]
+  simp only [aC, ← Complex.ofReal_pow, Complex.mul_im, Complex.ofReal_im, zero_mul,
+    hessForm_im hU.gauge (fun i z => (hf i z).1), mul_zero, add_zero]
+
+private lemma energy_diagonal_real (hU : LatticeKappa.IsGField G d.U)
+    (f : Form1 N (SequenceAverages.N0 S)) (hf : ∀ i x, f i x ∈ G.lie)
+    (hQ : ∀ c, (Q f c).conjTranspose = Q f c)
+    (hR : ∀ x, (R (Ds1L (aC S) d.U f) x).conjTranspose = R (Ds1L (aC S) d.U f) x) :
+    (B f (Δ f)).im = 0 := by
+  have hH := retained_hessian_diagonal_real S hG d.U hU f hf
   let v := Ds1L (aC S) d.U f
   have hv (x : Fine) : (v x).conjTranspose = v x := (divergence_mem_lie S hG d.U hU f hf x).1
   have hrv (x : Fine) : (R v x).conjTranspose = R v x := hR x

@@ -42,14 +42,16 @@ theorem landauValueNorm_le {ι : Type*} [Nonempty ι] (w : Bp S → ℝ) (σ : �
     rintro t ⟨k, x, rfl⟩
     exact h k x)
 
-private theorem landauValueNorm_nonneg {ι : Type*} (w : Bp S → ℝ) (hw : ∀ p, 0 ≤ w p)
+/-- A nonnegative determining-set weight gives a nonnegative value norm. -/
+theorem landauValueNorm_nonneg {ι : Type*} (w : Bp S → ℝ) (hw : ∀ p, 0 ≤ w p)
     (σ : ℝ) (f : ι → Fine → Mat) : 0 ≤ landauValueNorm w σ f := by
   apply Real.sSup_nonneg
   rintro t ⟨i, x, rfl⟩
   exact mul_nonneg (mul_nonneg (hw _) (Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _))
     (norm_nonneg _)
 
-private theorem landauValueNorm_add_le {ι : Type*} [Finite ι] [Nonempty ι]
+/-- The triangle inequality for the weighted value norm. -/
+theorem landauValueNorm_add_le {ι : Type*} [Finite ι] [Nonempty ι]
     (w : Bp S → ℝ) (hw : ∀ p, 0 ≤ w p) (σ : ℝ) (f g : ι → Fine → Mat) :
     landauValueNorm w σ (f + g) ≤ landauValueNorm w σ f + landauValueNorm w σ g := by
   apply landauValueNorm_le
