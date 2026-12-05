@@ -1,0 +1,104 @@
+import CoreLean.WilsonLoop.Core.TermExpansion
+
+/-!
+# Axiom guards: CoreDensities
+
+The guards of the densities of the Core (`def:density`): the expansions of a measure into
+terms, their masses, weights and term expectations (`Core/TermExpansion.lean`).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
+-/
+
+/-! ### `Core.TermExpansion` -/
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.toMeasure_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.toMeasure_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.mass_toReal_smul_expect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.mass_toReal_smul_expect
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.norm_expect_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.norm_expect_le
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.expect_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.expect_const
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.integral_toMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.integral_toMeasure
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.toMeasure_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.toMeasure_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.hasSum_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.hasSum_weight
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.weight_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.weight_eq_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.hasSum_weight_smul_expect_of_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.hasSum_weight_smul_expect_of_hasSum
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.hasSum_weight_smul_expect' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.hasSum_weight_smul_expect
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.norm_tsum_weight_smul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.norm_tsum_weight_smul_le
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.lintegral_toMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.lintegral_toMeasure
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.toMeasure_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.toMeasure_apply
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.expect_eq_integral_cond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.expect_eq_integral_cond
+
+/--
+info: 'CoreLean.WilsonLoop.TermExpansion.lintegral_toMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TermExpansion.lintegral_toMeasure

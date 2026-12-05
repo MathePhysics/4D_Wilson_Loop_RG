@@ -154,10 +154,10 @@ info: 'CoreLean.WilsonLoop.Loop.point_add_perimeter' depends on axioms: [propext
 /-! ### `Proof.ConvexBound` -/
 
 /--
-info: 'CoreLean.WilsonLoop.norm_sum_weights_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.norm_tsum_weights_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.norm_sum_weights_le
+#print axioms CoreLean.WilsonLoop.norm_tsum_weights_le
 
 /-! ### `Proof.CornerCount` -/
 

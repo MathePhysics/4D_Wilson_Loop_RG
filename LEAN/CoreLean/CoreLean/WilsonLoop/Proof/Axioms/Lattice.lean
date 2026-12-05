@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
+import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
 # Axiom guards: lattice gauge fields (`Lattice/`)
@@ -355,3 +356,29 @@ info: 'CoreLean.WilsonLoop.GaugeTransform.equivFun_apply' depends on axioms: [Qu
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GaugeTransform.equivFun_apply
+
+/-! ### `Lattice.Glue` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GField.measurePreserving_splitEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.measurePreserving_splitEquiv
+
+/--
+info: 'CoreLean.WilsonLoop.GField.measurable_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.measurable_glue
+
+/--
+info: 'CoreLean.WilsonLoop.GField.restrict_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.restrict_glue
+
+/--
+info: 'CoreLean.WilsonLoop.GField.glue_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.glue_restrict

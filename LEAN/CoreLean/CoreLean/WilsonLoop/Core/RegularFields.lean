@@ -1,6 +1,7 @@
 import CoreLean.AverageHolo
 import CoreLean.Hessian
 import CoreLean.WilsonLoop.Lattice.GField
+import CoreLean.WilsonLoop.Lattice.Glue
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Core.MinimalSequence
 
@@ -161,6 +162,14 @@ def extend (B : GField G n) (U : SupportField G D) : GField G n :=
 
 /-- The restriction of a gauge field to the bonds of `D`. -/
 def restrict (D : Finset (Site n)) (V : GField G n) : SupportField G D := fun b ↦ V b.1.1 b.1.2
+
+/-- The extension of a field on `D` by a background is the gluing along the bonds of `D`. -/
+theorem extend_eq_glue (B : GField G n) (U : SupportField G D) :
+    U.extend B = GField.glue (bondsIn D) U B := rfl
+
+/-- The restriction to the bonds of `D` is the restriction of `GField` to `bondsIn D`. -/
+theorem restrict_eq_restrict (V : GField G n) : restrict D V = GField.restrict (bondsIn D) V :=
+  rfl
 
 theorem extend_of_mem (B : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
     (h : (μ, x) ∈ bondsIn D) : U.extend B μ x = U ⟨(μ, x), h⟩ := by

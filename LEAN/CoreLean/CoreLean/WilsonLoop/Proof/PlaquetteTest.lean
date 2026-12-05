@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Proof.BlockAverage
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
+import CoreLean.WilsonLoop.Core.TermExpansion
 
 /-!
 # The plaquette test of the fine field and the soft decomposition of the bare density
@@ -69,6 +70,9 @@ decomposition of `ϱ₀` by the tests composed with the average
   decomposition of a measure.
 * `CoreLean.WilsonLoop.plaquetteTerm`: the term `P` of the decomposition of `ϱ₀ dU` by the
   plaquette tests.
+* `CoreLean.WilsonLoop.softExpansion`, `CoreLean.WilsonLoop.plaquetteExpansion`: the soft
+  decomposition of a measure, and that of `ϱ₀ dU`, as expansions into terms
+  (`CoreLean.WilsonLoop.TermExpansion`), with the measure `ϱ` (`toMeasure_softExpansion`).
 
 ## Main results
 
@@ -325,6 +329,24 @@ theorem sum_softPiece (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (
       softChi_mem_Icc _ _)
   simp only [softPiece, softTerm_eq_powersetWeight κ t _ (Finset.mem_powerset.1 hP)]
 
+/-- **The soft decomposition as an expansion into terms**: the terms `Π_P ϱ`, `P ⊆ s`, as terms
+whose fields are the points of `α` (`ExpansionTerm.ofWithDensity`), with the integrand
+`χ(s \ P; f, t) χ^c(P; f, t)`; its measure is `ϱ` (`toMeasure_softExpansion`). -/
+def softExpansion (ϱ : Measure α) [SFinite ϱ] (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
+    (s : Finset ι) : TermExpansion α where
+  Index := s.powerset
+  term P := ExpansionTerm.ofWithDensity ϱ (fun a ↦ (softTerm κ t (fun i ↦ f i a) s P).toNNReal)
+    (measurable_softTerm hκ hf s P).real_toNNReal
+
+theorem toMeasure_softExpansion (ϱ : Measure α) [SFinite ϱ] (hκ : 0 < κ)
+    (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
+    (softExpansion (t := t) ϱ hκ hf s).toMeasure = ϱ := by
+  conv_rhs => rw [← sum_softPiece ϱ hκ hf s (t := t)]
+  change Measure.sum (fun P : s.powerset ↦ (ExpansionTerm.ofWithDensity _ _ _).toMeasure) = _
+  simp_rw [ExpansionTerm.toMeasure_ofWithDensity]
+  rw [Measure.sum_fintype]
+  exact Finset.sum_coe_sort s.powerset fun P ↦ softPiece ϱ κ t f s P
+
 /-- The masses of the terms of the soft decomposition add up to that of the measure. -/
 theorem sum_softPiece_apply (ϱ : Measure α) (hκ : 0 < κ) (hf : ∀ i, Measurable (f i))
     (s : Finset ι) (S : Set α) : ∑ P ∈ s.powerset, softPiece ϱ κ t f s P S = ϱ S := by
@@ -449,6 +471,16 @@ variable {κ}
 theorem sum_plaquetteTerm (hκ : 0 < κ) (s : Finset ι) :
     ∑ P ∈ s.powerset, plaquetteTerm G n β D κ t s P = bareMeasure G n β :=
   sum_softPiece _ hκ (fun i ↦ measurable_plaqTest D i) s
+
+/-- The decomposition of the bare measure `ϱ₀ dU` by the plaquette tests as an expansion into
+the terms `Π_P ϱ₀`, `P ⊆ s` (`CoreLean.WilsonLoop.softExpansion`). -/
+def plaquetteExpansion (hκ : 0 < κ) (s : Finset ι) : TermExpansion (GField G n) :=
+  softExpansion (t := t) (bareMeasure G n β) hκ (fun i ↦ measurable_plaqTest D i) s
+
+/-- The measure of the expansion `plaquetteExpansion` is the bare measure. -/
+theorem toMeasure_plaquetteExpansion (hκ : 0 < κ) (s : Finset ι) :
+    (plaquetteExpansion G n β D t hκ s).toMeasure = bareMeasure G n β :=
+  toMeasure_softExpansion _ hκ _ s
 
 /-- The masses of the terms add up to the partition function: `∑_P (Π_P ϱ₀)(𝕋) = Z_K`. -/
 theorem sum_plaquetteTerm_apply_univ (hκ : 0 < κ) (s : Finset ι) :

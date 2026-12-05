@@ -489,6 +489,18 @@ info: 'CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn' depends on axi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn
 
+/--
+info: 'CoreLean.WilsonLoop.toMeasure_softExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toMeasure_softExpansion
+
+/--
+info: 'CoreLean.WilsonLoop.toMeasure_plaquetteExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toMeasure_plaquetteExpansion
+
 /-! ### `Proof.ProductMeasure` -/
 
 /--
