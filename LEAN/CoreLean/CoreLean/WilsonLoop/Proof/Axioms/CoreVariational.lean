@@ -235,6 +235,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.Support.isCritical_of_isMinimal
 
+/--
+info: 'CoreLean.WilsonLoop.IsCritical.of_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCritical.of_mem_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.IsCritical.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCritical.mono
+
 /-! ### `Core.CubeCollar` -/
 
 /--
@@ -696,6 +708,12 @@ info: 'CoreLean.WilsonLoop.plaqDev_dataPlaqField_of_subset' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.plaqDev_dataPlaqField_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.IsRegularData.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRegularData.mono
 
 /-! ### `Core.VariationalCovariance` -/
 

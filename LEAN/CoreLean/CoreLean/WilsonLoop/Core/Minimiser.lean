@@ -1,3 +1,7 @@
+import CoreLean.WilsonLoop.Core.CriticalCovariance
+import CoreLean.WilsonLoop.Core.CriticalExistence
+import CoreLean.WilsonLoop.Core.CriticalMinimality
+import CoreLean.WilsonLoop.Core.CriticalRegular
 import CoreLean.WilsonLoop.Core.CubeCollar
 
 /-!
@@ -15,12 +19,15 @@ regular with a constant `ε₁ ≤ a^v_1`:
 `thm:support` (l.7026) says that the theorem holds with the same numbers on every support `W`
 (`def:support`), with `𝔘_W`, `𝔙_W`, `A_W` and the gauge transformations of the sites of `W`.  This
 file states the two theorems together, at the generality of the support, as
-`CoreLean.WilsonLoop.exists_isCriticalOrbit`, with a `sorry`: they are the root of the minimiser
-branch of the proof.  It states the extension (i′) (the minimal fields form one orbit) as
-`CoreLean.WilsonLoop.exists_isMinimalOrbit`, also with a `sorry`, and derives from these what the
-rest of the library uses: the hypothesis `CoreLean.WilsonLoop.MinimalOrbit` of
-`Core/MinimalOrbit.lean` at the Core's numbers, the part of (i′) which the Core proves, the
-statements with upstream's supported critical fields, and the problem of a cube.
+`CoreLean.WilsonLoop.exists_isCriticalOrbit`, the root of the minimiser branch of the proof, and
+with the extension (i′) (the minimal fields form one orbit) as
+`CoreLean.WilsonLoop.exists_isMinimalOrbit`.  Both are proved here from the nodes of the Core's
+proof, which are stated in `Core/CriticalExistence.lean`, `Core/CriticalRegular.lean`,
+`Core/CriticalMinimality.lean` and `Core/CriticalCovariance.lean` (with `sorry`s there).  The
+file derives from these what the rest of the library uses: the hypothesis
+`CoreLean.WilsonLoop.MinimalOrbit` of `Core/MinimalOrbit.lean` at the Core's numbers, the part of
+(i′) which the Core proves, the statements with upstream's supported critical fields, and the
+problem of a cube.
 
 ## Main definitions
 
@@ -37,10 +44,12 @@ statements with upstream's supported critical fields, and the problem of a cube.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_isCriticalOrbit`: `thm:minimiser`(i), (ii) and `thm:support`
-  (`sorry`).
-* `CoreLean.WilsonLoop.exists_isMinimalOrbit`: the same with (i′) (`sorry`); it implies
-  `exists_isCriticalOrbit`
+* `CoreLean.WilsonLoop.minimalOrbit_of_criticalIsStrictMin`: (i), (ii), (i′) on a set `W` from
+  the nodes of the proof.
+* `CoreLean.WilsonLoop.exists_isMinimalOrbit`: `thm:minimiser`(i), (ii) and `thm:support`, with
+  (i′), from the nodes of the proof.
+* `CoreLean.WilsonLoop.exists_isCriticalOrbit`: `thm:minimiser`(i), (ii) and `thm:support`, from
+  `exists_isMinimalOrbit`
   (`CoreLean.WilsonLoop.MinimiserConstants.IsMinimalOrbit.isCriticalOrbit`).
 * `CoreLean.WilsonLoop.MinimiserConstants.HoldsOnSupports.mono` (and `IsCriticalOrbit.mono`,
   `IsMinimalOrbit.mono`): monotonicity in the numbers.
@@ -95,16 +104,17 @@ statements with upstream's supported critical fields, and the problem of a cube.
   `𝔘(a^v_0) ∩ 𝔙(V)` do, which the definition of the minimiser of a cube (`def:cube-minimiser`(ii),
   "the minimal configuration ... in the axial gauge") and our `cubeTest` use, is not stated in the
   Core; it follows from the strictness of the minimum in the proof of (i) (l.6908,
-  `lem:slice-convexity`, `lem:admissible-explicit`(iii)).  It is the separate statement
-  `exists_isMinimalOrbit`, so that `exists_isCriticalOrbit`, the Core's statement, does not depend
-  on it.
+  `lem:slice-convexity`, `lem:admissible-explicit`(iii)).  The proof here runs the minimality
+  argument at the critical field itself (`CriticalIsStrictMin`, `Core/CriticalMinimality.lean`),
+  which gives (ii) and (i′) together, so that `exists_isCriticalOrbit` is derived from
+  `exists_isMinimalOrbit`.
 * **Gauge transformations.**  The Core's `𝒢_𝐁` on a support consists of the gauge
   transformations of the sites of `W` trivial on `𝐁`; ours (`DomainSeq.detGauges`) are those of
   all fine sites trivial on `𝐁`.  `SupportField.gauge` reads a transformation on the sites of `W`
   only, and every transformation of the sites of `W` extends by `1`, so the orbits are the same.
 * **Upstream's pieces.**  Upstream (`CoreLean.RetainedVariational`, `CoreLean.WalkLocal`) proves
   much of the chain below `thm:minimiser`; the docstring of `exists_isCriticalOrbit` lists the
-  files and lemmas, and what is missing for a proof.
+  files and lemmas, and the docstrings of the nodes say where they enter.
 
 ## References
 
@@ -216,37 +226,25 @@ theorem two_mul_L_le_of_mul_le {b : ℕ} (h : K.R₂ * K.M₁ ≤ L ^ b) : 2 * L
   omega
 
 /-- **A sequence of domains fits the numbers `K`** (Core, `thm:minimiser` and the first remark
-after it): `S.L = L`, the block size `L^e` is at least `M₁`, the separation satisfies
-`R L^e ≥ R₂ M₁`, and `20 M₁ a_k < ℓ_𝕋`, that is `10 M₁ < L^{m_𝕋}` in units of `a₀` (the remark
-before `thm:walks`, l.2868).
+after it): it fits the block size `M₁ = L^{eM₁}` and the separation `R₂` of `K`
+(`DomainSeq.FitsBlock`: `S.L = L`, a block size `L^e ≥ M₁`, `R L^e ≥ R₂ M₁`, and
+`20 M₁ a_k < ℓ_𝕋`, that is `10 M₁ < L^{m_𝕋}` in units of `a₀`, the remark before `thm:walks`,
+l.2868).
 
 A sequence with the block size `M = L^e ≥ M₁` and `RM ≥ R₂ M₁` is one with the block size `M₁` and
 the separation `RM/M₁ ≥ R₂`; `M = M₁`, `R ≥ R₂` is the statement of the theorem.  The condition
 `20 M₁ a_k < ℓ_𝕋` is the standing assumption of the remark before `thm:walks` for the walk
 expansions "and every statement which uses them": the proof of `thm:minimiser` uses
 `thm:propagators` (l.2169) at the block size `M₁` through `lem:plaquette-fields`. -/
-structure Fits {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) : Prop where
-  /-- The scale factor of the sequence is `L`. -/
-  L_eq : S.L = L
-  /-- The block size `L^e` is at least `M₁`. -/
-  eM₁_le : K.eM₁ ≤ e
-  /-- `R L^e ≥ R₂ M₁`. -/
-  R₂_mul_le : K.R₂ * K.M₁ ≤ R * S.L ^ e
-  /-- `20 M₁ a_k < ℓ_𝕋`, in units of `a₀`. -/
-  ten_mul_lt : 10 * K.M₁ < S.L ^ S.mT
+abbrev Fits {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) : Prop :=
+  D.FitsBlock L K.eM₁ K.R₂
 
 variable {K} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R}
 
 /-- A sequence which fits numbers with a larger `M₁` and `R₂` fits `K`. -/
 theorem Fits.of_le {K' : MinimiserConstants G r L} (h : K'.Fits D) (he : K.eM₁ ≤ K'.eM₁)
-    (hR : K.R₂ ≤ K'.R₂) : K.Fits D where
-  L_eq := h.L_eq
-  eM₁_le := he.trans h.eM₁_le
-  R₂_mul_le := (Nat.mul_le_mul hR (Nat.pow_le_pow_right (by have := K.one_lt_L; omega) he)).trans
-    h.R₂_mul_le
-  ten_mul_lt :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by have := K.one_lt_L; omega) he))
-      h.ten_mul_lt
+    (hR : K.R₂ ≤ K'.R₂) : K.Fits D :=
+  DomainSeq.FitsBlock.mono h he hR
 
 theorem Fits.eM₁_le_add (h : K.Fits D) : K.eM₁ ≤ S.mT + S.k := by
   have := h.eM₁_le
@@ -258,12 +256,8 @@ theorem Fits.two_le_R₂_mul (h : K.Fits D) : 2 ≤ K.R₂ * S.L ^ K.eM₁ :=
 
 /-- `RM ≥ 4L` for the sequences of the theorem (the remark after `thm:minimiser`: `RM₁ ≥ 4L`
 because `R ≥ R₂ ≥ R₁`). -/
-theorem Fits.four_mul_L_le (h : K.Fits D) : 4 * S.L ≤ R * S.L ^ e := by
-  obtain ⟨hL, -, hRM, -⟩ := h
-  subst hL
-  have h21 := K.twentyOne_mul_le_R₂
-  have := K.M₁_pos
-  nlinarith
+theorem Fits.four_mul_L_le (h : K.Fits D) : 4 * S.L ≤ R * S.L ^ e :=
+  DomainSeq.FitsBlock.four_mul_L_le h (by have := K.twentyOne_mul_le_R₂; omega)
 
 /-- `a^v_0 ≤ c₂` in the units of the sequence. -/
 theorem Fits.a₀v_le_regAvgSmallConst (h : K.Fits D) : K.a₀v ≤ regAvgSmallConst G r S.L :=
@@ -274,13 +268,12 @@ variable (K)
 /-- **A property holds on every support at the numbers `K`**: `P D W a^v_0 a^v_1 B₃` holds for
 every sequence of domains `D` which fits `K` (`MinimiserConstants.Fits`) and every support `W` of
 it for `M₁` and `R₂` (`def:support`), at the numbers `a^v_0`, `a^v_1`, `B₃` of `K`.  This is the
-shape of the conclusion of `thm:minimiser` with `thm:support`. -/
+shape of the conclusion of `thm:minimiser` with `thm:support`; it is `HoldsOnSupportsAt` at the
+numbers `M₁`, `R₂` of `K`. -/
 def HoldsOnSupports
     (P : ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R], DomainSeq S e he R →
       Finset (Site S.size) → ℝ → ℝ → ℝ → Prop) : Prop :=
-  ∀ ⦃S : Scales⦄ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] (D : DomainSeq S e he R), K.Fits D →
-    ∀ (heM₁ : K.eM₁ ≤ S.mT + S.k) (W : D.Support K.eM₁ heM₁ K.R₂),
-      P D W.sites K.a₀v K.a₁v K.B₃
+  HoldsOnSupportsAt L K.eM₁ K.R₂ fun D W ↦ P D W K.a₀v K.a₁v K.B₃
 
 variable {K}
 
@@ -298,7 +291,7 @@ theorem HoldsOnSupports.mono
     K'.HoldsOnSupports P := by
   intro S e he' R _ D hK heM₁ W
   rw [ha₀, hB]
-  exact hP D _ _ _ _ _ ha₁ (h D (hK.of_le he hR) (by omega) (W.mono he hR))
+  exact hP D _ _ _ _ _ ha₁ (h D (Fits.of_le hK he hR) (by omega) (W.mono he hR))
 
 variable (K) (hr : G.IsLogRadius r) (hG : G.LieInput)
 
@@ -339,9 +332,165 @@ theorem IsMinimalOrbit.mono {K' : MinimiserConstants G r L} (h : K.IsMinimalOrbi
 
 end MinimiserConstants
 
+/-! ### The proof from the nodes on a support -/
+
+section Nodes
+
+variable {G r} {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {W : Finset (Site S.size)}
+
+omit [NeZero N] in
+/-- **`thm:minimiser`(i), (ii) and (i′) on `W` from the nodes of its proof** (Core, the proof of
+`thm:minimiser`, l.6887, rearranged as in `Core/CriticalMinimality.lean`): on a set `W`, if
+* data regular with a constant `ε₁ ≤ a^v_1` have a field critical in `𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)`
+  (`HasCriticalFields`, the induction of the proof),
+* `lem:critical-regular` holds with numbers `c_lc`, `B_lc` (`CriticalRegularBound`),
+* a field critical in `𝔘_W(c) ∩ 𝔙_W(V)` is the strict minimum up to `𝒢_𝐁` on
+  `𝔘_W(a^v_0) ∩ 𝔙_W(V)` (`CriticalIsStrictMin`, with `lem:slice-convexity`), and
+* the critical fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form a union of orbits of `𝒢_𝐁`
+  (`lem:problem-covariance`; `IsCritical.of_mem_orbit`),
+and the numbers satisfy `B₃ a^v_1 ≤ min {c, a^v_0}`, `a^v_0 ≤ c_lc` and
+`B_lc a^v_1 ≤ min {c_lc, c}`, then `MinimalOrbit` holds on `W` at `a^v_0`, `a^v_1`, `B₃`.
+
+(i) is the critical field of the induction, minimal by the strictness node; (ii): a critical field
+of `𝔘_W(a^v_0) ∩ 𝔙_W(V)` lies in `𝔘_W(c)` by `lem:critical-regular`, so that both fields have the
+least action, and the strictness puts it in the orbit; (i′): a minimal field has the least action
+too. -/
+theorem minimalOrbit_of_criticalIsStrictMin {a₀ a₁ B₃ c cₗ Bₗ : ℝ}
+    (hE : HasCriticalFields hr D W hG a₁ B₃) (hCR : CriticalRegularBound hr D W hG cₗ Bₗ)
+    (hM : CriticalIsStrictMin hr D W hG a₀ c)
+    (hcov : ∀ (V : Data G S) (U U' : SupportField G W), IsCritical hr D W hG a₀ V U →
+      U' ∈ MulAction.orbit (D.detGauges G) U → IsCritical hr D W hG a₀ V U')
+    (hB₃ : 0 ≤ B₃) (ha₁ : 0 ≤ a₁) (hc : 0 < c) (hBₗ : 0 ≤ Bₗ) (hB₃c : B₃ * a₁ ≤ c)
+    (hB₃a₀ : B₃ * a₁ ≤ a₀) (ha₀cₗ : a₀ ≤ cₗ) (hBₗcₗ : Bₗ * a₁ ≤ cₗ) (hBₗc : Bₗ * a₁ ≤ c) :
+    MinimalOrbit hr D W hG a₀ a₁ B₃ := by
+  -- the critical field of the induction, in `𝔘_W(c)` and in `𝔘_W(a₀)`
+  have hcrit : ∀ (V : Data G S) (ε₁ : ℝ), ε₁ ≤ a₁ → IsRegularData hr D W V ε₁ →
+      ∃ U, IsCritical hr D W hG c V U ∧ U ∈ regularFields D W hG (B₃ * ε₁) ∧
+        U ∈ regularFields D W hG a₀ := by
+    intro V ε₁ hε₁ hV
+    obtain ⟨U, hU⟩ := hE V ε₁ hε₁ hV
+    have hBε : B₃ * ε₁ ≤ B₃ * a₁ := mul_le_mul_of_nonneg_left hε₁ hB₃
+    exact ⟨U, hU.mono (hBε.trans hB₃c), hU.1.1, regularFields_mono (hBε.trans hB₃a₀) hU.1.1⟩
+  -- a field critical in `𝔘_W(a₀)` lies in `𝔘_W(c)` (`lem:critical-regular`)
+  have hreg : ∀ (V : Data G S) (ε₁ : ℝ) (U : SupportField G W), ε₁ ≤ a₁ →
+      IsRegularData hr D W V ε₁ → IsCritical hr D W hG a₀ V U → IsCritical hr D W hG c V U := by
+    intro V ε₁ U hε₁ hV hU
+    have hBε : Bₗ * max ε₁ 0 ≤ Bₗ * a₁ := mul_le_mul_of_nonneg_left (max_le hε₁ ha₁) hBₗ
+    exact hU.of_mem_regularFields (hCR.mem_regularFields (le_max_right _ _)
+      (hV.mono (le_max_left _ _)) ha₀cₗ (hBε.trans hBₗcₗ) hU hc (hBε.trans hBₗc))
+  refine ⟨fun V ε₁ hε₁ hV ↦ ?_, fun V ε₁ hε₁ hV U₁ U₂ h₁ h₂ ↦ ?_⟩
+  · obtain ⟨U, hUc, hUB, hUa⟩ := hcrit V ε₁ hε₁ hV
+    refine ⟨U, hUB, hM.isMinimal hUc hUa, Set.ext fun U' ↦ ⟨fun hU' ↦ ?_, fun hU' ↦
+      hcov V U U' (hUc.of_mem_regularFields hUa) hU'⟩⟩
+    exact hM.mem_orbit_of_isCritical hUc hUa (hreg V ε₁ U' hε₁ hV hU') hU'.1.1
+  · obtain ⟨U, hUc, -, hUa⟩ := hcrit V ε₁ hε₁ hV
+    rw [MulAction.orbit_eq_iff.2 (hM.mem_orbit_of_isMinimal hUc hUa h₁)]
+    exact hM.mem_orbit_of_isMinimal hUc hUa h₂
+
+end Nodes
+
 /-! ### The theorems of the Core -/
 
 variable {G r}
+
+/-- **The minimal orbit with the orbit of the minimisers** (Core, `thm:minimiser`(i), (ii), l.5604,
+proof l.6887, with `thm:support`, l.7026, and the statement (i′): the minimal fields in
+`𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit of `𝒢_𝐁`).  For a compact connected gauge group (the
+standing assumption of the Core) with a logarithm radius `r_G` and a Lie input, and for `L ≥ 3`,
+there are numbers `M₁`, `R₂`, `a^v_0`, `a^v_1`, `B₃` (`MinimiserConstants`) such that for every
+sequence of domains which fits them (`MinimiserConstants.Fits`), every support `W`, and all data
+regular on `W` with a constant `ε₁ ≤ a^v_1`: (i) there is `U ∈ 𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` minimal in
+`𝔘_W(a^v_0) ∩ 𝔙_W(V)`; (ii) the critical configurations in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form exactly
+the orbit of `U` under `𝒢_𝐁`; (i′) the minimal fields form one orbit of `𝒢_𝐁`.
+
+(i′) is not stated in the Core, which uses it in `def:cube-minimiser`(ii); the proof here derives it
+from the strictness of the minimum of `lem:slice-convexity` (stated in the Core) and the uniqueness
+of `lem:admissible-explicit`(iii), through `CriticalIsStrictMin`, which gives (ii) as well.
+
+**The proof** chooses the numbers from those of four nodes and applies
+`minimalOrbit_of_criticalIsStrictMin` on each support:
+* `exists_hasCriticalFields`: the induction of the proof of `thm:minimiser` (`sorry`);
+* `exists_criticalRegularBound`: `lem:critical-regular` (`sorry`);
+* `exists_criticalIsStrictMin`: the minimality, with the strictness of `lem:slice-convexity`
+  (`sorry`);
+* `IsCritical.of_mem_orbit`: `lem:problem-covariance` for the critical fields and `𝒢_𝐁`, from
+  `SupportField.supportedCriticalField_gauge` and `fieldsWithData_gauge_of_mem_detGauges`
+  (`sorry`).
+The numbers: `M₁` and `R₂` are the largest of the nodes' (with `M₁ ≥ L³ ≥ 10`, `R₂ ≥ 21 L`),
+`a^v_0 = min {a₀, c_lc, c₂}`, `B₃ = B` of the induction, and `a^v_1` is small enough for
+`B₃ a^v_1 ≤ c`, `2 B₃ a^v_1 ≤ a^v_0`, `B_lc a^v_1 ≤ min {c_lc, c}`,
+`B₃ a^v_1 ≤ criticalMarginConst G L`.
+
+Departures from the source: (iii) and (iv) of `thm:minimiser` are not stated (ledger #92); when
+they are added they must be a further conjunct on the same numbers `K`, not a separate
+existential.  The relations among the numbers which involve the numbers of unformalised results
+are omitted (#93); those bounding `a^v_1` from above or `M₁`, `R₂` from below can be restored by
+`IsMinimalOrbit.mono`, the two upper bounds on `a^v_0` not yet.  `M₁` is one of the chosen numbers
+rather than the number of `thm:propagators` (#94).  `c₂` and `criticalMarginConst G L` stand for
+`L⁻² c'₄` and `c_b` (#65).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before `thm:walks` is
+part of `MinimiserConstants.Fits` (#95). -/
+theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG := by
+  obtain ⟨eE, RE, a₁E, BE, ha₁E, hBE, hE⟩ := exists_hasCriticalFields hr hG hconn hL
+  obtain ⟨eC, RC, cC, BC, hcC, hBC, hC⟩ := exists_criticalRegularBound hr hG hconn hL
+  obtain ⟨eM, RM, a₀M, cM, ha₀M, hcM, hM⟩ := exists_criticalIsStrictMin hr hG hconn hL
+  have hc₂ := regAvgSmallConst_pos G hr.pos (by omega : 0 < L)
+  have hcm := criticalMarginConst_pos G L
+  have hBE₀ : 0 < BE := zero_lt_one.trans_le hBE
+  have hBC₀ : 0 < BC := zero_lt_one.trans_le hBC
+  set a₀ := min (min a₀M cC) (regAvgSmallConst G r L) with ha₀_def
+  have ha₀ : 0 < a₀ := lt_min (lt_min ha₀M hcC) hc₂
+  set a₁ := min (min a₁E (min (cM / BE) (a₀ / (2 * BE))))
+    (min (min (cC / BC) (cM / BC)) (criticalMarginConst G L / BE)) with ha₁_def
+  have ha₁ : 0 < a₁ := by positivity
+  have h₁ : a₁ ≤ a₁E := (min_le_left _ _).trans (min_le_left _ _)
+  have h₂ : BE * a₁ ≤ cM := (le_div_iff₀' hBE₀).1
+    ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have h₃ : 2 * BE * a₁ ≤ a₀ := (le_div_iff₀' (by positivity)).1
+    ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  have h₄ : BC * a₁ ≤ cC := (le_div_iff₀' hBC₀).1
+    ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
+  have h₅ : BC * a₁ ≤ cM := (le_div_iff₀' hBC₀).1
+    ((min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
+  have h₆ : BE * a₁ ≤ criticalMarginConst G L := (le_div_iff₀' hBE₀).1
+    ((min_le_right _ _).trans (min_le_right _ _))
+  have hL3 : 10 ≤ L ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left hL 3)
+  let K : MinimiserConstants G r L :=
+    { eM₁ := max (max eE eC) (max eM 3)
+      R₂ := max (max RE RC) (max RM (21 * L))
+      a₀v := a₀
+      a₁v := a₁
+      B₃ := BE
+      ten_le_pow_eM₁ := hL3.trans (Nat.pow_le_pow_right (by omega) (by omega))
+      two_le_eM₁ := by omega
+      twentyOne_mul_le_R₂ := by omega
+      a₀v_pos := ha₀
+      a₁v_pos := ha₁
+      one_le_B₃ := hBE
+      two_mul_B₃_mul_a₁v_le := h₃
+      a₀v_le_regAvgSmallConst := min_le_right _ _
+      B₃_mul_a₁v_le_criticalMarginConst := h₆ }
+  refine ⟨K, fun S e he R _ D hK heM₁ W ↦ ?_⟩
+  have heE : eE ≤ K.eM₁ := by simp [K]
+  have heC : eC ≤ K.eM₁ := by simp [K]
+  have heM : eM ≤ K.eM₁ := by simp [K]
+  have hRE : RE ≤ K.R₂ := by simp [K]
+  have hRC : RC ≤ K.R₂ := by simp [K]
+  have hRM : RM ≤ K.R₂ := by simp [K]
+  have hRM₂ : 2 * S.L ≤ R * S.L ^ e :=
+    le_trans (by omega) (MinimiserConstants.Fits.four_mul_L_le hK)
+  have hcol := W.supportCollar (MinimiserConstants.Fits.two_le_R₂_mul hK)
+  have ha₀c₂ := MinimiserConstants.Fits.a₀v_le_regAvgSmallConst hK
+  refine minimalOrbit_of_criticalIsStrictMin
+    ((hE D (DomainSeq.FitsBlock.mono hK heE hRE) (heE.trans heM₁) (W.mono heE hRE)).mono h₁)
+    (hC D (DomainSeq.FitsBlock.mono hK heC hRC) (heC.trans heM₁) (W.mono heC hRC))
+    ((hM D (DomainSeq.FitsBlock.mono hK heM hRM) (heM.trans heM₁) (W.mono heM hRM)).mono
+      ((min_le_left _ _).trans (min_le_left _ _)) le_rfl)
+    (fun V U U' hU hU' ↦ hU.of_mem_orbit hr G.isClosed_mats hconn hRM₂ hcol ha₀.le ha₀c₂ hU')
+    hBE₀.le ha₁.le hcM hBC₀.le h₂ (by nlinarith) ((min_le_left _ _).trans (min_le_right _ _))
+    h₄ h₅
 
 /-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii), l.5604, proof l.6887, on a support by
 `thm:support`, l.7026).  For a compact connected gauge group (the standing assumption of the
@@ -352,13 +501,12 @@ every support `W`, and all data regular on `W` with a constant `ε₁ ≤ a^v_1`
 `U ∈ 𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)` minimal in `𝔘_W(a^v_0) ∩ 𝔙_W(V)`; (ii) the critical configurations in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form exactly the orbit of `U` under `𝒢_𝐁`.
 
-`exists_isMinimalOrbit` implies this theorem (`MinimiserConstants.IsMinimalOrbit.isCriticalOrbit`):
-a proof of that one proves both.
-
-The proof (Core, l.6887) is an induction over the truncated sequences, each step a fixed point
-(`lem:nearby-critical`, `thm:critical`) in the Landau gauge, minimality by `lem:slice-convexity`,
-and uniqueness by `thm:critical`(ii), (iii) and `lem:admissible-explicit`(iii).  Upstream's proved
-pieces (namespaces `CoreLean.RetainedVariational`, `CoreLean.WalkLocal`):
+It is the part (i), (ii) of `exists_isMinimalOrbit`
+(`MinimiserConstants.IsMinimalOrbit.isCriticalOrbit`), whose proof from the nodes of the Core's
+proof is described there; (ii) uses the strictness of `lem:slice-convexity`, which the Core
+states, as (i′) does, so the two theorems rest on the same open statements.  Upstream's proved
+pieces, to be connected at the nodes (namespaces `CoreLean.RetainedVariational`,
+`CoreLean.WalkLocal`, `CoreLean.RetainedGauge`):
 * `lem:critical` on a support: `retained_critical_supported`
   (`CoreLean/RetainedVariationalSupportedCritical.lean`; here through `IsMinimal.isCritical`);
 * `lem:support`: `retained_support_restriction` (`CoreLean/RetainedSupportRestrictionProof.lean`);
@@ -378,41 +526,14 @@ pieces (namespaces `CoreLean.RetainedVariational`, `CoreLean.WalkLocal`):
 * abstract tools: `CoreLean/SliceConvexity.lean` (strict minimum along slices),
   `CoreLean/FixedPointBall.lean` (`fixed_point_ball`), and `critical_ii_sequence_cone`
   (`CoreLean/LocalLevels.lean`).
-Missing: `prop:fixed-points`, `def:background-field`, `thm:critical`, `lem:slice-convexity`,
-`lem:critical-regular`, `lem:data-extension` and `lem:nearby-critical` on the lattice, and the
-induction over the truncated sequences.
 
-Departures from the source: (iii) and (iv) of `thm:minimiser` are not stated (ledger #92); when
-they are added they must be a further conjunct on the same numbers `K`, not a separate
-existential.  The relations among the numbers which involve the numbers of unformalised results
-are omitted (#93); those bounding `a^v_1` from above or `M₁`, `R₂` from below can be restored by
-`IsCriticalOrbit.mono`, the two upper bounds on `a^v_0` not yet.  `M₁` is one of the chosen
-numbers rather than the number of `thm:propagators` (#94).  `c₂` and `criticalMarginConst G L`
-stand for `L⁻² c'₄` and `c_b` (#65).  The condition `20 M₁ a_k < ℓ_𝕋` of the remark before
-`thm:walks` is part of `MinimiserConstants.Fits`. -/
+Departures from the source: those of `exists_isMinimalOrbit` (ledger #92, #93, #94, #95, #65),
+with `IsCriticalOrbit.mono` in place of `IsMinimalOrbit.mono`. -/
 theorem exists_isCriticalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
-    ∃ K : MinimiserConstants G r L, K.IsCriticalOrbit hr hG := by
-  sorry
-
-/-- **The minimal orbit with the orbit of the minimisers** (Core, `thm:minimiser`(i), (ii) with
-`thm:support`, and the statement (i′): the minimal fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit
-of `𝒢_𝐁`).  (i′) is not stated in the Core, which uses it in `def:cube-minimiser`(ii); it follows
-from the strictness of the minimum in the proof of (i) (l.6908, `lem:slice-convexity`) and
-`lem:admissible-explicit`(iii).
-
-This theorem implies `exists_isCriticalOrbit` (`MinimiserConstants.IsMinimalOrbit.isCriticalOrbit`),
-so a collaborator proves this one only; the Core's own statement `exists_isCriticalOrbit` is kept
-separate so that it does not depend on (i′).  The upstream pieces to use are listed in the
-docstring of `exists_isCriticalOrbit`; for (i′), add the strictness of the minimum
-(`CoreLean/SliceConvexity.lean`) and the axial representative (`retained_axial_representative`).
-Its other departures from the source are those of `exists_isCriticalOrbit` (ledger #92, #93, #94,
-#65), with `IsMinimalOrbit.mono` in place of `IsCriticalOrbit.mono`; (iii) and (iv), when added,
-must be a further conjunct on the same `K`. -/
-theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
-    ∃ K : MinimiserConstants G r L, K.IsMinimalOrbit hr hG := by
-  sorry
+    ∃ K : MinimiserConstants G r L, K.IsCriticalOrbit hr hG :=
+  let ⟨K, hK⟩ := exists_isMinimalOrbit hr hG hconn hL
+  ⟨K, hK.isCriticalOrbit⟩
 
 /-! ### Consequences on a support -/
 

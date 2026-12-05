@@ -120,6 +120,17 @@ theorem IsCritical.supportedCriticalField (h : IsCritical hr D W hG ε₀ V U) :
       (U.toSupported D.toSeqDom D.size_eq_N0) :=
   h.2
 
+/-- A field critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` which lies in `𝔘_W(ε)` is critical in
+`𝔘_W(ε) ∩ 𝔙_W(V)`: the condition on the forms does not depend on the bound. -/
+theorem IsCritical.of_mem_regularFields {ε : ℝ} (h : IsCritical hr D W hG ε₀ V U)
+    (hU : U ∈ regularFields D W hG ε) : IsCritical hr D W hG ε V U :=
+  ⟨⟨hU, h.1.2⟩, h.2⟩
+
+/-- A field critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` is critical in `𝔘_W(ε) ∩ 𝔙_W(V)` for `ε ≥ ε₀`. -/
+theorem IsCritical.mono {ε : ℝ} (h : IsCritical hr D W hG ε₀ V U) (hε : ε₀ ≤ ε) :
+    IsCritical hr D W hG ε V U :=
+  h.of_mem_regularFields (regularFields_mono hε h.1.1)
+
 /-- **Our critical fields are upstream's critical supported fields of the supported constraint
 set** (Core, `def:minimal`(i), `def:support`(iii)): for `0 ≤ ε₀ ≤ c₂`, a set `W` with upstream's
 collar and a sequence with `2L ≤ RM`, `U` is critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` if and only if its

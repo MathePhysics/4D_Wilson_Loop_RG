@@ -16,12 +16,17 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 The statements which remain to be proved are
 `CoreLean.WilsonLoop.exists_flowData_stepCoefficients` and the two statements of Lie theory
 behind the representation constant `c_π`, `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and the two roots of the minimiser branch,
-`CoreLean.WilsonLoop.exists_isCriticalOrbit` and `CoreLean.WilsonLoop.exists_isMinimalOrbit`
-(Core, `thm:minimiser` with `thm:support`).  The results guarded in the files imported here
-are proved from the three standard axioms of Lean and Mathlib, except those which rest on these
-statements (`CoreLean.WilsonLoop.exists_rgConstruction`, and the bounds in terms of `c_π`), whose
-guards record `sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
+`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and the five leaves of the minimiser branch
+(Core, `thm:minimiser` with `thm:support`; its roots `CoreLean.WilsonLoop.exists_isCriticalOrbit`
+and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
+`CoreLean.WilsonLoop.exists_hasCriticalFields`, `CoreLean.WilsonLoop.exists_criticalRegularBound`,
+`CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
+`CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
+`CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`.  The results guarded in the files
+imported here are proved from the three standard axioms of Lean and Mathlib, except those which
+rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds in terms of
+`c_π`, and the roots of the minimiser branch with their consequences), whose guards record
+`sorryAx`.  Each `#guard_msgs` fails the build if the list of axioms of the
 declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
@@ -33,7 +38,7 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
 * `Proof/Axioms/CoreVariational.lean`: averages and variational problems of the Core;
 * `Proof/Axioms/CoreMinimiser.lean`: the minimal orbit of the Core (`thm:minimiser`,
-  `thm:support`), whose two roots are stated with a `sorry`;
+  `thm:support`) and the nodes of its proof, five of them stated with a `sorry`;
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;
 * `Proof/Axioms/CoreProblems.lean`: bridges to upstream's variational problems;
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;

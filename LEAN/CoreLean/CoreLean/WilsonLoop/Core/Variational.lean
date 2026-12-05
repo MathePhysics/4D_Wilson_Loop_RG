@@ -123,6 +123,12 @@ def IsRegularData (V : Data G S) (ε₁ : ℝ) : Prop :=
   ∀ j (hj : j ≤ S.k), ∀ p ∈ D.layerPlaquettes j hj, DomainSeq.plaqCornerSites j hj p ⊆ W →
     (plaqDev (dataPlaqField hr D V j hj) p : ℝ) ≤ ε₁
 
+/-- Data regular with the constant `ε₁` are regular with every larger constant. -/
+theorem IsRegularData.mono {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
+    {W : Finset (Site S.size)} {V : Data G S} {ε₁ ε₁' : ℝ} (h : IsRegularData hr D W V ε₁)
+    (hε : ε₁ ≤ ε₁') : IsRegularData hr D W V ε₁' :=
+  fun j hj p hp hpW ↦ (h j hj p hp hpW).trans hε
+
 /-- On a bond with an end in `Ω_j`, our data on the plaquettes of `Γ_j` is the datum `V_j`. -/
 theorem dataPlaqField_apply_of_mem (V : Data G S) {j : ℕ} (hj : j ≤ S.k)
     {b : Fin 4 × Site (S.cellNum j)}
