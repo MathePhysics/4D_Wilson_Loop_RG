@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
 # Axiom guards: CoreUnitAverage
@@ -579,3 +580,47 @@ info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_half
+
+/-! ### `Core.UnitAverageTrivial` -/
+
+/--
+info: 'CoreLean.RelativeAverage.BsumL_eq_zero_of_forall_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.BsumL_eq_zero_of_forall_mem
+
+/--
+info: 'CoreLean.RelativeAverage.BsumL_stair_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.BsumL_stair_eq_zero
+
+/--
+info: 'CoreLean.RelativeAverage.siteL_ofs_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.siteL_ofs_eq_zero
+
+/--
+info: 'CoreLean.RelativeAverage.TsumL_single_ofs_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.TsumL_single_ofs_single
+
+/--
+info: 'CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC
+
+/--
+info: 'CoreLean.RelativeAverage.Qpl_oneC_single_ofs_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.Qpl_oneC_single_ofs_single
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_one
