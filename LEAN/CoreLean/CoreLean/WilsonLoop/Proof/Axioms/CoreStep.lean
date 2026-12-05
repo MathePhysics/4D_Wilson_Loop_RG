@@ -1,4 +1,6 @@
+import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepSetting
+import CoreLean.WilsonLoop.Core.UnitAverage
 
 /-!
 # Axiom guards: CoreStep
@@ -12,6 +14,20 @@ from) (`Core/UnitAverageEstimates.lean`), and the field `V^{(n)}` about which a 
 (`Core/StepBackground.lean`).  The guards are grouped by the module which declares the result;
 each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.StepBackground` -/
+
+/--
+info: 'CoreLean.WilsonLoop.isGaugeField_evaluationConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isGaugeField_evaluationConfig
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_evaluationField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_evaluationField
 
 /-! ### `Core.StepSetting` -/
 
@@ -106,3 +122,101 @@ info: 'CoreLean.WilsonLoop.Scales.starBonds_succ' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.starBonds_succ
+
+/-! ### `Core.UnitAverage` -/
+
+/--
+info: 'CoreLean.AverageHolo.moveC_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.moveC_zero
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_eq_add
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_zero
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_zero
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_unitC_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_unitC_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitC2_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2_smul
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_congr
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_apply_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_apply_eq_zero
+
+/--
+info: 'CoreLean.WilsonLoop.not_blockPair_unitCentralBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.not_blockPair_unitCentralBond
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_single_unitCentralBond_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_single_unitCentralBond_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.unitH_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitH_apply_unitCentralBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_apply_unitCentralBond
+
+/--
+info: 'CoreLean.WilsonLoop.unitH_apply_of_forall_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_apply_of_forall_ne
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_unitH' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_unitH
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_unitProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_unitProj
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_apply_of_forall_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_apply_of_forall_ne

@@ -511,6 +511,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM' de
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.Support.mem_constraintSet_iff_Mpow_LogM
 
+/--
+info: 'CoreLean.Config.blockAverage_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_congr
+
 /-! ### `Core.MinimalOrbit` -/
 
 /--

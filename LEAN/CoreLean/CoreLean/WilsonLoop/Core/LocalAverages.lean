@@ -30,8 +30,9 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
 
 ## Main statements
 
-* `CoreLean.AverageHolo.avgG_congr`, `CoreLean.WilsonLoop.avgG_scaleSite_congr`: the locality of
-  the average as an equality, for every domain and logarithm of the group mean
+* `CoreLean.AverageHolo.avgG_congr`, `CoreLean.WilsonLoop.avgG_scaleSite_congr`,
+  `CoreLean.Config.blockAverage_congr`: the locality of the average as an equality, for every
+  domain and logarithm of the group mean, and for the average `M` of `def:average`
   (`lem:average`(ii)).
 * `CoreLean.MultiscaleAverages.Mcfg_apply_congr`: the locality of upstream's average `Mcfg`, for
   every domain and logarithm.
@@ -149,6 +150,16 @@ theorem WilsonLoop.avgG_scaleSite_congr {n L : ℕ} [NeZero (L * n)] (hL : Odd L
   unfold blockPair at hU
   rw [hh] at hU ⊢
   exact avgG_congr (by have := Nat.mul_le_mul_left (2 * h + 1) hn; omega) inN log hU
+
+/-- **Locality of the average `M` of `def:average`** (Core, `lem:average`(ii);
+`Config.blockAverage`): two configurations which agree on the positive bonds with both ends in
+the two blocks `B^1(c_-) ∪ B^1(c_+)` of the bond `c` from `y` in the direction `μ` have the same
+average at `c`, for an odd `L` and a block lattice with at least two points per side. -/
+theorem Config.blockAverage_congr {r : ℝ} {L m : ℕ} [NeZero (L * m)] (hL : Odd L) (hm : 2 ≤ m)
+    {U U' : Config N (L * m)} {μ : Fin 4} {y : Site m}
+    (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → U σ w = U' σ w) :
+    U.blockAverage r L μ y = U'.blockAverage r L μ y :=
+  WilsonLoop.avgG_scaleSite_congr hL hm _ _ μ y h
 
 /-! ### Locality of upstream's average and the backward cone -/
 
