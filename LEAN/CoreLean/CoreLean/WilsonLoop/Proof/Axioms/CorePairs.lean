@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.Locality
+import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.Scales
 
@@ -346,6 +347,162 @@ info: 'CoreLean.WilsonLoop.mem_bondsIn_ofs' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.mem_bondsIn_ofs
+
+/-! ### `Core.PairSpace` -/
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toConfig_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toConfig_of_mem
+
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toConfig_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toConfig_restrict
+
+
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.len_le_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.len_le_side
+
+
+
+/--
+info: 'CoreLean.WilsonLoop.HasGaugeOn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HasGaugeOn.congr
+
+/--
+info: 'CoreLean.WilsonLoop.HasGaugeOn.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HasGaugeOn.one
+
+
+/--
+info: 'CoreLean.WilsonLoop.HasGaugeOn.congr_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HasGaugeOn.congr_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.mem_pairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_pairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.IsPairSpaceRep.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsPairSpaceRep.mono
+
+/--
+info: 'CoreLean.WilsonLoop.pairSpace_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.pairSpace_mono
+
+/--
+info: 'CoreLean.WilsonLoop.IsPairSpaceRep.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsPairSpaceRep.restrict
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.restrict_mem_pairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.restrict_mem_pairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.isPairSpaceRep_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isPairSpaceRep_trivial
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.HasGaugeOn.mono_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HasGaugeOn.mono_const
+
+/--
+info: 'CoreLean.WilsonLoop.HasGaugeOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HasGaugeOn.mono
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toConfig_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toConfig_trivial
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_restrict_of_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_restrict_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one
+
+/--
+info: 'CoreLean.WilsonLoop.plaq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaq_one
+
+/--
+info: 'CoreLean.WilsonLoop.boxFactor_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.boxFactor_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.PairSpaceParams.Br_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairSpaceParams.Br_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.mem_sites' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.mem_sites
+
+/--
+info: 'CoreLean.WilsonLoop.CoverBox.IsUnionOfCubes.coverCube_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoverBox.IsUnionOfCubes.coverCube_subset
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.toConfig_ofConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.toConfig_ofConfig
 
 /-! ### `Core.RegularFields` -/
 
