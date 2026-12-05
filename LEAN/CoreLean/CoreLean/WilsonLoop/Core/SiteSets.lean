@@ -161,6 +161,11 @@ theorem IsUnion.mem_iff_centre (h : g.IsUnion X) (x : Site n) :
   rw [cubeOf_centre] at this
   exact this (mem_sites_cubeOf x)
 
+/-- The centre of a cube lies in a union of cubes iff the cube does. -/
+theorem IsUnion.centre_mem_iff (h : g.IsUnion X) (c : g.Idx) : g.centre c ∈ X ↔ g.sites c ⊆ X := by
+  refine ⟨fun hc => ?_, fun hc => hc (centre_mem_sites c)⟩
+  simpa [cubeOf_centre] using h _ hc
+
 theorem isUnion_univ : g.IsUnion univ := fun _ _ _ _ => mem_univ _
 
 theorem isUnion_empty : g.IsUnion ∅ := fun _ hx => absurd hx (notMem_empty _)

@@ -422,6 +422,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch' depends on axioms: [propex
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff
+
 /-! ### `Core.PlaquetteSites` -/
 
 /--
@@ -571,6 +583,12 @@ info: 'CoreLean.WilsonLoop.DistGE.mem_of_dinf_le' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DistGE.mem_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.IsUnion.centre_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.IsUnion.centre_mem_iff
 
 /-! ### `Core.StepRegions` -/
 

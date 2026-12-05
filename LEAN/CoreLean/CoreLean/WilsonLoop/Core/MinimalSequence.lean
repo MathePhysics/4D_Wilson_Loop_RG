@@ -41,6 +41,8 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 ## Main definitions
 
 * `CoreLean.WilsonLoop.Scales.bondCells`: the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond of `T^{(i)}`.
+* `CoreLean.WilsonLoop.Scales.bondsMeeting`: the positive bonds of `T^{(j)}` with an end in a set
+  of sites (Core, `def:density`(iv)).
 * `CoreLean.WilsonLoop.DomainSeq.layerBonds`: the positive bonds of the layer `Γ_j`.
 * `CoreLean.WilsonLoop.DomainSeq.IsDataPlaquette`, `CoreLean.WilsonLoop.DomainSeq.layerPlaquettes`:
   the plaquettes of the data of `Γ_j`, and the positive ones.
@@ -68,6 +70,9 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
   every support (the first sentence of the remark after `def:support`, l.7002).
+* `CoreLean.WilsonLoop.DomainSeq.layerBonds_eq_sdiff`: the layer `Γ_j` has the bonds meeting
+  `Ω_j` and not `Ω_{j+1}`; `CoreLean.WilsonLoop.Scales.mem_bondsMeeting_iff_sites`: for a union
+  of cells, a bond meets the set iff the cell of an end lies in it.
 * `CoreLean.WilsonLoop.DomainSeq.notMem_layerBonds_of_lt`: the layers of the orders `i > j` have
   no bonds when `Ω_{j+1} = ∅`.
 * `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_isUnion`,
@@ -256,6 +261,46 @@ theorem two_mul_L_le_sq : 2 * S.L ≤ S.L ^ 2 := by
   have := S.three_le_L
   nlinarith
 
+/-- The positive bonds `(μ, y)` of `T^{(j)}`, from `y` to `y + e_μ`, with an end in a set `Ω` of
+fine sites, the points of `T^{(j)}` being the centres of their cells.  For the domain `Ω_n` of a
+label these are the bonds on which the block field `V_n` is a field of the label (Core,
+`def:density`(iv)); for a union of cells, an end lies in `Ω` iff its cell does
+(`Scales.mem_bondsMeeting_iff_sites`). -/
+def bondsMeeting (j : ℕ) (hj : j ≤ S.k) (Ω : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.cellNum j)) :=
+  univ.filter fun b ↦
+    (S.cells j hj).centre b.2 ∈ Ω ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Ω
+
+variable {S}
+
+theorem mem_bondsMeeting {j : ℕ} {hj : j ≤ S.k} {Ω : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum j)} :
+    b ∈ S.bondsMeeting j hj Ω ↔
+      (S.cells j hj).centre b.2 ∈ Ω ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Ω := by
+  simp [bondsMeeting]
+
+/-- For a union `Ω` of cells of `T^{(j)}`, a bond meets `Ω` iff the cell of one of its ends lies
+in `Ω`. -/
+theorem mem_bondsMeeting_iff_sites {j : ℕ} {hj : j ≤ S.k} {Ω : Finset (Site S.size)}
+    (hΩ : (S.cells j hj).IsUnion Ω) {b : Fin 4 × Site (S.cellNum j)} :
+    b ∈ S.bondsMeeting j hj Ω ↔
+      (S.cells j hj).sites b.2 ⊆ Ω ∨ (S.cells j hj).sites (b.2 + unit _ b.1) ⊆ Ω := by
+  exact mem_bondsMeeting.trans (or_congr (hΩ.centre_mem_iff _) (hΩ.centre_mem_iff _))
+
+theorem bondsMeeting_mono {j : ℕ} {hj : j ≤ S.k} {Ω Ω' : Finset (Site S.size)} (h : Ω ⊆ Ω') :
+    S.bondsMeeting j hj Ω ⊆ S.bondsMeeting j hj Ω' := fun _ hb ↦
+  mem_bondsMeeting.2 ((mem_bondsMeeting.1 hb).imp (@h _) (@h _))
+
+@[simp]
+theorem bondsMeeting_univ {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj univ = univ := by
+  ext; simp [bondsMeeting]
+
+@[simp]
+theorem bondsMeeting_empty {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj ∅ = ∅ := by
+  ext; simp [bondsMeeting]
+
+variable (S)
+
 end Scales
 
 
@@ -279,6 +324,12 @@ theorem mem_layerBonds {j : ℕ} {hj : j ≤ S.k} {b : Fin 4 × Site (S.cellNum 
         (S.cells j hj).centre b.2 ∉ D.Ω (j + 1) ∧
         (S.cells j hj).centre (b.2 + unit _ b.1) ∉ D.Ω (j + 1) := by
   simp [layerBonds]
+
+/-- The bonds of the layer `Γ_j` are the bonds meeting `Ω_j` which do not meet `Ω_{j+1}`. -/
+theorem layerBonds_eq_sdiff (j : ℕ) (hj : j ≤ S.k) :
+    D.layerBonds j hj = S.bondsMeeting j hj (D.Ω j) \ S.bondsMeeting j hj (D.Ω (j + 1)) := by
+  ext b
+  simp [mem_layerBonds, Scales.mem_bondsMeeting, not_or]
 
 /-- The corners `y`, `y + e_μ`, `y + e_ν`, `y + e_μ + e_ν` of the plaquette `p_{μν}(y)` of
 `T^{(j)}`, as fine sites. -/

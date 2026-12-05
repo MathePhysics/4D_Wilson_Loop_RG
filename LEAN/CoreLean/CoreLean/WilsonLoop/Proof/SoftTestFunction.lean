@@ -26,6 +26,8 @@ the two decompositions, and proves [WL] `lem:soft-decomposition`.
   of the sharp decomposition, for a family of cubes indexed by a `Finset`.  For `P ⊆ s` they are
   the terms `Finset.powersetWeight` of the partitions of unity of the weights `χ̄(f_□ / t)` and
   `1_{f_□ < t}` (`softTerm_eq_powersetWeight`, `sharpTerm_eq_powersetWeight`).
+* `CoreLean.WilsonLoop.softProduct`: the product `χ(D; f, t) = ∏_{□ ⊂ D} χ̄(f_□ / t)` of the
+  soft test functions (Core, `def:soft-test`), the term `P = ∅` of the soft decomposition.
 
 ## Main results
 
@@ -328,6 +330,45 @@ the product of `χ̄(f_□ / t)` over the cubes outside `P` and of `1 - χ̄(f_�
 of `P`. -/
 def softTerm (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) : ℝ :=
   (∏ i ∈ s \ P, softChi κ (f i / t)) * ∏ i ∈ P, (1 - softChi κ (f i / t))
+
+omit [DecidableEq ι] in
+/-- **The product of the soft test functions** `χ(D; f, t) = ∏_{□ ⊂ D} χ̄(f_□ / t)` of the cubes
+of `s` (Core, `def:soft-test`, `eq:soft-term`).  With the plaquette tests of the cubes of `𝗌_j`
+in `X` and `t = ε_j` it is the test function `χ_j(X)` of the step `j`
+([WL] `eq:test-function`; `CoreLean.WilsonLoop.cubeTestProduct`). -/
+def softProduct (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) : ℝ :=
+  ∏ i ∈ s, softChi κ (f i / t)
+
+/-- The term `P = ∅` of the soft decomposition is the product of the soft test functions. -/
+@[simp]
+theorem softTerm_empty (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    softTerm κ t f s ∅ = softProduct κ t f s := by
+  simp [softTerm, softProduct]
+
+/-- A term of the soft decomposition is the product of the soft test functions of the cubes
+outside `P` times the product of the complementary factors of the cubes of `P`. -/
+theorem softTerm_eq_softProduct_mul (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s P : Finset ι) :
+    softTerm κ t f s P = softProduct κ t f (s \ P) * ∏ i ∈ P, (1 - softChi κ (f i / t)) :=
+  rfl
+
+omit [DecidableEq ι] in
+@[simp]
+theorem softProduct_empty (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) : softProduct κ t f ∅ = 1 :=
+  Finset.prod_empty
+
+/-- The product of the soft test functions over a disjoint union is the product of the
+products. -/
+theorem softProduct_union (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) {s s' : Finset ι}
+    (h : Disjoint s s') :
+    softProduct κ t f (s ∪ s') = softProduct κ t f s * softProduct κ t f s' :=
+  Finset.prod_union h
+
+omit [DecidableEq ι] in
+/-- The product of the soft test functions takes values in `[0, 1]`. -/
+theorem softProduct_mem_Icc (κ : ℝ) (t : ℝ≥0∞) (f : ι → ℝ≥0∞) (s : Finset ι) :
+    softProduct κ t f s ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨Finset.prod_nonneg fun _ _ ↦ softChi_nonneg κ _,
+    Finset.prod_le_one₀ (fun _ _ ↦ softChi_nonneg κ _) fun _ _ ↦ softChi_le_one κ _⟩
 
 /-- The term `P ⊆ s` of the sharp decomposition is the term `P` of the partition of unity of the
 powerset of `s` with the weights `1_{f_□ < t}`. -/

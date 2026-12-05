@@ -80,6 +80,8 @@ in `Core/MinimalOrbit.lean`).
 * `CoreLean.WilsonLoop.cubeTest`: the plaquette test `f_□(V_j)`.
 * `CoreLean.WilsonLoop.cubeSoftPiece`: the term `P` of the soft decomposition of a measure on the
   gauge fields of `T^{(j)}` by the tests of the cubes of `𝗌_j` in a finite set.
+* `CoreLean.WilsonLoop.cubeTestProduct`: the test function `χ_j(X)` of the step `j`
+  ([WL] `eq:test-function`).
 
 ## Main results
 
@@ -456,6 +458,24 @@ theorem cubeSoftPiece_renorm (h1 : 1 ≤ C.k) (ϱ : Measure (GField G (C.L * C.c
         (fun c U ↦ cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v (blockAverage G hr C.L U)) s P) :=
   softPiece_renorm G hr C.L ϱ hκ t
     (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc 1 h1 c hG a₀v a₁v) s P
+
+/-- **The test function `χ_j(X)` of the step `j` on a set `X`** (Core, `def:soft-test`; [WL]
+`eq:test-function`): the product `∏_{□ ⊂ X} χ̄(f_□(V_j) / t)` over the cubes `□` of `𝗌_j`
+contained in `X` of the soft test functions of the plaquette tests, at the threshold `t`; the
+Core takes `t = ε_j` and `X` a union of cubes of `𝗌_j`.  For `X = Ω_j` it is the factor
+`χ_j(Ω_j)` of the function under the operation of a term (Core, `eq:density`). -/
+def cubeTestProduct (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) : ℝ :=
+  softProduct κ t (fun c ↦ cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v V) ((C.s j hj).inner X)
+
+theorem cubeTestProduct_mem_Icc (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
+    (V : GField G (C.cellNum j)) :
+    cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
+  softProduct_mem_Icc _ _ _ _
+
+theorem measurable_cubeTestProduct (hκ : 0 < κ) (t : ℝ≥0∞) (X : Finset (Site C.size)) :
+    Measurable (cubeTestProduct C hr eMc M₁ heMc j hj hG a₀v a₁v κ t X) :=
+  measurable_softProduct hκ (fun c ↦ measurable_cubeTest C hr eMc M₁ heMc j hj c hG a₀v a₁v) _
 
 end Soft
 

@@ -311,6 +311,13 @@ theorem measurable_softTerm (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s P :
   simpa only [softTerm_eq_powersetWeight_union] using
     (s ∪ P).measurable_powersetWeight (fun i _ ↦ measurable_softChi_div hκ hf i) P
 
+omit [DecidableEq ι] in
+/-- The product of the soft test functions, as a function of the point, is measurable when the
+tests are. -/
+theorem measurable_softProduct (hκ : 0 < κ) (hf : ∀ i, Measurable (f i)) (s : Finset ι) :
+    Measurable fun a ↦ softProduct κ t (fun i ↦ f i a) s :=
+  Finset.measurable_prod s fun i _ ↦ measurable_softChi_div hκ hf i
+
 /-- The term `Π_P ϱ` of the soft decomposition of the measure `ϱ` by the tests `f_□`, `□ ∈ s`,
 at the threshold `t`: `ϱ` with the density `χ(s \ P; f, t) χ^c(P; f, t)`
 (Core, `def:soft-test`, `eq:soft-term`; [WL] `eq:soft-decomposition`).  It is the term `P` of

@@ -329,6 +329,18 @@ info: 'CoreLean.WilsonLoop.cubeSoftPiece_renorm' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.cubeSoftPiece_renorm
 
+/--
+info: 'CoreLean.WilsonLoop.cubeTestProduct_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.cubeTestProduct_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_cubeTestProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_cubeTestProduct
+
 /-! ### `Core.FieldAverageDomain` -/
 
 /--

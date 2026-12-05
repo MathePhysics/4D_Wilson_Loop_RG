@@ -490,6 +490,12 @@ info: 'CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn' depends on axi
 #print axioms CoreLean.WilsonLoop.plaqDev_le_of_forall_mem_plaquettesIn
 
 /--
+info: 'CoreLean.WilsonLoop.measurable_softProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_softProduct
+
+/--
 info: 'CoreLean.WilsonLoop.toMeasure_softExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -624,6 +630,24 @@ info: 'CoreLean.WilsonLoop.abs_softTerm_sub_le' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.abs_softTerm_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.softProduct_mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softProduct_mem_Icc
+
+/--
+info: 'CoreLean.WilsonLoop.softProduct_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softProduct_union
+
+/--
+info: 'CoreLean.WilsonLoop.softTerm_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.softTerm_empty
 
 /-! ### `Proof.StoppingIndex` -/
 

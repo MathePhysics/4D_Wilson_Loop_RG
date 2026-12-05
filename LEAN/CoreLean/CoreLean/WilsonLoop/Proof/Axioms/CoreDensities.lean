@@ -1,13 +1,37 @@
+import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.TermExpansion
 
 /-!
 # Axiom guards: CoreDensities
 
 The guards of the densities of the Core (`def:density`): the expansions of a measure into
-terms, their masses, weights and term expectations (`Core/TermExpansion.lean`).  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of
-the declaration changes.
+terms, their masses, weights and term expectations (`Core/TermExpansion.lean`), and the labelled
+terms of a density with the local form of their measures (`Core/DensityExpansion.lean`).  The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
+
+/-! ### `Core.DensityExpansion` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DensityExpansion.toMeasure_apply_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DensityExpansion.toMeasure_apply_univ
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.isLocalOn_ofWithDensity_haarField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.isLocalOn_ofWithDensity_haarField
+
+/--
+info: 'CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn
 
 /-! ### `Core.TermExpansion` -/
 
