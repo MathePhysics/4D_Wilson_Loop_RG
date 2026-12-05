@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
+import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialTransport
+import CoreLean.WilsonLoop.Core.MeasurableData
 
 /-!
 # Axiom guards: the axial gauge of the Core (`Core/AxialGauge.lean`)
@@ -197,6 +199,143 @@ info: 'CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf
 
+/-! ### `Core.AxialMinimiser` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.apply_eq_one_of_mem_detGauges' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.apply_eq_one_of_mem_detGauges
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.extend_gauge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.extend_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.Support.containsΩOneBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.Support.containsΩOneBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.exists_isAxialGaugeOn_gauge' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.exists_isAxialGaugeOn_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.gauge_eq_self' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.ContainsΩOneBonds.gauge_eq_self
+
+/--
+info: 'CoreLean.WilsonLoop.IsMinimal.gauge_of_mem_detGauges' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsMinimal.gauge_of_mem_detGauges
+
+/--
+info: 'CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn
+
+/--
+info: 'CoreLean.WilsonLoop.isMinimal_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isMinimal_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.isAxialGaugeOn_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isAxialGaugeOn_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.eq_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eq_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_mem_regularFields' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_mem_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.axialMinimiser_of_not_isRegularData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.axialMinimiser_of_not_isRegularData
+
+/--
+info: 'CoreLean.WilsonLoop.isClosed_minimiserGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isClosed_minimiserGraph
+
+/--
+info: 'CoreLean.WilsonLoop.mem_fiberArgmin_minimiserGraph_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_fiberArgmin_minimiserGraph_iff
+
+/--
+info: 'CoreLean.WilsonLoop.measurableSet_isMinimal_isAxialGaugeOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurableSet_isMinimal_isAxialGaugeOn
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_axialMinimiser' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_axialMinimiser
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_axialMinimiser_of_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_axialMinimiser_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.constraintSet_subset_avgDomainOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.constraintSet_subset_avgDomainOn
+
+/--
+info: 'CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical
+
 /-! ### `Core.AxialTransport` -/
 
 /--
@@ -270,3 +409,11 @@ info: 'CoreLean.WilsonLoop.TransportRule.ax_transport' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.ax_transport
+
+/-! ### `Core.MeasurableData` -/
+
+/--
+info: 'CoreLean.WilsonLoop.GaugeGroup.instPolishSpaceCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GaugeGroup.instPolishSpaceCarrier
