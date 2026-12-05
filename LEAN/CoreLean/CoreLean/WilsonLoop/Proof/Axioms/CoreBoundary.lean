@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BoundaryDataCovariance
 import CoreLean.WilsonLoop.Core.BoundaryField
 import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
 import CoreLean.WilsonLoop.Core.LabelBoundaryField
@@ -9,12 +10,71 @@ import CoreLean.WilsonLoop.Core.LocalisedSequence
 The guards of the boundary fields of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:boundary-field`): the localised sequences (`def:localised-sequence`,
 `Core/LocalisedSequence.lean`), the boundary field `𝐇^{(n)}(𝐔)` of a step and its covariance
-algebra (`Core/BoundaryField.lean`), the boundary fields of a label and of a formation
+algebra (`Core/BoundaryField.lean`), the locality and covariance of the mixed data
+(`Core/BoundaryDataCovariance.lean`), the boundary fields of a label and of a formation
 (`def:other-terms`(ii), `Core/LabelBoundaryField.lean`), and their gauge covariance
-(`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`), where two statements are
-stated with a `sorry` and their guards record `sorryAx`.  The guards are grouped by the module
-which declares the result; each fails the build if the list of axioms of the declaration changes.
+(`lem:boundary-covariance`(i), `Core/LabelBoundaryCovariance.lean`), whose guards record `sorryAx`
+where they rest on a `sorry`.  The guards are grouped by the module which declares the result;
+each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.BoundaryDataCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepCentre_centre_of_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepCentre_centre_of_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_of_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_of_succ_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.background_boundaryData_gauge_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.background_boundaryData_gauge_apply
+
+/--
+info: 'CoreLean.WilsonLoop.dataPlaqField_succ_apply_congr_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.dataPlaqField_succ_apply_congr_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isAxialGauge_gauge_stepCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isAxialGauge_gauge_stepCentre
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_mem_bondsMeeting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_mem_bondsMeeting
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_notMem_bondsMeeting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.boundaryData_gauge_apply_of_notMem_bondsMeeting
 
 /-! ### `Core.BoundaryField` -/
 
@@ -121,13 +181,42 @@ info: 'CoreLean.WilsonLoop.DomainSeq.covariantBoundaryField_eq_of_notMem' depend
 /-! ### `Core.LabelBoundaryCovariance` -/
 
 /--
-info: 'CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge' depends on axioms: [propext,
- sorryAx,
+info: 'CoreLean.WilsonLoop.Label.dataPlaqField_boundaryData_gauge_apply_of_iff' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.dataPlaqField_boundaryData_gauge_apply_of_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Label.dataPlaqField_boundaryData_gauge_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.dataPlaqField_boundaryData_gauge_apply
+
+/--
+info: 'CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryData_gauge_apply_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryData_gauge_apply_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.Label.background_boundaryData_gauge_of_notMem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.background_boundaryData_gauge_of_notMem
 
 /--
 info: 'CoreLean.WilsonLoop.Label.stepBoundaryField_gauge' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
@@ -284,6 +373,30 @@ info: 'CoreLean.WilsonLoop.Label.Formation.boundaryFields_of_lt' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.Formation.boundaryFields_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_step_Ω_iff_of_dinf_le
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundaryData_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundaryData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Label.mem_boundaryRegion_of_mem_step_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.mem_boundaryRegion_of_mem_step_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.Label.boundarySeq_Ω_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.boundarySeq_Ω_of_lt
 
 /-! ### `Core.LocalisedSequence` -/
 

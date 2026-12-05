@@ -31,9 +31,8 @@ and `CoreLean.WilsonLoop.exists_isMinimalOrbit` are proved from them):
 `CoreLean.WilsonLoop.exists_criticalIsStrictMin`,
 `CoreLean.WilsonLoop.SupportField.supportedCriticalField_gauge` and
 `CoreLean.WilsonLoop.fieldsWithData_gauge_of_mem_detGauges`; and the parts of the Core's
-`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the two
-statements of the boundary field of a step (Core, `lem:boundary-covariance`(i)),
-`CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
+`lem:unit-average-bond`, stated with a `sorry` in `Core/UnitAverageEstimates.lean`; and the
+covariance of the boundary field of a step (Core, `lem:boundary-covariance`(i)),
 `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`.  The results
 guarded in the files imported here are proved from the three standard axioms of Lean and Mathlib,
 except those which rest on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds
