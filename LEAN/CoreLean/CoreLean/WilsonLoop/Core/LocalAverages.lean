@@ -35,6 +35,9 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
   `CoreLean.Config.blockAverage_congr`: the locality of the average as an equality, for every
   domain and logarithm of the group mean, and for the average `M` of `def:average`
   (`lem:average`(ii)).
+* `CoreLean.WilsonLoop.stepAverage_apply_congr`: the locality of the average `M` of a step,
+  from `T^{(i)}` to `T^{(i+1)}`, for fields which agree on the bonds of a union of cells containing
+  the ends of the bond.
 * `CoreLean.MultiscaleAverages.Mcfg_apply_congr`: the locality of upstream's average `Mcfg`, for
   every domain and logarithm.
 * `CoreLean.MultiscaleAverages.Mpow_LogM_apply_of_cone`: on a family of bonds closed under the
@@ -298,6 +301,35 @@ theorem fieldAverage_apply_eq_Mpow_LogM_of_mem_bondCells {i : ℕ} (hi : i ≤ S
         (V.cast S.size_eq_nn).toConfig i b.1 (b.2.cast (Scales.cellNum_eq_nn hi)) :=
   fieldAverage_apply_eq_Mpow_LogM S hr hi (S.isUnion_bondCells hi b) hV le_rfl b.1 b.2
     (S.centre_mem_bondCells_left hi b) (S.centre_mem_bondCells_right hi b)
+
+/-! ### The locality of the average of a step -/
+
+variable {S} in
+/-- **The locality of the average `M` from `T^{(i)}` to `T^{(i+1)}`** (Core, `lem:average`(ii)):
+if both ends of a bond of `T^{(i+1)}` are centres in a union `W` of cells of `T^{(j)}`,
+`i + 1 ≤ j`, then the averages at the bond of two fields of `T^{(i)}` which agree on the bonds of
+the points of `T^{(i)}` in `W` are equal. -/
+theorem stepAverage_apply_congr {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j) {V V' : GField G (S.cellNum i)}
+    {μ : Fin 4} {y : Site (S.cellNum (i + 1))}
+    (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+    (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
+    (hV : EqOnBondsIn ((S.cells i (by omega)).pointsIn W) V.toConfig V'.toConfig) :
+    stepAverage S hr i (by omega) V μ y = stepAverage S hr i (by omega) V' μ y := by
+  have e : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
+  refine Subtype.ext ?_
+  change (V.cast e.symm).toConfig.blockAverage r S.L μ y =
+    (V'.cast e.symm).toConfig.blockAverage r S.L μ y
+  refine Config.blockAverage_congr S.odd_L (S.two_le_cellNum _) fun σ w hw hw' ↦ ?_
+  have hc : ∀ x : Site (S.L * S.cellNum (i + 1)),
+      (fun τ ↦ ((x τ).val : ZMod (S.cellNum i))) = x.cast e := fun x ↦
+    (Site.cast_eq_natCast_val e x).symm
+  have h1 := S.centre_natCast_val_mem hj hW hij hy hy' hw
+  have h2 := S.centre_natCast_val_mem hj hW hij hy hy' hw'
+  rw [hc] at h1 h2
+  rw [Site.cast_add_unit] at h2
+  simp only [GField.toConfig_apply, GField.cast_apply, hc]
+  exact hV (σ, _) (mem_bondsIn.2 ⟨CubeGrid.mem_pointsIn.2 h1, CubeGrid.mem_pointsIn.2 h2⟩)
 
 /-! ### The constraints of the layers -/
 

@@ -217,6 +217,18 @@ info: 'CoreLean.WilsonLoop.blockIdx_blockCtr_add_intCast' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.blockIdx_blockCtr_add_intCast
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.centre_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.centre_add
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.dinf_centre_add_unit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.dinf_centre_add_unit_le
+
 /-! ### `Core.Label` -/
 
 /--

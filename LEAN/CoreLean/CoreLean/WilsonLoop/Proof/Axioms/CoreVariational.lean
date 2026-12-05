@@ -97,6 +97,12 @@ info: 'CoreLean.WilsonLoop.sqrt_mul_eight_mul_le_of_le_avgDomainConst' depends o
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.sqrt_mul_eight_mul_le_of_le_avgDomainConst
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_cells_zero_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_cells_zero_cast
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--
@@ -517,6 +523,12 @@ info: 'CoreLean.Config.blockAverage_congr' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms CoreLean.Config.blockAverage_congr
 
+/--
+info: 'CoreLean.WilsonLoop.stepAverage_apply_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.stepAverage_apply_congr
+
 /-! ### `Core.MinimalOrbit` -/
 
 /--
@@ -792,6 +804,12 @@ info: 'CoreLean.WilsonLoop.Data.continuous_background' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.continuous_background
+
+/--
+info: 'CoreLean.WilsonLoop.Data.background_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Data.background_apply
 
 /-! ### `Core.VariationalCovariance` -/
 

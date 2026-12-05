@@ -29,36 +29,17 @@ of axioms of the declaration changes.
 
 /-! ### `Core.DivergenceForm` -/
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /--
 info: 'CoreLean.WilsonLoop.zero_mem_plaqCell' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.zero_mem_plaqCell
 
-
-
 /--
 info: 'CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.congr
-
-
-
 
 /--
 info: 'CoreLean.WilsonLoop.HasDivergenceSize.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -349,30 +330,6 @@ info: 'CoreLean.WilsonLoop.IsLayerPairRep.isPairSpaceRep_of_subset' depends on a
 /-! ### `Core.Locality` -/
 
 /--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.refl
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.symm
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.trans
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.mono
-
-/--
 info: 'CoreLean.WilsonLoop.subset_boxHull' does not depend on any axioms
 -/
 #guard_msgs in
@@ -457,12 +414,6 @@ info: 'CoreLean.WilsonLoop.D0_congr' depends on axioms: [propext, Classical.choi
 #print axioms CoreLean.WilsonLoop.D0_congr
 
 /--
-info: 'CoreLean.WilsonLoop.plaq_congr_of_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaq_congr_of_bondsIn
-
-/--
 info: 'CoreLean.WilsonLoop.Dfw_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -488,22 +439,17 @@ info: 'CoreLean.WilsonLoop.PairOn.toConfig_of_mem' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.toConfig_of_mem
 
-
 /--
 info: 'CoreLean.WilsonLoop.PairOn.toConfig_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.toConfig_restrict
 
-
-
 /--
 info: 'CoreLean.WilsonLoop.CoverBox.len_le_side' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CoverBox.len_le_side
-
-
 
 /--
 info: 'CoreLean.WilsonLoop.HasGaugeOn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -516,7 +462,6 @@ info: 'CoreLean.WilsonLoop.HasGaugeOn.one' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HasGaugeOn.one
-
 
 /--
 info: 'CoreLean.WilsonLoop.HasGaugeOn.congr_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -774,8 +719,69 @@ info: 'CoreLean.WilsonLoop.innerBondsIn_mono' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.innerBondsIn_mono
 
-/-! ### `Core.Scales` -/
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.refl
 
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.symm
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.trans
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.mono
+
+/--
+info: 'CoreLean.WilsonLoop.plaq_congr_of_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaq_congr_of_bondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_congr
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_eq_of_eqOnBondsIn_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_eq_of_eqOnBondsIn_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.eqOnBondsIn_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.eqOnBondsIn_extend
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.extend_congr_background' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.extend_congr_background
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem
+
+/-! ### `Core.Scales` -/
 
 /--
 info: 'CoreLean.WilsonLoop.Scales.four_mul_pow_lt_size' depends on axioms: [propext, Classical.choice, Quot.sound]

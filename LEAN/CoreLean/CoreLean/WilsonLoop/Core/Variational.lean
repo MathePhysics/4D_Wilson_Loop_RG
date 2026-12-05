@@ -101,6 +101,11 @@ variable {G : GaugeGroup N} {S : Scales}
 field on a support is continued. -/
 def background (V : Data G S) : GField G S.size := (V 0).cast S.cellNum_zero
 
+/-- The background `V₀` of data at a fine bond is the datum of the layer `0` at the same bond. -/
+theorem background_apply (V : Data G S) (μ : Fin 4) (x : Site S.size) :
+    V.background μ x = V 0 μ (x.cast S.cellNum_zero.symm) := by
+  rw [background, GField.cast_apply, Site.cast_eq_natCast_val]
+
 /-- The data whose datum of the layer `0` is `V` and whose other data are trivial: the data of a
 label of the order `0` (Core, the proof of `thm:inductive`), which reads the layer `0` only. -/
 def ofZero (V : GField G (S.cellNum 0)) : Data G S :=

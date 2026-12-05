@@ -200,6 +200,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf' depends on
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.gauge_eq_self_of_isAxialGaugeOf
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsAxialGauge.gauge
+
 /-! ### `Core.AxialMinimiser` -/
 
 /--

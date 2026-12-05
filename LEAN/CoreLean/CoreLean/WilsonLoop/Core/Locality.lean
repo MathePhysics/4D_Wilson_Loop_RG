@@ -13,7 +13,6 @@ of `X` (`def:local-divergence-form`, `def:pair-space`).  This file collects thes
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.EqOnBondsIn X U U'`: the configurations agree on the bonds of `X`.
 * `CoreLean.WilsonLoop.boxHull P`: the smallest rectangular box containing `P`.
 * `CoreLean.WilsonLoop.displacement x x'`: the integer vector from `x` to `x'` with the
   coordinates of least absolute value.
@@ -23,8 +22,9 @@ of `X` (`def:local-divergence-form`, `def:pair-space`).  This file collects thes
 * `CoreLean.Transports.IsShortest.mem_of_forall_boxHull`: a shortest path from `x` to `x'` runs in
   every set which contains the image of the box hull of `{0, x' - x}`, when `4|x - x'|₁` is less
   than the period.
-* `CoreLean.WilsonLoop.Config.hol_congr`, `plaq_congr_of_bondsIn`, `Ds2_congr`, `D0_congr`,
-  `Dfw_congr`: transports, plaquettes and differences read the configuration on the bonds of `X`.
+* `CoreLean.WilsonLoop.Config.hol_congr`, `Ds2_congr`, `D0_congr`, `Dfw_congr`: transports and
+  differences read the configuration on the bonds of `X` (`EqOnBondsIn`, with the plaquettes,
+  `plaq_congr_of_bondsIn`, in `Core/RegularFields.lean`).
 * `CoreLean.WilsonLoop.boxHull_pair`: the box hull of two points is their order interval;
   `CoreLean.LatticePaths.inBox_iff_mem_Icc` relates upstream's boxes to order intervals.
 -/
@@ -44,32 +44,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 namespace WilsonLoop
 
 open Blocks Transports LatticePaths
-
-/-! ### Configurations which agree on the bonds of a set -/
-
-/-- **Two configurations agree on the bonds of `X`**: on the positive bonds with both ends in
-`X`. -/
-def EqOnBondsIn [NeZero n] (X : Finset (Site n)) (U U' : Config N n) : Prop :=
-  ∀ b ∈ bondsIn X, U b.1 b.2 = U' b.1 b.2
-
-namespace EqOnBondsIn
-
-variable [NeZero n] {X Y : Finset (Site n)} {U U' U'' : Config N n}
-
-@[refl]
-theorem refl (X : Finset (Site n)) (U : Config N n) : EqOnBondsIn X U U := fun _ _ ↦ rfl
-
-@[symm]
-theorem symm (h : EqOnBondsIn X U U') : EqOnBondsIn X U' U := fun b hb ↦ (h b hb).symm
-
-theorem trans (h : EqOnBondsIn X U U') (h' : EqOnBondsIn X U' U'') : EqOnBondsIn X U U'' :=
-  fun b hb ↦ (h b hb).trans (h' b hb)
-
-/-- Agreement on the bonds of `X` gives agreement on the bonds of every smaller set. -/
-theorem mono (h : EqOnBondsIn X U U') (hY : Y ⊆ X) : EqOnBondsIn Y U U' :=
-  fun b hb ↦ h b (bondsIn_mono hY hb)
-
-end EqOnBondsIn
 
 /-! ### Boxes and displacements -/
 
@@ -203,15 +177,6 @@ theorem D0_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)}
     (hU : EqOnBondsIn X U U') (ψ : Form0 N n) {b : Fin 4 × Site n}
     (hb : b ∈ bondsIn X) : D0 a U ψ b.1 b.2 = D0 a U' ψ b.1 b.2 := by
   simp only [D0, Dfw, hU b hb]
-
-/-- The holonomy of a plaquette of `X` reads the configuration on the bonds of `X` only. -/
-theorem plaq_congr_of_bondsIn {U U' : Config N n} {X : Finset (Site n)} (h : EqOnBondsIn X U U')
-    {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) : plaq U μ ν x = plaq U' μ ν x := by
-  obtain ⟨hx, hxμ, hxν, hxμν⟩ := plaqCorners_subset_iff.1 hp
-  have hxνμ : x + unit n ν + unit n μ ∈ X := by rwa [add_right_comm]
-  rw [plaq_eq, plaq_eq, h (μ, x) (mem_bondsIn.2 ⟨hx, hxμ⟩),
-    h (ν, x + unit n μ) (mem_bondsIn.2 ⟨hxμ, hxμν⟩),
-    h (μ, x + unit n ν) (mem_bondsIn.2 ⟨hxν, hxνμ⟩), h (ν, x) (mem_bondsIn.2 ⟨hx, hxν⟩)]
 
 /-- The forward difference `D_{U,μ} f(x)` at a bond of `X` reads `U` at that bond only. -/
 theorem Dfw_congr (a : ℂ) {U U' : Config N n} {X : Finset (Site n)} (hU : EqOnBondsIn X U U')

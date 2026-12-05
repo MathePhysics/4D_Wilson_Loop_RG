@@ -51,7 +51,8 @@ transformations.  References `l.N` are to lines of that file.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.bondsIn`, `CoreLean.WilsonLoop.innerBondsIn`.
+* `CoreLean.WilsonLoop.bondsIn`, `CoreLean.WilsonLoop.innerBondsIn`;
+  `CoreLean.WilsonLoop.EqOnBondsIn X U U'`: the configurations agree on the bonds of `X`.
 * `CoreLean.WilsonLoop.SupportField`, `.extend`, `.restrict`, `.gauge` (the gauge transformation
   of a gauge field on the whole lattice is `CoreLean.WilsonLoop.GField.gauge` of
   `CoreLean.WilsonLoop.Sanity.Gauge`).
@@ -145,6 +146,50 @@ theorem innerBondsIn_mono {D D' : Finset (Site n)} (h : D ⊆ D') :
   fun _ hb ↦ mem_innerBondsIn.2 fun ν hν ↦
     ⟨((mem_innerBondsIn.1 hb) ν hν).1.trans h, ((mem_innerBondsIn.1 hb) ν hν).2.trans h⟩
 
+/-- **Two configurations agree on the bonds of `X`**: on the positive bonds with both ends in
+`X`. -/
+def EqOnBondsIn (X : Finset (Site n)) (U U' : Config N n) : Prop :=
+  ∀ b ∈ bondsIn X, U b.1 b.2 = U' b.1 b.2
+
+namespace EqOnBondsIn
+
+variable {X Y : Finset (Site n)} {U U' U'' : Config N n}
+
+@[refl]
+theorem refl (X : Finset (Site n)) (U : Config N n) : EqOnBondsIn X U U := fun _ _ ↦ rfl
+
+@[symm]
+theorem symm (h : EqOnBondsIn X U U') : EqOnBondsIn X U' U := fun b hb ↦ (h b hb).symm
+
+theorem trans (h : EqOnBondsIn X U U') (h' : EqOnBondsIn X U' U'') : EqOnBondsIn X U U'' :=
+  fun b hb ↦ (h b hb).trans (h' b hb)
+
+/-- Agreement on the bonds of `X` gives agreement on the bonds of every smaller set. -/
+theorem mono (h : EqOnBondsIn X U U') (hY : Y ⊆ X) : EqOnBondsIn Y U U' :=
+  fun b hb ↦ h b (bondsIn_mono hY hb)
+
+end EqOnBondsIn
+
+/-- The holonomy of a plaquette of `X` reads the configuration on the bonds of `X` only. -/
+theorem plaq_congr_of_bondsIn {U U' : Config N n} {X : Finset (Site n)} (h : EqOnBondsIn X U U')
+    {x : Site n} {μ ν : Fin 4} (hp : plaqCorners x μ ν ⊆ X) : plaq U μ ν x = plaq U' μ ν x := by
+  obtain ⟨hx, hxμ, hxν, hxμν⟩ := plaqCorners_subset_iff.1 hp
+  have hxνμ : x + unit n ν + unit n μ ∈ X := by rwa [add_right_comm]
+  rw [plaq_eq, plaq_eq, h (μ, x) (mem_bondsIn.2 ⟨hx, hxμ⟩),
+    h (ν, x + unit n μ) (mem_bondsIn.2 ⟨hxμ, hxμν⟩),
+    h (μ, x + unit n ν) (mem_bondsIn.2 ⟨hxν, hxνμ⟩), h (ν, x) (mem_bondsIn.2 ⟨hx, hxν⟩)]
+
+omit [NeZero n] in
+/-- The corners of the plaquette `p_{μν}(y)` of `T^{(j)}`, as fine sites, are the centres of the
+corners of the plaquette (`DomainSeq.plaqCornerSites`). -/
+theorem DomainSeq.centre_mem_plaqCornerSites_of_mem {S : Scales} {j : ℕ} (hj : j ≤ S.k)
+    {y x : Site (S.cellNum j)} {μ ν : Fin 4} (hx : x ∈ plaqCorners y μ ν) :
+    (S.cells j hj).centre x ∈ DomainSeq.plaqCornerSites j hj (y, μ, ν) := by
+  have h := DomainSeq.centre_mem_plaqCornerSites hj y μ ν
+  simp only [plaqCorners, mem_insert, mem_singleton] at hx
+  rcases hx with rfl | rfl | rfl | rfl
+  exacts [h.1, h.2.1, h.2.2.1, h.2.2.2.1]
+
 /-- An inner bond of `D` is a bond of `D`. -/
 theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ bondsIn D := by
   intro b hb
@@ -207,6 +252,21 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
 theorem extend_congr (B B' : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
     (h : (μ, x) ∈ bondsIn D) : U.extend B μ x = U.extend B' μ x := by
   rw [extend_of_mem _ _ h, extend_of_mem _ _ h]
+
+/-- Two backgrounds give extensions which agree on the bonds of `D`, as configurations. -/
+theorem eqOnBondsIn_extend (B B' : GField G n) (U : SupportField G D) :
+    EqOnBondsIn D (U.extend B).toConfig (U.extend B').toConfig :=
+  fun _ hb ↦ congrArg Subtype.val (extend_congr B B' U hb)
+
+/-- **The continuation reads the background off the bonds of `D` only**: two backgrounds which
+agree on the bonds which are not bonds of `D` give the same continuation. -/
+theorem extend_congr_background {B B' : GField G n} (h : ∀ b ∉ bondsIn D, B b.1 b.2 = B' b.1 b.2)
+    (U : SupportField G D) : U.extend B = U.extend B' := by
+  funext μ x
+  by_cases hb : (μ, x) ∈ bondsIn D
+  · exact extend_congr B B' U hb
+  · rw [extend_of_notMem _ _ hb, extend_of_notMem _ _ hb]
+    exact h _ hb
 
 /-- The extension depends continuously on the field. -/
 theorem continuous_extend (B : GField G n) :
@@ -293,22 +353,23 @@ instance instContinuousSMulGaugeTransform :
 /-- The holonomy of a plaquette of `D` does not depend on the background. -/
 theorem plaq_extend_congr (B B' : GField G n) (U : SupportField G D) {x : Site n} {μ ν : Fin 4}
     (hp : (x, μ, ν) ∈ plaquettesIn D) :
-    plaq (U.extend B).toConfig μ ν x = plaq (U.extend B').toConfig μ ν x := by
-  obtain ⟨hx, hxμ, hxν, hxμν⟩ := plaqCorners_subset_iff.1 (mem_plaquettesIn.1 hp).2
-  have hxνμ : x + unit n ν + unit n μ ∈ D := by rwa [add_right_comm]
-  simp only [plaq_eq, GField.toConfig]
-  rw [extend_congr B B' U (mem_bondsIn.2 ⟨hx, hxμ⟩),
-    extend_congr B B' U (mem_bondsIn.2 ⟨hxμ, hxμν⟩),
-    extend_congr B B' U (mem_bondsIn.2 ⟨hxν, hxνμ⟩),
-    extend_congr B B' U (mem_bondsIn.2 ⟨hx, hxν⟩)]
+    plaq (U.extend B).toConfig μ ν x = plaq (U.extend B').toConfig μ ν x :=
+  plaq_congr_of_bondsIn (eqOnBondsIn_extend B B' U) (mem_plaquettesIn.1 hp).2
+
+/-- **The deviation of a plaquette reads the field on the bonds of the plaquette only**: two
+fields which agree on the four bonds of `p_{μν}(x)` have the same `|V(∂p) - 1|`. -/
+theorem _root_.CoreLean.WilsonLoop.plaqDev_congr {V V' : GField G n}
+    {p : Site n × Fin 4 × Fin 4}
+    (h : EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) V.toConfig V'.toConfig) :
+    plaqDev V p = plaqDev V' p := by
+  ext
+  simp only [coe_plaqDev, plaq_congr_of_bondsIn h subset_rfl]
 
 /-- `|U(∂p) - 1|` for a plaquette of `D` does not depend on the background. -/
 theorem plaqDev_extend_congr (B B' : GField G n) (U : SupportField G D)
     {p : Site n × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn D) :
-    plaqDev (U.extend B) p = plaqDev (U.extend B') p := by
-  obtain ⟨x, μ, ν⟩ := p
-  ext
-  simp only [coe_plaqDev, plaq_extend_congr B B' U hp]
+    plaqDev (U.extend B) p = plaqDev (U.extend B') p :=
+  plaqDev_congr ((eqOnBondsIn_extend B B' U).mono (mem_plaquettesIn.1 hp).2)
 
 /-- The plaquettes of a gauge transform of a gauge field are conjugated: `|V^u(∂p) - 1|` equals
 `|V(∂p) - 1|` (`lem:norms`(ii)). -/
@@ -321,6 +382,15 @@ theorem _root_.CoreLean.WilsonLoop.plaqDev_gauge (V : GField G n) (u : Site n �
   congr 1
   simp only [Ad, Units.val_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one]
   rw [Units.mul_inv]
+
+/-- **The local gauge invariance of the deviation of a plaquette** (`lem:norms`(ii)): if a field
+`V'` agrees with the gauge transform `V^u` of `V` on the four bonds of a plaquette, then
+`|V'(∂p) - 1| = |V(∂p) - 1|`. -/
+theorem _root_.CoreLean.WilsonLoop.plaqDev_eq_of_eqOnBondsIn_gauge {V V' : GField G n}
+    (u : Site n → G.carrier) {p : Site n × Fin 4 × Fin 4}
+    (h : EqOnBondsIn (plaqCorners p.1 p.2.1 p.2.2) V'.toConfig (V.gauge u).toConfig) :
+    plaqDev V' p = plaqDev V p :=
+  (plaqDev_congr h).trans (plaqDev_gauge V u p)
 
 /-- The supremum `sup_{p ⊂ T} |U(∂p) - 1|` over the plaquettes in a set `T` of sites, for a field
 on `D` (the supremum of `eq:plaquette-test`, without the factor `(a_j/a₀)²`).  For `T ⊆ D` it does

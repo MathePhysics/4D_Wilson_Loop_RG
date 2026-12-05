@@ -221,6 +221,12 @@ theorem Scales.centre_cells_zero (z : Site (S.cellNum 0)) :
   simp only [CubeGrid.centre, Scales.cells, blockCtr, Scales.grid_side, pow_zero, one_mul]
   rfl
 
+/-- The centre of the point of `T^{(0)}` with the coordinates of a fine site (read through
+`ℓ_𝕋/a₀ = ℓ_𝕋/a₀`, `Scales.cellNum_zero`) is that site. -/
+theorem Scales.centre_cells_zero_cast (x : Site S.size) :
+    (S.cells 0 (Nat.zero_le _)).centre (x.cast S.cellNum_zero.symm) = x :=
+  (S.centre_cells_zero _).trans (funext fun σ ↦ by simp)
+
 end WilsonLoop
 
 end CoreLean

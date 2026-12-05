@@ -409,6 +409,29 @@ theorem cubeOf_add_centre (x : Site n) (u : g.Idx) :
 theorem centre_neg (u : g.Idx) : g.centre (-u) = -g.centre u :=
   funext fun μ => blockCtr_neg g.side_mul_num (u μ)
 
+variable (g) in
+/-- **The centres of the cubes are additive**: the centre of the cube `c + c'` is the sum of the
+centres of `c` and `c'`; for instance that of `c + e_μ` is the centre of `c` moved by the side in
+the direction `μ`. -/
+theorem centre_add (c c' : g.Idx) : g.centre (c + c') = g.centre c + g.centre c' :=
+  funext fun μ ↦ blockCtr_add g.side_mul_num (c μ) (c' μ)
+
+variable (g) in
+/-- **The ends of a bond of a grid are at the `ℓ^∞`-distance at most the side**: the centres of
+the cubes `c` and `c + e_μ`. -/
+theorem dinf_centre_add_unit_le (c : g.Idx) (μ : Fin 4) :
+    Blocks.dinf (g.centre c) (g.centre (c + unit _ μ)) ≤ g.side := by
+  refine Blocks.dinf_le_iff.2 fun ν ↦ ?_
+  rw [g.centre_add, Pi.add_apply, sub_add_cancel_left, Blocks.cd_neg]
+  have ht : ((if ν = μ then 1 else 0 : ℤ) : ZMod g.num) = unit g.num μ ν := by
+    by_cases h : ν = μ
+    · subst h; simp [unit]
+    · simp [unit, h]
+  change Blocks.cd (blockCtr g.side (unit g.num μ ν) : ZMod n) ≤ g.side
+  rw [blockCtr_eq_intCast g.side_mul_num ht]
+  refine (Blocks.cd_intCast_le _).trans ?_
+  split_ifs <;> simp
+
 open scoped Pointwise in
 /-- **The union of the cubes of a translate**: translating a union of cubes by the vector `u` of
 the indices translates its sites by the centre of `u`, a vector of the lattice of the centres

@@ -551,6 +551,25 @@ theorem IsAxialGaugeOf.gauge {F₀ F : GField G S.size} (hF : D.IsAxialGaugeOf �
   have hk : n + 1 ≤ S.k := (Nat.succ_le_of_lt hn).trans (D.toDomSeq.sc_le x)
   rw [𝔱.chainStep_gauge hr F w hk, 𝔱.chainStep_gauge hr F₀ w hk, hF x n hn]
 
+/-- **A gauge transformation constant along the chains preserves the axial gauge** (Core, the
+proof of `lem:boundary-covariance`(i): "the transform by `ŵ` of a configuration in the axial gauge
+is in the axial gauge, because `ŵ` is constant on the blocks of the points of the determining
+set"): if `u` takes the same value at the points `x_{n+1}` and `x_n` of the chain of every fine
+site `x`, for the orders `n < j(x)`, then the transform by `u` of a field in the axial gauge is in
+the axial gauge.  The steps of the chain are conjugated by these values (`chainStep_gauge`). -/
+theorem IsAxialGauge.gauge {F : GField G S.size} (hF : D.IsAxialGauge 𝔱 hr F)
+    {u : Site S.size → G.carrier}
+    (hu : ∀ x, ∀ n (hn : n < D.toDomSeq.sc x),
+      u ((S.cells (n + 1) (hn.trans_le (D.toDomSeq.sc_le x))).centre
+          ((S.cells (n + 1) (hn.trans_le (D.toDomSeq.sc_le x))).cubeOf x)) =
+        u ((S.cells n (hn.trans_le (D.toDomSeq.sc_le x)).le).centre
+          ((S.cells n (hn.trans_le (D.toDomSeq.sc_le x)).le).cubeOf x))) :
+    D.IsAxialGauge 𝔱 hr (F.gauge u) := by
+  rw [isAxialGauge_iff] at hF ⊢
+  intro x n hn
+  rw [𝔱.chainStep_gauge hr F u (hn.trans_le (D.toDomSeq.sc_le x)), hF x n hn, mul_one, hu x n hn,
+    mul_inv_cancel]
+
 /-- **`lem:axial-representative`, covariance**: for every gauge transformation `w`, the
 representative of `F^w` in the axial gauge of `F₀^w` is `w u w⁻¹`, `u` the representative of `F`
 in the axial gauge of `F₀`.  The Core states it for `w` constant on the blocks `Δ(y)`, `y ∈ 𝐁`;
