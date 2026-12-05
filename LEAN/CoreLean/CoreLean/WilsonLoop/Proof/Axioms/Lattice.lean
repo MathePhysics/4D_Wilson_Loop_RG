@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.Form1Single
+import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
@@ -281,6 +282,200 @@ info: 'CoreLean.Form1.eval_single_of_ne' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms CoreLean.Form1.eval_single_of_ne
+
+/-! ### `Lattice.Form1SupNorm` -/
+
+/--
+info: 'CoreLean.Form1.mem_bondsIn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.mem_bondsIn
+
+/--
+info: 'CoreLean.Form1.bondsIn_mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.bondsIn_mono
+
+/--
+info: 'CoreLean.Form1.restrictOn_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_apply
+
+/--
+info: 'CoreLean.Form1.restrictOn_apply_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_apply_of_mem
+
+/--
+info: 'CoreLean.Form1.restrictOn_apply_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_apply_of_notMem
+
+/--
+info: 'CoreLean.Form1.restrictOn_eq_restrictOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_eq_restrictOn_iff
+
+/--
+info: 'CoreLean.Form1.restrictOn_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_restrictOn
+
+/--
+info: 'CoreLean.Form1.restrictOn_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_eq_self
+
+/--
+info: 'CoreLean.Form1.restrictOn_single_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_single_of_mem
+
+/--
+info: 'CoreLean.Form1.norm_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.norm_single
+
+/--
+info: 'CoreLean.Form1.supNormOn_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_apply
+
+/--
+info: 'CoreLean.Form1.norm_apply_le_supNormOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.norm_apply_le_supNormOn
+
+/--
+info: 'CoreLean.Form1.supNormOn_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_le_iff
+
+/--
+info: 'CoreLean.Form1.supNormOn_eq_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_eq_iSup
+
+/--
+info: 'CoreLean.Form1.supNormOn_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_congr
+
+/--
+info: 'CoreLean.Form1.supNormOn_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_restrictOn
+
+/--
+info: 'CoreLean.Form1.supNormOn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_mono
+
+/--
+info: 'CoreLean.Form1.supNormOn_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_le_norm
+
+/--
+info: 'CoreLean.Form1.continuous_supNormOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.continuous_supNormOn
+
+/--
+info: 'CoreLean.Form1.supNormOn_single_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_single_le
+
+/--
+info: 'CoreLean.Form1.supNormOn_single_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_single_of_mem
+
+/--
+info: 'CoreLean.Form1.isIdempotentElem_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.isIdempotentElem_restrictOn
+
+/--
+info: 'CoreLean.Form1.restrictOn_restrictOn_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_restrictOn_of_le
+
+/--
+info: 'CoreLean.Form1.restrictOn_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_of_forall
+
+/--
+info: 'CoreLean.Form1.restrictOn_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_top
+
+/--
+info: 'CoreLean.Form1.mem_supportedOn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.mem_supportedOn_iff
+
+/--
+info: 'CoreLean.Form1.mem_supportedOn_iff_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.mem_supportedOn_iff_forall
+
+/--
+info: 'CoreLean.Form1.restrictOn_mem_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.restrictOn_mem_supportedOn
+
+/--
+info: 'CoreLean.Form1.isClosed_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.isClosed_supportedOn
+
+/--
+info: 'CoreLean.Form1.supNormOn_of_mem_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_of_mem_supportedOn
+
+/--
+info: 'CoreLean.Form1.supNormOn_of_forall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_of_forall
+
+/--
+info: 'CoreLean.Form1.supNormOn_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.supNormOn_top
 
 /-! ### `Lattice.GField` -/
 

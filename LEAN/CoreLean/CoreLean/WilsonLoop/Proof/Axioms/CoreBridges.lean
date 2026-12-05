@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -11,6 +12,26 @@ upstream's sequences of domains on the torus (`Core/SeqDomBridge.lean`), layer b
 are grouped by the module which declares the result; each fails the build if the list of axioms
 of the declaration changes.
 -/
+
+/-! ### `Core.BondsIn` -/
+
+/--
+info: 'CoreLean.Form1.mem_bondsIn_iff_mem_bondsOf' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.mem_bondsIn_iff_mem_bondsOf
+
+/--
+info: 'CoreLean.Form1.bondsIn_eq_setOf_bondsOf' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.bondsIn_eq_setOf_bondsOf
+
+/--
+info: 'CoreLean.WilsonLoop.coe_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.coe_bondsIn
 
 /-! ### `Core.LayerBondBridge` -/
 
