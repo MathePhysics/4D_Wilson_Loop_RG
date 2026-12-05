@@ -46,6 +46,11 @@ Its pairs are those of the space `𝔘̃^c_j(X; α̃₀, α̃₁)` of Core `def:
   the components of `∇_U A'` and of the forms based at the sites of `X_n` with their cells in `X`.
   The Core says "on the plaquettes of `X_n`" and "on `X_n`"; this reading bounds every plaquette of
   `X` once.
+* **The pairs of sites of the Hölder seminorms** on the layer `X_n` are the pairs `(x, x')` of
+  sites of `X` whose first site `x` lies in `X_n` (`HolderBoundOn` with `T = X_n`), so that the
+  pairs with sites in two layers are counted as well: `def:evaluation-pairs`(E4), whose explicit
+  conditions are those of this definition, says so; `def:pair-space-layers`(i) says "the pairs of
+  sites restricted to `X_n`".  Asking both sites in `X_n` would give a larger space.
 * The forms `K`, `ψ`, `p` are the same for all the layers (the Core: "with … forms `K`, `ψ`, and
   `p` as in `def:local-divergence-form`, which satisfy the following conditions for `n ∈ [j]₀`").
 * The sequence of domains is a function `Ω : ℕ → Finset`, with the Core's convention `Ω₀ = 𝕋`
@@ -58,7 +63,8 @@ upstream's lifted cubes (`CoverBox.isClassCube_iff_liftCube`,
 `DomainSeq.isClassCube_cube_iff_liftCube`), and for `X = 𝕋` a representative of several scales
 has the gauges on the lifted cubes of the classes of the indices `i ≤ j`
 (`IsLayerPairRep.hasGaugeOn_of_liftCube`) and, for `Ω_{j+1} = ∅`, satisfies `Transports.RegA`
-(`IsLayerPairRep.regA`).  Upstream's `Blocks.DomSeq.RegWide` (the
+(`IsLayerPairRep.regA`) and the condition `def:regular-pairs`(v) on its second entry
+(`IsLayerPairRep.isOfSizeOn_Ω`).  Upstream's `Blocks.DomSeq.RegWide` (the
 wide class) is not asked of these pairs: the Core takes the regularity on the wide class from the
 base (`lem:base-setting`, `lem:plaquette-fields`).  Upstream's `Transports.DivSize` asks more than
 `def:regular-pairs`(v) (Hölder bounds over all the pairs of the torus); see the module docstring
@@ -217,7 +223,8 @@ of `X`, `𝐉 = D^*_U K + D_U ψ + p` on the interior bonds of `X`, and for `n �
 
 * (i) `|U(∂p) - 1|, |𝐔(∂p) - 1| ≤ c_{j,n} α_{0,n} (a₀/a_n)²` on the plaquettes of the layer `X_n`,
   and the five numbers of `eq:local-divergence-size`, at the spacing `a_n` with the suprema and the
-  pairs of sites restricted to `X_n`, are at most `c_{j,n} α_{0,n}`;
+  pairs of sites restricted to `X_n`, are at most `c_{j,n} α_{0,n}`, a pair of sites `(x, x')` of
+  `X` being counted in `X_n` when its first site `x` lies in `X_n` (`def:evaluation-pairs`(E4));
 * (ii) every cube `□` of the class of the index `n < j`, and every cube of side between `10 M a_j`
   and `20 M a_j` which is a union of cubes of `π_j` in `Ω_j`, has on `□ ∩ X` a gauge
   `U^v = e^{i a₀ A}` with `a_n ‖A‖_∞, a_n² ‖∇_{id} A‖_∞ ≤ (s_□/a_n) B_r α_{0,n}`;

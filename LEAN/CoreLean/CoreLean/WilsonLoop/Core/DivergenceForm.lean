@@ -14,11 +14,13 @@ latter notion on an arbitrary set `X` of fine sites, with its local Hölder semi
 
 * `CoreLean.WilsonLoop.HolderBoundOn U X T s cell f c β`: the bound `c` of the Hölder seminorm
   `‖f‖^{(j)}_{β,X}` (Core, `eq:holder`, `def:local-divergence-form`) at the scale `s = a_j/a₀`, with
-  the transports of `U`, over the pairs of sites of `T` whose box of cells lies in `X`.
+  the transports of `U`, over the pairs of sites of `X` with their first site in `T` and their box
+  of cells in `X`.
 * `CoreLean.WilsonLoop.SecondEntryForms`: a triple `(K, ψ, p)` of a `2`-form, a `0`-form and a
   `1`-form; `SecondEntryForms.IsFormOf`: `𝐉 = D^*_U K + D_U ψ + p` at the interior bonds of `X`,
   the forms having values in `𝔤^c` and `K` being antisymmetric; `SecondEntryForms.IsOfSizeOn`:
-  the five numbers `eq:local-divergence-size`, restricted to the sites of a set `T`, are at most
+  the five numbers `eq:local-divergence-size`, with the suprema restricted to the sites of a set
+  `T` and the pairs of the Hölder seminorms to those with their first site in `T`, are at most
   `γ`.
 * `CoreLean.WilsonLoop.HasDivergenceSize G S U X j β γ J`: `𝐉` is of the size `γ` at the scale `j`
   on `X` with respect to `U` (Core, `def:local-divergence-form`).
@@ -77,9 +79,12 @@ variable [NeZero n]
 /-! ### The local Hölder seminorm -/
 
 /-- **The Hölder bound on `X`** (Core, `def:local-divergence-form`, the seminorm
-`‖f‖^{(j)}_{β,X}` of `eq:holder`, with the pairs restricted to `T`): for every component `f i`
-with the cell `cell i` (offsets from its base site), every pair of sites `x, x'` of `T` with
-`0 < |x - x'|₁ ≤ s` whose box of cells (the box hull of `cell i ∪ (δ + cell i)`, `δ` the
+`‖f‖^{(j)}_{β,X}` of `eq:holder`, with the first sites of the pairs in `T`): for every component
+`f i`
+with the cell `cell i` (offsets from its base site), every pair of sites `x, x'` of `X` whose
+first site `x` lies in `T` (Core, `def:evaluation-pairs`(E4): "a pair of sites `(x, x')` of `X`
+is counted in `X_i` if its first site `x` lies in `X_i`"), with `0 < |x - x'|₁ ≤ s`, whose box
+of cells (the box hull of `cell i ∪ (δ + cell i)`, `δ` the
 displacement) lies in `X`, and every shortest path `γ` from `x` to `x'`,
 `‖Ad_{U(γ)} f_i(x') - f_i(x)‖ ≤ c (|x - x'|₁ / s)^β`.  The scale is `s = a_j / a₀`, and `c` bounds
 the seminorm: `a_j² ‖f‖^{(j)}_{β,X} ≤ γ` is `HolderBoundOn U X X (L^j) cell f (γ / a_j²) β`.  The
@@ -87,7 +92,7 @@ arguments `f c β` are in the order of upstream's `CoreLean.Transports.HolderAt`
 (`holderBoundOn_univ_iff`). -/
 def HolderBoundOn (U : Config N n) (X T : Finset (Site n)) (s : ℕ) {ι : Type*}
     (cell : ι → Set (Fin 4 → ℤ)) (f : ι → Form0 N n) (c β : ℝ) : Prop :=
-  ∀ i x x' γ, x ∈ T → x' ∈ T → IsShortest x x' γ → 0 < d1 x x' → d1 x x' ≤ s →
+  ∀ i x x' γ, x ∈ T → x' ∈ X → IsShortest x x' γ → 0 < d1 x x' → d1 x x' ≤ s →
     (∀ z ∈ boxHull (cell i ∪ (displacement x x' +ᵥ cell i)), ofs x z ∈ X) →
       ‖Ad (U.hol γ) (f i x') - f i x‖ ≤ c * ((d1 x x' : ℝ) / s) ^ β
 
@@ -107,7 +112,15 @@ omit [NeZero n] in
 /-- The Hölder bound on `X` restricted to `T` holds on smaller sets. -/
 theorem mono (h : HolderBoundOn U X T s cell f c β) (hX : X' ⊆ X) (hT : T' ⊆ T) :
     HolderBoundOn U X' T' s cell f c β := fun i x x' γ hx hx' hγ h0 hs hX' ↦
-  h i x x' γ (hT hx) (hT hx') hγ h0 hs fun z hz ↦ hX (hX' z hz)
+  h i x x' γ (hT hx) (hX hx') hγ h0 hs fun z hz ↦ hX (hX' z hz)
+
+omit [NeZero n] in
+/-- **The Hölder bound is local in the first site**: it holds with the first sites in `T` if every
+site of `T` lies in a set `T'` with the bound. -/
+theorem of_forall_mem (h : ∀ x ∈ T, ∃ T', x ∈ T' ∧ HolderBoundOn U X T' s cell f c β) :
+    HolderBoundOn U X T s cell f c β := fun i x x' γ hx hx' hγ h0 hs hX ↦
+  let ⟨_, hxT', hT'⟩ := h x hx
+  hT' i x x' γ hxT' hx' hγ h0 hs hX
 
 omit [NeZero n] in
 /-- The zero form has every Hölder bound `c ≥ 0`. -/
@@ -350,8 +363,9 @@ theorem isFormOf_zero (G : GaugeGroup N) (a : ℂ) (U : Config N n) (X : Finset 
   eq _ _ := by simp [Ds2, Dbw, D0, Dfw, Ad]
 
 /-- **The five numbers of `eq:local-divergence-size` are at most `γ`**, at the scale `j`, with the
-transports of `U`, on `X` and with the suprema and the pairs of sites restricted to `T` (Core,
-`def:local-divergence-form`; `def:pair-space-layers`(i) for `T = X_n`):
+transports of `U`, on `X`, with the suprema restricted to `T` and the pairs of sites of `X` counted
+in `T` when their first site lies in `T` (Core, `def:local-divergence-form`;
+`def:pair-space-layers`(i) for `T = X_n`, with the counting of `def:evaluation-pairs`(E4)):
 `a_j² ‖K‖_∞`, `a_j² ‖K‖^{(j)}_{β,X}`, `a_j² ‖ψ‖_∞`, `a_j² ‖ψ‖^{(j)}_{β,X}`, `a_j³ ‖p‖_∞`. -/
 structure IsOfSizeOn {S : Scales} (F : SecondEntryForms N S.size) (U : Config N S.size)
     (X T : Finset (Site S.size)) (j : ℕ) (β γ : ℝ) : Prop where
@@ -427,6 +441,56 @@ theorem zero (U : Config N S.size) (X T : Finset (Site S.size)) (j : ℕ) (β : 
   ⟨fun _ _ _ _ _ ↦ by simpa using hγ, HolderBoundOn.zero (div_nonneg hγ (by positivity)),
     fun _ _ _ ↦ by simpa using hγ, HolderBoundOn.zero (div_nonneg hγ (by positivity)),
     fun _ _ _ ↦ by simpa using hγ⟩
+
+omit [NeZero n] in
+/-- **The size is local in the sites of `T`**: it holds on `T` if every site of `T` lies in a set
+`T'` on which it holds (the suprema and the pairs are counted by their base or first site). -/
+theorem of_forall_mem (h : ∀ x ∈ T, ∃ T', x ∈ T' ∧ F.IsOfSizeOn U X T' j β γ) :
+    F.IsOfSizeOn U X T j β γ where
+  K_le x hx := let ⟨_, hxT', hT'⟩ := h x hx; hT'.K_le x hxT'
+  K_holder := HolderBoundOn.of_forall_mem fun x hx ↦
+    let ⟨T', hxT', hT'⟩ := h x hx; ⟨T', hxT', hT'.K_holder⟩
+  ψ_le x hx := let ⟨_, hxT', hT'⟩ := h x hx; hT'.ψ_le x hxT'
+  ψ_holder := HolderBoundOn.of_forall_mem fun x hx ↦
+    let ⟨T', hxT', hT'⟩ := h x hx; ⟨T', hxT', hT'.ψ_holder⟩
+  p_le b hb hT := let ⟨_, hxT', hT'⟩ := h b.2 hT; hT'.p_le b hb hxT'
+
+omit [NeZero n] in
+/-- **A smaller scale** (Core, the third property after `def:local-divergence-form`): forms of the
+size `γ ≥ 0` at the scale `j` are of the size `(a_i/a_j)² γ` at every scale `i ≤ j`, for an
+exponent `β ≥ 0`. -/
+theorem of_scale_le {i : ℕ} (hs : F.IsOfSizeOn U X T j β γ) (hij : i ≤ j) (hγ : 0 ≤ γ)
+    (hβ : 0 ≤ β) : F.IsOfSizeOn U X T i β ((S.spacing i / S.spacing j) ^ 2 * γ) := by
+  have hi := S.spacing_pos i
+  have hj := S.spacing_pos j
+  have hr0 : 0 ≤ S.spacing i / S.spacing j := by positivity
+  have hr1 : S.spacing i / S.spacing j ≤ 1 := (div_le_one hj).2 (S.spacing_monotone hij)
+  have hc : (S.spacing i / S.spacing j) ^ 2 * γ / S.spacing i ^ 2 = γ / S.spacing j ^ 2 := by
+    field_simp
+  have hpow : S.L ^ i ≤ S.L ^ j := Nat.pow_le_pow_right S.L_pos hij
+  have hsq : ∀ t : ℝ,
+      S.spacing i ^ 2 * t = (S.spacing i / S.spacing j) ^ 2 * (S.spacing j ^ 2 * t) :=
+    fun t ↦ by field_simp
+  refine ⟨fun x hx μ ν hp ↦ ?_, ?_, fun x hx hX ↦ ?_, ?_, fun b hb hT ↦ ?_⟩
+  · rw [hsq]
+    exact mul_le_mul_of_nonneg_left (hs.K_le x hx μ ν hp) (by positivity)
+  · rw [hc]
+    exact hs.K_holder.of_scale_le (div_nonneg hγ (by positivity)) hβ (pow_pos S.L_pos i) hpow
+  · rw [hsq]
+    exact mul_le_mul_of_nonneg_left (hs.ψ_le x hx hX) (by positivity)
+  · rw [hc]
+    exact hs.ψ_holder.of_scale_le (div_nonneg hγ (by positivity)) hβ (pow_pos S.L_pos i) hpow
+  · have e : S.spacing i ^ 3 * ‖F.p b.1 b.2‖ =
+        (S.spacing i / S.spacing j) ^ 3 * (S.spacing j ^ 3 * ‖F.p b.1 b.2‖) := by
+      field_simp
+    rw [e]
+    calc (S.spacing i / S.spacing j) ^ 3 * (S.spacing j ^ 3 * ‖F.p b.1 b.2‖)
+        ≤ (S.spacing i / S.spacing j) ^ 3 * γ :=
+          mul_le_mul_of_nonneg_left (hs.p_le b hb hT) (by positivity)
+      _ ≤ (S.spacing i / S.spacing j) ^ 2 * γ := by
+          refine mul_le_mul_of_nonneg_right ?_ hγ
+          rw [pow_succ]
+          exact mul_le_of_le_one_right (by positivity) hr1
 
 end IsOfSizeOn
 
@@ -513,38 +577,9 @@ theorem of_norm_le (hγ : 0 ≤ γ)
 entry of the size `γ ≥ 0` at the scale `j` is of the size `(a_i/a_j)² γ` at every scale `i ≤ j`,
 for an exponent `β ≥ 0`, with the same forms. -/
 theorem of_scale_le (h : HasDivergenceSize G S U X j β γ J) (hij : i ≤ j) (hγ : 0 ≤ γ)
-    (hβ : 0 ≤ β) : HasDivergenceSize G S U X i β ((S.spacing i / S.spacing j) ^ 2 * γ) J := by
-  obtain ⟨F, hF, hs⟩ := h
-  have hi := S.spacing_pos i
-  have hj := S.spacing_pos j
-  have hr0 : 0 ≤ S.spacing i / S.spacing j := by positivity
-  have hr1 : S.spacing i / S.spacing j ≤ 1 := (div_le_one hj).2 (S.spacing_monotone hij)
-  have hc : (S.spacing i / S.spacing j) ^ 2 * γ / S.spacing i ^ 2 = γ / S.spacing j ^ 2 := by
-    field_simp
-  have hpow : S.L ^ i ≤ S.L ^ j := Nat.pow_le_pow_right S.L_pos hij
-  have hsq : ∀ t : ℝ,
-      S.spacing i ^ 2 * t = (S.spacing i / S.spacing j) ^ 2 * (S.spacing j ^ 2 * t) :=
-    fun t ↦ by field_simp
-  refine ⟨F, hF, ⟨fun x hx μ ν hp ↦ ?_, ?_, fun x hx hX ↦ ?_, ?_, fun b hb hT ↦ ?_⟩⟩
-  · rw [hsq]
-    exact mul_le_mul_of_nonneg_left (hs.K_le x hx μ ν hp) (by positivity)
-  · rw [hc]
-    exact hs.K_holder.of_scale_le (div_nonneg hγ (by positivity)) hβ (pow_pos S.L_pos i) hpow
-  · rw [hsq]
-    exact mul_le_mul_of_nonneg_left (hs.ψ_le x hx hX) (by positivity)
-  · rw [hc]
-    exact hs.ψ_holder.of_scale_le (div_nonneg hγ (by positivity)) hβ (pow_pos S.L_pos i) hpow
-  · have e : S.spacing i ^ 3 * ‖F.p b.1 b.2‖ =
-        (S.spacing i / S.spacing j) ^ 3 * (S.spacing j ^ 3 * ‖F.p b.1 b.2‖) := by
-      field_simp
-    rw [e]
-    calc (S.spacing i / S.spacing j) ^ 3 * (S.spacing j ^ 3 * ‖F.p b.1 b.2‖)
-        ≤ (S.spacing i / S.spacing j) ^ 3 * γ :=
-          mul_le_mul_of_nonneg_left (hs.p_le b hb hT) (by positivity)
-      _ ≤ (S.spacing i / S.spacing j) ^ 2 * γ := by
-          refine mul_le_mul_of_nonneg_right ?_ hγ
-          rw [pow_succ]
-          exact mul_le_of_le_one_right (by positivity) hr1
+    (hβ : 0 ≤ β) : HasDivergenceSize G S U X i β ((S.spacing i / S.spacing j) ^ 2 * γ) J :=
+  let ⟨F, hF, hs⟩ := h
+  ⟨F, hF, hs.of_scale_le hij hγ hβ⟩
 
 end HasDivergenceSize
 

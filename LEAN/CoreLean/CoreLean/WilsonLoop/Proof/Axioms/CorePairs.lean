@@ -216,6 +216,26 @@ info: 'CoreLean.WilsonLoop.HasDivergenceSize.add' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HasDivergenceSize.add
 
+/--
+info: 'CoreLean.WilsonLoop.HolderBoundOn.of_forall_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HolderBoundOn.of_forall_mem
+
+/--
+info: 'CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.of_forall_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.of_forall_mem
+
+/--
+info: 'CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.of_scale_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SecondEntryForms.IsOfSizeOn.of_scale_le
+
 /-! ### `Core.LayerPairSpace` -/
 
 /--
@@ -733,6 +753,18 @@ info: 'CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty' depen
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.le_of_mem_of_eq_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.le_of_mem_of_eq_empty
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.isOfSizeOn_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.isOfSizeOn_Ω
 
 /-! ### `Core.RegularFields` -/
 

@@ -35,6 +35,9 @@ real part is given `RegWide`, which `regWide_iff_hasGaugeOn` states in our terms
 * `CoreLean.WilsonLoop.IsLayerPairRep.hasGaugeOn_of_liftCube`: it has the gauges on upstream's
   lifted cubes of the class of every index `i ≤ j`, and of every index for `Ω_{j+1} = ∅`
   (`IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty`).
+* `CoreLean.WilsonLoop.IsLayerPairRep.isOfSizeOn_Ω`: its second entry is of the size
+  `max_n α_{0,n}` in divergence form on every domain `Ω_i` (`def:regular-pairs`(v)), for
+  `Ω_{j+1} = ∅`.
 
 ## What does not bridge
 
@@ -50,7 +53,8 @@ real part is given `RegWide`, which `regWide_iff_hasGaugeOn` states in our terms
   its Hölder bounds of `K`, `ψ` at the scale `j` are taken over all the pairs of sites of the torus,
   for every `j ≤ k` (`Transports.HolderAt`), those of (v) over the pairs of sites of `Ω_j` only (an
   upstream deviation).  So a pair of several scales does not give `DivSize`; what it gives is the
-  form (v) of the Core.
+  form (v) of the Core (`IsLayerPairRep.isOfSizeOn_Ω`), the pairs of a layer being counted by their
+  first site (`def:evaluation-pairs`(E4)).
 
 ## Implementation notes
 
@@ -293,6 +297,15 @@ theorem DomainSeq.mem_layerOf_univ_min_sc (D : DomainSeq C.toScales e he R) (j :
       D.toDomSeq.mem_iff]
     exact hx
 
+/-- For a sequence of domains with `Ω_{j+1} = ∅`, the domains `Ω_i` which contain a site have
+`i ≤ j`. -/
+theorem DomainSeq.le_of_mem_of_eq_empty (D : DomainSeq C.toScales e he R) {i : ℕ}
+    {x : Site C.size} (hx : x ∈ D.Ω i) (hj : D.Ω (j + 1) = ∅) : i ≤ j := by
+  by_contra hij
+  have := D.Ω_anti (show j + 1 ≤ i by omega) hx
+  rw [hj] at this
+  exact Finset.notMem_empty x this
+
 /-- **A pair of several scales on the whole torus satisfies upstream's `Transports.RegA`** (Core,
 `def:pair-space-layers`(iii) against the first bound of `eq:regular-complex`, as used by
 `lem:transports`): for a sequence of domains `D` with `Ω_{j+1} = ∅`, `β ≥ 0` (so that
@@ -304,11 +317,7 @@ theorem IsLayerPairRep.regA (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁
     (hj : D.Ω (j + 1) = ∅) {α₁' : ℝ} (h₀ : ∀ m ≤ j, 0 ≤ α₁ m) (h₁ : ∀ m ≤ j, α₁ m ≤ α₁') :
     Transports.RegA D.toDomSeq ((C.spacing 0 : ℂ) • A') α₁' := by
   intro i _ μ x hx _
-  have hij : i ≤ j := by
-    by_contra hij
-    have := D.Ω_anti (show j + 1 ≤ i by omega) (D.mem_toDomSeq_Ω.1 hx)
-    rw [hj] at this
-    exact Finset.notMem_empty x this
+  have hij : i ≤ j := D.le_of_mem_of_eq_empty (D.mem_toDomSeq_Ω.1 hx) hj
   set m := min (D.toDomSeq.sc x) j with hm
   have hmj : m ≤ j := min_le_right _ _
   have him : i ≤ m := le_min ((D.toDomSeq.mem_iff x i).1 hx) hij
@@ -360,11 +369,36 @@ theorem IsLayerPairRep.hasGaugeOn_of_liftCube_of_empty
     {c : Fin 4 → ℤ} {s : ℕ} (hc : D.toDomSeq.LiftCube C.eM i (20 * C.L ^ C.eM * C.L ^ i) c s) :
     HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig (Blocks.Box c s) (C.spacing i)
       (s * C.spacing 0 / C.spacing i * Br * α₀ i) := by
-  refine h.hasGaugeOn_of_liftCube (not_lt.1 fun hi ↦ ?_) hc
   obtain ⟨z, -, hz, -⟩ := hc.2.2.2.2.2
-  have := D.Ω_anti (show j + 1 ≤ i by omega) hz
-  rw [hj] at this
-  exact Finset.notMem_empty _ this
+  exact h.hasGaugeOn_of_liftCube (D.le_of_mem_of_eq_empty hz hj) hc
+
+/-- **A pair of several scales on the whole torus is of the size `γ` in divergence form on every
+domain** (Core, `def:pair-space-layers`(i), with the counting of the pairs of
+`def:evaluation-pairs`(E4), against `def:regular-pairs`(v)): for a sequence of domains with
+`Ω_{j+1} = ∅`, `β ≥ 0` (so that `c_{j,n} ≤ 1`), `β_d ≥ 0` and radii `0 ≤ α_{0,n} ≤ γ`, the five
+numbers of `eq:local-divergence-size` of the forms, at the spacing `a_i`, with the suprema over
+`Ω_i` and the Hölder seminorms over the pairs with their first site in `Ω_i`, are at most `γ`, for
+every `i`.  With `IsLayerPairRep.forms` this is the condition (v) of `def:regular-pairs` on the
+second entry, with the constant `γ` (and with the pairs of (v) restricted to their first site in
+`Ω_i`, which is more).  A site `x` of `Ω_i` lies in the layer `n = min(j(x), j) ≥ i`, and a bound at
+the scale `a_n` is one at the smaller scale `a_i`. -/
+theorem IsLayerPairRep.isOfSizeOn_Ω (h : IsLayerPairRep C G βd Br β D.Ω j α₀ α₁ q U A' F)
+    (hβ : 0 ≤ β) (hβd : 0 ≤ βd) (hj : D.Ω (j + 1) = ∅) {γ : ℝ} (h₀ : ∀ m ≤ j, 0 ≤ α₀ m)
+    (hγ : ∀ m ≤ j, α₀ m ≤ γ) (i : ℕ) :
+    F.IsOfSizeOn (U.extend 1).toConfig univ (D.Ω i) i βd γ := by
+  refine SecondEntryForms.IsOfSizeOn.of_forall_mem fun x hx ↦ ?_
+  set m := min (D.toDomSeq.sc x) j
+  have hmj : m ≤ j := min_le_right _ _
+  have him : i ≤ m :=
+    le_min ((D.toDomSeq.mem_iff x i).1 hx) (D.le_of_mem_of_eq_empty hx hj)
+  have hγ0 : 0 ≤ γ := (h₀ 0 (Nat.zero_le j)).trans (hγ 0 (Nat.zero_le j))
+  have hcγ : layerFactor β j m * α₀ m ≤ γ :=
+    (mul_le_of_le_one_left (h₀ m hmj) (layerFactor_le_one hβ j m)).trans (hγ m hmj)
+  have hr : (C.spacing i / C.spacing m) ^ 2 ≤ 1 :=
+    pow_le_one₀ (div_nonneg (C.spacing_pos i).le (C.spacing_pos m).le)
+      ((div_le_one (C.spacing_pos m)).2 (C.spacing_monotone him))
+  exact ⟨_, D.mem_layerOf_univ_min_sc j x, (((h.size m hmj).mono_const hcγ).of_scale_le him hγ0
+    hβd).mono_const (mul_le_of_le_one_left hγ0 hr)⟩
 
 end LayerPairs
 
