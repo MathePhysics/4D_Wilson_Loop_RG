@@ -236,6 +236,21 @@ theorem distGE_unionSites {r : ℕ} {X Y : Finset g.Idx}
   rw [mul_comm] at hy'
   omega
 
+/-- **Sites within the distance `r` lie in cubes within the index distance `r`**: the cubes of a
+grid of two sites at the `ℓ^∞`-distance at most `r` are `Cubes.Near r`. -/
+theorem near_cubeOf_of_dinf_le {x y : Site n} {r : ℕ} (h : dinf x y ≤ r) :
+    Cubes.Near r (g.cubeOf x) (g.cubeOf y) := Cubes.near_iff.2 fun μ ↦ by
+  simp only [cubeOf]
+  rw [← cd_sub_blockCtr_le_iff g.side_mul_num g.odd_side]
+  calc cd (x μ - blockCtr g.side (blockIdx g.side g.num (y μ)))
+      ≤ cd (x μ - y μ) + cd (y μ - blockCtr g.side (blockIdx g.side g.num (y μ))) :=
+        cd_sub_le _ _ _
+    _ ≤ r + (g.side - 1) / 2 :=
+        add_le_add (dinf_le_iff.1 h μ) (cd_sub_blockCtr_blockIdx_le g.side_mul_num g.odd_side _)
+    _ ≤ (g.side - 1) / 2 + g.side * r := by
+        rw [add_comm]
+        exact Nat.add_le_add_left (Nat.le_mul_of_pos_left r g.side_pos) _
+
 /-- **Touching cubes have neighbouring sites**: two cubes of a grid whose indices differ by at
 most one in each coordinate (`Cubes.Touch`, they have a point in common, Core,
 `def:localisation`(i)) contain sites at the `ℓ^∞`-distance at most `1`. -/

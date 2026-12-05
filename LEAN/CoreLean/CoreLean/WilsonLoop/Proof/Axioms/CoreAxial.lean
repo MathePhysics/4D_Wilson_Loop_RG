@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialTransport
+import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.MeasurableData
 
 /-!
@@ -409,6 +410,38 @@ info: 'CoreLean.WilsonLoop.TransportRule.ax_transport' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.ax_transport
+
+/-! ### `Core.DensityAxialBackground` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.background_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.measurable_background' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.measurable_background
+
+/--
+info: 'CoreLean.WilsonLoop.CubeSystem.two_mul_L_le_mul_pow_eM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeSystem.two_mul_L_le_mul_pow_eM
+
+/--
+info: 'CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus
 
 /-! ### `Core.MeasurableData` -/
 

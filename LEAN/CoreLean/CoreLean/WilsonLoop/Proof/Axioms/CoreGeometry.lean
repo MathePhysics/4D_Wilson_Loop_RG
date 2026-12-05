@@ -722,6 +722,12 @@ info: 'CoreLean.WilsonLoop.distGE_empty_right' depends on axioms: [propext, Clas
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.distGE_empty_right
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.near_cubeOf_of_dinf_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.near_cubeOf_of_dinf_le
+
 /-! ### `Core.StepRegions` -/
 
 /--
