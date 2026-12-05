@@ -423,6 +423,7 @@ variable {C : CubeSystem} {P : Type*}
 
 /-- **The effective action with no terms besides the action**: the cut-off functions `φ`, the
 constant `E`, vanishing families and relic terms, and no collected domains. -/
+@[simps cutoff R B const relic]
 def ofCutoff (φ : ℕ → Site C.size → ℝ) (E : ℝ) : TermAction N C P where
   cutoff := φ
   R _ _ := 0
@@ -430,21 +431,6 @@ def ofCutoff (φ : ℕ → Site C.size → ℝ) (E : ℝ) : TermAction N C P whe
   B _ _ := 0
   const := E
   relic _ _ := 0
-
-@[simp] theorem ofCutoff_cutoff (φ : ℕ → Site C.size → ℝ) (E : ℝ) :
-    (ofCutoff (N := N) (P := P) φ E).cutoff = φ := rfl
-
-@[simp] theorem ofCutoff_R (φ : ℕ → Site C.size → ℝ) (E : ℝ) (j : ℕ) (hj : j ≤ C.k) :
-    (ofCutoff (N := N) (P := P) φ E).R j hj = 0 := rfl
-
-@[simp] theorem ofCutoff_B (φ : ℕ → Site C.size → ℝ) (E : ℝ) (j : ℕ) (hj : j ≤ C.k) :
-    (ofCutoff (N := N) (P := P) φ E).B j hj = 0 := rfl
-
-@[simp] theorem ofCutoff_const (φ : ℕ → Site C.size → ℝ) (E : ℝ) :
-    (ofCutoff (N := N) (P := P) φ E).const = E := rfl
-
-@[simp] theorem ofCutoff_relic (φ : ℕ → Site C.size → ℝ) (E : ℝ) (r : ℕ × Finset (Site C.size))
-    (hr : r.1 ≤ C.k) : (ofCutoff (N := N) (P := P) φ E).relic r hr = 0 := rfl
 
 variable (T : TermAction N C P) (D : DensityCouplings N C) (ℓ : Label C 0) {G : GaugeGroup N}
   (a : ℂ) (hG : G.LieInput) (U : Config N C.size) (F : ScaleForms N C.size) (p : P)
@@ -469,25 +455,13 @@ variable {C : CubeSystem}
 
 /-- The data shared by the terms of a density with the couplings `g`, the coefficients `0` and no
 regular terms. -/
+@[simps]
 def ofCoupling (g : ℕ → ℝ) : DensityCouplings N C where
   coupling := g
   β _ := 0
   βc _ := 0
   E _ _ := 0
   Ec _ _ := 0
-
-@[simp] theorem ofCoupling_coupling (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).coupling = g :=
-  rfl
-
-@[simp] theorem ofCoupling_β (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).β = 0 := rfl
-
-@[simp] theorem ofCoupling_βc (g : ℕ → ℝ) : (ofCoupling (N := N) (C := C) g).βc = 0 := rfl
-
-@[simp] theorem ofCoupling_E (g : ℕ → ℝ) (j : ℕ) (hj : j ≤ C.k) :
-    (ofCoupling (N := N) (C := C) g).E j hj = 0 := rfl
-
-@[simp] theorem ofCoupling_Ec (g : ℕ → ℝ) (j : ℕ) (hj : j ≤ C.k) :
-    (ofCoupling (N := N) (C := C) g).Ec j hj = 0 := rfl
 
 end DensityCouplings
 

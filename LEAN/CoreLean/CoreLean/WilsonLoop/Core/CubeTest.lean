@@ -519,10 +519,12 @@ def testProduct (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Fins
     (V : GField G (C.cellNum j)) : ℝ :=
   cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v κ t X V
 
+/-- The test function `χ_j(X)` takes its values in `[0, 1]`. -/
 theorem testProduct_mem_Icc (j : ℕ) (hj : j ≤ C.k) (κ : ℝ) (t : ℝ≥0∞) (X : Finset (Site C.size))
     (V : GField G (C.cellNum j)) : P.testProduct j hj κ t X V ∈ Set.Icc (0 : ℝ) 1 :=
   cubeTestProduct_mem_Icc ..
 
+/-- The test function `χ_j(X)` is a measurable function of the field, for a positive softness. -/
 theorem measurable_testProduct (j : ℕ) (hj : j ≤ C.k) {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0∞)
     (X : Finset (Site C.size)) : Measurable (P.testProduct j hj κ t X) :=
   measurable_cubeTestProduct C P.hr P.eMc P.M₁ P.heMc j hj P.hG P.a₀v P.a₁v hκ t X

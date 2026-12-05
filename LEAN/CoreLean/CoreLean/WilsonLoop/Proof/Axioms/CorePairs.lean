@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.DivergenceForm
+import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.RegularFields
@@ -213,6 +214,116 @@ info: 'CoreLean.WilsonLoop.HasDivergenceSize.add' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HasDivergenceSize.add
+
+/-! ### `Core.LayerPairSpace` -/
+
+/--
+info: 'CoreLean.WilsonLoop.layerFactor_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerFactor_self
+
+/--
+info: 'CoreLean.WilsonLoop.layerFactor_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerFactor_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.layerFactor_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerFactor_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.layerOf_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerOf_subset
+
+/--
+info: 'CoreLean.WilsonLoop.layerOf_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerOf_mono
+
+/--
+info: 'CoreLean.WilsonLoop.mem_layerPairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_layerPairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.mono
+
+/--
+info: 'CoreLean.WilsonLoop.layerPairSpace_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerPairSpace_mono
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.restrict
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.restrict_mem_layerPairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.restrict_mem_layerPairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.isLayerPairRep_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isLayerPairRep_trivial
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_layerPairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.trivial_mem_layerPairSpace
+
+/--
+info: 'CoreLean.WilsonLoop.layerOf_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerOf_self
+
+/--
+info: 'CoreLean.WilsonLoop.layerOf_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerOf_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.layerOf_subset_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.layerOf_subset_inter
+
+/--
+info: 'CoreLean.WilsonLoop.pairwiseDisjoint_layerOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.pairwiseDisjoint_layerOf
+
+/--
+info: 'CoreLean.WilsonLoop.biUnion_layerOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.biUnion_layerOf
+
+/--
+info: 'CoreLean.WilsonLoop.IsLayerPairRep.isPairSpaceRep_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsLayerPairRep.isPairSpaceRep_of_subset
 
 /-! ### `Core.Locality` -/
 
