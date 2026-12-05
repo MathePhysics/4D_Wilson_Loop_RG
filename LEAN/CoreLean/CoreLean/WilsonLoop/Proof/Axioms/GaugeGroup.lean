@@ -1,3 +1,5 @@
+import CoreLean.WilsonLoop.GaugeGroup
+import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 
@@ -14,6 +16,42 @@ The guards which record `sorryAx` are those of the two statements of Lie theory 
 `CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and of the bounds in terms of `c_π` which rest
 on them.
 -/
+
+/-! ### `GaugeGroup` -/
+
+/--
+info: 'CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier
+
+/-! ### `GaugeGroup.Adjoint` -/
+
+/--
+info: 'CoreLean.RelativeAverage.coe_inv_eq_star_of_mem_unitaryGroup' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.coe_inv_eq_star_of_mem_unitaryGroup
+
+/--
+info: 'CoreLean.RelativeAverage.norm_AdL_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.norm_AdL_apply
+
+/--
+info: 'CoreLean.RelativeAverage.norm_AdL_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.norm_AdL_le_one
+
+/--
+info: 'CoreLean.RelativeAverage.norm_AdL_le_one_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.norm_AdL_le_one_of_mem
 
 /-! ### `GaugeGroup.Logarithm` -/
 

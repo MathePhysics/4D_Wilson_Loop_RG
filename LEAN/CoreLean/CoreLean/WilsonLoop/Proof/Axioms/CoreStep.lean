@@ -228,6 +228,60 @@ info: 'CoreLean.WilsonLoop.unitProj_apply_of_forall_ne' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitProj_apply_of_forall_ne
 
+/--
+info: 'CoreLean.WilsonLoop.unitQ_apply_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_apply_congr
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_apply_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_apply_congr
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_restrictOn
+
+/--
+info: 'CoreLean.WilsonLoop.unitQ_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQ_restrictOn
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_restrictOn
+
+/--
+info: 'CoreLean.WilsonLoop.unitCentralBond_snd_add_nsmul' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitCentralBond_snd_add_nsmul
+
+/--
+info: 'CoreLean.WilsonLoop.blockPair_unitCentralBond' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_unitCentralBond
+
+/--
+info: 'CoreLean.WilsonLoop.blockPair_unitCentralBond_add_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_unitCentralBond_add_unit
+
+/--
+info: 'CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitCentralBond_mem_bondsIn
+
 /-! ### `Core.UnitAverageEstimates` -/
 
 /--
@@ -441,3 +495,161 @@ info: 'CoreLean.WilsonLoop.unitD_apply_mem_lieC' depends on axioms: [propext, so
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitD_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_eq_norm_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_eq_norm_restrictOn
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_eq_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_eq_iSup
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_zero
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_le_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_le_norm
+
+/--
+info: 'CoreLean.WilsonLoop.isOpen_setOf_blockNorm_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isOpen_setOf_blockNorm_lt
+
+/--
+info: 'CoreLean.WilsonLoop.unitRadius_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRadius_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.exists_inverse_unitQc' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_inverse_unitQc
+
+/--
+info: 'CoreLean.WilsonLoop.norm_single_inverse_unitQc_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_single_inverse_unitQc_le
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_two' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_two
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_unitC_apply_zero
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_lt_of_mem_ball' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_lt_of_mem_ball
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableOn_unitC_apply_ball
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_le_of_norm_le
+
+/--
+info: 'CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_unitC_apply_sub_le_of_norm_le
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedMap_eq_restrictOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedMap_eq_restrictOn
+
+/--
+info: 'CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_eq_supNormOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_eq_supNormOn
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_add_le
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_smul
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_neg
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_sub_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_sub_comm
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.apply_unitCentralBond_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.apply_unitCentralBond_mem

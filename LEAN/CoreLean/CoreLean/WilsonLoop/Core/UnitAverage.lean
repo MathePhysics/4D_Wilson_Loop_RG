@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.StepSetting
-import CoreLean.WilsonLoop.Lattice.Form1Single
+import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # The average on the unit lattice: `Q̃`, `C̃`, `C̃^{(2)}`, `q_c`, `h` and `C`
@@ -37,8 +37,12 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
 
 * `CoreLean.WilsonLoop.unitAvgLog_eq_add`: `eq:unit-average`; `unitC_zero`,
   `hasFDerivAt_unitC_apply`: `C̃` vanishes to the second order; `unitC2_smul`.
-* `CoreLean.WilsonLoop.unitAvgLog_congr`, `unitQ_apply_eq_zero`: `F(B)(c)` and `(Q̃ B)(c)` read
-  `B` on the bonds of `B^1(c)` only (from `Config.blockAverage_congr`, `lem:average`(ii));
+* `CoreLean.WilsonLoop.unitAvgLog_congr`, `unitQ_apply_congr`, `unitC_apply_congr`,
+  `unitQ_apply_eq_zero`: `F(B)(c)`, `(Q̃ B)(c)` and `C̃(B)(c)` read `B` on the bonds of `B^1(c)`
+  only (from `Config.blockAverage_congr`, `lem:average`(ii)); `unitAvgLog_restrictOn`,
+  `unitQ_restrictOn`, `unitC_restrictOn`: the same through the restriction `Form1.restrictOn`.
+* `CoreLean.WilsonLoop.blockPair_unitCentralBond`, `blockPair_unitCentralBond_add_unit`,
+  `unitCentralBond_mem_bondsIn`: the central bond of `c` is a bond of the two blocks of `c`;
   `not_blockPair_unitCentralBond`, `unitQ_single_unitCentralBond_of_ne`: the central bond of `c'`
   enters the average of `c'` alone.
 * `CoreLean.WilsonLoop.unitQ_unitH`: `L Q̃ h = I`; `unitQ_unitProj`: `Q̃ C = 0`;
@@ -205,6 +209,109 @@ theorem unitQ_apply_eq_zero (hL : Odd L) (hm : 2 ≤ m) {B : Form1 N (L * m)} {�
     rw [hF, one_smul] at h1
     rw [h1.unique (hasDerivAt_const _ _), smul_zero]
   · rw [fderiv_zero_of_not_differentiableAt hd, zero_apply, smul_zero]
+
+/-- **Locality of `Q̃`**: `(Q̃ B)(c)` depends only on the values of `B` on the positive bonds with
+both ends in `B^1(c_-) ∪ B^1(c_+)`. -/
+theorem unitQ_apply_congr (hL : Odd L) (hm : 2 ≤ m) {B B' : Form1 N (L * m)} {μ : Fin 4}
+    {y : Site m} (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → B σ w = B' σ w) :
+    unitQ r L V B μ y = unitQ r L V B' μ y := by
+  have h0 := unitQ_apply_eq_zero (r := r) (V := V) hL hm (B := B - B')
+    fun σ w hw hw' ↦ sub_eq_zero.2 (h σ w hw hw')
+  rwa [map_sub, Pi.sub_apply, Pi.sub_apply, sub_eq_zero] at h0
+
+/-- **Locality of `C̃`**: `C̃(B)(c)` depends only on the values of `B` on the positive bonds with
+both ends in `B^1(c_-) ∪ B^1(c_+)`. -/
+theorem unitC_apply_congr (hL : Odd L) (hm : 2 ≤ m) {B B' : Form1 N (L * m)} {μ : Fin 4}
+    {y : Site m} (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → B σ w = B' σ w) :
+    unitC r L V B μ y = unitC r L V B' μ y := by
+  simp only [unitC, Pi.sub_apply, Pi.smul_apply, unitAvgLog_congr hL hm h,
+    unitQ_apply_congr hL hm h]
+
+/-- `F(B)(c)` is `F` of the restriction of `B` to the bonds of `B^1(c)`, extended by zero. -/
+@[simp]
+theorem unitAvgLog_restrictOn (hL : Odd L) (hm : 2 ≤ m) (B : Form1 N (L * m)) (μ : Fin 4)
+    (y : Site m) :
+    unitAvgLog r L V (Form1.restrictOn (blockPair L μ y) B) μ y = unitAvgLog r L V B μ y :=
+  unitAvgLog_congr hL hm fun _ _ hw hw' ↦ Form1.restrictOn_apply_of_mem B ⟨hw, hw'⟩
+
+/-- `(Q̃ B)(c)` is `Q̃` of the restriction of `B` to the bonds of `B^1(c)`, extended by zero. -/
+@[simp]
+theorem unitQ_restrictOn (hL : Odd L) (hm : 2 ≤ m) (B : Form1 N (L * m)) (μ : Fin 4)
+    (y : Site m) :
+    unitQ r L V (Form1.restrictOn (blockPair L μ y) B) μ y = unitQ r L V B μ y :=
+  unitQ_apply_congr hL hm fun _ _ hw hw' ↦ Form1.restrictOn_apply_of_mem B ⟨hw, hw'⟩
+
+/-- `C̃(B)(c)` is `C̃` of the restriction of `B` to the bonds of `B^1(c)`, extended by zero. -/
+@[simp]
+theorem unitC_restrictOn (hL : Odd L) (hm : 2 ≤ m) (B : Form1 N (L * m)) (μ : Fin 4)
+    (y : Site m) :
+    unitC r L V (Form1.restrictOn (blockPair L μ y) B) μ y = unitC r L V B μ y :=
+  unitC_apply_congr hL hm fun _ _ hw hw' ↦ Form1.restrictOn_apply_of_mem B ⟨hw, hw'⟩
+
+/-! ### The central bond and the two blocks -/
+
+omit [NeZero (L * m)] in
+/-- The first end of the central bond is `L y + ⌊L/2⌋ e_μ` in the coordinates of the offsets from
+`L y`: `z_c = L y + ⌊L/2⌋ e_μ`, and `z_c + e_μ = L y + (⌊L/2⌋ + 1) e_μ`. -/
+theorem unitCentralBond_snd_add_nsmul (c : Fin 4 × Site m) (k : ℕ) :
+    (unitCentralBond L c).2 + k • unit _ c.1 =
+      LatticePaths.ofs (scaleSite L c.2) (Pi.single c.1 ((L / 2 + k : ℕ) : ℤ)) := by
+  funext σ
+  by_cases h : σ = c.1
+  · subst h
+    simp only [unitCentralBond, LatticePaths.ofs, Pi.add_apply, unit, nsmul_eq_mul,
+      Pi.mul_apply, Pi.natCast_apply, Pi.single_eq_same, mul_one, add_assoc, Nat.cast_add,
+      Int.cast_add, Int.cast_natCast]
+    rfl
+  · simp [unitCentralBond, LatticePaths.ofs, unit, Pi.single_apply, h]
+    rfl
+
+open AxialReference in
+/-- **The first end `z_c` of the central bond lies in the block `B^1(c_-)`**, a site of the two
+blocks of `c`; so a gauge transformation with values in `G` on these sites has a value in `G`
+at `z_c` (`lem:unit-average-bond`(i), `Ad_{u(z_c)}`). -/
+theorem blockPair_unitCentralBond (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
+    blockPair L c.1 c.2 (unitCentralBond L c).2 := by
+  obtain ⟨k, rfl⟩ := hL
+  have hk : (2 * k + 1) / 2 = k := by omega
+  have hLm : 2 * (2 * k + 1) ≤ (2 * k + 1) * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
+  zify at hLm
+  have e := unitCentralBond_snd_add_nsmul (L := 2 * k + 1) c 0
+  rw [zero_smul, add_zero] at e
+  rw [blockPair, e, hk]
+  left
+  unfold Bm
+  rw [rep_ofs _ _ fun σ ↦ by by_cases h : σ = c.1 <;> simp [h] <;> omega]
+  intro σ
+  by_cases h : σ = c.1 <;> simp [h]
+
+open AxialReference in
+/-- **The second end of the central bond lies in the block `B^1(c_+)`**, a site of the two blocks
+of `c`, if the block lattice has two points per side. -/
+theorem blockPair_unitCentralBond_add_unit (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
+    blockPair L c.1 c.2 ((unitCentralBond L c).2 + unit _ c.1) := by
+  obtain ⟨k, rfl⟩ := hL
+  have hk : (2 * k + 1) / 2 = k := by omega
+  have hLm : 2 * (2 * k + 1) ≤ (2 * k + 1) * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
+  zify at hLm
+  have e := unitCentralBond_snd_add_nsmul (L := 2 * k + 1) c 1
+  rw [one_smul] at e
+  rw [blockPair, e, hk]
+  right
+  unfold Bp
+  rw [rep_ofs _ _ fun σ ↦ by by_cases h : σ = c.1 <;> simp [h] <;> omega]
+  intro σ
+  by_cases h : σ = c.1
+  · simp only [h, ne_eq, not_true_eq_false, IsEmpty.forall_iff, Pi.single_eq_same, true_and,
+      forall_const]
+    omega
+  · simp [h]
+
+/-- **The central bond of `c` is a bond of the two blocks of `c`** (Core, `def:step-setting`(ii):
+it joins `B^1(c_-)` to `B^1(c_+)`). -/
+theorem unitCentralBond_mem_bondsIn (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
+    unitCentralBond L c ∈ Form1.bondsIn (blockPair L c.1 c.2) :=
+  ⟨blockPair_unitCentralBond hL hm c, blockPair_unitCentralBond_add_unit hL hm c⟩
 
 /-- **The central bond of `c'` lies on no pair of blocks but that of `c'`** (Core, the remark
 after `def:unit-average`): it does not have both ends in `B^1(c_-) ∪ B^1(c_+)` for a bond

@@ -20,6 +20,10 @@ algebra is `CoreLean.GaugeGroup.lie`, the space `𝔤 = i Lie G` of the Hermitia
 * `CoreLean.WilsonLoop.Irrep.repConst`, `CoreLean.WilsonLoop.Ensemble.repConst`: the constants
   `c_π` and `c_𝒞 = maxᵢ c_{πᵢ}`.
 
+## Main statements
+
+* `CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier`: `Ad_W` preserves `𝔤^c` for `W ∈ G`.
+
 The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.Representation`.
 
 ## Implementation notes
@@ -60,6 +64,20 @@ def GaugeGroup.IsSimple (G : GaugeGroup N) : Prop :=
   (∃ A ∈ G.lie, ∃ B ∈ G.lie, A * B - B * A ≠ 0) ∧
   ∀ J : Submodule ℝ Mat, (J : Set Mat) ⊆ G.lie →
     (∀ A ∈ G.lie, ∀ B ∈ J, I • (A * B - B * A) ∈ J) → J = ⊥ ∨ (J : Set Mat) = G.lie
+
+/-! ### The adjoint action of the group on `𝔤^c` -/
+
+/-- `Ad_W` maps `𝔤^c = 𝔤 + i𝔤` into itself for `W ∈ G` (`lem:norms`(iii), complexified).
+
+Unlike `CoreLean.GaugeGroup.Ad_mem_lieC`, which is stated for `W` in the complexification
+`G^c` and needs `G.LieInput`, this needs only `W ∈ G`.  The same statement is proved inside
+upstream's `CoreLean.RelativeAverageG` as `CoreLean.RelativeAverage.Ad_mem_lieC_of_mem`; this
+copy sits with the gauge group, so that users need not import the relative-average files. -/
+theorem GaugeGroup.Ad_mem_lieC_of_mem_carrier (G : GaugeGroup N)
+    {W : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hW : W ∈ G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
+    Ad W X ∈ G.lieC := by
+  obtain ⟨A, hA, B, hB, rfl⟩ := hX
+  exact ⟨Ad W A, G.Ad_mem_lie hW hA, Ad W B, G.Ad_mem_lie hW hB, by rw [Ad_add, Ad_smul]⟩
 
 namespace WilsonLoop
 
