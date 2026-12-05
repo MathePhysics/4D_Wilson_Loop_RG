@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BoundaryGeometry
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.LatticeTransport
+import CoreLean.WilsonLoop.Core.VanishingTerms
 
 /-!
 # Axiom guards: CoreClasses
@@ -8,7 +9,10 @@ import CoreLean.WilsonLoop.Core.LatticeTransport
 The guards of the classes of the terms of an effective action of the Core and of their
 covariance: the transport of pairs along the symmetries of the lattice and the action of these
 symmetries on the unions of cubes of a grid (`Core/LatticeTransport.lean`; Core
-`def:grid-maps`(iii), `def:regular-terms`(v), (vi), `def:other-terms`(i)).  The guards are grouped
+`def:grid-maps`(iii), `def:regular-terms`(v), (vi), `def:other-terms`(i)); the sets of a label
+which the boundary terms read, its bonds `𝖲_i` and the marked cubes (`Core/BoundaryGeometry.lean`);
+and the vanishing families which witness that the classes are satisfiable
+(`Core/VanishingTerms.lean`).  The guards are grouped
 by the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/
@@ -177,6 +181,24 @@ info: 'CoreLean.WilsonLoop.BoundaryFamily.mem_anchoredRotations_iff' depends on 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.BoundaryFamily.mem_anchoredRotations_iff
 
+/--
+info: 'CoreLean.WilsonLoop.BoundaryGeometry.fieldBondsIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryGeometry.fieldBondsIn_mono
+
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.translationCovariant_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.translationCovariant_zero
+
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.permutationCovariant_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.permutationCovariant_zero
+
 /-! ### `Core.LatticeTransport` -/
 
 /--
@@ -274,3 +296,139 @@ info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_image_site' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_image_site
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.preBond_imageBond
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.imageBond_mem_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.imageBond_mem_bondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.preBondIn_imageBondIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.preBondIn_imageBondIn
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.transport_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.transport_injective
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.translate_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.translate_injective
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_sign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_preBond_of_not_sign
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_translation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_translation
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.blockIdx_eps_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.blockIdx_eps_mul
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlarge_image_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlarge_image_site
+
+/-! ### `Core.VanishingTerms` -/
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_trivialOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.trivial_mem_trivialOrbit
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.gauge_mem_trivialOrbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.gauge_mem_trivialOrbit
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.translate_mem_trivialOrbit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.translate_mem_trivialOrbit_iff
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.transport_mem_trivialOrbit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.transport_mem_trivialOrbit_iff
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.isBounded_vanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.isBounded_vanishing
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryRadii.IsValid.margin_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryRadii.IsValid.margin_pos
+
+/--
+info: 'CoreLean.WilsonLoop.adBound_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.adBound_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.vanishing_pendingFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.vanishing_pendingFree
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.vanishing_isRealOnReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.vanishing_isRealOnReal
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.isBoundaryShape_vanishing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.isBoundaryShape_vanishing
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.isBounded_vanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.isBounded_vanishing
+
+/--
+info: 'CoreLean.WilsonLoop.BoundaryFamily.isRelicTerm_vanishing' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.BoundaryFamily.isRelicTerm_vanishing

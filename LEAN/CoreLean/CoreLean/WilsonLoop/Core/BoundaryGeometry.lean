@@ -49,9 +49,9 @@ regions) and the bonds `𝖲_i` on which the boundary fields live (`def:boundary
 * The bonds of `T^{(j)}` are given by their records `(μ, x)`, the direction and the fine site of
   the first end (`Scales.fineBond`), as the fields of the scale `j + 1` (`ScaleForms`).
 * The lexicographic order of the coordinates is that of their representatives in `[0, n)`
-  (`Site.lexKey`); the marked cube is a predicate, with existence and uniqueness, rather than a
-  function, so that no value is chosen for an empty region.
-
+  (`Site.lexKey`).  The Core does not fix the representatives; this is a convention, which matters
+  only for a region that wraps around `0`.  The marked cube is a predicate, with existence and
+  uniqueness, rather than a function, so that no value is chosen for an empty region.
 * "Meets the interior of `X^+`" is "shares a site with `X^+`" (`CubeGrid.meeting`): the sets are
   unions of the closed cells of the fine sites, which meet in an interior point iff they share a
   cell.  "Has a point in common" with `X^+` is "is not at a positive distance from it",

@@ -161,6 +161,37 @@ theorem invSite_snd (b : Fin 4 × Site n) :
   · rw [← (h.site_preBond_of_sign hs).1, invSite_site]
   · rw [← (h.site_preBond_of_not_sign hs).2, invSite_site]
 
+/-- **The positive bond onto which `h` maps the bond `b = (μ, x)`, up to orientation**: the bond
+`(σ μ, h(x))` if `ε_μ = 1` and `(σ μ, h(x + e_μ))` if `ε_μ = -1`; the inverse of `preBond`
+(`preBond_imageBond`). -/
+def imageBond (b : Fin 4 × Site n) : Fin 4 × Site n :=
+  if h.sign b.1 then (h.perm b.1, h.site b.2) else (h.perm b.1, h.site (b.2 + unit n b.1))
+
+@[simp]
+theorem imageBond_fst (b : Fin 4 × Site n) : (h.imageBond b).1 = h.perm b.1 := by
+  unfold imageBond; split_ifs <;> rfl
+
+/-- `preBond` undoes `imageBond`. -/
+@[simp]
+theorem preBond_imageBond (b : Fin 4 × Site n) : h.preBond (h.imageBond b) = b := by
+  by_cases hs : h.sign b.1
+  · simp [imageBond, preBond, hs, invSite_site]
+  · simp [imageBond, preBond, hs, invSite_site]
+
+/-- The image of a bond of `X` is a bond of `h(X)`. -/
+theorem imageBond_mem_bondsIn [NeZero n] {X : Finset (Site n)} {b : Fin 4 × Site n}
+    (hb : b ∈ bondsIn X) : h.imageBond b ∈ bondsIn (X.image h.site) := by
+  rw [mem_bondsIn] at hb ⊢
+  by_cases hs : h.sign b.1
+  · simp only [imageBond, hs, ↓reduceIte]
+    rw [← show h.site (b.2 + unit n b.1) = h.site b.2 + unit n (h.perm b.1) by
+      simp [site_add_unit, eps, hs]]
+    exact ⟨h.site_mem_image_site.2 hb.1, h.site_mem_image_site.2 hb.2⟩
+  · simp only [imageBond, hs, Bool.false_eq_true, ↓reduceIte]
+    rw [show h.site (b.2 + unit n b.1) + unit n (h.perm b.1) = h.site b.2 by
+      simp [site_add_unit, eps, hs]]
+    exact ⟨h.site_mem_image_site.2 hb.2, h.site_mem_image_site.2 hb.1⟩
+
 end LatticeSymm
 
 /-! ### The transport of pairs -/
@@ -263,6 +294,40 @@ theorem transport_translation (t : Site n) (hY : Y = t +ᵥ X) (q : PairOn N X) 
   · rw [transport_J, translate_J]
     simp only [LatticeSymm.translation, ↓reduceIte]
     exact congrArg q.J (Subtype.ext (hb b))
+
+/-- The bond of `Y = h(X)` onto which `h` maps a bond of `X`, up to orientation
+(`LatticeSymm.imageBond`). -/
+def imageBondIn (h : LatticeSymm n) (hY : Y = X.image h.site) (b : bondsIn X) : bondsIn Y :=
+  ⟨h.imageBond b, by rw [hY]; exact h.imageBond_mem_bondsIn b.2⟩
+
+@[simp]
+theorem preBondIn_imageBondIn (b : bondsIn X) : preBondIn h hY (imageBondIn h hY b) = b :=
+  Subtype.ext (h.preBond_imageBond b)
+
+/-- **The transport along a symmetry is injective**: a pair is determined by its transport. -/
+theorem transport_injective : Function.Injective (transport (N := N) h hY) := by
+  intro q q' hq
+  have hU (b : bondsIn X) : q.U b = q'.U b := by
+    have := congrArg (fun p : PairOn N Y ↦ p.U (imageBondIn h hY b)) hq
+    simp only [transport_U, preBondIn_imageBondIn] at this
+    split_ifs at this
+    · exact this
+    · exact inv_injective this
+  ext b : 2
+  · exact hU b
+  · have := congrArg (fun p : PairOn N Y ↦ p.J (imageBondIn h hY b)) hq
+    simp only [transport_J, preBondIn_imageBondIn, hU b] at this
+    split_ifs at this
+    · exact this
+    · have h' := congrArg (Ad (q'.U b)) (neg_injective this)
+      simpa [← Ad_mul] using h'
+
+/-- **The translation of pairs is injective**. -/
+theorem translate_injective {t : Site n} (hY : Y = t +ᵥ X) :
+    Function.Injective (translate (N := N) t hY) := by
+  intro q q' hq
+  rw [← transport_translation, ← transport_translation] at hq
+  exact transport_injective hq
 
 end PairOn
 

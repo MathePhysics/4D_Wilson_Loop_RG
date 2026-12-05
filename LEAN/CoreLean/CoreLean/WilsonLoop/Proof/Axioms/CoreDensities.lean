@@ -773,3 +773,15 @@ info: 'CoreLean.WilsonLoop.LatticeSymm.mem_image_site' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeSymm.mem_image_site
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.invSite_injective' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.invSite_injective
+
+/--
+info: 'CoreLean.WilsonLoop.LatticeSymm.site_mem_image_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.LatticeSymm.site_mem_image_site

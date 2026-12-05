@@ -342,7 +342,9 @@ instance : CoeFun (RTermFamily N π)
     fun R ↦ (X : Finset π.Idx) → PairOn N (π.unionSites (Cubes.enlargeIter R.width X)) → ℂ :=
   ⟨RTermFamily.toFun⟩
 
-/-- The family of vanishing `𝐑`-terms, of the width `0`, defined on all pairs. -/
+/-- The family of vanishing `𝐑`-terms, of the width `0`, defined on all pairs: the neutral element
+of the sum of families.  Its domains need not lie in the spaces of the class; the witness of the
+class `IsBounded` is `RTermFamily.vanishing` (`Core/VanishingTerms.lean`). -/
 instance : Zero (RTermFamily N π) := ⟨⟨0, fun _ ↦ Set.univ, fun _ _ ↦ 0⟩⟩
 
 @[simp] theorem zero_width : (0 : RTermFamily N π).width = 0 := rfl
@@ -642,7 +644,8 @@ instance : CoeFun (BoundaryFamily N π j P)
   ⟨BoundaryFamily.toFun⟩
 
 /-- The family of vanishing boundary terms: the width and the range `0`, empty supports, and
-all the triples in its domains. -/
+all the triples in its domains.  It is not in the classes of boundary terms; their witness is
+`BoundaryFamily.vanishing` (`Core/VanishingTerms.lean`). -/
 instance : Zero (BoundaryFamily N π j P) := ⟨⟨0, 0, fun _ ↦ ∅, fun _ _ _ ↦ Set.univ,
   fun _ _ _ _ _ _ ↦ 0⟩⟩
 
