@@ -132,6 +132,7 @@ import CoreLean.ContractedGrid
 import CoreLean.ContractedGeometry
 import CoreLean.ContractedCoarse
 import CoreLean.SchwarzCauchy
+import CoreLean.HolomorphicEstimates
 import CoreLean.RelativeAverageDefs
 import CoreLean.RelativeAverageHolo
 import CoreLean.RelativeAverageLocal

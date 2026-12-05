@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
-import CoreLean.RelativeAverageKernelsHoloEst
+import CoreLean.HolomorphicEstimates
 import CoreLean.UnitAverageQ
 
 /-!
