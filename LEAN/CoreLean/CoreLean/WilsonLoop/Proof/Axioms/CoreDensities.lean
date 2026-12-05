@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.DensityExpansion
+import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.TermExpansion
@@ -35,6 +36,50 @@ info: 'CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.ExpansionTerm.IsLocalOn.isHaarOn
+
+/-! ### `Core.EffectiveTerms` -/
+
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.IsRegular.isRegularAlong' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.IsRegular.isRegularAlong
+
+/--
+info: 'CoreLean.WilsonLoop.RegularFamily.TranslationCovariant.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RegularFamily.TranslationCovariant.mono
+
+/--
+info: 'CoreLean.WilsonLoop.RTermFamily.sites_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RTermFamily.sites_vadd
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.mem_pointsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.mem_pointsIn
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.pointsIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.pointsIn_mono
+
+/--
+info: 'CoreLean.WilsonLoop.FitsHalfTorus.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FitsHalfTorus.mono
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.IsRealOn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.IsRealOn.mono
 
 /-! ### `Core.PairFamilies` -/
 
@@ -167,6 +212,18 @@ info: 'CoreLean.WilsonLoop.PairOn.IsReal.translate' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.IsReal.translate
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.translate_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.translate_zero
+
+/--
+info: 'CoreLean.WilsonLoop.PairOn.translate_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairOn.translate_translate
 
 /-! ### `Core.TermExpansion` -/
 

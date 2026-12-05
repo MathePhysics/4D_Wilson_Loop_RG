@@ -151,6 +151,37 @@ variable {X Y : Finset (Fin 4 → ZMod m)} {c c' : Fin 4 → ZMod m} {k l : ℕ}
 @[simp]
 theorem mem_enlarge : c' ∈ enlarge X ↔ ∃ c ∈ X, Touch c c' := by simp [enlarge]
 
+omit [NeZero m] in
+/-- `Near` is invariant under the translations of the torus. -/
+@[simp]
+theorem near_add_right {r : ℕ} (u : Fin 4 → ZMod m) : Near r (c + u) (c' + u) ↔ Near r c c' := by
+  simp [near_iff]
+
+open scoped Pointwise in
+/-- **The enlargement commutes with the translations**: `(u + X)^∼ = u + X^∼`. -/
+theorem enlarge_vadd (u : Fin 4 → ZMod m) (X : Finset (Fin 4 → ZMod m)) :
+    enlarge (u +ᵥ X) = u +ᵥ enlarge X := by
+  ext c'
+  rw [← Finset.neg_vadd_mem_iff]
+  simp only [mem_enlarge, Finset.mem_vadd_finset, vadd_eq_add]
+  constructor
+  · rintro ⟨_, ⟨c, hc, rfl⟩, h⟩
+    exact ⟨c, hc, near_iff.2 fun μ ↦ by
+      convert near_iff.1 h μ using 2; simp only [Pi.add_apply, Pi.neg_apply]; ring⟩
+  · rintro ⟨c, hc, h⟩
+    exact ⟨u + c, ⟨c, hc, rfl⟩, near_iff.2 fun μ ↦ by
+      convert near_iff.1 h μ using 2; simp only [Pi.add_apply, Pi.neg_apply]; ring⟩
+
+open scoped Pointwise in
+/-- `(u + X)^{∼k} = u + X^{∼k}`. -/
+theorem enlargeIter_vadd (k : ℕ) (u : Fin 4 → ZMod m) (X : Finset (Fin 4 → ZMod m)) :
+    enlargeIter k (u +ᵥ X) = u +ᵥ enlargeIter k X := by
+  induction k generalizing X with
+  | zero => rfl
+  | succ k ih =>
+    simp only [enlargeIter, Function.iterate_succ_apply] at ih ⊢
+    rw [enlarge_vadd, ih]
+
 theorem subset_enlarge (X : Finset (Fin 4 → ZMod m)) : X ⊆ enlarge X :=
   fun c hc => mem_enlarge.2 ⟨c, hc, near_refl 1 c⟩
 

@@ -190,6 +190,18 @@ info: 'CoreLean.WilsonLoop.CubeGrid.inLat_centre' depends on axioms: [propext, Q
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.inLat_centre
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.unionSites_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.unionSites_vadd
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.centre_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.centre_neg
+
 /-! ### `Core.Label` -/
 
 /--
@@ -317,6 +329,24 @@ info: 'CoreLean.WilsonLoop.Cubes.near_iff'' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Cubes.near_iff'
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.near_add_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.near_add_right
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlarge_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlarge_vadd
+
+/--
+info: 'CoreLean.WilsonLoop.Cubes.enlargeIter_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Cubes.enlargeIter_vadd
 
 /-! ### `Core.MinimalSequence` -/
 

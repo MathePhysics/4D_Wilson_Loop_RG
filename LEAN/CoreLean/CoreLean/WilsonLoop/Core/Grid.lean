@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LinfDist
+import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
 /-!
 # The grids of cubes of the torus
@@ -396,6 +397,22 @@ theorem centre_inj {c c' : g.Idx} : g.centre c = g.centre c' ↔ c = c' :=
 theorem cubeOf_add_centre (x : Site n) (u : g.Idx) :
     g.cubeOf (x + g.centre u) = g.cubeOf x + u :=
   funext fun μ => blockIdx_add_blockCtr g.side_mul_num g.odd_side (x μ) (u μ)
+
+/-- The centre of the cube `-u` is the negative of the centre of `u`. -/
+theorem centre_neg (u : g.Idx) : g.centre (-u) = -g.centre u :=
+  funext fun μ => blockCtr_neg g.side_mul_num (u μ)
+
+open scoped Pointwise in
+/-- **The union of the cubes of a translate**: translating a union of cubes by the vector `u` of
+the indices translates its sites by the centre of `u`, a vector of the lattice of the centres
+(the translations of Core `def:regular-terms`(v)). -/
+theorem unionSites_vadd (u : g.Idx) (X : Finset g.Idx) :
+    g.unionSites (u +ᵥ X) = g.centre u +ᵥ g.unionSites X := by
+  ext x
+  rw [← Finset.neg_vadd_mem_iff]
+  simp only [unionSites, mem_filter, mem_univ, true_and]
+  rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, vadd_eq_add, ← centre_neg, add_comm (g.centre _),
+    cubeOf_add_centre, add_comm]
 
 /-! ### Comparison with the cells of `CoreLean.BlockLattice` -/
 

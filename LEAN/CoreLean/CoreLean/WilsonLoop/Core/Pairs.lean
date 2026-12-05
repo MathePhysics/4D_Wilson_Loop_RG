@@ -357,52 +357,62 @@ theorem isReal_ofCurrent {a : ℂ} (hG : G.LieInput) (ha : a.im = 0) {U : Config
 
 /-! ### Translations -/
 
-/-- The bond of `X` of which a bond of `t +ᵥ X` is the translate by `t`. -/
-def untranslateBond (t : Site n) (b : bondsIn (t +ᵥ X)) : bondsIn X :=
-  ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 b.2⟩
+/-- The bond of `X` of which a bond of `Y = t +ᵥ X` is the translate by `t`. -/
+def untranslateBond (t : Site n) (hY : Y = t +ᵥ X) (b : bondsIn Y) : bondsIn X :=
+  ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 (hY ▸ b.2)⟩
 
 /-- **The transport of a pair along a translation** (Core, `def:regular-terms`(v): "for a pair
 `q` on a set `X` let `r_* q` be the pair on `rX` whose value at the image of a bond is the value of
-`q` at the bond"; `def:grid-maps`(ii)): the pair on `t +ᵥ X` whose value at `b + t` is that of `q`
-at `b`.  The translation is that of the lattice, `LatticeSymm.translation t`
-(`LatticeSymm.image_translation_site`). -/
-def translate (t : Site n) (q : PairOn N X) : PairOn N (t +ᵥ X) :=
-  ⟨fun b ↦ q.U (untranslateBond t b), fun b ↦ q.J (untranslateBond t b)⟩
+`q` at the bond"; `def:grid-maps`(ii)): the pair on `Y = t +ᵥ X` whose value at `b + t` is that of
+`q` at `b`.  The translation is that of the lattice, `LatticeSymm.translation t`
+(`LatticeSymm.image_translation_site`).  The target `Y` is given with the equation `Y = t +ᵥ X`,
+so that the transport lands in the pairs of a set which is a translate only up to a proof, such
+as the union of the cubes of a translated domain (`CubeGrid.unionSites_vadd`). -/
+def translate (t : Site n) (hY : Y = t +ᵥ X) (q : PairOn N X) : PairOn N Y :=
+  ⟨fun b ↦ q.U (untranslateBond t hY b), fun b ↦ q.J (untranslateBond t hY b)⟩
+
+variable {t : Site n} {hY : Y = t +ᵥ X}
 
 @[simp]
-theorem translate_U (t : Site n) (q : PairOn N X) (b : bondsIn (t +ᵥ X)) :
-    (q.translate t).U b = q.U ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 b.2⟩ := rfl
+theorem translate_U (q : PairOn N X) (b : bondsIn Y) :
+    (q.translate t hY).U b = q.U ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 (hY ▸ b.2)⟩ := rfl
 
 @[simp]
-theorem translate_J (t : Site n) (q : PairOn N X) (b : bondsIn (t +ᵥ X)) :
-    (q.translate t).J b = q.J ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 b.2⟩ := rfl
+theorem translate_J (q : PairOn N X) (b : bondsIn Y) :
+    (q.translate t hY).J b = q.J ⟨(b.1.1, -t + b.1.2), mem_bondsIn_vadd.1 (hY ▸ b.2)⟩ := rfl
 
 @[simp]
-theorem translate_trivial (t : Site n) : (trivial : PairOn N X).translate t = trivial := rfl
+theorem translate_trivial : (trivial : PairOn N X).translate t hY = trivial := rfl
 
-theorem restrict_translate (h : Y ⊆ X) (t : Site n) (q : PairOn N X) :
-    (q.translate t).restrict (vadd_finset_subset_vadd_finset h) = (q.restrict h).translate t :=
-  rfl
+/-- The translation by `0` is the identity. -/
+@[simp]
+theorem translate_zero (q : PairOn N X) : q.translate 0 (zero_vadd _ _).symm = q := by
+  ext b : 2 <;> simp
+
+/-- The composition of two translations is the translation by the sum. -/
+theorem translate_translate {Z : Finset (Site n)} {s : Site n} (hZ : Z = s +ᵥ Y)
+    (q : PairOn N X) :
+    (q.translate t hY).translate s hZ = q.translate (s + t) (by rw [hZ, hY, add_vadd]) := by
+  ext b : 2 <;> simp [neg_add_rev, add_assoc]
 
 /-- The translate of the pair of a configuration is the pair of the translated configuration. -/
-theorem translate_ofConfig (t : Site n) (U : Config N n) (J : Form1 N n) :
-    (ofConfig X U J).translate t =
-      ofConfig (t +ᵥ X) (fun μ y ↦ U μ (-t + y)) (fun μ y ↦ J μ (-t + y)) := rfl
+theorem translate_ofConfig (U : Config N n) (J : Form1 N n) :
+    (ofConfig X U J).translate t hY =
+      ofConfig Y (fun μ y ↦ U μ (-t + y)) (fun μ y ↦ J μ (-t + y)) := rfl
 
 /-- The translation commutes with the gauge transformations, the transformation being translated
 as well. -/
-theorem translate_gauge (t : Site n) (u : Site n → GLN) (q : PairOn N X) :
-    (q.gauge u).translate t = (q.translate t).gauge fun y ↦ u (-t + y) := by
+theorem translate_gauge (u : Site n → GLN) (q : PairOn N X) :
+    (q.gauge u).translate t hY = (q.translate t hY).gauge fun y ↦ u (-t + y) := by
   ext b : 2
   · simp [add_assoc]
   · simp
 
-theorem IsComplex.translate {q : PairOn N X} (hq : q.IsComplex G) (t : Site n) :
-    (q.translate t).IsComplex G :=
+theorem IsComplex.translate {q : PairOn N X} (hq : q.IsComplex G) :
+    (q.translate t hY).IsComplex G :=
   fun _ ↦ hq _
 
-theorem IsReal.translate {q : PairOn N X} (hq : q.IsReal G) (t : Site n) :
-    (q.translate t).IsReal G :=
+theorem IsReal.translate {q : PairOn N X} (hq : q.IsReal G) : (q.translate t hY).IsReal G :=
   fun _ ↦ hq _
 
 end PairOn
