@@ -367,7 +367,9 @@ Upstream's own setting of a step (`retained_unit_linearising_step`) has `σ.Vref
 holomorphic averages (`inN = True`, `LogM`), which agree with the Core's only where the loops lie in
 the ball: on a cone of agreement up to the scale `n + 1` (`MultiscaleAverages.AgreeCone`) containing
 the blocks read, `AgreeCone.Mpow_eq` gives the two agreement fields.  `IsUnitFormSetting.of_r0`
-derives the last two fields from the setting. -/
+derives the last two fields from the setting.  At the background of a step of the Core, upstream's
+settings of the step are settings of the data (`DomainSeq.IsStepSetting.isUnitFormSetting`,
+`Core/StepUnitFormSetting.lean`). -/
 structure CoordSetting.IsUnitFormSetting {G : GaugeGroup N} {r₀ : ℝ}
     (σ : CoordSetting G r₀ (hS S) S.mT S.k n) (hn : n < S.k) (r : ℝ)
     (U : Config N (SequenceAverages.N0 (oldSeq S n)))
