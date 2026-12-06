@@ -251,7 +251,7 @@ the average of `c` through the `L` straight paths `[x, x + L e_μ]` it lies on, 
 theorem unitQc_one (hr : 0 < r) (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
     unitQc r L (1 : Config N (L * m)) c = ((L : ℂ) ^ 4)⁻¹ • 1 := by
   have hL2 : 2 * (L / 2) + 1 = L := Nat.two_mul_div_two_add_one_of_odd hL
-  have hn : 4 * (L / 2) + 2 ≤ L * m := by nlinarith
+  have hn : 4 * (L / 2) + 2 ≤ L * m := (Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm
   have hb : unitCentralBond L c =
       (c.1, ofs (scaleSite L c.2) (Pi.single c.1 ((L / 2 : ℕ) : ℤ))) := by
     have e := unitCentralBond_snd_add_nsmul (L := L) c 0

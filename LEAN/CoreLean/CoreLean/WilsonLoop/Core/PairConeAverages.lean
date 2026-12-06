@@ -46,6 +46,8 @@ there the operators of the Core's pair are upstream's.
   bound `2 B_3 ε₁ ≤ meanTransportConst G r L` of the mean transports, nothing more.  The same
   bound on upstream's lattices is `RelativeAverage.loopsIn_of_plaqBoundHS`, by which the cone
   conditions of the mean transports ask the loops in the ball (`Core/PairMeanTransports.lean`).
+* **The quantifier** over the steps with small data is bundled in `HoldsAtStepsOfLe` and
+  `HoldsAtSteps` (`Core/UnitLattice.lean`), as in `Core/StepMeanTransports.lean`.
 
 ## References
 
@@ -198,11 +200,7 @@ has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.plaqDev_stepBackgroundFi
 theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
-      2 * B₃ * ε₁ ≤ α →
+    HoldsAtStepsOfLe hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic := by
   by_cases hL : 0 < L
   swap
@@ -230,15 +228,9 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_agreesWithHolomorphic
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic := by
-  obtain ⟨α, hα, h⟩ := stepBackgroundData_pair_agreesWithHolomorphic_of_le hconn hr hG L
-  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦ ?_⟩
-  have hε₁ := hset.le_a₁v_of_one_le hB₃
-  exact h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith)
+    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
+      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic :=
+  (stepBackgroundData_pair_agreesWithHolomorphic_of_le hconn hr hG L).holdsAtSteps
 
 /-- **At the background of a step the pair of the old sequence has mean transports and its
 averages are upstream's on the cones** (Core, `def:unit-form`: the background is "a pair at which
@@ -249,18 +241,11 @@ so that upstream's statements about the holomorphic pair apply to the pair of th
 theorem stepBackgroundData_pair_hasMeanTransports_and_agrees
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
+    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports ∧
-        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic := by
-  obtain ⟨α₁, hα₁, h₁⟩ := stepBackgroundData_pair_hasMeanTransports hconn hr hG L
-  obtain ⟨α₂, hα₂, h₂⟩ := stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L
-  refine ⟨min α₁ α₂, lt_min hα₁ hα₂,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hα ↦ ⟨?_, ?_⟩⟩
-  · exact h₁ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hα.trans (min_le_left _ _))
-  · exact h₂ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hα.trans (min_le_right _ _))
+        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic :=
+  (stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
+    (stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L)
 
 end DomainSeq
 

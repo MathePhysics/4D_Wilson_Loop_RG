@@ -43,8 +43,10 @@ of the sites of `Γ_{n+1}` of the average `V^{(n)} = M^n(U_{n+1})`
 * **The hypotheses** are those of `DomainSeq.exists_isNearTrivialWith_stepBackground_of_le` and
   `DomainSeq.exists_isNearTrivialWith_stepBackground` (`Core/StepCoordinateSetting.lean`), for the
   same reasons: `L ≤ M_c` and `B_3 ≥ 1` are facts of the Core's setting which `IsStepSetting` does
-  not record, and the statements hold for every transport rule.  The number `α` depends on `L`,
-  `G` and `r` only: it is `meanTransportConst G r L` (`Core/PairMeanTransports.lean`).
+  not record, and the statements hold for every transport rule.  They are bundled in
+  `HoldsAtStepsOfLe` (the general forms) and `HoldsAtSteps` (the Core's forms, by
+  `HoldsAtStepsOfLe.holdsAtSteps`).  The number `α` depends on `L`, `G` and `r` only: it is
+  `meanTransportConst G r L` (`Core/PairMeanTransports.lean`).
 
 ## References
 
@@ -80,11 +82,7 @@ the means of `lem:group-mean`. -/
 theorem hasBlockMeanTransports_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
-      2 * B₃ * ε₁ ≤ α →
+    HoldsAtStepsOfLe hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       ∀ ys : Finset (Site (S.cellNum (n + 1))),
         (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (D.stepCoordinateSets n hn).coarse) →
         (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.HasBlockMeanTransports S.L ys := by
@@ -120,19 +118,13 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_hasBlockMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
+    HoldsAtSteps hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.HasBlockMeanTransports S.L
-        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).gaugeSites := by
-  obtain ⟨α, hα, h⟩ := hasBlockMeanTransports_stepBackground_of_le hconn hr hG L
-  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦ ?_⟩
-  have hε₁ := hset.le_a₁v_of_one_le hB₃
-  refine h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith) _
-    fun y hy ↦ ⟨0, ?_⟩
-  rw [coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
-  exact Or.inl (Finset.mem_sdiff.1 (D.mem_layer.1 hy)).1
+        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).gaugeSites :=
+  (hasBlockMeanTransports_stepBackground_of_le hconn hr hG L).holdsAtSteps.mono
+    fun _ _ _ _ D _ _ n hn _ _ _ _ _ h ↦ h _ fun _ hy ↦ ⟨0, by
+      rw [coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
+      exact Or.inl (Finset.mem_sdiff.1 (D.mem_layer.1 hy)).1⟩
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means, the general form** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1`
@@ -153,11 +145,7 @@ pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The nu
 theorem stepBackgroundData_pair_hasMeanTransports_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
-      2 * B₃ * ε₁ ≤ α →
+    HoldsAtStepsOfLe hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports := by
   by_cases hL : 0 < L
   swap
@@ -186,15 +174,9 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports := by
-  obtain ⟨α, hα, h⟩ := stepBackgroundData_pair_hasMeanTransports_of_le hconn hr hG L
-  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦ ?_⟩
-  have hε₁ := hset.le_a₁v_of_one_le hB₃
-  exact h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith)
+    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
+      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports :=
+  (stepBackgroundData_pair_hasMeanTransports_of_le hconn hr hG L).holdsAtSteps
 
 /-- **`lem:group-mean` at the background of a step** (Core, `def:unit-form`: the background
 `(U_{n+1}, J(U_{n+1}))` is "a pair at which the operators exist and the transports are defined";
@@ -209,17 +191,11 @@ blocks of `Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
 theorem stepBackgroundData_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).HasMeanTransports := by
-  obtain ⟨α₁, hα₁, h₁⟩ := stepBackgroundData_pair_hasMeanTransports hconn hr hG L
-  obtain ⟨α₂, hα₂, h₂⟩ := stepBackgroundData_hasBlockMeanTransports hconn hr hG L
-  refine ⟨min α₁ α₂, lt_min hα₁ hα₂,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hα ↦ ⟨?_, ?_⟩⟩
-  · exact h₁ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hα.trans (min_le_left _ _))
-  · exact h₂ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hα.trans (min_le_right _ _))
+    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
+      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).HasMeanTransports :=
+  ((stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
+    (stepBackgroundData_hasBlockMeanTransports hconn hr hG L)).mono
+    fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ h ↦ ⟨h.1, h.2⟩
 
 end DomainSeq
 

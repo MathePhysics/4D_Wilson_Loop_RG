@@ -156,7 +156,7 @@ theorem GField.avgLoopsAt_of_plaqBoundHS {L : ℕ} [NeZero (L * n)] (hL : Odd L)
     V.toConfig.AvgLoopsAt r L μ y :=
   Config.avgLoopsAt_of_plaqBoundHS hL V.isGaugeField_toConfig hα hsmall hP
 
-@[deprecated (since := "2026-12-06")]
+@[deprecated GField.avgLoopsAt_of_plaqBoundHS (since := "2026-12-06")]
 alias avgLoopsIn_bond_of_plaqBound := GField.avgLoopsAt_of_plaqBoundHS
 
 /-- **`lem:average-domain`(i) on the whole lattice**: if every plaquette of a gauge field satisfies

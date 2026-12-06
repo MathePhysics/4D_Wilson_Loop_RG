@@ -304,31 +304,29 @@ blocks of `c`; so a gauge transformation with values in `G` on these sites has a
 at `z_c` (`lem:unit-average-bond`(i), `Ad_{u(z_c)}`). -/
 theorem blockPair_unitCentralBond (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
     blockPair L c.1 c.2 (unitCentralBond L c).2 := by
-  obtain ⟨k, rfl⟩ := hL
-  have hk : (2 * k + 1) / 2 = k := by omega
-  have hLm : 2 * (2 * k + 1) ≤ (2 * k + 1) * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
+  have hL2 := Nat.two_mul_div_two_add_one_of_odd hL
+  have hLm : 2 * L ≤ L * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
   zify at hLm
-  have e := unitCentralBond_snd_add_nsmul (L := 2 * k + 1) c 0
+  have e := unitCentralBond_snd_add_nsmul (L := L) c 0
   rw [zero_smul, add_zero] at e
-  rw [blockPair, e, hk]
+  rw [blockPair, e]
   left
   unfold Bm
   rw [rep_ofs _ _ fun σ ↦ by by_cases h : σ = c.1 <;> simp [h] <;> omega]
   intro σ
-  by_cases h : σ = c.1 <;> simp [h]
+  by_cases h : σ = c.1 <;> simp [h] <;> omega
 
 open AxialReference in
 /-- **The second end of the central bond lies in the block `B^1(c_+)`**, a site of the two blocks
 of `c`, if the block lattice has two points per side. -/
 theorem blockPair_unitCentralBond_add_unit (hL : Odd L) (hm : 2 ≤ m) (c : Fin 4 × Site m) :
     blockPair L c.1 c.2 ((unitCentralBond L c).2 + unit _ c.1) := by
-  obtain ⟨k, rfl⟩ := hL
-  have hk : (2 * k + 1) / 2 = k := by omega
-  have hLm : 2 * (2 * k + 1) ≤ (2 * k + 1) * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
+  have hL2 := Nat.two_mul_div_two_add_one_of_odd hL
+  have hLm : 2 * L ≤ L * m := by rw [mul_comm]; exact Nat.mul_le_mul_left _ hm
   zify at hLm
-  have e := unitCentralBond_snd_add_nsmul (L := 2 * k + 1) c 1
+  have e := unitCentralBond_snd_add_nsmul (L := L) c 1
   rw [one_smul] at e
-  rw [blockPair, e, hk]
+  rw [blockPair, e]
   right
   unfold Bp
   rw [rep_ofs _ _ fun σ ↦ by by_cases h : σ = c.1 <;> simp [h] <;> omega]
@@ -338,6 +336,7 @@ theorem blockPair_unitCentralBond_add_unit (hL : Odd L) (hm : 2 ≤ m) (c : Fin 
       forall_const]
     omega
   · simp [h]
+    omega
 
 /-- **The central bond of `c` is a bond of the two blocks of `c`** (Core, `def:step-setting`(ii):
 it joins `B^1(c_-)` to `B^1(c_+)`). -/
