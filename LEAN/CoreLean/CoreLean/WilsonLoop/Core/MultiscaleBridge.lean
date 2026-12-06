@@ -1,5 +1,6 @@
 import CoreLean.MultiscaleAverages
 import CoreLean.WilsonLoop.Core.AverageCovariance
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 
 /-!
 # The block averages and upstream's multiscale averages — `M = Mcfg`, `M^j = Mpow`, `𝒪`
@@ -131,11 +132,9 @@ theorem RelativeAverage.avgM_eq_avgG {n : ℕ} [NeZero n] (V : Config N n) (y : 
 theorem Config.blockAverage_eq_avgM {r : ℝ} {L n : ℕ} [NeZero (L * n)] (hL : Odd L)
     {U : Config N (L * n)} {μ : Fin 4} {y : Site n} (hU : U.AvgLoopsAt r L μ y) :
     U.blockAverage r L μ y = RelativeAverage.avgM U (scaleSite L y) μ (L / 2) := by
-  have eL : 2 * ((L / 2 : ℕ) : ℤ) + 1 = L := by
-    exact_mod_cast Nat.two_mul_div_two_add_one_of_odd hL
   have e := ((Config.avgLoopsAt_iff_loopsIn hL).1 hU).avgG_eq_avgM (log := Average.logU)
     fun _ _ ↦ rfl
-  rwa [eL] at e
+  rwa [Nat.two_mul_cast_div_two_add_one_of_odd hL] at e
 
 namespace MultiscaleAverages
 

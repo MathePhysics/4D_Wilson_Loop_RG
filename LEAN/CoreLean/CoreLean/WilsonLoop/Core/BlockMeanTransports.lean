@@ -341,12 +341,7 @@ theorem hasBlockMeanTransports_of_plaqBoundHS (hV : V.IsGaugeField) (hL : Odd L)
     (hα : 4096 * Real.sqrt N * (L : ℝ) ^ 2 * α ≤ 1) : V.HasBlockMeanTransports L ys := by
   intro y hy
   refine goodAt_of_plaqBoundHS hV (hP y hy) ?_
-  have e : (2 * ((L / 2 : ℕ) : ℝ) + 1) = L := by
-    have e' : ((2 * (L / 2) + 1 : ℕ) : ℝ) = L :=
-      congrArg Nat.cast (Nat.two_mul_div_two_add_one_of_odd hL)
-    push_cast at e'
-    exact e'
-  rwa [e]
+  rwa [Nat.two_mul_cast_div_two_add_one_of_odd hL]
 
 /-- **The transports of the blocks of a field near a gauge transform of the trivial field are
 means** (Core, `lem:group-mean` under the hypothesis of `lem:unit-average-bond`): for an odd `L`

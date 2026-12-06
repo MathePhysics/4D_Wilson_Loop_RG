@@ -37,10 +37,11 @@ there the operators of the Core's pair are upstream's.
 ## Implementation notes
 
 * **The radius.**  The loops of a bond lie in the ball of radius `r_G` when the plaquettes of the
-  two blocks of the bond are at most `α` with `√N · 4L² α ≤ r_G` (`avgLoopsIn_bond_of_plaqBound`,
-  `lem:average-domain`(i)); the plaquettes of the averages `M^l(𝐔)` on the cones are at most `2a`
-  (`prop:regular-averages`(ii)).  The constant `c₂` of `prop:regular-averages` is at most the
-  constant `α_M = avgDomainConst N r L` of `lem:average-domain`, so `a ≤ c₂` gives
+  two blocks of the bond are at most `α` with `√N · 4L² α ≤ r_G`
+  (`GField.avgLoopsAt_of_plaqBoundHS`, `lem:average-domain`(i)); the plaquettes of the averages
+  `M^l(𝐔)` on the cones are at most `2a` (`prop:regular-averages`(ii)).  The constant `c₂` of
+  `prop:regular-averages` is at most the constant `α_M = avgDomainConst N r L` of
+  `lem:average-domain`, so `a ≤ c₂` gives
   `√N · 4L² (2a) ≤ r_G` (`sqrt_mul_two_mul_le_of_le_regAvgSmallConst`), and the step asks the
   bound `2 B_3 ε₁ ≤ meanTransportConst G r L` of the mean transports, nothing more.  The same
   bound on upstream's lattices is `RelativeAverage.loopsIn_of_plaqBoundHS`, by which the cone

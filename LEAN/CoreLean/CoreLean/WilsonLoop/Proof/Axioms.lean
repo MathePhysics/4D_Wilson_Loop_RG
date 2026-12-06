@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreSequences
 import CoreLean.WilsonLoop.Proof.Axioms.CoreAverages
 import CoreLean.WilsonLoop.Proof.Axioms.CoreVariational
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBridges
+import CoreLean.WilsonLoop.Proof.Axioms.CoreSupportBridges
 import CoreLean.WilsonLoop.Proof.Axioms.CoreProblems
 import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
@@ -78,6 +79,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreAxial.lean`: the axial gauge of the Core (`def:transports`,
   `def:axial-gauge`, `lem:axial-representative`) and the minimiser in the axial gauge;
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;
+* `Proof/Axioms/CoreSupportBridges.lean`: bridges to upstream's supports, regular data and theorems
+  on a support;
 * `Proof/Axioms/CoreProblems.lean`: bridges to upstream's variational problems;
 * `Proof/Axioms/CoreDensities.lean`: the densities of the Core and their expansions into terms;
 * `Proof/Axioms/CoreClasses.lean`: the classes of the terms of an effective action and their

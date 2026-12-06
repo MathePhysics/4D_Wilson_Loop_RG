@@ -277,7 +277,7 @@ theorem unitTransport_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N 
     (h : ∀ σ w, Bm (scaleSite L y) (L / 2) w → Bm (scaleSite L y) (L / 2) (w + unit _ σ) →
       V σ w = V' σ w)
     (x : blockPts L) : unitTransport L V y x = unitTransport L V' y x :=
-  RelativeAverage.trans_congr ((four_mul_div_two_add_two_le_mul_iff hL).2 hm) h x
+  RelativeAverage.trans_congr ((Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm) h x
 
 /-- **Locality of `B̃(y, x)`** (Core, `def:unit-form`(i)): two configurations of the unit lattice
 which agree on the positive bonds with both ends in the block `B(L y)` have the same `B̃(y, x)`,

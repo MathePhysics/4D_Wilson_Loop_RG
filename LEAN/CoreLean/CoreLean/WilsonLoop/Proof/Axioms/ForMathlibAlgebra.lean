@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
@@ -353,6 +354,26 @@ info: 'absDiff_of_ge' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms absDiff_of_ge
+
+/-! ### `ForMathlib.Algebra.Ring.Parity` -/
+
+/--
+info: 'Nat.two_mul_cast_div_two_add_one_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Nat.two_mul_cast_div_two_add_one_of_odd
+
+/--
+info: 'Nat.four_mul_div_two_add_two_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Nat.four_mul_div_two_add_two_of_odd
+
+/--
+info: 'Nat.four_mul_div_two_add_two_le_mul_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Nat.four_mul_div_two_add_two_le_mul_iff
 
 /-! ### `ForMathlib.Basic.ENNReal.AbsDiff` -/
 

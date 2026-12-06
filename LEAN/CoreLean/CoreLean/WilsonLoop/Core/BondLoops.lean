@@ -1,5 +1,6 @@
 import CoreLean.AverageCanonical
 import CoreLean.RelativeAverageDefs
+import CoreLean.RelativeAverageLinear
 
 /-!
 # The loops of a bond lie in a set
@@ -26,17 +27,19 @@ upstream's averages with the series on all of `GL(N, ℂ)`.
 * `CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM`: where the loops lie in the domain of an average
   on which its logarithm is the series, the average takes the first branch of `eq:average`, and is
   upstream's holomorphic average `avgM`.
+* `CoreLean.RelativeAverage.loopsIn_iff_loopsGood`, `CoreLean.RelativeAverage.LoopsIn.loopsGood`:
+  upstream's `LoopsGood` is `LoopsIn` for the open unit ball.
 
 ## Implementation notes
 
 The file is low in the import graph (it needs only the loops `AverageHolo.lpath`, the block paths
-of `CoreLean.BlockPaths`, the average `AverageHolo.avgG` and upstream's `RelativeAverage.avgM`), so
-that both the Core's averages on the lattices `L * n` (`Core/BlockAverageLocality.lean`, where
-`Config.avgLoopsAt_iff_loopsIn` identifies `𝒪_c` with `LoopsIn (Average.InBall r)` for odd `L`,
-and `Core/MultiscaleBridge.lean`, where `Config.blockAverage_eq_avgM` is `LoopsIn.avgG_eq_avgM`)
-and upstream's relative averages (`Core/SequenceMeanTransports.lean`) can use it.  The
-identification with upstream's `LoopsGood` (`loopsIn_iff_loopsGood`) and the bounds from small
-plaquettes (`loopsIn_of_plaqBoundHS`, `lem:average-domain`(i)) are in `Core/AverageDomain.lean`.
+of `CoreLean.BlockPaths`, the average `AverageHolo.avgG`, upstream's `RelativeAverage.avgM` and
+upstream's `RelativeAverage.LoopsGood`), so that both the Core's averages on the lattices `L * n`
+(`Core/BlockAverageLocality.lean`, where `Config.avgLoopsAt_iff_loopsIn` identifies `𝒪_c` with
+`LoopsIn (Average.InBall r)` for odd `L`, and `Core/MultiscaleBridge.lean`, where
+`Config.blockAverage_eq_avgM` is `LoopsIn.avgG_eq_avgM`) and upstream's relative averages
+(`Core/SequenceMeanTransports.lean`) can use it.  The bounds from small plaquettes
+(`loopsIn_of_plaqBoundHS`, `lem:average-domain`(i)) are in `Core/AverageDomain.lean`.
 
 ## References
 
@@ -111,6 +114,26 @@ theorem LoopsIn.avgG_eq_avgM [NeZero n] {log : GLN → Mat} (hV : LoopsIn inN V 
       (P := fun x => Ords (offP h x)) y μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') : GLN) : Mat) :=
     fun x Γ Γ' ↦ hlog _ (hV' x Γ Γ')
   simp only [loop_eq_holZ, hV', hs, implies_true, ↓reduceIte]
+
+/-! ### Upstream's `LoopsGood` -/
+
+section LoopsGood
+
+open scoped Matrix.Norms.L2Operator
+
+/-- Upstream's `LoopsGood` is `LoopsIn` with the domain `‖W - 1‖ < 1` of the logarithm series. -/
+theorem loopsIn_iff_loopsGood :
+    LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < 1) V y μ h ↔ LoopsGood V y μ h :=
+  Iff.rfl
+
+/-- If the loops lie in a set inside the domain `‖W - 1‖ < 1` of the logarithm series, they lie in
+that domain (`LoopsGood`); for instance the loops of a configuration of the Core's `𝒪_c`, in the
+ball `Average.InBall r_G` with `r_G < 1`. -/
+theorem LoopsIn.loopsGood (hV : LoopsIn inN V y μ h)
+    (hN : ∀ W : GLN, inN W → ‖(W : Mat) - 1‖ < 1) : LoopsGood V y μ h :=
+  loopsIn_iff_loopsGood.1 (hV.mono hN)
+
+end LoopsGood
 
 end RelativeAverage
 

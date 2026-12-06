@@ -65,7 +65,7 @@ background of a step) both hold, and the statements are repeated in that form.
   `T^{(n+1)}` with `nn (hS S) m_𝕋 k (n + 1)` sites per side; the two are identified along
   `Lattices.SeqDom.nn_eq_L_mul`, and the forms along `Form1.cast`.  The coarse lattice is
   upstream's `T^{(n+1)}` itself, so that `σ.cset` and `Γ_{n+1}` need no transport.  Upstream's first
-  end `up y` of a coarse bond is our `scaleSite L y` (`up_eq_cast_scaleSite`), and upstream's
+  end `up y` of a coarse bond is our `scaleSite L y` (`scaleSite_eq_cast_up`), and upstream's
   half-width `hS S` is `L / 2` (`SequenceAverages.hS_eq_div_two`); so upstream's `B¹(c)` is our
   `blockPair` (`inBc_cm_cast_iff`) and its `B(up y)` our block of `scaleSite L y`
   (`bm_up_cast_iff`).
@@ -208,20 +208,13 @@ theorem _root_.CoreLean.Lattices.SeqDom.nn_eq_L_mul (hn : n < S.k) :
 
 variable {S}
 
-/-- **Upstream's first end `up y` of a coarse bond is `scaleSite L y`**, transported to upstream's
-`T^{(n)}` (`WilsonLoop.up_eq_cast_scaleSite`). -/
-theorem up_eq_cast_scaleSite (hn : n < S.k)
-    (e : nn (hS S) S.mT S.k n = S.L * nn (hS S) S.mT S.k (n + 1))
-    (y : Site (nn (hS S) S.mT S.k (n + 1))) :
-    up (hS S) S.mT S.k n y = (WilsonLoop.scaleSite S.L y).cast e.symm :=
-  WilsonLoop.up_eq_cast_scaleSite (L_eq S) hn e.symm y
-
-/-- `scaleSite L y` is upstream's `up y`, transported to the unit lattice. -/
+/-- `scaleSite L y` is upstream's `up y`, transported to the unit lattice: the first end `up y`
+of a coarse bond is `scaleSite L y` (`WilsonLoop.up_eq_cast_scaleSite`). -/
 theorem scaleSite_eq_cast_up (hn : n < S.k)
     (e : nn (hS S) S.mT S.k n = S.L * nn (hS S) S.mT S.k (n + 1))
     (y : Site (nn (hS S) S.mT S.k (n + 1))) :
     WilsonLoop.scaleSite S.L y = (up (hS S) S.mT S.k n y).cast e := by
-  rw [up_eq_cast_scaleSite hn e, Site.cast_cast_symm]
+  rw [WilsonLoop.up_eq_cast_scaleSite (L_eq S) hn e.symm, Site.cast_cast_symm]
 
 /-- **Upstream's two blocks `B¹(c)` of a coarse bond are ours** (`blockPair`), transported to
 upstream's `T^{(n)}`. -/
@@ -230,7 +223,7 @@ theorem inBc_cm_cast_iff (hn : n < S.k)
     (c : Fin 4 × Site (nn (hS S) S.mT S.k (n + 1))) (w : Site (S.L * nn (hS S) S.mT S.k (n + 1))) :
     InBc (cm (hS S) S.mT S.k n c) (hS S) c.1 (w.cast e.symm) ↔
       WilsonLoop.blockPair S.L c.1 c.2 w := by
-  rw [cm, up_eq_cast_scaleSite hn e, inBc_cast_iff]
+  rw [cm, WilsonLoop.up_eq_cast_scaleSite (L_eq S) hn e.symm, inBc_cast_iff]
   exact (congrArg (fun h ↦ InBc (WilsonLoop.scaleSite S.L c.2) h c.1 w) (hS_eq_div_two S)).to_iff
 
 /-- **Upstream's block `B(up y)` is the block of `scaleSite L y`**, transported to upstream's
@@ -240,7 +233,7 @@ theorem bm_up_cast_iff (hn : n < S.k)
     (y : Site (nn (hS S) S.mT S.k (n + 1))) (w : Site (S.L * nn (hS S) S.mT S.k (n + 1))) :
     AxialReference.Bm (up (hS S) S.mT S.k n y) (hS S) (w.cast e.symm) ↔
       AxialReference.Bm (WilsonLoop.scaleSite S.L y) (S.L / 2) w := by
-  rw [up_eq_cast_scaleSite hn e, AxialReference.bm_cast_iff]
+  rw [WilsonLoop.up_eq_cast_scaleSite (L_eq S) hn e.symm, AxialReference.bm_cast_iff]
   exact (congrArg (fun h ↦ AxialReference.Bm (WilsonLoop.scaleSite S.L y) h w)
     (hS_eq_div_two S)).to_iff
 

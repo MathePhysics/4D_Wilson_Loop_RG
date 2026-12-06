@@ -309,7 +309,7 @@ theorem bondHyp_iff_isNearTrivialWith (hL : Odd L) (hm : 2 ≤ m) {rM : ℝ} :
       IsNearTrivialWith L G V c (r0 (L / 2) rM ^ 2 / (32 * Lr (L / 2) ^ 3)) u A ∧
         Form1.ValuedIn (blockPair L c.1 c.2) G.lieC A := by
   refine ⟨BondHyp.isNearTrivialWith_r0, fun ⟨H, hA⟩ ↦ ?_⟩
-  refine ⟨(four_mul_div_two_add_two_le_mul_iff hL).2 hm, H.mem, H.apply_minus,
+  refine ⟨(Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm, H.mem, H.apply_minus,
     valuedIn_inBc_iff.1 hA, ?_, fun σ w hw ↦ H.gauge_eq σ w hw.1 hw.2⟩
   rw [← blockNorm_eq_normC]
   exact H.blockNorm_le
@@ -326,7 +326,7 @@ theorem bondHyp_avgHoloRadius_iff_isNearTrivialWith {r : ℝ} (hL : Odd L) (hm :
 /-- Upstream's `BondHyp` at a bond of the block lattice forces `m ≥ 2`, for odd `L`. -/
 theorem _root_.CoreLean.RetainedUnit.BondHyp.two_le {rM : ℝ}
     (H : BondHyp G (L / 2) rM (scaleSite L c.2) c.1 V u A) (hL : Odd L) : 2 ≤ m :=
-  (four_mul_div_two_add_two_le_mul_iff hL).1 H.hn
+  (Nat.four_mul_div_two_add_two_le_mul_iff hL).1 H.hn
 
 /-- Upstream's `BondHyp` at `r_M = r_G/(16L)` gives `IsNearTrivialWith` with the radius
 `unitNearRadius r L`, for odd `L`. -/

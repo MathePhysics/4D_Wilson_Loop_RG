@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.AverageHoloLogRel
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Ring.Parity
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
@@ -111,20 +112,8 @@ namespace WilsonLoop
 
 open AverageHolo
 
-/-! ### The size of the blocks -/
-
-/-- `4 ⌊L/2⌋ + 2 = 2 L` for odd `L`. -/
-theorem _root_.Nat.four_mul_div_two_add_two_of_odd {L : ℕ} (hL : Odd L) :
-    4 * (L / 2) + 2 = 2 * L := by
-  have := Nat.two_mul_div_two_add_one_of_odd hL
-  omega
-
-/-- For odd `L`, the condition `4h + 2 ≤ n` (two blocks of half-width `h = L / 2` fit in the
-lattice, as in upstream's `BondHyp`) at `n = L m` is `m ≥ 2`. -/
-theorem four_mul_div_two_add_two_le_mul_iff {L m : ℕ} (hL : Odd L) :
-    4 * (L / 2) + 2 ≤ L * m ↔ 2 ≤ m := by
-  rw [Nat.four_mul_div_two_add_two_of_odd hL, mul_comm 2 L]
-  exact Nat.mul_le_mul_left_iff hL.pos
+@[deprecated Nat.four_mul_div_two_add_two_le_mul_iff (since := "2026-12-06")]
+alias four_mul_div_two_add_two_le_mul_iff := Nat.four_mul_div_two_add_two_le_mul_iff
 
 /-! ### The left side of `eq:unit-average`, `Q̃` and `C̃` -/
 

@@ -51,18 +51,6 @@ info: 'CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff' depends on axioms: [pro
 /-! ### `Core.AverageDomain` -/
 
 /--
-info: 'CoreLean.RelativeAverage.loopsIn_iff_loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.loopsIn_iff_loopsGood
-
-/--
-info: 'CoreLean.RelativeAverage.LoopsIn.loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.LoopsIn.loopsGood
-
-/--
 info: 'CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -155,6 +143,12 @@ info: 'CoreLean.Config.avgLoopsAt_of_plaqBoundHS' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.avgLoopsAt_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.GField.avgLoopsAt_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.avgLoopsAt_of_plaqBoundHS
 
 /-! ### `Core.AveragePlaquettes` -/
 
@@ -403,6 +397,18 @@ info: 'CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM
+
+/--
+info: 'CoreLean.RelativeAverage.loopsIn_iff_loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsIn_iff_loopsGood
+
+/--
+info: 'CoreLean.RelativeAverage.LoopsIn.loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.LoopsIn.loopsGood
 
 /-! ### `Core.FieldAverageDomain` -/
 

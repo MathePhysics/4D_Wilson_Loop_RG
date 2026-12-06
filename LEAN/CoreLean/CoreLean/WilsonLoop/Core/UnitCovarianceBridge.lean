@@ -173,23 +173,21 @@ section Coordinates
 variable {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (n : ℕ) (hn : n < S.k) {rM : ℝ}
   (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n) (Λ : Set (Tor (ellT S.L S.mT)))
 
-/-- **Upstream's `𝖻^*(Λ)` on the unit lattice of `T^{(n+1)}`**: the bonds whose transport to
-upstream's `T^{(n)}` lies in `bStarL S n σ Λ`. -/
+/-- **Upstream's `𝖻^*(Λ)` on the unit lattice of `T^{(n+1)}`**: the image of `bStarL S n σ Λ` under
+the transport of bonds `Site.bondCastEquiv` from upstream's `T^{(n)}`. -/
 def bStarLUnit : Finset (Fin 4 × Site (S.L * nn (hS S) S.mT S.k (n + 1))) :=
-  Finset.univ.filter fun b ↦ (b.1, b.2.cast (S.nn_eq_L_mul hn).symm) ∈ bStarL S n σ Λ
+  (bStarL S n σ Λ).map (Site.bondCastEquiv (S.nn_eq_L_mul hn)).toEmbedding
 
 variable {S n hn σ Λ} in
 @[simp]
 theorem mem_bStarLUnit {b : Fin 4 × Site (S.L * nn (hS S) S.mT S.k (n + 1))} :
     b ∈ bStarLUnit S n hn σ Λ ↔ (b.1, b.2.cast (S.nn_eq_L_mul hn).symm) ∈ bStarL S n σ Λ := by
-  simp [bStarLUnit]
+  rw [bStarLUnit, Finset.mem_map_equiv, Site.bondCastEquiv_symm, Site.bondCastEquiv_apply]
 
-/-- **The bijection of upstream's `𝖻^*(Λ)` with `bStarLUnit`**: the transport of the bonds. -/
-def bStarLEquiv : {b // b ∈ bStarL S n σ Λ} ≃ {b // b ∈ bStarLUnit S n hn σ Λ} where
-  toFun b := ⟨(b.1.1, b.1.2.cast (S.nn_eq_L_mul hn)), by simp [b.2]⟩
-  invFun b := ⟨(b.1.1, b.1.2.cast (S.nn_eq_L_mul hn).symm), mem_bStarLUnit.1 b.2⟩
-  left_inv b := Subtype.ext (Prod.ext rfl (Site.cast_symm_cast _ _))
-  right_inv b := Subtype.ext (Prod.ext rfl (Site.cast_cast_symm _ _))
+/-- **The bijection of upstream's `𝖻^*(Λ)` with `bStarLUnit`**: the transport of the bonds
+`Site.bondCastEquiv`, restricted. -/
+def bStarLEquiv : {b // b ∈ bStarL S n σ Λ} ≃ {b // b ∈ bStarLUnit S n hn σ Λ} :=
+  (Site.bondCastEquiv (S.nn_eq_L_mul hn)).subtypeEquiv fun _ ↦ (Finset.mem_map' _).symm
 
 variable {S n hn σ Λ} in
 @[simp]

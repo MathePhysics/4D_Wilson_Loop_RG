@@ -417,12 +417,6 @@ info: 'CoreLean.Lattices.SeqDom.nn_eq_L_mul' depends on axioms: [propext, Classi
 #print axioms CoreLean.Lattices.SeqDom.nn_eq_L_mul
 
 /--
-info: 'CoreLean.RetainedUnit.up_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RetainedUnit.up_eq_cast_scaleSite
-
-/--
 info: 'CoreLean.RetainedUnit.scaleSite_eq_cast_up' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

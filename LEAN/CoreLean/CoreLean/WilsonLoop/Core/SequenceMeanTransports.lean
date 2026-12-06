@@ -56,7 +56,7 @@ of the layers.
   where the loops lie in the domain `inN` of the average (`LoopsIn inN`): for the Core's averages
   this is `V ∈ 𝒪_c`, the loops in the closed ball of radius `r_G` (`def:average`).  The cone
   condition of a bond asks both.  For `inN = Average.InBall r` with `r < 1` the first gives the
-  second (`LoopsIn.loopsGood`, `Core/AverageDomain.lean`), so that the loop condition is exactly
+  second (`LoopsIn.loopsGood`, `Core/BondLoops.lean`), so that the loop condition is exactly
   the Core's `𝒪_c`; for `inN = True` the first is empty, so that the condition is upstream's.
   (The condition on the transports, `GoodAt`, has upstream's radius `2^{-10}`, where the Core's
   `ϱ_m` is `min {2^{-10}, r_G/8}`: deviation ledger #195.)

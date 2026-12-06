@@ -144,7 +144,7 @@ theorem blockAverage_eq_avgB {h : ℕ} [NeZero n] [NeZero ((2 * h + 1) * n)]
       avgB G X.toConfig (scaleSite (2 * h + 1) y) κ (2 * h + 1) (offP h) (ordG h) := by
   have hh : (2 * h + 1) / 2 = h := by omega
   have hX := X.isGField_toConfig
-  have hloops := avgLoopsIn_bond_of_plaqBound ⟨h, rfl⟩ X hα hsmall κ y
+  have hloops := X.avgLoopsAt_of_plaqBoundHS ⟨h, rfl⟩ hα hsmall κ y
     (by rw [hh]; exact fun μ' ν' z hz ↦ hP μ' ν' z (hz.mono hR))
   rw [coe_blockAverage_apply, Config.blockAverage_eq_avgG_chart hr _ hX κ y hloops, hh]
   rfl
