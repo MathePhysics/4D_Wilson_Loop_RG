@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 import CoreLean.WilsonLoop.Core.UnitFormBridge
+import CoreLean.WilsonLoop.Core.UnitFormDataCast
 
 /-!
 # Axiom guards: CoreRetainedOperators
@@ -12,9 +13,11 @@ The guards of the identification of upstream's two formalisations of the operato
 through a model of the range of the projection (`Core/CompressedInverseRetract.lean`), the retained
 layer inverse as a compressed inverse (`Core/RetainedLayerInverse.lean`), the Dirichlet operators
 through the compressed inverse and, on the torus, as the concrete ones (`Core/DirichletTorus.lean`),
-and upstream's form of the unit lattice on the torus in the concrete operators
-(`Core/RetainedUnitFormTorus.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+upstream's form of the unit lattice on the torus in the concrete operators
+(`Core/RetainedUnitFormTorus.lean`), our form of the unit lattice as upstream's, term by term
+(`Core/UnitFormBridge.lean`), and along the transport of the block lattice
+(`Core/UnitFormDataCast.lean`).  The guards are grouped by the module which declares the result;
+each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CompressedInverseRetract` -/
@@ -466,3 +469,89 @@ info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_of_com
 -/
 #guard_msgs in
 #print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_of_comm
+
+/-! ### `Core.UnitFormDataCast` -/
+
+/--
+info: 'CoreLean.Site.castEquiv_apply' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.castEquiv_apply
+
+/--
+info: 'Nat.mul_eq_mul_of_eq' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Nat.mul_eq_mul_of_eq
+
+/--
+info: 'CoreLean.WilsonLoop.bondCastEquiv_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondCastEquiv_apply
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.mem_coarse_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.mem_coarse_cast
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.mem_fine_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.mem_fine_cast
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.cast_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.cast_rfl
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.cast_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.cast_cast
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.mem_cast_gaugeSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.mem_cast_gaugeSites
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.cast_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.cast_rfl
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.cast_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.cast_cast
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.config_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.config_cast
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.embed_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.embed_cast
+
+/--
+info: 'CoreLean.WilsonLoop.unitFormSum_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFormSum_cast
+
+/--
+info: 'CoreLean.WilsonLoop.unitForm_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitForm_cast
