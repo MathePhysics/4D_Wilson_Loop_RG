@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
+import CoreLean.WilsonLoop.Core.PairConcreteCongr
 
 /-!
 # Axiom guards: CorePairCongr
@@ -109,3 +110,233 @@ info: 'CoreLean.MultiscaleAverages.mem_of_inBoxB_up' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.mem_of_inBoxB_up
+
+/-! ### `Core.PairConcreteCongr` -/
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Qseq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Qseq_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Qpseq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Qpseq_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.remMap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.remMap_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.QseqStar_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.QseqStar_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.constraintOp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.constraintOp_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.QpseqStar_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.QpseqStar_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.constraintOp0_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.constraintOp0_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.DeltaP_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.DeltaP_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.C2_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.C2_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Gp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Gp_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Ps_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Ps_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Rs_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Rs_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.DeltaA_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.DeltaA_eq
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.Gs_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.Gs_eq
+
+/--
+info: 'CoreLean.PairConcrete.Data.withAverages_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.withAverages_self
+
+/--
+info: 'CoreLean.PairConcrete.lamL_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.lamL_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.gaugeDefect_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.gaugeDefect_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.DeltaPi_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.DeltaPi_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.DRD_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.DRD_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Pcal_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Pcal_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.PcalT_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.PcalT_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.DA_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.DA_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Gpi_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Gpi_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Hpi_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Hpi_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Delta2_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Delta2_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Delta2pi_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Delta2pi_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.G1_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.G1_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.H1_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.H1_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Pfrak_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Pfrak_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Gfrak_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Gfrak_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.H0_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.H0_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Gc_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Gc_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.Gtil_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Gtil_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.blockFormInverse_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.blockFormInverse_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.constraintMul_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.constraintMul_withAverages
+
+/--
+info: 'CoreLean.PairConcrete.blockOperator_withAverages' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.blockOperator_withAverages
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.refl
+
+/--
+info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.symm
