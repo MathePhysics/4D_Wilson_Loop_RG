@@ -27,6 +27,10 @@ upstream's torus problem, and pulls `lem:support` back to our notions.
 
 Our problem on the torus:
 
+* `CoreLean.WilsonLoop.restrict_univ_mem_regularFields_iff`: `𝔘(α)` is upstream's
+  `RegularField`, for `α ≥ 0`.
+* `CoreLean.WilsonLoop.IsCritical.criticalField_cast`: a critical field of the torus is upstream's
+  `CriticalField`.
 * `CoreLean.WilsonLoop.restrict_univ_mem_constraintSet_iff`: `𝔘(α) ∩ 𝔙(V)` is upstream's
   `DataFibre ∩ RegularField`, for `0 ≤ α ≤ c₂`.
 * `CoreLean.WilsonLoop.isMinimal_restrict_univ_iff`: our minimal fields on the torus are
@@ -103,9 +107,32 @@ theorem DomainSeq.supportCollar_univ :
   DomainSeq.supportCollar_of_distGE le_rfl
     (by rw [Finset.compl_univ]; exact distGE_empty_left _ _)
 
+/-- **`𝔘(α)` is upstream's set of regular fields** (Core, `def:regular-fields`): for `α ≥ 0`, a
+field of the torus lies in `𝔘(α)` if and only if its configuration is upstream's `RegularField`
+for `D.toSeqDom`.  No condition on the sequence is needed: the plaquettes and the current are
+read on the fine lattice. -/
+theorem restrict_univ_mem_regularFields_iff {G : GaugeGroup N} (hG : G.LieInput) {α : ℝ}
+    (hα : 0 ≤ α) (U : GField G S.size) :
+    restrict Finset.univ U ∈ regularFields D Finset.univ hG α ↔
+      RegularField D.toSeqDom hG (U.toConfig.cast D.size_eq_N0) α := by
+  rw [← supportedRegularField_toSupported_iff hG α _ hα, toSupported_restrict,
+    DomainSeq.image_cast_univ, supportedRegularField_restrictSupport_univ_iff _ hG hα]
+
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : G.IsLogRadius r)
 
 variable {α : ℝ} {V : Data G S}
+
+variable {hr} in
+/-- **A critical field of the torus is upstream's `CriticalField`** (Core, `def:minimal`(i)):
+the configuration of a field of the torus critical in `𝔘(ε₀) ∩ 𝔙(V)` is stationary against the
+real variations in the kernel of upstream's average.  Unlike `isCritical_restrict_univ_iff`, no
+condition on the sequence or on `ε₀` is needed for this direction. -/
+theorem IsCritical.criticalField_cast {hG : G.LieInput} {ε₀ : ℝ} {U : GField G S.size}
+    (h : IsCritical hr D Finset.univ hG ε₀ V (restrict Finset.univ U)) :
+    CriticalField D.toSeqDom hG (U.toConfig.cast D.size_eq_N0) := by
+  have h' := h.supportedCriticalField
+  rwa [toSupported_restrict, DomainSeq.image_cast_univ,
+    supportedCriticalField_restrictSupport_univ_iff] at h'
 
 /-- **`𝔘(α) ∩ 𝔙(V)` is upstream's torus constraint set** (Core, `def:regular-fields`,
 `def:minimal`): for `0 ≤ α ≤ c₂` and a sequence with `2L ≤ RM`, a field of the torus lies in

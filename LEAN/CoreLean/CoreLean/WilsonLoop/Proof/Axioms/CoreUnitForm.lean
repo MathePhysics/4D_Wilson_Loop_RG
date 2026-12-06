@@ -807,3 +807,37 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_l
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtSteps.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtSteps.mono
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtSteps.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtSteps.and

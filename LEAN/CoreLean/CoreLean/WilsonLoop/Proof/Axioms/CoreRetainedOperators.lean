@@ -1,7 +1,9 @@
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
+import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 import CoreLean.WilsonLoop.Core.UnitFormBridge
@@ -19,7 +21,9 @@ upstream's form of the unit lattice on the torus in the concrete operators
 (`Core/RetainedUnitFormTorus.lean`), our form of the unit lattice as upstream's, term by term
 (`Core/UnitFormBridge.lean`), along the transport of the block lattice
 (`Core/UnitFormDataCast.lean`) and at the data and the background of a step
-(`Core/StepUnitFormBridge.lean`, `Core/StepUnitFormSetting.lean`).  The guards are grouped by the
+(`Core/StepUnitFormBridge.lean`, `Core/StepUnitFormSetting.lean`), and our setting of a step as
+upstream's, with the setting of the coordinates of upstream's step at the background
+(`Core/StepDataBridge.lean`, `RetainedUnitLinearisingStep.lean`).  The guards are grouped by the
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
@@ -245,6 +249,70 @@ info: 'CoreLean.RetainedUnit.unitForm_univ' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.unitForm_univ
+
+/-! ### `Core.StepDataBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isStepSequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isStepSequence
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.regularField_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.regularField_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.layerData_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.layerData_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.criticalField_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.criticalField_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.minimalField_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.minimalField_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_stepBackgroundData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_stepBackgroundData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le
 
 /-! ### `Core.StepUnitFormBridge` -/
 
@@ -649,3 +717,13 @@ info: 'CoreLean.WilsonLoop.unitForm_cast' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitForm_cast
+
+/-! ### `CoreLean.RetainedUnitLinearisingStep` -/
+
+/--
+info: 'CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField

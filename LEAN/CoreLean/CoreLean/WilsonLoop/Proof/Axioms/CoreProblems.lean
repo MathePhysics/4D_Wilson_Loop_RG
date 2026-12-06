@@ -502,3 +502,15 @@ info: 'CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_isMinimal_restrict_univ_of_isMinimal
+
+/--
+info: 'CoreLean.WilsonLoop.restrict_univ_mem_regularFields_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.restrict_univ_mem_regularFields_iff
+
+/--
+info: 'CoreLean.WilsonLoop.IsCritical.criticalField_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCritical.criticalField_cast

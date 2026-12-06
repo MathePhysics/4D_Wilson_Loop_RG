@@ -16,9 +16,16 @@ hypotheses of the setting (`DomainSeq.IsStepSetting`) and `thm:unit-lattice`(i) 
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting`: the hypotheses of `def:step-setting` on the
   sequence and the data, with the minimal orbit of the torus (`MinimalOrbit`, for
   `thm:minimiser`).
+* `CoreLean.WilsonLoop.HoldsAtSteps`, `CoreLean.WilsonLoop.HoldsAtStepsOfLe`: a property holds at
+  the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`, `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`,
+  `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`), with their API (`HoldsAtStepsOfLe.holdsAtSteps`,
+  `HoldsAtSteps.mono`, `HoldsAtSteps.and`).
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField`,
+  `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField`: the background
+  `U_{n+1}` lies in `𝔘(B_3 ε₁)` and is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
   the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i).
@@ -127,24 +134,124 @@ theorem IsStepSetting.two_mul_L_le (hset : D.IsStepSetting hr hG a₀v a₁v B�
   have := hLMc.trans hset.blockSize_le
   nlinarith [hset.twentySeven_le_R]
 
+/-- **The background of a step lies in `𝔘(B₃ ε₁)`** (Core, `thm:minimiser`(i)): for a connected
+`G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule, the
+background `U_{n+1}`, as a field on the torus, lies in `𝔘(B₃ ε₁)`
+(`axialMinimiser_mem_regularFields`). -/
+theorem IsStepSetting.mem_regularFields_stepBackgroundField
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
+    (𝔱 : TransportRule G S) :
+    SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
+      regularFields D univ hG (B₃ * ε₁) := by
+  rw [stepBackgroundField, SupportField.restrict_extend]
+  exact axialMinimiser_mem_regularFields G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+    D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
+    hset.isRegularData
+
+/-- **The background of a step is minimal** (Core, `def:step-setting`(iii), `thm:minimiser`(i)):
+for a connected `G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport
+rule, the background `U_{n+1}`, as a field on the torus, is minimal in `𝔘(a^v_0) ∩ 𝔙(V)`
+(`isMinimal_axialMinimiser`). -/
+theorem IsStepSetting.isMinimal_stepBackgroundField
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
+    (𝔱 : TransportRule G S) :
+    IsMinimal hr D univ hG a₀v V
+      (SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)) := by
+  rw [stepBackgroundField, SupportField.restrict_extend]
+  exact isMinimal_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+    D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
+    (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
+
 /-- **The plaquettes of the background of a step** (Core, `thm:minimiser`(i):
 `U_{n+1} ∈ 𝔘(B_3 ε₁)`, with `def:regular-fields`(i)): for a connected `G`, in the setting of a step
 with `L ≤ M_c`, `0 ≤ B_3` and `ε₁ ≤ a^v_1`, for every transport rule, the plaquettes of the
 background `U_{n+1}` with corners in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
-(`axialMinimiser_mem_regularFields`). -/
+(`IsStepSetting.mem_regularFields_stepBackgroundField`). -/
 theorem IsStepSetting.plaqDev_stepBackgroundField_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {i : ℕ} (hi : i ≤ S.k) {x : Site S.size}
     {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ D.Ω i) :
     (plaqDev (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) (x, ν, ρ) : ℝ) ≤
-      B₃ * ε₁ * (S.spacing 0 / S.spacing i) ^ 2 :=
-  plaqDev_extend_le_of_mem_regularFields S D hG (mul_nonneg hB₃ hset.nonneg)
-    (axialMinimiser_mem_regularFields (𝔱 := 𝔱) G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
-      D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
-      hset.isRegularData) V.background hi (Finset.subset_inter (Finset.subset_univ _) hx)
+      B₃ * ε₁ * (S.spacing 0 / S.spacing i) ^ 2 := by
+  have hU := hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ 𝔱
+  rw [stepBackgroundField, SupportField.restrict_extend] at hU
+  exact plaqDev_extend_le_of_mem_regularFields S D hG (mul_nonneg hB₃ hset.nonneg) hU
+    V.background hi (Finset.subset_inter (Finset.subset_univ _) hx)
 
 end DomainSeq
+
+/-! ### Statements at the steps with small data -/
+
+section HoldsAtSteps
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+
+/-- **A property holds at the steps with small data** (Core, `def:step-setting`, in the form of
+`prop:unit-linearising`(iv) and the statements after it): there is a number `α > 0` such that
+`P` holds at every step of the order `n < k` (`DomainSeq.IsStepSetting`) of a sequence with the
+scale factor `L`, for every transport rule, with `L ≤ M_c`, `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  The
+number `α` depends on what `L`, `G`, `r` and `P` depend on only.  The Core's `M_c` satisfies
+`M_c ≥ L` and its `B₃` satisfies `B₃ ≥ 1`; it reduces `a^v_1` so that `2 B₃ a^v_1 ≤ α`. -/
+def HoldsAtSteps (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
+    (P : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
+      TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop) : Prop :=
+  ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
+    (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
+    D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
+    P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁
+
+/-- **A property holds at the steps with small regular data**: the form of `HoldsAtSteps` with
+the hypotheses `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` on the constant `ε₁` of the regularity of
+the data in place of `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  It gives `HoldsAtSteps`
+(`HoldsAtStepsOfLe.holdsAtSteps`). -/
+def HoldsAtStepsOfLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
+    (P : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
+      TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop) : Prop :=
+  ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
+    (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
+    D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
+      2 * B₃ * ε₁ ≤ α → P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁
+
+variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
+  {P Q : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
+    TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop}
+
+/-- The form with `ε₁` gives the Core's form: `ε₁ ≤ a^v_1` follows from `4 B₃ ε₁ ≤ a^v_1` and
+`1 ≤ B₃` (`IsStepSetting.le_a₁v_of_one_le`), and then `2 B₃ ε₁ ≤ 2 B₃ a^v_1`. -/
+theorem HoldsAtStepsOfLe.holdsAtSteps (h : HoldsAtStepsOfLe hr hG L P) :
+    HoldsAtSteps hr hG L P := by
+  obtain ⟨α, hα, H⟩ := h
+  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦ ?_⟩
+  have hε₁ := hset.le_a₁v_of_one_le hB₃
+  exact H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁
+    (by nlinarith [hset.nonneg])
+
+/-- `HoldsAtSteps` is monotone in the property. -/
+theorem HoldsAtSteps.mono (h : HoldsAtSteps hr hG L P)
+    (hPQ : ∀ S e he R D [NeZero R] 𝔱 n hn V a₀v a₁v B₃ ε₁,
+      P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ → Q S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁) :
+    HoldsAtSteps hr hG L Q := by
+  obtain ⟨α, hα, H⟩ := h
+  exact ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦
+    hPQ _ _ _ _ _ _ _ _ _ _ _ _ _ (H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB)⟩
+
+/-- Two properties which hold at the steps with small data hold together, with the smaller of
+the two numbers. -/
+theorem HoldsAtSteps.and (hP : HoldsAtSteps hr hG L P) (hQ : HoldsAtSteps hr hG L Q) :
+    HoldsAtSteps hr hG L fun S e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ ↦
+      P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ ∧ Q S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ := by
+  obtain ⟨α, hα, HP⟩ := hP
+  obtain ⟨β, hβ, HQ⟩ := hQ
+  exact ⟨min α β, lt_min hα hβ, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦
+    ⟨HP S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hαB.trans (min_le_left _ _)),
+      HQ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hαB.trans (min_le_right _ _))⟩⟩
+
+end HoldsAtSteps
 
 /-! ### `thm:unit-lattice` -/
 

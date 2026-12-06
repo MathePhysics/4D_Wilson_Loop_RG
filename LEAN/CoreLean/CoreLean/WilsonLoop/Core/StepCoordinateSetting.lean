@@ -75,10 +75,15 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   (`IsRealUnitAverage.of_isNearTrivialWith`), and `u_c(z_c) = V^{(n)}(γ_c)` with upstream's
   straight path `γ_c = LatticePaths.segZ μ c₋ (L / 2)`.  The agreement of `V^{(n)}` with the data
   on the layer `Γ_n` is `config_stepData_stepBackground` with the data of the step.
-* **The upstream counterpart.**  Upstream states and proves the case of a step in its own terms
-  as `CoreLean.RetainedUnit.retained_unit_linearising_step` (`RetainedUnitLinearisingStep.lean`):
-  a `CoordSetting` on `cO S n`, `bO S n` with `Vref = D.Vn n` (upstream's holomorphic averages),
-  for the mean transports and a full `StepData`, with `A` in `𝔤^c`.
+* **The upstream form.**  Upstream states and proves the case of a step in its own terms as
+  `CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField`
+  (`RetainedUnitLinearisingStep.lean`): a `CoordSetting` on `cO S n`, `bO S n` with `Vref`
+  upstream's holomorphic `V^{(n)}`, with `A` in `𝔤^c`.  At the background of our step it gives
+  `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground` (`Core/StepDataBridge.lean`),
+  for every transport rule.  The two theorems are two forms of the clause of a step of
+  `prop:unit-linearising`(iv): `exists_isNearTrivialWith_stepBackground` in our coordinates of the
+  unit lattice of `T^{(n+1)}`, with `A ∈ 𝔤`, and `exists_coordSetting_stepBackground` in
+  upstream's `CoordSetting` on `T^{(n)}`.
 
 ## References
 
@@ -202,11 +207,7 @@ The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
 theorem exists_isNearTrivialWith_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
-      2 * B₃ * ε₁ ≤ α →
+    HoldsAtStepsOfLe hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
         ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (S.L * S.cellNum (n + 1))),
@@ -252,30 +253,24 @@ it follows from `4 B_3 ε₁ ≤ a^v_1` (`IsStepSetting.four_mul_le`) and `1 ≤
 `V^{(n)}` with the data on the bonds of the layer `Γ_n`, the fixed field on `𝖿'`, is
 `config_stepData_stepBackground` with the data of the step.
 
-Upstream counterpart: `CoreLean.RetainedUnit.retained_unit_linearising_step`
-(`RetainedUnitLinearisingStep.lean`), for the mean transports and upstream's holomorphic averages,
-under the same `1 ≤ B_3`, `L ≤ M_c` and `2 B_3 a^v_1 ≤ α_ul` (see the module docstring). -/
+The same clause in upstream's `CoordSetting`, with upstream's holomorphic averages, is
+`exists_coordSetting_stepBackground` (`Core/StepDataBridge.lean`), from upstream's
+`CoreLean.RetainedUnit.retained_unit_linearising_step_of_regularField` (see the module
+docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
+    HoldsAtSteps hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
       ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
         ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (S.L * S.cellNum (n + 1))),
           IsNearTrivialWith S.L G (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config c
               (unitNearRadius r S.L) u A ∧
-            (∀ σ w, blockPair S.L c.1 c.2 w → blockPair S.L c.1 c.2 (w + unit _ σ) →
-              A σ w ∈ G.lie) ∧
+            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
             u (unitCentralBond S.L c).2 =
               (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.hol
-                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
-  obtain ⟨α, hα, h⟩ := exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L
-  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB c hc ↦ ?_⟩
-  have hε₁ := hset.le_a₁v_of_one_le hB₃
-  exact h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith) c hc
+                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) :=
+  (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).holdsAtSteps
 
 end DomainSeq
 
