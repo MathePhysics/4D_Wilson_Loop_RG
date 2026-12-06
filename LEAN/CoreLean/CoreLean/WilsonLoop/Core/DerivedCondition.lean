@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
-import CoreLean.WilsonLoop.Core.RetainedDerivedBounds
+import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 
 /-!
 # The condition on the derived configurations — (iv) of `def:pair-space`
@@ -35,9 +35,6 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   `lem:critical-membership` at the critical configuration `1`), from the sorried
   `CoreLean.RetainedSmallField.derivedCharts_one` and
   `CoreLean.RetainedSmallField.derivedBounds_one`.
-* `CoreLean.WilsonLoop.CorePairSetting.L_mul_R₂_mul_le`, `CorePairSetting.ϱ_le`,
-  `CorePairSetting.eMc_add_two_le`: the conditions on `M_c` and `M` which upstream's uniform theorem
-  uses, from `def:minimal-sequence` and `def:block-size`.
 
 ## Implementation notes
 
@@ -45,8 +42,15 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   and `1` without a chart, and upstream's `DerivedBounds` asks only the hypotheses of
   `def:derived-minimiser` (`DerivedHypotheses`).  The condition here asks in addition that the
   charts exist (`DerivedCharts`), so that the bounds are bounds on the configurations `U(B)` of the
-  definition.  That the chart picked does not matter is not proved upstream: two charts at one base
-  give the same configuration, and independence of the base is `lem:derived-real-part`.
+  definition.  That the chart picked does not matter is not proved: two charts at one base `U₀`
+  give the same configuration, and independence of the base (for the fixed data `V₀`) is the
+  uniqueness of the minimal configuration in the axial gauge (`def:derived-minimiser`, from
+  `thm:minimiser`(ii) and `thm:support`).  Independence of the real part `U` among the
+  configurations with the same data, `lem:derived-real-part`, is not proved either.
+* **The further conditions.**  `a^v_0, B₃ ≥ 0` are weaker than the values `a^v_0 > 0`, `B₃ ≥ 1` of
+  `thm:minimiser`.  `ϱ_b = ϱ` is a choice of the free parameter `ϱ_b` of
+  `eq:layer-condition-operators`.  `10 M_c < L^{m_𝕋}` follows from the standing `L ≥ 28` of the
+  Core (`PairSetting.ten_mul_lt_of_five_le`) and holds for every `L ≥ 5`.
 * **Configurations.**  Our configurations are transported along `Config.cast` to upstream's fine
   lattice, and `X` goes to the closed union of the cells of its sites (`Scales.toTorus`); the
   setting is the sequence `CubeSystem.seqDom` (`Core/CubeSystemSeqDom.lean`), of which upstream's
@@ -83,22 +87,27 @@ the number `B_r ≥ 1`, the constants `DerivedConstants` of `lem:support-moved-m
 `thm:background-field`, the block size `M_c = L^{m_c}` of the minimal sequences with the conditions
 `eq:layer-condition`, `eq:layer-condition-operators`, `eq:layer-condition-walks`, and the conditions
 `eq:block-size` on the block size `M = L^{eM}` of `C`; and the conditions which upstream's uniform
-theorem asks beyond these: `a^v_0 > 0`, `B₃ ≥ 1` (as provided by `derivedConstants_exist`), the
-identification of the number `ϱ_b` of `eq:layer-condition-operators` with the number `ϱ` of the
-uniform theorem (`lem:base-setting`(ii)), and `10 M_c < L^{m_𝕋}`. -/
+theorem asks beyond these: `a^v_0, B₃ ≥ 0` (`thm:minimiser` has `a^v_0 > 0`, `B₃ ≥ 1`, as provided
+by `derivedConstants_exist`), the choice of the free parameter `ϱ_b` of
+`eq:layer-condition-operators` as the number `ϱ` of the uniform theorem, and `10 M_c < L^{m_𝕋}`,
+which the standing `L ≥ 28` of the Core implies. -/
 structure CorePairSetting (C : CubeSystem) (G : GaugeGroup N) where
   /-- `𝔤` is closed under the sum and the bracket (`lem:lie-algebra`). -/
   hG : G.LieInput
   /-- Upstream's fixed data of the spaces of pairs on the torus of `C`. -/
   pair : PairSetting hG C.seqDom
-  /-- `a^v_0 > 0`. -/
-  aV0_pos : 0 < pair.P.aV0
-  /-- `B₃ ≥ 1`. -/
-  one_le_B₃ : 1 ≤ pair.P.B₃
-  /-- The number `ϱ_b` of `eq:layer-condition-operators` is the number `ϱ` of the uniform theorem
-  (the lower bound of `lem:base-setting`(ii)). -/
+  /-- `a^v_0 ≥ 0` (`thm:minimiser` has `a^v_0 > 0`). -/
+  aV0_nonneg : 0 ≤ pair.P.aV0
+  /-- `B₃ ≥ 0` (`thm:minimiser` has `B₃ ≥ 1`). -/
+  B₃_nonneg : 0 ≤ pair.P.B₃
+  /-- The free parameter `ϱ_b` of `eq:layer-condition-operators` is the number `ϱ` of the uniform
+  theorem.  This is a choice: the Core asks `ϱ_s ≥ ϱ_b` of the separation `ϱ_s = 27 M_c` of the
+  minimal sequences (`lem:base-setting`(ii)), and `eq:layer-condition-operators` gives
+  `ϱ_b ≤ 27 M_c`. -/
   layer_ϱb : pair.layer.ϱb = pair.P.ϱ
-  /-- The minimal sequences fit into the torus: `10 M_c < L^{m_𝕋}`. -/
+  /-- The minimal sequences fit into the torus: `10 M_c < L^{m_𝕋}`.  It follows from the standing
+  `L ≥ 28` of the Core (`def:block-size`), through `M_c L² ≤ M ≤ L^{m_𝕋}`
+  (`PairSetting.ten_mul_lt_of_five_le`). -/
   ten_mul_lt : 10 * C.L ^ pair.mc < C.L ^ C.mT
 
 namespace CorePairSetting
@@ -110,29 +119,6 @@ abbrev consts : DerivedConstants Q.hG C.seqDom.L := Q.pair.P
 
 /-- The exponent of the block size `M_c = L^{eMc}` of the minimal sequences. -/
 abbrev eMc : ℕ := Q.pair.mc
-
-/-- **`L R₂ M₁ ≤ M_c`**, the first condition of `eq:layer-condition`. -/
-theorem L_mul_R₂_mul_le : C.L * Q.consts.R₂ * C.L ^ Q.consts.m₁ ≤ C.L ^ Q.eMc := by
-  have h := Q.pair.isMc.1.1
-  rw [Q.pair.layer_R₂, Q.pair.layer_M₁] at h
-  exact_mod_cast h
-
-/-- **`ϱ ≤ 27 M_c`**, the third condition of `eq:layer-condition-operators` (the lower bound of
-`lem:base-setting`(ii) for the minimal sequences, of the separation `27`). -/
-theorem ϱ_le : Q.consts.ϱ ≤ ((27 * C.L ^ Q.eMc : ℕ) : ℝ) := by
-  have h := Q.pair.isMc.1.2.2.2.2.2.1
-  rw [Q.layer_ϱb] at h
-  push_cast
-  exact (le_max_left _ _).trans h
-
-/-- **`L² M_c ≤ M`**, the second condition of `eq:block-size`. -/
-theorem eMc_add_two_le : Q.eMc + 2 ≤ C.eM := by
-  have h := (Q.pair.block.blockSize_condition Q.pair.isBlock).2.1
-  rw [Q.pair.block_L, Q.pair.block_Mc] at h
-  have h' : C.L ^ (Q.eMc + 2) ≤ C.L ^ C.eM := by
-    rw [pow_add, mul_comm]
-    exact_mod_cast h
-  exact (Nat.pow_le_pow_iff_right C.one_lt_L).1 h'
 
 /-- **The condition (iv) of `def:pair-space`** at the scale `j` on `X`, with the constant `α₀`, for
 the real part `U` and the configuration `𝐔 = V`, both read on the bonds of `X`: for `1 ≤ m ≤ j`
@@ -174,16 +160,17 @@ variable (Q) in
 /-- **The trivial configuration satisfies the condition (iv)** for `α₀ ≥ 0` (Core,
 `lem:critical-membership` at the critical configuration `1`): its derived configurations have
 charts (`derivedCharts_one`, under the conditions of `def:minimal-sequence` and `def:block-size`
-of `Q`), and satisfy the bounds (`derivedBounds_one`).  Both are sorried. -/
+of `Q`), and satisfy the bounds (`derivedBounds_one`).  Both are sorried.  This holds for every
+`α₀ ≥ 0`, without the conditions `α₀ ≤ c₂` and `2α₀ ≤ ε₁` of `lem:critical-membership`, which
+are needed there for configurations `U ≠ 1`. -/
 theorem derived_one (j : ℕ) (X : Finset (Site C.size)) (hα : 0 ≤ α₀) :
     Q.Derived j X α₀ 1 1 := by
   rw [Derived, Config.cast_one]
-  have hM : Q.eMc + 1 ≤ C.seqDom.mM := by
-    have := Q.eMc_add_two_le
-    rw [CubeSystem.seqDom_mM]
-    omega
-  exact ⟨derivedCharts_one _ _ Q.aV0_pos.le (zero_le_one.trans Q.one_le_B₃) _ _
-      Q.L_mul_R₂_mul_le Q.ϱ_le Q.ten_mul_lt hM _ _, derivedBounds_one _ _ Q.aV0_pos.le _ _ _ _ hα⟩
+  have hϱ := Q.pair.ϱb_le
+  rw [Q.layer_ϱb] at hϱ
+  exact ⟨derivedCharts_one _ _ Q.aV0_nonneg Q.B₃_nonneg _ _ Q.pair.L_mul_R₂_mul_le hϱ
+      Q.ten_mul_lt (by have := Q.pair.mc_add_two_le; omega) _ _,
+    derivedBounds_one _ _ Q.aV0_nonneg _ _ _ _ hα⟩
 
 end CorePairSetting
 

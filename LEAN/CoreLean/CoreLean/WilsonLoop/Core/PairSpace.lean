@@ -66,8 +66,9 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
   on the torus of the cube system have charts of `lem:support-moved-minimiser`
   (`CoreLean.RetainedSmallField.DerivedCharts`) and satisfy upstream's bounds
   (`CoreLean.RetainedSmallField.DerivedBounds`); both read `U` and `𝐔` on the bonds of `X` only.
-  The chart is picked by choice upstream, and its independence of the base
-  (`lem:derived-real-part`) is not proved.
+  The chart is picked by choice upstream.  Its independence of the base `U₀` (the uniqueness of
+  the axial minimal configuration, `def:derived-minimiser`, `thm:minimiser`(ii), `thm:support`)
+  and the independence of the real part `U` (`lem:derived-real-part`) are not proved.
 * The definitions are stated for every `j`; the Core's `j ∈ [k]` enters the lemmas which need it.
 
 ## Bridges
@@ -354,12 +355,16 @@ abbrev βd : ℝ := P.setting.pair.βd
 /-- The number `B_r` of the gauges on the boxes. -/
 abbrev Br : ℝ := P.setting.pair.Br
 
+/-- `β_d > 0`. -/
 theorem βd_pos : 0 < P.βd := P.setting.pair.βd_pos
 
+/-- `β_d < 1`. -/
 theorem βd_lt_one : P.βd < 1 := P.setting.pair.βd_lt_one
 
+/-- `B_r ≥ 1`. -/
 theorem one_le_Br : 1 ≤ P.Br := P.setting.pair.one_le_Br
 
+/-- `B_r ≥ 0`. -/
 theorem Br_nonneg : 0 ≤ P.Br :=
   zero_le_one.trans P.one_le_Br
 

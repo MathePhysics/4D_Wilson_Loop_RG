@@ -1,4 +1,4 @@
-import CoreLean.RetainedPairGeometry
+import CoreLean.RetainedMinimalSequence
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
@@ -27,13 +27,17 @@ of the cube system to it.
   of `X` are the transported `X`.
 * `CoreLean.WilsonLoop.CubeSystem.eqOn_bondsOf_cast`: configurations which agree on the bonds of
   `X` agree, transported, on upstream's bonds of the closed union of the cells of `X`.
+* `CoreLean.WilsonLoop.DomainSeq.minimalSeq_toSeqDom`: two sequences of domains of the same scales
+  have the same minimal sequences.
 
 ## Implementation notes
 
-The domains of `C.seqDom` play no role in the uses of this file: the objects of upstream formed
-on it read only its numbers.  An equality of two `SeqDom`s with the same numbers and other domains
-is false, and the configurations of two such sequences have types which agree only after
-unfolding; no statement about another sequence of the same numbers is made here.
+The domains of `C.seqDom` play no role in the uses of this file: mathematically, the objects of
+upstream formed on it read only its numbers.  For two sequences `D.toSeqDom`, `D'.toSeqDom` of the
+same scales the types of the points, sets and configurations agree definitionally, and the
+minimal sequences agree (`DomainSeq.minimalSeq_toSeqDom`), but the two `SeqDom`s are not equal, so
+a statement on one is moved to the other by rewriting the minimal sequences first.  The transfer
+of upstream's condition (iv) (`DerivedBounds`) along this equality is not done here.
 
 ## References
 
@@ -65,13 +69,13 @@ def seqDom : SeqDom :=
 theorem seqDom_L : C.seqDom.L = C.L := rfl
 
 /-- `C.seqDom` has the number of scales `k` of `C`. -/
-theorem seqDom_k : C.seqDom.k = C.k := rfl
+@[simp] theorem seqDom_k : C.seqDom.k = C.k := rfl
 
 /-- `C.seqDom` has the torus exponent `m_𝕋` of `C`. -/
 theorem seqDom_mT : C.seqDom.mT = C.mT := rfl
 
 /-- `C.seqDom` has the block size `M = L^{eM}` of `C`. -/
-theorem seqDom_mM : C.seqDom.mM = C.eM := rfl
+@[simp] theorem seqDom_mM : C.seqDom.mM = C.eM := rfl
 
 /-- The fine lattice of the cube system is upstream's fine lattice of `C.seqDom`. -/
 theorem size_eq_N0 : C.size = SequenceAverages.N0 C.seqDom :=
@@ -96,6 +100,39 @@ theorem eqOn_bondsOf_cast {N : ℕ} {X : Finset (Site C.size)} {U U' : Config N 
   exact h.cast C.seqDom hx
 
 end CubeSystem
+
+namespace DomainSeq
+
+variable {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} {R R' : ℕ} [NeZero R]
+  [NeZero R']
+
+/-- **Two sequences of domains of the same scales have the same domains `Ω_n(X)` of the minimal
+sequences** (`def:minimal-sequence`): these read only the numbers `L`, `k`, `m_𝕋`. -/
+theorem minimalDomain_toSeqDom (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
+    (m₁ mc : ℕ) (X : Set (Tor (ellT S.L S.mT))) (n : ℕ) :
+    RetainedSmallField.minimalDomain D.toSeqDom m₁ mc X n =
+      RetainedSmallField.minimalDomain D'.toSeqDom m₁ mc X n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    match n, ih with
+    | 0, _ => rfl
+    | 1, _ => rfl
+    | n + 2, ih =>
+      simp only [RetainedSmallField.minimalDomain]
+      rw [ih (n + 1) (by omega)]
+      rfl
+
+/-- **Two sequences of domains of the same scales have the same minimal sequences**
+(`eq:minimal-sequence`). -/
+theorem minimalSeq_toSeqDom (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
+    (m₁ mc : ℕ) (X : Set (Tor (ellT S.L S.mT))) (n : ℕ) (hn : n ≤ S.k) (hmc : mc ≤ S.mT) :
+    RetainedSmallField.minimalSeq D.toSeqDom m₁ mc X n hn hmc =
+      RetainedSmallField.minimalSeq D'.toSeqDom m₁ mc X n hn hmc := by
+  unfold RetainedSmallField.minimalSeq
+  simp only [funext fun i ↦ minimalDomain_toSeqDom D D' m₁ mc X i]
+  rfl
+
+end DomainSeq
 
 end WilsonLoop
 

@@ -186,11 +186,9 @@ theorem anti_congr (hYX : Y ⊆ X) (hU : ∀ μ x, x ∈ bondsOf (fineSet S Y) �
   intro m hm1 hmj hmk Z hZ hZc
   obtain ⟨h₁, h₂, h₃⟩ := h m hm1 hmj hmk Z (hZ.trans hYX) hZc
   set T := derivedReblock S hG P mc m hmk hmc hm Z
-  have hW : ∀ {F F' : Cfg}, (∀ μ x, x ∈ bondsOf (fineSet S Y) μ → F μ x = F' μ x) →
-      restrictSupport T (SeqDom.ef T ⁻¹' Z) F = restrictSupport T (SeqDom.ef T ⁻¹' Z) F' :=
-    fun hF ↦ funext fun b ↦ hF _ _ ⟨hZ b.2.1, hZ b.2.2⟩
-  have eU := hW hU
-  have eV := hW hV
+  have hZY : SeqDom.ef T ⁻¹' Z ⊆ fineSet S Y := fun _ hx ↦ hZ hx
+  have eU := restrictSupport_congr_of_subset hZY hU
+  have eV := restrictSupport_congr_of_subset hZY hV
   refine ⟨?_, ?_, fun W hW' ↦ h₃ W ?_⟩
   · unfold DerivedHypotheses at h₁ ⊢
     rwa [← eU, ← eV]

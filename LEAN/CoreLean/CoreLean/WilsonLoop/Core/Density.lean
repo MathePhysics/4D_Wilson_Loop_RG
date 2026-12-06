@@ -76,8 +76,9 @@ statement about a measure.
   statement about a constructed density is faithful.  The condition (iv) of `def:pair-space` is
   concrete (`CorePairSetting.Derived`: upstream's derived minimisers have charts and satisfy
   `eq:pair-space-derived`); that the trivial pair satisfies it rests on two sorried theorems
-  (`derivedCharts_one`, `derivedBounds_one`), and the independence of the chart picked upstream
-  (`lem:derived-real-part`) is not proved.
+  (`derivedCharts_one`, `derivedBounds_one`).  The independence of the chart picked upstream,
+  of its base `U₀` (`def:derived-minimiser`, `thm:minimiser`(ii)) and of the real part `U`
+  (`lem:derived-real-part`), is not proved.
 * **The local form** is required on the bonds with an end in `Ω_n` that meet no relic region of
   the scale `n` (`DensityTerm.HasLocalFormOffRelics`): weaker than the letter of
   `def:density`(iv), resting on the tentative ledger #79.
