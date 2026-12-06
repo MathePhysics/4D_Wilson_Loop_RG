@@ -11,7 +11,7 @@ import CoreLean.WilsonLoop.Lattice
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:group`(ii)) puts on `M_N(ℂ)` the scalar
 product `⟨X, Y⟩ = tr X^* Y`, with the normalised trace `tr X = N⁻¹ Tr X`, and the step of the
 Core integrates over functions with values in `𝔤` against "the Lebesgue measure of `𝔤` which
-belongs to the scalar product of `def:group`" (`def:haar-density`, `thm:fluctuation-coordinates`,
+belongs to the scalar product of `def:group`" (`lem:haar-density`, `thm:fluctuation-coordinates`,
 `def:unit-form`(iii)).  This file makes `M_N(ℂ)` a real inner product space with the real part of
 this scalar product, and `𝔤` a subspace of it, so that Mathlib's `volume` of an inner product
 space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
@@ -40,13 +40,13 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   `LieSpace.norm_eq_hs`: `‖A‖ = |A|`, the Hilbert–Schmidt norm; `LieSpace.norm_val_le`:
   `‖A‖_op ≤ √N |A|`.
 * `CoreLean.GaugeGroup.LieSpace.logChart_expChart`, `LieSpace.injOn_expChart`: the exponential
-  chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `def:haar-density`).
+  chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `lem:haar-density`).
 
 ## Implementation notes
 
 * `TraceSpace N` is a type synonym, so that its norm, the Hilbert–Schmidt norm of the inner
   product, does not clash with the operator norm of `M_N(ℂ)` (`Matrix.Norms.L2Operator`) used
-  elsewhere: the balls `‖X‖ < log 2` of `def:haar-density` and the supremum norms of the forms are
+  elsewhere: the balls `‖X‖ < log 2` of `lem:haar-density` and the supremum norms of the forms are
   taken for the operator norm of the underlying matrices, `‖val X‖`.
 * The scalar product is the real part of `tr X^* Y`; on `𝔤`, whose elements are Hermitian,
   `tr A^* B = tr AB` is real.
@@ -56,7 +56,7 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 
 ## References
 
-* Core, `def:group`(i), (ii), `lem:logarithm`(i), `def:haar-density`,
+* Core, `def:group`(i), (ii), `lem:logarithm`(i), `lem:haar-density`,
   `thm:fluctuation-coordinates`.
 -/
 
@@ -263,7 +263,7 @@ theorem continuous_val : Continuous (val (hG := hG)) := LinearMap.continuous_of_
 theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier :=
   expU_I_smul_mem (val_mem X)
 
-/-- **The exponential chart** `X ↦ e^{iX}` of `G` on `𝔤` (Core, `def:haar-density`). -/
+/-- **The exponential chart** `X ↦ e^{iX}` of `G` on `𝔤` (Core, `lem:haar-density`). -/
 def expChart (X : LieSpace hG) : G.carrier := ⟨expU (Complex.I • val X), expU_mem X⟩
 
 @[simp]
@@ -305,7 +305,7 @@ theorem logChart_expChart {X : LieSpace hG} (hX : ‖val X‖ < Real.pi) :
 
 open scoped Matrix.Norms.L2Operator in
 /-- **The exponential chart is injective on the ball `‖X‖ < π`** (operator norm; Core,
-`lem:logarithm`(i), `def:haar-density`, which uses the smaller ball `‖X‖ < log 2`). -/
+`lem:logarithm`(i), `lem:haar-density`, which uses the smaller ball `‖X‖ < log 2`). -/
 theorem injOn_expChart : Set.InjOn (expChart (hG := hG)) {X | ‖val X‖ < Real.pi} :=
   fun X hX Y hY h ↦ by
     rw [← logChart_expChart hX, ← logChart_expChart (X := Y) hY, h]

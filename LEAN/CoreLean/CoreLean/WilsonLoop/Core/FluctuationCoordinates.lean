@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
-import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
@@ -16,13 +16,11 @@ where `B̃` is a function on `𝖻'^*` with values in `𝔤` and `V^ref_W` a ref
 averages `W`; the averages of `Ψ(W, B̃)` are `W`, `Ψ` is injective, and the Haar measure of `V_j`
 is the image of `𝒥(W, B̃) dB̃ dW` (`thm:fluctuation-coordinates`, `eq:fluctuation-jacobian`), with
 the Jacobian `eq:jacobian` built on the density `σ` of the Haar measure in exponential
-coordinates (`def:haar-density`).  This file defines these objects and states the theorem.
+coordinates (`lem:haar-density`, `GaugeGroup/HaarDensity.lean`).  This file defines these objects
+and states the theorem.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.haarDensity hG`, `haarDensityZero hG`: the density `σ` of the Haar measure
-  of `G` in the exponential coordinates `X ↦ e^{iX}` and `σ₀ = σ(0)` (`def:haar-density`), with
-  `chartBall hG` the ball `‖X‖ < log 2` and `chartHaar hG` the Haar measure read in the chart.
 * `CoreLean.WilsonLoop.lieForm T B`: a function `B` on a finite set `T` of bonds with values in
   `𝔤`, extended by zero to a form (`lieForm_eq_sum`: the sum of the forms `δ_b B(b)`); and
   `compressForms T T' A`, the real linear map of such functions defined by a map `A` of forms.
@@ -38,25 +36,12 @@ coordinates (`def:haar-density`).  This file defines these objects and states th
 
 ## Main statements
 
-* `def:haar-density`, sorried: `integral_eq_setIntegral_haarDensity` (the defining property of
-  `σ`), `continuousOn_haarDensity`, `haarDensityZero_pos`, `haarDensity_ae_eq_rnDeriv`; proved:
-  `haarDensity_nonneg`, `injOn_expChart_chartBall`.
 * `thm:fluctuation-coordinates`, sorried: (i) `coarseAverage_glue_fluctCoord`, (ii)
   `injOn_fluctCoord`, `exists_fluctCoord_eq`, (iii) `integral_eq_integral_fluctCoord`
   (`eq:fluctuation-jacobian`).
 
 ## Implementation notes
 
-* **`σ` as a limit.**  The Core defines `σ` on the ball `‖X‖ < log 2` by
-  `∫ f(V) dV = ∫ f(e^{iX}) σ(X) dX`.  A Radon–Nikodym derivative is defined only almost
-  everywhere, and the Core evaluates `σ` at points (`σ₀ = σ(0)` enters the constant of a step,
-  `def:step-weights`).  Here `σ(X)` is the limit, as `ε → 0+`, of the ratio of the Haar measure of
-  the image of the ball of radius `ε` about `X` to its Lebesgue measure: the continuous density at
-  every point of the open ball `‖X‖ < log 2`, where the chart is injective.  The ratio is taken in
-  `[0, ∞]`, so that `σ ≥ 0` everywhere.  Off that ball the Core does not define `σ`, and the
-  statements do not use these values.  The defining property is the sorried
-  `integral_eq_setIntegral_haarDensity`, and `haarDensity_ae_eq_rnDeriv` relates `σ` to Mathlib's
-  Radon–Nikodym derivative.
 * **Values in `𝔤`.**  The Core's `B'_W(B̃)` has values in `𝔤` by `prop:unit-linearising`(ii)
   (reality of `D̃`) and `lem:unit-average-bond`(iv) (reality of `q_c`).  To have `Ψ(W, B̃)` a gauge
   field by definition, `linearisedField` projects the values of the form `linearisedForm` onto
@@ -82,7 +67,7 @@ coordinates (`def:haar-density`).  This file defines these objects and states th
 ## References
 
 * Core, `def:group`, `def:unit-average`, `def:coordinate-setting`, `prop:unit-linearising`,
-  `def:haar-density`, `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`,
+  `lem:haar-density`, `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`,
   `eq:fluctuation-jacobian`, `eq:jacobian`.
 -/
 
@@ -101,80 +86,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open GaugeGroup
 
 namespace WilsonLoop
-
-/-! ### The density of the Haar measure (`def:haar-density`) -/
-
-section HaarDensity
-
-variable {G : GaugeGroup N} (hG : G.LieInput)
-
-/-- **The ball `‖X‖ < log 2` of `𝔤`** (operator norm), on which the exponential chart is injective
-(Core, `def:haar-density`, `lem:logarithm`(i)). -/
-def chartBall : Set (LieSpace hG) := {X | ‖LieSpace.val X‖ < Real.log 2}
-
-theorem mem_chartBall {X : LieSpace hG} : X ∈ chartBall hG ↔ ‖LieSpace.val X‖ < Real.log 2 :=
-  Iff.rfl
-
-/-- The exponential chart is injective on the ball `‖X‖ < log 2`. -/
-theorem injOn_expChart_chartBall : Set.InjOn LieSpace.expChart (chartBall hG) :=
-  LieSpace.injOn_expChart.mono fun _ hX ↦
-    hX.trans ((Real.log_two_lt_d9.trans_le (by norm_num)).trans Real.pi_gt_three)
-
-variable [CompactSpace G.carrier]
-
-/-- **The Haar measure of `G` read in the exponential chart on the ball `‖X‖ < log 2`**: the
-measure `S ↦ |exp(i (S ∩ {‖X‖ < log 2}))|_{Haar}` on `𝔤`, the pull-back of the normalised Haar
-measure along the chart restricted to the ball (where it is injective), pushed forward to `𝔤`. -/
-def chartHaar : Measure (LieSpace hG) :=
-  ((haar G).comap fun X : chartBall hG ↦ LieSpace.expChart X.1).map Subtype.val
-
-/-- **The density `σ` of the Haar measure in exponential coordinates** (Core, `def:haar-density`):
-`σ(X) = lim_{ε → 0+} |exp(i B_ε(X))|_{Haar} / |B_ε(X)|`, the limit of the ratio of the normalised
-Haar measure of the image under `X ↦ e^{iX}` of the closed ball of radius `ε` about `X` to its
-Lebesgue measure (the Lebesgue measure of `𝔤` of the scalar product of `def:group`), taken in
-`[0, ∞]`.  It is, by `integral_eq_setIntegral_haarDensity`, the density of `def:haar-density` on
-the ball `‖X‖ < log 2`, where it is continuous (`continuousOn_haarDensity`) and equal almost
-everywhere to the Radon–Nikodym derivative of `chartHaar` (`haarDensity_ae_eq_rnDeriv`). -/
-def haarDensity (X : LieSpace hG) : ℝ :=
-  (limUnder (𝓝[>] 0) fun ε : ℝ ↦
-    haar G (LieSpace.expChart '' Metric.closedBall X ε) / volume (Metric.closedBall X ε)).toReal
-
-/-- **The number `σ₀ = σ(0)`** (Core, `def:haar-density`). -/
-def haarDensityZero : ℝ := haarDensity hG 0
-
-theorem haarDensityZero_def : haarDensityZero hG = haarDensity hG 0 := rfl
-
-theorem haarDensity_nonneg (X : LieSpace hG) : 0 ≤ haarDensity hG X := ENNReal.toReal_nonneg
-
-/-- **`def:haar-density`, the defining property of `σ`**: for a continuous function `f` on `G`
-supported in the image of the ball `‖X‖ < log 2` of `𝔤` (operator norm),
-`∫ f(V) dV = ∫_{‖X‖ < log 2} f(e^{iX}) σ(X) dX`; here for `f` with values in any real Banach
-space. -/
-theorem integral_eq_setIntegral_haarDensity {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : G.carrier → E} (hf : Continuous f)
-    (hsupp : tsupport f ⊆ LieSpace.expChart '' chartBall hG) :
-    ∫ V, f V ∂haar G = ∫ X in chartBall hG, haarDensity hG X • f (LieSpace.expChart X) := by
-  sorry
-
-/-- **`σ` is continuous on the ball `‖X‖ < log 2`** (Core, `def:haar-density`, where `σ` is the
-continuous density of the smooth chart; `lem:gauge-normalisation` uses it near `0`). -/
-theorem continuousOn_haarDensity : ContinuousOn (haarDensity hG) (chartBall hG) := by
-  sorry
-
-/-- **`σ₀ > 0`** (Core, `def:haar-density`; `log σ₀` enters the constant of a step,
-`eq:step-constant`). -/
-theorem haarDensityZero_pos : 0 < haarDensityZero hG := by
-  sorry
-
-/-- **`σ` is the Radon–Nikodym derivative of the Haar measure in the chart**: almost everywhere
-on the ball `‖X‖ < log 2`, `σ = d(chartHaar)/dX`, by the differentiation theorem of Besicovitch
-(`Besicovitch.ae_tendsto_rnDeriv`) and the uniqueness of limits. -/
-theorem haarDensity_ae_eq_rnDeriv :
-    haarDensity hG =ᵐ[volume.restrict (chartBall hG)]
-      fun X ↦ ((chartHaar hG).rnDeriv volume X).toReal := by
-  sorry
-
-end HaarDensity
 
 /-! ### Functions on sets of bonds with values in `𝔤` -/
 
