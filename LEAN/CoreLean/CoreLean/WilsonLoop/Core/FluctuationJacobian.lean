@@ -97,8 +97,9 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
 linearising transformation" and "(iii)"): on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, the Jacobian
 `∏_{b ∈ 𝖻'^*} σ(B̃(b)) / |det ∂_κ M(Ψ(W, B̃))|` of the change of variables by the adapted chart
 (`chartJacobian`, `isAdaptedChart_fluctCoord`) is `𝒥(W, B̃)` (`fluctJacobian`).  Of the central
-bonds, the average at `c` reads only `b₀(c)`, so that `∂_κ M(Ψ)` is block diagonal over `c ∈ 𝖼'`,
-with the blocks `(q + P) D(-B'(b₀(c)), 0)`, where `σ(B'(b₀))|det D(-B'(b₀), 0)| = σ₀` and
+bonds, the average at `c` reads only `b₀(c)`, so that `∂_κ M(Ψ)` is block diagonal over `c ∈ 𝖼'`
+(`det_kappaBlock_averageChartDeriv`: its blocks are the maps `L q_c` formed at `Ψ(W, B̃)`), with
+the blocks `(q + P) D(-B'(b₀(c)), 0)`, where `σ(B'(b₀))|det D(-B'(b₀), 0)| = σ₀` and
 `det(q + P) = det q / det(I - q⁻¹K)` (`eq:central-jacobian`, `eq:central-change`);
 `h ∂D̃/∂B (C B̃)` is block diagonal with the blocks `q⁻¹K_c`; and `B'_W(B̃) = B̃` on `𝖻'^*`.  The
 recentring of the charts at `Ψ(W, B̃)` and the factor `D(-B'(b₀), 0)` are ours and upstream's: the

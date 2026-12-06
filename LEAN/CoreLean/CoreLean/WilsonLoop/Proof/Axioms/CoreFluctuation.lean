@@ -252,7 +252,6 @@ info: 'CoreLean.WilsonLoop.continuousOn_fluctCoord' depends on axioms: [propext,
 
 /--
 info: 'CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -260,7 +259,7 @@ info: 'CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero' depends on 
 #print axioms CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero
 
 /--
-info: 'CoreLean.WilsonLoop.isAdaptedChart_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.isAdaptedChart_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isAdaptedChart_fluctCoord
@@ -270,6 +269,30 @@ info: 'CoreLean.WilsonLoop.hasFDerivAt_glueAverage_chart' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.hasFDerivAt_glueAverage_chart
+
+/--
+info: 'CoreLean.WilsonLoop.kappaBlock_averageChartDeriv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.kappaBlock_averageChartDeriv_apply
+
+/--
+info: 'CoreLean.WilsonLoop.kappaBlock_averageChartDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.kappaBlock_averageChartDeriv
+
+/--
+info: 'CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv
+
+/--
+info: 'CoreLean.WilsonLoop.isRealUnitAverage_glue_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRealUnitAverage_glue_fluctCoord
 
 /-! ### `Core.FluctuationCoordinates` -/
 

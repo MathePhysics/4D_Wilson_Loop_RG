@@ -34,15 +34,27 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
 * `CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord`: the loops of the bonds of `𝖼'` of
   `Ψ(W, B̃)` lie strictly inside the ball.
 * `CoreLean.WilsonLoop.continuousOn_fluctCoord`: `Ψ` is continuous on `𝒲 × {‖B̃‖_∞ ≤ a_8}`.
+* `CoreLean.WilsonLoop.kappaBlock_averageChartDeriv`, `det_kappaBlock_averageChartDeriv`: the
+  block `∂_κ M(z)` of `averageChartDeriv z` on the central bonds is the direct sum of the real
+  linear maps `L q_c` of `𝔤` formed at `z` (`unitQcLie`), and `det ∂_κ M(z) = ∏_c det(L q_c)`.
+* `CoreLean.WilsonLoop.isRealUnitAverage_glue_fluctCoord`: at `Ψ(W, B̃)` the maps `L q_c` are
+  invertible and real (`lem:unit-average-bond`(i), (iv)).
+* `CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero`: `∂_κ M` is invertible on the
+  image of `Ψ` (the step "`det(q + P) > 0`" of the proof of `thm:fluctuation-coordinates`(iii)).
 * `CoreLean.WilsonLoop.isAdaptedChart_fluctCoord`: `Ψ` is a chart adapted to `M`.
 
 ## Implementation notes
 
-* **Named gap.**  One step of the proof of `thm:fluctuation-coordinates`(iii) is stated here as a
-  named theorem with `sorry`, a precise statement which the Core proves:
-  `det_kappaBlock_averageChartDeriv_ne_zero` (`∂_κ M` is invertible on the image,
-  `eq:central-jacobian`).  The identity between the Jacobian of the chart and `eq:jacobian` is
-  `chartJacobian_eq_fluctJacobian`, in `Core/FluctuationJacobian.lean`.
+* **The block on the central bonds.**  The Core computes the Jacobian at `V^ref_W`, in the charts
+  centred at `V^ref_W(b₀(c))`, where the derivative is `q + P = q(I - q⁻¹K)⁻¹`
+  (`eq:central-jacobian`).  Here the charts are centred at `Ψ(W, B̃)` (ledger #294): the derivative
+  is `L q_c` of the configuration `e^{iB'}V^ref_W` itself.  That this configuration satisfies the
+  hypothesis of `lem:unit-average-bond` (at twice the Core's radius, `IsNearTrivialWith.move`) is
+  ours, after the remark before that lemma; then `lem:unit-average-bond`(i) makes `L q_c`
+  invertible.  The identity between the Jacobian of the chart and `eq:jacobian` is
+  `chartJacobian_eq_fluctJacobian`, in `Core/FluctuationJacobian.lean`; through
+  `det_kappaBlock_averageChartDeriv` it is the identity `|det L q_c(Ψ)| = σ₀|det L q_c|/(σ(B'(b₀))
+  det(I - q⁻¹K_c))` at each `c`, `eq:central-change`.
 * **The continuity of `Ψ`** (`continuousOn_fluctCoord`) rests on the continuity in the
   configuration of `C`, `h` and the fixed point `D̃` (`Core/UnitAverageContinuity.lean`).
 * **The derivative.**  The chart expression `X ↦ log_{M(z)} M(e^{iX} z)` is, near `X = 0`, the
@@ -55,7 +67,8 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
 ## References
 
 * Core, `thm:fluctuation-coordinates`(iii) and its proof, `def:average`, `eq:average`,
-  `def:unit-average`(i), `lem:average-domain`(ii), `eq:central-jacobian`.
+  `def:unit-average`(i), (ii), `lem:average-domain`(ii), `lem:unit-average-bond`(i), (iv),
+  `eq:central-jacobian`, `eq:central-change`.
 -/
 
 open Function MeasureTheory Filter Topology Set
@@ -232,6 +245,54 @@ theorem hasFDerivAt_glueAverage_chart (hL : Odd L) (hm : 2 ≤ m)
   simp only [unitAvgLog, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, glueAverage_apply,
     coe_blockAverage_apply, GField.toConfig_glue_expChartAt, V]
 
+/-! ### The block of `D z` on the central bonds -/
+
+omit [CompactSpace G.carrier] in
+/-- **`∂_κ M` is block diagonal** (Core, the proof of `thm:fluctuation-coordinates`(iii): "the
+average on `c` depends on `z` through the value `z(b_0(c))` only"): at every gauge field `z` on
+`𝖻'`, the component at `c ∈ 𝖼'` of the block of `averageChartDeriv z` on the central bonds, applied
+to `ν`, is `L q_c ν(c)` compressed to `𝔤` (`unitQcLie`), `q_c` being formed at `z` completed by the
+fixed field.  Of the central bonds, only `b_0(c)` enters the average of `c`
+(`unitQ_single_unitCentralBond_of_ne`), for odd `L` and at least three blocks per side
+(`m ≥ 3`). -/
+theorem kappaBlock_averageChartDeriv_apply [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    (z : S.fine → G.carrier) (ν : S.coarse → LieSpace hG) (c : S.coarse) :
+    kappaBlock (S.bondEquiv hL) (averageChartDeriv hG r S F z) ν c =
+      unitQcLie hG r L (GField.glue S.fine z F).toConfig c.1 (ν c) := by
+  have e : lieForm hG S.fine (ContinuousLinearMap.piInr (S.bondEquiv hL) ℝ (LieSpace hG) ν) =
+      ∑ c' : S.coarse, Form1.single (unitCentralBond L c'.1) (LieSpace.val (ν c')) :=
+    lieForm_bondSplit_symm_zero S hL ν
+  rw [kappaBlock_apply, averageChartDeriv_apply, e, map_sum, Finset.sum_apply, Finset.sum_apply,
+    Finset.sum_eq_single c (fun c' _ hne ↦ unitQ_single_unitCentralBond_of_ne hL hm
+      (fun h ↦ hne (Subtype.ext h)) _) (by simp)]
+  rfl
+
+omit [CompactSpace G.carrier] in
+/-- **`∂_κ M` is block diagonal** (Core, the proof of `thm:fluctuation-coordinates`(iii)): the
+block of `averageChartDeriv z` on the central bonds is the direct sum over `c ∈ 𝖼'` of the real
+linear maps `L q_c` of `𝔤` (`unitQcLie`), at every gauge field `z` on `𝖻'`. -/
+theorem kappaBlock_averageChartDeriv [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    (z : S.fine → G.carrier) :
+    kappaBlock (S.bondEquiv hL) (averageChartDeriv hG r S F z) =
+      ContinuousLinearMap.pi fun c ↦ LinearMap.toContinuousLinearMap
+        (unitQcLie hG r L (GField.glue S.fine z F).toConfig c.1) ∘L ContinuousLinearMap.proj c := by
+  ext ν c : 2
+  exact kappaBlock_averageChartDeriv_apply hL hm z ν c
+
+omit [CompactSpace G.carrier] in
+/-- **The determinant of `∂_κ M` is the product of those of the `L q_c`** (Core, the proof of
+`thm:fluctuation-coordinates`(iii), the Jacobian of `κ_v` "the product over `c` of the factors
+`eq:central-change`"): `det ∂_κ M(z) = ∏_{c ∈ 𝖼'} det(L q_c)`, the determinants being those of the
+real linear maps of the functions on `𝖼'` with values in `𝔤` and of `𝔤`, `q_c` formed at `z`
+completed by the fixed field.  At `z = Ψ(W, B̃)` these `q_c` are those of the recentred charts, not
+the Core's `q_c` of `V^ref_W` (ledger #294). -/
+theorem det_kappaBlock_averageChartDeriv [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    (z : S.fine → G.carrier) :
+    (kappaBlock (S.bondEquiv hL) (averageChartDeriv hG r S F z)).det =
+      ∏ c : S.coarse, LinearMap.det (unitQcLie hG r L (GField.glue S.fine z F).toConfig c.1) := by
+  rw [kappaBlock_averageChartDeriv hL hm, ContinuousLinearMap.det_pi]
+  rfl
+
 end Averages
 
 /-! ### The coordinates of the fluctuation as an adapted chart -/
@@ -315,16 +376,55 @@ theorem continuousOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     ((continuous_apply b.1.2).continuousAt.comp_continuousWithinAt
       ((continuous_apply b.1.1).continuousAt.comp_continuousWithinAt hVref))
 
+/-- **The average at `Ψ(W, B̃)` is real and invertible on `𝖼'`** (Core, the proof of
+`thm:fluctuation-coordinates`(iii), `lem:unit-average-bond`(i), (iv)): for `W ∈ 𝒲` and
+`‖B̃‖_∞ ≤ a_8`, the maps `L q_c` formed at `Ψ(W, B̃)` completed by the fixed field are invertible
+and real at the bonds of `𝖼'`.  On the bonds of `B^1(c)` this configuration is `e^{iB'}V^ref_W`
+(`toConfig_glue_apply_eq_moveC`), with `‖B'‖_∞ ≤ a_7`, which satisfies the hypothesis of
+`lem:unit-average-bond` with the gauge of `V^ref_W` and the radius
+`(3/2)(a_7 + r_0²/(32 L³)) ≤ r_0²/(16 L³)` (`IsNearTrivialWith.move`); its form has values
+in `𝔤`, the configuration being a gauge field.  Applying `lem:unit-average-bond` at
+`e^{iB'}V^ref_W` is ours (the charts centred at `Ψ(W, B̃)`, ledger #294): the Core's proof of
+(iii) does not, but the remark before `lem:unit-average-bond` says that its statements need of
+the configuration only that it is, after a gauge transformation, a small complex field. -/
+theorem isRealUnitAverage_glue_fluctCoord (hL : Odd L) (hm : 2 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {W : S.coarse → G.carrier} (hW : W ∈ 𝒲) {B : S.starBonds → LieSpace hG}
+    (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    IsRealUnitAverage G r L (GField.glue S.fine (fluctCoord hG r L S (Vref W) B) F).toConfig
+      S.coarse := by
+  have hS := hV.isCoordinateSetting W hW
+  have hX := hV.norm_lieForm_linearisedField_le hL hm ha₈' hW hB
+  have h3 := three_mul_unitFixedRadius_le_unitNearRadius (r := r) hL.pos
+  have h32 := unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos
+  have h1 := unitRadius_le_one (r := r) hL.pos
+  have h64 := unitNearRadius_le_div_64 hr.pos hL.pos
+  refine .of_isNearTrivialWith hG hr hL hm le_rfl fun c hc ↦ ?_
+  obtain ⟨u, A, h⟩ := hS.near c hc
+  have hXc := (blockNorm_le_norm c _).trans hX
+  have h' := h.move (B := lieForm hG S.fine
+    (linearisedField hG r L S (Vref W).toConfig B)) (by linarith)
+  have h'' := (h'.congr_config fun σ w hw hw' ↦ hS.toConfig_glue_apply_eq_moveC
+    (fun b ↦ fluctCoord_apply hG r L S _ B b) hc hw hw').mono
+    (show 3 / 2 * (_ + unitNearRadius r L) ≤ 2 * unitNearRadius r L by linarith)
+  exact ⟨u, _, h'', h''.valuedIn_lie hr (by linarith [hr.pos]) fun σ w _ _ ↦
+    (GField.glue S.fine (fluctCoord hG r L S (Vref W) B) F σ w).2⟩
+
 /-- **`∂_κ M` is invertible on the image of `Ψ`** (Core, the proof of
 `thm:fluctuation-coordinates`(iii), `eq:central-jacobian`): at `z = Ψ(W, B̃)`, the block on the
 central bonds of the derivative of the averages in exponential charts has a nonzero determinant.
 Of the central bonds, the average at `c` reads only `b₀(c)`, so that the block is diagonal and its
-determinant the product over `c ∈ 𝖼'` of the determinants of maps `A_c` of `𝔤`; and
-`A_c = (q + P) D(-B'(b₀(c)), 0)` with `det(q + P) = det q / det(I - q⁻¹K) > 0`
-(`eq:central-jacobian`).  The recentring of the charts at `Ψ(W, B̃)` and the factor
-`D(-B'(b₀(c)), 0)` are ours and upstream's: the Core uses the charts centred at `V^ref(b₀(c))`
-(ledger #294).  Upstream proves a sorry-free analogue on the multiscale lattices
-(`CoreLean.RetainedUnit.CoordFamily.det_Dz`, `det_Ac_relation`). -/
+determinant the product over `c ∈ 𝖼'` of the determinants of the real linear maps `L q_c` of `𝔤`
+formed at `Ψ(W, B̃)` (`det_kappaBlock_averageChartDeriv`), which are invertible
+(`isRealUnitAverage_glue_fluctCoord`).
+
+The Core argues at `V^ref_W`, in the charts centred at `V^ref_W(b₀(c))`: the derivative there is
+`q + P = q(I - q⁻¹K)⁻¹` with `det(q + P) > 0` (`eq:central-jacobian`).  The charts here are centred
+at `Ψ(W, B̃)` (ledger #294), where the derivative is `L q_c` of the moved configuration itself;
+its invertibility follows from `lem:unit-average-bond`(i) at that configuration, which by ours
+`IsNearTrivialWith.move` satisfies the lemma's hypothesis at twice the Core's radius.  The sign of
+the determinant is not needed here. -/
 theorem det_kappaBlock_averageChartDeriv_ne_zero [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
@@ -332,7 +432,9 @@ theorem det_kappaBlock_averageChartDeriv_ne_zero [NeZero m] (hL : Odd L) (hm : 3
     (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
     (kappaBlock (S.bondEquiv hL)
       (averageChartDeriv hG r S F (fluctCoord hG r L S (Vref W) B))).det ≠ 0 := by
-  sorry
+  rw [det_kappaBlock_averageChartDeriv hL hm]
+  exact Finset.prod_ne_zero_iff.2 fun c _ ↦
+    (isRealUnitAverage_glue_fluctCoord hL (by omega) hV ha₈' hW hB).det_unitQcLie_ne_zero hG c.2
 
 /-- **The coordinates of the fluctuation are a chart adapted to the averages** (Core, the proof of
 `thm:fluctuation-coordinates`(iii)): on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, `Ψ(W, B̃)` has the averages `W`
