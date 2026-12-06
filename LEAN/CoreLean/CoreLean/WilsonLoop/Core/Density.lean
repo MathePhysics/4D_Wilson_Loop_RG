@@ -71,9 +71,13 @@ statement about a measure.
   the boundary terms read are those of these steps (`Label.Formation.boundaryBonds`).
 * **What is still data**: the spaces are a
   parameter `DensitySpaces` of the predicate; the Core's spaces are `DensitySpaces.core`, built
-  from `pairSpace` and `layerPairSpace`, in which the condition (iv) of `def:pair-space`, the sets
-  `𝔓_j` and the classes of families are still parameters (ledger #89).  The constructions must set
-  them to the Core's objects before a statement about a constructed density is faithful.
+  from `pairSpace` and `layerPairSpace`, in which the sets `𝔓_j` and the classes of families are
+  still parameters (ledger #89); the constructions must set them to the Core's objects before a
+  statement about a constructed density is faithful.  The condition (iv) of `def:pair-space` is
+  concrete (`CorePairSetting.Derived`: upstream's derived minimisers have charts and satisfy
+  `eq:pair-space-derived`); that the trivial pair satisfies it rests on two sorried theorems
+  (`derivedCharts_one`, `derivedBounds_one`), and the independence of the chart picked upstream
+  (`lem:derived-real-part`) is not proved.
 * **The local form** is required on the bonds with an end in `Ω_n` that meet no relic region of
   the scale `n` (`DensityTerm.HasLocalFormOffRelics`): weaker than the letter of
   `def:density`(iv), resting on the tentative ledger #79.
@@ -207,8 +211,7 @@ relic terms, for a sequence of domains `Ω` and radii `α̃₀`, `α̃₁` (`def
 terms and the numbers `𝒩_X` of the relic regions (`def:other-terms`(iii)).
 
 The Core's spaces are `DensitySpaces.core`, built from `pairSpace` and `layerPairSpace`; the sets
-`𝔓_j`, the classes of families and the condition (iv) of `def:pair-space` on the derived
-minimisers are still parameters of it (ledger #89). -/
+`𝔓_j` and the classes of families are still parameters of it (ledger #89). -/
 structure DensitySpaces where
   /-- `𝔘^c_j(Y; α₀, α₁)`. -/
   pairs : ℕ → (Y : Finset (Site C.size)) → ℝ → ℝ → Set (PairOn N Y)
@@ -313,12 +316,12 @@ variable {C G} in
 /-- **The spaces of the Core** (Core, `def:pair-space`, `def:pair-space-layers`,
 `def:other-terms`(iii)): `pairs` are the spaces `𝔘^c_j(Y; α₀, α₁) = 𝔘^c_j(Y; α₀, α₁, α₀)` of
 `pairSpace`, `layerPairs` the spaces `𝔘̃^c_j` of `layerPairSpace`, both with the numbers
-`β_d ∈ (0, 1)`, `B_r ≥ 1`, `β ∈ (0, 1)` and the condition (iv) of `P`, and `relicNumber` the number
-`𝒩_X` of `relicCount`, with the couplings `ĝ`.  Still parameters, each a recorded debt (ledger
-#89): the condition (iv) of `def:pair-space` on the derived minimisers (`P.derived`), the sets
-`𝔓_j(X)` and the classes of families of `def:derived-terms`, the classes of families of the relic
-terms, and the couplings `ĝ`. -/
-def DensitySpaces.core (P : PairSpaceParams N C G) (ĝ : ℕ → ℝ)
+`β_d ∈ (0, 1)`, `B_r ≥ 1`, `β ∈ (0, 1)` and the fixed data `P.setting` of the condition (iv)
+(`CorePairSetting.Derived`), and `relicNumber` the number `𝒩_X` of `relicCount`, with the
+couplings `ĝ`.  Still parameters, each a recorded debt (ledger #89): the sets `𝔓_j(X)` and the
+classes of families of `def:derived-terms`, the classes of families of the relic terms, and the
+couplings `ĝ`. -/
+def DensitySpaces.core [NeZero N] (P : PairSpaceParams N C G) (ĝ : ℕ → ℝ)
     (derived : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj))
     (families : (j : ℕ) → (hj : j ≤ C.k) → (X : Finset (C.pi j hj).Idx) →
       Set (PolydiscFamily (PairOn N ((C.pi j hj).unionSites X))))
@@ -599,8 +602,8 @@ Departures, each recorded in the ledger:
   relic terms are not invariant under a gauge transformation of the background alone, so the
   representative is part of the data of the term (the construction takes the axial one, S3e).
 * **Unconstrained data, recorded as debts**: the spaces and classes are a parameter
-  `S : DensitySpaces N C`; the Core's are `DensitySpaces.core`, in which the condition (iv) of
-  `def:pair-space`, the sets `𝔓_j` and the classes of families are still parameters (ledger #89).
+  `S : DensitySpaces N C`; the Core's are `DensitySpaces.core`, in which the sets `𝔓_j` and the
+  classes of families are still parameters (ledger #89).
   The constructions must set them to the Core's objects before a conclusion about a constructed
   density is faithful. -/
 structure IsDensityTerm (D : DensityCouplings N C) (S : DensitySpaces N C) : Prop where

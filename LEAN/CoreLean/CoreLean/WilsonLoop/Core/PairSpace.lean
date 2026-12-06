@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.DerivedCondition
 import CoreLean.WilsonLoop.Core.DivergenceForm
 
 /-!
@@ -9,7 +10,8 @@ holomorphic functions on sets of pairs `(𝐔, 𝐉)` on the bonds of a domain `
 field `U` (its *real part*) whose plaquettes are small and which has a small gauge on the boxes in
 `X` of a size `O(L M a_j)`, a small `1`-form `A'` with values in `𝔤^c`, small plaquettes of `𝐔`,
 and a second entry `𝐉` of a small size in divergence form (`def:local-divergence-form`,
-`Core/DivergenceForm.lean`); the condition (iv) bounds the derived minimisers of the pair.
+`Core/DivergenceForm.lean`); the condition (iv) bounds the derived minimisers of the pair
+(`def:derived-minimiser`, `Core/DerivedCondition.lean`).
 
 ## Main definitions
 
@@ -21,12 +23,12 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * `CoreLean.WilsonLoop.HasGaugeOn G a U D s r`: on the set `D` of the covering space there is a
   gauge transformation `v` with values in `G` such that the lift of `U` is `U^v = e^{i a A}` with
   `s ‖A‖_∞ ≤ r` and `s² ‖∇_{id} A‖_∞ ≤ r` (Core, `eq:pair-space-real`, `eq:regular`).
-* `CoreLean.WilsonLoop.DerivedCondition`: the condition (iv) of `def:pair-space`, a parameter until
-  the derived minimisers of `def:derived-minimiser` are defined (S3e).
 * `CoreLean.WilsonLoop.IsPairSpaceRep`: the conditions (i)–(iii) of `def:pair-space` for a pair
   with a real part `U` and a form `A'` (a *representative*).
-* `CoreLean.WilsonLoop.PairSpaceParams`: the numbers `β_d ∈ (0, 1)`, `B_r ≥ 1`, `β ∈ (0, 1)` of the
-  spaces and the condition (iv).
+* `CoreLean.WilsonLoop.PairSpaceParams`: the fixed data `CoreLean.WilsonLoop.CorePairSetting` of
+  the spaces (upstream's `PairSetting`: `β_d`, `B_r`, the constants of the derived minimisers of
+  (iv), `M_c`, with the conditions of `def:minimal-sequence` and `def:block-size`) and the number
+  `β ∈ (0, 1)`.
 * `CoreLean.WilsonLoop.pairSpace`: the set `𝔘^c_j(X; α₀, α₁, γ₀)` of `def:pair-space`.
 
 ## Main statements
@@ -35,7 +37,9 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * `CoreLean.WilsonLoop.PairOn.restrict_mem_pairSpace`: the restriction to `Y ⊆ X` of a pair of
   `𝔘^c_j(X; α₀, α₁, γ₀)` lies in `𝔘^c_j(Y; α₀, α₁, γ₀)` (Core, `lem:restriction` for `j' = j`).
 * `CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace`: the trivial pair `(1, 0)` lies in every
-  space with nonnegative constants.
+  space with nonnegative constants (its condition (iv) rests on the sorried
+  `CoreLean.RetainedSmallField.derivedCharts_one` and
+  `CoreLean.RetainedSmallField.derivedBounds_one`, `lem:critical-membership` at `U = 1`).
 * `CoreLean.WilsonLoop.CoverBox.IsUnionOfCubes.coverCube_subset`: a box which is a union of cubes
   contains every cube of the grid which it meets.
 
@@ -56,10 +60,14 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * **The real part** is a field `U : SupportField G X` on the bonds of `X`; the differences and
   transports read it continued by `1`, and they read it on the bonds of `X` only (the `congr`
   lemmas).  The form `A'` is a form on the torus read on the bonds of `X`.
-* **The condition (iv)** asks for the derived minimisers `U_{m,Z}(𝐔; U)` of `def:derived-minimiser`,
-  which are not yet defined: it is a parameter `DerivedCondition`, with the three properties which
-  the Core uses of it here (monotonicity in `α₀`, restriction, and the trivial pair).  This is a
-  recorded debt (ledger #89).
+* **The condition (iv)** is `CoreLean.WilsonLoop.CorePairSetting.Derived`
+  (`Core/DerivedCondition.lean`), for the real part `U` and the configuration `𝐔` of the pair
+  continued by `1`: upstream's derived minimisers (`CoreLean.RetainedSmallField.derivedMinimiser`)
+  on the torus of the cube system have charts of `lem:support-moved-minimiser`
+  (`CoreLean.RetainedSmallField.DerivedCharts`) and satisfy upstream's bounds
+  (`CoreLean.RetainedSmallField.DerivedBounds`); both read `U` and `𝐔` on the bonds of `X` only.
+  The chart is picked by choice upstream, and its independence of the base
+  (`lem:derived-real-part`) is not proved.
 * The definitions are stated for every `j`; the Core's `j ∈ [k]` enters the lemmas which need it.
 
 ## Bridges
@@ -272,45 +280,6 @@ theorem HasGaugeOn.congr_of_subset [NeZero n] {G : GaugeGroup N} {a s r : ℝ} {
     (hD : ∀ z ∈ D, ofs 0 z ∈ X) (h : HasGaugeOn G a U D s r) : HasGaugeOn G a U' D s r :=
   h.congr fun _ z hz hz' ↦ hU _ (mem_bondsIn_ofs (hD z hz) (hD _ hz'))
 
-/-! ### The condition on the derived minimisers -/
-
-variable (N) in
-/-- **The condition (iv) of `def:pair-space`**, as a parameter (ledger #89): for `1 ≤ m ≤ j` and
-every union `Z ⊆ X` of cubes of `π_{m-1}` the derived minimisers `U_{m,Z}(𝐔; U)` and
-`U_{m,Z}(U; U)` of `def:derived-minimiser` are defined and satisfy `eq:pair-space-derived` with the
-constant `α₀`.  The derived minimisers are not yet defined (S3e), so the condition is the predicate
-`holds j X α₀ q U` of a pair `q` on `X` with the real part `U`, with the properties which the Core
-uses of it at one scale:
-
-* it weakens as `α₀` grows (the bounds of `eq:pair-space-derived` are linear in `α₀`);
-* it passes to the restrictions to `Y ⊆ X`, with the restricted real part (Core,
-  `lem:restriction`, the condition (iv) for `j' = j`: the derived configurations of the
-  restriction are among those of the pair);
-* it holds at the trivial pair with the real part `1` for `α₀ ≥ 0` (a critical configuration is
-  its own derived configuration, `lem:critical-membership`; the plaquettes and the current of `1`
-  vanish).
-
-**The fields are proof obligations for the eventual condition (iv); they do not characterise
-it**: degenerate predicates, such as `fun _ _ _ _ _ ↦ True`, satisfy them.  So no statement may
-quantify existentially over a `DerivedCondition`, and a statement about the Core's spaces holds
-for every `DerivedCondition` or for the one which S3e will define.  When (iv) is defined, the
-field `holds_trivial` may need the hypotheses of `def:block-size` (the minimal sequences of the
-cubes must exist for the derived minimisers to be defined). -/
-structure DerivedCondition (C : CubeSystem) (G : GaugeGroup N) where
-  /-- The condition (iv) at the scale `j` on `X`, with the constant `α₀`, for the pair `q` with the
-  real part `U`. -/
-  holds : ℕ → (X : Finset (Site C.size)) → ℝ → PairOn N X → SupportField G X → Prop
-  /-- The condition weakens as `α₀` grows. -/
-  mono {j : ℕ} {X : Finset (Site C.size)} {α₀ α₀' : ℝ} {q : PairOn N X} {U : SupportField G X} :
-    α₀ ≤ α₀' → holds j X α₀ q U → holds j X α₀' q U
-  /-- The condition passes to the restrictions (Core, `lem:restriction` for `j' = j`). -/
-  restrict {j : ℕ} {X Y : Finset (Site C.size)} {α₀ : ℝ} {q : PairOn N X}
-    {U : SupportField G X} (h : Y ⊆ X) :
-    holds j X α₀ q U → holds j Y α₀ (q.restrict h) (SupportField.restrict Y (U.extend 1))
-  /-- The condition holds at the trivial pair with the real part `1`. -/
-  holds_trivial {j : ℕ} {X : Finset (Site C.size)} {α₀ : ℝ} :
-    0 ≤ α₀ → holds j X α₀ PairOn.trivial 1
-
 /-! ### The space of pairs of a scale -/
 
 /-- **The conditions (i)–(iii) of `def:pair-space`** for a pair `q = (𝐔, 𝐉)` on the bonds of `X`,
@@ -361,47 +330,63 @@ structure IsPairSpaceRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j :
 
 variable (N) in
 /-- **The numbers of the spaces of pairs** (Core, `def:pair-space`, `def:pair-space-layers`,
-`def:other-terms`), with their ranges: the Hölder exponent `β_d ∈ (0, 1)` of the second entries,
-the number `B_r ≥ 1` of the gauges on the boxes, the constant `β ∈ (0, 1)` of the factors
-`c_{j,n}` of the spaces of several scales, and the condition (iv) on the derived minimisers
-(a parameter until they are defined, ledger #89). -/
-structure PairSpaceParams (C : CubeSystem) (G : GaugeGroup N) where
-  /-- The Hölder exponent `β_d` of the second entries. -/
-  βd : ℝ
-  βd_pos : 0 < βd
-  βd_lt_one : βd < 1
-  /-- The number `B_r` of the gauges on the boxes. -/
-  Br : ℝ
-  one_le_Br : 1 ≤ Br
+`def:other-terms`): the fixed data `CorePairSetting` of the spaces of pairs (upstream's
+`PairSetting` on the torus of `C`: the Hölder exponent `β_d ∈ (0, 1)` of the second entries, the
+number `B_r ≥ 1` of the gauges on the boxes, the constants of `lem:support-moved-minimiser` and the
+block size `M_c` of the minimal sequences of the condition (iv), with the conditions of
+`def:minimal-sequence` and `def:block-size`), and the constant `β ∈ (0, 1)` of the factors
+`c_{j,n}` of the spaces of several scales. -/
+structure PairSpaceParams (C : CubeSystem) (G : GaugeGroup N) [NeZero N] where
+  /-- The fixed data of the spaces of pairs. -/
+  setting : CorePairSetting N C G
   /-- The constant `β` of the factors `c_{j,n}` (`eq:layer-factor`). -/
   β : ℝ
   β_pos : 0 < β
   β_lt_one : β < 1
-  /-- The condition (iv) of `def:pair-space`. -/
-  derived : DerivedCondition N C G
 
-theorem PairSpaceParams.Br_nonneg {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G) :
-    0 ≤ P.Br :=
+namespace PairSpaceParams
+
+variable [NeZero N] {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G)
+
+/-- The Hölder exponent `β_d` of the second entries. -/
+abbrev βd : ℝ := P.setting.pair.βd
+
+/-- The number `B_r` of the gauges on the boxes. -/
+abbrev Br : ℝ := P.setting.pair.Br
+
+theorem βd_pos : 0 < P.βd := P.setting.pair.βd_pos
+
+theorem βd_lt_one : P.βd < 1 := P.setting.pair.βd_lt_one
+
+theorem one_le_Br : 1 ≤ P.Br := P.setting.pair.one_le_Br
+
+theorem Br_nonneg : 0 ≤ P.Br :=
   zero_le_one.trans P.one_le_Br
+
+end PairSpaceParams
 
 /-- **The space of pairs of a scale** `𝔘^c_j(X; α₀, α₁, γ₀)` (Core, `def:pair-space`): the pairs on
 the bonds of `X` which have a representative satisfying (i)–(iii) (`IsPairSpaceRep`) with the
-numbers `β_d`, `B_r` of `P`, whose real part satisfies the condition (iv) on the derived
-minimisers, `P.derived` (a parameter until the derived minimisers are defined, ledger #89).  The
-Core's `𝔘^c_j(X; α₀, α₁)` is `pairSpace P j X α₀ α₁ α₀`. -/
-def pairSpace {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G) (j : ℕ)
+numbers `β_d`, `B_r` of `P`, and the condition (iv) (`CorePairSetting.Derived`): for the real part
+`U` and the configuration `𝐔` of the pair, both continued by `1`, the derived configurations of
+`def:derived-minimiser` on the unions of cubes in `X` have charts and satisfy
+`eq:pair-space-derived`.  The Core's `𝔘^c_j(X; α₀, α₁)` is `pairSpace P j X α₀ α₁ α₀`. -/
+def pairSpace [NeZero N] {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G) (j : ℕ)
     (X : Finset (Site C.size)) (α₀ α₁ γ₀ : ℝ) : Set (PairOn N X) :=
-  {q | ∃ U A', IsPairSpaceRep C G P.βd P.Br j α₀ α₁ γ₀ q U A' ∧ P.derived.holds j X α₀ q U}
+  {q | ∃ U A', IsPairSpaceRep C G P.βd P.Br j α₀ α₁ γ₀ q U A' ∧
+    P.setting.Derived j X α₀ (U.extend 1).toConfig q.toConfig}
 
 section PairSpaceAPI
 
-variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {P : PairSpaceParams N C G} {j : ℕ}
+variable {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {j : ℕ}
   {X Y : Finset (Site C.size)} {α₀ α₁ γ₀ α₀' α₁' γ₀' : ℝ} {q : PairOn N X}
   {U : SupportField G X} {A' : Form1 N C.size}
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 theorem mem_pairSpace :
     q ∈ pairSpace P j X α₀ α₁ γ₀ ↔
-      ∃ U A', IsPairSpaceRep C G P.βd P.Br j α₀ α₁ γ₀ q U A' ∧ P.derived.holds j X α₀ q U :=
+      ∃ U A', IsPairSpaceRep C G P.βd P.Br j α₀ α₁ γ₀ q U A' ∧
+        P.setting.Derived j X α₀ (U.extend 1).toConfig q.toConfig :=
   Iff.rfl
 
 /-- The factor `(s_□/a_m) B_r` of the bounds of the gauges on a box is nonnegative for
@@ -426,11 +411,12 @@ theorem IsPairSpaceRep.mono (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q
   J_mem := h.J_mem
   size := h.size.mono_const hγ
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The spaces increase with the constants** (Core, the proof of `lem:restriction`: "the sets of
 `def:pair-space` increase with the constants"). -/
 theorem pairSpace_mono (h₀ : α₀ ≤ α₀') (h₁ : α₁ ≤ α₁') (hγ : γ₀ ≤ γ₀') :
     pairSpace P j X α₀ α₁ γ₀ ⊆ pairSpace P j X α₀' α₁' γ₀' :=
-  fun _ ⟨U, A', hq, hD⟩ ↦ ⟨U, A', hq.mono P.Br_nonneg h₀ h₁ hγ, P.derived.mono h₀ hD⟩
+  fun _ ⟨U, A', hq, hD⟩ ↦ ⟨U, A', hq.mono P.Br_nonneg h₀ h₁ hγ, hD.mono h₀⟩
 
 /-- **Restriction at the same scale** (Core, `lem:restriction` for `j' = j`): the restriction to
 `Y ⊆ X` of a representative is a representative on `Y`, with the restricted real part, the same
@@ -464,12 +450,17 @@ theorem IsPairSpaceRep.restrict (h : IsPairSpaceRep C G βd Br j α₀ α₁ γ�
   · rw [plaq_congr_of_bondsIn (PairOn.toConfig_restrict hY q) (mem_plaquettesIn.1 hp).2]
     exact h.plaq_pair_le p (plaquettesIn_mono hY hp)
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The restriction of a pair of the space lies in the space on a smaller set** (Core,
-`lem:restriction` for `j' = j`, with the same constants). -/
+`lem:restriction` for `j' = j`, with the same constants): the conditions (i)–(iii) restrict
+(`IsPairSpaceRep.restrict`), and the condition (iv) passes to the subsets and reads the real part
+and the configuration on the bonds of `Y` only (`CorePairSetting.Derived.anti_congr`). -/
 theorem PairOn.restrict_mem_pairSpace (hq : q ∈ pairSpace P j X α₀ α₁ γ₀) (hY : Y ⊆ X)
     (hj : j ≤ C.k) : q.restrict hY ∈ pairSpace P j Y α₀ α₁ γ₀ :=
-  let ⟨_, A', hq, hD⟩ := hq
-  ⟨_, A', hq.restrict hY hj, P.derived.restrict hY hD⟩
+  let ⟨U, A', hq, hD⟩ := hq
+  ⟨_, A', hq.restrict hY hj, hD.anti_congr hY
+    (fun _ hb ↦ (SupportField.toConfig_extend_restrict_of_mem U hb).symm)
+    (PairOn.toConfig_restrict hY q).symm⟩
 
 /-- The trivial pair with the real part `1` and `A' = 0` satisfies (i)–(iii) for nonnegative
 constants. -/
@@ -498,11 +489,17 @@ theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 �
   · rw [hc]
     exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) h₀)
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space** `𝔘^c_j(X; α₀, α₁, γ₀)` for nonnegative constants
-(Core, `def:other-terms`(i): the domains of the `𝐑`-terms contain the trivial pair). -/
+(Core, `def:other-terms`(i): the domains of the `𝐑`-terms contain the trivial pair).  The
+condition (iv) is `CorePairSetting.derived_one` (`lem:critical-membership` at the critical
+configuration `1`), which rests on the sorried `CoreLean.RetainedSmallField.derivedCharts_one` and
+`CoreLean.RetainedSmallField.derivedBounds_one`. -/
 theorem PairOn.trivial_mem_pairSpace (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
     (PairOn.trivial : PairOn N X) ∈ pairSpace P j X α₀ α₁ γ₀ :=
-  ⟨1, 0, isPairSpaceRep_trivial P.Br_nonneg h₀ h₁ hγ, P.derived.holds_trivial h₀⟩
+  ⟨1, 0, isPairSpaceRep_trivial P.Br_nonneg h₀ h₁ hγ, by
+    rw [SupportField.toConfig_extend_one_one, PairOn.toConfig_trivial]
+    exact P.setting.derived_one j X h₀⟩
 
 end PairSpaceAPI
 

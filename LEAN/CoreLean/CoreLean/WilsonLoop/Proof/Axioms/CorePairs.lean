@@ -506,7 +506,7 @@ info: 'CoreLean.WilsonLoop.isPairSpaceRep_trivial' depends on axioms: [propext, 
 #print axioms CoreLean.WilsonLoop.isPairSpaceRep_trivial
 
 /--
-info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace
@@ -580,6 +580,24 @@ info: 'CoreLean.WilsonLoop.PairOn.toConfig_ofConfig' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.toConfig_ofConfig
+
+/--
+info: 'CoreLean.WilsonLoop.PairSpaceParams.βd_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairSpaceParams.βd_pos
+
+/--
+info: 'CoreLean.WilsonLoop.PairSpaceParams.βd_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairSpaceParams.βd_lt_one
+
+/--
+info: 'CoreLean.WilsonLoop.PairSpaceParams.one_le_Br' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.PairSpaceParams.one_le_Br
 
 /-! ### `Core.PairSpaceBridge` -/
 

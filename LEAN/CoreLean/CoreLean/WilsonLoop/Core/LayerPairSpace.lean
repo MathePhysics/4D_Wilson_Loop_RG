@@ -273,18 +273,19 @@ structure IsLayerPairRep (C : CubeSystem) (G : GaugeGroup N) (βd Br β : ℝ)
 /-- **The space of pairs of several scales** `𝔘̃^c_j(X; α̃₀, α̃₁)` (Core, `def:pair-space-layers`):
 the pairs on the bonds of `X` with a real part, a form `A'` and forms of the second entry
 satisfying the conditions of `IsLayerPairRep`, with the numbers `β_d`, `B_r`, `β` of `P`. -/
-def layerPairSpace {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G)
+def layerPairSpace [NeZero N] {C : CubeSystem} {G : GaugeGroup N} (P : PairSpaceParams N C G)
     (Ω : ℕ → Finset (Site C.size)) (j : ℕ) (X : Finset (Site C.size)) (α₀ α₁ : ℕ → ℝ) :
     Set (PairOn N X) :=
   {q | ∃ U A' F, IsLayerPairRep C G P.βd P.Br P.β Ω j α₀ α₁ q U A' F}
 
 section LayerPairSpaceAPI
 
-variable {C : CubeSystem} {G : GaugeGroup N} {βd Br β : ℝ} {P : PairSpaceParams N C G}
+variable {C : CubeSystem} {G : GaugeGroup N} {βd Br β : ℝ}
   {Ω : ℕ → Finset (Site C.size)}
   {j : ℕ} {X Y : Finset (Site C.size)} {α₀ α₁ α₀' α₁' : ℕ → ℝ} {q : PairOn N X}
   {U : SupportField G X} {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 theorem mem_layerPairSpace :
     q ∈ layerPairSpace P Ω j X α₀ α₁ ↔
       ∃ U A' F, IsLayerPairRep C G P.βd P.Br P.β Ω j α₀ α₁ q U A' F :=
@@ -314,6 +315,7 @@ theorem IsLayerPairRep.mono (h : IsLayerPairRep C G βd Br β Ω j α₀ α₁ q
   grad_le m hm x hx μ ν hp := (h.grad_le m hm x hx μ ν hp).trans <|
     mul_le_mul_of_nonneg_left (h₁ m hm) (layerFactor_nonneg hβ j m)
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The spaces of several scales increase with the radii** (Core, `def:pair-space-layers`). -/
 theorem layerPairSpace_mono (h₀ : ∀ m ≤ j, α₀ m ≤ α₀' m) (h₁ : ∀ m ≤ j, α₁ m ≤ α₁' m) :
     layerPairSpace P Ω j X α₀ α₁ ⊆ layerPairSpace P Ω j X α₀' α₁' :=
@@ -356,6 +358,7 @@ theorem IsLayerPairRep.restrict (h : IsLayerPairRep C G βd Br β Ω j α₀ α�
     rw [Dfw_congr _ hU _ _ hx' hxμ]
     exact h.grad_le m hm x (hL m hx) μ ν (hp.trans hY)
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The restriction of a pair of several scales** to `Y ⊆ X` lies in the space on `Y` (Core,
 `def:pair-space-layers`, `lem:restriction`). -/
 theorem PairOn.restrict_mem_layerPairSpace (hq : q ∈ layerPairSpace P Ω j X α₀ α₁)
@@ -425,6 +428,7 @@ theorem isLayerPairRep_trivial (hβ : β ≤ 1) (hBr : 0 ≤ Br) (h₀ : ∀ m �
   ext1
   simp
 
+variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space of several scales** for nonnegative radii (Core,
 `def:pair-space-layers`; `def:other-terms`(ii): the domains of the boundary terms contain it). -/
 theorem PairOn.trivial_mem_layerPairSpace (h₀ : ∀ m ≤ j, 0 ≤ α₀ m) (h₁ : ∀ m ≤ j, 0 ≤ α₁ m) :
