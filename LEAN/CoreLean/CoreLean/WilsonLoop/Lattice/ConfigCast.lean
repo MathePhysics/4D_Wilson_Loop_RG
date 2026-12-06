@@ -15,6 +15,8 @@ is the counterpart for gauge fields.
 
 * `CoreLean.Site.cast`: a site of the lattice with `n` sites per side as a site of the lattice
   with `n' = n` sites per side.
+* `CoreLean.Site.castEquiv`, `CoreLean.Site.bondCastEquiv`: the transport of the sites and of the
+  positive bonds as equivalences.
 * `CoreLean.Config.cast`: a configuration of the lattice with `n` sites per side as a
   configuration of the lattice with `n' = n` sites per side.
 * `CoreLean.Form1.cast`, `CoreLean.Form1.castₗ`: the same for `1`-forms, and the complex linear
@@ -183,6 +185,55 @@ theorem range_cast (h : n = n') : Set.range (cast h) = Set.univ :=
 /-- The transport of all the sites is all the sites. -/
 theorem image_cast_univ (h : n = n') : cast h '' (Set.univ : Set (Site n)) = Set.univ := by
   rw [Set.image_univ, range_cast]
+
+/-- **The transport of sites along an equality of sizes, as an equivalence**, with inverse the
+transport along the reversed equality.  It is preferred to `Equiv.cast (congrArg Site h)` because
+it applies as `Site.cast`, the simp normal form of the transport of sites (`castEquiv_apply`). -/
+def castEquiv (h : n = n') : Site n ≃ Site n' where
+  toFun := cast h
+  invFun := cast h.symm
+  left_inv := cast_symm_cast h
+  right_inv := cast_cast_symm h
+
+@[simp]
+theorem castEquiv_apply (h : n = n') (x : Site n) : castEquiv h x = x.cast h :=
+  rfl
+
+@[simp]
+theorem castEquiv_symm (h : n = n') : (castEquiv h).symm = castEquiv h.symm :=
+  rfl
+
+@[simp]
+theorem castEquiv_rfl : castEquiv (rfl : n = n) = Equiv.refl _ :=
+  rfl
+
+@[simp]
+theorem castEquiv_trans {n'' : ℕ} (h : n = n') (h' : n' = n'') :
+    (castEquiv h).trans (castEquiv h') = castEquiv (h.trans h') :=
+  Equiv.ext (cast_cast h h')
+
+/-- **The transport of the positive bonds `(μ, x)` along an equality of sizes**, as an
+equivalence: the direction is kept and the site is transported (`castEquiv`). -/
+def bondCastEquiv (h : n = n') : Fin 4 × Site n ≃ Fin 4 × Site n' :=
+  (Equiv.refl _).prodCongr (castEquiv h)
+
+@[simp]
+theorem bondCastEquiv_apply (h : n = n') (b : Fin 4 × Site n) :
+    bondCastEquiv h b = (b.1, b.2.cast h) :=
+  rfl
+
+@[simp]
+theorem bondCastEquiv_symm (h : n = n') : (bondCastEquiv h).symm = bondCastEquiv h.symm :=
+  rfl
+
+@[simp]
+theorem bondCastEquiv_rfl : bondCastEquiv (rfl : n = n) = Equiv.refl _ :=
+  rfl
+
+@[simp]
+theorem bondCastEquiv_trans {n'' : ℕ} (h : n = n') (h' : n' = n'') :
+    (bondCastEquiv h).trans (bondCastEquiv h') = bondCastEquiv (h.trans h') :=
+  Equiv.ext fun b ↦ Prod.ext rfl (cast_cast h h' b.2)
 
 end Site
 

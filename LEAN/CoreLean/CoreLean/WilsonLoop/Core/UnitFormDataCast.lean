@@ -14,7 +14,6 @@ invariant: the form of the transported data at the transported forms is the form
 
 ## Main definitions
 
-* `CoreLean.Site.castEquiv h`: the transport of sites along `n = n'` as an equivalence.
 * `CoreLean.WilsonLoop.CoordinateSets.cast eL e`: the sets of a setting of the coordinates on the
   block lattice with `m' = m` sites per side, with blocks of side `L' = L`.
 * `CoreLean.WilsonLoop.UnitFormData.cast eL e`: the data of the form on that block lattice: the
@@ -35,7 +34,11 @@ The sequence, the pair, the constant `𝖺` and the scale of the transported dat
 data by definition, so that the operators of the pair are untouched; only the sizes of the
 lattices of the sets of bonds and of the sites of `𝐆^{(2)}` move.  The proofs reduce to `eL = rfl`,
 `e = rfl` by `subst`.  Transporting along `L = L'` as well lets a statement have the exact type of
-upstream's (whose `L` is `SeqDom.L`), so that `rw` works in it.
+upstream's (whose `L` is `SeqDom.L`), so that `rw` works in it.  The statements about the
+transported forms (`config_cast`, `embed_cast`, `unitForm_cast`) take any proof
+`h : L * m = L' * m'` of the equality of the sizes of the unit lattices, so that a caller passes
+the one at hand.  The bonds and the sites are transported by `Site.bondCastEquiv` and
+`Site.castEquiv` (`Lattice/ConfigCast.lean`).
 
 ## References
 
@@ -48,53 +51,7 @@ namespace CoreLean
 
 variable {N : ℕ}
 
-/-! ### Sites along an equality of sizes, as an equivalence -/
-
-namespace Site
-
-variable {n n' : ℕ}
-
-/-- **The transport of sites along an equality of sizes, as an equivalence**, with inverse the
-transport along the reversed equality. -/
-def castEquiv (h : n = n') : Site n ≃ Site n' where
-  toFun := cast h
-  invFun := cast h.symm
-  left_inv := cast_symm_cast h
-  right_inv := cast_cast_symm h
-
-@[simp]
-theorem castEquiv_apply (h : n = n') (x : Site n) : castEquiv h x = x.cast h :=
-  rfl
-
-@[simp]
-theorem castEquiv_symm (h : n = n') : (castEquiv h).symm = castEquiv h.symm :=
-  rfl
-
-@[simp]
-theorem castEquiv_self (h : n = n) : castEquiv h = Equiv.refl _ :=
-  rfl
-
-end Site
-
 namespace WilsonLoop
-
-/-- The transport of the bonds `(μ, x)` along an equality of sizes. -/
-def bondCastEquiv {n n' : ℕ} (h : n = n') : Fin 4 × Site n ≃ Fin 4 × Site n' :=
-  (Equiv.refl _).prodCongr (Site.castEquiv h)
-
-@[simp]
-theorem bondCastEquiv_apply {n n' : ℕ} (h : n = n') (b : Fin 4 × Site n) :
-    bondCastEquiv h b = (b.1, b.2.cast h) :=
-  rfl
-
-@[simp]
-theorem bondCastEquiv_self {n : ℕ} (h : n = n) : bondCastEquiv h = Equiv.refl _ :=
-  rfl
-
-/-- The equality of the sizes `L * m = L' * m'` of the unit lattices of two block lattices, from the
-equalities of the factors. -/
-theorem _root_.Nat.mul_eq_mul_of_eq {L L' m m' : ℕ} (eL : L = L') (e : m = m') : L * m = L' * m' :=
-  eL ▸ e ▸ rfl
 
 /-! ### The sets of the coordinates -/
 
@@ -106,19 +63,19 @@ variable {L L' L'' m m' m'' : ℕ}
 blocks and of the block lattice: the bonds of `𝖼'` and of `𝖻'` transported to the block lattice
 with `m' = m` sites per side and to its unit lattice with `L' * m'` sites per side. -/
 def cast (eL : L = L') (e : m = m') (s : CoordinateSets L m) : CoordinateSets L' m' where
-  coarse := s.coarse.map (bondCastEquiv e).toEmbedding
-  fine := s.fine.map (bondCastEquiv (Nat.mul_eq_mul_of_eq eL e)).toEmbedding
+  coarse := s.coarse.map (Site.bondCastEquiv e).toEmbedding
+  fine := s.fine.map (Site.bondCastEquiv (congrArg₂ (· * ·) eL e)).toEmbedding
   unitCentralBond_mem c hc := by
     subst eL e
     simpa using s.unitCentralBond_mem c (by simpa using hc)
 
 variable (eL : L = L') (e : m = m') (s : CoordinateSets L m)
 
-theorem coarse_cast : (s.cast eL e).coarse = s.coarse.map (bondCastEquiv e).toEmbedding :=
+theorem coarse_cast : (s.cast eL e).coarse = s.coarse.map (Site.bondCastEquiv e).toEmbedding :=
   rfl
 
 theorem fine_cast :
-    (s.cast eL e).fine = s.fine.map (bondCastEquiv (Nat.mul_eq_mul_of_eq eL e)).toEmbedding :=
+    (s.cast eL e).fine = s.fine.map (Site.bondCastEquiv (congrArg₂ (· * ·) eL e)).toEmbedding :=
   rfl
 
 variable {eL e s}
@@ -131,7 +88,7 @@ theorem mem_coarse_cast {c : Fin 4 × Site m'} :
 
 @[simp]
 theorem mem_fine_cast {b : Fin 4 × Site (L' * m')} :
-    b ∈ (s.cast eL e).fine ↔ (b.1, b.2.cast (Nat.mul_eq_mul_of_eq eL e).symm) ∈ s.fine := by
+    b ∈ (s.cast eL e).fine ↔ (b.1, b.2.cast (congrArg₂ (· * ·) eL e).symm) ∈ s.fine := by
   subst eL e
   simp [fine_cast]
 
@@ -139,8 +96,7 @@ variable (s)
 
 @[simp]
 theorem cast_rfl : s.cast rfl rfl = s := by
-  cases s
-  simp [cast]
+  ext <;> simp
 
 @[simp]
 theorem cast_cast (eL : L = L') (e : m = m') (eL' : L' = L'') (e' : m' = m'') :
@@ -168,7 +124,7 @@ def cast (eL : L = L') (e : m = m') (d : UnitFormData N L m) : UnitFormData N L'
   J := d.J
   aa := d.aa
   n := d.n
-  nn_eq := d.nn_eq.trans (Nat.mul_eq_mul_of_eq eL e)
+  nn_eq := d.nn_eq.trans (congrArg₂ (· * ·) eL e)
   sets := d.sets.cast eL e
   gaugeSites := d.gaugeSites.map (Site.castEquiv e).toEmbedding
 
@@ -179,6 +135,10 @@ variable (eL : L = L') (e : m = m') (d : UnitFormData N L m)
 @[simp] theorem cast_S : (d.cast eL e).S = d.S := rfl
 
 @[simp] theorem cast_r : (d.cast eL e).r = d.r := rfl
+
+@[simp] theorem cast_U : (d.cast eL e).U = d.U := rfl
+
+@[simp] theorem cast_J : (d.cast eL e).J = d.J := rfl
 
 @[simp] theorem cast_aa : (d.cast eL e).aa = d.aa := rfl
 
@@ -201,8 +161,7 @@ theorem mem_cast_gaugeSites {y : Site m'} :
 
 @[simp]
 theorem cast_rfl : d.cast rfl rfl = d := by
-  cases d
-  simp [cast]
+  ext <;> simp
 
 @[simp]
 theorem cast_cast (eL' : L' = L'') (e' : m' = m'') :
@@ -211,14 +170,14 @@ theorem cast_cast (eL' : L' = L'') (e' : m' = m'') :
   simp
 
 /-- The average `V^{(n)}` of the transported data is the transported average. -/
-theorem config_cast : (d.cast eL e).config = d.config.cast (Nat.mul_eq_mul_of_eq eL e) := by
+theorem config_cast (h : L * m = L' * m') : (d.cast eL e).config = d.config.cast h := by
   subst eL e
   simp
 
 /-- The embedding of the forms of the transported data in the functions on the bonds of the layers
 reads the forms back on the unit lattice of the data. -/
-theorem embed_cast (B : Form1 N (L * m)) :
-    (d.cast eL e).embed (Form1.cast (Nat.mul_eq_mul_of_eq eL e) B) = d.embed B := by
+theorem embed_cast (h : L * m = L' * m') (B : Form1 N (L * m)) :
+    (d.cast eL e).embed (Form1.cast h B) = d.embed B := by
   subst eL e
   rfl
 
@@ -233,18 +192,16 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L L' m m' : ℕ} [NeZe
 
 /-- **The unsymmetrised form is invariant under the transport of the block lattice**: the form
 `β` of the transported data at the transported forms is `β` of the data. -/
-theorem unitFormSum_cast (B B' : Form1 N (L * m)) :
-    unitFormSum hG (d.cast eL e) (Form1.cast (Nat.mul_eq_mul_of_eq eL e) B)
-        (Form1.cast (Nat.mul_eq_mul_of_eq eL e) B') = unitFormSum hG d B B' := by
+theorem unitFormSum_cast (h : L * m = L' * m') (B B' : Form1 N (L * m)) :
+    unitFormSum hG (d.cast eL e) (Form1.cast h B) (Form1.cast h B') = unitFormSum hG d B B' := by
   subst eL e
   simp
 
 /-- **The form of the unit lattice is invariant under the transport of the block lattice** (Core,
 `def:unit-form`): the form of the transported data at the transported forms is the form of the
 data. -/
-theorem unitForm_cast (B B' : Form1 N (L * m)) :
-    unitForm hG (d.cast eL e) (Form1.cast (Nat.mul_eq_mul_of_eq eL e) B)
-        (Form1.cast (Nat.mul_eq_mul_of_eq eL e) B') = unitForm hG d B B' := by
+theorem unitForm_cast (h : L * m = L' * m') (B B' : Form1 N (L * m)) :
+    unitForm hG (d.cast eL e) (Form1.cast h B) (Form1.cast h B') = unitForm hG d B B' := by
   subst eL e
   simp
 

@@ -251,6 +251,30 @@ info: 'CoreLean.Config.cast_one' depends on axioms: [propext, Classical.choice, 
 #guard_msgs in
 #print axioms CoreLean.Config.cast_one
 
+/--
+info: 'CoreLean.Site.castEquiv_apply' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.castEquiv_apply
+
+/--
+info: 'CoreLean.Site.castEquiv_trans' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.castEquiv_trans
+
+/--
+info: 'CoreLean.Site.bondCastEquiv_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.bondCastEquiv_apply
+
+/--
+info: 'CoreLean.Site.bondCastEquiv_trans' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.bondCastEquiv_trans
+
 /-! ### `Lattice.ConfigCastSupport` -/
 
 /--

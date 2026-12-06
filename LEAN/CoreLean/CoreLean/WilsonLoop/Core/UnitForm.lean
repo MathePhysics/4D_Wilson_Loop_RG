@@ -218,6 +218,7 @@ the set `𝖼'` of bonds of the block lattice of `h`, in a step `𝖼(𝒪)`), a
 block lattice of `𝐆^{(2)}` (in a step `Γ_{n+1}`).  The pair is complex (a configuration in
 `GL(N, ℂ)` and a complex current), so that the complex pairs of `thm:unit-lattice`(iii) are data
 of the same kind. -/
+@[ext]
 structure UnitFormData (N L m : ℕ) where
   /-- The sequence of domains, in upstream's model. -/
   S : SeqDom

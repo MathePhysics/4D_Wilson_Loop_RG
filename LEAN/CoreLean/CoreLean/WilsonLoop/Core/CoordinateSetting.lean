@@ -104,6 +104,7 @@ namespace WilsonLoop
 lattice of the block lattice with `m` sites per side: a finite set `𝖼'` of positive bonds of the
 block lattice, and a finite set `𝖻'` of positive bonds of the unit lattice which contains the
 central bond `b_0(c)` of every `c ∈ 𝖼'`. -/
+@[ext]
 structure CoordinateSets (L m : ℕ) where
   /-- The set `𝖼'` of positive bonds of the block lattice. -/
   coarse : Finset (Fin 4 × Site m)

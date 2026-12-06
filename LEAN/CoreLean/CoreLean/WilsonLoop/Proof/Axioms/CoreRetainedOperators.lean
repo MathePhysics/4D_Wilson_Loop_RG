@@ -613,24 +613,6 @@ info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_of_com
 /-! ### `Core.UnitFormDataCast` -/
 
 /--
-info: 'CoreLean.Site.castEquiv_apply' depends on axioms: [Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Site.castEquiv_apply
-
-/--
-info: 'Nat.mul_eq_mul_of_eq' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Nat.mul_eq_mul_of_eq
-
-/--
-info: 'CoreLean.WilsonLoop.bondCastEquiv_apply' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.bondCastEquiv_apply
-
-/--
 info: 'CoreLean.WilsonLoop.CoordinateSets.mem_coarse_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

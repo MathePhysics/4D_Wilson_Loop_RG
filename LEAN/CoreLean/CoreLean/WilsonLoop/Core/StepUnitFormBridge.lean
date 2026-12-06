@@ -170,13 +170,15 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **Our form of a step is the form of upstream's data of the step** (Core, `def:unit-form`): the
 forms of the unit lattice transported along `cellNum = nn`. -/
-theorem unitForm_stepData (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
+theorem unitForm_stepData
+    (h : S.L * S.cellNum (n + 1) =
+      D.toSeqDom.L * nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (n + 1))
+    (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
     unitForm hG (D.stepData r n hn U J) B B' =
       unitForm hG (UnitFormData.ofSeqDom D.toSeqDom n (D.lt_toSeqDom_k hn) r
           (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)
           ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)))
-        (Form1.cast (Nat.mul_eq_mul_of_eq D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) B)
-        (Form1.cast (Nat.mul_eq_mul_of_eq D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) B') := by
+        (Form1.cast h B) (Form1.cast h B') := by
   rw [← D.stepData_cast, unitForm_cast]
 
 variable {D r hn U J} {rM : ℝ}
@@ -205,7 +207,8 @@ theorem unitForm_stepData_cast_eq_unitBil
           (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
         unitBil hG D.toSeqDom n Set.univ (U.cast (D.size_eq_N0_oldSeq n))
           (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X' X) := by
-  rw [D.unitForm_stepData, Form1.cast_cast, Form1.cast_cast]
+  rw [D.unitForm_stepData r hn U J hG
+    (congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)), Form1.cast_cast, Form1.cast_cast]
   exact unitForm_ofSeqDom hG hblock hH1 hσ hX hX'
 
 /-- **`eq:unit-form`: our form of a step is upstream's on the diagonal**, on the forms supported on
@@ -224,7 +227,8 @@ theorem unitForm_stepData_cast_self
         (Form1.cast (D.nn_toSeqDom_eq hn) X) =
       RetainedUnit.unitForm hG D.toSeqDom n Set.univ (U.cast (D.size_eq_N0_oldSeq n))
         (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X := by
-  rw [D.unitForm_stepData, Form1.cast_cast]
+  rw [D.unitForm_stepData r hn U J hG
+    (congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)), Form1.cast_cast]
   exact unitForm_ofSeqDom_self hG hblock hH1 hσ hX
 
 end DomainSeq
