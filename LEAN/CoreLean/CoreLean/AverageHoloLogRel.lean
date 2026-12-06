@@ -19,6 +19,9 @@ from their analyticity along `p ↦ e^{ip} V₀`.
 * `CoreLean.RetainedUnit.continuousAt_logRel`, `logRel_self`: `L` is continuous at `V₀`, where it
   vanishes.
 * `CoreLean.RetainedUnit.moveC_logRel`, `eventually_near_one`: `e^{iL(V)} V₀ = V` for `V` near `V₀`.
+* `CoreLean.RetainedUnit.continuous_val`, `continuous_hol`, `continuous_expU`, `continuous_moveC`:
+  the values and holonomies of a configuration, the exponential and `(V, B) ↦ e^{iB} V` are
+  continuous.
 -/
 
 open Matrix Filter Topology
@@ -29,7 +32,7 @@ noncomputable section
 namespace CoreLean
 namespace RetainedUnit
 
-open AxialReference AverageHolo
+open AxialReference AverageHolo LatticePaths
 
 variable {N : ℕ}
 
@@ -91,6 +94,48 @@ lemma eventually_near_one [NeZero n] (V₀ : Config N n) :
     change ‖(((V₀ ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1
     rw [mul_inv_cancel, Units.val_one, sub_self, norm_zero]; exact one_pos
   exact Filter.eventually_all.2 fun ν => Filter.eventually_all.2 fun z => this ν z
+
+/-- The value `V(t)` of a configuration on an oriented bond `t` is continuous in `V`. -/
+lemma continuous_val (t : Bond n) : Continuous fun V : Config N n => V.val t := by
+  have h1 : ∀ (μ : Fin 4) (z : Site n), Continuous fun V : Config N n => V μ z := fun μ z =>
+    (continuous_apply z).comp (continuous_apply μ)
+  unfold Config.val
+  split_ifs
+  · exact h1 _ _
+  · exact (h1 _ _).inv
+
+/-- The holonomy `V(γ)` of a configuration along a path `γ` is continuous in `V`. -/
+lemma continuous_hol [NeZero n] : ∀ γ : List (Bond n), Continuous fun V : Config N n => V.hol γ
+  | [] => by simp only [Config.hol, List.map_nil, List.prod_nil]; exact continuous_const
+  | t :: γ => by
+    have e : (fun V : Config N n => V.hol (t :: γ)) = fun V => V.val t * V.hol γ :=
+      funext fun V => hol_cons (U := V) t γ
+    rw [e]
+    exact (continuous_val t).mul (continuous_hol γ)
+
+/-- The matrix exponential is continuous. -/
+lemma continuous_exp_mat : Continuous (NormedSpace.exp : Mat → Mat) :=
+  continuous_iff_continuousAt.2 fun x => (NormedSpace.exp_analytic (𝕂 := ℂ) x).continuousAt
+
+/-- `X ↦ e^X`, as an invertible matrix, is continuous. -/
+lemma continuous_expU : Continuous fun X : Mat => expU X := by
+  refine Units.continuous_iff.2 ⟨?_, ?_⟩
+  · have e : (Units.val ∘ fun X : Mat => expU X) = NormedSpace.exp := funext fun X => expU_val X
+    rw [e]; exact continuous_exp_mat
+  · have e : (fun X : Mat => (((expU X)⁻¹ : GLN) : Mat)) = fun X => NormedSpace.exp (-X) :=
+      funext fun X => by rw [expU_inv, expU_val]
+    rw [e]; exact continuous_exp_mat.comp continuous_neg
+
+/-- `(V, B) ↦ e^{iB}V` is continuous. -/
+lemma continuous_moveC : Continuous fun q : Config N n × Form1 N n => moveC q.1 q.2 := by
+  refine continuous_pi fun ρ => continuous_pi fun z => ?_
+  have h2 : Continuous fun q : Config N n × Form1 N n => q.2 ρ z :=
+    (continuous_apply z).comp ((continuous_apply ρ).comp continuous_snd)
+  have h1 : Continuous fun q : Config N n × Form1 N n => q.1 ρ z :=
+    (continuous_apply z).comp ((continuous_apply ρ).comp continuous_fst)
+  exact Continuous.mul (f := fun q : Config N n × Form1 N n => expU (Complex.I • q.2 ρ z))
+    (g := fun q : Config N n × Form1 N n => q.1 ρ z)
+    (continuous_expU.comp (h2.const_smul Complex.I)) h1
 
 end ConfigContinuity
 

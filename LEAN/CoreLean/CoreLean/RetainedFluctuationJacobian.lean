@@ -182,48 +182,12 @@ end BlockTriangular
 /-! ### (J2b) Continuity in the configuration
 
 The exponent `logRel` of a configuration relative to another, with `continuousAt_logRel` and
-`moveC_logRel`, is in `AverageHoloLogRel.lean`. -/
+`moveC_logRel`, and the continuity of the values, the holonomies and `moveC` (`continuous_val`,
+`continuous_hol`, `continuous_expU`, `continuous_moveC`) are in `AverageHoloLogRel.lean`. -/
 
 section ConfigContinuity
 
 variable {n : ℕ}
-
-lemma continuous_val (t : Bond n) : Continuous fun V : Config N n => V.val t := by
-  have h1 : ∀ (μ : Fin 4) (z : Site n), Continuous fun V : Config N n => V μ z := fun μ z =>
-    (continuous_apply z).comp (continuous_apply μ)
-  unfold Config.val
-  split_ifs
-  · exact h1 _ _
-  · exact (h1 _ _).inv
-
-lemma continuous_hol [NeZero n] : ∀ γ : List (Bond n), Continuous fun V : Config N n => V.hol γ
-  | [] => by simp only [Config.hol, List.map_nil, List.prod_nil]; exact continuous_const
-  | t :: γ => by
-    have e : (fun V : Config N n => V.hol (t :: γ)) = fun V => V.val t * V.hol γ :=
-      funext fun V => hol_cons (U := V) t γ
-    rw [e]
-    exact (continuous_val t).mul (continuous_hol γ)
-
-lemma continuous_exp_mat : Continuous (NormedSpace.exp : Mat → Mat) :=
-  continuous_iff_continuousAt.2 fun x => (NormedSpace.exp_analytic (𝕂 := ℂ) x).continuousAt
-
-lemma continuous_expU : Continuous fun X : Mat => expU X := by
-  refine Units.continuous_iff.2 ⟨?_, ?_⟩
-  · have e : (Units.val ∘ fun X : Mat => expU X) = NormedSpace.exp := funext fun X => expU_val X
-    rw [e]; exact continuous_exp_mat
-  · have e : (fun X : Mat => (((expU X)⁻¹ : GLN) : Mat)) = fun X => NormedSpace.exp (-X) :=
-      funext fun X => by rw [expU_inv, expU_val]
-    rw [e]; exact continuous_exp_mat.comp continuous_neg
-
-/-- `(V, B) ↦ e^{iB}V` is continuous. -/
-lemma continuous_moveC : Continuous fun q : Config N n × Form1 N n => moveC q.1 q.2 := by
-  refine continuous_pi fun ρ => continuous_pi fun z => ?_
-  have h2 : Continuous fun q : Config N n × Form1 N n => q.2 ρ z :=
-    (continuous_apply z).comp ((continuous_apply ρ).comp continuous_snd)
-  have h1 : Continuous fun q : Config N n × Form1 N n => q.1 ρ z :=
-    (continuous_apply z).comp ((continuous_apply ρ).comp continuous_fst)
-  exact Continuous.mul (f := fun q : Config N n × Form1 N n => expU (Complex.I • q.2 ρ z))
-    (g := fun q : Config N n × Form1 N n => q.1 ρ z) (continuous_expU.comp (h2.const_smul Complex.I)) h1
 
 /-- **The average is continuous** at a configuration whose loops lie within `1` of `id`. -/
 theorem continuousAt_avgM_val [NeZero n] {V₀ : Config N n} {y : Site n} {μ : Fin 4} {h : ℕ}
