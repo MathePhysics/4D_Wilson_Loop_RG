@@ -43,7 +43,8 @@ of the data (`CoordSetting.IsUnitFormSetting`).
   convention for statements about `D.toSeqDom`), the forms of the unit lattices along
   `DomainSeq.nn_toSeqDom_eq_L_mul_cellNum`: upstream's `T^{(n)}` has `L · cellNum (n + 1)` sites
   per side.  Upstream's points of `T^{(j)}` in `Ω_i` and in the layers are ours by
-  `DomainSeq.levelPoint_cast_mem_Ω_iff`, `levelPoint_cast_mem_Γ_iff` (`Core/RegularDataBridge.lean`).
+  `DomainSeq.levelPoint_cast_mem_Ω_iff`, `levelPoint_cast_mem_Γ_iff`
+  (`Core/RegularDataBridge.lean`).
 * **The pair.**  The sequence of `stepData` is upstream's old sequence
   `RetainedUnit.oldSeq D.toSeqDom n`, and its pair is `pairData` of it at `U` and `J` read on its
   fine lattice, so the pair needs no transport.
@@ -158,10 +159,11 @@ variable {D r hn U J} {rM : ℝ}
 
 /-- **Our form of a step is the symmetrisation of upstream's `unitBil`** (Core, `eq:unit-form`), on
 the forms of upstream's `T^{(n)}` supported on `𝖻(𝒪)`, read on the unit lattice of `T^{(n+1)}`
-(`nn_toSeqDom_eq_L_mul_cellNum`), at a coordinate setting `σ` of the data (`CoordSetting.IsUnitFormSetting`), if
-the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair of the step are those of upstream's pair
-of the torus (`hblock`, `hH1`; at a pair whose averages agree with the holomorphic ones,
-`PairConcrete.Data.AgreesWithHolomorphic.blockOperator_torus`, `H1_torus`). -/
+(`nn_toSeqDom_eq_L_mul_cellNum`), at a coordinate setting `σ` of the data
+(`CoordSetting.IsUnitFormSetting`), if the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair
+of the step are those of upstream's pair of the torus (`hblock`, `hH1`; at a pair whose averages
+agree with the holomorphic ones, `PairConcrete.Data.AgreesWithHolomorphic.blockOperator_torus`,
+`H1_torus`). -/
 theorem unitForm_stepData_cast_eq_unitBil
     (hblock : blockOperator hG (oldSeq D.toSeqDom n) (D.stepData r n hn U J).pair =
       blockOperator hG (oldSeq D.toSeqDom n) (WalkLocal.retainedFunctionalData Set.univ

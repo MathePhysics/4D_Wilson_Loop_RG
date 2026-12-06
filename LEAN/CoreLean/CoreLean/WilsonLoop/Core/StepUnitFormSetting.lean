@@ -22,10 +22,6 @@ on the functions on `𝖻(𝒪)`.
 
 ## Main statements
 
-* `CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB`, `AgreeCone.Mpow_eq_of_bm`: on a cone
-  of agreement up to `J`, the iterated averages of an order `l < J` agree on the bonds of the box
-  `B(c₋) ∪ B(c₊)` of a bond of `T^{(l+1)}` with both ends in the cone, and of the block of a
-  point of the cone.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.agreeCone_stepBackground`: at the background of a
   step, the Core's averages and upstream's holomorphic ones agree on the cone up to the scale
   `n + 1` below every union `W ⊆ Ω_n` of cells of `T^{(n+1)}`.
@@ -38,10 +34,10 @@ on the functions on `𝖻(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackground_agrees_and_isUnitFormSetting`: at the background,
   with one number `α`, the operators of the pair are upstream's and the settings above are
   coordinate settings of the data.
-* `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_unitForm_eq_unitBil`,
-  `stepBackgroundData_unitForm_self`: at the background of a step, our form of the unit lattice is
-  the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal, at such a
-  setting, on the functions on `𝖻(𝒪)`.
+* `CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitBil`,
+  `unitForm_stepBackgroundData_eq_unitForm`: at the background of a step, our form of the unit
+  lattice is the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal,
+  at such a setting, on the functions on `𝖻(𝒪)`.
 
 ## Implementation notes
 
@@ -72,41 +68,6 @@ namespace CoreLean
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-! ### Agreement on the blocks of a cone -/
-
-namespace MultiscaleAverages.AgreeCone
-
-open RelativeAverage AxialReference BlockHolonomies
-
-variable {h m k : ℕ} {inN inN' : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
-  {log log' : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} {U : Config N (nn h m k 0)}
-  {J : ℕ} {X : ∀ l, Set (Site (nn h m k l))}
-
-/-- **On a cone of agreement the averages agree on the box of a bond of the cone**: if the sets
-`X_l` form a cone of agreement up to `J ≤ k` of two group means, then for `l < J` the iterated
-averages of the order `l` agree on the bonds of the box `B(c₋) ∪ B(c₊)` (`InBoxB`, upstream's
-`B¹(c)`) of a bond `c = (L y, κ)` of `T^{(l)}` whose ends `y`, `y + e_κ` lie in `X_{l+1}`. -/
-theorem Mpow_eq_of_inBoxB (hX : AgreeCone h m k inN inN' log log' U J X) (hJ : J ≤ k) {l : ℕ}
-    (hl : l < J) {y : Site (nn h m k (l + 1))} {κ : Fin 4} (hy : y ∈ X (l + 1))
-    (hy' : y + unit _ κ ∈ X (l + 1)) {b : Fin 4 × Site (nn h m k l)}
-    (hb : b ∈ Form1.bondsIn (InBoxB (up h m k l y) h κ)) :
-    Mpow h m k inN log U l b.1 b.2 = Mpow h m k inN' log' U l b.1 b.2 :=
-  hX.Mpow_eq l hl b
-    ⟨mem_of_inBoxB_up (by omega) (hX.isBlockClosed l hl y hy) (hX.isBlockClosed l hl _ hy') hb.1,
-      mem_of_inBoxB_up (by omega) (hX.isBlockClosed l hl y hy) (hX.isBlockClosed l hl _ hy') hb.2⟩
-
-/-- **On a cone of agreement the averages agree on the block of a point of the cone**: if the sets
-`X_l` form a cone of agreement up to `J` of two group means, then for `l < J` the iterated averages
-of the order `l` agree on the bonds of the block `B(L y)` of a point `y ∈ X_{l+1}`. -/
-theorem Mpow_eq_of_bm (hX : AgreeCone h m k inN inN' log log' U J X) {l : ℕ} (hl : l < J)
-    {y : Site (nn h m k (l + 1))} (hy : y ∈ X (l + 1)) {b : Fin 4 × Site (nn h m k l)}
-    (hb : b ∈ Form1.bondsIn (Bm (up h m k l y) h)) :
-    Mpow h m k inN log U l b.1 b.2 = Mpow h m k inN' log' U l b.1 b.2 :=
-  hX.Mpow_eq l hl b ⟨hX.isBlockClosed l hl y hy (mem_regB_of_bm hb.1),
-    hX.isBlockClosed l hl y hy (mem_regB_of_bm hb.2)⟩
-
-end MultiscaleAverages.AgreeCone
 
 namespace WilsonLoop
 
@@ -223,7 +184,7 @@ theorem IsStepSetting.isUnitFormSetting
     (hcset : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n)
     (hVref : σ.Vref =
       averaged D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) n) :
-    σ.IsUnitFormSetting (hn) r
+    σ.IsUnitFormSetting hn r
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) :=
   CoordSetting.IsUnitFormSetting.of_r0 hr σ (fun c hcσ ↦ (hcset c).1 hcσ)
@@ -259,7 +220,7 @@ theorem stepBackground_agrees_and_isUnitFormSetting
           D.toSeqDom.mT D.toSeqDom.k n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n) →
         σ.Vref = averaged D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) n →
-        σ.IsUnitFormSetting (hn) r
+        σ.IsUnitFormSetting hn r
           ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
           ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) := by
   by_cases hL : 0 < L
@@ -287,7 +248,7 @@ reference configuration `V^{(n)} = M^n(U_{n+1})` (the settings of
 background, at two functions on `𝖻(𝒪)` (forms of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`, read
 on the unit lattice of `T^{(n+1)}`), is the symmetrisation of upstream's `unitBil` of the torus at
 the background pair `(U_{n+1}, J(U_{n+1}))` and `σ`. -/
-theorem stepBackgroundData_unitForm_eq_unitBil
+theorem unitForm_stepBackgroundData_eq_unitBil
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
@@ -301,7 +262,8 @@ theorem stepBackgroundData_unitForm_eq_unitBil
         ∀ X X' : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n),
           (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) → (∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) →
           unitForm hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
-              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
             (2 : ℂ)⁻¹ *
               (unitBil hG D.toSeqDom n Set.univ
                   ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
@@ -314,16 +276,16 @@ theorem stepBackgroundData_unitForm_eq_unitBil
   refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB σ hcset hVref
     X X' hX hX' ↦ ?_⟩
   obtain ⟨hagree, hσ⟩ := H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB
-  unfold stepBackgroundData
+  rw [stepBackgroundData_eq]
   exact D.unitForm_stepData_cast_eq_unitBil hG (hagree.blockOperator_torus hG rfl rfl).symm
     (hagree.H1_torus hG rfl rfl).symm (hσ σ hcset hVref) hX hX'
 
 /-- **`eq:unit-form` at the background of a step: our form of the unit lattice is upstream's
 `unitForm` on the diagonal** (Core, `def:unit-form`, `eq:unit-form`), at the settings of
 `RetainedUnit.retained_unit_linearising_step`, on the functions on `𝖻(𝒪)`, under the hypotheses of
-`stepBackgroundData_unitForm_eq_unitBil`.  Upstream's statements about `RetainedUnit.unitForm` at
+`unitForm_stepBackgroundData_eq_unitBil`.  Upstream's statements about `RetainedUnit.unitForm` at
 such a setting are so statements about our form of the step. -/
-theorem stepBackgroundData_unitForm_self
+theorem unitForm_stepBackgroundData_eq_unitForm
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
@@ -337,7 +299,8 @@ theorem stepBackgroundData_unitForm_self
         ∀ X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n),
           (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) →
           unitForm hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
-              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
             RetainedUnit.unitForm hG D.toSeqDom n Set.univ
               ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
               (Form1.cast (D.size_eq_N0_oldSeq n) (D.stepCurrent hr hG 𝔱 a₀v a₁v V)) σ X := by
@@ -345,7 +308,7 @@ theorem stepBackgroundData_unitForm_self
   refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB σ hcset hVref
     X hX ↦ ?_⟩
   obtain ⟨hagree, hσ⟩ := H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB
-  unfold stepBackgroundData
+  rw [stepBackgroundData_eq]
   exact D.unitForm_stepData_cast_eq_unitForm hG (hagree.blockOperator_torus hG rfl rfl).symm
     (hagree.H1_torus hG rfl rfl).symm (hσ σ hcset hVref) hX
 

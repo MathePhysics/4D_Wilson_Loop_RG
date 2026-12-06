@@ -515,6 +515,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.nn_toSeqDom_eq_L_mul_cellNum' depends on ax
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.nn_toSeqDom_eq_L_mul_cellNum
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_eq
+
 /-! ### `Core.UnitCovariance` -/
 
 /--

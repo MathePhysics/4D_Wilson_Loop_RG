@@ -45,6 +45,10 @@ wherever the first branch of `eq:average` is taken (`Core/PairConcreteCongr.lean
   `CoreLean.PairConcrete.Bseq_apply_congr_of_coneClosed`: `Q_j(𝐔)A` and `B^{(j)}` agree on a
   family of bonds closed under the dependence of the averages, on which the iterated averages of
   the two group means at the two configurations agree, and at the bottom of which the forms agree.
+* `CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB`, `AgreeCone.Mpow_eq_of_bm`: on a cone
+  of agreement up to `J`, the iterated averages of an order `l < J` agree on the bonds of the box
+  `B(L y) ∪ B(L (y + e_κ))` of a bond `(y, κ)` of `T^{(l+1)}` with both ends in the cone, and on
+  the bonds of the block `B(L y)` of a point `y` of the cone.
 * `CoreLean.SequenceOperators.Qpcomp_apply_congr_of_isBlockClosed`: `Q'_j(𝐔)λ` agrees on a family
   of sets of sites closed under the blocks, on whose bonds the iterated averages agree, and at the
   bottom of which the `0`-forms agree.
@@ -297,6 +301,28 @@ theorem Qpcomp_apply_eq (hX : AgreeCone h m k inN inN' log log' U J X) (hJ : J �
     (lam : Form0 N (nn h m k 0)) {j : ℕ} (hj : j ≤ J) {y : Site (nn h m k j)} (hy : y ∈ X j) :
     Qpcomp h m k inN log U j lam y = Qpcomp h m k inN' log' U j lam y :=
   Qpcomp_apply_congr_of_isBlockClosed hJ hX.isBlockClosed hX.Mpow_eq (fun _ _ ↦ rfl) j hj y hy
+
+/-- **On a cone of agreement the averages agree on the box of a bond of the cone**: if the sets
+`X_l` form a cone of agreement up to `J ≤ k` of two group means, then for `l < J` the iterated
+averages of the order `l` agree on the bonds of the box `B(L y) ∪ B(L (y + e_κ))` (`InBoxB`,
+upstream's `B¹(c)`) of a bond `c = (y, κ)` of `T^{(l+1)}` whose ends `y`, `y + e_κ` lie in
+`X_{l+1}`. -/
+theorem Mpow_eq_of_inBoxB (hX : AgreeCone h m k inN inN' log log' U J X) (hJ : J ≤ k) {l : ℕ}
+    (hl : l < J) {y : Site (nn h m k (l + 1))} {κ : Fin 4} (hy : y ∈ X (l + 1))
+    (hy' : y + unit _ κ ∈ X (l + 1)) {b : Fin 4 × Site (nn h m k l)}
+    (hb : b ∈ Form1.bondsIn (InBoxB (up h m k l y) h κ)) :
+    Mpow h m k inN log U l b.1 b.2 = Mpow h m k inN' log' U l b.1 b.2 :=
+  hX.Mpow_eq l hl b (hX.isBlockClosed.coneClosed hJ l hl κ y ⟨hy, hy'⟩ b.1 b.2 hb.1 hb.2)
+
+/-- **On a cone of agreement the averages agree on the block of a point of the cone**: if the sets
+`X_l` form a cone of agreement up to `J` of two group means, then for `l < J` the iterated averages
+of the order `l` agree on the bonds of the block `B(L y)` of a point `y ∈ X_{l+1}`. -/
+theorem Mpow_eq_of_bm (hX : AgreeCone h m k inN inN' log log' U J X) {l : ℕ} (hl : l < J)
+    {y : Site (nn h m k (l + 1))} (hy : y ∈ X (l + 1)) {b : Fin 4 × Site (nn h m k l)}
+    (hb : b ∈ Form1.bondsIn (Bm (up h m k l y) h)) :
+    Mpow h m k inN log U l b.1 b.2 = Mpow h m k inN' log' U l b.1 b.2 :=
+  hX.Mpow_eq l hl b ⟨hX.isBlockClosed l hl y hy (mem_regB_of_bm hb.1),
+    hX.isBlockClosed l hl y hy (mem_regB_of_bm hb.2)⟩
 
 end AgreeCone
 

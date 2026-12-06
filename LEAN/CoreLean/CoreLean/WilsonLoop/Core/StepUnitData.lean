@@ -211,6 +211,14 @@ def stepBackgroundData (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
   D.stepData r n hn (D.stepBackground hr hG 𝔱 a₀v a₁v V) (D.stepCurrent hr hG 𝔱 a₀v a₁v V)
 
 omit [NeZero N] in
+/-- The data of a step at the background are the data of the step at the pair
+`(U_{n+1}, J(U_{n+1}))`. -/
+theorem stepBackgroundData_eq (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
+    D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V =
+      D.stepData r n hn (D.stepBackground hr hG 𝔱 a₀v a₁v V) (D.stepCurrent hr hG 𝔱 a₀v a₁v V) :=
+  rfl
+
+omit [NeZero N] in
 /-- **The average `V^{(n)}` of the data of a step at the background is `M^n(U_{n+1})`**
 (`eq:evaluation-field`, `evaluationConfig`), at every current. -/
 theorem config_stepData_stepBackground (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S)

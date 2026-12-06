@@ -311,18 +311,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm' depends
 /-! ### `Core.StepUnitFormSetting` -/
 
 /--
-info: 'CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB
-
-/--
-info: 'CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_bm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_bm
-
-/--
 info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.agreeCone_stepBackground' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -363,20 +351,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackground_agrees_and_isUnitFormSetting
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackground_agrees_and_isUnitFormSetting
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_unitForm_eq_unitBil' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitBil' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_unitForm_eq_unitBil
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitBil
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_unitForm_self' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitForm' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_unitForm_self
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitForm
 
 /-! ### `Core.UnitFormBridge` -/
 

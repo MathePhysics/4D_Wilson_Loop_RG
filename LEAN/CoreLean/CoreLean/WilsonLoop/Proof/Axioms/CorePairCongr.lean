@@ -111,6 +111,18 @@ info: 'CoreLean.MultiscaleAverages.AgreeCone.mono' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.AgreeCone.mono
 
+/--
+info: 'CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_inBoxB
+
+/--
+info: 'CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_bm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.AgreeCone.Mpow_eq_of_bm
+
 /-! ### `Core.ConeMeanTransports` -/
 
 /--
@@ -466,3 +478,4 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate
+
