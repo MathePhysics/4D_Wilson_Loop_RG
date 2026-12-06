@@ -37,7 +37,7 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
 * `CoreLean.WilsonLoop.PairOn.restrict_mem_pairSpace`: the restriction to `Y ⊆ X` of a pair of
   `𝔘^c_j(X; α₀, α₁, γ₀)` lies in `𝔘^c_j(Y; α₀, α₁, γ₀)` (Core, `lem:restriction` for `j' = j`).
 * `CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace`: the trivial pair `(1, 0)` lies in every
-  space with nonnegative constants (its condition (iv) rests on the sorried
+  space with nonnegative constants (its condition (iv) is
   `CoreLean.RetainedSmallField.derivedCharts_one` and
   `CoreLean.RetainedSmallField.derivedBounds_one`, `lem:critical-membership` at `U = 1`).
 * `CoreLean.WilsonLoop.CoverBox.IsUnionOfCubes.coverCube_subset`: a box which is a union of cubes
@@ -493,7 +493,7 @@ variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space** `𝔘^c_j(X; α₀, α₁, γ₀)` for nonnegative constants
 (Core, `def:other-terms`(i): the domains of the `𝐑`-terms contain the trivial pair).  The
 condition (iv) is `CorePairSetting.derived_one` (`lem:critical-membership` at the critical
-configuration `1`), which rests on the sorried `CoreLean.RetainedSmallField.derivedCharts_one` and
+configuration `1`), from `CoreLean.RetainedSmallField.derivedCharts_one` and
 `CoreLean.RetainedSmallField.derivedBounds_one`. -/
 theorem PairOn.trivial_mem_pairSpace (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
     (PairOn.trivial : PairOn N X) ∈ pairSpace P j X α₀ α₁ γ₀ :=

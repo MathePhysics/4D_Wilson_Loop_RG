@@ -32,7 +32,7 @@ for the spaces of pairs of `Core/PairSpace.lean`.
   reads `U` and `V` on the bonds of `Y` only (Core, the condition (iv) in `lem:restriction` for
   `j' = j`).
 * `CoreLean.WilsonLoop.CorePairSetting.derived_one`: it holds at `U = 𝐔 = 1` for `α₀ ≥ 0` (Core,
-  `lem:critical-membership` at the critical configuration `1`), from the sorried
+  `lem:critical-membership` at the critical configuration `1`), from
   `CoreLean.RetainedSmallField.derivedCharts_one` and
   `CoreLean.RetainedSmallField.derivedBounds_one`.
 
@@ -160,7 +160,7 @@ variable (Q) in
 /-- **The trivial configuration satisfies the condition (iv)** for `α₀ ≥ 0` (Core,
 `lem:critical-membership` at the critical configuration `1`): its derived configurations have
 charts (`derivedCharts_one`, under the conditions of `def:minimal-sequence` and `def:block-size`
-of `Q`), and satisfy the bounds (`derivedBounds_one`).  Both are sorried.  This holds for every
+of `Q`), and satisfy the bounds (`derivedBounds_one`).  This holds for every
 `α₀ ≥ 0`, without the conditions `α₀ ≤ c₂` and `2α₀ ≤ ε₁` of `lem:critical-membership`, which
 are needed there for configurations `U ≠ 1`. -/
 theorem derived_one (j : ℕ) (X : Finset (Site C.size)) (hα : 0 ≤ α₀) :

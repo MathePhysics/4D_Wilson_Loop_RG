@@ -1,9 +1,11 @@
+import CoreLean.PrincipalMatrixLogarithm
 import CoreLean.RetainedMinimalSequence
 import CoreLean.RetainedPairSpace
 import CoreLean.RetainedSupportRestriction
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.DerivedCondition
 import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
+import CoreLean.WilsonLoop.Core.RetainedSupportTrivial
 
 /-!
 # Axiom guards: CoreDerived
@@ -12,6 +14,9 @@ The guards of the condition (iv) of `def:pair-space` on the derived minimisers
 (`def:derived-minimiser`):
 
 * the torus of a cube system as upstream's sequence of domains (`Core/CubeSystemSeqDom.lean`);
+* the trivial configuration on a support: its data, regularity, minimality and axial gauge, and
+  the nonnegativity of the action on a support (`Core/RetainedSupportTrivial.lean`), and the
+  principal logarithm of the identity (`CoreLean/PrincipalMatrixLogarithm.lean`);
 * upstream's restriction to a support (`CoreLean/RetainedSupportRestriction.lean`), its
   conditions on `M_c` (`CoreLean/RetainedMinimalSequence.lean`) and its bounds on the derived
   configurations (`CoreLean/RetainedPairSpace.lean`); their charts, the conditions of the setting
@@ -100,7 +105,7 @@ info: 'CoreLean.WilsonLoop.CorePairSetting.Derived.anti' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.CorePairSetting.Derived.anti
 
 /--
-info: 'CoreLean.WilsonLoop.CorePairSetting.derived_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.CorePairSetting.derived_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CorePairSetting.derived_one
@@ -114,13 +119,13 @@ info: 'CoreLean.RetainedSmallField.DerivedCharts.anti_congr' depends on axioms: 
 #print axioms CoreLean.RetainedSmallField.DerivedCharts.anti_congr
 
 /--
-info: 'CoreLean.RetainedSmallField.derivedCharts_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.RetainedSmallField.derivedCharts_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedSmallField.derivedCharts_one
 
 /--
-info: 'CoreLean.RetainedSmallField.derivedBounds_one' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.RetainedSmallField.derivedBounds_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedSmallField.derivedBounds_one
@@ -178,6 +183,194 @@ info: 'CoreLean.RetainedSmallField.HasDerivedChart.congr' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedSmallField.HasDerivedChart.congr
+
+/--
+info: 'CoreLean.RetainedSmallField.deviationMatrix_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.deviationMatrix_self
+
+/--
+info: 'CoreLean.RetainedSmallField.derivedDeviation_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.derivedDeviation_self
+
+/--
+info: 'CoreLean.RetainedSmallField.deviationDefined_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.deviationDefined_self
+
+/--
+info: 'CoreLean.RetainedSmallField.DerivedChart.config_eq_of_derivedDeviation_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.DerivedChart.config_eq_of_derivedDeviation_eq_zero
+
+/--
+info: 'CoreLean.RetainedSmallField.derivedData_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.derivedData_one
+
+/--
+info: 'CoreLean.RetainedSmallField.derivedData_one_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.derivedData_one_mem
+
+/--
+info: 'CoreLean.RetainedSmallField.supportedRegularData_derivedData_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.supportedRegularData_derivedData_one
+
+/--
+info: 'CoreLean.RetainedSmallField.supportedMinimalField_derivedData_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.supportedMinimalField_derivedData_one
+
+/--
+info: 'CoreLean.RetainedSmallField.derivedHypotheses_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.derivedHypotheses_one
+
+/--
+info: 'CoreLean.RetainedSmallField.plaq_derivedMinimiser_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.plaq_derivedMinimiser_one
+
+/--
+info: 'CoreLean.RetainedSmallField.hasDerivedChart_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.hasDerivedChart_one
+
+/-! ### `Core.RetainedSupportTrivial` -/
+
+/--
+info: 'CoreLean.RetainedGauge.averaged_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedGauge.averaged_one
+
+/--
+info: 'CoreLean.RetainedGauge.layerData_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedGauge.layerData_one
+
+/--
+info: 'CoreLean.RetainedVariational.dataAtLevel_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.dataAtLevel_one
+
+/--
+info: 'CoreLean.RetainedVariational.supportedRegularData_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedRegularData_one
+
+/--
+info: 'CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedConfigValue_restrictSupport_one
+
+/--
+info: 'CoreLean.RetainedVariational.restrictSupport_one_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.restrictSupport_one_mem
+
+/--
+info: 'CoreLean.RetainedVariational.plaq_supportedConfigValue_mem_unitary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.plaq_supportedConfigValue_mem_unitary
+
+/--
+info: 'CoreLean.RetainedVariational.supportedRegularField_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedRegularField_one
+
+/--
+info: 'CoreLean.RetainedVariational.supportAction_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportAction_nonneg
+
+/--
+info: 'CoreLean.RetainedVariational.supportAction_restrictSupport_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportAction_restrictSupport_one
+
+/--
+info: 'CoreLean.RetainedVariational.plaq_eq_one_of_supportAction_nonpos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.plaq_eq_one_of_supportAction_nonpos
+
+/--
+info: 'CoreLean.RetainedVariational.supportedMinimalField_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportedMinimalField_one
+
+/--
+info: 'CoreLean.RetainedVariational.SupportedMinimalField.plaq_eq_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.SupportedMinimalField.plaq_eq_one
+
+/--
+info: 'CoreLean.RetainedGauge.layerConfig_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedGauge.layerConfig_one
+
+/--
+info: 'CoreLean.RetainedVariational.supportAction_summand_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedVariational.supportAction_summand_nonneg
+
+/--
+info: 'CoreLean.RetainedSmallField.isAxialGauge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.isAxialGauge_one
+
+/-! ### `CoreLean.PrincipalMatrixLogarithm` -/
+
+/--
+info: 'CoreLean.Logarithm.principalLog_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Logarithm.principalLog_one
 
 /-! ### `CoreLean.RetainedMinimalSequence` -/
 

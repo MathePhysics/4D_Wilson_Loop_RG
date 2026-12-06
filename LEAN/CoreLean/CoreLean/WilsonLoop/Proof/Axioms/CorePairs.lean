@@ -506,7 +506,7 @@ info: 'CoreLean.WilsonLoop.isPairSpaceRep_trivial' depends on axioms: [propext, 
 #print axioms CoreLean.WilsonLoop.isPairSpaceRep_trivial
 
 /--
-info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.PairOn.trivial_mem_pairSpace

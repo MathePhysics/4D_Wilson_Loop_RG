@@ -77,10 +77,8 @@ theorem retained_support_exterior_constraint_zero [NeZero N] (W : Set Fine) (Ω 
     exact hc.2 (retained_of_scale_pos S Ω hRM (retained_nested_wide_margin Ω hΩ) c (Nat.pos_of_ne_zero h))
   have hData : retainedBackgroundMovedData V₀ BExt c = retainedBackgroundMovedData V₀ B c := by
     simp only [BExt, retainedSupportExteriorData, ite_eq_left hc, retainedBackgroundMovedData]
-  have hLog : Logarithm.principalLog (1 : Mat) = 0 := by
-    rw [Logarithm.principalLog_eq_LogM (by simp : ‖(1 : Mat) - 1‖ < 1), LogM_one]
   unfold principalConstraintField constraintQuotientWithFactor
-  simp [hScale, principalConstraintFactor, hData, hLog]
+  simp [hScale, principalConstraintFactor, hData]
 
 end
 
