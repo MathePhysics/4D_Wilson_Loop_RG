@@ -43,6 +43,8 @@ is what the closedness of the constraint sets of the variational problem needs
   continuous on the closed sets on which every step takes the first branch.
 * `CoreLean.Config.eventually_avgLoopsLtAt`: the strict condition is open along continuous
   families of configurations.
+* `CoreLean.WilsonLoop.blockPair_scaleSite`, `CoreLean.WilsonLoop.blockPair_ofs_single`: the
+  centres of the two blocks of a bond lie in them.
 * `CoreLean.WilsonLoop.blockPair_of_mem_blockPaths`,
   `CoreLean.WilsonLoop.blockPair_of_mem_lpathZ`: the paths and the loops of a bond run in its two
   blocks; `CoreLean.WilsonLoop.length_lpathZ_le`: the loops have at most `6L` bonds.
@@ -338,6 +340,31 @@ theorem isClosed_inter_iInter_of_inter {X : Type*} {ι : Sort*} [TopologicalSpac
   exact hK.inter (isClosed_iInter h)
 
 variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) {L : ℕ} [NeZero (L * n)]
+
+/-- The centre `c₋ = L y` of the first block of a bond lies in the two blocks of the bond, for odd
+`L` and a block lattice with two points per side. -/
+theorem blockPair_scaleSite (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4) (y : Site n) :
+    blockPair L μ y (scaleSite L y) := by
+  obtain ⟨k, rfl⟩ := hL
+  have hk : (2 * k + 1) / 2 = k := by omega
+  have hn2 : 4 * k + 2 ≤ (2 * k + 1) * n := by nlinarith
+  have h := AxialReference.bm_ofs (y := scaleSite (2 * k + 1) y) hn2 (inM_zero k)
+  rw [ofs_zero] at h
+  rw [blockPair, hk]
+  exact Or.inl h
+
+/-- The centre `c₊ = L (y + e_μ)` of the second block of a bond lies in the two blocks of the
+bond, for odd `L` and a block lattice with two points per side. -/
+theorem blockPair_ofs_single (hL : Odd L) (hn : 2 ≤ n) (μ : Fin 4) (y : Site n) :
+    blockPair L μ y (ofs (scaleSite L y) (Pi.single μ (L : ℤ))) := by
+  obtain ⟨k, rfl⟩ := hL
+  have hk : (2 * k + 1) / 2 = k := by omega
+  have hn2 : 4 * k + 2 ≤ (2 * k + 1) * n := by nlinarith
+  have h := AxialReference.bp_ofs (y := scaleSite (2 * k + 1) y) hn2
+    (AxialReference.inP_shift (μ := μ) (inM_zero k))
+  rw [add_zero] at h
+  rw [blockPair, hk]
+  exact Or.inr h
 
 /-- For an odd `L`, the paths of `def:block-paths` of a bond `c` and the bond `[c]` itself run in
 the two blocks `B(c₋) ∪ B(c₊)`. -/

@@ -142,7 +142,10 @@ point `x` of the block of `y`, the quotients `V(Γ_i) V(Γ_0)⁻¹` of the holon
 `Y_i = (1/i) log (V(Γ_i) V(Γ_0)⁻¹)` (upstream's `RelativeAverage.expsG`) in the open ball of radius
 `ϱ_m = 2^{-10}`.  Then `eq:group-mean` has a unique solution in the ball `‖Z‖ ≤ 1/256`
 (`MeanTransports.meanV_unique`), the transport `unitTransport L V y x` is the mean of
-`lem:group-mean`, holomorphic near `V` and covariant. -/
+`lem:group-mean`, holomorphic near `V` and covariant.  It holds at the gauge fields with small
+plaquettes on the blocks (`Config.hasBlockMeanTransports_of_plaqBoundHS`), at the fields near a
+gauge transform of the trivial field (`Config.hasBlockMeanTransports_of_isNearTrivialWith`), and at
+the background of a step (`DomainSeq.stepBackgroundData_hasBlockMeanTransports`). -/
 def _root_.CoreLean.Config.HasBlockMeanTransports [NeZero (L * m)] (ys : Finset (Site m)) :
     Prop :=
   ∀ y ∈ ys, GoodAt V (scaleSite L y) (L / 2)

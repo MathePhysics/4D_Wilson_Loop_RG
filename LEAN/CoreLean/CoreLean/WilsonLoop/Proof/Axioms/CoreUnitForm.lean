@@ -1,8 +1,10 @@
+import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
@@ -27,6 +29,132 @@ step (`Core/StepCoordinateSetting.lean`).  The guards are
 grouped by the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/
+
+/-! ### `Core.BlockMeanTransports` -/
+
+/--
+info: 'CoreLean.RelativeAverage.expsG_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.expsG_apply
+
+/--
+info: 'CoreLean.RelativeAverage.quotG_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.quotG_gauge
+
+/--
+info: 'CoreLean.RelativeAverage.quotG_eq_hol_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.quotG_eq_hol_append
+
+/--
+info: 'CoreLean.RelativeAverage.length_stair_append_rv_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.length_stair_append_rv_le
+
+/--
+info: 'CoreLean.RelativeAverage.norm_expsG_apply_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.norm_expsG_apply_le
+
+/--
+info: 'CoreLean.RelativeAverage.goodAt_of_norm_quotG_sub_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.goodAt_of_norm_quotG_sub_one_lt
+
+/--
+info: 'CoreLean.RelativeAverage.goodAt_congr_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.goodAt_congr_conj
+
+/--
+info: 'CoreLean.RelativeAverage.goodAt_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.goodAt_gauge_iff
+
+/--
+info: 'CoreLean.RelativeAverage.goodAt_of_forall_norm_apply_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.goodAt_of_forall_norm_apply_sub_one_le
+
+/--
+info: 'CoreLean.RelativeAverage.norm_quotG_sub_one_le_of_plaqBoundHS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.norm_quotG_sub_one_le_of_plaqBoundHS
+
+/--
+info: 'CoreLean.RelativeAverage.goodAt_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.goodAt_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_gauge_apply_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_gauge_apply_sub_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_minus
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_plus
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_minus_of_le_unitNearRadius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_minus_of_le_unitNearRadius
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_plus_of_le_unitNearRadius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.goodAt_plus_of_le_unitNearRadius
+
+/--
+info: 'CoreLean.Config.hasBlockMeanTransports_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.hasBlockMeanTransports_of_plaqBoundHS
+
+/--
+info: 'CoreLean.Config.hasBlockMeanTransports_of_isNearTrivialWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.hasBlockMeanTransports_of_isNearTrivialWith
 
 /-! ### `Core.PairConcreteBridge` -/
 
@@ -171,6 +299,42 @@ info: 'CoreLean.WilsonLoop.localGaugeField_twoBlocks' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.localGaugeField_twoBlocks
+
+/-! ### `Core.StepMeanTransports` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.hasBlockMeanTransports_stepBackground_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.hasBlockMeanTransports_stepBackground_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasBlockMeanTransports' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasBlockMeanTransports
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasMeanTransports' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasMeanTransports
 
 /-! ### `Core.StepUnitData` -/
 

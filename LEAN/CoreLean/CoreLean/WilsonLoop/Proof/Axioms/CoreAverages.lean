@@ -266,6 +266,18 @@ info: 'CoreLean.WilsonLoop.length_lpathZ_le' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.length_lpathZ_le
 
+/--
+info: 'CoreLean.WilsonLoop.blockPair_ofs_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_ofs_single
+
+/--
+info: 'CoreLean.WilsonLoop.blockPair_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockPair_scaleSite
+
 /-! ### `Core.BlockAverageNearOne` -/
 
 /--

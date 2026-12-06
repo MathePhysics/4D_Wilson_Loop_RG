@@ -27,7 +27,8 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 ## Main statements
 
 * `CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius`: `12 L³ C_ul a_7 = L⁻³`;
-  `unitNearRadius_lt_unitRadius_div_four`: `r_0²/(32 L³) < r_0/4`.
+  `unitNearRadius_lt_unitRadius_div_four`: `r_0²/(32 L³) < r_0/4`;
+  `natCast_mul_unitNearRadius_le`: `L r_0²/(32 L³) ≤ 2^{-14}`.
 * `CoreLean.WilsonLoop.blockNorm_realPart_le`, `blockNorm_imaginaryPart_le`: the real and
   imaginary parts of a form have smaller `‖·‖_c`; `convex_setOf_blockNorm_add_smul_lt`,
   `isOpen_setOf_blockNorm_add_smul_lt`: the complex parameters `s` with `‖X + sY‖_c < a` form an
@@ -397,6 +398,21 @@ theorem natCast_mul_unitRadius_le (hL : 0 < L) : (L : ℝ) * unitRadius r L ≤ 
   calc (L : ℝ) * unitRadius r L ≤ L * (256 * L : ℝ)⁻¹ :=
         mul_le_mul_of_nonneg_left (min_le_left _ _) hL'.le
     _ = 1 / 256 := by field_simp
+
+/-- `L r_0²/(32 L³) ≤ 2^{-14}`, for `r_G > 0`: the radius of the hypothesis of
+`lem:unit-average-bond` is within the radius `IsNearTrivialWith.goodAt_of_mem` asks of a field
+near a gauge transform of the trivial field for the transports of its blocks to be means. -/
+theorem natCast_mul_unitNearRadius_le (hr : 0 < r) (hL : 0 < L) :
+    (L : ℝ) * unitNearRadius r L ≤ 1 / 16384 := by
+  have hL' : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+  have h0 := (unitRadius_pos hr hL).le
+  have h1 := natCast_mul_unitRadius_le (r := r) hL
+  have h2 := unitRadius_le_one (r := r) hL
+  have hL3 : (L : ℝ) ≤ L ^ 3 := le_self_pow₀ hL' (by norm_num)
+  unfold unitNearRadius
+  rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+  nlinarith [mul_le_mul h1 h2 h0 (by positivity), mul_le_mul_of_nonneg_left hL3 (sq_nonneg
+    (unitRadius r L))]
 
 /-- `r_0²/(32 L³) ≤ r_0/32`. -/
 theorem unitNearRadius_le_unitRadius_div_32 (hr : 0 < r) (hL : 0 < L) :

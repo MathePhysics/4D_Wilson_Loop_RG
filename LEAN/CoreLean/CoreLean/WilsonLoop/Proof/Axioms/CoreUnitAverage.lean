@@ -395,6 +395,12 @@ info: 'CoreLean.WilsonLoop.avgLoopsLtAt_moveC_of_lt' depends on axioms: [propext
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.avgLoopsLtAt_moveC_of_lt
 
+/--
+info: 'CoreLean.RelativeAverage.AdF_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdF_zero
+
 /-! ### `Core.UnitAverageNearTrivial` -/
 
 /--
@@ -652,6 +658,12 @@ info: 'CoreLean.WilsonLoop.two_mul_unitNearRadius_le' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.two_mul_unitNearRadius_le
+
+/--
+info: 'CoreLean.WilsonLoop.natCast_mul_unitNearRadius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.natCast_mul_unitNearRadius_le
 
 /-! ### `Core.UnitAverageEstimates` -/
 

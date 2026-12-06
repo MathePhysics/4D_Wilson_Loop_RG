@@ -53,6 +53,13 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open AverageHolo BlockPaths LatticePaths WilsonLoop
 
+/-- `Ad_u 0 = 0`. -/
+@[simp]
+theorem RelativeAverage.AdF_zero {n : ℕ} (u : Site n → GLN) :
+    RelativeAverage.AdF u (0 : Fin 4 → Site n → Mat) = 0 := by
+  funext μ z
+  simp [RelativeAverage.AdF, Ad]
+
 namespace WilsonLoop
 
 variable {m : ℕ} {L : ℕ} [NeZero (L * m)] {G : GaugeGroup N}
