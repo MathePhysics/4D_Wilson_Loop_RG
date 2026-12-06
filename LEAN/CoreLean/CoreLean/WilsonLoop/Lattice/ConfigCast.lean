@@ -1,4 +1,4 @@
-import CoreLean.Lattice
+import CoreLean.Differences
 
 /-!
 # Configurations along an equality of sizes
@@ -17,6 +17,8 @@ is the counterpart for gauge fields.
   with `n' = n` sites per side.
 * `CoreLean.Config.cast`: a configuration of the lattice with `n` sites per side as a
   configuration of the lattice with `n' = n` sites per side.
+* `CoreLean.Form1.cast`, `CoreLean.Form1.castₗ`: the same for `1`-forms, and the complex linear
+  equivalence it defines.
 
 ## Main statements
 
@@ -33,9 +35,18 @@ is the counterpart for gauge fields.
 * `CoreLean.Site.sum_cast`, `CoreLean.Site.forall_cast`, `CoreLean.Site.image_cast`,
   `CoreLean.Site.range_cast`: sums, statements, images and the range over the sites along an
   equality of sizes.
+* `CoreLean.Form1.cast_apply_cast`, `CoreLean.Form1.cast_cast`, `CoreLean.Form1.cast_adF1`: the
+  transport of `1`-forms at the transported site, its composition, and its commutation with the
+  conjugation by a gauge transformation.
 * `CoreLean.Config.cast_gauge`, `CoreLean.plaq_cast`, `CoreLean.actionTerm_cast`,
   `CoreLean.action_cast`: the transport commutes with the gauge transformations and preserves
   the plaquettes, the terms of the action and the action.
+
+## Implementation notes
+
+The file imports upstream's `CoreLean.Differences` (which imports `CoreLean.Lattice`) rather than
+`CoreLean.Lattice` alone, for the `1`-forms `Form1` and their conjugation `AdF1` by a gauge
+transformation, which `Form1.cast` and `Form1.cast_adF1` use.
 -/
 
 namespace CoreLean
@@ -217,6 +228,64 @@ theorem cast_gauge (h : n = n') (U : Config N n) (u : Site n → (Matrix (Fin N)
   rfl
 
 end Config
+
+/-! ### `1`-forms along an equality of sizes -/
+
+namespace Form1
+
+variable {n n' : ℕ}
+
+/-- **A `1`-form of the lattice with `n` sites per side as a `1`-form of the lattice with
+`n' = n` sites per side.** -/
+def cast (h : n = n') (A : Form1 N n) : Form1 N n' :=
+  h ▸ A
+
+/-- The transport along `rfl` is the identity. -/
+@[simp]
+theorem cast_rfl (A : Form1 N n) : Form1.cast rfl A = A :=
+  rfl
+
+/-- The transports along two equalities of sizes compose. -/
+@[simp]
+theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (A : Form1 N n) :
+    Form1.cast h' (Form1.cast h A) = Form1.cast (h.trans h') A := by
+  subst h h'
+  rfl
+
+/-- The value of a transported `1`-form at a site is its value at the transported site. -/
+theorem cast_apply [NeZero n] (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Site n') :
+    Form1.cast h A μ x = A μ fun σ ↦ ((x σ).val : ZMod n) := by
+  subst h
+  simp only [cast_rfl, ZMod.natCast_zmod_val]
+
+/-- The transported `1`-form at the transported site is the `1`-form at the site. -/
+@[simp]
+theorem cast_apply_cast (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Site n) :
+    Form1.cast h A μ (x.cast h) = A μ x := by
+  subst h
+  rfl
+
+/-- The transport of `1`-forms along an equality of sizes, as a complex linear equivalence. -/
+def castₗ (h : n = n') : Form1 N n ≃ₗ[ℂ] Form1 N n' where
+  toFun := Form1.cast h
+  invFun := Form1.cast h.symm
+  map_add' A B := by subst h; rfl
+  map_smul' c A := by subst h; rfl
+  left_inv A := by subst h; rfl
+  right_inv A := by subst h; rfl
+
+@[simp]
+theorem castₗ_apply (h : n = n') (A : Form1 N n) : castₗ h A = Form1.cast h A :=
+  rfl
+
+/-- The transport of a conjugated `1`-form is the conjugation of the transport by the transported
+gauge transformation. -/
+theorem cast_adF1 (h : n = n') (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N n) :
+    Form1.cast h (AdF1 u A) = AdF1 (fun x ↦ u (x.cast h.symm)) (Form1.cast h A) := by
+  subst h
+  rfl
+
+end Form1
 
 /-! ### Plaquettes along an equality of sizes -/
 

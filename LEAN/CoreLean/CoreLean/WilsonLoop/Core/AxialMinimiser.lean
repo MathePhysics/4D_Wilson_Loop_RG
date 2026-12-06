@@ -29,6 +29,9 @@ function of the data.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_univ`, `containsΩOneBonds_univ`: the torus
+  satisfies the conditions of a support, so that the results on the minimiser on a support apply
+  to the minimiser of the torus.
 * `CoreLean.WilsonLoop.exists_isMinimal_isAxialGaugeOn`: for regular data there is a minimal field
   in the axial gauge, in `𝔘_W(B₃ ε₁)`.
 * `CoreLean.WilsonLoop.isMinimal_axialMinimiser`,
@@ -98,6 +101,15 @@ def ContainsΩOneBonds : Prop :=
   ∀ b : Fin 4 × Site S.size, b.2 ∈ D.Ω 1 ∨ b.2 + unit _ b.1 ∈ D.Ω 1 → b ∈ bondsIn W
 
 variable {D W}
+
+/-- The torus is a support which contains the bonds with an end in `Ω₁`. -/
+theorem containsΩOneBonds_univ : D.ContainsΩOneBonds Finset.univ := fun b _ ↦ by
+  rw [bondsIn_univ]
+  exact Finset.mem_univ b
+
+/-- The torus is a support which contains the blocks of the layers. -/
+theorem containsLayerBlocks_univ : D.ContainsLayerBlocks Finset.univ :=
+  fun _ _ _ _ _ _ ↦ Finset.subset_univ _
 
 /-- A transformation of `𝒢_𝐁` is `1` off `Ω₁`: every point of `Ω₀ \ Ω₁` is a point of the layer
 `Γ₀` of the determining set. -/

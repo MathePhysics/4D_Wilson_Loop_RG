@@ -198,6 +198,18 @@ theorem innerBondsIn_subset_bondsIn (D : Finset (Site n)) : innerBondsIn D ⊆ b
   obtain ⟨hx, -, hxμ, -⟩ := plaqCorners_subset_iff.1 h1
   exact mem_bondsIn.2 ⟨hx, hxμ⟩
 
+open scoped Classical in
+/-- **The bonds of `T^{(j)}` with both ends in `Λ` are the bonds of the points of `T^{(j)}` in
+`Λ`.** -/
+theorem Scales.bondsWithin_eq_bondsIn (S : Scales) (j : ℕ) (hj : j ≤ S.k)
+    (Λ : Finset (Site S.size)) :
+    S.bondsWithin j hj Λ =
+      bondsIn (n := S.cellNum j) {y | (S.cells j hj).centre y ∈ Λ} := by
+  ext b
+  rw [Scales.mem_bondsWithin, mem_bondsIn, mem_filter, mem_filter]
+  simp only [mem_univ, true_and]
+  exact Iff.rfl
+
 end Bonds
 
 /-! ### Fields on a set of sites -/

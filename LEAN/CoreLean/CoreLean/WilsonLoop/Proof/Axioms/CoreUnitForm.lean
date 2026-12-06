@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
+import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
@@ -12,9 +14,10 @@ The guards of the form of the unit lattice of the Core (`Continuum Limit Drafts/
 (`Core/PairConcreteBridge.lean`); the cone conditions on the transports read by the operators of a
 sequence (`Core/SequenceMeanTransports.lean`) and their identification with upstream's
 (`Core/SFCovBridge.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
-(`Core/UnitGaugeFixing.lean`); and the form `Δ^{(n)}` (`Core/UnitForm.lean`).  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+(`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); and the truncation of a
+sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
+`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`).  The guards are grouped by the module which
+declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.PairConcreteBridge` -/
@@ -72,6 +75,88 @@ info: 'CoreLean.WilsonLoop.meanTransportsConeSite_zero' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.meanTransportsConeSite_zero
+
+/-! ### `Core.SequenceTruncate` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_eq_self_of_Ω_succ_eq_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_eq_self_of_Ω_succ_eq_empty
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_k
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate
+
+/-! ### `Core.StepUnitData` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.oldSeqDom_eq_toSeqDom_truncate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.oldSeqDom_eq_toSeqDom_truncate
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.nn_oldSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.nn_oldSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.coarse_stepCoordinateSets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.coarse_stepCoordinateSets
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground
 
 /-! ### `Core.UnitForm` -/
 

@@ -781,6 +781,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem' depends 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn
+
 /-! ### `Core.Scales` -/
 
 /--

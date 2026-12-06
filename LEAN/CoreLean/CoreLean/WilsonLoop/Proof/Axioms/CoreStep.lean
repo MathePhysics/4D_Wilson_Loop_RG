@@ -128,6 +128,42 @@ info: 'CoreLean.WilsonLoop.Scales.preimage_fineBond_starBonds_succ' depends on a
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.preimage_fineBond_starBonds_succ
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitBond_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitBond_apply
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitBond_centralBondAt' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitBond_centralBondAt
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_unitStarBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_unitStarBonds
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_unitStarBondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_unitStarBondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitStarBondsIn_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitStarBondsIn_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.unitGauge_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.unitGauge_apply
+
 /-! ### `Core.UnitAverage` -/
 
 /--

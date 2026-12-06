@@ -194,6 +194,24 @@ info: 'CoreLean.WilsonLoop.minimalSeq_Ω_of_le' depends on axioms: [propext, Cla
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.minimalSeq_Ω_of_le
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_bondsWithin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_bondsWithin
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondsWithin_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondsWithin_mono
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.bondsWithin_subset_bondsMeeting' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.bondsWithin_subset_bondsMeeting
+
 /-! ### `Core.MinimalSequenceDepth` -/
 
 /--

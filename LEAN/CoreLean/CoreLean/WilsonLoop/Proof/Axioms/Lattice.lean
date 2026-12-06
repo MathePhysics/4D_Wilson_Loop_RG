@@ -208,6 +208,42 @@ info: 'CoreLean.Site.cast_natCast' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms CoreLean.Site.cast_natCast
 
+/--
+info: 'CoreLean.Form1.cast_rfl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_rfl
+
+/--
+info: 'CoreLean.Form1.cast_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_cast
+
+/--
+info: 'CoreLean.Form1.cast_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_apply
+
+/--
+info: 'CoreLean.Form1.cast_apply_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_apply_cast
+
+/--
+info: 'CoreLean.Form1.castₗ_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.castₗ_apply
+
+/--
+info: 'CoreLean.Form1.cast_adF1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_adF1
+
 /-! ### `Lattice.ConfigCastSupport` -/
 
 /--

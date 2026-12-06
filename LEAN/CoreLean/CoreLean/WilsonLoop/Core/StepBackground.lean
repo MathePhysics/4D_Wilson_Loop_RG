@@ -20,8 +20,9 @@ the unit lattice are the central bonds `Scales.centralBondAt n hn c`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.evaluationField`: `V^{(n)} = M^n(U_{n+1})`, with `U_{n+1}` the axial
-  minimiser on `W` (`axialMinimiser`), continued off `W` by the datum `V₀`.
+* `CoreLean.WilsonLoop.stepBackgroundField`: `U_{n+1}`, the axial minimiser on `W`
+  (`axialMinimiser`), continued off `W` by the datum `V₀`.
+* `CoreLean.WilsonLoop.evaluationField`: `V^{(n)} = M^n(U_{n+1})`.
 * `CoreLean.WilsonLoop.evaluationConfig`: `V^{(n)}` as a configuration of the unit lattice of
   `T^{(n+1)}`, the lattice with `L · cellNum (n + 1)` sites per side.
 
@@ -63,12 +64,18 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput) (𝔱 : TransportRule G S) (a₀v a₁v : ℝ)
 
+/-- **The configuration `U_{n+1}` about which a step expands** (Core, `def:step-setting`(iii)):
+the minimal configuration for the data `V` in the axial gauge, the minimiser on `W` continued
+off `W` by the datum `V₀`; for `W = 𝕋` the minimiser of the torus. -/
+def stepBackgroundField (V : Data G S) : GField G S.size :=
+  (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend V.background
+
 /-- **The field `V^{(n)} = M^n(U_{n+1})` about which a step of the order `n` expands** (Core,
 `def:step-setting`(iii), `eq:evaluation-field`): the average of the order `n` of the minimal
-configuration `U_{n+1}` for the data `V` in the axial gauge (the minimiser on `W` continued off
-`W` by the datum `V₀`), a gauge field of `T^{(n)}`. -/
+configuration `U_{n+1}` for the data `V` in the axial gauge (`stepBackgroundField`), a gauge
+field of `T^{(n)}`. -/
 def evaluationField (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) : GField G (S.cellNum n) :=
-  fieldAverage S hr n (by omega) ((axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend V.background)
+  fieldAverage S hr n (by omega) (stepBackgroundField hr D W hG 𝔱 a₀v a₁v V)
 
 /-- **The field `V^{(n)}` on the unit lattice of `T^{(n+1)}`**: the configuration of the lattice
 with `L · cellNum (n + 1) = cellNum n` sites per side at which the unit averages of the step are

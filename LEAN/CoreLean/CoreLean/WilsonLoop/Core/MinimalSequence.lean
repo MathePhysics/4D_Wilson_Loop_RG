@@ -299,6 +299,31 @@ theorem bondsMeeting_mono {j : ℕ} {hj : j ≤ S.k} {Ω Ω' : Finset (Site S.si
 theorem bondsMeeting_univ {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj univ = univ := by
   ext; simp [bondsMeeting]
 
+variable (S) in
+/-- The positive bonds `(μ, y)` of `T^{(j)}` with both ends in a set `Λ` of fine sites, the points
+of `T^{(j)}` being the centres of their cells: the bonds of `Λ^{(j)}_b` (Core,
+`def:unit-form`(iii)).  It is `bondsIn` of the points of `T^{(j)}` in `Λ`
+(`Scales.bondsWithin_eq_bondsIn`). -/
+def bondsWithin (j : ℕ) (hj : j ≤ S.k) (Λ : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.cellNum j)) :=
+  univ.filter fun b ↦
+    (S.cells j hj).centre b.2 ∈ Λ ∧ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Λ
+
+theorem mem_bondsWithin {j : ℕ} {hj : j ≤ S.k} {Λ : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum j)} :
+    b ∈ S.bondsWithin j hj Λ ↔
+      (S.cells j hj).centre b.2 ∈ Λ ∧ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ Λ := by
+  simp [bondsWithin]
+
+theorem bondsWithin_mono {j : ℕ} {hj : j ≤ S.k} {Λ Λ' : Finset (Site S.size)} (h : Λ ⊆ Λ') :
+    S.bondsWithin j hj Λ ⊆ S.bondsWithin j hj Λ' := fun _ hb ↦
+  mem_bondsWithin.2 ((mem_bondsWithin.1 hb).imp (@h _) (@h _))
+
+/-- A bond with both ends in `Λ` has an end in `Λ`. -/
+theorem bondsWithin_subset_bondsMeeting {j : ℕ} {hj : j ≤ S.k} (Λ : Finset (Site S.size)) :
+    S.bondsWithin j hj Λ ⊆ S.bondsMeeting j hj Λ := fun _ hb ↦
+  mem_bondsMeeting.2 (Or.inl (mem_bondsWithin.1 hb).1)
+
 @[simp]
 theorem bondsMeeting_empty {j : ℕ} {hj : j ≤ S.k} : S.bondsMeeting j hj ∅ = ∅ := by
   ext; simp [bondsMeeting]

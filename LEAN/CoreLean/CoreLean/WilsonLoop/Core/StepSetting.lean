@@ -29,6 +29,9 @@ of `T^{(n+1)}`, along `cellNum n = L * cellNum (n + 1)`.
 * `CoreLean.WilsonLoop.Scales.centralBondAt n hn c`: the central bond `b_0(c)` of a bond of
   `T^{(n+1)}`, a bond of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.stepStarBonds n hn 𝒪`: the bonds `𝖻^*(𝒪)` of `T^{(n)}`.
+* `CoreLean.WilsonLoop.Scales.unitBond`, `Scales.unitStarBonds`, `Scales.unitStarBondsIn`,
+  `Scales.unitGauge`: the bonds of `T^{(n)}`, of `𝖻^*(𝒪)` and of `𝖻^*(Λ)` as bonds of the unit
+  lattice of `T^{(n+1)}`, and the values of a gauge transformation at the sites of `T^{(n)}`.
 * `CoreLean.WilsonLoop.Scales.fineBond`, `Scales.centralBond`, `Scales.starBonds`: the same objects
   given by their *records* `(μ, x)`, the direction and the fine site of the first end, as the
   fields of the scale `n + 1` (`ScaleForms`) are recorded.
@@ -273,6 +276,74 @@ theorem starBonds_succ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)
 theorem preimage_fineBond_starBonds_succ (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
     S.fineBond n (by omega) ⁻¹' S.starBonds (n + 1) hn Ω = ↑(S.stepStarBonds n hn Ω) := by
   rw [starBonds_succ, Set.preimage_image_eq _ (S.fineBond_injective n _)]
+
+/-! ### The bonds of a step on the unit lattice -/
+
+variable (S) in
+/-- **A bond of `T^{(n)}` as a bond of the unit lattice of `T^{(n+1)}`**, along
+`cellNum n = L · cellNum (n + 1)`: an equivalence. -/
+def unitBond (n : ℕ) (hn : n + 1 ≤ S.k) :
+    (Fin 4 × Site (S.cellNum n)) ≃ (Fin 4 × Site (S.L * S.cellNum (n + 1))) where
+  toFun b := (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm)
+  invFun b := (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)))
+  left_inv b := Prod.ext rfl (Site.cast_cast_symm _ _)
+  right_inv b := Prod.ext rfl (Site.cast_symm_cast _ _)
+
+@[simp]
+theorem unitBond_apply {n : ℕ} {hn : n + 1 ≤ S.k} (b : Fin 4 × Site (S.cellNum n)) :
+    S.unitBond n hn b = (b.1, b.2.cast (S.L_mul_cellNum_succ (by omega)).symm) :=
+  rfl
+
+/-- **The central bond of the unit lattice is the central bond `b_0(c)` of `T^{(n)}`.** -/
+@[simp]
+theorem unitBond_centralBondAt {n : ℕ} {hn : n + 1 ≤ S.k} (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    S.unitBond n hn (S.centralBondAt n hn c) = unitCentralBond S.L c :=
+  Prod.ext rfl (Site.cast_symm_cast _ _)
+
+variable (S) in
+/-- **The bonds `𝖻^*(𝒪)` of a step** (Core, `def:step-setting`(ii)), with `𝒪 = Ω`, as bonds of
+the unit lattice of `T^{(n+1)}`. -/
+def unitStarBonds (n : ℕ) (hn : n + 1 ≤ S.k) (Ω : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.L * S.cellNum (n + 1))) :=
+  (S.stepStarBonds n hn Ω).map (S.unitBond n hn).toEmbedding
+
+variable (S) in
+/-- **The bonds `𝖻^*(Λ) = 𝖻^*(𝒪) ∩ Λ^{(n)}_b`** (Core, `def:unit-form`(iii)), with `𝒪 = Ω`, as
+bonds of the unit lattice of `T^{(n+1)}`. -/
+def unitStarBondsIn (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (Site S.size)) :
+    Finset (Fin 4 × Site (S.L * S.cellNum (n + 1))) :=
+  (S.stepStarBonds n hn Ω ∩ S.bondsWithin n (by omega) Λ).map (S.unitBond n hn).toEmbedding
+
+theorem mem_unitStarBonds {n : ℕ} {hn : n + 1 ≤ S.k} {Ω : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum n)} :
+    S.unitBond n hn b ∈ S.unitStarBonds n hn Ω ↔ b ∈ S.stepStarBonds n hn Ω := by
+  simp only [unitStarBonds, mem_map_equiv, Equiv.symm_apply_apply]
+
+theorem mem_unitStarBondsIn {n : ℕ} {hn : n + 1 ≤ S.k} {Ω Λ : Finset (Site S.size)}
+    {b : Fin 4 × Site (S.cellNum n)} :
+    S.unitBond n hn b ∈ S.unitStarBondsIn n hn Ω Λ ↔
+      b ∈ S.stepStarBonds n hn Ω ∧ b ∈ S.bondsWithin n (by omega) Λ := by
+  simp only [unitStarBondsIn, mem_map_equiv, Equiv.symm_apply_apply, mem_inter]
+
+theorem unitStarBondsIn_subset (n : ℕ) (hn : n + 1 ≤ S.k) (Ω Λ : Finset (Site S.size)) :
+    S.unitStarBondsIn n hn Ω Λ ⊆ S.unitStarBonds n hn Ω :=
+  map_subset_map.2 inter_subset_left
+
+variable (S) in
+/-- **The values of a gauge transformation of `T^{(0)}` at the sites of `T^{(n)}`**, as a function
+on the unit lattice of `T^{(n+1)}`: the value at the fine point (the centre of the cell) of a
+site. -/
+def unitGauge {α : Type*} (n : ℕ) (hn : n + 1 ≤ S.k) (u : Site S.size → α) :
+    Site (S.L * S.cellNum (n + 1)) → α :=
+  fun x ↦ u ((S.cells n (by omega)).centre (x.cast (S.L_mul_cellNum_succ (by omega))))
+
+@[simp]
+theorem unitGauge_apply {α : Type*} {n : ℕ} {hn : n + 1 ≤ S.k} (u : Site S.size → α)
+    (x : Site (S.cellNum n)) :
+    S.unitGauge n hn u (x.cast (S.L_mul_cellNum_succ (by omega)).symm) =
+      u ((S.cells n (by omega)).centre x) :=
+  congrArg (fun z : Site (S.cellNum n) ↦ u ((S.cells n (by omega)).centre z))
+    (Site.cast_symm_cast _ x)
 
 end Scales
 

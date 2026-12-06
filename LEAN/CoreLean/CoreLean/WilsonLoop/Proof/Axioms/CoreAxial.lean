@@ -363,6 +363,18 @@ info: 'CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eq_axialMinimiser_of_isCritical
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.containsΩOneBonds_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.containsΩOneBonds_univ
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_univ
+
 /-! ### `Core.AxialMinimiserCovariance` -/
 
 /--
