@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 
@@ -230,6 +231,32 @@ info: 'LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate' depends on axiom
 -/
 #guard_msgs in
 #print axioms LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate
+
+/-! ### `ForMathlib.LinearAlgebra.Complex.Module` -/
+
+/--
+info: 'IsSelfAdjoint.coe_realPart_add_I_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsSelfAdjoint.coe_realPart_add_I_smul
+
+/--
+info: 'IsSelfAdjoint.coe_imaginaryPart_add_I_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsSelfAdjoint.coe_imaginaryPart_add_I_smul
+
+/--
+info: 'Pi.realPart_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Pi.realPart_apply
+
+/--
+info: 'Pi.imaginaryPart_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Pi.imaginaryPart_apply
 
 /-! ### `ForMathlib.LinearAlgebra.FiniteDimensional.Basic` -/
 

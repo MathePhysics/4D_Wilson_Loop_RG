@@ -34,11 +34,9 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitForm
 The statements which remain to be proved are `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`
 and the two statements of Lie theory behind the representation constant `c_π`,
 `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`; the parts of the Core's `lem:unit-average-bond`,
-stated with a `sorry` in `Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean`;
-and, off the path of the roots of the minimiser branch,
-`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of criticality of
-`lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
+`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`; and, off the path of the roots of the minimiser
+branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
+criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
 the boundary field of a step (Core, `lem:boundary-covariance`(i),

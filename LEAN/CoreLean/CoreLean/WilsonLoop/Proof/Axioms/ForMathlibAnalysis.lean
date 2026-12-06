@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
@@ -69,6 +70,24 @@ info: 'AnalyticOnNhd.mapsTo_of_frequently_mem' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms AnalyticOnNhd.mapsTo_of_frequently_mem
+
+/--
+info: 'RCLike.tendsto_ofReal_nhdsNE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms RCLike.tendsto_ofReal_nhdsNE
+
+/--
+info: 'AnalyticOnNhd.mapsTo_of_frequently_ofReal_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.mapsTo_of_frequently_ofReal_mem
+
+/--
+info: 'AnalyticOnNhd.mapsTo_of_eventually_ofReal_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.mapsTo_of_eventually_ofReal_mem
 
 /-! ### `ForMathlib.Analysis.Analytic.Uniqueness` -/
 
@@ -179,6 +198,14 @@ info: 'Complex.differentiableOn_tsum_of_summable_norm'' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms Complex.differentiableOn_tsum_of_summable_norm'
+
+/-! ### `ForMathlib.Analysis.Convex.Basic` -/
+
+/--
+info: 'Convex.setOf_add_smul_mem' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Convex.setOf_add_smul_mem
 
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 

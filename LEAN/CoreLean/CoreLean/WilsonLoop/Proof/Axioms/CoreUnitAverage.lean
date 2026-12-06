@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
+import CoreLean.WilsonLoop.Core.UnitAverageLieC
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
@@ -22,8 +23,8 @@ trivial field (`Core/UnitAverageTrivial.lean`), the covariance and locality of `
 (`Core/UnitAverageCovariance.lean`), the form of `q_c` near the trivial field
 (`Core/UnitAverageLinearPart.lean`), the closed real subspaces which `Q̃`, `C̃` and `q_c` preserve
 with `F` (`Core/UnitAverageSubspace.lean`), the reality of `F`, `Q̃`, `C̃` and `q_c`
-(`Core/UnitAverageReal.lean`), and the parts (i), (ii), (iv) of `lem:unit-average-bond` on `q_c`
-and `C̃`, those on `𝔤^c` stated with a `sorry`, whose guards record `sorryAx`
+(`Core/UnitAverageReal.lean`), their statements on `𝔤^c` (`Core/UnitAverageLieC.lean`), and the
+parts (i), (ii), (iv) of `lem:unit-average-bond` on `q_c` and `C̃`
 (`Core/UnitAverageEstimates.lean`).  The fixed point `D̃` is guarded in
 `CoreUnitFixedPoint.lean`.  The guards are grouped by the module which declares the result; each
 fails the build if the list of axioms of the declaration changes.
@@ -88,6 +89,12 @@ info: 'CoreLean.WilsonLoop.analyticAt_unitC_apply_comp' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.analyticAt_unitC_apply_comp
+
+/--
+info: 'CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply
 
 /-! ### `Core.UnitAverageBridge` -/
 
@@ -252,6 +259,48 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.apply_eq_gauge_moveC_one' depends o
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.apply_eq_gauge_moveC_one
+
+/-! ### `Core.UnitAverageLieC` -/
+
+/--
+info: 'CoreLean.Form1.ValuedIn.realPart_add_smul_imaginaryPart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.realPart_add_smul_imaginaryPart
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_mem_lieC' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lieC' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_mem_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitC_apply_mem_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitC_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lieC
 
 /-! ### `Core.UnitAverageLinearPart` -/
 
@@ -581,6 +630,30 @@ info: 'CoreLean.WilsonLoop.unitNearRadius_lt_unitRadius_div_four' depends on axi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitNearRadius_lt_unitRadius_div_four
 
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_realPart_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_realPart_le
+
+/--
+info: 'CoreLean.WilsonLoop.blockNorm_imaginaryPart_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockNorm_imaginaryPart_le
+
+/--
+info: 'CoreLean.WilsonLoop.convex_setOf_blockNorm_add_smul_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.convex_setOf_blockNorm_add_smul_lt
+
+/--
+info: 'CoreLean.WilsonLoop.isOpen_setOf_blockNorm_add_smul_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isOpen_setOf_blockNorm_add_smul_lt
+
 /-! ### `Core.UnitAverageEstimates` -/
 
 /--
@@ -620,18 +693,6 @@ info: 'CoreLean.WilsonLoop.unitC_apply_mem_lie' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.unitC_apply_mem_lie
 
 /--
-info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitQc_mapsTo_lieC
-
-/--
-info: 'CoreLean.WilsonLoop.unitC_apply_mem_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitC_apply_mem_lieC
-
-/--
 info: 'CoreLean.WilsonLoop.exists_inverse_unitQc' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -642,12 +703,6 @@ info: 'CoreLean.WilsonLoop.norm_single_inverse_unitQc_le' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.norm_single_inverse_unitQc_le
-
-/--
-info: 'CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC
 
 /--
 info: 'CoreLean.WilsonLoop.norm_unitAvgLog_apply_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -742,6 +797,24 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall' dep
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall
+
+/--
+info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitQc_mapsTo_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_apply_mem_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_unitQc_eq_of_lieC
 
 /-! ### `Core.UnitAverageReal` -/
 

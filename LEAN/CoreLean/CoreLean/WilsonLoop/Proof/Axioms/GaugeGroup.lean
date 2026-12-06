@@ -276,6 +276,30 @@ info: 'CoreLean.GaugeGroup.expU_I_smul_mem' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.expU_I_smul_mem
 
+/--
+info: 'CoreLean.GaugeGroup.realPart_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.realPart_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.imaginaryPart_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.imaginaryPart_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lieC_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lieC_iff
+
+/--
+info: 'CoreLean.GaugeGroup.realPart_add_smul_imaginaryPart_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.realPart_add_smul_imaginaryPart_mem_lie
+
 /-! ### `GaugeGroup.Logarithm` -/
 
 /--

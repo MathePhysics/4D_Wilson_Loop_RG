@@ -21,8 +21,9 @@ is analytic there (upstream's `RelativeAverage.avgM_analyticAt`).
 * `CoreLean.Config.analyticAt_blockAverage_apply`: the block average is analytic where the loops
   lie strictly inside the ball, along analytic families of configurations (the holomorphy part
   of `lem:average-domain`(ii)).
-* `CoreLean.Config.analyticAt_gauge_apply`, `CoreLean.AverageHolo.analyticAt_moveC_apply`: gauge
-  transforms and `e^{iB}U` of analytic families are analytic.
+* `CoreLean.Config.analyticAt_gauge_apply`, `CoreLean.AverageHolo.analyticAt_moveC_apply`,
+  `CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply`: gauge transforms and `e^{iB}U` of
+  analytic families are analytic.
 * `CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp`,
   `analyticOnNhd_unitAvgLog_apply_of_forall`, `differentiableOn_unitAvgLog_apply_of_forall`:
   `F(B)(c)` is analytic, jointly in the configuration and in `B`, where the loops lie strictly
@@ -104,6 +105,17 @@ theorem AverageHolo.analyticAt_moveC_apply {n : ℕ} [NeZero n] {E : Type*} [Nor
       |>.comp hB
   exact ((NormedSpace.exp_analytic _).comp_of_eq (hBσw.fun_const_smul (c := Complex.I)) rfl).mul
     (hU σ w)
+
+/-- The values on the positive bonds of the gauge transform `(e^{iA(p)})^g` of the field
+`e^{iA(p)}` by a fixed `g` are analytic in `p` where the form `A(p)` is: such are the configurations
+of the hypothesis of `lem:unit-average-bond` (`isNearTrivialWith_gauge_moveC_one`) along an
+analytic family of forms. -/
+theorem AverageHolo.analyticAt_gauge_moveC_one_apply {n : ℕ} [NeZero n] {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] {A : E → Form1 N n} {p₀ : E} (hA : AnalyticAt ℂ A p₀)
+    (g : Site n → GLN) (σ : Fin 4) (w : Site n) :
+    AnalyticAt ℂ (fun p ↦ (((moveC (1 : Config N n) (A p)).gauge g σ w : GLN) : Mat)) p₀ :=
+  Config.analyticAt_gauge_apply
+    (fun σ w ↦ analyticAt_moveC_apply (fun _ _ ↦ analyticAt_const) hA σ w) g σ w
 
 /-! ### The left side of `eq:unit-average` -/
 

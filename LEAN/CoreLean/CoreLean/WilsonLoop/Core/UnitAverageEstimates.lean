@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.UnitAverageReal
+import CoreLean.WilsonLoop.Core.UnitAverageLieC
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.UnitAverageQ
@@ -21,12 +21,13 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
 
 * `lem:unit-average-bond`(iv): `unitQc_mapsTo_lie`, `unitC_apply_mem_lie`, from
   `Core/UnitAverageReal.lean`.
-* `lem:unit-average-bond`, sorried: on `𝔤^c`, `unitQc_mapsTo_lieC`, `unitC_apply_mem_lieC`.
+* `lem:unit-average-bond` on `𝔤^c`: `unitQc_mapsTo_lieC`, `unitC_apply_mem_lieC`, from
+  `Core/UnitAverageLieC.lean`.
 * Proved from the bound `1/4` of the matrix under the logarithm
   (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), the form of `q_c`
   near the trivial field (`IsNearTrivialWith.exists_unitQc_eq_of_lt`,
-  `Core/UnitAverageLinearPart.lean`), these leaves and upstream's lemmas: (i) `exists_unitQc_eq`
-  (with `UnitAverageQ.E_small`), `norm_unitAvgLog_apply_le_half`,
+  `Core/UnitAverageLinearPart.lean`), the statements above and upstream's lemmas: (i)
+  `exists_unitQc_eq` (with `UnitAverageQ.E_small`), `norm_unitAvgLog_apply_le_half`,
   `norm_unitAvgLog_apply_le_one` (`RegularAverages.norm_LogM_le`),
   `differentiableOn_unitAvgLog_apply`, `differentiableOn_unitAvgLog_apply_gauge` (upstream's
   holomorphy of `avgM`, through `Core/UnitAverageBridge.lean`), `norm_unitQ_apply_le`
@@ -52,8 +53,8 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.  The bound of `C̃^{(2)}`, an iterated derivative, needs the analyticity,
   which `Core/BlockAverageAnalytic.lean` proves from upstream's analyticity of `avgM`.
-* **What rests on a leaf.**  All of (i) and (ii), and the statements on `𝔤` of (iv), rest on no
-  leaf; the statements on `𝔤^c` are sorried.
+* **What rests on a leaf.**  Nothing in this file: (i), (ii), and the statements on `𝔤` of (iv)
+  and on `𝔤^c` rest on no leaf.
 * **`𝔤^c`.**  The Core states the lemma for forms `A`, `B` with values in `𝔤^c`.  The hypothesis
   `IsNearTrivialWith` asks nothing of the values of `A`, and the statements hold for all forms
   `B`; the statements on `𝔤^c` and `𝔤` ask for these values where they are needed.  As in
@@ -414,16 +415,19 @@ theorem unitC_apply_mem_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L
 
 The Core states `lem:unit-average-bond` for forms `A` and `B` with values in `𝔤^c`, and its
 objects as maps of `𝔤^c`.  The objects here being defined on all of `M_N(ℂ)`, the following say
-that they preserve `𝔤^c`.  As in upstream's `Algebra`, the closure of `𝔤` under the bracket
-(`lem:lie-algebra`) is the hypothesis `G.LieInput`. -/
+that they preserve `𝔤^c`.  The Core gives no argument for them; they are proved by continuing the
+statements on `𝔤` along complex lines through `A` and `B` (`Core/UnitAverageLieC.lean`).  As in
+upstream's `Algebra`, the closure of `𝔤` under the bracket (`lem:lie-algebra`) is the hypothesis
+`G.LieInput`. -/
 
 /-- **`lem:unit-average-bond`(i), `q_c` is a map of `𝔤^c`**: if `A` has values in `𝔤^c` on the
-bonds of `B^1(c)`, `q_c` maps `𝔤^c` to itself. -/
+bonds of `B^1(c)`, `q_c` maps `𝔤^c` to itself; the case `ρ = r_0²/(32 L³)` of
+`IsNearTrivialWith.unitQc_mapsTo_lieC` (any `ρ < r_0/4`, `Core/UnitAverageLieC.lean`). -/
 theorem unitQc_mapsTo_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC) :
-    Set.MapsTo (unitQc r L V c) G.lieC G.lieC := by
-  sorry
+    Set.MapsTo (unitQc r L V c) G.lieC G.lieC :=
+  h.unitQc_mapsTo_lieC hG hr hL hm (unitNearRadius_lt_unitRadius_div_four hr.pos hL.pos) hA
 
 /-- **`lem:unit-average-bond`(i), `E_c` is a map of `𝔤^c`**: if `A` has values in `𝔤^c` on the
 bonds of `B^1(c)`, the map `E_c` of `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}` (`exists_unitQc_eq`) maps
@@ -450,14 +454,16 @@ theorem exists_unitQc_eq_of_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : 
     ((GaugeGroup.lieCSubmodule hG).smul_mem _ (unitQc_mapsTo_lieC hG hr hL hm h hA hZ)) hW
 
 /-- **`lem:unit-average-bond`(ii), `C̃` on `𝔤^c`**: if `A` and `B` have values in `𝔤^c` on the
-bonds of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤^c`. -/
+bonds of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤^c`; the case `ρ = r_0²/(32 L³)` of
+`IsNearTrivialWith.unitC_apply_mem_lieC` (any `ρ < r_0/4`, `Core/UnitAverageLieC.lean`). -/
 theorem unitC_apply_mem_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
-    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lieC := by
-  sorry
+    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lieC :=
+  h.unitC_apply_mem_lieC hG hr hL hm (unitNearRadius_lt_unitRadius_div_four hr.pos hL.pos) hA hBg
+    hB
 
 end Estimates
 

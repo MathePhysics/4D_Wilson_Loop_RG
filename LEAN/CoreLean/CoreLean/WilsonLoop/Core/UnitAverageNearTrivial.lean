@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.GaugeGroup
 
 /-!
@@ -25,7 +26,12 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius`: `12 L³ C_ul a_7 = L⁻³`.
+* `CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius`: `12 L³ C_ul a_7 = L⁻³`;
+  `unitNearRadius_lt_unitRadius_div_four`: `r_0²/(32 L³) < r_0/4`.
+* `CoreLean.WilsonLoop.blockNorm_realPart_le`, `blockNorm_imaginaryPart_le`: the real and
+  imaginary parts of a form have smaller `‖·‖_c`; `convex_setOf_blockNorm_add_smul_lt`,
+  `isOpen_setOf_blockNorm_add_smul_lt`: the complex parameters `s` with `‖X + sY‖_c < a` form an
+  open convex set.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.avgLoopsLtAt_moveC`, `IsNearTrivialWith.avgLoopsLtAt`:
   under the hypothesis of the lemma, the loops of `c` of `V` and of `e^{iB}V` (`‖B‖_c < r_0`)
   lie strictly inside the ball of radius `r_G` (an open subset of `𝒪_c`,
@@ -69,7 +75,7 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 
 open Matrix
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator ComplexStarModule
 
 noncomputable section
 
@@ -226,6 +232,28 @@ theorem blockNorm_lt_of_mem_ball {c : Fin 4 × Site m} {a : ℝ} {B : Form1 N (L
 theorem isOpen_setOf_blockNorm_lt (c : Fin 4 × Site m) (a : ℝ) :
     IsOpen {Y : Form1 N (L * m) | blockNorm L c Y < a} :=
   isOpen_lt Form1.continuous_supNormOn continuous_const
+
+/-- The real part of a form, bond by bond, has `‖·‖_c` at most that of the form. -/
+theorem blockNorm_realPart_le (c : Fin 4 × Site m) (Y : Form1 N (L * m)) :
+    blockNorm L c (ℜ Y : Form1 N (L * m)) ≤ blockNorm L c Y :=
+  Form1.supNormOn_realPart_le Y
+
+/-- The imaginary part of a form, bond by bond, has `‖·‖_c` at most that of the form. -/
+theorem blockNorm_imaginaryPart_le (c : Fin 4 × Site m) (Y : Form1 N (L * m)) :
+    blockNorm L c (ℑ Y : Form1 N (L * m)) ≤ blockNorm L c Y :=
+  Form1.supNormOn_imaginaryPart_le Y
+
+/-- The complex parameters `s` with `‖X + sY‖_c < a` form a convex set: `‖·‖_c` is a seminorm. -/
+theorem convex_setOf_blockNorm_add_smul_lt (c : Fin 4 × Site m) (X Y : Form1 N (L * m))
+    (a : ℝ) : Convex ℝ {s : ℂ | blockNorm L c (X + s • Y) < a} := by
+  simpa only [Seminorm.mem_ball_zero, blockNorm] using
+    ((Form1.supNormOn (blockPair L c.1 c.2)).convex_ball 0 a).setOf_add_smul_mem (𝕜 := ℂ) X Y
+
+/-- The complex parameters `s` with `‖X + sY‖_c < a` form an open set. -/
+theorem isOpen_setOf_blockNorm_add_smul_lt (c : Fin 4 × Site m) (X Y : Form1 N (L * m))
+    (a : ℝ) : IsOpen {s : ℂ | blockNorm L c (X + s • Y) < a} :=
+  (isOpen_setOf_blockNorm_lt c a).preimage (continuous_const.add (continuous_id.smul
+    continuous_const))
 
 variable (L)
 

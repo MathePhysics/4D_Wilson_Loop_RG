@@ -56,9 +56,8 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
   completeness of the ball of `𝔤`.  The argument uses of `𝔤` only that it is a closed real
   subspace preserved by `q_c` and `C̃(·)(c)`, and is stated so (`mem_of_unitFixedPoint`); `𝔤^c` is
   the other case.
-* **What rests on a leaf.**  The statements on `𝔤^c` rest on the leaves `unitQc_mapsTo_lieC` and
-  `unitC_apply_mem_lieC` of `Core/UnitAverageEstimates.lean`; everything else in this file, the
-  statements on `𝔤` included, rests on no leaf.
+* **What rests on a leaf.**  Nothing in this file: the statements on `𝔤` and on `𝔤^c` included,
+  everything rests on no leaf.
 
 ## References
 

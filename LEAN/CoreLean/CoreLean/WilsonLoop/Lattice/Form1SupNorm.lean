@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Normed.Module.Seminorm.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.Lattice.Form1Single
 
 /-!
@@ -33,7 +34,9 @@ a coarse bond (`CoreLean.WilsonLoop.blockNorm`).
 * `CoreLean.Form1.norm_apply_le_supNormOn`, `supNormOn_le_iff`, `supNormOn_eq_iSup`: it is the
   largest norm of the values on the bonds of `X`.
 * `CoreLean.Form1.supNormOn_congr`: it reads the values on the bonds of `X` only;
-  `supNormOn_mono`: it grows with `X`; `supNormOn_le_norm`, `continuous_supNormOn`.
+  `supNormOn_mono`: it grows with `X`; `supNormOn_le_of_norm_le`: with the norms of the values;
+  `supNormOn_realPart_le`, `supNormOn_imaginaryPart_le`: the real and imaginary parts of a form
+  have smaller norms; `supNormOn_le_norm`, `continuous_supNormOn`.
 * `CoreLean.Form1.supNormOn_single_of_mem`, `norm_single`: forms carried by one bond.
 
 ## Implementation notes
@@ -53,7 +56,7 @@ a coarse bond (`CoreLean.WilsonLoop.blockNorm`).
 * Core, `def:norms`(i), `lem:unit-average-bond`.
 -/
 
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator ComplexStarModule
 
 noncomputable section
 
@@ -291,6 +294,27 @@ theorem supNormOn_le_iff {Y : Form1 N n} {a : ℝ} (ha : 0 ≤ a) :
   by_cases hb : (σ, w) ∈ bondsIn P
   · simpa [hb] using h _ hb
   · simpa [hb] using ha
+
+/-- **Monotonicity of `‖·‖_{∞,X}` in the norms of the values**: if the values of `Y` on the bonds
+of `X` have norms at most those of `Y'`, then `‖Y‖_{∞,X} ≤ ‖Y'‖_{∞,X}`. -/
+theorem supNormOn_le_of_norm_le {Y Y' : Form1 N n}
+    (h : ∀ b ∈ bondsIn P, ‖Y b.1 b.2‖ ≤ ‖Y' b.1 b.2‖) : supNormOn P Y ≤ supNormOn P Y' :=
+  (supNormOn_le_iff (apply_nonneg _ _)).2 fun b hb ↦ (h b hb).trans (norm_apply_le_supNormOn Y' hb)
+
+/-- The real part `ℜ Y = (Y + Y^*)/2` of a form, taken bond by bond, has `‖·‖_{∞,X}` at most that
+of the form: `‖ℜ Z‖ ≤ ‖Z‖` in the operator norm (Mathlib's `realPart.norm_le`). -/
+theorem supNormOn_realPart_le (Y : Form1 N n) : supNormOn P (ℜ Y : Form1 N n) ≤ supNormOn P Y :=
+  supNormOn_le_of_norm_le fun b _ ↦ by
+    rw [Pi.realPart_apply, Pi.realPart_apply]
+    exact realPart.norm_le (Y b.1 b.2)
+
+/-- The imaginary part `ℑ Y = (Y - Y^*)/(2i)` of a form, taken bond by bond, has `‖·‖_{∞,X}` at
+most that of the form (Mathlib's `imaginaryPart.norm_le`). -/
+theorem supNormOn_imaginaryPart_le (Y : Form1 N n) :
+    supNormOn P (ℑ Y : Form1 N n) ≤ supNormOn P Y :=
+  supNormOn_le_of_norm_le fun b _ ↦ by
+    rw [Pi.imaginaryPart_apply, Pi.imaginaryPart_apply]
+    exact imaginaryPart.norm_le (Y b.1 b.2)
 
 /-- **`‖Y‖_{∞,X}` is the largest norm of the values of `Y` on the bonds of `X`** (`0` if `X` has
 no bonds). -/
