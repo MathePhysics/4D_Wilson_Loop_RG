@@ -20,8 +20,9 @@ support of its minimal sequences (the remark after `def:minimal-sequence`).
   a support for larger numbers, and of a sequence with a larger first domain;
   `Support.reblock`: a support of a sequence as one of its reblocking
   (`CoreLean.WilsonLoop.DomainSeq.reblock`), with the same sites.
-* `CoreLean.WilsonLoop.minimalSeqSupport`: `X` as a support of its minimal sequences (the remark
-  after `def:minimal-sequence`).
+* `CoreLean.WilsonLoop.minimalSeqSupport`, `CoreLean.WilsonLoop.CubeGrid.IsUnion.minimalSeqSupport`:
+  `X` as a support of its minimal sequences (the remark after `def:minimal-sequence`), the second
+  for `X` a union of cubes of `π^{M_c}_j`, `j ≥ 1`, as in the Core.
 
 ## Main results
 
@@ -221,6 +222,28 @@ theorem minimalSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R
     (hX : 1 ≤ n → (S.grid (eMc + 1) hg).IsUnion X) (hM₁ : 0 < M₁)
     (hR₂ : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
     (minimalSeqSupport (heMc := heMc) (hn := hn) hX₀ hX hM₁ hR₂).sites = X :=
+  rfl
+
+/-- **`X` is a support of its minimal sequences, in the Core's form** (Core, the remark after
+`def:minimal-sequence`): for a union `X` of cubes of `π^{M_c}_j`, `j ≥ 1`, `M₁ ≥ 1` for the
+distance of the minimal sequence, and the numbers `M₁' = L^{eM₁} ≤ L^{e_c + j}` and `R₂` of the
+support with `R₂ M₁' ≤ M_c`, `X` is a support (`def:support`) of its minimal sequences: it is a
+union of cubes of `π^{M₁'}_0` and of `π^{M_c}_1`, since `M₁'` and `L M_c` divide `L^j M_c`.  The
+Core assumes `M_c ≥ L R₂ M₁` (`eq:layer-condition`, with `M₁' = M₁`) with `R₂ ≥ R₁ ≥ 21L`
+(`thm:minimiser`, `thm:propagators`), which gives `M₁ ≤ M_c`; upstream's form of the collar under
+it is `CoreLean.WilsonLoop.retainedSupportWideCollar_minimalSeq`. -/
+def CubeGrid.IsUnion.minimalSeqSupport {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ j : ℕ}
+    {hjk : eMc + j ≤ S.mT + S.k} (hX : (S.grid (eMc + j) hjk).IsUnion X) (hj : 1 ≤ j)
+    (he : eM₁ ≤ eMc + j) (hM₁ : 0 < M₁) (hMc : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
+    (minimalSeq S eMc M₁ X heMc n hn).Support eM₁ heM₁ R₂ :=
+  WilsonLoop.minimalSeqSupport (hX.of_dvd (Scales.grid_side_dvd _ _ he)) (hg := by omega)
+    (fun _ ↦ hX.of_dvd (Scales.grid_side_dvd _ _ (by omega))) hM₁ hMc
+
+@[simp]
+theorem CubeGrid.IsUnion.minimalSeqSupport_sites {eM₁ : ℕ} {heM₁ : eM₁ ≤ S.mT + S.k} {R₂ j : ℕ}
+    {hjk : eMc + j ≤ S.mT + S.k} (hX : (S.grid (eMc + j) hjk).IsUnion X) (hj : 1 ≤ j)
+    (he : eM₁ ≤ eMc + j) (hM₁ : 0 < M₁) (hMc : R₂ * S.L ^ eM₁ ≤ S.L ^ eMc) :
+    (hX.minimalSeqSupport (heMc := heMc) (hn := hn) (heM₁ := heM₁) hj he hM₁ hMc).sites = X :=
   rfl
 
 end MinimalSequenceSupport

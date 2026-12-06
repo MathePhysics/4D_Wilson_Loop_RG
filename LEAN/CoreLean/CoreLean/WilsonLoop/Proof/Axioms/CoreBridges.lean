@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -202,6 +203,62 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem
+
+/-! ### `Core.MinimalSequenceBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_deep' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_deep
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_deep_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_deep_add_one
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.gridSide_toSeqDom_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.gridSide_toSeqDom_pow
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isCubeUnion_toTorus_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isCubeUnion_toTorus_iff
+
+/--
+info: 'CoreLean.WilsonLoop.toTorus_minimalDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toTorus_minimalDomain
+
+/--
+info: 'CoreLean.WilsonLoop.toSeqDom_minimalSeq_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toSeqDom_minimalSeq_Ω
+
+/--
+info: 'CoreLean.WilsonLoop.toSeqDom_minimalSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toSeqDom_minimalSeq
+
+/--
+info: 'CoreLean.WilsonLoop.toSeqDom_minimalSeq_detSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toSeqDom_minimalSeq_detSet
+
+/--
+info: 'CoreLean.WilsonLoop.retainedSupportWideCollar_minimalSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.retainedSupportWideCollar_minimalSeq
 
 /-! ### `Core.MultiscaleBridge` -/
 
