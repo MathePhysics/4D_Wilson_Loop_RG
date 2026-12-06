@@ -146,6 +146,22 @@ cones below the bonds and the points of `X_J` (`WilsonLoop.MeanTransportsConeBon
 def IsBlockClosed (J : ℕ) (X : ∀ l, Set (Site (nn h m k l))) : Prop :=
   ∀ l < J, ∀ y ∈ X (l + 1), RegB (up h m k l y) h ⊆ X l
 
+/-- A family closed under the blocks below `J` is closed under the blocks below every `J' ≤ J`. -/
+theorem IsBlockClosed.mono {J J' : ℕ} (hJ : J' ≤ J) {X : ∀ l, Set (Site (nn h m k l))}
+    (hX : IsBlockClosed J X) : IsBlockClosed J' X :=
+  fun l hl ↦ hX l (by omega)
+
+/-- **The box of a bond lies in every set containing the blocks of its ends**: the points of the
+box `B(c₋) ∪ B(c₊)` (`RelativeAverage.InBoxB`) of the bond `c = (L y, κ)` of `T^{(j)}`, `j < k`,
+lie in every set `X` which contains the blocks `RegB` of `L y` and of `L (y + e_κ)`. -/
+theorem mem_of_inBoxB_up {j : ℕ} (hj : j < k) {X : Set (Site (nn h m k j))}
+    {y : Site (nn h m k (j + 1))} {κ : Fin 4} (hy : RegB (up h m k j y) h ⊆ X)
+    (hy' : RegB (up h m k j (y + unit _ κ)) h ⊆ X) {z : Site (nn h m k j)}
+    (hz : InBoxB (up h m k j y) h κ z) : z ∈ X := by
+  rcases hz with hz | hz
+  · exact hy (mem_regB_of_bm hz)
+  · exact hy' (cPlus_up hj y κ ▸ mem_regB_cPlus_of_bp hz)
+
 end MultiscaleAverages
 
 /-! ### The cone conditions below a family of sets -/
@@ -156,16 +172,6 @@ open MultiscaleAverages RelativeAverage BlockHolonomies BlockPaths LatticePaths 
 
 variable {h m k : ℕ} {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop}
   {log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ} {U : Config N (nn h m k 0)}
-
-/-- The points of the blocks of the two ends of the bond `(L y, κ)` of `T^{(j)}`, for `y` and
-`y + e_κ` in a set whose blocks lie in `X`, lie in `X`. -/
-private theorem mem_of_bm_or_bp {j : ℕ} (hj : j < k) {X : Set (Site (nn h m k j))}
-    {y : Site (nn h m k (j + 1))} {κ : Fin 4} (hy : RegB (up h m k j y) h ⊆ X)
-    (hy' : RegB (up h m k j (y + unit _ κ)) h ⊆ X) {z : Site (nn h m k j)}
-    (hz : Bm (up h m k j y) h z ∨ Bp (up h m k j y) h κ z) : z ∈ X := by
-  rcases hz with hz | hz
-  · exact hy (mem_regB_of_bm hz)
-  · exact hy' (cPlus_up hj y κ ▸ mem_regB_cPlus_of_bp hz)
 
 variable (inN log U)
 
@@ -187,7 +193,7 @@ theorem meanTransportsConeBond_of_goodAt {J : ℕ} (hJ : J ≤ k)
     refine ⟨hgood j hj y hy, cPlus_up (by omega) y κ ▸ hgood j hj _ hy', hloops j hj κ y hy hy',
       fun ρ z hz ↦ ?_⟩
     have hmem : ∀ w, Bm (up h m k j y) h w ∨ Bp (up h m k j y) h κ w → w ∈ X j :=
-      fun _ hw ↦ mem_of_bm_or_bp (by omega) (hX j hj y hy) (hX j hj _ hy') hw
+      fun _ hw ↦ mem_of_inBoxB_up (by omega) (hX j hj y hy) (hX j hj _ hy') hw
     exact meanTransportsConeBond_of_goodAt hJ X hX hgood hloops j (by omega) ρ z
       (hmem _ hz.1) (hmem _ hz.2)
 
