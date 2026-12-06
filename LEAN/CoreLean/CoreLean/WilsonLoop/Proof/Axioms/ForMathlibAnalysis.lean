@@ -9,10 +9,14 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -208,6 +212,64 @@ info: 'Convex.setOf_add_smul_mem' depends on axioms: [propext]
 #guard_msgs in
 #print axioms Convex.setOf_add_smul_mem
 
+/-! ### `ForMathlib.Analysis.InnerProductSpace.NormDet` -/
+
+/--
+info: 'LinearMap.apply_norm_sq_eq_inner_adjoint_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.apply_norm_sq_eq_inner_adjoint_right
+
+/--
+info: 'LinearMap.det_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_comp_adjoint_pos
+
+/--
+info: 'LinearMap.inner_comp_adjoint_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.inner_comp_adjoint_pos
+
+/--
+info: 'LinearMap.isUnit_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.isUnit_comp_adjoint
+
+/--
+info: 'LinearMap.sqrt_det_comp_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.sqrt_det_comp_adjoint
+
+/-! ### `ForMathlib.Analysis.InnerProductSpace.Spectrum` -/
+
+/--
+info: 'LinearMap.IsPositive.det_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.det_pos
+
+/--
+info: 'LinearMap.IsPositive.eigenvalues_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.eigenvalues_pos
+
+/--
+info: 'LinearMap.IsSymmetric.isPositive_of_forall_inner_self_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsSymmetric.isPositive_of_forall_inner_self_pos
+
+/--
+info: 'LinearMap.isUnit_of_forall_inner_self_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.isUnit_of_forall_inner_self_pos
+
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 
 /--
@@ -281,6 +343,46 @@ info: 'Units.norm_inv_mul_sub_one_le' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms Units.norm_inv_mul_sub_one_le
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained` -/
+
+/--
+info: 'LinearMap.constrainedGaussianIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral
+
+/--
+info: 'LinearMap.constrainedGaussianIntegral_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral_eq
+
+/--
+info: 'LinearMap.constrainedGaussianIntegral_eq_of_coprod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral_eq_of_coprod
+
+/--
+info: 'LinearMap.constrainedGaussianIntegral_eq_of_isSymmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral_eq_of_isSymmetric
+
+/--
+info: 'LinearMap.constrainedGaussianIntegral_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral_pos
+
+/-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant` -/
+
+/--
+info: 'LinearMap.IsPositive.integral_exp_neg_inner_div_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.IsPositive.integral_exp_neg_inner_div_two
 
 /-! ### `ForMathlib.Analysis.SpecificLimits.Normed` -/
 

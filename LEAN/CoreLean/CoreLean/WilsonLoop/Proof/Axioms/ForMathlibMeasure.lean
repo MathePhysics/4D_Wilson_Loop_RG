@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -270,6 +271,20 @@ info: 'LinearMap.lintegral_lintegral_fiberMeasure' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms LinearMap.lintegral_lintegral_fiberMeasure
+
+/-! ### `ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace` -/
+
+/--
+info: 'LinearMap.fiberIntegral_eq_inv_sqrt_det_smul_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_eq_inv_sqrt_det_smul_integral
+
+/--
+info: 'LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure_eq_inv_sqrt_det_smul_map
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace` -/
 
