@@ -22,3 +22,8 @@ name = "CoreLean"
 # Mathlib v4.36.0; checksums and the adaptations in vendor-docs/BakerCampbellHausdorff/PROVENANCE.md.
 [[lean_lib]]
 name = "BakerCampbellHausdorff"
+
+# The local library `Libraries/HaarChartDensity` (written 5 Dec 2026 for `lem:haar-density`, §10 of the core);
+# provenance in vendor-docs/HaarChartDensity/PROVENANCE.md.
+[[lean_lib]]
+name = "HaarChartDensity"
