@@ -46,9 +46,9 @@ for an odd `L`.
   `bondHyp_avgHoloRadius_iff_isNearTrivialWith`: **the hypothesis of the lemma**, upstream's
   `BondHyp` at `(scaleSite L y, L / 2)`, is `IsNearTrivialWith` together with the values of `A`
   in `𝔤^c` on the bonds of `B¹(c)`.
-* `CoreLean.WilsonLoop.unitC_apply_eq_Ct`, `IsNearTrivialWith.unitC_apply_eq_Ct`,
-  `IsNearTrivialWith.unitC2_apply_eq_Ct2`: `C̃` and `C̃^{(2)}` are upstream's `Ct` and `Ct2` where
-  the loops lie in the ball of radius `r_G`.
+* `CoreLean.WilsonLoop.unitC_apply_eq_Ct`, `unitC_apply_eventuallyEq_Ct`, `unitC2_apply_eq_Ct2`,
+  `IsNearTrivialWith.unitC_apply_eq_Ct`, `IsNearTrivialWith.unitC2_apply_eq_Ct2`: `C̃` and
+  `C̃^{(2)}` are upstream's `Ct` and `Ct2` where the loops lie in the ball of radius `r_G`.
 * `CoreLean.WilsonLoop.unitQc_eq_qc`, `single_comp_inverse_unitQc_eq_iotaC`: `q_c` is upstream's
   `qc`, and `δ_c (L q_c)⁻¹` is upstream's `iotaC`.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.unitFixedMap_eq_Ct`,
@@ -374,6 +374,23 @@ theorem unitC_apply_eq_Ct (hL : Odd L) (hV : V.AvgLoopsLtAt r L c.1 c.2) {B : Fo
     unitAvgLog_apply_eq_unitLog hL hV.avgLoopsAt hVB, unitQ_apply_eq_Qpl hL hV, Ct, Qt,
     Nat.two_mul_div_two_add_one_of_odd hL]
 
+/-- **`C̃` is upstream's `Ct` near `0`** (Core, `def:unit-average`(i)): where the loops of the bond
+`c` of `V` lie strictly inside the ball of radius `r_G`, `C̃(·)(c)` and upstream's `Ct V ·` at the
+fine site `scaleSite L y` agree on a neighbourhood of `0`, for odd `L`: the loops of `e^{iB}V` stay
+in the open ball for `B` near `0` (`Config.eventually_avgLoopsLtAt`). -/
+theorem unitC_apply_eventuallyEq_Ct (hL : Odd L) (hV : V.AvgLoopsLtAt r L c.1 c.2) :
+    (fun B ↦ unitC r L V B c.1 c.2) =ᶠ[nhds 0] fun B ↦ Ct V B (scaleSite L c.2) c.1 (L / 2) :=
+  (Config.eventually_avgLoopsLtAt (fun σ w ↦ (RelativeAverage.moveC_hV V 0 σ w).continuousAt)
+    (by rwa [moveC_zero])).mono fun _ hB ↦ unitC_apply_eq_Ct hL hV hB.avgLoopsAt
+
+/-- **`C̃^{(2)}` is upstream's `Ct2`** (Core, `def:unit-average`(i)): where the loops of the bond
+`c` of `V` lie strictly inside the ball of radius `r_G`, `C̃` is upstream's `Ct` near `0`
+(`unitC_apply_eventuallyEq_Ct`), so the parts of the second order at `0` agree, for odd `L`. -/
+theorem unitC2_apply_eq_Ct2 (hL : Odd L) (hV : V.AvgLoopsLtAt r L c.1 c.2) (B : Form1 N (L * m)) :
+    unitC2 r L V B c.1 c.2 = Ct2 V B (scaleSite L c.2) c.1 (L / 2) := by
+  rw [unitC2_apply, ((unitC_apply_eventuallyEq_Ct hL hV).iteratedFDeriv ℂ 2).eq_of_nhds,
+    iteratedFDeriv_two_apply, Ct2, secondPart]
+
 /-- **`C̃` is upstream's `Ct` under the hypothesis of `lem:unit-average-bond`**, for
 `‖B‖_c < r_0`, odd `L` and `m ≥ 2`. -/
 theorem IsNearTrivialWith.unitC_apply_eq_Ct {G : GaugeGroup N} {ρ : ℝ}
@@ -384,21 +401,14 @@ theorem IsNearTrivialWith.unitC_apply_eq_Ct {G : GaugeGroup N} {ρ : ℝ}
   WilsonLoop.unitC_apply_eq_Ct hL (H.avgLoopsLtAt hr hL hm hρ)
     (H.avgLoopsLtAt_moveC hr hL hm hρ hB).avgLoopsAt
 
-/-- **`C̃^{(2)}` is upstream's `Ct2`** (Core, `def:unit-average`(i)): under the hypothesis of
-`lem:unit-average-bond`, `C̃` is upstream's `Ct` on the open set `‖B‖_c < r_0`, a neighbourhood
-of `0`, so the parts of the second order at `0` agree, for odd `L` and `m ≥ 2`. -/
+/-- **`C̃^{(2)}` is upstream's `Ct2`** (Core, `def:unit-average`(i)) under the hypothesis of
+`lem:unit-average-bond`, for odd `L` and `m ≥ 2` (`unitC2_apply_eq_Ct2`). -/
 theorem IsNearTrivialWith.unitC2_apply_eq_Ct2 {G : GaugeGroup N} {ρ : ℝ}
     {u : Site (L * m) → GLN} {A : Form1 N (L * m)} (H : IsNearTrivialWith L G V c ρ u A)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (hρ : ρ ≤ unitRadius r L)
     (B : Form1 N (L * m)) :
-    unitC2 r L V B c.1 c.2 = Ct2 V B (scaleSite L c.2) c.1 (L / 2) := by
-  have hgerm : (fun B ↦ unitC r L V B c.1 c.2) =ᶠ[nhds 0]
-      fun B ↦ Ct V B (scaleSite L c.2) c.1 (L / 2) :=
-    Filter.eventually_of_mem ((isOpen_setOf_blockNorm_lt c _).mem_nhds
-      (by change blockNorm L c 0 < _; rw [blockNorm_zero]; exact unitRadius_pos hr.pos hL.pos))
-      fun _ hB ↦ H.unitC_apply_eq_Ct hr hL hm hρ hB
-  rw [unitC2_apply, (hgerm.iteratedFDeriv ℂ 2).eq_of_nhds, iteratedFDeriv_two_apply, Ct2,
-    secondPart]
+    unitC2 r L V B c.1 c.2 = Ct2 V B (scaleSite L c.2) c.1 (L / 2) :=
+  WilsonLoop.unitC2_apply_eq_Ct2 hL (H.avgLoopsLtAt hr hL hm hρ) B
 
 /-- **`q_c` is upstream's `qc`** (Core, `def:unit-average`(ii)): at a bond `c` whose loops lie
 strictly inside the ball of radius `r_G`, at the fine site `scaleSite L y`, for odd `L`. -/

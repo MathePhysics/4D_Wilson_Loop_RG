@@ -244,3 +244,15 @@ info: 'CoreLean.WilsonLoop.twoBlocks_scaleSite_eq_blockPair' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.twoBlocks_scaleSite_eq_blockPair
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_apply_eventuallyEq_Ct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_apply_eventuallyEq_Ct
+
+/--
+info: 'CoreLean.WilsonLoop.unitC2_apply_eq_Ct2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2_apply_eq_Ct2

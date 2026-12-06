@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse
 import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
+import CoreLean.WilsonLoop.Core.UnitFormBridge
 
 /-!
 # Axiom guards: CoreRetainedOperators
@@ -237,3 +238,131 @@ info: 'CoreLean.RetainedUnit.unitForm_univ' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.unitForm_univ
+
+/-! ### `Core.UnitFormBridge` -/
+
+/--
+info: 'CoreLean.RetainedUnit.Btil_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.Btil_cast
+
+/--
+info: 'CoreLean.RetainedUnit.Ct2bil_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.Ct2bil_cast
+
+/--
+info: 'CoreLean.RetainedUnit.iotaC_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.iotaC_cast
+
+/--
+info: 'CoreLean.RetainedUnit.nn_eq_L_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.nn_eq_L_mul
+
+/--
+info: 'CoreLean.RetainedUnit.up_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.up_eq_cast_scaleSite
+
+/--
+info: 'CoreLean.RetainedUnit.scaleSite_eq_cast_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.scaleSite_eq_cast_up
+
+/--
+info: 'CoreLean.WilsonLoop.unitTransportLin_eq_Btil' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitTransportLin_eq_Btil
+
+/--
+info: 'CoreLean.WilsonLoop.unitC2Bilin_apply_eq_Ct2bil' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2Bilin_apply_eq_Ct2bil
+
+/--
+info: 'CoreLean.WilsonLoop.sum_blockPtsNonCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sum_blockPtsNonCentre
+
+/--
+info: 'CoreLean.RetainedUnit.embB_eq_layerEmbed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.embB_eq_layerEmbed
+
+/--
+info: 'CoreLean.RetainedUnit.cast_hmap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.cast_hmap
+
+/--
+info: 'CoreLean.RetainedUnit.cast_hmap_Ct2bil' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.cast_hmap_Ct2bil
+
+/--
+info: 'CoreLean.RetainedUnit.G2bil_eq_unitGaugeForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.G2bil_eq_unitGaugeForm
+
+/--
+info: 'CoreLean.RetainedUnit.G2_eq_unitGaugeForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.G2_eq_unitGaugeForm
+
+/--
+info: 'CoreLean.WilsonLoop.unitFormBlock_ofSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFormBlock_ofSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.unitFormCurrent_ofSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFormCurrent_ofSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaugeForm_ofSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaugeForm_ofSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.unitFormSum_ofSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFormSum_ofSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.unitForm_ofSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitForm_ofSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.unitForm_ofSeqDom_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitForm_ofSeqDom_self
+
+/--
+info: 'CoreLean.WilsonLoop.unitForm_ofSeqDom_of_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitForm_ofSeqDom_of_comm
