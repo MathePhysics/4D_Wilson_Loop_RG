@@ -126,15 +126,16 @@ theorem RelativeAverage.avgM_eq_avgG {n : ℕ} [NeZero n] (V : Config N n) (y : 
 
 /-- **On `𝒪_c` the block average is upstream's `avgM`** (Core, `def:average`, the first branch of
 `eq:average`): for odd `L`, `M(U)(c)` at the bond `c` from `y` in the direction `μ` is
-`avgM U (L y) μ (L / 2)`, the average with the series `LogM` at the image `L y` of `y`. -/
+`avgM U (L y) μ (L / 2)`, the average with the series `LogM` at the image `L y` of `y`
+(`Config.avgLoopsAt_iff_loopsIn`, `RelativeAverage.LoopsIn.avgG_eq_avgM`). -/
 theorem Config.blockAverage_eq_avgM {r : ℝ} {L n : ℕ} [NeZero (L * n)] (hL : Odd L)
     {U : Config N (L * n)} {μ : Fin 4} {y : Site n} (hU : U.AvgLoopsAt r L μ y) :
     U.blockAverage r L μ y = RelativeAverage.avgM U (scaleSite L y) μ (L / 2) := by
-  rw [RelativeAverage.avgM_eq_avgG, Nat.two_mul_div_two_add_one_of_odd hL]
-  unfold blockAverage avgG avgZ
-  refine Average.avg_congr _ _ _ _ (fun x Γ Γ' ↦ ?_) (fun _ _ _ ↦ trivial) fun _ _ _ ↦ rfl
-  rw [loop_eq_holZ]
-  exact hU x Γ Γ'
+  have eL : 2 * ((L / 2 : ℕ) : ℤ) + 1 = L := by
+    exact_mod_cast Nat.two_mul_div_two_add_one_of_odd hL
+  have e := ((Config.avgLoopsAt_iff_loopsIn hL).1 hU).avgG_eq_avgM (log := Average.logU)
+    fun _ _ ↦ rfl
+  rwa [eL] at e
 
 namespace MultiscaleAverages
 

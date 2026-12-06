@@ -15,13 +15,11 @@ blocks (`B(y) ⊆ X_l` for `y ∈ X_{l+1}`) and the transports of `M^l(𝐔)` at
 of `X_{l+1}` are means (`GoodAt`), and the loops of the bonds of `X_{l+1}` lie in the domain of
 the average and of the logarithm series (`LoopsIn`, `LoopsGood`), then the cone conditions hold at
 every bond and every point of `X_j`.  The conditions at one scale follow from small plaquettes
-(`lem:block-holonomies`, `lem:average-domain`(i), `lem:moved-transports`(iii)).
+(`lem:block-holonomies`, `lem:average-domain`(i), `lem:moved-transports`(iii)); for the loops this
+is `RelativeAverage.loopsIn_of_plaqBoundHS` (`Core/AverageDomain.lean`).
 
 ## Main statements
 
-* `CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS`: the loops of a bond of a gauge field whose
-  plaquettes on the two blocks of the bond are at most `α` lie in the closed ball of radius
-  `√N · 4L² α` about `1` (`lem:average-domain`(i)).
 * `CoreLean.BlockHolonomies.mem_regB_of_bm`, `mem_regB_cPlus_of_bp`: the points of the two blocks
   `B(c₋)`, `B(c₊)` of a bond, in the form of `AxialReference.Bm`, `Bp`, are points of the blocks
   `RegB` of its two ends.
@@ -34,7 +32,7 @@ every bond and every point of `X_j`.  The conditions at one scale follow from sm
   `CoreLean.WilsonLoop.meanTransportsConeSite_of_plaqBoundHS`: the same from bounds
   `2^{12} √N L² α_l ≤ 1` on the plaquettes of the averages on the sets, for an average whose
   domain contains the ball of radius `√N · 4L² α_l` (`RelativeAverage.goodAt_of_plaqBoundHS`,
-  `RelativeAverage.loopsIn_of_plaqBoundHS`).
+  `RelativeAverage.loopsIn_of_plaqBoundHS`, `RelativeAverage.loopsGood_of_plaqBoundHS`).
 
 ## Main definitions
 
@@ -97,50 +95,6 @@ theorem mem_regB_cPlus_of_bp {μ : Fin 4} (hz : Bp y h μ z) :
   · rw [RelativeAverage.cPlus, ofs_ofs, add_sub_cancel, StraightExtension.ofs_rep]
 
 end BlockHolonomies
-
-/-! ### The loops of a bond with small plaquettes -/
-
-namespace RelativeAverage
-
-open LatticePaths BlockHolonomies
-
-variable {n : ℕ} [NeZero n]
-
-/-- **The loops of a bond of a gauge field with small plaquettes are near `1`** (Core,
-`lem:average-domain`(i), with `lem:block-holonomies`(ii), (i)): if the plaquettes of a gauge field
-with corners in the two blocks `RegB y h ∪ RegB (cPlus y μ h) h` of the bond from `y` in the
-direction `μ` are at most `α ≥ 0` in the Hilbert–Schmidt norm, then the loops of the bond lie in
-the closed ball of radius `√N · 4 (2h + 1)² α` about `1`: each is reduced to the trivial path by
-at most `4 (2h + 1)²` moves across such plaquettes (`BlockHolonomies.loop_close`).  With
-`√N · 4 (2h + 1)² α ≤ r_G` the loops lie in the ball of radius `r_G`, the condition of the
-Core's `𝒪_c` (`LoopsIn.mono`); with `√N · 4 (2h + 1)² α < 1` in the domain of the logarithm series
-(`loopsGood_of_plaqBoundHS`). -/
-theorem loopsIn_of_plaqBoundHS {U : Config N n} (hU : U.IsGaugeField) {y : Site n}
-    {μ : Fin 4} {h : ℕ} {α : ℝ} (hα : 0 ≤ α)
-    (hP : PlaqBoundHS U (RegB y h ∪ RegB (cPlus y μ h) h) α) :
-    LoopsIn (Average.InBall (Real.sqrt N * (4 * (2 * h + 1) ^ 2 * α))) U y μ h :=
-  fun x Γ Γ' ↦ (loop_close hU hα y μ hP x Γ Γ').2
-
-/-- **The loops of a bond of a gauge field with small plaquettes lie in the domain of the
-logarithm series** (a variant of Core, `lem:average-domain`(i), with `lem:block-holonomies`(ii),
-(i)): if the plaquettes of a gauge field with corners in the two blocks
-`RegB y h ∪ RegB (cPlus y μ h) h` of the bond from `y` in the direction `μ` are at most `α` in the
-Hilbert–Schmidt norm, and `4 √N (2h + 1)² α < 1`, then the loops of the bond lie in the domain
-`‖W - 1‖ < 1` of upstream's series `LogM` (`LoopsGood`).  This is `loopsIn_of_plaqBoundHS`, which
-gives the radius `√N · 4 (2h + 1)² α`; with `√N · 4 (2h + 1)² α ≤ r_G` the same lemma puts the
-loops in the domain `𝒪_c` of the Core's average. -/
-theorem loopsGood_of_plaqBoundHS {U : Config N n} (hU : U.IsGaugeField) {y : Site n}
-    {μ : Fin 4} {h : ℕ} {α : ℝ} (hP : PlaqBoundHS U (RegB y h ∪ RegB (cPlus y μ h) h) α)
-    (hα : 4 * Real.sqrt N * (2 * h + 1) ^ 2 * α < 1) : LoopsGood U y μ h := by
-  refine (loopsIn_of_plaqBoundHS hU (le_max_right α 0)
-    (hP.mono subset_rfl (le_max_left α 0))).loopsGood fun W hW ↦ hW.trans_lt ?_
-  rcases le_total α 0 with h0 | h0
-  · rw [max_eq_right h0, mul_zero, mul_zero]
-    exact one_pos
-  · rw [max_eq_left h0]
-    linarith
-
-end RelativeAverage
 
 /-! ### Families of sets closed under the blocks -/
 
@@ -259,11 +213,8 @@ theorem meanTransportsConeBond_of_plaqBoundHS {J : ℕ} (hJ : J ≤ k)
     (fun l hl κ y hy hy' ↦
       (loopsIn_of_plaqBoundHS (hU l hl) (hα₀ l hl) (hbox l hl κ y hy hy')).mono (hN l hl))
     fun l hl κ y hy hy' ↦ loopsGood_of_plaqBoundHS (hU l hl) (hbox l hl κ y hy hy') ?_
-  · have := hα l hl
-    rcases le_total (α l) 0 with h0 | h0
-    · nlinarith [Real.sqrt_nonneg (N : ℝ), sq_nonneg (2 * (h : ℝ) + 1)]
-    · nlinarith [mul_nonneg (mul_nonneg (Real.sqrt_nonneg (N : ℝ)) (sq_nonneg (2 * (h : ℝ) + 1)))
-        h0]
+  nlinarith [hα l hl, mul_nonneg (mul_nonneg (Real.sqrt_nonneg (N : ℝ))
+    (sq_nonneg (2 * (h : ℝ) + 1))) (hα₀ l hl)]
 
 /-- **The cone condition of `Q'_j` from small plaquettes** (Core, `lem:moved-transports`(iii) at
 every scale of the cone): let `X_l`, `l ≤ J`, be sets of sites of `T^{(l)}` closed under the

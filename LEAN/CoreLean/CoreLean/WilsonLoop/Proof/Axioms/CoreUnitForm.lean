@@ -176,18 +176,6 @@ info: 'CoreLean.BlockHolonomies.mem_regB_cPlus_of_bp' depends on axioms: [propex
 #print axioms CoreLean.BlockHolonomies.mem_regB_cPlus_of_bp
 
 /--
-info: 'CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS
-
-/--
-info: 'CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS
-
-/--
 info: 'CoreLean.WilsonLoop.meanTransportsConeBond_of_goodAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -326,36 +314,6 @@ info: 'CoreLean.WilsonLoop.meanTransportsConeSite_logM_iff' depends on axioms: [
 #print axioms CoreLean.WilsonLoop.meanTransportsConeSite_logM_iff
 
 /-! ### `Core.SequenceMeanTransports` -/
-
-/--
-info: 'CoreLean.RelativeAverage.LoopsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.LoopsIn.mono
-
-/--
-info: 'CoreLean.RelativeAverage.loopsIn_true' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.loopsIn_true
-
-/--
-info: 'CoreLean.RelativeAverage.loopsIn_iff_loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.loopsIn_iff_loopsGood
-
-/--
-info: 'CoreLean.RelativeAverage.LoopsIn.loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.LoopsIn.loopsGood
-
-/--
-info: 'CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM
 
 /--
 info: 'CoreLean.MultiscaleAverages.Mcfg_apply_eq_avgM_of_loopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]

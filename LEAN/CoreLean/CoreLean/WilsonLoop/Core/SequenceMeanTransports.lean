@@ -1,4 +1,5 @@
 import CoreLean.PairConcrete
+import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.RelativeAverageLinear
 import CoreLean.RelativeAverageReduce
 
@@ -22,16 +23,12 @@ transports read by the operators are the means: upstream's conditions `RelativeA
 (the quotients of the holonomies of the paths of a block in the domain of the logarithm, the
 relative exponents in the open ball of radius `ϱ_m = 2^{-10}`), `RelativeAverage.LoopsIn` (the
 loops of the average of a bond in the domain of the average, where it takes the first branch of
-`eq:average`: the set `𝒪_c` of `def:average` for the Core's averages) and
+`eq:average`: the set `𝒪_c` of `def:average` for the Core's averages; `Core/BondLoops.lean`) and
 `RelativeAverage.LoopsGood` (the loops in the domain of the logarithm series), at the centres of
 the relative averages and block averages which the operators read below each bond and each point
 of the layers.
 
 ## Main definitions
-
-* `CoreLean.RelativeAverage.LoopsIn inN V y μ h`: the loops of the bond from `y` in the direction
-  `μ` lie in the set `inN`; for `inN = Average.InBall r` this is `V ∈ 𝒪_c` (`def:average`), and
-  for `inN = {W | ‖W - 1‖ < 1}` upstream's `LoopsGood` (`loopsIn_iff_loopsGood`).
 
 * `CoreLean.WilsonLoop.MeanTransportsConeBond h m k inN log U j κ y`: the cone condition of `Q_j`
   at the bond `(y, κ)` of `T^{(j)}`: `GoodAt` at both ends, and `LoopsIn inN` and `LoopsGood` at
@@ -59,10 +56,10 @@ of the layers.
   where the loops lie in the domain `inN` of the average (`LoopsIn inN`): for the Core's averages
   this is `V ∈ 𝒪_c`, the loops in the closed ball of radius `r_G` (`def:average`).  The cone
   condition of a bond asks both.  For `inN = Average.InBall r` with `r < 1` the first gives the
-  second (`LoopsIn.loopsGood`), so that the loop condition is exactly the Core's `𝒪_c`; for
-  `inN = True` the first is empty, so that the condition is upstream's.  (The condition on the
-  transports, `GoodAt`, has upstream's radius `2^{-10}`, where the Core's `ϱ_m` is
-  `min {2^{-10}, r_G/8}`: deviation ledger #195.)
+  second (`LoopsIn.loopsGood`, `Core/AverageDomain.lean`), so that the loop condition is exactly
+  the Core's `𝒪_c`; for `inN = True` the first is empty, so that the condition is upstream's.
+  (The condition on the transports, `GoodAt`, has upstream's radius `2^{-10}`, where the Core's
+  `ϱ_m` is `min {2^{-10}, r_G/8}`: deviation ledger #195.)
 * **The cones.**  `Q_j(𝐔) = Q(𝐔^{(j-1)}) ⋯ Q(𝐔^{(0)})` is a composition of linear maps on whole
   lattices, but its value at a bond of `T^{(j)}` reads `Q(𝐔^{(j-1)})` only at that bond, whose
   relative average reads its argument only on the bonds of its box (`RelativeAverage.Qlin_box'`),
@@ -93,80 +90,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The loops of a bond in a set -/
-
-namespace RelativeAverage
-
-open BlockPaths AverageHolo
-
-variable {n : ℕ}
-
-/-- **The loops of a bond lie in a set** (Core, `def:average`): every loop `ℓ_c(x, Γ, Γ')` of the
-bond `c = (y, y + L e_μ)`, `L = 2h + 1`, has its holonomy at `V` in the set `inN`.  For the domain
-`inN` of an average this says that the average at `c` takes the first branch of `eq:average`
-(`Average.avg`); for `inN = Average.InBall r` it is the condition `V ∈ 𝒪_c` of `def:average`, and
-for `inN = {W | ‖W - 1‖ < 1}` it is upstream's `LoopsGood` (`loopsIn_iff_loopsGood`).
-
-The ball of `𝒪_c` is closed, as in the Core.  At a configuration with a loop on its boundary,
-`‖V(ℓ) - 1‖ = r_G`, the average need not be differentiable, so the Core's `Q(V)` (its linear
-part) is not defined there, while `LoopsIn (Average.InBall r_G)` holds and the operators of upstream's
-`PairConcrete.Data` are defined by their formulae (`RelativeAverage.Qlin`); as a hypothesis the
-condition is therefore slightly weaker than the Core's at that boundary. -/
-def LoopsIn (inN : GLN → Prop) (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) : Prop :=
-  ∀ x Γ Γ', inN (V.hol (lpath (ι := Pts h) (P := fun x => Ords (offP h x)) y μ (2 * h + 1)
-    (offP h) (ordG h) x Γ Γ'))
-
-variable {inN inN' : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop} {V : Config N n} {y : Site n}
-  {μ : Fin 4} {h : ℕ}
-
-/-- The loops lie in a larger set. -/
-theorem LoopsIn.mono (hV : LoopsIn inN V y μ h) (hN : ∀ W : GLN, inN W → inN' W) :
-    LoopsIn inN' V y μ h :=
-  fun x Γ Γ' ↦ hN _ (hV x Γ Γ')
-
-/-- The loops lie in the whole group: the condition is empty for the averages with the logarithm
-series on all of `GL(N, ℂ)`. -/
-@[simp]
-theorem loopsIn_true : LoopsIn (fun _ ↦ True) V y μ h :=
-  fun _ _ _ ↦ trivial
-
-/-- Upstream's `LoopsGood` is `LoopsIn` with the domain `‖W - 1‖ < 1` of the logarithm series. -/
-theorem loopsIn_iff_loopsGood :
-    LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < 1) V y μ h ↔ LoopsGood V y μ h :=
-  Iff.rfl
-
-/-- If the loops lie in a set inside the domain `‖W - 1‖ < 1` of the logarithm series, they lie in
-that domain (`LoopsGood`); for instance the loops of a configuration of the Core's `𝒪_c`, in the
-ball `Average.InBall r_G` with `r_G < 1`. -/
-theorem LoopsIn.loopsGood (hV : LoopsIn inN V y μ h)
-    (hN : ∀ W : GLN, inN W → ‖(W : Mat) - 1‖ < 1) : LoopsGood V y μ h :=
-  loopsIn_iff_loopsGood.1 (hV.mono hN)
-
-/-- **Where the loops lie in the domain of an average, it takes the first branch** (Core,
-`def:average`, `eq:average`): if the loops of the bond `c = (y, y + L e_μ)`, `L = 2h + 1`, lie in
-the domain `inN` of the group mean, on which the logarithm `log` is the series `LogM`, then the
-average `M(V)(c)` with `(inN, log)` is upstream's holomorphic average `avgM` (the first branch
-`e^{iβ_c(V)} V([c])` with the series).  For the Core's average (`Average.InBall r_G`,
-`Average.logU`) this is `M = avgM` on `𝒪_c`; it is why the cone condition of the mean transports
-asks `LoopsIn inN`: there the linear part `Qlin` of `avgM` is the linear part of `M`. -/
-theorem LoopsIn.avgG_eq_avgM [NeZero n] {log : GLN → Mat} (hV : LoopsIn inN V y μ h)
-    (hlog : ∀ W : GLN, inN W → log W = LogM (W : Mat)) :
-    avgG inN log V y μ h (2 * h + 1) = avgM V y μ h := by
-  have e : ((2 * h + 1 : ℕ) : ℤ) = 2 * (h : ℤ) + 1 := by push_cast; ring
-  have hV' : ∀ x Γ Γ', inN (V.hol (lpathZ (ι := Pts h) (P := fun x => Ords (offP h x)) y μ
-      (2 * h + 1) (offP h) (ordG h) x Γ Γ')) := by
-    rw [← e]
-    exact hV
-  rw [avgM, avgLogU_eq_avgLogZ, avgLogZ_eq_avgZ, e]
-  unfold avgG avgZ Average.avg Average.beta
-  have hs : ∀ x Γ Γ', log (V.hol (lpathZ (ι := Pts h) (P := fun x => Ords (offP h x)) y μ
-      (2 * h + 1) (offP h) (ordG h) x Γ Γ')) = LogM ((V.hol (lpathZ (ι := Pts h)
-      (P := fun x => Ords (offP h x)) y μ (2 * h + 1) (offP h) (ordG h) x Γ Γ') : GLN) : Mat) :=
-    fun x Γ Γ' ↦ hlog _ (hV' x Γ Γ')
-  simp only [loop_eq_holZ, hV', hs, implies_true, ↓reduceIte]
-
-end RelativeAverage
 
 namespace MultiscaleAverages
 

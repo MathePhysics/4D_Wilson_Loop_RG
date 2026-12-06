@@ -93,15 +93,11 @@ namespace Config
 variable {n : ℕ} {r : ℝ} {L : ℕ} {μ : Fin 4} {y : Site n}
 
 /-- The strict condition of radius `r ≤ 1` at the loops of a bond is upstream's
-`RelativeAverage.LoopsGood` (the loops lie in the domain of `Log`) at `L y`, for odd `L`. -/
+`RelativeAverage.LoopsGood` (the loops lie in the domain of `Log`) at `L y`, for odd `L`
+(`avgLoopsLtAt_iff_loopsIn`, `RelativeAverage.LoopsIn.loopsGood`). -/
 theorem AvgLoopsLtAt.loopsGood (hL : Odd L) (hr : r ≤ 1) {U : Config N (L * n)}
-    (h : U.AvgLoopsLtAt r L μ y) : RelativeAverage.LoopsGood U (scaleSite L y) μ (L / 2) := by
-  intro x Γ Γ'
-  have e : ((L : ℕ) : ℤ) = ((2 * (L / 2) + 1 : ℕ) : ℤ) := by
-    rw [Nat.two_mul_div_two_add_one_of_odd hL]
-  have hl := (h x Γ Γ').trans_le hr
-  rw [e] at hl
-  exact hl
+    (h : U.AvgLoopsLtAt r L μ y) : RelativeAverage.LoopsGood U (scaleSite L y) μ (L / 2) :=
+  ((avgLoopsLtAt_iff_loopsIn hL).1 h).loopsGood fun _ hW ↦ hW.trans_le hr
 
 variable {X : Type*} [TopologicalSpace X]
 

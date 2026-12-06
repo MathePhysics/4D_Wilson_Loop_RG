@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.BlockHolonomiesII
+import CoreLean.RelativeAverageLinear
 import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 /-!
@@ -12,7 +13,9 @@ blocks `B(c₋) ∪ B(c₊)` of a bond `c` satisfy `|U(∂p) - 1| ≤ α` with `
 every loop of `c` lies in the ball of radius `r_G`, so that the average at `c` takes the first
 branch of `eq:average`.  The proof is `lem:block-holonomies`(i), (ii)
 (`CoreLean.BlockHolonomies.loop_close`): a loop is reduced to the trivial path by at most `4L²`
-moves across such plaquettes.
+moves across such plaquettes.  It is stated once, for the loops of a bond in a set
+(`RelativeAverage.LoopsIn`, `Core/BondLoops.lean`), and read on the Core's lattices through
+`Config.avgLoopsAt_iff_loopsIn`.
 
 It then reduces the membership of a field in the domain `fineAvgDomainOn W j` of the averages read
 on a union `W` of cells of `T^{(j)}` to bounds on the plaquettes of the averages of the orders
@@ -28,7 +31,15 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 
 ## Main results
 
-* `CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`: the loops of one bond lie in the ball.
+* `CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS`: the loops of a bond of a gauge configuration
+  whose plaquettes on the two blocks of the bond are at most `α` lie in the closed ball of radius
+  `√N · 4 (2h + 1)² α` about `1`, on any lattice and for any half-width `h`;
+  `CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS`: in the domain of the logarithm series when
+  that radius is `< 1`.
+* `CoreLean.RelativeAverage.loopsIn_iff_loopsGood`, `CoreLean.RelativeAverage.LoopsIn.loopsGood`:
+  upstream's `LoopsGood` is `LoopsIn` for the open unit ball.
+* `CoreLean.Config.avgLoopsAt_of_plaqBoundHS`, `CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`:
+  the same on the lattices `L * n` of the Core's average, in the form of `𝒪_c`.
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le`: the plaquettes with
   corners in the two blocks of a bond of `T^{(i+1)}` whose ends are centres in a union `W` of
   cells are bounded by the plaquettes of the field of `T^{(i)}` with corners in `W`.
@@ -51,14 +62,37 @@ noncomputable section
 
 namespace CoreLean
 
-namespace WilsonLoop
-
-variable {N : ℕ} {G : GaugeGroup N} {n : ℕ}
+variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-open LatticePaths BlockPaths BlockHolonomies AverageHolo
+/-! ### The loops of a bond near `1` -/
+
+namespace RelativeAverage
+
+open LatticePaths BlockHolonomies
+
+variable {n : ℕ}
+
+section LoopsGood
+
+variable {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop} {V : Config N n} {y : Site n} {μ : Fin 4}
+  {h : ℕ}
+
+/-- Upstream's `LoopsGood` is `LoopsIn` with the domain `‖W - 1‖ < 1` of the logarithm series. -/
+theorem loopsIn_iff_loopsGood :
+    LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < 1) V y μ h ↔ LoopsGood V y μ h :=
+  Iff.rfl
+
+/-- If the loops lie in a set inside the domain `‖W - 1‖ < 1` of the logarithm series, they lie in
+that domain (`LoopsGood`); for instance the loops of a configuration of the Core's `𝒪_c`, in the
+ball `Average.InBall r_G` with `r_G < 1`. -/
+theorem LoopsIn.loopsGood (hV : LoopsIn inN V y μ h)
+    (hN : ∀ W : GLN, inN W → ‖(W : Mat) - 1‖ < 1) : LoopsGood V y μ h :=
+  loopsIn_iff_loopsGood.1 (hV.mono hN)
+
+end LoopsGood
 
 /-- Upstream's bound `PlaqBoundHS U R α` on the plaquettes with corners in `R` is antitone in `R`
 and monotone in `α`. -/
@@ -67,23 +101,81 @@ theorem _root_.CoreLean.BlockHolonomies.PlaqBoundHS.mono [NeZero n] {U : Config 
     PlaqBoundHS U R α' :=
   fun μ ν x hx ↦ (hP μ ν x (hx.mono hR)).trans hα
 
+variable [NeZero n]
+
+/-- **The loops of a bond of a gauge field with small plaquettes are near `1`** (Core,
+`lem:average-domain`(i), with `lem:block-holonomies`(ii), (i)): if the plaquettes of a gauge field
+with corners in the two blocks `RegB y h ∪ RegB (cPlus y μ h) h` of the bond from `y` in the
+direction `μ` are at most `α ≥ 0` in the Hilbert–Schmidt norm, then the loops of the bond lie in
+the closed ball of radius `√N · 4 (2h + 1)² α` about `1`: each is reduced to the trivial path by
+at most `4 (2h + 1)²` moves across such plaquettes (`BlockHolonomies.loop_close`).  With
+`√N · 4 (2h + 1)² α ≤ r_G` the loops lie in the ball of radius `r_G`, the condition of the
+Core's `𝒪_c` (`LoopsIn.mono`; `Config.avgLoopsAt_of_plaqBoundHS` on the lattices `L * n`); with
+`√N · 4 (2h + 1)² α < 1` in the domain of the logarithm series (`loopsGood_of_plaqBoundHS`). -/
+theorem loopsIn_of_plaqBoundHS {U : Config N n} (hU : U.IsGaugeField) {y : Site n}
+    {μ : Fin 4} {h : ℕ} {α : ℝ} (hα : 0 ≤ α)
+    (hP : PlaqBoundHS U (RegB y h ∪ RegB (cPlus y μ h) h) α) :
+    LoopsIn (Average.InBall (Real.sqrt N * (4 * (2 * h + 1) ^ 2 * α))) U y μ h :=
+  fun x Γ Γ' ↦ (loop_close hU hα y μ hP x Γ Γ').2
+
+/-- **The loops of a bond of a gauge field with small plaquettes lie in the domain of the
+logarithm series** (a variant of Core, `lem:average-domain`(i), with `lem:block-holonomies`(ii),
+(i)): if the plaquettes of a gauge field with corners in the two blocks
+`RegB y h ∪ RegB (cPlus y μ h) h` of the bond from `y` in the direction `μ` are at most `α` in the
+Hilbert–Schmidt norm, and `√N · 4 (2h + 1)² α < 1`, then the loops of the bond lie in the domain
+`‖W - 1‖ < 1` of upstream's series `LogM` (`LoopsGood`).  This is `loopsIn_of_plaqBoundHS`, which
+gives the radius `√N · 4 (2h + 1)² α`; with `√N · 4 (2h + 1)² α ≤ r_G` the same lemma puts the
+loops in the domain `𝒪_c` of the Core's average. -/
+theorem loopsGood_of_plaqBoundHS {U : Config N n} (hU : U.IsGaugeField) {y : Site n}
+    {μ : Fin 4} {h : ℕ} {α : ℝ} (hP : PlaqBoundHS U (RegB y h ∪ RegB (cPlus y μ h) h) α)
+    (hα : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * α) < 1) : LoopsGood U y μ h := by
+  refine (loopsIn_of_plaqBoundHS hU (le_max_right α 0)
+    (hP.mono subset_rfl (le_max_left α 0))).loopsGood fun W hW ↦ hW.trans_lt ?_
+  rcases le_total α 0 with h0 | h0
+  · rw [max_eq_right h0, mul_zero, mul_zero]
+    exact one_pos
+  · rwa [max_eq_left h0]
+
+end RelativeAverage
+
+/-! ### The loops of a bond of the Core's average -/
+
+open LatticePaths BlockPaths BlockHolonomies AverageHolo WilsonLoop in
+/-- **`lem:average-domain`(i), the loops**: for an odd `L`, if the plaquettes of a gauge
+configuration with corners in the two blocks of the bond `c` from `L y` in the direction `μ` are
+at most `α ≥ 0`, and `√N · 4L² α ≤ r`, then every loop of `c` lies in the ball of radius `r`:
+the configuration lies in `𝒪_c`.  This is `RelativeAverage.loopsIn_of_plaqBoundHS` with
+`h = L / 2`, by `Config.avgLoopsAt_iff_loopsIn`. -/
+theorem Config.avgLoopsAt_of_plaqBoundHS {n L : ℕ} [NeZero (L * n)] (hL : Odd L)
+    {U : Config N (L * n)} (hU : U.IsGaugeField) {r α : ℝ} (hα : 0 ≤ α)
+    (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r) {μ : Fin 4} {y : Site n}
+    (hP : PlaqBoundHS U (RegB (scaleSite L y) (L / 2) ∪
+      RegB (ofs (scaleSite L y) (Pi.single μ (L : ℤ))) (L / 2)) α) :
+    U.AvgLoopsAt r L μ y := by
+  have e : 2 * (L / 2) + 1 = L := Nat.two_mul_div_two_add_one_of_odd hL
+  have eR : (2 * ((L / 2 : ℕ) : ℝ) + 1) = L := by exact_mod_cast e
+  refine (Config.avgLoopsAt_iff_loopsIn hL).2
+    ((RelativeAverage.loopsIn_of_plaqBoundHS hU hα ?_).mono fun W hW ↦ hW.trans ?_)
+  · rwa [RelativeAverage.cPlus, e]
+  · rwa [eR]
+
+namespace WilsonLoop
+
+variable {G : GaugeGroup N} {n : ℕ}
+
+open LatticePaths BlockPaths BlockHolonomies AverageHolo
+
 /-- **`lem:average-domain`(i), the loops**: for an odd `L`, if the plaquettes of a gauge field with
 corners in the two blocks of the bond `c` from `L y` in the direction `μ` are at most `α ≥ 0`, and
-`√N · 4L² α ≤ r`, then every loop of `c` lies in the ball of radius `r`. -/
+`√N · 4L² α ≤ r`, then every loop of `c` lies in the ball of radius `r`
+(`Config.avgLoopsAt_of_plaqBoundHS`). -/
 theorem avgLoopsIn_bond_of_plaqBound {L : ℕ} [NeZero (L * n)] (hL : Odd L) (V : GField G (L * n))
     {r α : ℝ} (hα : 0 ≤ α) (hsmall : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) ≤ r) (μ : Fin 4)
     (y : Site n)
     (hP : PlaqBoundHS V.toConfig (RegB (scaleSite L y) (L / 2) ∪
       RegB (ofs (scaleSite L y) (Pi.single μ (L : ℤ))) (L / 2)) α) :
-    ∀ x Γ Γ', Average.InBall r (V.toConfig.hol (lpathZ (scaleSite L y) μ (L : ℤ)
-      (offP (L / 2)) (ordG (L / 2)) x Γ Γ')) := by
-  obtain ⟨h, rfl⟩ := hL
-  generalize hk : (2 * h + 1) / 2 = k at hP ⊢
-  obtain rfl : k = h := by omega
-  intro x Γ Γ'
-  have h2 := (loop_close V.isGaugeField_toConfig hα _ μ hP x Γ Γ').2
-  push_cast at hsmall
-  exact h2.trans hsmall
+    V.toConfig.AvgLoopsAt r L μ y :=
+  Config.avgLoopsAt_of_plaqBoundHS hL V.isGaugeField_toConfig hα hsmall hP
 
 /-- **`lem:average-domain`(i) on the whole lattice**: if every plaquette of a gauge field satisfies
 `|V(∂p) - 1| ≤ α` with `√N · 4L² α ≤ r`, the loops of every bond lie in the ball of radius `r`, so

@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
+import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.FieldAverageDomain
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.LocalAverages
@@ -15,7 +16,8 @@ import CoreLean.WilsonLoop.Core.StraightAverages
 averages: the block averages and their iterates (`M^j`), their domains for fields with small
 plaquettes and the domains read by the constraints of the layers, the plaquettes of the averages
 of a regular field, the averages of a straight extension, the locality and gauge covariance of
-the averages, and the bounds of the average of a field near the trivial field.  The guards are
+the averages, the loops of a bond in a set (`Core/BondLoops.lean`), and the bounds of the
+average of a field near the trivial field.  The guards are
 grouped by the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/
@@ -47,6 +49,30 @@ info: 'CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff
 
 /-! ### `Core.AverageDomain` -/
+
+/--
+info: 'CoreLean.RelativeAverage.loopsIn_iff_loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsIn_iff_loopsGood
+
+/--
+info: 'CoreLean.RelativeAverage.LoopsIn.loopsGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.LoopsIn.loopsGood
+
+/--
+info: 'CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsIn_of_plaqBoundHS
+
+/--
+info: 'CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS
 
 /--
 info: 'CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -123,6 +149,12 @@ info: 'CoreLean.BlockHolonomies.mem_regB_cast_iff' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.BlockHolonomies.mem_regB_cast_iff
+
+/--
+info: 'CoreLean.Config.avgLoopsAt_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.avgLoopsAt_of_plaqBoundHS
 
 /-! ### `Core.AveragePlaquettes` -/
 
@@ -302,6 +334,24 @@ info: 'CoreLean.Config.hol_lpathZ_congr' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms CoreLean.Config.hol_lpathZ_congr
 
+/--
+info: 'CoreLean.Config.forall_hol_lpathZ_iff_loopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.forall_hol_lpathZ_iff_loopsIn
+
+/--
+info: 'CoreLean.Config.avgLoopsAt_iff_loopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.avgLoopsAt_iff_loopsIn
+
+/--
+info: 'CoreLean.Config.avgLoopsLtAt_iff_loopsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.avgLoopsLtAt_iff_loopsIn
+
 /-! ### `Core.BlockAverageNearOne` -/
 
 /--
@@ -333,6 +383,26 @@ info: 'CoreLean.Average.norm_wsum_le' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms CoreLean.Average.norm_wsum_le
+
+/-! ### `Core.BondLoops` -/
+
+/--
+info: 'CoreLean.RelativeAverage.LoopsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.LoopsIn.mono
+
+/--
+info: 'CoreLean.RelativeAverage.loopsIn_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsIn_true
+
+/--
+info: 'CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.LoopsIn.avgG_eq_avgM
 
 /-! ### `Core.FieldAverageDomain` -/
 

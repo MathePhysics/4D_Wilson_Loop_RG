@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Proof.IteratedAverage
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Core.Grid
+import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.StraightExtension
 
 /-!
@@ -43,6 +44,9 @@ is what the closedness of the constraint sets of the variational problem needs
   continuous on the closed sets on which every step takes the first branch.
 * `CoreLean.Config.eventually_avgLoopsLtAt`: the strict condition is open along continuous
   families of configurations.
+* `CoreLean.Config.avgLoopsAt_iff_loopsIn`, `CoreLean.Config.avgLoopsLtAt_iff_loopsIn`: for odd
+  `L` the two conditions are `RelativeAverage.LoopsIn` (`Core/BondLoops.lean`) for the closed and
+  the open ball, at the centre `L y` with `L / 2` points on each side.
 * `CoreLean.WilsonLoop.blockPair_scaleSite`, `CoreLean.WilsonLoop.blockPair_ofs_single`: the
   centres of the two blocks of a bond lie in them.
 * `CoreLean.WilsonLoop.blockPair_of_mem_blockPaths`,
@@ -292,6 +296,37 @@ theorem _root_.CoreLean.Config.eventually_avgLoopsLtAt {X : Type*} [TopologicalS
     Filter.eventually_all.2 fun Γ' ↦ ?_
   exact ((Config.continuousAt_hol hU _).sub continuousAt_const).norm.eventually_lt
     continuousAt_const (h x Γ Γ')
+
+/-! #### The two conditions as loops of a bond in a set -/
+
+/-- For odd `L = 2h + 1` the loops `ℓ_c(x, Γ, Γ')` of the bond `c` from `L y` in the direction `μ`,
+read with the length `L` of the coarse bond, are the loops of upstream's relative averages, read
+with `h = L / 2` points on each side of the centre: their holonomies lie in a set `inN` if and only
+if `RelativeAverage.LoopsIn inN` holds at `L y`. -/
+theorem _root_.CoreLean.Config.forall_hol_lpathZ_iff_loopsIn (hL : Odd L) (inN : GLN → Prop) :
+    (∀ (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)),
+      inN (U.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ'))) ↔
+      RelativeAverage.LoopsIn inN U (scaleSite L y) μ (L / 2) := by
+  have e : ((L : ℕ) : ℤ) = ((2 * (L / 2) + 1 : ℕ) : ℤ) := by
+    rw [Nat.two_mul_div_two_add_one_of_odd hL]
+  rw [e]
+  rfl
+
+/-- **`𝒪_c` is the set of the configurations whose loops lie in the ball** (Core, `def:average`):
+for odd `L`, the condition `AvgLoopsAt` of the Core's average at the bond from `L y` is
+`RelativeAverage.LoopsIn (Average.InBall r)` at `L y`, with `L / 2` points on each side of the
+centre of a block. -/
+theorem _root_.CoreLean.Config.avgLoopsAt_iff_loopsIn (hL : Odd L) :
+    U.AvgLoopsAt r L μ y ↔
+      RelativeAverage.LoopsIn (Average.InBall r) U (scaleSite L y) μ (L / 2) :=
+  Config.forall_hol_lpathZ_iff_loopsIn hL _
+
+/-- For odd `L`, the strict condition `AvgLoopsLtAt` at the bond from `L y` is
+`RelativeAverage.LoopsIn` for the open ball `‖W - 1‖ < r` at `L y`. -/
+theorem _root_.CoreLean.Config.avgLoopsLtAt_iff_loopsIn (hL : Odd L) :
+    U.AvgLoopsLtAt r L μ y ↔
+      RelativeAverage.LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < r) U (scaleSite L y) μ (L / 2) :=
+  Config.forall_hol_lpathZ_iff_loopsIn (U := U) (y := y) (μ := μ) hL fun W ↦ ‖(W : Mat) - 1‖ < r
 
 end AvgLoopsLtAt
 
