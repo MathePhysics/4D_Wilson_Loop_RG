@@ -68,6 +68,24 @@ info: 'CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm' depends on axioms
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.expect_eq_renormComplex_div_renorm
 
+/--
+info: 'CoreLean.Config.blockAverage_mem_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_mem_of_isGField
+
+/--
+info: 'CoreLean.GaugeGroup.avg_logU_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.avg_logU_mem
+
+/--
+info: 'CoreLean.GaugeGroup.beta_logU_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.beta_logU_mem_lie
+
 /-! ### `Proof.CentreSymmetry` -/
 
 /--

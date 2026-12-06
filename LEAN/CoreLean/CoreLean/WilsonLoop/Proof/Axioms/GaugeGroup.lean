@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 
@@ -231,6 +232,26 @@ info: 'CoreLean.GaugeGroup.LieSpace.compress_eq_restrict' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.compress_eq_restrict
 
+/-! ### `GaugeGroup.LieSubspace` -/
+
+/--
+info: 'CoreLean.GaugeGroup.LieInput.isClosed_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieInput.isClosed_lie
+
+/--
+info: 'CoreLean.GaugeGroup.LieInput.isClosed_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieInput.isClosed_lieC
+
+/--
+info: 'CoreLean.GaugeGroup.expU_I_smul_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.expU_I_smul_mem
+
 /-! ### `GaugeGroup.Logarithm` -/
 
 /--
@@ -274,6 +295,12 @@ info: 'CoreLean.continuous_expU' depends on axioms: [propext, Classical.choice, 
 -/
 #guard_msgs in
 #print axioms CoreLean.continuous_expU
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie
 
 /-! ### `GaugeGroup.Representation` -/
 

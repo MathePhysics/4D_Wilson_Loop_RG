@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.Core.UnitAverageLoops
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
@@ -584,13 +585,13 @@ info: 'CoreLean.WilsonLoop.norm_unitC2_apply_le' depends on axioms: [propext, Cl
 #print axioms CoreLean.WilsonLoop.norm_unitC2_apply_le
 
 /--
-info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitQc_mapsTo_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitQc_mapsTo_lie
 
 /--
-info: 'CoreLean.WilsonLoop.unitC_apply_mem_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitC_apply_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitC_apply_mem_lie
@@ -718,6 +719,72 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall' dep
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.norm_unitC2_apply_le_of_forall
+
+/-! ### `Core.UnitAverageReal` -/
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.apply_mem_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.apply_mem_carrier
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.moveC_apply_mem_carrier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.moveC_apply_mem_carrier
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.blockAverage_moveC_mul_inv_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.blockAverage_moveC_mul_inv_mem
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.eventually_unitAvgLog_smul_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.eventually_unitAvgLog_smul_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQ_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitC_apply_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitC_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lie
 
 /-! ### `Core.UnitAverageTrivial` -/
 

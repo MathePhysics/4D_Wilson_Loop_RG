@@ -52,8 +52,9 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 
 ## Main results
 
-* `CoreLean.GaugeGroup.avg_logU_mem`, `CoreLean.WilsonLoop.blockAverage_mem`: the average of a
-  gauge field with values in `G` has values in `G` (`lem:average`(i) of the Core).
+* `CoreLean.GaugeGroup.avg_logU_mem`, `CoreLean.Config.blockAverage_mem_of_isGField`,
+  `CoreLean.WilsonLoop.blockAverage_mem`: the average of a gauge field with values in `G` has
+  values in `G` (`lem:average`(i) of the Core).
 * `CoreLean.Average.measurable_avg_inBall`, `CoreLean.WilsonLoop.measurable_blockAverage`: the
   average is measurable: it is continuous on the closed set `⋂_ℓ {‖U(ℓ) - 1‖ ≤ r}` and equal
   to the continuous map `U ↦ U([c])` off it.
@@ -188,21 +189,21 @@ variable {G : GaugeGroup N}
 variable {ι : Type*} [Fintype ι] {P P' : ι → Type*} [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)]
 
 /-- `β_c(U) ∈ 𝔤` for transports in `G` whose loops lie in the ball of radius `r_G` (the last
-clause of `lem:average`(i) of the Core). -/
-theorem beta_logU_mem_lie (hG : IsClosed G.mats) {r : ℝ} (hr : G.IsLogRadius r)
+clause of `lem:average`(i) of the Core).  The sum of the elements `(1/i) log U(ℓ) ∈ 𝔤` of the
+chart lies in `𝔤` by the first sentence of `lem:lie-algebra` (`GaugeGroup.LieInput`), which holds
+for a closed group (`GaugeGroup.lieInput_of_isClosed`). -/
+theorem beta_logU_mem_lie (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r)
     (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀ x, P' x → GLN) (k : GLN)
     (hmem : ∀ x Γ Γ', Average.loop g h g' k x Γ Γ' ∈ G.carrier)
     (hN : ∀ x Γ Γ', Average.InBall r (Average.loop g h g' k x Γ Γ')) :
     Average.beta Average.logU g h g' k ∈ G.lie := by
-  refine sum_mem_lie hG _ _ fun x _ ↦ sum_mem_lie hG _ _ fun Γ _ ↦
-    sum_mem_lie hG _ _ fun Γ' _ ↦ ?_
-  obtain ⟨A, hA, -, -, hlog, -⟩ := hr.chart _ (hmem x Γ Γ') (hN x Γ Γ')
-  rw [wt_eq, Average.logU, hlog, smul_smul (1 / Complex.I), one_div,
-    inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
-  exact G.smul_mem_lie hA _
+  refine hG.sum_mem _ fun x _ ↦ hG.sum_mem _ fun Γ _ ↦ hG.sum_mem _ fun Γ' _ ↦ ?_
+  rw [wt_eq]
+  exact G.smul_mem_lie (hr.smul_logM_mem_lie (hmem x Γ Γ') (hN x Γ Γ')) _
 
-/-- The average of transports in `G` lies in `G` (`lem:average`(i) of the Core). -/
-theorem avg_logU_mem (hG : IsClosed G.mats) {r : ℝ} (hr : G.IsLogRadius r)
+/-- The average of transports in `G` lies in `G` (`lem:average`(i) of the Core), under the first
+sentence of `lem:lie-algebra` (`GaugeGroup.LieInput`). -/
+theorem avg_logU_mem (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r)
     (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀ x, P' x → GLN) (k : GLN)
     (hg : ∀ x Γ, g x Γ ∈ G.carrier) (hh : ∀ x, h x ∈ G.carrier)
     (hg' : ∀ x Γ', g' x Γ' ∈ G.carrier) (hk : k ∈ G.carrier) :
@@ -266,6 +267,15 @@ theorem Config.blockAverage_eq_avgG_chart {G : GaugeGroup N} {r : ℝ} (hr : G.I
   · rw [AverageHolo.loop_eq_holZ]
     exact hN x Γ Γ'
 
+/-- **The average of a configuration with values in `G` lies in `G`** (`lem:average`(i) of the
+Core), under the first sentence of `lem:lie-algebra` (`GaugeGroup.LieInput`). -/
+theorem Config.blockAverage_mem_of_isGField {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ}
+    (hr : G.IsLogRadius r) (L : ℕ) [NeZero (L * n)] {U : Config N (L * n)}
+    (hU : LatticeKappa.IsGField G U) (μ : Fin 4) (y : Site n) :
+    U.blockAverage r L μ y ∈ G.carrier :=
+  GaugeGroup.avg_logU_mem hG hr _ _ _ _ (fun _ _ ↦ hU.hol_mem _) (fun _ ↦ hU.hol_mem _)
+    (fun _ _ ↦ hU.hol_mem _) (hU.hol_mem _)
+
 namespace WilsonLoop
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ)
@@ -274,10 +284,9 @@ include hr in
 /-- The average of a gauge field with values in `G` has values in `G`
 (`lem:average`(i) of the Core). -/
 theorem blockAverage_mem [NeZero (L * n)] (V : GField G (L * n)) (μ : Fin 4) (y : Site n) :
-    V.toConfig.blockAverage r L μ y ∈ G.carrier := by
-  have hV := V.isGField_toConfig
-  exact GaugeGroup.avg_logU_mem G.isClosed_mats hr _ _ _ _ (fun _ _ ↦ hV.hol_mem _)
-    (fun _ ↦ hV.hol_mem _) (fun _ _ ↦ hV.hol_mem _) (hV.hol_mem _)
+    V.toConfig.blockAverage r L μ y ∈ G.carrier :=
+  Config.blockAverage_mem_of_isGField (GaugeGroup.lieInput_of_isClosed G.isClosed_mats) hr L
+    V.isGField_toConfig μ y
 
 /-- The average `M : GField G (L * n) → GField G n` of the gauge fields with values in `G`
 (`def:average` of the Core), with the number `r_G` given by `hr`. -/

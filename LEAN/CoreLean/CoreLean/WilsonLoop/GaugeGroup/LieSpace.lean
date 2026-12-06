@@ -1,6 +1,7 @@
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.OpNorm
+import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.Lattice
 
@@ -216,8 +217,8 @@ theorem continuous_val : Continuous (val (hG := hG)) := LinearMap.continuous_of_
 
 /-! ### The exponential chart -/
 
-theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier := by
-  simpa using (val_mem X).2 1
+theorem expU_mem (X : LieSpace hG) : expU (Complex.I • val X) ∈ G.carrier :=
+  expU_I_smul_mem (val_mem X)
 
 /-- **The exponential chart** `X ↦ e^{iX}` of `G` on `𝔤` (Core, `def:haar-density`). -/
 def expChart (X : LieSpace hG) : G.carrier := ⟨expU (Complex.I • val X), expU_mem X⟩

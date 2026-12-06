@@ -141,13 +141,13 @@ info: 'CoreLean.WilsonLoop.iteratedFDeriv_two_unitD_apply' depends on axioms: [p
 #print axioms CoreLean.WilsonLoop.iteratedFDeriv_two_unitD_apply
 
 /--
-info: 'CoreLean.WilsonLoop.mem_lie_of_unitFixedPoint' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.mem_lie_of_unitFixedPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.mem_lie_of_unitFixedPoint
 
 /--
-info: 'CoreLean.WilsonLoop.unitD_apply_mem_lie' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.unitD_apply_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitD_apply_mem_lie
@@ -163,3 +163,21 @@ info: 'CoreLean.WilsonLoop.unitD_apply_mem_lieC' depends on axioms: [propext, so
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitD_apply_mem_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.mapsTo_unitFixedMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mapsTo_unitFixedMap
+
+/--
+info: 'CoreLean.WilsonLoop.inverse_unitQc_mapsTo_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.inverse_unitQc_mapsTo_lie
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedMap_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedMap_mem_lie

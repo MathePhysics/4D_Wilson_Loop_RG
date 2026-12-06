@@ -4,7 +4,10 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
@@ -18,6 +21,7 @@ import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
@@ -191,6 +195,22 @@ info: 'analyticOnNhd_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propex
 #guard_msgs in
 #print axioms analyticOnNhd_of_isFixedPt_of_lipschitzOnWith
 
+/-! ### `ForMathlib.Analysis.Analytic.IsolatedZeros` -/
+
+/--
+info: 'AnalyticOnNhd.mapsTo_of_frequently_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.mapsTo_of_frequently_mem
+
+/-! ### `ForMathlib.Analysis.Analytic.Uniqueness` -/
+
+/--
+info: 'AnalyticOnNhd.mapsTo_of_eventually_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AnalyticOnNhd.mapsTo_of_eventually_mem
+
 /-! ### `ForMathlib.Analysis.CStarAlgebra.Exponential` -/
 
 /--
@@ -210,6 +230,20 @@ info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
+
+/-! ### `ForMathlib.Analysis.Calculus.Deriv.Slope` -/
+
+/--
+info: 'HasDerivAt.mem_of_eventually_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms HasDerivAt.mem_of_eventually_mem
+
+/--
+info: 'fderiv_apply_mem_of_eventually_ofReal_smul_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms fderiv_apply_mem_of_eventually_ofReal_smul_mem
 
 /-! ### `ForMathlib.Analysis.Calculus.FDeriv.Analytic` -/
 
@@ -454,6 +488,14 @@ info: 'LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate' depends on axiom
 -/
 #guard_msgs in
 #print axioms LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate
+
+/-! ### `ForMathlib.LinearAlgebra.FiniteDimensional.Basic` -/
+
+/--
+info: 'LinearMap.mapsTo_of_leftInverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.mapsTo_of_leftInverse
 
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.Basic` -/
 
@@ -854,6 +896,12 @@ info: 'continuousAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms continuousAt_of_isFixedPt_of_lipschitzOnWith
+
+/--
+info: 'LipschitzOnWith.mem_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LipschitzOnWith.mem_of_isFixedPt
 
 /-! ### `ForMathlib.Topology.Polish` -/
 

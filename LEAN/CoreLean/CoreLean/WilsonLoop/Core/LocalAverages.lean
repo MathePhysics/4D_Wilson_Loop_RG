@@ -35,6 +35,8 @@ of `𝔙_W(V)` therefore read upstream's holomorphic averages.
   `CoreLean.Config.blockAverage_congr`: the locality of the average as an equality, for every
   domain and logarithm of the group mean, and for the average `M` of `def:average`
   (`lem:average`(ii)).
+* `CoreLean.Config.blockAverage_mem_of_mem_blockPair`: the average at a bond of a configuration with
+  values in `G` on the bonds of its two blocks lies in `G` (`lem:average`(i), (ii)).
 * `CoreLean.WilsonLoop.stepAverage_apply_congr`: the locality of the average `M` of a step,
   from `T^{(i)}` to `T^{(i+1)}`, for fields which agree on the bonds of a union of cells containing
   the ends of the bond.
@@ -159,6 +161,29 @@ theorem Config.blockAverage_congr {r : ℝ} {L m : ℕ} [NeZero (L * m)] (hL : O
     (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → U σ w = U' σ w) :
     U.blockAverage r L μ y = U'.blockAverage r L μ y :=
   WilsonLoop.avgG_scaleSite_congr hL hm _ _ μ y h
+
+/-- **The average of a configuration with values in `G` on the two blocks lies in `G`** (Core,
+`lem:average`(i), (ii)): a configuration whose values on the positive bonds with both ends in the
+two blocks `B^1(c_-) ∪ B^1(c_+)` of the bond `c` lie in `G` has its average at `c` in `G`, for an
+odd `L` and a block lattice with at least two points per side, under the first sentence of
+`lem:lie-algebra` (`GaugeGroup.LieInput`).  By the locality of the average
+(`Config.blockAverage_congr`) it is the average of the configuration which is `1` off these
+bonds, a configuration with values in `G` (`Config.blockAverage_mem_of_isGField`). -/
+theorem Config.blockAverage_mem_of_mem_blockPair {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ}
+    (hr : G.IsLogRadius r) {L m : ℕ} [NeZero (L * m)] (hL : Odd L) (hm : 2 ≤ m)
+    {U : Config N (L * m)} {μ : Fin 4} {y : Site m}
+    (hU : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → U σ w ∈ G.carrier) :
+    U.blockAverage r L μ y ∈ G.carrier := by
+  classical
+  let U' : Config N (L * m) := fun σ w ↦
+    if blockPair L μ y w ∧ blockPair L μ y (w + unit _ σ) then U σ w else 1
+  have hU' : LatticeKappa.IsGField G U' := fun σ w ↦ by
+    simp only [U']
+    split_ifs with h
+    · exact hU σ w h.1 h.2
+    · exact G.carrier.one_mem
+  rw [Config.blockAverage_congr (U' := U') hL hm fun σ w hw hw' ↦ by simp [U', hw, hw']]
+  exact Config.blockAverage_mem_of_isGField hG hr L hU' μ y
 
 /-! ### Locality of upstream's average and the backward cone -/
 

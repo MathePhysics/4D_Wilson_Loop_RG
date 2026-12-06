@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
+import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.UnitAverageQ
@@ -19,8 +19,9 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
 
 ## Main statements
 
-* `lem:unit-average-bond`, sorried: (iv) `unitQc_mapsTo_lie`, `unitC_apply_mem_lie`; on `𝔤^c`,
-  `unitQc_mapsTo_lieC`, `unitC_apply_mem_lieC`.
+* `lem:unit-average-bond`(iv): `unitQc_mapsTo_lie`, `unitC_apply_mem_lie`, from
+  `Core/UnitAverageReal.lean`.
+* `lem:unit-average-bond`, sorried: on `𝔤^c`, `unitQc_mapsTo_lieC`, `unitC_apply_mem_lieC`.
 * Proved from the bound `1/4` of the matrix under the logarithm
   (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), the form of `q_c`
   near the trivial field (`IsNearTrivialWith.exists_unitQc_eq_of_lt`,
@@ -51,7 +52,8 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
   (`differentiableOn_unitAvgLog_apply`), Mathlib lacking the analyticity of holomorphic maps of
   several variables.  The bound of `C̃^{(2)}`, an iterated derivative, needs the analyticity,
   which `Core/BlockAverageAnalytic.lean` proves from upstream's analyticity of `avgM`.
-* **What rests on a leaf.**  All of (i) and (ii) rest on no leaf.
+* **What rests on a leaf.**  All of (i) and (ii), and the statements on `𝔤` of (iv), rest on no
+  leaf; the statements on `𝔤^c` are sorried.
 * **`𝔤^c`.**  The Core states the lemma for forms `A`, `B` with values in `𝔤^c`.  The hypothesis
   `IsNearTrivialWith` asks nothing of the values of `A`, and the statements hold for all forms
   `B`; the statements on `𝔤^c` and `𝔤` ask for these values where they are needed.  As in
@@ -84,7 +86,7 @@ section UnitAverageEstimates
 
 variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
 
-/-! ### `lem:unit-average-bond`, sorried -/
+/-! ### `lem:unit-average-bond` -/
 
 section Estimates
 
@@ -383,26 +385,30 @@ theorem norm_unitC2_apply_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     norm_num
 
 /-- **`lem:unit-average-bond`(iv), `q_c` is real**: if `A` has values in `𝔤`, `q_c` maps `𝔤` to
-itself.  As for the statements on `𝔤^c`, the
-hypothesis `G.LieInput` (`𝔤` closed under addition and the bracket, `lem:lie-algebra`) stands for
-the Core's `G` compact connected, under which it holds (`GaugeGroup.lieInput_of_isClosed`); it is
-true without the hypothesis (Yamabe's theorem), which is out of scope here. -/
+itself; the case `ρ = r_0²/(32 L³)` of `IsNearTrivialWith.unitQc_mapsTo_lie`
+(`Core/UnitAverageReal.lean`, with the repair of the Core's proof described there).  As for the
+statements on `𝔤^c`, the hypothesis `G.LieInput` (`𝔤` closed under addition and the bracket,
+`lem:lie-algebra`) stands for the Core's `G` compact connected, under which it holds
+(`GaugeGroup.lieInput_of_isClosed`); it is true without the hypothesis (Yamabe's theorem), which
+is out of scope here. -/
 theorem unitQc_mapsTo_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
-    Set.MapsTo (unitQc r L V c) G.lie G.lie := by
-  sorry
+    Set.MapsTo (unitQc r L V c) G.lie G.lie :=
+  h.unitQc_mapsTo_lie hG hr hL hm (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos) hA
 
 /-- **`lem:unit-average-bond`(iv), `C̃` is real**: if `A` and `B` have values in `𝔤` on the bonds
-of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤`.  The hypothesis `G.LieInput` is as in
-`unitQc_mapsTo_lie`. -/
+of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤`; the case `ρ = r_0²/(32 L³)` of
+`IsNearTrivialWith.unitC_apply_mem_lie` (`Core/UnitAverageReal.lean`).  The hypothesis
+`G.LieInput` is as in `unitQc_mapsTo_lie`. -/
 theorem unitC_apply_mem_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
-    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lie := by
-  sorry
+    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lie :=
+  h.unitC_apply_mem_lie hG hr hL hm (unitNearRadius_le_unitRadius_div_four hr.pos hL.pos) hA hBg
+    hB
 
 /-! #### The statements on `𝔤^c`
 

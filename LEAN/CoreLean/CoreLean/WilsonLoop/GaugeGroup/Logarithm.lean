@@ -110,6 +110,13 @@ theorem argSelfAdjoint_mem_lie (hr : G.IsLogRadius r) {W : G.carrier}
   obtain ⟨A, hA, hπ, hexp, -, -⟩ := hr.chart W W.2 hW
   rwa [argSelfAdjoint_eq hA hπ hexp]
 
+/-- **`log W ∈ i𝔤` near `1`** (`lem:logarithm`(ii)): for `W ∈ G` with `‖W - 1‖ ≤ r_G`,
+`(1/i) log W ∈ 𝔤`, the element `A` of the chart with `log W = iA`. -/
+theorem smul_logM_mem_lie (hr : G.IsLogRadius r) {W : GLN} (hW : W ∈ G.carrier)
+    (hW₁ : ‖(W : Mat) - 1‖ ≤ r) : (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie := by
+  obtain ⟨A, hA, -, -, hlog, -⟩ := hr.chart W hW hW₁
+  rwa [hlog, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
+
 end IsLogRadius
 
 end GaugeGroup

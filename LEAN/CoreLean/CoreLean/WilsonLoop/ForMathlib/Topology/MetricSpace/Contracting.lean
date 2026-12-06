@@ -2,6 +2,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Dynamics.FixedPoints.Basic
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Fixed points of maps which contract on a set
@@ -9,8 +10,8 @@ import Mathlib.Topology.Algebra.Ring.Real
 Mathlib's `ContractingWith.dist_le_of_fixedPoint` bounds the distance to the fixed point of a map
 which contracts the whole space.  Here the map need only be `K`-Lipschitz, with `K < 1`, on a set
 containing the points involved, and the fixed points of a family of such maps depend continuously
-on the parameter.  Neither statement needs completeness: the fixed points are given, not
-constructed.
+on the parameter; and a fixed point lies in every nonempty closed set which the map preserves.
+None of these statements needs completeness: the fixed points are given, not constructed.
 
 ## Main statements
 
@@ -18,6 +19,8 @@ constructed.
   point and `f` is `K`-Lipschitz on a set containing `x` and `y`.
 * `continuousAt_of_isFixedPt_of_lipschitzOnWith`: the fixed points of a family of contractions
   which is continuous in the parameter are continuous in the parameter.
+* `LipschitzOnWith.mem_of_isFixedPt`: a fixed point in `s` of a map which contracts `s` lies in
+  every nonempty closed subset of `s` which the map preserves.
 -/
 
 open Filter Function Set
@@ -60,3 +63,27 @@ theorem continuousAt_of_isFixedPt_of_lipschitzOnWith [TopologicalSpace X] {Φ : 
     simpa [hfix.self_of_nhds.eq] using this
   exact tendsto_iff_dist_tendsto_zero.2
     (squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) key hlim)
+
+/-- **A fixed point lies in every closed invariant set.**  Let `f` be `K`-Lipschitz, `K < 1`, on a
+set `s`, and let `t ⊆ s` be a nonempty closed set which `f` maps into itself.  Then every fixed
+point `x ∈ s` of `f` lies in `t`: the iterates `f^[n] y` of a point `y ∈ t` stay in `t` and
+converge to `x`, since `dist (f^[n] y) x ≤ K ^ n dist y x`. -/
+theorem LipschitzOnWith.mem_of_isFixedPt {f : Z → Z} {s t : Set Z} {K : ℝ≥0}
+    (hf : LipschitzOnWith K f s) (hK : K < 1) (ht : IsClosed t) (hts : t ⊆ s) (hft : MapsTo f t t)
+    (hne : t.Nonempty) {x : Z} (hx : x ∈ s) (hfx : IsFixedPt f x) : x ∈ t := by
+  obtain ⟨y, hy⟩ := hne
+  have hd : ∀ n : ℕ, dist (f^[n] y) x ≤ K ^ n * dist y x := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      calc dist (f^[n + 1] y) x = dist (f (f^[n] y)) (f x) := by
+            rw [iterate_succ_apply', hfx.eq]
+        _ ≤ K * dist (f^[n] y) x := hf.dist_le_mul _ (hts (hft.iterate n hy)) _ hx
+        _ ≤ K * (K ^ n * dist y x) := by gcongr
+        _ = K ^ (n + 1) * dist y x := by ring
+  have hlim : Tendsto (fun n : ℕ ↦ (K : ℝ) ^ n * dist y x) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one K.2 (by exact_mod_cast hK)).mul_const
+      (dist y x)
+  exact ht.mem_of_tendsto (tendsto_iff_dist_tendsto_zero.2
+    (squeeze_zero (fun _ ↦ dist_nonneg) hd hlim)) (Eventually.of_forall fun n ↦ hft.iterate n hy)
