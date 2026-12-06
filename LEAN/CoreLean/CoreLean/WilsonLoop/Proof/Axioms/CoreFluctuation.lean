@@ -721,6 +721,12 @@ info: 'CoreLean.WilsonLoop.val_compressForms_apply_of_mem' depends on axioms: [p
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.val_compressForms_apply_of_mem
 
+/--
+info: 'CoreLean.WilsonLoop.lieForm_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_single
+
 /-! ### `Core.StepWeights` -/
 
 /--

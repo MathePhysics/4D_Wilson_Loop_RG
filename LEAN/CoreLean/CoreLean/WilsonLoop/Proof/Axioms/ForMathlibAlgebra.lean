@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
@@ -660,6 +661,20 @@ info: 'ContinuousLinearMap.mapsTo_ringInverse' depends on axioms: [propext, Clas
 -/
 #guard_msgs in
 #print axioms ContinuousLinearMap.mapsTo_ringInverse
+
+/-! ### `ForMathlib.LinearAlgebra.Matrix.NonsingularInverse` -/
+
+/--
+info: 'Matrix.map_nonsing_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.map_nonsing_inv
+
+/--
+info: 'Matrix.map_nonsing_inv₀' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.map_nonsing_inv₀
 
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.Basic` -/
 

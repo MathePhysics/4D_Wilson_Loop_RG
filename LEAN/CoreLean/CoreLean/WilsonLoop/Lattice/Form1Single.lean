@@ -1,5 +1,6 @@
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 import CoreLean.Differences
+import CoreLean.WilsonLoop.Lattice.ConfigCast
 
 /-!
 # Forms carried by one bond — `Form1.single`, `Form1.eval`
@@ -21,6 +22,8 @@ at one bond, as continuous linear maps, with their API.  The Core uses them to w
   upstream's `CoreLean.single1 μ x Z` (`HessianOperator.lean`).
 * `CoreLean.Form1.single_apply`, `single_apply_self`, `single_apply_of_ne`, `eval_single`,
   `eval_single_of_ne`.
+* `CoreLean.Form1.cast_single`: the transport of `δ_b Z` along an equality of sizes is `δ_{b'} Z`,
+  `b'` the transported bond.
 
 ## Implementation notes
 
@@ -84,6 +87,12 @@ theorem eval_single (b : Fin 4 × Site n) (Z : Mat) : eval b (single b Z) = Z :=
 theorem eval_single_of_ne {b b' : Fin 4 × Site n} (h : b' ≠ b) (Z : Mat) :
     eval b' (single b Z) = 0 :=
   single_apply_of_ne Z h
+
+/-- The transport of a form carried by one bond is carried by the transported bond. -/
+theorem cast_single {n' : ℕ} (e : n = n') (b : Fin 4 × Site n) (Z : Mat) :
+    Form1.cast e (single b Z) = single (b.1, b.2.cast e) Z := by
+  subst e
+  rfl
 
 end Form1
 

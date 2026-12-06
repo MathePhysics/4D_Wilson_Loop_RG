@@ -460,6 +460,12 @@ info: 'CoreLean.WilsonLoop.haarDensity_pos' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.haarDensity_pos
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_hsOrthonormalBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_hsOrthonormalBasis
+
 /-! ### `GaugeGroup.HaarDensityGroupLaw` -/
 
 /--

@@ -22,7 +22,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
 
 * `CoreLean.WilsonLoop.norm_val_le_norm_lieForm`, `norm_lieForm_le_iff`: the supremum norm of
   `lieForm T B` is that of the values of `B`.
-* `CoreLean.WilsonLoop.lieForm_eq_sum`: `lieForm T B = Σ_{b ∈ T} δ_b B(b)`;
+* `CoreLean.WilsonLoop.lieForm_eq_sum`: `lieForm T B = Σ_{b ∈ T} δ_b B(b)`; `lieForm_single`:
+  `lieForm T (δ_b X) = δ_b X`;
   `lieForm_bondSplit_symm_zero`: the same for a function on the central bonds of `𝖼'`.
 * `CoreLean.WilsonLoop.lieRestrict_lieForm`, `lieForm_lieRestrict`: `lieRestrict` is a left
   inverse of `lieForm`, and a right inverse on the forms with values in `𝔤` on `T` which vanish
@@ -115,6 +116,13 @@ theorem lieForm_eq_sum {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) :
     exact (Form1.single_apply_self _ _).symm
   · rw [lieForm_apply_of_notMem B h]
     exact (Finset.sum_eq_zero fun b _ ↦ Form1.single_apply_of_ne _ fun e ↦ h (e ▸ b.2)).symm
+
+/-- **A function carried by one bond as a form**: `lieForm T (δ_b X) = δ_b X`. -/
+@[simp]
+theorem lieForm_single {T : Finset (Fin 4 × Site n)} (b : T) (X : LieSpace hG) :
+    lieForm hG T (Pi.single b X) = Form1.single b.1 (LieSpace.val X) := by
+  rw [lieForm_eq_sum, Finset.sum_eq_single b (fun b' _ hb' ↦ by simp [hb']) (by simp)]
+  simp
 
 /-- **A function on the central bonds as a form**: the function on `𝖻'` which vanishes on `𝖻'^*`
 and has the values `ν(c)` at the central bonds `b_0(c)` (`CoordinateSets.bondSplit`) is the form

@@ -20,7 +20,8 @@ of `B^1(c)`, `u(c_-) = 1`), these two facts move `F`, `Q̃` and `q_c` at `V` to 
 ## Main statements
 
 * `CoreLean.WilsonLoop.unitAvgLog_congr_config`, `unitQ_congr_config`, `unitQc_congr_config`,
-  `unitC_congr_config`, `unitH_congr_config`: locality in the configuration.
+  `unitC_congr_config`, `unitH_congr_config`, `unitProj_congr_config`: locality in the
+  configuration.
 * `CoreLean.RelativeAverage.AdF_single`: `Ad_u δ_b Z = δ_b Ad_{u(b_-)} Z`.
 * `CoreLean.WilsonLoop.unitAvgLog_gauge`, `unitQ_gauge`, `unitQc_gauge`: covariance.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_eq`,
@@ -129,6 +130,21 @@ theorem unitH_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * m)}
   refine ContinuousLinearMap.ext fun μ ↦ ?_
   rw [unitH_apply, unitH_apply]
   exact Finset.sum_congr rfl fun c hc ↦ by rw [unitQc_congr_config hL hm (h c hc)]
+
+/-- **Locality of `C`** (Core, `def:unit-average`(iii)): two configurations which agree on the
+bonds of the blocks `B^1(c)`, `c ∈ cs`, have the same map `C = 1 - h L Q̃`, since `h` reads only
+the values of `L Q̃ B` at the bonds of `cs` (`unitH_congr`, `unitH_congr_config`,
+`unitQ_congr_config`). -/
+theorem unitProj_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * m)}
+    {cs : Finset (Fin 4 × Site m)}
+    (h : ∀ c ∈ cs, ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
+      V σ w = V' σ w) :
+    unitProj r L V cs = unitProj r L V' cs := by
+  refine ContinuousLinearMap.ext fun B ↦ ?_
+  rw [unitProj_apply, unitProj_apply, unitH_congr_config hL hm h]
+  refine congrArg (B - ·) (unitH_congr fun c hc ↦ ?_)
+  rw [Pi.smul_apply, Pi.smul_apply, Pi.smul_apply, Pi.smul_apply,
+    unitQ_congr_config hL hm (h c hc)]
 
 /-! ### Covariance -/
 

@@ -133,6 +133,15 @@ theorem Ct2bil_cast (V : Config N n) (B B' : Form1 N n) (y : Site n) (μ : Fin 4
   subst e
   rfl
 
+omit [NeZero n] [NeZero n'] in
+/-- Upstream's `Q^{pl}` is invariant under the identification of the lattices. -/
+theorem _root_.CoreLean.RelativeAverage.Qpl_cast (V : Config N n) (y : Site n) (μ : Fin 4)
+    (h : ℕ) (B : Form1 N n) :
+    RelativeAverage.Qpl (V.cast e) (y.cast e) μ h (Form1.cast e B) =
+      RelativeAverage.Qpl V y μ h B := by
+  subst e
+  rfl
+
 omit [NeZero n] in
 /-- Upstream's `ι = δ_c (L q_c)⁻¹` commutes with the identification of the lattices. -/
 theorem iotaC_cast (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (Z : Mat) :

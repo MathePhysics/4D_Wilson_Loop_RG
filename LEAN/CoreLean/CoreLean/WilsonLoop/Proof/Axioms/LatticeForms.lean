@@ -55,6 +55,12 @@ info: 'CoreLean.Form1.eval_single_of_ne' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms CoreLean.Form1.eval_single_of_ne
 
+/--
+info: 'CoreLean.Form1.cast_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_single
+
 /-! ### `Lattice.Form1SupNorm` -/
 
 /--

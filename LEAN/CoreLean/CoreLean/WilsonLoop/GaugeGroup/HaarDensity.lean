@@ -30,7 +30,8 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * `CoreLean.WilsonLoop.chartHaar hG`: the Haar measure read in the chart on the ball, the
   library's `HaarChartDensity.ExpChart.nuL` read on `LieSpace hG` (`map_equivLieSub_chartHaar`).
 * `CoreLean.GaugeGroup.LieSpace.isometryHS hG`: `LieSpace hG` is upstream's Euclidean space
-  `RetainedUnit.HS hG`, as inner product spaces.
+  `RetainedUnit.HS hG`, as inner product spaces; `LieSpace.hsOrthonormalBasis hG`: upstream's
+  orthonormal basis `RetainedUnit.hsBasis hG` of `𝔤` as an orthonormal basis of `LieSpace hG`.
 
 ## Main statements
 
@@ -158,23 +159,29 @@ theorem val_isometryHS_apply [NeZero N] (X : LieSpace hG) :
     RetainedUnit.HS.val hG (isometryHS hG X) = val X :=
   rfl
 
+variable (hG) in
+/-- **Upstream's orthonormal basis of `𝔤` as an orthonormal basis of `LieSpace hG`**: the image of
+`stdOrthonormalBasis ℝ (RetainedUnit.HS hG)` under `isometryHS⁻¹`, whose vectors are the matrices
+of upstream's `RetainedUnit.hsBasis hG` (`val_hsOrthonormalBasis`). -/
+def hsOrthonormalBasis [NeZero N] :
+    OrthonormalBasis (Fin (Module.finrank ℝ (RetainedUnit.HS hG))) ℝ (LieSpace hG) :=
+  (stdOrthonormalBasis ℝ (RetainedUnit.HS hG)).map (isometryHS hG).symm
+
+/-- The vectors of `hsOrthonormalBasis` are those of upstream's `RetainedUnit.hsBasis`. -/
+@[simp]
+theorem val_hsOrthonormalBasis [NeZero N] (i : Fin (Module.finrank ℝ (RetainedUnit.HS hG))) :
+    val (hsOrthonormalBasis hG i) = (RetainedUnit.hsBasis hG i : Mat) :=
+  rfl
+
 /-- **`equivLieSub` carries the Lebesgue measure of `LieSpace hG` to upstream's Lebesgue measure
-`RetainedUnit.volG hG` of `𝔤`**: the image under `equivLieSub⁻¹` of the orthonormal basis
-`RetainedUnit.hsBasis hG` defining `volG` is orthonormal in `LieSpace hG`
-(`RetainedUnit.hsBasis_orthonormal`), so that its additive Haar measure is `volume`. -/
+`RetainedUnit.volG hG` of `𝔤`**: `volG` is the additive Haar measure of upstream's basis
+`RetainedUnit.hsBasis hG`, the image under `equivLieSub` of the orthonormal basis
+`hsOrthonormalBasis hG` of `LieSpace hG`, whose additive Haar measure is `volume`. -/
 theorem measurePreserving_equivLieSub [NeZero N] :
     MeasurePreserving (equivLieSub hG) volume (RetainedUnit.volG hG) := by
-  set b := (RetainedUnit.hsBasis hG).map (equivLieSub hG).symm.toLinearEquiv
-  have hb : Orthonormal ℝ b := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    rw [← RetainedUnit.hsBasis_orthonormal hG i j, RetainedUnit.hsInner_eq_traceForm]
-    simp only [b, Module.Basis.map_apply]
-    exact inner_def _ _
   refine ⟨(equivLieSub hG).continuous.measurable, ?_⟩
-  rw [← (b.toOrthonormalBasis hb).addHaar_eq_volume, Module.Basis.toBasis_toOrthonormalBasis,
-    Module.Basis.map_addHaar, RetainedUnit.volG]
-  exact congrArg Module.Basis.addHaar (Module.Basis.eq_of_apply_eq fun i ↦ by simp [b])
+  rw [← (hsOrthonormalBasis hG).addHaar_eq_volume, Module.Basis.map_addHaar, RetainedUnit.volG]
+  exact congrArg Module.Basis.addHaar (Module.Basis.eq_of_apply_eq fun i ↦ rfl)
 
 end GaugeGroup.LieSpace
 

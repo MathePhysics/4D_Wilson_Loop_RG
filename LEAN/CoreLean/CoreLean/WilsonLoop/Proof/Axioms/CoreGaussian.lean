@@ -146,6 +146,50 @@ info: 'CoreLean.WilsonLoop.map_gaussianOfForm_eq_multivariateGaussian_formCovari
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.map_gaussianOfForm_eq_multivariateGaussian_formCovariance
 
+/--
+info: 'CoreLean.WilsonLoop.IsOrthonormalCoords.trans_funCongrLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOrthonormalCoords.trans_funCongrLeft
+
+/--
+info: 'CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_comp_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_comp_symm
+
+/--
+info: 'CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_formCovariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_formCovariance
+
+/--
+info: 'CoreLean.WilsonLoop.IsOrthonormalCoords.map_gaussianOfForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsOrthonormalCoords.map_gaussianOfForm
+
+/--
+info: 'CoreLean.WilsonLoop.isOrthonormalCoords_piOrthonormalCoords' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isOrthonormalCoords_piOrthonormalCoords
+
+/--
+info: 'CoreLean.WilsonLoop.isOrthonormalCoords_repr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isOrthonormalCoords_repr
+
+/--
+info: 'CoreLean.WilsonLoop.piOrthonormalCoords_apply_eq_repr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.piOrthonormalCoords_apply_eq_repr
+
 /-! ### `Core.GaussianFormBridge` -/
 
 /--

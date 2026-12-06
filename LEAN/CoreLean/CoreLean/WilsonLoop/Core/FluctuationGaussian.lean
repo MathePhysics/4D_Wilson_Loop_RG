@@ -25,6 +25,8 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
   (`def:unit-form`(iii)); the zero operator when `A` is not invertible.
 * `CoreLean.WilsonLoop.blockKernel K b b'`: the kernel `𝒦(b, b') : F →ₗ F` of an operator `K` on
   the functions `T → F`, `(K B)(b) = Σ_{b'} 𝒦(b, b') B(b')` (`blockKernel_sum`).
+* `CoreLean.WilsonLoop.IsOrthonormalCoords φ`: linear coordinates `φ : (T → F) ≃ (κ → ℝ)` in
+  which the pairing is the dot product.
 * `CoreLean.WilsonLoop.piOrthonormalCoords T b`: the linear coordinates
   `T → F ≃ ((_ : T) × ι → ℝ)` given by an orthonormal basis `b` of `F` (Mathlib's `Pi.basis`),
   in which the pairing is the dot product.
@@ -34,9 +36,14 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
 * `CoreLean.WilsonLoop.isUnit_formOperator`: the operator of a positive definite form is
   invertible; `formCovariance_eq_symmCompOfNondegenerate`: `C` is the operator of the pairing
   relative to the polar form; `polar_formCovariance`: `Q(C B, B') = ⟨B, B'⟩`.
-* `CoreLean.WilsonLoop.map_gaussianOfForm_eq_multivariateGaussian_formCovariance`: **`μ_Q` is the
-  Gaussian measure with the covariance `C`**: in the coordinates of an orthonormal basis it is
-  `multivariateGaussian 0 Ĉ`, `Ĉ` the matrix of `C` in these coordinates.
+* `CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_comp_symm`,
+  `IsOrthonormalCoords.toMatrix'_formCovariance`: in orthonormal coordinates the matrix of `Q` is
+  that of its operator, and the matrix of `C` its inverse; `isOrthonormalCoords_repr`: the
+  coordinates of an orthonormal basis of `PiLp 2 (fun _ : T ↦ F)` are orthonormal;
+  `IsOrthonormalCoords.map_gaussianOfForm` and its case
+  `map_gaussianOfForm_eq_multivariateGaussian_formCovariance`: **`μ_Q` is the Gaussian measure
+  with the covariance `C`**: in orthonormal coordinates it is `multivariateGaussian 0 Ĉ`, `Ĉ` the
+  matrix of `C` in these coordinates.
 
 ## Implementation notes
 
@@ -194,11 +201,82 @@ end Kernel
 
 section Coordinates
 
-variable {ι : Type*} [Fintype ι]
+/-! ### Orthonormal coordinates -/
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+
+omit [FiniteDimensional ℝ F] in
+/-- **Orthonormal coordinates** of the functions `T → F`: a linear equivalence
+`φ : (T → F) ≃ (κ → ℝ)` in which the pairing `fluctPairing` is the dot product.  The coordinates
+of an orthonormal basis of `F` (`piOrthonormalCoords`) are such, and so are their
+reindexings (`IsOrthonormalCoords.trans_funCongrLeft`); in general they are the coordinates of an
+orthonormal basis of `PiLp 2 (fun _ : T ↦ F)` (`isOrthonormalCoords_repr`). -/
+def IsOrthonormalCoords (φ : (T → F) ≃ₗ[ℝ] (κ → ℝ)) : Prop :=
+  ∀ B B', fluctPairing T F B B' = φ B ⬝ᵥ φ B'
+
+omit [FiniteDimensional ℝ F] in
+/-- A reindexing of orthonormal coordinates is orthonormal. -/
+theorem IsOrthonormalCoords.trans_funCongrLeft {κ' : Type*} [Fintype κ']
+    {φ : (T → F) ≃ₗ[ℝ] (κ → ℝ)} (hφ : IsOrthonormalCoords φ) (e : κ' ≃ κ) :
+    IsOrthonormalCoords (φ.trans (LinearEquiv.funCongrLeft ℝ ℝ e)) := by
+  intro B B'
+  rw [hφ B B', dotProduct, dotProduct, ← e.sum_comp]
+  rfl
+
+variable [DecidableEq κ] {φ : (T → F) ≃ₗ[ℝ] (κ → ℝ)}
+
+/-- **The matrix of a form in orthonormal coordinates is the matrix of its operator.** -/
+theorem IsOrthonormalCoords.toMatrix'_comp_symm (hφ : IsOrthonormalCoords φ)
+    (Q : QuadraticForm ℝ (T → F)) :
+    QuadraticForm.toMatrix' (Q.comp φ.symm.toLinearMap) =
+      LinearMap.toMatrix' (φ.toLinearMap ∘ₗ formOperator Q ∘ₗ φ.symm.toLinearMap) := by
+  ext p q
+  rw [QuadraticForm.toMatrix', QuadraticMap.associated_comp, LinearMap.toMatrix₂'_apply,
+    LinearMap.toMatrix'_apply, LinearMap.compl₁₂_apply, QuadraticMap.associated_isSymm ℝ Q,
+    ← fluctPairing_formOperator, hφ]
+  simp [dotProduct_single]
+
+/-- **The matrix of the covariance in orthonormal coordinates is the inverse of the matrix of the
+form**, for every form: both sides are `Ring.inverse` of the matrix of the operator (zero where
+it is not invertible). -/
+theorem IsOrthonormalCoords.toMatrix'_formCovariance (hφ : IsOrthonormalCoords φ)
+    (Q : QuadraticForm ℝ (T → F)) :
+    LinearMap.toMatrix' (φ.toLinearMap ∘ₗ formCovariance Q ∘ₗ φ.symm.toLinearMap) =
+      (QuadraticForm.toMatrix' (Q.comp φ.symm.toLinearMap))⁻¹ := by
+  rw [hφ.toMatrix'_comp_symm, Matrix.nonsing_inv_eq_ringInverse, formCovariance]
+  exact map_ringInverse (φ.conjRingEquiv.trans LinearMap.toMatrixAlgEquiv'.toRingEquiv) _
+
+/-- **`μ_C` is the Gaussian measure of the covariance `C`** (Core, `def:unit-form`(iii)): for a
+positive definite form `Q` and orthonormal coordinates `φ`, the image of `μ_Q = gaussianOfForm Q`
+in the coordinates is `multivariateGaussian 0 Ĉ`, `Ĉ` the matrix of `C = formCovariance Q` in
+these coordinates. -/
+theorem IsOrthonormalCoords.map_gaussianOfForm [MeasurableSpace F] [BorelSpace F]
+    (hφ : IsOrthonormalCoords φ) {Q : QuadraticForm ℝ (T → F)} (hQ : Q.PosDef) :
+    (gaussianOfForm Q).map (fun B ↦ WithLp.toLp 2 (φ B)) =
+      multivariateGaussian 0
+        (LinearMap.toMatrix' (φ.toLinearMap ∘ₗ formCovariance Q ∘ₗ φ.symm.toLinearMap)) := by
+  rw [hφ.toMatrix'_formCovariance Q]
+  exact map_gaussianOfForm_eq_multivariateGaussian hQ φ.toContinuousLinearEquiv
+
+omit [FiniteDimensional ℝ F] [DecidableEq κ] in
+/-- **The coordinates of an orthonormal basis of `PiLp 2 (fun _ : T ↦ F)` are orthonormal**: the
+`repr` of the basis, read on `T → F` and with values in `κ → ℝ` (`WithLp` stripped on both
+sides). -/
+theorem isOrthonormalCoords_repr (b : OrthonormalBasis κ ℝ (PiLp 2 fun _ : T ↦ F)) :
+    IsOrthonormalCoords (((WithLp.linearEquiv 2 ℝ (T → F)).symm.trans
+      b.repr.toLinearEquiv).trans (WithLp.linearEquiv 2 ℝ (κ → ℝ))) := by
+  intro B B'
+  rw [fluctPairing_apply_eq_inner, ← b.repr.inner_map_map, EuclideanSpace.inner_eq_star_dotProduct,
+    dotProduct_comm]
+  rfl
+
+/-! ### The coordinates of an orthonormal basis -/
 
 variable (T) in
 /-- **The coordinates of the functions `T → F`** in an orthonormal basis `b` of `F`:
-`B ↦ (⟨t, i⟩ ↦ ⟨b_i, B(t)⟩)`, the coordinates of the product basis (`Pi.basis`). -/
+`B ↦ (⟨t, i⟩ ↦ ⟨b_i, B(t)⟩)`, the coordinates of the product basis (`Pi.basis`).  They are the
+coordinates of Mathlib's orthonormal basis `Pi.orthonormalBasis fun _ ↦ b` of
+`PiLp 2 (fun _ : T ↦ F)`, with `WithLp` stripped (`piOrthonormalCoords_apply_eq_repr`). -/
 def piOrthonormalCoords (b : OrthonormalBasis ι ℝ F) : (T → F) ≃ₗ[ℝ] ((_ : T) × ι → ℝ) :=
   (Pi.basis fun _ : T ↦ b.toBasis).equivFun
 
@@ -209,6 +287,16 @@ theorem piOrthonormalCoords_apply (b : OrthonormalBasis ι ℝ F) (B : T → F) 
   simp [piOrthonormalCoords]
 
 omit [FiniteDimensional ℝ F] in
+/-- `piOrthonormalCoords` is the `repr` of `Pi.orthonormalBasis fun _ ↦ b`, with `WithLp`
+stripped. -/
+theorem piOrthonormalCoords_apply_eq_repr (b : OrthonormalBasis ι ℝ F) (B : T → F) :
+    piOrthonormalCoords T b B =
+      WithLp.ofLp ((Pi.orthonormalBasis fun _ : T ↦ b).repr (WithLp.toLp 2 B)) := by
+  funext p
+  rw [piOrthonormalCoords_apply]
+  rfl
+
+omit [FiniteDimensional ℝ F] in
 /-- In orthonormal coordinates the pairing is the dot product. -/
 theorem fluctPairing_eq_dotProduct (b : OrthonormalBasis ι ℝ F) (B B' : T → F) :
     fluctPairing T F B B' = piOrthonormalCoords T b B ⬝ᵥ piOrthonormalCoords T b B' := by
@@ -217,6 +305,12 @@ theorem fluctPairing_eq_dotProduct (b : OrthonormalBasis ι ℝ F) (B B' : T →
   rw [← b.repr.inner_map_map, PiLp.inner_apply]
   simp [mul_comm]
 
+omit [FiniteDimensional ℝ F] in
+/-- The coordinates of an orthonormal basis are orthonormal coordinates. -/
+theorem isOrthonormalCoords_piOrthonormalCoords (b : OrthonormalBasis ι ℝ F) :
+    IsOrthonormalCoords (piOrthonormalCoords T b) :=
+  fluctPairing_eq_dotProduct b
+
 variable [DecidableEq ι] [DecidableEq T]
 
 /-- The matrix of a form in orthonormal coordinates is the matrix of its operator. -/
@@ -224,12 +318,8 @@ theorem toMatrix'_comp_piOrthonormalCoords_symm (b : OrthonormalBasis ι ℝ F)
     (Q : QuadraticForm ℝ (T → F)) :
     QuadraticForm.toMatrix' (Q.comp (piOrthonormalCoords T b).symm.toLinearMap) =
       LinearMap.toMatrix' ((piOrthonormalCoords T b).toLinearMap ∘ₗ formOperator Q ∘ₗ
-        (piOrthonormalCoords T b).symm.toLinearMap) := by
-  ext p q
-  rw [QuadraticForm.toMatrix', QuadraticMap.associated_comp, LinearMap.toMatrix₂'_apply,
-    LinearMap.toMatrix'_apply, LinearMap.compl₁₂_apply, QuadraticMap.associated_isSymm ℝ Q,
-    ← fluctPairing_formOperator, fluctPairing_eq_dotProduct b]
-  simp [dotProduct_single]
+        (piOrthonormalCoords T b).symm.toLinearMap) :=
+  (isOrthonormalCoords_piOrthonormalCoords b).toMatrix'_comp_symm Q
 
 /-- **`μ_C` is the Gaussian measure of the covariance `C`** (Core, `def:unit-form`(iii)): for a
 positive definite form `Q` and an orthonormal basis of `F`, the image of `μ_Q = gaussianOfForm Q`
@@ -239,16 +329,8 @@ theorem map_gaussianOfForm_eq_multivariateGaussian_formCovariance [MeasurableSpa
     [BorelSpace F] {Q : QuadraticForm ℝ (T → F)} (hQ : Q.PosDef) (b : OrthonormalBasis ι ℝ F) :
     (gaussianOfForm Q).map (fun B ↦ WithLp.toLp 2 (piOrthonormalCoords T b B)) =
       multivariateGaussian 0 (LinearMap.toMatrix' ((piOrthonormalCoords T b).toLinearMap ∘ₗ
-        formCovariance Q ∘ₗ (piOrthonormalCoords T b).symm.toLinearMap)) := by
-  have h := map_gaussianOfForm_eq_multivariateGaussian hQ
-    (piOrthonormalCoords T b).toContinuousLinearEquiv
-  refine h.trans (congrArg _ (Matrix.inv_eq_left_inv ?_))
-  rw [show ((piOrthonormalCoords T b).toContinuousLinearEquiv.symm :
-      ((_ : T) × ι → ℝ) →ₗ[ℝ] (T → F)) = (piOrthonormalCoords T b).symm.toLinearMap from rfl,
-    toMatrix'_comp_piOrthonormalCoords_symm, ← LinearMap.toMatrix'_comp]
-  convert LinearMap.toMatrix'_id
-  refine LinearMap.ext fun x ↦ ?_
-  simp [formCovariance_formOperator_apply hQ]
+        formCovariance Q ∘ₗ (piOrthonormalCoords T b).symm.toLinearMap)) :=
+  (isOrthonormalCoords_piOrthonormalCoords b).map_gaussianOfForm hQ
 
 end Coordinates
 

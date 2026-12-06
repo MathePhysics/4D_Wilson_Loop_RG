@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverageEstimates
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverageReal
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitFixedPoint
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitBondBridge
@@ -35,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitForm
 import CoreLean.WilsonLoop.Proof.Axioms.Cluster
 import CoreLean.WilsonLoop.Proof.Axioms.CoreRetainedOperators
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairCongr
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitCovariance
 
 /-!
 # Axioms used by the proof files
@@ -87,6 +89,8 @@ The guards are split by layer, each file grouping them by the module which decla
   lattice (`def:step-setting`, `def:unit-average`);
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
   (`lem:unit-average-bond`);
+* `Proof/Axioms/CoreUnitAverageEstimates.lean`: the numbers, the hypothesis and the estimates (i),
+  (ii), (iv) of `lem:unit-average-bond` near the trivial field;
 * `Proof/Axioms/CoreUnitAverageReal.lean`: the closed real subspaces which the average on the unit
   lattice preserves, its reality and its statements on `𝔤^c` (`lem:unit-average-bond`(iv));
 * `Proof/Axioms/CoreUnitFixedPoint.lean`: the fixed point `D̃` of the average on the unit lattice
@@ -104,6 +108,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreRetainedOperators.lean`: upstream's retained layer inverse and Dirichlet
   operators on the torus as its concrete operators (`def:landau-operators`), and its form of the
   unit lattice on the torus in the concrete operators (`def:unit-form`);
+* `Proof/Axioms/CoreUnitCovariance.lean`: our covariance of the unit lattice and its Gaussian
+  measure as upstream's matrices `GamC`, `GamR`, `covU` and measure `gaussU` (`def:unit-form`(iii));
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
