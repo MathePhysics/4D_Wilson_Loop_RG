@@ -24,6 +24,8 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
   `D.toSeqDom`, as a point of `T^{(j)}` on our lattice.
 * `CoreLean.WilsonLoop.DomainSeq.layerBondEquiv`: the bonds of the layers of `D`, with their
   scales, are the bonds of the layers of `D.toSeqDom`.
+* `CoreLean.WilsonLoop.DomainSeq.bptSite`: a point of the determining set `𝐁` of `D.toSeqDom`,
+  as a point of `T^{(j)}` on our lattice.
 * `CoreLean.WilsonLoop.Data.toLayer`: our data (a field on every lattice `T^{(j)}`) restricted to
   the bonds of the layers, as upstream's data `LBond → GL(N, ℂ)`.
 
@@ -34,6 +36,8 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
 * `CoreLean.WilsonLoop.DomainSeq.crd_emb_centre`: upstream's coordinates `crd` of a point of
   `T^{(j)}` are its coordinates on our lattice, transported along `cellNum = nn`.
 * `CoreLean.WilsonLoop.DomainSeq.isLayerBond_iff`: the layer bonds of the two models agree.
+* `CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem`: the points of `𝐁` of `D.toSeqDom` are
+  points of the layers `Γ_j` of `D`.
 * `CoreLean.WilsonLoop.Data.toLayer_toLBond`: `V.toLayer` at the bond `(μ, y)` of `Γ_j` is
   `V_j(μ, y)`.
 * `CoreLean.WilsonLoop.DomainSeq.layerData_toLBond`: on the domain of the averages read by the
@@ -256,6 +260,32 @@ def layerBondEquiv : D.LayerBond ≃ LBond D.toSeqDom where
 theorem layerBondEquiv_apply (b : D.LayerBond) :
     D.layerBondEquiv b = D.toLBond (Fin.is_le b.1) b.2.1 b.2.2 :=
   rfl
+
+/-! ### The points of `𝐁` -/
+
+/-- A point of the determining set `𝐁` of `D.toSeqDom` (upstream's
+`CoreLean.SequenceIndex.BPt`), as a point of the lattice `T^{(j)}` of `S`, `j` its scale. -/
+def bptSite (y : BPt D.toSeqDom) : Site (S.cellNum y.1.1) :=
+  (crd D.toSeqDom y.1.1 y.1.2).cast (cellNum_eq_nn y.2.1).symm
+
+/-- A point of `𝐁` of `D.toSeqDom` is the centre of the cell of `bptSite`. -/
+theorem emb_centre_bptSite (y : BPt D.toSeqDom) :
+    S.emb ((S.cells y.1.1 y.2.1).centre (D.bptSite y)) = y.1.2 :=
+  D.emb_centre_crd y.2.1 y.2.2.1.2
+
+/-- Upstream's coordinates of a point of `𝐁` are those of `bptSite`, transported along
+`cellNum = nn`. -/
+theorem crd_eq_cast_bptSite (y : BPt D.toSeqDom) :
+    crd D.toSeqDom y.1.1 y.1.2 = (D.bptSite y).cast (cellNum_eq_nn y.2.1) :=
+  (Site.cast_cast_symm _ _).symm
+
+/-- **The points of `𝐁` of the two models agree**: the point of `T^{(j)}` of a point of `𝐁` of
+`D.toSeqDom` of scale `j` is a point of the layer `Γ_j = Ω_j^{(j)} \ Ω_{j+1}` of `D`. -/
+theorem centre_bptSite_mem (y : BPt D.toSeqDom) :
+    (S.cells y.1.1 y.2.1).centre (D.bptSite y) ∈ D.Ω y.1.1 \ D.Ω (y.1.1 + 1) := by
+  have hy := y.2.2
+  rw [SeqDom.Γ, ← D.emb_centre_bptSite y] at hy
+  exact Finset.mem_sdiff.2 ⟨D.emb_mem_toSeqDom_Ω.1 hy.1.1, fun h ↦ hy.2 (D.emb_mem_toSeqDom_Ω.2 h)⟩
 
 /-! ### The retained layer bonds of a support -/
 

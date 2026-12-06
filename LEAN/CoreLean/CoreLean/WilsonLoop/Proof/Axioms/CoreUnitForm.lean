@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
+import CoreLean.WilsonLoop.Core.PairMeanTransports
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceTruncate
@@ -19,8 +20,9 @@ The guards of the form of the unit lattice of the Core (`Continuum Limit Drafts/
 `def:unit-form`): upstream's `symOp` as `symmCompOfNondegenerate` and `(Q G_1 Q^*)^{-1} - 𝖺`
 (`Core/PairConcreteBridge.lean`); the cone conditions on the transports read by the operators of a
 sequence (`Core/SequenceMeanTransports.lean`), their identification with upstream's
-(`Core/SFCovBridge.lean`) and their reduction to one scale at a time
-(`Core/ConeMeanTransports.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
+(`Core/SFCovBridge.lean`), their reduction to one scale at a time (`Core/ConeMeanTransports.lean`)
+and their proof for the pairs of regular fields (`Core/PairMeanTransports.lean`); the transports of
+the blocks and the gauge-fixing form `𝐆^{(2)}`
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
 `V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
@@ -235,6 +237,78 @@ info: 'CoreLean.PairConcrete.constraintOp_eq_comp_constraintMul' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.PairConcrete.constraintOp_eq_comp_constraintMul
+
+/-! ### `Core.PairMeanTransports` -/
+
+/--
+info: 'CoreLean.BlockHolonomies.mem_regB_cast_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.mem_regB_cast_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.cast_mem_centresIn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.cast_mem_centresIn_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.regB_up_subset_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.regB_up_subset_centresIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockRadius_mul_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockRadius_mul_le_one
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.isGaugeField_Mpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.isGaugeField_Mpow
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_Mpow_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_Mpow_centresIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTransportsConeBond_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTransportsConeBond_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTransportsConeSite_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTransportsConeSite_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.hasMeanTransports_pairData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.hasMeanTransports_pairData
 
 /-! ### `Core.SFCovBridge` -/
 

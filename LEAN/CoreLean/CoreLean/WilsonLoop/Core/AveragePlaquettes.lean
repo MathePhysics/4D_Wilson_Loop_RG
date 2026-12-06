@@ -27,7 +27,8 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_cells`: `prop:regular-averages`(ii):
   if the plaquettes of `V` with corners in a union `W` of cells of `T^{(j)}` are at most
   `α (a₀/a_n)²`, `α ≤ c₂`, `n ≤ j`, then those of `M^n(V)` with corners in `W` are at most
-  `α + 2C₀α² ≤ 2α`.
+  `α + 2C₀α² ≤ 2α`; `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le`: the bound `2α`
+  for `M^l(V)` at every order `l ≤ n`.
 * `CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair`: (ii) near a bond `c` of
   `T^{(n+1)}` with an end in `Ω_{n+1}`, for a sequence with `2L ≤ RM`: if the plaquettes of `V`
   with corners in `Ω_n` are at most `α (a₀/a_n)²`, `α ≤ c₂`, those of `M^n(V)` with corners in the
@@ -481,9 +482,40 @@ theorem plaqDev_fieldAverage_le_of_cells {W : Finset (Site S.size)} {j : ℕ} (h
   rw [e] at h
   linarith
 
+/-- **`prop:regular-averages`(ii), the bound `2α` at every order up to `n`** (Core, the proof of
+(ii)): let `W` be a union of cells of `T^{(j)}` and `n ≤ j`.  If the plaquettes of a fine field `V`
+with corners in `W` are at most `α (a₀/a_n)²` with `0 ≤ α ≤ c₂`, then for every `l ≤ n` the
+plaquettes of `M^l(V)` whose corners are centres in `W` are at most `2α`: the bound
+`ε_l (1 + 2C₀ ε_l)` of `plaqDev_fieldAverage_le_of_le_pow`, `ε_l = α (a₀/a_n)² L^{2l} ≤ α`. -/
+theorem plaqDev_fieldAverage_le_two_mul_of_le {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
+    (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size} {α : ℝ}
+    (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2)
+    {l : ℕ} (hl : l ≤ n) (p : Site (S.cellNum l) × Fin 4 × Fin 4)
+    (hp : DomainSeq.plaqCornerSites l (by omega) p ⊆ W) :
+    (plaqDev (fieldAverage S hr l (by omega) V) p : ℝ) ≤ 2 * α := by
+  set ε := α * (S.spacing 0 / S.spacing n) ^ 2 with hε_def
+  have hεn : ε * ((S.L : ℝ) ^ 2) ^ n = α := by
+    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
+  have h := plaqDev_fieldAverage_le_of_le_pow S hr hj hW hn (by positivity) (hεn.trans_le hc) hV
+    l hl p hp
+  have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
+    have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+    nlinarith
+  have hpow : ε * ((S.L : ℝ) ^ 2) ^ l ≤ α := by
+    rw [← hεn]
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 hl) (by positivity)
+  have hC : 0 ≤ (2 : ℝ) ^ 27 * N := by positivity
+  have hx1 : 2 * (2 ^ 27 * N) * (ε * ((S.L : ℝ) ^ 2) ^ l) ≤ 1 := by
+    nlinarith [mul_le_mul_of_nonneg_left (hpow.trans hc) hC,
+      mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
+  have h0 : 0 ≤ ε * ((S.L : ℝ) ^ 2) ^ l := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left hx1 h0]
+
 /-- **`prop:regular-averages`(ii), the bound `2α`**: under the hypotheses of
 `CoreLean.WilsonLoop.plaqDev_fieldAverage_le_of_cells`, the plaquettes of `M^n(V)` whose corners
-are centres in `W` are at most `2α`. -/
+are centres in `W` are at most `2α` (`plaqDev_fieldAverage_le_two_mul_of_le` at `l = n`). -/
 theorem plaqDev_fieldAverage_le_two_mul_of_cells {W : Finset (Site S.size)} {j : ℕ}
     (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {n : ℕ} (hn : n ≤ j) {V : GField G S.size}
     {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
@@ -491,12 +523,8 @@ theorem plaqDev_fieldAverage_le_two_mul_of_cells {W : Finset (Site S.size)} {j :
       (plaqDev V (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2)
     (p : Site (S.cellNum n) × Fin 4 × Fin 4)
     (hp : DomainSeq.plaqCornerSites n (by omega) p ⊆ W) :
-    (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ 2 * α := by
-  have h := plaqDev_fieldAverage_le_of_cells S hr hj hW hn hα hc hV p hp
-  have hC : 0 ≤ (2 : ℝ) ^ 27 * N := by positivity
-  have h1 : 2 * (2 ^ 27 * N) * α ≤ 1 := by
-    nlinarith [mul_le_mul_of_nonneg_left hc hC, mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
-  nlinarith [mul_le_mul_of_nonneg_left h1 hα]
+    (plaqDev (fieldAverage S hr n (by omega) V) p : ℝ) ≤ 2 * α :=
+  plaqDev_fieldAverage_le_two_mul_of_le S hr hj hW hn hα hc hV le_rfl p hp
 
 end Iterated
 
@@ -537,27 +565,9 @@ theorem DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain {S : Scales} {e 
     have hN := Real.sqrt_nonneg (N : ℝ)
     have hL : 0 ≤ (S.L : ℝ) ^ 2 := by positivity
     nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc hL) hN]
-  set ε := a * (S.spacing 0 / S.spacing (i - 1)) ^ 2 with hε_def
-  have hεn : ε * ((S.L : ℝ) ^ 2) ^ (i - 1) = a := by
-    rw [hε_def, mul_assoc, S.spacing_zero_div_sq_mul_pow, mul_one]
-  have hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ S.bondCells hi b →
-      (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ ε := fun x ν ρ hx ↦
-    plaqDev_extend_le_of_mem_regularFields S D hG ha hU B (by omega)
-      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
-  have h := plaqDev_fieldAverage_le_of_le_pow S hr hi hX (n := i - 1) (by omega)
-    (by positivity) (hεn.trans_le hc) hV l (by omega) p hp
-  have hL1 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
-    have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
-    nlinarith
-  have hpow : ε * ((S.L : ℝ) ^ 2) ^ l ≤ a := by
-    rw [← hεn]
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL1 (by omega)) (by positivity)
-  have hC : 0 ≤ (2 : ℝ) ^ 27 * N := by positivity
-  have hx1 : 2 * (2 ^ 27 * N) * (ε * ((S.L : ℝ) ^ 2) ^ l) ≤ 1 := by
-    nlinarith [mul_le_mul_of_nonneg_left (hpow.trans hc) hC,
-      mul_regAvgSmallConst_le_one G (r := r) (L := S.L)]
-  have h0 : 0 ≤ ε * ((S.L : ℝ) ^ 2) ^ l := by positivity
-  nlinarith [mul_le_mul_of_nonneg_left hx1 h0]
+  exact plaqDev_fieldAverage_le_two_mul_of_le S hr hi hX (n := i - 1) (by omega) ha hc
+    (fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG ha hU B (by omega)
+      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))) (by omega) p hp
 
 /-- **The plaquettes of `M^n(V)` in the blocks of a bond meeting `Ω_{n+1}`** (Core,
 `prop:regular-averages`(ii) with `lem:layer-bonds`(i); the bound on the plaquettes of `V^{(n)}`

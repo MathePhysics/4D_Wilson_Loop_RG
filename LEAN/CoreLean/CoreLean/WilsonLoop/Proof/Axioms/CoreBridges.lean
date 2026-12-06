@@ -185,6 +185,24 @@ info: 'CoreLean.WilsonLoop.Data.toLayer_mem' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.toLayer_mem
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.emb_centre_bptSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.emb_centre_bptSite
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.crd_eq_cast_bptSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.crd_eq_cast_bptSite
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem
+
 /-! ### `Core.MultiscaleBridge` -/
 
 /--

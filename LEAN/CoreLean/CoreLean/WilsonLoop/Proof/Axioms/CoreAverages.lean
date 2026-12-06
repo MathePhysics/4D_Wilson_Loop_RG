@@ -118,6 +118,12 @@ info: 'CoreLean.LatticePaths.PlaqIn.mono' depends on axioms: [propext, Quot.soun
 #guard_msgs in
 #print axioms CoreLean.LatticePaths.PlaqIn.mono
 
+/--
+info: 'CoreLean.WilsonLoop.blockIdx_of_mem_regB' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockIdx_of_mem_regB
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--
@@ -185,6 +191,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair' depends
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le
 
 /-! ### `Core.BlockAverageLocality` -/
 
@@ -363,6 +375,14 @@ info: 'CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fineAvgDomainOn_subset_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_natCast_val_mem_of_blockIdx' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_natCast_val_mem_of_blockIdx
 
 /-! ### `Core.FieldAverageLocality` -/
 

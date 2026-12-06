@@ -124,6 +124,17 @@ theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p
     rw [ofs_ofs]
     exact AxialReference.bp_ofs hn2 (AxialReference.inP_shift hv)
 
+/-- A site of the block `B(L y)` of half-width `L/2`, in the form of
+`CoreLean.BlockHolonomies.RegB`, lies in the block of `y`, for odd `L`. -/
+theorem blockIdx_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p)]
+    (hn : 2 * L + 2 ≤ L * p) {y : Site p} {z : Site (L * p)}
+    (hz : z ∈ RegB (scaleSite L y) (L / 2)) (σ : Fin 4) : blockIdx L p (z σ) = y σ := by
+  obtain ⟨h, rfl⟩ := hL
+  have hh : (2 * h + 1) / 2 = h := by omega
+  rw [hh] at hz
+  obtain ⟨v, hv, rfl⟩ := hz
+  exact blockIdx_of_bm (AxialReference.bm_ofs (by omega) hv) σ
+
 /-- The constant `α_M = r_G/(8√N L²)` of `lem:average-domain` (Core, the proof of
 `lem:average-domain`), for a number `r` in the role of `r_G`: plaquettes at most
 `α ≤ α_M` in the blocks of a bond put the loops of the bond in the ball of radius `r_G`

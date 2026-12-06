@@ -135,6 +135,21 @@ theorem Scales.cubeOf_centre_natCast_val {i : ℕ} (hi : i + 1 ≤ S.k)
   rw [pow_succ, ← blockIdx_blockIdx h1 h2 S.odd_L.pow S.odd_L, blockIdx_blockCtr h1 S.odd_L.pow]
   simp only [blockIdx, hv]
 
+/-- If `W` is a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and `y` is a site of `T^{(i+1)}` whose
+centre lies in `W`, then every site of `T^{(i)}` in the block of `y` (read on the lattice
+`L (ℓ_𝕋/a_{i+1})`) is a centre in `W`. -/
+theorem Scales.centre_natCast_val_mem_of_blockIdx {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {y : Site (S.cellNum (i + 1))} (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+    {w : Site (S.L * S.cellNum (i + 1))}
+    (hw : ∀ σ, blockIdx S.L (S.cellNum (i + 1)) (w σ) = y σ) :
+    (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W := by
+  have hik : i + 1 ≤ S.k := by omega
+  have hW' : (S.cells (i + 1) hik).IsUnion W := hW.of_dvd (Scales.grid_side_dvd _ _ hij)
+  refine hW' _ hy (CubeGrid.mem_sites.2 ?_)
+  rw [S.cubeOf_centre_natCast_val hik w]
+  exact (funext hw).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) y).symm
+
 /-- If `W` is a union of cells of `T^{(j)}` and both ends of a bond of `T^{(i+1)}`, `i + 1 ≤ j`,
 are centres in `W`, then the sites of `T^{(i)}` of the two blocks of the bond are centres in
 `W`. -/
@@ -144,16 +159,9 @@ theorem Scales.centre_natCast_val_mem {W : Finset (Site S.size)} {j : ℕ} (hj :
     (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
     {w : Site (S.L * S.cellNum (i + 1))} (hw : blockPair S.L μ y w) :
     (S.cells i (by omega)).centre (fun σ ↦ ((w σ).val : ZMod (S.cellNum i))) ∈ W := by
-  have hik : i + 1 ≤ S.k := by omega
-  have hW' : (S.cells (i + 1) hik).IsUnion W := hW.of_dvd (Scales.grid_side_dvd _ _ hij)
-  have hc := S.cubeOf_centre_natCast_val hik w
   rcases blockIdx_of_blockPair S.odd_L hw with h | h
-  · refine hW' _ hy (CubeGrid.mem_sites.2 ?_)
-    rw [hc]
-    exact (funext h).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) y).symm
-  · refine hW' _ hy' (CubeGrid.mem_sites.2 ?_)
-    rw [hc]
-    exact (funext h).trans (CubeGrid.cubeOf_centre (g := S.cells (i + 1) hik) _).symm
+  · exact S.centre_natCast_val_mem_of_blockIdx hj hW hij hy h
+  · exact S.centre_natCast_val_mem_of_blockIdx hj hW hij hy' h
 
 /-- The average `M^j` of order `j` of a gauge field on the fine lattice, a gauge field on
 `T^{(j)}` (Core, `def:average`). -/
