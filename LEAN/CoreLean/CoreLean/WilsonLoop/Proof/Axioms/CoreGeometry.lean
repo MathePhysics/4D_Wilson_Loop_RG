@@ -7,9 +7,11 @@ import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.PlaquetteSites
+import CoreLean.WilsonLoop.Core.RetainedTildeNeg
 import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.StepRegions
+import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 
 /-!
@@ -18,7 +20,9 @@ import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 `#guard_msgs` checks of `#print axioms` for the geometric results of `CoreLean/WilsonLoop/Core/`:
 scales, grids of cubes, unions of cubes and their localisation, site sets and step regions, and
 the additions to upstream's namespaces (`Core/BlocksPatches.lean`,
-`Core/TorusLatticesPatches.lean`).  The sequences of domains are in `CoreSequences.lean`.  The
+`Core/TorusLatticesPatches.lean`), the lattice vectors of the torus
+(`Core/TorusLatticeVectors.lean`) and upstream's operation `X^{∼-n}` of `def:localisation`(ii)
+(`Core/RetainedTildeNeg.lean`).  The sequences of domains are in `CoreSequences.lean`.  The
 guards are grouped by the module which declares the result; each fails the build if the list of
 axioms of the declaration changes.
 -/
@@ -457,6 +461,46 @@ info: 'CoreLean.WilsonLoop.CubeGrid.sites_ofSide_subset_enlargedSites' depends o
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.sites_ofSide_subset_enlargedSites
 
+/-! ### `Core.RetainedTildeNeg` -/
+
+/--
+info: 'CoreLean.RetainedSmallField.latVec_single_eq_wallVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.latVec_single_eq_wallVec
+
+/--
+info: 'CoreLean.RetainedSmallField.subset_tilde' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.subset_tilde
+
+/--
+info: 'CoreLean.RetainedSmallField.cell_add_latVec_subset_tildeIter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.cell_add_latVec_subset_tildeIter
+
+/--
+info: 'CoreLean.RetainedSmallField.mem_of_dist_le_of_mem_tildeNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.mem_of_dist_le_of_mem_tildeNeg
+
+/--
+info: 'CoreLean.RetainedSmallField.tildeNeg_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.tildeNeg_subset
+
+/--
+info: 'CoreLean.RetainedSmallField.six_plaqIn_of_mem_tildeNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedSmallField.six_plaqIn_of_mem_tildeNeg
+
 /-! ### `Core.Scales` -/
 
 /--
@@ -650,6 +694,50 @@ info: 'CoreLean.WilsonLoop.Label.step_confinedRelics' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.step_confinedRelics
+
+/-! ### `Core.TorusLatticeVectors` -/
+
+/--
+info: 'CoreLean.Lattices.latVec_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.latVec_apply
+
+/--
+info: 'CoreLean.Lattices.latVec_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.latVec_single
+
+/--
+info: 'CoreLean.Lattices.mem_lat_iff_exists_latVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.mem_lat_iff_exists_latVec
+
+/--
+info: 'CoreLean.Lattices.add_latVec_mem_lat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.add_latVec_mem_lat
+
+/--
+info: 'CoreLean.Lattices.norm_latVec_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.norm_latVec_le
+
+/--
+info: 'CoreLean.Lattices.exists_latVec_mem_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.exists_latVec_mem_cell
+
+/--
+info: 'CoreLean.Lattices.cell_inter_cell_add_latVec_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.cell_inter_cell_add_latVec_nonempty
 
 /-! ### `Core.TorusLatticesPatches` -/
 
