@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.StepUnitData
+import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 
@@ -14,10 +15,11 @@ The guards of the form of the unit lattice of the Core (`Continuum Limit Drafts/
 (`Core/PairConcreteBridge.lean`); the cone conditions on the transports read by the operators of a
 sequence (`Core/SequenceMeanTransports.lean`) and their identification with upstream's
 (`Core/SFCovBridge.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
-(`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); and the truncation of a
+(`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
-`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`).  The guards are grouped by the module which
-declares the result; each fails the build if the list of axioms of the declaration changes.
+`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); and `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
+(`Core/UnitCovariance.lean`).  The guards are grouped by the module which declares the result; each
+fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.PairConcreteBridge` -/
@@ -157,6 +159,64 @@ info: 'CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground
+
+/-! ### `Core.UnitCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.lieQuadForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieQuadForm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.associated_lieQuadForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.associated_lieQuadForm
+
+/--
+info: 'CoreLean.WilsonLoop.unitRealForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitRealForm_apply
+
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_unitGamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_unitGamma
+
+/--
+info: 'CoreLean.WilsonLoop.unitCovariance_eq_ringInverse_unitGamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitCovariance_eq_ringInverse_unitGamma
+
+/--
+info: 'CoreLean.WilsonLoop.unitGamma_mul_unitCovariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGamma_mul_unitCovariance
+
+/--
+info: 'CoreLean.WilsonLoop.unitCovariance_mul_unitGamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitCovariance_mul_unitGamma
+
+/--
+info: 'CoreLean.WilsonLoop.isProbabilityMeasure_unitGaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isProbabilityMeasure_unitGaussian
+
+/--
+info: 'CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian
 
 /-! ### `Core.UnitForm` -/
 
