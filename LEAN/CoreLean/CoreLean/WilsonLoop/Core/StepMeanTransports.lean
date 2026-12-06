@@ -141,7 +141,9 @@ means, the general form** (Core, `def:unit-form`: "a pair at which the operators
 `α > 0`, depending on `L`, `G` and `r` only, such that in the setting of a step with `L ≤ M_c`,
 `0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule,
 the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`, `𝖢^{(2)}`, `Q'`,
-`Q'^*` of the pair read are the means of `lem:group-mean` (`PairConcrete.Data.HasMeanTransports`).
+`Q'^*` of the pair read are the means of `lem:group-mean`, and the loops of the averages read by
+`Q` lie in the ball of radius `r` (`𝒪_c`, `lem:average-domain`(i))
+(`PairConcrete.Data.HasMeanTransports`).
 
 The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`), whose
 domains lie in those of `D`; the background has the plaquettes of `𝔘(B_3 ε₁)`
@@ -175,7 +177,8 @@ sequence exist"; `lem:moved-transports`(iii), `lem:group-mean`, with `prop:regul
 at every scale `j ≤ n`): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and
 `r` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, for
 every transport rule, the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`,
-`𝖢^{(2)}`, `Q'`, `Q'^*` of the pair read are the means of `lem:group-mean`
+`𝖢^{(2)}`, `Q'`, `Q'^*` of the pair read are the means of `lem:group-mean`, and the loops of the
+averages read by `Q` lie in the ball of radius `r` (`𝒪_c`, `lem:average-domain`(i))
 (`PairConcrete.Data.HasMeanTransports`): the first half of `UnitFormData.HasMeanTransports`.
 
 This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
@@ -200,8 +203,9 @@ depending on `L`, `G` and `r` only, such that in the setting of a step with `L �
 and `2 B_3 a^v_1 ≤ α`, for every transport rule, all the transports which the form of the unit
 lattice reads at the background are the means of `lem:group-mean`
 (`UnitFormData.HasMeanTransports`): those read by the operators of the old sequence
-(`stepBackgroundData_pair_hasMeanTransports`) and those of `V^{(n)}` at the blocks of
-`Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
+(`stepBackgroundData_pair_hasMeanTransports`), where moreover the loops of the averages read by
+`Q` lie in the ball of radius `r` (`𝒪_c`, `lem:average-domain`(i)), and those of `V^{(n)}` at the
+blocks of `Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
 theorem stepBackgroundData_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :

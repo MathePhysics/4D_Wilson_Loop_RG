@@ -441,6 +441,10 @@ theorem L_eq_two_mul_blockRadius_add_one : S.L = 2 * S.blockRadius + 1 := by
   unfold blockRadius
   omega
 
+/-- `2 h + 1 = L` in `ℝ`, with `h` the half-width of the blocks. -/
+theorem two_mul_blockRadius_add_one_cast : (2 * (S.blockRadius : ℝ) + 1) = S.L := by
+  exact_mod_cast S.L_eq_two_mul_blockRadius_add_one.symm
+
 theorem L_div_two : S.L / 2 = S.blockRadius := by
   have := S.L_eq_two_mul_blockRadius_add_one
   omega

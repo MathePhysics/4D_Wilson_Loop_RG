@@ -17,7 +17,8 @@ transports of the averages `M^l(𝐔)` on the cones below the bonds and the poin
 which lie in `Ω_{j-1}` (`lem:layer-bonds`), the cone below a point of `Γ_j` lies in `Ω_j`, and on
 these sets the plaquettes of the averages `M^l(𝐔)`, `l < j`, are at most `2a`
 (`prop:regular-averages`(ii)), so that the transports there are means (`lem:moved-transports`(iii),
-`lem:block-holonomies`).
+`lem:block-holonomies`) and the loops of the bonds there lie in the ball of radius `r_G`, the
+domain `𝒪_c` of the average (`lem:average-domain`(i), with `c₂ ≤ α_M`).
 
 ## Main definitions
 
@@ -60,6 +61,8 @@ these sets the plaquettes of the averages `M^l(𝐔)`, `l < j`, are at most `2a`
   `lem:group-mean`, `lem:moved-transports`(iii), `lem:block-holonomies`, `lem:layer-bonds`,
   `prop:regular-averages`(ii).
 -/
+
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -148,7 +151,9 @@ with the constant `c₂` of `prop:regular-averages` (`regAvgSmallConst`).  If th
 fine field are those of a regular field with the constant `a` and `2a ≤ meanTransportConst G r L`,
 then the plaquettes of its averages are at most `2a` on the cones (`prop:regular-averages`(ii)),
 and `2a` is small enough for `lem:moved-transports`(iii) (the bound `2^{12} √N L² α ≤ 1` of
-`goodAt_of_plaqBoundHS` and `loopsGood_of_plaqBoundHS`).  It depends on `L`, `G` and `r` only. -/
+`goodAt_of_plaqBoundHS` and `loopsGood_of_plaqBoundHS`) and for `lem:average-domain`(i)
+(`√N · 4L² (2a) ≤ r` from `a ≤ c₂`, `loopsIn_of_plaqBoundHS`).  It depends on `L`, `G` and `r`
+only. -/
 def meanTransportConst (r : ℝ) (L : ℕ) : ℝ :=
   min (2 * regAvgSmallConst G r L) (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹
 
@@ -190,10 +195,19 @@ variable {S : Scales} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r 
 private theorem mul_le_one_of_le_meanTransportConst' {α : ℝ}
     (h : α ≤ meanTransportConst G r S.L) :
     4096 * Real.sqrt N * (2 * (S.blockRadius : ℝ) + 1) ^ 2 * α ≤ 1 := by
-  have e : (2 * (S.blockRadius : ℝ) + 1) = S.L := by
-    exact_mod_cast S.L_eq_two_mul_blockRadius_add_one.symm
-  rw [e]
+  rw [S.two_mul_blockRadius_add_one_cast]
   exact mul_le_one_of_le_meanTransportConst S.L_pos h
+
+/-- The averages with the logarithm on the ball of radius `r` take the first branch at the loops
+of a field whose plaquettes on the blocks of a bond are at most `2a`, for `a ≤ c₂`: the ball of
+radius `√N · 4 (2h + 1)² (2a)` about `1`, `L = 2h + 1`, lies in the ball of radius `r`
+(`lem:average-domain`(i) with `c₂ ≤ α_M`, `sqrt_mul_two_mul_le_of_le_regAvgSmallConst`). -/
+private theorem inBall_of_le_regAvgSmallConst {a : ℝ} (hc : a ≤ regAvgSmallConst G r S.L)
+    (W : (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (hW : Average.InBall (Real.sqrt N * (4 * (2 * (S.blockRadius : ℝ) + 1) ^ 2 * (2 * a))) W) :
+    Average.InBall r W := by
+  rw [Average.InBall, S.two_mul_blockRadius_add_one_cast] at hW
+  exact hW.trans (sqrt_mul_two_mul_le_of_le_regAvgSmallConst S.L_pos hc)
 
 include hr in
 /-- **The plaquettes of the averages on `centresIn W l`** (`prop:regular-averages`(ii)): for a
@@ -219,7 +233,8 @@ include hr in
 of `T^{(J)}`, `J ≤ k`, on which the plaquettes of a fine gauge field `V` are at most
 `a (a₀/a_{J-1})²`, with `0 ≤ a` and `2a ≤ meanTransportConst G r L`.  Then the transports of the
 averages `M^l(V)` read by `Q_J(V)` at a bond of `T^{(J)}` with both ends centres in `W` are
-means. -/
+means, and the loops of the bonds of the cone lie in the ball of radius `r`, the domain `𝒪_c` of
+the averages. -/
 theorem meanTransportsConeBond_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
     (hW : (S.cells J hJ).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
     (hα : 2 * a ≤ meanTransportConst G r S.L)
@@ -232,7 +247,9 @@ theorem meanTransportsConeBond_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ
   meanTransportsConeBond_of_plaqBoundHS _ _ _ hJ (S.centresIn W) (isBlockClosed_centresIn hJ hW)
     (fun _ hl ↦ S.isGaugeField_Mpow hr V (by omega))
     (fun _ hl ↦ plaqBoundHS_Mpow_centresIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV hl)
-    (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα) J le_rfl κ y hy hy'
+    (fun _ _ ↦ by positivity) (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα)
+    (fun _ _ ↦ inBall_of_le_regAvgSmallConst (le_regAvgSmallConst_of_two_mul_le hα)) J le_rfl κ y
+    hy hy'
 
 include hr in
 /-- **The cone condition of `Q'_J` below a union of cells** (Core, `lem:moved-transports`(iii) with
@@ -269,7 +286,9 @@ sequence of domains with `2L ≤ RM` and a fine gauge field `V` whose plaquettes
 `Ω_i` are at most `a (a₀/a_i)²` for every `i ≤ k` (the plaquettes of `𝔘(a)`,
 `def:regular-fields`(i)), with `0 ≤ a` and `2a ≤ meanTransportConst G r L`, the transports of the
 averages `M^l(V)` read by the operators `Q`, `Q^*`, `𝖢^{(2)}`, `Q'`, `Q'^*` of the pair `(V, 𝐉)`
-of `D` are the means of `lem:group-mean`, for every current `𝐉` and every constant `𝖺`.
+of `D` are the means of `lem:group-mean`, and the loops of the averages read by `Q` lie in the
+ball of radius `r` (the domain `𝒪_c` of the average, `lem:average-domain`(i)), for every current
+`𝐉` and every constant `𝖺`.
 
 The cone below a bond `c` of the layer `Γ_j` lies in the blocks `B^j(c₋) ∪ B^j(c₊)`, a union of
 cells of `T^{(j)}` inside `Ω_{j-1}` (`DomainSeq.bondCells_subset_Ω_pred`); the cone below a point

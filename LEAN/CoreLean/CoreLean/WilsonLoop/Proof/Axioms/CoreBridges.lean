@@ -454,6 +454,12 @@ info: 'CoreLean.WilsonLoop.Scales.isGaugeField_Mpow' depends on axioms: [propext
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.isGaugeField_Mpow
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_mul_blockRadius_add_one_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_mul_blockRadius_add_one_cast
+
 /-! ### `Core.RegularDataBridge` -/
 
 /--

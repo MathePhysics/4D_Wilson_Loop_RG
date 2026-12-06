@@ -42,9 +42,9 @@ there the operators of the Core's pair are upstream's.
   (`prop:regular-averages`(ii)).  The constant `c₂` of `prop:regular-averages` is at most the
   constant `α_M = avgDomainConst N r L` of `lem:average-domain`, so `a ≤ c₂` gives
   `√N · 4L² (2a) ≤ r_G` (`sqrt_mul_two_mul_le_of_le_regAvgSmallConst`), and the step asks the
-  bound `2 B_3 ε₁ ≤ meanTransportConst G r L` of the mean transports, nothing more.  Upstream's
-  `RelativeAverage.loopsGood_of_plaqBoundHS` gives only `‖U(ℓ) - 1‖ < 1`, which does not put the
-  loops in the ball when `r_G < 1`; it is not used here.
+  bound `2 B_3 ε₁ ≤ meanTransportConst G r L` of the mean transports, nothing more.  The same
+  bound on upstream's lattices is `RelativeAverage.loopsIn_of_plaqBoundHS`, by which the cone
+  conditions of the mean transports ask the loops in the ball (`Core/PairMeanTransports.lean`).
 
 ## References
 

@@ -14,7 +14,8 @@ averages `Q` and `Q'` of a sequence at a bond and at a point (`SFCov.Qseq_gauge_
 ## Main statements
 
 * `CoreLean.WilsonLoop.meanTransportsConeBond_logM_iff`: `MeanTransportsConeBond` at
-  `(True, LogM)` is `SFCov.QGood1`.
+  `(True, LogM)` is `SFCov.QGood1` (the loops of every bond lie in the domain `True` of that
+  average, `RelativeAverage.loopsIn_true`).
 * `CoreLean.WilsonLoop.meanTransportsConeSite_logM_iff`: `MeanTransportsConeSite` at
   `(True, LogM)` is `SFCov.QGood`.
 
@@ -47,7 +48,8 @@ theorem meanTransportsConeBond_logM_iff :
         SFCov.QGood1 h m k U j κ y
   | 0, _, _ => Iff.rfl
   | j + 1, κ, y => by
-    simp only [MeanTransportsConeBond, SFCov.QGood1, meanTransportsConeBond_logM_iff j]
+    simp only [MeanTransportsConeBond, SFCov.QGood1, meanTransportsConeBond_logM_iff j,
+      RelativeAverage.loopsIn_true, true_and]
 
 /-- With the logarithm series on all of `GL(N, ℂ)`, the cone condition of a site is upstream's
 `SFCov.QGood`. -/
