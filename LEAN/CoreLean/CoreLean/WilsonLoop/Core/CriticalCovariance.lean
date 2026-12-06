@@ -6,8 +6,8 @@ import Mathlib.GroupTheory.GroupAction.Blocks
 /-!
 # Gauge covariance of the critical fields on a support — `lem:problem-covariance`
 
-`lem:problem-covariance` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5596), on a
-support by `thm:support` (l.7026, the paragraph "Lemma problem-covariance on `W`"): for `V` and
+`lem:problem-covariance` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), on a
+support by `thm:support` (the paragraph "Lemma problem-covariance on `W`"): for `V` and
 `ε₀` as in `def:minimal` (`0 < ε₀ ≤ L⁻² c'₄`, `c'₄ = min {r_o/2, c₂}`) and a gauge transformation
 `u`, `U ↦ U^u` is a bijection of `𝔘_W(ε₀) ∩ 𝔙_W(V)` onto `𝔘_W(ε₀) ∩ 𝔙_W(V^u)` which preserves
 the action and maps critical configurations to critical ones and minimal configurations to

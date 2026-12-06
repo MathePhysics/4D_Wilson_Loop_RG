@@ -5,7 +5,7 @@ import CoreLean.WilsonLoop.Core.MinimalOrbit
 /-!
 # The axial gauge of a sequence of domains — transport rules, `def:axial-gauge`
 
-The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `sec:axial-gauge`, l.4641) fixes the gauge of
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `sec:axial-gauge`) fixes the gauge of
 the fields with given averages block by block.  For `y ∈ Γ_j` and a point `x₀` of the block
 `B^j(y)` the *chain* of `x₀` is `x₀, x₁, …, x_j = y` with `x_n ∈ T^{(n)}` and `x_n ∈ B¹(x_{n+1})`.
 A field `U` is *in the axial gauge* (`def:axial-gauge`, with the right side `1`) if the transports
@@ -69,7 +69,8 @@ gauge.  This file formalises these statements.
   `𝔱.chainStep hr F n x₀ = 𝔱.chainStep hr F₀ n x₀`, for `n < j(x₀)`.
 * **The transport rule** is a structure with the properties of `def:transports` which the theory
   uses, rather than one of the Core's two symbols `ax`, `m`: the Core fixes one rule "throughout an
-  argument", and the construction uses the mean rule `m` (l.8300).  The rule `ax` (the transport
+  argument", and the construction uses the mean rule `m` (the proof of
+  `lem:covariant-gauge`(iii)).  The rule `ax` (the transport
   along the path which traverses the coordinates in increasing order) is
   `CoreLean.WilsonLoop.TransportRule.ax` (`Core/AxialTransport.lean`); the rule `m` (the group
   mean of `def:group-mean`(ii)) is an instance still to be supplied.  Every statement here holds

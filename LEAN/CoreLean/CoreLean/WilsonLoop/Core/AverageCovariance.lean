@@ -9,11 +9,9 @@ This file proves the covariance of the average of the Core
 the iterated average and for the averages of the fine lattice, and the gauge invariance of the
 domains on which the averages take the first branch of `eq:average`.  The consequences for the
 variational problem (`lem:problem-covariance`) are `Core/VariationalCovariance.lean`.
-References `l.N` are to lines of the Core.
-
 ## The statement of the Core
 
-* `lem:average`(iii) (l.1046): `M(U^u)(c) = u(c₋) M(U)(c) u(c₊)⁻¹` for a gauge transformation `u`
+* `lem:average`(iii): `M(U^u)(c) = u(c₋) M(U)(c) u(c₊)⁻¹` for a gauge transformation `u`
   of the fine lattice, the coarse sites being identified with the fine sites at the centres of
   their blocks; the loops of `c` are conjugated by `u(c₋)`, so that the domain `𝒪_c` is gauge
   invariant.  Iterated, `M^j(U^u) = M^j(U)^{u ∘ L^j}` with the restriction of `u` to `T^{(j)}`.

@@ -34,7 +34,8 @@ namespace WilsonLoop
 /-- The constants of the construction of [WL] which enter the statement of Theorem 1.5, for the
 blocking factor `L`: those of the stopping index, the constant `b` of the lower bound of the
 window, the bound `γ₀` on the coupling, and the bound `γ_♯(c)` on the coupling `γ_q` of the
-stopping scale which collects the requirements on the representations ([WL] l.4397). -/
+stopping scale which collects the requirements on the representations ([WL] `sec:cauchy-proof`,
+before `eq:level-threshold`). -/
 structure Parameters (L : ℕ) extends StoppingData L where
   /-- The bound `γ₀` on the coupling `ḡ`. -/
   γ₀ : ℝ

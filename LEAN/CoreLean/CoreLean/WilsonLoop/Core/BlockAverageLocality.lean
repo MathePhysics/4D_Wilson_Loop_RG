@@ -7,14 +7,13 @@ import CoreLean.StraightExtension
 /-!
 # The domain of the block average and its locality
 
-The average of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:average`, l.1036-1051)
+The average of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:average`)
 is `M(U)(c) = e^{iβ_c(U)} U([c])` on the set `𝒪_c` of the fields whose loops `ℓ_c(x, Γ, Γ')`
 satisfy `‖U(ℓ) - 1‖ ≤ r_G`, and `M(U)(c) = U([c])` otherwise; `M^n` is its `n`-fold iterate.
 It is not continuous: it jumps where a loop leaves the ball of radius `r_G`.  This file proves
 that it is continuous on the closed set on which it takes the first branch, and that it is
 local: by `def:block-paths`, the paths of a bond `c` run in the two blocks `B(c₋) ∪ B(c₊)`, so
-`M(U)(c)` reads `U` only on the bonds of these blocks.  References `l.N` are to lines of the
-Core.
+`M(U)(c)` reads `U` only on the bonds of these blocks.
 
 The average is `CoreLean.WilsonLoop.blockAverage` (`Proof/BlockAverage.lean`) and its iterate
 `CoreLean.WilsonLoop.averagePow` (`Proof/IteratedAverage.lean`).  Upstream's

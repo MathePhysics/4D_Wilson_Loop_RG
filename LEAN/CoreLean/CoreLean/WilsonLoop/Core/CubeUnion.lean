@@ -6,14 +6,14 @@ import CoreLean.WilsonLoop.Core.LinearSize
 The Core applies the operations `X^{∼i}` of one grid to unions of cubes of another, and passes
 from unions of cubes of one grid to unions of cubes of a coarser one:
 
-* `def:parameters`(ii) (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.12596): for a union `X` of
+* `def:parameters`(ii) (`Continuum Limit Drafts/BALABAN_CORE.tex`): for a union `X` of
   cubes of `𝗋_j` the operations `X^{∼i}` are those of `𝗋_j`, and for a union `X` of cubes of
   `𝗌_j = π^{L M₂ R_j}_j` they are those of the finer grid `𝗆_j = π^{M₂ R_j}_j`.  In the model,
   the union of cubes of `𝗌_j` is first written as a union of cubes of `𝗆_j`
   (`CoreLean.WilsonLoop.CubeGrid.refine`) and then enlarged in `𝗆_j`.
-* `def:step-regions` (l.12811): for a union `X` of cubes of `𝗌_{n+1}`, `X'` is the union of the
+* `def:step-regions`: for a union `X` of cubes of `𝗌_{n+1}`, `X'` is the union of the
   cubes of `𝗋_{n+1}` which meet `X`; since `L² M₂ ≤ M`, `𝗋_{n+1}` is coarser than `𝗌_{n+1}`.
-* `lem:contracted-geometry` (l.656): `X'` is the smallest union of cubes of `π^{LM}_k` which
+* `lem:contracted-geometry`: `X'` is the smallest union of cubes of `π^{LM}_k` which
   contains `X^∼`.
 
 Two closed cubes of nested grids have a point in common if and only if the coarse cube contains
@@ -137,8 +137,8 @@ variable (g G)
 
 /-- The cubes of the coarser grid `G` which meet (have a point in common with) the union `Y` of
 cubes of `g`: those which contain a cube of `g` touching `Y`.  This is the `X'` of the Core's
-`def:step-regions` (l.12811) for `g = 𝗌_{n+1}`, `G = 𝗋_{n+1}`, and the contraction `X ↦ X'` of
-`lem:contracted-geometry` (l.656).  When the grids are nested (`g.side ∣ G.side`) it is the
+`def:step-regions` for `g = 𝗌_{n+1}`, `G = 𝗋_{n+1}`, and the contraction `X ↦ X'` of
+`lem:contracted-geometry`.  When the grids are nested (`g.side ∣ G.side`) it is the
 smallest union of cubes of `G` which contains `Y^∼` (`CubeGrid.meet_subset_iff_unionSites`), and
 it is upstream's `CoreLean.Contracted.Grid.prime` (`CubeGrid.meet_eq_prime`). -/
 def meet (Y : Finset g.Idx) : Finset G.Idx := cover g G (enlarge Y)

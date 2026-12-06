@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 /-!
 # The problem on a support as upstream's supported problem — collars, data fibres, minimality
 
-`def:support` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.6995-7004) poses the
+`def:support` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) poses the
 variational problem on a support `W`: the fields on the bonds of `W`, the constraints
 `M^j(U)(c) = V(c)` at the bonds `c` of the layers with both ends in `W`, the action `A_W`.  Ours
 (`Core/Variational.lean`) has `fieldsWithData` (`𝔙_W(V)`), `constraintSet` and `IsMinimal`;

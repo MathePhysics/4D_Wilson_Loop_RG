@@ -4,10 +4,10 @@ import CoreLean.WilsonLoop.Core.MinimalSequence
 /-!
 # The averages of the fine lattice and the domain read by the constraints of the layers
 
-The averages `M^j` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:average`,
-l.1036-1051) of a gauge field on the fine lattice, and the closed domains on which the averages
+The averages `M^j` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:average`)
+of a gauge field on the fine lattice, and the closed domains on which the averages
 read by the constraints of the variational problem (`def:regular-fields`(ii), `def:support`) are
-continuous.  References `l.N` are to lines of the Core.
+continuous.
 
 ## The domain of the averages read by the constraints
 
@@ -192,7 +192,7 @@ theorem fieldAverage_succ_eq_stepAverage {i : ℕ} (hi : i + 1 ≤ S.k) (V : GFi
   fieldAverage_succ S hr hi V
 
 /-- **The domain of the averages read on a set `W` of fine sites up to the order `j`** (Core,
-`def:average`, l.1036-1053): the fields of the fine lattice at which, for every order
+`def:average`): the fields of the fine lattice at which, for every order
 `i + 1 ≤ j`, the average of order `i + 1` takes the first branch of `eq:average` at every bond of
 `T^{(i+1)}` both of whose ends are centres in `W`; that is, `⋂_c 𝒪_c` over these bonds `c`, for
 the field `M^i(U)` of `T^{(i)}`.  It reads neither the orders above `j` nor the bonds with an end

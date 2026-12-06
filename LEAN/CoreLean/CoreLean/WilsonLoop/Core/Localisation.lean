@@ -5,19 +5,19 @@ import CoreLean.WilsonLoop.Core.Grid
 # Unions of cubes: touching, enlargements, connectedness
 
 This file formalises the combinatorial part of the Core's `def:localisation`
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, l.613-625) for the cubes of one grid, indexed by
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) for the cubes of one grid, indexed by
 `(ℤ / m ℤ)⁴`; a union of cubes is the `Finset` of the indices of its cubes.
 
 ## The definitions of the Core
 
-* `def:localisation`(i) (l.616): two cubes *touch* if they have a point in common, and *share a
+* `def:localisation`(i): two cubes *touch* if they have a point in common, and *share a
   wall* if their intersection is a three-dimensional cube; a union `X` of cubes is *connected* if
   any two of its cubes are joined by a chain of cubes of `X` in which consecutive cubes share a
   wall.
-* `def:localisation`(ii) (l.617): `X^∼` is the union of `X` and of the cubes which touch a cube of
+* `def:localisation`(ii): `X^∼` is the union of `X` and of the cubes which touch a cube of
   `X`, `X^{∼n}` is the result of `n` such operations, and `X^{∼-n} := ((X^c)^{∼n})^c`, where `X^c`
   is the union of the cubes which are not in `X`.
-* `def:localisation`(iv) (l.623): a localisation domain is a connected union of cubes; their class
+* `def:localisation`(iv): a localisation domain is a connected union of cubes; their class
   is `𝐃_j`.
 
 ## The model

@@ -5,9 +5,10 @@ import CoreLean.WilsonLoop.Proof.ConjugateRep
 # Reflection positivity for Wilson loops on the lattice
 
 The observable of a loop ensemble whose loops lie in the closed positive half of the torus
-belongs to the algebra `𝒜₊` of [WL] l.4433, and the reflection positivity of the lattice theory
-gives the positivity of the matrices of expectations `𝔼[W_{𝒟_a} · Θ W_{𝒟_b}]` ([WL] l.4462 and
-`cor:reflection-positivity` at a fixed cutoff, before the division by the normalisations).
+belongs to the algebra `𝒜₊` of [WL] `sec:lattice-reflection-positivity`, and the reflection
+positivity of the lattice theory gives the positivity of the matrices of expectations
+`𝔼[W_{𝒟_a} · Θ W_{𝒟_b}]` ([WL] `eq:reflected-loop` and `cor:reflection-positivity` at a fixed
+cutoff, before the division by the normalisations).
 
 ## Main definitions
 
@@ -73,7 +74,7 @@ theorem level_sub_unit_of_ne (x : Site n) {ρ : Fin 4} (hρ : ρ ≠ μ) :
   simp [level, unit, Pi.single_eq_of_ne hρ.symm]
 
 /-- The site lies in the open positive half `{a < x_μ < a + m}` of the torus
-([WL] l.212). -/
+([WL], before `cor:reflection-positivity`). -/
 def InOpenHalf (μ : Fin 4) (a : ZMod n) (m : ℕ) (x : Site n) : Prop :=
   0 < level μ a x ∧ level μ a x < m
 
@@ -128,7 +129,7 @@ variable [CompactSpace G.carrier]
 /-- **Reflection positivity for Wilson loops** at a fixed cutoff: for ensembles
 `𝒟_1, …, 𝒟_k` whose loops lie in the closed positive half of the torus, the matrix
 `(𝔼[W_{𝒟_a} · Θ W_{𝒟_b}])_{a,b}`, with `(Θ F)(U) = conj (F(θ U))`, is positive semidefinite
-([WL] `lem:lattice-reflection-positivity` and l.4462). -/
+([WL] `lem:lattice-reflection-positivity` and `eq:reflected-loop`). -/
 theorem expect_sum_observable_mul_conj_pullback (hn : r * n = 2 * m) (β : ℝ) {ι : Type*}
     [Fintype ι] {E : ι → Ensemble n G} (hE : ∀ i, EnsembleInPositive μ a m (E i)) (c : ι → ℂ) :
     ∃ t : ℝ, 0 ≤ t ∧ ∑ i, ∑ j, c i * conj (c j) * expect G (r * n) β

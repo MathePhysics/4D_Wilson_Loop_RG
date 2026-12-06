@@ -9,11 +9,11 @@ one grid, indexed by `(ℤ / m ℤ)⁴`.
 
 ## The definitions of the Core
 
-* Relic regions (after `def:label`, l.12633): a set `X` which is a union of cubes of `𝗋_m` and a
+* Relic regions (after `def:label`): a set `X` which is a union of cubes of `𝗋_m` and a
   *product of four intervals* with sides of at most `100 M R_m a_m`.  In the index model a
   product of intervals of cubes is a box `CoreLean.WilsonLoop.Cubes.box c l`: the cubes
   `c + t` with `0 ≤ t_μ < l_μ`.
-* The filling (`def:step-regions`(vi), l.12827): "the set obtained from `Λ'` by adding to its
+* The filling (`def:step-regions`(vi)): "the set obtained from `Λ'` by adding to its
   complement, for every connected component of the complement which lies in a cube of side
   `100 M R_{n+1} a_{n+1}`, the remaining points of the smallest union of cubes of `𝗋_{n+1}` of
   the form of a product of intervals which contains the component".  A union of cubes of side
@@ -33,13 +33,13 @@ one grid, indexed by `(ℤ / m ℤ)⁴`.
 * `CoreLean.WilsonLoop.Cubes.fill_subset`, `CoreLean.WilsonLoop.Cubes.subset_hull`.
 * `CoreLean.WilsonLoop.Cubes.cascade_anti`, `CoreLean.WilsonLoop.Cubes.cascadeStep_cascadeLimit`:
   the sets of the cascade decrease and are constant from some `i` on; their final value
-  `cascadeLimit` is a fixed point (Core, `lem:region-cascade`(i), l.12840).
+  `cascadeLimit` is a fixed point (Core, `lem:region-cascade`(i)).
 * `CoreLean.WilsonLoop.Cubes.fill_cascadeLimit`,
   `CoreLean.WilsonLoop.Cubes.disjoint_cascadeLimit_enlarge_bad`: the final value equals its
   filling, and none of its cubes touches a cube of `bad` of it (the combinatorial content of
   `lem:region-cascade`(i)).
 * `CoreLean.WilsonLoop.Cubes.disjoint_enlarge_cascadeLimit_bad`: no cube containing an end of a
-  failing bond of any stage lies in `Λ_{n+1}^∼` (`lem:region-cascade`(v), l.12844).
+  failing bond of any stage lies in `Λ_{n+1}^∼` (`lem:region-cascade`(v)).
 
 ## Ambiguity of the Core
 
@@ -132,7 +132,7 @@ def IsSmall (w : ℕ) (X : Finset (Fin 4 → ZMod m)) : Prop := ∀ μ, arcLen (
 /-! ### The filling -/
 
 open Classical in
-/-- The filling of a union `Λ` of cubes (Core, `def:step-regions`(vi), l.12827): the cubes of the
+/-- The filling of a union `Λ` of cubes (Core, `def:step-regions`(vi)): the cubes of the
 hull of every connected component of the complement of `Λ` which lies in a cube of side `w`
 cubes are removed from `Λ`. -/
 noncomputable def fill (w : ℕ) (Λ : Finset (Fin 4 → ZMod m)) : Finset (Fin 4 → ZMod m) :=

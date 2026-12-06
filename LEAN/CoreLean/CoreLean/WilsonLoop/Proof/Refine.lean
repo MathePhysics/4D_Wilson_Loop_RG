@@ -5,9 +5,9 @@ import CoreLean.WilsonLoop.Proof.Corners
 # A loop read on a finer lattice
 
 Since the lattices `𝕋_K` are nested, a loop at level `q` is also a loop of every finer lattice
-([WL] l.102).  This file proves that the path `CoreLean.WilsonLoop.refinePath r C.bonds` of the
-lattice with `r n` sites per side visits no site twice, and defines the loop
-`CoreLean.WilsonLoop.Loop.refine` which it forms.
+([WL], before `def:loop-ensemble`).  This file proves that the path
+`CoreLean.WilsonLoop.refinePath r C.bonds` of the lattice with `r n` sites per side visits no site
+twice, and defines the loop `CoreLean.WilsonLoop.Loop.refine` which it forms.
 
 ## Main definitions
 
@@ -192,7 +192,7 @@ theorem not_backtrack {i i' : ℕ} (hi : i < C.bonds.length) (hi' : i' < C.bonds
   exact C.dir_ne_of_orient_ne i hi (fun ho ↦ hp (congrArg Prod.snd ho)) hd
 
 /-- A loop read on the lattice with `r ≥ 1` times as many sites per side visits no site twice
-([WL] l.102). -/
+([WL], before `def:loop-ensemble`). -/
 theorem nodup_refinePath [NeZero n] {r : ℕ} (hr : 0 < r) :
     ((refinePath r C.bonds).map Bond.site).Nodup := by
   rw [refinePath, List.map_flatMap, List.nodup_flatMap]
@@ -227,7 +227,7 @@ theorem nodup_refinePath [NeZero n] {r : ℕ} (hr : 0 < r) :
       simp [Bond.plus, hp']
 
 /-- A loop read on the lattice with `r ≥ 1` times as many sites per side: each bond is replaced
-by `r` consecutive bonds of the same orientation ([WL] l.102). -/
+by `r` consecutive bonds of the same orientation ([WL], before `def:loop-ensemble`). -/
 def refine [NeZero n] (r : ℕ) (hr : 0 < r) : Loop (r * n) where
   bonds := refinePath r C.bonds
   three_le := by

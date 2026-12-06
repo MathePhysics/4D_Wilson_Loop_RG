@@ -114,7 +114,7 @@ theorem supportCollar (h : UpstreamSupportAt T L m₁ R₂ X) (hR : 2 ≤ R₂) 
 
 end UpstreamSupportAt
 
-/-- **Upstream's `lem:critical-regular` on a support** (Core, l.6724, on a support by
+/-- **Upstream's `lem:critical-regular` on a support** (Core, on a support by
 `thm:support`; `CoreLean.RetainedVariational.retained_supported_critical_regular_at_least`).  For
 a gauge group with a Lie input, closed and connected, and an odd `L ≥ 3`, there is `m_min` such
 that for every `m₁ ≥ m_min` and `R₁` there are `R₃ ≥ R₁`, `c_lc > 0` and `B_lc ≥ 1` with: on every
@@ -139,7 +139,7 @@ theorem exists_supportedCriticalRegular (hG : G.LieInput) (hGc : IsClosed G.mats
   rintro T _ ⟨hTL, hTm, hTR, W, hW, rfl⟩ U V ε₀ ε₁ hε₀ hε₀c hε₁ hε₁c hV hU hcrit hreg
   exact (hup T hTL hTm hTR W hW U V ε₀ ε₁ hε₀ hε₀c hε₁ hε₁c hV hU hcrit hreg).1
 
-/-- **Upstream's `thm:minimiser`(i), (i′) on a support** (Core, l.6879, proof l.6887, on a support
+/-- **Upstream's `thm:minimiser`(i), (i′) on a support** (Core, and its proof, on a support
 by `thm:support`; `CoreLean.RetainedVariational.retained_supported_minimal_orbit`).  For a gauge
 group with a Lie input, closed and connected, an odd `L ≥ 3` and every `m_min`, there are
 `m₁ ≥ max {m_min, 2}`, `R₂ ≥ 21 L`, `a^v_0`, `a^v_1 > 0` and `B₃ ≥ 1` with: on every support
@@ -164,7 +164,7 @@ theorem exists_supportedMinimiser (hG : G.LieInput) (hGc : IsClosed G.mats)
   exact (hup T hTL hTm hTR hT W hW V hVG ε₁ hε₁ hε₁a hV).orbit hG T W
 
 /-- **Upstream's comparison of the action on a support** (Core, the proof of `thm:minimiser`(i),
-(ii), l.6887, "Minimality" and "(ii)", with the strictness of `lem:slice-convexity`, on a support by
+(ii), "Minimality" and "(ii)", with the strictness of `lem:slice-convexity`, on a support by
 `thm:support`; `CoreLean.RetainedVariational.retained_supported_orbit_comparison_provider` with the
 plaquette fields and the zero slice of
 `CoreLean.RetainedVariational.retained_plaquette_fields_with_zero_slice`).  For a gauge group with a

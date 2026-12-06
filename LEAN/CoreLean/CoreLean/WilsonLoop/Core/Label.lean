@@ -5,8 +5,7 @@ import CoreLean.WilsonLoop.Core.Sequence
 # Labels
 
 This file formalises the combinatorial part of the labels of the terms of a density in the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:label`, l.12620-12627, and the paragraphs after
-it, l.12629-12635).
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:label`, and the paragraphs after it).
 
 ## The definitions of the Core
 
@@ -17,12 +16,12 @@ size `M` and a separation of at least `27`; (iii) `S_j` is a union of cubes of `
 `Ω_j` and in the closure `Z_j` of the complement of `Λ_j`, the region of large fields
 (`Z₀ := ∅`).  The label of the order `0` is empty.
 
-* A label is *separated* (l.12629) if for `1 ≤ j < n` every point of `Ω_{j+1}` has an
-  `ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`.
-* A label may carry finitely many *relic regions* (l.12631): pairs `(X, m)`, `1 ≤ m ≤ n`, with
+* A label is *separated* (the paragraphs after `def:label`) if for `1 ≤ j < n` every point of
+  `Ω_{j+1}` has an `ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`.
+* A label may carry finitely many *relic regions* (ibid.): pairs `(X, m)`, `1 ≤ m ≤ n`, with
   `X ⊂ Ω_m ∩ Z_m` a union of cubes of `𝗋_m` and a product of four intervals with sides of at most
   `100 M R_m a_m`; the sets `X` of different relic regions have no cube in common.
-* A label has *confined relic regions* (l.12633) if its sets `Λ_j` are unions of cubes of `𝗋_j`
+* A label has *confined relic regions* (ibid.) if its sets `Λ_j` are unions of cubes of `𝗋_j`
   and for every relic region `(X, m)` and `m < i ≤ n` every point of `Ω_i` has an
   `ℓ^∞`-distance of at least `M R_i a_i` from `X`.
 
@@ -57,7 +56,8 @@ data of the analytic part and are not recorded.
 
 ## Departure from [WL]
 
-[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, l.698-701) calls `Ω_j`
+[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `sec:density`, the paragraph
+with `eq:domain-sequences`) calls `Ω_j`
 and `Λ_j` "localisation domains `Ω_j, Λ_j ∈ 𝐃_j`", which are connected; the Core requires only
 unions of cubes, and the new domain `Ω_{n+1}` of a step (`def:step-regions`(iv)) need not be
 connected.  We follow the Core.
@@ -75,7 +75,7 @@ variable (C : CubeSystem)
 
 /-- `X` is a union of cubes of `𝗋_m` and a product of four intervals with sides of at most
 `100 M R_m a_m`: a box of at most `100` cubes of `𝗋_m` per side (Core, the relic regions after
-`def:label`, l.12631). -/
+`def:label`). -/
 def IsRelicBox (m : ℕ) (X : Finset (Site C.size)) : Prop :=
   ∃ (hm : m ≤ C.k) (c : (C.r m hm).Idx) (l : Fin 4 → ℕ),
     (∀ μ, 1 ≤ l μ ∧ l μ ≤ 100) ∧ X = (C.r m hm).unionSites (Cubes.box c l)
@@ -90,7 +90,7 @@ theorem IsRelicBox.nonempty {C : CubeSystem} {m : ℕ} {X : Finset (Site C.size)
 
 end CubeSystem
 
-/-- A label of the order `ord` (Core, `def:label`, l.12620), with its relic regions, the sets
+/-- A label of the order `ord` (Core, `def:label`), with its relic regions, the sets
 described by their fine sites. -/
 structure Label (C : CubeSystem) (ord : ℕ) where
   ord_le : ord ≤ C.k
@@ -186,13 +186,14 @@ def toDomainSeq : DomainSeq C.toScales C.eM C.eM_le_mT 27 where
     · exact ℓ.sep j hj h
     · rw [ℓ.Ω_of_lt (j + 1) (by omega)]; exact fun _ _ _ hy => absurd hy (notMem_empty _)
 
-/-- A label is *separated* (Core, l.12629): for `1 ≤ j < n` every point of `Ω_{j+1}` has an
-`ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`. -/
+/-- A label is *separated* (Core, the paragraphs after `def:label`): for `1 ≤ j < n` every point
+of `Ω_{j+1}` has an `ℓ^∞`-distance of at least `8 M R_{j+1} a_{j+1}` from `Z_j`. -/
 def Separated : Prop :=
   ∀ j, 1 ≤ j → j < ord →
     DistGE (8 * C.M * C.R (j + 1) * C.L ^ (j + 1)) (ℓ.Ω (j + 1)) (ℓ.Z j)
 
-/-- A label has *confined relic regions* (Core, l.12633): its sets `Λ_j` are unions of cubes of
+/-- A label has *confined relic regions* (Core, the paragraphs after
+`def:label`): its sets `Λ_j` are unions of cubes of
 `𝗋_j`, and for every relic region `(X, m)` and `m < i ≤ n` every point of `Ω_i` has an
 `ℓ^∞`-distance of at least `M R_i a_i` from `X`. -/
 def ConfinedRelics : Prop :=

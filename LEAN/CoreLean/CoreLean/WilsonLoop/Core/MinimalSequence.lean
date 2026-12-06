@@ -7,16 +7,15 @@ This file formalises the combinatorial objects of the variational problem of the
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) which do not involve the fields: the bonds and the
 plaquettes of the layers of a sequence of domains, and the minimal sequences of a union of cubes.
 The supports of a sequence are in `CoreLean.WilsonLoop.Core.SequenceSupport`, the depth estimate
-for the minimal sequences in `CoreLean.WilsonLoop.Core.MinimalSequenceDepth`.  References `l.N`
-are to lines of that file.
+for the minimal sequences in `CoreLean.WilsonLoop.Core.MinimalSequenceDepth`.
 
 ## The definitions of the Core
 
-* The remark after `def:sequence` (l.521): the *bonds of the layer* `Γ_j` are the bonds of
+* The remark after `def:sequence`: the *bonds of the layer* `Γ_j` are the bonds of
   `T^{(j)}` with an end in `Ω_j` and no end in `Ω_{j+1}`.
-* `def:regular-data` (l.5415): a *plaquette of the data* of the layer `Γ_j` is a plaquette of
+* `def:regular-data`: a *plaquette of the data* of the layer `Γ_j` is a plaquette of
   `T^{(j)}` with a corner in `Ω_j` and no corner in `Ω_{j+1}`.
-* `def:minimal-sequence` (l.7329-7361): for a union `X` of cubes of `π^{M_c}_j`, `Ω₁(X)` is the
+* `def:minimal-sequence`: for a union `X` of cubes of `π^{M_c}_j`, `Ω₁(X)` is the
   union of the cubes of `π^{M_c}_1` which lie in `X` at an `ℓ^∞`-distance of at least `M₁ a₀` from
   the complement of `X`, and `Ω_{n+1}(X)` is the union of the cubes of `π^{M_c}_{n+1}` which lie in
   `Ω_n(X)` at an `ℓ^∞`-distance greater than `27 M_c a_n` from the complement of `Ω_n(X)`.  The
@@ -82,7 +81,7 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
   `CoreLean.WilsonLoop.DomainSeq.containsLayerBlocks_of_mem_of_dinf_le`: a union of cells of
   `T^{(j)}` with `Ω_{j+1} = ∅`, and a set containing the `2 a₁`-neighbourhood of `Ω₁` (if
   `2L ≤ RM`), contain the blocks of the bonds of the layers they read (the remark after
-  `def:support`, l.7002).
+  `def:support`).
 * `CoreLean.WilsonLoop.Scales.two_le_cellNum`: the lattices `T^{(j)}` have at least two points
   per side; `two_mul_L_le_cellNum`, `three_le_cellNum`: those with `j < m_𝕋 + k` have at least
   `2L ≥ 6`.
@@ -340,7 +339,7 @@ namespace DomainSeq
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
 
 /-- The positive bonds `(μ, y)`, from `y` to `y + e_μ`, of the layer `Γ_j`: the bonds of `T^{(j)}`
-with an end in `Ω_j` and no end in `Ω_{j+1}` (Core, the remark after `def:sequence`, l.521). -/
+with an end in `Ω_j` and no end in `Ω_{j+1}` (Core, the remark after `def:sequence`). -/
 def layerBonds (j : ℕ) (hj : j ≤ S.k) : Finset (Fin 4 × Site (S.cellNum j)) :=
   univ.filter fun b ↦
     ((S.cells j hj).centre b.2 ∈ D.Ω j ∨ (S.cells j hj).centre (b.2 + unit _ b.1) ∈ D.Ω j) ∧
@@ -369,8 +368,7 @@ def plaqCornerSites (j : ℕ) (hj : j ≤ S.k) (p : Site (S.cellNum j) × Fin 4 
     (S.cells j hj).centre (p.1 + unit _ p.2.1 + unit _ p.2.2)}
 
 /-- The positive plaquettes `p_{μν}(y)`, `μ < ν`, of the data of the layer `Γ_j`: the plaquettes
-of `T^{(j)}` with a corner in `Ω_j` and no corner in `Ω_{j+1}` (Core, `def:regular-data`,
-l.5415). -/
+of `T^{(j)}` with a corner in `Ω_j` and no corner in `Ω_{j+1}` (Core, `def:regular-data`). -/
 def layerPlaquettes (j : ℕ) (hj : j ≤ S.k) : Finset (Site (S.cellNum j) × Fin 4 × Fin 4) :=
   univ.filter fun p ↦ p.2.1 < p.2.2 ∧ (∃ x ∈ plaqCornerSites j hj p, x ∈ D.Ω j) ∧
     ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1)
@@ -382,7 +380,7 @@ theorem mem_layerPlaquettes {j : ℕ} {hj : j ≤ S.k} {p : Site (S.cellNum j) �
 
 /-- The plaquette `p_{μν}(y)` of `T^{(j)}`, of either orientation, is a *plaquette of the data*
 of the layer `Γ_j`: it has a corner in `Ω_j` and no corner in `Ω_{j+1}` (Core,
-`def:regular-data`, l.5415).  The positive ones form `layerPlaquettes`. -/
+`def:regular-data`).  The positive ones form `layerPlaquettes`. -/
 def IsDataPlaquette (j : ℕ) (hj : j ≤ S.k) (p : Site (S.cellNum j) × Fin 4 × Fin 4) : Prop :=
   (∃ x ∈ plaqCornerSites j hj p, x ∈ D.Ω j) ∧ ∀ x ∈ plaqCornerSites j hj p, x ∉ D.Ω (j + 1)
 
@@ -533,7 +531,7 @@ theorem notMem_layerBonds_of_lt {j : ℕ} (hΩ : D.Ω (j + 1) = ∅) {i : ℕ}
 /-! ### Sets which contain the blocks of the bonds of the layers they read -/
 
 /-- **`W` contains the blocks of the bonds of the layers with both ends in `W`** (Core, the remark
-after `def:support`, l.7002): for every bond `c` of a layer `Γ_i` with both ends in `W`, the
+after `def:support`): for every bond `c` of a layer `Γ_i` with both ends in `W`, the
 blocks `B^i(c₋) ∪ B^i(c₊)` (`CoreLean.WilsonLoop.Scales.bondCells`) lie in `W`.  By the locality
 of the average (`lem:average`(ii)), `M^i(U)(c)` is then determined by the field on the bonds of
 `W`, and the constraints of `𝔙_W(V)` (`def:support`(ii)) read only the field on `W`.

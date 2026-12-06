@@ -17,7 +17,7 @@ halves of the torus which they bound.  A site `x` is located by its *level*, the
 * `CoreLean.WilsonLoop.LatticeSymm.reflection μ a`: the reflection `θ_{μ,a}`.
 * `CoreLean.WilsonLoop.Reflection.level`: the level of a site.
 * `CoreLean.WilsonLoop.Reflection.OnPlane`, `CoreLean.WilsonLoop.Reflection.OnPositive`: the
-  sets `E₀` and `E₊` of positive bonds ([WL] l.4433).
+  sets `E₀` and `E₊` of positive bonds ([WL] `sec:lattice-reflection-positivity`).
 * `CoreLean.WilsonLoop.Reflection.halfAction`: the half action `B` of [WL] `eq:half-action`.
 
 ## Main results
@@ -48,7 +48,7 @@ namespace WilsonLoop
 
 variable {N n : ℕ} [NeZero n]
 
-/-- The reflection `θ_{μ,a}`, which replaces `x_μ` by `2a - x_μ` ([WL] l.197). -/
+/-- The reflection `θ_{μ,a}`, which replaces `x_μ` by `2a - x_μ` ([WL], before `cor:symmetries`). -/
 def LatticeSymm.reflection (μ : Fin 4) (a : ZMod n) : LatticeSymm n where
   perm := Equiv.refl _
   sign := fun ν ↦ decide (ν ≠ μ)
@@ -108,12 +108,13 @@ theorem level_add_unit_self (x : Site n) (h : level μ a x + 1 < n) :
 variable (m : ℕ)
 
 /-- The positive bond `(x, x + e_ν)` has both ends in the fixed hyperplanes `{x_μ = a}` and
-`{x_μ = a + m}` of the reflection: the set `E₀` of [WL] l.4433. -/
+`{x_μ = a + m}` of the reflection: the set `E₀` of [WL] `sec:lattice-reflection-positivity`. -/
 def OnPlane (j : Fin 4 × Site n) : Prop :=
   j.1 ≠ μ ∧ (level μ a j.2 = 0 ∨ level μ a j.2 = m)
 
 /-- The positive bond `(x, x + e_ν)` has both ends in the closed half `{a ≤ x_μ ≤ a + m}` of the
-torus and not both in the fixed hyperplanes: the set `E₊` of [WL] l.4433. -/
+torus and not both in the fixed hyperplanes: the set `E₊` of [WL]
+`sec:lattice-reflection-positivity`. -/
 def OnPositive (j : Fin 4 × Site n) : Prop :=
   if j.1 = μ then level μ a j.2 < m else 0 < level μ a j.2 ∧ level μ a j.2 < m
 
@@ -236,7 +237,8 @@ theorem re_action_eq_sum [NeZero n] (U : Config N n) :
   refine Finset.sum_congr rfl fun μ' _ ↦ Finset.sum_congr rfl fun ν' _ ↦ ?_
   split_ifs <;> simp
 
-/-- The action is the sum of the half action and of its reflection ([WL] l.4446). -/
+/-- The action is the sum of the half action and of its reflection ([WL], the proof of
+`lem:lattice-reflection-positivity`). -/
 theorem re_action_eq (hn : n = 2 * m) (V : GField G n) :
     (action V.toConfig).re =
       halfAction μ a m V + halfAction μ a m ((LatticeSymm.reflection μ a).pullback V) := by
@@ -271,7 +273,7 @@ theorem actionTerm_congr {U U' : Config N n} {μ' ν' : Fin 4} {x : Site n}
   simp only [actionTerm, plaq_eq, h1, h2, h3, h4]
 
 /-- The half action is a function of the field on the bonds of the positive side and of the
-fixed hyperplanes: it belongs to the algebra `𝒜₊` of [WL] l.4433. -/
+fixed hyperplanes: it belongs to the algebra `𝒜₊` of [WL] `sec:lattice-reflection-positivity`. -/
 theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
     (hVW : ∀ ν x, OnPositive μ a m (ν, x) ∨ OnPlane μ a m (ν, x) → V ν x = W ν x) :
     halfAction μ a m V = halfAction μ a m W := by
@@ -332,7 +334,8 @@ theorem halfAction_congr (hn : n = 2 * m) {V W : GField G n}
 
 variable (μ a m) in
 /-- The function `F` of the gauge field depends only on the field on the bonds of `E₊ ∪ E₀`:
-it belongs to the algebra `𝒜₊` of [WL] l.4433, up to measurability and boundedness. -/
+it belongs to the algebra `𝒜₊` of [WL] `sec:lattice-reflection-positivity`, up to measurability and
+boundedness. -/
 def DependsOnPositive (F : GField G n → ℂ) : Prop :=
   ∀ V W, (∀ ν x, OnPositive μ a m (ν, x) ∨ OnPlane μ a m (ν, x) → V ν x = W ν x) → F V = F W
 
@@ -441,7 +444,8 @@ theorem expect_conj_pullback (β : ℝ) (F : GField G n → ℂ) :
 
 open scoped ComplexConjugate in
 /-- The form `(F, F') ↦ 𝔼[F · Θ F']` is positive semidefinite on the bounded measurable
-functions of the field on the bonds of the closed positive half ([WL] l.4457). -/
+functions of the field on the bonds of the closed positive half ([WL], after
+`lem:lattice-reflection-positivity`). -/
 theorem expect_sum_mul_conj_pullback (hn : n = 2 * m) (β : ℝ) {ι : Type*} [Fintype ι]
     {F : ι → GField G n → ℂ} (hF : ∀ i, Measurable (F i)) {C : ℝ} (hC : ∀ i V, ‖F i V‖ ≤ C)
     (hdep : ∀ i, DependsOnPositive μ a m (F i)) (c : ι → ℂ) :

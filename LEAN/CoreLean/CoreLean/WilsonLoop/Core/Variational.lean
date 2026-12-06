@@ -8,26 +8,26 @@ This file sets up the variational problem of the Core (`Continuum Limit Drafts/B
 on a support: the data, the fields with given averages, the constraint set, and the minimal
 fields; the critical fields are in `Core/CriticalFields.lean`.  That a minimiser exists when the
 constraint set is nonempty and lies in the domain on which the averages are continuous is
-`Core/MinimiserExistence.lean`.  References `l.N` are to lines of the Core.
+`Core/MinimiserExistence.lean`.
 
 ## The definitions of the Core
 
-* `def:regular-fields`(ii) (l.4620): *data* on the determining set are a gauge field `V` on the
+* `def:regular-fields`(ii): *data* on the determining set are a gauge field `V` on the
   bonds of the layers; `𝔙(V)` is the set of the gauge fields `U` on `T^{(0)}` with
   `M^j(U)(c) = V(c)` for the bonds `c` of `Γ_j`, `j ∈ [k]₀`.
-* `def:regular-data` (l.5415-5422): for a bond `c` of a plaquette of the data of `Γ_j` with no end
+* `def:regular-data`: for a bond `c` of a plaquette of the data of `Γ_j` with no end
   in `Ω_j`, `V(c) := M(V)(c)`; the data is regular with the constant `ε₁` if
   `|V(∂p') - 1| ≤ ε₁` for every plaquette `p'` of the data.
-* `def:minimal` (l.5425-5433): for `U ∈ 𝔘(ε₀) ∩ 𝔙(V)`, `U` is *critical* if
+* `def:minimal`: for `U ∈ 𝔘(ε₀) ∩ 𝔙(V)`, `U` is *critical* if
   `⟨δA, J(U)⟩ = 0` for every `1`-form `δA` with values in `𝔤` and `Q δA = 0`, with the operator
   `Q = Q(U)` of `def:operators`; it is *minimal* in `𝔘(ε₀) ∩ 𝔙(V)` if `A(U) ≤ A(U')` for every
   `U'` in this set.
-* `def:support`(ii), (iii) (l.6996-6999): on a support `W` the data and `𝔙_W(V)` are formed with
+* `def:support`(ii), (iii): on a support `W` the data and `𝔙_W(V)` are formed with
   the bonds of the layers with both ends in `W`, the action is `A_W`, and the forms `δA` live on
   the bonds of `W`.
-* `thm:minimiser`(i) (l.5600-5614, proof l.6883): for regular data with `ε₁ ≤ a^v_1` there is a
-  `U ∈ 𝔘(B₃ε₁) ∩ 𝔙(V)` which is minimal in `𝔘(a^v_0) ∩ 𝔙(V)`; `thm:support` (l.7022) states it on
-  a support.
+* `thm:minimiser`(i) (and the paragraph "Minimality" of its proof): for regular data with
+  `ε₁ ≤ a^v_1` there is a `U ∈ 𝔘(B₃ε₁) ∩ 𝔙(V)` which is minimal in `𝔘(a^v_0) ∩ 𝔙(V)`;
+  `thm:support` states it on a support.
 
 ## The model
 

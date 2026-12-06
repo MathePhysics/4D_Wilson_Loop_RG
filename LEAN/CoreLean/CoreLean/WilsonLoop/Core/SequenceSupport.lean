@@ -4,13 +4,12 @@ import CoreLean.WilsonLoop.Core.MinimalSequence
 # Supports of sequences of domains — `def:support`
 
 This file formalises the supports of the sequences of domains of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:support`, l.6991-7000) and shows that a set is a
-support of its minimal sequences (the remark after `def:minimal-sequence`).  References `l.N` are
-to lines of that file.
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:support`) and shows that a set is a
+support of its minimal sequences (the remark after `def:minimal-sequence`).
 
 ## The definitions of the Core
 
-* `def:support` (l.6991-7000): a *support* of a sequence of domains with the block size `M₁` is a
+* `def:support`: a *support* of a sequence of domains with the block size `M₁` is a
   union `W` of cubes of `π^{M₁}_0` which contains every point at an `ℓ^∞`-distance of at most
   `R₂ M₁ a₁` from `Ω₁`.
 
@@ -28,10 +27,9 @@ to lines of that file.
 
 * `CoreLean.WilsonLoop.DomainSeq.Support.mem_of_dinf_le_one`: a fine site within the distance
   `1` of `Ω₁` lies in a support; in particular a fine bond with an end in `Ω₁` has both ends in
-  every support (the first sentence of the remark after `def:support`, l.7002).
+  every support (the first sentence of the remark after `def:support`).
 * `CoreLean.WilsonLoop.DomainSeq.Support.containsLayerBlocks`: a support with `R₂ M₁ ≥ 2`
-  contains the blocks of the bonds of the layers it reads (the remark after `def:support`,
-  l.7002).
+  contains the blocks of the bonds of the layers it reads (the remark after `def:support`).
 * `CoreLean.WilsonLoop.DomainSeq.Support.distGE_compl`: the complement of a support for `R₂`
   lies at the distance `R₂ M₁ a₁` from `Ω₁`, in the sense of `DistGE`.
 * `CoreLean.WilsonLoop.distGE_minimalSeq_Ω_one_of_isUnion`: for a union `X` of cubes of
@@ -61,7 +59,7 @@ namespace DomainSeq
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 
-/-- A support of a sequence of domains (Core, `def:support`, l.6991), for the numbers
+/-- A support of a sequence of domains (Core, `def:support`), for the numbers
 `M₁ = L^{eM₁}` and `R₂` of the Core: a union `W` of cubes of `π^{M₁}_0` which contains every
 point at an `ℓ^∞`-distance of at most `R₂ M₁ a₁ = R₂ M₁ L a₀` from `Ω₁` (stated for the fine sites,
 see the implementation notes).

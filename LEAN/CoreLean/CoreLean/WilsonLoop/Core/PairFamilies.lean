@@ -5,8 +5,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 # Holomorphic families of pairs, and holomorphy on sets of pairs
 
 The terms of an effective action of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) are
-holomorphic in two senses (the paragraph before `def:pair-families` and `def:pair-families`,
-l.7507-7511):
+holomorphic in two senses (the paragraph before `def:pair-families` and `def:pair-families`):
 
 * a function on a set `𝔇` of pairs is *holomorphic* if it is the restriction of a holomorphic
   function on an open subset of the complex manifold of the pairs which contains `𝔇` (the regular

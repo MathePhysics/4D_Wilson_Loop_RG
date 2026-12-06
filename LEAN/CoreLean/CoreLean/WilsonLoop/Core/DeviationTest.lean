@@ -5,8 +5,8 @@ import CoreLean.WilsonLoop.Core.StepSetting
 # The deviation test of a step
 
 This file defines the function `f'_{□'}(V_n)` of the test (iii) of the step `n + 1`, Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:step-regions`(iii), `eq:deviation-test`
-(l.12822-12826): the largest deviation of the field `V_n` of `T^{(n)}` from the reference field
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:step-regions`(iii), `eq:deviation-test`:
+the largest deviation of the field `V_n` of `T^{(n)}` from the reference field
 `V^{(n)}_{□'}` of a cube `□'` of `𝗌_{n+1}`, on the bonds `(□'^{∼2})^*`.
 
 ## The definition of the Core

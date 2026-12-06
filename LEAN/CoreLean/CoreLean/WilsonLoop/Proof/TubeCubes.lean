@@ -77,7 +77,7 @@ namespace StoppingData
 
 variable {L : ℕ} {D : StoppingData L} {gbar : ℝ}
 
-/-- `u_m = u_n + b' (n - m)` ([WL] l.611). -/
+/-- `u_m = u_n + b' (n - m)` ([WL], the proof of `lem:tube-couplings`(iii)). -/
 theorem upper_add (a s : ℕ) : D.upper gbar (a + s) = D.upper gbar a + D.b' * s := by
   unfold upper
   push_cast

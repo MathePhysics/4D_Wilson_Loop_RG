@@ -236,15 +236,15 @@ theorem chordArcLE_iff_liftChordArcLE [NeZero n] (hs : C.SmallDiameter) {Λ : �
 /-! ### The separation ([WL] `def:lengths`, `prop:loops-on-torus`(vii)) -/
 
 /-- The segments of the loop `C₀` of `ℤ⁴`, the lift of `C`, as closed subsets of `ℝ⁴`: the
-closed intervals between two consecutive corners ([WL] l.262). -/
+closed intervals between two consecutive corners ([WL], before `lem:corners`). -/
 def liftSegments (C : Loop n) : Set (Set (Fin 4 → ℝ)) :=
   {S | ∃ i j, C.IsSegment i j ∧ S = C.segSet i j 0}
 
-/-- The corners of the loop `C₀` of `ℤ⁴`, as points of `ℝ⁴` ([WL] l.262). -/
+/-- The corners of the loop `C₀` of `ℤ⁴`, as points of `ℝ⁴` ([WL], before `lem:corners`). -/
 def liftCorners (C : Loop n) : Set (Fin 4 → ℝ) := {x | ∃ i, C.IsCornerAt i ∧ x = C.point i}
 
 /-- The `ℓ^∞`-distances between the points of two distinct non-adjacent segments of the loop
-`C₀` of `ℤ⁴`, two segments being adjacent if they share a corner ([WL] l.288). -/
+`C₀` of `ℤ⁴`, two segments being adjacent if they share a corner ([WL] `def:lengths`). -/
 def liftSeparationDists (C : Loop n) : Set ℝ :=
   {d | ∃ S ∈ C.liftSegments, ∃ S' ∈ C.liftSegments, S ≠ S' ∧
     (¬ ∃ x ∈ C.liftCorners, x ∈ S ∧ x ∈ S') ∧ ∃ x ∈ S, ∃ y ∈ S', d = dist x y}

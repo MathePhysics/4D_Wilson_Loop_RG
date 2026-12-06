@@ -4,12 +4,12 @@ import CoreLean.WilsonLoop.Core.Localisation
 # Unions of cubes as sets of sites, and their distances
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) compares unions of cubes of different grids
-(`def:label`, l.12620-12627: `Λ_j ⊂ Ω_j`, `S_j ⊂ Ω_j ∩ Z_j`, with `Ω_j`, `Λ_j` unions of cubes of
+(`def:label`: `Λ_j ⊂ Ω_j`, `S_j ⊂ Ω_j ∩ Z_j`, with `Ω_j`, `Λ_j` unions of cubes of
 `π_j` and `S_j` a union of cubes of `𝗌_j`) and measures `ℓ^∞`-distances between them
-(`eq:separation`, l.510; the separated labels after `def:label`, l.12629; the remark after
-`def:step-regions`, l.12831).  All these sets are closed unions of cubes of grids of odd side
+(`eq:separation`; the separated labels after `def:label`; the remark after
+`def:step-regions`).  All these sets are closed unions of cubes of grids of odd side
 on the fine lattice, hence closed unions of the cells `Δ₀(x)` of side `a₀` of the fine sites
-(the remark after `def:lattices`, l.182).  We describe such a set by the `Finset` of its fine
+(the remark after `def:lattices`).  We describe such a set by the `Finset` of its fine
 sites.
 
 * Two closed unions of cells are contained in one another if and only if their sets of sites
@@ -38,7 +38,7 @@ sites.
   of every finer grid of the same nested family.
 * `CoreLean.WilsonLoop.CubeGrid.distGE_unionSites`: two unions of cubes of a grid of side `s`
   none of whose cubes are within the index distance `r` of each other have an `ℓ^∞`-distance
-  of at least `r s` (Core, the proof of `lem:region-cascade`(v), l.12866: "two cubes of a grid
+  of at least `r s` (Core, the proof of `lem:region-cascade`(v): "two cubes of a grid
   of side `s` which do not touch have, in some coordinate, indices which differ by at least
   two, so that their points differ by at least `s` in that coordinate").
 * `CoreLean.WilsonLoop.CubeGrid.exists_dinf_le_one_of_touch`: conversely, two touching cubes
@@ -255,7 +255,7 @@ theorem IsUnion.sdiff (hX : g.IsUnion X) (hY : g.IsUnion Y) : g.IsUnion (X \ Y) 
   exact hX.inter hY.compl
 
 /-- A union of cubes of a grid is a union of cubes of every grid whose side divides its side
-(the grids of the Core are nested, the remark after `def:grids`, l.495). -/
+(the grids of the Core are nested, the remark after `def:grids`). -/
 theorem IsUnion.of_dvd {G : CubeGrid n} (hgG : g.side ∣ G.side) (h : G.IsUnion X) :
     g.IsUnion X := fun x hx y hy => by
   refine h x hx (mem_sites.2 ?_)

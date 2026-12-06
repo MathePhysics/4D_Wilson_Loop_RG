@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 /-!
 # A critical configuration for regular data — the induction in the proof of `thm:minimiser`
 
-The proof of `thm:minimiser`(i) in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.6887,
+The proof of `thm:minimiser`(i) in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 the paragraphs "The data of the truncated sequences", "The induction" and "The bound at the last
 step") constructs, for data `V` regular with a constant `ε₁ ≤ a^v_1`, a critical configuration
 `U ∈ 𝔘(B_lc ε₁) ∩ 𝔙(V)`, by induction over the truncated sequences `S_0, …, S_k`: the data of
@@ -11,7 +11,7 @@ step") constructs, for data `V` regular with a constant `ε₁ ≤ a^v_1`, a cri
 the move of that of `S_{m-1}` given by `lem:nearby-critical` (`thm:critical`(i) at the pair
 `(U_{m-1}, J(U_{m-1}))`, through `lem:plaquette-fields`(ii)), followed by the admissible
 transformation; and `lem:critical-regular` restores the constant at each step.  `thm:support`
-(l.7026, the paragraph "Theorem minimiser (i) and (ii) on `W`") runs the same induction on a
+(the paragraph "Theorem minimiser (i) and (ii) on `W`") runs the same induction on a
 support, with the operators of the Dirichlet domain `W°`.
 
 This file states the outcome of the induction, the existence of the critical configuration, as
@@ -35,7 +35,8 @@ the node of the proof of `thm:minimiser` on which the minimality and the uniquen
 * **The numbers** are chosen by the theorem, as in `Core/CriticalRegular.lean`; the statement is
   monotone in `M₁` and `R` (`CoreLean.WilsonLoop.HoldsOnSupportsAt.mono`) and in `a₁`
   (`CoreLean.WilsonLoop.HasCriticalFields.mono`).
-* **The constant `ε₁`** is nonnegative, as in the Core (l.6895, and `lem:critical-regular`), and
+* **The constant `ε₁`** is nonnegative, as in the Core (the paragraph "Constants" of the
+  proof of `thm:minimiser`, and `lem:critical-regular`), and
   as in `CoreLean.WilsonLoop.CriticalOrbit`.
 
 ## References
@@ -60,7 +61,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   (W : Finset (Site S.size)) (hG : G.LieInput)
 
 /-- **Critical fields for regular data** on `W`, for given numbers `a₁` and `B` (the outcome of
-the induction in the proof of `thm:minimiser`(i), Core, l.6887, on a support by `thm:support`):
+the induction in the proof of `thm:minimiser`(i), Core, on a support by `thm:support`):
 for data `V` regular on `W` with a constant `0 ≤ ε₁ ≤ a₁` there is a field critical in
 `𝔘_W(B ε₁) ∩ 𝔙_W(V)`. -/
 def HasCriticalFields (a₁ B : ℝ) : Prop :=
@@ -77,8 +78,8 @@ theorem HasCriticalFields.mono {a₁ B : ℝ} (h : HasCriticalFields hr D W hG a
 end Exists
 
 /-- **A critical configuration for regular data, on every support** (Core, the proof of
-`thm:minimiser`(i), l.6887: "The data of the truncated sequences", "The induction", "The bound at
-the last step"; on a support by `thm:support`, l.7026).  For a compact connected gauge group with a
+`thm:minimiser`(i): "The data of the truncated sequences", "The induction", "The bound at
+the last step"; on a support by `thm:support`).  For a compact connected gauge group with a
 logarithm radius `r_G` and a Lie input, and for `L ≥ 3`, there are numbers `M₁ = L^{eM₁}`, `R`,
 `a₁ > 0` and `B ≥ 1` such that for every sequence of domains which fits `M₁` and `R`
 (`DomainSeq.FitsBlock`) and every support `W` for `M₁` and `R`, data regular on `W` with a constant
@@ -86,7 +87,8 @@ logarithm radius `r_G` and a Lie input, and for `L ≥ 3`, there are numbers `M�
 `lem:critical-regular`, and the conditions on `a₁` are those on `a^v_1` in the proof of
 `thm:minimiser`.
 
-The proof is the induction over the truncated sequences `S_m`, `m = 0, …, k` (the Core, l.6890):
+The proof is the induction over the truncated sequences `S_m`, `m = 0, …, k` (the Core, the
+paragraph "The induction" of the proof of `thm:minimiser`):
 * the data `V^{(m-1)}` of `S_{m-1}` from `V^{(m)}` by `lem:data-extension` (with a gauge
   transformation `u_m`), regular with `C'_b ε₁`;
 * `m = 0`: `𝔙(V^{(0)}) = {V^{(0)}}`, the kernel of `Q` is trivial, and `lem:current-plaquettes`

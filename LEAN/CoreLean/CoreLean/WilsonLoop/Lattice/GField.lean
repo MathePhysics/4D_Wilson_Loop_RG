@@ -5,8 +5,8 @@ import CoreLean.WilsonLoop.Sanity.Gauge
 # Gauge fields with values in `G` — values, parallel transport, gauge action, continuity
 
 The gauge fields `CoreLean.WilsonLoop.GField G n` with values in a gauge group `G ⊆ GL(N, ℂ)` are
-the space on which the measure of the lattice theory lives ([WL] l.87).  This file gathers their
-basic API: the values on the bonds, the parallel transport, the action of the gauge
+the space on which the measure of the lattice theory lives ([WL] `eq:lattice-measure`).  This file
+gathers their basic API: the values on the bonds, the parallel transport, the action of the gauge
 transformations `CoreLean.WilsonLoop.GaugeTransform G.carrier n`, and continuity.
 
 The definitions `GField`, `GField.toConfig` and `GField.hol` are in

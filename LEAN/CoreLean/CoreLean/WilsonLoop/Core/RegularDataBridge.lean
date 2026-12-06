@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Core.RetainedVariationalData
 # Regular data on a support and on the torus as upstream's regular data
 
 The data `V` of the variational problem of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`)
-are *regular with the constant `ε₁`* (`def:regular-data`, l.5415) if `|V(∂p') - 1| ≤ ε₁` for
+are *regular with the constant `ε₁`* (`def:regular-data`) if `|V(∂p') - 1| ≤ ε₁` for
 every plaquette `p'` of the data of a layer `Γ_j` (a corner in `Ω_j`, no corner in `Ω_{j+1}`),
 where on a bond `c` of `p'` with no end in `Ω_j` the datum is replaced by the average `M(V)(c)` of
 `def:average`.  Ours is `CoreLean.WilsonLoop.IsRegularData` (`Core/Variational.lean`), with the

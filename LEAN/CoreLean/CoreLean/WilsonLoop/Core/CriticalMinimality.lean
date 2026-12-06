@@ -4,13 +4,13 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 /-!
 # A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`
 
-The proof of `thm:minimiser`(i) in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.6887,
+The proof of `thm:minimiser`(i) in the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 the paragraph "Minimality") shows that the critical configuration `U` of the induction has the
 least action on `𝔘(a^v_0) ∩ 𝔙(V)`: a field `W` of this set is brought into the axial gauge of a
 critical field `U₀` (`lem:axial-representative`) and then into the Landau gauge
 (`lem:plaquette-fields`(i), that is `thm:landau-gauge`), as `e^{i a₀ A_W} U₀` with `A_W = T(B_W)`
 (`prop:linearising`), and `A(W) = F(B_W) ≥ F(B_*) = A(U)` by `lem:slice-convexity`, whose minimum
-is strict.  The proof of (ii) (l.6911) identifies a second critical field with `U` by
+is strict.  The proof of (ii) identifies a second critical field with `U` by
 `thm:critical`(ii), (iii) and `lem:admissible-explicit`(iii).
 
 This file states the outcome of these arguments in a form which serves (i), (ii) and the orbit of
@@ -80,7 +80,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   (W : Finset (Site S.size)) (hG : G.LieInput)
 
 /-- **A critical field with small plaquettes is the strict minimum up to `𝒢_𝐁`**, on `W`, for given
-numbers `a₀` and `c` (Core, the proof of `thm:minimiser`(i), (ii), l.6887, with the strictness of
+numbers `a₀` and `c` (Core, the proof of `thm:minimiser`(i), (ii), with the strictness of
 `lem:slice-convexity`; on a support by `thm:support`): for all data `V`, every field `U` critical
 in `𝔘_W(c) ∩ 𝔙_W(V)` has `A_W(U) ≤ A_W(U')` for every `U' ∈ 𝔘_W(a₀) ∩ 𝔙_W(V)`, and equality only
 for the fields `U'` of the orbit of `U` under `𝒢_𝐁`. -/
@@ -146,8 +146,8 @@ theorem criticalIsStrictMin_of_supportedOrbitComparison [NeZero N] (hRM : 2 * S.
 end StrictMin
 
 /-- **A critical configuration with small plaquettes is the strict minimum up to `𝒢_𝐁`, on every
-support** (Core, the proof of `thm:minimiser`(i), (ii), l.6887, "Minimality" and "(ii)", with the
-strictness of `lem:slice-convexity`, l.6605; on a support by `thm:support`, l.7026).  For a compact
+support** (Core, the proof of `thm:minimiser`(i), (ii), "Minimality" and "(ii)", with the
+strictness of `lem:slice-convexity`; on a support by `thm:support`).  For a compact
 connected gauge group with a logarithm radius `r_G` and a Lie input, and for `L ≥ 3`, there are
 numbers `M₁ = L^{eM₁}`, `R`, `a₀ > 0` and `c > 0` such that for every sequence of domains which
 fits `M₁` and `R` (`DomainSeq.FitsBlock`), every support `W` for `M₁` and `R`, and all data `V`,

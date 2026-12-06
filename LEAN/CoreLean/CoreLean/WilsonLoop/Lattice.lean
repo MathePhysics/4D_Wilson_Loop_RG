@@ -38,8 +38,8 @@ beyond them.
 
 * As in `CoreLean.Lattice`, lengths are in units of the lattice spacing and the lattice is
   `Site n = (ℤ / n ℤ)⁴`.  In [WL] the lattice `𝕋_K` has spacing `u L^{-K}` and period
-  `T = 2 L^{m_T} u`, hence `n = 2 * L ^ (m_T + K)` sites per side (l.83-87).  The length `u` does
-  not enter the lattice theory.
+  `T = 2 L^{m_T} u`, hence `n = 2 * L ^ (m_T + K)` sites per side (`sec:lattice-theory`,
+  `eq:lattice-spacing`).  The length `u` does not enter the lattice theory.
 * A configuration of `CoreLean` has values in `GL(N, ℂ)`.  The measure of [WL] is a measure on
   the gauge fields with values in `G`, which are the functions `GField G n` from the positive
   bonds to the subgroup `G.carrier`; `GField.toConfig` is the configuration of such a field.
@@ -65,12 +65,12 @@ variable {N n : ℕ}
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- The orientation `± e_μ` of a bond: its direction `μ` and whether it is positive
-([WL] l.260). -/
+([WL] `sec:segments-corners`). -/
 def Bond.orient (b : Bond n) : Fin 4 × Bool := (b.dir, b.pos)
 
 namespace WilsonLoop
 
-/-! ### Gauge fields with values in `G` ([WL] l.87) -/
+/-! ### Gauge fields with values in `G` ([WL], before `eq:lattice-measure`) -/
 
 /-- A gauge field with values in `G`: an element of `G` for each positive bond. -/
 abbrev GField (G : GaugeGroup N) (n : ℕ) := Fin 4 → Site n → G.carrier
@@ -101,12 +101,12 @@ lemma hol_mem (V : GField G n) (γ : List (Bond n)) : V.toConfig.hol γ ∈ G.ca
   exact V.val_mem b
 
 /-- The parallel transport `U(γ) = U(b₁) ⋯ U(b_k)` of a gauge field with values in `G` along
-the path `γ = (b₁, …, b_k)`, as an element of `G` ([WL] l.87). -/
+the path `γ = (b₁, …, b_k)`, as an element of `G` ([WL], before `eq:lattice-measure`). -/
 def hol (V : GField G n) (γ : List (Bond n)) : G.carrier := ⟨V.toConfig.hol γ, V.hol_mem γ⟩
 
 end GField
 
-/-! ### The lattice theory ([WL] `eq:lattice-measure`, l.87-91) -/
+/-! ### The lattice theory ([WL] `eq:lattice-measure`) -/
 
 section Measure
 
@@ -125,11 +125,11 @@ instance : BorelSpace GLN := by
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier]
 
-/-- The normalised Haar measure of the gauge group ([WL] l.91). -/
+/-- The normalised Haar measure of the gauge group ([WL], after `eq:lattice-measure`). -/
 def haar : Measure G.carrier := Measure.haarMeasure ⊤
 
 /-- The measure `dU`: the product of the normalised Haar measures over the positive bonds
-([WL] l.91). -/
+([WL], after `eq:lattice-measure`). -/
 def haarField (n : ℕ) [NeZero n] : Measure (GField G n) :=
   Measure.pi fun _ ↦ Measure.pi fun _ ↦ haar G
 
@@ -143,7 +143,7 @@ def expect (n : ℕ) [NeZero n] (β : ℝ) (f : GField G n → ℂ) : ℂ :=
 
 end Measure
 
-/-! ### Loops and ensembles ([WL] `def:loop-ensemble`, l.103-110) -/
+/-! ### Loops and ensembles ([WL] `def:loop-ensemble`) -/
 
 /-- A loop on the lattice with `n` sites per side: a closed path of at least three bonds which
 visits no site twice, with its orientation ([WL] `def:loop-ensemble`(i)).  Loops may wind around
@@ -162,7 +162,8 @@ structure Loop (n : ℕ) where
 /-- The sites of a loop. -/
 def Loop.sites (C : Loop n) : List (Site n) := C.bonds.map Bond.site
 
-/-- The orientations `v₁, …, v_P` of the consecutive bonds of a loop ([WL] l.260). -/
+/-- The orientations `v₁, …, v_P` of the consecutive bonds of a loop ([WL] `sec:segments-corners`).
+-/
 def Loop.orients (C : Loop n) : List (Fin 4 × Bool) := C.bonds.map Bond.orient
 
 /-- The initial site of the first bond of a loop. -/
@@ -200,7 +201,7 @@ structure Ensemble (n : ℕ) (G : GaugeGroup N) where
   /-- Distinct loops have no site in common. -/
   disjoint : loops.Pairwise fun a b ↦ ∀ x ∈ a.1.sites, x ∉ b.1.sites
 
-/-! ### Reading a loop on a finer lattice ([WL] l.101) and the observable -/
+/-! ### Reading a loop on a finer lattice ([WL], before `def:loop-ensemble`) and the observable -/
 
 /-- The inclusion of the lattice with `n` sites per side in the lattice with `r * n` sites per
 side, whose spacing is `r` times smaller: the coordinates are multiplied by `r`. -/
@@ -214,7 +215,8 @@ def refineBond (r : ℕ) (b : Bond n) : List (Bond (r * n)) :=
     ⟨scaleSite r b.site + (if b.pos then (j : ℤ) else -(j : ℤ)) • unit (r * n) b.dir,
       b.dir, b.pos⟩
 
-/-- A path of the coarse lattice as a path of the finer lattice ([WL] l.101). -/
+/-- A path of the coarse lattice as a path of the finer lattice ([WL], before `def:loop-ensemble`).
+-/
 def refinePath (r : ℕ) (γ : List (Bond n)) : List (Bond (r * n)) := γ.flatMap (refineBond r)
 
 section Observable
@@ -222,7 +224,7 @@ section Observable
 variable {G : GaugeGroup N}
 
 /-- The holonomy `U(C)` of a loop of the lattice with `n` sites per side in a gauge field of
-the lattice with `r * n` sites per side ([WL] l.101, l.112). -/
+the lattice with `r * n` sites per side ([WL], before and after `def:loop-ensemble`). -/
 def Loop.hol (C : Loop n) (r : ℕ) (V : GField G (r * n)) : G.carrier :=
   V.hol (refinePath r C.bonds)
 

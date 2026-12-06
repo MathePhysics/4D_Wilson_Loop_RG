@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 /-!
 # Fields on a support as upstream's supported configurations
 
-`def:support` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.6991-6999) has two
+`def:support` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) has two
 formalisations in `CoreLean`.  Ours (`Core/RegularFields.lean`) has the bonds `bondsIn W` of a
 `Finset` `W` of fine sites, the fields `SupportField G W` with values in `G`, the restriction and
 the extension by any background, the action `A_W` (`SupportField.action`), the regular fields

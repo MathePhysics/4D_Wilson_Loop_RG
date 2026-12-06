@@ -3,8 +3,8 @@ import CoreLean.WilsonLoop.Core.CriticalFields
 /-!
 # The minimal orbit on a support, and the plaquette test of a cube at a minimiser
 
-`thm:minimiser`(i), (ii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5604, proof
-l.6887), stated on a support by `thm:support` (l.7026): for data regular with a constant
+`thm:minimiser`(i), (ii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, and its
+proof), stated on a support by `thm:support`: for data regular with a constant
 `ε₁ ≤ a^v_1` there is a field `U ∈ 𝔘(B₃ ε₁) ∩ 𝔙(V)` minimal in `𝔘(a^v_0) ∩ 𝔙(V)`, and the
 critical configurations in `𝔘(a^v_0) ∩ 𝔙(V)` form exactly the orbit of `U` under the group `𝒢_𝐁`
 of the gauge transformations trivial on the determining set.  This file states the conclusion of
@@ -51,7 +51,7 @@ of this file at those numbers without hypothesis.
   are unconditional by `Core/Minimiser.lean`.
 * **(i′).**  The Core states the orbit property for the *critical* configurations (ii).  The
   identification of the test needs it for the *minimal* ones, called (i′) here: it follows from
-  the strictness of the minimum in the Core's proof of (i) (l.6908, `lem:slice-convexity`,
+  the strictness of the minimum in the Core's proof of (i) ("Minimality", `lem:slice-convexity`,
   `lem:admissible-explicit`(iii)) but is not stated in the Core, whose remark after the theorem
   derives it only for the minimal fields in `𝔘(B₃ ε₁)`
   (`CoreLean.WilsonLoop.MinimiserConstants.IsCriticalOrbit.mem_orbit_of_isMinimal`).  It
@@ -91,8 +91,8 @@ variable {G : GaugeGroup N} {r : ℝ} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {
 
 variable (G) in
 /-- The group `𝒢_𝐁` of the gauge transformations of the fine sites which equal `1` on the
-determining set `𝐁 = ⨆_{j ≤ k} Γ_j` of the sequence of domains (Core, `def:regular-fields`,
-l.4615), a point `y` of `Γ_j ⊆ T^{(j)}` being the centre of its block `B^j(y)`. -/
+determining set `𝐁 = ⨆_{j ≤ k} Γ_j` of the sequence of domains (Core, `def:regular-fields`),
+a point `y` of `Γ_j ⊆ T^{(j)}` being the centre of its block `B^j(y)`. -/
 def DomainSeq.detGauges (D : DomainSeq S e he R) : Subgroup (GaugeTransform G.carrier S.size) where
   carrier := {u | ∀ i (hi : i ≤ S.k), ∀ y ∈ D.layer i hi, u ((S.cells i hi).centre y) = 1}
   mul_mem' hu hv i hi y hy := by
@@ -170,8 +170,8 @@ structure MinimalOrbit (a₀v a₁v B₃ : ℝ) : Prop where
   /-- `thm:minimiser`(i) and (ii). -/
   criticalOrbit : CriticalOrbit hr D W hG a₀v a₁v B₃
   /-- (i′): the minimal fields in `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit of `𝒢_𝐁`.  This is not
-  stated in the Core; it follows from the strictness of the minimum in its proof of (i) (l.6908,
-  `lem:slice-convexity`) and `lem:admissible-explicit`(iii). -/
+  stated in the Core; it follows from the strictness of the minimum in its proof of (i)
+  ("Minimality", `lem:slice-convexity`) and `lem:admissible-explicit`(iii). -/
   isMinimal_orbit : ∀ (V : Data G S) (ε₁ : ℝ), 0 ≤ ε₁ → ε₁ ≤ a₁v → IsRegularData hr D W V ε₁ →
     ∀ U U', IsMinimal hr D W hG a₀v V U → IsMinimal hr D W hG a₀v V U' →
       U' ∈ MulAction.orbit (D.detGauges G) U

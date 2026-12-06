@@ -64,7 +64,7 @@ With `𝒵` the union of the components of `𝒳`, the new label has
   is defined with the stage geometry of the operation (`def:reduced-regions`).
 * **The separation** of the new sequence of domains (`def:label`(ii)) uses the distance of the
   treated components from the rest of `Z_n` and `27 < L R_n`, which the standing assumption
-  `L ≥ 28` of `sec:r-operation` (l.15045) gives (`CubeSystem.lt_L_mul_R_of_le_L`), as the step
+  `L ≥ 28` of `sec:r-operation` gives (`CubeSystem.lt_L_mul_R_of_le_L`), as the step
   uses `27 < 8 L R_{n+1}` (`Label.step`).
 * **The sets `S_j`** are defined as the Core writes them, by their cubes; that a cube of `𝗌_j` in
   `S_j` lies in `𝒵` or misses it (`rLabel_S_of_lt`) is the preconnectedness of the cube
@@ -329,8 +329,8 @@ theorem RChoice.distGE_region_compl_Ω (ρ : ℓ.RChoice) (hLR : 27 < C.L * C.R 
 do not lie in `𝒵` (`j < n`), and those of `S_n` which lie in no component of `𝒳₁`; as relic
 regions the pairs `(Y, n)` of the components of the second class and the relic regions of `ℓ`
 whose sets do not lie in `𝒵`.  The condition `27 < L R_n` gives the separation `27`; it follows
-from the standing assumption `L ≥ 28` of `sec:r-operation` (l.15045,
-`CubeSystem.lt_L_mul_R_of_le_L`). -/
+from the standing assumption `L ≥ 28` of `sec:r-operation`
+(`CubeSystem.lt_L_mul_R_of_le_L`). -/
 noncomputable def rLabel (ρ : ℓ.RChoice) (hLR : 27 < C.L * C.R n) : Label C n where
   ord_le := ℓ.ord_le
   Ω j := if j ≤ n then ℓ.Ω j ∪ ρ.region else ℓ.Ω j

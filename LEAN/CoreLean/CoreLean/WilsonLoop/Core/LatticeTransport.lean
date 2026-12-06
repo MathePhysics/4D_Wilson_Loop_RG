@@ -5,7 +5,8 @@ import CoreLean.WilsonLoop.Core.Localisation
 # The transport of pairs along the symmetries of the lattice
 
 The symmetries of the fine lattice are the maps `h(x) = O x + t` with a signed permutation matrix
-`O`, `CoreLean.WilsonLoop.LatticeSymm` ([WL] l.197; `Proof/LatticeSymmetry.lean`).  The Core
+`O`, `CoreLean.WilsonLoop.LatticeSymm` ([WL], the paragraph before `cor:symmetries`;
+`Proof/LatticeSymmetry.lean`).  The Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) uses them in three places: the translations by the
 vectors of a grid (`def:regular-terms`(v), `def:grid-maps`(i)), the signed permutations of the
 coordinates (`def:regular-terms`(vi), `def:derived-terms`(vi)), and the isometries of the torus

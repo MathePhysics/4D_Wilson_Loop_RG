@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.RetainedSupportUniv
 
 The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) poses the variational problem on the torus
 (`def:regular-fields`, `def:minimal`) and on a support `W` (`def:support`), and relates the two by
-`lem:support` (l.7006): for `U ∈ 𝔘(ε₀) ∩ 𝔙(V)` the restriction `U|_W` lies in
+`lem:support`: for `U ∈ 𝔘(ε₀) ∩ 𝔙(V)` the restriction `U|_W` lies in
 `𝔘_W(ε₀) ∩ 𝔙_W(V)`, the restriction is a bijection of the two constraint sets along which
 `A(U') - A_W(U'|_W)` is constant, and `U` is critical, or minimal, if and only if `U|_W` is.
 "For `W = 𝕋` these are the statements of the preceding subsections" (after `thm:support`).

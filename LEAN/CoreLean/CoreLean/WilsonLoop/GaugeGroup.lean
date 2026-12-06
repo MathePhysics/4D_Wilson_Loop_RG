@@ -4,12 +4,13 @@ import CoreLean.WilsonLoop.Lattice
 # The assumptions on the gauge group and the representation constant
 
 [WL] takes for the gauge group "a compact connected simple Lie group in a fixed unitary
-realisation `G ⊂ U(N)`" (l.83), and measures the size of a representation `π` by the constant
-`c_π = sup { ‖dπ(X)‖ : X ∈ Lie G, ‖X‖ ≤ 1 }` (`eq:representation-constant`, l.146-149).
+realisation `G ⊂ U(N)`" (`sec:lattice-theory`), and measures the size of a representation `π` by the
+constant `c_π = sup { ‖dπ(X)‖ : X ∈ Lie G, ‖X‖ ≤ 1 }` (`eq:representation-constant`).
 
 The group is a `CoreLean.GaugeGroup`: a subgroup of `GL(N, ℂ)` of unitary matrices.  Its Lie
 algebra is `CoreLean.GaugeGroup.lie`, the space `𝔤 = i Lie G` of the Hermitian matrices `A` with
-`e^{itA} ∈ G` for all real `t`, which is the convention of [WL] (l.149) and of Bałaban's papers.
+`e^{itA} ∈ G` for all real `t`, which is the convention of [WL] (after `eq:representation-constant`)
+and of Bałaban's papers.
 
 ## Main definitions
 
@@ -40,7 +41,7 @@ The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.
   `π(e^{itA}) = e^{tD}` for all real `t`.  For `A ∈ 𝔤` there is exactly one such `D`, the
   generator of the one-parameter group `t ↦ π(e^{itA})`.
 * The norms are the operator norms of matrices acting on the Hermitian spaces `ℂ^N` and
-  `ℂ^{dim π}` ([WL] l.149).
+  `ℂ^{dim π}` ([WL], after `eq:representation-constant`).
 -/
 
 noncomputable section
@@ -55,7 +56,7 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-! ### Simplicity ([WL] l.83) -/
+/-! ### Simplicity ([WL] `sec:lattice-theory`) -/
 
 /-- The Lie algebra of the group is simple: it is not abelian, and a real subspace of `𝔤` which
 is an ideal is `0` or the whole of `𝔤`.  The bracket of `𝔤` is `(A, B) ↦ i[A, B]`, as in
@@ -83,7 +84,7 @@ namespace WilsonLoop
 
 variable {G : GaugeGroup N}
 
-/-! ### The representation constant ([WL] `eq:representation-constant`, l.146-149) -/
+/-! ### The representation constant ([WL] `eq:representation-constant`) -/
 
 /-- `D` is the differential `dπ(iA)` of the representation `π` at `iA ∈ Lie G`, for `A ∈ 𝔤`:
 `π(e^{itA}) = e^{tD}` for all real `t`. -/
@@ -103,7 +104,7 @@ operator norms ([WL] `eq:representation-constant`); here `X = iA` with `A ∈ �
 def Irrep.repConst (π : Irrep G) : ℝ :=
   sSup π.repConstSet
 
-/-- The constant `c_𝒞 = maxᵢ c_{πᵢ}` of an ensemble ([WL] l.149). -/
+/-- The constant `c_𝒞 = maxᵢ c_{πᵢ}` of an ensemble ([WL], after `eq:representation-constant`). -/
 def Ensemble.repConst {n : ℕ} (E : Ensemble n G) : ℝ :=
   (E.loops.map fun p ↦ p.2.repConst).foldr max 0
 

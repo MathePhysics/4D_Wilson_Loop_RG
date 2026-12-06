@@ -5,10 +5,9 @@ import CoreLean.WilsonLoop.Core.CubeUnion
 # The straight extension and the variational problem of a cube
 
 This file formalises the objects of `def:cube-minimiser` of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, l.12780-12792) which do not involve the minimiser
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) which do not involve the minimiser
 itself: the straight extension of a gauge field of `T^{(j)}` to the fine lattice, the support
-`W = □^{∼4}` of a cube of `𝗌_j`, its data, and its constraint set.  References `l.N` are to lines
-of that file.
+`W = □^{∼4}` of a cube of `𝗌_j`, its data, and its constraint set.
 
 ## The definitions of the Core
 
@@ -17,12 +16,12 @@ of that file.
   ends of `b` lie in one block `B^j(y)`, and `V_j(c)` if `b₋ ∈ B^j(c₋)` and `b₊ ∈ B^j(c₊)` for a
   bond `c` of `T^{(j)}`.
 * `def:cube-minimiser`(ii): for a cube `□` of `𝗌_j`, `W := □^{∼4}` (formed in the grid `𝗆_j`,
-  `def:parameters`(ii), l.12596), and `V_□` the data on the determining set `𝐁_j(W)` of the minimal
+  `def:parameters`(ii)), and `V_□` the data on the determining set `𝐁_j(W)` of the minimal
   sequence of `W` which on the layer `i` equal `M^i(Q^{s*}_j V_j)`.  If these data are regular with
   a constant `ε₁ ≤ a^v_1`, `U_{j,□}(V_j)` is the minimal configuration on `W` in the axial gauge
   (`thm:support`), and `f_□(V_j) = sup_{p ⊂ □^∼} (a_j/a₀)² |U_{j,□}(V_j)(∂p) - 1|`
   (`eq:plaquette-test`); otherwise `f_□(V_j) = ∞`.
-* The remark after `def:cube-minimiser` (l.12791): `M^j(Q^{s*}_j V_j) = V_j`, and the averages of
+* The remark after `def:cube-minimiser`: `M^j(Q^{s*}_j V_j) = V_j`, and the averages of
   lower order are straight extensions to the intermediate lattices.
 
 ## The model
@@ -145,7 +144,7 @@ def cubeData (j : ℕ) (hj : j ≤ C.k) (V : GField G (C.cellNum j)) : Data G C.
 
 omit [CompactSpace G.carrier] in
 /-- `□^{∼l}` is a union of cells of `T^{(j)}`: the grid `𝗆_j` has the side `M₂ R_j L^j`, a
-multiple of `L^j` (the grids are nested, the remark after `def:grids`, l.495). -/
+multiple of `L^j` (the grids are nested, the remark after `def:grids`). -/
 theorem isUnion_cubeSupport (j : ℕ) (hj : j ≤ C.k) (c : (C.s j hj).Idx) (l : ℕ) :
     (C.cells j hj).IsUnion (cubeSupport C j hj c l) :=
   (CubeGrid.isUnion_unionSites _).of_dvd (Scales.grid_side_dvd _ _ (by omega))

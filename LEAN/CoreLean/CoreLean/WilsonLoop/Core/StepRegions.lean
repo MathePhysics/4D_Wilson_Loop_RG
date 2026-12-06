@@ -5,9 +5,9 @@ import CoreLean.WilsonLoop.Core.Label
 # The regions of a step
 
 This file formalises the regions into which the step `n + 1` divides the torus, Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:step-regions` (l.12810-12829), proves the
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:step-regions`, proves the
 geometric statements about them which the Core makes in the remark after the definition
-(l.12831) and in `lem:region-cascade` (l.12836-12847), as far as they are combinatorial, and
+and in `lem:region-cascade`, as far as they are combinatorial, and
 shows that a step maps labels of the order `n` to labels of the order `n + 1`.
 
 ## The definitions of the Core
@@ -26,7 +26,7 @@ Fix `0 ≤ n < k` and a label of the order `n` with the region `Z_n` of large fi
   and `S_{n+1} = (Ω_{n+1} \ Ω_{n+1}^{∼-1}) ∪ 𝖱` (`eq:new-s`).
 
 All the sets `D₁, D₂, D₃, Ω_{n+1}, Λ^{(i)}` are unions of cubes of `𝗋_{n+1}`, and their
-operations `∼`, `∼-i` are those of `𝗋_{n+1}` (`def:parameters`(ii), l.12596); we describe them by
+operations `∼`, `∼-i` are those of `𝗋_{n+1}` (`def:parameters`(ii)); we describe them by
 `Finset`s of cubes of `𝗋_{n+1}`.  `Z_n` is a union of cubes of `π_n`, a grid finer than
 `𝗋_{n+1}`, so `Z'_n` is `CoreLean.WilsonLoop.CubeGrid.meet` from `π_n` to `𝗋_{n+1}`.
 
@@ -34,7 +34,7 @@ operations `∼`, `∼-i` are those of `𝗋_{n+1}` (`def:parameters`(ii), l.125
 
 The functions of the tests, `f_{□'}(V_{n+1})` in (i), `f'_{□'}(V_n)` in (iii) and `f''_{□'}(A)`
 in (v), enter the step only through the factors `χ(D \ 𝖯; f, t) χ^c(𝖯; f, t)` of the
-decompositions of unity (`def:soft-test`, l.12796), that is, through the measure; the regions
+decompositions of unity (`def:soft-test`), that is, through the measure; the regions
 are functions of the label and of the sets `𝖯`, `𝖰`, `𝖱` over which these decompositions sum.
 The one exception is the cascade of (vi), which reads the fluctuation field `A` through the
 bonds which fail the second test; this is the function `bad` of a `StepChoice`
@@ -54,7 +54,7 @@ bonds which fail the second test; this is the function `bad` of a `StepChoice`
 * `CoreLean.WilsonLoop.Label.newΩ_subset_D₃`, `.D₃_subset_D₂`, `.D₂_subset_D₁`:
   `Ω_{n+1} ⊂ D₃ ⊂ D₂ ⊂ D₁`.
 * `CoreLean.WilsonLoop.Label.distGE_newΩ_Z`, `.distGE_newΩ_Q`, `.distGE_newΩ_P`,
-  `.distGE_newΩ_compl_D₂`: the remark after `def:step-regions` (l.12831): `Ω_{n+1}` has an
+  `.distGE_newΩ_compl_D₂`: the remark after `def:step-regions`: `Ω_{n+1}` has an
   `ℓ^∞`-distance of at least `8 M R_{n+1} a_{n+1}` from `Z_n`, of `2`, resp. `4`, cubes of
   `𝗋_{n+1}` from the cubes where a test of (iii), resp. (i), failed, and of `3` cubes from the
   region where the gauge is not fixed.
@@ -64,9 +64,9 @@ bonds which fail the second test; this is the function `bad` of a `StepChoice`
   `.fill_newΛ`, `.distGE_bad_newΛ`: `lem:region-cascade`(i) and (v).
 * `CoreLean.WilsonLoop.Label.step`, `CoreLean.WilsonLoop.Label.step_separated`,
   `CoreLean.WilsonLoop.Label.step_confinedRelics`: with `27 < 8 L R_{n+1}` (the Core assumes
-  `R_{n+1} ≥ L`, l.12831), `Ω_{n+1}`, `Λ_{n+1}`, `S_{n+1}` extend the label to a label of the
-  order `n + 1`; the step keeps separated labels separated and confined relic regions confined
-  (the step part of `lem:relic-reach`(i), l.16216).
+  `R_{n+1} ≥ L`, the remark after `def:step-regions`), `Ω_{n+1}`, `Λ_{n+1}`, `S_{n+1}` extend the
+  label to a label of the order `n + 1`; the step keeps separated labels separated and confined
+  relic regions confined (the step part of `lem:relic-reach`(i)).
 
 ## Not formalised
 
@@ -180,7 +180,7 @@ theorem not_near_eight {c c' : (C.r (ord + 1) hk).Idx} (hc : c ∈ ℓ.newΩ hk 
   exact (mem_compl.1 hc) (mem_union_right _ this)
 
 /-- Every point of `Ω_{n+1}` has an `ℓ^∞`-distance of at least `8 M R_{n+1} a_{n+1}` from `Z_n`
-(Core, the remark after `def:step-regions`, l.12831). -/
+(Core, the remark after `def:step-regions`). -/
 theorem distGE_newΩ_Z :
     DistGE (8 * C.M * C.R (ord + 1) * C.L ^ (ord + 1))
       ((C.r (ord + 1) hk).unionSites (ℓ.newΩ hk P Q)) (ℓ.Z ord) := by
@@ -349,7 +349,7 @@ theorem arith_sep (hLR : 27 < 8 * C.L * C.R (ord + 1)) :
   nlinarith
 
 /-- The label of the order `n + 1` which the step forms from a label of the order `n` and the
-choices `σ` of a term (Core, the remark after `def:step-regions`, l.12831): it extends the label
+choices `σ` of a term (Core, the remark after `def:step-regions`): it extends the label
 by `Ω_{n+1}`, `Λ_{n+1}`, `S_{n+1}` and keeps its relic regions.  The condition
 `27 < 8 L R_{n+1}` gives the separation `27` (the Core assumes `R_{n+1} ≥ L`). -/
 noncomputable def step (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (ord + 1)) :
@@ -434,8 +434,9 @@ theorem step_Ω_of_ne {j : ℕ} (hj : j ≠ ord + 1) : (ℓ.step σ hLR).Ω j = 
 theorem step_Λ_of_ne {j : ℕ} (hj : j ≠ ord + 1) : (ℓ.step σ hLR).Λ j = ℓ.Λ j :=
   Function.update_of_ne hj ..
 
-/-- A step maps separated labels to separated labels (Core, l.12629: "a step places its new
-domain at this distance from the region of large fields of its label"). -/
+/-- A step maps separated labels to separated labels (Core, the paragraph on separated labels
+after `def:label`: "a step places its new domain at this distance from the region of large fields
+of its label"). -/
 theorem step_separated (h : ℓ.Separated) : (ℓ.step σ hLR).Separated := by
   intro j hj hjo
   rcases eq_or_ne j ord with rfl | hne
@@ -444,7 +445,7 @@ theorem step_separated (h : ℓ.Separated) : (ℓ.step σ hLR).Separated := by
   · rw [Z, step_Ω_of_ne _ _ (by omega), step_Λ_of_ne _ _ (by omega)]
     exact h j hj (by omega)
 
-/-- A step keeps confined relic regions confined (Core, `lem:relic-reach`(i), l.16216, for the
+/-- A step keeps confined relic regions confined (Core, `lem:relic-reach`(i), for the
 step): `Λ_{n+1}` is a union of cubes of `𝗋_{n+1}`, and `Ω_{n+1}` has the distance
 `8 M R_{n+1} a_{n+1} ≥ M R_{n+1} a_{n+1}` from `Z_n ⊃ Z_m ⊃ X` for every relic region `(X, m)`. -/
 theorem step_confinedRelics (h : ℓ.ConfinedRelics) : (ℓ.step σ hLR).ConfinedRelics := by

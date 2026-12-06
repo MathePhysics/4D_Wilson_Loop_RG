@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.CubeCollar
 /-!
 # The minimal orbit — `thm:minimiser` and `thm:support` of the Core
 
-`thm:minimiser` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5604, proof l.6887)
+`thm:minimiser` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, and its proof)
 chooses numbers `M₁`, `R₂`, `a^v_0`, `a^v_1`, `B₃`, depending on `L` and `G` only, such that for
 every sequence of domains with the block size `M₁` and a separation `R ≥ R₂`, and all data `V`
 regular with a constant `ε₁ ≤ a^v_1`:
@@ -16,7 +16,7 @@ regular with a constant `ε₁ ≤ a^v_1`:
 * (ii) the critical configurations in `𝔘(a^v_0) ∩ 𝔙(V)` form exactly the orbit of `U` under
   `𝒢_𝐁`.
 
-`thm:support` (l.7026) says that the theorem holds with the same numbers on every support `W`
+`thm:support` says that the theorem holds with the same numbers on every support `W`
 (`def:support`), with `𝔘_W`, `𝔙_W`, `A_W` and the gauge transformations of the sites of `W`.  This
 file states the two theorems together, at the generality of the support, as
 `CoreLean.WilsonLoop.exists_isCriticalOrbit`, the root of the minimiser branch of the proof, and
@@ -76,7 +76,7 @@ statements with upstream's supported critical fields, and the problem of a cube.
   Following the first remark after `thm:minimiser`, the sequences are those with a block size
   `M = L^e ≥ M₁` and `RM ≥ R₂ M₁` (a sequence with the block size `M` is one with the block size
   `M₁` and the separation `RM/M₁`); `M = M₁`, `R ≥ R₂` is the statement of the theorem.
-* **The size of the torus.**  The remark before `thm:walks` (l.2868) supposes `20 M a_k < ℓ_𝕋`
+* **The size of the torus.**  The remark before `thm:walks` supposes `20 M a_k < ℓ_𝕋`
   in the walk expansions and every statement which uses them; `thm:minimiser` uses
   `thm:propagators` at the block size `M₁`, so `MinimiserConstants.Fits` asks
   `10 L^{eM₁} < L^{m_𝕋}` (the same in units of `a₀`).  For the cube it follows from
@@ -105,7 +105,7 @@ statements with upstream's supported critical fields, and the problem of a cube.
   (`IsCriticalOrbit.mem_orbit_of_isMinimal` here).  That *all* minimal fields in
   `𝔘(a^v_0) ∩ 𝔙(V)` do, which the definition of the minimiser of a cube (`def:cube-minimiser`(ii),
   "the minimal configuration ... in the axial gauge") and our `cubeTest` use, is not stated in the
-  Core; it follows from the strictness of the minimum in the proof of (i) (l.6908,
+  Core; it follows from the strictness of the minimum in the proof of (i) ("Minimality",
   `lem:slice-convexity`, `lem:admissible-explicit`(iii)).  The proof here runs the minimality
   argument at the critical field itself (`CriticalIsStrictMin`, `Core/CriticalMinimality.lean`),
   which gives (ii) and (i′) together, so that `exists_isCriticalOrbit` is derived from
@@ -142,7 +142,7 @@ open RetainedVariational
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] [NeZero N] (r : ℝ) (L : ℕ)
 
-/-- **The numbers of `thm:minimiser`** (Core, l.5604): `M₁ = L^{eM₁}` (`MinimiserConstants.M₁`),
+/-- **The numbers of `thm:minimiser`** (Core): `M₁ = L^{eM₁}` (`MinimiserConstants.M₁`),
 `R₂`, `a^v_0`, `a^v_1` and `B₃`, with the relations among them which the statement asserts and
 which can be expressed here (see the implementation notes of the file: `a^v_0 ≤ c₂` and
 `B₃ a^v_1 ≤ criticalMarginConst G L` stand for the Core's `a^v_0 ≤ L⁻² c'₄` and
@@ -230,14 +230,13 @@ theorem two_mul_L_le_of_mul_le {b : ℕ} (h : K.R₂ * K.M₁ ≤ L ^ b) : 2 * L
 /-- **A sequence of domains fits the numbers `K`** (Core, `thm:minimiser` and the first remark
 after it): it fits the block size `M₁ = L^{eM₁}` and the separation `R₂` of `K`
 (`DomainSeq.FitsBlock`: `S.L = L`, a block size `L^e ≥ M₁`, `R L^e ≥ R₂ M₁`, and
-`20 M₁ a_k < ℓ_𝕋`, that is `10 M₁ < L^{m_𝕋}` in units of `a₀`, the remark before `thm:walks`,
-l.2868).
+`20 M₁ a_k < ℓ_𝕋`, that is `10 M₁ < L^{m_𝕋}` in units of `a₀`, the remark before `thm:walks`).
 
 A sequence with the block size `M = L^e ≥ M₁` and `RM ≥ R₂ M₁` is one with the block size `M₁` and
 the separation `RM/M₁ ≥ R₂`; `M = M₁`, `R ≥ R₂` is the statement of the theorem.  The condition
 `20 M₁ a_k < ℓ_𝕋` is the standing assumption of the remark before `thm:walks` for the walk
 expansions "and every statement which uses them": the proof of `thm:minimiser` uses
-`thm:propagators` (l.2169) at the block size `M₁` through `lem:plaquette-fields`. -/
+`thm:propagators` at the block size `M₁` through `lem:plaquette-fields`. -/
 abbrev Fits {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) : Prop :=
   D.FitsBlock L K.eM₁ K.R₂
 
@@ -340,7 +339,7 @@ variable {G r} {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {
 
 omit [NeZero N] in
 /-- **`thm:minimiser`(i), (ii) and (i′) on `W` from the nodes of its proof** (Core, the proof of
-`thm:minimiser`, l.6887, rearranged as in `Core/CriticalMinimality.lean`): on a set `W`, if
+`thm:minimiser`, rearranged as in `Core/CriticalMinimality.lean`): on a set `W`, if
 * data regular with a constant `0 ≤ ε₁ ≤ a^v_1` have a field critical in `𝔘_W(B₃ ε₁) ∩ 𝔙_W(V)`
   (`HasCriticalFields`, the induction of the proof),
 * `lem:critical-regular` holds with numbers `c_lc`, `B_lc` (`CriticalRegularBound`),
@@ -391,8 +390,8 @@ end Nodes
 
 variable {G r}
 
-/-- **The minimal orbit with the orbit of the minimisers** (Core, `thm:minimiser`(i), (ii), l.5604,
-proof l.6887, with `thm:support`, l.7026, and the statement (i′): the minimal fields in
+/-- **The minimal orbit with the orbit of the minimisers** (Core, `thm:minimiser`(i), (ii) and
+its proof, with `thm:support`, and the statement (i′): the minimal fields in
 `𝔘_W(a^v_0) ∩ 𝔙_W(V)` form one orbit of `𝒢_𝐁`).  For a compact connected gauge group (the
 standing assumption of the Core) with a logarithm radius `r_G` and a Lie input, for `L ≥ 3`, for
 floors `e₀`, `R₀` and a positive ceiling `ā₀(eM₁, R₂)`, there are numbers `M₁ = L^{eM₁}`, `R₂`,
@@ -515,8 +514,8 @@ theorem exists_isMinimalOrbit (hr : G.IsLogRadius r) (hG : G.LieInput)
     (hcov D W.sites hK.L_eq (MinimiserConstants.Fits.four_mul_L_le hK) hcol ha₀.le ha₀le.2.1.2)
     hBE₀.le hcM hBC₀.le h₂ (by nlinarith) ha₀le.1.2 h₄ h₅
 
-/-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii), l.5604, proof l.6887, on a support by
-`thm:support`, l.7026).  For a compact connected gauge group (the standing assumption of the
+/-- **The minimal orbit** (Core, `thm:minimiser`(i), (ii) and its proof, on a support by
+`thm:support`).  For a compact connected gauge group (the standing assumption of the
 Core) with a logarithm radius `r_G` and a Lie input, for `L ≥ 3`, for floors `e₀`, `R₀` and a
 positive ceiling `ā₀(eM₁, R₂)`, there are numbers `M₁ = L^{eM₁}`, `R₂`, `a^v_0`, `a^v_1`, `B₃`
 (`MinimiserConstants`) with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and `a^v_0 ≤ ā₀(eM₁, R₂)` such that for every

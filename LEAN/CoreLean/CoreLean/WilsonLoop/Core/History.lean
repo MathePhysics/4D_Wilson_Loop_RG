@@ -9,7 +9,7 @@ import CoreLean.WilsonLoop.Core.StepRegions
 
 This file formalises the formation of a label from the empty label by steps and operations, and
 the condition that data of a formed label *have a history*, Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:history` (l.16335-16354).  The densities of the
+(`Continuum Limit Drafts/BALABAN_CORE.tex`) `def:history`.  The densities of the
 Core vanish at the data which have no history (Core, `def:density`(iv), the text after
 `def:history`); `CoreLean.WilsonLoop.CoreTerm.IsDensityTerm` ties its set of fields with a history
 to the condition here.

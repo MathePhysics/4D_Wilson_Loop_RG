@@ -208,7 +208,7 @@ theorem sites_refine_disjoint {C' : Loop n} (hdisj : ∀ x ∈ C.sites, x ∉ C'
 end Loop
 
 /-- An ensemble read on the lattice with `r ≥ 1` times as many sites per side: each of its loops
-is read on that lattice, with its representation ([WL] l.101). -/
+is read on that lattice, with its representation ([WL], before `def:loop-ensemble`). -/
 def Ensemble.refine {N : ℕ} {G : GaugeGroup N} [NeZero n] (E : Ensemble n G) (r : ℕ)
     (hr : 0 < r) : Ensemble (r * n) G where
   loops := E.loops.map fun p ↦ (p.1.refine r hr, p.2)

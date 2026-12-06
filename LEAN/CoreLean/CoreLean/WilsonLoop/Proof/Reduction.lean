@@ -97,7 +97,7 @@ variable (rg) [NeZero L] [CompactSpace G.carrier]
 /-- The uniform bound, [WL] `thm:uniform-bound`: for an ensemble `𝒞` at a level
 `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops, `|W_K(𝒞)| ≤ B(𝒞)` for every `K ≥ K₀(𝒞) = j_q + 1`.
 The number `B(𝒞)` does not depend on `K`, and it depends on `𝒞` through the data
-`Ensemble.data` only ([WL] l.3806). -/
+`Ensemble.data` only (the last sentence of [WL] `thm:uniform-bound`). -/
 def UniformBound (Λstar : ℝ) : Prop :=
   ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
     ∃ B : EnsembleData G → ℝ,

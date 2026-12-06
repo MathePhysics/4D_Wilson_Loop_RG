@@ -42,7 +42,8 @@ variable {𝔠 : TubeClass} (T : Tube 𝔠)
 constant ([WL] `def:tube-parameters`). -/
 def threshold (p : ℝ) (n : ℕ) : ℝ := T.ref n * Real.log (T.upper n) ^ p
 
-/-- `b' ≤ β₀ u`: the bound `ĝ_n² b' ≤ b^* γ² ≤ β₀` of [WL] l.620. -/
+/-- `b' ≤ β₀ u`: the bound `ĝ_n² b' ≤ b^* γ² ≤ β₀` of the proof of [WL]
+`lem:tube-couplings`(iii). -/
 theorem b'_le_mul_upper (hγ : 𝔠.bUpp * 𝔠.γ ^ 2 ≤ 𝔠.β₀ / 2) (n : ℕ) :
     T.b' ≤ 𝔠.β₀ * T.upper n := by
   have h := b'_add_CW_le (T := T) (n := n) hγ (T.lower_le_upper n)

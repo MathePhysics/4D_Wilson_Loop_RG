@@ -8,7 +8,7 @@ import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 # The determining set and `𝒢_𝐁` in upstream's terms — `FixesDetermining`
 
 The determining set `𝐁 = ⨆_{j ≤ k} Γ_j` of a sequence of domains (Core,
-`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:regular-fields`, l.4615) and the group `𝒢_𝐁` of
+`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:regular-fields`) and the group `𝒢_𝐁` of
 the gauge transformations equal to `1` on it have two formalisations: ours,
 `CoreLean.WilsonLoop.DomainSeq.detGauges` (`u = 1` at the centres of the cubes of `Γ_j`, read on
 the lattices `T^{(j)}` of `S.cellNum j` points per side), and upstream's

@@ -3,12 +3,12 @@ import CoreLean.WilsonLoop.Core.MinimalOrbit
 /-!
 # The collar of the minimal sequences — critical fields of the problem of a cube
 
-The problem on a support `W` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:support`,
-l.6995) reads the field near `Ω₁` only; upstream's formalisation of it
+The problem on a support `W` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:support`)
+reads the field near `Ω₁` only; upstream's formalisation of it
 (`CoreLean/RetainedSupportRestriction.lean`) asks that `W` contain the collar of `Ω₁` of the
 width `2 a₁` (`CoreLean.RetainedVariational.SupportCollar`), and on such sets our critical fields
 (`CoreLean.WilsonLoop.IsCritical`) are the Core's (`isCritical_iff_supported`).  This file shows
-that the support `X` of a minimal sequence (`def:minimal-sequence`, l.7333) has this collar, so
+that the support `X` of a minimal sequence (`def:minimal-sequence`) has this collar, so
 that on the problem of a cube (`def:cube-minimiser`(ii), `W = □^{∼4}` with its minimal sequence of
 the order `j`) `IsCritical` and `CoreLean.WilsonLoop.MinimalOrbit` say what the Core says.  It
 also shows that `□^{∼4}` is a support of this sequence (`def:support`), so that `thm:support`

@@ -9,46 +9,46 @@ import CoreLean.WilsonLoop.Core.TermExpansion
 
 The steps of the construction divide the torus into cubes `□`, test the field near each cube,
 and multiply the integrand by a decomposition of unity whose terms are labelled by the union
-`P` of the cubes whose tests have failed (Core, `def:soft-test`, l.12794; [WL]
-`eq:soft-decomposition`, l.796).  This file formalises the plaquette test of the fine field
+`P` of the cubes whose tests have failed (Core, `def:soft-test`; [WL]
+`eq:soft-decomposition`).  This file formalises the plaquette test of the fine field
 and the decomposition of the bare measure `ϱ₀ dU` which it produces, and the decomposition of a
 measure by an arbitrary family of tests, which is what the steps do in general.
 
 Here "the Core" is `Continuum Limit Drafts/BALABAN_CORE.tex` and [WL] is
-`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`; `l.N` are lines of these files.
+`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`.
 
 ## The definitions of the Core
 
-* Grids (Core, `def:grids`, l.488): the grid `π^M_j` of side `M a_j` is the family of the closed
+* Grids (Core, `def:grids`): the grid `π^M_j` of side `M a_j` is the family of the closed
   cubes `{z | |z - c|_∞ ≤ M a_j / 2}`, `c ∈ (M a_j ℤ / ℓ_𝕋 ℤ)⁴`.  The grids of a step are
-  `𝗋_j = π^{M R_j}_j`, `𝗌_j = π^{L M₂ R_j}_j`, `𝗆_j = π^{M₂ R_j}_j` (Core, `def:parameters`(i),
-  l.12595), all of odd side, since `L` is odd and `M`, `M₂`, `R_j` are powers of `L`.
-* Enlargements (Core, `def:localisation`(ii), l.618): `X^∼` is the union of `X` and of the
+  `𝗋_j = π^{M R_j}_j`, `𝗌_j = π^{L M₂ R_j}_j`, `𝗆_j = π^{M₂ R_j}_j` (Core, `def:parameters`(i)),
+  all of odd side, since `L` is odd and `M`, `M₂`, `R_j` are powers of `L`.
+* Enlargements (Core, `def:localisation`(ii)): `X^∼` is the union of `X` and of the
   cubes of the grid which touch a cube of `X`.  *For a union of cubes of `𝗌_j` the operation is
-  that of the finer grid `𝗆_j`* (Core, `def:parameters`(ii), l.12596): so `□^∼` for `□ ∈ 𝗌_j`
+  that of the finer grid `𝗆_j`* (Core, `def:parameters`(ii)): so `□^∼` for `□ ∈ 𝗌_j`
   is `□` with one layer of cubes of side `M₂ R_j a_j = (side of □) / L` around it.
-* The plaquette test (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`, l.12784-12788): for
+* The plaquette test (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`): for
   `j = 0` and a gauge field `V₀` on `T^{(0)}`, `f_□(V₀)` is the supremum of `|V₀(∂p) - 1|` over
   the plaquettes `p ⊂ □^∼`.  The norm `|·|` is the Hilbert–Schmidt norm
-  `|X| = (tr X^*X)^{1/2}` with the normalised trace (Core, `def:group`, l.120; the remark after
-  `lem:action`, l.341: "the regularity conditions on the plaquettes are stated in this norm");
+  `|X| = (tr X^*X)^{1/2}` with the normalised trace (Core, `def:group`; the remark after
+  `lem:action`: "the regularity conditions on the plaquettes are stated in this norm");
   it is `CoreLean.hs`.
-* The soft test function and the decomposition (Core, `def:soft-test`, l.12794-12801; [WL]
-  `def:soft-test-function`, `eq:soft-decomposition`, l.790-799): `CoreLean.WilsonLoop.softTerm`.
+* The soft test function and the decomposition (Core, `def:soft-test`; [WL]
+  `def:soft-test-function`, `eq:soft-decomposition`): `CoreLean.WilsonLoop.softTerm`.
 
 ## Where the decomposition by the fine field enters
 
-[WL] describes the plaquette tests of "the fine field in the first step" (l.775).  In the Core
-the first step (`def:step-regions`(i) at `n = 0`, l.12813; `thm:step-identity`, l.13084) tests
-the field of the *next* scale: `𝖯` ranges over the unions of cubes of `𝗌₁`, with the functions
-`f_{□'}(V₁)` at scale `1` of the average `V₁ = M(V₀)` and the threshold `ε₁`, and these
-functions are read at the local minimiser `U_{1,□'}(V₁)` of the cube, which `CoreLean` does
-not yet provide.  The density of the order `0` carries no test function (`χ₀ := 1`, Core,
-`def:density`, l.12735), and the test `f_□(V₀)` at `j = 0` appears in the Core only through
-`lem:old-tests`(i) at `n = 0` (l.12978), which shows that it passes on `Ω₁^∼` where the tests of
+[WL] describes the plaquette tests of "the fine field in the first step"
+(`sec:soft-test-functions`).  In the Core the first step (`def:step-regions`(i) at `n = 0`;
+`thm:step-identity`) tests the field of the *next* scale: `𝖯` ranges over the unions of cubes of
+`𝗌₁`, with the functions `f_{□'}(V₁)` at scale `1` of the average `V₁ = M(V₀)` and the threshold
+`ε₁`, and these functions are read at the local minimiser `U_{1,□'}(V₁)` of the cube, which
+`CoreLean` does not yet provide.  The density of the order `0` carries no test function (`χ₀ := 1`,
+Core, `def:density`), and the test `f_□(V₀)` at `j = 0` appears in the Core only through
+`lem:old-tests`(i) at `n = 0`, which shows that it passes on `Ω₁^∼` where the tests of
 the first step pass.  The decomposition of `ϱ₀` by `f_□(V₀)` formalised here is therefore the
-decomposition which [WL] l.775 describes, with the Core's definitions; it is not the
-decomposition of the Core's first step.  The Core's decomposition is the image of a
+decomposition which [WL] `sec:soft-test-functions` describes, with the Core's definitions; it is not
+the decomposition of the Core's first step.  The Core's decomposition is the image of a
 decomposition of `ϱ₀` by the tests composed with the average
 (`CoreLean.WilsonLoop.softPiece_renorm`): for every measurable family `F` of tests of `V₁`,
 `Π_P (Tϱ₀) = T (Π_P ϱ₀)` with the tests `F ∘ M` of the fine field.
@@ -464,7 +464,7 @@ variable (G : GaugeGroup N) [CompactSpace G.carrier] (n : ℕ) [NeZero n] (β : 
 /-- The term `Π_P ϱ₀` of the decomposition of the bare measure `ϱ₀ dU` by the plaquette tests
 `f_□(V) = sup_{p ⊂ D_□} |V(∂p) - 1|` of the cubes `□ ∈ s` at the threshold `t`: the bare
 measure with the density `χ(s \ P; f, t) χ^c(P; f, t)` (Core, `def:soft-test` with the
-functions `eq:plaquette-test` at `j = 0`; [WL] `eq:soft-decomposition`, l.775). -/
+functions `eq:plaquette-test` at `j = 0`; [WL] `eq:soft-decomposition`). -/
 def plaquetteTerm (s P : Finset ι) : Measure (GField G n) :=
   softPiece (bareMeasure G n β) κ t (fun i V ↦ plaqTest D V i) s P
 

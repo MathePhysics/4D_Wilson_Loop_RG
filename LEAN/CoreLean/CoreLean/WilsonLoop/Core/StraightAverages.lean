@@ -5,14 +5,14 @@ import CoreLean.StraightExtension
 # The averages of a straight extension
 
 This file proves the remark after `def:cube-minimiser` of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, l.12791): "The average of the order `j` of the
+(`Continuum Limit Drafts/BALABAN_CORE.tex`): "The average of the order `j` of the
 straight extension is `V_j`, and its averages of the lower orders are straight extensions of
 `V_j` to the intermediate lattices, by the definition of the average: the transports inside the
 blocks are trivial, and the loops of `def:block-paths` have trivial holonomy."  It proves the
 precise form of this for the average `CoreLean.WilsonLoop.blockAverage` of `CoreLean.WilsonLoop`
 (the logarithm on the ball of radius `r_G`): every loop has the holonomy `1`, so it lies in the
 ball, the first branch of `eq:average` is taken with `β_c = log 1 = 0`, and the average is the
-transport along the bond.  References `l.N` are to lines of the Core.
+transport along the bond.
 
 ## Main definitions
 
@@ -87,7 +87,7 @@ open LatticePaths BlockPaths AxialReference AverageHolo
 agree, on the bonds with both ends in the two blocks `B(c₋) ∪ B(c₊)` of the bond `c` from `y` in
 the direction `μ`, with the field `V₀` which is `W` on the bonds from `B(c₋)` to `B(c₊)` and `1`
 on the others.  Then every loop of `c` has the holonomy `1` (it lies in the ball of any radius
-`r ≥ 0`), and `M(U)(c) = W` (`def:average`, the remark after `def:cube-minimiser`, l.12791). -/
+`r ≥ 0`), and `M(U)(c) = W` (`def:average`, the remark after `def:cube-minimiser`). -/
 theorem Config.blockAverage_of_eq_V0 {r : ℝ} (hr : 0 ≤ r) {h n : ℕ} [NeZero ((2 * h + 1) * n)]
     (hn : 4 * h + 4 ≤ (2 * h + 1) * n) (U : Config N ((2 * h + 1) * n)) (μ : Fin 4)
     (y : Site n) (W : GLN)
@@ -266,8 +266,8 @@ theorem gridExt_eq_V0 (hn : 4 * h + 4 ≤ (2 * h + 1) * p) (g : CubeGrid ((2 * h
 variable {r : ℝ} (hr : G.IsLogRadius r)
 
 omit [NeZero p] [NeZero ((2 * h + 1) * p)] in
-/-- **One step of the average of a straight extension** (the remark after `def:cube-minimiser`,
-l.12791): for an odd `L`, the average of the straight extension relative to a grid of side `L s`
+/-- **One step of the average of a straight extension** (the remark after `def:cube-minimiser`):
+for an odd `L`, the average of the straight extension relative to a grid of side `L s`
 is the straight extension relative to the grid of side `s` of the coarse lattice, and every loop
 of every bond lies in the ball of radius `r_G` (it has the holonomy `1`). -/
 theorem blockAverage_gridExt [CompactSpace G.carrier] {L p : ℕ} [NeZero p] [NeZero (L * p)]
@@ -294,7 +294,7 @@ section Iterate
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
 
 /-- **The averages of a straight extension are straight extensions** (the remark after
-`def:cube-minimiser`, l.12791): for an odd `L` and a grid of side `L^m s` of the lattice `m` steps
+`def:cube-minimiser`): for an odd `L` and a grid of side `L^m s` of the lattice `m` steps
 finer, `M^m` of the straight extension relative to the grid is the straight extension relative to
 the grid of side `s` of the coarse lattice, and every average of the iteration takes the first
 branch of `eq:average` at every bond (the straight extension lies in the domain `𝒪`). -/
@@ -380,7 +380,7 @@ def Scales.cellsOn {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k) : CubeGrid (S.ce
     (by simp only [CubeGrid.cast, Scales.cells, Scales.grid_side, ← pow_add,
       Nat.add_sub_cancel' hij])
 
-/-- **The averages of the straight extension** (the remark after `def:cube-minimiser`, l.12791):
+/-- **The averages of the straight extension** (the remark after `def:cube-minimiser`):
 for `i ≤ j ≤ k`, `M^i(Q^{s*}_j V_j)` is the straight extension of `V_j` to `T^{(i)}`, and the
 straight extension lies in the domain `𝒪` of the averages of the order `i`. -/
 theorem fieldAverage_straightExt {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k)
@@ -392,7 +392,7 @@ theorem fieldAverage_straightExt {i j : ℕ} (hij : i ≤ j) (hj : j ≤ S.k)
   exact averagePow_gridExt hr S.odd_L (S.two_mul_L_add_two_le (hij.trans hj)) i
     ((S.cells j hj).cast (S.fineSize_cellNum (by omega))) (S.L ^ (j - i)) _ V
 
-/-- **`M^j(Q^{s*}_j V_j) = V_j`** (the remark after `def:cube-minimiser`, l.12791). -/
+/-- **`M^j(Q^{s*}_j V_j) = V_j`** (the remark after `def:cube-minimiser`). -/
 theorem fieldAverage_straightExt_self {j : ℕ} (hj : j ≤ S.k) (V : GField G (S.cellNum j)) :
     fieldAverage S hr j hj (straightExt S j hj V) = V := by
   rw [(fieldAverage_straightExt S hr le_rfl hj V).1]
@@ -401,7 +401,7 @@ theorem fieldAverage_straightExt_self {j : ℕ} (hj : j ≤ S.k) (V : GField G (
     (by simp [Scales.cellsOn, CubeGrid.coarsen]) V).trans (GField.cast_rfl V)
 
 /-- **The straight extension lies in the domain of the averages of the orders `i ≤ j`, at every
-bond** (the remark after `def:cube-minimiser`, l.12791): for every set `W` of fine sites,
+bond** (the remark after `def:cube-minimiser`): for every set `W` of fine sites,
 `Q^{s*}_j V_j ∈ fineAvgDomainOn W j`, since the loops of every bond of `T^{(i+1)}`, `i < j`, of
 the straight extension `M^i(Q^{s*}_j V_j)` of `V_j` to `T^{(i)}` have the holonomy `1`.  This is
 the former hypothesis `hdom` of the identification of the plaquette test, now proved for every
@@ -441,7 +441,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (C : CubeSystem)
   (hr : G.IsLogRadius r) {j : ℕ} (hj : j ≤ C.k)
 
 /-- **The data of a cube on the layers `i ≤ j` are straight extensions of `V_j`** (the remark
-after `def:cube-minimiser`, l.12791): `V_□ = M^i(Q^{s*}_j V_j)` is the straight extension of `V_j`
+after `def:cube-minimiser`): `V_□ = M^i(Q^{s*}_j V_j)` is the straight extension of `V_j`
 to `T^{(i)}`.  Only these layers enter: the minimal sequence of the order `j` has no layers of
 order above `j` (`CoreLean.WilsonLoop.minimalSeq`). -/
 theorem cubeData_eq_gridExt (V : GField G (C.cellNum j)) {i : ℕ} (hij : i ≤ j) :

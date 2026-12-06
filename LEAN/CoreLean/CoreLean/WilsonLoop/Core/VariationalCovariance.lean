@@ -6,12 +6,12 @@ import CoreLean.WilsonLoop.Core.CubeTest
 
 This file proves the consequences of the gauge covariance of the average
 (`lem:average`(iii), `Core/AverageCovariance.lean`) for the variational problem on a support of
-the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:problem-covariance`, l.5592) and for the
-problem of a cube.  References `l.N` are to lines of the Core.
+the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:problem-covariance`) and for the
+problem of a cube.
 
 ## The statement of the Core
 
-* `lem:problem-covariance` (l.5592): `U ↦ U^u` maps `𝔘 ∩ 𝔙(V)` onto `𝔘 ∩ 𝔙(V^u)` and preserves
+* `lem:problem-covariance`: `U ↦ U^u` maps `𝔘 ∩ 𝔙(V)` onto `𝔘 ∩ 𝔙(V^u)` and preserves
   the action, the minimality and the criticality.
 
 ## Main definitions
@@ -38,7 +38,7 @@ problem of a cube.  References `l.N` are to lines of the Core.
   and the graph of the problem of a cube are covariant.
 * `CoreLean.WilsonLoop.cubeTest_gauge`: **the plaquette test is gauge invariant**,
   `f_□(V_j^u) = f_□(V_j)`, for a connected group (the hypothesis of
-  `CoreLean.WilsonLoop.gauge_mem_regularFields`, the remark after `def:regular-fields`, l.4623).
+  `CoreLean.WilsonLoop.gauge_mem_regularFields`, the remark after `def:regular-fields`).
 
 ## Implementation notes
 

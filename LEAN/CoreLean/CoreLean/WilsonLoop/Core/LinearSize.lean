@@ -6,14 +6,14 @@ import CoreLean.WilsonLoop.Core.Localisation
 
 `CoreLean` formalises the grids of the torus as real cubes (`CoreLean.Contracted.Grid`,
 `ContractedGrid.lean`), with the touching relation, the enlargement `tilde`, connectedness, and
-the linear size `d(X; D)` of `eq:contracted-size` (Core, `def:localisation`(iii), l.618-622),
+the linear size `d(X; D)` of `eq:contracted-size` (Core, `def:localisation`(iii)),
 together with `lem:cube-count` and `lem:contracted-geometry`.  This file connects the
 combinatorial definitions of `CoreLean.WilsonLoop.Core.Localisation` with them and completes the
 definition of the linear size for unions which are not connected.
 
 ## The definition of the Core
 
-`def:localisation`(iii) (l.618-622): for a connected union `X` of cubes of a grid of side `s` and a
+`def:localisation`(iii): for a connected union `X` of cubes of a grid of side `s` and a
 union `D ⊆ X` of cubes, `d(X; D) = s⁻¹ inf |G \ D|`, the infimum over the finite unions `G ⊆ X` of
 segments and points which meet every cube of `X` and for which `G ∪ D` is connected; for a union
 `X` with the connected components `X^i`, `d(X; D) = ∑_i d(X^i; D ∩ X^i)`; and `d(X) = d(X; ∅)`.

@@ -5,14 +5,14 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 # The plaquette test of a cube at the scale `j`
 
 This file defines, without any choice of a minimiser, the plaquette test `f_□(V_j)` of a cube
-`□` of the grid `𝗌_j` (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`, l.12780-12792), proves
+`□` of the grid `𝗌_j` (Core, `def:cube-minimiser`(ii), `eq:plaquette-test`), proves
 that it is a Borel function of the gauge field `V_j` on `T^{(j)}`, shows that it reads the
 minimisers only through a gauge invariant quantity (so that, under
 `CoreLean.WilsonLoop.MinimalOrbit` carrying `thm:minimiser`(i), (ii) and the uniqueness of the
 minimal orbit, it is the Core's test: `Core/MinimalOrbit.lean`, and at the Core's numbers
 `Core/Minimiser.lean`), and decomposes a measure on
-the gauge fields of `T^{(j)}` by these tests (`def:soft-test`, l.12794).  Here "the Core" is
-`Continuum Limit Drafts/BALABAN_CORE.tex`, and `l.N` are lines of that file.
+the gauge fields of `T^{(j)}` by these tests (`def:soft-test`).  Here "the Core" is
+`Continuum Limit Drafts/BALABAN_CORE.tex`.
 
 ## The definition of the Core
 
@@ -22,7 +22,7 @@ these data are regular with a constant `ε₁ ≤ a^v_1`, then `U_{j,□}(V_j)` 
 configuration for them on `W` in the axial gauge (`thm:support`), and
 `f_□(V_j) = sup_{p ⊂ □^∼} (a_j/a₀)² |U_{j,□}(V_j)(∂p) - 1|`; otherwise `f_□(V_j) = ∞`.
 The minimal configurations are those of `𝔘_W(a^v_0) ∩ 𝔙_W(V_□)` of least action `A_W`
-(`def:minimal`, l.5425; `thm:minimiser`(i), l.5600).
+(`def:minimal`; `thm:minimiser`(i)).
 
 ## The definition here
 
@@ -64,11 +64,11 @@ in `Core/MinimalOrbit.lean`).
 * **The minimal configuration** of the Core is replaced by the supremum over all minimisers (no
   choice).  The identification needs that the minimisers form one orbit of `𝒢_𝐁`; the Core states
   the orbit property for the *critical* configurations (`thm:minimiser`(ii)), and the property of
-  the minimisers, called (i′) here, follows from the strict convexity in its proof (l.6883,
+  the minimisers, called (i′) here, follows from the strict convexity in its proof ("Minimality",
   `lem:slice-convexity`, `lem:admissible-explicit`(iii)) but is not stated in the Core.
   `CoreLean.WilsonLoop.MinimalOrbit` (`Core/MinimalOrbit.lean`) carries (i), (i′) and (ii); it
   holds at the numbers of `CoreLean.WilsonLoop.exists_isMinimalOrbit`.
-* **The axial gauge** (`def:axial-gauge`, l.4641) is not formalised; it is not needed, since the
+* **The axial gauge** (`def:axial-gauge`) is not formalised; it is not needed, since the
   value at the axial minimiser is the value at every minimiser
   (`CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal` holds for every minimal `U`).
 * **The scale `j = 0`.**  The definition makes sense for every `j ≤ k`; the Core uses it for
@@ -95,7 +95,7 @@ in `Core/MinimalOrbit.lean`).
   decomposition and the supports of its terms.
 * `CoreLean.WilsonLoop.cubeSoftPiece_renorm`: the decomposition of `Tϱ` by the tests at the scale
   `1` of the average `V₁ = M(V₀)` is the image of the decomposition of `ϱ` by the tests of
-  `M(V₀)` (the first step of the Core, `def:step-regions`(i) at `n = 0`, l.12813).
+  `M(V₀)` (the first step of the Core, `def:step-regions`(i) at `n = 0`).
 -/
 
 open MeasureTheory Finset
@@ -448,7 +448,7 @@ theorem ae_cubeSoftPiece_passed (ϱ : Measure (GField G (C.cellNum j))) (hκ : 0
   obtain ⟨hreg, hfib⟩ := isRegularCubeData_of_cubeTest_ne_top hne
   exact ⟨hreg, hfib, fun U hU ↦ (cubeTestValue_le_cubeTest hreg hU).trans_lt hlt⟩
 
-/-- **The first step of the Core as an image** (`def:step-regions`(i) at `n = 0`, l.12813,
+/-- **The first step of the Core as an image** (`def:step-regions`(i) at `n = 0`,
 `thm:step-identity`): the decomposition of `Tϱ` by the tests `f_{□'}(V₁)` of the cubes of `𝗌₁`,
 `V₁ = M(V₀)`, is the image under `T` of the decomposition of `ϱ` by the tests `f_{□'}(M(V₀))` of
 the fine field.  The fine lattice `T^{(0)}` is written with `L · (cellNum 1)` points per side

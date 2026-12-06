@@ -4,7 +4,7 @@ import CoreLean.WilsonLoop.Lattice.AxialGauge
 /-!
 # The axial transport rule — `def:transports`, the rule `ax`
 
-The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:transports`, l.4637) defines the axial
+The Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:transports`) defines the axial
 transport `𝐔_ax(y, x)` of a field on `T^{(n)}` from the centre `y` of a block of order one to a
 point `x` of the block as the value of the field on the path of `𝐆(y, x)` which traverses the
 coordinates in increasing order.  This file defines this path and the transport, and shows that

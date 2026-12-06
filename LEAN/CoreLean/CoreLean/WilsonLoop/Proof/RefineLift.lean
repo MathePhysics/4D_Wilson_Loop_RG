@@ -15,7 +15,7 @@ are `r` times as large ([WL] `eq:lengths-at-step`),
 `P(C_r) = r P(C)`, `s(C_r) = r s(C)`, `δ(C_r) = r δ(C)`, `r(C_r) = r r(C)`,
 
 so that the chord–arc constant `Λ(C)` and the ratio `P(C)/r(C)`, on which the constants of
-[WL] Theorem 1.5 depend, are those of the loop ([WL] l.118).
+[WL] Theorem 1.5 depend, are those of the loop ([WL], before `rem:chord-arc`).
 
 ## Main results
 
@@ -195,8 +195,8 @@ theorem arcDist_refine (t t' : ℝ) :
     abs_div, abs_of_pos hrR, mul_div_cancel₀ _ hrR.ne']
 
 /-- **The chord–arc constant does not depend on the lattice on which the loop is read**
-([WL] l.118): a loop read on the lattice with `r` times as many sites per side satisfies
-`Λ(C) ≤ Λ` if and only if the loop does. -/
+([WL], before `rem:chord-arc`): a loop read on the lattice with `r` times as many sites per side
+satisfies `Λ(C) ≤ Λ` if and only if the loop does. -/
 theorem chordArcLE_refine_iff {Λ : ℝ} : (C.refine r hr).ChordArcLE Λ ↔ C.ChordArcLE Λ := by
   have hrR : (0 : ℝ) < r := by exact_mod_cast hr
   have key : ∀ s s' : ℝ, 0 ≤ s → 0 ≤ s' →
@@ -449,7 +449,7 @@ theorem cornerIsolation_refine : (C.refine r hr).cornerIsolation = r * C.cornerI
     mul_div_assoc, mul_div_assoc]
 
 /-- **The ratio `P(C)/r(C)` does not depend on the lattice on which the loop is read**
-([WL] l.118). -/
+([WL], before `rem:chord-arc`). -/
 theorem isolationRatio_refine : (C.refine r hr).isolationRatio = C.isolationRatio := by
   have hrR : (r : ℝ) ≠ 0 := by exact_mod_cast hr.ne'
   unfold isolationRatio
@@ -487,8 +487,8 @@ theorem min_le_cornerIsolation_refine :
 
 /-- The ratio `P/r` of a loop read on a finer lattice is bounded by the number of its bonds on
 the lattice on which it is given: `P(C)/r(C) ≤ max(2 P_q(C), 8)`, whatever the finer lattice
-([WL] l.3463: "every loop of an ensemble at level `q` has `r(C) ≥ u L^{-q} / 2`, and
-`P(C)/r(C) ≤ 2 P_q(C)`"). -/
+([WL], the proof of `cor:remainder-sum`: "every loop of an ensemble at level `q` has
+`r(C) ≥ u L^{-q} / 2`, and `P(C)/r(C) ≤ 2 P_q(C)`"). -/
 theorem isolationRatio_refine_le :
     (C.refine r hr).isolationRatio ≤ max (2 * (C.perimeter : ℝ)) 8 := by
   rw [C.isolationRatio_refine r hr]

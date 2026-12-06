@@ -4,12 +4,12 @@ import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 /-!
 # Critical fields on a support — the constraint operator `Q(U)`, minimal fields are critical
 
-`def:minimal`(i) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5429) calls a field
+`def:minimal`(i) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) calls a field
 `U ∈ 𝔘(ε₀) ∩ 𝔙(V)` *critical* if `⟨δA, J(U)⟩ = 0` for every `1`-form `δA` with values in `𝔤`
 and `Q(U) δA = 0`, where `Q(U)` is the operator of `def:operators`, the derivative at `U` of the
-averages which define `𝔙(V)`.  On a support `W` (`def:support`(iii), l.6995) the forms live on
+averages which define `𝔙(V)`.  On a support `W` (`def:support`(iii)) the forms live on
 the bonds of `W` and the action is `A_W`, whose current `J_W(U)` is that of the plaquettes of
-`W`.  `lem:critical`(ii) (l.5468, with the sentence after its list) says that a minimal field
+`W`.  `lem:critical`(ii) (with the sentence after its list) says that a minimal field
 with a strict margin in the plaquette bound is critical.
 
 This file defines the critical fields of our problem on `W` (`Core/Variational.lean`) through
@@ -179,7 +179,7 @@ theorem criticalMarginConst_pos (L : ℕ) : 0 < criticalMarginConst G L := by
 variable {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
   [NeZero R] {D : DomainSeq S e he R} {hG : G.LieInput} {ε₀ ε'₀ : ℝ} {V : Data G S}
 
-/-- **`lem:critical`(ii) on a support** (Core, l.5468, with the sentence after its list): for a
+/-- **`lem:critical`(ii) on a support** (Core, with the sentence after its list): for a
 sequence of domains with `RM ≥ 4L`, a set `W` of fine sites with upstream's collar (in particular
 a support, `DomainSeq.Support.isCritical_of_isMinimal`), `0 < ε₀ ≤ c₂` and `ε'₀ < ε₀` with
 `ε'₀ ≤ criticalMarginConst G L` (the Core's `ε'₀ ≤ c_b`), a field `U ∈ 𝔘_W(ε'₀)` which is

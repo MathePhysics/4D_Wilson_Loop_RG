@@ -11,7 +11,7 @@ the cube sizes `R^{[n]}` of the scale `n` steps below the unit scale and the sto
 proves the first part of [WL] `lem:stopping-index`.
 
 A parameter of the scale `j` of a tube depends on `K` and `j` only through `n = K - j`
-([WL] l.633), and the definitions are written in terms of `n`.
+([WL], after `def:tube-parameters`), and the definitions are written in terms of `n`.
 
 ## Main definitions
 
@@ -248,7 +248,7 @@ theorem level_add_three_le_stoppingIndex (q : ℕ) :
   unfold qbar at h
   omega
 
-/-- `j_q ≥ q` ([WL] l.129). -/
+/-- `j_q ≥ q` ([WL], before `eq:normalisation-product`). -/
 theorem level_le_stoppingIndex (q : ℕ) :
     q ≤ D.stoppingIndex gbar q :=
   le_trans (Nat.le_add_right q 3) (level_add_three_le_stoppingIndex hg hg1 q)
@@ -382,7 +382,7 @@ theorem cubeExp_succ_le (n : ℕ) :
     _ = (L : ℝ) ^ (D.cubeExp gbar n + 1) := (pow_succ' _ _).symm
 
 /-- `R^{[n+d]} ≤ L^d R^{[n]}`, in terms of the exponents: `R_k ≤ L^{K'-k} R_{K'}`
-([WL] `lem:tube-cubes`(ii) applied `K' - k` times, l.943). -/
+([WL] `lem:tube-cubes`(ii) applied `K' - k` times, in the proof of `lem:stopping-index`). -/
 theorem cubeExp_add_le (n d : ℕ) :
     D.cubeExp gbar (n + d) ≤ D.cubeExp gbar n + d := by
   induction d with

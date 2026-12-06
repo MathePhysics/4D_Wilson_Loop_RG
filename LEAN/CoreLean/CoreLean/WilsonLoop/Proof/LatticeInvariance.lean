@@ -207,7 +207,7 @@ theorem map_bond_plaqPath (μ ν : Fin 4) (x : Site n) :
 
 omit [CompactSpace G.carrier] in
 /-- The summand of the action of `hU` for a plaquette `p` is that of `U` for `hp`
-([WL] l.4428). -/
+([WL], the proof of `lem:lattice-invariance`). -/
 theorem actionTerm_pullback (V : GField G n) (μ ν : Fin 4) (x : Site n) :
     actionTerm (h.pullback V).toConfig μ ν x =
       actionTerm V.toConfig (h.perm μ) (h.perm ν)

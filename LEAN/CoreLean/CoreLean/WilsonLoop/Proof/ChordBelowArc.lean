@@ -10,9 +10,9 @@ shorter of the two arcs which join them,
 
 `|x - y|_N ≤ d_C(x, y) ≤ P(C) / 2`.
 
-"Along an arc every coordinate changes by at most the length of the arc" ([WL] l.314): the lift
-of the loop is parametrised by arc length and is `1`-Lipschitz, and after one turn it returns to
-its initial point translated by a period of the torus.
+"Along an arc every coordinate changes by at most the length of the arc" ([WL]
+`eq:chord-below-arc`): the lift of the loop is parametrised by arc length and is `1`-Lipschitz, and
+after one turn it returns to its initial point translated by a period of the torus.
 
 ## Main results
 
@@ -65,7 +65,7 @@ theorem abs_liftSite_sub_le {a b : ℕ} (hab : a ≤ b) (μ : Fin 4) :
     linarith
 
 /-- **The lift of a loop is `1`-Lipschitz** in each coordinate: along an arc every coordinate
-changes by at most the length of the arc ([WL] l.314). -/
+changes by at most the length of the arc ([WL] `eq:chord-below-arc`). -/
 theorem abs_point_sub_le {t t' : ℝ} (ht : 0 ≤ t) (htt' : t ≤ t') (μ : Fin 4) :
     |C.point t' μ - C.point t μ| ≤ t' - t := by
   have ht' : 0 ≤ t' := ht.trans htt'

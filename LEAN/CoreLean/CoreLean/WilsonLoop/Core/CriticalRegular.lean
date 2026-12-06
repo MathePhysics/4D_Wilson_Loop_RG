@@ -4,14 +4,14 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 /-!
 # The bound of a critical configuration — `lem:critical-regular` of the Core
 
-`lem:critical-regular` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.6724, proof
-l.6729) says that a critical configuration is as regular as its data, up to one half of the bound
+`lem:critical-regular` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, and its proof)
+says that a critical configuration is as regular as its data, up to one half of the bound
 with which one starts: there are numbers `R₃ ≥ R₁`, `c_lc > 0` and `B_lc ≥ 1`, depending on `L` and
 `G` only, such that for every sequence of domains with the block size `M₁` and a separation
 `R ≥ R₃`, data `V` regular with a constant `ε₁ ≥ 0`, and every critical
 `U ∈ 𝔘(ε₀) ∩ 𝔙(V)` with `ε₀ ≤ c_lc` and `B_lc ε₁ ≤ c_lc`,
 `U ∈ 𝔘(max {B_lc ε₁, ε₀/2})`; consequently `U ∈ 𝔘(ε)` for every `ε > 0` with `ε ≥ B_lc ε₁`.
-`thm:support` (l.7026, the paragraph "Lemma critical-regular on `W`") states it on every support.
+`thm:support` (the paragraph "Lemma critical-regular on `W`") states it on every support.
 
 In the proof of `thm:minimiser` it restores the constant at each step of the induction, gives the
 bound `U ∈ 𝔘(B_lc ε₁)` at the last step, and, in the proof of (ii), places every critical field of
@@ -65,7 +65,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e :
   {he : e ≤ S.mT} {R : ℕ} [NeZero R] (hr : G.IsLogRadius r) (D : DomainSeq S e he R)
   (W : Finset (Site S.size)) (hG : G.LieInput)
 
-/-- **The conclusion of `lem:critical-regular` on `W`** (Core, l.6724, on a support by
+/-- **The conclusion of `lem:critical-regular` on `W`** (Core, on a support by
 `thm:support`), for given numbers `c_lc` and `B_lc`: for data `V` regular on `W` with a constant
 `ε₁ ≥ 0`, and `ε₀ ≤ c_lc`, `B_lc ε₁ ≤ c_lc`, every field critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` lies in
 `𝔘_W(max {B_lc ε₁, ε₀/2})`. -/
@@ -112,15 +112,15 @@ theorem CriticalRegularBound.mem_regularFields (h : CriticalRegularBound hr D W 
 
 end Bound
 
-/-- **`lem:critical-regular` on every support** (Core, l.6724, proof l.6729, on a support by
-`thm:support`, l.7026).  For a compact connected gauge group with a logarithm radius `r_G` and a
+/-- **`lem:critical-regular` on every support** (Core, and its proof, on a support by
+`thm:support`).  For a compact connected gauge group with a logarithm radius `r_G` and a
 Lie input, and for `L ≥ 3`, there are numbers `M₁ = L^{eM₁}`, `R₃`, `c_lc > 0` and `B_lc ≥ 1` such
 that for every sequence of domains which fits `M₁` and `R₃` (a block size `M ≥ M₁`,
 `RM ≥ R₃ M₁`, `20 M₁ a_k < ℓ_𝕋`; `DomainSeq.FitsBlock`), every support `W` for `M₁` and `R₃`,
 data `V` regular on `W` with a constant `ε₁ ≥ 0`, and `ε₀ ≤ c_lc`, `B_lc ε₁ ≤ c_lc`, every field
 critical in `𝔘_W(ε₀) ∩ 𝔙_W(V)` lies in `𝔘_W(max {B_lc ε₁, ε₀/2})`.
 
-The Core's proof (l.6729, after `BalabanVAR`, pp. 300-304, Proposition 8) bounds the plaquette
+The Core's proof (after `BalabanVAR`, pp. 300-304, Proposition 8) bounds the plaquette
 of `U` at a plaquette `p`, in the unit of the largest index `m` with `p` in `Ω_m`, through a
 sequence of concentric cubes of the top index `t ∈ {m, m + 1}` which reproduces the layers at `p`;
 in an axial gauge continued by the trivial field outside a box the field is critical for this

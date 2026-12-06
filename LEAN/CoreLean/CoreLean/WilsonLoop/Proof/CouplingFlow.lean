@@ -29,7 +29,7 @@ This file proves that these three give the flow, by the intermediate value theor
 * `CoreLean.WilsonLoop.Tube.flowSolutions`: the set of the initial values `x₀` whose flow is a
   history of the tube and ends at `t = ḡ⁻²`.
 * `CoreLean.WilsonLoop.Tube.bareInvSq`: the smallest of them, the inverse square
-  `g₀(K, ḡ)⁻²` of the bare coupling ([WL] l.1142).
+  `g₀(K, ḡ)⁻²` of the bare coupling ([WL], the proof of `thm:coupling-flow`).
 
 ## Main results
 
@@ -185,7 +185,7 @@ theorem IsHistory.congr {K k : ℕ} {x x' : ℕ → ℝ} (h : T.IsHistory K k x)
   sub_le m n hmn hn := hx m (hmn.le.trans hn) ▸ hx n hn ▸ h.sub_le m n hmn hn
 
 /-- The set `H_k` is closed, "being defined by finitely many weak linear inequalities"
-([WL] l.546). -/
+([WL], after `def:tube`). -/
 theorem isClosed_histories (K k : ℕ) : IsClosed (T.histories K k) := by
   have h : T.histories K k =
       {_x : ℕ → ℝ | k ≤ K} ∩ {x | ∀ j, j ≤ k → T.lower (K - j) ≤ x j} ∩
@@ -237,7 +237,8 @@ def flowSolutions (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) : Set ℝ :=
   {x₀ | T.IsHistory K K (flow β x₀) ∧ flow β x₀ K = T.t}
 
 /-- The inverse square `g₀(K, ḡ)⁻²` of the bare coupling of the target: the smallest initial
-value whose flow is a history of the tube and ends at `t = ḡ⁻²` ([WL] l.1142). -/
+value whose flow is a history of the tube and ends at `t = ḡ⁻²` ([WL], the proof of
+`thm:coupling-flow`, after `eq:projected-window`). -/
 def bareInvSq (K : ℕ) (β : ℕ → (ℕ → ℝ) → ℝ) : ℝ := sInf (T.flowSolutions K β)
 
 variable {T} in

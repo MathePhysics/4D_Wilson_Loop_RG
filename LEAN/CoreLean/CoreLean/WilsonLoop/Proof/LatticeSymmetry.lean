@@ -5,8 +5,9 @@ import Mathlib.Algebra.Group.Action.Pointwise.Finset
 # The symmetries of the lattice
 
 A symmetry of the lattice with `n` sites per side is a map `h(x) = O x + t` of the sites in
-which `O` is a signed permutation matrix ([WL] l.197).  It acts on the bonds, on the paths, and
-on the gauge fields by `(hU)(b) = U(hb)` ([WL] l.4421).
+which `O` is a signed permutation matrix ([WL], before `cor:symmetries`).  It acts on the bonds, on
+the paths, and on the gauge fields by `(hU)(b) = U(hb)` ([WL], before
+`lem:lattice-invariance`).
 
 ## Main definitions
 
@@ -35,7 +36,7 @@ namespace WilsonLoop
 variable {N n : ℕ}
 
 /-- A symmetry `h(x) = O x + t` of the lattice with `n` sites per side, where `O` is a signed
-permutation matrix: `O e_μ = ε_μ e_{σ μ}` ([WL] l.197). -/
+permutation matrix: `O e_μ = ε_μ e_{σ μ}` ([WL], before `cor:symmetries`). -/
 structure LatticeSymm (n : ℕ) where
   /-- The permutation `σ` of the axes. -/
   perm : Equiv.Perm (Fin 4)
@@ -124,7 +125,7 @@ theorem site_sub_unit (x : Site n) (μ : Fin 4) :
   rw [this, add_sub_cancel_right]
 
 /-- The action on the bonds: the bond from `x` to `y` is mapped to the bond from `h(x)` to
-`h(y)` ([WL] l.4421). -/
+`h(y)` ([WL], before `lem:lattice-invariance`). -/
 def bond (b : Bond n) : Bond n := ⟨h.site b.site, h.perm b.dir, b.pos == h.sign b.dir⟩
 
 @[simp] theorem bond_site (b : Bond n) : (h.bond b).site = h.site b.site := rfl
@@ -177,7 +178,7 @@ namespace LatticeSymm
 
 variable (h : LatticeSymm n)
 
-/-- The gauge field `hU`, with `(hU)(b) = U(hb)` ([WL] l.4421). -/
+/-- The gauge field `hU`, with `(hU)(b) = U(hb)` ([WL], before `lem:lattice-invariance`). -/
 def pullback (V : GField G n) : GField G n := fun μ x ↦ V.val (h.bond ⟨x, μ, true⟩)
 
 /-- `(hU)(b) = U(hb)` on every bond. -/
@@ -192,7 +193,7 @@ theorem val_pullback [NeZero n] (V : GField G n) (b : Bond n) :
   · rw [GField.val_pos]
     rfl
 
-/-- `(hU)(γ) = U(hγ)` on every path ([WL] l.4421). -/
+/-- `(hU)(γ) = U(hγ)` on every path ([WL], before `lem:lattice-invariance`). -/
 theorem hol_pullback [NeZero n] (V : GField G n) (γ : List (Bond n)) :
     (h.pullback V).hol γ = V.hol (γ.map h.bond) := by
   simp only [GField.hol_eq_prod, List.map_map]

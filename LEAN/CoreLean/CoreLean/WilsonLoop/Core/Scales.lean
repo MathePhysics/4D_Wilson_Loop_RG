@@ -346,7 +346,7 @@ theorem one_le_M_mul_R_mul_pow (i : ℕ) : 1 ≤ C.M * C.R i * C.L ^ i := by
   simp only [M, R]
   exact Nat.one_le_iff_ne_zero.2 (by positivity)
 
-/-- The standing assumption `L ≥ 28` of `sec:r-operation` (Core, l.15045) gives `27 < L R_i`,
+/-- The standing assumption `L ≥ 28` of `sec:r-operation` (Core) gives `27 < L R_i`,
 the condition of the new label of an operation (`Label.rLabel`). -/
 theorem lt_L_mul_R_of_le_L (hL : 28 ≤ C.L) (i : ℕ) : 27 < C.L * C.R i := by
   have : 1 ≤ C.R i := Nat.one_le_pow _ _ C.L_pos

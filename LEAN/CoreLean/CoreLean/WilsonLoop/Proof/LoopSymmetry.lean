@@ -6,9 +6,9 @@ import CoreLean.WilsonLoop.Geometry
 # The image of a loop under a symmetry of the lattice
 
 A symmetry `h` of the lattice with `n` sites per side maps a loop `C` to a loop `hC`, with the
-image orientation ([WL] l.197), and it is also a symmetry of every finer lattice.  The Wilson
-loops satisfy `W_χ(C) ∘ h = W_χ(hC)` ([WL] l.4421), so that the expectations of the observables
-of an ensemble and of its image agree at every cutoff.
+image orientation ([WL], before `cor:symmetries`), and it is also a symmetry of every finer lattice.
+The Wilson loops satisfy `W_χ(C) ∘ h = W_χ(hC)` ([WL], before `lem:lattice-invariance`), so that the
+expectations of the observables of an ensemble and of its image agree at every cutoff.
 
 ## Main definitions
 
@@ -82,7 +82,7 @@ theorem map_bond_refinePath (γ : List (Bond n)) :
 end LatticeSymm
 
 /-- The image `hC` of a loop under a symmetry of the lattice, with the image orientation
-([WL] l.197). -/
+([WL], before `cor:symmetries`). -/
 def Loop.map (C : Loop n) (h : LatticeSymm n) : Loop n where
   bonds := C.bonds.map h.bond
   three_le := by simpa using C.three_le
@@ -108,13 +108,14 @@ omit [NeZero n] in
 
 variable {G : GaugeGroup N}
 
-/-- `U(hC) = (hU)(C)`: the holonomy of the image of a loop ([WL] l.4421). -/
+/-- `U(hC) = (hU)(C)`: the holonomy of the image of a loop ([WL], before `lem:lattice-invariance`).
+-/
 theorem Loop.hol_map (C : Loop n) (h : LatticeSymm n) (r : ℕ) [NeZero (r * n)]
     (V : GField G (r * n)) : (C.map h).hol r V = C.hol r ((h.scale r).pullback V) := by
   unfold Loop.hol
   rw [LatticeSymm.hol_pullback, LatticeSymm.map_bond_refinePath, Loop.map_bonds]
 
-/-- The image `h𝒞` of an ensemble, with the same characters ([WL] l.197). -/
+/-- The image `h𝒞` of an ensemble, with the same characters ([WL], before `cor:symmetries`). -/
 def Ensemble.map (E : Ensemble n G) (h : LatticeSymm n) : Ensemble n G where
   loops := E.loops.map fun p ↦ (p.1.map h, p.2)
   ne_nil := by simpa using E.ne_nil
@@ -127,7 +128,7 @@ def Ensemble.map (E : Ensemble n G) (h : LatticeSymm n) : Ensemble n G where
     exact hab c.site (List.mem_map_of_mem hc)
       (h.site_injective hcc ▸ List.mem_map_of_mem hc')
 
-/-- `W_{h𝒞}(U) = W_𝒞(hU)` ([WL] l.4421). -/
+/-- `W_{h𝒞}(U) = W_𝒞(hU)` ([WL], before `lem:lattice-invariance`). -/
 theorem Ensemble.observable_map (E : Ensemble n G) (h : LatticeSymm n) (r : ℕ)
     [NeZero (r * n)] (V : GField G (r * n)) :
     (E.map h).observable r V = E.observable r ((h.scale r).pullback V) := by

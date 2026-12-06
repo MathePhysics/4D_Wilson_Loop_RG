@@ -51,7 +51,7 @@ theorem orientVec_apply_ne (o : Fin 4 × Bool) {μ : Fin 4} (h : μ ≠ o.1) : o
 namespace Loop
 
 /-- The segment of the unfolding which is the lift of the bonds `i, …, j - 1`, translated by the
-period vector `n k` ([WL] l.425). -/
+period vector `n k` ([WL], before `def:torus-lengths`). -/
 def segSet (C : Loop n) (i j : ℕ) (k : Fin 4 → ℤ) : Set (Fin 4 → ℝ) :=
   {x | ∃ t : ℝ, (i : ℝ) ≤ t ∧ t ≤ (j : ℝ) ∧ x = C.point t + periodShift n k}
 
@@ -331,7 +331,7 @@ theorem segSet_eq_or_exists_cornerLift [NeZero n] {i j i' j' m m' : ℕ} {k k' :
       exact (segSet_eq_of_interior h' h him1' hmj1' him1 hmj1 fun μ ↦ (heq μ).symm).symm
 
 /-- A line of the unfolding of a loop without corners, translated by the period vector `n k`
-([WL] l.425). -/
+([WL], before `def:torus-lengths`). -/
 def lineSet (C : Loop n) (k : Fin 4 → ℤ) : Set (Fin 4 → ℝ) :=
   {x | ∃ s : ℝ, x = C.point 0 + s • (fun μ ↦ (orientVec (C.orientAt 0) μ : ℝ)) +
     periodShift n k}
@@ -505,7 +505,8 @@ by a period along a perpendicular axis are distinct, not adjacent, and at distan
 theorem separation_le [NeZero n] (C : Loop n) : C.separation ≤ n :=
   csInf_le C.bddBelow_separationDists C.natCast_mem_separationDists
 
-/-- The separation of a loop is at least `1`, the mesh of the lattice ([WL] l.293). -/
+/-- The separation of a loop is at least `1`, the mesh of the lattice ([WL], before
+`lem:separation`). -/
 theorem one_le_separation [NeZero n] (C : Loop n) : 1 ≤ C.separation := by
   have h := C.le_separation (a := 1) one_pos (one_dvd n) 0 fun _ _ _ ↦ one_dvd _
   simpa using h
@@ -525,7 +526,7 @@ theorem three_eighths_le_cornerIsolation [NeZero n] (C : Loop n) :
   exact le_min (by linarith) (le_min (by linarith) (by linarith))
 
 /-- The corner isolation of a loop is positive.  In particular the ratio `P(C)/r(C)` of
-[WL] l.119 is that of two positive numbers. -/
+[WL] (before `rem:chord-arc`) is that of two positive numbers. -/
 theorem cornerIsolation_pos [NeZero n] (C : Loop n) : 0 < C.cornerIsolation :=
   lt_of_lt_of_le (by norm_num) C.three_eighths_le_cornerIsolation
 
@@ -544,7 +545,8 @@ theorem min_le_cornerIsolation [NeZero n] (C : Loop n) {a : ℕ} (ha : 0 < a) (h
     (le_min ((min_le_left _ _).trans (by linarith)) (min_le_right _ _))
 
 /-- `P(C)/r(C) ≤ max(2 P(C), 8)`: the ratio of the perimeter to the corner isolation is bounded
-by the number of the bonds ([WL] l.3463: "`P(C)/r(C) ≤ 2 P_q(C)`", for `P_q(C) ≥ 4`). -/
+by the number of the bonds ([WL], the proof of `cor:remainder-sum`: "`P(C)/r(C) ≤ 2 P_q(C)`", for
+`P_q(C) ≥ 4`). -/
 theorem isolationRatio_le [NeZero n] (C : Loop n) :
     C.isolationRatio ≤ max (2 * (C.perimeter : ℝ)) 8 := by
   have hP : (0 : ℝ) ≤ C.perimeter := Nat.cast_nonneg _

@@ -6,8 +6,8 @@ import CoreLean.WilsonLoop.Core.MeasurableData
 /-!
 # The minimiser in the axial gauge, as a measurable function of the data
 
-`thm:minimiser`(i), (ii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, l.5604), on a
-support by `thm:support` (l.7026), gives for regular data `V` a minimal configuration, unique up to
+`thm:minimiser`(i), (ii) of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`), on a
+support by `thm:support`, gives for regular data `V` a minimal configuration, unique up to
 the group `𝒢_𝐁`; by `lem:axial-representative` exactly one of them is in the axial gauge
 (`def:axial-gauge`).  The Core uses this representative throughout: "the minimal configuration
 ... which is in the axial gauge" of `def:cube-minimiser`(ii), the background `U_n` of

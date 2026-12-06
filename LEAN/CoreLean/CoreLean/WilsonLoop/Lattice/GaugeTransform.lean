@@ -10,7 +10,8 @@ function `u : Site n → K`.  The gauge transformations form a group under point
 multiplication, which acts on the fields `U : Fin 4 → Site n → K` (the values `U_μ(x) = U(b)` on
 the positive bonds `b = (x, x + e_μ)`) by
 `U^u(b) = u(b₋) U(b) u(b₊)⁻¹`, i.e. `(u • U)_μ(x) = u(x) U_μ(x) u(x + e_μ)⁻¹`
-(Core `eq:gauge-transformation`; [WL] l.87).  This is a left action: `(U^v)^u = U^{u v}`.
+(Core `eq:gauge-transformation`; [WL] `sec:lattice-theory`).  This is a left action:
+`(U^v)^u = U^{u v}`.
 
 The configurations `CoreLean.Config N n` of upstream's `CoreLean.Lattice` (`K = GL(N, ℂ)`) and the
 gauge fields `CoreLean.WilsonLoop.GField G n` (`K = G`) are fields in this sense, and on them the

@@ -5,8 +5,9 @@ import CoreLean.WilsonLoop.Proof.LoopSymmetry
 
 The character `χ̄` conjugate to the character `χ` of an irreducible unitary representation `π`
 is the character of the conjugate representation `π̄`, whose matrices are the complex conjugates
-of those of `π` ([WL] l.197).  The ensemble `𝒞̄` consists of the loops of `𝒞` with the conjugate
-characters, and `W_{𝒞̄}` is the complex conjugate of `W_𝒞` ([WL] l.4462).
+of those of `π` ([WL], before `cor:symmetries`).  The ensemble `𝒞̄` consists of the loops of `𝒞`
+with the conjugate characters, and `W_{𝒞̄}` is the complex conjugate of `W_𝒞` ([WL]
+`eq:reflected-loop`).
 
 ## Main definitions
 
@@ -56,7 +57,7 @@ theorem continuous_unitaryConj (d : ℕ) : Continuous (unitaryConj d) :=
     exact Complex.continuous_conj.comp
       ((continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val))) _
 
-/-- The conjugate representation `π̄` ([WL] l.197). -/
+/-- The conjugate representation `π̄` ([WL], before `cor:symmetries`). -/
 def Irrep.conj (π : Irrep G) : Irrep G where
   dim := π.dim
   dim_pos := π.dim_pos
@@ -108,7 +109,8 @@ def Irrep.conj (π : Irrep G) : Irrep G where
   change ntr ((π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).map conj) = _
   simp [Irrep.character, ntr, Matrix.trace, map_sum]
 
-/-- The ensemble `𝒞̄` of the loops of `𝒞` with the conjugate characters ([WL] l.197). -/
+/-- The ensemble `𝒞̄` of the loops of `𝒞` with the conjugate characters ([WL], before
+`cor:symmetries`). -/
 def Ensemble.conj (E : Ensemble n G) : Ensemble n G where
   loops := E.loops.map fun p ↦ (p.1, p.2.conj)
   ne_nil := by simpa using E.ne_nil

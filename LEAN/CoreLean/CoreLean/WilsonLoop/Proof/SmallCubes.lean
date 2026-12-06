@@ -4,9 +4,9 @@ import CoreLean.WilsonLoop.Proof.LoopDistance
 # Small cubes
 
 "A cube which is smaller than the separation sees at most one corner of the loop, and the
-counts become those of a bent line" ([WL] l.370).  This file proves the count of the sites of
-[WL] `lem:small-cubes`, in the form of [WL] `prop:loops-on-torus`(v) for loops on the torus:
-a set of `ℓ^∞`-diameter at most `t < δ(C)` in `ℝ⁴`, for instance a closed cube of side `t`,
+counts become those of a bent line" ([WL], before `lem:small-cubes`).  This file proves the count of
+the sites of [WL] `lem:small-cubes`, in the form of [WL] `prop:loops-on-torus`(v) for loops on the
+torus: a set of `ℓ^∞`-diameter at most `t < δ(C)` in `ℝ⁴`, for instance a closed cube of side `t`,
 contains at most `2 t + 1` sites of the unfolding of `C`, counted as sites of `C`.
 
 The proof is that of [WL].  Two points of the set are closer than `δ(C)`, so that the sites in

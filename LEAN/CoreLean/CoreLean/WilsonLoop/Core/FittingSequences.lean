@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Core.SequenceSupport
 The theorems of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`) on the variational problem
 (`thm:minimiser`, `lem:critical-regular`, the minimality and the uniqueness in their proofs) are
 stated for "a sequence of domains with the block size `M₁` and a separation `R ≥ R₂`", with
-numbers `M₁`, `R₂` which the theorem chooses, and, by `thm:support` (l.7026), on every support `W`
+numbers `M₁`, `R₂` which the theorem chooses, and, by `thm:support`, on every support `W`
 of such a sequence (`def:support`).  By the first remark after `thm:minimiser`, a sequence with a
 block size `M ≥ M₁` and `RM ≥ R₂ M₁` is one with the block size `M₁` and the separation
 `RM/M₁ ≥ R₂`.  This file names this class of sequences and the statements "for every such sequence
@@ -36,7 +36,7 @@ proof combine several lemmas, each of which chooses its own numbers: it takes th
 
 ## Implementation notes
 
-* **The size of the torus.**  The remark before `thm:walks` (l.2868) supposes `20 M a_k < ℓ_𝕋`
+* **The size of the torus.**  The remark before `thm:walks` supposes `20 M a_k < ℓ_𝕋`
   in the walk expansions and in every statement which uses them; the statements of the variational
   problem use `thm:propagators` at the block size `M₁`, so `FitsBlock` asks `10 M₁ < L^{m_𝕋}`,
   the same in units of `a₀` (ledger #95).
@@ -61,7 +61,7 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
 /-- **A sequence of domains fits the block size `M₁ = L^{eM₁}` and the separation `R₂`** (Core,
 `thm:minimiser` and the first remark after it): the scale factor is `L`, the block size `L^e` is
 at least `M₁`, the separation satisfies `R L^e ≥ R₂ M₁`, and `20 M₁ a_k < ℓ_𝕋`, that is
-`10 M₁ < L^{m_𝕋}` in units of `a₀` (the remark before `thm:walks`, l.2868).
+`10 M₁ < L^{m_𝕋}` in units of `a₀` (the remark before `thm:walks`).
 
 A sequence with the block size `M = L^e ≥ M₁` and `RM ≥ R₂ M₁` is one with the block size `M₁`
 and the separation `RM/M₁ ≥ R₂`; `M = M₁`, `R ≥ R₂` is the form in which the Core states its

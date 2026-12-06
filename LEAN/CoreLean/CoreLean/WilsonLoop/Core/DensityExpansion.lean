@@ -51,14 +51,15 @@ is a tension in the Core, recorded below.
 * **The local form against the `𝐑`-operation (ledger #79, tentative, kind `source`).**  Core
   `def:density`(iv) asks of every term that `τ` be the product of the Haar measure of `V_n` on
   the bonds with an end in `Ω_n` and of measures on the other fields.  After the operation of
-  Core `def:r-operation` the new label has `Ω_n ∪ 𝒵` in the place of `Ω_n` (Core, l.16217; also
-  l.23185), so that the components `Y` which remain relic regions lie in the new `Ω_n`; their
-  measures are the measures `ν_Y` of Core `thm:r-operation`(v), which by `def:box-weight`(ii),
-  (iii) are carried by fields equal to the identity on the trees `G_r`, hence singular with
-  respect to the Haar measure there.  So `HasLocalForm` is not imposed on the terms: the step
-  (Core `lem:step-term`) needs the Haar measure, independent of the other fields, only on the
-  bonds which it integrates, and it is to be required there, as `IsHaarOn` with that set of
-  bonds, which lies away from the relic regions (Core, `lem:relic-reach`).
+  Core `def:r-operation` the new label has `Ω_n ∪ 𝒵` in the place of `Ω_n` (Core,
+  `sec:r-density`, the paragraph after `lem:r-integrals`; also the proof of
+  `lem:component-hypotheses`), so that the components `Y` which remain relic regions lie in the
+  new `Ω_n`; their measures are the measures `ν_Y` of Core `thm:r-operation`(v), which by
+  `def:box-weight`(ii), (iii) are carried by fields equal to the identity on the trees `G_r`,
+  hence singular with respect to the Haar measure there.  So `HasLocalForm` is not imposed on the
+  terms: the step (Core `lem:step-term`) needs the Haar measure, independent of the other fields,
+  only on the bonds which it integrates, and it is to be required there, as `IsHaarOn` with that
+  set of bonds, which lies away from the relic regions (Core, `lem:relic-reach`).
 * **The measures `τ_X`.**  The Core allows `τ_X` to depend on the background near `X`, in one
   way only: `τ_X` is a measure free of the background times the exponential of the relic terms of
   the relic regions in `X` (Core, the remark after `def:density`).  Here the measure of a term is

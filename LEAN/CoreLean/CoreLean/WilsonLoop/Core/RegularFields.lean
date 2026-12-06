@@ -12,20 +12,20 @@ import Mathlib.Algebra.Group.Action.Pointwise.Finset
 This file formalises the fields of the variational problem of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`) on a set of fine sites `W`: the gauge fields on the
 bonds of `W`, the plaquettes and the action of `W`, the regular fields `𝔘_W(α)`, and their gauge
-transformations.  References `l.N` are to lines of that file.
+transformations.
 
 ## The definitions of the Core
 
-* `def:regular-fields`(i) (l.4615-4619): `𝔘(α₀)` is the set of the gauge fields `U` on `T^{(0)}`
+* `def:regular-fields`(i): `𝔘(α₀)` is the set of the gauge fields `U` on `T^{(0)}`
   with `|U(∂p) - 1| ≤ α₀ (a₀/a_j)²` and `‖J(U)(b)‖ ≤ α₀ a_j⁻³` (`eq:plaquette-regular`) for the
   plaquettes `p` and the bonds `b` of `Ω_j` at scale `0`, for `j ∈ [k]₀`.  Here `|·|` is the
-  Hilbert–Schmidt norm and `‖·‖` the operator norm (`def:group`(ii), l.120), and `J(U) = D^*_U F(U)`
-  is the current of `def:current` (l.455-461).
-* `def:support`(i), (iii) (l.6991-6999): on a support `W` the fields are the gauge fields on the
+  Hilbert–Schmidt norm and `‖·‖` the operator norm (`def:group`(ii)), and `J(U) = D^*_U F(U)`
+  is the current of `def:current`.
+* `def:support`(i), (iii): on a support `W` the fields are the gauge fields on the
   bonds of `W` at scale `0`; `𝔘_W(ε₀)` asks `eq:plaquette-regular` for the plaquettes of `W` and for
   the bonds of `W` all of whose plaquettes are plaquettes of `W`; `A_W(U)` is the sum
   `eq:action` over the plaquettes of `W`.
-* `lem:action` (l.329): `A(U^u) = A(U)`; `eq:current-covariance` (l.465):
+* `lem:action`: `A(U^u) = A(U)`; `eq:current-covariance`:
   `J(U^u) = Ad_u J(U)`.
 
 ## The model
@@ -33,9 +33,9 @@ transformations.  References `l.N` are to lines of that file.
 * A bond of `W` is a positive fine bond `(μ, x)`, from `x` to `x + e_μ`, with both ends in `W`
   (`CoreLean.WilsonLoop.bondsIn`); a plaquette of `W` is a positive plaquette with its four corners
   in `W` (`CoreLean.WilsonLoop.plaquettesIn`).  The plaquettes of a bond `(μ, x)` are the six
-  plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`, `ν ≠ μ` (the plaquettes of `lem:current-plaquettes`,
-  l.473); `CoreLean.WilsonLoop.innerBondsIn W` are the bonds of `W` all of whose plaquettes are
-  plaquettes of `W`.
+  plaquettes `p_{νμ}(x)` and `p_{νμ}(x - e_ν)`, `ν ≠ μ` (the plaquettes of
+  `lem:current-plaquettes`); `CoreLean.WilsonLoop.innerBondsIn W` are the bonds of `W` all of
+  whose plaquettes are plaquettes of `W`.
 * A field on `W` is a function `CoreLean.WilsonLoop.SupportField G W` from the bonds of `W` to
   `G`.  Every quantity of the Core is formed from the field extended to the whole lattice by a
   background field (`CoreLean.WilsonLoop.SupportField.extend`).  The plaquettes of `W` and the
@@ -76,7 +76,7 @@ transformations.  References `l.N` are to lines of that file.
 * `CoreLean.WilsonLoop.SupportField.action_gauge`, `CoreLean.WilsonLoop.SupportField.plaqSup_gauge`:
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
-  transformations, for a closed connected group (the remark after `def:regular-fields`, l.4623).
+  transformations, for a closed connected group (the remark after `def:regular-fields`).
 -/
 
 open Finset
@@ -663,7 +663,7 @@ theorem monotone_regularFields : Monotone (regularFields D W hG) :=
   fun _ _ h ↦ regularFields_mono h
 
 /-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
-remark after `def:regular-fields`, l.4623, from `lem:action`(ii) and `eq:current-covariance`). -/
+remark after `def:regular-fields`, from `lem:action`(ii) and `eq:current-covariance`). -/
 theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set GLN)) {U : SupportField G W}
     (hU : U ∈ regularFields D W hG α) (u : Site S.size → G.carrier) :

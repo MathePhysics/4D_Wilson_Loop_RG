@@ -3,9 +3,9 @@ import CoreLean.WilsonLoop.Proof.Expectation
 /-!
 # The Wilson loop observables are bounded and continuous
 
-A normalised character satisfies `|χ| ≤ 1` ([WL] l.146), so that the observable `W_𝒞` of a loop
-ensemble ([WL] `eq:ensemble-observable`) is bounded by one, and so is its expectation at every
-cutoff and every coupling.
+A normalised character satisfies `|χ| ≤ 1` ([WL], before `eq:representation-constant`), so that the
+observable `W_𝒞` of a loop ensemble ([WL] `eq:ensemble-observable`) is bounded by one, and so is its
+expectation at every cutoff and every coupling.
 
 ## Main results
 
@@ -27,7 +27,8 @@ namespace WilsonLoop
 
 variable {N n : ℕ} {G : GaugeGroup N}
 
-/-- `|χ(g)| ≤ 1` for the normalised character of a unitary representation ([WL] l.146). -/
+/-- `|χ(g)| ≤ 1` for the normalised character of a unitary representation ([WL], before
+`eq:representation-constant`). -/
 theorem Irrep.norm_character_le_one (π : Irrep G) (g : G.carrier) : ‖π.character g‖ ≤ 1 := by
   have hd : (0 : ℝ) < π.dim := Nat.cast_pos.2 π.dim_pos
   have htr : ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).trace‖ ≤ π.dim := by

@@ -89,7 +89,7 @@ theorem card_corners_sub_one_mul_le (C : Loop n) {a m : ℕ} (T : Finset ℕ)
     Finset.card_erase_of_mem hmaxmem] at hcard
 
 /-- The indices `1 ≤ i ≤ P(C)` of the corners of a loop: every corner occurs once
-([WL] l.262). -/
+([WL], before `lem:corners`). -/
 def cornerIndices (C : Loop n) : Finset ℕ :=
   (Finset.Icc 1 C.perimeter).filter C.IsCornerAt
 

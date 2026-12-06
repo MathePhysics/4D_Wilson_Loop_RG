@@ -5,13 +5,13 @@ import CoreLean.BlockHolonomiesII
 # The domain of the average for fields with small plaquettes
 
 This file proves the single-scale form of `lem:average-domain`(i) of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, l.1054, with the remark after `def:average`, l.1053)
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, with the remark after `def:average`)
 for the average `CoreLean.WilsonLoop.blockAverage`: if the plaquettes with corners in the two
 blocks `B(c₋) ∪ B(c₊)` of a bond `c` satisfy `|U(∂p) - 1| ≤ α` with `√N · 4L² α ≤ r_G`, then
 every loop of `c` lies in the ball of radius `r_G`, so that the average at `c` takes the first
 branch of `eq:average`.  The proof is `lem:block-holonomies`(i), (ii)
 (`CoreLean.BlockHolonomies.loop_close`): a loop is reduced to the trivial path by at most `4L²`
-moves across such plaquettes.  References `l.N` are to lines of the Core.
+moves across such plaquettes.
 
 It then reduces the membership of a field in the domain `fineAvgDomainOn W j` of the averages read
 on a union `W` of cells of `T^{(j)}` to bounds on the plaquettes of the averages of the orders
@@ -111,7 +111,7 @@ theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p
     exact AxialReference.bp_ofs hn2 (AxialReference.inP_shift hv)
 
 /-- The constant `α_M = r_G/(8√N L²)` of `lem:average-domain` (Core, the proof of
-`lem:average-domain`, l.1042), for a number `r` in the role of `r_G`: plaquettes at most
+`lem:average-domain`), for a number `r` in the role of `r_G`: plaquettes at most
 `α ≤ α_M` in the blocks of a bond put the loops of the bond in the ball of radius `r_G`
 (`CoreLean.WilsonLoop.sqrt_mul_le_of_le_avgDomainConst` with
 `CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`).  It depends on `N`, `r` and `L` only. -/
@@ -185,7 +185,7 @@ theorem Scales.avgLoopsAt_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)} 
 variable [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
 /-- **The domain read on a support from bounds on the plaquettes of the averages**
-(`lem:average-domain`(i) at every order, l.1054): let `W` be a union of cells of `T^{(j)}`.  If,
+(`lem:average-domain`(i) at every order): let `W` be a union of cells of `T^{(j)}`.  If,
 for every order `i < j`, the plaquettes of `M^i(U)` whose corners are centres in `W` are at most
 `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`: at every bond of `T^{(i+1)}` with
 both ends in `W`, the loops of the average of order `i + 1` lie in the ball.  The bounds on the

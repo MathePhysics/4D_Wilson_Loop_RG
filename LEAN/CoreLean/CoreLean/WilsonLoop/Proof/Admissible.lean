@@ -15,7 +15,7 @@ hypothesis `CoreLean.WilsonLoop.Loop.ChordArcLE` of the theorem.
 * `CoreLean.WilsonLoop.Loop.chordArcLE_refine_half_perimeter`: on every finer lattice the same
   bound holds with the number `P_q(C)` of the bonds of the lattice on which the loop is given.
 * `CoreLean.WilsonLoop.Ensemble.admissible_refine_iff`: an ensemble read on a finer lattice is
-  admissible if and only if the ensemble is ([WL] l.118), from
+  admissible if and only if the ensemble is ([WL], before `rem:chord-arc`), from
   `CoreLean.WilsonLoop.Loop.chordArcLE_refine_iff`.
 * `CoreLean.WilsonLoop.Ensemble.admissible_of_perimeter_le`: an ensemble whose loops have at
   most `B` bonds is admissible for `Λ_* = max(2, B/2)`.
@@ -53,7 +53,8 @@ end Loop
 
 /-- An ensemble whose loops have at most `B` bonds is admissible for `Λ_* = max(2, B/2)`: the
 class of the ensembles to which [WL] Theorem 1.5 applies is not empty for any ensemble, once
-`Λ_*` and with it the blocking factor are chosen large enough ([WL] l.144). -/
+`Λ_*` and with it the blocking factor are chosen large enough ([WL], before
+`eq:representation-constant`). -/
 theorem Ensemble.admissible_of_perimeter_le {N : ℕ} {G : GaugeGroup N} [NeZero n]
     (E : Ensemble n G) {B : ℝ} (hB : ∀ p ∈ E.loops, (p.1.perimeter : ℝ) ≤ B) :
     E.Admissible (max 2 (B / 2)) := fun p hp ↦
@@ -61,7 +62,7 @@ theorem Ensemble.admissible_of_perimeter_le {N : ℕ} {G : GaugeGroup N} [NeZero
 
 /-- **An ensemble is admissible on a finer lattice if and only if it is admissible**: the
 chord–arc constants of its loops do not depend on the lattice on which they are read
-([WL] l.118). -/
+([WL], before `rem:chord-arc`). -/
 theorem Ensemble.admissible_refine_iff {N : ℕ} {G : GaugeGroup N} [NeZero n] (E : Ensemble n G)
     (r : ℕ) (hr : 0 < r) {Λ : ℝ} : (E.refine r hr).Admissible Λ ↔ E.Admissible Λ := by
   constructor

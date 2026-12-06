@@ -12,9 +12,9 @@ histories and proves the bounds of [WL] `lem:tube-couplings`(i) and of
 [WL] `eq:tube-two-six` on the couplings of a history.
 
 A quantity of the scale `j` of a tube depends on `K` and `j` only through `n = K - j`
-([WL] l.633), the number of steps between the scale and the unit scale, and the ends of the
-window are defined as functions of `n`.  A tube in the sense of this file therefore does not
-contain the integer `K`, which enters with the histories.
+([WL], after `def:tube-parameters`), the number of steps between the scale and the unit scale, and
+the ends of the window are defined as functions of `n`.  A tube in the sense of this file therefore
+does not contain the integer `K`, which enters with the histories.
 
 ## Main definitions
 
@@ -66,9 +66,9 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-- The numbers which are fixed before the tubes ([WL] l.522 and `def:tube`): the constant
-`β₀ ∈ (0, √2 - 1]` of the inequalities between the couplings, the bounds `0 < b_* ≤ b^*` on the
-constants of the window, and the bound `γ > 0` on the couplings. -/
+/-- The numbers which are fixed before the tubes ([WL] `def:tube` and the paragraph before it): the
+constant `β₀ ∈ (0, √2 - 1]` of the inequalities between the couplings, the bounds `0 < b_* ≤ b^*` on
+the constants of the window, and the bound `γ > 0` on the couplings. -/
 structure TubeClass where
   /-- The constant `β₀` ([WL] Appendix A: `β₀ = 1/7`). -/
   β₀ : ℝ
@@ -91,7 +91,7 @@ namespace TubeClass
 
 variable (𝔠 : TubeClass)
 
-/-- `β₀ < 1/2` ([WL] l.546). -/
+/-- `β₀ < 1/2` ([WL], after `def:tube`). -/
 theorem β₀_lt_half : 𝔠.β₀ < 1 / 2 := by
   have h : √(2 : ℝ) < 3 / 2 := by
     rw [Real.sqrt_lt' (by norm_num)]
@@ -172,14 +172,14 @@ theorem b'_pos : 0 < T.b' := T.b_pos.trans_le T.b_le
 
 theorem t_pos : 0 < T.t := zpow_pos T.gbar_pos _
 
-/-- `C_W ≤ β₀ t / 4` ([WL] l.546). -/
+/-- `C_W ≤ β₀ t / 4` ([WL], after `def:tube`). -/
 theorem CW_le_mul_t : T.CW ≤ 𝔠.β₀ * T.t / 4 := by
   have h := T.CW_le
   rw [div_le_iff₀ 𝔠.β₀_pos] at h
   unfold t
   linarith
 
-/-- `C_W < t / 8` ([WL] l.546). -/
+/-- `C_W < t / 8` ([WL], after `def:tube`). -/
 theorem CW_lt_t_div : T.CW < T.t / 8 := by
   have h1 := T.CW_le_mul_t
   have h2 := 𝔠.β₀_lt_half
@@ -191,7 +191,8 @@ theorem gamma_le_t_sub : 𝔠.γ ^ (-2 : ℤ) ≤ T.t - T.CW := by
   unfold t
   linarith
 
-/-- `γ⁻² ≤ ℓ`: the lower end of the window lies above `γ⁻²` ([WL] l.593). -/
+/-- `γ⁻² ≤ ℓ`: the lower end of the window lies above `γ⁻²` ([WL], the proof of
+`lem:tube-couplings`(i)). -/
 theorem gamma_le_lower (n : ℕ) : 𝔠.γ ^ (-2 : ℤ) ≤ T.lower n := by
   have h1 := T.gamma_le_t_sub
   have h2 : 0 ≤ T.b * n := mul_nonneg T.b_pos.le n.cast_nonneg
@@ -209,7 +210,7 @@ theorem lower_le_upper (n : ℕ) : T.lower n ≤ T.upper n := by
 theorem upper_pos (n : ℕ) : 0 < T.upper n := (T.lower_pos n).trans_le (T.lower_le_upper n)
 
 /-- The numbers `u` increase with the number of steps below the unit scale, so that the
-reference couplings `ĝ_k` increase with `k` ([WL] l.550). -/
+reference couplings `ĝ_k` increase with `k` ([WL], after `eq:tube-ratio-bound`). -/
 theorem upper_mono {n n' : ℕ} (h : n ≤ n') : T.upper n ≤ T.upper n' := by
   have h1 : (n : ℝ) ≤ n' := by exact_mod_cast h
   have h2 := mul_le_mul_of_nonneg_left h1 T.b'_pos.le
@@ -217,7 +218,7 @@ theorem upper_mono {n n' : ℕ} (h : n ≤ n') : T.upper n ≤ T.upper n' := by
   linarith
 
 /-- `u_m = u_n + b' (n - m)`, in terms of the steps below the unit scale
-([WL] l.611). -/
+([WL], the proof of `lem:tube-couplings`(iii)). -/
 theorem upper_add (n s : ℕ) : T.upper (n + s) = T.upper n + T.b' * s := by
   unfold upper
   push_cast
@@ -370,8 +371,8 @@ structure IsHistory (K k : ℕ) (x : ℕ → ℝ) : Prop where
   sub_le : ∀ m n, m < n → n ≤ k → x m - x n ≤ T.b' * ((n : ℝ) - m) + T.CW
 
 /-- The upper ends `(u₀, …, u_K)` of the window form a history, so that `H_k` is not empty
-([WL] l.1128), and the reference couplings `ĝ_j = u_j^{-1/2}` have the properties of the
-couplings of a history ([WL] `lem:tube-couplings`(iii)). -/
+([WL], the proof of `thm:coupling-flow`), and the reference couplings `ĝ_j = u_j^{-1/2}` have the
+properties of the couplings of a history ([WL] `lem:tube-couplings`(iii)). -/
 theorem isHistory_upper (K : ℕ) : T.IsHistory K K fun j ↦ T.upper (K - j) := by
   have hsub : ∀ m n : ℕ, m < n → n ≤ K →
       T.upper (K - m) - T.upper (K - n) = T.b' * ((n : ℝ) - m) := by
@@ -456,7 +457,8 @@ theorem le_mul_of_lt (h : T.IsHistory K k x) {m n : ℕ} (hmn : m < n) (hn : n �
   have h7 : 𝔠.β₀ * (T.t - T.CW) ≤ 𝔠.β₀ * x m := mul_le_mul_of_nonneg_left h4 𝔠.β₀_pos.le
   linarith
 
-/-- `log γ⁻² ≤ log g_j⁻²` for the couplings of a history ([WL] l.603). -/
+/-- `log γ⁻² ≤ log g_j⁻²` for the couplings of a history ([WL], the proof of `lem:tube-couplings`).
+-/
 theorem log_gamma_le (h : T.IsHistory K k x) {j : ℕ} (hj : j ≤ k) :
     Real.log (𝔠.γ ^ (-2 : ℤ)) ≤ Real.log (x j) :=
   Real.log_le_log 𝔠.gamma_zpow_pos ((T.gamma_le_lower _).trans (h.lower_le j hj))

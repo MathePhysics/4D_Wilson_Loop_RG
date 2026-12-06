@@ -7,7 +7,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 /-!
 # The centre symmetry and loops which wind around the torus
 
-This file proves [WL] Remark `rem:winding` ("Loops Which Wind around the Torus", l.189-195).
+This file proves [WL] Remark `rem:winding` ("Loops Which Wind around the Torus").
 For `z` in the centre of the gauge group and a direction `μ`, let `τ` be the map of the gauge
 fields which multiplies `U(b)` by `z` on the positive bonds `b = (x, x + e_μ)` with `x_μ = 0` and
 leaves the other positive bonds unchanged.  It preserves the measure of the lattice theory, and

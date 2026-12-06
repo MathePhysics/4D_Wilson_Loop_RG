@@ -10,21 +10,21 @@ grids on the lattice of the fine scale, as finite combinatorial objects.
 
 ## The definitions of the Core
 
-* `def:lattices` (l.165-180): `L ≥ 3` is odd, `a_j = L^{j-k}`, the torus has the side
+* `def:lattices`: `L ≥ 3` is odd, `a_j = L^{j-k}`, the torus has the side
   `ℓ_𝕋 = 2 L^{m_𝕋}`, and the lattice of scale `j` is `T^{(j)} = (a_j ℤ / ℓ_𝕋 ℤ)⁴`.  In the units of
   the fine spacing `a_0` the fine lattice is `(ℤ / n ℤ)⁴` with `n = ℓ_𝕋 / a_0 = 2 L^{m_𝕋 + k}`:
   this is `CoreLean.Site n`.
-* `def:grids` (l.488-493): for `j ∈ [k]_0` and a power `M` of `L` with `M a_j ≤ L^{m_𝕋}`, the grid
+* `def:grids`: for `j ∈ [k]_0` and a power `M` of `L` with `M a_j ≤ L^{m_𝕋}`, the grid
   `π^M_j` is the family of the closed cubes `{z | |z - c|_∞ ≤ M a_j / 2}`,
   `c ∈ (M a_j ℤ / ℓ_𝕋 ℤ)⁴`.  In units of `a_0` the side is `s = M L^j`, an odd number, and
   `n = s m` with `m = ℓ_𝕋 / (M a_j)`; the cubes are indexed by `(ℤ / m ℤ)⁴`, the cube of index
   `c` having the centre `s c`.
-* The remark after `def:lattices` (l.182) and after `def:grids` (l.495): since `L` is odd, no
+* The remark after `def:lattices` and after `def:grids`: since `L` is odd, no
   point of a lattice `T^{(i)}` lies on the boundary of a cell of a coarser scale; and every cube
   of `π^{LM}_j` is the union of `L⁴` cubes of `π^M_j`, so every cube of `π^M_j` lies in exactly
   one cube of `π^{LM}_j`.  The grids of a step, `𝗋_j = π^{M R_j}_j`, `𝗌_j = π^{L M₂ R_j}_j`,
-  `𝗆_j = π^{M₂ R_j}_j` (`def:parameters`(i), l.12595), have sides which are powers of `L`, and
-  are nested (the remark after `def:parameters`, l.12601).
+  `𝗆_j = π^{M₂ R_j}_j` (`def:parameters`(i)), have sides which are powers of `L`, and
+  are nested (the remark after `def:parameters`).
 
 ## The model
 
@@ -324,7 +324,7 @@ end Block
 
 /-! ### Grids of cubes -/
 
-/-- A grid of cubes of the torus (Core, `def:grids`, l.488) on the lattice with `n` sites per
+/-- A grid of cubes of the torus (Core, `def:grids`) on the lattice with `n` sites per
 side: cubes of odd side `side`, in units of the spacing of the lattice, `num` of them in each
 direction.  The cube of index `c : (ℤ / num ℤ)⁴` has the centre `side * c` and contains the sites
 within `(side - 1) / 2` of its centre. -/
@@ -598,7 +598,7 @@ theorem div_side_mul_num (h : g.side ∣ G.side) : G.side / g.side * G.num = g.n
 
 /-- The cube of the coarser grid which contains the cube of `g` of a site is the cube of the
 coarser grid of the site: every cube of `g` lies in exactly one cube of `G` (Core, the remark
-after `def:grids`, l.495). -/
+after `def:grids`). -/
 theorem parent_cubeOf (h : g.side ∣ G.side) (x : Site n) :
     parent g G (g.cubeOf x) = G.cubeOf x := by
   funext μ
@@ -637,7 +637,7 @@ theorem sites_eq_unionSites_children (h : g.side ∣ G.side) (Q : G.Idx) :
   rw [← refine_singleton, unionSites_refine h, unionSites_singleton]
 
 /-- A cube of the grid of side `t s` is the union of `t⁴` cubes of the grid of side `s` (Core,
-the remark after `def:grids`, l.495). -/
+the remark after `def:grids`). -/
 theorem card_children (h : g.side ∣ G.side) (Q : G.Idx) :
     (children g G Q).card = (G.side / g.side) ^ 4 := by
   have : children g G Q = Fintype.piFinset fun μ =>
