@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.UnitAverage
-import CoreLean.RelativeAverageParts
+import CoreLean.RetainedUnitAverage
 
 /-!
 # The block average and upstream's `avgM`; the left side of `eq:unit-average` and `Q^{pl}`
@@ -25,13 +25,11 @@ loops of the bond lie strictly inside the ball (`CoreLean.Config.AvgLoopsLtAt`, 
 of `𝒪_c`), and proves the holomorphy of the block average and of `F` there from upstream's
 holomorphy of `avgM`.
 
-## Main definitions
-
-* `CoreLean.RelativeAverage.avgRatioLog`: the function `B ↦ (1/i) Log(M(e^{iB}V)(c) M(V)(c)⁻¹)`
-  whose linear part, divided by `L`, is upstream's `Q^{pl}(V)` (`Qpl_eq_smul_fderiv`).
-
 ## Main statements
 
+* `CoreLean.RelativeAverage.Qpl_eq_smul_fderiv`: upstream's `Q^{pl}(V)` is the linear part at `0`
+  of upstream's `CoreLean.RetainedUnit.unitLog V · y μ h`, the function
+  `B ↦ (1/i) Log(M(e^{iB}V)(c) M(V)(c)⁻¹)`, divided by `2h + 1`.
 * `CoreLean.Config.AvgLoopsLtAt.loopsGood`: the strict condition of radius `r ≤ 1` is upstream's
   `RelativeAverage.LoopsGood`.
 * `CoreLean.Config.blockAverage_eventuallyEq_avgM`: `M = avgM` near a configuration at which the
@@ -42,9 +40,9 @@ holomorphy of `avgM`.
 * `CoreLean.Config.differentiableAt_gauge_apply`,
   `CoreLean.AverageHolo.differentiableAt_moveC_apply`: gauge transforms and `e^{iB}U` of
   holomorphic families are holomorphic.
-* `CoreLean.WilsonLoop.unitAvgLog_apply_eq_avgRatioLog`,
-  `CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_avgRatioLog`: `F(B)(c)` is upstream's
-  `avgRatioLog` where the loops of `V` and of `e^{iB}V` lie in `𝒪_c`.
+* `CoreLean.WilsonLoop.unitAvgLog_apply_eq_unitLog`,
+  `CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_unitLog`: `F(B)(c)` is upstream's
+  `unitLog` where the loops of `V` and of `e^{iB}V` lie in `𝒪_c`.
 * `CoreLean.WilsonLoop.unitQ_apply_eq_Qpl`, `unitQc_apply_eq_Qpl`: **`Q̃ = Q^{pl}(V)`**
   (`def:unit-average`(i)) at a bond whose loops lie strictly inside the ball of radius `r_G`.
 * `CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp`: `F(B)(c)` is holomorphic,
@@ -63,7 +61,7 @@ holomorphy of `avgM`.
   points on each side of the centre; upstream's `avgM V y μ h` at a fine site `y` with `h` points
   and the bond length `2h + 1`.  For odd `L`, `h = L / 2` and `2h + 1 = L`; the paths are the same
   (`AverageHolo.avgG`, `RelativeAverage.avgM_eq_avgG`).
-* `Q^{pl}` is the derivative at `0` of `avgRatioLog` divided by `2h + 1`, by definition
+* `Q^{pl}` is the derivative at `0` of `unitLog` divided by `2h + 1`, by definition
   (`Qpl_eq_smul_fderiv`); the Core's `Q̃` is the derivative at `0` of `F` divided by `L`
   (`unitQ`).  They agree because the two functions agree near `0`.
 
@@ -161,31 +159,18 @@ theorem AverageHolo.differentiableAt_moveC_apply {n : ℕ} [NeZero n] {E : Type*
 
 namespace RelativeAverage
 
-variable {n : ℕ} [NeZero n]
+variable {n : ℕ}
 
-/-- **The left side of `eq:unit-average` with upstream's average**: the function
-`B ↦ (1/i) Log(M(e^{iB}V)(c) M(V)(c)⁻¹)` at the bond `c` of length `2h + 1` from `y` in the
-direction `μ`, with the average `avgM`; its linear part at `0`, divided by `2h + 1`, is
-`Q^{pl}(V)` (`Qpl_eq_smul_fderiv`, Core `def:relative-average`, `prop:relative-average`(iii)).
-It is not the logarithm `relLog` of the relative average, which carries the site factors.
-It is meant to move to `RelativeAverageParts.lean`, with `Qpl` defined through it, when that file
-is next touched. -/
-def avgRatioLog (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (B : Fin 4 → Site n → Mat) :
-    Mat :=
-  (1 / Complex.I : ℂ) • LogM ((avgM (moveC V B) y μ h * (avgM V y μ h)⁻¹ : GLN) : Mat)
-
-omit [NeZero n] in
-/-- `Q^{pl}(V)` is the linear part at `0` of `avgRatioLog`, divided by `2h + 1`. -/
+/-- **`Q^{pl}(V)` is the linear part at `0` of upstream's `unitLog`, divided by `2h + 1`**
+(Core `def:relative-average`, `prop:relative-average`(iii)): `unitLog V B y μ h` is the left side
+`(1/i) Log(M(e^{iB}V)(c) M(V)(c)⁻¹)` of `eq:unit-average` at the bond `c` of length `2h + 1` from
+`y` in the direction `μ`, with the average `avgM`.  It is not the logarithm `relLog` of the
+relative average, which carries the site factors.  Upstream's `RetainedUnit.LQt_eq` is the same
+identity multiplied by `2h + 1`. -/
 theorem Qpl_eq_smul_fderiv (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) :
-    Qpl V y μ h = ((2 * h + 1 : ℕ) : ℂ)⁻¹ • fderiv ℂ (avgRatioLog V y μ h) 0 :=
+    Qpl V y μ h =
+      ((2 * h + 1 : ℕ) : ℂ)⁻¹ • fderiv ℂ (fun B ↦ RetainedUnit.unitLog V B y μ h) 0 :=
   rfl
-
-omit [NeZero n] in
-/-- `avgRatioLog` vanishes at `B = 0`. -/
-@[simp]
-theorem avgRatioLog_zero (V : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) :
-    avgRatioLog V y μ h 0 = 0 := by
-  simp [avgRatioLog, AverageHolo.moveC_zero, LogM_one]
 
 end RelativeAverage
 
@@ -196,31 +181,31 @@ namespace WilsonLoop
 variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)} {μ : Fin 4}
   {y : Site m}
 
-/-- **`F` is upstream's `avgRatioLog` on `𝒪_c`** (Core, `def:unit-average`(i)): where the loops
+/-- **`F` is upstream's `unitLog` on `𝒪_c`** (Core, `def:unit-average`(i)): where the loops
 of the bond `c` of `V` and of `e^{iB}V` lie in the ball of radius `r_G`, the left side of
 `eq:unit-average` at `c` is the function of upstream's `Q^{pl}(V)` at the image `L y` of the
 first end of `c`, for odd `L`. -/
-theorem unitAvgLog_apply_eq_avgRatioLog (hL : Odd L) {B : Form1 N (L * m)}
+theorem unitAvgLog_apply_eq_unitLog (hL : Odd L) {B : Form1 N (L * m)}
     (hV : V.AvgLoopsAt r L μ y) (hVB : (moveC V B).AvgLoopsAt r L μ y) :
-    unitAvgLog r L V B μ y = RelativeAverage.avgRatioLog V (scaleSite L y) μ (L / 2) B := by
-  rw [unitAvgLog, RelativeAverage.avgRatioLog, Config.blockAverage_eq_avgM hL hV,
+    unitAvgLog r L V B μ y = RetainedUnit.unitLog V B (scaleSite L y) μ (L / 2) := by
+  rw [unitAvgLog, RetainedUnit.unitLog, Config.blockAverage_eq_avgM hL hV,
     Config.blockAverage_eq_avgM hL hVB]
 
 /-- Near a form `B₀` for which the loops of `e^{iB₀}V` lie strictly inside the ball, `F(·)(c)`
-is upstream's `avgRatioLog`, if the loops of `V` lie in the ball. -/
-theorem unitAvgLog_apply_eventuallyEq_avgRatioLog (hL : Odd L) {B₀ : Form1 N (L * m)}
+is upstream's `unitLog`, if the loops of `V` lie in the ball. -/
+theorem unitAvgLog_apply_eventuallyEq_unitLog (hL : Odd L) {B₀ : Form1 N (L * m)}
     (hV : V.AvgLoopsAt r L μ y) (hVB : (moveC V B₀).AvgLoopsLtAt r L μ y) :
     (fun B ↦ unitAvgLog r L V B μ y) =ᶠ[𝓝 B₀]
-      RelativeAverage.avgRatioLog V (scaleSite L y) μ (L / 2) :=
+      fun B ↦ RetainedUnit.unitLog V B (scaleSite L y) μ (L / 2) :=
   (Config.eventually_avgLoopsLtAt (fun σ w ↦ (RelativeAverage.moveC_hV V B₀ σ w).continuousAt)
-    hVB).mono fun _ hB ↦ unitAvgLog_apply_eq_avgRatioLog hL hV hB.avgLoopsAt
+    hVB).mono fun _ hB ↦ unitAvgLog_apply_eq_unitLog hL hV hB.avgLoopsAt
 
 /-- **`Q̃ = Q^{pl}(V)`** (Core, `def:unit-average`(i)): at a bond `c` whose loops lie strictly
 inside the ball of radius `r_G`, `(Q̃ B)(c)` is upstream's `Q^{pl}(V) B` at the image `L y` of
 the first end of `c`, for odd `L` and every form `B`. -/
 theorem unitQ_apply_eq_Qpl (hL : Odd L) (hV : V.AvgLoopsLtAt r L μ y) (B : Form1 N (L * m)) :
     unitQ r L V B μ y = RelativeAverage.Qpl V (scaleSite L y) μ (L / 2) B := by
-  have he := unitAvgLog_apply_eventuallyEq_avgRatioLog (B₀ := 0) hL hV.avgLoopsAt
+  have he := unitAvgLog_apply_eventuallyEq_unitLog (B₀ := 0) hL hV.avgLoopsAt
     (by rwa [AverageHolo.moveC_zero])
   rw [unitQ_apply, he.fderiv_eq, RelativeAverage.Qpl_eq_smul_fderiv,
     Nat.two_mul_div_two_add_one_of_odd hL, smul_apply]

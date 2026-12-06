@@ -492,6 +492,12 @@ info: 'CoreLean.GaugeGroup.lieInput_of_compactSpace' depends on axioms: [propext
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.lieInput_of_compactSpace
 
+/--
+info: 'CoreLean.GaugeGroup.compactSpace_iff_isClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.compactSpace_iff_isClosed
+
 /-! ### `GaugeGroup.Representation` -/
 
 /--

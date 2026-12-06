@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
@@ -12,7 +13,8 @@ import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 The guards of the average on the unit lattice at one bond of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): the block average as
-upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), the analyticity of the
+upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), upstream's subspace
+`lieSub` as `GaugeGroup.lieSubmodule` (`Core/UnitAverageBondBridge.lean`), the analyticity of the
 block average and of `F` (`Core/BlockAverageAnalytic.lean`), the loops of a bond of a field near a
 gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the numbers, the norm `‖·‖_c`
 and the hypothesis of the lemma (`Core/UnitAverageNearTrivial.lean`), the value `q_c = L⁻⁴` at the
@@ -92,6 +94,14 @@ info: 'CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply
 
+/-! ### `Core.UnitAverageBondBridge` -/
+
+/--
+info: 'CoreLean.RetainedUnit.lieSub_eq_lieSubmodule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.lieSub_eq_lieSubmodule
+
 /-! ### `Core.UnitAverageBridge` -/
 
 /--
@@ -125,36 +135,10 @@ info: 'CoreLean.AverageHolo.differentiableAt_moveC_apply' depends on axioms: [pr
 #print axioms CoreLean.AverageHolo.differentiableAt_moveC_apply
 
 /--
-info: 'CoreLean.RelativeAverage.avgRatioLog' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.avgRatioLog
-
-/--
 info: 'CoreLean.RelativeAverage.Qpl_eq_smul_fderiv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.Qpl_eq_smul_fderiv
-
-/--
-info: 'CoreLean.RelativeAverage.avgRatioLog_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.avgRatioLog_zero
-
-/--
-info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eq_avgRatioLog' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eq_avgRatioLog
-
-/--
-info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_avgRatioLog' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_avgRatioLog
 
 /--
 info: 'CoreLean.WilsonLoop.unitQ_apply_eq_Qpl' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -173,6 +157,18 @@ info: 'CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_comp
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eq_unitLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eq_unitLog
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_unitLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eventuallyEq_unitLog
 
 /-! ### `Core.UnitAverageCovariance` -/
 
@@ -797,12 +793,6 @@ info: 'CoreLean.RelativeAverage.TsumL_single_ofs_single' depends on axioms: [pro
 #print axioms CoreLean.RelativeAverage.TsumL_single_ofs_single
 
 /--
-info: 'CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC
-
-/--
 info: 'CoreLean.RelativeAverage.Qpl_oneC_single_ofs_single' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -819,3 +809,9 @@ info: 'CoreLean.RelativeAverage.oneC_eq_one' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.oneC_eq_one
+
+/--
+info: 'CoreLean.RelativeAverage.hasFDerivAt_unitLog_oneC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.hasFDerivAt_unitLog_oneC

@@ -1,5 +1,6 @@
 import CoreLean.ChartLocal
 import CoreLean.RegularAverages
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
 /-!
@@ -17,6 +18,8 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
 
 ## Main results
 
+* `CoreLean.GaugeGroup.compactSpace_iff_isClosed`: a gauge group is compact if and only if its
+  set of matrices is closed.
 * `CoreLean.GaugeGroup.exists_isLogRadius`: such a number exists for a compact group.
 * `CoreLean.GaugeGroup.lieInput_of_compactSpace`: the set `𝔤` of a compact group is a Lie
   algebra (`CoreLean.GaugeGroup.LieInput`).
@@ -60,6 +63,21 @@ theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.m
     simp [mats]
   rw [this]
   exact (isCompact_range (by fun_prop)).isClosed
+
+/-- **A gauge group is compact if and only if its set of matrices is closed.**  The matrices are
+unitary, so they lie in the compact group `U(N)`, and `Units.val` is an open embedding.  The
+direction `⇐` is upstream's `CoreLean.RetainedUnit.compactSpace_carrier`. -/
+theorem compactSpace_iff_isClosed (G : GaugeGroup N) :
+    CompactSpace G.carrier ↔ IsClosed G.mats := by
+  refine ⟨fun _ ↦ G.isClosed_mats, fun hGc ↦ ?_⟩
+  have hc : IsCompact G.mats := Matrix.isCompact_unitaryGroup.of_isClosed_subset hGc <| by
+    rintro _ ⟨U, hU, rfl⟩
+    exact G.unitary U hU
+  have himg : Units.val '' (G.carrier : Set GLN) = G.mats := by
+    ext M
+    simp [mats]
+  refine isCompact_iff_compactSpace.1 ?_
+  rwa [Units.isOpenEmbedding_val.isInducing.isCompact_iff, himg]
 
 /-- The first sentence of the Core's `lem:lie-algebra` (`CoreLean.GaugeGroup.LieInput`) holds for
 a compact group, whose set of matrices is closed. -/

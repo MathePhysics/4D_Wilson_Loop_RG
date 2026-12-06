@@ -25,7 +25,7 @@ line term is `L⁻⁴ · L · Z`; so `L q_c Z = L⁻³ Z`.
 * `CoreLean.RelativeAverage.TsumL_single_ofs_single`: the line sums of the block carry the bond
   from `y + h e_μ` to `y + (h + 1) e_μ` exactly `L = 2h + 1` times: `TsumL(δ Z) = L⁻³ Z`.
 * `CoreLean.RelativeAverage.oneC_eq_one`: upstream's trivial configuration is `1`.
-* `CoreLean.RelativeAverage.hasFDerivAt_avgRatioLog_oneC`: the linear part of
+* `CoreLean.RelativeAverage.hasFDerivAt_unitLog_oneC`: the linear part of
   `(1/i) Log(M(e^{iB})(c) M(1)(c)⁻¹)` at `B = 0`.
 * `CoreLean.RelativeAverage.Qpl_oneC_single_ofs_single`: `L Q^{pl}(1) δ_{b_0} Z = L⁻³ Z`.
 * `CoreLean.WilsonLoop.unitQc_one`: **`q_c = L⁻⁴`** at the trivial field.
@@ -185,8 +185,8 @@ theorem oneC_eq_one : (oneC : Config N n) = 1 :=
 `siteL(c_-) - siteL(c_+) + TsumL`: the average at the trivial configuration is `1`
 (`avgM_oneC`), and the logarithm at `1` has the derivative `1` (upstream's
 `hasFDerivAt_avgM_one`, `LogM_comp_one`). -/
-theorem hasFDerivAt_avgRatioLog_oneC (y : Site n) (μ : Fin 4) (h : ℕ) :
-    HasFDerivAt (avgRatioLog (oneC (N := N)) y μ h)
+theorem hasFDerivAt_unitLog_oneC (y : Site n) (μ : Fin 4) (h : ℕ) :
+    HasFDerivAt (fun B ↦ RetainedUnit.unitLog (oneC (N := N)) B y μ h)
       (siteL y h - siteL (cPlus y μ h) h + TsumL y μ h) 0 := by
   have hM := hasFDerivAt_avgM_one (N := N) y μ h
   have h1 : ((avgM (moveC (oneC (N := N)) 0) y μ h : GLN) : Mat) = 1 := by
@@ -194,7 +194,7 @@ theorem hasFDerivAt_avgRatioLog_oneC (y : Site n) (μ : Fin 4) (h : ℕ) :
   have hlog := (LogM_comp_one hM h1).const_smul (1 / Complex.I : ℂ)
   rw [smul_smul, show (1 / Complex.I * Complex.I : ℂ) = 1 by field_simp, one_smul] at hlog
   refine hlog.congr_of_eventuallyEq (Filter.Eventually.of_forall fun B ↦ ?_)
-  simp [avgRatioLog, avgM_oneC]
+  simp [RetainedUnit.unitLog, avgM_oneC]
 
 /-- **`L Q^{pl}(1) δ_{b_0} Z = L⁻³ Z`** (Core, the remark before `lem:unit-average-bond`): at the
 trivial configuration, on a lattice with at least `4h + 2` sites per side, the form carried by the
@@ -229,7 +229,7 @@ theorem Qpl_oneC_single_ofs_single (hn : 4 * h + 2 ≤ n) (y : Site n) (μ : Fin
     refine siteL_ofs_eq_zero y _ (S := {z | Bp y h μ z}) (fun v hv ↦ bp_ofs hn (inP_shift hv))
       (hb ?_)
     exact fun ⟨h', _⟩ ↦ disj hm h'
-  rw [Qpl_eq_smul_fderiv, (hasFDerivAt_avgRatioLog_oneC y μ h).fderiv, smul_apply, smul_smul,
+  rw [Qpl_eq_smul_fderiv, (hasFDerivAt_unitLog_oneC y μ h).fderiv, smul_apply, smul_smul,
     mul_inv_cancel₀ hL, one_smul, add_apply, sub_apply,
     h₁, h₂, sub_zero, zero_add, TsumL_single_ofs_single hn]
 
