@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!
 # Axiom guards: CoreUnitForm
@@ -17,8 +18,10 @@ sequence (`Core/SequenceMeanTransports.lean`) and their identification with upst
 (`Core/SFCovBridge.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
-`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); and `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
-(`Core/UnitCovariance.lean`).  The guards are grouped by the module which declares the result; each
+`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
+(`Core/UnitCovariance.lean`); and `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
+guards record `sorryAx` (directly or through (i), for the positive definiteness)
+(`Core/UnitLattice.lean`).  The guards are grouped by the module which declares the result; each
 fails the build if the list of axioms of the declaration changes.
 -/
 
@@ -341,3 +344,35 @@ info: 'CoreLean.Config.hasBlockMeanTransports_gauge_iff' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.hasBlockMeanTransports_gauge_iff
+
+/-! ### `Core.UnitLattice` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_decay' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_decay
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance
