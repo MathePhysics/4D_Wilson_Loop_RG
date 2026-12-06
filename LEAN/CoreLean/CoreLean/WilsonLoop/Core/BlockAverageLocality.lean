@@ -3,7 +3,6 @@ import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.StraightExtension
-import CoreLean.RelativeAverageLocal
 
 /-!
 # The domain of the block average and its locality
@@ -426,25 +425,25 @@ theorem length_lpathZ_le (hL : Odd L) (c : Site (L * n)) (μ : Fin 4) (x : Pts (
 
 /-- **Locality of the loops of a bond**, as an equality: two configurations which agree on the
 positive bonds with both ends in the two blocks `B(c₋) ∪ B(c₊)` of the bond `c` have the same
-holonomies along the loops `ℓ_c(x, Γ, Γ')` of `c`, for an odd `L`. -/
-theorem hol_lpathZ_congr (hL : Odd L) (hn : 2 ≤ n) {μ : Fin 4} {y : Site n}
-    {U U' : Config N (L * n)}
+holonomies along the loops `ℓ_c(x, Γ, Γ')` of `c`, for an odd `L`.  Upstream's
+`CoreLean.hol_lpath_congr_on_box` is the same statement on its box of the two blocks. -/
+theorem _root_.CoreLean.Config.hol_lpathZ_congr (hL : Odd L) (hn : 2 ≤ n) {μ : Fin 4}
+    {y : Site n} {U U' : Config N (L * n)}
     (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → U σ w = U' σ w)
     (x : Pts (L / 2)) (Γ Γ' : Ords (offP (L / 2) x)) :
     U.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') =
       U'.hol (lpathZ (scaleSite L y) μ (L : ℤ) (offP (L / 2)) (ordG (L / 2)) x Γ Γ') :=
-  StraightExtension.hol_congr_of _ fun _ ht ↦
-    RelativeAverage.val_eq_of_pos h _ (blockPair_of_mem_lpathZ hL hn ht).1
-      (blockPair_of_mem_lpathZ hL hn ht).2
+  StraightExtension.hol_congr_of _ fun _ ht ↦ Config.val_eq_of_forall_pos
+    (blockPair_of_mem_lpathZ hL hn ht).1 (blockPair_of_mem_lpathZ hL hn ht).2 h
 
 /-- **The loops of a bond lie in the ball for both or neither** of two configurations which agree
 on the positive bonds with both ends in the two blocks `B(c₋) ∪ B(c₊)` of the bond, for an odd
-`L` (`hol_lpathZ_congr`). -/
+`L` (`Config.hol_lpathZ_congr`). -/
 theorem _root_.CoreLean.Config.avgLoopsLtAt_congr {r : ℝ} (hL : Odd L) (hn : 2 ≤ n) {μ : Fin 4}
     {y : Site n} {U U' : Config N (L * n)}
     (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → U σ w = U' σ w) :
     U.AvgLoopsLtAt r L μ y ↔ U'.AvgLoopsLtAt r L μ y := by
-  simp only [Config.AvgLoopsLtAt, hol_lpathZ_congr hL hn h]
+  simp only [Config.AvgLoopsLtAt, Config.hol_lpathZ_congr hL hn h]
 
 variable {X : Type*} [TopologicalSpace X] {f : X → GField G (L * n)} {s : Set X}
 

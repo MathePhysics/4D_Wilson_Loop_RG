@@ -28,7 +28,8 @@ of the terms of a density, which act as the identity on the block field near the
 
 * `GField.restrict_glue`, `GField.glue_restrict`: restriction and gluing are inverse.
 * `GField.glue_eq_splitEquiv_symm`: gluing is the inverse of the splitting.
-* `GField.measurable_glue`, `GField.measurable_restrict`, `GField.continuous_glue`.
+* `GField.measurable_glue`, `GField.measurable_restrict`, `GField.continuous_glue`,
+  `GField.continuous_restrict`.
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
@@ -113,12 +114,24 @@ theorem measurable_glue :
     ((measurable_pi_apply b.1.1).comp measurable_snd)
 
 variable (B) in
-/-- The gluing is continuous in the field on `B`. -/
-theorem continuous_glue (w : GField G m) : Continuous fun v : B → G.carrier ↦ glue B v w :=
+/-- The restriction to `B` is continuous. -/
+theorem continuous_restrict : Continuous (restrict B : GField G m → B → G.carrier) :=
+  continuous_pi fun b ↦ (continuous_apply b.1.2).comp (continuous_apply b.1.1)
+
+variable (B) in
+/-- The gluing is continuous in the pair of fields. -/
+theorem continuous_glue : Continuous fun p : (B → G.carrier) × GField G m ↦ glue B p.1 p.2 :=
   continuous_pi fun μ ↦ continuous_pi fun x ↦ by
     by_cases h : (μ, x) ∈ B
-    · simpa only [glue_of_mem h] using continuous_apply _
-    · simpa only [glue_of_notMem h] using continuous_const
+    · simp only [glue_of_mem h]
+      fun_prop
+    · simp only [glue_of_notMem h]
+      fun_prop
+
+variable (B) in
+/-- The gluing is continuous in the field on `B`. -/
+theorem continuous_glue_left (w : GField G m) : Continuous fun v : B → G.carrier ↦ glue B v w :=
+  (continuous_glue B).comp (continuous_id.prodMk continuous_const)
 
 variable (G) in
 /-- **The splitting of the Haar measure** along a set `B` of bonds: under `splitEquiv B`, the

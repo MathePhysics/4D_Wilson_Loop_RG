@@ -390,15 +390,24 @@ theorem logChart_eq_proj (W : G.carrier) :
   rfl
 
 open scoped Matrix.Norms.L2Operator in
-/-- **`logChart` is `(1/i) log` near `1`** (Core, `lem:logarithm`(ii)): on the ball `‖W - 1‖ ≤ r_G`
-of `G`, `logChart W = (1/i) log W`, with the logarithm series (`IsLogRadius.logM_eq`), the
-projection onto `𝔤` changing nothing there (`IsLogRadius.smul_logM_mem_lie`). -/
+/-- **`logChart` through the logarithm series near `1`** (Core, `lem:logarithm`(ii)): on the ball
+`‖W - 1‖ ≤ r_G` of `G`, `logChart W` is the projection onto `𝔤` of `(1/i) log W`, with the logarithm
+series (`IsLogRadius.logM_eq`); the projection changes nothing there, since `(1/i) log W ∈ 𝔤`
+(`val_logChart_eq_smul_logM`). -/
 theorem logChart_eq_proj_smul_logM {r : ℝ} (hr : G.IsLogRadius r) {W : G.carrier}
     (hW : ‖((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤ r) :
     logChart hG W =
       proj hG ((1 / Complex.I : ℂ) • LogM ((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) := by
   rw [logChart_eq_proj, hr.logM_eq hW, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero,
     one_smul]
+
+open scoped Matrix.Norms.L2Operator in
+/-- **`logChart` is `(1/i) log` near `1`** (Core, `lem:logarithm`(ii)): on the ball `‖W - 1‖ ≤ r_G`
+of `G`, `logChart W = (1/i) log W` in `M_N(ℂ)`, with the logarithm series. -/
+theorem val_logChart_eq_smul_logM {r : ℝ} (hr : G.IsLogRadius r) {W : G.carrier}
+    (hW : ‖((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤ r) :
+    val (logChart hG W) = (1 / Complex.I : ℂ) • LogM ((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) := by
+  rw [logChart_eq_proj_smul_logM hr hW, proj_eq_mk (hr.smul_logM_mem_lie W.2 hW), val_mk]
 
 variable (hG) in
 /-- **The real linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`**: `proj ∘ T ∘ val`.

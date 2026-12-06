@@ -96,13 +96,15 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
 `thm:fluctuation-coordinates`(iii), "the central bond of one coarse bond", "the determinant of the
 linearising transformation" and "(iii)"): on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, the Jacobian
 `∏_{b ∈ 𝖻'^*} σ(B̃(b)) / |det ∂_κ M(Ψ(W, B̃))|` of the change of variables by the adapted chart
-(`chartJacobian`, `isAdaptedChart_fluctCoord`) is `𝒥(W, B̃)` (`fluctJacobian`).  The Core's proof:
-`∂_κ M(Ψ)` is block diagonal over `c ∈ 𝖼'`, with the blocks `(q + P) D(-B'(b₀(c)), 0)` in the
-exponential charts centred at `V^ref_W` and recentred at `Ψ(W, B̃)`, where
-`σ(B'(b₀))|det D(-B'(b₀), 0)| = σ₀` and `det(q + P) = det q / det(I - q⁻¹K)`
-(`eq:central-jacobian`, `eq:central-change`); `h ∂D̃/∂B (C B̃)` is block diagonal with the blocks
-`q⁻¹K_c`; and `B'_W(B̃) = B̃` on `𝖻'^*`.  Upstream proves the same identity on the multiscale
-lattices (`CoreLean.RetainedUnit.CoordFamily.Jac_identity`, `det_Ac_relation`). -/
+(`chartJacobian`, `isAdaptedChart_fluctCoord`) is `𝒥(W, B̃)` (`fluctJacobian`).  Of the central
+bonds, the average at `c` reads only `b₀(c)`, so that `∂_κ M(Ψ)` is block diagonal over `c ∈ 𝖼'`,
+with the blocks `(q + P) D(-B'(b₀(c)), 0)`, where `σ(B'(b₀))|det D(-B'(b₀), 0)| = σ₀` and
+`det(q + P) = det q / det(I - q⁻¹K)` (`eq:central-jacobian`, `eq:central-change`);
+`h ∂D̃/∂B (C B̃)` is block diagonal with the blocks `q⁻¹K_c`; and `B'_W(B̃) = B̃` on `𝖻'^*`.  The
+recentring of the charts at `Ψ(W, B̃)` and the factor `D(-B'(b₀), 0)` are ours and upstream's: the
+Core's `eq:central-change` uses the charts centred at `V^ref(b₀(c))` (ledger #294).  Upstream
+proves a sorry-free analogue on the multiscale lattices
+(`CoreLean.RetainedUnit.CoordFamily.Jac_identity`, `det_Ac_relation`). -/
 theorem chartJacobian_eq_fluctJacobian [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
@@ -135,9 +137,8 @@ theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
           ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
   have : NeZero m := ⟨by omega⟩
   have hΨ := isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈'
-  rw [show (fun Vj ↦ f (coarseAverage hr S (GField.glue S.fine Vj F)) * Φ Vj) =
-      fun Vj ↦ f (glueAverage hr S F Vj) * Φ Vj from rfl,
-    hΨ.integral_eq hf hfb hΦ hΦb fun V hV' ↦ hΦ0 V fun W hW B hB he ↦ hV' ⟨(W, B), ⟨hW, hB⟩, he⟩]
+  change ∫ Vj, f (glueAverage hr S F Vj) * Φ Vj ∂(Measure.pi fun _ ↦ haar G) = _
+  rw [hΨ.integral_eq hf hfb hΦ hΦb fun V hV' ↦ hΦ0 V fun W hW B hB he ↦ hV' ⟨(W, B), ⟨hW, hB⟩, he⟩]
   refine setIntegral_congr_fun hV.measurableSet fun W hW ↦ congrArg (f W * ·) ?_
   exact setIntegral_congr_fun hΨ.measurableSet_fiber fun B hB ↦
     congrArg (_ * ·) (chartJacobian_eq_fluctJacobian hL hm hV ha₈' hW hB)

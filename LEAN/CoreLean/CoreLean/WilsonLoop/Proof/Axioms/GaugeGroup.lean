@@ -429,6 +429,12 @@ info: 'CoreLean.GaugeGroup.LieSpace.logChart_eq_proj_smul_logM' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.logChart_eq_proj_smul_logM
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_logChart_eq_smul_logM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_logChart_eq_smul_logM
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

@@ -221,12 +221,6 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.eq_unitLinearising_add_unitH_unit
 /-! ### `Core.FluctuationChart` -/
 
 /--
-info: 'CoreLean.WilsonLoop.toConfig_glue_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.toConfig_glue_expChartAt
-
-/--
 info: 'CoreLean.WilsonLoop.proj_comp_averageChartDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -243,12 +237,6 @@ info: 'CoreLean.WilsonLoop.continuousAt_glueAverage' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.continuousAt_glueAverage
-
-/--
-info: 'CoreLean.WilsonLoop.hasFDerivAt_glueAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.hasFDerivAt_glueAverage
 
 /--
 info: 'CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -272,16 +260,16 @@ info: 'CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero' depends on 
 #print axioms CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero
 
 /--
-info: 'CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius
-
-/--
 info: 'CoreLean.WilsonLoop.isAdaptedChart_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isAdaptedChart_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_glueAverage_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_glueAverage_chart
 
 /-! ### `Core.FluctuationCoordinates` -/
 
@@ -434,6 +422,18 @@ info: 'CoreLean.WilsonLoop.IsReferenceFamily.norm_lieForm_linearisedField_le' de
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsReferenceFamily.norm_lieForm_linearisedField_le
+
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_glue_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_glue_expChartAt
+
+/--
+info: 'CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius
 
 /-! ### `Core.FluctuationJacobian` -/
 

@@ -26,10 +26,11 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.continuousAt_glueAverage`, `hasFDerivAt_glueAverage`,
+* `CoreLean.WilsonLoop.continuousAt_glueAverage`, `hasFDerivAt_glueAverage_chart`,
   `continuousAt_averageChartDeriv`: where the loops of the bonds of `𝖼'` lie strictly inside the
   ball of radius `r_G`, `M` is continuous, `averageChartDeriv` is its derivative in exponential
-  charts and depends continuously on the field (`lem:average-domain`(ii), `def:unit-average`(i)).
+  charts and depends continuously on the field (`def:average`, `eq:average`,
+  `def:unit-average`(i); cf. `lem:average-domain`(ii), more general: no bound on the plaquettes).
 * `CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord`: the loops of the bonds of `𝖼'` of
   `Ψ(W, B̃)` lie strictly inside the ball.
 * `CoreLean.WilsonLoop.isAdaptedChart_fluctCoord`: `Ψ` is a chart adapted to `M`.
@@ -51,8 +52,8 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
 
 ## References
 
-* Core, `thm:fluctuation-coordinates`(iii) and its proof, `def:unit-average`(i),
-  `lem:average-domain`(ii), `eq:central-jacobian`.
+* Core, `thm:fluctuation-coordinates`(iii) and its proof, `def:average`, `eq:average`,
+  `def:unit-average`(i), `lem:average-domain`(ii), `eq:central-jacobian`.
 -/
 
 open Function MeasureTheory Filter Topology Set
@@ -96,7 +97,7 @@ proof of `thm:fluctuation-coordinates`(iii)): at a gauge field `z` on `𝖻'`, t
 `X ↦ (proj (L Q̃ X)(c))_{c ∈ 𝖼'}` of the functions on `𝖻'` with values in `𝔤` (extended by zero),
 `Q̃` being formed at `z` completed by the fixed field (`compressForms`).  Where the loops of the
 bonds of `𝖼'` lie strictly inside the ball of radius `r_G`, it is the derivative at `0` of
-`X ↦ log_{M(z)} M(e^{iX} z)` (`hasFDerivAt_glueAverage`). -/
+`X ↦ log_{M(z)} M(e^{iX} z)` (`hasFDerivAt_glueAverage_chart`). -/
 def averageChartDeriv (z : S.fine → G.carrier) :
     (S.fine → LieSpace hG) →L[ℝ] (S.coarse → LieSpace hG) :=
   LinearMap.toContinuousLinearMap (compressForms hG S.fine S.coarse
@@ -110,21 +111,6 @@ theorem averageChartDeriv_apply (z : S.fine → G.carrier) (X : S.fine → LieSp
   rfl
 
 variable {hG S F}
-
-omit [CompactSpace G.carrier] [NeZero (L * m)] in
-/-- **The exponential chart of the fields on `𝖻'`, completed by the fixed field**: `e^{iX} z`
-completed by `F` is the configuration `e^{iX}` times `z` completed by `F`, with `X` extended by
-zero. -/
-theorem toConfig_glue_expChartAt (z : S.fine → G.carrier) (X : S.fine → LieSpace hG) :
-    (GField.glue S.fine (LieSpace.expChartAt z X) F).toConfig =
-      AverageHolo.moveC (GField.glue S.fine z F).toConfig (lieForm hG S.fine X) := by
-  funext σ w
-  by_cases hb : (σ, w) ∈ S.fine
-  · simp only [GField.toConfig, GField.glue_of_mem hb, AverageHolo.moveC,
-      lieForm_apply_of_mem X hb, LieSpace.expChartAt_apply, Subgroup.coe_mul,
-      LieSpace.coe_expChart]
-  · simp only [GField.toConfig, GField.glue_of_notMem hb, AverageHolo.moveC,
-      lieForm_apply_of_notMem X hb, smul_zero, expU_zero, one_mul]
 
 variable {z : S.fine → G.carrier}
 
@@ -142,9 +128,11 @@ theorem proj_comp_averageChartDeriv (hL : 0 < L) (z : S.fine → G.carrier) (c :
     mul_inv_cancel₀ (Nat.cast_ne_zero.2 hL.ne' : (L : ℂ) ≠ 0)]
 
 omit [CompactSpace G.carrier] in
-/-- **`L Q̃` depends continuously on the field** (Core, `lem:average-domain`(ii),
-`lem:unit-average-bond`(i)): where the loops of the bonds of `𝖼'` of `z` completed by the fixed
-field lie strictly inside the ball of radius `r ≤ 1`, `averageChartDeriv` is continuous at `z`.
+/-- **`L Q̃` depends continuously on the field** (Core, `def:average`, `eq:average`,
+`def:unit-average`(i); cf. `lem:average-domain`(ii)): where the loops of the bonds of `𝖼'` of `z`
+completed by the fixed field lie strictly inside the ball of radius `r ≤ 1`, `averageChartDeriv` is
+continuous at `z`.  This is more general than the Core's statement, which assumes small plaquettes
+(`lem:average-domain`): only the loops of the bonds of `𝖼'` are asked to lie in the ball.
 Along the configurations `e^{ip} V_z`, `p ↦ D_B F(0)(c)` is analytic
 (`analyticAt_fderiv_unitAvgLog_apply_comp`), and near `z` the field `V_{z'}` is `e^{ip(z')} V_z`
 with `p(z') = (1/i) log(V_{z'} V_z⁻¹)` continuous (upstream's `CoreLean.RetainedUnit.logRel`,
@@ -154,7 +142,7 @@ theorem continuousAt_averageChartDeriv (hL : Odd L) (hr₁ : r ≤ 1) {z : S.fin
     (hz : ∀ c ∈ S.coarse, (GField.glue S.fine z F).toConfig.AvgLoopsLtAt r L c.1 c.2) :
     ContinuousAt (averageChartDeriv hG r S F) z := by
   have hV : Continuous fun z' : S.fine → G.carrier ↦ (GField.glue S.fine z' F).toConfig :=
-    GField.continuous_toConfig.comp (GField.continuous_glue S.fine F)
+    GField.continuous_toConfig.comp (GField.continuous_glue_left S.fine F)
   set π :=
     ContinuousLinearMap.piEquivL ℝ (S.fine → LieSpace hG) fun _ : S.coarse ↦ LieSpace hG
   have hD : averageChartDeriv hG r S F =
@@ -183,8 +171,10 @@ theorem continuousAt_averageChartDeriv (hL : Odd L) (hr₁ : r ≤ 1) {z : S.fin
   simp only [Function.comp_apply, RetainedUnit.moveC_logRel hz']
 
 /-- **The averages are continuous where the loops lie strictly inside the ball** (Core,
-`lem:average-domain`(ii)): if the loops of the bonds of `𝖼'` of `z` completed by the fixed field
-lie strictly inside the ball of radius `r_G`, `M` is continuous at `z`. -/
+`def:average`, `eq:average`; cf. `lem:average-domain`(ii)): if the loops of the bonds of `𝖼'` of `z`
+completed by the fixed field lie strictly inside the ball of radius `r_G`, `M` is continuous at `z`,
+the average taking the first branch of `eq:average` near `z`.  This is more general than the Core's
+`lem:average-domain`(ii), which assumes small plaquettes. -/
 theorem continuousAt_glueAverage (hL : Odd L) (hm : 2 ≤ m)
     (hz : ∀ c ∈ S.coarse, (GField.glue S.fine z F).toConfig.AvgLoopsLtAt r L c.1 c.2) :
     ContinuousAt (glueAverage hr S F) z := by
@@ -192,12 +182,13 @@ theorem continuousAt_glueAverage (hL : Odd L) (hm : 2 ≤ m)
   have hU : ∀ σ w, Continuous fun V : S.fine → G.carrier ↦
       (((GField.glue S.fine V F).toConfig σ w : GLN) : Mat) := fun σ w ↦
     Units.continuous_val.comp (continuous_subtype_val.comp
-      ((continuous_apply w).comp ((continuous_apply σ).comp (GField.continuous_glue S.fine F))))
+      ((continuous_apply w).comp
+        ((continuous_apply σ).comp (GField.continuous_glue_left S.fine F))))
   have hev := Config.eventually_avgLoopsLtAt (fun σ w ↦ (hU σ w).continuousAt) (hz c.1 c.2)
   refine ContinuousOn.continuousAt ?_ hev
   exact continuousOn_blockAverage_apply hr hL hm c.1.1 c.1.2
     (fun σ w _ _ ↦ ((continuous_apply w).comp ((continuous_apply σ).comp
-      (GField.continuous_glue S.fine F))).continuousOn)
+      (GField.continuous_glue_left S.fine F))).continuousOn)
     fun _ h ↦ h.avgLoopsAt
 
 /-- **The derivative of the averages in exponential charts** (Core, `def:unit-average`(i), the
@@ -205,7 +196,7 @@ proof of `thm:fluctuation-coordinates`(iii)): if the loops of the bonds of `𝖼
 the fixed field lie strictly inside the ball of radius `r_G`, the derivative at `0` of
 `X ↦ log_{M(z)} M(e^{iX} z)` is `averageChartDeriv z`.  Near `0` the chart expression is the
 projection onto `𝔤` of `F(X)` (`eq:unit-average`), whose derivative at `0` is `L Q̃`. -/
-theorem hasFDerivAt_glueAverage (hL : Odd L) (hm : 2 ≤ m)
+theorem hasFDerivAt_glueAverage_chart (hL : Odd L) (hm : 2 ≤ m)
     (hz : ∀ c ∈ S.coarse, (GField.glue S.fine z F).toConfig.AvgLoopsLtAt r L c.1 c.2) :
     HasFDerivAt (fun X ↦ LieSpace.logChartAt hG (glueAverage hr S F z)
       (glueAverage hr S F (LieSpace.expChartAt z X))) (averageChartDeriv hG r S F z) 0 := by
@@ -249,7 +240,7 @@ theorem hasFDerivAt_glueAverage (hL : Odd L) (hm : 2 ≤ m)
   filter_upwards [hev] with X hX
   rw [LieSpace.logChartAt_apply, LieSpace.logChart_eq_proj_smul_logM hr hX]
   simp only [unitAvgLog, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, glueAverage_apply,
-    coe_blockAverage_apply, toConfig_glue_expChartAt, V]
+    coe_blockAverage_apply, GField.toConfig_glue_expChartAt, V]
 
 end Averages
 
@@ -286,8 +277,8 @@ theorem avgLoopsLtAt_glue_fluctCoord (hL : Odd L) (hm : 2 ≤ m)
 /-- **`Ψ` is continuous** (Core, the proof of `thm:fluctuation-coordinates`(iii)):
 `(W, B̃) ↦ Ψ(W, B̃)` is continuous on `𝒲 × {‖B̃‖_∞ ≤ a_8}`.  `W ↦ V^ref_W` is continuous on `𝒲`
 by hypothesis, and so are `h_W` and `C_W`, through `q_c`, and `D̃_W`, the fixed point of a
-contraction which depends continuously on `W`.  Upstream proves it on the multiscale lattices
-(`CoreLean.RetainedUnit.CoordFamily.continuousOn_PsiG`). -/
+contraction which depends continuously on `W`.  Upstream proves a sorry-free analogue on the
+multiscale lattices (`CoreLean.RetainedUnit.CoordFamily.continuousOn_PsiG`). -/
 theorem continuousOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
@@ -298,10 +289,13 @@ theorem continuousOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
 /-- **`∂_κ M` is invertible on the image of `Ψ`** (Core, the proof of
 `thm:fluctuation-coordinates`(iii), `eq:central-jacobian`): at `z = Ψ(W, B̃)`, the block on the
 central bonds of the derivative of the averages in exponential charts has a nonzero determinant.
-It is the product over `c ∈ 𝖼'` of the determinants of the maps `A_c` of `𝔤` (the average at `c`
-reads the central bond of `c` only), and `A_c = (q + P) D(-B'(b₀(c)), 0)` with
-`det(q + P) = det q / det(I - q⁻¹K) > 0` (`eq:central-jacobian`).  Upstream proves it on the
-multiscale lattices (`CoreLean.RetainedUnit.CoordFamily.det_Dz`, `det_Ac_relation`). -/
+Of the central bonds, the average at `c` reads only `b₀(c)`, so that the block is diagonal and its
+determinant the product over `c ∈ 𝖼'` of the determinants of maps `A_c` of `𝔤`; and
+`A_c = (q + P) D(-B'(b₀(c)), 0)` with `det(q + P) = det q / det(I - q⁻¹K) > 0`
+(`eq:central-jacobian`).  The recentring of the charts at `Ψ(W, B̃)` and the factor
+`D(-B'(b₀(c)), 0)` are ours and upstream's: the Core uses the charts centred at `V^ref(b₀(c))`
+(ledger #294).  Upstream proves a sorry-free analogue on the multiscale lattices
+(`CoreLean.RetainedUnit.CoordFamily.det_Dz`, `det_Ac_relation`). -/
 theorem det_kappaBlock_averageChartDeriv_ne_zero [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
@@ -310,19 +304,6 @@ theorem det_kappaBlock_averageChartDeriv_ne_zero [NeZero m] (hL : Odd L) (hm : 3
     (kappaBlock (S.bondEquiv hL)
       (averageChartDeriv hG r S F (fluctCoord hG r L S (Vref W) B))).det ≠ 0 := by
   sorry
-
-/-- **`a_8 < log 2`**: under the first condition of `eq:coordinates-constant`, the functions `B̃`
-with `‖B̃‖_∞ ≤ a_8` have values in the ball `‖X‖ < log 2` of `lem:haar-density`, since
-`a_8 ≤ a_7/2 ≤ r_0/4 ≤ 1/4`. -/
-theorem lt_log_two_of_mul_le_unitFixedRadius (hr : 0 < r) (hL : 0 < L)
-    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) : a₈ < Real.log 2 := by
-  have h7 := unitFixedRadius_le_unitRadius_div_two hr hL
-  have h1 := unitRadius_le_one (r := r) hL
-  have hC := unitConst_pos hr hL
-  have hlog := Real.log_two_gt_d9
-  rcases lt_or_ge a₈ 0 with ha | ha
-  · linarith
-  · nlinarith [mul_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) hC.le) ha]
 
 /-- **The coordinates of the fluctuation are a chart adapted to the averages** (Core, the proof of
 `thm:fluctuation-coordinates`(iii)): on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, `Ψ(W, B̃)` has the averages `W`
@@ -340,7 +321,8 @@ theorem isAdaptedChart_fluctCoord [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
     (isClosed_le ((lieForm hG S.starBonds).continuous_of_finiteDimensional.norm)
       continuous_const).measurableSet
   fiber_subset B hB s _ := (norm_val_le_norm_lieForm B s).trans_lt
-    ((Set.mem_ofPred_eq ▸ hB).trans_lt (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈'))
+    ((hB : ‖lieForm hG S.starBonds B‖ ≤ a₈).trans_lt
+      (lt_log_two_of_mul_le_unitFixedRadius hr.pos hL.pos ha₈'))
   continuousOn := continuousOn_fluctCoord hL hm hV ha₈'
   apply_chart_eq W hW B hB := coarseAverage_glue_fluctCoord hL hm hV ha₈' hW hB
   apply_inl W _ B _ s := by
@@ -349,7 +331,7 @@ theorem isAdaptedChart_fluctCoord [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
     rfl
   continuousAt W hW B hB := continuousAt_glueAverage hr hL (by omega)
     fun _ hc ↦ avgLoopsLtAt_glue_fluctCoord hL (by omega) hV ha₈' hW hB hc
-  hasFDerivAt W hW B hB := hasFDerivAt_glueAverage hr hL (by omega)
+  hasFDerivAt W hW B hB := hasFDerivAt_glueAverage_chart hr hL (by omega)
     fun _ hc ↦ avgLoopsLtAt_glue_fluctCoord hL (by omega) hV ha₈' hW hB hc
   measurable_det := measurable_det_of_continuousOn hG (S.bondEquiv hL) <| by
     rintro _ ⟨⟨W, B⟩, ⟨hW, hB⟩, rfl⟩

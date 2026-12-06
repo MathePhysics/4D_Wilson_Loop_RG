@@ -103,6 +103,29 @@ open GaugeGroup
 
 namespace WilsonLoop
 
+/-! ### The exponential chart of the fields on a set of bonds, completed by a field -/
+
+section GlueChart
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ}
+
+/-- **The exponential chart of the fields on a set `B` of bonds, completed by a field**: `e^{iX} z`
+completed by `F` off `B` is the configuration `e^{iX}` times `z` completed by `F`, with `X`
+extended by zero (`lieForm`). -/
+theorem GField.toConfig_glue_expChartAt (B : Finset (Fin 4 × Site n)) (z : B → G.carrier)
+    (X : B → LieSpace hG) (F : GField G n) :
+    (GField.glue B (LieSpace.expChartAt z X) F).toConfig =
+      AverageHolo.moveC (GField.glue B z F).toConfig (lieForm hG B X) := by
+  funext σ w
+  by_cases hb : (σ, w) ∈ B
+  · simp only [GField.toConfig, GField.glue_of_mem hb, AverageHolo.moveC,
+      lieForm_apply_of_mem X hb, LieSpace.expChartAt_apply, Subgroup.coe_mul,
+      LieSpace.coe_expChart]
+  · simp only [GField.toConfig, GField.glue_of_notMem hb, AverageHolo.moveC,
+      lieForm_apply_of_notMem X hb, smul_zero, expU_zero, one_mul]
+
+end GlueChart
+
 /-! ### The coordinates `Ψ(W, B̃)` (`eq:fluctuation-coordinates`) -/
 
 section Coordinates
@@ -341,13 +364,15 @@ theorem IsCoordinateSetting.toConfig_glue_apply_eq_moveC {V : GField G (L * m)}
     (hw : blockPair L c.1 c.2 w) (hw' : blockPair L c.1 c.2 (w + unit _ σ)) :
     (GField.glue S.fine v F).toConfig σ w =
       AverageHolo.moveC V.toConfig (lieForm hG S.fine X) σ w := by
+  rw [show v = LieSpace.expChartAt (GField.restrict S.fine V) X from funext hv,
+    GField.toConfig_glue_expChartAt]
+  simp only [AverageHolo.moveC]
+  congr 1
   by_cases hb : (σ, w) ∈ S.fine
-  · simp only [GField.toConfig, GField.glue_of_mem hb, hv, AverageHolo.moveC,
-      lieForm_apply_of_mem X hb, Subgroup.coe_mul, LieSpace.coe_expChart]
+  · simp only [GField.toConfig, GField.glue_of_mem hb, GField.restrict_apply]
   · have hf := hS.eq_fixed (σ, w) ⟨hb, c, hc, hw, hw'⟩
     simp only [GField.toConfig] at hf
-    simp only [GField.toConfig, GField.glue_of_notMem hb, AverageHolo.moveC,
-      lieForm_apply_of_notMem X hb, smul_zero, expU_zero, one_mul, hf]
+    simp only [GField.toConfig, GField.glue_of_notMem hb, hf]
 
 /-- **The averages of `e^{iX} V^ref` on `𝖼'`, completed by the fixed field** (Core, the proof of
 `thm:fluctuation-coordinates`, "the fixed field"): for a gauge field `v = e^{iX} V^ref` on `𝖻'`,
@@ -382,6 +407,19 @@ theorem IsReferenceFamily.norm_lieForm_linearisedField_le (hL : Odd L) (hm : 2 �
   have hS := IsRealCoordinateSetting.of_gField (hV.isCoordinateSetting W hW)
   hS.norm_lieForm_linearisedField_le hr hL hm
     (hS.norm_unitProj_le_unitFixedRadius_div_two hr hL hm ha₈' hB)
+
+/-- **`a_8 < log 2`**: under the first condition of `eq:coordinates-constant`, the functions `B̃`
+with `‖B̃‖_∞ ≤ a_8` have values in the ball `‖X‖ < log 2` of `lem:haar-density`, since
+`a_8 ≤ a_7/2 ≤ r_0/4 ≤ 1/4`. -/
+theorem lt_log_two_of_mul_le_unitFixedRadius (hr₀ : 0 < r) (hL : 0 < L)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) : a₈ < Real.log 2 := by
+  have h7 := unitFixedRadius_le_unitRadius_div_two hr₀ hL
+  have h1 := unitRadius_le_one (r := r) hL
+  have hC := unitConst_pos hr₀ hL
+  have hlog := Real.log_two_gt_d9
+  rcases lt_or_ge a₈ 0 with ha | ha
+  · linarith
+  · nlinarith [mul_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg (α := ℝ) L) 3) hC.le) ha]
 
 /-- **`thm:fluctuation-coordinates`(i)**: the averages of `Ψ(W, B̃)` on `𝖼'`, taken with the fixed
 field on `𝖿'`, are `W`, for `W ∈ 𝒲` and `‖B̃‖_∞ ≤ a_8`. -/

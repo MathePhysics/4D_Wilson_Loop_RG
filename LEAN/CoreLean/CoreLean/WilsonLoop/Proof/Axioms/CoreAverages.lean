@@ -297,16 +297,16 @@ info: 'CoreLean.WilsonLoop.blockPair_scaleSite' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.blockPair_scaleSite
 
 /--
-info: 'CoreLean.WilsonLoop.hol_lpathZ_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.hol_lpathZ_congr
-
-/--
 info: 'CoreLean.Config.avgLoopsLtAt_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.avgLoopsLtAt_congr
+
+/--
+info: 'CoreLean.Config.hol_lpathZ_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.hol_lpathZ_congr
 
 /-! ### `Core.BlockAverageNearOne` -/
 
