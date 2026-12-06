@@ -36,8 +36,8 @@ These are Mathlib candidates (for `Mathlib/MeasureTheory/Measure/Haar/Unique.lea
 same short names in the namespace `PeterWeyl` (`PeterWeyl.isMulRightInvariant_of_compactSpace`,
 `PeterWeyl.isInvInvariant_of_compactSpace`), proved through the modular character, for another
 Mathlib version; that library is not a dependency of `CoreLean`.  The proofs here use only the
-uniqueness of Haar measure on compact groups.  Upstream's module `CoreLean.HaarCompact`, which had a copy
-of PeterWeyl's two instances, now only imports this file.
+uniqueness of Haar measure on compact groups.  Upstream's module `CoreLean.HaarCompact`, which had
+a copy of PeterWeyl's two instances, now only imports this file.
 -/
 
 open Set
