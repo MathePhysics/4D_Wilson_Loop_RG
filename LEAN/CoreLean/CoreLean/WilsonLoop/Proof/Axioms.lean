@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStep
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverage
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitAverageReal
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitFixedPoint
 import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
@@ -76,6 +77,8 @@ The guards are split by layer, each file grouping them by the module which decla
   lattice (`def:step-setting`, `def:unit-average`);
 * `Proof/Axioms/CoreUnitAverage.lean`: the average on the unit lattice at one bond
   (`lem:unit-average-bond`);
+* `Proof/Axioms/CoreUnitAverageReal.lean`: the closed real subspaces which the average on the unit
+  lattice preserves, its reality and its statements on `𝔤^c` (`lem:unit-average-bond`(iv));
 * `Proof/Axioms/CoreUnitFixedPoint.lean`: the fixed point `D̃` of the average on the unit lattice
   (`lem:unit-average-bond`(iii), (iv));
 * `Proof/Axioms/CoreFluctuation.lean`: the fluctuation field of a step: the setting of the
