@@ -29,6 +29,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGaussian
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolymers
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitForm
+import CoreLean.WilsonLoop.Proof.Axioms.Cluster
 
 /-!
 # Axioms used by the proof files
@@ -91,6 +92,8 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));
+* `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
+  of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).
 
 This module is the root of the proof folder: building it builds every file of the folder which

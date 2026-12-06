@@ -1,0 +1,326 @@
+import CoreLean.WilsonLoop.Cluster.HardCoreGas
+import CoreLean.WilsonLoop.Cluster.Ursell
+
+/-!
+# Axiom guards: hard-core gases and their cluster expansion
+
+The general theory of `Cluster/`: hard-core gases with countably many polymers, their partition
+functions and the condition of Kotecký and Preiss ([WL] `sec:reference-gas`,
+`eq:reference-partition`), clusters and their Ursell weights, relabelling (the generic content of
+`lem:locality`), the cluster expansion and the rooted bounds (`lem:root-bound`), and the
+densities of gases of weighted clusters (`sec:coefficients`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
+-/
+
+/-! ### `Cluster.HardCoreGas` -/
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.comap_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.comap_incompatible
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.comap_activity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.comap_activity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.withActivity_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.withActivity_incompatible
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.withActivity_activity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.withActivity_activity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.familyWeight_of_compat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.familyWeight_of_compat
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.familyWeight_of_not_compat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.familyWeight_of_not_compat
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.norm_familyWeight_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.norm_familyWeight_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_familyWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_familyWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_powerset_familyWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_powerset_familyWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_eq_xi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_eq_xi
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.tendsto_xi_partitionFunction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.tendsto_xi_partitionFunction
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.familyWeight_comap_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.familyWeight_comap_subtype
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_comap_subtype' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_comap_subtype
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.KP.sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.KP.sum_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.KP.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.KP.nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.KP.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.KP.mono
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.KP.comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.KP.comap
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.KP.clusterKP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.KP.clusterKP
+
+/-! ### `Cluster.Ursell` -/
+
+/--
+info: 'CoreLean.TreeGraph.ursS_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.ursS_comp
+
+/--
+info: 'CoreLean.TreeGraph.incG_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.incG_comp
+
+/--
+info: 'CoreLean.TreeGraph.ursS_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.ursS_congr
+
+/--
+info: 'CoreLean.TreeGraph.incG_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.incG_congr
+
+/--
+info: 'CoreLean.TreeGraph.ursS_of_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.ursS_of_subsingleton
+
+/--
+info: 'CoreLean.TreeGraph.conn_incG_of_ursS_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.TreeGraph.conn_incG_of_ursS_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.mem_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.mem_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.mem_of_mem_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.mem_of_mem_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.exists_eq_of_mem_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.exists_eq_of_mem_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.exists_mem_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.exists_mem_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.prod_map_eq_prod_of_mem_labellings' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.prod_map_eq_prod_of_mem_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_eq_sum
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_eq_sum
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_singleton
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_singleton
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_withActivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_withActivity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_withActivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_withActivity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_withActivity_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_withActivity_mul
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.IsCluster.ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.IsCluster.ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.isCluster_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.isCluster_singleton
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.isCluster_iff_conn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.isCluster_iff_conn
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_eq_zero_of_not_isCluster' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_eq_zero_of_not_isCluster
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_eq_zero_of_not_isCluster' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_eq_zero_of_not_isCluster
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ursell_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ursell_map
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_map
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.isCluster_map_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.isCluster_map_iff
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_comap
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.clusterWeight_map_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.clusterWeight_map_equiv

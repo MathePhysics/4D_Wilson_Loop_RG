@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
@@ -12,6 +13,14 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
 -/
+
+/-! ### `ForMathlib.Topology.Algebra.InfiniteSum.Order` -/
+
+/--
+info: 'Summable.sum_le_tsum_subtype' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Summable.sum_le_tsum_subtype
 
 /-! ### `ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible` -/
 

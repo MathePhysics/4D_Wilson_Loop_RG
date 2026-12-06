@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 
 /-!
 # Axiom guards: general lemmas, algebra, data and linear algebra
@@ -412,3 +413,11 @@ info: 'QuadraticForm.apply_eq_dotProduct_toMatrix'' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms QuadraticForm.apply_eq_dotProduct_toMatrix'
+
+/-! ### `ForMathlib.Logic.Relation` -/
+
+/--
+info: 'Relation.ReflTransGen.exists_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Relation.ReflTransGen.exists_boundary
