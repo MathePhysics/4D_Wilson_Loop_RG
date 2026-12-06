@@ -1,14 +1,108 @@
+import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 /-!
-# Axiom guards: the density of the Haar measure (`GaugeGroup/HaarDensity.lean`)
+# Axiom guards: the Haar measure in coordinates (`GaugeGroup/HaarDensity.lean`, `AdaptedChart.lean`)
 
 `#guard_msgs` checks of `#print axioms` for the density `σ` of the Haar measure of the gauge group
-in exponential coordinates (`lem:haar-density`, `eq:haar-density`) and the bridge from
-`GaugeGroup.LieSpace` to upstream's copy `RetainedUnit.lieSub` of `𝔤`.  The guards are grouped by
-the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+in exponential coordinates (`lem:haar-density`, `eq:haar-density`), the bridge from
+`GaugeGroup.LieSpace` to upstream's copy `RetainedUnit.lieSub` of `𝔤`, and the Haar measure in
+coordinates adapted to a map (the proof of `thm:fluctuation-coordinates`(iii)).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
 -/
+
+/-! ### `GaugeGroup.AdaptedChart` -/
+
+/--
+info: 'CoreLean.WilsonLoop.continuousAt_adaptedMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousAt_adaptedMap
+
+/--
+info: 'CoreLean.WilsonLoop.chartJacobian_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.chartJacobian_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.measurable_det_of_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.measurable_det_of_continuousOn
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.injOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.injOn
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.measurableSet_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.measurableSet_image
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.norm_val_lt_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.norm_val_lt_pi
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.adaptedMap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.adaptedMap_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.piSumSplit_symm_mem_image_adaptedMap_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.piSumSplit_symm_mem_image_adaptedMap_iff
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.injOn_adaptedMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.injOn_adaptedMap
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.measurable_abs_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.measurable_abs_det
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.lintegral_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.lintegral_eq
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.aemeasurable_chartJacobian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.aemeasurable_chartJacobian
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.map_withDensity_chartJacobian' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.map_withDensity_chartJacobian
+
+/--
+info: 'CoreLean.WilsonLoop.IsAdaptedChart.integral_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsAdaptedChart.integral_eq
 
 /-! ### `GaugeGroup.HaarDensity` -/
 
