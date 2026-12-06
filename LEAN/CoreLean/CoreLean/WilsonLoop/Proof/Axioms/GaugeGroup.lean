@@ -232,6 +232,30 @@ info: 'CoreLean.GaugeGroup.LieSpace.compress_eq_restrict' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.compress_eq_restrict
 
+/--
+info: 'CoreLean.traceMulForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceMulForm_apply
+
+/--
+info: 'CoreLean.traceMulForm_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceMulForm_comm
+
+/--
+info: 'CoreLean.isSymm_traceMulForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.isSymm_traceMulForm
+
+/--
+info: 'CoreLean.traceForm_eq_re_traceMulForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.traceForm_eq_re_traceMulForm
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

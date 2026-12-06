@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreBoundary
 import CoreLean.WilsonLoop.Proof.Axioms.CoreFluctuation
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGaussian
 import CoreLean.WilsonLoop.Proof.Axioms.CorePolymers
+import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitForm
 
 /-!
 # Axioms used by the proof files

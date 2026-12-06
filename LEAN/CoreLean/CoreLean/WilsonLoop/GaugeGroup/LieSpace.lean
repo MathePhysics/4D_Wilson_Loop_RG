@@ -92,6 +92,27 @@ theorem traceForm_comm (X Y : Mat) : traceForm N X Y = traceForm N Y X := by
     Complex.conj_im, inv_re, inv_im, natCast_re, natCast_im]
   ring
 
+/-- **The trace form** `(X, Y) ↦ tr XY` of `M_N(ℂ)`, with the normalised trace `tr = N⁻¹ Tr` of
+`def:group`(ii), a complex bilinear form; the pairing `Σ tr B̃ B̃'` of the forms of the unit lattice
+(`eq:unit-gauge-fixing`) and, at `X^*`, the scalar product `traceForm`
+(`traceForm_eq_re_traceMulForm`). -/
+def traceMulForm : LinearMap.BilinForm ℂ Mat :=
+  (LinearMap.mul ℂ Mat).compr₂ ((N : ℂ)⁻¹ • Matrix.traceLinearMap (Fin N) ℂ ℂ)
+
+@[simp]
+theorem traceMulForm_apply (X Y : Mat) : traceMulForm X Y = ntr (X * Y) := by
+  simp [traceMulForm, ntr]
+
+theorem traceMulForm_comm (X Y : Mat) : traceMulForm X Y = traceMulForm Y X := by
+  simp only [traceMulForm_apply, ntr, Matrix.trace_mul_comm X]
+
+theorem isSymm_traceMulForm : (traceMulForm (N := N)).IsSymm :=
+  ⟨fun X Y ↦ traceMulForm_comm X Y⟩
+
+/-- The scalar product of `def:group`(ii) is the real part of the trace form at `X^*`. -/
+theorem traceForm_eq_re_traceMulForm (X Y : Mat) : traceForm N X Y = (traceMulForm Xᴴ Y).re := by
+  rw [traceForm_apply, traceMulForm_apply]
+
 /-- `⟨X, X⟩ = |X|²`, the square of the Hilbert–Schmidt norm. -/
 theorem traceForm_self (X : Mat) : traceForm N X X = hs2 X := rfl
 
