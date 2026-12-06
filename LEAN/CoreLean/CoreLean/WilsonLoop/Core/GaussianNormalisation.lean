@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.RealUnitAverage
+import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
@@ -172,23 +172,6 @@ variable (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
 include hV
 
 omit [NeZero N] in
-/-- **In a real setting, `C B̃` has values in `𝔤`** (Core, `lem:unit-average-bond`(iv)): `B̃` and
-`h L Q̃ B̃` have values in `𝔤`, `(L q_c)⁻¹` preserving `𝔤`. -/
-theorem unitProj_lieForm_apply_mem (x : d.sets.starBonds → LieSpace hG) (σ : Fin 4)
-    (w : Site (L * m)) : d.proj (lieForm hG d.sets.starBonds x) σ w ∈ G.lie := by
-  have e : d.proj (lieForm hG d.sets.starBonds x) = lieForm hG d.sets.starBonds x -
-      unitH d.r L d.config d.sets.coarse
-        ((L : ℂ) • unitQ d.r L d.config (lieForm hG d.sets.starBonds x)) := rfl
-  rw [e, Pi.sub_apply, Pi.sub_apply, unitH_apply, Finset.sum_apply, Finset.sum_apply]
-  refine (lieSubmodule hG).sub_mem (lieForm_apply_mem _ _ _) (hG.sum_mem _ fun c hc ↦ ?_)
-  rw [Form1.single_apply]
-  split_ifs
-  · refine hV.mapsTo_inverse_unitQc hG hc ?_
-    rw [Pi.smul_apply, Pi.smul_apply, Nat.cast_smul_eq_nsmul]
-    exact (lieSubmodule hG).nsmul_mem (hV.mem_lie c hc _ (lieForm_apply_mem _)) L
-  · exact G.zero_mem_lie
-
-omit [NeZero N] in
 /-- **In a real setting the constraint is `L Q̃` itself**: the projection onto `𝔤` in
 `unitConstraint` does not change its values. -/
 theorem val_unitConstraint_apply (B : d.sets.fine → LieSpace hG) (c : d.sets.coarse) :
@@ -206,7 +189,8 @@ theorem lieForm_unitProjLie (x : d.sets.starBonds → LieSpace hG) :
   funext σ w
   by_cases h : (σ, w) ∈ d.sets.fine
   · rw [lieForm_apply_of_mem _ h]
-    exact val_compressForms_apply_of_mem (unitProj_lieForm_apply_mem hV x σ w)
+    exact val_compressForms_apply_of_mem
+      (hV.unitProj_apply_mem_lie hG (lieForm_apply_mem _) σ w)
   · rw [lieForm_apply_of_notMem _ h, UnitFormData.proj, ContinuousLinearMap.coe_coe,
       unitProj_apply_of_forall_ne
       (fun c hc e ↦ h (e ▸ d.sets.unitCentralBond_mem c hc)),

@@ -47,12 +47,6 @@ info: 'CoreLean.WilsonLoop.unitH_apply_of_mem_bondsIn' depends on axioms: [prope
 #print axioms CoreLean.WilsonLoop.unitH_apply_of_mem_bondsIn
 
 /--
-info: 'CoreLean.WilsonLoop.unitH_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitH_congr
-
-/--
 info: 'CoreLean.WilsonLoop.unitC_sub_unitH_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -176,6 +170,50 @@ info: 'CoreLean.WilsonLoop.CoordinateSets.bondSplit_symm_apply_bondEquiv' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CoordinateSets.bondSplit_symm_apply_bondEquiv
 
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.isUnit_unitQc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.isUnit_unitQc
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitProj_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitProj_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_sub_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_sub_le_div_six' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_sub_le_div_six
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitLinearising_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.eq_unitLinearising_add_unitH_unitC' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.eq_unitLinearising_add_unitH_unitC
+
 /-! ### `Core.FluctuationCoordinates` -/
 
 /--
@@ -270,6 +308,18 @@ info: 'CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
 
 /-! ### `Core.StepWeights` -/
 

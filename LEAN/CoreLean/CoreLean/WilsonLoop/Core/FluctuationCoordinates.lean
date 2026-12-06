@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.CoordinateSetting
+import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.Lattice.Glue
 
@@ -39,6 +39,8 @@ and states the theorem.
 * `thm:fluctuation-coordinates`, sorried: (i) `coarseAverage_glue_fluctCoord`, (ii)
   `injOn_fluctCoord`, `exists_fluctCoord_eq`, (iii) `integral_eq_integral_fluctCoord`
   (`eq:fluctuation-jacobian`).
+* `IsRealUnitAverage.bijective_unitQcLie`, `IsRealUnitAverage.centralFactor_pos`: in a real
+  setting the real linear maps `L q_c` of `𝔤` are bijective and `Π_c |det(L q_c)|⁻¹ > 0`.
 
 ## Implementation notes
 
@@ -71,7 +73,7 @@ and states the theorem.
   `eq:fluctuation-jacobian`, `eq:jacobian`.
 -/
 
-open MeasureTheory Filter Topology
+open Function MeasureTheory Filter Topology
 
 open scoped Matrix.Norms.L2Operator
 
@@ -273,6 +275,36 @@ def fluctJacobian [CompactSpace G.carrier] (V : Config N (L * m))
     (∏ b, haarDensity hG (linearisedField hG r L S V B b)) * linearisingDet hG r L S V B
 
 end Coordinates
+
+/-! ### The real linear maps `L q_c` of a real invertible average -/
+
+section RealUnitAverage
+
+variable {G : GaugeGroup N} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
+  {cs : Finset (Fin 4 × Site m)} (hV : IsRealUnitAverage G r L V cs)
+include hV
+
+/-- In a real invertible average, the real linear map `L q_c` of `𝔤` (`unitQcLie`) is bijective. -/
+theorem IsRealUnitAverage.bijective_unitQcLie (hG : G.LieInput) {c : Fin 4 × Site m}
+    (hc : c ∈ cs) : Bijective (unitQcLie hG r L V c) := by
+  have hinj : Injective (unitQcLie hG r L V c) := fun X Y hXY ↦ by
+    have h := congrArg LieSpace.val hXY
+    simp only [unitQcLie, LieSpace.val_compress_of_mapsTo (T := ((L : ℂ) • unitQc r L V c :
+      Mat →L[ℂ] Mat).toLinearMap.restrictScalars ℝ) fun _ hZ ↦ hV.mapsTo_unitQc hG hc hZ] at h
+    have h₁ : ((L : ℂ) • unitQc r L V c) (LieSpace.val X) =
+        ((L : ℂ) • unitQc r L V c) (LieSpace.val Y) := h
+    refine LieSpace.val_injective ?_
+    rw [← ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc) (LieSpace.val X), h₁,
+      ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc)]
+  exact ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
+
+/-- **The factor `∏_c |det(L q_c)|⁻¹` is positive** in a real setting, the maps `L q_c` of `𝔤`
+being invertible. -/
+theorem IsRealUnitAverage.centralFactor_pos (hG : G.LieInput) : 0 < centralFactor hG r L V cs :=
+  Finset.prod_pos fun _ hc ↦ inv_pos.2 <| abs_pos.2
+    (LinearEquiv.isUnit_det' (LinearEquiv.ofBijective _ (hV.bijective_unitQcLie hG hc))).ne_zero
+
+end RealUnitAverage
 
 /-! ### `thm:fluctuation-coordinates` -/
 

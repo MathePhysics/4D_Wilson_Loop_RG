@@ -44,7 +44,13 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   `IsCoordinateSetting.unitD_apply_eq_of_unitC` (uniqueness).
 * `prop:unit-linearising`(iii): `IsCoordinateSetting.unitQ_unitLinearising_add_unitC` (the
   identity `L Q̃ B' + C̃(B') = L Q̃ B`), `IsCoordinateSetting.injOn_unitLinearising`,
-  `IsCoordinateSetting.exists_unitLinearising_eq` (the image contains the ball of radius `a_7/2`).
+  `IsCoordinateSetting.exists_unitLinearising_eq` (the image contains the ball of radius `a_7/2`),
+  `IsCoordinateSetting.eq_unitLinearising_add_unitH_unitC` (the inverse `B = B' + h C̃(B')`).
+* The bounds used by `thm:fluctuation-coordinates`: `IsCoordinateSetting.isUnit_unitQc`,
+  `IsCoordinateSetting.norm_unitProj_le` (`‖C B‖_∞ ≤ (1 + 2 L³ C_ul) ‖B‖_∞`),
+  `IsCoordinateSetting.norm_unitLinearising_sub_le`,
+  `IsCoordinateSetting.norm_unitLinearising_sub_le_div_six`,
+  `IsCoordinateSetting.norm_unitLinearising_le`.
 
 ## Implementation notes
 
@@ -241,13 +247,6 @@ theorem unitH_apply_of_mem_bondsIn (hL : Odd L) (hm : 3 ≤ m) {cs : Finset (Fin
   rw [← fst_unitCentralBond (L := L) c', ← he]
   exact hb
 
-omit [NeZero m] in
-/-- `h μ` reads `μ` on the bonds of `cs` only. -/
-theorem unitH_congr {cs : Finset (Fin 4 × Site m)} {μ μ' : Form1 N m}
-    (h : ∀ c ∈ cs, μ c.1 c.2 = μ' c.1 c.2) : unitH r L V cs μ = unitH r L V cs μ' := by
-  rw [unitH_apply, unitH_apply]
-  exact Finset.sum_congr rfl fun c hc ↦ by rw [h c hc]
-
 /-- **The decoupling of `eq:unit-linearising`** (Core, the proof of `prop:unit-linearising`(ii)):
 at a bond `c ∈ 𝖼'`, `C̃(B - h D)(c) = Φ_c(D(c))`, the map of `lem:unit-average-bond`(iii)
 (`unitFixedMap`), since `C̃(·)(c)` reads the bonds of `B^1(c)` only and `h D` is
@@ -398,6 +397,14 @@ theorem norm_unitH_le (hm : 2 ≤ m) {μ : Form1 N m} {a : ℝ} (ha : 0 ≤ a)
     rw [unitH_apply_of_forall_ne hb, norm_zero]
     positivity
 
+omit [NeZero m] in
+/-- **`prop:unit-linearising`(i), invertibility**: `L q_c` is invertible at every `c ∈ 𝖼'`
+(`isUnit_unitQc` at the gauge `u_c` of the setting). -/
+theorem isUnit_unitQc (hm : 2 ≤ m) {c : Fin 4 × Site m} (hc : c ∈ S.coarse) :
+    IsUnit ((L : ℂ) • unitQc r L V c) := by
+  obtain ⟨u, A, h⟩ := hV.near c hc
+  exact WilsonLoop.isUnit_unitQc hr hL hm h
+
 /-- **`prop:unit-linearising`(iii), the identity** `L Q̃ B' + C̃(B') = L Q̃ B` at every `c ∈ 𝖼'`,
 for `‖B‖_∞ ≤ a_7` and `B' = B - h D̃(B)`: from `L Q̃ h = I` and `eq:unit-linearising`. -/
 theorem unitQ_unitLinearising_add_unitC (hm : 3 ≤ m) {B : Form1 N (L * m)}
@@ -405,26 +412,30 @@ theorem unitQ_unitLinearising_add_unitC (hm : 3 ≤ m) {B : Form1 N (L * m)}
     (L : ℂ) • unitQ r L V (unitLinearising r L V S.coarse B) c.1 c.2 +
         unitC r L V (unitLinearising r L V S.coarse B) c.1 c.2 =
       (L : ℂ) • unitQ r L V B c.1 c.2 := by
-  obtain ⟨u, A, h⟩ := hV.near c hc
-  have h1 := unitQ_unitH hL hm hc (isUnit_unitQc hr hL (by omega) h) (unitD r L V B)
+  have h1 := unitQ_unitH hL hm hc (hV.isUnit_unitQc hr hL (by omega) hc) (unitD r L V B)
   rw [unitLinearising, ← unitD_apply_eq_unitC hV hr hL hm hB hc, map_sub, Pi.sub_apply,
     Pi.sub_apply, smul_sub, h1, sub_add_cancel]
 
+/-- **The inverse of the linearising transformation** (Core, the proof of
+`prop:unit-linearising`(iii)): if `‖B‖_∞ ≤ a_7`, then `B = B' + h C̃(B')` with `B' = B - h D̃(B)`,
+since `D̃(B) = C̃(B')` on `𝖼'` (`eq:unit-linearising`). -/
+theorem eq_unitLinearising_add_unitH_unitC (hm : 3 ≤ m) {B : Form1 N (L * m)}
+    (hB : ‖B‖ ≤ unitFixedRadius r L) :
+    B = unitLinearising r L V S.coarse B +
+      unitH r L V S.coarse (unitC r L V (unitLinearising r L V S.coarse B)) := by
+  have e : unitH r L V S.coarse (unitD r L V B) =
+      unitH r L V S.coarse (unitC r L V (unitLinearising r L V S.coarse B)) :=
+    unitH_congr fun c hc ↦ hV.unitD_apply_eq_unitC hr hL hm hB hc
+  rw [← e, unitLinearising, sub_add_cancel]
+
 /-- **`prop:unit-linearising`(iii), injectivity**: the linearising transformation is injective on
-the ball `‖B‖_∞ ≤ a_7`. -/
+the ball `‖B‖_∞ ≤ a_7`, since `B` is recovered from `B'` (`eq_unitLinearising_add_unitH_unitC`). -/
 theorem injOn_unitLinearising (hm : 3 ≤ m) :
     Set.InjOn (unitLinearising r L V S.coarse) (Metric.closedBall 0 (unitFixedRadius r L)) := by
   intro B₁ h₁ B₂ h₂ he
   rw [mem_closedBall_zero_iff] at h₁ h₂
-  have hD : unitH r L V S.coarse (unitD r L V B₁) = unitH r L V S.coarse (unitD r L V B₂) :=
-    unitH_congr fun c hc ↦ by
-      rw [unitD_apply_eq_unitC hV hr hL hm h₁ hc, unitD_apply_eq_unitC hV hr hL hm h₂ hc]
-      exact congrArg (fun B ↦ unitC r L V B c.1 c.2) he
-  calc B₁ = unitLinearising r L V S.coarse B₁ + unitH r L V S.coarse (unitD r L V B₁) :=
-        (sub_add_cancel _ _).symm
-    _ = unitLinearising r L V S.coarse B₂ + unitH r L V S.coarse (unitD r L V B₂) := by
-        rw [he, hD]
-    _ = B₂ := sub_add_cancel _ _
+  rw [hV.eq_unitLinearising_add_unitH_unitC hr hL hm h₁,
+    hV.eq_unitLinearising_add_unitH_unitC hr hL hm h₂, he]
 
 /-- **`prop:unit-linearising`(iii), the image**: every `B'` with `‖B'‖_∞ ≤ a_7/2` is the image of
 `B = B' + h C̃(B')`, with `‖B‖_∞ ≤ a_7`. -/
@@ -451,6 +462,55 @@ theorem exists_unitLinearising_eq (hm : 3 ≤ m) {B' : Form1 N (L * m)}
     unitH_congr fun c hc ↦ (hV.unitD_apply_eq_of_unitC hr hL hm hB
       (fun c hc ↦ ⟨(hC c hc).trans hc₀, by rw [hsub]⟩) hc).symm
   exact ⟨B, hB, by rw [unitLinearising, hDB, hsub]⟩
+
+/-- **The bound of `C`** (Core, the proof of `thm:fluctuation-coordinates`):
+`‖C B‖_∞ ≤ (1 + 2 L³ C_ul) ‖B‖_∞`, by the two bounds `‖L (Q̃ B)(c)‖ ≤ C_ul ‖B‖_∞` and
+`‖(L q_c)⁻¹‖ ≤ 2 L³` of `prop:unit-linearising`(i). -/
+theorem norm_unitProj_le (hm : 2 ≤ m) (B : Form1 N (L * m)) :
+    ‖unitProj r L V S.coarse B‖ ≤ (1 + 2 * L ^ 3 * unitConst r L) * ‖B‖ := by
+  have hC := (unitConst_pos hr.pos hL.pos).le
+  have h₁ := hV.norm_unitH_le hr hL hm (μ := (L : ℂ) • unitQ r L V B) (by positivity)
+    fun c hc ↦ hV.norm_unitQ_apply_le hr hL hm hc B
+  calc ‖unitProj r L V S.coarse B‖
+      = ‖B - unitH r L V S.coarse ((L : ℂ) • unitQ r L V B)‖ := by rw [unitProj_apply]
+    _ ≤ ‖B‖ + 2 * L ^ 3 * (unitConst r L * ‖B‖) := (norm_sub_le _ _).trans (by gcongr)
+    _ = (1 + 2 * L ^ 3 * unitConst r L) * ‖B‖ := by ring
+
+/-- **The linearising transformation moves `B` to the second order**: `B' - B = -h D̃(B)` has
+`‖B' - B‖_∞ ≤ 2 L³ C_ul ‖B‖²_∞` for `‖B‖_∞ ≤ a_7` (`prop:unit-linearising`(i), (ii)). -/
+theorem norm_unitLinearising_sub_le (hm : 2 ≤ m) {B : Form1 N (L * m)}
+    (hB : ‖B‖ ≤ unitFixedRadius r L) :
+    ‖unitLinearising r L V S.coarse B - B‖ ≤ 2 * L ^ 3 * (unitConst r L * ‖B‖ ^ 2) := by
+  have hC := (unitConst_pos hr.pos hL.pos).le
+  rw [unitLinearising, sub_sub_cancel_left, norm_neg]
+  exact hV.norm_unitH_le hr hL hm (by positivity) fun c hc ↦ hV.norm_unitD_apply_le hr hL hm hB hc
+
+/-- **The linearising transformation moves `B` by at most `‖B‖_∞/6`** for `‖B‖_∞ ≤ a_7`:
+`‖B' - B‖_∞ ≤ 2 L³ C_ul ‖B‖²_∞` and `12 L³ C_ul a_7 ≤ 1` (the proofs of
+`thm:fluctuation-coordinates` and of its part (ii)). -/
+theorem norm_unitLinearising_sub_le_div_six (hm : 2 ≤ m) {B : Form1 N (L * m)}
+    (hB : ‖B‖ ≤ unitFixedRadius r L) : ‖unitLinearising r L V S.coarse B - B‖ ≤ ‖B‖ / 6 := by
+  have hC := (unitConst_pos hr.pos hL.pos).le
+  have h12 := twelve_mul_unitConst_mul_unitFixedRadius hr.pos hL.pos
+  have hL3 : ((L : ℝ) ^ 3)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ (Nat.one_le_cast.2 hL.pos))
+  have hB0 := norm_nonneg B
+  refine (hV.norm_unitLinearising_sub_le hr hL hm hB).trans ?_
+  have : 2 * (L : ℝ) ^ 3 * unitConst r L * ‖B‖ ≤ 1 / 6 := by
+    have : 2 * (L : ℝ) ^ 3 * unitConst r L * ‖B‖ ≤
+        2 * (L : ℝ) ^ 3 * unitConst r L * unitFixedRadius r L := by gcongr
+    nlinarith
+  nlinarith
+
+/-- **The bound of the linearising transformation**: `‖B'‖_∞ ≤ a_7` for `‖B‖_∞ ≤ a_7/2`
+(`norm_unitLinearising_sub_le_div_six`; the proof of `thm:fluctuation-coordinates`). -/
+theorem norm_unitLinearising_le (hm : 2 ≤ m) {B : Form1 N (L * m)}
+    (hB : ‖B‖ ≤ unitFixedRadius r L / 2) :
+    ‖unitLinearising r L V S.coarse B‖ ≤ unitFixedRadius r L := by
+  have ha := unitFixedRadius_pos hr.pos hL.pos
+  have h₁ := hV.norm_unitLinearising_sub_le_div_six hr hL hm (hB.trans (by linarith))
+  calc ‖unitLinearising r L V S.coarse B‖ ≤ ‖B‖ + ‖unitLinearising r L V S.coarse B - B‖ := by
+        simpa using norm_add_le B (unitLinearising r L V S.coarse B - B)
+    _ ≤ unitFixedRadius r L := by linarith
 
 end IsCoordinateSetting
 

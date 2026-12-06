@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
+import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
@@ -11,8 +12,9 @@ import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 # Axiom guards: CoreUnitAverage
 
 The guards of the average on the unit lattice at one bond of the Core
-(`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): the block average as
-upstream's `avgM` and `Q̃ = Q^{pl}(V)` (`Core/UnitAverageBridge.lean`), the analyticity of the
+(`Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:unit-average-bond`): when `F` vanishes
+(`Core/UnitAverage.lean`), the block average as upstream's `avgM` and `Q̃ = Q^{pl}(V)`
+(`Core/UnitAverageBridge.lean`), the analyticity of the
 block average and of `F` (`Core/BlockAverageAnalytic.lean`), the loops of a bond of a field near a
 gauge transform of the trivial field (`Core/UnitAverageLoops.lean`), the numbers, the norm `‖·‖_c`
 and the hypothesis of the lemma (`Core/UnitAverageNearTrivial.lean`), the value `q_c = L⁻⁴` at the
@@ -92,6 +94,56 @@ info: 'CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply' depends on axioms:
 -/
 #guard_msgs in
 #print axioms CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply
+
+/-! ### `Core.UnitAverage` -/
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eq_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.unitAvgLog_apply_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitAvgLog_apply_eq_add
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_apply
+
+/--
+info: 'CoreLean.WilsonLoop.unitH_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_congr
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_unitH' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_unitH
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_eq_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_eq_self
+
+/--
+info: 'CoreLean.WilsonLoop.eq_unitH_of_forall_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eq_unitH_of_forall_ne
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_congr
 
 /-! ### `Core.UnitAverageBridge` -/
 
@@ -594,6 +646,12 @@ info: 'CoreLean.WilsonLoop.isOpen_setOf_blockNorm_add_smul_lt' depends on axioms
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isOpen_setOf_blockNorm_add_smul_lt
+
+/--
+info: 'CoreLean.WilsonLoop.two_mul_unitNearRadius_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.two_mul_unitNearRadius_le
 
 /-! ### `Core.UnitAverageEstimates` -/
 

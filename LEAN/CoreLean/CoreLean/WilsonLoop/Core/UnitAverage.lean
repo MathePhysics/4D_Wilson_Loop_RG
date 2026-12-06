@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
 # The average on the unit lattice: `Q̃`, `C̃`, `C̃^{(2)}`, `q_c`, `h` and `C`
@@ -37,6 +38,8 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.unitAvgLog_apply_eq_zero_iff`: `F(B)(c) = 0` iff `M(e^{iB} V)(c) = M(V)(c)`,
+  where the matrix under the logarithm is within `1` of `1`.
 * `CoreLean.WilsonLoop.unitAvgLog_eq_add`: `eq:unit-average`; `unitC_zero`,
   `hasFDerivAt_unitC_apply`: `C̃` vanishes to the second order; `unitC2_smul`.
 * `CoreLean.WilsonLoop.unitAvgLog_congr`, `unitQ_apply_congr`, `unitC_apply_congr`,
@@ -49,6 +52,9 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
   enters the average of `c'` alone.
 * `CoreLean.WilsonLoop.unitQ_unitH`: `L Q̃ h = I`; `unitQ_unitProj`: `Q̃ C = 0`;
   `unitProj_apply_of_forall_ne`: `C B̃ = B̃` off the central bonds.
+* The map `C` as a projection: `unitProj_unitH` (`C h = 0`), `unitProj_eq_self` (`C B = B` on the
+  kernel of `Q̃`), `eq_unitH_of_forall_ne` (a form carried by the central bonds is in the image of
+  `h`), `unitProj_congr` (`C B` reads `B` off the central bonds only); `unitH_congr`.
 
 ## Implementation notes
 
@@ -159,10 +165,29 @@ theorem unitAvgLog_eq_add (B : Form1 N (L * m)) :
     unitAvgLog r L V B = (L : ℂ) • unitQ r L V B + unitC r L V B := by
   rw [unitC, add_sub_cancel]
 
+/-- **`eq:unit-average`** at a bond: `F(B)(c) = L (Q̃ B)(c) + C̃(B)(c)`. -/
+theorem unitAvgLog_apply_eq_add (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) :
+    unitAvgLog r L V B μ y = (L : ℂ) • unitQ r L V B μ y + unitC r L V B μ y :=
+  congrFun₂ (unitAvgLog_eq_add B) μ y
+
 @[simp]
 theorem unitAvgLog_zero : unitAvgLog r L V 0 = 0 := by
   funext μ y
   simp [unitAvgLog, AverageHolo.moveC_zero, LogM_one]
+
+/-- **`F(B)(c) = 0` if and only if `e^{iB} V` has the average of `V` at `c`**, where the matrix
+`M(e^{iB} V)(c) M(V)(c)⁻¹` under the logarithm lies within `1` of `1`, so that `exp ∘ log` is the
+identity there (`lem:chart`(iv); by `lem:unit-average-bond`(i) for `‖B‖_c < r_0`).  The Core uses
+both directions in the proof of `thm:fluctuation-coordinates`(i), (ii).  Upstream proves the two
+directions for its average `avgM` (`CoreLean.avgM_eq_of_unitLog_zero`,
+`CoreLean.unitLog_of_avgM_eq`, `CoreLean/RetainedFluctuationCoordinates.lean`). -/
+theorem unitAvgLog_apply_eq_zero_iff {B : Form1 N (L * m)} {μ : Fin 4} {y : Site m}
+    (h : ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    unitAvgLog r L V B μ y = 0 ↔ (moveC V B).blockAverage r L μ y = V.blockAverage r L μ y := by
+  rw [← mul_inv_eq_one (a := (moveC V B).blockAverage r L μ y), unitAvgLog, smul_eq_zero,
+    or_iff_right (by simp [Complex.I_ne_zero])]
+  refine ⟨fun h₀ ↦ Units.ext ?_, fun h₁ ↦ by rw [h₁, Units.val_one, LogM_one]⟩
+  rw [← exp_LogM h, h₀, NormedSpace.exp_zero, Units.val_one]
 
 /-- `C̃` vanishes at `0`. -/
 @[simp]
@@ -394,6 +419,10 @@ def unitProj (cs : Finset (Fin 4 × Site m)) : Form1 N (L * m) →L[ℂ] Form1 N
 
 variable {r L V}
 
+theorem unitProj_apply (cs : Finset (Fin 4 × Site m)) (B : Form1 N (L * m)) :
+    unitProj r L V cs B = B - unitH r L V cs ((L : ℂ) • unitQ r L V B) :=
+  rfl
+
 theorem unitQc_apply (c : Fin 4 × Site m) (Z : Mat) :
     unitQc r L V c Z = unitQ r L V (Form1.single (unitCentralBond L c) Z) c.1 c.2 := rfl
 
@@ -440,17 +469,63 @@ theorem unitQ_unitProj [NeZero m] (hL : Odd L) (hm : 3 ≤ m) {cs : Finset (Fin 
   have h := unitQ_unitH (V := V) hL hm hc hq ((L : ℂ) • unitQ r L V B)
   simp only [Pi.smul_apply] at h
   refine (smul_right_injective _ hL').eq_iff.1 ?_
-  simp only [unitProj, sub_apply, ContinuousLinearMap.id_apply,
-    ContinuousLinearMap.comp_apply, smul_apply, map_sub, Pi.sub_apply,
-    smul_sub, h, sub_self, smul_zero]
+  rw [unitProj_apply, map_sub, Pi.sub_apply, Pi.sub_apply, smul_sub, h, sub_self, smul_zero]
 
 /-- **`C B = B` off the central bonds** (Core, `def:unit-average`(iii): `C B̃ = B̃` on
 `𝖻^*(𝒪)`). -/
 theorem unitProj_apply_of_forall_ne {cs : Finset (Fin 4 × Site m)} {σ : Fin 4}
     {w : Site (L * m)} (h : ∀ c ∈ cs, unitCentralBond L c ≠ (σ, w)) (B : Form1 N (L * m)) :
     unitProj r L V cs B σ w = B σ w := by
-  simp only [unitProj, sub_apply, ContinuousLinearMap.id_apply,
-    ContinuousLinearMap.comp_apply, Pi.sub_apply, unitH_apply_of_forall_ne h, sub_zero]
+  rw [unitProj_apply, Pi.sub_apply, Pi.sub_apply, unitH_apply_of_forall_ne h, sub_zero]
+
+/-- `h μ` reads `μ` on the bonds of `cs` only. -/
+theorem unitH_congr {cs : Finset (Fin 4 × Site m)} {μ μ' : Form1 N m}
+    (h : ∀ c ∈ cs, μ c.1 c.2 = μ' c.1 c.2) : unitH r L V cs μ = unitH r L V cs μ' := by
+  rw [unitH_apply, unitH_apply]
+  exact Finset.sum_congr rfl fun c hc ↦ by rw [h c hc]
+
+/-- **`C h = 0`**: `C` vanishes on the image of `h`, where the maps `L q_c`, `c ∈ cs`, are
+invertible (`L Q̃ h = I`, `unitQ_unitH`). -/
+theorem unitProj_unitH [NeZero m] (hL : Odd L) (hm : 3 ≤ m) {cs : Finset (Fin 4 × Site m)}
+    (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L V c)) (μ : Form1 N m) :
+    unitProj r L V cs (unitH r L V cs μ) = 0 := by
+  rw [unitProj_apply, sub_eq_zero]
+  exact (unitH_congr fun c hc ↦ unitQ_unitH hL hm hc (hq c hc) μ).symm
+
+/-- **`C B = B` on the kernel of `Q̃`**: if `(Q̃ B)(c) = 0` at every `c ∈ cs`, then `C B = B`. -/
+theorem unitProj_eq_self {cs : Finset (Fin 4 × Site m)} {B : Form1 N (L * m)}
+    (hB : ∀ c ∈ cs, unitQ r L V B c.1 c.2 = 0) : unitProj r L V cs B = B := by
+  rw [unitProj_apply, unitH_congr (μ' := 0) fun c hc ↦ by simp [hB c hc], map_zero, sub_zero]
+
+/-- **A form carried by the central bonds is in the image of `h`**: a form `Z` which vanishes off
+the central bonds of the bonds of `cs` is `h ν`, with `ν(c) = L q_c Z(b_0(c))`, where the maps
+`L q_c`, `c ∈ cs`, are invertible (Core, the proof of `thm:fluctuation-coordinates`(ii):
+`B = B̃ + h μ`). -/
+theorem eq_unitH_of_forall_ne [NeZero m] (hL : Odd L) {cs : Finset (Fin 4 × Site m)}
+    (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L V c)) {Z : Form1 N (L * m)}
+    (hZ : ∀ σ w, (∀ c ∈ cs, unitCentralBond L c ≠ (σ, w)) → Z σ w = 0) :
+    Z = unitH r L V cs fun μ y ↦ ((L : ℂ) • unitQc r L V (μ, y))
+      (Z (unitCentralBond L (μ, y)).1 (unitCentralBond L (μ, y)).2) := by
+  funext σ w
+  by_cases h : ∃ c ∈ cs, unitCentralBond L c = (σ, w)
+  · obtain ⟨⟨μ, y⟩, hc, he⟩ := h
+    have h₁ := unitH_apply_unitCentralBond (r := r) (V := V) hL hc fun μ y ↦
+      ((L : ℂ) • unitQc r L V (μ, y)) (Z (unitCentralBond L (μ, y)).1 (unitCentralBond L (μ, y)).2)
+    rw [ContinuousLinearMap.ringInverse_apply_apply (hq _ hc), he] at h₁
+    exact h₁.symm
+  · push Not at h
+    rw [hZ σ w h, unitH_apply_of_forall_ne h]
+
+/-- **`C` reads a form off the central bonds only** (Core, `def:unit-average`(iii): `C B̃` is
+defined for the functions `B̃` on `𝖻^*(𝒪)`): two forms which agree off the central bonds of the
+bonds of `cs` have the same image under `C`, where the maps `L q_c`, `c ∈ cs`, are invertible, since
+their difference lies in the image of `h` (`eq_unitH_of_forall_ne`, `unitProj_unitH`). -/
+theorem unitProj_congr [NeZero m] (hL : Odd L) (hm : 3 ≤ m) {cs : Finset (Fin 4 × Site m)}
+    (hq : ∀ c ∈ cs, IsUnit ((L : ℂ) • unitQc r L V c)) {B B' : Form1 N (L * m)}
+    (h : ∀ σ w, (∀ c ∈ cs, unitCentralBond L c ≠ (σ, w)) → B σ w = B' σ w) :
+    unitProj r L V cs B = unitProj r L V cs B' := by
+  rw [← sub_eq_zero, ← map_sub, eq_unitH_of_forall_ne hL hq (Z := B - B')
+    fun σ w hσ ↦ sub_eq_zero.2 (h σ w hσ), unitProj_unitH hL hm hq]
 
 end UnitAverage
 

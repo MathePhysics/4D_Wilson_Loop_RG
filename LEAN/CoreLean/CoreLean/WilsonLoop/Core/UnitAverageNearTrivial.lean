@@ -306,6 +306,15 @@ theorem unitNearRadius_le_unitRadius (hr : 0 < r) (hL : 0 < L) :
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
+/-- `2 r_0²/(32 L³) ≤ r_G`: the radius of the hypothesis of `lem:unit-average-bond` is within half
+the radius `r_G` of `lem:logarithm`, so that in a real setting the forms `A` have values in `𝔤`
+(`IsNearTrivialWith.valuedIn_lie`). -/
+theorem two_mul_unitNearRadius_le (hr : 0 < r) (hL : 0 < L) : 2 * unitNearRadius r L ≤ r := by
+  have h₁ := (unitNearRadius_le_unitRadius hr hL).trans (unitRadius_le hL)
+  have h₂ : r / (64 * L) ≤ r / 64 := div_le_div_of_nonneg_left hr.le (by norm_num)
+    (by linarith [(Nat.one_le_cast (α := ℝ)).2 hL])
+  linarith
+
 /-- **The constant of the loops is below `r_G`** (Core, the proof of `lem:unit-average-bond`): for
 `b < r_0` and `a ≤ r_0`, `e^{6L(b + a)} - 1 < r_G`; indeed `6L(b + a) < 12 L r_0 ≤ 3 r_G/16`. -/
 theorem exp_six_mul_sub_one_lt_of_lt_unitRadius (hr : 0 < r) (hr₁ : r < 1) (hL : 0 < L) {a b : ℝ}

@@ -31,8 +31,9 @@ a coarse bond (`CoreLean.WilsonLoop.blockNorm`).
   it).  `CoreLean.Form1.supNormOn_of_mem_supportedOn`: on the subspace `supportedOn P` of the
   forms on the bonds of `X`, extended by zero, `‖·‖_{∞,X}` is the norm of the forms, so that this
   subspace, with `‖·‖_{∞,X}`, is a normed space (a closed subspace of the forms).
-* `CoreLean.Form1.norm_apply_le_supNormOn`, `supNormOn_le_iff`, `supNormOn_eq_iSup`: it is the
-  largest norm of the values on the bonds of `X`.
+* `CoreLean.Form1.norm_apply_le`: the value at a bond is at most the supremum norm.
+* `CoreLean.Form1.norm_apply_le_supNormOn`, `supNormOn_le_iff`, `supNormOn_eq_iSup`: `‖·‖_{∞,X}`
+  is the largest norm of the values on the bonds of `X`.
 * `CoreLean.Form1.supNormOn_congr`: it reads the values on the bonds of `X` only;
   `supNormOn_mono`: it grows with `X`; `supNormOn_le_of_norm_le`: with the norms of the values;
   `supNormOn_realPart_le`, `supNormOn_imaginaryPart_le`: the real and imaginary parts of a form
@@ -258,6 +259,10 @@ theorem norm_single (b : Fin 4 × Site n) (Z : Mat) : ‖single b Z‖ = ‖Z‖
 theorem norm_single_le_one (b : Fin 4 × Site n) : ‖(single b : Mat →L[ℂ] Form1 N n)‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun Z ↦ by rw [norm_single, one_mul]
 
+/-- The value of a form at a bond is at most its supremum norm. -/
+theorem norm_apply_le (Y : Form1 N n) (σ : Fin 4) (w : Site n) : ‖Y σ w‖ ≤ ‖Y‖ :=
+  (norm_le_pi_norm (Y σ) w).trans (norm_le_pi_norm Y σ)
+
 variable (P) in
 /-- **The supremum norm `‖Y‖_{∞,X}`** of a form on the bonds of a set `X` of sites: the largest
 operator norm of the values of `Y` on the bonds of `X`, those with both ends in `X`
@@ -280,7 +285,7 @@ theorem supNormOn_apply (Y : Form1 N n) : supNormOn P Y = ‖restrictOn P Y‖ :
 theorem norm_apply_le_supNormOn (Y : Form1 N n) {b : Fin 4 × Site n} (hb : b ∈ bondsIn P) :
     ‖Y b.1 b.2‖ ≤ supNormOn P Y := by
   rw [supNormOn_apply, ← restrictOn_apply_of_mem Y hb]
-  exact (norm_le_pi_norm (restrictOn P Y b.1) b.2).trans (norm_le_pi_norm _ b.1)
+  exact norm_apply_le _ _ _
 
 /-- `‖Y‖_{∞,X} ≤ a` if and only if the values of `Y` on the bonds of `X` have norms at most `a`,
 for `a ≥ 0`. -/

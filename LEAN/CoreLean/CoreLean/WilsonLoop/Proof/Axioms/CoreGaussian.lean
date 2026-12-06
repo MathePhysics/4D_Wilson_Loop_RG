@@ -11,7 +11,8 @@ The results connecting the Gaussian measure `exp(-Q/2) dx / Z` of a quadratic fo
 `multivariateGaussian` and with upstream's normalised Gaussian (`Core/GaussianFormBridge.lean`), and
 the fluctuation fields `T → F` of the Core with their pairing, the operator and the covariance of a
 form, its kernels and its orthonormal coordinates (`def:unit-form`(iii)); a real invertible
-average on the unit lattice (`Core/RealUnitAverage.lean`); and the Gaussian
+average on the unit lattice and a real setting of the coordinates (`Core/RealUnitAverage.lean`);
+and the Gaussian
 normalisation `Z^{(n)}` of a step with its closed form (`eq:gaussian-normalisation`,
 `lem:zero-coupling-family`) and its positivity at the background of a step, whose guard records
 `sorryAx` through `thm:unit-lattice`(i) and `prop:unit-linearising`(iv)
@@ -202,16 +203,54 @@ info: 'CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_inverse_unitQc' depends on a
 #print axioms CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_inverse_unitQc
 
 /--
-info: 'CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.unitH_apply_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.unitH_apply_mem_lie
 
 /--
-info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.unitProj_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.unitProj_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.of_gField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.of_gField
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.apply_mem_carrier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.apply_mem_carrier
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.valuedIn_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.valuedIn_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.isRealUnitAverage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.isRealUnitAverage
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.unitLinearising_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.unitLinearising_apply_mem_lie
 
 /-! ### `Core.GaussianNormalisation` -/
 
@@ -228,12 +267,6 @@ info: 'CoreLean.WilsonLoop.unitGaussianNormalisation_pos' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitGaussianNormalisation_pos
-
-/--
-info: 'CoreLean.WilsonLoop.unitProj_lieForm_apply_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitProj_lieForm_apply_mem
 
 /--
 info: 'CoreLean.WilsonLoop.val_unitConstraint_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
