@@ -167,12 +167,6 @@ info: 'CoreLean.WilsonLoop.Scales.unitGauge_apply' depends on axioms: [propext, 
 /-! ### `Core.UnitAverage` -/
 
 /--
-info: 'CoreLean.AverageHolo.moveC_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.AverageHolo.moveC_zero
-
-/--
 info: 'CoreLean.WilsonLoop.unitAvgLog_eq_add' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

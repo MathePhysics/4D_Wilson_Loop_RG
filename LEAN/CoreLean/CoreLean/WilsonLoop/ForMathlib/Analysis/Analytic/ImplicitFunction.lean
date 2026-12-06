@@ -114,8 +114,8 @@ theorem analyticOnNhd_of_isFixedPt_of_lipschitzOnWith {U : Set P} {s : Set Z} {K
   intro p₀ hp₀
   have hU' : ∀ᶠ p in 𝓝 p₀, p ∈ U := hU.mem_nhds hp₀
   have hcont : ContinuousAt f p₀ := by
-    refine continuousAt_of_isFixedPt_of_lipschitzOnWith (s := s) hK ?_ (hU'.mono hlip)
-      (hU'.mono hfix) (hU'.mono fun p hp ↦ interior_subset (hs p hp))
+    refine continuousAt_of_isFixedPt_of_lipschitzOnWith (Φ := fun p z ↦ Φ (p, z)) (s := s) hK ?_
+      (hU'.mono hlip) (hU'.mono hfix) (hU'.mono fun p hp ↦ interior_subset (hs p hp))
     exact (hΦ p₀ hp₀).continuousAt.comp_of_eq (continuousAt_id.prodMk continuousAt_const) rfl
   refine analyticAt_of_isFixedPt_of_norm_fderiv_lt_one (hΦ p₀ hp₀) (hU'.mono hfix) hcont ?_
   have hd : HasFDerivAt (fun z ↦ Φ (p₀, z)) (fderiv 𝕜 (fun z ↦ Φ (p₀, z)) (f p₀)) (f p₀) :=

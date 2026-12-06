@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
-import CoreLean.AverageHoloLogRel
+import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages
@@ -33,16 +33,18 @@ averages on `𝖼'` completed by the fixed field (`glueAverage`), `Ψ = fluctCoo
   `def:unit-average`(i); cf. `lem:average-domain`(ii), more general: no bound on the plaquettes).
 * `CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord`: the loops of the bonds of `𝖼'` of
   `Ψ(W, B̃)` lie strictly inside the ball.
+* `CoreLean.WilsonLoop.continuousOn_fluctCoord`: `Ψ` is continuous on `𝒲 × {‖B̃‖_∞ ≤ a_8}`.
 * `CoreLean.WilsonLoop.isAdaptedChart_fluctCoord`: `Ψ` is a chart adapted to `M`.
 
 ## Implementation notes
 
-* **Named gaps.**  Two steps of the proof of `thm:fluctuation-coordinates`(iii) are stated here as
-  named theorems with `sorry`, each a precise statement which the Core proves:
-  `continuousOn_fluctCoord` (the joint continuity of `Ψ`, "`Ψ` is continuous") and
+* **Named gap.**  One step of the proof of `thm:fluctuation-coordinates`(iii) is stated here as a
+  named theorem with `sorry`, a precise statement which the Core proves:
   `det_kappaBlock_averageChartDeriv_ne_zero` (`∂_κ M` is invertible on the image,
   `eq:central-jacobian`).  The identity between the Jacobian of the chart and `eq:jacobian` is
   `chartJacobian_eq_fluctJacobian`, in `Core/FluctuationJacobian.lean`.
+* **The continuity of `Ψ`** (`continuousOn_fluctCoord`) rests on the continuity in the
+  configuration of `C`, `h` and the fixed point `D̃` (`Core/UnitAverageContinuity.lean`).
 * **The derivative.**  The chart expression `X ↦ log_{M(z)} M(e^{iX} z)` is, near `X = 0`, the
   projection onto `𝔤` of `F(X)(c) = (1/i) log(M(e^{iX} z)(c) M(z)(c)⁻¹)` of `eq:unit-average`
   (`LieSpace.logChart_eq_proj_smul_logM`), whose derivative at `0` is `L Q̃` by definition
@@ -133,11 +135,9 @@ omit [CompactSpace G.carrier] in
 completed by the fixed field lie strictly inside the ball of radius `r ≤ 1`, `averageChartDeriv` is
 continuous at `z`.  This is more general than the Core's statement, which assumes small plaquettes
 (`lem:average-domain`): only the loops of the bonds of `𝖼'` are asked to lie in the ball.
-Along the configurations `e^{ip} V_z`, `p ↦ D_B F(0)(c)` is analytic
-(`analyticAt_fderiv_unitAvgLog_apply_comp`), and near `z` the field `V_{z'}` is `e^{ip(z')} V_z`
-with `p(z') = (1/i) log(V_{z'} V_z⁻¹)` continuous (upstream's `CoreLean.RetainedUnit.logRel`,
-`continuousAt_logRel`, `moveC_logRel`; upstream proves the same continuity on the multiscale
-lattices, `CoreLean.RetainedUnit.CoordFamily.continuousAt_AcL`). -/
+The component at `c` is the projection onto `𝔤` of `D_B F(0)(c)`, which is continuous in the
+configuration (`continuousAt_fderiv_unitAvgLog_apply`; upstream proves the same continuity on the
+multiscale lattices, `CoreLean.RetainedUnit.CoordFamily.continuousAt_AcL`). -/
 theorem continuousAt_averageChartDeriv (hL : Odd L) (hr₁ : r ≤ 1) {z : S.fine → G.carrier}
     (hz : ∀ c ∈ S.coarse, (GField.glue S.fine z F).toConfig.AvgLoopsLtAt r L c.1 c.2) :
     ContinuousAt (averageChartDeriv hG r S F) z := by
@@ -155,20 +155,10 @@ theorem continuousAt_averageChartDeriv (hL : Odd L) (hr₁ : r ≤ 1) {z : S.fin
     (continuousAt_pi.2 fun c ↦ ?_)
   simp only [proj_comp_averageChartDeriv hL.pos]
   refine continuousAt_const.clm_comp (ContinuousAt.clm_comp ?_ continuousAt_const)
-  refine (ContinuousLinearMap.restrictScalarsIsometry ℂ (Form1 N (L * m)) Mat ℝ
+  exact (ContinuousLinearMap.restrictScalarsIsometry ℂ (Form1 N (L * m)) Mat ℝ
     ℝ).continuous.continuousAt.comp (f := fun z' ↦ fderiv ℂ
-      (fun B ↦ unitAvgLog r L (GField.glue S.fine z' F).toConfig B c.1.1 c.1.2) 0) ?_
-  set V₀ := (GField.glue S.fine z F).toConfig
-  have hA := analyticAt_fderiv_unitAvgLog_apply_comp (V := fun p ↦ AverageHolo.moveC V₀ p)
-    (p₀ := 0) hL hr₁ (fun σ w ↦ RelativeAverage.moveC_analyticAt V₀ 0 σ w)
-    (by rw [AverageHolo.moveC_zero]; exact hz c.1 c.2)
-  have hp : ContinuousAt (fun z' ↦ RetainedUnit.logRel V₀ (GField.glue S.fine z' F).toConfig) z :=
-    ContinuousAt.comp (g := RetainedUnit.logRel V₀) (x := z) (RetainedUnit.continuousAt_logRel V₀)
-      hV.continuousAt
-  have hc := hA.continuousAt.comp_of_eq hp (RetainedUnit.logRel_self V₀)
-  refine hc.congr ?_
-  filter_upwards [hV.continuousAt.eventually (RetainedUnit.eventually_near_one V₀)] with z' hz'
-  simp only [Function.comp_apply, RetainedUnit.moveC_logRel hz']
+      (fun B ↦ unitAvgLog r L (GField.glue S.fine z' F).toConfig B c.1.1 c.1.2) 0)
+    ((continuousAt_fderiv_unitAvgLog_apply hL hr₁ (hz c.1 c.2)).comp_of_eq hV.continuousAt rfl)
 
 /-- **The averages are continuous where the loops lie strictly inside the ball** (Core,
 `def:average`, `eq:average`; cf. `lem:average-domain`(ii)): if the loops of the bonds of `𝖼'` of `z`
@@ -276,15 +266,54 @@ theorem avgLoopsLtAt_glue_fluctCoord (hL : Odd L) (hm : 2 ≤ m)
 
 /-- **`Ψ` is continuous** (Core, the proof of `thm:fluctuation-coordinates`(iii)):
 `(W, B̃) ↦ Ψ(W, B̃)` is continuous on `𝒲 × {‖B̃‖_∞ ≤ a_8}`.  `W ↦ V^ref_W` is continuous on `𝒲`
-by hypothesis, and so are `h_W` and `C_W`, through `q_c`, and `D̃_W`, the fixed point of a
-contraction which depends continuously on `W`.  Upstream proves a sorry-free analogue on the
-multiscale lattices (`CoreLean.RetainedUnit.CoordFamily.continuousOn_PsiG`). -/
+by hypothesis, and so are `C_W B̃` (`continuousWithinAt_unitProj_apply`) and the linearising
+transformation `B'_W(B̃) = C_W B̃ - h_W D̃_W(C_W B̃)` (`continuousOn_unitLinearising`), where
+`D̃_W` is the fixed point of a `1/2`-contraction which depends continuously on `W`, since
+`‖C_W B̃‖_∞ ≤ a_7/2`.
+Upstream proves the analogue on the multiscale lattices
+(`CoreLean.RetainedUnit.CoordFamily.continuousOn_PsiG`). -/
 theorem continuousOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L) :
     ContinuousOn (uncurry fun W B ↦ fluctCoord hG r L S (Vref W) B)
       (𝒲 ×ˢ {B | ‖lieForm hG S.starBonds B‖ ≤ a₈}) := by
-  sorry
+  set T := 𝒲 ×ˢ {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈}
+  intro q₀ hq₀
+  -- `W ↦ V^ref_W` is continuous on `𝒲`
+  have hVref : ContinuousWithinAt (fun q : (S.coarse → G.carrier) × _ ↦ Vref q.1) T q₀ :=
+    (hV.continuousOn q₀.1 hq₀.1).comp continuousWithinAt_fst fun q hq ↦ hq.1
+  have hVc : ContinuousWithinAt (fun q : (S.coarse → G.carrier) × _ ↦ (Vref q.1).toConfig) T q₀ :=
+    GField.continuous_toConfig.continuousAt.comp_continuousWithinAt hVref
+  -- `C_W B̃` is continuous, and lies in the ball of radius `a_7`
+  have hlie : Continuous (lieForm hG S.starBonds) :=
+    (lieForm hG S.starBonds).continuous_of_finiteDimensional
+  have hC := continuousWithinAt_unitProj_apply hr hL (by omega) hVc
+    (hV.isCoordinateSetting q₀.1 hq₀.1).near (hlie.comp continuous_snd).continuousWithinAt
+  have hmaps : MapsTo (fun q : (S.coarse → G.carrier) × (S.starBonds → LieSpace hG) ↦
+      ((Vref q.1).toConfig, unitProj r L (Vref q.1).toConfig S.coarse (lieForm hG S.starBonds q.2)))
+      T {q | ∀ c ∈ S.coarse, (∃ (u : Site (L * m) → GLN) (A : Form1 N (L * m)),
+        IsNearTrivialWith L G q.1 c (unitNearRadius r L) u A) ∧
+          blockNorm L c q.2 ≤ unitFixedRadius r L} := fun q hq c hc ↦
+    ⟨(hV.isCoordinateSetting q.1 hq.1).near c hc, (blockNorm_le_norm c _).trans
+      (((hV.isCoordinateSetting q.1 hq.1).norm_unitProj_le_unitFixedRadius_div_two hr hL
+        (by omega) ha₈' hq.2).trans (half_le_self (unitFixedRadius_pos hr.pos hL.pos).le))⟩
+  -- `B'_W(B̃)`, the linearising transformation of `C_W B̃`, is continuous
+  have hB' : ContinuousWithinAt
+      (fun q : (S.coarse → G.carrier) × _ ↦ linearisedForm hG r L S (Vref q.1).toConfig q.2) T q₀ :=
+    ContinuousWithinAt.comp (x := q₀) (f := fun q : (S.coarse → G.carrier) × _ ↦
+      ((Vref q.1).toConfig, unitProj r L (Vref q.1).toConfig S.coarse (lieForm hG S.starBonds q.2)))
+      (continuousOn_unitLinearising hr hL (by omega) S.coarse _ (hmaps hq₀)) (hVc.prodMk hC) hmaps
+  -- `Ψ(W, B̃)(b) = e^{iB'_W(B̃)(b)} V^ref_W(b)`
+  refine continuousWithinAt_pi.2 fun b ↦ ?_
+  have hX : ContinuousWithinAt
+      (fun q : (S.coarse → G.carrier) × _ ↦ linearisedField hG r L S (Vref q.1).toConfig q.2 b)
+      T q₀ :=
+    (LinearMap.continuous_of_finiteDimensional (LieSpace.proj hG)).continuousAt
+      |>.comp_continuousWithinAt <| (continuous_apply b.1.2).continuousAt.comp_continuousWithinAt
+        ((continuous_apply b.1.1).continuousAt.comp_continuousWithinAt hB')
+  exact (LieSpace.continuous_expChart.continuousAt.comp_continuousWithinAt hX).mul
+    ((continuous_apply b.1.2).continuousAt.comp_continuousWithinAt
+      ((continuous_apply b.1.1).continuousAt.comp_continuousWithinAt hVref))
 
 /-- **`∂_κ M` is invertible on the image of `Ψ`** (Core, the proof of
 `thm:fluctuation-coordinates`(iii), `eq:central-jacobian`): at `z = Ψ(W, B̃)`, the block on the

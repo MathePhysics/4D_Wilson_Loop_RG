@@ -211,6 +211,24 @@ info: 'LipschitzOnWith.mem_of_isFixedPt' depends on axioms: [propext, Classical.
 #guard_msgs in
 #print axioms LipschitzOnWith.mem_of_isFixedPt
 
+/--
+info: 'tendsto_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms tendsto_of_isFixedPt_of_lipschitzOnWith
+
+/--
+info: 'continuousWithinAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousWithinAt_of_isFixedPt_of_lipschitzOnWith
+
+/--
+info: 'continuousOn_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousOn_of_isFixedPt_of_lipschitzOnWith
+
 /-! ### `ForMathlib.Topology.Polish` -/
 
 /--

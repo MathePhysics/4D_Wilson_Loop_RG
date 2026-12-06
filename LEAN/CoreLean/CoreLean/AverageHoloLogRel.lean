@@ -22,6 +22,9 @@ from their analyticity along `p ↦ e^{ip} V₀`.
 * `CoreLean.RetainedUnit.continuous_val`, `continuous_hol`, `continuous_expU`, `continuous_moveC`:
   the values and holonomies of a configuration, the exponential and `(V, B) ↦ e^{iB} V` are
   continuous.
+* `CoreLean.AverageHolo.continuousAt_comp_moveC_iff`, `continuousAt_comp_moveC_prod_iff`: a map
+  of the configurations (with a parameter) is continuous at `V₀` if and only if its composite with
+  `p ↦ e^{ip} V₀` is continuous at `p = 0`.
 -/
 
 open Matrix Filter Topology
@@ -140,4 +143,51 @@ lemma continuous_moveC : Continuous fun q : Config N n × Form1 N n => moveC q.1
 end ConfigContinuity
 
 end RetainedUnit
+
+/-! ### Continuity in the configuration from continuity along `p ↦ e^{ip} V₀` -/
+
+namespace AverageHolo
+
+/-- `e^{i0} U = U`: the moved configuration at `B = 0` is the configuration.  The same as
+upstream's `CoreLean.RelativeAverage.moveC_zero` (`RelativeAverageLinear.lean`), which this file
+does not import. -/
+@[simp]
+theorem moveC_zero {n : ℕ} (U : Config N n) : moveC U 0 = U := by
+  funext ρ z
+  ext : 1
+  simp [moveC, expU]
+
+variable {n : ℕ} [NeZero n] {E X : Type*} [TopologicalSpace E] [TopologicalSpace X]
+
+/-- **Continuity in the configuration, with a parameter, is continuity along `p ↦ e^{ip} V₀`**:
+`f` is continuous at `(V₀, e₀)` if and only if `(p, e) ↦ f(e^{ip} V₀, e)` is continuous at
+`(0, e₀)`.  Near `V₀` every configuration is `e^{ip} V₀` with `p = (1/i) log(V V₀⁻¹)` continuous in
+`V` and `0` at `V₀` (`RetainedUnit.logRel`); conversely `(V, B) ↦ e^{iB} V` is continuous
+(`RetainedUnit.continuous_moveC`). -/
+theorem continuousAt_comp_moveC_prod_iff {f : Config N n × E → X} {V₀ : Config N n} {e₀ : E} :
+    ContinuousAt (fun q : Form1 N n × E ↦ f (moveC V₀ q.1, q.2)) (0, e₀) ↔
+      ContinuousAt f (V₀, e₀) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have hp : ContinuousAt (fun q : Config N n × E ↦ (RetainedUnit.logRel V₀ q.1, q.2)) (V₀, e₀) :=
+      ((RetainedUnit.continuousAt_logRel V₀).comp_of_eq continuousAt_fst rfl).prodMk
+        continuousAt_snd
+    refine (h.comp_of_eq hp (by simp [RetainedUnit.logRel_self])).congr ?_
+    filter_upwards [continuousAt_fst.eventually (RetainedUnit.eventually_near_one V₀)] with q hq
+    simp only [Function.comp_apply, RetainedUnit.moveC_logRel hq]
+  · have hm : ContinuousAt (fun q : Form1 N n × E ↦ (moveC V₀ q.1, q.2)) (0, e₀) :=
+      ((RetainedUnit.continuous_moveC.comp (continuous_const.prodMk continuous_fst)).prodMk
+        continuous_snd).continuousAt
+    exact h.comp_of_eq hm (by simp)
+
+/-- **Continuity in the configuration is continuity along `p ↦ e^{ip} V₀`**: `f` is continuous at
+`V₀` if and only if `p ↦ f(e^{ip} V₀)` is continuous at `0`. -/
+theorem continuousAt_comp_moveC_iff {f : Config N n → X} {V₀ : Config N n} :
+    ContinuousAt (fun p ↦ f (moveC V₀ p)) 0 ↔ ContinuousAt f V₀ :=
+  ⟨fun h ↦ (continuousAt_comp_moveC_prod_iff (E := Unit) (f := fun q ↦ f q.1) (e₀ := ())).1
+      (h.comp_of_eq continuousAt_fst rfl) |>.comp_of_eq
+        (continuousAt_id.prodMk continuousAt_const) rfl,
+    fun h ↦ h.comp_of_eq (RetainedUnit.continuous_moveC.comp
+      (continuous_const.prodMk continuous_id)).continuousAt (moveC_zero V₀)⟩
+
+end AverageHolo
 end CoreLean

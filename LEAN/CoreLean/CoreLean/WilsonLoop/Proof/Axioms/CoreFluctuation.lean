@@ -245,7 +245,7 @@ info: 'CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord
 
 /--
-info: 'CoreLean.WilsonLoop.continuousOn_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.continuousOn_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.continuousOn_fluctCoord

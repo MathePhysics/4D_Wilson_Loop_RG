@@ -17,7 +17,9 @@ None of these statements needs completeness: the fixed points are given, not con
 
 * `LipschitzOnWith.dist_le_of_isFixedPt`: `dist x y ≤ dist x (f x) / (1 - K)` if `y` is a fixed
   point and `f` is `K`-Lipschitz on a set containing `x` and `y`.
-* `continuousAt_of_isFixedPt_of_lipschitzOnWith`: the fixed points of a family of contractions
+* `tendsto_of_isFixedPt_of_lipschitzOnWith`, `continuousAt_of_isFixedPt_of_lipschitzOnWith`,
+  `continuousWithinAt_of_isFixedPt_of_lipschitzOnWith`,
+  `continuousOn_of_isFixedPt_of_lipschitzOnWith`: the fixed points of a family of contractions
   which is continuous in the parameter are continuous in the parameter.
 * `LipschitzOnWith.mem_of_isFixedPt`: a fixed point in `s` of a map which contracts `s` lies in
   every nonempty closed subset of `s` which the map preserves.
@@ -43,26 +45,63 @@ theorem LipschitzOnWith.dist_le_of_isFixedPt {f : Z → Z} {s : Set Z} {K : ℝ�
       _ ≤ dist x (f x) + K * dist x y := by gcongr; exact hf.dist_le_mul _ hx _ hy
   linarith
 
-/-- **Fixed points of contractions depend continuously on a parameter.**  Let `Φ (x, ·)` be
-`K`-Lipschitz on `s` for every `x` near `x₀`, with `K < 1`, and let `f x ∈ s` be a fixed point of
-`Φ (x, ·)` for every `x` near `x₀`.  If `x ↦ Φ (x, f x₀)` is continuous at `x₀`, then `f` is
-continuous at `x₀`: `dist (f x₀) (f x) ≤ dist (f x₀) (Φ (x, f x₀)) / (1 - K)`
-(`LipschitzOnWith.dist_le_of_isFixedPt`). -/
-theorem continuousAt_of_isFixedPt_of_lipschitzOnWith [TopologicalSpace X] {Φ : X × Z → Z}
-    {f : X → Z} {s : Set Z} {K : ℝ≥0} {x₀ : X} (hK : K < 1)
-    (hΦ : ContinuousAt (fun x ↦ Φ (x, f x₀)) x₀)
-    (hlip : ∀ᶠ x in 𝓝 x₀, LipschitzOnWith K (fun z ↦ Φ (x, z)) s)
-    (hfix : ∀ᶠ x in 𝓝 x₀, IsFixedPt (fun z ↦ Φ (x, z)) (f x)) (hs : ∀ᶠ x in 𝓝 x₀, f x ∈ s) :
-    ContinuousAt f x₀ := by
-  have key : ∀ᶠ x in 𝓝 x₀, dist (f x) (f x₀) ≤ dist (f x₀) (Φ (x, f x₀)) / (1 - K) := by
+/-- **Fixed points of contractions depend continuously on a parameter**, along a filter.  Let
+`Φ x` be `K`-Lipschitz on `s` for `x` eventually along `l`, with `K < 1`, and let `f x ∈ s` be a
+fixed point of `Φ x` eventually along `l`.  If `Φ x z₀ → z₀` along `l` for a point `z₀ ∈ s`, then
+`f x → z₀` along `l`: `dist (f x) z₀ ≤ dist z₀ (Φ x z₀) / (1 - K)`
+(`LipschitzOnWith.dist_le_of_isFixedPt`).  Only the continuity of `x ↦ Φ x z₀` at the one point
+`z₀` is asked for, not the joint continuity of `Φ`. -/
+theorem tendsto_of_isFixedPt_of_lipschitzOnWith {Φ : X → Z → Z} {f : X → Z} {s : Set Z}
+    {K : ℝ≥0} {l : Filter X} {z₀ : Z} (hK : K < 1) (hz₀ : z₀ ∈ s)
+    (hΦ : Tendsto (Φ · z₀) l (𝓝 z₀)) (hlip : ∀ᶠ x in l, LipschitzOnWith K (Φ x) s)
+    (hfix : ∀ᶠ x in l, IsFixedPt (Φ x) (f x)) (hs : ∀ᶠ x in l, f x ∈ s) :
+    Tendsto f l (𝓝 z₀) := by
+  have key : ∀ᶠ x in l, dist (f x) z₀ ≤ dist z₀ (Φ x z₀) / (1 - K) := by
     filter_upwards [hlip, hfix, hs] with x hlx hfx hsx
     rw [dist_comm]
-    exact hlx.dist_le_of_isFixedPt hK hs.self_of_nhds hsx hfx
-  have hlim : Tendsto (fun x ↦ dist (f x₀) (Φ (x, f x₀)) / (1 - K)) (𝓝 x₀) (𝓝 0) := by
-    have := ((tendsto_const_nhds (x := f x₀)).dist hΦ.tendsto).div_const (1 - (K : ℝ))
-    simpa [hfix.self_of_nhds.eq] using this
+    exact hlx.dist_le_of_isFixedPt hK hz₀ hsx hfx
+  have hlim : Tendsto (fun x ↦ dist z₀ (Φ x z₀) / (1 - K)) l (𝓝 0) := by
+    simpa using ((tendsto_const_nhds (x := z₀)).dist hΦ).div_const (1 - (K : ℝ))
   exact tendsto_iff_dist_tendsto_zero.2
     (squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg) key hlim)
+
+/-- **Fixed points of contractions depend continuously on a parameter.**  Let `Φ x` be
+`K`-Lipschitz on `s` for every `x` near `x₀`, with `K < 1`, and let `f x ∈ s` be a fixed point of
+`Φ x` for every `x` near `x₀`.  If `x ↦ Φ x (f x₀)` is continuous at `x₀`, then `f` is continuous
+at `x₀` (`tendsto_of_isFixedPt_of_lipschitzOnWith`). -/
+theorem continuousAt_of_isFixedPt_of_lipschitzOnWith [TopologicalSpace X] {Φ : X → Z → Z}
+    {f : X → Z} {s : Set Z} {K : ℝ≥0} {x₀ : X} (hK : K < 1)
+    (hΦ : ContinuousAt (Φ · (f x₀)) x₀) (hlip : ∀ᶠ x in 𝓝 x₀, LipschitzOnWith K (Φ x) s)
+    (hfix : ∀ᶠ x in 𝓝 x₀, IsFixedPt (Φ x) (f x)) (hs : ∀ᶠ x in 𝓝 x₀, f x ∈ s) :
+    ContinuousAt f x₀ :=
+  tendsto_of_isFixedPt_of_lipschitzOnWith hK hs.self_of_nhds
+    (by simpa only [ContinuousAt, hfix.self_of_nhds.eq] using hΦ) hlip hfix hs
+
+/-- **Fixed points of contractions depend continuously on a parameter**, within a set `t` of
+parameters: the version of `continuousAt_of_isFixedPt_of_lipschitzOnWith` within `t`, for
+`x₀ ∈ t`. -/
+theorem continuousWithinAt_of_isFixedPt_of_lipschitzOnWith [TopologicalSpace X]
+    {Φ : X → Z → Z} {f : X → Z} {s : Set Z} {t : Set X} {K : ℝ≥0} {x₀ : X} (hK : K < 1)
+    (hx₀ : x₀ ∈ t) (hΦ : ContinuousWithinAt (Φ · (f x₀)) t x₀)
+    (hlip : ∀ᶠ x in 𝓝[t] x₀, LipschitzOnWith K (Φ x) s)
+    (hfix : ∀ᶠ x in 𝓝[t] x₀, IsFixedPt (Φ x) (f x)) (hs : ∀ᶠ x in 𝓝[t] x₀, f x ∈ s) :
+    ContinuousWithinAt f t x₀ :=
+  tendsto_of_isFixedPt_of_lipschitzOnWith hK (hs.self_of_nhdsWithin hx₀)
+    (by simpa only [ContinuousWithinAt, (hfix.self_of_nhdsWithin hx₀).eq] using hΦ) hlip hfix hs
+
+/-- **Fixed points of contractions depend continuously on a parameter**, on a set `t` of
+parameters: if for every `x ∈ t` the map `Φ x` is `K`-Lipschitz on `s`, with `K < 1`, and has the
+fixed point `f x ∈ s`, and if `x' ↦ Φ x' (f x)` is continuous within `t` at `x`, then `f` is
+continuous on `t`. -/
+theorem continuousOn_of_isFixedPt_of_lipschitzOnWith [TopologicalSpace X] {Φ : X → Z → Z}
+    {f : X → Z} {s : Set Z} {t : Set X} {K : ℝ≥0} (hK : K < 1)
+    (hΦ : ∀ x ∈ t, ContinuousWithinAt (Φ · (f x)) t x)
+    (hlip : ∀ x ∈ t, LipschitzOnWith K (Φ x) s) (hfix : ∀ x ∈ t, IsFixedPt (Φ x) (f x))
+    (hs : ∀ x ∈ t, f x ∈ s) :
+    ContinuousOn f t := fun x₀ hx₀ ↦
+  continuousWithinAt_of_isFixedPt_of_lipschitzOnWith hK hx₀ (hΦ x₀ hx₀)
+    (eventually_nhdsWithin_of_forall hlip) (eventually_nhdsWithin_of_forall hfix)
+    (eventually_nhdsWithin_of_forall hs)
 
 /-- **A fixed point lies in every closed invariant set.**  Let `f` be `K`-Lipschitz, `K < 1`, on a
 set `s`, and let `t ⊆ s` be a nonempty closed set which `f` maps into itself.  Then every fixed

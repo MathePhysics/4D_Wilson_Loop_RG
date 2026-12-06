@@ -369,6 +369,12 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply' dep
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.analyticOnNhd_unitAvgLog_apply
 
+/--
+info: 'CoreLean.WilsonLoop.eval_comp_smul_unitQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eval_comp_smul_unitQ
+
 /-! ### `Core.UnitAverageLoops` -/
 
 /--

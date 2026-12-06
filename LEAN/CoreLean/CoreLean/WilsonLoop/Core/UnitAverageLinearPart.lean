@@ -199,6 +199,14 @@ theorem smul_unitQc_eq_fderiv_comp (hL : L ≠ 0) (V : Config N (L * m)) (c : Fi
   rw [smul_apply, ContinuousLinearMap.comp_apply, unitQc_apply, unitQ_apply, smul_smul,
     mul_inv_cancel₀ hL0, one_smul]
 
+/-- **The component at `c` of `L Q̃` is the linear part at `0` of `F(·)(c)`**:
+`ev_c ∘ L Q̃ = D_B F(0)(c)`, for every configuration. -/
+theorem eval_comp_smul_unitQ (hL : L ≠ 0) (V : Config N (L * m)) (c : Fin 4 × Site m) :
+    Form1.eval c ∘L ((L : ℂ) • unitQ r L V) = fderiv ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2) 0 := by
+  ext1 B
+  simp [Form1.eval_apply, unitQ_apply, smul_smul,
+    mul_inv_cancel₀ (Nat.cast_ne_zero.2 hL : (L : ℂ) ≠ 0)]
+
 /-- `F(e^{iA'}; ·)(c)` is holomorphic at `0` for `‖A'‖_c ≤ r_0/4`. -/
 theorem differentiableAt_unitAvgLog_moveC_one_apply_zero (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) {A' : Form1 N (L * m)} (hA' : blockNorm L c A' ≤ unitRadius r L / 4) :

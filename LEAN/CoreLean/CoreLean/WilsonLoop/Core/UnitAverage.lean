@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LocalAverages
+import CoreLean.AverageHoloLogRel
 import CoreLean.WilsonLoop.Core.StepSetting
 import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -103,16 +104,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- `e^{i0} U = U`: the moved configuration at `B = 0` is the configuration.  The same as
-upstream's `CoreLean.RelativeAverage.moveC_zero` (`RelativeAverageLinear.lean`), which this file
-does not import; moving it to `AverageHolo.lean`, the file of `moveC`, would rebuild a large part
-of upstream's library. -/
-@[simp]
-theorem AverageHolo.moveC_zero {n : ℕ} (U : Config N n) : AverageHolo.moveC U 0 = U := by
-  funext ρ z
-  ext : 1
-  simp [AverageHolo.moveC, expU]
 
 namespace WilsonLoop
 
