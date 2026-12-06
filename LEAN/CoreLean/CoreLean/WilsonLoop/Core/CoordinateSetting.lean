@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 import CoreLean.UnitLinearising
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 
 /-!
 # A setting of the coordinates and the linearising transformation on the unit lattice
@@ -180,10 +181,9 @@ variable (R E : Type*) [Semiring R] [AddCommMonoid E] [Module R E] [TopologicalS
 
 /-- **The splitting of the functions on `𝖻'`** into their restriction to `𝖻'^*` and their values
 at the central bonds of `𝖼'`: the continuous linear equivalence of the functions defined by
-`bondEquiv`. -/
+`bondEquiv` (`ContinuousLinearEquiv.piSumSplit`). -/
 def bondSplit : (S.fine → E) ≃L[R] (S.starBonds → E) × (S.coarse → E) :=
-  (ContinuousLinearEquiv.piCongrLeft R (fun _ ↦ E) (S.bondEquiv hL)).symm.trans
-    (ContinuousLinearEquiv.sumPiEquivProdPi R _ _ fun _ ↦ E)
+  ContinuousLinearEquiv.piSumSplit (S.bondEquiv hL) R E
 
 variable {R E}
 
@@ -203,8 +203,7 @@ theorem bondSplit_symm_apply_bondEquiv (p : (S.starBonds → E) × (S.coarse →
     (s : S.starBonds ⊕ S.coarse) :
     (S.bondSplit hL R E).symm p (S.bondEquiv hL s) = Sum.elim p.1 p.2 s := by
   rcases s with b | c
-  · exact congrFun (congrArg Prod.fst ((S.bondSplit hL R E).apply_symm_apply p)) b
-  · exact congrFun (congrArg Prod.snd ((S.bondSplit hL R E).apply_symm_apply p)) c
+  exacts [Equiv.piSumSplit_symm_apply_inl p b, Equiv.piSumSplit_symm_apply_inr p c]
 
 end CoordinateSets
 

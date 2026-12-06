@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
@@ -557,6 +558,38 @@ info: 'Matrix.IsHermitian.im_trace' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs in
 #print axioms Matrix.IsHermitian.im_trace
+
+/-! ### `ForMathlib.LinearAlgebra.Determinant` -/
+
+/--
+info: 'LinearMap.toMatrix_prod_eq_fromBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.toMatrix_prod_eq_fromBlocks
+
+/--
+info: 'LinearMap.det_eq_mul_of_fst_comp_comp_inr_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_eq_mul_of_fst_comp_comp_inr_eq_zero
+
+/--
+info: 'LinearMap.det_eq_mul_of_snd_comp_comp_inl_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_eq_mul_of_snd_comp_comp_inl_eq_zero
+
+/--
+info: 'LinearMap.det_eq_of_fst_comp_eq_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_eq_of_fst_comp_eq_fst
+
+/--
+info: 'LinearMap.det_eq_of_snd_comp_eq_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_eq_of_snd_comp_eq_snd
 
 /-! ### `ForMathlib.LinearAlgebra.FiberChart` -/
 

@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpa
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.PiSumSplit
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
 import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
@@ -531,6 +532,62 @@ info: 'MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral' depends on axi
 -/
 #guard_msgs in
 #print axioms MeasureTheory.Measure.tilted_eq_withDensity_div_lintegral
+
+/-! ### `ForMathlib.MeasureTheory.PiSumSplit` -/
+
+/--
+info: 'Equiv.piSumSplit_symm_apply_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Equiv.piSumSplit_symm_apply_inl
+
+/--
+info: 'Equiv.piSumSplit_symm_apply_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Equiv.piSumSplit_symm_apply_inr
+
+/--
+info: 'Equiv.continuous_piSumSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Equiv.continuous_piSumSplit
+
+/--
+info: 'Equiv.continuous_piSumSplit_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Equiv.continuous_piSumSplit_symm
+
+/--
+info: 'MeasureTheory.measurePreserving_piSumSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_piSumSplit
+
+/--
+info: 'MeasureTheory.volume_measurePreserving_piSumSplit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.volume_measurePreserving_piSumSplit
+
+/--
+info: 'ContinuousLinearMap.piInr_apply_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.piInr_apply_inl
+
+/--
+info: 'ContinuousLinearMap.piInr_apply_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.piInr_apply_inr
+
+/--
+info: 'ContinuousLinearMap.coe_piInr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.coe_piInr
 
 /-! ### `ForMathlib.MeasureTheory.ProductPi` -/
 

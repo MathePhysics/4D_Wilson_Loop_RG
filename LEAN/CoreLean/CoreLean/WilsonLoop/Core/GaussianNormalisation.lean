@@ -105,8 +105,7 @@ theorem CoordinateSets.measurePreserving_bondSplit {L m : ℕ} [NeZero m] (S : C
     (hL : Odd L) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasureSpace E]
     [BorelSpace E] [SigmaFinite (volume : Measure E)] :
     MeasurePreserving (S.bondSplit hL ℝ E) volume volume :=
-  (volume_measurePreserving_sumPiEquivProdPi fun _ ↦ E).comp
-    ((volume_measurePreserving_piCongrLeft (fun _ ↦ E) (S.bondEquiv hL)).symm _)
+  volume_measurePreserving_piSumSplit _
 
 /-! ### The Gaussian normalisation of the data of the form of the unit lattice -/
 
