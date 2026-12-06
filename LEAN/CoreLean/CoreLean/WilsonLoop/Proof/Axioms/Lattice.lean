@@ -562,6 +562,12 @@ info: 'CoreLean.WilsonLoop.GField.glue_restrict' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.glue_restrict
 
+/--
+info: 'CoreLean.WilsonLoop.GField.continuous_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.continuous_glue
+
 /-! ### `Lattice.WeightedAction` -/
 
 /--

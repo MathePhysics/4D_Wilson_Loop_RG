@@ -382,6 +382,24 @@ theorem proj_val (X : LieSpace hG) : proj hG (val X) = X :=
 
 theorem proj_eq_mk {A : Mat} (hA : A ∈ G.lie) : proj hG A = mk A hA := proj_val (mk A hA)
 
+open scoped Matrix.Norms.L2Operator in
+/-- `logChart` is the projection onto `𝔤` of `arg W`. -/
+theorem logChart_eq_proj (W : G.carrier) :
+    logChart hG W = proj hG
+      (Unitary.argSelfAdjoint ⟨((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat), G.unitary _ W.2⟩) :=
+  rfl
+
+open scoped Matrix.Norms.L2Operator in
+/-- **`logChart` is `(1/i) log` near `1`** (Core, `lem:logarithm`(ii)): on the ball `‖W - 1‖ ≤ r_G`
+of `G`, `logChart W = (1/i) log W`, with the logarithm series (`IsLogRadius.logM_eq`), the
+projection onto `𝔤` changing nothing there (`IsLogRadius.smul_logM_mem_lie`). -/
+theorem logChart_eq_proj_smul_logM {r : ℝ} (hr : G.IsLogRadius r) {W : G.carrier}
+    (hW : ‖((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1‖ ≤ r) :
+    logChart hG W =
+      proj hG ((1 / Complex.I : ℂ) • LogM ((W : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat)) := by
+  rw [logChart_eq_proj, hr.logM_eq hW, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero,
+    one_smul]
+
 variable (hG) in
 /-- **The real linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`**: `proj ∘ T ∘ val`.
 If `T` maps `𝔤` to itself, it is the restriction of `T` to `𝔤` (`compress_eq_restrict`); the

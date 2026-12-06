@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.Core.FluctuationChart
 
 /-!
 # The Jacobian of the coordinates of the fluctuation
@@ -21,7 +20,10 @@ theorem are in `Core/FluctuationCoordinates.lean`.
 ## Main statements
 
 * `CoreLean.WilsonLoop.integral_eq_integral_fluctCoord`: `thm:fluctuation-coordinates`(iii),
-  `eq:fluctuation-jacobian`, sorried.
+  `eq:fluctuation-jacobian`, from the change of variables by the adapted chart `Ψ`
+  (`isAdaptedChart_fluctCoord`, `Core/FluctuationChart.lean`).
+* `CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian`: the Jacobian of the chart is `𝒥`
+  (`eq:central-change`), sorried.
 
 ## Implementation notes
 
@@ -90,6 +92,26 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
   {F : GField G (L * m)} {𝒲 : Set (S.coarse → G.carrier)}
   {Vref : (S.coarse → G.carrier) → GField G (L * m)} {a₈ : ℝ}
 
+/-- **The Jacobian of the chart is `eq:jacobian`** (Core, the proof of
+`thm:fluctuation-coordinates`(iii), "the central bond of one coarse bond", "the determinant of the
+linearising transformation" and "(iii)"): on `𝒲 × {‖B̃‖_∞ ≤ a_8}`, the Jacobian
+`∏_{b ∈ 𝖻'^*} σ(B̃(b)) / |det ∂_κ M(Ψ(W, B̃))|` of the change of variables by the adapted chart
+(`chartJacobian`, `isAdaptedChart_fluctCoord`) is `𝒥(W, B̃)` (`fluctJacobian`).  The Core's proof:
+`∂_κ M(Ψ)` is block diagonal over `c ∈ 𝖼'`, with the blocks `(q + P) D(-B'(b₀(c)), 0)` in the
+exponential charts centred at `V^ref_W` and recentred at `Ψ(W, B̃)`, where
+`σ(B'(b₀))|det D(-B'(b₀), 0)| = σ₀` and `det(q + P) = det q / det(I - q⁻¹K)`
+(`eq:central-jacobian`, `eq:central-change`); `h ∂D̃/∂B (C B̃)` is block diagonal with the blocks
+`q⁻¹K_c`; and `B'_W(B̃) = B̃` on `𝖻'^*`.  Upstream proves the same identity on the multiscale
+lattices (`CoreLean.RetainedUnit.CoordFamily.Jac_identity`, `det_Ac_relation`). -/
+theorem chartJacobian_eq_fluctJacobian [NeZero m] (hL : Odd L) (hm : 3 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {W : S.coarse → G.carrier} (hW : W ∈ 𝒲) {B : S.starBonds → LieSpace hG}
+    (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    chartJacobian hG (S.bondEquiv hL) (fun W B ↦ fluctCoord hG r L S (Vref W) B)
+      (averageChartDeriv hG r S F) W B = fluctJacobian hG r L S (Vref W).toConfig B := by
+  sorry
+
 /-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**: for a bounded Borel function
 `Φ` of the gauge fields on `𝖻'` which vanishes outside the image of `Ψ` and a bounded Borel function
 `f` of the gauge fields on `𝖼'`,
@@ -97,9 +119,11 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput} {m : ℕ}
 `∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{‖B̃‖_∞ ≤ a_8} Φ(Ψ(W, B̃)) 𝒥(W, B̃) dB̃ dW`,
 
 with the product Haar measures on `𝖻'` and `𝖼'` and the product Lebesgue measure on the functions
-on `𝖻'^*` with values in `𝔤`. -/
+on `𝖻'^*` with values in `𝔤`.  It is the change of variables by the adapted chart `Ψ`
+(`isAdaptedChart_fluctCoord`, `IsAdaptedChart.integral_eq`), whose Jacobian is `𝒥`
+(`chartJacobian_eq_fluctJacobian`). -/
 theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsReferenceFamily hr S F 𝒲 Vref) (ha₈ : 0 < a₈)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
     (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
     {Φ : (S.fine → G.carrier) → ℝ} (hΦ : Measurable Φ) (hΦb : ∃ C, ∀ V, |Φ V| ≤ C)
     (hΦ0 : ∀ V, (∀ W ∈ 𝒲, ∀ B : S.starBonds → LieSpace hG, ‖lieForm hG S.starBonds B‖ ≤ a₈ →
@@ -109,7 +133,14 @@ theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
       ∫ W in 𝒲, f W * ∫ B in {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈},
         Φ (fluctCoord hG r L S (Vref W) B) * fluctJacobian hG r L S (Vref W).toConfig B
           ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
-  sorry
+  have : NeZero m := ⟨by omega⟩
+  have hΨ := isAdaptedChart_fluctCoord (hG := hG) hL hm hV ha₈'
+  rw [show (fun Vj ↦ f (coarseAverage hr S (GField.glue S.fine Vj F)) * Φ Vj) =
+      fun Vj ↦ f (glueAverage hr S F Vj) * Φ Vj from rfl,
+    hΨ.integral_eq hf hfb hΦ hΦb fun V hV' ↦ hΦ0 V fun W hW B hB he ↦ hV' ⟨(W, B), ⟨hW, hB⟩, he⟩]
+  refine setIntegral_congr_fun hV.measurableSet fun W hW ↦ congrArg (f W * ·) ?_
+  exact setIntegral_congr_fun hΨ.measurableSet_fiber fun B hB ↦
+    congrArg (_ * ·) (chartJacobian_eq_fluctJacobian hL hm hV ha₈' hW hB)
 
 end Theorem
 

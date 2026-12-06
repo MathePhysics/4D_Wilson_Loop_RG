@@ -61,8 +61,8 @@ file defines the coordinates and proves parts (i) and (ii) of the theorem; the J
 * **The number `a_8`.**  The Core fixes a number `a_8` subject to the conditions
   `eq:coordinates-constant`, of which only the first, `(2 + 4 L³ C_ul) a_8 ≤ a_7`, is used in the
   proof of (i)–(iii) (the others serve `prop:action-fluctuation`).  The statements here hold for
-  every `a_8` with this first condition, positive for (ii) (the image) and (iii), which includes
-  the Core's `a_8`; (i) and the injectivity in (ii) do not need `a_8 > 0`.
+  every `a_8` with this first condition, positive for the image in (ii), which includes the
+  Core's `a_8`; (i), the injectivity in (ii) and (iii) do not need `a_8 > 0`.
 * **The proof of (i), (ii)** follows the Core.  The reference fields are gauge fields, so that the
   setting is real (`IsRealCoordinateSetting.of_gField`, `Core/RealUnitAverage.lean`) and
   `B'_W(B̃)` has values in `𝔤`; the averages of `Ψ(W, B̃)` are those of `e^{iB'} V^ref`
@@ -328,14 +328,34 @@ structure IsReferenceFamily (F : GField G (L * m)) (𝒲 : Set (S.coarse → G.c
 variable {hr S} {F : GField G (L * m)} {𝒲 : Set (S.coarse → G.carrier)}
   {Vref : (S.coarse → G.carrier) → GField G (L * m)} {a₈ : ℝ}
 
+omit [CompactSpace G.carrier] in
+/-- **`e^{iX} V^ref` completed by the fixed field, on the two blocks of `c ∈ 𝖼'`** (Core, the proof
+of `thm:fluctuation-coordinates`, "the fixed field"): for a gauge field `v = e^{iX} V^ref` on `𝖻'`,
+with a function `X` on `𝖻'` with values in `𝔤`, `v` completed by the fixed field is the
+configuration `e^{iX} V^ref` (`X` extended by zero) on the bonds of `B^1(c)`, which lie in
+`𝖻' ∪ 𝖿'`, since `V^ref` is the fixed field on `𝖿'`. -/
+theorem IsCoordinateSetting.toConfig_glue_apply_eq_moveC {V : GField G (L * m)}
+    (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) {v : S.fine → G.carrier}
+    {X : S.fine → LieSpace hG} (hv : ∀ b, v b = LieSpace.expChart (X b) * V b.1.1 b.1.2)
+    {c : Fin 4 × Site m} (hc : c ∈ S.coarse) {σ : Fin 4} {w : Site (L * m)}
+    (hw : blockPair L c.1 c.2 w) (hw' : blockPair L c.1 c.2 (w + unit _ σ)) :
+    (GField.glue S.fine v F).toConfig σ w =
+      AverageHolo.moveC V.toConfig (lieForm hG S.fine X) σ w := by
+  by_cases hb : (σ, w) ∈ S.fine
+  · simp only [GField.toConfig, GField.glue_of_mem hb, hv, AverageHolo.moveC,
+      lieForm_apply_of_mem X hb, Subgroup.coe_mul, LieSpace.coe_expChart]
+  · have hf := hS.eq_fixed (σ, w) ⟨hb, c, hc, hw, hw'⟩
+    simp only [GField.toConfig] at hf
+    simp only [GField.toConfig, GField.glue_of_notMem hb, AverageHolo.moveC,
+      lieForm_apply_of_notMem X hb, smul_zero, expU_zero, one_mul, hf]
+
 /-- **The averages of `e^{iX} V^ref` on `𝖼'`, completed by the fixed field** (Core, the proof of
 `thm:fluctuation-coordinates`, "the fixed field"): for a gauge field `v = e^{iX} V^ref` on `𝖻'`,
 with a function `X` on `𝖻'` with values in `𝔤` and `‖X‖_∞ < r_0`, the average at `c ∈ 𝖼'` of `v`
 completed by the fixed field is that of `V^ref` if and only if `F(X)(c) = 0` (`eq:unit-average`,
-`X` extended by zero).  The average at `c` reads the bonds of `B^1(c)` (`lem:average`(ii)), which
-lie in `𝖻' ∪ 𝖿'`, and `V^ref` is the fixed field on `𝖿'`; so it is the average of `e^{iX} V^ref`,
-and the matrix under the logarithm of `eq:unit-average` is within `1/4` of `1`
-(`lem:unit-average-bond`(i)). -/
+`X` extended by zero).  The average at `c` reads the bonds of `B^1(c)` (`lem:average`(ii)), where
+`v` completed by the fixed field is `e^{iX} V^ref` (`toConfig_glue_apply_eq_moveC`), and the matrix
+under the logarithm of `eq:unit-average` is within `1/4` of `1` (`lem:unit-average-bond`(i)). -/
 theorem IsCoordinateSetting.blockAverage_glue_eq_iff {V : GField G (L * m)}
     (hS : IsCoordinateSetting G r S F.toConfig V.toConfig) (hL : Odd L) (hm : 2 ≤ m)
     {v : S.fine → G.carrier} {X : S.fine → LieSpace hG}
@@ -345,18 +365,23 @@ theorem IsCoordinateSetting.blockAverage_glue_eq_iff {V : GField G (L * m)}
       unitAvgLog r L V.toConfig (lieForm hG S.fine X) c.1 c.2 = 0 := by
   have e : (GField.glue S.fine v F).toConfig.blockAverage r L c.1 c.2 =
       (AverageHolo.moveC V.toConfig (lieForm hG S.fine X)).blockAverage r L c.1 c.2 :=
-    Config.blockAverage_congr hL hm fun σ w hw hw' ↦ by
-      by_cases hb : (σ, w) ∈ S.fine
-      · simp only [GField.toConfig, GField.glue_of_mem hb, hv, AverageHolo.moveC,
-          lieForm_apply_of_mem X hb, Subgroup.coe_mul, LieSpace.coe_expChart]
-      · have hf := hS.eq_fixed (σ, w) ⟨hb, c, hc, hw, hw'⟩
-        simp only [GField.toConfig] at hf
-        simp only [GField.toConfig, GField.glue_of_notMem hb, AverageHolo.moveC,
-          lieForm_apply_of_notMem X hb, smul_zero, expU_zero, one_mul, hf]
+    Config.blockAverage_congr hL hm fun _ _ hw hw' ↦ hS.toConfig_glue_apply_eq_moveC hv hc hw hw'
   obtain ⟨u, A, h⟩ := hS.near c hc
   rw [Subtype.ext_iff, coe_blockAverage_apply, coe_blockAverage_apply, e,
     unitAvgLog_apply_eq_zero_iff ((norm_blockAverage_mul_inv_sub_one_le hr hL hm h
       ((blockNorm_le_norm c _).trans_lt hX)).trans_lt (by norm_num))]
+
+/-- **`‖B'_W(B̃)‖_∞ ≤ a_7`** (Core, the proof of `thm:fluctuation-coordinates`, "the number
+`a_8`"), for `W ∈ 𝒲` and `‖B̃‖_∞ ≤ a_8`. -/
+theorem IsReferenceFamily.norm_lieForm_linearisedField_le (hL : Odd L) (hm : 2 ≤ m)
+    (hV : IsReferenceFamily hr S F 𝒲 Vref)
+    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
+    {W : S.coarse → G.carrier} (hW : W ∈ 𝒲) {B : S.starBonds → LieSpace hG}
+    (hB : ‖lieForm hG S.starBonds B‖ ≤ a₈) :
+    ‖lieForm hG S.fine (linearisedField hG r L S (Vref W).toConfig B)‖ ≤ unitFixedRadius r L :=
+  have hS := IsRealCoordinateSetting.of_gField (hV.isCoordinateSetting W hW)
+  hS.norm_lieForm_linearisedField_le hr hL hm
+    (hS.norm_unitProj_le_unitFixedRadius_div_two hr hL hm ha₈' hB)
 
 /-- **`thm:fluctuation-coordinates`(i)**: the averages of `Ψ(W, B̃)` on `𝖼'`, taken with the fixed
 field on `𝖿'`, are `W`, for `W ∈ 𝒲` and `‖B̃‖_∞ ≤ a_8`. -/
@@ -369,7 +394,7 @@ theorem coarseAverage_glue_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
   have hS := IsRealCoordinateSetting.of_gField (hV.isCoordinateSetting W hW)
   have hC := hS.norm_unitProj_le_unitFixedRadius_div_two hr hL (by omega) ha₈' hB
   have hC' := hC.trans (half_le_self (unitFixedRadius_pos hr.pos hL.pos).le)
-  have hX := (hS.norm_lieForm_linearisedField_le hr hL (by omega) hC).trans_lt
+  have hX := (hV.norm_lieForm_linearisedField_le hL (by omega) ha₈' hW hB).trans_lt
     ((unitFixedRadius_le_unitRadius_div_two hr.pos hL.pos).trans_lt
       (half_lt_self (unitRadius_pos hr.pos hL.pos)))
   conv_rhs => rw [← hV.coarseAverage_eq W hW]

@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CoordinateSetting
+import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.LieForm
@@ -217,6 +218,71 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.eq_unitLinearising_add_unitH_unit
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.eq_unitLinearising_add_unitH_unitC
 
+/-! ### `Core.FluctuationChart` -/
+
+/--
+info: 'CoreLean.WilsonLoop.toConfig_glue_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.toConfig_glue_expChartAt
+
+/--
+info: 'CoreLean.WilsonLoop.proj_comp_averageChartDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.proj_comp_averageChartDeriv
+
+/--
+info: 'CoreLean.WilsonLoop.continuousAt_averageChartDeriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousAt_averageChartDeriv
+
+/--
+info: 'CoreLean.WilsonLoop.continuousAt_glueAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousAt_glueAverage
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_glueAverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_glueAverage
+
+/--
+info: 'CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.avgLoopsLtAt_glue_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.continuousOn_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.continuousOn_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.det_kappaBlock_averageChartDeriv_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius
+
+/--
+info: 'CoreLean.WilsonLoop.isAdaptedChart_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isAdaptedChart_fluctCoord
+
 /-! ### `Core.FluctuationCoordinates` -/
 
 /--
@@ -353,6 +419,22 @@ info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie
 
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.toConfig_glue_apply_eq_moveC' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.toConfig_glue_apply_eq_moveC
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.norm_lieForm_linearisedField_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.norm_lieForm_linearisedField_le
+
 /-! ### `Core.FluctuationJacobian` -/
 
 /--
@@ -363,6 +445,12 @@ info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian
 
 /-! ### `Core.LieForm` -/
 

@@ -28,7 +28,7 @@ of the terms of a density, which act as the identity on the block field near the
 
 * `GField.restrict_glue`, `GField.glue_restrict`: restriction and gluing are inverse.
 * `GField.glue_eq_splitEquiv_symm`: gluing is the inverse of the splitting.
-* `GField.measurable_glue`, `GField.measurable_restrict`.
+* `GField.measurable_glue`, `GField.measurable_restrict`, `GField.continuous_glue`.
 * `GField.measurePreserving_splitEquiv`: the product `dU` of the Haar measures is the product of
   the products over `B` and over its complement.
 -/
@@ -111,6 +111,14 @@ theorem measurable_glue :
   refine (splitEquiv B).symm.measurable.comp (measurable_fst.prodMk ?_)
   exact Measurable.of_eval fun b : {b // b ∉ B} ↦ (measurable_pi_apply b.1.2).comp
     ((measurable_pi_apply b.1.1).comp measurable_snd)
+
+variable (B) in
+/-- The gluing is continuous in the field on `B`. -/
+theorem continuous_glue (w : GField G m) : Continuous fun v : B → G.carrier ↦ glue B v w :=
+  continuous_pi fun μ ↦ continuous_pi fun x ↦ by
+    by_cases h : (μ, x) ∈ B
+    · simpa only [glue_of_mem h] using continuous_apply _
+    · simpa only [glue_of_notMem h] using continuous_const
 
 variable (G) in
 /-- **The splitting of the Haar measure** along a set `B` of bonds: under `splitEquiv B`, the
