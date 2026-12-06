@@ -30,10 +30,26 @@ sequence `D.toSeqDom` has these sets as its domains.
   of `X` if and only if it lies in `X`; so `toTorus` is injective and order-reflecting.
 * `CoreLean.WilsonLoop.Scales.toTorus_sites`: the cells of the sites of a cube of the grid of side
   `L^e` make up the closed cube of side `a_e` centred at its centre (Core, `def:grids`).
+* `CoreLean.WilsonLoop.Scales.mem_lat_iff_exists_centre`: the points of `T^{(e)}` are the centres
+  of the cubes of the grid of side `L^e`; `CoreLean.WilsonLoop.Scales.toTorus_unionSites`,
+  `CoreLean.WilsonLoop.Scales.toTorus_unionSites_of_mem_iff`,
+  `CoreLean.WilsonLoop.Scales.exists_toTorus_eq_biUnion_cell`: unions of cubes of a grid as
+  unions of closed cubes of the torus (upstream's `cubesOf`, `IsCubeUnion`).
 * `CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le`: a fine site within `d a₀` of a point of the
   cell of `y` is within the `ℓ^∞`-distance `d` of `y`.
 * `CoreLean.WilsonLoop.Scales.le_dist_of_distGE`: our separation `DistGE` of two sets of sites
   bounds the distance of the points of their closed unions of cells.
+* `CoreLean.WilsonLoop.Scales.exists_mem_Δ_dist_le`: the cells of two fine sites at the
+  `ℓ^∞`-distance `d ≥ 1` have points at the distance `(d - 1) a₀`.
+* `CoreLean.WilsonLoop.Scales.setDist_compl_toTorus_le`,
+  `CoreLean.WilsonLoop.Scales.exists_setDist_compl_toTorus_eq`: the distance from the complement
+  of a closed union of fine cells to the cells of a subset is `(|x - y|_∞ - 1) a₀` at the closest
+  sites, a whole number of fine spacings.
+* `CoreLean.WilsonLoop.Scales.le_setDist_compl_toTorus_iff`,
+  `CoreLean.WilsonLoop.Scales.lt_setDist_compl_toTorus_iff`: the two separations of the minimal
+  sequences on the torus (at least `M₁ a₀`, greater than `27 M_c a_n`; upstream's
+  `CoreLean.RetainedSmallField.minimalFirst`, `CoreLean.RetainedSmallField.minimalNext`) are our
+  `CoreLean.WilsonLoop.DistGE`.
 * `CoreLean.WilsonLoop.Scales.sp_eq_spacing`, `CoreLean.WilsonLoop.Scales.eta_eq_spacing_zero`:
   upstream's spacings `sp L k j` and `a₀ = eta L k` are `CoreLean.WilsonLoop.Scales.spacing`.
 * `CoreLean.WilsonLoop.DomainSeq.ef_image_cast`,
@@ -230,6 +246,157 @@ theorem le_dist_of_distGE {d : ℕ} (h : DistGE d X Y) {z w : Tor (ellT S.L S.mT
   · have hd' : (d : ℝ) + 1 ≤ Blocks.dinf x y := by exact_mod_cast (by omega : d + 1 ≤ _)
     nlinarith
 
+/-- **The closest points of the cells of two fine sites**: the cells `Δ₀(x)`, `Δ₀(y)` of two
+distinct fine sites have points at the distance at most `(|x - y|_∞ - 1) a₀` (the faces which face
+each other); with `CoreLean.WilsonLoop.Scales.le_dist_of_distGE`, this is the distance of the two
+cells. -/
+theorem exists_mem_Δ_dist_le {x y : Site S.size} (hxy : x ≠ y) :
+    ∃ p ∈ Δ S.L S.k S.mT 0 (S.emb x), ∃ q ∈ Δ S.L S.k S.mT 0 (S.emb y),
+      dist p q ≤ ((Blocks.dinf x y : ℝ) - 1) * eta S.L S.k := by
+  set η := eta S.L S.k with hη_def
+  have hη : 0 < η := eta_pos S.L_pos
+  have h1 : 1 ≤ Blocks.dinf x y := Nat.one_le_iff_ne_zero.2 (mt Blocks.dinf_eq_zero.1 hxy)
+  have hd : (0 : ℝ) ≤ ((Blocks.dinf x y : ℝ) - 1) * η :=
+    mul_nonneg (by rw [sub_nonneg]; exact_mod_cast h1) hη.le
+  -- the integer coordinates `v` of `x - y`, with `|v_ν| ≤ |x - y|_∞`
+  obtain ⟨v, hv_def⟩ : ∃ v : Fin 4 → ℤ, v = fun ν ↦ (x ν - y ν).valMinAbs := ⟨_, rfl⟩
+  have hv (ν : Fin 4) : |((v ν - (v ν).sign : ℤ) : ℝ)| ≤ (Blocks.dinf x y : ℝ) - 1 := by
+    have h2 : |v ν| ≤ (Blocks.dinf x y : ℤ) := by
+      rw [Int.abs_eq_natAbs, hv_def]; exact_mod_cast Blocks.cd_le_dinf x y ν
+    have h3 : |v ν - (v ν).sign| ≤ (Blocks.dinf x y : ℤ) - 1 := by
+      rw [abs_le] at h2 ⊢
+      rcases lt_trichotomy (v ν) 0 with h | h | h
+      · rw [Int.sign_eq_neg_one_of_neg h]; omega
+      · rw [h, Int.sign_zero]; omega
+      · rw [Int.sign_eq_one_of_pos h]; omega
+    rw [← Int.cast_abs]; exact_mod_cast h3
+  -- the points `p = x a₀ - w` and `q = y a₀ + w`, `w = sign(v) a₀ / 2`
+  set w : Tor (ellT S.L S.mT) := fun ν ↦
+    ((((v ν).sign : ℝ) / 2 * η : ℝ) : AddCircle (ellT S.L S.mT))
+  have hw : ‖w‖ ≤ η / 2 := by
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun ν ↦ (norm_coe_le _).trans ?_
+    have : |((v ν).sign : ℝ)| ≤ 1 := by
+      rcases lt_trichotomy (v ν) 0 with h | h | h <;> simp [Int.sign_eq_neg_one_of_neg,
+        Int.sign_eq_one_of_pos, h]
+    rw [abs_mul, abs_div, abs_of_pos hη, abs_two]
+    nlinarith
+  refine ⟨S.emb x - w, ?_, S.emb y + w, ?_, ?_⟩
+  · rw [Δ, mem_cell, sp_eq_natCast_mul_eta, pow_zero, Nat.cast_one, one_mul, sub_sub_cancel_left,
+      norm_neg, ← hη_def]
+    exact hw
+  · rw [Δ, mem_cell, sp_eq_natCast_mul_eta, pow_zero, Nat.cast_one, one_mul, add_sub_cancel_left,
+      ← hη_def]
+    exact hw
+  rw [dist_eq_norm]
+  refine (pi_norm_le_iff_of_nonneg hd).2 fun ν ↦ ?_
+  have e : (S.emb x - w - (S.emb y + w)) ν =
+      ((((v ν - (v ν).sign : ℤ) : ℝ) * η : ℝ) : AddCircle (ellT S.L S.mT)) := by
+    have h := emb_coord_sub (N := S.size) (k := S.k) (m := S.mT) S.L_pos rfl (x ν) (y ν)
+    simp only [Pi.sub_apply, Pi.add_apply, w, hv_def, Scales.emb, Lattices.emb, ← hη_def] at h ⊢
+    rw [show ∀ a b c : AddCircle (ellT S.L S.mT), a - c - (b + c) = (a - b) - (c + c) from
+      fun a b c ↦ by abel, h, ← AddCircle.coe_add, ← AddCircle.coe_sub]
+    congr 1
+    push_cast
+    ring
+  rw [e]
+  refine (norm_coe_le _).trans ?_
+  rw [abs_mul, abs_of_pos hη]
+  exact mul_le_mul_of_nonneg_right (hv ν) hη.le
+
+/-- The complement of the closed union of the cells of `X` is nonempty if and only if `X` misses a
+fine site. -/
+theorem compl_toTorus_nonempty_iff : (S.toTorus X)ᶜ.Nonempty ↔ Xᶜ.Nonempty := by
+  refine ⟨fun ⟨z, hz⟩ ↦ ?_, fun ⟨x, hx⟩ ↦ ⟨S.emb x, mt emb_mem_toTorus.1 (Finset.mem_compl.1 hx)⟩⟩
+  by_contra h
+  rw [Finset.not_nonempty_iff_eq_empty, Finset.compl_eq_empty_iff] at h
+  rw [h, toTorus_univ] at hz
+  exact hz (mem_univ z)
+
+/-! ### The distance from the complement of a closed union of cells -/
+
+/-- **The distance from the complement of a closed union of cells, from below**: if the sites of
+`Y` satisfy `|x - y|_∞ - 1 ≥ d` for the sites `x ∉ X` (`CoreLean.WilsonLoop.DistGE`), the cells of
+`Y` lie at the distance at least `d a₀` from the complement of the cells of `X`. -/
+theorem le_setDist_compl_toTorus {d : ℕ} (hX : Xᶜ.Nonempty) (hY : Y.Nonempty)
+    (h : DistGE d Xᶜ Y) : d * eta S.L S.k ≤ setDist (S.toTorus X)ᶜ (S.toTorus Y) :=
+  le_setDist (compl_toTorus_nonempty_iff.2 hX)
+    (let ⟨y, hy⟩ := hY; ⟨S.emb y, emb_mem_toTorus.2 hy⟩) fun _ hz _ hw ↦
+      le_dist_of_distGE h (compl_toTorus_subset X hz) hw
+
+/-- **The distance from the complement of a closed union of cells, from above**: for sites
+`x ∉ X` and `y ∈ Y` with `x ≠ y`, the complement of the cells of `X` comes within
+`(|x - y|_∞ - 1) a₀` of the cells of `Y`: the closest points of the cells of `x` and `y`
+(`exists_mem_Δ_dist_le`) are at this distance, and the one of the cell of `x` is a limit of points
+outside the cells of `X` (`CoreLean.Lattices.mem_closure_compl_of_not_subset`). -/
+theorem setDist_compl_toTorus_le {x y : Site S.size} (hx : x ∉ X) (hy : y ∈ Y) (hxy : x ≠ y) :
+    setDist (S.toTorus X)ᶜ (S.toTorus Y) ≤ ((Blocks.dinf x y : ℝ) - 1) * eta S.L S.k := by
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mem_Δ_dist_le hxy
+  have hpT : ellT S.L S.mT = (S.size : ℕ) * sp S.L S.k 0 := by
+    rw [sp_eq_natCast_mul_eta, pow_zero, Nat.cast_one, one_mul]
+    exact ellT_eq_N S.L_pos rfl
+  have hX : S.toTorus X = ⋃ c ∈ S.emb '' (X : Set (Site S.size)), cell (sp S.L S.k 0) c := by
+    rw [biUnion_image]
+    rfl
+  have hcX : ¬ cell (sp S.L S.k 0) (S.emb x) ⊆ S.toTorus X := fun h ↦
+    hx (emb_mem_toTorus.1 (h (mem_cell.2 (by
+      rw [sub_self, norm_zero]; exact div_nonneg (sp_pos S.L_pos 0).le zero_le_two))))
+  have hT (x' : Site S.size) : S.emb x' ∈ Lat (ellT S.L S.mT) (sp S.L S.k 0) := by
+    have h := mem_range_self (f := S.emb) x'
+    rwa [S.range_emb] at h
+  rw [hX] at hcX ⊢
+  exact (setDist_le_of_mem_closure (mem_closure_compl_of_not_subset (sp_pos S.L_pos 0)
+    (NeZero.pos S.size) hpT (by rintro _ ⟨x', -, rfl⟩; exact hT x') (hT x) hcX hp)
+    (mem_toTorus.2 ⟨y, hy, hq⟩)).trans hpq
+
+/-- **The distance from the complement of a closed union of cells is a whole number of fine
+spacings**: for `Y ⊆ X`, both `Xᶜ` and `Y` nonempty, the distance from the complement of the cells
+of `X` to the cells of `Y` is `m a₀`, `m = |x - y|_∞ - 1` at the closest sites `x ∉ X`, `y ∈ Y`;
+so `DistGE d Xᶜ Y` holds if and only if `d ≤ m`. -/
+theorem exists_setDist_compl_toTorus_eq (hYX : Y ⊆ X) (hX : Xᶜ.Nonempty) (hY : Y.Nonempty) :
+    ∃ m : ℕ, setDist (S.toTorus X)ᶜ (S.toTorus Y) = m * eta S.L S.k ∧
+      ∀ d, DistGE d Xᶜ Y ↔ d ≤ m := by
+  obtain ⟨⟨x, y⟩, hxy, hmin⟩ :=
+    (Xᶜ ×ˢ Y).exists_min_image (fun p ↦ Blocks.dinf p.1 p.2) (hX.product hY)
+  rw [Finset.mem_product] at hxy
+  have hne : x ≠ y := fun h ↦ Finset.mem_compl.1 hxy.1 (hYX (h ▸ hxy.2))
+  have hd (d : ℕ) : DistGE d Xᶜ Y ↔ d ≤ Blocks.dinf x y - 1 :=
+    ⟨fun h ↦ h x hxy.1 y hxy.2, fun h x' hx' y' hy' ↦
+      h.trans (Nat.sub_le_sub_right (hmin (x', y') (Finset.mem_product.2 ⟨hx', hy'⟩)) 1)⟩
+  refine ⟨Blocks.dinf x y - 1, le_antisymm ?_ ?_, hd⟩
+  · rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.2 (mt Blocks.dinf_eq_zero.1 hne)), Nat.cast_one]
+    exact setDist_compl_toTorus_le (Finset.mem_compl.1 hxy.1) hxy.2 hne
+  · exact le_setDist_compl_toTorus hX hY ((hd _).2 le_rfl)
+
+/-- **The separation "at least `d a₀` from the complement" on the torus is `DistGE d`**: for a
+nonempty `Y ⊆ X`, the cells of `Y` lie at the distance at least `d a₀` from the complement of the
+cells of `X` (void when the complement is empty, as in upstream's
+`CoreLean.RetainedSmallField.minimalFirst`) if and only if `|x - y|_∞ - 1 ≥ d` for the sites
+`x ∉ X`, `y ∈ Y`. -/
+theorem le_setDist_compl_toTorus_iff (hYX : Y ⊆ X) (hY : Y.Nonempty) (d : ℕ) :
+    ((S.toTorus X)ᶜ.Nonempty → d * eta S.L S.k ≤ setDist (S.toTorus X)ᶜ (S.toTorus Y)) ↔
+      DistGE d Xᶜ Y := by
+  rw [compl_toTorus_nonempty_iff]
+  rcases Xᶜ.eq_empty_or_nonempty with h | hX
+  · simp [h]
+  · obtain ⟨m, hm, hd⟩ := exists_setDist_compl_toTorus_eq hYX hX hY
+    rw [hm, hd, mul_le_mul_iff_left₀ (eta_pos S.L_pos), Nat.cast_le]
+    exact ⟨fun h ↦ h hX, fun h _ ↦ h⟩
+
+/-- **The separation "greater than `r a₀` from the complement" on the torus is `DistGE (r + 1)`**:
+for a nonempty `Y ⊆ X`, the cells of `Y` lie at a distance greater than `r a₀` from the complement
+of the cells of `X` (void when the complement is empty, as in upstream's
+`CoreLean.RetainedSmallField.minimalNext`) if and only if `|x - y|_∞ - 1 ≥ r + 1` for the sites
+`x ∉ X`, `y ∈ Y`: the distance is a whole number of fine spacings. -/
+theorem lt_setDist_compl_toTorus_iff (hYX : Y ⊆ X) (hY : Y.Nonempty) (r : ℕ) :
+    ((S.toTorus X)ᶜ.Nonempty → r * eta S.L S.k < setDist (S.toTorus X)ᶜ (S.toTorus Y)) ↔
+      DistGE (r + 1) Xᶜ Y := by
+  rw [compl_toTorus_nonempty_iff]
+  rcases Xᶜ.eq_empty_or_nonempty with h | hX
+  · simp [h]
+  · obtain ⟨m, hm, hd⟩ := exists_setDist_compl_toTorus_eq hYX hX hY
+    rw [hm, hd, mul_lt_mul_iff_left₀ (eta_pos S.L_pos), Nat.cast_lt, Nat.add_one_le_iff]
+    exact ⟨fun h ↦ h hX, fun h _ ↦ h⟩
+
 /-! ### The cubes of the grids -/
 
 /-- A fine site lies in a cube of the grid of side `L^e` if and only if it lies in the closed cube
@@ -265,20 +432,74 @@ theorem toTorus_sites {e : ℕ} (he : e ≤ S.mT + S.k) (c : (S.grid e he).Idx) 
     obtain ⟨x, rfl⟩ : y ∈ range S.emb := S.range_emb.symm ▸ hy
     exact ⟨x, (emb_mem_cell_centre_iff he).1 hyc, hz⟩
 
+/-- The closed union of the cells of the sites of some cubes of the grid of side `L^e` is the
+union of the closed cubes of side `a_e` centred at their centres. -/
+theorem toTorus_unionSites {e : ℕ} (he : e ≤ S.mT + S.k) (F : Finset (S.grid e he).Idx) :
+    S.toTorus ((S.grid e he).unionSites F) =
+      ⋃ i ∈ F, cell (sp S.L S.k e) (S.emb ((S.grid e he).centre i)) := by
+  simp_rw [← toTorus_sites he]
+  ext z
+  simp only [mem_iUnion, mem_toTorus, exists_prop, CubeGrid.mem_unionSites]
+  constructor
+  · rintro ⟨x, hx, hz⟩
+    exact ⟨_, hx, x, CubeGrid.mem_sites_cubeOf x, hz⟩
+  · rintro ⟨i, hi, x, hx, hz⟩
+    exact ⟨x, CubeGrid.mem_sites.1 hx ▸ hi, hz⟩
+
 /-- **A union of cubes of a grid is a union of cubes of the torus**: if `X` is a union of cubes of
 the grid of side `L^e`, the closed union of the cells of its sites is the union of the closed cubes
 of side `a_e` centred at the centres of the cubes of `X`. -/
 theorem toTorus_eq_biUnion_cell {e : ℕ} (he : e ≤ S.mT + S.k) (hX : (S.grid e he).IsUnion X) :
     S.toTorus X = ⋃ c ∈ (S.grid e he).inner X, cell (sp S.L S.k e)
       (S.emb ((S.grid e he).centre c)) := by
-  simp_rw [← toTorus_sites he]
+  conv_lhs => rw [← CubeGrid.isUnion_iff.1 hX]
+  exact toTorus_unionSites he _
+
+/-- **A union of cubes of a grid is a union of cubes of the torus** (upstream's
+`CoreLean.RetainedSmallField.IsCubeUnion`): if `X` is a union of cubes of the grid of side `L^e`,
+the closed union of the cells of its sites is a union of closed cubes of side `a_e` centred at
+points of `T^{(e)}`. -/
+theorem exists_toTorus_eq_biUnion_cell {e : ℕ} (he : e ≤ S.mT + S.k)
+    (hX : (S.grid e he).IsUnion X) :
+    ∃ C ⊆ Lat (ellT S.L S.mT) (sp S.L S.k e), S.toTorus X = ⋃ c ∈ C, cell (sp S.L S.k e) c := by
+  refine ⟨(fun c ↦ S.emb ((S.grid e he).centre c)) '' ((S.grid e he).inner X : Set _), ?_, ?_⟩
+  · rintro _ ⟨c, -, rfl⟩
+    exact emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl c)
+  · rw [toTorus_eq_biUnion_cell _ hX, biUnion_image]
+    rfl
+
+variable (S) in
+/-- **The points of `T^{(e)}` are the centres of the cubes of the grid of side `L^e`** (Core,
+`def:grids`): the centres of the cubes of `π^1_e` form the lattice `(a_e ℤ / ℓ_𝕋 ℤ)⁴`. -/
+theorem mem_lat_iff_exists_centre {e : ℕ} (he : e ≤ S.mT + S.k) {c : Tor (ellT S.L S.mT)} :
+    c ∈ Lat (ellT S.L S.mT) (sp S.L S.k e) ↔ ∃ i, S.emb ((S.grid e he).centre i) = c := by
+  refine ⟨fun hc ↦ ?_, ?_⟩
+  · obtain ⟨x, rfl⟩ : c ∈ range S.emb := by
+      rw [S.range_emb]
+      exact lat_subset (q := S.L ^ e) (by rw [natCast_pow_mul_sp, add_zero]) hc
+    obtain ⟨i, hi⟩ := (CubeGrid.mem_range_centre_iff (g := S.grid e he)).2 (emb_mem_T_iff.1 hc)
+    exact ⟨i, congrArg S.emb hi⟩
+  · rintro ⟨i, rfl⟩
+    exact emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl i)
+
+/-- **Some cubes of a grid, on the torus**: if the cubes `i ∈ F` of the grid of side `L^e` are
+those whose centres have a property `Q`, the closed union of their cells is the union of the
+closed cubes of side `a_e` centred at the points of `T^{(e)}` with `Q`.  This is the form in which
+upstream's sets of grid cubes are defined (`CoreLean.RetainedSmallField.cubesOf`). -/
+theorem toTorus_unionSites_of_mem_iff {e : ℕ} (he : e ≤ S.mT + S.k)
+    {F : Finset (S.grid e he).Idx} {Q : Tor (ellT S.L S.mT) → Prop}
+    (hF : ∀ i, i ∈ F ↔ Q (S.emb ((S.grid e he).centre i))) :
+    S.toTorus ((S.grid e he).unionSites F) =
+      ⋃ c ∈ {c | c ∈ Lat (ellT S.L S.mT) (sp S.L S.k e) ∧ Q c}, cell (sp S.L S.k e) c := by
+  rw [toTorus_unionSites]
   ext z
-  simp only [mem_iUnion, mem_toTorus, exists_prop]
+  simp only [mem_iUnion, exists_prop, mem_ofPred_eq]
   constructor
-  · rintro ⟨x, hx, hz⟩
-    exact ⟨_, CubeGrid.mem_inner.2 (hX x hx), x, CubeGrid.mem_sites_cubeOf x, hz⟩
-  · rintro ⟨c, hc, x, hx, hz⟩
-    exact ⟨x, CubeGrid.mem_inner.1 hc hx, hz⟩
+  · rintro ⟨i, hi, hz⟩
+    exact ⟨_, ⟨(mem_lat_iff_exists_centre S he).2 ⟨i, rfl⟩, (hF i).1 hi⟩, hz⟩
+  · rintro ⟨c, ⟨hc, hQ⟩, hz⟩
+    obtain ⟨i, rfl⟩ := (mem_lat_iff_exists_centre S he).1 hc
+    exact ⟨i, (hF i).2 hQ, hz⟩
 
 end Scales
 
@@ -315,12 +536,7 @@ theorem exists_toTorus_eq_biUnion_cell {j : ℕ} (hj : j ≤ S.k) :
     ∃ C : Set (Tor (ellT S.L S.mT)), C ⊆ Lat (ellT S.L S.mT) ((S.L ^ e : ℕ) * sp S.L S.k j) ∧
       S.toTorus (D.Ω j) = ⋃ c ∈ C, cell ((S.L ^ e : ℕ) * sp S.L S.k j) c := by
   rw [natCast_pow_mul_sp]
-  refine ⟨(fun c ↦ S.emb ((S.grid (e + j) (by omega)).centre c)) ''
-    ((S.grid (e + j) (by omega)).inner (D.Ω j) : Set _), ?_, ?_⟩
-  · rintro _ ⟨c, -, rfl⟩
-    exact emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl c)
-  · rw [toTorus_eq_biUnion_cell _ (D.isUnion j hj), biUnion_image]
-    rfl
+  exact Scales.exists_toTorus_eq_biUnion_cell _ (D.isUnion j hj)
 
 /-- **`eq:separation` on the torus**: `R M a_j < dist(Ω_j^c, Ω_{j+1})` for the closed unions of
 cells (upstream's `CoreLean.Lattices.SeqDom.sep`).  The distance is at least `(R M L^j + 1) a₀`. -/
@@ -328,8 +544,10 @@ theorem lt_setDist_toTorus {j : ℕ} (hj1 : 1 ≤ j) (hjk : j < S.k)
     (h₁ : (S.toTorus (D.Ω j))ᶜ.Nonempty) (h₂ : (S.toTorus (D.Ω (j + 1))).Nonempty) :
     ((R * S.L ^ e : ℕ) : ℝ) * sp S.L S.k j <
       setDist (S.toTorus (D.Ω j))ᶜ (S.toTorus (D.Ω (j + 1))) := by
-  refine lt_of_lt_of_le ?_ (le_setDist h₁ h₂ fun z hz w hw ↦
-    le_dist_of_distGE (D.sep j hj1 hjk) (compl_toTorus_subset _ hz) hw)
+  obtain ⟨z, hz⟩ := h₂
+  obtain ⟨y, hy, -⟩ := mem_toTorus.1 hz
+  refine lt_of_lt_of_le ?_ (le_setDist_compl_toTorus (compl_toTorus_nonempty_iff.1 h₁) ⟨y, hy⟩
+    (D.sep j hj1 hjk))
   have he : 0 < eta S.L S.k := eta_pos S.L_pos
   rw [sp_eq_natCast_mul_eta, ← mul_assoc, ← Nat.cast_mul]
   push_cast

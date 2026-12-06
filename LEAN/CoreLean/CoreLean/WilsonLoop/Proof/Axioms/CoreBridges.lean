@@ -541,6 +541,72 @@ info: 'CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le' depends on axioms: [propex
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.compl_toTorus_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.compl_toTorus_nonempty_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.exists_toTorus_eq_biUnion_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.exists_toTorus_eq_biUnion_cell
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.mem_lat_iff_exists_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.mem_lat_iff_exists_centre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_unionSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_unionSites
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.toTorus_unionSites_of_mem_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.toTorus_unionSites_of_mem_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.exists_mem_Δ_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.exists_mem_Δ_dist_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.le_setDist_compl_toTorus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.le_setDist_compl_toTorus
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.setDist_compl_toTorus_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.setDist_compl_toTorus_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.exists_setDist_compl_toTorus_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.exists_setDist_compl_toTorus_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.le_setDist_compl_toTorus_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.le_setDist_compl_toTorus_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.lt_setDist_compl_toTorus_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.lt_setDist_compl_toTorus_iff
+
 /-! ### `Core.SequenceTorusBridge` -/
 
 /--

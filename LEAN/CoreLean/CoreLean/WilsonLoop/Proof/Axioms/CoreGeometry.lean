@@ -676,3 +676,15 @@ info: 'CoreLean.SequenceIndex.step_eq_single' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.SequenceIndex.step_eq_single
+
+/--
+info: 'CoreLean.Lattices.setDist_le_of_mem_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.setDist_le_of_mem_closure
+
+/--
+info: 'CoreLean.Lattices.mem_closure_compl_of_not_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.mem_closure_compl_of_not_subset
