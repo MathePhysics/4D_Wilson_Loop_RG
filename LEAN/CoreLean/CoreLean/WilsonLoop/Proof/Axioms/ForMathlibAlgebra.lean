@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
+import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
@@ -317,6 +318,14 @@ info: 'Int.ediv_sub_sub_one_ediv' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #print axioms Int.ediv_sub_sub_one_ediv
+
+/-! ### `ForMathlib.Data.Sym.Basic` -/
+
+/--
+info: 'Multiset.sigmaSymEquiv_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.sigmaSymEquiv_apply
 
 /-! ### `ForMathlib.Data.ZMod.Basic` -/
 

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
@@ -13,6 +14,44 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
 -/
+
+/-! ### `ForMathlib.Topology.Algebra.InfiniteSum.Multiset` -/
+
+/--
+info: 'Multiset.tsum_eq_tsum_sum_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.tsum_eq_tsum_sum_sym
+
+/--
+info: 'Multiset.summable_of_summable_sum_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.summable_of_summable_sum_sym
+
+/--
+info: 'Multiset.summable_of_sum_sym_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.summable_of_sum_sym_succ_le
+
+/--
+info: 'Multiset.tsum_le_of_sum_sym_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.tsum_le_of_sum_sym_succ_le
+
+/--
+info: 'Multiset.summable_of_tsum_map_val_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.summable_of_tsum_map_val_le
+
+/--
+info: 'Multiset.tsum_le_of_tsum_map_val_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Multiset.tsum_le_of_tsum_map_val_le
 
 /-! ### `ForMathlib.Topology.Algebra.InfiniteSum.Order` -/
 

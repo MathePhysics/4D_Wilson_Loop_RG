@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.Ursell
 
@@ -12,6 +13,84 @@ densities of gases of weighted clusters (`sec:coefficients`).  The guards are gr
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
+
+/-! ### `Cluster.Expansion` -/
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_sym_sum_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_sym_sum_labellings
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_sym_clusterWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_sym_clusterWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_sym_norm_mul_exp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_sym_norm_mul_exp_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_norm_clusterWeight_mul_exp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_norm_clusterWeight_mul_exp
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.tsum_norm_clusterWeight_mul_exp_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.tsum_norm_clusterWeight_mul_exp_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_norm_clusterWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_norm_clusterWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.exp_tsum_clusterWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.exp_tsum_clusterWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_ne_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.hasSum_clusterWeight_of_continuousOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.hasSum_clusterWeight_of_continuousOn
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.tsum_norm_clusterWeight_mul_exp_le_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.tsum_norm_clusterWeight_mul_exp_le_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.tsum_incompatible_norm_clusterWeight_mul_exp_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.tsum_incompatible_norm_clusterWeight_mul_exp_le
 
 /-! ### `Cluster.HardCoreGas` -/
 
