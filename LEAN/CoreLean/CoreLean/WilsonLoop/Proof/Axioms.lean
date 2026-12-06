@@ -1,4 +1,7 @@
-import CoreLean.WilsonLoop.Proof.Axioms.ForMathlib
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAlgebra
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysis
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
@@ -47,7 +50,8 @@ the build if the list of axioms of the declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:
 
-* `Proof/Axioms/ForMathlib.lean`: general lemmas (`ForMathlib/`);
+* `Proof/Axioms/ForMathlibAlgebra.lean`, `ForMathlibAnalysis.lean`, `ForMathlibMeasure.lean`,
+  `ForMathlibTopology.lean`: general lemmas (`ForMathlib/`), by Mathlib's top-level area;
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
 * `Proof/Axioms/GaugeGroup.lean`: the gauge group and its representations (`GaugeGroup/`);
 * `Proof/Axioms/Loops.lean`: the geometry of loops (`Proof/`, [WL] §2–§3);

@@ -1,0 +1,156 @@
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
+import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
+import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
+
+/-!
+# Axiom guards: general lemmas, topology
+
+`#guard_msgs` checks of `#print axioms` for the results of the folder `Topology/` of
+`CoreLean/WilsonLoop/ForMathlib/`, lemmas within Mathlib's scope which Mathlib does not state.
+The guards are grouped by the module which declares the result; each fails the build if the list
+of axioms of the declaration changes.
+-/
+
+/-! ### `ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible` -/
+
+/--
+info: 'ContinuousLinearMap.isInvertible_iff_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.isInvertible_iff_isUnit
+
+/--
+info: 'ContinuousLinearMap.IsInvertible.isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.IsInvertible.isUnit
+
+/--
+info: 'IsUnit.isInvertible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsUnit.isInvertible
+
+/-! ### `ForMathlib.Topology.FiberArgmin` -/
+
+/--
+info: 'SetRel.isClosed_preimage' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isClosed_preimage
+
+/--
+info: 'SetRel.isClosed_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isClosed_dom
+
+/--
+info: 'SetRel.fiberArgmin_nonempty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.fiberArgmin_nonempty_iff
+
+/--
+info: 'SetRel.isCompact_fiberArgmin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.isCompact_fiberArgmin
+
+/--
+info: 'SetRel.lowerSemicontinuous_fiberInf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.lowerSemicontinuous_fiberInf
+
+/--
+info: 'SetRel.iInf_fiberSublevelSup_eq_fiberArgminSupOrTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.iInf_fiberSublevelSup_eq_fiberArgminSupOrTop
+
+/--
+info: 'SetRel.iInf_fiberNearMinSup_eq_fiberArgminSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.iInf_fiberNearMinSup_eq_fiberArgminSup
+
+/--
+info: 'SetRel.fiberArgminSupOrTop_eq_of_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.fiberArgminSupOrTop_eq_of_equiv
+
+/--
+info: 'SetRel.mem_fiberArgmin' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms SetRel.mem_fiberArgmin
+
+/--
+info: 'SetRel.mem_fiberArgmin_iff_isMinOn' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms SetRel.mem_fiberArgmin_iff_isMinOn
+
+/-! ### `ForMathlib.Topology.MetricSpace.Contracting` -/
+
+/--
+info: 'LipschitzOnWith.dist_le_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LipschitzOnWith.dist_le_of_isFixedPt
+
+/--
+info: 'continuousAt_of_isFixedPt_of_lipschitzOnWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms continuousAt_of_isFixedPt_of_lipschitzOnWith
+
+/--
+info: 'LipschitzOnWith.mem_of_isFixedPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LipschitzOnWith.mem_of_isFixedPt
+
+/-! ### `ForMathlib.Topology.Polish` -/
+
+/--
+info: 'PolishSpace.of_compactSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms PolishSpace.of_compactSpace
+
+/--
+info: 'Units.instMetrizableSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.instMetrizableSpace
+
+/-! ### `ForMathlib.Topology.SecondCountable` -/
+
+/--
+info: 'Units.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Units.instSecondCountableTopology
+
+/--
+info: 'MulOpposite.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MulOpposite.instSecondCountableTopology
+
+/--
+info: 'Matrix.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.instSecondCountableTopology
+
+/--
+info: 'Subtype.instSecondCountableTopology' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Subtype.instSecondCountableTopology

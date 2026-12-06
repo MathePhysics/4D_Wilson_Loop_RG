@@ -41,8 +41,8 @@ real: they take values in `𝔤`.
   by the identity theorem with values in the closed subspace `𝔤`
   (`AnalyticOnNhd.mapsTo_of_eventually_mem`).  The derivative at `t = 0`, `L (Q̃ B)(c)`, lies in
   `𝔤` as the limit of the slopes (`fderiv_apply_mem_of_eventually_ofReal_smul_mem`).  Both use
-  that `𝔤` is a closed real subspace (`GaugeGroup.LieInput.isClosed_lie`), from the first sentence of
-  `lem:lie-algebra` (`GaugeGroup.LieInput`), which also makes the block average of a
+  that `𝔤` is a closed real subspace (`GaugeGroup.LieInput.isClosed_lie`), from the first
+  sentence of `lem:lie-algebra` (`GaugeGroup.LieInput`), which also makes the block average of a
   configuration with values in `G` an element of `G` (`Config.blockAverage_mem_of_mem_blockPair`).
 * **Radii.**  The statements are proved for `‖A‖_c ≤ ρ ≤ r_0/4`, the radius of the bound `1/4` of
   the matrix under the logarithm and of the analyticity in `B`; the Core's `ρ = r_0²/(32 L³)` is a
