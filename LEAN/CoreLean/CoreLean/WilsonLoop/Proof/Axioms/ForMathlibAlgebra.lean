@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
@@ -10,9 +11,11 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 
 /-!
@@ -85,6 +88,32 @@ info: 'Finset.powersetWeight_le_one' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Finset.powersetWeight_le_one
+
+/-! ### `ForMathlib.Algebra.Lie.Classical` -/
+
+/--
+info: 'IsSelfAdjoint.star_lie_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsSelfAdjoint.star_lie_lie
+
+/--
+info: 'Matrix.ad_comp_ad' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.ad_comp_ad
+
+/--
+info: 'Matrix.killingForm_apply_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.killingForm_apply_apply
+
+/--
+info: 'LieAlgebra.SpecialLinear.killingForm_apply_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.killingForm_apply_apply
 
 /-! ### `ForMathlib.Algebra.Lie.InvariantInner` -/
 
@@ -390,6 +419,70 @@ info: 'Pi.imaginaryPart_apply' depends on axioms: [propext, Classical.choice, Qu
 #guard_msgs in
 #print axioms Pi.imaginaryPart_apply
 
+/-! ### `ForMathlib.LinearAlgebra.Complex.Trace` -/
+
+/--
+info: 'ComplexStarModule.decomposeProdSelfAdjoint_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ComplexStarModule.decomposeProdSelfAdjoint_symm_apply
+
+/--
+info: 'ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_fst
+
+/--
+info: 'ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_snd
+
+/--
+info: 'LinearMap.map_realPart_of_map_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.map_realPart_of_map_star
+
+/--
+info: 'LinearMap.map_imaginaryPart_of_map_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.map_imaginaryPart_of_map_star
+
+/--
+info: 'LinearMap.isSelfAdjoint_apply_of_map_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.isSelfAdjoint_apply_of_map_star
+
+/--
+info: 'LinearMap.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint
+
+/--
+info: 'LinearMap.re_trace_eq_trace_restrict_selfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.re_trace_eq_trace_restrict_selfAdjoint
+
+/--
+info: 'LinearMap.re_trace_eq_trace_restrict_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.re_trace_eq_trace_restrict_of_le
+
+/--
+info: 'Matrix.IsHermitian.im_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.im_trace
+
 /-! ### `ForMathlib.LinearAlgebra.FiberChart` -/
 
 /--
@@ -473,6 +566,38 @@ info: 'QuadraticForm.apply_eq_dotProduct_toMatrix'' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms QuadraticForm.apply_eq_dotProduct_toMatrix'
+
+/-! ### `ForMathlib.LinearAlgebra.Trace` -/
+
+/--
+info: 'LinearMap.trace_restrictScalars' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.trace_restrictScalars
+
+/--
+info: 'LinearMap.trace_restrict_eq_trace_restrict_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.trace_restrict_eq_trace_restrict_of_le
+
+/--
+info: 'Matrix.stdBasis_repr_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.stdBasis_repr_apply
+
+/--
+info: 'Matrix.IsHermitian.isSelfAdjoint_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.IsHermitian.isSelfAdjoint_trace
+
+/--
+info: 'Matrix.trace_mulLeft_comp_mulRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.trace_mulLeft_comp_mulRight
 
 /-! ### `ForMathlib.Logic.Relation` -/
 
