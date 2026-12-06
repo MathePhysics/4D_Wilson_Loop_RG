@@ -435,6 +435,48 @@ info: 'CoreLean.GaugeGroup.LieSpace.val_logChart_eq_smul_logM' depends on axioms
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.val_logChart_eq_smul_logM
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_id
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_one
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_add
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_sub
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_smul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.compress_comp_of_mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.compress_comp_of_mapsTo
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.hasFDerivAt_proj_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.hasFDerivAt_proj_comp
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

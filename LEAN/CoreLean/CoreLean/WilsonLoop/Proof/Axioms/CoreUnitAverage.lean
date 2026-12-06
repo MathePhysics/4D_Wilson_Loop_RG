@@ -95,6 +95,18 @@ info: 'CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.AverageHolo.analyticAt_gauge_moveC_one_apply
 
+/--
+info: 'CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_zero
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableAt_unitAvgLog_apply_zero
+
 /-! ### `Core.UnitAverage` -/
 
 /--
@@ -144,6 +156,12 @@ info: 'CoreLean.WilsonLoop.unitProj_congr' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitProj_congr
+
+/--
+info: 'CoreLean.WilsonLoop.fderiv_unitAvgLog_zero_comp_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fderiv_unitAvgLog_zero_comp_single
 
 /-! ### `Core.UnitAverageBridge` -/
 

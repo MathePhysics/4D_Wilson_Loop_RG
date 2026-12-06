@@ -1,11 +1,13 @@
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensityGroupLaw
 
 /-!
-# Axiom guards: the Haar measure in coordinates (`GaugeGroup/HaarDensity.lean`, `AdaptedChart.lean`)
+# Axiom guards: the Haar measure in coordinates (`GaugeGroup/HaarDensity*.lean`, `AdaptedChart`)
 
 `#guard_msgs` checks of `#print axioms` for the density `σ` of the Haar measure of the gauge group
-in exponential coordinates (`lem:haar-density`, `eq:haar-density`), the bridge from
+in exponential coordinates (`lem:haar-density`, `eq:haar-density`), its invariance under the right
+translations `e^{iX} ↦ e^{iX} e^{iY}` (`GaugeGroup/HaarDensityGroupLaw.lean`), the bridge from
 `GaugeGroup.LieSpace` to upstream's copy `RetainedUnit.lieSub` of `𝔤`, and the Haar measure in
 coordinates adapted to a map (the proof of `thm:fluctuation-coordinates`(iii)).  The guards are
 grouped by the module which declares the result; each fails the build if the list of axioms of
@@ -445,3 +447,59 @@ info: 'CoreLean.WilsonLoop.setLIntegral_pi_image_chartBall' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.setLIntegral_pi_image_chartBall
+
+/--
+info: 'CoreLean.WilsonLoop.norm_equivLieSub_lt_haarChart_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_equivLieSub_lt_haarChart_R
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensity_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensity_pos
+
+/-! ### `GaugeGroup.HaarDensityGroupLaw` -/
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.chartMul_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.chartMul_zero
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_expChart_mul_mem_haarChart_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_expChart_mul_mem_haarChart_U
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_expChart_chartMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_expChart_chartMul
+
+/--
+info: 'CoreLean.WilsonLoop.chartMul_eventuallyEq_haarChart_Ψ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.chartMul_eventuallyEq_haarChart_Ψ
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_chartMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_chartMul
+
+/--
+info: 'CoreLean.WilsonLoop.differentiableAt_chartMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.differentiableAt_chartMul
+
+/--
+info: 'CoreLean.WilsonLoop.haarDensity_mul_abs_det_fderiv_chartMul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarDensity_mul_abs_det_fderiv_chartMul

@@ -38,8 +38,9 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * `integral_eq_setIntegral_haarDensity`: `∫ f dV = ∫_{‖X‖ < log 2} σ(X) f(e^{iX}) dX` for every
   function `f` on `G`, with values in a real Banach space, which vanishes off the image of the
   ball; `setLIntegral_image_chartBall` is the same for functions with values in `[0, ∞]`.
-* `continuousOn_haarDensity`, `haarDensity_nonneg`, `haarDensityZero_pos`: `σ` is continuous on
-  the ball, nonnegative, and `σ₀ > 0`; `measurable_haarDensity`, `haarDensity_eq_zero_of_notMem`.
+* `continuousOn_haarDensity`, `haarDensity_nonneg`, `haarDensityZero_pos`, `haarDensity_pos`: `σ`
+  is continuous on the ball, nonnegative, `σ₀ > 0` and `σ > 0` on the ball;
+  `measurable_haarDensity`, `haarDensity_eq_zero_of_notMem`.
 * `eqOn_haarDensity_of_integral_eq`: the uniqueness of the continuous density.
 * `haarDensity_eq_mul_abs_det`: `σ(X) = σ₀ |det φ(ad_X)|` (`eq:haar-density`), where `φ(ad_X)`
   maps `𝔤` to itself (`mapsTo_phiAd`).
@@ -255,6 +256,13 @@ theorem preimage_equivLieSub_haarChart_ball :
     equivLieSub hG ⁻¹' ball 0 (haarChart hG).R = chartBall hG :=
   preimage_equivLieSub_ball _
 
+variable {hG} in
+/-- The points of the ball `‖X‖ < log 2` lie, read on upstream's copy of `𝔤`, in the ball of the
+chart `haarChart hG`. -/
+theorem norm_equivLieSub_lt_haarChart_R {X : LieSpace hG} (hX : X ∈ chartBall hG) :
+    ‖equivLieSub hG X‖ < (haarChart hG).R :=
+  hX
+
 /-- The image of the ball `‖X‖ < log 2` under the exponential chart is that of the chart of the
 library. -/
 theorem image_expChart_chartBall :
@@ -312,6 +320,12 @@ theorem haarDensityZero_pos : 0 < haarDensityZero hG := by
   have h := (haarChart hG).density_zero_pos (haar G)
     ((volume : Measure (LieSpace hG)).map (equivLieSub hG))
   rwa [haarDensityZero, haarDensity, map_zero]
+
+variable {hG} in
+/-- **`σ` is positive on the ball `‖X‖ < log 2`** (Core, `lem:haar-density`), from the library's
+`HaarChartDensity.ExpChart.density_pos`. -/
+theorem haarDensity_pos {X : LieSpace hG} (hX : X ∈ chartBall hG) : 0 < haarDensity hG X :=
+  (haarChart hG).density_pos _ _ (norm_equivLieSub_lt_haarChart_R hX)
 
 /-- The density `HaarChartDensity.ExpChart.dens` of the library, in `[0, ∞]`, read on
 `LieSpace hG`, is `σ`. -/

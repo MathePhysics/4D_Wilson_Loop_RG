@@ -51,6 +51,8 @@ background `V = V^{(n)}` and `cs = 𝖼(𝒪)` (`Core/StepBackground.lean`), the
   `unitCentralBond_mem_bondsIn`: the central bond of `c` is a bond of the two blocks of `c`;
   `not_blockPair_unitCentralBond`, `unitQ_single_unitCentralBond_of_ne`: the central bond of `c'`
   enters the average of `c'` alone.
+* `CoreLean.WilsonLoop.fderiv_unitAvgLog_zero_comp_single`: `L q_c` is the derivative of `F(·)(c)`
+  at `0` in the value at `b_0(c)`.
 * `CoreLean.WilsonLoop.unitQ_unitH`: `L Q̃ h = I`; `unitQ_unitProj`: `Q̃ C = 0`;
   `unitProj_apply_of_forall_ne`: `C B̃ = B̃` off the central bonds.
 * The map `C` as a projection: `unitProj_unitH` (`C h = 0`), `unitProj_eq_self` (`C B = B` on the
@@ -416,6 +418,17 @@ theorem unitProj_apply (cs : Finset (Fin 4 × Site m)) (B : Form1 N (L * m)) :
 
 theorem unitQc_apply (c : Fin 4 × Site m) (Z : Mat) :
     unitQc r L V c Z = unitQ r L V (Form1.single (unitCentralBond L c) Z) c.1 c.2 := rfl
+
+/-- **`L q_c` is the derivative of `F(·)(c)` at `0` in the value at `b_0(c)`** (Core,
+`def:unit-average`(i), (ii)): `D_B F(0)(c) ∘ δ_{b_0(c)} = L q_c`. -/
+theorem fderiv_unitAvgLog_zero_comp_single (c : Fin 4 × Site m) :
+    fderiv ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2) 0 ∘L Form1.single (unitCentralBond L c) =
+      (L : ℂ) • unitQc r L V c := by
+  have hL : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (left_ne_zero_of_mul (NeZero.ne (L * m)))
+  refine ContinuousLinearMap.ext fun Z ↦ ?_
+  rw [smul_apply, unitQc_apply, unitQ_apply, smul_smul, mul_inv_cancel₀ hL,
+    one_smul]
+  rfl
 
 theorem unitH_apply (cs : Finset (Fin 4 × Site m)) (μ : Form1 N m) :
     unitH r L V cs μ =

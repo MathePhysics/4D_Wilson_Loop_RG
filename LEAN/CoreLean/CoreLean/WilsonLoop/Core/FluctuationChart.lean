@@ -135,7 +135,7 @@ omit [CompactSpace G.carrier] in
 (`eq:unit-average`, formed at `z` completed by the fixed field), on the forms extended by zero. -/
 theorem proj_comp_averageChartDeriv (hL : 0 < L) (z : S.fine → G.carrier) (c : S.coarse) :
     (ContinuousLinearMap.proj c).comp (averageChartDeriv hG r S F z) =
-      (LinearMap.toContinuousLinearMap (LieSpace.proj hG)).comp
+      (LieSpace.projL hG).comp
         (((fderiv ℂ (fun B ↦ unitAvgLog r L (GField.glue S.fine z F).toConfig B c.1.1 c.1.2)
           0).restrictScalars ℝ).comp (LinearMap.toContinuousLinearMap (lieForm hG S.fine))) := by
   ext X : 1
@@ -209,12 +209,7 @@ theorem hasFDerivAt_glueAverage_chart (hL : Odd L) (hm : 2 ≤ m)
   rw [hasFDerivAt_pi']
   intro c
   -- `F(·)(c)` is holomorphic at `0`, with the derivative `L Q̃(·)(c)`
-  have hd : DifferentiableAt ℂ (fun B ↦ unitAvgLog r L V B c.1.1 c.1.2) 0 := by
-    refine (analyticOnNhd_unitAvgLog_apply_of_forall hL hr.lt_one.le (s := {0}) (hz c.1 c.2)
-      ?_ 0 rfl).differentiableAt
-    rintro B rfl
-    simp only [AverageHolo.moveC_zero, mul_inv_cancel, Units.val_one, sub_self, norm_zero]
-    exact ⟨hz c.1 c.2, one_pos⟩
+  have hd := differentiableAt_unitAvgLog_apply_zero hL hr.lt_one.le (hz c.1 c.2)
   have hg : HasFDerivAt
       (fun X ↦ LieSpace.proj hG (unitAvgLog r L V (lieForm hG S.fine X) c.1.1 c.1.2))
       ((ContinuousLinearMap.proj c).comp (averageChartDeriv hG r S F z)) 0 := by
@@ -224,7 +219,7 @@ theorem hasFDerivAt_glueAverage_chart (hL : Odd L) (hm : 2 ≤ m)
       rw [map_zero]
       exact hd.hasFDerivAt.restrictScalars ℝ
     rw [proj_comp_averageChartDeriv hL.pos]
-    exact (LinearMap.toContinuousLinearMap (LieSpace.proj hG)).hasFDerivAt.comp 0
+    exact (LieSpace.projL hG).hasFDerivAt.comp 0
       (h1.comp 0 ι.hasFDerivAt)
   -- near `0`, the chart expression is the projection of `F(X)(c)`
   have hev : ∀ᶠ X in 𝓝 (0 : S.fine → LieSpace hG),

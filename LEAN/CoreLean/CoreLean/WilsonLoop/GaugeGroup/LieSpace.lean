@@ -1,3 +1,5 @@
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.OpNorm
@@ -35,7 +37,8 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 * `CoreLean.GaugeGroup.LieSpace.proj`: the orthogonal projection of `M_N(ℂ)` onto `𝔤`
   (`Submodule.orthogonalProjectionOnto`), and `LieSpace.compress T = proj ∘ T ∘ val`, the real
   linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`; it is the restriction of `T`
-  when `T` maps `𝔤` to itself (`LieSpace.compress_eq_restrict`).
+  when `T` maps `𝔤` to itself (`LieSpace.compress_eq_restrict`); `LieSpace.valL`, `LieSpace.projL`:
+  `val` and `proj` as continuous linear maps.
 
 ## Main statements
 
@@ -44,6 +47,10 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   `‖A‖_op ≤ √N |A|`.
 * `CoreLean.GaugeGroup.LieSpace.logChart_expChart`, `LieSpace.injOn_expChart`: the exponential
   chart is injective on the ball `‖X‖ < π` (Core, `lem:logarithm`(i), `lem:haar-density`).
+* `CoreLean.GaugeGroup.LieSpace.compress_comp_of_mapsTo`, `compress_sub`, ...: `compress` is
+  linear, and multiplicative on the maps which preserve `𝔤`;
+  `LieSpace.hasFDerivAt_proj_comp`: a derivative of a map of `M_N(ℂ)`, read on `𝔤`, is its
+  compression.
 
 ## Implementation notes
 
@@ -382,6 +389,25 @@ theorem proj_val (X : LieSpace hG) : proj hG (val X) = X :=
 
 theorem proj_eq_mk {A : Mat} (hA : A ∈ G.lie) : proj hG A = mk A hA := proj_val (mk A hA)
 
+/-- The inclusion `𝔤 → M_N(ℂ)` as a continuous real linear map. -/
+def valL : LieSpace hG →L[ℝ] Mat := LinearMap.toContinuousLinearMap val
+
+@[simp]
+theorem coe_valL : ⇑(valL (hG := hG)) = val := rfl
+
+@[simp]
+theorem toLinearMap_valL : (valL (hG := hG) : LieSpace hG →ₗ[ℝ] Mat) = val := rfl
+
+variable (hG) in
+/-- The orthogonal projection of `M_N(ℂ)` onto `𝔤` as a continuous real linear map. -/
+def projL : Mat →L[ℝ] LieSpace hG := LinearMap.toContinuousLinearMap (proj hG)
+
+@[simp]
+theorem coe_projL : ⇑(projL hG) = proj hG := rfl
+
+@[simp]
+theorem toLinearMap_projL : (projL hG : Mat →ₗ[ℝ] LieSpace hG) = proj hG := rfl
+
 open scoped Matrix.Norms.L2Operator in
 /-- `logChart` is the projection onto `𝔤` of `arg W`. -/
 theorem logChart_eq_proj (W : G.carrier) :
@@ -430,6 +456,42 @@ theorem compress_eq_restrict {T : Mat →ₗ[ℝ] Mat} (hT : Set.MapsTo T G.lie 
       (((TraceSpace.equiv N).symm.toLinearMap ∘ₗ T ∘ₗ (TraceSpace.equiv N).toLinearMap).restrict
         (p := lieTrace hG) (q := lieTrace hG) fun _ hX ↦ hT hX) :=
   LinearMap.ext fun X ↦ ext (val_compress_of_mapsTo hT X)
+
+@[simp]
+theorem compress_id : compress hG LinearMap.id = LinearMap.id :=
+  LinearMap.ext proj_val
+
+@[simp]
+theorem compress_one : compress hG 1 = 1 :=
+  compress_id
+
+theorem compress_add (T U : Mat →ₗ[ℝ] Mat) : compress hG (T + U) = compress hG T + compress hG U :=
+  LinearMap.ext fun _ ↦ map_add (proj hG) _ _
+
+theorem compress_sub (T U : Mat →ₗ[ℝ] Mat) : compress hG (T - U) = compress hG T - compress hG U :=
+  LinearMap.ext fun _ ↦ map_sub (proj hG) _ _
+
+theorem compress_smul (c : ℝ) (T : Mat →ₗ[ℝ] Mat) : compress hG (c • T) = c • compress hG T :=
+  LinearMap.ext fun _ ↦ map_smul (proj hG) _ _
+
+/-- **`compress` is multiplicative on the maps which preserve `𝔤`**: if `U` maps `𝔤` to itself,
+`compress (T ∘ U) = compress T ∘ compress U`. -/
+theorem compress_comp_of_mapsTo (T : Mat →ₗ[ℝ] Mat) {U : Mat →ₗ[ℝ] Mat}
+    (hU : Set.MapsTo U G.lie G.lie) : compress hG (T ∘ₗ U) = compress hG T ∘ₗ compress hG U :=
+  LinearMap.ext fun X ↦ by
+    rw [LinearMap.comp_apply, compress_apply, compress_apply, val_compress_of_mapsTo hU]
+    rfl
+
+open scoped Matrix.Norms.L2Operator in
+/-- **The derivative of a map of `M_N(ℂ)` read on `𝔤`**: if `φ` has the real derivative `φ'` at
+`val x`, the map `η ↦ proj (φ (val η))` of `𝔤` has at `x` the derivative `compress φ'`. -/
+theorem hasFDerivAt_proj_comp {φ : Mat → Mat} {φ' : Mat →L[ℝ] Mat} {x : LieSpace hG}
+    (hφ : HasFDerivAt φ φ' (val x)) :
+    HasFDerivAt (fun η ↦ proj hG (φ (val η)))
+      (compress hG (φ' : Mat →ₗ[ℝ] Mat)).toContinuousLinearMap x := by
+  refine ((projL hG).hasFDerivAt.comp x (hφ.comp x valL.hasFDerivAt)).congr_fderiv ?_
+  ext X : 1
+  rfl
 
 end LieSpace
 

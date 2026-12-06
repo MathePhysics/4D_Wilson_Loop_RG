@@ -27,7 +27,8 @@ is analytic there (upstream's `RelativeAverage.avgM_analyticAt`).
 * `CoreLean.WilsonLoop.analyticAt_unitAvgLog_apply_comp`,
   `analyticOnNhd_unitAvgLog_apply_of_forall`, `differentiableOn_unitAvgLog_apply_of_forall`:
   `F(B)(c)` is analytic, jointly in the configuration and in `B`, where the loops lie strictly
-  inside the ball and the matrix under the logarithm lies within `1` of `1`.
+  inside the ball and the matrix under the logarithm lies within `1` of `1`;
+  `analyticAt_unitAvgLog_apply_zero`, `differentiableAt_unitAvgLog_apply_zero`: at `B = 0`.
 * `CoreLean.WilsonLoop.analyticAt_fderiv_unitAvgLog_apply_comp`,
   `analyticAt_smul_unitQc_comp`, `analyticAt_unitC_apply_comp`: along analytic families of
   configurations, the linear part `L Q̃` of `F`, the map `L q_c` and the remainder `C̃` are analytic
@@ -166,6 +167,22 @@ theorem differentiableOn_unitAvgLog_apply_of_forall (hL : Odd L) (hr : r ≤ 1)
       ‖(((moveC V B).blockAverage r L μ y * (V.blockAverage r L μ y)⁻¹ : GLN) : Mat) - 1‖ < 1) :
     DifferentiableOn ℂ (fun B ↦ unitAvgLog r L V B μ y) s :=
   (analyticOnNhd_unitAvgLog_apply_of_forall hL hr hV hs).differentiableOn
+
+/-- **`F(·)(c)` is analytic at `0`** where the loops of `c` lie strictly inside the ball of radius
+`r ≤ 1`, for odd `L` (Core, `def:unit-average`(i)): at `B = 0` the matrix under the logarithm is
+`1` (`analyticOnNhd_unitAvgLog_apply_of_forall`). -/
+theorem analyticAt_unitAvgLog_apply_zero (hL : Odd L) (hr : r ≤ 1)
+    (hV : V.AvgLoopsLtAt r L μ y) : AnalyticAt ℂ (fun B ↦ unitAvgLog r L V B μ y) 0 := by
+  refine analyticOnNhd_unitAvgLog_apply_of_forall hL hr (s := {0}) hV ?_ 0 rfl
+  rintro B rfl
+  simp only [AverageHolo.moveC_zero, mul_inv_cancel, Units.val_one, sub_self, norm_zero]
+  exact ⟨hV, one_pos⟩
+
+/-- `F(·)(c)` is holomorphic at `0` where the loops of `c` lie strictly inside the ball of radius
+`r ≤ 1`, for odd `L` (`analyticAt_unitAvgLog_apply_zero`). -/
+theorem differentiableAt_unitAvgLog_apply_zero (hL : Odd L) (hr : r ≤ 1)
+    (hV : V.AvgLoopsLtAt r L μ y) : DifferentiableAt ℂ (fun B ↦ unitAvgLog r L V B μ y) 0 :=
+  (analyticAt_unitAvgLog_apply_zero hL hr hV).differentiableAt
 
 /-- **The linear part of `F` is analytic in the configuration**: for odd `L` and `r ≤ 1`, along
 a family of configurations `V(p)` analytic at `p₀` whose loops of `c` lie strictly inside the ball

@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Determinant
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
@@ -128,6 +129,32 @@ info: 'IsUnit.isInvertible' depends on axioms: [propext, Classical.choice, Quot.
 -/
 #guard_msgs in
 #print axioms IsUnit.isInvertible
+
+/-! ### `ForMathlib.Topology.Algebra.Module.Determinant` -/
+
+/--
+info: 'LinearMap.continuous_det_one_sub_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.continuous_det_one_sub_smul
+
+/--
+info: 'LinearMap.det_one_sub_pos_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_one_sub_pos_of_injective
+
+/--
+info: 'LinearMap.det_one_sub_pos_of_norm_comp_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_one_sub_pos_of_norm_comp_le
+
+/--
+info: 'LinearMap.det_one_sub_pos_of_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.det_one_sub_pos_of_norm_le
 
 /-! ### `ForMathlib.Topology.FiberArgmin` -/
 
