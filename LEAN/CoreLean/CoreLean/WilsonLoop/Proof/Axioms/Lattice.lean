@@ -242,6 +242,12 @@ info: 'CoreLean.Form1.cast_adF1' depends on axioms: [propext, Classical.choice, 
 #guard_msgs in
 #print axioms CoreLean.Form1.cast_adF1
 
+/--
+info: 'CoreLean.Config.cast_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.cast_one
+
 /-! ### `Lattice.ConfigCastSupport` -/
 
 /--

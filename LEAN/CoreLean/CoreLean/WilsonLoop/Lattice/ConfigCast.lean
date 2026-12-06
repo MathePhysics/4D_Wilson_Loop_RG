@@ -220,6 +220,12 @@ theorem cast_apply_cast (h : n = n') (U : Config N n) (μ : Fin 4) (x : Site n) 
   subst h
   rfl
 
+/-- The transport of the trivial configuration is trivial. -/
+@[simp]
+theorem cast_one (h : n = n') : (1 : Config N n).cast h = 1 := by
+  subst h
+  rfl
+
 /-- The transport of a gauge transform is the gauge transform of the transport by the transported
 gauge transformation. -/
 theorem cast_gauge (h : n = n') (U : Config N n) (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) :

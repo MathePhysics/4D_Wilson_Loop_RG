@@ -353,6 +353,12 @@ info: 'CoreLean.WilsonLoop.image_toSupported_regularFields' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.image_toSupported_regularFields
 
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.cast
+
 /-! ### `Core.SupportedFibreBridge` -/
 
 /--

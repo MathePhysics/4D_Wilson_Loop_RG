@@ -148,6 +148,16 @@ theorem mem_supportBondSet_iff {b : Fin 4 × Site (SequenceAverages.N0 S')} :
       (b.1, b.2.cast h.symm) ∈ bondsIn D := by
   rw [← cast_mem_supportBondSet S' h, Site.cast_cast_symm]
 
+variable {h D} in
+/-- **Configurations which agree on the bonds of `D` agree, transported, on upstream's bonds of
+the transported support.** -/
+theorem EqOnBondsIn.cast {U U' : Config N n} (hU : EqOnBondsIn D U U') {μ : Fin 4}
+    {x : Site (SequenceAverages.N0 S')} (hx : x ∈ bondsOf (Site.cast h '' (D : Set (Site n))) μ) :
+    U.cast h μ x = U'.cast h μ x := by
+  have hb := (mem_supportBondSet_iff S' h D (b := (μ, x))).1 hx
+  rw [← Site.cast_cast_symm h x, Config.cast_apply_cast, Config.cast_apply_cast]
+  exact hU _ hb
+
 /-- **The bonds of `D` are upstream's bonds of the transported support** (Core, `def:support`):
 `(μ, x) ↦ (μ, x)` along `h : n = N₀`. -/
 def bondsInEquiv : bondsIn D ≃ supportBondSet S' (Site.cast h '' (D : Set (Site n))) where

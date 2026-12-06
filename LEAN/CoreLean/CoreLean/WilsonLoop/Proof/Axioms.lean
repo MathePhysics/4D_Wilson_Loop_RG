@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
+import CoreLean.WilsonLoop.Proof.Axioms.CoreDerived
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
