@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CubeTest
-import CoreLean.WilsonLoop.Core.MeasurableData
+import CoreLean.WilsonLoop.GaugeGroup.Polish
 
 /-!
 # The minimiser in the axial gauge, as a measurable function of the data
@@ -65,7 +65,7 @@ function of the data.
   (`CoreLean.WilsonLoop.DomainSeq.measurableSet_isAxialGauge`); the minimiser picks the only point
   of their intersection over each regular datum, and its graph is Borel.  The data and the fields
   form standard Borel spaces (a compact gauge group is Polish,
-  `CoreLean.WilsonLoop.GaugeGroup.instPolishSpaceCarrier`), so the Borel graph theorem applies
+  `CoreLean.GaugeGroup.instPolishSpaceCarrier`), so the Borel graph theorem applies
   (`measurable_of_unique_mem_measurableSet`).  The Core leaves the measurability of the minimiser
   implicit (it is used in the integrals of the steps).
 

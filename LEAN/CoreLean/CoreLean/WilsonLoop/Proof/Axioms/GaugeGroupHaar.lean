@@ -309,3 +309,45 @@ info: 'CoreLean.WilsonLoop.haarDensity_eq_mul_abs_det' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.haarDensity_eq_mul_abs_det
+
+/--
+info: 'CoreLean.WilsonLoop.norm_val_lt_pi_of_mem_chartBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_val_lt_pi_of_mem_chartBall
+
+/--
+info: 'CoreLean.WilsonLoop.chartBall_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.chartBall_subset
+
+/--
+info: 'CoreLean.WilsonLoop.expChart_mem_haarChart_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.expChart_mem_haarChart_U
+
+/--
+info: 'CoreLean.WilsonLoop.haarChart_log_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarChart_log_eq
+
+/--
+info: 'CoreLean.WilsonLoop.haarChart_Lg_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarChart_Lg_apply
+
+/--
+info: 'CoreLean.WilsonLoop.haarChart_T_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.haarChart_T_eq
+
+/--
+info: 'CoreLean.WilsonLoop.setLIntegral_pi_image_chartBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.setLIntegral_pi_image_chartBall

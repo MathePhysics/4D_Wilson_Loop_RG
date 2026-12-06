@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+import CoreLean.WilsonLoop.GaugeGroup.Polish
 import CoreLean.WilsonLoop.GaugeGroup.Representation
 import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 
@@ -392,6 +393,30 @@ info: 'CoreLean.GaugeGroup.LieSpace.val_equivLieSubmodule_symm_apply' depends on
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.val_equivLieSubmodule_symm_apply
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.logChartAt_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.logChartAt_expChartAt
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.injOn_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.injOn_expChartAt
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.continuous_expChartAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.continuous_expChartAt
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.expChartAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.expChartAt_zero
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--
@@ -497,6 +522,14 @@ info: 'CoreLean.GaugeGroup.compactSpace_iff_isClosed' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.compactSpace_iff_isClosed
+
+/-! ### `GaugeGroup.Polish` -/
+
+/--
+info: 'CoreLean.GaugeGroup.instPolishSpaceCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.instPolishSpaceCarrier
 
 /-! ### `GaugeGroup.Representation` -/
 

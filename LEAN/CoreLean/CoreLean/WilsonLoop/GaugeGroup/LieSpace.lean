@@ -28,7 +28,10 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 * `CoreLean.GaugeGroup.LieSpace.val`: the inclusion `𝔤 → M_N(ℂ)`, a real linear map, and
   `LieSpace.equivLieSubmodule`: `𝔤` as the real subspace `G.lieSubmodule hG` of `M_N(ℂ)`.
 * `CoreLean.GaugeGroup.LieSpace.expChart`: the exponential chart `X ↦ e^{iX}` of `G`, and
-  `LieSpace.logChart` its left inverse on the ball `‖X‖ < π` (operator norm).
+  `LieSpace.logChart` its left inverse on the ball `‖X‖ < π` (operator norm);
+  `LieSpace.expChartAt z`, `LieSpace.logChartAt hG w`: the exponential chart
+  `X ↦ (e^{iX(b)} z(b))_b` of the gauge fields on a set `β` centred at `z`, and its inverse
+  `V ↦ (arg(V(b) w(b)⁻¹))_b` near `w`.
 * `CoreLean.GaugeGroup.LieSpace.proj`: the orthogonal projection of `M_N(ℂ)` onto `𝔤`
   (`Submodule.orthogonalProjectionOnto`), and `LieSpace.compress T = proj ∘ T ∘ val`, the real
   linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`; it is the restriction of `T`
@@ -309,6 +312,60 @@ open scoped Matrix.Norms.L2Operator in
 theorem injOn_expChart : Set.InjOn (expChart (hG := hG)) {X | ‖val X‖ < Real.pi} :=
   fun X hX Y hY h ↦ by
     rw [← logChart_expChart hX, ← logChart_expChart (X := Y) hY, h]
+
+/-! ### The exponential chart of the gauge fields on a finite set -/
+
+section ChartAt
+
+open scoped Matrix.Norms.L2Operator
+
+variable {β : Type*}
+
+/-- **The exponential chart of the gauge fields on `β` centred at `z`**:
+`X ↦ (e^{iX(b)} z(b))_b`. -/
+def expChartAt (z : β → G.carrier) (X : β → LieSpace hG) : β → G.carrier :=
+  fun b ↦ expChart (X b) * z b
+
+@[simp]
+theorem expChartAt_apply (z : β → G.carrier) (X : β → LieSpace hG) (b : β) :
+    expChartAt z X b = expChart (X b) * z b :=
+  rfl
+
+@[simp]
+theorem expChartAt_zero (z : β → G.carrier) : expChartAt z (0 : β → LieSpace hG) = z := by
+  funext b
+  simp [expChart_zero]
+
+theorem continuous_expChartAt (z : β → G.carrier) :
+    Continuous (expChartAt (hG := hG) z) :=
+  continuous_pi fun b ↦ (continuous_expChart.comp (continuous_apply b)).mul continuous_const
+
+variable (hG) in
+/-- **The inverse of the exponential chart centred at `w`**: `V ↦ (arg(V(b) w(b)⁻¹))_b`
+(`logChart`). -/
+def logChartAt (w V : β → G.carrier) : β → LieSpace hG :=
+  fun b ↦ logChart hG (V b * (w b)⁻¹)
+
+@[simp]
+theorem logChartAt_apply (w V : β → G.carrier) (b : β) :
+    logChartAt hG w V b = logChart hG (V b * (w b)⁻¹) :=
+  rfl
+
+/-- `logChartAt` is a left inverse of `expChartAt` on the functions with values in the ball
+`‖X‖ < π` (operator norm). -/
+theorem logChartAt_expChartAt (z : β → G.carrier) {X : β → LieSpace hG}
+    (hX : ∀ b, ‖val (X b)‖ < Real.pi) : logChartAt hG z (expChartAt z X) = X := by
+  funext b
+  simp [mul_inv_cancel_right, logChart_expChart (hX b)]
+
+/-- The exponential chart centred at `z` is injective on the functions with values in the ball
+`‖X‖ < π` (operator norm; `injOn_expChart`). -/
+theorem injOn_expChartAt (z : β → G.carrier) :
+    Set.InjOn (expChartAt (hG := hG) z) (Set.univ.pi fun _ ↦ {X | ‖val X‖ < Real.pi}) :=
+  fun _ hX _ hY h ↦ funext fun b ↦
+    injOn_expChart (hX b trivial) (hY b trivial) (mul_right_cancel (congrFun h b))
+
+end ChartAt
 
 /-! ### The orthogonal projection onto `𝔤` -/
 

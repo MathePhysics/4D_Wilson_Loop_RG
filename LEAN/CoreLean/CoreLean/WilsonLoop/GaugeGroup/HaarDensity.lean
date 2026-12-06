@@ -47,6 +47,10 @@ exponential charts of compact groups (`RetainedUnit.lem_haar_density`,
 * `chartHaar_apply`, `chartHaar_eq_withDensity`, `haarDensity_ae_eq_rnDeriv`: `σ` is the density,
   and almost everywhere the Radon–Nikodym derivative, of the Haar measure read in the chart.
 * `haarDensity_eq_retainedUnit_haarDensity`: `σ` is upstream's density `RetainedUnit.haarDensity`.
+* `setLIntegral_pi_image_chartBall`: the product form of `setLIntegral_image_chartBall`, for the
+  gauge fields on a finite set in the exponential chart `LieSpace.expChartAt` centred at a field;
+  `haarChart_T_eq`, `haarChart_Lg_apply`: the charts `T`, `Lg` of the library centred at a field
+  are `LieSpace.expChartAt`, `LieSpace.logChartAt`.
 
 ## Implementation notes
 
@@ -202,10 +206,20 @@ theorem zero_mem_chartBall : (0 : LieSpace hG) ∈ chartBall hG := by
 theorem neg_mem_chartBall {X : LieSpace hG} (hX : X ∈ chartBall hG) : -X ∈ chartBall hG := by
   simpa [mem_chartBall] using hX
 
+variable {hG} in
+/-- The ball `‖X‖ < log 2` lies in the ball `‖X‖ < π`, on which the exponential chart is
+injective (`log 2 < π`). -/
+theorem norm_val_lt_pi_of_mem_chartBall {X : LieSpace hG} (hX : X ∈ chartBall hG) :
+    ‖LieSpace.val X‖ < Real.pi :=
+  hX.trans ((Real.log_two_lt_d9.trans_le (by norm_num)).trans Real.pi_gt_three)
+
+/-- The ball `‖X‖ < log 2` lies in the ball `‖X‖ < π`. -/
+theorem chartBall_subset : chartBall hG ⊆ {X | ‖LieSpace.val X‖ < Real.pi} :=
+  fun _ ↦ norm_val_lt_pi_of_mem_chartBall
+
 /-- The exponential chart is injective on the ball `‖X‖ < log 2`. -/
 theorem injOn_expChart_chartBall : Set.InjOn LieSpace.expChart (chartBall hG) :=
-  LieSpace.injOn_expChart.mono fun _ hX ↦
-    hX.trans ((Real.log_two_lt_d9.trans_le (by norm_num)).trans Real.pi_gt_three)
+  LieSpace.injOn_expChart.mono (chartBall_subset hG)
 
 /-- The exponential chart restricted to the ball `‖X‖ < log 2` is a measurable embedding. -/
 theorem measurableEmbedding_expChart_chartBall :
@@ -318,6 +332,84 @@ theorem setLIntegral_image_chartBall (g : G.carrier → ℝ≥0∞) :
     Measure.restrict_map (equivLieSub hG).continuous.measurable measurableSet_ball,
     measurableEmbedding_equivLieSub.lintegral_map, preimage_equivLieSub_haarChart_ball]
   simp only [haarChart_phi_equivLieSub, dens_equivLieSub]
+
+/-! ### The chart of the library `HaarChartDensity` on the gauge fields on a finite set -/
+
+variable {hG} in
+/-- **On the image of the ball, the logarithm of the chart `haarChart hG` is `logChart`**, read on
+upstream's copy `RetainedUnit.lieSub hG` of `𝔤`. -/
+theorem haarChart_log_eq {V : G.carrier} (hV : V ∈ (haarChart hG).U) :
+    (haarChart hG).log V = LieSpace.equivLieSub hG (LieSpace.logChart hG V) := by
+  obtain ⟨Y, hY, rfl⟩ := (haarChart hG).mem_U_iff.1 hV
+  have hY' : ‖LieSpace.val ((LieSpace.equivLieSub hG).symm Y)‖ < Real.pi :=
+    norm_val_lt_pi_of_mem_chartBall (by
+      rwa [← preimage_equivLieSub_haarChart_ball, Set.mem_preimage,
+        ContinuousLinearEquiv.apply_symm_apply, mem_ball_zero_iff])
+  rw [(haarChart hG).log_φ Y hY]
+  conv_rhs => rw [← (LieSpace.equivLieSub hG).apply_symm_apply Y, haarChart_phi_equivLieSub,
+    LieSpace.logChart_expChart hY', ContinuousLinearEquiv.apply_symm_apply]
+
+variable {hG} in
+/-- The exponential chart maps the ball `‖X‖ < log 2` into the image `U` of the chart of the
+library. -/
+theorem expChart_mem_haarChart_U {X : LieSpace hG} (hX : X ∈ chartBall hG) :
+    LieSpace.expChart X ∈ (haarChart hG).U := by
+  change _ ∈ (haarChart hG).φ '' ball 0 (haarChart hG).R
+  rw [← image_expChart_chartBall]
+  exact mem_image_of_mem _ hX
+
+variable {hG} in
+/-- **The logarithm of the chart of the library centred at `a`** is `logChartAt`, read on upstream's
+copy of `𝔤`, at the points `b` where `V(b) a(b)⁻¹` lies in the image of the ball. -/
+theorem haarChart_Lg_apply {β : Type*} {a V : β → G.carrier} {b : β}
+    (hV : V b * (a b)⁻¹ ∈ (haarChart hG).U) :
+    (haarChart hG).Lg a V b = LieSpace.equivLieSub hG (LieSpace.logChartAt hG a V b) :=
+  haarChart_log_eq hV
+
+variable {hG} in
+/-- **The chart of the library centred at `z` is `expChartAt z`**, read on upstream's copy of `𝔤`.
+-/
+theorem haarChart_T_eq {β : Type*} (z : β → G.carrier) (X : β → RetainedUnit.lieSub hG) :
+    (haarChart hG).T z X = LieSpace.expChartAt z fun b ↦ (LieSpace.equivLieSub hG).symm (X b) := by
+  funext b
+  rw [HaarChartDensity.ExpChart.T, LieSpace.expChartAt_apply, ← haarChart_phi_equivLieSub,
+    ContinuousLinearEquiv.apply_symm_apply]
+
+open LieSpace in
+/-- **The Haar measure of the gauge fields on `σ` in the exponential chart centred at `a`**
+(Core, `lem:haar-density`, with the product measures): for every Borel `g ≥ 0`,
+`∫⁻_{∏_s e^{iB} a(s)} g dV = ∫⁻_B ∏_s haarDensity(X(s)) g(e^{iX} a) dX` on the product `B` of the
+balls `‖X‖ < log 2`.  The product form of `setLIntegral_image_chartBall`, from the library's
+`HaarChartDensity.ExpChart.lintegral_chartPi`. -/
+theorem setLIntegral_pi_image_chartBall {σ : Type*} [Fintype σ] (a : σ → G.carrier)
+    {g : (σ → G.carrier) → ℝ≥0∞} (hg : Measurable g) :
+    ∫⁻ v in Set.univ.pi (fun s ↦ (fun X ↦ expChart X * a s) '' chartBall hG), g v
+        ∂(Measure.pi fun _ ↦ haar G) =
+      ∫⁻ X in Set.univ.pi (fun _ ↦ chartBall hG),
+        (∏ s, ENNReal.ofReal (haarDensity hG (X s))) * g (expChartAt a X) := by
+  have hset : ∀ s, (fun X ↦ expChart X * a s) '' chartBall hG =
+      (fun X ↦ (haarChart hG).φ X * a s) '' ball 0 (haarChart hG).R := fun s ↦ by
+    rw [← image_image (· * a s) expChart, image_expChart_chartBall, image_image]
+  simp_rw [hset]
+  rw [(haarChart hG).lintegral_chartPi (haar G) ((volume : Measure (LieSpace hG)).map
+    (equivLieSub hG)) a g hg]
+  -- the coordinates on `LieSpace hG`
+  have hmp : MeasurePreserving (fun (X : σ → LieSpace hG) s ↦ equivLieSub hG (X s)) volume
+      (Measure.pi fun _ ↦ (volume : Measure (LieSpace hG)).map (equivLieSub hG)) := by
+    rw [volume_pi]
+    exact measurePreserving_pi _ _ fun _ ↦
+      (equivLieSub hG).continuous.measurable.measurePreserving _
+  have hemb : MeasurableEmbedding fun (X : σ → LieSpace hG) s ↦ equivLieSub hG (X s) :=
+    (ContinuousLinearEquiv.piCongrRight fun _ : σ ↦ equivLieSub hG).toHomeomorph.measurableEmbedding
+  rw [← hmp.setLIntegral_comp_preimage_emb hemb]
+  have hpre : (fun (X : σ → LieSpace hG) s ↦ equivLieSub hG (X s)) ⁻¹'
+      Set.univ.pi (fun _ ↦ ball 0 (haarChart hG).R) = Set.univ.pi fun _ ↦ chartBall hG := by
+    ext X
+    simp only [mem_preimage, Set.mem_pi, mem_univ, true_implies]
+    exact forall_congr' fun s ↦ by rw [← mem_preimage, preimage_equivLieSub_haarChart_ball]
+  rw [hpre]
+  simp only [dens_equivLieSub, haarChart_phi_equivLieSub]
+  rfl
 
 /-- **The Haar measure of `G` read in the exponential chart on the ball `‖X‖ < log 2`**: the
 measure `S ↦ |exp(i (S ∩ {‖X‖ < log 2}))|_{Haar}` on `𝔤` (`chartHaar_apply`), the measure

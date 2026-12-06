@@ -3,16 +3,15 @@ import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
-import CoreLean.WilsonLoop.Core.MeasurableData
 
 /-!
 # Axiom guards: the axial gauge of the Core (`Core/AxialGauge.lean`)
 
 Guards for the transport rules and the axial gauge of a sequence of domains (`def:transports`,
 `def:axial-gauge`, `lem:axial-representative`, `Core/AxialGauge.lean`), the axial transport rule
-(`Core/AxialTransport.lean`), a compact gauge group as a Polish space (`Core/MeasurableData.lean`),
-the minimiser in the axial gauge (`thm:minimiser`(i), (ii), `Core/AxialMinimiser.lean`) and the
-background of the densities in the axial gauge (`Core/DensityAxialBackground.lean`).  All are
+(`Core/AxialTransport.lean`), the minimiser in the axial gauge (`thm:minimiser`(i), (ii),
+`Core/AxialMinimiser.lean`) and the background of the densities in the axial gauge
+(`Core/DensityAxialBackground.lean`).  All are
 proved from the three standard axioms.  Each guard fails the build if the list of axioms of the
 declaration changes.
 -/
@@ -505,10 +504,3 @@ info: 'CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus
 
-/-! ### `Core.MeasurableData` -/
-
-/--
-info: 'CoreLean.WilsonLoop.GaugeGroup.instPolishSpaceCarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.GaugeGroup.instPolishSpaceCarrier
