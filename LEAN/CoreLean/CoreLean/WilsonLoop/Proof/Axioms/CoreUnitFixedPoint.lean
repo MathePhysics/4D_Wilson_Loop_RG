@@ -181,3 +181,39 @@ info: 'CoreLean.WilsonLoop.unitFixedMap_mem_lie' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitFixedMap_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.inverse_unitQc_mapsTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.inverse_unitQc_mapsTo
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedMap_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedMap_mem
+
+/--
+info: 'CoreLean.WilsonLoop.mem_of_unitFixedPoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_of_unitFixedPoint
+
+/--
+info: 'CoreLean.WilsonLoop.unitD_apply_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitD_apply_mem
+
+/--
+info: 'CoreLean.WilsonLoop.inverse_unitQc_mapsTo_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.inverse_unitQc_mapsTo_lieC
+
+/--
+info: 'CoreLean.WilsonLoop.unitFixedMap_mem_lieC' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFixedMap_mem_lieC

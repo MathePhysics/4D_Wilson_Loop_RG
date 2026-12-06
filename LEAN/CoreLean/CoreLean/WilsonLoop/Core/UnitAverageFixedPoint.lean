@@ -30,10 +30,13 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 * `norm_unitD_apply_sub_unitC_apply_le`: `‖D̃(B)(c) - C̃(B)(c)‖ ≤ 96 L⁶ C_ul ‖B‖_c³ / r_0²`, and
   `iteratedFDeriv_two_unitD_apply`: the part of the second order of `D̃` is `C̃^{(2)}`.
 * `mapsTo_unitFixedMap`: `Φ_c` maps the ball of radius `a_7` into itself.
-* `lem:unit-average-bond`(iv): `inverse_unitQc_mapsTo_lie` (`(L q_c)⁻¹` preserves `𝔤`),
-  `unitFixedMap_mem_lie` (`Φ_c` maps the ball of `𝔤` into `𝔤`), `mem_lie_of_unitFixedPoint` and
-  `unitD_apply_mem_lie` (the fixed point lies in `𝔤`); on `𝔤^c`, sorried:
-  `mem_lieC_of_unitFixedPoint`, and from it `unitD_apply_mem_lieC`.
+* For a closed real subspace `S` which `q_c` and `C̃(·)(c)` preserve: `inverse_unitQc_mapsTo`
+  (`(L q_c)⁻¹` preserves `S`), `unitFixedMap_mem` (`Φ_c` maps the ball of `S` into `S`),
+  `mem_of_unitFixedPoint` and `unitD_apply_mem` (the fixed point lies in `S`).
+* `lem:unit-average-bond`(iv), the case `S = 𝔤`: `inverse_unitQc_mapsTo_lie`,
+  `unitFixedMap_mem_lie`, `mem_lie_of_unitFixedPoint`, `unitD_apply_mem_lie`; and the statement
+  of part (iii) on `𝔤^c`, the case `S = 𝔤^c`: `inverse_unitQc_mapsTo_lieC`,
+  `unitFixedMap_mem_lieC`, `mem_lieC_of_unitFixedPoint`, `unitD_apply_mem_lieC`.
 
 ## Implementation notes
 
@@ -50,10 +53,12 @@ order, and its reality (part (iv)).  The estimates of `q_c` and `C̃` it rests o
 * **The fixed point in `𝔤`.**  As in the Core, `Φ_c` maps the closed ball of `𝔤` of radius `a_7`
   into itself; its fixed point in the ball of `M_N(ℂ)` then lies in that closed set, as the limit
   of the iterates of `Φ_c` at `0` (`LipschitzOnWith.mem_of_isFixedPt`), with no appeal to the
-  completeness of the ball of `𝔤`.
-* **What rests on a leaf.**  The statement on `𝔤^c` of part (iv) (`mem_lieC_of_unitFixedPoint`,
-  and through it `unitD_apply_mem_lieC`) is stated with a `sorry`; everything else in this file,
-  the statements on `𝔤` included, rests on no leaf.
+  completeness of the ball of `𝔤`.  The argument uses of `𝔤` only that it is a closed real
+  subspace preserved by `q_c` and `C̃(·)(c)`, and is stated so (`mem_of_unitFixedPoint`); `𝔤^c` is
+  the other case.
+* **What rests on a leaf.**  The statements on `𝔤^c` rest on the leaves `unitQc_mapsTo_lieC` and
+  `unitC_apply_mem_lieC` of `Core/UnitAverageEstimates.lean`; everything else in this file, the
+  statements on `𝔤` included, rests on no leaf.
 
 ## References
 
@@ -547,52 +552,121 @@ theorem iteratedFDeriv_two_unitD_apply (hr : G.IsLogRadius r) (hL : Odd L) (hm :
     sub_apply, sub_eq_zero] at hzero
   rw [hzero, unitC2_apply]
 
-/-! #### `lem:unit-average-bond`(iv): the fixed point is real -/
+/-! #### `lem:unit-average-bond`(iii), (iv): the fixed point in a closed real subspace
 
-/-- **`(L q_c)⁻¹` maps `𝔤` to itself** (Core, the proof of `lem:unit-average-bond`(iv)): if `A` has
-values in `𝔤` on the bonds of `B^1(c)`, `L q_c` is an invertible map (`isUnit_unitQc`) which maps
-the finite-dimensional real space `𝔤` into itself (`unitQc_mapsTo_lie`), hence onto itself, so
-that its inverse maps `𝔤` into itself (`LinearMap.mapsTo_of_leftInverse`). -/
-theorem inverse_unitQc_mapsTo_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
+Part (iv) (`S = 𝔤`) and the statement of part (iii) on `𝔤^c` (`S = 𝔤^c`, as a real subspace) are
+the case of a closed real subspace `S` which `q_c` maps into itself and which `C̃(·)(c)` maps into
+itself on the forms with values in `S` on the bonds of `B^1(c)` and `‖·‖_c ≤ r_0/4`
+(`Core/UnitAverageSubspace.lean`). -/
+
+/-- **`(L q_c)⁻¹` preserves a real subspace which `q_c` preserves** (Core, the proof of
+`lem:unit-average-bond`(iv), for `S = 𝔤`): `L q_c` is an invertible map (`isUnit_unitQc`) which maps
+the finite-dimensional real space `S` into itself, hence onto itself, so that its inverse maps `S`
+into itself (`LinearMap.mapsTo_of_leftInverse`). -/
+theorem inverse_unitQc_mapsTo {S : Submodule ℝ Mat} (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
-    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
-    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) G.lie G.lie := by
+    (hq : Set.MapsTo (unitQc r L V c) S S) :
+    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) S S := by
   set T : Mat →L[ℂ] Mat := (L : ℂ) • unitQc r L V c
-  have hT : Set.MapsTo T G.lie G.lie := fun Z hZ ↦ by
-    have := G.smul_mem_lie (unitQc_mapsTo_lie hG hr hL hm h hA hZ) L
-    rwa [Complex.ofReal_natCast] at this
+  have hT : Set.MapsTo T S S := fun Z hZ ↦ by
+    change (L : ℂ) • unitQc r L V c Z ∈ S
+    rw [Nat.cast_smul_eq_nsmul]
+    exact S.nsmul_mem (hq hZ) L
   have hinv : Function.LeftInverse (Ring.inverse T : Mat →L[ℂ] Mat) T := fun Z ↦ by
     change (Ring.inverse T * T) Z = Z
     rw [Ring.inverse_mul_cancel T (isUnit_unitQc hr hL hm h)]
     rfl
-  exact LinearMap.mapsTo_of_leftInverse (p := GaugeGroup.lieSubmodule hG)
-    (f := (T : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) hinv hT
+  exact LinearMap.mapsTo_of_leftInverse (p := S) (f := (T : Mat →ₗ[ℂ] Mat).restrictScalars ℝ)
+    hinv hT
+
+/-- **`Φ_c` maps the ball of a real subspace `S` into `S`** (Core, the proof of
+`lem:unit-average-bond`(iv), for `S = 𝔤`): if `q_c` maps `S` into itself, `C̃(B')(c) ∈ S` for the
+forms `B'` with values in `S` on the bonds of `B^1(c)` and `‖B'‖_c ≤ r_0/4`, and `B` has values in
+`S` there with `‖B‖_c ≤ a_7`, then `Φ_c(z) ∈ S` for `z ∈ S` with `‖z‖ ≤ a_7`: the argument
+`B - δ_c (L q_c)⁻¹ z` of `C̃` has values in `S` (`inverse_unitQc_mapsTo`) and `‖·‖_c ≤ r_0/4`
+(`blockNorm_sub_single_inverse_unitQc_le`). -/
+theorem unitFixedMap_mem {S : Submodule ℝ Mat} (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hq : Set.MapsTo (unitQc r L V c) S S)
+    (hC : ∀ B, Form1.ValuedIn (blockPair L c.1 c.2) S B → blockNorm L c B ≤ unitRadius r L / 4 →
+      unitC r L V B c.1 c.2 ∈ S)
+    {B : Form1 N (L * m)} (hBg : Form1.ValuedIn (blockPair L c.1 c.2) S B)
+    (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
+    (hzg : z ∈ S) : unitFixedMap r L V c B z ∈ S :=
+  hC _ (hBg.sub (Form1.valuedIn_single _ (inverse_unitQc_mapsTo hr hL hm h hq hzg)))
+    (blockNorm_sub_single_inverse_unitQc_le hr hL hm h hB hz)
+
+/-- **The fixed point lies in a closed real subspace `S`** (Core, the proof of
+`lem:unit-average-bond`(iv), for `S = 𝔤`): under the hypotheses of `unitFixedMap_mem`, the fixed
+point of `Φ_c` in the ball of radius `a_7` lies in `S`: `Φ_c` contracts the ball
+(`lipschitzOnWith_unitFixedMap`) and maps its closed subset of the elements of `S` into itself
+(`mapsTo_unitFixedMap`, `unitFixedMap_mem`), so that its fixed point lies in that subset
+(`LipschitzOnWith.mem_of_isFixedPt`). -/
+theorem mem_of_unitFixedPoint {S : Submodule ℝ Mat} (hS : IsClosed (S : Set Mat))
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hq : Set.MapsTo (unitQc r L V c) S S)
+    (hC : ∀ B, Form1.ValuedIn (blockPair L c.1 c.2) S B → blockNorm L c B ≤ unitRadius r L / 4 →
+      unitC r L V B c.1 c.2 ∈ S)
+    {B : Form1 N (L * m)} (hBg : Form1.ValuedIn (blockPair L c.1 c.2) S B)
+    (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
+    (hfix : z = unitFixedMap r L V c B z) : z ∈ S := by
+  -- the closed ball of `S` of radius `a_7`, which `Φ_c` maps into itself
+  set t := closedBall (0 : Mat) (unitFixedRadius r L) ∩ (S : Set Mat)
+  have hmaps : Set.MapsTo (unitFixedMap r L V c B) t t := fun z' hz' ↦
+    ⟨mapsTo_unitFixedMap hr hL hm h hB hz'.1,
+      unitFixedMap_mem hr hL hm h hq hC hBg hB (mem_closedBall_zero_iff.1 hz'.1) hz'.2⟩
+  have hne : t.Nonempty :=
+    ⟨0, mem_closedBall_self (unitFixedRadius_pos hr.pos hL.pos).le, S.zero_mem⟩
+  exact ((lipschitzOnWith_unitFixedMap hr hL hm h hB).mem_of_isFixedPt (by norm_num)
+    (isClosed_closedBall.inter hS) Set.inter_subset_left hmaps hne (mem_closedBall_zero_iff.2 hz)
+    hfix.symm).2
+
+/-- **`D̃` lies in a closed real subspace `S`** (Core, `lem:unit-average-bond`(iv), for `S = 𝔤`):
+under the hypotheses of `unitFixedMap_mem`, `D̃(B)(c) ∈ S` (`mem_of_unitFixedPoint`). -/
+theorem unitD_apply_mem {S : Submodule ℝ Mat} (hS : IsClosed (S : Set Mat))
+    (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hq : Set.MapsTo (unitQc r L V c) S S)
+    (hC : ∀ B, Form1.ValuedIn (blockPair L c.1 c.2) S B → blockNorm L c B ≤ unitRadius r L / 4 →
+      unitC r L V B c.1 c.2 ∈ S)
+    {B : Form1 N (L * m)} (hBg : Form1.ValuedIn (blockPair L c.1 c.2) S B)
+    (hB : blockNorm L c B ≤ unitFixedRadius r L) : unitD r L V B c.1 c.2 ∈ S :=
+  have hD := unitD_apply_spec_of_le hr hL hm h hB
+  mem_of_unitFixedPoint hS hr hL hm h hq hC hBg hB hD.1 hD.2
+
+/-! #### `lem:unit-average-bond`(iv): the fixed point is real -/
+
+/-- **`(L q_c)⁻¹` maps `𝔤` to itself** (Core, the proof of `lem:unit-average-bond`(iv)): if `A` has
+values in `𝔤` on the bonds of `B^1(c)`; the case `S = 𝔤` of `inverse_unitQc_mapsTo`, with
+`unitQc_mapsTo_lie`. -/
+theorem inverse_unitQc_mapsTo_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
+    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) G.lie G.lie :=
+  inverse_unitQc_mapsTo (S := GaugeGroup.lieSubmodule hG) hr hL hm h
+    (unitQc_mapsTo_lie hG hr hL hm h hA)
 
 /-- **`Φ_c` maps the ball of `𝔤` into `𝔤`** (Core, the proof of `lem:unit-average-bond`(iv)): if
 `A` and `B` have values in `𝔤` on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, then `Φ_c(z) ∈ 𝔤` for
-`z ∈ 𝔤` with `‖z‖ ≤ a_7`: the argument `B - δ_c (L q_c)⁻¹ z` of `C̃` has values in `𝔤`
-(`inverse_unitQc_mapsTo_lie`) and `‖·‖_c ≤ r_0/4` (`blockNorm_sub_single_inverse_unitQc_le`), so
-that `C̃` of it lies in `𝔤` (`unitC_apply_mem_lie`). -/
+`z ∈ 𝔤` with `‖z‖ ≤ a_7`; the case `S = 𝔤` of `unitFixedMap_mem`, with `unitQc_mapsTo_lie` and
+`unitC_apply_mem_lie`. -/
 theorem unitFixedMap_mem_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
     (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hzg : z ∈ G.lie) : unitFixedMap r L V c B z ∈ G.lie := by
-  refine unitC_apply_mem_lie hG hr hL hm h hA (fun σ w hw hw' ↦ ?_)
-    ((blockNorm_sub_single_inverse_unitQc_le hr hL hm h hB hz).trans_lt
-      (by linarith [unitRadius_pos hr.pos hL.pos]))
-  rw [Pi.sub_apply, Pi.sub_apply, Form1.single_apply]
-  refine hG.sub_mem (hBg σ w hw hw') ?_
-  split_ifs
-  exacts [inverse_unitQc_mapsTo_lie hG hr hL hm h hA hzg, G.zero_mem_lie]
+    (hzg : z ∈ G.lie) : unitFixedMap r L V c B z ∈ G.lie :=
+  unitFixedMap_mem (S := GaugeGroup.lieSubmodule hG) hr hL hm h
+    (unitQc_mapsTo_lie hG hr hL hm h hA)
+    (fun _ hB' hB'r ↦ unitC_apply_mem_lie hG hr hL hm h hA hB'
+      (hB'r.trans_lt (div_lt_self (unitRadius_pos hr.pos hL.pos) (by norm_num))))
+    hBg hB hz hzg
 
 /-- **`lem:unit-average-bond`(iv), the fixed point is real**: if `A` and `B` have values in `𝔤`
-on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, the fixed point lies in `𝔤`: `Φ_c` contracts the
-ball of radius `a_7` (`lipschitzOnWith_unitFixedMap`) and maps its closed subset of the elements of
-`𝔤` into itself (`mapsTo_unitFixedMap`, `unitFixedMap_mem_lie`), so that its fixed point lies in
-that subset (`LipschitzOnWith.mem_of_isFixedPt`).  The hypothesis
+on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, the fixed point lies in `𝔤`; the case `S = 𝔤` of
+`mem_of_unitFixedPoint`, with `unitQc_mapsTo_lie` and `unitC_apply_mem_lie`.  The hypothesis
 `G.LieInput` is as in `unitQc_mapsTo_lie`: it holds for the Core's compact connected `G`
 (`GaugeGroup.lieInput_of_isClosed`), and the statement is true without it (Yamabe's theorem),
 which is out of scope here. -/
@@ -602,17 +676,12 @@ theorem mem_lie_of_unitFixedPoint (hG : G.LieInput) (hr : G.IsLogRadius r) (hL :
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
     (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lie := by
-  -- the closed ball of `𝔤` of radius `a_7`, which `Φ_c` maps into itself
-  set t := closedBall (0 : Mat) (unitFixedRadius r L) ∩ G.lie
-  have ht : IsClosed t := isClosed_closedBall.inter hG.isClosed_lie
-  have hmaps : Set.MapsTo (unitFixedMap r L V c B) t t := fun z' hz' ↦
-    ⟨mapsTo_unitFixedMap hr hL hm h hB hz'.1,
-      unitFixedMap_mem_lie hG hr hL hm h hA hBg hB (mem_closedBall_zero_iff.1 hz'.1) hz'.2⟩
-  have hne : t.Nonempty :=
-    ⟨0, mem_closedBall_self (unitFixedRadius_pos hr.pos hL.pos).le, G.zero_mem_lie⟩
-  exact ((lipschitzOnWith_unitFixedMap hr hL hm h hB).mem_of_isFixedPt (by norm_num) ht
-    Set.inter_subset_left hmaps hne (mem_closedBall_zero_iff.2 hz) hfix.symm).2
+    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lie :=
+  mem_of_unitFixedPoint (S := GaugeGroup.lieSubmodule hG) hG.isClosed_lie hr hL hm h
+    (unitQc_mapsTo_lie hG hr hL hm h hA)
+    (fun _ hB' hB'r ↦ unitC_apply_mem_lie hG hr hL hm h hA hB'
+      (hB'r.trans_lt (div_lt_self (unitRadius_pos hr.pos hL.pos) (by norm_num))))
+    hBg hB hz hfix
 
 /-- **`lem:unit-average-bond`(iv), `D̃` is real**: if `A` and `B` have values in `𝔤` on the bonds
 of `B^1(c)` and `‖B‖_c ≤ a_7`, then `D̃(B)(c) ∈ 𝔤` (`mem_lie_of_unitFixedPoint`, with its
@@ -626,20 +695,54 @@ theorem unitD_apply_mem_lie (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L
   have hD := unitD_apply_spec_of_le hr hL hm h hB
   mem_lie_of_unitFixedPoint hG hr hL hm h hA hBg hB hD.1 hD.2
 
+/-! #### `lem:unit-average-bond`(iii): the fixed point in `𝔤^c` -/
+
+/-- **`(L q_c)⁻¹` maps `𝔤^c` to itself** (Core, `lem:unit-average-bond`(i), on `𝔤^c`): if `A` has
+values in `𝔤^c` on the bonds of `B^1(c)`; the case `S = 𝔤^c` of `inverse_unitQc_mapsTo`, with
+`unitQc_mapsTo_lieC`. -/
+theorem inverse_unitQc_mapsTo_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC) :
+    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) G.lieC G.lieC :=
+  inverse_unitQc_mapsTo (S := (GaugeGroup.lieCSubmodule hG).restrictScalars ℝ) hr hL hm h
+    (unitQc_mapsTo_lieC hG hr hL hm h hA)
+
+/-- **`Φ_c` maps the ball of `𝔤^c` into `𝔤^c`** (Core, the proof of `lem:unit-average-bond`(iii)):
+if `A` and `B` have values in `𝔤^c` on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, then
+`Φ_c(z) ∈ 𝔤^c` for `z ∈ 𝔤^c` with `‖z‖ ≤ a_7`; the case `S = 𝔤^c` of `unitFixedMap_mem`, with
+`unitQc_mapsTo_lieC` and `unitC_apply_mem_lieC`. -/
+theorem unitFixedMap_mem_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)
+    {B : Form1 N (L * m)}
+    (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
+    (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
+    (hzg : z ∈ G.lieC) : unitFixedMap r L V c B z ∈ G.lieC :=
+  unitFixedMap_mem (S := (GaugeGroup.lieCSubmodule hG).restrictScalars ℝ) hr hL hm h
+    (unitQc_mapsTo_lieC hG hr hL hm h hA)
+    (fun _ hB' hB'r ↦ unitC_apply_mem_lieC hG hr hL hm h hA hB'
+      (hB'r.trans_lt (div_lt_self (unitRadius_pos hr.pos hL.pos) (by norm_num))))
+    hBg hB hz hzg
+
 /-- **`lem:unit-average-bond`(iii), the fixed point in `𝔤^c`**: if `A` and `B` have values in
 `𝔤^c` on the bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, the fixed point of `Φ_c` in the ball of radius
-`a_7` lies in `𝔤^c`. -/
+`a_7` lies in `𝔤^c`; the case `S = 𝔤^c` of `mem_of_unitFixedPoint`, with `unitQc_mapsTo_lieC` and
+`unitC_apply_mem_lieC`. -/
 theorem mem_lieC_of_unitFixedPoint (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lieC)
     (hB : blockNorm L c B ≤ unitFixedRadius r L) {z : Mat} (hz : ‖z‖ ≤ unitFixedRadius r L)
-    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lieC := by
-  sorry
+    (hfix : z = unitFixedMap r L V c B z) : z ∈ G.lieC :=
+  mem_of_unitFixedPoint (S := (GaugeGroup.lieCSubmodule hG).restrictScalars ℝ) hG.isClosed_lieC
+    hr hL hm h (unitQc_mapsTo_lieC hG hr hL hm h hA)
+    (fun _ hB' hB'r ↦ unitC_apply_mem_lieC hG hr hL hm h hA hB'
+      (hB'r.trans_lt (div_lt_self (unitRadius_pos hr.pos hL.pos) (by norm_num))))
+    hBg hB hz hfix
 
 /-- **`lem:unit-average-bond`(iii), `D̃` on `𝔤^c`**: if `A` and `B` have values in `𝔤^c` on the
-bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, then `D̃(B)(c) ∈ 𝔤^c`. -/
+bonds of `B^1(c)` and `‖B‖_c ≤ a_7`, then `D̃(B)(c) ∈ 𝔤^c` (`mem_lieC_of_unitFixedPoint`). -/
 theorem unitD_apply_mem_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC)

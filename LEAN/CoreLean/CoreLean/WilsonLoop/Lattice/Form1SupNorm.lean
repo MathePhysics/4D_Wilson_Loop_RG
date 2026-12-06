@@ -15,6 +15,8 @@ a coarse bond (`CoreLean.WilsonLoop.blockNorm`).
 ## Main definitions
 
 * `CoreLean.Form1.bondsIn P`: the positive bonds `(σ, w)` with `P w` and `P (w + e_σ)`.
+* `CoreLean.Form1.ValuedIn P S Y`: the form `Y` has values in the set `S` on the bonds of `X`;
+  it is preserved by the operations of a subspace `S` (`ValuedIn.add`, `ValuedIn.smul`, ...).
 * `CoreLean.Form1.restrictOn P`: `Y ↦ 1_{bonds of X} Y`, the restriction of `Y` to the bonds of
   `X` extended by zero, as a continuous linear projection of the forms.
 * `CoreLean.Form1.supportedOn P`: the subspace of the forms which vanish off the bonds of `X`,
@@ -78,6 +80,71 @@ theorem mem_bondsIn {P : Site n → Prop} {b : Fin 4 × Site n} :
 /-- The bonds of `X` grow with `X`. -/
 theorem bondsIn_mono {P Q : Site n → Prop} (h : ∀ w, P w → Q w) : bondsIn P ⊆ bondsIn Q :=
   fun _ hb ↦ ⟨h _ hb.1, h _ hb.2⟩
+
+/-! ### Forms with values in a set on the bonds of a set of sites -/
+
+/-- **A form with values in `S` on the bonds of `X`**: `Y(σ, w) ∈ S` for every bond `(σ, w)` of
+`X` (`valuedIn_iff`), the set `X` being given by a predicate `P`.  The Core's forms "with values in
+`𝔤`" (or `𝔤^c`) on the bonds of the blocks `B^1(c)` of a bond (`lem:unit-average-bond`). -/
+def ValuedIn (P : Site n → Prop) (S : Set Mat) (Y : Form1 N n) : Prop :=
+  ∀ σ w, P w → P (w + unit n σ) → Y σ w ∈ S
+
+section ValuedIn
+
+variable {P Q : Site n → Prop} {S T : Set (Matrix (Fin N) (Fin N) ℂ)} {Y Y' : Form1 N n}
+
+theorem valuedIn_iff : ValuedIn P S Y ↔ ∀ b ∈ bondsIn P, Y b.1 b.2 ∈ S :=
+  ⟨fun h b hb ↦ h b.1 b.2 hb.1 hb.2, fun h σ w hw hw' ↦ h (σ, w) ⟨hw, hw'⟩⟩
+
+/-- A form with values in `S` on the bonds of `X` has values in any larger set. -/
+theorem ValuedIn.mono_right (h : ValuedIn P S Y) (hST : S ⊆ T) : ValuedIn P T Y :=
+  fun σ w hw hw' ↦ hST (h σ w hw hw')
+
+/-- A form with values in `S` on the bonds of `X` has values in `S` on the bonds of a subset. -/
+theorem ValuedIn.mono_left (h : ValuedIn Q S Y) (hPQ : ∀ w, P w → Q w) : ValuedIn P S Y :=
+  fun σ w hw hw' ↦ h σ w (hPQ _ hw) (hPQ _ hw')
+
+/-- `ValuedIn P S` reads the values on the bonds of `X` only. -/
+theorem ValuedIn.congr (h : ValuedIn P S Y) (e : ∀ b ∈ bondsIn P, Y b.1 b.2 = Y' b.1 b.2) :
+    ValuedIn P S Y' :=
+  fun σ w hw hw' ↦ e (σ, w) ⟨hw, hw'⟩ ▸ h σ w hw hw'
+
+variable {M : Type*} [SetLike M (Matrix (Fin N) (Fin N) ℂ)] {S : M}
+
+@[simp]
+theorem valuedIn_zero [ZeroMemClass M Mat] : ValuedIn P (S : Set Mat) (0 : Form1 N n) :=
+  fun _ _ _ _ ↦ zero_mem S
+
+theorem ValuedIn.add [AddMemClass M Mat] (h : ValuedIn P (S : Set Mat) Y)
+    (h' : ValuedIn P (S : Set Mat) Y') : ValuedIn P (S : Set Mat) (Y + Y') :=
+  fun σ w hw hw' ↦ add_mem (h σ w hw hw') (h' σ w hw hw')
+
+theorem ValuedIn.neg [NegMemClass M Mat] (h : ValuedIn P (S : Set Mat) Y) :
+    ValuedIn P (S : Set Mat) (-Y) :=
+  fun σ w hw hw' ↦ neg_mem (h σ w hw hw')
+
+theorem ValuedIn.sub [AddSubgroupClass M Mat] (h : ValuedIn P (S : Set Mat) Y)
+    (h' : ValuedIn P (S : Set Mat) Y') : ValuedIn P (S : Set Mat) (Y - Y') :=
+  fun σ w hw hw' ↦ sub_mem (h σ w hw hw') (h' σ w hw hw')
+
+theorem ValuedIn.smul {R : Type*} [SMul R Mat] [SMulMemClass M R Mat]
+    (h : ValuedIn P (S : Set Mat) Y) (a : R) : ValuedIn P (S : Set Mat) (a • Y) :=
+  fun σ w hw hw' ↦ SMulMemClass.smul_mem a (h σ w hw hw')
+
+/-- `δ_b Z` has values in `S` on the bonds of every set, for `Z ∈ S`. -/
+theorem valuedIn_single [ZeroMemClass M Mat] (b : Fin 4 × Site n) {Z : Mat} (hZ : Z ∈ S) :
+    ValuedIn P (S : Set Mat) (single b Z) := fun σ w _ _ ↦ by
+  rw [single_apply]
+  split_ifs
+  exacts [hZ, zero_mem S]
+
+/-- A form with values in a real subspace `S` on the bonds of `X` keeps them there when
+multiplied by a real number, as a complex scalar. -/
+theorem ValuedIn.ofReal_smul {S : Submodule ℝ Mat} (h : ValuedIn P (S : Set Mat) Y) (t : ℝ) :
+    ValuedIn P (S : Set Mat) ((t : ℂ) • Y) := by
+  simpa only [Complex.coe_smul] using ValuedIn.smul h t
+
+end ValuedIn
 
 /-! ### The restriction to the bonds of a set, extended by zero -/
 

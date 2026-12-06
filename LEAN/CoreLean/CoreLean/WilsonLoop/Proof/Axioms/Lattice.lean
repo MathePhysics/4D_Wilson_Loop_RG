@@ -564,6 +564,78 @@ info: 'CoreLean.Form1.norm_single_le_one' depends on axioms: [propext, Classical
 #guard_msgs in
 #print axioms CoreLean.Form1.norm_single_le_one
 
+/--
+info: 'CoreLean.Form1.ValuedIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn
+
+/--
+info: 'CoreLean.Form1.valuedIn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.valuedIn_iff
+
+/--
+info: 'CoreLean.Form1.ValuedIn.mono_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.mono_right
+
+/--
+info: 'CoreLean.Form1.ValuedIn.mono_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.mono_left
+
+/--
+info: 'CoreLean.Form1.ValuedIn.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.congr
+
+/--
+info: 'CoreLean.Form1.valuedIn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.valuedIn_zero
+
+/--
+info: 'CoreLean.Form1.ValuedIn.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.add
+
+/--
+info: 'CoreLean.Form1.ValuedIn.neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.neg
+
+/--
+info: 'CoreLean.Form1.ValuedIn.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.sub
+
+/--
+info: 'CoreLean.Form1.ValuedIn.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.smul
+
+/--
+info: 'CoreLean.Form1.valuedIn_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.valuedIn_single
+
+/--
+info: 'CoreLean.Form1.ValuedIn.ofReal_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.ValuedIn.ofReal_smul
+
 /-! ### `Lattice.GField` -/
 
 /--

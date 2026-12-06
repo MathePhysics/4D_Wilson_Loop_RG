@@ -19,14 +19,15 @@ of `B^1(c)`, `u(c_-) = 1`), these two facts move `F`, `Q̃` and `q_c` at `V` to 
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.unitAvgLog_congr_config`, `unitQ_congr_config`, `unitQc_congr_config`:
-  locality in the configuration.
+* `CoreLean.WilsonLoop.unitAvgLog_congr_config`, `unitQ_congr_config`, `unitQc_congr_config`,
+  `unitC_congr_config`: locality in the configuration.
 * `CoreLean.RelativeAverage.AdF_single`: `Ad_u δ_b Z = δ_b Ad_{u(b_-)} Z`.
 * `CoreLean.WilsonLoop.unitAvgLog_gauge`, `unitQ_gauge`, `unitQc_gauge`: covariance.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_eq`,
   `IsNearTrivialWith.unitQ_apply_eq`, `IsNearTrivialWith.unitQc_apply_eq`: under the hypothesis
   of `lem:unit-average-bond`, `F`, `Q̃` and `q_c` at `c` are those of `e^{iA}` (`moveC 1 A`),
-  composed with `Ad_u`.
+  composed with `Ad_u`; `IsNearTrivialWith.apply_eq_gauge_moveC_one`: on the bonds of `B^1(c)`,
+  `V` is `(e^{iA})^{u⁻¹}`.
 
 ## Implementation notes
 
@@ -108,6 +109,16 @@ theorem unitQc_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * m)
   ext1 Z
   exact unitQ_congr_config hL hm h _
 
+/-- **Locality of `C̃` in the configuration**: two configurations which agree on the bonds of
+`B^1(c)` have the same `C̃(B)(c)` (`unitAvgLog_congr_config`, `unitQ_congr_config`). -/
+theorem unitC_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * m)} {μ : Fin 4}
+    {y : Site m}
+    (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → V σ w = V' σ w)
+    (B : Form1 N (L * m)) :
+    unitC r L V B μ y = unitC r L V' B μ y := by
+  simp only [unitC, Pi.sub_apply, Pi.smul_apply, unitAvgLog_congr_config hL hm h,
+    unitQ_congr_config hL hm h]
+
 /-! ### Covariance -/
 
 /-- **Covariance of `F`** (Core, the proof of `lem:unit-average-bond`, `eq:unit-average-gauge`,
@@ -171,6 +182,17 @@ theorem IsNearTrivialWith.gauge_apply_eq_moveC (h : IsNearTrivialWith L G V c ρ
     V.gauge u σ w = moveC 1 A σ w := by
   rw [h.gauge_eq σ w hw hw']
   simp [moveC]
+
+/-- Under the hypothesis of `lem:unit-average-bond`, `V` is `(e^{iA})^{u⁻¹}` on the bonds of
+`B^1(c)`: the configuration of `isNearTrivialWith_gauge_moveC_one`, determined by `u` and `A`. -/
+theorem IsNearTrivialWith.apply_eq_gauge_moveC_one (h : IsNearTrivialWith L G V c ρ u A)
+    {σ : Fin 4} {w : Site (L * m)} (hw : blockPair L c.1 c.2 w)
+    (hw' : blockPair L c.1 c.2 (w + unit _ σ)) :
+    V σ w = (moveC 1 A).gauge (fun w ↦ (u w)⁻¹) σ w := by
+  have e : V σ w = (u w)⁻¹ * V.gauge u σ w * u (w + unit _ σ) := by
+    simp [Config.gauge, mul_assoc]
+  rw [e, h.gauge_eq σ w hw hw']
+  simp [Config.gauge, moveC]
 
 /-- **`eq:unit-average-gauge` under the hypothesis of `lem:unit-average-bond`**:
 `F(V; B)(c) = F(e^{iA}; B^u)(c)`, `B^u = Ad_u B`, for an odd `L` and a block lattice with two

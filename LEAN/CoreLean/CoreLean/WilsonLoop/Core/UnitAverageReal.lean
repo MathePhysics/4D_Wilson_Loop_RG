@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
+import CoreLean.WilsonLoop.Core.UnitAverageSubspace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # The reality of the average on the unit lattice: `lem:unit-average-bond`(iv)
@@ -40,7 +40,8 @@ real: they take values in `𝔤`.
   real-analytic curve `t ↦ F(tB)(c)` to the interval `|t| ‖B‖_c < r_0`, which contains `t = 1`,
   by the identity theorem with values in the closed subspace `𝔤`
   (`AnalyticOnNhd.mapsTo_of_eventually_mem`).  The derivative at `t = 0`, `L (Q̃ B)(c)`, lies in
-  `𝔤` as the limit of the slopes (`fderiv_apply_mem_of_eventually_ofReal_smul_mem`).  Both use
+  `𝔤` as the limit of the slopes, and so do `(Q̃ B)(c)`, `C̃(B)(c)` and `q_c Z`: these steps hold
+  for every closed real subspace (`Core/UnitAverageSubspace.lean`).  Both use
   that `𝔤` is a closed real subspace (`GaugeGroup.LieInput.isClosed_lie`), from the first
   sentence of `lem:lie-algebra` (`GaugeGroup.LieInput`), which also makes the block average of a
   configuration with values in `G` an element of `G` (`Config.blockAverage_mem_of_mem_blockPair`).
@@ -86,9 +87,8 @@ theorem IsNearTrivialWith.apply_mem_carrier (h : IsNearTrivialWith L G V c ρ u 
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {σ : Fin 4} {w : Site (L * m)} (hw : blockPair L c.1 c.2 w)
     (hw' : blockPair L c.1 c.2 (w + unit _ σ)) : V σ w ∈ G.carrier := by
-  have e : V σ w = (u w)⁻¹ * V.gauge u σ w * u (w + unit _ σ) := by
-    simp [Config.gauge, mul_assoc]
-  rw [e, h.gauge_eq σ w hw hw']
+  rw [h.apply_eq_gauge_moveC_one hw hw']
+  simp only [Config.gauge, moveC, Pi.one_apply, mul_one, inv_inv]
   exact G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.inv_mem (h.mem w hw))
     (expU_I_smul_mem (hA σ w hw hw'))) (h.mem _ hw')
 
@@ -202,63 +202,56 @@ theorem IsNearTrivialWith.unitAvgLog_apply_mem_lie (hG : G.LieInput)
 /-- **`L (Q̃ B)(c) ∈ 𝔤`, as a derivative** (Core, the proof of `lem:unit-average-bond`(iv)): under
 the hypothesis of `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, for `A` and `B` with values in
 `𝔤` on the bonds of `B^1(c)`, the derivative at `0` of `F(·)(c)` in the direction `B` lies in `𝔤`:
-it is the derivative at `t = 0` of the curve `t ↦ F(tB)(c)`, which lies in `𝔤` near `t = 0`
-(`IsNearTrivialWith.eventually_unitAvgLog_smul_mem_lie`,
-`fderiv_apply_mem_of_eventually_ofReal_smul_mem`). -/
+the case `S = 𝔤` of `fderiv_unitAvgLog_apply_mem`, with
+`IsNearTrivialWith.unitAvgLog_apply_mem_lie`. -/
 theorem IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lie (hG : G.LieInput)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c ρ u A)
     (hρ : ρ ≤ unitRadius r L / 4)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}
     (hB : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie) :
-    fderiv ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2) 0 B ∈ G.lie := by
-  refine fderiv_apply_mem_of_eventually_ofReal_smul_mem (S := lieSubmodule hG) hG.isClosed_lie B
-    ?_
-  filter_upwards [h.eventually_unitAvgLog_smul_mem_lie hG hr hL hm hρ hA hB] with t ht
-  rwa [zero_add]
+    fderiv ℂ (fun B ↦ unitAvgLog r L V B c.1 c.2) 0 B ∈ G.lie :=
+  fderiv_unitAvgLog_apply_mem (S := lieSubmodule hG) hG.isClosed_lie (unitRadius_pos hr.pos hL.pos)
+    (fun _ hB' hB'r ↦ h.unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hB' hB'r) hB
 
 /-- **`(Q̃ B)(c) ∈ 𝔤`** under the hypothesis of `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`,
-for `A` and `B` with values in `𝔤` on the bonds of `B^1(c)`
-(`IsNearTrivialWith.fderiv_unitAvgLog_apply_mem_lie`). -/
+for `A` and `B` with values in `𝔤` on the bonds of `B^1(c)`: the case `S = 𝔤` of
+`unitQ_apply_mem`, with `IsNearTrivialWith.unitAvgLog_apply_mem_lie`. -/
 theorem IsNearTrivialWith.unitQ_apply_mem_lie (hG : G.LieInput)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c ρ u A)
     (hρ : ρ ≤ unitRadius r L / 4)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}
     (hB : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie) :
-    unitQ r L V B c.1 c.2 ∈ G.lie := by
-  rw [unitQ_apply, show ((L : ℂ))⁻¹ = (((L : ℝ)⁻¹ : ℝ) : ℂ) by push_cast; rfl]
-  exact G.smul_mem_lie (h.fderiv_unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hB) _
+    unitQ r L V B c.1 c.2 ∈ G.lie :=
+  unitQ_apply_mem (S := lieSubmodule hG) hG.isClosed_lie (unitRadius_pos hr.pos hL.pos)
+    (fun _ hB' hB'r ↦ h.unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hB' hB'r) hB
 
 /-- **`C̃(B)(c) ∈ 𝔤`** (Core, `lem:unit-average-bond`(iv)): under the hypothesis of
 `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, for `A` and `B` with values in `𝔤` on the bonds
 of `B^1(c)` and `‖B‖_c < r_0`: `C̃(B)(c) = F(B)(c) - L (Q̃ B)(c)`, a difference of two elements of
-`𝔤` (`IsNearTrivialWith.unitAvgLog_apply_mem_lie`, `IsNearTrivialWith.unitQ_apply_mem_lie`). -/
+`𝔤`; the case `S = 𝔤` of `unitC_apply_mem`, with `IsNearTrivialWith.unitAvgLog_apply_mem_lie`. -/
 theorem IsNearTrivialWith.unitC_apply_mem_lie (hG : G.LieInput)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c ρ u A)
     (hρ : ρ ≤ unitRadius r L / 4)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie)
     {B : Form1 N (L * m)}
     (hBg : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → B σ w ∈ G.lie)
-    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lie := by
-  have hQ := G.smul_mem_lie (h.unitQ_apply_mem_lie hG hr hL hm hρ hA hBg) L
-  rw [Complex.ofReal_natCast] at hQ
-  exact hG.sub_mem (h.unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hBg hB) hQ
+    (hB : blockNorm L c B < unitRadius r L) : unitC r L V B c.1 c.2 ∈ G.lie :=
+  unitC_apply_mem (S := lieSubmodule hG) hG.isClosed_lie (unitRadius_pos hr.pos hL.pos)
+    (fun _ hB' hB'r ↦ h.unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hB' hB'r) hBg hB
 
 /-- **`q_c` maps `𝔤` to itself** (Core, `lem:unit-average-bond`(iv)): under the hypothesis of
 `lem:unit-average-bond` with `‖A‖_c ≤ ρ ≤ r_0/4`, for `A` with values in `𝔤` on the bonds of
-`B^1(c)`: `q_c Z = (Q̃ δ_{b_0(c)} Z)(c)`, and `δ_{b_0(c)} Z` has values in `𝔤` for `Z ∈ 𝔤`
-(`IsNearTrivialWith.unitQ_apply_mem_lie`). -/
+`B^1(c)`: `q_c Z = (Q̃ δ_{b_0(c)} Z)(c)`, and `δ_{b_0(c)} Z` has values in `𝔤` for `Z ∈ 𝔤`; the
+case `S = 𝔤` of `unitQc_mapsTo`, with `IsNearTrivialWith.unitAvgLog_apply_mem_lie`. -/
 theorem IsNearTrivialWith.unitQc_mapsTo_lie (hG : G.LieInput)
     (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c ρ u A)
     (hρ : ρ ≤ unitRadius r L / 4)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
-    Set.MapsTo (unitQc r L V c) G.lie G.lie := fun Z hZ ↦ by
-  rw [unitQc_apply]
-  refine h.unitQ_apply_mem_lie hG hr hL hm hρ hA fun σ w _ _ ↦ ?_
-  rw [Form1.single_apply]
-  split_ifs
-  exacts [hZ, G.zero_mem_lie]
+    Set.MapsTo (unitQc r L V c) G.lie G.lie :=
+  unitQc_mapsTo (S := lieSubmodule hG) hG.isClosed_lie (unitRadius_pos hr.pos hL.pos)
+    fun _ hB' hB'r ↦ h.unitAvgLog_apply_mem_lie hG hr hL hm hρ hA hB' hB'r
 
 end WilsonLoop
 

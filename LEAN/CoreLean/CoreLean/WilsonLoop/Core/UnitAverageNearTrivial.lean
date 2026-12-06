@@ -477,11 +477,18 @@ theorem IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le
     (h.norm_blockAverage_gauge_sub_one_le hr hL hm hρ) (by norm_num)).trans ?_
   norm_num
 
+/-- `r_0²/(32 L³) < r_0/4`: the room between the radius of the hypothesis of
+`lem:unit-average-bond` and that of the bound `1/4`, which the continuation of the statements on
+`𝔤` to `𝔤^c` uses (`Core/UnitAverageLieC.lean`). -/
+theorem unitNearRadius_lt_unitRadius_div_four (hr : 0 < r) (hL : 0 < L) :
+    unitNearRadius r L < unitRadius r L / 4 :=
+  (unitNearRadius_le_unitRadius_div_32 hr hL).trans_lt (by linarith [unitRadius_pos hr hL])
+
 /-- `r_0²/(32 L³) ≤ r_0/4`: the radius of the hypothesis of `lem:unit-average-bond` is within the
 radius of the bound `1/4`. -/
 theorem unitNearRadius_le_unitRadius_div_four (hr : 0 < r) (hL : 0 < L) :
     unitNearRadius r L ≤ unitRadius r L / 4 :=
-  (unitNearRadius_le_unitRadius_div_32 hr hL).trans (by linarith [unitRadius_pos hr hL])
+  (unitNearRadius_lt_unitRadius_div_four hr hL).le
 
 /-- **`lem:unit-average-bond`(i), the matrix under the logarithm**: for `‖B‖_c < r_0` it lies
 within `1/4` of `1`.  This specialises `IsNearTrivialWith.norm_blockAverage_mul_inv_sub_one_le`
