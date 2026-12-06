@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Sanity.Gauge
 import CoreLean.WilsonLoop.Sanity.Limit
 import CoreLean.WilsonLoop.Sanity.Measure
 import CoreLean.WilsonLoop.Sanity.Square
+import CoreLean.WilsonLoop.Sanity.SpecialUnitary
 
 /-!
 # Axioms used
@@ -80,6 +81,21 @@ info: 'CoreLean.WilsonLoop.existentialBoundAndLimit' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.existentialBoundAndLimit
+
+/--
+info: 'CoreLean.WilsonLoop.boundAndLimit_specialUnitary' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.boundAndLimit_specialUnitary
+
+/--
+info: 'CoreLean.WilsonLoop.existentialBoundAndLimit_specialUnitary' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.existentialBoundAndLimit_specialUnitary
 
 /-- info: 'CoreLean.WilsonLoop.boundOnly_trivial' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

@@ -1,16 +1,22 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 
 /-!
-# The gauge group `SU(N)` and its Killing constant `κ = 2N²`
+# The gauge group `SU(N)`: compact, connected, simple, with Killing constant `κ = 2N²`
 
-[WL] `lem:invariant-forms` ends with "`κ = 2N²` for `G = SU(N)` in its defining representation",
-from `K(X, Y) = 2N Tr(XY) = 2N² tr(XY)` on `𝔰𝔲(N)`.  This file builds `SU(N)` as a gauge group,
-computes its Lie algebra `𝔤 = i 𝔰𝔲(N)` (the traceless Hermitian matrices), and computes the
-Killing form of `𝔤` for every group whose Lie algebra contains these matrices.
+[WL] `sec:lattice-theory` takes "a compact connected simple Lie group in a fixed unitary
+realisation `G ⊂ U(N)`", with `SU(N)` as its example, and [WL] `lem:invariant-forms` ends with
+"`κ = 2N²` for `G = SU(N)` in its defining representation", from `K(X, Y) = 2N Tr(XY) = 2N² tr(XY)`
+on `𝔰𝔲(N)`.  This file builds `SU(N)` as a gauge group, computes its Lie algebra `𝔤 = i 𝔰𝔲(N)`
+(the traceless Hermitian matrices), proves that it meets the three assumptions of [WL] for
+`N ≥ 2` (its Lie algebra is simple exactly when `N ≥ 2`), and computes the Killing form of `𝔤`
+for every group whose Lie algebra contains these matrices.
 
 ## Main definitions
 
@@ -20,7 +26,8 @@ Killing form of `𝔤` for every group whose Lie algebra contains these matrices
 ## Main statements
 
 * `CoreLean.GaugeGroup.mem_lie_specialUnitary`: the Lie algebra of `SU(N)` is the space of the
-  traceless Hermitian matrices (from `det e^X = e^{Tr X}`, `Matrix.det_exp_complex`).
+  traceless Hermitian matrices (from `det e^X = e^{Tr X}`, `Matrix.det_exp_complex`), and
+  `CoreLean.GaugeGroup.mem_lieC_specialUnitary`: its complexification is `𝔰𝔩(N, ℂ)`.
 * `CoreLean.GaugeGroup.killingForm_eq_of_specialUnitary_lie_subset`: if `𝔤` contains the Lie
   algebra of `SU(N)` (for instance if `SU(N) ⊆ G ⊆ U(N)`), then
   **`K(A, B) = -2N² (⟨A, B⟩ - tr A tr B)`** on `𝔤`.
@@ -29,6 +36,14 @@ Killing form of `𝔤` for every group whose Lie algebra contains these matrices
 * `CoreLean.GaugeGroup.killingConstant_specialUnitary`: **`κ = 2N²` for `SU(N)`**, `N ≥ 2`.
 * `CoreLean.GaugeGroup.oneLoopCoefficient_specialUnitary`: the one-loop coefficient of `SU(N)` is
   **`c = 11 κ / (48 π²) = 11 N² / (24 π²)`**, `N ≥ 2` ([WL] `eq:one-loop-coefficient`).
+* `CoreLean.GaugeGroup.isConnected_specialUnitary`: **`SU(N)` is connected** (path connected, from
+  `Matrix.isPathConnected_specialUnitaryGroup`).
+* `CoreLean.GaugeGroup.isSimple_of_lie_eq`: **a gauge group whose Lie algebra is that of `SU(N)`,
+  `N ≥ 2`, is simple** in the sense of `CoreLean.GaugeGroup.IsSimple` (the complex span of an
+  ideal is a Lie ideal of `𝔤𝔩(N, ℂ)`, `CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC`, and
+  `Matrix.sl_le_or_subset_range_scalar`).
+* `CoreLean.GaugeGroup.isSimple_specialUnitary`, `CoreLean.GaugeGroup.isSimple_specialUnitary_iff`:
+  **the Lie algebra of `SU(N)` is simple if and only if `N ≥ 2`**.
 
 ## Implementation notes
 
@@ -45,7 +60,8 @@ Killing form of `𝔤` for every group whose Lie algebra contains these matrices
 
 ## References
 
-* [WL] `lem:invariant-forms`, `eq:killing-constant`, `eq:one-loop-coefficient`.
+* [WL] `sec:lattice-theory`, `lem:invariant-forms`, `eq:killing-constant`,
+  `eq:one-loop-coefficient`.
 -/
 
 noncomputable section
@@ -54,7 +70,7 @@ namespace CoreLean
 
 open Matrix Complex NormedSpace
 
-open scoped InnerProductSpace
+open scoped InnerProductSpace ComplexStarModule
 
 variable {N : ℕ}
 
@@ -122,6 +138,23 @@ theorem lieInput_specialUnitary : (specialUnitary N).LieInput where
     rw [conjTranspose_smul, conjTranspose_sub, conjTranspose_mul, conjTranspose_mul, hA.1, hB.1,
       star_def, conj_I, neg_smul, ← smul_neg, neg_sub]
 
+/-- `E_ii - E_jj` lies in the Lie algebra of `SU(N)`. -/
+theorem single_sub_single_mem_lie_specialUnitary (i j : Fin N) :
+    single i i 1 - single j j 1 ∈ (specialUnitary N).lie :=
+  mem_lie_specialUnitary.2 ⟨by simp [conjTranspose_sub], by simp⟩
+
+/-- **The complexified Lie algebra of `SU(N)` is `𝔰𝔩(N, ℂ)`**: `𝔤^c` is the space of the
+traceless matrices.  Its elements are `A + iB` with `A`, `B` traceless Hermitian, and a traceless
+`Z` has traceless real and imaginary parts `(Z + Z^*)/2` and `(Z - Z^*)/(2i)`. -/
+theorem mem_lieC_specialUnitary {Z : Mat} : Z ∈ (specialUnitary N).lieC ↔ Z.trace = 0 := by
+  refine ⟨?_, fun hZ ↦ mem_lieC_iff.2 ⟨mem_lie_specialUnitary.2 ⟨(ℜ Z).2, ?_⟩,
+    mem_lie_specialUnitary.2 ⟨(ℑ Z).2, ?_⟩⟩⟩
+  · rintro ⟨A, hA, B, hB, rfl⟩
+    rw [trace_add, trace_smul, (mem_lie_specialUnitary.1 hA).2, (mem_lie_specialUnitary.1 hB).2,
+      smul_zero, add_zero]
+  · simp [realPart_apply_coe, trace_smul, star_eq_conjTranspose, trace_conjTranspose, hZ]
+  · simp [imaginaryPart_apply_coe, trace_smul, star_eq_conjTranspose, trace_conjTranspose, hZ]
+
 /-! ### The Killing form of `𝔤` when `𝔤` contains the traceless Hermitian matrices -/
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -179,15 +212,10 @@ theorem killingForm_eq_of_specialUnitary_lie_subset (hsu : (specialUnitary N).li
 `diag(1, -1, 0, …, 0)`. -/
 theorem nontrivial_lieSpace_of_specialUnitary_lie_subset (hsu : (specialUnitary N).lie ⊆ G.lie)
     (hN : 2 ≤ N) : Nontrivial (LieSpace hG) := by
-  let i₀ : Fin N := ⟨0, by omega⟩
-  let i₁ : Fin N := ⟨1, by omega⟩
-  have hi : i₀ ≠ i₁ := by simp [i₀, i₁, Fin.ext_iff]
-  set D : Mat := single i₀ i₀ 1 - single i₁ i₁ 1
-  have hD : D ∈ G.lie :=
-    hsu (mem_lie_specialUnitary.2 ⟨by simp [D, conjTranspose_sub], by simp [D]⟩)
-  refine ⟨⟨LieSpace.mk D hD, 0, fun h ↦ ?_⟩⟩
+  obtain ⟨i₀, i₁, hi⟩ := (Fin.nontrivial_iff_two_le.2 hN).exists_pair_ne
+  refine ⟨⟨LieSpace.mk _ (hsu (single_sub_single_mem_lie_specialUnitary i₀ i₁)), 0, fun h ↦ ?_⟩⟩
   have := congrFun (congrFun (congrArg val h) i₀) i₀
-  simp [D, hi.symm] at this
+  simp [hi.symm] at this
 
 /-- **[WL] `eq:killing-constant` for `SU(N)`, `κ = 2N²`**, for every gauge group whose Lie
 algebra `𝔤` is that of `SU(N)`, the space of the traceless Hermitian matrices, `N ≥ 2`: then
@@ -217,6 +245,103 @@ theorem oneLoopCoefficient_specialUnitary (hN : 2 ≤ N) :
     (specialUnitary N).oneLoopCoefficient = 11 * N ^ 2 / (24 * Real.pi ^ 2) := by
   rw [oneLoopCoefficient_eq _ lieInput_specialUnitary, killingConstant_specialUnitary hN]
   ring
+
+/-! ### `SU(N)` is connected -/
+
+/-- **`SU(N)` is path connected** ([WL] `sec:lattice-theory`), as the image of the path connected
+space `Matrix.specialUnitaryGroup` (`Matrix.isPathConnected_specialUnitaryGroup`) under the
+continuous map `U ↦ (U, U^*)` into the units. -/
+theorem isPathConnected_specialUnitary :
+    IsPathConnected ((specialUnitary N).carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  let f (U : specialUnitaryGroup (Fin N) ℂ) : (Matrix (Fin N) (Fin N) ℂ)ˣ :=
+    Unitary.toUnits ⟨U, specialUnitaryGroup_le_unitaryGroup U.2⟩
+  have hf : Continuous f :=
+    Units.continuous_iff.2 ⟨continuous_subtype_val, continuous_star.comp continuous_subtype_val⟩
+  have hrange : Set.range f = (specialUnitary N).carrier := by
+    ext U
+    refine ⟨?_, fun hU ↦ ⟨⟨U, mem_specialUnitary_carrier.1 hU⟩, Units.ext rfl⟩⟩
+    rintro ⟨V, rfl⟩
+    exact mem_specialUnitary_carrier.2 V.2
+  rw [← hrange]
+  exact isPathConnected_range hf
+
+/-- **`SU(N)` is connected** ([WL] `sec:lattice-theory`), in the form of the hypothesis of
+`CoreLean.WilsonLoop.boundAndLimit`. -/
+theorem isConnected_specialUnitary :
+    IsConnected ((specialUnitary N).carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ) :=
+  isPathConnected_specialUnitary.isConnected
+
+/-! ### The Lie algebra of `SU(N)` is simple -/
+
+/-- The traceless part `X - tr X · 1` of a matrix is traceless, `N ≠ 0`. -/
+theorem trace_sub_ntr_smul_one [NeZero N] (X : Mat) : (X - ntr X • (1 : Mat)).trace = 0 := by
+  rw [trace_sub, trace_smul, Matrix.trace_one, ntr, Fintype.card_fin, smul_eq_mul, mul_comm,
+    ← mul_assoc, mul_inv_cancel₀ (NeZero.ne _), one_mul, sub_self]
+
+/-- **[WL] `sec:lattice-theory`: the Lie algebra of `SU(N)` is simple**, for every gauge group
+whose Lie algebra `𝔤` is that of `SU(N)` (the traceless Hermitian matrices), `N ≥ 2`.
+
+A real ideal `J ⊆ 𝔤` spans a complex subspace `J + iJ` of `M_N(ℂ)`
+(`Submodule.mem_span_complex_iff`) which is a Lie ideal of `𝔤𝔩(N, ℂ)`, since every matrix is
+`A + iB + c 1` with `A, B ∈ 𝔤`.  By
+`Matrix.sl_le_or_subset_range_scalar` it consists of scalar matrices, and then `J = 0` since the
+elements of `J` are traceless, or it contains `𝔰𝔩(N, ℂ) ⊇ 𝔤`, and then `J = 𝔤` by taking real
+parts. -/
+theorem isSimple_of_lie_eq (hlie : G.lie = (specialUnitary N).lie) (hN : 2 ≤ N) : G.IsSimple := by
+  have : NeZero N := ⟨by omega⟩
+  have hmem {A : Mat} : A ∈ G.lie ↔ Aᴴ = A ∧ A.trace = 0 := by rw [hlie, mem_lie_specialUnitary]
+  have hlieC : G.lieC = (specialUnitary N).lieC := by
+    simp only [GaugeGroup.lieC, hlie]
+  refine ⟨?_, fun J hJ hJI ↦ ?_⟩
+  · -- `[E₀₁ + E₁₀, E₀₀ - E₁₁] ≠ 0`
+    obtain ⟨i₀, i₁, hi⟩ := (Fin.nontrivial_iff_two_le.2 hN).exists_pair_ne
+    refine ⟨single i₀ i₁ 1 + single i₁ i₀ 1, hmem.2 ⟨?_, ?_⟩, single i₀ i₀ 1 - single i₁ i₁ 1,
+      hlie ▸ single_sub_single_mem_lie_specialUnitary i₀ i₁, fun h ↦ ?_⟩
+    · simp [conjTranspose_add, add_comm]
+    · simp [hi, hi.symm]
+    · have h01 : (-1 - 1 : ℂ) = 0 := by
+        simpa [hi, hi.symm, mul_add, add_mul, mul_sub, sub_mul] using congrFun (congrFun h i₀) i₁
+      norm_num at h01
+  have hJsa : J ≤ selfAdjoint.submodule ℝ Mat := fun B hB ↦ (hmem.1 (hJ hB)).1
+  set Jc := Submodule.span ℂ (J : Set Mat)
+  -- `J + iJ` is a Lie ideal of `𝔤𝔩(N, ℂ)`: a bracket with `X` is one with `X - tr X · 1 ∈ 𝔤^c`
+  let Ic : LieIdeal ℂ Mat :=
+    { Jc with
+      lie_mem := fun {X Y} hY ↦ by
+        have hX : X - ntr X • (1 : Mat) ∈ G.lieC :=
+          hlieC ▸ mem_lieC_specialUnitary.2 (trace_sub_ntr_smul_one X)
+        have h := commutator_mem_span_of_mem_lieC hJI hX hY
+        rwa [sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
+          sub_sub_sub_cancel_right, ← Ring.lie_def] at h }
+  rcases sl_le_or_subset_range_scalar (.inl two_ne_zero) Ic with h | h
+  · -- `J + iJ ⊇ 𝔰𝔩(N, ℂ) ⊇ 𝔤`, and `J = 𝔤` by taking real parts
+    right
+    refine subset_antisymm hJ fun A hA ↦ ?_
+    have hAc : A ∈ Jc := h (LieAlgebra.SpecialLinear.mem_sl.2 (hmem.1 hA).2)
+    simpa [IsSelfAdjoint.coe_realPart (hmem.1 hA).1] using
+      ((Submodule.mem_span_complex_iff_of_le_selfAdjoint hJsa).1 hAc).1
+  · -- `J + iJ` consists of scalars, which are traceless only if they vanish
+    left
+    refine (Submodule.eq_bot_iff J).2 fun B hB ↦ ?_
+    obtain ⟨c, hc⟩ := h (Submodule.subset_span hB : B ∈ Jc)
+    have htr : c = 0 := by simpa [← hc, NeZero.ne] using (hmem.1 (hJ hB)).2
+    rw [← hc, htr, map_zero]
+
+/-- **[WL] `sec:lattice-theory`: the Lie algebra of `SU(N)` is simple**, `N ≥ 2`. -/
+theorem isSimple_specialUnitary (hN : 2 ≤ N) : (specialUnitary N).IsSimple :=
+  isSimple_of_lie_eq rfl hN
+
+/-- **The Lie algebra of `SU(N)` is simple if and only if `N ≥ 2`**: for `N ≤ 1` the matrices
+commute, so that `𝔤` is abelian. -/
+theorem isSimple_specialUnitary_iff : (specialUnitary N).IsSimple ↔ 2 ≤ N := by
+  refine ⟨fun h ↦ ?_, isSimple_specialUnitary⟩
+  by_contra hN
+  have : Subsingleton (Fin N) := Fin.subsingleton_iff_le_one.2 (by omega)
+  obtain ⟨A, -, B, -, hAB⟩ := h.1
+  refine hAB (sub_eq_zero.2 (Matrix.ext fun i j ↦ ?_))
+  obtain rfl := Subsingleton.elim i j
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  exact Finset.sum_congr rfl fun k _ ↦ by rw [Subsingleton.elim k i, mul_comm]
 
 end GaugeGroup
 

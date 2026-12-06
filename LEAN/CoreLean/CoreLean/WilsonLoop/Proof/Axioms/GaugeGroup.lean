@@ -172,6 +172,12 @@ info: 'CoreLean.GaugeGroup.IsSimple.oneLoopCoefficient_pos' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.IsSimple.oneLoopCoefficient_pos
 
+/--
+info: 'CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC
+
 /-! ### `GaugeGroup.LieSpace` -/
 
 /--
@@ -616,3 +622,53 @@ info: 'CoreLean.GaugeGroup.compactSpace_specialUnitary' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.compactSpace_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.isPathConnected_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isPathConnected_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.isConnected_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isConnected_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.isSimple_of_lie_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isSimple_of_lie_eq
+
+/--
+info: 'CoreLean.GaugeGroup.isSimple_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isSimple_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lieC_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lieC_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.single_sub_single_mem_lie_specialUnitary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.single_sub_single_mem_lie_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.trace_sub_ntr_smul_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.trace_sub_ntr_smul_one
+
+/--
+info: 'CoreLean.GaugeGroup.isSimple_specialUnitary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isSimple_specialUnitary_iff

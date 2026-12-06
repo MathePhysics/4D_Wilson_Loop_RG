@@ -34,6 +34,8 @@ scalar product is an invariant inner product, and specialises to it the general 
   inner product, `⟨⁅A, B⁆, C⟩ = -⟨B, ⁅A, C⁆⟩` (`LieSpace.inner_lie_left`).
 * `CoreLean.GaugeGroup.IsSimple.lieAlgebra_isSimple`: `𝔤` is a simple real Lie algebra if the
   group is simple in the sense of `GaugeGroup.IsSimple`.
+* `CoreLean.GaugeGroup.commutator_mem_span_of_mem_lieC`: the complex span of an ideal of `𝔤` is
+  closed under the commutator with `𝔤^c`.
 * `CoreLean.GaugeGroup.IsSimple.killingForm_eq_neg_killingConstant_mul_inner`:
   **`K(A, B) = -κ ⟨A, B⟩` on `𝔤`** for a simple group, which is [WL] `eq:killing-constant` (see
   the implementation notes), derived from `lem:invariant-forms`
@@ -179,6 +181,34 @@ end LieSpace
 open LieSpace
 
 /-! ### Simple groups -/
+
+/-- **The complex span of an ideal of `𝔤` is an ideal for `𝔤^c`**: if a real subspace `J` of
+`M_N(ℂ)` is closed under `B ↦ i[A, B]` for `A ∈ 𝔤` (as the ideals of `GaugeGroup.IsSimple` are),
+then its complex span `J + iJ` is closed under the commutator with `𝔤^c = 𝔤 + i𝔤`
+(Core, `def:group`(i)): `[A, B] = -i (i[A, B])`. -/
+theorem commutator_mem_span_of_mem_lieC {J : Submodule ℝ Mat}
+    (hJ : ∀ A ∈ G.lie, ∀ B ∈ J, I • (A * B - B * A) ∈ J) {X : Mat} (hX : X ∈ G.lieC) {Y : Mat}
+    (hY : Y ∈ Submodule.span ℂ (J : Set Mat)) :
+    X * Y - Y * X ∈ Submodule.span ℂ (J : Set Mat) := by
+  have hA {A : Mat} (hA : A ∈ G.lie) {B : Mat} (hB : B ∈ J) :
+      A * B - B * A ∈ Submodule.span ℂ (J : Set Mat) := by
+    have h := Submodule.smul_mem _ (-I) (Submodule.subset_span (hJ A hA B hB))
+    rwa [smul_smul, neg_mul, I_mul_I, neg_neg, one_smul] at h
+  obtain ⟨A, hA', B, hB', rfl⟩ := hX
+  induction hY using Submodule.span_induction with
+  | mem Y hY =>
+    have h := add_mem (hA hA' hY) (Submodule.smul_mem _ I (hA hB' hY))
+    convert h using 1
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_sub]
+    abel
+  | zero => simp
+  | add Y Z _ _ hY hZ =>
+    convert add_mem hY hZ using 1
+    simp only [add_mul, mul_add]
+    abel
+  | smul c Y _ hY =>
+    convert Submodule.smul_mem _ c hY using 1
+    rw [mul_smul_comm, smul_mul_assoc, smul_sub]
 
 variable (hG) in
 /-- **The Lie algebra of a simple group is simple**: if `G` is simple in the sense of
