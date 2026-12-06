@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.GaugeGroup.Representation
+import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 
 /-!
 # Axiom guards: the gauge group and its representations (`GaugeGroup/`)
@@ -12,9 +13,10 @@ import CoreLean.WilsonLoop.GaugeGroup.Representation
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/GaugeGroup/`: the
 logarithm of the group near the identity, the Lie algebra as a Euclidean space (the scalar
 product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), `𝔤` as a real Lie
-algebra with its Killing form, the number `κ` and the one-loop coefficient `c`, the differential
-of a representation and the constant `c_π`.  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+algebra with its Killing form, the number `κ` and the one-loop coefficient `c`, the group
+`SU(N)` with `κ = 2N²`, the differential of a representation and the constant `c_π`.  The guards
+are grouped by the module which declares the result; each fails the build if the list of axioms of
+the declaration changes.
 
 The guards which record `sorryAx` are those of the two statements of Lie theory behind
 `c_π` ([WL] `eq:representation-constant`), `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
@@ -370,6 +372,20 @@ info: 'CoreLean.traceForm_eq_re_traceMulForm' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms CoreLean.traceForm_eq_re_traceMulForm
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.coe_equivLieSubmodule_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.coe_equivLieSubmodule_apply
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_equivLieSubmodule_symm_apply' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_equivLieSubmodule_symm_apply
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--
@@ -540,3 +556,63 @@ info: 'CoreLean.WilsonLoop.Irrep.norm_character_sub_one_le' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Irrep.norm_character_sub_one_le
+
+/-! ### `GaugeGroup.SpecialUnitary` -/
+
+/--
+info: 'CoreLean.GaugeGroup.mem_specialUnitary_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_specialUnitary_carrier
+
+/--
+info: 'CoreLean.GaugeGroup.mem_lie_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.mem_lie_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.lieInput_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.lieInput_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.killingForm_eq_of_specialUnitary_lie_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingForm_eq_of_specialUnitary_lie_subset
+
+/--
+info: 'CoreLean.GaugeGroup.nontrivial_lieSpace_of_specialUnitary_lie_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.nontrivial_lieSpace_of_specialUnitary_lie_subset
+
+/--
+info: 'CoreLean.GaugeGroup.killingConstant_eq_of_lie_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingConstant_eq_of_lie_eq
+
+/--
+info: 'CoreLean.GaugeGroup.killingConstant_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingConstant_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.oneLoopCoefficient_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.oneLoopCoefficient_specialUnitary
+
+/--
+info: 'CoreLean.GaugeGroup.compactSpace_specialUnitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.compactSpace_specialUnitary

@@ -25,7 +25,8 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 * `CoreLean.GaugeGroup.lieTrace hG`: `𝔤` as a subspace of `TraceSpace N`, and
   `CoreLean.GaugeGroup.LieSpace hG` the Euclidean space `↥(lieTrace hG)`, with the inner product
   and the norm of the subspace, the Borel σ-algebra and the Lebesgue measure `volume`.
-* `CoreLean.GaugeGroup.LieSpace.val`: the inclusion `𝔤 → M_N(ℂ)`, a real linear map.
+* `CoreLean.GaugeGroup.LieSpace.val`: the inclusion `𝔤 → M_N(ℂ)`, a real linear map, and
+  `LieSpace.equivLieSubmodule`: `𝔤` as the real subspace `G.lieSubmodule hG` of `M_N(ℂ)`.
 * `CoreLean.GaugeGroup.LieSpace.expChart`: the exponential chart `X ↦ e^{iX}` of `G`, and
   `LieSpace.logChart` its left inverse on the ball `‖X‖ < π` (operator norm).
 * `CoreLean.GaugeGroup.LieSpace.proj`: the orthogonal projection of `M_N(ℂ)` onto `𝔤`
@@ -220,6 +221,27 @@ theorem val_injective : Function.Injective (val (hG := hG)) := Subtype.val_injec
 
 @[ext]
 theorem ext {X Y : LieSpace hG} (h : val X = val Y) : X = Y := val_injective h
+
+variable (hG) in
+/-- **The Euclidean space `𝔤` is the real subspace `G.lieSubmodule hG` of `M_N(ℂ)`**, as real
+vector spaces: `X ↦ val X`. -/
+def equivLieSubmodule : LieSpace hG ≃ₗ[ℝ] G.lieSubmodule hG where
+  toFun X := ⟨val X, val_mem X⟩
+  invFun A := mk A A.2
+  map_add' X Y := Subtype.ext (map_add val X Y)
+  map_smul' r X := Subtype.ext (map_smul val r X)
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+@[simp]
+theorem coe_equivLieSubmodule_apply (X : LieSpace hG) :
+    (equivLieSubmodule hG X : Mat) = val X :=
+  rfl
+
+@[simp]
+theorem val_equivLieSubmodule_symm_apply (A : G.lieSubmodule hG) :
+    val ((equivLieSubmodule hG).symm A) = A :=
+  rfl
 
 /-- **The scalar product of `𝔤`** (Core, `def:group`(ii)): `⟨A, B⟩ = Re tr A^* B`. -/
 theorem inner_def (X Y : LieSpace hG) : inner ℝ X Y = traceForm N (val X) (val Y) := rfl

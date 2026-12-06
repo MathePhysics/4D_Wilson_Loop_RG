@@ -57,6 +57,9 @@ scalar product is an invariant inner product, and specialises to it the general 
   `YM.Gauge.casimir`; see `LieAlgebra.IsInvariantInner.exists_eq_mul_of_lieInvariant`.
 * The scalar product of `𝔤` is `⟨A, B⟩ = Re tr A^* B = tr AB` with the normalised trace
   `tr = N⁻¹ Tr` (Core, `def:group`(ii)), as in [WL].
+* The value `κ = 2N²` for `SU(N)` (the end of `lem:invariant-forms`) is
+  `CoreLean.GaugeGroup.killingConstant_specialUnitary`, in
+  `CoreLean/WilsonLoop/GaugeGroup/SpecialUnitary.lean`.
 
 ## References
 
