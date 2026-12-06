@@ -1,7 +1,9 @@
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -77,6 +79,20 @@ info: 'SetRel.measurable_of_mem_fiberArgmin' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms SetRel.measurable_of_mem_fiberArgmin
 
+/-! ### `ForMathlib.MeasureTheory.Group.Prod` -/
+
+/--
+info: 'MeasureTheory.measurePreserving_add_comp_snd_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_add_comp_snd_prod
+
+/--
+info: 'MeasureTheory.measurePreserving_mul_comp_snd_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.measurePreserving_mul_comp_snd_prod
+
 /-! ### `ForMathlib.MeasureTheory.Haar` -/
 
 /--
@@ -132,6 +148,128 @@ info: 'MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable' de
 -/
 #guard_msgs in
 #print axioms MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable
+
+/-! ### `ForMathlib.MeasureTheory.Integral.FiberIntegral` -/
+
+/--
+info: 'LinearMap.ae_fiberMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.ae_fiberMeasure
+
+/--
+info: 'LinearMap.fiberIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral
+
+/--
+info: 'LinearMap.fiberIntegral_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_add
+
+/--
+info: 'LinearMap.fiberIntegral_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_congr
+
+/--
+info: 'LinearMap.fiberIntegral_def' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_def
+
+/--
+info: 'LinearMap.fiberIntegral_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_eq
+
+/--
+info: 'LinearMap.fiberIntegral_eq_fiberChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_eq_fiberChart
+
+/--
+info: 'LinearMap.fiberIntegral_eq_of_coprod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_eq_of_coprod
+
+/--
+info: 'LinearMap.fiberIntegral_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_mono
+
+/--
+info: 'LinearMap.fiberIntegral_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_neg
+
+/--
+info: 'LinearMap.fiberIntegral_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_nonneg
+
+/--
+info: 'LinearMap.fiberIntegral_of_not_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_of_not_surjective
+
+/--
+info: 'LinearMap.fiberIntegral_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_smul
+
+/--
+info: 'LinearMap.fiberMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure
+
+/--
+info: 'LinearMap.fiberMeasure_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure_eq
+
+/--
+info: 'LinearMap.fiberMeasure_eq_fiberChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure_eq_fiberChart
+
+/--
+info: 'LinearMap.fiberMeasure_of_not_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberMeasure_of_not_surjective
+
+/--
+info: 'LinearMap.integrable_fiberIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.integrable_fiberIntegral
+
+/--
+info: 'LinearMap.integral_fiberIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.integral_fiberIntegral
+
+/--
+info: 'LinearMap.lintegral_lintegral_fiberMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.lintegral_lintegral_fiberMeasure
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace` -/
 

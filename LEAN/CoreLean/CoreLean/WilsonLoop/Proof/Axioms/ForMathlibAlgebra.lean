@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
@@ -388,6 +389,56 @@ info: 'Pi.imaginaryPart_apply' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms Pi.imaginaryPart_apply
+
+/-! ### `ForMathlib.LinearAlgebra.FiberChart` -/
+
+/--
+info: 'LinearMap.apply_fiberChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.apply_fiberChart
+
+/--
+info: 'LinearMap.coe_fst_fiberChart_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.coe_fst_fiberChart_symm_apply
+
+/--
+info: 'LinearMap.exists_rightInverse_iff_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.exists_rightInverse_iff_surjective
+
+/--
+info: 'LinearMap.fiberChart' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberChart
+
+/--
+info: 'LinearMap.fiberChart_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberChart_apply
+
+/--
+info: 'LinearMap.fiberChart_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberChart_symm_apply
+
+/--
+info: 'LinearMap.snd_fiberChart_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.snd_fiberChart_symm_apply
+
+/--
+info: 'LinearMap.sub_apply_mem_ker' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.sub_apply_mem_ker
 
 /-! ### `ForMathlib.LinearAlgebra.FiniteDimensional.Basic` -/
 
