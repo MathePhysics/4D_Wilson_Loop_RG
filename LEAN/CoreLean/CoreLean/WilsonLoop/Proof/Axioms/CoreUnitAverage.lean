@@ -671,6 +671,50 @@ info: 'CoreLean.WilsonLoop.natCast_mul_unitNearRadius_le' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.natCast_mul_unitNearRadius_le
 
+/--
+info: 'CoreLean.WilsonLoop.unitNearRadius_le_div_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitNearRadius_le_div_64
+
+/--
+info: 'CoreLean.WilsonLoop.three_mul_unitFixedRadius_le_unitNearRadius' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.three_mul_unitFixedRadius_le_unitNearRadius
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.mono
+
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.move
+
+/--
+info: 'CoreLean.WilsonLoop.unitNearRadius_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitNearRadius_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.unitNearRadius_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitNearRadius_le_two_mul
+
 /-! ### `Core.UnitAverageEstimates` -/
 
 /--

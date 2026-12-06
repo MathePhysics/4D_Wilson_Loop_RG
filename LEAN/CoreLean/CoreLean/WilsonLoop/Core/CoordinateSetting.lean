@@ -390,7 +390,8 @@ theorem norm_unitH_le (hm : 2 ≤ m) {μ : Form1 N m} {a : ℝ} (ha : 0 ≤ a)
       rw [← unitH_apply_unitCentralBond hL hc μ, he]
     rw [e]
     refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-    exact mul_le_mul (norm_inverse_unitQc_le hr hL hm h) (hμ c hc) (norm_nonneg _)
+    exact mul_le_mul (norm_inverse_unitQc_le hr hL hm h unitNearRadius_le_two_mul) (hμ c hc)
+      (norm_nonneg _)
       (by positivity)
   · simp only [not_exists, not_and] at hb
     rw [unitH_apply_of_forall_ne hb, norm_zero]
@@ -402,7 +403,7 @@ omit [NeZero m] in
 theorem isUnit_unitQc (hm : 2 ≤ m) {c : Fin 4 × Site m} (hc : c ∈ S.coarse) :
     IsUnit ((L : ℂ) • unitQc r L V c) := by
   obtain ⟨u, A, h⟩ := hV.near c hc
-  exact WilsonLoop.isUnit_unitQc hr hL hm h
+  exact WilsonLoop.isUnit_unitQc hr hL hm h unitNearRadius_le_two_mul
 
 /-- **`prop:unit-linearising`(iii), the identity** `L Q̃ B' + C̃(B') = L Q̃ B` at every `c ∈ 𝖼'`,
 for `‖B‖_∞ ≤ a_7` and `B' = B - h D̃(B)`: from `L Q̃ h = I` and `eq:unit-linearising`. -/

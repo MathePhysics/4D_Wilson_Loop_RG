@@ -347,7 +347,7 @@ theorem analyticAt_unitFixedMap_comp {E : Type*} [NormedAddCommGroup E] [NormedS
     AnalyticAt ℂ (fun p ↦ unitFixedMap r L (V p) c (B p) (z p)) p₀ := by
   have hρ := unitNearRadius_le_unitRadius hr.pos hL.pos
   have hV₀ := h.avgLoopsLtAt hr hL hm hρ
-  obtain ⟨q, hq⟩ := isUnit_unitQc hr hL hm h
+  obtain ⟨q, hq⟩ := isUnit_unitQc hr hL hm h unitNearRadius_le_two_mul
   have hW : AnalyticAt ℂ (fun p ↦ Ring.inverse ((L : ℂ) • unitQc r L (V p) c)) p₀ :=
     (analyticAt_inverse (𝕜 := ℂ) q).comp_of_eq
       (analyticAt_smul_unitQc_comp hL hr.lt_one.le hV hV₀) hq.symm
@@ -566,10 +566,11 @@ theorem inverse_unitQc_mapsTo {S : Submodule ℝ Mat} (hr : G.IsLogRadius r) (hL
     (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hq : Set.MapsTo (unitQc r L V c) S S) :
     Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) S S :=
-  ContinuousLinearMap.mapsTo_ringInverse (isUnit_unitQc hr hL hm h) fun Z hZ ↦ by
-    change (L : ℂ) • unitQc r L V c Z ∈ S
-    rw [Nat.cast_smul_eq_nsmul]
-    exact S.nsmul_mem (hq hZ) L
+  ContinuousLinearMap.mapsTo_ringInverse (isUnit_unitQc hr hL hm h unitNearRadius_le_two_mul)
+    fun Z hZ ↦ by
+      change (L : ℂ) • unitQc r L V c Z ∈ S
+      rw [Nat.cast_smul_eq_nsmul]
+      exact S.nsmul_mem (hq hZ) L
 
 /-- **`Φ_c` maps the ball of a real subspace `S` into `S`** (Core, the proof of
 `lem:unit-average-bond`(iv), for `S = 𝔤`): if `q_c` maps `S` into itself, `C̃(B')(c) ∈ S` for the

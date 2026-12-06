@@ -28,7 +28,12 @@ logarithm of `eq:unit-average` lies within `1/4` of `1` (the first statement of
 
 * `CoreLean.WilsonLoop.twelve_mul_unitConst_mul_unitFixedRadius`: `12 L³ C_ul a_7 = L⁻³`;
   `unitNearRadius_lt_unitRadius_div_four`: `r_0²/(32 L³) < r_0/4`;
-  `natCast_mul_unitNearRadius_le`: `L r_0²/(32 L³) ≤ 2^{-14}`.
+  `natCast_mul_unitNearRadius_le`: `L r_0²/(32 L³) ≤ 2^{-14}`;
+  `three_mul_unitFixedRadius_le_unitNearRadius`: `3 a_7 ≤ r_0²/(32 L³)`.
+* `CoreLean.WilsonLoop.IsNearTrivialWith.congr_config`, `IsNearTrivialWith.mono`,
+  `IsNearTrivialWith.move`: the hypothesis of the lemma reads the configuration on the bonds of
+  `B^1(c)` only, holds with every larger radius, and survives a small move `V ↦ e^{iB}V`, with the
+  same gauge, the form `Ψ(B^u, A)` (upstream's `psi`) and the radius `(3/2)(‖B‖_c + ρ)`.
 * `CoreLean.WilsonLoop.blockNorm_realPart_le`, `blockNorm_imaginaryPart_le`: the real and
   imaginary parts of a form have smaller `‖·‖_c`; `convex_setOf_blockNorm_add_smul_lt`,
   `isOpen_setOf_blockNorm_add_smul_lt`: the complex parameters `s` with `‖X + sY‖_c < a` form an
@@ -129,6 +134,15 @@ theorem unitFixedRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < unitFixedRadius r L 
   have : (0 : ℝ) < L := Nat.cast_pos.2 hL
   unfold unitFixedRadius
   positivity
+
+theorem unitNearRadius_nonneg : 0 ≤ unitNearRadius r L := by
+  unfold unitNearRadius
+  positivity
+
+/-- `r_0²/(32 L³) ≤ 2 r_0²/(32 L³)`: the Core's radius of the hypothesis of `lem:unit-average-bond`
+is within the radius `r_0²/(16 L³)` of the statements of `lem:unit-average-bond`(i) here. -/
+theorem unitNearRadius_le_two_mul : unitNearRadius r L ≤ 2 * unitNearRadius r L := by
+  linarith [unitNearRadius_nonneg (r := r) (L := L)]
 
 theorem unitConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < unitConst r L := by
   have := unitRadius_pos hr hL
@@ -284,6 +298,70 @@ theorem IsNearTrivialWith.apply_unitCentralBond_mem {G : GaugeGroup N} {c : Fin 
     (hL : Odd L) (hm : 2 ≤ m) : u (unitCentralBond L c).2 ∈ G.carrier :=
   h.mem _ (blockPair_unitCentralBond hL hm c)
 
+section Move
+
+variable {G : GaugeGroup N} {c : Fin 4 × Site m} {ρ : ℝ}
+  {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)}
+
+/-- **The hypothesis of `lem:unit-average-bond` is local in the configuration**: it reads `V` on
+the bonds of `B^1(c)` only. -/
+theorem IsNearTrivialWith.congr_config (h : IsNearTrivialWith L G V c ρ u A)
+    {V' : Config N (L * m)}
+    (hV : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → V' σ w = V σ w) :
+    IsNearTrivialWith L G V' c ρ u A where
+  mem := h.mem
+  apply_minus := h.apply_minus
+  blockNorm_le := h.blockNorm_le
+  gauge_eq σ w hw hw' := by
+    rw [← h.gauge_eq σ w hw hw']
+    simp only [Config.gauge, hV σ w hw hw']
+
+/-- The hypothesis of `lem:unit-average-bond` with a radius `ρ` holds with every larger radius. -/
+theorem IsNearTrivialWith.mono (h : IsNearTrivialWith L G V c ρ u A) {ρ' : ℝ} (hρ : ρ ≤ ρ') :
+    IsNearTrivialWith L G V c ρ' u A :=
+  { h with blockNorm_le := h.blockNorm_le.trans hρ }
+
+/-- **A small move keeps the hypothesis of `lem:unit-average-bond`**: if `V` satisfies the
+hypothesis at `c` with `u`, `A` and the radius `ρ`, and `‖B‖_c + ρ ≤ 1/6`, then `e^{iB}V`
+satisfies it with the same `u`, the radius `(3/2)(‖B‖_c + ρ)` and the form
+`A' = Ψ(B^u, A)`, `B^u = Ad_u B` (upstream's `psi`, `eq:product`).  Indeed
+`(e^{iB}V)^u = e^{iB^u} e^{iA} = e^{iΨ(B^u, A)}` on the bonds of `B^1(c)` (`exp_I_psi`), and
+`‖Ψ(B^u, A)‖ ≤ (3/2)(‖B^u‖ + ‖A‖)` (`norm_psi_le_mul`), `Ad_u` being an isometry for `u` with
+values in `G`.
+
+This is ours.  The Core says before `lem:unit-average-bond` that its statements "need of [the
+configuration] only that it is, after a gauge transformation with values in `G` which is the
+identity at `c_-`, a small complex field", and the proof of `lem:unit-average-bond` moves `e^{iB}V`
+to `e^{iB^u} e^{iA}` by the covariance; the proof of `thm:fluctuation-coordinates`(iii) does not
+apply the lemma at `e^{iB'}V^ref`.  It is used here for the charts centred at `Ψ(W, B̃)` (ledger
+#294, `isRealUnitAverage_glue_fluctCoord`). -/
+theorem IsNearTrivialWith.move (h : IsNearTrivialWith L G V c ρ u A) {B : Form1 N (L * m)}
+    (hB : blockNorm L c B + ρ ≤ 1 / 6) :
+    IsNearTrivialWith L G (moveC V B) c (3 / 2 * (blockNorm L c B + ρ)) u
+      (fun σ w ↦ psi (RelativeAverage.AdF u B σ w) (A σ w)) := by
+  have hs : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) →
+      ‖RelativeAverage.AdF u B σ w‖ + ‖A σ w‖ ≤ blockNorm L c B + ρ := by
+    intro σ w hw hw'
+    have hb : (σ, w) ∈ Form1.bondsIn (blockPair L c.1 c.2) := ⟨hw, hw'⟩
+    have hAd : ‖RelativeAverage.AdF u B σ w‖ = ‖B σ w‖ :=
+      RelativeAverage.norm_AdL_apply (G.unitary _ (h.mem w hw)) (B σ w)
+    have hB' := Form1.norm_apply_le_supNormOn B hb
+    have hA' := (Form1.norm_apply_le_supNormOn A hb).trans h.blockNorm_le
+    rw [hAd]
+    exact add_le_add hB' hA'
+  have h0 : 0 ≤ blockNorm L c B + ρ :=
+    add_nonneg (blockNorm_nonneg c B) ((blockNorm_nonneg c A).trans h.blockNorm_le)
+  refine ⟨h.mem, h.apply_minus, (Form1.supNormOn_le_iff (by positivity)).2 fun b hb ↦
+    (norm_psi_le_mul ((hs _ _ hb.1 hb.2).trans hB)).trans
+      (mul_le_mul_of_nonneg_left (hs _ _ hb.1 hb.2) (by norm_num)), fun σ w hw hw' ↦ ?_⟩
+  have hlog := ((hs σ w hw hw').trans hB).trans_lt BakerCampbellHausdorff.one_sixth_lt_log_two
+  rw [← RelativeAverage.moveC_gauge, AverageHolo.moveC, h.gauge_eq σ w hw hw']
+  refine Units.ext ?_
+  simp only [Units.val_mul, expU_val]
+  exact (exp_I_psi hlog).symm
+
+end Move
+
 /-! ### The loops of the bond, and `Q̃ = Q^{pl}` -/
 
 /-- `r_0 ≤ r_M/4 = r_G/(64 L)`. -/
@@ -307,14 +385,31 @@ theorem unitNearRadius_le_unitRadius (hr : 0 < r) (hL : 0 < L) :
   rw [div_le_iff₀ (by linarith)]
   nlinarith
 
-/-- `2 r_0²/(32 L³) ≤ r_G`: the radius of the hypothesis of `lem:unit-average-bond` is within half
-the radius `r_G` of `lem:logarithm`, so that in a real setting the forms `A` have values in `𝔤`
-(`IsNearTrivialWith.valuedIn_lie`). -/
-theorem two_mul_unitNearRadius_le (hr : 0 < r) (hL : 0 < L) : 2 * unitNearRadius r L ≤ r := by
+/-- `r_0²/(32 L³) ≤ r_G/64`. -/
+theorem unitNearRadius_le_div_64 (hr : 0 < r) (hL : 0 < L) : unitNearRadius r L ≤ r / 64 := by
   have h₁ := (unitNearRadius_le_unitRadius hr hL).trans (unitRadius_le hL)
   have h₂ : r / (64 * L) ≤ r / 64 := div_le_div_of_nonneg_left hr.le (by norm_num)
     (by linarith [(Nat.one_le_cast (α := ℝ)).2 hL])
   linarith
+
+/-- `3 a_7 ≤ r_0²/(32 L³)`: a move by a form of norm at most `a_7` of a configuration of the
+hypothesis of `lem:unit-average-bond` stays within twice its radius
+(`IsNearTrivialWith.move`, `(3/2)(a_7 + r_0²/(32 L³)) ≤ r_0²/(16 L³)`). -/
+theorem three_mul_unitFixedRadius_le_unitNearRadius (hL : 0 < L) :
+    3 * unitFixedRadius r L ≤ unitNearRadius r L := by
+  have hL1 : (1 : ℝ) ≤ L := Nat.one_le_cast.2 hL
+  have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ hL1
+  unfold unitFixedRadius unitNearRadius
+  rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+  have h0 := sq_nonneg (unitRadius r L)
+  have hL0 : (0 : ℝ) ≤ (L : ℝ) ^ 3 := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left hL3 (mul_nonneg h0 hL0)]
+
+/-- `2 r_0²/(32 L³) ≤ r_G`: the radius of the hypothesis of `lem:unit-average-bond` is within half
+the radius `r_G` of `lem:logarithm`, so that in a real setting the forms `A` have values in `𝔤`
+(`IsNearTrivialWith.valuedIn_lie`). -/
+theorem two_mul_unitNearRadius_le (hr : 0 < r) (hL : 0 < L) : 2 * unitNearRadius r L ≤ r := by
+  linarith [unitNearRadius_le_div_64 hr hL]
 
 /-- **The constant of the loops is below `r_G`** (Core, the proof of `lem:unit-average-bond`): for
 `b < r_0` and `a ≤ r_0`, `e^{6L(b + a)} - 1 < r_G`; indeed `6L(b + a) < 12 L r_0 ≤ 3 r_G/16`. -/

@@ -403,7 +403,7 @@ theorem gaussianNormalisation_stepBackground_pos
   refine gaussianNormalisation_pos_of_posDef ?_
     (hpos S hS _ 𝔱 n hn V ε₁ (hset.mono_blockSize (le_max_left _ _)) hε)
   exact IsRealUnitAverage.of_isNearTrivialWith hG hr S.odd_L
-    (le_trans (by norm_num) (S.three_le_cellNum_succ hn))
+    (le_trans (by norm_num) (S.three_le_cellNum_succ hn)) unitNearRadius_le_two_mul
     fun c hc ↦ (hnear S hS _ 𝔱 n hn V a₀v a₁v B₃ ε₁ _ hset (hS ▸ le_max_right _ _) hB₃ hα₁ c
       hc).imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩
 

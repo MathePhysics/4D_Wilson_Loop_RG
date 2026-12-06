@@ -264,6 +264,12 @@ info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
 
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.det_unitQcLie_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.det_unitQcLie_ne_zero
+
 /-! ### `Core.GaussianNormalisation` -/
 
 /--

@@ -108,7 +108,7 @@ theorem continuousAt_inverse_smul_unitQc (hr : G.IsLogRadius r) (hL : Odd L) (hm
     {V₀ : Config N (L * m)} {c : Fin 4 × Site m} {u : Site (L * m) → GLN} {A : Form1 N (L * m)}
     (h : IsNearTrivialWith L G V₀ c (unitNearRadius r L) u A) :
     ContinuousAt (fun V ↦ Ring.inverse ((L : ℂ) • unitQc r L V c)) V₀ := by
-  obtain ⟨q, hq⟩ := isUnit_unitQc hr hL hm h
+  obtain ⟨q, hq⟩ := isUnit_unitQc hr hL hm h unitNearRadius_le_two_mul
   have hi := NormedRing.inverse_continuousAt (R := Mat →L[ℂ] Mat) q
   rw [hq] at hi
   exact hi.comp_of_eq (continuousAt_smul_unitQc hL hr.lt_one.le

@@ -27,7 +27,8 @@ themselves are in `Core/UnitAverage.lean`; the fixed point `D̃` of part (iii) i
   (`norm_blockAverage_mul_inv_sub_one_le`, `Core/UnitAverageNearTrivial.lean`), the form of `q_c`
   near the trivial field (`IsNearTrivialWith.exists_unitQc_eq_of_lt`,
   `Core/UnitAverageLinearPart.lean`), the statements above and upstream's lemmas: (i)
-  `exists_unitQc_eq` (with `UnitAverageQ.E_small`), `norm_unitAvgLog_apply_le_half`,
+  `exists_unitQc_eq` (with `UnitAverageQ.E_small`, at any radius up to twice the Core's),
+  `norm_unitAvgLog_apply_le_half`,
   `norm_unitAvgLog_apply_le_one` (`RegularAverages.norm_LogM_le`),
   `differentiableOn_unitAvgLog_apply`, `differentiableOn_unitAvgLog_apply_gauge` (upstream's
   holomorphy of `avgM`, through `Core/UnitAverageBridge.lean`), `norm_unitQ_apply_le`
@@ -92,7 +93,7 @@ variable {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
 section Estimates
 
 variable {G : GaugeGroup N} {c : Fin 4 × Site m}
-  {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)}
+  {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)} {ρ : ℝ}
 
 /-- **`lem:unit-average-bond`(i), a bound stronger than the source's `1`**: for `‖B‖_c < r_0`
 the left side of `eq:unit-average` has a norm of at most `1/2`, by the bound `1/4` of the matrix
@@ -151,36 +152,42 @@ theorem differentiableOn_unitAvgLog_apply_gauge (hr : G.IsLogRadius r) (hL : Odd
     ((norm_blockAverage_mul_inv_sub_one_le hr hL hm h hB).trans_lt
       (by norm_num))).differentiableWithinAt
 
-/-- **`lem:unit-average-bond`(i), the form of `q_c`**: `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`, with the
-first end `z_c` of the central bond and a linear map `E_c` of norm at most `1/4`; on `𝔤^c`,
-`exists_unitQc_eq_of_lieC`.  As in the Core's proof: the covariance `eq:unit-average-gauge`, the
-value `L⁻³` of the linear part at the trivial field, `lem:holomorphic-estimates`(i) for
-`G(A', B) - G(0, B)` (upstream's `RelativeAverage.holomorphic_estimates`), which give
-`‖E_c‖ ≤ 4 L³ ‖A‖_c / r_0²` (`IsNearTrivialWith.exists_unitQc_eq_of_lt`), and the arithmetic of
-upstream's `CoreLean.UnitAverageQ.E_small`. -/
+/-- **`lem:unit-average-bond`(i), the form of `q_c`**: under the hypothesis of
+`lem:unit-average-bond` with a radius `ρ ≤ r_0²/(16 L³)`, `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}`, with
+the first end `z_c` of the central bond and a linear map `E_c` of norm at most `1/4`.  As in the
+Core's proof: the covariance `eq:unit-average-gauge`, the value `L⁻³` of the linear part at the
+trivial field, `lem:holomorphic-estimates`(i) for `G(A', B) - G(0, B)` (upstream's
+`RelativeAverage.holomorphic_estimates`), which give `‖E_c‖ ≤ 4 L³ ‖A‖_c / r_0²`
+(`IsNearTrivialWith.exists_unitQc_eq_of_lt`), and the arithmetic of upstream's
+`CoreLean.UnitAverageQ.E_small`.  The Core takes the radius `r_0²/(32 L³)`
+(`unitNearRadius_le_two_mul`); up to twice that leaves room for the configurations `e^{iB'}V^ref`
+(`IsNearTrivialWith.move`).  On `𝔤^c`, `exists_unitQc_eq_of_lieC`. -/
 theorem exists_unitQc_eq (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
+    (h : IsNearTrivialWith L G V c ρ u A) (hρ : ρ ≤ 2 * unitNearRadius r L) :
     ∃ E : Mat →L[ℂ] Mat, ‖E‖ ≤ 1 / 4 ∧ ∀ Z, unitQc r L V c Z =
       ((L : ℂ) ^ 4)⁻¹ •
         (Ad (u (unitCentralBond L c).2) Z + E (Ad (u (unitCentralBond L c).2) Z)) := by
   have h0 := unitRadius_pos hr.pos hL.pos
-  obtain ⟨E, hE, hq⟩ := h.exists_unitQc_eq_of_lt hr hL hm
-    ((unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos).trans_lt (by linarith))
+  obtain ⟨E, hE, hq⟩ := h.exists_unitQc_eq_of_lt hr hL hm (hρ.trans_lt
+    (by linarith [unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos]))
   refine ⟨E, hE.trans ?_, hq⟩
   have hL0 : (0 : ℝ) < L := Nat.cast_pos.2 hL.pos
-  have hA := blockNorm_nonneg (L := L) c A
+  have hA : blockNorm L c A / 2 ≤ unitRadius r L ^ 2 / (32 * L ^ 3) := by
+    have := h.blockNorm_le.trans hρ
+    unfold unitNearRadius at this
+    linarith
   calc 4 * (L : ℝ) ^ 3 * blockNorm L c A / unitRadius r L ^ 2
-      ≤ 8 * L ^ 3 * blockNorm L c A / unitRadius r L ^ 2 := by gcongr; norm_num
-    _ ≤ 1 / 4 := UnitAverageQ.E_small hL0 h0 h.blockNorm_le
+      = 8 * L ^ 3 * (blockNorm L c A / 2) / unitRadius r L ^ 2 := by ring
+    _ ≤ 1 / 4 := UnitAverageQ.E_small hL0 h0 hA
 
-/-- **`lem:unit-average-bond`(i): `L q_c` has an inverse of norm at most `2 L³`**: from
-`L q_c = L⁻³ (I + E_c) Ad_{u(z_c)}` (`exists_unitQc_eq`) by the series of Neumann and
-`‖Ad_{u(z_c)}⁻¹‖ ≤ 1`, upstream's `CoreLean.UnitAverageQ.q_inverse_bound`. -/
+/-- **`lem:unit-average-bond`(i): `L q_c` has an inverse of norm at most `2 L³`**, for a radius
+`ρ ≤ r_0²/(16 L³)`: from `L q_c = L⁻³ (I + E_c) Ad_{u(z_c)}` (`exists_unitQc_eq`) by the series
+of Neumann and `‖Ad_{u(z_c)}⁻¹‖ ≤ 1`, upstream's `CoreLean.UnitAverageQ.q_inverse_bound`. -/
 theorem exists_inverse_unitQc (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
+    (h : IsNearTrivialWith L G V c ρ u A) (hρ : ρ ≤ 2 * unitNearRadius r L) :
     ∃ W : Mat →L[ℂ] Mat, (L : ℂ) • unitQc r L V c * W = 1 ∧
       W * ((L : ℂ) • unitQc r L V c) = 1 ∧ ‖W‖ ≤ 2 * L ^ 3 := by
-  obtain ⟨E, hE, hq⟩ := exists_unitQc_eq hr hL hm h
+  obtain ⟨E, hE, hq⟩ := exists_unitQc_eq hr hL hm h hρ
   set w := u (unitCentralBond L c).2
   have hw : w ∈ G.carrier := h.apply_unitCentralBond_mem hL hm
   rcases subsingleton_or_nontrivial Mat with hN | hN
@@ -200,20 +207,21 @@ theorem exists_inverse_unitQc (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
     (RelativeAverage.norm_AdL_le_one_of_mem G (G.carrier.inv_mem hw))
   exact ⟨W, e ▸ h1, e ▸ h2, hn⟩
 
-/-- **`lem:unit-average-bond`(i): `q_c` is invertible** (by `exists_unitQc_eq` and the series of
-Neumann, `exists_inverse_unitQc`). -/
+/-- **`lem:unit-average-bond`(i): `q_c` is invertible**, for a radius `ρ ≤ r_0²/(16 L³)` (by
+`exists_unitQc_eq` and the series of Neumann, `exists_inverse_unitQc`). -/
 theorem isUnit_unitQc (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
+    (h : IsNearTrivialWith L G V c ρ u A) (hρ : ρ ≤ 2 * unitNearRadius r L) :
     IsUnit ((L : ℂ) • unitQc r L V c) :=
-  have ⟨W, h1, h2, _⟩ := exists_inverse_unitQc hr hL hm h
+  have ⟨W, h1, h2, _⟩ := exists_inverse_unitQc hr hL hm h hρ
   ⟨⟨_, W, h1, h2⟩, rfl⟩
 
-/-- **`lem:unit-average-bond`(i): `‖(L q_c)⁻¹‖ ≤ 2 L³`**: the norm of `(L q_c)⁻¹` as an operator on
-`M_N(ℂ)` with its operator norm (`exists_inverse_unitQc`). -/
+/-- **`lem:unit-average-bond`(i): `‖(L q_c)⁻¹‖ ≤ 2 L³`**, for a radius `ρ ≤ r_0²/(16 L³)`: the
+norm of `(L q_c)⁻¹` as an operator on `M_N(ℂ)` with its operator norm
+(`exists_inverse_unitQc`). -/
 theorem norm_inverse_unitQc_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
-    (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A) :
+    (h : IsNearTrivialWith L G V c ρ u A) (hρ : ρ ≤ 2 * unitNearRadius r L) :
     ‖Ring.inverse ((L : ℂ) • unitQc r L V c)‖ ≤ 2 * L ^ 3 := by
-  obtain ⟨W, h1, h2, hn⟩ := exists_inverse_unitQc hr hL hm h
+  obtain ⟨W, h1, h2, hn⟩ := exists_inverse_unitQc hr hL hm h hρ
   rwa [show (L : ℂ) • unitQc r L V c = ((⟨_, W, h1, h2⟩ : (Mat →L[ℂ] Mat)ˣ) : Mat →L[ℂ] Mat)
     from rfl, Ring.inverse_unit]
 
@@ -225,7 +233,8 @@ theorem norm_single_inverse_unitQc_le (hr : G.IsLogRadius r) (hL : Odd L) (hm : 
       2 * L ^ 3 * ‖z‖ := by
   rw [Form1.norm_single]
   exact (ContinuousLinearMap.le_opNorm _ z).trans
-    (mul_le_mul_of_nonneg_right (norm_inverse_unitQc_le hr hL hm h) (norm_nonneg _))
+    (mul_le_mul_of_nonneg_right (norm_inverse_unitQc_le hr hL hm h unitNearRadius_le_two_mul)
+      (norm_nonneg _))
 
 /-- **`lem:unit-average-bond`(i): `‖L (Q̃ B)(c)‖ ≤ ‖B‖_c / r_0`**: Cauchy's estimate at `0` for
 `F(·)(c)`, holomorphic and bounded by `1/2` on the ball of radius `r_0`
@@ -435,12 +444,12 @@ bonds of `B^1(c)`, the map `E_c` of `q_c = L⁻⁴ (I + E_c) Ad_{u(z_c)}` (`exis
 `E_c = L⁴ q_c Ad_{u(z_c)}⁻¹ - I`, and `q_c` (`unitQc_mapsTo_lieC`) and `Ad_{u(z_c)}⁻¹`, with
 `u(z_c) ∈ G` (`IsNearTrivialWith.apply_unitCentralBond_mem`), preserve `𝔤^c`. -/
 theorem exists_unitQc_eq_of_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
+    (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c ρ u A) (hρ : ρ ≤ 2 * unitNearRadius r L)
     (hA : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lieC) :
     ∃ E : Mat →L[ℂ] Mat, ‖E‖ ≤ 1 / 4 ∧ Set.MapsTo E G.lieC G.lieC ∧ ∀ Z, unitQc r L V c Z =
       ((L : ℂ) ^ 4)⁻¹ •
         (Ad (u (unitCentralBond L c).2) Z + E (Ad (u (unitCentralBond L c).2) Z)) := by
-  obtain ⟨E, hE, hq⟩ := exists_unitQc_eq hr hL hm h
+  obtain ⟨E, hE, hq⟩ := exists_unitQc_eq hr hL hm h hρ
   refine ⟨E, hE, fun W hW ↦ ?_, hq⟩
   set w := u (unitCentralBond L c).2
   have hw : w⁻¹ ∈ G.carrier := G.carrier.inv_mem (h.apply_unitCentralBond_mem hL hm)
@@ -451,7 +460,9 @@ theorem exists_unitQc_eq_of_lieC (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : 
     rw [hq, hAd, smul_smul, mul_inv_cancel₀ hL4, one_smul, add_sub_cancel_left]
   rw [e]
   exact (GaugeGroup.lieCSubmodule hG).sub_mem
-    ((GaugeGroup.lieCSubmodule hG).smul_mem _ (unitQc_mapsTo_lieC hG hr hL hm h hA hZ)) hW
+    ((GaugeGroup.lieCSubmodule hG).smul_mem _ (h.unitQc_mapsTo_lieC hG hr hL hm (hρ.trans_lt
+      (by linarith [unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos,
+        unitRadius_pos hr.pos hL.pos])) hA hZ)) hW
 
 /-- **`lem:unit-average-bond`(ii), `C̃` on `𝔤^c`**: if `A` and `B` have values in `𝔤^c` on the
 bonds of `B^1(c)` and `‖B‖_c < r_0`, then `C̃(B)(c) ∈ 𝔤^c`; the case `ρ = r_0²/(32 L³)` of

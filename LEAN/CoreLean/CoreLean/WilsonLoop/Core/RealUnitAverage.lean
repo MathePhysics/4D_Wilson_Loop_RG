@@ -30,11 +30,12 @@ packages these two conclusions at the bonds of a set `cs` (`IsRealUnitAverage`) 
 ## Main statements
 
 * `CoreLean.WilsonLoop.IsRealUnitAverage.of_isNearTrivialWith`: from the hypothesis of
-  `lem:unit-average-bond` with a form with values in `𝔤`.
+  `lem:unit-average-bond` with a form with values in `𝔤`, at a radius up to twice the Core's.
 * `CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_unitQc`, `mapsTo_inverse_unitQc`,
   `unitH_apply_mem_lie`, `unitProj_apply_mem_lie`: `L q_c`, `(L q_c)⁻¹`, `h` and `C` preserve `𝔤`.
-* `CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie`, `centralFactor_pos`: the real
-  linear maps `L q_c` of `𝔤` are bijective and `Π_c |det(L q_c)|⁻¹ > 0`.
+* `CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie`, `det_unitQcLie_ne_zero`,
+  `centralFactor_pos`: the real linear maps `L q_c` of `𝔤` are bijective, with nonzero
+  determinants, and `Π_c |det(L q_c)|⁻¹ > 0`.
 * `CoreLean.WilsonLoop.IsRealCoordinateSetting.valuedIn_lie`,
   `IsRealCoordinateSetting.isRealUnitAverage`: in a real setting, every form `A` has values in
   `𝔤` and the average is real and invertible.
@@ -112,22 +113,26 @@ end UnitQcLie
 variable {G : GaugeGroup N} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
   {cs : Finset (Fin 4 × Site m)}
 
-/-- **A real setting of the coordinates at the bonds of `cs`** gives a real invertible average
-(Core, `lem:unit-average-bond`(i), (iv)): at every `c ∈ cs` the hypothesis of
-`lem:unit-average-bond` holds with a form `A` with values in `𝔤` on the bonds of `B^1(c)`. -/
+/-- **The hypothesis of `lem:unit-average-bond` with a real form at the bonds of `cs`** gives a
+real invertible average (Core, `lem:unit-average-bond`(i), (iv)): at every `c ∈ cs` the hypothesis
+of `lem:unit-average-bond` holds with a radius `ρ ≤ r_0²/(16 L³)` and a form `A` with values in
+`𝔤` on the bonds of `B^1(c)`.  The Core's radius is `r_0²/(32 L³)` (`unitNearRadius_le_two_mul`);
+up to twice that covers the configurations `e^{iB'}V^ref` of the charts centred at `Ψ(W, B̃)`
+(`IsNearTrivialWith.move`). -/
 theorem IsRealUnitAverage.of_isNearTrivialWith (hG : G.LieInput) (hr : G.IsLogRadius r)
-    (hL : Odd L) (hm : 2 ≤ m)
+    (hL : Odd L) (hm : 2 ≤ m) {ρ : ℝ} (hρ : ρ ≤ 2 * unitNearRadius r L)
     (h : ∀ c ∈ cs, ∃ (u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N (L * m)),
-      IsNearTrivialWith L G V c (unitNearRadius r L) u A ∧
+      IsNearTrivialWith L G V c ρ u A ∧
         ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → A σ w ∈ G.lie) :
     IsRealUnitAverage G r L V cs where
   isUnit c hc := by
     obtain ⟨u, A, hA, -⟩ := h c hc
-    exact isUnit_unitQc hr hL hm hA
+    exact isUnit_unitQc hr hL hm hA hρ
   mem_lie c hc B hB := by
     obtain ⟨u, A, hA, hAg⟩ := h c hc
-    exact hA.unitQ_apply_mem_lie hG hr hL hm
-      (unitNearRadius_lt_unitRadius_div_four hr.pos hL.pos).le hAg fun σ w _ _ ↦ hB σ w
+    exact hA.unitQ_apply_mem_lie hG hr hL hm (hρ.trans (by
+      linarith [unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos, unitRadius_pos hr.pos hL.pos]))
+      hAg fun σ w _ _ ↦ hB σ w
 
 section RealUnitAverage
 
@@ -185,11 +190,16 @@ theorem IsRealUnitAverage.bijective_unitQcLie (hG : G.LieInput) {c : Fin 4 × Si
       ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc)]
   exact ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
 
+/-- In a real invertible average, the real linear map `L q_c` of `𝔤` (`unitQcLie`) has a nonzero
+determinant. -/
+theorem IsRealUnitAverage.det_unitQcLie_ne_zero (hG : G.LieInput) {c : Fin 4 × Site m}
+    (hc : c ∈ cs) : LinearMap.det (unitQcLie hG r L V c) ≠ 0 :=
+  (LinearEquiv.isUnit_det' (LinearEquiv.ofBijective _ (hV.bijective_unitQcLie hG hc))).ne_zero
+
 /-- **The factor `∏_c |det(L q_c)|⁻¹` is positive** in a real setting, the maps `L q_c` of `𝔤`
 being invertible. -/
 theorem IsRealUnitAverage.centralFactor_pos (hG : G.LieInput) : 0 < centralFactor hG r L V cs :=
-  Finset.prod_pos fun _ hc ↦ inv_pos.2 <| abs_pos.2
-    (LinearEquiv.isUnit_det' (LinearEquiv.ofBijective _ (hV.bijective_unitQcLie hG hc))).ne_zero
+  Finset.prod_pos fun _ hc ↦ inv_pos.2 <| abs_pos.2 (hV.det_unitQcLie_ne_zero hG hc)
 
 end RealUnitAverage
 
@@ -244,7 +254,7 @@ theorem valuedIn_lie (hr : G.IsLogRadius r) (hL : Odd L) {c : Fin 4 × Site m} (
 `prop:unit-linearising`(i): "in a real setting `q_c` maps `𝔤` to itself"). -/
 theorem isRealUnitAverage (hG : G.LieInput) (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m) :
     IsRealUnitAverage G r L V S.coarse :=
-  .of_isNearTrivialWith hG hr hL hm fun c hc ↦
+  .of_isNearTrivialWith hG hr hL hm unitNearRadius_le_two_mul fun c hc ↦
     let ⟨u, A, h⟩ := hV.near c hc
     ⟨u, A, h, hV.valuedIn_lie hr hL hc h⟩
 
