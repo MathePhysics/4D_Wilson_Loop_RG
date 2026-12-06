@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
+import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
@@ -17,8 +18,9 @@ import CoreLean.WilsonLoop.Core.UnitLattice
 The guards of the form of the unit lattice of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:unit-form`): upstream's `symOp` as `symmCompOfNondegenerate` and `(Q G_1 Q^*)^{-1} - 𝖺`
 (`Core/PairConcreteBridge.lean`); the cone conditions on the transports read by the operators of a
-sequence (`Core/SequenceMeanTransports.lean`) and their identification with upstream's
-(`Core/SFCovBridge.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
+sequence (`Core/SequenceMeanTransports.lean`), their identification with upstream's
+(`Core/SFCovBridge.lean`) and their reduction to one scale at a time
+(`Core/ConeMeanTransports.lean`); the transports of the blocks and the gauge-fixing form `𝐆^{(2)}`
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
 `V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
@@ -155,6 +157,56 @@ info: 'CoreLean.Config.hasBlockMeanTransports_of_isNearTrivialWith' depends on a
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.hasBlockMeanTransports_of_isNearTrivialWith
+
+/-! ### `Core.ConeMeanTransports` -/
+
+/--
+info: 'CoreLean.BlockHolonomies.mem_regB_of_bm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.mem_regB_of_bm
+
+/--
+info: 'CoreLean.BlockHolonomies.mem_regB_cPlus_of_bp' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.mem_regB_cPlus_of_bp
+
+/--
+info: 'CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.mem_of_bm_or_bp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_of_bm_or_bp
+
+/--
+info: 'CoreLean.WilsonLoop.meanTransportsConeBond_of_goodAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanTransportsConeBond_of_goodAt
+
+/--
+info: 'CoreLean.WilsonLoop.meanTransportsConeSite_of_goodAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanTransportsConeSite_of_goodAt
+
+/--
+info: 'CoreLean.WilsonLoop.meanTransportsConeBond_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanTransportsConeBond_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.meanTransportsConeSite_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanTransportsConeSite_of_plaqBoundHS
 
 /-! ### `Core.PairConcreteBridge` -/
 
