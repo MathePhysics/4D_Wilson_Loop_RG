@@ -19,6 +19,8 @@ hypotheses of the setting (`DomainSeq.IsStepSetting`) and `thm:unit-lattice`(i) 
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
+  the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef`: the form of `def:unit-form`(iii) is positive
   definite on the functions on every `T ⊆ 𝖻^*(𝒪)`, in particular on `𝖻^*(Λ)`, so that `C^{(n)}(Λ)`
@@ -111,6 +113,36 @@ omit [NeZero N] in
 theorem IsStepSetting.mono_blockSize (h : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) {Mc' : ℕ}
     (hMc : Mc' ≤ Mc) : D.IsStepSetting hr hG a₀v a₁v B₃ Mc' n V ε₁ :=
   { h with blockSize_le := hMc.trans h.blockSize_le }
+
+omit [NeZero N] in
+/-- In the setting of a step with `1 ≤ B_3`, `ε₁ ≤ a^v_1` (from `4 B_3 ε₁ ≤ a^v_1`). -/
+theorem IsStepSetting.le_a₁v_of_one_le (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
+    (hB₃ : 1 ≤ B₃) : ε₁ ≤ a₁v := by
+  nlinarith [hset.four_mul_le, hset.nonneg]
+
+omit [NeZero N] in
+/-- In the setting of a step with `L ≤ M_c`, `2L ≤ RM` (`R ≥ 27` and `M = L^e ≥ M_c`). -/
+theorem IsStepSetting.two_mul_L_le (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
+    (hLMc : S.L ≤ Mc) : 2 * S.L ≤ R * S.L ^ e := by
+  have := hLMc.trans hset.blockSize_le
+  nlinarith [hset.twentySeven_le_R]
+
+/-- **The plaquettes of the background of a step** (Core, `thm:minimiser`(i):
+`U_{n+1} ∈ 𝔘(B_3 ε₁)`, with `def:regular-fields`(i)): for a connected `G`, in the setting of a step
+with `L ≤ M_c`, `0 ≤ B_3` and `ε₁ ≤ a^v_1`, for every transport rule, the plaquettes of the
+background `U_{n+1}` with corners in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
+(`axialMinimiser_mem_regularFields`). -/
+theorem IsStepSetting.plaqDev_stepBackgroundField_le
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
+    (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {i : ℕ} (hi : i ≤ S.k) {x : Site S.size}
+    {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ D.Ω i) :
+    (plaqDev (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) (x, ν, ρ) : ℝ) ≤
+      B₃ * ε₁ * (S.spacing 0 / S.spacing i) ^ 2 :=
+  plaqDev_extend_le_of_mem_regularFields S D hG (mul_nonneg hB₃ hset.nonneg)
+    (axialMinimiser_mem_regularFields (𝔱 := 𝔱) G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+      D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
+      hset.isRegularData) V.background hi (Finset.subset_inter (Finset.subset_univ _) hx)
 
 end DomainSeq
 

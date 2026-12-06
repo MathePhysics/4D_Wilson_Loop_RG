@@ -23,20 +23,20 @@ these sets the plaquettes of the averages `M^l(𝐔)`, `l < j`, are at most `2a`
 
 * `CoreLean.WilsonLoop.Scales.centresIn S W j`: the sites of upstream's lattice `T^{(j)}`
   (`nn h m_𝕋 k j` points per side) whose centres, as fine sites, lie in a set `W`.
+* `CoreLean.WilsonLoop.meanTransportConst G r L`: the constant `min {2 c₂, (2^{12} √N L²)⁻¹}` of
+  the mean transports at small plaquettes, depending on `L`, `G` and `r` only.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite`: upstream's `up` is `scaleSite L` on the
-  lattices of `S`.
-* `CoreLean.WilsonLoop.Scales.regB_up_subset_centresIn`: for a union `W` of cells of `T^{(J)}`,
-  the sets `centresIn W l`, `l ≤ J`, are closed under passing to the blocks.
+* `CoreLean.WilsonLoop.Scales.isBlockClosed_centresIn`: for a union `W` of cells of `T^{(J)}`,
+  the sets `centresIn W l`, `l ≤ J`, are closed under the blocks (`IsBlockClosed`).
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn`: the plaquettes of a field of `T^{(j)}`
   whose corners are centres in `W` are those of upstream's configuration with corners in
   `centresIn W j`.
 * `CoreLean.WilsonLoop.Scales.meanTransportsConeBond_of_plaqDev_le`,
   `CoreLean.WilsonLoop.Scales.meanTransportsConeSite_of_plaqDev_le`: the cone conditions below a
   union of cells of `T^{(J)}` on which the plaquettes of the fine field are at most
-  `a (a₀/a_{J-1})²`.
+  `a (a₀/a_{J-1})²`, `2a ≤ meanTransportConst G r L`.
 * `CoreLean.WilsonLoop.DomainSeq.hasMeanTransports_pairData`: the transports read by the operators
   of the pair of a field with the plaquettes of a regular field are means.
 
@@ -46,9 +46,9 @@ these sets the plaquettes of the averages `M^l(𝐔)`, `l < j`, are at most `2a`
   averages `Mpow`; the plaquette bounds (`prop:regular-averages`(ii)) on the lattices
   `S.cellNum l` of `Scales`, with the averages `fieldAverage`.  They are identified along
   `cellNum = nn` (`Scales.cellNum_eq_nn`, `toConfig_fieldAverage_cast`), and upstream's `up` is our
-  `scaleSite L` (`Scales.up_cast_eq_cast_scaleSite`).  The sets `centresIn W l` carry the
-  geometry: the closure under the blocks is the nesting of the cells of the scales
-  (`Scales.centre_natCast_val_mem_of_blockIdx`).
+  `scaleSite L` (`Scales.up_cast_eq_cast_scaleSite`, `Core/MultiscaleBridge.lean`).  The sets
+  `centresIn W l` carry the geometry: the closure under the blocks is the nesting of the cells of
+  the scales (`Scales.centre_natCast_val_mem_of_blockIdx`).
 * **Not upstream's chain.**  Upstream's route to the same conditions goes through the averages
   `(True, LogM)` and its regional boxes (`SFAnalytic.QGood_of_boxes`); the averages of the pairs
   of the Core have the logarithm on the ball (`Average.InBall r`, `Average.logU`), and the proof
@@ -66,21 +66,6 @@ noncomputable section
 namespace CoreLean
 
 variable {N : ℕ}
-
-/-! ### Blocks of a transported site -/
-
-namespace BlockHolonomies
-
-open LatticePaths
-
-/-- A site lies in the block of a transported centre if and only if its transport lies in the
-block of the centre. -/
-theorem mem_regB_cast_iff {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n') {y : Site n}
-    {h : ℕ} {z : Site n'} : z ∈ RegB (y.cast e) h ↔ z.cast e.symm ∈ RegB y h := by
-  subst e
-  rfl
-
-end BlockHolonomies
 
 namespace WilsonLoop
 
@@ -102,37 +87,26 @@ def centresIn (W : Finset (Site S.size)) (j : ℕ) : Set (Site (nn S.blockRadius
 
 variable {S}
 
+/-- A site of `T^{(j)}` of `S`, read on upstream's lattice, lies in `centresIn W j` iff its centre
+lies in `W`. -/
+@[simp]
 theorem cast_mem_centresIn_iff {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k)
     {y : Site (S.cellNum j)} :
     y.cast (cellNum_eq_nn hj) ∈ S.centresIn W j ↔ (S.cells j hj).centre y ∈ W := by
   simp only [centresIn, Set.mem_ofPred_eq, Site.cast_cast, Site.cast_rfl]
   exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hj, h⟩⟩
 
-/-- **Upstream's `up` is `scaleSite L` on the lattices of the scales**: the site `L y` of
-`T^{(j)}` of a site `y` of `T^{(j+1)}`, `j + 1 ≤ k`, is the image of `y` in the unit lattice of
-`T^{(j+1)}`, transported along `L · cellNum (j + 1) = nn j`. -/
-theorem up_cast_eq_cast_scaleSite {j : ℕ} (hj : j + 1 ≤ S.k) (y : Site (S.cellNum (j + 1)))
-    (e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j) :
-    up S.blockRadius S.mT S.k j (y.cast (cellNum_eq_nn hj)) = (scaleSite S.L y).cast e := by
-  funext σ
-  rw [Site.cast_eq_natCast_val e]
-  simp only [up, Site.val_cast_apply, scaleSite, ZMod.val_natCast,
-    ← S.L_eq_two_mul_blockRadius_add_one]
-  rw [e, ZMod.natCast_mod]
-
-/-- **The sets `centresIn W l` are closed under passing to the blocks** (the cells of the scales
-are nested): for a union `W` of cells of `T^{(J)}` and `j < J`, the block `B(L y)` of half-width
-`h = (L - 1)/2` of a site `y` of `T^{(j+1)}` whose centre lies in `W` consists of sites of
-`T^{(j)}` whose centres lie in `W`. -/
-theorem regB_up_subset_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
-    (hW : (S.cells J hJ).IsUnion W) {j : ℕ} (hjJ : j < J)
-    {y : Site (nn S.blockRadius S.mT S.k (j + 1))} (hy : y ∈ S.centresIn W (j + 1)) :
-    RegB (up S.blockRadius S.mT S.k j y) S.blockRadius ⊆ S.centresIn W j := by
+/-- **The sets `centresIn W l` are closed under the blocks** (the cells of the scales are nested):
+for a union `W` of cells of `T^{(J)}`, `J ≤ k`, and `l < J`, the block `B(L y)` of half-width
+`h = (L - 1)/2` of a site `y` of `T^{(l+1)}` whose centre lies in `W` consists of sites of
+`T^{(l)}` whose centres lie in `W`. -/
+theorem isBlockClosed_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
+    (hW : (S.cells J hJ).IsUnion W) : IsBlockClosed J (S.centresIn W) := by
+  intro j hjJ y hy z hz
   obtain ⟨hj1, hy⟩ := hy
   have hj : j ≤ S.k := by omega
   have e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j :=
     (S.L_mul_cellNum_succ (by omega)).trans (cellNum_eq_nn hj)
-  intro z hz
   obtain ⟨w, rfl⟩ := Site.cast_surjective e z
   rw [← Site.cast_cast_symm (cellNum_eq_nn hj1) y, up_cast_eq_cast_scaleSite hj1 _ e,
     mem_regB_cast_iff, Site.cast_symm_cast] at hz
@@ -161,28 +135,65 @@ theorem plaqBoundHS_cast_centresIn {G : GaugeGroup N} {W : Finset (Site S.size)}
   simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
   exact ⟨h1, h2, h3, h4⟩
 
+end Scales
+
+/-! ### The constant of the transports at small plaquettes -/
+
+section Const
+
+variable (G : GaugeGroup N) [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {a : ℝ}
+
+/-- **The constant of the mean transports at small plaquettes**: `min {2 c₂, (2^{12} √N L²)⁻¹}`,
+with the constant `c₂` of `prop:regular-averages` (`regAvgSmallConst`).  If the plaquettes of a
+fine field are those of a regular field with the constant `a` and `2a ≤ meanTransportConst G r L`,
+then the plaquettes of its averages are at most `2a` on the cones (`prop:regular-averages`(ii)),
+and `2a` is small enough for `lem:moved-transports`(iii) (the bound `2^{12} √N L² α ≤ 1` of
+`goodAt_of_plaqBoundHS` and `loopsGood_of_plaqBoundHS`).  It depends on `L`, `G` and `r` only. -/
+def meanTransportConst (r : ℝ) (L : ℕ) : ℝ :=
+  min (2 * regAvgSmallConst G r L) (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹
+
+theorem meanTransportConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < meanTransportConst G r L := by
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  have := regAvgSmallConst_pos G hr hL
+  exact lt_min (by positivity) (by positivity)
+
+variable {G}
+
+/-- `2a ≤ meanTransportConst G r L` gives `a ≤ c₂`, the condition of `prop:regular-averages`(ii). -/
+theorem le_regAvgSmallConst_of_two_mul_le (h : 2 * a ≤ meanTransportConst G r L) :
+    a ≤ regAvgSmallConst G r L := by
+  linarith [h.trans (min_le_left _ _)]
+
+/-- A number at most `meanTransportConst G r L` satisfies the bound `2^{12} √N L² α ≤ 1` of
+`lem:moved-transports`(iii). -/
+theorem mul_le_one_of_le_meanTransportConst (hL : 0 < L) (h : a ≤ meanTransportConst G r L) :
+    4096 * Real.sqrt N * (L : ℝ) ^ 2 * a ≤ 1 := by
+  have hpos : 0 < 4096 * Real.sqrt N * (L : ℝ) ^ 2 := by
+    have : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+    positivity
+  calc 4096 * Real.sqrt N * (L : ℝ) ^ 2 * a
+      ≤ 4096 * Real.sqrt N * (L : ℝ) ^ 2 * (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹ :=
+        mul_le_mul_of_nonneg_left (h.trans (min_le_right _ _)) hpos.le
+    _ = 1 := mul_inv_cancel₀ hpos.ne'
+
+end Const
+
 /-! ### The cone conditions below a union of cells -/
 
-/-- The condition `2^{13} √N L² a ≤ 1` is the condition `2^{12} √N (2h + 1)² (2a) ≤ 1` of the cone
-conditions, `L = 2h + 1`. -/
-theorem blockRadius_mul_le_one {a : ℝ} (hα : 8192 * Real.sqrt N * (S.L : ℝ) ^ 2 * a ≤ 1) :
-    4096 * Real.sqrt N * (2 * (S.blockRadius : ℝ) + 1) ^ 2 * (2 * a) ≤ 1 := by
+namespace Scales
+
+variable {S : Scales} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ}
+  (hr : G.IsLogRadius r)
+
+/-- The bound of the cone conditions, `2^{12} √N (2h + 1)² α ≤ 1` with `L = 2h + 1`, for
+`α ≤ meanTransportConst G r L`. -/
+private theorem mul_le_one_of_le_meanTransportConst' {α : ℝ}
+    (h : α ≤ meanTransportConst G r S.L) :
+    4096 * Real.sqrt N * (2 * (S.blockRadius : ℝ) + 1) ^ 2 * α ≤ 1 := by
   have e : (2 * (S.blockRadius : ℝ) + 1) = S.L := by
     exact_mod_cast S.L_eq_two_mul_blockRadius_add_one.symm
   rw [e]
-  linarith
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} (hr : G.IsLogRadius r)
-
-omit [NeZero N] in
-include hr in
-/-- The averages `M^l(V)`, `l ≤ k`, of a gauge field, read on upstream's lattices, are gauge
-fields. -/
-theorem isGaugeField_Mpow (V : GField G S.size) {l : ℕ} (hl : l ≤ S.k) :
-    (Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU (V.cast S.size_eq_nn).toConfig
-      l).IsGaugeField := by
-  rw [← toConfig_fieldAverage_cast hr S hl]
-  exact (GField.isGField_toConfig _).gauge
+  exact mul_le_one_of_le_meanTransportConst S.L_pos h
 
 include hr in
 /-- **The plaquettes of the averages on `centresIn W l`** (`prop:regular-averages`(ii)): for a
@@ -206,42 +217,41 @@ include hr in
 /-- **The cone condition of `Q_J` below a union of cells** (Core, `lem:moved-transports`(iii) and
 `lem:average-domain`(i) with `prop:regular-averages`(ii) on the cone): let `W` be a union of cells
 of `T^{(J)}`, `J ≤ k`, on which the plaquettes of a fine gauge field `V` are at most
-`a (a₀/a_{J-1})²`, with `0 ≤ a ≤ c₂` and `2^{13} √N L² a ≤ 1`.  Then the transports of the averages
-`M^l(V)` read by `Q_J(V)` at a bond of `T^{(J)}` with both ends centres in `W` are means. -/
+`a (a₀/a_{J-1})²`, with `0 ≤ a` and `2a ≤ meanTransportConst G r L`.  Then the transports of the
+averages `M^l(V)` read by `Q_J(V)` at a bond of `T^{(J)}` with both ends centres in `W` are
+means. -/
 theorem meanTransportsConeBond_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
     (hW : (S.cells J hJ).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
-    (hc : a ≤ regAvgSmallConst G r S.L) (hα : 8192 * Real.sqrt N * (S.L : ℝ) ^ 2 * a ≤ 1)
+    (hα : 2 * a ≤ meanTransportConst G r S.L)
     (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (J - 1)) ^ 2)
     (κ : Fin 4) {y : Site (nn S.blockRadius S.mT S.k J)} (hy : y ∈ S.centresIn W J)
     (hy' : y + unit _ κ ∈ S.centresIn W J) :
     MeanTransportsConeBond S.blockRadius S.mT S.k (Average.InBall r) Average.logU
       (V.cast S.size_eq_nn).toConfig J κ y :=
-  meanTransportsConeBond_of_plaqBoundHS _ _ _ hJ (S.centresIn W)
-    (fun _ hl _ hy ↦ regB_up_subset_centresIn hJ hW hl hy)
-    (fun _ hl ↦ isGaugeField_Mpow hr V (by omega))
-    (fun _ hl ↦ plaqBoundHS_Mpow_centresIn hr hJ hW ha hc hV hl) (blockRadius_mul_le_one hα)
-    J le_rfl κ y hy hy'
+  meanTransportsConeBond_of_plaqBoundHS _ _ _ hJ (S.centresIn W) (isBlockClosed_centresIn hJ hW)
+    (fun _ hl ↦ S.isGaugeField_Mpow hr V (by omega))
+    (fun _ hl ↦ plaqBoundHS_Mpow_centresIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV hl)
+    (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα) J le_rfl κ y hy hy'
 
 include hr in
 /-- **The cone condition of `Q'_J` below a union of cells** (Core, `lem:moved-transports`(iii) with
 `prop:regular-averages`(ii) on the cone): let `W` be a union of cells of `T^{(J)}`, `J ≤ k`, on
-which the plaquettes of a fine gauge field `V` are at most `a (a₀/a_{J-1})²`, with `0 ≤ a ≤ c₂`
-and `2^{13} √N L² a ≤ 1`.  Then the transports of the averages `M^l(V)` read by `Q'_J(V)` at a
-site of `T^{(J)}` whose centre lies in `W` are means. -/
+which the plaquettes of a fine gauge field `V` are at most `a (a₀/a_{J-1})²`, with `0 ≤ a` and
+`2a ≤ meanTransportConst G r L`.  Then the transports of the averages `M^l(V)` read by `Q'_J(V)`
+at a site of `T^{(J)}` whose centre lies in `W` are means. -/
 theorem meanTransportsConeSite_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤ S.k)
     (hW : (S.cells J hJ).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
-    (hc : a ≤ regAvgSmallConst G r S.L) (hα : 8192 * Real.sqrt N * (S.L : ℝ) ^ 2 * a ≤ 1)
+    (hα : 2 * a ≤ meanTransportConst G r S.L)
     (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (J - 1)) ^ 2)
     {y : Site (nn S.blockRadius S.mT S.k J)} (hy : y ∈ S.centresIn W J) :
     MeanTransportsConeSite S.blockRadius S.mT S.k (Average.InBall r) Average.logU
       (V.cast S.size_eq_nn).toConfig J y :=
-  meanTransportsConeSite_of_plaqBoundHS _ _ _ (S.centresIn W)
-    (fun _ hl _ hy ↦ regB_up_subset_centresIn hJ hW hl hy)
-    (fun _ hl ↦ isGaugeField_Mpow hr V (by omega))
-    (fun _ hl ↦ plaqBoundHS_Mpow_centresIn hr hJ hW ha hc hV hl) (blockRadius_mul_le_one hα)
-    J le_rfl y hy
+  meanTransportsConeSite_of_plaqBoundHS _ _ _ (S.centresIn W) (isBlockClosed_centresIn hJ hW)
+    (fun _ hl ↦ S.isGaugeField_Mpow hr V (by omega))
+    (fun _ hl ↦ plaqBoundHS_Mpow_centresIn hr hJ hW ha (le_regAvgSmallConst_of_two_mul_le hα) hV hl)
+    (fun _ _ ↦ mul_le_one_of_le_meanTransportConst' hα) J le_rfl y hy
 
 end Scales
 
@@ -257,7 +267,7 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {S : S
 `lem:moved-transports`(iii), with `prop:regular-averages`(ii) and `lem:layer-bonds`): for a
 sequence of domains with `2L ≤ RM` and a fine gauge field `V` whose plaquettes with corners in
 `Ω_i` are at most `a (a₀/a_i)²` for every `i ≤ k` (the plaquettes of `𝔘(a)`,
-`def:regular-fields`(i)), with `0 ≤ a ≤ c₂` and `2^{13} √N L² a ≤ 1`, the transports of the
+`def:regular-fields`(i)), with `0 ≤ a` and `2a ≤ meanTransportConst G r L`, the transports of the
 averages `M^l(V)` read by the operators `Q`, `Q^*`, `𝖢^{(2)}`, `Q'`, `Q'^*` of the pair `(V, 𝐉)`
 of `D` are the means of `lem:group-mean`, for every current `𝐉` and every constant `𝖺`.
 
@@ -265,8 +275,7 @@ The cone below a bond `c` of the layer `Γ_j` lies in the blocks `B^j(c₋) ∪ 
 cells of `T^{(j)}` inside `Ω_{j-1}` (`DomainSeq.bondCells_subset_Ω_pred`); the cone below a point
 of `Γ_j` lies in `Ω_j`, a union of cells of `T^{(j)}` (`DomainSeq.isUnion_cells`). -/
 theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
-    {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
-    (hα : 8192 * Real.sqrt N * (S.L : ℝ) ^ 2 * a ≤ 1)
+    {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a) (hα : 2 * a ≤ meanTransportConst G r S.L)
     (hV : ∀ i ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω i →
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2)
     (J : Form1 N (SequenceAverages.N0 D.toSeqDom)) (aa : ℝ) :
@@ -278,7 +287,7 @@ theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     have hb := D.mem_layerBonds_lbondSite c
     have hcrd : crd D.toSeqDom c.1.1 c.1.2.1 = (D.lbondSite c).cast (Scales.cellNum_eq_nn hj) :=
       (Site.cast_cast_symm _ _).symm
-    have h := S.meanTransportsConeBond_of_plaqDev_le hr hj (S.isUnion_bondCells hj _) ha hc hα
+    have h := S.meanTransportsConeBond_of_plaqDev_le hr hj (S.isUnion_bondCells hj _) ha hα
       (fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)))
       c.1.2.2 ((Scales.cast_mem_centresIn_iff hj).2 (S.centre_mem_bondCells_left hj _))
       (by
@@ -287,7 +296,7 @@ theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     rw [← hcrd, ← hU] at h
     exact h
   · have hj : y.1.1 ≤ S.k := y.2.1
-    have h := S.meanTransportsConeSite_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hc hα
+    have h := S.meanTransportsConeSite_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hα
       (fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.Ω_anti (by omega))))
       ((Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1)
     rw [← D.crd_eq_cast_bptSite, ← hU] at h

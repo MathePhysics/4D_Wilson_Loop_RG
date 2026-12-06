@@ -48,7 +48,10 @@ This file proves that they are the same map.
   `toConfig_fieldAverage_cast_eq_Mpow_LogM`, `toConfig_blockAverage_cellNum`: the same on the
   lattices of a run.
 * `CoreLean.WilsonLoop.up_eq_scaleSite`, `coarseIncl_cast_apply`, `coarseIncl_succ_cast`:
-  upstream's `up` is `scaleSite`, and `coarseIncl` is the iterate of `up`.
+  upstream's `up` is `scaleSite`, and `coarseIncl` is the iterate of `up`;
+  `CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite`: the same on the lattices of a run.
+* `CoreLean.WilsonLoop.Scales.isGaugeField_Mpow`: the averages of a gauge field, read on
+  upstream's lattices, are gauge fields.
 
 ## Implementation notes
 
@@ -455,6 +458,19 @@ variable (S)
 theorem size_eq_nn : S.size = nn S.blockRadius S.mT S.k 0 := by
   rw [← S.cellNum_zero, cellNum_eq_nn (Nat.zero_le _)]
 
+variable {S} in
+/-- **Upstream's `up` is `scaleSite L` on the lattices of the scales**: the site `L y` of
+`T^{(j)}` of a site `y` of `T^{(j+1)}`, `j + 1 ≤ k`, is the image of `y` in the unit lattice of
+`T^{(j+1)}`, transported along `L · cellNum (j + 1) = nn j`. -/
+theorem up_cast_eq_cast_scaleSite {j : ℕ} (hj : j + 1 ≤ S.k) (y : Site (S.cellNum (j + 1)))
+    (e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j) :
+    up S.blockRadius S.mT S.k j (y.cast (cellNum_eq_nn hj)) = (scaleSite S.L y).cast e := by
+  funext σ
+  rw [Site.cast_eq_natCast_val e]
+  simp only [up, Site.val_cast_apply, scaleSite, ZMod.val_natCast,
+    ← S.L_eq_two_mul_blockRadius_add_one]
+  rw [e, ZMod.natCast_mod]
+
 end Scales
 
 /-- **The averages of the fine lattice are upstream's `Mpow`** with the domain and the logarithm
@@ -466,6 +482,15 @@ theorem toConfig_fieldAverage_cast (S : Scales) {j : ℕ} (hj : j ≤ S.k) (V : 
         (V.cast S.size_eq_nn).toConfig j := by
   rw [fieldAverage, toConfig_averagePow_cast hr S.L_eq_two_mul_blockRadius_add_one
     (Scales.cellNum_eq_nn hj) hj, GField.cast_cast]
+
+include hr in
+/-- The averages `M^l(V)`, `l ≤ k`, of a gauge field, read on upstream's lattices, are gauge
+fields. -/
+theorem Scales.isGaugeField_Mpow (S : Scales) (V : GField G S.size) {l : ℕ} (hl : l ≤ S.k) :
+    (Mpow S.blockRadius S.mT S.k (Average.InBall r) Average.logU (V.cast S.size_eq_nn).toConfig
+      l).IsGaugeField := by
+  rw [← toConfig_fieldAverage_cast hr S hl]
+  exact (GField.isGField_toConfig _).gauge
 
 /-- **On `𝒪`, the averages of the fine lattice are upstream's holomorphic `Mpow`**
 (`RetainedGauge.averaged`): for `j ≤ k` and a field in the domain `𝒪` of `M^j`. -/

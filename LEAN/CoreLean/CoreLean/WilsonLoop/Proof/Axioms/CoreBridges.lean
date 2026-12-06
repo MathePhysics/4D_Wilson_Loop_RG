@@ -385,6 +385,18 @@ info: 'CoreLean.MultiscaleAverages.Mpow_LogM_succ_apply' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.MultiscaleAverages.Mpow_LogM_succ_apply
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.isGaugeField_Mpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.isGaugeField_Mpow
+
 /-! ### `Core.RegularDataBridge` -/
 
 /--

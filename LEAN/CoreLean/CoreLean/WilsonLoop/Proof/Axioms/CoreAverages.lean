@@ -124,6 +124,12 @@ info: 'CoreLean.WilsonLoop.blockIdx_of_mem_regB' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.blockIdx_of_mem_regB
 
+/--
+info: 'CoreLean.BlockHolonomies.mem_regB_cast_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.mem_regB_cast_iff
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--

@@ -227,17 +227,10 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
   have hα₀ : 0 ≤ B₃ * ε₁ := mul_nonneg hB₃ hset.nonneg
   have hα₀c : B₃ * ε₁ ≤ regAvgSmallConst G r S.L := by
     linarith [min_le_left (2 * regAvgSmallConst G r S.L) β]
-  have hRM : 2 * S.L ≤ R * S.L ^ e := by
-    have := hLMc.trans hset.blockSize_le
-    nlinarith [hset.twentySeven_le_R]
-  -- the background is regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
-  have hU := axialMinimiser_mem_regularFields (𝔱 := 𝔱) G.isClosed_mats hconn hRM
-    D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
-    hset.isRegularData
-  -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`
-  have hP := D.plaqBoundHS_fieldAverage_blockPair hr hRM hn hα₀ hα₀c
-    (fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG hα₀ hU V.background (by omega)
-      (Finset.subset_inter (Finset.subset_univ _) hx)) hc
+  -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`, the background
+  -- being regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
+  have hP := D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) hn hα₀ hα₀c
+    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 (by omega) hx) hc
   -- the gauge at the bond `c`
   rw [stepBackgroundData, config_stepData_stepBackground]
   exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
@@ -281,7 +274,7 @@ theorem exists_isNearTrivialWith_stepBackground
                 (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
   obtain ⟨α, hα, h⟩ := exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L
   refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB c hc ↦ ?_⟩
-  have hε₁ : ε₁ ≤ a₁v := by nlinarith [hset.four_mul_le, hset.nonneg]
+  have hε₁ := hset.le_a₁v_of_one_le hB₃
   exact h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith) c hc
 
 end DomainSeq

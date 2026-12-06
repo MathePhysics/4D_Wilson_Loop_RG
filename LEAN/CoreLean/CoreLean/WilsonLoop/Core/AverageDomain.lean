@@ -106,6 +106,14 @@ theorem plaqDev_cast {n' : ℕ} [NeZero n] (h : n = n') (V : GField G n)
   subst h
   simp only [GField.cast_rfl, ZMod.natCast_zmod_val]
 
+/-- A site lies in the block of a transported centre if and only if its transport lies in the
+block of the centre. -/
+theorem _root_.CoreLean.BlockHolonomies.mem_regB_cast_iff {n n' : ℕ} [NeZero n] [NeZero n']
+    (e : n = n') {y : Site n} {h : ℕ} {z : Site n'} :
+    z ∈ RegB (y.cast e) h ↔ z.cast e.symm ∈ RegB y h := by
+  subst e
+  rfl
+
 /-- The sites of the blocks `B(c₋) ∪ B(c₊)` in the form of `CoreLean.BlockHolonomies.RegB` lie in
 the two blocks of the bond. -/
 theorem blockPair_of_mem_regB {L p : ℕ} (hL : Odd L) [NeZero p] [NeZero (L * p)]

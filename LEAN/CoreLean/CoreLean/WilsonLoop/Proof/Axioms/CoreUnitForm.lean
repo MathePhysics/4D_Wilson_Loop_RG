@@ -182,12 +182,6 @@ info: 'CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS' depends on axioms: [pr
 #print axioms CoreLean.RelativeAverage.loopsGood_of_plaqBoundHS
 
 /--
-info: 'CoreLean.WilsonLoop.mem_of_bm_or_bp' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.mem_of_bm_or_bp
-
-/--
 info: 'CoreLean.WilsonLoop.meanTransportsConeBond_of_goodAt' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -210,6 +204,12 @@ info: 'CoreLean.WilsonLoop.meanTransportsConeSite_of_plaqBoundHS' depends on axi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.meanTransportsConeSite_of_plaqBoundHS
+
+/--
+info: 'CoreLean.MultiscaleAverages.cPlus_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.cPlus_up
 
 /-! ### `Core.PairConcreteBridge` -/
 
@@ -242,46 +242,16 @@ info: 'CoreLean.PairConcrete.constraintOp_eq_comp_constraintMul' depends on axio
 /-! ### `Core.PairMeanTransports` -/
 
 /--
-info: 'CoreLean.BlockHolonomies.mem_regB_cast_iff' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.BlockHolonomies.mem_regB_cast_iff
-
-/--
 info: 'CoreLean.WilsonLoop.Scales.cast_mem_centresIn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.cast_mem_centresIn_iff
 
 /--
-info: 'CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.regB_up_subset_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.regB_up_subset_centresIn
-
-/--
 info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_centresIn
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.blockRadius_mul_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.blockRadius_mul_le_one
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.isGaugeField_Mpow' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.isGaugeField_Mpow
 
 /--
 info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_Mpow_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -310,6 +280,30 @@ info: 'CoreLean.WilsonLoop.DomainSeq.hasMeanTransports_pairData' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.hasMeanTransports_pairData
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.isBlockClosed_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.isBlockClosed_centresIn
+
+/--
+info: 'CoreLean.WilsonLoop.meanTransportConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanTransportConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le
+
+/--
+info: 'CoreLean.WilsonLoop.mul_le_one_of_le_meanTransportConst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mul_le_one_of_le_meanTransportConst
 
 /-! ### `Core.SFCovBridge` -/
 
@@ -468,18 +462,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasMeanTransports' depen
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_hasMeanTransports
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le
 
 /-! ### `Core.StepUnitData` -/
 
@@ -751,3 +739,25 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
