@@ -16,6 +16,8 @@ real: they take values in `𝔤`.
 
 ## Main statements
 
+* `IsNearTrivialWith.valuedIn_lie`: in a real setting (`V` with values in `G`) the form `A` has
+  values in `𝔤` (the remark after `def:coordinate-setting`).
 * `IsNearTrivialWith.apply_mem_carrier`, `IsNearTrivialWith.moveC_apply_mem_carrier`,
   `IsNearTrivialWith.blockAverage_moveC_mul_inv_mem`: `V`, `e^{iB} V` and the matrix under the
   logarithm of `eq:unit-average` lie in `G`.
@@ -91,6 +93,37 @@ theorem IsNearTrivialWith.apply_mem_carrier (h : IsNearTrivialWith L G V c ρ u 
   simp only [Config.gauge, moveC, Pi.one_apply, mul_one, inv_inv]
   exact G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.inv_mem (h.mem w hw))
     (expU_I_smul_mem (hA σ w hw hw'))) (h.mem _ hw')
+
+/-- **In a real setting the form has values in `𝔤`** (Core, the remark after
+`def:coordinate-setting`): under the hypothesis of `lem:unit-average-bond` with `2ρ ≤ r_G`, if `V`
+has values in `G` on the bonds of `B^1(c)`, then so has `A`: each `e^{iA(b)} = V^u(b)` lies in `G`
+within `r_G` of `1`, so that its logarithm is `iA'` with `A' ∈ 𝔤` (`lem:logarithm`(ii)), while it
+is `iA(b)` since `‖A(b)‖ < log 2` (`lem:logarithm`(i)).  The converse is
+`IsNearTrivialWith.apply_mem_carrier`. -/
+theorem IsNearTrivialWith.valuedIn_lie (h : IsNearTrivialWith L G V c ρ u A)
+    (hr : G.IsLogRadius r) (hρ : 2 * ρ ≤ r)
+    (hV : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → V σ w ∈ G.carrier) :
+    Form1.ValuedIn (blockPair L c.1 c.2) G.lie A := by
+  intro σ w hw hw'
+  have hA : ‖A σ w‖ ≤ ρ :=
+    (Form1.norm_apply_le_supNormOn A (b := (σ, w)) ⟨hw, hw'⟩).trans h.blockNorm_le
+  have hIA : ‖Complex.I • A σ w‖ = ‖A σ w‖ := by rw [norm_smul, Complex.norm_I, one_mul]
+  have hA1 : ‖A σ w‖ ≤ 1 / 2 := by linarith [hr.lt_one]
+  have hW : V.gauge u σ w ∈ G.carrier :=
+    G.carrier.mul_mem (G.carrier.mul_mem (h.mem w hw) (hV σ w hw hw'))
+      (G.carrier.inv_mem (h.mem _ hw'))
+  have he : ((V.gauge u σ w : GLN) : Mat) = NormedSpace.exp (Complex.I • A σ w) := by
+    rw [h.gauge_eq σ w hw hw', expU_val]
+  have hsmall : ‖((V.gauge u σ w : GLN) : Mat) - 1‖ ≤ r := by
+    rw [he]
+    refine (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans ?_
+    rw [hIA]
+    have h2 := Real.abs_exp_sub_one_le (x := ‖A σ w‖) (by rw [abs_norm]; linarith)
+    rw [abs_norm] at h2
+    linarith [le_abs_self (Real.exp ‖A σ w‖ - 1)]
+  obtain ⟨A', hA', -, -, hlog, -⟩ := hr.chart _ hW hsmall
+  rw [he, LogM_exp (by rw [hIA]; linarith [Real.log_two_gt_d9])] at hlog
+  rwa [smul_right_injective Mat Complex.I_ne_zero hlog]
 
 /-- Under the hypothesis of `lem:unit-average-bond` with `A` and `B` with values in `𝔤` on the
 bonds of `B^1(c)`, the configuration `e^{iB} V` has values in `G` there. -/

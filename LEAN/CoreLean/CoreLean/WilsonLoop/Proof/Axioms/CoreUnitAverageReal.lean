@@ -104,6 +104,12 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lie' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.unitQc_mapsTo_lie
 
+/--
+info: 'CoreLean.WilsonLoop.IsNearTrivialWith.valuedIn_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsNearTrivialWith.valuedIn_lie
+
 /-! ### `Core.UnitAverageLieC` -/
 
 /--
