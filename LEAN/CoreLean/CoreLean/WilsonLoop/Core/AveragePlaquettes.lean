@@ -376,6 +376,16 @@ theorem sqrt_mul_regAvgSmallConst_le (hL : 0 < L) :
     Real.sqrt N * (8 * (L : ℝ) ^ 2 * regAvgSmallConst G r L) ≤ r :=
   sqrt_mul_eight_mul_le_of_le_avgDomainConst hL (regAvgSmallConst_le_avgDomainConst G)
 
+variable {G} in
+/-- `a ≤ c₂` puts the loops at plaquettes of at most `2a` in the ball of radius `r_G`:
+`√N · 4L² (2a) ≤ r_G`, the condition of `lem:average-domain`(i) at the plaquettes of the averages
+of `prop:regular-averages`(ii). -/
+theorem sqrt_mul_two_mul_le_of_le_regAvgSmallConst (hL : 0 < L) {a : ℝ}
+    (ha : a ≤ regAvgSmallConst G r L) : Real.sqrt N * (4 * (L : ℝ) ^ 2 * (2 * a)) ≤ r :=
+  calc Real.sqrt N * (4 * (L : ℝ) ^ 2 * (2 * a)) = Real.sqrt N * (8 * (L : ℝ) ^ 2 * a) := by ring
+    _ ≤ Real.sqrt N * (8 * (L : ℝ) ^ 2 * regAvgSmallConst G r L) := by gcongr
+    _ ≤ r := sqrt_mul_regAvgSmallConst_le G hL
+
 /-- `c₂ ≤ c_*/2`. -/
 theorem two_mul_regAvgSmallConst_le : 2 * regAvgSmallConst G r L ≤ regAvgConst G := by
   have h : regAvgSmallConst G r L ≤ regAvgConst G / 2 := by

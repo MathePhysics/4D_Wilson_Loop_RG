@@ -143,7 +143,7 @@ means, the general form** (Core, `def:unit-form`: "a pair at which the operators
 the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`, `𝖢^{(2)}`, `Q'`,
 `Q'^*` of the pair read are the means of `lem:group-mean` (`PairConcrete.Data.HasMeanTransports`).
 
-The old sequence is the sequence of `D.truncate n` (`oldSeqDom_eq_toSeqDom_truncate`), whose
+The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`), whose
 domains lie in those of `D`; the background has the plaquettes of `𝔘(B_3 ε₁)`
 (`IsStepSetting.plaqDev_stepBackgroundField_le`), and the transports read by the operators of a
 pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The number is
@@ -163,16 +163,11 @@ theorem stepBackgroundData_pair_hasMeanTransports_of_le
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
     fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  -- the old sequence is the sequence of `D.truncate n`
-  have key : ∀ S' : Lattices.SeqDom, (D.truncate n).toSeqDom = S' →
-      ∀ (e' : S.size = SequenceAverages.N0 S') (J : Form1 N (SequenceAverages.N0 S')),
-      (pairData S' r ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast e') J 1).HasMeanTransports := by
-    rintro _ rfl e' J
-    exact (D.truncate n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
+  exact D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.HasMeanTransports) fun J ↦
+    (D.truncate n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (by linarith)
       (fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 hi
         (hx.trans (truncate_Ω_subset n i))) J 1
-  exact key _ (D.oldSeqDom_eq_toSeqDom_truncate n).symm _ _
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1` [...] of the old

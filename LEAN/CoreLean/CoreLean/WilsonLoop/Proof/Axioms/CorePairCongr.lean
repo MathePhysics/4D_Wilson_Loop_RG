@@ -1,6 +1,9 @@
+import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
+import CoreLean.WilsonLoop.Core.PairConeAverages
+import CoreLean.WilsonLoop.Core.StepUnitData
 
 /-!
 # Axiom guards: CorePairCongr
@@ -14,6 +17,16 @@ and upstream's Dirichlet operators on the torus at such pairs (`Core/PairDirichl
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
 -/
+
+/-! ### `Core.AveragePlaquettes` -/
+
+/--
+info: 'CoreLean.WilsonLoop.sqrt_mul_two_mul_le_of_le_regAvgSmallConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sqrt_mul_two_mul_le_of_le_regAvgSmallConst
 
 /-! ### `Core.ConeAveragesCongr` -/
 
@@ -340,3 +353,63 @@ info: 'CoreLean.WilsonLoop.AgreeOnLayerCones.symm' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.AgreeOnLayerCones.symm
+
+/-! ### `Core.PairConeAverages` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.agreeCone_centresIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.agreeCone_centresIn
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.agreeCone_centresIn_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.agreeCone_centresIn_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.cast_mem_bondsIn_centresIn_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.cast_mem_bondsIn_centresIn_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.agreeOnLayerCones_pairData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.agreeOnLayerCones_pairData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_and_agrees' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_and_agrees
+
+/-! ### `Core.StepUnitData` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate

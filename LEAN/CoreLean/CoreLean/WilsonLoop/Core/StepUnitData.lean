@@ -38,6 +38,8 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   sets are `𝖻^*(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`: the average `V^{(n)}` of the
   data at the background is `evaluationConfig`, `M^n(U_{n+1})`.
+* `CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate`: a property of the pairs of the
+  sequence of `D.truncate n` holds for the pair of the data of the step.
 
 ## Implementation notes
 
@@ -153,6 +155,23 @@ def stepData (U : Config N S.size) (J : Form1 N S.size) :
   nn_eq := D.nn_oldSeqDom hn
   sets := D.stepCoordinateSets n hn
   gaugeSites := D.layer (n + 1) hn
+
+omit [NeZero N] in
+/-- **The pair of a step is a pair of the truncated sequence**: the old sequence is the sequence
+of `D.truncate n` (`oldSeqDom_eq_toSeqDom_truncate`), so a property of the pairs `pairData` of the
+sequence of `D.truncate n` with `𝖺 = 1`, at the configuration `U` read on its fine lattice and at
+every current, holds for the pair of the data of the step at `(U, J)`.  The property is a family
+`P` over the sequences, so that it can be transported along the equality of the sequences. -/
+theorem stepData_pair_of_truncate {U : Config N S.size} {J : Form1 N S.size}
+    (P : ∀ S' : SeqDom, PairConcrete.Data S' N → Prop)
+    (hP : ∀ J' : Form1 N (SequenceAverages.N0 (D.truncate n).toSeqDom),
+      P _ (pairData (D.truncate n).toSeqDom r (U.cast (D.truncate n).size_eq_N0) J' 1)) :
+    P _ (D.stepData r n hn U J).pair := by
+  have key : ∀ S' : SeqDom, (D.truncate n).toSeqDom = S' → ∀ (e' : S.size = SequenceAverages.N0 S')
+      (J' : Form1 N (SequenceAverages.N0 S')), P S' (pairData S' r (U.cast e') J' 1) := by
+    rintro _ rfl e' J'
+    exact hP J'
+  exact key _ (D.oldSeqDom_eq_toSeqDom_truncate n).symm _ _
 
 end DomainSeq
 
