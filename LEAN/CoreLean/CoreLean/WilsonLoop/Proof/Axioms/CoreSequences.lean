@@ -218,6 +218,14 @@ info: 'CoreLean.WilsonLoop.Scales.three_le_cellNum_succ' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.three_le_cellNum_succ
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred_of_mem_bondsMeeting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred_of_mem_bondsMeeting
+
 /-! ### `Core.MinimalSequenceDepth` -/
 
 /--

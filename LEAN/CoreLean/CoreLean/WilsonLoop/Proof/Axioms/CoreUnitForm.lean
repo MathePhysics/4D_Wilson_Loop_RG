@@ -22,8 +22,8 @@ sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its 
 `V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
 (`Core/UnitCovariance.lean`); `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
 guards record `sorryAx` (directly or through (i), for the positive definiteness)
-(`Core/UnitLattice.lean`); and `prop:unit-linearising`(iv) at the background of a step, stated with
-a `sorry`, whose guard records `sorryAx` (`Core/StepCoordinateSetting.lean`).  The guards are
+(`Core/UnitLattice.lean`); and `prop:unit-linearising`(iv), the gauge at a bond and the case of a
+step (`Core/StepCoordinateSetting.lean`).  The guards are
 grouped by the module which declares the result; each fails the build if the list of axioms of the
 declaration changes.
 -/
@@ -145,13 +145,32 @@ info: 'CoreLean.WilsonLoop.DomainSeq.truncate_torus' depends on axioms: [propext
 /-! ### `Core.StepCoordinateSetting` -/
 
 /--
+info: 'CoreLean.WilsonLoop.exists_isNearTrivialWith_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_isNearTrivialWith_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground_of_le
+
+/--
 info: 'CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.localGaugeField_twoBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.localGaugeField_twoBlocks
 
 /-! ### `Core.StepUnitData` -/
 

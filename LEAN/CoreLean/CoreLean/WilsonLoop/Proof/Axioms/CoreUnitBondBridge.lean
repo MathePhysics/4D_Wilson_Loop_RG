@@ -238,3 +238,9 @@ info: 'CoreLean.WilsonLoop.natCast_smul_unitQc_eq_smul_qc' depends on axioms: [p
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.natCast_smul_unitQc_eq_smul_qc
+
+/--
+info: 'CoreLean.WilsonLoop.twoBlocks_scaleSite_eq_blockPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.twoBlocks_scaleSite_eq_blockPair

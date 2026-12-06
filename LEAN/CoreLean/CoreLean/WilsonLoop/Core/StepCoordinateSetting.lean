@@ -1,65 +1,91 @@
+import CoreLean.RetainedUnitLinearisingStep
+import CoreLean.WilsonLoop.Core.AxialMinimiser
+import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitLattice
 
 /-!
-# The coordinates of a step: `prop:unit-linearising`(iv), the case of a step
+# The coordinates of a step: `prop:unit-linearising`(iv)
 
 In the setting of a step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`,
 `def:step-setting`), the sets `𝖻(𝒪)`, `𝖼(𝒪)`, the data on the bonds of the layer `Γ_n` and the
 average `V^{(n)}` of the background form a real setting of the coordinates
 (`def:coordinate-setting`): at every bond `c` of `𝖼(𝒪)` the hypothesis of
-`lem:unit-average-bond` holds, with a form `A` with values in `𝔤` (`prop:unit-linearising`(iv),
-the case of a step).  This file states that hypothesis at the background
-(`DomainSeq.exists_isNearTrivialWith_stepBackground`).
+`lem:unit-average-bond` holds, with a form `A` with values in `𝔤` (`prop:unit-linearising`(iv)).
+This file proves the two parts of the Core's proof of (iv): the gauge at a bond of a gauge field
+with small plaquettes in the two blocks of the bond, and the case of a step.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground`, sorried:
-  `prop:unit-linearising`(iv) at the background of a step.
+* `CoreLean.WilsonLoop.exists_isNearTrivialWith_of_plaqBoundHS`: `prop:unit-linearising`(iv),
+  a gauge: a configuration with values in `G` on the bonds of the two blocks of a bond `c`, whose
+  plaquettes with corners there are small, satisfies the hypothesis of `lem:unit-average-bond` at
+  `c`, with `A ∈ 𝔤` and `u_c(z_c) = V(γ_c)`.
+* `CoreLean.WilsonLoop.localGaugeField_twoBlocks`: values in `G` on the bonds of the two blocks
+  are upstream's `LocalGaugeField` on its box `twoBlocks`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground_of_le`: the case of a
+  step under the condition `2 B_3 ε₁ ≤ α` on the constant `ε₁ ≤ a^v_1` of the regularity of the
+  data, with `u_c(z_c) = V^{(n)}(γ_c)`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground`: the case of a step in
+  the Core's form, under `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, with `u_c(z_c) = V^{(n)}(γ_c)`.
 
 ## Implementation notes
 
-* **Core §11.**  The proposition belongs to the section `sec:small-field` of the Core, which the
-  upstream collaborators formalise; it is stated here and left to them.
 * **The hypotheses are the Core's.**  The Core's `G` is compact and connected (the opening of the
   Core, before `def:group`); `IsConnected` is a hypothesis, the closedness of `G` following from
   its compactness (`GaugeGroup.isClosed_mats`).  The Core's `M_c` satisfies `M_c ≥ L R_2 M_1 ≥ L`
   (`def:minimal-sequence`, `eq:layer-condition`), which `IsStepSetting` does not record (it has
-  `M ≥ M_c` for a free `M_c`): `L ≤ M_c` is a hypothesis.  The numbers of `thm:minimiser`, which
-  `def:step-setting` uses, have `B_3 ≥ 1`: a hypothesis.  The Core reduces `a^v_1` so that
-  `2 B_3 a^v_1 ≤ α_ul`, with the number `α_ul` of `prop:unit-linearising`, which depends on `L`
-  and `G` only: the hypothesis `2 B_3 a^v_1 ≤ α`.  The data is regular with a constant
-  `ε₁ ≤ a^v_1`, which follows from `4 B_3 ε₁ ≤ a^v_1` (`IsStepSetting.four_mul_le`) and
-  `B_3 ≥ 1`.  These are the hypotheses of upstream's counterpart (below), for a direct bridge.
+  `M ≥ M_c` for a free `M_c`): `L ≤ M_c` is a hypothesis; with `R ≥ 27` it gives `RM ≥ 2L`.  The
+  numbers of `thm:minimiser`, which `def:step-setting` uses, have `B_3 ≥ 1`: a hypothesis.  The
+  Core reduces `a^v_1` so that `2 B_3 a^v_1 ≤ α_ul`: the hypothesis `2 B_3 a^v_1 ≤ α`.  The data
+  is regular with a constant `ε₁ ≤ a^v_1`, which follows from `4 B_3 ε₁ ≤ a^v_1`
+  (`IsStepSetting.four_mul_le`) and `B_3 ≥ 1`.
+* **The general form.**  The proof uses the numbers only through `U_{n+1} ∈ 𝔘(B_3 ε₁)`
+  (`thm:minimiser`(i), for `ε₁ ≤ a^v_1`) and `2 B_3 ε₁ ≤ α`; the form `_of_le` has these
+  hypotheses (and `0 ≤ B_3`) in place of `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`.
+* **The number `α`.**  The Core takes `α_ul = min {c₂ L⁻², r_0²/(224 √N L⁴)}`, and uses
+  `3 √N L α_ul ≤ r_G` to apply `lem:axial-box`; here `α = min {2 c₂, β}` with the number
+  `β = min {r_A/(3 √N L), r_0²/(224 √N L⁴)}` of the gauge.  The radius `r_A` is that of upstream's
+  `lem:axial-box` (`CoreLean.AxialBox.axial_box`, through
+  `CoreLean.RetainedUnit.unit_axial_gauge`): a radius of `lem:logarithm`(ii) chosen by upstream's
+  `CoreLean.Logarithm.logarithm`, not the radius `r` of `G.IsLogRadius r`, and nothing proves
+  `r_A ≥ r_G`.  So `β` is not the Core's number, but it depends on `L` and `G` (and `r`) only,
+  which is what the statements need.
 * **The transport rule.**  The Core uses the mean transports `𝔱 = m` in its section on the step.
-  The rule `m` is not yet a `TransportRule` here (see `Core/AxialGauge.lean`), so the statement is
-  made for every rule `𝔱`.  The proof depends on the rule only through `U_{n+1} ∈ 𝔘(B_3 ε₁)`
-  (`thm:minimiser`(i)), which holds for the minimiser in the axial gauge of every rule
-  (`axialMinimiser_mem_regularFields`); upstream's `step_bond_data`, from which its counterpart is
-  assembled, likewise takes any regular configuration.  When `m` is supplied, the statement can
-  be restricted to it if the bridge requires.
-* **The general form.**  The proof uses the numbers only through `U_{n+1} ∈ 𝔘(B_3 ε₁)` and
-  `2 B_3 ε₁ ≤ α_ul`.  The statement with the condition `2 B_3 ε₁ ≤ α` and `ε₁ ≤ a^v_1` in place of
-  `2 B_3 a^v_1 ≤ α` and `1 ≤ B_3` is expected to hold, and is a candidate for after the bridge.
+  The proof depends on the rule only through `U_{n+1} ∈ 𝔘(B_3 ε₁)`, which holds for the minimiser
+  in the axial gauge of every rule (`axialMinimiser_mem_regularFields`); the statements are for
+  every rule.
+* **The route.**  The gauge is upstream's: `CoreLean.RetainedUnit.unit_axial_gauge` and
+  `CoreLean.RetainedUnit.unit_bondHyp_of_plaquettes` (`RetainedUnitLinearisingGauge.lean`) give
+  upstream's `BondHyp` on any lattice, here the unit lattice `Site (L * m)` of `Site m` at the fine
+  site `scaleSite L y`, for the configuration `RetainedUnit.gExt G V` (`V` where it lies in `G`,
+  `1` elsewhere), which `RetainedUnit.bondHyp_of_gExt` transfers to `V`
+  (`RetainedUnitLinearisingStep.lean`); `BondHyp.isNearTrivialWith`
+  (`Core/UnitAverageBondBridge.lean`) turns it into ours at `r_M = r_G/(16 L)`.  The bound on
+  the plaquettes of `V^{(n)}` near `c` is ours:
+  `DomainSeq.plaqBoundHS_fieldAverage_blockPair` (`prop:regular-averages`(ii) with
+  `lem:layer-bonds`(i), `Core/AveragePlaquettes.lean`).  The proof does not go through upstream's
+  step (`CoreLean.RetainedUnit.step_bond_data`, `retained_unit_linearising_step`): those are about
+  upstream's average `RetainedGauge.averaged`, the holomorphic `Mpow` without the second branch of
+  `eq:average`, which is our `V^{(n)} = M^n(U_{n+1})` only on the domain of the averages
+  (`toConfig_averagePow_eq_Mpow_LogM`, `Core/MultiscaleBridge.lean`).  Identifying the two at the
+  bonds of `B¹(c)` would need the same bound on the plaquettes as the direct route.
 * **What is stated.**  The existence of the gauge transformation `u_c` and of the form `A` with
   values in `𝔤` at every `c ∈ 𝖼(𝒪)`, which is what the objects of `def:unit-average` need
-  (`IsRealUnitAverage.of_isNearTrivialWith`).  The value `u_c(z_c) = V^{(n)}(γ_c)` and the
-  agreement of `V^{(n)}` with the data on the layer `Γ_n` are not stated: the path `γ_c` is not
-  formalised, and the second is `config_stepData_stepBackground` with the data of the step.
-* **The upstream counterpart.**  Upstream states and proves the proposition in its own terms as
-  `CoreLean.RetainedUnit.retained_unit_linearising_step`
-  (`CoreLean/RetainedUnitLinearisingStep.lean`): a `CoordSetting` on `cO S n`, `bO S n` with
-  `Vref = D.Vn n`, the layer data as the fixed field and `u_c(z_c) = V^{(n)}(γ_c)`, under the
-  Core's condition `2 B_3 a^v_1 ≤ α_ul` and `1 ≤ B_3`, `L ≤ M_c`, with `α_ul` depending also on
-  the radius `r_M`, for the mean transports and a full `StepData`.  Its `CoordSetting` has `A` in
-  `𝔤^c`; the values in `𝔤` come from `AxialGaugeAt`.  The bridge to the statement here goes
-  through `CoreLean.RetainedUnit.step_bond_data`, for any regular configuration, with
-  `r_M := r/(16 L)`; it is owed, and this file does not import upstream's modules.
+  (`IsRealUnitAverage.of_isNearTrivialWith`), and `u_c(z_c) = V^{(n)}(γ_c)` with upstream's
+  straight path `γ_c = LatticePaths.segZ μ c₋ (L / 2)`.  The agreement of `V^{(n)}` with the data
+  on the layer `Γ_n` is `config_stepData_stepBackground` with the data of the step.
+* **The upstream counterpart.**  Upstream states and proves the case of a step in its own terms
+  as `CoreLean.RetainedUnit.retained_unit_linearising_step` (`RetainedUnitLinearisingStep.lean`):
+  a `CoordSetting` on `cO S n`, `bO S n` with `Vref = D.Vn n` (upstream's holomorphic averages),
+  for the mean transports and a full `StepData`, with `A` in `𝔤^c`.
 
 ## References
 
-* Core, `prop:unit-linearising`(iv) and its proof (the case of a step); alternatively
+* Core, `prop:unit-linearising`(iv) and its proof (a gauge; the step); alternatively
   `lem:jacobian-factor`(i), (iv); `def:coordinate-setting`, `lem:unit-average-bond`,
-  `def:step-setting`, `thm:minimiser`(i), `prop:regular-averages`(ii).
+  `lem:axial-box`, `def:step-setting`, `thm:minimiser`(i), `prop:regular-averages`(ii),
+  `lem:layer-bonds`(i).
 -/
 
 noncomputable section
@@ -72,9 +98,151 @@ namespace WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
 
+/-! ### A gauge at a bond -/
+
+section Gauge
+
+variable {G : GaugeGroup N} {r : ℝ}
+
+/-- A configuration with values in `G` on the bonds of the two blocks of a bond `c = (μ, y)` is
+upstream's `LocalGaugeField` on its `twoBlocks`, the box `B¹(c)` in offsets from `c₋`. -/
+theorem localGaugeField_twoBlocks {L m : ℕ} [NeZero (L * m)] (hm : 4 * (L / 2) + 4 ≤ L * m)
+    {V : Config N (L * m)} {c : Fin 4 × Site m}
+    (hV : ∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → V σ w ∈ G.carrier) :
+    RetainedInteriorStraddling.LocalGaugeField G
+      (RetainedAxialSmallness.twoBlocks (scaleSite L c.2) (L / 2) c.1) V := by
+  rw [twoBlocks_scaleSite_eq_blockPair hm]
+  rintro ⟨w, σ, _ | _⟩ hw hw'
+  · change blockPair L c.1 c.2 (w - unit _ σ) at hw'
+    change (V σ (w - unit _ σ))⁻¹ ∈ G.carrier
+    exact inv_mem (hV σ _ hw' (by rwa [sub_add_cancel]))
+  · exact hV σ w hw hw'
+
+/-- **`prop:unit-linearising`(iv), a gauge** (Core, the first statement of (iv) and its proof,
+from `lem:axial-box` with `y₀ = c₋` and `m = 3L`): for an odd `L` there is a number `β > 0`,
+depending on `L` and `G` only, such that for every configuration `V` of a lattice `Site (L m)`
+with `2L + 2 ≤ L m`, every bond `c` of `Site m` such that `V` has values in `G` on the bonds of the
+two blocks `B¹(c)` of `c` and the plaquettes with corners in `B¹(c)` are at most `α ≤ β`, `V`
+satisfies the hypothesis of `lem:unit-average-bond` at `c` (`IsNearTrivialWith`, with the radius
+`r_0²/(32 L³)`), with a form `A` with values in `𝔤` on the bonds of `B¹(c)` and
+`u_c(z_c) = V(γ_c)`, `γ_c` the straight path from `c₋` to `z_c`.
+
+The chain of upstream's lemmas is that of the proof of `CoreLean.RetainedUnit.step_bond_data`
+(`RetainedUnitLinearisingStep.lean`, l. 362–367: `gExt_plaquettes`, `unit_axial_gauge`,
+`unit_bondHyp_of_plaquettes`, `bondHyp_of_gExt`, `gExt_hol_segZ`), here on the unit lattice of
+any block lattice and for any configuration.
+
+The Core's number is `α_ul = min {c₂ L⁻², r_0²/(224 √N L⁴)}`, with `3 √N L α_ul ≤ r_G`; here the
+radius of `lem:axial-box` is the radius `r_A` of upstream's lemma, which is not known to be at
+least `r_G` (see the module docstring).  The Core's `V` is a gauge field on the bonds of `B¹(c)`;
+here it is a configuration of the whole lattice with values in `G` there, its values elsewhere
+being irrelevant.  The lemma holds for every `r > 0` in the role of `r_G`; `G` need only be
+closed. -/
+theorem exists_isNearTrivialWith_of_plaqBoundHS [NeZero N] (hGc : IsClosed G.mats) (hr : 0 < r)
+    {L : ℕ} (hL : Odd L) :
+    ∃ β > (0 : ℝ), ∀ {m : ℕ} [NeZero (L * m)], 2 * L + 2 ≤ L * m →
+      ∀ (V : Config N (L * m)) (c : Fin 4 × Site m),
+        (∀ σ w, blockPair L c.1 c.2 w → blockPair L c.1 c.2 (w + unit _ σ) → V σ w ∈ G.carrier) →
+        ∀ {α : ℝ}, 0 ≤ α → α ≤ β → BlockHolonomies.PlaqBoundHS V {z | blockPair L c.1 c.2 z} α →
+        ∃ (u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N (L * m)),
+          IsNearTrivialWith L G V c (unitNearRadius r L) u A ∧
+            Form1.ValuedIn (blockPair L c.1 c.2) G.lie A ∧
+            u (unitCentralBond L c).2 =
+              V.hol (LatticePaths.segZ c.1 (scaleSite L c.2) ((L / 2 : ℕ) : ℤ)) := by
+  obtain ⟨rA, hrA, hax⟩ := RetainedUnit.unit_axial_gauge G hGc
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast hL.pos
+  refine ⟨min (rA / (3 * Real.sqrt N * L)) (unitRadius r L ^ 2 / (224 * Real.sqrt N * L ^ 4)),
+    lt_min (by positivity) (div_pos (pow_pos (unitRadius_pos hr hL.pos) 2) (by positivity)),
+    fun {m} _ hm V c hV α hα hαβ hP ↦ ?_⟩
+  have hαA : Real.sqrt N * (3 * RetainedUnit.Lr (L / 2)) * α ≤ rA := by
+    rw [Lr_div_two hL]
+    have := (le_div_iff₀ (by positivity)).1 (hαβ.trans (min_le_left _ _))
+    linarith
+  have hαr : 224 * Real.sqrt N * RetainedUnit.Lr (L / 2) ^ 4 * α ≤
+      RetainedUnit.r0 (L / 2) (avgHoloRadius r L) ^ 2 := by
+    rw [Lr_div_two hL, r0_avgHoloRadius hL]
+    have := (le_div_iff₀ (by positivity)).1 (hαβ.trans (min_le_right _ _))
+    linarith
+  have h4 : 4 * (L / 2) + 4 ≤ L * m := by
+    have := Nat.four_mul_div_two_add_two_of_odd hL
+    omega
+  -- the axial gauge of the configuration `gExt V`, which is `V` on the bonds of `B¹(c)` and has
+  -- values in `G` everywhere
+  have hloc := localGaugeField_twoBlocks h4 hV
+  obtain ⟨A, hA, hu, hu0, hzc⟩ := hax (RetainedUnit.gExt G V) (RetainedUnit.gExt_isG G V)
+    (scaleSite L c.2) c.1 α h4 hα (RetainedUnit.gExt_plaquettes hloc
+      (hP.mono (twoBlocks_scaleSite_eq_blockPair h4 c.1 c.2).subset le_rfl)) hαA
+  refine ⟨_, A, (RetainedUnit.bondHyp_of_gExt hloc (RetainedUnit.unit_bondHyp_of_plaquettes
+    (by omega) hα hαr hA hu hu0)).isNearTrivialWith hL, fun σ w hw hw' ↦ (hA σ w ⟨hw, hw'⟩).1, ?_⟩
+  rw [unitCentralBond_eq_bZero, hzc, RetainedUnit.gExt_hol_segZ hloc]
+
+end Gauge
+
+/-! ### The case of a step -/
+
 namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+
+/-- **The background of a step is a real setting of the coordinates, the general form** (Core,
+`prop:unit-linearising`(iv) and its proof, the case of a step): for a connected `G` there is a
+number `α > 0`, depending on `L` and `G` only, such that in the setting of a step with `L ≤ M_c`,
+`0 ≤ B_3`, data regular with a constant `ε₁ ≤ a^v_1` and `2 B_3 ε₁ ≤ α`, for every transport rule,
+at every bond `c` of `𝖼(𝒪)` the average `V^{(n)}` of the background satisfies the hypothesis of
+`lem:unit-average-bond` (`IsNearTrivialWith`, with the radius `r_0²/(32 L³)`) with a form `A` with
+values in `𝔤` on the bonds of the two blocks of `c` and `u_c(z_c) = V^{(n)}(γ_c)`.
+
+The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
+`axialMinimiser_mem_regularFields`); the plaquettes of `V^{(n)}` with corners in the two blocks of
+`c` are at most `2 B_3 ε₁` (`prop:regular-averages`(ii),
+`plaqBoundHS_fieldAverage_blockPair`), and the gauge at a bond
+(`exists_isNearTrivialWith_of_plaqBoundHS`) gives `u_c` and `A`.  The Core's form, with
+`1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, is `exists_isNearTrivialWith_stepBackground`. -/
+theorem exists_isNearTrivialWith_stepBackground_of_le
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+      (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
+      (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
+      D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
+      2 * B₃ * ε₁ ≤ α →
+      ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
+        ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+          (A : Form1 N (S.L * S.cellNum (n + 1))),
+          IsNearTrivialWith S.L G (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config c
+              (unitNearRadius r S.L) u A ∧
+            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
+            u (unitCentralBond S.L c).2 =
+              (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.hol
+                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
+  by_cases hL : Odd L
+  swap
+  · exact ⟨1, one_pos, fun S hS ↦ absurd (hS ▸ S.odd_L) hL⟩
+  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
+  have hc₂ := regAvgSmallConst_pos G hr.pos hL.pos
+  refine ⟨min (2 * regAvgSmallConst G r L) β, lt_min (by positivity) hβ,
+    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα c hc ↦ ?_⟩
+  subst hS
+  have hα₀ : 0 ≤ B₃ * ε₁ := mul_nonneg hB₃ hset.nonneg
+  have hα₀c : B₃ * ε₁ ≤ regAvgSmallConst G r S.L := by
+    linarith [min_le_left (2 * regAvgSmallConst G r S.L) β]
+  have hRM : 2 * S.L ≤ R * S.L ^ e := by
+    have := hLMc.trans hset.blockSize_le
+    nlinarith [hset.twentySeven_le_R]
+  -- the background is regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
+  have hU := axialMinimiser_mem_regularFields (𝔱 := 𝔱) G.isClosed_mats hconn hRM
+    D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
+    hset.isRegularData
+  -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`
+  have hP := D.plaqBoundHS_fieldAverage_blockPair hr hRM hn hα₀ hα₀c
+    (fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG hα₀ hU V.background (by omega)
+      (Finset.subset_inter (Finset.subset_univ _) hx)) hc
+  -- the gauge at the bond `c`
+  rw [stepBackgroundData, config_stepData_stepBackground]
+  exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
+    (by positivity)
+    ((by linarith : 2 * (B₃ * ε₁) ≤ _).trans (min_le_right _ _)) hP
 
 /-- **The background of a step is a real setting of the coordinates** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step; alternatively
@@ -82,26 +250,18 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 and `G` only, such that in the setting of a step with `L ≤ M_c`, `1 ≤ B_3` and
 `2 B_3 a^v_1 ≤ α`, for every transport rule, at every bond `c` of `𝖼(𝒪)` the average `V^{(n)}` of
 the background satisfies the hypothesis of `lem:unit-average-bond` (`IsNearTrivialWith`, with the
-radius `r_0²/(32 L³)`) with a form `A` with values in `𝔤` on the bonds of the two blocks of `c`.
+radius `r_0²/(32 L³)`) with a form `A` with values in `𝔤` on the bonds of the two blocks of `c`,
+and `u_c(z_c) = V^{(n)}(γ_c)`, `γ_c` the straight path from `c₋` to `z_c`
+(`LatticePaths.segZ`).
 
-Two conclusions of the Core are not stated: `u_c(z_c) = V^{(n)}(γ_c)` (the path `γ_c` is not
-formalised), and the agreement of `V^{(n)}` with the data on the bonds of the layer `Γ_n`, the
-fixed field on `𝖿'` (it is `config_stepData_stepBackground` with the data of the step).
-
-Core §11 (`sec:small-field`): to be proved by the upstream collaborators.  The proof: the data is
-regular with `ε₁ ≤ a^v_1`, so `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i)); the plaquettes of
-`V^{(n)}` near `c` are at most `2 B_3 ε₁ ≤ α` (`prop:regular-averages`(ii)), and the axial gauge
-in the box `B^1(c)` (`lem:axial-box`) gives `u_c` and `A`.
+This is the case `ε₁ ≤ a^v_1` of the general form `exists_isNearTrivialWith_stepBackground_of_le`;
+it follows from `4 B_3 ε₁ ≤ a^v_1` (`IsStepSetting.four_mul_le`) and `1 ≤ B_3`.  The agreement of
+`V^{(n)}` with the data on the bonds of the layer `Γ_n`, the fixed field on `𝖿'`, is
+`config_stepData_stepBackground` with the data of the step.
 
 Upstream counterpart: `CoreLean.RetainedUnit.retained_unit_linearising_step`
-(`RetainedUnitLinearisingStep.lean`), for the mean transports, under the same `1 ≤ B_3`,
-`L ≤ M_c` and `2 B_3 a^v_1 ≤ α_ul`.  It needs a full `StepData` (with `AxialOnBlock`), and its
-setting `CoordSetting` gives `A` only in `𝔤^c` (`A_lieC`); the clause `A ∈ 𝔤` lives in
-`AxialGaugeAt`.  So the bridge goes through `CoreLean.RetainedUnit.step_bond_data`, which takes
-any configuration `U` with `RegularField S hG U (B_3 ε₁)` (here the axial minimiser of any rule,
-`axialMinimiser_mem_regularFields`), with `r_M := r/(16 L)` (`avgHoloRadius`).  The rule is
-arbitrary here, and the form with the condition `2 B_3 ε₁ ≤ α` on `ε₁` is expected to hold too:
-see the module docstring. -/
+(`RetainedUnitLinearisingStep.lean`), for the mean transports and upstream's holomorphic averages,
+under the same `1 ≤ B_3`, `L ≤ M_c` and `2 B_3 a^v_1 ≤ α_ul` (see the module docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -114,9 +274,15 @@ theorem exists_isNearTrivialWith_stepBackground
           (A : Form1 N (S.L * S.cellNum (n + 1))),
           IsNearTrivialWith S.L G (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config c
               (unitNearRadius r S.L) u A ∧
-            ∀ σ w, blockPair S.L c.1 c.2 w → blockPair S.L c.1 c.2 (w + unit _ σ) →
-              A σ w ∈ G.lie := by
-  sorry
+            (∀ σ w, blockPair S.L c.1 c.2 w → blockPair S.L c.1 c.2 (w + unit _ σ) →
+              A σ w ∈ G.lie) ∧
+            u (unitCentralBond S.L c).2 =
+              (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.hol
+                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
+  obtain ⟨α, hα, h⟩ := exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L
+  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB c hc ↦ ?_⟩
+  have hε₁ : ε₁ ≤ a₁v := by nlinarith [hset.four_mul_le, hset.nonneg]
+  exact h S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁ (by nlinarith) c hc
 
 end DomainSeq
 

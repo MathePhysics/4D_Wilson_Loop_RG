@@ -63,10 +63,12 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   part of the second order and its reality are the statements of `lem:unit-average-bond`(iii),
   (iv) at each bond (`differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`,
   `unitD_apply_mem_lie`).
-* `prop:unit-linearising`(iv), the first part (a gauge field with small plaquettes forms a
-  setting), is not stated: it needs the number `c_2` of `prop:regular-averages` and the path
-  `γ_c` of `lem:unit-average-bond`, which are not formalised yet.  The case of a step is stated in
-  `Core/StepCoordinateSetting.lean` (`DomainSeq.exists_isNearTrivialWith_stepBackground`).
+* `prop:unit-linearising`(iv), the first part (a gauge field with small plaquettes has the
+  property of `def:coordinate-setting`(iii) at a bond, with `u_c(z_c) = V(γ_c)`), and the case of
+  a step are in `Core/StepCoordinateSetting.lean` (`exists_isNearTrivialWith_of_plaqBoundHS`,
+  `DomainSeq.exists_isNearTrivialWith_stepBackground`).  The second part (the configurations
+  `e^{iY} V` near such a field) is not stated here; upstream's is
+  `CoreLean.RetainedUnit.unit_perturbed_bondHyp`.
 
 ## References
 

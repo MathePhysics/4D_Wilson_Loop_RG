@@ -98,6 +98,26 @@ info: 'CoreLean.WilsonLoop.Scales.centre_cells_zero_cast' depends on axioms: [pr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.centre_cells_zero_cast
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le
+
+/--
+info: 'CoreLean.BlockHolonomies.PlaqBoundHS.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.BlockHolonomies.PlaqBoundHS.mono
+
+/--
+info: 'CoreLean.LatticePaths.PlaqIn.mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.PlaqIn.mono
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--
@@ -157,6 +177,14 @@ info: 'CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDoma
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.plaqBoundHS_fieldAverage_blockPair
 
 /-! ### `Core.BlockAverageLocality` -/
 

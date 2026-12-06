@@ -53,8 +53,10 @@ numbers `M_c`, `M₁`, `R₂` of the Core are constants fixed by the analysis
 
 ## Main results
 
-* `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`: if `2L ≤ RM`, the blocks of a bond of
-  the layer `Γ_i` lie in `Ω_{i-1}` (the proof of `prop:sf-vector`).
+* `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred_of_mem_bondsMeeting`,
+  `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_Ω_pred`: if `2L ≤ RM`, the blocks of a bond of
+  `T^{(i)}` with an end in `Ω_i`, in particular of a bond of the layer `Γ_i`, lie in `Ω_{i-1}`
+  (the proof of `prop:sf-vector`; the proof of `prop:unit-linearising`(iv), the step).
 * `CoreLean.WilsonLoop.DomainSeq.mem_Ω_of_touch`,
   `CoreLean.WilsonLoop.DomainSeq.bondCells_subset_sdiff`: if `2L ≤ RM`, the cells touching a
   cell of `Ω_{i+1}` lie in `Ω_i` (a case of `lem:layer-bonds`(i)), and the blocks of a bond of a
@@ -450,16 +452,16 @@ theorem mem_layerBonds_zero {b : Fin 4 × Site (S.cellNum 0)} :
         (S.cells 0 (Nat.zero_le _)).centre (b.2 + unit _ b.1) ∉ D.Ω 1 := by
   simp [mem_layerBonds, D.Ω_zero]
 
-/-- **The blocks of a bond of a layer lie in the next finer domain** (Core, `lem:layer-bonds`(ii),
-for a sequence of domains with `RM ≥ 2L`): the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond `c` of the
-layer `Γ_i` lie in `Ω_{i-1}` (with `Ω_{-1} = Ω₀ = 𝕋`).  An end of `c` lies in `Ω_i`, and the
-blocks are within the distance `3L^i/2` of it, less than the distance `R M a_{i-1}` of `Ω_i` from
-the complement of `Ω_{i-1}` (`eq:separation`; this is `lem:layer-bonds`(i)).  Upstream
-counterparts: `CoreLean.Lattices.SeqDom.layer_bonds_ii` and `layer_bonds_i` (`LayerBonds2.lean`,
-`LayerBonds.lean`, in the continuum model), and `CoreLean.SFBounds.Xc_scale` and
-`CoreLean.SFIMSBounds.box_scale_low` (on the lattice `Blocks.DomSeq`). -/
-theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i ≤ S.k)
-    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
+/-- **The blocks of a bond meeting `Ω_i` lie in the next finer domain** (Core,
+`lem:layer-bonds`(i), for a sequence of domains with `RM ≥ 2L`): the blocks `B^i(c₋) ∪ B^i(c₊)`
+of a bond `c` of `T^{(i)}` with an end in `Ω_i` lie in `Ω_{i-1}` (with `Ω_{-1} = Ω₀ = 𝕋`).  The
+blocks are within the distance `3L^i/2` of that end, less than the distance `R M a_{i-1}` of `Ω_i`
+from the complement of `Ω_{i-1}` (`eq:separation`).  The bonds of the layer `Γ_i`
+(`bondCells_subset_Ω_pred`) and the bonds of `𝖼(𝒪)` of a step are such bonds.  Upstream
+counterpart: `CoreLean.RetainedUnit.blocks_near_Ω` (`RetainedUnitLinearisingStep.lean`, (S2) of
+`prop:unit-linearising`(iv)), for upstream's sequences `SeqDom`, under the same `2L ≤ RM`. -/
+theorem bondCells_subset_Ω_pred_of_mem_bondsMeeting (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ}
+    (hi : i ≤ S.k) {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ S.bondsMeeting i hi (D.Ω i)) :
     S.bondCells hi b ⊆ D.Ω (i - 1) := by
   intro x hx
   obtain _ | m := i
@@ -470,7 +472,7 @@ theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi :
   by_contra hxΩ
   obtain ⟨y, hy, hyΩ⟩ : ∃ y : Site (S.cellNum (m + 1)), (y = b.2 ∨ y = b.2 + unit _ b.1) ∧
       (S.cells (m + 1) hi).centre y ∈ D.Ω (m + 1) := by
-    rcases (D.mem_layerBonds.1 hb).1 with h | h
+    rcases Scales.mem_bondsMeeting.1 hb with h | h
     · exact ⟨_, Or.inl rfl, h⟩
     · exact ⟨_, Or.inr rfl, h⟩
   have hsep := D.sep m hm (by omega) x (mem_compl.2 hxΩ) _ hyΩ
@@ -479,6 +481,19 @@ theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi :
     calc 2 * S.L ^ (m + 1) = 2 * S.L * S.L ^ m := by ring
       _ ≤ R * S.L ^ e * S.L ^ m := Nat.mul_le_mul_right _ hRM
   omega
+
+/-- **The blocks of a bond of a layer lie in the next finer domain** (Core, `lem:layer-bonds`(ii),
+for a sequence of domains with `RM ≥ 2L`): the blocks `B^i(c₋) ∪ B^i(c₊)` of a bond `c` of the
+layer `Γ_i` lie in `Ω_{i-1}` (with `Ω_{-1} = Ω₀ = 𝕋`): an end of `c` lies in `Ω_i`
+(`bondCells_subset_Ω_pred_of_mem_bondsMeeting`; this is `lem:layer-bonds`(i)).  Upstream
+counterparts: `CoreLean.Lattices.SeqDom.layer_bonds_ii` and `layer_bonds_i` (`LayerBonds2.lean`,
+`LayerBonds.lean`, in the continuum model), and `CoreLean.SFBounds.Xc_scale` and
+`CoreLean.SFIMSBounds.box_scale_low` (on the lattice `Blocks.DomSeq`). -/
+theorem bondCells_subset_Ω_pred (hRM : 2 * S.L ≤ R * S.L ^ e) {i : ℕ} (hi : i ≤ S.k)
+    {b : Fin 4 × Site (S.cellNum i)} (hb : b ∈ D.layerBonds i hi) :
+    S.bondCells hi b ⊆ D.Ω (i - 1) :=
+  D.bondCells_subset_Ω_pred_of_mem_bondsMeeting hRM hi
+    (Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1)
 
 open Blocks in
 /-- **A site next to a cell of `Ω_{i+1}` lies in `Ω_i`** (Core, a case of `lem:layer-bonds`(i),

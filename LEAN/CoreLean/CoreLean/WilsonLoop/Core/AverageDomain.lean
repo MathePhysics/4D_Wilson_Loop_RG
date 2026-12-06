@@ -28,9 +28,11 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 ## Main results
 
 * `CoreLean.WilsonLoop.avgLoopsIn_bond_of_plaqBound`: the loops of one bond lie in the ball.
-* `CoreLean.WilsonLoop.Scales.avgLoopsAt_of_plaqDev_le`: the same at a bond of `T^{(i+1)}` whose
-  ends are centres in a union `W` of cells, from the plaquettes of the field of `T^{(i)}` with
-  corners in `W`.
+* `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le`: the plaquettes with
+  corners in the two blocks of a bond of `T^{(i+1)}` whose ends are centres in a union `W` of
+  cells are bounded by the plaquettes of the field of `T^{(i)}` with corners in `W`.
+* `CoreLean.WilsonLoop.Scales.avgLoopsAt_of_plaqDev_le`: the loops of such a bond lie in the
+  ball, from the plaquettes of the field of `T^{(i)}` with corners in `W`.
 * `CoreLean.WilsonLoop.avgLoopsIn_of_plaqDev_le`: if every plaquette is at most `α`, the field
   lies in `⋂_c 𝒪_c` (the first condition of `CoreLean.WilsonLoop.avgDomain`).
 * `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`: if `W` is a union of cells of
@@ -56,6 +58,18 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open LatticePaths BlockPaths BlockHolonomies AverageHolo
+
+/-- A plaquette whose corners lie in `R` has its corners in every superset of `R`. -/
+theorem _root_.CoreLean.LatticePaths.PlaqIn.mono {m : ℕ} {R R' : Set (Site m)} {μ ν : Fin 4}
+    {x : Site m} (hx : PlaqIn R μ ν x) (h : R ⊆ R') : PlaqIn R' μ ν x :=
+  ⟨h hx.1, h hx.2.1, h hx.2.2.1, h hx.2.2.2⟩
+
+/-- Upstream's bound `PlaqBoundHS U R α` on the plaquettes with corners in `R` is antitone in `R`
+and monotone in `α`. -/
+theorem _root_.CoreLean.BlockHolonomies.PlaqBoundHS.mono [NeZero n] {U : Config N n}
+    {R R' : Set (Site n)} {α α' : ℝ} (hP : PlaqBoundHS U R' α) (hR : R ⊆ R') (hα : α ≤ α') :
+    PlaqBoundHS U R α' :=
+  fun μ ν x hx ↦ (hP μ ν x (hx.mono hR)).trans hα
 
 /-- **`lem:average-domain`(i), the loops**: for an odd `L`, if the plaquettes of a gauge field with
 corners in the two blocks of the bond `c` from `L y` in the direction `μ` are at most `α ≥ 0`, and
@@ -144,29 +158,25 @@ theorem sqrt_mul_le_of_le_avgDomainConst {r α : ℝ} (hr : 0 ≤ r) {L : ℕ}
       (le_div_iff₀ (by linarith)).1 hα
     nlinarith
 
-/-- **`lem:average-domain`(i) at a bond of `T^{(i+1)}`, from the plaquettes on a union of
-cells**: let `W` be a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and let both ends of a bond `c` of
-`T^{(i+1)}` be centres in `W`.  If the plaquettes of a gauge field `V` of `T^{(i)}` whose corners
-are centres in `W` are at most `α ≥ 0`, with `√N · 4L² α ≤ r`, then the loops of `c` lie in the
-ball of radius `r`: `V ∈ 𝒪_c`. -/
-theorem Scales.avgLoopsAt_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)} {j : ℕ}
-    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
-    {V : GField G (S.cellNum i)} {r α : ℝ} (hα : 0 ≤ α)
-    (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r) (μ : Fin 4)
-    (y : Site (S.cellNum (i + 1))) (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+/-- **The plaquettes of the two blocks of a bond of `T^{(i+1)}`, from the plaquettes on a union
+of cells**: let `W` be a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and let both ends of a bond `c`
+of `T^{(i+1)}` be centres in `W`.  If the plaquettes of a gauge field `V` of `T^{(i)}` whose
+corners are centres in `W` are at most `α`, then so are the plaquettes of `V`, read on the unit
+lattice of `T^{(i+1)}`, with corners in the two blocks `B(c₋) ∪ B(c₊)` of `c` (`blockPair`). -/
+theorem Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)}
+    {j : ℕ} (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {V : GField G (S.cellNum i)} {α : ℝ} (μ : Fin 4) (y : Site (S.cellNum (i + 1)))
+    (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
     (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
     (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
       DomainSeq.plaqCornerSites i (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
-    (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L μ y := by
-  have hn := S.two_mul_L_add_two_le (by omega : i + 1 ≤ S.k)
+    PlaqBoundHS (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig
+      {z | blockPair S.L μ y z} α := by
   have h2 : S.L * S.cellNum (i + 1) = S.cellNum i := S.L_mul_cellNum_succ (by omega)
-  refine avgLoopsIn_bond_of_plaqBound S.odd_L _ hα hsmall μ y fun ν ρ x hx ↦ ?_
-  have hc : ∀ z, z ∈ RegB (scaleSite S.L y) (S.L / 2) ∪
-      RegB (ofs (scaleSite S.L y) (Pi.single μ (S.L : ℤ))) (S.L / 2) →
+  have hc : ∀ z, blockPair S.L μ y z →
       (S.cells i (by omega)).centre (fun σ ↦ ((z σ).val : ZMod (S.cellNum i))) ∈ W :=
-    fun z hz ↦ S.centre_natCast_val_mem hj hW (by omega) hy hy'
-      (blockPair_of_mem_regB S.odd_L hn hz)
-  obtain ⟨h1, h2', h3, h4⟩ := hx
+    fun z hz ↦ S.centre_natCast_val_mem hj hW (by omega) hy hy' hz
+  intro ν ρ x ⟨h1, h2', h3, h4⟩
   change (plaqDev _ (x, ν, ρ) : ℝ) ≤ α
   rw [plaqDev_cast h2.symm]
   refine hP _ fun z hz ↦ ?_
@@ -181,6 +191,24 @@ theorem Scales.avgLoopsAt_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)} 
     refine congrArg _ ?_
     rw [natCast_val_add_unit h2, natCast_val_add_unit h2]
     rfl
+
+/-- **`lem:average-domain`(i) at a bond of `T^{(i+1)}`, from the plaquettes on a union of
+cells**: let `W` be a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and let both ends of a bond `c` of
+`T^{(i+1)}` be centres in `W`.  If the plaquettes of a gauge field `V` of `T^{(i)}` whose corners
+are centres in `W` are at most `α ≥ 0`, with `√N · 4L² α ≤ r`, then the loops of `c` lie in the
+ball of radius `r`: `V ∈ 𝒪_c`. -/
+theorem Scales.avgLoopsAt_of_plaqDev_le (S : Scales) {W : Finset (Site S.size)} {j : ℕ}
+    (hj : j ≤ S.k) (hW : (S.cells j hj).IsUnion W) {i : ℕ} (hij : i + 1 ≤ j)
+    {V : GField G (S.cellNum i)} {r α : ℝ} (hα : 0 ≤ α)
+    (hsmall : Real.sqrt N * (4 * (S.L : ℝ) ^ 2 * α) ≤ r) (μ : Fin 4)
+    (y : Site (S.cellNum (i + 1))) (hy : (S.cells (i + 1) (by omega)).centre y ∈ W)
+    (hy' : (S.cells (i + 1) (by omega)).centre (y + unit _ μ) ∈ W)
+    (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites i (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
+    (V.cast (S.L_mul_cellNum_succ (by omega)).symm).toConfig.AvgLoopsAt r S.L μ y :=
+  avgLoopsIn_bond_of_plaqBound S.odd_L _ hα hsmall μ y
+    ((S.plaqBoundHS_cast_blockPair_of_plaqDev_le hj hW hij μ y hy hy' hP).mono
+      (fun _ hz ↦ blockPair_of_mem_regB S.odd_L (S.two_mul_L_add_two_le (by omega)) hz) le_rfl)
 
 variable [CompactSpace G.carrier] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 

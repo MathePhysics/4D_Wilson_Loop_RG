@@ -1,4 +1,5 @@
 import CoreLean.RetainedUnitAverageBond
+import CoreLean.RetainedUnitLinearisingGauge
 import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
 
 /-!
@@ -32,8 +33,10 @@ for an odd `L`.
   selected fixed point (the definition of `Dt`) is the unique fixed point in the ball, where there
   is one.
 * `CoreLean.SequenceAverages.hS_eq_div_two`: upstream's half-width `hS S` is `L / 2`.
-* `CoreLean.WilsonLoop.blockPair_eq_inBc`, `blockNorm_eq_normC`, `unitCentralBond_eq_bZero`:
-  the two blocks, the norm `‖·‖_c` and the central bond `b_0(c)` of a bond of the block lattice;
+* `CoreLean.WilsonLoop.blockPair_eq_inBc`, `twoBlocks_scaleSite_eq_blockPair`,
+  `blockNorm_eq_normC`, `unitCentralBond_eq_bZero`: the two blocks (as upstream's `InBc` and as
+  its box `twoBlocks`), the norm `‖·‖_c` and the central bond `b_0(c)` of a bond of the block
+  lattice;
   the `simp` lemmas `inBc_scaleSite_div_two`, `bZero_scaleSite_div_two` rewrite upstream's to ours.
 * `CoreLean.WilsonLoop.r0_avgHoloRadius`, `a7_avgHoloRadius`, `Cul_avgHoloRadius`,
   `unitNearRadius_eq_r0_sq_div`: the numbers `r_0`, `a_7`, `C_ul`, `r_0²/(32L³)` of the lemma at
@@ -217,6 +220,15 @@ theorem inBc_scaleSite_div_two (μ : Fin 4) (y : Site m) :
 theorem blockNorm_eq_normC (c : Fin 4 × Site m) (Y : Form1 N (L * m)) :
     blockNorm L c Y = normC (scaleSite L c.2) (L / 2) c.1 Y := by
   rw [normC_eq_supNormOn, blockNorm_eq_supNormOn, blockPair_eq_inBc]
+
+/-- **The two blocks of a bond** `(μ, y)` of the block lattice are upstream's box `twoBlocks` at
+the fine site `scaleSite L y`, the offsets from `c₋` in `[-h, h]³ × [-h, 3h + 1]`, `h = L / 2`,
+on a lattice `Site (L m)` with `4h + 4 ≤ L m`. -/
+theorem twoBlocks_scaleSite_eq_blockPair (hm : 4 * (L / 2) + 4 ≤ L * m) (μ : Fin 4)
+    (y : Site m) :
+    RetainedAxialSmallness.twoBlocks (scaleSite L y) (L / 2) μ = {z | blockPair L μ y z} :=
+  Set.ext fun _ ↦ ⟨RetainedAxialSmallness.twoBlocks_endpoints hm,
+    fun hz ↦ ⟨_, RetainedUnit.inBox_rep hz, (StraightExtension.ofs_rep _ _ _).symm⟩⟩
 
 omit [NeZero (L * m)] in
 /-- **The central bond `b_0(c)`** is upstream's `bZero` at the fine site `scaleSite L y`, with
