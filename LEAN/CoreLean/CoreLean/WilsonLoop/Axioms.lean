@@ -22,10 +22,52 @@ info: 'CoreLean.WilsonLoop.boundAndLimit' depends on axioms: [propext, sorryAx, 
 #print axioms CoreLean.WilsonLoop.boundAndLimit
 
 /--
-info: 'CoreLean.WilsonLoop.nonvanishing' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.blockingConstant_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.nonvanishing
+#print axioms CoreLean.WilsonLoop.blockingConstant_four
+
+/--
+info: 'CoreLean.WilsonLoop.monotoneOn_blockingThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.monotoneOn_blockingThreshold
+
+/--
+info: 'CoreLean.WilsonLoop.blockingConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockingConstant_pos
+
+/--
+info: 'CoreLean.WilsonLoop.two_pow_le_blockingThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.two_pow_le_blockingThreshold
+
+/--
+info: 'CoreLean.WilsonLoop.trivialCoupling_zpow' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.trivialCoupling_zpow
+
+/--
+info: 'CoreLean.WilsonLoop.logKappa_growingCoefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.logKappa_growingCoefficients
+
+/--
+info: 'CoreLean.WilsonLoop.norm_renormExpect_growing_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_renormExpect_growing_le
+
+/--
+info: 'CoreLean.WilsonLoop.RGConstruction.normalisation_eq_kappa' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.RGConstruction.normalisation_eq_kappa
 
 /--
 info: 'CoreLean.WilsonLoop.existentialBoundAndLimit' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

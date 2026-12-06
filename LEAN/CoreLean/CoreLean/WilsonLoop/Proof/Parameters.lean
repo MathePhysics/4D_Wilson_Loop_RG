@@ -66,7 +66,7 @@ def constants : Constants :=
 
 /-- The RG construction with the constants `P`, the stopping index of [WL]
 `def:stopping-index`, and the given running couplings and step coefficients. -/
-def rgConstruction {N : ℕ} (G : GaugeGroup N) (runningCoupling : ℕ → ℕ → ℝ → ℕ → ℝ)
+def rgConstruction {N : ℕ} (G : GaugeGroup N) (runningCoupling : ℕ → ℝ → ℕ → ℝ)
     (stepMass : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
     (stepCorner : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ) :
     RGConstruction G L where

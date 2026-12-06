@@ -353,6 +353,12 @@ info: 'CoreLean.WilsonLoop.FlowData.couplingFlow' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.FlowData.couplingFlow
 
+/--
+info: 'CoreLean.WilsonLoop.FlowData.hasOneLoopRate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.FlowData.hasOneLoopRate
+
 /-! ### `Proof.Haar` -/
 
 /--

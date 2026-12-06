@@ -63,7 +63,7 @@ variable [NeZero L] [CompactSpace G.carrier]
 normalisations ([WL] `def:renormalised-expectation`). -/
 theorem renormExpect_def (mT q : ℕ) (gbar : ℝ) (E : Ensemble (2 * L ^ (mT + q)) G) (K : ℕ) :
     rg.renormExpect mT q gbar E K =
-      expect G (L ^ (K - q) * (2 * L ^ (mT + q))) ((rg.bareCoupling mT gbar K) ^ (-2 : ℤ))
+      expect G (L ^ (K - q) * (2 * L ^ (mT + q))) ((rg.bareCoupling gbar K) ^ (-2 : ℤ))
           (E.observable (L ^ (K - q))) /
         (E.loops.map fun p ↦ rg.normalisation K q gbar p.1 p.2).prod :=
   rfl

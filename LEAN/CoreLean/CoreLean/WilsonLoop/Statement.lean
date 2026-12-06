@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.RGConstruction
 
 /-!
@@ -8,8 +9,25 @@ normalisation is the product of its step factors up to the stopping index. `Boun
 states the uniform bound and summable cutoff differences for this expectation.
 `Nonvanishing` states the separate lower bound for the same RG construction.
 
-`ExistentialBoundAndLimit` records the original statement in terms of a coupling window
-and perimeter and corner coefficients.
+`ExistentialBoundAndLimit` records the statement in construction-free form: there are the
+constants of the coupling window, bare couplings, a stopping index `j_q ≥ q`, and step
+coefficients, and the normalisation is built from them by `Coefficients.ofSteps`.
+
+The statements follow [WL] in the points which tie them to the lattice theory:
+
+* the blocking factor satisfies `L ≥ L₀(Λ_*)` with the explicit function `L₀` of
+  [WL] `eq:blocking-factor-condition` (`blockingThreshold`);
+* the constants of the window of the bare coupling are those of [WL] `thm:coupling-flow`,
+  `b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'` with `0 ≤ δ' ≤ (2/5) c ln L`, where
+  `c = 11 κ / (48 π²)` is the first coefficient of the `β`-function of `G`
+  (`Constants.HasOneLoopRate`, `CoreLean.GaugeGroup.oneLoopCoefficient`);
+* the bare couplings `g₀(K, ḡ)` and the coefficients of the normalisation depend neither on the
+  torus nor on the loops ([WL] `eq:normalisation-product`, `def:construction`), and the
+  coefficients see the representation of a loop only through its character;
+* the coefficients of the normalisation are sums over the steps `k ≤ K - j_q` of step
+  coefficients which do not depend on the level `q`, and `q` enters only through the stopping
+  index `j_q ≥ q` ([WL] `eq:normalisation-product`, `eq:mass-and-corner`,
+  `Coefficients.ofSteps`).
 -/
 
 noncomputable section
@@ -20,24 +38,60 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
 
+/-! ### The blocking factor ([WL] `eq:blocking-factor-condition`) -/
+
+/-- The constant `L₀^× = 1.5 · 10⁶ (2 · 3^d + 2^{d+4} + 17) 13^d` of
+[WL] `eq:blocking-factor-condition` in dimension `d`. -/
+def blockingConstant (d : ℕ) : ℝ :=
+  1500000 * (2 * 3 ^ d + 2 ^ (d + 4) + 17) * 13 ^ d
+
+/-- `L₀^× = 1.86360525 · 10¹³` at `d = 4` ([WL] `eq:blocking-factor-condition`). -/
+theorem blockingConstant_four : blockingConstant 4 = 18636052500000 := by
+  norm_num [blockingConstant]
+
+/-- `L₀^× > 0`. -/
+theorem blockingConstant_pos (d : ℕ) : 0 < blockingConstant d := by
+  unfold blockingConstant
+  positivity
+
+/-- The lower bound `L₀(Λ) = max(2^52, 4 Λ² L₀^×)` on the blocking factor for loops whose
+chord–arc constant is at most `Λ` ([WL] `eq:blocking-factor-condition`).  The results hold for
+every odd `L ≥ L₀(Λ_*)` ([WL] `sec:results`).  The dimension is `d = 4` in `L₀^×`
+(`blockingConstant 4`) and not a parameter, because the lattice theory of [WL] is
+four-dimensional. -/
+def blockingThreshold (Λ : ℝ) : ℝ :=
+  max (2 ^ 52) (4 * Λ ^ 2 * blockingConstant 4)
+
+/-- `L₀(Λ) ≥ 2^52`. -/
+theorem two_pow_le_blockingThreshold (Λ : ℝ) : 2 ^ 52 ≤ blockingThreshold Λ :=
+  le_max_left _ _
+
+/-- `L₀` is nondecreasing on `[0, ∞)`, in particular on `[2, ∞)` ([WL] `sec:results`: "an
+increasing function `L₀` on `[2, ∞)`"). -/
+theorem monotoneOn_blockingThreshold : MonotoneOn blockingThreshold (Set.Ici 0) :=
+  fun _ hΛ _ _ hΛΛ' ↦ max_le_max le_rfl <| mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hΛ hΛΛ' 2) (by norm_num))
+    (blockingConstant_pos 4).le
+
 /-! ### The data of an ensemble -/
 
 /-- The type of the data of an ensemble on which the numbers `K₀` and `B` of Theorem 1.5 may
-depend ([WL] l.175): for each loop its character, the ratio `P(Cᵢ)/r(Cᵢ)`, and the number
-`P_q(Cᵢ)` of its bonds.  The length of the list is the number of the loops. -/
+depend ([WL] `thm:main`, last sentence): for each loop its character, the ratio
+`P(Cᵢ)/r(Cᵢ)`, and the number `P_q(Cᵢ)` of its bonds.  The length of the list is the number of
+the loops. -/
 abbrev EnsembleData (G : GaugeGroup N) := List ((G.carrier → ℂ) × ℝ × ℕ)
 
 /-- The data of an ensemble on which `K₀` and `B` may depend. -/
 def Ensemble.data {n : ℕ} (E : Ensemble n G) : EnsembleData G :=
   E.loops.map fun p ↦ (p.2.character, p.1.isolationRatio, p.1.perimeter)
 
-/-- The left side `∑ᵢ (P_q(Cᵢ)² + P(Cᵢ)/r(Cᵢ))` of [WL] `eq:nonvanishing-length` (l.5311). -/
+/-- The left side `∑ᵢ (P_q(Cᵢ)² + P(Cᵢ)/r(Cᵢ))` of [WL] `eq:nonvanishing-length`. -/
 def Ensemble.lengthSum {n : ℕ} (E : Ensemble n G) : ℝ :=
   (E.loops.map fun p ↦ (p.1.perimeter : ℝ) ^ 2 + p.1.isolationRatio).sum
 
 /-- The data of [WL] `prop:nonvanishing` at one level: "`ḡ₁ ∈ (0, γ₀]` and a function
 `ℓ : [0, ∞) × (0, ḡ₁] → [0, ∞]`, nonincreasing in its first argument and with `ℓ(c, ḡ) → ∞` as
-`ḡ → 0` for every `c`" (l.5310). -/
+`ḡ → 0` for every `c`". -/
 structure NonvanishingData (γ₀ : ℝ) where
   /-- The bound `ḡ₁` on the coupling. -/
   gbar₁ : ℝ
@@ -59,13 +113,20 @@ structure NonvanishingData (γ₀ : ℝ) where
 def MainBound (W : ℕ → ℂ) (K₀ : ℕ) (B : ℝ) : Prop :=
   (∀ K, K₀ ≤ K → ‖W K‖ ≤ B) ∧ Summable fun K ↦ ‖W (K₀ + K + 1) - W (K₀ + K)‖
 
-/-- Theorem 1.5 of [WL] for the specified RG construction. -/
+/-- Theorem 1.5 of [WL] for the specified RG construction: the constants of the window are those
+of [WL] `thm:coupling-flow` for the first coefficient `c` of the `β`-function of `G`
+(`Constants.HasOneLoopRate`), and for every `ḡ ∈ (0, γ₀]` the run at the cutoff `K` ends at
+`g_K = ḡ`, the bare couplings `g₀(K, ḡ)` lie in the window `eq:bare-coupling-window`, and on
+every torus and at every level the renormalised expectations of the ensembles with admissible
+loops at a level `q ≥ q_♯(c_𝒞, ḡ)` satisfy `eq:main-bound`.  The running couplings do not depend
+on the torus (`RGConstruction.runningCoupling`). -/
 def BoundAndLimit {L : ℕ} [NeZero L] [CompactSpace G.carrier]
     (rg : RGConstruction G L) (Λstar : ℝ) : Prop :=
-  ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ →
-    (∀ K : ℕ, 0 < K → rg.runningCoupling mT K gbar K = gbar) ∧
-    rg.constants.InWindow gbar (rg.bareCoupling mT gbar) ∧
-    ∀ q : ℕ, 1 ≤ mT + q →
+  rg.constants.HasOneLoopRate G.oneLoopCoefficient L ∧
+  ∀ gbar : ℝ, 0 < gbar → gbar ≤ rg.constants.γ₀ →
+    (∀ K : ℕ, 0 < K → rg.runningCoupling K gbar K = gbar) ∧
+    rg.constants.InWindow gbar (rg.bareCoupling gbar) ∧
+    ∀ mT q : ℕ, 1 ≤ mT + q →
       ∃ (K₀ : EnsembleData G → ℕ) (B : EnsembleData G → ℝ),
         ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
           rg.constants.qsharp E.repConst gbar ≤ q →
@@ -84,40 +145,62 @@ def Nonvanishing {L : ℕ} [NeZero L] [CompactSpace G.carrier]
             rg.constants.qsharp E.repConst gbar ≤ q ∧ rg.stoppingIndex gbar q < K₀ E.data ∧
               ∀ K, K₀ E.data ≤ K → 1 / 2 ≤ ‖rg.renormExpect mT q gbar E K‖
 
-/-- The conclusions of [WL] Theorem 1.5 (`thm:main`, l.160-176) and of [WL] `prop:nonvanishing`
-(l.5309-5319) for the lattice theory of the gauge group `G`, in construction-free form. -/
+/-- The conclusions of [WL] Theorem 1.5 (`thm:main`) and of [WL] `prop:nonvanishing` for the
+lattice theory of the gauge group `G`, in construction-free form.
+
+For every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` (`blockingThreshold`) there are the constants
+of the theorem, whose window is that of [WL] `thm:coupling-flow` for the first coefficient `c` of
+the `β`-function of `G`, bare couplings `g₀(K, ḡ)` in this window, a stopping index `j_q ≥ q`, and
+step coefficients, all independent of the torus and of the loops, the step coefficients also
+independent of the level, such that on every torus the bound, the limit, and the nonvanishing of
+[WL] hold for the normalisation `Coefficients.ofSteps` built from them. -/
 def ExistentialBoundAndLimit (G : GaugeGroup N) [CompactSpace G.carrier] : Prop :=
-  -- "there is an increasing function `L₀` on `[2, ∞)` … we fix `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`"
-  -- (l.143); `L` is odd (l.83)
-  ∃ L₀ : ℝ → ℕ, ∀ (Λstar : ℝ) (L : ℕ) [NeZero L], 2 ≤ Λstar → Odd L → L₀ Λstar ≤ L →
-  -- "There are `γ₀ > 0` and a function `q_♯` …" (l.161); the constants of the window (l.93)
-  ∃ c : Constants,
-  -- the torus `T = 2 L^{m_T} u` (l.83)
+  -- "there is an increasing function `L₀` on `[2, ∞)`, defined in
+  -- `eq:blocking-factor-condition`, and we fix `Λ_* ≥ 2` with `L ≥ L₀(Λ_*)`" (`sec:results`);
+  -- `L` is odd (`sec:lattice-theory`)
+  ∀ (Λstar : ℝ) (L : ℕ) [NeZero L], 2 ≤ Λstar → Odd L → blockingThreshold Λstar ≤ L →
+  -- "There are `γ₀ > 0` and a function `q_♯` …" (`thm:main`); the constants of the window
+  -- (`eq:bare-coupling-window`), which are `b = 2 c ln L - δ'` and `b' = 2 c ln L + δ'`
+  -- (`thm:coupling-flow`)
+  ∃ c : Constants, c.HasOneLoopRate G.oneLoopCoefficient L ∧
+  -- the bare couplings `g₀(K, ḡ)` (`eq:bare-coupling-window`), the stopping index `j_q ≥ q`
+  -- (`def:stopping-index`), and the step coefficients of the normalisation
+  -- (`eq:mass-and-corner`), which depend on `ḡ` and neither on the torus nor on the loops
+  -- (`eq:normalisation-product`, `def:construction`); the step coefficients do not depend on the
+  -- level either ("the step factors themselves do not depend on it", after
+  -- `def:renormalised-expectation`)
+  ∃ (g₀ : ℝ → ℕ → ℝ) (j : ℝ → ℕ → ℕ)
+    (μ : ℝ → ℕ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
+    (ζ : ℝ → ℕ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ),
+    (∀ gbar : ℝ, 0 < gbar → gbar ≤ c.γ₀ → c.InWindow gbar (g₀ gbar) ∧ ∀ q, q ≤ j gbar q) ∧
+  -- the torus `T = 2 L^{m_T} u` (`sec:lattice-theory`)
   ∀ mT : ℕ,
   -- "There are `ḡ₁ ∈ (0, γ₀]` and a function `ℓ` …, which depend only on the constants of the
-  -- construction, `Λ_*`, `q`, and `T/u`" (l.5310)
+  -- construction, `Λ_*`, `q`, and `T/u`" (`prop:nonvanishing`)
   ∃ nv : ℕ → NonvanishingData c.γ₀,
-  -- "such that the following holds for every `ḡ ∈ (0, γ₀]`" (l.161)
+  -- "such that the following holds for every `ḡ ∈ (0, γ₀]`" (`thm:main`)
   ∀ gbar : ℝ, 0 < gbar → gbar ≤ c.γ₀ →
-  -- the bare couplings `g₀(K, ḡ)` (l.93-97) and the coefficients of the normalisation (l.3960)
-  ∃ (g₀ : ℕ → ℝ) (κ : Coefficients G), c.InWindow gbar g₀ ∧
-  -- a level: "an integer `q ≥ 0` with `m_T + q ≥ 1`" (l.104)
+  -- a level: "an integer `q ≥ 0` with `m_T + q ≥ 1`" (`def:loop-ensemble`)
   ∀ q : ℕ, 1 ≤ mT + q →
   -- "`K₀` and `B` depend on …, on `ḡ`, `q`, and `T/u`, and on `𝒞` through `n`, the characters,
-  -- the ratios `P(Cᵢ)/r(Cᵢ)`, and the numbers `P_q(Cᵢ)`" (l.175)
+  -- the ratios `P(Cᵢ)/r(Cᵢ)`, and the numbers `P_q(Cᵢ)`" (`thm:main`)
   ∃ (K₀ : EnsembleData G → ℕ) (B : EnsembleData G → ℝ),
-  -- "every loop ensemble `𝒞` at a level `q` … whose loops are admissible" (l.161-165)
+  -- "every loop ensemble `𝒞` at a level `q` … whose loops are admissible" (`thm:main`)
   ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →
-    -- Theorem 1.5: if `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-condition`), then `eq:main-bound` holds
+    -- Theorem 1.5: if `q ≥ q_♯(c_𝒞, ḡ)` (`eq:level-condition`), then `eq:main-bound` holds,
+    -- for cutoffs `K ≥ K₀ > j_q` (`def:renormalised-expectation`)
     (c.qsharp E.repConst gbar ≤ q →
-      q ≤ K₀ E.data ∧ MainBound (renormExpect L mT q g₀ κ E) (K₀ E.data) (B E.data)) ∧
-    -- Nonvanishing (l.5310-5318): if `ḡ ≤ ḡ₁`, the loops have small diameter, and
+      j gbar q < K₀ E.data ∧
+        MainBound (renormExpect L mT q (g₀ gbar) (.ofSteps L (j gbar) (μ gbar) (ζ gbar)) E)
+          (K₀ E.data) (B E.data)) ∧
+    -- `prop:nonvanishing`: if `ḡ ≤ ḡ₁`, the loops have small diameter, and
     -- `eq:nonvanishing-length` holds, then `q ≥ q_♯(c_𝒞, ḡ)` and `|W_K(𝒞)| ≥ 1/2` for
     -- `K ≥ K₀(𝒞)`
     (gbar ≤ (nv q).gbar₁ → E.SmallDiameter →
       E.lengthSum ≤ (nv q).ℓ E.repConst gbar →
       c.qsharp E.repConst gbar ≤ q ∧
-      ∀ K, K₀ E.data ≤ K → 1 / 2 ≤ ‖renormExpect L mT q g₀ κ E K‖)
+      ∀ K, K₀ E.data ≤ K →
+        1 / 2 ≤ ‖renormExpect L mT q (g₀ gbar) (.ofSteps L (j gbar) (μ gbar) (ζ gbar)) E K‖)
 
 end WilsonLoop
 
