@@ -1,6 +1,7 @@
 import CoreLean.GaugeFixing
 import CoreLean.WilsonLoop.Core.AxialGauge
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
+import CoreLean.WilsonLoop.Core.RealUnitAverage
+import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.Proof.Haar
 
 /-!

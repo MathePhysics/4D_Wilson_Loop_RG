@@ -1,9 +1,9 @@
+import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.RealUnitAverage
-import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 import CoreLean.WilsonLoop.Lattice.Glue
 
 /-!
-# The coordinates of the fluctuation and their Jacobian
+# The coordinates of the fluctuation
 
 A step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `sec:fluctuation-field`) integrates
 the field `V_j` on a set `𝖻'` of bonds of the unit lattice with its averages `W` on a set `𝖼'` of
@@ -14,25 +14,16 @@ bonds of the block lattice held fixed.  It does so in the coordinates
 
 where `B̃` is a function on `𝖻'^*` with values in `𝔤` and `V^ref_W` a reference field with the
 averages `W`; the averages of `Ψ(W, B̃)` are `W`, `Ψ` is injective, and the Haar measure of `V_j`
-is the image of `𝒥(W, B̃) dB̃ dW` (`thm:fluctuation-coordinates`, `eq:fluctuation-jacobian`), with
-the Jacobian `eq:jacobian` built on the density `σ` of the Haar measure in exponential
-coordinates (`lem:haar-density`, `GaugeGroup/HaarDensity.lean`).  This file defines these objects
-and states the theorem.
+is the image of `𝒥(W, B̃) dB̃ dW` (`thm:fluctuation-coordinates`, `eq:fluctuation-jacobian`).  This
+file defines the coordinates and proves parts (i) and (ii) of the theorem; the Jacobian and part
+(iii) are in `Core/FluctuationJacobian.lean`, the functions on sets of bonds with values in `𝔤`
+(`lieForm`, `lieRestrict`) in `Core/LieForm.lean`.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.lieForm T B`: a function `B` on a finite set `T` of bonds with values in
-  `𝔤`, extended by zero to a form (`lieForm_eq_sum`: the sum of the forms `δ_b B(b)`); and
-  `compressForms T T' A`, the real linear map of such functions defined by a map `A` of forms.
-* `CoreLean.WilsonLoop.lieRestrict T B`: the restriction of a form to `T`, with values projected
-  onto `𝔤`, a left inverse of `lieForm` (`lieRestrict_lieForm`, `lieForm_lieRestrict`,
-  `lieRestrict_unitProj_lieForm_starBonds`).
 * `CoreLean.WilsonLoop.linearisedForm`, `linearisedField`: `B'_W(B̃)`, as a form and as a function
   on `𝖻'` with values in `𝔤`; `fluctCoord`: `Ψ(W, B̃)`, a gauge field on `𝖻'`
   (`eq:fluctuation-coordinates`).
-* `CoreLean.WilsonLoop.fluctJacobian`: the Jacobian `𝒥(W, B̃)` (`eq:jacobian`), with its factors
-  `unitQcLie` (`L q_c` as a real linear map of `𝔤`), `centralFactor` (`Π_c |det(L q_c)|⁻¹`, the
-  factor `z^{(n)}` of `def:step-weights`(iii)) and `linearisingDet` (`det(I - h ∂D̃/∂B (C B̃))`).
 * `CoreLean.WilsonLoop.coarseAverage`: the averages on `𝖼'` of a gauge field.
 * `CoreLean.WilsonLoop.IsReferenceFamily`: the hypotheses of `thm:fluctuation-coordinates` on the
   family `W ↦ V^ref_W`.
@@ -40,8 +31,7 @@ and states the theorem.
 ## Main statements
 
 * `thm:fluctuation-coordinates`: (i) `coarseAverage_glue_fluctCoord`, (ii) `injOn_fluctCoord`,
-  `exists_fluctCoord_eq`; (iii) `integral_eq_integral_fluctCoord` (`eq:fluctuation-jacobian`),
-  sorried.
+  `exists_fluctCoord_eq`.
 * The steps of the proof of (i), (ii):
   `IsCoordinateSetting.norm_unitProj_le_unitFixedRadius_div_two`,
   `IsCoordinateSetting.norm_linearisedForm_le` (`‖C_W B̃‖_∞ ≤ a_7/2`, `‖B'_W(B̃)‖_∞ ≤ a_7`),
@@ -55,8 +45,6 @@ and states the theorem.
   `IsRealCoordinateSetting.norm_lieForm_linearisedField_le` and
   `IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie` (the inverse of the linearising
   transformation is real).
-* `IsRealUnitAverage.bijective_unitQcLie`, `IsRealUnitAverage.centralFactor_pos`: in a real
-  setting the real linear maps `L q_c` of `𝔤` are bijective and `Π_c |det(L q_c)|⁻¹ > 0`.
 
 ## Implementation notes
 
@@ -65,10 +53,7 @@ and states the theorem.
   field by definition, `linearisedField` projects the values of the form `linearisedForm` onto
   `𝔤` (`GaugeGroup.LieSpace.proj`), which changes nothing where they lie in `𝔤`: in a real setting
   `linearisedForm` is the extension by zero of `linearisedField`
-  (`IsRealCoordinateSetting.lieForm_linearisedField`); likewise the
-  determinants of `eq:jacobian`, "of real linear maps of `𝔤`", are those of the compressions
-  `GaugeGroup.LieSpace.compress` of the maps `L q_c` and `h ∂D̃/∂B`, which are their restrictions
-  where they preserve `𝔤`.
+  (`IsRealCoordinateSetting.lieForm_linearisedField`).
 * **Fields on sets of bonds.**  A gauge field on `𝖻'` is a function `𝖻' → G`, with the product
   `Measure.pi` of the Haar measures; its averages on `𝖼'` are taken after gluing it with the fixed
   field off `𝖻'` (`GField.glue`), as in the Core.  A function on `𝖻'^*` with values in `𝔤` is a
@@ -99,8 +84,7 @@ and states the theorem.
 ## References
 
 * Core, `def:group`, `def:unit-average`, `def:coordinate-setting`, `prop:unit-linearising`,
-  `lem:haar-density`, `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`,
-  `eq:fluctuation-jacobian`, `eq:jacobian`.
+  `thm:fluctuation-coordinates`, `eq:fluctuation-coordinates`.
 -/
 
 open Function MeasureTheory Filter Topology
@@ -118,162 +102,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open GaugeGroup
 
 namespace WilsonLoop
-
-/-! ### Functions on sets of bonds with values in `𝔤` -/
-
-section LieForm
-
-variable {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
-
-variable (hG) in
-/-- **A function on a finite set `T` of bonds with values in `𝔤`, extended by zero to a form**,
-a real linear map. -/
-def lieForm (T : Finset (Fin 4 × Site n)) : (T → LieSpace hG) →ₗ[ℝ] Form1 N n where
-  toFun B μ x := if h : (μ, x) ∈ T then LieSpace.val (B ⟨(μ, x), h⟩) else 0
-  map_add' B B' := by
-    funext μ x
-    by_cases h : (μ, x) ∈ T <;> simp [h]
-  map_smul' a B := by
-    funext μ x
-    by_cases h : (μ, x) ∈ T <;> simp [h]
-
-theorem lieForm_apply_of_mem {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) {μ : Fin 4}
-    {x : Site n} (h : (μ, x) ∈ T) : lieForm hG T B μ x = LieSpace.val (B ⟨(μ, x), h⟩) := by
-  simp [lieForm, h]
-
-theorem lieForm_apply_of_notMem {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) {μ : Fin 4}
-    {x : Site n} (h : (μ, x) ∉ T) : lieForm hG T B μ x = 0 := by
-  simp [lieForm, h]
-
-/-- The values of `lieForm` lie in `𝔤`. -/
-theorem lieForm_apply_mem {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) (μ : Fin 4)
-    (x : Site n) : lieForm hG T B μ x ∈ G.lie := by
-  by_cases h : (μ, x) ∈ T
-  · rw [lieForm_apply_of_mem B h]
-    exact LieSpace.val_mem _
-  · rw [lieForm_apply_of_notMem B h]
-    exact G.zero_mem_lie
-
-/-- The value of `B` at a bond of `T` has a norm at most `‖lieForm T B‖_∞`. -/
-theorem norm_val_le_norm_lieForm [NeZero n] {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG)
-    (b : T) :
-    ‖LieSpace.val (B b)‖ ≤ ‖lieForm hG T B‖ :=
-  calc ‖LieSpace.val (B b)‖ = ‖lieForm hG T B b.1.1 b.1.2‖ := by rw [lieForm_apply_of_mem B b.2]
-    _ ≤ ‖lieForm hG T B‖ := Form1.norm_apply_le _ _ _
-
-/-- **`‖lieForm T B‖_∞ ≤ a`** if and only if the values of `B` have norms at most `a ≥ 0`. -/
-theorem norm_lieForm_le_iff [NeZero n] {T : Finset (Fin 4 × Site n)} {B : T → LieSpace hG} {a : ℝ}
-    (ha : 0 ≤ a) : ‖lieForm hG T B‖ ≤ a ↔ ∀ b, ‖LieSpace.val (B b)‖ ≤ a := by
-  refine ⟨fun h b ↦ (norm_val_le_norm_lieForm B b).trans h, fun h ↦ ?_⟩
-  refine (pi_norm_le_iff_of_nonneg ha).2 fun μ ↦ (pi_norm_le_iff_of_nonneg ha).2 fun x ↦ ?_
-  by_cases hx : (μ, x) ∈ T
-  · rw [lieForm_apply_of_mem B hx]
-    exact h _
-  · rw [lieForm_apply_of_notMem B hx, norm_zero]
-    exact ha
-
-/-- **`lieForm` as a sum of forms carried by one bond**: `B = Σ_{b ∈ T} δ_b B(b)`. -/
-theorem lieForm_eq_sum {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) :
-    lieForm hG T B = ∑ b : T, Form1.single b.1 (LieSpace.val (B b)) := by
-  funext μ x
-  simp only [Finset.sum_apply]
-  by_cases h : (μ, x) ∈ T
-  · rw [lieForm_apply_of_mem B h, Finset.sum_eq_single ⟨(μ, x), h⟩ (fun b _ hb ↦
-      Form1.single_apply_of_ne _ fun e ↦ hb (Subtype.ext e.symm)) (by simp)]
-    exact (Form1.single_apply_self _ _).symm
-  · rw [lieForm_apply_of_notMem B h]
-    exact (Finset.sum_eq_zero fun b _ ↦ Form1.single_apply_of_ne _ fun e ↦ h (e ▸ b.2)).symm
-
-/-- **A function on the central bonds as a form**: the function on `𝖻'` which vanishes on `𝖻'^*`
-and has the values `ν(c)` at the central bonds `b_0(c)` (`CoordinateSets.bondSplit`) is the form
-`Σ_{c ∈ 𝖼'} δ_{b_0(c)} ν(c)`. -/
-theorem lieForm_bondSplit_symm_zero {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
-    (ν : S.coarse → LieSpace hG) :
-    lieForm hG S.fine ((S.bondSplit hL ℝ (LieSpace hG)).symm (0, ν)) =
-      ∑ c : S.coarse, Form1.single (unitCentralBond L c.1) (LieSpace.val (ν c)) := by
-  rw [lieForm_eq_sum, ← (S.bondEquiv hL).sum_comp, Fintype.sum_sum_type]
-  simp [CoordinateSets.bondSplit_symm_apply_bondEquiv]
-
-/-- **`C` changes nothing off the central bonds, on the functions on `𝖻'^*`**: `C B̃` vanishes off
-`𝖻'` (Core, `def:unit-average`(iii); `unitProj_apply_of_forall_ne`). -/
-theorem unitProj_lieForm_starBonds_apply_of_notMem_fine {L m : ℕ} [NeZero (L * m)] {r : ℝ}
-    {V : Config N (L * m)} {S : CoordinateSets L m} (B : S.starBonds → LieSpace hG) {μ : Fin 4}
-    {x : Site (L * m)} (h : (μ, x) ∉ S.fine) :
-    unitProj r L V S.coarse (lieForm hG S.starBonds B) μ x = 0 := by
-  rw [unitProj_apply_of_forall_ne (fun c hc e ↦ h (e ▸ S.unitCentralBond_mem c hc)),
-    lieForm_apply_of_notMem _ fun h' ↦ h (S.starBonds_subset h')]
-
-variable (hG) in
-/-- **The restriction of a form to a finite set `T` of bonds, with its values projected onto
-`𝔤`**: the function `b ↦ proj B(b)` on `T`, a real linear map.  It is a left inverse of `lieForm`
-(`lieRestrict_lieForm`), and a right inverse on the forms with values in `𝔤` on `T` which vanish
-off `T` (`lieForm_lieRestrict`). -/
-def lieRestrict (T : Finset (Fin 4 × Site n)) : Form1 N n →ₗ[ℝ] (T → LieSpace hG) :=
-  LinearMap.pi fun b ↦ LieSpace.proj hG ∘ₗ
-    ((Form1.eval (N := N) b.1).toLinearMap.restrictScalars ℝ)
-
-theorem lieRestrict_apply (T : Finset (Fin 4 × Site n)) (B : Form1 N n) (b : T) :
-    lieRestrict hG T B b = LieSpace.proj hG (B b.1.1 b.1.2) :=
-  rfl
-
-/-- Where `B` has a value in `𝔤`, `lieRestrict` reads it without the projection. -/
-theorem val_lieRestrict_apply_of_mem {T : Finset (Fin 4 × Site n)} {B : Form1 N n} {b : T}
-    (h : B b.1.1 b.1.2 ∈ G.lie) : LieSpace.val (lieRestrict hG T B b) = B b.1.1 b.1.2 := by
-  rw [lieRestrict_apply, LieSpace.proj_eq_mk h, LieSpace.val_mk]
-
-@[simp]
-theorem lieRestrict_lieForm (T : Finset (Fin 4 × Site n)) (X : T → LieSpace hG) :
-    lieRestrict hG T (lieForm hG T X) = X := by
-  funext b
-  rw [lieRestrict_apply, lieForm_apply_of_mem X b.2, LieSpace.proj_val]
-
-/-- **A form with values in `𝔤` on `T` which vanishes off `T` is the extension by zero of its
-restriction to `T`.** -/
-theorem lieForm_lieRestrict {T : Finset (Fin 4 × Site n)} {B : Form1 N n}
-    (hB : ∀ b ∈ T, B b.1 b.2 ∈ G.lie) (h₀ : ∀ μ x, (μ, x) ∉ T → B μ x = 0) :
-    lieForm hG T (lieRestrict hG T B) = B := by
-  funext μ x
-  by_cases h : (μ, x) ∈ T
-  · rw [lieForm_apply_of_mem _ h, val_lieRestrict_apply_of_mem (hB _ h)]
-  · rw [lieForm_apply_of_notMem _ h, h₀ μ x h]
-
-/-- **`B̃` is the restriction of `C B̃` to `𝖻'^*`** (Core, `def:unit-average`(iii): `C B̃ = B̃` on
-`𝖻'^*`), so that `B̃ ↦ C B̃` is injective. -/
-theorem lieRestrict_unitProj_lieForm_starBonds {L m : ℕ} [NeZero (L * m)] {r : ℝ}
-    {V : Config N (L * m)} {S : CoordinateSets L m} (B : S.starBonds → LieSpace hG) :
-    lieRestrict hG S.starBonds (unitProj r L V S.coarse (lieForm hG S.starBonds B)) = B := by
-  funext b
-  rw [lieRestrict_apply, unitProj_apply_of_forall_ne (CoordinateSets.mem_starBonds.1 b.2).2,
-    lieForm_apply_of_mem B b.2, LieSpace.proj_val]
-
-variable (hG) in
-/-- **The real linear map of the functions with values in `𝔤` defined by a real linear map `A` of
-the forms**, from the functions on a finite set `T` of bonds of one lattice to those on a finite
-set `T'` of bonds of another: `X ↦ (b ↦ proj (A X)(b))`, with `X` extended by zero.  If `A` maps
-the forms with values in `𝔤` to themselves, it is the restriction of `A` followed by the
-restriction to `T'`; the Core's determinant "of the functions on `𝖻'` with values in `𝔤`"
-(`eq:jacobian`, `T = T'`) is that of such a map, and the constraint `L Q̃` of [WL]
-`eq:gaussian-normalisation` is such a map from `𝖻(𝕋)` to `𝖼(𝕋)`. -/
-def compressForms {n' : ℕ} (T : Finset (Fin 4 × Site n)) (T' : Finset (Fin 4 × Site n'))
-    (A : Form1 N n →ₗ[ℝ] Form1 N n') : (T → LieSpace hG) →ₗ[ℝ] (T' → LieSpace hG) :=
-  LinearMap.pi fun b ↦ LieSpace.proj hG ∘ₗ
-    ((Form1.eval (N := N) b.1).toLinearMap.restrictScalars ℝ) ∘ₗ A ∘ₗ lieForm hG T
-
-theorem compressForms_apply {n' : ℕ} (T : Finset (Fin 4 × Site n))
-    (T' : Finset (Fin 4 × Site n')) (A : Form1 N n →ₗ[ℝ] Form1 N n') (X : T → LieSpace hG)
-    (b : T') : compressForms hG T T' A X b = LieSpace.proj hG (A (lieForm hG T X) b.1.1 b.1.2) :=
-  rfl
-
-/-- Where `A` gives a value in `𝔤`, `compressForms` reads it without the projection: if `A` maps
-the forms with values in `𝔤` on `T` to forms with values in `𝔤` on `T'`, `compressForms T T' A` is
-the restriction of `A`. -/
-theorem val_compressForms_apply_of_mem {n' : ℕ} {T : Finset (Fin 4 × Site n)}
-    {T' : Finset (Fin 4 × Site n')} {A : Form1 N n →ₗ[ℝ] Form1 N n'} {X : T → LieSpace hG}
-    {b : T'} (h : A (lieForm hG T X) b.1.1 b.1.2 ∈ G.lie) :
-    LieSpace.val (compressForms hG T T' A X b) = A (lieForm hG T X) b.1.1 b.1.2 := by
-  rw [compressForms_apply, LieSpace.proj_eq_mk h, LieSpace.val_mk]
-
-end LieForm
 
 /-! ### The coordinates `Ψ(W, B̃)` (`eq:fluctuation-coordinates`) -/
 
@@ -345,81 +173,7 @@ theorem fluctCoord_apply_of_mem_starBonds (V : GField G (L * m))
     fluctCoord hG r L S V B b = LieSpace.expChart (B ⟨b.1, h⟩) * V b.1.1 b.1.2 := by
   rw [fluctCoord_apply, linearisedField_apply_of_mem_starBonds _ B b h]
 
-variable (hG r L S)
-
-/-- **The map `L q_c` as a real linear map of `𝔤`** (Core, `eq:jacobian`, `def:step-weights`(iii)):
-the compression to `𝔤` of `L q_c` (`unitQc`), which is its restriction where `q_c` preserves `𝔤`
-(in a real setting, `lem:unit-average-bond`(iv), `LieSpace.compress_eq_restrict`).  At a complex
-configuration `q_c` does not preserve `𝔤`, and `lem:jacobian-factor`(ii) takes instead the
-determinant of the complex linear map `L q_c` of `𝔤^c`, which is not this one. -/
-def unitQcLie (V : Config N (L * m)) (c : Fin 4 × Site m) : LieSpace hG →ₗ[ℝ] LieSpace hG :=
-  LieSpace.compress hG (((L : ℂ) • unitQc r L V c).toLinearMap.restrictScalars ℝ)
-
-/-- **The factor of the central bonds** (Core, `eq:step-constant`): `z = ∏_{c ∈ s} |det(L q_c)|⁻¹`
-for a set `s` of bonds of the block lattice, the determinant being that of the real linear map
-`L q_c` of `𝔤` (`unitQcLie`), as in `lem:jacobian-factor`(iv).  At a step, `s = 𝖼(Ω_{n+1})` and
-`V` is the field of the data of `lem:old-tests`(ii), and this is `z^{(n)}` of
-`def:step-weights`(iii).  This is the real determinant of `lem:jacobian-factor`(iv); at complex
-fields `lem:jacobian-factor`(ii) uses the complex determinant on `𝔤^c`, not defined here. -/
-def centralFactor (V : Config N (L * m)) (s : Finset (Fin 4 × Site m)) : ℝ :=
-  ∏ c ∈ s, |LinearMap.det (unitQcLie hG r L V c)|⁻¹
-
-/-- **The determinant of the linearising transformation** (Core, `eq:jacobian`, the last factor):
-`det(I - h_W ∂D̃_W/∂B (C_W B̃))`, the determinant of a real linear map of the functions on `𝖻'`
-with values in `𝔤`.  `h_W ∂D̃_W/∂B` is the complex derivative of `B ↦ h_W D̃_W(B)`, which reads
-`D̃_W(B)` on `𝖼'` only (`unitH_congr`), where it is holomorphic
-(`IsCoordinateSetting.differentiableOn_unitD_apply`). -/
-def linearisingDet (V : Config N (L * m)) (B : S.starBonds → LieSpace hG) : ℝ :=
-  LinearMap.det (LinearMap.id - compressForms hG S.fine S.fine
-    ((fderiv ℂ (fun B ↦ unitH r L V S.coarse (unitD r L V B))
-      (unitProj r L V S.coarse (lieForm hG S.starBonds B))).toLinearMap.restrictScalars ℝ))
-
-/-- **The Jacobian `𝒥(W, B̃)`** (Core, `eq:jacobian`), at the reference configuration
-`V = V^ref_W`:
-
-`𝒥 = ∏_{c ∈ 𝖼'} (σ₀ |det(L q_c)|)⁻¹ ∏_{b ∈ 𝖻'} σ(B'_W(B̃)(b)) det(I - h_W ∂D̃_W/∂B (C_W B̃))`,
-
-the first product being `σ₀^{-#𝖼'}` times the factor of the central bonds (`centralFactor`), with
-the determinants of the real linear maps `L q_c` of `𝔤` (`unitQcLie`), the last determinant that
-of a real linear map of the functions on `𝖻'` with values in `𝔤` (`linearisingDet`).  The three
-factors come from the elimination of the central bonds, from the density of the Haar measure, and
-from the linearising transformation. -/
-def fluctJacobian [CompactSpace G.carrier] (V : Config N (L * m))
-    (B : S.starBonds → LieSpace hG) : ℝ :=
-  (haarDensityZero hG ^ S.coarse.card)⁻¹ * centralFactor hG r L V S.coarse *
-    (∏ b, haarDensity hG (linearisedField hG r L S V B b)) * linearisingDet hG r L S V B
-
 end Coordinates
-
-/-! ### The real linear maps `L q_c` of a real invertible average -/
-
-section RealUnitAverage
-
-variable {G : GaugeGroup N} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
-  {cs : Finset (Fin 4 × Site m)} (hV : IsRealUnitAverage G r L V cs)
-include hV
-
-/-- In a real invertible average, the real linear map `L q_c` of `𝔤` (`unitQcLie`) is bijective. -/
-theorem IsRealUnitAverage.bijective_unitQcLie (hG : G.LieInput) {c : Fin 4 × Site m}
-    (hc : c ∈ cs) : Bijective (unitQcLie hG r L V c) := by
-  have hinj : Injective (unitQcLie hG r L V c) := fun X Y hXY ↦ by
-    have h := congrArg LieSpace.val hXY
-    simp only [unitQcLie, LieSpace.val_compress_of_mapsTo (T := ((L : ℂ) • unitQc r L V c :
-      Mat →L[ℂ] Mat).toLinearMap.restrictScalars ℝ) fun _ hZ ↦ hV.mapsTo_unitQc hG hc hZ] at h
-    have h₁ : ((L : ℂ) • unitQc r L V c) (LieSpace.val X) =
-        ((L : ℂ) • unitQc r L V c) (LieSpace.val Y) := h
-    refine LieSpace.val_injective ?_
-    rw [← ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc) (LieSpace.val X), h₁,
-      ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc)]
-  exact ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
-
-/-- **The factor `∏_c |det(L q_c)|⁻¹` is positive** in a real setting, the maps `L q_c` of `𝔤`
-being invertible. -/
-theorem IsRealUnitAverage.centralFactor_pos (hG : G.LieInput) : 0 < centralFactor hG r L V cs :=
-  Finset.prod_pos fun _ hc ↦ inv_pos.2 <| abs_pos.2
-    (LinearEquiv.isUnit_det' (LinearEquiv.ofBijective _ (hV.bijective_unitQcLie hG hc))).ne_zero
-
-end RealUnitAverage
 
 /-! ### The coordinates in a setting of the coordinates -/
 
@@ -733,27 +487,6 @@ theorem exists_fluctCoord_eq (hL : Odd L) (hm : 3 ≤ m)
     exact (Form1.norm_apply_le _ _ _).trans hBn
   · rw [fluctCoord_apply, hXe b, linearisedField, linearisedForm, hCB, hBe,
       lieForm_apply_of_mem X b.2, LieSpace.proj_val]
-
-/-- **`thm:fluctuation-coordinates`(iii), `eq:fluctuation-jacobian`**: for a bounded Borel function
-`Φ` of the gauge fields on `𝖻'` which vanishes outside the image of `Ψ` and a bounded Borel function
-`f` of the gauge fields on `𝖼'`,
-
-`∫ f(M(V_j)) Φ(V_j) dV_j = ∫_𝒲 f(W) ∫_{‖B̃‖_∞ ≤ a_8} Φ(Ψ(W, B̃)) 𝒥(W, B̃) dB̃ dW`,
-
-with the product Haar measures on `𝖻'` and `𝖼'` and the product Lebesgue measure on the functions
-on `𝖻'^*` with values in `𝔤`. -/
-theorem integral_eq_integral_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
-    (hV : IsReferenceFamily hr S F 𝒲 Vref) (ha₈ : 0 < a₈)
-    (ha₈' : (2 + 4 * L ^ 3 * unitConst r L) * a₈ ≤ unitFixedRadius r L)
-    {Φ : (S.fine → G.carrier) → ℝ} (hΦ : Measurable Φ) (hΦb : ∃ C, ∀ V, |Φ V| ≤ C)
-    (hΦ0 : ∀ V, (∀ W ∈ 𝒲, ∀ B : S.starBonds → LieSpace hG, ‖lieForm hG S.starBonds B‖ ≤ a₈ →
-      fluctCoord hG r L S (Vref W) B ≠ V) → Φ V = 0)
-    {f : (S.coarse → G.carrier) → ℝ} (hf : Measurable f) (hfb : ∃ C, ∀ W, |f W| ≤ C) :
-    ∫ Vj, f (coarseAverage hr S (GField.glue S.fine Vj F)) * Φ Vj ∂(Measure.pi fun _ ↦ haar G) =
-      ∫ W in 𝒲, f W * ∫ B in {B : S.starBonds → LieSpace hG | ‖lieForm hG S.starBonds B‖ ≤ a₈},
-        Φ (fluctCoord hG r L S (Vref W) B) * fluctJacobian hG r L S (Vref W).toConfig B
-          ∂volume ∂(Measure.pi fun _ ↦ haar G) := by
-  sorry
 
 end Theorem
 

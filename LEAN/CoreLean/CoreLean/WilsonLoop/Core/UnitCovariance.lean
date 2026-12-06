@@ -1,5 +1,5 @@
-import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
+import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.UnitForm
 
 /-!

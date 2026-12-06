@@ -10,14 +10,14 @@ The results connecting the Gaussian measure `exp(-Q/2) dx / Z` of a quadratic fo
 (`ProbabilityTheory.gaussianOfForm`) with upstream's density measure, with Mathlib's
 `multivariateGaussian` and with upstream's normalised Gaussian (`Core/GaussianFormBridge.lean`), and
 the fluctuation fields `T → F` of the Core with their pairing, the operator and the covariance of a
-form, its kernels and its orthonormal coordinates (`def:unit-form`(iii)); a real invertible
-average on the unit lattice and a real setting of the coordinates (`Core/RealUnitAverage.lean`);
-and the Gaussian
-normalisation `Z^{(n)}` of a step with its closed form (`eq:gaussian-normalisation`,
-`lem:zero-coupling-family`) and its positivity at the background of a step, whose guard records
-`sorryAx` through `thm:unit-lattice`(i) and `prop:unit-linearising`(iv)
-(`Core/GaussianNormalisation.lean`).  The guards are grouped by the module which declares the
-result; each fails the build if the list of axioms of the declaration changes.
+form, its kernels and its orthonormal coordinates (`def:unit-form`(iii)); a real invertible average
+on the unit lattice, its real linear maps `L q_c` of `𝔤`, and a real setting of the coordinates
+(`Core/RealUnitAverage.lean`); and the Gaussian normalisation `Z^{(n)}` of a step with its closed
+form (`eq:gaussian-normalisation`, `lem:zero-coupling-family`) and its positivity at the background
+of a step, whose guard records `sorryAx` through `thm:unit-lattice`(i) and
+`prop:unit-linearising`(iv) (`Core/GaussianNormalisation.lean`).  The guards are grouped by the
+module which declares the result; each fails the build if the list of axioms of the declaration
+changes.
 -/
 
 /-! ### `Core.FluctuationGaussian` -/
@@ -251,6 +251,18 @@ info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.unitLinearising_apply_mem_lie
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.unitLinearising_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
 
 /-! ### `Core.GaussianNormalisation` -/
 

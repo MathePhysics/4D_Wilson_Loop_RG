@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.UnitAverageReal
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
+import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 
 /-!
 # A real invertible average on the unit lattice, and a real setting of the coordinates
@@ -20,6 +21,8 @@ packages these two conclusions at the bonds of a set `cs` (`IsRealUnitAverage`) 
 
 * `CoreLean.WilsonLoop.IsRealUnitAverage G r L V cs`: at the bonds `c ∈ cs`, `L q_c` is invertible
   and `Q̃` is real.
+* `CoreLean.WilsonLoop.unitQcLie`, `centralFactor`: `L q_c` as a real linear map of `𝔤`, and the
+  factor `Π_c |det(L q_c)|⁻¹` of the central bonds (`eq:jacobian`, `def:step-weights`(iii)).
 * `CoreLean.WilsonLoop.IsRealCoordinateSetting G r S F V`: a real setting of the coordinates
   (`def:coordinate-setting`), `V^ref` with values in `G` on `𝖻'`;
   `IsRealCoordinateSetting.of_gField`: the setting of a gauge field is real.
@@ -30,20 +33,19 @@ packages these two conclusions at the bonds of a set `cs` (`IsRealUnitAverage`) 
   `lem:unit-average-bond` with a form with values in `𝔤`.
 * `CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_unitQc`, `mapsTo_inverse_unitQc`,
   `unitH_apply_mem_lie`, `unitProj_apply_mem_lie`: `L q_c`, `(L q_c)⁻¹`, `h` and `C` preserve `𝔤`.
+* `CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie`, `centralFactor_pos`: the real
+  linear maps `L q_c` of `𝔤` are bijective and `Π_c |det(L q_c)|⁻¹ > 0`.
 * `CoreLean.WilsonLoop.IsRealCoordinateSetting.valuedIn_lie`,
   `IsRealCoordinateSetting.isRealUnitAverage`: in a real setting, every form `A` has values in
   `𝔤` and the average is real and invertible.
 * `CoreLean.WilsonLoop.IsRealCoordinateSetting.unitLinearising_apply_mem_lie`: in a real setting,
   the linearising transformation preserves the forms with values in `𝔤`.
 
-The consequences for the real linear maps `L q_c` of `𝔤` (`IsRealUnitAverage.bijective_unitQcLie`,
-`IsRealUnitAverage.centralFactor_pos`) are in `Core/FluctuationCoordinates.lean`, where these maps
-are defined.
-
 ## References
 
 * Core, `lem:unit-average-bond`(i), (iv) and its proof, `def:coordinate-setting`,
-  `def:unit-average`, `prop:unit-linearising`(ii), `lem:logarithm`.
+  `def:unit-average`, `prop:unit-linearising`(ii), `lem:logarithm`, `eq:jacobian`,
+  `eq:step-constant`, `lem:jacobian-factor`(iv).
 -/
 
 open Function
@@ -81,6 +83,31 @@ structure IsRealUnitAverage {m : ℕ} (G : GaugeGroup N) (r : ℝ) (L : ℕ) [Ne
   /-- `Q̃` maps the forms with values in `𝔤` to forms with values in `𝔤` at the bonds of `cs` (the
   proof of `lem:unit-average-bond`(iv)). -/
   mem_lie : ∀ c ∈ cs, ∀ B : Form1 N (L * m), (∀ σ w, B σ w ∈ G.lie) → unitQ r L V B c.1 c.2 ∈ G.lie
+
+/-! ### The real linear maps `L q_c` of `𝔤` -/
+
+section UnitQcLie
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {m : ℕ} (r : ℝ) (L : ℕ) [NeZero (L * m)]
+
+/-- **The map `L q_c` as a real linear map of `𝔤`** (Core, `eq:jacobian`, `def:step-weights`(iii)):
+the compression to `𝔤` of `L q_c` (`unitQc`), which is its restriction where `q_c` preserves `𝔤`
+(in a real setting, `lem:unit-average-bond`(iv), `LieSpace.compress_eq_restrict`).  At a complex
+configuration `q_c` does not preserve `𝔤`, and `lem:jacobian-factor`(ii) takes instead the
+determinant of the complex linear map `L q_c` of `𝔤^c`, which is not this one. -/
+def unitQcLie (V : Config N (L * m)) (c : Fin 4 × Site m) : LieSpace hG →ₗ[ℝ] LieSpace hG :=
+  LieSpace.compress hG (((L : ℂ) • unitQc r L V c).toLinearMap.restrictScalars ℝ)
+
+/-- **The factor of the central bonds** (Core, `eq:step-constant`): `z = ∏_{c ∈ s} |det(L q_c)|⁻¹`
+for a set `s` of bonds of the block lattice, the determinant being that of the real linear map
+`L q_c` of `𝔤` (`unitQcLie`), as in `lem:jacobian-factor`(iv).  At a step, `s = 𝖼(Ω_{n+1})` and
+`V` is the field of the data of `lem:old-tests`(ii), and this is `z^{(n)}` of
+`def:step-weights`(iii).  This is the real determinant of `lem:jacobian-factor`(iv); at complex
+fields `lem:jacobian-factor`(ii) uses the complex determinant on `𝔤^c`, not defined here. -/
+def centralFactor (V : Config N (L * m)) (s : Finset (Fin 4 × Site m)) : ℝ :=
+  ∏ c ∈ s, |LinearMap.det (unitQcLie hG r L V c)|⁻¹
+
+end UnitQcLie
 
 variable {G : GaugeGroup N} {m : ℕ} {r : ℝ} {L : ℕ} [NeZero (L * m)] {V : Config N (L * m)}
   {cs : Finset (Fin 4 × Site m)}
@@ -143,6 +170,26 @@ theorem IsRealUnitAverage.unitProj_apply_mem_lie (hG : G.LieInput) {B : Form1 N 
   change (L : ℂ) • unitQ r L V B c.1 c.2 ∈ G.lie
   rw [Nat.cast_smul_eq_nsmul]
   exact (lieSubmodule hG).nsmul_mem (hV.mem_lie c hc B hB) L
+
+/-- In a real invertible average, the real linear map `L q_c` of `𝔤` (`unitQcLie`) is bijective. -/
+theorem IsRealUnitAverage.bijective_unitQcLie (hG : G.LieInput) {c : Fin 4 × Site m}
+    (hc : c ∈ cs) : Bijective (unitQcLie hG r L V c) := by
+  have hinj : Injective (unitQcLie hG r L V c) := fun X Y hXY ↦ by
+    have h := congrArg LieSpace.val hXY
+    simp only [unitQcLie, LieSpace.val_compress_of_mapsTo (T := ((L : ℂ) • unitQc r L V c :
+      Mat →L[ℂ] Mat).toLinearMap.restrictScalars ℝ) fun _ hZ ↦ hV.mapsTo_unitQc hG hc hZ] at h
+    have h₁ : ((L : ℂ) • unitQc r L V c) (LieSpace.val X) =
+        ((L : ℂ) • unitQc r L V c) (LieSpace.val Y) := h
+    refine LieSpace.val_injective ?_
+    rw [← ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc) (LieSpace.val X), h₁,
+      ContinuousLinearMap.ringInverse_apply_apply (hV.isUnit c hc)]
+  exact ⟨hinj, LinearMap.injective_iff_surjective.1 hinj⟩
+
+/-- **The factor `∏_c |det(L q_c)|⁻¹` is positive** in a real setting, the maps `L q_c` of `𝔤`
+being invertible. -/
+theorem IsRealUnitAverage.centralFactor_pos (hG : G.LieInput) : 0 < centralFactor hG r L V cs :=
+  Finset.prod_pos fun _ hc ↦ inv_pos.2 <| abs_pos.2
+    (LinearEquiv.isUnit_det' (LinearEquiv.ofBijective _ (hV.bijective_unitQcLie hG hc))).ne_zero
 
 end RealUnitAverage
 
