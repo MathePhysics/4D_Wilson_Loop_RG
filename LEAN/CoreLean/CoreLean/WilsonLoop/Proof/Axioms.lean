@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysis
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
+import CoreLean.WilsonLoop.Proof.Axioms.LatticeForms
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGeometry
@@ -53,6 +54,7 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/ForMathlibAlgebra.lean`, `ForMathlibAnalysis.lean`, `ForMathlibMeasure.lean`,
   `ForMathlibTopology.lean`: general lemmas (`ForMathlib/`), by Mathlib's top-level area;
 * `Proof/Axioms/Lattice.lean`: lattice gauge fields (`Lattice/`);
+* `Proof/Axioms/LatticeForms.lean`: forms on the lattice (`Lattice/Form1*`);
 * `Proof/Axioms/GaugeGroup.lean`: the gauge group and its representations (`GaugeGroup/`);
 * `Proof/Axioms/Loops.lean`: the geometry of loops (`Proof/`, [WL] §2–§3);
 * `Proof/Axioms/CoreGeometry.lean`: the multiscale geometry of the Core (`Core/`);
