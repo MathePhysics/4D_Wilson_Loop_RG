@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.FluctuationChart
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
@@ -12,7 +13,8 @@ The results on the fluctuation field of a step of the Core (`sec:fluctuation-fie
 the coordinates and the linearising transformation (`def:coordinate-setting`,
 `prop:unit-linearising`), the functions on sets of bonds with values in `𝔤` (`Core/LieForm.lean`),
 the coordinates of the fluctuation (`thm:fluctuation-coordinates`(i), (ii)) and their Jacobian
-(`thm:fluctuation-coordinates`(iii), `Core/FluctuationJacobian.lean`), and the gauge fixing in the
+(`thm:fluctuation-coordinates`(iii), with the factor `det(I - q⁻¹K_c)` of the central bonds,
+`Core/CentralJacobian.lean`, `Core/FluctuationJacobian.lean`), and the gauge fixing in the
 blocks (`def:gauge-fixing`, `lem:gauge-fixing`, the weights of `def:step-weights`).  The results
 resting on the parts of `lem:unit-average-bond` stated with a `sorry` in
 `Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean` record `sorryAx`, and so does
@@ -21,6 +23,104 @@ the Haar measure (`lem:haar-density`) is guarded with the gauge group, in
 `Proof/Axioms/GaugeGroupHaar.lean`.  The guards are grouped by the module which declares the result;
 each fails the build if the list of axioms of the declaration changes.
 -/
+
+/-! ### `Core.CentralJacobian` -/
+
+/--
+info: 'CoreLean.WilsonLoop.unitCentralDeriv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitCentralDeriv_apply
+
+/--
+info: 'CoreLean.WilsonLoop.fderiv_unitD_apply_single_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fderiv_unitD_apply_single_of_ne
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.hasFDerivAt_unitH_unitD' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.hasFDerivAt_unitH_unitD
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.differentiableAt_unitAvgLog_unitLinearising' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.differentiableAt_unitAvgLog_unitLinearising
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.fderiv_unitAvgLog_comp_id_sub' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.fderiv_unitAvgLog_comp_id_sub
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitCentralDeriv_apply_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitCentralDeriv_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_inverse_unitQc_unitCentralDeriv_apply_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_inverse_unitQc_unitCentralDeriv_apply_le
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_proj_comp_add_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_proj_comp_add_single
+
+/--
+info: 'CoreLean.WilsonLoop.hasFDerivAt_proj_unitAvgLog_single_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.hasFDerivAt_proj_unitAvgLog_single_zero
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.mapsTo_unitCentralDeriv_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.mapsTo_unitCentralDeriv_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.mapsTo_inverse_unitQc_unitCentralDeriv_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.mapsTo_inverse_unitQc_unitCentralDeriv_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.centralLinearisingDet_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.centralLinearisingDet_pos
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.det_compress_mul_centralLinearisingDet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.det_compress_mul_centralLinearisingDet
 
 /-! ### `Core.CoordinateSetting` -/
 
