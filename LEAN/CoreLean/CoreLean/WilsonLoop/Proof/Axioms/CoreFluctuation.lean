@@ -17,9 +17,8 @@ the coordinates of the fluctuation (`thm:fluctuation-coordinates`(i), (ii)) and 
 `Core/CentralJacobian.lean`, `Core/FluctuationJacobian.lean`), and the gauge fixing in the
 blocks (`def:gauge-fixing`, `lem:gauge-fixing`, the weights of `def:step-weights`).  The results
 resting on the parts of `lem:unit-average-bond` stated with a `sorry` in
-`Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean` record `sorryAx`, and so does
-the change of variables `thm:fluctuation-coordinates`(iii), stated with a `sorry`.  The density of
-the Haar measure (`lem:haar-density`) is guarded with the gauge group, in
+`Core/UnitAverageEstimates.lean` and `Core/UnitAverageFixedPoint.lean` record `sorryAx`.  The
+density of the Haar measure (`lem:haar-density`) is guarded with the gauge group, in
 `Proof/Axioms/GaugeGroupHaar.lean`.  The guards are grouped by the module which declares the result;
 each fails the build if the list of axioms of the declaration changes.
 -/
@@ -561,19 +560,72 @@ info: 'CoreLean.WilsonLoop.lt_log_two_of_mul_le_unitFixedRadius' depends on axio
 /-! ### `Core.FluctuationJacobian` -/
 
 /--
-info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [propext,
- sorryAx,
+info: 'CoreLean.WilsonLoop.CoordinateSets.prod_fine_eq_prod_starBonds_mul_prod_coarse' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
+#print axioms CoreLean.WilsonLoop.CoordinateSets.prod_fine_eq_prod_starBonds_mul_prod_coarse
 
 /--
-info: 'CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.linearisingDet_eq_prod' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.linearisingDet_eq_prod
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.linearisedField_mem_chartBall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.linearisedField_mem_chartBall
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.centralLinearisingDet_pos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.centralLinearisingDet_pos
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.eventuallyEq_proj_unitAvgLog_comp_chartMul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.eventuallyEq_proj_unitAvgLog_comp_chartMul
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.unitQcLie_glue_fluctCoord_eq_comp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.unitQcLie_glue_fluctCoord_eq_comp
+
+/--
+info: 'CoreLean.WilsonLoop.IsReferenceFamily.abs_det_unitQcLie_glue_fluctCoord_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsReferenceFamily.abs_det_unitQcLie_glue_fluctCoord_mul
+
+/--
+info: 'CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.chartJacobian_eq_fluctJacobian
+
+/--
+info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
 
 /-! ### `Core.LieForm` -/
 
