@@ -117,6 +117,7 @@ import CoreLean.AverageLocality
 import CoreLean.CloseTransports
 import CoreLean.GroupMeanHolo
 import CoreLean.AverageHolo
+import CoreLean.AverageHoloLogRel
 import CoreLean.AverageReverse
 import CoreLean.AverageSymmetry
 import CoreLean.AverageCanonical

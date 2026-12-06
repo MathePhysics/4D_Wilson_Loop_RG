@@ -3,6 +3,7 @@ import CoreLean.RetainedFluctuationCoordinates
 import CoreLean.RetainedCentralJacobian
 import HaarChartDensity.ChangeOfVariables
 import CoreLean.RetainedAdmissiblePairChartBounds
+import CoreLean.AverageHoloLogRel
 
 /-!
 # `thm:fluctuation-coordinates`(iii): the change of variables
@@ -178,55 +179,14 @@ theorem det_blockTriangular' (C : Set ι) [DecidablePred (· ∈ C)] (D : (ι �
 
 end BlockTriangular
 
-/-! ### (J2b) Continuity in the configuration -/
+/-! ### (J2b) Continuity in the configuration
+
+The exponent `logRel` of a configuration relative to another, with `continuousAt_logRel` and
+`moveC_logRel`, is in `AverageHoloLogRel.lean`. -/
 
 section ConfigContinuity
 
 variable {n : ℕ}
-
-lemma continuous_relBond (V₀ : Config N n) (ν : Fin 4) (z : Site n) :
-    Continuous fun V : Config N n => (((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) :=
-  Units.continuous_val.comp (Continuous.mul (f := fun V : Config N n => V ν z) (g := fun _ => (V₀ ν z)⁻¹)
-    (by fun_prop) continuous_const)
-
-/-- `L(V) = (1/i)Log(V V₀⁻¹)`, the exponent of `V` relative to `V₀`. -/
-def logRel (V₀ V : Config N n) : Form1 N n := fun ν z =>
-  (1 / Complex.I : ℂ) • LogM (((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat)
-
-lemma logRel_self (V₀ : Config N n) : logRel V₀ V₀ = 0 := funext fun ν => funext fun z => by
-  simp only [logRel, mul_inv_cancel, Units.val_one, AxialReference.LogM_one, smul_zero, Pi.zero_apply]
-
-lemma continuousAt_logRel (V₀ : Config N n) : ContinuousAt (logRel V₀) V₀ := by
-  have h1 : ContinuousOn (LogM (N := N)) {W | ‖W - 1‖ < 1} := analyticOnNhd_LogM.continuousOn
-  refine continuousAt_pi.2 fun ν => continuousAt_pi.2 fun z => ?_
-  have h2 := continuous_relBond V₀ ν z
-  have h3 : ContinuousAt (LogM (N := N)) (((V₀ ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) := by
-    refine h1.continuousAt (IsOpen.mem_nhds ?_ ?_)
-    · exact isOpen_lt (continuous_id.sub continuous_const).norm continuous_const
-    · show ‖(((V₀ ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1
-      rw [mul_inv_cancel, Units.val_one, sub_self, norm_zero]; exact one_pos
-  exact (ContinuousAt.comp (g := LogM (N := N)) (f := fun V : Config N n => (((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat))
-    (x := V₀) h3 h2.continuousAt).const_smul (1 / Complex.I : ℂ)
-
-/-- `e^{iL(V)}V₀ = V` when every `V V₀⁻¹` lies within `1` of `id`. -/
-lemma moveC_logRel {V₀ V : Config N n} (hV : ∀ ν z, ‖(((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1) :
-    moveC V₀ (logRel V₀ V) = V := funext fun ν => funext fun z => by
-  apply Units.ext
-  have hV' : ‖((V ν z : GLN) : Mat) * (((V₀ ν z)⁻¹ : GLN) : Mat) - 1‖ < 1 := by
-    have := hV ν z; rwa [Units.val_mul] at this
-  simp only [moveC, logRel, Units.val_mul, expU_val, smul_smul]
-  rw [show Complex.I * (1 / Complex.I) = 1 by field_simp, one_smul, exp_LogM hV', mul_assoc, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, mul_one]
-
-lemma eventually_near_one [NeZero n] (V₀ : Config N n) :
-    ∀ᶠ V in 𝓝 V₀, ∀ ν z, ‖(((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1 := by
-  have : ∀ ν z, ∀ᶠ V in 𝓝 V₀, ‖(((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1 := fun ν z => by
-    have hc : Continuous fun V : Config N n => ‖(((V ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ :=
-      ((continuous_relBond V₀ ν z).sub continuous_const).norm
-    refine hc.continuousAt.eventually (gt_mem_nhds ?_)
-    show ‖(((V₀ ν z * (V₀ ν z)⁻¹ : GLN)) : Mat) - 1‖ < 1
-    rw [mul_inv_cancel, Units.val_one, sub_self, norm_zero]; exact one_pos
-  exact Filter.eventually_all.2 fun ν => Filter.eventually_all.2 fun z => this ν z
 
 lemma continuous_val (t : Bond n) : Continuous fun V : Config N n => V.val t := by
   have h1 : ∀ (μ : Fin 4) (z : Site n), Continuous fun V : Config N n => V μ z := fun μ z =>

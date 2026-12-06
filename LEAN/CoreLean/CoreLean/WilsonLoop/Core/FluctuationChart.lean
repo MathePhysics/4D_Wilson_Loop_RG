@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
-import CoreLean.RetainedFluctuationJacobian
+import CoreLean.AverageHoloLogRel
 
 /-!
 # The coordinates of the fluctuation are a chart adapted to the averages
