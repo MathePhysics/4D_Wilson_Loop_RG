@@ -216,18 +216,6 @@ info: 'CoreLean.WilsonLoop.unitNearRadius_eq_r0_sq_div' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.unitNearRadius_eq_r0_sq_div
 
 /--
-info: 'Nat.four_mul_div_two_add_two_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Nat.four_mul_div_two_add_two_of_odd
-
-/--
-info: 'CoreLean.WilsonLoop.four_mul_div_two_add_two_le_mul_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.four_mul_div_two_add_two_le_mul_iff
-
-/--
 info: 'CoreLean.RetainedUnit.BondHyp.isNearTrivialWith_r0' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

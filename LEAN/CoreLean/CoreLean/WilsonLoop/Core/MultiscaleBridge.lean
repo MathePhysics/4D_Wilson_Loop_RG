@@ -47,8 +47,9 @@ This file proves that they are the same map.
 * `CoreLean.WilsonLoop.toConfig_fieldAverage_cast`,
   `toConfig_fieldAverage_cast_eq_Mpow_LogM`, `toConfig_blockAverage_cellNum`: the same on the
   lattices of a run.
-* `CoreLean.WilsonLoop.up_eq_scaleSite`, `coarseIncl_cast_apply`, `coarseIncl_succ_cast`:
-  upstream's `up` is `scaleSite`, and `coarseIncl` is the iterate of `up`;
+* `CoreLean.WilsonLoop.up_eq_scaleSite`, `up_eq_cast_scaleSite`, `coarseIncl_cast_apply`,
+  `coarseIncl_succ_cast`: upstream's `up` is `scaleSite` (along any identification of the
+  lattices), and `coarseIncl` is the iterate of `up`;
   `CoreLean.WilsonLoop.Scales.up_cast_eq_cast_scaleSite`: the same on the lattices of a run.
 * `CoreLean.WilsonLoop.Scales.isGaugeField_Mpow`: the averages of a gauge field, read on
   upstream's lattices, are gauge fields.
@@ -409,6 +410,21 @@ theorem up_eq_scaleSite (hj : j < k) (y : Site (nn h m k (j + 1))) :
   funext σ
   exact (natCast_val_natCast (nn_succ h m k j hj) _).symm
 
+/-- `scaleSite L` commutes with the transport along equalities of sizes. -/
+theorem scaleSite_cast {n n' : ℕ} (L : ℕ) (e : n = n') (y : Site n) :
+    scaleSite L (y.cast e) = (scaleSite L y).cast (congrArg (L * ·) e) := by
+  subst e
+  rfl
+
+/-- **Upstream's `up` is `scaleSite` along a cast**: the site `L y` of `T^{(j)}` of a site `y` of
+`T^{(j+1)}` is `scaleSite L y` of the unit lattice of `T^{(j+1)}`, for `L = 2h + 1`, transported
+along any `e : L · nn (j + 1) = nn j`. -/
+theorem up_eq_cast_scaleSite {L : ℕ} (hL : L = 2 * h + 1) (hj : j < k)
+    (e : L * nn h m k (j + 1) = nn h m k j) (y : Site (nn h m k (j + 1))) :
+    up h m k j y = (scaleSite L y).cast e := by
+  subst hL
+  rw [up_eq_scaleSite hj, Site.cast_eq_natCast_val]
+
 /-- The inclusion `y ↦ L^j y` of `T^{(j)}` in the fine lattice `T^{(0)}` of upstream. -/
 theorem coarseIncl_cast_apply (hj : j ≤ k) (y : Site (nn h m k j)) (σ : Fin 4) :
     (((coarseIncl (2 * h + 1) j y σ).val : ℕ) : ZMod (nn h m k 0)) =
@@ -469,11 +485,8 @@ variable {S} in
 theorem up_cast_eq_cast_scaleSite {j : ℕ} (hj : j + 1 ≤ S.k) (y : Site (S.cellNum (j + 1)))
     (e : S.L * S.cellNum (j + 1) = nn S.blockRadius S.mT S.k j) :
     up S.blockRadius S.mT S.k j (y.cast (cellNum_eq_nn hj)) = (scaleSite S.L y).cast e := by
-  funext σ
-  rw [Site.cast_eq_natCast_val e]
-  simp only [up, Site.val_cast_apply, scaleSite, ZMod.val_natCast,
-    ← S.L_eq_two_mul_blockRadius_add_one]
-  rw [e, ZMod.natCast_mod]
+  rw [up_eq_cast_scaleSite S.L_eq_two_mul_blockRadius_add_one hj
+    ((congrArg (S.L * ·) (cellNum_eq_nn hj)).symm.trans e), scaleSite_cast, Site.cast_cast]
 
 end Scales
 

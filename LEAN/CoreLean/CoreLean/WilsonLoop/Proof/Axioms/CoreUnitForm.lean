@@ -673,6 +673,12 @@ info: 'CoreLean.WilsonLoop.isSymm_unitForm' depends on axioms: [propext, Classic
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isSymm_unitForm
 
+/--
+info: 'CoreLean.WilsonLoop.unitC2Bilin_apply_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2Bilin_apply_congr_config
+
 /-! ### `Core.UnitGaugeFixing` -/
 
 /--
@@ -734,6 +740,36 @@ info: 'CoreLean.Config.hasBlockMeanTransports_gauge_iff' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.hasBlockMeanTransports_gauge_iff
+
+/--
+info: 'CoreLean.RelativeAverage.bm_of_mem_stair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.bm_of_mem_stair
+
+/--
+info: 'CoreLean.RelativeAverage.trans_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.trans_congr
+
+/--
+info: 'CoreLean.WilsonLoop.unitTransport_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitTransport_congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.unitTransportLin_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitTransportLin_congr_config
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaugeForm_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaugeForm_congr_config
 
 /-! ### `Core.UnitLattice` -/
 

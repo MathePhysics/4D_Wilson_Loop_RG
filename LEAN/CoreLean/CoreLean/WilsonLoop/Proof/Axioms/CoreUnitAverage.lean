@@ -313,6 +313,12 @@ info: 'CoreLean.WilsonLoop.IsNearTrivialWith.apply_eq_gauge_moveC_one' depends o
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsNearTrivialWith.apply_eq_gauge_moveC_one
 
+/--
+info: 'CoreLean.WilsonLoop.unitH_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_congr_config
+
 /-! ### `Core.UnitAverageLinearPart` -/
 
 /--

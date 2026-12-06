@@ -260,10 +260,40 @@ info: 'CoreLean.RetainedUnit.iotaC_cast' depends on axioms: [propext, Classical.
 #print axioms CoreLean.RetainedUnit.iotaC_cast
 
 /--
-info: 'CoreLean.RetainedUnit.nn_eq_L_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.AxialReference.bm_cast_iff' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.RetainedUnit.nn_eq_L_mul
+#print axioms CoreLean.AxialReference.bm_cast_iff
+
+/--
+info: 'CoreLean.RetainedUnit.inBc_cast_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.inBc_cast_iff
+
+/--
+info: 'CoreLean.Config.cast_apply_eq_of_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.cast_apply_eq_of_bondsIn
+
+/--
+info: 'CoreLean.RetainedUnit.BondHyp.cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.BondHyp.cast
+
+/--
+info: 'CoreLean.RetainedUnit.oldSeq_eq_truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.oldSeq_eq_truncate
+
+/--
+info: 'CoreLean.Lattices.SeqDom.nn_eq_L_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.nn_eq_L_mul
 
 /--
 info: 'CoreLean.RetainedUnit.up_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -278,6 +308,24 @@ info: 'CoreLean.RetainedUnit.scaleSite_eq_cast_up' depends on axioms: [propext, 
 #print axioms CoreLean.RetainedUnit.scaleSite_eq_cast_up
 
 /--
+info: 'CoreLean.RetainedUnit.inBc_cm_cast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.inBc_cm_cast_iff
+
+/--
+info: 'CoreLean.RetainedUnit.bm_up_cast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.bm_up_cast_iff
+
+/--
+info: 'CoreLean.RetainedUnit.mem_stepLayerSites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.mem_stepLayerSites
+
+/--
 info: 'CoreLean.WilsonLoop.unitTransportLin_eq_Btil' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -290,10 +338,12 @@ info: 'CoreLean.WilsonLoop.unitC2Bilin_apply_eq_Ct2bil' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.unitC2Bilin_apply_eq_Ct2bil
 
 /--
-info: 'CoreLean.WilsonLoop.sum_blockPtsNonCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.sum_filter_offP_ne_zero_eq_sum_blockPtsNonCentre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.sum_blockPtsNonCentre
+#print axioms CoreLean.WilsonLoop.sum_filter_offP_ne_zero_eq_sum_blockPtsNonCentre
 
 /--
 info: 'CoreLean.RetainedUnit.embB_eq_layerEmbed' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -302,16 +352,34 @@ info: 'CoreLean.RetainedUnit.embB_eq_layerEmbed' depends on axioms: [propext, Cl
 #print axioms CoreLean.RetainedUnit.embB_eq_layerEmbed
 
 /--
-info: 'CoreLean.RetainedUnit.cast_hmap' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.of_r0' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.RetainedUnit.cast_hmap
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.of_r0
 
 /--
-info: 'CoreLean.RetainedUnit.cast_hmap_Ct2bil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.RetainedUnit.cast_apply_eq_of_inBc_cm' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.RetainedUnit.cast_hmap_Ct2bil
+#print axioms CoreLean.RetainedUnit.cast_apply_eq_of_inBc_cm
+
+/--
+info: 'CoreLean.RetainedUnit.cast_apply_eq_of_bm_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.cast_apply_eq_of_bm_up
+
+/--
+info: 'CoreLean.RetainedUnit.cast_hmap_eq_unitH' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.cast_hmap_eq_unitH
+
+/--
+info: 'CoreLean.RetainedUnit.cast_hmap_Ct2bil_eq_unitH_unitC2Bilin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.cast_hmap_Ct2bil_eq_unitH_unitC2Bilin
 
 /--
 info: 'CoreLean.RetainedUnit.G2bil_eq_unitGaugeForm' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -366,3 +434,35 @@ info: 'CoreLean.WilsonLoop.unitForm_ofSeqDom_of_comm' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitForm_ofSeqDom_of_comm
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitFormSum_ofSeqDom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitFormSum_ofSeqDom
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_self' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_self
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_of_comm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.unitForm_ofSeqDom_of_comm

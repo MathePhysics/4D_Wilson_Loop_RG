@@ -51,6 +51,8 @@ step, the background pair and `𝖺 = 1` (`Core/UnitCovariance.lean`).
 
 * `CoreLean.WilsonLoop.unitForm_self`: `eq:unit-form`.
 * `CoreLean.WilsonLoop.isSymm_unitForm`: the form is symmetric.
+* `CoreLean.WilsonLoop.unitC2Bilin_apply_congr_config`: the polar form of `C̃^{(2)}` at `c` reads
+  the configuration on the blocks `B^1(c)` only.
 
 ## Implementation notes
 
@@ -139,6 +141,16 @@ theorem unitC2Bilin_apply (B B' : Form1 N (L * m)) (μ : Fin 4) (y : Site m) :
 theorem unitC2Bilin_self (B : Form1 N (L * m)) : unitC2Bilin r L V B B = unitC2 r L V B := by
   funext μ y
   rw [unitC2Bilin_apply, unitC2, iteratedFDeriv_two_apply]
+
+/-- **Locality of the polar form of `C̃^{(2)}`**: two configurations which agree on the bonds of
+the blocks `B^1(c)` have the same polar form at `c` (`unitC_congr_config`), for odd `L` and
+`m ≥ 2`. -/
+theorem unitC2Bilin_apply_congr_config (hL : Odd L) (hm : 2 ≤ m) {V' : Config N (L * m)}
+    {μ : Fin 4} {y : Site m}
+    (h : ∀ σ w, blockPair L μ y w → blockPair L μ y (w + unit _ σ) → V σ w = V' σ w)
+    (B B' : Form1 N (L * m)) :
+    unitC2Bilin r L V B B' μ y = unitC2Bilin r L V' B B' μ y := by
+  simp only [unitC2Bilin_apply, unitC_congr_config hL hm h]
 
 end UnitC2
 

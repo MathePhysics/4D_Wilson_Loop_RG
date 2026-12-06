@@ -460,6 +460,18 @@ info: 'CoreLean.WilsonLoop.Scales.two_mul_blockRadius_add_one_cast' depends on a
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.two_mul_blockRadius_add_one_cast
 
+/--
+info: 'CoreLean.WilsonLoop.scaleSite_cast' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.scaleSite_cast
+
+/--
+info: 'CoreLean.WilsonLoop.up_eq_cast_scaleSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.up_eq_cast_scaleSite
+
 /-! ### `Core.RegularDataBridge` -/
 
 /--

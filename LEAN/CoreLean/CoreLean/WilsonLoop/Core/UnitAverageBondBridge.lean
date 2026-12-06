@@ -287,18 +287,6 @@ section Hypothesis
 variable {m L : ℕ} [NeZero (L * m)] {G : GaugeGroup N} {V : Config N (L * m)}
   {c : Fin 4 × Site m} {u : Site (L * m) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : Form1 N (L * m)}
 
-/-- `4 ⌊L/2⌋ + 2 = 2 L` for odd `L`. -/
-theorem _root_.Nat.four_mul_div_two_add_two_of_odd {L : ℕ} (hL : Odd L) :
-    4 * (L / 2) + 2 = 2 * L := by
-  have := Nat.two_mul_div_two_add_one_of_odd hL
-  omega
-
-omit [NeZero (L * m)] in
-/-- For odd `L`, the condition `4h + 2 ≤ n` of `BondHyp` at `h = L / 2`, `n = L m` is `m ≥ 2`. -/
-theorem four_mul_div_two_add_two_le_mul_iff (hL : Odd L) : 4 * (L / 2) + 2 ≤ L * m ↔ 2 ≤ m := by
-  rw [Nat.four_mul_div_two_add_two_of_odd hL, mul_comm 2 L]
-  exact Nat.mul_le_mul_left_iff hL.pos
-
 /-- **Upstream's `BondHyp` gives our hypothesis of `lem:unit-average-bond`**: `BondHyp` at the fine
 site `scaleSite L y` of the bond `c = (μ, y)`, with `h = L / 2` and any `r_M`, gives
 `IsNearTrivialWith` with the radius `r_0²/(32 L³)` of `BondHyp` and the values of `A` in `𝔤^c` on

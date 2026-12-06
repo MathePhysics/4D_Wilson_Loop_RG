@@ -315,3 +315,15 @@ info: 'CoreLean.WilsonLoop.unitC2_apply' depends on axioms: [propext, Classical.
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitC2_apply
+
+/--
+info: 'Nat.four_mul_div_two_add_two_of_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Nat.four_mul_div_two_add_two_of_odd
+
+/--
+info: 'CoreLean.WilsonLoop.four_mul_div_two_add_two_le_mul_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.four_mul_div_two_add_two_le_mul_iff

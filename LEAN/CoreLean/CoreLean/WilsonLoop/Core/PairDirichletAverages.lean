@@ -24,6 +24,8 @@ torus are therefore the Core's operators of the pair.
   `retainedLayerInverseL_univ`: upstream's `G_1`, `H_1` and `(Q G_1 Q^*)^{-1}` on the
   torus at the pair `(d.U, d.J)` are `G1`, `H1` and `blockFormInverse` of `d`, for a pair `d` with
   `𝖺 = 1` and the Dirichlet domain `𝕋` whose averages agree with the holomorphic ones on the cones.
+* `CoreLean.PairConcrete.Data.AgreesWithHolomorphic.H1_torus`, `blockOperator_torus`: `H1` and
+  `blockOperator` at upstream's pair of the torus are those of `d`.
 
 ## References
 
@@ -91,6 +93,19 @@ theorem retainedLayerInverseL_univ :
       blockFormInverse hG S d := by
   rw [WalkLocal.retainedLayerInverseL_dirichletG1_torus, ← d.withAverages_holomorphic_eq haa hΩ,
     blockFormInverse_withAverages hG h]
+
+/-- **`H_1` at upstream's pair of the torus is the Core's**, under the hypotheses of
+`dirichletH1_univ` (`H1_withAverages`). -/
+theorem H1_torus :
+    H1 S hG (WalkLocal.retainedFunctionalData Set.univ d.U d.J) = H1 S hG d := by
+  rw [← d.withAverages_holomorphic_eq haa hΩ, H1_withAverages hG h]
+
+/-- **`(Q G_1 Q^*)^{-1} - 𝖺` at upstream's pair of the torus is the Core's**, under the hypotheses
+of `dirichletH1_univ` (`blockOperator_withAverages`). -/
+theorem blockOperator_torus :
+    blockOperator hG S (WalkLocal.retainedFunctionalData Set.univ d.U d.J) =
+      blockOperator hG S d := by
+  rw [← d.withAverages_holomorphic_eq haa hΩ, blockOperator_withAverages hG h]
 
 end Data.AgreesWithHolomorphic
 
