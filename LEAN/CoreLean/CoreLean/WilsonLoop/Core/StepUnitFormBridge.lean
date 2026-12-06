@@ -24,28 +24,29 @@ of the data (`CoordSetting.IsUnitFormSetting`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff`,
-  `CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff`: upstream's point of a point of
-  `T^{(j)}` lies in `Ω_i`, resp. in the layer `Γ_j`, of `D.toSeqDom` iff it does for `D`.
-* `CoreLean.WilsonLoop.DomainSeq.cast_mem_cO_iff`, `cast_mem_bO_iff`: upstream's sets `𝖼(𝒪)` and
-  `𝖻(𝒪)` of `D.toSeqDom` are the bonds meeting `Ω_{n+1}` of `T^{(n+1)}` and of `T^{(n)}`.
+* `CoreLean.WilsonLoop.DomainSeq.cast_mem_bondsMeeting_iff`: upstream's bonds of `T^{(j)}` with
+  an end in `Ω_i` of `D.toSeqDom` are the bonds of `Scales.bondsMeeting j (Ω_i)`;
+  `cast_mem_cO_iff`, `cast_mem_bO_iff`: upstream's sets `𝖼(𝒪)` and `𝖻(𝒪)` of `D.toSeqDom` are the
+  bonds meeting `Ω_{n+1}` of `T^{(n+1)}` and of `T^{(n)}`.
 * `CoreLean.WilsonLoop.DomainSeq.map_layer_eq_stepLayerSites`: the layer `Γ_{n+1}` of `D` is
   upstream's set of sites of `𝐆^{(2)}`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData_cast`: the transported data of the step are
   `UnitFormData.ofSeqDom` of `D.toSeqDom`; `unitForm_stepData` (the forms agree).
 * `CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil`,
-  `unitForm_stepData_cast_self`: our form of the step, on the forms supported on `𝖻(𝒪)`, is the
-  symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal, at a
+  `unitForm_stepData_cast_eq_unitForm`: our form of the step, on the forms supported on `𝖻(𝒪)`, is
+  the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal, at a
   coordinate setting of the data.
 
 ## Implementation notes
 
 * **The transport.**  The block lattices are identified along `DomainSeq.cellNum_eq_nn` (the
   convention for statements about `D.toSeqDom`), the forms of the unit lattices along
-  `DomainSeq.nn_oldSeqDom`: upstream's `T^{(n)}` has `L · cellNum (n + 1)` sites per side.
-* **The pair.**  The pair of `stepData` is `pairData` of the old sequence at `U` and `J` read on its
-  fine lattice; upstream's old sequence `RetainedUnit.oldSeq D.toSeqDom n` is `D.oldSeqDom n` by
-  definition, so the pair needs no transport.
+  `DomainSeq.nn_toSeqDom_eq_L_mul_cellNum`: upstream's `T^{(n)}` has `L · cellNum (n + 1)` sites
+  per side.  Upstream's points of `T^{(j)}` in `Ω_i` and in the layers are ours by
+  `DomainSeq.levelPoint_cast_mem_Ω_iff`, `levelPoint_cast_mem_Γ_iff` (`Core/RegularDataBridge.lean`).
+* **The pair.**  The sequence of `stepData` is upstream's old sequence
+  `RetainedUnit.oldSeq D.toSeqDom n`, and its pair is `pairData` of it at `U` and `J` read on its
+  fine lattice, so the pair needs no transport.
 
 ## References
 
@@ -69,63 +70,33 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e h
 
 /-! ### Upstream's sets of a step -/
 
-/-- The order `n` of a step, `n + 1 ≤ k`, is an order below upstream's `k` of `D.toSeqDom`: the
-hypothesis `n < k` of upstream's statements on `D.toSeqDom`, with their type. -/
-theorem lt_toSeqDom_k {n : ℕ} (hn : n + 1 ≤ S.k) : n < D.toSeqDom.k :=
-  hn
-
-/-- The fine lattice of the scales is upstream's fine lattice of upstream's old sequence
-`RetainedUnit.oldSeq D.toSeqDom n` (which is `D.oldSeqDom n`), with the type of upstream's
-statements. -/
-theorem size_eq_N0_oldSeq (n : ℕ) : S.size = SequenceAverages.N0 (oldSeq D.toSeqDom n) :=
-  D.size_eq_N0
-
-/-- Upstream's lattice `T^{(n)}` of `D.toSeqDom` is the unit lattice of `T^{(n+1)}` of the scales,
-with `L · cellNum (n + 1)` sites per side (`nn_oldSeqDom`, with the type of upstream's
-statements). -/
-theorem nn_toSeqDom_eq {n : ℕ} (hn : n + 1 ≤ S.k) :
-    nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n = S.L * S.cellNum (n + 1) :=
-  D.nn_oldSeqDom hn
-
-/-- **Upstream's point of a point of `T^{(j)}` lies in `Ω_i` of `D.toSeqDom` iff its centre lies in
-`Ω_i`.** -/
-theorem levelPoint_cast_mem_Ω_iff {i j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j)) :
-    levelPoint D.toSeqDom j (y.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Ω i ↔
-      (S.cells j hj).centre y ∈ D.Ω i := by
-  rw [D.levelPoint_cast hj]
-  exact D.emb_mem_toSeqDom_Ω
-
-/-- **The layers of the two models agree** (`eq:layers`): upstream's point of a point `y` of
-`T^{(j)}` lies in upstream's layer `Γ_j = (Ω_j ∩ T^{(j)}) \ Ω_{j+1}` of `D.toSeqDom` iff `y` lies in
-the layer `Γ_j` of `D`. -/
-theorem levelPoint_cast_mem_Γ_iff {j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j)) :
-    levelPoint D.toSeqDom j (y.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Γ j ↔ y ∈ D.layer j hj := by
-  refine Iff.trans ?_ (D.mem_layer (c := y)).symm
-  rw [Finset.mem_sdiff, SeqDom.Γ, Set.mem_sdiff, Set.mem_inter_iff,
-    D.levelPoint_cast_mem_Ω_iff hj, D.levelPoint_cast_mem_Ω_iff hj]
-  exact and_congr_left' (and_iff_left (levelPoint_mem_lattice D.toSeqDom hj _))
+/-- **Upstream's bonds of `T^{(j)}` with an end in `Ω_i` are ours**: a bond `(μ, y)` of `T^{(j)}`,
+read at upstream's points along `cellNum = nn`, has an end in `Ω_i` of `D.toSeqDom` iff it lies in
+`Scales.bondsMeeting j (Ω_i)`.  Upstream's `𝖼(𝒪)` and `𝖻(𝒪)` are the cases `j = n + 1`, `j = n`,
+`i = n + 1` (`cast_mem_cO_iff`, `cast_mem_bO_iff`). -/
+theorem cast_mem_bondsMeeting_iff {i j : ℕ} (hj : j ≤ S.k) (b : Fin 4 × Site (S.cellNum j)) :
+    (levelPoint D.toSeqDom j (b.2.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Ω i ∨
+        levelPoint D.toSeqDom j (b.2.cast (D.cellNum_eq_nn hj) + unit _ b.1) ∈ D.toSeqDom.Ω i) ↔
+      b ∈ S.bondsMeeting j hj (D.Ω i) := by
+  refine Iff.trans ?_ Scales.mem_bondsMeeting.symm
+  refine or_congr (D.levelPoint_cast_mem_Ω_iff hj _) ?_
+  have h := D.levelPoint_cast_mem_Ω_iff (i := i) hj (b.2 + unit _ b.1)
+  rw [Site.cast_add_unit] at h
+  exact h
 
 /-- **Upstream's `𝖼(𝒪)` of `D.toSeqDom` is the set of the bonds of `T^{(n+1)}` meeting `Ω_{n+1}`**
 (`def:step-setting`(i)), the bonds read along `cellNum = nn`. -/
 theorem cast_mem_cO_iff {n : ℕ} (hn : n + 1 ≤ S.k) (c : Fin 4 × Site (S.cellNum (n + 1))) :
     (c.1, c.2.cast (D.cellNum_eq_nn hn)) ∈ cO D.toSeqDom n ↔
-      c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)) := by
-  refine Iff.trans ?_ Scales.mem_bondsMeeting.symm
-  refine or_congr (D.levelPoint_cast_mem_Ω_iff hn _) ?_
-  have h := D.levelPoint_cast_mem_Ω_iff (i := n + 1) hn (c.2 + unit _ c.1)
-  rw [Site.cast_add_unit] at h
-  exact h
+      c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1)) :=
+  D.cast_mem_bondsMeeting_iff hn c
 
 /-- **Upstream's `𝖻(𝒪)` of `D.toSeqDom` is the set of the bonds of `T^{(n)}` meeting `Ω_{n+1}`**
 (`def:step-setting`(i)), the bonds read along `cellNum = nn`. -/
 theorem cast_mem_bO_iff {n : ℕ} (hn : n ≤ S.k) (b : Fin 4 × Site (S.cellNum n)) :
     (b.1, b.2.cast (D.cellNum_eq_nn hn)) ∈ bO D.toSeqDom n ↔
-      b ∈ S.bondsMeeting n hn (D.Ω (n + 1)) := by
-  refine Iff.trans ?_ Scales.mem_bondsMeeting.symm
-  refine or_congr (D.levelPoint_cast_mem_Ω_iff hn _) ?_
-  have h := D.levelPoint_cast_mem_Ω_iff (i := n + 1) hn (b.2 + unit _ b.1)
-  rw [Site.cast_add_unit] at h
-  exact h
+      b ∈ S.bondsMeeting n hn (D.Ω (n + 1)) :=
+  D.cast_mem_bondsMeeting_iff hn b
 
 /-- **The layer `Γ_{n+1}` of `D` is upstream's set of the sites of `𝐆^{(2)}`**
 (`eq:unit-gauge-fixing`), read along `cellNum = nn`. -/
@@ -159,7 +130,7 @@ the old sequence, with the transported sets of the coordinates (whose coarse bon
 `𝖼(𝒪)`, `mem_coarse_cast_stepCoordinateSets`). -/
 theorem stepData_cast :
     (D.stepData r n hn U J).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn) =
-      UnitFormData.ofSeqDom D.toSeqDom n (D.lt_toSeqDom_k hn) r
+      UnitFormData.ofSeqDom D.toSeqDom n (hn) r
         (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)
         ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) := by
   simp only [UnitFormData.cast, stepData, UnitFormData.ofSeqDom]
@@ -175,7 +146,7 @@ theorem unitForm_stepData
       D.toSeqDom.L * nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (n + 1))
     (B B' : Form1 N (S.L * S.cellNum (n + 1))) :
     unitForm hG (D.stepData r n hn U J) B B' =
-      unitForm hG (UnitFormData.ofSeqDom D.toSeqDom n (D.lt_toSeqDom_k hn) r
+      unitForm hG (UnitFormData.ofSeqDom D.toSeqDom n (hn) r
           (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)
           ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)))
         (Form1.cast h B) (Form1.cast h B') := by
@@ -187,7 +158,7 @@ variable {D r hn U J} {rM : ℝ}
 
 /-- **Our form of a step is the symmetrisation of upstream's `unitBil`** (Core, `eq:unit-form`), on
 the forms of upstream's `T^{(n)}` supported on `𝖻(𝒪)`, read on the unit lattice of `T^{(n+1)}`
-(`nn_toSeqDom_eq`), at a coordinate setting `σ` of the data (`CoordSetting.IsUnitFormSetting`), if
+(`nn_toSeqDom_eq_L_mul_cellNum`), at a coordinate setting `σ` of the data (`CoordSetting.IsUnitFormSetting`), if
 the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair of the step are those of upstream's pair
 of the torus (`hblock`, `hH1`; at a pair whose averages agree with the holomorphic ones,
 `PairConcrete.Data.AgreesWithHolomorphic.blockOperator_torus`, `H1_torus`). -/
@@ -198,11 +169,11 @@ theorem unitForm_stepData_cast_eq_unitBil
     (hH1 : H1 (oldSeq D.toSeqDom n) hG (D.stepData r n hn U J).pair =
       H1 (oldSeq D.toSeqDom n) hG (WalkLocal.retainedFunctionalData Set.univ
         (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)))
-    (hσ : σ.IsUnitFormSetting (D.lt_toSeqDom_k hn) r (U.cast (D.size_eq_N0_oldSeq n))
+    (hσ : σ.IsUnitFormSetting (hn) r (U.cast (D.size_eq_N0_oldSeq n))
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)))
     (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) (hX' : ∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) :
-    unitForm hG (D.stepData r n hn U J) (Form1.cast (D.nn_toSeqDom_eq hn) X)
-        (Form1.cast (D.nn_toSeqDom_eq hn) X') =
+    unitForm hG (D.stepData r n hn U J) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
       (2 : ℂ)⁻¹ * (unitBil hG D.toSeqDom n Set.univ (U.cast (D.size_eq_N0_oldSeq n))
           (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
         unitBil hG D.toSeqDom n Set.univ (U.cast (D.size_eq_N0_oldSeq n))
@@ -213,18 +184,18 @@ theorem unitForm_stepData_cast_eq_unitBil
 
 /-- **`eq:unit-form`: our form of a step is upstream's on the diagonal**, on the forms supported on
 `𝖻(𝒪)`, under the hypotheses of `unitForm_stepData_cast_eq_unitBil`. -/
-theorem unitForm_stepData_cast_self
+theorem unitForm_stepData_cast_eq_unitForm
     (hblock : blockOperator hG (oldSeq D.toSeqDom n) (D.stepData r n hn U J).pair =
       blockOperator hG (oldSeq D.toSeqDom n) (WalkLocal.retainedFunctionalData Set.univ
         (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)))
     (hH1 : H1 (oldSeq D.toSeqDom n) hG (D.stepData r n hn U J).pair =
       H1 (oldSeq D.toSeqDom n) hG (WalkLocal.retainedFunctionalData Set.univ
         (U.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J)))
-    (hσ : σ.IsUnitFormSetting (D.lt_toSeqDom_k hn) r (U.cast (D.size_eq_N0_oldSeq n))
+    (hσ : σ.IsUnitFormSetting (hn) r (U.cast (D.size_eq_N0_oldSeq n))
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)))
     (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) :
-    unitForm hG (D.stepData r n hn U J) (Form1.cast (D.nn_toSeqDom_eq hn) X)
-        (Form1.cast (D.nn_toSeqDom_eq hn) X) =
+    unitForm hG (D.stepData r n hn U J) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
       RetainedUnit.unitForm hG D.toSeqDom n Set.univ (U.cast (D.size_eq_N0_oldSeq n))
         (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X := by
   rw [D.unitForm_stepData r hn U J hG

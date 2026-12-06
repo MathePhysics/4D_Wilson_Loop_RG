@@ -27,7 +27,7 @@ of domains after the order `n`.
   after an order beyond which the domains are empty does not change the sequence.
 * `CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate`: the truncation is upstream's
   `Lattices.SeqDom.truncate` (`RetainedGaugeTruncation.lean`), on which the old sequence of a step
-  is defined (`DomainSeq.oldSeqDom`).
+  is defined (upstream's `RetainedUnit.oldSeq`, `DomainSeq.oldSeq_toSeqDom`).
 
 ## References
 

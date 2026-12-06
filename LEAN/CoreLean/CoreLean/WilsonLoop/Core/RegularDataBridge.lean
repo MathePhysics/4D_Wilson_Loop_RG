@@ -32,6 +32,9 @@ of `T^{(1)}` (every support for `M₁ ≥ L`, and the torus), for a sequence wit
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff`,
+  `CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff`: upstream's point of a point of
+  `T^{(j)}` lies in `Ω_i`, resp. in the layer `Γ_j`, of `D.toSeqDom` iff it does for `D`.
 * `CoreLean.WilsonLoop.DomainSeq.levelPoint_cast`,
   `CoreLean.WilsonLoop.DomainSeq.levelPoint_dataCorner_cast`,
   `CoreLean.WilsonLoop.DomainSeq.isDataPlaquette_cast_iff`: upstream's points of `T^{(j)}`, the
@@ -132,6 +135,24 @@ theorem levelPoint_cast {j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j)) :
     Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl _)
   exact (congrArg (levelPoint D.toSeqDom j) (D.crd_emb_centre hj y)).symm.trans
     (levelPoint_crd D.toSeqDom hj hT)
+
+/-- **Upstream's point of a point of `T^{(j)}` lies in `Ω_i` of `D.toSeqDom` iff its centre lies in
+`Ω_i`.** -/
+theorem levelPoint_cast_mem_Ω_iff {i j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j)) :
+    levelPoint D.toSeqDom j (y.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Ω i ↔
+      (S.cells j hj).centre y ∈ D.Ω i := by
+  rw [D.levelPoint_cast hj]
+  exact D.emb_mem_toSeqDom_Ω
+
+/-- **The layers of the two models agree** (`eq:layers`): upstream's point of a point `y` of
+`T^{(j)}` lies in upstream's layer `Γ_j = (Ω_j ∩ T^{(j)}) \ Ω_{j+1}` of `D.toSeqDom` iff `y` lies in
+the layer `Γ_j` of `D`. -/
+theorem levelPoint_cast_mem_Γ_iff {j : ℕ} (hj : j ≤ S.k) (y : Site (S.cellNum j)) :
+    levelPoint D.toSeqDom j (y.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Γ j ↔ y ∈ D.layer j hj := by
+  refine Iff.trans ?_ (D.mem_layer (c := y)).symm
+  rw [Finset.mem_sdiff, SeqDom.Γ, Set.mem_sdiff, Set.mem_inter_iff,
+    D.levelPoint_cast_mem_Ω_iff hj, D.levelPoint_cast_mem_Ω_iff hj]
+  exact and_congr_left' (and_iff_left (levelPoint_mem_lattice D.toSeqDom hj _))
 
 /-- The bond `(μ, y)` of `T^{(j)}` is a bond of the layer `Γ_j` of `D.toSeqDom`, read at upstream's
 point of `y`, if and only if it is one of `D`. -/

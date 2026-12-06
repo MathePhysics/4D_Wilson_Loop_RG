@@ -223,7 +223,7 @@ theorem IsStepSetting.isUnitFormSetting
     (hcset : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n)
     (hVref : σ.Vref =
       averaged D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) n) :
-    σ.IsUnitFormSetting (D.lt_toSeqDom_k hn) r
+    σ.IsUnitFormSetting (hn) r
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
       ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) :=
   CoordSetting.IsUnitFormSetting.of_r0 hr σ (fun c hcσ ↦ (hcset c).1 hcσ)
@@ -259,7 +259,7 @@ theorem stepBackground_agrees_and_isUnitFormSetting
           D.toSeqDom.mT D.toSeqDom.k n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n) →
         σ.Vref = averaged D.toSeqDom ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) n →
-        σ.IsUnitFormSetting (D.lt_toSeqDom_k hn) r
+        σ.IsUnitFormSetting (hn) r
           ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
           ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) := by
   by_cases hL : 0 < L
@@ -301,7 +301,7 @@ theorem stepBackgroundData_unitForm_eq_unitBil
         ∀ X X' : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n),
           (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) → (∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) →
           unitForm hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
-              (Form1.cast (D.nn_toSeqDom_eq hn) X) (Form1.cast (D.nn_toSeqDom_eq hn) X') =
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
             (2 : ℂ)⁻¹ *
               (unitBil hG D.toSeqDom n Set.univ
                   ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
@@ -337,7 +337,7 @@ theorem stepBackgroundData_unitForm_self
         ∀ X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n),
           (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) →
           unitForm hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
-              (Form1.cast (D.nn_toSeqDom_eq hn) X) (Form1.cast (D.nn_toSeqDom_eq hn) X) =
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
             RetainedUnit.unitForm hG D.toSeqDom n Set.univ
               ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast (D.size_eq_N0_oldSeq n))
               (Form1.cast (D.size_eq_N0_oldSeq n) (D.stepCurrent hr hG 𝔱 a₀v a₁v V)) σ X := by
@@ -346,7 +346,7 @@ theorem stepBackgroundData_unitForm_self
     X hX ↦ ?_⟩
   obtain ⟨hagree, hσ⟩ := H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB
   unfold stepBackgroundData
-  exact D.unitForm_stepData_cast_self hG (hagree.blockOperator_torus hG rfl rfl).symm
+  exact D.unitForm_stepData_cast_eq_unitForm hG (hagree.blockOperator_torus hG rfl rfl).symm
     (hagree.H1_torus hG rfl rfl).symm (hσ σ hcset hVref) hX
 
 end DomainSeq

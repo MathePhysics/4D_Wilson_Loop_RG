@@ -249,18 +249,6 @@ info: 'CoreLean.RetainedUnit.unitForm_univ' depends on axioms: [propext, Classic
 /-! ### `Core.StepUnitFormBridge` -/
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff
-
-/--
 info: 'CoreLean.WilsonLoop.DomainSeq.cast_mem_cO_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -307,10 +295,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil' depends 
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.cast_mem_bondsMeeting_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_self
+#print axioms CoreLean.WilsonLoop.DomainSeq.cast_mem_bondsMeeting_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm
 
 /-! ### `Core.StepUnitFormSetting` -/
 
@@ -425,12 +421,6 @@ info: 'CoreLean.RetainedUnit.BondHyp.cast' depends on axioms: [propext, Classica
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.BondHyp.cast
-
-/--
-info: 'CoreLean.RetainedUnit.oldSeq_eq_truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RetainedUnit.oldSeq_eq_truncate
 
 /--
 info: 'CoreLean.Lattices.SeqDom.nn_eq_L_mul' depends on axioms: [propext, Classical.choice, Quot.sound]

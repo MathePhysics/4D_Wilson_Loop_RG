@@ -472,26 +472,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_o
 /-! ### `Core.StepUnitData` -/
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.oldSeqDom_eq_toSeqDom_truncate' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.oldSeqDom_eq_toSeqDom_truncate
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeqDom
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.nn_oldSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.nn_oldSeqDom
-
-/--
 info: 'CoreLean.WilsonLoop.DomainSeq.coarse_stepCoordinateSets' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -510,6 +490,30 @@ info: 'CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground' depends on 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground
+
+/--
+info: 'CoreLean.RetainedUnit.oldSeq_eq_truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.oldSeq_eq_truncate
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.oldSeq_toSeqDom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.oldSeq_toSeqDom
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.size_eq_N0_oldSeq
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.nn_toSeqDom_eq_L_mul_cellNum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.nn_toSeqDom_eq_L_mul_cellNum
 
 /-! ### `Core.UnitCovariance` -/
 

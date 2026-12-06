@@ -1,4 +1,5 @@
 import CoreLean.Hessian
+import CoreLean.RetainedUnitForm
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFields
@@ -22,8 +23,6 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.oldSeqDom D n`: the old sequence of a step of the order `n`,
-  upstream's truncation `Lattices.SeqDom.truncate` of `D.toSeqDom`.
 * `CoreLean.WilsonLoop.DomainSeq.stepCoordinateSets D n hn`: the sets of the coordinates of the
   step, `𝖼(𝒪)` and `𝖻(𝒪) ∪ {b_0(c) | c ∈ 𝖼(𝒪)}`, whose star bonds are `𝖻^*(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData D r n hn U J`: the data of the form of the unit lattice
@@ -34,6 +33,10 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
 
 ## Main statements
 
+* `CoreLean.RetainedUnit.oldSeq_eq_truncate`: upstream's old sequence of a step
+  (`RetainedUnit.oldSeq`) is upstream's truncation (`Lattices.SeqDom.truncate`);
+  `CoreLean.WilsonLoop.DomainSeq.oldSeq_toSeqDom`: the old sequence of a step of the order `n`,
+  `RetainedUnit.oldSeq D.toSeqDom n`, is the sequence of `D.truncate n`.
 * `CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets`: the star bonds of the coordinate
   sets are `𝖻^*(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`: the average `V^{(n)}` of the
@@ -74,27 +77,34 @@ open Lattices SequenceAverages MultiscaleAverages
 
 /-! ### The old sequence -/
 
+/-- **Upstream's old sequence of a step is upstream's truncation**: `RetainedUnit.oldSeq S n`
+(`RetainedUnitForm.lean`) and `Lattices.SeqDom.truncate S n` (`RetainedGaugeTruncation.lean`),
+both `Ω'_j = Ω_j` for `j ≤ n` and `Ω'_j = ∅` for `j > n`, are the same sequence. -/
+theorem _root_.CoreLean.RetainedUnit.oldSeq_eq_truncate (S : SeqDom) (n : ℕ) :
+    RetainedUnit.oldSeq S n = S.truncate n :=
+  rfl
+
 namespace DomainSeq
+
+open RetainedUnit
 
 variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R]
 
-/-- **The old sequence of a step of the order `n`** (Core, `def:step-setting`):
-`𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_n`, upstream's truncation after the order `n` of the sequence of domains on the
-torus; it is the sequence of `D.truncate n` (`oldSeqDom_eq_toSeqDom_truncate`). -/
-def oldSeqDom (n : ℕ) : SeqDom :=
-  D.toSeqDom.truncate n
-
-theorem oldSeqDom_eq_toSeqDom_truncate (n : ℕ) : D.oldSeqDom n = (D.truncate n).toSeqDom :=
-  (D.toSeqDom_truncate n).symm
+/-- **The old sequence of a step of the order `n`** (Core, `def:step-setting`),
+`𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_n`, upstream's `RetainedUnit.oldSeq D.toSeqDom n`, is the sequence of
+`D.truncate n`. -/
+theorem oldSeq_toSeqDom (n : ℕ) : oldSeq D.toSeqDom n = (D.truncate n).toSeqDom :=
+  (oldSeq_eq_truncate _ n).trans (D.toSeqDom_truncate n).symm
 
 /-- The fine lattice of the scales is upstream's fine lattice of the old sequence. -/
-theorem size_eq_N0_oldSeqDom (n : ℕ) : S.size = SequenceAverages.N0 (D.oldSeqDom n) :=
+theorem size_eq_N0_oldSeq (n : ℕ) : S.size = SequenceAverages.N0 (oldSeq D.toSeqDom n) :=
   D.size_eq_N0
 
-/-- The lattice of the level `n` of the old sequence is the unit lattice of `T^{(n+1)}`, with
-`L · cellNum (n + 1)` sites per side. -/
-theorem nn_oldSeqDom {n : ℕ} (hn : n + 1 ≤ S.k) :
-    nn (hS (D.oldSeqDom n)) (D.oldSeqDom n).mT (D.oldSeqDom n).k n = S.L * S.cellNum (n + 1) :=
+/-- **Upstream's lattice `T^{(n)}` of `D.toSeqDom` is the unit lattice of `T^{(n+1)}`**, with
+`L · cellNum (n + 1)` sites per side.  It is also the lattice of the level `n` of the old sequence
+(whose parameters are those of `D.toSeqDom`). -/
+theorem nn_toSeqDom_eq_L_mul_cellNum {n : ℕ} (hn : n + 1 ≤ S.k) :
+    nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n = S.L * S.cellNum (n + 1) :=
   (D.cellNum_eq_nn (by omega)).symm.trans (S.L_mul_cellNum_succ (by omega)).symm
 
 /-! ### The sets of the coordinates of a step -/
@@ -146,19 +156,19 @@ variable [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : Doma
 sequence. -/
 def stepData (U : Config N S.size) (J : Form1 N S.size) :
     UnitFormData N S.L (S.cellNum (n + 1)) where
-  S := D.oldSeqDom n
+  S := RetainedUnit.oldSeq D.toSeqDom n
   r := r
-  U := U.cast (D.size_eq_N0_oldSeqDom n)
-  J := Form1.cast (D.size_eq_N0_oldSeqDom n) J
+  U := U.cast (D.size_eq_N0_oldSeq n)
+  J := Form1.cast (D.size_eq_N0_oldSeq n) J
   aa := 1
   n := n
-  nn_eq := D.nn_oldSeqDom hn
+  nn_eq := D.nn_toSeqDom_eq_L_mul_cellNum hn
   sets := D.stepCoordinateSets n hn
   gaugeSites := D.layer (n + 1) hn
 
 omit [NeZero N] in
 /-- **The pair of a step is a pair of the truncated sequence**: the old sequence is the sequence
-of `D.truncate n` (`oldSeqDom_eq_toSeqDom_truncate`), so a property of the pairs `pairData` of the
+of `D.truncate n` (`oldSeq_toSeqDom`), so a property of the pairs `pairData` of the
 sequence of `D.truncate n` with `𝖺 = 1`, at the configuration `U` read on its fine lattice and at
 every current, holds for the pair of the data of the step at `(U, J)`.  The property is a family
 `P` over the sequences, so that it can be transported along the equality of the sequences. -/
@@ -171,7 +181,7 @@ theorem stepData_pair_of_truncate {U : Config N S.size} {J : Form1 N S.size}
       (J' : Form1 N (SequenceAverages.N0 S')), P S' (pairData S' r (U.cast e') J' 1) := by
     rintro _ rfl e' J'
     exact hP J'
-  exact key _ (D.oldSeqDom_eq_toSeqDom_truncate n).symm _ _
+  exact key _ (D.oldSeq_toSeqDom n).symm _ _
 
 end DomainSeq
 

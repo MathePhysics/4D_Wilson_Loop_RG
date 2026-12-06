@@ -68,7 +68,7 @@ this identity, then specialises to the torus.
   torus of any `Scales` with `n + 1 ≤ k` steps.  The block size `M = L^e` and the separation `R`
   of the sequence are parameters of the Core's torus setting and are kept as parameters.  That
   `Z^{(n)}` does not depend on them is not proved: the data of the step reads the old sequence of
-  upstream (`DomainSeq.oldSeqDom`), which records them.
+  upstream (`RetainedUnit.oldSeq D.toSeqDom n`), which records them.
 * **Not here.**  The identification of `log Z^{(k)}(U)` with the sum of the family of order zero
   (the rest of `lem:zero-coupling-family`) needs `lem:jacobian-factor`(iv) and
   `lem:determinant-polymers`(iii).

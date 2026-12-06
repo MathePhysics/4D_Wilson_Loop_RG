@@ -480,6 +480,18 @@ info: 'CoreLean.WilsonLoop.Data.IsInteriorRegular.mono' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.IsInteriorRegular.mono
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Ω_iff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.levelPoint_cast_mem_Γ_iff
+
 /-! ### `Core.SeqDomBridge` -/
 
 /--

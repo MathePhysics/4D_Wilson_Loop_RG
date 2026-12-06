@@ -192,10 +192,6 @@ variable (S : SeqDom) {n : ℕ}
 
 @[simp] theorem hS_oldSeq (n : ℕ) : hS (oldSeq S n) = hS S := rfl
 
-/-- The old sequence of a step is the truncated sequence. -/
-theorem oldSeq_eq_truncate (n : ℕ) : oldSeq S n = S.truncate n :=
-  rfl
-
 /-- **Upstream's `T^{(n)}` is the unit lattice of `T^{(n+1)}`**: `nn n = L · nn (n + 1)`. -/
 theorem _root_.CoreLean.Lattices.SeqDom.nn_eq_L_mul (hn : n < S.k) :
     nn (hS S) S.mT S.k n = S.L * nn (hS S) S.mT S.k (n + 1) := by
