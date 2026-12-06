@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.BlockHolonomiesII
+import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 /-!
 # The domain of the average for fields with small plaquettes
@@ -58,11 +59,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open LatticePaths BlockPaths BlockHolonomies AverageHolo
-
-/-- A plaquette whose corners lie in `R` has its corners in every superset of `R`. -/
-theorem _root_.CoreLean.LatticePaths.PlaqIn.mono {m : ℕ} {R R' : Set (Site m)} {μ ν : Fin 4}
-    {x : Site m} (hx : PlaqIn R μ ν x) (h : R ⊆ R') : PlaqIn R' μ ν x :=
-  ⟨h hx.1, h hx.2.1, h hx.2.2.1, h hx.2.2.2⟩
 
 /-- Upstream's bound `PlaqBoundHS U R α` on the plaquettes with corners in `R` is antitone in `R`
 and monotone in `α`. -/

@@ -8,6 +8,8 @@ import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import CoreLean.WilsonLoop.Lattice.GaugeTransform
 import CoreLean.WilsonLoop.Lattice.Glue
+import CoreLean.WilsonLoop.Lattice.PlaqIn
+import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 /-!
@@ -15,9 +17,10 @@ import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/Lattice.lean`
 and `CoreLean/WilsonLoop/Lattice/`: gauge fields, gauge transformations, the axial gauge in a
-box, the transport of configurations and fields along an equality of sizes, and the parallel
-transport of configurations near the identity.  The guards are grouped by the module which
-declares the result; each fails the build if the list of axioms of the declaration changes.
+box, the transport of configurations and fields along an equality of sizes, the parallel
+transport of configurations near the identity, the plaquettes with corners in a set, and the
+action term, curvature and current of trivial plaquettes.  The guards are grouped by the module
+which declares the result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Lattice` -/
@@ -585,6 +588,88 @@ info: 'CoreLean.WilsonLoop.GField.continuous_restrict' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.continuous_restrict
+
+/-! ### `Lattice.PlaqIn` -/
+
+/--
+info: 'CoreLean.LatticePaths.PlaqIn.mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.PlaqIn.mono
+
+/--
+info: 'CoreLean.LatticePaths.PlaqIn.swap' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.PlaqIn.swap
+
+/--
+info: 'CoreLean.LatticePaths.plaqIn_comm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.LatticePaths.plaqIn_comm
+
+/-! ### `Lattice.TrivialPlaquettes` -/
+
+/--
+info: 'CoreLean.WilsonLoop.re_actionTerm_eq_half_mul_hs_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.re_actionTerm_eq_half_mul_hs_sq
+
+/--
+info: 'CoreLean.WilsonLoop.re_actionTerm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.re_actionTerm_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.re_actionTerm_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.re_actionTerm_eq_zero_iff
+
+/--
+info: 'CoreLean.WilsonLoop.curv_apply_eq_zero_of_plaq_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curv_apply_eq_zero_of_plaq_eq_one
+
+/--
+info: 'CoreLean.WilsonLoop.current_apply_eq_zero_of_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.current_apply_eq_zero_of_six
+
+/--
+info: 'CoreLean.WilsonLoop.plaq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaq_one
+
+/--
+info: 'CoreLean.WilsonLoop.actionTerm_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.actionTerm_one
+
+/--
+info: 'CoreLean.WilsonLoop.curv_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curv_one
+
+/--
+info: 'CoreLean.WilsonLoop.current_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.current_one
+
+/--
+info: 'CoreLean.WilsonLoop.actionTerm_eq_half_mul_hs_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.actionTerm_eq_half_mul_hs_sq
 
 /-! ### `Lattice.WeightedAction` -/
 

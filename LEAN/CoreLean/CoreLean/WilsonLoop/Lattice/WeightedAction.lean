@@ -124,10 +124,14 @@ theorem weightedAction_gauge (w : Site n → ℝ) (U : Config N n) (u : Site n �
     weightedAction w (U.gauge u) = weightedAction w U := by
   simp only [weightedAction, actionTerm_gauge]
 
-/-- The summands of the action at a gauge field are real (Core, `lem:action`(i)). -/
-theorem im_actionTerm_eq_zero {U : Config N n} (hU : U.IsGaugeField) (μ ν : Fin 4) (x : Site n) :
+omit [NeZero n] in
+/-- The summand of the action at a unitary plaquette is real (Core, `lem:action`(i)); this holds in
+particular at a gauge field (`plaq_mem_unitary`). -/
+theorem im_actionTerm_eq_zero {U : Config N n} {μ ν : Fin 4} {x : Site n}
+    (hp : ((plaq U μ ν x : GLN) : Matrix (Fin N) (Fin N) ℂ) ∈
+      Matrix.unitaryGroup (Fin N) ℂ) :
     (actionTerm U μ ν x).im = 0 := by
-  rw [actionTerm, ntr_reW_of_unitary _ (plaq_mem_unitary hU μ ν x)]
+  rw [actionTerm, ntr_reW_of_unitary _ hp]
   simp
 
 /-- The weighted action of a gauge field is real. -/
@@ -136,7 +140,7 @@ theorem im_weightedAction_eq_zero (w : Site n → ℝ) {U : Config N n} (hU : U.
   simp only [weightedAction, Complex.im_sum]
   refine sum_eq_zero fun x _ ↦ sum_eq_zero fun μ _ ↦ sum_eq_zero fun ν _ ↦ ?_
   split_ifs
-  · simp [Complex.mul_im, im_actionTerm_eq_zero hU]
+  · simp [Complex.mul_im, im_actionTerm_eq_zero (plaq_mem_unitary hU μ ν x)]
   · rfl
 
 end WeightedAction

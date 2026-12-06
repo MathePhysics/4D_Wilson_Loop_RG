@@ -146,11 +146,6 @@ theorem SupportField.toConfig_extend_one_one [NeZero n] {G : GaugeGroup N}
   funext μ x
   simp [GField.toConfig, SupportField.extend]
 
-/-- The plaquettes of the trivial configuration are trivial. -/
-@[simp]
-theorem plaq_one [NeZero n] (μ ν : Fin 4) (x : Site n) : plaq (1 : Config N n) μ ν x = 1 := by
-  simp [plaq_eq]
-
 /-! ### Boxes of the covering space -/
 
 /-- **A rectangular box of the covering space** `ℤ⁴` of the torus: the sites `z` with

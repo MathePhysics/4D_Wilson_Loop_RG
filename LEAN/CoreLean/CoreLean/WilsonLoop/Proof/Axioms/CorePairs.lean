@@ -544,12 +544,6 @@ info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one' depends on axio
 #print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one
 
 /--
-info: 'CoreLean.WilsonLoop.plaq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaq_one
-
-/--
 info: 'CoreLean.WilsonLoop.boxFactor_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

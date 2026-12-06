@@ -113,12 +113,6 @@ info: 'CoreLean.BlockHolonomies.PlaqBoundHS.mono' depends on axioms: [propext, C
 #print axioms CoreLean.BlockHolonomies.PlaqBoundHS.mono
 
 /--
-info: 'CoreLean.LatticePaths.PlaqIn.mono' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.LatticePaths.PlaqIn.mono
-
-/--
 info: 'CoreLean.WilsonLoop.blockIdx_of_mem_regB' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

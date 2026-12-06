@@ -2,6 +2,7 @@ import CoreLean.AverageHolo
 import CoreLean.Hessian
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.Glue
+import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import Mathlib.Algebra.Group.Action.Pointwise.Finset
@@ -550,22 +551,6 @@ theorem current_mem_lie_of_isGField (hG : G.LieInput) {a : ℂ} (ha : a.im = 0) 
     exact G.smul_mem_lie (hG.sub_mem (GaugeGroup.Ad_mem_lie (hU.val_mem _)
       (curv_mem_lie_of_isGField hG ha hU _ _ _)) (curv_mem_lie_of_isGField hG ha hU _ _ _)) _
   · exact G.zero_mem_lie
-
-/-- The curvature of the trivial configuration vanishes: its plaquettes are `1`. -/
-@[simp]
-theorem curv_one (a : ℂ) (hG : G.LieInput) : curv a hG (1 : Config N n) = 0 := by
-  have hplaq : ∀ μ ν x, plaq (1 : Config N n) μ ν x = 1 := fun μ ν x ↦ by
-    rw [plaq_eq]; simp
-  funext μ ν x
-  have h0 : piProj hG (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by
-    simpa using proj_smul hG 0 (0 : Matrix (Fin N) (Fin N) ℂ)
-  simp [curv, hplaq, imW, h0]
-
-/-- The current of the trivial configuration vanishes. -/
-@[simp]
-theorem current_one (a : ℂ) (hG : G.LieInput) : current a hG (1 : Config N n) = 0 := by
-  funext μ x
-  simp [current, Ds2, Dbw, Ad]
 
 namespace SupportField
 
