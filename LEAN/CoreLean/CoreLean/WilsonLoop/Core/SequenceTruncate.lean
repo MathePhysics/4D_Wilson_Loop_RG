@@ -21,7 +21,8 @@ of domains after the order `n`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_le`, `truncate_Ω_of_lt`: its domains.
+* `CoreLean.WilsonLoop.DomainSeq.truncate_Ω_of_le`, `truncate_Ω_of_lt`, `truncate_Ω_subset`: its
+  domains.
 * `CoreLean.WilsonLoop.DomainSeq.truncate_eq_self_of_Ω_succ_eq_empty`, `truncate_k`: truncating
   after an order beyond which the domains are empty does not change the sequence.
 * `CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate`: the truncation is upstream's
@@ -82,6 +83,12 @@ theorem truncate_Ω_of_le {n j : ℕ} (h : j ≤ n) : (D.truncate n).Ω j = D.Ω
 @[simp]
 theorem truncate_Ω_of_lt {n j : ℕ} (h : n < j) : (D.truncate n).Ω j = ∅ := by
   simp [truncate_Ω, Nat.not_le.2 h]
+
+/-- The domains of the truncation lie in those of the sequence. -/
+theorem truncate_Ω_subset (n j : ℕ) : (D.truncate n).Ω j ⊆ D.Ω j := by
+  rw [truncate_Ω]
+  split_ifs
+  exacts [subset_rfl, empty_subset _]
 
 /-- **Truncating after an order beyond which the domains are empty** does not change the
 sequence. -/
