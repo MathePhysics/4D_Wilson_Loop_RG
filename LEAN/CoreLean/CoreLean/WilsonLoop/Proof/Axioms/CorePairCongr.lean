@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.PairConcreteCongr
 import CoreLean.WilsonLoop.Core.PairConeAverages
+import CoreLean.WilsonLoop.Core.PairDirichletAverages
 import CoreLean.WilsonLoop.Core.StepUnitData
 
 /-!
@@ -405,6 +406,44 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_a
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_and_agrees
+
+/-! ### `Core.PairDirichletAverages` -/
+
+/--
+info: 'CoreLean.WilsonLoop.pairData_withAverages_holomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.pairData_withAverages_holomorphic
+
+/--
+info: 'CoreLean.PairConcrete.Data.withAverages_holomorphic_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.withAverages_holomorphic_eq
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.dirichletG1_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.dirichletG1_univ
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.dirichletH1_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.dirichletH1_univ
+
+/--
+info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.retainedLayerInverseL_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.retainedLayerInverseL_univ
 
 /-! ### `Core.StepUnitData` -/
 
