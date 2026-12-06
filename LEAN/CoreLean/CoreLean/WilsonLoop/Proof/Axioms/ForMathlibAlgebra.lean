@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
@@ -81,6 +82,126 @@ info: 'Finset.powersetWeight_le_one' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Finset.powersetWeight_le_one
+
+/-! ### `ForMathlib.Algebra.Lie.InvariantInner` -/
+
+/--
+info: 'LieAlgebra.exists_lie_basis_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.exists_lie_basis_ne_zero
+
+/--
+info: 'LieAlgebra.IsInvariantInner.nondegenerate' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.nondegenerate
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingOperator_apply_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingOperator_apply_left
+
+/--
+info: 'LieAlgebra.IsInvariantInner.exists_orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.exists_orthonormal
+
+/--
+info: 'LieAlgebra.IsInvariantInner.exists_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.exists_eigenvector
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingForm_self_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingForm_self_eq
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_eq_sum
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_mul_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_mul_finrank
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingForm_self_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingForm_self_nonpos
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_eq_of_killingForm_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_eq_of_killingForm_eq
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_nonneg
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_pos
+
+/--
+info: 'LieAlgebra.IsInvariantInner.exists_eq_mul_of_lieInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.exists_eq_mul_of_lieInvariant
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingForm_eq_neg_killingConstant_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingForm_eq_neg_killingConstant_mul
+
+/--
+info: 'LieAlgebra.IsInvariantInner.killingConstant_pos_of_isSimple' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsInvariantInner.killingConstant_pos_of_isSimple
+
+/--
+info: 'LinearMap.BilinForm.lieInvariant_flip' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.lieInvariant_flip
+
+/--
+info: 'LieAlgebra.IsSimple.derivedSeries_one_eq_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.IsSimple.derivedSeries_one_eq_top
+
+/--
+info: 'LinearMap.BilinForm.eq_zero_of_isAlt_of_lieInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.eq_zero_of_isAlt_of_lieInvariant
+
+/--
+info: 'LinearMap.BilinForm.isSymm_of_lieInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.isSymm_of_lieInvariant
 
 /-! ### `ForMathlib.Algebra.Order.BigOperators.Ring.Finset` -/
 

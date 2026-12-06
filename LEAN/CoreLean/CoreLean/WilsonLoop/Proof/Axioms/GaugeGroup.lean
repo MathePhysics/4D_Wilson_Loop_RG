@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
@@ -10,8 +11,9 @@ import CoreLean.WilsonLoop.GaugeGroup.Representation
 
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/GaugeGroup/`: the
 logarithm of the group near the identity, the Lie algebra as a Euclidean space (the scalar
-product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), the differential of
-a representation and the constant `c_π`.  The guards are grouped by the module which declares the
+product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), `𝔤` as a real Lie
+algebra with its Killing form, the number `κ` and the one-loop coefficient `c`, the differential
+of a representation and the constant `c_π`.  The guards are grouped by the module which declares the
 result; each fails the build if the list of axioms of the declaration changes.
 
 The guards which record `sorryAx` are those of the two statements of Lie theory behind
@@ -55,6 +57,118 @@ info: 'CoreLean.RelativeAverage.norm_AdL_le_one_of_mem' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.norm_AdL_le_one_of_mem
+
+/-! ### `GaugeGroup.Killing` -/
+
+/--
+info: 'CoreLean.ntr_smul_commutator_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.ntr_smul_commutator_mul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_lie
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_real_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_real_smul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.inner_eq_re_ntr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.inner_eq_re_ntr
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.inner_lie_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.inner_lie_left
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.inner_lie_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.inner_lie_right
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.lieInvariant_innerₗ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.lieInvariant_innerₗ
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.isInvariantInner' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.isInvariantInner
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.killingForm_self_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.killingForm_self_nonpos
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.lieAlgebra_isSimple' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.lieAlgebra_isSimple
+
+/--
+info: 'CoreLean.GaugeGroup.killingConstant_eq_of_killingForm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingConstant_eq_of_killingForm_eq
+
+/--
+info: 'CoreLean.GaugeGroup.killingConstant_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingConstant_nonneg
+
+/--
+info: 'CoreLean.GaugeGroup.killingConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.killingConstant_pos
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.killingForm_eq_neg_killingConstant_mul_inner' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.killingForm_eq_neg_killingConstant_mul_inner
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.killingConstant_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.killingConstant_pos
+
+/--
+info: 'CoreLean.GaugeGroup.oneLoopCoefficient_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.oneLoopCoefficient_eq
+
+/--
+info: 'CoreLean.GaugeGroup.oneLoopCoefficient_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.oneLoopCoefficient_nonneg
+
+/--
+info: 'CoreLean.GaugeGroup.IsSimple.oneLoopCoefficient_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsSimple.oneLoopCoefficient_pos
 
 /-! ### `GaugeGroup.LieSpace` -/
 
@@ -349,6 +463,12 @@ info: 'CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.lieInput_of_compactSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.lieInput_of_compactSpace
 
 /-! ### `GaugeGroup.Representation` -/
 

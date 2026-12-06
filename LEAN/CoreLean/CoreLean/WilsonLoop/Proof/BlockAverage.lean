@@ -86,8 +86,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
 * The transformation `T` is a map of measures.  The densities of [WL] with respect to the Haar
   measure are not used: the image of `ϱ dU` under the average is a measure, and that it has a
   density with respect to `dV` is not needed for the total mass.  The identity
-  `∫ δ(Ū(c) V(c)⁻¹) dV(c) = 1` of [WL] l.1161 is the statement that the image of a measure
-  under a map has the same total mass.
+  `∫ δ(Ū(c) V(c)⁻¹) dV(c) = 1` of [WL] `sec:two-integrals` is the statement that the image of a
+  measure under a map has the same total mass.
 * Only one step is formalised.  The iterate requires the identification of the lattices with
   `L ^ (k + 1) * n` and `L * (L ^ k * n)` sites per side.
 -/
@@ -285,7 +285,7 @@ include hr in
 (`lem:average`(i) of the Core). -/
 theorem blockAverage_mem [NeZero (L * n)] (V : GField G (L * n)) (μ : Fin 4) (y : Site n) :
     V.toConfig.blockAverage r L μ y ∈ G.carrier :=
-  Config.blockAverage_mem_of_isGField (GaugeGroup.lieInput_of_isClosed G.isClosed_mats) hr L
+  Config.blockAverage_mem_of_isGField G.lieInput_of_compactSpace hr L
     V.isGField_toConfig μ y
 
 /-- The average `M : GField G (L * n) → GField G n` of the gauge fields with values in `G`
@@ -326,7 +326,7 @@ theorem renorm_apply (ϱ : Measure (GField G (L * n))) {s : Set (GField G n)}
     (hs : MeasurableSet s) : renorm G hr L ϱ s = ϱ (blockAverage G hr L ⁻¹' s) :=
   Measure.map_apply (measurable_blockAverage G hr L) hs
 
-/-- `T` preserves the total mass (Core, proof of `thm:inductive`(i); [WL] l.1161). -/
+/-- `T` preserves the total mass (Core, proof of `thm:inductive`(i); [WL] `sec:two-integrals`). -/
 @[simp]
 theorem renorm_apply_univ (ϱ : Measure (GField G (L * n))) :
     renorm G hr L ϱ Set.univ = ϱ Set.univ := by

@@ -18,6 +18,8 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
 ## Main results
 
 * `CoreLean.GaugeGroup.exists_isLogRadius`: such a number exists for a compact group.
+* `CoreLean.GaugeGroup.lieInput_of_compactSpace`: the set `𝔤` of a compact group is a Lie
+  algebra (`CoreLean.GaugeGroup.LieInput`).
 * `CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_eq`,
   `CoreLean.GaugeGroup.IsLogRadius.logM_eq`: on the ball `‖W - 1‖ ≤ r_G` the element `A` of
   the chart is Mathlib's `Unitary.argSelfAdjoint W`, the argument of `W` by the continuous
@@ -58,6 +60,11 @@ theorem isClosed_mats (G : GaugeGroup N) [CompactSpace G.carrier] : IsClosed G.m
     simp [mats]
   rw [this]
   exact (isCompact_range (by fun_prop)).isClosed
+
+/-- The first sentence of the Core's `lem:lie-algebra` (`CoreLean.GaugeGroup.LieInput`) holds for
+a compact group, whose set of matrices is closed. -/
+theorem lieInput_of_compactSpace (G : GaugeGroup N) [CompactSpace G.carrier] : G.LieInput :=
+  lieInput_of_isClosed G.isClosed_mats
 
 /-- `r` is a number `r_G` as in `lem:logarithm`(ii) of the Core: `r ∈ (0, 1)`, and every
 `W ∈ G` with `‖W - 1‖ ≤ r` is `W = e^{iA}` with `A ∈ 𝔤`, `‖A‖ < π`, and `log W = iA`
