@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.PairConcreteBridge
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceTruncate
+import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
@@ -19,10 +20,12 @@ sequence (`Core/SequenceMeanTransports.lean`) and their identification with upst
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
 `V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
-(`Core/UnitCovariance.lean`); and `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
+(`Core/UnitCovariance.lean`); `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
 guards record `sorryAx` (directly or through (i), for the positive definiteness)
-(`Core/UnitLattice.lean`).  The guards are grouped by the module which declares the result; each
-fails the build if the list of axioms of the declaration changes.
+(`Core/UnitLattice.lean`); and `prop:unit-linearising`(iv) at the background of a step, stated with
+a `sorry`, whose guard records `sorryAx` (`Core/StepCoordinateSetting.lean`).  The guards are
+grouped by the module which declares the result; each fails the build if the list of axioms of the
+declaration changes.
 -/
 
 /-! ### `Core.PairConcreteBridge` -/
@@ -120,6 +123,35 @@ info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom_truncate
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.torus_Ω_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.torus_Ω_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.torus_Ω_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.torus_Ω_of_lt
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.truncate_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.truncate_torus
+
+/-! ### `Core.StepCoordinateSetting` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground
 
 /-! ### `Core.StepUnitData` -/
 
@@ -376,3 +408,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize

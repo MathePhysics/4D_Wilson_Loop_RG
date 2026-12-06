@@ -143,6 +143,38 @@ info: 'CoreLean.WilsonLoop.IsCoordinateSetting.exists_unitLinearising_eq' depend
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsCoordinateSetting.exists_unitLinearising_eq
 
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.bondEquiv_inl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.bondEquiv_inl
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.bondEquiv_inr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.bondEquiv_inr
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.bondSplit_apply_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.bondSplit_apply_fst
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.bondSplit_apply_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.bondSplit_apply_snd
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.bondSplit_symm_apply_bondEquiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.bondSplit_symm_apply_bondEquiv
+
 /-! ### `Core.FluctuationCoordinates` -/
 
 /--
@@ -270,6 +302,24 @@ info: 'CoreLean.WilsonLoop.integral_eq_integral_fluctCoord' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.integral_eq_integral_fluctCoord
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_apply_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_apply_mem
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_eq_sum
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero
 
 /-! ### `Core.StepWeights` -/
 

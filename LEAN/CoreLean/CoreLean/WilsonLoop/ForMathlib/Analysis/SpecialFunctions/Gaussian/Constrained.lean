@@ -30,6 +30,9 @@ for `Q` positive definite on `ker T` (`LinearMap.constrainedGaussianIntegral_eq_
   **the change of variables** of [WL] `lem:zero-coupling-family`: in a chart `x = C x' + h y` with
   `T C = 0`, `T h = id`, `Z = c ∫ e^{-Q(C x')/2} dx'`, `c` the Haar scalar factor of
   `(x', y) ↦ C x' + h y`.
+* `LinearMap.constrainedGaussianIntegral_eq_of_triangular`: the same for a constraint which is
+  block triangular in a measure-preserving splitting `x ↦ (x', y')`, `T x = A x' + D y'`:
+  `Z = c(D)⁻¹ ∫ e^{-Q(x)/2} dx'` at the solutions of `T x = 0`, `c(D)` the Haar factor of `D`.
 * `LinearMap.constrainedGaussianIntegral_pos`: `Z > 0` when `T` is surjective and `Q` is positive
   definite on `ker T`.
 * `LinearMap.constrainedGaussianIntegral_eq_of_isSymmetric`: **the closed form** of `Z`.
@@ -99,6 +102,26 @@ theorem constrainedGaussianIntegral_eq_of_coprod (Q : QuadraticForm ℝ E) (μ' 
         |>.addHaarScalarFactor (μ'.prod ν) μ) * ∫ x, exp (-Q (C x) / 2) ∂μ' := by
   rw [constrainedGaussianIntegral, fiberIntegral_eq_of_coprod μ ν μ' hC hh hbij]
   simp
+
+/-- **The constrained Gaussian integral of a block-triangular constraint**: if a measure-preserving
+linear isomorphism `ι : E ≃ V × W` splits `T` as `T x = A x' + D y'`, `(x', y') = ι x`, with `D`
+an isomorphism, then
+
+`∫ δ(Tx) e^{-Q(x)/2} dx = c(D)⁻¹ ∫ e^{-Q(ι⁻¹(x', -D⁻¹ A x'))/2} dμ'(x')`,
+
+`c(D)` the Haar scalar factor of `D` (`|det D|` when `W = F` with the same measure,
+`ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det`).  This is the computation of [WL]
+`lem:zero-coupling-family`: the chart `x ↦ (x', T x)` is block triangular with the diagonal blocks
+`1` and `D` (`LinearMap.fiberIntegral_eq_of_triangular`). -/
+theorem constrainedGaussianIntegral_eq_of_triangular {W : Type*} [NormedAddCommGroup W]
+    [NormedSpace ℝ W] [MeasurableSpace W] [BorelSpace W] [FiniteDimensional ℝ W]
+    (Q : QuadraticForm ℝ E) (μ' : Measure V) (ρ : Measure W) [μ'.IsAddHaarMeasure]
+    [ρ.IsAddHaarMeasure] (ι : E ≃L[ℝ] V × W) (hι : MeasurePreserving ι μ (μ'.prod ρ))
+    (D : W ≃L[ℝ] F) (A : V →L[ℝ] F) (hT : ∀ x, T x = A (ι x).1 + D (ι x).2) :
+    T.constrainedGaussianIntegral Q μ ν =
+      (D.toContinuousAddEquiv.addHaarScalarFactor ρ ν : ℝ)⁻¹ *
+        ∫ x', exp (-Q (ι.symm (x', D.symm (-A x'))) / 2) ∂μ' := by
+  simp [constrainedGaussianIntegral, fiberIntegral_eq_of_triangular μ ν μ' ρ ι hι D A hT]
 
 /-- **The constrained Gaussian integral is positive** when `T` is surjective and `Q` is positive
 definite on `ker T`. -/

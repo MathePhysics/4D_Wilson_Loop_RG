@@ -2,7 +2,7 @@ import CoreLean.RetainedGaugeTruncation
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 
 /-!
-# The truncation of a sequence of domains — the old sequence of a step
+# The truncation of a sequence of domains — the old sequence of a step; the torus sequence
 
 A step of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-setting`) from the scale
 `n` to the scale `n + 1` compares the given (*new*) sequence `𝕋 ⊃ Ω_1 ⊃ ⋯ ⊃ Ω_{n+1}` with the
@@ -15,6 +15,9 @@ of domains after the order `n`.
 
 * `CoreLean.WilsonLoop.DomainSeq.truncate D n`: the sequence with the domains `Ω_j` of `D` for
   `j ≤ n` and `∅` for `j > n`.
+* `CoreLean.WilsonLoop.DomainSeq.torus S e he R p hp`: the sequence `𝕋 = Ω_1 = ⋯ = Ω_p`,
+  `Ω_j = ∅` for `j > p`, the sequence of the *torus setting* of Core `thm:small-field-step`
+  (with `p = n + 1`).
 
 ## Main statements
 
@@ -27,7 +30,7 @@ of domains after the order `n`.
 
 ## References
 
-* Core, `def:sequence`, `def:step-setting`.
+* Core, `def:sequence`, `def:step-setting`, `thm:small-field-step` (the torus setting).
 -/
 
 open Finset
@@ -106,6 +109,57 @@ theorem toSeqDom_truncate [NeZero R] (n : ℕ) : (D.truncate n).toSeqDom = D.toS
   by_cases h : j ≤ n
   · simp only [truncate_Ω_of_le h, ite_eq_left h]
   · simp only [truncate_Ω_of_lt (Nat.lt_of_not_ge h), ite_eq_right h, Scales.toTorus_empty]
+
+/-! ### The torus sequence -/
+
+variable (S e he R) in
+/-- **The torus sequence** `𝕋 = Ω_1 = ⋯ = Ω_p`, `Ω_j = ∅` for `j > p` (Core,
+`thm:small-field-step`: the domains `Ω_1 = ⋯ = Ω_{n+1} = 𝒪 = Λ = 𝕋` of the *torus setting* of the
+step `n`, with `p = n + 1`).  Every condition of `def:sequence` holds trivially: the domains are
+unions of cubes of every grid, and the separation is vacuous, either `Ω_j^c = ∅` or
+`Ω_{j+1} = ∅`. -/
+def torus (p : ℕ) (hp : p ≤ S.k) : DomainSeq S e he R where
+  Ω j := if j ≤ p then univ else ∅
+  Ω_zero := by simp
+  Ω_succ_subset j := by
+    split_ifs
+    · exact Subset.rfl
+    · omega
+    · exact empty_subset _
+    · exact Subset.rfl
+  Ω_eq_empty j hj := by simp only [ite_eq_right_iff]; omega
+  isUnion j _ := by
+    split_ifs
+    · exact CubeGrid.isUnion_univ
+    · exact CubeGrid.isUnion_empty
+  sep j _ _ := by
+    split_ifs
+    · rw [compl_univ]
+      exact distGE_empty_left _ _
+    all_goals first | omega | exact distGE_empty_right _ _
+
+/-- The domains of the torus sequence: `𝕋` up to the order `p`, `∅` after it. -/
+theorem torus_Ω (p : ℕ) (hp : p ≤ S.k) (j : ℕ) :
+    (torus S e he R p hp).Ω j = if j ≤ p then univ else ∅ :=
+  rfl
+
+@[simp]
+theorem torus_Ω_of_le {p : ℕ} {hp : p ≤ S.k} {j : ℕ} (h : j ≤ p) :
+    (torus S e he R p hp).Ω j = univ := by
+  simp [torus_Ω, h]
+
+@[simp]
+theorem torus_Ω_of_lt {p : ℕ} {hp : p ≤ S.k} {j : ℕ} (h : p < j) :
+    (torus S e he R p hp).Ω j = ∅ := by
+  simp [torus_Ω, Nat.not_le.2 h]
+
+/-- **The torus sequence is a truncation**: truncating it after an order `n ≤ p` gives the torus
+sequence of the order `n`. -/
+theorem truncate_torus {p : ℕ} (hp : p ≤ S.k) {n : ℕ} (hn : n ≤ p) :
+    (torus S e he R p hp).truncate n = torus S e he R n (hn.trans hp) := by
+  simp only [truncate, torus, DomainSeq.mk.injEq]
+  funext j
+  split_ifs <;> first | rfl | omega
 
 end DomainSeq
 

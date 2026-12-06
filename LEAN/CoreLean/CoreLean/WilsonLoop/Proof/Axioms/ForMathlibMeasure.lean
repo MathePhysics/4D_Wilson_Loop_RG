@@ -272,6 +272,12 @@ info: 'LinearMap.lintegral_lintegral_fiberMeasure' depends on axioms: [propext, 
 #guard_msgs in
 #print axioms LinearMap.lintegral_lintegral_fiberMeasure
 
+/--
+info: 'LinearMap.fiberIntegral_eq_of_triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.fiberIntegral_eq_of_triangular
+
 /-! ### `ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace` -/
 
 /--
@@ -499,6 +505,12 @@ info: 'ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det' depends on
 -/
 #guard_msgs in
 #print axioms ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det
+
+/--
+info: 'ContinuousLinearEquiv.addHaarScalarFactor_skewProd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.addHaarScalarFactor_skewProd
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 

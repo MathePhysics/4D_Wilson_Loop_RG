@@ -616,6 +616,18 @@ info: 'LinearMap.mapsTo_of_leftInverse' depends on axioms: [propext, Classical.c
 #guard_msgs in
 #print axioms LinearMap.mapsTo_of_leftInverse
 
+/--
+info: 'ContinuousLinearMap.ringInverse_apply_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.ringInverse_apply_apply
+
+/--
+info: 'ContinuousLinearMap.mapsTo_ringInverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearMap.mapsTo_ringInverse
+
 /-! ### `ForMathlib.LinearAlgebra.QuadraticForm.Basic` -/
 
 /--

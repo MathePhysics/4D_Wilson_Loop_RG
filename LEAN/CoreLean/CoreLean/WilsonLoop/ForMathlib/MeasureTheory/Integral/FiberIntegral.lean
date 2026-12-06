@@ -2,6 +2,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Group.Prod
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Integrals over the fibres of a linear surjection: `∫ δ(Tx − y) f(x) dx`
@@ -41,6 +42,9 @@ this is the change of variables `x = C x' + h y` of the proof of [WL] `lem:zero-
   integral in any chart adapted to `T`**; in particular they depend neither on the right inverse
   nor on the Haar measure of `ker T` chosen in the definition.
 * `LinearMap.fiberIntegral_eq_of_coprod`: the same for the chart `x = C x' + h y`.
+* `LinearMap.fiberIntegral_eq_of_triangular`: the same for a map `T` which is block triangular in
+  a measure-preserving splitting `x ↦ (x', y')`, `T x = A x' + D y'`, `D` an isomorphism:
+  the factor is `c(D)⁻¹` (`ContinuousLinearEquiv.addHaarScalarFactor_skewProd`).
 * `LinearMap.lintegral_lintegral_fiberMeasure`, `LinearMap.integral_fiberIntegral`,
   `LinearMap.integrable_fiberIntegral`: **the disintegration** of `μ` along `T`, which fixes the
   normalisation.
@@ -281,6 +285,37 @@ theorem fiberIntegral_eq_of_coprod (μ' : Measure V) [μ'.IsAddHaarMeasure] {C :
       ((LinearEquiv.ofBijective _ hbij).toContinuousLinearEquiv.toContinuousAddEquiv
         |>.addHaarScalarFactor (μ'.prod ν) μ : ℝ) • ∫ x, f (C x + h y) ∂μ' :=
   fiberIntegral_eq μ ν μ' _ (fun p ↦ by simpa using congr($hC p.1 + $hh p.2)) f y
+
+/-- **The fibre integral of a block-triangular map** ([WL] `lem:zero-coupling-family`, proof): if
+a measure-preserving linear isomorphism `ι : E ≃ V × W` splits `T` as `T x = A x' + D y'`,
+`(x', y') = ι x`, with `D : W ≃ F`, then
+
+`∫ δ(Tx − y) f(x) dx = c(D)⁻¹ ∫_V f(ι⁻¹(x', D⁻¹(y − A x'))) dμ'(x')`,
+
+`c(D)` the Haar scalar factor of `D` relative to `ρ` and `ν` (`|det D|` when `W = F` with the same
+measure, `ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det`): the chart
+`x ↦ (x', T x)` is block triangular with the diagonal blocks `1` and `D`
+(`ContinuousLinearEquiv.addHaarScalarFactor_skewProd`). -/
+theorem fiberIntegral_eq_of_triangular {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    [MeasurableSpace W] [BorelSpace W] [FiniteDimensional ℝ W] (μ' : Measure V) (ρ : Measure W)
+    [μ'.IsAddHaarMeasure] [ρ.IsAddHaarMeasure] (ι : E ≃L[ℝ] V × W)
+    (hι : MeasurePreserving ι μ (μ'.prod ρ)) (D : W ≃L[ℝ] F) (A : V →L[ℝ] F)
+    (hT : ∀ x, T x = A (ι x).1 + D (ι x).2) (f : E → G) (y : F) :
+    T.fiberIntegral f y μ ν =
+      (D.toContinuousAddEquiv.addHaarScalarFactor ρ ν : ℝ)⁻¹ •
+        ∫ x', f (ι.symm (x', D.symm (y - A x'))) ∂μ' := by
+  set Ψ := ι.trans ((ContinuousLinearEquiv.refl ℝ V).skewProd D A)
+  have hΦ : ∀ p, T (Ψ.toContinuousAddEquiv.symm p) = p.2 := fun p ↦ by
+    have h := congrArg Prod.snd (Ψ.apply_symm_apply p)
+    rw [hT, add_comm]
+    exact h
+  rw [fiberIntegral_eq μ ν μ' _ hΦ, ContinuousAddEquiv.addHaarScalarFactor_symm,
+    show Ψ.toContinuousAddEquiv = ι.toContinuousAddEquiv.trans
+      ((ContinuousLinearEquiv.refl ℝ V).skewProd D A).toContinuousAddEquiv from rfl,
+    ContinuousAddEquiv.addHaarScalarFactor_trans (μ'.prod ρ) (μ'.prod ν),
+    hι.addHaarScalarFactor_eq_one, one_mul, ContinuousLinearEquiv.addHaarScalarFactor_skewProd,
+    (MeasurePreserving.id μ').addHaarScalarFactor_eq_one, one_mul, NNReal.coe_inv]
+  rfl
 
 /-- The fibre integral in the chart `(z, y) ↦ z + s y` of a right inverse `s`, with any Haar
 measure `μK` on `ker T`. -/

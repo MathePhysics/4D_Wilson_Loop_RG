@@ -104,6 +104,14 @@ structure IsStepSetting : Prop where
   `def:step-setting`(iii)). -/
   isRegularData : IsRegularData hr D univ V ε₁
 
+variable {hr D hG a₀v a₁v B₃ Mc n V ε₁}
+
+omit [NeZero N] in
+/-- The setting of a step for a bound `M_c` is one for every smaller bound `M_c' ≤ M_c`. -/
+theorem IsStepSetting.mono_blockSize (h : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) {Mc' : ℕ}
+    (hMc : Mc' ≤ Mc) : D.IsStepSetting hr hG a₀v a₁v B₃ Mc' n V ε₁ :=
+  { h with blockSize_le := hMc.trans h.blockSize_le }
+
 end DomainSeq
 
 /-! ### `thm:unit-lattice` -/
@@ -152,6 +160,23 @@ theorem unitLattice_posDef (hGc : IsClosed G.mats)
   rw [Complex.ofReal_re] at hle
   rw [unitRealForm_apply]
   exact (mul_pos hγ₀ (fluctPairing_self_pos hB)).trans_le hle
+
+/-- **`Γ = C^* Δ^{(n)} C` is positive definite on the functions on `𝖻^*(𝒪)`** at the background of
+a step (Core, `thm:unit-lattice`(i), the case `T = 𝖻^*(𝒪)` of `unitLattice_posDef`): the form on
+the bonds `𝖻'^*` of the data of the step (`starBonds_stepCoordinateSets`).  On the torus setting
+of `thm:small-field-step` this is the form `Γ` of `eq:step-torus-identity`. -/
+theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
+    ∃ a₉ > (0 : ℝ), ∃ Mc : ℕ,
+      ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+        [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) (ε₁ : ℝ),
+        D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → (S.L ^ e : ℝ) * ε₁ ≤ a₉ →
+          (unitRealForm hG (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V)
+            (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).sets.starBonds).PosDef := by
+  obtain ⟨a₉, ha₉, Mc, h⟩ := unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃
+  exact ⟨a₉, ha₉, Mc, fun S hS e he R D _ 𝔱 n hn V ε₁ hset hε ↦
+    h S hS D 𝔱 n hn V ε₁ hset hε _ (D.starBonds_stepCoordinateSets n hn).subset⟩
 
 /-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
 block size `M_c`), depending on `L` and `G` only, such that in the setting of a step with data

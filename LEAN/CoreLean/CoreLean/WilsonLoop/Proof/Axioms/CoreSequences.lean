@@ -212,6 +212,12 @@ info: 'CoreLean.WilsonLoop.Scales.bondsWithin_subset_bondsMeeting' depends on ax
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.bondsWithin_subset_bondsMeeting
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.three_le_cellNum_succ' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.three_le_cellNum_succ
+
 /-! ### `Core.MinimalSequenceDepth` -/
 
 /--

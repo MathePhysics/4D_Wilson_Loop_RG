@@ -24,7 +24,8 @@ coordinates (`def:haar-density`).  This file defines these objects and states th
   of `G` in the exponential coordinates `X ↦ e^{iX}` and `σ₀ = σ(0)` (`def:haar-density`), with
   `chartBall hG` the ball `‖X‖ < log 2` and `chartHaar hG` the Haar measure read in the chart.
 * `CoreLean.WilsonLoop.lieForm T B`: a function `B` on a finite set `T` of bonds with values in
-  `𝔤`, extended by zero to a form.
+  `𝔤`, extended by zero to a form (`lieForm_eq_sum`: the sum of the forms `δ_b B(b)`); and
+  `compressForms T T' A`, the real linear map of such functions defined by a map `A` of forms.
 * `CoreLean.WilsonLoop.linearisedForm`, `linearisedField`: `B'_W(B̃)`, as a form and as a function
   on `𝖻'` with values in `𝔤`; `fluctCoord`: `Ψ(W, B̃)`, a gauge field on `𝖻'`
   (`eq:fluctuation-coordinates`).
@@ -201,28 +202,62 @@ theorem lieForm_apply_of_notMem {T : Finset (Fin 4 × Site n)} (B : T → LieSpa
     {x : Site n} (h : (μ, x) ∉ T) : lieForm hG T B μ x = 0 := by
   simp [lieForm, h]
 
+/-- The values of `lieForm` lie in `𝔤`. -/
+theorem lieForm_apply_mem {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) (μ : Fin 4)
+    (x : Site n) : lieForm hG T B μ x ∈ G.lie := by
+  by_cases h : (μ, x) ∈ T
+  · rw [lieForm_apply_of_mem B h]
+    exact LieSpace.val_mem _
+  · rw [lieForm_apply_of_notMem B h]
+    exact G.zero_mem_lie
+
+/-- **`lieForm` as a sum of forms carried by one bond**: `B = Σ_{b ∈ T} δ_b B(b)`. -/
+theorem lieForm_eq_sum {T : Finset (Fin 4 × Site n)} (B : T → LieSpace hG) :
+    lieForm hG T B = ∑ b : T, Form1.single b.1 (LieSpace.val (B b)) := by
+  funext μ x
+  simp only [Finset.sum_apply]
+  by_cases h : (μ, x) ∈ T
+  · rw [lieForm_apply_of_mem B h, Finset.sum_eq_single ⟨(μ, x), h⟩ (fun b _ hb ↦
+      Form1.single_apply_of_ne _ fun e ↦ hb (Subtype.ext e.symm)) (by simp)]
+    exact (Form1.single_apply_self _ _).symm
+  · rw [lieForm_apply_of_notMem B h]
+    exact (Finset.sum_eq_zero fun b _ ↦ Form1.single_apply_of_ne _ fun e ↦ h (e ▸ b.2)).symm
+
+/-- **A function on the central bonds as a form**: the function on `𝖻'` which vanishes on `𝖻'^*`
+and has the values `ν(c)` at the central bonds `b_0(c)` (`CoordinateSets.bondSplit`) is the form
+`Σ_{c ∈ 𝖼'} δ_{b_0(c)} ν(c)`. -/
+theorem lieForm_bondSplit_symm_zero {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
+    (ν : S.coarse → LieSpace hG) :
+    lieForm hG S.fine ((S.bondSplit hL ℝ (LieSpace hG)).symm (0, ν)) =
+      ∑ c : S.coarse, Form1.single (unitCentralBond L c.1) (LieSpace.val (ν c)) := by
+  rw [lieForm_eq_sum, ← (S.bondEquiv hL).sum_comp, Fintype.sum_sum_type]
+  simp [CoordinateSets.bondSplit_symm_apply_bondEquiv]
+
 variable (hG) in
-/-- **The real linear map of the functions on `T` with values in `𝔤` defined by a real linear map
-`A` of the forms**: `X ↦ (b ↦ proj (A X)(b))`, with `X` extended by zero.  If `A` maps the forms
-with values in `𝔤` to themselves, it is the restriction of `A` followed by the restriction to `T`;
-the Core's determinant "of the functions on `𝖻'` with values in `𝔤`" (`eq:jacobian`) is that of
-such a map. -/
-def compressForms (T : Finset (Fin 4 × Site n)) (A : Form1 N n →ₗ[ℝ] Form1 N n) :
-    (T → LieSpace hG) →ₗ[ℝ] (T → LieSpace hG) :=
+/-- **The real linear map of the functions with values in `𝔤` defined by a real linear map `A` of
+the forms**, from the functions on a finite set `T` of bonds of one lattice to those on a finite
+set `T'` of bonds of another: `X ↦ (b ↦ proj (A X)(b))`, with `X` extended by zero.  If `A` maps
+the forms with values in `𝔤` to themselves, it is the restriction of `A` followed by the
+restriction to `T'`; the Core's determinant "of the functions on `𝖻'` with values in `𝔤`"
+(`eq:jacobian`, `T = T'`) is that of such a map, and the constraint `L Q̃` of [WL]
+`eq:gaussian-normalisation` is such a map from `𝖻(𝕋)` to `𝖼(𝕋)`. -/
+def compressForms {n' : ℕ} (T : Finset (Fin 4 × Site n)) (T' : Finset (Fin 4 × Site n'))
+    (A : Form1 N n →ₗ[ℝ] Form1 N n') : (T → LieSpace hG) →ₗ[ℝ] (T' → LieSpace hG) :=
   LinearMap.pi fun b ↦ LieSpace.proj hG ∘ₗ
     ((Form1.eval (N := N) b.1).toLinearMap.restrictScalars ℝ) ∘ₗ A ∘ₗ lieForm hG T
 
-theorem compressForms_apply (T : Finset (Fin 4 × Site n)) (A : Form1 N n →ₗ[ℝ] Form1 N n)
-    (X : T → LieSpace hG) (b : T) :
-    compressForms hG T A X b = LieSpace.proj hG (A (lieForm hG T X) b.1.1 b.1.2) := rfl
+theorem compressForms_apply {n' : ℕ} (T : Finset (Fin 4 × Site n))
+    (T' : Finset (Fin 4 × Site n')) (A : Form1 N n →ₗ[ℝ] Form1 N n') (X : T → LieSpace hG)
+    (b : T') : compressForms hG T T' A X b = LieSpace.proj hG (A (lieForm hG T X) b.1.1 b.1.2) :=
+  rfl
 
 /-- Where `A` gives a value in `𝔤`, `compressForms` reads it without the projection: if `A` maps
-the forms with values in `𝔤` on `T` to forms with values in `𝔤` on `T`, `compressForms T A` is the
-restriction of `A`. -/
-theorem val_compressForms_apply_of_mem {T : Finset (Fin 4 × Site n)}
-    {A : Form1 N n →ₗ[ℝ] Form1 N n} {X : T → LieSpace hG} {b : T}
-    (h : A (lieForm hG T X) b.1.1 b.1.2 ∈ G.lie) :
-    LieSpace.val (compressForms hG T A X b) = A (lieForm hG T X) b.1.1 b.1.2 := by
+the forms with values in `𝔤` on `T` to forms with values in `𝔤` on `T'`, `compressForms T T' A` is
+the restriction of `A`. -/
+theorem val_compressForms_apply_of_mem {n' : ℕ} {T : Finset (Fin 4 × Site n)}
+    {T' : Finset (Fin 4 × Site n')} {A : Form1 N n →ₗ[ℝ] Form1 N n'} {X : T → LieSpace hG}
+    {b : T'} (h : A (lieForm hG T X) b.1.1 b.1.2 ∈ G.lie) :
+    LieSpace.val (compressForms hG T T' A X b) = A (lieForm hG T X) b.1.1 b.1.2 := by
   rw [compressForms_apply, LieSpace.proj_eq_mk h, LieSpace.val_mk]
 
 end LieForm
@@ -307,7 +342,7 @@ with values in `𝔤`.  `h_W ∂D̃_W/∂B` is the complex derivative of `B ↦ 
 `D̃_W(B)` on `𝖼'` only (`unitH_congr`), where it is holomorphic
 (`IsCoordinateSetting.differentiableOn_unitD_apply`). -/
 def linearisingDet (V : Config N (L * m)) (B : S.starBonds → LieSpace hG) : ℝ :=
-  LinearMap.det (LinearMap.id - compressForms hG S.fine
+  LinearMap.det (LinearMap.id - compressForms hG S.fine S.fine
     ((fderiv ℂ (fun B ↦ unitH r L V S.coarse (unitD r L V B))
       (unitProj r L V S.coarse (lieForm hG S.starBonds B))).toLinearMap.restrictScalars ℝ))
 

@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.SeqDomBridge
+import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 import CoreLean.WilsonLoop.Core.SupportBridge
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 import CoreLean.WilsonLoop.Core.SupportedTheorems
@@ -12,7 +13,8 @@ import CoreLean.WilsonLoop.Core.SupportedTheorems
 # Axiom guards: bridges to upstream's multiscale lattices (`Core/`)
 
 `#guard_msgs` checks of `#print axioms` for the bridges of `CoreLean/WilsonLoop/Core/` to upstream's
-sequences of domains on the torus (`Core/SeqDomBridge.lean`), layer bonds
+sequences of domains on the torus (`Core/SeqDomBridge.lean`; the torus sequence as upstream's
+sequence with one layer, `Core/SequenceTorusBridge.lean`), layer bonds
 (`Core/LayerBondBridge.lean`), multiscale averages (`Core/MultiscaleBridge.lean`) and supports
 (`Core/SupportBridge.lean`: reblocking, the wide collar, regular data on a support), the gauge
 action (`Core/SupportedGaugeBridge.lean`), the determining set (`Core/DeterminingSetBridge.lean`),
@@ -508,6 +510,14 @@ info: 'CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.dinf_le_of_dist_le
+
+/-! ### `Core.SequenceTorusBridge` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.toSeqDom_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.toSeqDom_torus
 
 /-! ### `Core.SupportBridge` -/
 

@@ -561,22 +561,15 @@ itself on the forms with values in `S` on the bonds of `B^1(c)` and `‖·‖_c 
 /-- **`(L q_c)⁻¹` preserves a real subspace which `q_c` preserves** (Core, the proof of
 `lem:unit-average-bond`(iv), for `S = 𝔤`): `L q_c` is an invertible map (`isUnit_unitQc`) which maps
 the finite-dimensional real space `S` into itself, hence onto itself, so that its inverse maps `S`
-into itself (`LinearMap.mapsTo_of_leftInverse`). -/
+into itself (`ContinuousLinearMap.mapsTo_ringInverse`). -/
 theorem inverse_unitQc_mapsTo {S : Submodule ℝ Mat} (hr : G.IsLogRadius r) (hL : Odd L)
     (hm : 2 ≤ m) (h : IsNearTrivialWith L G V c (unitNearRadius r L) u A)
     (hq : Set.MapsTo (unitQc r L V c) S S) :
-    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) S S := by
-  set T : Mat →L[ℂ] Mat := (L : ℂ) • unitQc r L V c
-  have hT : Set.MapsTo T S S := fun Z hZ ↦ by
+    Set.MapsTo (Ring.inverse ((L : ℂ) • unitQc r L V c) : Mat →L[ℂ] Mat) S S :=
+  ContinuousLinearMap.mapsTo_ringInverse (isUnit_unitQc hr hL hm h) fun Z hZ ↦ by
     change (L : ℂ) • unitQc r L V c Z ∈ S
     rw [Nat.cast_smul_eq_nsmul]
     exact S.nsmul_mem (hq hZ) L
-  have hinv : Function.LeftInverse (Ring.inverse T : Mat →L[ℂ] Mat) T := fun Z ↦ by
-    change (Ring.inverse T * T) Z = Z
-    rw [Ring.inverse_mul_cancel T (isUnit_unitQc hr hL hm h)]
-    rfl
-  exact LinearMap.mapsTo_of_leftInverse (p := S) (f := (T : Mat →ₗ[ℂ] Mat).restrictScalars ℝ)
-    hinv hT
 
 /-- **`Φ_c` maps the ball of a real subspace `S` into `S`** (Core, the proof of
 `lem:unit-average-bond`(iv), for `S = 𝔤`): if `q_c` maps `S` into itself, `C̃(B')(c) ∈ S` for the

@@ -481,6 +481,12 @@ info: 'LinearMap.constrainedGaussianIntegral_pos' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms LinearMap.constrainedGaussianIntegral_pos
 
+/--
+info: 'LinearMap.constrainedGaussianIntegral_eq_of_triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.constrainedGaussianIntegral_eq_of_triangular
+
 /-! ### `ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant` -/
 
 /--

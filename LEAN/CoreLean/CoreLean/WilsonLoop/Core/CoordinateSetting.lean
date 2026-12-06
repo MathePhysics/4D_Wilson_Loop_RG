@@ -20,6 +20,9 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   (bonds of the unit lattice, containing the central bonds) of `def:coordinate-setting`(i);
   `CoordinateSets.starBonds` is `𝖻'^* = 𝖻' \ {b_0(c) | c ∈ 𝖼'}` and
   `CoordinateSets.fixedBonds` the set `𝖿'` of `def:coordinate-setting`(ii).
+* `CoreLean.WilsonLoop.CoordinateSets.bondEquiv`, `CoordinateSets.bondSplit`:
+  `𝖻' = 𝖻'^* ⊔ b_0(𝖼')`, and the splitting of the functions on `𝖻'` into their values on `𝖻'^*`
+  and at the central bonds.
 * `CoreLean.WilsonLoop.IsCoordinateSetting G r S F V`: the sets `S`, the fixed field `F` and the
   configuration `V = V^ref` form a setting of the coordinates (`def:coordinate-setting`(ii),
   (iii)).
@@ -60,9 +63,10 @@ existence, uniqueness and locality of `D̃` and the properties of the linearisin
   part of the second order and its reality are the statements of `lem:unit-average-bond`(iii),
   (iv) at each bond (`differentiableOn_unitD_apply_gauge`, `iteratedFDeriv_two_unitD_apply`,
   `unitD_apply_mem_lie`).
-* `prop:unit-linearising`(iv) (a gauge field with small plaquettes forms a setting, and the
-  setting of a step) is not stated: it needs the number `c_2` of `prop:regular-averages` and the
-  path `γ_c` of `lem:unit-average-bond`, which are not formalised yet.
+* `prop:unit-linearising`(iv), the first part (a gauge field with small plaquettes forms a
+  setting), is not stated: it needs the number `c_2` of `prop:regular-averages` and the path
+  `γ_c` of `lem:unit-average-bond`, which are not formalised yet.  The case of a step is stated in
+  `Core/StepCoordinateSetting.lean` (`DomainSeq.exists_isNearTrivialWith_stepBackground`).
 
 ## References
 
@@ -131,6 +135,68 @@ theorem mem_fine_or_mem_fixedBonds {c : Fin 4 × Site m} (hc : c ∈ S.coarse)
   by_cases h : b ∈ S.fine
   · exact Or.inl h
   · exact Or.inr ⟨h, c, hc, hb⟩
+
+end CoordinateSets
+
+/-! ### The splitting `𝖻' = 𝖻'^* ⊔ b_0(𝖼')` -/
+
+namespace CoordinateSets
+
+variable {L m : ℕ} [NeZero m] (S : CoordinateSets L m) (hL : Odd L)
+
+/-- **The bonds of `𝖻'` are those of `𝖻'^*` and the central bonds of `𝖼'`** (Core,
+`def:coordinate-setting` and the remark after it): `b ↦ b` on `𝖻'^*` and `c ↦ b_0(c)` on `𝖼'` is a
+bijection `𝖻'^* ⊕ 𝖼' ≃ 𝖻'`, the central bonds of different bonds being different
+(`unitCentralBond_injective`). -/
+def bondEquiv : S.starBonds ⊕ S.coarse ≃ S.fine :=
+  Equiv.ofBijective (Sum.elim (fun b ↦ ⟨b.1, S.starBonds_subset b.2⟩)
+      fun c ↦ ⟨unitCentralBond L c.1, S.unitCentralBond_mem c.1 c.2⟩) <| by
+    refine ⟨Function.Injective.sumElim (fun b b' h ↦ Subtype.ext (Subtype.mk.inj h))
+      (fun c c' h ↦ Subtype.ext (unitCentralBond_injective hL (congrArg Subtype.val h)))
+      fun b c h ↦ (mem_starBonds.1 b.2).2 c.1 c.2 (congrArg Subtype.val h).symm, fun b ↦ ?_⟩
+    by_cases hb : b.1 ∈ S.starBonds
+    · exact ⟨.inl ⟨b.1, hb⟩, rfl⟩
+    · obtain ⟨c, hc, hcb⟩ : ∃ c ∈ S.coarse, unitCentralBond L c = b.1 := by
+        by_contra! h
+        exact hb (mem_starBonds.2 ⟨b.2, h⟩)
+      exact ⟨.inr ⟨c, hc⟩, Subtype.ext hcb⟩
+
+@[simp]
+theorem bondEquiv_inl (b : S.starBonds) : (S.bondEquiv hL (.inl b)).1 = b.1 := rfl
+
+@[simp]
+theorem bondEquiv_inr (c : S.coarse) : (S.bondEquiv hL (.inr c)).1 = unitCentralBond L c.1 :=
+  rfl
+
+variable (R E : Type*) [Semiring R] [AddCommMonoid E] [Module R E] [TopologicalSpace E]
+
+/-- **The splitting of the functions on `𝖻'`** into their restriction to `𝖻'^*` and their values
+at the central bonds of `𝖼'`: the continuous linear equivalence of the functions defined by
+`bondEquiv`. -/
+def bondSplit : (S.fine → E) ≃L[R] (S.starBonds → E) × (S.coarse → E) :=
+  (ContinuousLinearEquiv.piCongrLeft R (fun _ ↦ E) (S.bondEquiv hL)).symm.trans
+    (ContinuousLinearEquiv.sumPiEquivProdPi R _ _ fun _ ↦ E)
+
+variable {R E}
+
+@[simp]
+theorem bondSplit_apply_fst (B : S.fine → E) (b : S.starBonds) :
+    (S.bondSplit hL R E B).1 b = B ⟨b.1, S.starBonds_subset b.2⟩ :=
+  rfl
+
+@[simp]
+theorem bondSplit_apply_snd (B : S.fine → E) (c : S.coarse) :
+    (S.bondSplit hL R E B).2 c = B ⟨unitCentralBond L c.1, S.unitCentralBond_mem c.1 c.2⟩ :=
+  rfl
+
+/-- The functions on `𝖻'` from a function on `𝖻'^*` and values at the central bonds, at a bond
+`bondEquiv s`. -/
+theorem bondSplit_symm_apply_bondEquiv (p : (S.starBonds → E) × (S.coarse → E))
+    (s : S.starBonds ⊕ S.coarse) :
+    (S.bondSplit hL R E).symm p (S.bondEquiv hL s) = Sum.elim p.1 p.2 s := by
+  rcases s with b | c
+  · exact congrFun (congrArg Prod.fst ((S.bondSplit hL R E).apply_symm_apply p)) b
+  · exact congrFun (congrArg Prod.snd ((S.bondSplit hL R E).apply_symm_apply p)) c
 
 end CoordinateSets
 

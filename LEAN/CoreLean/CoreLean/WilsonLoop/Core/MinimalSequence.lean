@@ -151,6 +151,10 @@ theorem three_le_cellNum {j : ℕ} (hj : j < S.mT + S.k) : 3 ≤ S.cellNum j := 
   have := S.three_le_L
   omega
 
+/-- The block lattice `T^{(n+1)}` of a step `n + 1 ≤ k` has at least three points per side. -/
+theorem three_le_cellNum_succ {n : ℕ} (hn : n + 1 ≤ S.k) : 3 ≤ S.cellNum (n + 1) :=
+  S.three_le_cellNum (by have := S.one_le_mT; omega)
+
 @[simp]
 theorem cells_num (j : ℕ) (hj : j ≤ S.k) : (S.cells j hj).num = S.cellNum j := rfl
 
