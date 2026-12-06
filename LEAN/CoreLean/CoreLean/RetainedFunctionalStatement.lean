@@ -1,4 +1,5 @@
 import CoreLean.Potentials
+import CoreLean.RetainedFunctionalData
 import CoreLean.RetainedRealPreimageStatement
 import CoreLean.RetainedLandauOperatorsStatement
 
@@ -19,10 +20,6 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Rows[" ΩD "]" => (retainedLayerBonds S ΩD → Mat)
 local notation "LogU" => (fun W : Matˣ => LogM (W : Mat))
-
-/-- The physical data record for the supported pair operators. -/
-abbrev retainedFunctionalData (ΩD : Set Torus) (V : Cfg) (J : Forms) : Data S N :=
-  ⟨fun _ => True, LogU, V, J, 1, S.ef ⁻¹' ΩD⟩
 
 /-- The physical Landau constraint on fine fields. -/
 abbrev retainedFunctionalGauge (hG : G.LieInput) (ΩD : Set Torus) (V : Cfg) :

@@ -100,8 +100,9 @@ The guards are split by layer, each file grouping them by the module which decla
 * `Proof/Axioms/CoreBoundary.lean`: the localised sequences and the boundary fields of a step, of
   a label and of a formation (`def:localised-sequence`, `def:boundary-field`,
   `lem:boundary-covariance`, `def:other-terms`(ii));
-* `Proof/Axioms/CoreRetainedOperators.lean`: upstream's retained layer inverse as its compressed
-  inverse (`def:landau-operators`);
+* `Proof/Axioms/CoreRetainedOperators.lean`: upstream's retained layer inverse and Dirichlet
+  operators on the torus as its concrete operators (`def:landau-operators`), and its form of the
+  unit lattice on the torus in the concrete operators (`def:unit-form`);
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

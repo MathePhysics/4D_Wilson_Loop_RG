@@ -1,15 +1,19 @@
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
+import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse
+import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 
 /-!
 # Axiom guards: CoreRetainedOperators
 
 The guards of the identification of upstream's two formalisations of the operators of
 `def:landau-operators` (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`): the compressed inverse
-through a model of the range of the projection (`Core/CompressedInverseRetract.lean`) and the
-retained layer inverse as a compressed inverse (`Core/RetainedLayerInverse.lean`).  The guards are
-grouped by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+through a model of the range of the projection (`Core/CompressedInverseRetract.lean`), the retained
+layer inverse as a compressed inverse (`Core/RetainedLayerInverse.lean`), the Dirichlet operators
+through the compressed inverse and, on the torus, as the concrete ones (`Core/DirichletTorus.lean`),
+and upstream's form of the unit lattice on the torus in the concrete operators
+(`Core/RetainedUnitFormTorus.lean`).  The guards are grouped by the module which declares the
+result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CompressedInverseRetract` -/
@@ -41,6 +45,94 @@ info: 'CoreLean.CompressedInverse.cinv_eq_comp_ringInverse_comp' depends on axio
 -/
 #guard_msgs in
 #print axioms CoreLean.CompressedInverse.cinv_eq_comp_ringInverse_comp
+
+/-! ### `Core.DirichletTorus` -/
+
+/--
+info: 'CoreLean.WalkLocal.retainedFunctionalData_ΩD_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedFunctionalData_ΩD_univ
+
+/--
+info: 'CoreLean.WalkLocal.dirichletHpi_eq_hop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletHpi_eq_hop
+
+/--
+info: 'CoreLean.WalkLocal.retainedLayerInverseL_dirichletG1_eq_cinv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLayerInverseL_dirichletG1_eq_cinv
+
+/--
+info: 'CoreLean.WalkLocal.dirichletH1_eq_hop' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletH1_eq_hop
+
+/--
+info: 'CoreLean.WalkLocal.dirichletPcal_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletPcal_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletPcalT_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletPcalT_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletHpi_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletHpi_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletHpiTransposeCurrent_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletHpiTransposeCurrent_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletDelta2_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletDelta2_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletDelta2pi_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletDelta2pi_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletG1Operator_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletG1Operator_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletG1_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletG1_torus
+
+/--
+info: 'CoreLean.WalkLocal.retainedLayerInverseL_dirichletG1_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLayerInverseL_dirichletG1_torus
+
+/--
+info: 'CoreLean.WalkLocal.dirichletH1_torus' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletH1_torus
 
 /-! ### `Core.RetainedLayerInverse` -/
 
@@ -119,3 +211,29 @@ info: 'CoreLean.WalkLocal.isUnit_kerLin_retainedLayerGreenKernel_univ_iff' depen
 -/
 #guard_msgs in
 #print axioms CoreLean.WalkLocal.isUnit_kerLin_retainedLayerGreenKernel_univ_iff
+
+/-! ### `Core.RetainedUnitFormTorus` -/
+
+/--
+info: 'CoreLean.RetainedUnit.firstOp_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.firstOp_univ
+
+/--
+info: 'CoreLean.RetainedUnit.dirichletH1_oldSeq_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.dirichletH1_oldSeq_univ
+
+/--
+info: 'CoreLean.RetainedUnit.unitBil_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.unitBil_univ
+
+/--
+info: 'CoreLean.RetainedUnit.unitForm_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.unitForm_univ
