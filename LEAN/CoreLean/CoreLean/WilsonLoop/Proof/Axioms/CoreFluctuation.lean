@@ -11,8 +11,8 @@ setting of the coordinates and the linearising transformation (`def:coordinate-s
 `thm:fluctuation-coordinates`), and the gauge fixing in the blocks (`def:gauge-fixing`,
 `lem:gauge-fixing`, the weights of `def:step-weights`).  The results resting on the parts of
 `lem:unit-average-bond` stated with a `sorry` in `Core/UnitAverageEstimates.lean` and
-`Core/UnitAverageFixedPoint.lean` record `sorryAx`, and so do the statements of
-`thm:fluctuation-coordinates`, stated with a `sorry`.  The density of the Haar measure
+`Core/UnitAverageFixedPoint.lean` record `sorryAx`, and so does the change of variables
+`thm:fluctuation-coordinates`(iii), stated with a `sorry`.  The density of the Haar measure
 (`lem:haar-density`) is guarded with the gauge group, in `Proof/Axioms/GaugeGroupHaar.lean`.  The
 guards are grouped by the module which declares the result; each fails the build if the list of
 axioms of the declaration changes.
@@ -265,19 +265,19 @@ info: 'CoreLean.WilsonLoop.fluctCoord_apply_of_mem_starBonds' depends on axioms:
 #print axioms CoreLean.WilsonLoop.fluctCoord_apply_of_mem_starBonds
 
 /--
-info: 'CoreLean.WilsonLoop.coarseAverage_glue_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.coarseAverage_glue_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.coarseAverage_glue_fluctCoord
 
 /--
-info: 'CoreLean.WilsonLoop.injOn_fluctCoord' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.injOn_fluctCoord' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.injOn_fluctCoord
 
 /--
-info: 'CoreLean.WilsonLoop.exists_fluctCoord_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_fluctCoord_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_fluctCoord_eq
@@ -310,6 +310,24 @@ info: 'CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero
 
 /--
+info: 'CoreLean.WilsonLoop.norm_val_le_norm_lieForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_val_le_norm_lieForm
+
+/--
+info: 'CoreLean.WilsonLoop.norm_lieForm_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.norm_lieForm_le_iff
+
+/--
+info: 'CoreLean.WilsonLoop.linearisedForm_apply_of_notMem_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.linearisedForm_apply_of_notMem_fine
+
+/--
 info: 'CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -320,6 +338,130 @@ info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitProj_le_unitFixedRadius_div_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_unitProj_le_unitFixedRadius_div_two
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.norm_linearisedForm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.norm_linearisedForm_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitAvgLog_linearisedForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.unitAvgLog_linearisedForm
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.blockAverage_glue_eq_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.blockAverage_glue_eq_iff
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_lieForm_starBonds_apply_of_notMem_fine' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_lieForm_starBonds_apply_of_notMem_fine
+
+/--
+info: 'CoreLean.WilsonLoop.lieRestrict_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieRestrict_apply
+
+/--
+info: 'CoreLean.WilsonLoop.val_lieRestrict_apply_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.val_lieRestrict_apply_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.lieRestrict_lieForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieRestrict_lieForm
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_lieRestrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_lieRestrict
+
+/--
+info: 'CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.linearisedField_eq_lieRestrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.linearisedField_eq_lieRestrict
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitAvgLog_unitLinearising' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.unitAvgLog_unitLinearising
+
+/--
+info: 'CoreLean.WilsonLoop.IsCoordinateSetting.unitProj_lieForm_lieRestrict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsCoordinateSetting.unitProj_lieForm_lieRestrict
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.linearisedForm_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.linearisedForm_apply_mem_lie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.lieForm_linearisedField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.lieForm_linearisedField
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.norm_lieForm_linearisedField_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.norm_lieForm_linearisedField_le
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealCoordinateSetting.add_unitH_unitC_apply_mem_lie
 
 /-! ### `Core.StepWeights` -/
 

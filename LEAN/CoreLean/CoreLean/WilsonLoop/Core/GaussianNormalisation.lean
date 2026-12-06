@@ -192,9 +192,7 @@ theorem lieForm_unitProjLie (x : d.sets.starBonds → LieSpace hG) :
     exact val_compressForms_apply_of_mem
       (hV.unitProj_apply_mem_lie hG (lieForm_apply_mem _) σ w)
   · rw [lieForm_apply_of_notMem _ h, UnitFormData.proj, ContinuousLinearMap.coe_coe,
-      unitProj_apply_of_forall_ne
-      (fun c hc e ↦ h (e ▸ d.sets.unitCentralBond_mem c hc)),
-      lieForm_apply_of_notMem _ fun h' ↦ h (d.sets.starBonds_subset h')]
+      unitProj_lieForm_starBonds_apply_of_notMem_fine x h]
 
 /-- **The form of the unit lattice at `C B̃`**: `⟨C B̃, Δ C B̃⟩` is the form `Γ` of
 `def:unit-form`(iii) (`unitRealForm`). -/
