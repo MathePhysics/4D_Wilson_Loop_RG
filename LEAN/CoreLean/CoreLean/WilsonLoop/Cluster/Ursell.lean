@@ -1,5 +1,5 @@
-import CoreLean.ClusterGrid
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
+import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.ForMathlib.Logic.Relation
 
 /-!
@@ -56,58 +56,6 @@ Upstream's abstract cluster expansion (`CoreLean.TreeGraph`, `ClusterLogXi.lean`
 open Finset
 
 noncomputable section
-
-/-! ### The truncated function of a sequence depends only on its incompatibility graph -/
-
-namespace CoreLean.TreeGraph
-
-variable {P Q ι : Type*}
-
-/-- `ρ^T` of a composite sequence `f ∘ Z` is `ρ^T` of `Z` for the pulled-back relation. -/
-theorem ursS_comp [Fintype ι] [DecidableEq ι] (inc : Q → Q → Prop) (f : P → Q) (Z : ι → P) :
-    ursS inc (f ∘ Z) = ursS (fun a b => inc (f a) (f b)) Z :=
-  rfl
-
-/-- The incompatibility graph of a composite sequence `f ∘ Z` is that of `Z` for the pulled-back
-relation. -/
-theorem incG_comp (inc : Q → Q → Prop) (f : P → Q) {m : ℕ} (Z : Fin m → P) :
-    incG inc (f ∘ Z) = incG (fun a b => inc (f a) (f b)) Z :=
-  rfl
-
-/-- `ρ^T` of a sequence depends only on the relation between its entries. -/
-theorem ursS_congr [Fintype ι] [DecidableEq ι] {inc inc' : Q → Q → Prop} (Z : ι → Q)
-    (h : ∀ i j, inc (Z i) (Z j) ↔ inc' (Z i) (Z j)) : ursS inc Z = ursS inc' Z := by
-  unfold ursS
-  refine sum_congr rfl fun g _ => prod_congr rfl fun e _ => ?_
-  simp only [fp]
-  congr 1
-  exact propext (exists_congr fun i => exists_congr fun j => and_congr_right fun _ => h i j)
-
-/-- The incompatibility graph of a sequence depends only on the relation between its entries. -/
-theorem incG_congr {inc inc' : Q → Q → Prop} {m : ℕ} (Z : Fin m → Q)
-    (h : ∀ i j, inc (Z i) (Z j) ↔ inc' (Z i) (Z j)) : incG inc Z = incG inc' Z := by
-  classical
-  exact filter_congr fun _ _ =>
-    exists_congr fun i => exists_congr fun j => and_congr_right fun _ => h i j
-
-/-- `ρ^T` of a sequence with at most one entry is `1`: the only graph is the empty one. -/
-theorem ursS_of_subsingleton [Fintype ι] [DecidableEq ι] [Subsingleton ι] (inc : Q → Q → Prop)
-    (Z : ι → Q) : ursS inc Z = 1 := by
-  have hp : pairsIn (univ : Finset ι) = ∅ := by
-    ext e
-    induction e using Sym2.ind with
-    | h a b => simp [pairsIn, Subsingleton.elim a b]
-  have hc : Conn (univ : Finset ι) id ∅ := fun x _ y _ =>
-    Subsingleton.elim x y ▸ Relation.ReflTransGen.refl
-  simp [ursS, hp, filter_singleton, hc]
-
-/-- **`ρ^T` vanishes off the connected incompatibility graphs**: upstream's
-`CoreLean.PolymerGrid.conn_of_ursS_ne` for an arbitrary type of polymers. -/
-theorem conn_incG_of_ursS_ne_zero {inc : Q → Q → Prop} {m : ℕ} (hm : 1 ≤ m) (Z : Fin m → Q)
-    (h : ursS inc Z ≠ 0) : Conn (univ : Finset (Fin m)) id (incG inc Z) :=
-  PolymerGrid.conn_of_ursS_ne (inc := fun i j => inc (Z i) (Z j)) hm id h
-
-end CoreLean.TreeGraph
 
 namespace CoreLean.WilsonLoop
 
@@ -178,6 +126,9 @@ def clusterWeight (Γ : Multiset Q) : ℂ :=
 
 @[simp] lemma clusterWeight_zero : G.clusterWeight 0 = 0 := by simp [clusterWeight]
 
+/-- The Ursell function of a nonempty multiset of `n` polymers as a sum over its labellings by
+`{0, …, n - 1}`: `φ^U(Γ) = (1/n!) Σ_Z ρ^T(Z)` (the definition, with the cardinality given as
+`n`). -/
 lemma ursell_eq_sum {Γ : Multiset Q} {n : ℕ} (hn : Γ.card = n) (hΓ : Γ ≠ 0) :
     G.ursell Γ = ((n.factorial : ℚ))⁻¹ *
       ∑ Z ∈ labellings n Γ, (TreeGraph.ursS G.Incompatible Z : ℚ) := by
@@ -300,6 +251,8 @@ theorem ursell_eq_zero_of_not_isCluster {Γ : Multiset Q} (h : ¬G.IsCluster Γ)
   exact h ((G.isCluster_iff_conn hΓ hZ).2 (TreeGraph.conn_incG_of_ursS_ne_zero
     (Multiset.card_pos.2 hΓ) Z (Int.cast_ne_zero.1 hne)))
 
+/-- **The weights vanish off the clusters**: `Φ(Γ) = 0` for a multiset which is not a cluster, by
+`HardCoreGas.ursell_eq_zero_of_not_isCluster`. -/
 theorem clusterWeight_eq_zero_of_not_isCluster {Γ : Multiset Q} (h : ¬G.IsCluster Γ) :
     G.clusterWeight Γ = 0 := by
   rw [clusterWeight, G.ursell_eq_zero_of_not_isCluster h, Rat.cast_zero, zero_mul]

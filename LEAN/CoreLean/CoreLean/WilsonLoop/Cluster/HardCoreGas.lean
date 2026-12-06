@@ -35,10 +35,15 @@ it is then the limit of the partition functions of the finite sub-gases
 * `HardCoreGas.tendsto_xi_partitionFunction`: `S°` is the limit of the partition functions of the
   finite sub-gases.
 * `HardCoreGas.partitionFunction_compatibleWith`: `S°` of the gas compatible with `D` is
-  `S^{∘,[D]} = Σ_{𝔈 ⊥ D} Π_{𝒢 ∈ 𝔈} c_𝒢`.
-* `HardCoreGas.KP.sum_le`, `HardCoreGas.KP.nonneg`, `HardCoreGas.KP.comap`,
-  `HardCoreGas.KP.clusterKP`: the condition of Kotecký and Preiss on finite sets of polymers, on
-  sub-gases, and in upstream's form `CoreLean.Cluster.KP` for finitely many polymers.
+  `S^{∘,[D]} = Σ_{𝔈 ⊥ D} Π_{𝒢 ∈ 𝔈} c_𝒢`; `HardCoreGas.partitionFunction_compatibleWith_of_compat`:
+  for a family `D`, the sum over the families `𝔈` with `D ∪ 𝔈` a family and `D ∩ 𝔈 = ∅`, as in
+  [WL]; `HardCoreGas.partitionFunction_compatibleWith_eq_comap`: it is the partition function of
+  the sub-gas of the polymers compatible with `D`.
+* `HardCoreGas.partitionFunction_withActivity_zero`: `S° = 1` at zero activity.
+* `HardCoreGas.KP.sum_le`, `HardCoreGas.KP.nonneg`, `HardCoreGas.KP.comap`: the condition of
+  Kotecký and Preiss on finite sets of polymers and on sub-gases;
+  `HardCoreGas.kp_iff_clusterKP`: for finitely many polymers it is upstream's
+  `CoreLean.Cluster.KP`.
 
 ## Implementation notes
 
@@ -46,13 +51,12 @@ it is then the limit of the partition functions of the finite sub-gases
   numbers. Real activities are a special case.
 * **Finite families.** A family of pairwise compatible polymers is a `Finset`: a family with a
   repeated polymer is not compatible, since `𝒢 ≁ 𝒢`.
-* **Relation to the polymer expansion of the Core (not yet proved).** For the polymers of a grid
-  of cubes with upstream's incompatibility `CoreLean.PolymerGrid.incP`, the partition function
-  should be our `CoreLean.WilsonLoop.Cubes.polymerSum` (by `HardCoreGas.partitionFunction_eq_xi`,
-  both are `CoreLean.Cluster.Xi`), and the terms `Cubes.polymerLog P H X` (upstream's
-  `CoreLean.TreeGraph.EX`), which group the logarithm by the union `X` of the polymers, should
-  add up to the cluster sum `Σ_Γ Φ(Γ)` of `CoreLean.WilsonLoop.Cluster.Expansion`. Neither
-  statement is proved yet.
+* **Relation to the polymer expansion of the Core.** The polymers of a grid of cubes with
+  upstream's incompatibility `CoreLean.PolymerGrid.incP` form the gas
+  `CoreLean.WilsonLoop.Cubes.toHardCoreGas` (`CoreLean.WilsonLoop.Core.PolymerGas`), whose
+  partition function is the polymer sum `Cubes.polymerSum` and, for absolutely summable weights
+  (e.g. under the hypotheses of `thm:polymer-logarithm`), whose cluster sums at fixed union are the
+  terms `Cubes.polymerLog` of the logarithm.
 
 ## References
 
@@ -66,15 +70,25 @@ open Finset Filter Topology
 
 noncomputable section
 
+/-- Upstream's pairwise compatible sets of polymers are those on which incompatibility fails
+pairwise, `Set.Pairwise`; this gives them Mathlib's API. -/
+theorem CoreLean.Cluster.compat_iff_pairwise {P : Type*} {inc : P → P → Prop} {S : Finset P} :
+    Cluster.Compat inc S ↔ (S : Set P).Pairwise fun Z Z' => ¬inc Z Z' :=
+  Iff.rfl
+
 namespace CoreLean.WilsonLoop
 
 /-- **A hard-core gas** ([WL] `sec:reference-gas`): polymers of a type `Q` (the groups of a step),
 a reflexive and symmetric relation of incompatibility `𝒢 ≁ 𝒢'` (the hard core), and complex
 activities `c_𝒢`. -/
+@[ext]
 structure HardCoreGas (Q : Type*) where
   /-- The incompatibility `𝒢 ≁ 𝒢'`; two polymers interact only through it. -/
   Incompatible : Q → Q → Prop
+  /-- Every polymer is incompatible with itself (the hard core): a family has no repeated polymer.
+  -/
   incompatible_refl : ∀ q, Incompatible q q
+  /-- The incompatibility is symmetric. -/
   incompatible_symm : ∀ q q', Incompatible q q' → Incompatible q' q
   /-- The activities `c_𝒢`. -/
   activity : Q → ℂ
@@ -109,11 +123,25 @@ def withActivity (c : Q → ℂ) : HardCoreGas Q where
 
 @[simp] lemma withActivity_activity (c : Q → ℂ) : (G.withActivity c).activity = c := rfl
 
+@[simp] lemma withActivity_self : G.withActivity G.activity = G := rfl
+
 /-- **The gas compatible with a family `D`** ([WL] `eq:reference-partition`): the polymers which
 are compatible with every polymer of `D` keep their activities, the others get the activity `0`.
 Its partition function is `S^{∘,[D]}` (`HardCoreGas.partitionFunction_compatibleWith`). -/
 def compatibleWith (D : Set Q) : HardCoreGas Q :=
   G.withActivity ({q | ∀ d ∈ D, ¬G.Incompatible q d}.indicator G.activity)
+
+@[simp] lemma compatibleWith_incompatible (D : Set Q) :
+    (G.compatibleWith D).Incompatible = G.Incompatible := rfl
+
+lemma compatibleWith_activity (D : Set Q) :
+    (G.compatibleWith D).activity = {q | ∀ d ∈ D, ¬G.Incompatible q d}.indicator G.activity := rfl
+
+/-- The gas compatible with the empty family is the gas itself. -/
+@[simp] lemma compatibleWith_empty : G.compatibleWith ∅ = G := by
+  ext1
+  · rfl
+  · simp [compatibleWith_activity]
 
 /-! ### The partition function -/
 
@@ -136,6 +164,19 @@ lemma familyWeight_of_compat {E : Finset Q} (h : Cluster.Compat G.Incompatible E
 lemma familyWeight_of_not_compat {E : Finset Q} (h : ¬Cluster.Compat G.Incompatible E) :
     G.familyWeight E = 0 :=
   Set.indicator_of_notMem (s := {E : Finset Q | Cluster.Compat G.Incompatible E}) h _
+
+/-- The empty family has the term `1`. -/
+@[simp] lemma familyWeight_empty : G.familyWeight ∅ = 1 := by
+  rw [familyWeight_of_compat _ (Cluster.compat_iff_pairwise.2 (by simp)), prod_empty]
+
+/-- **The partition function at zero activity** is `1`: only the empty family contributes. -/
+@[simp] theorem partitionFunction_withActivity_zero : (G.withActivity 0).partitionFunction = 1 := by
+  rw [partitionFunction, tsum_eq_single ∅ fun E hE => ?_, familyWeight_empty]
+  obtain ⟨q, hq⟩ := nonempty_iff_ne_empty.2 hE
+  by_cases h : Cluster.Compat (G.withActivity 0).Incompatible E
+  · rw [familyWeight_of_compat _ h]
+    exact prod_eq_zero hq rfl
+  · exact familyWeight_of_not_compat _ h
 
 lemma norm_familyWeight_le (E : Finset Q) : ‖G.familyWeight E‖ ≤ ∏ q ∈ E, ‖G.activity q‖ := by
   by_cases h : Cluster.Compat G.Incompatible E
@@ -209,28 +250,84 @@ theorem partitionFunction_comap_subtype (Λ : Finset Q) :
     obtain ⟨x, -, rfl⟩ := mem_map.1 hq
     exact x.2
 
+/-! ### The gas compatible with a family -/
+
+/-- The terms of the gas compatible with `D` are those of the gas on the families of polymers which
+are compatible with every polymer of `D`, and `0` on the other families. -/
+lemma familyWeight_compatibleWith (D : Set Q) (E : Finset Q) :
+    (G.compatibleWith D).familyWeight E =
+      {E : Finset Q | ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d}.indicator G.familyWeight E := by
+  by_cases h : Cluster.Compat G.Incompatible E
+  · rw [familyWeight_of_compat (G.compatibleWith D) h]
+    by_cases hD : ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d
+    · rw [Set.indicator_of_mem (s := {E : Finset Q | ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d}) hD,
+        G.familyWeight_of_compat h]
+      exact prod_congr rfl fun q hq => Set.indicator_of_mem (hD q hq) _
+    · rw [Set.indicator_of_notMem (s := {E : Finset Q | ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d}) hD]
+      push Not at hD
+      obtain ⟨q, hq, d, hd, hqd⟩ := hD
+      exact prod_eq_zero hq (Set.indicator_of_notMem (by simpa using ⟨d, hd, hqd⟩) _)
+  · rw [familyWeight_of_not_compat (G.compatibleWith D) h]
+    exact (Set.indicator_apply_eq_zero.2 fun _ => G.familyWeight_of_not_compat h).symm
+
 /-- **The partition function of the gas compatible with `D`** ([WL] `eq:reference-partition`):
 `S^{∘,[D]} = Σ_{𝔈 ⊥ D} Π_{𝒢 ∈ 𝔈} c_𝒢`, the sum over the families `𝔈` of pairwise compatible
-polymers each of which is compatible with every polymer of `D` (for a family `D`, the families
-`𝔈` with `D ∪ 𝔈` a family and `D ∩ 𝔈 = ∅`). -/
+polymers each of which is compatible with every polymer of `D`. For a family `D` these are the
+families `𝔈` with `D ∪ 𝔈` a family and `D ∩ 𝔈 = ∅`, as in [WL]
+(`HardCoreGas.partitionFunction_compatibleWith_of_compat`). -/
 theorem partitionFunction_compatibleWith (D : Set Q) :
     (G.compatibleWith D).partitionFunction = ∑' E : Finset Q,
       {E : Finset Q | Cluster.Compat G.Incompatible E ∧
         ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d}.indicator (fun E => ∏ q ∈ E, G.activity q) E := by
-  set S := {E : Finset Q | Cluster.Compat G.Incompatible E ∧ ∀ q ∈ E, ∀ d ∈ D,
-    ¬G.Incompatible q d}
+  have hw : G.familyWeight = {E : Finset Q | Cluster.Compat G.Incompatible E}.indicator
+      fun E => ∏ q ∈ E, G.activity q := rfl
   refine tsum_congr fun E => ?_
-  by_cases h : Cluster.Compat G.Incompatible E
-  · rw [familyWeight_of_compat (G.compatibleWith D) h]
-    by_cases hD : ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d
-    · rw [Set.indicator_of_mem (show E ∈ S from ⟨h, hD⟩)]
-      exact prod_congr rfl fun q hq => Set.indicator_of_mem (hD q hq) _
-    · rw [Set.indicator_of_notMem fun h' : E ∈ S => hD h'.2]
-      push Not at hD
-      obtain ⟨q, hq, d, hd, hqd⟩ := hD
-      exact prod_eq_zero hq (Set.indicator_of_notMem (by simpa using ⟨d, hd, hqd⟩) _)
-  · rw [familyWeight_of_not_compat (G.compatibleWith D) h,
-      Set.indicator_of_notMem fun h' : E ∈ S => h h'.1]
+  rw [familyWeight_compatibleWith, hw, Set.indicator_indicator, Set.inter_comm]
+  rfl
+
+/-- **The gas compatible with `D` is the sub-gas of the polymers compatible with `D`**: both have
+the partition function `S^{∘,[D]}` of [WL] `eq:reference-partition`. -/
+theorem partitionFunction_compatibleWith_eq_comap (D : Set Q) :
+    (G.compatibleWith D).partitionFunction =
+      (G.comap ((↑) : {q // ∀ d ∈ D, ¬G.Incompatible q d} → Q)).partitionFunction := by
+  classical
+  set p : Q → Prop := fun q => ∀ d ∈ D, ¬G.Incompatible q d
+  rw [partitionFunction, partitionFunction,
+    ← (map_injective (Function.Embedding.subtype p)).tsum_eq fun E hE => ?_]
+  · refine tsum_congr fun E => ?_
+    rw [familyWeight_comap_subtype, familyWeight_compatibleWith, Set.indicator_of_mem]
+    intro q hq
+    obtain ⟨x, -, rfl⟩ := mem_map.1 hq
+    exact x.2
+  · have hp : ∀ q ∈ E, p q := by
+      by_contra h
+      exact hE (by rw [familyWeight_compatibleWith, Set.indicator_of_notMem h])
+    exact ⟨E.subtype p, subtype_map_of_mem hp⟩
+
+/-- For a family `D`, the families `𝔈` with `D ∪ 𝔈` a family and `D ∩ 𝔈 = ∅` are the families
+whose polymers are compatible with every polymer of `D`. -/
+lemma compat_union_and_disjoint_iff [DecidableEq Q] {D E : Finset Q}
+    (hD : Cluster.Compat G.Incompatible D) :
+    Cluster.Compat G.Incompatible (D ∪ E) ∧ Disjoint D E ↔
+      Cluster.Compat G.Incompatible E ∧ ∀ q ∈ E, ∀ d ∈ D, ¬G.Incompatible q d := by
+  simp only [Cluster.compat_iff_pairwise, coe_union] at hD ⊢
+  rw [Set.pairwise_union]
+  constructor
+  · rintro ⟨⟨-, hE, hDE⟩, hdisj⟩
+    exact ⟨hE, fun q hq d hd => (hDE d hd q hq fun h => disjoint_left.1 hdisj hd (h ▸ hq)).2⟩
+  · rintro ⟨hE, hDE⟩
+    exact ⟨⟨hD, hE, fun d hd q hq _ =>
+      ⟨fun hdq => hDE q hq d hd (G.incompatible_symm _ _ hdq), hDE q hq d hd⟩⟩,
+      disjoint_left.2 fun d hd hdE => hDE d hdE d hd (G.incompatible_refl d)⟩
+
+/-- **`S^{∘,[D]}` for a family `D`**, in the form of [WL] `eq:reference-partition`: the sum of
+`Π_{𝒢 ∈ 𝔈} c_𝒢` over the families `𝔈` such that `D ∪ 𝔈` is a family and `D ∩ 𝔈 = ∅`. -/
+theorem partitionFunction_compatibleWith_of_compat [DecidableEq Q] {D : Finset Q}
+    (hD : Cluster.Compat G.Incompatible D) :
+    (G.compatibleWith D).partitionFunction = ∑' E : Finset Q,
+      {E : Finset Q | Cluster.Compat G.Incompatible (D ∪ E) ∧ Disjoint D E}.indicator
+        (fun E => ∏ q ∈ E, G.activity q) E := by
+  simp only [partitionFunction_compatibleWith, mem_coe, G.compat_union_and_disjoint_iff hD]
 
 /-! ### The condition of Kotecký and Preiss -/
 
@@ -285,14 +382,29 @@ theorem comap (h : G.KP w a) (hw : ∀ q, 0 ≤ w q) {f : Q' → Q} (hf : Functi
   have hs' : Summable (g ∘ i) := hs.comp_injective hi
   exact ⟨hs', hle.trans (h (f q)).2⟩
 
+end KP
+
+/-- The condition of Kotecký and Preiss depends only on the incompatibility. -/
+@[simp] lemma kp_withActivity (c : Q → ℂ) {w a : Q → ℝ} :
+    (G.withActivity c).KP w a ↔ G.KP w a :=
+  Iff.rfl
+
+/-- **The condition of Kotecký and Preiss for finitely many polymers** is upstream's
+`CoreLean.Cluster.KP` on all the polymers. -/
+theorem kp_iff_clusterKP [Fintype Q] {w a : Q → ℝ} :
+    G.KP w a ↔ Cluster.KP G.Incompatible univ w a := by
+  classical
+  refine ⟨fun h q _ => ?_, fun h q => ⟨.of_finite, ?_⟩⟩
+  · exact ((sum_subtype _ (fun _ => by simp) _).trans (tsum_fintype _).symm).trans_le (h q).2
+  · exact (tsum_fintype _).trans_le ((sum_subtype _ (fun _ => by simp) _).symm.trans_le
+      (h q (mem_univ q)))
+
+variable {G} in
 /-- **The condition of Kotecký and Preiss for finitely many polymers**, in upstream's form
 `CoreLean.Cluster.KP`. -/
-theorem clusterKP [Fintype Q] (h : G.KP w a) (hw : ∀ q, 0 ≤ w q) :
-    Cluster.KP G.Incompatible univ w a := by
-  classical
-  exact fun q _ => h.sum_le hw q fun _ hq' => (mem_filter.1 hq').2
-
-end KP
+theorem KP.clusterKP [Fintype Q] {w a : Q → ℝ} (h : G.KP w a) :
+    Cluster.KP G.Incompatible univ w a :=
+  G.kp_iff_clusterKP.1 h
 
 end HardCoreGas
 

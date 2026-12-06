@@ -60,6 +60,10 @@ as in `Cubes.IsConn`; two polymers are compatible if they are not `≁`.  The tr
   complex parameter; the Core uses several (e.g. the pair `(A', J)`), and
   `CoreLean.TreeGraph.differentiableOn_polymer_log` takes them in any complex normed space, by
   `Complex.differentiableOn_tsum_of_summable_norm'` for maps of several variables.
+* **Clusters.**  The polymers form a hard-core gas (`CoreLean.WilsonLoop.Cubes.toHardCoreGas`,
+  in `CoreLean.WilsonLoop.Core.PolymerGas`), whose partition function is `Ξ` and, for absolutely
+  summable weights (e.g. under the hypotheses of `thm:polymer-logarithm`), whose cluster sums at
+  fixed union are the `𝖤(X)`.
 * **Constants.**  `κ₂ = 2¹⁰(3 log 2 + 1)`, `c₇` and `C₇ = e^{3κ₂}/c₇` are upstream's
   `CoreLean.PolymerGrid.kappa2`, `c7`, `C7`, defined by the Core's formulas.  The hypothesis on
   `ε` is `0 ≤ ε`, where the Core has `0 < ε` (more general).
@@ -126,6 +130,18 @@ omit [NeZero m] in
 theorem isConn_iff (X : Finset (Fin 4 → ZMod m)) : IsConn X ↔ PolymerGrid.IsConn X :=
   Iff.rfl
 
+omit [NeZero m] in
+/-- A set of connected unions of cubes does not contain the empty union. -/
+theorem empty_notMem_of_isConn {P : Finset (Finset (Fin 4 → ZMod m))} (hP : ∀ Z ∈ P, IsConn Z) :
+    ∅ ∉ P := fun h =>
+  (hP ∅ h).nonempty.ne_empty rfl
+
+/-- On a set of nonempty unions of cubes, the incompatibility `≁` of the Core (sharing a cube or
+a wall) is reflexive. -/
+theorem incP_refl_of_empty_notMem {P : Finset (Finset (Fin 4 → ZMod m))} (hP : ∅ ∉ P) (Z : P) :
+    incP P Z Z :=
+  notSim_refl (nonempty_iff_ne_empty.2 fun h ↦ hP (h ▸ Z.2))
+
 /-- **The polymer sum** `Ξ` of `eq:polymer-sum` (Core, `thm:polymer-logarithm`) of the activities
 `H` on a finite set `P` of polymers: the sum over the pairwise compatible subsets `S ⊆ P` of
 `Π_{Z ∈ S} H(Z)` (upstream's `CoreLean.Cluster.Xi`).  For a set of polymers (nonempty unions) it
@@ -148,8 +164,7 @@ theorem polymerSum_eq_sum_sequences (P : Finset (Finset (Fin 4 → ZMod m))) (hP
     (H : P → ℂ) :
     polymerSum P H = ∑ k ∈ range (Fintype.card P + 1),
       ((k.factorial : ℂ))⁻¹ * En (inc := incP P) H k :=
-  Xi_eq_sequences (fun Z : P ↦ notSim_refl (nonempty_iff_ne_empty.2 fun h ↦ hP (h ▸ Z.2)))
-    (fun _ _ ↦ notSim_symm) H
+  Xi_eq_sequences (incP_refl_of_empty_notMem hP) (fun _ _ ↦ notSim_symm) H
 
 omit [NeZero m] in
 open Classical in

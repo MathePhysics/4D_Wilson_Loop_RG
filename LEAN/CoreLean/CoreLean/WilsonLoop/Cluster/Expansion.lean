@@ -39,6 +39,10 @@ proof reduces to finitely many polymers, where the expansion is upstream's
   `HardCoreGas.partitionFunction_ne_zero`.
 * `HardCoreGas.hasSum_clusterWeight_of_continuousOn`: the continuous logarithm `L` of
   `t ↦ S°(tc)` on `[0, 1]` with `L(0) = 0` has `L(1) = Σ_Γ Φ(Γ)`.
+* `HardCoreGas.EX_eq_tsum_clusterWeight`: for finitely many polymers and absolutely summable
+  weights (e.g. under the condition of Kotecký and Preiss), upstream's terms
+  `CoreLean.TreeGraph.EX` of the logarithm grouped by the union `X` of the polymers are the sums
+  of the weights of the clusters with union `X` (Core `eq:polymer-logarithm`).
 
 ## Hypotheses
 
@@ -87,13 +91,33 @@ omit [Fintype Q] [DecidableEq Q] in
 private lemma sym_ne_zero {n : ℕ} (hn : n ≠ 0) (Γ : Sym Q n) : (Γ : Multiset Q) ≠ 0 := fun h =>
   hn (by simpa [h] using (Sym.card_coe (s := Γ)).symm)
 
+/-- **Regrouping by multisets, on a set of multisets**: the weights of the multisets of `n ≥ 1`
+polymers which lie in a set `S` add up to `(1/n!) Σ_Z ρ^T(Z) Π_i c(Z_i)`, the sum over the
+sequences `Z ∈ Q^n` whose multiset of entries lies in `S`. -/
+lemma sum_sym_indicator_clusterWeight {n : ℕ} (hn : n ≠ 0) (S : Set (Multiset Q)) :
+    ∑ Γ : Sym Q n, S.indicator G.clusterWeight Γ = ((n.factorial : ℂ))⁻¹ *
+      ∑ Z : Fin n → Q, {Z : Fin n → Q | univ.val.map Z ∈ S}.indicator
+        (fun Z => (TreeGraph.ursS G.Incompatible Z : ℂ) * ∏ i, G.activity (Z i)) Z := by
+  rw [← sum_sym_sum_labellings, Finset.mul_sum]
+  refine Fintype.sum_congr _ _ fun Γ => ?_
+  rw [Finset.mul_sum]
+  by_cases hΓ : (Γ : Multiset Q) ∈ S
+  · rw [Set.indicator_of_mem hΓ, G.clusterWeight_eq_sum Sym.card_coe (sym_ne_zero hn Γ),
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun Z hZ => ?_
+    rw [Set.indicator_of_mem (by rwa [Set.mem_ofPred_eq, mem_labellings.1 hZ])]
+  · rw [Set.indicator_of_notMem hΓ]
+    refine (Finset.sum_eq_zero fun Z hZ => ?_).symm
+    rw [Set.indicator_of_notMem (by rwa [Set.mem_ofPred_eq, mem_labellings.1 hZ]), mul_zero]
+
 /-- **Regrouping by multisets**: the weights of the multisets of `n ≥ 1` polymers add up to the
 term `C_n/n! = (1/n!) Σ_{Z ∈ Q^n} ρ^T(Z) Π_i c(Z_i)` of upstream's cluster expansion. -/
 lemma sum_sym_clusterWeight {n : ℕ} (hn : n ≠ 0) :
     ∑ Γ : Sym Q n, G.clusterWeight Γ =
       TreeGraph.Ck (inc := G.Incompatible) G.activity n / n.factorial := by
-  rw [Fintype.sum_congr _ _ fun Γ => G.clusterWeight_eq_sum Sym.card_coe (sym_ne_zero hn Γ),
-    ← Finset.mul_sum, sum_sym_sum_labellings, div_eq_inv_mul]
+  have h := G.sum_sym_indicator_clusterWeight hn Set.univ
+  simp only [Set.indicator_univ, Set.mem_univ, Set.ofPred_true] at h
+  rw [h, div_eq_inv_mul]
   rfl
 
 /-- The weights `|Φ(Γ)| e^{d(Γ)}`, `d(Γ) = Σ_{𝒢 ∈ Γ} d(𝒢)`, of the multisets of `k + 1` polymers
@@ -284,7 +308,7 @@ private lemma exp_tsum_clusterWeight_fintype [Finite Q] (hc : ∀ q, ‖G.activi
   have := Fintype.ofFinite Q
   have hw : ∀ q, 0 ≤ w q := fun q => (norm_nonneg _).trans (hc q)
   obtain ⟨-, L, -, -, hLe, -, hL⟩ := TreeGraph.polymer_log G.incompatible_refl
-    G.incompatible_symm w a hw (hKP.clusterKP hw) G.activity hc
+    G.incompatible_symm w a hw hKP.clusterKP G.activity hc
   have hsum := (G.summable_norm_clusterWeight hc hKP (.of_finite)).of_norm
   have hg : HasSum (fun n => ∑ Γ : Sym Q n, G.clusterWeight Γ) (L 1) := by
     refine (hasSum_nat_add_iff' 1).1 ?_
@@ -374,6 +398,47 @@ theorem hasSum_clusterWeight_of_continuousOn (hc : ∀ q, ‖G.activity q‖ ≤
   simpa using hΦ.of_norm.hasSum
 
 end Expansion
+
+/-! ### Grouping the cluster sum by the union of the polymers -/
+
+section Union
+
+variable [Fintype Q] {C : Type*} [DecidableEq C]
+
+/-- **The terms `𝖤(X)` of the logarithm are the cluster sums at fixed union** (Core
+`eq:polymer-logarithm`, [WL] `sec:reference-gas`): for finitely many polymers, each a finite set
+`u(𝒢)` of points of `C` (the cubes of a polymer), and absolutely summable weights, upstream's
+`𝖤(X) = Σ_{m ≥ 1} (1/m!) Σ_{⋃ u(Z_i) = X} ρ^T(Z) Π_i c(Z_i)` (`CoreLean.TreeGraph.EX`) is
+`Σ_{Γ : ⋃_{𝒢 ∈ Γ} u(𝒢) = X} Φ(Γ)`, the sum of the weights of the clusters `Γ` with union `X`. -/
+theorem EX_eq_tsum_clusterWeight (u : Q → Finset C) (X : Finset C)
+    (hΦ : Summable fun Γ => ‖G.clusterWeight Γ‖) :
+    TreeGraph.EX G.Incompatible u G.activity X =
+      ∑' Γ, {Γ : Multiset Q | (Γ.map u).sup = X}.indicator G.clusterWeight Γ := by
+  classical
+  set S := {Γ : Multiset Q | (Γ.map u).sup = X}
+  have hS : Summable (S.indicator G.clusterWeight) :=
+    hΦ.of_norm.indicator S
+  have h0 : ∑ Γ : Sym Q 0, S.indicator G.clusterWeight Γ = 0 :=
+    sum_eq_zero fun Γ _ => by
+      rw [Sym.eq_nil_of_card_zero Γ, Sym.coe_nil, Set.indicator_apply_eq_zero]
+      exact fun _ => clusterWeight_zero G
+  rw [Multiset.tsum_eq_tsum_sum_sym hS, ← (Nat.succ_injective).tsum_eq fun n hn => ?_]
+  · refine tsum_congr fun k => ?_
+    rw [G.sum_sym_indicator_clusterWeight k.succ_ne_zero, TreeGraph.unionTerm]
+    refine congrArg _ (Fintype.sum_congr _ _ fun Z => ?_)
+    have hZ : TreeGraph.unionOf u Z = ((univ.val.map Z).map u).sup := by
+      rw [TreeGraph.unionOf, Finset.sup_def, Multiset.map_map]
+      rfl
+    split_ifs with h
+    · rw [Set.indicator_of_mem]
+      exact (hZ ▸ h : ((univ.val.map Z).map u).sup = X)
+    · rw [Set.indicator_of_notMem]
+      exact (hZ ▸ h : ¬((univ.val.map Z).map u).sup = X)
+  · obtain _ | n := n
+    · exact absurd h0 hn
+    · exact ⟨n, rfl⟩
+
+end Union
 
 end HardCoreGas
 

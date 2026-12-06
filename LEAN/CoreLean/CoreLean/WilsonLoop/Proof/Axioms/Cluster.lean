@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Cluster.ClusterGas
 import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
+import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
 
 /-!
@@ -8,9 +9,10 @@ import CoreLean.WilsonLoop.Cluster.Ursell
 
 The general theory of `Cluster/`: hard-core gases with countably many polymers, their partition
 functions and the condition of Kotecký and Preiss ([WL] `sec:reference-gas`,
-`eq:reference-partition`), clusters and their Ursell weights, relabelling (the generic content of
-`lem:locality`), the cluster expansion and the rooted bounds (`lem:root-bound`), and the
-densities of gases of weighted clusters (`sec:coefficients`).  The guards are grouped by the
+`eq:reference-partition`), the truncated function of a sequence of polymers, clusters and their
+Ursell weights, relabelling (the generic content of `lem:locality`), the cluster expansion and
+the rooted bounds (`lem:root-bound`), and the densities of gases of weighted clusters
+(`sec:coefficients`).  The guards are grouped by the
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
@@ -271,6 +273,20 @@ info: 'CoreLean.WilsonLoop.HardCoreGas.tsum_incompatible_norm_clusterWeight_mul_
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HardCoreGas.tsum_incompatible_norm_clusterWeight_mul_exp_le
 
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_sym_indicator_clusterWeight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_sym_indicator_clusterWeight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.EX_eq_tsum_clusterWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.EX_eq_tsum_clusterWeight
+
 /-! ### `Cluster.HardCoreGas` -/
 
 /--
@@ -393,7 +409,99 @@ info: 'CoreLean.WilsonLoop.HardCoreGas.KP.clusterKP' depends on axioms: [propext
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HardCoreGas.KP.clusterKP
 
-/-! ### `Cluster.Ursell` -/
+/--
+info: 'CoreLean.Cluster.compat_iff_pairwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Cluster.compat_iff_pairwise
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.withActivity_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.withActivity_self
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.compatibleWith_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.compatibleWith_incompatible
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.compatibleWith_activity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.compatibleWith_activity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.compatibleWith_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.compatibleWith_empty
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.familyWeight_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.familyWeight_empty
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_withActivity_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_withActivity_zero
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.familyWeight_compatibleWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.familyWeight_compatibleWith
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith_eq_comap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith_eq_comap
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.compat_union_and_disjoint_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.compat_union_and_disjoint_iff
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith_of_compat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.partitionFunction_compatibleWith_of_compat
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.kp_withActivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.kp_withActivity
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.kp_iff_clusterKP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.kp_iff_clusterKP
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.ext
+
+/-! ### `Cluster.TreeGraph` -/
 
 /--
 info: 'CoreLean.TreeGraph.ursS_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -430,6 +538,8 @@ info: 'CoreLean.TreeGraph.conn_incG_of_ursS_ne_zero' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.TreeGraph.conn_incG_of_ursS_ne_zero
+
+/-! ### `Cluster.Ursell` -/
 
 /--
 info: 'CoreLean.WilsonLoop.HardCoreGas.mem_labellings' depends on axioms: [propext, Classical.choice, Quot.sound]
