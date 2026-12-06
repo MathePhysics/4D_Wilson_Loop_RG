@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
+import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.RealUnitAverage
 
 /-!
 # Axiom guards: the Gaussian measure of a form and the fluctuation fields
@@ -8,9 +10,13 @@ The results connecting the Gaussian measure `exp(-Q/2) dx / Z` of a quadratic fo
 (`ProbabilityTheory.gaussianOfForm`) with upstream's density measure, with Mathlib's
 `multivariateGaussian` and with upstream's normalised Gaussian (`Core/GaussianFormBridge.lean`), and
 the fluctuation fields `T → F` of the Core with their pairing, the operator and the covariance of a
-form, its kernels and its orthonormal coordinates (`def:unit-form`(iii)).  The guards are grouped by
-the module which declares the result; each fails the build if the list of axioms of the declaration
-changes.
+form, its kernels and its orthonormal coordinates (`def:unit-form`(iii)); a real invertible
+average on the unit lattice (`Core/RealUnitAverage.lean`); and the Gaussian
+normalisation `Z^{(n)}` of a step with its closed form (`eq:gaussian-normalisation`,
+`lem:zero-coupling-family`) and its positivity at the background of a step, whose guard records
+`sorryAx` through `thm:unit-lattice`(i) and `prop:unit-linearising`(iv)
+(`Core/GaussianNormalisation.lean`).  The guards are grouped by the module which declares the
+result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.FluctuationGaussian` -/
@@ -174,3 +180,138 @@ info: 'ProbabilityTheory.retainedFluctuationMeasure_eq_gaussianOfForm' depends o
 -/
 #guard_msgs in
 #print axioms ProbabilityTheory.retainedFluctuationMeasure_eq_gaussianOfForm
+
+/-! ### `Core.RealUnitAverage` -/
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.of_isNearTrivialWith' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.of_isNearTrivialWith
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_unitQc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_unitQc
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_inverse_unitQc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.mapsTo_inverse_unitQc
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.bijective_unitQcLie
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.centralFactor_pos
+
+/-! ### `Core.GaussianNormalisation` -/
+
+/--
+info: 'CoreLean.WilsonLoop.CoordinateSets.measurePreserving_bondSplit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CoordinateSets.measurePreserving_bondSplit
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaussianNormalisation_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaussianNormalisation_pos
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_lieForm_apply_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_lieForm_apply_mem
+
+/--
+info: 'CoreLean.WilsonLoop.val_unitConstraint_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.val_unitConstraint_apply
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_unitProjLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_unitProjLie
+
+/--
+info: 'CoreLean.WilsonLoop.unitFineForm_unitProjLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitFineForm_unitProjLie
+
+/--
+info: 'CoreLean.WilsonLoop.unitConstraint_bondSplit_symm_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConstraint_bondSplit_symm_zero
+
+/--
+info: 'CoreLean.WilsonLoop.unitConstraint_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConstraint_eq
+
+/--
+info: 'CoreLean.WilsonLoop.unitConstraint_unitProjLie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitConstraint_unitProjLie
+
+/--
+info: 'CoreLean.WilsonLoop.bondSplit_unitProjLie_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.bondSplit_unitProjLie_fst
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaussianNormalisation_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaussianNormalisation_eq
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaussianNormalisation_pos_of_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaussianNormalisation_pos_of_posDef
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_stepBackground' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_eq
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_pos_of_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_pos_of_posDef
+
+/--
+info: 'CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.gaussianNormalisation_stepBackground_pos
