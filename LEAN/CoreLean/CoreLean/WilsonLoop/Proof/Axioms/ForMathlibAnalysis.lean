@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Axiom guards: general lemmas, analysis
@@ -280,3 +281,23 @@ info: 'Units.norm_inv_mul_sub_one_le' depends on axioms: [propext, Classical.cho
 -/
 #guard_msgs in
 #print axioms Units.norm_inv_mul_sub_one_le
+
+/-! ### `ForMathlib.Analysis.SpecificLimits.Normed` -/
+
+/--
+info: 'hasSum_pow_natAbs_of_abs_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms hasSum_pow_natAbs_of_abs_lt_one
+
+/--
+info: 'summable_pow_natAbs_of_abs_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms summable_pow_natAbs_of_abs_lt_one
+
+/--
+info: 'tsum_pow_natAbs_of_abs_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms tsum_pow_natAbs_of_abs_lt_one

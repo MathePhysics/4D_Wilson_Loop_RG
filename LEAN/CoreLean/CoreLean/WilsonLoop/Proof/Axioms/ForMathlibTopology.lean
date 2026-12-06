@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
@@ -60,6 +61,14 @@ info: 'Summable.sum_le_tsum_subtype' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Summable.sum_le_tsum_subtype
+
+/-! ### `ForMathlib.Topology.Algebra.InfiniteSum.Real` -/
+
+/--
+info: 'Summable.of_finite_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Summable.of_finite_cover
 
 /-! ### `ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible` -/
 

@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.BlockAverage
 import CoreLean.WilsonLoop.Proof.CentreSymmetry
+import CoreLean.WilsonLoop.Proof.Coefficients
 import CoreLean.WilsonLoop.Proof.ConjugateRep
 import CoreLean.WilsonLoop.Proof.Construction
 import CoreLean.WilsonLoop.Proof.ConstructionConstants
@@ -99,6 +100,32 @@ info: 'CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero' depends on axiom
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.RGConstruction.renormExpect_eq_zero
+
+/-! ### `Proof.Coefficients` -/
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_lineCoeff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_lineCoeff_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_meanLineCoeff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_meanLineCoeff_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.summable_norm_cornerExcess' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.summable_norm_cornerExcess
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_cornerCoeff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_cornerCoeff_le
 
 /-! ### `Proof.ConjugateRep` -/
 

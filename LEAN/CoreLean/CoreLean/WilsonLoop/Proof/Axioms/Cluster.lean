@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Cluster.ClusterGas
 import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
 import CoreLean.WilsonLoop.Cluster.Ursell
@@ -13,6 +14,184 @@ densities of gases of weighted clusters (`sec:coefficients`).  The guards are gr
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
+
+/-! ### `Cluster.ClusterGas` -/
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.mem_clustersAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.mem_clustersAt
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.densityTerm_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.densityTerm_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.densityTerm_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.densityTerm_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.rootNorm_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.rootNorm_of_mem
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.rootNorm_of_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.rootNorm_of_notMem
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.rootNorm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.rootNorm_nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.rootNorm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.rootNorm_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_densityTerm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_densityTerm_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.summable_densityTerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.summable_densityTerm
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_tsum_subtype_densityTerm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_tsum_subtype_densityTerm_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_density_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_density_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.sum_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.sum_density
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.density_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.density_equiv
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.density_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.density_periodic
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.norm_density_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.norm_density_sub_le
+
+/--
+info: 'CoreLean.WilsonLoop.ClusterGas.tsum_compl_rootNorm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ClusterGas.tsum_compl_rootNorm_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.toClusterGas_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.toClusterGas_weight
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.mem_toClusterGas_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.mem_toClusterGas_positions
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.toClusterGas_clustersAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.toClusterGas_clustersAt
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.rootNorm_mul_exp_toClusterGas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.rootNorm_mul_exp_toClusterGas
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_rootNorm_mul_exp_toClusterGas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_rootNorm_mul_exp_toClusterGas
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.tsum_rootNorm_mul_exp_toClusterGas_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.tsum_rootNorm_mul_exp_toClusterGas_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_rootNorm_toClusterGas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_rootNorm_toClusterGas
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.norm_density_toClusterGas_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.norm_density_toClusterGas_le
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.sum_density_toClusterGas' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.sum_density_toClusterGas
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.density_toClusterGas_periodic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.density_toClusterGas_periodic
+
+/--
+info: 'CoreLean.WilsonLoop.HardCoreGas.summable_of_summable_rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HardCoreGas.summable_of_summable_rooted
 
 /-! ### `Cluster.Expansion` -/
 
