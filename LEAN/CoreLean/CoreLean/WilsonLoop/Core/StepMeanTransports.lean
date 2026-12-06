@@ -157,12 +157,30 @@ every transport rule, the transports of the averages `M^j(U_{n+1})` which the op
 `𝖢^{(2)}`, `Q'`, `Q'^*` of the pair read are the means of `lem:group-mean`
 (`PairConcrete.Data.HasMeanTransports`): the first half of `UnitFormData.HasMeanTransports`.
 
-The proof is open.  Its route: the cone of a bond of a layer `Γ_j`, `j ≤ n`, lies within a cell of
-`T^{(j-1)}` of the two blocks of the bond, hence in `Ω_{j-1}` (`lem:layer-bonds`(ii), `RM ≥ 2L`),
-where the plaquettes of `M^l(U_{n+1})`, `l < j`, are at most `2 B_3 ε₁`
-(`prop:regular-averages`(ii)); the transports of the blocks there are means
-(`RelativeAverage.goodAt_of_plaqBoundHS`) and the loops of the relative averages lie in the domain
-of the logarithm (`lem:average-domain`(i)); the cones of the points of `𝐁` likewise. -/
+The proof is open.  Its route, and the infrastructure it needs:
+
+* **Scales.**  The old sequence `D.oldSeqDom n` is upstream's truncation after the order `n`, so
+  that its domains `Ω_j`, `j > n`, are empty and only the layers `Γ_j`, `j ≤ n`, carry bonds and
+  points; its domains `Ω_j`, `j ≤ n`, are `D.Ω j` (a bridge between `Lattices.SeqDom.truncate`,
+  `SequenceIndex.LBond`/`BPt`/`crd` and the cells of `Scales` is needed).
+* **Plaquettes.**  `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`axialMinimiser_mem_regularFields`) bounds the fine
+  plaquettes with corners in `Ω_j` by `B_3 ε₁ (a₀/a_j)²`; read in upstream's form this is
+  `PlaqBoundHS V (Ω_j) (ε (a₀/a_j)²)` on `SequenceAverages.N0`.
+* **The cones.**  The cone of a bond `c` of `Γ_j`, `j ≥ 1`, lies in upstream's `rowBox c`, which
+  lies in `Ω_{j-1}` (`rowBox_mem_prev`, `4L ≤ RM`), equivalently in the cells
+  `S.bondCells` of `c` (`DomainSeq.bondCells_subset_Ω_pred_of_mem_bondsMeeting`).
+* **Two equivalent ways to conclude.**  (a) Our averages: `M^l(U) = Mpow (InBall r) logU U l`
+  (`toConfig_fieldAverage_cast`), whose plaquettes on the cone are at most `2 B_3 ε₁`
+  (`plaqDev_fieldAverage_le_of_le_pow`); then `GoodAt` by `RelativeAverage.goodAt_of_plaqBoundHS`,
+  `LoopsGood` by `lem:block-holonomies`(ii), (i), and the site condition from `GoodAt`, by
+  induction along the recursion of `MeanTransportsConeBond`/`MeanTransportsConeSite`; this needs
+  the cone recursion (`up`, `BoxBond`) placed in the cells of `Scales`.  (b) Upstream's chain for
+  the averages `(True, LogM)`: gauge logarithms on `rowBox c` from the plaquettes
+  (`rowBox_gauge_logs_on_box`), `SFCov.QGood1` from them
+  (`Qseq_analyticAt_and_good_of_box_logs_uniform`), `SFCov.QGood` (`QGood_of_boxes`), then
+  `meanTransportsConeBond_logM_iff`, `meanTransportsConeSite_logM_iff` and the agreement of
+  `Mpow (InBall r) logU` with `Mpow True LogM` on the cones (`Mpow_local` with the loops in the
+  ball there, `lem:average-domain`(i)). -/
 theorem stepBackgroundData_pair_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
