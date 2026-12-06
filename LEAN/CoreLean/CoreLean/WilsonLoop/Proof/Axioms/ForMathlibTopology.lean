@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
@@ -15,6 +16,44 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
 -/
+
+/-! ### `ForMathlib.Topology.Algebra.ContinuousMonoidHom` -/
+
+/--
+info: 'ContinuousAddEquiv.coe_prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.coe_prodCongr
+
+/--
+info: 'ContinuousAddEquiv.prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.prodCongr
+
+/--
+info: 'ContinuousAddEquiv.prodCongr_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.prodCongr_symm
+
+/--
+info: 'ContinuousMulEquiv.coe_prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.coe_prodCongr
+
+/--
+info: 'ContinuousMulEquiv.prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.prodCongr
+
+/--
+info: 'ContinuousMulEquiv.prodCongr_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.prodCongr_symm
 
 /-! ### `ForMathlib.Topology.Algebra.InfiniteSum.Multiset` -/
 

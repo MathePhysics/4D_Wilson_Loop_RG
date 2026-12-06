@@ -2,6 +2,9 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.BorelGraph
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Haar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.SoftPartition
@@ -129,6 +132,220 @@ info: 'MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable' de
 -/
 #guard_msgs in
 #print axioms MeasureTheory.MeasurePreserving.integral_comp_of_aestronglyMeasurable
+
+/-! ### `ForMathlib.MeasureTheory.Measure.Haar.InnerProductSpace` -/
+
+/--
+info: 'LinearIsometryEquiv.addHaarScalarFactor_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearIsometryEquiv.addHaarScalarFactor_eq_one
+
+/-! ### `ForMathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar` -/
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_eq_of_map_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_eq_of_map_symm
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_ne_zero
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_pos
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_prodCongr
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_refl
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_self_eq_addEquivAddHaarChar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_self_eq_addEquivAddHaarChar
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_symm
+
+/--
+info: 'ContinuousAddEquiv.addHaarScalarFactor_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.addHaarScalarFactor_trans
+
+/--
+info: 'ContinuousAddEquiv.integrable_comp_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.integrable_comp_iff
+
+/--
+info: 'ContinuousAddEquiv.integral_comp_eq_inv_addHaarScalarFactor_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.integral_comp_eq_inv_addHaarScalarFactor_smul
+
+/--
+info: 'ContinuousAddEquiv.map_eq_inv_addHaarScalarFactor_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.map_eq_inv_addHaarScalarFactor_smul
+
+/--
+info: 'ContinuousAddEquiv.map_symm_eq_addHaarScalarFactor_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.map_symm_eq_addHaarScalarFactor_smul
+
+/--
+info: 'ContinuousAddEquiv.measure_image_eq_addHaarScalarFactor_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousAddEquiv.measure_image_eq_addHaarScalarFactor_mul
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_eq_of_map_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_eq_of_map_symm
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_ne_zero
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_pos
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_prodCongr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_prodCongr
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_refl
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_self_eq_mulEquivHaarChar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_self_eq_mulEquivHaarChar
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_symm
+
+/--
+info: 'ContinuousMulEquiv.haarScalarFactor_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.haarScalarFactor_trans
+
+/--
+info: 'ContinuousMulEquiv.integrable_comp_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.integrable_comp_iff
+
+/--
+info: 'ContinuousMulEquiv.integral_comp_eq_inv_haarScalarFactor_smul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.integral_comp_eq_inv_haarScalarFactor_smul
+
+/--
+info: 'ContinuousMulEquiv.map_eq_inv_haarScalarFactor_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.map_eq_inv_haarScalarFactor_smul
+
+/--
+info: 'ContinuousMulEquiv.map_symm_eq_haarScalarFactor_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.map_symm_eq_haarScalarFactor_smul
+
+/--
+info: 'ContinuousMulEquiv.measure_image_eq_haarScalarFactor_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousMulEquiv.measure_image_eq_haarScalarFactor_mul
+
+/--
+info: 'MeasureTheory.MeasurePreserving.addHaarScalarFactor_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.MeasurePreserving.addHaarScalarFactor_eq_one
+
+/--
+info: 'MeasureTheory.MeasurePreserving.haarScalarFactor_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms MeasureTheory.MeasurePreserving.haarScalarFactor_eq_one
+
+/-! ### `ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar` -/
+
+/--
+info: 'ContinuousLinearEquiv.coe_addEquivAddHaarChar_eq_abs_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.coe_addEquivAddHaarChar_eq_abs_det
+
+/--
+info: 'ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.coe_addHaarScalarFactor_self_eq_abs_det
 
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 
