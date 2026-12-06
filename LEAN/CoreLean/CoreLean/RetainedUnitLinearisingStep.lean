@@ -366,21 +366,27 @@ theorem step_bond_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqD
   have H := unit_bondHyp_of_plaquettes (rM := rM) (four_h_le_nn S hn |>.trans' (by omega)) (by linarith) hαr hA hu hu0
   exact ⟨A, bondHyp_of_gExt hL H, hzc.trans (gExt_hol_segZ hL)⟩
 
-/-- **`prop:unit-linearising`(iv), the step.** For a closed gauge group `G`, `h ≥ 1` (`L = 2h + 1`), and `r_M > 0`,
-there is `α_ul > 0`, depending on `L`, `G`, and `r_M`, with `α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step
-(`IsStepSequence`, the block size `M ≥ M_c ≥ L`) and step data with `B₃ ≥ 1` and `2B₃a^v₁ ≤ α_ul`, the sets
-`𝖻(𝒪)` and `𝖼(𝒪)`, the data on the bonds of the layer `Γ_n` as the fixed field, and `V^{(n)}` form a setting of the
-coordinates of the order `n`, with `u_c(z_c) = V^{(n)}(γ_c)`. -/
-theorem retained_unit_linearising_step [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
-    (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
+/-- **`prop:unit-linearising`(iv), the step, for a regular field.** For a closed gauge group `G`, `h ≥ 1`
+(`L = 2h + 1`), and `r_M > 0`, there is `α_ul > 0`, depending on `L`, `G`, and `r_M`, with
+`α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step (`IsStepSequence`, the block size `M ≥ M_c ≥ L`), a configuration `U`
+regular with a constant `0 ≤ α₀`, `2α₀ ≤ α_ul`, and its data `V = layerData U` on the layer bonds, `G`-valued, the sets
+`𝖻(𝒪)` and `𝖼(𝒪)`, the data on the bonds of the layer `Γ_n` as the fixed field, and `V^{(n)} = M^n(U)` form a setting
+of the coordinates of the order `n`, with `u_c(z_c) = V^{(n)}(γ_c)`.
+
+The proof of the Core uses of the setting of a step (`def:step-setting`(iii)) only that the minimal configuration
+`U_{n+1}` lies in `𝔘(B₃ε₁)` (`thm:minimiser`(i)) and has the data `V`; this is the statement for such a field, and
+`retained_unit_linearising_step` its case at the data of a step. -/
+theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
     ∃ αul : ℝ, 0 < αul ∧ αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) ∧
-      ∀ (S : SeqDom), hS S = h → ∀ {n Mc : ℕ} {aV0 aV1 B₃ εBF : ℝ}, RetainedUnit.IsStepSequence S n Mc →
-        S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * aV1 ≤ αul → ∀ D : RetainedUnit.StepData hG S aV0 aV1 B₃ εBF,
+      ∀ (S : SeqDom), hS S = h → ∀ {n Mc : ℕ}, RetainedUnit.IsStepSequence S n Mc → S.L ≤ Mc →
+        ∀ (U : Cfg[S]) {α₀ : ℝ}, RegularField S hG U α₀ → 0 ≤ α₀ → 2 * α₀ ≤ αul →
+        ∀ V : LBond S → GLN, (∀ c, V c ∈ G.carrier) → layerData S U = V →
         ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
           (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO S n) ∧
-          σ.Vref = D.Vn n ∧ σ.fixed = layerConfig S D.V n ∧
+          σ.Vref = averaged S U n ∧ σ.fixed = layerConfig S V n ∧
           ∀ c ∈ σ.cset, σ.u c (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
-            (D.Vn n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
+            (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
   obtain ⟨rA, hrA, hax⟩ := exists_axialGaugeAt G hGc
   obtain ⟨ε, hε, hReg⟩ := RetainedRegionalRegularAverages.retained_regional_regular_averages G hGc h hh
   have hL := Lr_pos h
@@ -392,18 +398,11 @@ theorem retained_unit_linearising_step [NeZero N] (G : GaugeGroup N) (hGc : IsCl
   have h2 : αul ≤ rA / (3 * Real.sqrt N * Lr h) := (min_le_left _ _).trans (min_le_right _ _)
   have h3 : αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) := min_le_right _ _
   refine ⟨αul, lt_min (lt_min (by positivity) (by positivity)) (by positivity), h3, ?_⟩
-  intro S hSh n Mc aV0 aV1 B₃ εBF hstep hLMc hB3 hαB D
+  intro S hSh n Mc hstep hLMc U α₀ hU hα₀0 h2α V hV_G hdata
   -- the constants at this step
   have hLS : Lr (hS S) = Lr h := by rw [hSh]
   have hLL : (S.L : ℝ) = Lr h := by rw [← hLS]; simp only [Lr]; exact_mod_cast L_eq S
   have hRegS : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε := by rw [hSh]; exact hReg
-  have hε1 := D.ε₁_nonneg
-  have hε1a : D.ε₁ ≤ aV1 := by nlinarith [D.ε₁_small]
-  set α₀ := B₃ * D.ε₁ with hα₀
-  have hα₀0 : 0 ≤ α₀ := by positivity
-  have h2α : 2 * α₀ ≤ αul := by
-    have : B₃ * D.ε₁ ≤ B₃ * aV1 := mul_le_mul_of_nonneg_left hε1a (by linarith)
-    linarith
   have hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε := by
     rw [hLL]
     have := (le_div_iff₀ (by positivity : (0 : ℝ) < Lr h ^ 2)).1 (h2α.trans h1)
@@ -424,32 +423,31 @@ theorem retained_unit_linearising_step [NeZero N] (G : GaugeGroup N) (hGc : IsCl
   have hn := hstep.lt_k
   -- the data at the bonds of `𝖼(𝒪)`
   have hper : ∀ c ∈ cO S n, ∃ A : Form1 N (nn (hS S) S.mT S.k n),
-      BondHyp G (hS S) rM (cm (hS S) S.mT S.k n c) c.1 (averaged S D.U n)
-        (axialU (gExt G (averaged S D.U n)) (cm (hS S) S.mT S.k n c) (hS S)) A ∧
-      axialU (gExt G (averaged S D.U n)) (cm (hS S) S.mT S.k n c) (hS S) (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
-        (averaged S D.U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) :=
-    fun c hc => step_bond_data hG S D.U hRegS hax D.U_regular hα₀0 hαε hαA hαr hRM hn c hc
+      BondHyp G (hS S) rM (cm (hS S) S.mT S.k n c) c.1 (averaged S U n)
+        (axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)) A ∧
+      axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S) (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
+        (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) :=
+    fun c hc => step_bond_data hG S U hRegS hax hU hα₀0 hαε hαA hαr hRM hn c hc
   choose! Af hAf using hper
   have hcm : ∀ c, c ∈ (Set.toFinite (cO S n)).toFinset ↔ c ∈ cO S n := fun c => Set.Finite.mem_toFinset _
   have hbm : ∀ b, b ∈ (Set.toFinite (bO S n)).toFinset ↔ b ∈ bO S n := fun b => Set.Finite.mem_toFinset _
-  have hdata : layerData S D.U = D.V := D.minimal.1.2
   refine ⟨{ cset := (Set.toFinite (cO S n)).toFinset
             bset := (Set.toFinite (bO S n)).toFinset
             central_mem := fun c hc => (hbm _).2 (central_mem_bO S hn c ((hcm c).1 hc))
-            fixed := layerConfig S D.V n
+            fixed := layerConfig S V n
             fixed_G := fun b _ => by
               by_cases hq : SequenceIndex.IsLayerBond S (n, levelPoint S n b.2, b.1)
-              · have e : layerConfig S D.V n b.1 b.2 = D.V ⟨_, hq⟩ := by simp [layerConfig, hq]
-                rw [e]; exact D.V_G _
-              · have e : layerConfig S D.V n b.1 b.2 = 1 := by simp [layerConfig, hq]
+              · have e : layerConfig S V n b.1 b.2 = V ⟨_, hq⟩ := by simp [layerConfig, hq]
+                rw [e]; exact hV_G _
+              · have e : layerConfig S V n b.1 b.2 = 1 := by simp [layerConfig, hq]
                 rw [e]; exact G.carrier.one_mem
-            Vref := averaged S D.U n
+            Vref := averaged S U n
             Vref_fixed := fun b hb => by
               obtain ⟨hnb, c, hc, hbond⟩ := hb
-              have := (fixed_layer S hRM2 hn D.U c ((hcm c).1 hc) hbond (fun h' => hnb ((hbm _).2 h'))).2
+              have := (fixed_layer S hRM2 hn U c ((hcm c).1 hc) hbond (fun h' => hnb ((hbm _).2 h'))).2
               rw [hdata] at this
               exact this.symm
-            u := fun c => axialU (gExt G (averaged S D.U n)) (cm (hS S) S.mT S.k n c) (hS S)
+            u := fun c => axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)
             A := Af
             u_G := fun c hc => (hAf c ((hcm c).1 hc)).1.u_G
             u_cm := fun c hc => (hAf c ((hcm c).1 hc)).1.u0
@@ -459,6 +457,33 @@ theorem retained_unit_linearising_step [NeZero N] (G : GaugeGroup N) (hGc : IsCl
               rwa [Lr_eq_real] at this
             gauge_eq := fun c hc => (hAf c ((hcm c).1 hc)).1.gauge }, hcm, hbm, rfl, rfl,
     fun c hc => (hAf c ((hcm c).1 hc)).2⟩
+
+/-- **`prop:unit-linearising`(iv), the step.** For a closed gauge group `G`, `h ≥ 1` (`L = 2h + 1`), and `r_M > 0`,
+there is `α_ul > 0`, depending on `L`, `G`, and `r_M`, with `α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step
+(`IsStepSequence`, the block size `M ≥ M_c ≥ L`) and step data with `B₃ ≥ 1` and `2B₃a^v₁ ≤ α_ul`, the sets
+`𝖻(𝒪)` and `𝖼(𝒪)`, the data on the bonds of the layer `Γ_n` as the fixed field, and `V^{(n)}` form a setting of the
+coordinates of the order `n`, with `u_c(z_c) = V^{(n)}(γ_c)`.
+
+The case of `retained_unit_linearising_step_of_regularField` at the minimal configuration `U_{n+1}` of the step, which
+lies in `𝔘(B₃ε₁)` with `2B₃ε₁ ≤ 2B₃a^v₁` (from `4B₃ε₁ ≤ a^v₁`) and has the data `V`. -/
+theorem retained_unit_linearising_step [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
+    (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
+    ∃ αul : ℝ, 0 < αul ∧ αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) ∧
+      ∀ (S : SeqDom), hS S = h → ∀ {n Mc : ℕ} {aV0 aV1 B₃ εBF : ℝ}, RetainedUnit.IsStepSequence S n Mc →
+        S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * aV1 ≤ αul → ∀ D : RetainedUnit.StepData hG S aV0 aV1 B₃ εBF,
+        ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
+          (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO S n) ∧
+          σ.Vref = D.Vn n ∧ σ.fixed = layerConfig S D.V n ∧
+          ∀ c ∈ σ.cset, σ.u c (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
+            (D.Vn n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
+  obtain ⟨αul, hαul, h3, H⟩ := retained_unit_linearising_step_of_regularField G hGc hG h hh rM hrM
+  refine ⟨αul, hαul, h3, fun S hSh n Mc aV0 aV1 B₃ εBF hstep hLMc hB3 hαB D => ?_⟩
+  have hε1 := D.ε₁_nonneg
+  have hε1a : D.ε₁ ≤ aV1 := by nlinarith [D.ε₁_small]
+  have h2α : 2 * (B₃ * D.ε₁) ≤ αul := by
+    have : B₃ * D.ε₁ ≤ B₃ * aV1 := mul_le_mul_of_nonneg_left hε1a (by linarith)
+    linarith
+  exact H S hSh hstep hLMc D.U D.U_regular (by positivity) h2α D.V D.V_G D.minimal.1.2
 
 end RetainedUnit
 end CoreLean
