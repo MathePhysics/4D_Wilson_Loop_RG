@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
@@ -11,6 +12,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
@@ -121,6 +123,26 @@ info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
+
+/-! ### `ForMathlib.Analysis.CStarAlgebra.Matrix` -/
+
+/--
+info: 'Matrix.isCompact_unitaryGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.isCompact_unitaryGroup
+
+/--
+info: 'Matrix.isClosed_specialUnitaryGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.isClosed_specialUnitaryGroup
+
+/--
+info: 'Matrix.isCompact_specialUnitaryGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.isCompact_specialUnitaryGroup
 
 /-! ### `ForMathlib.Analysis.Calculus.Deriv.Slope` -/
 
@@ -269,6 +291,38 @@ info: 'LinearMap.isUnit_of_forall_inner_self_pos' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms LinearMap.isUnit_of_forall_inner_self_pos
+
+/-! ### `ForMathlib.Analysis.Normed.Algebra.MatrixExponential` -/
+
+/--
+info: 'Matrix.hasDerivAt_det_one_add_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.hasDerivAt_det_one_add_smul
+
+/--
+info: 'Matrix.hasDerivAt_det_exp_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.hasDerivAt_det_exp_smul
+
+/--
+info: 'Matrix.det_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.det_exp
+
+/--
+info: 'Matrix.det_exp_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.det_exp_complex
+
+/--
+info: 'Matrix.exp_mem_unitaryGroup_of_mem_skewAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.exp_mem_unitaryGroup_of_mem_skewAdjoint
 
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 
