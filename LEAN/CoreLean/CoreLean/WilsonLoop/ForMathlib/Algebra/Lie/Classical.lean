@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 
 ## Main statements
 
+* `LieAlgebra.SpecialLinear.mem_sl`: `X ∈ 𝔰𝔩(n)` if and only if `Tr X = 0`.
 * `IsSelfAdjoint.star_lie_lie`: `star ⁅a, ⁅b, z⁆⁆ = ⁅a, ⁅b, star z⁆⁆` in a star ring, for
   self-adjoint `a`, `b`.
 * `Matrix.killingForm_apply_apply`: on `𝔤𝔩(n, R)`, `K(X, Y) = 2n Tr(XY) - 2 Tr X Tr Y`.
@@ -67,6 +68,12 @@ theorem killingForm_apply_apply (X Y : Matrix n n R) :
 end Matrix
 
 namespace LieAlgebra.SpecialLinear
+
+/-- `X ∈ 𝔰𝔩(n)` if and only if `Tr X = 0`. -/
+@[simp]
+theorem mem_sl {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n] {X : Matrix n n R} :
+    X ∈ sl n R ↔ X.trace = 0 :=
+  Iff.rfl
 
 variable {R n : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R] [Fintype n]
   [DecidableEq n]

@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
@@ -114,6 +115,12 @@ info: 'LieAlgebra.SpecialLinear.killingForm_apply_apply' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms LieAlgebra.SpecialLinear.killingForm_apply_apply
+
+/--
+info: 'LieAlgebra.SpecialLinear.mem_sl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.mem_sl
 
 /-! ### `ForMathlib.Algebra.Lie.InvariantInner` -/
 
@@ -234,6 +241,68 @@ info: 'LinearMap.BilinForm.isSymm_of_lieInvariant' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms LinearMap.BilinForm.isSymm_of_lieInvariant
+
+/-! ### `ForMathlib.Algebra.Lie.SpecialLinear` -/
+
+/--
+info: 'Matrix.single_mem_lieIdeal_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.single_mem_lieIdeal_of_mem
+
+/--
+info: 'Matrix.single_mem_lieIdeal_of_single_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.single_mem_lieIdeal_of_single_mem
+
+/--
+info: 'Matrix.sl_le_of_single_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.sl_le_of_single_mem
+
+/--
+info: 'Matrix.exists_ne_of_notMem_range_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.exists_ne_of_notMem_range_scalar
+
+/--
+info: 'Matrix.sl_le_or_subset_range_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.sl_le_or_subset_range_scalar
+
+/--
+info: 'LieAlgebra.SpecialLinear.isSimple' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.isSimple
+
+/--
+info: 'Matrix.single_mem_lieIdeal_of_mem_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.single_mem_lieIdeal_of_mem_of_ne
+
+/--
+info: 'LieAlgebra.SpecialLinear.toLieIdealGl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.toLieIdealGl
+
+/--
+info: 'LieAlgebra.SpecialLinear.mem_toLieIdealGl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.mem_toLieIdealGl
+
+/--
+info: 'LieAlgebra.SpecialLinear.isSimple_of_card_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LieAlgebra.SpecialLinear.isSimple_of_card_ne_zero
 
 /-! ### `ForMathlib.Algebra.Order.BigOperators.Ring.Finset` -/
 
@@ -418,6 +487,12 @@ info: 'Pi.imaginaryPart_apply' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms Pi.imaginaryPart_apply
+
+/--
+info: 'Submodule.mem_span_complex_iff_of_le_selfAdjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Submodule.mem_span_complex_iff_of_le_selfAdjoint
 
 /-! ### `ForMathlib.LinearAlgebra.Complex.Trace` -/
 

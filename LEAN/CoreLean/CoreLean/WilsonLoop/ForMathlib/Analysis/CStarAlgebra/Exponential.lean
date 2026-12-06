@@ -16,6 +16,8 @@ a C⋆-algebra.  For a self-adjoint `a` with `‖a‖ ≤ π` the distance is ex
 * `norm_exp_sub_one_le_of_forall_mem_unitary`: `‖e^d - 1‖ ≤ ‖d‖` if `e^{td}` is unitary for
   `t ∈ [0, 1]`.
 * `NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint`: `‖e^d - 1‖ ≤ ‖d‖` for skew-adjoint `d`.
+* `selfAdjoint.coe_expUnitary_smul_one`: the exponential unitary of `θ • 1` is the scalar
+  `e^{iθ}`.
 * `IsSelfAdjoint.norm_exp_I_smul_sub_one`: `‖e^{ia} - 1‖ = 2 sin (‖a‖/2)` for self-adjoint `a`
   with `‖a‖ ≤ π`, from Mathlib's `selfAdjoint.norm_sq_expUnitary_sub_one`.
 
@@ -51,6 +53,14 @@ theorem NormedSpace.norm_exp_sub_one_le_of_mem_skewAdjoint {A : Type*} [CStarAlg
   letI : NormedAlgebra ℚ A := NormedAlgebra.restrictScalars ℚ ℂ A
   norm_exp_sub_one_le_of_forall_mem_unitary fun t _ ↦
     exp_mem_unitary_of_mem_skewAdjoint (skewAdjoint.smul_mem t hd)
+
+/-- The exponential unitary of a real multiple of `1` is the scalar `e^{iθ}`. -/
+theorem selfAdjoint.coe_expUnitary_smul_one {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+    [StarRing A] [ContinuousStar A] [CompleteSpace A] [StarModule ℂ A] (θ : ℝ) :
+    (selfAdjoint.expUnitary (θ • (1 : selfAdjoint A)) : A) = algebraMap ℂ A (exp (θ * I)) := by
+  rw [selfAdjoint.expUnitary_coe, selfAdjoint.val_smul, selfAdjoint.val_one,
+    ← algebraMap_smul ℂ θ (1 : A), smul_smul, Algebra.smul_def, mul_one, exp_eq_exp_ℂ,
+    NormedSpace.algebraMap_exp_comm, mul_comm I, Complex.coe_algebraMap]
 
 namespace IsSelfAdjoint
 

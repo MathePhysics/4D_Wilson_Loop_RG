@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
+import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
@@ -124,6 +125,12 @@ info: 'IsSelfAdjoint.norm_exp_I_smul_sub_one' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms IsSelfAdjoint.norm_exp_I_smul_sub_one
 
+/--
+info: 'selfAdjoint.coe_expUnitary_smul_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms selfAdjoint.coe_expUnitary_smul_one
+
 /-! ### `ForMathlib.Analysis.CStarAlgebra.Matrix` -/
 
 /--
@@ -143,6 +150,50 @@ info: 'Matrix.isCompact_specialUnitaryGroup' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms Matrix.isCompact_specialUnitaryGroup
+
+/-! ### `ForMathlib.Analysis.CStarAlgebra.Unitary.Connected` -/
+
+/--
+info: 'Unitary.joined_one_of_notMem_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Unitary.joined_one_of_notMem_spectrum
+
+/--
+info: 'Unitary.joined_one_of_finite_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Unitary.joined_one_of_finite_spectrum
+
+/--
+info: 'Unitary.pathConnectedSpace_of_finite_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Unitary.pathConnectedSpace_of_finite_spectrum
+
+/--
+info: 'Matrix.isPathConnected_unitaryGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.isPathConnected_unitaryGroup
+
+/--
+info: 'Matrix.isPathConnected_specialUnitaryGroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Matrix.isPathConnected_specialUnitaryGroup
+
+/--
+info: 'spectrum.finite_of_finiteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms spectrum.finite_of_finiteDimensional
+
+/--
+info: 'Unitary.instPathConnectedSpaceOfFiniteDimensional' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Unitary.instPathConnectedSpaceOfFiniteDimensional
 
 /-! ### `ForMathlib.Analysis.Calculus.Deriv.Slope` -/
 
