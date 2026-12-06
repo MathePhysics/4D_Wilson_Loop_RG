@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Statement
+import CoreLean.WilsonLoop.Proof.Observable
 
 /-!
 # Negative control: the existential bound without nonvanishing
@@ -21,13 +22,10 @@ The lower bound in the existential statement rules out this example.
 
 ## Auxiliary statements
 
-* `CoreLean.WilsonLoop.Irrep.norm_character_le_one`,
-  `CoreLean.WilsonLoop.Ensemble.norm_observable_le_one`, `CoreLean.WilsonLoop.norm_expect_le_one`:
-  a normalised character, the observable of an ensemble, and the expectation of a function
-  bounded by `1` are bounded by `1`.
 * `CoreLean.WilsonLoop.growingCoefficients`, `CoreLean.WilsonLoop.logKappa_growingCoefficients`,
   `CoreLean.WilsonLoop.norm_renormExpect_growing_le`: the growing normalisation and the bound
-  `|W_K(𝒞)| ≤ e^{-K}`.
+  `|W_K(𝒞)| ≤ e^{-K}`, from `|𝔼[W_𝒞]| ≤ 1`
+  (`CoreLean.WilsonLoop.Ensemble.norm_expect_observable_le_one`).
 * `CoreLean.WilsonLoop.trivialConstants`, `CoreLean.WilsonLoop.trivialCoupling`: the constants
   and the bare couplings used in the proof.
 -/
@@ -70,64 +68,6 @@ theorem ExistentialBoundAndLimit.boundOnly {G : GaugeGroup N} [CompactSpace G.ca
   obtain ⟨_, h⟩ := h mT
   obtain ⟨K₀, B, h⟩ := h gbar hg hg' q hq
   exact ⟨K₀, B, fun E hE ↦ (h E hE).1⟩
-
-/-! ### The expectation of a bounded observable is bounded -/
-
-/-- A normalised character is bounded by `1`. -/
-theorem Irrep.norm_character_le_one {G : GaugeGroup N} (π : Irrep G) (g : G.carrier) :
-    ‖π.character g‖ ≤ 1 := by
-  have hd : (0 : ℝ) < π.dim := by exact_mod_cast π.dim_pos
-  have htr : ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).trace‖ ≤ π.dim := by
-    calc ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ).trace‖
-        ≤ ∑ i : Fin π.dim, ‖(π.toHom g : Matrix (Fin π.dim) (Fin π.dim) ℂ) i i‖ := by
-          rw [Matrix.trace]; exact norm_sum_le _ _
-      _ ≤ ∑ _i : Fin π.dim, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ ↦ entry_norm_bound_of_unitary (π.toHom g).2 i i
-      _ = π.dim := by simp
-  rw [Irrep.character, ntr, norm_mul, norm_inv, Complex.norm_natCast]
-  exact (inv_mul_le_one₀ hd).2 htr
-
-/-- A product of complex numbers bounded by `1` is bounded by `1`. -/
-theorem norm_list_prod_le_one : ∀ l : List ℂ, (∀ z ∈ l, ‖z‖ ≤ 1) → ‖l.prod‖ ≤ 1
-  | [], _ => by simp
-  | z :: l, h => by
-      rw [List.prod_cons, norm_mul]
-      calc ‖z‖ * ‖l.prod‖ ≤ 1 * 1 :=
-            mul_le_mul (h z (by simp)) (norm_list_prod_le_one l fun w hw ↦ h w (by simp [hw]))
-              (norm_nonneg _) zero_le_one
-        _ = 1 := one_mul 1
-
-/-- The observable of an ensemble is bounded by `1`. -/
-theorem Ensemble.norm_observable_le_one {G : GaugeGroup N} {n : ℕ} (E : Ensemble n G) (r : ℕ)
-    (V : GField G (r * n)) : ‖E.observable r V‖ ≤ 1 := by
-  refine norm_list_prod_le_one _ fun z hz ↦ ?_
-  rw [List.mem_map] at hz
-  obtain ⟨p, -, rfl⟩ := hz
-  exact p.2.norm_character_le_one _
-
-/-- The expectation of a function bounded by `1` is bounded by `1`. -/
-theorem norm_expect_le_one (G : GaugeGroup N) [CompactSpace G.carrier] {n : ℕ} [NeZero n]
-    (β : ℝ) (f : GField G n → ℂ) (hf : ∀ V, ‖f V‖ ≤ 1) : ‖expect G n β f‖ ≤ 1 := by
-  unfold expect
-  by_cases hI0 : (∫ V, Real.exp (-β * (action V.toConfig).re) ∂(haarField G n)) = 0
-  · rw [hI0]; simp
-  · have hint : Integrable (fun V : GField G n ↦ Real.exp (-β * (action V.toConfig).re))
-        (haarField G n) := by
-      by_contra h
-      exact hI0 (integral_undef h)
-    have hIpos : 0 < ∫ V, Real.exp (-β * (action V.toConfig).re) ∂(haarField G n) :=
-      lt_of_le_of_ne (integral_nonneg fun V ↦ (Real.exp_pos _).le) (Ne.symm hI0)
-    have hnum :
-        ‖∫ V, (Real.exp (-β * (action V.toConfig).re) : ℂ) * f V ∂(haarField G n)‖ ≤
-          ∫ V, Real.exp (-β * (action V.toConfig).re) ∂(haarField G n) := by
-      refine (norm_integral_le_integral_norm _).trans ?_
-      refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun V ↦ norm_nonneg _) hint
-        (Filter.Eventually.of_forall fun V ↦ ?_)
-      beta_reduce
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-      exact mul_le_of_le_one_right (Real.exp_pos _).le (hf V)
-    rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hIpos.le]
-    exact (div_le_one hIpos).2 hnum
 
 /-! ### A normalisation which grows -/
 
@@ -179,8 +119,7 @@ theorem norm_renormExpect_growing_le (G : GaugeGroup N) [CompactSpace G.carrier]
     have hPL : 1 ≤ (p.1.perimeter : ℝ) * (L : ℝ) ^ (K - q) := by nlinarith
     rw [hre, ← mul_assoc]
     exact Real.exp_le_exp.2 (le_mul_of_one_le_left (Nat.cast_nonneg K) hPL)
-  have hnum := norm_expect_le_one G (n := L ^ (K - q) * (2 * L ^ (mT + q)))
-    ((g₀ K) ^ (-2 : ℤ)) (E.observable (L ^ (K - q))) fun V ↦ E.norm_observable_le_one _ V
+  have hnum := E.norm_expect_observable_le_one (L ^ (K - q)) ((g₀ K) ^ (-2 : ℤ))
   unfold renormExpect
   rw [norm_div]
   calc _ ≤ 1 / Real.exp K := div_le_div₀ zero_le_one hnum (Real.exp_pos _) hden

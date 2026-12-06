@@ -64,6 +64,12 @@ info: 'CoreLean.WilsonLoop.norm_renormExpect_growing_le' depends on axioms: [pro
 #print axioms CoreLean.WilsonLoop.norm_renormExpect_growing_le
 
 /--
+info: 'CoreLean.WilsonLoop.le_list_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_list_prod
+
+/--
 info: 'CoreLean.WilsonLoop.RGConstruction.normalisation_eq_kappa' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
