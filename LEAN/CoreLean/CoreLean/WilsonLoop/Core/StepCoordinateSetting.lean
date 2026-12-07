@@ -207,36 +207,37 @@ The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
 theorem exists_isNearTrivialWith_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtStepsOfLe hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
-        ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
-          (A : Form1 N (S.L * S.cellNum (n + 1))),
-          IsNearTrivialWith S.L G (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config c
-              (unitNearRadius r S.L) u A ∧
-            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
-            u (unitCentralBond S.L c).2 =
-              (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.hol
-                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
+    HoldsAtStepsOfLe hr hG L fun p ↦
+      ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
+        ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+          (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
+          IsNearTrivialWith p.S.L G (p.backgroundData hr hG).config c (unitNearRadius r p.S.L) u
+              A ∧
+            Form1.ValuedIn (blockPair p.S.L c.1 c.2) G.lie A ∧
+            u (unitCentralBond p.S.L c).2 =
+              (p.backgroundData hr hG).config.hol
+                (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) := by
   by_cases hL : Odd L
   swap
-  · exact ⟨1, one_pos, fun S hS ↦ absurd (hS ▸ S.odd_L) hL⟩
+  · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.odd_L) hL⟩
   obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
   have hc₂ := regAvgSmallConst_pos G hr.pos hL.pos
   refine ⟨min (2 * regAvgSmallConst G r L) β, lt_min (by positivity) hβ,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα c hc ↦ ?_⟩
+    fun p hS Mc hset hLMc hB₃ hε₁ hα c hc ↦ ?_⟩
   subst hS
-  have hα₀ : 0 ≤ B₃ * ε₁ := mul_nonneg hB₃ hset.nonneg
-  have hα₀c : B₃ * ε₁ ≤ regAvgSmallConst G r S.L := by
-    linarith [min_le_left (2 * regAvgSmallConst G r S.L) β]
+  have hα₀ : 0 ≤ p.B₃ * p.ε₁ := mul_nonneg hB₃ hset.nonneg
+  have hα₀c : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by
+    linarith [min_le_left (2 * regAvgSmallConst G r p.S.L) β]
   -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`, the background
   -- being regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
-  have hP := D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) hn hα₀ hα₀c
-    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 (by omega) hx) hc
+  have hP := p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn hα₀ hα₀c
+    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
+      (by have := p.hn; omega) hx) hc
   -- the gauge at the bond `c`
-  rw [stepBackgroundData, config_stepData_stepBackground]
-  exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
+  rw [StepPoint.backgroundData, stepBackgroundData, config_stepData_stepBackground]
+  exact hgauge (p.S.two_mul_L_add_two_le p.hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
     (by positivity)
-    ((by linarith : 2 * (B₃ * ε₁) ≤ _).trans (min_le_right _ _)) hP
+    ((by linarith : 2 * (p.B₃ * p.ε₁) ≤ _).trans (min_le_right _ _)) hP
 
 /-- **The background of a step is a real setting of the coordinates** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step; alternatively
@@ -260,16 +261,16 @@ docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
-        ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
-          (A : Form1 N (S.L * S.cellNum (n + 1))),
-          IsNearTrivialWith S.L G (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config c
-              (unitNearRadius r S.L) u A ∧
-            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
-            u (unitCentralBond S.L c).2 =
-              (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.hol
-                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) :=
+    HoldsAtSteps hr hG L fun p ↦
+      ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
+        ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+          (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
+          IsNearTrivialWith p.S.L G (p.backgroundData hr hG).config c (unitNearRadius r p.S.L) u
+              A ∧
+            Form1.ValuedIn (blockPair p.S.L c.1 c.2) G.lie A ∧
+            u (unitCentralBond p.S.L c).2 =
+              (p.backgroundData hr hG).config.hol
+                (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) :=
   (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).holdsAtSteps
 
 end DomainSeq

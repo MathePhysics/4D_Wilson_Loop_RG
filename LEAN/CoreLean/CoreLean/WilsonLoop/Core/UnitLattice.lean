@@ -16,10 +16,14 @@ hypotheses of the setting (`DomainSeq.IsStepSetting`) and `thm:unit-lattice`(i) 
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting`: the hypotheses of `def:step-setting` on the
   sequence and the data, with the minimal orbit of the torus (`MinimalOrbit`, for
   `thm:minimiser`).
-* `CoreLean.WilsonLoop.HoldsAtSteps`, `CoreLean.WilsonLoop.HoldsAtStepsOfLe`: a property holds at
-  the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`, `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`,
-  `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`), with their API (`HoldsAtStepsOfLe.holdsAtSteps`,
-  `HoldsAtSteps.mono`, `HoldsAtSteps.and`).
+* `CoreLean.WilsonLoop.StepPoint`: a point of a step, bundling the objects over which the
+  statements about the steps are quantified (the scales, the sequence of domains, the transport
+  rule, the order, the data and the numbers), with the background `StepPoint.background`, its
+  current `StepPoint.current` and the data of the form `StepPoint.backgroundData`.
+* `CoreLean.WilsonLoop.HoldsAtSteps`, `CoreLean.WilsonLoop.HoldsAtStepsOfLe`: a property of the
+  points of a step holds at the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`,
+  `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`, `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`), with their API
+  (`HoldsAtStepsOfLe.holdsAtSteps`, `HoldsAtSteps.mono`, `HoldsAtSteps.and`).
 
 ## Main statements
 
@@ -183,6 +187,68 @@ theorem IsStepSetting.plaqDev_stepBackgroundField_le
 
 end DomainSeq
 
+/-! ### The points of a step -/
+
+/-- **A point of a step** (Core, `def:step-setting`): the objects over which the statements about
+the steps of the Core are quantified.  It bundles the scales `S` (with the scale factor `L`), the
+block size `M = L^e` with `e ≤ m_𝕋`, the separation `R ≠ 0`, the sequence of domains `D`, the
+transport rule `𝔱` of the axial gauge, the order `n` of the step with `n + 1 ≤ k`, the data `V`,
+the numbers `a^v_0, a^v_1, B_3` of `thm:minimiser` and the constant `ε₁` of the regularity of the
+data.  It records no hypothesis: the hypotheses of the setting of a step are
+`DomainSeq.IsStepSetting`, and `HoldsAtSteps` quantifies over the points at which they hold. -/
+structure StepPoint (G : GaugeGroup N) where
+  /-- The scales of the lattice; `S.L` is the scale factor `L`. -/
+  S : Scales
+  /-- The exponent of the block size `M = L^e`. -/
+  e : ℕ
+  /-- The block size is at most the size of the torus: `e ≤ m_𝕋`. -/
+  he : e ≤ S.mT
+  /-- The separation `R` of the sequence of domains. -/
+  R : ℕ
+  /-- The sequence of domains `Ω_j` (`def:sequence`). -/
+  D : DomainSeq S e he R
+  [neZero : NeZero R]
+  /-- The transport rule of the axial gauge (`def:transports`). -/
+  𝔱 : TransportRule G S
+  /-- The order `n` of the step. -/
+  n : ℕ
+  /-- The step is one of the sequence: `n + 1 ≤ k`. -/
+  hn : n + 1 ≤ S.k
+  /-- The data `V` of the step (`def:regular-data`). -/
+  V : Data G S
+  /-- The number `a^v_0` of `thm:minimiser`. -/
+  a₀v : ℝ
+  /-- The number `a^v_1` of `thm:minimiser`. -/
+  a₁v : ℝ
+  /-- The number `B_3` of `thm:minimiser`. -/
+  B₃ : ℝ
+  /-- The constant `ε₁` of the regularity of the data (`def:regular-data`). -/
+  ε₁ : ℝ
+
+attribute [instance] StepPoint.neZero
+
+namespace StepPoint
+
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  (hG : G.LieInput) (p : StepPoint G)
+
+/-- The background `U_{n+1}` of the step at the point `p` (`DomainSeq.stepBackground`,
+Core `def:step-setting`(iii)). -/
+abbrev background : Config N p.S.size :=
+  p.D.stepBackground hr hG p.𝔱 p.a₀v p.a₁v p.V
+
+/-- The current `J(U_{n+1})` of the background of the step at the point `p`
+(`DomainSeq.stepCurrent`, Core `def:unit-form`, `eq:current`). -/
+abbrev current : Form1 N p.S.size :=
+  p.D.stepCurrent hr hG p.𝔱 p.a₀v p.a₁v p.V
+
+/-- The data of the form of the unit lattice of the step at the point `p` at the background
+`(U_{n+1}, J(U_{n+1}))` (`DomainSeq.stepBackgroundData`, Core `def:unit-form`). -/
+abbrev backgroundData : UnitFormData N p.S.L (p.S.cellNum (p.n + 1)) :=
+  p.D.stepBackgroundData hr hG p.𝔱 p.a₀v p.a₁v p.n p.hn p.V
+
+end StepPoint
+
 /-! ### Statements at the steps with small data -/
 
 section HoldsAtSteps
@@ -191,65 +257,53 @@ variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **A property holds at the steps with small data** (Core, `def:step-setting`, in the form of
 `prop:unit-linearising`(iv) and the statements after it): there is a number `α > 0` such that
-`P` holds at every step of the order `n < k` (`DomainSeq.IsStepSetting`) of a sequence with the
-scale factor `L`, for every transport rule, with `L ≤ M_c`, `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  The
-number `α` depends on what `L`, `G`, `r` and `P` depend on only.  The Core's `M_c` satisfies
-`M_c ≥ L` and its `B₃` satisfies `B₃ ≥ 1`; it reduces `a^v_1` so that `2 B₃ a^v_1 ≤ α`. -/
-def HoldsAtSteps (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
-    (P : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
-      TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop) : Prop :=
-  ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-    (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-    D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
-    P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁
+`P` holds at every point `p` of a step (`StepPoint`) with the scale factor `L` which is in the
+setting of a step for some `M_c` (`DomainSeq.IsStepSetting`), with `L ≤ M_c`, `1 ≤ B₃` and
+`2 B₃ a^v_1 ≤ α`.  The number `α` depends on what `L`, `G`, `r` and `P` depend on only.  The Core's
+`M_c` satisfies `M_c ≥ L` and its `B₃` satisfies `B₃ ≥ 1`; it reduces `a^v_1` so that
+`2 B₃ a^v_1 ≤ α`. -/
+def HoldsAtSteps (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
+    Prop :=
+  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ,
+    p.D.IsStepSetting hr hG p.a₀v p.a₁v p.B₃ Mc p.n p.V p.ε₁ → p.S.L ≤ Mc → 1 ≤ p.B₃ →
+      2 * p.B₃ * p.a₁v ≤ α → P p
 
 /-- **A property holds at the steps with small regular data**: the form of `HoldsAtSteps` with
 the hypotheses `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` on the constant `ε₁` of the regularity of
 the data in place of `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  It gives `HoldsAtSteps`
 (`HoldsAtStepsOfLe.holdsAtSteps`). -/
-def HoldsAtStepsOfLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
-    (P : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
-      TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop) : Prop :=
-  ∃ α > (0 : ℝ), ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-    (V : Data G S) (a₀v a₁v B₃ ε₁ : ℝ) (Mc : ℕ),
-    D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ → S.L ≤ Mc → 0 ≤ B₃ → ε₁ ≤ a₁v →
-      2 * B₃ * ε₁ ≤ α → P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁
+def HoldsAtStepsOfLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
+    Prop :=
+  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ,
+    p.D.IsStepSetting hr hG p.a₀v p.a₁v p.B₃ Mc p.n p.V p.ε₁ → p.S.L ≤ Mc → 0 ≤ p.B₃ →
+      p.ε₁ ≤ p.a₁v → 2 * p.B₃ * p.ε₁ ≤ α → P p
 
-variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ}
-  {P Q : ∀ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (R : ℕ), DomainSeq S e he R → ∀ [NeZero R],
-    TransportRule G S → ∀ n : ℕ, n + 1 ≤ S.k → Data G S → ℝ → ℝ → ℝ → ℝ → Prop}
+variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {P Q : StepPoint G → Prop}
 
 /-- The form with `ε₁` gives the Core's form: `ε₁ ≤ a^v_1` follows from `4 B₃ ε₁ ≤ a^v_1` and
 `1 ≤ B₃` (`IsStepSetting.le_a₁v_of_one_le`), and then `2 B₃ ε₁ ≤ 2 B₃ a^v_1`. -/
 theorem HoldsAtStepsOfLe.holdsAtSteps (h : HoldsAtStepsOfLe hr hG L P) :
     HoldsAtSteps hr hG L P := by
   obtain ⟨α, hα, H⟩ := h
-  refine ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦ ?_⟩
+  refine ⟨α, hα, fun p hS Mc hset hLMc hB₃ hαB ↦ ?_⟩
   have hε₁ := hset.le_a₁v_of_one_le hB₃
-  exact H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc (by linarith) hε₁
-    (by nlinarith [hset.nonneg])
+  exact H p hS Mc hset hLMc (by linarith) hε₁ (by nlinarith [hset.nonneg])
 
 /-- `HoldsAtSteps` is monotone in the property. -/
-theorem HoldsAtSteps.mono (h : HoldsAtSteps hr hG L P)
-    (hPQ : ∀ S e he R D [NeZero R] 𝔱 n hn V a₀v a₁v B₃ ε₁,
-      P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ → Q S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁) :
+theorem HoldsAtSteps.mono (h : HoldsAtSteps hr hG L P) (hPQ : ∀ p, P p → Q p) :
     HoldsAtSteps hr hG L Q := by
   obtain ⟨α, hα, H⟩ := h
-  exact ⟨α, hα, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦
-    hPQ _ _ _ _ _ _ _ _ _ _ _ _ _ (H S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB)⟩
+  exact ⟨α, hα, fun p hS Mc hset hLMc hB₃ hαB ↦ hPQ p (H p hS Mc hset hLMc hB₃ hαB)⟩
 
 /-- Two properties which hold at the steps with small data hold together, with the smaller of
 the two numbers. -/
 theorem HoldsAtSteps.and (hP : HoldsAtSteps hr hG L P) (hQ : HoldsAtSteps hr hG L Q) :
-    HoldsAtSteps hr hG L fun S e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ ↦
-      P S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ ∧ Q S e he R D 𝔱 n hn V a₀v a₁v B₃ ε₁ := by
+    HoldsAtSteps hr hG L fun p ↦ P p ∧ Q p := by
   obtain ⟨α, hα, HP⟩ := hP
   obtain ⟨β, hβ, HQ⟩ := hQ
-  exact ⟨min α β, lt_min hα hβ, fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hαB ↦
-    ⟨HP S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hαB.trans (min_le_left _ _)),
-      HQ S hS D 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ (hαB.trans (min_le_right _ _))⟩⟩
+  exact ⟨min α β, lt_min hα hβ, fun p hS Mc hset hLMc hB₃ hαB ↦
+    ⟨HP p hS Mc hset hLMc hB₃ (hαB.trans (min_le_left _ _)),
+      HQ p hS Mc hset hLMc hB₃ (hαB.trans (min_le_right _ _))⟩⟩
 
 end HoldsAtSteps
 

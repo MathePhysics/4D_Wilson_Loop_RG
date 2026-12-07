@@ -434,6 +434,22 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitForm' de
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepBackgroundData_eq_unitForm
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isUnitFormSetting_stepBackground_of_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isUnitFormSetting_stepBackground_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isUnitFormSetting_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isUnitFormSetting_stepBackground
+
 /-! ### `Core.UnitFormBridge` -/
 
 /--

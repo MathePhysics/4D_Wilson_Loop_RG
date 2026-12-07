@@ -200,19 +200,18 @@ has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.plaqDev_stepBackgroundFi
 theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtStepsOfLe hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic := by
+    HoldsAtStepsOfLe hr hG L fun p ↦ (p.backgroundData hr hG).pair.AgreesWithHolomorphic := by
   by_cases hL : 0 < L
   swap
-  · exact ⟨1, one_pos, fun S hS ↦ absurd (hS ▸ S.L_pos) hL⟩
+  · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+    fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  exact D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
-    (D.truncate n).agreeOnLayerCones_pairData hr (hset.two_mul_L_le hLMc)
+  exact p.D.stepData_pair_of_truncate r p.n p.hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
+    (p.D.truncate p.n).agreeOnLayerCones_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
-      fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 hi
-        (hx.trans (truncate_Ω_subset n i))
+      fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi
+        (hx.trans (truncate_Ω_subset p.n i))
 
 /-- **The Core's averages agree with upstream's on the cones of the old sequence at the
 background of a step** (Core, `def:unit-form`, `lem:average-domain`(i) with
@@ -228,8 +227,7 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_agreesWithHolomorphic
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic :=
+    HoldsAtSteps hr hG L fun p ↦ (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
   (stepBackgroundData_pair_agreesWithHolomorphic_of_le hconn hr hG L).holdsAtSteps
 
 /-- **At the background of a step the pair of the old sequence has mean transports and its
@@ -241,9 +239,9 @@ so that upstream's statements about the holomorphic pair apply to the pair of th
 theorem stepBackgroundData_pair_hasMeanTransports_and_agrees
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports ∧
-        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.AgreesWithHolomorphic :=
+    HoldsAtSteps hr hG L fun p ↦
+      (p.backgroundData hr hG).pair.HasMeanTransports ∧
+        (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
   (stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
     (stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L)
 

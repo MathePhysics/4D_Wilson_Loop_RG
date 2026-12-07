@@ -82,27 +82,28 @@ the means of `lem:group-mean`. -/
 theorem hasBlockMeanTransports_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtStepsOfLe hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      ∀ ys : Finset (Site (S.cellNum (n + 1))),
-        (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (D.stepCoordinateSets n hn).coarse) →
-        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.HasBlockMeanTransports S.L ys := by
+    HoldsAtStepsOfLe hr hG L fun p ↦
+      ∀ ys : Finset (Site (p.S.cellNum (p.n + 1))),
+        (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (p.D.stepCoordinateSets p.n p.hn).coarse) →
+        (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L ys := by
   by_cases hL : 0 < L
   swap
-  · exact ⟨1, one_pos, fun S hS ↦ absurd (hS ▸ S.L_pos) hL⟩
+  · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα ys hys ↦ ?_⟩
+    fun p hS Mc hset hLMc hB₃ hε₁ hα ys hys ↦ ?_⟩
   subst hS
-  have h2 : 2 * (B₃ * ε₁) ≤ meanTransportConst G r S.L := by linarith
-  rw [stepBackgroundData, config_stepData_stepBackground]
-  refine Config.hasBlockMeanTransports_of_plaqBoundHS (GField.isGField_toConfig _).gauge S.odd_L
-    (fun y hy ↦ ?_) (mul_le_one_of_le_meanTransportConst S.L_pos h2)
+  have h2 : 2 * (p.B₃ * p.ε₁) ≤ meanTransportConst G r p.S.L := by linarith
+  rw [StepPoint.backgroundData, stepBackgroundData, config_stepData_stepBackground]
+  refine Config.hasBlockMeanTransports_of_plaqBoundHS (GField.isGField_toConfig _).gauge p.S.odd_L
+    (fun y hy ↦ ?_) (mul_le_one_of_le_meanTransportConst p.S.L_pos h2)
   -- the plaquettes of `V^{(n)}` in the two blocks of a bond from `y` are at most `2 B₃ ε₁`
   obtain ⟨μ, hc⟩ := hys y hy
-  exact (D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) hn
+  exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le h2)
-    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 (by omega) hx)
-    hc).mono
-    (fun z hz ↦ blockPair_of_mem_regB S.odd_L (S.two_mul_L_add_two_le hn) (Or.inl hz)) le_rfl
+    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
+      (by have := p.hn; omega) hx) hc).mono
+    (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.hn) (Or.inl hz))
+    le_rfl
 
 /-- **The transports of the blocks of `Γ_{n+1}` at the background of a step are means** (Core,
 `def:unit-form`: "the transports `V^{(n)}(y, x)`, `y ∈ Γ_{n+1}`, [...] are defined";
@@ -118,13 +119,13 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_hasBlockMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun S _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).config.HasBlockMeanTransports S.L
-        (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).gaugeSites :=
+    HoldsAtSteps hr hG L fun p ↦
+      (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L
+        (p.backgroundData hr hG).gaugeSites :=
   (hasBlockMeanTransports_stepBackground_of_le hconn hr hG L).holdsAtSteps.mono
-    fun _ _ _ _ D _ _ n hn _ _ _ _ _ h ↦ h _ fun _ hy ↦ ⟨0, by
+    fun p h ↦ h _ fun _ hy ↦ ⟨0, by
       rw [coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
-      exact Or.inl (Finset.mem_sdiff.1 (D.mem_layer.1 hy)).1⟩
+      exact Or.inl (Finset.mem_sdiff.1 (p.D.mem_layer.1 hy)).1⟩
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means, the general form** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1`
@@ -145,19 +146,18 @@ pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The nu
 theorem stepBackgroundData_pair_hasMeanTransports_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtStepsOfLe hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports := by
+    HoldsAtStepsOfLe hr hG L fun p ↦ (p.backgroundData hr hG).pair.HasMeanTransports := by
   by_cases hL : 0 < L
   swap
-  · exact ⟨1, one_pos, fun S hS ↦ absurd (hS ▸ S.L_pos) hL⟩
+  · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
-    fun S hS e he R D _ 𝔱 n hn V a₀v a₁v B₃ ε₁ Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+    fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  exact D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.HasMeanTransports) fun J ↦
-    (D.truncate n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
+  exact p.D.stepData_pair_of_truncate r p.n p.hn (fun _ d ↦ d.HasMeanTransports) fun J ↦
+    (p.D.truncate p.n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (by linarith)
-      (fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 hi
-        (hx.trans (truncate_Ω_subset n i))) J 1
+      (fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi
+        (hx.trans (truncate_Ω_subset p.n i))) J 1
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1` [...] of the old
@@ -174,8 +174,7 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).pair.HasMeanTransports :=
+    HoldsAtSteps hr hG L fun p ↦ (p.backgroundData hr hG).pair.HasMeanTransports :=
   (stepBackgroundData_pair_hasMeanTransports_of_le hconn hr hG L).holdsAtSteps
 
 /-- **`lem:group-mean` at the background of a step** (Core, `def:unit-form`: the background
@@ -191,11 +190,9 @@ blocks of `Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
 theorem stepBackgroundData_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun _ _ _ _ D _ 𝔱 n hn V a₀v a₁v _ _ ↦
-      (D.stepBackgroundData hr hG 𝔱 a₀v a₁v n hn V).HasMeanTransports :=
+    HoldsAtSteps hr hG L fun p ↦ (p.backgroundData hr hG).HasMeanTransports :=
   ((stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
-    (stepBackgroundData_hasBlockMeanTransports hconn hr hG L)).mono
-    fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ h ↦ ⟨h.1, h.2⟩
+    (stepBackgroundData_hasBlockMeanTransports hconn hr hG L)).mono fun _ h ↦ ⟨h.1, h.2⟩
 
 end DomainSeq
 
