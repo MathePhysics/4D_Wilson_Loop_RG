@@ -151,28 +151,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [pro
 /-! ### `Core.MeanChainsRegular` -/
 
 /--
-info: 'CoreLean.WilsonLoop.meanChainConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.meanChainConst_pos
-
-/--
-info: 'CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_meanChainConst' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_meanChainConst
-
-/--
-info: 'CoreLean.WilsonLoop.sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst
-
-/--
 info: 'CoreLean.WilsonLoop.Scales.meanDomain_fieldAverage_of_plaqDev_le' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -203,10 +181,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_plaqDe
 #print axioms CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le
 
 /--
-info: 'CoreLean.WilsonLoop.meanChainConst_eq_of_le_logRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.three_mul_sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.meanChainConst_eq_of_le_logRadius
+#print axioms CoreLean.WilsonLoop.three_mul_sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst
+
+/--
+info: 'CoreLean.WilsonLoop.sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sqrt_mul_le_meanRadiusOf_of_le_regAvgSmallConst
 
 /-! ### `Core.MeanTransportBridge` -/
 

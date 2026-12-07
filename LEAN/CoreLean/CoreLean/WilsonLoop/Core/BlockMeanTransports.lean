@@ -24,6 +24,8 @@ On the unit lattice of a block lattice these give `Config.HasBlockMeanTransports
 
 ## Main statements
 
+* `CoreLean.RelativeAverage.quotG_eq_exp_expsG`: `𝐔(Γ_i) 𝐔(Γ_0)⁻¹ = e^{iY_i}`;
+  `norm_quotG_sub_one_le_exp_norm_expsG_sub_one`: `‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ e^{‖Y_i‖} - 1`.
 * `CoreLean.RelativeAverage.norm_expsG_apply_le`: `‖Y_i‖ ≤ 2 ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖`;
   `norm_expsG_apply_le_neg_log`, `norm_expsG_apply_le_div`: the sharp bounds `-log(1 - q)` and
   `q/(1 - q)`, `q = ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖`; `goodAt_of_norm_quotG_sub_one_le`: the quotients
@@ -131,6 +133,24 @@ theorem norm_expsG_apply_le {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h} 
     ‖expsG V y h x i‖ ≤ 2 * ‖((quotG V y h x i : GLN) : Mat) - 1‖ := by
   rw [expsG_apply, norm_smul, one_div, norm_inv, Complex.norm_I, _root_.inv_one, one_mul]
   exact norm_LogM_le hq
+
+omit [NeZero n] in
+/-- **The quotient is the exponential of its relative exponent**: `𝐔(Γ_i) 𝐔(Γ_0)⁻¹ = e^{iY_i}`
+where the quotient lies in the domain `‖· - 1‖ < 1` of the logarithm series. -/
+theorem quotG_eq_exp_expsG {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h} {i : Fin (nG h x)}
+    (hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1) :
+    ((quotG V y h x i : GLN) : Mat) = NormedSpace.exp (Complex.I • expsG V y h x i) := by
+  rw [expsG_apply, smul_smul, mul_one_div_cancel Complex.I_ne_zero, one_smul, exp_LogM hq]
+
+omit [NeZero n] in
+/-- **The quotients are bounded by the relative exponents**:
+`‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ e^{‖Y_i‖} - 1` where the quotient lies in the domain `‖· - 1‖ < 1` of
+the logarithm series (`quotG_eq_exp_expsG`). -/
+theorem norm_quotG_sub_one_le_exp_norm_expsG_sub_one {V : Config N n} {y : Site n} {h : ℕ}
+    {x : Pts h} {i : Fin (nG h x)} (hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1) :
+    ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ Real.exp ‖expsG V y h x i‖ - 1 := by
+  have h1 := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • expsG V y h x i)
+  rwa [norm_smul, Complex.norm_I, one_mul, ← quotG_eq_exp_expsG hq] at h1
 
 omit [NeZero n] in
 /-- **The sharp bound of the relative exponents** (Core, `lem:logarithm`(i)):

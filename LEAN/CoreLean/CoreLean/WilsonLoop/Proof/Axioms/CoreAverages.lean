@@ -258,6 +258,12 @@ info: 'CoreLean.WilsonLoop.le_of_le_regAvgSmallConstMin' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.le_of_le_regAvgSmallConstMin
 
+/--
+info: 'CoreLean.WilsonLoop.two_mul_regAvgSmallConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.two_mul_regAvgSmallConst_pos
+
 /-! ### `Core.BlockAverageLocality` -/
 
 /--

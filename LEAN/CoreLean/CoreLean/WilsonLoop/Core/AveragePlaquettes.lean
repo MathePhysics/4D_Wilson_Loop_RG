@@ -367,10 +367,17 @@ def regAvgSmallConst [CompactSpace G.carrier] (r : ℝ) (L : ℕ) : ℝ :=
 
 variable [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
 
+/-- The constant `c₂` of `prop:regular-averages` is positive. -/
 theorem regAvgSmallConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < regAvgSmallConst G r L := by
   have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
   have hL' : (0 : ℝ) < L := by exact_mod_cast hL
   exact lt_min (avgDomainConst_pos hr hL) (lt_min (half_pos (regAvgConst_pos G)) (by positivity))
+
+/-- `2 c₂ > 0`: the smallness `α = 2 c₂` of the steps with small data at which the averages and
+the mean transports of the axial gauge are defined (`Core/StepDataBridge.lean`). -/
+theorem two_mul_regAvgSmallConst_pos (hr : 0 < r) (hL : 0 < L) :
+    0 < 2 * regAvgSmallConst G r L :=
+  mul_pos two_pos (regAvgSmallConst_pos G hr hL)
 
 /-- `c₂ ≤ α_M`, the constant of `lem:average-domain`. -/
 theorem regAvgSmallConst_le_avgDomainConst : regAvgSmallConst G r L ≤ avgDomainConst N r L :=
@@ -412,7 +419,7 @@ theorem mul_regAvgSmallConst_le_one : 4 * (2 ^ 27 * N) * regAvgSmallConst G r L 
 this form: `2a ≤ regAvgSmallConstMin G r L b` gives `a ≤ c₂`, the condition of
 `prop:regular-averages`(ii) and `lem:average-domain`(i)
 (`le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin`), and `2a ≤ b`, a further condition
-(`le_of_le_regAvgSmallConstMin`); see `meanTransportConst` and `meanChainConst`. -/
+(`le_of_le_regAvgSmallConstMin`); see `meanTransportConst`. -/
 def regAvgSmallConstMin (r : ℝ) (L : ℕ) (b : ℝ) : ℝ :=
   min (2 * regAvgSmallConst G r L) b
 

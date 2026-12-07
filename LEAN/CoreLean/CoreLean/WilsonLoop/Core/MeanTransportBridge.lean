@@ -12,8 +12,8 @@ chains of every block of the determining set, the transport
 `CoreLean.RetainedGauge.transportFromParent S .mean U j x` of upstream's holomorphic average of
 order `j` from the parent `up (parent x)` of a point `x` of the level `j` to `x` is `1`.  Ours is
 `DomainSeq.IsAxialGauge` for the rule `TransportRule.mean` (`Core/AxialGauge.lean`,
-`Core/MeanTransport.lean`).  This file shows that ours gives upstream's, wherever the Core's
-averages and transports are defined.
+`Core/MeanTransport.lean`).  This file shows that ours gives upstream's on every block along whose
+chains the Core's averages and mean transports are defined (`DomainSeq.MeanChainsAt`).
 
 ## Main definitions
 
@@ -63,9 +63,9 @@ averages and transports are defined.
   domains `Ω_j` (the proof of `lem:axial-smallness`): `DomainSeq.meanChains_of_plaqDev_le`
   (`Core/MeanChainsRegular.lean`), and at the background of a step
   `DomainSeq.IsStepSetting.meanChains_stepBackgroundField` (`Core/StepDataBridge.lean`).  The
-  radius of the domain of the mean is `GaugeGroup.meanRadius G`, the Core's `ϱ_m` for the chosen
-  `r_G = G.logRadius`; statements with a parameter `hr : G.IsLogRadius r` should take
-  `r := G.logRadius` at top level (parametrising the rule by `hr` is deferred).
+  domain of the mean is the Core's, of the radius `ϱ_m = min{2^{-10}, r_G/8}`
+  (`GaugeGroup.meanRadiusOf r`) for the number `r_G = r` of the parameter `hr : G.IsLogRadius r`,
+  the same as that of the averages and of the rule `TransportRule.mean S hr hG`.
 
 ## References
 
@@ -192,9 +192,9 @@ transports below are defined"; `def:average`, `def:group-mean`(ii)): along the c
 * `avgDomain`: the field lies in the Core's domain of the averages up to the order `n`
   (`fineAvgDomainOn`) on the cell `B^{n+1}(x)` of scale `n + 1` of `x`, which contains the block of
   order one of `x_n`, so that the average `M^n(F)` (`fieldAverage`) is defined there;
-* `meanDomain`: the average `M^n(F)` lies in the domain of the mean of the radius
-  `GaugeGroup.meanRadius G` at `x_n`, so that its mean transport from `x_{n+1}` to `x_n` is
-  defined and is the value of `TransportRule.mean`.
+* `meanDomain`: the average `M^n(F)` lies in the Core's domain of the mean at `x_n`, of the radius
+  `ϱ_m = GaugeGroup.meanRadiusOf r`, so that its mean transport from `x_{n+1}` to `x_n` is
+  defined and is the value of `TransportRule.mean S hr hG`.
 
 The index of the chain is the scale `j(x) = D.toDomSeq.sc x` of `x`, as in
 `DomainSeq.HasChainSteps`.  Both clauses read the field only on the cells of `x`; see the module
@@ -209,7 +209,7 @@ structure MeanChainsAt (x : Site S.size) (F : GField G S.size) : Prop where
         ((S.cells (n + 1) (D.lt_k_of_lt_sc hn)).cubeOf x)) n (D.lt_k_of_lt_sc hn).le
   /-- The averages lie in the domain of the mean along the chain. -/
   meanDomain (n : ℕ) (hn : n < D.toDomSeq.sc x) :
-    S.MeanDomain (D.lt_k_of_lt_sc hn) G.meanRadius
+    S.MeanDomain (D.lt_k_of_lt_sc hn) (GaugeGroup.meanRadiusOf r)
       (fieldAverage S hr n (D.lt_k_of_lt_sc hn).le F).toConfig
       ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x)
 
@@ -255,20 +255,22 @@ namespace TransportRule
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R]
 
+omit [CompactSpace G.carrier] in
 /-- **The mean rule is upstream's `transportFromParent .mean`** (Core, `def:transports`,
 `def:group-mean`(ii)): the transport of a field `A` on `T^{(j)}`, `j < k`, from the centre of the
-block of order one of `z` to `z`, for the rule `TransportRule.mean`, is upstream's
+block of order one of `z` to `z`, for the rule `TransportRule.mean S hr hG`, is upstream's
 `CoreLean.RetainedGauge.transportFromParent D.toSeqDom .mean U j z` of a configuration `U` of the
 fine lattice, if `A` lies in the domain of the mean at `z` and agrees on the block of order one of
 `z` with upstream's average `averaged D.toSeqDom U j`. -/
-theorem mean_transport_eq_transportFromParent {j : ℕ} (hj : j + 1 ≤ S.k)
-    (A : GField G (S.cellNum j)) (U : Config N (SequenceAverages.N0 D.toSeqDom))
-    {z : Site (S.cellNum j)} (hA : S.MeanDomain hj G.meanRadius A.toConfig z)
+theorem mean_transport_eq_transportFromParent (hr : G.IsLogRadius r) (hG : G.LieInput) {j : ℕ}
+    (hj : j + 1 ≤ S.k) (A : GField G (S.cellNum j))
+    (U : Config N (SequenceAverages.N0 D.toSeqDom)) {z : Site (S.cellNum j)}
+    (hA : S.MeanDomain hj (GaugeGroup.meanRadiusOf r) A.toConfig z)
     (hAU : S.EqOnBlock hj z A.toConfig
       ((averaged D.toSeqDom U j).cast (D.cellNum_eq_nn (by omega)).symm)) :
-    ((mean G S).transport j hj A z : GLN) =
+    ((mean S hr hG).transport j hj A z : GLN) =
       transportFromParent D.toSeqDom .mean U j (z.cast (D.cellNum_eq_nn (by omega))) := by
-  rw [mean_transport_of_meanDomain hj hA, S.meanTrans_congr hj hAU,
+  rw [mean_transport_of_meanDomain hr hG hj hA, S.meanTrans_congr hj hAU,
     D.meanTrans_eq_blockTransport_parent hj, Config.cast_cast, Config.cast_rfl]
   rfl
 
@@ -276,14 +278,15 @@ theorem mean_transport_eq_transportFromParent {j : ℕ} (hj : j + 1 ≤ S.k)
 `def:axial-gauge`): along the chain of a fine site `x` with `DomainSeq.MeanChainsAt`, the transport
 `M^n(F)_m(x_{n+1}, x_n)`, `n < j(x)`, of the average of order `n` of `F` is upstream's
 `transportFromParent D.toSeqDom .mean` of `F` at the point `x_n` of the level `n`. -/
-theorem mean_chainStep_eq_transportFromParent {hr : G.IsLogRadius r} {F : GField G S.size}
-    {x : Site S.size} (hF : D.MeanChainsAt hr x F) {n : ℕ} (hn : n < D.toDomSeq.sc x) :
-    ((mean G S).chainStep hr F n x : GLN) =
+theorem mean_chainStep_eq_transportFromParent (hr : G.IsLogRadius r) (hG : G.LieInput)
+    {F : GField G S.size} {x : Site S.size} (hF : D.MeanChainsAt hr x F) {n : ℕ}
+    (hn : n < D.toDomSeq.sc x) :
+    ((mean S hr hG).chainStep hr F n x : GLN) =
       transportFromParent D.toSeqDom .mean (F.toConfig.cast D.size_eq_N0) n
         (Site.cast (D.cellNum_eq_nn (D.lt_k_of_lt_sc hn).le)
           ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x)) := by
   rw [chainStep_of_lt _ _ (D.lt_k_of_lt_sc hn)]
-  exact mean_transport_eq_transportFromParent D _ _ _ (hF.meanDomain n hn)
+  exact mean_transport_eq_transportFromParent D hr hG _ _ _ (hF.meanDomain n hn)
     (hF.eqOnBlock_averaged hn)
 
 end TransportRule
@@ -292,6 +295,7 @@ namespace DomainSeq
 
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R] {hr : G.IsLogRadius r}
+  {hG : G.LieInput}
 
 /-- **Our axial gauge of the mean rule is upstream's on a block** (Core, `def:axial-gauge` for the
 rule `m`, the rule of the step): a fine field `F` in the axial gauge of `TransportRule.mean`
@@ -300,7 +304,7 @@ determining set the averages and the mean transports are defined (`DomainSeq.Mea
 satisfies upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on the block
 `Δ(y)`. -/
 theorem axialOnBlock_of_isAxialGauge_mean {F : GField G S.size}
-    (hax : D.IsAxialGauge (TransportRule.mean G S) hr F) (p : BPt D.toSeqDom)
+    (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (p : BPt D.toSeqDom)
     (hF : ∀ x ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p), D.MeanChainsAt hr x F) :
     AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) := by
   intro j hj x hx
@@ -308,7 +312,7 @@ theorem axialOnBlock_of_isAxialGauge_mean {F : GField G S.size}
   obtain ⟨z, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hjk) x
   have hjx : j < D.toDomSeq.sc ((S.cells j hjk).centre z) :=
     hj.trans_eq (D.sc_centre_of_levelPoint_mem_Δy p hjk z hx).symm
-  have h := TransportRule.mean_chainStep_eq_transportFromParent D
+  have h := TransportRule.mean_chainStep_eq_transportFromParent D hr hG
     (hF _ (D.centre_mem_sites_of_levelPoint_mem_Δy p hjk z hx)) hjx
   rw [hax _ j hjx, (CubeGrid.cubeOf_centre (g := S.cells j hjk) z :)] at h
   exact h.symm
@@ -318,7 +322,7 @@ a fine field in the axial gauge of `TransportRule.mean` with `DomainSeq.MeanChai
 upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the
 determining set. -/
 theorem axialOnBlock_of_isAxialGauge_mean_of_meanChains {F : GField G S.size}
-    (hax : D.IsAxialGauge (TransportRule.mean G S) hr F) (hF : D.MeanChains hr F)
+    (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr F) (hF : D.MeanChains hr F)
     (p : BPt D.toSeqDom) : AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) :=
   axialOnBlock_of_isAxialGauge_mean hax p fun x _ ↦ hF x
 
