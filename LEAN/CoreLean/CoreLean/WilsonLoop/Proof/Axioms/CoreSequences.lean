@@ -374,6 +374,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.reblock_Ω' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.reblock_Ω
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff_mem_sdiff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff_mem_sdiff
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff
+
 /-! ### `Core.SequenceNorms` -/
 
 /--

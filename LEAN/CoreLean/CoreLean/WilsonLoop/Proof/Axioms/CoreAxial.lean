@@ -241,6 +241,66 @@ info: 'CoreLean.WilsonLoop.Scales.card_children_cells_succ' depends on axioms: [
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.card_children_cells_succ
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.EqOnBlock' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.EqOnBlock
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.EqOnBlock.refl' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.EqOnBlock.refl
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.EqOnBlock.symm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.EqOnBlock.symm
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.EqOnBlock.trans' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.EqOnBlock.trans
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.EqOnBlock.map' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.EqOnBlock.map
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.eqOnBlock_congr_left' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.eqOnBlock_congr_left
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.eqOnBlock_blockCentre_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.eqOnBlock_blockCentre_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.eqOnBlock_toConfig_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.eqOnBlock_toConfig_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.eqOnBlock_iff_eqOnBondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.eqOnBlock_iff_eqOnBondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.eqOnBlock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.eqOnBlock
+
 /-! ### `Core.AxialMinimiser` -/
 
 /--
@@ -498,6 +558,24 @@ info: 'CoreLean.WilsonLoop.Scales.hol_stair_congr' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.hol_stair_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_ofs_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_ofs_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockCentre_ofs_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockCentre_ofs_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.axialOffset_ofs_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.axialOffset_ofs_blockCentre
 
 /-! ### `Core.DensityAxialBackground` -/
 
@@ -776,3 +854,37 @@ info: 'CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockPt_ofs_blockCentre' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockPt_ofs_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.norm_expsG_le_of_meanDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.norm_expsG_le_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.norm_quotG_sub_one_le_of_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.norm_quotG_sub_one_le_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.goodAt_of_meanDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.goodAt_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomain
