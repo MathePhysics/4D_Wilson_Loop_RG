@@ -2,7 +2,7 @@ import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
-import CoreLean.WilsonLoop.Core.UnitLattice
+import CoreLean.WilsonLoop.Core.StepPoint
 
 /-!
 # The coordinates of a step: `prop:unit-linearising`(iv)

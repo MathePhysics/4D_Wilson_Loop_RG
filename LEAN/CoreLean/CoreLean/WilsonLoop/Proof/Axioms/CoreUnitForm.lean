@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.SequenceMeanTransports
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepMeanTransports
+import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
@@ -25,7 +26,8 @@ and their proof for the pairs of regular fields (`Core/PairMeanTransports.lean`)
 the blocks and the gauge-fixing form `𝐆^{(2)}`
 (`Core/UnitGaugeFixing.lean`); the form `Δ^{(n)}` (`Core/UnitForm.lean`); the truncation of a
 sequence (`Core/SequenceTruncate.lean`) and the data of the form of a step, its background, and
-`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
+`V^{(n)} = M^n(U_{n+1})` (`Core/StepUnitData.lean`); the setting and the points of a step
+(`Core/StepPoint.lean`); `Γ_T`, `C^{(n)}` and `μ_{C^{(n)}}`
 (`Core/UnitCovariance.lean`); `thm:unit-lattice`(i), (ii), (iv), stated with a `sorry`, whose
 guards record `sorryAx` (directly or through (i), for the positive definiteness)
 (`Core/UnitLattice.lean`); and `prop:unit-linearising`(iv), the gauge at a bond and the case of a
@@ -469,6 +471,100 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_o
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_of_le
 
+/-! ### `Core.StepPoint` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtSteps.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtSteps.mono
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtSteps.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtSteps.and
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.n_lt_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.n_lt_k
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.n_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.n_le_k
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.e_add_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.e_add_succ_le
+
 /-! ### `Core.StepUnitData` -/
 
 /--
@@ -779,95 +875,3 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mono_blockSize
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.le_a₁v_of_one_le
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField
-
-/--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps
-
-/--
-info: 'CoreLean.WilsonLoop.HoldsAtSteps.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtSteps.mono
-
-/--
-info: 'CoreLean.WilsonLoop.HoldsAtSteps.and' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtSteps.and
-
-/--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono
-
-/--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and
-
-/--
-info: 'CoreLean.WilsonLoop.StepPoint.n_lt_k' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.StepPoint.n_lt_k
-
-/--
-info: 'CoreLean.WilsonLoop.StepPoint.n_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.StepPoint.n_le_k
-
-/--
-info: 'CoreLean.WilsonLoop.StepPoint.e_add_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.StepPoint.e_add_succ_le

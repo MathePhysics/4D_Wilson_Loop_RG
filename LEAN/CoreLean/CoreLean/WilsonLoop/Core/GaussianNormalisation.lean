@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+import CoreLean.WilsonLoop.Core.UnitLattice
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.ProductPi
 
