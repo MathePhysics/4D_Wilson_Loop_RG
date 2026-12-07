@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParameterGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
@@ -130,6 +131,24 @@ info: 'selfAdjoint.coe_expUnitary_smul_one' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms selfAdjoint.coe_expUnitary_smul_one
+
+/--
+info: 'mem_skewAdjoint_of_forall_exp_smul_mem_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms mem_skewAdjoint_of_forall_exp_smul_mem_unitary
+
+/--
+info: 'forall_exp_smul_mem_unitary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms forall_exp_smul_mem_unitary_iff
+
+/--
+info: 'norm_le_pi_div_of_forall_norm_exp_smul_sub_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms norm_le_pi_div_of_forall_norm_exp_smul_sub_one_lt
 
 /-! ### `ForMathlib.Analysis.CStarAlgebra.Matrix` -/
 
@@ -380,6 +399,44 @@ info: 'Matrix.exp_mem_unitaryGroup_of_mem_skewAdjoint' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms Matrix.exp_mem_unitaryGroup_of_mem_skewAdjoint
+
+/-! ### `ForMathlib.Analysis.Normed.Algebra.OneParameterGroup` -/
+
+/--
+info: 'eq_of_forall_exp_smul_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms eq_of_forall_exp_smul_eq
+
+/--
+info: 'hasDerivAt_of_map_add_of_hasDerivAt_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms hasDerivAt_of_map_add_of_hasDerivAt_zero
+
+/--
+info: 'eq_exp_smul_of_map_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms eq_exp_smul_of_map_add
+
+/--
+info: 'exists_hasDerivAt_zero_of_continuous_of_map_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms exists_hasDerivAt_zero_of_continuous_of_map_add
+
+/--
+info: 'eq_exp_smul_deriv_of_continuous_of_map_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms eq_exp_smul_deriv_of_continuous_of_map_add
+
+/--
+info: 'exists_eq_exp_smul_of_continuous_of_map_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms exists_eq_exp_smul_of_continuous_of_map_add
 
 /-! ### `ForMathlib.Analysis.Normed.Group.List` -/
 

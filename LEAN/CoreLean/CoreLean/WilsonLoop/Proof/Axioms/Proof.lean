@@ -331,17 +331,13 @@ info: 'CoreLean.WilsonLoop.LatticeBox.exists_conj_hol_eq_expU' depends on axioms
 #print axioms CoreLean.WilsonLoop.LatticeBox.exists_conj_hol_eq_expU
 
 /--
-info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le
 
 /--
 info: 'CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -356,7 +352,6 @@ info: 'CoreLean.WilsonLoop.LatticeBox.min_log_one_add_le_min' depends on axioms:
 
 /--
 info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le_of_le_log' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -365,7 +360,6 @@ info: 'CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le_of_le_log' depen
 
 /--
 info: 'CoreLean.WilsonLoop.LatticeBox.norm_character_hol_sub_one_le_of_le_log' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/

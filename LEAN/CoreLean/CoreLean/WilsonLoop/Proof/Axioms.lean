@@ -48,10 +48,8 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreStepLandauOperators
 # Axioms used by the proof files
 
 The statements which remain to be proved are `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`
-and the two statements of Lie theory behind the representation constant `c_π`,
-`CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`; and, off the path of the roots of the minimiser
-branch, `CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
+and, off the path of the roots of the minimiser branch,
+`CoreLean.WilsonLoop.exists_supportedCriticalGaugeInvariant` (the covariance of
 criticality of `lem:problem-covariance` in the Core's form).  The roots of the minimiser branch
 (Core, `thm:minimiser` with `thm:support`), `CoreLean.WilsonLoop.exists_isCriticalOrbit` and
 `CoreLean.WilsonLoop.exists_isMinimalOrbit`, the minimiser in the axial gauge, and the covariance of
@@ -59,8 +57,8 @@ the boundary field of a step (Core, `lem:boundary-covariance`(i),
 `CoreLean.WilsonLoop.Label.isRegularData_boundaryData_gauge` and
 `CoreLean.WilsonLoop.Label.stepBoundaryField_gauge`) are proved.  The results guarded in the files
 imported here are proved from the three standard axioms of Lean and Mathlib, except those which rest
-on these statements (`CoreLean.WilsonLoop.exists_rgConstruction`, the bounds in terms of `c_π`, and
-the consequences of the open statements), whose guards record `sorryAx`.  Each `#guard_msgs` fails
+on these statements (`CoreLean.WilsonLoop.exists_rgConstruction` and the consequences of the open
+statements), whose guards record `sorryAx`.  Each `#guard_msgs` fails
 the build if the list of axioms of the declaration changes.
 
 The guards are split by layer, each file grouping them by the module which declares the result:

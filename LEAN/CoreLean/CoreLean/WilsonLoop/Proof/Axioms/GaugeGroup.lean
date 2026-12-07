@@ -19,15 +19,46 @@ product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), 
 algebra with its Killing form, the number `κ` and the one-loop coefficient `c`, the group
 `SU(N)` with `κ = 2N²`, the differential of a representation and the constant `c_π`.  The guards
 are grouped by the module which declares the result; each fails the build if the list of axioms of
-the declaration changes.
-
-The guards which record `sorryAx` are those of the two statements of Lie theory behind
-`c_π` ([WL] `eq:representation-constant`), `CoreLean.WilsonLoop.Irrep.exists_isDifferential` and
-`CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet`, and of the bounds in terms of `c_π` which rest
-on them.
+the declaration changes.  No guard of this file records `sorryAx`.
 -/
 
 /-! ### `GaugeGroup` -/
+
+/--
+info: 'CoreLean.continuous_expU' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.continuous_expU
+
+/--
+info: 'CoreLean.expU_add_of_commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.expU_add_of_commute
+
+/--
+info: 'CoreLean.GaugeGroup.coe_oneParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.coe_oneParam
+
+/--
+info: 'CoreLean.GaugeGroup.oneParam_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.oneParam_zero
+
+/--
+info: 'CoreLean.GaugeGroup.oneParam_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.oneParam_add
+
+/--
+info: 'CoreLean.GaugeGroup.continuous_oneParam' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.continuous_oneParam
 
 /--
 info: 'CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -632,12 +663,6 @@ info: 'CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_mem_lie' depends on axioms
 #print axioms CoreLean.GaugeGroup.IsLogRadius.argSelfAdjoint_mem_lie
 
 /--
-info: 'CoreLean.continuous_expU' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.continuous_expU
-
-/--
 info: 'CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -716,10 +741,10 @@ info: 'CoreLean.GaugeGroup.instPolishSpaceCarrier' depends on axioms: [propext, 
 /-! ### `GaugeGroup.Representation` -/
 
 /--
-info: 'CoreLean.WilsonLoop.eq_of_exp_smul_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Irrep.IsDifferential.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.eq_of_exp_smul_eq
+#print axioms CoreLean.WilsonLoop.Irrep.IsDifferential.unique
 
 /--
 info: 'CoreLean.WilsonLoop.Irrep.isDifferential_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -728,10 +753,34 @@ info: 'CoreLean.WilsonLoop.Irrep.isDifferential_zero' depends on axioms: [propex
 #print axioms CoreLean.WilsonLoop.Irrep.isDifferential_zero
 
 /--
-info: 'CoreLean.WilsonLoop.Irrep.exists_isDifferential' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Irrep.continuous_toHom_expU' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Irrep.continuous_toHom_expU
+
+/--
+info: 'CoreLean.WilsonLoop.Irrep.isDifferential_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Irrep.isDifferential_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Irrep.exists_isDifferential' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Irrep.exists_isDifferential
+
+/--
+info: 'CoreLean.WilsonLoop.Irrep.isDifferential_differential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Irrep.isDifferential_differential
+
+/--
+info: 'CoreLean.WilsonLoop.Irrep.IsDifferential.eq_differential' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Irrep.IsDifferential.eq_differential
 
 /--
 info: 'CoreLean.WilsonLoop.Irrep.IsDifferential.smul' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -752,22 +801,27 @@ info: 'CoreLean.WilsonLoop.Irrep.repConst_nonneg' depends on axioms: [propext, C
 #print axioms CoreLean.WilsonLoop.Irrep.repConst_nonneg
 
 /--
-info: 'CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Irrep.exists_pos_forall_norm_toHom_expU_sub_one_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Irrep.exists_pos_forall_norm_toHom_expU_sub_one_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Irrep.bddAbove_repConstSet
 
 /--
-info: 'CoreLean.WilsonLoop.Irrep.norm_le_repConst_mul' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.Irrep.norm_le_repConst_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Irrep.norm_le_repConst_mul
 
 /--
-info: 'CoreLean.WilsonLoop.Irrep.norm_toHom_expU_sub_one_le' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.Irrep.norm_toHom_expU_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Irrep.norm_toHom_expU_sub_one_le

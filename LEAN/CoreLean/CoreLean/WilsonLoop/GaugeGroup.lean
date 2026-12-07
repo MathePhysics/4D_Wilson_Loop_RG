@@ -14,6 +14,7 @@ and of Bałaban's papers.
 
 ## Main definitions
 
+* `CoreLean.GaugeGroup.oneParam`: the one-parameter subgroup `t ↦ e^{itA}` of `G`, `A ∈ 𝔤`.
 * `CoreLean.GaugeGroup.IsSimple`: the Lie algebra of the group is simple.
 * `CoreLean.WilsonLoop.Irrep.IsDifferential`: `D = dπ(iA)` for `A ∈ 𝔤`.
 * `CoreLean.WilsonLoop.Irrep.repConstSet`: the set of the norms `‖dπ(X)‖`, `X ∈ Lie G`,
@@ -23,6 +24,10 @@ and of Bałaban's papers.
 
 ## Main statements
 
+* `CoreLean.continuous_expU`: the exponential `M_N(ℂ) → GL(N, ℂ)` is continuous.
+* `CoreLean.expU_add_of_commute`: `e^{X + Y} = e^X e^Y` for commuting `X`, `Y`.
+* `CoreLean.GaugeGroup.oneParam_add`, `CoreLean.GaugeGroup.continuous_oneParam`: `t ↦ e^{itA}`
+  is a continuous one-parameter subgroup of `G` for `A ∈ 𝔤`.
 * `CoreLean.GaugeGroup.Ad_mem_lieC_of_mem_carrier`: `Ad_W` preserves `𝔤^c` for `W ∈ G`.
 
 The API of the differential and of `c_π` is in `CoreLean.WilsonLoop.GaugeGroup.Representation`.
@@ -55,6 +60,55 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-! ### The exponential as a map to `GL(N, ℂ)` -/
+
+/-- The exponential, as a map to `GL(N, ℂ)`, is continuous. -/
+theorem continuous_expU : Continuous (expU : Mat → (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
+  have hexp : Continuous (NormedSpace.exp : Mat → Mat) :=
+    continuous_iff_continuousAt.2 fun X ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) X).continuousAt
+  refine Units.continuous_iff.2 ⟨?_, ?_⟩
+  · exact hexp.congr fun X ↦ (expU_val X).symm
+  · refine (hexp.comp continuous_neg).congr fun X ↦ ?_
+    simp only [Function.comp_apply, expU_inv, expU_val]
+
+/-- `e^{X + Y} = e^X e^Y` in `GL(N, ℂ)` for commuting `X` and `Y`. -/
+theorem expU_add_of_commute {X Y : Mat} (h : Commute X Y) : expU (X + Y) = expU X * expU Y :=
+  Units.ext <| by simp only [Units.val_mul, expU_val, Matrix.exp_add_of_commute _ _ h]
+
+/-! ### The one-parameter subgroup `t ↦ e^{itA}` of `G`, `A ∈ 𝔤` -/
+
+namespace GaugeGroup
+
+variable {G : GaugeGroup N} {A : Matrix (Fin N) (Fin N) ℂ}
+
+/-- The one-parameter subgroup `t ↦ e^{itA}` of `G` of an element `A ∈ 𝔤` (`def:group`(i)). -/
+def oneParam (hA : A ∈ G.lie) (t : ℝ) : G.carrier :=
+  ⟨expU ((I * t) • A), hA.2 t⟩
+
+@[simp]
+theorem coe_oneParam (hA : A ∈ G.lie) (t : ℝ) :
+    (G.oneParam hA t : (Matrix (Fin N) (Fin N) ℂ)ˣ) = expU ((I * t) • A) :=
+  rfl
+
+@[simp]
+theorem oneParam_zero (hA : A ∈ G.lie) : G.oneParam hA 0 = 1 :=
+  Subtype.ext (by simp)
+
+theorem oneParam_add (hA : A ∈ G.lie) (s t : ℝ) :
+    G.oneParam hA (s + t) = G.oneParam hA s * G.oneParam hA t := by
+  refine Subtype.ext ?_
+  rw [Subgroup.coe_mul, coe_oneParam, coe_oneParam, coe_oneParam,
+    ← expU_add_of_commute (((Commute.refl A).smul_left _).smul_right _)]
+  congr 1
+  push_cast
+  module
+
+theorem continuous_oneParam (hA : A ∈ G.lie) : Continuous (G.oneParam hA) :=
+  (continuous_expU.comp
+    ((continuous_const.mul Complex.continuous_ofReal).smul continuous_const)).subtype_mk _
+
+end GaugeGroup
 
 /-! ### Simplicity ([WL] `sec:lattice-theory`) -/
 

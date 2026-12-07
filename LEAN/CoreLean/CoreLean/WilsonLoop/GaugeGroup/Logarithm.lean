@@ -1,5 +1,6 @@
 import CoreLean.ChartLocal
 import CoreLean.RegularAverages
+import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 
@@ -29,7 +30,6 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
   `CoreLean.GaugeGroup.IsLogRadius.logM_eq`: on the ball `‖W - 1‖ ≤ r_G` the element `A` of
   the chart is Mathlib's `Unitary.argSelfAdjoint W`, the argument of `W` by the continuous
   functional calculus, so that `log W = i arg W`.
-* `CoreLean.continuous_expU`: the exponential `M_N(ℂ) → GL(N, ℂ)` is continuous.
 * `CoreLean.norm_logM_le_neg_log`, `CoreLean.norm_logM_le_div`: `‖log W‖ ≤ -log(1 - ‖W - 1‖)
   ≤ ‖W - 1‖/(1 - ‖W - 1‖)` (`lem:logarithm`(i)).
 * `CoreLean.GaugeGroup.IsLogRadius.norm_smul_logM_le`: `‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖` for `W ∈ G`
@@ -52,15 +52,6 @@ open scoped Matrix.Norms.L2Operator
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- The exponential, as a map to `GL(N, ℂ)`, is continuous. -/
-theorem continuous_expU : Continuous (expU : Mat → GLN) := by
-  have hexp : Continuous (NormedSpace.exp : Mat → Mat) :=
-    continuous_iff_continuousAt.2 fun X ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) X).continuousAt
-  refine Units.continuous_iff.2 ⟨?_, ?_⟩
-  · exact hexp.congr fun X ↦ (expU_val X).symm
-  · refine (hexp.comp continuous_neg).congr fun X ↦ ?_
-    simp only [Function.comp_apply, expU_inv, expU_val]
 
 /-! ### Bounds of the logarithm series -/
 

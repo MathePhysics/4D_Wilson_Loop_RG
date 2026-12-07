@@ -119,7 +119,7 @@ theorem exists_conj_hol_eq_expU {r : ℝ} (hr : G.IsLogRadius r) {U : GField G n
 the plaquettes of a box `B` of side `D` are within `t` of `1`, and `C` is a closed path of `P`
 bonds of `B` with `s = 3DPt ≤ min (1/10, r_G)`, then `‖π(U(C)) - 1‖ ≤ 1.06 c_π s` for every
 irreducible unitary representation `π`. -/
-theorem norm_toHom_hol_sub_one_le [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+theorem norm_toHom_hol_sub_one_le {r : ℝ} (hr : G.IsLogRadius r)
     {U : GField G n} {t : ℝ} (hU : PlaqBound U.toConfig B.sites t) {x : Site n}
     {C : List (Bond n)} (hC : IsPathFromTo x C x) (hCB : ∀ b ∈ C, B.IsBond b)
     (hs : 3 * B.side * C.length * t ≤ min (1 / 10) r) (π : Irrep G) :
@@ -136,7 +136,7 @@ theorem norm_toHom_hol_sub_one_le [CompactSpace G.carrier] {r : ℝ} (hr : G.IsL
 /-- [WL] `lem:flat-holonomy`, second inequality, with the hypothesis `s ≤ min (1/10, r_G)`:
 under the hypotheses of `CoreLean.WilsonLoop.LatticeBox.norm_toHom_hol_sub_one_le`, the
 character `χ` of `π` satisfies `|χ(U(C)) - 1| ≤ 1.06 c_π s`. -/
-theorem norm_character_hol_sub_one_le [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+theorem norm_character_hol_sub_one_le {r : ℝ} (hr : G.IsLogRadius r)
     {U : GField G n} {t : ℝ} (hU : PlaqBound U.toConfig B.sites t) {x : Site n}
     {C : List (Bond n)} (hC : IsPathFromTo x C x) (hCB : ∀ b ∈ C, B.IsBond b)
     (hs : 3 * B.side * C.length * t ≤ min (1 / 10) r) (π : Irrep G) :
@@ -153,7 +153,7 @@ theorem min_log_one_add_le_min {r : ℝ} (hr : 0 < r) :
 
 /-- [WL] `lem:flat-holonomy`, first inequality, as stated there: if `s = 3DPt` is at most
 `min (1/10, log (1 + r_G))`, then `‖π(U(C)) - 1‖ ≤ 1.06 c_π s`. -/
-theorem norm_toHom_hol_sub_one_le_of_le_log [CompactSpace G.carrier] {r : ℝ}
+theorem norm_toHom_hol_sub_one_le_of_le_log {r : ℝ}
     (hr : G.IsLogRadius r) {U : GField G n} {t : ℝ} (hU : PlaqBound U.toConfig B.sites t)
     {x : Site n} {C : List (Bond n)} (hC : IsPathFromTo x C x) (hCB : ∀ b ∈ C, B.IsBond b)
     (hs : 3 * B.side * C.length * t ≤ min (1 / 10) (Real.log (1 + r))) (π : Irrep G) :
@@ -163,7 +163,7 @@ theorem norm_toHom_hol_sub_one_le_of_le_log [CompactSpace G.carrier] {r : ℝ}
 
 /-- [WL] `lem:flat-holonomy`, second inequality, as stated there: if `s = 3DPt` is at most
 `min (1/10, log (1 + r_G))`, then `|χ(U(C)) - 1| ≤ 1.06 c_π s`. -/
-theorem norm_character_hol_sub_one_le_of_le_log [CompactSpace G.carrier] {r : ℝ}
+theorem norm_character_hol_sub_one_le_of_le_log {r : ℝ}
     (hr : G.IsLogRadius r) {U : GField G n} {t : ℝ} (hU : PlaqBound U.toConfig B.sites t)
     {x : Site n} {C : List (Bond n)} (hC : IsPathFromTo x C x) (hCB : ∀ b ∈ C, B.IsBond b)
     (hs : 3 * B.side * C.length * t ≤ min (1 / 10) (Real.log (1 + r))) (π : Irrep G) :
