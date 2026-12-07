@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
+import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.UnitCovariance
+import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
 /-!
 # The covariance of the unit lattice of a step: `thm:unit-lattice`(i), (ii), (iv)
@@ -17,7 +19,9 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   small plaquettes the average `M^n(U)` of a step is real and invertible on `𝖼(𝒪)`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields`: the proof of
   (i) up to its conclusion: `⟨B, Δ^{(n)} B⟩ ≥ γ₀ Σ_b tr B(b)²` for the functions `B` on `𝖻(𝒪)` with
-  `Q̃ B = 0`, at every pair `(U, J(U))`, `U ∈ 𝔘(α)`, `M α ≤ a₉` (a named theorem with `sorry`).
+  `Q̃ B = 0`, at every pair `(U, J(U))`, `U ∈ 𝔘(α)`, `M α ≤ a₉`; proved from the bound of the
+  real part and the realness of upstream's form at the setting of the step
+  (`Core/UnitLatticeKernel.lean`, named theorems with `sorry`).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i), proved from the
   two statements above and `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`
   (`Core/UnitCovariance.lean`), the background lying in `𝔘(max(B₃, 0) ε₁)`.
@@ -44,13 +48,18 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
 * **The proof of (i).**  The Core proves `⟨B, Δ^{(n)} B⟩ ≥ (γ'/32) ‖B‖²` for the functions `B`
   on `𝖻(𝒪)` with `Q̃ B = 0` at the background, and concludes with `B = C B̃`.  The first part is
   `exists_le_unitForm_stepData_of_mem_regularFields`, stated at every field of `𝔘(α)` with
-  `M α ≤ a₉` (the background lies in `𝔘(B₃ ε₁)`) and left with `sorry`: its proof needs the
-  steps of the Core's proof, which upstream has in its own terms, not assembled
+  `M α ≤ a₉` (the background lies in `𝔘(B₃ ε₁)`).  It is proved from two statements in upstream's
+  terms, at the setting of the step at the field (`Core/UnitLatticeKernel.lean`, which imports
+  upstream's library only), neither using the other: the bound of the real part of upstream's
+  form (`RetainedUnit.exists_le_re_unitForm_of_isStepAt`, `sorry`), whose proof needs the steps
+  of the Core's proof, which upstream has in its own terms, not assembled
   (`RetainedUnitLatticeFirst.lean`, `RetainedUnitPoincare.lean`, `RetainedUnitCircInput.lean`,
   `RetainedUnitPairSum.lean`, `RetainedUnitVertexL2.lean`, `RetainedUnitCurrent.lean`,
-  `RetainedUnitLatticePositivity.lean`).  The conclusion is
-  `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the numbers `B₃ < 0` or
-  `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
+  `RetainedUnitLatticePositivity.lean`), and the realness of the form on `𝔤`
+  (`RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`), proved from the statement that the
+  operators of the form preserve `𝔤` (`RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`,
+  `sorry`).  The conclusion is `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the
+  numbers `B₃ < 0` or `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
   `𝔘(max(B₃, 0) ε₁)` too (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that no
   hypothesis on the numbers is needed.
 * **The domains `Λ`** are the subsets of `𝒪` which are unions of cubes of `π_{n+1}`, the cubes of
@@ -131,11 +140,19 @@ derives for every `B` with `Q̃ B = 0` from `U ∈ 𝔘(ε)`, `ε = B₃ ε₁` 
 the current.  Upstream proves these steps in its own terms, with the analytic inputs as
 hypotheses, and does not assemble them: `RetainedUnit.first_bound_at`,
 `RetainedUnit.landau_first_identity`, `RetainedUnit.Pcirc_wnorm`, `RetainedUnit.vertex_l2_le`,
-`RetainedUnit.current_term_le`, `UnitLatticeArith.unit_positivity_conclusion`; at every field of
-`𝔘(α)`, `α` small, our form and our `Q̃` are upstream's `RetainedUnit.unitForm` and `σ.Qt` at a
-setting `σ` of the step (`exists_coordSetting_unitForm_of_mem_regularFields`; at the background,
-`exists_coordSetting_unitForm_stepBackgroundData`), at the forms `lieForm B` of the functions `B`
-on `𝖻(𝒪)` (`exists_lieForm_fine_stepCoordinateSets_eq_cast`).
+`RetainedUnit.unit_current_le` (with `RetainedUnit.current_term_le` as its core),
+`UnitLatticeArith.unit_positivity_conclusion`.
+
+The proof: at every field of `𝔘(α)`, `α` small, our form and our `Q̃` are upstream's
+`RetainedUnit.unitForm` and `σ.Qt` at the setting `σ` of the step at the field
+(`exists_coordSetting_of_mem_regularFields`, `CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm`,
+`IsStepAt.unitQ_stepData_eq_Qt`), at the forms `lieForm B` of the functions `B` on `𝖻(𝒪)`
+(`exists_lieForm_fine_stepCoordinateSets_eq_cast`), and our norm is upstream's `Σ_b hs2 (B b)`
+(`fluctPairing_self_eq_sum_hs2_lieForm`); the real part is bounded by
+`RetainedUnit.exists_le_re_unitForm_of_isStepAt` and the imaginary part vanishes by
+`RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`, statements in upstream's terms
+(`Core/UnitLatticeKernel.lean`) whose remaining `sorry`s are the bound of the real part and
+`RetainedUnit.exists_unitFormPreservesLie_of_isStepAt` (the operators of the form preserve `𝔤`).
 
 The statement is at every field of `𝔘(α)`, not only at the background, and in any gauge (in
 particular at the background of every transport rule).  The Core's proof uses the background only
@@ -165,7 +182,55 @@ theorem exists_le_unitForm_stepData_of_mem_regularFields
         ((γ₀ * fluctPairing _ (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
             (lieForm hG _ B) (lieForm hG _ B) := by
-  sorry
+  obtain ⟨γ₀, hγ₀, a₁, ha₁, M₁, hLM₁, hre⟩ :=
+    RetainedUnit.exists_le_re_unitForm_of_isStepAt G.isClosed_mats hconn hG L
+  obtain ⟨a₂, ha₂, M₂, -, him⟩ :=
+    RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt G.isClosed_mats hconn hG L
+  obtain ⟨a₃, ha₃, hset⟩ := exists_coordSetting_of_mem_regularFields hr hG L
+  refine ⟨γ₀, hγ₀, min (min a₁ a₂) a₃, lt_min (lt_min ha₁ ha₂) ha₃, max M₁ M₂,
+    hLM₁.trans (le_max_left _ _), fun {S} hSL e he R _ D n hn hR hMc hΩ α hα hMα U hU B hQ ↦ ?_⟩
+  subst hSL
+  obtain ⟨hac, hset⟩ := hset rfl
+  -- the numbers: `L ≤ M`, `α ≤ M α`
+  have hLe : S.L ≤ S.L ^ e := hLM₁.trans ((le_max_left _ _).trans hMc)
+  have hαM : α ≤ ((S.L ^ e : ℕ) : ℝ) * α :=
+    le_mul_of_one_le_left hα (by exact_mod_cast Nat.one_le_pow _ _ S.L_pos)
+  have hαa₃ : α ≤ a₃ := hαM.trans (hMα.trans (min_le_right _ _))
+  have hc : α ≤ regAvgSmallConst G r S.L := hαa₃.trans hac
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  -- the setting of the step at `U`, and `B` as a form of upstream's `T^{(n)}`
+  obtain ⟨σ, hσ⟩ := hset D hn hR hLe hΩ hα hαa₃ U hU
+  have hplaq : ∀ i ≤ n, D.HasSmallPlaquettes i U α := fun _ hi ↦
+    .of_restrict_mem_regularFields_univ hG hα hU (by omega)
+  obtain ⟨X, hX0, hBX⟩ := D.exists_lieForm_fine_stepCoordinateSets_eq_cast hG B
+  have hXlie : ∀ μ x, X μ x ∈ G.lie := fun μ x ↦ by
+    rw [← Form1.cast_apply_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X, ← hBX]
+    exact lieForm_apply_mem B _ _
+  have hQt : ∀ c ∈ RetainedUnit.cO D.toSeqDom n, σ.Qt X c = 0 := fun ⟨μ, y⟩ hcσ ↦ by
+    obtain ⟨y, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hn) y
+    have hcO : (μ, y) ∈ (D.stepCoordinateSets n hn).coarse :=
+      (D.cast_mem_cO_iff hn (μ, y)).1 hcσ
+    rw [← hσ.unitQ_stepData_eq_Qt hr hRM hα hc (hplaq n le_rfl) hn _ X hcO, ← hBX]
+    exact hQ _ hcO
+  -- upstream's statements at `D.toSeqDom`, the field `U` and the setting `σ`
+  have hreg := (restrict_univ_mem_regularFields_iff hG hα U).1 hU
+  have hJ : Form1.cast (D.size_eq_N0_oldSeq n) (current (S.spacing 0 : ℂ) hG U.toConfig) =
+      current (PairConcrete.aC D.toSeqDom) hG (U.toConfig.cast D.size_eq_N0) := by
+    rw [Form1.cast_current, PairConcrete.aC, D.a0_toSeqDom]
+    rfl
+  have hre' := hre D.toSeqDom rfl
+    (D.isStepSequence_toSeqDom hn hΩ ((le_max_left _ _).trans hMc) hR) _ hα
+    (hMα.trans ((min_le_left _ _).trans (min_le_left _ _))) hreg σ hσ X hXlie hX0 hQt
+  have him' := him D.toSeqDom rfl
+    (D.isStepSequence_toSeqDom hn hΩ ((le_max_right _ _).trans hMc) hR) _ hα
+    (hMα.trans ((min_le_left _ _).trans (min_le_right _ _))) hreg σ hσ X hXlie
+  rw [hBX, hσ.unitForm_stepData_eq_unitForm hr hG hRM hα hc hplaq hn _ hX0, hJ,
+    fluctPairing_self_eq_sum_hs2_lieForm, hBX, Form1.sum_cast_apply]
+  refine Complex.le_def.2 ⟨?_, ?_⟩
+  · rw [Complex.ofReal_re]
+    exact hre'
+  · rw [Complex.ofReal_im]
+    exact him'.symm
 
 /-- **`thm:unit-lattice`(i), positivity**: there are numbers `γ₀ > 0` and `a₉ > 0` (and the block
 size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data

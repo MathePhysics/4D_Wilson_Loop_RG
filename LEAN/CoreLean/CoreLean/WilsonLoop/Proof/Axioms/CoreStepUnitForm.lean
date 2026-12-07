@@ -1,4 +1,5 @@
 import CoreLean.RetainedUnitLinearisingStep
+import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
@@ -13,10 +14,85 @@ The guards of our form of the unit lattice of a step as upstream's (Core,
 and our form at a field of `𝔘(α)` and at the background of a step
 (`Core/StepUnitFormSetting.lean`), and our setting of a step as upstream's, with upstream's data of
 a step for the mean rule and the setting of the coordinates of upstream's step at every field of
-`𝔘(α)` (`Core/StepDataBridge.lean`, `RetainedUnitLinearisingStep.lean`).  The guards are grouped by
+`𝔘(α)` (`Core/StepDataBridge.lean`, `RetainedUnitLinearisingStep.lean`), and the setting of the step
+at a field in upstream's terms (`Core/CoordSettingStepAt.lean`).  The guards are grouped by
 the module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
 -/
+
+/-! ### `Core.CoordSettingStepAt` -/
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.Qt_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.Qt_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.Ct_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.Ct_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.Ct2_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.Ct2_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.q_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.q_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.qinv_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.qinv_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.hmap_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.hmap_congr
+
+/--
+info: 'CoreLean.RetainedUnit.unitForm_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.unitForm_congr
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.cset_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.cset_eq
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.Vref_eq_Vref' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.Vref_eq_Vref
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.Qt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.Qt_eq
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_eq
+
+/--
+info: 'CoreLean.RetainedUnit.exists_isStepAt_of_regularField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_isStepAt_of_regularField
 
 /-! ### `Core.StepDataBridge` -/
 
@@ -65,14 +141,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground' depends
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_stepBackgroundData' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_stepBackgroundData
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le' depends on axioms: [propext,
@@ -159,14 +227,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields' d
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_of_mem_regularFields' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_of_mem_regularFields
 
 /-! ### `Core.StepUnitFormBridge` -/
 
@@ -381,6 +441,54 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_mem_r
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_mem_regularFields
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.isUnitFormSetting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.isUnitFormSetting
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitQ_stepData_eq_Qt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitQ_stepData_eq_Qt
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_stepData_eq_unitBil' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_stepData_eq_unitBil
+
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsStepAt.unitForm_stepData_eq_unitForm
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes
 
 /-! ### `CoreLean.RetainedUnitLinearisingStep` -/
 

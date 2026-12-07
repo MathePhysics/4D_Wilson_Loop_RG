@@ -1,7 +1,6 @@
 import CoreLean.RetainedBasePairSetting
 import CoreLean.WalkDirichletRegularity
 import CoreLean.WilsonLoop.Core.StepLandauOperators
-import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
 # Axiom guards: `thm:landau-operators` at the fields of `𝔘(α)`
@@ -124,11 +123,3 @@ info: 'CoreLean.WalkLocal.regCovFieldOn_zero' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms CoreLean.WalkLocal.regCovFieldOn_zero
-
-/-! ### `Lattice.ConfigCastSupport` -/
-
-/--
-info: 'CoreLean.Form1.cast_current' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Form1.cast_current

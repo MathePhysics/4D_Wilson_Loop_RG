@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitForm
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.Core.UnitLattice
+import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
 /-!
 # Axiom guards: CoreUnitForm
@@ -483,6 +484,12 @@ info: 'CoreLean.WilsonLoop.UnitFormData.proj_apply' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.UnitFormData.proj_apply
 
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_self_eq_sum_hs2_lieForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_self_eq_sum_hs2_lieForm
+
 /-! ### `Core.UnitForm` -/
 
 /--
@@ -700,3 +707,46 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularF
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields
+
+/-! ### `Core.UnitLatticeKernel` -/
+
+/--
+info: 'CoreLean.RetainedUnit.pairForm1_ofReal_im_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.pairForm1_ofReal_im_eq_zero
+
+/--
+info: 'CoreLean.RetainedUnit.UnitFormPreservesLie.im_unitForm_eq_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.UnitFormPreservesLie.im_unitForm_eq_zero
+
+/--
+info: 'CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt
+
+/--
+info: 'CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt
+
+/--
+info: 'CoreLean.RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt

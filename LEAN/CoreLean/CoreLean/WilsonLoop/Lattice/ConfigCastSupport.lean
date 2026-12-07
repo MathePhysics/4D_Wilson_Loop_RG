@@ -23,7 +23,7 @@ folder but that file, so that they can be offered upstream as they are.
 * `CoreLean.BlockHolonomies.plaqBoundHS_cast_iff`: the plaquette bounds `PlaqBoundHS` are
   transported with the configuration and the set.
 * `CoreLean.current_cast`, `CoreLean.Form1.cast_current`: the current of a transported
-  configuration.
+  configuration at a transported bond, and as a form.
 * `CoreLean.Site.cast_ofs`, `CoreLean.RelativeAverage.trans_cast`: the shift by offsets and the
   mean transports commute with the transport.
 -/
@@ -83,7 +83,7 @@ theorem current_cast [NeZero n] [NeZero n'] {G : GaugeGroup N} (a : ℂ) (hG : G
   subst h
   rfl
 
-/-- The current of a transported configuration is the transport of the current. -/
+/-- The current of a transported configuration is the transported current. -/
 @[simp]
 theorem Form1.cast_current [NeZero n] [NeZero n'] {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput)
     (U : Config N n) : Form1.cast h (current a hG U) = current a hG (U.cast h) := by

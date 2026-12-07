@@ -168,3 +168,11 @@ info: 'CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularF
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_of_Ω_eq_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_of_Ω_eq_empty

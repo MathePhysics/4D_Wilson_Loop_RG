@@ -39,6 +39,9 @@ form (`Core/FluctuationGaussian.lean`).
   `CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian`: where the form is positive
   definite, `μ_{C^{(n)}}` is a probability measure, the Gaussian measure with the covariance
   `C^{(n)}`.
+* `CoreLean.WilsonLoop.fluctPairing_self_eq_sum_hs2_lieForm`: the pairing `Σ_b ⟨B(b), B(b)⟩` of a
+  function on a set of bonds with values in `𝔤` is `Σ_b |B(b)|²` of its extension by zero, with
+  upstream's `hs2` (the norm of the proof of `thm:unit-lattice`(i)).
 * `CoreLean.WilsonLoop.IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`: the conclusion of
   the proof of `thm:unit-lattice`(i): in a real invertible average, the positivity of a bilinear
   form `β` on the kernel of `Q̃` gives the positivity of `B̃ ↦ β(C B̃, C B̃)` on the functions on
@@ -231,6 +234,20 @@ theorem fluctPairing_lieRestrict_le_of_subset {n : ℕ} [NeZero n] {T T' : Finse
   exact ((Finset.sum_coe_sort T f).trans_le
     (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ sq_nonneg _)).trans_eq
     (Finset.sum_coe_sort T' f).symm
+
+/-- **The pairing of a function with values in `𝔤` is the sum of the squared norms of its
+extension by zero** (Core, `def:group`(ii), the norm `Σ_b tr B(b)²` of the proof of
+`thm:unit-lattice`(i)): for a function `B` on a finite set `T` of bonds with values in `𝔤`,
+`Σ_{b ∈ T} ⟨B(b), B(b)⟩ = Σ_b |B(b)|²`, the second sum over all the bonds of the extension by zero
+`lieForm T B`, with upstream's `hs2 X = re tr X^* X` (normalised trace). -/
+theorem fluctPairing_self_eq_sum_hs2_lieForm {n : ℕ} [NeZero n] {T : Finset (Fin 4 × Site n)}
+    (B : T → LieSpace hG) :
+    fluctPairing T (LieSpace hG) B B = ∑ b : Fin 4 × Site n, hs2 (lieForm hG T B b.1 b.2) := by
+  rw [fluctPairing_apply, ← Finset.sum_subset (Finset.subset_univ T) fun b _ hb ↦ by
+    rw [lieForm_apply_of_notMem B hb, ← traceForm_self, map_zero]]
+  rw [← Finset.sum_coe_sort T]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [lieForm_apply_of_mem B b.2, ← traceForm_self, ← LieSpace.inner_def]
 
 variable {L m : ℕ} [NeZero (L * m)] {r : ℝ} {V : Config N (L * m)} {S : CoordinateSets L m}
   {T : Finset (Fin 4 × Site (L * m))}

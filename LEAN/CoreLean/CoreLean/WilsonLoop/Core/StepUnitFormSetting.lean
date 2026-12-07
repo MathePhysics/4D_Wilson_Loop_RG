@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.PairConeAverages
 import CoreLean.WilsonLoop.Core.StepUnitFormBridge
 
@@ -19,8 +20,9 @@ a step), the two averages agree on these blocks (`lem:average-domain`(i) with
 `prop:regular-averages`(ii) on the cones up to the scale `n + 1`), so that every coordinate setting
 of radius `r₀(r_G/(16L))` with the coarse bonds `𝖼(𝒪)` and the reference configuration `V^{(n)}`
 of upstream is a coordinate setting of our data of the step; and it concludes that at every field
-of `𝔘(α)`, and every current, our form of the unit lattice of the step is upstream's form at such a
-setting, on the functions on `𝖻(𝒪)`, the background of a step being a case.
+with these plaquettes on every `Ω_i`, `i ≤ n` (in particular at every field of `𝔘(α)`), and every
+current, our form of the unit lattice of the step is upstream's form at such a setting, on the
+functions on `𝖻(𝒪)`, the background of a step being a case.
 
 ## Main statements
 
@@ -32,10 +34,11 @@ setting, on the functions on `𝖻(𝒪)`, the background of a step being a case
   configuration `M^n(U)` is a coordinate setting of the data of the step.
 * `CoreLean.WilsonLoop.DomainSeq.isUnitFormSetting_of_mem_regularFields`: the same at a field of
   `𝔘(α)`, `α ≤ c₂`.
-* `CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil_of_mem_regularFields`,
-  `unitForm_stepData_cast_eq_unitForm_of_mem_regularFields`: at such a field and setting, and at
-  every current, our form of the step on the functions on `𝖻(𝒪)` is the symmetrisation of
-  upstream's `unitBil`, and upstream's `unitForm` on the diagonal.
+* `CoreLean.WilsonLoop.DomainSeq.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes`,
+  `unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes`: at a field with small plaquettes on
+  every `Ω_i`, `i ≤ n`, and such a setting, and at every current, our form of the step on the
+  functions on `𝖻(𝒪)` is the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on
+  the diagonal; `_of_mem_regularFields`: the same at a field of `𝔘(α)`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.agreeCone_stepBackground`: at the background of a
   step, the Core's averages and upstream's holomorphic ones agree on the cone up to the scale
   `n + 1` below every union `W ⊆ Ω_n` of cells of `T^{(n+1)}`.
@@ -50,14 +53,19 @@ setting, on the functions on `𝖻(𝒪)`, the background of a step being a case
   `unitForm_stepBackgroundData_eq_unitForm`: at the background of a step, our form of the unit
   lattice is the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal,
   at such a setting, on the functions on `𝖻(𝒪)` (the case of the field-level statements).
+* `CoreLean.RetainedUnit.CoordSetting.IsStepAt.isUnitFormSetting`,
+  `IsStepAt.unitQ_stepData_eq_Qt`, `IsStepAt.unitForm_stepData_eq_unitBil`,
+  `IsStepAt.unitForm_stepData_eq_unitForm`: the statements above at the setting of the step at a
+  field (`CoordSetting.IsStepAt`, `Core/CoordSettingStepAt.lean`).
 
 ## Implementation notes
 
 * **The hypotheses on the field.**  The settings and the averages of `V^{(n)}` read only the
   plaquettes of `U` on `Ω_n` (`DomainSeq.HasSmallPlaquettes`); the operators of the pair of the old
-  sequence read those on every `Ω_j`, `j ≤ n`.  The statements about the form take `U ∈ 𝔘(α)`
-  (`regularFields` of the torus), the hypothesis of `thm:unit-lattice`(i)
-  (`exists_le_unitForm_stepData_of_mem_regularFields`).
+  sequence read those on every `Ω_j`, `j ≤ n`.  The statements about the form take these
+  plaquettes, not the bound on the current of `𝔘(α)`; the fields of `𝔘(α)` (`regularFields` of the
+  torus, the hypothesis of `thm:unit-lattice`(i),
+  `exists_le_unitForm_stepData_of_mem_regularFields`) have them.
 * **Every current.**  The identification of the forms holds at every current `𝐉`, not only at
   `J(U)`: the averages and the settings do not read the current.
 
@@ -73,8 +81,10 @@ setting, on the functions on `𝖻(𝒪)`, the background of a step being a case
   over the settings `σ` with the two properties which `retained_unit_linearising_step` gives
   (`σ.cset = 𝖼(𝒪)`, `σ.Vref = V^{(n)}`).  That such a setting exists at every field of `𝔘(α)`,
   `α` small, is `exists_coordSetting_of_mem_regularFields` (`Core/StepDataBridge.lean`), which
-  concludes with the identification at it (`exists_coordSetting_unitForm_of_mem_regularFields`;
-  at the background, `exists_coordSetting_unitForm_stepBackgroundData`).
+  gives the setting of the step at the field (`CoordSetting.IsStepAt`); the identifications at it
+  are the dot lemmas `IsStepAt.unitForm_stepData_eq_unitForm`, `IsStepAt.unitQ_stepData_eq_Qt`
+  (at the background, `exists_coordSetting_stepBackground` with
+  `unitForm_stepBackgroundData_eq_unitForm`).
 
 ## References
 
@@ -216,13 +226,65 @@ theorem isUnitFormSetting_of_mem_regularFields (hG : G.LieInput) (hRM : 2 * S.L 
   D.isUnitFormSetting_of_hasSmallPlaquettes hr hRM hα hc
     (.of_restrict_mem_regularFields_univ hG hα hU (by omega)) hn σ hcset hVref
 
+/-- **At a field with small plaquettes our form of the unit lattice of a step is the
+symmetrisation of upstream's `unitBil`** (Core, `def:unit-form`, `eq:unit-form`,
+`prop:unit-linearising`(iv)): for a sequence of domains with `2L ≤ RM`, a fine gauge field `U`
+whose plaquettes with corners in `Ω_i` are at most `α (a₀/a_i)²` for every `i ≤ n`,
+`0 ≤ α ≤ c₂` (`regAvgSmallConst`), and a coordinate setting `σ` of radius `r₀(r_G/(16L))` whose
+coarse bonds are `𝖼(𝒪)` and whose reference configuration is upstream's `V^{(n)} = M^n(U)`, at
+every current `𝐉`, our form of the unit lattice of the step at `(U, 𝐉)`, at two functions on
+`𝖻(𝒪)` (forms of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`, read on the unit lattice of
+`T^{(n+1)}`), is the symmetrisation of upstream's `unitBil` of the torus at the pair `(U, 𝐉)` and
+`σ`.  The operators of the pair are upstream's
+(`stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes`); the current is not read. -/
+theorem unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes (hG : G.LieInput)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k)
+    {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
+      D.toSeqDom.mT D.toSeqDom.k n}
+    (hcset : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n)
+    (hVref : σ.Vref = averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n) (J : Form1 N S.size)
+    {X X' : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) (hX' : ∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) :
+    unitForm hG (D.stepData r n hn U.toConfig J)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
+      (2 : ℂ)⁻¹ * (unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+          (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
+        unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+          (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X' X) :=
+  have hagree := D.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes hr hRM hα hc hU hn J
+  D.unitForm_stepData_cast_eq_unitBil hG (hagree.blockOperator_torus hG rfl rfl).symm
+    (hagree.H1_torus hG rfl rfl).symm
+    (D.isUnitFormSetting_of_hasSmallPlaquettes hr hRM hα hc (hU n le_rfl) hn σ hcset hVref) hX hX'
+
+/-- **`eq:unit-form` at a field with small plaquettes: our form of the unit lattice of a step is
+upstream's `unitForm` on the diagonal** (Core, `def:unit-form`, `eq:unit-form`), on the functions
+on `𝖻(𝒪)`, at every current, under the hypotheses of
+`unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes`. -/
+theorem unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes (hG : G.LieInput)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k)
+    {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
+      D.toSeqDom.mT D.toSeqDom.k n}
+    (hcset : ∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n)
+    (hVref : σ.Vref = averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n) (J : Form1 N S.size)
+    {X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) :
+    unitForm hG (D.stepData r n hn U.toConfig J)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
+      RetainedUnit.unitForm hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X :=
+  have hagree := D.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes hr hRM hα hc hU hn J
+  D.unitForm_stepData_cast_eq_unitForm hG (hagree.blockOperator_torus hG rfl rfl).symm
+    (hagree.H1_torus hG rfl rfl).symm
+    (D.isUnitFormSetting_of_hasSmallPlaquettes hr hRM hα hc (hU n le_rfl) hn σ hcset hVref) hX
+
 /-- **At a field of `𝔘(α)` our form of the unit lattice of a step is the symmetrisation of
-upstream's `unitBil`** (Core, `def:unit-form`, `eq:unit-form`, `prop:unit-linearising`(iv)): under
-the hypotheses of `isUnitFormSetting_of_mem_regularFields`, at every current `𝐉`, our form of the
-unit lattice of the step at `(U, 𝐉)`, at two functions on `𝖻(𝒪)` (forms of upstream's `T^{(n)}`
-vanishing off `𝖻(𝒪)`, read on the unit lattice of `T^{(n+1)}`), is the symmetrisation of upstream's
-`unitBil` of the torus at the pair `(U, 𝐉)` and `σ`.  The operators of the pair are upstream's
-(`stepData_pair_agreesWithHolomorphic_of_mem_regularFields`). -/
+upstream's `unitBil`** (Core, `def:unit-form`, `eq:unit-form`, `def:regular-fields`(i)): the case
+of `unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes` at a gauge field of the torus in
+`𝔘(α)` (`HasSmallPlaquettes.of_restrict_mem_regularFields_univ`). -/
 theorem unitForm_stepData_cast_eq_unitBil_of_mem_regularFields (hG : G.LieInput)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
     (hU : SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α)
@@ -240,15 +302,13 @@ theorem unitForm_stepData_cast_eq_unitBil_of_mem_regularFields (hG : G.LieInput)
           (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
         unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
           (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X' X) :=
-  have hagree := D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields hr hRM hG hα hc hU hn J
-  D.unitForm_stepData_cast_eq_unitBil hG (hagree.blockOperator_torus hG rfl rfl).symm
-    (hagree.H1_torus hG rfl rfl).symm
-    (D.isUnitFormSetting_of_mem_regularFields hr hG hRM hα hc hU hn σ hcset hVref) hX hX'
+  D.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes hr hG hRM hα hc
+    (fun _ hi ↦ .of_restrict_mem_regularFields_univ hG hα hU (by omega)) hn hcset hVref J hX hX'
 
 /-- **`eq:unit-form` at a field of `𝔘(α)`: our form of the unit lattice of a step is upstream's
-`unitForm` on the diagonal** (Core, `def:unit-form`, `eq:unit-form`), on the functions on `𝖻(𝒪)`,
-at every current, under the hypotheses of `unitForm_stepData_cast_eq_unitBil_of_mem_regularFields`.
--/
+`unitForm` on the diagonal** (Core, `def:unit-form`, `eq:unit-form`), the case of
+`unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes` at a gauge field of the torus in
+`𝔘(α)`. -/
 theorem unitForm_stepData_cast_eq_unitForm_of_mem_regularFields (hG : G.LieInput)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
     (hU : SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α)
@@ -264,10 +324,8 @@ theorem unitForm_stepData_cast_eq_unitForm_of_mem_regularFields (hG : G.LieInput
         (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
       RetainedUnit.unitForm hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
         (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X :=
-  have hagree := D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields hr hRM hG hα hc hU hn J
-  D.unitForm_stepData_cast_eq_unitForm hG (hagree.blockOperator_torus hG rfl rfl).symm
-    (hagree.H1_torus hG rfl rfl).symm
-    (D.isUnitFormSetting_of_mem_regularFields hr hG hRM hα hc hU hn σ hcset hVref) hX
+  D.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes hr hG hRM hα hc
+    (fun _ hi ↦ .of_restrict_mem_regularFields_univ hG hα hU (by omega)) hn hcset hVref J hX
 
 end Field
 
@@ -475,5 +533,90 @@ theorem unitForm_stepBackgroundData_eq_unitForm
 end DomainSeq
 
 end WilsonLoop
+
+/-! ### The settings of the step at a field: the identifications -/
+
+namespace RetainedUnit.CoordSetting.IsStepAt
+
+open WilsonLoop MultiscaleAverages SequenceAverages
+
+variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
+  {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R] {n : ℕ} {U : GField G S.size}
+  {α : ℝ} {σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L)) (hS D.toSeqDom)
+    D.toSeqDom.mT D.toSeqDom.k n}
+
+/-- **The setting of the step at a field with small plaquettes on `Ω_n` is a coordinate setting of
+our data of the step** (Core, `def:coordinate-setting`, `def:unit-form`,
+`prop:unit-linearising`(iv)): for a sequence of domains with `2L ≤ RM` and a fine gauge field `U`
+whose plaquettes with corners in `Ω_n` are at most `α (a₀/a_n)²`, `0 ≤ α ≤ c₂`, the setting of the
+step at `U` of radius `r₀(r_G/(16L))` is a coordinate setting of the data of the step at `U`, at
+every current (`DomainSeq.isUnitFormSetting_of_hasSmallPlaquettes`). -/
+theorem isUnitFormSetting (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0))
+    (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hU : D.HasSmallPlaquettes n U α) (hn : n + 1 ≤ S.k) :
+    σ.IsUnitFormSetting hn r (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+      ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) :=
+  D.isUnitFormSetting_of_hasSmallPlaquettes hr hRM hα hc hU hn σ hσ.mem_cset_iff hσ.Vref_eq
+
+/-- **Our `Q̃` of a step is `σ.Qt` at the setting of the step** (Core, `def:unit-average`(i),
+`def:unit-form`): under the hypotheses of `IsStepAt.isUnitFormSetting`, at every current `𝐉` and
+every bond `c` of `𝖼(𝒪)`, `(Q̃ X)(c)` of the average `V^{(n)}` of our data of the step at `(U, 𝐉)`,
+at a form `X` of upstream's `T^{(n)}` read on the unit lattice of `T^{(n+1)}`, is `σ.Qt X` at `c`
+read on upstream's lattice of the level `n + 1` (`DomainSeq.unitQ_stepData_cast_eq_Qt`). -/
+theorem unitQ_stepData_eq_Qt (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0))
+    (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hU : D.HasSmallPlaquettes n U α) (hn : n + 1 ≤ S.k)
+    (J : Form1 N S.size) (X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n))
+    {c : Fin 4 × Site (S.cellNum (n + 1))} (hcO : c ∈ (D.stepCoordinateSets n hn).coarse) :
+    unitQ r S.L (D.stepData r n hn U.toConfig J).config
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) c.1 c.2 =
+      σ.Qt X (c.1, c.2.cast (D.cellNum_eq_nn hn)) :=
+  D.unitQ_stepData_cast_eq_Qt r J (hσ.isUnitFormSetting hr hRM hα hc hU hn) X hcO
+
+/-- **Our form of the unit lattice of a step is the symmetrisation of upstream's `unitBil` at the
+setting of the step** (Core, `def:unit-form`, `eq:unit-form`, `prop:unit-linearising`(iv)): for a
+sequence of domains with `2L ≤ RM`, a fine gauge field `U` whose plaquettes with corners in `Ω_i`
+are at most `α (a₀/a_i)²` for every `i ≤ n` (the plaquettes of `𝔘(α)`), `0 ≤ α ≤ c₂`, and the
+setting `σ` of the step at `U` of radius `r₀(r_G/(16L))`, at every current `𝐉`, our form of the
+unit lattice of the step at `(U, 𝐉)`, at two functions on `𝖻(𝒪)`, is the symmetrisation of
+upstream's `unitBil` of the torus at `(U, 𝐉)` and `σ`
+(`DomainSeq.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes`). -/
+theorem unitForm_stepData_eq_unitBil (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α)
+    (hn : n + 1 ≤ S.k) (J : Form1 N S.size)
+    {X X' : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) (hX' : ∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) :
+    WilsonLoop.unitForm hG (D.stepData r n hn U.toConfig J)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
+      (2 : ℂ)⁻¹ * (unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+          (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
+        unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+          (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X' X) :=
+  D.unitForm_stepData_cast_eq_unitBil_of_hasSmallPlaquettes hr hG hRM hα hc hU hn
+    hσ.mem_cset_iff hσ.Vref_eq J hX hX'
+
+/-- **`eq:unit-form`: our form of the unit lattice of a step is upstream's `unitForm` at the
+setting of the step** (Core, `def:unit-form`, `eq:unit-form`), on the diagonal, on the functions
+on `𝖻(𝒪)`, at every current, under the hypotheses of `IsStepAt.unitForm_stepData_eq_unitBil`
+(`DomainSeq.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes`).  Upstream's statements
+about `RetainedUnit.unitForm` at the settings of its step are so statements about our form at
+every field with the plaquettes of `𝔘(α)`, in particular at every field of `𝔘(α)`. -/
+theorem unitForm_stepData_eq_unitForm (hσ : σ.IsStepAt D.toSeqDom (U.toConfig.cast D.size_eq_N0))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (hRM : 2 * S.L ≤ R * S.L ^ e) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α)
+    (hn : n + 1 ≤ S.k) (J : Form1 N S.size)
+    {X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)}
+    (hX : ∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) :
+    WilsonLoop.unitForm hG (D.stepData r n hn U.toConfig J)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
+      RetainedUnit.unitForm hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+        (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X :=
+  D.unitForm_stepData_cast_eq_unitForm_of_hasSmallPlaquettes hr hG hRM hα hc hU hn
+    hσ.mem_cset_iff hσ.Vref_eq J hX
+
+end RetainedUnit.CoordSetting.IsStepAt
 
 end CoreLean

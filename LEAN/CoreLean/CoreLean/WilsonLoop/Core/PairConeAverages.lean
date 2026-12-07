@@ -30,8 +30,10 @@ there the operators of the Core's pair are upstream's.
   regular field with a small constant, the two averages agree on the cones of the layers of the
   sequence, so that every operator of the Core's pair is the operator of upstream's holomorphic
   pair (`PairConcrete.G1_withAverages`, …).
-* `CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_mem_regularFields`: at
-  every field of `𝔘(α)`, `α ≤ c₂`, and every current, the averages of the pair of the old sequence
+* `CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes`,
+  `stepData_pair_agreesWithHolomorphic_of_mem_regularFields`: at every field with the
+  plaquettes of `𝔘(α)` on `Ω_i`, `i ≤ n` (in particular of `𝔘(α)`), `α ≤ c₂`, and every
+  current, the averages of the pair of the old sequence
   of the data of a step agree with upstream's on the cones of its layers.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic`: at the background
@@ -201,28 +203,41 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     rw [D.crd_eq_cast_bptSite]
     exact (Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1
 
-/-- **At a field of `𝔘(α)` the averages of the pair of a step agree with upstream's on the cones**
-(Core, `def:unit-form`, `lem:average-domain`(i) with `prop:regular-averages`(ii) at every scale
-`j ≤ n`, `def:regular-fields`(i)): for a sequence of domains with `2L ≤ RM`, a gauge field `U` of
-the torus in `𝔘(α)`, `0 ≤ α ≤ c₂` (`regAvgSmallConst`), and every current `𝐉`, the averages of the
-pair of the old sequence of the data of the step at `(U, 𝐉)` agree with upstream's holomorphic
-averages on the cones of its layers (`PairConcrete.Data.AgreesWithHolomorphic`).  Every operator
-of that pair is then upstream's operator at the holomorphic pair (`PairConcrete.G1_withAverages`,
-…; `AgreesWithHolomorphic.blockOperator_torus`, `AgreesWithHolomorphic.H1_torus`).
+/-- **At a field with small plaquettes the averages of the pair of a step agree with upstream's on
+the cones** (Core, `def:unit-form`, `lem:average-domain`(i) with `prop:regular-averages`(ii) at
+every scale `j ≤ n`): for a sequence of domains with `2L ≤ RM`, a gauge field `U` of the torus whose
+plaquettes with corners in `Ω_i` are at most `α (a₀/a_i)²` for every `i ≤ n` (the plaquettes of
+`𝔘(α)`, `def:regular-fields`(i)), `0 ≤ α ≤ c₂` (`regAvgSmallConst`), and every current `𝐉`, the
+averages of the pair of the old sequence of the data of the step at `(U, 𝐉)` agree with upstream's
+holomorphic averages on the cones of its layers (`PairConcrete.Data.AgreesWithHolomorphic`).  Every
+operator of that pair is then upstream's operator at the holomorphic pair
+(`PairConcrete.G1_withAverages`, …; `AgreesWithHolomorphic.blockOperator_torus`,
+`AgreesWithHolomorphic.H1_torus`).
 
 The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`), whose domains lie
-in those of `D`; only the plaquettes of `𝔘(α)` are read
-(`HasSmallPlaquettes.of_restrict_mem_regularFields_univ`). -/
+in those of `D` and are empty beyond `n`. -/
+theorem stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) {α : ℝ} (hα : 0 ≤ α) (hc : α ≤ regAvgSmallConst G r S.L)
+    {U : GField G S.size} {n : ℕ} (hU : ∀ i ≤ n, D.HasSmallPlaquettes i U α) (hn : n + 1 ≤ S.k)
+    (J : Form1 N S.size) : (D.stepData r n hn U.toConfig J).pair.AgreesWithHolomorphic :=
+  D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
+    (D.truncate n).agreeOnLayerCones_pairData hr hRM hα hc fun i _ ↦ by
+      by_cases hi : i ≤ n
+      · exact (hU i hi).of_Ω_subset (truncate_Ω_subset n i)
+      · exact hasSmallPlaquettes_of_Ω_eq_empty (by simp [truncate_Ω, hi])
+
+/-- **At a field of `𝔘(α)` the averages of the pair of a step agree with upstream's on the cones**
+(Core, `def:unit-form`, `def:regular-fields`(i)): the case of
+`stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes` at a gauge field `U` of the torus in
+`𝔘(α)`, which has the plaquettes (`HasSmallPlaquettes.of_restrict_mem_regularFields_univ`). -/
 theorem stepData_pair_agreesWithHolomorphic_of_mem_regularFields (hr : G.IsLogRadius r)
     (hRM : 2 * S.L ≤ R * S.L ^ e) (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α)
     (hc : α ≤ regAvgSmallConst G r S.L) {U : GField G S.size}
     (hU : SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α) {n : ℕ}
     (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
     (D.stepData r n hn U.toConfig J).pair.AgreesWithHolomorphic :=
-  D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
-    (D.truncate n).agreeOnLayerCones_pairData hr hRM hα hc fun i hi ↦
-      (HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hα hU hi).of_Ω_subset
-        (truncate_Ω_subset n i)
+  D.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes hr hRM hα hc
+    (fun _ hi ↦ .of_restrict_mem_regularFields_univ hG hα hU (by omega)) hn J
 
 /-! ### The background of a step -/
 

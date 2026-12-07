@@ -275,6 +275,12 @@ info: 'CoreLean.Site.bondCastEquiv_trans' depends on axioms: [propext, Quot.soun
 #guard_msgs in
 #print axioms CoreLean.Site.bondCastEquiv_trans
 
+/--
+info: 'CoreLean.Form1.sum_cast_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.sum_cast_apply
+
 /-! ### `Lattice.ConfigCastSupport` -/
 
 /--
@@ -318,6 +324,12 @@ info: 'CoreLean.RelativeAverage.trans_cast' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.trans_cast
+
+/--
+info: 'CoreLean.Form1.cast_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Form1.cast_current
 
 /-! ### `Lattice.ConfigHol` -/
 

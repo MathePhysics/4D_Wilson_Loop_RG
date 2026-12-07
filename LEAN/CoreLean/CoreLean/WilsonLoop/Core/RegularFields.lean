@@ -770,6 +770,10 @@ theorem HasSmallPlaquettes.of_Ω_subset {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ
     D'.HasSmallPlaquettes n U α :=
   fun _ _ _ hx ↦ h.plaqDev_le (hx.trans hΩ)
 
+/-- The bound holds at every order whose domain `Ω_n` is empty. -/
+theorem hasSmallPlaquettes_of_Ω_eq_empty (h : D.Ω n = ∅) : D.HasSmallPlaquettes n U α :=
+  fun x _ _ hx ↦ by simpa [h] using hx (mem_plaqCorners_self x _ _)
+
 /-- For `α ≥ 0` the bound need only be asked of the positive plaquettes of `Ω_n`. -/
 theorem hasSmallPlaquettes_iff_forall_mem_plaquettesIn (hα : 0 ≤ α) :
     D.HasSmallPlaquettes n U α ↔

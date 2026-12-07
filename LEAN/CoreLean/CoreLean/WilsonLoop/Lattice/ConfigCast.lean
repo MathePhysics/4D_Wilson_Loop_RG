@@ -39,7 +39,8 @@ is the counterpart for gauge fields.
   equality of sizes.
 * `CoreLean.Form1.cast_apply_cast`, `CoreLean.Form1.cast_cast`, `CoreLean.Form1.cast_adF1`: the
   transport of `1`-forms at the transported site, its composition, and its commutation with the
-  conjugation by a gauge transformation.
+  conjugation by a gauge transformation; `CoreLean.Form1.sum_cast_apply`: sums over the bonds of
+  the values of a transported `1`-form.
 * `CoreLean.Config.cast_gauge`, `CoreLean.plaq_cast`, `CoreLean.actionTerm_cast`,
   `CoreLean.action_cast`: the transport commutes with the gauge transformations and preserves
   the plaquettes, the terms of the action and the action.
@@ -319,6 +320,14 @@ theorem cast_apply [NeZero n] (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Sit
 @[simp]
 theorem cast_apply_cast (h : n = n') (A : Form1 N n) (μ : Fin 4) (x : Site n) :
     Form1.cast h A μ (x.cast h) = A μ x := by
+  subst h
+  rfl
+
+/-- A sum over the bonds of a function of the values of a transported `1`-form is the sum over the
+bonds of the function of the values of the `1`-form. -/
+theorem sum_cast_apply [NeZero n] [NeZero n'] {M : Type*} [AddCommMonoid M] (h : n = n')
+    (A : Form1 N n) (f : Matrix (Fin N) (Fin N) ℂ → M) :
+    ∑ b : Fin 4 × Site n', f (Form1.cast h A b.1 b.2) = ∑ b : Fin 4 × Site n, f (A b.1 b.2) := by
   subst h
   rfl
 

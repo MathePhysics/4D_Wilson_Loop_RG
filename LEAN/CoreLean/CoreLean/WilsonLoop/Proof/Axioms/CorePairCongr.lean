@@ -435,6 +435,15 @@ info: 'CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn' dep
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn
 
+set_option linter.style.longLine false in
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_hasSmallPlaquettes
+
 /-! ### `Core.PairDirichletAverages` -/
 
 /--
