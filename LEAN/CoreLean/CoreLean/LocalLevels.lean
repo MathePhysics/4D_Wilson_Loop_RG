@@ -113,10 +113,8 @@ lemma Qlin_mem_at (hG : G.LieInput) {n : ℕ} [NeZero n] {V : Config N n} {h : �
   simp only [Qlin, ContinuousLinearMap.smul_apply]
   exact Submodule.smul_mem _ _ hd
 
-lemma nn_ge (h m k l : ℕ) (hl : l < k) : 4 * h + 2 ≤ nn h m k l := by
-  unfold nn
-  have : 2 * h + 1 ≤ (2 * h + 1) ^ (m + (k - l)) := Nat.le_self_pow (by omega) _
-  omega
+lemma nn_ge (h m k l : ℕ) (hl : l < k) : 4 * h + 2 ≤ nn h m k l :=
+  four_mul_add_two_le_nn h m k l hl
 
 variable (h m k : ℕ)
 

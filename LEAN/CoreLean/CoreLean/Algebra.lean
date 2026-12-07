@@ -216,6 +216,54 @@ theorem Ad_surj_lie {U : GLN} (hU : U ∈ G.carrier) {A : Mat} (hA : A ∈ G.lie
     ∃ B ∈ G.lie, Ad U B = A :=
   ⟨Ad U⁻¹ A, Ad_mem_lie (G.carrier.inv_mem hU) hA, by rw [← Ad_mul, mul_inv_cancel, Ad_one]⟩
 
+/-- `lem:norms`(iii): for `U ∈ G`, `Ad_U` maps `𝔤^c` into itself. -/
+theorem Ad_mem_lieC_of_mem {U : GLN} (hU : U ∈ G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
+    Ad U X ∈ G.lieC := by
+  obtain ⟨A, hA, B, hB, rfl⟩ := hX
+  exact ⟨Ad U A, Ad_mem_lie hU hA, Ad U B, Ad_mem_lie hU hB, by rw [Ad_add, Ad_smul]⟩
+
+/-! ### The stabiliser of `𝔤^c` -/
+
+variable (G) in
+/-- **The stabiliser of `𝔤^c` under the adjoint action**: the invertible matrices `U` with
+`Ad_U 𝔤^c = 𝔤^c`.  It generalises the parts of `lem:norms`(iii) on `𝔤^c`, whose proofs use only
+`Ad_U 𝔤^c = 𝔤^c`.  It contains `G` (`carrier_le_lieCStabilizer`) and `G^c`
+(`complexified_le_lieCStabilizer`), and `π` commutes with `Ad_U` for `U` in it
+(`proj_Ad_of_mem_lieCStabilizer`); the covariance statements of the operators which compress to
+`𝔤^c` hold for the gauge transformations with values in it. -/
+def lieCStabilizer : Subgroup GLN where
+  carrier := {U | ∀ X, Ad U X ∈ G.lieC ↔ X ∈ G.lieC}
+  mul_mem' {U V} hU hV X := by
+    simp only [Set.mem_ofPred_eq] at hU hV ⊢
+    rw [Ad_mul, hU, hV]
+  one_mem' X := by rw [Ad_one]
+  inv_mem' {U} hU X := by
+    simp only [Set.mem_ofPred_eq] at hU ⊢
+    rw [← hU, ← Ad_mul, mul_inv_cancel, Ad_one]
+
+theorem mem_lieCStabilizer {U : GLN} :
+    U ∈ G.lieCStabilizer ↔ ∀ X, Ad U X ∈ G.lieC ↔ X ∈ G.lieC :=
+  Iff.rfl
+
+/-- For `U` in the stabiliser of `𝔤^c`, `Ad_U` maps `𝔤^c` into itself. -/
+theorem Ad_mem_lieC_of_mem_lieCStabilizer {U : GLN} (hU : U ∈ G.lieCStabilizer) {X : Mat}
+    (hX : X ∈ G.lieC) : Ad U X ∈ G.lieC :=
+  (hU X).2 hX
+
+/-- A subgroup whose adjoint action maps `𝔤^c` into itself lies in the stabiliser of `𝔤^c`. -/
+theorem le_lieCStabilizer {H : Subgroup GLN} (hH : ∀ U ∈ H, ∀ X ∈ G.lieC, Ad U X ∈ G.lieC) :
+    H ≤ G.lieCStabilizer := fun U hU X ↦
+  ⟨fun hX ↦ by simpa only [← Ad_mul, inv_mul_cancel, Ad_one] using hH _ (H.inv_mem hU) _ hX,
+    hH U hU X⟩
+
+/-- `G` lies in the stabiliser of `𝔤^c`. -/
+theorem carrier_le_lieCStabilizer : G.carrier ≤ G.lieCStabilizer :=
+  le_lieCStabilizer fun _ hU _ ↦ Ad_mem_lieC_of_mem hU
+
+/-- `G^c` lies in the stabiliser of `𝔤^c`. -/
+theorem complexified_le_lieCStabilizer (hG : G.LieInput) : G.complexified ≤ G.lieCStabilizer :=
+  le_lieCStabilizer fun _ hU _ ↦ Ad_mem_lieC hG hU
+
 /-- `lem:norms`(iii): for `U ∈ G`, `Ad_U` preserves the Hilbert–Schmidt norm. -/
 theorem hs_Ad {U : GLN} (hU : U ∈ G.carrier) (X : Mat) : hs (Ad U X) = hs X :=
   hs_unitary_mul _ _ _ (G.unitary U hU) (G.unitary _ (G.carrier.inv_mem hU))
