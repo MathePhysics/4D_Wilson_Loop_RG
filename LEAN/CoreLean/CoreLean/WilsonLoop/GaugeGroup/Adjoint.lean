@@ -18,8 +18,13 @@ norm is at most `1`.  This is the bound `‖Ad_{u}⁻¹‖ ≤ 1` behind the inv
 
 ## Implementation notes
 
-`CoreLean.SupportCont.opNorm_Ad_unitary` states `‖Ad_W X‖ = ‖X‖` too, but its file imports the
-block partition and the Hessian bounds; the proof here needs only `CoreLean.OpNorm`.
+`norm_AdL_apply` is the form for the continuous linear map `AdL W` of upstream's
+`CoreLean.SupportCont.opNorm_Ad_unitary` (`‖Ad_W X‖ = ‖X‖`).  Both are one line from
+`CoreLean.opNorm_unitary_mul` (`OpNorm.lean`, from Mathlib's `CStarRing.norm_mem_unitary_mul` and
+`CStarRing.norm_mul_mem_unitary`).  Upstream's lemma is not used here because its file
+(`SupportContinuation.lean`) imports the block partition and the Hessian bounds, while this file
+needs only `CoreLean.OpNorm`; Mathlib has no lemma for the value of the inverse of a unit with a
+unitary value, hence `coe_inv_eq_star_of_mem_unitaryGroup`.
 -/
 
 noncomputable section
@@ -38,7 +43,8 @@ theorem coe_inv_eq_star_of_mem_unitaryGroup {W : (Matrix (Fin N) (Fin N) ℂ)ˣ}
     ((W⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) = star (W : Matrix _ _ ℂ) :=
   Units.inv_eq_of_mul_eq_one_right (mem_unitaryGroup_iff.1 hW)
 
-/-- `‖Ad_W X‖ = ‖X‖` for unitary `W` (`lem:norms`(ii)). -/
+/-- `‖Ad_W X‖ = ‖X‖` for unitary `W` (`lem:norms`(ii)); upstream's
+`CoreLean.SupportCont.opNorm_Ad_unitary` for `AdL`. -/
 theorem norm_AdL_apply {W : (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hW : (W : Matrix (Fin N) (Fin N) ℂ) ∈ unitaryGroup (Fin N) ℂ)
     (X : Matrix (Fin N) (Fin N) ℂ) : ‖AdL W X‖ = ‖X‖ := by

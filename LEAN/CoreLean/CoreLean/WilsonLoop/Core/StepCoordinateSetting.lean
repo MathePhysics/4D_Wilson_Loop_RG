@@ -213,8 +213,7 @@ theorem exists_isNearTrivialWith_stepData (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
       (U : GField G S.size) {α : ℝ}, 0 ≤ α → α ≤ β →
-      (∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω n →
-        (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) →
+      D.HasSmallPlaquettes n U α →
       ∀ (J : Form1 N S.size), ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
         ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (S.L * S.cellNum (n + 1))),
@@ -268,8 +267,7 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
   obtain ⟨β, hβ, hstep⟩ := exists_isNearTrivialWith_stepData (G := G) (N := N) hr L
   refine ⟨2 * β, by positivity, fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   exact hstep hS p.D (hset.two_mul_L_le hLMc) p.succ_le_k _ (mul_nonneg hB₃ hset.nonneg)
-    (by linarith) (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
-      p.n_le_k hx) _
+    (by linarith) (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱 p.n_le_k) _
 
 /-- **The background of a step is a real setting of the coordinates** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step; alternatively

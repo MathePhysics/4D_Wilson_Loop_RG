@@ -61,6 +61,12 @@ theorem cast_cast {n'' : ℕ} (h : n = n') (h' : n' = n'') (V : GField G n) :
   subst h h'
   rfl
 
+/-- The transport of the trivial gauge field is the trivial gauge field. -/
+@[simp]
+theorem cast_one (h : n = n') : (1 : GField G n).cast h = 1 := by
+  subst h
+  rfl
+
 /-- The value of a transported field at a site is the value of the field at the transported
 site. -/
 theorem cast_apply [NeZero n] (h : n = n') (V : GField G n) (μ : Fin 4) (x : Site n') :

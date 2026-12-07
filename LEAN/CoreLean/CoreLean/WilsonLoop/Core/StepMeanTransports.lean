@@ -101,8 +101,7 @@ theorem hasBlockMeanTransports_stepBackground_of_le
   obtain ⟨μ, hc⟩ := hys y hy
   exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.succ_le_k
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le h2)
-    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
-      p.n_le_k hx) hc).mono
+    (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱 p.n_le_k) hc).mono
     (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.succ_le_k) (Or.inl hz))
     le_rfl
 
@@ -141,9 +140,9 @@ the transports of the averages `M^j(U_{n+1})` which the operators `Q`, `Q^*`, `�
 
 The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`), whose
 domains lie in those of `D`; the background has the plaquettes of `𝔘(B_3 ε₁)`
-(`IsStepSetting.plaqDev_stepBackgroundField_le`), and the transports read by the operators of a
-pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The number is
-`α = meanTransportConst G r L`. -/
+(`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`), and the transports read by the
+operators of a pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The
+number is `α = meanTransportConst G r L`. -/
 theorem stepBackgroundData_pair_hasMeanTransports_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -159,8 +158,8 @@ theorem stepBackgroundData_pair_hasMeanTransports_of_le
   exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.HasMeanTransports) fun J ↦
     (p.D.truncate p.n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (by linarith)
-      (fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi
-        (hx.trans (truncate_Ω_subset p.n i))) J 1
+      (fun i hi ↦ (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱
+        hi).of_Ω_subset (truncate_Ω_subset p.n i)) J 1
 
 /-- **The transports read by the operators of the old sequence at the background of a step are
 means** (Core, `def:unit-form`: "a pair at which the operators `G_1` and `H_1` [...] of the old

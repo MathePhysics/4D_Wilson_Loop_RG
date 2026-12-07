@@ -201,7 +201,8 @@ variable [NeZero N]
 for which the averages and the transports below are defined", at the fields of the proof of
 `lem:axial-smallness`; `prop:regular-averages`(ii), `lem:average-domain`(i),
 `lem:block-holonomies`): a fine gauge field `V` whose plaquettes with corners in `Ω_i` are at most
-`a (a₀/a_i)²` for every `i ≤ k` (the plaquettes of `𝔘(a)`, `def:regular-fields`(i)), with
+`a (a₀/a_i)²` for every `i ≤ k` (the plaquettes of `𝔘(a)`, `def:regular-fields`(i),
+`DomainSeq.HasSmallPlaquettes`), with
 `0 ≤ a ≤ c₂` (`regAvgSmallConst`), has `DomainSeq.MeanChains`: along the chain of every fine site
 the averages and the mean transports are defined.
 
@@ -210,8 +211,7 @@ on which the plaquettes are at most `a (a₀/a_j)² = (a/L²) (a₀/a_{j-1})²`,
 of the averages `M^n(V)`, `n < j`, there are at most `2a/L²`. -/
 theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
     (hc : a ≤ regAvgSmallConst G r S.L)
-    (hV : ∀ i ≤ S.k, ∀ x ν σ, plaqCorners x ν σ ⊆ D.Ω i →
-      (plaqDev V (x, ν, σ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2) :
+    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a) :
     D.MeanChains hr V := by
   intro x
   obtain ⟨m, hm⟩ | h0 : (∃ m, D.toDomSeq.sc x = m + 1) ∨ D.toDomSeq.sc x = 0 := by
@@ -231,7 +231,7 @@ theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
       (plaqDev V (y, ν, σ) : ℝ) ≤
         a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing (D.toDomSeq.sc x - 1)) ^ 2 := by
     intro y ν σ hy
-    refine (hV _ hj y ν σ hy).trans_eq ?_
+    refine ((hV _ hj).plaqDev_le hy).trans_eq ?_
     rw [hm, Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul m, div_mul_eq_mul_div,
       mul_comm, mul_div_assoc, mul_div_cancel_right₀ _ hL0.ne', mul_comm]
   refine MeanChainsAt.of_mem_fineAvgDomainOn
@@ -254,8 +254,7 @@ every `i ≤ k`, with `0 ≤ a ≤ c₂`, satisfies upstream's axial equations
 theorem axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le [NeZero R] {hG : G.LieInput}
     {V : GField G S.size} (hax : D.IsAxialGauge (TransportRule.mean S hr hG) hr V) {a : ℝ}
     (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
-    (hV : ∀ i ≤ S.k, ∀ x ν σ, plaqCorners x ν σ ⊆ D.Ω i →
-      (plaqDev V (x, ν, σ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2)
+    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a)
     (p : SequenceIndex.BPt D.toSeqDom) :
     RetainedGaugedBound.AxialOnBlock D.toSeqDom p (V.toConfig.cast D.size_eq_N0) :=
   axialOnBlock_of_isAxialGauge_mean_of_meanChains hax (meanChains_of_plaqDev_le ha hc hV) p

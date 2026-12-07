@@ -52,7 +52,8 @@ constraint set is nonempty and lies in the domain on which the averages are cont
 * `CoreLean.WilsonLoop.dataPlaqField`, `CoreLean.WilsonLoop.IsRegularData`: the data with the
   averages on the outer bonds of the plaquettes, and regular data on `W` (`def:regular-data`);
   `dataPlaqField` is `V_j` on the bonds with an end in `Ω_j` (`dataPlaqField_apply_of_mem`) and
-  the average `M(V_{j-1})` on the others (`dataPlaqField_succ_apply_of_not_mem`).
+  the average `M(V_{j-1})` on the others (`dataPlaqField_succ_apply_of_not_mem`); the trivial
+  data are regular with the constant `0` (`isRegularData_one`).
 * `CoreLean.WilsonLoop.fieldsWithData`: `𝔙_W(V)`.
 * `CoreLean.WilsonLoop.constraintSet`: `𝔘_W(α) ∩ 𝔙_W(V)`.
 * `CoreLean.WilsonLoop.IsMinimal`: `def:minimal`(ii) on `W`.
@@ -172,6 +173,21 @@ theorem IsRegularData.nonneg {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {V 
     {ε₁ : ℝ} (h : IsRegularData hr D Finset.univ V ε₁) : 0 ≤ ε₁ :=
   let ⟨j, hj, p, hp⟩ := D.exists_mem_layerPlaquettes
   (plaqDev (dataPlaqField hr D V j hj) p).2.trans (h j hj p hp (Finset.subset_univ _))
+
+/-- **The data of the plaquettes of the trivial data are trivial**: `V_j = 1` on the bonds with
+an end in `Ω_j`, and `M(1) = 1` on the others (`blockAverage_one`). -/
+@[simp]
+theorem dataPlaqField_one (j : ℕ) (hj : j ≤ S.k) : dataPlaqField hr D (1 : Data G S) j hj = 1 := by
+  cases j with
+  | zero => rfl
+  | succ j =>
+    funext μ y
+    simp only [dataPlaqField, Pi.one_apply, GField.cast_one, blockAverage_one, ite_self]
+
+/-- **The trivial data are regular with the constant `0`** (Core, `def:regular-data`), on every
+set `W` and for every sequence of domains: their plaquettes are `1`. -/
+theorem isRegularData_one : IsRegularData hr D W (1 : Data G S) 0 := fun j hj p _ _ ↦ by
+  rw [dataPlaqField_one, plaqDev_one, NNReal.coe_zero]
 
 /-- On a bond with an end in `Ω_j`, our data on the plaquettes of `Γ_j` is the datum `V_j`. -/
 theorem dataPlaqField_apply_of_mem (V : Data G S) {j : ℕ} (hj : j ≤ S.k)

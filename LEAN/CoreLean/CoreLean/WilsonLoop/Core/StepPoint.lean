@@ -40,8 +40,11 @@ filters on the points of a step of the steps with small data.
   lies in `𝔘(max(B_3, 0) ε₁)` for all numbers `a^v_0, a^v_1, B_3`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`: the background
   is in the axial gauge of its transport rule (`def:axial-gauge`).
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
-  the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²` (`thm:minimiser`(i)).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField`: the
+  plaquettes of the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
+  (`thm:minimiser`(i)).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg`: `ε₁ ≥ 0`, from the regularity of the
+  data (`IsRegularData.nonneg`).
 * `CoreLean.WilsonLoop.StepPoint.hasBasis_smallSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_smallRegularSteps`,
   `CoreLean.WilsonLoop.StepPoint.hasBasis_blockSmallSteps`: the bases of the three filters.
@@ -114,8 +117,6 @@ structure IsStepSetting : Prop where
   Ω_eq_empty : D.Ω (n + 2) = ∅
   /-- The minimal orbit of the torus of `thm:minimiser`, with the numbers `a^v_0, a^v_1, B_3`. -/
   minimalOrbit : MinimalOrbit hr D univ hG a₀v a₁v B₃
-  /-- The constant of the regularity of the data is nonnegative. -/
-  nonneg : 0 ≤ ε₁
   /-- `4 B_3 ε₁ ≤ a^v_1` (`def:step-setting`(iii)). -/
   four_mul_le : 4 * B₃ * ε₁ ≤ a₁v
   /-- The data are regular on the torus with the constant `ε₁` (`def:regular-data`,
@@ -123,6 +124,12 @@ structure IsStepSetting : Prop where
   isRegularData : IsRegularData hr D univ V ε₁
 
 variable {hr D hG a₀v a₁v B₃ Mc n V ε₁}
+
+omit [NeZero N] in
+/-- In the setting of a step the constant `ε₁` of the regularity of the data is nonnegative
+(`IsRegularData.nonneg`). -/
+theorem IsStepSetting.nonneg (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) : 0 ≤ ε₁ :=
+  hset.isRegularData.nonneg
 
 omit [NeZero N] in
 /-- The setting of a step for a bound `M_c` is one for every smaller bound `M_c' ≤ M_c`. -/
@@ -217,19 +224,15 @@ theorem IsStepSetting.isAxialGauge_stepBackgroundField
 /-- **The plaquettes of the background of a step** (Core, `thm:minimiser`(i):
 `U_{n+1} ∈ 𝔘(B_3 ε₁)`, with `def:regular-fields`(i)): for a connected `G`, in the setting of a step
 with `L ≤ M_c`, `0 ≤ B_3` and `ε₁ ≤ a^v_1`, for every transport rule, the plaquettes of the
-background `U_{n+1}` with corners in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²`
+background `U_{n+1}` with corners in `Ω_i`, `i ≤ k`, are at most `B_3 ε₁ (a₀/a_i)²`
 (`IsStepSetting.mem_regularFields_stepBackgroundField`). -/
-theorem IsStepSetting.plaqDev_stepBackgroundField_le
+theorem IsStepSetting.hasSmallPlaquettes_stepBackgroundField
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
-    (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {i : ℕ} (hi : i ≤ S.k) {x : Site S.size}
-    {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ D.Ω i) :
-    (plaqDev (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) (x, ν, ρ) : ℝ) ≤
-      B₃ * ε₁ * (S.spacing 0 / S.spacing i) ^ 2 := by
-  have hU := hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ 𝔱
-  rw [stepBackgroundField, SupportField.restrict_extend] at hU
-  exact plaqDev_extend_le_of_mem_regularFields S D hG (mul_nonneg hB₃ hset.nonneg) hU
-    V.background hi (Finset.subset_inter (Finset.subset_univ _) hx)
+    (hε₁ : ε₁ ≤ a₁v) (𝔱 : TransportRule G S) {i : ℕ} (hi : i ≤ S.k) :
+    D.HasSmallPlaquettes i (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) (B₃ * ε₁) :=
+  .of_restrict_mem_regularFields_univ hG (mul_nonneg hB₃ hset.nonneg)
+    (hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ 𝔱) hi
 
 end DomainSeq
 

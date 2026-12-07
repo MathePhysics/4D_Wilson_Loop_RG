@@ -87,6 +87,30 @@ info: 'CoreLean.GaugeGroup.beta_logU_mem_lie' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.beta_logU_mem_lie
 
+/--
+info: 'CoreLean.Average.avg_of_forall_loop_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.avg_of_forall_loop_eq_one
+
+/--
+info: 'CoreLean.Config.blockAverage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Config.blockAverage_one
+
+/--
+info: 'CoreLean.WilsonLoop.blockAverage_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.blockAverage_one
+
+/--
+info: 'CoreLean.Average.logU_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.logU_one
+
 /-! ### `Proof.CentreSymmetry` -/
 
 /--
@@ -633,6 +657,12 @@ info: 'CoreLean.WilsonLoop.toMeasure_plaquetteExpansion' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.toMeasure_plaquetteExpansion
+
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_one
 
 /-! ### `Proof.ProductMeasure` -/
 

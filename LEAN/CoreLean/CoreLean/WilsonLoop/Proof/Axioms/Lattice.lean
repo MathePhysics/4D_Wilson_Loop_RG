@@ -455,6 +455,12 @@ info: 'CoreLean.Config.val_eq_of_forall_pos' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.Config.val_eq_of_forall_pos
 
+/--
+info: 'CoreLean.WilsonLoop.GField.toConfig_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.toConfig_one
+
 /-! ### `Lattice.GFieldCast` -/
 
 /--
@@ -462,6 +468,12 @@ info: 'CoreLean.WilsonLoop.GField.toConfig_cast' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.toConfig_cast
+
+/--
+info: 'CoreLean.WilsonLoop.GField.cast_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.GField.cast_one
 
 /-! ### `Lattice.GFieldConfig` -/
 

@@ -194,6 +194,13 @@ omit [NeZero n] in
 theorem coe_plaqDev (V : GField G n) (p : Site n × Fin 4 × Fin 4) :
     (plaqDev V p : ℝ) = hs (((plaq V.toConfig p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) := rfl
 
+omit [NeZero n] in
+/-- The plaquettes of the trivial gauge field are `1`: `|1(∂p) - 1| = 0`. -/
+@[simp]
+theorem plaqDev_one (p : Site n × Fin 4 × Fin 4) : plaqDev (1 : GField G n) p = 0 := by
+  ext
+  simp [coe_plaqDev, plaq, RegularAverages.hs_zero']
+
 /-- `|V(∂p_{νμ}(x)) - 1| = |V(∂p_{μν}(x)) - 1|`: the plaquette of the opposite orientation is the
 inverse, and the plaquettes of a gauge field are unitary. -/
 theorem plaqDev_swap (V : GField G n) (x : Site n) (μ ν : Fin 4) :

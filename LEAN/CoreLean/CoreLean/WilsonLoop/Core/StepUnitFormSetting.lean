@@ -93,7 +93,7 @@ the scale `n + 1`): for a connected `G`, in the setting of a step with `L ≤ M_
 `W ⊆ Ω_n` of cells of `T^{(n+1)}`, the sets `centresIn W l` form a cone of agreement up to `n + 1`
 of the iterated averages of the background `U_{n+1}` with the logarithm on the ball (the Core's
 `M`) and of upstream's holomorphic iterated averages.  The plaquettes of the background on `Ω_n`
-are at most `B_3 ε₁ (a₀/a_n)²` (`IsStepSetting.plaqDev_stepBackgroundField_le`). -/
+are at most `B_3 ε₁ (a₀/a_n)²` (`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`). -/
 theorem IsStepSetting.agreeCone_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
@@ -105,8 +105,8 @@ theorem IsStepSetting.agreeCone_stepBackground
       (S.centresIn W) := by
   have H := S.agreeCone_centresIn_of_plaqDev_le hr hn hW (mul_nonneg hB₃ hset.nonneg) hc
     fun x ν ρ hx ↦ by
-      simpa using hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 (i := n) (by omega)
-        (hx.trans hWΩ)
+      simpa using (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ 𝔱
+        (i := n) (by omega)).plaqDev_le (hx.trans hWΩ)
   rwa [GField.toConfig_cast] at H
 
 /-- **The two averages `V^{(n)}` of the background agree on the blocks `B¹(c)`, `c ∈ 𝖼(𝒪)`**

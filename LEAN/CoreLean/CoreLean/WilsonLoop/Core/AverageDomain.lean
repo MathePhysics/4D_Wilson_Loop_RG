@@ -20,8 +20,9 @@ moves across such plaquettes.  It is stated once, for the loops of a bond in a s
 
 It then reduces the membership of a field in the domain `fineAvgDomainOn W j` of the averages read
 on a union `W` of cells of `T^{(j)}` to bounds on the plaquettes of the averages of the orders
-`i < j` (`mem_fineAvgDomainOn_of_plaqDev_le`), and bounds the plaquettes of a regular field on
-`W ∩ Ω_j` (`plaqDev_extend_le_of_mem_regularFields`).  These are the two ingredients of the
+`i < j` (`mem_fineAvgDomainOn_of_plaqDev_le`); the plaquettes of a regular field on `W ∩ Ω_j`
+are bounded in `Core/RegularFields.lean` (`plaqDev_extend_le_of_mem_regularFields`).  These are
+the two ingredients of the
 hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isMinimal`, which is proved, with
 constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 
@@ -52,8 +53,6 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 * `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le`: if `W` is a union of cells of
   `T^{(j)}` and, for every `i < j`, the plaquettes of `M^i(U)` with corners (as centres) in `W`
   are at most `α_i` with `√N · 4L² α_i ≤ r_G`, then `U ∈ fineAvgDomainOn W j`.
-* `CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields`: the plaquettes of a field of
-  `𝔘_W(α)` with corners in `W ∩ Ω_j` are at most `α (a₀/a_j)²` (`def:regular-fields`(i)).
 -/
 
 open Matrix
@@ -334,31 +333,6 @@ theorem mem_fineAvgDomainOn_of_plaqDev_le {W : Finset (Site S.size)} {j : ℕ} (
     V ∈ fineAvgDomainOn S hr W j hj :=
   fun i hi μ y hy hy' ↦ S.avgLoopsAt_of_plaqDev_le hj hW (by omega) (hα i hi) (hsmall i hi) μ y
     hy hy' (hP i hi)
-
-omit [CompactSpace G.carrier] in
-/-- **The plaquettes of a regular field on `Ω_j`** (`def:regular-fields`(i)): the plaquettes
-of a field of `𝔘_W(α)`, `α ≥ 0`, with corners in `W ∩ Ω_j`, of either orientation and for any
-background, are at most `α (a₀/a_j)²`. -/
-theorem plaqDev_extend_le_of_mem_regularFields {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) {W : Finset (Site S.size)} (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α)
-    {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size) {j : ℕ}
-    (hj : j ≤ S.k) {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ W ∩ D.Ω j) :
-    (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
-  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_) hx
-  rw [SupportField.plaqDev_extend_congr B 1 U (plaquettesIn_mono Finset.inter_subset_left hp)]
-  exact hU.1 j hj p hp
-
-omit [CompactSpace G.carrier] in
-/-- **The plaquettes of a field of the torus in `𝔘(α)` on `Ω_j`** (`def:regular-fields`(i), the
-support `W = 𝕋`): the plaquettes of a gauge field `U` of the torus whose restriction lies in
-`𝔘(α)`, `α ≥ 0`, with corners in `Ω_j`, are at most `α (a₀/a_j)²`. -/
-theorem plaqDev_le_of_restrict_mem_regularFields_univ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α) {U : GField G S.size}
-    (hU : SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α) {j : ℕ}
-    (hj : j ≤ S.k) {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ D.Ω j) :
-    (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
-  simpa only [SupportField.extend_restrict] using plaqDev_extend_le_of_mem_regularFields S D hG hα
-    hU U hj (Finset.subset_inter (Finset.subset_univ _) hx)
 
 /-- The centre of a point of `T^{(0)}` is the point. -/
 theorem Scales.centre_cells_zero (z : Site (S.cellNum 0)) :

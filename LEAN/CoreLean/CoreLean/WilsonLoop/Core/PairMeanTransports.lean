@@ -300,8 +300,7 @@ cells of `T^{(j)}` inside `Ω_{j-1}` (`DomainSeq.bondCells_subset_Ω_pred`); the
 of `Γ_j` lies in `Ω_j`, a union of cells of `T^{(j)}` (`DomainSeq.isUnion_cells`). -/
 theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
     {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a) (hα : 2 * a ≤ meanTransportConst G r S.L)
-    (hV : ∀ i ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω i →
-      (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2)
+    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a)
     (J : Form1 N (SequenceAverages.N0 D.toSeqDom)) (aa : ℝ) :
     (pairData D.toSeqDom r (V.toConfig.cast D.size_eq_N0) J aa).HasMeanTransports := by
   have hU : V.toConfig.cast D.size_eq_N0 = (V.cast S.size_eq_nn).toConfig :=
@@ -312,7 +311,7 @@ theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     have hcrd : crd D.toSeqDom c.1.1 c.1.2.1 = (D.lbondSite c).cast (Scales.cellNum_eq_nn hj) :=
       (Site.cast_cast_symm _ _).symm
     have h := S.meanTransportsConeBond_of_plaqDev_le hr hj (S.isUnion_bondCells hj _) ha hα
-      (fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)))
+      (fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)))
       c.1.2.2 ((Scales.cast_mem_centresIn_iff hj).2 (S.centre_mem_bondCells_left hj _))
       (by
         rw [← Site.cast_add_unit, Scales.cast_mem_centresIn_iff hj]
@@ -321,7 +320,7 @@ theorem hasMeanTransports_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     exact h
   · have hj : y.1.1 ≤ S.k := y.2.1
     have h := S.meanTransportsConeSite_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hα
-      (fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.Ω_anti (by omega))))
+      (fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le (hx.trans (D.Ω_anti (by omega))))
       ((Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1)
     rw [← D.crd_eq_cast_bptSite, ← hU] at h
     exact h

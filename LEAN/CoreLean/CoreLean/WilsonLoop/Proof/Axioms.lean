@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMeanTransport
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDerived
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
+import CoreLean.WilsonLoop.Proof.Axioms.CoreRegularFields
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
 import CoreLean.WilsonLoop.Proof.Axioms.CoreClasses
 import CoreLean.WilsonLoop.Proof.Axioms.CoreLabels

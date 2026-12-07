@@ -2,7 +2,6 @@ import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.Minimiser
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.StepPoint
-import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # Steps exist — the filters of the steps with small data are nontrivial
@@ -21,8 +20,6 @@ rule in the setting of `def:step-setting` with small data.  The witness is the t
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_one`: the trivial data are regular with the
-  constant `0` on the torus sequence.
 * `CoreLean.WilsonLoop.StepPoint.exists_isStepSetting`: for every rule `𝔱`, every `M_c` and
   `α > 0` there is a point of a step with the rule `𝔱` in the setting of a step for `M_c` with
   `1 ≤ B₃`, `2 B₃ a^v_1 ≤ α` and `ε₁ = 0`.
@@ -53,37 +50,6 @@ namespace CoreLean
 variable {N : ℕ}
 
 namespace WilsonLoop
-
-namespace DomainSeq
-
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
-  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-
-/-- **The trivial data are regular on the torus sequence** (Core, `def:regular-data`): on the
-torus sequence `𝕋 = Ω_1 = ⋯ = Ω_p` (`DomainSeq.torus`) the data `V_j = 1` are regular on every
-set `W` with the constant `0`.  On the layers up to the order `p` the data of the plaquettes are
-the data themselves, whose plaquettes are trivial; beyond `p` there are no layer plaquettes. -/
-theorem isRegularData_torus_one (p : ℕ) (hp : p ≤ S.k) (W : Finset (Site S.size)) :
-    IsRegularData hr (torus S e he R p hp) W (1 : Data G S) 0 := by
-  intro j hj q hq _
-  have hjp : j ≤ p := by
-    by_contra h
-    obtain ⟨x, -, hx⟩ := ((mem_layerPlaquettes _).1 hq).2.1
-    rw [torus_Ω_of_lt (Nat.lt_of_not_ge h)] at hx
-    exact absurd hx (notMem_empty x)
-  have h1 : dataPlaqField hr (torus S e he R p hp) (1 : Data G S) j hj = 1 := by
-    cases j with
-    | zero => rfl
-    | succ j =>
-      funext μ y
-      exact dataPlaqField_apply_of_mem hr _ (1 : Data G S) hj (b := (μ, y))
-        (Or.inl (by rw [torus_Ω_of_le hjp]; exact mem_univ _))
-  have h1' : GField.toConfig (1 : GField G (S.cellNum j)) = 1 := by
-    funext μ y
-    simp [GField.toConfig]
-  rw [h1, coe_plaqDev, h1', plaq_one, Units.val_one, sub_self, SupportCont.hs_zero]
-
-end DomainSeq
 
 namespace StepPoint
 
@@ -135,9 +101,8 @@ theorem exists_isStepSetting (hconn : IsConnected (G.carrier : Set (Matrix (Fin 
         (Nat.pow_le_pow_right hL0 (Nat.le_add_left _ _))
       Ω_eq_empty := DomainSeq.torus_Ω_of_lt (hp := le_rfl) (by norm_num)
       minimalOrbit := hmo.mono (min_le_left _ _) le_rfl
-      nonneg := le_rfl
       four_mul_le := by simpa [p] using ha₁.le
-      isRegularData := DomainSeq.isRegularData_torus_one hr 1 le_rfl _ }
+      isRegularData := isRegularData_one hr _ _ }
   refine ⟨p, rfl, rfl, hset, K.one_le_B₃, ?_, rfl⟩
   have h := min_le_right K.a₁v (α / (2 * K.B₃))
   rw [le_div_iff₀ (by positivity)] at h

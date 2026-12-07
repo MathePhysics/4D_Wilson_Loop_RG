@@ -88,6 +88,10 @@ theorem ext {V W : GField G n} (h : ∀ μ x, V μ x = W μ x) : V = W :=
 theorem toConfig_apply (V : GField G n) (μ : Fin 4) (x : Site n) :
     V.toConfig μ x = (V μ x : GLN) := rfl
 
+/-- The configuration of the trivial gauge field is the trivial configuration. -/
+@[simp]
+theorem toConfig_one : (1 : GField G n).toConfig = 1 := rfl
+
 /-- `GField.toConfig` is injective: a gauge field is determined by its configuration. -/
 theorem toConfig_injective : Function.Injective (toConfig : GField G n → Config N n) :=
   fun _ _ h ↦ ext fun μ x ↦ Subtype.ext (congrFun (congrFun h μ) x)

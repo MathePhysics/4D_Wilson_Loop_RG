@@ -451,6 +451,18 @@ info: 'CoreLean.WilsonLoop.IsRegularData.nonneg' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsRegularData.nonneg
 
+/--
+info: 'CoreLean.WilsonLoop.dataPlaqField_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.dataPlaqField_one
+
+/--
+info: 'CoreLean.WilsonLoop.isRegularData_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.isRegularData_one
+
 /-! ### `Core.VariationalCovariance` -/
 
 /--

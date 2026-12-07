@@ -121,14 +121,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le' depends on axio
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.two_mul_L_le
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le
-
-/--
 info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -240,13 +232,21 @@ info: 'CoreLean.WilsonLoop.StepPoint.backgroundData_eq' depends on axioms: [prop
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StepPoint.backgroundData_eq
 
-/-! ### `Core.StepPointNeBot` -/
-
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_one
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.nonneg
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField
+
+/-! ### `Core.StepPointNeBot` -/
 
 /--
 info: 'CoreLean.WilsonLoop.StepPoint.exists_isStepSetting' depends on axioms: [propext, Classical.choice, Quot.sound]

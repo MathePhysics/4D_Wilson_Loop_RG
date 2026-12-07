@@ -153,8 +153,7 @@ cells of `T^{(j)}` inside `Ω_{j-1}` (`DomainSeq.bondCells_subset_Ω_pred`); the
 of `Γ_j` lies in `Ω_j`, a union of cells of `T^{(j)}` (`DomainSeq.isUnion_cells`). -/
 theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R * S.L ^ e)
     {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a) (hc : a ≤ regAvgSmallConst G r S.L)
-    (hV : ∀ i ≤ S.k, ∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω i →
-      (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2) :
+    (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a) :
     AgreeOnLayerCones D.toSeqDom (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) (V.toConfig.cast D.size_eq_N0) := by
   have hU : V.toConfig.cast D.size_eq_N0 = (V.cast S.size_eq_nn).toConfig :=
@@ -166,7 +165,8 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     have hcrd : crd D.toSeqDom c.1.1 c.1.2.1 = (D.lbondSite c).cast (Scales.cellNum_eq_nn hj) :=
       (Site.cast_cast_symm _ _).symm
     refine ⟨_, S.agreeCone_centresIn_of_plaqDev_le hr hj (S.isUnion_bondCells hj _) ha hc
-      fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)), ?_⟩
+      fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le
+        (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)), ?_⟩
     have hmem := (Scales.cast_mem_bondsIn_centresIn_iff
       (W := S.bondCells hj (c.1.2.2, D.lbondSite c)) hj (κ := c.1.2.2) (y := D.lbondSite c)).2
       ⟨S.centre_mem_bondCells_left hj (c.1.2.2, D.lbondSite c),
@@ -175,7 +175,7 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     exact hmem
   · have hj : y.1.1 ≤ S.k := y.2.1
     refine ⟨_, S.agreeCone_centresIn_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hc
-      fun x ν ρ hx ↦ hV _ (by omega) x ν ρ (hx.trans (D.Ω_anti (by omega))), ?_⟩
+      fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le (hx.trans (D.Ω_anti (by omega))), ?_⟩
     rw [D.crd_eq_cast_bptSite]
     exact (Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1
 
@@ -192,8 +192,9 @@ upstream's holomorphic averages on the cones of the layers
 operator at the holomorphic pair (`PairConcrete.G1_withAverages`, …).
 
 The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`); the background
-has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.plaqDev_stepBackgroundField_le`).  The number is
-`α = meanTransportConst G r L`, that of `stepBackgroundData_pair_hasMeanTransports_of_le`. -/
+has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`).  The
+number is `α = meanTransportConst G r L`, that of
+`stepBackgroundData_pair_hasMeanTransports_of_le`. -/
 theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -209,8 +210,8 @@ theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
   exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
     (p.D.truncate p.n).agreeOnLayerCones_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
-      fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi
-        (hx.trans (truncate_Ω_subset p.n i))
+      fun i hi ↦ (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱
+        hi).of_Ω_subset (truncate_Ω_subset p.n i)
 
 /-- **The Core's averages agree with upstream's on the cones of the old sequence at the
 background of a step** (Core, `def:unit-form`, `lem:average-domain`(i) with

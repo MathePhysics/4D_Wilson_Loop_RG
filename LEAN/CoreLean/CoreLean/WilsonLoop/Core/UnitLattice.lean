@@ -105,8 +105,7 @@ theorem exists_isRealUnitAverage_stepData (hr : G.IsLogRadius r) (hG : G.LieInpu
     ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
       (U : GField G S.size) {α : ℝ}, 0 ≤ α → α ≤ β →
-      (∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω n →
-        (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) →
+      D.HasSmallPlaquettes n U α →
       ∀ J : Form1 N S.size, IsRealUnitAverage G r S.L (D.stepData r n hn U.toConfig J).config
         (D.stepCoordinateSets n hn).coarse := by
   obtain ⟨β, hβ, h⟩ := exists_isNearTrivialWith_stepData (G := G) (N := N) hr L
@@ -209,7 +208,7 @@ theorem unitLattice_positivity
   -- the average `V^{(n)}` is real and invertible on `𝖼(𝒪)`
   have hV := hreal hS p.D (hset.two_mul_L_le hLMc') p.succ_le_k
     (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) hα₀ hαβ
-    (fun x ν ρ hx ↦ plaqDev_le_of_restrict_mem_regularFields_univ p.S p.D hG hα₀ hU p.n_le_k hx)
+    (.of_restrict_mem_regularFields_univ hG hα₀ hU p.n_le_k)
     (current (p.S.spacing 0 : ℂ) hG
       (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V).toConfig)
   -- the kernel form at the background, and its conclusion at `C B̃`

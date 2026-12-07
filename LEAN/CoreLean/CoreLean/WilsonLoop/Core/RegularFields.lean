@@ -63,6 +63,8 @@ transformations.
   set `T ⊆ W`.
 * `CoreLean.WilsonLoop.regularFields D W hG α`: the set `𝔘_W(α)` of `def:support`(i) for the
   sequence of domains `D`.
+* `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes D n U α`: the plaquette bound of `𝔘(α)` at
+  the order `n`, `|U(∂p) - 1| ≤ α (a₀/a_n)²` for the plaquettes of `Ω_n`.
 
 ## Main results
 
@@ -79,6 +81,11 @@ transformations.
   `A_W` and the plaquette suprema are gauge invariant (`lem:action`(ii)).
 * `CoreLean.WilsonLoop.gauge_mem_regularFields`: `𝔘_W(α)` is invariant under the gauge
   transformations, for a closed connected group (the remark after `def:regular-fields`).
+* `CoreLean.WilsonLoop.plaqDev_extend_le_of_mem_regularFields`: the plaquettes of a field of
+  `𝔘_W(α)` with corners in `W ∩ Ω_j` are at most `α (a₀/a_j)²`, of either orientation;
+  `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_mem_regularFields`,
+  `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.of_restrict_mem_regularFields_univ`: hence
+  the plaquette bound of `𝔘(α)` at the orders `n ≤ k` with `Ω_n ⊆ W`.
 -/
 
 open Finset
@@ -711,6 +718,88 @@ theorem gauge_mem_regularFields [NeZero N] (hGc : IsClosed G.mats)
     exact h2 j hj b hb hbj
 
 end Regular
+
+/-! ### The plaquette bound of `𝔘(α)` at one order -/
+
+section SmallPlaquettes
+
+variable {G : GaugeGroup N} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+
+/-- **The plaquettes of a regular field on `W ∩ Ω_j`** (`def:regular-fields`(i)): the plaquettes
+of a field of `𝔘_W(α)`, `α ≥ 0`, with corners in `W ∩ Ω_j`, of either orientation and for any
+background, are at most `α (a₀/a_j)²`. -/
+theorem plaqDev_extend_le_of_mem_regularFields (D : DomainSeq S e he R)
+    {W : Finset (Site S.size)} (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α) {U : SupportField G W}
+    (hU : U ∈ regularFields D W hG α) (B : GField G S.size) {j : ℕ} (hj : j ≤ S.k)
+    {x : Site S.size} {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ W ∩ D.Ω j) :
+    (plaqDev (U.extend B) (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing j) ^ 2 := by
+  refine plaqDev_le_of_forall_mem_plaquettesIn (by positivity) (fun p hp ↦ ?_) hx
+  rw [SupportField.plaqDev_extend_congr B 1 U (plaquettesIn_mono inter_subset_left hp)]
+  exact hU.1 j hj p hp
+
+namespace DomainSeq
+
+/-- **The plaquette bound of `𝔘(α)` at the order `n`** (Core, `def:regular-fields`(i),
+`eq:plaquette-regular`, the plaquettes of `Ω_n`): the plaquettes of the gauge field `U` of the
+torus with corners in `Ω_n`, of either orientation, satisfy `|U(∂p) - 1| ≤ α (a₀/a_n)²`.
+
+A field of the torus whose restriction lies in `𝔘(α)` has this bound at every order `n ≤ k`
+(`HasSmallPlaquettes.of_restrict_mem_regularFields_univ`); the statements about a step ask it of
+the field at the order `n` of the step.  It is upstream's `PlaqBoundHS` on `Ω_n`
+(`DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS`, `Core/SupportedConfigBridge.lean`). -/
+def HasSmallPlaquettes (D : DomainSeq S e he R) (n : ℕ) (U : GField G S.size) (α : ℝ) : Prop :=
+  ∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω n →
+    (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2
+
+variable {D : DomainSeq S e he R} {n : ℕ} {U : GField G S.size} {α β : ℝ}
+
+/-- The bound on one plaquette with corners in `Ω_n`. -/
+theorem HasSmallPlaquettes.plaqDev_le (h : D.HasSmallPlaquettes n U α) {x : Site S.size}
+    {ν ρ : Fin 4} (hx : plaqCorners x ν ρ ⊆ D.Ω n) :
+    (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 :=
+  h x ν ρ hx
+
+/-- The bound is monotone in `α`. -/
+theorem HasSmallPlaquettes.mono (h : D.HasSmallPlaquettes n U α) (hαβ : α ≤ β) :
+    D.HasSmallPlaquettes n U β :=
+  fun x ν ρ hx ↦ (h.plaqDev_le hx).trans (by gcongr)
+
+/-- The bound passes to a sequence of domains (of the same scales) with a smaller `Ω_n`. -/
+theorem HasSmallPlaquettes.of_Ω_subset {e' : ℕ} {he' : e' ≤ S.mT} {R' : ℕ}
+    {D' : DomainSeq S e' he' R'} (h : D.HasSmallPlaquettes n U α) (hΩ : D'.Ω n ⊆ D.Ω n) :
+    D'.HasSmallPlaquettes n U α :=
+  fun _ _ _ hx ↦ h.plaqDev_le (hx.trans hΩ)
+
+/-- For `α ≥ 0` the bound need only be asked of the positive plaquettes of `Ω_n`. -/
+theorem hasSmallPlaquettes_iff_forall_mem_plaquettesIn (hα : 0 ≤ α) :
+    D.HasSmallPlaquettes n U α ↔
+      ∀ p ∈ plaquettesIn (D.Ω n), (plaqDev U p : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2 :=
+  ⟨fun h p hp ↦ h.plaqDev_le (mem_plaquettesIn.1 hp).2,
+    fun h _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn (by positivity) h hx⟩
+
+/-- The trivial field has the bound, for every `α ≥ 0`. -/
+theorem hasSmallPlaquettes_one (hα : 0 ≤ α) : D.HasSmallPlaquettes n (1 : GField G S.size) α :=
+  fun _ _ _ _ ↦ by rw [plaqDev_one, NNReal.coe_zero]; positivity
+
+/-- **A field of `𝔘_W(α)` has the bound of `𝔘(α)` at every order `n ≤ k` with `Ω_n ⊆ W`**, for
+any background (`def:regular-fields`(i), `def:support`(i)). -/
+theorem HasSmallPlaquettes.of_mem_regularFields {W : Finset (Site S.size)} (hG : G.LieInput)
+    (hα : 0 ≤ α) {U : SupportField G W} (hU : U ∈ regularFields D W hG α) (B : GField G S.size)
+    (hn : n ≤ S.k) (hW : D.Ω n ⊆ W) : D.HasSmallPlaquettes n (U.extend B) α :=
+  fun _ _ _ hx ↦ plaqDev_extend_le_of_mem_regularFields D hG hα hU B hn (subset_inter
+    (hx.trans hW) hx)
+
+/-- **A field of the torus in `𝔘(α)` has the bound of `𝔘(α)` at every order `n ≤ k`**
+(`def:regular-fields`(i), the support `W = 𝕋`). -/
+theorem HasSmallPlaquettes.of_restrict_mem_regularFields_univ (hG : G.LieInput) (hα : 0 ≤ α)
+    (hU : SupportField.restrict univ U ∈ regularFields D univ hG α) (hn : n ≤ S.k) :
+    D.HasSmallPlaquettes n U α := by
+  simpa only [SupportField.extend_restrict] using
+    of_mem_regularFields hG hα hU U hn (subset_univ _)
+
+end DomainSeq
+
+end SmallPlaquettes
 
 end WilsonLoop
 

@@ -200,14 +200,15 @@ are defined"; `thm:minimiser`(i), `prop:regular-averages`(ii), `lem:average-doma
 `lem:block-holonomies`): for a connected `G`, in the setting of a step with `L ≤ M_c`, `0 ≤ B₃`,
 `ε₁ ≤ a^v_1` and `B₃ ε₁ ≤ c₂` (`regAvgSmallConst`), for every transport rule, the background
 `U_{n+1}` has `DomainSeq.MeanChains`: its plaquettes in `Ω_i` are at most `B₃ ε₁ (a₀/a_i)²`
-(`IsStepSetting.plaqDev_stepBackgroundField_le`), and `DomainSeq.meanChains_of_plaqDev_le`. -/
+(`IsStepSetting.hasSmallPlaquettes_stepBackgroundField`), and
+`DomainSeq.meanChains_of_plaqDev_le`. -/
 theorem IsStepSetting.meanChains_stepBackgroundField
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
     (hε₁ : ε₁ ≤ a₁v) (hc : B₃ * ε₁ ≤ regAvgSmallConst G r S.L) (𝔱 : TransportRule G S) :
     D.MeanChains hr (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) :=
-  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ hi _ _ _ hx ↦
-    hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 hi hx
+  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hc fun _ ↦
+    hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ 𝔱
 
 /-- **The background of a step is in upstream's axial gauge of the mean transports** (Core,
 `def:step-setting`(iii) with the mean transports, "Throughout this subsection the mean transports

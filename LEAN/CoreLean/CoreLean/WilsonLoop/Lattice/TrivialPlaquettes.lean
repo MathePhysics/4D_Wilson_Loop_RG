@@ -1,4 +1,5 @@
 import CoreLean.SupportContinuation
+import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.WeightedAction
 
 /-!
@@ -98,8 +99,8 @@ theorem current_apply_eq_zero_of_six (a : ℂ) (hG : G.LieInput) {U : Config N n
 /-- The plaquettes of the trivial configuration are trivial.  Upstream states this for its
 trivial configuration `LevelsBridge.oneC` (`LevelsBridge.plaq_oneC`). -/
 @[simp]
-theorem plaq_one [NeZero n] (μ ν : Fin 4) (x : Site n) : plaq (1 : Config N n) μ ν x = 1 := by
-  simp [plaq_eq]
+theorem plaq_one (μ ν : Fin 4) (x : Site n) : plaq (1 : Config N n) μ ν x = 1 :=
+  Config.hol_one _
 
 /-- The action terms of the trivial configuration vanish. -/
 @[simp]

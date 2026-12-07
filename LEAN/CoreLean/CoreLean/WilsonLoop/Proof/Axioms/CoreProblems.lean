@@ -375,6 +375,22 @@ info: 'CoreLean.WilsonLoop.EqOnBondsIn.cast' depends on axioms: [propext, Classi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.EqOnBondsIn.cast
 
+/--
+info: 'CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff_forall_plaqCorners_subset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff_forall_plaqCorners_subset
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS
+
 /-! ### `Core.SupportedFibreBridge` -/
 
 /--

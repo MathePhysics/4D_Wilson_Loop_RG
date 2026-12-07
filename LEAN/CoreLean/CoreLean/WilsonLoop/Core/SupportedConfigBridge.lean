@@ -28,6 +28,10 @@ This file identifies the two.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.plaqBoundHS_toConfig_iff_forall_plaqCorners_subset`: upstream's
+  `PlaqBoundHS V D c` on a `Finset` `D` is the bound on the plaquettes with corners in `D`;
+  `CoreLean.WilsonLoop.DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS`: so the plaquette bound of
+  `𝔘(α)` at the order `n` (`DomainSeq.HasSmallPlaquettes`) is `PlaqBoundHS` on `Ω_n`.
 * `CoreLean.WilsonLoop.SupportField.toSupported_injective`,
   `CoreLean.WilsonLoop.SupportField.range_toSupported`: `toSupported` is injective, and its range
   is the set of the supported configurations with values in `G`.
@@ -126,7 +130,25 @@ theorem plaqBoundHS_toConfig_iff {V : GField G n} {c : ℝ} (hc : 0 ≤ c) :
   ⟨fun hV _ hp ↦ hV _ _ _ (plaqIn_coe_iff.2 (mem_plaquettesIn.1 hp).2),
     fun hV _ _ _ hx ↦ plaqDev_le_of_forall_mem_plaquettesIn hc hV (plaqIn_coe_iff.1 hx)⟩
 
+omit [NeZero n] in
+/-- The plaquettes of a gauge field with corners in `D` satisfy upstream's bound
+`PlaqBoundHS V D c` if and only if `|V(∂p_{μν}(x)) - 1| ≤ c` for every plaquette of either
+orientation whose corners lie in `D`. -/
+theorem plaqBoundHS_toConfig_iff_forall_plaqCorners_subset {V : GField G n} {c : ℝ} :
+    PlaqBoundHS V.toConfig (D : Set (Site n)) c ↔
+      ∀ x μ ν, plaqCorners x μ ν ⊆ D → (plaqDev V (x, μ, ν) : ℝ) ≤ c :=
+  ⟨fun hV x μ ν hx ↦ hV μ ν x (plaqIn_coe_iff.2 hx), fun hV μ ν x hx ↦
+    hV x μ ν (plaqIn_coe_iff.1 hx)⟩
+
 end Finset
+
+/-- **The plaquette bound of `𝔘(α)` at the order `n` is upstream's `PlaqBoundHS`** on `Ω_n`
+with the bound `α (a₀/a_n)²` (`plaqBoundHS_toConfig_iff_forall_plaqCorners_subset`). -/
+theorem DomainSeq.hasSmallPlaquettes_iff_plaqBoundHS {G : GaugeGroup N} {S : Scales} {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {n : ℕ} {U : GField G S.size} {α : ℝ} :
+    D.HasSmallPlaquettes n U α ↔
+      PlaqBoundHS U.toConfig (D.Ω n : Set (Site S.size)) (α * (S.spacing 0 / S.spacing n) ^ 2) :=
+  plaqBoundHS_toConfig_iff_forall_plaqCorners_subset.symm
 
 /-! ### The bonds of a support -/
 

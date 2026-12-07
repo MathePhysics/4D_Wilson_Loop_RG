@@ -63,24 +63,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-namespace Average
-
-variable {ι : Type*} [Fintype ι] {P P' : ι → Type*} [∀ x, Fintype (P x)] [∀ x, Fintype (P' x)]
-
-/-- If every loop of a bond has the holonomy `1`, the average with the logarithm on a ball takes
-its first branch with `β_c = 0`, and it is the transport `U([c])` along the bond. -/
-theorem avg_inBall_of_loop_eq_one {r : ℝ} (hr : 0 ≤ r) {g : ∀ x, P x → GLN} {h : ι → GLN}
-    {g' : ∀ x, P' x → GLN} {k : GLN} (hl : ∀ x Γ Γ', loop g h g' k x Γ Γ' = 1) :
-    avg (InBall r) logU g h g' k = k := by
-  have hin : ∀ x Γ Γ', InBall r (loop g h g' k x Γ Γ') := fun x Γ Γ' ↦ by
-    rw [hl, InBall, Units.val_one, sub_self, norm_zero]
-    exact hr
-  unfold avg beta
-  simp only [hl, logU, Units.val_one, LogM_one, smul_zero, Finset.sum_const_zero, expU_zero,
-    one_mul, ite_self]
-
-end Average
-
 open LatticePaths BlockPaths AxialReference AverageHolo
 
 /-- **One step of the average of a field which is a straight extension near a bond.**  Let `U`
@@ -138,8 +120,8 @@ theorem Config.blockAverage_of_eq_V0 {r : ℝ} (hr : 0 ≤ r) {h n : ℕ} [NeZer
   · unfold Config.blockAverage avgG
     rw [hh]
     unfold avgZ
-    rw [Average.avg_inBall_of_loop_eq_one hr fun x Γ Γ' ↦ by rw [loop_eq_holZ]; exact hl' x Γ Γ',
-      e4]
+    rw [Average.avg_of_forall_loop_eq_one Average.logU_one fun x Γ Γ' ↦ by
+      rw [loop_eq_holZ]; exact hl' x Γ Γ', e4]
     exact hol_ctilde hn2
 
 namespace WilsonLoop

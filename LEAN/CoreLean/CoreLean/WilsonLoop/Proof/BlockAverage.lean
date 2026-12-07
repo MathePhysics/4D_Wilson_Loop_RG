@@ -2,6 +2,7 @@ import CoreLean.AverageCanonical
 import CoreLean.ChartLocal
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.WilsonLoop.Proof.Expectation
+import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
 import Mathlib.MeasureTheory.Measure.Complex
 import Mathlib.MeasureTheory.VectorMeasure.WithDensity
@@ -60,6 +61,8 @@ of `lem:logarithm`(ii) (`CoreLean.GaugeGroup.IsLogRadius`); such a number exists
   to the continuous map `U ↦ U([c])` off it.
 * `CoreLean.Config.blockAverage_eq_avgG_chart`: on that set the average is the one formed with
   the chart, which the estimates of `CoreLean` concern.
+* `CoreLean.Config.blockAverage_one`, `CoreLean.WilsonLoop.blockAverage_one`: the average of
+  the trivial field is trivial.
 * `CoreLean.WilsonLoop.blockAverage_cast`: the average commutes with the transport
   `CoreLean.WilsonLoop.GField.cast` along an equality of sizes.
 * `CoreLean.WilsonLoop.renorm_apply_univ`, `CoreLean.WilsonLoop.renormComplex_apply_univ`:
@@ -124,6 +127,10 @@ def InBall (r : ℝ) (W : GLN) : Prop := ‖(W : Mat) - 1‖ ≤ r
 `CoreLean.LogM`; the Core uses it on the ball `‖W - 1‖ ≤ r_G < 1`, where the series converges. -/
 def logU (W : GLN) : Mat := LogM (W : Mat)
 
+@[simp]
+theorem logU_one : logU (1 : GLN) = 0 := by
+  simp [logU, LogM_one]
+
 /-- Two averages agree when their domains contain all the loops and their logarithms agree on
 the loops. -/
 theorem avg_congr {inN inN' : GLN → Prop} {log log' : GLN → Mat} (g : ∀ x, P x → GLN)
@@ -133,6 +140,14 @@ theorem avg_congr {inN inN' : GLN → Prop} {log log' : GLN → Mat} (g : ∀ x,
     avg inN log g h g' k = avg inN' log' g h g' k := by
   unfold avg beta
   simp only [hN, hN', hlog, implies_true, ↓reduceIte]
+
+/-- The average of transports all of whose loops are `1` is the transport `k` along `[c]`, for
+every domain and every logarithm which vanishes at `1`: on the first branch of `eq:average`
+`β_c = 0` (`eq:average-exponent`), and the second branch is `k`. -/
+theorem avg_of_forall_loop_eq_one {inN : GLN → Prop} {log : GLN → Mat} (hlog : log 1 = 0)
+    {g : ∀ x, P x → GLN} {h : ι → GLN} {g' : ∀ x, P' x → GLN} {k : GLN}
+    (hl : ∀ x Γ Γ', loop g h g' k x Γ Γ' = 1) : avg inN log g h g' k = k := by
+  simp [avg, beta, hl, hlog]
 
 /-- The average with the logarithm on a ball of radius `r < 1` depends measurably on the
 transports, if they depend continuously on a parameter: it is continuous on the closed set
@@ -251,6 +266,17 @@ def Config.blockAverage (r : ℝ) (L : ℕ) [NeZero (L * n)] (U : Config N (L * 
   fun μ y ↦ AverageHolo.avgG (Average.InBall r) Average.logU U (WilsonLoop.scaleSite L y) μ
     (L / 2) L
 
+/-- **The average of the trivial configuration is trivial** (Core, `def:average`): its loops are
+`1` and `log 1 = 0` (`Average.avg_of_forall_loop_eq_one`). -/
+@[simp]
+theorem Config.blockAverage_one (r : ℝ) (L : ℕ) [NeZero (L * n)] :
+    (1 : Config N (L * n)).blockAverage r L = 1 := by
+  funext μ y
+  unfold Config.blockAverage AverageHolo.avgG AverageHolo.avgZ
+  simp only [Config.hol_one, Pi.one_apply]
+  apply Average.avg_of_forall_loop_eq_one Average.logU_one
+  simp [Average.loop]
+
 /-- At the configurations whose loops at a bond lie in the ball of radius `r_G`, the average of
 this file is the average formed with the chart, as in `CoreLean.AverageHolo.avgB_eq_avgZ`. -/
 theorem Config.blockAverage_eq_avgG_chart {G : GaugeGroup N} {r : ℝ} (hr : G.IsLogRadius r)
@@ -298,6 +324,12 @@ def blockAverage [NeZero (L * n)] (V : GField G (L * n)) : GField G n :=
 theorem coe_blockAverage_apply [NeZero (L * n)] (V : GField G (L * n)) (μ : Fin 4)
     (y : Site n) :
     ((blockAverage G hr L V μ y : G.carrier) : GLN) = V.toConfig.blockAverage r L μ y := rfl
+
+/-- **The average of the trivial gauge field is trivial** (Core, `def:average`;
+`Config.blockAverage_one`). -/
+@[simp]
+theorem blockAverage_one [NeZero (L * n)] : blockAverage G hr L (1 : GField G (L * n)) = 1 :=
+  GField.toConfig_injective <| funext fun μ ↦ funext fun y ↦ by simp
 
 /-- The average is a measurable map. -/
 theorem measurable_blockAverage [NeZero (L * n)] :

@@ -3,7 +3,6 @@ import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
-import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.Scales
 
 /-!
@@ -20,8 +19,9 @@ The guards of the spaces of pairs of the Core (`def:local-divergence-form`, `def
   pairs of a scale `𝔘^c_j` (`Core/PairSpace.lean`);
 * the layers, the cubes of the classes and the spaces of pairs of several scales `𝔘̃^c_j`
   (`Core/LayerPairSpace.lean`);
-* the lemmas on the inner bonds and the spacings which they use (`Core/RegularFields.lean`,
-  `Core/Scales.lean`).
+* the lemmas on the spacings which they use (`Core/Scales.lean`).
+
+The guards of `Core/RegularFields.lean` are in `CoreRegularFields.lean`.
 
 The guards are grouped by the module which declares the result; each fails the build if the list
 of axioms of the declaration changes.
@@ -716,106 +716,6 @@ info: 'CoreLean.WilsonLoop.IsLayerPairRep.isOfSizeOn_Ω' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.IsLayerPairRep.isOfSizeOn_Ω
-
-/-! ### `Core.RegularFields` -/
-
-/--
-info: 'CoreLean.WilsonLoop.innerBondsIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.innerBondsIn_mono
-
-/--
-info: 'CoreLean.WilsonLoop.plaq_congr_of_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaq_congr_of_bondsIn
-
-/--
-info: 'CoreLean.WilsonLoop.plaqDev_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaqDev_congr
-
-/--
-info: 'CoreLean.WilsonLoop.plaqDev_eq_of_eqOnBondsIn_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.plaqDev_eq_of_eqOnBondsIn_gauge
-
-/--
-info: 'CoreLean.WilsonLoop.SupportField.eqOnBondsIn_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.SupportField.eqOnBondsIn_extend
-
-/--
-info: 'CoreLean.WilsonLoop.SupportField.extend_congr_background' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.SupportField.extend_congr_background
-
-/--
-info: 'CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.centre_mem_plaqCornerSites_of_mem
-
-/--
-info: 'CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.refl
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.symm
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.trans
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.mono
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.comp_left' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.comp_left
-
-/--
-info: 'CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff
-
-/--
-info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one
-
-/--
-info: 'CoreLean.WilsonLoop.one_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.one_mem_regularFields
 
 /-! ### `Core.Scales` -/
 
