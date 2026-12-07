@@ -396,19 +396,28 @@ lemma Lq_mem_lie (hG : G.LieInput) (hGc : IsClosed G.mats) (hreal : σ.IsReal) {
     simp only [Lq, ContinuousLinearMap.smul_apply]; push_cast; rfl
   rw [e]; exact G.smul_mem_lie h1 _
 
+omit hh hm hj in
+/-- **`hD` has values in `𝔤`** (Core, `def:unit-average`(ii)) as soon as `(Lq_c)⁻¹ D(c) ∈ 𝔤` at
+every coarse bond `c` of the setting, at any radius: `hD` is the sum over `c ∈ c'` of the forms
+with the value `(Lq_c)⁻¹ D(c)` at `b₀(c)`. -/
+theorem CoordSetting.hmap_mem_lie_of_qinv {r₀ : ℝ} (τ : CoordSetting G r₀ h m k j)
+    (hG : G.LieInput) {D : Fin 4 × CoarseL h m k j → Mat}
+    (hD : ∀ c ∈ τ.cset, τ.qinv c (D c) ∈ G.lie) : ∀ ν z, τ.hmap D ν z ∈ G.lie := by
+  classical
+  intro ν z
+  have e : τ.hmap D ν z = ∑ c ∈ τ.cset, deltaB (cb h m k j c) (τ.qinv c (D c)) ν z := by
+    simp only [CoordSetting.hmap, Finset.sum_apply]
+  rw [e]
+  exact (lieSub hG).sum_mem fun c hc ↦ deltaB_mem_lie' (hD c hc) _ ν z
+
 /-- `hD` has values in `𝔤` for `D` with values in `𝔤`. -/
 lemma hmap_mem_lie [NeZero N] (hG : G.LieInput) (hGc : IsClosed G.mats) (hreal : σ.IsReal) {r : ℝ}
     (hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie)
     (hrM : 0 < rM) (hrMG : rM ≤ r / (16 * Lr h))
     {D : Fin 4 × CoarseL h m k j → Mat} (hD : ∀ c ∈ σ.cset, D c ∈ G.lie) :
-    ∀ ν z, σ.hmap D ν z ∈ G.lie := by
-  classical
-  intro ν z
-  have e : σ.hmap D ν z = ∑ c ∈ σ.cset, deltaB (cb h m k j c) (σ.qinv c (D c)) ν z := by
-    simp only [CoordSetting.hmap, Finset.sum_apply]
-  rw [e]
-  exact (lieSub hG).sum_mem fun c hc =>
-    deltaB_mem_lie' (qinv_mem_lie σ hh hm hj hG hGc hreal hLog hrM hrMG hc (hD c hc)) _ ν z
+    ∀ ν z, σ.hmap D ν z ∈ G.lie :=
+  σ.hmap_mem_lie_of_qinv hG fun c hc ↦
+    qinv_mem_lie σ hh hm hj hG hGc hreal hLog hrM hrMG hc (hD c hc)
 
 /-- **(F5d)** `K_c` maps `𝔤` to itself, at `B` with values in `𝔤` and `‖B‖ < a₇`. -/
 theorem Kc_mem_lie [NeZero N] (hG : G.LieInput) (hGc : IsClosed G.mats) (hreal : σ.IsReal) {r : ℝ}

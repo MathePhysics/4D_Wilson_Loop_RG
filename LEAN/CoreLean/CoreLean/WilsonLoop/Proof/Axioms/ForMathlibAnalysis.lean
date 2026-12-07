@@ -209,6 +209,12 @@ info: 'fderiv_apply_mem_of_eventually_ofReal_smul_mem' depends on axioms: [prope
 #guard_msgs in
 #print axioms fderiv_apply_mem_of_eventually_ofReal_smul_mem
 
+/--
+info: 'fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem
+
 /-! ### `ForMathlib.Analysis.Calculus.FDeriv.Analytic` -/
 
 /--

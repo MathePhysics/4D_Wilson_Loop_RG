@@ -97,12 +97,9 @@ theorem retained_background_moved_data_regular_on (G : GaugeGroup N) (hGc : IsCl
         have hSize := level_size S hn
         have hBoth := critical_regular_exterior_data_bond_layer S hRM hn x i
           (not_or.mp hIn).1 (not_or.mp hIn).2 hy hNear hNear'
-        have hBoxEq : boxR z (loD (hS S)) (hiD (hS S) i i) = twoBlocks z (hS S) i := by
-          unfold twoBlocks loD loB hiD hiB
-          simp only [or_self]
         have hBox (p : Level[S,n]) (hp : p ∈ boxR z (loD (hS S)) (hiD (hS S) i i)) :
             levelPoint S n p ∈ S.Γ n ∩ W := by
-          have hBoxes := twoBlocks_endpoints hSize (hBoxEq ▸ hp)
+          have hBoxes := twoBlocks_endpoints hSize ((twoBlocks_eq_boxR z (hS S) i).symm ▸ hp)
           refine ⟨hBoth p hBoxes,?_⟩
           rcases hBoxes with hp₀ | hp₁
           · exact retained_support_data_child_on_region S hW hRM hn x hy hNear p hp₀

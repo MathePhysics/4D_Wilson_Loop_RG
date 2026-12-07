@@ -114,8 +114,61 @@ theorem retainedFluctuation_real_layer_inverse {G : GaugeGroup N} (hG : G.LieInp
   · rw [extendLayerData_zero S _ hc]
     exact G.zero_mem_lie
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1900000 in
+omit [NeZero N] in
+/-- **The junk value of the retained layer inverse**: where the layer kernel `QFQ^*` on the retained
+bonds is not invertible, the retained layer inverse is `0` (`Ring.inverse` of a non-unit). -/
+theorem retainedLayerInverseL_eq_zero_of_not_isUnit {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
+    (F : Module.End ℂ Forms) (hK : ¬ layerUnit[S,hG,ΩD,V,F]) :
+    retainedLayerInverseL hG ΩD V F = 0 := by
+  simp only [retainedLayerInverseL, retainedLayerGreenSolve, Ring.inverse_non_unit _ hK,
+    LinearMap.zero_comp, LinearMap.comp_zero]
+
+/-- The supported part of `Q^*μ` is a real supported form for layer data `μ` with values in `𝔤`,
+where `Q(V)` maps the real supported forms to `𝔤` (`compressed_transpose_mem_lie`). -/
+theorem piF1_QseqStar_mem_retainedRealForms {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
+    (hQ : ∀ A ∈ retainedRealForms hG ΩD, ∀ c, rawQ[V] A c ∈ G.lie)
+    (μ : LayerFields) (hμ : ∀ c, μ c ∈ G.lie) :
+    piF1 hG (S.ef ⁻¹' ΩD) (rawQs[V] μ) ∈ retainedRealForms hG ΩD :=
+  let d : Data S N := ⟨fun _ => True, logM, V, 0, 1, S.ef ⁻¹' ΩD⟩
+  ⟨piF1_idem hG _ _, compressed_transpose_mem_lie S hG d (fun v hv hvr => hQ v ⟨hv, hvr⟩) μ hμ⟩
+
+/-- **`QFQ^*` maps the layer data with values in `𝔤` to `𝔤`** on the bonds of the layers, where
+`Q(V)` maps the real supported forms to `𝔤`, `F` maps the real supported forms to such forms and
+reads only their supported part: the hypothesis `hMap` of
+`retainedFluctuation_real_layer_inverse`. -/
+theorem retainedLayer_map_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
+    (F : Module.End ℂ Forms)
+    (hQ : ∀ A ∈ retainedRealForms hG ΩD, ∀ c, rawQ[V] A c ∈ G.lie)
+    (hF : ∀ A ∈ retainedRealForms hG ΩD, F A ∈ retainedRealForms hG ΩD)
+    (hFP : ∀ A, F (piF1 hG (S.ef ⁻¹' ΩD) A) = F A)
+    (μ : retainedLayerBonds S ΩD → Mat) (hμ : ∀ c, μ c ∈ G.lie) (c : retainedLayerBonds S ΩD) :
+    rawQ[V] (F (rawQs[V] (extendLayerData S μ))) c.1 ∈ G.lie :=
+  hFP _ ▸ hQ _ (hF _ (piF1_QseqStar_mem_retainedRealForms hG ΩD V hQ _
+    (extendLayerData_mem_lie S μ hμ))) c.1
+
+/-- **The retained layer inverse preserves `𝔤` where `Q(V)` and `F` are real** (Core,
+`def:unit-form`, `eq:unit-form`): if `Q(V)` maps the real supported forms to `𝔤` on the bonds of
+the layers, `F` maps the real supported forms to such forms and reads only their supported part,
+then the retained layer inverse of `QFQ^*` maps the functions with values in `𝔤` on the bonds of
+the layers to such functions, whether the layer kernel is invertible
+(`retainedFluctuation_real_layer_inverse`) or not (then the inverse is `0`). -/
+theorem retainedLayerInverseL_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
+    (F : Module.End ℂ Forms)
+    (hQ : ∀ A ∈ retainedRealForms hG ΩD, ∀ c, rawQ[V] A c ∈ G.lie)
+    (hF : ∀ A ∈ retainedRealForms hG ΩD, F A ∈ retainedRealForms hG ΩD)
+    (hFP : ∀ A, F (piF1 hG (S.ef ⁻¹' ΩD) A) = F A)
+    (ν : LayerFields) (hν : ∀ c, ν c ∈ G.lie) :
+    ∀ c, retainedLayerInverseL hG ΩD V F ν c ∈ G.lie := by
+  by_cases hK : layerUnit[S,hG,ΩD,V,F]
+  · exact retainedFluctuation_real_layer_inverse hG ΩD V F hK
+      (retainedLayer_map_mem_lie hG ΩD V F hQ hF hFP) ν hν
+  · rw [retainedLayerInverseL_eq_zero_of_not_isUnit hG ΩD V F hK]
+    exact fun _ ↦ G.zero_mem_lie
+
 -- Apply reality of the compressed transpose before the fine inverse.
 /-- The supported layer lift sends real data to real supported fine
 fields once its fine Green operator preserves them. -/
@@ -127,19 +180,10 @@ theorem retainedFluctuation_layer_lift_real {G : GaugeGroup N} (hG : G.LieInput)
     (hFP : ∀ A, F (piF1 hG (S.ef ⁻¹' ΩD) A) = F A)
     (ν : LayerFields) (hν : ∀ c, ν c ∈ G.lie) :
     F (rawQs[V] (retainedLayerInverseL hG ΩD V F ν)) ∈ retainedRealForms hG ΩD := by
-  let P := piF1 hG (S.ef ⁻¹' ΩD)
-  let d : Data S N := ⟨fun _ => True, logM, V, 0, 1, S.ef ⁻¹' ΩD⟩
-  have hPQs (μ : LayerFields) (hμ : ∀ c, μ c ∈ G.lie) : P (rawQs[V] μ) ∈ retainedRealForms hG ΩD :=
-    ⟨piF1_idem hG _ _, compressed_transpose_mem_lie S hG d (fun v hv hvr => hQ v ⟨hv, hvr⟩) μ hμ⟩
-  have hMap (μ : retainedLayerBonds S ΩD → Mat) (hμ : ∀ c, μ c ∈ G.lie)
-      (c : retainedLayerBonds S ΩD) : rawQ[V] (F (rawQs[V] (extendLayerData S μ))) c.1 ∈ G.lie := by
-    have h := hPQs (extendLayerData S μ) (extendLayerData_mem_lie S μ hμ)
-    exact hFP _ ▸ hQ _ (hF _ h) c.1
-  let L := retainedLayerInverseL hG ΩD V F
-  have hL : ∀ c, L ν c ∈ G.lie := retainedFluctuation_real_layer_inverse hG ΩD V F hLayer hMap ν hν
-  change F (rawQs[V] (L ν)) ∈ retainedRealForms hG ΩD
   rw [← hFP]
-  exact hF _ (hPQs _ hL)
+  exact hF _ (piF1_QseqStar_mem_retainedRealForms hG ΩD V hQ _
+    (retainedFluctuation_real_layer_inverse hG ΩD V F hLayer
+      (retainedLayer_map_mem_lie hG ΩD V F hQ hF hFP) ν hν))
 
 set_option maxRecDepth 4096 in
 /-- The supported first-order minimiser preserves the real layer data. -/
@@ -167,6 +211,22 @@ theorem retainedFluctuation_H1_real {G : GaugeGroup N} (hG : G.LieInput)
     dirichletH1 hG ΩD V J ν ∈ retainedRealForms hG ΩD :=
   retainedFluctuation_layer_lift_real hG ΩD V (dirichletG1 hG ΩD V J) hLayer hQ hF
     (cinv_P (T := dirichletG1Operator hG ΩD V J) (piF1_idem hG (S.ef ⁻¹' ΩD))) ν hν
+
+/-- **`H₁` preserves `𝔤` where `Q(V)` and `G₁` are real** (Core, `def:unit-form`,
+`eq:unit-form`): `H₁ = G₁ Q^* (QG₁Q^*)^{-1}` maps the functions with values in `𝔤` on the bonds of
+the layers to real supported forms, whether the layer kernel is invertible
+(`retainedFluctuation_H1_real`) or not (then `H₁ = 0`). -/
+theorem dirichletH1_mem_retainedRealForms {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
+    (hQ : ∀ A ∈ retainedRealForms hG ΩD, ∀ c, rawQ[V] A c ∈ G.lie)
+    (hF : ∀ A ∈ retainedRealForms hG ΩD, dirichletG1 hG ΩD V J A ∈ retainedRealForms hG ΩD)
+    (ν : LayerFields) (hν : ∀ c, ν c ∈ G.lie) :
+    dirichletH1 hG ΩD V J ν ∈ retainedRealForms hG ΩD := by
+  by_cases hK : layerUnit[S,hG,ΩD,V,dirichletG1 hG ΩD V J]
+  · exact retainedFluctuation_H1_real hG ΩD V J hK hQ hF ν hν
+  · simp only [dirichletH1, LinearMap.comp_apply,
+      retainedLayerInverseL_eq_zero_of_not_isUnit hG ΩD V _ hK, LinearMap.zero_apply, map_zero]
+    exact (retainedRealForms hG ΩD).zero_mem
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in

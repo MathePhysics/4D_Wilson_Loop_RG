@@ -197,21 +197,27 @@ lemma mem_twoBlocks {y z : Site n} {h : ℕ} {μ : Fin 4} (hz : InBc y h μ z) :
     z ∈ RetainedAxialSmallness.twoBlocks y h μ :=
   ⟨rep y h z, inBox_rep hz, (StraightExtension.ofs_rep y h z).symm⟩
 
+/-- **The `G`-valued extension has the plaquettes of the field where the field is `G`-valued**: if
+`V` is `G`-valued on the bonds with both ends in a region `R` and its plaquettes with corners in `R`
+are at most `α`, so are those of `gExt G V`, which agrees with `V` on these bonds. -/
+theorem plaqBoundHS_gExt {G : GaugeGroup N} {V : Config N n} {R : Set (Site n)} {α : ℝ}
+    (hL : RetainedInteriorStraddling.LocalGaugeField G R V)
+    (hP : BlockHolonomies.PlaqBoundHS V R α) : BlockHolonomies.PlaqBoundHS (gExt G V) R α := by
+  intro μ' ν x ⟨m1, m2, m3, m4⟩
+  have m4' : x + unit n ν + unit n μ' ∈ R := by rwa [add_right_comm]
+  rw [SmallPlaquettes.plaq_congr (gExt G V) V μ' ν x (gExt_eq (localGauge_pos hL m1 m2))
+    (gExt_eq (localGauge_pos hL m2 m4)) (gExt_eq (localGauge_pos hL m3 m4'))
+    (gExt_eq (localGauge_pos hL m1 m3))]
+  exact hP μ' ν x ⟨m1, m2, m3, m4⟩
+
 /-- **(S4)** The plaquettes of `gExt V` with corners in `B¹(c)` are those of `V`. -/
 theorem gExt_plaquettes {G : GaugeGroup N} {V : Config N n} {y : Site n} {h : ℕ} {μ : Fin 4} {α : ℝ}
     (hL : RetainedInteriorStraddling.LocalGaugeField G (RetainedAxialSmallness.twoBlocks y h μ) V)
     (hP : BlockHolonomies.PlaqBoundHS V (RetainedAxialSmallness.twoBlocks y h μ) α) :
-    ∀ μ' ν x, PlaqIn {z | InBc y h μ z} μ' ν x → hs (((plaq (gExt G V) μ' ν x : GLN) : Mat) - 1) ≤ α := by
-  intro μ' ν x ⟨h1, h2, h3, h4⟩
-  have m1 := mem_twoBlocks h1
-  have m2 := mem_twoBlocks h2
-  have m3 := mem_twoBlocks h3
-  have m4 := mem_twoBlocks h4
-  have m4' : x + unit n ν + unit n μ' ∈ RetainedAxialSmallness.twoBlocks y h μ := by
-    rwa [add_right_comm]
-  rw [SmallPlaquettes.plaq_congr (gExt G V) V μ' ν x (gExt_eq (localGauge_pos hL m1 m2))
-    (gExt_eq (localGauge_pos hL m2 m4)) (gExt_eq (localGauge_pos hL m3 m4')) (gExt_eq (localGauge_pos hL m1 m3))]
-  exact hP μ' ν x ⟨m1, m2, m3, m4⟩
+    ∀ μ' ν x, PlaqIn {z | InBc y h μ z} μ' ν x →
+      hs (((plaq (gExt G V) μ' ν x : GLN) : Mat) - 1) ≤ α :=
+  fun μ' ν x ⟨h1, h2, h3, h4⟩ => plaqBoundHS_gExt hL hP μ' ν x
+    ⟨mem_twoBlocks h1, mem_twoBlocks h2, mem_twoBlocks h3, mem_twoBlocks h4⟩
 
 /-- The bonds of the straight segment `seg ρ true z k`. -/
 lemma mem_seg_true {ρ : Fin 4} : ∀ (k : ℕ) (z : Site n) (t : Bond n), t ∈ seg ρ true z k →
@@ -347,7 +353,8 @@ lemma four_h_le_nn (S : SeqDom) {n : ℕ} (hn : n < S.k) : 4 * hS S + 4 ≤ nn (
   nlinarith
 
 /-- The data of `lem:unit-average-bond` at one bond `c ∈ 𝖼(𝒪)` of a step, with the transformation
-`u_c = axialU (gExt V^{(n)}) c₋` and `u_c(z_c) = V^{(n)}(γ_c)`. -/
+`u_c = axialU (gExt V^{(n)}) c₋`, the form `A_c` with values in `𝔤` on the bonds of `B¹(c)` (the
+axial gauge of a gauge field), and `u_c(z_c) = V^{(n)}(γ_c)`. -/
 theorem step_bond_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqDom) (U : Cfg[S]) {ε α₀ rA rM : ℝ}
     (hRegional : RetainedRegionalRegularAverages.RegionalAveragesAt G (hS S) ε) (hax : AxialGaugeAt G rA)
     (hU : RetainedGauge.RegularField S hG U α₀) (hα₀ : 0 ≤ α₀) (hαε : (S.L : ℝ) ^ 2 * α₀ ≤ ε)
@@ -357,6 +364,7 @@ theorem step_bond_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqD
     ∃ A : Form1 N (nn (hS S) S.mT S.k n),
       BondHyp G (hS S) rM (cm (hS S) S.mT S.k n c) c.1 (averaged S U n)
         (axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)) A ∧
+      (∀ ν z, BondBc (cm (hS S) S.mT S.k n c) (hS S) c.1 ν z → A ν z ∈ G.lie) ∧
       axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S) (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
         (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
   obtain ⟨hL, hP⟩ := step_box_regular S hG U hRegional hU hα₀ hαε hRM hn c.2 c.1 hc
@@ -364,30 +372,27 @@ theorem step_bond_data [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (S : SeqD
   obtain ⟨A, hA, hu, hu0, hzc⟩ := hax (gExt G (averaged S U n)) (gExt_isG G _) (cm (hS S) S.mT S.k n c) c.1
     (2 * α₀) (four_h_le_nn S hn) (by linarith) hP' hαA
   have H := unit_bondHyp_of_plaquettes (rM := rM) (four_h_le_nn S hn |>.trans' (by omega)) (by linarith) hαr hA hu hu0
-  exact ⟨A, bondHyp_of_gExt hL H, hzc.trans (gExt_hol_segZ hL)⟩
+  exact ⟨A, bondHyp_of_gExt hL H, fun ν z hb => (hA ν z hb).1, hzc.trans (gExt_hol_segZ hL)⟩
 
-/-- **`prop:unit-linearising`(iv), the step, for a regular field.** For a closed gauge group
-`G`, `h ≥ 1` (`L = 2h + 1`), and `r_M > 0`, there is `α_ul > 0`, depending on `L`, `G`, and `r_M`,
-with `α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step (`IsStepSequence`, the block size
-`M ≥ M_c ≥ L`), a configuration `U` regular with a constant `0 ≤ α₀`, `2α₀ ≤ α_ul`, and its data
-`V = layerData U` on the layer bonds, `G`-valued, the sets `𝖻(𝒪)` and `𝖼(𝒪)`, the data on the
-bonds of the layer `Γ_n` as the fixed field, and `V^{(n)} = M^n(U)` form a setting of the
-coordinates of the order `n`, with `u_c(z_c) = V^{(n)}(γ_c)`.
-
-The proof of the Core uses of the setting of a step (`def:step-setting`(iii)) only that the
-minimal configuration `U_{n+1}` lies in `𝔘(B₃ε₁)` (`thm:minimiser`(i)) and has the data `V`; this
-is the statement for such a field, and `retained_unit_linearising_step` its case at the data of a
-step. -/
-theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGroup N)
+/-- **The data of `lem:unit-average-bond` at the bonds of a step, for a regular field.** For a
+closed gauge group `G`, `h ≥ 1` (`L = 2h + 1`), and `r_M > 0`, there is `α_ul > 0`, depending on
+`L`, `G`, and `r_M`, with `α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step (`IsStepSequence`, the
+block size `M ≥ M_c ≥ L`) and a configuration `U` regular with a constant `0 ≤ α₀`,
+`2α₀ ≤ α_ul`, every bond `c ∈ 𝖼(𝒪)` carries the data of `lem:unit-average-bond` for
+`V^{(n)} = M^n(U)` at the radius `r_M` (`step_bond_data`): the transformation
+`u_c = axialU (gExt V^{(n)}) c₋`, a form `A_c` with values in `𝔤` on the bonds of `B¹(c)`, and
+`u_c(z_c) = V^{(n)}(γ_c)`. -/
+theorem exists_step_bond_data_of_regularField [NeZero N] (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
     ∃ αul : ℝ, 0 < αul ∧ αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) ∧
       ∀ (S : SeqDom), hS S = h → ∀ {n Mc : ℕ}, RetainedUnit.IsStepSequence S n Mc → S.L ≤ Mc →
         ∀ (U : Cfg[S]) {α₀ : ℝ}, RegularField S hG U α₀ → 0 ≤ α₀ → 2 * α₀ ≤ αul →
-        ∀ V : LBond S → GLN, (∀ c, V c ∈ G.carrier) → layerData S U = V →
-        ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
-          (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO S n) ∧
-          σ.Vref = averaged S U n ∧ σ.fixed = layerConfig S V n ∧
-          ∀ c ∈ σ.cset, σ.u c (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
+        ∀ c ∈ cO S n, ∃ A : Form1 N (nn (hS S) S.mT S.k n),
+          BondHyp G (hS S) rM (cm (hS S) S.mT S.k n c) c.1 (averaged S U n)
+            (axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)) A ∧
+          (∀ ν z, BondBc (cm (hS S) S.mT S.k n c) (hS S) c.1 ν z → A ν z ∈ G.lie) ∧
+          axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)
+              (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
             (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
   obtain ⟨rA, hrA, hax⟩ := exists_axialGaugeAt G hGc
   obtain ⟨ε, hε, hReg⟩ :=
@@ -401,7 +406,7 @@ theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGrou
   have h2 : αul ≤ rA / (3 * Real.sqrt N * Lr h) := (min_le_left _ _).trans (min_le_right _ _)
   have h3 : αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) := min_le_right _ _
   refine ⟨αul, lt_min (lt_min (by positivity) (by positivity)) (by positivity), h3, ?_⟩
-  intro S hSh n Mc hstep hLMc U α₀ hU hα₀0 h2α V hV_G hdata
+  intro S hSh n Mc hstep hLMc U α₀ hU hα₀0 h2α
   -- the constants at this step
   have hLS : Lr (hS S) = Lr h := by rw [hSh]
   have hLL : (S.L : ℝ) = Lr h := by rw [← hLS]; simp only [Lr]; exact_mod_cast L_eq S
@@ -419,21 +424,41 @@ theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGrou
     rw [hLS, hSh]
     have := (le_div_iff₀ (by positivity : (0 : ℝ) < 224 * Real.sqrt N * Lr h ^ 4)).1 (h2α.trans h3)
     nlinarith
-  have hRM : 4 * S.L ≤ S.R * S.L ^ S.mM := by
-    have h27 := hstep.sep
-    have hb := hstep.block
-    nlinarith
-  have hRM2 : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
+  exact fun c hc => step_bond_data hG S U hRegS hax hU hα₀0 hαε hαA hαr
+    (hstep.four_mul_L_le hLMc) hstep.lt_k c hc
+
+/-- **`prop:unit-linearising`(iv), the step, for a regular field.** For a closed gauge group
+`G`, `h ≥ 1` (`L = 2h + 1`), and `r_M > 0`, there is `α_ul > 0`, depending on `L`, `G`, and `r_M`,
+with `α_ul ≤ r₀²/(224√NL⁴)`, such that, for a step (`IsStepSequence`, the block size
+`M ≥ M_c ≥ L`), a configuration `U` regular with a constant `0 ≤ α₀`, `2α₀ ≤ α_ul`, and its data
+`V = layerData U` on the layer bonds, `G`-valued, the sets `𝖻(𝒪)` and `𝖼(𝒪)`, the data on the
+bonds of the layer `Γ_n` as the fixed field, and `V^{(n)} = M^n(U)` form a setting of the
+coordinates of the order `n`, with `u_c(z_c) = V^{(n)}(γ_c)`.
+
+The proof of the Core uses of the setting of a step (`def:step-setting`(iii)) only that the
+minimal configuration `U_{n+1}` lies in `𝔘(B₃ε₁)` (`thm:minimiser`(i)) and has the data `V`; this
+is the statement for such a field, and `retained_unit_linearising_step` its case at the data of a
+step.  The data at the bonds of `𝖼(𝒪)` are those of `exists_step_bond_data_of_regularField`. -/
+theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (hG : G.LieInput) (h : ℕ) (hh : 1 ≤ h) (rM : ℝ) (hrM : 0 < rM) :
+    ∃ αul : ℝ, 0 < αul ∧ αul ≤ r0 h rM ^ 2 / (224 * Real.sqrt N * Lr h ^ 4) ∧
+      ∀ (S : SeqDom), hS S = h → ∀ {n Mc : ℕ}, RetainedUnit.IsStepSequence S n Mc → S.L ≤ Mc →
+        ∀ (U : Cfg[S]) {α₀ : ℝ}, RegularField S hG U α₀ → 0 ≤ α₀ → 2 * α₀ ≤ αul →
+        ∀ V : LBond S → GLN, (∀ c, V c ∈ G.carrier) → layerData S U = V →
+        ∃ σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n,
+          (∀ c, c ∈ σ.cset ↔ c ∈ cO S n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO S n) ∧
+          σ.Vref = averaged S U n ∧ σ.fixed = layerConfig S V n ∧
+          ∀ c ∈ σ.cset, σ.u c (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
+            (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) := by
+  obtain ⟨αul, hαul, h3, H⟩ := exists_step_bond_data_of_regularField G hGc hG h hh rM hrM
+  refine ⟨αul, hαul, h3, ?_⟩
+  intro S hSh n Mc hstep hLMc U α₀ hU hα₀0 h2α V hV_G hdata
+  have hRM2 : 2 * S.L ≤ S.R * S.L ^ S.mM := by
+    have := hstep.four_mul_L_le hLMc
+    omega
   have hn := hstep.lt_k
   -- the data at the bonds of `𝖼(𝒪)`
-  have hper : ∀ c ∈ cO S n, ∃ A : Form1 N (nn (hS S) S.mT S.k n),
-      BondHyp G (hS S) rM (cm (hS S) S.mT S.k n c) c.1 (averaged S U n)
-        (axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)) A ∧
-      axialU (gExt G (averaged S U n)) (cm (hS S) S.mT S.k n c) (hS S)
-          (zc (cm (hS S) S.mT S.k n c) c.1 (hS S)) =
-        (averaged S U n).hol (segZ c.1 (cm (hS S) S.mT S.k n c) (hS S)) :=
-    fun c hc => step_bond_data hG S U hRegS hax hU hα₀0 hαε hαA hαr hRM hn c hc
-  choose! Af hAf using hper
+  choose! Af hAf using H S hSh hstep hLMc U hU hα₀0 h2α
   have hcm : ∀ c, c ∈ (Set.toFinite (cO S n)).toFinset ↔ c ∈ cO S n :=
     fun c => Set.Finite.mem_toFinset _
   have hbm : ∀ b, b ∈ (Set.toFinite (bO S n)).toFinset ↔ b ∈ bO S n :=
@@ -464,7 +489,7 @@ theorem retained_unit_linearising_step_of_regularField [NeZero N] (G : GaugeGrou
               have := (hAf c ((hcm c).1 hc)).1.A_small
               rwa [Lr_eq_real] at this
             gauge_eq := fun c hc => (hAf c ((hcm c).1 hc)).1.gauge }, hcm, hbm, rfl, rfl,
-    fun c hc => (hAf c ((hcm c).1 hc)).2⟩
+    fun c hc => (hAf c ((hcm c).1 hc)).2.2⟩
 
 /-- **`prop:unit-linearising`(iv), the step.** For a closed gauge group `G`, `h ≥ 1`
 (`L = 2h + 1`), and `r_M > 0`, there is `α_ul > 0`, depending on `L`, `G`, and `r_M`, with

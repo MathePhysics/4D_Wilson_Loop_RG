@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 import Mathlib.Analysis.Complex.Basic
 
@@ -20,6 +21,7 @@ its derivative.
   submodule near `x` lies in the submodule.
 * `fderiv_apply_mem_of_eventually_ofReal_smul_mem`: if `f (x + t v)` lies in a closed real
   submodule for all small real `t`, so does `Df(x) v`.
+* `fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem`: and so does `D²f(x)(v, v)`.
 -/
 
 open Filter Topology
@@ -61,6 +63,30 @@ theorem fderiv_apply_mem_of_eventually_ofReal_smul_mem {f : E → F} {S : Submod
         ((fun t : ℝ ↦ x + (t : ℂ) • v) 0) := by
       simpa using hd.hasFDerivAt.restrictScalars ℝ
     exact (hd'.comp_hasDerivAt (0 : ℝ) hℓ).mem_of_eventually_mem hS h
+  · rw [fderiv_zero_of_not_differentiableAt hd]
+    exact S.zero_mem
+
+/-- **The second complex derivative along a real ray in a closed real submodule**: if
+`f (x + t v)` lies in a closed real submodule `S` for all small real `t`, then
+`D²f(x)(v, v) ∈ S`.  `Df(x + t v) v ∈ S` for small real `t` by
+`fderiv_apply_mem_of_eventually_ofReal_smul_mem` at the points `x + t v`, and `D²f(x)(v, v)` is
+the derivative of `w ↦ Df(w) v` along `v` where `Df` is differentiable at `x`; elsewhere it is
+`0`. -/
+theorem fderiv_fderiv_apply_mem_of_eventually_ofReal_smul_mem {f : E → F} {S : Submodule ℝ F}
+    (hS : IsClosed (S : Set F)) {x : E} (v : E)
+    (h : ∀ᶠ t : ℝ in 𝓝 0, f (x + (t : ℂ) • v) ∈ S) : fderiv ℂ (fderiv ℂ f) x v v ∈ S := by
+  by_cases hd : DifferentiableAt ℂ (fderiv ℂ f) x
+  · have hray : ∀ᶠ t : ℝ in 𝓝 0, fderiv ℂ f (x + (t : ℂ) • v) v ∈ S := by
+      filter_upwards [h.eventually_nhds] with t ht
+      have hT : Tendsto (fun s : ℝ ↦ t + s) (𝓝 0) (𝓝 t) := by
+        simpa using (tendsto_const_nhds (x := t)).add (tendsto_id (x := 𝓝 (0 : ℝ)))
+      refine fderiv_apply_mem_of_eventually_ofReal_smul_mem hS v ?_
+      filter_upwards [hT.eventually ht] with s hs
+      simpa [add_smul, add_assoc] using hs
+    have hk := fderiv_apply_mem_of_eventually_ofReal_smul_mem (f := fun w ↦ fderiv ℂ f w v) hS v
+      hray
+    rwa [fderiv_clm_apply hd (differentiableAt_const v), fderiv_const_apply,
+      ContinuousLinearMap.comp_zero, zero_add, ContinuousLinearMap.flip_apply] at hk
   · rw [fderiv_zero_of_not_differentiableAt hd]
     exact S.zero_mem
 

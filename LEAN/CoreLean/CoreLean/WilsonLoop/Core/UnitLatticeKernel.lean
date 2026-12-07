@@ -1,5 +1,6 @@
 import CoreLean.RetainedFluctuationPropagatorRealCurrent
-import CoreLean.WilsonLoop.Core.CoordSettingStepAt
+import CoreLean.WilsonLoop.Core.UnitFormLie
+import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 
 /-!
 # The form of the unit lattice of a step on the kernel of `Q̃`, in upstream's terms
@@ -16,15 +17,19 @@ upstream's terms (`RetainedUnit.first_bound_at`, `RetainedUnit.landau_first_iden
 
 This file states the two parts of the Core's positivity in upstream's terms, on upstream's
 sequences of domains `SeqDom` and its regular fields `RegularField`; neither uses the other, and
-neither uses our objects.  The file imports upstream's library and `Core/CoordSettingStepAt.lean`
-(which imports upstream only).
+neither uses our objects.  The file imports upstream's library and files of ours which import
+upstream only (`Core/CoordSettingStepAt.lean`, `Core/UnitFormLie.lean`,
+`Core/UnitFormLieLayer.lean`).
 
 * The real part of the form is bounded below on the kernel of `σ.Qt` (the estimate), a named
   theorem left with `sorry`.
 * The form is real at the functions with values in `𝔤` (an algebraic fact which the Core uses
   without stating it).  It is proved here from the statement that the operators of the form map
-  the functions with values in `𝔤` to such functions (`UnitFormPreservesLie`); that statement at
-  the pair of a regular field is the named theorem left with `sorry`.
+  the functions with values in `𝔤` to such functions (`UnitFormPreservesLie`).  That statement at
+  the pair of a regular field is proved from its four parts (`Core/UnitFormLie.lean`,
+  `Core/UnitFormLieLayer.lean`), of which one rests on two named theorems left with `sorry`: `Q(U)`
+  and `G₁` of the old sequence are real (`exists_Qseq_oldSeq_mem_lie_of_regularField`,
+  `exists_dirichletG1_oldSeq_mem_real_of_regularField`).
 
 Together they give the positivity in the order of `ℂ`, our
 `DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields` (`Core/UnitLattice.lean`).
@@ -44,7 +49,8 @@ Together they give the positivity in the order of `ℂ`, our
   step at the field, is at least `γ₀ Σ_b |B(b)|²` on the functions `B` on `𝖻(𝒪)` with values in
   `𝔤` and `σ.Qt B = 0` (`thm:unit-lattice`(i), the proof up to its last sentence; `sorry`).
 * `CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`: there the operators of the
-  form preserve `𝔤` (`sorry`).
+  form preserve `𝔤` (from `exists_Qseq_oldSeq_mem_lie_of_regularField` and
+  `exists_dirichletG1_oldSeq_mem_real_of_regularField`, `sorry`).
 * `CoreLean.RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`: there the form is real on the
   functions with values in `𝔤` (proved from the statement above).
 
@@ -57,7 +63,7 @@ Together they give the positivity in the order of `ℂ`, our
   Dirichlet domain `Ω_D` the whole torus, and a coordinate setting `σ` of any radius which is the
   setting of the step at `U`.  The group is closed (`IsClosed G.mats`) and connected, the
   hypotheses of upstream's pieces (`retained_landau_operators`, `retained_plaquette_fields`,
-  `Btil_mem_lie`, `qinv_mem_lie`).  Our sequences of domains are cases
+  `Btil_mem_lie`, `inv_mem_lie`).  Our sequences of domains are cases
   (`DomainSeq.isStepSequence_toSeqDom`, `restrict_univ_mem_regularFields_iff`).
 * **Any radius.**  The form and `σ.Qt` read the setting only through `σ.cset` and `σ.Vref`
   (`RetainedUnit.unitForm_congr`, `CoordSetting.Qt_congr`), so they are the same at all the
@@ -83,7 +89,7 @@ Together they give the positivity in the order of `ℂ`, our
 * Core, `def:step-setting`, `def:coordinate-setting`, `def:regular-fields`, `def:unit-form`,
   `eq:unit-form`, `eq:unit-gauge-fixing`, `thm:unit-lattice`(i) and its proof
   (`eq:unit-poincare`, `eq:unit-circulations`, `eq:unit-pairs`), `lem:plaquette-fields`,
-  `thm:landau-operators`, `def:group`(ii).
+  `thm:landau-operators`(iv), `def:group`(i)(ii), `lem:lie-algebra`.
 -/
 
 open scoped Matrix
@@ -107,7 +113,7 @@ section Real
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **The operators of the form of the unit lattice preserve `𝔤`** (Core, `def:unit-form`,
-`eq:unit-form`, `eq:unit-gauge-fixing`; `def:group`(ii)): at the pair `(U, 𝐉)` of the old sequence
+`eq:unit-form`, `eq:unit-gauge-fixing`; `def:group`(i)): at the pair `(U, 𝐉)` of the old sequence
 on the Dirichlet domain `Ω_D` and the setting `σ`, the operators which `RetainedUnit.unitForm`
 applies to a function `B` map the functions with values in `𝔤` to such functions: the retained
 layer inverse of `QG₁Q^*` and `H₁` on the functions on the bonds of the layers, the map
@@ -240,7 +246,7 @@ theorem exists_le_re_unitForm_of_isStepAt (hGc : IsClosed G.mats)
   sorry
 
 /-- **The operators of the form of the unit lattice of a step preserve `𝔤`, in upstream's terms**
-(Core, `def:unit-form`, `eq:unit-form`; `def:group`(ii); used without statement in the proof of
+(Core, `def:unit-form`, `eq:unit-form`; `def:group`(i); used without statement in the proof of
 `thm:unit-lattice`(i), which treats `⟨B, Δ^{(n)} B⟩` as a real quadratic form of `B`): for a closed
 connected `G` there are numbers `a₉ > 0` and `M_c ≥ L`, depending on `L` and `G` only, such that
 in the setting of `exists_le_re_unitForm_of_isStepAt` (a sequence of a step with the block size
@@ -249,22 +255,13 @@ radius, `unitForm_congr`), the operators of upstream's form of the unit lattice 
 (the Dirichlet domain the torus) and `σ` map the functions with values in `𝔤` to such functions
 (`UnitFormPreservesLie`).
 
-The Core's reasons: the retained layer inverse of `QG₁Q^*` and `H₁` at a gauge field preserve `𝔤`
-(upstream: `retainedFluctuation_real_layer_inverse`, `retainedFluctuation_H1_real`, under their
-hypotheses), `h` and `C̃^{(2)}` at the real configuration `V^{(n)}` preserve `𝔤` (`hmap_mem_lie`,
-`qinv_mem_lie`), and `B̃(y, x) ∈ 𝔤` at a `G`-valued `V^{(n)}` with small quotients
-(`Btil_mem_lie`).  Upstream proves the realness of the form at the trivial field only
-(`DeltaAD_oneC_pair_im`).
-
-The route of a proof: upstream's lemmas do not apply as they stand.  `Btil_mem_lie` asks for a
-`G`-valued configuration on the whole torus, and `V^{(n)} = averaged S U n` is `G`-valued only
-where the plaquettes of `U` are small (on `Ω_n`), not globally; `qinv_mem_lie` and `hmap_mem_lie`
-ask for a real setting (`CoordSetting.IsReal`) of a small radius.  The natural route is to prove
-that `B̃(y, x)`, `(Lq_c)⁻¹` and `C̃^{(2)}(·)(c)` read `V^{(n)}` only on the blocks `B(up y)` and
-`B¹(c)`, and to replace `V^{(n)}` there by its `G`-valued extension `gExt`, as upstream's
-`step_bond_data` does.  The closedness and the connectedness of `G` are the hypotheses of
-upstream's operators of the pair (`retained_landau_operators`), on which the realness of the
-layer inverse and of `H₁` rests. -/
+The four operators: the retained layer inverse of `QG₁Q^*` and `H₁` preserve `𝔤` where `Q(U)` and
+`G₁` of the old sequence are real (`exists_layerInverse_H1_mem_lie_of_regularField`, from the named
+theorems `exists_Qseq_oldSeq_mem_lie_of_regularField` and
+`exists_dirichletG1_oldSeq_mem_real_of_regularField`); `h C̃^{(2)}` preserves `𝔤` at the setting of
+the step (`exists_hmap_Ct2_mem_of_isStepAt`); `B̃(y, x)` at `V^{(n)}` preserves `𝔤` at the points
+of `Γ_{n+1} ⊆ Ω_{n+1}` (`exists_Btil_mem_of_regularField`).  The last two read `V^{(n)}` only near
+`𝒪`, where it is `G`-valued with small plaquettes (upstream's `step_box_regular`). -/
 theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
     (L : ℕ) :
@@ -273,7 +270,22 @@ theorem exists_unitFormPreservesLie_of_isStepAt (hGc : IsClosed G.mats)
       ((S.L ^ S.mM : ℕ) : ℝ) * α ≤ a₉ → RegularField S hG U α →
       ∀ {rM : ℝ} (σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n), σ.IsStepAt S U →
         UnitFormPreservesLie hG S n Set.univ U (current (PairConcrete.aC S) hG U) σ := by
-  sorry
+  obtain ⟨a₁, ha₁, Mc, hMc, HL⟩ := exists_layerInverse_H1_mem_lie_of_regularField hGc hconn hG L
+  obtain ⟨a₂, ha₂, Hh⟩ := exists_hmap_Ct2_mem_of_isStepAt hGc hG L
+  obtain ⟨a₃, ha₃, HB⟩ := exists_Btil_mem_of_regularField hGc hG L
+  refine ⟨min a₁ (min a₂ a₃), lt_min ha₁ (lt_min ha₂ ha₃), Mc, hMc,
+    fun S hSL n hstep U α hα hMα hU rM σ hσ ↦ ?_⟩
+  have hM1 : (1 : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) :=
+    Nat.one_le_cast.2 (Nat.one_le_pow _ _ (by have := S.three_le_L; omega))
+  have hαa : α ≤ min a₁ (min a₂ a₃) := (le_mul_of_one_le_left hα hM1).trans hMα
+  have hstepL : IsStepSequence S n L := hstep.mono hMc
+  have HL' := HL S hSL hstep U hα (hαa.trans (min_le_left _ _)) hU
+  refine ⟨fun ν hν ↦ (HL' ν hν).1, fun ν hν ↦ (HL' ν hν).2,
+    Hh S hSL hstepL U hα (hαa.trans ((min_le_right _ _).trans (min_le_left _ _))) hU σ hσ,
+    fun X hX y hy x _ ↦ ?_⟩
+  rw [hσ.Vref_eq]
+  exact HB S hSL hstepL U hα (hαa.trans ((min_le_right _ _).trans (min_le_right _ _))) hU y
+    hy.1.1 x X hX
 
 /-- **The form of the unit lattice of a step is real on `𝔤`, in upstream's terms** (Core,
 `def:unit-form`, `eq:unit-form`; used without statement in the proof of `thm:unit-lattice`(i)):

@@ -27,6 +27,13 @@ def nextCentre {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (μ : Fin 4) : Site n
 def twoBlocks {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (μ : Fin 4) : Set (Site n) :=
   boxR y (loB h) (hiB h μ)
 
+/-- The union `B¹(c)` of the two blocks of a coarse bond is the box `y + [-h, 3h + 1]` in the
+direction `μ` and `y + [-h, h]` in the others, the box of `RelativeAverage.quotG_small`. -/
+theorem twoBlocks_eq_boxR {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (μ : Fin 4) :
+    twoBlocks y h μ = boxR y (loD h) (hiD h μ μ) := by
+  unfold twoBlocks loD loB hiD hiB
+  simp only [or_self]
+
 /-- The axial smallness lemma with the actual
 one-step average and with the constant \(59\sqrt N\) in the manuscript. -/
 def AxialSmallnessAt (G : GaugeGroup N) (h : ℕ) (t : TransportRule) (cax : ℝ) : Prop :=
