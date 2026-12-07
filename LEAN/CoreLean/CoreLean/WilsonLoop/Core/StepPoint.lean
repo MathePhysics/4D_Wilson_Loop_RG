@@ -36,6 +36,8 @@ filters on the points of a step of the steps with small data.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField`,
   `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField`: the background
   `U_{n+1}` lies in `𝔘(B_3 ε₁)` and is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` (`thm:minimiser`(i)).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`: the background
+  is in the axial gauge of its transport rule (`def:axial-gauge`).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
   the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.StepPoint.hasBasis_smallSteps`,
@@ -166,6 +168,19 @@ theorem IsStepSetting.isMinimal_stepBackgroundField
       (SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V)) := by
   rw [stepBackgroundField, SupportField.restrict_extend]
   exact isMinimal_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
+    D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
+    (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
+
+/-- **The background of a step is in the axial gauge of its rule** (Core,
+`def:step-setting`(iii), `def:axial-gauge`): for a connected `G`, in the setting of a step with
+`L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule `𝔱`, the background `U_{n+1}` is in the
+axial gauge of `𝔱` on the whole torus (`isAxialGaugeOn_axialMinimiser`). -/
+theorem IsStepSetting.isAxialGauge_stepBackgroundField
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hε₁ : ε₁ ≤ a₁v)
+    (𝔱 : TransportRule G S) :
+    D.IsAxialGauge 𝔱 hr (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) :=
+  isAxialGaugeOn_axialMinimiser G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit
     (hset.nonneg.trans hε₁) (hset.isRegularData.mono hε₁)
 

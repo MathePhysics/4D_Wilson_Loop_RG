@@ -209,6 +209,14 @@ info: 'CoreLean.WilsonLoop.StepPoint.e_add_succ_le' depends on axioms: [propext,
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.StepPoint.e_add_succ_le
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField
+
 /-! ### `Core.StepUnitData` -/
 
 /--

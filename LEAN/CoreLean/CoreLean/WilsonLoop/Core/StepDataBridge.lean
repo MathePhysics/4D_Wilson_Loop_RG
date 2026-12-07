@@ -1,9 +1,10 @@
 import CoreLean.RetainedUnitLinearisingStep
+import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 
 /-!
-# Our setting of a step as upstream's step — the coordinate setting at the background
+# Our setting of a step as upstream's step — upstream's data of a step, the coordinate setting
 
 Upstream formalises the setting of a step of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-setting`) as `RetainedUnit.IsStepSequence`
@@ -17,11 +18,14 @@ of the torus, and proves `prop:unit-linearising`(iv), the step, in those terms
 This file reads our setting of a step in upstream's terms: the sequence `D.toSeqDom` is a step
 (`IsStepSetting.isStepSequence`), the background is upstream's regular field with the constant
 `B₃ ε₁` and has the data `V` on the layers (`IsStepSetting.regularField_stepBackground`,
-`IsStepSetting.layerData_stepBackground`), so upstream's step
+`IsStepSetting.layerData_stepBackground`), and it is upstream's minimal and critical field.  For
+the mean rule `TransportRule.mean` of the step, the background is in upstream's axial gauge of the
+mean transports (`IsStepSetting.axialOnBlock_stepBackground`), so that our setting of a step is
+upstream's data of a step (`IsStepSetting.toStepData`).  Upstream's step
 (`RetainedUnit.retained_unit_linearising_step_of_regularField`) gives a setting of the coordinates
-at the background (`exists_coordSetting_stepBackground`).  With `Core/StepUnitFormSetting.lean` our
-form of the unit lattice of the step is upstream's form at that setting
-(`exists_coordSetting_unitForm_stepBackgroundData`).
+at the background (`exists_coordSetting_stepBackground`), for every transport rule.  With
+`Core/StepUnitFormSetting.lean` our form of the unit lattice of the step is upstream's form at that
+setting (`exists_coordSetting_unitForm_stepBackgroundData`).
 
 ## Main statements
 
@@ -34,6 +38,17 @@ form of the unit lattice of the step is upstream's form at that setting
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.criticalField_stepBackground`,
   `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.minimalField_stepBackground`: the background is
   upstream's critical field, and upstream's minimal field for `0 ≤ a^v_0 ≤ c₂`.
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.meanChains_stepBackgroundField`: along the chains
+  of the background the averages and the mean transports are defined (`def:axial-gauge`).
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.axialOnBlock_stepBackground`: the background of
+  the mean rule is in upstream's axial gauge `AxialOnBlock` of the mean transports;
+  `CoreLean.WilsonLoop.DomainSeq.eventually_meanChains_stepBackground`,
+  `CoreLean.WilsonLoop.DomainSeq.eventually_axialOnBlock_stepBackground`: the two statements at
+  the steps with small regular data.
+* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData`: our setting of a step, with the mean
+  rule, as upstream's `RetainedUnit.StepData` (`def:step-setting`(iii));
+  `CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground`: the same at the steps with small
+  data.
 * `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground`: `prop:unit-linearising`(iv)
   at the background of our step, for every transport rule: a setting of the coordinates of radius
@@ -51,30 +66,36 @@ form of the unit lattice of the step is upstream's form at that setting
   criticality, and its axial gauge for the *mean* transports (`RetainedGaugedBound.AxialOnBlock`,
   upstream's `.mean`, read with upstream's holomorphic averages).  At our background the fields
   of the data and of the regularity, the data, the minimality and the criticality of `U_{n+1}`
-  follow from `IsStepSetting`, under `1 ≤ B₃`, `B₃ ε₁ ≤ c₂` (the regularity of the data with
-  upstream's averages, and the data of `U_{n+1}`), `0 ≤ a^v_0 ≤ c₂` (the minimality, a bound which
-  the numbers of `thm:minimiser` satisfy) and `ε₁ ≤ ε_BF`, a parameter of upstream's structure
-  which `IsStepSetting` does not record.  The axial gauge does not follow: our background is in
-  the axial gauge of the transport rule `𝔱` of its definition, for every rule (`TransportRule`),
-  and the Core's mean rule is not yet an instance of `TransportRule` (`Core/AxialGauge.lean`).
-  So this file does not build a `StepData` of our background.  The other route is upstream's
-  `RetainedUnit.exists_stepData` (`RetainedStepFamily.lean`), which builds a `StepData` for given
-  regular data with upstream's own minimiser in its axial gauge of the mean transports; that
-  minimiser is our background only for the mean rule.
+  follow from `IsStepSetting`, for every transport rule, under `1 ≤ B₃`, `B₃ ε₁ ≤ c₂` (the
+  regularity of the data with upstream's averages, and the data of `U_{n+1}`), `0 ≤ a^v_0 ≤ c₂`
+  (the minimality, a bound which the numbers of `thm:minimiser` satisfy) and `ε₁ ≤ ε_BF`, a
+  parameter of upstream's structure which `IsStepSetting` does not record.  The axial gauge
+  holds for the Core's rule of the step, the mean rule `TransportRule.mean`
+  (`Core/MeanTransport.lean`): the background is in our axial gauge of its rule
+  (`IsStepSetting.isAxialGauge_stepBackgroundField`), and its plaquettes are small, so that along
+  its chains the averages and the mean transports are defined
+  (`IsStepSetting.meanChains_stepBackgroundField`, `Core/MeanChainsRegular.lean`) and
+  `Core/MeanTransportBridge.lean` turns our axial gauge into upstream's.  This needs
+  `2 B₃ ε₁ ≤ meanChainConst G r L`, a smallness depending on `L`, `G` and `r` (through the radius
+  `GaugeGroup.meanRadius G` of the domain of the mean rule), which also gives `B₃ ε₁ ≤ c₂`.  So
+  `IsStepSetting.toStepData` takes no hypothesis on the axial gauge.  Upstream's own route,
+  `RetainedUnit.exists_stepData` (`RetainedStepFamily.lean`), builds a `StepData` for given
+  regular data with upstream's minimiser; ours is our background.
 * **No `StepData` is needed for the setting of the coordinates.**  Upstream's proof of
   `prop:unit-linearising`(iv) reads only the regularity of `U_{n+1}` and its data, and is stated
   for those (`RetainedUnit.retained_unit_linearising_step_of_regularField`); the setting of the
   coordinates of this file is obtained from that form, for every transport rule.
 * **The number.**  The number `α` of `exists_coordSetting_stepBackground_of_le` combines
   upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`) with `2 c₂`, which
-  gives `B₃ ε₁ ≤ c₂` for the data of the background.  The statements hold eventually for the
-  filters `StepPoint.smallSteps` and `StepPoint.smallRegularSteps` (`Core/StepPoint.lean`).
+  gives `B₃ ε₁ ≤ c₂` for the data of the background; that of `exists_stepData_stepBackground` is
+  `meanChainConst G r L`.  The statements hold eventually for the filters
+  `StepPoint.smallSteps` and `StepPoint.smallRegularSteps` (`Core/StepPoint.lean`).
 
 ## References
 
-* Core, `def:step-setting`, `def:coordinate-setting`, `prop:unit-linearising`(iv),
-  `thm:minimiser`(i), `def:regular-fields`, `def:minimal`, `lem:average-domain`(i),
-  `def:unit-form`, `eq:unit-form`.
+* Core, `def:step-setting`, `def:axial-gauge`, `def:transports`, `def:coordinate-setting`,
+  `prop:unit-linearising`(iv), `thm:minimiser`(i), `def:regular-fields`, `def:minimal`,
+  `lem:average-domain`(i), `prop:regular-averages`(ii), `def:unit-form`, `eq:unit-form`.
 -/
 
 noncomputable section
@@ -85,8 +106,8 @@ variable {N : ℕ}
 
 namespace WilsonLoop
 
-open MultiscaleAverages Lattices SequenceIndex SequenceAverages RetainedGauge RetainedUnit
-  RetainedVariational
+open MultiscaleAverages Lattices SequenceIndex SequenceAverages RetainedGauge RetainedGaugedBound
+  RetainedUnit RetainedVariational
 
 /-! ### The setting of a step in upstream's terms -/
 
@@ -170,6 +191,148 @@ theorem IsStepSetting.minimalField_stepBackground
       ((D.stepBackground hr hG 𝔱 a₀v a₁v V).cast D.size_eq_N0) :=
   (isMinimal_restrict_univ_iff hr (hset.two_mul_L_le hLMc) hG ha₀ hc₀ _).1
     (hset.isMinimal_stepBackgroundField hconn hLMc hε₁ 𝔱)
+
+/-! ### The axial gauge of the mean rule and upstream's data of a step -/
+
+/-- **The averages and the mean transports are defined along the chains at the background of a
+step** (Core, `def:axial-gauge`: "gauge fields for which the averages and the transports below
+are defined"; `thm:minimiser`(i), `prop:regular-averages`(ii), `lem:average-domain`(i),
+`lem:block-holonomies`): for a connected `G`, in the setting of a step with `L ≤ M_c`, `0 ≤ B₃`,
+`ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ meanChainConst G r L`, for every transport rule, the background
+`U_{n+1}` has `DomainSeq.MeanChains`: its plaquettes in `Ω_i` are at most `B₃ ε₁ (a₀/a_i)²`
+(`IsStepSetting.plaqDev_stepBackgroundField_le`), and `DomainSeq.meanChains_of_plaqDev_le`. -/
+theorem IsStepSetting.meanChains_stepBackgroundField
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
+    (hε₁ : ε₁ ≤ a₁v) (hα : 2 * (B₃ * ε₁) ≤ meanChainConst G r S.L) (𝔱 : TransportRule G S) :
+    D.MeanChains hr (stepBackgroundField hr D Finset.univ hG 𝔱 a₀v a₁v V) :=
+  meanChains_of_plaqDev_le (mul_nonneg hB₃ hset.nonneg) hα fun _ hi _ _ _ hx ↦
+    hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ 𝔱 hi hx
+
+/-- **The background of a step is in upstream's axial gauge of the mean transports** (Core,
+`def:step-setting`(iii) with the mean transports, "Throughout this subsection the mean transports
+are used, 𝔱 = m"; `def:axial-gauge`): for a connected `G`, in the setting of a step with
+`L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ meanChainConst G r L`, the background `U_{n+1}` of
+the mean rule `TransportRule.mean` satisfies upstream's axial equations
+`CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the determining set: it is in our
+axial gauge of the mean rule (`IsStepSetting.isAxialGauge_stepBackgroundField`), the averages and
+the mean transports are defined along its chains (`IsStepSetting.meanChains_stepBackgroundField`),
+and `DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains`. -/
+theorem IsStepSetting.axialOnBlock_stepBackground
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 0 ≤ B₃)
+    (hε₁ : ε₁ ≤ a₁v) (hα : 2 * (B₃ * ε₁) ≤ meanChainConst G r S.L) (p : BPt D.toSeqDom) :
+    AxialOnBlock D.toSeqDom p
+      ((D.stepBackground hr hG (TransportRule.mean G S) a₀v a₁v V).cast D.size_eq_N0) :=
+  axialOnBlock_of_isAxialGauge_mean_of_meanChains
+    (hset.isAxialGauge_stepBackgroundField hconn hLMc hε₁ _)
+    (hset.meanChains_stepBackgroundField hconn hLMc hB₃ hε₁ hα _) p
+
+/-- **The mean chains at the steps with small regular data** (Core, `def:axial-gauge`,
+`def:step-setting`): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and `r`
+only, such that at every step with `L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α`, for every
+transport rule, the averages and the mean transports are defined along the chains of the
+background (`IsStepSetting.meanChains_stepBackgroundField`, with `α = meanChainConst G r L`). -/
+theorem eventually_meanChains_stepBackground
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
+      p.D.MeanChains hr (stepBackgroundField hr p.D Finset.univ hG p.𝔱 p.a₀v p.a₁v p.V) := by
+  rw [StepPoint.eventually_smallRegularSteps_iff]
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, fun p hSL ↦ absurd hSL p.S.L_pos.ne'⟩
+  refine ⟨meanChainConst G r L, meanChainConst_pos G hr.pos hL,
+    fun p hSL Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+  subst hSL
+  exact hset.meanChains_stepBackgroundField hconn hLMc hB₃ hε₁ (by linarith) p.𝔱
+
+/-- **Upstream's axial gauge of the mean transports at the steps with small regular data** (Core,
+`def:axial-gauge`, `def:step-setting`(iii) with the mean transports): for a connected `G` there
+is a number `α > 0`, depending on `L`, `G` and `r` only, such that at every step with `L ≤ M_c`,
+`0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` whose transport rule is the mean rule
+`TransportRule.mean`, the background is in upstream's axial gauge `AxialOnBlock` on every block
+of the determining set (`IsStepSetting.axialOnBlock_stepBackground`). -/
+theorem eventually_axialOnBlock_stepBackground
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
+      p.𝔱 = TransportRule.mean G p.S →
+        ∀ q : BPt p.seqDom, AxialOnBlock p.seqDom q ((p.background hr hG).cast p.D.size_eq_N0) := by
+  rw [StepPoint.eventually_smallRegularSteps_iff]
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, fun p hSL ↦ absurd hSL p.S.L_pos.ne'⟩
+  refine ⟨meanChainConst G r L, meanChainConst_pos G hr.pos hL,
+    fun p hSL Mc hset hLMc hB₃ hε₁ hα h𝔱 ↦ ?_⟩
+  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ := p
+  dsimp only at hSL hset hLMc hB₃ hε₁ hα h𝔱 ⊢
+  subst hSL h𝔱
+  exact hset.axialOnBlock_stepBackground hconn hLMc hB₃ hε₁ (by linarith)
+
+/-- **Our setting of a step as upstream's data of a step** (Core, `def:step-setting`(iii), with
+the mean transports of the step): in the setting of a step with `L ≤ M_c`, `1 ≤ B₃`,
+`2 B₃ ε₁ ≤ meanChainConst G r L`, `0 ≤ a^v_0 ≤ c₂` and `ε₁ ≤ ε_BF`, for a connected `G`,
+upstream's `RetainedUnit.StepData` with the data `V`, the constant `ε₁` and the minimal
+configuration `U_{n+1}`, the background of the mean rule `TransportRule.mean`.
+
+The fields: the regularity of the data with upstream's averages
+(`isRegularData_univ_iff_of_le_avgDomainConst`, from `ε₁ ≤ B₃ ε₁ ≤ c₂ ≤ α_M`),
+`IsStepSetting.regularField_stepBackground`, `IsStepSetting.minimalField_stepBackground`,
+`IsStepSetting.criticalField_stepBackground`, and the axial gauge of the mean transports
+`IsStepSetting.axialOnBlock_stepBackground`.  The bound `2 B₃ ε₁ ≤ meanChainConst G r L` gives
+`B₃ ε₁ ≤ c₂` and puts the quotients of the paths of the blocks of the averages within the radius
+of the domain of the mean rule; `ε_BF` is a parameter of upstream's structure which
+`IsStepSetting` does not record. -/
+@[simps -fullyApplied V ε₁ U]
+def IsStepSetting.toStepData
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc) (hB₃ : 1 ≤ B₃)
+    (hα : 2 * (B₃ * ε₁) ≤ meanChainConst G r S.L) (ha₀ : 0 ≤ a₀v)
+    (hc₀ : a₀v ≤ regAvgSmallConst G r S.L) {εBF : ℝ} (hεBF : ε₁ ≤ εBF) :
+    StepData hG D.toSeqDom a₀v a₁v B₃ εBF where
+  V := V.toLayer D
+  ε₁ := ε₁
+  ε₁_nonneg := hset.nonneg
+  ε₁_BF := hεBF
+  ε₁_small := hset.four_mul_le
+  V_G _ := (V _ _ _).2
+  regular := (isRegularData_univ_iff_of_le_avgDomainConst hr (hset.two_mul_L_le hLMc)
+      ((le_mul_of_one_le_left hset.nonneg hB₃).trans
+        ((le_regAvgSmallConst_of_two_mul_le_meanChainConst hα).trans
+          (regAvgSmallConst_le_avgDomainConst G)))).1 hset.isRegularData
+  U := (D.stepBackground hr hG (TransportRule.mean G S) a₀v a₁v V).cast D.size_eq_N0
+  U_regular := hset.regularField_stepBackground hconn hLMc (by linarith)
+    (hset.le_a₁v_of_one_le hB₃) _
+  minimal := hset.minimalField_stepBackground hconn hLMc (hset.le_a₁v_of_one_le hB₃) ha₀ hc₀ _
+  critical := hset.criticalField_stepBackground hconn hLMc (hset.le_a₁v_of_one_le hB₃) _
+  axial := hset.axialOnBlock_stepBackground hconn hLMc (by linarith) (hset.le_a₁v_of_one_le hB₃)
+    hα
+
+/-- **Upstream's data of a step at the steps with small data** (Core, `def:step-setting`(iii),
+with the mean transports): for a connected `G` there is a number `α > 0`, depending on `L`, `G`
+and `r` only, such that at every step with `L ≤ M_c`, `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α` whose transport
+rule is the mean rule `TransportRule.mean`, with `0 ≤ a^v_0 ≤ c₂`, and for every `ε_BF ≥ ε₁`,
+there is upstream's `RetainedUnit.StepData` with the data `V`, the constant `ε₁` and the minimal
+configuration `U_{n+1}`, the background (`IsStepSetting.toStepData`).  The number is
+`α = meanChainConst G r L`. -/
+theorem exists_stepData_stepBackground
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
+      p.𝔱 = TransportRule.mean G p.S → 0 ≤ p.a₀v → p.a₀v ≤ regAvgSmallConst G r p.S.L →
+        ∀ εBF : ℝ, p.ε₁ ≤ εBF → ∃ D : StepData hG p.seqDom p.a₀v p.a₁v p.B₃ εBF,
+          D.V = p.V.toLayer p.D ∧ D.ε₁ = p.ε₁ ∧
+            D.U = (p.background hr hG).cast p.D.size_eq_N0 := by
+  rw [StepPoint.eventually_smallSteps_iff]
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, fun p hSL ↦ absurd hSL p.S.L_pos.ne'⟩
+  refine ⟨meanChainConst G r L, meanChainConst_pos G hr.pos hL, fun p hSL Mc hset hLMc hB₃ hα h𝔱
+    ha₀ hc₀ εBF hεBF ↦ ?_⟩
+  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ := p
+  dsimp only at hSL hset hLMc hB₃ hα h𝔱 ha₀ hc₀ hεBF ⊢
+  subst hSL h𝔱
+  have hε₁ := hset.le_a₁v_of_one_le hB₃
+  have h2 : 2 * (B₃ * ε₁) ≤ meanChainConst G r S.L := by nlinarith [hset.nonneg]
+  exact ⟨hset.toStepData hconn hLMc hB₃ h2 ha₀ hc₀ hεBF, rfl, rfl, rfl⟩
 
 /-! ### The setting of the coordinates at the background -/
 

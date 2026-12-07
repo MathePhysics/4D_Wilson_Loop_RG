@@ -22,10 +22,10 @@ upstream's form of the unit lattice on the torus in the concrete operators
 (`Core/UnitFormBridge.lean`), along the transport of the block lattice
 (`Core/UnitFormDataCast.lean`) and at the data and the background of a step
 (`Core/StepUnitFormBridge.lean`, `Core/StepUnitFormSetting.lean`), and our setting of a step as
-upstream's, with the setting of the coordinates of upstream's step at the background
-(`Core/StepDataBridge.lean`, `RetainedUnitLinearisingStep.lean`).  The guards are grouped by the
-module which declares the result; each fails the build if the list of axioms of the declaration
-changes.
+upstream's, with upstream's data of a step for the mean rule and the setting of the coordinates
+of upstream's step at the background (`Core/StepDataBridge.lean`,
+`RetainedUnitLinearisingStep.lean`).  The guards are grouped by the module which declares the
+result; each fails the build if the list of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CompressedInverseRetract` -/
@@ -313,6 +313,70 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le' d
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.meanChains_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.meanChains_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.axialOnBlock_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.axialOnBlock_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_V' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_V
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_ε₁' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_ε₁
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_U' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_U
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.eventually_meanChains_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.eventually_meanChains_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.eventually_axialOnBlock_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.eventually_axialOnBlock_stepBackground
 
 /-! ### `Core.StepUnitFormBridge` -/
 
