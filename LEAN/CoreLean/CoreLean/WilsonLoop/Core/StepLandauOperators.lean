@@ -1,6 +1,7 @@
 import CoreLean.RetainedCriticalReference
 import CoreLean.RetainedLandauOperatorsFinal
 import CoreLean.RetainedPlaquetteFieldsUniform
+import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
@@ -30,14 +31,15 @@ truncation `D.truncate n`).
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_holdsOnRegularFieldsReblock`: there are constants depending on `L`
-  and `G` only for which `HoldsOnRegularFieldsReblock` holds. Free of `sorry`.
+  and `G` only for which `HoldsOnRegularFieldsReblock` holds.
 * `CoreLean.WilsonLoop.exists_holdsOnRegularFields`: the same on the sequence itself;
   `HoldsOnRegularFields.oldSeq` and `HoldsOnRegularFields.stepData` state it on upstream's old
   sequence of a step and at the data `stepData` of the step, the form in which upstream's
   `first_bound_at`, `landau_first_identity` and `unit_current_le` consume it.
-* `CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`: the conclusion of
-  `thm:landau-operators` does not depend on the block size of the sequence, at a fixed product
-  `R M`. This is the remark of the Core quoted above; it is the one open (`sorry`) step here.
+
+The remark of the Core quoted above, that the conclusion of `thm:landau-operators` does not depend
+on the block size of the sequence at a fixed product `R M`, is
+`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff` (`Core/ReblockInvariance.lean`).
 
 ## Implementation notes
 
@@ -55,18 +57,9 @@ c'₄ = c_rs = c_div = 1`, which upstream's `retained_landau_operators` allows) 
 `a = min (a₂ / (L^{m₁} C_pf + L³)) (c_box / ((20L + 3R₂) L^{m₁} L³))` and the block size bound
 `M_c` is a sum of the lower bounds which the two statements put on `M` and `R M`.
 
-On the open invariance under the block size: the sequence regarded with the block size `L^m`
-(`retainedBaseReblock`) has the fields `L`, `k`, `m_𝕋` and `Ω` of the sequence, but its
-fine-lattice model `toDomSeq` is not definitionally that of the sequence (its field `RM` is
-`R L^{M - m} L^m`, not `R L^M`), so `Iff.rfl` does not close the statement. Measured piece by
-piece, `Qseq`, `Qpseq`, `QseqStar`, `Gp`, `constraintOp`, `RsD`, `DeltaAD`, `dirichletDeltaPi`,
-`dirichletPcal`, `dirichletGpi`, `retainedLayerInverseL`, `pairLB`, `C2` and
-`RetainedPropagatorInvertible` agree by `rfl` at the two sequences, while `dirichletHpi` (even
-assembled with `congrArg₂` from parts which agree by `rfl`), `dirichletHpiTransposeCurrent`,
-`dirichletDelta2`, `dirichletG1Operator`, `dirichletG1` and `RetainedLandauCurrentClauses` exceed
-the recursion or heartbeat limits of the elaborator; the structures `RetainedLandauGreenBounds`
-and `BlockHolderCutoff` take the sequence as a parameter and transport by rebuilding the
-anonymous constructor.
+From the sequence regarded with the block size `L^{m₁}` back to the sequence itself
+(`HoldsOnRegularFields.of_reblock`) is the invariance of the conclusion under the block size,
+`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`.
 
 ## References
 
@@ -103,31 +96,6 @@ theorem toDomSeq_truncate_k (S : SeqDom) : (S.truncate S.k).toDomSeq = S.toDomSe
 
 end Lattices.SeqDom
 
-namespace WalkLocal
-
-variable [NeZero N] {S : SeqDom}
-
-/-- **The conclusion of `thm:landau-operators` does not depend on the block size**: it is the same
-for a sequence and for the sequence regarded with a smaller block size `L^m` and the separation
-`R L^{M - m}` (`retainedBaseReblock`), which has the same product `R M`. The Core states this in the
-proof of `thm:unit-lattice`: "the operators of Definitions `def:operators` and
-`def:landau-operators` do not involve the block size, which enters only the hypotheses of the two
-theorems".
-
-Open (`sorry`); see the implementation notes of the file for what blocks the proof by
-definitional unfolding. The statement is true: the two sequences have the same scales, domains,
-Dirichlet sets and spacings, and a scan of the constants on which `RetainedLandauOperatorsAt`
-depends finds none which reads the block size `mM`, the separation `R` or their product `RM`
-(the fields in which the two sequences differ). -/
-theorem retainedLandauOperatorsAt_retainedBaseReblock_iff {G : GaugeGroup N} (hG : G.LieInput)
-    {m : ℕ} (hm : m ≤ S.mM) (hC : RetainedBaseCells S m) (ΩD : Set (Tor (ellT S.L S.mT)))
-    (U : Config N (SequenceAverages.N0 S)) (X J : Form1 N (SequenceAverages.N0 S))
-    (γ δ B : ℝ) (Bβ : ℝ → ℝ) (Bmix : ℝ → ℝ → ℝ) :
-    RetainedLandauOperatorsAt (S := retainedBaseReblock S m hm hC) hG ΩD U X J γ δ B Bβ Bmix ↔
-      RetainedLandauOperatorsAt (S := S) hG ΩD U X J γ δ B Bβ Bmix := by
-  sorry
-
-end WalkLocal
 
 
 namespace WilsonLoop
@@ -165,11 +133,11 @@ def HoldsAt (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (γ : ℝ) : Pro
     K.Bmix
 
 /-- The conclusion of `thm:landau-operators` does not depend on the block size
-(`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`, open). -/
+(`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`). -/
 theorem holdsAt_retainedBaseReblock_iff (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
     (hC : RetainedBaseCells S m) (U : Config N (SequenceAverages.N0 S)) (γ : ℝ) :
     K.HoldsAt hG (retainedBaseReblock S m hm hC) U γ ↔ K.HoldsAt hG S U γ :=
-  retainedLandauOperatorsAt_retainedBaseReblock_iff hG hm hC univ U 0 _ γ _ _ _ _
+  retainedLandauOperatorsAt_retainedBaseReblock_iff hm hC hG univ U 0 _ γ _ _ _ _
 
 /-- The conclusion along an equality of sequences, at a configuration transported to their fine
 lattices. -/
@@ -207,7 +175,7 @@ variable {K hG}
 
 omit [CompactSpace G.carrier] in
 /-- The conclusion with the block size `L^m` gives the conclusion on the sequence itself, by the
-invariance under the block size (open). -/
+invariance under the block size. -/
 theorem HoldsOnRegularFields.of_reblock {L m Mc : ℕ} {a : ℝ}
     (h : K.HoldsOnRegularFieldsReblock hG L m Mc a) : K.HoldsOnRegularFields hG L Mc a := by
   intro S hS e he R _ D hM α hα hαa U hU
@@ -405,7 +373,7 @@ step (`HoldsOnRegularFields.oldSeq`, `HoldsOnRegularFields.stepData`), the form 
 of `thm:unit-lattice` uses it (upstream's `first_bound_at`, `landau_first_identity`,
 `unit_current_le`).
 
-It rests on the invariance under the block size,
+It follows from `exists_holdsOnRegularFieldsReblock` by the invariance under the block size,
 `WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`. -/
 theorem exists_holdsOnRegularFields
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)

@@ -1,5 +1,6 @@
 import CoreLean.RetainedBasePairSetting
 import CoreLean.WalkDirichletRegularity
+import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.StepLandauOperators
 
 /-!
@@ -10,12 +11,105 @@ pair `(U, J(U))` of a field `U` of the set `𝔘(α)` of a sequence of domains, 
 size `M₁` (the step "The background" of the proof of `thm:unit-lattice` in the Core), and the
 additions to upstream's API which they use (the transport of the current along a change of the
 lattice size, the perturbation `0` as a regular covariant field, the projections of the reblocked
-sequence). The results on the sequence itself, and the invariance under the block size which gives
-them, record `sorryAx` through
-`CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`. The guards are grouped by
-the module which declares the result; each fails the build if the list of axioms of the declaration
-changes.
+sequence), and the results of `Core/ReblockInvariance.lean`: the operators of the Dirichlet
+Landau-gauge chain and the conclusion of `thm:landau-operators` do not depend on the block size. The
+guards are grouped by the module which declares the result; each fails the build if the list of
+axioms of the declaration changes.
 -/
+
+/-! ### `Core.ReblockInvariance` -/
+
+/--
+info: 'CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock
+
+/--
+info: 'CoreLean.SFBounds.RsD_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SFBounds.RsD_retainedBaseReblock
+
+/--
+info: 'CoreLean.SFBounds.DeltaAD_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SFBounds.DeltaAD_retainedBaseReblock
+
+/--
+info: 'CoreLean.SFBounds.GsD_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SFBounds.GsD_retainedBaseReblock
+
+/--
+info: 'CoreLean.PairConcrete.dirichletGpi_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.PairConcrete.dirichletGpi_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.dirichletG1_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletG1_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.dirichletHpi_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletHpi_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.dirichletH1_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletH1_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.dirichletDelta2_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.dirichletDelta2_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.retainedLandauGreenBounds_retainedBaseReblock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLandauGreenBounds_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.retainedLandauCurrentClauses_retainedBaseReblock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLandauCurrentClauses_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock
+
+/--
+info: 'CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff
 
 /-! ### `Core.StepLandauOperators` -/
 
@@ -26,17 +120,7 @@ info: 'CoreLean.Lattices.SeqDom.toDomSeq_truncate_k' depends on axioms: [propext
 #print axioms CoreLean.Lattices.SeqDom.toDomSeq_truncate_k
 
 /--
-info: 'CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff
-
-/--
 info: 'CoreLean.WilsonLoop.LandauOperatorsConstants.holdsAt_retainedBaseReblock_iff' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -53,7 +137,6 @@ info: 'CoreLean.WilsonLoop.LandauOperatorsConstants.holdsAt_cast_congr' depends 
 
 /--
 info: 'CoreLean.WilsonLoop.LandauOperatorsConstants.HoldsOnRegularFields.of_reblock' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -103,7 +186,7 @@ info: 'CoreLean.WilsonLoop.exists_holdsOnRegularFieldsReblock' depends on axioms
 #print axioms CoreLean.WilsonLoop.exists_holdsOnRegularFieldsReblock
 
 /--
-info: 'CoreLean.WilsonLoop.exists_holdsOnRegularFields' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.exists_holdsOnRegularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.exists_holdsOnRegularFields
