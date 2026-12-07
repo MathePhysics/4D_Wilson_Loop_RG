@@ -739,6 +739,18 @@ info: 'CoreLean.WilsonLoop.unitGaugeForm_congr_config' depends on axioms: [prope
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitGaugeForm_congr_config
 
+/--
+info: 'CoreLean.RelativeAverage.quotG_eq_of_holG_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.quotG_eq_of_holG_eq
+
+/--
+info: 'CoreLean.RelativeAverage.trans_eq_of_holG_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.trans_eq_of_holG_eq
+
 /-! ### `Core.UnitLattice` -/
 
 /--

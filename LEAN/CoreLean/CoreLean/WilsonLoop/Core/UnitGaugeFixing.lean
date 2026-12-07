@@ -43,7 +43,8 @@ configuration `V` (complex, in `GL(N, ℂ)`) and any finite set `ys` of sites of
   path sums of `B` along the paths of `𝐆(y, x)`.
 * `CoreLean.Config.hasBlockMeanTransports_gauge_iff`: the condition is invariant under the
   unitary gauge transformations.
-* `CoreLean.RelativeAverage.trans_congr`, `CoreLean.WilsonLoop.unitTransport_congr_config`,
+* `CoreLean.RelativeAverage.trans_eq_of_holG_eq`, `CoreLean.RelativeAverage.trans_congr`,
+  `CoreLean.WilsonLoop.unitTransport_congr_config`,
   `unitTransportLin_congr_config`, `unitGaugeForm_congr_config`: locality in the configuration;
   the transports of the block of `y` read the configuration on the bonds of `B(L y)` only.
 
@@ -252,6 +253,22 @@ theorem _root_.CoreLean.RelativeAverage.bm_of_mem_stair {n : ℕ} [NeZero n] {h 
   rw [zero_add] at hs hp
   exact ⟨hs ▸ bm_ofs hn hv, hp ▸ bm_ofs hn hv'⟩
 
+/-- The quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` depend on the configuration only
+through the parallel transports along these paths. -/
+theorem _root_.CoreLean.RelativeAverage.quotG_eq_of_holG_eq {n : ℕ} {h : ℕ} {y y' : Site n}
+    {V V' : Config N n} {x : Pts h} (hV : holG V y h x = holG V' y' h x) :
+    quotG V y h x = quotG V' y' h x := by
+  unfold quotG
+  rw [hV]
+
+/-- The transport `V(y, x) = m({V(Γ)}_{Γ ∈ 𝐆(y, x)})` depends on the configuration only through
+the parallel transports along the paths of `𝐆(y, x)`. -/
+theorem _root_.CoreLean.RelativeAverage.trans_eq_of_holG_eq {n : ℕ} [NeZero n] {h : ℕ}
+    {y y' : Site n} {V V' : Config N n} {x : Pts h} (hV : holG V y h x = holG V' y' h x) :
+    RelativeAverage.trans V y h x = RelativeAverage.trans V' y' h x := by
+  unfold RelativeAverage.trans expsG
+  rw [hV]
+
 /-- **Locality of the transport `V(y, x)` in the configuration** (Core, `def:group-mean`(ii)): two
 configurations which agree on the positive bonds with both ends in the block `B(y)` have the same
 holonomies along the paths of `𝐆(y, x)`, hence the same transport, on a lattice with
@@ -259,13 +276,11 @@ holonomies along the paths of `𝐆(y, x)`, hence the same transport, on a latti
 theorem _root_.CoreLean.RelativeAverage.trans_congr {n : ℕ} [NeZero n] {h : ℕ}
     (hn : 4 * h + 2 ≤ n) {y : Site n} {V V' : Config N n}
     (hV : ∀ σ w, Bm y h w → Bm y h (w + unit n σ) → V σ w = V' σ w) (x : Pts h) :
-    trans V y h x = trans V' y h x := by
-  have hhol : ∀ Γ, holG V y h x Γ = holG V' y h x Γ := fun Γ ↦
+    trans V y h x = trans V' y h x :=
+  RelativeAverage.trans_eq_of_holG_eq <| funext fun Γ ↦
     StraightExtension.hol_congr_of _ fun _ ht ↦ Config.val_eq_of_forall_pos
       (RelativeAverage.bm_of_mem_stair hn y x Γ ht).1
       (RelativeAverage.bm_of_mem_stair hn y x Γ ht).2 hV
-  have hexps : expsG V y h x = expsG V' y h x := funext fun i ↦ by simp only [expsG, hhol]
-  rw [RelativeAverage.trans, RelativeAverage.trans, hexps, hhol]
 
 variable {m : ℕ} {L : ℕ} [NeZero (L * m)]
 

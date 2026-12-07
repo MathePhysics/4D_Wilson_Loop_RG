@@ -3,17 +3,18 @@ import CoreLean.WilsonLoop.Core.AxialMinimiser
 import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
+import CoreLean.WilsonLoop.Core.MeanTransport
 
 /-!
 # Axiom guards: the axial gauge of the Core (`Core/AxialGauge.lean`)
 
 Guards for the transport rules and the axial gauge of a sequence of domains (`def:transports`,
 `def:axial-gauge`, `lem:axial-representative`, `Core/AxialGauge.lean`), the axial transport rule
-(`Core/AxialTransport.lean`), the minimiser in the axial gauge (`thm:minimiser`(i), (ii),
-`Core/AxialMinimiser.lean`) and the background of the densities in the axial gauge
-(`Core/DensityAxialBackground.lean`).  All are
-proved from the three standard axioms.  Each guard fails the build if the list of axioms of the
-declaration changes.
+(`Core/AxialTransport.lean`), the mean transport rule (`Core/MeanTransport.lean`), the minimiser
+in the axial gauge (`thm:minimiser`(i), (ii), `Core/AxialMinimiser.lean`) and the background of
+the densities in the axial gauge (`Core/DensityAxialBackground.lean`).  All are proved from the
+three standard axioms.  Each guard fails the build if the list of axioms of the declaration
+changes.
 -/
 
 /-! ### `Core.AxialGauge` -/
@@ -474,6 +475,30 @@ info: 'CoreLean.WilsonLoop.TransportRule.ax_transport' depends on axioms: [prope
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.ax_transport
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le_of_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le_of_partial
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_site_of_mem_stair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_site_of_mem_stair
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_plus_of_mem_stair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_plus_of_mem_stair
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.hol_stair_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.hol_stair_congr
+
 /-! ### `Core.DensityAxialBackground` -/
 
 /--
@@ -504,3 +529,254 @@ info: 'CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Label.containsΩOneBonds_supportPlus
 
+/-! ### `Core.MeanTransport` -/
+
+/--
+info: 'CoreLean.GaugeGroup.IsMeanRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsMeanRadius
+
+/--
+info: 'CoreLean.GaugeGroup.IsMeanRadius.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsMeanRadius.mono
+
+/--
+info: 'CoreLean.GaugeGroup.IsMeanRadius.le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsMeanRadius.le
+
+/--
+info: 'CoreLean.GaugeGroup.exists_isMeanRadius_of_isClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.exists_isMeanRadius_of_isClosed
+
+/--
+info: 'CoreLean.GaugeGroup.exists_isMeanRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.exists_isMeanRadius
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadius
+
+/--
+info: 'CoreLean.GaugeGroup.isMeanRadius_meanRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isMeanRadius_meanRadius
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadius_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadius_pos
+
+/--
+info: 'CoreLean.RelativeAverage.trans_gauge_of_norm_quotG_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.trans_gauge_of_norm_quotG_sub_one_le
+
+/--
+info: 'CoreLean.RelativeAverage.continuous_quotG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.continuous_quotG
+
+/--
+info: 'CoreLean.RelativeAverage.isClosed_setOf_norm_quotG_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.isClosed_setOf_norm_quotG_sub_one_le
+
+/--
+info: 'CoreLean.RelativeAverage.continuousOn_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.continuousOn_trans
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockPt
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.offP_blockPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.offP_blockPt
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.ofs_offP_blockPt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.ofs_offP_blockPt
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.blockPt_of_blockCentre_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.blockPt_of_blockCentre_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.MeanDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.MeanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.MeanDomain.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.MeanDomain.mono
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanDomain_gauge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanDomain_gauge_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.isClosed_setOf_meanDomain' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.isClosed_setOf_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanDomain_of_blockCentre_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanDomain_of_blockCentre_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.holG_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.holG_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanDomain_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanDomain_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_of_blockCentre_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_of_blockCentre_eq
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.continuousOn_meanTrans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.continuousOn_meanTrans
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_mem
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.coe_meanOfRadiusTransport_of_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.coe_meanOfRadiusTransport_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport_of_not_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport_of_not_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_of_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_of_not_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_of_not_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_eq
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.mean
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_of_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_of_meanDomain
+
+/--
+info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_of_not_meanDomain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_of_not_meanDomain

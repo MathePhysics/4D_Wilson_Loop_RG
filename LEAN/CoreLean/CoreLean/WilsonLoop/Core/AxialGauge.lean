@@ -73,8 +73,9 @@ gauge.  This file formalises these statements.
   `lem:covariant-gauge`(iii)).  The rule `ax` (the transport
   along the path which traverses the coordinates in increasing order) is
   `CoreLean.WilsonLoop.TransportRule.ax` (`Core/AxialTransport.lean`); the rule `m` (the group
-  mean of `def:group-mean`(ii)) is an instance still to be supplied.  Every statement here holds
-  for both.
+  mean of `def:group-mean`(ii)) is `CoreLean.WilsonLoop.TransportRule.mean`
+  (`Core/MeanTransport.lean`), the Core's partial rule extended off the domain of the mean by
+  `ax`.  Every statement here holds for both.
 * **Upstream's axial gauge.**  Upstream's `CoreLean.RetainedGauge.TransportRule` (`.axial | .mean`,
   `RetainedLandauGaugeData.lean`) names the Core's two rules, and
   `CoreLean.RetainedGauge.InAxialGauge` is `def:axial-gauge` relative to `U₀` for the
@@ -234,7 +235,8 @@ end Scales
 point `x` to `x`, with the properties of the Core's two rules `ax` and `m` which the theory uses:
 the covariance `V^u_𝔱(y, x) = u(y) V_𝔱(y, x) u(x)⁻¹`, the trivial transport at a centre, the
 locality (the transport reads `V` on the bonds of the block `B¹(y)` only) and the measurability in
-`V`.  The rule `ax` is `CoreLean.WilsonLoop.TransportRule.ax`.  See the module docstring. -/
+`V`.  The rule `ax` is `CoreLean.WilsonLoop.TransportRule.ax`, the rule `m` is
+`CoreLean.WilsonLoop.TransportRule.mean`.  See the module docstring. -/
 structure TransportRule (G : GaugeGroup N) (S : Scales) where
   /-- The transport `V_𝔱(y, x)` from the centre `y` of the block of order one of `x` to `x`. -/
   transport (n : ℕ) (hn : n + 1 ≤ S.k) : GField G (S.cellNum n) → Site (S.cellNum n) → G.carrier

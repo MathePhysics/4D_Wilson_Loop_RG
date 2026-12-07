@@ -25,6 +25,11 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
   of the centre of its block of order one in every coordinate;
   `CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le`: conversely, a point within
   `(L - 1) / 2` of the centre lies in the block.
+* `CoreLean.WilsonLoop.Scales.parent_site_of_mem_stair`,
+  `CoreLean.WilsonLoop.Scales.parent_plus_of_mem_stair`: a staircase path from the centre of a
+  block, of any order of the coordinates and with offsets at most `(L - 1) / 2`, stays in the
+  block; `CoreLean.WilsonLoop.Scales.hol_stair_congr`: its parallel transport reads the
+  configuration in the block only.  These serve both rules: the paths of `𝐆(y, x)` are such paths.
 * `CoreLean.WilsonLoop.Scales.isPathFromTo_axialBlockPath`: the axial path joins the centre to the
   point; `CoreLean.WilsonLoop.Scales.parent_site_of_mem_axialBlockPath`,
   `CoreLean.WilsonLoop.Scales.parent_plus_of_mem_axialBlockPath`: it stays in the block.
@@ -36,9 +41,10 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
   `CoreLean.BlockPaths.Pts` and the path of the coordinates with a nonzero offset in increasing
   order (the segments of length zero are empty, so the two paths agree); here the points of the
   block are the points of `T^{(n)}` and the values lie in `G`.
-* The rule `m` (the group mean of `def:group-mean`(ii), upstream's `CoreLean.trans`) is covariant
-  only where the mean is defined (upstream's `CoreLean.trans_gauge` asks the exponents to be
-  small); it needs a covariant extension off this domain and is not supplied here.
+* The rule `m` (the group mean of `def:group-mean`(ii), upstream's
+  `CoreLean.RelativeAverage.trans`) is covariant only where the mean is defined; it is
+  `CoreLean.WilsonLoop.TransportRule.mean` (`Core/MeanTransport.lean`), extended off its domain
+  by the rule `ax` of this file.
 
 ## References
 
@@ -152,37 +158,82 @@ theorem axialBlockPath_of_blockCentre_eq {z : Site (S.cellNum n)}
     simp [axialOffset, h]
   simp [axialBlockPath, h0, LatticeBox.axialOrder, stair, segZ, seg]
 
-/-- The points of the axial path lie within `(L - 1) / 2` of the centre in every coordinate. -/
-theorem cd_sub_blockCentre_le_of_partial {z : Site (S.cellNum n)} {v : Fin 4 → ℤ}
-    (hv : Partial 0 (S.axialOffset hn z) LatticeBox.axialOrder v) (μ : Fin 4) :
+/-! ### Staircase paths from the centre of a block -/
+
+/-- The points of a staircase path from the centre of the block of order one of `z`, with offsets
+`m` at most `(L - 1) / 2` and any list of coordinates, lie within `(L - 1) / 2` of the centre in
+every coordinate. -/
+theorem cd_sub_blockCentre_le_of_partial {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) {l : List (Fin 4)} {v : Fin 4 → ℤ}
+    (hv : Partial 0 m l v) (μ : Fin 4) :
     cd (ofs (S.blockCentre n hn z) v μ - S.blockCentre n hn z μ) ≤ (S.L - 1) / 2 := by
-  have hb := (hv μ).2 (by fin_cases μ <;> simp [LatticeBox.axialOrder])
-  rw [Pi.zero_apply, sub_zero] at hb
-  have hle : (v μ).natAbs ≤ (S.axialOffset hn z μ).natAbs := by
-    obtain ⟨h1, h2⟩ := hb
-    rcases le_total 0 (S.axialOffset hn z μ) with h | h
-    · rw [min_eq_left h] at h1; rw [max_eq_right h] at h2; omega
-    · rw [min_eq_right h] at h1; rw [max_eq_left h] at h2; omega
+  have hle : (v μ).natAbs ≤ (m μ).natAbs := by
+    by_cases hμ : μ ∈ l
+    · have hb := (hv μ).2 hμ
+      rw [Pi.zero_apply, sub_zero] at hb
+      obtain ⟨h1, h2⟩ := hb
+      rcases le_total 0 (m μ) with h | h
+      · rw [min_eq_left h] at h1; rw [max_eq_right h] at h2; omega
+      · rw [min_eq_right h] at h1; rw [max_eq_left h] at h2; omega
+    · rw [(hv μ).1 hμ, Pi.zero_apply, Int.natAbs_zero]
+      exact Nat.zero_le _
   simp only [ofs, Pi.add_apply, add_sub_cancel_left]
-  exact (cd_intCast_le _).trans (hle.trans (S.natAbs_axialOffset_le hn z μ))
+  exact (cd_intCast_le _).trans (hle.trans (hm μ))
+
+/-- **A staircase path from the centre of a block stays in the block, first ends** (Core,
+`def:block-paths`(i)): the bonds of the path `stair y m l` from the centre `y` of the block of
+order one of `z`, for offsets `m` at most `(L - 1) / 2` and any list `l` of distinct coordinates,
+start in the block.  The paths of `𝐆(y, x)` of every order are of this form. -/
+theorem parent_site_of_mem_stair {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) {l : List (Fin 4)} (hl : l.Nodup)
+    {b : Bond (S.cellNum n)} (hb : b ∈ stair (S.blockCentre n hn z) m l 0) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.site =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  obtain ⟨v, -, hv, -, hs, -⟩ := mem_stair _ _ _ _ hl b hb
+  rw [hs]
+  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hm hv)
+
+/-- **A staircase path from the centre of a block stays in the block, second ends**: the bonds of
+the path `stair y m l` from the centre `y` of the block of order one of `z`, for offsets `m` at
+most `(L - 1) / 2` and any list `l` of distinct coordinates, end in the block. -/
+theorem parent_plus_of_mem_stair {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) {l : List (Fin 4)} (hl : l.Nodup)
+    {b : Bond (S.cellNum n)} (hb : b ∈ stair (S.blockCentre n hn z) m l 0) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.plus =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  obtain ⟨-, v, -, hv, -, hp⟩ := mem_stair _ _ _ _ hl b hb
+  rw [hp]
+  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hm hv)
 
 /-- The bonds of the axial path start in the block. -/
 theorem parent_site_of_mem_axialBlockPath {z : Site (S.cellNum n)} {b : Bond (S.cellNum n)}
     (hb : b ∈ S.axialBlockPath hn z) :
     CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.site =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
-  obtain ⟨v, -, hv, -, hs, -⟩ := mem_stair _ _ _ _ LatticeBox.nodup_axialOrder b hb
-  rw [hs]
-  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hv)
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z :=
+  S.parent_site_of_mem_stair hn (S.natAbs_axialOffset_le hn z) LatticeBox.nodup_axialOrder hb
 
 /-- The bonds of the axial path end in the block. -/
 theorem parent_plus_of_mem_axialBlockPath {z : Site (S.cellNum n)} {b : Bond (S.cellNum n)}
     (hb : b ∈ S.axialBlockPath hn z) :
     CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) b.plus =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
-  obtain ⟨-, v, -, hv, -, hp⟩ := mem_stair _ _ _ _ LatticeBox.nodup_axialOrder b hb
-  rw [hp]
-  exact S.parent_eq_of_cd_sub_blockCentre_le hn (S.cd_sub_blockCentre_le_of_partial hn hv)
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z :=
+  S.parent_plus_of_mem_stair hn (S.natAbs_axialOffset_le hn z) LatticeBox.nodup_axialOrder hb
+
+/-- **A staircase path from the centre of a block reads the field in the block**: two
+configurations which agree on the positive bonds with both ends in the block of order one of `z`
+have the same parallel transport along every staircase path from the centre of the block with
+offsets at most `(L - 1) / 2` and distinct coordinates. -/
+theorem hol_stair_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
+    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
+          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
+          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+        U μ w = U' μ w)
+    {m : Fin 4 → ℤ} (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) {l : List (Fin 4)} (hl : l.Nodup) :
+    U.hol (stair (S.blockCentre n hn z) m l 0) = U'.hol (stair (S.blockCentre n hn z) m l 0) :=
+  congrArg List.prod (List.map_congr_left fun _ hb ↦ Config.val_eq_of_forall_pos
+    (S.parent_site_of_mem_stair hn hm hl hb) (S.parent_plus_of_mem_stair hn hm hl hb) h)
 
 end Scales
 
@@ -205,10 +256,9 @@ def ax : TransportRule G S where
   transport_of_blockCentre_eq n hn V z h := by
     rw [S.axialBlockPath_of_blockCentre_eq hn h]
     rfl
-  transport_congr n hn V V' z h := by
-    rw [GField.hol_eq_prod, GField.hol_eq_prod]
-    exact congrArg List.prod (List.map_congr_left fun b hb ↦ GField.val_eq_of_forall_pos
-      (S.parent_site_of_mem_axialBlockPath hn hb) (S.parent_plus_of_mem_axialBlockPath hn hb) h)
+  transport_congr n hn V V' z h := Subtype.ext <|
+    S.hol_stair_congr hn (fun μ w hw hw' ↦ congrArg Subtype.val (h μ w hw hw'))
+      (S.natAbs_axialOffset_le hn z) LatticeBox.nodup_axialOrder
   measurable_transport n hn z := (GField.continuous_hol _).measurable
 
 /-- The axial transport is the value of the field on the axial path. -/
