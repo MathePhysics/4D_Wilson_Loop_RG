@@ -35,7 +35,9 @@ filters on the points of a step of the steps with small data.
 
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_stepBackgroundField`,
   `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField`: the background
-  `U_{n+1}` lies in `𝔘(B_3 ε₁)` and is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` (`thm:minimiser`(i)).
+  `U_{n+1}` lies in `𝔘(B_3 ε₁)` and is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` (`thm:minimiser`(i));
+  `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_max_stepBackgroundField`: it
+  lies in `𝔘(max(B_3, 0) ε₁)` for all numbers `a^v_0, a^v_1, B_3`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField`: the background
   is in the axial gauge of its transport rule (`def:axial-gauge`).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
@@ -155,6 +157,34 @@ theorem IsStepSetting.mem_regularFields_stepBackgroundField
   exact axialMinimiser_mem_regularFields G.isClosed_mats hconn (hset.two_mul_L_le hLMc)
     D.containsLayerBlocks_univ D.containsΩOneBonds_univ hset.minimalOrbit hset.nonneg hε₁
     hset.isRegularData
+
+/-- **The background of a step lies in `𝔘(max(B₃, 0) ε₁)`, for all numbers** (Core,
+`thm:minimiser`(i)): for a connected `G`, in the setting of a step with `L ≤ M_c`, for every
+transport rule, the background `U_{n+1}` lies in `𝔘(max(B₃, 0) ε₁)`, with no condition on the
+numbers `a^v_0, a^v_1, B_3` of `thm:minimiser`.  For data regular with the constant `a^v_1` the
+minimiser lies in `𝔘(B₃ min(ε₁, a^v_1))` (`axialMinimiser_mem_regularFields`, with
+`a^v_1 ≥ 0` by `IsRegularData.nonneg`); for the other data it is the junk value `1`
+(`one_mem_regularFields`).  For `ε₁ ≤ a^v_1` and `B₃ ≥ 0` this is
+`IsStepSetting.mem_regularFields_stepBackgroundField`. -/
+theorem IsStepSetting.mem_regularFields_max_stepBackgroundField
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁) (hLMc : S.L ≤ Mc)
+    (𝔱 : TransportRule G S) :
+    SupportField.restrict univ (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V) ∈
+      regularFields D univ hG (max B₃ 0 * ε₁) := by
+  rw [stepBackgroundField, SupportField.restrict_extend]
+  by_cases hV : IsRegularData hr D univ V a₁v
+  · have hε : IsRegularData hr D univ V (min ε₁ a₁v) := by
+      rcases min_choice ε₁ a₁v with h | h <;> rw [h]
+      exacts [hset.isRegularData, hV]
+    refine regularFields_mono ?_ (axialMinimiser_mem_regularFields G.isClosed_mats hconn
+      (hset.two_mul_L_le hLMc) D.containsLayerBlocks_univ D.containsΩOneBonds_univ
+      hset.minimalOrbit hε.nonneg (min_le_right _ _) hε)
+    calc B₃ * min ε₁ a₁v ≤ max B₃ 0 * min ε₁ a₁v :=
+          mul_le_mul_of_nonneg_right (le_max_left _ _) hε.nonneg
+      _ ≤ max B₃ 0 * ε₁ := mul_le_mul_of_nonneg_left (min_le_left _ _) (le_max_right _ _)
+  · rw [axialMinimiser_of_not_isRegularData hV]
+    exact one_mem_regularFields (mul_nonneg (le_max_right _ _) hset.nonneg)
 
 /-- **The background of a step is minimal** (Core, `def:step-setting`(iii), `thm:minimiser`(i)):
 for a connected `G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport
@@ -295,6 +325,14 @@ abbrev current : Form1 N p.S.size :=
 `(U_{n+1}, J(U_{n+1}))` (`DomainSeq.stepBackgroundData`, Core `def:unit-form`). -/
 abbrev backgroundData : UnitFormData N p.S.L (p.S.cellNum (p.n + 1)) :=
   p.D.stepBackgroundData hr hG p.𝔱 p.a₀v p.a₁v p.n p.succ_le_k p.V
+
+/-- The data of the form at the point `p` are the data of the step at the pair
+`(U_{n+1}, J(U_{n+1}))`, the background field read as a configuration. -/
+theorem backgroundData_eq : p.backgroundData hr hG =
+    p.D.stepData r p.n p.succ_le_k (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V).toConfig
+      (CoreLean.current (p.S.spacing 0 : ℂ) hG
+        (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V).toConfig) :=
+  rfl
 
 end StepPoint
 

@@ -190,6 +190,12 @@ info: 'CoreLean.WilsonLoop.piOrthonormalCoords_apply_eq_repr' depends on axioms:
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.piOrthonormalCoords_apply_eq_repr
 
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_self_eq_sum_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_self_eq_sum_norm_sq
+
 /-! ### `Core.GaussianFormBridge` -/
 
 /--

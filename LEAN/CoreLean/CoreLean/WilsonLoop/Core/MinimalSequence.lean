@@ -395,6 +395,29 @@ theorem mem_layerPlaquettes_iff_isDataPlaquette {j : ℕ} {hj : j ≤ S.k}
     p ∈ D.layerPlaquettes j hj ↔ p.2.1 < p.2.2 ∧ D.IsDataPlaquette j hj p :=
   D.mem_layerPlaquettes
 
+/-- **Some layer has a plaquette of the data** (infrastructure, no label; Core,
+`def:minimal-sequence`, `def:regular-fields`): the deepest nonempty domain `Ω_j` (`Ω_0 = 𝕋`,
+`Ω_j = ∅` for `j > k`) is a union of cells of `T^{(j)}`, so it contains the centre `y` of a cell,
+and the plaquette `p_{01}(y)` has a corner in `Ω_j` and none in `Ω_{j+1} = ∅`. -/
+theorem exists_mem_layerPlaquettes : ∃ j, ∃ hj : j ≤ S.k, (D.layerPlaquettes j hj).Nonempty := by
+  classical
+  have hex : ∃ j, D.Ω (j + 1) = ∅ := ⟨S.k, D.Ω_eq_empty _ S.k.lt_succ_self⟩
+  have hj₁ : D.Ω (Nat.find hex + 1) = ∅ := Nat.find_spec hex
+  have hne : (D.Ω (Nat.find hex)).Nonempty := by
+    rcases h : Nat.find hex with _ | i
+    · rw [D.Ω_zero]
+      exact univ_nonempty
+    · exact nonempty_iff_ne_empty.2 (Nat.find_min hex (h ▸ i.lt_succ_self))
+  have hjk : Nat.find hex ≤ S.k := by
+    by_contra h
+    rw [D.Ω_eq_empty _ (not_le.1 h)] at hne
+    exact not_nonempty_empty hne
+  obtain ⟨x, hx⟩ := hne
+  have hy := ((D.isUnion_cells hjk).centre_mem_iff ((S.cells _ hjk).cubeOf x)).2
+    (D.isUnion_cells hjk x hx)
+  refine ⟨_, hjk, ((S.cells _ hjk).cubeOf x, 0, 1), D.mem_layerPlaquettes.2
+    ⟨Fin.zero_lt_one, ⟨_, by simp [plaqCornerSites], hy⟩, fun z _ ↦ by simp [hj₁]⟩⟩
+
 omit D in
 /-- The plaquettes `p_{νμ}(y)` and `p_{μν}(y)` have the same corners. -/
 theorem plaqCornerSites_swap (j : ℕ) (hj : j ≤ S.k) (y : Site (S.cellNum j)) (μ ν : Fin 4) :

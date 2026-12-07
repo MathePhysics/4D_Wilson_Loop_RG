@@ -156,6 +156,14 @@ info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_of_forall_centre_mem' depends on a
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_of_forall_centre_mem
 
+/--
+info: 'CoreLean.WilsonLoop.plaqDev_le_of_restrict_mem_regularFields_univ' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.plaqDev_le_of_restrict_mem_regularFields_univ
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--

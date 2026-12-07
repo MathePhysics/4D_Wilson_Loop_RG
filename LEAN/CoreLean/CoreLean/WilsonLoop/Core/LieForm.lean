@@ -28,8 +28,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
 * `CoreLean.WilsonLoop.lieRestrict_lieForm`, `lieForm_lieRestrict`: `lieRestrict` is a left
   inverse of `lieForm`, and a right inverse on the forms with values in `𝔤` on `T` which vanish
   off `T`.
-* `CoreLean.WilsonLoop.unitProj_lieForm_starBonds_apply_of_notMem_fine`,
-  `lieRestrict_unitProj_lieForm_starBonds`: for a function `B̃` on `𝖻'^*`, `C B̃` vanishes off `𝖻'`
+* `CoreLean.WilsonLoop.unitProj_lieForm_apply_of_notMem_fine`,
+  `lieRestrict_unitProj_lieForm`: for a function `B̃` on `T ⊆ 𝖻'^*`, `C B̃` vanishes off `𝖻'`
   and `B̃` is the restriction of `C B̃` to `𝖻'^*` (`def:unit-average`(iii)).
 * `CoreLean.WilsonLoop.val_compressForms_apply_of_mem`: where `A` preserves `𝔤`,
   `compressForms T T' A` is the restriction of `A`.
@@ -134,14 +134,14 @@ theorem lieForm_bondSplit_symm_zero {L m : ℕ} [NeZero m] (S : CoordinateSets L
   rw [lieForm_eq_sum, ← (S.bondEquiv hL).sum_comp, Fintype.sum_sum_type]
   simp [CoordinateSets.bondSplit_symm_apply_bondEquiv]
 
-/-- **`C` changes nothing off the central bonds, on the functions on `𝖻'^*`**: `C B̃` vanishes off
-`𝖻'` (Core, `def:unit-average`(iii); `unitProj_apply_of_forall_ne`). -/
-theorem unitProj_lieForm_starBonds_apply_of_notMem_fine {L m : ℕ} [NeZero (L * m)] {r : ℝ}
-    {V : Config N (L * m)} {S : CoordinateSets L m} (B : S.starBonds → LieSpace hG) {μ : Fin 4}
-    {x : Site (L * m)} (h : (μ, x) ∉ S.fine) :
-    unitProj r L V S.coarse (lieForm hG S.starBonds B) μ x = 0 := by
+/-- **`C` changes nothing off the central bonds, on the functions on `T ⊆ 𝖻'^*`**: `C B̃` vanishes
+off `𝖻'` (Core, `def:unit-average`(iii); `unitProj_apply_of_forall_ne`). -/
+theorem unitProj_lieForm_apply_of_notMem_fine {L m : ℕ} [NeZero (L * m)] {r : ℝ}
+    {V : Config N (L * m)} {S : CoordinateSets L m} {T : Finset (Fin 4 × Site (L * m))}
+    (hT : T ⊆ S.starBonds) (B : T → LieSpace hG) {μ : Fin 4} {x : Site (L * m)}
+    (h : (μ, x) ∉ S.fine) : unitProj r L V S.coarse (lieForm hG T B) μ x = 0 := by
   rw [unitProj_apply_of_forall_ne (fun c hc e ↦ h (e ▸ S.unitCentralBond_mem c hc)),
-    lieForm_apply_of_notMem _ fun h' ↦ h (S.starBonds_subset h')]
+    lieForm_apply_of_notMem _ fun h' ↦ h (S.starBonds_subset (hT h'))]
 
 variable (hG) in
 /-- **The restriction of a form to a finite set `T` of bonds, with its values projected onto
@@ -177,13 +177,14 @@ theorem lieForm_lieRestrict {T : Finset (Fin 4 × Site n)} {B : Form1 N n}
   · rw [lieForm_apply_of_mem _ h, val_lieRestrict_apply_of_mem (hB _ h)]
   · rw [lieForm_apply_of_notMem _ h, h₀ μ x h]
 
-/-- **`B̃` is the restriction of `C B̃` to `𝖻'^*`** (Core, `def:unit-average`(iii): `C B̃ = B̃` on
-`𝖻'^*`), so that `B̃ ↦ C B̃` is injective. -/
-theorem lieRestrict_unitProj_lieForm_starBonds {L m : ℕ} [NeZero (L * m)] {r : ℝ}
-    {V : Config N (L * m)} {S : CoordinateSets L m} (B : S.starBonds → LieSpace hG) :
-    lieRestrict hG S.starBonds (unitProj r L V S.coarse (lieForm hG S.starBonds B)) = B := by
+/-- **`B̃` is the restriction of `C B̃` to `T`**, for a function `B̃` on a set `T ⊆ 𝖻'^*` (Core,
+`def:unit-average`(iii): `C B̃ = B̃` on `𝖻'^*`), so that `B̃ ↦ C B̃` is injective. -/
+theorem lieRestrict_unitProj_lieForm {L m : ℕ} [NeZero (L * m)] {r : ℝ}
+    {V : Config N (L * m)} {S : CoordinateSets L m} {T : Finset (Fin 4 × Site (L * m))}
+    (hT : T ⊆ S.starBonds) (B : T → LieSpace hG) :
+    lieRestrict hG T (unitProj r L V S.coarse (lieForm hG T B)) = B := by
   funext b
-  rw [lieRestrict_apply, unitProj_apply_of_forall_ne (CoordinateSets.mem_starBonds.1 b.2).2,
+  rw [lieRestrict_apply, unitProj_apply_of_forall_ne (CoordinateSets.mem_starBonds.1 (hT b.2)).2,
     lieForm_apply_of_mem B b.2, LieSpace.proj_val]
 
 variable (hG) in

@@ -538,12 +538,6 @@ info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_restrict_of_mem' depends
 #print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_restrict_of_mem
 
 /--
-info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one
-
-/--
 info: 'CoreLean.WilsonLoop.boxFactor_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -810,6 +804,18 @@ info: 'CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff
+
+/--
+info: 'CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.SupportField.toConfig_extend_one_one
+
+/--
+info: 'CoreLean.WilsonLoop.one_mem_regularFields' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.one_mem_regularFields
 
 /-! ### `Core.Scales` -/
 

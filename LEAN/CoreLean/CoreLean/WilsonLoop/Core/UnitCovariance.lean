@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.LieForm
+import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.UnitForm
 
 /-!
@@ -38,6 +39,10 @@ form (`Core/FluctuationGaussian.lean`).
   `CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian`: where the form is positive
   definite, `μ_{C^{(n)}}` is a probability measure, the Gaussian measure with the covariance
   `C^{(n)}`.
+* `CoreLean.WilsonLoop.IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`: the conclusion of
+  the proof of `thm:unit-lattice`(i): in a real invertible average, the positivity of a bilinear
+  form `β` on the kernel of `Q̃` gives the positivity of `B̃ ↦ β(C B̃, C B̃)` on the functions on
+  every `T ⊆ 𝖻'^*`.
 
 ## Implementation notes
 
@@ -125,6 +130,12 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L 
 def UnitFormData.proj : Form1 N (L * m) →ₗ[ℂ] Form1 N (L * m) :=
   unitProj d.r L d.config d.sets.coarse
 
+omit [NeZero N] in
+@[simp]
+theorem UnitFormData.proj_apply (B : Form1 N (L * m)) :
+    d.proj B = unitProj d.r L d.config d.sets.coarse B :=
+  rfl
+
 /-- **The form `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` of the unit lattice** (Core, `def:unit-form`(iii)) on the
 functions on a set `T` of bonds with values in `𝔤`, extended by zero, at the pair `(𝐔, 𝐉)` of
 the data: the real part of the form of the unit lattice `unitForm` at `C B̃`, `C = d.proj` the
@@ -200,6 +211,75 @@ theorem map_unitGaussian_eq_multivariateGaussian {ι : Type*} [Fintype ι] [Deci
   map_gaussianOfForm_eq_multivariateGaussian_formCovariance hQ b
 
 end UnitCovariance
+
+/-! ### Positivity on the kernel of `Q̃` and positivity at `C B̃` -/
+
+section KernelPositivity
+
+open scoped ComplexOrder
+
+variable {G : GaugeGroup N} {hG : G.LieInput}
+
+/-- **The pairing of the restrictions of a form is monotone in the set of bonds**:
+`Σ_{b ∈ T} |proj X(b)|² ≤ Σ_{b ∈ T'} |proj X(b)|²` for `T ⊆ T'`. -/
+theorem fluctPairing_lieRestrict_le_of_subset {n : ℕ} [NeZero n] {T T' : Finset (Fin 4 × Site n)}
+    (h : T ⊆ T') (X : Form1 N n) :
+    fluctPairing T (LieSpace hG) (lieRestrict hG T X) (lieRestrict hG T X) ≤
+      fluctPairing T' (LieSpace hG) (lieRestrict hG T' X) (lieRestrict hG T' X) := by
+  let f : Fin 4 × Site n → ℝ := fun b ↦ ‖LieSpace.proj hG (X b.1 b.2)‖ ^ 2
+  simp only [fluctPairing_self_eq_sum_norm_sq, lieRestrict_apply]
+  exact ((Finset.sum_coe_sort T f).trans_le
+    (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ sq_nonneg _)).trans_eq
+    (Finset.sum_coe_sort T' f).symm
+
+variable {L m : ℕ} [NeZero (L * m)] {r : ℝ} {V : Config N (L * m)} {S : CoordinateSets L m}
+  {T : Finset (Fin 4 × Site (L * m))}
+
+variable (hG) in
+/-- **`C B̃` is a function on `𝖻'` with values in `𝔤`**, for a function `B̃` on `T ⊆ 𝖻'^*`, in a
+real invertible average (Core, `def:unit-average`(iii)): the extension by zero of its restriction
+to `𝖻'` (`IsRealUnitAverage.unitProj_apply_mem_lie`, `unitProj_lieForm_apply_of_notMem_fine`). -/
+theorem IsRealUnitAverage.lieForm_lieRestrict_unitProj_lieForm
+    (hV : IsRealUnitAverage G r L V S.coarse) (hT : T ⊆ S.starBonds) (B : T → LieSpace hG) :
+    lieForm hG S.fine (lieRestrict hG S.fine (unitProj r L V S.coarse (lieForm hG T B))) =
+      unitProj r L V S.coarse (lieForm hG T B) :=
+  lieForm_lieRestrict (fun b _ ↦ hV.unitProj_apply_mem_lie hG (lieForm_apply_mem B) b.1 b.2)
+    fun _ _ h ↦ unitProj_lieForm_apply_of_notMem_fine hT B h
+
+/-- **Positivity on the kernel of `Q̃` gives the positivity at `C B̃` on the functions on `𝖻'^*`**
+(Core, the conclusion of the proof of `thm:unit-lattice`(i): "Let `B = C B̃`, so that `Q̃ B = 0`
+[...].  Since `B = B̃` on `𝖻^*(𝒪)`, this is (i)"): in a real invertible average at the bonds of
+`𝖼'` (`IsRealUnitAverage`), if a complex bilinear form `β` of the forms satisfies
+`γ Σ_b tr B(b)² ≤ β(B, B)`, in the order of `ℂ`, for the functions `B` on `𝖻'` with values in `𝔤`
+and `Q̃ B = 0` on `𝖼'`, then `γ Σ_b tr B̃(b)² ≤ β(C B̃, C B̃)` for the functions `B̃` with values in
+`𝔤` on every set `T ⊆ 𝖻'^*`.  Indeed `C B̃` is such a function `B`
+(`IsRealUnitAverage.lieForm_lieRestrict_unitProj_lieForm`, `unitQ_unitProj`), whose restriction to
+`T` is `B̃` (`lieRestrict_unitProj_lieForm`, `fluctPairing_lieRestrict_le_of_subset`). -/
+theorem IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj
+    (hV : IsRealUnitAverage G r L V S.coarse) (hL : Odd L) (hm : 3 ≤ m)
+    {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hβ : ∀ B : S.fine → LieSpace hG,
+      (∀ c ∈ S.coarse, unitQ r L V (lieForm hG S.fine B) c.1 c.2 = 0) →
+        ((γ * fluctPairing S.fine (LieSpace hG) B B : ℝ) : ℂ) ≤
+          β (lieForm hG S.fine B) (lieForm hG S.fine B))
+    (hT : T ⊆ S.starBonds) (B : T → LieSpace hG) :
+    ((γ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
+      β (unitProj r L V S.coarse (lieForm hG T B)) (unitProj r L V S.coarse (lieForm hG T B)) := by
+  have : NeZero m := ⟨by omega⟩
+  have hC := hV.lieForm_lieRestrict_unitProj_lieForm hG hT B
+  set X := unitProj r L V S.coarse (lieForm hG T B)
+  have hle := fluctPairing_lieRestrict_le_of_subset (hG := hG) (hT.trans S.starBonds_subset) X
+  rw [lieRestrict_unitProj_lieForm hT B] at hle
+  calc ((γ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ)
+      ≤ ((γ * fluctPairing S.fine (LieSpace hG) (lieRestrict hG S.fine X)
+          (lieRestrict hG S.fine X) : ℝ) : ℂ) :=
+        Complex.real_le_real.2 (mul_le_mul_of_nonneg_left hle hγ)
+    _ ≤ β (lieForm hG S.fine (lieRestrict hG S.fine X))
+          (lieForm hG S.fine (lieRestrict hG S.fine X)) :=
+        hβ _ fun c hc ↦ by rw [hC]; exact unitQ_unitProj hL hm hc (hV.isUnit c hc) _
+    _ = β X X := by rw [hC]
+
+end KernelPositivity
 
 end WilsonLoop
 

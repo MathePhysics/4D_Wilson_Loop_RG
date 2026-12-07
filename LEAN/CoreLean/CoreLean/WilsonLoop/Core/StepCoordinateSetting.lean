@@ -23,6 +23,9 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   `c`, with `A ∈ 𝔤` and `u_c(z_c) = V(γ_c)`.
 * `CoreLean.WilsonLoop.localGaugeField_twoBlocks`: values in `G` on the bonds of the two blocks
   are upstream's `LocalGaugeField` on its box `twoBlocks`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepData`: the case of a step at any
+  gauge field `U` with small plaquettes in `Ω_n` in the place of the background, for the average
+  `M^n(U)`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepBackground_of_le`: the case of a
   step under the condition `2 B_3 ε₁ ≤ α` on the constant `ε₁ ≤ a^v_1` of the regularity of the
   data, with `u_c(z_c) = V^{(n)}(γ_c)`.
@@ -40,9 +43,11 @@ with small plaquettes in the two blocks of the bond, and the case of a step.
   Core reduces `a^v_1` so that `2 B_3 a^v_1 ≤ α_ul`: the hypothesis `2 B_3 a^v_1 ≤ α`.  The data
   is regular with a constant `ε₁ ≤ a^v_1`, which follows from `4 B_3 ε₁ ≤ a^v_1`
   (`IsStepSetting.four_mul_le`) and `B_3 ≥ 1`.
-* **The general form.**  The proof uses the numbers only through `U_{n+1} ∈ 𝔘(B_3 ε₁)`
-  (`thm:minimiser`(i), for `ε₁ ≤ a^v_1`) and `2 B_3 ε₁ ≤ α`; the form `_of_le` has these
-  hypotheses (and `0 ≤ B_3`) in place of `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`.
+* **The general form.**  The proof uses the background only through its plaquettes in `Ω_n`,
+  and the case of a step is stated at every gauge field with small plaquettes there
+  (`exists_isNearTrivialWith_stepData`).  At the background it uses the numbers only through
+  `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i), for `ε₁ ≤ a^v_1`) and `2 B_3 ε₁ ≤ α`; the form
+  `_of_le` has these hypotheses (and `0 ≤ B_3`) in place of `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`.
 * **The number `α`.**  The Core takes `α_ul = min {c₂ L⁻², r_0²/(224 √N L⁴)}`, and uses
   `3 √N L α_ul ≤ r_G` to apply `lem:axial-box`; here `α = min {2 c₂, β}` with the number
   `β = min {r_A/(3 √N L), r_0²/(224 √N L⁴)}` of the gauge.  The radius `r_A` is that of upstream's
@@ -190,6 +195,50 @@ namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
+/-- **The average of a gauge field with small plaquettes at the bonds of a step** (Core,
+`prop:unit-linearising`(iv) and its proof, the case of a step, at a gauge field `U` in the place
+of the background): there is a number `β > 0`, depending on `L` and `G` (and `r`) only, such that
+for every sequence of domains with the scale factor `L` and `2L ≤ RM`, every order `n < k` and
+every gauge field `U` whose plaquettes with corners in `Ω_n` are at most `α (a₀/a_n)²`,
+`0 ≤ α ≤ β`, at every bond `c` of `𝖼(𝒪)` the average `M^n(U)` of the data of the step at `U`
+satisfies the hypothesis of `lem:unit-average-bond` (`IsNearTrivialWith`, with the radius
+`r_0²/(32 L³)`) with a form `A` with values in `𝔤` on the bonds of the two blocks of `c`, and
+`u_c(z_c) = M^n(U)(γ_c)`.
+
+The proof is the Core's: the plaquettes of `M^n(U)` with corners in the two blocks of `c` are at
+most `2α` (`prop:regular-averages`(ii), `plaqBoundHS_fieldAverage_blockPair`, for `α ≤ c₂`), and
+the gauge at a bond (`exists_isNearTrivialWith_of_plaqBoundHS`) gives `u_c` and `A`.  The case of
+the background is `exists_isNearTrivialWith_stepBackground_of_le`. -/
+theorem exists_isNearTrivialWith_stepData (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
+      (U : GField G S.size) {α : ℝ}, 0 ≤ α → α ≤ β →
+      (∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω n →
+        (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) →
+      ∀ (J : Form1 N S.size), ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
+        ∃ (u : Site (S.L * S.cellNum (n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+          (A : Form1 N (S.L * S.cellNum (n + 1))),
+          IsNearTrivialWith S.L G (D.stepData r n hn U.toConfig J).config c
+              (unitNearRadius r S.L) u A ∧
+            Form1.ValuedIn (blockPair S.L c.1 c.2) G.lie A ∧
+            u (unitCentralBond S.L c).2 =
+              (D.stepData r n hn U.toConfig J).config.hol
+                (LatticePaths.segZ c.1 (scaleSite S.L c.2) ((S.L / 2 : ℕ) : ℤ)) := by
+  by_cases hL : Odd L
+  swap
+  · exact ⟨1, one_pos, fun {S} hS ↦ absurd (hS ▸ S.odd_L) hL⟩
+  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
+  refine ⟨min (regAvgSmallConst G r L) (β / 2),
+    lt_min (regAvgSmallConst_pos G hr.pos hL.pos) (half_pos hβ),
+    fun {S} hS e he R _ D hRM n hn U α hα hαβ hU J c hc ↦ ?_⟩
+  subst hS
+  -- the plaquettes of `M^n(U)` in the two blocks of `c` are at most `2α`
+  have hP := D.plaqBoundHS_fieldAverage_blockPair hr hRM hn hα (hαβ.trans (min_le_left _ _)) hU hc
+  -- the gauge at the bond `c`
+  rw [D.config_stepData_toConfig hr n hn U J]
+  exact hgauge (S.two_mul_L_add_two_le hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
+    (by positivity) (by linarith [hαβ.trans (min_le_right _ _)]) hP
+
 /-- **The background of a step is a real setting of the coordinates, the general form** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step): for a connected `G` there is a
 number `α > 0`, depending on `L` and `G` only, such that in the setting of a step with `L ≤ M_c`,
@@ -199,11 +248,9 @@ at every bond `c` of `𝖼(𝒪)` the average `V^{(n)}` of the background satisf
 values in `𝔤` on the bonds of the two blocks of `c` and `u_c(z_c) = V^{(n)}(γ_c)`.
 
 The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
-`axialMinimiser_mem_regularFields`); the plaquettes of `V^{(n)}` with corners in the two blocks of
-`c` are at most `2 B_3 ε₁` (`prop:regular-averages`(ii),
-`plaqBoundHS_fieldAverage_blockPair`), and the gauge at a bond
-(`exists_isNearTrivialWith_of_plaqBoundHS`) gives `u_c` and `A`.  The Core's form, with
-`1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, is `exists_isNearTrivialWith_stepBackground`. -/
+`axialMinimiser_mem_regularFields`), and `exists_isNearTrivialWith_stepData` at the background.
+The Core's form, with `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α`, is
+`exists_isNearTrivialWith_stepBackground`. -/
 theorem exists_isNearTrivialWith_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -218,28 +265,11 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
               (p.backgroundData hr hG).config.hol
                 (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) := by
   rw [StepPoint.eventually_smallRegularSteps_iff]
-  by_cases hL : Odd L
-  swap
-  · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.odd_L) hL⟩
-  obtain ⟨β, hβ, hgauge⟩ := exists_isNearTrivialWith_of_plaqBoundHS G.isClosed_mats hr.pos hL
-  have hc₂ := regAvgSmallConst_pos G hr.pos hL.pos
-  refine ⟨min (2 * regAvgSmallConst G r L) β, lt_min (by positivity) hβ,
-    fun p hS Mc hset hLMc hB₃ hε₁ hα c hc ↦ ?_⟩
-  subst hS
-  have hα₀ : 0 ≤ p.B₃ * p.ε₁ := mul_nonneg hB₃ hset.nonneg
-  have hα₀c : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by
-    linarith [min_le_left (2 * regAvgSmallConst G r p.S.L) β]
-  -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`, the background
-  -- being regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
-  have hP := p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.succ_le_k hα₀ hα₀c
-    (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
-      p.n_le_k hx) hc
-  -- the gauge at the bond `c`
-  rw [StepPoint.backgroundData, stepBackgroundData, config_stepData_stepBackground]
-  exact hgauge (p.S.two_mul_L_add_two_le p.succ_le_k) _ c
-    (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
-    (by positivity)
-    ((by linarith : 2 * (p.B₃ * p.ε₁) ≤ _).trans (min_le_right _ _)) hP
+  obtain ⟨β, hβ, hstep⟩ := exists_isNearTrivialWith_stepData (G := G) (N := N) hr L
+  refine ⟨2 * β, by positivity, fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+  exact hstep hS p.D (hset.two_mul_L_le hLMc) p.succ_le_k _ (mul_nonneg hB₃ hset.nonneg)
+    (by linarith) (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
+      p.n_le_k hx) _
 
 /-- **The background of a step is a real setting of the coordinates** (Core,
 `prop:unit-linearising`(iv) and its proof, the case of a step; alternatively

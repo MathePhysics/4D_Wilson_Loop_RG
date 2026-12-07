@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.StepPoint
+import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.UnitCovariance
 
 /-!
@@ -13,7 +13,14 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i).
+* `CoreLean.WilsonLoop.DomainSeq.exists_isRealUnitAverage_stepData`: at every gauge field with
+  small plaquettes the average `M^n(U)` of a step is real and invertible on `𝖼(𝒪)`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields`: the proof of
+  (i) up to its conclusion: `⟨B, Δ^{(n)} B⟩ ≥ γ₀ Σ_b tr B(b)²` for the functions `B` on `𝖻(𝒪)` with
+  `Q̃ B = 0`, at every pair `(U, J(U))`, `U ∈ 𝔘(α)`, `M α ≤ a₉` (a named theorem with `sorry`).
+* `CoreLean.WilsonLoop.DomainSeq.unitLattice_positivity`: `thm:unit-lattice`(i), proved from the
+  two statements above and `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`
+  (`Core/UnitCovariance.lean`), the background lying in `𝔘(max(B₃, 0) ε₁)`.
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef`: the form of `def:unit-form`(iii) is positive
   definite on the functions on every `T ⊆ 𝖻^*(𝒪)`, in particular on `𝖻^*(Λ)`, so that `C^{(n)}(Λ)`
   and `μ_{C^{(n)}(Λ)}` are defined; proved from (i).
@@ -32,7 +39,20 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   of `def:minimal-sequence` (`eq:layer-condition`), with the condition `M_* ≥ L² M_c` of
   `def:block-size` under which the step is taken, is not formalised and is quantified with them.
   The parts of the theorem are stated separately, each with its own numbers: a smaller `a₉` and a
-  larger `M_c` serve all of them.
+  larger `M_c` serve all of them.  In (i) the number `γ₀` is independent of `a^v_0, a^v_1, B_3`,
+  and `a₉` depends on `B_3` only, for all values of these numbers.
+* **The proof of (i).**  The Core proves `⟨B, Δ^{(n)} B⟩ ≥ (γ'/32) ‖B‖²` for the functions `B`
+  on `𝖻(𝒪)` with `Q̃ B = 0` at the background, and concludes with `B = C B̃`.  The first part is
+  `exists_le_unitForm_stepData_of_mem_regularFields`, stated at every field of `𝔘(α)` with
+  `M α ≤ a₉` (the background lies in `𝔘(B₃ ε₁)`) and left with `sorry`: its proof needs the
+  steps of the Core's proof, which upstream has in its own terms, not assembled
+  (`RetainedUnitLatticeFirst.lean`, `RetainedUnitPoincare.lean`, `RetainedUnitCircInput.lean`,
+  `RetainedUnitPairSum.lean`, `RetainedUnitVertexL2.lean`, `RetainedUnitCurrent.lean`,
+  `RetainedUnitLatticePositivity.lean`).  The conclusion is
+  `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the numbers `B₃ < 0` or
+  `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
+  `𝔘(max(B₃, 0) ε₁)` too (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that no
+  hypothesis on the numbers is needed.
 * **The domains `Λ`** are the subsets of `𝒪` which are unions of cubes of `π_{n+1}`, the cubes of
   the grid of the order `e + n + 1` (`M = L^e`), as in `DomainSeq.isUnion`.
 * **The distance** of the kernels is the supremum distance of the torus `T^{(n)}`, in the unit
@@ -73,38 +93,147 @@ namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
+/-- **The average of a step at a gauge field with small plaquettes is real and invertible**
+(Core, `prop:unit-linearising`(iv), the case of a step, with `lem:unit-average-bond`(i), (iv)):
+there is a number `β > 0`, depending on `L` and `G` (and `r`) only, such that for every sequence
+of domains with the scale factor `L` and `2L ≤ RM`, every order `n < k` and every gauge field `U`
+whose plaquettes with corners in `Ω_n` are at most `α (a₀/a_n)²`, `0 ≤ α ≤ β`, the average
+`M^n(U)` of the data of the step at `U` is a real invertible average at the bonds of `𝖼(𝒪)`
+(`IsRealUnitAverage`), at every current (`exists_isNearTrivialWith_stepData`,
+`IsRealUnitAverage.of_isNearTrivialWith`). -/
+theorem exists_isRealUnitAverage_stepData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ β > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k)
+      (U : GField G S.size) {α : ℝ}, 0 ≤ α → α ≤ β →
+      (∀ x ν ρ, plaqCorners x ν ρ ⊆ D.Ω n →
+        (plaqDev U (x, ν, ρ) : ℝ) ≤ α * (S.spacing 0 / S.spacing n) ^ 2) →
+      ∀ J : Form1 N S.size, IsRealUnitAverage G r S.L (D.stepData r n hn U.toConfig J).config
+        (D.stepCoordinateSets n hn).coarse := by
+  obtain ⟨β, hβ, h⟩ := exists_isNearTrivialWith_stepData (G := G) (N := N) hr L
+  exact ⟨β, hβ, fun {S} hS e he R _ D hRM n hn U α hα hαβ hU J ↦
+    IsRealUnitAverage.of_isNearTrivialWith hG hr S.odd_L
+      (le_trans (by norm_num) (S.three_le_cellNum_succ hn)) unitNearRadius_le_two_mul
+      fun c hc ↦ (h hS D hRM hn U hα hαβ hU J c hc).imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩⟩
+
+/-- **`thm:unit-lattice`(i) on the kernel of `Q̃`, at the fields of `𝔘(α)`** (Core, the proof of
+`thm:unit-lattice`(i) up to its last sentence): for a connected `G` there are numbers `γ₀ > 0`,
+`a₉ > 0` and `M_c ≥ L`, depending on `L` and `G` (and `r`) only, such that for every sequence of
+domains of a step (the scale factor `L`, `R ≥ 27`, the block size `M = L^e ≥ M_c`, `Ω_j = ∅` for
+`j > n + 1`), every gauge field `U ∈ 𝔘(α)` of the torus with `M α ≤ a₉`, and every function `B`
+on `𝖻(𝒪)` (`(stepCoordinateSets n hn).fine`) with values in `𝔤` and `Q̃ B = 0` on `𝖼(𝒪)`, `Q̃` at
+`V^{(n)} = M^n(U)`, the form of the unit lattice of the step at the pair `(U, J(U))` satisfies
+`⟨B, Δ^{(n)} B⟩ ≥ γ₀ Σ_b tr B(b)²`, in the order of `ℂ` (so the form is real there).
+
+This is the Core's final display `⟨B, Δ^{(n)} B⟩ ≥ (γ'/32) ‖B‖²` (`γ₀ = γ'/32`), which its proof
+derives for every `B` with `Q̃ B = 0` from `U ∈ 𝔘(ε)`, `ε = B₃ ε₁` (`lem:plaquette-fields`,
+`thm:propagators`, `thm:landau-operators` for the old sequence regarded with the block size
+`M₁`), the axial gauge of the mean transports, and the steps `eq:unit-poincare`,
+`eq:unit-circulations`, `eq:unit-pairs`, the first term as a minimum and the bound of the term of
+the current.  Upstream proves these steps in its own terms, with the analytic inputs as
+hypotheses, and does not assemble them: `RetainedUnit.first_bound_at`,
+`RetainedUnit.landau_first_identity`, `RetainedUnit.Pcirc_wnorm`, `RetainedUnit.vertex_l2_le`,
+`RetainedUnit.current_term_le`, `UnitLatticeArith.unit_positivity_conclusion`; our form is
+upstream's `RetainedUnit.unitForm` at the settings of a step
+(`exists_coordSetting_unitForm_stepBackgroundData`).
+
+The statement is at every field of `𝔘(α)`, not only at the background, and in any gauge (in
+particular at the background of every transport rule).  The Core's proof uses the background only
+through `U ∈ 𝔘(B₃ ε₁)`: `lem:plaquette-fields` gives the hypotheses of `thm:propagators` and
+`thm:landau-operators` at every field of `𝔘(α₀)`, so that the criticality of the background is
+not used.  The axial gauge of the mean transports is a choice of the proof: the form, `Q̃` and the
+norm are covariant (`thm:unit-lattice`(iv), `unitLattice_covariance`, at the pairs with mean
+transports, `UnitFormData.HasMeanTransports`, which small plaquettes give:
+`hasMeanTransports_pairData`, `hasBlockMeanTransports_of_plaqBoundHS`) and `𝔘(α)` is gauge
+invariant (`gauge_mem_regularFields`).  The inequality, in the order of `ℂ`, also states that the
+form is real at the functions with values in `𝔤`: an algebraic fact, separable from the estimate,
+which the Core uses without stating it.  The trivial field (`α = 0`) is
+`lem:unit-form-trivial`(iii). -/
+theorem exists_le_unitForm_stepData_of_mem_regularFields
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ γ₀ > (0 : ℝ), ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ {S : Scales}, S.L = L →
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] (D : DomainSeq S e he R) {n : ℕ}
+        (hn : n + 1 ≤ S.k), 27 ≤ R → Mc ≤ S.L ^ e → D.Ω (n + 2) = ∅ →
+      ∀ {α : ℝ}, 0 ≤ α → ((S.L ^ e : ℕ) : ℝ) * α ≤ a₉ →
+      ∀ U : GField G S.size, SupportField.restrict univ U ∈ regularFields D univ hG α →
+      ∀ B : (D.stepCoordinateSets n hn).fine → LieSpace hG,
+        (∀ c ∈ (D.stepCoordinateSets n hn).coarse,
+          unitQ r S.L
+              (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig)).config
+              (lieForm hG _ B) c.1 c.2 = 0) →
+        ((γ₀ * fluctPairing _ (LieSpace hG) B B : ℝ) : ℂ) ≤
+          unitForm hG (D.stepData r n hn U.toConfig (current (S.spacing 0 : ℂ) hG U.toConfig))
+            (lieForm hG _ B) (lieForm hG _ B) := by
+  sorry
+
 /-- **`thm:unit-lattice`(i), positivity**: there are numbers `γ₀ > 0` and `a₉ > 0` (and the block
 size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
 regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`), at the background,
 `⟨C B̃, Δ^{(n)} C B̃⟩ ≥ γ₀ Σ_b tr B̃(b)²` for the functions `B̃` with values in `𝔤` on every set `T`
 of bonds of `𝖻^*(𝒪)` (the functions on `𝖻^*(𝒪)` which vanish off `T`), in particular on
-`𝖻^*(Λ)`.  The inequality is in the order of `ℂ`: the form is real there. -/
-theorem unitLattice_positivity (hGc : IsClosed G.mats)
+`𝖻^*(Λ)`.  The inequality is in the order of `ℂ`: the form is real there.
+
+The number `γ₀` does not depend on the numbers `a^v_0, a^v_1, B₃` of `thm:minimiser`, and `a₉`
+depends on `B₃` only, for every value of these numbers: stronger than the Core's statement, whose
+numbers are those of `thm:minimiser`. -/
+theorem unitLattice_positivity
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ γ₀ > (0 : ℝ), ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
-      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ γ₀ > (0 : ℝ), ∀ B₃ : ℝ, ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
+      p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)), ∀ B : T → LieSpace hG,
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (p.backgroundData hr hG) ((p.backgroundData hr hG).proj (lieForm hG T B))
             ((p.backgroundData hr hG).proj (lieForm hG T B)) := by
-  sorry
+  obtain ⟨γ₀, hγ₀, a₉, ha₉, Mc, hLMc, hpos⟩ :=
+    exists_le_unitForm_stepData_of_mem_regularFields hconn hr hG L
+  obtain ⟨β, hβ, hreal⟩ := exists_isRealUnitAverage_stepData (N := N) hr hG L
+  refine ⟨γ₀, hγ₀, fun B₃ ↦ StepPoint.eventually_blockSmallSteps_iff.2
+    ⟨min a₉ β / max B₃ 1, by positivity, Mc, hLMc, fun p hS hset hε₁ h₃ T hT B ↦ ?_⟩⟩
+  subst h₃
+  have hLMc' : p.S.L ≤ Mc := hS ▸ hLMc
+  -- the background lies in `𝔘(α)`, `α = max(B₃, 0) ε₁`, with `M α ≤ min a₉ β`
+  set α := max p.B₃ 0 * p.ε₁
+  have hα₀ : 0 ≤ α := mul_nonneg (le_max_right _ _) hset.nonneg
+  have hM : (1 : ℝ) ≤ (p.blockSize : ℝ) := by exact_mod_cast Nat.one_le_pow _ _ p.S.L_pos
+  have hb : (0 : ℝ) < max p.B₃ 1 := lt_max_of_lt_right one_pos
+  have hαM : (p.blockSize : ℝ) * α ≤ min a₉ β := by
+    calc (p.blockSize : ℝ) * α ≤ max p.B₃ 1 * ((p.blockSize : ℝ) * p.ε₁) := by
+          rw [mul_left_comm]
+          exact mul_le_mul_of_nonneg_right (max_le_max le_rfl zero_le_one)
+            (mul_nonneg (by positivity) hset.nonneg)
+      _ ≤ max p.B₃ 1 * (min a₉ β / max p.B₃ 1) := mul_le_mul_of_nonneg_left hε₁ hb.le
+      _ = min a₉ β := mul_div_cancel₀ _ hb.ne'
+  have hαβ : α ≤ β := (le_mul_of_one_le_left hα₀ hM).trans (hαM.trans (min_le_right _ _))
+  have hU := hset.mem_regularFields_max_stepBackgroundField hconn hLMc' p.𝔱
+  -- the average `V^{(n)}` is real and invertible on `𝖼(𝒪)`
+  have hV := hreal hS p.D (hset.two_mul_L_le hLMc') p.succ_le_k
+    (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) hα₀ hαβ
+    (fun x ν ρ hx ↦ plaqDev_le_of_restrict_mem_regularFields_univ p.S p.D hG hα₀ hU p.n_le_k hx)
+    (current (p.S.spacing 0 : ℂ) hG
+      (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V).toConfig)
+  -- the kernel form at the background, and its conclusion at `C B̃`
+  have hK := hpos hS p.D p.succ_le_k hset.twentySeven_le_R hset.blockSize_le hset.Ω_eq_empty hα₀
+    (hαM.trans (min_le_left _ _)) _ hU
+  rw [← p.D.starBonds_stepCoordinateSets] at hT
+  rw [StepPoint.backgroundData_eq, UnitFormData.proj_apply, stepData_r, stepData_sets]
+  exact hV.ofReal_mul_fluctPairing_le_unitProj p.S.odd_L (p.S.three_le_cellNum_succ p.succ_le_k)
+    hγ₀.le hK hT B
 
 /-- **The covariance of the unit lattice is defined** (Core, `def:unit-form`(iii), from
 `thm:unit-lattice`(i)): in the setting of `unitLattice_positivity`, the form
 `B̃ ↦ ⟨C B̃, Δ^{(n)} C B̃⟩` at the background is positive definite on the functions on every set
 `T ⊆ 𝖻^*(𝒪)`, in particular on `𝖻^*(Λ)`; so `C^{(n)}(Λ)` is its inverse and `μ_{C^{(n)}(Λ)}` is a
 probability measure (`unitGamma_mul_unitCovariance`, `isProbabilityMeasure_unitGaussian`). -/
-theorem unitLattice_posDef (hGc : IsClosed G.mats)
+theorem unitLattice_posDef
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
-      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
+    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
-  obtain ⟨γ₀, hγ₀, h⟩ := unitLattice_positivity hGc hconn hr hG L a₀v a₁v B₃
-  refine h.mono fun p hp h₀ h₁ h₃ T hT B hB ↦ ?_
-  have hle := (Complex.le_def.1 (hp h₀ h₁ h₃ T hT B)).1
+  obtain ⟨γ₀, hγ₀, h⟩ := unitLattice_positivity hconn hr hG L
+  refine (h B₃).mono fun p hp h₃ T hT B hB ↦ ?_
+  have hle := (Complex.le_def.1 (hp h₃ T hT B)).1
   rw [Complex.ofReal_re] at hle
   rw [unitRealForm_apply]
   exact (mul_pos hγ₀ (fluctPairing_self_pos hB)).trans_le hle
@@ -113,14 +242,13 @@ theorem unitLattice_posDef (hGc : IsClosed G.mats)
 a step (Core, `thm:unit-lattice`(i), the case `T = 𝖻^*(𝒪)` of `unitLattice_posDef`): the form on
 the bonds `𝖻'^*` of the data of the step (`starBonds_stepCoordinateSets`).  On the torus setting
 of `thm:small-field-step` this is the form `Γ` of `eq:step-torus-identity`. -/
-theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
+theorem unitLattice_posDef_starBonds
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
-      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (B₃ : ℝ) :
+    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L, p.B₃ = B₃ →
       (unitRealForm hG (p.backgroundData hr hG) (p.backgroundData hr hG).sets.starBonds).PosDef :=
-  (unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃).mono fun p h h₀ h₁ h₃ ↦
-    h h₀ h₁ h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
+  (unitLattice_posDef hconn hr hG L B₃).mono fun p h h₃ ↦
+    h h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
 
 /-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
 block size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
@@ -129,7 +257,7 @@ kernels of `C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)
 `Λ ⊆ 𝒪` which is a union of cubes of `π_{n+1}`, satisfy
 `‖𝒦(b, b')‖ ≤ B₇ e^{-δ₃ |b_- - b'_-| / a_n}`, the distance taken in the supremum norm of
 `T^{(n)}`. -/
-theorem unitLattice_decay (hGc : IsClosed G.mats)
+theorem unitLattice_decay
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
     ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,

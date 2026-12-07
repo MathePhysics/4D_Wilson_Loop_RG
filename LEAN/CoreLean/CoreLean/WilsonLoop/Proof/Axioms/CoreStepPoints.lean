@@ -48,6 +48,14 @@ info: 'CoreLean.WilsonLoop.localGaugeField_twoBlocks' depends on axioms: [propex
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.localGaugeField_twoBlocks
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_isNearTrivialWith_stepData
+
 /-! ### `Core.StepMeanTransports` -/
 
 /--
@@ -217,6 +225,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundFi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_max_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.mem_regularFields_max_stepBackgroundField
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.backgroundData_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.backgroundData_eq
 
 /-! ### `Core.StepPointNeBot` -/
 

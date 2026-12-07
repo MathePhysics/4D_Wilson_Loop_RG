@@ -274,6 +274,12 @@ theorem extend_restrict (V : GField G n) : (restrict D V).extend V = V := by
   · rw [extend_of_mem _ _ h]; rfl
   · rw [extend_of_notMem _ _ h]
 
+/-- The field `1` continued by `1` is the trivial configuration. -/
+@[simp]
+theorem toConfig_extend_one_one : (extend 1 (1 : SupportField G D)).toConfig = 1 := by
+  funext μ x
+  simp [GField.toConfig, extend]
+
 /-- Two backgrounds give extensions which agree on the bonds of `D`. -/
 theorem extend_congr (B B' : GField G n) (U : SupportField G D) {μ : Fin 4} {x : Site n}
     (h : (μ, x) ∈ bondsIn D) : U.extend B μ x = U.extend B' μ x := by
@@ -659,6 +665,18 @@ variable (D W hG) in
 /-- `α ↦ 𝔘_W(α)` is monotone. -/
 theorem monotone_regularFields : Monotone (regularFields D W hG) :=
   fun _ _ h ↦ regularFields_mono h
+
+/-- **The trivial field lies in `𝔘_W(α)` for every `α ≥ 0`**: its plaquettes are `1` and its
+current vanishes (`plaq_one`, `current_one`). -/
+theorem one_mem_regularFields [NeZero N] (hα : 0 ≤ α) : (1 : SupportField G W) ∈
+    regularFields D W hG α := by
+  refine ⟨fun j _ p _ ↦ ?_, fun j _ b _ _ ↦ ?_⟩
+  · simp only [coe_plaqDev, SupportField.toConfig_extend_one_one, plaq_one, Units.val_one,
+      sub_self, RegularAverages.hs_zero']
+    positivity
+  · rw [SupportField.toConfig_extend_one_one, current_one, Pi.zero_apply, Pi.zero_apply,
+      norm_zero]
+    exact div_nonneg hα (pow_pos (S.spacing_pos j) 3).le
 
 /-- `𝔘_W(α)` is invariant under the gauge transformations, for a closed connected group (the
 remark after `def:regular-fields`, from `lem:action`(ii) and `eq:current-covariance`). -/

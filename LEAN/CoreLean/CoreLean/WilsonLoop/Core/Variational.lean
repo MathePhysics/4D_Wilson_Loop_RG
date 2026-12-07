@@ -165,6 +165,14 @@ theorem IsRegularData.mono {hr : G.IsLogRadius r} {D : DomainSeq S e he R}
     (hε : ε₁ ≤ ε₁') : IsRegularData hr D W V ε₁' :=
   fun j hj p hp hpW ↦ (h j hj p hp hpW).trans hε
 
+/-- **The constant of regular data on the torus is nonnegative** (infrastructure, no label; Core,
+`def:regular-fields`): some layer has a plaquette of the data
+(`DomainSeq.exists_mem_layerPlaquettes`), whose deviation `|V(∂p') - 1| ≥ 0` is at most `ε₁`. -/
+theorem IsRegularData.nonneg {hr : G.IsLogRadius r} {D : DomainSeq S e he R} {V : Data G S}
+    {ε₁ : ℝ} (h : IsRegularData hr D Finset.univ V ε₁) : 0 ≤ ε₁ :=
+  let ⟨j, hj, p, hp⟩ := D.exists_mem_layerPlaquettes
+  (plaqDev (dataPlaqField hr D V j hj) p).2.trans (h j hj p hp (Finset.subset_univ _))
+
 /-- On a bond with an end in `Ω_j`, our data on the plaquettes of `Γ_j` is the datum `V_j`. -/
 theorem dataPlaqField_apply_of_mem (V : Data G S) {j : ℕ} (hj : j ≤ S.k)
     {b : Fin 4 × Site (S.cellNum j)}

@@ -672,12 +672,10 @@ info: 'CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero' depends on axioms: [prop
 #print axioms CoreLean.WilsonLoop.lieForm_bondSplit_symm_zero
 
 /--
-info: 'CoreLean.WilsonLoop.unitProj_lieForm_starBonds_apply_of_notMem_fine' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'CoreLean.WilsonLoop.unitProj_lieForm_apply_of_notMem_fine' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.unitProj_lieForm_starBonds_apply_of_notMem_fine
+#print axioms CoreLean.WilsonLoop.unitProj_lieForm_apply_of_notMem_fine
 
 /--
 info: 'CoreLean.WilsonLoop.lieRestrict_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -704,10 +702,10 @@ info: 'CoreLean.WilsonLoop.lieForm_lieRestrict' depends on axioms: [propext, Cla
 #print axioms CoreLean.WilsonLoop.lieForm_lieRestrict
 
 /--
-info: 'CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm_starBonds' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm_starBonds
+#print axioms CoreLean.WilsonLoop.lieRestrict_unitProj_lieForm
 
 /--
 info: 'CoreLean.WilsonLoop.compressForms_apply' depends on axioms: [propext, Classical.choice, Quot.sound]

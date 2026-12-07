@@ -479,3 +479,32 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_r' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_r
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_sets' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_sets
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepBackground_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepBackground_eq
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepCurrent_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepCurrent_eq

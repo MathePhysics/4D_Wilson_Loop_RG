@@ -39,8 +39,9 @@ identification of the average `V^{(n)} = M^n(U_{n+1})` of the data with the fiel
   `RetainedUnit.oldSeq D.toSeqDom n`, is the sequence of `D.truncate n`.
 * `CoreLean.WilsonLoop.DomainSeq.starBonds_stepCoordinateSets`: the star bonds of the coordinate
   sets are `𝖻^*(𝒪)`.
-* `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`: the average `V^{(n)}` of the
-  data at the background is `evaluationConfig`, `M^n(U_{n+1})`.
+* `CoreLean.WilsonLoop.DomainSeq.config_stepData_toConfig`: the average `V^{(n)}` of the data at
+  a gauge field `U` is `M^n(U)`; `CoreLean.WilsonLoop.DomainSeq.config_stepData_stepBackground`:
+  at the background it is `evaluationConfig`, `M^n(U_{n+1})`.
 * `CoreLean.WilsonLoop.DomainSeq.stepData_pair_of_truncate`: a property of the pairs of the
   sequence of `D.truncate n` holds for the pair of the data of the step.
 
@@ -183,6 +184,17 @@ theorem stepData_pair_of_truncate {U : Config N S.size} {J : Form1 N S.size}
     exact hP J'
   exact key _ (D.oldSeq_toSeqDom n).symm _ _
 
+omit [NeZero N] in
+@[simp]
+theorem stepData_r (U : Config N S.size) (J : Form1 N S.size) : (D.stepData r n hn U J).r = r :=
+  rfl
+
+omit [NeZero N] in
+@[simp]
+theorem stepData_sets (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).sets = D.stepCoordinateSets n hn :=
+  rfl
+
 end DomainSeq
 
 /-! ### The background of a step -/
@@ -204,6 +216,17 @@ fine spacing `a₀`. -/
 def stepCurrent (V : Data G S) : Form1 N S.size :=
   current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V)
 
+omit [NeZero N] [NeZero R] in
+theorem stepBackground_eq (V : Data G S) :
+    D.stepBackground hr hG 𝔱 a₀v a₁v V = (stepBackgroundField hr D univ hG 𝔱 a₀v a₁v V).toConfig :=
+  rfl
+
+omit [NeZero N] [NeZero R] in
+theorem stepCurrent_eq (V : Data G S) :
+    D.stepCurrent hr hG 𝔱 a₀v a₁v V =
+      current (S.spacing 0 : ℂ) hG (D.stepBackground hr hG 𝔱 a₀v a₁v V) :=
+  rfl
+
 /-- **The data of the form of the unit lattice of a step at the background**
 `(U_{n+1}, J(U_{n+1}))` (Core, `def:unit-form`). -/
 def stepBackgroundData (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
@@ -219,16 +242,27 @@ theorem stepBackgroundData_eq (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) :
   rfl
 
 omit [NeZero N] in
+/-- **The average `V^{(n)}` of the data of a step at a gauge field `U` is `M^n(U)`**, the
+average of the order `n` of `U` (`fieldAverage`) read on the unit lattice of `T^{(n+1)}`, at every
+current. -/
+theorem config_stepData_toConfig (n : ℕ) (hn : n + 1 ≤ S.k) (U : GField G S.size)
+    (J : Form1 N S.size) :
+    (D.stepData r n hn U.toConfig J).config =
+      ((fieldAverage S hr n (by omega) U).cast
+        (S.L_mul_cellNum_succ (by omega)).symm).toConfig := by
+  rw [← GField.cast_cast (Scales.cellNum_eq_nn (by omega)),
+    GField.toConfig_cast _ ((fieldAverage S hr n _ _).cast _),
+    toConfig_fieldAverage_cast hr S (by omega), GField.toConfig_cast]
+  rfl
+
+omit [NeZero N] in
 /-- **The average `V^{(n)}` of the data of a step at the background is `M^n(U_{n+1})`**
 (`eq:evaluation-field`, `evaluationConfig`), at every current. -/
 theorem config_stepData_stepBackground (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S)
     (J : Form1 N S.size) :
     (D.stepData r n hn (D.stepBackground hr hG 𝔱 a₀v a₁v V) J).config =
-      evaluationConfig hr D univ hG 𝔱 a₀v a₁v n hn V := by
-  rw [evaluationConfig, evaluationField, ← GField.cast_cast (Scales.cellNum_eq_nn (by omega)),
-    GField.toConfig_cast _ ((fieldAverage S hr n _ _).cast _),
-    toConfig_fieldAverage_cast hr S (by omega), GField.toConfig_cast]
-  rfl
+      evaluationConfig hr D univ hG 𝔱 a₀v a₁v n hn V :=
+  D.config_stepData_toConfig hr n hn _ J
 
 end DomainSeq
 

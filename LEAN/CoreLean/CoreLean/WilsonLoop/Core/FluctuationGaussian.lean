@@ -101,6 +101,10 @@ theorem fluctPairing_apply_eq_inner (B B' : T → F) :
 theorem fluctPairing_comm (B B' : T → F) : fluctPairing T F B B' = fluctPairing T F B' B := by
   simp only [fluctPairing_apply, real_inner_comm]
 
+/-- The pairing of a field with itself is the sum of the squares of the norms of its values. -/
+theorem fluctPairing_self_eq_sum_norm_sq (B : T → F) : fluctPairing T F B B = ∑ b, ‖B b‖ ^ 2 := by
+  simp only [fluctPairing_apply, real_inner_self_eq_norm_sq]
+
 theorem fluctPairing_self_pos {B : T → F} (hB : B ≠ 0) : 0 < fluctPairing T F B B := by
   obtain ⟨b, hb⟩ := Function.ne_iff.1 hB
   rw [fluctPairing_apply]

@@ -181,7 +181,7 @@ theorem linearisedForm_apply_of_notMem_fine (V : Config N (L * m))
     linearisedForm hG r L S V B μ x = 0 := by
   rw [linearisedForm, unitLinearising_apply, Pi.sub_apply, Pi.sub_apply,
     unitH_apply_of_forall_ne (fun c hc he ↦ h (he ▸ S.unitCentralBond_mem c hc)), sub_zero,
-    unitProj_lieForm_starBonds_apply_of_notMem_fine B h]
+    unitProj_lieForm_apply_of_notMem_fine subset_rfl B h]
 
 /-- **Off the central bonds, `B'_W(B̃)(b) = B̃(b)`**, as elements of `𝔤`. -/
 theorem linearisedField_apply_of_mem_starBonds (V : Config N (L * m))
@@ -484,8 +484,8 @@ theorem injOn_fluctCoord (hL : Odd L) (hm : 3 ≤ m)
     (mem_closedBall_zero_iff.2 (hC₁.trans (half_le_self ha₇.le)))
     (mem_closedBall_zero_iff.2 (hC₂.trans (half_le_self ha₇.le))) hform
   refine Prod.ext rfl ?_
-  rw [← lieRestrict_unitProj_lieForm_starBonds (r := r) (V := (Vref W₁).toConfig) B₁, hC,
-    lieRestrict_unitProj_lieForm_starBonds]
+  rw [← lieRestrict_unitProj_lieForm (r := r) (V := (Vref W₁).toConfig) subset_rfl B₁, hC,
+    lieRestrict_unitProj_lieForm subset_rfl]
 
 /-- **`thm:fluctuation-coordinates`(ii), the image**: a gauge field `V_j` on `𝖻'` whose averages
 `W` on `𝖼'` (with the fixed field) lie in `𝒲` and which satisfies

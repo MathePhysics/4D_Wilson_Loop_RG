@@ -401,7 +401,7 @@ of `def:pair-space-layers` for nonnegative radii, `β ≤ 1` and `B_r ≥ 0`. -/
 theorem isLayerPairRep_trivial (hβ : β ≤ 1) (hBr : 0 ≤ Br) (h₀ : ∀ m ≤ j, 0 ≤ α₀ m)
     (h₁ : ∀ m ≤ j, 0 ≤ α₁ m) :
     IsLayerPairRep C G βd Br β Ω j α₀ α₁ (PairOn.trivial : PairOn N X) 1 0 0 := by
-  have hc := SupportField.toConfig_extend_one_one (G := G) (X := X)
+  have hc := SupportField.toConfig_extend_one_one (G := G) (D := X)
   have hp : ∀ p : Site C.size × Fin 4 × Fin 4,
       hs (((plaq (1 : Config N C.size) p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) = 0 := fun _ ↦ by
     simp [hs, hs2, ntr]

@@ -193,7 +193,7 @@ theorem lieForm_unitProjLie (x : d.sets.starBonds → LieSpace hG) :
     exact val_compressForms_apply_of_mem
       (hV.unitProj_apply_mem_lie hG (lieForm_apply_mem _) σ w)
   · rw [lieForm_apply_of_notMem _ h, UnitFormData.proj, ContinuousLinearMap.coe_coe,
-      unitProj_lieForm_starBonds_apply_of_notMem_fine x h]
+      unitProj_lieForm_apply_of_notMem_fine subset_rfl x h]
 
 /-- **The form of the unit lattice at `C B̃`**: `⟨C B̃, Δ C B̃⟩` is the form `Γ` of
 `def:unit-form`(iii) (`unitRealForm`). -/
@@ -398,9 +398,9 @@ theorem gaussianNormalisation_stepBackground_pos
   obtain ⟨α, hα, hnear⟩ := StepPoint.exists_eventually_blockSmallSteps_of_smallSteps
     (DomainSeq.exists_isNearTrivialWith_stepBackground hconn hr hG L)
   refine ⟨α, hα, fun a₀v a₁v B₃ ↦ ?_⟩
-  refine ((DomainSeq.unitLattice_posDef_starBonds G.isClosed_mats hconn hr hG L a₀v a₁v B₃).and
+  refine ((DomainSeq.unitLattice_posDef_starBonds hconn hr hG L B₃).and
     hnear).mono fun p ⟨hpos, hnear⟩ h₀ h₁ h₃ hB₃ hα₁ hD ↦ ?_
-  have hp := hpos h₀ h₁ h₃
+  have hp := hpos h₃
   have hc := hnear hB₃ hα₁
   obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v', a₁v', B₃', ε₁⟩ := p
   dsimp only at hD hp hc ⊢

@@ -455,6 +455,34 @@ info: 'CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian' depends on 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.map_unitGaussian_eq_multivariateGaussian
 
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_lieRestrict_le_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_lieRestrict_le_of_subset
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.lieForm_lieRestrict_unitProj_lieForm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.lieForm_lieRestrict_unitProj_lieForm
+
+/--
+info: 'CoreLean.WilsonLoop.IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj
+
+/--
+info: 'CoreLean.WilsonLoop.UnitFormData.proj_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.UnitFormData.proj_apply
+
 /-! ### `Core.UnitForm` -/
 
 /--
@@ -655,3 +683,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds' depends on ax
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.unitLattice_posDef_starBonds
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_isRealUnitAverage_stepData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_isRealUnitAverage_stepData
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields

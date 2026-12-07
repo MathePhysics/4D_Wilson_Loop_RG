@@ -139,13 +139,6 @@ theorem SupportField.toConfig_extend_restrict_of_mem [NeZero n] {G : GaugeGroup 
       (U.extend 1).toConfig b.1 b.2 := by
   simp only [GField.toConfig, SupportField.extend_of_mem 1 _ hb, SupportField.restrict]
 
-/-- The field `1` continued by `1` is the trivial configuration. -/
-@[simp]
-theorem SupportField.toConfig_extend_one_one [NeZero n] {G : GaugeGroup N}
-    {X : Finset (Site n)} : (SupportField.extend 1 (1 : SupportField G X)).toConfig = 1 := by
-  funext μ x
-  simp [GField.toConfig, SupportField.extend]
-
 /-! ### Boxes of the covering space -/
 
 /-- **A rectangular box of the covering space** `ℤ⁴` of the torus: the sites `z` with
@@ -466,7 +459,7 @@ theorem PairOn.restrict_mem_pairSpace (hq : q ∈ pairSpace P j X α₀ α₁ γ
 constants. -/
 theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
     IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ (PairOn.trivial : PairOn N X) 1 0 := by
-  have hc := SupportField.toConfig_extend_one_one (G := G) (X := X)
+  have hc := SupportField.toConfig_extend_one_one (G := G) (D := X)
   have hp : ∀ p : Site C.size × Fin 4 × Fin 4,
       hs (((plaq (1 : Config N C.size) p.2.1 p.2.2 p.1 : GLN) : Mat) - 1) = 0 := fun _ ↦ by
     simp [hs, hs2, ntr]

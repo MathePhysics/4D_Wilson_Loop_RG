@@ -445,6 +445,12 @@ info: 'CoreLean.WilsonLoop.Data.background_apply' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Data.background_apply
 
+/--
+info: 'CoreLean.WilsonLoop.IsRegularData.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.IsRegularData.nonneg
+
 /-! ### `Core.VariationalCovariance` -/
 
 /--
