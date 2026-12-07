@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepPoint
+import CoreLean.WilsonLoop.Core.StepPointNeBot
 import CoreLean.WilsonLoop.Core.StepUnitData
 
 /-!
@@ -216,6 +217,60 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundFi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isAxialGauge_stepBackgroundField
+
+/-! ### `Core.StepPointNeBot` -/
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.isRegularData_torus_one
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.exists_isStepSetting' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.exists_isStepSetting
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.smallSteps_neBot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.smallSteps_neBot
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.smallRegularSteps_neBot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.smallRegularSteps_neBot
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.blockSmallSteps_neBot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.blockSmallSteps_neBot
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.smallSteps_inf_rule_neBot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.smallSteps_inf_rule_neBot
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.smallRegularSteps_inf_rule_neBot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.smallRegularSteps_inf_rule_neBot
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.blockSmallSteps_inf_rule_neBot' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.blockSmallSteps_inf_rule_neBot
 
 /-! ### `Core.StepUnitData` -/
 
