@@ -841,3 +841,15 @@ info: 'CoreLean.WilsonLoop.HoldsAtSteps.and' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HoldsAtSteps.and
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono
+
+/--
+info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and

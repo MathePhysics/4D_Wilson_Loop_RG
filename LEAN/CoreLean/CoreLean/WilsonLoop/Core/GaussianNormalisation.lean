@@ -379,33 +379,32 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 up to the constants `c_N` and `σ_0`, `Z^{(n)}(U_{n+1}) = ∏_c |det(L q_c)|⁻¹ ∫ e^{-⟨A, Γ A⟩/2} dA` is
 the factor in front of the second integral of `eq:step-torus-identity`).  For a connected `G`
 there is a number `α > 0`, depending on `L` and `G` only, and for all numbers `a^v_0, a^v_1, B_3`
-there are numbers `a₉ > 0` and `M_c ≥ L` such that in the setting of a step on the torus with
-`1 ≤ B_3`, `2 B_3 a^v_1 ≤ α`, and data regular with a constant `ε₁`, `M ε₁ ≤ a₉`, `Z^{(n)} > 0` at
-the background: the background is a real setting of the coordinates (Core
+with `1 ≤ B_3` and `2 B_3 a^v_1 ≤ α` there are numbers `a₉ > 0` and `M_c ≥ L` such that in the
+setting of a step on the torus with data regular with a constant `ε₁`, `M ε₁ ≤ a₉`
+(`HoldsAtStepsOfBlockLe`, at the points whose sequence is the torus), `Z^{(n)} > 0` at the
+background: the background is a real setting of the coordinates (Core
 `prop:unit-linearising`(iv), `DomainSeq.exists_isNearTrivialWith_stepBackground`) and the form
 `Γ` is positive definite (`thm:unit-lattice`(i), `DomainSeq.unitLattice_posDef_starBonds`). -/
 theorem gaussianNormalisation_stepBackground_pos
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
-    ∃ α > (0 : ℝ), ∀ a₀v a₁v B₃ : ℝ, ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L,
-      ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
-        (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k) (V : Data G S) (ε₁ : ℝ),
-        (DomainSeq.torus S e he R (n + 1) hn).IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-        1 ≤ B₃ → 2 * B₃ * a₁v ≤ α → (S.L ^ e : ℝ) * ε₁ ≤ a₉ →
-        0 < gaussianNormalisation hG S e he R r n hn
-          ((DomainSeq.torus S e he R (n + 1) hn).stepBackground hr hG 𝔱 a₀v a₁v V) := by
+    ∃ α > (0 : ℝ), ∀ a₀v a₁v B₃ : ℝ, 1 ≤ B₃ → 2 * B₃ * a₁v ≤ α →
+      HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦
+        p.D = DomainSeq.torus p.S p.e p.he p.R (p.n + 1) p.hn →
+          0 < gaussianNormalisation hG p.S p.e p.he p.R r p.n p.hn (p.background hr hG) := by
   obtain ⟨α, hα, hnear⟩ := DomainSeq.exists_isNearTrivialWith_stepBackground hconn hr hG L
-  refine ⟨α, hα, fun a₀v a₁v B₃ ↦ ?_⟩
-  obtain ⟨a₉, ha₉, Mc, hpos⟩ :=
+  refine ⟨α, hα, fun a₀v a₁v B₃ hB₃ hα₁ ↦ ?_⟩
+  obtain ⟨a₉, ha₉, Mc, hMc, hpos⟩ :=
     DomainSeq.unitLattice_posDef_starBonds G.isClosed_mats hconn hr hG L a₀v a₁v B₃
-  refine ⟨a₉, ha₉, max Mc L, le_max_right _ _,
-    fun S hS e he R _ 𝔱 n hn V ε₁ hset hB₃ hα₁ hε ↦ ?_⟩
-  refine gaussianNormalisation_pos_of_posDef ?_
-    (hpos S hS _ 𝔱 n hn V ε₁ (hset.mono_blockSize (le_max_left _ _)) hε)
+  refine ⟨a₉, ha₉, Mc, hMc, fun S hS e he R D _ 𝔱 n hn V ε₁ hset hε hD ↦ ?_⟩
+  dsimp only at hD ⊢
+  generalize_proofs at hD
+  subst hD
+  refine gaussianNormalisation_pos_of_posDef ?_ (hpos S hS _ 𝔱 n hn V ε₁ hset hε)
   exact IsRealUnitAverage.of_isNearTrivialWith hG hr S.odd_L
     (le_trans (by norm_num) (S.three_le_cellNum_succ hn)) unitNearRadius_le_two_mul
-    fun c hc ↦ (hnear ⟨S, e, he, R, _, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ hS _ hset
-      (hS ▸ le_max_right _ _) hB₃ hα₁ c hc).imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩
+    fun c hc ↦ (hnear ⟨S, e, he, R, _, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ hS Mc hset (hS ▸ hMc) hB₃
+      hα₁ c hc).imp fun _ ↦ Exists.imp fun _ h ↦ ⟨h.1, h.2.1⟩
 
 end TorusBackground
 
