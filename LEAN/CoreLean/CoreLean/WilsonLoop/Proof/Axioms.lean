@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
 import CoreLean.WilsonLoop.Proof.Axioms.LatticeForms
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
+import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroupLie
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroupHaar
 import CoreLean.WilsonLoop.Proof.Axioms.Loops
 import CoreLean.WilsonLoop.Proof.Axioms.CoreGeometry
