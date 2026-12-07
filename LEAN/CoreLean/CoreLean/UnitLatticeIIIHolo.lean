@@ -677,7 +677,6 @@ theorem pair_entry_analytic (hG : G.LieInput) (hGc : IsClosed G.mats)
     ∃ (M₁ R₁ : ℕ) (ϱ a : ℝ), 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -697,7 +696,7 @@ theorem pair_entry_analytic (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨cBt, hcBt, hPBt⟩ := pair_btil_analytic hG hGc hN h hh1
   refine ⟨max M₁L (R₀.L ^ 2), max R₁L 1, ϱL, min aL (min cB cBt),
     lt_min haL (lt_min hcB hcBt), ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp Λ i j
+  intro S n hSL hn hMM hRM6 hϱ ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp Λ i j
   have hhS : hS S = h := hS_eq_of_L hSL
   have hL3S : 3 ≤ S.L := S.three_le_L
   have hLpos : 0 < S.L := S.Lpos
@@ -722,7 +721,7 @@ theorem pair_entry_analytic (hG : G.LieInput) (hGc : IsClosed G.mats)
   have haBt : a' ≤ cBt := ha'a.trans ((min_le_right _ _).trans (min_le_right _ _))
   -- the Landau side
   obtain ⟨-, -, -, hFirst, hH1⟩ := hPL S n hSL hn ((le_max_left _ _).trans hMM)
-    (le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6) hϱ h10 ΩD hW
+    (le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6) hϱ ΩD hW
     hcells U α₀ hα₀ hU hMα haL' p hp
   have hlam : AnalyticAt ℂ (fun q : Form1 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S) =>
       ((((SequenceAverages.a0 (oldSeq S n) : ℝ) : ℂ) • q.1), q.2)) p :=

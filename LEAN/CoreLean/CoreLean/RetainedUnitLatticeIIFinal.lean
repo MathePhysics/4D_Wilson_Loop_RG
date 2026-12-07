@@ -51,8 +51,7 @@ theorem unit_lattice_ii_final (hGc : IsClosed G.mats)
     {rM : ℝ} (hrM : 0 < rM) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ₀ a κ θ κC : ℝ), 0 < γ₀ ∧ 0 < a ∧ 0 < κ ∧ 0 < θ ∧ 0 < κC ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -140,32 +139,35 @@ theorem unit_lattice_ii_final (hGc : IsClosed G.mats)
     rw [ha]
     refine lt_min (lt_min ha₉c (div_pos hcBox hbP0)) (lt_min (div_pos ha₂ (by positivity))
       (lt_min hεP (lt_min (div_pos hεR (by positivity)) (lt_min hcB one_pos))))
-  refine ⟨max M₁c (R₀.L ^ m₁), max R₁c (max R₁L R₁P), max ϱc (max ϱL (max ρP (max ((R₀.toContSeq).r1 1 (δ / 4))
+  refine ⟨max M₁c (R₀.L ^ (m₁ + 3)), max R₁c (max R₁L R₁P), max ϱc (max ϱL (max ρP (max ((R₀.toContSeq).r1 1 (δ / 4))
       (4 * Real.log R₀.L / δ)))), γ₀, a, κ, θ, entryKC N BK cW (Lr' ^ 3) rM θ CB h, hγ₀, ha0, hκ0, hδ,
       hκC0, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Λ
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Λ
   -- the inputs of the coercivity
   have hM1c : M₁c ≤ S.L ^ S.mM := (le_max_left _ _).trans hMM
   have hRM6c : 6 * S.L * R₁c * M₁c ≤ S.R * S.L ^ S.mM :=
     le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6
   have hϱc : ϱc ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (le_max_left _ _).trans hϱ
   have hαa : ((S.L ^ S.mM : ℕ) : ℝ) * α₀ ≤ a₉c := hMα.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hcoerS := hcoer S n hSL hn hM1c hRM6c hϱc h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hαa hr hLog hrMG σ hσ hcs
+  have hcoerS := hcoer S n hSL hn hM1c hRM6c hϱc hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hαa hr hLog hrMG σ hσ hcs
     hbs hreal Λ
   -- the step: block exponents, separations, sizes
   have hhS : hS S = h := hS_eq_of_L hSL
   have hL3S : 3 ≤ S.L := S.three_le_L
   have hLS : (S.L : ℝ) = Lr' := by rw [hLr']; exact_mod_cast hSL
   have hLpos : 0 < S.L := S.Lpos
-  have hm₁M : m₁ ≤ S.mM := by
-    have h1 : R₀.L ^ m₁ ≤ S.L ^ S.mM := (le_max_right _ _).trans hMM
-    rw [hSL] at h1
-    exact (Nat.pow_le_pow_iff_right (by omega)).1 h1
+  have hMM' : S.L ^ (m₁ + 3) ≤ S.L ^ S.mM := by
+    have h1 : R₀.L ^ (m₁ + 3) ≤ S.L ^ S.mM := (le_max_right _ _).trans hMM
+    rwa [← hSL] at h1
+  have hm₁M3 : m₁ + 3 ≤ S.mM := S.le_mM_of_pow_le hMM'
+  have hm₁M : m₁ ≤ S.mM := by omega
+  have hmMT : S.mM ≤ S.mT := S.mM_le
   have hmL : Nat.find hexL ≤ m₁ := hmMin
   have hM1S : M₁L ≤ S.L ^ m₁ := by
     rw [hSL]; exact (Nat.find_spec hexL).trans (Nat.pow_le_pow_right R₀.Lpos hmL)
   have hR₁le : max R₁L R₁P ≤ max R₁c (max R₁L R₁P) := le_max_right _ _
-  have hMle : R₀.L ^ m₁ ≤ max M₁c (R₀.L ^ m₁) := le_max_right _ _
+  have hMle : R₀.L ^ m₁ ≤ max M₁c (R₀.L ^ (m₁ + 3)) :=
+    (Nat.pow_le_pow_right R₀.Lpos (Nat.le_add_right m₁ 3)).trans (le_max_right _ _)
   have hRMm : 6 * S.L * max R₁L R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
     rw [hSL] at hRM6 ⊢
     exact le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ hR₁le) hMle) hRM6
@@ -186,8 +188,7 @@ theorem unit_lattice_ii_final (hGc : IsClosed G.mats)
   have hRM5n : 5 * S.L ≤ S.R * S.L ^ S.mM := le_trans (by omega) hRM24
   have hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM5n
   have hϱL : ϱL ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := ((le_max_left _ _).trans (le_max_right _ _)).trans hϱ
-  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm₁M)) h10
+  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT := S.ten_mul_pow_lt_pow_mT hMM'
   have hmT1' : 1 ≤ S.mT := S.one_le_mT
   have hn8 : 4 * hS S + 8 ≤ nn (hS S) S.mT S.k n := by
     unfold nn

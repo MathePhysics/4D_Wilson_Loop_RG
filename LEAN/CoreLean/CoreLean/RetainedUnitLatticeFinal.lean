@@ -1,5 +1,6 @@
 import CoreLean.RetainedUnitLatticeStageC
 import CoreLean.RetainedPlaquetteFieldsUniform
+import CoreLean.SeqDomExponents
 
 /-! # `thm:unit-lattice`(i): the positivity at the background, with every input discharged
 
@@ -7,14 +8,17 @@ The constants are chosen once and in this order (`SECTION10_PLAN.md`, step 1(c))
 (`retained_landau_operators`), Stage B, the Landau side, the reality and the chart data at the reblock, the
 plaquette-fields lemma (`retained_plaquette_fields`, block exponent `m₁` above the thresholds of the Landau theorem and
 of the chart data), the regional averages, and the step theorems of the circulations and of the pairs. The setting's
-conditions are those of the core: `M ≥ M₁`, `RM ≥ 6LR₁M₁`, `RM ≥ ϱ`, `10M < L^{m_T}`, a wide Dirichlet domain of
-cells, and `Mα₀ ≤ a₉` for the regularity constant `α₀` of the background. -/
+conditions are those of the core: `M ≥ M₁`, `RM ≥ 6LR₁M₁`, `RM ≥ ϱ`, a wide Dirichlet domain of cells, and `Mα₀ ≤ a₉`
+for the regularity constant `α₀` of the background. The torus needs no condition beyond `M ≤ L^{m_T}` of `def:sequence`:
+the threshold is `M₁ = L^{m₁+3}`, so that the reblock to the block size `L^{m₁}` fits ten times into the torus
+(`SeqDom.ten_mul_pow_lt_pow_mT`). -/
 
 open scoped Matrix.Norms.L2Operator Matrix
 
 set_option maxRecDepth 20000
 
 namespace CoreLean
+
 namespace RetainedUnit
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
@@ -43,8 +47,8 @@ lemma c1_eq_of_L {S R₀ : SeqDom} (h : S.L = R₀.L) (a b : ℝ) :
 open Classical in
 /-- **`thm:unit-lattice`(i) at the background, every input discharged**: there are `M₁, R₁, ϱ` (the setting's
 constants) and `γ₁ > 0`, `a₉ > 0`, depending on `L`, `G` and the radius `r_M` of the coordinate setting only, such
-that for every step with `M ≥ M₁`, `RM ≥ 6LR₁M₁`, `RM ≥ ϱ`, `10M < L^{m_T}`, `Ω_{n+2} = ∅`, a wide Dirichlet domain of
-cells containing the `3a_{n+1}`-neighbourhood of `Ω_{n+1}`, a background `U` regular with `α₀ > 0`, `Mα₀ ≤ a₉`, and the
+that for every step with `M ≥ M₁`, `RM ≥ 6LR₁M₁`, `RM ≥ ϱ`, `Ω_{n+2} = ∅`, a wide Dirichlet domain of cells
+containing the `3a_{n+1}`-neighbourhood of `Ω_{n+1}`, a background `U` regular with `α₀ > 0`, `Mα₀ ≤ a₉`, and the
 coordinate setting `σ` with `V^{(n)} = M^n(U)`, every `B` with values in `𝔤`, vanishing off `𝖻(𝒪)`, with `Q̃B = 0` on
 `𝖼(𝒪)`, satisfies `re⟨B, Δ^{(n)}B⟩ ≥ γ₁Σ_{𝖻(𝒪)}|B(b)|²`. -/
 theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
@@ -52,8 +56,7 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
     {rM : ℝ} (hrM : 0 < rM) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ₁ a₉ : ℝ), 0 < γ₁ ∧ 0 < a₉ ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -131,20 +134,18 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
     refine lt_min (lt_min (lt_min (div_pos hcBox hbP0) (div_pos h1 (by positivity)))
       (lt_min (div_pos h2 (by positivity)) (lt_min (by positivity) (lt_min hεP (div_pos hεR (by positivity))))))
       (lt_min (lt_min hc₀c hc₀p) (lt_min (by positivity) (lt_min (div_pos (by positivity) (by positivity)) one_pos)))
-  refine ⟨R₀.L ^ m₁, max R₁L R₁P, max ϱL (max ρP (max ((R₀.toContSeq).r1 1 δ) (max ((R₀.toContSeq).r1 1 δ')
+  refine ⟨R₀.L ^ (m₁ + 3), max R₁L R₁P, max ϱL (max ρP (max ((R₀.toContSeq).r1 1 δ) (max ((R₀.toContSeq).r1 1 δ')
       (max ((R₀.toContSeq).r1 1 (δ' / 4)) (4 * Real.log R₀.L / δ'))))), γ' / 32, a₉, by positivity, ha₉0, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog σ hσ B hB hB0 hQ
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog σ hσ B hB hB0 hQ
   -- the step: block exponents, separations, sizes
   have hhS : hS S = h := hS_eq_of_L hSL
   have hL3S : 3 ≤ S.L := S.three_le_L
   have hLS : (S.L : ℝ) = Lr' := by rw [hLr']; exact_mod_cast hSL
   have hLpos : 0 < S.L := S.Lpos
-  have hm₁M : m₁ ≤ S.mM := by
-    have e : R₀.L ^ m₁ ≤ R₀.L ^ S.mM := by rw [← hSL]; rw [hSL] at hMM; rwa [hSL]
-    exact (Nat.pow_le_pow_iff_right (by omega)).1 e
-  have hmM_T : S.mM < S.mT := by
-    have : S.L ^ S.mM < S.L ^ S.mT := lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by norm_num)) h10
-    exact (Nat.pow_lt_pow_iff_right (by omega)).1 this
+  have hMM' : S.L ^ (m₁ + 3) ≤ S.L ^ S.mM := by rwa [← hSL] at hMM
+  have hm₁M3 : m₁ + 3 ≤ S.mM := S.le_mM_of_pow_le hMM'
+  have hm₁M : m₁ ≤ S.mM := by omega
+  have hmMT : S.mM ≤ S.mT := S.mM_le
   have hmL : Nat.find hexL ≤ m₁ := le_trans (le_max_left _ _) hmMin
   have hm₃ : m₃ ≤ m₁ := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hmMin
   have hm₄ : m₄ ≤ m₁ :=
@@ -155,7 +156,9 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
     (le_max_right _ _)) (le_max_right _ _)) hmMin
   have hM1S : M₁L ≤ S.L ^ m₁ := by
     rw [hSL]; exact (Nat.find_spec hexL).trans (Nat.pow_le_pow_right R₀.Lpos hmL)
-  have hRMm : 6 * S.L * max R₁L R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by rw [hSL] at hRM6 ⊢; exact hRM6
+  have hRMm : 6 * S.L * max R₁L R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hLpos (Nat.le_add_right m₁ 3))).trans
+      (by rw [hSL] at hRM6 ⊢; exact hRM6)
   have hR1pos : 4 ≤ max R₁L R₁P := le_trans (by omega) (le_max_left _ _)
   have hRm : R₁L * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
     calc R₁L * S.L ^ m₁ ≤ max R₁L R₁P * S.L ^ m₁ := Nat.mul_le_mul_right _ (le_max_left _ _)
@@ -169,8 +172,7 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
   have hRM5n : 5 * S.L ≤ S.R * S.L ^ S.mM := by omega
   have hRM5 : (5 : ℝ) * S.L ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hRM5n
   have hϱL : ϱL ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (le_max_left _ _).trans hϱ
-  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm₁M)) h10
+  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT := S.ten_mul_pow_lt_pow_mT hMM'
   have h21R : 21 * S.L ≤ (retainedBaseReblock (oldSeq S n) m₁ hm₁M
       (retained_base_cells (S := oldSeq S n) hm₁M)).R := by
     show 21 * S.L ≤ S.R * S.L ^ (S.mM - m₁)
@@ -402,7 +404,7 @@ theorem unit_lattice_i_bg (hGc : IsClosed G.mats)
 open Classical in
 /-- **`thm:unit-lattice`(i), Positivity**: there are `M₁, R₁, ϱ` (the setting's constants) and `γ₀ > 0`, `a₉ > 0`,
 depending on `L`, `G` and `r_M` only, such that in the setting of a step (`M ≥ M₁`, `RM ≥ 6LR₁M₁`, `RM ≥ ϱ`,
-`10M < L^{m_T}`, `Ω_{n+2} = ∅`, a wide Dirichlet domain of cells containing the `3a_{n+1}`-neighbourhood of
+`Ω_{n+2} = ∅`, a wide Dirichlet domain of cells containing the `3a_{n+1}`-neighbourhood of
 `Ω_{n+1}`), for data regular with a constant `α₀ > 0` with `Mα₀ ≤ a₉` and the coordinate setting `σ` of the step
 (`𝖼' = 𝖼(𝒪)`, `𝖻' = 𝖻(𝒪)`, real, `V^{(n)} = M^n(U)`), `re⟨CB̃, Δ^{(n)}CB̃⟩ ≥ γ₀Σ_{b ∈ 𝖻^*(𝒪)}|B̃(b)|²` for the
 functions `B̃` with values in `𝔤`. -/
@@ -411,8 +413,7 @@ theorem unit_lattice_i_final (hGc : IsClosed G.mats)
     {rM : ℝ} (hrM : 0 < rM) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ₀ a₉ : ℝ), 0 < γ₀ ∧ 0 < a₉ ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -431,7 +432,7 @@ theorem unit_lattice_i_final (hGc : IsClosed G.mats)
         (unitForm hG S n ΩD U (current (aC (oldSeq S n)) hG U) σ (σ.Cmap Bt)).re := by
   obtain ⟨M₁, R₁, ϱ, γ₁, a₉, hγ₁, ha₉, hbg⟩ := unit_lattice_i_bg hG hGc hconn hN R₀ hrM
   refine ⟨M₁, R₁, ϱ, γ₁, a₉, hγ₁, ha₉, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Bt hBt
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Bt hBt
   have hh : 1 ≤ hS S := by have := S.three_le_L; have := SequenceAverages.L_eq S; omega
   have hm : 1 ≤ S.mT := S.one_le_mT
   set CB := σ.Cmap Bt with hCB
@@ -443,7 +444,7 @@ theorem unit_lattice_i_final (hGc : IsClosed G.mats)
     rcases smul_eq_zero.1 this with h0 | h0
     · exact absurd h0 (Nat.cast_ne_zero.2 (by omega))
     · exact h0
-  have hmain := hbg S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hr hLog σ hσ CB hCg hC0 hCQ
+  have hmain := hbg S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hr hLog σ hσ CB hCg hC0 hCQ
   refine le_trans ?_ hmain
   refine mul_le_mul_of_nonneg_left ?_ hγ₁.le
   calc ∑ b ∈ Finset.univ.filter (· ∈ σ.bStar), hs2 (Bt b.1 b.2)

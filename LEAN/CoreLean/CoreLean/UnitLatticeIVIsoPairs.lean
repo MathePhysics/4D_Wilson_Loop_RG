@@ -1205,7 +1205,6 @@ theorem pair_cone_iso [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
     ∃ (M₁ R₁ : ℕ) (ϱ a : ℝ), 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
     ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 < α₀ → RetainedGauge.RegularField S hG U α₀ →
     ∀ {a' : ℝ}, ((S.L ^ S.mM : ℕ) : ℝ) * α₀ ≤ a' → a' ≤ a →
@@ -1230,21 +1229,19 @@ theorem pair_cone_iso [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
   set bP : ℝ := (20 * Lr' + 3 * R₁P) * Lr' ^ m₁ * Lr' ^ 3 with hbP
   have hbP0 : 0 < bP := by rw [hbP]; positivity
   have hCQ0 : 0 < Cpf + 1 := by positivity
-  refine ⟨R₀.L ^ m₁, R₁P, ρP, min (cBox / bP) (min (aQ / (Cpf + 1)) (min (aW / (Cpf + 1)) 1)),
+  refine ⟨R₀.L ^ (m₁ + 3), R₁P, ρP, min (cBox / bP) (min (aQ / (Cpf + 1)) (min (aW / (Cpf + 1)) 1)),
     lt_min (div_pos hcBox hbP0) (lt_min (div_pos haQ hCQ0) (lt_min (div_pos haW hCQ0) one_pos)), ?_⟩
-  intro S n hSL hMM hRM6 hϱ h10 ΩD hW U α₀ hα₀ hU a' hMα ha'a p hp P tr
+  intro S n hSL hMM hRM6 hϱ ΩD hW U α₀ hα₀ hU a' hMα ha'a p hp P tr
   have hLS : (S.L : ℝ) = Lr' := by rw [hLr']; exact_mod_cast hSL
   have hLpos : 0 < S.L := S.Lpos
-  have hm₁M : m₁ ≤ S.mM := by
-    have h1 : R₀.L ^ m₁ ≤ S.L ^ S.mM := hMM
-    rw [hSL] at h1
-    exact (Nat.pow_le_pow_iff_right (by omega)).1 h1
-  have hRMm : 6 * S.L * R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
-    rw [hSL] at hRM6 ⊢; exact hRM6
+  have hMM' : S.L ^ (m₁ + 3) ≤ S.L ^ S.mM := by rwa [← hSL] at hMM
+  have hm₁M : m₁ ≤ S.mM := by have := S.le_mM_of_pow_le hMM'; omega
+  have hRMm : 6 * S.L * R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hLpos (Nat.le_add_right m₁ 3))).trans
+      (by rw [hSL] at hRM6 ⊢; exact hRM6)
   have hRm : R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
     le_trans (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))) hRMm
-  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm₁M)) h10
+  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT := S.ten_mul_pow_lt_pow_mT hMM'
   have hWR := (isWide_reblock (oldSeq S n) m₁ hm₁M (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) ΩD).2 hW
   have hUold := regularField_oldSeq hG S n hU
   have hM1 : (1 : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast Nat.one_le_pow _ _ hLpos
