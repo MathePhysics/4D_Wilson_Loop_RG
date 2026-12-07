@@ -24,10 +24,9 @@ a step for the mean rule and the setting of the coordinates of upstream's step a
 `𝔘(α)` (`Core/StepDataBridge.lean`, `RetainedUnitLinearisingStep.lean`), the setting of the step
 at a field in upstream's terms (`Core/CoordSettingStepAt.lean`), and the operators of upstream's
 form of the unit lattice of a step preserving `𝔤` (`Core/UnitFormLieLocal.lean`,
-`Core/UnitFormLie.lean`, and `Core/UnitFormLieLayer.lean`, whose realness of `Q(U)` and `G₁` is
-stated in two theorems with `sorry`), with the upstream lemmas they use.  The guards are grouped
-by the module which declares the result; each fails the build if the list of axioms of the
-declaration changes.
+`Core/UnitFormLie.lean`, and `Core/UnitFormLieLayer.lean`), with the upstream lemmas they use.
+The guards are grouped by the module which declares the result; each fails the build if the list
+of axioms of the declaration changes.
 -/
 
 /-! ### `Core.CoordSettingStepAt` -/
@@ -518,7 +517,6 @@ info: 'CoreLean.RetainedUnit.exists_Btil_mem_of_regularField' depends on axioms:
 
 /--
 info: 'CoreLean.RetainedUnit.exists_layerInverse_H1_mem_lie_of_regularField' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -527,7 +525,6 @@ info: 'CoreLean.RetainedUnit.exists_layerInverse_H1_mem_lie_of_regularField' dep
 
 /--
 info: 'CoreLean.RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -536,12 +533,19 @@ info: 'CoreLean.RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField' depends
 
 /--
 info: 'CoreLean.RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
 #print axioms CoreLean.RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField
+
+/--
+info: 'CoreLean.RetainedUnit.exists_retainedLandauRealAt_oldSeq_of_regularField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.exists_retainedLandauRealAt_oldSeq_of_regularField
 
 /-! ### `Core.UnitFormLieLocal` -/
 

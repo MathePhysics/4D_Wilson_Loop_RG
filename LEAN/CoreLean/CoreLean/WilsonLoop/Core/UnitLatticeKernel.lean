@@ -19,7 +19,10 @@ This file states the two parts of the Core's positivity in upstream's terms, on 
 sequences of domains `SeqDom` and its regular fields `RegularField`; neither uses the other, and
 neither uses our objects.  The file imports upstream's library and files of ours which import
 upstream only (`Core/CoordSettingStepAt.lean`, `Core/UnitFormLie.lean`,
-`Core/UnitFormLieLayer.lean`).
+`Core/UnitFormLieLayer.lean`, and through them `Core/UnitFormLieLocal.lean`,
+`Core/RegularFieldLandauOperators.lean`, `Core/LandauOperatorsReal.lean`,
+`Core/ReblockInvariance.lean`, `Core/BlocksPatches.lean`, `Lattice/ConfigCast.lean`,
+`Lattice/CurrentLie.lean`).
 
 * The real part of the form is bounded below on the kernel of `σ.Qt` (the estimate), a named
   theorem left with `sorry`.
@@ -27,9 +30,9 @@ upstream only (`Core/CoordSettingStepAt.lean`, `Core/UnitFormLie.lean`,
   without stating it).  It is proved here from the statement that the operators of the form map
   the functions with values in `𝔤` to such functions (`UnitFormPreservesLie`).  That statement at
   the pair of a regular field is proved from its four parts (`Core/UnitFormLie.lean`,
-  `Core/UnitFormLieLayer.lean`), of which one rests on two named theorems left with `sorry`: `Q(U)`
-  and `G₁` of the old sequence are real (`exists_Qseq_oldSeq_mem_lie_of_regularField`,
-  `exists_dirichletG1_oldSeq_mem_real_of_regularField`).
+  `Core/UnitFormLieLayer.lean`), one of which rests on the realness of `Q(U)` and `G₁` of the old
+  sequence (`exists_Qseq_oldSeq_mem_lie_of_regularField`,
+  `exists_dirichletG1_oldSeq_mem_real_of_regularField`, from `thm:landau-operators`(iv)).
 
 Together they give the positivity in the order of `ℂ`, our
 `DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields` (`Core/UnitLattice.lean`).
@@ -50,7 +53,7 @@ Together they give the positivity in the order of `ℂ`, our
   `𝔤` and `σ.Qt B = 0` (`thm:unit-lattice`(i), the proof up to its last sentence; `sorry`).
 * `CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`: there the operators of the
   form preserve `𝔤` (from `exists_Qseq_oldSeq_mem_lie_of_regularField` and
-  `exists_dirichletG1_oldSeq_mem_real_of_regularField`, `sorry`).
+  `exists_dirichletG1_oldSeq_mem_real_of_regularField`).
 * `CoreLean.RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`: there the form is real on the
   functions with values in `𝔤` (proved from the statement above).
 
@@ -256,8 +259,8 @@ radius, `unitForm_congr`), the operators of upstream's form of the unit lattice 
 (`UnitFormPreservesLie`).
 
 The four operators: the retained layer inverse of `QG₁Q^*` and `H₁` preserve `𝔤` where `Q(U)` and
-`G₁` of the old sequence are real (`exists_layerInverse_H1_mem_lie_of_regularField`, from the named
-theorems `exists_Qseq_oldSeq_mem_lie_of_regularField` and
+`G₁` of the old sequence are real (`exists_layerInverse_H1_mem_lie_of_regularField`, from
+`exists_Qseq_oldSeq_mem_lie_of_regularField` and
 `exists_dirichletG1_oldSeq_mem_real_of_regularField`); `h C̃^{(2)}` preserves `𝔤` at the setting of
 the step (`exists_hmap_Ct2_mem_of_isStepAt`); `B̃(y, x)` at `V^{(n)}` preserves `𝔤` at the points
 of `Γ_{n+1} ⊆ Ω_{n+1}` (`exists_Btil_mem_of_regularField`).  The last two read `V^{(n)}` only near

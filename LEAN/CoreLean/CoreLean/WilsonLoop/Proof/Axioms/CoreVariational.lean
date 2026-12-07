@@ -378,18 +378,6 @@ info: 'CoreLean.WilsonLoop.monotone_regularFields' depends on axioms: [propext, 
 #print axioms CoreLean.WilsonLoop.monotone_regularFields
 
 /--
-info: 'CoreLean.WilsonLoop.curv_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.curv_mem_lie_of_isGField
-
-/--
-info: 'CoreLean.WilsonLoop.current_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.current_mem_lie_of_isGField
-
-/--
 info: 'CoreLean.WilsonLoop.mem_bondsIn_vadd' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

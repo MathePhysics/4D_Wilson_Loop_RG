@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigHol
+import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.GField
 import CoreLean.WilsonLoop.Lattice.GFieldCast
 import CoreLean.WilsonLoop.Lattice.GFieldConfig
@@ -374,6 +375,20 @@ info: 'CoreLean.Config.norm_hol_sub_one_le_exp' depends on axioms: [propext, Cla
 -/
 #guard_msgs in
 #print axioms CoreLean.Config.norm_hol_sub_one_le_exp
+
+/-! ### `Lattice.CurrentLie` -/
+
+/--
+info: 'CoreLean.WilsonLoop.curv_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.curv_mem_lie_of_isGField
+
+/--
+info: 'CoreLean.WilsonLoop.current_mem_lie_of_isGField' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.current_mem_lie_of_isGField
 
 /-! ### `Lattice.GField` -/
 

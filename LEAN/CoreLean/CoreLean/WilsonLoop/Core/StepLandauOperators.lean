@@ -1,32 +1,24 @@
-import CoreLean.RetainedCriticalReference
-import CoreLean.RetainedLandauOperatorsFinal
-import CoreLean.RetainedPlaquetteFieldsUniform
-import CoreLean.WilsonLoop.Core.ReblockInvariance
+import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.StepUnitData
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 
 /-!
-# `thm:landau-operators` at the fields of `𝔘(α)` — Landau gauge, block size, regular fields
+# `thm:landau-operators` at the fields of `𝔘(α)` of a sequence of domains
 
 In the proof of `thm:unit-lattice` of the Balaban Core ("The background"), the configuration `U`
-of a step lies in the set `𝔘(ε)` of the old sequence; `lem:plaquette-fields` then makes the old
-sequence, regarded with the block size `M₁`, a sequence with separation at least `R₁` on whose
-wide class `U` is regular to the second order with the constant `C_pf ε`; with the current
-bounded by `ε a_j^{-3}` the pair `(U, J(U))` is regular, and `thm:landau-operators` applies to the
-old sequence regarded with the block size `M₁`. "The operators … do not involve the block size,
-which enters only the hypotheses of the two theorems." This file carries out that argument on
-upstream's statements, for every sequence of domains (the old sequence of a step is the
-truncation `D.truncate n`).
+of a step lies in the set `𝔘(ε)` of the old sequence, and `thm:landau-operators` applies to the
+old sequence regarded with the block size `M₁` (`lem:plaquette-fields`). The argument is carried
+out on upstream's sequences `SeqDom` in `Core/RegularFieldLandauOperators.lean`
+(`exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField`); this file states its
+consequences for every sequence of domains (the old sequence of a step is the truncation
+`D.truncate n`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.LandauOperatorsConstants`: the constants `δ₁`, `B₁`, `B₁(β)`, `B'₁(ε, β)`
-  of `thm:landau-operators`.
-* `CoreLean.WilsonLoop.LandauOperatorsConstants.HoldsAt`: upstream's conclusion
-  `RetainedLandauOperatorsAt` of `thm:landau-operators` with these constants at a pair `(U, J(U))`.
 * `LandauOperatorsConstants.HoldsOnRegularFields`, `HoldsOnRegularFieldsReblock`: the conclusion
-  at the fields of `𝔘(α)`, `α ≤ a`, of every sequence of domains with the block size `L^e ≥ M_c`,
-  on the sequence, or on the sequence regarded with the block size `L^m`.
+  of `thm:landau-operators` (`LandauOperatorsConstants.HoldsAt`) at the fields of `𝔘(α)`,
+  `α ≤ a`, of every sequence of domains with the block size `L^e ≥ M_c`, on the sequence, or on
+  the sequence regarded with the block size `L^m`.
 
 ## Main statements
 
@@ -43,21 +35,9 @@ on the block size of the sequence at a fixed product `R M`, is
 
 ## Implementation notes
 
-The chain is: `restrict_univ_mem_regularFields_iff` (our `𝔘(α)` is upstream's `RegularField`),
-`RetainedVariational.retained_regularField_mono` (from `α` to the constant `a`),
-`RetainedVariational.retained_plaquette_fields` (`lem:plaquette-fields`, at the box grid `m₁` above
-the `M₁` of `thm:landau-operators`), whose conclusion on the truncation at the depth `k` of the
-reblocked sequence is the regularity for the reblocked sequence (`SeqDom.toDomSeq_truncate_k`);
-`retained_critical_reference_current_norm` for the bound of the current; and
-`retained_landau_operators` (`thm:landau-operators`) on the reblocked sequence.
-
-The numbers: with the numbers `a₂, M₁, R₁, ϱ_b` of `thm:landau-operators` (taken at `ā₀ = c_pair =
-c'₄ = c_rs = c_div = 1`, which upstream's `retained_landau_operators` allows) and
-`m₁, R₂, ρ, c_box, C_pf` of `lem:plaquette-fields`, the smallness constant is
-`a = min (a₂ / (L^{m₁} C_pf + L³)) (c_box / ((20L + 3R₂) L^{m₁} L³))` and the block size bound
-`M_c` is a sum of the lower bounds which the two statements put on `M` and `R M`.
-
-From the sequence regarded with the block size `L^{m₁}` back to the sequence itself
+Our `𝔘(α)` is upstream's `RegularField` (`restrict_univ_mem_regularFields_iff`), so the
+statements here are those of `Core/RegularFieldLandauOperators.lean` on the sequence `D.toSeqDom`
+of `D`. From the sequence regarded with the block size `L^{m₁}` back to the sequence itself
 (`HoldsOnRegularFields.of_reblock`) is the invariance of the conclusion under the block size,
 `WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`.
 
@@ -79,44 +59,7 @@ variable {N : ℕ}
 
 open Lattices
 
-/-! ### Additions to upstream's API -/
-
-namespace Lattices.SeqDom
-
-/-- The fine lattice model of the truncation of a sequence at its depth `k` is that of the
-sequence. -/
-theorem toDomSeq_truncate_k (S : SeqDom) : (S.truncate S.k).toDomSeq = S.toDomSeq := by
-  refine Blocks.DomSeq.ext rfl rfl rfl ?_ rfl
-  funext j
-  ext x
-  change S.ef x ∈ (if j ≤ S.k then S.Ω j else ∅) ↔ S.ef x ∈ S.Ω j
-  split_ifs with h
-  · rfl
-  · simp [S.Ω_top j (by omega)]
-
-end Lattices.SeqDom
-
-
-
 namespace WilsonLoop
-
-/-! ### The constants of `thm:landau-operators` -/
-
-/-- **The constants `δ₁`, `B₁`, `B₁(β)` and `B'₁(ε, β)` of `thm:landau-operators`** (as in
-`thm:propagators`), with the signs which the theorem gives them. -/
-structure LandauOperatorsConstants where
-  /-- The rate `δ₁` of the exponential decay of the kernels. -/
-  δ : ℝ
-  /-- The constant `B₁` of the bounds. -/
-  B : ℝ
-  /-- The constants `B₁(β)` of the Hölder bounds. -/
-  Bβ : ℝ → ℝ
-  /-- The constants `B'₁(ε, β)` of the bounds of the sources with a Hölder norm. -/
-  Bmix : ℝ → ℝ → ℝ
-  δ_pos : 0 < δ
-  B_nonneg : 0 ≤ B
-  Bβ_nonneg : ∀ β, 0 ≤ β → β < 1 → 0 ≤ Bβ β
-  Bmix_nonneg : ∀ ε β, 0 < ε → ε ≤ 1 → 0 ≤ β → β < 1 → 0 ≤ Bmix ε β
 
 namespace LandauOperatorsConstants
 
@@ -124,23 +67,8 @@ open WalkLocal
 
 variable [NeZero N] {G : GaugeGroup N} (K : LandauOperatorsConstants) (hG : G.LieInput)
 
-/-- **The conclusion of `thm:landau-operators` with the constants `K`** at the pair `(U, J(U))`
-of a configuration `U` of the fine lattice of the sequence `S` and its current, with `X = 0`, the
-torus as the Dirichlet domain, and the current constant `γ`: upstream's
-`RetainedLandauOperatorsAt`. -/
-def HoldsAt (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (γ : ℝ) : Prop :=
-  RetainedLandauOperatorsAt (S := S) hG univ U 0 (current (PairConcrete.aC S) hG U) γ K.δ K.B K.Bβ
-    K.Bmix
-
-/-- The conclusion of `thm:landau-operators` does not depend on the block size
-(`WalkLocal.retainedLandauOperatorsAt_retainedBaseReblock_iff`). -/
-theorem holdsAt_retainedBaseReblock_iff (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM)
-    (hC : RetainedBaseCells S m) (U : Config N (SequenceAverages.N0 S)) (γ : ℝ) :
-    K.HoldsAt hG (retainedBaseReblock S m hm hC) U γ ↔ K.HoldsAt hG S U γ :=
-  retainedLandauOperatorsAt_retainedBaseReblock_iff hm hC hG univ U 0 _ γ _ _ _ _
-
-/-- The conclusion along an equality of sequences, at a configuration transported to their fine
-lattices. -/
+/-- The conclusion of `thm:landau-operators` along an equality of sequences, at a configuration
+transported to their fine lattices. -/
 theorem holdsAt_cast_congr {S S' : SeqDom} (h : S = S') {n : ℕ} (U : Config N n)
     (hn : n = SequenceAverages.N0 S) (hn' : n = SequenceAverages.N0 S') (γ : ℝ) :
     K.HoldsAt hG S (U.cast hn) γ ↔ K.HoldsAt hG S' (U.cast hn') γ := by
@@ -261,107 +189,19 @@ number `a > 0` and a block size `M_c ≥ L`, depending on `L` and `G` only, such
 sequence of domains `D` with the block size `L^e ≥ M_c` and every torus field `U` of `𝔘(α)` of
 `D` with `0 ≤ α ≤ a`, the conclusion of `thm:landau-operators` holds at `(U, J(U))` with the
 current constant `L³ α`, for the sequence regarded with the block size `L^{m₁}`
-(`HoldsOnRegularFieldsReblock`).
-
-`lem:plaquette-fields` applies to the sequence; the pair is regular on the wide class of the
-block size `L^{m₁}` with the constants `(C_pf a, 0)` and `γ = L³ α`, and `thm:landau-operators`
-applies to it. -/
+(`HoldsOnRegularFieldsReblock`): `exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField`
+on the sequence of `D`. -/
 theorem exists_holdsOnRegularFieldsReblock
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hG : G.LieInput)
     (L : ℕ) :
     ∃ K : LandauOperatorsConstants, ∃ m₁ : ℕ, ∃ a > (0 : ℝ), ∃ Mc ≥ L,
       K.HoldsOnRegularFieldsReblock hG L m₁ Mc a := by
-  classical
-  by_cases hL : ∃ R₀ : SeqDom, R₀.L = L
-  swap
-  · refine ⟨⟨1, 0, fun _ ↦ 0, fun _ _ ↦ 0, one_pos, le_rfl, fun _ _ _ ↦ le_rfl,
-      fun _ _ _ _ _ _ ↦ le_rfl⟩, 0, 1, one_pos, L, le_rfl, ?_⟩
-    intro S hS e he R _ D
-    exact absurd ⟨D.toSeqDom, hS⟩ hL
-  obtain ⟨R₀, hR₀⟩ := hL
-  have hL3 : 3 ≤ L := hR₀ ▸ R₀.three_le_L
-  have hGc := G.isClosed_mats
-  -- `thm:landau-operators`
-  obtain ⟨M₁, R₁, -, -, ϱb, a₂, δ, B, ha₂, hδ, hB, -, -, -, -, -, -, Bβ, Bmix, hBβ, hLandau⟩ :=
-    retained_landau_operators R₀ G hGc hG hconn (ā₀ := 1) (cPair := 1) (c₄ := 1) (cRS := 1)
-      (cDiv := 1) one_pos one_pos one_pos one_pos one_pos
-  let K : LandauOperatorsConstants := ⟨δ, B, Bβ, Bmix, hδ, hB,
-    fun β h₀ h₁ ↦ (hBβ β 1 h₀ h₁ one_pos le_rfl).1,
-    fun ε β hε hε₁ h₀ h₁ ↦ (hBβ β ε h₀ h₁ hε hε₁).2.2⟩
-  -- `lem:plaquette-fields`, with the box grid above `M₁`
-  obtain ⟨m₁, R₂, ρ, cBox, BBox, hm₁, -, -, -, hcBox, -, -, hPlaq⟩ :=
-    RetainedVariational.retained_plaquette_fields R₀ hG hGc hconn M₁
-  obtain ⟨_, _, _, _, _, _, _, -, -, -, -, -, -, -, hPlaq⟩ := hPlaq
-  rw [hR₀] at hLandau hPlaq
-  set Cpf := RetainedVariational.retainedPlaquetteCoefficient L R₂ BBox
-  have hCpf : 1 ≤ Cpf := le_max_left _ _
-  have hLpos : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
-  set b : ℝ := (20 * (L : ℝ) + 3 * R₂) * (L : ℝ) ^ m₁ * (L : ℝ) ^ 3
-  have hb : 0 < b := by positivity
-  have hden : 0 < (L : ℝ) ^ m₁ * Cpf + (L : ℝ) ^ 3 := by positivity
-  set a : ℝ := min (a₂ / ((L : ℝ) ^ m₁ * Cpf + (L : ℝ) ^ 3)) (cBox / b)
-  have ha : 0 < a := lt_min (div_pos ha₂ hden) (div_pos hcBox hb)
-  refine ⟨K, m₁, a, ha, L + (10 * L ^ m₁ + 1) + (⌈ρ⌉₊ + 6 * L * R₂ * L ^ m₁) + L ^ m₁ * R₁ +
-    (⌈ϱb⌉₊ + 4 * L), by omega, ?_⟩
-  intro S hS e he R _ D hM α hα hαa U hU
-  rw [hS] at hM
-  -- the block size `L^e` is large
-  have h10 : 10 * L ^ m₁ < L ^ e := by omega
-  have hm : m₁ ≤ e := by
-    by_contra! h
-    have := Nat.pow_le_pow_right (by omega : 0 < L) h.le
-    omega
-  refine ⟨hm, ?_⟩
-  have hR : 1 ≤ R := NeZero.one_le
-  have hLe : L ^ e ≤ R * L ^ e := Nat.le_mul_of_pos_left _ (by omega)
-  have hmT : L ^ e ≤ L ^ S.mT := Nat.pow_le_pow_right (by omega) he
-  have hTL : D.toSeqDom.L = L := hS
-  -- `𝔘(α)` is upstream's regularity
-  have hU' := (restrict_univ_mem_regularFields_iff hG hα U).1 hU
-  -- `lem:plaquette-fields` on the sequence, at the constant `a`
-  have hP := hPlaq D.toSeqDom hS hm ?_ ?_
-  rotate_left
-  · rw [toSeqDom_R, toSeqDom_mM, hTL]
-    refine max_le ((Nat.le_ceil ρ).trans ?_) ?_ <;> norm_cast <;> omega
-  · rw [toSeqDom_mT, hTL]
-    omega
-  set T := retainedBaseReblock D.toSeqDom m₁ hm (retained_base_cells hm)
-  have hW := (T.toDomSeq_truncate_k ▸ (hP.2.1 _ a ha
-    (RetainedVariational.retained_regularField_mono hG _ _ hαa hU')
-    ((mul_le_mul_of_nonneg_left (min_le_right _ _) hb.le).trans
-      (mul_div_cancel₀ _ hb.ne').le)).1 T.k le_rfl).of_two_true false
-  clear hP hPlaq
-  have hTL' : T.L = L := hS
-  have hTmM : T.mM = m₁ := retainedBaseReblock_mM ..
-  have hTmT : T.mT = S.mT := retainedBaseReblock_mT ..
-  have hTR : T.R = R * L ^ (e - m₁) :=
-    (retainedBaseReblock_R _ _ _).trans (by rw [toSeqDom_R, toSeqDom_mM, hTL])
-  have hTRM : T.R * T.L ^ T.mM = R * L ^ e :=
-    (retainedBaseReblock_R_mul_pow_mM _ _ _).trans (by rw [toSeqDom_R, toSeqDom_mM, hTL])
-  -- `thm:landau-operators` on the reblocked sequence, at `(U, J(U))`
-  refine hLandau T hS ?_ ?_ ?_ ?_ univ (Or.inl rfl) (fun _ _ ↦ Or.inl rfl) _ (Cpf * a)
-    (by positivity) hU'.1 hW 0 _ 0 _ le_rfl (by positivity) (regCovFieldOn_zero _ _)
-    (fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
-    (fun i x ↦ GaugeGroup.lie_subset_lieC (current_mem_lie_of_isGField hG (by simp) hU'.1 i x))
-    (fun i x ↦ ?_) ?_
-  · rw [hTL', hTmM]
-    exact hm₁.trans (Nat.lt_pow_self (by omega : 1 < L)).le
-  · rw [hTR]
-    refine le_mul_of_one_le_of_le hR
-      (Nat.le_of_mul_le_mul_left ?_ (pow_pos (by omega : 0 < L) m₁))
-    rw [← pow_add, Nat.add_sub_cancel' hm]
-    omega
-  · rw [hTRM]
-    exact (Nat.le_ceil ϱb).trans (by norm_cast; omega)
-  · rw [hTL', hTmM, hTmT]
-    omega
-  · refine (retained_critical_reference_current_norm hG _ hU' ?_ i x).trans_eq (by rw [hTL])
-    rw [toSeqDom_R, toSeqDom_mM, hTL]
-    omega
-  · rw [hTL', hTmM, add_zero]
-    have h₁ : ((L : ℝ) ^ m₁ * Cpf + (L : ℝ) ^ 3) * a ≤ a₂ :=
-      (le_div_iff₀' hden).1 (min_le_left _ _)
-    nlinarith [pow_pos hLpos 3]
+  obtain ⟨K, m₁, a, ha, Mc, hMc, h⟩ :=
+    exists_holdsAt_and_retainedLandauRealAt_reblock_of_regularField G.isClosed_mats hconn hG L
+  refine ⟨K, m₁, a, ha, Mc, hMc, fun S hS e he R _ D hM α hα hαa U hU ↦ ?_⟩
+  obtain ⟨hm, h, -⟩ := h D.toSeqDom hS hM _ hα hαa
+    ((restrict_univ_mem_regularFields_iff hG hα U).1 hU)
+  exact ⟨hm, h⟩
 
 /-- **`thm:landau-operators` at the fields of `𝔘(α)`**: there are the constants `K` of
 `thm:landau-operators`, a number `a > 0` and a block size `M_c ≥ L`, depending on `L` and `G`

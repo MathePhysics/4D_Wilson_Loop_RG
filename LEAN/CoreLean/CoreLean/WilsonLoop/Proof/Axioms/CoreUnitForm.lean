@@ -735,7 +735,6 @@ info: 'CoreLean.RetainedUnit.exists_le_re_unitForm_of_isStepAt' depends on axiom
 
 /--
 info: 'CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/
@@ -744,7 +743,6 @@ info: 'CoreLean.RetainedUnit.exists_unitFormPreservesLie_of_isStepAt' depends on
 
 /--
 info: 'CoreLean.RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt' depends on axioms: [propext,
- sorryAx,
  Classical.choice,
  Quot.sound]
 -/

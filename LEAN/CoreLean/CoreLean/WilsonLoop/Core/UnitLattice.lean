@@ -59,7 +59,7 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   (`RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`), proved from the statement that the
   operators of the form preserve `𝔤` (`RetainedUnit.exists_unitFormPreservesLie_of_isStepAt`,
   which rests on `RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField` and
-  `RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`, `sorry`).  The conclusion
+  `RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`).  The conclusion
   is `IsRealUnitAverage.ofReal_mul_fluctPairing_le_unitProj`.  For the numbers
   `B₃ < 0` or `a^v_1 < ε₁`, which the Core's numbers do not take, the background lies in
   `𝔘(max(B₃, 0) ε₁)` too (`IsStepSetting.mem_regularFields_max_stepBackgroundField`), so that no
@@ -153,9 +153,9 @@ The proof: at every field of `𝔘(α)`, `α` small, our form and our `Q̃` are 
 (`fluctPairing_self_eq_sum_hs2_lieForm`); the real part is bounded by
 `RetainedUnit.exists_le_re_unitForm_of_isStepAt` and the imaginary part vanishes by
 `RetainedUnit.exists_im_unitForm_eq_zero_of_isStepAt`, statements in upstream's terms
-(`Core/UnitLatticeKernel.lean`) whose remaining `sorry`s are the bound of the real part and
-`RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField`,
-`RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField` (`Q(U)` and `G₁` of the old
+(`Core/UnitLatticeKernel.lean`) whose remaining `sorry` is the bound of the real part (the
+imaginary part rests on `RetainedUnit.exists_Qseq_oldSeq_mem_lie_of_regularField`,
+`RetainedUnit.exists_dirichletG1_oldSeq_mem_real_of_regularField`: `Q(U)` and `G₁` of the old
 sequence are real, from which the operators of the form preserve `𝔤`).
 
 The statement is at every field of `𝔘(α)`, not only at the background, and in any gauge (in
