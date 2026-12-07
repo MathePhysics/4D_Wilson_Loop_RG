@@ -194,16 +194,26 @@ theorem unionSites_layer (j : ℕ) (hj : j ≤ S.k) :
   rw [CubeGrid.mem_unionSites, mem_layer,
     ← ((D.isUnion_cells hj).sdiff (D.isUnion_cells_succ hj)).mem_iff_centre x]
 
+/-- A site lies in the block `B^j(y)` of a point `y` of the layer `Γ_j` iff it lies in
+`Ω_j \ Ω_{j+1}`. -/
+theorem cubeOf_mem_layer_iff_mem_sdiff {j : ℕ} {hj : j ≤ S.k} {x : Site S.size} :
+    (S.cells j hj).cubeOf x ∈ D.layer j hj ↔ x ∈ D.Ω j \ D.Ω (j + 1) := by
+  rw [← D.unionSites_layer j hj, CubeGrid.mem_unionSites]
+
+/-- A site lies in the block `B^j(y)` of a point `y` of the layer `Γ_j` iff `j` is its scale
+`j(x)`. -/
+theorem cubeOf_mem_layer_iff {j : ℕ} {hj : j ≤ S.k} {x : Site S.size} :
+    (S.cells j hj).cubeOf x ∈ D.layer j hj ↔ j = D.toDomSeq.sc x :=
+  D.cubeOf_mem_layer_iff_mem_sdiff.trans D.mem_sdiff_iff_eq_sc
+
 /-- The blocks `Δ(y) = B^j(y)`, `y ∈ 𝐁`, form a partition of the fine lattice: every site lies in
 the block of a point of exactly one layer, the point being the centre of its cell of that
 scale (Core, the remark after `def:sequence`). -/
 theorem existsUnique_layer (x : Site S.size) :
     ∃! j, ∃ hj : j ≤ S.k, (S.cells j hj).cubeOf x ∈ D.layer j hj := by
-  have key : ∀ j (hj : j ≤ S.k),
-      (S.cells j hj).cubeOf x ∈ D.layer j hj ↔ x ∈ D.Ω j \ D.Ω (j + 1) := fun j hj => by
-    rw [← D.unionSites_layer j hj, CubeGrid.mem_unionSites]
   obtain ⟨j, ⟨hjk, hx⟩, hu⟩ := D.existsUnique_mem_sdiff x
-  exact ⟨j, ⟨hjk, (key j hjk).2 hx⟩, fun j' ⟨hj', h'⟩ => hu j' ⟨hj', (key j' hj').1 h'⟩⟩
+  exact ⟨j, ⟨hjk, D.cubeOf_mem_layer_iff_mem_sdiff.2 hx⟩,
+    fun j' ⟨_, h'⟩ => hu j' ⟨‹_›, D.cubeOf_mem_layer_iff_mem_sdiff.1 h'⟩⟩
 
 /-- A cube of the grid of the cells of scale `j` is in the layer `Γ_j` if and only if its centre
 is a point of the determining set `𝐁` of upstream (`CoreLean.Blocks.DomSeq.B`) of scale `j`. -/

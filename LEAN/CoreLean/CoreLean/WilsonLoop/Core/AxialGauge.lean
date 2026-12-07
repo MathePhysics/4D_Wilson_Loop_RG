@@ -560,12 +560,9 @@ theorem sc_centre_cubeOf {n : ℕ} {x : Site S.size} (h : n ≤ D.toDomSeq.sc x)
     D.toDomSeq.sc ((S.cells n (h.trans (D.toDomSeq.sc_le x))).centre
       ((S.cells n (h.trans (D.toDomSeq.sc_le x))).cubeOf x)) = D.toDomSeq.sc x := by
   have hk := D.toDomSeq.sc_le x
-  have key : ∀ (z : Site S.size) j (hj : j ≤ S.k),
-      (S.cells j hj).cubeOf z ∈ D.layer j hj ↔ j = D.toDomSeq.sc z := fun z j hj ↦ by
-    rw [← D.mem_sdiff_iff_eq_sc, ← D.unionSites_layer j hj, CubeGrid.mem_unionSites]
-  refine ((key _ _ hk).1 ?_).symm
+  refine (D.cubeOf_mem_layer_iff (hj := hk).1 ?_).symm
   rw [Scales.cubeOf_centre_cubeOf _ hk h]
-  exact (key x _ hk).2 rfl
+  exact D.cubeOf_mem_layer_iff.2 rfl
 
 /-- At the centre of the cell of scale `n ≤ j(x)` of a site `x`, the transformation is
 `axialRepAt` at the level `n` of `x`: the values at the different levels agree (the proof of
