@@ -1,4 +1,5 @@
 import CoreLean.BlockPartition
+import CoreLean.WideClassCover
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 
 /-!
@@ -23,6 +24,8 @@ Lemmas in upstream's namespace `CoreLean.Blocks` (`CoreLean/BlockLattice.lean`,
   equality of sizes, with its projections (`cast_L`, `cast_k`, `cast_mT`, `cast_RM`) and domains
   (`mem_cast_Ω`); `CoreLean.Blocks.DomSeq.ext`: a sequence is determined by `L`, `k`, `m_𝕋`, its
   domains and `RM`.
+* `CoreLean.Blocks.DomSeq.RegWide.of_two_true`: the regularity on the wide class to the second
+  order (`def:regular-pairs`(ii)) implies the regularity to the first order.
 -/
 
 open Finset
@@ -105,6 +108,22 @@ theorem mem_cast_Ω (h : N = N') (D : DomSeq N) {j : ℕ} {x : Pt N'} :
     x ∈ (D.cast h).Ω j ↔ Site.cast h.symm x ∈ D.Ω j := by
   subst h
   rfl
+
+end Blocks.DomSeq
+
+/-! ### The regularity on the wide class -/
+
+namespace Blocks.DomSeq
+
+variable {n K : ℕ} {S : DomSeq n}
+
+/-- The regularity on the wide class to the second order (`def:regular-pairs`(ii)) implies the
+regularity without the bound of the second order. -/
+theorem RegWide.of_two_true {G : GaugeGroup K} {m : ℕ} {U : Config K n} {α₀ : ℝ}
+    {R : Set (Pt n)} (h : S.RegWide G m U α₀ R true) (two : Bool) :
+    S.RegWide G m U α₀ R two :=
+  fun j hj c s hc hR ↦ (h j hj c s hc hR).imp fun _ ↦ Exists.imp fun _ ⟨h₁, h₂, h₃, h₄⟩ ↦
+    ⟨h₁, h₂, h₃, fun _ ↦ h₄ rfl⟩
 
 end Blocks.DomSeq
 

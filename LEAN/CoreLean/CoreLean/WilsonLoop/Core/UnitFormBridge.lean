@@ -199,6 +199,10 @@ variable (S : SeqDom) {n : ℕ}
 
 @[simp] theorem oldSeq_k (n : ℕ) : (oldSeq S n).k = S.k := rfl
 
+@[simp] theorem oldSeq_mM (n : ℕ) : (oldSeq S n).mM = S.mM := rfl
+
+@[simp] theorem oldSeq_R (n : ℕ) : (oldSeq S n).R = S.R := rfl
+
 @[simp] theorem hS_oldSeq (n : ℕ) : hS (oldSeq S n) = hS S := rfl
 
 /-- **Upstream's `T^{(n)}` is the unit lattice of `T^{(n+1)}`**: `nn n = L · nn (n + 1)`. -/

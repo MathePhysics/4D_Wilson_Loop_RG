@@ -20,10 +20,6 @@ local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Ω[" S "]" => (Set.univ : Set (Tor (ellT (SeqDom.L S) (SeqDom.mT S))))
 
-private theorem critical_zero_cov (S : SeqDom) (E : Set (Site (SequenceAverages.N0 S))) (U : Cfg[S]) :
-    RegCovFieldOn S E U (0 : Forms[S]) 0 := by
-  constructor <;> intros <;> simp [Ad]
-
 private theorem critical_CQ_perturbation_zero (S : SeqDom) (U : Cfg[S]) (p : Forms[S]) :
     landauDivergenceCurrent U 0 0 p = p := by
   funext i x
@@ -274,7 +270,7 @@ theorem retained_critical_configurations_with_analytic_estimates (T : SeqDom) (h
     hPair.2.2.1.2.2.1
   have hRegGlobal := retained_critical_first_order_regular U α Set.univ hWide
   have hRegRegion := retained_critical_first_order_regular U α (dirichletRegularSites S Ω[S]) hWide
-  have hZcov := critical_zero_cov S (nearD S D) U
+  have hZcov := regCovFieldOn_zero (nearD S D) U
   have hBu : M * α + γ ≤ aLandau := by
     have hc : e₀ ≤ aLandau / (1 + K) :=
       (min_le_right _ _).trans ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
@@ -308,7 +304,7 @@ theorem retained_critical_configurations_with_analytic_estimates (T : SeqDom) (h
   have h₂ (c : LBond S) := (hQuad c (hGoodAt c)).1
   have hC₂real (A A' : Forms[S]) (hA : ∀ i x, A i x ∈ G.lie) (hA' : ∀ i x, A' i x ∈ G.lie)
       (c : LBond S) := (hQuad c (hGoodAt c)).2 A A' hA hA'
-  have hZcovFull := critical_zero_cov S Set.univ U
+  have hZcovFull := regCovFieldOn_zero Set.univ U
   have hZeroC : ∀ i x, (0 : Forms[S]) i x ∈ G.lieC := fun _ _ => (G.lieCSubmodule hG).zero_mem
   have hLand := hLandau S hSL ((le_max_left _ _).trans hM) ((le_max_left _ _).trans hR)
     ((le_max_left _ _).trans hSep) hWalk Ω[S] (Or.inl rfl) (fun _ _ => Or.inl rfl)

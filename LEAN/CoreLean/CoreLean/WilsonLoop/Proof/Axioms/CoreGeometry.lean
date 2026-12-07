@@ -59,6 +59,12 @@ info: 'CoreLean.Blocks.DomSeq.mem_cast_Ω' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms CoreLean.Blocks.DomSeq.mem_cast_Ω
 
+/--
+info: 'CoreLean.Blocks.DomSeq.RegWide.of_two_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.DomSeq.RegWide.of_two_true
+
 /-! ### `Core.CubeUnion` -/
 
 /--

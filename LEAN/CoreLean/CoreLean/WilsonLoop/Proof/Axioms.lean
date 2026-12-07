@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreRetainedOperators
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepUnitForm
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairCongr
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitCovariance
+import CoreLean.WilsonLoop.Proof.Axioms.CoreStepLandauOperators
 
 /-!
 # Axioms used by the proof files
@@ -119,6 +120,9 @@ The guards are split by layer, each file grouping them by the module which decla
   unit lattice on the torus in the concrete operators (`def:unit-form`);
 * `Proof/Axioms/CoreUnitCovariance.lean`: our covariance of the unit lattice and its Gaussian
   measure as upstream's matrices `GamC`, `GamR`, `covU` and measure `gaussU` (`def:unit-form`(iii));
+* `Proof/Axioms/CoreStepLandauOperators.lean`: upstream's `thm:landau-operators` at the fields of
+  `𝔘(α)` of a step, on the old sequence regarded with the block size `M₁` (the proof of
+  `thm:unit-lattice`);
 * `Proof/Axioms/Cluster.lean`: hard-core gases, clusters, the cluster expansion and the densities
   of gases of weighted clusters (`Cluster/`);
 * `Proof/Axioms/Proof.lean`: the construction and the main theorem (`Proof/`).

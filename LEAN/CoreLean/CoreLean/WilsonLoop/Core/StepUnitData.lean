@@ -186,6 +186,24 @@ theorem stepData_pair_of_truncate {U : Config N S.size} {J : Form1 N S.size}
 
 omit [NeZero N] in
 @[simp]
+theorem stepData_S (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).S = RetainedUnit.oldSeq D.toSeqDom n :=
+  rfl
+
+omit [NeZero N] in
+@[simp]
+theorem stepData_U (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).U = U.cast (D.size_eq_N0_oldSeq n) :=
+  rfl
+
+omit [NeZero N] in
+@[simp]
+theorem stepData_J (U : Config N S.size) (J : Form1 N S.size) :
+    (D.stepData r n hn U J).J = Form1.cast (D.size_eq_N0_oldSeq n) J :=
+  rfl
+
+omit [NeZero N] in
+@[simp]
 theorem stepData_r (U : Config N S.size) (J : Form1 N S.size) : (D.stepData r n hn U J).r = r :=
   rfl
 

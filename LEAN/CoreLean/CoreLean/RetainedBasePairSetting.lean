@@ -41,6 +41,33 @@ def retainedBaseReblock (S : SeqDom) (m : ℕ) (hm : m ≤ S.mM)
     rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hm]
     exact S.sep j hj hjk h₀ h₁
 
+section retainedBaseReblock
+
+variable (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM) (hC : RetainedBaseCells S m)
+
+@[simp] theorem retainedBaseReblock_L : (retainedBaseReblock S m hm hC).L = S.L := rfl
+
+@[simp] theorem retainedBaseReblock_k : (retainedBaseReblock S m hm hC).k = S.k := rfl
+
+@[simp] theorem retainedBaseReblock_mT : (retainedBaseReblock S m hm hC).mT = S.mT := rfl
+
+@[simp] theorem retainedBaseReblock_mM : (retainedBaseReblock S m hm hC).mM = m := rfl
+
+@[simp] theorem retainedBaseReblock_R :
+    (retainedBaseReblock S m hm hC).R = S.R * S.L ^ (S.mM - m) := rfl
+
+@[simp] theorem retainedBaseReblock_Ω : (retainedBaseReblock S m hm hC).Ω = S.Ω := rfl
+
+/-- The reblocked sequence has the separation product `R M` of the sequence. -/
+theorem retainedBaseReblock_R_mul_pow_mM :
+    (retainedBaseReblock S m hm hC).R *
+        (retainedBaseReblock S m hm hC).L ^ (retainedBaseReblock S m hm hC).mM =
+      S.R * S.L ^ S.mM := by
+  rw [retainedBaseReblock_R, retainedBaseReblock_L, retainedBaseReblock_mM, mul_assoc, ← pow_add,
+    Nat.sub_add_cancel hm]
+
+end retainedBaseReblock
+
 /-- The fine sites within the prescribed radius of the four-spacing
 neighbourhood of the Dirichlet domain, measured in the centre's own layer. -/
 def RetainedBaseNeighbourhood (S : SeqDom) (m R₁ : ℕ)
