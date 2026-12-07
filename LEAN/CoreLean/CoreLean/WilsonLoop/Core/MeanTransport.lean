@@ -42,7 +42,10 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
   on the domain of the mean.
 * `CoreLean.WilsonLoop.Scales.meanDomain_gauge_iff`: the domain is gauge invariant;
   `CoreLean.WilsonLoop.Scales.isClosed_setOf_meanDomain`: it is closed;
-  `CoreLean.WilsonLoop.Scales.meanDomain_congr`: it reads the field on the block only.
+  `CoreLean.WilsonLoop.Scales.meanDomain_congr`: it reads the field on the block only;
+  `CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS`: small plaquettes on the block give it.
+* `CoreLean.WilsonLoop.Scales.meanTrans_eq_blockTransport`: the mean transport is upstream's
+  `CoreLean.RetainedGauge.blockTransport .mean`.
 * `CoreLean.WilsonLoop.TransportRule.mean_transport_of_meanDomain`: on the domain the rule is the
   Core's mean transport; `CoreLean.WilsonLoop.TransportRule.mean_transport_of_not_meanDomain`: off
   it, the axial transport; `CoreLean.WilsonLoop.TransportRule.meanOfRadius_transport_eq`: the
@@ -54,10 +57,16 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
   only where the relative exponents `Y_i` are small, and `TransportRule` asks a total rule.  Off
   the domain, the rule here is the axial transport `ax`.  Since the domain is gauge invariant
   (the quotients of `𝐔^u` are those of `𝐔` conjugated by the unitary `u(y)`), the extension is
-  covariant for every gauge transformation; the constant `1` would not be.  Every field the Core
-  feeds to `m` in the step has small plaquettes, hence quotients near `1`
+  covariant for every gauge transformation; the constant `1` would not be.  The fields the Core
+  feeds to `m` in the step have small plaquettes, hence quotients near `1`
   (`CoreLean.RelativeAverage.norm_quotG_sub_one_le_of_plaqBoundHS`, the proof of
-  `lem:axial-smallness`), so lies in the domain.
+  `lem:axial-smallness`): they lie in the domain once the plaquette bound is small relative to
+  `GaugeGroup.meanRadius G` (`Scales.meanDomain_of_plaqBoundHS`; smallness constants depending on
+  `G` and `L`, as in the Core).
+* **Analytic statements.**  `Scales.meanTrans` (upstream's `CoreLean.RelativeAverage.trans`) is the
+  Core's `m` on the Core's whole domain and is holomorphic there; `TransportRule.mean` jumps at the
+  edge of its domain.  Analytic or derivative statements downstream should use `Scales.meanTrans`
+  or `trans`, not `TransportRule.mean`.
 * **The radius.**  The domain asks `‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ ρ` with `ρ < 2^{-10}`, so that the
   relative exponents have norms at most `2ρ < 2^{-9}`, inside the ball on which upstream's mean
   `CoreLean.MeanTransports.meanV` is unique, covariant and holomorphic; and `ρ` small enough that
@@ -90,7 +99,7 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-open LatticePaths LatticeKappa BlockPaths RelativeAverage
+open LatticePaths LatticeKappa BlockPaths BlockHolonomies RelativeAverage
 
 /-! ### The radius of the domain of the mean -/
 
@@ -106,7 +115,7 @@ structure IsMeanRadius (G : GaugeGroup N) (ρ : ℝ) : Prop where
   /-- The radius is positive. -/
   pos : 0 < ρ
   /-- The radius is smaller than `2^{-10}`. -/
-  lt : ρ < 1 / 1024
+  lt_inv_1024 : ρ < 1 / 1024
   /-- The mean transports of a configuration with values in `G` whose quotients lie within `ρ` of
   `1` lie in `G`. -/
   trans_mem : ∀ {m : ℕ} [NeZero m] {V : Config N m} {y : Site m} {h : ℕ} {x : Pts h},
@@ -119,10 +128,10 @@ variable {G : GaugeGroup N} {ρ ρ' : ℝ}
 
 /-- A smaller positive radius is a radius of the domain of the mean. -/
 theorem mono (hρ : G.IsMeanRadius ρ) (h₀ : 0 < ρ') (h : ρ' ≤ ρ) : G.IsMeanRadius ρ' :=
-  ⟨h₀, h.trans_lt hρ.lt, fun hV hq ↦ hρ.trans_mem hV fun i ↦ (hq i).trans h⟩
+  ⟨h₀, h.trans_lt hρ.lt_inv_1024, fun hV hq ↦ hρ.trans_mem hV fun i ↦ (hq i).trans h⟩
 
 /-- A radius of the domain of the mean is at most `2^{-10}`. -/
-theorem le (hρ : G.IsMeanRadius ρ) : ρ ≤ 1 / 1024 := hρ.lt.le
+theorem le_inv_1024 (hρ : G.IsMeanRadius ρ) : ρ ≤ 1 / 1024 := hρ.lt_inv_1024.le
 
 end IsMeanRadius
 
@@ -152,6 +161,10 @@ theorem isMeanRadius_meanRadius (G : GaugeGroup N) [CompactSpace G.carrier] :
 /-- The radius of the domain of the mean transports is positive. -/
 theorem meanRadius_pos (G : GaugeGroup N) [CompactSpace G.carrier] : 0 < G.meanRadius :=
   G.isMeanRadius_meanRadius.pos
+
+/-- The radius of the domain of the mean transports is smaller than `2^{-10}`. -/
+theorem meanRadius_lt (G : GaugeGroup N) [CompactSpace G.carrier] : G.meanRadius < 1 / 1024 :=
+  G.isMeanRadius_meanRadius.lt_inv_1024
 
 end GaugeGroup
 
@@ -189,36 +202,32 @@ theorem isClosed_setOf_norm_quotG_sub_one_le (y : Site m) (h : ℕ) (x : Pts h) 
     continuous_const
 
 /-- **The mean transports are continuous on the domain of the mean** (Core, `lem:group-mean`: the
-mean is holomorphic): on the configurations whose quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within
-`ρ < 2^{-10}` of `1`, the relative exponents are continuous (the logarithm series is
-holomorphic on `‖W - 1‖ < 1`) and of norms at most `2ρ < 2^{-9}`, where upstream's mean
-`CoreLean.MeanTransports.meanV` is holomorphic
+mean is holomorphic): on the open set of the configurations whose quotients
+`𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within `2^{-10}` of `1`, the relative exponents are continuous (the
+logarithm series is holomorphic on `‖W - 1‖ < 1`) and of norms smaller than `2^{-9}`, where
+upstream's mean `CoreLean.MeanTransports.meanV` is holomorphic
 (`CoreLean.MeanTransports.meanV_differentiableAt`). -/
-theorem continuousOn_trans (y : Site m) (h : ℕ) (x : Pts h) {ρ : ℝ} (hρ : ρ < 1 / 1024) :
+theorem continuousOn_trans (y : Site m) (h : ℕ) (x : Pts h) :
     ContinuousOn (fun V : Config N m ↦ trans V y h x)
-      {V | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ} := by
-  set D := {V : Config N m | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ}
+      {V | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024} := by
+  set D := {V : Config N m | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024}
   have hE : ContinuousOn (fun V : Config N m ↦ expsG V y h x) D := by
     refine continuousOn_pi.2 fun i ↦ ?_
     have hq : ContinuousOn (fun V : Config N m ↦ LogM ((quotG V y h x i : GLN) : Mat)) D :=
       (analyticOnNhd_LogM (N := N)).continuousOn.comp
         (Units.continuous_val.comp (continuous_quotG y h x i)).continuousOn fun V hV ↦
-          show ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 from
-            (hV i).trans_lt (hρ.trans (by norm_num))
+          show ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 from (hV i).trans (by norm_num)
     exact hq.const_smul (1 / Complex.I : ℂ)
   have hEb (V) (hV : V ∈ D) : ‖expsG V y h x‖ < 1 / 512 := by
     refine (pi_norm_lt_iff (by norm_num)).2 fun i ↦ ?_
-    have hVi : ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ := hV i
-    exact (norm_expsG_apply_le (hVi.trans (by linarith))).trans_lt (by linarith)
+    have hVi : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024 := hV i
+    exact (norm_expsG_apply_le (hVi.le.trans (by norm_num))).trans_lt (by linarith)
   have hM : ContinuousOn (fun V : Config N m ↦ MeanTransports.meanV (expsG V y h x)) D :=
     fun V hV ↦ ContinuousAt.comp_continuousWithinAt
       (g := MeanTransports.meanV (N := N) (n := nG h x))
       (MeanTransports.meanV_differentiableAt (N := N) (n := nG h x) (card_ords_pos _)
         (hEb V hV)).continuousAt (hE V hV)
-  have e : (fun V : Config N m ↦ trans V y h x) = fun V ↦
-      expU (Complex.I • MeanTransports.meanV (expsG V y h x)) * holG V y h x (firstG h x) :=
-    rfl
-  rw [e]
+  simp only [trans, MeanTransports.mean]
   exact ((RetainedUnit.continuous_expU (N := N)).comp_continuousOn
     (hM.const_smul Complex.I)).mul (RetainedUnit.continuous_hol _).continuousOn
 
@@ -267,14 +276,27 @@ theorem blockPt_of_blockCentre_eq {z : Site (S.cellNum n)} (h : S.blockCentre n 
 
 /-- **The mean transport** `𝐔(y, x) = m({𝐔(Γ)}_{Γ ∈ 𝐆(y, x)})` of a configuration on `T^{(n)}`
 from the centre `y` of the block of order one of a point `x` to `x` (Core, `def:group-mean`(ii)):
-upstream's `CoreLean.RelativeAverage.trans`.  It is the Core's mean on the domain of the mean
-(`Scales.MeanDomain`), and upstream's choice off it. -/
+upstream's `CoreLean.RelativeAverage.trans`.  It is the Core's mean on the Core's whole domain
+(relative exponents in the ball where upstream's `CoreLean.MeanTransports.meanV` is the unique
+solution), in particular on every `Scales.MeanDomain` of radius `ρ < 2^{-10}`, and upstream's
+choice off it. -/
 def meanTrans (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) : GLN :=
   trans U (S.blockCentre n hn z) ((S.L - 1) / 2) (S.blockPt hn z)
 
-/-- **The domain of the mean** (Core, `def:group-mean`(i),(ii): "whenever the mean is defined"):
-the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the parallel transports along the paths of `𝐆(y, x)`, from the
-centre `y` of the block of order one of `x` to `x`, lie within `ρ` of `1`. -/
+/-- The mean transport is upstream's `CoreLean.RetainedGauge.blockTransport .mean` at the centre
+of the block and the point `Scales.blockPt`. -/
+theorem meanTrans_eq_blockTransport (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) :
+    S.meanTrans hn U z =
+      RetainedGauge.blockTransport .mean U (S.blockCentre n hn z) ((S.L - 1) / 2)
+        (S.blockPt hn z) :=
+  rfl
+
+/-- **A domain of the mean, of radius `ρ`** (Core, `def:group-mean`(i),(ii): "whenever the mean is
+defined"): the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the parallel transports along the paths of
+`𝐆(y, x)`, from the centre `y` of the block of order one of `x` to `x`, lie within `ρ` of `1`.
+The quotients are measured against the first path `Γ_0 = firstG` of upstream's enumeration, the
+element `𝐖_1` of the Core.  For `ρ < 2^{-10}` this is a part of the Core's domain; the mean
+transport `Scales.meanTrans` is the Core's `m` on the Core's whole domain. -/
 def MeanDomain (ρ : ℝ) (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) : Prop :=
   ∀ i, ‖((quotG U (S.blockCentre n hn z) ((S.L - 1) / 2) (S.blockPt hn z) i : GLN) : Mat) - 1‖ ≤ ρ
 
@@ -314,11 +336,24 @@ theorem meanDomain_of_blockCentre_eq {ρ : ℝ} (hρ : 0 ≤ ρ) (U : Config N (
   intro i
   simpa [quotG, hhol] using hρ
 
+/-- **Small plaquettes on the block give the domain of the mean** (Core, the proof of
+`lem:axial-smallness` and of `lem:moved-transports`(iii)): if the plaquettes of a gauge field with
+corners in the block of the centre `y` are at most `α ≥ 0` in the Hilbert–Schmidt norm, the
+quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within `√N · 6h² α` of `1`, `h = (L - 1) / 2`
+(`CoreLean.RelativeAverage.norm_quotG_sub_one_le_of_plaqBoundHS`); so the field lies in the
+domain of the mean of every radius `ρ ≥ √N · 6h² α`. -/
+theorem meanDomain_of_plaqBoundHS {ρ α : ℝ} {U : Config N (S.cellNum n)} (hU : U.IsGaugeField)
+    {z : Site (S.cellNum n)}
+    (hP : PlaqBoundHS U (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) α) (hα : 0 ≤ α)
+    (hρ : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * α) ≤ ρ) :
+    S.MeanDomain hn ρ U z :=
+  fun i ↦ (norm_quotG_sub_one_le_of_plaqBoundHS hU hP hα _ i).trans hρ
+
 /-- **The paths of `𝐆(y, x)` read the configuration in the block** (Core, `def:block-paths`(i)):
 two configurations which agree on the positive bonds with both ends in the block of order one of
 `z` have the same parallel transports along the paths of `𝐆(y, x)` from the centre `y` of the block
 to every point `x` of upstream's block. -/
-theorem holG_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
+theorem holG_blockCentre_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
     (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
       CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
           CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
@@ -343,7 +378,7 @@ theorem meanDomain_congr {ρ : ℝ} {U U' : Config N (S.cellNum n)} {z : Site (S
           CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
         U μ w = U' μ w) :
     S.MeanDomain hn ρ U z ↔ S.MeanDomain hn ρ U' z := by
-  simp only [MeanDomain, quotG_eq_of_holG_eq (S.holG_congr hn h _)]
+  simp only [MeanDomain, quotG_eq_of_holG_eq (S.holG_blockCentre_congr hn h _)]
 
 /-- **The mean transport reads the configuration in the block**: it depends only on the values on
 the positive bonds with both ends in the block of order one of `z`. -/
@@ -355,7 +390,7 @@ theorem meanTrans_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
           CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
         U μ w = U' μ w) :
     S.meanTrans hn U z = S.meanTrans hn U' z :=
-  trans_eq_of_holG_eq (S.holG_congr hn h _)
+  trans_eq_of_holG_eq (S.holG_blockCentre_congr hn h _)
 
 /-- **The covariance of the mean transport** (Core, `lem:group-mean`, `def:transports`): on the
 domain of the mean of a radius at most `2^{-10}`,
@@ -380,7 +415,7 @@ theorem meanTrans_of_blockCentre_eq (U : Config N (S.cellNum n)) {z : Site (S.ce
 theorem continuousOn_meanTrans {ρ : ℝ} (hρ : ρ < 1 / 1024) (z : Site (S.cellNum n)) :
     ContinuousOn (fun U : Config N (S.cellNum n) ↦ S.meanTrans hn U z)
       {U | S.MeanDomain hn ρ U z} :=
-  continuousOn_trans _ _ _ hρ
+  (continuousOn_trans _ _ _).mono fun _ hU i ↦ (hU i).trans_lt hρ
 
 /-- On the domain of the mean of a radius of `G`, the mean transport of a field with values in `G`
 lies in `G` (`lem:group-mean`). -/
@@ -401,7 +436,7 @@ variable (S) in
 open scoped Classical in
 /-- The transport of `TransportRule.meanOfRadius`: the mean transport on the domain of the mean of
 a radius `ρ` of `G`, the axial transport off it. -/
-def meanOfRadiusTransport (hρ : G.IsMeanRadius ρ) (n : ℕ) (hn : n + 1 ≤ S.k)
+private def meanOfRadiusTransport (hρ : G.IsMeanRadius ρ) (n : ℕ) (hn : n + 1 ≤ S.k)
     (V : GField G (S.cellNum n)) (z : Site (S.cellNum n)) : G.carrier :=
   if hV : S.MeanDomain hn ρ V.toConfig z then
     ⟨S.meanTrans hn V.toConfig z, S.meanTrans_mem hn hρ hV⟩
@@ -413,12 +448,12 @@ variable (hρ : G.IsMeanRadius ρ) {n : ℕ} (hn : n + 1 ≤ S.k) {V : GField G 
   {z : Site (S.cellNum n)}
 
 /-- On the domain of the mean, the transport of `meanOfRadius` is the mean transport. -/
-theorem coe_meanOfRadiusTransport_of_meanDomain (hV : S.MeanDomain hn ρ V.toConfig z) :
+private theorem coe_meanOfRadiusTransport_of_meanDomain (hV : S.MeanDomain hn ρ V.toConfig z) :
     (meanOfRadiusTransport S hρ n hn V z : GLN) = S.meanTrans hn V.toConfig z := by
   rw [meanOfRadiusTransport, dite_eq_left hV]
 
 /-- Off the domain of the mean, the transport of `meanOfRadius` is the axial transport. -/
-theorem meanOfRadiusTransport_of_not_meanDomain (hV : ¬ S.MeanDomain hn ρ V.toConfig z) :
+private theorem meanOfRadiusTransport_of_not_meanDomain (hV : ¬ S.MeanDomain hn ρ V.toConfig z) :
     meanOfRadiusTransport S hρ n hn V z = (ax G S).transport n hn V z := by
   rw [meanOfRadiusTransport, dite_eq_right hV]
 
@@ -442,7 +477,7 @@ def meanOfRadius (hρ : G.IsMeanRadius ρ) : TransportRule G S where
       rw [coe_meanOfRadiusTransport_of_meanDomain hρ hn (hD.2 hV), Subgroup.coe_mul,
         Subgroup.coe_mul, coe_meanOfRadiusTransport_of_meanDomain hρ hn hV, Subgroup.coe_inv,
         GField.toConfig_gauge]
-      exact S.meanTrans_gauge hn (u := fun x ↦ (u x : GLN)) hu (hV.mono hρ.le)
+      exact S.meanTrans_gauge hn (u := fun x ↦ (u x : GLN)) hu (hV.mono hρ.le_inv_1024)
     · rw [meanOfRadiusTransport_of_not_meanDomain hρ hn (mt hD.1 hV),
         meanOfRadiusTransport_of_not_meanDomain hρ hn hV]
       exact (ax G S).transport_gauge n hn V u z
@@ -482,8 +517,8 @@ def meanOfRadius (hρ : G.IsMeanRadius ρ) : TransportRule G S where
     have hm : Measurable fun V ↦ (meanOfRadiusTransport S hρ n hn V z : GLN) := by
       rw [e]
       refine ContinuousOn.measurable_piecewise ?_ ?_ ?_
-      · exact (S.continuousOn_meanTrans hn hρ.lt z).comp GField.continuous_toConfig.continuousOn
-          fun _ hV ↦ hV
+      · exact (S.continuousOn_meanTrans hn hρ.lt_inv_1024 z).comp
+          GField.continuous_toConfig.continuousOn fun _ hV ↦ hV
       · exact (continuous_subtype_val.comp (GField.continuous_hol _)).continuousOn
       · exact ((S.isClosed_setOf_meanDomain hn ρ z).preimage
           GField.continuous_toConfig).measurableSet

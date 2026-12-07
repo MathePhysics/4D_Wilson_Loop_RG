@@ -544,12 +544,6 @@ info: 'CoreLean.GaugeGroup.IsMeanRadius.mono' depends on axioms: [propext, Class
 #print axioms CoreLean.GaugeGroup.IsMeanRadius.mono
 
 /--
-info: 'CoreLean.GaugeGroup.IsMeanRadius.le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.GaugeGroup.IsMeanRadius.le
-
-/--
 info: 'CoreLean.GaugeGroup.exists_isMeanRadius_of_isClosed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -668,12 +662,6 @@ info: 'CoreLean.WilsonLoop.Scales.meanDomain_of_blockCentre_eq' depends on axiom
 #print axioms CoreLean.WilsonLoop.Scales.meanDomain_of_blockCentre_eq
 
 /--
-info: 'CoreLean.WilsonLoop.Scales.holG_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.Scales.holG_congr
-
-/--
 info: 'CoreLean.WilsonLoop.Scales.meanDomain_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -708,28 +696,6 @@ info: 'CoreLean.WilsonLoop.Scales.meanTrans_mem' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.meanTrans_mem
-
-/--
-info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport
-
-/--
-info: 'CoreLean.WilsonLoop.TransportRule.coe_meanOfRadiusTransport_of_meanDomain' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.TransportRule.coe_meanOfRadiusTransport_of_meanDomain
-
-/--
-info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport_of_not_meanDomain' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.TransportRule.meanOfRadiusTransport_of_not_meanDomain
 
 /--
 info: 'CoreLean.WilsonLoop.TransportRule.meanOfRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -780,3 +746,33 @@ info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_of_not_meanDomain' depen
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_of_not_meanDomain
+
+/--
+info: 'CoreLean.GaugeGroup.IsMeanRadius.le_inv_1024' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsMeanRadius.le_inv_1024
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadius_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadius_lt
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.holG_blockCentre_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.holG_blockCentre_congr
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanTrans_eq_blockTransport' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanTrans_eq_blockTransport
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS

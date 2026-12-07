@@ -710,18 +710,6 @@ info: 'CoreLean.Config.hasBlockMeanTransports_gauge_iff' depends on axioms: [pro
 #print axioms CoreLean.Config.hasBlockMeanTransports_gauge_iff
 
 /--
-info: 'CoreLean.RelativeAverage.bm_of_mem_stair' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.bm_of_mem_stair
-
-/--
-info: 'CoreLean.RelativeAverage.trans_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.trans_congr
-
-/--
 info: 'CoreLean.WilsonLoop.unitTransport_congr_config' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in

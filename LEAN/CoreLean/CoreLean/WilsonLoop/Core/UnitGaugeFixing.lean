@@ -1,5 +1,6 @@
 import CoreLean.RelativeAverageDefs
 import CoreLean.RelativeAverageLevels
+import CoreLean.RelativeAverageLocal
 import CoreLean.RelativeAverageTrivial
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
@@ -43,8 +44,7 @@ configuration `V` (complex, in `GL(N, ℂ)`) and any finite set `ys` of sites of
   path sums of `B` along the paths of `𝐆(y, x)`.
 * `CoreLean.Config.hasBlockMeanTransports_gauge_iff`: the condition is invariant under the
   unitary gauge transformations.
-* `CoreLean.RelativeAverage.trans_eq_of_holG_eq`, `CoreLean.RelativeAverage.trans_congr`,
-  `CoreLean.WilsonLoop.unitTransport_congr_config`,
+* `CoreLean.RelativeAverage.trans_eq_of_holG_eq`, `CoreLean.WilsonLoop.unitTransport_congr_config`,
   `unitTransportLin_congr_config`, `unitGaugeForm_congr_config`: locality in the configuration;
   the transports of the block of `y` read the configuration on the bonds of `B(L y)` only.
 
@@ -242,17 +242,6 @@ section Locality
 
 open AxialReference LatticePaths
 
-/-- **The paths of `𝐆(y, x)` run in the block `B(y)`** (Core, `def:block-paths`): the bonds of the
-staircase path from `y` to the point `x` of its block have both ends in `B(y)`, on a lattice with
-`4h + 2 ≤ n`. -/
-theorem _root_.CoreLean.RelativeAverage.bm_of_mem_stair {n : ℕ} [NeZero n] {h : ℕ}
-    (hn : 4 * h + 2 ≤ n) (y : Site n) (x : Pts h) (Γ : Ords (offP h x)) {t : Bond n}
-    (ht : t ∈ stair y (offP h x) (ordG h x Γ) 0) : Bm y h t.site ∧ Bm y h t.plus := by
-  obtain ⟨v, v', hv, hv', hs, hp⟩ := RegularAverages.stair_ends y y 0 (offP h x)
-    (ofs_zero y).symm (offP_inM h x) _ ((ordG_perm h x Γ).nodup_iff.2 (by decide)) t ht
-  rw [zero_add] at hs hp
-  exact ⟨hs ▸ bm_ofs hn hv, hp ▸ bm_ofs hn hv'⟩
-
 /-- The quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` depend on the configuration only
 through the parallel transports along these paths. -/
 theorem _root_.CoreLean.RelativeAverage.quotG_eq_of_holG_eq {n : ℕ} {h : ℕ} {y y' : Site n}
@@ -269,30 +258,17 @@ theorem _root_.CoreLean.RelativeAverage.trans_eq_of_holG_eq {n : ℕ} [NeZero n]
   unfold RelativeAverage.trans expsG
   rw [hV]
 
-/-- **Locality of the transport `V(y, x)` in the configuration** (Core, `def:group-mean`(ii)): two
-configurations which agree on the positive bonds with both ends in the block `B(y)` have the same
-holonomies along the paths of `𝐆(y, x)`, hence the same transport, on a lattice with
-`4h + 2 ≤ n`. -/
-theorem _root_.CoreLean.RelativeAverage.trans_congr {n : ℕ} [NeZero n] {h : ℕ}
-    (hn : 4 * h + 2 ≤ n) {y : Site n} {V V' : Config N n}
-    (hV : ∀ σ w, Bm y h w → Bm y h (w + unit n σ) → V σ w = V' σ w) (x : Pts h) :
-    trans V y h x = trans V' y h x :=
-  RelativeAverage.trans_eq_of_holG_eq <| funext fun Γ ↦
-    StraightExtension.hol_congr_of _ fun _ ht ↦ Config.val_eq_of_forall_pos
-      (RelativeAverage.bm_of_mem_stair hn y x Γ ht).1
-      (RelativeAverage.bm_of_mem_stair hn y x Γ ht).2 hV
-
 variable {m : ℕ} {L : ℕ} [NeZero (L * m)]
 
 /-- **Locality of `V(y, x)`**: two configurations of the unit lattice which agree on the positive
 bonds with both ends in the block `B(L y)` have the same transports `V(y, x)`, for odd `L` and
-`m ≥ 2`. -/
+`m ≥ 2` (upstream's `CoreLean.RelativeAverage.trans_local`). -/
 theorem unitTransport_congr_config (hL : Odd L) (hm : 2 ≤ m) {V V' : Config N (L * m)}
     {y : Site m}
     (h : ∀ σ w, Bm (scaleSite L y) (L / 2) w → Bm (scaleSite L y) (L / 2) (w + unit _ σ) →
       V σ w = V' σ w)
     (x : blockPts L) : unitTransport L V y x = unitTransport L V' y x :=
-  RelativeAverage.trans_congr ((Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm) h x
+  RelativeAverage.trans_local ((Nat.four_mul_div_two_add_two_le_mul_iff hL).2 hm) h x
 
 /-- **Locality of `B̃(y, x)`** (Core, `def:unit-form`(i)): two configurations of the unit lattice
 which agree on the positive bonds with both ends in the block `B(L y)` have the same `B̃(y, x)`,
