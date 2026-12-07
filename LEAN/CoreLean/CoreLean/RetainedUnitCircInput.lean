@@ -45,8 +45,9 @@ lemma omegaL_ge (n : ℕ) (x : Site NF) : (((S.L : ℝ) ^ n) ^ 2)⁻¹ ≤ omega
 /-- **`eq:unit-circulations` in the form of the conclusion** (step 4 of `thm:unit-lattice`(i)): with `θ = 1/8`,
 `A = a₀A'`, `U` unitary and `A'` Hermitian, under the gauges of the plaquettes of `PsetC` and `QGood1` at their
 bonds, `P_circ/2 ≤ (81/64)re⟨D_UA', D_UA'⟩ + Kt'²‖a⁻¹A'‖²`, the last norm that of the old sequence. -/
-theorem Pcirc_wnorm [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ hh) :
-    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ n, n < S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
+theorem Pcirc_wnorm [NeZero N] (h : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ h) :
+    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ S : Lattices.SeqDom, SequenceAverages.hS S = h →
+      ∀ n, n < S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
       ∀ (U : Config N NF) (A' : Form1 N NF) (B : Form1 N (nn hh S.mT S.k n))
         (X : Pl hh S.mT S.k n → Form1 N NF) (w : Pl hh S.mT S.k n → Site NF → (Matrix (Fin N) (Fin N) ℂ)ˣ)
         (t' : ℝ),
@@ -65,9 +66,10 @@ theorem Pcirc_wnorm [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 
       Pcirc S n (Vq hh S.mT S.k U n) B / 2 ≤
         (81 / 64) * (pair2 (PairConcrete.aC S) (D1 (PairConcrete.aC S) U A') (D1 (PairConcrete.aC S) U A')).re +
           K * t' ^ 2 * wnorm (oldSeq S n) A' := by
-  obtain ⟨c, K, hc, hK, hpc⟩ := Pcirc_le S G hGc hN hh1
+  obtain ⟨c, K, hc, hK, hpc0⟩ := Pcirc_le h G hGc hN hh1
   refine ⟨c, 4 * N * K, hc, by positivity, ?_⟩
-  intro n hnk hn U A' B X w t' hU hA hBA hw hyp4 hypQ ht0 htc
+  intro S hSh n hnk hn U A' B X w t' hU hA hBA hw hyp4 hypQ ht0 htc
+  have hpc := hpc0 S hSh
   have ha : PairConcrete.aC S ≠ 0 := PairConcrete.aC_ne S
   have h := hpc n hnk.le hn (PairConcrete.aC S) ha U (((SequenceAverages.a0 S : ℝ) : ℂ) • A') B X w t' (1 / 8)
     (omegaL (oldSeq S n)) hBA hw (fun x => omegaL_nonneg (oldSeq S n) x) hyp4

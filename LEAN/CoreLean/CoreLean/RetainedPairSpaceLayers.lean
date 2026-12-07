@@ -112,7 +112,7 @@ theorem setDist_le_of_not_cell {s : ℝ} {M : ℕ} (hs : 0 < s) (hM : 0 < M) (hp
     have h2 : t * (s / 2) ≤ ε / s * (s / 2) := mul_le_mul_of_nonneg_right h1 (by positivity)
     have h3 : ε / s * (s / 2) = ε / 2 := by field_simp
     linarith
-  have h1 := setDist_le (hqY t ht0 ht1) hy
+  have h1 := setDist_le (show q t ∈ (cubesOf S s C)ᶜ from hqY t ht0 ht1) hy
   have h2 := dist_triangle (q t) x y
   linarith [hqx t ht0.le]
 
@@ -128,7 +128,7 @@ theorem seq_isCubeUnion {mc : ℕ} (hmc : mc ≤ S.mM) {n : ℕ} (hn1 : 1 ≤ n)
   obtain ⟨C, hC, hΩ⟩ := S.cubes n hn1 hnk
   obtain ⟨H, hH⟩ := (S.L_odd.pow : Odd (S.L ^ (S.mM - mc)))
   refine isCubeUnion_refine S (gridSide_pos S mc n)
-    (by positivity : 0 < 2 * S.L ^ (S.mT + S.k - (mc + n)))
+    (by have := S.Lpos; positivity : 0 < 2 * S.L ^ (S.mT + S.k - (mc + n)))
     (ellT_eq_gridSide S (by have := S.mM_le; omega)) (H := H) ?_ ⟨C, hC, hΩ⟩
   have e : (2 * H + 1 : ℕ) = S.L ^ (S.mM - mc) := by omega
   rw [e]
@@ -152,7 +152,8 @@ theorem cell_succ_subset {mc n : ℕ} (hnk : mc + (n + 1) ≤ S.mT + S.k) {c : T
     unfold gridSide sp
     push_cast
     ring
-  have hcell := cell_eq_biUnion (gridSide_pos S mc n) (by positivity : 0 < 2 * S.L ^ (S.mT + S.k - (mc + n)))
+  have hcell := cell_eq_biUnion (gridSide_pos S mc n)
+    (by have := S.Lpos; positivity : 0 < 2 * S.L ^ (S.mT + S.k - (mc + n)))
     (ellT_eq_gridSide S (by omega)) hss hc
   intro z hz
   have hz' := hz
@@ -184,8 +185,8 @@ def localisedSeq (m₁ mc p : ℕ) (X : Set Torus) (hp : p ≤ S.k) (hmc : mc �
     by_cases h : n + 1 ≤ p
     · rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp [localisedDomain]
-      · simp only [localisedDomain, (by omega : n + 1 ≠ 0), (by omega : n ≠ 0), h, (by omega : n ≤ p),
-          if_true, if_false]
+      · unfold localisedDomain
+        rw [if_neg (by omega : n + 1 ≠ 0), if_pos h, if_neg (by omega : n ≠ 0), if_pos (by omega : n ≤ p)]
         refine iUnion₂_subset fun c hc => ?_
         refine cell_succ_subset S (by have := S.mM_le; omega) hc.1.1 ?_ ?_
         · exact hc.1.2.trans (S.Ω_succ n)
@@ -195,13 +196,17 @@ def localisedSeq (m₁ mc p : ℕ) (X : Set Torus) (hp : p ≤ S.k) (hmc : mc �
       exact empty_subset _
   Ω_top := by
     intro n hn
-    simp [localisedDomain, (by omega : n ≠ 0), (by omega : ¬ n ≤ p)]
+    unfold localisedDomain
+    rw [if_neg (by omega : n ≠ 0), if_neg (by omega : ¬ n ≤ p)]
   cubes := by
     intro n hn1 _
     by_cases h : n ≤ p
-    · simp only [localisedDomain, (by omega : n ≠ 0), h, if_true, if_false]
-      exact ⟨_, fun c hc => hc.1.1, rfl⟩
-    · simp only [localisedDomain, (by omega : n ≠ 0), h, if_false]
+    · unfold localisedDomain
+      rw [if_neg (by omega : n ≠ 0), if_pos h]
+      exact ⟨gridCentres S (gridSide S (S.L ^ mc) n) (S.Ω n) ∩
+        gridCentres S (gridSide S (S.L ^ mc) n) (minimalDomain S m₁ mc X n), fun c hc => hc.1.1, rfl⟩
+    · unfold localisedDomain
+      rw [if_neg (by omega : n ≠ 0), if_neg h]
       exact ⟨∅, empty_subset _, by simp⟩
   sep := by
     intro n hn1 hnk hcomp hne
@@ -209,8 +214,9 @@ def localisedSeq (m₁ mc p : ℕ) (X : Set Torus) (hp : p ≤ S.k) (hmc : mc �
       by_contra h
       simp only [localisedDomain, (by omega : n + 1 ≠ 0), h, if_false] at hne
       exact hne.ne_empty rfl
-    simp only [localisedDomain, (by omega : n + 1 ≠ 0), (by omega : n ≠ 0), hn, (by omega : n ≤ p),
-      if_true, if_false] at hcomp hne ⊢
+    unfold localisedDomain at hcomp hne ⊢
+    rw [if_neg (by omega : n + 1 ≠ 0), if_pos hn] at hne ⊢
+    rw [if_neg (by omega : n ≠ 0), if_pos (by omega : n ≤ p)] at hcomp ⊢
     change ((27 * S.L ^ mc : ℕ) : ℝ) * sp S.L S.k n < _
     have e : ((27 * S.L ^ mc : ℕ) : ℝ) * sp S.L S.k n = 27 * gridSide S (S.L ^ mc) n := by
       unfold gridSide; push_cast; ring
@@ -226,13 +232,20 @@ def localisedSeq (m₁ mc p : ℕ) (X : Set Torus) (hp : p ≤ S.k) (hmc : mc �
       have h1 : (27 : ℝ) ≤ S.R := by exact_mod_cast hR
       have h2 : ((S.L ^ mc : ℕ) : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by
         exact_mod_cast Nat.pow_le_pow_right S.Lpos hmc
-      have h3 := sp_pos (k := S.k) S.Lpos n
+      have h3 := Lattices.sp_pos (k := S.k) S.Lpos n
       rw [hs_def]
       unfold gridSide
       push_cast at h2 ⊢
       have h4 : (0 : ℝ) ≤ (S.L : ℝ) ^ mc := by positivity
-      nlinarith
-    have hmin := minimalSeq_Ω (S := S) (m₁ := m₁) (X := X) hp (hmc.trans S.mM_le)
+      have h5 : (0 : ℝ) ≤ S.R := by linarith
+      calc 27 * ((S.L : ℝ) ^ mc * sp S.L S.k n) ≤ S.R * ((S.L : ℝ) ^ mc * sp S.L S.k n) :=
+            mul_le_mul_of_nonneg_right h1 (mul_nonneg h4 h3.le)
+        _ ≤ S.R * ((S.L : ℝ) ^ S.mM * sp S.L S.k n) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 h3.le) h5
+        _ = S.R * (S.L : ℝ) ^ S.mM * sp S.L S.k n := by ring
+    have hmin : ∀ {i : ℕ}, i ≤ p →
+        (minimalSeq S m₁ mc X p hp (hmc.trans S.mM_le)).Ω i = minimalDomain S m₁ mc X i :=
+      fun hi => minimalSeq_Ω (S := S) (m₁ := m₁) (X := X) hp (hmc.trans S.mM_le) hi
     -- every point of the new domain lies in both domains
     have hy_mem (y : Torus) (hy : y ∈ cubesOf S (gridSide S (S.L ^ mc) (n + 1))
         (gridCentres S (gridSide S (S.L ^ mc) (n + 1)) (S.Ω (n + 1)) ∩
@@ -319,7 +332,7 @@ theorem localised_support_collar {m₁ mc j p : ℕ} (hj : 1 ≤ j) (hjk : mc + 
   change (R₂ : ℝ) * (S.L : ℝ) ^ m₁ * sp S.L S.k 1 < dist x y
   refine lt_of_lt_of_le ?_ hd
   unfold gridSide
-  have hsp := sp_pos (k := S.k) S.Lpos 1
+  have hsp := Lattices.sp_pos (k := S.k) S.Lpos 1
   have hlt : R₂ * S.L ^ m₁ < S.L ^ mc := by
     rcases Nat.eq_zero_or_pos (R₂ * S.L ^ m₁) with h0 | hpos
     · rw [h0]; exact pow_pos S.Lpos _
@@ -372,7 +385,7 @@ variable {S} {hG : G.LieInput}
 /-- **The conditions of `def:pair-space-layers`** for a pair `q` on the bonds of `X` with the representative
 `𝐔 = e^{ia₀A'}U` and the forms `K`, `ψ`, `p` of its second entry, for `n ∈ [j]_0`. -/
 structure PairSpaceLayersRep (Q : PairSetting hG S) (j : ℕ) (X : Set Torus) (α₀ α₁ : ℕ → ℝ) (β : ℝ)
-    (q : PairOn S X) (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Mat)
+    (q : PairOn (N := N) S X) (U : SupportedConfig S (fineSet S X) N) (A' : XBonds S X → Mat)
     (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S))
     (p : Form1 N (SequenceAverages.N0 S)) : Prop where
   second_mem : ∀ b, q.2 b ∈ G.lieC
@@ -428,7 +441,7 @@ structure PairSpaceLayersRep (Q : PairSetting hG S) (j : ℕ) (X : Set Torus) (�
 /-- **`𝔘̃^c_j(X; α̃₀, α̃₁)`** (`def:pair-space-layers`), for the sequence `S`, with `0 < β < 1` in `c_{j,n}` and the
 exponent `β_d` and the number `B_r` of the setting. -/
 def pairSpaceLayers (Q : PairSetting hG S) (j : ℕ) (X : Set Torus) (α₀ α₁ : ℕ → ℝ) (β : ℝ) :
-    Set (PairOn S X) :=
+    Set (PairOn (N := N) S X) :=
   {q | ∃ U A' K ψ p, PairSpaceLayersRep Q j X α₀ α₁ β q U A' K ψ p}
 
 end RetainedSmallField

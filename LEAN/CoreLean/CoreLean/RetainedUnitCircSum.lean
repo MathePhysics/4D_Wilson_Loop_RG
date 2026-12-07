@@ -685,8 +685,9 @@ lemma ellB_sq_weighted {j : ℕ} (hjk : j ≤ S.k) (A : Form1 N NF) (κ : Fin 4)
 plaquette `p` of `T^{(j)}` (`U^w = e^{iX}` with `‖X‖ ≤ t'L^{-j}` on the regions of its bonds and at the plaquettes of
 `T^{(0)}` where its weights do not vanish) and `ω ≥ L^{-2j}` there,
 `|∂_V B(p)|² ≤ (1 + θ)²Σ_qw_j(p, q)|aD_UA(q)|² + θ⁻¹t'²(288Σ_qw_j(p, q)err(q) + K·err_X(p))`. -/
-theorem plaq_energy (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ hh) :
-    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ j, j ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
+theorem plaq_energy (h : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ h) :
+    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ S : Lattices.SeqDom, SequenceAverages.hS S = h →
+      ∀ j, j ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
       ∀ (a : ℂ), a ≠ 0 → ∀ (U : Config N NF) (A X : Form1 N NF) (w : Site NF → (Matrix (Fin N) (Fin N) ℂ)ˣ)
         (t' θ : ℝ) (ω : Site NF → ℝ) (p : Pl hh S.mT S.k j),
       (∀ x, w x ∈ G.carrier) → (∀ x, 0 ≤ ω x) →
@@ -704,9 +705,10 @@ theorem plaq_energy (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (h
         (1 + θ) ^ 2 * ∑ q : Pl hh S.mT S.k 0, wLoc hh S.mT S.k j p q * hs2 (a • D1 a U A q.1 q.2.1 q.2.2) +
           θ⁻¹ * t' ^ 2 * (288 * ∑ q : Pl hh S.mT S.k 0, wLoc hh S.mT S.k j p q * errQ S ω A q +
             K * errB S j ω A p) := by
-  obtain ⟨c0, K1, hc0, hK1, hpc⟩ := plaq_compare hh G hGc hN hh1
+  obtain ⟨c0, K1, hc0, hK1, hpc⟩ := plaq_compare h G hGc hN hh1
   refine ⟨min c0 (1 / 32), 64 * K1 ^ 2, lt_min hc0 (by norm_num), by positivity, ?_⟩
-  intro j hjk hn a ha U A X w t' θ ω p hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
+  intro S hSh j hjk hn a ha U A X w t' θ ω p hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
+  subst hSh
   have hN0 : 0 < N := by omega
   have htc0 : t' ≤ c0 := htc.trans (min_le_left _ _)
   have ht32 : t' ≤ 1 / 32 := htc.trans (min_le_right _ _)
@@ -856,8 +858,9 @@ lemma sum_errB_le {j : ℕ} (hjk : j ≤ S.k) {ω : Site NF → ℝ} (hω : ∀ 
 /-- **`eq:unit-circulations`** (step 4 of `thm:unit-lattice`(i)): for a set `P` of plaquettes of `T^{(j)}`, each with
 its gauge `w_p` and field `X_p` as in `plaq_energy`,
 `Σ_{p' ∈ P}|∂_VB(p')|² ≤ (1 + θ)²Σ_q|aD_UA(q)|² + Kθ⁻¹t'²Σ_xω(x)Σ_ν‖A_ν(x)‖²`. -/
-theorem circ_sum (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ hh) :
-    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ j, j ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
+theorem circ_sum (h : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ h) :
+    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ S : Lattices.SeqDom, SequenceAverages.hS S = h →
+      ∀ j, j ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
       ∀ (a : ℂ), a ≠ 0 → ∀ (U : Config N NF) (A : Form1 N NF) (X : Pl hh S.mT S.k j → Form1 N NF)
         (w : Pl hh S.mT S.k j → Site NF → (Matrix (Fin N) (Fin N) ℂ)ˣ)
         (t' θ : ℝ) (ω : Site NF → ℝ) (Pset : Finset (Pl hh S.mT S.k j)),
@@ -875,15 +878,15 @@ theorem circ_sum (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 
       ∑ p ∈ Pset, hs2 (circV (Vq hh S.mT S.k U j) p.1 p.2.1 p.2.2 (Bq hh S.mT S.k U j A)) ≤
         (1 + θ) ^ 2 * ∑ q : Pl hh S.mT S.k 0, hs2 (a • D1 a U A q.1 q.2.1 q.2.2) +
           K * θ⁻¹ * t' ^ 2 * ∑ x, ∑ ν, ω x * ‖A ν x‖ ^ 2 := by
-  obtain ⟨c, K, hc, hK, hpe⟩ := plaq_energy S G hGc hN hh1
+  obtain ⟨c, K, hc, hK, hpe⟩ := plaq_energy h G hGc hN hh1
   refine ⟨c, 2304 + 128 * K, hc, by positivity, ?_⟩
-  intro j hjk hn a ha U A X w t' θ ω Pset hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
+  intro S hSh j hjk hn a ha U A X w t' θ ω Pset hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
   set T := ∑ x, ∑ ν, ω x * ‖A ν x‖ ^ 2
   have hT0 : 0 ≤ T := Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun ν _ => mul_nonneg (hω x) (sq_nonneg _)
   have hcol : ∀ q : Pl hh S.mT S.k 0, ∑ p ∈ Pset, wLoc hh S.mT S.k j p q ≤ 1 := fun q => by
     rw [← sum_wLoc hh S.mT S.k j hjk q]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun p _ _ => wLoc_nonneg _ _ _ _ _ _
-  have hper := fun p (hp : p ∈ Pset) => hpe j hjk hn a ha U A (X p) (w p) t' θ ω p (hw p hp) hω (hyp4 p hp)
+  have hper := fun p (hp : p ∈ Pset) => hpe S hSh j hjk hn a ha U A (X p) (w p) t' θ ω p (hw p hp) hω (hyp4 p hp)
     (hypQ p hp) (hypB p hp) ht0 htc hθ hθ1
   set Fq : Pl hh S.mT S.k 0 → ℝ := fun q => hs2 (a • D1 a U A q.1 q.2.1 q.2.2)
   have hF : ∑ p ∈ Pset, ∑ q : Pl hh S.mT S.k 0, wLoc hh S.mT S.k j p q * Fq q ≤ ∑ q, Fq q := by
@@ -951,8 +954,9 @@ lemma Pcirc_eq (n : ℕ) (V : Config N (nn hh S.mT S.k n)) (B : Form1 N (nn hh S
 /-- **The circulations of `eq:unit-pairs` at the background** (`eq:unit-circulations` for `P_circ`): with
 `V = M^n(U)` and `B = LⁿQ_n(U)A` on the bonds of the plaquettes of `PsetC`, under the hypotheses of `circ_sum`,
 `P_circ ≤ (1 + θ)²Σ_q|aD_UA(q)|² + Kθ⁻¹t'²Σ_xω(x)Σ_ν‖A_ν(x)‖²`. -/
-theorem Pcirc_le (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ hh) :
-    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ n, n ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
+theorem Pcirc_le (h : ℕ) (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 : 1 ≤ h) :
+    ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ S : Lattices.SeqDom, SequenceAverages.hS S = h →
+      ∀ n, n ≤ S.k → (∀ l, 4 * hh + 4 ≤ nn hh S.mT S.k l) →
       ∀ (a : ℂ), a ≠ 0 → ∀ (U : Config N NF) (A : Form1 N NF) (B : Form1 N (nn hh S.mT S.k n))
         (X : Pl hh S.mT S.k n → Form1 N NF) (w : Pl hh S.mT S.k n → Site NF → (Matrix (Fin N) (Fin N) ℂ)ˣ)
         (t' θ : ℝ) (ω : Site NF → ℝ),
@@ -971,15 +975,15 @@ theorem Pcirc_le (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hh1 
       Pcirc S n (Vq hh S.mT S.k U n) B ≤
         (1 + θ) ^ 2 * ∑ q : Pl hh S.mT S.k 0, hs2 (a • D1 a U A q.1 q.2.1 q.2.2) +
           K * θ⁻¹ * t' ^ 2 * ∑ x, ∑ ν, ω x * ‖A ν x‖ ^ 2 := by
-  obtain ⟨c, K, hc, hK, hcs⟩ := circ_sum S G hGc hN hh1
+  obtain ⟨c, K, hc, hK, hcs⟩ := circ_sum h G hGc hN hh1
   refine ⟨c, K, hc, hK, ?_⟩
-  intro n hnk hn a ha U A B X w t' θ ω hBA hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
+  intro S hSh n hnk hn a ha U A B X w t' θ ω hBA hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
   rw [Pcirc_eq]
   have e : ∑ p ∈ PsetC S n, hs2 (circV (Vq hh S.mT S.k U n) p.1 p.2.1 p.2.2 B) =
       ∑ p ∈ PsetC S n, hs2 (circV (Vq hh S.mT S.k U n) p.1 p.2.1 p.2.2 (Bq hh S.mT S.k U n A)) :=
     Finset.sum_congr rfl fun p hp => by rw [circV_congr_B _ (hBA p hp)]
   rw [e]
-  exact hcs n hnk hn a ha U A X w t' θ ω (PsetC S n) hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
+  exact hcs S hSh n hnk hn a ha U A X w t' θ ω (PsetC S n) hw hω hyp4 hypQ hypB ht0 htc hθ hθ1
 
 end SeqDomPart
 
