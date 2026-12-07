@@ -207,7 +207,7 @@ The proof is the Core's: `U_{n+1} ∈ 𝔘(B_3 ε₁)` (`thm:minimiser`(i),
 theorem exists_isNearTrivialWith_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtStepsOfLe hr hG L fun p ↦
+    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
       ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
@@ -217,6 +217,7 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
             u (unitCentralBond p.S.L c).2 =
               (p.backgroundData hr hG).config.hol
                 (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) := by
+  rw [eventually_smallRegularSteps_iff]
   by_cases hL : Odd L
   swap
   · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.odd_L) hL⟩
@@ -261,7 +262,7 @@ docstring). -/
 theorem exists_isNearTrivialWith_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    HoldsAtSteps hr hG L fun p ↦
+    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
       ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
@@ -271,7 +272,8 @@ theorem exists_isNearTrivialWith_stepBackground
             u (unitCentralBond p.S.L c).2 =
               (p.backgroundData hr hG).config.hol
                 (LatticePaths.segZ c.1 (scaleSite p.S.L c.2) ((p.S.L / 2 : ℕ) : ℤ)) :=
-  (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).holdsAtSteps
+  (exists_isNearTrivialWith_stepBackground_of_le hconn hr hG L).filter_mono
+    smallSteps_le_smallRegularSteps
 
 end DomainSeq
 

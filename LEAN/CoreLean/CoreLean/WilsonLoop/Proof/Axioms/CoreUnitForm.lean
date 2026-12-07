@@ -518,34 +518,54 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isMinimal_stepBackgroundField
 
 /--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.hasBasis_smallSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfLe.holdsAtSteps
+#print axioms CoreLean.WilsonLoop.hasBasis_smallSteps
 
 /--
-info: 'CoreLean.WilsonLoop.HoldsAtSteps.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.hasBasis_smallRegularSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtSteps.mono
+#print axioms CoreLean.WilsonLoop.hasBasis_smallRegularSteps
 
 /--
-info: 'CoreLean.WilsonLoop.HoldsAtSteps.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.hasBasis_blockSmallSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtSteps.and
+#print axioms CoreLean.WilsonLoop.hasBasis_blockSmallSteps
 
 /--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.eventually_smallSteps_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.mono
+#print axioms CoreLean.WilsonLoop.eventually_smallSteps_iff
 
 /--
-info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'CoreLean.WilsonLoop.eventually_smallRegularSteps_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and
+#print axioms CoreLean.WilsonLoop.eventually_smallRegularSteps_iff
+
+/--
+info: 'CoreLean.WilsonLoop.eventually_blockSmallSteps_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eventually_blockSmallSteps_iff
+
+/--
+info: 'CoreLean.WilsonLoop.smallSteps_le_smallRegularSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.smallSteps_le_smallRegularSteps
+
+/--
+info: 'CoreLean.WilsonLoop.exists_eventually_blockSmallSteps_of_smallSteps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.exists_eventually_blockSmallSteps_of_smallSteps
 
 /--
 info: 'CoreLean.WilsonLoop.StepPoint.n_lt_k' depends on axioms: [propext, Classical.choice, Quot.sound]

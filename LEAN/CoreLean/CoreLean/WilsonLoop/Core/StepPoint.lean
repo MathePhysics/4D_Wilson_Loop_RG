@@ -9,8 +9,8 @@ domains with separation `R ≥ 27` and block size `M = L^e ≥ M_c`, data regula
 constant `ε₁`, `4 B_3 ε₁ ≤ a^v_1`, and the background `U_{n+1}`, the minimiser of
 `thm:minimiser`.  The statements about the steps (`prop:unit-linearising`(iv),
 `thm:unit-lattice`, …) hold at the steps whose data are small enough.  This file states the
-hypotheses of the setting, bundles the objects of a step into a structure, and gives the
-quantifiers over the steps with small data.
+hypotheses of the setting, bundles the objects of a step into a structure, and defines the
+filters on the points of a step of the steps with small data.
 
 ## Main definitions
 
@@ -23,14 +23,12 @@ quantifiers over the steps with small data.
   block size `StepPoint.blockSize`, its sequence in upstream's coordinates `StepPoint.seqDom`,
   the background `StepPoint.background`, its current `StepPoint.current` and the data of the form
   `StepPoint.backgroundData`.
-* `CoreLean.WilsonLoop.HoldsAtSteps`, `CoreLean.WilsonLoop.HoldsAtStepsOfLe`: a property of the
-  points of a step holds at the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`,
-  `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`, `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`), with their API
-  (`HoldsAtStepsOfLe.holdsAtSteps`, `HoldsAtSteps.mono`, `HoldsAtSteps.and`).
-* `CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe`: a property of the points of a step holds at the
-  steps for a block size `M_c ≥ L` with data small on the scale of the blocks (`M ε₁ ≤ a₉`), the
-  form of `thm:unit-lattice`, with its API
-  (`HoldsAtStepsOfBlockLe.mono`, `HoldsAtStepsOfBlockLe.and`).
+* `CoreLean.WilsonLoop.smallSteps`, `CoreLean.WilsonLoop.smallRegularSteps`: the filters on the
+  points of a step of the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`,
+  `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`, `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`, for the numbers `α > 0`).
+* `CoreLean.WilsonLoop.blockSmallSteps`: the filter of the steps for a block size `M_c ≥ L` with
+  data small on the scale of the blocks (`M ε₁ ≤ a₉`, for the numbers `a₉ > 0`), the form of
+  `thm:unit-lattice`.
 
 ## Main statements
 
@@ -39,12 +37,30 @@ quantifiers over the steps with small data.
   `U_{n+1}` lies in `𝔘(B_3 ε₁)` and is minimal in `𝔘(a^v_0) ∩ 𝔙(V)` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.plaqDev_stepBackgroundField_le`: the plaquettes of
   the background `U_{n+1}` in `Ω_i` are at most `B_3 ε₁ (a₀/a_i)²` (`thm:minimiser`(i)).
+* `CoreLean.WilsonLoop.hasBasis_smallSteps`, `hasBasis_smallRegularSteps`,
+  `hasBasis_blockSmallSteps`: the bases of the three filters, and
+  `eventually_smallSteps_iff`, `eventually_smallRegularSteps_iff`,
+  `eventually_blockSmallSteps_iff`: what `∀ᶠ p in F, P p` says, with the numbers.
+* `CoreLean.WilsonLoop.smallSteps_le_smallRegularSteps`: a property which holds at the steps with
+  small regular data holds at the steps with small data, and
+  `CoreLean.WilsonLoop.exists_eventually_blockSmallSteps_of_smallSteps`: one which holds at the
+  steps with small data holds at the steps with data small on the scale of the blocks, under
+  `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α` for some `α > 0`.
 
 ## Implementation notes
 
 * **The background** is the minimiser of the torus in the axial gauge (`stepBackground`), as in
   `def:step-setting`(iii); the statements hold for every transport rule `𝔱` of the axial gauge, of
   which the Core uses the mean transports.
+* **The statements at the steps with small data** are `∀ᶠ p in F, P p` for one of the three
+  filters `F`: the numbers `α`, resp. `a₉` and `M_c`, are hidden in the filter, and the
+  combination of several statements, which takes the smaller of the numbers `α` (or `a₉`) and the
+  larger of the bounds `M_c`, is `Filter.Eventually.and`.  A filter may be `⊥` (when there is no
+  step with the scale factor `L`): the statements then hold trivially, as they would for the
+  quantifier `∃ α > 0, ∀ p, …`, which is what `∀ᶠ` says (`eventually_smallSteps_iff`, …).
+  The statements write the binder with its type, `∀ᶠ p : StepPoint G in F, …`: the body of
+  `Filter.Eventually` is elaborated before the filter, and a body with binder predicates
+  (`∀ T ⊆ …`, `∀ b ∉ …`) does not elaborate without the type of `p`.
 * **The block size `M_c`** of `def:minimal-sequence` (`eq:layer-condition`), with the condition
   `M_* ≥ L² M_c` of `def:block-size` under which the step is taken, is not formalised: it is a
   parameter of the setting, quantified with the numbers of the statements.
@@ -176,12 +192,14 @@ block size `M = L^e` with `e ≤ m_𝕋`, the separation `R ≠ 0`, the sequence
 transport rule `𝔱` of the axial gauge, the order `n` of the step with `n + 1 ≤ k`, the data `V`,
 the numbers `a^v_0, a^v_1, B_3` of `thm:minimiser` and the constant `ε₁` of the regularity of the
 data.  It records no hypothesis: the hypotheses of the setting of a step are
-`DomainSeq.IsStepSetting` (`StepPoint.IsStepSetting`), and `HoldsAtSteps`, `HoldsAtStepsOfLe` and
-`HoldsAtStepsOfBlockLe` quantify over the points at which they hold.
+`DomainSeq.IsStepSetting` (`StepPoint.IsStepSetting`), and the filters `smallSteps`,
+`smallRegularSteps` and `blockSmallSteps` are generated by the sets of the points at which they
+hold.
 
 Implementation note: statements about the steps are properties `P : StepPoint G → Prop`, written
 with the projections and the abbreviations of the namespace (`p.backgroundData hr hG`, …).  A
-consumer is best kept abstract in `p`, through `HoldsAtSteps.mono` and `HoldsAtSteps.and`.  At an
+consumer is best kept abstract in `p`, through `Filter.Eventually.mono` and
+`Filter.Eventually.and`.  At an
 explicit point `⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩` the projections reduce by
 `dsimp only`; under the bilinear form `unitForm`, compare the two forms with `convert … using k`
 or after `simp only [StepPoint.backgroundData]`, not with `exact`: the unifier unfolds the
@@ -261,93 +279,144 @@ abbrev backgroundData : UnitFormData N p.S.L (p.S.cellNum (p.n + 1)) :=
 
 end StepPoint
 
-/-! ### Statements at the steps with small data -/
+/-! ### The filters of the steps with small data -/
 
-section HoldsAtSteps
+section SmallSteps
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+open Filter
 
-/-- **A property holds at the steps with small data** (Core, `def:step-setting`, in the form of
-`prop:unit-linearising`(iv) and the statements after it): there is a number `α > 0` such that
-`P` holds at every point `p` of a step (`StepPoint`) with the scale factor `L` which is in the
-setting of a step for some `M_c` (`DomainSeq.IsStepSetting`), with `L ≤ M_c`, `1 ≤ B₃` and
-`2 B₃ a^v_1 ≤ α`.  The number `α` depends on what `L`, `G`, `r` and `P` depend on only.  The Core's
-`M_c` satisfies `M_c ≥ L` and its `B₃` satisfies `B₃ ≥ 1`; it reduces `a^v_1` so that
-`2 B₃ a^v_1 ≤ α`. -/
-def HoldsAtSteps (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
-    Prop :=
-  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ, p.IsStepSetting hr hG Mc →
-    p.S.L ≤ Mc → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α → P p
+variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
+  (hG : G.LieInput) (L : ℕ)
 
-/-- **A property holds at the steps with small regular data**: the form of `HoldsAtSteps` with
-the hypotheses `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` on the constant `ε₁` of the regularity of
-the data in place of `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  It gives `HoldsAtSteps`
-(`HoldsAtStepsOfLe.holdsAtSteps`). -/
-def HoldsAtStepsOfLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
-    Prop :=
-  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ, p.IsStepSetting hr hG Mc →
-    p.S.L ≤ Mc → 0 ≤ p.B₃ → p.ε₁ ≤ p.a₁v → 2 * p.B₃ * p.ε₁ ≤ α → P p
+/-- **The steps with small data** (Core, `def:step-setting`, in the form of
+`prop:unit-linearising`(iv) and the statements after it): the filter on the points of a step
+(`StepPoint`) generated by the sets of the points `p` with the scale factor `L` which are in the
+setting of a step for some `M_c` (`DomainSeq.IsStepSetting`) with `L ≤ M_c`, `1 ≤ B₃` and
+`2 B₃ a^v_1 ≤ α`, for the numbers `α > 0` (`hasBasis_smallSteps`).
 
-variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {P Q : StepPoint G → Prop}
+A property `P` holds at the steps with small data, `∀ᶠ p in smallSteps hr hG L, P p`, if it holds
+at all those points for some `α > 0` (`eventually_smallSteps_iff`); the number `α` depends on what
+`L`, `G`, `r` and `P` depend on only.  The Core's `M_c` satisfies `M_c ≥ L` and its `B₃` satisfies
+`B₃ ≥ 1`; it reduces `a^v_1` so that `2 B₃ a^v_1 ≤ α`. -/
+def smallSteps : Filter (StepPoint G) :=
+  ⨅ (α : ℝ) (_ : 0 < α), 𝓟 {p | p.S.L = L ∧ ∃ Mc : ℕ, p.IsStepSetting hr hG Mc ∧ p.S.L ≤ Mc ∧
+    1 ≤ p.B₃ ∧ 2 * p.B₃ * p.a₁v ≤ α}
 
-/-- The form with `ε₁` gives the Core's form: `ε₁ ≤ a^v_1` follows from `4 B₃ ε₁ ≤ a^v_1` and
-`1 ≤ B₃` (`IsStepSetting.le_a₁v_of_one_le`), and then `2 B₃ ε₁ ≤ 2 B₃ a^v_1`. -/
-theorem HoldsAtStepsOfLe.holdsAtSteps (h : HoldsAtStepsOfLe hr hG L P) :
-    HoldsAtSteps hr hG L P := by
-  obtain ⟨α, hα, H⟩ := h
-  refine ⟨α, hα, fun p hS Mc hset hLMc hB₃ hαB ↦ ?_⟩
-  have hε₁ := hset.le_a₁v_of_one_le hB₃
-  exact H p hS Mc hset hLMc (by linarith) hε₁ (by nlinarith [hset.nonneg])
+/-- **The steps with small regular data**: the form of `smallSteps` with the conditions
+`0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` on the constant `ε₁` of the regularity of the data in
+place of `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α` (`hasBasis_smallRegularSteps`,
+`eventually_smallRegularSteps_iff`).  It is coarser than `smallSteps`
+(`smallSteps_le_smallRegularSteps`): a property which holds at the steps with small regular data
+holds at the steps with small data. -/
+def smallRegularSteps : Filter (StepPoint G) :=
+  ⨅ (α : ℝ) (_ : 0 < α), 𝓟 {p | p.S.L = L ∧ ∃ Mc : ℕ, p.IsStepSetting hr hG Mc ∧ p.S.L ≤ Mc ∧
+    0 ≤ p.B₃ ∧ p.ε₁ ≤ p.a₁v ∧ 2 * p.B₃ * p.ε₁ ≤ α}
 
-/-- `HoldsAtSteps` is monotone in the property. -/
-theorem HoldsAtSteps.mono (h : HoldsAtSteps hr hG L P) (hPQ : ∀ p, P p → Q p) :
-    HoldsAtSteps hr hG L Q := by
-  obtain ⟨α, hα, H⟩ := h
-  exact ⟨α, hα, fun p hS Mc hset hLMc hB₃ hαB ↦ hPQ p (H p hS Mc hset hLMc hB₃ hαB)⟩
+/-- **The steps with data small on the scale of the blocks** (Core, `def:step-setting`, in the
+form of `thm:unit-lattice`): the filter on the points of a step (`StepPoint`) generated by the
+sets of the points `p` with the scale factor `L` which are in the setting of a step for `M_c`
+(`StepPoint.IsStepSetting`), with data regular with a constant `ε₁` such that `M ε₁ ≤ a₉`,
+`M = L^e` the block size (`StepPoint.blockSize`), for the pairs `(a₉, M_c)` with `a₉ > 0` and
+`M_c ≥ L` (`hasBasis_blockSmallSteps`).  The sets are directed: a smaller `a₉` and a larger `M_c`
+give a smaller set (`DomainSeq.IsStepSetting.mono_blockSize`).
 
-/-- Two properties which hold at the steps with small data hold together, with the smaller of
-the two numbers. -/
-theorem HoldsAtSteps.and (hP : HoldsAtSteps hr hG L P) (hQ : HoldsAtSteps hr hG L Q) :
-    HoldsAtSteps hr hG L fun p ↦ P p ∧ Q p := by
-  obtain ⟨α, hα, HP⟩ := hP
-  obtain ⟨β, hβ, HQ⟩ := hQ
-  exact ⟨min α β, lt_min hα hβ, fun p hS Mc hset hLMc hB₃ hαB ↦
-    ⟨HP p hS Mc hset hLMc hB₃ (hαB.trans (min_le_left _ _)),
-      HQ p hS Mc hset hLMc hB₃ (hαB.trans (min_le_right _ _))⟩⟩
+A property `P` holds there, `∀ᶠ p in blockSmallSteps hr hG L, P p`, if it holds at all those
+points for some `a₉ > 0` and `M_c ≥ L` (`eventually_blockSmallSteps_iff`); the numbers depend on
+what `L`, `G`, `r` and `P` depend on only.  A statement for given numbers `a^v_0, a^v_1, B₃` of
+`thm:minimiser` takes `P` with the premises `p.a₀v = a₀v`, `p.a₁v = a₁v`, `p.B₃ = B₃`. -/
+def blockSmallSteps : Filter (StepPoint G) :=
+  ⨅ (i : ℝ × ℕ) (_ : 0 < i.1 ∧ L ≤ i.2),
+    𝓟 {p | p.S.L = L ∧ p.IsStepSetting hr hG i.2 ∧ (p.blockSize : ℝ) * p.ε₁ ≤ i.1}
 
-/-- **A property holds at the steps with data small on the scale of the blocks** (Core,
-`def:step-setting`, in the form of `thm:unit-lattice`): there are a number `a₉ > 0` and a bound
-`M_c ≥ L` of the block size such that `P` holds at every point `p` of a step (`StepPoint`) with the
-scale factor `L` which is in the setting of a step for `M_c` (`StepPoint.IsStepSetting`), with
-data regular with a constant `ε₁` such that `M ε₁ ≤ a₉`, `M = L^e` the block size
-(`StepPoint.blockSize`).  The numbers `a₉` and `M_c` depend on what `L`, `G`, `r` and `P` depend
-on only; a statement for given numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` takes `P` with the
-premises `p.a₀v = a₀v`, `p.a₁v = a₁v`, `p.B₃ = B₃`. -/
-def HoldsAtStepsOfBlockLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
-    (P : StepPoint G → Prop) : Prop :=
-  ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
-    (p.blockSize : ℝ) * p.ε₁ ≤ a₉ → P p
+/-- The basis of `smallSteps`: the sets of the points in the setting of a step with `L ≤ M_c`,
+`1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`, for `α > 0`; they decrease with `α`. -/
+theorem hasBasis_smallSteps :
+    (smallSteps hr hG L).HasBasis (fun α : ℝ ↦ 0 < α) fun α ↦
+      {p | p.S.L = L ∧ ∃ Mc : ℕ, p.IsStepSetting hr hG Mc ∧ p.S.L ≤ Mc ∧ 1 ≤ p.B₃ ∧
+        2 * p.B₃ * p.a₁v ≤ α} := by
+  refine hasBasis_biInf_principal' (fun α hα β hβ ↦ ⟨min α β, lt_min hα hβ, ?_, ?_⟩) ⟨1, one_pos⟩
+  <;> rintro p ⟨hS, Mc, hset, hLMc, hB₃, h⟩
+  exacts [⟨hS, Mc, hset, hLMc, hB₃, h.trans (min_le_left _ _)⟩,
+    ⟨hS, Mc, hset, hLMc, hB₃, h.trans (min_le_right _ _)⟩]
 
-/-- `HoldsAtStepsOfBlockLe` is monotone in the property. -/
-theorem HoldsAtStepsOfBlockLe.mono (h : HoldsAtStepsOfBlockLe hr hG L P) (hPQ : ∀ p, P p → Q p) :
-    HoldsAtStepsOfBlockLe hr hG L Q := by
-  obtain ⟨a₉, ha₉, Mc, hMc, H⟩ := h
-  exact ⟨a₉, ha₉, Mc, hMc, fun p hS hset hε ↦ hPQ p (H p hS hset hε)⟩
+/-- The basis of `smallRegularSteps`: the sets of the points in the setting of a step with
+`L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α`, for `α > 0`; they decrease with `α`. -/
+theorem hasBasis_smallRegularSteps :
+    (smallRegularSteps hr hG L).HasBasis (fun α : ℝ ↦ 0 < α) fun α ↦
+      {p | p.S.L = L ∧ ∃ Mc : ℕ, p.IsStepSetting hr hG Mc ∧ p.S.L ≤ Mc ∧ 0 ≤ p.B₃ ∧
+        p.ε₁ ≤ p.a₁v ∧ 2 * p.B₃ * p.ε₁ ≤ α} := by
+  refine hasBasis_biInf_principal' (fun α hα β hβ ↦ ⟨min α β, lt_min hα hβ, ?_, ?_⟩) ⟨1, one_pos⟩
+  <;> rintro p ⟨hS, Mc, hset, hLMc, hB₃, hε₁, h⟩
+  exacts [⟨hS, Mc, hset, hLMc, hB₃, hε₁, h.trans (min_le_left _ _)⟩,
+    ⟨hS, Mc, hset, hLMc, hB₃, hε₁, h.trans (min_le_right _ _)⟩]
 
-/-- Two properties which hold at the steps with data small on the scale of the blocks hold
-together, with the smaller of the two numbers `a₉` and the larger of the two bounds `M_c`
-(`IsStepSetting.mono_blockSize`). -/
-theorem HoldsAtStepsOfBlockLe.and (hP : HoldsAtStepsOfBlockLe hr hG L P)
-    (hQ : HoldsAtStepsOfBlockLe hr hG L Q) :
-    HoldsAtStepsOfBlockLe hr hG L fun p ↦ P p ∧ Q p := by
-  obtain ⟨a₉, ha₉, Mc, hMc, HP⟩ := hP
-  obtain ⟨b₉, hb₉, Mc', hMc', HQ⟩ := hQ
-  exact ⟨min a₉ b₉, lt_min ha₉ hb₉, max Mc Mc', hMc.trans (le_max_left _ _),
-    fun p hS hset hε ↦
-      ⟨HP p hS (hset.mono_blockSize (le_max_left _ _)) (hε.trans (min_le_left _ _)),
-        HQ p hS (hset.mono_blockSize (le_max_right _ _)) (hε.trans (min_le_right _ _))⟩⟩
+/-- The basis of `blockSmallSteps`: the sets of the points in the setting of a step for `M_c`
+with `M ε₁ ≤ a₉`, for the pairs `(a₉, M_c)` with `a₉ > 0` and `M_c ≥ L`; they are directed by
+`(min, max)` (`DomainSeq.IsStepSetting.mono_blockSize`). -/
+theorem hasBasis_blockSmallSteps :
+    (blockSmallSteps hr hG L).HasBasis (fun i : ℝ × ℕ ↦ 0 < i.1 ∧ L ≤ i.2) fun i ↦
+      {p | p.S.L = L ∧ p.IsStepSetting hr hG i.2 ∧ (p.blockSize : ℝ) * p.ε₁ ≤ i.1} := by
+  refine hasBasis_biInf_principal' (fun i hi j hj ↦ ⟨(min i.1 j.1, max i.2 j.2),
+    ⟨lt_min hi.1 hj.1, hi.2.trans (le_max_left _ _)⟩, ?_, ?_⟩) ⟨(1, L), one_pos, le_rfl⟩
+  <;> rintro p ⟨hS, hset, h⟩
+  exacts [⟨hS, hset.mono_blockSize (le_max_left _ _), h.trans (min_le_left _ _)⟩,
+    ⟨hS, hset.mono_blockSize (le_max_right _ _), h.trans (min_le_right _ _)⟩]
 
-end HoldsAtSteps
+variable {hr hG L} {P : StepPoint G → Prop}
+
+/-- A property holds at the steps with small data iff for some `α > 0` it holds at every point of
+a step with the scale factor `L` in the setting of a step for some `M_c` with `L ≤ M_c`,
+`1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`. -/
+theorem eventually_smallSteps_iff :
+    (∀ᶠ p in smallSteps hr hG L, P p) ↔ ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L →
+      ∀ Mc : ℕ, p.IsStepSetting hr hG Mc → p.S.L ≤ Mc → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α → P p :=
+  (hasBasis_smallSteps hr hG L).eventually_iff.trans <| exists_congr fun _ ↦ and_congr_right
+    fun _ ↦ ⟨fun h _ hS Mc hset hLMc hB₃ hα ↦ h ⟨hS, Mc, hset, hLMc, hB₃, hα⟩,
+      fun h _ ⟨hS, Mc, hset, hLMc, hB₃, hα⟩ ↦ h _ hS Mc hset hLMc hB₃ hα⟩
+
+/-- A property holds at the steps with small regular data iff for some `α > 0` it holds at every
+point of a step with the scale factor `L` in the setting of a step for some `M_c` with
+`L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α`. -/
+theorem eventually_smallRegularSteps_iff :
+    (∀ᶠ p in smallRegularSteps hr hG L, P p) ↔ ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L →
+      ∀ Mc : ℕ, p.IsStepSetting hr hG Mc → p.S.L ≤ Mc → 0 ≤ p.B₃ → p.ε₁ ≤ p.a₁v →
+        2 * p.B₃ * p.ε₁ ≤ α → P p :=
+  (hasBasis_smallRegularSteps hr hG L).eventually_iff.trans <| exists_congr fun _ ↦
+    and_congr_right fun _ ↦ ⟨fun h _ hS Mc hset hLMc hB₃ hε₁ hα ↦
+      h ⟨hS, Mc, hset, hLMc, hB₃, hε₁, hα⟩,
+      fun h _ ⟨hS, Mc, hset, hLMc, hB₃, hε₁, hα⟩ ↦ h _ hS Mc hset hLMc hB₃ hε₁ hα⟩
+
+/-- A property holds at the steps with data small on the scale of the blocks iff for some
+`a₉ > 0` and `M_c ≥ L` it holds at every point of a step with the scale factor `L` in the setting
+of a step for `M_c` with `M ε₁ ≤ a₉`. -/
+theorem eventually_blockSmallSteps_iff :
+    (∀ᶠ p in blockSmallSteps hr hG L, P p) ↔ ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ p : StepPoint G,
+      p.S.L = L → p.IsStepSetting hr hG Mc → (p.blockSize : ℝ) * p.ε₁ ≤ a₉ → P p :=
+  (hasBasis_blockSmallSteps hr hG L).eventually_iff.trans
+    ⟨fun ⟨i, ⟨ha₉, hMc⟩, h⟩ ↦ ⟨i.1, ha₉, i.2, hMc, fun _ hS hset hε ↦ h ⟨hS, hset, hε⟩⟩,
+      fun ⟨a₉, ha₉, Mc, hMc, h⟩ ↦ ⟨(a₉, Mc), ⟨ha₉, hMc⟩, fun p ⟨hS, hset, hε⟩ ↦ h p hS hset hε⟩⟩
+
+/-- **The steps with small data are steps with small regular data**: a property which holds at
+the steps with small regular data holds at the steps with small data, with the same number `α`.
+In the setting of a step with `1 ≤ B₃`, `ε₁ ≤ a^v_1` follows from `4 B₃ ε₁ ≤ a^v_1`
+(`IsStepSetting.le_a₁v_of_one_le`), and then `2 B₃ ε₁ ≤ 2 B₃ a^v_1`. -/
+theorem smallSteps_le_smallRegularSteps : smallSteps hr hG L ≤ smallRegularSteps hr hG L :=
+  (hasBasis_smallSteps hr hG L).le_basis_iff (hasBasis_smallRegularSteps hr hG L) |>.2
+    fun α hα ↦ ⟨α, hα, fun _ ⟨hS, Mc, hset, hLMc, hB₃, h⟩ ↦
+      have hε₁ := hset.le_a₁v_of_one_le hB₃
+      ⟨hS, Mc, hset, hLMc, by linarith, hε₁, by nlinarith [hset.nonneg]⟩⟩
+
+/-- **A property at the steps with small data holds at the steps with data small on the scale of
+the blocks with `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`**, for a number `α > 0`: the bound `M_c ≥ L` of
+`blockSmallSteps` gives the condition `L ≤ M_c` of `smallSteps`.  This combines the statements of
+the form of `prop:unit-linearising`(iv) with those of the form of `thm:unit-lattice`. -/
+theorem exists_eventually_blockSmallSteps_of_smallSteps (h : ∀ᶠ p in smallSteps hr hG L, P p) :
+    ∃ α > (0 : ℝ), ∀ᶠ p in blockSmallSteps hr hG L, 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α → P p := by
+  obtain ⟨α, hα, h⟩ := eventually_smallSteps_iff.1 h
+  exact ⟨α, hα, eventually_blockSmallSteps_iff.2
+    ⟨1, one_pos, L, le_rfl, fun p hS hset _ ↦ h p hS L hset hS.le⟩⟩
+
+end SmallSteps
 
 end WilsonLoop
 
