@@ -32,6 +32,7 @@ form (`Core/FluctuationGaussian.lean`).
 ## Main statements
 
 * `CoreLean.WilsonLoop.lieQuadForm_apply`, `unitRealForm_apply`: the values of the forms.
+* `CoreLean.WilsonLoop.fluctPairing_lieAd`: the adjoint action `lieAd` preserves the pairing.
 * `CoreLean.WilsonLoop.fluctPairing_unitGamma`: `Σ_b tr B̃(b) (Γ_T B̃')(b) = ⟨C B̃, Δ^{(n)} C B̃'⟩`
   (the defining identity of `def:unit-walks`(iii)), for real pairs (the real part).
 * `CoreLean.WilsonLoop.unitCovariance_eq_ringInverse_unitGamma`: `C^{(n)} = Γ^{-1}`.
@@ -120,6 +121,15 @@ theorem associated_lieQuadForm {β : LinearMap.BilinForm ℂ (Form1 N n)} (hβ :
     rw [hβ.eq]
 
 end LieQuadForm
+
+/-- **The adjoint action is an isometry of the pairing**: `Ad_v` (`lieAd`) preserves
+`Σ_b tr B̃(b) B̃'(b)`, each `Ad_{v(b_-)}` being an isometry of `𝔤` (`LieSpace.adIsometry`). -/
+theorem fluctPairing_lieAd {G : GaugeGroup N} {hG : G.LieInput} {n : ℕ}
+    {T : Finset (Fin 4 × Site n)} {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {hv : ∀ x, v x ∈ G.carrier} (B B' : T → LieSpace hG) :
+    fluctPairing T (LieSpace hG) (lieAd hG T hv B) (lieAd hG T hv B') =
+      fluctPairing T (LieSpace hG) B B' := by
+  simp only [fluctPairing_apply, lieAd_apply, LinearIsometryEquiv.inner_map_map]
 
 /-! ### The form, its operator `Γ`, the covariance and the Gaussian measure -/
 

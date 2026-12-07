@@ -39,6 +39,8 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
   linear map of `𝔤` defined by a real linear map `T` of `M_N(ℂ)`; it is the restriction of `T`
   when `T` maps `𝔤` to itself (`LieSpace.compress_eq_restrict`); `LieSpace.valL`, `LieSpace.projL`:
   `val` and `proj` as continuous linear maps.
+* `CoreLean.GaugeGroup.LieSpace.adIsometry hG hw`: `Ad_w` on `𝔤`, `w ∈ G`, a linear isometry
+  (`lem:norms`(iii)), and `LieSpace.adHom hG`: the adjoint representation of `G` on `𝔤`.
 
 ## Main statements
 
@@ -66,7 +68,7 @@ space (`measureSpaceOfInnerProductSpace`) on `𝔤` is that Lebesgue measure.
 
 ## References
 
-* Core, `def:group`(i), (ii), `lem:logarithm`(i), `lem:haar-density`,
+* Core, `def:group`(i), (ii), `lem:norms`(iii), `lem:logarithm`(i), `lem:haar-density`,
   `thm:fluctuation-coordinates`.
 -/
 
@@ -492,6 +494,58 @@ theorem hasFDerivAt_proj_comp {φ : Mat → Mat} {φ' : Mat →L[ℝ] Mat} {x : 
   refine ((projL hG).hasFDerivAt.comp x (hφ.comp x valL.hasFDerivAt)).congr_fderiv ?_
   ext X : 1
   rfl
+
+/-! ### The adjoint action of `G` on `𝔤` -/
+
+section Ad
+
+variable (hG) in
+/-- **The adjoint action of an element of `G` on `𝔤`**, a linear isometry (Core, `lem:norms`(iii):
+`Ad_w` preserves `𝔤` and the Hilbert–Schmidt norm). -/
+def adIsometry {w : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : w ∈ G.carrier) :
+    LieSpace hG ≃ₗᵢ[ℝ] LieSpace hG where
+  toFun X := mk (Ad w (val X)) (Ad_mem_lie hw (val_mem X))
+  invFun X := mk (Ad w⁻¹ (val X)) (Ad_mem_lie (G.carrier.inv_mem hw) (val_mem X))
+  map_add' X Y := ext (by simp [val_mk, Ad_add])
+  map_smul' c X := ext (by
+    simp only [val_mk, map_smul, RingHom.id_apply, Ad, Matrix.mul_smul, Matrix.smul_mul])
+  left_inv X := ext (by simp [val_mk, Ad_inv_Ad])
+  right_inv X := ext (by simp [val_mk, ← Ad_mul])
+  norm_map' X := by
+    simp only [LinearEquiv.coe_mk, LinearMap.coe_mk, AddHom.coe_mk, norm_eq_hs, val_mk, hs_Ad hw]
+
+variable {w w' : (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+@[simp]
+theorem val_adIsometry (hw : w ∈ G.carrier) (X : LieSpace hG) :
+    val (adIsometry hG hw X) = Ad w (val X) :=
+  rfl
+
+@[simp]
+theorem adIsometry_symm (hw : w ∈ G.carrier) :
+    (adIsometry hG hw).symm = adIsometry hG (G.carrier.inv_mem hw) :=
+  rfl
+
+@[simp]
+theorem adIsometry_one : adIsometry hG G.carrier.one_mem = LinearIsometryEquiv.refl ℝ _ :=
+  LinearIsometryEquiv.ext fun X ↦ ext (by simp [Ad])
+
+theorem adIsometry_mul (hw : w ∈ G.carrier) (hw' : w' ∈ G.carrier) :
+    adIsometry hG (G.carrier.mul_mem hw hw') = (adIsometry hG hw').trans (adIsometry hG hw) :=
+  LinearIsometryEquiv.ext fun X ↦ ext (by simp [Ad_mul])
+
+variable (hG) in
+/-- **The adjoint representation of `G` on `𝔤`**, by linear isometries. -/
+def adHom : G.carrier →* (LieSpace hG ≃ₗᵢ[ℝ] LieSpace hG) where
+  toFun w := adIsometry hG w.2
+  map_one' := adIsometry_one
+  map_mul' w w' := adIsometry_mul w.2 w'.2
+
+@[simp]
+theorem adHom_apply (w : G.carrier) : adHom hG w = adIsometry hG w.2 :=
+  rfl
+
+end Ad
 
 end LieSpace
 

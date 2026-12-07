@@ -580,6 +580,48 @@ info: 'CoreLean.GaugeGroup.LieSpace.hasFDerivAt_proj_comp' depends on axioms: [p
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.LieSpace.hasFDerivAt_proj_comp
 
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adIsometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adIsometry
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.val_adIsometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.val_adIsometry
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adIsometry_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adIsometry_symm
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adIsometry_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adIsometry_one
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adIsometry_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adIsometry_mul
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adHom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adHom
+
+/--
+info: 'CoreLean.GaugeGroup.LieSpace.adHom_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.LieSpace.adHom_apply
+
 /-! ### `GaugeGroup.LieSubspace` -/
 
 /--

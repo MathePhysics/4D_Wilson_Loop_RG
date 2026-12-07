@@ -29,6 +29,8 @@ variational problem (`lem:problem-covariance`) are `Core/VariationalCovariance.l
   radius `r_G` has only for unitary matrices).
 * `CoreLean.Average.inBall_conj`, `CoreLean.Average.logU_conj`: the ball and the logarithm of the
   Core are invariant, respectively covariant, under the conjugation by a unitary matrix.
+* `CoreLean.AverageHolo.avgG_gauge_of_conj`: the average of a block is gauge covariant, for any
+  domain and logarithm which are invariant, respectively covariant, under the conjugations by `S`.
 * `CoreLean.Config.blockAverage_gauge`, `CoreLean.WilsonLoop.blockAverage_gauge`: the average is
   gauge covariant; at a bond `c` the first asks only `u(c₋) ∈ G`.
 * `CoreLean.WilsonLoop.averagePow_gauge`, `CoreLean.WilsonLoop.fieldAverage_gauge`,
@@ -121,6 +123,11 @@ theorem logU_conj (g W : GLN) : logU (g * W * g⁻¹) = Ad g (logU W) := by
   rw [Units.val_mul, Units.val_mul, ← LogM_conj]
   rfl
 
+/-- The ball `‖W - 1‖ ≤ r` is invariant under the conjugation by an element of a gauge group. -/
+theorem inBall_conj_of_mem {G : GaugeGroup N} {r : ℝ} (g : GLN) (hg : g ∈ G.carrier) (W : GLN) :
+    InBall r (g * W * g⁻¹) ↔ InBall r W :=
+  inBall_conj (G.unitary g hg) (G.unitary _ (G.carrier.inv_mem hg)) r W
+
 /-- **`lem:average`(iii) for the average of the Core**, with the logarithm on the ball of radius
 `r`, for a gauge transformation with values in a gauge group. -/
 theorem avg_inBall_covariant {G : GaugeGroup N} (r : ℝ) (g : ∀ x, P x → GLN) (h : ι → GLN)
@@ -128,9 +135,8 @@ theorem avg_inBall_covariant {G : GaugeGroup N} (r : ℝ) (g : ∀ x, P x → GL
     avg (InBall r) logU (fun x Γ ↦ um * g x Γ * (ux x)⁻¹) (fun x ↦ ux x * h x * (ux' x)⁻¹)
         (fun x Γ' ↦ up * g' x Γ' * (ux' x)⁻¹) (um * k * up⁻¹) =
       um * avg (InBall r) logU g h g' k * up⁻¹ :=
-  avg_covariant_of_conj (S := G.carrier)
-    (fun g hg W ↦ inBall_conj (G.unitary g hg) (G.unitary _ (G.carrier.inv_mem hg)) r W)
-    (fun g _ W _ ↦ logU_conj g W) g h g' k um up hum ux ux'
+  avg_covariant_of_conj (S := G.carrier) inBall_conj_of_mem (fun g _ W _ ↦ logU_conj g W)
+    g h g' k um up hum ux ux'
 
 end Average
 
@@ -184,6 +190,27 @@ theorem hol_lpathZ_gauge [NeZero (L * n)] (U : Config N (L * n)) (u : Site (L * 
 
 end Config
 
+/-- **`lem:average`(iii) for the average `avgG` of a block, for any domain and logarithm** which
+are invariant, respectively covariant, under the conjugations by a subgroup `S`: the average of a
+gauge transform at the bond from the centre `L y` of a block is `u(c₋) M(U)(c) u(c₊)⁻¹`.  Only the
+value `u(c₋)` needs to lie in `S` (`Average.avg_covariant_of_conj`). -/
+theorem AverageHolo.avgG_gauge_of_conj {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
+    (hN : ∀ g ∈ S, ∀ W, inN (g * W * g⁻¹) ↔ inN W)
+    (hlog : ∀ g ∈ S, ∀ W, inN W → log (g * W * g⁻¹) = Ad g (log W)) {n : ℕ} [NeZero n]
+    (L : ℕ) [NeZero (L * n)] (U : Config N (L * n)) (u : Site (L * n) → GLN) (μ : Fin 4)
+    (y : Site n) (hu : u (WilsonLoop.scaleSite L y) ∈ S) :
+    avgG inN log (U.gauge u) (WilsonLoop.scaleSite L y) μ (L / 2) L =
+      u (WilsonLoop.scaleSite L y) * avgG inN log U (WilsonLoop.scaleSite L y) μ (L / 2) L *
+        (u (WilsonLoop.scaleSite L (y + unit n μ)))⁻¹ := by
+  have e1 : ∀ x : Pts (L / 2), ofs (ofs (WilsonLoop.scaleSite L y) (offP (L / 2) x))
+      (Pi.single μ (L : ℤ)) =
+      ofs (ofs (WilsonLoop.scaleSite L y) (Pi.single μ (L : ℤ))) (offP (L / 2) x) := fun x ↦ by
+    rw [ofs_ofs, ofs_ofs, add_comm]
+  unfold avgG avgZ
+  simp only [hol_gauge_stair_offP, hol_gauge_segZ_natCast, e1]
+  rw [← ofs_scaleSite_single]
+  exact Average.avg_covariant_of_conj hN hlog _ _ _ _ _ _ hu _ _
+
 /-- **`lem:average`(iii)**: the average of a gauge transform is the gauge transform of the
 average, `M(U^u)(c) = u(c₋) M(U)(c) u(c₊)⁻¹`, the coarse sites being the centres `L y` of their
 blocks.  Only the value `u(c₋)` needs to lie in `G` (it conjugates the loops of `c`); the values
@@ -193,15 +220,9 @@ theorem Config.blockAverage_gauge {G : GaugeGroup N} {n : ℕ} [NeZero n] (r : �
     [NeZero (L * n)] (U : Config N (L * n)) (u : Site (L * n) → GLN) (μ : Fin 4) (y : Site n)
     (hu : u (WilsonLoop.scaleSite L y) ∈ G.carrier) :
     (U.gauge u).blockAverage r L μ y = u (WilsonLoop.scaleSite L y) * U.blockAverage r L μ y *
-      (u (WilsonLoop.scaleSite L (y + unit n μ)))⁻¹ := by
-  have e1 : ∀ x : Pts (L / 2), ofs (ofs (WilsonLoop.scaleSite L y) (offP (L / 2) x))
-      (Pi.single μ (L : ℤ)) =
-      ofs (ofs (WilsonLoop.scaleSite L y) (Pi.single μ (L : ℤ))) (offP (L / 2) x) := fun x ↦ by
-    rw [ofs_ofs, ofs_ofs, add_comm]
-  unfold Config.blockAverage avgG avgZ
-  simp only [hol_gauge_stair_offP, hol_gauge_segZ_natCast, e1]
-  rw [← ofs_scaleSite_single]
-  exact Average.avg_inBall_covariant r _ _ _ _ _ _ hu _ _
+      (u (WilsonLoop.scaleSite L (y + unit n μ)))⁻¹ :=
+  AverageHolo.avgG_gauge_of_conj (S := G.carrier) Average.inBall_conj_of_mem
+    (fun g _ W _ ↦ Average.logU_conj g W) L U u μ y hu
 
 /-- The loops of the average of a gauge transform lie in the ball if and only if those of the
 field do: `⋂_c 𝒪_c` is gauge invariant (`lem:average`(iii)). -/
@@ -212,7 +233,7 @@ theorem Config.avgLoopsIn_gauge {G : GaugeGroup N} {n : ℕ} (r : ℝ) (L : ℕ)
   refine forall_congr' fun μ ↦ forall_congr' fun y ↦ forall_congr' fun x ↦
     forall_congr' fun Γ ↦ forall_congr' fun Γ' ↦ ?_
   rw [hol_lpathZ_gauge]
-  exact Average.inBall_conj (G.unitary _ (hu _)) (G.unitary _ (G.carrier.inv_mem (hu _))) r _
+  exact Average.inBall_conj_of_mem _ (hu _) _
 
 /-- The loops of one bond of the average of a gauge transform lie in the ball if and only if those
 of the field do: `𝒪_c` is gauge invariant (`lem:average`(iii)). -/
@@ -222,7 +243,7 @@ theorem Config.avgLoopsAt_gauge {G : GaugeGroup N} {n : ℕ} (r : ℝ) (L : ℕ)
   unfold Config.AvgLoopsAt
   refine forall_congr' fun x ↦ forall_congr' fun Γ ↦ forall_congr' fun Γ' ↦ ?_
   rw [hol_lpathZ_gauge]
-  exact Average.inBall_conj (G.unitary _ (hu _)) (G.unitary _ (G.carrier.inv_mem (hu _))) r _
+  exact Average.inBall_conj_of_mem _ (hu _) _
 
 namespace WilsonLoop
 

@@ -17,6 +17,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   projected onto `𝔤`, a left inverse of `lieForm`.
 * `CoreLean.WilsonLoop.compressForms T T' A`: the real linear map of such functions defined by a
   real linear map `A` of forms.
+* `CoreLean.WilsonLoop.lieAd hG T hv`: the adjoint action `B̃ ↦ (Ad_{v(b_-)} B̃(b))_b` of a gauge
+  transformation `v` with values in `G`.
 
 ## Main statements
 
@@ -33,6 +35,8 @@ relates them to the forms of the lattice (`Form1`), on which the averages, `Q̃`
   and `B̃` is the restriction of `C B̃` to `𝖻'^*` (`def:unit-average`(iii)).
 * `CoreLean.WilsonLoop.val_compressForms_apply_of_mem`: where `A` preserves `𝔤`,
   `compressForms T T' A` is the restriction of `A`.
+* `CoreLean.WilsonLoop.lieForm_injective`, `lieForm_lieAd`: the extension by zero is injective,
+  and it carries `lieAd` to the gauge transformation `AdF1 v` of the forms.
 
 ## References
 
@@ -167,6 +171,11 @@ theorem lieRestrict_lieForm (T : Finset (Fin 4 × Site n)) (X : T → LieSpace h
   funext b
   rw [lieRestrict_apply, lieForm_apply_of_mem X b.2, LieSpace.proj_val]
 
+variable (hG) in
+/-- The extension by zero of the functions on `T` with values in `𝔤` is injective. -/
+theorem lieForm_injective (T : Finset (Fin 4 × Site n)) : Function.Injective (lieForm hG T) :=
+  Function.LeftInverse.injective (g := lieRestrict hG T) (lieRestrict_lieForm T)
+
 /-- **A form with values in `𝔤` on `T` which vanishes off `T` is the extension by zero of its
 restriction to `T`.** -/
 theorem lieForm_lieRestrict {T : Finset (Fin 4 × Site n)} {B : Form1 N n}
@@ -215,6 +224,42 @@ theorem val_compressForms_apply_of_mem {n' : ℕ} {T : Finset (Fin 4 × Site n)}
   rw [compressForms_apply, LieSpace.proj_eq_mk h, LieSpace.val_mk]
 
 end LieForm
+
+/-! ### The adjoint action on the functions with values in `𝔤` -/
+
+section LieAd
+
+variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (T : Finset (Fin 4 × Site n))
+
+/-- **The adjoint action of a gauge transformation with values in `G` on the functions on a set
+`T` of bonds with values in `𝔤`**: `(Ad_v B̃)(b) = Ad_{v(b_-)} B̃(b)`, by the isometries
+`LieSpace.adIsometry`; its extension by zero is the gauge transform of the extension of `B̃`
+(`lieForm_lieAd`). -/
+def lieAd {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hv : ∀ x, v x ∈ G.carrier) :
+    (T → LieSpace hG) ≃ₗ[ℝ] (T → LieSpace hG) :=
+  LinearEquiv.piCongrRight fun b ↦ (LieSpace.adIsometry hG (hv b.1.2)).toLinearEquiv
+
+variable {hG T} {v : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} {hv : ∀ x, v x ∈ G.carrier}
+
+@[simp]
+theorem lieAd_apply (B : T → LieSpace hG) (b : T) :
+    lieAd hG T hv B b = LieSpace.adIsometry hG (hv b.1.2) (B b) :=
+  rfl
+
+theorem val_lieAd_apply (B : T → LieSpace hG) (b : T) :
+    LieSpace.val (lieAd hG T hv B b) = Ad (v b.1.2) (LieSpace.val (B b)) :=
+  rfl
+
+/-- The extension by zero of `Ad_v B̃` is `Ad_v` of the extension of `B̃`. -/
+theorem lieForm_lieAd (B : T → LieSpace hG) :
+    lieForm hG T (lieAd hG T hv B) = AdF1 v (lieForm hG T B) := by
+  funext μ x
+  by_cases hb : (μ, x) ∈ T
+  · simp only [AdF1, lieForm_apply_of_mem _ hb, val_lieAd_apply]
+  · rw [lieForm_apply_of_notMem _ hb, AdF1, lieForm_apply_of_notMem _ hb]
+    simp [Ad]
+
+end LieAd
 
 end WilsonLoop
 

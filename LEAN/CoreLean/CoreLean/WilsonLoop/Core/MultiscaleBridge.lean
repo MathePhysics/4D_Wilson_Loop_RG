@@ -31,6 +31,9 @@ This file proves that they are the same map.
   `Mcfg` and `Mpow` are `avgM`, read on the lattice `L · nn (j + 1)` at `scaleSite L y`.
 * `CoreLean.MultiscaleAverages.Mcfg_inBall`: `Mcfg` with the domain and the logarithm of the
   Core is the block average, at every configuration.
+* `CoreLean.MultiscaleAverages.Mcfg_gauge_of_conj`, `Mcfg_inBall_gauge`: `Mcfg` is gauge
+  covariant, for a domain and a logarithm which are invariant, respectively covariant, under the
+  conjugations by the values of the gauge transformation (`lem:average`(iii)).
 * `CoreLean.MultiscaleAverages.Mcfg_LogM_of_avgLoopsAt`, `Mcfg_LogM_of_avgLoopsIn`: on `𝒪_c`
   the holomorphic `Mcfg` is the block average.
 * `CoreLean.MultiscaleAverages.Mpow_LogM_of_avgLoopsIn`: the same for `Mpow`, level by level.
@@ -531,5 +534,40 @@ theorem toConfig_blockAverage_cellNum (S : Scales) {j : ℕ} (hj : j < S.k)
     (Scales.cellNum_eq_nn hj) hj, GField.cast_cast]
 
 end WilsonLoop
+
+/-! ### The gauge covariance of `Mcfg` -/
+
+namespace MultiscaleAverages
+
+variable {h m k j : ℕ}
+
+/-- **`lem:average`(iii) for one step of upstream's averages, for any domain and logarithm**
+which are invariant, respectively covariant, under the conjugations by a subgroup `S`:
+`M(V^u) = M(V)^{u ∘ L}` on `T^{(j+1)}`, for a gauge transformation with values in `S`
+(`AverageHolo.avgG_gauge_of_conj`).  Upstream's `SFCov.Mcfg_gauge` is the case `S = ⊤`,
+`inN = True`, `log = LogM`. -/
+theorem Mcfg_gauge_of_conj {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
+    (hN : ∀ g ∈ S, ∀ W, inN (g * W * g⁻¹) ↔ inN W)
+    (hlog : ∀ g ∈ S, ∀ W, inN W → log (g * W * g⁻¹) = Ad g (log W)) (hj : j < k)
+    (V : Config N (nn h m k j)) {u : Site (nn h m k j) → GLN} (hu : ∀ x, u x ∈ S) :
+    Mcfg h m k inN log j (V.gauge u) = (Mcfg h m k inN log j V).gauge (u ∘ up h m k j) := by
+  funext κ y
+  have e := AverageHolo.avgG_gauge_of_conj hN hlog (2 * h + 1)
+    (V.cast (nn_succ h m k j hj)) (fun x ↦ u (x.cast (nn_succ h m k j hj).symm)) κ y (hu _)
+  rw [show (2 * h + 1) / 2 = h by omega] at e
+  rw [Mcfg_apply hj, Config.cast_gauge, e]
+  simp only [Config.gauge, Function.comp_apply, Mcfg_apply hj,
+    WilsonLoop.up_eq_cast_scaleSite rfl hj (nn_succ h m k j hj).symm]
+
+/-- **`lem:average`(iii) for one step of the averages of the Core** (the ball of radius `r`, the
+logarithm `logU`): `M(V^u) = M(V)^{u ∘ L}` on `T^{(j+1)}`, for a gauge transformation with values
+in `G`. -/
+theorem Mcfg_inBall_gauge {G : GaugeGroup N} {r : ℝ} (hj : j < k) (V : Config N (nn h m k j))
+    {u : Site (nn h m k j) → GLN} (hu : ∀ x, u x ∈ G.carrier) :
+    Mcfg h m k (Average.InBall r) Average.logU j (V.gauge u) =
+      (Mcfg h m k (Average.InBall r) Average.logU j V).gauge (u ∘ up h m k j) :=
+  Mcfg_gauge_of_conj Average.inBall_conj_of_mem (fun g _ W _ ↦ Average.logU_conj g W) hj V hu
+
+end MultiscaleAverages
 
 end CoreLean

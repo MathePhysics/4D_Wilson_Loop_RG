@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
@@ -247,6 +248,26 @@ info: 'AnalyticAt.fderiv_curry_right_curry_left' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms AnalyticAt.fderiv_curry_right_curry_left
+
+/-! ### `ForMathlib.Analysis.Calculus.FDeriv.Equiv` -/
+
+/--
+info: 'ContinuousLinearEquiv.fderiv_comp_comp_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.fderiv_comp_comp_symm
+
+/--
+info: 'ContinuousLinearEquiv.fderiv_fderiv_comp_comp_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.fderiv_fderiv_comp_comp_symm_apply
+
+/--
+info: 'ContinuousLinearEquiv.fderiv_comp_comp_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.fderiv_comp_comp_symm_apply
 
 /-! ### `ForMathlib.Analysis.Calculus.FDeriv.Prod` -/
 

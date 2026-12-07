@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.UnitAverageNearTrivial
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 
 /-!
 # Covariance and locality of the average on the unit lattice: `eq:unit-average-gauge`
@@ -23,6 +24,10 @@ of `B^1(c)`, `u(c_-) = 1`), these two facts move `F`, `Q̃` and `q_c` at `V` to 
   `unitC_congr_config`, `unitH_congr_config`, `unitProj_congr_config`: locality in the
   configuration.
 * `CoreLean.RelativeAverage.AdF_single`: `Ad_u δ_b Z = δ_b Ad_{u(b_-)} Z`.
+* `CoreLean.RelativeAverage.AdFCLE`: `Ad_u` on the `1`-forms as a continuous linear equivalence,
+  next to upstream's `CoreLean.AdCLE` (`Psi.lean`) on the matrices, with its `simp` lemmas
+  `CoreLean.AdCLE_apply`, `AdCLE_symm_apply`, `coe_AdCLE`.
+* `CoreLean.RelativeAverage.AdF_eq_AdF1`: upstream's two adjoint actions on the `1`-forms agree.
 * `CoreLean.WilsonLoop.unitAvgLog_gauge`, `unitQ_gauge`, `unitQc_gauge`: covariance.
 * `CoreLean.WilsonLoop.IsNearTrivialWith.unitAvgLog_apply_eq`,
   `IsNearTrivialWith.unitQ_apply_eq`, `IsNearTrivialWith.unitQc_apply_eq`: under the hypothesis
@@ -68,6 +73,45 @@ theorem RelativeAverage.AdF_single {n : ℕ} (u : Site n → GLN) (b : Fin 4 × 
   split_ifs with hb
   · rw [← hb]
   · simp [Ad]
+
+/-! ### `Ad` as continuous linear equivalences -/
+
+@[simp]
+theorem AdCLE_apply (w : GLN) (X : Mat) : AdCLE w X = Ad w X :=
+  rfl
+
+@[simp]
+theorem AdCLE_symm_apply (w : GLN) (X : Mat) : (AdCLE w).symm X = Ad w⁻¹ X :=
+  rfl
+
+@[simp]
+theorem coe_AdCLE (w : GLN) : (AdCLE w : Mat →L[ℂ] Mat) = RelativeAverage.AdL w :=
+  rfl
+
+/-- Upstream's two adjoint actions of a gauge transformation on the `1`-forms agree. -/
+@[simp]
+theorem RelativeAverage.AdF_eq_AdF1 {n : ℕ} (u : Site n → GLN) (B : Form1 N n) :
+    RelativeAverage.AdF u B = AdF1 u B :=
+  rfl
+
+namespace RelativeAverage
+
+/-- **`B ↦ Ad_u B` as a continuous linear equivalence** of the `1`-forms, with the inverse
+`Ad_{u⁻¹}`. -/
+def AdFCLE {n : ℕ} [NeZero n] (u : Site n → GLN) : Form1 N n ≃L[ℂ] Form1 N n :=
+  ContinuousLinearEquiv.equivOfInverse (AdFL u) (AdFL fun z ↦ (u z)⁻¹) (AdF_inv' u) (AdF_inv u)
+
+@[simp]
+theorem AdFCLE_apply {n : ℕ} [NeZero n] (u : Site n → GLN) (B : Form1 N n) :
+    AdFCLE u B = AdF u B :=
+  rfl
+
+@[simp]
+theorem AdFCLE_symm_apply {n : ℕ} [NeZero n] (u : Site n → GLN) (B : Form1 N n) :
+    (AdFCLE u).symm B = AdF (fun z ↦ (u z)⁻¹) B :=
+  rfl
+
+end RelativeAverage
 
 namespace WilsonLoop
 
@@ -173,21 +217,15 @@ theorem unitAvgLog_gauge {G : GaugeGroup N} (V : Config N (L * m)) (u : Site (L 
 theorem unitQ_gauge {G : GaugeGroup N} (V : Config N (L * m)) (u : Site (L * m) → GLN)
     (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) (hu : u (scaleSite L y) ∈ G.carrier) :
     unitQ r L (V.gauge u) (AdF u B) μ y = Ad (u (scaleSite L y)) (unitQ r L V B μ y) := by
-  set w := u (scaleSite L y)
-  let eF : Form1 N (L * m) ≃L[ℂ] Form1 N (L * m) :=
-    ContinuousLinearEquiv.equivOfInverse (AdFL u) (AdFL fun z ↦ (u z)⁻¹) (AdF_inv' u) (AdF_inv u)
-  let eA : Mat ≃L[ℂ] Mat := ContinuousLinearEquiv.equivOfInverse (AdL w) (AdL w⁻¹)
-    (fun X ↦ by simp [← Ad_mul]) (fun X ↦ by simp [← Ad_mul])
   have hf : (fun B' ↦ unitAvgLog r L (V.gauge u) B' μ y) =
-      eA ∘ (fun B' ↦ unitAvgLog r L V B' μ y) ∘ eF.symm := by
+      AdCLE (u (scaleSite L y)) ∘ (fun B' ↦ unitAvgLog r L V B' μ y) ∘ (AdFCLE u).symm := by
     funext B'
-    have e := unitAvgLog_gauge (r := r) V u ((AdFL fun z ↦ (u z)⁻¹) B') μ y hu
-    rw [AdFL_apply, AdF_inv] at e
+    have e := unitAvgLog_gauge (r := r) V u (AdF (fun z ↦ (u z)⁻¹) B') μ y hu
+    rw [AdF_inv] at e
     exact e
-  rw [unitQ_apply, unitQ_apply, hf, eA.comp_fderiv, eF.symm.comp_right_fderiv, map_zero]
-  change (L : ℂ)⁻¹ • AdL w (fderiv ℂ (fun B' ↦ unitAvgLog r L V B' μ y) 0
-    ((AdFL fun z ↦ (u z)⁻¹) (AdFL u B))) = _
-  rw [AdFL_apply, AdFL_apply, AdF_inv', AdL_apply, Ad_smul]
+  rw [unitQ_apply, unitQ_apply, hf, ContinuousLinearEquiv.fderiv_comp_comp_symm_apply, map_zero]
+  simp only [AdFCLE_symm_apply, AdF_inv', Ad_smul]
+  rfl
 
 /-- **Covariance of `q_c`**: for a gauge transformation `u` whose value at `c_-` lies in `G`,
 `q_c(V^u) Ad_{u(z_c)} = Ad_{u(c_-)} q_c(V)`, with the first end `z_c` of the central bond. -/

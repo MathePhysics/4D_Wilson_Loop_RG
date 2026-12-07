@@ -568,6 +568,18 @@ info: 'CoreLean.WilsonLoop.up_eq_cast_scaleSite' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.up_eq_cast_scaleSite
 
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_gauge_of_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_gauge_of_conj
+
+/--
+info: 'CoreLean.MultiscaleAverages.Mcfg_inBall_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.MultiscaleAverages.Mcfg_inBall_gauge
+
 /-! ### `Core.SeqDomBridge` -/
 
 /--

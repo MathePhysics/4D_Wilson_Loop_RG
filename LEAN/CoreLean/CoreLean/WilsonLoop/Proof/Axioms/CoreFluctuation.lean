@@ -725,6 +725,36 @@ info: 'CoreLean.WilsonLoop.lieForm_single' depends on axioms: [propext, Classica
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.lieForm_single
 
+/--
+info: 'CoreLean.WilsonLoop.lieForm_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_injective
+
+/--
+info: 'CoreLean.WilsonLoop.lieAd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieAd
+
+/--
+info: 'CoreLean.WilsonLoop.lieAd_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieAd_apply
+
+/--
+info: 'CoreLean.WilsonLoop.val_lieAd_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.val_lieAd_apply
+
+/--
+info: 'CoreLean.WilsonLoop.lieForm_lieAd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.lieForm_lieAd
+
 /-! ### `Core.StepWeights` -/
 
 /--

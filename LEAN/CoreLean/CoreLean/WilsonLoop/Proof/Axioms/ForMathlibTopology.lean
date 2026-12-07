@@ -130,6 +130,18 @@ info: 'IsUnit.isInvertible' depends on axioms: [propext, Classical.choice, Quot.
 #guard_msgs in
 #print axioms IsUnit.isInvertible
 
+/--
+info: 'ContinuousLinearEquiv.val_toUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.val_toUnit
+
+/--
+info: 'ContinuousLinearEquiv.val_inv_toUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms ContinuousLinearEquiv.val_inv_toUnit
+
 /-! ### `ForMathlib.Topology.Algebra.Module.Determinant` -/
 
 /--

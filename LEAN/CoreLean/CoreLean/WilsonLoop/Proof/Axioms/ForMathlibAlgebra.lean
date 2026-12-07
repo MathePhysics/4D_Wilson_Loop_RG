@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
+import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
@@ -92,6 +93,26 @@ info: 'Finset.powersetWeight_le_one' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #print axioms Finset.powersetWeight_le_one
+
+/-! ### `ForMathlib.Algebra.GroupWithZero.Units.Basic` -/
+
+/--
+info: 'Ring.inverse_units_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ring.inverse_units_mul
+
+/--
+info: 'Ring.inverse_mul_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ring.inverse_mul_units
+
+/--
+info: 'Ring.inverse_units_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ring.inverse_units_conj
 
 /-! ### `ForMathlib.Algebra.Lie.Classical` -/
 
@@ -484,6 +505,12 @@ info: 'LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate' depends on axiom
 -/
 #guard_msgs in
 #print axioms LinearMap.BilinForm.ringInverse_symmCompOfNondegenerate
+
+/--
+info: 'LinearMap.BilinForm.symmCompOfNondegenerate_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms LinearMap.BilinForm.symmCompOfNondegenerate_map
 
 /-! ### `ForMathlib.LinearAlgebra.Complex.Module` -/
 

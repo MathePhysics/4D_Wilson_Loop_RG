@@ -490,6 +490,12 @@ info: 'CoreLean.WilsonLoop.fluctPairing_self_eq_sum_hs2_lieForm' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.fluctPairing_self_eq_sum_hs2_lieForm
 
+/--
+info: 'CoreLean.WilsonLoop.fluctPairing_lieAd' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.fluctPairing_lieAd
+
 /-! ### `Core.UnitForm` -/
 
 /--

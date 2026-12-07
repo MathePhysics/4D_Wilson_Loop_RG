@@ -321,6 +321,48 @@ info: 'CoreLean.WilsonLoop.unitProj_congr_config' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.unitProj_congr_config
 
+/--
+info: 'CoreLean.RelativeAverage.AdFCLE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdFCLE
+
+/--
+info: 'CoreLean.RelativeAverage.AdFCLE_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdFCLE_apply
+
+/--
+info: 'CoreLean.RelativeAverage.AdFCLE_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdFCLE_symm_apply
+
+/--
+info: 'CoreLean.AdCLE_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AdCLE_apply
+
+/--
+info: 'CoreLean.AdCLE_symm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AdCLE_symm_apply
+
+/--
+info: 'CoreLean.coe_AdCLE' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.coe_AdCLE
+
+/--
+info: 'CoreLean.RelativeAverage.AdF_eq_AdF1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.AdF_eq_AdF1
+
 /-! ### `Core.UnitAverageLinearPart` -/
 
 /--

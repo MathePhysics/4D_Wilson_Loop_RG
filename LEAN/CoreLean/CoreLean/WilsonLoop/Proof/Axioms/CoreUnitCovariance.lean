@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitFormBridge
+import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 
 /-!
 # Axiom guards: our covariance of the unit lattice and upstream's matrices
@@ -229,3 +230,47 @@ info: 'CoreLean.RelativeAverage.Qpl_cast' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.Qpl_cast
+
+/-! ### `Core.UnitMapsCovariance` -/
+
+/--
+info: 'CoreLean.WilsonLoop.unitC_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitC2Bilin_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitC2Bilin_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.ringInverse_unitQc_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.ringInverse_unitQc_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitH_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitH_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitProj_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitProj_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitTransportLin_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitTransportLin_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.unitGaugeForm_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.unitGaugeForm_gauge

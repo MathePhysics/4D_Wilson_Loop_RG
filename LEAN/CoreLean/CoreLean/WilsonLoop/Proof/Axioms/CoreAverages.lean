@@ -48,6 +48,18 @@ info: 'CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.gauge_mem_layerAvgDomain_iff
 
+/--
+info: 'CoreLean.AverageHolo.avgG_gauge_of_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.AverageHolo.avgG_gauge_of_conj
+
+/--
+info: 'CoreLean.Average.inBall_conj_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Average.inBall_conj_of_mem
+
 /-! ### `Core.AverageDomain` -/
 
 /--

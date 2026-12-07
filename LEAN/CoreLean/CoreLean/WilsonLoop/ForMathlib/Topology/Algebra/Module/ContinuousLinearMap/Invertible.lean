@@ -13,7 +13,23 @@ complete normed ring (`Units.oneSub`, the series of Neumann).
 
 * `ContinuousLinearMap.isInvertible_iff_isUnit`, with `ContinuousLinearMap.IsInvertible.isUnit` and
   `IsUnit.isInvertible`.
+* `ContinuousLinearEquiv.val_toUnit`, `ContinuousLinearEquiv.val_inv_toUnit`: the unit
+  `ContinuousLinearEquiv.toUnit e` and its inverse are `e` and `e.symm`.
 -/
+
+namespace ContinuousLinearEquiv
+
+variable {R M : Type*} [Semiring R] [TopologicalSpace M] [AddCommMonoid M] [Module R M]
+
+@[simp]
+theorem val_toUnit (e : M ≃L[R] M) : (e.toUnit : M →L[R] M) = e :=
+  rfl
+
+@[simp]
+theorem val_inv_toUnit (e : M ≃L[R] M) : (↑e.toUnit⁻¹ : M →L[R] M) = e.symm :=
+  rfl
+
+end ContinuousLinearEquiv
 
 namespace ContinuousLinearMap
 
@@ -24,7 +40,7 @@ continuous linear endomorphisms. -/
 theorem isInvertible_iff_isUnit {f : M →L[R] M} : f.IsInvertible ↔ IsUnit f := by
   constructor
   · rintro ⟨A, rfl⟩
-    exact ⟨⟨A, A.symm, A.coe_comp_coe_symm, A.coe_symm_comp_coe⟩, rfl⟩
+    exact ⟨A.toUnit, rfl⟩
   · rintro ⟨u, rfl⟩
     exact .of_inverse u.mul_inv u.inv_mul
 

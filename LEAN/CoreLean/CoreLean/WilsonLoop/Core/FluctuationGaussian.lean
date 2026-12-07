@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
+import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 
 /-!
@@ -36,6 +37,8 @@ finite-dimensional real inner product space `F` (the Core's case is `F = 𝔤`,
 * `CoreLean.WilsonLoop.isUnit_formOperator`: the operator of a positive definite form is
   invertible; `formCovariance_eq_symmCompOfNondegenerate`: `C` is the operator of the pairing
   relative to the polar form; `polar_formCovariance`: `Q(C B, B') = ⟨B, B'⟩`.
+* `CoreLean.WilsonLoop.formOperator_map`, `formCovariance_map`: the operator and the covariance
+  are equivariant under the isometries of the pairing which carry one form to the other.
 * `CoreLean.WilsonLoop.IsOrthonormalCoords.toMatrix'_comp_symm`,
   `IsOrthonormalCoords.toMatrix'_formCovariance`: in orthonormal coordinates the matrix of `Q` is
   that of its operator, and the matrix of `C` its inverse; `isOrthonormalCoords_repr`: the
@@ -173,6 +176,37 @@ theorem polar_formCovariance {Q : QuadraticForm ℝ (T → F)} (hQ : Q.PosDef) (
     QuadraticMap.associated Q (formCovariance Q B) B' = fluctPairing T F B B' := by
   rw [formCovariance_eq_symmCompOfNondegenerate hQ,
     LinearMap.BilinForm.symmCompOfNondegenerate_left_apply]
+
+/-! ### Equivariance of the operator and of the covariance -/
+
+section Map
+
+variable {Q Q' : QuadraticForm ℝ (T → F)} (e : (T → F) ≃ₗ[ℝ] (T → F))
+
+/-- **The operator of a form is equivariant under the isometries of the pairing**: if a linear
+equivalence `e` of the functions `T → F` preserves `fluctPairing` and carries `Q` to `Q'`
+(`Q' (e B) = Q B`), then the operators intertwine, `A_{Q'} (e B) = e (A_Q B)`. -/
+theorem formOperator_map (he : ∀ B B', fluctPairing T F (e B) (e B') = fluctPairing T F B B')
+    (hQ : ∀ B, Q' (e B) = Q B) (B : T → F) : formOperator Q' (e B) = e (formOperator Q B) :=
+  LinearMap.BilinForm.symmCompOfNondegenerate_map _ e he (fun B B' ↦ by
+    rw [QuadraticMap.associated_apply, QuadraticMap.associated_apply, ← map_add, hQ, hQ, hQ]) B
+
+/-- **The covariance of a form is equivariant under the isometries of the pairing**: under the
+hypotheses of `formOperator_map`, `C_{Q'} (e B) = e (C_Q B)`; no positivity is needed (the junk
+values `0` correspond). -/
+theorem formCovariance_map (he : ∀ B B', fluctPairing T F (e B) (e B') = fluctPairing T F B B')
+    (hQ : ∀ B, Q' (e B) = Q B) (B : T → F) : formCovariance Q' (e B) = e (formCovariance Q B) := by
+  set u := LinearMap.GeneralLinearGroup.ofLinearEquiv e
+  have hA : formOperator Q' = ↑u * formOperator Q * ↑u⁻¹ := by
+    ext B
+    rw [← LinearMap.GeneralLinearGroup.ofLinearEquiv_inv]
+    simp only [mul_apply_eq_comp, u, LinearMap.GeneralLinearGroup.coe_ofLinearEquiv]
+    rw [← formOperator_map e he hQ]
+    exact congrFun (congrArg _ (e.apply_symm_apply B).symm) _
+  rw [formCovariance, hA, Ring.inverse_units_conj]
+  simp [u, formCovariance, ← LinearMap.GeneralLinearGroup.ofLinearEquiv_inv]
+
+end Map
 
 /-! ### Kernels -/
 
