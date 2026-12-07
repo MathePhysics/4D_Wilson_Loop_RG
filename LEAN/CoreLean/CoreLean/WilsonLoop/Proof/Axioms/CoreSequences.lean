@@ -388,6 +388,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff' depends on axioms: [p
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.cubeOf_mem_layer_iff
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.lt_k_of_lt_sc' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.lt_k_of_lt_sc
+
 /-! ### `Core.SequenceNorms` -/
 
 /--

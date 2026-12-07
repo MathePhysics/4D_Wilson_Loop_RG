@@ -233,6 +233,12 @@ info: 'CoreLean.WilsonLoop.CubeGrid.dinf_centre_add_unit_le' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.dinf_centre_add_unit_le
 
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.cubeOf_centre_eq_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.cubeOf_centre_eq_parent
+
 /-! ### `Core.Label` -/
 
 /--
@@ -644,6 +650,12 @@ info: 'CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites' depends o
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeGrid.dinf_le_side_sub_one_of_mem_sites
+
+/--
+info: 'CoreLean.WilsonLoop.CubeGrid.isUnion_sites' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.CubeGrid.isUnion_sites
 
 /-! ### `Core.StepRegions` -/
 

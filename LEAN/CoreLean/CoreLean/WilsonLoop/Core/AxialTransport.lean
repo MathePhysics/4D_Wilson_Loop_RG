@@ -21,6 +21,8 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Scales.blockCentre_eq_cast_scaleSite`: the centre of the block of order one
+  of a point is the parent scaled by `L`.
 * `CoreLean.WilsonLoop.Scales.cd_sub_blockCentre_le`: a point of `T^{(n)}` is within `(L - 1) / 2`
   of the centre of its block of order one in every coordinate;
   `CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le`: conversely, a point within
@@ -97,6 +99,20 @@ theorem blockCentre_apply (z : Site (S.cellNum n)) (μ : Fin 4) :
   have h'' : S.L * (S.cells (n + 1) hn).num = S.cellNum n := h'
   rw [pow_succ, ← blockCtr_blockCtr h'']
   exact blockIdx_blockCtr h S.odd_L.pow _
+
+/-- **The centre of a block of order one is the image of its parent**: the centre of the block
+of order one of a point of `T^{(n)}` is the point `L y`, `y ∈ T^{(n+1)}` the parent, read in
+`T^{(n)}` through `scaleSite L` and `L · cellNum (n + 1) = cellNum n`. -/
+theorem blockCentre_eq_cast_scaleSite (z : Site (S.cellNum n)) :
+    S.blockCentre n hn z = (scaleSite S.L (n := S.cellNum (n + 1))
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z)).cast
+        (S.L_mul_cellNum_succ (by omega)) := by
+  rw [show scaleSite S.L (n := S.cellNum (n + 1))
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) = fun μ ↦
+        ((S.L * (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ).val : ℕ) :
+          ZMod (S.L * S.cellNum (n + 1))) from rfl, Site.cast_natCast]
+  funext μ
+  exact S.blockCentre_apply hn z μ
 
 /-- A point of `T^{(n)}` is within `(L - 1) / 2` of the centre of its block of order one in every
 coordinate. -/
@@ -265,7 +281,8 @@ theorem hol_stair_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
     {l : List (Fin 4)} (hl : l.Nodup) :
     U.hol (stair (S.blockCentre n hn z) m l 0) = U'.hol (stair (S.blockCentre n hn z) m l 0) :=
   congrArg List.prod (List.map_congr_left fun _ hb ↦ Config.val_eq_of_forall_pos
-    (S.parent_site_of_mem_stair hn hm hl hb) (S.parent_plus_of_mem_stair hn hm hl hb) h)
+    (S.parent_site_of_mem_stair hn hm hl hb) (S.parent_plus_of_mem_stair hn hm hl hb)
+    ((S.eqOnBlock_iff hn).1 h))
 
 end Scales
 

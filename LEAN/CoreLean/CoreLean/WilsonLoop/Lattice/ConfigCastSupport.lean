@@ -23,6 +23,8 @@ folder but that file, so that they can be offered upstream as they are.
 * `CoreLean.BlockHolonomies.plaqBoundHS_cast_iff`: the plaquette bounds `PlaqBoundHS` are
   transported with the configuration and the set.
 * `CoreLean.current_cast`: the current of a transported configuration at a transported bond.
+* `CoreLean.Site.cast_ofs`, `CoreLean.RelativeAverage.trans_cast`: the shift by offsets and the
+  mean transports commute with the transport.
 -/
 
 open Set
@@ -77,6 +79,22 @@ configuration at the bond. -/
 theorem current_cast [NeZero n] [NeZero n'] {G : GaugeGroup N} (a : ℂ) (hG : G.LieInput)
     (U : Config N n) (μ : Fin 4) (x : Site n) :
     current a hG (U.cast h) μ (x.cast h) = current a hG U μ x := by
+  subst h
+  rfl
+
+/-- The transport of sites commutes with the shift by integer offsets
+(`CoreLean.LatticePaths.ofs`). -/
+theorem Site.cast_ofs [NeZero n] [NeZero n'] (y : Site n) (m : Fin 4 → ℤ) :
+    (LatticePaths.ofs y m).cast h = LatticePaths.ofs (y.cast h) m := by
+  subst h
+  rfl
+
+/-- **The mean transports do not see the transport of the lattice**: upstream's
+`CoreLean.RelativeAverage.trans` of a configuration and a centre transported along an equality of
+sizes is that of the configuration and the centre. -/
+theorem RelativeAverage.trans_cast [NeZero n] [NeZero n'] (V : Config N n) (y : Site n) (r : ℕ)
+    (x : BlockPaths.Pts r) : RelativeAverage.trans (V.cast h) (y.cast h) r x =
+      RelativeAverage.trans V y r x := by
   subst h
   rfl
 

@@ -167,6 +167,10 @@ theorem mem_sdiff_sc (x : Site S.size) :
     x ∈ D.Ω (D.toDomSeq.sc x) \ D.Ω (D.toDomSeq.sc x + 1) :=
   D.mem_sdiff_iff_eq_sc.2 rfl
 
+/-- A scale below the scale `j(x)` of a site is below `k`. -/
+theorem lt_k_of_lt_sc {x : Site S.size} {n : ℕ} (hn : n < D.toDomSeq.sc x) : n < S.k :=
+  hn.trans_le (D.toDomSeq.sc_le x)
+
 /-- The sets `Ω_j \ Ω_{j+1}`, `j ≤ k`, are pairwise disjoint and cover the torus (Core, the
 remark after `def:sequence`). -/
 theorem existsUnique_mem_sdiff (x : Site S.size) :
@@ -213,7 +217,7 @@ theorem existsUnique_layer (x : Site S.size) :
     ∃! j, ∃ hj : j ≤ S.k, (S.cells j hj).cubeOf x ∈ D.layer j hj := by
   obtain ⟨j, ⟨hjk, hx⟩, hu⟩ := D.existsUnique_mem_sdiff x
   exact ⟨j, ⟨hjk, D.cubeOf_mem_layer_iff_mem_sdiff.2 hx⟩,
-    fun j' ⟨_, h'⟩ => hu j' ⟨‹_›, D.cubeOf_mem_layer_iff_mem_sdiff.1 h'⟩⟩
+    fun j' ⟨hj', h'⟩ => hu j' ⟨hj', D.cubeOf_mem_layer_iff_mem_sdiff.1 h'⟩⟩
 
 /-- A cube of the grid of the cells of scale `j` is in the layer `Γ_j` if and only if its centre
 is a point of the determining set `𝐁` of upstream (`CoreLean.Blocks.DomSeq.B`) of scale `j`. -/

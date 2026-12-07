@@ -732,30 +732,6 @@ info: 'CoreLean.WilsonLoop.innerBondsIn_mono' depends on axioms: [propext, Class
 #print axioms CoreLean.WilsonLoop.innerBondsIn_mono
 
 /--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.refl
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.symm
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.trans
-
-/--
-info: 'CoreLean.WilsonLoop.EqOnBondsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.EqOnBondsIn.mono
-
-/--
 info: 'CoreLean.WilsonLoop.plaq_congr_of_bondsIn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -798,6 +774,42 @@ info: 'CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.bondsWithin_eq_bondsIn
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.refl
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.symm
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.trans
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.mono
+
+/--
+info: 'CoreLean.WilsonLoop.EqOnBondsIn.comp_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.EqOnBondsIn.comp_left
+
+/--
+info: 'CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.eqOnBondsIn_toConfig_iff
 
 /-! ### `Core.Scales` -/
 

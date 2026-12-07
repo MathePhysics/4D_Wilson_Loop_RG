@@ -53,7 +53,8 @@ transformations.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.bondsIn`, `CoreLean.WilsonLoop.innerBondsIn`;
-  `CoreLean.WilsonLoop.EqOnBondsIn X U U'`: the configurations agree on the bonds of `X`.
+  `CoreLean.WilsonLoop.EqOnBondsIn X U U'`: two configurations (or gauge fields, or any functions
+  on the bonds) agree on the bonds of `X`.
 * `CoreLean.WilsonLoop.SupportField`, `.extend`, `.restrict`, `.gauge` (the gauge transformation
   of a gauge field on the whole lattice is `CoreLean.WilsonLoop.GField.gauge` of
   `CoreLean.WilsonLoop.Sanity.Gauge`).
@@ -147,17 +148,19 @@ theorem innerBondsIn_mono {D D' : Finset (Site n)} (h : D ⊆ D') :
   fun _ hb ↦ mem_innerBondsIn.2 fun ν hν ↦
     ⟨((mem_innerBondsIn.1 hb) ν hν).1.trans h, ((mem_innerBondsIn.1 hb) ν hν).2.trans h⟩
 
-/-- **Two configurations agree on the bonds of `X`**: on the positive bonds with both ends in
-`X`. -/
-def EqOnBondsIn (X : Finset (Site n)) (U U' : Config N n) : Prop :=
+/-- **Two fields agree on the bonds of `X`**: on the positive bonds with both ends in
+`X`.  Stated for functions `Fin 4 → Site n → α`, so for configurations and for gauge fields
+alike. -/
+def EqOnBondsIn {α : Type*} (X : Finset (Site n)) (U U' : Fin 4 → Site n → α) : Prop :=
   ∀ b ∈ bondsIn X, U b.1 b.2 = U' b.1 b.2
 
 namespace EqOnBondsIn
 
-variable {X Y : Finset (Site n)} {U U' U'' : Config N n}
+variable {α β : Type*} {X Y : Finset (Site n)} {U U' U'' : Fin 4 → Site n → α}
 
 @[refl]
-theorem refl (X : Finset (Site n)) (U : Config N n) : EqOnBondsIn X U U := fun _ _ ↦ rfl
+theorem refl (X : Finset (Site n)) (U : Fin 4 → Site n → α) : EqOnBondsIn X U U :=
+  fun _ _ ↦ rfl
 
 @[symm]
 theorem symm (h : EqOnBondsIn X U U') : EqOnBondsIn X U' U := fun b hb ↦ (h b hb).symm
@@ -169,7 +172,17 @@ theorem trans (h : EqOnBondsIn X U U') (h' : EqOnBondsIn X U' U'') : EqOnBondsIn
 theorem mono (h : EqOnBondsIn X U U') (hY : Y ⊆ X) : EqOnBondsIn Y U U' :=
   fun b hb ↦ h b (bondsIn_mono hY hb)
 
+/-- Agreement on the bonds of `X` is preserved by applying a function to the values. -/
+theorem comp_left (h : EqOnBondsIn X U U') (f : α → β) :
+    EqOnBondsIn X (fun μ x ↦ f (U μ x)) (fun μ x ↦ f (U' μ x)) :=
+  fun b hb ↦ congrArg f (h b hb)
+
 end EqOnBondsIn
+
+/-- Two gauge fields agree on the bonds of `X` if and only if their configurations do. -/
+theorem eqOnBondsIn_toConfig_iff {G : GaugeGroup N} {X : Finset (Site n)} {V V' : GField G n} :
+    EqOnBondsIn X V.toConfig V'.toConfig ↔ EqOnBondsIn X V V' :=
+  ⟨fun h b hb ↦ Subtype.ext (h b hb), fun h ↦ h.comp_left Subtype.val⟩
 
 /-- The holonomy of a plaquette of `X` reads the configuration on the bonds of `X` only. -/
 theorem plaq_congr_of_bondsIn {U U' : Config N n} {X : Finset (Site n)} (h : EqOnBondsIn X U U')

@@ -227,6 +227,10 @@ theorem IsUnion.centre_mem_iff (h : g.IsUnion X) (c : g.Idx) : g.centre c ∈ X 
   refine ⟨fun hc => ?_, fun hc => hc (centre_mem_sites c)⟩
   simpa [cubeOf_centre] using h _ hc
 
+/-- A cube is a union of cubes of its grid. -/
+theorem isUnion_sites (c : g.Idx) : g.IsUnion (g.sites c) := fun _ hx => by
+  rw [mem_sites.1 hx]
+
 theorem isUnion_univ : g.IsUnion univ := fun _ _ _ _ => mem_univ _
 
 theorem isUnion_empty : g.IsUnion ∅ := fun _ hx => absurd hx (notMem_empty _)

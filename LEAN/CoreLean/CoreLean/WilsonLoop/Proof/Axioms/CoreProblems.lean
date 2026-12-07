@@ -135,6 +135,22 @@ info: 'CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData_of_le_avgDomai
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.isRegularData_iff_supportedRegularData_of_le_avgDomainConst
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.centre_mem_sites_of_levelPoint_mem_Δy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.centre_mem_sites_of_levelPoint_mem_Δy
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.sc_centre_of_levelPoint_mem_Δy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.sc_centre_of_levelPoint_mem_Δy
+
 /-! ### `Core.RetainedSupportUniv` -/
 
 /--

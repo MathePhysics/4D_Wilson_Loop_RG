@@ -29,7 +29,9 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
 * `CoreLean.WilsonLoop.Scales.meanTrans`: the mean transport `𝐔(y, x)` of a configuration,
   upstream's `CoreLean.RelativeAverage.trans` at the centre `y` of the block of order one of `x`.
 * `CoreLean.WilsonLoop.Scales.MeanDomain`: the domain of the mean, the configurations whose
-  quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` lie within `ρ` of `1`.
+  quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` lie within `ρ` of `1`;
+  `CoreLean.WilsonLoop.Scales.MeanDomainOnBlock`: the domain of the mean at every point of a block
+  of order one.
 * `CoreLean.WilsonLoop.TransportRule.meanOfRadius`: the mean transport rule on the domain of a
   radius `ρ`, extended off it by the axial rule; `CoreLean.WilsonLoop.TransportRule.mean`: the
   rule of the radius `meanRadius G` of a compact group.
@@ -39,15 +41,18 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
 * `CoreLean.RelativeAverage.trans_gauge_of_norm_quotG_sub_one_le`: the covariance
   `m({u 𝐖_i v}) = u m({𝐖_i}) v` of the transports for `u` unitary at the centre
   (`lem:group-mean`); `CoreLean.RelativeAverage.continuousOn_trans`: the transports are continuous
-  on the domain of the mean.
+  on the domain of the mean;
+  `CoreLean.RelativeAverage.meanTransportChartAt_of_norm_quotG_sub_one_le`: quotients within
+  `2^{-10}` of `1` give upstream's `CoreLean.RelativeAverage.MeanTransportChartAt`.
 * `CoreLean.WilsonLoop.Scales.meanDomain_gauge_iff`: the domain is gauge invariant;
   `CoreLean.WilsonLoop.Scales.isClosed_setOf_meanDomain`: it is closed;
   `CoreLean.WilsonLoop.Scales.meanDomain_congr`: it reads the field on the block only;
   `CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS`: small plaquettes on the block give it.
 * `CoreLean.WilsonLoop.Scales.norm_expsG_le_of_meanDomain`: on the domain of radius `ρ` the
-  relative exponents are at most `2ρ`; `CoreLean.WilsonLoop.Scales.goodAt_of_meanDomain`,
-  `CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomain`: the domain of the mean on a
-  whole block gives upstream's `CoreLean.RelativeAverage.GoodAt` (radius `ρ < 2^{-11}`) and
+  relative exponents are at most `2ρ`; `CoreLean.WilsonLoop.Scales.goodAt_of_meanDomainOnBlock`,
+  `CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomainOnBlock`: the domain of the mean
+  on a whole block (`CoreLean.WilsonLoop.Scales.MeanDomainOnBlock`) gives upstream's
+  `CoreLean.RelativeAverage.GoodAt` (radius `ρ < 2^{-11}`) and
   `CoreLean.RelativeAverage.MeanTransportChartAt` (radius `ρ ≤ 2^{-10}`).
 * `CoreLean.WilsonLoop.Scales.meanTrans_eq_blockTransport`: the mean transport is upstream's
   `CoreLean.RetainedGauge.blockTransport .mean`.
@@ -190,6 +195,17 @@ theorem trans_gauge_of_norm_quotG_sub_one_le {V : Config N m} {u : Site m → GL
     trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹ :=
   RetainedChainTransport.blockTransport_unitary_covariant .mean V u y h x hu fun _ i ↦
     (norm_expsG_apply_le ((hq i).trans (by norm_num))).trans (by linarith [hq i])
+
+/-- **Quotients near `1` give upstream's chart of the mean transports**
+(`CoreLean.RelativeAverage.MeanTransportChartAt`, on which upstream proves the covariance
+`CoreLean.RelativeAverage.trans_gauge_on_chart`): if the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths
+of `𝐆(y, x)` lie within `ρ ≤ 2^{-10}` of `1` for every point `x` of the block, they lie in the
+domain of the logarithm and the relative exponents have norms at most `2^{-9}`. -/
+theorem meanTransportChartAt_of_norm_quotG_sub_one_le {V : Config N m} {y : Site m} {h : ℕ}
+    {ρ : ℝ} (hρ : ρ ≤ 1 / 1024) (hq : ∀ x i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ) :
+    MeanTransportChartAt V y h := fun x i ↦
+  ⟨(hq x i).trans_lt (by linarith), (norm_expsG_apply_le ((hq x i).trans (by linarith))).trans
+    (by linarith [hq x i])⟩
 
 /-- The quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` are continuous in the configuration. -/
 theorem continuous_quotG (y : Site m) (h : ℕ) (x : Pts h) (i : Fin (nG h x)) :
@@ -374,13 +390,17 @@ theorem norm_expsG_le_of_meanDomain {ρ : ℝ} {U : Config N (S.cellNum n)} {z :
     ‖expsG U (S.blockCentre n hn z) ((S.L - 1) / 2) (S.blockPt hn z) i‖ ≤ 2 * ρ :=
   (norm_expsG_apply_le ((hU i).trans hρ)).trans (by linarith [hU i])
 
+/-- **The domain of the mean on a block**: every point of the block of order one of `z` lies in
+the domain of the mean of the radius `ρ`. -/
+def MeanDomainOnBlock (ρ : ℝ) (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) : Prop :=
+  ∀ w, CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z → S.MeanDomain hn ρ U w
+
 /-- **The domain of the mean on a whole block**: if every point of the block of order one of `z`
 lies in the domain of the mean of radius `ρ`, the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of
 `𝐆(y, x)` lie within `ρ` of `1` for every point `x` of upstream's block of the centre `y`. -/
-theorem norm_quotG_sub_one_le_of_meanDomain {ρ : ℝ} {U : Config N (S.cellNum n)}
-    {z : Site (S.cellNum n)}
-    (hU : ∀ w, CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z → S.MeanDomain hn ρ U w)
+theorem norm_quotG_sub_one_le_of_meanDomainOnBlock {ρ : ℝ} {U : Config N (S.cellNum n)}
+    {z : Site (S.cellNum n)} (hU : S.MeanDomainOnBlock hn ρ U z)
     (x : Pts ((S.L - 1) / 2)) (i : Fin (nG _ x)) :
     ‖((quotG U (S.blockCentre n hn z) ((S.L - 1) / 2) x i : GLN) : Mat) - 1‖ ≤ ρ := by
   have hx : ∀ μ, (offP _ x μ).natAbs ≤ (S.L - 1) / 2 := fun μ ↦ by
@@ -397,13 +417,11 @@ theorem norm_quotG_sub_one_le_of_meanDomain {ρ : ℝ} {U : Config N (S.cellNum 
 of a radius `ρ < 2^{-11}`, the transports from the centre of the block are holomorphic and
 covariant at `U` in upstream's sense (`CoreLean.RelativeAverage.GoodAt`: quotients in the domain of
 the logarithm, relative exponents of norms smaller than `2^{-10}`). -/
-theorem goodAt_of_meanDomain {ρ : ℝ} (hρ : ρ < 1 / 2048) {U : Config N (S.cellNum n)}
-    {z : Site (S.cellNum n)}
-    (hU : ∀ w, CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z → S.MeanDomain hn ρ U w) :
+theorem goodAt_of_meanDomainOnBlock {ρ : ℝ} (hρ : ρ < 1 / 2048) {U : Config N (S.cellNum n)}
+    {z : Site (S.cellNum n)} (hU : S.MeanDomainOnBlock hn ρ U z) :
     GoodAt U (S.blockCentre n hn z) ((S.L - 1) / 2) :=
   goodAt_of_norm_quotG_sub_one_lt fun x i ↦
-    (S.norm_quotG_sub_one_le_of_meanDomain hn hU x i).trans_lt hρ
+    (S.norm_quotG_sub_one_le_of_meanDomainOnBlock hn hU x i).trans_lt hρ
 
 /-- **The domain of the mean on a block gives upstream's chart of the mean transports**
 (`CoreLean.RelativeAverage.MeanTransportChartAt`, on which upstream proves the covariance
@@ -411,14 +429,11 @@ theorem goodAt_of_meanDomain {ρ : ℝ} (hρ : ρ < 1 / 2048) {U : Config N (S.c
 lies in the domain of the mean of a radius `ρ ≤ 2^{-10}`, for instance `GaugeGroup.meanRadius G`,
 the quotients lie in the domain of the logarithm and the relative exponents have norms at most
 `2^{-9}`. -/
-theorem meanTransportChartAt_of_meanDomain {ρ : ℝ} (hρ : ρ ≤ 1 / 1024)
-    {U : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
-    (hU : ∀ w, CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z → S.MeanDomain hn ρ U w) :
-    MeanTransportChartAt U (S.blockCentre n hn z) ((S.L - 1) / 2) := fun x i ↦ by
-  have hq := S.norm_quotG_sub_one_le_of_meanDomain hn hU x i
-  exact ⟨hq.trans_lt (by linarith), (norm_expsG_apply_le (hq.trans (by linarith))).trans
-    (by linarith)⟩
+theorem meanTransportChartAt_of_meanDomainOnBlock {ρ : ℝ} (hρ : ρ ≤ 1 / 1024)
+    {U : Config N (S.cellNum n)} {z : Site (S.cellNum n)} (hU : S.MeanDomainOnBlock hn ρ U z) :
+    MeanTransportChartAt U (S.blockCentre n hn z) ((S.L - 1) / 2) :=
+  meanTransportChartAt_of_norm_quotG_sub_one_le hρ
+    (S.norm_quotG_sub_one_le_of_meanDomainOnBlock hn hU)
 
 /-- **The paths of `𝐆(y, x)` read the configuration in the block** (Core, `def:block-paths`(i)):
 two configurations which agree on the block of order one of `z` (`Scales.EqOnBlock`) have the

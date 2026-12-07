@@ -307,6 +307,18 @@ info: 'CoreLean.current_cast' depends on axioms: [propext, Classical.choice, Quo
 #guard_msgs in
 #print axioms CoreLean.current_cast
 
+/--
+info: 'CoreLean.Site.cast_ofs' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Site.cast_ofs
+
+/--
+info: 'CoreLean.RelativeAverage.trans_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RelativeAverage.trans_cast
+
 /-! ### `Lattice.ConfigHol` -/
 
 /--

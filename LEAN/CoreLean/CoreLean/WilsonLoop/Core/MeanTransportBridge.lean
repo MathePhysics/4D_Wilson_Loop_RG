@@ -13,14 +13,14 @@ chains of every block of the determining set, the transport
 order `j` from the parent `up (parent x)` of a point `x` of the level `j` to `x` is `1`.  Ours is
 `DomainSeq.IsAxialGauge` for the rule `TransportRule.mean` (`Core/AxialGauge.lean`,
 `Core/MeanTransport.lean`).  This file shows that ours gives upstream's, wherever the Core's
-transports are defined and our averages are upstream's.
+averages and transports are defined.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.DomainSeq.MeanChains`: along the chains of the blocks of the determining
-  set, the averages of a field lie in the domain of the mean, and they are upstream's averages on
-  the blocks of order one of the points of the chains (`def:axial-gauge`: "gauge fields ... for
-  which the averages and the transports below are defined").
+* `CoreLean.WilsonLoop.DomainSeq.MeanChainsAt`: along the chain of a fine site, the field lies in
+  the Core's domain of the averages on the cells of the chain, and its averages lie in the domain
+  of the mean (`def:axial-gauge`: "gauge fields ... for which the averages and the transports below
+  are defined"); `CoreLean.WilsonLoop.DomainSeq.MeanChains`: the same at every fine site.
 
 ## Main statements
 
@@ -32,11 +32,15 @@ transports are defined and our averages are upstream's.
 * `CoreLean.WilsonLoop.DomainSeq.meanTrans_eq_blockTransport_parent`: the mean transport is
   upstream's `CoreLean.RetainedGauge.blockTransport .mean` from the parent, in upstream's
   coordinates.
+* `CoreLean.WilsonLoop.DomainSeq.MeanChainsAt.eqOnBlock_averaged`: along the chains, our averages
+  are upstream's holomorphic `averaged` on the blocks of order one which the transports read.
 * `CoreLean.WilsonLoop.TransportRule.mean_chainStep_eq_transportFromParent`: along the chains, the
   steps `M^j(F)_m(x_{j+1}, x_j)` of the mean rule are upstream's `transportFromParent .mean`.
 * `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean`: a field in our axial gauge of
-  the mean rule, with `MeanChains`, is in upstream's axial gauge `AxialOnBlock` on every block of
-  the determining set.
+  the mean rule, with `MeanChainsAt` at the points of the cell of a point `y` of the determining
+  set, is in upstream's axial gauge `AxialOnBlock` on the block `Δ(y)`;
+  `CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains`: on every block,
+  with `MeanChains`.
 
 ## Implementation notes
 
@@ -46,21 +50,24 @@ transports are defined and our averages are upstream's.
   its offsets `Scales.axialOffset` from the centre (ours, `valMinAbs`) and
   `CoreLean.RetainedGauge.parentCoordinate` (upstream's, a choice of offsets in `[-h, h]`), equal
   by upstream's `parentCoordinate_child`.
-* **`MeanChains`.**  The Core's transports are partial, and `def:axial-gauge` is stated for fields
-  at which "the averages and the transports below are defined"; our rule is total
-  (`TransportRule.mean` is the axial transport off the domain of the mean), so the clause becomes
-  the hypothesis that the averages lie in the domain of the mean along the chains.  The second
-  clause identifies our averages (`fieldAverage`, the Core's `M^j` with its domain of definition)
-  with upstream's `averaged` (the holomorphic continuation, read without a domain) on the blocks
-  which the transports read; they agree where the Core's averages are defined
-  (`toConfig_fieldAverage_cast_eq_Mpow_LogM`).  Both clauses are local to the blocks of the
-  chains and hold at the fields which the Core feeds to the axial gauge (small plaquettes on
-  `Ω_j`, the proof of `lem:axial-smallness`).
+* **`MeanChainsAt`.**  The Core's averages and transports are partial, and `def:axial-gauge` is
+  stated for fields at which "the averages and the transports below are defined"; our rule is
+  total (`TransportRule.mean` is the axial transport off the domain of the mean), so the clause
+  becomes the hypothesis that, along the chains, the field lies in the Core's domain of the
+  averages (`fineAvgDomainOn`) and the averages lie in the domain of the mean.  On the domain of
+  the averages our averages (`fieldAverage`, the Core's `M^n`) are upstream's `averaged` (the
+  holomorphic continuation, read without a domain) by the locality of the averages
+  (`fieldAverage_apply_eq_Mpow_LogM`, `lem:average`(ii)), which gives
+  `MeanChainsAt.eqOnBlock_averaged`.  Both clauses are local to the cells of the chains.  They
+  are expected to hold at the fields the Core feeds to the axial gauge (small plaquettes on
+  `Ω_j`, the proof of `lem:axial-smallness`; to be proved in the step-data PR,
+  `meanChainsAt_stepBackground`; ledger #336).
 
 ## References
 
-* Core, `def:axial-gauge`, `def:transports`, `def:group-mean`(ii), `def:block-paths`(i),
-  `lem:axial-smallness`, the start of the subsection of `def:step-setting`.
+* Core, `def:axial-gauge`, `def:transports`, `def:average`, `lem:average`(ii),
+  `def:group-mean`(ii), `def:block-paths`(i), `lem:axial-smallness`, the start of the subsection
+  of `def:step-setting`.
 -/
 
 noncomputable section
@@ -73,21 +80,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open LatticePaths BlockPaths RelativeAverage MultiscaleAverages SequenceIndex SequenceAverages
   RetainedGauge RetainedInteriorParentChain RetainedGaugedBound
-
-/-- The transport of sites commutes with the shift by integer offsets. -/
-theorem Site.cast_ofs {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n') (y : Site n)
-    (m : Fin 4 → ℤ) : (ofs y m).cast h = ofs (y.cast h) m := by
-  subst h
-  rfl
-
-/-- **The mean transports do not see the transport of the lattice**: upstream's
-`CoreLean.RelativeAverage.trans` of a configuration and a centre transported along an equality of
-sizes is that of the configuration and the centre. -/
-theorem RelativeAverage.trans_cast {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n')
-    (V : Config N n) (y : Site n) (h : ℕ) (x : Pts h) :
-    trans (V.cast e) (y.cast e) h x = trans V y h x := by
-  subst e
-  rfl
 
 namespace WilsonLoop
 
@@ -105,14 +97,8 @@ theorem blockCentre_cast_eq_up (z : Site (S.cellNum n)) :
       up S.blockRadius S.mT S.k n
         (Site.cast (cellNum_eq_nn hn)
           (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z)) := by
-  funext μ
-  have hc := S.blockCentre_apply hn z μ
-  simp only [Site.cast_eq_natCast_val, hc, up, blockCtr, ZMod.val_natCast]
-  erw [Site.val_cast_apply]
-  generalize hv : (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z μ).val = v
-  rw [← S.L_eq_two_mul_blockRadius_add_one, cellNum_eq_nn (by omega), ZMod.natCast_mod]
-  subst hv
-  rfl
+  rw [blockCentre_eq_cast_scaleSite, Site.cast_cast]
+  exact (up_cast_eq_cast_scaleSite hn _ _).symm
 
 /-- A point of `T^{(n)}`, read on upstream's lattice, is upstream's `up` of its parent shifted by
 its offsets `Scales.axialOffset` from the centre of its block. -/
@@ -185,28 +171,6 @@ theorem meanTrans_eq_blockTransport_parent (V : Config N (S.cellNum n)) (z : Sit
   rw [D.up_parent_cast hn, D.parentCoordinate_cast hn]
   exact (trans_cast _ V _ _ _).symm
 
-/-! ### The determining blocks -/
-
-/-- **The points of a determining block have the scale of the block**: a point `z` of `T^{(j)}`
-which lies, as a point of upstream's level `j`, in the determining block `Δ(y) = B^{j(y)}(y)` of a
-point `y` of `𝐁`, is a point of the cell of `y`; so the centre of its cell has the scale
-`j(y)`. -/
-theorem sc_centre_of_levelPoint_mem_Δy (p : BPt D.toSeqDom) {j : ℕ} (hj : j ≤ S.k)
-    (z : Site (S.cellNum j))
-    (hz : levelPoint D.toSeqDom j (z.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Δy p.val) :
-    D.toDomSeq.sc ((S.cells j hj).centre z) = p.val.1 := by
-  rw [D.levelPoint_cast hj] at hz
-  have hmem : (S.cells j hj).centre z ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p) := by
-    refine (S.emb_mem_cell_centre_iff (he := by have : p.val.1 ≤ S.k := p.2.1; omega)).1 ?_
-    have h : S.emb ((S.cells j hj).centre z) ∈
-        Lattices.cell (Lattices.sp S.L S.k p.val.1) p.val.2 :=
-      ((Lattices.SeqDom.mem_Δy _).1 hz).1
-    rwa [show S.emb ((S.grid p.val.1 _).centre (D.bptSite p)) = p.val.2 from
-      D.emb_centre_bptSite p]
-  refine (D.cubeOf_mem_layer_iff (hj := p.2.1).1 ?_).symm
-  rw [CubeGrid.mem_sites.1 hmem]
-  exact D.mem_layer.2 (D.centre_bptSite_mem p)
-
 end DomainSeq
 
 /-! ### The chains of the mean transports -/
@@ -216,34 +180,67 @@ namespace DomainSeq
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R] (hr : G.IsLogRadius r)
 
-/-- **The averages and the mean transports along the chains are defined** (Core,
+/-- **The averages and the mean transports along the chain of a site are defined** (Core,
 `def:axial-gauge`: "Let `U_0` and `U` be gauge fields on `T^{(0)}` for which the averages and the
-transports below are defined"; `def:group-mean`(ii)): along the chain `x₀, x₁, …, x_j` of
-every point `x₀` of every block `B^j(y)` of the determining set, at every step `n < j`,
+transports below are defined"; `def:average`, `def:group-mean`(ii)): along the chain
+`x₀ = x, x₁, …, x_{j(x)}` of the fine site `x`, at every step `n < j(x)`,
 
+* `avgDomain`: the field lies in the Core's domain of the averages up to the order `n`
+  (`fineAvgDomainOn`) on the cell `B^{n+1}(x)` of scale `n + 1` of `x`, which contains the block of
+  order one of `x_n`, so that the average `M^n(F)` (`fieldAverage`) is defined there;
 * `meanDomain`: the average `M^n(F)` lies in the domain of the mean of the radius
   `GaugeGroup.meanRadius G` at `x_n`, so that its mean transport from `x_{n+1}` to `x_n` is
-  defined and is the value of `TransportRule.mean`;
-* `eqOnBlock_averaged`: on the block of order one of `x_n`, the average `M^n(F)` (`fieldAverage`)
-  is upstream's holomorphic average `CoreLean.RetainedGauge.averaged` of order `n`, read on our
-  lattice.
+  defined and is the value of `TransportRule.mean`.
 
-The index `j` of the block of `x₀` is its scale `j(x₀) = D.toDomSeq.sc x₀`, as in
-`DomainSeq.HasChainSteps`.  Both clauses read the field only on the blocks of the chains; see the
-module docstring. -/
-structure MeanChains (F : GField G S.size) : Prop where
-  /-- The averages lie in the domain of the mean along the chains. -/
-  meanDomain (x : Site S.size) (n : ℕ) (hn : n < D.toDomSeq.sc x) :
-    S.MeanDomain (show n + 1 ≤ S.k from (D.toDomSeq.sc_le x).trans' hn) G.meanRadius
-      (fieldAverage S hr n ((D.toDomSeq.sc_le x).trans' hn.le) F).toConfig
-      ((S.cells n ((D.toDomSeq.sc_le x).trans' hn.le)).cubeOf x)
-  /-- The averages are upstream's on the blocks of order one of the points of the chains. -/
-  eqOnBlock_averaged (x : Site S.size) (n : ℕ) (hn : n < D.toDomSeq.sc x) :
-    S.EqOnBlock (show n + 1 ≤ S.k from (D.toDomSeq.sc_le x).trans' hn)
-      ((S.cells n ((D.toDomSeq.sc_le x).trans' hn.le)).cubeOf x)
-      (fieldAverage S hr n ((D.toDomSeq.sc_le x).trans' hn.le) F).toConfig
+The index of the chain is the scale `j(x) = D.toDomSeq.sc x` of `x`, as in
+`DomainSeq.HasChainSteps`.  Both clauses read the field only on the cells of `x`; see the module
+docstring.  They are expected to hold at the fields the Core feeds to the axial gauge (to be
+proved in the step-data PR, `meanChainsAt_stepBackground`; ledger #336). -/
+structure MeanChainsAt (x : Site S.size) (F : GField G S.size) : Prop where
+  /-- The averages are defined on the cells of the chain. -/
+  avgDomain (n : ℕ) (hn : n < D.toDomSeq.sc x) :
+    F ∈ fineAvgDomainOn S hr
+      ((S.cells (n + 1) (D.lt_k_of_lt_sc hn)).sites
+        ((S.cells (n + 1) (D.lt_k_of_lt_sc hn)).cubeOf x)) n (D.lt_k_of_lt_sc hn).le
+  /-- The averages lie in the domain of the mean along the chain. -/
+  meanDomain (n : ℕ) (hn : n < D.toDomSeq.sc x) :
+    S.MeanDomain (D.lt_k_of_lt_sc hn) G.meanRadius
+      (fieldAverage S hr n (D.lt_k_of_lt_sc hn).le F).toConfig
+      ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x)
+
+/-- **The averages and the mean transports along the chains are defined** (Core,
+`def:axial-gauge`): `DomainSeq.MeanChainsAt` at every fine site. -/
+def MeanChains (F : GField G S.size) : Prop :=
+  ∀ x, D.MeanChainsAt hr x F
+
+variable {D hr}
+
+/-- **Along the chains, the averages are upstream's** (Core, `lem:average`(ii)): on the block of
+order one of the point `x_n`, `n < j(x)`, of the chain of `x`, the average `M^n(F)`
+(`fieldAverage`) is upstream's holomorphic average `CoreLean.RetainedGauge.averaged` of order `n`,
+read on our lattice. -/
+theorem MeanChainsAt.eqOnBlock_averaged {x : Site S.size} {F : GField G S.size}
+    (hF : D.MeanChainsAt hr x F) {n : ℕ} (hn : n < D.toDomSeq.sc x) :
+    S.EqOnBlock (D.lt_k_of_lt_sc hn) ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x)
+      (fieldAverage S hr n (D.lt_k_of_lt_sc hn).le F).toConfig
       ((averaged D.toSeqDom (F.toConfig.cast D.size_eq_N0) n).cast
-        (D.cellNum_eq_nn ((D.toDomSeq.sc_le x).trans' hn.le)).symm)
+        (D.cellNum_eq_nn (D.lt_k_of_lt_sc hn).le).symm) := by
+  have hk := D.lt_k_of_lt_sc hn
+  have hdvd := S.cells_side_dvd_cells hk.le hk n.le_succ
+  have hmem : ∀ w, CubeGrid.parent (S.cells n hk.le) (S.cells (n + 1) hk) w =
+      CubeGrid.parent (S.cells n hk.le) (S.cells (n + 1) hk) ((S.cells n hk.le).cubeOf x) →
+      (S.cells n hk.le).centre w ∈ (S.cells (n + 1) hk).sites ((S.cells (n + 1) hk).cubeOf x) :=
+    fun w hw ↦ CubeGrid.mem_sites.2 <| by
+      rw [CubeGrid.cubeOf_centre_eq_parent hdvd, hw, CubeGrid.parent_cubeOf hdvd]
+  intro b hb
+  obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
+  have h := fieldAverage_apply_eq_Mpow_LogM S hr hk.le
+    ((CubeGrid.isUnion_sites _).of_dvd hdvd) (hF.avgDomain n hn) le_rfl b.1 b.2
+    (hmem _ (CubeGrid.mem_children.1 hb₁)) (hmem _ (CubeGrid.mem_children.1 hb₂))
+  refine h.trans ?_
+  conv_rhs => rw [← Site.cast_symm_cast (D.cellNum_eq_nn hk.le) b.2]
+  rw [Config.cast_apply_cast, ← GField.toConfig_cast]
+  rfl
 
 end DomainSeq
 
@@ -270,18 +267,18 @@ theorem mean_transport_eq_transportFromParent {j : ℕ} (hj : j + 1 ≤ S.k)
   rfl
 
 /-- **The steps of the chains of the mean rule are upstream's `transportFromParent .mean`** (Core,
-`def:axial-gauge`): along the chain of a fine site `x` with `MeanChains`, the transport
+`def:axial-gauge`): along the chain of a fine site `x` with `DomainSeq.MeanChainsAt`, the transport
 `M^n(F)_m(x_{n+1}, x_n)`, `n < j(x)`, of the average of order `n` of `F` is upstream's
 `transportFromParent D.toSeqDom .mean` of `F` at the point `x_n` of the level `n`. -/
 theorem mean_chainStep_eq_transportFromParent {hr : G.IsLogRadius r} {F : GField G S.size}
-    (hF : D.MeanChains hr F) {x : Site S.size} {n : ℕ} (hn : n < D.toDomSeq.sc x) :
+    {x : Site S.size} (hF : D.MeanChainsAt hr x F) {n : ℕ} (hn : n < D.toDomSeq.sc x) :
     ((mean G S).chainStep hr F n x : GLN) =
       transportFromParent D.toSeqDom .mean (F.toConfig.cast D.size_eq_N0) n
-        (Site.cast (D.cellNum_eq_nn ((D.toDomSeq.sc_le x).trans' hn.le))
-          ((S.cells n ((D.toDomSeq.sc_le x).trans' hn.le)).cubeOf x)) := by
-  rw [chainStep_of_lt _ _ ((D.toDomSeq.sc_le x).trans' hn)]
-  exact mean_transport_eq_transportFromParent D _ _ _ (hF.meanDomain x n hn)
-    (hF.eqOnBlock_averaged x n hn)
+        (Site.cast (D.cellNum_eq_nn (D.lt_k_of_lt_sc hn).le)
+          ((S.cells n (D.lt_k_of_lt_sc hn).le).cubeOf x)) := by
+  rw [chainStep_of_lt _ _ (D.lt_k_of_lt_sc hn)]
+  exact mean_transport_eq_transportFromParent D _ _ _ (hF.meanDomain n hn)
+    (hF.eqOnBlock_averaged hn)
 
 end TransportRule
 
@@ -290,23 +287,34 @@ namespace DomainSeq
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R] {hr : G.IsLogRadius r}
 
-/-- **Our axial gauge of the mean rule is upstream's** (Core, `def:axial-gauge` for the rule `m`,
-the rule of the step): a fine field `F` in the axial gauge of `TransportRule.mean`
-(`DomainSeq.IsAxialGauge`), along whose chains the averages and the mean transports are defined
-(`DomainSeq.MeanChains`), satisfies upstream's axial equations
-`CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the determining set. -/
+/-- **Our axial gauge of the mean rule is upstream's on a block** (Core, `def:axial-gauge` for the
+rule `m`, the rule of the step): a fine field `F` in the axial gauge of `TransportRule.mean`
+(`DomainSeq.IsAxialGauge`), along the chains of whose points in the cell of a point `y` of the
+determining set the averages and the mean transports are defined (`DomainSeq.MeanChainsAt`),
+satisfies upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on the block
+`Δ(y)`. -/
 theorem axialOnBlock_of_isAxialGauge_mean {F : GField G S.size}
-    (hax : D.IsAxialGauge (TransportRule.mean G S) hr F) (hF : D.MeanChains hr F)
-    (p : BPt D.toSeqDom) : AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) := by
+    (hax : D.IsAxialGauge (TransportRule.mean G S) hr F) (p : BPt D.toSeqDom)
+    (hF : ∀ x ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p), D.MeanChainsAt hr x F) :
+    AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) := by
   intro j hj x hx
   have hjk : j ≤ S.k := hj.le.trans p.2.1
   obtain ⟨z, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hjk) x
   have hjx : j < D.toDomSeq.sc ((S.cells j hjk).centre z) :=
     hj.trans_eq (D.sc_centre_of_levelPoint_mem_Δy p hjk z hx).symm
-  have h := TransportRule.mean_chainStep_eq_transportFromParent D hF hjx
-  rw [hax _ j hjx] at h
-  erw [CubeGrid.cubeOf_centre] at h
+  have h := TransportRule.mean_chainStep_eq_transportFromParent D
+    (hF _ (D.centre_mem_sites_of_levelPoint_mem_Δy p hjk z hx)) hjx
+  rw [hax _ j hjx, (CubeGrid.cubeOf_centre (g := S.cells j hjk) z :)] at h
   exact h.symm
+
+/-- **Our axial gauge of the mean rule is upstream's** (Core, `def:axial-gauge` for the rule `m`):
+a fine field in the axial gauge of `TransportRule.mean` with `DomainSeq.MeanChains` satisfies
+upstream's axial equations `CoreLean.RetainedGaugedBound.AxialOnBlock` on every block of the
+determining set. -/
+theorem axialOnBlock_of_isAxialGauge_mean_of_meanChains {F : GField G S.size}
+    (hax : D.IsAxialGauge (TransportRule.mean G S) hr F) (hF : D.MeanChains hr F)
+    (p : BPt D.toSeqDom) : AxialOnBlock D.toSeqDom p (F.toConfig.cast D.size_eq_N0) :=
+  axialOnBlock_of_isAxialGauge_mean hax p fun x _ ↦ hF x
 
 end DomainSeq
 

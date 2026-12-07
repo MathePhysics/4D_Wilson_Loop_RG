@@ -148,18 +148,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [pro
 /-! ### `Core.MeanTransportBridge` -/
 
 /--
-info: 'CoreLean.Site.cast_ofs' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Site.cast_ofs
-
-/--
-info: 'CoreLean.RelativeAverage.trans_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.RelativeAverage.trans_cast
-
-/--
 info: 'CoreLean.WilsonLoop.Scales.blockCentre_cast_eq_up' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -204,12 +192,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.meanTrans_eq_blockTransport_parent' depends
 #print axioms CoreLean.WilsonLoop.DomainSeq.meanTrans_eq_blockTransport_parent
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.sc_centre_of_levelPoint_mem_Δy' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_eq_transportFromParent' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.sc_centre_of_levelPoint_mem_Δy
+#print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_eq_transportFromParent
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MeanChainsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MeanChainsAt
 
 /--
 info: 'CoreLean.WilsonLoop.DomainSeq.MeanChains' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -218,12 +212,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.MeanChains' depends on axioms: [propext, Cl
 #print axioms CoreLean.WilsonLoop.DomainSeq.MeanChains
 
 /--
-info: 'CoreLean.WilsonLoop.TransportRule.mean_transport_eq_transportFromParent' depends on axioms: [propext,
+info: 'CoreLean.WilsonLoop.DomainSeq.MeanChainsAt.eqOnBlock_averaged' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 -/
 #guard_msgs in
-#print axioms CoreLean.WilsonLoop.TransportRule.mean_transport_eq_transportFromParent
+#print axioms CoreLean.WilsonLoop.DomainSeq.MeanChainsAt.eqOnBlock_averaged
 
 /--
 info: 'CoreLean.WilsonLoop.TransportRule.mean_chainStep_eq_transportFromParent' depends on axioms: [propext,
@@ -240,6 +234,14 @@ info: 'CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean' depends 
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_meanChains
 
 /-! ### `Core.MinimalSequenceBridge` -/
 

@@ -41,6 +41,9 @@ of `T^{(1)}` (every support for `M₁ ≥ L`, and the torus), for a sequence wit
   corners of its plaquettes and its plaquettes of the data are ours;
   `CoreLean.WilsonLoop.DomainSeq.forall_levelPoint_dataCorner_mem_iff`: the corners lie in the
   transported `W` iff they lie in `W`.
+* `CoreLean.WilsonLoop.DomainSeq.centre_mem_sites_of_levelPoint_mem_Δy`,
+  `CoreLean.WilsonLoop.DomainSeq.sc_centre_of_levelPoint_mem_Δy`: the points of upstream's
+  determining block `Δ(y)` lie in the cell of `y` and have the scale `j(y)` of the block.
 * `CoreLean.WilsonLoop.Data.dataAtLevel_cast_of_mem_layerBonds`: on the bonds of the layers
   upstream's data at the level `j` is `V_j`.
 * `CoreLean.WilsonLoop.Data.dataAtLevel_succ_cast_eq_blockAverage`: at a bond of `T^{(n+1)}`
@@ -251,6 +254,35 @@ theorem centre_cast_mem_of_blockPair {W : Finset (Site S.size)} {j : ℕ} (hj : 
   have h := Scales.cellNum_eq_nn (S := S) (j := i + 1) (by omega)
   exact S.centre_cast_mem_of_blockPair hj hW hij (y := y.cast h)
     (by rwa [Site.cast_symm_cast]) (by rwa [Site.cast_symm_cast]) hw
+
+/-! ### The determining blocks -/
+
+/-- **The points of a determining block lie in the cell of the block**: a point `z` of `T^{(j)}`
+which lies, as a point of upstream's level `j`, in the determining block `Δ(y) = B^{j(y)}(y)` of a
+point `y` of `𝐁` has its centre in the cell of scale `j(y)` of `y`. -/
+theorem centre_mem_sites_of_levelPoint_mem_Δy (p : BPt D.toSeqDom) {j : ℕ} (hj : j ≤ S.k)
+    (z : Site (S.cellNum j))
+    (hz : levelPoint D.toSeqDom j (z.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Δy p.val) :
+    (S.cells j hj).centre z ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p) := by
+  rw [D.levelPoint_cast hj] at hz
+  refine (S.emb_mem_cell_centre_iff (he := by have : p.val.1 ≤ S.k := p.2.1; omega)).1 ?_
+  have h : S.emb ((S.cells j hj).centre z) ∈
+      Lattices.cell (Lattices.sp S.L S.k p.val.1) p.val.2 :=
+    ((Lattices.SeqDom.mem_Δy _).1 hz).1
+  rwa [show S.emb ((S.grid p.val.1 _).centre (D.bptSite p)) = p.val.2 from
+    D.emb_centre_bptSite p]
+
+/-- **The points of a determining block have the scale of the block**: a point `z` of `T^{(j)}`
+which lies, as a point of upstream's level `j`, in the determining block `Δ(y) = B^{j(y)}(y)` of a
+point `y` of `𝐁`, is a point of the cell of `y`; so the centre of its cell has the scale
+`j(y)`. -/
+theorem sc_centre_of_levelPoint_mem_Δy (p : BPt D.toSeqDom) {j : ℕ} (hj : j ≤ S.k)
+    (z : Site (S.cellNum j))
+    (hz : levelPoint D.toSeqDom j (z.cast (D.cellNum_eq_nn hj)) ∈ D.toSeqDom.Δy p.val) :
+    D.toDomSeq.sc ((S.cells j hj).centre z) = p.val.1 := by
+  refine (D.cubeOf_mem_layer_iff (hj := p.2.1).1 ?_).symm
+  rw [CubeGrid.mem_sites.1 (D.centre_mem_sites_of_levelPoint_mem_Δy p hj z hz)]
+  exact D.mem_layer.2 (D.centre_bptSite_mem p)
 
 end DomainSeq
 
