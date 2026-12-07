@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
   `lintegral_chart`: `∫⁻_{φ(B)} g dμ = ∫⁻_B g(φ(X)) σ(X) dX` for every `g ≥ 0`.
 * `lintegral_chart_mul`: the same in the chart `X ↦ φ(X)a` translated by `a` (right invariance).
 * `hasFDerivAt_left`: `∂_XΨ(X, Y) = D(-Y, -X)` on `O`, from `Ψ(X, Y) = -Ψ(-Y, -X)`; `density_mul_det_neg`:
-  `σ(W)|det D(-W, 0)| = σ(0)`.
+  `σ(W)|det D(-W, 0)| = σ(0)`, and `density_pos`: `σ > 0` on the ball.
 * `lintegral_pi_prod`: `∫⁻ ∏ gᵢ(xᵢ) d(πm) = ∏ ∫⁻ gᵢ dm`; `pi_withDensity`: `π(m f) = (πm)(∏ f(xᵢ))`.
 * `lintegral_chartPi`: `∫⁻_{∏ φ(B)aᵢ} g dμ^ι = ∫⁻_{B^ι} ∏σ(Xᵢ) g((φ(Xᵢ)aᵢ)ᵢ) dX`.
 -/
@@ -180,6 +180,12 @@ theorem density_mul_det_neg {W : E} (hW : ‖W‖ < c.R) :
     c.density μ vol W * |(c.D (-W) 0).det| = c.density μ vol 0 := by
   have h := c.density_mul_det μ vol (W := -W) (by rw [norm_neg]; exact hW)
   rwa [c.density_neg μ vol hW] at h
+
+/-- **`σ > 0` on the ball**: `σ(W)|det D(-W, 0)| = σ(0) > 0` (`density_mul_det_neg`,
+`density_zero_pos`). -/
+theorem density_pos {W : E} (hW : ‖W‖ < c.R) : 0 < c.density μ vol W := by
+  refine (c.density_nonneg μ vol W).lt_of_ne fun h ↦ (c.density_zero_pos μ vol).ne ?_
+  rw [← c.density_mul_det_neg μ vol hW, ← h, zero_mul]
 
 end ExpChart
 

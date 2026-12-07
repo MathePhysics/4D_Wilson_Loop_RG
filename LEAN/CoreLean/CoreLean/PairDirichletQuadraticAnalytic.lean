@@ -93,18 +93,13 @@ theorem remMap_joint_analyticAt (U : E → Config N (SequenceAverages.N0 S)) {p�
   exact h.comp_of_eq (analyticAt_fst.prod (analyticAt_snd.fun_const_smul (c := aC S)))
     (by simp)
 
-/-- Taking a derivative in the second argument preserves joint holomorphy. -/
+/-- Taking a derivative in the second argument preserves joint holomorphy
+(`AnalyticAt.fderiv_curry_right`). -/
 theorem partial_fderiv_joint_analyticAt {F H : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup H] [NormedSpace ℂ H]
     [CompleteSpace H] {f : E × F → H} {p₀ : E} {b₀ : F} (hf : AnalyticAt ℂ f (p₀, b₀)) :
-    AnalyticAt ℂ (fun q : E × F => fderiv ℂ (fun b => f (q.1, b)) q.2) (p₀, b₀) := by
-  let I := ContinuousLinearMap.inr ℂ E F
-  have h := (((ContinuousLinearMap.compL ℂ F (E × F) H).flip I).analyticAt _).comp_of_eq hf.fderiv rfl
-  refine h.congr ?_
-  filter_upwards [hf.eventually_analyticAt] with q hq
-  have h1 : HasFDerivAt (fun b : F => (q.1, b)) I q.2 := by
-    simpa [I] using (I.hasFDerivAt (x := q.2)).const_add (q.1, (0 : F))
-  exact ((hq.differentiableAt.hasFDerivAt.comp q.2 h1).fderiv).symm
+    AnalyticAt ℂ (fun q : E × F => fderiv ℂ (fun b => f (q.1, b)) q.2) (p₀, b₀) :=
+  hf.fderiv_curry_right
 
 /-- Taking the two probe derivatives preserves analyticity in the
 background. -/

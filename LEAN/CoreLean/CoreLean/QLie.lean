@@ -11,6 +11,7 @@ The averages of `1`-forms preserve the values in `𝔤` at real configurations (
 -/
 import CoreLean.RelAvgLie
 import CoreLean.RelativeAverageCoreAnalytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -30,29 +31,20 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- **The derivative along a real ray stays in a closed real subspace.** -/
+/-- **The derivative along a real ray stays in a closed real subspace**: the set form of
+`fderiv_apply_mem_of_eventually_ofReal_smul_mem` at `0`. -/
 lemma fderiv_mem_real {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (f : E → Mat) {S : Set Mat}
     (hS : IsClosed S) (h0 : (0 : Mat) ∈ S) (hsub : ∀ a ∈ S, ∀ b ∈ S, a - b ∈ S)
     (hsm : ∀ (r : ℝ) (a : Mat), a ∈ S → (r : ℂ) • a ∈ S) (v : E)
-    (h : ∀ᶠ t : ℝ in 𝓝 0, f ((t : ℂ) • v) ∈ S) : fderiv ℂ f 0 v ∈ S := by
-  by_cases hd : DifferentiableAt ℂ f 0
-  · have hl : HasDerivAt (fun t : ℝ => ((t : ℂ) • v)) v 0 := by
-      have := ((hasDerivAt_id (0 : ℝ)).ofReal_comp).smul_const v
-      simpa using this
-    have hd' : HasFDerivAt f (fderiv ℂ f 0) ((fun t : ℝ => (t : ℂ) • v) 0) := by simpa using hd.hasFDerivAt
-    have hg := (hd'.restrictScalars ℝ).comp_hasDerivAt (0 : ℝ) hl
-    have hT := hasDerivAt_iff_tendsto_slope.1 hg
-    have hf0 : f (((0 : ℝ) : ℂ) • v) ∈ S := h.self_of_nhds
-    have key : ((fderiv ℂ f 0).restrictScalars ℝ) v ∈ S := by
-      refine hS.mem_of_tendsto hT ?_
-      filter_upwards [nhdsWithin_le_nhds h] with t ht
-      rw [slope_def_module]
-      simp only [Function.comp_apply, sub_zero]
-      rw [← Complex.coe_smul]
-      exact hsm _ _ (hsub _ ht _ hf0)
-    exact key
-  · rw [fderiv_zero_of_not_differentiableAt hd]
-    exact h0
+    (h : ∀ᶠ t : ℝ in 𝓝 0, f ((t : ℂ) • v) ∈ S) : fderiv ℂ f 0 v ∈ S :=
+  let T : Submodule ℝ Mat :=
+    { carrier := S
+      zero_mem' := h0
+      add_mem' := fun {a b} ha hb ↦ by
+        simpa using hsub a ha _ (hsub 0 h0 b hb)
+      smul_mem' := fun r a ha ↦ by simpa [Complex.coe_smul] using hsm r a ha }
+  fderiv_apply_mem_of_eventually_ofReal_smul_mem (S := T) hS v
+    (h.mono fun _ ht ↦ by rwa [zero_add])
 
 variable {G : GaugeGroup N}
 

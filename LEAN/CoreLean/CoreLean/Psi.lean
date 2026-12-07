@@ -171,6 +171,15 @@ theorem norm_psi_le {X Y : Mat} (hX : ‖X‖ ≤ 1 / 16) (hY : ‖Y‖ ≤ 1 / 
   rw [Real.log_exp] at this
   linarith
 
+/-- `‖Ψ(X, Y)‖ ≤ (3/2)(‖X‖ + ‖Y‖)` for `‖X‖ + ‖Y‖ ≤ 1/6`
+(`BakerCampbellHausdorff.norm_bch_le_mul`). -/
+theorem norm_psi_le_mul {X Y : Mat} (h : ‖X‖ + ‖Y‖ ≤ 1 / 6) :
+    ‖psi X Y‖ ≤ 3 / 2 * (‖X‖ + ‖Y‖) := by
+  have hb := norm_bch_le_mul (𝕂 := ℂ) (X := Complex.I • X) (Y := Complex.I • Y)
+    (by rwa [norm_I_smul', norm_I_smul'])
+  rw [norm_I_smul', norm_I_smul'] at hb
+  rwa [psi, norm_smul, norm_neg, Complex.norm_I, one_mul]
+
 /-- The core's argument for `eq:product-lipschitz`, for a holomorphic `F` of two variables which is
 bounded by `1/2` and vanishes on `Y = 0`: Cauchy's estimate in the first variable and the lemma of
 Schwarz in the second give `‖∂₁F(X, Y)‖ ≤ 256 ‖Y‖`, and the mean value inequality the claim. -/

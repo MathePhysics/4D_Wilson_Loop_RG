@@ -107,7 +107,7 @@ lemma fixed_exists [NeZero N] (hrM : 0 < rM) (B : Form1 N n) (hB : normC y h μ 
     norm_iotaC H hrM z
   have hrB : ‖restrictC y h μ B‖ ≤ r0 h rM ^ 2 / (192 * ((2 * h + 1 : ℕ) : ℝ) ^ 6) := hB
   obtain ⟨z, ⟨hz, hfix⟩, huniq, hbd⟩ := UnitAverageBond.unit_fixed_point_analytic (Lr_ge_one h) hr
-    (r0_le_one h rM) ((iotaC V y μ h).restrictScalars ℝ) hι (fun X => Ct V X y μ h) hCa hCb hC0 hCD _ hrB
+    (r0_le_one h rM) ((iotaC V y μ h).restrictScalars ℝ) hι (fun X => Ct V X y μ h) hCa.differentiableOn hCb hC0 hCD _ hrB
   have hred : ∀ z, Ct V (restrictC y h μ B - iotaC V y μ h z) y μ h = Ct V (B - iotaC V y μ h z) y μ h := fun z => by
     rw [Ct_restrictC H hrM (B - iotaC V y μ h z)]
     congr 1

@@ -142,6 +142,15 @@ theorem proj_conjTranspose [NeZero N] (hG : G.LieInput) (X : Mat) :
     unfold ntr; rw [Matrix.trace_mul_comm]]
   rw [(orth_iff G).mp (fun Z hZ => proj_orth hG X hZ) Z hZ, map_zero]
 
+/-- `π` maps the Hermitian matrices into `𝔤` (`lem:norms`(iv): `π(X^*) = (πX)^*`, with
+`GaugeGroup.mem_lie_iff`). -/
+theorem proj_mem_lie (hG : G.LieInput) {X : Mat} (hX : Xᴴ = X) : piProj hG X ∈ G.lie := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · rw [show piProj hG X = 0 from Matrix.ext fun i ↦ i.elim0]
+    exact G.zero_mem_lie
+  · have : NeZero N := ⟨hN.ne'⟩
+    exact GaugeGroup.mem_lie_iff.2 ⟨proj_mem hG X, by rw [← proj_conjTranspose, hX]⟩
+
 /-- `lem:norms`(iii): for `U ∈ G^c`, `Ad_U` commutes with `π`. -/
 theorem proj_Ad [NeZero N] (hG : G.LieInput) {U : GLN} (hU : U ∈ G.complexified) (X : Mat) :
     piProj hG (Ad U X) = Ad U (piProj hG X) := by

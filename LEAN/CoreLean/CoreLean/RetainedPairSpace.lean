@@ -20,10 +20,13 @@ import CoreLean.RetainedMinimalOrbitStatement
   gauge transformation `v` (values in `G`) with `U^v = e^{ia₀A}` on the bonds of `□`, and
   `a_j‖A‖_∞, a_j²‖∇_{id}A‖_∞ ≤ (s_□/a_j)B_rα₀` (`eq:pair-space-real`). Here `s_□` is the longest side, and the
   component `(∇A)_{μν}(x)` is formed where its cell lies in `□`.
+* `DerivedBounds`: the condition (iv) for a real part `U` and a configuration `𝐔` of the torus. It uses
+  `derivedMinimiser` (`def:derived-minimiser`) of order `m` on every union `Z ⊂ X` of cubes of `π_{m-1}`, and the
+  bounds `eq:pair-space-derived` on the plaquettes and bonds of `Z^{∼-2}` (operation `∼` of `π_{m-1}`).
+  `DerivedBounds.mono`: it weakens as `α₀` grows; `DerivedBounds.anti_congr`: it passes to the subsets `Y ⊆ X` and
+  reads the configurations on the bonds of `Y` only.
 * `PairSpaceRep`: the conditions (i)–(iv) for a representative `𝐔 = e^{ia₀A'}U` with the real part `U`. The second
-  entry takes values in `𝔤^c`, as a point of `(G^c)^𝖻 × (𝔤^c)^𝖻`. Condition (iv) uses `derivedMinimiser`
-  (`def:derived-minimiser`) of order `m` on every union `Z ⊂ X` of cubes of `π_{m-1}`, and the bounds
-  `eq:pair-space-derived` on the plaquettes and bonds of `Z^{∼-2}` (operation `∼` of `π_{m-1}`).
+  entry takes values in `𝔤^c`, as a point of `(G^c)^𝖻 × (𝔤^c)^𝖻`. Condition (iv) is `DerivedBounds`.
 * **`pairSpace`** `= 𝔘^c_j(X; α₀, α₁, γ₀)`, **`pairSpace₂`** `= 𝔘^c_j(X; α₀, α₁)`.
 
 The definition is stated for every `X` and `j`; the manuscript's sets are those with `X ∈ 𝐃_j` (`IsLocDomain`)
@@ -132,6 +135,71 @@ def BoxGauge (U : Cfg) (j : ℕ) (B : CoverGridBox) (K : ℝ) : Prop :=
       x + coverUnit μ + coverUnit ν ∈ B.fineSites (boxWidth S j) 0 →
       sp S.L S.k j ^ 2 * ‖((a0 S : ℂ))⁻¹ • (A ν (x + coverUnit μ) - A ν x)‖ ≤ K)
 
+/-! ### The condition on the derived configurations -/
+
+variable {hG : G.LieInput} in
+/-- **The condition (iv) of `def:pair-space`** for a real part `U` and a configuration `𝐔 = V` of the torus, at the
+scale `j`, on `X`, with the constant `α₀`: for `1 ≤ m ≤ j` (and `m ≤ k`) and every union `Z ⊂ X` of cubes of
+`π_{m-1}`, the derived configurations `U_{m,Z}(𝐔; U)` and `U_{m,Z}(U; U)` of `def:derived-minimiser` (the order
+`m` of the minimal sequences of `Z`, with the constants `P` and `M_c = L^{mc}`) are defined
+(`DerivedHypotheses`), and each of them, `W`, satisfies `eq:pair-space-derived`:
+`|W(∂p) - id| ≤ (a_m/a_j) α₀ (a₀/a_m)²` for the plaquettes `p` and `a_m³ ‖J(W)(b)‖ ≤ (a_m/a_j) α₀` for the bonds
+`b` of `Z^{∼-2}`, the operation `∼` being that of `π_{m-1}`.  `U` and `V` are read on the bonds of the sets `Z`
+only (`DerivedBounds.anti_congr`). -/
+def DerivedBounds (P : DerivedConstants hG S.L) (mc : ℕ) (hmc : mc ≤ S.mT) (hm : P.m₁ ≤ mc) (j : ℕ)
+    (X : Set Torus) (α₀ : ℝ) (U V : Cfg) : Prop :=
+  ∀ m (_ : 1 ≤ m) (_ : m ≤ j) (hmk : m ≤ S.k) (Z : Set Torus), Z ⊆ X →
+    IsCubeUnion S (gridSide S (S.L ^ S.mM) (m - 1)) Z →
+    DerivedHypotheses S hG P mc m hmk hmc hm Z U V ∧ DerivedHypotheses S hG P mc m hmk hmc hm Z U U ∧
+    ∀ W : Cfg, (W = derivedMinimiser S hG P mc m hmk hmc hm Z U V ∨
+        W = derivedMinimiser S hG P mc m hmk hmc hm Z U U) →
+      (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) (m - 1)) 2 Z)) μ ν x →
+        hs ((plaq W μ ν x : Mat) - 1) ≤ sp S.L S.k m / sp S.L S.k j * α₀ * (a0 S / sp S.L S.k m) ^ 2) ∧
+      (∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) (m - 1)) 2 Z)) μ →
+        sp S.L S.k m ^ 3 * ‖current (aC S) hG W μ x‖ ≤ sp S.L S.k m / sp S.L S.k j * α₀)
+
+namespace DerivedBounds
+
+variable {S} {hG : G.LieInput} {P : DerivedConstants hG S.L} {mc : ℕ} {hmc : mc ≤ S.mT} {hm : P.m₁ ≤ mc}
+  {j : ℕ} {X Y : Set (Tor (ellT S.L S.mT))} {α₀ α₀' : ℝ} {U U' V V' : Config N (SequenceAverages.N0 S)}
+
+/-- The condition (iv) weakens as `α₀` grows. -/
+theorem mono (h : DerivedBounds S P mc hmc hm j X α₀ U V) (hα : α₀ ≤ α₀') :
+    DerivedBounds S P mc hmc hm j X α₀' U V := by
+  have hsp : ∀ i, 0 ≤ sp S.L S.k i := fun i ↦ (Lattices.sp_pos (k := S.k) S.Lpos i).le
+  intro m hm1 hmj hmk Z hZ hZc
+  obtain ⟨h₁, h₂, h₃⟩ := h m hm1 hmj hmk Z hZ hZc
+  refine ⟨h₁, h₂, fun W hW ↦ ⟨fun μ ν x hμν hx ↦ ?_, fun μ x hx ↦ ?_⟩⟩
+  · refine ((h₃ W hW).1 μ ν x hμν hx).trans ?_
+    gcongr
+    exact div_nonneg (hsp m) (hsp j)
+  · refine ((h₃ W hW).2 μ x hx).trans ?_
+    gcongr
+    exact div_nonneg (hsp m) (hsp j)
+
+/-- **The condition (iv) passes to the subsets and reads the configurations on their bonds only**: the
+derived configurations on a union `Z ⊂ Y` of cubes read `U` and `V` on the bonds of `Z`, which are bonds of `Y`
+(`derivedMinimiser_congr`). -/
+theorem anti_congr (hYX : Y ⊆ X) (hU : ∀ μ x, x ∈ bondsOf (fineSet S Y) μ → U μ x = U' μ x)
+    (hV : ∀ μ x, x ∈ bondsOf (fineSet S Y) μ → V μ x = V' μ x)
+    (h : DerivedBounds S P mc hmc hm j X α₀ U V) : DerivedBounds S P mc hmc hm j Y α₀ U' V' := by
+  intro m hm1 hmj hmk Z hZ hZc
+  obtain ⟨h₁, h₂, h₃⟩ := h m hm1 hmj hmk Z (hZ.trans hYX) hZc
+  set T := derivedReblock S hG P mc m hmk hmc hm Z
+  have hZY : SeqDom.ef T ⁻¹' Z ⊆ fineSet S Y := fun _ hx ↦ hZ hx
+  have eU := restrictSupport_congr_of_subset hZY hU
+  have eV := restrictSupport_congr_of_subset hZY hV
+  refine ⟨?_, ?_, fun W hW' ↦ h₃ W ?_⟩
+  · unfold DerivedHypotheses at h₁ ⊢
+    rwa [← eU, ← eV]
+  · unfold DerivedHypotheses at h₂ ⊢
+    rwa [← eU]
+  · rcases hW' with rfl | rfl
+    · exact Or.inl (derivedMinimiser_congr S hG P mc m hmk hmc hm Z eU eV).symm
+    · exact Or.inr (derivedMinimiser_congr S hG P mc m hmk hmc hm Z eU eU).symm
+
+end DerivedBounds
+
 /-! ### The conditions of `def:pair-space` -/
 
 variable {S} {hG : G.LieInput}
@@ -164,21 +232,9 @@ structure PairSpaceRep (Q : PairSetting hG S) (j : ℕ) (X : Set Torus) (α₀ �
   /-- (iii) `𝐉` is of the size `γ₀` at scale `j` on `X` with respect to `U`. -/
   second_size : IsOfSize S hG Q.βd X (supportedConfigValue S (fineSet S X) U) j γ₀ (formValue S X q.2)
   /-- (iv) The derived configurations of the orders `m ≤ j` on the unions `Z ⊂ X` of cubes of `π_{m-1}` are
-  defined, and both satisfy `eq:pair-space-derived` on `Z^{∼-2}`. -/
-  derived : ∀ m (hm1 : 1 ≤ m) (hmj : m ≤ j) (hmk : m ≤ S.k) (Z : Set Torus), Z ⊆ X →
-    IsCubeUnion S (gridSide S (S.L ^ S.mM) (m - 1)) Z →
-    DerivedHypotheses S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z
-      (supportedConfigValue S (fineSet S X) U) (pairConfig S q) ∧
-    DerivedHypotheses S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z
-      (supportedConfigValue S (fineSet S X) U) (supportedConfigValue S (fineSet S X) U) ∧
-    ∀ W : Cfg, (W = derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z
-          (supportedConfigValue S (fineSet S X) U) (pairConfig S q) ∨
-        W = derivedMinimiser S hG Q.P Q.mc m hmk Q.mc_le Q.m₁_le Z
-          (supportedConfigValue S (fineSet S X) U) (supportedConfigValue S (fineSet S X) U)) →
-      (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) (m - 1)) 2 Z)) μ ν x →
-        hs ((plaq W μ ν x : Mat) - 1) ≤ sp S.L S.k m / sp S.L S.k j * α₀ * (a0 S / sp S.L S.k m) ^ 2) ∧
-      (∀ μ x, x ∈ bondsOf (fineSet S (tildeNeg S (gridSide S (S.L ^ S.mM) (m - 1)) 2 Z)) μ →
-        sp S.L S.k m ^ 3 * ‖current (aC S) hG W μ x‖ ≤ sp S.L S.k m / sp S.L S.k j * α₀)
+  defined, and both satisfy `eq:pair-space-derived` on `Z^{∼-2}` (`DerivedBounds`). -/
+  derived : DerivedBounds S Q.P Q.mc Q.mc_le Q.m₁_le j X α₀ (supportedConfigValue S (fineSet S X) U)
+    (pairConfig S q)
 
 /-- **`𝔘^c_j(X; α₀, α₁, γ₀)`** (`def:pair-space`): the pairs on the bonds of `X` with a representative satisfying
 the conditions (i)–(iv). -/

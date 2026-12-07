@@ -15,21 +15,13 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 
-omit [NeZero N] in
-private theorem imW_conjugate (v W : GLN) : imW (v * W * v⁻¹) = Ad v (imW W) := by
-  have hInv : (v * W * v⁻¹)⁻¹ = v * W⁻¹ * v⁻¹ := by group
-  rw [imW, hInv, imW, Ad_smul, Ad_sub]
-  rfl
-
-/-- The physical current is covariant under the real gauge transformation. -/
+/-- The physical current is covariant under the real gauge transformation
+(`CoreLean.current_gauge`). -/
 theorem gauge_current_covariance {G : GaugeGroup N} (hG : G.LieInput)
     (hComplex : G.carrier ≤ G.complexified) (a : ℂ) (U : Cfg)
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, u x ∈ G.carrier) :
-    current a hG (U.gauge u) = AdF1 u (current a hG U) := by
-  have hF : curv a hG (U.gauge u) = AdF2 u (curv a hG U) := by
-    funext μ ν x
-    simp only [curv, AdF2, plaq_gauge, imW_conjugate, proj_Ad hG (hComplex (hu x)), Ad_smul]
-  rw [current, hF, Ds2_gauge, current]
+    current a hG (U.gauge u) = AdF1 u (current a hG U) :=
+  current_gauge a hG U fun x => hComplex (hu x)
 
 /-- Both the plaquette and current parts of the regularity bound survive
 the real gauge transformation of the induction. -/

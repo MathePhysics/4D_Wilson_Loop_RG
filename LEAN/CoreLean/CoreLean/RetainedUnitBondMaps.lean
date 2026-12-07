@@ -196,7 +196,7 @@ lemma Ct_fun_eq (hrM : 0 < rM) : (fun B => Ct V B y μ h) = gt y μ h A ∘ Tmap
 lemma Ct_bound (hrM : 0 < rM) (B : Form1 N n) (hB : normC y h μ B < r0 h rM) :
     ‖Ct V B y μ h‖ ≤ 4 * normC y h μ B ^ 2 / r0 h rM ^ 2 := by
   rw [Ct_eq_gt H hrM, ← norm_Tmap H B]
-  exact UnitRemainder.remainder_square (r0_pos hrM) (gt_analytic H hrM) (gt_bound H hrM) (gt_zero H)
+  exact UnitRemainder.remainder_square (r0_pos hrM) (gt_analytic H hrM).differentiableOn (gt_bound H hrM) (gt_zero H)
     (gt_hasFDerivAt H hrM) (by rw [mem_ball, dist_zero_right, norm_Tmap H]; exact hB)
 
 /-- **`eq:unit-remainder`, the second bound**. -/
@@ -205,7 +205,7 @@ lemma Ct_lipschitz (hrM : 0 < rM) (B B' : Form1 N n) (hB : normC y h μ B ≤ r0
     ‖Ct V B y μ h - Ct V B' y μ h‖ ≤
       16 / r0 h rM ^ 2 * max (normC y h μ B) (normC y h μ B') * normC y h μ (B - B') := by
   rw [Ct_eq_gt H hrM, Ct_eq_gt H hrM, ← norm_Tmap H B, ← norm_Tmap H B', ← norm_Tmap H (B - B'), map_sub]
-  exact UnitRemainder.remainder_lipschitz (r0_pos hrM) (gt_analytic H hrM) (gt_bound H hrM)
+  exact UnitRemainder.remainder_lipschitz (r0_pos hrM) (gt_analytic H hrM).differentiableOn (gt_bound H hrM)
     (gt_hasFDerivAt H hrM).fderiv (by rw [norm_Tmap H]; exact hB) (by rw [norm_Tmap H]; exact hB')
 
 /-- The derivative of `C̃(·)(c)`: `‖D_BC̃(B)Y‖ ≤ 16‖B‖_c‖Y‖_c/r₀²` for `‖B‖_c ≤ r₀/4`. -/

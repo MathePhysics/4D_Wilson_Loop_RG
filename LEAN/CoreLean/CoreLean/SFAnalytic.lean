@@ -10,6 +10,8 @@ with a parameter, and the cones of `prop:relative-average-order`).
   averages `Q_j(U(p))B` are analytic in `p` at a bond of the level `j`, for an analytic family `U` of configurations.
 -/
 import CoreLean.SFPosVec
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Constructions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -31,32 +33,19 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- **The partial derivative of an analytic function of two variables is analytic.** -/
+/-- **The partial derivative of an analytic function of two variables is analytic**
+(`AnalyticAt.fderiv_curry_right_curry_left`). -/
 lemma analyticAt_partial_fderiv {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup G]
     [NormedSpace ℂ G] [CompleteSpace G] (f : E × F → G) {x₀ : E} (hf : AnalyticAt ℂ f (x₀, 0)) :
-    AnalyticAt ℂ (fun x => fderiv ℂ (fun b => f (x, b)) 0) x₀ := by
-  have hD := hf.fderiv
-  have hpair : AnalyticAt ℂ (fun x : E => (x, (0 : F))) x₀ :=
-    (ContinuousLinearMap.inl ℂ E F).analyticAt x₀
-  have hcomp : AnalyticAt ℂ (fun x => fderiv ℂ f (x, 0)) x₀ := hD.comp_of_eq hpair rfl
-  have hg : AnalyticAt ℂ (fun x => (fderiv ℂ f (x, 0)).comp (ContinuousLinearMap.inr ℂ E F)) x₀ :=
-    ((ContinuousLinearMap.compL ℂ F (E × F) G).flip (ContinuousLinearMap.inr ℂ E F)).analyticAt _ |>.comp_of_eq hcomp rfl
-  refine hg.congr ?_
-  have hev : ∀ᶠ x in 𝓝 x₀, AnalyticAt ℂ f (x, 0) :=
-    hpair.continuousAt.eventually (hf.eventually_analyticAt)
-  filter_upwards [hev] with x hx
-  have h1 : HasFDerivAt (fun b : F => (x, b)) (ContinuousLinearMap.inr ℂ E F) 0 := by
-    simpa using ((ContinuousLinearMap.inr ℂ E F).hasFDerivAt (x := (0 : F))).const_add (x, (0 : F))
-  have h2 : HasFDerivAt f (fderiv ℂ f (x, 0)) (x, 0) := hx.differentiableAt.hasFDerivAt
-  exact ((h2.comp (0 : F) (by simpa using h1)).fderiv).symm
+    AnalyticAt ℂ (fun x => fderiv ℂ (fun b => f (x, b)) 0) x₀ :=
+  hf.fderiv_curry_right_curry_left
 
-/-- An analytic family of continuous linear maps applied to an analytic family of vectors. -/
+/-- An analytic family of continuous linear maps applied to an analytic family of vectors
+(`AnalyticAt.clm_apply`). -/
 lemma clm_apply_analyticAt {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [NormedAddCommGroup G]
     [NormedSpace ℂ G] {L : E → F →L[ℂ] G} {v : E → F} {p₀ : E} (hL : AnalyticAt ℂ L p₀) (hv : AnalyticAt ℂ v p₀) :
-    AnalyticAt ℂ (fun p => L p (v p)) p₀ := by
-  have hA : AnalyticAt ℂ (fun x : F × (F →L[ℂ] G) => x.2 x.1) (v p₀, L p₀) :=
-    (ContinuousLinearMap.apply ℂ G : F →L[ℂ] (F →L[ℂ] G) →L[ℂ] G).analyticAt_bilinear (v p₀, L p₀)
-  exact hA.comp_of_eq (hv.prod hL) rfl
+    AnalyticAt ℂ (fun p => L p (v p)) p₀ :=
+  hL.clm_apply hv
 
 variable {n : ℕ} [NeZero n]
 

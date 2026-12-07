@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Lattice
 `CoreLean.WilsonLoop.haar G` is the Haar measure `Measure.haarMeasure ⊤` of the gauge group, and
 `CoreLean.WilsonLoop.haarField G n` is its product over the positive bonds.  This file checks
 that this Haar measure is the normalised one, so that `dU` is a probability measure, as in
-[WL] l.91.
+[WL] (after `eq:lattice-measure`).
 
 ## Main statements
 

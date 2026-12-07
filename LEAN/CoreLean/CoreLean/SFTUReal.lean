@@ -4,11 +4,13 @@
 whose transports and averages lie in `G`, so that `Δ_𝖺(𝐔)` preserves the forms with values in `𝔤`").
 
 * `ntr_herm_im`, `ntr_skew_re`: `tr HK` is real and `tr KH` is imaginary for hermitian `H`, `K` and skew `K`;
-* `Ad_herm`, `reW_herm`, `imW_herm`, `Dfw1_herm`, `Dbw1_herm`, `D1_herm`, `Ds1_herm`, `pexp_herm`, `commP_skew`;
+* `Ad_herm`, `Dfw1_herm`, `Dbw1_herm`, `D1_herm`, `Ds1_herm`, `pexp_herm`, `commP_skew`;
 * `hessTerm_im`, `hessForm_im`: the form `β(A, A)` of `eq:hessian-form` is real at a gauge field for hermitian `A`;
 * `pair0_herm_im`, `pair2_herm_im`;
 * `Pop_cstar`: `P` of the fine model commutes with `λ ↦ λ^*` for unitary links and transports (the proof of
   `Pop_cstar_triv` with `QpStar_cstar`, `avgW_cstar`, `Gp'_cstar`).
+
+`reW_herm` and `imW_herm` are in `CoreLean.Lattice`.
 -/
 import CoreLean.SFQReal
 
@@ -48,20 +50,6 @@ lemma Ad_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) {X : Mat} 
 lemma inv_unitary {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) :
     ((W⁻¹ : GLN) : Mat) ∈ unitaryGroup (Fin N) ℂ := by
   rw [inv_coe_unitary hW, ← Matrix.star_eq_conjTranspose]; exact Unitary.star_mem hW
-
-lemma reW_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) : (reW W)ᴴ = reW W := by
-  unfold reW
-  rw [inv_coe_unitary hW, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose]
-  simp only [one_div, star_inv₀, Complex.star_def, map_ofNat]
-  rw [add_comm]
-
-lemma imW_herm {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) : (imW W)ᴴ = imW W := by
-  unfold imW
-  rw [inv_coe_unitary hW, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose]
-  have e : star (1 / (2 * Complex.I) : ℂ) = -(1 / (2 * Complex.I)) := by
-    simp only [one_div, star_inv₀, star_mul', Complex.star_def, Complex.conj_I, map_ofNat]
-    field_simp
-  rw [e, neg_smul, ← smul_neg, neg_sub]
 
 lemma Dfw1_herm {U : Config N n} (hU : U.IsGaugeField) {f : Site n → Mat} (hf : ∀ x, (f x)ᴴ = f x) (μ : Fin 4)
     (x : Site n) : (Dfw 1 U μ f x)ᴴ = Dfw 1 U μ f x := by

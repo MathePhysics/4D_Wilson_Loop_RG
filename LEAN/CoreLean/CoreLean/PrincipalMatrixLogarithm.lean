@@ -19,6 +19,11 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 def principalLog (W : Mat) : Mat :=
   ∫ t : ℝ in 0..1, (W - 1) * (1 + t • (W - 1))⁻¹ʳ
 
+/-- The principal logarithm of the identity vanishes. -/
+@[simp]
+theorem principalLog_one : principalLog (1 : Mat) = 0 := by
+  simp [principalLog]
+
 /-- The series chart lies in the slit-plane domain. -/
 theorem principalLog_domain_of_norm_lt_one [NeZero N] {W : Mat} (hW : ‖W - 1‖ < 1) :
     spectrum ℂ W ⊆ Complex.slitPlane := by

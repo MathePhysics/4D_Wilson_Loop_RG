@@ -95,7 +95,7 @@ theorem oneCube_family {G : GaugeGroup N} {E₁ E₂ : Type*} [NormedAddCommGrou
   have hX := fun ι => X_single (hω ι)
   refine ⟨fun _ => mul_nonneg (Real.exp_pos _).le hb, fun ι Φ hΦ f => ?_, fun ι Φ hΦ f y hy => ?_,
     fun ι Φ hΦ f y hy => ?_, fun ι Φ Φ' h => hloc ι Φ Φ' (by rw [← hX ι]; exact h),
-    fun ι U v hΦ => hholo ι U v (by rw [← hX ι]; exact hΦ),
+    fun ι U v _ _ _ φ _ hΦ => holo_of_analyticAt (hholo ι U v (by rw [← hX ι]; exact hΦ)) φ,
     fun ι Φ u hu hΦ hΦ' f => hcov ι Φ u hu (by rw [← hX ι]; exact hΦ) (by rw [← hX ι]; exact hΦ') f, ?_⟩
   · rw [(hfl ι).2]
     exact hreads ι Φ (by rw [← hX ι]; exact hΦ) f
@@ -152,7 +152,7 @@ theorem oneCube_family_near {G : GaugeGroup N} {E₁ E₂ : Type*} [NormedAddCom
   have hX := fun ι => X_single (hω ι)
   refine ⟨fun _ => mul_nonneg (Real.exp_pos _).le hb, fun ι Φ hΦ f => ?_, fun ι Φ hΦ f y hy => ?_,
     fun ι Φ hΦ f y hy => ?_, fun ι Φ Φ' h => hloc ι Φ Φ' (by rw [← hX ι]; exact h),
-    fun ι U v hΦ => hholo ι U v (by rw [← hX ι]; exact hΦ),
+    fun ι U v _ _ _ φ _ hΦ => holo_of_analyticAt (hholo ι U v (by rw [← hX ι]; exact hΦ)) φ,
     fun ι Φ u hu hΦ hΦ' f => hcov ι Φ u hu (by rw [← hX ι]; exact hΦ) (by rw [← hX ι]; exact hΦ') f, ?_⟩
   · rw [(hfl ι).2]
     exact hreads ι Φ (by rw [← hX ι]; exact hΦ) f
@@ -255,7 +255,7 @@ theorem oneCube_family_self {G : GaugeGroup N} {E₁ E₂ : Type*} [NormedAddCom
   have hX := fun ι => X_single (hω ι)
   refine ⟨fun _ => hb, fun ι Φ hΦ f => ?_, fun ι Φ hΦ f y hy => ?_,
     fun ι Φ hΦ f y hy => ?_, fun ι Φ Φ' h => hloc ι Φ Φ' (by rw [← hX ι]; exact h),
-    fun ι U v hΦ => hholo ι U v (by rw [← hX ι]; exact hΦ),
+    fun ι U v _ _ _ φ _ hΦ => holo_of_analyticAt (hholo ι U v (by rw [← hX ι]; exact hΦ)) φ,
     fun ι Φ u hu hΦ hΦ' f => hcov ι Φ u hu (by rw [← hX ι]; exact hΦ) (by rw [← hX ι]; exact hΦ') f, ?_⟩
   · rw [(hfl ι).2]
     exact hreads ι Φ (by rw [← hX ι]; exact hΦ) f

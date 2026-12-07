@@ -86,6 +86,37 @@ def lieCSubmodule (hG : G.LieInput) : Submodule ℂ Mat where
 lemma mem_lieCSubmodule (hG : G.LieInput) {X : Mat} : X ∈ lieCSubmodule hG ↔ X ∈ G.lieC :=
   Iff.rfl
 
+/-- `𝔤` as a real linear subspace of `M_N(ℂ)` (the first sentence of `lem:lie-algebra`). -/
+def lieSubmodule (hG : G.LieInput) : Submodule ℝ Mat where
+  carrier := G.lie
+  zero_mem' := G.zero_mem_lie
+  add_mem' hA hB := hG.add_mem _ hA _ hB
+  smul_mem' r _ hA := G.smul_mem_lie hA r
+
+@[simp]
+lemma mem_lieSubmodule (hG : G.LieInput) {A : Mat} : A ∈ lieSubmodule hG ↔ A ∈ G.lie :=
+  Iff.rfl
+
+/-- `𝔤` is closed under finite sums. -/
+theorem LieInput.sum_mem (hG : G.LieInput) {ι : Type*} (s : Finset ι) {f : ι → Mat}
+    (hf : ∀ i ∈ s, f i ∈ G.lie) : ∑ i ∈ s, f i ∈ G.lie :=
+  (lieSubmodule hG).sum_mem hf
+
+/-- `𝔤` is closed under differences. -/
+theorem LieInput.sub_mem (hG : G.LieInput) {A B : Mat} (hA : A ∈ G.lie) (hB : B ∈ G.lie) :
+    A - B ∈ G.lie :=
+  (lieSubmodule hG).sub_mem hA hB
+
+/-- **`𝔤` is the set of the Hermitian matrices of `𝔤^c`** (`def:group`(i): `𝔤^c = 𝔤 ⊕ i𝔤`
+with `𝔤` Hermitian and `i𝔤` anti-Hermitian). -/
+theorem mem_lie_iff {X : Mat} : X ∈ G.lie ↔ X ∈ G.lieC ∧ Xᴴ = X := by
+  refine ⟨fun hX ↦ ⟨lie_subset_lieC hX, hX.1⟩, fun ⟨hX, hXh⟩ ↦ ?_⟩
+  obtain ⟨A, hA, B, hB, rfl⟩ := hX
+  rw [conjTranspose_add, conjTranspose_smul, hA.1, hB.1, add_right_inj, star_def, conj_I,
+    neg_smul, neg_eq_iff_add_eq_zero, ← add_smul, ← two_mul] at hXh
+  rw [(smul_eq_zero.1 hXh).resolve_left (by simp), smul_zero, add_zero]
+  exact hA
+
 /-- The commutator of two elements of `𝔤` lies in `𝔤^c`. -/
 lemma commutator_lie_mem (hG : G.LieInput) {A B : Mat} (hA : A ∈ G.lie) (hB : B ∈ G.lie) :
     A * B - B * A ∈ G.lieC := by

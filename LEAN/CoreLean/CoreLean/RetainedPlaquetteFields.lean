@@ -76,11 +76,7 @@ private theorem retainedBaseRegWideReblock_same {G : GaugeGroup N} (S : SeqDom) 
   subst m
   let T := retainedBaseReblock S S.mM hm hCells
   let T' : Blocks.DomSeq (SequenceAverages.N0 S) := T.toDomSeq
-  have hd : T' = S.toDomSeq := by
-    dsimp only [T', T]
-    cases S
-    simp [retainedBaseReblock, SeqDom.toDomSeq, SeqDom.ef]
-    rfl
+  have hd : T' = S.toDomSeq := toDomSeq_retainedBaseReblock S hm hCells
   have hReg' : T'.RegWide G S.mM U a (dirichletRegularSites T Set.univ) true := hReg
   rw [retained_plaquette_fields_torus_region, hd] at hReg'
   exact hReg'

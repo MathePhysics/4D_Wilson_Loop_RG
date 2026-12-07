@@ -170,9 +170,17 @@ structure IsWalkFamily (G : GaugeGroup N) {E₁ E₂ : Type*} [NormedAddCommGrou
         Real.exp (-(δ * (ω ι).dist y.1 y'.1)) * κ₁.blk Φ.U f y'
   /-- (W2) the term depends on the quadruple on `X(ω)` only -/
   local_quad : ∀ ι Φ Φ', Φ.EqOn Φ' (ω ι).X → K ι Φ = K ι Φ'
-  /-- (W2) holomorphy in `(A', K, ψ, p)` at a fixed gauge field -/
-  holo : ∀ ι (U : Config N (SequenceAverages.N0 S)) v, Admissible hD RW 𝔔 (ω ι).X (Quad.move U v) →
-    AnalyticAt ℂ (fun v' => K ι (Quad.move U v')) v
+  /-- (W2) holomorphy in the `𝔤^c`-valued `(A', K, ψ, p)` at a fixed gauge field (the core's, l. 9726: the pairs have
+  their entries in `𝔤^c`, and the local domains are open among these only, `IsLocalDomains`): along every
+  complex-linear family `w ↦ v + φw` of `𝔤^c`-valued entries -/
+  holo : ∀ ι (U : Config N (SequenceAverages.N0 S))
+    (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S))
+    {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
+    (∀ w, LieCQuad G (v + φ w)) → Admissible hD RW 𝔔 (ω ι).X (Quad.move U v) →
+      AnalyticAt ℂ (fun w => K ι (Quad.move U (v + φ w))) 0
   /-- (W2) covariance under the complex gauge transformations mapping an admissible quadruple to an admissible one -/
   covariant : ∀ ι Φ (u : Site (SequenceAverages.N0 S) → GLN), (∀ x, u x ∈ G.complexified) →
     Admissible hD RW 𝔔 (ω ι).X Φ → Admissible hD RW 𝔔 (ω ι).X (Φ.gauge u) → ∀ f,
@@ -185,6 +193,19 @@ structure IsWalkFamily (G : GaugeGroup N) {E₁ E₂ : Type*} [NormedAddCommGrou
 def IsWalkExpansion {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂]
     [NormedSpace ℂ E₂] {I : Type*} (K : I → Quad S N → E₁ →L[ℂ] E₂) (Φ : Quad S N) (Kop : E₁ →L[ℂ] E₂) : Prop :=
   ∀ f, HasSum (fun ι => K ι Φ f) (Kop f)
+
+/-- **Holomorphy in all matrix-valued directions gives (W2)**: the composition with `w ↦ v + φw`. -/
+lemma holo_of_analyticAt {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] {F : Quad S N → E₂}
+    {U : Config N (SequenceAverages.N0 S)}
+    {v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S)}
+    (h : AnalyticAt ℂ (fun v' => F (Quad.move U v')) v) {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))) :
+    AnalyticAt ℂ (fun w => F (Quad.move U (v + φ w))) 0 := by
+  have h2 : AnalyticAt ℂ (fun w : W => v + φ w) 0 := analyticAt_const.add (φ.analyticAt 0)
+  have h1 : AnalyticAt ℂ (fun v' => F (Quad.move U v')) ((fun w : W => v + φ w) 0) := by simpa using h
+  exact AnalyticAt.comp (g := fun v' => F (Quad.move U v')) (f := fun w : W => v + φ w) h1 h2
 
 end Defs
 

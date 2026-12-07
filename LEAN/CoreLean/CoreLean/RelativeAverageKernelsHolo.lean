@@ -2,9 +2,10 @@
 `lem:average-kernels` of BALABAN_CORE.tex, continued: the holomorphy of the site factors and of the gauge transformations of the levels.
 
 Part 4 of the declarations of `RelativeAverageKernels`, which imports all parts; the parts are a linear chain in the
-original order.
+original order. Cauchy's estimate as a Lipschitz bound (`lip_half_ball`) is in `CoreLean.HolomorphicEstimates`.
 -/
 import CoreLean.RelativeAverageKernelsDeriv
+import CoreLean.HolomorphicEstimates
 
 open Matrix NormedSpace Filter Topology Metric
 open scoped Matrix.Norms.L2Operator
@@ -877,33 +878,6 @@ theorem order_v_lip_Q' (h : ℕ) (hh : 1 ≤ h) :
   calc M * (∑ m ∈ Finset.range nl, (Lr ^ (nl - m))⁻¹) * s₀ ≤ M * (1 / 2) * s₀ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hg hM0) hs₀
     _ = 2 * Cqm * k * s₀ := by rw [hM]; ring
-
-
-/-- **Cauchy's estimate as a Lipschitz bound**: a map holomorphic on the ball of radius `R` and bounded by `K` there is
-Lipschitz continuous with the constant `2K/R` on the ball of radius `R/2` (the step from the holomorphy and the bounds of
-the backgrounds `A'_l` in `A'` to the hypothesis `‖A'^1_l - A'^2_l‖ ≤ kL^{-(n-l)}` of `order_v_lip`). -/
-theorem lip_half_ball {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F]
-    [NormedSpace ℂ F] {f : E → F} {R K : ℝ} (hR : 0 < R) (hf : DifferentiableOn ℂ f (ball 0 R))
-    (hK : ∀ y ∈ ball (0 : E) R, ‖f y‖ ≤ K) {x y : E} (hx : ‖x‖ ≤ R / 2) (hy : ‖y‖ ≤ R / 2) :
-    ‖f x - f y‖ ≤ 2 * K / R * ‖x - y‖ := by
-  have hK0 : 0 ≤ K := (norm_nonneg _).trans (hK 0 (mem_ball_self hR))
-  have hsub : closedBall (0 : E) (R / 2) ⊆ ball 0 R := closedBall_subset_ball (by linarith)
-  have hder : ∀ z ∈ closedBall (0 : E) (R / 2), ‖fderiv ℂ f z‖ ≤ 2 * K / R := fun z hz => by
-    have hzb := hsub hz
-    rw [mem_closedBall, dist_zero_right] at hz
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
-    have := SchwarzCauchy.cauchy_fderiv hf hK hzb v
-    rw [sub_zero] at this
-    calc _ ≤ K * ‖v‖ / (R - ‖z‖) := this
-      _ ≤ 2 * K / R * ‖v‖ := by
-          rw [div_le_iff₀ (by linarith)]
-          have e : 2 * K / R * ‖v‖ * (R - ‖z‖) = K * ‖v‖ * (2 * (R - ‖z‖) / R) := by field_simp
-          rw [e]
-          have : 1 ≤ 2 * (R - ‖z‖) / R := by rw [le_div_iff₀ hR]; linarith
-          nlinarith [mul_nonneg hK0 (norm_nonneg v)]
-  exact (convex_closedBall (0 : E) (R / 2)).norm_image_sub_le_of_norm_fderiv_le
-    (fun z hz => hf.differentiableAt (isOpen_ball.mem_nhds (hsub hz))) hder
-    (by rw [mem_closedBall, dist_zero_right]; exact hy) (by rw [mem_closedBall, dist_zero_right]; exact hx)
 
 end RelativeAverage
 end CoreLean

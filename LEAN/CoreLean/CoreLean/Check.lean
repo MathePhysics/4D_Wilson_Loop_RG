@@ -1656,7 +1656,7 @@ import CoreLean
 #print axioms CoreLean.UnitRemainder.deriv_small
 #print axioms CoreLean.UnitRemainder.remainder_lipschitz
 #print axioms CoreLean.UnitRemainder.remainder_square
-#print axioms CoreLean.UnitAverageBond.unit_fixed_point_analytic
+#print axioms CoreLean.UnitAverageBond.unit_fixed_point_of_differentiableOn
 #print axioms CoreLean.UnitAverageQ.inverse_bound
 #print axioms CoreLean.UnitAverageQ.q_inverse_bound
 #print axioms CoreLean.UnitAverageQ.E_small

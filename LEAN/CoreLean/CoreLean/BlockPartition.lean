@@ -84,6 +84,20 @@ structure DomSeq (N : ℕ) where
 
 namespace DomSeq
 
+omit [NeZero N] in
+/-- Two sequences of domains of the fine lattice with the same `L`, `k`, `m_𝕋`, domains and `RM`
+are equal. -/
+theorem ext {D D' : DomSeq N} (hL : D.L = D'.L) (hk : D.k = D'.k) (hmT : D.mT = D'.mT)
+    (hΩ : D.Ω = D'.Ω) (hRM : D.RM = D'.RM) : D = D' := by
+  obtain ⟨⟩ := D
+  obtain ⟨⟩ := D'
+  cases hL
+  cases hk
+  cases hmT
+  cases hΩ
+  cases hRM
+  rfl
+
 variable (S : DomSeq N)
 
 lemma dvd_N {j : ℕ} (hj : j ≤ S.k) : S.L ^ j ∣ N :=

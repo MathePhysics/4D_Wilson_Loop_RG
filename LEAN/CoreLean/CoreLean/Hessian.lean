@@ -32,6 +32,24 @@ def curv (hG : G.LieInput) (U : Config N n) : Form2 N n :=
 /-- The current `J(U) = D^*_U F(U)` (`eq:current`). -/
 def current (hG : G.LieInput) (U : Config N n) : Form1 N n := Ds2 a U (curv a hG U)
 
+/-- `eq:current-covariance` for the curvature: `F(U^u) = Ad_u F(U)` for a complex gauge
+transformation `u` with values in `G^c` (`lem:norms`(iii): `Ad_u` commutes with `π`). -/
+theorem curv_gauge (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.complexified) : curv a hG (U.gauge u) = AdF2 u (curv a hG U) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · exact Subsingleton.elim _ _
+  · have : NeZero N := ⟨hN.ne'⟩
+    funext μ ν x
+    simp only [curv, AdF2, plaq_gauge, imW_conj]
+    rw [← Ad, proj_Ad hG (hu x), Ad_smul]
+
+/-- `eq:current-covariance`: `J(U^u) = Ad_u J(U)` for a complex gauge transformation `u` with
+values in `G^c`; in particular for one with values in `G` when `G ⊆ G^c`
+(`CoreLean.carrier_le_complexified`, for a closed connected `G`). -/
+theorem current_gauge (hG : G.LieInput) (U : Config N n) {u : Site n → GLN}
+    (hu : ∀ x, u x ∈ G.complexified) : current a hG (U.gauge u) = AdF1 u (current a hG U) := by
+  rw [current, curv_gauge a hG U hu, Ds2_gauge, current]
+
 lemma plaq_swap (U : Config N n) (μ ν : Fin 4) (x : Site n) :
     plaq U ν μ x = (plaq U μ ν x)⁻¹ := by
   rw [plaq_eq, plaq_eq]; group

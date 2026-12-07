@@ -58,7 +58,7 @@ private theorem criticalSlice_segment_mem (hG : G.LieInput) (U : Cfg) {a₄ : �
     ring
 
 /-- Derivative of the affine-slice action slope along a real ray. -/
-theorem criticalSlice_slope_derivative
+theorem criticalSlice_slope_derivative {hG : G.LieInput}
     (T : Forms →ₗ[ℂ] Forms) (J : Forms) (Nπ : Lie[hG] → Forms) (A h : Lie[hG]) (s : ℝ)
     (hN : AnalyticAt ℂ Nπ (A + (s : ℂ) • h)) :
     HasDerivAt (fun t : ℝ => (⟪h.val,J + T (A + (t : ℂ) • h).val +

@@ -150,6 +150,21 @@ structure IsStepSequence (S : SeqDom) (n Mc : ℕ) : Prop where
   block : Mc ≤ S.L ^ S.mM
   sep : 27 ≤ S.R
 
+/-- A sequence of a step with the block size `M ≥ M_c'` is one with the block size `M ≥ M_c` for
+every `M_c ≤ M_c'`. -/
+theorem IsStepSequence.mono {S : SeqDom} {n Mc Mc' : ℕ} (hS : IsStepSequence S n Mc')
+    (hM : Mc ≤ Mc') : IsStepSequence S n Mc :=
+  ⟨hS.lt_k, hS.empty, hM.trans hS.block, hS.sep⟩
+
+/-- The separation of the domains of a sequence of a step with the block size `M ≥ M_c ≥ L`
+exceeds four blocks of the scale factor: `4L ≤ R M` (from `R ≥ 27`, `M ≥ L`), the hypothesis of
+`step_box_regular`. -/
+theorem IsStepSequence.four_mul_L_le {S : SeqDom} {n Mc : ℕ} (hstep : IsStepSequence S n Mc)
+    (hL : S.L ≤ Mc) : 4 * S.L ≤ S.R * S.L ^ S.mM := by
+  have h27 := hstep.sep
+  have hb := hL.trans hstep.block
+  nlinarith
+
 /-- `𝒪 = Ω_{n+1}`. -/
 abbrev stepO (S : SeqDom) (n : ℕ) : Set (Tor (ellT S.L S.mT)) := S.Ω (n + 1)
 

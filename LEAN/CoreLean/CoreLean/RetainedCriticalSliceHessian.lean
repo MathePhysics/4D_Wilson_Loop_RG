@@ -42,6 +42,8 @@ private theorem criticalSlice_gradientDerivative (hG : G.LieInput)
   have he : retainedPotentialGradient hG f = fun B => retainedPotentialGradientL hG (fderiv ℂ f B) :=
     funext fun B => (retainedPotentialGradientL_apply hG f B).symm
   rw [he]
+  -- the instance search through the submodule `lieForms` times out; give it directly
+  let _ : NormedSpace ℂ (Lie[hG] →L[ℂ] ℂ) := ContinuousLinearMap.toNormedSpace
   exact ((retainedPotentialGradientL hG).hasFDerivAt.comp A
     hf.fderiv.differentiableAt.hasFDerivAt).fderiv
 

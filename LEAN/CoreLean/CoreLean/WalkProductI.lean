@@ -209,9 +209,9 @@ theorem prod_family (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hK : IsWalkFami
     rw [hK.local_quad x.1.1 Φ Φ' (hEq.mono Set.subset_union_left),
       hK'.local_quad x.1.2 Φ Φ' (hEq.mono Set.subset_union_right)]
   · -- (W2): holomorphy
-    intro x U v hΦ
-    have h1 := hK.holo x.1.1 U v (hadm1 x _ hΦ)
-    have h2 := hK'.holo x.1.2 U v (hadm2 x _ hΦ)
+    intro x U v W _ _ φ hv hΦ
+    have h1 := hK.holo x.1.1 U v φ hv (hadm1 x _ hΦ)
+    have h2 := hK'.holo x.1.2 U v φ hv (hadm2 x _ hΦ)
     exact ((ContinuousLinearMap.compL ℂ E₁ E₂ E₃).analyticAt_bilinear _).comp (h1.prod h2)
   · -- (W2): covariance
     intro x Φ u hu hΦ hΦu f

@@ -488,10 +488,6 @@ lemma cstar_sub (f g : Site n → Mat) : cstar (f - g) = cstar f - cstar g := by
 omit [NeZero n] in
 lemma cstar_zero : cstar (0 : Site n → Mat) = 0 := by funext x; simp [cstar]
 
-lemma inv_coe_unitary {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) :
-    ((W⁻¹ : GLN) : Mat) = (W : Mat)ᴴ :=
-  Units.inv_eq_of_mul_eq_one_right (by rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff.1 hW)
-
 lemma Ad_conjTranspose {W : GLN} (hW : (W : Mat) ∈ unitaryGroup (Fin N) ℂ) (X : Mat) :
     (Ad W X)ᴴ = Ad W Xᴴ := by
   simp only [Ad, inv_coe_unitary hW, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]

@@ -100,6 +100,12 @@ structure RegCovFieldOn (S : SeqDom) (E : Set (Site (SequenceAverages.N0 S)))
     S.ef (x + unit _ μ + unit _ ν) ∈ S.Ω i →
     ((S.L : ℝ) ^ i) ^ 2 * ‖Ad (U₀ μ x) (A ν (x + unit _ μ)) - A ν x‖ ≤ α
 
+/-- The perturbation `0` satisfies the value and covariant difference bounds with the constant
+`0`, on every set of sites and at every background. -/
+theorem regCovFieldOn_zero (E : Set (Site (SequenceAverages.N0 S)))
+    (U₀ : Config N (SequenceAverages.N0 S)) : RegCovFieldOn S E U₀ 0 0 := by
+  constructor <;> intros <;> simp [Ad]
+
 /-- Zero extension preserves the scaled covariant bounds. A difference
 straddling the region of extension can only occur at scale zero. At that
 scale its norm is bounded by the untruncated value. -/

@@ -36,6 +36,18 @@ abbrev SupportedConfig (S : SeqDom) (W : Set Fine[S]) (N : ℕ) :=
 def restrictSupport (S : SeqDom) (W : Set Fine[S]) (U : Cfg[S]) : SupportedConfig S W N :=
   fun b => U b.val.1 b.val.2
 
+omit [NeZero N] in
+/-- The restriction to a support reads the configuration on the bonds of the support only. -/
+theorem restrictSupport_congr {S : SeqDom} {W : Set Fine[S]} {U U' : Cfg[S]}
+    (h : ∀ μ x, x ∈ bondsOf W μ → U μ x = U' μ x) : restrictSupport S W U = restrictSupport S W U' :=
+  funext fun b => h b.val.1 b.val.2 b.2
+
+omit [NeZero N] in
+/-- Configurations which agree on the bonds of a set have the same restriction to every support inside it. -/
+theorem restrictSupport_congr_of_subset {S : SeqDom} {W W' : Set Fine[S]} (hW : W ⊆ W') {U U' : Cfg[S]}
+    (h : ∀ μ x, x ∈ bondsOf W' μ → U μ x = U' μ x) : restrictSupport S W U = restrictSupport S W U' :=
+  restrictSupport_congr fun μ x hx => h μ x ⟨hW hx.1, hW hx.2⟩
+
 /-- Extend the field by the identity outside the support to read local operators. -/
 def supportedConfigValue (S : SeqDom) (W : Set Fine[S]) (U : SupportedConfig S W N) : Cfg[S] :=
   fun i x => if h : (i, x) ∈ supportBondSet S W then U ⟨(i, x), h⟩ else 1

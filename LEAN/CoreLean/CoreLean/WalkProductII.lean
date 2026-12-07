@@ -325,14 +325,19 @@ lemma chain_local (hR : IsWalkFamily G κ κ 𝔔 θ 0 δ ω b R) :
       chain_local hR l Φ Φ' (fun ι' h' => h ι' (List.mem_cons_of_mem _ h'))]
 
 /-- **(W2) along a chain: holomorphy.** -/
-lemma chain_holo (hR : IsWalkFamily G κ κ 𝔔 θ 0 δ ω b R) :
-    ∀ (l : List I) (U : Config N (SequenceAverages.N0 S)) v,
-      (∀ ι ∈ l, Admissible hD RW 𝔔 (ω ι).X (Quad.move U v)) →
-      AnalyticAt ℂ (fun v' => chainProd R l (Quad.move U v')) v
-  | [], _, _, _ => analyticAt_const
-  | ι :: l, U, v, h => by
-    have h1 := hR.holo ι U v (h ι List.mem_cons_self)
-    have h2 := chain_holo hR l U v (fun ι' h' => h ι' (List.mem_cons_of_mem _ h'))
+lemma chain_holo (hR : IsWalkFamily G κ κ 𝔔 θ 0 δ ω b R) {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+    (U : Config N (SequenceAverages.N0 S))
+    (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S))
+    (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+      Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)))
+    (hv : ∀ w, LieCQuad G (v + φ w)) :
+    ∀ (l : List I), (∀ ι ∈ l, Admissible hD RW 𝔔 (ω ι).X (Quad.move U v)) →
+      AnalyticAt ℂ (fun w => chainProd R l (Quad.move U (v + φ w))) 0
+  | [], _ => analyticAt_const
+  | ι :: l, h => by
+    have h1 := hR.holo ι U v φ hv (h ι List.mem_cons_self)
+    have h2 := chain_holo hR U v φ hv l (fun ι' h' => h ι' (List.mem_cons_of_mem _ h'))
     exact ((ContinuousLinearMap.compL ℂ E E E).analyticAt_bilinear _).comp (h1.prod h2)
 
 /-- **(W2) along a chain: covariance.** -/
@@ -427,7 +432,7 @@ theorem chain_family (hR : IsWalkFamily G κ κ 𝔔 θ 0 δ ω b R) (hκ : κ.I
       (fun j => (S.toContSeq).c1 (1 / 2) (δ / 2) ^ (j.1.length - 1) * (j.1.map b).prod)
       (fun j Φ => chainProd R j.1 Φ) := by
   refine ⟨fun j => ?_, fun j Φ hΦ f => ?_, fun j Φ hΦ f y hy => ?_, fun j Φ hΦ f y hy => ?_,
-    fun j Φ Φ' h => ?_, fun j U v h => ?_, fun j Φ u hu hΦ hΦu f => ?_, fun q r s hs => ?_⟩
+    fun j Φ Φ' h => ?_, fun j U v _ _ _ φ hv h => ?_, fun j Φ u hu hΦ hΦu f => ?_, fun q r s hs => ?_⟩
   · exact mul_nonneg (pow_nonneg (c1_nonneg _ _) _) (List.prod_nonneg fun x hx => by
       obtain ⟨ι, -, rfl⟩ := List.mem_map.mp hx
       exact hR.b_nonneg ι)
@@ -446,7 +451,7 @@ theorem chain_family (hR : IsWalkFamily G κ κ 𝔔 θ 0 δ ω b R) (hκ : κ.I
     simp only [List.length_cons, Nat.add_sub_cancel, List.map_cons, List.prod_cons]
     ring
   · exact chain_local hR j.1 Φ Φ' (fun ι hι => EqOn.mono_chain j.2.1 j.2.2 h hι)
-  · exact chain_holo hR j.1 U v (fun ι hι => Admissible.mono_chain j.2.1 j.2.2 h hι)
+  · exact chain_holo hR U v φ hv j.1 (fun ι hι => Admissible.mono_chain j.2.1 j.2.2 h hι)
   · exact chain_cov hR j.1 Φ u hu (fun ι hι => Admissible.mono_chain j.2.1 j.2.2 hΦ hι)
       (fun ι hι => Admissible.mono_chain j.2.1 j.2.2 hΦu hι) f
   · exact chains_majorant hR hsep (c1_nonneg _ _) hsmall q r s hs

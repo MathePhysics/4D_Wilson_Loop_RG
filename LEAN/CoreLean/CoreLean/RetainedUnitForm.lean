@@ -251,10 +251,9 @@ theorem trivial_landau {L M₁ R₁ : ℕ} {ϱb ā₀ cPair c₄ cRS cDiv : ℝ}
         (WalkLocal.retainedLayerGreenKernel hG RelativeAverage.oneC
           (WalkLocal.dirichletG1 hG ΩD (RelativeAverage.oneC (N := N)) 0) (ΩD := ΩD))) := by
   obtain ⟨a₂, δ, B, ha₂, hδ, hB, -, -, -, -, -, -, Bβ, Bmix, -, hall⟩ := hT
-  have hcov : WalkLocal.RegCovFieldOn S Set.univ (RelativeAverage.oneC (N := N)) 0 0 :=
-    ⟨fun _ _ _ _ _ _ => by simp, fun _ _ _ _ _ _ _ _ _ _ => by simp [Ad]⟩
   have h := hall S hL hM hR hϱ h10 ΩD hW hD RelativeAverage.oneC 0 le_rfl (fun _ _ => G.carrier.one_mem)
-    (RetainedGauge.regWide_oneC S G 0 le_rfl) 0 0 0 0 le_rfl le_rfl hcov
+    (RetainedGauge.regWide_oneC S G 0 le_rfl) 0 0 0 0 le_rfl le_rfl
+    (WalkLocal.regCovFieldOn_zero _ _)
     (fun _ _ => GaugeGroup.lie_subset_lieC G.zero_mem_lie) (fun _ _ => GaugeGroup.lie_subset_lieC G.zero_mem_lie)
     (fun _ _ => by simp) (by simpa using ha₂.le)
   have hV : AverageHolo.moveC (RelativeAverage.oneC (N := N))

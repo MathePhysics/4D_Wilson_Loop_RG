@@ -1424,11 +1424,14 @@ variable (hD RW) in
 of the second entry, with `(C_Y, 2, δ_Y)`, `C_Y = c₁(¼, δ₀/8)c₁(¼, δ₀/4)LN''²C_lf²B'_w`, an expansion of `Y = QGQ^*` where
 the factors are expansions of `Q`, `G`, `Q^*`, with `‖𝒴_ι[c, c']Z‖ ≤ b_ιa_c²e^{-δ_Yd_{ω(ι)}(c₋, c'₋)}‖Z‖`;
 (ii) for `□ ∈ 𝒟_j`, `I_□ = {ι | X(ω(ι)) ⊂ □̃^{32L}}`, `1_□` the restriction to `𝐁_□ = {c | c₋ ∈ □}`,
-`F_□ = 1_□(Σ_{ι ∈ I_□}𝒴_ι)1_□` is defined (the series converges), holomorphic and covariant at the admissible quadruples
-on `□̃^{32L}`; where the factors are expansions, `E_□ = 1_□Y1_□ - F_□` has
-`‖E_□[c, c']Z‖ ≤ N_𝒟C_Ya_c²e^{-11δ_YM_w}e^{-δ_Yd(c₋, c'₋)/2}‖Z‖` for `c, c' ∈ 𝐁_□`;
-(iii) `|h̄_□(c) - h̄_□(c')| ≤ C_hLd(c₋, c'₋)/M_w` for every bond `c` and `c' ∈ 𝐁_□`, `C_h ≥ 1` of
-`lem:partition-of-unity`.
+`F_□ = 1_□(Σ_{ι ∈ I_□}𝒴_ι)1_□` is defined (the series converges), local, holomorphic and covariant at the admissible
+quadruples on `□̃^{32L}`; where the factors are expansions, `E_□ = 1_□Y1_□ - F_□` has
+`‖E_□[c, c']Z‖ ≤ N_𝒟C_Ya_c²e^{-11δ_YM_w}e^{-δ_Yd(c₋, c'₋)/2}‖Z‖` for `c, c' ∈ 𝐁_□`. The holomorphy is the core's, in the
+`𝔤^c`-valued variables: along every complex-linear family `w ↦ v + φw` of `𝔤^c`-valued second entries and moved fields,
+for a family of local domains `𝔔` (`IsLocalDomains`, openness among the `𝔤^c`-valued pairs; holomorphy in all
+matrix-valued directions fails for infinite sums of terms bounded only at the admissible pairs);
+(iii) `|h̄_□(c) - h̄_□(c')| ≤ C_hLd(c₋, c'₋)/M_w` for every bond `c` and `c' ∈ 𝐁_□`, with `C_h = C_{pu}L²` (`Cpu`, the
+formalised constant of `lem:partition-of-unity`(ii)), which depends on `L` only.
 The separation `27M/M_w ≥ 27(20 + 2R_W)L` is that of the count `N''` (`lem:walk-expansion-product`), and
 `32L + 5 ≤ R_W` gives `□̃^{32L+9} ⊂ □̃^{R_W+4}` in the proof of (ii) (core l. 10251, with `R_X = 50L ≤ R_W = 200L`). -/
 def BlockWalksStatement : Prop :=
@@ -1448,7 +1451,7 @@ def BlockWalksStatement : Prop :=
     IsWalkFamily G (dataKind S) sourceKind1 𝔔 Clf 0 (δ₀ / 4) ωQs bQs KQs →
     (∀ ι, ∀ c ∈ (ωQ ι).cubes, c.2 = 0) → (∀ ι, ∀ c ∈ (ωG ι).cubes, c.2 = 0) → (∀ ι, ∀ c ∈ (ωQs ι).cubes, c.2 = 0) →
     (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KQ ι Φ = KQ ι Φ') → (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KG ι Φ = KG ι Φ') →
-    (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KQs ι Φ = KQs ι Φ') →
+    (∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KQs ι Φ = KQs ι Φ') → IsLocalDomains G 𝔔 →
   let CY := (S.toContSeq).c1 (1 / 4) (δ₀ / 8) * (S.toContSeq).c1 (1 / 4) (δ₀ / 4) * S.L * countN2 S.L RW ^ 2 *
     Clf ^ 2 * Bw'
   let J := {t : IQ × IG × IQs // (ωQ t.1).Linked (ωG t.2.1) ∧ (ωG t.2.1).Linked (ωQs t.2.2)}
@@ -1471,8 +1474,15 @@ def BlockWalksStatement : Prop :=
       let Iq := {t : J | (ωY t).X ⊆ enl q (32 * S.L)}
       (∀ Φ, Admissible hD RW 𝔔 (enl q (32 * S.L)) Φ → Summable fun t : Iq => KY t.1 Φ) ∧
       (∀ Φ Φ', Φ.EqOn Φ' (enl q (32 * S.L)) → ∑' t : Iq, KY t.1 Φ = ∑' t : Iq, KY t.1 Φ') ∧
-      (∀ (U : Config N (SequenceAverages.N0 S)) v, Admissible hD RW 𝔔 (enl q (32 * S.L)) (Quad.move U v) →
-        AnalyticAt ℂ (fun v' => (restrBonds Bq).comp ((∑' t : Iq, KY t.1 (Quad.move U v')).comp (restrBonds Bq))) v) ∧
+      (∀ (U : Config N (SequenceAverages.N0 S))
+          (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+            Form1 N (SequenceAverages.N0 S))
+          {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W]
+          (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+            Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
+        (∀ w, LieCQuad G (v + φ w)) → Admissible hD RW 𝔔 (enl q (32 * S.L)) (Quad.move U v) →
+        AnalyticAt ℂ (fun w => (restrBonds Bq).comp ((∑' t : Iq, KY t.1 (Quad.move U (v + φ w))).comp
+          (restrBonds Bq))) 0) ∧
       (∀ Φ (u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ), (∀ x, u x ∈ G.complexified) →
         Admissible hD RW 𝔔 (enl q (32 * S.L)) Φ →
         Admissible hD RW 𝔔 (enl q (32 * S.L)) (Φ.gauge u) → ∀ f,
@@ -1485,9 +1495,9 @@ def BlockWalksStatement : Prop :=
         ∀ c ∈ Bq, ∀ c' ∈ Bq, ∀ Z, ‖entry Eq c c' Z‖ ≤ countND RW * CY * vectorBlockSpacing S (cm c) ^ (2 : ℤ) *
           Real.exp (-(11 * (δ₀ / 16) * (S.L : ℝ) ^ S.mM)) * Real.exp (-(δ₀ / 32 * S.dF (cm c) (cm c'))) * ‖Z‖) ∧
     -- (iii)
-    ∃ Ch : ℝ, 1 ≤ Ch ∧ ∀ q : Cube S hM hR, ∀ c c' : SequenceIndex.LBond S, cm c' ∈ enl q 0 →
+    ∀ q : Cube S hM hR, ∀ c c' : SequenceIndex.LBond S, cm c' ∈ enl q 0 →
       |hWDir S hM hR hD q (cm c) - hWDir S hM hR hD q (cm c')| ≤
-        Ch * S.L * S.dF (cm c) (cm c') / (S.L : ℝ) ^ S.mM
+        PartitionUnity.Cpu S.L * (S.L : ℝ) ^ 2 * S.L * S.dF (cm c) (cm c') / (S.L : ℝ) ^ S.mM
 
 end BlockWalks
 

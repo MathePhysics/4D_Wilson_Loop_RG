@@ -106,7 +106,7 @@ def iter (B ε₁ ε₀ : ℝ) : ℕ → ℝ
   | l + 1 => max (B * ε₁) (iter B ε₁ ε₀ l / 2)
 
 /-- `ε^{(l)} ≤ max{Bε₁, 2^{-l}ε₀}`. -/
-theorem iterate_le {B ε₁ ε₀ : ℝ} (hB : 0 ≤ B * ε₁) (hε₀ : 0 ≤ ε₀) (l : ℕ) :
+theorem iterate_le {B ε₁ ε₀ : ℝ} (hε₀ : 0 ≤ ε₀) (l : ℕ) :
     iter B ε₁ ε₀ l ≤ max (B * ε₁) (ε₀ / 2 ^ l) := by
   induction l with
   | zero => simp [iter]
@@ -117,20 +117,21 @@ theorem iterate_le {B ε₁ ε₀ : ℝ} (hB : 0 ≤ B * ε₁) (hε₀ : 0 ≤ 
     · rw [max_eq_right h] at ih
       exact le_max_of_le_right (by rw [pow_succ]; field_simp; field_simp at ih; linarith)
     · rw [max_eq_left h] at ih
+      have : 0 ≤ ε₀ / 2 ^ l := by positivity
       exact le_max_of_le_left (by linarith)
 
 /-- `ε^{(l)} ≤ max{Bε₁, ε₀}`, hence `≤ c_lc` when `ε₀ ≤ c_lc` and `Bε₁ ≤ c_lc`. -/
-theorem iterate_small {B ε₁ ε₀ c : ℝ} (hB : 0 ≤ B * ε₁) (hε₀ : 0 ≤ ε₀) (h0 : ε₀ ≤ c) (h1 : B * ε₁ ≤ c)
+theorem iterate_small {B ε₁ ε₀ c : ℝ} (hε₀ : 0 ≤ ε₀) (h0 : ε₀ ≤ c) (h1 : B * ε₁ ≤ c)
     (l : ℕ) : iter B ε₁ ε₀ l ≤ c := by
-  have h := iterate_le hB hε₀ l
+  have h := iterate_le (B := B) (ε₁ := ε₁) hε₀ l
   have : ε₀ / 2 ^ l ≤ ε₀ := div_le_self hε₀ (one_le_pow₀ (by norm_num))
   exact h.trans (max_le h1 (this.trans h0))
 
 /-- **Some `ε^{(l)}` is at most `ε`** for `ε > 0`, `ε ≥ Bε₁`. -/
-theorem iterate_reaches {B ε₁ ε₀ ε : ℝ} (hB : 0 ≤ B * ε₁) (hε₀ : 0 ≤ ε₀) (hε : 0 < ε) (hBε : B * ε₁ ≤ ε) :
+theorem iterate_reaches {B ε₁ ε₀ ε : ℝ} (hε₀ : 0 ≤ ε₀) (hε : 0 < ε) (hBε : B * ε₁ ≤ ε) :
     ∃ l, iter B ε₁ ε₀ l ≤ ε := by
   obtain ⟨l, hl⟩ := pow_unbounded_of_one_lt (ε₀ / ε) (by norm_num : (1 : ℝ) < 2)
-  refine ⟨l, (iterate_le hB hε₀ l).trans (max_le hBε ?_)⟩
+  refine ⟨l, (iterate_le hε₀ l).trans (max_le hBε ?_)⟩
   have h2 : (0 : ℝ) < 2 ^ l := by positivity
   rw [div_le_iff₀ h2]
   rw [div_lt_iff₀ hε] at hl

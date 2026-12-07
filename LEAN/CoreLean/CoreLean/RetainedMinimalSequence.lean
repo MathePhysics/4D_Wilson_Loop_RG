@@ -81,6 +81,17 @@ def Condition (L : ℕ) (Mc : ℝ) : Prop :=
   ∀ k ≤ 32, blockR1 L (1 / 4) ((2⁻¹ : ℝ) ^ k * ((1 / 4) * D.δ₀)) ≤ 27 * Mc ∧
     blockR1 L (1 / 2) ((2⁻¹ : ℝ) ^ (k + 1) * ((1 / 4) * D.δ₀)) ≤ 27 * Mc
 
+variable {D} {L : ℕ} {Mc : ℝ}
+
+/-- `L R₂ M₁ ≤ M_c`, the first condition of `eq:layer-condition`. -/
+theorem Condition.L_mul_R₂_mul_M₁_le (h : D.Condition L Mc) : L * D.R₂ * D.M₁ ≤ Mc := h.1
+
+/-- `ϱ_b ≤ 27 M_c`, from the third condition of `eq:layer-condition-operators`. -/
+theorem Condition.ϱb_le (h : D.Condition L Mc) : D.ϱb ≤ 27 * Mc :=
+  (le_max_left _ _).trans h.2.2.2.2.2.1
+
+variable (D)
+
 /-- **`M_c = L^{m_c}`** is the smallest power of `L` with the conditions of `def:minimal-sequence`. -/
 def IsLayerBlockSize (L mc : ℕ) : Prop :=
   D.Condition L ((L : ℝ) ^ mc) ∧ ∀ m < mc, ¬ D.Condition L ((L : ℝ) ^ m)

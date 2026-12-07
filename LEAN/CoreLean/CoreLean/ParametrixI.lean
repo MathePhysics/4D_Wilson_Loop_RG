@@ -268,7 +268,7 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     fun k => (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * (8 * β k) * b₂ k.1.2.1,
     ⟨fun k => mul_nonneg (mul_nonneg hc0 (mul_nonneg (by norm_num) (hβ0 k))) (hF2.b_nonneg _),
     fun k Φ hΦ f => ?_, fun k Φ hΦ f y hy => ?_, fun k Φ hΦ f y hy => ?_, fun k Φ Φ' hEq => ?_,
-    fun k U v hΦ => ?_, fun k Φ u hu hΦ hΦu f => ?_, fun q₀ r₀ s hs => ?_⟩⟩
+    fun k U v _ _ _ φ hv hΦ => ?_, fun k Φ u hu hΦ hΦu f => ?_, fun q₀ r₀ s hs => ?_⟩⟩
   · -- (W1): the input is read on the last cube, that of `ω₁(□)`
     have h := hF2.reads_last k.1.2.1 Φ (hadm2 k Φ hΦ) f
     rw [hωΘ, RWalk.append_last]
@@ -285,9 +285,9 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     show (errOp (Aι k.1.1 Φ) _ _ _).comp ((Γ k.1.2.1.1 Φ).comp _) = (errOp (Aι k.1.1 Φ') _ _ _).comp _
     rw [h1, h2]
   · -- (W2): holomorphy
-    have h1 := hA.holo k.1.1 U v (hadm1 k _ hΦ)
-    have h2 : AnalyticAt ℂ (fun v' => (Γ k.1.2.1.1 (Quad.move U v')).comp (hMul (hbar k.1.2.1.1))) v :=
-      hF2.holo k.1.2.1 U v (hadm2 k _ hΦ)
+    have h1 := hA.holo k.1.1 U v φ hv (hadm1 k _ hΦ)
+    have h2 : AnalyticAt ℂ (fun w => (Γ k.1.2.1.1 (Quad.move U (v + φ w))).comp (hMul (hbar k.1.2.1.1))) 0 :=
+      hF2.holo k.1.2.1 U v φ hv (hadm2 k _ hΦ)
     refine analyticAt_comp_clm ?_ h2
     unfold errOp
     cases k.1.2.2
