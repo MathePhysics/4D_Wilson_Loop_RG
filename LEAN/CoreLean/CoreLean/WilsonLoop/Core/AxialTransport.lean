@@ -25,6 +25,9 @@ they form a `CoreLean.WilsonLoop.TransportRule`.
   of the centre of its block of order one in every coordinate;
   `CoreLean.WilsonLoop.Scales.parent_eq_of_cd_sub_blockCentre_le`: conversely, a point within
   `(L - 1) / 2` of the centre lies in the block.
+* `CoreLean.WilsonLoop.Scales.axialOffset_ofs_blockCentre`,
+  `CoreLean.WilsonLoop.Scales.blockCentre_ofs_blockCentre`: the points of a block are the points
+  at offsets at most `(L - 1) / 2` from its centre, with those offsets.
 * `CoreLean.WilsonLoop.Scales.parent_site_of_mem_stair`,
   `CoreLean.WilsonLoop.Scales.parent_plus_of_mem_stair`: a staircase path from the centre of a
   block, of any order of the coordinates and with offsets at most `(L - 1) / 2`, stays in the
@@ -139,6 +142,40 @@ theorem ofs_axialOffset (z : Site (S.cellNum n)) :
     ofs (S.blockCentre n hn z) (S.axialOffset hn z) = z := by
   funext μ
   simp [ofs, axialOffset, ZMod.coe_valMinAbs]
+
+/-- A point at offsets at most `(L - 1) / 2` from the centre of the block of order one of `z`
+lies in that block. -/
+theorem parent_ofs_blockCentre {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (ofs (S.blockCentre n hn z) m) =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z :=
+  S.parent_eq_of_cd_sub_blockCentre_le hn fun μ ↦ by
+    have h : cd ((m μ : ZMod (S.cellNum n))) ≤ (S.L - 1) / 2 := (cd_intCast_le _).trans (hm μ)
+    exact (congrArg cd (add_sub_cancel_left (S.blockCentre n hn z μ) _)).trans_le h
+
+/-- A point at offsets at most `(L - 1) / 2` from the centre of the block of order one of `z` has
+the same centre. -/
+theorem blockCentre_ofs_blockCentre {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) :
+    S.blockCentre n hn (ofs (S.blockCentre n hn z) m) = S.blockCentre n hn z :=
+  congrArg (S.centreChild n hn) (S.parent_ofs_blockCentre hn hm)
+
+/-- **The offsets from the centre of a block are the coordinates of its points**: the point at the
+offsets `m`, at most `(L - 1) / 2`, from the centre of the block of order one of `z` has the
+offsets `m`. -/
+theorem axialOffset_ofs_blockCentre {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
+    (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) :
+    S.axialOffset hn (ofs (S.blockCentre n hn z) m) = m := by
+  have hL : S.L ≤ S.cellNum n := by
+    rw [← S.L_mul_cellNum_succ (by omega)]
+    exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (NeZero.ne _))
+  funext μ
+  rw [axialOffset, blockCentre_ofs_blockCentre hn hm, ZMod.valMinAbs_spec,
+    show ofs (S.blockCentre n hn z) m μ = S.blockCentre n hn z μ + (m μ : ZMod _) from rfl,
+    add_sub_cancel_left, Set.mem_Ioc]
+  have := hm μ
+  have := S.L_pos
+  exact ⟨rfl, by omega, by omega⟩
 
 /-- The axial path joins the centre of the block to the point. -/
 theorem isPathFromTo_axialBlockPath (z : Site (S.cellNum n)) :
