@@ -18,15 +18,17 @@ hypotheses of the setting (`DomainSeq.IsStepSetting`) and `thm:unit-lattice`(i) 
   `thm:minimiser`).
 * `CoreLean.WilsonLoop.StepPoint`: a point of a step, bundling the objects over which the
   statements about the steps are quantified (the scales, the sequence of domains, the transport
-  rule, the order, the data and the numbers), with the background `StepPoint.background`, its
-  current `StepPoint.current` and the data of the form `StepPoint.backgroundData`.
+  rule, the order, the data and the numbers), with its setting `StepPoint.IsStepSetting`, its
+  block size `StepPoint.blockSize`, its sequence in upstream's coordinates `StepPoint.seqDom`,
+  the background `StepPoint.background`, its current `StepPoint.current` and the data of the form
+  `StepPoint.backgroundData`.
 * `CoreLean.WilsonLoop.HoldsAtSteps`, `CoreLean.WilsonLoop.HoldsAtStepsOfLe`: a property of the
   points of a step holds at the steps whose data are small enough (`L ≤ M_c`, `1 ≤ B_3`,
   `2 B_3 a^v_1 ≤ α`, resp. `0 ≤ B_3`, `ε₁ ≤ a^v_1`, `2 B_3 ε₁ ≤ α`), with their API
   (`HoldsAtStepsOfLe.holdsAtSteps`, `HoldsAtSteps.mono`, `HoldsAtSteps.and`).
-* `CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe`: for the numbers `a^v_0, a^v_1, B_3`, a property of
-  the points of a step holds at the steps for a block size `M_c ≥ L` with data small on the scale
-  of the blocks (`M ε₁ ≤ a₉`), the form of `thm:unit-lattice`, with its API
+* `CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe`: a property of the points of a step holds at the
+  steps for a block size `M_c ≥ L` with data small on the scale of the blocks (`M ε₁ ≤ a₉`), the
+  form of `thm:unit-lattice`, with its API
   (`HoldsAtStepsOfBlockLe.mono`, `HoldsAtStepsOfBlockLe.and`).
 
 ## Main statements
@@ -199,7 +201,16 @@ block size `M = L^e` with `e ≤ m_𝕋`, the separation `R ≠ 0`, the sequence
 transport rule `𝔱` of the axial gauge, the order `n` of the step with `n + 1 ≤ k`, the data `V`,
 the numbers `a^v_0, a^v_1, B_3` of `thm:minimiser` and the constant `ε₁` of the regularity of the
 data.  It records no hypothesis: the hypotheses of the setting of a step are
-`DomainSeq.IsStepSetting`, and `HoldsAtSteps` quantifies over the points at which they hold. -/
+`DomainSeq.IsStepSetting` (`StepPoint.IsStepSetting`), and `HoldsAtSteps`, `HoldsAtStepsOfLe` and
+`HoldsAtStepsOfBlockLe` quantify over the points at which they hold.
+
+Implementation note: statements about the steps are properties `P : StepPoint G → Prop`, written
+with the projections and the abbreviations of the namespace (`p.backgroundData hr hG`, …).  A
+consumer is best kept abstract in `p`, through `HoldsAtSteps.mono` and `HoldsAtSteps.and`.  At an
+explicit point `⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩` the projections reduce by
+`dsimp only`; under the bilinear form `unitForm`, compare the two forms with `convert … using k`
+or after `simp only [StepPoint.backgroundData]`, not with `exact`: the unifier unfolds the
+coercion of `unitForm` to a function before the abbreviation, which is very slow. -/
 structure StepPoint (G : GaugeGroup N) where
   /-- The scales of the lattice; `S.L` is the scale factor `L`. -/
   S : Scales
@@ -233,8 +244,30 @@ attribute [instance] StepPoint.neZero
 
 namespace StepPoint
 
-variable {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
-  (hG : G.LieInput) (p : StepPoint G)
+variable {G : GaugeGroup N} (p : StepPoint G)
+
+/-- The block size `M = L^e` of the sequence of the point `p` (Core, `def:sequence`). -/
+abbrev blockSize : ℕ := p.S.L ^ p.e
+
+/-- The sequence of domains of the point `p` in upstream's coordinates (`DomainSeq.toSeqDom`). -/
+abbrev seqDom : Lattices.SeqDom := p.D.toSeqDom
+
+/-- The order of the step is less than the depth `k` of the sequence. -/
+theorem n_lt_k : p.n < p.S.k := p.hn
+
+/-- The order of the step is at most the depth `k` of the sequence. -/
+theorem n_le_k : p.n ≤ p.S.k := p.n_lt_k.le
+
+/-- The order `e + n + 1` of the grid of the cubes of `π_{n+1}` is that of a grid of the
+torus. -/
+theorem e_add_succ_le : p.e + (p.n + 1) ≤ p.S.mT + p.S.k := Nat.add_le_add p.he p.hn
+
+variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+
+/-- The setting of a step at the point `p` for the bound `M_c` of the block size
+(`DomainSeq.IsStepSetting`, Core `def:step-setting`). -/
+abbrev IsStepSetting (Mc : ℕ) : Prop :=
+  p.D.IsStepSetting hr hG p.a₀v p.a₁v p.B₃ Mc p.n p.V p.ε₁
 
 /-- The background `U_{n+1}` of the step at the point `p` (`DomainSeq.stepBackground`,
 Core `def:step-setting`(iii)). -/
@@ -268,9 +301,8 @@ setting of a step for some `M_c` (`DomainSeq.IsStepSetting`), with `L ≤ M_c`, 
 `2 B₃ a^v_1 ≤ α`. -/
 def HoldsAtSteps (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
     Prop :=
-  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ,
-    p.D.IsStepSetting hr hG p.a₀v p.a₁v p.B₃ Mc p.n p.V p.ε₁ → p.S.L ≤ Mc → 1 ≤ p.B₃ →
-      2 * p.B₃ * p.a₁v ≤ α → P p
+  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ, p.IsStepSetting hr hG Mc →
+    p.S.L ≤ Mc → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α → P p
 
 /-- **A property holds at the steps with small regular data**: the form of `HoldsAtSteps` with
 the hypotheses `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` on the constant `ε₁` of the regularity of
@@ -278,9 +310,8 @@ the data in place of `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`.  It gives `HoldsAtS
 (`HoldsAtStepsOfLe.holdsAtSteps`). -/
 def HoldsAtStepsOfLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (P : StepPoint G → Prop) :
     Prop :=
-  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ,
-    p.D.IsStepSetting hr hG p.a₀v p.a₁v p.B₃ Mc p.n p.V p.ε₁ → p.S.L ≤ Mc → 0 ≤ p.B₃ →
-      p.ε₁ ≤ p.a₁v → 2 * p.B₃ * p.ε₁ ≤ α → P p
+  ∃ α > (0 : ℝ), ∀ p : StepPoint G, p.S.L = L → ∀ Mc : ℕ, p.IsStepSetting hr hG Mc →
+    p.S.L ≤ Mc → 0 ≤ p.B₃ → p.ε₁ ≤ p.a₁v → 2 * p.B₃ * p.ε₁ ≤ α → P p
 
 variable {hr : G.IsLogRadius r} {hG : G.LieInput} {L : ℕ} {P Q : StepPoint G → Prop}
 
@@ -310,41 +341,36 @@ theorem HoldsAtSteps.and (hP : HoldsAtSteps hr hG L P) (hQ : HoldsAtSteps hr hG 
       HQ p hS Mc hset hLMc hB₃ (hαB.trans (min_le_right _ _))⟩⟩
 
 /-- **A property holds at the steps with data small on the scale of the blocks** (Core,
-`def:step-setting`, in the form of `thm:unit-lattice`): for the numbers `a^v_0, a^v_1, B₃` of
-`thm:minimiser`, there are a number `a₉ > 0` and a block size `M_c ≥ L` such that `P` holds at
-every point of a step (`StepPoint`) with the scale factor `L` and the numbers `a^v_0, a^v_1, B₃`
-which is in the setting of a step for `M_c` (`DomainSeq.IsStepSetting`), with data regular with a
-constant `ε₁` such that `M ε₁ ≤ a₉`, `M = L^e` the block size.  The numbers `a₉` and `M_c` depend
-on what `L`, `G`, `r`, `a^v_0, a^v_1, B₃` and `P` depend on only. -/
-def HoldsAtStepsOfBlockLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ)
+`def:step-setting`, in the form of `thm:unit-lattice`): there are a number `a₉ > 0` and a bound
+`M_c ≥ L` of the block size such that `P` holds at every point `p` of a step (`StepPoint`) with the
+scale factor `L` which is in the setting of a step for `M_c` (`StepPoint.IsStepSetting`), with
+data regular with a constant `ε₁` such that `M ε₁ ≤ a₉`, `M = L^e` the block size
+(`StepPoint.blockSize`).  The numbers `a₉` and `M_c` depend on what `L`, `G`, `r` and `P` depend
+on only; a statement for given numbers `a^v_0, a^v_1, B₃` of `thm:minimiser` takes `P` with the
+premises `p.a₀v = a₀v`, `p.a₁v = a₁v`, `p.B₃ = B₃`. -/
+def HoldsAtStepsOfBlockLe (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ)
     (P : StepPoint G → Prop) : Prop :=
-  ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ (S : Scales), S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
-    (D : DomainSeq S e he R) [NeZero R] (𝔱 : TransportRule G S) (n : ℕ) (hn : n + 1 ≤ S.k)
-    (V : Data G S) (ε₁ : ℝ), D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁ →
-      (S.L ^ e : ℝ) * ε₁ ≤ a₉ → P ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩
-
-variable {a₀v a₁v B₃ : ℝ}
+  ∃ a₉ > (0 : ℝ), ∃ Mc ≥ L, ∀ p : StepPoint G, p.S.L = L → p.IsStepSetting hr hG Mc →
+    (p.blockSize : ℝ) * p.ε₁ ≤ a₉ → P p
 
 /-- `HoldsAtStepsOfBlockLe` is monotone in the property. -/
-theorem HoldsAtStepsOfBlockLe.mono (h : HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ P)
-    (hPQ : ∀ p, P p → Q p) : HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ Q := by
+theorem HoldsAtStepsOfBlockLe.mono (h : HoldsAtStepsOfBlockLe hr hG L P) (hPQ : ∀ p, P p → Q p) :
+    HoldsAtStepsOfBlockLe hr hG L Q := by
   obtain ⟨a₉, ha₉, Mc, hMc, H⟩ := h
-  exact ⟨a₉, ha₉, Mc, hMc, fun S hS e he R D _ 𝔱 n hn V ε₁ hset hε ↦
-    hPQ _ (H S hS D 𝔱 n hn V ε₁ hset hε)⟩
+  exact ⟨a₉, ha₉, Mc, hMc, fun p hS hset hε ↦ hPQ p (H p hS hset hε)⟩
 
 /-- Two properties which hold at the steps with data small on the scale of the blocks hold
-together, with the smaller of the two numbers `a₉` and the larger of the two block sizes `M_c`
+together, with the smaller of the two numbers `a₉` and the larger of the two bounds `M_c`
 (`IsStepSetting.mono_blockSize`). -/
-theorem HoldsAtStepsOfBlockLe.and (hP : HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ P)
-    (hQ : HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ Q) :
-    HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦ P p ∧ Q p := by
+theorem HoldsAtStepsOfBlockLe.and (hP : HoldsAtStepsOfBlockLe hr hG L P)
+    (hQ : HoldsAtStepsOfBlockLe hr hG L Q) :
+    HoldsAtStepsOfBlockLe hr hG L fun p ↦ P p ∧ Q p := by
   obtain ⟨a₉, ha₉, Mc, hMc, HP⟩ := hP
   obtain ⟨b₉, hb₉, Mc', hMc', HQ⟩ := hQ
   exact ⟨min a₉ b₉, lt_min ha₉ hb₉, max Mc Mc', hMc.trans (le_max_left _ _),
-    fun S hS e he R D _ 𝔱 n hn V ε₁ hset hε ↦
-      ⟨HP S hS D 𝔱 n hn V ε₁ (hset.mono_blockSize (le_max_left _ _)) (hε.trans (min_le_left _ _)),
-        HQ S hS D 𝔱 n hn V ε₁ (hset.mono_blockSize (le_max_right _ _))
-          (hε.trans (min_le_right _ _))⟩⟩
+    fun p hS hset hε ↦
+      ⟨HP p hS (hset.mono_blockSize (le_max_left _ _)) (hε.trans (min_le_left _ _)),
+        HQ p hS (hset.mono_blockSize (le_max_right _ _)) (hε.trans (min_le_right _ _))⟩⟩
 
 end HoldsAtSteps
 
@@ -363,7 +389,7 @@ of bonds of `𝖻^*(𝒪)` (the functions on `𝖻^*(𝒪)` which vanish off `T`
 theorem unitLattice_positivity (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ γ₀ > (0 : ℝ), HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦
+    ∃ γ₀ > (0 : ℝ), HoldsAtStepsOfBlockLe hr hG L fun p ↦ p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)), ∀ B : T → LieSpace hG,
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (p.backgroundData hr hG) ((p.backgroundData hr hG).proj (lieForm hG T B))
@@ -378,12 +404,12 @@ probability measure (`unitGamma_mul_unitCovariance`, `isProbabilityMeasure_unitG
 theorem unitLattice_posDef (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦
+    HoldsAtStepsOfBlockLe hr hG L fun p ↦ p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
   obtain ⟨γ₀, hγ₀, h⟩ := unitLattice_positivity hGc hconn hr hG L a₀v a₁v B₃
-  refine h.mono fun p hp T hT B hB ↦ ?_
-  have hle := (Complex.le_def.1 (hp T hT B)).1
+  refine h.mono fun p hp h₀ h₁ h₃ T hT B hB ↦ ?_
+  have hle := (Complex.le_def.1 (hp h₀ h₁ h₃ T hT B)).1
   rw [Complex.ofReal_re] at hle
   rw [unitRealForm_apply]
   exact (mul_pos hγ₀ (fluctPairing_self_pos hB)).trans_le hle
@@ -395,10 +421,10 @@ of `thm:small-field-step` this is the form `Γ` of `eq:step-torus-identity`. -/
 theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦
+    HoldsAtStepsOfBlockLe hr hG L fun p ↦ p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       (unitRealForm hG (p.backgroundData hr hG) (p.backgroundData hr hG).sets.starBonds).PosDef :=
-  (unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃).mono fun p h ↦
-    h _ (p.D.starBonds_stepCoordinateSets p.n p.hn).subset
+  (unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃).mono fun p h h₀ h₁ h₃ ↦
+    h h₀ h₁ h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.hn).subset
 
 /-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
 block size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
@@ -410,13 +436,14 @@ kernels of `C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)
 theorem unitLattice_decay (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, HoldsAtStepsOfBlockLe hr hG L a₀v a₁v B₃ fun p ↦
+    ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, HoldsAtStepsOfBlockLe hr hG L fun p ↦
+      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       (∀ b b' : p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)),
         ‖(blockKernel (unitGamma hG (p.backgroundData hr hG)
             (p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)))) b b').toContinuousLinearMap‖ ≤
           B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2)) ∧
       ∀ Λ : Finset (Site p.S.size), Λ ⊆ p.D.Ω (p.n + 1) →
-        (p.S.grid (p.e + (p.n + 1)) (by have := p.he; have := p.hn; omega)).IsUnion Λ →
+        (p.S.grid (p.e + (p.n + 1)) p.e_add_succ_le).IsUnion Λ →
         ∀ b b' : p.S.unitStarBondsIn p.n p.hn (p.D.Ω (p.n + 1)) Λ,
           ‖(blockKernel (unitCovariance hG (p.backgroundData hr hG)
               (p.S.unitStarBondsIn p.n p.hn (p.D.Ω (p.n + 1)) Λ)) b b').toContinuousLinearMap‖ ≤

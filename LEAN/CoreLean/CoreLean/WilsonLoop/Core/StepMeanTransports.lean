@@ -101,7 +101,7 @@ theorem hasBlockMeanTransports_stepBackground_of_le
   exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le h2)
     (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
-      (by have := p.hn; omega) hx) hc).mono
+      p.n_le_k hx) hc).mono
     (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.hn) (Or.inl hz))
     le_rfl
 

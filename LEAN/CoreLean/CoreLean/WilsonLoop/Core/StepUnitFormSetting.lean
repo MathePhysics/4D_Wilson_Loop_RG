@@ -214,10 +214,10 @@ theorem isUnitFormSetting_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtStepsOfLe hr hG L fun p ↦
-      ∀ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) →
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
+      ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
         σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.hn)) := by
@@ -242,10 +242,10 @@ theorem isUnitFormSetting_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
-      ∀ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) →
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
+      ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
         σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.hn)) :=
@@ -266,10 +266,10 @@ theorem stepBackground_agrees_and_isUnitFormSetting
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic ∧
-      ∀ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) →
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
+      ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
         σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.hn)) :=
@@ -290,21 +290,21 @@ theorem unitForm_stepBackgroundData_eq_unitBil
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
-      ∀ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) →
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
-        ∀ X X' : Form1 N (nn (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n),
-          (∀ b ∉ bO p.D.toSeqDom p.n, X b.1 b.2 = 0) →
-          (∀ b ∉ bO p.D.toSeqDom p.n, X' b.1 b.2 = 0) →
+      ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
+        ∀ X X' : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
+          (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
+          (∀ b ∉ bO p.seqDom p.n, X' b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X') =
             (2 : ℂ)⁻¹ *
-              (unitBil hG p.D.toSeqDom p.n Set.univ
+              (unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
                   (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X X' +
-                unitBil hG p.D.toSeqDom p.n Set.univ
+                unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
                   (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X' X) :=
   (stepBackground_agrees_and_isUnitFormSetting hconn hr hG L).mono
@@ -322,16 +322,16 @@ theorem unitForm_stepBackgroundData_eq_unitForm
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
-      ∀ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) →
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
-        ∀ X : Form1 N (nn (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n),
-          (∀ b ∉ bO p.D.toSeqDom p.n, X b.1 b.2 = 0) →
+      ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
+        ∀ X : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
+          (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X) =
-            RetainedUnit.unitForm hG p.D.toSeqDom p.n Set.univ
+            RetainedUnit.unitForm hG p.seqDom p.n Set.univ
               ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
               (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X :=
   (stepBackground_agrees_and_isUnitFormSetting hconn hr hG L).mono

@@ -232,7 +232,7 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
   -- being regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
   have hP := p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn hα₀ hα₀c
     (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
-      (by have := p.hn; omega) hx) hc
+      p.n_le_k hx) hc
   -- the gauge at the bond `c`
   rw [StepPoint.backgroundData, stepBackgroundData, config_stepData_stepBackground]
   exact hgauge (p.S.two_mul_L_add_two_le p.hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)

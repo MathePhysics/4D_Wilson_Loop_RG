@@ -853,3 +853,21 @@ info: 'CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.HoldsAtStepsOfBlockLe.and
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.n_lt_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.n_lt_k
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.n_le_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.n_le_k
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.e_add_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.e_add_succ_le

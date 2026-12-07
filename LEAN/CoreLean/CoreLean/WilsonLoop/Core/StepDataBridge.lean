@@ -191,17 +191,17 @@ theorem exists_coordSetting_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtStepsOfLe hr hG L fun p ↦
-      ∃ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.D.toSeqDom p.n) ∧
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
-        σ.fixed = layerConfig p.D.toSeqDom (p.V.toLayer p.D) p.n ∧
+      ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
+        σ.fixed = layerConfig p.seqDom (p.V.toLayer p.D) p.n ∧
         ∀ c ∈ σ.cset,
-          σ.u c (zc (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c) c.1
-              (hS p.D.toSeqDom)) =
-            (averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
-              (LatticePaths.segZ c.1 (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c)
-                (hS p.D.toSeqDom)) := by
+          σ.u c (zc (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c) c.1
+              (hS p.seqDom)) =
+            (averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
+              (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
+                (hS p.seqDom)) := by
   by_cases hL : 3 ≤ L
   swap
   · exact ⟨1, one_pos, fun p hSL ↦ absurd (hSL ▸ p.S.three_le_L) hL⟩
@@ -215,7 +215,7 @@ theorem exists_coordSetting_stepBackground_of_le
   have h2 : 2 * (p.B₃ * p.ε₁) ≤ min αul (2 * regAvgSmallConst G r p.S.L) := by linarith
   have hc : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by
     linarith [h2.trans (min_le_right _ _)]
-  exact hstep p.D.toSeqDom rfl (hset.isStepSequence p.hn) hLMc _
+  exact hstep p.seqDom rfl (hset.isStepSequence p.hn) hLMc _
     (hset.regularField_stepBackground hconn hLMc hB₃ hε₁ p.𝔱)
     (mul_nonneg hB₃ hset.nonneg) (h2.trans (min_le_left _ _)) (p.V.toLayer p.D)
     (fun c ↦ (p.V _ _ _).2) (hset.layerData_stepBackground hconn hLMc hB₃ hε₁ hc p.𝔱)
@@ -231,17 +231,17 @@ theorem exists_coordSetting_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
-      ∃ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.D.toSeqDom p.n) ∧
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
-        σ.fixed = layerConfig p.D.toSeqDom (p.V.toLayer p.D) p.n ∧
+      ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
+        σ.fixed = layerConfig p.seqDom (p.V.toLayer p.D) p.n ∧
         ∀ c ∈ σ.cset,
-          σ.u c (zc (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c) c.1
-              (hS p.D.toSeqDom)) =
-            (averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
-              (LatticePaths.segZ c.1 (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c)
-                (hS p.D.toSeqDom)) :=
+          σ.u c (zc (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c) c.1
+              (hS p.seqDom)) =
+            (averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
+              (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
+                (hS p.seqDom)) :=
   (exists_coordSetting_stepBackground_of_le hconn hr hG L).holdsAtSteps
 
 /-- **At the background of a step our form of the unit lattice is upstream's form at a setting
@@ -261,36 +261,36 @@ theorem exists_coordSetting_unitForm_stepBackgroundData
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     HoldsAtSteps hr hG L fun p ↦
-      ∃ σ : CoordSetting G (r0 (hS p.D.toSeqDom) (avgHoloRadius r p.D.toSeqDom.L))
-          (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n,
-        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.D.toSeqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.D.toSeqDom p.n) ∧
-        σ.Vref = averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
-        σ.fixed = layerConfig p.D.toSeqDom (p.V.toLayer p.D) p.n ∧
+      ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
+          (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧
+        σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n ∧
+        σ.fixed = layerConfig p.seqDom (p.V.toLayer p.D) p.n ∧
         (∀ c ∈ σ.cset,
-          σ.u c (zc (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c) c.1
-              (hS p.D.toSeqDom)) =
-            (averaged p.D.toSeqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
-              (LatticePaths.segZ c.1 (cm (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n c)
-                (hS p.D.toSeqDom))) ∧
-        (∀ X X' : Form1 N (nn (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n),
-          (∀ b ∉ bO p.D.toSeqDom p.n, X b.1 b.2 = 0) →
-          (∀ b ∉ bO p.D.toSeqDom p.n, X' b.1 b.2 = 0) →
+          σ.u c (zc (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c) c.1
+              (hS p.seqDom)) =
+            (averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
+              (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
+                (hS p.seqDom))) ∧
+        (∀ X X' : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
+          (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
+          (∀ b ∉ bO p.seqDom p.n, X' b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X') =
             (2 : ℂ)⁻¹ *
-              (unitBil hG p.D.toSeqDom p.n Set.univ
+              (unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
                   (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X X' +
-                unitBil hG p.D.toSeqDom p.n Set.univ
+                unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
                   (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X' X)) ∧
-        ∀ X : Form1 N (nn (hS p.D.toSeqDom) p.D.toSeqDom.mT p.D.toSeqDom.k p.n),
-          (∀ b ∉ bO p.D.toSeqDom p.n, X b.1 b.2 = 0) →
+        ∀ X : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
+          (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
               (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X) =
-            RetainedUnit.unitForm hG p.D.toSeqDom p.n Set.univ
+            RetainedUnit.unitForm hG p.seqDom p.n Set.univ
               ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
               (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X :=
   ((exists_coordSetting_stepBackground hconn hr hG L).and
