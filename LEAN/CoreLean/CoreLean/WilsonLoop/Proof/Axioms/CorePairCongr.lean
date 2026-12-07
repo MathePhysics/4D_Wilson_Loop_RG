@@ -419,6 +419,22 @@ info: 'CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_a
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_hasMeanTransports_and_agrees
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_mem_regularFields' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_mem_regularFields
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn
+
 /-! ### `Core.PairDirichletAverages` -/
 
 /--

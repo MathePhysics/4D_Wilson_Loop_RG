@@ -27,6 +27,8 @@ invariant: the form of the transported data at the transported forms is the form
   embedding of the transported data are the transported ones.
 * `CoreLean.WilsonLoop.unitForm_cast`, `unitFormSum_cast`: the form of the transported data at
   the transported forms is the form of the data.
+* `CoreLean.WilsonLoop.unitQ_cast_apply_cast`: `Q̃` of the transported configuration at the
+  transported form and bond is `Q̃` of the configuration.
 
 ## Implementation notes
 
@@ -204,6 +206,17 @@ theorem unitForm_cast (h : L * m = L' * m') (B B' : Form1 N (L * m)) :
     unitForm hG (d.cast eL e) (Form1.cast h B) (Form1.cast h B') = unitForm hG d B B' := by
   subst eL e
   simp
+
+omit [NeZero N] in
+include eL in
+/-- **`Q̃` is invariant under the transport of the block lattice** (Core, `def:unit-average`(i)):
+`(Q̃ B)(c)` of the transported configuration, at the transported form and the transported bond `c`
+of the block lattice, is `(Q̃ B)(c)`. -/
+theorem unitQ_cast_apply_cast (r : ℝ) (h : L * m = L' * m') (V : Config N (L * m))
+    (B : Form1 N (L * m)) (μ : Fin 4) (y : Site m) :
+    unitQ r L' (V.cast h) (Form1.cast h B) μ (y.cast e) = unitQ r L V B μ y := by
+  subst eL e
+  rfl
 
 end Form
 

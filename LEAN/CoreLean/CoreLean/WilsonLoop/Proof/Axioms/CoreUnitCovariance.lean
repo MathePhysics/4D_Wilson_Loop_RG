@@ -214,6 +214,14 @@ info: 'CoreLean.PairConcrete.Data.AgreesWithHolomorphic.toMatrix'_unitCovariance
 #guard_msgs in
 #print axioms CoreLean.PairConcrete.Data.AgreesWithHolomorphic.toMatrix'_unitCovariance_eq_inv_GamR
 
+/--
+info: 'CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt
+
 /-! ### `Core.UnitFormBridge` -/
 
 /--

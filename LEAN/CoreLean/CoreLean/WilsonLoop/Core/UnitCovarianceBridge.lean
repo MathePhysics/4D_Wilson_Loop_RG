@@ -46,7 +46,8 @@ the set `bStarLUnit` of bonds, and upstream's coordinates are orthonormal coordi
 
 * `CoreLean.RetainedUnit.cast_Cmap_eq_unitProj`: upstream's `C` is our `unitProj` at the reference
   configuration of `σ`, where its loops at the coarse bonds lie in the ball;
-  `CoordSetting.IsUnitFormSetting.cast_Cmap_eq_proj`: it is `d.proj` of the data of a step.
+  `CoordSetting.IsUnitFormSetting.cast_Cmap_eq_proj`: it is `d.proj` of the data of a step;
+  `CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt`: upstream's `Q̃` is `Q̃` of the data.
 * `CoreLean.RetainedUnit.CoordSetting.IsUnitFormSetting.Cmap_fld_apply_of_notMem_bO`: where
   upstream's `𝖻^*(Λ)` lies in `𝖻(𝒪)`, `C δ_{b_i}(e_{a_i})` vanishes off `𝖻(𝒪)`;
   `mem_bO_of_mem_bStarL_of_bset`, `mem_bO_of_mem_bStarL_of_subset`: this holds where
@@ -163,6 +164,24 @@ theorem CoordSetting.IsUnitFormSetting.cast_Cmap_eq_proj {hn : n < S.k}
     unitProj_congr_config S.L_odd (two_le_nn (hS S) S.mT S.k (n + 1))
       fun c hc ↦ cast_apply_eq_of_inBc_cm _ hn (hσ.Vref_eqOn_coarse c hc)]
   rfl
+
+/-- **Upstream's `Q̃` is the `Q̃` of our data of a step** (Core, `def:unit-average`(i),
+`def:unit-form`): if `σ` is a coordinate setting of the data `ofSeqDom S n hn r U J sets`, then at
+every coarse bond `c` of `σ`, `(Q̃ X)(c)` of the average `V^{(n)}` of the data, at `X` transported
+to the unit lattice, is upstream's `σ.Qt X c`.  The two configurations agree on `B¹(c)`
+(`IsUnitFormSetting.Vref_eqOn_coarse`), which is all that `(Q̃ X)(c)` reads. -/
+theorem CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt {hn : n < S.k}
+    {U : Config N (SequenceAverages.N0 (oldSeq S n))}
+    {sets : CoordinateSets S.L (nn (hS S) S.mT S.k (n + 1))}
+    {σ : CoordSetting G r₀ (hS S) S.mT S.k n} (hσ : σ.IsUnitFormSetting hn r U sets)
+    (J : Form1 N (SequenceAverages.N0 (oldSeq S n))) (X : Form1 N (nn (hS S) S.mT S.k n))
+    {c : Fin 4 × Site (nn (hS S) S.mT S.k (n + 1))} (hc : c ∈ σ.cset) :
+    unitQ r S.L (UnitFormData.ofSeqDom S n hn r U J sets).config
+        (Form1.cast (S.nn_eq_L_mul hn) X) c.1 c.2 = σ.Qt X c := by
+  rw [UnitFormData.config_ofSeqDom,
+    unitQ_congr_config S.L_odd (two_le_nn (hS S) S.mT S.k (n + 1)) fun ν w hw hw' ↦
+      (cast_apply_eq_of_inBc_cm _ hn (hσ.Vref_eqOn_coarse c hc) ν w hw hw').symm]
+  exact unitQ_cast_apply_eq_Qt _ hn σ (hσ.loops c hc) X
 
 end Step
 

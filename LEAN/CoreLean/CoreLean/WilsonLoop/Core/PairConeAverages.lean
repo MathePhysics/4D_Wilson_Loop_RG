@@ -24,10 +24,15 @@ there the operators of the Core's pair are upstream's.
   averages up to the scale `J`.
 * `CoreLean.WilsonLoop.Scales.agreeCone_centresIn_of_plaqDev_le`: the same from bounds on the
   plaquettes of the fine field on `W`.
+* `CoreLean.WilsonLoop.DomainSeq.HasSmallPlaquettes.agreeCone_centresIn`: the same for a field with
+  small plaquettes on `Ω_{J-1}` (`DomainSeq.HasSmallPlaquettes`) and a union `W ⊆ Ω_{J-1}`.
 * `CoreLean.WilsonLoop.DomainSeq.agreeOnLayerCones_pairData`: for a field with the plaquettes of a
   regular field with a small constant, the two averages agree on the cones of the layers of the
   sequence, so that every operator of the Core's pair is the operator of upstream's holomorphic
   pair (`PairConcrete.G1_withAverages`, …).
+* `CoreLean.WilsonLoop.DomainSeq.stepData_pair_agreesWithHolomorphic_of_mem_regularFields`: at
+  every field of `𝔘(α)`, `α ≤ c₂`, and every current, the averages of the pair of the old sequence
+  of the data of a step agree with upstream's on the cones of its layers.
 * `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.stepBackgroundData_pair_agreesWithHolomorphic`: at the background
   of a step, the averages of the pair of the old sequence agree with upstream's on the cones of its
@@ -137,6 +142,27 @@ namespace DomainSeq
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {r : ℝ} {S : Scales} {e : ℕ}
   {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) [NeZero R]
 
+omit [NeZero R] in
+variable {D} in
+/-- **At a field with small plaquettes the averages agree on the cone below a union of cells**
+(Core, `lem:average-domain`(i) with `prop:regular-averages`(ii) up to the scale `J`): if the
+plaquettes of the fine gauge field `U` with corners in `Ω_{J-1}` are at most `α (a₀/a_{J-1})²`
+(`DomainSeq.HasSmallPlaquettes`), `0 ≤ α ≤ c₂` (`regAvgSmallConst`), then below every union
+`W ⊆ Ω_{J-1}` of cells of `T^{(J)}`, `J ≤ k`, the sets `centresIn W l` form a cone of agreement up
+to `J` of the Core's iterated averages of `U` and of upstream's holomorphic ones
+(`Scales.agreeCone_centresIn_of_plaqDev_le`).  The cones of the layers of `Γ_J`
+(`agreeOnLayerCones_pairData`), and those up to the scale `n + 1` read by the form of the unit
+lattice of a step (`J = n + 1`, `Core/StepUnitFormSetting.lean`), are of this kind. -/
+theorem HasSmallPlaquettes.agreeCone_centresIn (hr : G.IsLogRadius r) {U : GField G S.size}
+    {α : ℝ} {J : ℕ} (hU : D.HasSmallPlaquettes (J - 1) U α) (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) (hJ : J ≤ S.k) {W : Finset (Site S.size)}
+    (hW : (S.cells J hJ).IsUnion W) (hWΩ : W ⊆ D.Ω (J - 1)) :
+    AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
+      (fun W ↦ LogM (W : Mat)) (U.toConfig.cast S.size_eq_nn) J (S.centresIn W) := by
+  rw [← GField.toConfig_cast]
+  exact S.agreeCone_centresIn_of_plaqDev_le hr hJ hW hα hc fun _ _ _ hx ↦
+    hU.plaqDev_le (hx.trans hWΩ)
+
 /-- **The Core's averages agree with upstream's on the cones of the layers** (Core,
 `def:average`, `lem:average-domain`(i), `prop:regular-averages`(ii), `lem:layer-bonds`): for a
 sequence of domains with `2L ≤ RM` and a fine gauge field `V` whose plaquettes with corners in
@@ -156,17 +182,13 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     (hV : ∀ i ≤ S.k, D.HasSmallPlaquettes i V a) :
     AgreeOnLayerCones D.toSeqDom (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) (V.toConfig.cast D.size_eq_N0) := by
-  have hU : V.toConfig.cast D.size_eq_N0 = (V.cast S.size_eq_nn).toConfig :=
-    (GField.toConfig_cast _ _).symm
-  rw [hU]
   refine ⟨fun c ↦ ?_, fun y ↦ ?_⟩
   · have hj : c.scale ≤ S.k := c.2.1
     have hb := D.mem_layerBonds_lbondSite c
     have hcrd : crd D.toSeqDom c.1.1 c.1.2.1 = (D.lbondSite c).cast (Scales.cellNum_eq_nn hj) :=
       (Site.cast_cast_symm _ _).symm
-    refine ⟨_, S.agreeCone_centresIn_of_plaqDev_le hr hj (S.isUnion_bondCells hj _) ha hc
-      fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le
-        (hx.trans (D.bondCells_subset_Ω_pred hRM hj hb)), ?_⟩
+    refine ⟨_, (hV _ (by omega)).agreeCone_centresIn hr ha hc hj (S.isUnion_bondCells hj _)
+      (D.bondCells_subset_Ω_pred hRM hj hb), ?_⟩
     have hmem := (Scales.cast_mem_bondsIn_centresIn_iff
       (W := S.bondCells hj (c.1.2.2, D.lbondSite c)) hj (κ := c.1.2.2) (y := D.lbondSite c)).2
       ⟨S.centre_mem_bondCells_left hj (c.1.2.2, D.lbondSite c),
@@ -174,10 +196,33 @@ theorem agreeOnLayerCones_pairData (hr : G.IsLogRadius r) (hRM : 2 * S.L ≤ R *
     rw [← hcrd] at hmem
     exact hmem
   · have hj : y.1.1 ≤ S.k := y.2.1
-    refine ⟨_, S.agreeCone_centresIn_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hc
-      fun _ _ _ hx ↦ (hV _ (by omega)).plaqDev_le (hx.trans (D.Ω_anti (by omega))), ?_⟩
+    refine ⟨_, (hV _ (by omega)).agreeCone_centresIn hr ha hc hj (D.isUnion_cells hj)
+      (D.Ω_anti (by omega)), ?_⟩
     rw [D.crd_eq_cast_bptSite]
     exact (Scales.cast_mem_centresIn_iff hj).2 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1
+
+/-- **At a field of `𝔘(α)` the averages of the pair of a step agree with upstream's on the cones**
+(Core, `def:unit-form`, `lem:average-domain`(i) with `prop:regular-averages`(ii) at every scale
+`j ≤ n`, `def:regular-fields`(i)): for a sequence of domains with `2L ≤ RM`, a gauge field `U` of
+the torus in `𝔘(α)`, `0 ≤ α ≤ c₂` (`regAvgSmallConst`), and every current `𝐉`, the averages of the
+pair of the old sequence of the data of the step at `(U, 𝐉)` agree with upstream's holomorphic
+averages on the cones of its layers (`PairConcrete.Data.AgreesWithHolomorphic`).  Every operator
+of that pair is then upstream's operator at the holomorphic pair (`PairConcrete.G1_withAverages`,
+…; `AgreesWithHolomorphic.blockOperator_torus`, `AgreesWithHolomorphic.H1_torus`).
+
+The old sequence is the sequence of `D.truncate n` (`stepData_pair_of_truncate`), whose domains lie
+in those of `D`; only the plaquettes of `𝔘(α)` are read
+(`HasSmallPlaquettes.of_restrict_mem_regularFields_univ`). -/
+theorem stepData_pair_agreesWithHolomorphic_of_mem_regularFields (hr : G.IsLogRadius r)
+    (hRM : 2 * S.L ≤ R * S.L ^ e) (hG : G.LieInput) {α : ℝ} (hα : 0 ≤ α)
+    (hc : α ≤ regAvgSmallConst G r S.L) {U : GField G S.size}
+    (hU : SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α) {n : ℕ}
+    (hn : n + 1 ≤ S.k) (J : Form1 N S.size) :
+    (D.stepData r n hn U.toConfig J).pair.AgreesWithHolomorphic :=
+  D.stepData_pair_of_truncate r n hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
+    (D.truncate n).agreeOnLayerCones_pairData hr hRM hα hc fun i hi ↦
+      (HasSmallPlaquettes.of_restrict_mem_regularFields_univ hG hα hU hi).of_Ω_subset
+        (truncate_Ω_subset n i)
 
 /-! ### The background of a step -/
 
@@ -207,11 +252,9 @@ theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
     fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
-    (p.D.truncate p.n).agreeOnLayerCones_pairData hr (hset.two_mul_L_le hLMc)
-      (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
-      fun i hi ↦ (hset.hasSmallPlaquettes_stepBackgroundField hconn hLMc hB₃ hε₁ p.𝔱
-        hi).of_Ω_subset (truncate_Ω_subset p.n i)
+  exact p.D.stepData_pair_agreesWithHolomorphic_of_mem_regularFields hr (hset.two_mul_L_le hLMc) hG
+    (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
+    (hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ p.𝔱) p.succ_le_k _
 
 /-- **The Core's averages agree with upstream's on the cones of the old sequence at the
 background of a step** (Core, `def:unit-form`, `lem:average-domain`(i) with

@@ -94,6 +94,13 @@ namespace WilsonLoop
 
 open _root_.CoreLean.GaugeGroup Scales
 
+/-- `2L ≤ R M` for a separation `R ≥ 2` and a block size `M = L^e ≥ L`: the condition `2L ≤ RM`
+under which the averages of the Core are defined (`lem:average-domain`, `hRM`), as it follows
+from `R ≥ 27` and `M ≥ M_c ≥ L` in the setting of a step. -/
+theorem Scales.two_mul_L_le_mul_pow (S : Scales) {R e : ℕ} (hR : 2 ≤ R) (hLe : S.L ≤ S.L ^ e) :
+    2 * S.L ≤ R * S.L ^ e :=
+  Nat.mul_le_mul hR hLe
+
 /-! ### The setting of `thm:unit-lattice` -/
 
 namespace DomainSeq
@@ -146,9 +153,8 @@ theorem IsStepSetting.le_a₁v_of_one_le (hset : D.IsStepSetting hr hG a₀v a�
 omit [NeZero N] in
 /-- In the setting of a step with `L ≤ M_c`, `2L ≤ RM` (`R ≥ 27` and `M = L^e ≥ M_c`). -/
 theorem IsStepSetting.two_mul_L_le (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
-    (hLMc : S.L ≤ Mc) : 2 * S.L ≤ R * S.L ^ e := by
-  have := hLMc.trans hset.blockSize_le
-  nlinarith [hset.twentySeven_le_R]
+    (hLMc : S.L ≤ Mc) : 2 * S.L ≤ R * S.L ^ e :=
+  S.two_mul_L_le_mul_pow (by linarith [hset.twentySeven_le_R]) (hLMc.trans hset.blockSize_le)
 
 /-- **The background of a step lies in `𝔘(B₃ ε₁)`** (Core, `thm:minimiser`(i)): for a connected
 `G`, in the setting of a step with `L ≤ M_c` and `ε₁ ≤ a^v_1`, for every transport rule, the
@@ -465,6 +471,29 @@ theorem smallSteps_le_smallRegularSteps : smallSteps hr hG L ≤ smallRegularSte
     fun α hα ↦ ⟨α, hα, fun _ ⟨hS, Mc, hset, hLMc, hB₃, h⟩ ↦
       have hε₁ := hset.le_a₁v_of_one_le hB₃
       ⟨hS, Mc, hset, hLMc, by linarith, hε₁, by nlinarith [hset.nonneg]⟩⟩
+
+/-- **At the steps with small regular data the background lies in `𝔘(B₃ ε₁)`, `B₃ ε₁ ≤ c₂`**
+(Core, `thm:minimiser`(i), `def:step-setting`): for a connected `G`, eventually at the steps with
+small regular data (and so at the steps with small data, `smallSteps_le_smallRegularSteps`), the
+background `U_{n+1}`, as a field on the torus, lies in `𝔘(B₃ ε₁)`
+(`IsStepSetting.mem_regularFields_stepBackgroundField`) with `0 ≤ B₃ ε₁ ≤ c₂`
+(`regAvgSmallConst`), and `2L ≤ RM` (`IsStepSetting.two_mul_L_le`): the hypotheses of the
+statements about the fields of `𝔘(α)`, which so apply to the background. -/
+theorem eventually_mem_regularFields_stepBackgroundField [NeZero N]
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+    ∀ᶠ p in smallRegularSteps hr hG L, 2 * p.S.L ≤ p.R * p.S.L ^ p.e ∧ 0 ≤ p.B₃ * p.ε₁ ∧
+      p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L ∧
+      SupportField.restrict univ (stepBackgroundField hr p.D univ hG p.𝔱 p.a₀v p.a₁v p.V) ∈
+        regularFields p.D univ hG (p.B₃ * p.ε₁) := by
+  rw [eventually_smallRegularSteps_iff]
+  by_cases hL : 0 < L
+  swap
+  · exact ⟨1, one_pos, fun p hSL ↦ absurd (hSL ▸ p.S.L_pos) hL⟩
+  refine ⟨2 * regAvgSmallConst G r L, two_mul_regAvgSmallConst_pos G hr.pos hL,
+    fun p hSL Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+  subst hSL
+  exact ⟨hset.two_mul_L_le hLMc, mul_nonneg hB₃ hset.nonneg, by linarith,
+    hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ p.𝔱⟩
 
 /-- **A property at the steps with small data holds at the steps with data small on the scale of
 the blocks with `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α`**, for a number `α > 0`: the bound `M_c ≥ L` of

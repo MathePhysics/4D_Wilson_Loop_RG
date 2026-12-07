@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepUnitData
+import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitFormBridge
 import CoreLean.WilsonLoop.Core.UnitFormDataCast
 
@@ -36,6 +37,15 @@ of the data (`CoordSetting.IsUnitFormSetting`).
   `unitForm_stepData_cast_eq_unitForm`: our form of the step, on the forms supported on `𝖻(𝒪)`, is
   the symmetrisation of upstream's `unitBil`, and upstream's `unitForm` on the diagonal, at a
   coordinate setting of the data.
+* `CoreLean.WilsonLoop.DomainSeq.unitQ_stepData_cast_eq_Qt`: at such a setting, our `Q̃` of the
+  step at the bonds of `𝖼(𝒪)` is upstream's `σ.Qt`.
+* `CoreLean.WilsonLoop.DomainSeq.cast_centralBondAt`, `centralBondAt_mem_bondsMeeting`: upstream's
+  central bond `b₀(c)` is ours, and for `c ∈ 𝖼(𝒪)` it lies in `𝖻(𝒪)`.
+* `CoreLean.WilsonLoop.DomainSeq.fine_stepCoordinateSets`,
+  `cast_mem_fine_stepCoordinateSets_iff`, `mem_fine_cast_stepCoordinateSets`: the fine bonds of
+  the sets of the coordinates of a step are the bonds of `T^{(n)}` meeting `Ω_{n+1}`, upstream's
+  `𝖻(𝒪)`; `exists_lieForm_fine_stepCoordinateSets_eq_cast`: a function on them, as a form, is a
+  form of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`.
 
 ## Implementation notes
 
@@ -99,6 +109,37 @@ theorem cast_mem_bO_iff {n : ℕ} (hn : n ≤ S.k) (b : Fin 4 × Site (S.cellNum
       b ∈ S.bondsMeeting n hn (D.Ω (n + 1)) :=
   D.cast_mem_bondsMeeting_iff hn b
 
+/-- **Upstream's central bond `b₀(c)` is ours** (`def:step-setting`(ii)): the central bond
+`Scales.centralBondAt n hn c` of a bond `c` of `T^{(n+1)}`, read on upstream's lattice of the
+level `n`, is upstream's `RetainedUnit.centralBond` of `c` read on upstream's lattice of the level
+`n + 1`, along `cellNum = nn`. -/
+theorem cast_centralBondAt {n : ℕ} (hn : n + 1 ≤ S.k) (c : Fin 4 × Site (S.cellNum (n + 1))) :
+    ((S.centralBondAt n hn c).1, (S.centralBondAt n hn c).2.cast (D.cellNum_eq_nn (by omega))) =
+      centralBond D.toSeqDom n (c.1, c.2.cast (D.cellNum_eq_nn hn)) := by
+  refine Prod.ext rfl ?_
+  have hL : 2 * hS D.toSeqDom + 1 = S.L := S.L_eq_two_mul_blockRadius_add_one.symm
+  have h2 : S.L / 2 = hS D.toSeqDom := (hS_eq_div_two D.toSeqDom).symm
+  rw [Scales.centralBondAt_snd, Site.cast_natCast]
+  funext σ
+  simp only [centralBond, cb, cm, bZero, LatticePaths.ofs]
+  change _ = up _ _ _ _ _ σ + _
+  simp only [up, Site.val_cast_apply, hL]
+  split_ifs with h
+  · subst h
+    simp only [Pi.single_eq_same, h2]
+    push_cast
+    rfl
+  · simp only [Pi.single_eq_of_ne h, Int.cast_zero, add_zero]
+
+/-- **The central bond `b₀(c)` of a bond `c ∈ 𝖼(𝒪)` lies in `𝖻(𝒪)`** (Core, `def:step-setting`(ii)):
+for a bond `c` of `T^{(n+1)}` meeting `Ω_{n+1}`, its central bond meets `Ω_{n+1}`; upstream's
+`RetainedUnit.central_mem_bO`, read along `cellNum = nn` (`cast_centralBondAt`). -/
+theorem centralBondAt_mem_bondsMeeting {n : ℕ} (hn : n + 1 ≤ S.k)
+    {c : Fin 4 × Site (S.cellNum (n + 1))} (hc : c ∈ S.bondsMeeting (n + 1) hn (D.Ω (n + 1))) :
+    S.centralBondAt n hn c ∈ S.bondsMeeting n (by omega) (D.Ω (n + 1)) := by
+  rw [← D.cast_mem_bO_iff, D.cast_centralBondAt hn]
+  exact central_mem_bO D.toSeqDom hn _ ((D.cast_mem_cO_iff hn c).2 hc)
+
 /-- **The layer `Γ_{n+1}` of `D` is upstream's set of the sites of `𝐆^{(2)}`**
 (`eq:unit-gauge-fixing`), read along `cellNum = nn`. -/
 theorem map_layer_eq_stepLayerSites {n : ℕ} (hn : n + 1 ≤ S.k) :
@@ -119,6 +160,46 @@ theorem mem_coarse_cast_stepCoordinateSets {n : ℕ} (hn : n + 1 ≤ S.k)
   obtain ⟨y, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn hn) y
   rw [CoordinateSets.mem_coarse_cast, Site.cast_symm_cast, coarse_stepCoordinateSets,
     D.cast_mem_cO_iff hn (μ, y)]
+
+/-- **The fine bonds of the sets of the coordinates of a step are the bonds of `T^{(n)}` meeting
+`Ω_{n+1}`** (Core, `def:step-setting`(i), (ii)), read on the unit lattice of `T^{(n+1)}`
+(`Scales.unitBond`): the central bonds of the bonds of `𝖼(𝒪)` are among them
+(`centralBondAt_mem_bondsMeeting`). -/
+theorem fine_stepCoordinateSets {n : ℕ} (hn : n + 1 ≤ S.k) :
+    (D.stepCoordinateSets n hn).fine =
+      (S.bondsMeeting n (by omega) (D.Ω (n + 1))).map (S.unitBond n hn).toEmbedding := by
+  refine Finset.union_eq_left.2 fun b hb ↦ ?_
+  obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hb
+  rw [← Scales.unitBond_centralBondAt (hn := hn)]
+  exact Finset.mem_map_of_mem _ (D.centralBondAt_mem_bondsMeeting hn hc)
+
+/-- **The fine bonds of the sets of the coordinates of a step are upstream's `𝖻(𝒪)`** (Core,
+`def:step-setting`(i)): a bond of upstream's `T^{(n)}`, read on the unit lattice of `T^{(n+1)}`
+along `nn_n = L · cellNum (n + 1)`, is a fine bond of `stepCoordinateSets n hn` iff it lies in
+`𝖻(𝒪)` of `D.toSeqDom`. -/
+theorem cast_mem_fine_stepCoordinateSets_iff {n : ℕ} (hn : n + 1 ≤ S.k)
+    (b : Fin 4 × Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    (b.1, b.2.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn)) ∈ (D.stepCoordinateSets n hn).fine ↔
+      b ∈ bO D.toSeqDom n := by
+  obtain ⟨μ, x⟩ := b
+  obtain ⟨x, rfl⟩ := Site.cast_surjective (D.cellNum_eq_nn (by omega : n ≤ S.k)) x
+  refine Iff.trans ?_ (D.cast_mem_bO_iff (by omega) (μ, x)).symm
+  rw [fine_stepCoordinateSets, Finset.mem_map_equiv]
+  simp only [Scales.unitBond, Equiv.coe_fn_symm_mk, Site.cast_cast]
+  rfl
+
+/-- **The transported fine bonds of the sets of the coordinates of a step are upstream's `𝖻(𝒪)`**
+(Core, `def:step-setting`(i)): the fine bonds of the sets of `UnitFormData.ofSeqDom` of a step
+(`stepData_cast`), at the bonds of upstream's `T^{(n)}` read along `nn_n = L · nn_{n+1}`, are
+`𝖻(𝒪)` of `D.toSeqDom`; with `mem_coarse_cast_stepCoordinateSets`, the transported sets are
+upstream's `𝖼(𝒪)` and `𝖻(𝒪)`. -/
+theorem mem_fine_cast_stepCoordinateSets {n : ℕ} (hn : n + 1 ≤ S.k)
+    (b : Fin 4 × Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)) :
+    (b.1, b.2.cast (D.toSeqDom.nn_eq_L_mul hn)) ∈
+        ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)).fine ↔
+      b ∈ bO D.toSeqDom n := by
+  rw [CoordinateSets.mem_fine_cast, Site.cast_cast]
+  exact D.cast_mem_fine_stepCoordinateSets_iff hn b
 
 /-! ### The data of the form of a step -/
 
@@ -203,6 +284,52 @@ theorem unitForm_stepData_cast_eq_unitForm
   rw [D.unitForm_stepData r hn U J hG
     (congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)), Form1.cast_cast]
   exact unitForm_ofSeqDom_self hG hblock hH1 hσ hX
+
+omit [NeZero N] in
+variable (D) in
+/-- **A function on the fine bonds of a step, as a form, is a form of upstream's `T^{(n)}`
+vanishing off `𝖻(𝒪)`** (Core, `def:step-setting`(i), `def:unit-form`): for a function `B` on the
+fine bonds of `stepCoordinateSets n hn` with values in `𝔤`, the form `lieForm B` of the unit
+lattice of `T^{(n+1)}` is a form `X` of upstream's `T^{(n)}` vanishing off `𝖻(𝒪)`, read along
+`nn_n = L · cellNum (n + 1)` (`cast_mem_fine_stepCoordinateSets_iff`).  The identifications of our
+form and our `Q̃` with upstream's at such `X` (`unitForm_stepData_cast_eq_unitBil`,
+`unitQ_stepData_cast_eq_Qt`) so apply to `lieForm B`. -/
+theorem exists_lieForm_fine_stepCoordinateSets_eq_cast
+    (B : (D.stepCoordinateSets n hn).fine → GaugeGroup.LieSpace hG) :
+    ∃ X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n),
+      (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) ∧
+      lieForm hG _ B = Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X := by
+  refine ⟨Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn).symm (lieForm hG _ B), fun b hb ↦ ?_,
+    by rw [Form1.cast_cast]; rfl⟩
+  rw [← Site.cast_symm_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) b.2, Form1.cast_apply_cast]
+  exact lieForm_apply_of_notMem B ((D.cast_mem_fine_stepCoordinateSets_iff hn b).not.2 hb)
+
+omit [NeZero N] in
+variable (D r J) in
+/-- **Our `Q̃` of a step is upstream's `σ.Qt`** (Core, `def:unit-average`(i), `def:unit-form`): if
+`σ` is a coordinate setting of the data of the step at `(U, 𝐉)` (`CoordSetting.IsUnitFormSetting`),
+then at every bond `c` of `𝖼(𝒪)` (`(stepCoordinateSets n hn).coarse`), `(Q̃ X)(c)` of the average
+`V^{(n)}` of the data, at a form `X` of upstream's `T^{(n)}` read on the unit lattice of
+`T^{(n+1)}`, is upstream's `σ.Qt X` at `c` read on upstream's lattice of the level `n + 1`
+(`CoordSetting.IsUnitFormSetting.unitQ_config_apply_eq_Qt`). -/
+theorem unitQ_stepData_cast_eq_Qt
+    (hσ : σ.IsUnitFormSetting hn r (U.cast (D.size_eq_N0_oldSeq n))
+      ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)))
+    (X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n))
+    {c : Fin 4 × Site (S.cellNum (n + 1))} (hc : c ∈ (D.stepCoordinateSets n hn).coarse) :
+    unitQ r S.L (D.stepData r n hn U J).config
+        (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) c.1 c.2 =
+      σ.Qt X (c.1, c.2.cast (D.cellNum_eq_nn hn)) := by
+  have hcσ : (c.1, c.2.cast (D.cellNum_eq_nn hn)) ∈ σ.cset := by
+    rw [hσ.cset_eq, CoordinateSets.mem_coarse_cast, Site.cast_symm_cast]
+    exact hc
+  have h := hσ.unitQ_config_apply_eq_Qt (Form1.cast (D.size_eq_N0_oldSeq n) J) X hcσ
+  rw [← D.stepData_cast,
+    UnitFormData.config_cast _ _ _ (congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)),
+    ← Form1.cast_cast (D.nn_toSeqDom_eq_L_mul_cellNum hn)
+      (congrArg₂ (· * ·) D.toSeqDom_L.symm (D.cellNum_eq_nn hn)),
+    unitQ_cast_apply_cast D.toSeqDom_L.symm] at h
+  exact h
 
 end DomainSeq
 

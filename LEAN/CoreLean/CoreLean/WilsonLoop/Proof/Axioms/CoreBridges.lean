@@ -148,6 +148,12 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [pro
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.layerData_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.layerData_mem
+
 /-! ### `Core.MeanChainsRegular` -/
 
 /--

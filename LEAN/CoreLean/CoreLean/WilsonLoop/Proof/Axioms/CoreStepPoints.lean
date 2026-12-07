@@ -246,6 +246,20 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgr
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.hasSmallPlaquettes_stepBackgroundField
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.two_mul_L_le_mul_pow' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.two_mul_L_le_mul_pow
+
+/--
+info: 'CoreLean.WilsonLoop.StepPoint.eventually_mem_regularFields_stepBackgroundField' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.StepPoint.eventually_mem_regularFields_stepBackgroundField
+
 /-! ### `Core.StepPointNeBot` -/
 
 /--

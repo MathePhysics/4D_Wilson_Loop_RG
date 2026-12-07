@@ -23,14 +23,16 @@ the mean rule `TransportRule.mean S hr hG` of the step, the background is in ups
 gauge of the mean transports (`IsStepSetting.axialOnBlock_stepBackground`), so that our setting
 of a step is upstream's data of a step (`IsStepSetting.toStepData`).  Upstream's step
 (`RetainedUnit.retained_unit_linearising_step_of_regularField`) gives a setting of the coordinates
-at the background (`exists_coordSetting_stepBackground`), for every transport rule.  With
+at every field of `𝔘(α)` (`exists_coordSetting_of_mem_regularFields`), in particular at the
+background (`exists_coordSetting_stepBackground`), for every transport rule.  With
 `Core/StepUnitFormSetting.lean` our form of the unit lattice of the step is upstream's form at that
 setting (`exists_coordSetting_unitForm_stepBackgroundData`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isStepSequence`: our setting of a step of the order
-  `n` makes `D.toSeqDom` upstream's step of the order `n`.
+* `CoreLean.WilsonLoop.DomainSeq.isStepSequence_toSeqDom`,
+  `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.isStepSequence`: a sequence of domains of a step,
+  and our setting of a step of the order `n`, make `D.toSeqDom` upstream's step of the order `n`.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.regularField_stepBackground`: the background is
   upstream's regular field with the constant `B₃ ε₁` (`thm:minimiser`(i)).
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.layerData_stepBackground`: upstream's data of the
@@ -49,6 +51,10 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
   rule, as upstream's `RetainedUnit.StepData` (`def:step-setting`(iii));
   `CoreLean.WilsonLoop.DomainSeq.eventually_exists_stepData_stepBackground`: the same at the
   steps with small data.
+* `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_of_mem_regularFields`:
+  `prop:unit-linearising`(iv) at every field `U` of `𝔘(α)`, `α` small: a setting of the
+  coordinates of radius `r₀(r_G/(16L))` with the sets `𝖼(𝒪)`, `𝖻(𝒪)`, the data of `U` on `Γ_n`,
+  `σ.Vref = M^n(U)` and `u_c(z_c) = V^{(n)}(γ_c)`.
 * `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground`: `prop:unit-linearising`(iv)
   at the background of our step, for every transport rule: a setting of the coordinates of radius
@@ -57,6 +63,10 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
 * `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_stepBackgroundData`: at such a
   setting our form of the unit lattice of the step at the background is the symmetrisation of
   upstream's `unitBil` and, on the diagonal, upstream's `unitForm`, on the functions on `𝖻(𝒪)`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_unitForm_of_mem_regularFields`:
+  `prop:unit-linearising`(iv) at every field of `𝔘(α)`, `α` small, with the identifications: at
+  upstream's setting of the step our form of the unit lattice (at every current) and our `Q̃` are
+  upstream's.
 
 ## Implementation notes
 
@@ -84,9 +94,11 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
   `prop:unit-linearising`(iv) reads only the regularity of `U_{n+1}` and its data, and is stated
   for those (`RetainedUnit.retained_unit_linearising_step_of_regularField`); the setting of the
   coordinates of this file is obtained from that form, for every transport rule.
-* **The number.**  The number `α` of `exists_coordSetting_stepBackground_of_le` combines
-  upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`) with `2 c₂`, which
-  gives `B₃ ε₁ ≤ c₂` for the data of the background; the proof of
+* **The number.**  The number `a` of `exists_coordSetting_of_mem_regularFields` is
+  `min(α_ul/2, c₂)`, upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`);
+  the statement records `a ≤ c₂`, which gives `B₃ ε₁ ≤ c₂` for the data of the background at the
+  same number in `exists_coordSetting_stepBackground_of_le`, and `α ≤ c₂` for the operators of
+  the pair in `exists_coordSetting_unitForm_of_mem_regularFields`; the proof of
   `eventually_exists_stepData_stepBackground` takes `2 c₂`.  The statements hold
   eventually for the filters `StepPoint.smallSteps` and `StepPoint.smallRegularSteps`
   (`Core/StepPoint.lean`).
@@ -117,18 +129,27 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {hr : 
   {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} [NeZero R]
   {hG : G.LieInput} {a₀v a₁v B₃ ε₁ : ℝ} {Mc n : ℕ} {V : Data G S}
 
+variable (D) in
+/-- **A sequence of domains of a step is upstream's step** (Core, `def:step-setting`): a sequence
+of domains with `n < k`, `Ω_{n+2} = ∅` (so `Ω_j = ∅` for `j > n + 1`), the block size
+`M = L^e ≥ M_c` and the separation `R ≥ 27` makes `D.toSeqDom` upstream's step of the order `n`
+(`RetainedUnit.IsStepSequence`). -/
+theorem isStepSequence_toSeqDom (hn : n + 1 ≤ S.k) (hΩ : D.Ω (n + 2) = ∅) (hMc : Mc ≤ S.L ^ e)
+    (hR : 27 ≤ R) : IsStepSequence D.toSeqDom n Mc where
+  lt_k := hn
+  empty _ hj :=
+    (congrArg S.toTorus (Finset.subset_empty.1 (hΩ ▸ D.Ω_anti hj))).trans S.toTorus_empty
+  block := hMc
+  sep := hR
+
 omit [NeZero N] in
 /-- **Our setting of a step is upstream's step** (Core, `def:step-setting`): in the setting of a
 step of the order `n < k`, the sequence `D.toSeqDom` has `n < k`, `Ω_j = ∅` for `j > n + 1`, the
-block size `M = L^e ≥ M_c` and the separation `R ≥ 27` (`RetainedUnit.IsStepSequence`). -/
+block size `M = L^e ≥ M_c` and the separation `R ≥ 27` (`RetainedUnit.IsStepSequence`;
+`isStepSequence_toSeqDom`). -/
 theorem IsStepSetting.isStepSequence (hset : D.IsStepSetting hr hG a₀v a₁v B₃ Mc n V ε₁)
-    (hn : n + 1 ≤ S.k) : IsStepSequence D.toSeqDom n Mc where
-  lt_k := hn
-  empty _ hj :=
-    (congrArg S.toTorus (Finset.subset_empty.1 (hset.Ω_eq_empty ▸ D.Ω_anti hj))).trans
-      S.toTorus_empty
-  block := hset.blockSize_le
-  sep := hset.twentySeven_le_R
+    (hn : n + 1 ≤ S.k) : IsStepSequence D.toSeqDom n Mc :=
+  D.isStepSequence_toSeqDom hn hset.Ω_eq_empty hset.blockSize_le hset.twentySeven_le_R
 
 /-- **The background of a step is upstream's regular field with the constant `B₃ ε₁`** (Core,
 `thm:minimiser`(i): `U_{n+1} ∈ 𝔘(B₃ ε₁)`): for a connected `G`, in the setting of a step with
@@ -333,6 +354,65 @@ theorem eventually_exists_stepData_stepBackground
   have h2 : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by nlinarith [hset.nonneg]
   exact ⟨hset.toStepData hconn hLMc hB₃ h2 ha₀ hc₀ hεBF, rfl, rfl, rfl⟩
 
+/-! ### The setting of the coordinates at a field of `𝔘(α)` -/
+
+/-- **`prop:unit-linearising`(iv) at the fields of `𝔘(α)`** (Core, `def:coordinate-setting`,
+`def:step-setting`, `prop:unit-linearising`(iv) and its proof, the step, which reads of the
+background only `U_{n+1} ∈ 𝔘(B₃ ε₁)` and its data): there is a number `a > 0`, depending on `L`,
+`G` and `r` only, such that for every sequence of domains of a step (the scale factor `L`,
+`R ≥ 27`, the block size `M = L^e ≥ L`, `Ω_{n+2} = ∅`, `n < k`) and every gauge field `U` of the
+torus in `𝔘(α)`, `0 ≤ α ≤ a`, there is a setting `σ` of the coordinates of the order `n`
+(upstream's `CoordSetting`) of radius `r₀(r_G/(16L))` whose coarse and fine bonds are `𝖼(𝒪)` and
+`𝖻(𝒪)` of `D.toSeqDom`, whose fixed field is upstream's data `layerData` of `U` on the bonds of the
+layer `Γ_n`, whose reference configuration is `V^{(n)} = M^n(U)` (with upstream's holomorphic
+averages, `averaged`), and with `u_c(z_c) = V^{(n)}(γ_c)`.
+
+Upstream's `retained_unit_linearising_step_of_regularField`, at `U`, which is upstream's regular
+field (`restrict_univ_mem_regularFields_iff`) and whose data take their values in `G`
+(`DomainSeq.layerData_mem`, `𝔘(α)` lying in the domain of the averages of the constraints for
+`α ≤ c₂`).  The number is `a = min(α_ul/2, c₂)`, `α_ul` upstream's number at `h = (L - 1)/2` and
+`r_M = r_G/(16L)` (`avgHoloRadius`), and the statement records `a ≤ c₂` (for a scale factor
+`L ≥ 3`, the only ones of a sequence of scales).  At the background of a step this is
+`exists_coordSetting_stepBackground_of_le`. -/
+theorem exists_coordSetting_of_mem_regularFields (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L → a ≤ regAvgSmallConst G r L ∧
+      ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R) {n : ℕ}, n + 1 ≤ S.k → 27 ≤ R → S.L ≤ S.L ^ e →
+      D.Ω (n + 2) = ∅ → ∀ {α : ℝ}, 0 ≤ α → α ≤ a → ∀ U : GField G S.size,
+      SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α →
+      ∃ σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L))
+          (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO D.toSeqDom n) ∧
+        σ.Vref = averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n ∧
+        σ.fixed =
+          layerConfig D.toSeqDom (layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0)) n ∧
+        ∀ c ∈ σ.cset,
+          σ.u c (zc (cm (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n c) c.1 (hS D.toSeqDom)) =
+            (averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n).hol
+              (LatticePaths.segZ c.1 (cm (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n c)
+                (hS D.toSeqDom)) := by
+  by_cases hL : 3 ≤ L
+  swap
+  · exact ⟨1, one_pos, fun {S} hSL ↦ absurd (hSL ▸ S.three_le_L) hL⟩
+  have hrM : 0 < avgHoloRadius r L := div_pos hr.pos (by positivity)
+  obtain ⟨αul, hαul, -, hstep⟩ := retained_unit_linearising_step_of_regularField G G.isClosed_mats
+    hG ((L - 1) / 2) (by omega) (avgHoloRadius r L) hrM
+  refine ⟨min (αul / 2) (regAvgSmallConst G r L),
+    lt_min (half_pos hαul) (regAvgSmallConst_pos G hr.pos (by omega)),
+    fun {S} hSL ↦ ⟨min_le_right _ _, fun {e he R} _ D n hn hR hLe hΩ α hα hαa U hU ↦ ?_⟩⟩
+  subst hSL
+  have hc : α ≤ regAvgSmallConst G r S.L := hαa.trans (min_le_right _ _)
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  have hUL : U ∈ layerAvgDomain hr D Finset.univ := by
+    simpa only [SupportField.extend_restrict] using
+      D.containsLayerBlocks_univ.extend_mem_layerAvgDomain hr hRM hG hα hc hU U
+  have hV := D.layerData_mem hr hUL
+  rw [GField.toConfig_cast] at hV
+  exact hstep D.toSeqDom rfl (D.isStepSequence_toSeqDom hn hΩ le_rfl hR) hLe _
+    ((restrict_univ_mem_regularFields_iff hG hα U).1 hU) hα
+    (by linarith [hαa.trans (min_le_left _ _)]) _ hV rfl
+
 /-! ### The setting of the coordinates at the background -/
 
 /-- **`prop:unit-linearising`(iv) at the background of a step, the general form** (Core,
@@ -345,8 +425,8 @@ and fine bonds are `𝖼(𝒪)` and `𝖻(𝒪)` of `D.toSeqDom`, whose fixed fi
 bonds of the layer `Γ_n`, whose reference configuration is `V^{(n)} = M^n(U_{n+1})` (with
 upstream's holomorphic averages, `averaged`), and with `u_c(z_c) = V^{(n)}(γ_c)`.
 
-Upstream's `retained_unit_linearising_step_of_regularField` at the background, which is regular
-with the constant `B₃ ε₁` (`IsStepSetting.regularField_stepBackground`) and has the data `V`
+The case of the background of `exists_coordSetting_of_mem_regularFields`: the background lies in
+`𝔘(B₃ ε₁)` (`IsStepSetting.mem_regularFields_stepBackgroundField`) and has the data `V`
 (`IsStepSetting.layerData_stepBackground`).  The Core's form is
 `exists_coordSetting_stepBackground`. -/
 theorem exists_coordSetting_stepBackground_of_le
@@ -365,23 +445,18 @@ theorem exists_coordSetting_stepBackground_of_le
               (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
                 (hS p.seqDom)) := by
   rw [StepPoint.eventually_smallRegularSteps_iff]
-  by_cases hL : 3 ≤ L
-  swap
-  · exact ⟨1, one_pos, fun p hSL ↦ absurd (hSL ▸ p.S.three_le_L) hL⟩
-  have hrM : 0 < avgHoloRadius r L := div_pos hr.pos (by positivity)
-  obtain ⟨αul, hαul, -, hstep⟩ := retained_unit_linearising_step_of_regularField G G.isClosed_mats
-    hG ((L - 1) / 2) (by omega) (avgHoloRadius r L) hrM
-  refine ⟨min αul (2 * regAvgSmallConst G r L),
-    lt_min hαul (two_mul_regAvgSmallConst_pos G hr.pos (by omega)),
-    fun p hSL Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
+  obtain ⟨a, ha, h⟩ := exists_coordSetting_of_mem_regularFields hr hG L
+  refine ⟨a, ha, fun p hSL Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hSL
-  have h2 : 2 * (p.B₃ * p.ε₁) ≤ min αul (2 * regAvgSmallConst G r p.S.L) := by linarith
-  have hc : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by
-    linarith [h2.trans (min_le_right _ _)]
-  exact hstep p.seqDom rfl (hset.isStepSequence p.succ_le_k) hLMc _
-    (hset.regularField_stepBackground hconn hLMc hB₃ hε₁ p.𝔱)
-    (mul_nonneg hB₃ hset.nonneg) (h2.trans (min_le_left _ _)) (p.V.toLayer p.D)
-    (fun c ↦ (p.V _ _ _).2) (hset.layerData_stepBackground hconn hLMc hB₃ hε₁ hc p.𝔱)
+  obtain ⟨hac, h⟩ := h rfl
+  have hB := mul_nonneg hB₃ hset.nonneg
+  have hc : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by linarith
+  obtain ⟨σ, hcset, hbset, hVref, hfixed, hu⟩ := h p.D p.succ_le_k hset.twentySeven_le_R
+    (hLMc.trans hset.blockSize_le) hset.Ω_eq_empty hB (by linarith) _
+    (hset.mem_regularFields_stepBackgroundField hconn hLMc hε₁ p.𝔱)
+  refine ⟨σ, hcset, hbset, hVref, hfixed.trans ?_, hu⟩
+  exact congrArg (layerConfig p.seqDom · p.n)
+    (hset.layerData_stepBackground hconn hLMc hB₃ hε₁ hc p.𝔱)
 
 /-- **`prop:unit-linearising`(iv) at the background of a step** (Core, `def:coordinate-setting`,
 `def:step-setting`, `prop:unit-linearising`(iv) and its proof, the step): the conclusion of
@@ -462,6 +537,86 @@ theorem exists_coordSetting_unitForm_stepBackgroundData
         (unitForm_stepBackgroundData_eq_unitForm hconn hr hG L))).mono
     fun _ ⟨⟨σ, hc, hb, hV, hf, hu⟩, hBil, hForm⟩ ↦
       ⟨σ, hc, hb, hV, hf, hu, hBil σ hc hV, hForm σ hc hV⟩
+
+/-! ### The form of the unit lattice of a step at a field of `𝔘(α)` -/
+
+/-- **`prop:unit-linearising`(iv) at the fields of `𝔘(α)`, with our form and our `Q̃`** (Core,
+`def:coordinate-setting`, `def:step-setting`, `prop:unit-linearising`(iv), `def:unit-average`(i),
+`def:unit-form`, `eq:unit-form`): there is a number `a > 0`, depending on `L`, `G` and `r` only,
+such that for every sequence of domains of a step (the scale factor `L`, `R ≥ 27`, the block size
+`M = L^e ≥ L`, `Ω_{n+2} = ∅`, `n < k`) and every gauge field `U` of the torus in `𝔘(α)`,
+`0 ≤ α ≤ a`, there is a setting `σ` of the coordinates of radius `r₀(r_G/(16L))` with the coarse
+bonds `𝖼(𝒪)`, the fine bonds `𝖻(𝒪)`, the fixed field the data of `U` on `Γ_n`,
+`σ.Vref = V^{(n)} = M^n(U)` and `u_c(z_c) = V^{(n)}(γ_c)`
+(`exists_coordSetting_of_mem_regularFields`), which is a coordinate setting of our data of the
+step at `U` (`CoordSetting.IsUnitFormSetting`; the setting does not depend on the current), and
+at which, for every current `𝐉`:
+
+* our form of the unit lattice of the step at `(U, 𝐉)`, at two functions on `𝖻(𝒪)`, is the
+  symmetrisation of upstream's `unitBil` of the torus at `(U, 𝐉)` and `σ`, and on the diagonal
+  upstream's `unitForm`;
+* our `Q̃` at `V^{(n)}`, at every bond of `𝖼(𝒪)`, is upstream's `σ.Qt`.
+
+Upstream's statements about `RetainedUnit.unitForm` and `σ.Qt` at the settings of its step are so
+statements about our form at every field of `𝔘(α)`, the hypothesis of `thm:unit-lattice`(i)
+(`exists_le_unitForm_stepData_of_mem_regularFields`).  At the background of a step this is
+`exists_coordSetting_unitForm_stepBackgroundData`. -/
+theorem exists_coordSetting_unitForm_of_mem_regularFields (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      (D : DomainSeq S e he R) {n : ℕ} (hn : n + 1 ≤ S.k), 27 ≤ R → S.L ≤ S.L ^ e →
+      D.Ω (n + 2) = ∅ → ∀ {α : ℝ}, 0 ≤ α → α ≤ a → ∀ U : GField G S.size,
+      SupportField.restrict Finset.univ U ∈ regularFields D Finset.univ hG α →
+      ∃ σ : CoordSetting G (r0 (hS D.toSeqDom) (avgHoloRadius r D.toSeqDom.L))
+          (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n,
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO D.toSeqDom n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO D.toSeqDom n) ∧
+        σ.Vref = averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n ∧
+        σ.fixed =
+          layerConfig D.toSeqDom (layerData D.toSeqDom (U.toConfig.cast D.size_eq_N0)) n ∧
+        (∀ c ∈ σ.cset,
+          σ.u c (zc (cm (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n c) c.1 (hS D.toSeqDom)) =
+            (averaged D.toSeqDom (U.toConfig.cast D.size_eq_N0) n).hol
+              (LatticePaths.segZ c.1 (cm (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n c)
+                (hS D.toSeqDom))) ∧
+        σ.IsUnitFormSetting hn r (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+          ((D.stepCoordinateSets n hn).cast D.toSeqDom_L.symm (D.cellNum_eq_nn hn)) ∧
+        (∀ (J : Form1 N S.size) (X X' : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)),
+          (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) → (∀ b ∉ bO D.toSeqDom n, X' b.1 b.2 = 0) →
+          unitForm hG (D.stepData r n hn U.toConfig J)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X') =
+            (2 : ℂ)⁻¹ *
+              (unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+                  (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X X' +
+                unitBil hG D.toSeqDom n Set.univ (U.toConfig.cast (D.size_eq_N0_oldSeq n))
+                  (Form1.cast (D.size_eq_N0_oldSeq n) J) σ X' X)) ∧
+        (∀ (J : Form1 N S.size) (X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)),
+          (∀ b ∉ bO D.toSeqDom n, X b.1 b.2 = 0) →
+          unitForm hG (D.stepData r n hn U.toConfig J)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X)
+              (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) =
+            RetainedUnit.unitForm hG D.toSeqDom n Set.univ
+              (U.toConfig.cast (D.size_eq_N0_oldSeq n)) (Form1.cast (D.size_eq_N0_oldSeq n) J) σ
+              X) ∧
+        ∀ (J : Form1 N S.size) (X : Form1 N (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k n)),
+          ∀ c ∈ (D.stepCoordinateSets n hn).coarse,
+            unitQ r S.L (D.stepData r n hn U.toConfig J).config
+                (Form1.cast (D.nn_toSeqDom_eq_L_mul_cellNum hn) X) c.1 c.2 =
+              σ.Qt X (c.1, c.2.cast (D.cellNum_eq_nn hn)) := by
+  obtain ⟨a, ha, h⟩ := exists_coordSetting_of_mem_regularFields (G := G) hr hG L
+  refine ⟨a, ha, fun {S} hSL e he R _ D n hn hR hLe hΩ α hα hαa U hU ↦ ?_⟩
+  subst hSL
+  obtain ⟨hac, h⟩ := h rfl
+  have hc : α ≤ regAvgSmallConst G r S.L := hαa.trans hac
+  have hRM := S.two_mul_L_le_mul_pow (R := R) (by omega) hLe
+  obtain ⟨σ, hcset, hbset, hVref, hfixed, hu⟩ := h D hn hR hLe hΩ hα hαa U hU
+  have hσ := D.isUnitFormSetting_of_mem_regularFields hr hG hRM hα hc hU hn σ hcset hVref
+  exact ⟨σ, hcset, hbset, hVref, hfixed, hu, hσ,
+    fun J _ _ hX hX' ↦ D.unitForm_stepData_cast_eq_unitBil_of_mem_regularFields hr hG hRM hα hc hU
+      hn hcset hVref J hX hX',
+    fun J _ hX ↦ D.unitForm_stepData_cast_eq_unitForm_of_mem_regularFields hr hG hRM hα hc hU hn
+      hcset hVref J hX,
+    fun J X _ hc ↦ D.unitQ_stepData_cast_eq_Qt r J hσ X hc⟩
 
 end DomainSeq
 

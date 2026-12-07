@@ -41,7 +41,8 @@ sequence `D.toSeqDom` (`Core/SeqDomBridge.lean`) and the data on them.
 * `CoreLean.WilsonLoop.Data.toLayer_toLBond`: `V.toLayer` at the bond `(μ, y)` of `Γ_j` is
   `V_j(μ, y)`.
 * `CoreLean.WilsonLoop.DomainSeq.layerData_toLBond`: on the domain of the averages read by the
-  constraints, upstream's `layerData` at a bond of a layer is our average `M^j(U)` there.
+  constraints, upstream's `layerData` at a bond of a layer is our average `M^j(U)` there;
+  `layerData_mem`: on the torus it takes its values in `G`.
 * `CoreLean.WilsonLoop.DomainSeq.toLBond_mem_retainedLayerBonds_iff`: upstream's retained layer
   bonds (`BlockFormDirichlet.retainedLayerBonds`) of a support `W` are the bonds of the layers
   with both ends in `W`.
@@ -358,6 +359,22 @@ theorem layerData_toLBond {U : GField G S.size} (hU : U ∈ layerAvgDomain hr D 
   simp only [toLBond_scale, toLBond_val]
   rw [D.crd_emb_centre hj]
   rfl
+
+/-- **Upstream's `layerData` of a field takes its values in `G`**: on the domain of the averages
+read by the constraints on the torus, upstream's data `CoreLean.RetainedGauge.layerData` of a fine
+field at every bond of the layers is our average `M^j(U)` there (`layerData_toLBond`), a field with
+values in `G` (Core, `def:average`, `def:regular-fields`(ii)).  Upstream's counterparts read the
+field through its charts: `RetainedGauge.layerData_mem_of_chart`
+(`RetainedLandauConstraintDataBound.lean`) and
+`RetainedVariational.retained_supported_background_layer_data_group`
+(`RetainedSupportMovedMinimiserUniform.lean`). -/
+theorem layerData_mem {U : GField G S.size} (hU : U ∈ layerAvgDomain hr D Finset.univ)
+    (c : LBond D.toSeqDom) :
+    RetainedGauge.layerData D.toSeqDom (U.cast D.size_eq_N0).toConfig c ∈ G.carrier := by
+  obtain ⟨b, rfl⟩ := D.layerBondEquiv.surjective c
+  rw [layerBondEquiv_apply,
+    layerData_toLBond hr hU _ _ (Finset.mem_univ _) (Finset.mem_univ _)]
+  exact (fieldAverage S hr _ _ U _ _).2
 
 /-- **The constraints of `𝔙(V)` are upstream's `layerData = V.toLayer`**: on the domain of the
 averages read by the constraints on the torus, a fine field satisfies the constraints

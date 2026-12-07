@@ -131,9 +131,11 @@ derives for every `B` with `Q̃ B = 0` from `U ∈ 𝔘(ε)`, `ε = B₃ ε₁` 
 the current.  Upstream proves these steps in its own terms, with the analytic inputs as
 hypotheses, and does not assemble them: `RetainedUnit.first_bound_at`,
 `RetainedUnit.landau_first_identity`, `RetainedUnit.Pcirc_wnorm`, `RetainedUnit.vertex_l2_le`,
-`RetainedUnit.current_term_le`, `UnitLatticeArith.unit_positivity_conclusion`; our form is
-upstream's `RetainedUnit.unitForm` at the settings of a step
-(`exists_coordSetting_unitForm_stepBackgroundData`).
+`RetainedUnit.current_term_le`, `UnitLatticeArith.unit_positivity_conclusion`; at every field of
+`𝔘(α)`, `α` small, our form and our `Q̃` are upstream's `RetainedUnit.unitForm` and `σ.Qt` at a
+setting `σ` of the step (`exists_coordSetting_unitForm_of_mem_regularFields`; at the background,
+`exists_coordSetting_unitForm_stepBackgroundData`), at the forms `lieForm B` of the functions `B`
+on `𝖻(𝒪)` (`exists_lieForm_fine_stepCoordinateSets_eq_cast`).
 
 The statement is at every field of `𝔘(α)`, not only at the background, and in any gauge (in
 particular at the background of every transport rule).  The Core's proof uses the background only
