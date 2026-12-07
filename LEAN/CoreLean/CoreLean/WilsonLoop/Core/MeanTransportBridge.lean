@@ -61,7 +61,10 @@ averages and transports are defined.
   `MeanChainsAt.eqOnBlock_averaged`.  Both clauses are local to the cells of the chains.  They
   are expected to hold at the fields the Core feeds to the axial gauge (small plaquettes on
   `Ω_j`, the proof of `lem:axial-smallness`; to be proved in the step-data PR,
-  `meanChainsAt_stepBackground`; ledger #336).
+  `meanChainsAt_stepBackground`; ledger #336).  The radius of the domain of the mean is
+  `GaugeGroup.meanRadius G`, the Core's `ϱ_m` for the chosen `r_G = G.logRadius`; statements with
+  a parameter `hr : G.IsLogRadius r` should take `r := G.logRadius` at top level (parametrising
+  the rule by `hr` is deferred).
 
 ## References
 

@@ -15,6 +15,8 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
 ## Main definitions
 
 * `CoreLean.GaugeGroup.IsLogRadius`: `r` is a number `r_G` as in `lem:logarithm`(ii).
+* `CoreLean.GaugeGroup.logRadius`: such a number for a compact group, chosen once (the Core's
+  `r_G`, "a number which depends on `G` only").
 
 ## Main results
 
@@ -28,6 +30,12 @@ conjugation, with `Y ∈ 𝔤` small) and the Core uses it to define the average
   the chart is Mathlib's `Unitary.argSelfAdjoint W`, the argument of `W` by the continuous
   functional calculus, so that `log W = i arg W`.
 * `CoreLean.continuous_expU`: the exponential `M_N(ℂ) → GL(N, ℂ)` is continuous.
+* `CoreLean.norm_logM_le_neg_log`, `CoreLean.norm_logM_le_div`: `‖log W‖ ≤ -log(1 - ‖W - 1‖)
+  ≤ ‖W - 1‖/(1 - ‖W - 1‖)` (`lem:logarithm`(i)).
+* `CoreLean.GaugeGroup.IsLogRadius.norm_smul_logM_le`: `‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖` for `W ∈ G`
+  with `‖W - 1‖ ≤ r_G` (`lem:logarithm`(ii), (iii));
+  `CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie_of_norm_le`: `(1/i) log W ∈ 𝔤` for `W ∈ G`
+  with `e^{‖log W‖} - 1 ≤ r_G`.
 
 ## Implementation notes
 
@@ -53,6 +61,23 @@ theorem continuous_expU : Continuous (expU : Mat → GLN) := by
   · exact hexp.congr fun X ↦ (expU_val X).symm
   · refine (hexp.comp continuous_neg).congr fun X ↦ ?_
     simp only [Function.comp_apply, expU_inv, expU_val]
+
+/-! ### Bounds of the logarithm series -/
+
+/-- **The bound of the logarithm series** (Core, `lem:logarithm`(i)):
+`‖log W‖ ≤ -log(1 - ‖W - 1‖)` for `‖W - 1‖ < 1`. -/
+theorem norm_logM_le_neg_log {W : Mat} (hW : ‖W - 1‖ < 1) :
+    ‖LogM W‖ ≤ -Real.log (1 - ‖W - 1‖) :=
+  BakerCampbellHausdorff.norm_log1p_le hW
+
+/-- `‖log W‖ ≤ ‖W - 1‖/(1 - ‖W - 1‖)` for `‖W - 1‖ < 1` (Core, `lem:logarithm`(i)). -/
+theorem norm_logM_le_div {W : Mat} (hW : ‖W - 1‖ < 1) :
+    ‖LogM W‖ ≤ ‖W - 1‖ / (1 - ‖W - 1‖) :=
+  BakerCampbellHausdorff.norm_log1p_le_div hW
+
+/-- `‖(1/i) log W‖ = ‖log W‖`. -/
+theorem norm_smul_logM (W : Mat) : ‖(1 / Complex.I : ℂ) • LogM W‖ = ‖LogM W‖ := by
+  rw [norm_smul, one_div, norm_inv, Complex.norm_I, inv_one, one_mul]
 
 namespace GaugeGroup
 
@@ -142,7 +167,47 @@ theorem smul_logM_mem_lie (hr : G.IsLogRadius r) {W : GLN} (hW : W ∈ G.carrier
   obtain ⟨A, hA, -, -, hlog, -⟩ := hr.chart W hW hW₁
   rwa [hlog, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul]
 
+/-- A smaller positive number is a number `r_G` of `lem:logarithm`(ii). -/
+theorem mono (hr : G.IsLogRadius r) {r' : ℝ} (h₀ : 0 < r') (h : r' ≤ r) : G.IsLogRadius r' :=
+  ⟨h₀, h.trans_lt hr.lt_one, fun U hU hU₁ ↦ hr.chart U hU (hU₁.trans h)⟩
+
+/-- **The exponent of an element of `G` near `1`** (Core, `lem:logarithm`(ii), (iii)): for `W ∈ G`
+with `‖W - 1‖ ≤ r_G`, `‖(1/i) log W‖ ≤ (π/2) ‖W - 1‖`. -/
+theorem norm_smul_logM_le (hr : G.IsLogRadius r) {W : GLN} (hW : W ∈ G.carrier)
+    (hW₁ : ‖(W : Mat) - 1‖ ≤ r) :
+    ‖(1 / Complex.I : ℂ) • LogM (W : Mat)‖ ≤ Real.pi / 2 * ‖(W : Mat) - 1‖ := by
+  obtain ⟨A, hA, hπ, hexp, hlog, -⟩ := hr.chart W hW hW₁
+  rw [hlog, smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero, one_smul, ← hexp]
+  exact (ChartBounds.chart_iii hA.1 hπ.le).2.1
+
+/-- **`(1/i) log W ∈ 𝔤` from a bound on the exponent**: for `W ∈ G` with `‖W - 1‖ < 1` and
+`e^{‖log W‖} - 1 ≤ r_G`, the matrix `W = e^{log W}` lies within `r_G` of `1`, so that
+`(1/i) log W ∈ 𝔤` (`lem:logarithm`(ii); the proof of `lem:group-mean`, "the condition holds with
+`Y_i ∈ 𝔤`"). -/
+theorem smul_logM_mem_lie_of_norm_le (hr : G.IsLogRadius r) {W : GLN} (hW : W ∈ G.carrier)
+    (hW₁ : ‖(W : Mat) - 1‖ < 1)
+    (h : Real.exp ‖(1 / Complex.I : ℂ) • LogM (W : Mat)‖ - 1 ≤ r) :
+    (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie := by
+  refine hr.smul_logM_mem_lie hW ?_
+  rw [norm_smul_logM] at h
+  calc ‖(W : Mat) - 1‖ = ‖NormedSpace.exp (LogM (W : Mat)) - 1‖ := by rw [exp_LogM hW₁]
+    _ ≤ Real.exp ‖LogM (W : Mat)‖ - 1 := BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _
+    _ ≤ r := h
+
 end IsLogRadius
+
+/-! ### A chosen number `r_G` -/
+
+/-- **A number `r_G` of `lem:logarithm`(ii)** for a compact group, chosen once: the Core's `r_G`,
+"a number which depends on `G` only".  Statements which hold for every such number take it as a
+parameter `r` with `G.IsLogRadius r`. -/
+noncomputable def logRadius (G : GaugeGroup N) [CompactSpace G.carrier] : ℝ :=
+  G.exists_isLogRadius.choose
+
+/-- `GaugeGroup.logRadius G` is a number `r_G` of `lem:logarithm`(ii). -/
+theorem isLogRadius_logRadius (G : GaugeGroup N) [CompactSpace G.carrier] :
+    G.IsLogRadius G.logRadius :=
+  G.exists_isLogRadius.choose_spec
 
 end GaugeGroup
 

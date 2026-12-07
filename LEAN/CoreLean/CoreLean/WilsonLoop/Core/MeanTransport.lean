@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.AverageHoloLogRel
 import CoreLean.ChartLog
 import CoreLean.GroupMeanHolo
-import CoreLean.RelativeAverageG
+import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.RetainedAdmissibleTransformation
 import CoreLean.RetainedChainTransport
 
@@ -20,10 +20,11 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
 
 ## Main definitions
 
-* `CoreLean.GaugeGroup.IsMeanRadius`: a radius `ρ ∈ (0, 2^{-10})` of `G` for which the mean
+* `CoreLean.GaugeGroup.IsMeanRadius`: a radius `ρ ∈ (0, 2^{-10}]` of `G` for which the mean
   transports of a configuration with values in `G`, whose quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within
   `ρ` of `1`, lie in `G` (`lem:group-mean`, the clause on the elements of `G`);
-  `CoreLean.GaugeGroup.meanRadius`: one such radius for a compact group.
+  `CoreLean.GaugeGroup.meanRadius`: the Core's `ϱ_m = min{2^{-10}, r_G/8}` for the chosen
+  `r_G = CoreLean.GaugeGroup.logRadius G` of a compact group.
 * `CoreLean.WilsonLoop.Scales.blockPt`: a point of `T^{(n)}` as a point of upstream's block
   `CoreLean.BlockPaths.Pts ((L - 1) / 2)` of the centre of its block of order one.
 * `CoreLean.WilsonLoop.Scales.meanTrans`: the mean transport `𝐔(y, x)` of a configuration,
@@ -38,6 +39,11 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
 
 ## Main statements
 
+* `CoreLean.GaugeGroup.IsLogRadius.trans_mem_of_norm_quotG_sub_one_le`,
+  `CoreLean.GaugeGroup.IsLogRadius.trans_mem_of_norm_expsG_le`: the transports of a field with
+  values in `G` lie in `G` where the quotients lie within `ϱ_m` of `1`, and on the Core's whole
+  domain `‖Y_i‖ ≤ 2ϱ_m` (`lem:group-mean`); `CoreLean.GaugeGroup.IsLogRadius.isMeanRadius`: `ϱ_m`
+  is a radius of the domain of the mean.
 * `CoreLean.RelativeAverage.trans_gauge_of_norm_quotG_sub_one_le`: the covariance
   `m({u 𝐖_i v}) = u m({𝐖_i}) v` of the transports for `u` unitary at the centre
   (`lem:group-mean`); `CoreLean.RelativeAverage.continuousOn_trans`: the transports are continuous
@@ -52,7 +58,7 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
   relative exponents are at most `2ρ`; `CoreLean.WilsonLoop.Scales.goodAt_of_meanDomainOnBlock`,
   `CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomainOnBlock`: the domain of the mean
   on a whole block (`CoreLean.WilsonLoop.Scales.MeanDomainOnBlock`) gives upstream's
-  `CoreLean.RelativeAverage.GoodAt` (radius `ρ < 2^{-11}`) and
+  `CoreLean.RelativeAverage.GoodAt` (radius `ρ < 1 - e^{-2^{-10}}`) and
   `CoreLean.RelativeAverage.MeanTransportChartAt` (radius `ρ ≤ 2^{-10}`).
 * `CoreLean.WilsonLoop.Scales.meanTrans_eq_blockTransport`: the mean transport is upstream's
   `CoreLean.RetainedGauge.blockTransport .mean`.
@@ -77,13 +83,17 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
   Core's `m` on the Core's whole domain and is holomorphic there; `TransportRule.mean` jumps at the
   edge of its domain.  Analytic or derivative statements downstream should use `Scales.meanTrans`
   or `trans`, not `TransportRule.mean`.
-* **The radius.**  The domain asks `‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ ρ` with `ρ < 2^{-10}`, so that the
-  relative exponents have norms at most `2ρ < 2^{-9}`, inside the ball on which upstream's mean
+* **The radius.**  The domain asks `‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ ρ` with `ρ ≤ 2^{-10}`, so that the
+  relative exponents have norms at most `2ρ ≤ 2^{-9}`, inside the ball on which upstream's mean
   `CoreLean.MeanTransports.meanV` is unique, covariant and holomorphic; and `ρ` small enough that
-  the mean of elements of `G` lies in `G` (upstream's `CoreLean.RelativeAverage.G_radius`, whose
-  radius depends on `G` only, like `ϱ_m`).  The Core's domain `‖Y_i‖ ≤ 2ϱ_m` can be larger.  Any
-  such radius gives a rule (`TransportRule.meanOfRadius`), and the rules of two radii agree where
-  both domains hold (`TransportRule.meanOfRadius_transport_eq`).
+  the mean of elements of `G` lies in `G`.  The rule `TransportRule.mean` uses the Core's
+  `ϱ_m = min{2^{-10}, r_G/8}` (`GaugeGroup.meanRadius`), the radius of the clause on `G` of
+  `lem:group-mean` (`GaugeGroup.IsLogRadius.isMeanRadius`), with the chosen number
+  `r_G = GaugeGroup.logRadius G`.  The Core's domain of the mean, `‖Y_i‖ ≤ 2ϱ_m`, is larger than
+  `‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ ≤ ϱ_m`; the transports of fields in `G` lie in `G` on all of it
+  (`GaugeGroup.IsLogRadius.trans_mem_of_norm_expsG_le`).  Any radius gives a rule
+  (`TransportRule.meanOfRadius`), and the rules of two radii agree where both domains hold
+  (`TransportRule.meanOfRadius_transport_eq`).
 * **The values** lie in `G`, as `TransportRule` asks; the complex transports of the fields of
   `𝒢_c`, which the Core uses for analyticity, are not covered.
 * **The points of a block.**  Upstream's transports index the points of a block by
@@ -116,16 +126,17 @@ open LatticePaths LatticeKappa BlockPaths BlockHolonomies RelativeAverage
 namespace GaugeGroup
 
 /-- A **radius of the domain of the mean transports** of `G` (Core, `def:group-mean`(i),
-`lem:group-mean`): `0 < ρ < 2^{-10}`, and the mean transport `m({𝐔(Γ)}_{Γ ∈ 𝐆(y, x)})` of a
+`lem:group-mean`): `0 < ρ ≤ 2^{-10}`, and the mean transport `m({𝐔(Γ)}_{Γ ∈ 𝐆(y, x)})` of a
 configuration with values in `G` whose quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within `ρ` of `1` lies in
 `G` (`lem:group-mean`: "If all `𝐖_i` lie in `G` and `‖𝐖_i𝐖_1⁻¹ - id‖ ≤ ϱ_m` ... the mean lies in
-`G`").  The bound `2^{-10}` keeps the relative exponents in the ball `‖Y_i‖ < 2^{-9}` on which
-the mean is unique, covariant and holomorphic. -/
+`G`").  The bound `2^{-10}` keeps the relative exponents in the ball `‖Y_i‖ ≤ 2^{-9}` on which
+the mean is unique, covariant and holomorphic.  The Core's radius `ϱ_m = min{2^{-10}, r_G/8}` is
+one (`GaugeGroup.IsLogRadius.isMeanRadius`). -/
 structure IsMeanRadius (G : GaugeGroup N) (ρ : ℝ) : Prop where
   /-- The radius is positive. -/
   pos : 0 < ρ
-  /-- The radius is smaller than `2^{-10}`. -/
-  lt_inv_1024 : ρ < 1 / 1024
+  /-- The radius is at most `2^{-10}`. -/
+  le_inv_1024 : ρ ≤ 1 / 1024
   /-- The mean transports of a configuration with values in `G` whose quotients lie within `ρ` of
   `1` lie in `G`. -/
   trans_mem : ∀ {m : ℕ} [NeZero m] {V : Config N m} {y : Site m} {h : ℕ} {x : Pts h},
@@ -138,43 +149,83 @@ variable {G : GaugeGroup N} {ρ ρ' : ℝ}
 
 /-- A smaller positive radius is a radius of the domain of the mean. -/
 theorem mono (hρ : G.IsMeanRadius ρ) (h₀ : 0 < ρ') (h : ρ' ≤ ρ) : G.IsMeanRadius ρ' :=
-  ⟨h₀, h.trans_lt hρ.lt_inv_1024, fun hV hq ↦ hρ.trans_mem hV fun i ↦ (hq i).trans h⟩
-
-/-- A radius of the domain of the mean is at most `2^{-10}`. -/
-theorem le_inv_1024 (hρ : G.IsMeanRadius ρ) : ρ ≤ 1 / 1024 := hρ.lt_inv_1024.le
+  ⟨h₀, h.trans hρ.le_inv_1024, fun hV hq ↦ hρ.trans_mem hV fun i ↦ (hq i).trans h⟩
 
 end IsMeanRadius
 
-/-- **The domain of the mean transports has a radius** for a closed group: upstream's
-`CoreLean.RelativeAverage.G_radius` (`lem:group-mean` for elements of `G`). -/
+namespace IsLogRadius
+
+variable {G : GaugeGroup N} {r : ℝ} {m : ℕ} [NeZero m] {V : Config N m} {y : Site m} {h : ℕ}
+  {x : Pts h}
+
+/-- **The mean transports of a field with values in `G` lie in `G` on the Core's domain of the
+mean** (Core, `def:group-mean`(i),(ii), `lem:group-mean`): if the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of
+the paths of `𝐆(y, x)` lie in the domain of the logarithm series and the relative exponents `Y_i`
+satisfy the condition `‖Y_i‖ ≤ 2ϱ_m` of `def:group-mean`(i), `ϱ_m = min{2^{-10}, r_G/8}`, then the
+transport lies in `G`. -/
+theorem trans_mem_of_norm_expsG_le (hG : G.LieInput) (hr : G.IsLogRadius r) (hV : IsGField G V)
+    (hq : ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1)
+    (hY : ∀ i, ‖expsG V y h x i‖ ≤ 2 * meanRadiusOf r) : trans V y h x ∈ G.carrier :=
+  hr.mean_mem_of_norm_logM_le hG (card_ords_pos _) (fun _ ↦ hV.hol_mem _) (hV.hol_mem _) hq hY
+
+/-- **The mean transports of a field with values in `G` lie in `G`** (Core, `lem:group-mean`, the
+clause on the elements of `G`, with the Core's radius): if the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the
+paths of `𝐆(y, x)` lie within `ϱ_m = min{2^{-10}, r_G/8}` of `1`, the transport lies in `G`. -/
+theorem trans_mem_of_norm_quotG_sub_one_le (hG : G.LieInput) (hr : G.IsLogRadius r)
+    (hV : IsGField G V) (hq : ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ meanRadiusOf r) :
+    trans V y h x ∈ G.carrier :=
+  hr.mean_mem_of_norm_sub_one_le hG (card_ords_pos _) (fun _ ↦ hV.hol_mem _) (hV.hol_mem _) hq
+
+/-- **The Core's radius of the mean is a radius of the domain of the mean transports**
+(`def:group-mean`(i), `lem:group-mean`): `ϱ_m = min{2^{-10}, r_G/8}`. -/
+theorem isMeanRadius (hG : G.LieInput) (hr : G.IsLogRadius r) : G.IsMeanRadius (meanRadiusOf r) :=
+  ⟨meanRadiusOf_pos hr.pos, meanRadiusOf_le_inv_1024 r,
+    fun hV hq ↦ hr.trans_mem_of_norm_quotG_sub_one_le hG hV hq⟩
+
+end IsLogRadius
+
+/-- **The domain of the mean transports has a radius** for a closed group: the Core's
+`ϱ_m = min{2^{-10}, r_G/8}` for a number `r_G` of `lem:logarithm`(ii). -/
 theorem exists_isMeanRadius_of_isClosed {G : GaugeGroup N} (hG : IsClosed G.mats) :
     ∃ ρ, G.IsMeanRadius ρ := by
-  obtain ⟨r, hr, htr, -⟩ := G_radius G hG
-  exact ⟨min r (1 / 2048), lt_min hr (by norm_num), (min_le_right _ _).trans_lt (by norm_num),
-    fun hV hq ↦ htr hV fun i ↦ (hq i).trans (min_le_left _ _)⟩
+  obtain ⟨r, hr⟩ := exists_isLogRadius_of_isClosed hG
+  exact ⟨_, hr.isMeanRadius (lieInput_of_isClosed hG)⟩
 
 /-- The domain of the mean transports of a compact group has a radius. -/
 theorem exists_isMeanRadius (G : GaugeGroup N) [CompactSpace G.carrier] :
     ∃ ρ, G.IsMeanRadius ρ :=
   exists_isMeanRadius_of_isClosed G.isClosed_mats
 
-/-- **The radius of the domain of the mean transports** of a compact group: a radius as in
-`GaugeGroup.IsMeanRadius`, which depends on `G` only, like the Core's `ϱ_m`. -/
+/-- **The radius of the domain of the mean transports** of a compact group: the Core's
+`ϱ_m = min{2^{-10}, r_G/8}` (`def:group-mean`(i)) for the chosen number `r_G = G.logRadius` of
+`lem:logarithm`(ii).  Statements with a parameter `hr : G.IsLogRadius r` which use the rule
+`TransportRule.mean` should take `r := G.logRadius` at top level (`G.isLogRadius_logRadius`);
+parametrising the rule by `hr` is deferred. -/
 def meanRadius (G : GaugeGroup N) [CompactSpace G.carrier] : ℝ :=
-  G.exists_isMeanRadius.choose
+  meanRadiusOf G.logRadius
+
+/-- The radius of the domain of the mean is `ϱ_m` of `r_G = G.logRadius`. -/
+theorem meanRadius_eq_meanRadiusOf (G : GaugeGroup N) [CompactSpace G.carrier] :
+    G.meanRadius = meanRadiusOf G.logRadius :=
+  rfl
+
+/-- The radius of the domain of the mean is `min{2^{-10}, r_G/8}`, `r_G = G.logRadius`. -/
+theorem meanRadius_eq (G : GaugeGroup N) [CompactSpace G.carrier] :
+    G.meanRadius = min (1 / 1024) (G.logRadius / 8) :=
+  rfl
 
 /-- `GaugeGroup.meanRadius G` is a radius of the domain of the mean transports. -/
 theorem isMeanRadius_meanRadius (G : GaugeGroup N) [CompactSpace G.carrier] :
     G.IsMeanRadius G.meanRadius :=
-  G.exists_isMeanRadius.choose_spec
+  G.isLogRadius_logRadius.isMeanRadius G.lieInput_of_compactSpace
 
 /-- The radius of the domain of the mean transports is positive. -/
 theorem meanRadius_pos (G : GaugeGroup N) [CompactSpace G.carrier] : 0 < G.meanRadius :=
   G.isMeanRadius_meanRadius.pos
 
-/-- The radius of the domain of the mean transports is smaller than `2^{-10}`. -/
-theorem meanRadius_lt (G : GaugeGroup N) [CompactSpace G.carrier] : G.meanRadius < 1 / 1024 :=
-  G.isMeanRadius_meanRadius.lt_inv_1024
+/-- The radius of the domain of the mean transports is at most `2^{-10}`. -/
+theorem meanRadius_le (G : GaugeGroup N) [CompactSpace G.carrier] : G.meanRadius ≤ 1 / 1024 :=
+  G.isMeanRadius_meanRadius.le_inv_1024
 
 end GaugeGroup
 
@@ -223,26 +274,25 @@ theorem isClosed_setOf_norm_quotG_sub_one_le (y : Site m) (h : ℕ) (x : Pts h) 
     continuous_const
 
 /-- **The mean transports are continuous on the domain of the mean** (Core, `lem:group-mean`: the
-mean is holomorphic): on the open set of the configurations whose quotients
-`𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie within `2^{-10}` of `1`, the relative exponents are continuous (the
-logarithm series is holomorphic on `‖W - 1‖ < 1`) and of norms smaller than `2^{-9}`, where
-upstream's mean `CoreLean.MeanTransports.meanV` is holomorphic
+mean is holomorphic): on the set of the configurations whose quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` lie in
+the domain `‖· - 1‖ < 1` of the logarithm series and whose relative exponents have norms smaller
+than `2^{-9}`, the relative exponents are continuous (the logarithm series is holomorphic on
+`‖W - 1‖ < 1`) and upstream's mean `CoreLean.MeanTransports.meanV` is holomorphic
 (`CoreLean.MeanTransports.meanV_differentiableAt`). -/
 theorem continuousOn_trans (y : Site m) (h : ℕ) (x : Pts h) :
     ContinuousOn (fun V : Config N m ↦ trans V y h x)
-      {V | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024} := by
-  set D := {V : Config N m | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024}
+      {V | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 ∧ ‖expsG V y h x i‖ < 1 / 512} := by
+  set D := {V : Config N m | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 ∧
+    ‖expsG V y h x i‖ < 1 / 512}
   have hE : ContinuousOn (fun V : Config N m ↦ expsG V y h x) D := by
     refine continuousOn_pi.2 fun i ↦ ?_
     have hq : ContinuousOn (fun V : Config N m ↦ LogM ((quotG V y h x i : GLN) : Mat)) D :=
       (analyticOnNhd_LogM (N := N)).continuousOn.comp
         (Units.continuous_val.comp (continuous_quotG y h x i)).continuousOn fun V hV ↦
-          show ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 from (hV i).trans (by norm_num)
+          show ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 from (hV i).1
     exact hq.const_smul (1 / Complex.I : ℂ)
-  have hEb (V) (hV : V ∈ D) : ‖expsG V y h x‖ < 1 / 512 := by
-    refine (pi_norm_lt_iff (by norm_num)).2 fun i ↦ ?_
-    have hVi : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 1024 := hV i
-    exact (norm_expsG_apply_le (hVi.le.trans (by norm_num))).trans_lt (by linarith)
+  have hEb (V) (hV : V ∈ D) : ‖expsG V y h x‖ < 1 / 512 :=
+    (pi_norm_lt_iff (by norm_num)).2 fun i ↦ (hV i).2
   have hM : ContinuousOn (fun V : Config N m ↦ MeanTransports.meanV (expsG V y h x)) D :=
     fun V hV ↦ ContinuousAt.comp_continuousWithinAt
       (g := MeanTransports.meanV (N := N) (n := nG h x))
@@ -251,6 +301,19 @@ theorem continuousOn_trans (y : Site m) (h : ℕ) (x : Pts h) :
   simp only [trans, MeanTransports.mean]
   exact ((RetainedUnit.continuous_expU (N := N)).comp_continuousOn
     (hM.const_smul Complex.I)).mul (RetainedUnit.continuous_hol _).continuousOn
+
+/-- The mean transports are continuous on the configurations whose quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹`
+lie within `ρ ≤ 2^{-10}` of `1`: there the relative exponents are at most
+`ρ/(1 - ρ) < 2^{-9}`. -/
+theorem continuousOn_trans_of_le {ρ : ℝ} (hρ : ρ ≤ 1 / 1024) (y : Site m) (h : ℕ) (x : Pts h) :
+    ContinuousOn (fun V : Config N m ↦ trans V y h x)
+      {V | ∀ i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ} := by
+  refine (continuousOn_trans y h x).mono fun V hV i ↦
+    ⟨(hV i).trans_lt (by linarith), ?_⟩
+  have hρ₀ : 0 ≤ ρ := (norm_nonneg _).trans (hV i)
+  refine (norm_expsG_apply_le_div_of_le (by linarith) (hV i)).trans_lt ?_
+  rw [div_lt_iff₀ (by linarith)]
+  linarith
 
 end RelativeAverage
 
@@ -326,8 +389,11 @@ theorem meanTrans_eq_blockTransport (U : Config N (S.cellNum n)) (z : Site (S.ce
 defined"): the quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the parallel transports along the paths of
 `𝐆(y, x)`, from the centre `y` of the block of order one of `x` to `x`, lie within `ρ` of `1`.
 The quotients are measured against the first path `Γ_0 = firstG` of upstream's enumeration, the
-element `𝐖_1` of the Core.  For `ρ < 2^{-10}` this is a part of the Core's domain; the mean
-transport `Scales.meanTrans` is the Core's `m` on the Core's whole domain. -/
+element `𝐖_1` of the Core.  It is a part of the Core's domain `‖Y_i‖ ≤ 2ϱ_m` of the mean when
+`ρ/(1 - ρ) ≤ 2ϱ_m` (`RelativeAverage.norm_expsG_apply_le_div_of_le`), and, for configurations
+with values in `G`, when `ρ ≤ ϱ_m`; there the transports lie in `G`
+(`GaugeGroup.IsLogRadius.trans_mem_of_norm_quotG_sub_one_le`).  The mean transport
+`Scales.meanTrans` is the Core's `m` on the Core's whole domain. -/
 def MeanDomain (ρ : ℝ) (U : Config N (S.cellNum n)) (z : Site (S.cellNum n)) : Prop :=
   ∀ i, ‖((quotG U (S.blockCentre n hn z) ((S.L - 1) / 2) (S.blockPt hn z) i : GLN) : Mat) - 1‖ ≤ ρ
 
@@ -414,14 +480,18 @@ theorem norm_quotG_sub_one_le_of_meanDomainOnBlock {ρ : ℝ} {U : Config N (S.c
 
 /-- **The domain of the mean on a block gives upstream's `GoodAt`** (Core, `def:group-mean`(i),
 `lem:group-mean`): if every point of the block of order one of `z` lies in the domain of the mean
-of a radius `ρ < 2^{-11}`, the transports from the centre of the block are holomorphic and
-covariant at `U` in upstream's sense (`CoreLean.RelativeAverage.GoodAt`: quotients in the domain of
-the logarithm, relative exponents of norms smaller than `2^{-10}`). -/
-theorem goodAt_of_meanDomainOnBlock {ρ : ℝ} (hρ : ρ < 1 / 2048) {U : Config N (S.cellNum n)}
-    {z : Site (S.cellNum n)} (hU : S.MeanDomainOnBlock hn ρ U z) :
+of a radius `ρ < 1 - e^{-2^{-10}}` (for instance `ρ ≤ 1/1025`), the transports from the centre of
+the block are holomorphic and covariant at `U` in upstream's sense
+(`CoreLean.RelativeAverage.GoodAt`: quotients in the domain of the logarithm, relative exponents of
+norms smaller than `2^{-10}`).  `GoodAt` asks the exponents below `2^{-10}`, where the Core's
+domain asks `‖Y_i‖ ≤ 2ϱ_m` (ledger #195).  For a group `G` with `𝔤 ≠ 0`, quotients `e^{iY}`,
+`Y ∈ 𝔤`, `‖Y‖ = 2^{-10}`, lie at distance `2 sin 2^{-11} < 2^{-10}` from `1`, so that no radius
+`ρ ≥ 2 sin 2^{-11}`, in particular not `GaugeGroup.meanRadius G` when it is `2^{-10}`, gives
+`GoodAt` in general. -/
+theorem goodAt_of_meanDomainOnBlock {ρ : ℝ} (hρ : ρ < 1 - Real.exp (-(1 / 1024)))
+    {U : Config N (S.cellNum n)} {z : Site (S.cellNum n)} (hU : S.MeanDomainOnBlock hn ρ U z) :
     GoodAt U (S.blockCentre n hn z) ((S.L - 1) / 2) :=
-  goodAt_of_norm_quotG_sub_one_lt fun x i ↦
-    (S.norm_quotG_sub_one_le_of_meanDomainOnBlock hn hU x i).trans_lt hρ
+  goodAt_of_norm_quotG_sub_one_le hρ (S.norm_quotG_sub_one_le_of_meanDomainOnBlock hn hU)
 
 /-- **The domain of the mean on a block gives upstream's chart of the mean transports**
 (`CoreLean.RelativeAverage.MeanTransportChartAt`, on which upstream proves the covariance
@@ -481,11 +551,11 @@ theorem meanTrans_of_blockCentre_eq (U : Config N (S.cellNum n)) {z : Site (S.ce
   rw [meanTrans, blockPt_of_blockCentre_eq hn h]
   exact RetainedGauge.blockTransport_at_centre .mean U _ _
 
-/-- The mean transport is continuous on the domain of the mean of a radius `ρ < 2^{-10}`. -/
-theorem continuousOn_meanTrans {ρ : ℝ} (hρ : ρ < 1 / 1024) (z : Site (S.cellNum n)) :
+/-- The mean transport is continuous on the domain of the mean of a radius `ρ ≤ 2^{-10}`. -/
+theorem continuousOn_meanTrans {ρ : ℝ} (hρ : ρ ≤ 1 / 1024) (z : Site (S.cellNum n)) :
     ContinuousOn (fun U : Config N (S.cellNum n) ↦ S.meanTrans hn U z)
       {U | S.MeanDomain hn ρ U z} :=
-  (continuousOn_trans _ _ _).mono fun _ hU i ↦ (hU i).trans_lt hρ
+  continuousOn_trans_of_le hρ _ _ _
 
 /-- On the domain of the mean of a radius of `G`, the mean transport of a field with values in `G`
 lies in `G` (`lem:group-mean`). -/
@@ -581,7 +651,7 @@ def meanOfRadius (hρ : G.IsMeanRadius ρ) : TransportRule G S where
     have hm : Measurable fun V ↦ (meanOfRadiusTransport S hρ n hn V z : GLN) := by
       rw [e]
       refine ContinuousOn.measurable_piecewise ?_ ?_ ?_
-      · exact (S.continuousOn_meanTrans hn hρ.lt_inv_1024 z).comp
+      · exact (S.continuousOn_meanTrans hn hρ.le_inv_1024 z).comp
           GField.continuous_toConfig.continuousOn fun _ hV ↦ hV
       · exact (continuous_subtype_val.comp (GField.continuous_hol _)).continuousOn
       · exact ((S.isClosed_setOf_meanDomain hn ρ z).preimage
@@ -614,8 +684,10 @@ variable (G S) in
 /-- **The mean transport rule** (Core, `def:transports`, the rule `m`; the rule of the step of the
 Core, "Throughout this subsection the mean transports are used, 𝔱 = m"): the mean transport
 `𝐔_m(y, x) = m({𝐔(Γ)}_{Γ ∈ 𝐆(y, x)})` of `def:group-mean`(ii) on the domain of the mean of the
-radius `GaugeGroup.meanRadius G` (`mean_transport_of_meanDomain`), extended off it by the axial
-transport (`mean_transport_of_not_meanDomain`). -/
+radius `GaugeGroup.meanRadius G` (`mean_transport_of_meanDomain`), the Core's `ϱ_m` for the chosen
+`r_G = G.logRadius`, extended off it by the axial transport (`mean_transport_of_not_meanDomain`).
+Statements with a parameter `hr : G.IsLogRadius r` should take `r := G.logRadius` at top level;
+parametrising the rule by `hr` is deferred. -/
 def mean [CompactSpace G.carrier] : TransportRule G S :=
   meanOfRadius S G.isMeanRadius_meanRadius
 

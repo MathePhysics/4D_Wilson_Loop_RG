@@ -25,7 +25,10 @@ On the unit lattice of a block lattice these give `Config.HasBlockMeanTransports
 ## Main statements
 
 * `CoreLean.RelativeAverage.norm_expsG_apply_le`: `‖Y_i‖ ≤ 2 ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖`;
-  `goodAt_of_norm_quotG_sub_one_lt`: the quotients within `ϱ_m/2` of `1` give `GoodAt`.
+  `norm_expsG_apply_le_neg_log`, `norm_expsG_apply_le_div`: the sharp bounds `-log(1 - q)` and
+  `q/(1 - q)`, `q = ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖`; `goodAt_of_norm_quotG_sub_one_le`: the quotients
+  within `ρ < 1 - e^{-2^{-10}}` of `1` give `GoodAt` (`goodAt_of_norm_quotG_sub_one_lt`: within
+  `ϱ_m/2`).
 * `CoreLean.RelativeAverage.goodAt_congr_conj`, `goodAt_gauge_iff`: `GoodAt` is invariant under a
   unitary conjugation of the quotients, in particular under a gauge transformation whose value at
   the centre is unitary.
@@ -52,9 +55,10 @@ On the unit lattice of a block lattice these give `Config.HasBlockMeanTransports
   weaker.  The conclusion is the part of (iii) which says that the transports are means
   (`GoodAt`); the bound `‖X_Γ‖ ≤ ϱ_G/4` of the exponents relative to the transport, which the
   Core uses for `lem:moved-transports`(ii), is not stated here.
-* **`ϱ_m/2`.**  The logarithm series has `‖log W‖ ≤ 2 ‖W - 1‖` for `‖W - 1‖ ≤ 1/2`
-  (`RegularAverages.norm_LogM_le`), so that quotients within `ϱ_m/2 = 2^{-11}` of `1` have
-  exponents in the open ball of radius `ϱ_m`.
+* **The radius of `GoodAt`.**  The logarithm series has `‖log W‖ ≤ -log(1 - ‖W - 1‖)`
+  (`lem:logarithm`(i)), so that quotients within `ρ < 1 - e^{-2^{-10}}` of `1` (for instance
+  `ρ ≤ 1/1025`) have exponents in the open ball of radius `ϱ_m = 2^{-10}`; the criteria below use
+  the radius `ϱ_m/2 = 2^{-11}`.
 * **The gauge.**  Upstream's `RelativeAverage.goodAt_gauge` asks the gauge transformation to be
   unitary at every site; `goodAt_gauge_iff`, which supersedes it, asks only the value at the
   centre `y` of the block to be unitary.  The hypothesis `IsNearTrivialWith` gives a transformation
@@ -129,17 +133,66 @@ theorem norm_expsG_apply_le {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h} 
   exact norm_LogM_le hq
 
 omit [NeZero n] in
+/-- **The sharp bound of the relative exponents** (Core, `lem:logarithm`(i)):
+`‖Y_i‖ ≤ -log(1 - q)` for the distance `q = ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ < 1` of the quotient
+from `1`. -/
+theorem norm_expsG_apply_le_neg_log {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h}
+    {i : Fin (nG h x)} (hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1) :
+    ‖expsG V y h x i‖ ≤ -Real.log (1 - ‖((quotG V y h x i : GLN) : Mat) - 1‖) := by
+  rw [expsG_apply, norm_smul_logM]
+  exact norm_logM_le_neg_log hq
+
+omit [NeZero n] in
+/-- `‖Y_i‖ ≤ q/(1 - q)` for the distance `q = ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖ < 1` of the quotient
+from `1`. -/
+theorem norm_expsG_apply_le_div {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h}
+    {i : Fin (nG h x)} (hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1) :
+    ‖expsG V y h x i‖ ≤
+      ‖((quotG V y h x i : GLN) : Mat) - 1‖ / (1 - ‖((quotG V y h x i : GLN) : Mat) - 1‖) := by
+  rw [expsG_apply, norm_smul_logM]
+  exact norm_logM_le_div hq
+
+omit [NeZero n] in
+/-- The relative exponents of quotients within `ρ < 1` of `1` are at most `ρ/(1 - ρ)`. -/
+theorem norm_expsG_apply_le_div_of_le {V : Config N n} {y : Site n} {h : ℕ} {x : Pts h}
+    {i : Fin (nG h x)} {ρ : ℝ} (hρ : ρ < 1) (hq : ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ) :
+    ‖expsG V y h x i‖ ≤ ρ / (1 - ρ) :=
+  (norm_expsG_apply_le_div (hq.trans_lt hρ)).trans
+    (div_le_div₀ (by linarith [norm_nonneg (((quotG V y h x i : GLN) : Mat) - 1)]) hq
+      (by linarith) (by linarith))
+
+omit [NeZero n] in
 /-- **Quotients near `1` give means** (Core, `def:group-mean`(i), `lem:group-mean`): if the
 quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the holonomies of the paths of `𝐆(y, x)` lie within
-`ϱ_m/2 = 2^{-11}` of `1` for every point `x` of the block, the transports from `y` are holomorphic
-means (`GoodAt`): the quotients lie in the domain of the logarithm series and the relative
-exponents, of norms at most `2 ‖𝐔(Γ_i) 𝐔(Γ_0)⁻¹ - 1‖` (`norm_expsG_apply_le`), in the open ball
-of radius `ϱ_m = 2^{-10}`. -/
-theorem goodAt_of_norm_quotG_sub_one_lt {V : Config N n} {y : Site n} {h : ℕ}
-    (hq : ∀ x i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 2048) : GoodAt V y h := by
-  refine ⟨fun x i ↦ (hq x i).trans (by norm_num), fun x ↦ (pi_norm_lt_iff (by norm_num)).2 ?_⟩
+`ρ < 1 - e^{-2^{-10}}` of `1` for every point `x` of the block, the transports from `y` are
+holomorphic means (`GoodAt`): the quotients lie in the domain of the logarithm series and the
+relative exponents, of norms at most `-log(1 - ρ) < 2^{-10}` (`norm_expsG_apply_le_neg_log`), in
+the open ball of radius `ϱ_m = 2^{-10}`.  The threshold is sharp for this bound; it exceeds
+`1/1025` (`one_div_1025_le_one_sub_exp`). -/
+theorem goodAt_of_norm_quotG_sub_one_le {V : Config N n} {y : Site n} {h : ℕ} {ρ : ℝ}
+    (hρ : ρ < 1 - Real.exp (-(1 / 1024))) (hq : ∀ x i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ ≤ ρ) :
+    GoodAt V y h := by
+  have he := Real.exp_pos (-(1 / 1024))
+  refine ⟨fun x i ↦ (hq x i).trans_lt (by linarith), fun x ↦ (pi_norm_lt_iff (by norm_num)).2 ?_⟩
   intro i
-  linarith [norm_expsG_apply_le (V := V) ((hq x i).le.trans (by norm_num)), hq x i]
+  have h1 : Real.exp (-(1 / 1024)) < 1 - ‖((quotG V y h x i : GLN) : Mat) - 1‖ := by
+    linarith [hq x i]
+  have hlog := (Real.lt_log_iff_exp_lt (by linarith)).2 h1
+  exact (norm_expsG_apply_le_neg_log (by linarith)).trans_lt (by linarith)
+
+/-- `1/1025 ≤ 1 - e^{-2^{-10}}`, from `e^{2^{-10}} ≥ 1 + 2^{-10}`. -/
+theorem one_div_1025_le_one_sub_exp : (1 : ℝ) / 1025 ≤ 1 - Real.exp (-(1 / 1024)) := by
+  have h := Real.add_one_le_exp (1 / 1024)
+  have e : Real.exp (-(1 / 1024)) * Real.exp (1 / 1024) = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  nlinarith [Real.exp_pos (-(1 / 1024))]
+
+omit [NeZero n] in
+/-- Quotients within `ϱ_m/2 = 2^{-11}` of `1` give `GoodAt`: `goodAt_of_norm_quotG_sub_one_le`. -/
+theorem goodAt_of_norm_quotG_sub_one_lt {V : Config N n} {y : Site n} {h : ℕ}
+    (hq : ∀ x i, ‖((quotG V y h x i : GLN) : Mat) - 1‖ < 1 / 2048) : GoodAt V y h :=
+  goodAt_of_norm_quotG_sub_one_le (lt_of_lt_of_le (by norm_num) one_div_1025_le_one_sub_exp)
+    fun x i ↦ (hq x i).le
 
 omit [NeZero n] in
 /-- **`GoodAt` is invariant under a unitary conjugation of the quotients**: if the quotients of

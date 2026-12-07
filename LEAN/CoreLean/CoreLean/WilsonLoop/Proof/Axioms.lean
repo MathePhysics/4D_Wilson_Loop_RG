@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.Axioms.Proof
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDensities
 import CoreLean.WilsonLoop.Proof.Axioms.CoreMinimiser
 import CoreLean.WilsonLoop.Proof.Axioms.CoreAxial
+import CoreLean.WilsonLoop.Proof.Axioms.CoreMeanTransport
 import CoreLean.WilsonLoop.Proof.Axioms.CoreDerived
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairs
 import CoreLean.WilsonLoop.Proof.Axioms.CoreCollections
@@ -78,6 +79,8 @@ The guards are split by layer, each file grouping them by the module which decla
   `thm:support`) and the nodes of its proof;
 * `Proof/Axioms/CoreAxial.lean`: the axial gauge of the Core (`def:transports`,
   `def:axial-gauge`, `lem:axial-representative`) and the minimiser in the axial gauge;
+* `Proof/Axioms/CoreMeanTransport.lean`: the mean transport rule of the Core (`def:group-mean`,
+  `lem:group-mean`, `def:transports`);
 * `Proof/Axioms/CoreBridges.lean`: bridges to upstream's multiscale lattices;
 * `Proof/Axioms/CoreSupportBridges.lean`: bridges to upstream's supports, regular data and theorems
   on a support;

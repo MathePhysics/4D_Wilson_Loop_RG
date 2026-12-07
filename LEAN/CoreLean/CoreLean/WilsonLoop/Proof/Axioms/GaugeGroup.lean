@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.GaugeGroup
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
+import CoreLean.WilsonLoop.GaugeGroup.GroupMean
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
 import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
@@ -12,7 +13,8 @@ import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 # Axiom guards: the gauge group and its representations (`GaugeGroup/`)
 
 `#guard_msgs` checks of `#print axioms` for the results of `CoreLean/WilsonLoop/GaugeGroup/`: the
-logarithm of the group near the identity, the Lie algebra as a Euclidean space (the scalar
+logarithm of the group near the identity, the mean of elements of the group and its radius
+(`lem:group-mean`), the Lie algebra as a Euclidean space (the scalar
 product of `def:group`(ii), the exponential chart, the projection onto `𝔤`), `𝔤` as a real Lie
 algebra with its Killing form, the number `κ` and the one-loop coefficient `c`, the group
 `SU(N)` with `κ = 2N²`, the differential of a representation and the constant `c_π`.  The guards
@@ -60,6 +62,76 @@ info: 'CoreLean.RelativeAverage.norm_AdL_le_one_of_mem' depends on axioms: [prop
 -/
 #guard_msgs in
 #print axioms CoreLean.RelativeAverage.norm_AdL_le_one_of_mem
+
+/-! ### `GaugeGroup.GroupMean` -/
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.psi_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.psi_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.meanV_mem_lie' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.meanV_mem_lie
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.mean_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.mean_mem
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadiusOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadiusOf
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadiusOf_le_inv_1024' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadiusOf_le_inv_1024
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadiusOf_le_div_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadiusOf_le_div_eight
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadiusOf_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadiusOf_mono
+
+/--
+info: 'CoreLean.GaugeGroup.meanRadiusOf_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.meanRadiusOf_pos
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.mean_mem_of_norm_logM_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.mean_mem_of_norm_logM_le
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.mean_mem_of_norm_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.mean_mem_of_norm_sub_one_le
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.exps_mem_lie_of_norm_sub_one_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.exps_mem_lie_of_norm_sub_one_le
 
 /-! ### `GaugeGroup.Killing` -/
 
@@ -582,6 +654,56 @@ info: 'CoreLean.GaugeGroup.compactSpace_iff_isClosed' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.compactSpace_iff_isClosed
+
+/--
+info: 'CoreLean.norm_logM_le_neg_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.norm_logM_le_neg_log
+
+/--
+info: 'CoreLean.norm_logM_le_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.norm_logM_le_div
+
+/--
+info: 'CoreLean.norm_smul_logM' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.norm_smul_logM
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.mono
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.norm_smul_logM_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.norm_smul_logM_le
+
+/--
+info: 'CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie_of_norm_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.IsLogRadius.smul_logM_mem_lie_of_norm_le
+
+/--
+info: 'CoreLean.GaugeGroup.logRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.logRadius
+
+/--
+info: 'CoreLean.GaugeGroup.isLogRadius_logRadius' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.GaugeGroup.isLogRadius_logRadius
 
 /-! ### `GaugeGroup.Polish` -/
 
