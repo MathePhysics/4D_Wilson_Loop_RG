@@ -350,17 +350,11 @@ theorem meanDomain_of_plaqBoundHS {ρ α : ℝ} {U : Config N (S.cellNum n)} (hU
   fun i ↦ (norm_quotG_sub_one_le_of_plaqBoundHS hU hP hα _ i).trans hρ
 
 /-- **The paths of `𝐆(y, x)` read the configuration in the block** (Core, `def:block-paths`(i)):
-two configurations which agree on the positive bonds with both ends in the block of order one of
-`z` have the same parallel transports along the paths of `𝐆(y, x)` from the centre `y` of the block
-to every point `x` of upstream's block. -/
+two configurations which agree on the block of order one of `z` (`Scales.EqOnBlock`) have the
+same parallel transports along the paths of `𝐆(y, x)` from the centre `y` of the block to every
+point `x` of upstream's block. -/
 theorem holG_blockCentre_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
-    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        U μ w = U' μ w)
-    (x : Pts ((S.L - 1) / 2)) :
+    (h : S.EqOnBlock hn z U U') (x : Pts ((S.L - 1) / 2)) :
     holG U (S.blockCentre n hn z) ((S.L - 1) / 2) x =
       holG U' (S.blockCentre n hn z) ((S.L - 1) / 2) x := by
   funext Γ
@@ -369,26 +363,16 @@ theorem holG_blockCentre_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cell
   omega
 
 /-- **The domain of the mean reads the configuration in the block**: it depends only on the
-values on the positive bonds with both ends in the block of order one of `z`. -/
+values on the block of order one of `z` (`Scales.EqOnBlock`). -/
 theorem meanDomain_congr {ρ : ℝ} {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
-    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        U μ w = U' μ w) :
+    (h : S.EqOnBlock hn z U U') :
     S.MeanDomain hn ρ U z ↔ S.MeanDomain hn ρ U' z := by
   simp only [MeanDomain, quotG_eq_of_holG_eq (S.holG_blockCentre_congr hn h _)]
 
 /-- **The mean transport reads the configuration in the block**: it depends only on the values on
-the positive bonds with both ends in the block of order one of `z`. -/
+the block of order one of `z` (`Scales.EqOnBlock`). -/
 theorem meanTrans_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
-    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        U μ w = U' μ w) :
+    (h : S.EqOnBlock hn z U U') :
     S.meanTrans hn U z = S.meanTrans hn U' z :=
   trans_eq_of_holG_eq (S.holG_blockCentre_congr hn h _)
 
@@ -488,13 +472,7 @@ def meanOfRadius (hρ : G.IsMeanRadius ρ) : TransportRule G S where
     · rw [meanOfRadiusTransport_of_not_meanDomain hρ hn hV]
       exact (ax G S).transport_of_blockCentre_eq n hn V z h
   transport_congr n hn V V' z h := by
-    have h' : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-            CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-            CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-          V.toConfig μ w = V'.toConfig μ w :=
-      fun μ w hw hw' ↦ congrArg Subtype.val (h μ w hw hw')
+    have h' := (S.eqOnBlock_toConfig_iff hn).2 h
     by_cases hV : S.MeanDomain hn ρ V.toConfig z
     · refine Subtype.ext ?_
       rw [coe_meanOfRadiusTransport_of_meanDomain hρ hn hV,

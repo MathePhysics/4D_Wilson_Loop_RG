@@ -220,17 +220,12 @@ theorem parent_plus_of_mem_axialBlockPath {z : Site (S.cellNum n)} {b : Bond (S.
   S.parent_plus_of_mem_stair hn (S.natAbs_axialOffset_le hn z) LatticeBox.nodup_axialOrder hb
 
 /-- **A staircase path from the centre of a block reads the field in the block**: two
-configurations which agree on the positive bonds with both ends in the block of order one of `z`
-have the same parallel transport along every staircase path from the centre of the block with
-offsets at most `(L - 1) / 2` and distinct coordinates. -/
+configurations which agree on the block of order one of `z` (`Scales.EqOnBlock`) have the same
+parallel transport along every staircase path from the centre of the block with offsets at most
+`(L - 1) / 2` and distinct coordinates. -/
 theorem hol_stair_congr {U U' : Config N (S.cellNum n)} {z : Site (S.cellNum n)}
-    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        U μ w = U' μ w)
-    {m : Fin 4 → ℤ} (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2) {l : List (Fin 4)} (hl : l.Nodup) :
+    (h : S.EqOnBlock hn z U U') {m : Fin 4 → ℤ} (hm : ∀ μ, (m μ).natAbs ≤ (S.L - 1) / 2)
+    {l : List (Fin 4)} (hl : l.Nodup) :
     U.hol (stair (S.blockCentre n hn z) m l 0) = U'.hol (stair (S.blockCentre n hn z) m l 0) :=
   congrArg List.prod (List.map_congr_left fun _ hb ↦ Config.val_eq_of_forall_pos
     (S.parent_site_of_mem_stair hn hm hl hb) (S.parent_plus_of_mem_stair hn hm hl hb) h)
@@ -257,8 +252,8 @@ def ax : TransportRule G S where
     rw [S.axialBlockPath_of_blockCentre_eq hn h]
     rfl
   transport_congr n hn V V' z h := Subtype.ext <|
-    S.hol_stair_congr hn (fun μ w hw hw' ↦ congrArg Subtype.val (h μ w hw hw'))
-      (S.natAbs_axialOffset_le hn z) LatticeBox.nodup_axialOrder
+    S.hol_stair_congr hn ((S.eqOnBlock_toConfig_iff hn).2 h) (S.natAbs_axialOffset_le hn z)
+      LatticeBox.nodup_axialOrder
   measurable_transport n hn z := (GField.continuous_hol _).measurable
 
 /-- The axial transport is the value of the field on the axial path. -/

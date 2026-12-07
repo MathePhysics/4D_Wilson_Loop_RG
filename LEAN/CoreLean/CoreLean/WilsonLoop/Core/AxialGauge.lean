@@ -21,6 +21,8 @@ gauge.  This file formalises these statements.
   point `x_n` of `T^{(n)}`, as a point of `T^{(n)}`; it is `Scales.centreChild` of the block
   (`Scales.blockCentre_eq_centreChild`), and a block has `L⁴` points
   (`Scales.card_children_cells_succ`).
+* `CoreLean.WilsonLoop.Scales.EqOnBlock`: two fields agree on the bonds of the block of order one
+  of a point; a transport reads the field there only (`TransportRule.transport_congr`).
 * `CoreLean.WilsonLoop.TransportRule`: a transport rule (`def:transports`): for every order `n < k`,
   a transport `V_𝔱(y, x) ∈ G` of the gauge fields `V` of `T^{(n)}` from the centre `y` of the block
   of order one of `x` to `x`, covariant (`V^u_𝔱(y, x) = u(y) V_𝔱(y, x) u(x)⁻¹`), trivial at a
@@ -226,6 +228,87 @@ theorem card_children_cells_succ {n : ℕ} (hn : n + 1 ≤ S.k) (y : (S.cells (n
   rw [CubeGrid.card_children (cells_side_dvd_cells _ _ (Nat.le_succ n)), cells_side, cells_side,
     hL]
 
+/-! ### Agreement on a block of order one -/
+
+/-- **Two fields agree on the block of order one of `z`** (Core, `def:transports`: a transport
+from the centre of `B¹(y)` reads the field on the bonds of `B¹(y)`): they agree on the positive
+bonds `(μ, w)` with both ends `w`, `w + e_μ` in the block of order one of the point `z` of
+`T^{(n)}`.  Stated for functions `Fin 4 → Site → α`, so for configurations and for gauge fields
+alike (`Scales.eqOnBlock_toConfig_iff`); it is `EqOnBondsIn` of the points of the block
+(`Scales.eqOnBlock_iff_eqOnBondsIn`). -/
+def EqOnBlock {n : ℕ} (hn : n + 1 ≤ S.k) {α : Type*} (z : Site (S.cellNum n))
+    (U U' : Fin 4 → Site (S.cellNum n) → α) : Prop :=
+  ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
+        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
+        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
+      U μ w = U' μ w
+
+namespace EqOnBlock
+
+variable {n : ℕ} {hn : n + 1 ≤ S.k} {α β : Type*} {z : Site (S.cellNum n)}
+  {U U' U'' : Fin 4 → Site (S.cellNum n) → α}
+
+@[refl]
+theorem refl (U : Fin 4 → Site (S.cellNum n) → α) : S.EqOnBlock hn z U U := fun _ _ _ _ ↦ rfl
+
+@[symm]
+theorem symm (h : S.EqOnBlock hn z U U') : S.EqOnBlock hn z U' U :=
+  fun μ w hw hw' ↦ (h μ w hw hw').symm
+
+theorem trans (h : S.EqOnBlock hn z U U') (h' : S.EqOnBlock hn z U' U'') :
+    S.EqOnBlock hn z U U'' :=
+  fun μ w hw hw' ↦ (h μ w hw hw').trans (h' μ w hw hw')
+
+/-- Agreement on a block is preserved by applying a function to the values. -/
+theorem map (h : S.EqOnBlock hn z U U') (f : α → β) :
+    S.EqOnBlock hn z (fun μ w ↦ f (U μ w)) (fun μ w ↦ f (U' μ w)) :=
+  fun μ w hw hw' ↦ congrArg f (h μ w hw hw')
+
+end EqOnBlock
+
+/-- Agreement on a block of order one depends on the point only through its block. -/
+theorem eqOnBlock_congr_left {n : ℕ} (hn : n + 1 ≤ S.k) {α : Type*} {z z' : Site (S.cellNum n)}
+    (h : CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z')
+    {U U' : Fin 4 → Site (S.cellNum n) → α} :
+    S.EqOnBlock hn z U U' ↔ S.EqOnBlock hn z' U U' := by
+  simp only [EqOnBlock, h]
+
+/-- Agreement on the block of the centre of a block is agreement on the block. -/
+@[simp]
+theorem eqOnBlock_blockCentre_iff {n : ℕ} (hn : n + 1 ≤ S.k) {α : Type*}
+    {z : Site (S.cellNum n)} {U U' : Fin 4 → Site (S.cellNum n) → α} :
+    S.EqOnBlock hn (S.blockCentre n hn z) U U' ↔ S.EqOnBlock hn z U U' :=
+  eqOnBlock_congr_left hn (parent_blockCentre hn z)
+
+/-- Two gauge fields agree on a block if and only if their configurations do. -/
+theorem eqOnBlock_toConfig_iff {G : GaugeGroup N} {n : ℕ} (hn : n + 1 ≤ S.k)
+    {z : Site (S.cellNum n)} {V V' : GField G (S.cellNum n)} :
+    S.EqOnBlock hn z V.toConfig V'.toConfig ↔ S.EqOnBlock hn z V V' :=
+  ⟨fun h μ w hw hw' ↦ Subtype.ext (h μ w hw hw'), fun h ↦ h.map Subtype.val⟩
+
+/-- **Agreement on a block is agreement on the bonds of its points**: `Scales.EqOnBlock` is
+`EqOnBondsIn` of the points of `T^{(n)}` in the block of order one of `z`. -/
+theorem eqOnBlock_iff_eqOnBondsIn {n : ℕ} (hn : n + 1 ≤ S.k) {z : Site (S.cellNum n)}
+    {U U' : Config N (S.cellNum n)} :
+    S.EqOnBlock hn z U U' ↔
+      EqOnBondsIn (CubeGrid.children (S.cells n (by omega)) (S.cells (n + 1) hn)
+        (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z)) U U' := by
+  simp only [EqOnBlock, EqOnBondsIn, mem_bondsIn, CubeGrid.mem_children, and_imp, Prod.forall]
+  rfl
+
+/-- Agreement on the bonds of a set of points which contains the block of order one of `z` gives
+agreement on the block. -/
+theorem _root_.CoreLean.WilsonLoop.EqOnBondsIn.eqOnBlock {n : ℕ} (hn : n + 1 ≤ S.k)
+    {z : Site (S.cellNum n)} {X : Finset (Site (S.cellNum n))} {U U' : Config N (S.cellNum n)}
+    (h : EqOnBondsIn X U U')
+    (hX : CubeGrid.children (S.cells n (by omega)) (S.cells (n + 1) hn)
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ⊆ X) :
+    S.EqOnBlock hn z U U' :=
+  (eqOnBlock_iff_eqOnBondsIn hn).2 (h.mono hX)
+
 end Scales
 
 /-! ### Transport rules -/
@@ -248,15 +331,9 @@ structure TransportRule (G : GaugeGroup N) (S : Scales) where
   transport_of_blockCentre_eq (n : ℕ) (hn : n + 1 ≤ S.k) (V : GField G (S.cellNum n))
     (z : Site (S.cellNum n)) : S.blockCentre n hn z = z → transport n hn V z = 1
   /-- The transport reads the field on the bonds of the block of order one only: on the positive
-  bonds with both ends in the block. -/
+  bonds with both ends in the block (`Scales.EqOnBlock`). -/
   transport_congr (n : ℕ) (hn : n + 1 ≤ S.k) (V V' : GField G (S.cellNum n))
-    (z : Site (S.cellNum n))
-    (h : ∀ (μ : Fin 4) (w : Site (S.cellNum n)),
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) (w + unit _ μ) =
-          CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z →
-        V μ w = V' μ w) :
+    (z : Site (S.cellNum n)) (h : S.EqOnBlock hn z V V') :
     transport n hn V z = transport n hn V' z
   /-- The transport is a measurable function of the field. -/
   measurable_transport (n : ℕ) (hn : n + 1 ≤ S.k) (z : Site (S.cellNum n)) :
