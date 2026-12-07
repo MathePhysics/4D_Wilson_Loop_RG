@@ -84,7 +84,7 @@ theorem hasBlockMeanTransports_stepBackground_of_le
     (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
       ∀ ys : Finset (Site (p.S.cellNum (p.n + 1))),
-        (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (p.D.stepCoordinateSets p.n p.hn).coarse) →
+        (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse) →
         (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L ys := by
   rw [eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
@@ -99,11 +99,11 @@ theorem hasBlockMeanTransports_stepBackground_of_le
     (fun y hy ↦ ?_) (mul_le_one_of_le_meanTransportConst p.S.L_pos h2)
   -- the plaquettes of `V^{(n)}` in the two blocks of a bond from `y` are at most `2 B₃ ε₁`
   obtain ⟨μ, hc⟩ := hys y hy
-  exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn
+  exact (p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.succ_le_k
     (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le h2)
     (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
       p.n_le_k hx) hc).mono
-    (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.hn) (Or.inl hz))
+    (fun z hz ↦ blockPair_of_mem_regB p.S.odd_L (p.S.two_mul_L_add_two_le p.succ_le_k) (Or.inl hz))
     le_rfl
 
 /-- **The transports of the blocks of `Γ_{n+1}` at the background of a step are means** (Core,
@@ -156,7 +156,7 @@ theorem stepBackgroundData_pair_hasMeanTransports_of_le
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
     fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  exact p.D.stepData_pair_of_truncate r p.n p.hn (fun _ d ↦ d.HasMeanTransports) fun J ↦
+  exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.HasMeanTransports) fun J ↦
     (p.D.truncate p.n).hasMeanTransports_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (by linarith)
       (fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi

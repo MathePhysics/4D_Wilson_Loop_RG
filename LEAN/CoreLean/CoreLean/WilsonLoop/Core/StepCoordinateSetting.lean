@@ -208,7 +208,7 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
-      ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
+      ∀ c ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
           IsNearTrivialWith p.S.L G (p.backgroundData hr hG).config c (unitNearRadius r p.S.L) u
@@ -231,12 +231,13 @@ theorem exists_isNearTrivialWith_stepBackground_of_le
     linarith [min_le_left (2 * regAvgSmallConst G r p.S.L) β]
   -- the plaquettes of `V^{(n)}` in the two blocks of `c` are at most `2 B₃ ε₁`, the background
   -- being regular: `U_{n+1} ∈ 𝔘(B₃ ε₁)` (`thm:minimiser`(i))
-  have hP := p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.hn hα₀ hα₀c
+  have hP := p.D.plaqBoundHS_fieldAverage_blockPair hr (hset.two_mul_L_le hLMc) p.succ_le_k hα₀ hα₀c
     (fun x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱
       p.n_le_k hx) hc
   -- the gauge at the bond `c`
   rw [StepPoint.backgroundData, stepBackgroundData, config_stepData_stepBackground]
-  exact hgauge (p.S.two_mul_L_add_two_le p.hn) _ c (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
+  exact hgauge (p.S.two_mul_L_add_two_le p.succ_le_k) _ c
+    (fun σ w _ _ ↦ GField.isGField_toConfig _ σ w)
     (by positivity)
     ((by linarith : 2 * (p.B₃ * p.ε₁) ≤ _).trans (min_le_right _ _)) hP
 
@@ -263,7 +264,7 @@ theorem exists_isNearTrivialWith_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in smallSteps hr hG L,
-      ∀ c ∈ (p.D.stepCoordinateSets p.n p.hn).coarse,
+      ∀ c ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse,
         ∃ (u : Site (p.S.L * p.S.cellNum (p.n + 1)) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
           (A : Form1 N (p.S.L * p.S.cellNum (p.n + 1))),
           IsNearTrivialWith p.S.L G (p.backgroundData hr hG).config c (unitNearRadius r p.S.L) u

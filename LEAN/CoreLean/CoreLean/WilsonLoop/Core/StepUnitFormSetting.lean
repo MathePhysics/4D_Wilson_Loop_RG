@@ -218,9 +218,9 @@ theorem isUnitFormSetting_stepBackground_of_le
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
         σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
-        σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
-          ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
-            (p.D.cellNum_eq_nn p.hn)) := by
+        σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
+          ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
+            (p.D.cellNum_eq_nn p.succ_le_k)) := by
   rw [eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
   swap
@@ -229,7 +229,7 @@ theorem isUnitFormSetting_stepBackground_of_le
     fun p hSL Mc hset hLMc hB₃ hε₁ hα σ hcset hVref ↦ ?_⟩
   subst hSL
   exact hset.isUnitFormSetting hconn hLMc hB₃ hε₁
-    (le_regAvgSmallConst_of_two_mul_le (by linarith)) p.𝔱 p.hn σ hcset hVref
+    (le_regAvgSmallConst_of_two_mul_le (by linarith)) p.𝔱 p.succ_le_k σ hcset hVref
 
 /-- **At the background of a step, upstream's settings of the step are settings of our data**
 (Core, `def:unit-form`, `def:coordinate-setting`, `prop:unit-linearising`(iv),
@@ -247,9 +247,9 @@ theorem isUnitFormSetting_stepBackground
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
         σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
-        σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
-          ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
-            (p.D.cellNum_eq_nn p.hn)) :=
+        σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
+          ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
+            (p.D.cellNum_eq_nn p.succ_le_k)) :=
   (isUnitFormSetting_stepBackground_of_le hconn hr hG L).filter_mono
     smallSteps_le_smallRegularSteps
 
@@ -272,9 +272,9 @@ theorem stepBackground_agrees_and_isUnitFormSetting
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
         σ.Vref = averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n →
-        σ.IsUnitFormSetting p.hn r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
-          ((p.D.stepCoordinateSets p.n p.hn).cast p.D.toSeqDom_L.symm
-            (p.D.cellNum_eq_nn p.hn)) :=
+        σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
+          ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
+            (p.D.cellNum_eq_nn p.succ_le_k)) :=
   (stepBackgroundData_pair_agreesWithHolomorphic hconn hr hG L).and
     (isUnitFormSetting_stepBackground hconn hr hG L)
 
@@ -300,8 +300,8 @@ theorem unitForm_stepBackgroundData_eq_unitBil
           (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           (∀ b ∉ bO p.seqDom p.n, X' b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X') =
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X)
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X') =
             (2 : ℂ)⁻¹ *
               (unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
@@ -331,8 +331,8 @@ theorem unitForm_stepBackgroundData_eq_unitForm
         ∀ X : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
           (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X) =
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X)
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X) =
             RetainedUnit.unitForm hG p.seqDom p.n Set.univ
               ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
               (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X :=

@@ -209,7 +209,7 @@ theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
   refine ⟨meanTransportConst G r L, meanTransportConst_pos G hr.pos hL,
     fun p hS Mc hset hLMc hB₃ hε₁ hα ↦ ?_⟩
   subst hS
-  exact p.D.stepData_pair_of_truncate r p.n p.hn (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
+  exact p.D.stepData_pair_of_truncate r p.n p.succ_le_k (fun _ d ↦ d.AgreesWithHolomorphic) fun _ ↦
     (p.D.truncate p.n).agreeOnLayerCones_pairData hr (hset.two_mul_L_le hLMc)
       (mul_nonneg hB₃ hset.nonneg) (le_regAvgSmallConst_of_two_mul_le (by linarith))
       fun i hi x ν ρ hx ↦ hset.plaqDev_stepBackgroundField_le hconn hLMc hB₃ hε₁ p.𝔱 hi

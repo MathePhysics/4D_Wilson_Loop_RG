@@ -210,18 +210,18 @@ structure StepPoint (G : GaugeGroup N) where
   /-- The exponent of the block size `M = L^e`. -/
   e : ℕ
   /-- The block size is at most the size of the torus: `e ≤ m_𝕋`. -/
-  he : e ≤ S.mT
+  e_le_mT : e ≤ S.mT
   /-- The separation `R` of the sequence of domains. -/
   R : ℕ
   /-- The sequence of domains `Ω_j` (`def:sequence`). -/
-  D : DomainSeq S e he R
+  D : DomainSeq S e e_le_mT R
   [neZero : NeZero R]
   /-- The transport rule of the axial gauge (`def:transports`). -/
   𝔱 : TransportRule G S
   /-- The order `n` of the step. -/
   n : ℕ
   /-- The step is one of the sequence: `n + 1 ≤ k`. -/
-  hn : n + 1 ≤ S.k
+  succ_le_k : n + 1 ≤ S.k
   /-- The data `V` of the step (`def:regular-data`). -/
   V : Data G S
   /-- The number `a^v_0` of `thm:minimiser`. -/
@@ -246,14 +246,14 @@ abbrev blockSize : ℕ := p.S.L ^ p.e
 abbrev seqDom : Lattices.SeqDom := p.D.toSeqDom
 
 /-- The order of the step is less than the depth `k` of the sequence. -/
-theorem n_lt_k : p.n < p.S.k := p.hn
+theorem n_lt_k : p.n < p.S.k := p.succ_le_k
 
 /-- The order of the step is at most the depth `k` of the sequence. -/
 theorem n_le_k : p.n ≤ p.S.k := p.n_lt_k.le
 
 /-- The order `e + n + 1` of the grid of the cubes of `π_{n+1}` is that of a grid of the
 torus. -/
-theorem e_add_succ_le : p.e + (p.n + 1) ≤ p.S.mT + p.S.k := Nat.add_le_add p.he p.hn
+theorem e_add_succ_le : p.e + (p.n + 1) ≤ p.S.mT + p.S.k := Nat.add_le_add p.e_le_mT p.succ_le_k
 
 variable [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
 
@@ -275,7 +275,7 @@ abbrev current : Form1 N p.S.size :=
 /-- The data of the form of the unit lattice of the step at the point `p` at the background
 `(U_{n+1}, J(U_{n+1}))` (`DomainSeq.stepBackgroundData`, Core `def:unit-form`). -/
 abbrev backgroundData : UnitFormData N p.S.L (p.S.cellNum (p.n + 1)) :=
-  p.D.stepBackgroundData hr hG p.𝔱 p.a₀v p.a₁v p.n p.hn p.V
+  p.D.stepBackgroundData hr hG p.𝔱 p.a₀v p.a₁v p.n p.succ_le_k p.V
 
 end StepPoint
 

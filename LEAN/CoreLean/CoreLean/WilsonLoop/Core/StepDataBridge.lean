@@ -216,7 +216,7 @@ theorem exists_coordSetting_stepBackground_of_le
   have h2 : 2 * (p.B₃ * p.ε₁) ≤ min αul (2 * regAvgSmallConst G r p.S.L) := by linarith
   have hc : p.B₃ * p.ε₁ ≤ regAvgSmallConst G r p.S.L := by
     linarith [h2.trans (min_le_right _ _)]
-  exact hstep p.seqDom rfl (hset.isStepSequence p.hn) hLMc _
+  exact hstep p.seqDom rfl (hset.isStepSequence p.succ_le_k) hLMc _
     (hset.regularField_stepBackground hconn hLMc hB₃ hε₁ p.𝔱)
     (mul_nonneg hB₃ hset.nonneg) (h2.trans (min_le_left _ _)) (p.V.toLayer p.D)
     (fun c ↦ (p.V _ _ _).2) (hset.layerData_stepBackground hconn hLMc hB₃ hε₁ hc p.𝔱)
@@ -278,8 +278,8 @@ theorem exists_coordSetting_unitForm_stepBackgroundData
           (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           (∀ b ∉ bO p.seqDom p.n, X' b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X') =
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X)
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X') =
             (2 : ℂ)⁻¹ *
               (unitBil hG p.seqDom p.n Set.univ
                   ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
@@ -290,8 +290,8 @@ theorem exists_coordSetting_unitForm_stepBackgroundData
         ∀ X : Form1 N (nn (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n),
           (∀ b ∉ bO p.seqDom p.n, X b.1 b.2 = 0) →
           unitForm hG (p.backgroundData hr hG)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X)
-              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.hn) X) =
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X)
+              (Form1.cast (p.D.nn_toSeqDom_eq_L_mul_cellNum p.succ_le_k) X) =
             RetainedUnit.unitForm hG p.seqDom p.n Set.univ
               ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
               (Form1.cast (p.D.size_eq_N0_oldSeq p.n) (p.current hr hG)) σ X :=

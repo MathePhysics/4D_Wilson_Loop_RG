@@ -392,8 +392,9 @@ theorem gaussianNormalisation_stepBackground_pos
     ∃ α > (0 : ℝ), ∀ a₀v a₁v B₃ : ℝ,
       ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
         p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α →
-          p.D = DomainSeq.torus p.S p.e p.he p.R (p.n + 1) p.hn →
-            0 < gaussianNormalisation hG p.S p.e p.he p.R r p.n p.hn (p.background hr hG) := by
+          p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
+            0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
+              (p.background hr hG) := by
   obtain ⟨α, hα, hnear⟩ := exists_eventually_blockSmallSteps_of_smallSteps
     (DomainSeq.exists_isNearTrivialWith_stepBackground hconn hr hG L)
   refine ⟨α, hα, fun a₀v a₁v B₃ ↦ ?_⟩

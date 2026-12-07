@@ -83,7 +83,8 @@ theorem unitLattice_positivity (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
     ∃ γ₀ > (0 : ℝ), ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
-      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ → ∀ T ⊆ p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)), ∀ B : T → LieSpace hG,
+      p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
+      ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)), ∀ B : T → LieSpace hG,
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
           unitForm hG (p.backgroundData hr hG) ((p.backgroundData hr hG).proj (lieForm hG T B))
             ((p.backgroundData hr hG).proj (lieForm hG T B)) := by
@@ -99,7 +100,7 @@ theorem unitLattice_posDef (hGc : IsClosed G.mats)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
     ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
-      ∀ T ⊆ p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)),
+      ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
   obtain ⟨γ₀, hγ₀, h⟩ := unitLattice_positivity hGc hconn hr hG L a₀v a₁v B₃
   refine h.mono fun p hp h₀ h₁ h₃ T hT B hB ↦ ?_
@@ -119,7 +120,7 @@ theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       (unitRealForm hG (p.backgroundData hr hG) (p.backgroundData hr hG).sets.starBonds).PosDef :=
   (unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃).mono fun p h h₀ h₁ h₃ ↦
-    h h₀ h₁ h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.hn).subset
+    h h₀ h₁ h₃ _ (p.D.starBonds_stepCoordinateSets p.n p.succ_le_k).subset
 
 /-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
 block size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
@@ -133,15 +134,16 @@ theorem unitLattice_decay (hGc : IsClosed G.mats)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
     ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
-      (∀ b b' : p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)),
+      (∀ b b' : p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         ‖(blockKernel (unitGamma hG (p.backgroundData hr hG)
-            (p.S.unitStarBonds p.n p.hn (p.D.Ω (p.n + 1)))) b b').toContinuousLinearMap‖ ≤
+            (p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)))) b b').toContinuousLinearMap‖ ≤
           B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2)) ∧
       ∀ Λ : Finset (Site p.S.size), Λ ⊆ p.D.Ω (p.n + 1) →
         (p.S.grid (p.e + (p.n + 1)) p.e_add_succ_le).IsUnion Λ →
-        ∀ b b' : p.S.unitStarBondsIn p.n p.hn (p.D.Ω (p.n + 1)) Λ,
+        ∀ b b' : p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ,
           ‖(blockKernel (unitCovariance hG (p.backgroundData hr hG)
-              (p.S.unitStarBondsIn p.n p.hn (p.D.Ω (p.n + 1)) Λ)) b b').toContinuousLinearMap‖ ≤
+              (p.S.unitStarBondsIn p.n p.succ_le_k (p.D.Ω (p.n + 1)) Λ))
+              b b').toContinuousLinearMap‖ ≤
             B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
   sorry
 
