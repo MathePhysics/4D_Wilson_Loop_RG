@@ -1,6 +1,8 @@
+import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 import CoreLean.WilsonLoop.Core.StepDataBridge
 import CoreLean.WilsonLoop.Core.UnitCovariance
+import CoreLean.WilsonLoop.Core.UnitFormCovariance
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 
 /-!
@@ -31,7 +33,9 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_decay`: `thm:unit-lattice`(ii).
 * `CoreLean.WilsonLoop.DomainSeq.unitLattice_covariance`: `thm:unit-lattice`(iv), the gauge
   transformations, at every pair at which the transports read by the form are means
-  (`UnitFormData.HasMeanTransports`).
+  (`UnitFormData.HasMeanTransports`); proved from the covariance of the form of any data
+  (`unitForm_gauge`, `unitGamma_gauge`, `unitCovariance_gauge`, `Core/UnitFormCovariance.lean`),
+  through `stepData_gauge` and `siteGauge_stepData`.
 
 ## Implementation notes
 
@@ -75,6 +79,8 @@ step (`StepPoint`, `Core/StepPoint.lean`), and proves from (i) that the covarian
   on the cones below its layers, and those of `V^{(n)}` at the blocks of `Γ_{n+1}`.  The
   transports are the only objects of the form whose total definitions are not covariant
   otherwise; this is the Core's "pair at which the operators [...] exist" of `def:unit-form`.  The
+  proof rests on the covariance of the operators `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺` of the pair
+  (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`, with `sorry`).  The
   covariance under the isometries of the torus is not stated: there is no API of the isometries of
   the torus.
 
@@ -345,6 +351,34 @@ theorem unitLattice_decay
             B₇ * Real.exp (-δ₃ * Blocks.dinf b.1.2 b'.1.2) := by
   sorry
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The data of a step at the transformed pair** are the transformed data, `u` read on upstream's
+fine lattice of the old sequence. -/
+theorem stepData_gauge {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    [NeZero R] (r : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k) (U : Config N S.size) (J : Form1 N S.size)
+    (u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    D.stepData r n hn (U.gauge u) (AdF1 u J) =
+      (D.stepData r n hn U J).gauge fun y ↦ u (y.cast (D.size_eq_N0_oldSeq n).symm) := by
+  simp only [stepData, UnitFormData.gauge, Config.cast_gauge, Form1.cast_adF1]
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **The values of `u` at the sites of `T^{(n)}` of the data of a step are the values of `u` at
+the centres of the cells of the order `n`** (`Scales.unitGauge`): upstream's site `L^n y` of the
+fine lattice is the centre of the cell of `y` (`ups_crd_emb_centre`, `crd_emb_centre`). -/
+theorem siteGauge_stepData {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    [NeZero R] (r : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k) (U : Config N S.size) (J : Form1 N S.size)
+    (u : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+    (D.stepData r n hn U J).siteGauge (fun y ↦ u (y.cast (D.size_eq_N0_oldSeq n).symm)) =
+      S.unitGauge n hn u := by
+  funext x
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (S.L_mul_cellNum_succ (by omega : n < S.mT + S.k)).symm x
+  rw [unitGauge_apply, UnitFormData.siteGauge_apply, Site.cast_cast]
+  have hy := D.ups_crd_emb_centre (by omega : n ≤ S.k) y
+  rw [D.crd_emb_centre] at hy
+  exact congrArg u ((congrArg (Site.cast D.size_eq_N0.symm) hy).trans
+    (by rw [Site.cast_cast, Site.cast_rfl]))
+
+omit [CompactSpace G.carrier] in
 /-- **`thm:unit-lattice`(iv), gauge covariance**: at every pair `(U, J)` of the fine lattice at
 which the transports read by the form are the means of `lem:group-mean`
 (`UnitFormData.HasMeanTransports`: those of the averages `M^j(U)` read by the operators of the old
@@ -373,7 +407,18 @@ theorem unitLattice_covariance (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e 
           lieForm hG T (unitCovariance hG (D.stepData r n hn (U.gauge u) (AdF1 u J)) T B') =
             AdF1 (S.unitGauge n hn u)
               (lieForm hG T (unitCovariance hG (D.stepData r n hn U J) T B)) := by
-  sorry
+  have hu' : ∀ y : Site (SequenceAverages.N0 (D.stepData r n hn U J).S),
+      u (y.cast (D.size_eq_N0_oldSeq n).symm) ∈ G.carrier := fun _ ↦ hu _
+  have hk : (D.stepData r n hn U J).n ≤ (D.stepData r n hn U J).S.k := by
+    change n ≤ S.k
+    omega
+  rw [stepData_gauge, ← siteGauge_stepData D r n hn U J]
+  refine ⟨unitForm_gauge hG hU hu' hk, fun T B B' hB' ↦ ?_⟩
+  obtain rfl : B' = lieAd hG T (UnitFormData.siteGauge_mem hu') B :=
+    lieForm_injective hG T (hB'.trans (lieForm_lieAd B).symm)
+  rw [unitGamma_gauge hG hU hu' hk, unitCovariance_gauge hG hU hu' hk, lieForm_lieAd,
+    lieForm_lieAd]
+  exact ⟨rfl, rfl⟩
 
 end DomainSeq
 

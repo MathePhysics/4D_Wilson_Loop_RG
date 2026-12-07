@@ -714,6 +714,18 @@ info: 'CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularF
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.exists_le_unitForm_stepData_of_mem_regularFields
 
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.stepData_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.stepData_gauge
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.siteGauge_stepData' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.siteGauge_stepData
+
 /-! ### `Core.UnitLatticeKernel` -/
 
 /--
