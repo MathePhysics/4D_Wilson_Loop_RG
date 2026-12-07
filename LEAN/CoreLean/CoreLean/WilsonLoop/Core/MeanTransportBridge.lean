@@ -59,12 +59,13 @@ averages and transports are defined.
   holomorphic continuation, read without a domain) by the locality of the averages
   (`fieldAverage_apply_eq_Mpow_LogM`, `lem:average`(ii)), which gives
   `MeanChainsAt.eqOnBlock_averaged`.  Both clauses are local to the cells of the chains.  They
-  are expected to hold at the fields the Core feeds to the axial gauge (small plaquettes on
-  `Ω_j`, the proof of `lem:axial-smallness`; to be proved in the step-data PR,
-  `meanChainsAt_stepBackground`; ledger #336).  The radius of the domain of the mean is
-  `GaugeGroup.meanRadius G`, the Core's `ϱ_m` for the chosen `r_G = G.logRadius`; statements with
-  a parameter `hr : G.IsLogRadius r` should take `r := G.logRadius` at top level (parametrising
-  the rule by `hr` is deferred).
+  hold at the fields the Core feeds to the axial gauge, those with small plaquettes on the
+  domains `Ω_j` (the proof of `lem:axial-smallness`): `DomainSeq.meanChains_of_plaqDev_le`
+  (`Core/MeanChainsRegular.lean`), and at the background of a step
+  `DomainSeq.IsStepSetting.meanChains_stepBackgroundField` (`Core/StepDataBridge.lean`).  The
+  radius of the domain of the mean is `GaugeGroup.meanRadius G`, the Core's `ϱ_m` for the chosen
+  `r_G = G.logRadius`; statements with a parameter `hr : G.IsLogRadius r` should take
+  `r := G.logRadius` at top level (parametrising the rule by `hr` is deferred).
 
 ## References
 
@@ -197,8 +198,9 @@ transports below are defined"; `def:average`, `def:group-mean`(ii)): along the c
 
 The index of the chain is the scale `j(x) = D.toDomSeq.sc x` of `x`, as in
 `DomainSeq.HasChainSteps`.  Both clauses read the field only on the cells of `x`; see the module
-docstring.  They are expected to hold at the fields the Core feeds to the axial gauge (to be
-proved in the step-data PR, `meanChainsAt_stepBackground`; ledger #336). -/
+docstring.  They hold at the fields with small plaquettes on the domains `Ω_j`, which the Core
+feeds to the axial gauge (`DomainSeq.meanChains_of_plaqDev_le`; a constructor from the domain of
+the averages on the determining cell is `DomainSeq.MeanChainsAt.of_mem_fineAvgDomainOn`). -/
 structure MeanChainsAt (x : Site S.size) (F : GField G S.size) : Prop where
   /-- The averages are defined on the cells of the chain. -/
   avgDomain (n : ℕ) (hn : n < D.toDomSeq.sc x) :

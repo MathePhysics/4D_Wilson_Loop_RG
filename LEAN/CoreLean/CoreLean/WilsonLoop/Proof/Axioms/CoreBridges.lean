@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
@@ -13,7 +14,9 @@ import CoreLean.WilsonLoop.Core.SequenceTorusBridge
 sequences of domains on the torus (`Core/SeqDomBridge.lean`; the torus sequence as upstream's
 sequence with one layer, `Core/SequenceTorusBridge.lean`; the minimal sequences,
 `Core/MinimalSequenceBridge.lean`), the bonds of a set of sites (`Core/BondsIn.lean`), layer bonds
-(`Core/LayerBondBridge.lean`) and multiscale averages (`Core/MultiscaleBridge.lean`).  The bridges
+(`Core/LayerBondBridge.lean`), multiscale averages (`Core/MultiscaleBridge.lean`), and the axial
+gauge of the mean transports (`Core/MeanTransportBridge.lean`) with the mean chains of the fields
+with small plaquettes (`Core/MeanChainsRegular.lean`).  The bridges
 on a support are guarded in `Proof/Axioms/CoreSupportBridges.lean`.  The guards are grouped by the
 module which declares the result; each fails the build if the list of axioms of the declaration
 changes.
@@ -144,6 +147,84 @@ info: 'CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem' depends on axioms: [pro
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.centre_bptSite_mem
+
+/-! ### `Core.MeanChainsRegular` -/
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_eq_of_mem_regB_blockCentre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_eq_of_mem_regB_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.meanChainConst_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.meanChainConst_pos
+
+/--
+info: 'CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_meanChainConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_meanChainConst
+
+/--
+info: 'CoreLean.WilsonLoop.sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.meanDomain_fieldAverage_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.meanDomain_fieldAverage_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.MeanChainsAt.of_mem_fineAvgDomainOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.MeanChainsAt.of_mem_fineAvgDomainOn
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.meanChains_of_plaqDev_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.meanChains_of_plaqDev_le
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.axialOnBlock_of_isAxialGauge_mean_of_plaqDev_le
 
 /-! ### `Core.MeanTransportBridge` -/
 

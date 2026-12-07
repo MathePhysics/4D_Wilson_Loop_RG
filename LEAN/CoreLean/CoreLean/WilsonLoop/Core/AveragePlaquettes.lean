@@ -33,6 +33,9 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
   `T^{(n+1)}` with an end in `Ω_{n+1}`, for a sequence with `2L ≤ RM`: if the plaquettes of `V`
   with corners in `Ω_n` are at most `α (a₀/a_n)²`, `α ≤ c₂`, those of `M^n(V)` with corners in the
   two blocks of `c` are at most `2α` (the proof of `prop:unit-linearising`(iv), the step).
+* `CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells`: a fine field whose plaquettes
+  on a union `W` of cells of `T^{(J)}` are at most `a (a₀/a_{J-1})²`, `a ≤ c₂`, lies in the domain
+  `fineAvgDomainOn W J` of the averages read on `W` (`lem:average-domain`(i) with (ii)).
 * `CoreLean.WilsonLoop.DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain`: a field of
   `𝔘_W(a)`, `a ≤ c₂`, continued by any background, lies in `layerAvgDomain D W`, for a sequence
   with `2L ≤ RM` and a set `W` which contains the blocks of the bonds of the layers it reads (a
@@ -544,6 +547,25 @@ section Domain
 
 variable [CompactSpace G.carrier] [NeZero N] {r : ℝ} (S : Scales) (hr : G.IsLogRadius r)
 
+/-- **The domain of the averages on a union of cells, from the plaquettes of the fine field**
+(Core, `lem:average-domain`(i) with `prop:regular-averages`(ii) at every order): let `W` be a
+union of cells of `T^{(J)}`, `J ≤ k`.  If the plaquettes of a fine field `V` with corners in `W`
+are at most `a (a₀/a_{J-1})²`, `0 ≤ a ≤ c₂`, then `V ∈ fineAvgDomainOn W J`: the plaquettes of the
+averages `M^l(V)`, `l < J`, whose corners are centres in `W` are at most `2a`
+(`plaqDev_fieldAverage_le_two_mul_of_le`), and `a ≤ c₂` puts the loops of the averages of the
+order `l + 1` in the ball of radius `r_G` (`sqrt_mul_two_mul_le_of_le_regAvgSmallConst`,
+`mem_fineAvgDomainOn_of_plaqDev_le`). -/
+theorem mem_fineAvgDomainOn_of_plaqDev_le_of_cells {W : Finset (Site S.size)} {J : ℕ}
+    (hJ : J ≤ S.k) (hW : (S.cells J hJ).IsUnion W) {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
+    (hc : a ≤ regAvgSmallConst G r S.L)
+    (hV : ∀ x ν ρ, plaqCorners x ν ρ ⊆ W →
+      (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (J - 1)) ^ 2) :
+    V ∈ fineAvgDomainOn S hr W J hJ :=
+  mem_fineAvgDomainOn_of_plaqDev_le S hr hJ hW (α := fun _ ↦ 2 * a) (fun _ _ ↦ by positivity)
+    (fun _ _ ↦ sqrt_mul_two_mul_le_of_le_regAvgSmallConst S.L_pos hc) fun _ _ p hp ↦
+      plaqDev_fieldAverage_le_two_mul_of_le S hr hJ hW (n := J - 1) (by omega) ha hc hV
+        (by omega) p hp
+
 /-- **The regular fields lie in the domain of the averages read by the constraints** (Core, the
 remark after `def:average` and the remark after `def:support`, with `lem:average-domain`(i),
 `prop:regular-averages`(ii) and `def:regular-fields`(i)): let `D` be a sequence of domains with
@@ -566,18 +588,11 @@ theorem DomainSeq.ContainsLayerBlocks.extend_mem_layerAvgDomain {S : Scales} {e 
     {U : SupportField G W} (hU : U ∈ regularFields D W hG a) (B : GField G S.size) :
     U.extend B ∈ layerAvgDomain hr D W := by
   intro i hi b hb hb1 hb2
-  have hX := S.isUnion_bondCells hi b
   have hXW : S.bondCells hi b ⊆ W := hW i hi b hb hb1 hb2
   have hXΩ : S.bondCells hi b ⊆ D.Ω (i - 1) := D.bondCells_subset_Ω_pred hRM hi hb
-  refine mem_fineAvgDomainOn_of_plaqDev_le S hr hi hX (α := fun _ ↦ 2 * a)
-    (fun _ _ ↦ by positivity) (fun _ _ ↦ ?_) fun l hl p hp ↦ ?_
-  · have h8 := sqrt_mul_regAvgSmallConst_le G (r := r) S.L_pos
-    have hN := Real.sqrt_nonneg (N : ℝ)
-    have hL : 0 ≤ (S.L : ℝ) ^ 2 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hc hL) hN]
-  exact plaqDev_fieldAverage_le_two_mul_of_le S hr hi hX (n := i - 1) (by omega) ha hc
-    (fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG ha hU B (by omega)
-      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))) (by omega) p hp
+  exact mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hi (S.isUnion_bondCells hi b) ha hc
+    fun x ν ρ hx ↦ plaqDev_extend_le_of_mem_regularFields S D hG ha hU B (by omega)
+      (Finset.subset_inter (hx.trans hXW) (hx.trans hXΩ))
 
 /-- **The plaquettes of `M^n(V)` in the blocks of a bond meeting `Ω_{n+1}`** (Core,
 `prop:regular-averages`(ii) with `lem:layer-bonds`(i); the bound on the plaquettes of `V^{(n)}`

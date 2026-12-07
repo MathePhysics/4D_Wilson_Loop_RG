@@ -224,6 +224,14 @@ info: 'CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le' depends on axi
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.plaqDev_fieldAverage_le_two_mul_of_le
 
+/--
+info: 'CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells
+
 /-! ### `Core.BlockAverageLocality` -/
 
 /--

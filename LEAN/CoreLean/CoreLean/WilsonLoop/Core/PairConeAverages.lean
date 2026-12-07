@@ -115,11 +115,7 @@ theorem agreeCone_centresIn_of_plaqDev_le {W : Finset (Site S.size)} {J : ℕ} (
       (plaqDev V (x, ν, ρ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (J - 1)) ^ 2) :
     AgreeCone S.blockRadius S.mT S.k (Average.InBall r) (fun _ ↦ True) Average.logU
       (fun W ↦ LogM (W : Mat)) (V.cast S.size_eq_nn).toConfig J (S.centresIn W) :=
-  agreeCone_centresIn hr hJ hW <| mem_fineAvgDomainOn_of_plaqDev_le S hr hJ hW (α := fun _ ↦ 2 * a)
-    (fun _ _ ↦ by positivity) (fun _ _ ↦ sqrt_mul_two_mul_le_of_le_regAvgSmallConst S.L_pos hc)
-    fun _ hi p hp ↦
-      plaqDev_fieldAverage_le_two_mul_of_le S hr hJ hW (n := J - 1) (by omega) ha hc hV
-        (by omega) p hp
+  agreeCone_centresIn hr hJ hW <| mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hJ hW ha hc hV
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- A bond of `T^{(j)}` of `S`, read on upstream's lattice, has both ends in `centresIn W j` iff
