@@ -66,6 +66,50 @@ theorem retainedBaseReblock_R_mul_pow_mM :
   rw [retainedBaseReblock_R, retainedBaseReblock_L, retainedBaseReblock_mM, mul_assoc, ← pow_add,
     Nat.sub_add_cancel hm]
 
+/-! The models of the reblocked sequence are those of the sequence: they read the block size and
+the separation only through their product `R M`. The reblocked sequence has the fields `L`, `k`,
+`m_𝕋` and `Ω` of the sequence definitionally, but its fine-lattice model is not definitionally that
+of the sequence, since the field `RM` is `R L^{M - m} L^m` on one side and `R L^M` on the other. -/
+
+local notation "T" => retainedBaseReblock S m hm hC
+
+/-- **The fine-lattice model of the reblocked sequence is that of the sequence**: it reads the
+block size and the separation only through their product `R M`. -/
+theorem _root_.CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock :
+    (T).toDomSeq = S.toDomSeq :=
+  Blocks.DomSeq.ext rfl rfl rfl rfl
+    (congrArg (fun n : ℕ ↦ (n : ℝ)) (retainedBaseReblock_R_mul_pow_mM S hm hC))
+
+/-- **The continuum model of the reblocked sequence is that of the sequence.** -/
+theorem _root_.CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock :
+    (T).toContSeq = S.toContSeq := by
+  unfold SeqDom.toContSeq
+  simp only [retainedBaseReblock_R_mul_pow_mM]
+  rfl
+
+/-- The embedding of the fine lattice of the reblocked sequence into the torus is that of the
+sequence. -/
+theorem _root_.CoreLean.Lattices.SeqDom.ef_retainedBaseReblock : (T).ef = S.ef :=
+  rfl
+
+/-- The weighted distance `d_F` of the reblocked sequence is that of the sequence. -/
+theorem _root_.CoreLean.Lattices.SeqDom.dF_retainedBaseReblock : (T).dF = S.dF := by
+  unfold SeqDom.dF
+  rw [toContSeq_retainedBaseReblock]
+  rfl
+
+/-- The scale map `x ↦ j(x)` of the reblocked sequence is that of the sequence. -/
+theorem _root_.CoreLean.Lattices.SeqDom.sc_toDomSeq_retainedBaseReblock :
+    (T).toDomSeq.sc = S.toDomSeq.sc := by
+  rw [toDomSeq_retainedBaseReblock]
+  rfl
+
+/-- The blocks of the reblocked sequence are those of the sequence. -/
+theorem _root_.CoreLean.Lattices.SeqDom.blk_toDomSeq_retainedBaseReblock :
+    SmallFieldBlocks.Blk (T).toDomSeq = SmallFieldBlocks.Blk S.toDomSeq := by
+  rw [toDomSeq_retainedBaseReblock]
+  rfl
+
 end retainedBaseReblock
 
 /-- The fine sites within the prescribed radius of the four-spacing

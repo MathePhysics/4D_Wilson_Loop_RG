@@ -22,8 +22,8 @@ Lemmas in upstream's namespace `CoreLean.Blocks` (`CoreLean/BlockLattice.lean`,
   of the points `y ∈ T^{(j(y))}`.
 * `CoreLean.Blocks.DomSeq.cast`: a sequence of domains of the fine lattice transported along an
   equality of sizes, with its projections (`cast_L`, `cast_k`, `cast_mT`, `cast_RM`) and domains
-  (`mem_cast_Ω`); `CoreLean.Blocks.DomSeq.ext`: a sequence is determined by `L`, `k`, `m_𝕋`, its
-  domains and `RM`.
+  (`mem_cast_Ω`). The extensionality lemma `CoreLean.Blocks.DomSeq.ext` (a sequence is determined
+  by `L`, `k`, `m_𝕋`, its domains and `RM`) is in `BlockPartition.lean`.
 * `CoreLean.Blocks.DomSeq.RegWide.of_two_true`: the regularity on the wide class to the second
   order (`def:regular-pairs`(ii)) implies the regularity to the first order.
 -/
@@ -64,19 +64,6 @@ end Blocks
 namespace Blocks.DomSeq
 
 variable {N N' : ℕ}
-
-/-- Two sequences of domains of the fine lattice with the same `L`, `k`, `m_𝕋`, domains and `RM`
-are equal. -/
-theorem ext {D D' : DomSeq N} (hL : D.L = D'.L) (hk : D.k = D'.k) (hmT : D.mT = D'.mT)
-    (hΩ : D.Ω = D'.Ω) (hRM : D.RM = D'.RM) : D = D' := by
-  obtain ⟨⟩ := D
-  obtain ⟨⟩ := D'
-  cases hL
-  cases hk
-  cases hmT
-  cases hΩ
-  cases hRM
-  rfl
 
 /-- A sequence of domains of the fine lattice with `N` sites per side as one of the lattice with
 `N' = N` sites per side. -/

@@ -39,10 +39,8 @@ theorem plaquette_wide_truncate (S : SeqDom) (ΩD : Set Torus[S]) (H : S.IsWide 
 theorem retained_plaquette_reblock_product (S : SeqDom) {m : ℕ}
     (hm : m ≤ S.mM) (hCells : RetainedBaseCells S m) :
     let T := retainedBaseReblock S m hm hCells
-    T.R * T.L^T.mM = S.R*S.L^S.mM := by
-  intro T
-  change (S.R*S.L^(S.mM-m))*S.L^m = S.R*S.L^S.mM
-  rw [mul_assoc,← pow_add,Nat.sub_add_cancel hm]
+    T.R * T.L^T.mM = S.R*S.L^S.mM :=
+  retainedBaseReblock_R_mul_pow_mM S hm hCells
 
 omit [NeZero N] in
 /-- The given layer bounds the radius of the neighbourhood around a
@@ -226,13 +224,6 @@ private theorem retained_plaquette_prefix_contains_layer_one (S : SeqDom) (ΩD :
       exact hWide x ⟨x,hx,by rw [dist_self]; positivity [Lattices.sp_pos (k := S.k) S.Lpos 1]⟩
   exact (RetainedInteriorAveragesTruncation.trunc_subset S m 1).trans h
 
-private theorem retained_plaquette_reblock_same_domSeq (S : SeqDom) (hCells : RetainedBaseCells S S.mM) :
-    (show Blocks.DomSeq (SequenceAverages.N0 S) from
-      (retainedBaseReblock S S.mM le_rfl hCells).toDomSeq) = S.toDomSeq := by
-  cases S
-  simp [retainedBaseReblock, SeqDom.toDomSeq, SeqDom.ef]
-  rfl
-
 /-- The physical second-order regularity on every prefix of the
 rebased sequence, including when the fields are given on a support
 neighbourhood and the support is a union of finer grid cells. -/
@@ -281,7 +272,7 @@ theorem retained_plaquette_fields_prefix_regional {G : GaugeGroup N} (hG : G.Lie
     have hSame : V = Tm := retainedBaseReblock_same Tm rfl le_rfl hCells
     change P.size.R_sf ≤ V.R at hR
     let Vd : Blocks.DomSeq (SequenceAverages.N0 Tm) := V.toDomSeq
-    have hDom : Vd = Tm.toDomSeq := retained_plaquette_reblock_same_domSeq Tm hCells
+    have hDom : Vd = Tm.toDomSeq := toDomSeq_retainedBaseReblock Tm le_rfl hCells
     change Vd.RegWide G P.size.m₁ U₀ a₀ (dirichletRegularSites Tm ΩD) true at hReg
     rw [hSame] at hR
     rw [hDom] at hReg

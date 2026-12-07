@@ -20,18 +20,6 @@ axioms of the declaration changes.
 /-! ### `Core.ReblockInvariance` -/
 
 /--
-info: 'CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock
-
-/--
-info: 'CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock
-
-/--
 info: 'CoreLean.SFBounds.RsD_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -66,6 +54,12 @@ info: 'CoreLean.WalkLocal.dirichletHpi_retainedBaseReblock' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WalkLocal.dirichletHpi_retainedBaseReblock
+
+/--
+info: 'CoreLean.SequenceAverages.QseqStar_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.SequenceAverages.QseqStar_retainedBaseReblock
 
 /--
 info: 'CoreLean.WalkLocal.dirichletH1_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -198,6 +192,42 @@ info: 'CoreLean.WalkLocal.retainedBaseReblock_R_mul_pow_mM' depends on axioms: [
 -/
 #guard_msgs in
 #print axioms CoreLean.WalkLocal.retainedBaseReblock_R_mul_pow_mM
+
+/--
+info: 'CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.toDomSeq_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.toContSeq_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.ef_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.ef_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.dF_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.dF_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.sc_toDomSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.sc_toDomSeq_retainedBaseReblock
+
+/--
+info: 'CoreLean.Lattices.SeqDom.blk_toDomSeq_retainedBaseReblock' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Lattices.SeqDom.blk_toDomSeq_retainedBaseReblock
 
 /-! ### `CoreLean.WalkDirichletRegularity` -/
 

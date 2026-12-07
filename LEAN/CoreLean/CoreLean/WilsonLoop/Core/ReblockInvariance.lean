@@ -1,6 +1,4 @@
 import CoreLean.RetainedBasePairSetting
-import CoreLean.RetainedLandauOperatorsStatement
-import CoreLean.WilsonLoop.Core.BlocksPatches
 
 /-!
 # The operators of a sequence of domains do not depend on its block size
@@ -16,9 +14,6 @@ of `thm:landau-operators`, is the same for the sequence and for the reblocked se
 
 ## Main statements
 
-* `Lattices.SeqDom.toDomSeq_retainedBaseReblock`, `Lattices.SeqDom.toContSeq_retainedBaseReblock`:
-  the fine-lattice and continuum models of the reblocked sequence are those of the sequence; they
-  read the block size and the separation only through their product.
 * `SFBounds.RsD_retainedBaseReblock`, `SFBounds.DeltaAD_retainedBaseReblock`,
   `SFBounds.GsD_retainedBaseReblock`, `PairConcrete.dirichletGpi_retainedBaseReblock`,
   `WalkLocal.dirichletG1_retainedBaseReblock`, `WalkLocal.dirichletHpi_retainedBaseReblock`, … :
@@ -31,26 +26,31 @@ of `thm:landau-operators`, is the same for the sequence and for the reblocked se
 
 The reblocked sequence `T` has the fields `L`, `k`, `m_𝕋` and `Ω` of `S` definitionally, but its
 fine-lattice model `T.toDomSeq` is not definitionally `S.toDomSeq`: the field `RM` is
-`R L^{M - m} L^m` on one side and `R L^M` on the other. Of the constants in the closure of
-`RetainedLandauOperatorsAt` that depend on the sequence, all but about thirty are defined without
-`toDomSeq` and `toContSeq` and agree at `T` and `S` by unfolding; the others read them,
-transitively. Asking the elaborator to compare one of those at `T` and at `S` makes it decide
-`T.toDomSeq =?= S.toDomSeq` at every occurrence, which fails only after unfolding the
-natural-number arithmetic of `RM`; on the larger operators this exceeds the heartbeat and recursion
-limits.
+`R L^{M - m} L^m` on one side and `R L^M` on the other. The models agree propositionally
+(`Lattices.SeqDom.toDomSeq_retainedBaseReblock`, `Lattices.SeqDom.toContSeq_retainedBaseReblock`
+and their corollaries, next to `retainedBaseReblock` in `RetainedBasePairSetting.lean`). Most
+of the definitions in the closure of `RetainedLandauOperatorsAt` that take a sequence `SeqDom` are
+defined without `toDomSeq` and `toContSeq` and agree at `T` and `S` by unfolding; the rest, a few
+dozen, read them, transitively. Asking the elaborator to compare one of those at `T` and at `S`
+makes it decide `T.toDomSeq =?= S.toDomSeq` at every occurrence, which fails only after unfolding
+the natural-number arithmetic of `RM`; on the larger operators this exceeds the heartbeat and
+recursion limits.
 
-The lemmas here therefore follow the dependency graph, one per constant: each unfolds one
-definition, rewrites the constants below it with the lemmas already proved, and closes by `rfl`,
-which then compares only constants that do not read `toDomSeq`. A few of those (`ef`, `truncD`,
-`QseqStar`, the retained layer kernel and inverse) also get a lemma, proved by `rfl`, so that the
-final `rfl` of a larger lemma meets equal arguments. The lemmas are equalities of partially applied
-functions, so that `rw` rewrites them under binders and in dependent positions; `simp` cannot be
-used, since `Config N (N0 T)` and `Config N (N0 S)` agree only at the default transparency. The
-operators taking the data `d : Data S N` of a pair are compared at the data with the same fields
-(`Data T N` and `Data S N` are different types).
+The lemmas here therefore follow the dependency graph, one for each constant that reads the model (a
+few small ones, such as `UnitMD`, are unfolded together with the constant that uses them). Each
+unfolds one definition, rewrites the constants below it with the lemmas already proved, and closes
+by `rfl`, which then compares only constants that do not read `toDomSeq`. A few of those (`ef`,
+`truncD`, `QseqStar`, the retained layer kernel and inverse) also get a lemma, proved by `rfl`, so
+that the final `rfl` of a larger lemma meets equal arguments. The lemmas are equalities of partially
+applied functions, so that `rw` rewrites them under binders and in dependent positions; `simp`
+cannot be used, since `Config N (N0 T)` and `Config N (N0 S)` agree only at the default
+transparency. The operators taking the data `d : Data S N` of a pair are compared at the data with
+the same fields (`Data T N` and `Data S N` are different types).
 
-Upstream has the special case `m = M` privately in `RetainedPlaquetteFieldsReblock.lean`
-(`retained_plaquette_reblock_same_domSeq`) and `RetainedPlaquetteFields.lean`.
+Upstream, these lemmas would go in a file of their own next to
+`RetainedLandauOperatorsStatement.lean` (which states `RetainedLandauOperatorsAt`), importing
+`RetainedBasePairSetting.lean`: that file defines `retainedBaseReblock` and already imports every
+operator of the chain, while the files of the operators do not import the reblocking.
 
 ## References
 
@@ -70,46 +70,6 @@ open Lattices WalkLocal
 variable {N : ℕ} (S : SeqDom) {m : ℕ} (hm : m ≤ S.mM) (hC : RetainedBaseCells S m)
 
 local notation "T" => retainedBaseReblock S m hm hC
-
-/-! ### The models of the sequence -/
-
-namespace Lattices.SeqDom
-
-/-- **The fine-lattice model of the reblocked sequence is that of the sequence**: it reads the
-block size and the separation only through their product `R M`. -/
-theorem toDomSeq_retainedBaseReblock : (T).toDomSeq = S.toDomSeq :=
-  Blocks.DomSeq.ext rfl rfl rfl rfl
-    (congrArg (fun n : ℕ ↦ (n : ℝ)) (retainedBaseReblock_R_mul_pow_mM S hm hC))
-
-/-- **The continuum model of the reblocked sequence is that of the sequence.** -/
-theorem toContSeq_retainedBaseReblock : (T).toContSeq = S.toContSeq := by
-  unfold SeqDom.toContSeq
-  simp only [retainedBaseReblock_R_mul_pow_mM]
-  rfl
-
-/-- The embedding of the fine lattice of the reblocked sequence into the torus is that of the
-sequence. -/
-theorem ef_retainedBaseReblock : (T).ef = S.ef :=
-  rfl
-
-/-- The weighted distance `d_F` of the reblocked sequence is that of the sequence. -/
-theorem dF_retainedBaseReblock : (T).dF = S.dF := by
-  unfold SeqDom.dF
-  rw [toContSeq_retainedBaseReblock]
-  rfl
-
-/-- The scale map `x ↦ j(x)` of the reblocked sequence is that of the sequence. -/
-theorem toDomSeq_sc_retainedBaseReblock : (T).toDomSeq.sc = S.toDomSeq.sc := by
-  rw [toDomSeq_retainedBaseReblock]
-  rfl
-
-/-- The blocks of the reblocked sequence are those of the sequence. -/
-theorem blk_toDomSeq_retainedBaseReblock :
-    SmallFieldBlocks.Blk (T).toDomSeq = SmallFieldBlocks.Blk S.toDomSeq := by
-  rw [toDomSeq_retainedBaseReblock]
-  rfl
-
-end Lattices.SeqDom
 
 open SeqDom
 
@@ -164,6 +124,14 @@ theorem GsD_retainedBaseReblock : GsD T hG = GsD S hG := by
 end SFBounds
 
 open SFBounds
+
+namespace SequenceAverages
+
+/-- The transpose `Q^*` of the average of the reblocked sequence is that of the sequence. -/
+theorem QseqStar_retainedBaseReblock : QseqStar (N := N) T = QseqStar S :=
+  rfl
+
+end SequenceAverages
 
 /-! ### The operators of `def:landau-operators` -/
 
@@ -225,12 +193,6 @@ theorem dirichletPcalT_retainedBaseReblock :
   rfl
 
 omit [NeZero N] in
-/-- The transpose `Q^*` of the average of the reblocked sequence is that of the sequence. -/
-theorem QseqStar_retainedBaseReblock :
-    SequenceAverages.QseqStar (N := N) T = SequenceAverages.QseqStar S :=
-  rfl
-
-omit [NeZero N] in
 /-- The kernel of the retained layer operator of the reblocked sequence is that of the
 sequence. -/
 theorem retainedLayerGreenKernel_retainedBaseReblock :
@@ -248,7 +210,7 @@ theorem dirichletHpi_retainedBaseReblock :
     dirichletHpi (S := T) hG = dirichletHpi (S := S) hG := by
   funext ΩD U J
   unfold dirichletHpi
-  rw [dirichletGpi_retainedBaseReblock, QseqStar_retainedBaseReblock,
+  rw [dirichletGpi_retainedBaseReblock, SequenceAverages.QseqStar_retainedBaseReblock,
     retainedLayerInverseL_retainedBaseReblock]
   rfl
 
@@ -311,7 +273,7 @@ omit [NeZero N] in
 theorem aB_retainedBaseReblock : aB T = aB S := by
   funext y
   unfold aB
-  rw [toDomSeq_sc_retainedBaseReblock]
+  rw [sc_toDomSeq_retainedBaseReblock]
   rfl
 
 omit [NeZero N] in
@@ -339,14 +301,14 @@ theorem scalarCutoffHolderBound_retainedBaseReblock :
     ScalarCutoffHolderBound (N := N) (S := T) = ScalarCutoffHolderBound (S := S) := by
   funext U₀ V y β g H
   unfold ScalarCutoffHolderBound
-  rw [toDomSeq_sc_retainedBaseReblock, aB_retainedBaseReblock]
+  rw [sc_toDomSeq_retainedBaseReblock, aB_retainedBaseReblock]
   rfl
 
 /-- The cutoff functions of a block of the reblocked sequence are those of the sequence. -/
 theorem blockHolderCutoff_retainedBaseReblock : BlockHolderCutoff T = BlockHolderCutoff S := by
   funext y β ζ Z₀ Zβ
   refine propext ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨?_, h₂, ?_⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨?_, h₂, ?_⟩⟩ <;>
-    simpa only [toDomSeq_sc_retainedBaseReblock, aB_retainedBaseReblock] using ‹_›
+    simpa only [sc_toDomSeq_retainedBaseReblock, aB_retainedBaseReblock] using ‹_›
 
 /-! ### The conclusion of `thm:landau-operators` -/
 
@@ -384,7 +346,7 @@ theorem retainedLandauMinimiserKernelBounds_retainedBaseReblock :
       RetainedLandauMinimiserKernelBounds (S := S) (G := G) := by
   funext ΩD U V H δ B Bβ
   unfold RetainedLandauMinimiserKernelBounds
-  rw [blk_toDomSeq_retainedBaseReblock, toDomSeq_sc_retainedBaseReblock, aB_retainedBaseReblock,
+  rw [blk_toDomSeq_retainedBaseReblock, sc_toDomSeq_retainedBaseReblock, aB_retainedBaseReblock,
     dB_retainedBaseReblock, layerInitialCenter_retainedBaseReblock,
     blockHolderCutoff_retainedBaseReblock, scalarCutoffHolderBound_retainedBaseReblock]
   rfl
@@ -396,7 +358,7 @@ theorem retainedLandauGreenBounds_retainedBaseReblock :
   funext U V F δ β₀ ε B₀ Bβ B'₀ B'β
   refine propext ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨?_, ?_, ?_, ?_⟩,
     fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨?_, ?_, ?_, ?_⟩⟩ <;>
-    simp only [blk_toDomSeq_retainedBaseReblock, toDomSeq_sc_retainedBaseReblock,
+    simp only [blk_toDomSeq_retainedBaseReblock, sc_toDomSeq_retainedBaseReblock,
       aB_retainedBaseReblock, dB_retainedBaseReblock, blockHolderCutoff_retainedBaseReblock,
       scalarCutoffHolderBound_retainedBaseReblock] at h₁ h₂ h₃ h₄ ⊢ <;>
     assumption
@@ -428,7 +390,7 @@ theorem retainedLandauOperatorsAt_retainedBaseReblock :
     dirichletDelta2pi_retainedBaseReblock, dirichletGpi_retainedBaseReblock,
     dirichletG1_retainedBaseReblock, dirichletDelta2_retainedBaseReblock,
     dirichletHpi_retainedBaseReblock, dirichletH1_retainedBaseReblock,
-    blk_toDomSeq_retainedBaseReblock, toDomSeq_sc_retainedBaseReblock, aB_retainedBaseReblock,
+    blk_toDomSeq_retainedBaseReblock, sc_toDomSeq_retainedBaseReblock, aB_retainedBaseReblock,
     dB_retainedBaseReblock, retainedLandauGreenBounds_retainedBaseReblock,
     retainedLandauLayerKernelBounds_retainedBaseReblock,
     retainedLandauMinimiserKernelBounds_retainedBaseReblock,

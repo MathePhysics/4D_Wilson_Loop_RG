@@ -1,3 +1,4 @@
+import CoreLean.BlockPartition
 import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.Filling
@@ -20,7 +21,8 @@ import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 `#guard_msgs` checks of `#print axioms` for the geometric results of `CoreLean/WilsonLoop/Core/`:
 scales, grids of cubes, unions of cubes and their localisation, site sets and step regions, and
 the additions to upstream's namespaces (`Core/BlocksPatches.lean`,
-`Core/TorusLatticesPatches.lean`), the lattice vectors of the torus
+`Core/TorusLatticesPatches.lean`, and `CoreLean.Blocks.DomSeq.ext` in upstream's
+`BlockPartition.lean`), the lattice vectors of the torus
 (`Core/TorusLatticeVectors.lean`) and upstream's operation `X^{∼-n}` of `def:localisation`(ii)
 (`Core/RetainedTildeNeg.lean`).  The sequences of domains are in `CoreSequences.lean`.  The
 guards are grouped by the module which declares the result; each fails the build if the list of
@@ -46,12 +48,6 @@ info: 'CoreLean.Blocks.cen_eq_self_iff' depends on axioms: [propext, Classical.c
 -/
 #guard_msgs in
 #print axioms CoreLean.Blocks.cen_eq_self_iff
-
-/--
-info: 'CoreLean.Blocks.DomSeq.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.Blocks.DomSeq.ext
 
 /--
 info: 'CoreLean.Blocks.DomSeq.mem_cast_Ω' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -800,3 +796,11 @@ info: 'CoreLean.Lattices.mem_closure_compl_of_not_subset' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.Lattices.mem_closure_compl_of_not_subset
+
+/-! ### `CoreLean.BlockPartition` -/
+
+/--
+info: 'CoreLean.Blocks.DomSeq.ext' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.Blocks.DomSeq.ext

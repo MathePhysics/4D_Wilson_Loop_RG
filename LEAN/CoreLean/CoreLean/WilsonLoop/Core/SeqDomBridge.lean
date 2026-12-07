@@ -87,7 +87,8 @@ sequence `D.toSeqDom` has these sets as its domains.
 
 The lemmas this file needs in upstream's namespaces are in `Core/TorusLatticesPatches.lean`
 (`CoreLean.Lattices.le_setDist`, `CoreLean.Lattices.emb_cast`, the spacings) and
-`Core/BlocksPatches.lean` (`CoreLean.Blocks.DomSeq.cast`, `CoreLean.Blocks.DomSeq.ext`).
+`Core/BlocksPatches.lean` (`CoreLean.Blocks.DomSeq.cast`); the extensionality lemma
+`CoreLean.Blocks.DomSeq.ext` is upstream's (`BlockPartition.lean`).
 
 ## References
 
