@@ -213,7 +213,7 @@ of radius `r₀(r_G/(16L))` with the coarse bonds `𝖼(𝒪)` and upstream's re
 theorem isUnitFormSetting_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
@@ -221,7 +221,7 @@ theorem isUnitFormSetting_stepBackground_of_le
         σ.IsUnitFormSetting p.succ_le_k r ((p.background hr hG).cast (p.D.size_eq_N0_oldSeq p.n))
           ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.succ_le_k)) := by
-  rw [eventually_smallRegularSteps_iff]
+  rw [StepPoint.eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
   swap
   · exact ⟨1, one_pos, fun p hSL ↦ absurd (hSL ▸ p.S.L_pos) hL⟩
@@ -242,7 +242,7 @@ the data of the step.  This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a�
 theorem isUnitFormSetting_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
@@ -251,7 +251,7 @@ theorem isUnitFormSetting_stepBackground
           ((p.D.stepCoordinateSets p.n p.succ_le_k).cast p.D.toSeqDom_L.symm
             (p.D.cellNum_eq_nn p.succ_le_k)) :=
   (isUnitFormSetting_stepBackground_of_le hconn hr hG L).filter_mono
-    smallSteps_le_smallRegularSteps
+    StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **At the background of a step, upstream's settings of the step are settings of our data, and
 the operators of the pair are upstream's** (Core, `def:unit-form`, `def:coordinate-setting`,
@@ -266,7 +266,7 @@ sequence at the background agree with upstream's holomorphic ones on the cones o
 theorem stepBackground_agrees_and_isUnitFormSetting
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic ∧
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
@@ -291,7 +291,7 @@ the background pair `(U_{n+1}, J(U_{n+1}))` and `σ`. -/
 theorem unitForm_stepBackgroundData_eq_unitBil
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →
@@ -323,7 +323,7 @@ such a setting are so statements about our form of the step. -/
 theorem unitForm_stepBackgroundData_eq_unitForm
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∀ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) →

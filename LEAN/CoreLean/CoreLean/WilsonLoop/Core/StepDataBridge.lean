@@ -11,7 +11,7 @@ and `RetainedUnit.StepData` (`RetainedStepSetting.lean`), on the sequence `S : S
 of the torus, and proves `prop:unit-linearising`(iv), the step, in those terms
 (`RetainedUnit.retained_unit_linearising_step`): the sets `𝖻(𝒪)`, `𝖼(𝒪)`, the data on the layer
 `Γ_n` and `V^{(n)} = M^n(U_{n+1})` form a setting of the coordinates.  Ours is
-`DomainSeq.IsStepSetting` (`Core/UnitLattice.lean`) with the background `U_{n+1}`
+`DomainSeq.IsStepSetting` (`Core/StepPoint.lean`) with the background `U_{n+1}`
 (`DomainSeq.stepBackground`, the minimiser of the torus in the axial gauge of a transport rule).
 
 This file reads our setting of a step in upstream's terms: the sequence `D.toSeqDom` is a step
@@ -68,7 +68,7 @@ form of the unit lattice of the step is upstream's form at that setting
 * **The number.**  The number `α` of `exists_coordSetting_stepBackground_of_le` combines
   upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`) with `2 c₂`, which
   gives `B₃ ε₁ ≤ c₂` for the data of the background.  The statements hold eventually for the
-  filters `smallSteps` and `smallRegularSteps` (`Core/StepPoint.lean`).
+  filters `StepPoint.smallSteps` and `StepPoint.smallRegularSteps` (`Core/StepPoint.lean`).
 
 ## References
 
@@ -190,7 +190,7 @@ with the constant `B₃ ε₁` (`IsStepSetting.regularField_stepBackground`) and
 theorem exists_coordSetting_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧
@@ -202,7 +202,7 @@ theorem exists_coordSetting_stepBackground_of_le
             (averaged p.seqDom ((p.background hr hG).cast p.D.size_eq_N0) p.n).hol
               (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
                 (hS p.seqDom)) := by
-  rw [eventually_smallRegularSteps_iff]
+  rw [StepPoint.eventually_smallRegularSteps_iff]
   by_cases hL : 3 ≤ L
   swap
   · exact ⟨1, one_pos, fun p hSL ↦ absurd (hSL ▸ p.S.three_le_L) hL⟩
@@ -231,7 +231,7 @@ the unit lattice is `exists_isNearTrivialWith_stepBackground`. -/
 theorem exists_coordSetting_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧
@@ -244,7 +244,7 @@ theorem exists_coordSetting_stepBackground
               (LatticePaths.segZ c.1 (cm (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n c)
                 (hS p.seqDom)) :=
   (exists_coordSetting_stepBackground_of_le hconn hr hG L).filter_mono
-    smallSteps_le_smallRegularSteps
+    StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **At the background of a step our form of the unit lattice is upstream's form at a setting
 of the step** (Core, `def:unit-form`, `eq:unit-form`, `def:coordinate-setting`,
@@ -262,7 +262,7 @@ about our form. -/
 theorem exists_coordSetting_unitForm_stepBackgroundData
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       ∃ σ : CoordSetting G (r0 (hS p.seqDom) (avgHoloRadius r p.seqDom.L))
           (hS p.seqDom) p.seqDom.mT p.seqDom.k p.n,
         (∀ c, c ∈ σ.cset ↔ c ∈ cO p.seqDom p.n) ∧ (∀ b, b ∈ σ.bset ↔ b ∈ bO p.seqDom p.n) ∧

@@ -46,8 +46,9 @@ there the operators of the Core's pair are upstream's.
   bound `2 B_3 ε₁ ≤ meanTransportConst G r L` of the mean transports, nothing more.  The same
   bound on upstream's lattices is `RelativeAverage.loopsIn_of_plaqBoundHS`, by which the cone
   conditions of the mean transports ask the loops in the ball (`Core/PairMeanTransports.lean`).
-* **The quantifier** over the steps with small data is that of the filters `smallRegularSteps`
-  and `smallSteps` (`Core/StepPoint.lean`), as in `Core/StepMeanTransports.lean`.
+* **The quantifier** over the steps with small data is that of the filters
+  `StepPoint.smallRegularSteps` and `StepPoint.smallSteps` (`Core/StepPoint.lean`), as in
+  `Core/StepMeanTransports.lean`.
 
 ## References
 
@@ -200,9 +201,9 @@ has the plaquettes of `𝔘(B_3 ε₁)` (`IsStepSetting.plaqDev_stepBackgroundFi
 theorem stepBackgroundData_pair_agreesWithHolomorphic_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic := by
-  rw [eventually_smallRegularSteps_iff]
+  rw [StepPoint.eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
   swap
   · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
@@ -229,10 +230,10 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_agreesWithHolomorphic
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
   (stepBackgroundData_pair_agreesWithHolomorphic_of_le hconn hr hG L).filter_mono
-    smallSteps_le_smallRegularSteps
+    StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **At the background of a step the pair of the old sequence has mean transports and its
 averages are upstream's on the cones** (Core, `def:unit-form`: the background is "a pair at which
@@ -243,7 +244,7 @@ so that upstream's statements about the holomorphic pair apply to the pair of th
 theorem stepBackgroundData_pair_hasMeanTransports_and_agrees
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports ∧
         (p.backgroundData hr hG).pair.AgreesWithHolomorphic :=
   (stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and

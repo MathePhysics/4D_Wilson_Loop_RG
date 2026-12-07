@@ -382,20 +382,20 @@ the factor in front of the second integral of `eq:step-torus-identity`).  For a 
 there is a number `α > 0`, depending on `L` and `G` only, and for all numbers `a^v_0, a^v_1, B_3`
 there are numbers `a₉ > 0` and `M_c ≥ L` such that in the setting of a step on the torus with the
 numbers `a^v_0, a^v_1, B_3`, `1 ≤ B_3`, `2 B_3 a^v_1 ≤ α` and data regular with a constant `ε₁`,
-`M ε₁ ≤ a₉` (`blockSmallSteps`, at the points whose sequence is the torus), `Z^{(n)} > 0` at
-the background: the background is a real setting of the coordinates (Core
+`M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`, at the points whose sequence is the torus),
+`Z^{(n)} > 0` at the background: the background is a real setting of the coordinates (Core
 `prop:unit-linearising`(iv), `DomainSeq.exists_isNearTrivialWith_stepBackground`) and the form
 `Γ` is positive definite (`thm:unit-lattice`(i), `DomainSeq.unitLattice_posDef_starBonds`). -/
 theorem gaussianNormalisation_stepBackground_pos
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ α > (0 : ℝ), ∀ a₀v a₁v B₃ : ℝ,
-      ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
+      ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
         p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ → 1 ≤ p.B₃ → 2 * p.B₃ * p.a₁v ≤ α →
           p.D = DomainSeq.torus p.S p.e p.e_le_mT p.R (p.n + 1) p.succ_le_k →
             0 < gaussianNormalisation hG p.S p.e p.e_le_mT p.R r p.n p.succ_le_k
               (p.background hr hG) := by
-  obtain ⟨α, hα, hnear⟩ := exists_eventually_blockSmallSteps_of_smallSteps
+  obtain ⟨α, hα, hnear⟩ := StepPoint.exists_eventually_blockSmallSteps_of_smallSteps
     (DomainSeq.exists_isNearTrivialWith_stepBackground hconn hr hG L)
   refine ⟨α, hα, fun a₀v a₁v B₃ ↦ ?_⟩
   refine ((DomainSeq.unitLattice_posDef_starBonds G.isClosed_mats hconn hr hG L a₀v a₁v B₃).and

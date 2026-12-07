@@ -75,14 +75,14 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
 /-- **`thm:unit-lattice`(i), positivity**: there are numbers `γ₀ > 0` and `a₉ > 0` (and the block
 size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
-regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`blockSmallSteps`), at the background,
+regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`), at the background,
 `⟨C B̃, Δ^{(n)} C B̃⟩ ≥ γ₀ Σ_b tr B̃(b)²` for the functions `B̃` with values in `𝔤` on every set `T`
 of bonds of `𝖻^*(𝒪)` (the functions on `𝖻^*(𝒪)` which vanish off `T`), in particular on
 `𝖻^*(Λ)`.  The inequality is in the order of `ℂ`: the form is real there. -/
 theorem unitLattice_positivity (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ γ₀ > (0 : ℝ), ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
+    ∃ γ₀ > (0 : ℝ), ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)), ∀ B : T → LieSpace hG,
         ((γ₀ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
@@ -98,7 +98,7 @@ probability measure (`unitGamma_mul_unitCovariance`, `isProbabilityMeasure_unitG
 theorem unitLattice_posDef (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       ∀ T ⊆ p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         (unitRealForm hG (p.backgroundData hr hG) T).PosDef := by
@@ -116,7 +116,7 @@ of `thm:small-field-step` this is the form `Γ` of `eq:step-torus-identity`. -/
 theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       (unitRealForm hG (p.backgroundData hr hG) (p.backgroundData hr hG).sets.starBonds).PosDef :=
   (unitLattice_posDef hGc hconn hr hG L a₀v a₁v B₃).mono fun p h h₀ h₁ h₃ ↦
@@ -124,7 +124,7 @@ theorem unitLattice_posDef_starBonds (hGc : IsClosed G.mats)
 
 /-- **`thm:unit-lattice`(ii), decay**: there are numbers `δ₃ > 0`, `B₇` and `a₉ > 0` (and the
 block size `M_c ≥ L`), depending on `L` and `G` only, such that in the setting of a step with data
-regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`blockSmallSteps`), at the background, the
+regular with a constant `ε₁`, `M ε₁ ≤ a₉` (`StepPoint.blockSmallSteps`), at the background, the
 kernels of `C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)` on `𝖻^*(Λ)`, for every
 `Λ ⊆ 𝒪` which is a union of cubes of `π_{n+1}`, satisfy
 `‖𝒦(b, b')‖ ≤ B₇ e^{-δ₃ |b_- - b'_-| / a_n}`, the distance taken in the supremum norm of
@@ -132,7 +132,7 @@ kernels of `C^* Δ^{(n)} C` on `𝖻^*(𝒪)` and of the covariance `C^{(n)}(Λ)
 theorem unitLattice_decay (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) (a₀v a₁v B₃ : ℝ) :
-    ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, ∀ᶠ p : StepPoint G in blockSmallSteps hr hG L,
+    ∃ δ₃ > (0 : ℝ), ∃ B₇ : ℝ, ∀ᶠ p : StepPoint G in StepPoint.blockSmallSteps hr hG L,
       p.a₀v = a₀v → p.a₁v = a₁v → p.B₃ = B₃ →
       (∀ b b' : p.S.unitStarBonds p.n p.succ_le_k (p.D.Ω (p.n + 1)),
         ‖(blockKernel (unitGamma hG (p.backgroundData hr hG)

@@ -44,9 +44,9 @@ of the sites of `Γ_{n+1}` of the average `V^{(n)} = M^n(U_{n+1})`
   `DomainSeq.exists_isNearTrivialWith_stepBackground` (`Core/StepCoordinateSetting.lean`), for the
   same reasons: `L ≤ M_c` and `B_3 ≥ 1` are facts of the Core's setting which `IsStepSetting` does
   not record, and the statements hold for every transport rule.  They are bundled in the filters
-  `smallRegularSteps` (the general forms) and `smallSteps` (the Core's forms, by
-  `smallSteps_le_smallRegularSteps`).  The number `α` depends on `L`, `G` and `r` only: it is
-  `meanTransportConst G r L` (`Core/PairMeanTransports.lean`).
+  `StepPoint.smallRegularSteps` (the general forms) and `StepPoint.smallSteps` (the Core's forms,
+  by `StepPoint.smallSteps_le_smallRegularSteps`).  The number `α` depends on `L`, `G` and `r`
+  only: it is `meanTransportConst G r L` (`Core/PairMeanTransports.lean`).
 
 ## References
 
@@ -82,11 +82,11 @@ the means of `lem:group-mean`. -/
 theorem hasBlockMeanTransports_stepBackground_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       ∀ ys : Finset (Site (p.S.cellNum (p.n + 1))),
         (∀ y ∈ ys, ∃ μ, (μ, y) ∈ (p.D.stepCoordinateSets p.n p.succ_le_k).coarse) →
         (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L ys := by
-  rw [eventually_smallRegularSteps_iff]
+  rw [StepPoint.eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
   swap
   · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
@@ -120,11 +120,11 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_hasBlockMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).config.HasBlockMeanTransports p.S.L
         (p.backgroundData hr hG).gaugeSites :=
   ((hasBlockMeanTransports_stepBackground_of_le hconn hr hG L).filter_mono
-    smallSteps_le_smallRegularSteps).mono fun p h ↦ h _ fun _ hy ↦ ⟨0, by
+    StepPoint.smallSteps_le_smallRegularSteps).mono fun p h ↦ h _ fun _ hy ↦ ⟨0, by
       rw [coarse_stepCoordinateSets, Scales.mem_bondsMeeting]
       exact Or.inl (Finset.mem_sdiff.1 (p.D.mem_layer.1 hy)).1⟩
 
@@ -147,9 +147,9 @@ pair of such a field are means (`DomainSeq.hasMeanTransports_pairData`).  The nu
 theorem stepBackgroundData_pair_hasMeanTransports_of_le
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallRegularSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallRegularSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports := by
-  rw [eventually_smallRegularSteps_iff]
+  rw [StepPoint.eventually_smallRegularSteps_iff]
   by_cases hL : 0 < L
   swap
   · exact ⟨1, one_pos, fun p hS ↦ absurd (hS ▸ p.S.L_pos) hL⟩
@@ -177,10 +177,10 @@ This is the case `ε₁ ≤ a^v_1` (`IsStepSetting.le_a₁v_of_one_le`) of
 theorem stepBackgroundData_pair_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L,
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       (p.backgroundData hr hG).pair.HasMeanTransports :=
   (stepBackgroundData_pair_hasMeanTransports_of_le hconn hr hG L).filter_mono
-    smallSteps_le_smallRegularSteps
+    StepPoint.smallSteps_le_smallRegularSteps
 
 /-- **`lem:group-mean` at the background of a step** (Core, `def:unit-form`: the background
 `(U_{n+1}, J(U_{n+1}))` is "a pair at which the operators exist and the transports are defined";
@@ -195,7 +195,8 @@ blocks of `Γ_{n+1}` (`stepBackgroundData_hasBlockMeanTransports`). -/
 theorem stepBackgroundData_hasMeanTransports
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
-    ∀ᶠ p : StepPoint G in smallSteps hr hG L, (p.backgroundData hr hG).HasMeanTransports :=
+    ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
+      (p.backgroundData hr hG).HasMeanTransports :=
   ((stepBackgroundData_pair_hasMeanTransports hconn hr hG L).and
     (stepBackgroundData_hasBlockMeanTransports hconn hr hG L)).mono fun _ h ↦ ⟨h.1, h.2⟩
 
