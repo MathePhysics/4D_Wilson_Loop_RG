@@ -54,6 +54,8 @@ of `def:step-setting`).  This file makes it a `CoreLean.WilsonLoop.TransportRule
   `CoreLean.WilsonLoop.Scales.isClosed_setOf_meanDomain`: it is closed;
   `CoreLean.WilsonLoop.Scales.meanDomain_congr`: it reads the field on the block only;
   `CoreLean.WilsonLoop.Scales.meanDomain_of_plaqBoundHS`: small plaquettes on the block give it.
+  `CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le`: the plaquettes of the
+  block from the plaquettes on a set which contains its cell.
 * `CoreLean.WilsonLoop.Scales.norm_expsG_le_of_meanDomain`: on the domain of radius `ρ` the
   relative exponents are at most `2ρ`; `CoreLean.WilsonLoop.Scales.goodAt_of_meanDomainOnBlock`,
   `CoreLean.WilsonLoop.Scales.meanTransportChartAt_of_meanDomainOnBlock`: the domain of the mean
@@ -445,6 +447,22 @@ theorem meanDomain_of_plaqBoundHS {ρ α : ℝ} {U : Config N (S.cellNum n)} (hU
     (hρ : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * α) ≤ ρ) :
     S.MeanDomain hn ρ U z :=
   fun i ↦ (norm_quotG_sub_one_le_of_plaqBoundHS hU hP hα _ i).trans hρ
+
+/-- **The plaquettes of a block of order one** in upstream's form: if the plaquettes of a gauge
+field `V` of `T^{(n)}` whose corners are centres in `W` are at most `α`, and `W` contains the
+cell of scale `n + 1` of the parent of `z`, then the plaquettes of `V` with corners in upstream's
+block `RegB y h` of the centre `y` of the block of order one of `z` are at most `α`
+(`Scales.plaqBoundHS_of_forall_centre_mem`); with `Scales.meanDomain_of_plaqBoundHS` this gives the
+domain of the mean. -/
+theorem plaqBoundHS_regB_blockCentre_of_plaqDev_le {G : GaugeGroup N} {W : Finset (Site S.size)}
+    {V : GField G (S.cellNum n)} {α : ℝ} {z : Site (S.cellNum n)}
+    (hz : (S.cells (n + 1) hn).sites
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ⊆ W)
+    (hP : ∀ p : Site (S.cellNum n) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites n (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
+    PlaqBoundHS V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) α :=
+  S.plaqBoundHS_of_forall_centre_mem (by omega)
+    (fun _ hw ↦ hz (S.centre_mem_sites_parent_of_mem_regB_blockCentre hn hw)) hP
 
 /-! ### The domain of the mean and upstream's charts -/
 

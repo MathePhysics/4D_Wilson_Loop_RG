@@ -517,3 +517,9 @@ info: 'CoreLean.WilsonLoop.CubeSystem.M_mul_R_le_pow_iff' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.CubeSystem.M_mul_R_le_pow_iff
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.spacing_zero_div_succ_sq_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.spacing_zero_div_succ_sq_mul

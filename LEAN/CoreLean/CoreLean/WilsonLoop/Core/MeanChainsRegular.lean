@@ -10,26 +10,22 @@ transports this is `DomainSeq.MeanChainsAt` (`Core/MeanTransportBridge.lean`): a
 a fine site the field lies in the Core's domain of the averages, and its averages lie in the
 domain of the mean.  This file proves the clause for the fields the Core feeds to the axial gauge,
 those with the plaquettes of a regular field (`def:regular-fields`(i): at most `a (a₀/a_i)²` in
-`Ω_i`) with `a` small, as in the proof of `lem:axial-smallness`: the plaquettes of the averages
-`M^n(F)` on the cells of the chains are at most `2a` (`prop:regular-averages`(ii)), which puts
-the loops of the averages in the ball of radius `r_G` (`lem:average-domain`(i)) and the quotients
-`𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` near `1` (`lem:block-holonomies`, the proof of
-`lem:axial-smallness`).
+`Ω_i`) with `a` small: along the chain of a site of the scale `j`, the plaquettes of the averages
+`M^n(F)`, `n < j`, are at most `2a/L²` (`prop:regular-averages`(ii) from the bound on `Ω_j`),
+which puts the loops of the averages in the ball of radius `r_G` (`lem:average-domain`(i)) and the
+quotients `𝐔(Γ_i) 𝐔(Γ_0)⁻¹` of the paths of `𝐆(y, x)` near `1` (`lem:block-holonomies`, the count
+of the proof of `lem:axial-smallness`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.meanChainConst G r L`: the constant `min {2 c₂, ρ_G/(3 √N L²)}` of the
-  mean chains at small plaquettes, `ρ_G = meanRadius G`; it depends on `L`, `G` and `r` only.
+* `CoreLean.WilsonLoop.meanChainConst G r L`: the constant `min {2 c₂, 2ρ_G/(3 √N)}` of the mean
+  chains at small plaquettes, `ρ_G = meanRadius G`; it depends on `G` and `r` (and on `L` through
+  `c₂`) only.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.parent_eq_of_mem_regB_blockCentre`,
-  `CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre`: upstream's block
-  `RegB` of the centre of a block of order one is the block, and its points have their centres in
-  the cell of the parent.
-* `CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le`: the plaquettes of a
-  field of `T^{(n)}` on a block of order one, from its plaquettes with corners in a set which
-  contains the cell of the block.
+* `CoreLean.WilsonLoop.meanChainConst_eq_of_le_logRadius`: for `r ≤ r_G = G.logRadius` and
+  `L ≥ 2` the second term is redundant, `meanChainConst G r L = 2 c₂`.
 * `CoreLean.WilsonLoop.Scales.meanDomain_fieldAverage_of_plaqDev_le`: the averages of a fine
   field with small plaquettes on a union of cells lie in the domain of the mean at the points
   whose blocks lie in it.
@@ -46,18 +42,23 @@ the loops of the averages in the ball of radius `r_G` (`lem:average-domain`(i)) 
 
 * **The domain of the averages** on the cell `B^{n+1}(x)` up to the order `n`, for `n < j(x)`,
   is read off the domain on `Ω_{j(x)}` up to the order `j(x)`, a union of cells of `T^{(j(x))}`
-  which contains the cells of the chain (`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`).
+  which contains the cells of the chain (`mem_fineAvgDomainOn_of_plaqDev_le_of_cells`).  The bound
+  `a (a₀/a_j)²` on `Ω_j` is `(a/L²) (a₀/a_{j-1})²`, so the plaquettes of the averages of the orders
+  `n ≤ j - 1` are at most `2a/L²`.
 * **The domain of the mean** is upstream's bound on the quotients from the plaquettes of the block
-  (`Scales.meanDomain_of_plaqBoundHS`, `√N · 6h² α`, `h = (L - 1)/2`); with `α = 2a` the smallness
-  `√N · 6h² · 2a ≤ ρ_G` is the second term of `meanChainConst`.  The constant depends on the radius
-  `GaugeGroup.meanRadius G` of the domain of the mean rule (ledger #340), as the Core's `c_ax`
-  depends on `ϱ_m` (the proof of `lem:axial-smallness`).
+  (`Scales.meanDomain_of_plaqBoundHS`, `√N · 6h² α`, `h = (L - 1)/2`); at `α = 2a/L²` it is at most
+  `3 √N a`, the count of the proof of `lem:axial-smallness` (`(3/2) √N α₀`, `α₀ = 2a`), and
+  `3 √N a ≤ ρ_G` is the second term of `meanChainConst`.  In the Core this smallness is part of
+  `a ≤ c₂` (`c₂ ≤ c_s`, `cor:axial-straight`); here the domain of the mean has the radius
+  `ρ_G = meanRadius G = ϱ_m` of the chosen `r_G = G.logRadius` (ledger #341), while the averages
+  read the parameter `r` of `hr : G.IsLogRadius r`, so the term is kept for a general `r`; it is
+  implied by `2a ≤ 2c₂` for `r ≤ G.logRadius` (`meanChainConst_eq_of_le_logRadius`).
 
 ## References
 
 * Core, `def:axial-gauge`, `def:group-mean`, `lem:group-mean`, `lem:axial-smallness` (proof),
-  `def:regular-fields`(i), `prop:regular-averages`(ii), `lem:average-domain`(i),
-  `lem:block-holonomies`.
+  `cor:axial-straight`, `def:regular-fields`(i), `prop:regular-averages`(ii),
+  `lem:average-domain`(i), `lem:block-holonomies`.
 -/
 
 noncomputable section
@@ -68,106 +69,99 @@ variable {N : ℕ}
 
 namespace WilsonLoop
 
-open BlockHolonomies
-
-/-! ### The blocks of order one in upstream's form -/
-
-namespace Scales
-
-variable {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-
-/-- **Upstream's block of the centre of a block of order one is the block**: a site of upstream's
-block `RegB y h` of half-width `h = (L - 1)/2` about the centre `y` of the block of order one of
-`z` lies in that block. -/
-theorem parent_eq_of_mem_regB_blockCentre {z w : Site (S.cellNum n)}
-    (hw : w ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) :
-    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
-      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
-  obtain ⟨v, hv, rfl⟩ := hw
-  exact S.parent_ofs_blockCentre hn fun μ ↦ by have := hv μ; omega
-
-/-- The centre of a site of upstream's block of the centre of the block of order one of `z`, as a
-fine site, lies in the cell of scale `n + 1` of the parent of `z`. -/
-theorem centre_mem_sites_parent_of_mem_regB_blockCentre {z w : Site (S.cellNum n)}
-    (hw : w ∈ RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) :
-    (S.cells n (by omega)).centre w ∈ (S.cells (n + 1) hn).sites
-      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) :=
-  CubeGrid.mem_sites.2 <|
-    (CubeGrid.cubeOf_centre_eq_parent (S.cells_side_dvd_cells _ hn n.le_succ) w).trans
-      (S.parent_eq_of_mem_regB_blockCentre hn hw)
-
-/-- **The plaquettes of a block of order one** in upstream's form: if the plaquettes of a gauge
-field `V` of `T^{(n)}` whose corners are centres in `W` are at most `α`, and `W` contains the
-cell of scale `n + 1` of the parent of `z`, then the plaquettes of `V` with corners in upstream's
-block `RegB y h` of the centre `y` of the block of order one of `z` are at most `α`. -/
-theorem plaqBoundHS_regB_blockCentre_of_plaqDev_le {G : GaugeGroup N} {W : Finset (Site S.size)}
-    {V : GField G (S.cellNum n)} {α : ℝ} {z : Site (S.cellNum n)}
-    (hz : (S.cells (n + 1) hn).sites
-      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) ⊆ W)
-    (hP : ∀ p : Site (S.cellNum n) × Fin 4 × Fin 4,
-      DomainSeq.plaqCornerSites n (by omega) p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
-    PlaqBoundHS V.toConfig (RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) α := by
-  intro μ ν x ⟨h1, h2, h3, h4⟩
-  refine hP (x, μ, ν) ?_
-  simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
-  exact ⟨hz (S.centre_mem_sites_parent_of_mem_regB_blockCentre hn h1),
-    hz (S.centre_mem_sites_parent_of_mem_regB_blockCentre hn h2),
-    hz (S.centre_mem_sites_parent_of_mem_regB_blockCentre hn h3),
-    hz (S.centre_mem_sites_parent_of_mem_regB_blockCentre hn h4)⟩
-
-end Scales
-
 /-! ### The constant of the mean chains -/
 
 section Const
 
 variable (G : GaugeGroup N) [NeZero N] [CompactSpace G.carrier] {r : ℝ} {L : ℕ} {a : ℝ}
 
-/-- **The constant of the mean chains at small plaquettes**: `min {2 c₂, ρ_G/(3 √N L²)}`, with the
-constant `c₂` of `prop:regular-averages` (`regAvgSmallConst`) and the radius
-`ρ_G = GaugeGroup.meanRadius G` of the domain of the mean rule.  If the plaquettes of a fine
-field are those of a regular field with the constant `a` and `2a ≤ meanChainConst G r L`, the
-plaquettes of its averages on the cells of the chains are at most `2a`
-(`prop:regular-averages`(ii)), the loops of the averages lie in the ball (`a ≤ c₂`,
+/-- **The constant of the mean chains at small plaquettes**: `min {2 c₂, 2ρ_G/(3 √N)}`
+(`regAvgSmallConstMin`), with the constant `c₂` of `prop:regular-averages` (`regAvgSmallConst`)
+and the radius `ρ_G = GaugeGroup.meanRadius G` of the domain of the mean rule.  If the plaquettes
+of a fine field are those of a regular field with the constant `a` and
+`2a ≤ meanChainConst G r L`, the plaquettes of its averages on the cells of the chains are at most
+`2a/L²` (`prop:regular-averages`(ii)), the loops of the averages lie in the ball (`a ≤ c₂`,
 `lem:average-domain`(i)) and the quotients of the paths of the blocks lie within `ρ_G` of `1`
-(`√N · 6h² · 2a ≤ ρ_G`, `h = (L - 1)/2`).  It depends on `L`, `G` and `r` only (the Core's
-`c_ax` of `lem:axial-smallness` plays this role). -/
+(`3 √N a ≤ ρ_G`).  The second term comes from our choice of the radius of the domain of the mean
+(`ρ_G` of `r_G = G.logRadius`, ledger #341) against the parameter `r` of the averages; in the Core
+the smallness is part of `a ≤ c₂` (`c₂ ≤ c_s`, `cor:axial-straight`), and here too the term is
+redundant for `r ≤ G.logRadius` (`meanChainConst_eq_of_le_logRadius`). -/
 def meanChainConst (r : ℝ) (L : ℕ) : ℝ :=
-  min (2 * regAvgSmallConst G r L) (G.meanRadius / (3 * Real.sqrt N * (L : ℝ) ^ 2))
+  regAvgSmallConstMin G r L (2 * G.meanRadius / (3 * Real.sqrt N))
 
+/-- The constant of the mean chains is positive. -/
 theorem meanChainConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < meanChainConst G r L := by
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have := regAvgSmallConst_pos G hr hL
   have := G.meanRadius_pos
-  exact lt_min (by positivity) (by positivity)
+  exact regAvgSmallConstMin_pos G hr hL (by positivity)
+
+/-- **The second term of `meanChainConst` is redundant at the radius of the group**: for
+`r ≤ r_G = G.logRadius` and `L ≥ 2`, `2 c₂ ≤ 2ρ_G/(3 √N)`, `ρ_G = min {2^{-10}, r_G/8}`, so that
+`meanChainConst G r L = 2 c₂`: `c₂ ≤ 1/(2^{29} N)` gives `3 √N c₂ ≤ 2^{-10}`, and
+`c₂ ≤ α_M = r/(8 √N L²)` gives `3 √N c₂ ≤ r_G/8`. -/
+theorem meanChainConst_eq_of_le_logRadius (hr : r ≤ G.logRadius) (hL : 2 ≤ L) :
+    meanChainConst G r L = 2 * regAvgSmallConst G r L := by
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.one_le
+  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by linarith)
+  have hsN : Real.sqrt N ≤ N := by
+    nlinarith [Real.mul_self_sqrt (by linarith : (0 : ℝ) ≤ N), Real.one_le_sqrt.2 hN1]
+  have key : 3 * Real.sqrt N * regAvgSmallConst G r L ≤ G.meanRadius := by
+    rcases le_or_gt (regAvgSmallConst G r L) 0 with hc | hc
+    · nlinarith [G.meanRadius_pos]
+    rw [G.meanRadius_eq_meanRadiusOf, GaugeGroup.meanRadiusOf]
+    refine le_min ?_ ?_
+    · nlinarith [mul_regAvgSmallConst_le_one G (r := r) (L := L)]
+    · have h8 := sqrt_mul_regAvgSmallConst_le G (r := r) (L := L) (by omega)
+      have hL2 : (4 : ℝ) ≤ (L : ℝ) ^ 2 := by
+        have : (2 : ℝ) ≤ L := by exact_mod_cast hL
+        nlinarith
+      nlinarith [mul_le_mul_of_nonneg_left hL2 (by positivity : 0 ≤ Real.sqrt N *
+        regAvgSmallConst G r L)]
+  refine min_eq_left ?_
+  rw [le_div_iff₀ (by positivity)]
+  linarith
 
 variable {G}
 
 /-- `2a ≤ meanChainConst G r L` gives `a ≤ c₂`, the condition of `prop:regular-averages`(ii). -/
 theorem le_regAvgSmallConst_of_two_mul_le_meanChainConst (h : 2 * a ≤ meanChainConst G r L) :
-    a ≤ regAvgSmallConst G r L := by
-  linarith [h.trans (min_le_left _ _)]
+    a ≤ regAvgSmallConst G r L :=
+  le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin h
 
-/-- `2a ≤ meanChainConst G r L` gives the bound `√N · 6h² · 2a ≤ ρ_G`, `h = (L - 1)/2`, of the
-domain of the mean at plaquettes at most `2a` (`Scales.meanDomain_of_plaqBoundHS`). -/
-theorem sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst (hL : 0 < L)
-    (h : 2 * a ≤ meanChainConst G r L) :
-    Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * a)) ≤ G.meanRadius := by
+/-- `2a ≤ meanChainConst G r L` gives the bound `√N · 6h² · (2a/L²) ≤ ρ_G`, `h = (L - 1)/2`, of the
+domain of the mean at plaquettes at most `2a/L²` (`Scales.meanDomain_of_plaqBoundHS`): the left
+side is at most `3 √N a`. -/
+theorem sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst (h : 2 * a ≤ meanChainConst G r L) :
+    Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (a / (L : ℝ) ^ 2))) ≤ G.meanRadius := by
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
-  have hpos : 0 < 3 * Real.sqrt N * (L : ℝ) ^ 2 := by positivity
-  have h2 : 2 * a * (3 * Real.sqrt N * (L : ℝ) ^ 2) ≤ G.meanRadius :=
-    (le_div_iff₀ hpos).1 (h.trans (min_le_right _ _))
-  have hh : (2 : ℝ) * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 ≤ (L : ℝ) ^ 2 := by
-    have : ((L - 1) / 2 : ℕ) * 2 ≤ L := by omega
-    have h' : (((L - 1) / 2 : ℕ) : ℝ) * 2 ≤ L := by exact_mod_cast this
-    nlinarith [(Nat.cast_nonneg ((L - 1) / 2) : (0 : ℝ) ≤ _)]
-  rcases le_or_gt a 0 with ha | ha
-  · have : Real.sqrt N * (6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * a)) ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos hN.le
-        (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith))
-    linarith [G.meanRadius_pos]
-  · nlinarith [mul_le_mul_of_nonneg_left hh (by positivity : (0 : ℝ) ≤ 6 * a * Real.sqrt N)]
+  have hρ := G.meanRadius_pos
+  have h3 : 3 * Real.sqrt N * a ≤ G.meanRadius := by
+    have h' := le_of_le_regAvgSmallConstMin h
+    rw [le_div_iff₀ (by positivity)] at h'
+    linarith
+  have hb : 6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (a / (L : ℝ) ^ 2)) ≤ 3 * max a 0 := by
+    rcases Nat.eq_zero_or_pos L with rfl | hL
+    · simp
+    have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+    have hh : 4 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 ≤ (L : ℝ) ^ 2 := by
+      have : ((L - 1) / 2 : ℕ) * 2 ≤ L := by omega
+      have h' : (((L - 1) / 2 : ℕ) : ℝ) * 2 ≤ L := by exact_mod_cast this
+      nlinarith [(Nat.cast_nonneg ((L - 1) / 2) : (0 : ℝ) ≤ _)]
+    have hq : 12 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 / (L : ℝ) ^ 2 ≤ 3 := by
+      rw [div_le_iff₀ (by positivity)]
+      linarith
+    calc 6 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 * (2 * (a / (L : ℝ) ^ 2))
+        = 12 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 / (L : ℝ) ^ 2 * a := by ring
+      _ ≤ 12 * (((L - 1) / 2 : ℕ) : ℝ) ^ 2 / (L : ℝ) ^ 2 * max a 0 :=
+        mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)
+      _ ≤ 3 * max a 0 := mul_le_mul_of_nonneg_right hq (le_max_right _ _)
+  calc _ ≤ Real.sqrt N * (3 * max a 0) := mul_le_mul_of_nonneg_left hb hN.le
+    _ ≤ G.meanRadius := by
+      rcases le_total a 0 with ha | ha
+      · rw [max_eq_right ha]
+        linarith
+      · rw [max_eq_left ha]
+        linarith
 
 end Const
 
@@ -247,26 +241,42 @@ for which the averages and the transports below are defined", at the fields of t
 `0 ≤ a` and `2a ≤ meanChainConst G r L`, has `DomainSeq.MeanChains`: along the chain of every
 fine site the averages and the mean transports are defined.
 
-The chain of a site `x` of the scale `j = j(x)` lies in `Ω_j`, a union of cells of `T^{(j)}` on
-which the plaquettes are at most `a (a₀/a_{j-1})²` (`Ω_j ⊆ Ω_{j-1}`). -/
+The chain of a site `x` of the scale `j = j(x) ≥ 1` lies in `Ω_j`, a union of cells of `T^{(j)}`
+on which the plaquettes are at most `a (a₀/a_j)² = (a/L²) (a₀/a_{j-1})²`, so that the plaquettes
+of the averages `M^n(V)`, `n < j`, there are at most `2a/L²`. -/
 theorem meanChains_of_plaqDev_le {V : GField G S.size} {a : ℝ} (ha : 0 ≤ a)
     (hα : 2 * a ≤ meanChainConst G r S.L)
     (hV : ∀ i ≤ S.k, ∀ x ν σ, plaqCorners x ν σ ⊆ D.Ω i →
       (plaqDev V (x, ν, σ) : ℝ) ≤ a * (S.spacing 0 / S.spacing i) ^ 2) :
     D.MeanChains hr V := by
   intro x
+  obtain ⟨m, hm⟩ | h0 : (∃ m, D.toDomSeq.sc x = m + 1) ∨ D.toDomSeq.sc x = 0 := by
+    rcases Nat.eq_zero_or_pos (D.toDomSeq.sc x) with h | h
+    exacts [Or.inr h, Or.inl ⟨_, (Nat.succ_pred_eq_of_pos h).symm⟩]
+  swap
+  · exact ⟨fun n hn ↦ absurd hn (by omega), fun n hn ↦ absurd hn (by omega)⟩
   have hj : D.toDomSeq.sc x ≤ S.k := D.toDomSeq.sc_le x
   have hx : x ∈ D.Ω (D.toDomSeq.sc x) := (Finset.mem_sdiff.1 (D.mem_sdiff_sc x)).1
-  have hc := le_regAvgSmallConst_of_two_mul_le_meanChainConst hα
+  have hL2 : (1 : ℝ) ≤ (S.L : ℝ) ^ 2 := by
+    have : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+    nlinarith
+  have hL0 : (0 : ℝ) < (S.L : ℝ) ^ 2 := by linarith
+  have ha' : 0 ≤ a / (S.L : ℝ) ^ 2 := by positivity
+  have hc : a / (S.L : ℝ) ^ 2 ≤ regAvgSmallConst G r S.L :=
+    (div_le_self ha hL2).trans (le_regAvgSmallConst_of_two_mul_le_meanChainConst hα)
   have hVj : ∀ y ν σ, plaqCorners y ν σ ⊆ D.Ω (D.toDomSeq.sc x) →
-      (plaqDev V (y, ν, σ) : ℝ) ≤ a * (S.spacing 0 / S.spacing (D.toDomSeq.sc x - 1)) ^ 2 :=
-    fun y ν σ hy ↦ hV _ (by omega) y ν σ (hy.trans (D.Ω_anti (by omega)))
+      (plaqDev V (y, ν, σ) : ℝ) ≤
+        a / (S.L : ℝ) ^ 2 * (S.spacing 0 / S.spacing (D.toDomSeq.sc x - 1)) ^ 2 := by
+    intro y ν σ hy
+    refine (hV _ hj y ν σ hy).trans_eq ?_
+    rw [hm, Nat.add_sub_cancel, ← S.spacing_zero_div_succ_sq_mul m, div_mul_eq_mul_div,
+      mul_comm, mul_div_assoc, mul_div_cancel_right₀ _ hL0.ne', mul_comm]
   refine MeanChainsAt.of_mem_fineAvgDomainOn
     (fineAvgDomainOn_subset_of_subset S hr (D.isUnion_cells hj x hx) _
       (fineAvgDomainOn_anti S hr _ (by omega) hj
-        (mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hj (D.isUnion_cells hj) ha hc hVj)))
-    fun n hn ↦ S.meanDomain_fieldAverage_of_plaqDev_le hr hj (D.isUnion_cells hj) ha hc hVj
-      (sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst S.L_pos hα) hn ?_
+        (mem_fineAvgDomainOn_of_plaqDev_le_of_cells S hr hj (D.isUnion_cells hj) ha' hc hVj)))
+    fun n hn ↦ S.meanDomain_fieldAverage_of_plaqDev_le hr hj (D.isUnion_cells hj) ha' hc hVj
+      (sqrt_mul_le_meanRadius_of_two_mul_le_meanChainConst hα) hn ?_
   rw [CubeGrid.parent_cubeOf (S.cells_side_dvd_cells _ _ n.le_succ)]
   exact ((D.isUnion_cells hj).of_dvd (S.cells_side_dvd_cells _ hj hn)).mem_iff_centre x |>.1 hx
 

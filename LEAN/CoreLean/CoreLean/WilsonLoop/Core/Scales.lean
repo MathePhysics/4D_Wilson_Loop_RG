@@ -173,6 +173,15 @@ theorem spacing_zero_div_sq_mul_pow (n : ℕ) :
   rw [spacing_div_spacing, Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast, inv_pow, ← pow_mul,
     ← pow_mul, mul_comm n 2, inv_mul_cancel₀ (pow_ne_zero _ hL)]
 
+/-- `(a₀/a_{n+1})² L² = (a₀/a_n)²`: the factor of `def:regular-fields`(i) gains `L^{-2}` with each
+scale. -/
+theorem spacing_zero_div_succ_sq_mul (n : ℕ) :
+    (S.spacing 0 / S.spacing (n + 1)) ^ 2 * (S.L : ℝ) ^ 2 = (S.spacing 0 / S.spacing n) ^ 2 := by
+  have hp : ((S.L : ℝ) ^ 2) ^ n ≠ 0 := pow_ne_zero _ (pow_ne_zero _ (by exact_mod_cast S.L_pos.ne'))
+  refine mul_right_cancel₀ hp ?_
+  rw [S.spacing_zero_div_sq_mul_pow n, ← S.spacing_zero_div_sq_mul_pow (n + 1), pow_succ]
+  ring
+
 variable {S}
 
 @[simp]

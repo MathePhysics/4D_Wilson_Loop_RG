@@ -355,14 +355,6 @@ info: 'CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_U' depends on axio
 #print axioms CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData_U
 
 /--
-info: 'CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground
-
-/--
 info: 'CoreLean.WilsonLoop.DomainSeq.eventually_meanChains_stepBackground' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
@@ -377,6 +369,14 @@ info: 'CoreLean.WilsonLoop.DomainSeq.eventually_axialOnBlock_stepBackground' dep
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.DomainSeq.eventually_axialOnBlock_stepBackground
+
+/--
+info: 'CoreLean.WilsonLoop.DomainSeq.eventually_exists_stepData_stepBackground' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.DomainSeq.eventually_exists_stepData_stepBackground
 
 /-! ### `Core.StepUnitFormBridge` -/
 

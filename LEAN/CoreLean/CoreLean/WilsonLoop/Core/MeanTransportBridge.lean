@@ -235,8 +235,9 @@ theorem MeanChainsAt.eqOnBlock_averaged {x : Site S.size} {F : GField G S.size}
   have hmem : ∀ w, CubeGrid.parent (S.cells n hk.le) (S.cells (n + 1) hk) w =
       CubeGrid.parent (S.cells n hk.le) (S.cells (n + 1) hk) ((S.cells n hk.le).cubeOf x) →
       (S.cells n hk.le).centre w ∈ (S.cells (n + 1) hk).sites ((S.cells (n + 1) hk).cubeOf x) :=
-    fun w hw ↦ CubeGrid.mem_sites.2 <| by
-      rw [CubeGrid.cubeOf_centre_eq_parent hdvd, hw, CubeGrid.parent_cubeOf hdvd]
+    fun w hw ↦ by
+      rw [← CubeGrid.parent_cubeOf hdvd, ← hw]
+      exact CubeGrid.centre_mem_sites_parent hdvd w
   intro b hb
   obtain ⟨hb₁, hb₂⟩ := mem_bondsIn.1 hb
   have h := fieldAverage_apply_eq_Mpow_LogM S hr hk.le

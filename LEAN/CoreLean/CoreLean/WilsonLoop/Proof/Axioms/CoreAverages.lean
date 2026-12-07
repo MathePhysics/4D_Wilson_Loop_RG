@@ -150,6 +150,12 @@ info: 'CoreLean.WilsonLoop.GField.avgLoopsAt_of_plaqBoundHS' depends on axioms: 
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.GField.avgLoopsAt_of_plaqBoundHS
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_of_forall_centre_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_of_forall_centre_mem
+
 /-! ### `Core.AveragePlaquettes` -/
 
 /--
@@ -231,6 +237,26 @@ info: 'CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells' depends o
 -/
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.mem_fineAvgDomainOn_of_plaqDev_le_of_cells
+
+/--
+info: 'CoreLean.WilsonLoop.regAvgSmallConstMin_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.regAvgSmallConstMin_pos
+
+/--
+info: 'CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin
+
+/--
+info: 'CoreLean.WilsonLoop.le_of_le_regAvgSmallConstMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.le_of_le_regAvgSmallConstMin
 
 /-! ### `Core.BlockAverageLocality` -/
 

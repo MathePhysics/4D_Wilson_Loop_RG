@@ -377,3 +377,11 @@ info: 'CoreLean.GaugeGroup.meanRadius_eq_meanRadiusOf' depends on axioms: [prope
 -/
 #guard_msgs in
 #print axioms CoreLean.GaugeGroup.meanRadius_eq_meanRadiusOf
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.plaqBoundHS_regB_blockCentre_of_plaqDev_le

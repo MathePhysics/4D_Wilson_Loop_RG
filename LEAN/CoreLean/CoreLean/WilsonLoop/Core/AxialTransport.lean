@@ -169,6 +169,25 @@ theorem parent_ofs_blockCentre {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}
     have h : cd ((m μ : ZMod (S.cellNum n))) ≤ (S.L - 1) / 2 := (cd_intCast_le _).trans (hm μ)
     exact (congrArg cd (add_sub_cancel_left (S.blockCentre n hn z μ) _)).trans_le h
 
+/-- **Upstream's block of the centre of a block of order one is the block**: a site of upstream's
+block `CoreLean.BlockHolonomies.RegB y h` of half-width `h = (L - 1)/2` about the centre `y` of the
+block of order one of `z` lies in that block. -/
+theorem parent_eq_of_mem_regB_blockCentre {z w : Site (S.cellNum n)}
+    (hw : w ∈ BlockHolonomies.RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) :
+    CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) w =
+      CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z := by
+  obtain ⟨v, hv, rfl⟩ := hw
+  exact S.parent_ofs_blockCentre hn fun μ ↦ by have := hv μ; omega
+
+/-- The centre of a site of upstream's block of the centre of the block of order one of `z`, as a
+fine site, lies in the cell of scale `n + 1` of the parent of `z`. -/
+theorem centre_mem_sites_parent_of_mem_regB_blockCentre {z w : Site (S.cellNum n)}
+    (hw : w ∈ BlockHolonomies.RegB (S.blockCentre n hn z) ((S.L - 1) / 2)) :
+    (S.cells n (by omega)).centre w ∈ (S.cells (n + 1) hn).sites
+      (CubeGrid.parent (S.cells n (by omega)) (S.cells (n + 1) hn) z) :=
+  S.parent_eq_of_mem_regB_blockCentre hn hw ▸
+    CubeGrid.centre_mem_sites_parent (S.cells_side_dvd_cells _ hn n.le_succ) w
+
 /-- A point at offsets at most `(L - 1) / 2` from the centre of the block of order one of `z` has
 the same centre. -/
 theorem blockCentre_ofs_blockCentre {z : Site (S.cellNum n)} {m : Fin 4 → ℤ}

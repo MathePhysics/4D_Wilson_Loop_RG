@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.LayerBondBridge
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.UnitForm
+import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 
 /-!
 # The transports read by the operators of a pair of a regular field are means
@@ -121,22 +122,26 @@ theorem isBlockClosed_centresIn {W : Finset (Site S.size)} {J : ℕ} (hJ : J ≤
     (blockIdx_of_mem_regB S.odd_L (S.two_mul_L_add_two_le hj1) hz') using 2
   rw [Site.cast_cast, Site.cast_eq_natCast_val]
 
+/-- The sites of upstream's lattice `T^{(j)}` whose centres lie in `W` are the transports of the
+sites of `T^{(j)}` of `S` whose centres lie in `W`. -/
+theorem centresIn_eq_image {W : Finset (Site S.size)} {j : ℕ} (hj : j ≤ S.k) :
+    S.centresIn W j = Site.cast (cellNum_eq_nn hj) '' {y | (S.cells j hj).centre y ∈ W} := by
+  ext z
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (cellNum_eq_nn hj) z
+  rw [cast_mem_centresIn_iff hj, Site.cast_mem_image_cast]
+  rfl
+
 /-- **The plaquettes on `centresIn W j`**: if the plaquettes of a gauge field `V` of `T^{(j)}`
 whose corners are centres in `W` are at most `α`, then so are the plaquettes of upstream's
-configuration of `V` (along `cellNum = nn`) with corners in `centresIn W j`. -/
+configuration of `V` (along `cellNum = nn`) with corners in `centresIn W j`
+(`Scales.plaqBoundHS_of_forall_centre_mem`). -/
 theorem plaqBoundHS_cast_centresIn {G : GaugeGroup N} {W : Finset (Site S.size)} {j : ℕ}
     (hj : j ≤ S.k) {V : GField G (S.cellNum j)} {α : ℝ}
     (hP : ∀ p : Site (S.cellNum j) × Fin 4 × Fin 4,
       DomainSeq.plaqCornerSites j hj p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
     PlaqBoundHS (V.cast (cellNum_eq_nn hj)).toConfig (S.centresIn W j) α := by
-  intro μ ν x hx
-  obtain ⟨x, rfl⟩ := Site.cast_surjective (cellNum_eq_nn hj) x
-  obtain ⟨h1, h2, h3, h4⟩ := hx
-  simp only [← Site.cast_add_unit, cast_mem_centresIn_iff hj] at h1 h2 h3 h4
-  rw [GField.toConfig_cast, plaq_cast]
-  refine hP (x, μ, ν) ?_
-  simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
-  exact ⟨h1, h2, h3, h4⟩
+  rw [GField.toConfig_cast, centresIn_eq_image hj, BlockHolonomies.plaqBoundHS_cast_iff]
+  exact S.plaqBoundHS_of_forall_centre_mem hj (fun _ h ↦ h) hP
 
 end Scales
 
@@ -155,19 +160,19 @@ and `2a` is small enough for `lem:moved-transports`(iii) (the bound `2^{12} √N
 (`√N · 4L² (2a) ≤ r` from `a ≤ c₂`, `loopsIn_of_plaqBoundHS`).  It depends on `L`, `G` and `r`
 only. -/
 def meanTransportConst (r : ℝ) (L : ℕ) : ℝ :=
-  min (2 * regAvgSmallConst G r L) (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹
+  regAvgSmallConstMin G r L (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹
 
+/-- The constant of the mean transports at small plaquettes is positive. -/
 theorem meanTransportConst_pos (hr : 0 < r) (hL : 0 < L) : 0 < meanTransportConst G r L := by
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have := regAvgSmallConst_pos G hr hL
-  exact lt_min (by positivity) (by positivity)
+  exact regAvgSmallConstMin_pos G hr hL (by positivity)
 
 variable {G}
 
 /-- `2a ≤ meanTransportConst G r L` gives `a ≤ c₂`, the condition of `prop:regular-averages`(ii). -/
 theorem le_regAvgSmallConst_of_two_mul_le (h : 2 * a ≤ meanTransportConst G r L) :
-    a ≤ regAvgSmallConst G r L := by
-  linarith [h.trans (min_le_left _ _)]
+    a ≤ regAvgSmallConst G r L :=
+  le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin h
 
 /-- A number at most `meanTransportConst G r L` satisfies the bound `2^{12} √N L² α ≤ 1` of
 `lem:moved-transports`(iii). -/
@@ -178,7 +183,7 @@ theorem mul_le_one_of_le_meanTransportConst (hL : 0 < L) (h : a ≤ meanTranspor
     positivity
   calc 4096 * Real.sqrt N * (L : ℝ) ^ 2 * a
       ≤ 4096 * Real.sqrt N * (L : ℝ) ^ 2 * (4096 * Real.sqrt N * (L : ℝ) ^ 2)⁻¹ :=
-        mul_le_mul_of_nonneg_left (h.trans (min_le_right _ _)) hpos.le
+        mul_le_mul_of_nonneg_left (le_of_le_regAvgSmallConstMin h) hpos.le
     _ = 1 := mul_inv_cancel₀ hpos.ne'
 
 end Const

@@ -40,6 +40,8 @@ constants uniform in the scale, in `CoreLean.WilsonLoop.Core.AveragePlaquettes`.
 * `CoreLean.Config.avgLoopsAt_of_plaqBoundHS`,
   `CoreLean.WilsonLoop.GField.avgLoopsAt_of_plaqBoundHS`:
   the same on the lattices `L * n` of the Core's average, in the form of `𝒪_c`.
+* `CoreLean.WilsonLoop.Scales.plaqBoundHS_of_forall_centre_mem`: the plaquettes of a field of
+  `T^{(i)}` on a set of sites whose centres lie in `W`, from those with corners centres in `W`.
 * `CoreLean.WilsonLoop.Scales.plaqBoundHS_cast_blockPair_of_plaqDev_le`: the plaquettes with
   corners in the two blocks of a bond of `T^{(i+1)}` whose ends are centres in a union `W` of
   cells are bounded by the plaquettes of the field of `T^{(i)}` with corners in `W`.
@@ -246,6 +248,21 @@ theorem sqrt_mul_le_of_le_avgDomainConst {r α : ℝ} (hr : 0 ≤ r) {L : ℕ}
   · have h8 : α * (8 * Real.sqrt N * (L : ℝ) ^ 2) ≤ r :=
       (le_div_iff₀ (by linarith)).1 hα
     nlinarith
+
+/-- **The plaquettes on a set of sites whose centres lie in `W`**: if the plaquettes of a gauge
+field `V` of `T^{(i)}` whose corners are centres in `W` are at most `α`, then so are the
+plaquettes of `V` with corners in any set `Y` of sites of `T^{(i)}` whose centres lie in `W`
+(upstream's `CoreLean.BlockHolonomies.PlaqBoundHS`). -/
+theorem Scales.plaqBoundHS_of_forall_centre_mem (S : Scales) {W : Finset (Site S.size)} {i : ℕ}
+    (hi : i ≤ S.k) {V : GField G (S.cellNum i)} {α : ℝ} {Y : Set (Site (S.cellNum i))}
+    (hY : ∀ w ∈ Y, (S.cells i hi).centre w ∈ W)
+    (hP : ∀ p : Site (S.cellNum i) × Fin 4 × Fin 4,
+      DomainSeq.plaqCornerSites i hi p ⊆ W → (plaqDev V p : ℝ) ≤ α) :
+    PlaqBoundHS V.toConfig Y α := by
+  intro μ ν x ⟨h1, h2, h3, h4⟩
+  refine hP (x, μ, ν) ?_
+  simp only [DomainSeq.plaqCornerSites, Finset.insert_subset_iff, Finset.singleton_subset_iff]
+  exact ⟨hY _ h1, hY _ h2, hY _ h3, hY _ h4⟩
 
 /-- **The plaquettes of the two blocks of a bond of `T^{(i+1)}`, from the plaquettes on a union
 of cells**: let `W` be a union of cells of `T^{(j)}`, `i + 1 ≤ j`, and let both ends of a bond `c`

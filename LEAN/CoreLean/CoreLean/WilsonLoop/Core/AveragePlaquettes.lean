@@ -15,6 +15,8 @@ of a cube this is the hypothesis `hO` of `CoreLean.WilsonLoop.cubeTest_eq_of_isM
 ## Main definitions
 
 * `CoreLean.WilsonLoop.regAvgConst`: the constant `c_*` of `prop:regular-averages`(i).
+* `CoreLean.WilsonLoop.regAvgSmallConstMin`: the constant `min {2 c₂, b}` of the smallness
+  conditions at small plaquettes.
 * `CoreLean.WilsonLoop.regAvgSmallConst`: the constant `c₂ = min {α_M, c_*/2, 1/(4C₀)}` of
   `prop:regular-averages`, with `α_M = r_G/(8√N L²)` and `C₀ = 2²⁷ N`.
 
@@ -404,6 +406,31 @@ theorem mul_regAvgSmallConst_le_one : 4 * (2 ^ 27 * N) * regAvgSmallConst G r L 
     exact (min_le_right _ _).trans (min_le_right _ _)
   rw [le_div_iff₀ (by positivity)] at h
   linarith
+
+/-- **The constant `2 c₂` capped by `b`**: `min {2 c₂, b}`, with the constant `c₂` of
+`prop:regular-averages` (`regAvgSmallConst`).  The smallness conditions at small plaquettes take
+this form: `2a ≤ regAvgSmallConstMin G r L b` gives `a ≤ c₂`, the condition of
+`prop:regular-averages`(ii) and `lem:average-domain`(i)
+(`le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin`), and `2a ≤ b`, a further condition
+(`le_of_le_regAvgSmallConstMin`); see `meanTransportConst` and `meanChainConst`. -/
+def regAvgSmallConstMin (r : ℝ) (L : ℕ) (b : ℝ) : ℝ :=
+  min (2 * regAvgSmallConst G r L) b
+
+/-- The constant `min {2 c₂, b}` is positive for `b > 0`. -/
+theorem regAvgSmallConstMin_pos (hr : 0 < r) (hL : 0 < L) {b : ℝ} (hb : 0 < b) :
+    0 < regAvgSmallConstMin G r L b :=
+  lt_min (by have := regAvgSmallConst_pos G hr hL; positivity) hb
+
+variable {G} in
+/-- `2a ≤ min {2 c₂, b}` gives `a ≤ c₂`. -/
+theorem le_regAvgSmallConst_of_two_mul_le_regAvgSmallConstMin {a b : ℝ}
+    (h : 2 * a ≤ regAvgSmallConstMin G r L b) : a ≤ regAvgSmallConst G r L := by
+  linarith [h.trans (min_le_left _ _)]
+
+variable {G} in
+/-- A number at most `min {2 c₂, b}` is at most `b`. -/
+theorem le_of_le_regAvgSmallConstMin {x b : ℝ} (h : x ≤ regAvgSmallConstMin G r L b) : x ≤ b :=
+  h.trans (min_le_right _ _)
 
 variable {G} (S : Scales) (hr : G.IsLogRadius r)
 

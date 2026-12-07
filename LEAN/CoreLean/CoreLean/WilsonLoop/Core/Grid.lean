@@ -611,6 +611,11 @@ theorem cubeOf_centre_eq_parent (h : g.side ∣ G.side) (c : g.Idx) :
     G.cubeOf (g.centre c) = parent g G c := by
   rw [← parent_cubeOf h, cubeOf_centre]
 
+/-- The centre of a cube of `g` lies in the cube of the coarser grid which is its parent. -/
+theorem centre_mem_sites_parent (h : g.side ∣ G.side) (c : g.Idx) :
+    g.centre c ∈ G.sites (parent g G c) :=
+  mem_sites.2 (cubeOf_centre_eq_parent h c)
+
 @[simp]
 theorem mem_children {Q : G.Idx} {c : g.Idx} : c ∈ children g G Q ↔ parent g G c = Q := by
   simp [children]

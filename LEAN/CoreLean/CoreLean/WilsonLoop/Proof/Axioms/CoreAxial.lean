@@ -582,6 +582,22 @@ info: 'CoreLean.WilsonLoop.Scales.blockCentre_eq_cast_scaleSite' depends on axio
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.Scales.blockCentre_eq_cast_scaleSite
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.parent_eq_of_mem_regB_blockCentre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.parent_eq_of_mem_regB_blockCentre
+
+/--
+info: 'CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centre_mem_sites_parent_of_mem_regB_blockCentre
+
 /-! ### `Core.DensityAxialBackground` -/
 
 /--

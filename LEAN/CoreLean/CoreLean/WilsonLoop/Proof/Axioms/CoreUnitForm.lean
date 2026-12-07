@@ -293,6 +293,12 @@ info: 'CoreLean.WilsonLoop.mul_le_one_of_le_meanTransportConst' depends on axiom
 #guard_msgs in
 #print axioms CoreLean.WilsonLoop.mul_le_one_of_le_meanTransportConst
 
+/--
+info: 'CoreLean.WilsonLoop.Scales.centresIn_eq_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms CoreLean.WilsonLoop.Scales.centresIn_eq_image
+
 /-! ### `Core.SFCovBridge` -/
 
 /--

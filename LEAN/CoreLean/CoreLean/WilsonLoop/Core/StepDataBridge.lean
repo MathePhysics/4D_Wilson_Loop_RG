@@ -47,8 +47,8 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
   the steps with small regular data.
 * `CoreLean.WilsonLoop.DomainSeq.IsStepSetting.toStepData`: our setting of a step, with the mean
   rule, as upstream's `RetainedUnit.StepData` (`def:step-setting`(iii));
-  `CoreLean.WilsonLoop.DomainSeq.exists_stepData_stepBackground`: the same at the steps with small
-  data.
+  `CoreLean.WilsonLoop.DomainSeq.eventually_exists_stepData_stepBackground`: the same at the
+  steps with small data.
 * `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground_of_le`,
   `CoreLean.WilsonLoop.DomainSeq.exists_coordSetting_stepBackground`: `prop:unit-linearising`(iv)
   at the background of our step, for every transport rule: a setting of the coordinates of radius
@@ -76,8 +76,10 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
   its chains the averages and the mean transports are defined
   (`IsStepSetting.meanChains_stepBackgroundField`, `Core/MeanChainsRegular.lean`) and
   `Core/MeanTransportBridge.lean` turns our axial gauge into upstream's.  This needs
-  `2 B₃ ε₁ ≤ meanChainConst G r L`, a smallness depending on `L`, `G` and `r` (through the radius
-  `GaugeGroup.meanRadius G` of the domain of the mean rule), which also gives `B₃ ε₁ ≤ c₂`.  So
+  `2 B₃ ε₁ ≤ meanChainConst G r L = min {2 c₂, 2ρ_G/(3 √N)}`, which gives `B₃ ε₁ ≤ c₂`; its second
+  term comes from our choice of the radius `ρ_G = GaugeGroup.meanRadius G` of the domain of the mean
+  rule (ledger #341) against the parameter `r`, and is redundant for `r ≤ G.logRadius`
+  (`meanChainConst_eq_of_le_logRadius`), as in the Core, where the smallness is `a ≤ c₂`.  So
   `IsStepSetting.toStepData` takes no hypothesis on the axial gauge.  Upstream's own route,
   `RetainedUnit.exists_stepData` (`RetainedStepFamily.lean`), builds a `StepData` for given
   regular data with upstream's minimiser; ours is our background.
@@ -87,9 +89,10 @@ setting (`exists_coordSetting_unitForm_stepBackgroundData`).
   coordinates of this file is obtained from that form, for every transport rule.
 * **The number.**  The number `α` of `exists_coordSetting_stepBackground_of_le` combines
   upstream's `α_ul` at `h = (L - 1)/2` and `r_M = r_G/(16L)` (`avgHoloRadius`) with `2 c₂`, which
-  gives `B₃ ε₁ ≤ c₂` for the data of the background; that of `exists_stepData_stepBackground` is
-  `meanChainConst G r L`.  The statements hold eventually for the filters
-  `StepPoint.smallSteps` and `StepPoint.smallRegularSteps` (`Core/StepPoint.lean`).
+  gives `B₃ ε₁ ≤ c₂` for the data of the background; the proof of
+  `eventually_exists_stepData_stepBackground` takes `meanChainConst G r L`.  The statements hold
+  eventually for the filters `StepPoint.smallSteps` and `StepPoint.smallRegularSteps`
+  (`Core/StepPoint.lean`).
 
 ## References
 
@@ -232,7 +235,8 @@ theorem IsStepSetting.axialOnBlock_stepBackground
 `def:step-setting`): for a connected `G` there is a number `α > 0`, depending on `L`, `G` and `r`
 only, such that at every step with `L ≤ M_c`, `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α`, for every
 transport rule, the averages and the mean transports are defined along the chains of the
-background (`IsStepSetting.meanChains_stepBackgroundField`, with `α = meanChainConst G r L`). -/
+background (`IsStepSetting.meanChains_stepBackgroundField`; the proof takes
+`α = meanChainConst G r L`). -/
 theorem eventually_meanChains_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -251,7 +255,8 @@ theorem eventually_meanChains_stepBackground
 is a number `α > 0`, depending on `L`, `G` and `r` only, such that at every step with `L ≤ M_c`,
 `0 ≤ B₃`, `ε₁ ≤ a^v_1` and `2 B₃ ε₁ ≤ α` whose transport rule is the mean rule
 `TransportRule.mean`, the background is in upstream's axial gauge `AxialOnBlock` on every block
-of the determining set (`IsStepSetting.axialOnBlock_stepBackground`). -/
+of the determining set (`IsStepSetting.axialOnBlock_stepBackground`; the proof takes
+`α = meanChainConst G r L`). -/
 theorem eventually_axialOnBlock_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
@@ -263,9 +268,8 @@ theorem eventually_axialOnBlock_stepBackground
   · exact ⟨1, one_pos, fun p hSL ↦ absurd hSL p.S.L_pos.ne'⟩
   refine ⟨meanChainConst G r L, meanChainConst_pos G hr.pos hL,
     fun p hSL Mc hset hLMc hB₃ hε₁ hα h𝔱 ↦ ?_⟩
-  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ := p
-  dsimp only at hSL hset hLMc hB₃ hε₁ hα h𝔱 ⊢
-  subst hSL h𝔱
+  subst hSL
+  rw [StepPoint.background, h𝔱]
   exact hset.axialOnBlock_stepBackground hconn hLMc hB₃ hε₁ (by linarith)
 
 /-- **Our setting of a step as upstream's data of a step** (Core, `def:step-setting`(iii), with
@@ -312,26 +316,25 @@ with the mean transports): for a connected `G` there is a number `α > 0`, depen
 and `r` only, such that at every step with `L ≤ M_c`, `1 ≤ B₃` and `2 B₃ a^v_1 ≤ α` whose transport
 rule is the mean rule `TransportRule.mean`, with `0 ≤ a^v_0 ≤ c₂`, and for every `ε_BF ≥ ε₁`,
 there is upstream's `RetainedUnit.StepData` with the data `V`, the constant `ε₁` and the minimal
-configuration `U_{n+1}`, the background (`IsStepSetting.toStepData`).  The number is
-`α = meanChainConst G r L`. -/
-theorem exists_stepData_stepBackground
+configuration `U_{n+1}`, the background (`IsStepSetting.toStepData`) (the proof takes
+`α = meanChainConst G r L`). -/
+theorem eventually_exists_stepData_stepBackground
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hr : G.IsLogRadius r)
     (hG : G.LieInput) (L : ℕ) :
     ∀ᶠ p : StepPoint G in StepPoint.smallSteps hr hG L,
       p.𝔱 = TransportRule.mean G p.S → 0 ≤ p.a₀v → p.a₀v ≤ regAvgSmallConst G r p.S.L →
-        ∀ εBF : ℝ, p.ε₁ ≤ εBF → ∃ D : StepData hG p.seqDom p.a₀v p.a₁v p.B₃ εBF,
-          D.V = p.V.toLayer p.D ∧ D.ε₁ = p.ε₁ ∧
-            D.U = (p.background hr hG).cast p.D.size_eq_N0 := by
+        ∀ εBF : ℝ, p.ε₁ ≤ εBF → ∃ sd : StepData hG p.seqDom p.a₀v p.a₁v p.B₃ εBF,
+          sd.V = p.V.toLayer p.D ∧ sd.ε₁ = p.ε₁ ∧
+            sd.U = (p.background hr hG).cast p.D.size_eq_N0 := by
   rw [StepPoint.eventually_smallSteps_iff]
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, one_pos, fun p hSL ↦ absurd hSL p.S.L_pos.ne'⟩
   refine ⟨meanChainConst G r L, meanChainConst_pos G hr.pos hL, fun p hSL Mc hset hLMc hB₃ hα h𝔱
     ha₀ hc₀ εBF hεBF ↦ ?_⟩
-  obtain ⟨S, e, he, R, D, 𝔱, n, hn, V, a₀v, a₁v, B₃, ε₁⟩ := p
-  dsimp only at hSL hset hLMc hB₃ hα h𝔱 ha₀ hc₀ hεBF ⊢
-  subst hSL h𝔱
+  subst hSL
+  rw [StepPoint.background, h𝔱]
   have hε₁ := hset.le_a₁v_of_one_le hB₃
-  have h2 : 2 * (B₃ * ε₁) ≤ meanChainConst G r S.L := by nlinarith [hset.nonneg]
+  have h2 : 2 * (p.B₃ * p.ε₁) ≤ meanChainConst G r p.S.L := by nlinarith [hset.nonneg]
   exact ⟨hset.toStepData hconn hLMc hB₃ h2 ha₀ hc₀ hεBF, rfl, rfl, rfl⟩
 
 /-! ### The setting of the coordinates at the background -/
