@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 
@@ -10,9 +12,10 @@ import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 `#guard_msgs` checks of `#print axioms` for the representation theory of finite abelian groups
 used by the Bloch decomposition of the fields on a torus (Supplement `S-sec:symbols`, "Cosets"):
 the determinant of a map which respects a direct sum, complete orthogonal idempotents,
-intertwining maps, the character idempotents of the group algebra and isotypic components
-(`ForMathlib/Algebra/DirectSum/LinearMap.lean`, `ForMathlib/RingTheory/Idempotents.lean`,
-`ForMathlib/Analysis/Fourier/FiniteAbelian/`, `ForMathlib/RepresentationTheory/`).
+intertwining maps, the character idempotents of the group algebra, isotypic components,
+annihilators in Pontryagin duality and Bloch cosets (`ForMathlib/Algebra/DirectSum/LinearMap.lean`,
+`ForMathlib/RingTheory/Idempotents.lean`, `ForMathlib/Analysis/Fourier/FiniteAbelian/`,
+`ForMathlib/RepresentationTheory/`).
 None of them rests on `sorryAx`.  The guards are grouped by the module which declares the result;
 each fails the build if the list of axioms of the declaration changes.
 -/
@@ -424,3 +427,181 @@ info: 'Representation.mem_range_realIsotypicProj_iff' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Representation.mem_range_realIsotypicProj_iff
+
+/-! ### `ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality` -/
+
+/--
+info: 'AddChar.ker' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.ker
+
+/--
+info: 'AddChar.mem_ker' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.mem_ker
+
+/--
+info: 'AddChar.mem_of_forall_apply_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.mem_of_forall_apply_eq_one
+
+/--
+info: 'AddChar.ker_le_ker_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.ker_le_ker_iff
+
+/--
+info: 'AddChar.compAddMonoidHom_ker_subtype_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.compAddMonoidHom_ker_subtype_eq_iff
+
+/--
+info: 'AddChar.blochPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.blochPair
+
+/--
+info: 'AddChar.blochPair_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.blochPair_neg
+
+/--
+info: 'AddChar.blochPair_eq_blochPair_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.blochPair_eq_blochPair_iff
+
+/--
+info: 'AddChar.blochPair_eq_of_mk_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms AddChar.blochPair_eq_of_mk_eq
+
+/-! ### `ForMathlib.RepresentationTheory.Bloch` -/
+
+/--
+info: 'Representation.translation' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.translation
+
+/--
+info: 'Representation.translation_apply' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.translation_apply
+
+/--
+info: 'Representation.mem_isotypic_translation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.mem_isotypic_translation_iff
+
+/--
+info: 'Representation.blochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.blochProj
+
+/--
+info: 'Representation.completeOrthogonalIdempotents_blochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.completeOrthogonalIdempotents_blochProj
+
+/--
+info: 'Representation.range_blochProj_eq_iSup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.range_blochProj_eq_iSup
+
+/--
+info: 'Representation.blochProj_eq_isotypicProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.blochProj_eq_isotypicProj
+
+/--
+info: 'Representation.range_blochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.range_blochProj
+
+/--
+info: 'Representation.blochProj_intertwining' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.blochProj_intertwining
+
+/--
+info: 'Representation.commute_blochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.commute_blochProj
+
+/--
+info: 'Representation.det_eq_prod_det_bloch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.det_eq_prod_det_bloch
+
+/--
+info: 'Representation.realBlochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.realBlochProj
+
+/--
+info: 'Representation.completeOrthogonalIdempotents_realBlochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.completeOrthogonalIdempotents_realBlochProj
+
+/--
+info: 'Representation.realBlochProj_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.realBlochProj_eq_zero
+
+/--
+info: 'Representation.realBlochProj_eq_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.realBlochProj_eq_comp
+
+/--
+info: 'Representation.realBlochProj_intertwining' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.realBlochProj_intertwining
+
+/--
+info: 'Representation.commute_realBlochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.commute_realBlochProj
+
+/--
+info: 'Representation.det_restrict_realBlochProj_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.det_restrict_realBlochProj_eq_one
+
+/--
+info: 'Representation.det_eq_prod_det_realBloch' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.det_eq_prod_det_realBloch
+
+/--
+info: 'Representation.range_realBlochProj' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Representation.range_realBlochProj
