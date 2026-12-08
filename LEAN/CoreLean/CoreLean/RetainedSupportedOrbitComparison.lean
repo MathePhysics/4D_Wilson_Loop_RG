@@ -168,7 +168,7 @@ theorem retained_supported_orbit_comparison_of_normalized (hG : G.LieInput) (hGc
       exact ⟨supported_comparison_fix_zero g hg.2.1 x h₁, supported_comparison_fix_zero g hg.2.1 _ h₂⟩
   have hX' : X' ∈ SupportedDataFibre S W V :=
     retained_support_gauge_fixed_data S W hW hRM₂ V X hXF g hg.2.1
-  obtain ⟨hBij, hAction, _, _, _⟩ := hCov S hSL hRM W hW aV0 h0 hCovCut V g hg.1
+  obtain ⟨hBij, hAction, _, _, _⟩ := hCov S hSL hRM₂ W hW aV0 h0 hCovCut V g hg.1
   have hReg' : SupportedRegularField S hG W X' aV0 :=
     (hBij.1 (show X ∈ SupportedDataFibre S W V ∩ {Y | SupportedRegularField S hG W Y aV0} from ⟨hXF, hXR⟩)).2
   have hAx : InAxialGauge S .mean F (supportedConfigValue S W X') := hExt.symm ▸ hg.2.2

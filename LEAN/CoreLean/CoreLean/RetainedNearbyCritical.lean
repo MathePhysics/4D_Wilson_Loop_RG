@@ -197,12 +197,7 @@ theorem retained_nearby_critical_of_solution (G : GaugeGroup N) (hGc : IsClosed 
     hP j hj i k x
       ⟨S.mem_toDomSeq_Ω.mpr hx.1, S.mem_toDomSeq_Ω.mpr hx.2.1, S.mem_toDomSeq_Ω.mpr hx.2.2.1,
         S.mem_toDomSeq_Ω.mpr hx.2.2.2⟩)
-  have hNewCrit : CriticalField S hG (W.gauge u) := by
-    refine hCritical.gauge_of_rows hComplex u hu fun A' d => ?_
-    apply SFCov.Qseq_gauge_loc_active S W u _ (fun _ hl => RetainedInteriorAveragesStep.level_size S hl) hGood
-    intro x X
-    rw [GaugeGroup.opNorm_Ad (hu x)]
-    linarith only [norm_nonneg X]
+  have hNewCrit : CriticalField S hG (W.gauge u) := hCritical.gauge_of_qGood1 hComplex hGood u hu
   have hGauged := hRW.gauge hComplex u hu
   change RetainedNearbyCriticalConclusion hG S U V s B₅ CJ H H₁
   refine ⟨hSame, hLie, hNorm, hu, hRepAt, hNewCrit, ⟨hGauged.1, hData⟩, ?_⟩

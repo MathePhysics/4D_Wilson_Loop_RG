@@ -197,7 +197,7 @@ theorem retained_supported_nearby_solution_of_critical_at (hG : G.LieInput) (hGc
   have hXF : X ∈ SupportedDataFibre S W (layerData S F) :=
     fun c hc => supportSetting_restricted_data S W hW hRM₂ F c hc
   have h0 : 0 ≤ aV0 := (mul_nonneg (zero_le_one.trans hCMove) (by dsimp only [β]; positivity)).trans hβCov
-  obtain ⟨hBij, _, hGaugeCrit, _, _⟩ := hCov S hSL hRM W hW aV0 h0 haCov (layerData S F) u hu
+  obtain ⟨hBij, _, hGaugeCrit, _, _⟩ := hCov S hSL hRM₂ W hW aV0 h0 haCov (layerData S F) u hu
   have hMem := hBij.1
     (show X ∈ SupportedDataFibre S W (layerData S F) ∩ {Y | SupportedRegularField S hG W Y aV0} from ⟨hXF, hXReg⟩)
   have hGaugeData : gaugeLayerData S (layerData S F) u = V :=

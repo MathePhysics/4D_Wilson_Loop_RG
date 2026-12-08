@@ -85,11 +85,7 @@ theorem critical_regular_landau_solution (S : SeqDom) (hG : G.LieInput)
   obtain ⟨u, A, hu, _, hA, hMove, hGauge, hBounds, hRel⟩ := hLandau
   let v := fun x => (u x)⁻¹
   have hv (x) : v x ∈ G.carrier := G.carrier.inv_mem (hu x)
-  have hCov (x : Site (SequenceAverages.N0 S)) (X : Mat) : ‖Ad (v x) X‖ ≤ 2 * ‖X‖ := by
-    rw [GaugeGroup.opNorm_Ad (hv x)]
-    linarith only [norm_nonneg X]
-  have hCritV := hCrit.gauge_of_rows hComplex v hv
-    (Qseq_gauge_loc_active S W v hCov (fun _ hj => RetainedInteriorAveragesStep.level_size S hj) hRows)
+  have hCritV := hCrit.gauge_of_qGood1 hComplex hRows v hv
   have hCritA : CriticalField S hG (AverageHolo.moveC oneC (fun i x => aC S • A i x)) := by
     change CriticalField S hG (AverageHolo.moveC oneC (aC S • A))
     rw [← hMove]

@@ -52,6 +52,12 @@ theorem restrictSupport_congr_of_subset {S : SeqDom} {W W' : Set Fine[S]} (hW : 
 def supportedConfigValue (S : SeqDom) (W : Set Fine[S]) (U : SupportedConfig S W N) : Cfg[S] :=
   fun i x => if h : (i, x) ∈ supportBondSet S W then U ⟨(i, x), h⟩ else 1
 
+/-- Gauge action on a supported configuration, read on the support's positive bonds: the
+restriction to the support of the gauge transform of the continuation by the identity. -/
+def gaugeSupportedConfig (S : SeqDom) (W : Set Fine[S]) (u : Fine[S] → GLN)
+    (U : SupportedConfig S W N) : SupportedConfig S W N :=
+  restrictSupport S W ((supportedConfigValue S W U).gauge u)
+
 /-- The scaled plaquette bounds and the current bounds at full interior stars. -/
 def SupportedRegularField (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (W : Set Fine[S]) (U : SupportedConfig S W N) (ε : ℝ) : Prop :=

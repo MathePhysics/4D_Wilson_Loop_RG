@@ -143,7 +143,7 @@ theorem retained_support_minimal_orbit_of_comparison (hG : G.LieInput) (hGc : Is
       gaugeSupportedConfig S W u U ∈ SupportedDataFibre S W V ∧
       SupportedRegularField S hG W (gaugeSupportedConfig S W u U) aV0 ∧
       SupportedCriticalField S hG W (gaugeSupportedConfig S W u U) := by
-    obtain ⟨hBij, _, hC, _, _⟩ := hCov S hSL hRM W hW aV0 haV0 haCov V u hu
+    obtain ⟨hBij, _, hC, _, _⟩ := hCov S hSL hRM₂ W hW aV0 haV0 haCov V u hu
     have hMem : U ∈ SupportedDataFibre S W V ∩ {Y | SupportedRegularField S hG W Y aV0} := ⟨hData, hReg₀⟩
     exact ⟨retained_support_gauge_fixed_data S W hW hRM₂ V U hData u hFix, (hBij.1 hMem).2, hC U hMem hCrit⟩
   refine ⟨U, hReg, hMin, ?_, ?_⟩

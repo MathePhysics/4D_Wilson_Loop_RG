@@ -41,7 +41,7 @@ def RetainedSupportMovedRealAt (hG : G.LieInput) (W : Set Fine) (Ω : Set Torus)
 configuration, and its supported critical equation lifts back. -/
 theorem retained_support_moved_gauge_transport (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 4*S.L ≤ S.R*S.L^S.mM →
+    ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 2*S.L ≤ S.R*S.L^S.mM →
     ∀ (W : Set (Site (SequenceAverages.N0 S))), SupportCollar S W →
     ∀ {α : ℝ}, 0 ≤ α → α ≤ δ →
     ∀ (Z : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → Matˣ),
@@ -52,10 +52,9 @@ theorem retained_support_moved_gauge_transport (hG : G.LieInput) (hGc : IsClosed
         CriticalField S hG (Z.gauge u) := by
   obtain ⟨δ,hδ,hCov⟩ := retained_support_problem_covariance hG hGc hconn L hL
   refine ⟨δ,hδ,?_⟩
-  intro T hTL hRM W hW α hα hαδ Z u hu hReg hCrit
+  intro T hTL hRM₂ W hW α hα hαδ Z u hu hReg hCrit
   let U := restrictSupport T W Z
   let V := layerData T Z
-  have hRM₂ : 2*T.L ≤ T.R*T.L^T.mM := (Nat.mul_le_mul_right T.L (by decide : 2 ≤ 4)).trans hRM
   have hData : U ∈ SupportedDataFibre T W V := by
     intro c hc
     exact support_layerData_local T hW hRM₂ _ Z (support_config_value_on T W Z) c hc
@@ -65,7 +64,7 @@ theorem retained_support_moved_gauge_transport (hG : G.LieInput) (hGc : IsClosed
       (u (b.val.2+unit _ b.val.1))⁻¹ =
         u b.val.2 * Z b.val.1 b.val.2 * (u (b.val.2+unit _ b.val.1))⁻¹
     rw [support_config_value_on T W Z b.val.1 b.val.2 b.property]
-  obtain ⟨hMap,_,hCovCrit,_,_⟩ := hCov T hTL hRM W hW α hα hαδ V u hu
+  obtain ⟨hMap,_,hCovCrit,_,_⟩ := hCov T hTL hRM₂ W hW α hα hαδ V u hu
   have hMem : U ∈ SupportedDataFibre T W V ∩ {A | SupportedRegularField T hG W A α} := ⟨hData,hReg⟩
   have hReg' := (hMap.1 hMem).2
   have hCrit' := hCovCrit U hMem ((retained_support_critical_iff T hG W hW hRM₂ Z).1 hCrit)
@@ -218,7 +217,7 @@ theorem retained_support_moved_real_join_continued (hG : G.LieInput) (hGc : IsCl
     (fun j hj => (hBase j hj).1) hrN hρL' hbc'
     ((retained_support_critical_iff T hG W hW hRM₂ Z).1 hHCrit)
   have hRawReg := retained_supported_regular_of_base_bounds hG T W Z hZ hRaw
-  obtain ⟨hQReg,hQCrit⟩ := hGauge T hTL hRM₄ W hW hα hαδ' Z u hu hRawReg hHCrit
+  obtain ⟨hQReg,hQCrit⟩ := hGauge T hTL hRM₂ W hW hα hαδ' Z u hu hRawReg hHCrit
   have hExtSmall : (T.L : ℝ)^2*(2*‖B‖) ≤ 1/512 :=
     (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hB.le (by norm_num)) (sq_nonneg (T.L : ℝ))).trans
       (by rwa [hTL])

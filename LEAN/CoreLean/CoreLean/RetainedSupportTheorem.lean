@@ -17,7 +17,7 @@ local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 /-- Gauge covariance of the actual supported data fibre, action, and
 both variational conditions. -/
 def RetainedSupportCovarianceTheorem (hG : G.LieInput) (L : ℕ) : Prop :=
-  ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+  ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set (Fine[S])), SupportCollar S W → ∀ (α : ℝ), 0 ≤ α → α ≤ δ →
     ∀ (V₀ : LBond S → Matˣ) (u : Fine[S] → Matˣ), (∀ x, u x ∈ G.carrier) →
       let V' := gaugeLayerData S V₀ u
