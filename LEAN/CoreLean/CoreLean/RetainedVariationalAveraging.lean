@@ -70,21 +70,27 @@ private theorem qGood_of_regional_boxes (S : SeqDom) (U : Cfg[S]) (n : ℕ) (hn 
   rw [hImg] at H
   exact H
 
--- The size conditions are needed only at the active predecessor levels of each row.
-/-- The logarithm charts of the variational derivative follow from the
-scaled plaquette bounds on the same retained sequence. -/
-theorem variationalRowCharts_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- **The logarithm charts of the variational derivative from the plaquettes of the rows** (Core,
+`prop:relative-average-order`, its hypothesis on the plaquettes, under which (v) gives
+`Q(U^u) Ad_u = Ad_u Q(U)`; `lem:layer-bonds`(ii)): below a threshold `δ` on `L² α`, the cone
+condition `SFCov.QGood1` holds at every layer bond of a `G`-valued field whose plaquettes are
+bounded on the regions read by the positive rows (`LayerConstraintRowPlaquettes`).
+
+For a bond `c` of a layer of index `j` the blocks of `c` lie in `Ω_{j-1}` (`lem:layer-bonds`(ii)),
+where the bound `α (a₀/a_{j-1})² = L² α (a₀/a_j)²` holds; the Core asks `α₀ ≤ c'₄` of
+`prop:relative-average-order`, here `L² α ≤ δ`.  Only these plaquettes enter, so that the
+statement applies to a field on a support continued by `1`
+(`retained_support_nearby_chart_row_plaquettes`). -/
+theorem variationalRowCharts_of_rowPlaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
       2 * S.L ≤ S.R * S.L ^ S.mM →
       ∀ (U : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
-      IsGField G U →
-      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
-        hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+      IsGField G U → LayerConstraintRowPlaquettes S U α →
       ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k U c.scale c.val.2.2
         (crd S c.scale c.val.2.1) := by
   classical
-  obtain ⟨δ₁, hδ₁, hChart⟩ := retained_layerConstraintChart_of_plaquettes_active G hGc h hh
+  obtain ⟨δ₁, hδ₁, hChart⟩ := retained_layerConstraintChart_of_positive_row_plaquettes G hGc h hh
   choose d hd hCore using fun μ : Fin 4 => core_good (N := N) h μ
   let d₀ := Finset.univ.inf' Finset.univ_nonempty d
   have hd₀ : 0 < d₀ := (Finset.lt_inf'_iff _).2 fun μ _ => hd μ
@@ -99,7 +105,7 @@ theorem variationalRowCharts_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.
   have ht' : (S.L : ℝ) * t ≤ δ₁ := by dsimp only [t]; rw [mul_div_cancel₀ _ hL.ne']
   have hSize (l : ℕ) (hl : l < S.k) := RetainedInteriorAveragesStep.level_size S hl
   obtain ⟨b, hBase, hLevels⟩ := hChart S rfl hSize hRM U α t hα
-    (hSmall.trans (min_le_left _ _)) hU hP ht.le ht' 0 (by simpa using ht) c
+    (hSmall.trans (min_le_left _ _)) hU ht.le ht' 0 (by simpa using ht) c (hP c)
   let base := baseOf (hS S) S.mT S.k b n
   let V := VBchain (hS S) S.mT S.k G U
   have hBoxes : SFAnalytic.AveragingBoxesGood base n μ (averaged S U) := by
@@ -138,6 +144,38 @@ theorem variationalRowCharts_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.
   rw [← hBase]
   exact qGood_of_regional_boxes S U n c.property.1 μ b hBoxes
 
+/-- The logarithm charts of the variational derivative follow from the
+scaled plaquette bounds on the same retained sequence. -/
+theorem variationalRowCharts_of_plaquettes (G : GaugeGroup N) (hGc : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (U : Cfg[S]) (α : ℝ), 0 ≤ α → (S.L : ℝ) ^ 2 * α ≤ δ →
+      IsGField G U →
+      (∀ j ≤ S.k, ∀ μ ν x, μ ≠ ν → PlaqIn (S.ef ⁻¹' S.Ω j) μ ν x →
+        hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a0 S / sp S.L S.k j) ^ 2) →
+      ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k U c.scale c.val.2.2
+        (crd S c.scale c.val.2.1) := by
+  obtain ⟨δ, hδ, hCharts⟩ := variationalRowCharts_of_rowPlaquettes G hGc h hh
+  exact ⟨δ, hδ, fun S hS hRM U α hα hSmall hU hP ↦
+    hCharts S hS hRM U α hα hSmall hU (LayerConstraintRowPlaquettes.of_layers S U α hP)⟩
+
+/-- **The critical condition is gauge covariant under the cone condition** (Core,
+`lem:problem-covariance`, the critical clause): if `SFCov.QGood1` holds at every layer bond of `U`,
+then `Q(U^u) Ad_u = Ad_u Q(U)` (`SFCov.Qseq_gauge_loc_active`), and a critical field `U` has a
+critical transform `U^u` for every `G`-valued `u` (`CriticalField.gauge_of_rows`). -/
+theorem CriticalField.gauge_of_qGood1 {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
+    {U : Cfg[S]} (h : CriticalField S hG U) (hComplex : G.carrier ≤ G.complexified)
+    (hg : ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k U c.scale c.val.2.2
+      (crd S c.scale c.val.2.1))
+    (u : Fine[S] → GLN) (hu : ∀ x, u x ∈ G.carrier) :
+    CriticalField S hG (U.gauge u) := by
+  refine h.gauge_of_rows hComplex u hu fun A c => ?_
+  refine SFCov.Qseq_gauge_loc_active S U u (fun x X => ?_)
+    (fun l hl => RetainedInteriorAveragesStep.level_size S hl) hg A c
+  rw [GaugeGroup.opNorm_Ad (hu x)]
+  linarith only [norm_nonneg X]
+
 /-- The gauge action on the actual regular data fibre preserves the
 action, stationarity, minima and regularity of the data. -/
 theorem retained_problem_covariance (G : GaugeGroup N) (hG : G.LieInput)
@@ -166,12 +204,8 @@ theorem retained_problem_covariance (G : GaugeGroup N) (hG : G.LieInput)
   have hCrit (U : Cfg[S]) (hU : U ∈ F) (hC : CriticalField S hG U) :
       CriticalField S hG (U.gauge u) := by
     have hReg : RegularField S hG U α := hU.2
-    have hGood := hCharts S hS hRM U α hα hSmall hReg.1 (fun j hj => (hReg.2 j hj).1)
-    refine hC.gauge_of_rows hComplex u hu fun A c => ?_
-    apply SFCov.Qseq_gauge_loc_active S U u _ (fun l hl => RetainedInteriorAveragesStep.level_size S hl) hGood
-    intro x X
-    rw [GaugeGroup.opNorm_Ad (hu x)]
-    linarith only [norm_nonneg X]
+    exact hC.gauge_of_qGood1 hComplex
+      (hCharts S hS hRM U α hα hSmall hReg.1 fun j hj => (hReg.2 j hj).1) u hu
   have hMin (U : Cfg[S]) (hU : MinimalField S hG α V U) :
       MinimalField S hG α V' (U.gauge u) := hU.gauge hComplex u hu
   refine ⟨hBij, fun U => action_gauge U u, hCrit, hMin, fun ε hV => hV.gauge hRM u hu, ?_⟩
