@@ -43,7 +43,8 @@ theorem parametrix_walks (G : GaugeGroup N) : ParametrixWalksStatement G hD RW :
     exact h
   -- (i)
   obtain ⟨ωΘ, hcubesΘ, bΘ, hΘ⟩ := parametrix_i_core hsep 𝔔 q δ θ A CΓ τ Ch rs hδ hθ hθδ hτ hCh hrs ω b Aι hA
-    hent Ssq Isq hbar (fun sq c => ⟨(hbar01 sq c).1, (hbar01 sq c).2.1⟩) hLip hEent Γ ω₁ hω₁ b₂ hF2 hr1 hp
+    hent Ssq Isq hbar (fun sq c => ⟨(hbar01 sq c).1, (hbar01 sq c).2.1⟩) hLip hEent ω₁ hω₁ b₂ hr1 hp
+  replace hΘ := hΘ Γ hF2
   have hΘeq : Θ = fun (k : ErrIdx ω Isq rs) Φ => (errOp (Aι k.1.1 Φ) (hbar k.1.2.1.1) (Ssq k.1.2.1.1)
       k.1.2.2).comp ((Γ k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1))) :=
     funext fun k => funext fun Φ => theta_eq _ _ _ _ _
@@ -57,8 +58,9 @@ theorem parametrix_walks (G : GaugeGroup N) : ParametrixWalksStatement G hD RW :
     positivity
   refine ⟨ωΘ, hcubesΘ, ⟨bΘ, by rw [hΘeq]; exact hΘ⟩, ?_⟩
   -- (ii)
-  obtain ⟨bP, hP⟩ := parametrix_ii_core hsep 𝔔 q θ CΓ θΘ hθ (by linarith) hCΓ hθΘ0 ω₁ b₁ _ hF1 ωΘ bΘ _ hΘ hr14 hr24
+  obtain ⟨bP, hP⟩ := parametrix_ii_core hsep 𝔔 q θ CΓ θΘ hθ (by linarith) hCΓ hθΘ0 ω₁ b₁ ωΘ bΘ hr14 hr24
     hsmall
+  replace hP := hP _ hF1 _ hΘ
   refine ⟨parWalk ω₁ ωΘ, fun w => rfl, ⟨bP, by rw [hΘeq]; exact hP⟩, fun Φ Aop hΦ hexp => ?_⟩
   -- (iii)
   have hsum' : ∀ c ∈ Sb, ∑ d : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq},

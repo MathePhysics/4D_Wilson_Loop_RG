@@ -58,6 +58,8 @@ def BlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
       IsWalkExpansion KY Φ (yop S hG D Φ.U)) →
     4 * (S.toContSeq).c1 (1 / 2) (δY / 2) * (Real.sqrt N * ((S.L : ℝ) ^ 7 * (countND RW * CY *
       Real.exp (-(11 * δY * Mw))))) ≤ γb / 8 →
+  -- `𝔔_Y` is a family of local domains
+  IsLocalDomains G 𝔔 ∧
   -- (i)
   (∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
     let T := sBonds (sq0 (ΩD := Set.univ) q)
@@ -82,6 +84,7 @@ def BlockInverseWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
         (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
         ((δY * Mw)⁻¹ + Real.exp (-(11 * δY * Mw)))) ≤ 1 / 2 →
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat)),
+      (∀ j, ∀ c ∈ (ω j).cubes, c.2 = 0 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θΓ / 4))) (-2)
         (θΓ / 8) ω b K ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → WalkConfig G S Set.univ aw Φ.U →
@@ -225,7 +228,7 @@ theorem block_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
   have hYQ := hY.mono (QY_sub_Qu G ccube cE RX)
   have hZ := zop_family hG (RW := RW) (m := γb) hγb.le hD hRM hRM2 𝔔 (walkZ hD RW) walkZ_cubes hδY.le
   have hA := IsWalkFamily.sum hYQ hZ
-  refine ⟨hspecS, fun ω₁ hω₁ => gam_inst hG hD hRX 𝔔 h𝔔loc γb hδY.le hA hCent0.le hθΓ0.le hspec' hRM ω₁ hω₁,
+  refine ⟨h𝔔loc, hspecS, fun ω₁ hω₁ => gam_inst hG hD hRX 𝔔 h𝔔loc γb hδY.le hA hCent0.le hθΓ0.le hspec' hRM ω₁ hω₁,
     fun hsmall => ?_⟩
   -- (iv)
   have hMc : ∀ k : ℕ, k ≤ 3 → (S.toContSeq).r1 (1 / 4) (θΓ / 2 ^ k) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) ∧
@@ -259,9 +262,9 @@ theorem block_inverse_walks_T {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClos
       have h2 : θΓ / 2 ^ 3 * ((S.R * S.L ^ S.mM : ℕ) : ℝ) ≤ θΓ / 2 ^ k * ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
         mul_le_mul_of_nonneg_right hθk (Nat.cast_nonneg _)
       linarith
-  obtain ⟨J, ω, b, K, hK, hInv⟩ := block_inverse_iv hG hD hL28' hsep hRX hRXW hRM2 𝔔 h𝔔loc hCY hδY hδY1 hγb hθΓ0
-    (by show θΓ ≤ δ₀ / 16 / 2; exact hθΓδ) hCent0 hYQ hrad hspec' hMc hsmall
-  refine ⟨J, ω, b, K, hK, fun Φ hΦ hWC => ?_⟩
+  obtain ⟨J, ω, b, K, hradK, hindK, hK, hInv⟩ := block_inverse_iv hG hD hL28' hsep hRX hRXW hRM2 𝔔 h𝔔loc hCY hδY
+    hδY1 hγb hθΓ0 (by show θΓ ≤ δ₀ / 16 / 2; exact hθΓδ) hCent0 hYQ hrad hindep hspec' hMc hsmall
+  refine ⟨J, ω, b, K, hradK, hindK, hK, fun Φ hΦ hWC => ?_⟩
   exact hInv Φ hΦ _ (hexp Φ (admissible_Qu_of_QY G hΦ) hWC)
 
 end WalkFamilies

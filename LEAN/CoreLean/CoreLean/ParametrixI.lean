@@ -190,20 +190,20 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       ‖entry ((restrBonds (Ssq sq)).comp ((Aι ι Φ).comp (restrBonds (Ssq sq)))) c c' Z‖ ≤
         τ * b ι * vectorBlockSpacing S (initialFine S c) ^ q *
           Real.exp (-(δ / 2 * (ω ι).dist (initialFine S c) (initialFine S c'))) * ‖Z‖)
-    (Γ : Cube S hM hR → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat))
     (ω₁ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → RWalk hD RW)
     (hω₁ : ∀ sq, (ω₁ sq).cubes = [(sq.1, rs)])
     (b₂ : {sq : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD sq} → ℝ)
-    (hF2 : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CΓ (-q) θ ω₁ b₂
-      (fun sq Φ => (Γ sq.1 Φ).comp (hMul (hbar sq.1))))
     (hr1 : (S.toContSeq).r1 (1 / 4) θ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hp : 4 * |(q : ℝ)| * Real.log S.L ≤ θ * ((S.R * S.L ^ S.mM : ℕ) : ℝ)) :
     ∃ ωΘ : ErrIdx ω Isq rs → RWalk hD RW, (∀ k, (ωΘ k).cubes = (ω k.1.1).cubes ++ [(k.1.2.1.1, rs)]) ∧
-      ∃ bΘ : ErrIdx ω Isq rs → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
-        (8 * (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * countN2 S.L RW * CΓ * A * Ch * S.L *
-          ((δ * (S.L : ℝ) ^ S.mM)⁻¹ + τ)) 0 (θ / 2) ωΘ bΘ
-        (fun k Φ => (errOp (Aι k.1.1 Φ) (hbar k.1.2.1.1) (Ssq k.1.2.1.1) k.1.2.2).comp
-          ((Γ k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1)))) := by
+      ∃ bΘ : ErrIdx ω Isq rs → ℝ, ∀ Γ : Cube S hM hR → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat),
+        IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CΓ (-q) θ ω₁ b₂
+          (fun sq Φ => (Γ sq.1 Φ).comp (hMul (hbar sq.1))) →
+        IsWalkFamily G (dataKind S) (dataKind S) 𝔔
+          (8 * (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * countN2 S.L RW * CΓ * A * Ch * S.L *
+            ((δ * (S.L : ℝ) ^ S.mM)⁻¹ + τ)) 0 (θ / 2) ωΘ bΘ
+          (fun k Φ => (errOp (Aι k.1.1 Φ) (hbar k.1.2.1.1) (Ssq k.1.2.1.1) k.1.2.2).comp
+            ((Γ k.1.2.1.1 Φ).comp (hMul (hbar k.1.2.1.1)))) := by
   have hRM := L_le_RM (S := S) hR
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hLm : 0 < (S.L : ℝ) ^ S.mM := pow_pos (by linarith) _
@@ -228,6 +228,9 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     h.mono (by rw [hωΘ, RWalk.append_X]; exact Set.subset_union_left)
   have hadm2 : ∀ k Φ, Admissible hD RW 𝔔 (ωΘ k).X Φ → Admissible hD RW 𝔔 (ω₁ k.1.2.1).X Φ := fun k Φ h =>
     h.mono (by rw [hωΘ, RWalk.append_X]; exact Set.subset_union_right)
+  -- the walks and the numbers do not depend on `Γ`
+  refine ⟨ωΘ, fun k => by rw [hωΘ]; show (ω k.1.1).cubes ++ (ω₁ k.1.2.1).cubes = _; rw [hω₁],
+    fun k => (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * (8 * β k) * b₂ k.1.2.1, fun Γ hF2 => ?_⟩
   -- (W1): the bound of the products
   have hprod : ∀ k Φ, Admissible hD RW 𝔔 (ωΘ k).X Φ →
       WalkProduct.Bound (retainedCompositionSetting S) (walksB hD) ((dataKind (N := N) S).blk Φ.U)
@@ -264,11 +267,9 @@ theorem parametrix_i_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
       rw [natAbs_rpow, Int.natAbs_neg]
     rw [e1, add_neg_cancel] at hB
     exact hB
-  refine ⟨ωΘ, fun k => by rw [hωΘ]; show (ω k.1.1).cubes ++ (ω₁ k.1.2.1).cubes = _; rw [hω₁],
-    fun k => (S.toContSeq).c1 (1 / 4) θ * (S.L : ℝ) ^ q.natAbs * (8 * β k) * b₂ k.1.2.1,
-    ⟨fun k => mul_nonneg (mul_nonneg hc0 (mul_nonneg (by norm_num) (hβ0 k))) (hF2.b_nonneg _),
+  refine ⟨fun k => mul_nonneg (mul_nonneg hc0 (mul_nonneg (by norm_num) (hβ0 k))) (hF2.b_nonneg _),
     fun k Φ hΦ f => ?_, fun k Φ hΦ f y hy => ?_, fun k Φ hΦ f y hy => ?_, fun k Φ Φ' hEq => ?_,
-    fun k U v _ _ _ φ hv hΦ => ?_, fun k Φ u hu hΦ hΦu f => ?_, fun q₀ r₀ s hs => ?_⟩⟩
+    fun k U v _ _ _ φ hv hΦ => ?_, fun k Φ u hu hΦ hΦu f => ?_, fun q₀ r₀ s hs => ?_⟩
   · -- (W1): the input is read on the last cube, that of `ω₁(□)`
     have h := hF2.reads_last k.1.2.1 Φ (hadm2 k Φ hΦ) f
     rw [hωΘ, RWalk.append_last]

@@ -92,7 +92,7 @@ theorem block_inverse_iv (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
     {CY δY γb θ Cent : ℝ} (hCY : 0 ≤ CY) (hδY : 0 < δY) (hδY1 : δY ≤ 1) (hγb : 0 < γb) (hθ : 0 < θ)
     (hθδ : θ ≤ δY / 2) (hCent : 0 < Cent) {I : Type} {ωY : I → RWalk hD RW} {bY : I → ℝ}
     {KY : I → Quad S N → Dat} (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CY 2 δY ωY bY KY)
-    (hrad : ∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 = 0)
+    (hrad : ∀ ι, ∀ c ∈ (ωY ι).cubes, c.2 = 0) (hind : ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY ι Φ = KY ι Φ')
     (hspec : ∀ q Φ, (toDomainsDirichlet S hM hR hD).InD q → Admissible hD RW 𝔔 (enl q (RX + 9)) Φ →
       IsUnit (Fsh hD RW hG γb KY ωY q Φ + compRestr (sBonds (sq0 (ΩD := Set.univ) q))) ∧
       (Fsh hD RW hG γb KY ωY q Φ).comp (Γsh hD RW hG γb KY ωY q Φ) = restrBonds (sBonds (sq0 (ΩD := Set.univ) q)) ∧
@@ -112,6 +112,7 @@ theorem block_inverse_iv (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
         (CY + (1 + Real.sqrt N) * γb * (S.L : ℝ) ^ 2) * (Cpu S.L * (S.L : ℝ) ^ 2) * S.L *
         ((δY * (S.L : ℝ) ^ S.mM)⁻¹ + Real.exp (-(11 * δY * (S.L : ℝ) ^ S.mM)))) ≤ 1 / 2) :
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → Dat),
+      (∀ j, ∀ c ∈ (ω j).cubes, c.2 = 0 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) (-2)
         (θ / 8) ω b K ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ Yop : Dat, IsWalkExpansion KY Φ Yop →
@@ -237,7 +238,39 @@ theorem block_inverse_iv (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT 
   obtain ⟨ωΘ, hcΘ, hfΘ, hrest⟩ := hP
   dsimp only at hrest
   obtain ⟨ωP, hcP, ⟨bP, famP⟩, hiii⟩ := hrest
-  refine ⟨_, ωP, bP, _, famP, fun Φ hΦ Yop hYop => ?_⟩
+  -- the radii: `0` for the cubes of `𝒴 ⊕ 𝒵`, `R_X` for those of `Γ_□`
+  have hA0 : ∀ (a : I ⊕ DCube hD), ∀ c ∈ (Awalk hD RW ωY a).cubes, c.2 = 0 := by
+    rintro (i | q') c hc
+    · exact hrad i c hc
+    · have e : (Awalk hD RW ωY (Sum.inr q')).cubes = [(q'.1, 0)] := walkZ_cubes q'
+      rw [e, List.mem_singleton] at hc
+      rw [hc]
+  have hradP : ∀ w, ∀ c ∈ (ωP w).cubes, c.2 = 0 ∨ c.2 = RX := by
+    intro w c hc
+    rw [hcP w] at hc
+    rcases List.mem_append.mp hc with hc | hc
+    · right
+      rw [List.mem_singleton.mp hc]
+    · obtain ⟨l, hl, hcl⟩ := List.mem_flatten.mp hc
+      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hl
+      rw [hcΘ k] at hcl
+      rcases List.mem_append.mp hcl with hcl | hcl
+      · exact Or.inl (hA0 _ c hcl)
+      · right
+        rw [List.mem_singleton.mp hcl]
+  -- the terms do not depend on the second entry: neither do `𝒜_ι` nor `Γ_□ = gamOf(F_□)`
+  have hAind : ∀ ι (Φ Φ' : Quad S N), Φ.U = Φ'.U → Aterm hD hG γb KY ι Φ = Aterm hD hG γb KY ι Φ' := by
+    rintro (i | q') Φ Φ' h
+    · exact hind i Φ Φ' h
+    · rfl
+  have hΓind : ∀ sq (Φ Φ' : Quad S N), Φ.U = Φ'.U → Γ' sq Φ = Γ' sq Φ' := by
+    intro sq Φ Φ' h
+    have hA' : ∀ ι, Aterm hD hG γb KY ι Φ = Aterm hD hG γb KY ι Φ' := fun ι => hAind ι Φ Φ' h
+    simp only [Γ', Γsh, Fsh, hA']
+  refine ⟨_, ωP, bP, _, hradP, fun j Φ Φ' h => ?_, famP, fun Φ hΦ Yop hYop => ?_⟩
+  · have hA' : ∀ ι, Aterm hD hG γb KY ι Φ = Aterm hD hG γb KY ι Φ' := fun ι => hAind ι Φ Φ' h
+    have hΓ'' : ∀ sq, Γ' sq Φ = Γ' sq Φ' := fun sq => hΓind sq Φ Φ' h
+    simp only [hA', hΓ'']
   have hexp := IsWalkExpansion.sum hYop (zop_expansion hG γb hD Φ)
   obtain ⟨Inv, i1, i2, -, i4⟩ := hiii Φ (Yop + zsum hG γb hD) hΦ hexp
   have h0 : (0 : ℂ) • ContinuousLinearMap.id ℂ (LBond S → Mat) = 0 := by ext; simp

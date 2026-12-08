@@ -179,16 +179,30 @@ open Classical in
 theorem parametrix_ii_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (q : ℤ) (θ CΓ θΘ : ℝ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
     (hCΓ : 0 < CΓ) (hθΘ : 0 ≤ θΘ)
-    {D K : Type} (ω₁ : D → RWalk hD RW) (b₁ : D → ℝ) (C : D → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (hF1 : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CΓ (-q) θ ω₁ b₁ C)
-    (ωΘ : K → RWalk hD RW) (bΘ : K → ℝ) (Θ : K → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat))
-    (hΘ : IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θΘ 0 (θ / 2) ωΘ bΘ Θ)
+    {D K : Type} (ω₁ : D → RWalk hD RW) (b₁ : D → ℝ) (ωΘ : K → RWalk hD RW) (bΘ : K → ℝ)
     (hr1 : (S.toContSeq).r1 (1 / 4) (θ / 4) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hr2 : (S.toContSeq).r1 (1 / 2) (θ / 4) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hsmall : (S.toContSeq).c1 (1 / 2) (θ / 4) * countN2 S.L RW * θΘ ≤ 1 / 2) :
-    ∃ bP : ParIdx ω₁ ωΘ → ℝ, IsWalkFamily G (dataKind S) (dataKind S) 𝔔
-      (CΓ * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) (-q) (θ / 8) (parWalk ω₁ ωΘ) bP
-      (fun w Φ => (C w.1.1 Φ).comp (w.1.2.foldr (fun k T => (Θ k Φ).comp T) (ContinuousLinearMap.id ℂ _))) := by
+    ∃ bP : ParIdx ω₁ ωΘ → ℝ, ∀ C : D → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat),
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 CΓ (-q) θ ω₁ b₁ C →
+      ∀ Θ : K → Quad S N → (LBond S → Mat) →L[ℂ] (LBond S → Mat),
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔 θΘ 0 (θ / 2) ωΘ bΘ Θ →
+      IsWalkFamily G (dataKind S) (dataKind S) 𝔔
+        (CΓ * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) (-q) (θ / 8) (parWalk ω₁ ωΘ) bP
+        (fun w Φ => (C w.1.1 Φ).comp (w.1.2.foldr (fun k T => (Θ k Φ).comp T) (ContinuousLinearMap.id ℂ _))) := by
+  -- the index equivalence and the walks do not depend on the operators
+  obtain ⟨e, he⟩ : ∃ e : D ⊕ ParProdIdx ω₁ ωΘ ≃ ParIdx ω₁ ωΘ, ⇑e = parSplit ω₁ ωΘ :=
+    ⟨Equiv.ofBijective _ (parSplit_bijective ω₁ ωΘ), rfl⟩
+  have hω : (fun w => Sum.elim ω₁ (fun x : ParProdIdx ω₁ ωΘ => RWalk.compose x.2) (e.symm w)) = parWalk ω₁ ωΘ := by
+    funext w
+    obtain ⟨x, rfl⟩ := e.surjective w
+    rw [e.symm_apply_apply, he]
+    rcases x with d | x
+    · exact (parWalk_inl ω₁ ωΘ d).symm
+    · exact (parWalk_inr ω₁ ωΘ x).symm
+  refine ⟨fun w => Sum.elim b₁ (fun x : ParProdIdx ω₁ ωΘ => (S.toContSeq).c1 (1 / 4) (θ / 4) *
+    (S.L : ℝ) ^ (0 : ℤ).natAbs * b₁ x.1.1 * ((S.toContSeq).c1 (1 / 2) (θ / 4) ^ (x.1.2.1.length - 1) *
+      (x.1.2.1.map bΘ).prod)) (e.symm w), fun C hF1 Θ hΘ => ?_⟩
   have hRM := L_le_RM (S := S) hR
   have hκ := dataKind_isBlockNorm (N := N) S hRM
   have hnn : ∀ U f y, 0 ≤ (dataKind (N := N) S).blk U f y := dataKind_blk_nonneg S
@@ -204,16 +218,7 @@ theorem parametrix_ii_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
   rw [show θ / 4 / 2 = θ / 8 by ring, add_zero] at hprod
   -- the union with `(C_□)`, transported to the indices of (ii)
   have hsum := (hF1.mono_rate hnn (show θ / 8 ≤ θ by linarith)).sumElim hprod
-  obtain ⟨e, he⟩ : ∃ e : D ⊕ ParProdIdx ω₁ ωΘ ≃ ParIdx ω₁ ωΘ, ⇑e = parSplit ω₁ ωΘ :=
-    ⟨Equiv.ofBijective _ (parSplit_bijective ω₁ ωΘ), rfl⟩
   have heq := hsum.equiv e.symm
-  have hω : (fun w => Sum.elim ω₁ (fun x : ParProdIdx ω₁ ωΘ => RWalk.compose x.2) (e.symm w)) = parWalk ω₁ ωΘ := by
-    funext w
-    obtain ⟨x, rfl⟩ := e.surjective w
-    rw [e.symm_apply_apply, he]
-    rcases x with d | x
-    · exact (parWalk_inl ω₁ ωΘ d).symm
-    · exact (parWalk_inr ω₁ ωΘ x).symm
   have hK : (fun w => Sum.elim C (fun (x : ParProdIdx ω₁ ωΘ) Φ => (C x.1.1 Φ).comp (chainProd Θ x.1.2.1 Φ))
       (e.symm w)) = fun (w : ParIdx ω₁ ωΘ) Φ => (C w.1.1 Φ).comp
         (w.1.2.foldr (fun k T => (Θ k Φ).comp T) (ContinuousLinearMap.id ℂ _)) := by
@@ -237,7 +242,8 @@ theorem parametrix_ii_core (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     have h := mul_le_mul_of_nonneg_left (show 2 * (countN2 S.L RW * θΘ) ≤ 1 by linarith)
       (mul_nonneg hc4 hCΓ.le)
     nlinarith
-  exact ⟨_, by rw [← hω, ← hK]; exact heq.mono_const hconst⟩
+  rw [← hω, ← hK]
+  exact heq.mono_const hconst
 
 end FamilyII
 

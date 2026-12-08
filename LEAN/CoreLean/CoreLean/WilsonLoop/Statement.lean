@@ -43,8 +43,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-- The constant `L₀^× = 1.5 · 10⁶ · 2⁸ K_D` of [WL] `eq:blocking-factor-condition`, with
 `K_D = 2 · 9⁴ · 3⁸ · 1250` (dimension `d = 4`).  With the unit constant `u_⋆ = 2⁸ K_D Λ` of
 [WL] `app:constants`, `4 Λ² L₀^× = 6 · 10⁶ Λ u_⋆` is the condition `L ≥ 6 · 10⁶ Λ̄ u_⋆` of
-[WL] `eq:count-conditions`, from which [WL] derives `L₀`; the value
-`1.5 · 10⁶ (2 · 3^d + 2^{d+4} + 17) 13^d` which [WL] states is smaller and fails this identity. -/
+[WL] `eq:count-conditions`, from which [WL] derives `L₀`. -/
 def blockingConstant : ℝ :=
   1500000 * 2 ^ 8 * (2 * 9 ^ 4 * 3 ^ 8 * 1250)
 
