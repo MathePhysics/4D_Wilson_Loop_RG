@@ -1,4 +1,3 @@
-import CoreLean.RetainedCriticalSupportedVariation
 import CoreLean.RetainedSupportCriticalCovariance
 import CoreLean.RetainedLandauGaugeRegularity
 import CoreLean.RetainedVariationalDataCovariance
@@ -38,21 +37,6 @@ theorem SupportedRegularData.gauge {W : Set Fine[S]} {V : LBond S → Matˣ} {ε
   rw [Ad_sub_one, GaugeGroup.hs_Ad (hu _)]
   exact hV j μ ν x hp hw
 
-private theorem gauge_supported_apply (W : Set Fine[S]) (u : Fine[S] → Matˣ) (U : SupportedConfig S W N)
-    (b : supportBondSet S W) : gaugeSupportedConfig S W u U b =
-      u b.val.2 * U b * (u (b.val.2 + unit _ b.val.1))⁻¹ := by
-  unfold gaugeSupportedConfig restrictSupport Config.gauge
-  have h := congrFun (support_config_restrict S W U) b
-  change supportedConfigValue S W U b.val.1 b.val.2 = U b at h
-  rw [h]
-
-private theorem gauge_supported_inv (W : Set Fine[S]) (u : Fine[S] → Matˣ) (U : SupportedConfig S W N) :
-    gaugeSupportedConfig S W (fun x => (u x)⁻¹) (gaugeSupportedConfig S W u U) = U := by
-  funext b
-  rw [gauge_supported_apply, gauge_supported_apply]
-  simp only [inv_inv]
-  group
-
 private theorem gauge_supported_fibre (W : Set Fine[S]) (hW : SupportCollar S W)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (u : Fine[S] → Matˣ) (V₀ : LBond S → Matˣ)
     (U : SupportedConfig S W N) (hU : U ∈ SupportedDataFibre S W V₀) :
@@ -75,7 +59,7 @@ theorem gauge_supported_regular (hG : G.LieInput) (W : Set Fine[S])
   have hLinks (i : Fin 4) (x : Fine[S]) (hx : x ∈ bondsOf W i) : F' i x = F.gauge u i x :=
     support_config_value_on S W (F.gauge u) i x hx
   refine ⟨fun b => ?_, ?_⟩
-  · rw [gauge_supported_apply]
+  · rw [gaugeSupportedConfig_apply]
     exact G.carrier.mul_mem (G.carrier.mul_mem (hu _) (hU.1 b)) (G.carrier.inv_mem (hu _))
   change RetainedBaseFieldBounds hG W F' α
   intro j hj
@@ -138,15 +122,13 @@ theorem retained_support_problem_covariance (hG : G.LieInput) (hGc : IsClosed G.
     have hF := gauge_supported_fibre S W hW hRM₂ v V' Y hY.1
     rw [gaugeLayerData_inv S V₀ u] at hF
     exact ⟨hF, gauge_supported_regular S hG W hComplex v hv Y hY.2⟩
-  have hRight (Y : SupportedConfig S W N) : U' (gaugeSupportedConfig S W v Y) = Y := by
-    simpa only [v, inv_inv] using gauge_supported_inv S W v Y
+  have hRight (Y : SupportedConfig S W N) : U' (gaugeSupportedConfig S W v Y) = Y :=
+    gaugeSupportedConfig_gaugeSupportedConfig_inv u Y
   have hAction (U : SupportedConfig S W N) : supportAction S W (U' U) = supportAction S W U := by
     rw [show U = restrictSupport S W (supportedConfigValue S W U) from (support_config_restrict S W U).symm]
     simp only [U', gaugeSupportedConfig, support_config_restrict, supportAction_gauge]
   refine ⟨⟨hMap, ?_, ?_⟩, hAction, ?_, ?_, fun ε hV => hV.gauge S hRM₂ u hu⟩
-  · intro U _ Y _ h
-    exact (gauge_supported_inv S W u U).symm.trans
-      ((congrArg (gaugeSupportedConfig S W v) h).trans (gauge_supported_inv S W u Y))
+  · exact fun U _ Y _ h ↦ gaugeSupportedConfig_injective u h
   · intro Y hY
     exact ⟨_, hBack Y hY, hRight Y⟩
   · exact fun U hU hC ↦ hCrit hSL hRM₂ hW hα hαδ hU.2 hC u hu

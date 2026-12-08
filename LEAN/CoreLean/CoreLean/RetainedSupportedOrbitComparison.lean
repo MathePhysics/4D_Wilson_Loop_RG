@@ -135,7 +135,7 @@ by the actual axial gauge that fixes the determining set. -/
 theorem retained_supported_orbit_comparison_of_normalized (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
     ∃ cAx cCov : ℝ, 0 < cAx ∧ 0 < cCov ∧
-    ∀ (S : SeqDom), S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∀ (S : SeqDom), S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set (Site (SequenceAverages.N0 S))), SupportCollar S W →
     ∀ (V : LBond S → Matˣ) (aV0 : ℝ), 0 ≤ aV0 → aV0 ≤ cCov → (S.L : ℝ)^2 * aV0 ≤ cAx →
       (∀ U X : SupportedConfig S W N, U ∈ SupportedDataFibre S W V → X ∈ SupportedDataFibre S W V →
@@ -150,25 +150,24 @@ theorem retained_supported_orbit_comparison_of_normalized (hG : G.LieInput) (hGc
   obtain ⟨cCov, hcCov, hCov⟩ := retained_support_problem_covariance hG hGc hconn L hL
   refine ⟨cAx, cCov, hcAx, hcCov, ?_⟩
   intro S hSL hRM W hW V aV0 h0 hCovCut hAxCut hCompare U hUF hUR hUC X hXF hXR
-  have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := by omega
   have hS : hS S = h := by simp only [hS, hSL, h]
   let F := supportedConfigValue S W U
   let Y := supportedConfigValue S W X
   let g := axialRepresentative S .mean F Y
   have hg : IsAxialRepresentative G S .mean F Y g :=
     (retained_axial_representative.{0} G S .mean).representative F Y
-      (hChart S hS hRM₂ W hW U aV0 h0 hAxCut hUR) (hChart S hS hRM₂ W hW X aV0 h0 hAxCut hXR)
+      (hChart S hS hRM W hW U aV0 h0 hAxCut hUR) (hChart S hS hRM W hW X aV0 h0 hAxCut hXR)
   let X' := gaugeSupportedConfig S W g X
   have hExt : supportedConfigValue S W X' = Y.gauge g := by
     apply support_gauge_extension
     · intro i x hx
       exact dite_eq_right hx
     · intro i x hx
-      obtain ⟨h₁, h₂⟩ := support_off_bond_determining_zero S hW hRM₂ i x hx
+      obtain ⟨h₁, h₂⟩ := support_off_bond_determining_zero S hW hRM i x hx
       exact ⟨supported_comparison_fix_zero g hg.2.1 x h₁, supported_comparison_fix_zero g hg.2.1 _ h₂⟩
   have hX' : X' ∈ SupportedDataFibre S W V :=
-    retained_support_gauge_fixed_data S W hW hRM₂ V X hXF g hg.2.1
-  obtain ⟨hBij, hAction, _, _, _⟩ := hCov S hSL hRM₂ W hW aV0 h0 hCovCut V g hg.1
+    retained_support_gauge_fixed_data S W hW hRM V X hXF g hg.2.1
+  obtain ⟨hBij, hAction, _, _, _⟩ := hCov S hSL hRM W hW aV0 h0 hCovCut V g hg.1
   have hReg' : SupportedRegularField S hG W X' aV0 :=
     (hBij.1 (show X ∈ SupportedDataFibre S W V ∩ {Y | SupportedRegularField S hG W Y aV0} from ⟨hXF, hXR⟩)).2
   have hAx : InAxialGauge S .mean F (supportedConfigValue S W X') := hExt.symm ▸ hg.2.2
@@ -180,12 +179,8 @@ theorem retained_supported_orbit_comparison_of_normalized (hG : G.LieInput) (hGc
   let v (x : Site (SequenceAverages.N0 S)) := (g x)⁻¹
   have hv (x : Site (SequenceAverages.N0 S)) : v x ∈ G.carrier := G.carrier.inv_mem (hg.1 x)
   have hvFix : FixesDetermining S v := fun p => by simp only [v, hg.2.1 p, _root_.inv_one]
-  have hCancel : gaugeSupportedConfig S W v X' = X := by
-    unfold gaugeSupportedConfig
-    rw [hExt]
-    have h := gauge_gauge_inv Y g
-    change restrictSupport S W ((Y.gauge g).gauge v) = X
-    rw [show (Y.gauge g).gauge v = Y from h, support_config_restrict]
+  have hCancel : gaugeSupportedConfig S W v X' = X :=
+    gaugeSupportedConfig_inv_gaugeSupportedConfig g X
   exact ⟨v, hv, hvFix, hCancel.symm.trans (congrArg (gaugeSupportedConfig S W v) hEq)⟩
 
 end

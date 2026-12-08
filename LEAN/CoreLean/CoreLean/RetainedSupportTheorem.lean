@@ -14,8 +14,15 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 
-/-- Gauge covariance of the actual supported data fibre, action, and
-both variational conditions. -/
+/-- Gauge covariance of the variational problem on a support (Core, `lem:problem-covariance`, in
+the setting of `thm:support`): for `2L ≤ RM` (`2 * S.L ≤ S.R * S.L ^ S.mM`) and every real gauge
+transformation `u`, `U ↦ U^u` is a bijection of `𝔘(α) ∩ 𝔙(V₀)` onto `𝔘(α) ∩ 𝔙(V₀^u)` which
+preserves the action and maps critical configurations to critical ones and minimal ones to minimal
+ones, and `V₀^u` is regular with every constant for which `V₀` is.  The separation `2L ≤ RM`
+enters in three places: the layer data on the support are read from the configuration on the
+support (`support_layerData_local`), every plaquette of the data is conjugated by the gauge at its
+initial site, also when an edge is an exterior average (`dataPlaquette_gauge`), and the critical
+condition on the support is the one on the torus (`retained_support_critical_iff`). -/
 def RetainedSupportCovarianceTheorem (hG : G.LieInput) (L : ℕ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set (Fine[S])), SupportCollar S W → ∀ (α : ℝ), 0 ≤ α → α ≤ δ →

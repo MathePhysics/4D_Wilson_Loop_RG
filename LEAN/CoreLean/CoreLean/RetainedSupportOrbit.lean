@@ -114,7 +114,7 @@ theorem retained_support_gauge_fixed_data (S : SeqDom) (W : Set (Fine[S])) (hW :
 orbit once the ascending induction supplies a small critical field. -/
 theorem retained_support_minimal_orbit_of_comparison (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ cCov : ℝ, 0 < cCov ∧ ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∃ cCov : ℝ, 0 < cCov ∧ ∀ S : SeqDom, S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set (Fine[S])), SupportCollar S W → ∀ (aV0 α : ℝ), 0 ≤ aV0 → aV0 ≤ cCov → α ≤ aV0 →
     ∀ V : LBond S → Matˣ,
     (∃ U : SupportedConfig S W N, U ∈ SupportedDataFibre S W V ∧
@@ -129,7 +129,6 @@ theorem retained_support_minimal_orbit_of_comparison (hG : G.LieInput) (hGc : Is
   refine ⟨cCov, hcCov, ?_⟩
   intro S hSL hRM W hW aV0 α haV0 haCov hα V hStart hCompare
   obtain ⟨U, hData, hReg, hCrit⟩ := hStart
-  have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := (by omega : 2 * S.L ≤ 4 * S.L).trans hRM
   have hReg₀ : SupportedRegularField S hG W U aV0 := by
     refine ⟨hReg.1, ?_⟩
     intro j hj
@@ -143,9 +142,9 @@ theorem retained_support_minimal_orbit_of_comparison (hG : G.LieInput) (hGc : Is
       gaugeSupportedConfig S W u U ∈ SupportedDataFibre S W V ∧
       SupportedRegularField S hG W (gaugeSupportedConfig S W u U) aV0 ∧
       SupportedCriticalField S hG W (gaugeSupportedConfig S W u U) := by
-    obtain ⟨hBij, _, hC, _, _⟩ := hCov S hSL hRM₂ W hW aV0 haV0 haCov V u hu
+    obtain ⟨hBij, _, hC, _, _⟩ := hCov S hSL hRM W hW aV0 haV0 haCov V u hu
     have hMem : U ∈ SupportedDataFibre S W V ∩ {Y | SupportedRegularField S hG W Y aV0} := ⟨hData, hReg₀⟩
-    exact ⟨retained_support_gauge_fixed_data S W hW hRM₂ V U hData u hFix, (hBij.1 hMem).2, hC U hMem hCrit⟩
+    exact ⟨retained_support_gauge_fixed_data S W hW hRM V U hData u hFix, (hBij.1 hMem).2, hC U hMem hCrit⟩
   refine ⟨U, hReg, hMin, ?_, ?_⟩
   · intro X
     constructor

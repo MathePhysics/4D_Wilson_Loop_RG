@@ -58,6 +58,58 @@ def gaugeSupportedConfig (S : SeqDom) (W : Set Fine[S]) (u : Fine[S] → GLN)
     (U : SupportedConfig S W N) : SupportedConfig S W N :=
   restrictSupport S W ((supportedConfigValue S W U).gauge u)
 
+omit [NeZero N] in
+/-- The gauge action on a supported configuration is `U^u(b) = u(b_-) U(b) u(b_+)⁻¹` on each
+positive bond `b` of the support (`eq:gauge-transformation`).  Not a simp lemma: the action reads
+two sites of each bond, so unfolding it would stop `simp` from using the inverse laws
+`gaugeSupportedConfig_inv_gaugeSupportedConfig`, `gaugeSupportedConfig_gaugeSupportedConfig_inv`. -/
+theorem gaugeSupportedConfig_apply {S : SeqDom} {W : Set Fine[S]} (u : Fine[S] → GLN)
+    (U : SupportedConfig S W N) (b : supportBondSet S W) :
+    gaugeSupportedConfig S W u U b = u b.val.2 * U b * (u (b.val.2 + unit _ b.val.1))⁻¹ := by
+  change u _ * supportedConfigValue S W U b.val.1 b.val.2 * _ = _
+  exact congrArg (u _ * · * _) (dite_eq_left b.property)
+
+omit [NeZero N] in
+/-- The trivial gauge transformation acts trivially on supported configurations. -/
+@[simp]
+theorem gaugeSupportedConfig_one {S : SeqDom} {W : Set Fine[S]} (U : SupportedConfig S W N) :
+    gaugeSupportedConfig S W 1 U = U := by
+  funext b
+  simp [gaugeSupportedConfig_apply]
+
+omit [NeZero N] in
+/-- The gauge action on supported configurations is a left action:
+`(U^u)^v = U^{vu}`. -/
+theorem gaugeSupportedConfig_gaugeSupportedConfig {S : SeqDom} {W : Set Fine[S]}
+    (u v : Fine[S] → GLN) (U : SupportedConfig S W N) :
+    gaugeSupportedConfig S W v (gaugeSupportedConfig S W u U) =
+      gaugeSupportedConfig S W (v * u) U := by
+  funext b
+  simp only [gaugeSupportedConfig_apply, Pi.mul_apply, mul_inv_rev]
+  group
+
+omit [NeZero N] in
+/-- Gauging by `u` and then by `u⁻¹` is the identity on supported configurations. -/
+@[simp]
+theorem gaugeSupportedConfig_inv_gaugeSupportedConfig {S : SeqDom} {W : Set Fine[S]}
+    (u : Fine[S] → GLN) (U : SupportedConfig S W N) :
+    gaugeSupportedConfig S W u⁻¹ (gaugeSupportedConfig S W u U) = U := by
+  rw [gaugeSupportedConfig_gaugeSupportedConfig, inv_mul_cancel, gaugeSupportedConfig_one]
+
+omit [NeZero N] in
+/-- Gauging by `u⁻¹` and then by `u` is the identity on supported configurations. -/
+@[simp]
+theorem gaugeSupportedConfig_gaugeSupportedConfig_inv {S : SeqDom} {W : Set Fine[S]}
+    (u : Fine[S] → GLN) (U : SupportedConfig S W N) :
+    gaugeSupportedConfig S W u (gaugeSupportedConfig S W u⁻¹ U) = U := by
+  rw [gaugeSupportedConfig_gaugeSupportedConfig, mul_inv_cancel, gaugeSupportedConfig_one]
+
+omit [NeZero N] in
+/-- Each gauge transformation acts injectively on supported configurations. -/
+theorem gaugeSupportedConfig_injective {S : SeqDom} {W : Set Fine[S]} (u : Fine[S] → GLN) :
+    Function.Injective (gaugeSupportedConfig (N := N) S W u) :=
+  Function.LeftInverse.injective (gaugeSupportedConfig_inv_gaugeSupportedConfig u)
+
 /-- The scaled plaquette bounds and the current bounds at full interior stars. -/
 def SupportedRegularField (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (W : Set Fine[S]) (U : SupportedConfig S W N) (ε : ℝ) : Prop :=
