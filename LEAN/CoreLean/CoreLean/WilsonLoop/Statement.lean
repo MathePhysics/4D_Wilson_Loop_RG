@@ -40,27 +40,30 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### The blocking factor ([WL] `eq:blocking-factor-condition`) -/
 
-/-- The constant `L₀^× = 1.5 · 10⁶ (2 · 3^d + 2^{d+4} + 17) 13^d` of
-[WL] `eq:blocking-factor-condition` in dimension `d`. -/
-def blockingConstant (d : ℕ) : ℝ :=
-  1500000 * (2 * 3 ^ d + 2 ^ (d + 4) + 17) * 13 ^ d
+/-- The constant `L₀^× = 1.5 · 10⁶ · 2⁸ K_D` of [WL] `eq:blocking-factor-condition`, with
+`K_D = 2 · 9⁴ · 3⁸ · 1250` (dimension `d = 4`).  With the unit constant `u_⋆ = 2⁸ K_D Λ` of
+[WL] `app:constants`, `4 Λ² L₀^× = 6 · 10⁶ Λ u_⋆` is the condition `L ≥ 6 · 10⁶ Λ̄ u_⋆` of
+[WL] `eq:count-conditions`, from which [WL] derives `L₀`; the value
+`1.5 · 10⁶ (2 · 3^d + 2^{d+4} + 17) 13^d` which [WL] states is smaller and fails this identity. -/
+def blockingConstant : ℝ :=
+  1500000 * 2 ^ 8 * (2 * 9 ^ 4 * 3 ^ 8 * 1250)
 
-/-- `L₀^× = 1.86360525 · 10¹³` at `d = 4` ([WL] `eq:blocking-factor-condition`). -/
-theorem blockingConstant_four : blockingConstant 4 = 18636052500000 := by
+/-- `L₀^× = 4.132485216 · 10¹⁹` at `d = 4` ([WL] `eq:blocking-factor-condition`). -/
+theorem blockingConstant_four : blockingConstant = 41324852160000000000 := by
   norm_num [blockingConstant]
 
 /-- `L₀^× > 0`. -/
-theorem blockingConstant_pos (d : ℕ) : 0 < blockingConstant d := by
+theorem blockingConstant_pos : 0 < blockingConstant := by
   unfold blockingConstant
   positivity
 
 /-- The lower bound `L₀(Λ) = max(2^52, 4 Λ² L₀^×)` on the blocking factor for loops whose
 chord–arc constant is at most `Λ` ([WL] `eq:blocking-factor-condition`).  The results hold for
 every odd `L ≥ L₀(Λ_*)` ([WL] `sec:results`).  The dimension is `d = 4` in `L₀^×`
-(`blockingConstant 4`) and not a parameter, because the lattice theory of [WL] is
+(`blockingConstant`) and not a parameter, because the lattice theory of [WL] is
 four-dimensional. -/
 def blockingThreshold (Λ : ℝ) : ℝ :=
-  max (2 ^ 52) (4 * Λ ^ 2 * blockingConstant 4)
+  max (2 ^ 52) (4 * Λ ^ 2 * blockingConstant)
 
 /-- `L₀(Λ) ≥ 2^52`. -/
 theorem two_pow_le_blockingThreshold (Λ : ℝ) : 2 ^ 52 ≤ blockingThreshold Λ :=
@@ -71,7 +74,7 @@ increasing function `L₀` on `[2, ∞)`"). -/
 theorem monotoneOn_blockingThreshold : MonotoneOn blockingThreshold (Set.Ici 0) :=
   fun _ hΛ _ _ hΛΛ' ↦ max_le_max le_rfl <| mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hΛ hΛΛ' 2) (by norm_num))
-    (blockingConstant_pos 4).le
+    blockingConstant_pos.le
 
 /-! ### The data of an ensemble -/
 
