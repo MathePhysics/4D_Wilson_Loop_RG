@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysis
+import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysisNormed
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasurePolar
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
