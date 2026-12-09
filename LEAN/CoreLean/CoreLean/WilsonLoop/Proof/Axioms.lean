@@ -2,7 +2,6 @@ import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibAnalysis
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibMeasure
 import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibTopology
-import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibLinearAlgebra
 import CoreLean.WilsonLoop.Proof.Axioms.Lattice
 import CoreLean.WilsonLoop.Proof.Axioms.LatticeForms
 import CoreLean.WilsonLoop.Proof.Axioms.GaugeGroup
