@@ -201,11 +201,11 @@ of the constraints, `0 ≤ α ≤ δ`, all data `V` and every function `u` with 
 transform (`gaugeSupportedConfig`) of a critical field of the fibre of `V` regular with `α` is
 critical.
 
-Upstream proves it through its `lem:critical` (`retained_critical_supported`: below `δ` a
-supported field is critical if and only if it is stationary in its fibre), so that
-`δ = min {ε_b, ε/L²}` plays the part of the threshold `min {c_b, L⁻² c'₄}` of the Core's
-`lem:critical`, and the hypothesis `4L ≤ RM` is that of upstream's `lem:critical` (ledger #143).
-The Core states `lem:problem-covariance` for `ε₀ ≤ L⁻² c'₄` and `2L ≤ RM`. -/
+Upstream's `retained_support_problem_covariance` takes the Core's `2L ≤ RM`: its critical clause
+is `CoreLean.RetainedVariational.exists_supportedCriticalField_gaugeSupportedConfig`, which
+states this for `2L ≤ RM` and without the fibre of the data.  The hypothesis `4L ≤ RM` is kept
+here so that the callers in this folder are unchanged; it is stronger than needed.  The Core
+states `lem:problem-covariance` for `ε₀ ≤ L⁻² c'₄` and `2L ≤ RM`. -/
 theorem exists_supportedCriticalField_gaugeSupportedConfig (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {L : ℕ} (hL : 3 ≤ L) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ⦃T : SeqDom⦄, T.L = L → 4 * T.L ≤ T.R * T.L ^ T.mM →
@@ -216,7 +216,7 @@ theorem exists_supportedCriticalField_gaugeSupportedConfig (hG : G.LieInput)
           SupportedCriticalField T hG X (gaugeSupportedConfig T X u U) := by
   obtain ⟨δ, hδ, h⟩ := retained_support_problem_covariance hG hGc hconn L hL
   exact ⟨δ, hδ, fun T hTL hRM X hX α hα hαδ V u hu U hU hreg hcrit ↦
-    (h T hTL hRM X hX α hα hαδ V u hu).2.2.1 U ⟨hU, hreg⟩ hcrit⟩
+    (h T hTL (le_trans (by omega) hRM) X hX α hα hαδ V u hu).2.2.1 U ⟨hU, hreg⟩ hcrit⟩
 
 end WilsonLoop
 

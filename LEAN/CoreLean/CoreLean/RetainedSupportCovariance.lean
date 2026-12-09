@@ -1,4 +1,4 @@
-import CoreLean.RetainedCriticalSupportedVariation
+import CoreLean.RetainedSupportCriticalCovariance
 import CoreLean.RetainedLandauGaugeRegularity
 import CoreLean.RetainedVariationalDataCovariance
 import CoreLean.RetainedAdmissiblePairComplete
@@ -19,10 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 
-/-- Gauge action on a supported configuration, read on the support's positive bonds. -/
-def gaugeSupportedConfig (W : Set Fine[S]) (u : Fine[S] → Matˣ) (U : SupportedConfig S W N) : SupportedConfig S W N :=
-  restrictSupport S W ((supportedConfigValue S W U).gauge u)
-
 /-- Regularity of the data plaquettes whose corners belong to the support. -/
 def SupportedRegularData (W : Set Fine[S]) (V : LBond S → Matˣ) (ε : ℝ) : Prop :=
   ∀ j μ ν x, IsDataPlaquette S j μ ν x →
@@ -40,21 +36,6 @@ theorem SupportedRegularData.gauge {W : Set Fine[S]} {V : LBond S → Matˣ} {ε
   change hs (Ad (u (crd S 0 (levelPoint S j x))) (plaq (dataAtLevel S V j) μ ν x : Mat) - 1) ≤ ε
   rw [Ad_sub_one, GaugeGroup.hs_Ad (hu _)]
   exact hV j μ ν x hp hw
-
-private theorem gauge_supported_apply (W : Set Fine[S]) (u : Fine[S] → Matˣ) (U : SupportedConfig S W N)
-    (b : supportBondSet S W) : gaugeSupportedConfig S W u U b =
-      u b.val.2 * U b * (u (b.val.2 + unit _ b.val.1))⁻¹ := by
-  unfold gaugeSupportedConfig restrictSupport Config.gauge
-  have h := congrFun (support_config_restrict S W U) b
-  change supportedConfigValue S W U b.val.1 b.val.2 = U b at h
-  rw [h]
-
-private theorem gauge_supported_inv (W : Set Fine[S]) (u : Fine[S] → Matˣ) (U : SupportedConfig S W N) :
-    gaugeSupportedConfig S W (fun x => (u x)⁻¹) (gaugeSupportedConfig S W u U) = U := by
-  funext b
-  rw [gauge_supported_apply, gauge_supported_apply]
-  simp only [inv_inv]
-  group
 
 private theorem gauge_supported_fibre (W : Set Fine[S]) (hW : SupportCollar S W)
     (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM) (u : Fine[S] → Matˣ) (V₀ : LBond S → Matˣ)
@@ -78,7 +59,7 @@ theorem gauge_supported_regular (hG : G.LieInput) (W : Set Fine[S])
   have hLinks (i : Fin 4) (x : Fine[S]) (hx : x ∈ bondsOf W i) : F' i x = F.gauge u i x :=
     support_config_value_on S W (F.gauge u) i x hx
   refine ⟨fun b => ?_, ?_⟩
-  · rw [gauge_supported_apply]
+  · rw [gaugeSupportedConfig_apply]
     exact G.carrier.mul_mem (G.carrier.mul_mem (hu _) (hU.1 b)) (G.carrier.inv_mem (hu _))
   change RetainedBaseFieldBounds hG W F' α
   intro j hj
@@ -108,12 +89,17 @@ private theorem gauge_supported_chart_plaquettes (hG : G.LieInput) (W : Set Fine
     ⟨hy.1, S.mem_toDomSeq_Ω.mpr hy.2⟩
   exact (hU.2 j hj).1 i k x ⟨hAt _ hx.1, hAt _ hx.2.1, hAt _ hx.2.2.1, hAt _ hx.2.2.2⟩
 
-/-- The gauge action preserves the physical regular support fibre, its
-action and its minimisers. At the supported stationarity threshold it
-also preserves the physical critical equation. -/
+/-- **Gauge covariance of the variational problem on a support** (Core, `lem:problem-covariance`,
+on a support by `thm:support`): for a closed connected gauge group with a Lie input and `L ≥ 3`
+there is `δ > 0` such that, for every sequence with the scale factor `L` and `2L ≤ RM`, every set
+`W` with the collar of the constraints, every `0 ≤ α ≤ δ`, all data `V₀` and every `G`-valued `u`,
+the gauge action `gaugeSupportedConfig S W u` is a bijection of the regular fibre over `V₀` onto
+that over `V' = V₀^u`, preserves the action, maps critical configurations to critical ones
+(`exists_supportedCriticalField_gaugeSupportedConfig`) and minimal ones to minimal ones, and
+`V'` is as regular as `V₀`. The threshold `δ` stands for the Core's `L⁻² c'₄`. -/
 theorem retained_support_problem_covariance (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 4 * S.L ≤ S.R * S.L ^ S.mM →
+    ∃ δ : ℝ, 0 < δ ∧ ∀ S : SeqDom, S.L = L → 2 * S.L ≤ S.R * S.L ^ S.mM →
     ∀ (W : Set Fine[S]), SupportCollar S W → ∀ (α : ℝ), 0 ≤ α → α ≤ δ →
     ∀ (V₀ : LBond S → Matˣ) (u : Fine[S] → Matˣ), (∀ x, u x ∈ G.carrier) →
       let V' := gaugeLayerData S V₀ u
@@ -123,11 +109,10 @@ theorem retained_support_problem_covariance (hG : G.LieInput) (hGc : IsClosed G.
       (∀ U ∈ F V₀, SupportedCriticalField S hG W U → SupportedCriticalField S hG W (gaugeSupportedConfig S W u U)) ∧
       (∀ U, SupportedMinimalField S hG W α V₀ U → SupportedMinimalField S hG W α V' (gaugeSupportedConfig S W u U)) ∧
       (∀ ε, SupportedRegularData S W V₀ ε → SupportedRegularData S W V' ε) := by
-  obtain ⟨δ, hδ, hCrit⟩ := retained_critical_supported hG hGc hconn L hL
+  obtain ⟨δ, hδ, hCrit⟩ := exists_supportedCriticalField_gaugeSupportedConfig hG hGc hconn hL
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   refine ⟨δ, hδ, ?_⟩
-  intro S hSL hRM W hW α hα hαδ V₀ u hu V' F
-  have hRM₂ : 2 * S.L ≤ S.R * S.L ^ S.mM := (by omega : 2 * S.L ≤ 4 * S.L).trans hRM
+  intro S hSL hRM₂ W hW α hα hαδ V₀ u hu V' F
   let U' (U : SupportedConfig S W N) := gaugeSupportedConfig S W u U
   let v (x : Fine[S]) := (u x)⁻¹
   have hv (x : Fine[S]) : v x ∈ G.carrier := G.carrier.inv_mem (hu x)
@@ -137,26 +122,16 @@ theorem retained_support_problem_covariance (hG : G.LieInput) (hGc : IsClosed G.
     have hF := gauge_supported_fibre S W hW hRM₂ v V' Y hY.1
     rw [gaugeLayerData_inv S V₀ u] at hF
     exact ⟨hF, gauge_supported_regular S hG W hComplex v hv Y hY.2⟩
-  have hRight (Y : SupportedConfig S W N) : U' (gaugeSupportedConfig S W v Y) = Y := by
-    simpa only [v, inv_inv] using gauge_supported_inv S W v Y
+  have hRight (Y : SupportedConfig S W N) : U' (gaugeSupportedConfig S W v Y) = Y :=
+    gaugeSupportedConfig_gaugeSupportedConfig_inv u Y
   have hAction (U : SupportedConfig S W N) : supportAction S W (U' U) = supportAction S W U := by
     rw [show U = restrictSupport S W (supportedConfigValue S W U) from (support_config_restrict S W U).symm]
     simp only [U', gaugeSupportedConfig, support_config_restrict, supportAction_gauge]
   refine ⟨⟨hMap, ?_, ?_⟩, hAction, ?_, ?_, fun ε hV => hV.gauge S hRM₂ u hu⟩
-  · intro U _ Y _ h
-    exact (gauge_supported_inv S W u U).symm.trans
-      ((congrArg (gaugeSupportedConfig S W v) h).trans (gauge_supported_inv S W u Y))
+  · exact fun U _ Y _ h ↦ gaugeSupportedConfig_injective u h
   · intro Y hY
     exact ⟨_, hBack Y hY, hRight Y⟩
-  · intro U hU hC
-    have hReg := (hMap U hU).2
-    have hc := (hCrit S hSL hRM W hW U hU.2.1 α hα hαδ
-      (gauge_supported_chart_plaquettes S hG W U hU.2)).1.mp hC
-    have hStat : StationaryInSupportedDataFibre S G W (U' U) :=
-      retained_supported_stationary_gauge S G W hW hRM₂ _ u hu
-        (by simpa only [support_config_restrict] using hc)
-    exact (hCrit S hSL hRM W hW (U' U) hReg.1 α hα hαδ
-      (gauge_supported_chart_plaquettes S hG W (U' U) hReg)).1.mpr hStat
+  · exact fun U hU hC ↦ hCrit hSL hRM₂ hW hα hαδ hU.2 hC u hu
   · intro U hU
     refine ⟨(hMap U ⟨hU.1, hU.2.1⟩).1, (hMap U ⟨hU.1, hU.2.1⟩).2, ?_⟩
     intro Y hY hReg

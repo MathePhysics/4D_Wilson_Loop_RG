@@ -107,7 +107,7 @@ theorem retained_support_minimal_orbit_induction (hG : G.LieInput) (hGc : IsClos
     let v (x : Fine[T]) := (u x)⁻¹
     have hv (x : Fine[T]) : v x ∈ G.carrier := G.carrier.inv_mem (hu x)
     let Y := gaugeSupportedConfig T W v U'
-    obtain ⟨hBij, _, hCritical, _, _⟩ := hCov T hSL hRM W (hCollar (j + 1)) aV0 haV0 haCov V' v hv
+    obtain ⟨hBij, _, hCritical, _, _⟩ := hCov T hSL hRM₂ W (hCollar (j + 1)) aV0 haV0 haCov V' v hv
     have hMem := hBij.1 (show U' ∈ SupportedDataFibre T W V' ∩ {X | SupportedRegularField T hG W X aV0} from ⟨hF', hR'⟩)
     have hVinv : gaugeLayerData T V' v = F.data (j + 1) := gaugeLayerData_inv T _ u
     have hFibre : Y ∈ SupportedDataFibre T W (F.data (j + 1)) := by

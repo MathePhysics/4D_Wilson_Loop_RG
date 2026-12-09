@@ -162,7 +162,7 @@ theorem retained_supported_orbit_comparison_provider (hG : G.LieInput) (hGc : Is
       ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))))))
   have hBε : 0 ≤ B₂ * ε := mul_nonneg hB₂ (mul_nonneg hCpf haV0.le)
   obtain ⟨_, _, hInner⟩ := hCrit S hSL hM hSep₆ hWalk'
-  apply hComparison S hSL hRM Z hWcollar V aV0 haV0.le (ha.trans (min_le_left _ _))
+  apply hComparison S hSL hRM₂ Z hWcollar V aV0 haV0.le (ha.trans (min_le_left _ _))
     (hA₂.trans (min_le_left _ _))
   intro U X hUF hXF hUR hXR hUC hAx
   let F := supportedConfigValue S Z U

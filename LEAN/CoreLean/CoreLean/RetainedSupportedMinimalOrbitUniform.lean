@@ -337,7 +337,7 @@ theorem retained_supported_minimal_orbit_of_physical_providers_on_grid_with_sele
         (mul_le_mul_of_nonneg_right (show (Rmin : ℝ) ≤ R₂ by exact_mod_cast hRmin) (by positivity : 0 ≤ (S.L : ℝ)^m₁))
         (Lattices.sp_pos (k := S.k) S.Lpos 1).le
       exact h.trans_lt (hW x hx y hy)
-    obtain ⟨U, hReg, hMin, hUnique, hCrit⟩ := hOrbit S hSL hRM D hCollar aV0 (BLC * ε)
+    obtain ⟨U, hReg, hMin, hUnique, hCrit⟩ := hOrbit S hSL (by omega) D hCollar aV0 (BLC * ε)
       haV0.le haCov' ((mul_le_mul_of_nonneg_left hεE hBLC₀).trans (hαGain.trans hαCap')) V hFinal
       (hCompare S hSL hSm (hRmin.trans hRS) hWalk W
         hWmin V hV aV0 haV0 haCompare)
