@@ -1,8 +1,10 @@
+import Mathlib.Algebra.Module.Projective
 import Mathlib.LinearAlgebra.Determinant
+import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.LinearAlgebra.Matrix.Block
 
 /-!
-# The determinant of a block-triangular linear map
+# The determinant of a block-triangular linear map, and of a map which descends along a surjection
 
 For a linear map `T` of a product `M₁ × M₂` of finite free modules whose block `M₂ → M₁` (or
 `M₁ → M₂`) vanishes, `det T` is the product of the determinants of the diagonal blocks
@@ -12,6 +14,11 @@ one factor modulo the other, `det T` is the determinant of its block on the othe
 (`LinearMap.det_eq_of_fst_comp_eq_fst`, `LinearMap.det_eq_of_snd_comp_eq_snd`).  These are
 `Matrix.det_fromBlocks_zero₁₂` and `Matrix.det_fromBlocks_zero₂₁` for linear maps.
 
+The same holds without a product: if a linear map `e` of `E` descends along a surjection
+`q : E → F` to a map `f` of `F` (`q e = f q`), `det e` is the product of the determinants of `e`
+on `ker q` and of `f` (`LinearMap.det_eq_det_mul_det_of_surjective`), Mathlib's
+`LinearMap.det_eq_det_mul_det` with the quotient `E ⧸ ker q` identified with `F` by `q`.
+
 ## Main statements
 
 * `LinearMap.toMatrix_prod_eq_fromBlocks`: the matrix of a linear map `M₁ × M₂ → M₁' × M₂'` in
@@ -19,13 +26,16 @@ one factor modulo the other, `det T` is the determinant of its block on the othe
 * `LinearMap.det_eq_mul_of_fst_comp_comp_inr_eq_zero`,
   `LinearMap.det_eq_mul_of_snd_comp_comp_inl_eq_zero`: the determinant of a block-triangular map.
 * `LinearMap.det_eq_of_fst_comp_eq_fst`, `LinearMap.det_eq_of_snd_comp_eq_snd`.
+* `LinearMap.det_eq_det_mul_det_of_surjective`: the determinant of a map which descends along a
+  surjection.
 
 ## Implementation notes
 
 `LinearMap.toMatrix_prod_eq_fromBlocks` is in current Mathlib (`Mathlib/LinearAlgebra/Matrix/
 ToLin.lean`) with this statement, but not in the version pinned here; it is to be removed at the
 next bump.  The determinant lemmas are Mathlib candidates for
-`Mathlib/LinearAlgebra/Matrix/Block.lean`.
+`Mathlib/LinearAlgebra/Matrix/Block.lean`, and `det_eq_det_mul_det_of_surjective` for
+`Mathlib/LinearAlgebra/Determinant.lean`, next to `LinearMap.det_eq_det_mul_det`.
 -/
 
 open Module
@@ -65,7 +75,9 @@ private theorem det_eq_det_fromBlocks (T : Module.End R (M₁ × M₂)) :
     toMatrix_prod_eq_fromBlocks]
 
 /-- **The determinant of a block-triangular map**: if the block `M₂ → M₁` of a linear map `T` of
-`M₁ × M₂` vanishes, `det T` is the product of the determinants of its diagonal blocks. -/
+`M₁ × M₂` vanishes, `det T` is the product of the determinants of its diagonal blocks.  For a map
+which preserves a submodule, or descends along a surjection, without a product decomposition, see
+`LinearMap.det_eq_det_mul_det_of_surjective`. -/
 theorem det_eq_mul_of_fst_comp_comp_inr_eq_zero (T : Module.End R (M₁ × M₂))
     (hT : fst R M₁ M₂ ∘ₗ T ∘ₗ inr R M₁ M₂ = 0) :
     LinearMap.det T = LinearMap.det (fst R M₁ M₂ ∘ₗ T ∘ₗ inl R M₁ M₂) *
@@ -99,5 +111,49 @@ theorem det_eq_of_snd_comp_eq_snd (T : Module.End R (M₁ × M₂))
     LinearMap.det T = LinearMap.det (fst R M₁ M₂ ∘ₗ T ∘ₗ inl R M₁ M₂) := by
   rw [det_eq_mul_of_snd_comp_comp_inl_eq_zero T (by rw [← comp_assoc, hT, snd_comp_inl]),
     ← comp_assoc (inr R M₁ M₂), hT, snd_comp_inr, det_id, mul_one]
+
+section Surjective
+
+variable {R E F : Type*} [CommRing R] [AddCommGroup E] [Module R E] [Module.Finite R E]
+  [AddCommGroup F] [Module R F] [Module.Free R F]
+
+/-- **The determinant of a map which descends along a surjection**: if `q : E → F` is onto,
+`q ∘ e = f ∘ q`, and `e'` is the restriction of `e` to `ker q`, then `det e = det e' * det f`.
+It is `LinearMap.det_eq_det_mul_det` with the quotient `E ⧸ ker q` identified with `F` by `q`;
+for a product `E = M₁ × M₂` and `q` the second projection it is
+`LinearMap.det_eq_mul_of_fst_comp_comp_inr_eq_zero`.  The kernel is finite, a direct summand of
+`E` since `F` is free. -/
+theorem det_eq_det_mul_det_of_surjective {q : E →ₗ[R] F} [Module.Free R (ker q)]
+    (hq : Function.Surjective q) {e : E →ₗ[R] E} {e' : ker q →ₗ[R] ker q} {f : F →ₗ[R] F}
+    (he : (ker q).subtype ∘ₗ e' = e ∘ₗ (ker q).subtype) (hf : q ∘ₗ e = f ∘ₗ q) :
+    LinearMap.det e = LinearMap.det e' * LinearMap.det f := by
+  let φ := q.quotKerEquivOfSurjective hq
+  have : Module.Free R (E ⧸ ker q) := Module.Free.of_equiv φ.symm
+  -- `ker q` is the image of the projection `1 - s q`, `s` a section of `q`
+  have : Module.Finite R (ker q) := by
+    obtain ⟨s, hs⟩ := Module.projective_lifting_property q LinearMap.id hq
+    have hπ (x : E) : x - s (q x) ∈ ker q := by
+      simp [mem_ker, show q (s (q x)) = q x from LinearMap.congr_fun hs (q x)]
+    refine Module.Finite.of_surjective (M := E) ((LinearMap.id - s ∘ₗ q).codRestrict (ker q) hπ)
+      fun k ↦ ⟨k, Subtype.ext ?_⟩
+    simp [mem_ker.1 k.2]
+  have hle : ker q ≤ (ker q).comap e := fun x hx ↦ by
+    have := LinearMap.congr_fun he ⟨x, hx⟩
+    simp only [comp_apply, Submodule.subtype_apply] at this
+    rw [Submodule.mem_comap, ← this]
+    exact (e' ⟨x, hx⟩).2
+  have he' : e' = e.restrict hle := by
+    ext x
+    simpa using LinearMap.congr_fun he x
+  have hf' : (ker q).mapQ (ker q) e hle =
+      (φ.symm : F →ₗ[R] E ⧸ ker q) ∘ₗ f ∘ₗ (φ.symm.symm : E ⧸ ker q →ₗ[R] F) := by
+    ext x
+    have hx : φ (Submodule.Quotient.mk (e x)) = f (φ (Submodule.Quotient.mk x)) := by
+      simp only [φ, quotKerEquivOfSurjective_apply_mk]
+      exact LinearMap.congr_fun hf x
+    simp [← hx]
+  rw [det_eq_det_mul_det (ker q) e hle, he', hf', det_conj]
+
+end Surjective
 
 end LinearMap
