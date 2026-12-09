@@ -128,34 +128,55 @@ def QGood1 (h m k : ℕ) (U : Config N (nn h m k 0)) : (j : ℕ) → Fin 4 → S
       LoopsGood (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j) (up h m k j y) κ h ∧
       ∀ ρ z, BoxBond (up h m k j y) h κ ρ z → QGood1 h m k U j ρ z
 
-set_option maxHeartbeats 1600000 in
-/-- **The covariance of `Q_j` at a bond**: `Q_j(U^u)Ad_uA(κ, y) = Ad_{u(L^jy)}Q_j(U)A(κ, y)` under the cone condition
-at `(y, κ)`. -/
-theorem Qcomp_gauge_at1_active (h m k : ℕ) (hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))
-    (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖) (A : Form1 N (nn h m k 0)) :
-    ∀ j, j ≤ k → ∀ κ y, QGood1 h m k U j κ y →
-      MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) j (AdF1 u A) κ y =
-        Ad (u (ups h m k j y)) (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j A κ y) := by
+/-- **The covariance of `Q_j` at a bond, for any averages and any cone condition**:
+`Q_j(U^u)Ad_uA(κ, y) = Ad_{u(L^jy)}Q_j(U)A(κ, y)` at every bond `(y, κ)` at which a predicate `C` holds which, at a
+bond of the level `j + 1`, gives `GoodAt` at both ends and `LoopsGood` at the centre of the relative average of
+`M^j(U)` there, and itself at the bonds of its box, when the averaged configurations are covariant (`hM`,
+`Mpow_gauge` for `inN = True`, `log = LogM`).  No condition on the size of the lattices is needed: below the top
+level they hold the boxes (`MultiscaleAverages.four_mul_add_two_le_nn`). -/
+theorem Qcomp_gauge_at1_of (h m k : ℕ) {inN : GLN → Prop} {log : GLN → Mat} (U : Config N (nn h m k 0))
+    (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
+    (hM : ∀ j, j < k → Mpow h m k inN log (U.gauge u) j = (Mpow h m k inN log U j).gauge (u ∘ ups h m k j))
+    (C : ∀ j, Fin 4 → Site (nn h m k j) → Prop)
+    (hC : ∀ j κ y, C (j + 1) κ y → GoodAt (Mpow h m k inN log U j) (up h m k j y) h ∧
+      GoodAt (Mpow h m k inN log U j) (cPlus (up h m k j y) κ h) h ∧
+      LoopsGood (Mpow h m k inN log U j) (up h m k j y) κ h ∧
+      ∀ ρ z, BoxBond (up h m k j y) h κ ρ z → C j ρ z)
+    (A : Form1 N (nn h m k 0)) :
+    ∀ j, j ≤ k → ∀ κ y, C j κ y →
+      MultiscaleAverages.Qcomp h m k inN log (U.gauge u) j (AdF1 u A) κ y =
+        Ad (u (ups h m k j y)) (MultiscaleAverages.Qcomp h m k inN log U j A κ y) := by
   intro j
   induction j with
   | zero => intro _ κ y _; rfl
   | succ j ih =>
       intro hj κ y hgood
-      obtain ⟨hg, hg', hl, hrest⟩ := hgood
+      obtain ⟨hg, hg', hl, hrest⟩ := hC j κ y hgood
       rw [MultiscaleAverages.Qcomp_succ, MultiscaleAverages.Qcomp_succ, LinearMap.comp_apply, LinearMap.comp_apply,
-        MultiscaleAverages.Qstep_apply, MultiscaleAverages.Qstep_apply, Mpow_gauge h m k U u j (by omega)]
-      have hloc : Qlin ((Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j).gauge (u ∘ ups h m k j))
-          (up h m k j y) κ h
-            (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) j (AdF1 u A)) =
-          Qlin ((Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j).gauge (u ∘ ups h m k j))
-            (up h m k j y) κ h
-              (AdF (u ∘ ups h m k j) (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j A)) :=
-        Qlin_box' _ (by have := hn j (by omega); omega) fun ρ z hb => by
+        MultiscaleAverages.Qstep_apply, MultiscaleAverages.Qstep_apply, hM j (by omega)]
+      have hloc : Qlin ((Mpow h m k inN log U j).gauge (u ∘ ups h m k j)) (up h m k j y) κ h
+            (MultiscaleAverages.Qcomp h m k inN log (U.gauge u) j (AdF1 u A)) =
+          Qlin ((Mpow h m k inN log U j).gauge (u ∘ ups h m k j)) (up h m k j y) κ h
+            (AdF (u ∘ ups h m k j) (MultiscaleAverages.Qcomp h m k inN log U j A)) :=
+        Qlin_box' _ (MultiscaleAverages.four_mul_add_two_le_nn h m k j (by omega)) fun ρ z hb => by
           rw [ih (by omega) ρ z (hrest ρ z hb)]; rfl
       rw [hloc]
       exact Qlin_gauge (u ∘ ups h m k j) hg hg' hl (fun X => hu _ X) (fun X => hu _ X) _
 
-/-- Version with a bound on the whole sequence of levels. -/
+/-- **The covariance of `Q_j` at a bond**: `Q_j(U^u)Ad_uA(κ, y) = Ad_{u(L^jy)}Q_j(U)A(κ, y)` under the cone condition
+at `(y, κ)` (the bound `hn` is not needed, `Qcomp_gauge_at1_of`). -/
+theorem Qcomp_gauge_at1_active (h m k : ℕ) (_hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l)
+    (U : Config N (nn h m k 0))
+    (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖) (A : Form1 N (nn h m k 0)) :
+    ∀ j, j ≤ k → ∀ κ y, QGood1 h m k U j κ y →
+      MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) j (AdF1 u A) κ y =
+        Ad (u (ups h m k j y)) (MultiscaleAverages.Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j A κ y) :=
+  Qcomp_gauge_at1_of h m k U u hu (fun j hj => Mpow_gauge h m k U u j hj.le) (QGood1 h m k U)
+    (fun _ _ _ hg => hg) A
+
+/-- Version with a bound on the whole sequence of levels.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem Qcomp_gauge_at1 (h m k : ℕ) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))
     (u : Site (nn h m k 0) → GLN) (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖) (A : Form1 N (nn h m k 0)) :
     ∀ j, j ≤ k → ∀ κ y, QGood1 h m k U j κ y →
@@ -165,7 +186,9 @@ theorem Qcomp_gauge_at1 (h m k : ℕ) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U 
 
 variable (S : Lattices.SeqDom)
 
-/-- **The covariance of `Q` under the cone condition at the layer bonds**. -/
+/-- **The covariance of `Q` under the cone condition at the layer bonds**.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem Qseq_gauge_loc_active (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
     (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -178,7 +201,9 @@ theorem Qseq_gauge_loc_active (U : Config N (SequenceAverages.N0 S)) (u : Site (
     Qcomp_gauge_at1_active (SequenceAverages.hS S) S.mT S.k hn U u hu A c.1.1 c.2.1 _ _ (hg c)]
   rfl
 
-/-- Version with a bound on the whole sequence of levels. -/
+/-- Version with a bound on the whole sequence of levels.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem Qseq_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -189,7 +214,9 @@ theorem Qseq_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (Sequenc
       Ad (uC S u c) (SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A c) := by
   exact Qseq_gauge_loc_active S U u hu (fun l _ => hn l) hg A c
 
-/-- **The covariance of `Q^*`** on `1`-forms. -/
+/-- **The covariance of `Q^*`** on `1`-forms.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem QseqStar_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -198,29 +225,12 @@ theorem QseqStar_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (Seq
     (μ : SequenceIndex.LBond S → Mat) :
     SequenceAverages.QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u)
         (fun c => Ad (uC S u c) (μ c)) =
-      AdF1 u (SequenceAverages.QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) U μ) := by
-  have hnd := ConcretePairing.pairForm1_nondegenerate (N := N) (n := SequenceAverages.N0 S)
-    (SequenceAverages.a0_pos S)
-  rw [← sub_eq_zero]
-  refine hnd.1 _ fun A => ?_
-  set A0 : Form1 N (SequenceAverages.N0 S) := fun ν x => Ad (u x)⁻¹ (A ν x)
-  have hA : A = AdF1 u A0 := by
-    funext ν x; simp only [AdF1, A0]; rw [← Ad_mul, mul_inv_cancel, Ad_one]
-  rw [map_sub, LinearMap.sub_apply, sub_eq_zero, SequenceAverages.QseqStar_spec, hA]
-  have hQ : SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A0) =
-      fun c => Ad (uC S u c) (SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A0 c) :=
-    funext fun c => Qseq_gauge_loc S U u hu hn hg A0 c
-  rw [hQ]
-  simp only [SequenceIndex.pairLB, CriticalConcrete.pairF]
-  rw [wpair_Ad, ← CriticalConcrete.pairF, ← SequenceIndex.pairLB, ← SequenceAverages.QseqStar_spec]
-  simp only [ConcretePairing.pairForm1_apply']
-  refine Finset.sum_congr rfl fun ν _ => ?_
-  exact (wpair_Ad _ (fun x => u x) _ _).symm
+      AdF1 u (SequenceAverages.QseqStar S (fun _ => True) (fun W => LogM (W : Mat)) U μ) :=
+  QseqStar_gauge_of S (Qseq_gauge_loc S U u hu hn hg) μ
 
-
-
-
-/-- **The covariance of the constraint operator** `Q^*𝖺Q` on `1`-forms. -/
+/-- **The covariance of the constraint operator** `Q^*𝖺Q` on `1`-forms.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem constraintOp_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -228,19 +238,12 @@ theorem constraintOp_gauge_loc (U : Config N (SequenceAverages.N0 S)) (u : Site 
       (SequenceAverages.crd S c.1.1 c.1.2.1))
     (aa : ℂ) (A : Form1 N (SequenceAverages.N0 S)) :
     SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) aa (AdF1 u A) =
-      AdF1 u (SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Mat)) U aa A) := by
-  simp only [SequenceAverages.constraintOp, LinearMap.comp_apply]
-  have hQ : SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) (AdF1 u A) =
-      fun c => Ad (uC S u c) (SequenceAverages.Qseq S (fun _ => True) (fun W => LogM (W : Mat)) U A c) :=
-    funext fun c => Qseq_gauge_loc S U u hu hn hg A c
-  rw [hQ]
-  have hW : ∀ (w : SequenceIndex.LBond S → ℂ) (q : SequenceIndex.LBond S → Mat),
-      ConcretePairing.mulW w (fun c => Ad (uC S u c) (q c)) = fun c => Ad (uC S u c) (ConcretePairing.mulW w q c) :=
-    fun w q => by funext c; simp only [ConcretePairing.mulW, LinearMap.coe_mk, AddHom.coe_mk, Ad_smul]
-  rw [hW, QseqStar_gauge_loc S U u hu hn hg]
+      AdF1 u (SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Mat)) U aa A) :=
+  constraintOp_gauge_of S (Qseq_gauge_loc S U u hu hn hg) aa A
 
-
-/-- **The covariance of `Δ_𝖺 = Δ(U) + DRD^* + Q^*𝖺Q`**. -/
+/-- **The covariance of `Δ_𝖺 = Δ(U) + DRD^* + Q^*𝖺Q`**.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem DeltaA_gauge_loc [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (u : Site (SequenceAverages.N0 S) → GLN) (huG : ∀ x, u x ∈ G.complexified)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
@@ -251,28 +254,14 @@ theorem DeltaA_gauge_loc [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Co
       (SequenceAverages.crd S y.1.1 y.1.2))
     (aa : ℝ) (ΩD : Set (Site (SequenceAverages.N0 S))) (ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0) :
     SequenceOperators.DeltaA S hG (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) aa ΩD ha * AdL1 S u =
-      AdL1 S u * SequenceOperators.DeltaA S hG (fun _ => True) (fun W => LogM (W : Mat)) U aa ΩD ha := by
-  refine LinearMap.ext fun A => ?_
-  simp only [Module.End.mul_apply, SequenceOperators.DeltaA, LinearMap.add_apply, LinearMap.comp_apply, AdL1_apply]
-  rw [constraintOp_gauge_loc S U u hu hn hg (aa : ℂ) A]
-  have h1 : hessLin (((SequenceAverages.a0 S : ℝ) : ℂ)) hG ha (U.gauge u) (AdF1 u A) =
-      AdF1 u (hessLin (((SequenceAverages.a0 S : ℝ) : ℂ)) hG ha U A) :=
-    hessOp_gauge _ hG ha A U u huG
-  rw [h1, SequenceOperators.Ds1L_apply, Ds1_gauge]
-  have h2 := Rs_gauge_loc S hG U u huG hu hY aa ΩD (Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) U A)
-  rw [show (AdF0 u (Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) U A)) =
-      fun z => Ad (u z) (Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) U A z) from rfl, h2,
-    SequenceOperators.D0L_apply,
-    show (fun x => Ad (u x) (SequenceOperators.Rs S hG (fun _ => True) (fun W => LogM (W : Mat)) U aa ΩD
-      (Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) U A) x)) = AdF0 u (SequenceOperators.Rs S hG (fun _ => True)
-        (fun W => LogM (W : Mat)) U aa ΩD (Ds1 (((SequenceAverages.a0 S : ℝ) : ℂ)) U A)) from rfl, D0_gauge,
-    SequenceOperators.D0L_apply, SequenceOperators.Ds1L_apply]
-  funext μ x
-  simp only [AdF1, Pi.add_apply, Ad_add]
-
+      AdL1 S u * SequenceOperators.DeltaA S hG (fun _ => True) (fun W => LogM (W : Mat)) U aa ΩD ha :=
+  DeltaA_gauge_of S hG (fun x => GaugeGroup.complexified_le_lieCStabilizer hG (huG x))
+    (Qpseq_gauge_loc S U u hu hY) (Qseq_gauge_loc S U u hu hn hg) aa ΩD ha
 
 /-- **`thm:propagators`(iii) for `G`**: `G(U^u)Ad_u = Ad_uG(U)` for `u` with values in `G^c`, bounded on `Ad`,
-when the averaged configurations of `U` satisfy `GoodAt` and `LoopsGood` at every level. -/
+when the averaged configurations of `U` satisfy `GoodAt` and `LoopsGood` at every level.
+The bound `hn` is not needed: the bound-free route is `Qcomp_gauge_at1_of` (and, for any
+averages, `SFCov.Qseq_gauge_of_cone` in `WilsonLoop/Core/SequenceAveragesCovariance.lean`). -/
 theorem Gs_gauge_loc [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (u : Site (SequenceAverages.N0 S) → GLN) (huG : ∀ x, u x ∈ G.complexified)
     (hu : ∀ x (X : Mat), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
@@ -284,20 +273,9 @@ theorem Gs_gauge_loc [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config
     (aa : ℝ) (ΩD : Set (Site (SequenceAverages.N0 S))) (ha : ((SequenceAverages.a0 S : ℝ) : ℂ) ≠ 0)
     (A : Form1 N (SequenceAverages.N0 S)) :
     SequenceOperators.Gs S hG (fun _ => True) (fun W => LogM (W : Mat)) (U.gauge u) aa ΩD ha (AdF1 u A) =
-      AdF1 u (SequenceOperators.Gs S hG (fun _ => True) (fun W => LogM (W : Mat)) U aa ΩD ha A) := by
-  have hPA : SequenceOperators.piF1 hG ΩD * AdL1 S u = AdL1 S u * SequenceOperators.piF1 hG ΩD := by
-    refine LinearMap.ext fun (B : Form1 N (SequenceAverages.N0 S)) => ?_
-    funext μ x
-    simp only [Module.End.mul_apply, AdL1_apply, AdF1, SequenceOperators.piF1, LinearMap.coe_mk, AddHom.coe_mk]
-    by_cases hx : x ∈ SequenceOperators.bondsOf ΩD μ
-    · simp only [Set.indicator_of_mem hx, proj_Ad hG (huG x)]
-    · simp only [Set.indicator_of_notMem hx]
-      have : Ad (u x) (0 : Mat) = 0 := by simpa using Ad_smul (u x) (0 : ℂ) (0 : Mat)
-      rw [this]
-  exact cinv_conj (SequenceOperators.piF1 hG ΩD) _ _ (AdL1 S u) (AdL1 S (fun x => (u x)⁻¹)) (AdL1_mul_inv S u)
-    (AdL1_inv_mul S u) hPA (DeltaA_gauge_loc S hG U u huG hu hn hg hY aa ΩD ha) A
-
-
+      AdF1 u (SequenceOperators.Gs S hG (fun _ => True) (fun W => LogM (W : Mat)) U aa ΩD ha A) :=
+  Gs_gauge_of S hG (fun x => GaugeGroup.complexified_le_lieCStabilizer hG (huG x))
+    (Qpseq_gauge_loc S U u hu hY) (Qseq_gauge_loc S U u hu hn hg) aa ΩD ha A
 
 end SFCov
 end CoreLean

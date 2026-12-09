@@ -39,6 +39,12 @@ lemma nn_succ (h m k j : ℕ) (hj : j < k) : nn h m k j = (2 * h + 1) * nn h m k
   have : m + (k - j) = (m + (k - (j + 1))) + 1 := by omega
   rw [this, pow_succ]; ring
 
+/-- Below the top level the lattice holds the boxes of the averages: `4h + 2 ≤ nn j` for `j < k`. -/
+lemma four_mul_add_two_le_nn (h m k j : ℕ) (hj : j < k) : 4 * h + 2 ≤ nn h m k j := by
+  unfold nn
+  have : 2 * h + 1 ≤ (2 * h + 1) ^ (m + (k - j)) := Nat.le_self_pow (by omega) _
+  omega
+
 /-- The site `Ly` of `T^{(j)}` of a site `y` of `T^{(j+1)}`. -/
 def up (h m k j : ℕ) (y : Site (nn h m k (j + 1))) : Site (nn h m k j) :=
   fun ν => (((2 * h + 1) * (y ν).val : ℕ) : ZMod (nn h m k j))
