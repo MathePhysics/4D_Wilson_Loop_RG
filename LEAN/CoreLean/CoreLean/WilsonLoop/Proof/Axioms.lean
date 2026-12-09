@@ -44,7 +44,6 @@ import CoreLean.WilsonLoop.Proof.Axioms.CoreStepUnitForm
 import CoreLean.WilsonLoop.Proof.Axioms.CorePairCongr
 import CoreLean.WilsonLoop.Proof.Axioms.CoreUnitCovariance
 import CoreLean.WilsonLoop.Proof.Axioms.CoreStepLandauOperators
-import CoreLean.WilsonLoop.Proof.Axioms.ForMathlibRepresentation
 
 /-!
 # Axioms used by the proof files

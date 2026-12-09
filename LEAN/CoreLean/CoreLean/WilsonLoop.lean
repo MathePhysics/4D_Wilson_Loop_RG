@@ -10,3 +10,10 @@ import CoreLean.WilsonLoop.Sanity.Limit
 import CoreLean.WilsonLoop.Sanity.Measure
 import CoreLean.WilsonLoop.Sanity.Square
 import CoreLean.WilsonLoop.Axioms
+import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
