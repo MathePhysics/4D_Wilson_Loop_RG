@@ -384,6 +384,7 @@ import CoreLean.SFLocalEq
 import CoreLean.SFLocalNorms
 import CoreLean.SFLocal
 import CoreLean.SeqDomFine
+import CoreLean.SeqDomExponents
 import CoreLean.SFDecaySeq
 import CoreLean.SFGeometry
 import CoreLean.SFBox
