@@ -10,3 +10,7 @@ import CoreLean.WilsonLoop.Sanity.Limit
 import CoreLean.WilsonLoop.Sanity.Measure
 import CoreLean.WilsonLoop.Sanity.Square
 import CoreLean.WilsonLoop.Axioms
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.BilinTrace
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToSphere
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMoments
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.SphereMomentsBilinear

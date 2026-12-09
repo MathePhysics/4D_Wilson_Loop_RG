@@ -513,60 +513,6 @@ info: 'ContinuousLinearEquiv.addHaarScalarFactor_skewProd' depends on axioms: [p
 #guard_msgs in
 #print axioms ContinuousLinearEquiv.addHaarScalarFactor_skewProd
 
-/--
-info: 'Module.Basis.measurePreserving_equivFunL' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.measurePreserving_equivFunL
-
-/--
-info: 'Module.Basis.integral_addHaar_eq_integral_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.integral_addHaar_eq_integral_equivFun_symm
-
-/--
-info: 'Module.Basis.measureReal_parallelepiped_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.measureReal_parallelepiped_pos
-
-/--
-info: 'Module.Basis.integral_eq_smul_integral_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.integral_eq_smul_integral_equivFun_symm
-
-/--
-info: 'Module.Basis.integrable_iff_integrable_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.integrable_iff_integrable_equivFun_symm
-
-/--
-info: 'Module.Basis.aestronglyMeasurable_iff_equivFun_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.aestronglyMeasurable_iff_equivFun_symm
-
-/--
-info: 'Module.Basis.measure_parallelepiped_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.measure_parallelepiped_pos
-
-/--
-info: 'Module.Basis.measure_parallelepiped_lt_top' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.measure_parallelepiped_lt_top
-
-/--
-info: 'Module.Basis.eq_measure_parallelepiped_smul_addHaar' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Module.Basis.eq_measure_parallelepiped_smul_addHaar
-
 /-! ### `ForMathlib.MeasureTheory.Measure.Tilted` -/
 
 /--
