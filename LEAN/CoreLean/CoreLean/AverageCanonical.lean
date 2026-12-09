@@ -11,7 +11,8 @@ Both averages are `Average.avg inN log` applied to the transports along the four
   paths match the offsets and the paths (as lists of bonds, not as orderings: the coordinates with `n_μ = 0`
   contribute no bonds, and their place in an ordering does not matter).
 * `avgZ_neg`: the average at the bond `(y + Le_κ, y)` of length `-L` is the inverse of the average at
-  `(y, y + Le_κ)`, for a logarithm with the properties of `lem:chart`(i) (`Average.LogInput`).
+  `(y, y + Le_κ)`, for a logarithm with the properties of `lem:chart`(i) (`Average.LogInput`);
+  `avgZ_neg_of_loop` asks these properties at the loops only.
 * `avgG`: the average for the family `𝐆` (`BlockPaths`: points `Pts h`, offsets `offP`, orderings `Ords`,
   `ordG`). A permutation `σ` maps the points by `x ↦ x ∘ σ⁻¹` (`ePerm`) and the orderings by `Γ ↦ σΓ`
   (`fPerm`); a reflection maps the points by `n_μ ↦ -n_μ` (`eRefl`) and keeps the orderings (`fRefl`).
@@ -162,11 +163,17 @@ theorem avgZ_reindex (inN : GLN → Prop) (log : GLN → Mat) (V : Config N n) (
       (fun H => h1 fun x Γ Γ' => by simpa only [loop_eq_holZ] using H x Γ Γ')
   · rfl
 
-/-- **The bond of negative length.** For a logarithm with the properties of `lem:chart`(i) on a subgroup
-`S` containing `V([c])`, the average at `(y + Le_κ, y)` is `M(V)(c)⁻¹` (`lem:average`(i)). -/
-theorem avgZ_neg {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
-    (hL : Average.LogInput S inN log) (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℤ)
-    (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4)) (hk : V.hol (segZ κ y L) ∈ S) :
+/-- **The bond of negative length, from the properties of the logarithm at the loops.** If the
+domain and the logarithm behave at the loops `k⁻¹ℓ⁻¹k` (`k = V([c])`, `ℓ` the loops of `c`) as
+those of a logarithm do, the average at `(y + Le_κ, y)` is `M(V)(c)⁻¹` (`lem:average`(i),
+`Average.avg_reverse_of_loop`). -/
+theorem avgZ_neg_of_loop {inN : GLN → Prop} {log : GLN → Mat} (V : Config N n) (y : Site n)
+    (κ : Fin 4) (L : ℤ) (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4))
+    (hN : ∀ x Γ Γ', inN ((V.hol (segZ κ y L))⁻¹ * (V.hol (lpathZ y κ L off ord x Γ Γ'))⁻¹ *
+      V.hol (segZ κ y L)) ↔ inN (V.hol (lpathZ y κ L off ord x Γ Γ')))
+    (hlog : ∀ x Γ Γ', inN (V.hol (lpathZ y κ L off ord x Γ Γ')) →
+      log ((V.hol (segZ κ y L))⁻¹ * (V.hol (lpathZ y κ L off ord x Γ Γ'))⁻¹ * V.hol (segZ κ y L)) =
+        -Ad (V.hol (segZ κ y L))⁻¹ (log (V.hol (lpathZ y κ L off ord x Γ Γ')))) :
     avgZ inN log V (ofs y (Pi.single κ L)) κ (-L) off ord = (avgZ inN log V y κ L off ord)⁻¹ := by
   have e0 : ofs (ofs y (Pi.single κ L)) (Pi.single κ (-L)) = y := by
     rw [ofs_ofs, ← Pi.single_add, add_neg_cancel, Pi.single_zero, ofs_zero]
@@ -179,7 +186,17 @@ theorem avgZ_neg {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
     rw [e1, ofs_single, hol_segZ_neg]
   unfold avgZ
   simp only [e0, hh, hk']
-  exact Average.avg_reverse hL _ _ _ _ hk
+  exact Average.avg_reverse_of_loop _ _ _ _ (by simpa only [loop_eq_holZ] using hN)
+    (by simpa only [loop_eq_holZ] using hlog)
+
+/-- **The bond of negative length.** For a logarithm with the properties of `lem:chart`(i) on a subgroup
+`S` containing `V([c])`, the average at `(y + Le_κ, y)` is `M(V)(c)⁻¹` (`lem:average`(i)). -/
+theorem avgZ_neg {S : Subgroup GLN} {inN : GLN → Prop} {log : GLN → Mat}
+    (hL : Average.LogInput S inN log) (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℤ)
+    (off : ι → Fin 4 → ℤ) (ord : ∀ x, P x → List (Fin 4)) (hk : V.hol (segZ κ y L) ∈ S) :
+    avgZ inN log V (ofs y (Pi.single κ L)) κ (-L) off ord = (avgZ inN log V y κ L off ord)⁻¹ :=
+  avgZ_neg_of_loop V y κ L off ord (fun _ _ _ => hL.conj_inv_iff hk _) fun _ _ _ =>
+    hL.log_conj_inv hk
 
 /-- The loops of the bond of negative length are the conjugates of the inverses of those of `c`. -/
 lemma hol_lpathZ_neg (V : Config N n) (y : Site n) (κ : Fin 4) (L : ℤ) (off : ι → Fin 4 → ℤ)

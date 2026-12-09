@@ -18,6 +18,8 @@ The logarithm enters as a named input: a function `log` on a set `N_G` of group 
 * `avg_reverse` (`lem:average`(i)): for the reversed bond `c⁻¹` the paths of the two blocks are exchanged and
   `[x', x] = [x, x']⁻¹`, `[c⁻¹] = [c]⁻¹`; the loops of `c⁻¹` are `U([c])⁻¹U(ℓ_c)⁻¹U([c])`, so
   `β_{c⁻¹} = -Ad_{U([c])⁻¹}β_c` and `M(U)(c⁻¹) = M(U)(c)⁻¹`, when `U([c]) ∈ S`.
+  `avg_reverse_of_loop` asks the properties of the logarithm at these loops only;
+  `LogInput.conj_inv_iff`, `LogInput.log_conj_inv` give them from `LogInput`.
 -/
 import CoreLean.Differences
 
@@ -78,6 +80,21 @@ lemma LogInput.inv_iff (hL : LogInput S inN log) (W : GLN) : inN W⁻¹ ↔ inN 
   have := (hL.inv _ h).1
   rwa [inv_inv] at this
 
+/-- The domain is invariant under `W ↦ k⁻¹W⁻¹k` for `k ∈ S`: the map which carries the loops of a
+bond to those of the reversed bond (`avg_reverse_of_loop`). -/
+lemma LogInput.conj_inv_iff (hL : LogInput S inN log) {k : GLN} (hk : k ∈ S) (W : GLN) :
+    inN (k⁻¹ * W⁻¹ * k) ↔ inN W := by
+  have := hL.conj_iff (S.inv_mem hk) W⁻¹
+  rw [inv_inv] at this
+  exact this.trans (hL.inv_iff W)
+
+/-- `log (k⁻¹W⁻¹k) = -Ad_{k⁻¹} log W` for `k ∈ S` and `W` in the domain. -/
+lemma LogInput.log_conj_inv (hL : LogInput S inN log) {k : GLN} (hk : k ∈ S) {W : GLN}
+    (hW : inN W) : log (k⁻¹ * W⁻¹ * k) = -Ad k⁻¹ (log W) := by
+  have h1 := hL.conj k⁻¹ (S.inv_mem hk) _ (hL.inv _ hW).1
+  rw [inv_inv] at h1
+  rw [h1.2, (hL.inv _ hW).2, Ad_neg]
+
 /-- `lem:average`(iii): `M(U^u)(c) = u(c₋)M(U)(c)u(c₊)⁻¹` for a gauge transformation with values in `S`. -/
 theorem avg_covariant (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι → GLN)
     (g' : ∀ x, P' x → GLN) (k : GLN) (um up : GLN) (hum : um ∈ S) (ux ux' : ι → GLN) :
@@ -103,25 +120,28 @@ theorem avg_covariant (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι
     group
   · group
 
-/-- `lem:average`(i): `M(U)(c⁻¹) = M(U)(c)⁻¹`, when `U([c]) ∈ S`. For `c⁻¹` the paths of the two blocks are
-exchanged, `[x', x] = [x, x']⁻¹`, and `[c⁻¹] = [c]⁻¹`; the weights are the same. -/
-theorem avg_reverse (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι → GLN)
-    (g' : ∀ x, P' x → GLN) (k : GLN) (hk : k ∈ S) :
+/-- `lem:average`(i) from the properties of the logarithm at the loops of `c` only: if the domain
+and the logarithm behave at the loops `k⁻¹ℓ⁻¹k` of `c⁻¹` (`k = U([c])`) as those of a logarithm
+do, then `M(U)(c⁻¹) = M(U)(c)⁻¹`.  `avg_reverse` is the case of a logarithm with the properties
+`LogInput` on all of `GL(N)`; the ball `‖W - 1‖ ≤ r_G` has them at unitary loops only. -/
+theorem avg_reverse_of_loop (g : ∀ x, P x → GLN) (h : ι → GLN) (g' : ∀ x, P' x → GLN) (k : GLN)
+    (hN : ∀ x Γ Γ', inN (k⁻¹ * (loop g h g' k x Γ Γ')⁻¹ * k) ↔ inN (loop g h g' k x Γ Γ'))
+    (hlog : ∀ x Γ Γ', inN (loop g h g' k x Γ Γ') →
+      log (k⁻¹ * (loop g h g' k x Γ Γ')⁻¹ * k) = -Ad k⁻¹ (log (loop g h g' k x Γ Γ'))) :
     avg inN log g' (fun x => (h x)⁻¹) g k⁻¹ = (avg inN log g h g' k)⁻¹ := by
   -- the loops of `c⁻¹` are `U([c])⁻¹U(ℓ_c)⁻¹U([c])`
   have hloop : ∀ x (Γ' : P' x) (Γ : P x), loop g' (fun x => (h x)⁻¹) g k⁻¹ x Γ' Γ =
-      k⁻¹ * (loop g h g' k x Γ Γ')⁻¹ * k⁻¹⁻¹ := fun x Γ' Γ => by
+      k⁻¹ * (loop g h g' k x Γ Γ')⁻¹ * k := fun x Γ' Γ => by
     simp only [loop]; group
-  have hkS : k⁻¹ ∈ S := S.inv_mem hk
   unfold avg
-  simp only [hloop, hL.conj_iff hkS, hL.inv_iff]
+  simp only [hloop, hN]
   have hNiff : (∀ x (Γ' : P' x) (Γ : P x), inN (loop g h g' k x Γ Γ')) ↔
       ∀ x (Γ : P x) (Γ' : P' x), inN (loop g h g' k x Γ Γ') :=
     ⟨fun H x Γ Γ' => H x Γ' Γ, fun H x Γ' Γ => H x Γ Γ'⟩
-  by_cases hN : ∀ x (Γ : P x) (Γ' : P' x), inN (loop g h g' k x Γ Γ')
+  by_cases hN' : ∀ x (Γ : P x) (Γ' : P' x), inN (loop g h g' k x Γ Γ')
   swap
-  · rw [if_neg (fun H => hN (hNiff.mp H)), if_neg hN]
-  rw [if_pos (hNiff.mpr hN), if_pos hN]
+  · rw [if_neg (fun H => hN' (hNiff.mp H)), if_neg hN']
+  rw [if_pos (hNiff.mpr hN'), if_pos hN']
   · -- `β_{c⁻¹} = -Ad_{U([c])⁻¹}β_c`
     have hw : ∀ x, wt P' P x = wt P P' x := fun x => by simp only [wt]; ring
     have hb : beta log g' (fun x => (h x)⁻¹) g k⁻¹ = -Ad k⁻¹ (beta log g h g' k) := by
@@ -129,10 +149,16 @@ theorem avg_reverse (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι �
       refine Finset.sum_congr rfl fun x _ => ?_
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun Γ _ => Finset.sum_congr rfl fun Γ' _ => ?_
-      have hN' := (hL.inv _ (hN x Γ Γ')).1
-      rw [(hL.conj k⁻¹ hkS _ hN').2, (hL.inv _ (hN x Γ Γ')).2, Ad_neg, smul_neg, smul_neg]
+      rw [hlog x Γ Γ' (hN' x Γ Γ'), smul_neg, smul_neg]
     rw [hb, smul_neg, ← Ad_smul, ← Ad_neg, ← expU_conj, ← expU_inv]
     group
+
+/-- `lem:average`(i): `M(U)(c⁻¹) = M(U)(c)⁻¹`, when `U([c]) ∈ S`. For `c⁻¹` the paths of the two blocks are
+exchanged, `[x', x] = [x, x']⁻¹`, and `[c⁻¹] = [c]⁻¹`; the weights are the same. -/
+theorem avg_reverse (hL : LogInput S inN log) (g : ∀ x, P x → GLN) (h : ι → GLN)
+    (g' : ∀ x, P' x → GLN) (k : GLN) (hk : k ∈ S) :
+    avg inN log g' (fun x => (h x)⁻¹) g k⁻¹ = (avg inN log g h g' k)⁻¹ :=
+  avg_reverse_of_loop g h g' k (fun _ _ _ => hL.conj_inv_iff hk _) fun _ _ _ => hL.log_conj_inv hk
 
 end Average
 
