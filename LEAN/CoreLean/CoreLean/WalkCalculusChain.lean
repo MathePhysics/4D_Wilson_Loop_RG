@@ -6,7 +6,7 @@ import CoreLean.WalkProductI
 /-! # `lem:walk-calculus`(ii): the composed walk and (W1) of a product of `n` factors
 
 BALABAN_CORE.tex, l. 9838–9849, proof l. 9848–9853. `chainWalkS`: the walk of `m + 1` linked walks, their cubes in
-their order (`chainWalkS_cubes`, `chainWalkS_X`, first and last cubes). `chain_bound`: the product
+their order (`chainWalkS_cubes`, `chainWalkS_X`, first and last cubes). `chainS_bound`: the product
 `A₀K₀A₁⋯K_mA_{m+1}` of operators `K_i` with (W1) at a configuration and of maps `A_i` which do not increase the block
 norms (the restrictions `1_{Y_i}` and the identity) has (W1) with the composed walk, the number
 `(c₁(¼, δ)L^S)^mΠb_i`, the exponent `Σp_i`, and the rate `δ/2`, when the partial sums of the exponents from the right
@@ -121,7 +121,7 @@ lemma sum_filter_one {m : ℕ} (p : Fin (m + 2) → ℤ) :
 /-- **(W1) for the product of `m + 1` factors** `A₀K₀A₁⋯K_mA_{m+1}` at a configuration, with the composed walk, the
 number `(c₁(¼, δ)L^S)^mΠb_i`, the exponent `Σp_i`, and the rate `δ/2` (core proof of `lem:walk-calculus`(ii)):
 the factors are added on the left (`prepend_boundW`), the restrictions do not increase the block norms. -/
-theorem chain_bound {δ Sc : ℝ} (hδ : 0 < δ) (hr1 : (S.toContSeq).r1 (1 / 4) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+theorem chainS_bound {δ Sc : ℝ} (hδ : 0 < δ) (hr1 : (S.toContSeq).r1 (1 / 4) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hlog : 4 * Sc * Real.log S.L ≤ δ * ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (U : Config N (SequenceAverages.N0 S)) : ∀ (m : ℕ) (E : Fin (m + 2) → Type) [∀ i, NormedAddCommGroup (E i)]
     [∀ i, NormedSpace ℂ (E i)] (κ : ∀ i, ObjKind (N := N) (S := S) (E i)) (_hκ : ∀ i f y, 0 ≤ (κ i).blk U f y)
