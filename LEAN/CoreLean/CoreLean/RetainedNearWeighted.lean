@@ -431,9 +431,10 @@ lemma aXw_le (H : NCHyp hG Γ δ r CΦ Φ0 ϑ Xs Wf Φx) (hR : 2 ≤ R) (hδ : 0
         rw [← Real.exp_add, ← Real.exp_add]
         refine Real.exp_le_exp.2 ?_
         nlinarith
-      calc a ≤ Φx X * (2 + diam (Xs X)) ^ 16 *
-            (Real.exp (1 / 2) * Real.exp (-δ * R / 64) * Real.exp (-δ * infDist (lpt x) (Xs X) / 64)) := by
-            gcongr
+      calc a = Φx X * (2 + diam (Xs X)) ^ 12 * Real.exp (-(δ / 8) * dB (Xs X) x μ) := rfl
+        _ ≤ Φx X * (2 + diam (Xs X)) ^ 16 *
+            (Real.exp (1 / 2) * Real.exp (-δ * R / 64) * Real.exp (-δ * infDist (lpt x) (Xs X) / 64)) :=
+            mul_le_mul (mul_le_mul_of_nonneg_left h1 hΦ) h2 (Real.exp_pos _).le (by positivity)
         _ = Real.exp (1 / 2) * Real.exp (-δ * R / 64) * t := by ring
 
 end PerX
@@ -469,7 +470,7 @@ theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
   set Pf := ∏ i, f i
   have hPf : 0 ≤ Pf := Finset.prod_nonneg fun i _ => hf i
   have hP : 0 ≤ P := Finset.prod_nonneg fun i _ => add_nonneg (hf i) (hf' i)
-  set K := (CΦ / r) ^ (k + 1) * ‖ξ‖ * (S' ^ 3 * Ce)
+  set K := (CΦ / r) ^ (k + 1) * ‖ξ‖ * (S' ^ 3 * Ce) with hKdef
   have hK : 0 ≤ K := by positivity
   set tX : ι → ℝ := fun X => Φx X * (2 + diam (Xs X)) ^ 16 * Real.exp (-δ * infDist (lpt x) (Xs X) / 64)
   have hxQ : lpt x ∈ cube q (4 * R) := cube_mono (by linarith) hx
@@ -487,31 +488,35 @@ theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     have hD : 0 ≤ D := diam_nonneg
     have hw0 : 0 ≤ w := (Real.exp_pos _).le
     have hw1 : w ≤ 1 := by
-      rw [Real.exp_le_one_iff]; have := DX_nonneg hR (Xs X) x μ; nlinarith
-    have hB : 1 ≤ S' * (2 + A) ^ 4 := by
-      have : 1 ≤ (2 + A) ^ 4 := one_le_pow₀ (by linarith)
-      nlinarith
+      rw [Real.exp_le_one_iff, neg_mul]
+      exact neg_nonpos.2 (mul_nonneg (by positivity) (DX_nonneg hR (Xs X) x μ))
+    have hB : 1 ≤ S' * (2 + A) ^ 4 := one_le_mul_of_one_le_of_one_le hS'1 (one_le_pow₀ (by linarith only [hd0, hD]))
     have hprod : ∏ i, (f' i * w + f i * (S * (2 + A) ^ 4)) ≤ S' ^ 3 * (2 + A) ^ 12 * (Pf + w * P) := by
       calc ∏ i, (f' i * w + f i * (S * (2 + A) ^ 4)) ≤ ∏ i, (S' * (2 + A) ^ 4 * (f i + f' i * w)) := by
             refine Finset.prod_le_prod₀ (fun i _ => ?_) fun i _ => ?_
             · have := hf i; have := hf' i; positivity
             · have h1 : S * (2 + A) ^ 4 ≤ S' * (2 + A) ^ 4 :=
                 mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
-              have := hf i; have := hf' i
-              nlinarith [mul_nonneg (hf' i) hw0]
+              have a1 : f' i * w ≤ S' * (2 + A) ^ 4 * (f' i * w) :=
+                le_mul_of_one_le_left (mul_nonneg (hf' i) hw0) hB
+              have a2 : f i * (S * (2 + A) ^ 4) ≤ f i * (S' * (2 + A) ^ 4) := mul_le_mul_of_nonneg_left h1 (hf i)
+              linarith only [a1, a2]
         _ = (S' * (2 + A) ^ 4) ^ k * ∏ i, (f i + f' i * w) := by
             rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-        _ ≤ (S' * (2 + A) ^ 4) ^ 3 * (Pf + w * P) := by
-            gcongr
-            · exact Finset.prod_nonneg fun i _ => add_nonneg (hf i) (mul_nonneg (hf' i) hw0)
-            · exact hB
-            · exact prod_add_mul_le k f f' hf hf' hw0 hw1
+        _ ≤ (S' * (2 + A) ^ 4) ^ 3 * (Pf + w * P) :=
+            mul_le_mul (pow_le_pow_right₀ hB hk) (prod_add_mul_le k f f' hf hf' hw0 hw1)
+              (Finset.prod_nonneg fun i _ => add_nonneg (hf i) (mul_nonneg (hf' i) hw0)) (by positivity)
         _ = S' ^ 3 * (2 + A) ^ 12 * (Pf + w * P) := by ring
     have hpe : Real.exp (-(δ / 4) * d0) * (2 + A) ^ 12 ≤ Ce * (2 + D) ^ 12 * Real.exp (-(δ / 8) * d0) := by
       have h2 := pow_exp_le hδ hd0
       calc Real.exp (-(δ / 4) * d0) * (2 + A) ^ 12 ≤
             Real.exp (-(δ / 4) * d0) * ((4 + d0) * (2 + D)) ^ 12 := by
-            gcongr; simp only [A]; nlinarith
+            have hA : 2 + A ≤ (4 + d0) * (2 + D) := by
+              have hm := mul_nonneg hd0 hD
+              have e : (4 + d0) * (2 + D) = 8 + 4 * D + 2 * d0 + d0 * D := by ring
+              rw [e]; simp only [A]; linarith only [hm, hd0, hD]
+            exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by linarith only [hd0, hD]) hA 12)
+              (Real.exp_pos _).le
         _ = ((4 + d0) ^ 12 * Real.exp (-(δ / 4) * d0)) * (2 + D) ^ 12 := by ring
         _ ≤ (Ce * Real.exp (-(δ / 8) * d0)) * (2 + D) ^ 12 := by gcongr
         _ = Ce * (2 + D) ^ 12 * Real.exp (-(δ / 8) * d0) := by ring
@@ -524,8 +529,10 @@ theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
       _ = Φx X * (CΦ / r) ^ (k + 1) * ‖ξ‖ * S' ^ 3 * (Real.exp (-(δ / 4) * d0) * (2 + A) ^ 12) *
           (Pf + w * P) := by ring
       _ ≤ Φx X * (CΦ / r) ^ (k + 1) * ‖ξ‖ * S' ^ 3 * (Ce * (2 + D) ^ 12 * Real.exp (-(δ / 8) * d0)) *
-          (Pf + w * P) := by gcongr; positivity
-      _ = K * (Φx X * (2 + D) ^ 12 * Real.exp (-(δ / 8) * d0)) * (Pf + w * P) := by simp only [K]; ring
+          (Pf + w * P) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpe (mul_nonneg hpos (pow_nonneg (zero_le_one.trans hS'1) 3)))
+            (add_nonneg hPf (mul_nonneg hw0 hP))
+      _ = K * (Φx X * (2 + D) ^ 12 * Real.exp (-(δ / 8) * d0)) * (Pf + w * P) := by rw [hKdef]; ac_rfl
   -- the sums over the sets
   have htX0 : ∀ X, 0 ≤ tX X := fun X => by have := H.Φx_nonneg X; simp only [tX]; positivity
   have hsum1 : ∑ X, Φx X * (2 + diam (Xs X)) ^ 12 * Real.exp (-(δ / 8) * dB (Xs X) x μ) ≤
@@ -570,7 +577,7 @@ theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     _ ≤ K * (Pf * (Real.exp (1 / 2) * Φ0) + P * (Real.exp (1 / 2) * (ϑ + Real.exp (-δ * R / 64)) * Φ0)) := by
         gcongr
     _ = S' ^ 3 * Ce * Real.exp (1 / 2) * (CΦ / r) ^ (k + 1) * Φ0 * ‖ξ‖ *
-          (Pf + (ϑ + Real.exp (-δ * R / 64)) * P) := by simp only [K]; ring
+          (Pf + (ϑ + Real.exp (-δ * R / 64)) * P) := by rw [hKdef]; ring
 
 end RetainedNear
 end CoreLean

@@ -185,10 +185,10 @@ lemma norm_dExpI_H3_sub_le (mn pl : Bd → St) (l : St → 𝔸) (B : Bd → �
 theorem master (mn pl : Bd → St) (gc : Submodule ℂ 𝔸) (E : (Bd → 𝔸) → ℂ) {ρ ε : ℝ} (hρ : 0 < ρ)
     (hε : 0 < ε)
     (hE : AnalyticOnNhd ℂ E (Metric.ball 1 ρ))
-    (hinv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
+    (hinv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ b, B b ∈ gc) → (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
       E (gauge mn pl l (expI B)) = E (expI B))
     (l : St → 𝔸) (hl : ∀ x, l x ∈ gc) :
-    (fun B => fderiv ℂ (E ∘ expI) B (H3 mn pl l B)) =O[𝓝 0] fun B => ‖B‖ ^ 4 := by
+    (fun B => fderiv ℂ (E ∘ expI) B (H3 mn pl l B)) =O[𝓝[{B | ∀ b, B b ∈ gc}] 0] fun B => ‖B‖ ^ 4 := by
   -- the configurations `e^{iB}` near `1`
   have hcont : ContinuousAt (expI (Bd := Bd) (𝔸 := 𝔸)) 0 := continuous_expI.continuousAt
   have hball : ∀ᶠ B in 𝓝 (0 : Bd → 𝔸), expI B ∈ Metric.ball (1 : Bd → 𝔸) ρ := by
@@ -206,7 +206,8 @@ theorem master (mn pl : Bd → St) (gc : Submodule ℂ 𝔸) (E : (Bd → 𝔸) 
     filter_upwards [this] with B hB
     simpa using hB
   refine IsBigO.of_bound ((‖fderiv ℂ E (1 : Bd → 𝔸)‖ + 1) * (640 * ‖l‖)) ?_
-  filter_upwards [hball, hM, hsmall] with B hB hMB hsB
+  filter_upwards [nhdsWithin_le_nhds hball, nhdsWithin_le_nhds hM, nhdsWithin_le_nhds hsmall,
+    self_mem_nhdsWithin] with B hB hMB hsB hBgc
   have hBε : ‖B‖ < ε := lt_of_lt_of_le hsB (min_le_left _ _)
   have hB2 : ‖B‖ ≤ 1 / 2 := (lt_of_lt_of_le hsB (min_le_right _ _)).le
   have hdiff : DifferentiableAt ℂ E (expI B) := (hE _ hB).differentiableAt
@@ -219,7 +220,7 @@ theorem master (mn pl : Bd → St) (gc : Submodule ℂ 𝔸) (E : (Bd → 𝔸) 
       have : Continuous fun t : ℂ => ‖t • l‖ := (continuous_id.smul continuous_const).norm
       simpa using this.tendsto 0
     filter_upwards [hlim (gt_mem_nhds hε)] with t ht
-    exact hinv B (t • l) (fun x => gc.smul_mem t (hl x)) hBε ht
+    exact hinv B (t • l) hBgc (fun x => gc.smul_mem t (hl x)) hBε ht
   have h0 := fderiv_gauge_eq_zero mn pl E l (expI B) hdiff hconst
   have hW := norm_dExpI_H3_sub_le mn pl l B hB2
   rw [hchain, ContinuousLinearMap.comp_apply, Real.norm_eq_abs, abs_of_nonneg (by positivity)]

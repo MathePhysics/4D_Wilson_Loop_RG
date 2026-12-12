@@ -1,0 +1,66 @@
+import CoreLean.LIIo
+
+/-! # `lem:real-points`(i) on an open convex set
+
+An identity between two functions of `X : ι → Mat` (`ι` finite) which are holomorphic at the points of an open convex
+set `D ∋ 0` with values in `𝔤^c`, and which agree at its real points, holds at all its points with values in `𝔤^c`. As in
+`extend_real_identity_weighted`: composed with the projection `P` onto `𝔤^c`, both functions are holomorphic on the open
+convex set `P^{−1}(D)` (`P` is linear and continuous), whose real points are those of `D`, and `real_points_i` applies.
+* `extend_real_identity_convex`. -/
+
+open Set Metric
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+namespace RetainedSmallField
+
+open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators RelativeAverage
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **The identity by real points on an open convex set containing `0`.** -/
+theorem extend_real_identity_convex (hG : G.LieInput) (hGc : IsClosed G.mats) {ι : Type*} [Fintype ι]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] {D : Set (ι → Mat)} (hD : IsOpen D)
+    (hDc : Convex ℝ D) (h0 : (0 : ι → Mat) ∈ D) (F H : (ι → Mat) → E)
+    (hF : ∀ X ∈ D, (∀ i, X i ∈ G.lieC) → AnalyticAt ℂ F X)
+    (hH : ∀ X ∈ D, (∀ i, X i ∈ G.lieC) → AnalyticAt ℂ H X)
+    (hReal : ∀ X ∈ D, (∀ i, X i ∈ G.lie) → F X = H X) :
+    ∀ X ∈ D, (∀ i, X i ∈ G.lieC) → F X = H X := by
+  let P : (ι → Mat) →L[ℂ] (ι → Mat) := LinearMap.toContinuousLinearMap (piFun hG ι)
+  have hP : ∀ X i, P X i ∈ G.lieC := fun X i => proj_mem hG _
+  have hFix : ∀ X : ι → Mat, (∀ i, X i ∈ G.lieC) → P X = X := fun X hX => by
+    funext i; exact piProj_self hG (hX i)
+  let D' : Set (ι → Mat) := P ⁻¹' D
+  have hD' : IsOpen D' := hD.preimage P.continuous
+  have hD'c : Convex ℝ D' := hDc.linear_preimage (P.toLinearMap.restrictScalars ℝ)
+  let V : Set (ι → Mat) := D' ∩ {X | ∀ i, X i ∈ G.lie}
+  have hVo : ∀ Z₀ ∈ V, ∃ ε > 0, ∀ Z, (∀ i, Z i ∈ G.lie) → ‖Z - Z₀‖ < ε → Z ∈ V := by
+    intro Z₀ hZ₀
+    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hD' Z₀ hZ₀.1
+    exact ⟨ε, hε, fun Z hZ hd => ⟨hball (by rw [mem_ball, dist_eq_norm]; exact hd), hZ⟩⟩
+  have hV0 : (0 : ι → Mat) ∈ V := ⟨by show P 0 ∈ D; rw [map_zero]; exact h0, fun _ => G.zero_mem_lie⟩
+  have hDiff : DifferentiableOn ℂ (fun X => F (P X) - H (P X)) D' := by
+    intro X hX
+    have h1 : AnalyticAt ℂ (fun X => F (P X)) X := (hF (P X) hX (hP X)).comp (P.analyticAt X)
+    have h2 : AnalyticAt ℂ (fun X => H (P X)) X := (hH (P X) hX (hP X)).comp (P.analyticAt X)
+    exact (h1.sub h2).differentiableAt.differentiableWithinAt
+  have hzero : ∀ Z ∈ V, (fun X => F (P X) - H (P X)) Z = 0 := by
+    intro Z hZ
+    have hfix : P Z = Z := hFix Z fun i => G.lie_subset_lieC (hZ.2 i)
+    have hZD : Z ∈ D := by have := hZ.1; change P Z ∈ D at this; rwa [hfix] at this
+    simp only [hfix, hReal Z hZD hZ.2, sub_self]
+  intro X hX hXl
+  have hXD : X ∈ D' := by show P X ∈ D; rw [hFix X hXl]; exact hX
+  have h := RealPoints.real_points_i G hGc hD' hD'c inter_subset_left (fun Z hZ => hZ.2) hVo ⟨0, hV0⟩ hDiff hzero
+    X hXD hXl
+  have hfix := hFix X hXl
+  simp only [hfix, sub_eq_zero] at h
+  exact h
+
+end RetainedSmallField
+end CoreLean
+
+end

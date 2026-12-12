@@ -139,9 +139,9 @@ configurations on the bonds `Bd` with values in `M_N(ℂ)`, invariant under the 
 and `E^{(n)} = D^nF(0)`, `F(B) = E(e^{iB})`. Then `E` is invariant under the complex gauge transformations `e^{iλ}` near
 `id`, `λ` with values in `𝔤^c`, and for `λ` with values in `𝔤^c`, `dλ(b) = λ(b₊) - λ(b₋)`,
 `δ_λB(b) = i[λ(b₋), B(b)] - ½i[B(b), dλ(b)]`:
-(i) `⟨E^{(1)}, i[λ(b₋), B₁(b)]⟩ = ⟨E^{(2)}, dλ, B₁⟩ + ½⟨E^{(1)}, i[B₁, dλ]⟩` for all fields `B₁`;
+(i) `⟨E^{(1)}, i[λ(b₋), B₁(b)]⟩ = ⟨E^{(2)}, dλ, B₁⟩ + ½⟨E^{(1)}, i[B₁, dλ]⟩` for the fields `B₁` with values in `𝔤^c`;
 (ii) if the centre of `𝔤` is trivial, `E^{(1)} = 0` on the unit fields and `⟨E^{(2)}, dλ, B₁⟩ = 0`;
-(iii) if the centre of `𝔤` is trivial, `eq:ward-three` for unit fields, and `eq:ward-four` (for all fields). -/
+(iii) if the centre of `𝔤` is trivial, `eq:ward-three` for unit fields, and `eq:ward-four` for unit fields. -/
 theorem retained_ward [NeZero N] (hG : G.LieInput) {Bd St : Type*} [Fintype Bd] [Fintype St] (mn pl : Bd → St)
     (E : (Bd → Mat) → ℂ) {ρ : ℝ} (hρ : 0 < ρ) (hE : AnalyticOnNhd ℂ E (Metric.ball 1 ρ))
     (hinv : ∀ (u : St → G.carrier) (U : Bd → Mat), U ∈ Metric.ball 1 ρ →
@@ -159,15 +159,15 @@ theorem retained_ward [NeZero N] (hG : G.LieInput) {Bd St : Type*} [Fintype Bd] 
     let cc : (St → Mat) → (Bd → Mat) → (Bd → Mat) → Bd → Mat := fun l u v b => com (u b) (com (v b) (dl l b))
     (∃ ε > 0, ∀ (B : Bd → Mat) (l : St → Mat), (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
       E (Ward.gauge mn pl l (Ward.expI B)) = E (Ward.expI B)) ∧
-    (∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ : Bd → Mat,
+    (∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ : Bd → Mat, (∀ b, B₁ b ∈ gc) →
       D 1 (fun _ b => Complex.I • com (l (mn b)) (B₁ b)) =
         D 2 ![dl l, B₁] + 1 / 2 * D 1 (fun _ b => Complex.I • com (B₁ b) (dl l b))) ∧
     (TrivialCentre G → (∀ B : Bd → Mat, (∀ b, B b ∈ gc) → D 1 (fun _ => B) = 0) ∧
       ∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ : Bd → Mat, (∀ b, B₁ b ∈ gc) → D 2 ![dl l, B₁] = 0) ∧
     (TrivialCentre G → ∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ B₂ : Bd → Mat, (∀ b, B₁ b ∈ gc) →
       (∀ b, B₂ b ∈ gc) → D 3 ![B₁, B₂, dl l] = D 2 ![B₁, δ l B₂] + D 2 ![B₂, δ l B₁]) ∧
-    (∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ B₂ B₃ : Bd → Mat,
-      D 4 ![B₁, B₂, B₃, dl l] =
+    (∀ (l : St → Mat), (∀ x, l x ∈ gc) → ∀ B₁ B₂ B₃ : Bd → Mat, (∀ b, B₁ b ∈ gc) → (∀ b, B₂ b ∈ gc) →
+      (∀ b, B₃ b ∈ gc) → D 4 ![B₁, B₂, B₃, dl l] =
         D 3 ![B₁, B₂, δ l B₃] + D 3 ![B₁, B₃, δ l B₂] + D 3 ![B₂, B₃, δ l B₁] +
           1 / 12 * (D 2 ![B₁, cc l B₂ B₃ + cc l B₃ B₂] + D 2 ![B₂, cc l B₁ B₃ + cc l B₃ B₁] +
             D 2 ![B₃, cc l B₁ B₂ + cc l B₂ B₁])) := by
@@ -181,9 +181,9 @@ theorem retained_ward [NeZero N] (hG : G.LieInput) {Bd St : Type*} [Fintype Bd] 
     GaugeGroup.commutator_mem_lieC hG ha hc
   set W := Ward.WardData.ofReal mn pl (lieReal hG) gc gc_lie zero_le_one hdec E hρ hE hreal
   refine ⟨Ward.complex_invariance mn pl (lieReal hG) gc zero_le_one hdec E hρ hE hreal,
-    fun l hl B₁ => W.ward_i l hl B₁, fun hc => ⟨fun B hB => W.D1_eq_zero ?_ B hB,
+    fun l hl B₁ hB₁ => W.ward_i l hl B₁ hB₁, fun hc => ⟨fun B hB => W.D1_eq_zero ?_ B hB,
       fun l hl B₁ hB₁ => W.ward_ii ?_ l hl B₁ hB₁⟩, fun hc l hl B₁ B₂ hB₁ hB₂ =>
-      W.ward_three ?_ l hl B₁ B₂ hB₁ hB₂, fun l hl B₁ B₂ B₃ => W.ward_four l hl B₁ B₂ B₃⟩
+      W.ward_three ?_ l hl B₁ B₂ hB₁ hB₂, fun l hl B₁ B₂ B₃ hB₁ hB₂ hB₃ => W.ward_four l hl B₁ B₂ B₃ hB₁ hB₂ hB₃⟩
   all_goals exact perfect_of_trivialCentre hG hc
 
 end RetainedWard

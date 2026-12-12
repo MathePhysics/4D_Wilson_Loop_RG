@@ -78,18 +78,21 @@ lemma norm_ntr_le_opNorm [NeZero N] (X : Mat) : ‖ntr X‖ ≤ ‖X‖ :=
 /-- The expansion of the summand of the action for one plaquette, to the second order with a cubic
 remainder: the first-order coefficient is `a² tr(Im U(∂p) (D_U A)(p))`, the second-order one
 `a⁴ tr((D_U A)(p)²) + (summand of eq:hessian-form)`. -/
-theorem actionTerm_expansion [NeZero N] (ha : a ≠ 0) (A : Form1 N n) (U : Config N n)
-    (μ ν : Fin 4) (x : Site n) : ∃ K : ℝ, ∀ s : ℂ, ‖s‖ ≤ 1 →
+theorem actionTerm_expansion_le [NeZero N] (ha : a ≠ 0) (A : Form1 N n) (U : Config N n)
+    (μ ν : Fin 4) (x : Site n) (s : ℂ) (hs : ‖s‖ ≤ 1) :
       ‖actionTerm (expMul a (s • A) U) μ ν x - actionTerm U μ ν x -
         s * (a ^ 2 * ntr (imW (plaq U μ ν x) * D1 a U A μ ν x)) -
-        s ^ 2 / 2 * (a ^ 4 * ntr (D1 a U A μ ν x ^ 2) + hessTerm a A U μ ν x)‖ ≤ K * ‖s‖ ^ 3 := by
+        s ^ 2 / 2 * (a ^ 4 * ntr (D1 a U A μ ν x ^ 2) + hessTerm a A U μ ν x)‖ ≤
+      (‖(plaq U μ ν x : Mat)‖ + ‖(((plaq U μ ν x)⁻¹ : GLN) : Mat)‖) / 2 *
+        ((‖a‖ * (‖pexp A U μ ν x 2‖ + ‖pexp A U μ ν x 3‖ + ‖pexp A U μ ν x 0‖ + ‖pexp A U μ ν x 1‖)) ^ 3 *
+          Real.exp (‖a‖ * (‖pexp A U μ ν x 2‖ + ‖pexp A U μ ν x 3‖ + ‖pexp A U μ ν x 0‖ +
+            ‖pexp A U μ ν x 1‖))) * ‖s‖ ^ 3 := by
   set B := pexp A U μ ν x with hB
   set P : Mat := (plaq U μ ν x : Mat)
   set Pinv : Mat := (((plaq U μ ν x)⁻¹ : GLN) : Mat)
   set D := D1 a U A μ ν x
   set c : ℝ := ‖a‖ * (‖B 2‖ + ‖B 3‖ + ‖B 0‖ + ‖B 1‖) with hc
   have hc0 : 0 ≤ c := by positivity
-  refine ⟨(‖P‖ + ‖Pinv‖) / 2 * (c ^ 3 * Real.exp c), fun s hs => ?_⟩
   set Y : Fin 4 → Mat := fun k => (s * a) • B k with hY
   -- the plaquette and its inverse in terms of the `Y_k`
   have hexp : ∀ k, exp (s • ((I * a) • B k)) = exp (I • Y k) ∧
@@ -190,6 +193,15 @@ theorem actionTerm_expansion [NeZero N] (ha : a ≠ 0) (A : Form1 N n) (U : Conf
     _ ≤ 2⁻¹ * (‖P‖ * (‖s‖ ^ 3 * (c ^ 3 * Real.exp c)) +
           ‖Pinv‖ * (‖s‖ ^ 3 * (c ^ 3 * Real.exp c))) := by gcongr
     _ = (‖P‖ + ‖Pinv‖) / 2 * (c ^ 3 * Real.exp c) * ‖s‖ ^ 3 := by ring
+
+/-- The expansion of the summand of the action for one plaquette, to the second order with a cubic
+remainder (`actionTerm_expansion_le` with an unnamed constant). -/
+theorem actionTerm_expansion [NeZero N] (ha : a ≠ 0) (A : Form1 N n) (U : Config N n)
+    (μ ν : Fin 4) (x : Site n) : ∃ K : ℝ, ∀ s : ℂ, ‖s‖ ≤ 1 →
+      ‖actionTerm (expMul a (s • A) U) μ ν x - actionTerm U μ ν x -
+        s * (a ^ 2 * ntr (imW (plaq U μ ν x) * D1 a U A μ ν x)) -
+        s ^ 2 / 2 * (a ^ 4 * ntr (D1 a U A μ ν x ^ 2) + hessTerm a A U μ ν x)‖ ≤ K * ‖s‖ ^ 3 :=
+  ⟨_, actionTerm_expansion_le a ha A U μ ν x⟩
 
 /-! ### The sums over the plaquettes -/
 

@@ -295,6 +295,11 @@ structure RegularTerms (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ E₀ κ : �
     ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) →
       permutePair S P q ∈ pairSpace₂ Q j _ α₀ α₁ →
       E _ (permutePair S P q) (P.applyT z) = E X q z
+  /-- (vii) The terms do not depend on the second entry at the bonds of `X` which are not interior (the remark after
+  `def:regular-terms`; the clause is missing from the core's definition, see `FINDINGS.md`). -/
+  interior_local : ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
+    ∀ q' ∈ pairSpace₂ Q j X α₀ α₁, q.1 = q'.1 →
+      (∀ b : XBonds S X, IsInteriorBond S (fineSet S X) b.val.1 b.val.2 → q.2 b = q'.2 b) → E X q z = E X q' z
 
 end RetainedSmallField
 end CoreLean

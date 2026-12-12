@@ -4,10 +4,11 @@
 The data (`WardData`): configurations on the bonds `Bd` with values in `𝔸` (`M_N(ℂ)` in the core), the
 ends `b₋ = mn b`, `b₊ = pl b`, a complex subspace `𝔤^c ⊂ 𝔸` closed under commutators, and a function `E`
 analytic on a ball about the trivial configuration and invariant under the complex gauge transformations
-`e^{iλ}` near `id` with `λ` in `𝔤^c` (derived from the real invariance in `WardComplex.lean`).
+`e^{iλ}` near `id` with `λ` in `𝔤^c`, at the configurations `e^{iB}` with `B` in `𝔤^c` (derived from the real
+invariance in `WardComplex.lean`, or for a function of the `𝔤^c`-valued data, `prop:near-derivatives`(iii)).
 `E^{(n)} = D^nF(0)` for `F(B) = E(e^{iB})`, a symmetric `n`-linear form (`ContDiffAt.iteratedFDeriv_comp_perm`);
-the identities are proved for all fields with values in `𝔸` where the core has unit fields, and the
-statements which use the triviality of the centre are proved for fields with values in `𝔤^c`. The
+the identities are proved for the fields with values in `𝔤^c`, the core's unit fields (the invariance is used along
+the rays `sB` of the fields and in the direction `λ` only). The
 triviality of the centre enters as `𝔤^c = [𝔤^c, 𝔤^c]` (`Perfect`), which is what the core's proof of (ii)
 uses: a linear form on `𝔤^c` which vanishes on the commutators `[λ, B]` vanishes.
 -/
@@ -106,7 +107,7 @@ structure WardData (𝔸 Bd St : Type*) [NormedRing 𝔸] [NormedAlgebra ℂ �
   ρ_pos : 0 < ρ
   ε_pos : 0 < ε
   analytic : AnalyticOnNhd ℂ E (Metric.ball 1 ρ)
-  inv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
+  inv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ b, B b ∈ gc) → (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
     E (gauge mn pl l (expI B)) = E (expI B)
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℂ 𝔸] [CompleteSpace 𝔸] [NormOneClass 𝔸]
@@ -177,12 +178,13 @@ lemma wh2_eq (l : St → 𝔸) (B : Bd → 𝔸) :
     neg_mul, smul_neg, mul_assoc]
   module
 
-/-- `lem:ward`(i): `⟨E^{(1)}, i[λ(b₋), B₁(b)]⟩ = ⟨E^{(2)}, dλ, B₁⟩ + ½⟨E^{(1)}, i[B₁, dλ]⟩`. -/
-theorem ward_i (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ : Bd → 𝔸) :
+/-- `lem:ward`(i): `⟨E^{(1)}, i[λ(b₋), B₁(b)]⟩ = ⟨E^{(2)}, dλ, B₁⟩ + ½⟨E^{(1)}, i[B₁, dλ]⟩` for `B₁` with values in
+`𝔤^c`. -/
+theorem ward_i (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ : Bd → 𝔸) (hB₁ : ∀ b, B₁ b ∈ W.gc) :
     W.D 1 (fun _ b => Complex.I • com (l (W.mn b)) (B₁ b)) =
       W.D 2 ![W.dl l, B₁] + 1 / 2 * W.D 1 (fun _ b => Complex.I • com (B₁ b) (W.dl l b)) := by
   obtain ⟨-, h1, -, -⟩ :=
-    ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B₁
+    ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B₁ hB₁
   have e1 : rayVec B₁ (wh0 W.mn W.pl l) 1 = ![B₁, -W.dl l] := by
     rw [wh0_eq]; funext j; fin_cases j <;> rfl
   have e2 : rayVec B₁ (wh1 W.mn W.pl l B₁) 0 = fun _ => W.δ l B₁ := by
@@ -209,10 +211,10 @@ theorem D1_eq_zero (hperf : W.Perfect) (B : Bd → 𝔸) (hB : ∀ b, B b ∈ W.
     W.D 1 (fun _ => B) = 0 := by
   classical
   -- `(i)` with a constant `λ ≡ a`: `E^{(1)}[i[a, B₁]] = 0`
-  have hconst : ∀ a ∈ W.gc, ∀ B₁ : Bd → 𝔸,
+  have hconst : ∀ a ∈ W.gc, ∀ B₁ : Bd → 𝔸, (∀ b, B₁ b ∈ W.gc) →
       fderiv ℂ (W.E ∘ expI) 0 (fun b => Complex.I • com a (B₁ b)) = 0 := by
-    intro a ha B₁
-    have h := W.ward_i (fun _ => a) (fun _ => ha) B₁
+    intro a ha B₁ hB₁
+    have h := W.ward_i (fun _ => a) (fun _ => ha) B₁ hB₁
     have hdl : W.dl (fun _ => a) = 0 := by funext b; simp [dl]
     rw [hdl] at h
     have h0 : W.D 2 ![(0 : Bd → 𝔸), B₁] = 0 := by
@@ -233,7 +235,10 @@ theorem D1_eq_zero (hperf : W.Perfect) (B : Bd → 𝔸) (hB : ∀ b, B b ∈ W.
     induction hv using Submodule.span_induction with
     | mem w hw =>
       obtain ⟨a, ha, c, hc, rfl⟩ := hw
-      have h := hconst a ha (Pi.single b (-(Complex.I • c)) : Bd → 𝔸)
+      have h := hconst a ha (Pi.single b (-(Complex.I • c)) : Bd → 𝔸) (fun b' => by
+        by_cases hb : b' = b
+        · subst hb; rw [Pi.single_eq_same]; exact W.gc.neg_mem (W.gc.smul_mem _ hc)
+        · rw [Pi.single_eq_of_ne hb]; exact W.gc.zero_mem)
       have e : (fun b' => Complex.I • com a ((Pi.single b (-(Complex.I • c)) : Bd → 𝔸) b')) =
           Pi.single b (com a c) := by
         funext b'
@@ -266,7 +271,7 @@ lemma δ_mem (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B : Bd → 𝔸) (hB 
 /-- `lem:ward`(ii), second statement: `⟨E^{(2)}, dλ, B₁⟩ = 0` for `B₁` with values in `𝔤^c`. -/
 theorem ward_ii (hperf : W.Perfect) (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ : Bd → 𝔸)
     (hB₁ : ∀ b, B₁ b ∈ W.gc) : W.D 2 ![W.dl l, B₁] = 0 := by
-  have h := W.ward_i l hl B₁
+  have h := W.ward_i l hl B₁ hB₁
   rw [W.D1_eq_zero hperf _ (fun b => W.gc.smul_mem _ (W.com_mem (hl _) (hB₁ b))),
     W.D1_eq_zero hperf _ (fun b => W.gc.smul_mem _ (W.com_mem (hB₁ b) (W.dl_mem l hl b)))] at h
   linear_combination -h
@@ -328,7 +333,7 @@ theorem ward_three (hperf : W.Perfect) (l : St → 𝔸) (hl : ∀ x, l x ∈ W.
     (fun x y hx hy b => W.gc.add_mem (hx b) (hy b))
     (fun B hB => by
       obtain ⟨-, -, h2, -⟩ :=
-        ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B
+        ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B hB
       have e0 : rayVec B (wh0 W.mn W.pl l) 2 = ![B, B, -W.dl l] := by
         rw [wh0_eq]; funext j; fin_cases j <;> rfl
       have e1 : rayVec B (wh1 W.mn W.pl l B) 1 = ![B, W.δ l B] := by
@@ -348,12 +353,13 @@ theorem ward_three (hperf : W.Perfect) (l : St → 𝔸) (hl : ∀ x, l x ∈ W.
   try simp only at key
   linear_combination key
 
-/-- `lem:ward`(iii), `eq:ward-four`: for all `B₁, B₂, B₃`,
+/-- `lem:ward`(iii), `eq:ward-four`: for `B₁, B₂, B₃` with values in `𝔤^c`,
 `⟨E^{(4)}, B₁, B₂, B₃, dλ⟩ = Σ_{(i,j,l), i<j}⟨E^{(3)}, B_i, B_j, δ_λB_l⟩
 + (1/12)Σ_{(i,j,l), j<l}⟨E^{(2)}, B_i, [B_j, [B_l, dλ]] + [B_l, [B_j, dλ]]⟩` (`T4`). -/
-theorem ward_four (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ B₂ B₃ : Bd → 𝔸) :
+theorem ward_four (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ B₂ B₃ : Bd → 𝔸) (hB₁ : ∀ b, B₁ b ∈ W.gc)
+    (hB₂ : ∀ b, B₂ b ∈ W.gc) (hB₃ : ∀ b, B₃ b ∈ W.gc) :
     W.D 4 ![B₁, B₂, B₃, W.dl l] = W.T4 l B₁ B₂ B₃ := by
-  have key := polar3 (x := B₁) (y := B₂) (z := B₃) (fun _ : Bd → 𝔸 => True)
+  have key := polar3 (x := B₁) (y := B₂) (z := B₃) (fun B : Bd → 𝔸 => ∀ b, B b ∈ W.gc)
     (fun x y z => W.D 4 ![x, y, z, W.dl l] - W.T4 l x y z)
     (fun x x' y z => by
       simp only [T4]
@@ -369,10 +375,10 @@ theorem ward_four (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ B₂ B₃ :
       simp only [T4]
       rw [W.D4_swap12, W.D3_swap y z, add_comm (W.cc l y z) (W.cc l z y)]
       ring)
-    (fun _ _ _ _ => trivial)
-    (fun B _ => by
+    (fun x y hx hy b => W.gc.add_mem (hx b) (hy b))
+    (fun B hB => by
       obtain ⟨-, -, -, h3⟩ :=
-        ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B
+        ward_diagonal W.mn W.pl W.gc W.E W.ρ_pos W.ε_pos W.analytic W.inv l hl B hB
       have e0 : rayVec B (wh0 W.mn W.pl l) 3 = ![B, B, B, -W.dl l] := by
         rw [wh0_eq]; funext j; fin_cases j <;> rfl
       have e1 : rayVec B (wh1 W.mn W.pl l B) 2 = ![B, B, W.δ l B] := by
@@ -386,7 +392,7 @@ theorem ward_four (l : St → 𝔸) (hl : ∀ x, l x ∈ W.gc) (B₁ B₂ B₃ :
       simp only [T4]
       rw [ml2_add1]
       linear_combination (-6 : ℂ) * h3)
-    trivial trivial trivial
+    hB₁ hB₂ hB₃
   try simp only at key
   linear_combination key
 

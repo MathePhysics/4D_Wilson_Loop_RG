@@ -8,11 +8,12 @@ import CoreLean.RetainedSupportMovedMinimiserTheorem
 `J_{n,X}(𝐔; U) = J(U_{n,X}(𝐔; U))`. They are built from the configuration `eq:support-moved-minimiser` of
 `lem:support-moved-minimiser`, whose retained form is `RetainedSupportMovedMinimiserAt`. That configuration is
 taken on the minimal sequence of `X` of order `n` (`minimalSeq`, block size `M_c`, separation `27`), with the
-support `X`, reblocked to the block size `M₁` as in `RetainedSupportMovedMinimiserUniformTheorem`.
+support `X`, reblocked to the block size `M₁` as in `RetainedSupportMovedMinimiserUniformTheoremWith`.
 
 * `DerivedConstants`: the constants of `lem:support-moved-minimiser` and `thm:background-field` (`M₁ = L^{m₁}`,
-  `R₁`, `R₂`, `a^v_0`, `a^v_1`, `B₃`, `C_d`, `C'_d`, `C_mm`, …). It carries the uniform theorem for these
-  constants (`uniform`). `derivedConstants_exist`: such constants exist (`retained_support_moved_minimiser`),
+  `R₁`, `R₂`, `a^v_0`, `a^v_1`, `B₃`, `C_d`, `C'_d`, `C_mm`, …, and the exponent `β_b` of the background field, which
+  the core takes to be `½(1 + β_d)`). It carries the uniform theorem for these
+  constants (`uniform`), with the covariance data of the inner chart (`RetainedSupportInnerCovariance`). `derivedConstants_exist`: such constants exist (`retained_support_moved_minimiser`),
   for every `C_d ≥ 1` and `C'_d > 0`.
 * `derivedData`: the data `V₀(c) = M^i(U)(c)` on the bonds of the layers of `𝐁_n(X)` with both ends in `X`.
   `derivedDeviation`: the function `B(c) = (1/i) log(M^i(𝐔)(c) V₀(c)^{-1})` (`eq:data-deviation`), with the
@@ -82,6 +83,7 @@ structure DerivedConstants (hG : G.LieInput) (L : ℕ) where
   B₆' : ℝ
   δ : ℝ
   ϱ : ℝ
+  βb : ℝ
   one_le_C_d : 1 ≤ C_d
   C_d'_pos : 0 < C_d'
   aV1'_pos : 0 < aV1'
@@ -91,6 +93,8 @@ structure DerivedConstants (hG : G.LieInput) (L : ℕ) where
   B₆_le : B₆ ≤ Cmm
   δ_pos : 0 < δ
   δ_le : δ ≤ δMax
+  βb_pos : 0 < βb
+  βb_lt_one : βb < 1
   uniform : ∀ S : SeqDom, S.L = L → ∀ hm : m₁ ≤ S.mM,
       S.L * R₂ * S.L ^ m₁ ≤ S.L ^ S.mM → 27 ≤ S.R →
       ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
@@ -101,24 +105,26 @@ structure DerivedConstants (hG : G.LieInput) (L : ℕ) where
     ∀ (ε : ℝ), 0 ≤ ε → C_d' * ε ≤ aV1' →
     ∀ (V₀ : LBond T → Matˣ) (U₀ : SupportedConfig T Wf N),
       (∀ c, V₀ c ∈ G.carrier) → SupportedRegularData T Wf V₀ ε →
-      SupportedRegularField T hG Wf U₀ (B₃ * ε) → SupportedMinimalField T hG Wf aV0 V₀ U₀ →
+      SupportedMinimalField T hG Wf aV0 V₀ U₀ →
       let U := supportedConfigValue T Wf U₀
       ∃ (hΩ : T.IsWide Ω) (D : Forms[T] → Layer[T,Ω]) (F₀ : Lie[T,hG] → Forms[T]),
         RetainedSupportMovedMinimiserAt (S := T) hG Wf Ω hΩ U V₀ D F₀ (C_d * ε) aV0 Cmm ∧
-        RetainedSupportedInnerBackgroundAt (S := T) hG Ω U V₀ D F₀ (C_d * ε) δ (1 / 2) B₆ B₆' ∧
-        RetainedSupportMovedBackgroundContinuationAt (S := T) hG Wf Ω hΩ U V₀ D F₀ ε aV0 C_d C_d'
+        RetainedSupportedInnerBackgroundAt (S := T) hG Ω U V₀ D F₀ (C_d * ε) δ βb B₆ B₆' ∧
+        RetainedSupportMovedBackgroundContinuationAt (S := T) hG Wf Ω hΩ U V₀ D F₀ ε aV0 C_d C_d' ∧
+        RetainedSupportInnerCovariance hG T Ω U V₀ D F₀ (C_d * ε)
 
-/-- **The constants exist** (`retained_support_moved_minimiser`), for every `C_d ≥ 1` and `C'_d > 0`. -/
+/-- **The constants exist** (`retained_support_moved_minimiser`), for every `C_d ≥ 1`, `C'_d > 0`, and exponent
+`β_b ∈ (0, 1)` of the background field. -/
 theorem derivedConstants_exist (R : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ) {C_d C_d' : ℝ} (hC_d : 1 ≤ C_d)
-    (hC_d' : 0 < C_d') :
-    ∃ P : DerivedConstants hG R.L, P.C_d = C_d ∧ P.C_d' = C_d' ∧ mMin ≤ P.m₁ ∧ 2 ≤ P.m₁ ∧
+    (hC_d' : 0 < C_d') {βb : ℝ} (hβb : 0 < βb) (hβb' : βb < 1) :
+    ∃ P : DerivedConstants hG R.L, P.C_d = C_d ∧ P.C_d' = C_d' ∧ P.βb = βb ∧ mMin ≤ P.m₁ ∧ 2 ≤ P.m₁ ∧
       21 * R.L ≤ P.R₁ ∧ R.L * (20 + 5 * P.R₁) + 6 ≤ P.R₂ ∧ 0 < P.aV0 ∧ 0 < P.aV1 ∧ 1 ≤ P.B₃ := by
   obtain ⟨m₁, R₁, R₂, aV0, aV1, B₃, δMax, hm, hm₂, hR₁, hR₂, haV0, haV1, hB₃, -, -, -, hU⟩ :=
-    retained_support_moved_minimiser R hG hGc hconn mMin hC_d hC_d'
+    retained_support_moved_minimiser R hG hGc hconn mMin hC_d hC_d' hβb hβb'
   obtain ⟨aV1', Cmm, B₆, B₆', δ, ϱ, haV1', haV1'', hB₆, hB₆', hCmm, hδ, hδ', hUniform⟩ := hU
-  exact ⟨⟨m₁, R₁, R₂, aV0, aV1, B₃, C_d, C_d', δMax, aV1', Cmm, B₆, B₆', δ, ϱ, hC_d, hC_d', haV1', haV1'',
-    hB₆, hB₆', hCmm, hδ, hδ', hUniform⟩, rfl, rfl, hm, hm₂, hR₁, hR₂, haV0, haV1, hB₃⟩
+  exact ⟨⟨m₁, R₁, R₂, aV0, aV1, B₃, C_d, C_d', δMax, aV1', Cmm, B₆, B₆', δ, ϱ, βb, hC_d, hC_d', haV1', haV1'',
+    hB₆, hB₆', hCmm, hδ, hδ', hβb, hβb', hUniform⟩, rfl, rfl, rfl, hm, hm₂, hR₁, hR₂, haV0, haV1, hB₃⟩
 
 /-! ### Axial gauge and the moved configuration -/
 

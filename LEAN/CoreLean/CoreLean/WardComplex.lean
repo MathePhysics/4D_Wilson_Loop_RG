@@ -154,7 +154,7 @@ def WardData.ofReal (mn pl : Bd → St) (g : Submodule ℝ 𝔸) (gc : Submodule
   ρ_pos := hρ
   ε_pos := (complex_invariance mn pl g gc hK hdec E hρ hE hreal).choose_spec.1
   analytic := hE
-  inv := (complex_invariance mn pl g gc hK hdec E hρ hE hreal).choose_spec.2
+  inv := fun B l _ hl hB hlε => (complex_invariance mn pl g gc hK hdec E hρ hE hreal).choose_spec.2 B l hl hB hlε
 
 end Ward
 
