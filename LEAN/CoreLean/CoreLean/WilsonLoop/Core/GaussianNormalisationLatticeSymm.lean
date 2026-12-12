@@ -345,7 +345,7 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
   have _ := @RetainedSmallField.SignedPerm.pairLB_isoLBCLE
   -- planned: the weight of upstream's transport `isoLB` at the layer `n` is `V^{(n)}`, the
   -- hypothesis of `LatticeSymm.layerEmbed_formPullback`
-  have _ := agreesAtLayer_torusUnitData hG hr hU hl hd
+  have _ := agreesAtLayer_torusUnitData hG hd.pair
   sorry
 
 end Torus

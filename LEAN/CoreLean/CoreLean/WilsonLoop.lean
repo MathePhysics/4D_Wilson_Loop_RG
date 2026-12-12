@@ -230,6 +230,7 @@ import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
 import CoreLean.WilsonLoop.Core.MeanTransportDilation
 import CoreLean.WilsonLoop.Core.MeanTransportTests
+import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimalSequence

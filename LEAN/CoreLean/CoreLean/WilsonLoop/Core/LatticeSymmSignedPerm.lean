@@ -2,6 +2,7 @@ import CoreLean.UnitLatticeIVLandau
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.UnitForm
 
@@ -60,8 +61,8 @@ The two conventions differ in one respect: upstream transports a configuration f
   forms of the unit lattice in the functions on the bonds of the layers (Core `def:unit-form`)
   carries the pull-back of the forms to upstream's transport `isoLB`, at a configuration which
   agrees with upstream's average at the layer (`AgreesAtLayer`).
-* `CoreLean.WilsonLoop.agreesAtLayer_torusUnitData` (owed): the average `V^{(n)}` of the torus
-  data agrees with upstream's at the layer `n`.
+* `CoreLean.WilsonLoop.agreesAtLayer_torusUnitData`: the average `V^{(n)}` of the torus data
+  agrees with upstream's at the layer `n` where the transports read by its pair are means.
 
 ## Implementation notes
 
@@ -502,25 +503,23 @@ section Torus
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
 
+omit [NeZero N] in
 /-- **The average `V^{(n)}` of the torus data agrees with upstream's holomorphic average at the
-layer `n`** (Core `def:average`, `lem:average-domain`(i)): under the hypotheses of
-`unitForm_torusUnitData_act` (the radius a logarithm radius, `U` with values in `G`, the loops of
-`V^{(n)}` strictly inside the ball, and the transports read by the form means), the Core's average
+layer `n`** (Core `def:average`, `def:unit-form`): if the transports read by the operators of the
+pair of the torus data are means (`PairConcrete.Data.HasMeanTransports`, the part `pair` of the
+hypothesis `UnitFormData.HasMeanTransports` of `unitForm_torusUnitData_act`), the Core's average
 `V^{(n)} = M^n(U)` (`Average.InBall r`, `Average.logU`) is upstream's `Mⁿ(U)` (domain `True`,
 series `LogM`) at the bonds of the layer `n` of the old sequence, the weight of upstream's
-transport `isoLB` there.  The agreement of the averages below the layers
-(`PairConcrete.Data.AgreesWithHolomorphic`) stops at the scales `l < n`; at the scale `n` the loops
-of `M^{n-1}(U)` at the blocks of the layer lie inside the ball, where `Average.logU` is the series
-`LogM` (`lem:average-domain`(i)).
-
-Owed. -/
-theorem agreesAtLayer_torusUnitData [CompactSpace G.carrier] (hr : G.IsLogRadius r)
-    {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
-    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) :
+transport `isoLB` there.  The cone condition of the mean transports at a bond of the layer asks the
+loops of every average below the bond in the ball, where `Average.logU` is the series `LogM`, so
+that every average of the cone takes the first branch of `eq:average`
+(`Mpow_LogM_eq_unitConfig`); the agreement includes the scale `n` of the layer itself, where
+`PairConcrete.Data.AgreesWithHolomorphic` stops at the scales `l < n`. -/
+theorem agreesAtLayer_torusUnitData {U : Config N S.size}
+    (hd : (torusUnitData hG S e he R r n hn U).pair.HasMeanTransports) :
     AgreesAtLayer (torusUnitData hG S e he R r n hn U).S (torusUnitData hG S e he R r n hn U).U n
-      (torusUnitData hG S e he R r n hn U).nn_eq (torusUnitData hG S e he R r n hn U).config := by
-  sorry
+      (torusUnitData hG S e he R r n hn U).nn_eq (torusUnitData hG S e he R r n hn U).config :=
+  fun _ hc ↦ Mpow_LogM_eq_unitConfig hd _ hc
 
 end Torus
 
