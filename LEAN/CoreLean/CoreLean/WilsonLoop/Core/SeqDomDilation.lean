@@ -1,4 +1,5 @@
 import CoreLean.RetainedGaugeTruncation
+import CoreLean.WilsonLoop.Core.PairingReindex
 import CoreLean.WilsonLoop.Core.TorusDilation
 
 /-!
@@ -10,8 +11,10 @@ number `k` of scales in the units `a_k = 1`, with the spacings `a_j = L^{j-k}`. 
 sequence read in the units of another scale has `(k', m_𝕋')` with `m_𝕋' + k' = m_𝕋 + k`: the
 fine lattice is the same, and every length (`ℓ_𝕋`, `a_j`, `a₀`, the spacings `a_c`, `a_y` of the
 bonds of the layers and of the points of `𝐁`) is multiplied by `λ = L^{k-k'}`.  This is the change
-of units of [WL] (the proof of `lem:infinite-volume`), used there to compare the functional of the
-level `j + 1` of the step `n + 1` with the one of the step `j + 1` (`λ = L^{n-j}`).
+of units of [WL] (the proof of `lem:infinite-volume`: the units of each step `n` are those in which
+`a_n = 1`).  The Supplement (the proof of `S-prop:gaussian-total`) uses it to compare the moment of
+the level `j + 1` on the torus of the step `n + 1` with the coefficient of the step `j + 1`
+(`λ = L^{n-j}`).
 
 This file defines the relation and transports the index sets of upstream's operators along it.
 
@@ -118,14 +121,16 @@ theorem dilation_trans : (S.dilation S').trans (S'.dilation S'') = S.dilation S'
 /-- The dilation multiplies the norm by the factor. -/
 theorem norm_dilation (z : Tor (ellT S.L S.mT)) :
     ‖S.dilation S' z‖ = S.dilationFactor S' * ‖z‖ :=
-  norm_torDilate Fact.out Fact.out z
+  (norm_torDilate _ _ z).trans (by rw [← dilationFactor, abs_of_pos (S.dilationFactor_pos S')])
 
 /-- The dilation multiplies the distance by the factor. -/
 theorem dist_dilation (z w : Tor (ellT S.L S.mT)) :
     dist (S.dilation S' z) (S.dilation S' w) = S.dilationFactor S' * dist z w :=
-  dist_torDilate Fact.out Fact.out z w
+  (dist_torDilate _ _ z w).trans (by rw [← dilationFactor, abs_of_pos (S.dilationFactor_pos S')])
 
 /-- The lattice `T^{(j)}` lies in the fine lattice `T^{(0)}`. -/
+-- Upstream's `SFBounds.T_zero_of_mem` states the same for `j ≤ k`, in a file far down the
+-- import tree; this form has no bound on `j` and needs only `LatticesTorus`.
 theorem TL_subset_TL_zero (j : ℕ) : S.TL j ⊆ S.TL 0 := by
   have e := sp_sub (L := S.L) (k := S.k) j j le_rfl
   rw [Nat.sub_self] at e
@@ -248,7 +253,8 @@ theorem dilation_step (j : ℕ) (μ : Fin 4) : S.dilation S' (step S j μ) = ste
   by_cases hν : ν = μ
   · simp only [dilation, torDilate_apply, step, hν, ↓reduceIte, AddCircle.equivAddCircle_apply_mk,
       h.sp_eq, dilationFactor]
-    ring_nf
+    congr 1
+    ring
   · simp [dilation, step, hν]
 
 /-- A point lies in the layer `Γ_j` if and only if its dilation lies in `Γ'_j`. -/
@@ -298,6 +304,7 @@ theorem lbondEquiv_symm_val (c : LBond S') :
   rfl
 
 /-- The inverse of the transport of the bonds is the transport back. -/
+@[simp]
 theorem lbondEquiv_symm : h.lbondEquiv.symm = h.symm.lbondEquiv :=
   Equiv.ext fun _ ↦ Subtype.ext rfl
 
@@ -330,6 +337,7 @@ theorem bptEquiv_symm_val (y : BPt S') :
   rfl
 
 /-- The inverse of the transport of the points of `𝐁` is the transport back. -/
+@[simp]
 theorem bptEquiv_symm : h.bptEquiv.symm = h.symm.bptEquiv :=
   Equiv.ext fun _ ↦ Subtype.ext rfl
 
@@ -337,28 +345,6 @@ theorem bptEquiv_symm : h.bptEquiv.symm = h.symm.bptEquiv :=
 @[simp]
 theorem ay_bptEquiv (y : BPt S) : (h.bptEquiv y).ay = S.dilationFactor S' * y.ay :=
   h.sp_eq y.1.1
-
-omit h in
-/-- The weighted pairing `Σ_i w'_i tr f(i) g(i)` of functions transported along an equivalence
-`e` of the index sets is the pairing with the weights `w' ∘ e`. -/
-theorem _root_.CoreLean.ConcretePairing.wpair_comp_symm {ι ι' : Type*} [Fintype ι] [Fintype ι']
-    {N : ℕ} (e : ι ≃ ι') (w' : ι' → ℂ) (f g : ι → Matrix (Fin N) (Fin N) ℂ) :
-    wpair w' (f ∘ e.symm) (g ∘ e.symm) = wpair (w' ∘ e) f g := by
-  simp only [wpair_apply, Function.comp_apply]
-  exact Fintype.sum_equiv e.symm _ _ fun x ↦ by simp
-
-omit h in
-/-- The pairing `Σ_i a'_i⁴ tr f(i) g(i)` of functions transported along an equivalence `e` of the
-index sets with `a'_{e i} = λ a_i` is `λ⁴` times the pairing with the spacings `a`. -/
-theorem _root_.CoreLean.CriticalConcrete.pairF_comp_symm {ι ι' : Type*} [Fintype ι] [Fintype ι']
-    {N : ℕ} (e : ι ≃ ι') {a : ι → ℝ} {a' : ι' → ℝ} {t : ℝ} (ha : ∀ i, a' (e i) = t * a i)
-    (f g : ι → Matrix (Fin N) (Fin N) ℂ) :
-    CriticalConcrete.pairF a' (f ∘ e.symm) (g ∘ e.symm) =
-      ((t ^ 4 : ℝ) : ℂ) * CriticalConcrete.pairF a f g := by
-  simp only [CriticalConcrete.pairF]
-  rw [wpair_comp_symm]
-  simp only [wpair_apply, Function.comp_apply, ha, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ ↦ by push_cast; ring
 
 /-- **The pairing `Σ_c a_c⁴ tr μ(c) ν(c)` of the transported functions on the bonds of the layers
 is `λ⁴` times the pairing** (`λ` the factor of the dilation); with the scaling `λ⁴` of
@@ -402,7 +388,8 @@ theorem dilation_emb (x : Site (N0 S)) :
   funext ν
   simp only [dilation, torDilate_apply, emb, AddCircle.equivAddCircle_apply_mk,
     Site.val_cast_apply, h.eta_eq, dilationFactor]
-  ring_nf
+  congr 1
+  ring
 
 /-- **Upstream's coordinates commute with the dilation**: the site of `T'^{(j)}` of the dilation of
 a point `y` of the fine lattice is the site of `T^{(j)}` of `y`, transported along `nn_eq`

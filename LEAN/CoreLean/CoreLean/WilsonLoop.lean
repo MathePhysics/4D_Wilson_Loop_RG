@@ -260,6 +260,7 @@ import CoreLean.WilsonLoop.Core.PairMeanTransports
 import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
+import CoreLean.WilsonLoop.Core.PairingReindex
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.ParameterBoxDiff
 import CoreLean.WilsonLoop.Core.ParameterCoefficient

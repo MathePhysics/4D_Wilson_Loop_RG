@@ -152,6 +152,9 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.oldSeq
   have _ := @Lattices.SeqDom.IsDilation.crd_lbondEquiv
   have _ := @Lattices.SeqDom.IsDilation.pairLB_comp_symm
+  have _ := @Lattices.SeqDom.IsDilation.pairB_comp_symm
+  have _ := @Lattices.SeqDom.IsDilation.crd_bptEquiv
+  have _ := @DomainSeq.dilationFactor_torus_toSeqDom_torusChain
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at

@@ -59,7 +59,7 @@ namespace WilsonLoop.DomainSeq
 /-- **The torus sequences of two readings of a torus are dilations of each other**: on two scales
 with the same `L` and the same fine lattice (`m_𝕋' + k' = m_𝕋 + k`), the upstream sequences of the
 torus sequences `𝕋 = Ω_1 = ⋯ = Ω_p`, `p ≤ k, k'`, with the same block size `L^e` and separation
-`R`. -/
+`R`, are dilations of each other (`Lattices.SeqDom.IsDilation`). -/
 theorem isDilation_torus_toSeqDom {S S' : Scales} (hL : S'.L = S.L)
     (hmk : S'.mT + S'.k = S.mT + S.k) {e : ℕ} (he : e ≤ S.mT) (he' : e ≤ S'.mT) (R : ℕ)
     [NeZero R] {p : ℕ} (hp : p ≤ S.k) (hp' : p ≤ S'.k) :
