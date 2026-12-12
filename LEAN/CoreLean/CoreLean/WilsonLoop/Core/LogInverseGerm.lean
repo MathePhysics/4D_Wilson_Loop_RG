@@ -44,15 +44,12 @@ local notation "GLN" N => (Matrix (Fin N) (Fin N) ℂ)ˣ
 variable {N : ℕ} {X : Type*} [TopologicalSpace X]
 
 /-- **The inverse of a family of units is continuous where the family is**, read in a complete
-normed ring: inversion is continuous at the units (`NormedRing.inverse_continuousAt`). -/
+normed ring, whose units embed openly (`Units.isOpenEmbedding_val`) with continuous inversion. -/
 theorem ContinuousAt.coe_units_inv {R : Type*} [NormedRing R] [HasSummableGeomSeries R]
     {f : X → Rˣ} {p₀ : X} (hf : ContinuousAt (fun p ↦ (f p : R)) p₀) :
-    ContinuousAt (fun p ↦ (((f p)⁻¹ : Rˣ) : R)) p₀ := by
-  have e : (fun p ↦ (((f p)⁻¹ : Rˣ) : R)) = Ring.inverse ∘ fun p ↦ (f p : R) := by
-    funext p
-    simp only [Function.comp_apply, Ring.inverse_unit]
-  rw [e]
-  exact (NormedRing.inverse_continuousAt (f p₀)).comp (f := fun p ↦ (f p : R)) hf
+    ContinuousAt (fun p ↦ (((f p)⁻¹ : Rˣ) : R)) p₀ :=
+  Units.continuous_coe_inv.continuousAt.comp
+    (Units.isOpenEmbedding_val.isEmbedding.continuousAt_iff.2 hf)
 
 /-- **The logarithms of commuting matrices commute**: whatever commutes with `u` commutes with the
 series `log (1 + u)` (`Commute.log1p_right`). -/

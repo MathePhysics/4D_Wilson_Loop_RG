@@ -54,11 +54,13 @@ invariant under `(k, ℓ) ↦ (k⁻¹, k⁻¹ℓ⁻¹k)` (`Average.reversibleLoo
 
 ## Implementation notes
 
-* **The condition.**  The Core states (iv) for all complex configurations; its proof maps the loops
-  of `c` to those of `θc` and, at the reflection in the direction of `c`, uses (i) at the complex
-  configuration, which it proves for the configurations of `lem:average-domain`(ii) only (by
-  holomorphy from the real ones).  `Average.ReversibleLoop` is what that step uses, and
-  `Config.eventually_avgLoopsRevIn` provides it in the regime of the derivatives at a gauge field.
+* **The condition.**  The source's `M` is a map on the oriented bonds, and there (iv) holds for
+  every complex configuration: its proof maps the loops of `c` to those of `θc` (upstream's
+  `AverageHolo.avgG_translate`, `avgG_perm`, `avgG_refl`, for every `L ∈ ℤ`).  `Config.blockAverage`
+  stores the positive bonds only and reads a negative bond as the inverse of its reversal, so for
+  it (iv) for every `h` is equivalent to (i) at `W`, `M(W)(c⁻¹) = M(W)(c)⁻¹`.
+  `Average.ReversibleLoop` (`Config.AvgLoopsRevIn`) is a sufficient condition for (i), open
+  (`Config.eventually_avgLoopsRevIn`) and invariant under the symmetries.
 * **The gauge fields.**  `blockAverage_pullback` (`AverageLatticeSymm.lean`) is the case of the
   gauge fields with values in `G` (`avgLoopsRevIn_of_isGField`).
 
@@ -267,6 +269,19 @@ namespace LatticeSymm
 
 variable {n : ℕ}
 
+/-- The permutation of the coordinates acts on the sites by upstream's `AverageHolo.permSite`. -/
+theorem site_permute (σ : Equiv.Perm (Fin 4)) :
+    (permute σ : LatticeSymm n).site = AverageHolo.permSite σ := by
+  funext x ν
+  simp [site, eps, AverageHolo.permSite, permute, signedPerm_perm, signedPerm_sign]
+
+/-- The reflection `x_μ ↦ -x_μ` acts on the sites by upstream's `AverageHolo.reflSite`. -/
+theorem site_reflection (μ : Fin 4) :
+    (reflection μ 0 : LatticeSymm n).site = AverageHolo.reflSite μ := by
+  funext x ν
+  simp only [reflection_zero_eq_signedPerm]
+  by_cases hν : ν = μ <;> simp [site, eps, AverageHolo.reflSite, hν, Equiv.Perm.one_def]
+
 /-- The permutation of the coordinates acts on the bonds by upstream's `AverageHolo.permB`. -/
 theorem bond_permute (σ : Equiv.Perm (Fin 4)) :
     (permute σ : LatticeSymm n).bond = AverageHolo.permB σ := by
@@ -274,8 +289,7 @@ theorem bond_permute (σ : Equiv.Perm (Fin 4)) :
   obtain ⟨x, μ, s⟩ := b
   simp only [permute, bond, AverageHolo.permB, signedPerm_perm, signedPerm_sign, Bond.mk.injEq,
     true_and]
-  refine ⟨funext fun ν ↦ ?_, by cases s <;> rfl⟩
-  simp [site, eps, AverageHolo.permSite]
+  exact ⟨congrFun (site_permute σ) x, by cases s <;> rfl⟩
 
 /-- The reflection `x_μ ↦ -x_μ` acts on the bonds by upstream's `AverageHolo.reflB`. -/
 theorem bond_reflection (μ : Fin 4) :
@@ -283,8 +297,8 @@ theorem bond_reflection (μ : Fin 4) :
   funext b
   simp only [reflection_zero_eq_signedPerm, bond, AverageHolo.reflB, signedPerm_perm,
     signedPerm_sign, Bond.mk.injEq]
-  refine ⟨funext fun ν ↦ ?_, rfl, ?_⟩
-  · by_cases hν : ν = μ <;> simp [site, eps, AverageHolo.reflSite, hν, Equiv.Perm.one_def]
+  refine ⟨?_, rfl, ?_⟩
+  · simpa only [reflection_zero_eq_signedPerm] using congrFun (site_reflection μ) b.site
   · by_cases hb : b.dir = μ <;> cases b.pos <;> simp [hb]
 
 /-- The pull-back along the translation by `t` is upstream's translation by `-t`. -/
@@ -325,16 +339,15 @@ end LatticeSymm
 /-- The reflection `x_μ ↦ -x_μ` commutes with the inclusion `y ↦ L y` of the coarse lattice. -/
 theorem reflSite_scaleSite {n L : ℕ} [NeZero n] (μ : Fin 4) (x : Site n) :
     AverageHolo.reflSite μ (scaleSite L x) = scaleSite L (AverageHolo.reflSite μ x) := by
-  funext ν
-  by_cases hν : ν = μ
-  · subst hν
-    have e : AverageHolo.reflSite ν x ν = -x ν := by simp [AverageHolo.reflSite]
-    rw [show AverageHolo.reflSite ν (scaleSite L x) ν = -scaleSite L x ν by
-      simp [AverageHolo.reflSite]]
-    change -scaleSite L x ν = ((L * (AverageHolo.reflSite ν x ν).val : ℕ) : ZMod (L * n))
-    rw [e]
-    exact (congrFun (scaleSite_neg L x) ν).symm
-  · simp [AverageHolo.reflSite, hν, scaleSite]
+  simpa only [LatticeSymm.scale_reflection_zero, LatticeSymm.site_reflection] using
+    (LatticeSymm.reflection μ 0).scale_site_scaleSite L x
+
+/-- The inclusion of the coarse lattice in the fine one commutes with the permutations of the
+coordinates. -/
+theorem permSite_scaleSite {n L : ℕ} [NeZero n] (σ : Equiv.Perm (Fin 4)) (x : Site n) :
+    AverageHolo.permSite σ (scaleSite L x) = scaleSite L (AverageHolo.permSite σ x) := by
+  simpa only [LatticeSymm.scale_permute, LatticeSymm.site_permute] using
+    (LatticeSymm.permute σ).scale_site_scaleSite L x
 
 /-- The reflection `x_μ ↦ -x_μ` maps the first end of the bond `(R y - e_μ, R y)` of the coarse
 lattice, read in the fine lattice, to the second end `L y + L e_μ` of the bond from `L y`. -/
@@ -416,8 +429,7 @@ theorem loopsWith_act_permute (Q : GLN → GLN → Prop) (W : Config N (L * n))
       LoopsWith Q W (scaleSite L (permSite σ y)) (σ μ) (L : ℤ) (offP (L / 2)) (ordG (L / 2)) := by
   rw [LatticeSymm.scale_permute, LatticeSymm.act_permute]
   have e : scaleSite L y = permSite σ⁻¹ (scaleSite L (permSite σ y)) := by
-    funext ν
-    simp [scaleSite, permSite, Equiv.Perm.inv_def]
+    rw [← permSite_scaleSite, Equiv.Perm.inv_def, permSite_symm]
   have e' : μ = σ⁻¹ (σ μ) := by simp
   conv_lhs => rw [e, e']
   exact loopsWith_perm_G Q σ⁻¹ W _ _ _ _
@@ -514,8 +526,7 @@ theorem blockAverage_act_permute (W : Config N (L * n)) (σ : Equiv.Perm (Fin 4)
     (W.blockAverage r L).val ((LatticeSymm.permute σ).bond ⟨y, μ, true⟩)
   rw [LatticeSymm.scale_permute, LatticeSymm.act_permute, LatticeSymm.bond_permute]
   have e : scaleSite L y = permSite σ⁻¹ (scaleSite L (permSite σ y)) := by
-    funext ν
-    simp [scaleSite, permSite, Equiv.Perm.inv_def]
+    rw [← permSite_scaleSite, Equiv.Perm.inv_def, permSite_symm]
   have e' : μ = σ⁻¹ (σ μ) := by simp
   conv_lhs => rw [e, e']
   rw [avgG_perm]
@@ -561,11 +572,12 @@ upstream's `AverageHolo.avgG_translate`, `avgG_perm`, `avgG_refl`, with `lem:ave
 reflection in the direction of the bond (`avgZ_neg_of_loopsWith`), the condition being invariant
 under the symmetries (`AvgLoopsRevIn.act`).
 
-The Core states (iv) for all complex configurations; the step of its proof at the reflection in
-the direction of a bond reads `M` at the reversed bond, where it needs `lem:average`(i), which it
-proves for the configurations of `lem:average-domain`(ii).  The condition holds at the gauge
-fields (`avgLoopsRevIn_of_isGField`) and at the configurations `e^{iB} V` near a gauge field `V`
-whose loops lie strictly inside the ball (`eventually_avgLoopsRevIn`). -/
+The source's `M` is a map on the oriented bonds, where (iv) holds for every complex
+configuration (upstream's `avgG_*`).  `Config.blockAverage` stores the positive bonds only, the
+negative ones being the inverses, and for it (iv) for every `h` is equivalent to `lem:average`(i)
+at `W`; `AvgLoopsRevIn` is a sufficient, open condition for that.  It holds at the gauge fields
+(`avgLoopsRevIn_of_isGField`) and at the configurations `e^{iB} V` near a gauge field `V` whose
+loops lie strictly inside the ball (`eventually_avgLoopsRevIn`). -/
 theorem blockAverage_act_scale {W : Config N (L * n)} (hW : W.AvgLoopsRevIn r L)
     (h : LatticeSymm n) :
     (act (h.scale L).bond W).blockAverage r L = act h.bond (W.blockAverage r L) := by

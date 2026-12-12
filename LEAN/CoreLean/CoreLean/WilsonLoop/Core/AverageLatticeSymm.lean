@@ -50,10 +50,11 @@ configurations in `UnitLatticeIVIso.lean` (`RetainedSmallField.SignedPerm.config
 * **Conventions.**  Upstream's actions are push-forwards, `(θU)(b) = U(θ⁻¹b)`, the Core's
   convention in `lem:average`(iv); `LatticeSymm.pullback` is the pull-back `(hU)(b) = U(hb)`, the
   push-forward along `h⁻¹`.  The statements are equivalent, the symmetries forming a group.
-* **The values in `G`.**  The Core states (iv) for all configurations `𝐔 ∈ 𝒢^{(j-1)}_c`; the
-  reflection in the direction of the bond reads `M` at the reversed bond, where `lem:average`(i)
-  is needed.  For the average with the ball `‖W - 1‖ ≤ r_G` of `def:average` this holds at the
-  unitary configurations and near those whose loops lie strictly inside the ball
+* **The values in `G`.**  The source's `M` is a map on the oriented bonds, where (iv) holds for
+  every complex configuration (upstream's `AverageHolo.avgG_translate`, `avgG_perm`, `avgG_refl`).
+  `Config.blockAverage` stores the positive bonds only, the negative ones being the inverses, and
+  for it (iv) for every `h` is equivalent to `lem:average`(i) at the configuration.  That holds at
+  the unitary configurations and near those whose loops lie strictly inside the ball
   (`Config.AvgLoopsRevIn`, `Core/AverageLatticeSymmComplex.lean`); the statements here are for the
   gauge fields with values in `G`, which is what the construction uses.
 * **Any `L`.**  The blocks of `Config.blockAverage` have the offsets `[-L/2, L/2]⁴` for every `L`,

@@ -124,8 +124,8 @@ Owed: the derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`).  T
 `e^{i k^*_V B} kV = k(e^{iB} V)` on the positive bonds (at a reversed bond,
 `e^{-i Ad_{V(b)}⁻¹ B(b)} V(b)⁻¹ = (e^{iB(b)} V(b))⁻¹`), and the average commutes with the
 symmetries, `M(kW) = h M(W)`, for the complex configurations `W = e^{iB} V` near `V`
-(`lem:average`(iv), upstream's `AverageHolo.avgLogZ_translate`, `avgLogZ_perm`, `avgLogZ_refl`; at
-the reflections in the direction of the bond, `lem:average`(i): `log W⁻¹ = -log W` in the ball);
+(`lem:average`(iv), `Config.blockAverage_act_scale`; at the reflections in the direction of the
+bond, `lem:average`(i): `log W⁻¹ = -log W` in the ball);
 so `F(kV; k^*_V B)(c) = F(V; B)(h_* c)` where `h` keeps the orientation of `c` and
 `-Ad_{M(V)(h_* c)}⁻¹ F(V; B)(h_* c)` where it reverses it, and `Q̃` is `L⁻¹` times the derivative
 of `F` at `0`.
@@ -312,6 +312,9 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X)
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' := by
+  -- the regime `hl` at `ĥU`: the loops of the average stay strictly inside the ball under the
+  -- symmetries
+  have _ := @Config.AvgLoopsLtIn.act
   sorry
 
 end Torus
