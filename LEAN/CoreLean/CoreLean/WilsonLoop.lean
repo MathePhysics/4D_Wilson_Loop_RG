@@ -259,6 +259,7 @@ import CoreLean.WilsonLoop.Core.PairDirichletAverages
 import CoreLean.WilsonLoop.Core.PairFamilies
 import CoreLean.WilsonLoop.Core.PairMeanTransports
 import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
+import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
 import CoreLean.WilsonLoop.Core.PairingReindex

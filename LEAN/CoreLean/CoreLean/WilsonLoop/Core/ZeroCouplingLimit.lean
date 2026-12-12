@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
@@ -138,7 +139,9 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   -- each other by `L^{n-j}` (`Core/TorusSequenceDilation.lean`), and the index sets are transported
   -- along `IsDilation.lbondEquiv`/`bptEquiv`, `crd_lbondEquiv` and the pairings' `λ⁴`.  With the
   -- covariance of the pair operators the two readings give the same form `Δ^{(j)}` and the same
-  -- minimiser.
+  -- minimiser: the averages are unchanged under the change of units (`Mpow_cast`, `Bseq_cast`),
+  -- and the operators of a sequence and of a pair are conjugate up to their degree
+  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`).
   have _ := @current_mul_spacing
   have _ := @hessLin_mul_spacing
   have _ := @Lap_mul_spacing
@@ -155,6 +158,13 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.pairB_comp_symm
   have _ := @Lattices.SeqDom.IsDilation.crd_bptEquiv
   have _ := @DomainSeq.dilationFactor_torus_toSeqDom_torusChain
+  have _ := @PairConcrete.Bseq_cast
+  have _ := @Lattices.SeqDom.IsDilation.Gs_eq
+  have _ := @Lattices.SeqDom.IsDilation.Ps_eq
+  have _ := @Lattices.SeqDom.IsDilation.Hpi_eq
+  have _ := @Lattices.SeqDom.IsDilation.Pcal_eq
+  have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
+  have _ := @Lattices.SeqDom.IsDilation.data_J_current
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at

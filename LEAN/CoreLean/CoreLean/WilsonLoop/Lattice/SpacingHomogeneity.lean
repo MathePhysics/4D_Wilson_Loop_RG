@@ -12,6 +12,7 @@ of them is multiplied by `c ^ d`, with `d` its physical dimension:
 | operator | upstream | degree |
 |---|---|---|
 | differences `D_U`, `D^*_U` | `Dfw`, `Dbw`, `D0`, `Ds1`, `D1`, `Ds2`, `D0L`, `Ds1L` | `-1` |
+| `(λ, λ') ↦ -i[λ(b₋), (D_Uλ')(b)]` of `eq:gauge-defect` | `PairConcrete.defect3` | `-1` |
 | covariant Laplacian `Δ_U` | `Lap` | `-2` |
 | curvature `F(U)` | `curv` | `-2` |
 | current `J(U) = D^*_U F(U)` | `current` | `-3` |
@@ -32,8 +33,8 @@ change.  The transport of the index sets along the dilation is a separate step.
 
 ## Main statements
 
-* `Dfw_mul_spacing`, …, `Ds2_mul_spacing`, `Lap_mul_spacing`: `X (c * a) = c⁻¹ • X a`
-  (`(c ^ 2)⁻¹` for the Laplacian).
+* `Dfw_mul_spacing`, …, `Ds2_mul_spacing`, `Lap_mul_spacing`, `PairConcrete.defect3_mul_spacing`:
+  `X (c * a) = c⁻¹ • X a` (`(c ^ 2)⁻¹` for the Laplacian).
 * `curv_mul_spacing`, `current_mul_spacing`: the degrees `-2` and `-3`.
 * `pair0_mul_spacing`, `pair1_mul_spacing`, `pair2_mul_spacing`, `pairForm0_mul_spacing`,
   `pairForm1_mul_spacing`: the degree `4`; `wpair_smul`: the weighted pairing is linear in the
@@ -124,6 +125,13 @@ theorem Lap_mul_spacing [NeZero n] (U : Config N n) (l : Form0 N n) :
   rw [SequenceOperators.Lap_eq, SequenceOperators.Lap_eq, SequenceOperators.D0L_mul_spacing,
     SequenceOperators.Ds1L_mul_spacing, LinearMap.comp_apply, LinearMap.comp_apply,
     LinearMap.smul_apply, LinearMap.smul_apply, map_smul, smul_smul, ← mul_inv, sq]
+
+/-- The bilinear map `(λ, λ') ↦ -i[λ(b₋), (D_Uλ')(b)]` of the gauge defect is of degree `-1` in
+the spacing. -/
+theorem PairConcrete.defect3_mul_spacing (U : Config N n) :
+    PairConcrete.defect3 (c * a) U = c⁻¹ • PairConcrete.defect3 a U := by
+  refine LinearMap.ext fun l ↦ LinearMap.ext fun l' ↦ funext fun μ ↦ funext fun x ↦ ?_
+  simp [PairConcrete.defect3, D0_mul_spacing, brk_smul_right, smul_comm Complex.I c⁻¹]
 
 /-! ### The field variable -/
 
