@@ -307,6 +307,7 @@ import CoreLean.WilsonLoop.Core.RetainedVariationalData
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 import CoreLean.WilsonLoop.Core.Scales
+import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SeqDomBridge
@@ -391,6 +392,7 @@ import CoreLean.WilsonLoop.Core.StepWordExpansion
 import CoreLean.WilsonLoop.Core.StraightAverages
 import CoreLean.WilsonLoop.Core.SuccessiveSequences
 import CoreLean.WilsonLoop.Core.SupportBridge
+import CoreLean.WilsonLoop.Core.SupportFieldCast
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.Core.SupportedFibreBridge
 import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
