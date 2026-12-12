@@ -66,7 +66,9 @@ of the minimal configuration.
 * A `CovariantInsertionFamily` holds the covariance and the gauge invariance of the domains, the
   conditions of `def:dressed-loop`(iii) which do not depend on the step.  The holomorphy of the
   insertions is asked along the moved pairs of the step, by a separate predicate
-  (`CovariantInsertionFamily.AnalyticOnMovedPairs`, `Core/StepWordExpansion.lean`).  The data are
+  (`CovariantInsertionFamily.AnalyticOnMovedPairs`, `Core/StepWordExpansion.lean`), which follows
+  from the holomorphy of the insertions and the membership of the moved pairs in their domains
+  (`Core/MovedPairAnalytic.lean`; the membership, [WL] l.1527, is a debt).  The data are
   indexed by all the groups `W : Q`, the conditions asked of the members `W ∈ 𝔅` only, as in the
   words (`IsArcFamily.word`) and their expansions.
 
@@ -226,7 +228,9 @@ the loops).
 The holomorphy of the insertions ([WL] `def:dressed-loop`(iii), "they extend analytically") is not
 a field: it is asked along the moved pairs of a localisation field
 (`CovariantInsertionFamily.AnalyticOnMovedPairs`, `Core/StepWordExpansion.lean`), which depend on
-the step. -/
+the step; it follows from the holomorphy of the insertions on their domains and the membership of
+the moved pairs in them (`CovariantInsertionFamily.AnalyticOnMovedPairs.of_holomorphicOn` and
+`.of_holomorphicAlong`, `Core/MovedPairAnalytic.lean`; the membership, [WL] l.1527, is a debt). -/
 structure CovariantInsertionFamily (ρ : ∀ c, G.carrier →* (𝒜 c)ˣ)
     (ints : Q → Finset (Σ c, CyclicArc (γ c).length)) (𝔅 : Finset Q) where
   /-- The dependence set `X_W` of the insertion of a group (in [WL] `X^+_W`). -/

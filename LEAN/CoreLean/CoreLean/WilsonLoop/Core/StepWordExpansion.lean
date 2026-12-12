@@ -70,7 +70,12 @@ the configuration of integration).
   `LocalisationField.AnalyticOnMovedPairs`: in [WL] it follows from the holomorphy of `Y_W` on
   the space of the step on `X^+_W` (`def:dressed-loop`(iii), `eq:production-space`) and from
   `eq:expansion-condition`, by which the moved pairs lie in that space for `|s(Δ)| ≤ e^{κ₁}`.
-  Neither the space of the step nor the analyticity of the moved pairs is formalised yet.
+  The analytic clause follows from the holomorphy of the insertions, in either sense of the Core,
+  by the constructors of `Core/MovedPairAnalytic.lean`
+  (`LocalisationField.AnalyticOnMovedPairs.of_holomorphicAlong`, `.of_holomorphicOn`, and their
+  family forms), which prove that the moved pairs are analytic.  Only the membership of the moved
+  pairs in the domains ([WL] l.1527, `CovariantInsertionFamily.MovedPairsMemDomains`) remains a
+  debt: the space of the step (Core `def:evaluation-pairs`) is not formalised.
 * **The domains.**  The insertions are covariant on sets `D_W` of pairs (`IsCovariantInsertion`);
   at the step these sets are gauge invariant (`PairOn.IsGaugeInvariant`), as [WL]'s `𝒟_W`, so
   that the pairs of the minimal configuration lie in `D_W` with the moved pair at `s = 1`
@@ -194,10 +199,12 @@ defined, and `s ↦ Y(𝐔_s, J(𝐔_s))` is analytic there.
 
 In [WL] this is derived: `Y_W` is defined and holomorphic on the space of the step on `X^+_W`
 (`def:dressed-loop`(iii), `eq:production-space`), and under `eq:expansion-condition` the moved
-pair is a point of that space for `|s(Δ)| ≤ e^{κ₁}`.  The space of the step and the holomorphy of
-the insertions on it are not formalised yet, and the statements below take this property as a
-hypothesis: it is a debt, to be discharged by the analyticity of the moved pairs and the
-holomorphy of the insertions. -/
+pair is a point of that space for `|s(Δ)| ≤ e^{κ₁}`.  The analytic clause follows from the
+holomorphy of the insertion by the constructors of `Core/MovedPairAnalytic.lean`
+(`AnalyticOnMovedPairs.of_holomorphicAlong`, `.of_holomorphicAlong_univ`, `.of_holomorphicOn`),
+which take the clause `mapsTo` as a hypothesis: the membership of the moved pairs in the domain
+([WL] l.1527) remains a debt, the space of the step (Core `def:evaluation-pairs`) not being
+formalised. -/
 structure AnalyticOnMovedPairs (r : ℝ) (D : Set (PairOn N X)) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] (Y : PairOn N X → E) : Prop where
   /-- The moved pairs on the polydisc lie in the domain of the insertion. -/
@@ -326,8 +333,11 @@ variable [NeZero n] {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι] {κ : Type*}
 /-- **The insertions of a family analytic along the moved pairs** ([WL] `def:dressed-loop`(iii)
 and the hypothesis `eq:expansion-condition` of `lem:word-expansion`): the insertion of every
 member is analytic along the moved pairs on its dependence set, on the polydisc `‖s‖ < r`
-(`LocalisationField.AnalyticOnMovedPairs`, `analyticOnMovedPairs_iff`).  This is a debt, as
-there: in [WL] it is derived from the holomorphy of the insertions on the space of the step. -/
+(`LocalisationField.AnalyticOnMovedPairs`, `analyticOnMovedPairs_iff`).  It follows from the
+holomorphy of the insertions and the membership of the moved pairs in their domains
+(`CovariantInsertionFamily.AnalyticOnMovedPairs.of_holomorphicAlong`, `.of_holomorphicOn` in
+`Core/MovedPairAnalytic.lean`); that membership (`CovariantInsertionFamily.MovedPairsMemDomains`,
+[WL] l.1527) remains a debt. -/
 def AnalyticOnMovedPairs (ℐ : CovariantInsertionFamily ℂ γ ρ ints 𝔅)
     (H : LocalisationField G n m ι) (a : ℂ) (hG : G.LieInput) (η : ℂ) (U : GField G n)
     (B' : Fin 4 → Site m → Matrix (Fin N) (Fin N) ℂ) (r : ℝ) : Prop :=

@@ -232,6 +232,7 @@ import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 import CoreLean.WilsonLoop.Core.MomentumScales
 import CoreLean.WilsonLoop.Core.MomentumSigma
 import CoreLean.WilsonLoop.Core.MomentumSymbolsAPI
+import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.NewDataConstant
 import CoreLean.WilsonLoop.Core.NormalisedWeight
