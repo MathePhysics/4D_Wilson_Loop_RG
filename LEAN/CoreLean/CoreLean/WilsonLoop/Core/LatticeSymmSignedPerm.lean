@@ -2,6 +2,7 @@ import CoreLean.UnitLatticeIVLandau
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.MeanTransportsAverages
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.UnitForm
@@ -32,7 +33,8 @@ The two conventions differ in one respect: upstream transports a configuration f
 * `CoreLean.WilsonLoop.LatticeSymm.equivRetained`: the symmetries of the lattice are the pairs
   `(P, t)`.
 * `CoreLean.RetainedSmallField.SignedPerm.isoLBCLE`: upstream's transport `isoLB` of the functions
-  on the bonds of the layers, as a continuous linear equivalence.
+  on the bonds of the layers, as a continuous linear equivalence: the transport `lbTransport` at
+  upstream's holomorphic averages.
 * `CoreLean.WilsonLoop.AgreesAtLayer`: a configuration of the unit lattice is upstream's holomorphic
   average `Mⁿ` at the bonds of the layer `n`.
 
@@ -56,11 +58,13 @@ The two conventions differ in one respect: upstream transports a configuration f
   the invariance of their pairing (upstream's `SignedPerm.pairLB_isoLB`).
 * `CoreLean.RetainedSmallField.SignedPerm.lbEquiv_coords`: the image of a bond of the layers is
   the image `bondImg` of the bond of its level.
-* `CoreLean.RetainedSmallField.SignedPerm.layerEmbed_isoForm`,
+* `CoreLean.RetainedSmallField.SignedPerm.layerEmbed_lbTransport`,
   `CoreLean.WilsonLoop.LatticeSymm.layerEmbed_formPullback`: the embedding `layerEmbed` of the
   forms of the unit lattice in the functions on the bonds of the layers (Core `def:unit-form`)
-  carries the pull-back of the forms to upstream's transport `isoLB`, at a configuration which
-  agrees with upstream's average at the layer (`AgreesAtLayer`).
+  carries the pull-back of the forms at `V` to the transport `lbTransport` at configurations `V_j`
+  of the levels, `V_n` being `V` at the layer `n`; `layerEmbed_isoForm` (upstream's averages,
+  under `AgreesAtLayer`) and `LatticeSymm.layerEmbed_formPullback_unitConfig` (the averages of
+  the Core, `V = V^{(n)}`) are the two cases.
 * `CoreLean.WilsonLoop.agreesAtLayer_torusUnitData`: the average `V^{(n)}` of the torus data
   agrees with upstream's at the layer `n` where the transports read by its pair are means.
 
@@ -367,34 +371,40 @@ variable (P : SignedPerm) (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 
   (hd : P.IsoData S J t) (W : Config N (SequenceAverages.N0 S))
 
 /-- **Upstream's transport of the functions on the bonds of the layers as a continuous linear
-equivalence** (`SignedPerm.isoLB`): the bonds permuted by `lbEquiv`, the value at the image of a
-bond `c` in a reflected direction being `-Ad_{Mʲ(W)(c)⁻¹}` of the value at `c` (`coefE`), as for
-the `1`-forms of a lattice (`LatticeSymm.formWeight`). -/
+equivalence** (`SignedPerm.isoLB`): the transport `lbTransport` at upstream's holomorphic averages
+`Mʲ(W)`, the bonds permuted by `lbEquiv`, the value at the image of a bond `c` in a reflected
+direction being `-Ad_{Mʲ(W)(c)⁻¹}` of the value at `c` (`coefE`), as for the `1`-forms of a
+lattice (`LatticeSymm.formWeight`). -/
 def isoLBCLE : (LBond S → Mat) ≃L[ℂ] (LBond S → Mat) :=
-  (LinearEquiv.piCongr' (P.lbEquiv S hd) fun c' ↦
-    (P.coefE S W ((P.lbEquiv S hd).symm c')).toLinearEquiv).toContinuousLinearEquiv
+  (P.lbTransport S hd
+    (Mpow (hS S) S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) W)).toContinuousLinearEquiv
 
 @[simp]
-theorem isoLBCLE_apply (ν : LBond S → Mat) : P.isoLBCLE S hd W ν = P.isoLB S hd W ν := by
-  funext c'
-  simp only [isoLBCLE, isoLB, lbVal_eq, LinearEquiv.coe_toContinuousLinearEquiv',
-    LinearEquiv.piCongr'_apply, ContinuousLinearEquiv.coe_toLinearEquiv]
+theorem isoLBCLE_apply (ν : LBond S → Mat) : P.isoLBCLE S hd W ν = P.isoLB S hd W ν :=
+  congrFun (P.lbTransport_Mpow hd W) ν
+
+/-- The weight of the transport at the holomorphic averages is upstream's `coefE`. -/
+theorem lbWeight_Mpow (c : LBond S) :
+    P.lbWeight S (Mpow (hS S) S.mT S.k (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) W) c =
+      (P.coefE S W c).toLinearEquiv := by
+  ext X : 1
+  rw [lbWeight_apply, ContinuousLinearEquiv.coe_toLinearEquiv]
   -- `coefE_apply` carries an unused `[NeZero N]`
-  unfold coefE coefM
+  unfold coefE
   split_ifs <;> rfl
 
 /-- The inverse of the transport reads the value at the image and undoes the weight. -/
 theorem isoLBCLE_symm_apply (ν : LBond S → Mat) (c : LBond S) :
     (P.isoLBCLE S hd W).symm ν c = (P.coefE S W c).symm (ν (P.lbEquiv S hd c)) := by
-  simp only [isoLBCLE, LinearEquiv.coe_toContinuousLinearEquiv_symm']
-  rw [LinearEquiv.piCongr'_symm_apply, Equiv.symm_apply_apply]
+  change (P.lbTransport S hd _).symm ν c = _
+  rw [lbTransport_symm_apply, lbWeight_Mpow]
   rfl
 
 /-- **The pairing of the functions on the bonds of the layers is invariant** under the transport
-(upstream's `SignedPerm.pairLB_isoLB`). -/
+(`SignedPerm.pairLB_lbTransport`; upstream's `SignedPerm.pairLB_isoLB`). -/
 theorem pairLB_isoLBCLE (ν η : LBond S → Mat) :
-    pairLB S N (P.isoLBCLE S hd W ν) (P.isoLBCLE S hd W η) = pairLB S N ν η := by
-  rw [isoLBCLE_apply, isoLBCLE_apply, pairLB_isoLB]
+    pairLB S N (P.isoLBCLE S hd W ν) (P.isoLBCLE S hd W η) = pairLB S N ν η :=
+  P.pairLB_lbTransport hd _ ν η
 
 /-- **The image of a bond of the layers** is the image `bondImg` of the bond of its level, under the
 translation `levelTrans` of the level (`lbImg`). -/
@@ -444,18 +454,20 @@ variable (P : SignedPerm) (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 
 covariant** (Core `def:unit-form`, `def:grid-maps`(iii)): for an isometry `(P, t)` of a sequence
 (`IsoData`), acting on the lattice `T^{(n)}` by the translation `levelTrans S n t`, read on the
 unit lattice along `e`, the embedding `layerEmbed` of the transport of a form at `V` is the
-transport `isoLB` of its embedding, when `V` is the average `Mⁿ(W)` read by `isoLB` at the bonds
-of the layer `n` (`WilsonLoop.AgreesAtLayer`).  The bonds of the layer `n` are permuted
-(`lbEquiv`) and the values at a reflected bond are `-Ad_{V(b)}⁻¹` of those at `b` on both sides
-(`isoForm_at_bondImg`); the other layers carry `0`. -/
-theorem layerEmbed_isoForm {L m n : ℕ} [NeZero (L * m)] (e : nn (hS S) S.mT S.k n = L * m)
-    (V : Config N (L * m))
-    (hV : WilsonLoop.AgreesAtLayer S W n e V) (B : Form1 N (L * m)) :
+transport `lbTransport` at the configurations `V_j` of its embedding, when `V` is `V_n` at the
+bonds of the layer `n`.  The bonds of the layer `n` are permuted (`lbEquiv`) and the values at a
+reflected bond are `-Ad_{V(b)}⁻¹` of those at `b` on both sides (`isoForm_at_bondImg`); the other
+layers carry `0`. -/
+theorem layerEmbed_lbTransport {L m n : ℕ} [NeZero (L * m)] (e : nn (hS S) S.mT S.k n = L * m)
+    (Vs : ∀ j, Config N (nn (hS S) S.mT S.k j)) (V : Config N (L * m))
+    (hV : ∀ c : LBond S, c.1.1 = n →
+      Vs c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) = V c.1.2.2 ((crd S n c.1.2.1).cast e))
+    (B : Form1 N (L * m)) :
     WilsonLoop.layerEmbed S n e (RetainedUnit.isoForm P ((levelTrans S n t).cast e) V B) =
-      P.isoLB S hd W (WilsonLoop.layerEmbed S n e B) := by
+      P.lbTransport S hd Vs (WilsonLoop.layerEmbed S n e B) := by
   funext c'
   obtain ⟨c, rfl⟩ := (P.lbEquiv S hd).surjective c'
-  rw [isoLB_img, lbVal_eq]
+  rw [lbTransport_apply_lbEquiv]
   by_cases hc : c.1.1 = n
   · subst hc
     have himg := congrArg (fun b ↦ (b.1, b.2.cast e)) (P.lbEquiv_coords S hd c)
@@ -464,11 +476,20 @@ theorem layerEmbed_isoForm {L m n : ℕ} [NeZero (L * m)] (e : nn (hS S) S.mT S.
     have h2 := congrArg Prod.snd himg
     dsimp only at h1 h2
     rw [WilsonLoop.layerEmbed_apply_of_scale_eq _ (show (P.lbEquiv S hd c).1.1 = c.1.1 from rfl),
-      WilsonLoop.layerEmbed_apply_of_scale_eq _ rfl, coefM_smul, h1, h2, isoForm_at_bondImg]
-    unfold coefM
-    rw [hV _ rfl]
+      WilsonLoop.layerEmbed_apply_of_scale_eq _ rfl, map_smul, h1, h2, isoForm_at_bondImg,
+      lbWeight_apply, hV c rfl]
   · rw [WilsonLoop.layerEmbed_apply_of_scale_ne _ (show (P.lbEquiv S hd c).1.1 ≠ n from hc),
-      WilsonLoop.layerEmbed_apply_of_scale_ne _ hc, coefM_zero]
+      WilsonLoop.layerEmbed_apply_of_scale_ne _ hc, map_zero]
+
+/-- **The embedding carries upstream's transport of the forms to upstream's transport `isoLB`**
+(`layerEmbed_lbTransport` at the holomorphic averages), when `V` is upstream's average `Mⁿ(W)` at
+the bonds of the layer `n` (`WilsonLoop.AgreesAtLayer`). -/
+theorem layerEmbed_isoForm {L m n : ℕ} [NeZero (L * m)] (e : nn (hS S) S.mT S.k n = L * m)
+    (V : Config N (L * m))
+    (hV : WilsonLoop.AgreesAtLayer S W n e V) (B : Form1 N (L * m)) :
+    WilsonLoop.layerEmbed S n e (RetainedUnit.isoForm P ((levelTrans S n t).cast e) V B) =
+      P.isoLB S hd W (WilsonLoop.layerEmbed S n e B) := by
+  rw [P.layerEmbed_lbTransport S hd e _ V hV, lbTransport_Mpow]
 
 end RetainedSmallField.SignedPerm
 
@@ -477,20 +498,37 @@ namespace WilsonLoop.LatticeSymm
 open Lattices SequenceIndex MultiscaleAverages SequenceAverages RetainedSmallField.SignedPerm
 
 /-- **The embedding in the functions on the bonds of the layers carries the pull-back of the forms
-of the unit lattice to upstream's transport `isoLB`** (`SignedPerm.layerEmbed_isoForm`): for a
+of the unit lattice to the transport of the layers** (`SignedPerm.layerEmbed_lbTransport`): for a
 symmetry `h` of the unit lattice whose inverse is the isometry `(P, levelTrans S n t)` of a
-sequence, read along `e`, and `V` the average `Mⁿ(W)` at the bonds of the layer `n`
-(`AgreesAtLayer`),
-`layerEmbed (h^*_V B) = isoLB (layerEmbed B)`. -/
+sequence, read along `e`, configurations `V_j` of the levels and `V` equal to `V_n` at the bonds of
+the layer `n`, `layerEmbed (h^*_V B) = (h⁻¹)_* (layerEmbed B)`, the transport at the `V_j`. -/
 theorem layerEmbed_formPullback {L m n : ℕ} [NeZero (L * m)] (h : LatticeSymm (L * m))
     (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)}
     (hd : h⁻¹.retainedPerm.IsoData S J t) (e : nn (hS S) S.mT S.k n = L * m)
-    (ht : h⁻¹.shift = (levelTrans S n t).cast e) (W : Config N (SequenceAverages.N0 S))
+    (ht : h⁻¹.shift = (levelTrans S n t).cast e) (Vs : ∀ j, Config N (nn (hS S) S.mT S.k j))
     (V : Config N (L * m))
-    (hV : AgreesAtLayer S W n e V) (B : Form1 N (L * m)) :
+    (hV : ∀ c : LBond S, c.1.1 = n →
+      Vs c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1) = V c.1.2.2 ((crd S n c.1.2.1).cast e))
+    (B : Form1 N (L * m)) :
     layerEmbed S n e (h.formPullback V B) =
-      h⁻¹.retainedPerm.isoLB S hd W (layerEmbed S n e B) := by
-  rw [formPullback_eq_isoForm, ht, RetainedSmallField.SignedPerm.layerEmbed_isoForm _ _ hd W e V hV]
+      h⁻¹.retainedPerm.lbTransport S hd Vs (layerEmbed S n e B) := by
+  rw [formPullback_eq_isoForm, ht,
+    RetainedSmallField.SignedPerm.layerEmbed_lbTransport _ _ hd e Vs V hV]
+
+/-- **The embedding carries the pull-back at the average `V^{(n)} = M^n(𝐔)` to the transport at
+the averages `M^j(𝐔)`** (Core `def:unit-form`, `def:grid-maps`(iii); `layerEmbed_formPullback`):
+the averages of the Core (on the ball of radius `r`, with the logarithm `logU`) read at the bonds
+of the layer `n` are the configuration `unitConfig` of the unit lattice. -/
+theorem layerEmbed_formPullback_unitConfig {L m n : ℕ} [NeZero (L * m)] (h : LatticeSymm (L * m))
+    (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)}
+    (hd : h⁻¹.retainedPerm.IsoData S J t) (e : nn (hS S) S.mT S.k n = L * m)
+    (ht : h⁻¹.shift = (levelTrans S n t).cast e) (r : ℝ) (U : Config N (SequenceAverages.N0 S))
+    (B : Form1 N (L * m)) :
+    layerEmbed S n e (h.formPullback (unitConfig S r U n e) B) =
+      h⁻¹.retainedPerm.lbTransport S hd (Mpow (hS S) S.mT S.k (Average.InBall r) Average.logU U)
+        (layerEmbed S n e B) :=
+  h.layerEmbed_formPullback S hd e ht _ _
+    (by rintro ⟨⟨j, x, μ⟩, _⟩ (rfl : j = n); exact (Config.cast_apply_cast e _ μ _).symm) B
 
 end WilsonLoop.LatticeSymm
 

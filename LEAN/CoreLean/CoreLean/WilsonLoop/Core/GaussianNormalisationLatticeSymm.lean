@@ -1,12 +1,5 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
-import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
-import CoreLean.WilsonLoop.Core.AxialTransport
-import CoreLean.WilsonLoop.Core.FormPullback
-import CoreLean.WilsonLoop.Core.GaussianNormalisation
-import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
-import CoreLean.WilsonLoop.Core.MeanBaseChange
-import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
+import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
+import CoreLean.WilsonLoop.Core.UnitDataDilation
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
@@ -41,14 +34,17 @@ and their form is the pull-back of that at `U` (`unitForm_torusUnitData_act`), s
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.unitQ_pullback`: `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`.
 * `CoreLean.WilsonLoop.unitConstraint_lieFormPullback`, `unitFineForm_lieFormPullback`,
   `unitGaussianNormalisation_eq_of_pullback`: the constraint is covariant, the form invariant, and
   `Z' = Z`.
-* `CoreLean.WilsonLoop.Scales.cast_refineSymm_cells`: a symmetry of `T^{(n+1)}` acts on `T^{(n)}`,
-  read as the unit lattice of `T^{(n+1)}`, as `h.scale L`.
-* `CoreLean.WilsonLoop.config_torusUnitData_act`: `V^{(n)}(ĥU) = k V^{(n)}(U)`.
-* `CoreLean.WilsonLoop.unitForm_torusUnitData_act` (owed): the form of the torus data is invariant.
+* `CoreLean.WilsonLoop.unitForm_torusUnitData_act`: the form of the torus data is invariant, from
+  the covariance of its terms (`Core/TorusUnitDataLatticeSymm.lean`,
+  `Core/UnitMapsLatticeSymm.lean`, partly owed).
+
+The covariance `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B` of the linearised average (`unitQ_pullback`) is
+in `Core/UnitMapsLatticeSymm.lean`, and the average of the torus data at `ĥU`
+(`config_torusUnitData_act`, `Scales.cast_refineSymm_cells`) in
+`Core/TorusUnitDataLatticeSymm.lean`.
 
 ## Implementation notes
 
@@ -91,73 +87,6 @@ variable {N : ℕ}
 namespace WilsonLoop
 
 open GaugeGroup
-
-/-! ### The symmetries of `T^{(n+1)}` on its unit lattice -/
-
-/-- **A symmetry of `T^{(n+1)}` acts on `T^{(n)}`, read as the unit lattice of `T^{(n+1)}`, as
-`x ↦ O x + L t`** (`LatticeSymm.scale`): its refinement to the grid of the cells of the order `n`
-(`CubeGrid.refineSymm`) has the shift `L t`, the centre of the block of `t`
-(`Scales.centreChild_eq_cast_scaleSite`). -/
-theorem Scales.cast_refineSymm_cells {S : Scales} {n : ℕ} (hn : n + 1 ≤ S.k)
-    (h : LatticeSymm (S.cellNum (n + 1))) :
-    (CubeGrid.refineSymm (S.cells n (by omega)) (S.cells (n + 1) hn) h).cast
-      (S.L_mul_cellNum_succ (by omega)).symm = h.scale S.L := by
-  ext μ
-  · rfl
-  · rfl
-  · have e := Scales.centreChild_eq_cast_scaleSite (S := S) (n := n) hn h.shift
-    change (S.centreChild n hn h.shift).cast (S.L_mul_cellNum_succ (by omega)).symm μ =
-      scaleSite S.L h.shift μ
-    rw [e, Site.cast_cast, Site.cast_rfl]
-
-/-! ### The linearised average and the symmetries of the lattice -/
-
-/-- **The average of a configuration with values in `G` is a configuration with values in `G`**
-(Core `lem:average`(i), `Config.blockAverage_mem_of_isGField`). -/
-theorem _root_.CoreLean.LatticeKappa.IsGField.blockAverage {n L : ℕ} [NeZero (L * n)]
-    {G : GaugeGroup N} (hG : G.LieInput) {r : ℝ} (hr : G.IsLogRadius r) {V : Config N (L * n)}
-    (hV : LatticeKappa.IsGField G V) : LatticeKappa.IsGField G (V.blockAverage r L) :=
-  Config.blockAverage_mem_of_isGField hG hr L hV
-
-/-- **`Q̃` is covariant under the symmetries of the block lattice** (Core `def:unit-average`(i),
-the derivative at `B = 0` of `lem:average`(iv)): for a symmetry `h` of the block lattice, acting
-on the unit lattice as `k = h.scale L`, and a configuration `V` of the unit lattice with values in
-`G`, `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`, the pull-backs of the forms being taken at `V` and at its
-average `M(V)` (`LatticeSymm.formPullback`).
-
-The derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`, from the symmetry of the
-average at the complex configurations `e^{iB} V`, `Config.blockAverage_act_scale`): near `B = 0`,
-`F(kV; k^*_V B)(c) = w_c F(V; B)(h_* c)`, the weight `w_c` (`LatticeSymm.formWeight`) being the
-identity where `h` keeps the orientation of `c` and `-Ad_{M(V)(h_* c)}⁻¹` where it reverses it;
-`k^*_V` and `w_c` are continuous linear equivalences (`LatticeSymm.formPullbackCLE`), so the
-derivatives at `0` of the two sides agree with no differentiability of `F`
-(`ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp`), for every `L`, and `Q̃` is
-`L⁻¹` times the derivative of `F` at `0`.
-
-The source states this covariance at the real pairs only (`lem:permuted-grid-maps`, for the
-operators of `def:unit-average` and the averages; the remark after `def:grid-maps`: at a complex
-configuration the bounds at the plaquettes depend on their orientation), whose loops lie within
-`r_G/2` of `1` (`lem:average-domain`(i)).  The statement takes that regime: the loops of `V` lie
-strictly inside the ball (`Config.AvgLoopsLtIn`).  The ball of `def:average` is tested on the loops
-of `e^{iB} V` and on those of the transformed configuration, and at a reversed bond the two tests
-differ for complex `B`; with the loops of `V` strictly inside, both pass for `B` near `0`. -/
-theorem unitQ_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
-    (hr : G.IsLogRadius r) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
-    (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) (B : Form1 N (L * m)) :
-    unitQ r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
-      h.formPullback (V.blockAverage r L) (unitQ r L V B) := by
-  funext μ y
-  set c := h.imageBond (μ, y)
-  set w := h.formWeight (V.blockAverage r L) (μ, y)
-  have hfg : (fun B' ↦ unitAvgLog r L (AverageHolo.act (h.scale L).bond V) B' μ y) ∘
-      (h.scale L).formPullbackCLE V =ᶠ[𝓝 0] w ∘ fun B' ↦ unitAvgLog r L V B' c.1 c.2 :=
-    (unitAvgLog_pullback hr hV hl h).mono fun B' hB' ↦ by
-      simp only [Function.comp_apply, LatticeSymm.formPullbackCLE_apply, hB']
-      exact h.formPullback_apply_eq_formWeight _ _ (μ, y)
-  have hd := ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp _ _ hfg B
-  rw [map_zero, LatticeSymm.formPullbackCLE_apply] at hd
-  rw [unitQ_apply, hd, ← map_smul]
-  exact (h.formPullback_apply_eq_formWeight (V.blockAverage r L) (unitQ r L V B) (μ, y)).symm
 
 /-! ### The normalisation of the unit lattice under the symmetries of the block lattice -/
 
@@ -233,57 +162,7 @@ section Torus
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
   {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
 
-omit [NeZero N] in
-/-- The fine set of the torus data is the set of all the positive bonds of `T^{(n)}`. -/
-@[simp]
-theorem fine_torusUnitData (U : Config N S.size) :
-    (torusUnitData hG S e he R r n hn U).sets.fine = univ := by
-  refine eq_univ_of_forall fun b ↦ mem_union_left _ ?_
-  rw [DomainSeq.torus_Ω_of_le le_rfl, Scales.bondsMeeting_univ, map_univ_equiv]
-  exact mem_univ b
-
-omit [NeZero N] in
-/-- The coarse set of the torus data is the set of all the positive bonds of `T^{(n+1)}`. -/
-@[simp]
-theorem coarse_torusUnitData (U : Config N S.size) :
-    (torusUnitData hG S e he R r n hn U).sets.coarse = univ := by
-  change S.bondsMeeting (n + 1) hn ((DomainSeq.torus S e he R (n + 1) hn).Ω (n + 1)) = univ
-  rw [DomainSeq.torus_Ω_of_le le_rfl, Scales.bondsMeeting_univ]
-
 variable [CompactSpace G.carrier] (hr : G.IsLogRadius r)
-
-omit [NeZero N] in
-include hr in
-/-- **The average `V^{(n)}` of a gauge field with values in `G` has its values in `G`** (Core
-`lem:average`(i)). -/
-theorem isGField_config_torusUnitData {U : Config N S.size} (hU : LatticeKappa.IsGField G U) :
-    LatticeKappa.IsGField G (torusUnitData hG S e he R r n hn U).config := by
-  rw [show U = (GField.ofConfig U hU).toConfig from rfl, torusUnitData,
-    DomainSeq.config_stepData_toConfig hr]
-  exact fun μ x ↦ (_ : G.carrier).2
-
-omit [NeZero N] in
-include hr in
-/-- **`V^{(n)}(ĥU) = k V^{(n)}(U)`** (Core `lem:average`(iv) for the averages of the order `n`): for
-a symmetry `h` of `T^{(n+1)}`, lifted to the fine lattice as `ĥ`, the average of the order `n` of
-the pull-back `ĥU` is the pull-back of that of `U` along `k = h.scale L`
-(`fieldAverage_pullback_refineSymm`, `Scales.cast_refineSymm_cells`). -/
-theorem config_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
-    (h : LatticeSymm (S.cellNum (n + 1))) :
-    (torusUnitData hG S e he R r n hn
-        (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).config =
-      AverageHolo.act (h.scale S.L).bond (torusUnitData hG S e he R r n hn U).config := by
-  set W := GField.ofConfig U hU
-  change ((DomainSeq.torus S e he R (n + 1) hn).stepData r n hn
-      (((S.cells (n + 1) hn).liftSymm h).pullback W).toConfig _).config =
-    AverageHolo.act (h.scale S.L).bond
-      ((DomainSeq.torus S e he R (n + 1) hn).stepData r n hn W.toConfig _).config
-  rw [DomainSeq.config_stepData_toConfig hr, DomainSeq.config_stepData_toConfig hr,
-    fieldAverage_pullback_refineSymm S hr (Nat.le_succ n) hn h W]
-  -- `rw` fails here: `h` is a symmetry of `(S.cells (n + 1) hn).num`, which is `S.cellNum (n + 1)`
-  -- only up to unfolding
-  erw [LatticeSymm.cast_pullback, Scales.cast_refineSymm_cells]
-  rfl
 
 include hr in
 /-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core
@@ -302,16 +181,19 @@ ball (`Config.AvgLoopsLtIn`), as `unitQ_pullback` does: the form reads the deriv
 average at `V` (`C̃^{(2)}`, `h`), whose tests of the ball at a bond and at its reversal agree near
 `V` only there.  The meanness at `ĥU` is a hypothesis, as in `gaussianNormalisation_latticeSymm`:
 Lean's condition is not invariant under the permutations of the axes
-(`exists_hasBlockMeanTransports_not_permute`).
+(`exists_hasBlockMeanTransports_not_permute`); only the covariance of the operators of the pair
+reads it.
 
-Owed.  The argument, as for `unitForm_gauge`: the data at `ĥU` are the pull-back of those at `U`:
-the average `V^{(n)}` (`config_torusUnitData_act`) and the current (`LatticeSymm.current_act`),
-the averages `M^j(ĥU) = h_j M^j(U)` of the pair (`fieldAverage_pullback_refineSymm`), so that the
-operators `G_1`, `H_1` and `(Q G_1 Q^*)^{-1}` of the pair are conjugated by the pull-backs of the
-functions on the bonds of the layers (the analogue of `Data.H1_gauge`, `Data.blockOperator_gauge`,
-from the symmetry of the averages and of the Landau operators), the maps `C̃^{(2)}`, `h` of the unit
-lattice are covariant (the derivatives of `lem:average`(iv), as `unitQ_pullback`), and `𝐆^{(2)}` is
-invariant. -/
+The proof, as for `unitForm_gauge`, carries each term of `eq:unit-form` to itself
+(`unitForm_apply_map`), with the pull-back `ĥ` of the functions on the bonds of the layers at the
+averages `M^j(U)` (`torusLayerPullback`) and the pull-back `ĥ^*_U` of the `1`-forms of the fine
+lattice (`torusFinePullback`): the pairings are preserved (`pairLB_torusLayerPullback`,
+`pairForm1_current_torusUnitData_act`), the embedding intertwines `k^*_V` and `ĥ`
+(`embed_torusUnitData_act`), the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair at `ĥU` are
+the conjugates of those at `U` (`blockOperator_torusUnitData_act`, `H1_torusUnitData_act`), the
+maps `C̃^{(2)}` and `h` of the unit lattice are covariant (`unitC2H_torusUnitData_act`) and
+`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`).  Owed: the two operators of the pair, and the
+three maps of the unit lattice. -/
 theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
     (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
@@ -324,29 +206,39 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X)
         ((h.scale S.L).formPullback (torusUnitData hG S e he R r n hn U).config X') =
       unitForm hG (torusUnitData hG S e he R r n hn U) X X' := by
-  -- the regime `hl` at `ĥU`: the loops of the average stay strictly inside the ball under the
-  -- symmetries
-  have _ := @Config.AvgLoopsLtIn.act
-  -- planned: removes `hd'` (one-sided base change of the group mean; the image-side `GoodAt` of
-  -- upstream's Landau/IsoPairs lemmas remains to be removed)
-  have _ := @MeanTransports.mean_family_eq_of_norm_expsRel_le
-  have _ := @RetainedSmallField.SignedPerm.trans_config_of_goodAt
-  -- planned: the domain of the logarithm at the image (the first clause of the image-side
-  -- `GoodAt`) follows from the smallness at the source
-  have _ := @MeanTransports.norm_sub_one_lt_of_norm_expsRel_le
-  -- planned: the bridge to upstream's covariance under signed permutations
-  -- (thm:unit-lattice(iv)(b)): the pull-backs along `ĥ` and `k` are upstream's transports along the
-  -- isometries of their inverses, on the configurations, the forms and the bonds of the layers
-  have _ := @LatticeSymm.act_bond_eq_config
-  have _ := @LatticeSymm.formPullback_eq_isoForm
-  have _ := @LatticeSymm.formPullbackCLE_eq_isoFormCLE
-  have _ := @LatticeSymm.layerEmbed_formPullback
-  have _ := @LatticeSymm.pairForm1_formPullback
-  have _ := @RetainedSmallField.SignedPerm.pairLB_isoLBCLE
-  -- planned: the weight of upstream's transport `isoLB` at the layer `n` is `V^{(n)}`, the
-  -- hypothesis of `LatticeSymm.layerEmbed_formPullback`
-  have _ := agreesAtLayer_torusUnitData hG hd.pair
-  sorry
+  have hcfg := config_torusUnitData_act (e := e) (he := he) (R := R) (hn := hn) hG hr hU h
+  set d := torusUnitData hG S e he R r n hn U
+  set d' := torusUnitData hG S e he R r n hn
+    (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)
+  set φ := (h.scale S.L).formPullback d.config
+  refine unitForm_apply_map hG (d := d) (d' := d') φ (fun B B' ↦ ?_) (fun B B' ↦ ?_)
+    (fun B B' ↦ ?_) X X'
+  · -- the first term: the pairing, the operator and the embedding are carried by the pull-backs
+    refine unitFormBlock_apply_map hG (d := d) (d' := d') φ
+      (torusLayerPullback S e he R r n hn h U) (c₁ := 1) (c₂ := 1) (c₃ := 1) (fun f g ↦ ?_) ?_
+      (fun B ↦ ?_) (by norm_num) B B'
+    · rw [one_mul]
+      exact pairLB_torusLayerPullback h U f g
+    · rw [one_smul]
+      exact blockOperator_torusUnitData_act hG hr hU hl hd h hd'
+    · rw [one_smul]
+      exact embed_torusUnitData_act hG h U B
+  · -- the second term: the current pairing, `H_1` and `h C̃^{(2)}` are carried by the pull-backs
+    refine unitFormCurrent_apply_map hG (d := d) (d' := d') φ
+      (torusLayerPullback S e he R r n hn h U) (torusFinePullback S e he R n hn h U).toLinearEquiv
+      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) (H1_torusUnitData_act hG hr hU hl hd h hd')
+      (fun B B' ↦ ?_) (by norm_num) B B'
+    · rw [one_mul]
+      exact pairForm1_current_torusUnitData_act hG hU h A
+    · rw [one_smul, show d'.sets.coarse = univ from coarse_torusUnitData hG _,
+        show d.sets.coarse = univ from coarse_torusUnitData hG _]
+      exact unitC2H_torusUnitData_act hG hr hU hl h B B'
+  · -- the third term: `𝐆^{(2)}` is invariant, the transports being means at `U`
+    have hgs := hd.gaugeSites
+    rw [show d.gaugeSites = univ from gaugeSites_torusUnitData hG _] at hgs
+    rw [show d'.gaugeSites = univ from gaugeSites_torusUnitData hG _,
+      show d.gaugeSites = univ from gaugeSites_torusUnitData hG _, hcfg]
+    exact unitGaugeForm_pullback h (fun _ ↦ by simp only [mem_univ]) hgs B B'
 
 end Torus
 

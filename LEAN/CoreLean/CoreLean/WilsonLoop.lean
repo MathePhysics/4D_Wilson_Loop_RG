@@ -173,6 +173,7 @@ import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LatticeTransport
 import CoreLean.WilsonLoop.Core.LayerBondBridge
+import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LevelAverage
@@ -430,6 +431,7 @@ import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.TorusStep
+import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
@@ -464,6 +466,7 @@ import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 import CoreLean.WilsonLoop.Core.UnitLatticeDecay
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
+import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 import CoreLean.WilsonLoop.Core.VacuumActivityBound
 import CoreLean.WilsonLoop.Core.VacuumBound
