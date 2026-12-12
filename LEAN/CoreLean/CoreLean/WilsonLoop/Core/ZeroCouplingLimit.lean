@@ -1,9 +1,4 @@
-import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
-import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
-import CoreLean.WilsonLoop.Core.SecondOrderDilation
-import CoreLean.WilsonLoop.Core.TorusSequenceDilation
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 
 /-!
 # The coefficients at zero coupling in infinite volume
@@ -28,9 +23,9 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
 * `CoreLean.WilsonLoop.exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le` (sorried): the rate
   of [WL] `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori
   of the chain which admit the step `n + 1`.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment` (sorried): the moment
-  of the level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step
-  `j + 1`, on the same torus (ledger row 430).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment`: the moment of the
+  level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step `j + 1`, on
+  the same torus (the change of units, `Core/LevelFunctionDilation.lean`).
 * `CoreLean.WilsonLoop.exists_abs_levelMoment_sub_zeroCouplingCoeff_le`: the rate at every level,
   `|β(f_{j+1}) - b_{j+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{j+1})}`, from the two.
 * `CoreLean.WilsonLoop.exists_abs_levelMoment_sub_zeroCouplingCoeff_le_uniform`: the same bound
@@ -43,7 +38,7 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
 
 * **The re-indexing.**  `b_{j+1}` is defined on the chain of the step `j + 1`
   (`Scales.torusChain` with `k = j + 1`), while the functional of the level `j + 1` lives on the
-  tori of the chain of every later step `n + 1`, which have `k = n + 1` (ledger row 430).  The two
+  tori of the chain of every later step `n + 1`, which have `k = n + 1`.  The two
   are the same physical tori (`𝕋_m` of the step `n + 1` is `𝕋_{m+n-j}` of the step `j + 1`,
   `Scales.cellNum_torusChain_add_sub`), but not the same `Scales`.  The source compares the moment
   on the torus `𝕋` of the step `k` with `b_j` directly ("by Paper, Lemma `P-lem:infinite-volume`
@@ -105,82 +100,28 @@ theorem levelMoment_last (n m : ℕ) : P.levelMoment n m (Fin.last n) = zeroCoup
   rfl
 
 /-- **The moment of the level `j + 1` on `𝕋_m` of the step `n + 1` is `β(F_{m+n-j})` of the step
-`j + 1`** (ledger row 430), on a torus which admits the step `n + 1`.  The two tori have the same
-lattices `T^{(i)}` (`Scales.cellNum_torusChain_add_sub`), and the objects of the level `j + 1`
-(the torus sequence `𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, the moved minimiser `U_{j+1}(e^{iB})`, the
-normalisation `Z^{(j)}`) are read on them in two scales, with `k = n + 1` and `k = j + 1` steps.
+`j + 1`**, on a torus which admits the step `n + 1` ([WL], the proof of `lem:infinite-volume`: the
+change of units).  The two tori have the same lattices `T^{(i)}`
+(`Scales.cellNum_torusChain_add_sub`), and the objects of the level `j + 1` (the torus sequence
+`𝕋 = Ω_1 = ⋯ = Ω_{j+1}`, the moved minimiser `U_{j+1}(e^{iB})`, the normalisation `Z^{(j)}`) are
+read on them in two scales, with `k = n + 1` and `k = j + 1` steps, in the units `a_{n+1} = 1` and
+`a_{j+1} = 1`: every length of the second reading is `L^{n-j}` times that of the first.
 
-*What the statement rests on.*  The objects do not depend on the scales through `m_𝕋 + k`, `L`
-and `cellNum` only.  Our own objects do (`Site`, `Config`, `Data`, `DomainSeq`, `Scales.grid`,
-`Scales.cells`; `S.k` enters only as a bound on the indices, and the layers `i > j + 1` of the
-torus sequence are empty, so that the constraints `fieldsWithData` and the regularity
-`IsRegularData` are the same), but the metric of the construction is that of the units `a_k = 1`:
-`Scales.spacing i = L^{i-k}`, which gives the current `J = current a₀` of `torusUnitData`, and
-upstream's sequence (`DomainSeq.toSeqDom`, `RetainedUnit.oldSeq`), which records `k` and `m_𝕋`
-apart, with the torus `Tor (ellT L m_𝕋)` of side `2L^{m_𝕋}` and the spacings `sp L k i`.  The two
-readings differ by the dilation of all the lengths by `L^{n-j}`.  The statement is therefore the
-dilation covariance of the construction, that is the change of units of the source ([WL], the
-proof of `lem:infinite-volume`: "the core's units at the top order `n` are those of the step `n`,
-in which `a_n = 1`").  The form `Δ^{(j)}` of Core `eq:unit-form` is of degree `0` under the
-dilation: the pairing `Σ_c a_c⁴` against `(Q G_1 Q^*)^{-1} ∼ a^{-2}` and `𝖺 a_c^{-2}`
-(`PairConcrete.constraintMul`) on `a_j^{-1} B` (`layerEmbed`, Core `def:unit-form`), the
-current term `a_0⁴ ⟨H_1 ⋯, J⟩` with `J ∼ a_0^{-3}`, and the unscaled gauge fixing `𝐆^{(2)}`; and
-`β` would not change even under a common factor of the three terms, which changes `log Z^{(j)}`
-by a constant.  The operators inside `G_1` and the action of the minimiser are upstream's, written
-in the Core's conventions, and are not audited here.  The minimiser (`axialMinimiser`) is a
-choice, which is the same on the two readings by its uniqueness (`eq_axialMinimiser`) under the
-hypotheses of `thm:minimiser`, which the admissibility of the step gives on both tori
-(`fitsBlock_of_admitsStep`); `β` reads the germ at `0` only.  At the last level the statement is
-`levelMoment_last`. -/
+The proof is the dilation covariance of the construction (`levelFunction_eq_comp`).  The minimiser
+is the same field in the two readings (`levelMinimiser_eq_cast`): it is identified by its
+uniqueness under the hypotheses of `thm:minimiser`, which the admissibility of the step gives on
+the torus of the step `n + 1` (`fitsBlock_of_admitsStep`).  The normalisation `Z^{(j)}` is the same
+number (`Scales.IsDilation.gaussianNormalisation_cast`): the form `Δ^{(j)}` of Core `eq:unit-form`
+is of degree `0` under the dilation (`UnitFormData.IsDilation.unitForm_eq`), the pairing
+`Σ_c a_c⁴` against `(Q G_1 Q^*)^{-1} - 𝖺 ∼ a^{-2}` on `a_j^{-1} B`, the current term
+`a_0⁴ ⟨H_1 ⋯, J⟩` with `H_1 ∼ a⁰` and `J ∼ a_0^{-3}`, and the unscaled gauge fixing `𝐆^{(2)}`.  The
+coefficient `β` is invariant under the transport of the unit fields
+(`polarisationBeta_comp_bondCastEquiv`).  At the last level the statement is `levelMoment_last`. -/
 theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
     (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1)) :
     P.levelMoment n m j = zeroCouplingMoment P j (m + (n - j)) := by
-  -- Planned use: the dilation covariance of the construction (survey dilation-covariance,
-  -- steps 3–5).  Every operator of `Z^{(j)}` is homogeneous in the spacings
-  -- (`Lattice/SpacingHomogeneity.lean`); the torus sequences of the two readings are dilations of
-  -- each other by `L^{n-j}` (`Core/TorusSequenceDilation.lean`), and the index sets are transported
-  -- along `IsDilation.lbondEquiv`/`bptEquiv`, `crd_lbondEquiv` and the pairings' `λ⁴`.  With the
-  -- covariance of the pair operators the two readings give the same form `Δ^{(j)}` and the same
-  -- minimiser: the averages are unchanged under the change of units (`Mpow_cast`, `Bseq_cast`),
-  -- and the operators of a sequence and of a pair are conjugate up to their degree
-  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`), up to the
-  -- operators `(QG_1Q^*)⁻¹ - 𝖺` and `H_1` through which `Δ^{(j)}` reads the pair
-  -- (`Core/SecondOrderDilation.lean`).  The minimiser is
-  -- the same field in both readings (`levelMinimiser_eq_cast`, `Core/LevelMinimiserDilation.lean`:
-  -- the torus sequences, the mean rules and the data `e^{iB}` of the two readings are related, and
-  -- `axialMinimiser_cast` identifies the minimiser of the transported data by its uniqueness).
-  -- The normalisation `Z^{(j)}` at the transported minimiser is that of the second reading
-  -- (`Scales.IsDilation.gaussianNormalisation_cast`, `Core/GaussianNormalisationDilation.lean`:
-  -- the form `Δ^{(j)}` is of degree `0`, `UnitFormData.IsDilation.unitForm_eq`).  Owed for its
-  -- use: `β` is invariant under the transport of the unit fields `B`.
-  have _ := @current_mul_spacing
-  have _ := @hessLin_mul_spacing
-  have _ := @Lap_mul_spacing
-  have _ := @ConcretePairing.mulW_smul.{0}
-  have _ := @expMul_mul_spacing
-  have _ := @SequenceOperators.pairForm0_mul_spacing
-  have _ := @ConcretePairing.pairForm1_mul_spacing
-  have _ := @ConcretePairing.transpose_smul_forms.{0, 0}
-  have _ := @PairConcrete.symOp_smul_forms.{0}
-  have _ := @DomainSeq.isDilation_torus_toSeqDom_torusChain
-  have _ := @Lattices.SeqDom.IsDilation.oldSeq
-  have _ := @Lattices.SeqDom.IsDilation.crd_lbondEquiv
-  have _ := @Lattices.SeqDom.IsDilation.pairLB_comp_symm
-  have _ := @Lattices.SeqDom.IsDilation.pairB_comp_symm
-  have _ := @Lattices.SeqDom.IsDilation.crd_bptEquiv
-  have _ := @DomainSeq.dilationFactor_torus_toSeqDom_torusChain
-  have _ := @PairConcrete.Bseq_cast
-  have _ := @Lattices.SeqDom.IsDilation.Gs_eq
-  have _ := @Lattices.SeqDom.IsDilation.Ps_eq
-  have _ := @Lattices.SeqDom.IsDilation.Hpi_eq
-  have _ := @Lattices.SeqDom.IsDilation.Pcal_eq
-  have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
-  have _ := @Lattices.SeqDom.IsDilation.data_J_current
-  have _hU := P.levelMinimiser_eq_cast h j.is_le
-  have _ := @Lattices.SeqDom.IsDilation.blockOperator_eq
-  have _ := @Lattices.SeqDom.IsDilation.H1_eq
-  have _ := @Scales.IsDilation.gaussianNormalisation_cast
-  sorry
+  rw [levelMoment, P.levelFunction_eq_comp h j]
+  exact polarisationBeta_comp_bondCastEquiv _ _
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at
 most `e^{-L^{m+1}/8}`, the factor of the step `n + 1`: `T^{(i)}` has at least the `2L^{e+m+1}`
