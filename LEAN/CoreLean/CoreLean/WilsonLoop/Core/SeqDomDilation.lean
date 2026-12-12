@@ -27,11 +27,13 @@ This file defines the relation and transports the index sets of upstream's opera
 * `CoreLean.Lattices.SeqDom.IsDilation.lbondEquiv`, `bptEquiv`: the bonds of the layers
   (`SequenceIndex.LBond`) and the points of `𝐁` (`SequenceIndex.BPt`) of `S` and of `S'`, the scale
   kept and the point dilated; their inverses are the transports back (`lbondEquiv_symm`,
-  `bptEquiv_symm`).
+  `bptEquiv_symm`, `symm_lbondEquiv_lbondEquiv`, `symm_bptEquiv_bptEquiv`).
 
 ## Main statements
 
 * `IsDilation.refl`, `IsDilation.symm`, `IsDilation.trans`: an equivalence relation.
+* `SeqDom.dilationFactor_pos`, `SeqDom.ofReal_dilationFactor_ne_zero`: the factor is positive, and
+  nonzero as a complex number.
 * `IsDilation.factor_eq`, `IsDilation.sp_eq`, `IsDilation.a0_eq`: the factor is `L^{k-k'}`, and
   every spacing is multiplied by it.
 * `IsDilation.ac_lbondEquiv`, `IsDilation.ay_bptEquiv`: the spacings `a_c`, `a_y` are multiplied
@@ -101,6 +103,10 @@ theorem dilationFactor_pos : 0 < S.dilationFactor S' := by
   have := (Fact.out : 0 < ellT S'.L S'.mT)
   unfold dilationFactor
   positivity
+
+/-- The factor of a dilation, as a complex number, is not zero. -/
+theorem ofReal_dilationFactor_ne_zero : (S.dilationFactor S' : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.2 (S.dilationFactor_pos S').ne'
 
 /-- The inverse of the dilation of the torus of `S` onto that of `S'` is the dilation back. -/
 @[simp]
@@ -308,6 +314,11 @@ theorem lbondEquiv_symm_val (c : LBond S') :
 theorem lbondEquiv_symm : h.lbondEquiv.symm = h.symm.lbondEquiv :=
   Equiv.ext fun _ ↦ Subtype.ext rfl
 
+/-- The transport back of a transported bond is the bond. -/
+@[simp]
+theorem symm_lbondEquiv_lbondEquiv (c : LBond S) : h.symm.lbondEquiv (h.lbondEquiv c) = c := by
+  rw [← h.lbondEquiv_symm, Equiv.symm_apply_apply]
+
 /-- The dilation keeps the scale of a bond of the layers. -/
 @[simp]
 theorem scale_lbondEquiv (c : LBond S) : (h.lbondEquiv c).scale = c.scale :=
@@ -340,6 +351,11 @@ theorem bptEquiv_symm_val (y : BPt S') :
 @[simp]
 theorem bptEquiv_symm : h.bptEquiv.symm = h.symm.bptEquiv :=
   Equiv.ext fun _ ↦ Subtype.ext rfl
+
+/-- The transport back of a transported point of `𝐁` is the point. -/
+@[simp]
+theorem symm_bptEquiv_bptEquiv (y : BPt S) : h.symm.bptEquiv (h.bptEquiv y) = y := by
+  rw [← h.bptEquiv_symm, Equiv.symm_apply_apply]
 
 /-- **The dilation multiplies the spacing `a_y` of a point of `𝐁` by the factor.** -/
 @[simp]
