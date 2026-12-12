@@ -50,8 +50,8 @@ lattice only.  So the Gaussian normalisation `Z` of [WL] `eq:gaussian-normalisat
   functions on the bonds of the layers and of the `1`-forms, with the factors by which they scale
   the pairings, the operators and the embeddings.  The change of units takes `φ = id`, `ψ` the
   transport of the bonds (`IsDilation.lbondFunEquiv`) and `χ` the transport of the fine lattice
-  (`Form1.castₗ`); the symmetries of the lattice (`unitForm_torusUnitData_act`) take the
-  pull-backs, with factors `1`.
+  (`Form1.castₗ`).  The same lemmas are meant for the symmetries of the lattice, with the
+  pull-backs and factors `1` (planned for `unitForm_torusUnitData_act`, not yet used there).
 * **The relation.**  The dilated data are described by a relation (`UnitFormData.IsDilation`)
   rather than a function: the scale `n` of the data must lie below the number of steps of both
   sequences for the averages `M^n` to be comparable (`Mpow_cast`), and the data of a step on a
