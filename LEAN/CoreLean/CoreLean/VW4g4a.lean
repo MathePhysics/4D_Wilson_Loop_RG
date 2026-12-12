@@ -1,0 +1,148 @@
+import CoreLean.VW4g3
+
+/-! # `lem:vertex-walks`: the inputs of the final assembly
+
+The pieces of `vertex_walks_T` which do not depend on the families: `𝔔^γ_v(c) ⊆ 𝔔_w(c')` for `c ≤ c'`
+(`QvT_sub_Qw`) and the admissibility on a larger family (`admissible_sub`); the frames of the small configurations on
+`□̃⁹` from `frame_walk_data` (`vw_frame`); the operator of `lem:scalar-walk-expansion`(ii),
+`a₀⁻¹(a₀²G')D^*_{1,μ} = a₀G'D^*_{1,μ}` (`vw_T3_eq`, `vw_T3_exp`); the constants of `vw_perS` as functions of `L` and
+`m_M` (`vwKyL`, `vwKCL`, `vwBxL`, with `vwKy_eqL`, `vwKC_eqL`, `vwBx_eqL`).
+* `QvT_sub_Qw`, `admissible_sub`, `vw_frame`, `vw_T3_eq`, `vw_T3_exp`, `commKL`, `mtKL`, `cpuLL`, `CRL`, `C0LL`,
+  `C0AL`, `CmuAL`, `vwKyL`, `vwKCL`, `vwBxL` and their equations. -/
+
+open scoped Matrix.Norms.L2Operator
+open Complex
+
+noncomputable section
+
+open Classical
+
+namespace CoreLean
+namespace WalkFamilies
+
+open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity SequenceOperators SFBounds PairConcrete
+open SmallFieldDecay CompressedInverse SmallFieldBlocks SequenceSymmetry BlockFormDirichlet
+
+/-! ### The constants as functions of `L` and `m_M` -/
+
+/-- `commK` as a function of `L`, `m_M`. -/
+def commKL (L m : ℕ) : ℝ :=
+  2 * (L : ℝ) ^ 2 + 2 * (258 * 2 ^ 8 * (L : ℝ) ^ 3 + 2 ^ 12 +
+    8 * (6 * Cpu L * (L : ℝ) ^ 5 / (L : ℝ) ^ m) * (L : ℝ) ^ 2)
+
+/-- `mtK` as a function of `L`, `m_M`. -/
+def mtKL (L m : ℕ) : ℝ :=
+  33 * ((L : ℝ) ^ 3 * ((L : ℝ) ^ 2 + 2 * (1 + 2 * Cpu L * (L : ℝ) ^ 4 / (L : ℝ) ^ m)) +
+    4 * (L : ℝ) ^ 2 * (1 + 2 * Cpu L * (L : ℝ) ^ 4 / (L : ℝ) ^ m))
+
+/-- `cpuL` as a function of `L`, `m_M`. -/
+def cpuLL (L m : ℕ) : ℝ := 2 * Cpu L * (L : ℝ) ^ 4 / (L : ℝ) ^ m
+
+/-- `CR` as a function of `L`. -/
+def CRL (L : ℕ) : ℝ := 1 + 4 * (6 * Cpu L * L + (2 * Cpu L ^ 2 + 2 * Csec * (L : ℝ) ^ 2) * (L : ℝ) ^ 2)
+
+/-- `C0L` as a function of `L`, `m_M`. -/
+def C0LL (L m : ℕ) : ℝ :=
+  200 * (2 * (L : ℝ) ^ 3 * (1 + cpuLL L m) + 2 * (L : ℝ) ^ 2 * CRL L + 2 * (L : ℝ) ^ 6)
+
+/-- `C0A` as a function of `L`, `m_M`. -/
+def C0AL (L m : ℕ) : ℝ := 200 * ((L : ℝ) ^ 5 + 4 * (L : ℝ) ^ 2 * (1 + cpuLL L m))
+
+/-- `CmuA` as a function of `L`. -/
+def CmuAL (L : ℕ) : ℝ := 200 * ((L : ℝ) ^ 5 + 2 * (L : ℝ) ^ 4)
+
+/-- `vwKy` as a function of `L`, `m_M`. -/
+def vwKyL (L m N : ℕ) (δ : ℝ) : ℝ :=
+  max (Real.exp (δ * (4 * L * (2 + (L : ℝ) ^ 2))) * (2 * commKL L m * (L : ℝ) ^ 2 + mtKL L m))
+    (max (Real.exp (δ * (4 * L * (1 + (L : ℝ) ^ 2))) *
+        (Real.sqrt N * (‖-(I / 2)‖ * commKL L m * (L : ℝ) ^ 2)))
+      (max (Real.sqrt N * (Real.exp (δ * (4 * L * (3 + (L : ℝ) ^ 2))) * C0LL L m))
+        (max (Real.sqrt N * (Real.exp (δ * (4 * L * (3 + (L : ℝ) ^ 2))) * C0AL L m))
+          (Real.sqrt N * (Real.exp (δ * (4 * L * (3 + (L : ℝ) ^ 2))) * CmuAL L)))))
+
+/-- `vwKC` as a function of `L`, `m_M`. -/
+def vwKCL (L m : ℕ) (δ : ℝ) : ℝ :=
+  Real.exp (δ * (4 * L * (1 + (L : ℝ) ^ 2))) *
+    ((2 + 8 * (6 * Cpu L * (L : ℝ) ^ 5 / (L : ℝ) ^ m)) * ((L : ℝ) ^ 2 + 2 ^ 12))
+
+/-- `vwBx` with the constant of `𝒞_□` as a function of `L`, `m_M`. -/
+def vwBxL (T : SeqDom) (m RW N : ℕ) (δ BD BP BG Bt : ℝ) : ℝ :=
+  max (vwCL T RW N δ BD BP BG) (max (vwKCL T.L m (δ / 8)) (max 1 (max Bt BP)))
+
+lemma vwKy_eqL (S : SeqDom) (N : ℕ) (δ : ℝ) : vwKy S N δ = vwKyL S.L S.mM N δ := rfl
+
+lemma vwKC_eqL (S : SeqDom) (δ : ℝ) : vwKC S δ = vwKCL S.L S.mM δ := rfl
+
+lemma vwBx_eqL {S T : SeqDom} (h : S.L = T.L) (RW N : ℕ) (δ BD BP BG Bt : ℝ) :
+    vwBx S RW N δ BD BP BG Bt = vwBxL T S.mM RW N δ BD BP BG Bt := by
+  unfold vwBx vwBxL
+  rw [vwCL_congr h, vwKC_eqL, h]
+
+variable {N : ℕ} [NeZero N] {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "F0" => Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ
+local notation "DD" => S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+
+omit [NeZero N] in
+/-- **`𝔔^γ_v(c) ⊆ 𝔔_w(c')`** for `c ≤ c'`. -/
+lemma QvT_sub_Qw (G : GaugeGroup N) {c c' : ℝ} (h : c ≤ c') (γ β : ℝ) (q : Cube S hM hR) (r : ℕ) :
+    QvT (hM := hM) (hR := hR) (N := N) G c γ β q r ⊆ Qw (hM := hM) (hR := hR) (N := N) G c' q r :=
+  fun _ hΦ => Qw_mono G h q r (QvT_sub_Qu c γ β q r hΦ)
+
+/-- Admissibility for a family of domains is admissibility for a larger one. -/
+lemma admissible_sub {hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))} {RW : ℕ}
+    {𝔔 𝔔' : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (h : ∀ q r, 𝔔 q r ⊆ 𝔔' q r)
+    {X : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N} (hΦ : Admissible hD RW 𝔔 X Φ) :
+    Admissible hD RW 𝔔' X Φ :=
+  fun q r hq hr hX => h q r (hΦ q r hq hr hX)
+
+omit [NeZero N] in
+/-- `a₀⁻¹(a₀²G')D^*_{1,μ} = a₀G'D^*_{1,μ}`. -/
+lemma vw_T3_eq (U : Config N (SequenceAverages.N0 S)) (μ : Fin 4) (X : Module.End ℂ F0) :
+    ((((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 • X) * DbwL S U μ) =
+      aC S • X * DbwL S U μ := by
+  rw [smul_smul]
+  congr 2
+  have ha : (((SequenceAverages.a0 S : ℝ) : ℂ)) ≠ 0 := aC_ne S
+  field_simp
+
+omit [NeZero N] in
+lemma vw_T3_exp {I : Type*} {K : I → Quad S N → F0 →L[ℂ] (Form2 N (SequenceAverages.N0 S) ×
+    Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))} {Φ : Quad S N} (μ : Fin 4)
+    (h : IsWalkExpansion K Φ (embC (LinearMap.toContinuousLinearMap
+      ((((SequenceAverages.a0 S : ℝ) : ℂ))⁻¹ • ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 •
+        Gp' S.toDomSeq Φ.U (Wf S Φ.U) DD) * DbwL S Φ.U μ)))) :
+    IsWalkExpansion K Φ
+      (embC (LinearMap.toContinuousLinearMap (aC S • Gp' S.toDomSeq Φ.U (Wf S Φ.U) DD * DbwL S Φ.U μ))) := by
+  rwa [vw_T3_eq] at h
+
+omit [NeZero N] in
+/-- **The frames of the small configurations on `□̃⁹`** from `frame_walk_data`. -/
+lemma vw_frame {G : GaugeGroup N} (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT))))
+    {e m' : ℕ} {hme : m' + 1 ≤ e} {heM : e + 1 ≤ S.mM} {a c : ℝ}
+    (h1 : 864 * (S.L : ℝ) ^ 6 * c ≤ 1) (h2 : 486 * (S.L : ℝ) ^ 6 * c ≤ a)
+    (hF : ∀ (q : (WalkBridge.toScales S hM hR).Idx), (WalkBridge.toDomains S hM hR).InD q →
+      ∀ (U : Config N (SequenceAverages.N0 S)) {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ →
+        864 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ 1 → 486 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ a →
+        smallCfg G q.1 (enl q 9) U α α₁ →
+        ∃ V : Config N (SequenceAverages.N0 S),
+          (∀ μ x, x ∈ tcube S q.1 (cubeC hM hR (q := q)) 5 →
+            x + unit _ μ ∈ tcube S q.1 (cubeC hM hR (q := q)) 5 → V μ x = U μ x) ∧
+          RetainedScalarWalkData S hM hR hme heM hD V (18 * (S.L : ℝ) ^ 2 * (0 + 27 * (S.L : ℝ) ^ 4 * (α + α₁))) ∧
+          ∀ y : Bp S, VectorBlockTransports S V y 2) :
+    vwFrameHyp hD G c := by
+  intro q Φ hq hΦ
+  obtain ⟨α, α₁, hα, hα₁, hlt, hsm⟩ := hΦ
+  have hL6 : (0 : ℝ) ≤ (S.L : ℝ) ^ 6 := by positivity
+  have k1 : 864 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ 864 * (S.L : ℝ) ^ 6 * c :=
+    mul_le_mul_of_nonneg_left hlt.le (by positivity)
+  have k2 : 486 * (S.L : ℝ) ^ 6 * (α + α₁) ≤ 486 * (S.L : ℝ) ^ 6 * c :=
+    mul_le_mul_of_nonneg_left hlt.le (by positivity)
+  obtain ⟨V, hV, -, hT⟩ := hF q (inD_of_inDdir S hM hR hD hq) Φ.U hα hα₁ (k1.trans h1) (k2.trans h2) hsm
+  exact ⟨V, hV, hT⟩
+
+end WalkFamilies
+end CoreLean
+
+end

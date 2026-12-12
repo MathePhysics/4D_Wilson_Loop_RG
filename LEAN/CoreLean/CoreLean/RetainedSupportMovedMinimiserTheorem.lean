@@ -130,6 +130,10 @@ def RetainedSupportedMovedBackgroundOnGridWithReconstruction (hG : G.LieInput) (
               retainedDivergenceFixedSolution hG Ω V (current (aC S) hG V) D F₁
                 (dirichletH1 hG Ω V (current (aC S) hG V) ∘ₗ retainedLayerExtendL Ω)
                 (retainedLayerRestrictL Ω (retainedBackgroundConstraint V₀ B))) ∧
+          (∃ α a₅ B₅ : ℝ, 0 < a₅ ∧ RetainedPlaquetteCriticalSupportedConclusion hG Ω V D F₀ F₁ α a₅ B₅) ∧
+          (∀ B : Rows[S], ‖B‖ < r → (∀ c, B c ∈ G.lie) →
+            retainedLinearisingConstraint Ω V (retainedSupportedComparisonSolution hG Ω V V₀ D F₀ B) =
+              retainedLayerRestrictL Ω (retainedBackgroundConstraint V₀ B)) ∧
           ∃ Bd a₄ : ℝ, RetainedSupportedFirstSolutionAnalyticAt hG Ω V D F₁ Bd a₄
 
 /-- At the prescribed Hölder exponent, use one physical reference for
@@ -296,10 +300,14 @@ theorem retained_supported_moved_background_on_critical_grid_with_reconstruction
     ⟨hInnerCharts.inner.1,fun B hBL hB => hInnerCharts.inner.2 B hBL (hB.trans hrOutInner)⟩,
     fun B hB => hInnerCharts.phase B (hB.trans_le hrOutInner),
     fun B hB => hInnerCharts.rows B (hB.trans_le hrOutInner)⟩,
-    F₁,Ccf,⟨hChartId.1,fun B hB => hChartId.2.1 B (hB.trans hrOutId.le),hChartId.2.2⟩,?_,Bd,a₄,hFirst⟩
-  intro B hBL hB
-  rw [hSolution,retained_supported_principal_constraint_congr_base Ω hΩ hRM₂ V₀ (layerData S V) hRowsEq B]
-  exact hId B (hB.trans_lt hrOutId) hBL
+    F₁,Ccf,⟨hChartId.1,fun B hB => hChartId.2.1 B (hB.trans hrOutId.le),hChartId.2.2⟩,?_,
+    ⟨_,a₅,B₅,ha₅,hReal⟩,?_,Bd,a₄,hFirst⟩
+  · intro B hBL hB
+    rw [hSolution,retained_supported_principal_constraint_congr_base Ω hΩ hRM₂ V₀ (layerData S V) hRowsEq B]
+    exact hId B (hB.trans_lt hrOutId) hBL
+  · intro B hB hBL
+    rw [hSolution,retained_supported_principal_constraint_congr_base Ω hΩ hRM₂ V₀ (layerData S V) hRowsEq B]
+    exact hRelative B (hB.trans_le (hrOutId.le.trans hrIdReal)) hBL
 
 /-- The analytic and quantitative chart obtained from the common reconstruction. -/
 theorem RetainedSupportedMovedBackgroundOnGridWithReconstruction.toChart
@@ -354,6 +362,37 @@ def RetainedSupportedMovedBackgroundOnGridWithProperty (hG : G.LieInput) (L m₁
       ∃ (D : Forms[S] → Layer[S,Ω]) (F₀ : Lie[S,hG] → Forms[S]),
         RetainedSupportMovedInnerCharts hG Wf Ω V V₀ D F₀ r t δ βb B₆ B₆' ∧
         Q S Ω V V₀ D F₀ r
+
+/-- The covariance data of the inner chart: the real phase of the comparison solution `φ`, its constraint rows
+`Q(φ(B)) = ν(B)` at real data, and the critical reconstruction with its uniqueness clause, all at the chart's `D`
+and `F₀`. -/
+def RetainedSupportInnerCovariance (hG : G.LieInput) : RetainedSupportInnerChartProperty hG :=
+  fun T Ω U V₀ D F₀ r =>
+    RetainedSupportedInnerRealPhase (S := T) hG Ω U V₀ D F₀ r ∧
+    (∀ B : Rows[T], ‖B‖ < r → (∀ c, B c ∈ G.lie) →
+      retainedLinearisingConstraint (S := T) Ω U (retainedSupportedComparisonSolution hG Ω U V₀ D F₀ B) =
+        retainedLayerRestrictL (S := T) Ω (retainedBackgroundConstraint V₀ B)) ∧
+    ∃ (F₁ : Lie[T,hG] → Forms[T]) (α a₅ B₅ : ℝ), 0 < a₅ ∧
+      RetainedPlaquetteCriticalSupportedConclusion (S := T) hG Ω U D F₀ F₁ α a₅ B₅
+
+/-- The covariance data persist at smaller radii. -/
+theorem RetainedSupportInnerCovariance.mono {hG : G.LieInput} {T : SeqDom} {Ω : Set (Torus[T])} {U : Cfg[T]}
+    {V₀ : LBond T → Matˣ} {D : Forms[T] → Layer[T,Ω]} {F₀ : Lie[T,hG] → Forms[T]} {r r' : ℝ} (hr : r' ≤ r)
+    (h : RetainedSupportInnerCovariance hG T Ω U V₀ D F₀ r) : RetainedSupportInnerCovariance hG T Ω U V₀ D F₀ r' :=
+  ⟨fun B hB => h.1 B (hB.trans_le hr), fun B hB => h.2.1 B (hB.trans_le hr), h.2.2⟩
+
+/-- The common reconstruction carries the covariance data of its inner chart. -/
+theorem RetainedSupportedMovedBackgroundOnGridWithReconstruction.toCovariance
+    {hG : G.LieInput} {L m₁ R₁ : ℕ} {βb : ℝ}
+    (h : RetainedSupportedMovedBackgroundOnGridWithReconstruction hG L m₁ R₁ βb) :
+    RetainedSupportedMovedBackgroundOnGridWithProperty hG L m₁ R₁ βb (RetainedSupportInnerCovariance hG) := by
+  obtain ⟨a,ε₀,r,t,δ,B₆,B₆',ϱ,δMax,ha,hε₀,hr,ht,hδ,hδMax,hB₆,hB₆',hAt⟩ := h
+  refine ⟨a,ε₀,r,t,δ,B₆,B₆',ϱ,δMax,ha,hε₀,hr,ht,hδ,hδMax,hB₆,hB₆',?_⟩
+  intro S hSL hSM hSR hSep hTor hLarge W Ω Z hWideW hΩ hΩW hW hCollar hGrid hWZ hZ
+    U V₀ ε hε hε₀' hU hBase _ _ V Wf hV₀ hData hCrit
+  obtain ⟨D,F₀,hChart,F₁,_,_,_,⟨α,a₅,B₅,ha₅,hConcl⟩,hRowsQ,_⟩ := hAt S hSL hSM hSR hSep hTor hLarge W Ω Z
+    hWideW hΩ hΩW hW hCollar hGrid hWZ hZ U V₀ ε hε hε₀' hU hBase hV₀ hData hCrit
+  exact ⟨D,F₀,hChart,hChart.phase,hRowsQ,F₁,α,a₅,B₅,ha₅,hConcl⟩
 
 /-- Preserve an additional property of the actual inner chart through
 the supported moved-minimiser assembly. -/
@@ -495,7 +534,7 @@ theorem retained_support_moved_minimiser_from_background_grid (hG : G.LieInput) 
 continued background chart on the same grid as the supported orbit. -/
 theorem retained_support_moved_minimiser (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) (mMin : ℕ)
-    {C_d C_d' : ℝ} (hC_d : 1 ≤ C_d) (hC_d' : 0 < C_d') :
+    {C_d C_d' : ℝ} (hC_d : 1 ≤ C_d) (hC_d' : 0 < C_d') {βb : ℝ} (hβb : 0 < βb) (hβb' : βb < 1) :
     ∃ (m₁ R₁ R₂ : ℕ) (aV0 aV1 B₃ δMax : ℝ),
       mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21*R.L ≤ R₁ ∧ R.L*(20+5*R₁)+6 ≤ R₂ ∧
       0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧
@@ -506,8 +545,9 @@ theorem retained_support_moved_minimiser (R : SeqDom) (hG : G.LieInput)
         ∀ (V : LBond S → Matˣ) (ε : ℝ), 0 ≤ ε → ε ≤ aV1 → (∀ c, V c ∈ G.carrier) →
         SupportedRegularData S (S.ef ⁻¹' W) V ε →
           RetainedSupportedMinimalOrbitAt hG S (S.ef ⁻¹' W) V aV0 (B₃*ε)) ∧
-      RetainedSupportedMovedBackgroundOnGrid hG R.L m₁ R₁ ∧
-      RetainedSupportMovedMinimiserUniformTheorem hG R.L m₁ R₁ R₂ aV0 aV1 B₃ C_d C_d' (1/2) δMax := by
+      RetainedSupportedMovedBackgroundOnGrid hG R.L m₁ R₁ (βb := βb) ∧
+      RetainedSupportMovedMinimiserUniformTheoremWith hG R.L m₁ R₁ R₂ aV0 aV1 B₃ C_d C_d' βb δMax
+        (RetainedSupportInnerCovariance hG) := by
   let L := R.L
   have hL : 3 ≤ L := R.three_le_L
   obtain ⟨mReg,hReg⟩ := retained_supported_critical_regular_at_least R hG hGc hconn
@@ -516,8 +556,9 @@ theorem retained_support_moved_minimiser (R : SeqDom) (hG : G.LieInput)
     retained_plaquette_fields_of_critical_provider_with R hG hGc hconn m
       (fun m₁ R₁ => (∃ ρZero cZero aZero rReal : ℝ, 0 < cZero ∧ 0 < aZero ∧ 0 < rReal ∧
         RetainedSupportedZeroSliceOnDomain hG L m₁ R₁ ρZero cZero aZero rReal) ∧
-        RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁)
-      (fun q _ => retained_critical_supported_uniform_with_zero_slice_and_background R hG hGc hconn q)
+        RetainedSupportedCriticalBackgroundOnGrid hG L m₁ R₁ (β := βb))
+      (fun q _ => retained_critical_supported_uniform_with_zero_slice_and_background_at_exponent R hG hGc hconn q
+        hβb hβb')
   obtain ⟨ρZero,cZero,aZero,rReal,hcZero,haZero,hrReal,hZeroAt⟩ := hZero
   obtain ⟨_,_,_,_,_,_,_,_,hSupported,_⟩ :=
     retained_supported_minimal_orbit_from_common_grid R hG hGc hconn m₁ R₁ hM hR₁ ρCore cBox BBox hcBox hBBox
@@ -536,10 +577,13 @@ theorem retained_support_moved_minimiser (R : SeqDom) (hG : G.LieInput)
       exact (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hle (by positivity))
         (Lattices.sp_pos S.Lpos 1).le).trans_lt (hW x hx y hy)
     exact (hOrbit S hSL hSM ((le_max_left _ _).trans hSR) hST W hW' V hV ε hε hε₁ hData).orbit hG S W
-  have hChartProvider := retained_supported_moved_background_on_critical_grid R hG hGc hconn hM hR₁ hBackground
+  have hRec := retained_supported_moved_background_on_critical_grid_with_reconstruction_at_exponent
+    R hG hGc hconn hM hR₁ hBackground
+  have hChartProvider := hRec.toChart
   have hR₁₂ : R₁ ≤ R₂ := hRMin.trans (le_max_left _ _)
-  obtain ⟨δMax,_,hMinimiser⟩ := retained_support_moved_minimiser_from_background_grid
-    hG hGc hconn hL hM hR₁₂ hR₂ haV0 haV1 hB₃ hC_d hC_d' hFullOrbit hChartProvider
+  obtain ⟨δMax,_,hMinimiser⟩ := retained_support_moved_minimiser_from_background_grid_with
+    hG hGc hconn hL hM hR₁₂ hR₂ (RetainedSupportInnerCovariance hG) (fun _ _ _ _ _ _ _ _ hr h => h.mono hr)
+    haV0 haV1 hB₃ hC_d hC_d' hFullOrbit hRec.toCovariance
   exact ⟨m₁,R₁,R₂,aV0,aV1,B₃,δMax,(le_max_left _ _).trans hm,hM,hR₁,hR₂,haV0,haV1,hB₃,
     ⟨ρZero,cZero,aZero,rReal,hcZero,haZero,hrReal,hZeroAt⟩,hFullOrbit,hChartProvider,hMinimiser⟩
 

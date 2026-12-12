@@ -191,9 +191,9 @@ with `F(B) = E(e^{iB})` and `F^{(n)} = D^nF(0)`,
 `(1/6)F^{(4)}[B₀, B₀, B₀, h₀] + ½F^{(3)}[B₀, B₀, h₁] + F^{(2)}[B₀, h₂] = 0`. -/
 theorem ward_diagonal (mn pl : Bd → St) (gc : Submodule ℂ 𝔸) (E : (Bd → 𝔸) → ℂ) {ρ ε : ℝ}
     (hρ : 0 < ρ) (hε : 0 < ε) (hE : AnalyticOnNhd ℂ E (Metric.ball 1 ρ))
-    (hinv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
+    (hinv : ∀ (B : Bd → 𝔸) (l : St → 𝔸), (∀ b, B b ∈ gc) → (∀ x, l x ∈ gc) → ‖B‖ < ε → ‖l‖ < ε →
       E (gauge mn pl l (expI B)) = E (expI B))
-    (l : St → 𝔸) (hl : ∀ x, l x ∈ gc) (B₀ : Bd → 𝔸) :
+    (l : St → 𝔸) (hl : ∀ x, l x ∈ gc) (B₀ : Bd → 𝔸) (hB₀ : ∀ b, B₀ b ∈ gc) :
     iteratedFDeriv ℂ 1 (E ∘ expI) 0 (rayVec B₀ (wh0 mn pl l) 0) = 0 ∧
     iteratedFDeriv ℂ 2 (E ∘ expI) 0 (rayVec B₀ (wh0 mn pl l) 1) +
       iteratedFDeriv ℂ 1 (E ∘ expI) 0 (rayVec B₀ (wh1 mn pl l B₀) 0) = 0 ∧
@@ -221,7 +221,8 @@ theorem ward_diagonal (mn pl : Bd → St) (gc : Submodule ℂ 𝔸) (E : (Bd →
   -- the master identity along the ray
   have hm : (fun s : ℂ => fderiv ℂ F (s • B₀) (H3 mn pl l (s • B₀))) =O[𝓝 0] fun s => ‖s‖ ^ 4 := by
     have h1 := (master mn pl gc E hρ hε hE hinv l hl).comp_tendsto
-      (show Tendsto (fun s : ℂ => s • B₀) (𝓝 0) (𝓝 0) by
+      (show Tendsto (fun s : ℂ => s • B₀) (𝓝 0) (𝓝[{B | ∀ b, B b ∈ gc}] 0) by
+        refine tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun s b => gc.smul_mem s (hB₀ b)⟩
         have := (tendsto_id (x := 𝓝 (0 : ℂ))).smul_const B₀
         rwa [zero_smul] at this)
     refine h1.trans (IsBigO.of_bound (‖B₀‖ ^ 4) (Eventually.of_forall fun s => ?_))

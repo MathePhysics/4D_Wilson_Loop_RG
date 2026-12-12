@@ -55,7 +55,7 @@ theorem retained_minimiser_comparison_and_two_moves (R : SeqDom) (hG : G.LieInpu
   have hC_dpos : 0 < C_d := zero_lt_one.trans_le hC_d
   have hComplex := AverageHolo.carrier_le_complexified G hGc hconn
   obtain ⟨m₁,R₁,R₂,aOld,aV1,B₃,_,hm₁,hm₂,hR₁,hR₂,haOld,haV1,hB₃,_,hOrbit,hBackground,_⟩ :=
-    retained_support_moved_minimiser R hG hGc hconn mMin hC_d zero_lt_one
+    retained_support_moved_minimiser R hG hGc hconn mMin hC_d zero_lt_one (βb := 1 / 2) (by norm_num) (by norm_num)
   obtain ⟨a,ε₀,r₀,t,δ,B₆,B₆',ϱBg,_,ha,hε₀,hr₀,ht,hδ,_,hB₆,_,hCharts⟩ := hBackground
   obtain ⟨cRows,hcRows,hRows⟩ := retained_support_layerData_mem hG hGc L hL
   obtain ⟨rData,CData,hrData,hCData,hDataMove⟩ := retained_background_moved_supported_regular G hGc L

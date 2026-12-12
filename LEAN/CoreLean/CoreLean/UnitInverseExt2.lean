@@ -34,7 +34,7 @@ theorem ext_at (q : Cube S hM hR) {K RW : ℕ} (hKW : K ≤ RW) {c : ℝ} (hc : 
       ∀ ν μ x, ((S.L : ℝ) ^ (q.1 : ℕ)) ^ 2 * ‖B ν (x + unit _ μ) - B ν x‖ ≤ 27 * c := by
   obtain ⟨α, α₁, hα, hα₁, hlt, U0, A'', hUeq, hSW⟩ := hΦ
   have hsub : enl q (K + 9) ⊆ enl q (RW + 9) := enl_mono q (by omega)
-  have hSW' := smallWith_mono hsub hSW
+  have hSW' := smallWith_subset hsub hSW
   have hM4 : 4 ≤ S.L ^ S.mM := by omega
   obtain ⟨v, B, hv, hBlie, -, hagree, hval, hdiff⟩ := cut_extension (S := S) (j := (q.1 : ℕ))
     (c := cubeC hM hR (q := q)) (K := K) G hG hM4 hα hα₁ (by linarith) hSW'

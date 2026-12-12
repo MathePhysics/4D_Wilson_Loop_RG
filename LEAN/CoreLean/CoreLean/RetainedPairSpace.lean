@@ -66,6 +66,9 @@ structure PairSetting (hG : G.LieInput) (S : SeqDom) where
   layer_R₂ : layer.R₂ = P.R₂
   layer_R₁ : layer.R₁ = P.R₁
   isMc : layer.IsLayerBlockSize S.L mc
+  /-- `δ₂` of `δ_⋆` in `eq:layer-condition` is the rate of decay of `thm:background-field` (`def:minimal-sequence`),
+  the rate `δ` of the constants `P`. -/
+  layer_δ₂ : layer.δ₂ = P.δ
   block : BlockSizeData
   κ₁ : ℝ
   one_le_κ₁ : 1 ≤ κ₁

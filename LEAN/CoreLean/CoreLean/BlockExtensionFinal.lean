@@ -88,7 +88,7 @@ lemma RegCovFieldOn.mono' {S : SeqDom} {E : Set (Site (SequenceAverages.N0 S))}
 
 omit [NeZero N] in
 /-- `SmallWith` on `Q` implies `SmallWith` on a subset. -/
-lemma smallWith_mono {G : GaugeGroup N} {S : SeqDom} {j : ℕ} {Q Q' : Set (Site (SequenceAverages.N0 S))}
+lemma smallWith_subset {G : GaugeGroup N} {S : SeqDom} {j : ℕ} {Q Q' : Set (Site (SequenceAverages.N0 S))}
     {U0 : Config N (SequenceAverages.N0 S)} {A'' : Form1 N (SequenceAverages.N0 S)} {α α₁ : ℝ} (hQ : Q' ⊆ Q)
     (h : RetainedUnit.SmallWith G S j Q U0 A'' α α₁) : RetainedUnit.SmallWith G S j Q' U0 A'' α α₁ := by
   obtain ⟨A, v, hv, hA, hA'', hg, hval, hdiff⟩ := h
@@ -223,7 +223,7 @@ theorem block_extension {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClosed G.m
     unfold QY at hΦ
     rw [if_neg hRX0, if_pos rfl] at hΦ
     obtain ⟨α, α₁, hα, hα₁, hlt, U0, A'', hUeq, hSW⟩ := hΦ
-    have hSW' := smallWith_mono (enl_mono q (show 32 * S.L + 9 ≤ RX + 9 by omega)) hSW
+    have hSW' := smallWith_subset (enl_mono q (show 32 * S.L + 9 ≤ RX + 9 by omega)) hSW
     obtain ⟨v, B, hv, hBlie, hsupp, hagree, hval, hdiff⟩ := cut_extension (S := S) (j := (q.1 : ℕ))
       (c := cubeC hM hR (q := q)) (K := 32 * S.L) G hG hM4 hα hα₁ (by linarith) hSW'
     -- the scales of the support

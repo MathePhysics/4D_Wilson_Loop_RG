@@ -1,0 +1,328 @@
+import CoreLean.DW4
+
+/-! # `lem:landau-walks` at `Ω_D = 𝕋`, with the radii of the last cubes of the family of `s ↦ G_πf_s`
+
+`LandauWalksStatementT'` is `LandauWalksStatementT` with the clause that the last cube of every walk of the family of
+`s ↦ G_πf_s` has the radius `0`: the terms of that family are the terms `F_κ` of the family of `s ↦ Gf_s`
+(`divergence_walks_T'`, last cubes of radius `0`) and the products `ℛ_{ι₁}⋯ℛ_{ιₙ}F_κ`, whose walks end with that of
+`F_κ` (`landau_perS`). `lw_T_S'` and `landau_walks_T'` are `lw_T_S` and `landau_walks_T` with this clause (the same
+proofs). Used by `lem:minimiser-walks`(iv) (core l. 10425: the terms `𝒯_κ` read their input on `□̃_m⁴`).
+* `RWalk.last_of_append''`, `LandauWalksStatementT'`, `lw_T_S'`, `landau_walks_T'`. -/
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+namespace WalkFamilies
+
+open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity CompressedInverse
+
+variable {N : ℕ} [NeZero N]
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+open Classical in
+/-- **`lem:landau-walks`** (core l. 10221) at `Ω_D = 𝕋`, with the radius `0` of the last cubes of the family of
+`s ↦ G_πf_s`. -/
+def LandauWalksStatementT' (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
+  ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
+  ∃ (m₀ e₀ mw : ℕ) (aw ccube δ₀ : ℝ), 0 < aw ∧ 0 < ccube ∧ 0 < δ₀ ∧
+  ∀ mM : ℕ, ∃ Kθ Kπ Cπ : ℝ, 0 ≤ Kθ ∧ 0 ≤ Kπ ∧ 0 ≤ Cπ ∧ ∀ γ : ℝ, 0 < γ →
+    (R₀.toContSeq).c1 (1 / 2) (δ₀ / 2 ^ 17) * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 →
+  ∀ S : SeqDom, S.L = R₀.L → S.mM = mM → ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ}
+    (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM),
+    10 * S.L ^ S.mM < S.L ^ S.mT → 2 ≤ e → m₀ ≤ m' → e₀ ≤ e → mw ≤ S.mM → 21 * R₀.L ≤ S.L ^ (e - m') →
+    (∀ l, 4 * SequenceAverages.hS S + 4 ≤ MultiscaleAverages.nn (SequenceAverages.hS S) S.mT S.k l) →
+    21 * (S.L : ℝ) * (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))),
+  let 𝔔 := QvT (hM := hM) (hR := hR) (N := N) G ccube γ β
+  let D := S.ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))
+  let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U ∧
+    (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC
+  let F1 := Form1 N (SequenceAverages.N0 S)
+  let E3 := Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
+  let Gv := fun U : Config N (SequenceAverages.N0 S) =>
+    SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 D (PairConcrete.aC_ne S)
+  -- (i)
+  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+    IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 (Kθ * γ) 0 (δ₀ / 2 ^ 16) ω b K ∧
+    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+  -- (ii)
+  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
+    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
+  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+    IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Kπ * γ) 1 (δ₀ / 2 ^ 18) ω b K ∧
+    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
+  (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
+    (∀ i, (ω i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 Cπ 1 (δ₀ / 2 ^ 18) ω b K ∧
+    ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
+  -- (iii)
+  ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
+    (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
+      deltaPiD hG D Φ))
+
+variable {S : SeqDom} {hM : 12 ≤ S.L ^ S.mM} {hR : 12 * S.L ≤ S.R}
+variable {ΩD : Set (Tor (ellT S.L S.mT))} {hD : GridDirichlet S hM hR ΩD} {RW : ℕ} {G : GaugeGroup N}
+
+local notation "Fine" => Site (SequenceAverages.N0 S)
+local notation "F1" => Form1 N (SequenceAverages.N0 S)
+local notation "E3" => Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S)
+local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
+
+/-- The last cube of a walk whose cubes end with those of `a`. -/
+lemma RWalk.last_of_append'' {ω a : RWalk hD RW} {l : List (Cube S hM hR × ℕ)} (h : ω.cubes = l ++ a.cubes) :
+    ω.last = a.last := by
+  unfold RWalk.last
+  simp only [h]
+  exact List.getLast_append_of_ne_nil _ a.ne
+
+/-- **`lem:landau-walks` on one sequence, in the form of `LandauWalksStatementT`**: the families and their expansions
+at the quadruples of a predicate `good`. -/
+theorem lw_T_S' (hG : G.LieInput) (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (β : ℝ) {δ₀ γ : ℝ}
+    (hδ₀ : 0 < δ₀)
+    (hr : ∀ k : ℕ, k ≤ 18 → (S.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ k) ≤ RM ∧ (S.toContSeq).r1 (1 / 2) (δ₀ / 2 ^ k) ≤ RM ∧
+      4 * Real.log S.L ≤ δ₀ / 2 ^ k * RM)
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} (D : Set Fine) {good : Quad S N → Prop}
+    (hP : ∀ Φ, good Φ → Admissible hD RW 𝔔 Set.univ Φ)
+    (hKG : ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
+      (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S))))
+    {Bw' CG Cvx : ℝ} {IW IW' IV : Type}
+    {ωW : IW → RWalk hD RW} {bW : IW → ℝ} {KW : IW → Quad S N → F1 →L[ℂ] F1}
+    {ωW' : IW' → RWalk hD RW} {bW' : IW' → ℝ} {KW' : IW' → Quad S N → E3 →L[ℂ] F1}
+    {ωV : IV → RWalk hD RW} {bV : IV → ℝ} {KV : IV → Quad S N → F1 →L[ℂ] E3}
+    (hW : IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 Bw' 1 (δ₀ / 4) ωW bW KW)
+    (hW' : IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 CG 1 (δ₀ / 2 ^ 10) ωW' bW' KW')
+    (hW'l : ∀ i, (ωW' i).last.2 = 0)
+    (hV : IsWalkFamily G (fieldKind1 β) (divKind β) 𝔔 (Cvx * γ) (-1) (δ₀ / 2 ^ 15) ωV bV KV)
+    (eW : ∀ Φ, good Φ → IsWalkExpansion KW Φ (LinearMap.toContinuousLinearMap
+      (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S))))
+    (eW' : ∀ Φ, good Φ → IsWalkExpansion KW' Φ (LinearMap.toContinuousLinearMap
+      (SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) ∘ₗ
+        fSource Φ.U)))
+    (eV : ∀ Φ, good Φ → ∃ sA : F1 →L[ℂ] E3, IsWalkExpansion KV Φ sA ∧ ∀ A, fSource Φ.U (sA A) = deltaPiD hG D Φ A)
+    (hθ : (S.toContSeq).c1 (1 / 2) (δ₀ / 2 ^ 17) * countN2 S.L RW *
+      ((S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) * S.L * countN2 S.L RW * CG * Cvx * γ) ≤ 1 / 2) :
+    let θγ := (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) * S.L * countN2 S.L RW * CG * Cvx * γ
+    let θπ := 2 * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 17) * S.L * countN2 S.L RW * θγ * Bw'
+    let θπ' := 2 * (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 17) * S.L * countN2 S.L RW * θγ * CG
+    let Gv := fun U : Config N (SequenceAverages.N0 S) =>
+      SFBounds.GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) U 1 D (PairConcrete.aC_ne S)
+    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+      IsWalkFamily G (fieldKind1 β) (fieldKind1 β) 𝔔 θγ 0 (δ₀ / 2 ^ 16) ω b K ∧
+      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (Gv Φ.U ∘ₗ deltaPiD hG D Φ))) ∧
+    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (Bw' + θπ) 1 (δ₀ / 2 ^ 18) ω b K ∧
+      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ))) ∧
+    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → F1 →L[ℂ] F1),
+      IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 θπ 1 (δ₀ / 2 ^ 18) ω b K ∧
+      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ - Gv Φ.U))) ∧
+    (∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E3 →L[ℂ] F1),
+      (∀ i, (ω i).last.2 = 0) ∧ IsWalkFamily G (divKind β) (fieldKind1 β) 𝔔 (CG + θπ') 1 (δ₀ / 2 ^ 18) ω b K ∧
+      ∀ Φ, good Φ → IsWalkExpansion K Φ (LinearMap.toContinuousLinearMap (gpiD hG D Φ ∘ₗ fSource Φ.U))) ∧
+    ∀ Φ, good Φ → IsUnit (ckern (SequenceOperators.piF1 hG D)
+      (SFBounds.DeltaAD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 D (PairConcrete.aC_ne S) -
+        deltaPiD hG D Φ)) := by
+  intro θγ θπ θπ' Gv
+  obtain ⟨ωR, -, ⟨bR, hRf⟩, hRx⟩ := lw_R (G := G) h28 hsep β hδ₀ (hr 15 (by norm_num)).1 (hr 15 (by norm_num)).2.2
+    hW' hV
+  obtain ⟨-, ⟨ω₁, -, ⟨b₁, hf₁⟩, b₂, hf₂⟩, ⟨ω₂, hc₂, b₃, hf₃⟩, hiii⟩ :=
+    landau_perS (G := G) hG h28 hsep β hδ₀ hr hW hW' hV hθ
+  refine ⟨⟨_, ωR, bR, _, hRf, fun Φ hΦ => ?_⟩, ⟨_, ω₁, b₁, _, hf₁, fun Φ hΦ => ?_⟩,
+    ⟨_, fun w => ω₁ (Sum.inr w), b₂, _, hf₂, fun Φ hΦ => ?_⟩, ⟨_, ω₂, b₃, _, ?_, hf₃, fun Φ hΦ => ?_⟩,
+    fun Φ hΦ => ?_⟩
+  · obtain ⟨sA, hsx, hsA⟩ := eV Φ hΦ
+    convert hRx Φ _ sA (hP Φ hΦ) (eW' Φ hΦ) hsx using 1
+    refine ContinuousLinearMap.ext fun A => ?_
+    show Gv Φ.U (deltaPiD hG D Φ A) = Gv Φ.U (fSource Φ.U (sA A))
+    rw [hsA]
+  · obtain ⟨sA, hsx, hsA⟩ := eV Φ hΦ
+    exact (hiii D Φ sA (hP Φ hΦ) (hKG Φ hΦ) (eW Φ hΦ) (eW' Φ hΦ) hsx hsA).2.1
+  · obtain ⟨sA, hsx, hsA⟩ := eV Φ hΦ
+    exact (hiii D Φ sA (hP Φ hΦ) (hKG Φ hΦ) (eW Φ hΦ) (eW' Φ hΦ) hsx hsA).2.2.1
+  · rintro (w | w)
+    · have h := hc₂ (Sum.inl w)
+      simp only [Sum.elim_inl] at h
+      have h' : (ω₂ (Sum.inl w)).last = (ωW' w).last := by
+        unfold RWalk.last
+        simp only [h]
+      rw [h']
+      exact hW'l w
+    · have h := hc₂ (Sum.inr w)
+      simp only [Sum.elim_inr] at h
+      rw [RWalk.last_of_append'' h]
+      exact hW'l _
+  · obtain ⟨sA, hsx, hsA⟩ := eV Φ hΦ
+    exact (hiii D Φ sA (hP Φ hΦ) (hKG Φ hΦ) (eW Φ hΦ) (eW' Φ hΦ) hsx hsA).2.2.2
+  · obtain ⟨sA, hsx, hsA⟩ := eV Φ hΦ
+    exact (hiii D Φ sA (hP Φ hΦ) (hKG Φ hΦ) (eW Φ hΦ) (eW' Φ hΦ) hsx hsA).1
+
+end WalkFamilies
+end CoreLean
+
+open Classical
+
+namespace CoreLean
+namespace WalkFamilies
+
+open Lattices SeqDom SequenceAverages WalkBridge WalkLocal PartitionUnity CompressedInverse SFBounds
+
+variable {N : ℕ} [NeZero N]
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **`lem:landau-walks`** (core l. 10221) at `Ω_D = 𝕋`, with the radii of the last cubes (`LandauWalksStatementT'`). -/
+theorem landau_walks_T' (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) : LandauWalksStatementT' G hG := by
+  intro R₀ h28 β hβ0 hβ1 RW hRW
+  have hL1 : (1 : ℝ) < R₀.L := by exact_mod_cast (by omega : 1 < R₀.L)
+  have hL0 : (0 : ℝ) ≤ R₀.L := by linarith
+  obtain ⟨m₁, e₁, mw₁, aw₁, cw₁, Bsf, Bw, δsf, haw₁, hcw₁, hBsf, hBsfBw, hδsf, hWS⟩ :=
+    walk_structure_T G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
+  obtain ⟨m₂, e₂, mw₂, au₂, cu₂, δd, hau₂, hcu₂, hδd, hDW⟩ :=
+    divergence_walks_T' G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
+  obtain ⟨m₃, e₃, mw₃, aw₃, cc₃, δv, haw₃, hcc₃, hδv, hVW⟩ :=
+    vertex_walks_T G hGc hG hconn R₀ h28 β hβ0 hβ1 RW hRW
+  obtain ⟨m₄, e₄, mw₄, -, -, aw₄, haw₄, hVU⟩ := vector_unit_at_config R₀ G hGc hG hconn
+  obtain ⟨δ₀, hδdef⟩ : ∃ δ : ℝ, δ = min (δsf / 2 ^ 15) (min δd δv) := ⟨_, rfl⟩
+  have hδ₀ : 0 < δ₀ := hδdef ▸ lt_min (by positivity) (lt_min hδd hδv)
+  have hδ1 : δ₀ ≤ δsf / 2 ^ 15 := hδdef ▸ min_le_left _ _
+  have hδ2 : δ₀ ≤ δd := hδdef ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have hδ3 : δ₀ ≤ δv := hδdef ▸ (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨cc, hccdef⟩ : ∃ c : ℝ, c = min cw₁ (min cu₂ cc₃) := ⟨_, rfl⟩
+  have hcc : 0 < cc := hccdef ▸ lt_min hcw₁ (lt_min hcu₂ hcc₃)
+  have hc1 : cc ≤ cw₁ := hccdef ▸ min_le_left _ _
+  have hc2 : cc ≤ cu₂ := hccdef ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have hc3 : cc ≤ cc₃ := hccdef ▸ (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨aw, hawdef⟩ : ∃ a : ℝ, a = min aw₁ (min au₂ (min aw₃ aw₄)) := ⟨_, rfl⟩
+  have haw : 0 < aw := hawdef ▸ lt_min haw₁ (lt_min hau₂ (lt_min haw₃ haw₄))
+  have ha1 : aw ≤ aw₁ := hawdef ▸ min_le_left _ _
+  have ha2 : aw ≤ au₂ := hawdef ▸ (min_le_right _ _).trans (min_le_left _ _)
+  have ha3 : aw ≤ aw₃ := hawdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have ha4 : aw ≤ aw₄ := hawdef ▸ (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  -- the thresholds
+  choose nr hnr using fun k : Fin 19 => pow_unb_R ((R₀.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ (k : ℕ))) hL1
+  choose nr' hnr' using fun k : Fin 19 => pow_unb_R ((R₀.toContSeq).r1 (1 / 2) (δ₀ / 2 ^ (k : ℕ))) hL1
+  choose nl hnl using fun k : Fin 19 => pow_unb_R (4 * Real.log R₀.L / (δ₀ / 2 ^ (k : ℕ))) hL1
+  refine ⟨m₁ + m₂ + m₃ + m₄, e₁ + e₂ + e₃ + e₄, mw₁ + mw₂ + mw₃ + mw₄ + ∑ k, nr k + ∑ k, nr' k + ∑ k, nl k,
+    aw, cc, δ₀, haw, hcc, hδ₀, ?_⟩
+  intro mM
+  obtain ⟨CG, hDWS⟩ := hDW mM
+  obtain ⟨Cvx, hCvx, hVWS⟩ := hVW mM
+  obtain ⟨c4, hc4def⟩ : ∃ x : ℝ, x = (R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 17) := ⟨_, rfl⟩
+  obtain ⟨c2, hc2def⟩ : ∃ x : ℝ, x = (R₀.toContSeq).c1 (1 / 2) (δ₀ / 2 ^ 17) := ⟨_, rfl⟩
+  have hc4p : 0 < c4 := hc4def ▸ c1_pos R₀ (by norm_num) (by positivity)
+  have hc2p : 0 < c2 := hc2def ▸ c1_pos R₀ (by norm_num) (by positivity)
+  have hc15 : 0 < (R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) := c1_pos R₀ (by norm_num) (by positivity)
+  have hN2 : 0 ≤ countN2 R₀.L RW := by unfold countN2; positivity
+  obtain ⟨CG', hCG'⟩ : ∃ x : ℝ, x = max CG 0 := ⟨_, rfl⟩
+  have hCG0 : 0 ≤ CG' := hCG' ▸ le_max_right _ _
+  have hCGle : CG ≤ CG' := hCG' ▸ le_max_left _ _
+  obtain ⟨B, hBdef⟩ : ∃ x : ℝ, x = max (2 * Bw) CG' := ⟨_, rfl⟩
+  have hB : 0 ≤ B := hBdef ▸ le_max_of_le_right hCG0
+  have hBw : 2 * Bw ≤ B := hBdef ▸ le_max_left _ _
+  have hCG : CG' ≤ B := hBdef ▸ le_max_right _ _
+  obtain ⟨Kθ, hKθ⟩ : ∃ x : ℝ, x = (R₀.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) * R₀.L * countN2 R₀.L RW * CG' * Cvx :=
+    ⟨_, rfl⟩
+  have hKθ0 : 0 ≤ Kθ := by rw [hKθ]; positivity
+  refine ⟨Kθ, 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B, B + c4 * R₀.L * B / c2, hKθ0, by positivity,
+    by positivity, ?_⟩
+  intro γ hγ hθ S hSL hmM hM hR e m' hme heM hT10 he hm he₀ hmw hRe hnn hRM hsep hD 𝔔 D good F1 E3 Gv
+  have hL1S : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hXRM : (S.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
+    le_trans (le_mul_of_one_le_left (by positivity) (by linarith only [hL1S])) hRM
+  have hpow : ∀ n : ℕ, n ≤ S.mM → (R₀.L : ℝ) ^ n ≤ (S.L : ℝ) ^ S.mM := fun n hn => by
+    rw [← hSL]; exact pow_le_pow_right₀ hL1S hn
+  have hsr : ∑ k, nr k ≤ S.mM := by omega
+  have hsr' : ∑ k, nr' k ≤ S.mM := by omega
+  have hsl : ∑ k, nl k ≤ S.mM := by omega
+  have hr : ∀ k : ℕ, k ≤ 18 → (S.toContSeq).r1 (1 / 4) (δ₀ / 2 ^ k) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) ∧
+      (S.toContSeq).r1 (1 / 2) (δ₀ / 2 ^ k) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) ∧
+      4 * Real.log S.L ≤ δ₀ / 2 ^ k * ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    intro k hk
+    have h1 : nr ⟨k, by omega⟩ ≤ S.mM :=
+      (Finset.single_le_sum (fun i _ => Nat.zero_le (nr i)) (Finset.mem_univ ⟨k, by omega⟩)).trans hsr
+    have h2 : nr' ⟨k, by omega⟩ ≤ S.mM :=
+      (Finset.single_le_sum (fun i _ => Nat.zero_le (nr' i)) (Finset.mem_univ ⟨k, by omega⟩)).trans hsr'
+    have h3 : nl ⟨k, by omega⟩ ≤ S.mM :=
+      (Finset.single_le_sum (fun i _ => Nat.zero_le (nl i)) (Finset.mem_univ ⟨k, by omega⟩)).trans hsl
+    refine ⟨?_, ?_, ?_⟩
+    · rw [r1_congrL hSL]
+      exact ((hnr ⟨k, by omega⟩).le.trans (hpow _ h1)).trans hXRM
+    · rw [r1_congrL hSL]
+      exact ((hnr' ⟨k, by omega⟩).le.trans (hpow _ h2)).trans hXRM
+    · have hpos : 0 < δ₀ / 2 ^ k := div_pos hδ₀ (by positivity)
+      have h := ((hnl ⟨k, by omega⟩).le.trans (hpow _ h3)).trans hXRM
+      rw [div_le_iff₀ hpos] at h
+      rw [show Real.log S.L = Real.log R₀.L by rw [hSL], mul_comm (δ₀ / 2 ^ k)]
+      exact h
+  have hLS : (S.L : ℝ) = R₀.L := by exact_mod_cast hSL
+  have h28S : 28 ≤ S.L := hSL ▸ h28
+  -- the inputs
+  obtain ⟨-, -, -, IW, ωW, bW, KW, hWf, hWx⟩ :=
+    hWS S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
+  obtain ⟨IW', ωW', bW', KW', hW'l, hW'f, hW'x⟩ :=
+    hDWS S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
+  obtain ⟨-, -, -, ψs, mt, IV, ωV, bV, KV, hVf, hVx, hVid, -⟩ :=
+    hVWS γ hγ S hSL hmM hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hsep hD
+  have sk1 := sourceKind1_isBlockNorm (N := N) (S := S)
+  have dk := divKind_isBlockNorm (N := N) (S := S) β
+  have fk1 := fieldKind1_isBlockNorm (N := N) (S := S) β
+  have hgV : ∀ Φ, good Φ → Admissible hD RW (QvT (hM := hM) (hR := hR) (N := N) G cc₃ γ β) Set.univ Φ ∧
+      WalkConfig G S Set.univ aw₃ Φ.U ∧ (∀ μ ν x, Φ.K ν μ x = -Φ.K μ ν x) ∧ ∀ x, Φ.ψ x ∈ G.lieC := fun Φ hΦ =>
+    ⟨admissible_sub (QvT_mono G hc3 γ β) hΦ.1, walkConfig_mono ha3 hΦ.2.1, hΦ.2.2.1, hΦ.2.2.2⟩
+  obtain ⟨hI, hII, hII', hII'', hIII⟩ := lw_T_S' (G := G) (𝔔 := 𝔔) (good := good) hG h28S hsep β hδ₀ hr D
+    (fun Φ hΦ => hΦ.1)
+    (fun Φ hΦ => (hVU S hSL hM hR hme heM hT10 he (by omega) (by omega) (by omega) hRe hnn hRM hD Φ.U
+      (walkConfig_mono ha4 hΦ.2.1)).2)
+    ((hWf.mono (QvT_sub_Qw G hc1 γ β)).mono_rate sk1.nonneg (by linarith))
+    (((hW'f.mono (QvT_sub_Qw G hc2 γ β)).mono_rate dk.nonneg
+      (div_le_div_of_nonneg_right hδ2 (by positivity))).mono_const hCGle) hW'l
+    ((hVf.mono (QvT_mono G hc3 γ β)).mono_rate fk1.nonneg (div_le_div_of_nonneg_right hδ3 (by positivity)))
+    (fun Φ hΦ => hWx Φ ⟨admissible_sub (QvT_sub_Qw G hc1 γ β) hΦ.1, walkConfig_mono ha1 hΦ.2.1⟩)
+    (fun Φ hΦ => hW'x Φ ⟨admissible_sub (QvT_sub_Qw G hc2 γ β) hΦ.1, walkConfig_mono ha2 hΦ.2.1⟩)
+    (fun Φ hΦ => ⟨vwSAop hG D Φ (ψs Φ) (mt Φ), fun A => hVx Φ (hgV Φ hΦ) A, fun A => hVid Φ (hgV Φ hΦ) A⟩)
+    (by
+      rw [c1_congrL hSL, c1_congrL hSL, hLS, hSL]
+      calc _ = c2 * countN2 R₀.L RW * (Kθ * γ) := by rw [hc2def, hKθ]
+        _ ≤ 1 / 2 := by rw [hc2def]; exact hθ)
+  -- the constants
+  have hθγ : (S.toContSeq).c1 (1 / 4) (δ₀ / 2 ^ 15) * S.L * countN2 S.L RW * CG' * Cvx * γ = Kθ * γ := by
+    rw [c1_congrL hSL, hLS, hSL, hKθ]
+  have hθ' : c2 * countN2 R₀.L RW * (Kθ * γ) ≤ 1 / 2 := by rw [hc2def]; exact hθ
+  have hKγ : 0 ≤ Kθ * γ := mul_nonneg hKθ0 hγ.le
+  have hBw0 : 0 ≤ 2 * Bw := by linarith
+  have hN2S : countN2 S.L RW = countN2 R₀.L RW := by rw [hSL]
+  refine ⟨?_, ?_, ?_, ?_, hIII⟩
+  · obtain ⟨I, ω, b, K, h, x⟩ := hI
+    exact ⟨I, ω, b, K, h.congr_params hθγ rfl rfl, x⟩
+  · obtain ⟨I, ω, b, K, h, x⟩ := hII
+    refine ⟨I, ω, b, K, h.mono_const ?_, x⟩
+    rw [hθγ, c1_congrL hSL, hLS, hN2S]
+    have := lw_theta_pi_le hc4p.le hc2p hL0 hBw0 hθ'
+    have h2 : c4 * R₀.L * (2 * Bw) / c2 ≤ c4 * R₀.L * B / c2 :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hBw (by positivity)) hc2p.le
+    rw [← hc4def]
+    linarith
+  · obtain ⟨I, ω, b, K, h, x⟩ := hII'
+    refine ⟨I, ω, b, K, h.mono_const ?_, x⟩
+    rw [hθγ, c1_congrL hSL, hLS, hN2S, ← hc4def]
+    calc 2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * (2 * Bw) ≤
+        2 * c4 * R₀.L * countN2 R₀.L RW * (Kθ * γ) * B :=
+          mul_le_mul_of_nonneg_left hBw (by positivity)
+      _ = 2 * c4 * R₀.L * countN2 R₀.L RW * Kθ * B * γ := by ring
+  · obtain ⟨I, ω, b, K, hl, h, x⟩ := hII''
+    refine ⟨I, ω, b, K, hl, h.mono_const ?_, x⟩
+    rw [hθγ, c1_congrL hSL, hLS, hN2S]
+    have := lw_theta_pi_le hc4p.le hc2p hL0 hCG0 hθ'
+    have h2 : c4 * R₀.L * CG' / c2 ≤ c4 * R₀.L * B / c2 :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hCG (by positivity)) hc2p.le
+    rw [← hc4def]
+    linarith
+
+end WalkFamilies
+end CoreLean
+
+end
