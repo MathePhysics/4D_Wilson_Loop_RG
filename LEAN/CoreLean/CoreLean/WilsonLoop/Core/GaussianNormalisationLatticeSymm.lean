@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
@@ -38,7 +39,7 @@ and their form is the pull-back of that at `U` (`unitForm_torusUnitData_act`), s
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.unitQ_pullback` (owed): `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`.
+* `CoreLean.WilsonLoop.unitQ_pullback`: `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`.
 * `CoreLean.WilsonLoop.unitConstraint_lieFormPullback`, `unitFineForm_lieFormPullback`,
   `unitGaussianNormalisation_eq_of_pullback`: the constraint is covariant, the form invariant, and
   `Z' = Z`.
@@ -76,6 +77,8 @@ and their form is the pull-back of that at `U` (`unitForm_torusUnitData_act`), s
 -/
 
 open Finset MeasureTheory
+
+open scoped Matrix.Norms.L2Operator Topology
 
 noncomputable section
 
@@ -120,15 +123,13 @@ on the unit lattice as `k = h.scale L`, and a configuration `V` of the unit latt
 `G`, `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`, the pull-backs of the forms being taken at `V` and at its
 average `M(V)` (`LatticeSymm.formPullback`).
 
-Owed: the derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`).  The argument:
-`e^{i k^*_V B} kV = k(e^{iB} V)` on the positive bonds (at a reversed bond,
-`e^{-i Ad_{V(b)}⁻¹ B(b)} V(b)⁻¹ = (e^{iB(b)} V(b))⁻¹`), and the average commutes with the
-symmetries, `M(kW) = h M(W)`, for the complex configurations `W = e^{iB} V` near `V`
-(`lem:average`(iv), `Config.blockAverage_act_scale`; at the reflections in the direction of the
-bond, `lem:average`(i): `log W⁻¹ = -log W` in the ball);
-so `F(kV; k^*_V B)(c) = F(V; B)(h_* c)` where `h` keeps the orientation of `c` and
-`-Ad_{M(V)(h_* c)}⁻¹ F(V; B)(h_* c)` where it reverses it, and `Q̃` is `L⁻¹` times the derivative
-of `F` at `0`.
+The derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`): near `B = 0`,
+`F(kV; k^*_V B)(c) = w_c F(V; B)(h_* c)`, the weight `w_c` (`LatticeSymm.formWeight`) being the
+identity where `h` keeps the orientation of `c` and `-Ad_{M(V)(h_* c)}⁻¹` where it reverses it;
+`k^*_V` and `w_c` are continuous linear equivalences (`LatticeSymm.formPullbackCLE`), so the
+derivatives at `0` of the two sides agree with no differentiability of `F`
+(`ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp`), for every `L`, and `Q̃` is
+`L⁻¹` times the derivative of `F` at `0`.
 
 The source states this covariance at the real pairs only (`lem:permuted-grid-maps`, for the
 operators of `def:unit-average` and the averages; the remark after `def:grid-maps`: at a complex
@@ -142,10 +143,18 @@ theorem unitQ_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N
     (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) (B : Form1 N (L * m)) :
     unitQ r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
       h.formPullback (V.blockAverage r L) (unitQ r L V B) := by
-  -- the derivative at `0` of the germ `F(kV; k^*_V B) = h^*_{M V} F(V; B)`, as in `unitQ_gauge`,
-  -- once `k^*_V` and `h^*_{M V}` are continuous linear equivalences
-  have _ := @unitAvgLog_pullback
-  sorry
+  funext μ y
+  set c := h.imageBond (μ, y)
+  set w := h.formWeight (V.blockAverage r L) (μ, y)
+  have hfg : (fun B' ↦ unitAvgLog r L (AverageHolo.act (h.scale L).bond V) B' μ y) ∘
+      (h.scale L).formPullbackCLE V =ᶠ[𝓝 0] w ∘ fun B' ↦ unitAvgLog r L V B' c.1 c.2 :=
+    (unitAvgLog_pullback hr hV hl h).mono fun B' hB' ↦ by
+      simp only [Function.comp_apply, LatticeSymm.formPullbackCLE_apply, hB']
+      exact h.formPullback_apply_eq_formWeight _ _ (μ, y)
+  have hd := ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp _ _ hfg B
+  rw [map_zero, LatticeSymm.formPullbackCLE_apply] at hd
+  rw [unitQ_apply, hd, ← map_smul]
+  exact (h.formPullback_apply_eq_formWeight (V.blockAverage r L) (unitQ r L V B) (μ, y)).symm
 
 /-! ### The normalisation of the unit lattice under the symmetries of the block lattice -/
 
