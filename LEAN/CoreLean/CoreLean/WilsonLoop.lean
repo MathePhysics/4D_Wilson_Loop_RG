@@ -461,6 +461,7 @@ import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 import CoreLean.WilsonLoop.Core.UnitFormLieLocal
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 import CoreLean.WilsonLoop.Core.UnitLattice
 import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 import CoreLean.WilsonLoop.Core.UnitLatticeDecay

@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitForm
+import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
 /-!
@@ -26,12 +27,12 @@ For a symmetry `h` of the block lattice, acting on the unit lattice as `k = h.sc
   (`unitGaugeForm_pullback`): `k` maps the paths `𝐆(y, x)` onto `𝐆(h y, O x)`, so it carries the
   mean transports (the remark after `def:grid-maps`), and the trace is invariant.
 
-The last three are owed.
+The second and the third are owed.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.unitQ_pullback`.
-* `CoreLean.WilsonLoop.unitC2Bilin_pullback`, `unitH_pullback`, `unitGaugeForm_pullback` (owed).
+* `CoreLean.WilsonLoop.unitQ_pullback`, `CoreLean.WilsonLoop.unitGaugeForm_pullback`.
+* `CoreLean.WilsonLoop.unitC2Bilin_pullback`, `unitH_pullback` (owed).
 
 ## Implementation notes
 
@@ -157,25 +158,23 @@ of sites of the block lattice with `h y ∈ ys ↔ y ∈ ys'`, and a configurati
 of the blocks of `ys` are means (`Config.HasBlockMeanTransports`),
 `𝐆^{(2)}(kV; k^*_V B, k^*_V B') = 𝐆^{(2)}(V; B, B')`.
 
-Owed: the transports of `kV` are those of `V` at the images, `(kV)(y, x) = V(h y, O x)`, at every
-configuration near `V`: the condition `GoodAt` is open, and the transports are transported from one
-side (`SignedPerm.trans_config_of_goodAt`, through `LatticeSymm.act_bond_eq_config`), so no
-condition at `kV` is needed.  The mean is unique in the ball of radius `1/256`, from any base path
-(`MeanTransports.mean_family_eq_of_norm_expsRel_le`,
-`MeanTransports.norm_sub_one_lt_of_norm_expsRel_le`).  Then
-`B̃(kV; y, x)(k^*_V B) = B̃(V; h y, O x)(B)`, and the sum over `y ∈ ys'` and the points `x` of the
-block is reindexed by `h` and `O`. -/
+The linear parts of the transports are carried, `B̃(kV; y, x)(k^*_V B) = B̃(V; h y, O x)(B)`
+(`unitTransportLin_pullback`): the transports of `kV` are those of `V` at the images,
+`(kV)(y, x) = V(h y, O x)`, at every configuration near `V`, since the condition `GoodAt` is open
+and the transports are carried from one side (`SignedPerm.trans_config_of_goodAt`), so that no
+condition at `kV` is needed.  Then the sum over `y ∈ ys'` and the points `x ≠ y` of the block is
+reindexed by `h` and `O` (`sum_blockPtsNonCentre_ptsP`). -/
 theorem unitGaugeForm_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {V : Config N (L * m)}
     (h : LatticeSymm m) {ys ys' : Finset (Site m)} (hys : ∀ y, h.site y ∈ ys ↔ y ∈ ys')
     (hd : V.HasBlockMeanTransports L ys) (B B' : Form1 N (L * m)) :
     unitGaugeForm L (AverageHolo.act (h.scale L).bond V) ys' ((h.scale L).formPullback V B)
         ((h.scale L).formPullback V B') =
       unitGaugeForm L V ys B B' := by
-  have _ := @RetainedSmallField.SignedPerm.trans_config_of_goodAt
-  have _ := @LatticeSymm.act_bond_eq_config
-  have _ := @MeanTransports.mean_family_eq_of_norm_expsRel_le
-  have _ := @MeanTransports.norm_sub_one_lt_of_norm_expsRel_le
-  sorry
+  rw [unitGaugeForm_apply, unitGaugeForm_apply]
+  refine Finset.sum_equiv h.siteEquiv (fun y ↦ (hys y).symm) fun y hy ↦ ?_
+  simp only [unitTransportLin_pullback h (hd _ ((hys y).2 hy)), LatticeSymm.siteEquiv_apply]
+  exact sum_blockPtsNonCentre_ptsP h.retainedPerm fun x ↦
+    ntr (unitTransportLin L V (h.site y) x B * unitTransportLin L V (h.site y) x B')
 
 end WilsonLoop
 
