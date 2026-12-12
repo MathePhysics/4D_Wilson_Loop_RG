@@ -175,6 +175,7 @@ import CoreLean.WilsonLoop.Core.LevelLift
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 import CoreLean.WilsonLoop.Core.LevelLiftField
 import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
+import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LieForm

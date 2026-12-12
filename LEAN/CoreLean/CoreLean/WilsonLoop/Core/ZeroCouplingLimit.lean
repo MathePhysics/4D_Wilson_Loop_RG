@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.MeanTransportDilation
+import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
@@ -143,11 +143,11 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   -- minimiser: the averages are unchanged under the change of units (`Mpow_cast`, `Bseq_cast`),
   -- and the operators of a sequence and of a pair are conjugate up to their degree
   -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`).  The minimiser is
-  -- the same field in both readings (`Core/MinimiserDilation.lean`): the two scales are two
-  -- readings of the same lattices, the torus sequences of the level and the mean rules of the two
-  -- readings are related, and `axialMinimiser_cast` identifies the minimiser of the transported
-  -- data by its uniqueness, under `MinimiserHyp` on the second torus (`fitsBlock_of_admitsStep`).
-  -- Owed for its use: the data `e^{iB}` of the level are the transported data.
+  -- the same field in both readings (`levelMinimiser_eq_cast`, `Core/LevelMinimiserDilation.lean`:
+  -- the torus sequences, the mean rules and the data `e^{iB}` of the two readings are related, and
+  -- `axialMinimiser_cast` identifies the minimiser of the transported data by its uniqueness).
+  -- Owed for its use: the normalisation `Z^{(j)}` at the transported minimiser is that of the
+  -- second reading, and `β` is invariant under the transport of the unit fields `B`.
   have _ := @current_mul_spacing
   have _ := @hessLin_mul_spacing
   have _ := @Lap_mul_spacing
@@ -171,13 +171,7 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.Pcal_eq
   have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
   have _ := @Lattices.SeqDom.IsDilation.data_J_current
-  have hS : (P.chainScales n m).IsDilation (P.chainScales j (m + (n - j))) :=
-    Scales.isDilation_torusChain j.is_le
-  have _h𝔱 := TransportRule.isDilation_mean hS P.isLogRadius G.lieInput_of_compactSpace
-  have _hD := DomainSeq.isDilation_torus hS Scales.le_mT_torusChain Scales.le_mT_torusChain P.R
-    P.R (Nat.succ_le_succ j.is_le) (by simp)
-  have _ := @DomainSeq.MinimiserHyp.axialMinimiser_cast
-  have _ := @stepBackgroundField_cast
+  have _hU := P.levelMinimiser_eq_cast h j.is_le
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at
