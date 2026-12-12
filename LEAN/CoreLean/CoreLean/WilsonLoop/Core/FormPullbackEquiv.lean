@@ -24,6 +24,9 @@ under the symmetries of the lattice (`unitQ_pullback`).
 ## Main statements
 
 * `CoreLean.WilsonLoop.LatticeSymm.formPullback_apply_eq_formWeight`: the weighted permutation.
+* `CoreLean.WilsonLoop.LatticeSymm.val_pullbackWeight_eq_formWeight`,
+  `LatticeSymm.pullbackWeight_proj_eq_formWeight`: the weight of the functions with values in `𝔤`
+  is `formWeight`.
 * `CoreLean.WilsonLoop.LatticeSymm.formPullback_inv_formPullback`,
   `LatticeSymm.formPullback_formPullback_inv`: the inverse.
 * `CoreLean.WilsonLoop.LatticeSymm.actF_bond`, `LatticeSymm.act_moveC`: the bridge to upstream's
@@ -53,6 +56,8 @@ theorem _root_.CoreLean.AverageHolo.Yb_eq_orientedForm (U : Config N n) (B : For
 
 namespace LatticeSymm
 
+open GaugeGroup
+
 variable (h : LatticeSymm n)
 
 /-- **The weight of the pull-back of the complex `1`-forms at a positive bond `b`**: the identity
@@ -73,6 +78,20 @@ theorem formWeight_apply (V : Config N n) (b : Fin 4 × Site n) (X : Mat) :
 theorem formPullback_apply_eq_formWeight (V : Config N n) (B : Form1 N n) (b : Fin 4 × Site n) :
     h.formPullback V B b.1 b.2 = h.formWeight V b (B (h.imageBond b).1 (h.imageBond b).2) := by
   rw [formPullback_apply, formWeight_apply]
+
+/-- **The weight of the pull-back of the functions with values in `𝔤` is `formWeight`**, read in
+`M_N(ℂ)` (`LatticeSymm.pullbackWeight`). -/
+theorem val_pullbackWeight_eq_formWeight {G : GaugeGroup N} (hG : G.LieInput) {V : Config N n}
+    (hV : LatticeKappa.IsGField G V) (b : Fin 4 × Site n) (X : LieSpace hG) :
+    LieSpace.val (h.pullbackWeight hG hV b X) = h.formWeight V b (LieSpace.val X) := by
+  rw [val_pullbackWeight, formWeight_apply]
+
+/-- The weight of the pull-back of the functions with values in `𝔤` commutes with the orthogonal
+projection onto `𝔤`: `w_b(proj X) = proj (formWeight_b X)` (`LatticeSymm.pullbackWeight_proj`). -/
+theorem pullbackWeight_proj_eq_formWeight {G : GaugeGroup N} (hG : G.LieInput) {V : Config N n}
+    (hV : LatticeKappa.IsGField G V) (b : Fin 4 × Site n) (X : Mat) :
+    h.pullbackWeight hG hV b (LieSpace.proj hG X) = LieSpace.proj hG (h.formWeight V b X) := by
+  rw [pullbackWeight_proj, formWeight_apply]
 
 variable [NeZero n]
 

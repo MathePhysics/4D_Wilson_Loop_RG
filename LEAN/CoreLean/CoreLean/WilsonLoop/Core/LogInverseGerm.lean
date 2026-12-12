@@ -30,7 +30,7 @@ the direction of a bond, `Core/AverageLatticeSymmComplex.lean`).  Upstream's
 
 ## References
 
-* Core `def:chart`, `lem:chart`(iv), `lem:logarithm`(i), (ii), `lem:average`(i).
+* Core `def:chart`, `lem:logarithm`(i), (ii), `lem:average`(i).
 -/
 
 open NormedSpace Filter
@@ -65,7 +65,7 @@ theorem commute_LogM_inv_LogM (W : GLN N) :
   (Commute.refl (W : Mat N)).units_inv_left.LogM
 
 /-- **`e^{Log W⁻¹ + Log W} = 1`** where both series converge: the two logarithms commute
-(`commute_LogM_inv_LogM`) and `e^{Log W} = W` (`exp_LogM`, Core `lem:chart`(iv)). -/
+(`commute_LogM_inv_LogM`) and `e^{Log W} = W` (`exp_LogM`, Core `lem:logarithm`(i)). -/
 theorem exp_LogM_inv_add_LogM {W : GLN N} (hW : ‖(W : Mat N) - 1‖ < 1)
     (hW' : ‖((W⁻¹ : GLN N) : Mat N) - 1‖ < 1) :
     exp (LogM ((W⁻¹ : GLN N) : Mat N) + LogM (W : Mat N)) = 1 := by

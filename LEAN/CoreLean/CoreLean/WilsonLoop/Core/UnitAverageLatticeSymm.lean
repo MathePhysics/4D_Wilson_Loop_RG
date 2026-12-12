@@ -16,8 +16,8 @@ differentiation at `0`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.smul_LogM_val_mul_inv`: the logarithm of the relative configuration on
-  the oriented bonds is an oriented form.
+* `CoreLean.WilsonLoop.smul_LogM_val_mul_inv_eq_orientedForm`: the logarithm of the relative
+  configuration on the oriented bonds is an oriented form.
 * `CoreLean.WilsonLoop.unitAvgLog_pullback`: `F(kV; k^*_V B) = h^*_{M V} F(V; B)` near `B = 0`.
 
 ## Implementation notes
@@ -58,7 +58,7 @@ for configurations `A`, `C` with `log X⁻¹ = -log X` at the ratios `X = A(b) C
 bonds, `(1/i) log (A(b) C(b)⁻¹)` is, on every oriented bond `b`, the value at `b` read at `C`
 (`orientedForm`) of the form `(1/i) log (A C⁻¹)` of the positive bonds: at a negative bond
 `A(b) C(b)⁻¹ = Ad_{C(b⁻¹)}⁻¹ X⁻¹`. -/
-theorem smul_LogM_val_mul_inv {n : ℕ} (A C : Config N n)
+theorem smul_LogM_val_mul_inv_eq_orientedForm {n : ℕ} (A C : Config N n)
     (hlog : ∀ ν z, LogM ((A ν z * (C ν z)⁻¹)⁻¹ : GLN) = -LogM ((A ν z * (C ν z)⁻¹ : GLN) : Mat))
     (b : Bond n) :
     (1 / Complex.I : ℂ) • LogM ((A.val b * (C.val b)⁻¹ : GLN) : Mat) =
@@ -102,7 +102,8 @@ theorem unitAvgLog_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGr
     intro ν z
     refine ContinuousAt.eventually_LogM_inv_eq_neg ?_ ?_ ?_ ?_
     · simp only [Units.val_mul]
-      exact (Config.continuousAt_blockAverage_apply hr.lt_one hW (hl0 ν z)).mul continuousAt_const
+      exact (Config.continuousAt_blockAverage_apply hr.lt_one.le hW (hl0 ν z)).mul
+        continuousAt_const
     all_goals simp [h0, LogM_one]
   filter_upwards [Config.eventually_avgLoopsRevIn hr hW (by rwa [h0]) hl0,
     eventually_all.2 fun ν ↦ eventually_all.2 (hlog ν)] with B hB hB'
@@ -110,7 +111,7 @@ theorem unitAvgLog_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGr
   simp only [unitAvgLog, ← LatticeSymm.act_moveC, Config.blockAverage_act_scale hB,
     Config.blockAverage_act_scale (Config.avgLoopsRevIn_of_isGField hr hV),
     LatticeSymm.formPullback_apply_eq_orientedForm]
-  exact smul_LogM_val_mul_inv _ _ hB' _
+  exact smul_LogM_val_mul_inv_eq_orientedForm _ _ hB' _
 
 end WilsonLoop
 

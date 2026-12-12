@@ -53,9 +53,9 @@ lattice (`CubeGrid.liftSymm`), from
   (`torusMovedMinimiser_latticeSymm`: the data `e^{i hB}` are the pull-back of `e^{iB}` along
   `h⁻¹`, `Data.expLayer_fieldEquiv`, and the problem of the torus sequence is symmetric,
   `DomainSeq.torus_stepBackgroundField_pullback`, `Core/MinimiserLatticeSymm.lean`);
-* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, from two owed statements of
-  `Core/GaussianNormalisationLatticeSymm.lean`, where the transports are means at `U` and at
-  `ĥU`);
+* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, from the owed
+  `unitForm_torusUnitData_act` of `Core/GaussianNormalisationLatticeSymm.lean`, where the
+  transports are means at `U` and at `ĥU`);
 
 with the gauge invariance of `Z^{(j)}` at `U_{j+1}(e^{i hB})`.  The translations are its special
 case (`levelFunction_comp_translateBond`).
@@ -285,7 +285,7 @@ values in `G` (`isGField_config_torusUnitData`), and the proof is the change of 
 (`config_torusUnitData_act`), the weighted permutation of the bonds of `T^{(n)}`, with
 `-Ad_{V(b)}⁻¹` on the reversed bonds, preserves the measures
 (`LatticeSymm.measurePreserving_lieFormPullback`) and carries the constraint at `U` to that at
-`ĥU` (`unitConstraint_lieFormPullback`, from the owed `unitQ_pullback`), and the form is invariant
+`ĥU` (`unitConstraint_lieFormPullback`, from `unitQ_pullback`), and the form is invariant
 (`unitForm_torusUnitData_act`, owed); so `Z' = Z` (`unitGaussianNormalisation_eq_of_pullback`).
 
 The meanness at `ĥU` (`hd'`) is a domain hypothesis: the source takes `Z^{(n)}(ĥU)` to be defined,

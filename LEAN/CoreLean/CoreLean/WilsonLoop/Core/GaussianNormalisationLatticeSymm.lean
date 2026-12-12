@@ -123,7 +123,8 @@ on the unit lattice as `k = h.scale L`, and a configuration `V` of the unit latt
 `G`, `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`, the pull-backs of the forms being taken at `V` and at its
 average `M(V)` (`LatticeSymm.formPullback`).
 
-The derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`): near `B = 0`,
+The derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`, from the symmetry of the
+average at the complex configurations `e^{iB} V`, `Config.blockAverage_act_scale`): near `B = 0`,
 `F(kV; k^*_V B)(c) = w_c F(V; B)(h_* c)`, the weight `w_c` (`LatticeSymm.formWeight`) being the
 identity where `h` keeps the orientation of `c` and `-Ad_{M(V)(h_* c)}⁻¹` where it reverses it;
 `k^*_V` and `w_c` are continuous linear equivalences (`LatticeSymm.formPullbackCLE`), so the
@@ -182,9 +183,9 @@ theorem unitConstraint_lieFormPullback (hrr : d'.r = d.r)
         d'.sets.coarse hT' (unitConstraint hG d B) := by
   funext c
   rw [unitConstraint_apply, LatticeSymm.lieForm_lieFormPullback, hrr, hcfg,
-    smul_apply, unitQ_pullback hr hV hl, ← map_smul, h.formPullback_apply,
+    smul_apply, unitQ_pullback hr hV hl, ← map_smul, h.formPullback_apply_eq_formWeight,
     LatticeSymm.lieFormPullback_apply, unitConstraint_apply, LatticeSymm.coe_bondPermOn_apply,
-    smul_apply, LatticeSymm.pullbackWeight_proj]
+    smul_apply, LatticeSymm.pullbackWeight_proj_eq_formWeight]
 
 omit [NeZero m] in
 /-- **The real form is invariant under the change of variables** `B ↦ k^*_V B` when the complex
