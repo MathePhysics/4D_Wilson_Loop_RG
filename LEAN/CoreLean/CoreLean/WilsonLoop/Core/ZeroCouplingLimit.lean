@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
@@ -131,10 +132,13 @@ hypotheses of `thm:minimiser`, which the admissibility of the step gives on both
 theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
     (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1)) :
     P.levelMoment n m j = zeroCouplingMoment P j (m + (n - j)) := by
-  -- Planned use: the dilation covariance of the construction.  Every operator of `Z^{(j)}` is
-  -- homogeneous in the spacings (`Lattice/SpacingHomogeneity.lean`); with the transport of the
-  -- index sets along the dilation by `L^{n-j}` (`SeqDom` dilation, the covariance of the pair
-  -- operators) the two readings give the same form `Δ^{(j)}` and the same minimiser.
+  -- Planned use: the dilation covariance of the construction (survey dilation-covariance,
+  -- steps 3–5).  Every operator of `Z^{(j)}` is homogeneous in the spacings
+  -- (`Lattice/SpacingHomogeneity.lean`); the torus sequences of the two readings are dilations of
+  -- each other by `L^{n-j}` (`Core/TorusSequenceDilation.lean`), and the index sets are transported
+  -- along `IsDilation.lbondEquiv`/`bptEquiv`, `crd_lbondEquiv` and the pairings' `λ⁴`.  With the
+  -- covariance of the pair operators the two readings give the same form `Δ^{(j)}` and the same
+  -- minimiser.
   have _ := @current_mul_spacing
   have _ := @hessLin_mul_spacing
   have _ := @Lap_mul_spacing
@@ -144,6 +148,10 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @ConcretePairing.pairForm1_mul_spacing
   have _ := @ConcretePairing.transpose_smul_forms.{0, 0}
   have _ := @PairConcrete.symOp_smul_forms.{0}
+  have _ := @DomainSeq.isDilation_torus_toSeqDom_torusChain
+  have _ := @Lattices.SeqDom.IsDilation.oldSeq
+  have _ := @Lattices.SeqDom.IsDilation.crd_lbondEquiv
+  have _ := @Lattices.SeqDom.IsDilation.pairLB_comp_symm
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at
