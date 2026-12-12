@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
@@ -333,6 +334,15 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
   -- planned: the domain of the logarithm at the image (the first clause of the image-side
   -- `GoodAt`) follows from the smallness at the source
   have _ := @MeanTransports.norm_sub_one_lt_of_norm_expsRel_le
+  -- planned: the bridge to upstream's covariance under signed permutations
+  -- (thm:unit-lattice(iv)(b)): the pull-backs along `ĥ` and `k` are upstream's transports along the
+  -- isometries of their inverses, on the configurations, the forms and the bonds of the layers
+  have _ := @LatticeSymm.act_bond_eq_config
+  have _ := @LatticeSymm.formPullback_eq_isoForm
+  have _ := @LatticeSymm.formPullbackCLE_eq_isoFormCLE
+  have _ := @LatticeSymm.layerEmbed_formPullback
+  have _ := @LatticeSymm.pairForm1_formPullback
+  have _ := @RetainedSmallField.SignedPerm.pairLB_isoLBCLE
   sorry
 
 end Torus
