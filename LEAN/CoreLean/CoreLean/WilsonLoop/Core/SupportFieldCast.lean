@@ -61,13 +61,21 @@ theorem mem_map_castEquiv {y : Site n'} :
   rw [mem_map_equiv, castEquiv_symm, castEquiv_apply]
 
 /-- A transported site lies in the transport of a set of sites iff the site lies in the set. -/
-theorem cast_mem_map_castEquiv {x : Site n} : x.cast e ∈ W.map (castEquiv e).toEmbedding ↔ x ∈ W :=
-  by rw [mem_map_castEquiv, cast_symm_cast]
+theorem cast_mem_map_castEquiv {x : Site n} :
+    x.cast e ∈ W.map (castEquiv e).toEmbedding ↔ x ∈ W := by
+  rw [mem_map_castEquiv, cast_symm_cast]
 
 /-- The transport of all the sites is all the sites. -/
 theorem map_castEquiv_univ [NeZero n] [NeZero n'] :
     (univ : Finset (Site n)).map (castEquiv e).toEmbedding = univ :=
   map_univ_equiv _
+
+/-- Transporting a set of sites twice is transporting it along the composite equality. -/
+theorem map_castEquiv_map {n'' : ℕ} (e' : n' = n'') (W : Finset (Site n)) :
+    (W.map (castEquiv e).toEmbedding).map (castEquiv e').toEmbedding =
+      W.map (castEquiv (e.trans e')).toEmbedding := by
+  ext x
+  simp [cast_cast]
 
 /-- Transporting a transported set of sites back gives the set. -/
 theorem map_castEquiv_symm_map (W : Finset (Site n)) :

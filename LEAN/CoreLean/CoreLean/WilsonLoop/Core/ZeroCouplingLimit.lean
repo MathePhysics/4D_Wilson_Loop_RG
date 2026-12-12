@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.MeanTransportDilation
 import CoreLean.WilsonLoop.Core.PairOperatorsDilation
-import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
@@ -142,7 +142,12 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   -- covariance of the pair operators the two readings give the same form `Δ^{(j)}` and the same
   -- minimiser: the averages are unchanged under the change of units (`Mpow_cast`, `Bseq_cast`),
   -- and the operators of a sequence and of a pair are conjugate up to their degree
-  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`).
+  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`).  The minimiser is
+  -- the same field in both readings (`Core/MinimiserDilation.lean`): the two scales are two
+  -- readings of the same lattices, the torus sequences of the level and the mean rules of the two
+  -- readings are related, and `axialMinimiser_cast` identifies the minimiser of the transported
+  -- data by its uniqueness, under `MinimiserHyp` on the second torus (`fitsBlock_of_admitsStep`).
+  -- Owed for its use: the data `e^{iB}` of the level are the transported data.
   have _ := @current_mul_spacing
   have _ := @hessLin_mul_spacing
   have _ := @Lap_mul_spacing
@@ -166,13 +171,12 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.Pcal_eq
   have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
   have _ := @Lattices.SeqDom.IsDilation.data_J_current
-  -- The minimiser is the same field in both readings (`Core/MinimiserDilation.lean`): the two
-  -- scales are related by `Scales.isDilation_torusChain`, and `axialMinimiser_cast` identifies
-  -- the minimiser of the transported data by its uniqueness.  Owed for its use: the mean rule and
-  -- the torus sequences of the two readings are related (`TransportRule.IsDilation`,
-  -- `DomainSeq.IsDilation`), and the data `e^{iB}` of the level are the transported data.
-  have _ := @Scales.isDilation_torusChain
-  have _ := @axialMinimiser_cast
+  have hS : (P.chainScales n m).IsDilation (P.chainScales j (m + (n - j))) :=
+    Scales.isDilation_torusChain j.is_le
+  have _h𝔱 := TransportRule.isDilation_mean hS P.isLogRadius G.lieInput_of_compactSpace
+  have _hD := DomainSeq.isDilation_torus hS Scales.le_mT_torusChain Scales.le_mT_torusChain P.R
+    P.R (Nat.succ_le_succ j.is_le) (by simp)
+  have _ := @DomainSeq.MinimiserHyp.axialMinimiser_cast
   have _ := @stepBackgroundField_cast
   sorry
 

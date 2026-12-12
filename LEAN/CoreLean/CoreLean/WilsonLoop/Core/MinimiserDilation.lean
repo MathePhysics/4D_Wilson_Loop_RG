@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BondsInEmpty
 import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
@@ -36,6 +37,7 @@ the step "the minimiser is the same field in both readings" of the dilation cova
   chains and the axial gauge are invariant.
 * `CoreLean.WilsonLoop.axialMinimiser_cast`: **the minimiser of the transported data is the
   transported minimiser**, under the hypotheses of `thm:minimiser` in the second reading;
+  `DomainSeq.MinimiserHyp.axialMinimiser_cast`: the same under the bundled hypotheses;
   `stepBackgroundField_cast`: the same for the configuration `U_{n+1}` of a step.
 
 ## Implementation notes
@@ -54,7 +56,7 @@ the step "the minimiser is the same field in both readings" of the dilation cova
 
 * Core, `def:regular-fields`, `def:regular-data`, `def:minimal`, `def:transports`,
   `def:axial-gauge`, `thm:minimiser`(i), (ii), `def:support`, `def:step-setting`(iii).
-* [WL], the proof of `lem:infinite-volume` (the change of units); ledger rows 430, 1020, 1260.
+* [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
 
 open Finset
@@ -147,31 +149,15 @@ theorem cast_mem_regularFields_iff (hD : D.IsDilation h D')
     (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding) (hG : G.LieInput) (α : ℝ)
     (U : SupportField G W) :
     U.cast h.size_eq hW ∈ regularFields D' W' hG α ↔ U ∈ regularFields D W hG α := by
-  have hemp {j : ℕ} {A : Finset (Site S.size)} (hj : D.Ω j = ∅) :
-      plaquettesIn (A ∩ D.Ω j) = ∅ ∧ bondsIn (D.Ω j) = ∅ := by
-    rw [hj, inter_empty]
-    refine ⟨eq_empty_of_forall_notMem fun p hp ↦ ?_, eq_empty_of_forall_notMem fun b hb ↦ ?_⟩
-    · exact notMem_empty _ ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self _ _ _))
-    · exact notMem_empty _ (mem_bondsIn.1 hb).1
-  have hemp' {j : ℕ} {A : Finset (Site S'.size)} (hj : D'.Ω j = ∅) :
-      plaquettesIn (A ∩ D'.Ω j) = ∅ ∧ bondsIn (D'.Ω j) = ∅ := by
-    rw [hj, inter_empty]
-    refine ⟨eq_empty_of_forall_notMem fun p hp ↦ ?_, eq_empty_of_forall_notMem fun b hb ↦ ?_⟩
-    · exact notMem_empty _ ((mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self _ _ _))
-    · exact notMem_empty _ (mem_bondsIn.1 hb).1
-  have hΩ' {j : ℕ} (hj : S.k < j) : D'.Ω j = ∅ := by
-    rw [hD.Ω_eq, D.Ω_eq_empty j hj, map_empty]
   refine and_congr ?_ ?_
   · refine forall_le_congr (P := fun j _ ↦ _) (P' := fun j _ ↦ _)
       (fun j _ _ ↦ plaq_cond_cast_iff hD hW α U j) (fun j _ hj ↦ ?_) (fun j _ hj ↦ ?_)
-    · simp [(hemp' (hΩ' hj)).1]
-    · simp [(hemp (hD.Ω_eq_empty_of_lt hj)).1]
+    · simp [hD.symm.Ω_eq_empty_of_lt hj]
+    · simp [hD.Ω_eq_empty_of_lt hj]
   · refine forall_le_congr (P := fun j _ ↦ _) (P' := fun j _ ↦ _)
       (fun j _ _ ↦ current_cond_cast_iff hD hW hG α U j) (fun j _ hj ↦ ?_) (fun j _ hj ↦ ?_)
-    · intro b _ hb
-      simp [(hemp' (A := W') (hΩ' hj)).2] at hb
-    · intro b _ hb
-      simp [(hemp (A := W) (hD.Ω_eq_empty_of_lt hj)).2] at hb
+    · simp [hD.symm.Ω_eq_empty_of_lt hj]
+    · simp [hD.Ω_eq_empty_of_lt hj]
 
 end Regular
 
@@ -218,7 +204,7 @@ theorem cast_mem_fieldsWithData_iff (hD : D.IsDilation h D')
     (P' := fun j hj ↦ ∀ b ∈ D.layerBonds j hj, _)
     (fun _ hj' hj ↦ data_cond_cast_iff hr hD hW V U hj hj')
     (fun j hj hlt ↦ by
-      rw [D'.layerBonds_eq_empty_of_Ω_eq_empty hj (by rw [hD.Ω_eq, D.Ω_eq_empty j hlt, map_empty])]
+      rw [D'.layerBonds_eq_empty_of_Ω_eq_empty hj (hD.symm.Ω_eq_empty_of_lt hlt)]
       simp)
     (fun j hj hlt ↦ by
       rw [D.layerBonds_eq_empty_of_Ω_eq_empty hj (hD.Ω_eq_empty_of_lt hlt)]
@@ -239,8 +225,7 @@ theorem isMinimal_cast_iff (hD : D.IsDilation h D')
     (V : Data G S) (U : SupportField G W) :
     IsMinimal hr D' W' hG ε₀ (V.cast h) (U.cast h.size_eq hW) ↔ IsMinimal hr D W hG ε₀ V U := by
   refine and_congr (cast_mem_constraintSet_iff hr hD hW hG ε₀ V U) ?_
-  simp only [IsMinOn, IsMinFilter, Filter.eventually_principal, SupportField.action_cast]
-  rw [← (SupportField.castEquiv h.size_eq hW).forall_congr_right]
+  rw [isMinOn_iff, isMinOn_iff, ← (SupportField.castEquiv h.size_eq hW).forall_congr_right]
   simp only [SupportField.castEquiv_apply, cast_mem_constraintSet_iff hr hD hW,
     SupportField.action_cast]
 
@@ -276,8 +261,7 @@ theorem isRegularData_cast_iff (hD : D.IsDilation h D')
     (P' := fun j hj ↦ ∀ p ∈ D.layerPlaquettes j hj, _)
     (fun _ hj' hj ↦ dataPlaq_cond_cast_iff hr hD hW V ε₁ hj hj')
     (fun j hj hlt ↦ by
-      rw [D'.layerPlaquettes_eq_empty_of_Ω_eq_empty hj
-        (by rw [hD.Ω_eq, D.Ω_eq_empty j hlt, map_empty])]
+      rw [D'.layerPlaquettes_eq_empty_of_Ω_eq_empty hj (hD.symm.Ω_eq_empty_of_lt hlt)]
       simp)
     (fun j hj hlt ↦ by
       rw [D.layerPlaquettes_eq_empty_of_Ω_eq_empty hj (hD.Ω_eq_empty_of_lt hlt)]
@@ -293,7 +277,7 @@ namespace TransportRule
 `def:transports`): at every order `n < k, k'` the transport of the transported field from the
 centre of the block of the transported point is the transport of the field.  The Core's rules
 `ax` and `m` (`TransportRule.ax`, `TransportRule.mean`) are built from the lattices only, and each
-should be related to itself on two readings; that is not yet proved here. -/
+is related to itself on two readings (`TransportRule.isDilation_mean`). -/
 structure IsDilation {S S' : Scales} (h : S.IsDilation S') (𝔱 : TransportRule G S)
     (𝔱' : TransportRule G S') : Prop where
   /-- The transports of the transported fields are the transports. -/
@@ -384,6 +368,18 @@ theorem axialMinimiser_cast [NeZero R'] (hD : D.IsDilation h D') (h𝔱 : 𝔱.I
   · rw [axialMinimiser_of_not hV, axialMinimiser_of_not
       (mt (isAxialMinimiserDefined_cast_iff hr hD h𝔱 hW hG a₀v a₁v V).1 hV),
       SupportField.cast_one]
+
+/-- **The minimiser of the transported data is the transported minimiser**
+(`axialMinimiser_cast`), under the hypotheses of `thm:minimiser` in the second reading bundled as
+`DomainSeq.MinimiserHyp`. -/
+theorem DomainSeq.MinimiserHyp.axialMinimiser_cast [NeZero N] [NeZero R'] {a₀v a₁v B₃ : ℝ}
+    {hG : G.LieInput} (H : D'.MinimiserHyp hr W' hG a₀v a₁v B₃) (hD : D.IsDilation h D')
+    (h𝔱 : 𝔱.IsDilation h 𝔱') (hW : W' = W.map (Site.castEquiv h.size_eq).toEmbedding)
+    (V : Data G S) :
+    axialMinimiser hr D' W' hG 𝔱' a₀v a₁v (V.cast h) =
+      (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).cast h.size_eq hW :=
+  WilsonLoop.axialMinimiser_cast hr hD h𝔱 hW hG H.two_mul_L_le H.containsLayerBlocks
+    H.containsΩOneBonds H.minimalOrbit H.a₁v_nonneg V
 
 /-- **The configuration `U_{n+1}` about which a step expands is the same field in the two
 readings** (Core, `def:step-setting`(iii)): the minimiser continued by the datum `V₀`

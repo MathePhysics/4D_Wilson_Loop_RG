@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Core.BlocksPatches
 import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondsIn
+import CoreLean.WilsonLoop.Core.BondsInEmpty
 import CoreLean.WilsonLoop.Core.BoundaryChange
 import CoreLean.WilsonLoop.Core.BoundaryChangeDomain
 import CoreLean.WilsonLoop.Core.BoundaryChangeProp
@@ -218,6 +219,7 @@ import CoreLean.WilsonLoop.Core.MeanIntegral
 import CoreLean.WilsonLoop.Core.MeanIntegralPotentials
 import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
+import CoreLean.WilsonLoop.Core.MeanTransportDilation
 import CoreLean.WilsonLoop.Core.MeanTransportTests
 import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 import CoreLean.WilsonLoop.Core.MinimalOrbit

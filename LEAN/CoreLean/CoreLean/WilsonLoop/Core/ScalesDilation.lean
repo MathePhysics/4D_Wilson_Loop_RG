@@ -55,7 +55,7 @@ upstream's sequences `CoreLean.Lattices.SeqDom`, whose torus is a torus of side 
 ## References
 
 * Core, `def:lattices`, `def:sequence`, `def:regular-data`, `def:regular-fields`.
-* [WL], the proof of `lem:infinite-volume` (the change of units); ledger rows 430, 1020, 1260.
+* [WL], the proof of `lem:infinite-volume` (the change of units).
 -/
 
 open Finset
@@ -321,6 +321,12 @@ protected theorem refl (D : DomainSeq S e he R) : D.IsDilation (Scales.IsDilatio
 /-- The relation is symmetric. -/
 protected theorem symm (hD : D.IsDilation h D') : D'.IsDilation h.symm D :=
   ⟨fun j ↦ by rw [hD.Ω_eq, Site.map_castEquiv_symm_map]⟩
+
+/-- The relation is transitive. -/
+protected theorem trans {S'' : Scales} {e'' : ℕ} {he'' : e'' ≤ S''.mT} {R'' : ℕ}
+    {h' : S'.IsDilation S''} {D'' : DomainSeq S'' e'' he'' R''} (hD : D.IsDilation h D')
+    (hD' : D'.IsDilation h' D'') : D.IsDilation (h.trans h') D'' :=
+  ⟨fun j ↦ by rw [hD'.Ω_eq, hD.Ω_eq, Site.map_castEquiv_map]⟩
 
 variable (hD : D.IsDilation h D')
 include hD
