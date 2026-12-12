@@ -1,6 +1,8 @@
 import CoreLean.WilsonLoop.Core.OneLoopWindow
 import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
+import CoreLean.WilsonLoop.Core.MovedPairAnalytic
+import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 
 /-!
 # The RG construction of [WL] and its results
@@ -116,6 +118,14 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
           (F.rgConstruction G μ ζ).UniformBound Λstar ∧
           (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
           Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
+  -- Infrastructure built for this statement, recorded here so that the dependency graph shows
+  -- it until the steps that use it are stated: the expansion of the words of the dressed loop
+  -- at the step ([WL] `lem:word-expansion`, with covariant insertions analytic along the moved
+  -- pairs) and the locality of the field `B'(A)` of a fluctuation ([WL]
+  -- `sec:localisation-expansion`), inputs of the localisation expansion of `thm:uniform-bound`.
+  have _ :=
+    @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  have _ := @HistoryTests.stepMoveField_apply_congr
   sorry
 
 /-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and
