@@ -46,6 +46,7 @@ import CoreLean.WilsonLoop.Core.BlockNormParts
 import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 import CoreLean.WilsonLoop.Core.BlocksPatches
+import CoreLean.WilsonLoop.Core.BondCurvature
 import CoreLean.WilsonLoop.Core.BondLoops
 import CoreLean.WilsonLoop.Core.BondsIn
 import CoreLean.WilsonLoop.Core.BoundaryChange
