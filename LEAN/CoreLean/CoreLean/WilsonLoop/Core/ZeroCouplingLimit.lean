@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.PairOperatorsDilation
+import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
@@ -165,6 +166,14 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.Pcal_eq
   have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
   have _ := @Lattices.SeqDom.IsDilation.data_J_current
+  -- The minimiser is the same field in both readings (`Core/MinimiserDilation.lean`): the two
+  -- scales are related by `Scales.isDilation_torusChain`, and `axialMinimiser_cast` identifies
+  -- the minimiser of the transported data by its uniqueness.  Owed for its use: the mean rule and
+  -- the torus sequences of the two readings are related (`TransportRule.IsDilation`,
+  -- `DomainSeq.IsDilation`), and the data `e^{iB}` of the level are the transported data.
+  have _ := @Scales.isDilation_torusChain
+  have _ := @axialMinimiser_cast
+  have _ := @stepBackgroundField_cast
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at

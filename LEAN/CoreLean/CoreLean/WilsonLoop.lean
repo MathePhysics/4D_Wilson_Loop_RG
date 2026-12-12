@@ -227,6 +227,7 @@ import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 import CoreLean.WilsonLoop.Core.MinimalSymbol
 import CoreLean.WilsonLoop.Core.MinimalSymbolTaylor
 import CoreLean.WilsonLoop.Core.Minimiser
+import CoreLean.WilsonLoop.Core.MinimiserDilation
 import CoreLean.WilsonLoop.Core.MinimiserExistence
 import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 import CoreLean.WilsonLoop.Core.MinimiserLocality
