@@ -1,5 +1,7 @@
 import CoreLean.UnitLatticeIVLandau
+import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
+import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.SymbolBridges
 import CoreLean.WilsonLoop.Core.UnitForm
 
@@ -30,11 +32,13 @@ The two conventions differ in one respect: upstream transports a configuration f
   `(P, t)`.
 * `CoreLean.RetainedSmallField.SignedPerm.isoLBCLE`: upstream's transport `isoLB` of the functions
   on the bonds of the layers, as a continuous linear equivalence.
+* `CoreLean.WilsonLoop.AgreesAtLayer`: a configuration of the unit lattice is upstream's holomorphic
+  average `Mⁿ` at the bonds of the layer `n`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.LatticeSymm.apply_retainedPerm_add`, `inv_retainedPerm`: the actions on the
-  sites agree.
+* `CoreLean.WilsonLoop.LatticeSymm.retainedPerm_apply_add_shift`,
+  `retainedPerm_inv_sub_shift`: the actions on the sites agree.
 * `CoreLean.WilsonLoop.LatticeSymm.isoBondInv_retainedPerm`, `bondImg_retainedPerm`: the actions on
   the oriented and on the positive bonds agree (upstream's `r⁻¹` is the action of `h⁻¹`).
 * `CoreLean.WilsonLoop.LatticeSymm.act_bond_eq_config`, `GField.toConfig_pullback_eq_config`:
@@ -46,6 +50,18 @@ The two conventions differ in one respect: upstream transports a configuration f
   reversed bond is upstream's `negAdEquiv`.
 * `CoreLean.WilsonLoop.LatticeSymm.pairForm1_formPullback`: the pull-back preserves the pairing of
   the `1`-forms (upstream's `SignedPerm.pairForm1_isoForm`).
+* `CoreLean.RetainedSmallField.SignedPerm.isoLBCLE_apply`, `isoLBCLE_symm_apply`,
+  `pairLB_isoLBCLE`: the transport of the functions on the bonds of the layers, its inverse, and
+  the invariance of their pairing (upstream's `SignedPerm.pairLB_isoLB`).
+* `CoreLean.RetainedSmallField.SignedPerm.lbEquiv_coords`: the image of a bond of the layers is
+  the image `bondImg` of the bond of its level.
+* `CoreLean.RetainedSmallField.SignedPerm.layerEmbed_isoForm`,
+  `CoreLean.WilsonLoop.LatticeSymm.layerEmbed_formPullback`: the embedding `layerEmbed` of the
+  forms of the unit lattice in the functions on the bonds of the layers (Core `def:unit-form`)
+  carries the pull-back of the forms to upstream's transport `isoLB`, at a configuration which
+  agrees with upstream's average at the layer (`AgreesAtLayer`).
+* `CoreLean.WilsonLoop.agreesAtLayer_torusUnitData` (owed): the average `V^{(n)}` of the torus
+  data agrees with upstream's at the layer `n`.
 
 ## Implementation notes
 
@@ -78,12 +94,22 @@ namespace WilsonLoop.LatticeSymm
 variable (h : LatticeSymm n)
 
 /-- **The signed permutation of a symmetry** `h(x) = P x + t`, as upstream's
-`RetainedSmallField.SignedPerm`: the permutation `σ` of `h`, with `neg μ` where `ε_μ = -1`. -/
+`RetainedSmallField.SignedPerm`: the permutation `σ` of `h`, with `neg μ` where `ε_μ = -1`.  The
+name follows upstream's namespace `RetainedSmallField`, to tell it from the linear part
+`LatticeSymm.linearPart` in `SignedPerm (Fin 4)`. -/
 def retainedPerm : RetainedSmallField.SignedPerm := ⟨h.perm, fun μ ↦ !h.sign μ⟩
 
 @[simp] theorem retainedPerm_σ : h.retainedPerm.σ = h.perm := rfl
 
 @[simp] theorem retainedPerm_neg (μ : Fin 4) : h.retainedPerm.neg μ = !h.sign μ := rfl
+
+/-- The permutation of the inverse is `σ⁻¹`. -/
+@[simp] theorem inv_retainedPerm_σ : h⁻¹.retainedPerm.σ = h.perm.symm := rfl
+
+/-- The signs of the inverse: `ε^{h⁻¹}_ν = ε^h_{σ⁻¹ ν}`. -/
+@[simp] theorem inv_retainedPerm_neg (ν : Fin 4) :
+    h⁻¹.retainedPerm.neg ν = !h.sign (h.perm.symm ν) :=
+  rfl
 
 /-- The signed permutation of a symmetry is its linear part (`LatticeSymm.linearPart`), read in
 `SignedPerm (Fin 4)` by `SignedPerm.equivSignedPerm`. -/
@@ -125,6 +151,15 @@ theorem toLatticeSymm_zero (P : SignedPerm) :
     P.toLatticeSymm (0 : Site n) = WilsonLoop.LatticeSymm.signedPerm P.σ fun μ ↦ !P.neg μ :=
   rfl
 
+/-- Without translation, `x ↦ P x` is the symmetry `LatticeSymm.ofSignedPerm` of the signed
+permutation `P.toSignedPerm` of the axes. -/
+theorem toLatticeSymm_zero_eq_ofSignedPerm (P : SignedPerm) :
+    P.toLatticeSymm (0 : Site n) = WilsonLoop.LatticeSymm.ofSignedPerm P.toSignedPerm := by
+  ext μ
+  · rfl
+  · cases hμ : P.neg μ <;> simp [WilsonLoop.LatticeSymm.ofSignedPerm, toSignedPerm_sign, hμ]
+  · rfl
+
 end RetainedSmallField.SignedPerm
 
 namespace WilsonLoop.LatticeSymm
@@ -140,7 +175,8 @@ theorem toLatticeSymm_retainedPerm : h.retainedPerm.toLatticeSymm h.shift = h :=
 
 variable (n) in
 /-- **The symmetries of the lattice are upstream's isometries `(P, t)`**, `x ↦ P x + t`: a
-symmetry is its signed permutation and its translation. -/
+symmetry is its signed permutation and its translation.  The name follows upstream's namespace
+`RetainedSmallField` of the signed permutations. -/
 def equivRetained : LatticeSymm n ≃ RetainedSmallField.SignedPerm × Site n where
   toFun h := (h.retainedPerm, h.shift)
   invFun p := p.1.toLatticeSymm p.2
@@ -164,19 +200,22 @@ theorem sgn_retainedPerm (μ : Fin 4) : (h.retainedPerm.sgn μ : ZMod n) = h.eps
 
 /-- **The actions on the sites agree**: `P x + t = h(x)`. -/
 @[simp]
-theorem apply_retainedPerm_add (x : Site n) : h.retainedPerm.apply x + h.shift = h.site x := by
+theorem retainedPerm_apply_add_shift (x : Site n) :
+    h.retainedPerm.apply x + h.shift = h.site x := by
   funext ν
   simp [RetainedSmallField.SignedPerm.apply, site]
 
 /-- The inverses on the sites agree: `P⁻¹(y - t) = h⁻¹(y)`. -/
 @[simp]
-theorem inv_retainedPerm (y : Site n) : h.retainedPerm.inv (y - h.shift) = h.invSite y := by
+theorem retainedPerm_inv_sub_shift (y : Site n) :
+    h.retainedPerm.inv (y - h.shift) = h.invSite y := by
   funext μ
   simp [RetainedSmallField.SignedPerm.inv, invSite]
 
 /-- The action on the sites is upstream's `SignedPerm.siteEquiv`. -/
-theorem siteEquiv_eq_siteEquiv [NeZero n] : h.siteEquiv = h.retainedPerm.siteEquiv h.shift :=
-  Equiv.ext fun x ↦ (h.apply_retainedPerm_add x).symm
+theorem siteEquiv_eq_retainedPerm_siteEquiv [NeZero n] :
+    h.siteEquiv = h.retainedPerm.siteEquiv h.shift :=
+  Equiv.ext fun x ↦ (h.retainedPerm_apply_add_shift x).symm
 
 /-- **Upstream's map `r⁻¹` of the oriented bonds is the action of `h⁻¹`**, `r = (P, t)` the
 isometry of `h` (`SignedPerm.isoBondInv`). -/
@@ -185,8 +224,8 @@ theorem isoBondInv_retainedPerm : h.retainedPerm.isoBondInv h.shift = h⁻¹.bon
   funext b
   obtain ⟨y, ν, s⟩ := b
   simp only [RetainedSmallField.SignedPerm.isoBondInv, bond, site_inv, perm_inv, sign_inv,
-    inv_retainedPerm, retainedPerm_σ, retainedPerm_neg, Equiv.Perm.inv_def, Bond.mk.injEq,
-    true_and]
+    retainedPerm_inv_sub_shift, retainedPerm_σ, retainedPerm_neg, Equiv.Perm.inv_def,
+    Bond.mk.injEq, true_and]
   by_cases hs : h.sign (h.perm.symm ν) <;> cases s <;> simp [hs]
 
 /-- **The actions on the positive bonds agree**: upstream's image `SignedPerm.bondImg` of a positive
@@ -256,7 +295,7 @@ theorem formWeight_eq_negAdEquiv (V : Config N n) {b : Fin 4 × Site n} (hb : h.
   rfl
 
 /-- At a positive bond whose orientation `h` keeps, the weight of the pull-back is the identity. -/
-theorem formWeight_of_sign (V : Config N n) {b : Fin 4 × Site n} (hb : h.sign b.1 = true) :
+theorem formWeight_eq_refl_of_sign (V : Config N n) {b : Fin 4 × Site n} (hb : h.sign b.1 = true) :
     h.formWeight V b = ContinuousLinearEquiv.refl ℂ Mat := by
   refine ContinuousLinearEquiv.ext (funext fun X ↦ ?_)
   rw [formWeight_apply, hb]
@@ -371,18 +410,46 @@ theorem bondImg_cast {a b : ℕ} (e : a = b) (t : Site a) (x : Fin 4 × Site a) 
   subst e
   rfl
 
+end RetainedSmallField.SignedPerm
+
+namespace WilsonLoop
+
+open Lattices SequenceIndex MultiscaleAverages SequenceAverages
+
+/-- **A configuration of the unit lattice agrees with upstream's holomorphic average at the layer
+`n`** (Core `def:average`): at every bond `c = (n, y, μ)` of the layer `n` of the sequence `S`,
+upstream's average `Mⁿ(W)(c)` of the transport `isoLB` (`SignedPerm.mLB`: the iterated averages
+`Mpow` with the domain `True` and the series `LogM`) is the value of `V` at the bond, read on the
+unit lattice along `e`.  For `V = V^{(n)} = M^n(𝐔)` (`unitConfig`, the averages of the Core with
+the ball `Average.InBall r` and the logarithm `Average.logU`) this identifies the Core's average
+with upstream's at the layer `n`.  `PairConcrete.Data.AgreesWithHolomorphic` gives the agreement
+of the averages `M^l`, `l < j`, below the bonds of a layer `Γ_j` only (`AgreeCone.Mpow_eq`), not
+at the scale `j` of the layer itself. -/
+def AgreesAtLayer (S : SeqDom) (W : Config N (SequenceAverages.N0 S)) {L m : ℕ} (n : ℕ)
+    (e : nn (hS S) S.mT S.k n = L * m) (V : Config N (L * m)) : Prop :=
+  ∀ c : LBond S, c.1.1 = n →
+    RetainedSmallField.SignedPerm.mLB S W c = V c.1.2.2 ((crd S n c.1.2.1).cast e)
+
+end WilsonLoop
+
+namespace RetainedSmallField.SignedPerm
+
+open Lattices SequenceIndex MultiscaleAverages SequenceAverages
+
+variable (P : SignedPerm) (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)}
+  (hd : P.IsoData S J t) (W : Config N (SequenceAverages.N0 S))
+
 /-- **The embedding of the forms of the unit lattice in the functions on the bonds of the layers is
 covariant** (Core `def:unit-form`, `def:grid-maps`(iii)): for an isometry `(P, t)` of a sequence
 (`IsoData`), acting on the lattice `T^{(n)}` by the translation `levelTrans S n t`, read on the
 unit lattice along `e`, the embedding `layerEmbed` of the transport of a form at `V` is the
 transport `isoLB` of its embedding, when `V` is the average `Mⁿ(W)` read by `isoLB` at the bonds
-of the layer `n` (`hV`).  The bonds of the layer `n` are permuted (`lbEquiv`) and the values at a
-reflected bond are `-Ad_{V(b)}⁻¹` of those at `b` on both sides (`isoForm_at_bondImg`); the other
-layers carry `0`. -/
+of the layer `n` (`WilsonLoop.AgreesAtLayer`).  The bonds of the layer `n` are permuted
+(`lbEquiv`) and the values at a reflected bond are `-Ad_{V(b)}⁻¹` of those at `b` on both sides
+(`isoForm_at_bondImg`); the other layers carry `0`. -/
 theorem layerEmbed_isoForm {L m n : ℕ} [NeZero (L * m)] (e : nn (hS S) S.mT S.k n = L * m)
     (V : Config N (L * m))
-    (hV : ∀ c : LBond S, c.1.1 = n → mLB S W c = V c.1.2.2 ((crd S n c.1.2.1).cast e))
-    (B : Form1 N (L * m)) :
+    (hV : WilsonLoop.AgreesAtLayer S W n e V) (B : Form1 N (L * m)) :
     WilsonLoop.layerEmbed S n e (RetainedUnit.isoForm P ((levelTrans S n t).cast e) V B) =
       P.isoLB S hd W (WilsonLoop.layerEmbed S n e B) := by
   funext c'
@@ -411,20 +478,52 @@ open Lattices SequenceIndex MultiscaleAverages SequenceAverages RetainedSmallFie
 /-- **The embedding in the functions on the bonds of the layers carries the pull-back of the forms
 of the unit lattice to upstream's transport `isoLB`** (`SignedPerm.layerEmbed_isoForm`): for a
 symmetry `h` of the unit lattice whose inverse is the isometry `(P, levelTrans S n t)` of a
-sequence, read along `e`, and `V` the average `Mⁿ(W)` at the bonds of the layer `n`,
+sequence, read along `e`, and `V` the average `Mⁿ(W)` at the bonds of the layer `n`
+(`AgreesAtLayer`),
 `layerEmbed (h^*_V B) = isoLB (layerEmbed B)`. -/
 theorem layerEmbed_formPullback {L m n : ℕ} [NeZero (L * m)] (h : LatticeSymm (L * m))
     (S : SeqDom) {J : ℕ} {t : Site (SequenceAverages.N0 S)}
     (hd : h⁻¹.retainedPerm.IsoData S J t) (e : nn (hS S) S.mT S.k n = L * m)
     (ht : h⁻¹.shift = (levelTrans S n t).cast e) (W : Config N (SequenceAverages.N0 S))
     (V : Config N (L * m))
-    (hV : ∀ c : LBond S, c.1.1 = n →
-      RetainedSmallField.SignedPerm.mLB S W c = V c.1.2.2 ((crd S n c.1.2.1).cast e))
-    (B : Form1 N (L * m)) :
+    (hV : AgreesAtLayer S W n e V) (B : Form1 N (L * m)) :
     layerEmbed S n e (h.formPullback V B) =
       h⁻¹.retainedPerm.isoLB S hd W (layerEmbed S n e B) := by
   rw [formPullback_eq_isoForm, ht, RetainedSmallField.SignedPerm.layerEmbed_isoForm _ _ hd W e V hV]
 
 end WilsonLoop.LatticeSymm
+
+/-! ### The average of the torus data at its layer -/
+
+namespace WilsonLoop
+
+section Torus
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+  {R : ℕ} [NeZero R] {r : ℝ} {n : ℕ} {hn : n + 1 ≤ S.k}
+
+/-- **The average `V^{(n)}` of the torus data agrees with upstream's holomorphic average at the
+layer `n`** (Core `def:average`, `lem:average-domain`(i)): under the hypotheses of
+`unitForm_torusUnitData_act` (the radius a logarithm radius, `U` with values in `G`, the loops of
+`V^{(n)}` strictly inside the ball, and the transports read by the form means), the Core's average
+`V^{(n)} = M^n(U)` (`Average.InBall r`, `Average.logU`) is upstream's `Mⁿ(U)` (domain `True`,
+series `LogM`) at the bonds of the layer `n` of the old sequence, the weight of upstream's
+transport `isoLB` there.  The agreement of the averages below the layers
+(`PairConcrete.Data.AgreesWithHolomorphic`) stops at the scales `l < n`; at the scale `n` the loops
+of `M^{n-1}(U)` at the blocks of the layer lie inside the ball, where `Average.logU` is the series
+`LogM` (`lem:average-domain`(i)).
+
+Owed. -/
+theorem agreesAtLayer_torusUnitData [CompactSpace G.carrier] (hr : G.IsLogRadius r)
+    {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
+    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
+    (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports) :
+    AgreesAtLayer (torusUnitData hG S e he R r n hn U).S (torusUnitData hG S e he R r n hn U).U n
+      (torusUnitData hG S e he R r n hn U).nn_eq (torusUnitData hG S e he R r n hn U).config := by
+  sorry
+
+end Torus
+
+end WilsonLoop
 
 end CoreLean
