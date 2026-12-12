@@ -44,8 +44,6 @@ and their form is the pull-back of that at `U` (`unitForm_torusUnitData_act`), s
 * `CoreLean.WilsonLoop.Scales.cast_refineSymm_cells`: a symmetry of `T^{(n+1)}` acts on `T^{(n)}`,
   read as the unit lattice of `T^{(n+1)}`, as `h.scale L`.
 * `CoreLean.WilsonLoop.config_torusUnitData_act`: `V^{(n)}(ĥU) = k V^{(n)}(U)`.
-* `CoreLean.WilsonLoop.hasMeanTransports_torusUnitData_act` (owed): the transports read by the
-  form are means at `ĥU` if they are at `U`.
 * `CoreLean.WilsonLoop.unitForm_torusUnitData_act` (owed): the form of the torus data is invariant.
 
 ## Implementation notes
@@ -271,39 +269,6 @@ theorem config_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGFie
   rfl
 
 include hr in
-/-- **The transports read by the form are means at the transformed configuration** (Core
-`lem:permuted-grid-maps`, the remark after `def:grid-maps`: a permuted grid map "carries the mean
-transports of `def:group-mean`, the averages formed with them"): at a gauge field `U` with values in
-`G` at which the transports read by the form of the torus data are means, for every symmetry `h`
-of `T^{(n+1)}`, those of the data at `ĥU` are means.
-
-Owed.  The argument: the averages of all orders `j ≤ n + 1` are symmetric,
-`M^j(ĥU) = h_j M^j(U)` (`fieldAverage_pullback_refineSymm`), and `ĥ` maps the paths of
-`def:block-paths`, the cones and the loops of the averages onto paths, cones and loops of the same
-kind; the cone conditions (`PairConcrete.Data.HasMeanTransports`,
-`Config.HasBlockMeanTransports`) at the bonds `ĥb`, some of which are reversed, are those at `b`.
-The bounds of the cone conditions are taken at the real configuration `U`, at which
-`‖W⁻¹ - 1‖ = ‖W - 1‖` for the unitary holonomies `W`, so that they do not depend on the
-orientation (the remark after `def:grid-maps`).
-
-Suspected false as stated (tentative, for the orchestrator's decision): the conditions read
-upstream's `RelativeAverage.GoodAt`, whose relative exponents are taken relative to the first path
-`RelativeAverage.firstG` of an enumeration of `𝐆(y, x)` chosen by `Fintype.equivFin`, with the
-strict radius `ϱ_m`.  The translations and the reflections preserve that path, the permutations of
-the axes do not, and relative to another path the exponents lie only within `2ϱ_m`:
-`exists_hasBlockMeanTransports_not_permute` (`Core/BlockMeanTransportsPermute.lean`) gives a
-gauge field at which the transports of all the blocks are means and a permutation of the axes
-after which they are not.  For `n = 0` the condition is exactly that one at the sites of
-`T^{(1)}`, so the statement fails there for `L = 3`.  The source's mean does not depend on the
-order (`lem:group-mean`); the defect is in the Lean condition, not in the source. -/
-theorem hasMeanTransports_torusUnitData_act {U : Config N S.size}
-    (hU : LatticeKappa.IsGField G U) (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
-    (h : LatticeSymm (S.cellNum (n + 1))) :
-    (torusUnitData hG S e he R r n hn
-      (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).HasMeanTransports := by
-  sorry
-
-include hr in
 /-- **The form of the torus data is invariant under the symmetries of `T^{(n+1)}`** (Core
 `def:unit-form`, `lem:permuted-grid-maps` for the operators of `def:unit-form`, `lem:average`(iv),
 `def:grid-maps`(iii), the covariance of the terms in the proof of `prop:polarisation`(ii)): at a
@@ -318,7 +283,9 @@ the bounds at the plaquettes depend on their orientation), whose loops lie withi
 (`lem:average-domain`(i)).  The statement takes that regime, the loops of `V` strictly inside the
 ball (`Config.AvgLoopsLtIn`), as `unitQ_pullback` does: the form reads the derivatives of the
 average at `V` (`C̃^{(2)}`, `h`), whose tests of the ball at a bond and at its reversal agree near
-`V` only there.  The meanness at `ĥU` is `hasMeanTransports_torusUnitData_act`.
+`V` only there.  The meanness at `ĥU` is a hypothesis, as in `gaussianNormalisation_latticeSymm`:
+Lean's condition is not invariant under the permutations of the axes
+(`exists_hasBlockMeanTransports_not_permute`).
 
 Owed.  The argument, as for `unitForm_gauge`: the data at `ĥU` are the pull-back of those at `U`:
 the average `V^{(n)}` (`config_torusUnitData_act`) and the current (`LatticeSymm.current_act`),

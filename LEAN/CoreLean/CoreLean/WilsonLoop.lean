@@ -42,7 +42,6 @@ import CoreLean.WilsonLoop.Core.BlockAverageLocality
 import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 import CoreLean.WilsonLoop.Core.BlockLineAverage
 import CoreLean.WilsonLoop.Core.BlockMeanTransports
-import CoreLean.WilsonLoop.Core.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.Core.BlockNormParts
 import CoreLean.WilsonLoop.Core.BlockSeminorm
 import CoreLean.WilsonLoop.Core.BlockSeminormKinds
@@ -217,6 +216,7 @@ import CoreLean.WilsonLoop.Core.MeanIntegralPotentials
 import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.MeanTransportBridge
 import CoreLean.WilsonLoop.Core.MeanTransportTests
+import CoreLean.WilsonLoop.Core.MeanTransportsGauge
 import CoreLean.WilsonLoop.Core.MinimalOrbit
 import CoreLean.WilsonLoop.Core.MinimalSequence
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
@@ -457,6 +457,7 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
