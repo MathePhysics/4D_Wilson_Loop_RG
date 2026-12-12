@@ -41,8 +41,7 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
 * `minimalFormLowerConst_le_re_windowForm`: **(c)**, `Δ̂_k(p₀)_{22} ≥ γ'_0`.
 * `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`,
   from Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`, sorried), `S-prop:bare-from-top`
-  (`exists_norm_bareFromTopForm_sub_le`, sorried) and `S-prop:current-total`
-  (`norm_currentTotalForm_le`).
+  (`exists_norm_bareFromTopForm_sub_le`) and `S-prop:current-total` (`norm_currentTotalForm_le`).
 * `abs_sub_le_of_eventually_norm_sub_le`, `abs_sum_Ico_sub_mul_le`: the arithmetic of Steps 3–4
   and of the reduction to the partial sums.
 * `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]

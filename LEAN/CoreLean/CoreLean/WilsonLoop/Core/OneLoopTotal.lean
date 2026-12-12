@@ -19,8 +19,8 @@ the chain `𝔗_∞` (`S-eq:window-identity` and its limit, Step 2):
 
 This file defines the two forms in momentum space, for any symbols, states the properties of the
 symbols which the source proves (`S-prop:bare-polarisation`, `S-prop:current-terms`) as named
-predicates, proves `S-prop:current-total` from `S-lem:level-sums` and states
-`S-prop:bare-from-top`; and it states Steps 1–2, the decomposition of the Gaussian total into the
+predicates, proves `S-prop:current-total` from `S-lem:level-sums` and `S-prop:bare-from-top` from
+`S-lem:alias-summability`; and it states Steps 1–2, the decomposition of the Gaussian total into the
 three forms in the limit along the chain.  `Core/OneLoopWindow.lean` composes them into the one-loop
 total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
 
@@ -40,7 +40,8 @@ total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
 
 * `norm_currentTotalForm_le`: **`S-prop:current-total`**, `|Π_{𝒥_k}| ≤ C_𝒥 |T^{(k)}| ‖B̂‖²`, from
   `S-lem:level-sums` (`norm_sum_symbolForm_levelField_le`).
-* `exists_norm_bareFromTopForm_sub_le`: **`S-prop:bare-from-top`** (sorried).
+* `exists_norm_bareFromTopForm_sub_le`: **`S-prop:bare-from-top`**, from
+  `S-lem:alias-summability` (`sum_sq_aliasCurvatureNorm`, `sum_rpow_mul_sq_aliasCurvatureNorm_le`).
 * `exists_gaussianTotal_symbol_sub_windowForms_le`: **Steps 1–2 of `S-prop:one-loop-window`**,
   with the symbols of `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms`
   (sorried).
@@ -107,6 +108,87 @@ def IsBarePolarisationSymbol (c : ℝ)
   ∃ C : ℝ, ∀ ξ : Fin 4 → ℝ, ξ ≠ 0 → (∀ μ, |ξ μ| ≤ Real.pi) →
     ‖Ψ ξ - ((c * Real.log (1 / ∑ μ, ξ μ ^ 2) : ℝ) : ℂ) • 1‖ ≤ C
 
+/-- `|x^* A x| ≤ ‖A‖ |x|²` for a square matrix `A` over any finite index type, with the operator
+norm of `ℓ²`. -/
+theorem norm_star_dotProduct_mulVec_le_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : Matrix ι ι ℂ) (x : ι → ℂ) :
+    ‖star x ⬝ᵥ (A *ᵥ x)‖ ≤ ‖A‖ * ∑ i, ‖x i‖ ^ 2 := by
+  set e := (EuclideanSpace.equiv ι ℂ).symm
+  have hx : ∑ i, ‖x i‖ ^ 2 = ‖e x‖ ^ 2 := by rw [EuclideanSpace.norm_sq_eq]; rfl
+  have hip : star x ⬝ᵥ (A *ᵥ x) = inner ℂ (e x) (e (A *ᵥ x)) := by
+    rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
+    rfl
+  rw [hip, hx, sq, ← mul_assoc]
+  refine (norm_inner_le_norm _ _).trans ?_
+  rw [mul_comm ‖e x‖]
+  exact mul_le_mul_of_nonneg_right (l2_opNorm_mulVec A (e x)) (norm_nonneg _)
+
+/-- `|ln x| ≤ 8 x^{1/8} + ln C` for `x > 0` with `x⁻¹ ≤ C`, `C ≥ 1`: the logarithm grows more
+slowly than any power at infinity, and is bounded below by `-ln C`. -/
+theorem abs_log_le_rpow_add_log {x C : ℝ} (hx : 0 < x) (hC : 1 ≤ C) (hxC : x⁻¹ ≤ C) :
+    |Real.log x| ≤ 8 * x ^ (1 / 8 : ℝ) + Real.log C := by
+  have h8 : 0 ≤ 8 * x ^ (1 / 8 : ℝ) := by positivity
+  have hlogC : 0 ≤ Real.log C := Real.log_nonneg hC
+  rcases le_or_gt 1 x with h1 | h1
+  · rw [abs_of_nonneg (Real.log_nonneg h1)]
+    have := Real.log_le_rpow_div hx.le (by norm_num : (0 : ℝ) < 1 / 8)
+    linarith [show x ^ (1 / 8 : ℝ) / (1 / 8) = 8 * x ^ (1 / 8 : ℝ) by ring]
+  · rw [abs_of_neg (Real.log_neg hx h1), ← Real.log_inv]
+    linarith [Real.log_le_log (inv_pos.2 hx) hxC]
+
+section Alias
+
+variable {r : ℕ} {p : Fin 4 → ℝ}
+
+/-- **`Σ_l ‖ĉ(l)‖² = Δ̂_k(p)[c]`** (Supplement `S-lem:alias-summability`(i)): the squared norms of
+the curvatures of the minimiser at the aliases add up to the minimal form, the energy of the
+minimiser (`fibreEnergy_aliasMinimiser`). -/
+theorem sum_sq_aliasCurvatureNorm (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
+    ∑ m ∈ box r, aliasCurvatureNorm r p c m ^ 2 = (star c ⬝ᵥ (minimalSymbol r p *ᵥ c)).re := by
+  simp only [sq_aliasCurvatureNorm, ← fibreEnergy_aliasMinimiser r hp hp0 c, fibreEnergy]
+
+/-- **The squared form of `S-eq:alias-summability`**: for `α ∈ [0, 1)`,
+`Σ_l |p + l|^{2α} ‖ĉ(l)‖² ≤ C(α)² |c|²`, from `Σ_l |p + l|^α ‖ĉ(l)‖ ≤ C(α) |c|`
+(`sum_rpow_mul_aliasCurvatureNorm_le`), the terms being nonnegative. -/
+theorem sum_rpow_mul_sq_aliasCurvatureNorm_le {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α < 1)
+    (hp : ∀ μ, |p μ| ≤ Real.pi) (hp0 : p ≠ 0) (c : Fin 4 → ℂ) :
+    ∑ m ∈ box r, (∑ μ, shift p m μ ^ 2) ^ α * aliasCurvatureNorm r p c m ^ 2 ≤
+      aliasConst α ^ 2 * nsq c := by
+  have hnn : ∀ m ∈ box r,
+      0 ≤ (∑ μ, shift p m μ ^ 2) ^ (α / 2) * aliasCurvatureNorm r p c m :=
+    fun m _ ↦ mul_nonneg (by positivity) (aliasCurvatureNorm_nonneg ..)
+  calc _ = ∑ m ∈ box r, ((∑ μ, shift p m μ ^ 2) ^ (α / 2) * aliasCurvatureNorm r p c m) ^ 2 := by
+        refine Finset.sum_congr rfl fun m _ ↦ ?_
+        rw [mul_pow]
+        congr 1
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
+        norm_num
+    _ ≤ (∑ m ∈ box r, (∑ μ, shift p m μ ^ 2) ^ (α / 2) * aliasCurvatureNorm r p c m) ^ 2 :=
+        Finset.sum_sq_le_sq_sum_of_nonneg hnn
+    _ ≤ (aliasConst α * √(nsq c)) ^ 2 :=
+        pow_le_pow_left₀ (Finset.sum_nonneg hnn)
+          (sum_rpow_mul_aliasCurvatureNorm_le r hα₀ hα₁ hp hp0 c) 2
+    _ = _ := by rw [mul_pow, Real.sq_sqrt (nsq_nonneg c)]
+
+/-- `ĉ(l)^* ĉ(l) = 2 ‖ĉ(l)‖²`, the form of `1` on the curvature indexed by all pairs `(μ, ν)`. -/
+theorem star_aliasCurvature_dotProduct (c : Fin 4 → ℂ) (m : Fin 4 → ℤ) :
+    star (fun x : Fin 4 × Fin 4 ↦ aliasCurvature r p c m x.1 x.2) ⬝ᵥ
+        (fun x ↦ aliasCurvature r p c m x.1 x.2) =
+      ((2 * aliasCurvatureNorm r p c m ^ 2 : ℝ) : ℂ) := by
+  rw [aliasCurvatureNorm, Real.sq_sqrt (by positivity), dotProduct, Fintype.sum_prod_type]
+  push_cast
+  simp only [Pi.star_apply, RCLike.star_def, Complex.conj_mul']
+  ring
+
+/-- `|ĉ(l)|² = 2 ‖ĉ(l)‖²` for the curvature indexed by all pairs `(μ, ν)`. -/
+theorem sum_norm_sq_aliasCurvature (c : Fin 4 → ℂ) (m : Fin 4 → ℤ) :
+    ∑ x : Fin 4 × Fin 4, ‖aliasCurvature r p c m x.1 x.2‖ ^ 2 =
+      2 * aliasCurvatureNorm r p c m ^ 2 := by
+  rw [aliasCurvatureNorm, Real.sq_sqrt (by positivity), Fintype.sum_prod_type]
+  ring
+
+end Alias
+
 /-- **The bare functional seen from the level `k`** (Supplement `S-prop:bare-from-top`,
 `S-eq:bare-from-top`, divided by `|T^{(k)}|`): for a symbol `Ψ` of the form of
 `S-prop:bare-polarisation` with the coefficient `c₀` and a compact set `𝒦` of momenta which does
@@ -119,12 +201,15 @@ depends on `p` through `|ln |p||` only, and takes its supremum over a compact se
 `S-prop:one-loop-window`; the statement here gives the uniform bound on every compact set of
 `p ≠ 0` of `[-π, π]^4`, which contains the source's (`𝒦 = {p}`) and is the form Step 3 uses.
 
-The proof (owed) is the source's: `ln(1/|ξ|²) = ln(1/η_k²) + ln(1/|p + l|²)`; the first term gives
-`c₀ ln(1/η_k²) Σ_l ‖ĉ(l)‖² = c₀ ln(1/η_k²) Δ̂_k(p)[c]` (`S-lem:alias-summability`(i), here
-`fibreEnergy_aliasMinimiser` with `aliasCurvature_eq`); the second is at most
-`c₀ C'(p) (Σ_l |p + l|^{1/4} ‖ĉ(l)‖)² ≤ c₀ C'(p) C(1/4)² |c|²` (`S-eq:alias-summability`,
-`sum_rpow_mul_aliasCurvatureNorm_le`); and `R_0` contributes at most
-`sup ‖R_0‖ Δ̂_k(p)[c] ≤ sup ‖R_0‖ γ'_1 |v(p)|² |c|²` (`S-eq:coarse-action-bounds`).  It uses no
+The proof is the source's: `ln(1/|ξ|²) = ln(1/η_k²) + ln(1/|p + l|²)`; the first term gives
+`c₀ ln(1/η_k²) Σ_l ‖ĉ(l)‖² = c₀ ln(1/η_k²) Δ̂_k(p)[c]` (`S-lem:alias-summability`(i),
+`sum_sq_aliasCurvatureNorm`); the second is at most
+`|c₀| Σ_l (8 |p + l|^{1/4} + ln D) ‖ĉ(l)‖² ≤ |c₀| (8 C(1/8)² + C(0)² ln D) |c|²`, where
+`|p|⁻² ≤ D` on `𝒦` and `|p + l|² ≥ π²` for `l ≠ 0` (`S-eq:alias-summability`,
+`sum_rpow_mul_sq_aliasCurvatureNorm_le`); and `R_0` contributes at most
+`sup ‖R_0‖ Σ_l ‖ĉ(l)‖² ≤ sup ‖R_0‖ C(0)² |c|²`.  The source bounds the last sum by
+`γ'_1 |v(p)|² |c|²` (`S-eq:coarse-action-bounds`); the bound by `C(0)²` comes from the same
+summability.  It uses no
 result of the maintainers' HOLD (Core §10–11): the lift of the bare polarisation to the level `k`
 (`S-lem:level-lift`(iv), which rests on Core `thm:background-field` and `lem:minimal-sums`) is part
 of Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`), not of this statement. -/
@@ -136,7 +221,121 @@ theorem exists_norm_bareFromTopForm_sub_le {c₀ : ℝ}
       ‖bareFromTopForm Ψ r p c -
           ((c₀ * Real.log (((2 * r + 1 : ℕ) : ℝ) ^ 2) : ℝ) : ℂ) *
             (star c ⬝ᵥ (minimalSymbol r p *ᵥ c))‖ ≤ CF * nsq c := by
-  sorry
+  obtain ⟨C, hC⟩ := hΨ
+  have hpos {q : Fin 4 → ℝ} (hq : q ≠ 0) : 0 < ∑ μ, q μ ^ 2 := by
+    obtain ⟨μ, hμ⟩ := Function.ne_iff.1 hq
+    have hμ : q μ ≠ 0 := hμ
+    exact lt_of_lt_of_le (by positivity)
+      (Finset.single_le_sum (fun ν _ ↦ sq_nonneg (q ν)) (Finset.mem_univ μ))
+  -- `|p|⁻²` is bounded on `𝒦`
+  have hcont : ContinuousOn (fun q : Fin 4 → ℝ ↦ (∑ μ, q μ ^ 2)⁻¹) 𝒦 := by
+    have hc : Continuous fun q : Fin 4 → ℝ ↦ ∑ μ, q μ ^ 2 := by fun_prop
+    refine hc.continuousOn.inv₀ fun q hq ↦ (hpos ?_).ne'
+    rintro rfl
+    exact h0 hq
+  obtain ⟨D, hD⟩ := h𝒦.exists_bound_of_continuousOn hcont
+  set D' := max D 1
+  set C' := max C 0
+  have hD' : 1 ≤ D' := le_max_right _ _
+  have hlogD' : 0 ≤ Real.log D' := Real.log_nonneg hD'
+  refine ⟨|c₀| * (8 * aliasConst (1 / 8) ^ 2 + Real.log D' * aliasConst 0 ^ 2) +
+    C' * aliasConst 0 ^ 2, by positivity, fun r p hp hpπ c ↦ ?_⟩
+  have hp0 : p ≠ 0 := by
+    rintro rfl
+    exact h0 hp
+  set n : ℝ := ((2 * r + 1 : ℕ) : ℝ) with hn_def
+  have hn : 0 < n := by positivity
+  set x : (Fin 4 → ℤ) → ℝ := fun m ↦ ∑ μ, shift p m μ ^ 2 with hx_def
+  set N : (Fin 4 → ℤ) → ℝ := fun m ↦ aliasCurvatureNorm r p c m ^ 2
+  set a : (Fin 4 → ℤ) → Fin 4 × Fin 4 → ℂ := fun m y ↦ aliasCurvature r p c m y.1 y.2
+  -- the aliases stay away from `0`
+  have hx {m : Fin 4 → ℤ} : 0 < x m ∧ (x m)⁻¹ ≤ D' := by
+    by_cases hm0 : m = 0
+    · subst hm0
+      have hx0 : x 0 = ∑ μ, p μ ^ 2 := by simp [hx_def, shift]
+      rw [hx0]
+      have := hD p hp
+      rw [Real.norm_eq_abs] at this
+      exact ⟨hpos hp0, (le_abs_self _).trans (this.trans (le_max_left _ _))⟩
+    · have h1 : 1 ≤ ∑ μ, (m μ : ℝ) ^ 2 := by
+        obtain ⟨μ, hμ⟩ := Function.ne_iff.1 hm0
+        have hμ' : (1 : ℝ) ≤ |(m μ : ℝ)| := by
+          rw [← Int.cast_abs]
+          exact_mod_cast Int.one_le_abs hμ
+        exact ((one_le_sq_iff_one_le_abs _).2 hμ').trans
+          (Finset.single_le_sum (fun ν _ ↦ sq_nonneg (m ν : ℝ)) (Finset.mem_univ μ))
+      have hπ : 1 ≤ Real.pi ^ 2 := by nlinarith [Real.pi_gt_three]
+      have hxm : 1 ≤ x m :=
+        le_trans (by nlinarith) (pi_sq_mul_sum_sq_le_sum_shift_sq hpπ m)
+      exact ⟨by linarith, (inv_le_one_of_one_le₀ hxm).trans hD'⟩
+  -- the bare momenta `a_0 (p + l)` lie in `[-π, π]^4 \ 0`
+  have hξsum (m : Fin 4 → ℤ) : ∑ μ, (n⁻¹ • shift p m) μ ^ 2 = n⁻¹ ^ 2 * x m := by
+    simp [hx_def, Pi.smul_apply, smul_eq_mul, mul_pow, Finset.mul_sum]
+  have hξ0 (m : Fin 4 → ℤ) : n⁻¹ • shift p m ≠ 0 := by
+    intro h
+    have := hξsum m
+    rw [h] at this
+    simp only [Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+      Finset.sum_const_zero] at this
+    have := hx (m := m)
+    nlinarith [pow_pos (inv_pos.2 hn) 2]
+  have hξπ {m : Fin 4 → ℤ} (hm : m ∈ box r) (μ : Fin 4) :
+      |(n⁻¹ • shift p m) μ| ≤ Real.pi := by
+    have hmμ : |(m μ : ℝ)| ≤ r := by
+      rw [← Int.cast_abs]
+      exact_mod_cast mem_box hm μ
+    rw [Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_pos (inv_pos.2 hn), inv_mul_le_iff₀ hn]
+    calc |shift p m μ| ≤ |p μ| + 2 * Real.pi * |(m μ : ℝ)| := by
+          simp only [shift]
+          refine (abs_add_le _ _).trans ?_
+          rw [abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+      _ ≤ Real.pi + 2 * Real.pi * r := by gcongr; exact hpπ μ
+      _ = n * Real.pi := by rw [hn_def]; push_cast; ring
+  -- one alias: `½ ĉ^* Ψ ĉ - c₀ ln(1/η²) ‖ĉ‖² = ½ ĉ^* R_0 ĉ - c₀ ln |p + l|² ‖ĉ‖²`
+  have hterm {m : Fin 4 → ℤ} (hm : m ∈ box r) :
+      ‖(1 / 2 : ℂ) * (star (a m) ⬝ᵥ (Ψ (n⁻¹ • shift p m) *ᵥ a m)) -
+          ((c₀ * Real.log (n ^ 2) : ℝ) : ℂ) * (N m : ℂ)‖ ≤
+        (|c₀| * (8 * x m ^ (1 / 8 : ℝ) + Real.log D') + C') * N m := by
+    obtain ⟨hxm, hxD⟩ := hx (m := m)
+    set ξ := n⁻¹ • shift p m
+    set E := Ψ ξ - ((c₀ * Real.log (1 / ∑ μ, ξ μ ^ 2) : ℝ) : ℂ) • 1
+    have hE : ‖E‖ ≤ C' := (hC ξ (hξ0 m) (hξπ hm)).trans (le_max_left _ _)
+    have hlog : Real.log (1 / ∑ μ, ξ μ ^ 2) = Real.log (n ^ 2) - Real.log (x m) := by
+      rw [hξsum, one_div, mul_inv, inv_pow, inv_inv,
+        Real.log_mul (by positivity) (inv_ne_zero hxm.ne'), Real.log_inv, sub_eq_add_neg]
+    have haa : star (a m) ⬝ᵥ a m = ((2 * N m : ℝ) : ℂ) := star_aliasCurvature_dotProduct c m
+    have hsplit : (1 / 2 : ℂ) * (star (a m) ⬝ᵥ (Ψ ξ *ᵥ a m)) -
+        ((c₀ * Real.log (n ^ 2) : ℝ) : ℂ) * (N m : ℂ) =
+        (1 / 2 : ℂ) * (star (a m) ⬝ᵥ (E *ᵥ a m)) - ((c₀ * Real.log (x m) : ℝ) : ℂ) * (N m : ℂ) := by
+      have : Ψ ξ = E + ((c₀ * Real.log (1 / ∑ μ, ξ μ ^ 2) : ℝ) : ℂ) • 1 := by
+        rw [sub_add_cancel]
+      rw [this, add_mulVec, smul_mulVec, one_mulVec, dotProduct_add, dotProduct_smul, haa, hlog]
+      push_cast
+      ring
+    rw [hsplit]
+    have hNm : 0 ≤ N m := sq_nonneg _
+    have hEa : ‖star (a m) ⬝ᵥ (E *ᵥ a m)‖ ≤ C' * (2 * N m) := by
+      refine (norm_star_dotProduct_mulVec_le_sum E (a m)).trans ?_
+      rw [show ∑ y, ‖a m y‖ ^ 2 = 2 * N m from sum_norm_sq_aliasCurvature c m]
+      exact mul_le_mul_of_nonneg_right hE (by positivity)
+    have hl := abs_log_le_rpow_add_log hxm hD' hxD
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+      Real.norm_eq_abs, abs_mul, abs_of_nonneg hNm]
+    norm_num
+    nlinarith [abs_nonneg c₀, mul_le_mul_of_nonneg_left hl (abs_nonneg c₀)]
+  -- the sum over the aliases
+  have hΔ : star c ⬝ᵥ (minimalSymbol r p *ᵥ c) = ((∑ m ∈ box r, N m : ℝ) : ℂ) := by
+    rw [← ofReal_re_minimalSymbol_form, sum_sq_aliasCurvatureNorm hpπ hp0 c]
+  have hS1 := sum_rpow_mul_sq_aliasCurvatureNorm_le (r := r) (by norm_num : (0 : ℝ) ≤ 1 / 8)
+    (by norm_num) hpπ hp0 c
+  have hS0 := sum_rpow_mul_sq_aliasCurvatureNorm_le (r := r) le_rfl (by norm_num) hpπ hp0 c
+  simp only [Real.rpow_zero, one_mul] at hS0
+  rw [hΔ, Complex.ofReal_sum, Finset.mul_sum, bareFromTopForm, ← Finset.sum_sub_distrib]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun m hm ↦ hterm hm).trans ?_)
+  simp only [add_mul, mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, mul_assoc]
+  have hC'0 : 0 ≤ C' := le_max_right _ _
+  gcongr
 
 /-! ### The total of the terms of the current -/
 
