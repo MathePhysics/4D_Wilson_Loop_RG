@@ -284,7 +284,18 @@ kind; the cone conditions (`PairConcrete.Data.HasMeanTransports`,
 `Config.HasBlockMeanTransports`) at the bonds `ĥb`, some of which are reversed, are those at `b`.
 The bounds of the cone conditions are taken at the real configuration `U`, at which
 `‖W⁻¹ - 1‖ = ‖W - 1‖` for the unitary holonomies `W`, so that they do not depend on the
-orientation (the remark after `def:grid-maps`). -/
+orientation (the remark after `def:grid-maps`).
+
+Suspected false as stated (tentative, for the orchestrator's decision): the conditions read
+upstream's `RelativeAverage.GoodAt`, whose relative exponents are taken relative to the first path
+`RelativeAverage.firstG` of an enumeration of `𝐆(y, x)` chosen by `Fintype.equivFin`, with the
+strict radius `ϱ_m`.  The translations and the reflections preserve that path, the permutations of
+the axes do not, and relative to another path the exponents lie only within `2ϱ_m`:
+`exists_hasBlockMeanTransports_not_permute` (`Core/BlockMeanTransportsPermute.lean`) gives a
+gauge field at which the transports of all the blocks are means and a permutation of the axes
+after which they are not.  For `n = 0` the condition is exactly that one at the sites of
+`T^{(1)}`, so the statement fails there for `L = 3`.  The source's mean does not depend on the
+order (`lem:group-mean`); the defect is in the Lean condition, not in the source. -/
 theorem hasMeanTransports_torusUnitData_act {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U) (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     (h : LatticeSymm (S.cellNum (n + 1))) :
