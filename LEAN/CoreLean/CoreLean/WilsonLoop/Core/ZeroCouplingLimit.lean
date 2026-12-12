@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
 # The coefficients at zero coupling in infinite volume
@@ -130,6 +131,19 @@ hypotheses of `thm:minimiser`, which the admissibility of the step gives on both
 theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
     (h : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : Fin (n + 1)) :
     P.levelMoment n m j = zeroCouplingMoment P j (m + (n - j)) := by
+  -- Planned use: the dilation covariance of the construction.  Every operator of `Z^{(j)}` is
+  -- homogeneous in the spacings (`Lattice/SpacingHomogeneity.lean`); with the transport of the
+  -- index sets along the dilation by `L^{n-j}` (`SeqDom` dilation, the covariance of the pair
+  -- operators) the two readings give the same form `Δ^{(j)}` and the same minimiser.
+  have _ := @current_mul_spacing
+  have _ := @hessLin_mul_spacing
+  have _ := @Lap_mul_spacing
+  have _ := @ConcretePairing.mulW_smul.{0}
+  have _ := @expMul_mul_spacing
+  have _ := @SequenceOperators.pairForm0_mul_spacing
+  have _ := @ConcretePairing.pairForm1_mul_spacing
+  have _ := @ConcretePairing.transpose_smul_forms.{0, 0}
+  have _ := @PairConcrete.symOp_smul_forms.{0}
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at

@@ -747,6 +747,7 @@ import CoreLean.WilsonLoop.Lattice.ResampleDensity
 import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
+import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.Lattice.WeightedAction
 import CoreLean.WilsonLoop.MainTheorem
