@@ -1,5 +1,5 @@
 import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.GaussianTotal
+import CoreLean.WilsonLoop.Core.OneLoopTotal
 
 /-!
 # The one-loop window: the reduction to the estimates of the symbols
@@ -23,7 +23,8 @@ from three estimates of symbols:
 The symbol `Δ̂_k` of the action is defined in `Core/MinimalSymbol.lean` (`minimalSymbol`), the
 Gaussian total and (a) are in `Core/GaussianTotal.lean` (`gaussianTotal`,
 `exists_gaussianTotal_symbol_sub_le`).  This file proves (c) from upstream's bounds of the symbols
-`σ_{μν}` (`MomentumSymbols.sigma_bounds`), states (b) as a theorem about the defined objects, and
+`σ_{μν}` (`MomentumSymbols.sigma_bounds`), proves (b) by Step 3 from Steps 1–2 and the estimates
+`S-prop:top-level`, `S-prop:bare-from-top`, `S-prop:current-total` (`Core/OneLoopTotal.lean`), and
 proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:window-estimate`).
 
 ## Main definitions
@@ -38,8 +39,10 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
 * `momentum_eq_pk`: on `(ℤ/K)^4` the momenta are upstream's `MomentumTorus.pk` (the plane waves
   are upstream's `TorusFourier.ch`, `planeWave_apply_eq_ch` in `Core/PolarisationFourier.lean`).
 * `minimalFormLowerConst_le_re_windowForm`: **(c)**, `Δ̂_k(p₀)_{22} ≥ γ'_0`.
-* `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`
-  (sorried).
+* `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`,
+  from Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`, sorried), `S-prop:bare-from-top`
+  (`exists_norm_bareFromTopForm_sub_le`, sorried) and `S-prop:current-total`
+  (`norm_currentTotalForm_le`).
 * `abs_sub_le_of_eventually_norm_sub_le`, `abs_sum_Ico_sub_mul_le`: the arithmetic of Steps 3–4
   and of the reduction to the partial sums.
 * `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]
@@ -76,7 +79,7 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
 * Core `def:symbols`, `prop:momentum-space`(iv), `eq:minimal-form`.
 -/
 
-open Filter Matrix CoreLean.MomentumSymbols
+open Filter Matrix CoreLean.MomentumSymbols CoreLean.MomentumMinimal
 open scoped Topology
 
 noncomputable section
@@ -285,23 +288,17 @@ on every torus `𝕋_m` of the chain which admits the step and on which `p` is a
 `exists_gaussianTotal_symbol_sub_le` and the one-loop coefficient `c = 11κ/(48π²)`
 (`GaugeGroup.oneLoopCoefficient`).
 
-The source proves this at one momentum `p₀`, with `C = C_T(𝒦) + sup_𝒦 C_F + C_𝒥`: the identity
-`S-eq:window-identity` on each torus (the cosets of `p`, `S-prop:exact-decomposition`,
-`S-cor:one-step`, the terms `𝒥^{(j)}` of the current), its limit along the chain (Step 2: the block
-of the cosets `ℤp` tends to `0`; the other terms tend to the alias sums, Supplement
-`S-lem:infinite-volume`), and the three estimates `S-prop:top-level` (`‖Π_{F_k}(p)‖ ≤ C_T(𝒦)` on
-`𝒦`), `S-prop:bare-from-top` (`-F_0` is `c ln(1/η_k²) Δ_k` up to `C_F(p)`, which depends on `p`
-through `|ln |p||` only) and `S-prop:current-total` (`|Π_{𝒥_k}| ≤ C_𝒥`).  Each holds on the set of
-the statement.  The statement composes these three propositions with Steps 1–2 of the window and
-carries no single label of the source.  The linear algebra of Step 1, `S-prop:exact-decomposition`
-and `S-cor:one-step`, is `IsLinearGaugeSetting.log_oneLoopFactor` and `sum_log_oneLoopFactor`
-(`Core/ExactDecompositionProof.lean`); splitting this statement into the three propositions and
-Steps 1–2 needs the functionals `F_j` and `𝒥^{(j)}` on the cosets of `p` of the tori of the chain,
-which are not yet defined.  The source fixes
-one compact set and one transverse amplitude `b_μ = δ_{μ2} t`; here every compact set `𝒦` and
-every `c ∈ ℂ^4` are taken.  A general `c` reduces to transverse ones, since
-`Π̂(p) v(p) = 0 = v(p)^* Π̂(p)` for the gauge invariant functional and `Δ̂(p) v(p) = 0`, with
-`v(p) = ∂¹(p)`. -/
+The source proves this at one momentum `p₀`, with `C = C_T(𝒦) + sup_𝒦 C_F + C_𝒥`, and the
+proof here is the source's Step 3: Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`:
+`S-eq:window-identity` on each torus and its limit along the chain, with the symbols of the three
+functionals) write the symbol of the Gaussian total as the sum of the symbol `Π_{F_{n+1}}(p)` of
+the top level, bounded by `C_T(𝒦)` (`S-prop:top-level`), the form of the bare functional seen from
+the level `n + 1` (`bareFromTopForm`) and the form of the total of the terms of the current
+(`currentTotalForm`), up to `ε(m) → 0`; `S-prop:bare-from-top`
+(`exists_norm_bareFromTopForm_sub_le`) gives the second as `c ln(1/η_{n+1}²) Δ̂_{n+1}(p)` up to
+`sup_𝒦 C_F`, and `S-prop:current-total` (`norm_currentTotalForm_le`) bounds the third by `C_𝒥`.
+The source fixes one compact set and one transverse amplitude `b_μ = δ_{μ2} t`; here every compact
+set `𝒦` and every `c ∈ ℂ^4` are taken, as Steps 1–3 allow. -/
 theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
@@ -313,7 +310,52 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
                 (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
                   minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c)‖ ≤
               (C + ε m) * ∑ μ, ‖c μ‖ ^ 2 := by
-  sorry
+  obtain ⟨Ψ, hΨ, hdec⟩ := exists_gaussianTotal_symbol_sub_windowForms_le (L := L) hsimple
+  filter_upwards [hdec] with P hP 𝒦 h𝒦 hp𝒦
+  obtain ⟨CJ, hCJ, R, hR, hP⟩ := hP
+  obtain ⟨CT, hCT, hP⟩ := hP 𝒦 h𝒦 hp𝒦
+  have hp0 {p : Fin 4 → ℝ} (hp : p ∈ 𝒦) : p ≠ 0 := by
+    rintro rfl
+    exact (hp𝒦 0 hp).1 (funext fun _ ↦ by simp)
+  obtain ⟨CF, hCF, hbare⟩ := exists_norm_bareFromTopForm_sub_le hΨ h𝒦 fun h ↦ hp0 h rfl
+  have hL : 1 < L := by have := P.three_le_L; omega
+  refine ⟨CT + CF + currentTotalConst L CJ,
+    add_nonneg (add_nonneg hCT hCF) (currentTotalConst_nonneg hL hCJ), fun n p hp ↦ ?_⟩
+  obtain ⟨T, hT, ε, hε, hdec⟩ := hP n p hp
+  refine ⟨ε, hε, fun m hm q hq c ↦ ?_⟩
+  have hq0 : q ≠ 0 := fun h ↦ hp0 hp (by rw [← hq, h, (momentum_eq_zero_iff).2 rfl])
+  -- `ln(1/η_{n+1}²) = 2(n + 1) ln L`
+  have hlog : Real.log (((2 * Blocks.half L (n + 1) + 1 : ℕ) : ℝ) ^ 2) =
+      2 * Real.log L * (n + 1) := by
+    rw [Blocks.two_half_add_one P.odd_L, Nat.cast_pow, ← pow_mul, Real.log_pow]
+    push_cast
+    ring
+  set Δ := star c ⬝ᵥ (minimalSymbol (Blocks.half L (n + 1)) p *ᵥ c)
+  set B := bareFromTopForm Ψ (Blocks.half L (n + 1)) p c
+  set J := currentTotalForm (P.chainScales n m) (n + 1) R q c
+  set x := star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c)
+  set y := star c ⬝ᵥ (T *ᵥ c)
+  have e : star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
+      (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
+        minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c) =
+      (x - (y + B + J)) + y +
+        (B - ((G.oneLoopCoefficient *
+          Real.log (((2 * Blocks.half L (n + 1) + 1 : ℕ) : ℝ) ^ 2) : ℝ) : ℂ) * Δ) + J := by
+    rw [sub_mulVec, dotProduct_sub, smul_mulVec, dotProduct_smul, hlog, Complex.real_smul]
+    push_cast
+    ring
+  have h₁ := hdec m hm q hq c
+  have h₂ : ‖y‖ ≤ CT * nsq c :=
+    (norm_star_dotProduct_mulVec_le T c).trans (mul_le_mul_of_nonneg_right hT (nsq_nonneg c))
+  have h₃ := hbare (Blocks.half L (n + 1)) p hp (fun μ ↦ hq ▸ abs_momentum_le q μ) c
+  have h₄ := norm_currentTotalForm_le (P.chainScales n m) (k := n + 1) (Nat.le_add_left _ _) hCJ
+    hR hq0 c
+  change ‖_‖ ≤ (CT + CF + currentTotalConst L CJ + ε m) * nsq c
+  rw [e]
+  refine (norm_add_le _ _).trans ?_
+  refine (add_le_add ((norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)) h₄).trans ?_
+  rw [show (P.chainScales n m).L = L from rfl] at *
+  nlinarith [h₁, h₂, h₃, h₄]
 
 /-- **The one-loop window** ([WL] `thm:one-loop-window`, Supplement `S-prop:one-loop-window`): for a
 simple group there is a number `C_W ≥ 0` such that
