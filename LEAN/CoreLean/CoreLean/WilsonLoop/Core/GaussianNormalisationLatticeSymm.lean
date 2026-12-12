@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
 
 /-!
 # `Z^{(n)}` and the symmetries of `T^{(n+1)}`
@@ -119,7 +120,8 @@ on the unit lattice as `k = h.scale L`, and a configuration `V` of the unit latt
 `G`, `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B`, the pull-backs of the forms being taken at `V` and at its
 average `M(V)` (`LatticeSymm.formPullback`).
 
-Owed.  The argument: `e^{i k^*_V B} kV = k(e^{iB} V)` on the positive bonds (at a reversed bond,
+Owed: the derivative at `0` of the covariance of `F` (`unitAvgLog_pullback`).  The argument:
+`e^{i k^*_V B} kV = k(e^{iB} V)` on the positive bonds (at a reversed bond,
 `e^{-i Ad_{V(b)}⁻¹ B(b)} V(b)⁻¹ = (e^{iB(b)} V(b))⁻¹`), and the average commutes with the
 symmetries, `M(kW) = h M(W)`, for the complex configurations `W = e^{iB} V` near `V`
 (`lem:average`(iv), upstream's `AverageHolo.avgLogZ_translate`, `avgLogZ_perm`, `avgLogZ_refl`; at
@@ -140,6 +142,9 @@ theorem unitQ_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N
     (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) (B : Form1 N (L * m)) :
     unitQ r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
       h.formPullback (V.blockAverage r L) (unitQ r L V B) := by
+  -- the derivative at `0` of the germ `F(kV; k^*_V B) = h^*_{M V} F(V; B)`, as in `unitQ_gauge`,
+  -- once `k^*_V` and `h^*_{M V}` are continuous linear equivalences
+  have _ := @unitAvgLog_pullback
   sorry
 
 /-! ### The normalisation of the unit lattice under the symmetries of the block lattice -/

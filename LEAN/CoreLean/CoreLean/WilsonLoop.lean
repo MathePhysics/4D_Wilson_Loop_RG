@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Core.AngularCoefficient
 import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialGauge
@@ -197,6 +198,7 @@ import CoreLean.WilsonLoop.Core.LocalisationLocality
 import CoreLean.WilsonLoop.Core.LocalisationNumbers
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
+import CoreLean.WilsonLoop.Core.LogInverseGerm
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
@@ -431,6 +433,7 @@ import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 import CoreLean.WilsonLoop.Core.UnitAverageEstimates
 import CoreLean.WilsonLoop.Core.UnitAverageFixedPoint
+import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitAverageLieC
 import CoreLean.WilsonLoop.Core.UnitAverageLinearPart
 import CoreLean.WilsonLoop.Core.UnitAverageLocality
