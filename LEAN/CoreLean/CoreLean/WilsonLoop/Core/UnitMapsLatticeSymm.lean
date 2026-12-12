@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
@@ -18,21 +19,25 @@ For a symmetry `h` of the block lattice, acting on the unit lattice as `k = h.sc
 * the linearised average: `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B` (`unitQ_pullback`), the derivative
   at `0` of the covariance of `F` (`unitAvgLog_pullback`);
 * the polar form of `C̃^{(2)}`: `C̃^{(2)}(kV; k^*_V B, k^*_V B') = h^*_{M V} C̃^{(2)}(V; B, B')`
-  (`unitC2Bilin_pullback`), the second derivative at `0` of the covariance of `F`
-  (`unitAvgLog_pullback`);
+  (`unitC2Bilin_pullback`), the second derivative at `0` of the covariance of `C̃ = F - L Q̃`
+  near `0` (`unitC_pullback`);
 * the map `h`: `h(kV) h^*_{M V} μ = k^*_V h(V) μ` (`unitH_pullback`): `k` maps the central bond
   `b_0(c)` of a bond `c` of the block lattice onto the central bond of `h_* c` (the blocks have an
-  odd side), and `q_c(kV)` is `q_{h_* c}(V)` conjugated by the weights (`unitQ_pullback`);
+  odd side, `LatticeSymm.scale_imageBond_unitCentralBond`), and `q_c(kV)` is `q_{h_* c}(V)`
+  composed with the weights (`unitQc_pullback`), so that `(L q_c)⁻¹` is too
+  (`ringInverse_smul_unitQc_pullback`);
 * the gauge-fixing form: `𝐆^{(2)}(kV; k^*_V B, k^*_V B') = 𝐆^{(2)}(V; B, B')`
   (`unitGaugeForm_pullback`): `k` maps the paths `𝐆(y, x)` onto `𝐆(h y, O x)`, so it carries the
   mean transports (the remark after `def:grid-maps`), and the trace is invariant.
 
-The second and the third are owed.
+All four are proved.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.unitQ_pullback`, `CoreLean.WilsonLoop.unitGaugeForm_pullback`.
-* `CoreLean.WilsonLoop.unitC2Bilin_pullback`, `unitH_pullback` (owed).
+* `CoreLean.WilsonLoop.unitQ_pullback`, `unitC_pullback`, `unitQc_pullback`,
+  `ringInverse_smul_unitQc_pullback`.
+* `CoreLean.WilsonLoop.unitC2Bilin_pullback`, `unitH_pullback`.
+* `CoreLean.WilsonLoop.unitGaugeForm_pullback`.
 
 ## Implementation notes
 
@@ -114,23 +119,91 @@ theorem unitQ_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N
   exact (h.formPullback_apply_eq_formWeight (V.blockAverage r L) (unitQ r L V B) (μ, y)).symm
 
 
+/-- **The remainder `C̃` is covariant under the symmetries of the block lattice near `B = 0`**
+(Core `def:unit-average`(i), `lem:average`(iv)): `C̃(kV; k^*_V B) = h^*_{M V} C̃(V; B)` for `B`
+near `0`, from `C̃ = F - L Q̃`, the covariance of `F` near `0` (`unitAvgLog_pullback`) and that of
+`Q̃` (`unitQ_pullback`). -/
+theorem unitC_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
+    (hr : G.IsLogRadius r) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
+    (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) :
+    ∀ᶠ B in 𝓝 (0 : Form1 N (L * m)),
+      unitC r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B) =
+        h.formPullback (V.blockAverage r L) (unitC r L V B) := by
+  filter_upwards [unitAvgLog_pullback hr hV hl h] with B hB
+  rw [unitC, unitC, hB, unitQ_pullback hr hV hl h, map_sub, map_smul]
+
+/-- **The maps `q_c` are covariant under the symmetries of the block lattice** (Core
+`def:unit-average`(ii), `lem:permuted-grid-maps`): for blocks of an odd side `L`,
+`q_c(kV) = w_c ∘ q_{h_* c}(V) ∘ w'⁻¹`, where `w_c` is the weight of `h^*_{M V}` at `c` and `w'`
+that of `k^*_V` at the central bond `b_0(c)`: `k` maps `b_0(c)` onto `b_0(h_* c)`
+(`LatticeSymm.scale_imageBond_unitCentralBond`), so `δ_{b_0(c)} Z = k^*_V δ_{b_0(h_* c)} (w'⁻¹ Z)`,
+and `Q̃` is covariant (`unitQ_pullback`). -/
+theorem unitQc_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
+    (hr : G.IsLogRadius r) (hL : Odd L) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
+    (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) (c : Fin 4 × Site m) :
+    unitQc r L (AverageHolo.act (h.scale L).bond V) c =
+      (h.formWeight (V.blockAverage r L) c : Matrix (Fin N) (Fin N) ℂ →L[ℂ] _) ∘L
+        unitQc r L V (h.imageBond c) ∘L
+          (((h.scale L).formWeight V (unitCentralBond L c)).symm :
+            Matrix (Fin N) (Fin N) ℂ →L[ℂ] _) := by
+  refine ContinuousLinearMap.ext fun Z ↦ ?_
+  set w' := (h.scale L).formWeight V (unitCentralBond L c)
+  have hs : Form1.single (unitCentralBond L c) Z =
+      (h.scale L).formPullback V
+        (Form1.single (unitCentralBond L (h.imageBond c)) (w'.symm Z)) := by
+    rw [← h.scale_imageBond_unitCentralBond hL, LatticeSymm.formPullback_single_imageBond,
+      w'.apply_symm_apply]
+  rw [unitQc_apply, hs, unitQ_pullback hr hV hl h, h.formPullback_apply_eq_formWeight _ _ c]
+  rfl
+
+/-- **The inverse `(L q_c)⁻¹` is covariant under the symmetries of the block lattice** (Core
+`def:unit-average`(ii)): `(L q_c(kV))⁻¹ = w' ∘ (L q_{h_* c}(V))⁻¹ ∘ w_c⁻¹`, `Ring.inverse` being
+taken in the endomorphisms of `M_N(ℂ)`, whether or not `L q_c` is invertible
+(`unitQc_pullback`; the inverse of a composition with continuous linear equivalences,
+`ContinuousLinearMap.inverse_equiv_comp`, `ContinuousLinearMap.inverse_comp_equiv`). -/
+theorem ringInverse_smul_unitQc_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)]
+    {G : GaugeGroup N} {r : ℝ} (hr : G.IsLogRadius r) (hL : Odd L) {V : Config N (L * m)}
+    (hV : LatticeKappa.IsGField G V) (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m)
+    (c : Fin 4 × Site m) :
+    Ring.inverse ((L : ℂ) • unitQc r L (AverageHolo.act (h.scale L).bond V) c) =
+      ((h.scale L).formWeight V (unitCentralBond L c) :
+          Matrix (Fin N) (Fin N) ℂ →L[ℂ] _) ∘L
+        Ring.inverse ((L : ℂ) • unitQc r L V (h.imageBond c)) ∘L
+          ((h.formWeight (V.blockAverage r L) c).symm : Matrix (Fin N) (Fin N) ℂ →L[ℂ] _) := by
+  rw [unitQc_pullback hr hL hV hl h, ← ContinuousLinearMap.comp_smul,
+    ← ContinuousLinearMap.smul_comp, ContinuousLinearMap.ringInverse_eq_inverse,
+    ContinuousLinearMap.inverse_equiv_comp, ContinuousLinearMap.inverse_comp_equiv]
+  rfl
+
 /-- **The polar form of `C̃^{(2)}` is covariant under the symmetries of the block lattice** (Core
 `def:unit-average`(i), the second derivative at `B = 0` of `lem:average`(iv);
 `lem:permuted-grid-maps`): for a symmetry `h` of the block lattice, acting on the unit lattice as
 `k = h.scale L`, and a gauge field `V` of the unit lattice with values in `G` whose loops lie
 strictly inside the ball, `C̃^{(2)}(kV; k^*_V B, k^*_V B') = h^*_{M V} C̃^{(2)}(V; B, B')`.
 
-Owed: near `B = 0`, `F(kV; k^*_V B)(c) = w_c F(V; B)(h_* c)` (`unitAvgLog_pullback`), and
-`C̃ = F - L Q̃` with `Q̃` covariant (`unitQ_pullback`); `k^*_V` and `w_c` are continuous linear
-equivalences, so the second derivatives at `0` of the two sides agree (the second-order analogue
-of `ContinuousLinearEquiv.fderiv_apply_of_comp_eventuallyEq_comp`). -/
+Near `B = 0`, `C̃(kV; k^*_V B)(c) = w_c C̃(V; B)(h_* c)` (`unitC_pullback`: the covariance of
+`F` near `0`, `unitAvgLog_pullback`, and that of `Q̃`, `unitQ_pullback`); `k^*_V` and `w_c` are
+continuous linear equivalences, so the second derivatives at `0` of the two sides agree with no
+differentiability of `C̃`
+(`ContinuousLinearEquiv.fderiv_fderiv_apply_of_comp_eventuallyEq_comp`). -/
 theorem unitC2Bilin_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
     (hr : G.IsLogRadius r) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
     (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) (B B' : Form1 N (L * m)) :
     unitC2Bilin r L (AverageHolo.act (h.scale L).bond V) ((h.scale L).formPullback V B)
         ((h.scale L).formPullback V B') =
       h.formPullback (V.blockAverage r L) (unitC2Bilin r L V B B') := by
-  sorry
+  funext μ y
+  set c := h.imageBond (μ, y)
+  have hfg : (fun B' ↦ unitC r L (AverageHolo.act (h.scale L).bond V) B' μ y) ∘
+      (h.scale L).formPullbackCLE V =ᶠ[𝓝 0]
+        h.formWeight (V.blockAverage r L) (μ, y) ∘ fun B' ↦ unitC r L V B' c.1 c.2 :=
+    (unitC_pullback hr hV hl h).mono fun B' hB' ↦ by
+      simp only [Function.comp_apply, LatticeSymm.formPullbackCLE_apply, hB']
+      exact h.formPullback_apply_eq_formWeight _ _ (μ, y)
+  have hd := ContinuousLinearEquiv.fderiv_fderiv_apply_of_comp_eventuallyEq_comp _ _ hfg B B'
+  rw [map_zero, LatticeSymm.formPullbackCLE_apply, LatticeSymm.formPullbackCLE_apply] at hd
+  rw [unitC2Bilin_apply, hd, ← map_smul, h.formPullback_apply_eq_formWeight _ _ (μ, y)]
+  rfl
 
 /-- **The map `h` is covariant under the symmetries of the block lattice** (Core
 `def:unit-average`(ii), `lem:permuted-grid-maps`): for a symmetry `h` of the block lattice whose
@@ -138,17 +211,26 @@ blocks have an odd side `L`, acting on the unit lattice as `k = h.scale L`, a ga
 values in `G` whose loops lie strictly inside the ball, and sets `cs`, `cs'` of bonds of the block
 lattice with `h_* c ∈ cs ↔ c ∈ cs'`, `h(kV; cs') h^*_{M V} μ = k^*_V h(V; cs) μ`.
 
-Owed: `k` maps the central bond `b_0(c)` onto the central bond `b_0(h_* c)` up to orientation
-(`L` odd), so that `q_c(kV) = w_c ∘ q_{h_* c}(V) ∘ w'^{-1}` by `unitQ_pullback`, `w_c` and `w'` the
-weights of `h^*_{M V}` at `c` and of `k^*_V` at `b_0(c)`, and `Ring.inverse` commutes with the
-conjugation by linear equivalences. -/
+`k` maps the central bond `b_0(c)` onto the central bond `b_0(h_* c)` up to orientation (`L`
+odd, `LatticeSymm.scale_imageBond_unitCentralBond`), so that
+`q_c(kV) = w_c ∘ q_{h_* c}(V) ∘ w'^{-1}` (`unitQc_pullback`), `w_c` and `w'` the weights of
+`h^*_{M V}` at `c` and of `k^*_V` at `b_0(c)`, and `Ring.inverse` commutes with the composition
+with continuous linear equivalences (`ringInverse_smul_unitQc_pullback`); then the sum over
+`c ∈ cs'` is reindexed by `h_*` onto the sum over `cs`, the pull-back of a form carried by
+`b_0(h_* c)` being carried by `b_0(c)` (`LatticeSymm.formPullback_single_imageBond`). -/
 theorem unitH_pullback {m L : ℕ} [NeZero m] [NeZero (L * m)] {G : GaugeGroup N} {r : ℝ}
     (hr : G.IsLogRadius r) (hL : Odd L) {V : Config N (L * m)} (hV : LatticeKappa.IsGField G V)
     (hl : V.AvgLoopsLtIn r L) (h : LatticeSymm m) {cs cs' : Finset (Fin 4 × Site m)}
     (hcs : ∀ c, h.imageBond c ∈ cs ↔ c ∈ cs') (μ : Form1 N m) :
     unitH r L (AverageHolo.act (h.scale L).bond V) cs' (h.formPullback (V.blockAverage r L) μ) =
       (h.scale L).formPullback V (unitH r L V cs μ) := by
-  sorry
+  rw [unitH_apply, unitH_apply, map_sum]
+  refine Finset.sum_equiv h.bondPerm (fun c ↦ (hcs c).symm) fun c _ ↦ ?_
+  rw [LatticeSymm.bondPerm_apply, ← h.scale_imageBond_unitCentralBond hL,
+    LatticeSymm.formPullback_single_imageBond, ringInverse_smul_unitQc_pullback hr hL hV hl h,
+    h.formPullback_apply_eq_formWeight _ _ c, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_apply]
 
 /-- **The gauge-fixing form is invariant under the symmetries of the block lattice** (Core
 `eq:unit-gauge-fixing`, `def:unit-form`(i), `def:group-mean`, `def:grid-maps`(iii) and the remark
