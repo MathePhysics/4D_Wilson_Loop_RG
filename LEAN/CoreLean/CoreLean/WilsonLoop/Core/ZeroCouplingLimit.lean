@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
@@ -148,8 +149,10 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   -- the same field in both readings (`levelMinimiser_eq_cast`, `Core/LevelMinimiserDilation.lean`:
   -- the torus sequences, the mean rules and the data `e^{iB}` of the two readings are related, and
   -- `axialMinimiser_cast` identifies the minimiser of the transported data by its uniqueness).
-  -- Owed for its use: the normalisation `Z^{(j)}` at the transported minimiser is that of the
-  -- second reading, and `β` is invariant under the transport of the unit fields `B`.
+  -- The normalisation `Z^{(j)}` at the transported minimiser is that of the second reading
+  -- (`Scales.IsDilation.gaussianNormalisation_cast`, `Core/GaussianNormalisationDilation.lean`:
+  -- the form `Δ^{(j)}` is of degree `0`, `UnitFormData.IsDilation.unitForm_eq`).  Owed for its
+  -- use: `β` is invariant under the transport of the unit fields `B`.
   have _ := @current_mul_spacing
   have _ := @hessLin_mul_spacing
   have _ := @Lap_mul_spacing
@@ -176,6 +179,7 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _hU := P.levelMinimiser_eq_cast h j.is_le
   have _ := @Lattices.SeqDom.IsDilation.blockOperator_eq
   have _ := @Lattices.SeqDom.IsDilation.H1_eq
+  have _ := @Scales.IsDilation.gaussianNormalisation_cast
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at
