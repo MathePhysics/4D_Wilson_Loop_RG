@@ -322,8 +322,11 @@ theorem levelAverage_aliasField_self (hk : k ≤ S.mT + S.k) (q : Site (S.cellNu
 `2r + 1 = L^k`, with the amplitudes `â_*` of `aliasMinimiser` at the aliases of the momentum `p` of
 the label `q` of `T^{(k)}`.  It satisfies the constraint `Q_k A = c e^{ip·y}`
 (`levelAverage_aliasMinimiserField_self`), and its amplitudes minimise `⟨∂A, ∂A⟩` on the fibre
-(`isLeast_fibreEnergy`); minimality over all fields of the fine lattice is not proved here.
-It has the curvature of `H_k B` for `B = c e^{ip·y}` (`S-lem:alias-summability`(i)). -/
+(`isLeast_fibreEnergy`), so that `A_*` minimises `⟨∂A, ∂A⟩` among all the complex fields of the
+fine lattice with `Q_k A = c e^{ip·y}`, for `q ≠ 0`
+(`Scales.isMinOn_curvatureEnergy_aliasMinimiserField`, in `Core/FineMinimiser.lean`).  It has the
+curvature of every other minimiser, `H_k B` for `B = c e^{ip·y}` among them
+(`S-lem:alias-summability`(i), `bondCurvature_eq_of_isMinOn`). -/
 def aliasMinimiserField (k : ℕ) (q : Site (S.cellNum k)) (c : Fin 4 → ℂ) :
     Fin 4 × Site S.size → ℂ :=
   aliasField (Blocks.half S.L k) S.size q (aliasMinimiser (Blocks.half S.L k) (momentum q) c)
