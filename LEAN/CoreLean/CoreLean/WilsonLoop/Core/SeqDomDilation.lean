@@ -32,8 +32,9 @@ This file defines the relation and transports the index sets of upstream's opera
 ## Main statements
 
 * `IsDilation.refl`, `IsDilation.symm`, `IsDilation.trans`: an equivalence relation.
-* `SeqDom.dilationFactor_pos`, `SeqDom.ofReal_dilationFactor_ne_zero`: the factor is positive, and
-  nonzero as a complex number.
+* `SeqDom.dilationFactor_pos`, `SeqDom.ofReal_dilationFactor_ne_zero`,
+  `SeqDom.ofReal_dilationFactor_sq_ne_zero`: the factor is positive, and it and its square are
+  nonzero as complex numbers.
 * `IsDilation.factor_eq`, `IsDilation.sp_eq`, `IsDilation.a0_eq`: the factor is `L^{k-k'}`, and
   every spacing is multiplied by it.
 * `IsDilation.ac_lbondEquiv`, `IsDilation.ay_bptEquiv`: the spacings `a_c`, `a_y` are multiplied
@@ -107,6 +108,10 @@ theorem dilationFactor_pos : 0 < S.dilationFactor S' := by
 /-- The factor of a dilation, as a complex number, is not zero. -/
 theorem ofReal_dilationFactor_ne_zero : (S.dilationFactor S' : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.2 (S.dilationFactor_pos S').ne'
+
+/-- The square of the factor of a dilation, as a complex number, is not zero. -/
+theorem ofReal_dilationFactor_sq_ne_zero : (S.dilationFactor S' : ℂ) ^ 2 ≠ 0 :=
+  pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S')
 
 /-- The inverse of the dilation of the torus of `S` onto that of `S'` is the dilation back. -/
 @[simp]

@@ -150,18 +150,14 @@ theorem DA_eq :
 theorem Gpi_eq :
     Gpi S' hG (h.data d) =
       (S.dilationFactor S' : ℂ) ^ 2 • (Form1.castₗ h.N0_eq).conj (Gpi S hG d) := by
-  rw [Gpi, Gpi, h.DA_eq, h.DeltaPi_eq, ← smul_sub, ← map_sub, data_ΩD, piF1_cast,
-    cinv_conj_smul _ (piF1_idem hG d.ΩD) _
-      (inv_ne_zero (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S'))), inv_inv]
+  rw [Gpi, Gpi]
+  exact h.cinv_piF1_eq_of_eq hG d.ΩD (by rw [h.DA_eq, h.DeltaPi_eq, ← smul_sub, ← map_sub])
 
 /-- **`H = G_πQ^*(QG_πQ^*)⁻¹` is of degree `0` under a dilation.** -/
 theorem Hpi_eq :
     Hpi S' hG (h.data d) =
-      (h.lbondFunEquiv _).arrowCongr (Form1.castₗ h.N0_eq) (Hpi S hG d) := by
-  rw [Hpi, Hpi, h.Gpi_eq, data_inN, data_log, data_U, h.Qseq_eq, h.QseqStar_eq,
-    ← h.piFun_lbond hG,
-    Hop_smul_G (conj_idem _ (piFun_idem hG _)) (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S')),
-    Hop_conj]
+      (h.lbondFunEquiv _).arrowCongr (Form1.castₗ h.N0_eq) (Hpi S hG d) :=
+  h.Hop_eq_of_eq hG d.inN d.log d.U (h.Gpi_eq hG d)
 
 /-- **`𝒫 = I - DG'RD^*` is of degree `0` under a dilation.** -/
 theorem Pcal_eq :

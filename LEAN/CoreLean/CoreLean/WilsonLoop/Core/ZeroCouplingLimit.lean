@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
-import CoreLean.WilsonLoop.Core.PairOperatorsDilation
+import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
@@ -142,7 +142,9 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   -- covariance of the pair operators the two readings give the same form `Δ^{(j)}` and the same
   -- minimiser: the averages are unchanged under the change of units (`Mpow_cast`, `Bseq_cast`),
   -- and the operators of a sequence and of a pair are conjugate up to their degree
-  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`).  The minimiser is
+  -- (`Core/SequenceOperatorsDilation.lean`, `Core/PairOperatorsDilation.lean`), up to the
+  -- operators `(QG_1Q^*)⁻¹ - 𝖺` and `H_1` through which `Δ^{(j)}` reads the pair
+  -- (`Core/SecondOrderDilation.lean`).  The minimiser is
   -- the same field in both readings (`levelMinimiser_eq_cast`, `Core/LevelMinimiserDilation.lean`:
   -- the torus sequences, the mean rules and the data `e^{iB}` of the two readings are related, and
   -- `axialMinimiser_cast` identifies the minimiser of the transported data by its uniqueness).
@@ -172,6 +174,8 @@ theorem levelMoment_eq_zeroCouplingMoment {n m : ℕ}
   have _ := @Lattices.SeqDom.IsDilation.PcalT_eq
   have _ := @Lattices.SeqDom.IsDilation.data_J_current
   have _hU := P.levelMinimiser_eq_cast h j.is_le
+  have _ := @Lattices.SeqDom.IsDilation.blockOperator_eq
+  have _ := @Lattices.SeqDom.IsDilation.H1_eq
   sorry
 
 /-- The factor of the rate at the level `i ≤ n + 1` of `𝕋_m`, `e^{-cellNum i / (16 L^e)}`, is at

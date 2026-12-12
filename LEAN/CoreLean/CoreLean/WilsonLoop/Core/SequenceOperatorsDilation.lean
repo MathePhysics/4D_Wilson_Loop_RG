@@ -36,6 +36,9 @@ spacing on a fixed lattice (`Lattice/SpacingHomogeneity.lean`).
   by `λ⁴`; hence `IsDilation.QseqStar_eq`, `QpseqStar_eq` (degree `0`).
 * `IsDilation.constraintOp_eq`, `constraintOp0_eq`, `DeltaP_eq`, `Gp_eq`, `Ps_eq`, `Rs_eq`,
   `DeltaA_eq`, `Gs_eq`: the degrees of the table.
+* `IsDilation.cinv_piF0_eq_of_eq`, `cinv_piF1_eq_of_eq`, `Hop_eq_of_eq`: the compressed inverse of
+  an operator of degree `-2` is of degree `2`, and `H = GQ^*(QGQ^*)⁻¹` of an operator of degree `2`
+  is of degree `0` (the steps of `G'`, `G`, `G_π`, `G_1`, `H`, `H_1`).
 
 ## Implementation notes
 
@@ -284,6 +287,43 @@ theorem piFun_bpt {G : GaugeGroup N} (hG : G.LieInput) :
     (h.bptFunEquiv _).conj (piFun hG (BPt S)) = piFun hG (BPt S') :=
   piFun_conj_funCongrLeft _ hG
 
+/-- **The compressed inverse on the `0`-forms of the transported domain** of an operator of degree
+`-2` under a dilation is of degree `2`. -/
+theorem cinv_piF0_eq_of_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Site (SequenceAverages.N0 S))) {T : Module.End ℂ (Form0 N (SequenceAverages.N0 S))}
+    {T' : Module.End ℂ (Form0 N (SequenceAverages.N0 S'))}
+    (hT : T' = ((S.dilationFactor S' : ℂ) ^ 2)⁻¹ • (Form0.castₗ h.N0_eq).conj T) :
+    cinv (piF0 hG (Site.cast h.N0_eq '' ΩD)) T' =
+      (S.dilationFactor S' : ℂ) ^ 2 • (Form0.castₗ h.N0_eq).conj (cinv (piF0 hG ΩD) T) := by
+  rw [hT, piF0_cast, cinv_conj_smul _ (piF0_idem hG ΩD) _
+    (inv_ne_zero (S.ofReal_dilationFactor_sq_ne_zero S')), inv_inv]
+
+/-- **The compressed inverse on the `1`-forms of the transported domain** of an operator of degree
+`-2` under a dilation is of degree `2`. -/
+theorem cinv_piF1_eq_of_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Site (SequenceAverages.N0 S))) {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    {T' : Module.End ℂ (Form1 N (SequenceAverages.N0 S'))}
+    (hT : T' = ((S.dilationFactor S' : ℂ) ^ 2)⁻¹ • (Form1.castₗ h.N0_eq).conj T) :
+    cinv (piF1 hG (Site.cast h.N0_eq '' ΩD)) T' =
+      (S.dilationFactor S' : ℂ) ^ 2 • (Form1.castₗ h.N0_eq).conj (cinv (piF1 hG ΩD) T) := by
+  rw [hT, piF1_cast, cinv_conj_smul _ (piF1_idem hG ΩD) _
+    (inv_ne_zero (S.ofReal_dilationFactor_sq_ne_zero S')), inv_inv]
+
+/-- **`H = GQ^*(QGQ^*)⁻¹` for an operator `G` of degree `2` under a dilation is of degree `0`**:
+the averages `Q`, `Q^*` of the dilated configuration are conjugate to those of `S`
+(`Qseq_eq`, `QseqStar_eq`) and `H` does not change when `G` is scaled (`Hop_smul_G`). -/
+theorem Hop_eq_of_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Prop)
+    (log : GLN → Mat) (U : Config N (SequenceAverages.N0 S))
+    {T : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
+    {T' : Module.End ℂ (Form1 N (SequenceAverages.N0 S'))}
+    (hT : T' = (S.dilationFactor S' : ℂ) ^ 2 • (Form1.castₗ h.N0_eq).conj T) :
+    Hop (piFun hG (LBond S')) T' (Qseq S' inN log (U.cast h.N0_eq))
+        (QseqStar S' inN log (U.cast h.N0_eq)) =
+      (h.lbondFunEquiv _).arrowCongr (Form1.castₗ h.N0_eq)
+        (Hop (piFun hG (LBond S)) T (Qseq S inN log U) (QseqStar S inN log U)) := by
+  rw [hT, h.Qseq_eq, h.QseqStar_eq, ← h.piFun_lbond hG,
+    Hop_smul_G (conj_idem _ (piFun_idem hG _)) (S.ofReal_dilationFactor_sq_ne_zero S'), Hop_conj]
+
 /-- **`Δ'_𝖺 = Δ_U + Q'^*𝖺Q'` is of degree `-2` under a dilation.** -/
 theorem DeltaP_eq (inN : GLN → Prop) (log : GLN → Mat) (U : Config N (SequenceAverages.N0 S))
     (aa : ℝ) :
@@ -300,8 +340,8 @@ theorem Gp_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Pro
     (ΩD : Set (Site (SequenceAverages.N0 S))) :
     Gp S' hG inN log (U.cast h.N0_eq) aa (Site.cast h.N0_eq '' ΩD) =
       (S.dilationFactor S' : ℂ) ^ 2 • (Form0.castₗ h.N0_eq).conj (Gp S hG inN log U aa ΩD) := by
-  rw [Gp, Gp, h.DeltaP_eq, piF0_cast, cinv_conj_smul _ (piF0_idem hG ΩD) _
-    (inv_ne_zero (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S'))), inv_inv]
+  rw [Gp, Gp]
+  exact h.cinv_piF0_eq_of_eq hG ΩD (h.DeltaP_eq inN log U aa)
 
 /-- **`P = G'Q'^*(Q'G'²Q'^*)⁻¹Q'G'` is of degree `0` under a dilation.** -/
 theorem Ps_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Prop)
@@ -311,7 +351,7 @@ theorem Ps_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Pro
       (Form0.castₗ h.N0_eq).conj (Ps S hG inN log U aa ΩD) := by
   rw [Ps, Ps, h.Gp_eq, h.Qpseq_eq, h.QpseqStar_eq, ← h.piFun_bpt hG,
     Xop_smul_Gp (conj_idem _ (piFun_idem hG _))
-      (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S')), Xop_conj]
+      (S.ofReal_dilationFactor_sq_ne_zero S'), Xop_conj]
 
 /-- **`R = I - P` is of degree `0` under a dilation.** -/
 theorem Rs_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Prop)
@@ -321,7 +361,7 @@ theorem Rs_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Pro
       (Form0.castₗ h.N0_eq).conj (Rs S hG inN log U aa ΩD) := by
   rw [Rs, Rs, h.Gp_eq, h.Qpseq_eq, h.QpseqStar_eq, ← h.piFun_bpt hG, piF0_cast,
     Rop_smul_Gp (conj_idem _ (piFun_idem hG _))
-      (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S')), Rop_conj]
+      (S.ofReal_dilationFactor_sq_ne_zero S'), Rop_conj]
 
 /-- **`Δ_𝖺 = Δ(U) + DRD^* + Q^*𝖺Q` is of degree `-2` under a dilation.** -/
 theorem DeltaA_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Prop)
@@ -347,8 +387,8 @@ theorem Gs_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (inN : GLN → Pro
     (ha' : ((a0 S' : ℝ) : ℂ) ≠ 0) :
     Gs S' hG inN log (U.cast h.N0_eq) aa (Site.cast h.N0_eq '' ΩD) ha' =
       (S.dilationFactor S' : ℂ) ^ 2 • (Form1.castₗ h.N0_eq).conj (Gs S hG inN log U aa ΩD ha) := by
-  rw [Gs, Gs, h.DeltaA_eq hG inN log U aa ΩD ha ha', piF1_cast, cinv_conj_smul _ (piF1_idem hG ΩD) _
-    (inv_ne_zero (pow_ne_zero 2 (S.ofReal_dilationFactor_ne_zero S'))), inv_inv]
+  rw [Gs, Gs]
+  exact h.cinv_piF1_eq_of_eq hG ΩD (h.DeltaA_eq hG inN log U aa ΩD ha ha')
 
 end Lattices.SeqDom.IsDilation
 

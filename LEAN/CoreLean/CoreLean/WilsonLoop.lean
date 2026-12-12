@@ -313,6 +313,7 @@ import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
+import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomDilation
