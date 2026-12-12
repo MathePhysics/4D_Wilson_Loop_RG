@@ -307,6 +307,7 @@ import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SeqDomBridge
+import CoreLean.WilsonLoop.Core.SeqDomDilation
 import CoreLean.WilsonLoop.Core.Sequence
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports
@@ -400,6 +401,7 @@ import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TorusChain
+import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
