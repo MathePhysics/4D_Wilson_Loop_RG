@@ -724,6 +724,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigHol
+import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 import CoreLean.WilsonLoop.Lattice.CurrentLie
 import CoreLean.WilsonLoop.Lattice.FieldVariation
 import CoreLean.WilsonLoop.Lattice.Form1Single
