@@ -1,4 +1,5 @@
-import CoreLean.WilsonLoop.Core.AverageLatticeSymm
+import CoreLean.AverageCanonical
+import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.LogInverseGerm
 
@@ -39,6 +40,9 @@ invariant under `(k, ℓ) ↦ (k⁻¹, k⁻¹ℓ⁻¹k)` (`Average.reversibleLoo
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.LatticeSymm.act_translation`, `LatticeSymm.act_permute`,
+  `LatticeSymm.act_reflection`, `LatticeSymm.act_mul`: the pull-back of the configurations is a
+  right action, which on the generators is upstream's translation, permutation and reflection.
 * `CoreLean.Config.AvgLoopsWith.act`: the condition is invariant under the symmetries when `Q` is
   invariant under `(k, ℓ) ↦ (k⁻¹, k⁻¹ℓ⁻¹k)`; `Config.AvgLoopsRevIn.act`, and
   `Config.AvgLoopsLtIn.act` for the gauge fields with values in `G`.
@@ -56,8 +60,7 @@ invariant under `(k, ℓ) ↦ (k⁻¹, k⁻¹ℓ⁻¹k)` (`Average.reversibleLoo
   holomorphy from the real ones).  `Average.ReversibleLoop` is what that step uses, and
   `Config.eventually_avgLoopsRevIn` provides it in the regime of the derivatives at a gauge field.
 * **The gauge fields.**  `blockAverage_pullback` (`AverageLatticeSymm.lean`) is the case of the
-  gauge fields with values in `G` (`avgLoopsRevIn_of_isGField`); it is proved there by the same
-  induction on the generators, in a file below this one.
+  gauge fields with values in `G` (`avgLoopsRevIn_of_isGField`).
 
 ## References
 
@@ -262,14 +265,53 @@ namespace WilsonLoop
 
 namespace LatticeSymm
 
-variable {n : ℕ} [NeZero n]
+variable {n : ℕ}
 
-omit [NeZero n] in
+/-- The permutation of the coordinates acts on the bonds by upstream's `AverageHolo.permB`. -/
+theorem bond_permute (σ : Equiv.Perm (Fin 4)) :
+    (permute σ : LatticeSymm n).bond = AverageHolo.permB σ := by
+  funext b
+  obtain ⟨x, μ, s⟩ := b
+  simp only [permute, bond, AverageHolo.permB, signedPerm_perm, signedPerm_sign, Bond.mk.injEq,
+    true_and]
+  refine ⟨funext fun ν ↦ ?_, by cases s <;> rfl⟩
+  simp [site, eps, AverageHolo.permSite]
+
+/-- The reflection `x_μ ↦ -x_μ` acts on the bonds by upstream's `AverageHolo.reflB`. -/
+theorem bond_reflection (μ : Fin 4) :
+    (reflection μ 0 : LatticeSymm n).bond = AverageHolo.reflB μ := by
+  funext b
+  simp only [reflection_zero_eq_signedPerm, bond, AverageHolo.reflB, signedPerm_perm,
+    signedPerm_sign, Bond.mk.injEq]
+  refine ⟨funext fun ν ↦ ?_, rfl, ?_⟩
+  · by_cases hν : ν = μ <;> simp [site, eps, AverageHolo.reflSite, hν, Equiv.Perm.one_def]
+  · by_cases hb : b.dir = μ <;> cases b.pos <;> simp [hb]
+
+/-- The pull-back along the translation by `t` is upstream's translation by `-t`. -/
+theorem act_translation (t : Site n) (U : Config N n) :
+    AverageHolo.act (translation t).bond U = StraightExtension.translate U (-t) := by
+  funext μ x
+  simp [AverageHolo.act, StraightExtension.translate, Config.val]
+
+/-- The pull-back along the permutation `σ` is upstream's push-forward along `σ⁻¹`. -/
+theorem act_permute (σ : Equiv.Perm (Fin 4)) (U : Config N n) :
+    AverageHolo.act (permute σ : LatticeSymm n).bond U = AverageHolo.permC σ⁻¹ U := by
+  rw [bond_permute]
+  rfl
+
+/-- The pull-back along the reflection is upstream's reflection. -/
+theorem act_reflection (μ : Fin 4) (U : Config N n) :
+    AverageHolo.act (reflection μ 0 : LatticeSymm n).bond U = AverageHolo.reflC μ U := by
+  rw [bond_reflection]
+  rfl
+
 /-- The pull-back along the identity is the identity. -/
 @[simp]
 theorem act_one (U : Config N n) : AverageHolo.act (1 : LatticeSymm n).bond U = U := by
   funext μ x
   simp [AverageHolo.act, Config.val]
+
+variable [NeZero n]
 
 /-- **The pull-back of the configurations is a right action**: `(hk)U = k(hU)`
 (`LatticeSymm.pullback_mul` for the gauge fields). -/
