@@ -62,8 +62,11 @@ statement for the lifts `B'_{j+1}(B) = (1/i) log M^{j+1}(U_{n+1}(e^{iB}))` of
   differentiable in `B` with `w_0 = 1`, as its axial gauge suggests); it is not proved here.  A
   gradient would not matter to the forms of the levels (`polarisationForm_add_bondGradient`), the
   averages mapping gradients to gradients (`Scales.levelAverage_bondGradient`).  What the forms of
-  the levels use of it, `D B'_0(0)` on the plane waves, is stated as a cited theorem,
-  `exists_piExtend_linearFineLift_planeWaveField` (`Core/LevelLiftPolarisation.lean`).
+  the levels use of it is stated as a cited theorem,
+  `exists_piExtend_linearFineLift_eq_minimiserField` (`Core/LevelLiftPolarisation.lean`):
+  `D B'_0(0) B = a₀ A + dω` for the minimiser `A = minimiserField B` of `⟨∂A, ∂A⟩` under
+  `Q_k A = B`, hence for every minimiser; on the plane waves it gives
+  `exists_piExtend_linearFineLift_planeWaveField`.
 * **The components.**  The componentwise action is derived from the covariance under the constant
   gauge transformations and Schur's lemma (it needs a simple group), not from the operators: the
   averages `Q_j` act on the components alike by definition (`Scales.piScalarPart_levelAverage`),
@@ -257,7 +260,8 @@ linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(j+1
 (`Scales.exists_hasFDerivAt_logField_fieldAverage_expField`).  The source's `a_j Q_j H_k - d Λ_j`
 would follow, with `a_j = L^j a₀`, from the owed identification of `D B'_0(0)` with `a₀ H_k` up to
 a gradient (`S-lem:level-lift`(ii) and the gauge transformation `w_B`; implementation notes of
-the file, with upstream's `CoreLean.PairConcrete.H0` as the route to `H_k`). -/
+the file, with upstream's `CoreLean.PairConcrete.H0` as the route to `H_k`), cited in the form
+`exists_piExtend_linearFineLift_eq_minimiserField` (`Core/LevelLiftPolarisation.lean`). -/
 theorem exists_hasFDerivAt_levelLift [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
