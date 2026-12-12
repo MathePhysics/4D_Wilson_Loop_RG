@@ -3,6 +3,8 @@ import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
+import CoreLean.WilsonLoop.Proof.Coefficients
+import CoreLean.WilsonLoop.Proof.FlatHolonomy
 
 /-!
 # The RG construction of [WL] and its results
@@ -47,6 +49,51 @@ of [WL] are not yet defined in Lean, so that a `FlowData` is not tied to them, a
   proved.
 
 The two parts therefore share the existential quantifier over the `FlowData`.
+
+## The branches
+
+The proof of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window` runs through [WL]
+§3.2–§12; its target proof tree, node by node with the Lean that exists for each node, is in the
+docstring of that theorem.  It splits into the following sub-trees, which can be taken in
+parallel.  Each needs the definitions of its first items before its theorems can be stated.
+
+* **(β) The coefficients of the flow** ([WL] §3.2–§4: `def:construction`, `eq:history-factor`,
+  `eq:beta-definition`, `eq:beta-split`, `thm:densities`, `prop:construction-admissible`,
+  `lem:infinite-volume`, `prop:coefficients`).  There are two routes.
+  - *The first family alone*: Core `thm:small-field-step` (`eq:step-family`) in the torus setting
+    with trivial data, and Core `thm:fluctuation-integral`, whose family `𝖤` is the polymer
+    logarithm of the activities (`lem:activity-sum`, `lem:marked-activity`, `lem:odd-factors`,
+    `cor:step-kp`, `lem:fluctuation-kp`).  It waits for Core `def:old-terms` (l.9193) and the
+    potentials of Core `prop:localised-action` (l.11401), which lie in or next to Core §10–11,
+    where the maintainers are working.  The part `𝖤^d` of the families of order zero
+    (Core `lem:determinant-polymers`) needs the walk expansions of the unit lattice.
+  - *Both families*: the step on a density (Core `thm:step-density`), the operation `𝐑`
+    (Core `thm:r-operation`), the densities of the histories, then `β` and `β^c`
+    (Core `thm:collected-step` for `β^c`).  It waits for the new terms of a step as terms of the
+    Core's class and for the action `𝒩` of a step (Core `def:component-weight`,
+    `prop:inner-background`).
+* **(D) The dressed loops at every step** ([WL] §5–§6: `eq:numerator-integral`, `def:dressed-loop`,
+  `thm:inductive-step`, `cor:dressed-every-step`; inside them `prop:step-identity`,
+  `lem:word-expansion`, `prop:marked-polymers`, `def:groups-of-step`, `prop:regrouping`,
+  `thm:size-bound`, `sec:small-field-map`, and the large-field steps of `sec:new-region` to
+  `sec:large-field-step`).
+* **(F) The flat part and the step factors** ([WL] §7: `sec:reference-gas`,
+  `prop:torus-consistency`, `eq:line-coefficient`, `eq:corner-coefficient`, `lem:coefficients`,
+  `def:r-coefficients`, `def:step-factor`, `thm:flat-part`, `prop:r-flat-part`,
+  `cor:remainder-sum`).  The gases are generic; their instance needs the groups of (D).
+* **(U) The stopping identity and the uniform bound** ([WL] §8: `thm:stopping-identity`,
+  `cor:background-stopping`, `prop:large-field-weight`, `lem:term-bound`, `thm:uniform-bound`),
+  on (β), (D) and (F).
+* **(C) The comparison of two cutoffs** ([WL] §9–§11: `thm:walk-difference`, `thm:lf-comparison`,
+  `prop:minimiser-distance`, `prop:stopping-shells`, `lem:exponent-difference`,
+  `prop:recent-groups`, `lem:trivial-pair`, `prop:young-pairs`, `cor:unmatched-old`,
+  `thm:cauchy`), on (U) for two runs.
+* **(N) The nonvanishing** ([WL] §12: `prop:nonvanishing`, from `thm:stopping-identity`,
+  `eq:remainder-bound` and `lem:flat-holonomy`), on (U).
+
+Work which needs no undefined object: under (D), the expansion of the words of a family and its
+groups of insertions, and Core `lem:marked-expansion` with tensor values; under (F), the gases
+with arbitrary activities; under (β), the bounds of the activities.
 -/
 
 namespace CoreLean
@@ -90,20 +137,89 @@ a loop of `P` bonds equal to `e^{P K}` (compare `CoreLean.WilsonLoop.boundOnly_t
 the nonvanishing excludes such choices.
 
 **What is not tied to the construction of [WL].**  The coefficients `b` at zero coupling are those
-of [WL] (`zeroCouplingCoeff`, from the Gaussian normalisation `Z^{(k)}` and the polarisation
-coefficient).  In [WL] the other data are those of the same construction: `β K ḡ k` is the sum of
-the coefficients in infinite volume (`eq:beta-definition`) of the two families of regular terms
-which the step `k + 1` creates from the densities of a history of the tube of `(K, ḡ)`, and `μ`,
-`ζ` are the perimeter and corner coefficients of the step factors of the densities of the
-construction started at `g₀(K, ḡ)` (`eq:step-factor`).  The densities, the families of their
-terms, the `R`-operation, and the step factors are not yet defined in Lean, and the statement
-asserts only that data with the stated properties exist; it does not say that they are the ones
-of [WL].  The coefficients `β` are tied to `b` by `|β - b| ≤ δ'`, and the decrease per step at
-zero coupling is pinned, `A = 2 c ln L`, so that the bare couplings run at the rate of [WL].  It
-is not vacuous for that: the three results are statements about the expectations `𝔼_K` of the
-lattice theory at the bare couplings of the flow.  The condition `bUpp_mul_sq_le_inv` of
-`ConstructionConstants` is not in [WL]; it holds for `γ` small, as the other conditions on `γ`
-do. -/
+of [WL] (`zeroCouplingCoeff`).  The other data are only asserted to exist: in [WL] `β K ḡ k` is
+the sum of the coefficients in infinite volume (`eq:beta-definition`) of the two families of
+regular terms which the step `k + 1` creates from the densities of a history of the tube of
+`(K, ḡ)`, and `μ`, `ζ` are the perimeter and corner coefficients of the step factors of the
+construction started at `g₀(K, ḡ)` (`eq:step-factor`), objects not yet defined in Lean.  `β` is
+tied to `b` by `|β - b| ≤ δ'`, and `A = 2 c ln L` is pinned, so that the bare couplings run at the
+rate of [WL]; the statement is not vacuous, the three results being about the expectations `𝔼_K`
+of the lattice theory at these bare couplings.  The condition `bUpp_mul_sq_le_inv` of
+`ConstructionConstants` is not in [WL]; it holds for `γ` small, as the other conditions on `γ` do.
+
+**The target proof tree.**  In [WL] the statement is the end of §3.2–§12 for the construction of
+`def:construction`.  The proof goes through the following results, in this order.  Each becomes a
+named theorem about the defined construction once the objects it speaks of are defined, and the
+Lean which exists for it is named (in `WilsonLoop/Core`, `WilsonLoop/Proof`, `WilsonLoop/Cluster`).
+
+1. *The definitions*; no node below can be stated faithfully before them.
+   * The densities `ϱ^h_n` of a history `h` of the tube (`def:construction`, `eq:history-factor`:
+     `ϱ^h_{j+1} = 𝐑 F_{j+1} T ϱ^h_j` on the tori of `𝔗_∞`).  Lean: the class `Density`,
+     `Density.IsDensity`; `ϱ₀` (`Density.initial`, `Density.isDensity_initial`); the operation `𝐑`
+     (`Density.rOperation`, `Density.rOperationDensity`; Core `lem:r-integrals` at a term,
+     `Label.sum_mass_rComponentsTerm`); the identity of the step
+     (`HistoryTests.integral_labelTest_eq_sum_step`, Core `thm:step-identity`) and the new term of
+     a region (`CoreTerm.stepTerm`, Core `lem:step-term`); the factor `F_{j+1}`
+     (`CoreTerm.historyFactor`, `Density.mulFactor`).  Missing: the step on a density with its two
+     families of regular terms (Core `thm:step-density`), hence the densities of the histories.
+   * `β_{k+1}(h)`, `β^c_{k+1}(h)` (`eq:beta-definition`, `eq:beta-split`): the limits along `𝔗_∞`
+     of the polarisation coefficients of the two families of the step `k + 1`.  Lean:
+     `polarisationBeta`, `Scales.torusChain`, and the part at zero coupling, `zeroCouplingCoeff`
+     with its limit `exists_tendsto_zeroCouplingMoment`.  Missing: the families of the step.
+   * `μ`, `ζ` (`def:step-factor`, `eq:line-coefficient`, `eq:corner-coefficient`,
+     `def:r-coefficients`): the sums of the cluster weights of the line and bent-path gases of the
+     reference term.  Lean: `ClusterGas`, `ClusterGas.lineCoeff`, `ClusterGas.cornerCoeff`, with
+     `lem:coefficients`(ii).  Missing: the groups of the step and their values `c_𝒢` at the
+     reference data (`def:groups-of-step`, `def:dressed-loop`(iii)).
+2. `thm:densities` (Core `thm:inductive`), through `prop:construction-admissible`: the densities of
+   every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
+3. `lem:infinite-volume` and `prop:coefficients`: the limits `β`, `β^c` exist and do not depend on
+   the torus, `|β + β^c - b| ≤ δ'`, and `β + β^c` is continuous on `H_k`.  These are the fields
+   `FlowData.abs_β_sub_le` and `FlowData.continuousOn_β`, so that the `FlowData` of this statement
+   becomes a definition; with `thm:one-loop-window` they give the coupling flow
+   (`FlowData.couplingFlow`, proved).  For the first family, (i) is Core `thm:fluctuation-integral`
+   with Core `prop:polarisation`(i).  Lean: `FluctuationData`, the Mayer expansion and the
+   activities `𝖧(Z)` (`Core/FluctuationActivities.lean`, `Core/ConditionedActivities.lean`),
+   `IsActivitySetting.norm_activity_pairSum_le` (`lem:activity-sum`),
+   `IsActivitySetting.norm_activity_pairSum_le_marked` (`lem:marked-activity`),
+   `IsActivityTermConstants.norm_activity_paramTerm_le_marked_odd` (`lem:odd-factors`),
+   `Cubes.polymerLog` with `CubeGrid.polymer_logarithm`, and `Core/VacuumBound.lean`
+   (`lem:fluctuation-kp`).  For the second family, (i) is Core `thm:collected-step`(i).
+4. `thm:inductive-step` and `cor:dressed-every-step`: the ensemble is dressed (`def:dressed-loop`)
+   at every step `k ≤ K'`, and `eq:numerator-integral` holds.  Inside: `prop:step-identity`;
+   `lem:word-expansion` (`sec:localisation-expansion`), with Lean
+   `HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong` (the
+   word at the configuration of integration; the moved pairs lie in the domains of the insertions
+   by the hypothesis `CovariantInsertionFamily.MovedPairsMemDomains`),
+   `CovariantInsertionFamily.word_eq_sum_of_move_eq_smul`, `familyLoopsWord_apply_one_eq_sum`, the
+   groups `InsertionGroup` and their tensors `IsArcFamily.groupTensor`, and the locality of the
+   field `B'(A)`, `HistoryTests.stepMoveField_apply_congr`; `prop:marked-polymers`, from Core
+   `lem:marked-expansion` with tensor values
+   (`IsFluctuationIdentitySetting.inv_vacuumIntegral_smul_integral_eq_sum_piTensorProduct`);
+   `def:groups-of-step`, `prop:regrouping`, `thm:size-bound`, `sec:small-field-map`, and the
+   large-field steps.  The two integrals `eq:two-integrals`, `eq:numerator-integral` as identities
+   of measures are `expect_eq_numerator_div` and `expect_eq_renormPow_div`.
+5. `thm:flat-part`, `prop:r-flat-part`, `cor:remainder-sum`, `lem:coefficients`(iii): the flat part
+   of a step and the normalisation by the step factors.
+6. `thm:stopping-identity`: `W_K = Σ_ℓ w_ℓ ⟨Ŵ_ℓ⟩_ℓ` over the terms at the stopping step `K'`, a
+   convex combination (from items 2 and 4).  Lean: the weights of an expansion of a measure into
+   terms, `TermExpansion.hasSum_weight`.
+7. `thm:uniform-bound` with `eq:remainder-bound`, from `cor:background-stopping`, `lem:term-bound`
+   and `prop:large-field-weight`.  Lean: its last step, `eq:uniform-bound-split`, is
+   `norm_tsum_weights_le`; the conclusion is `RGConstruction.UniformBound`.
+8. `thm:cauchy` (`RGConstruction.CutoffComparison`), by two runs on common lattices:
+   `thm:walk-difference`, `thm:lf-comparison` with `prop:minimiser-distance` and
+   `prop:stopping-shells`, `lem:exponent-difference`, `prop:recent-groups`, `lem:trivial-pair`,
+   `prop:young-pairs`, `cor:unmatched-old`.  Lean: none of these nodes.
+9. `prop:nonvanishing` (`Nonvanishing`), from item 6, `eq:remainder-bound` and `lem:flat-holonomy`
+   (`LatticeBox.norm_character_hol_sub_one_le`, proved).
+
+What blocks the tree is item 1.  For the first family of `β`, the route through Core
+`thm:fluctuation-integral` waits for Core `def:old-terms` (l.9193) and the potentials of Core
+`prop:localised-action` (l.11401), in or next to Core §10–11, where the maintainers are working.
+The route through the step on a density, for both families, waits for the new terms of a step as
+terms of the Core's class and for the action `𝒩` of a step (Core `def:component-weight`,
+`prop:inner-background`).  The sub-trees are listed in the module docstring, "The branches". -/
 theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -119,13 +235,24 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
           (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
           Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
   -- Infrastructure built for this statement, recorded here so that the dependency graph shows
-  -- it until the steps that use it are stated: the expansion of the words of the dressed loop
-  -- at the step ([WL] `lem:word-expansion`, with covariant insertions analytic along the moved
-  -- pairs) and the locality of the field `B'(A)` of a fluctuation ([WL]
-  -- `sec:localisation-expansion`), inputs of the localisation expansion of `thm:uniform-bound`.
+  -- it until the steps that use it are stated (the items refer to the target proof tree).
+  -- Item 4: the expansion of the words of the dressed loop at the step ([WL] `lem:word-expansion`,
+  -- with covariant insertions analytic along the moved pairs) and the locality of the field
+  -- `B'(A)` of a fluctuation ([WL] `sec:localisation-expansion`), inputs of `thm:inductive-step`.
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
   have _ := @HistoryTests.stepMoveField_apply_congr
+  -- Item 1: the line and corner coefficients of a gas, from which `μ` and `ζ` are formed
+  -- ([WL] `eq:line-coefficient`, `eq:corner-coefficient`, `def:step-factor`).
+  have _ := @ClusterGas.lineCoeff.{0, 0}
+  have _ := @ClusterGas.cornerCoeff.{0, 0, 0, 0}
+  -- Items 6 and 7: the weights of the stopping identity sum to one ([WL] `thm:stopping-identity`),
+  -- and the bound of their convex combination ([WL] `eq:uniform-bound-split`).
+  have _ := @TermExpansion.hasSum_weight.{0, 0, 0}
+  have _ := @norm_tsum_weights_le.{0, 0}
+  -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`),
+  -- an input of `prop:nonvanishing`.
+  have _ := @LatticeBox.norm_character_hol_sub_one_le
   sorry
 
 /-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and
