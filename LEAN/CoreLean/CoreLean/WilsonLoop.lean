@@ -220,6 +220,7 @@ import CoreLean.WilsonLoop.Core.MarkedFamilies
 import CoreLean.WilsonLoop.Core.MarkedOddFactors
 import CoreLean.WilsonLoop.Core.MarkedPolymerSum
 import CoreLean.WilsonLoop.Core.MeanActivityTerm
+import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.Core.MeanChainsRegular
 import CoreLean.WilsonLoop.Core.MeanDomain
 import CoreLean.WilsonLoop.Core.MeanIntegral

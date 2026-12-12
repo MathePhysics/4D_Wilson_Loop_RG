@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.GaussianNormalisation
+import CoreLean.WilsonLoop.Core.MeanBaseChange
 import CoreLean.WilsonLoop.Core.UnitAverageLatticeSymm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
 
@@ -325,6 +326,13 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
   -- the regime `hl` at `ĥU`: the loops of the average stay strictly inside the ball under the
   -- symmetries
   have _ := @Config.AvgLoopsLtIn.act
+  -- planned: removes `hd'` (one-sided base change of the group mean; the image-side `GoodAt` of
+  -- upstream's Landau/IsoPairs lemmas remains to be removed)
+  have _ := @MeanTransports.mean_family_eq_of_norm_expsRel_le
+  have _ := @RetainedSmallField.SignedPerm.trans_config_of_goodAt
+  -- planned: the domain of the logarithm at the image (the first clause of the image-side
+  -- `GoodAt`) follows from the smallness at the source
+  have _ := @MeanTransports.norm_sub_one_lt_of_norm_expsRel_le
   sorry
 
 end Torus
