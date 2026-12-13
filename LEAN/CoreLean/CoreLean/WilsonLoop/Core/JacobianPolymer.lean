@@ -179,13 +179,13 @@ theorem card_filter_cubeOf_scaleSite_mem (hs : g.side = L * M) (X : Finset g.Idx
   rw [e, card_product, card_univ, Fintype.card_fin]
   exact congrArg (4 * ·) (card_unionSites (g := g.coarsen L M h0 rfl hs) X)
 
-/-- **The two blocks of `c` lie in `X_c`** (Core, `lem:pair-terms`, the locality of `𝗓_c` on
-`X_c`): for a grid of side `L M` with `L ≤ M`, the sites of the blocks `B(c_-) ∪ B(c_+)` of the
-lattice `T^{(n)}` (`blockPair`) lie in `X_c`.  A cube of side `L M` is a union of blocks of side
-`L` (`blockIdx_blockIdx`), so the cube of a site of `B(c_±)` is that of `L c_±`, within `L ≤ M`
-of `L c_-`. -/
-theorem mem_unionSites_jacobianCubes_of_blockPair (hs : g.side = L * M) (hLM : L ≤ M)
-    {c : Fin 4 × Site m} {w : Site (L * m)} (hw : blockPair L c.1 c.2 w) :
+/-- **The cells of the ends of `c` lie in `X_c`**: for a grid of side `L M` with `L ≤ M`, a site
+`w` of the lattice `T^{(n)}` whose block of side `L` (`blockIdx`) is `c_-` or `c_+` lies in `X_c`.
+A cube of side `L M` is a union of blocks of side `L` (`blockIdx_blockIdx`), so the cube of `w` is
+that of `L c_±`, within `L ≤ M` of `L c_-`. -/
+theorem mem_unionSites_jacobianCubes_of_blockIdx (hs : g.side = L * M) (hLM : L ≤ M)
+    {c : Fin 4 × Site m} {w : Site (L * m)}
+    (hw : (∀ σ, blockIdx L m (w σ) = c.2 σ) ∨ ∀ σ, blockIdx L m (w σ) = (c.2 + unit m c.1) σ) :
     w ∈ g.unionSites (g.jacobianCubes L M c) := by
   have hodd := Nat.odd_mul.1 (hs ▸ g.odd_side)
   have h' : M * g.num = m :=
@@ -199,11 +199,20 @@ theorem mem_unionSites_jacobianCubes_of_blockPair (hs : g.side = L * M) (hLM : L
     rw [hs, blockIdx_blockIdx rfl h' hodd.1 hodd.2]
   rw [mem_unionSites, e]
   refine cubeOf_mem_ballCubes ?_
-  rcases blockIdx_of_blockPair hodd.1 hw with h | h
+  rcases hw with h | h
   · rw [show b.cubeOf w = c.2 from funext h, dinf_self]
     exact Nat.zero_le _
   · rw [show b.cubeOf w = c.2 + unit m c.1 from funext h, dinf_comm]
     exact (b.dinf_centre_add_unit_le c.2 c.1).trans hLM
+
+/-- **The two blocks of `c` lie in `X_c`** (Core, `lem:pair-terms`, the locality of `𝗓_c` on
+`X_c`): for a grid of side `L M` with `L ≤ M`, the sites of the blocks `B(c_-) ∪ B(c_+)` of the
+lattice `T^{(n)}` (`blockPair`) lie in `X_c` (`mem_unionSites_jacobianCubes_of_blockIdx`). -/
+theorem mem_unionSites_jacobianCubes_of_blockPair (hs : g.side = L * M) (hLM : L ≤ M)
+    {c : Fin 4 × Site m} {w : Site (L * m)} (hw : blockPair L c.1 c.2 w) :
+    w ∈ g.unionSites (g.jacobianCubes L M c) :=
+  mem_unionSites_jacobianCubes_of_blockIdx hs hLM
+    (blockIdx_of_blockPair (Nat.odd_mul.1 (hs ▸ g.odd_side)).1 hw)
 
 end CubeGrid
 

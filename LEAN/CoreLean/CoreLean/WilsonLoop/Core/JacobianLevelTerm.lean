@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.JacobianPolymer
-import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
 /-!
@@ -35,15 +34,11 @@ properties as functions of `𝐔`.
 * `CubeSystem.jacobianLevelTerm_gauge`: **`lem:pair-terms`(ii), the invariance**, under the gauge
   transformations of the whole fine lattice with values in `G` (through `lem:average`(iii)).
 * `CubeSystem.jacobianLevelTerm_congr`: `𝖹(X; U)` reads `M^n(U)` only on the bonds of `X`.
-* `CubeSystem.exists_levelAverage_moveC_of_isPairSpaceRep` (sorried): **`lem:pair-terms`(i), the
-  passage to `lem:jacobian-factor`**: at the representative `𝐔 = e^{i a₀ A'} U` of a pair of the
-  space of `X ⊇ X_c` with small constants, `V = M^n(U)` satisfies the hypothesis of
-  `lem:jacobian-factor` at `c`, and `M^n(e^{i a₀ A'} U) = e^{i B(A')} V` on the blocks of `c` with a
-  form `B(A')` with values in `𝔤^c`, complex differentiable in `A'` and small
-  (`lem:unit-objects`).
-* `CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC`: **`lem:pair-terms`(i), (ii), the
-  holomorphy**: at a fixed real part, `A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the forms of the
-  representatives of the pairs of the space of `X`.
+
+The passage of the pairs of the space of `X_c` to the hypotheses of `lem:jacobian-factor`, and the
+holomorphy of `𝖹(X; ·)` in the representatives of the pairs, are in
+`Core/JacobianLevelPassage.lean`; the locality of `𝖹(X; ·)` and the terms of the pairs are in
+`Core/JacobianLevelLocality.lean`.
 
 ## Implementation notes
 
@@ -54,17 +49,11 @@ properties as functions of `𝐔`.
   bonds of `X` only, follow from the locality of `M^n` along its backward cones in `X`
   (`CubeSystem.jacobianPairTerm_gauge`, `CubeSystem.jacobianLevelTerm_congr_of_eqOnBondsIn`,
   `Core/JacobianLevelLocality.lean`).
-* **The holomorphy at a fixed real part.**  The Core asks the holomorphy of `𝖹(X; ·)` on an open
-  subset of the manifold of pairs containing `𝔘^c` (sec:terms); here it is the complex
-  differentiability in the forms `A'` of the representatives (`repForms`) at a fixed real part `U`.
-* **The constant of the passage** `c₀` plays the role of the Core's `c'_Γ` of
-  `eq:space-admissible`; the Core takes it from `lem:unit-second-entry` and the walks of the step,
-  the statement here asks only for some positive constant depending on `G`, `r` and `L`.
 
 ## References
 
-* Core, `def:average`, `lem:average`(iii), `lem:pair-terms`(i), (ii), `eq:jacobian-polymer`,
-  `lem:jacobian-factor`, `lem:unit-objects`, `def:pair-space`, `eq:space-admissible`.
+* Core, `def:average`, `lem:average`(iii), `lem:pair-terms`(ii), `eq:jacobian-polymer`,
+  `lem:jacobian-factor`.
 -/
 
 open Finset Module
@@ -213,92 +202,6 @@ theorem jacobianLevelTerm_congr {U U' : Config N C.size}
         C.levelAverage r n hn U σ x = C.levelAverage r n hn U' σ x) :
     C.jacobianLevelTerm hG r n hn X U = C.jacobianLevelTerm hG r n hn X U' :=
   jacobianPolymerTerm_congr_config rfl C.L_le_M (C.two_le_cellNum _) h
-
-/-! ### The pairs of the space of `X_c` -/
-
-variable [NeZero N] {L : ℕ}
-
-variable (L) in
-/-- **The pairs of the space of `X_c` satisfy the hypotheses of `lem:jacobian-factor` at `c`**
-(Core, `lem:pair-terms`(i), from `lem:unit-objects` and `lem:unit-maps`): for a radius `r` of the
-logarithm (`GaugeGroup.IsLogRadius`) there is a constant `c₀ > 0`, depending on `G`, `r` and `L`,
-such that for every system of cubes with the blocking
-factor `L`, every positive bond `c` of `T^{(n+1)}`, every set `X` of fine sites which contains
-`X_c` (the cubes of `π_{n+1}` meeting the ball of radius `M a_n` about `c_-`), the constants
-`α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's `eq:space-admissible`, `c₀` in the place
-of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions (i)–(iii) of
-`def:pair-space` at the scale `n + 1`:
-
-* the average `V = M^n(U)` satisfies the hypothesis of `lem:unit-average-bond` at `c` with a form
-  with values in `𝔤` and a radius `ρ` (`IsRealNearTrivial`);
-* there is a form `B(A')` of `T^{(n)}` with values in `𝔤^c`, complex differentiable at each form
-  `A'` of the representatives (`repForms`), with `M^n(e^{i a₀ A'} U) = e^{i B(A')} V` on the bonds
-  of the two blocks of `c` and `‖B(A')‖_c + ρ < c_um = jacobianHoloRadius r L`, the domain of the
-  holomorphy of `𝗓_c` (`differentiableOn_jacobianTerm_moveC`).
-
-Against the Core's statement: the condition `7 γ₀ < γ` is dropped (`γ₀` is free), and so is
-`X_c ⊂ Λ`; the constants are `α₀, α₁ ≥ 0` instead of `> 0`; the conclusion is the hypothesis of
-`lem:jacobian-factor` in the form of the ball `B¹(c)` (`IsRealNearTrivial`, `blockNorm`) rather
-than through the pair itself; and the holomorphy is at a fixed real part `U`, in the forms `A'` of
-the representatives, rather than on an open subset of the manifold of pairs containing `𝔘^c`
-(sec:terms).
-
-The Core's proof restricts the quadruple of the pair (`lem:space-admissible`) to a cube `□ ∈ 𝒟_n`
-of the walks near `c_-` and reads `M^n(𝐔) = e^{iX} V` from `lem:unit-objects`.  Not yet proved:
-it needs the holomorphy and the bounds of the iterated average near the trivial field
-(`lem:unit-local-field`) on the cubes of `π_{n+1}`. -/
-theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.IsLogRadius r) :
-    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
-      (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)},
-      (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X →
-      ∀ {α₀ α₁ γ₀ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      ∀ U : SupportField G X, (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U).Nonempty →
-      ∃ ρ : ℝ, IsRealNearTrivial C.L G (C.levelAverage r n hn (U.extend 1).toConfig) c ρ ∧
-        ∃ B : Form1 N C.size → Fin 4 → Site (C.L * C.cellNum (n + 1)) → G.lieCSubmodule hG,
-          (∀ A' ∈ repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U, DifferentiableAt ℂ B A') ∧
-          ∀ A' ∈ repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U,
-            (∀ σ x, blockPair C.L c.1 c.2 x → blockPair C.L c.1 c.2 (x + unit _ σ) →
-              C.levelAverage r n hn
-                  (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) σ x =
-                AverageHolo.moveC (C.levelAverage r n hn (U.extend 1).toConfig)
-                  (fun σ x ↦ (B A' σ x : Mat)) σ x) ∧
-            blockNorm C.L c (fun σ x ↦ (B A' σ x : Mat)) + ρ < jacobianHoloRadius r C.L := by
-  sorry
-
-/-- **`A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the representatives of the pairs of the space of
-`X`** (Core, `lem:pair-terms`(i), (ii), the holomorphy): with the constant `c₀` of
-`exists_levelAverage_moveC_of_isPairSpaceRep`, for a union `X` of cubes of `π_{n+1}`, the constants
-`α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` and a real part `U` on the sites of `X`, the function
-`A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the forms of the representatives (`repForms`): each
-`𝗓_c`, `X_c = X`, is `𝗓_c(e^{i B(A')} V)` there, holomorphic by `lem:jacobian-factor`(iii)
-(`differentiableOn_jacobianTerm_moveC`).
-
-The Core's holomorphy is on an open subset of the manifold of pairs containing `𝔘^c` (sec:terms);
-here it is the complex differentiability on the forms of the representatives at a fixed real part,
-the form in which `exists_levelAverage_moveC_of_isPairSpaceRep` gives it. -/
-theorem exists_differentiableOn_jacobianLevelTerm_moveC (hG : G.LieInput) (hr : G.IsLogRadius r) :
-    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
-      (hn : n + 1 ≤ C.k) (X : Finset (C.pi (n + 1) hn).Idx) {α₀ α₁ γ₀ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ →
-      4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      ∀ U : SupportField G ((C.pi (n + 1) hn).unionSites X),
-        DifferentiableOn ℂ
-          (fun A' ↦ C.jacobianLevelTerm hG r n hn X
-            (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')))
-          (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U) := by
-  obtain ⟨c₀, hc₀, h⟩ := exists_levelAverage_moveC_of_isPairSpaceRep (L := L) hG hr
-  refine ⟨c₀, hc₀, fun C hCL P n hn X α₀ α₁ γ₀ h₀ h₁ hα U ↦ ?_⟩
-  rcases (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U).eq_empty_or_nonempty with hU | hU
-  · rw [hU]
-    exact differentiableOn_empty
-  unfold jacobianLevelTerm jacobianPolymerTerm
-  refine DifferentiableOn.fun_sum fun c hc ↦ ?_
-  simp only [mem_filter, mem_univ, true_and] at hc
-  subst hc
-  obtain ⟨ρ, hV, B, hB, hBA⟩ := h C hCL P n hn c subset_rfl h₀ h₁ hα U hU
-  refine ((differentiableOn_jacobianTerm_moveC hG hr C.odd_L (C.two_le_cellNum _) hV).comp
-    (fun A' hA' ↦ (hB A' hA').differentiableWithinAt) fun A' hA' ↦ (hBA A' hA').2).congr
-    fun A' hA' ↦ ?_
-  exact jacobianTerm_congr_config hG C.odd_L (C.two_le_cellNum _) (hBA A' hA').1
 
 end CubeSystem
 
