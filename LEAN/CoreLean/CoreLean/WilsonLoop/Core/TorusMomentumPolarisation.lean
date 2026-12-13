@@ -15,6 +15,8 @@ the two imports the other.
 
 * `CoreLean.WilsonLoop.toLp_momentum`, `CoreLean.WilsonLoop.momentum_eq_ofLp_torusMomentum`: the
   two momenta agree.
+* `CoreLean.WilsonLoop.torusSides_momentum_neBot`: the momentum of a label is a momentum of the
+  tori of a sequence of sides.
 -/
 
 namespace CoreLean.WilsonLoop
@@ -30,5 +32,13 @@ theorem toLp_momentum (q : Fin d → ZMod N) : WithLp.toLp 2 (momentum q) = toru
 theorem momentum_eq_ofLp_torusMomentum (q : Fin d → ZMod N) :
     momentum q = (torusMomentum q).ofLp :=
   rfl
+
+/-- **The momentum of a label is a momentum of the tori along `torusSides`**: the sides of the
+tori of which `momentum q` is a momentum are unbounded, so `torusSides {momentum q}` is not
+trivial, and the limits along it of functions of the side are unique. -/
+theorem torusSides_momentum_neBot [NeZero N] (q : Fin d → ZMod N) :
+    (torusSides {WithLp.toLp 2 (momentum q)}).NeBot :=
+  torusSides_singleton_neBot <| Set.mem_iUnion.2
+    ⟨⟨N, Nat.pos_of_neZero N⟩, torusMomentum_mem_torusMomenta q⟩
 
 end CoreLean.WilsonLoop

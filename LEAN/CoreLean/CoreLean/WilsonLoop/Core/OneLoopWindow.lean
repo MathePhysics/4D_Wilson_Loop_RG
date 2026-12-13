@@ -310,11 +310,12 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
                 (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
                   minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c)‖ ≤
               (C + ε m) * ∑ μ, ‖c μ‖ ^ 2 := by
-  obtain ⟨Ψ, hΨ, CJ, hCJ, hdec⟩ := exists_gaussianTotal_symbol_sub_windowForms_le (L := L) hsimple
+  obtain ⟨CJ, hCJ, hdec⟩ := exists_gaussianTotal_symbol_sub_windowForms_le (L := L) hsimple
   filter_upwards [hdec] with P hP 𝒦 h𝒦 hp𝒦
   obtain ⟨hR, hP⟩ := hP
   obtain ⟨CT, hCT, hP⟩ := hP 𝒦 h𝒦 hp𝒦
-  obtain ⟨CF, hCF, hbare⟩ := exists_norm_bareFromTopForm_sub_le hΨ h𝒦 fun h ↦
+  obtain ⟨CF, hCF, hbare⟩ := exists_norm_bareFromTopForm_sub_le
+    (isBarePolarisationSymbol_bareCurlSymbol G hsimple) h𝒦 fun h ↦
     (hp𝒦 0 h).ne_zero rfl
   have hL : 1 < L := by have := P.three_le_L; omega
   refine ⟨CT + CF + currentTotalConst L CJ,
@@ -329,7 +330,7 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     push_cast
     ring
   set Δ := star c ⬝ᵥ (minimalSymbol (Blocks.half L (n + 1)) p *ᵥ c)
-  set B := bareFromTopForm Ψ (Blocks.half L (n + 1)) p c
+  set B := bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c
   set J := currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c
   set x := star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c)
   set y := star c ⬝ᵥ (P.topLevelSymbol n p *ᵥ c)

@@ -21,6 +21,7 @@ and which the minimiser of Supplement `S-lem:alias-summability` and the levels o
 * `phi_pos`, `inv_phi_le`: `φ_μ(p) > 0` and `φ_μ(p)⁻¹ ≤ γ_0⁻¹ Δ₀(p)`, `γ_0 = (2/π)^{12}`, for
   `p ∈ [-π, π]^4 \ {0}` (Core `prop:momentum-space`(iii), from `phi_bounds`).
 * `abs_uk_le_one`: `|u_k(p)| ≤ 1` (Core `prop:momentum-space`(i)).
+* `uk_one`, `vs_one`: at the ratio `1` of the scales the symbols of the average are `1`.
 * `pi_mul_abs_le_abs_shift`, `pi_sq_mul_sum_sq_le_sum_shift_sq`: `|p + 2πm|_μ ≥ π |m_μ|` and
   `|p + 2πm|² ≥ π² |m|²` for `p ∈ [-π, π]^4`.
 * `vs_mul_dsym`: `v_n(a P_μ) · a ∂_μ(P) = e^{i a P_μ} - 1`, the symbols of two scales
@@ -31,6 +32,7 @@ and which the minimiser of Supplement `S-lem:alias-summability` and the levels o
 * `phi_eq_sum_phiTerm`, `phiTerm_nonneg`, `phi_eq_phiTerm_zero_add_sum_erase`: `φ_μ` is the sum
   of its terms, which are nonnegative.
 * `sum_norm_d1sym_sq_div_Del0`: the weights `|∂¹_λ|²/Δ₀` of `σ_{μν}` sum to one.
+* `star_d1sym_dotProduct_d1sym_ne_zero`: `|∂¹(p)|² ≠ 0` for `p ∈ [-π, π]^4 \ {0}`.
 
 ## Implementation notes
 
@@ -188,5 +190,35 @@ theorem sum_norm_d1sym_sq_div_Del0 {p : Fin 4 → ℝ} (h : Del0 p ≠ 0) :
     ∑ l, ‖d1sym p l‖ ^ 2 / Del0 p = 1 := by
   rw [← sum_div]
   exact div_self h
+
+/-- `|∂¹(p)|² = ∂¹(p)^* ∂¹(p) ≠ 0` for `p ∈ [-π, π]^4 \ {0}`: it is `Δ₀(p)` (`Del0_pos`). -/
+theorem star_d1sym_dotProduct_d1sym_ne_zero {p : Fin 4 → ℝ} (hp : ∀ μ, |p μ| ≤ Real.pi)
+    (hp0 : p ≠ 0) : star (d1sym p) ⬝ᵥ d1sym p ≠ 0 := by
+  have h : star (d1sym p) ⬝ᵥ d1sym p = ((MomentumMinimal.nsq (d1sym p) : ℝ) : ℂ) := by
+    simp only [dotProduct, Pi.star_apply, RCLike.star_def, Complex.conj_mul',
+      MomentumMinimal.nsq, Complex.ofReal_sum, Complex.ofReal_pow]
+  rw [h, nsq_d1sym, Complex.ofReal_ne_zero]
+  exact (Del0_pos hp hp0).ne'
+
+/-- **The average of ratio `1` has the symbol `u = 1`**: `u_1(p) = ∏_ν sin(p_ν/2)/sin(p_ν/2) = 1`
+(with the value `1` where the sine vanishes). -/
+@[simp]
+theorem uk_one (p : Fin 4 → ℝ) : uk 1 p = 1 :=
+  prod_eq_one fun ν _ ↦ by
+    rw [uf]
+    split_ifs with h
+    · rfl
+    · simp only [Nat.cast_one, mul_one, one_mul] at h ⊢
+      exact div_self h
+
+/-- **The average of ratio `1` has the symbols `v_μ = 1`**: `v_1(p) = (e^{ip} - 1)/(e^{ip} - 1) = 1`
+(with the value `1` where the denominator vanishes). -/
+@[simp]
+theorem vs_one (p : ℝ) : vs 1 p = 1 := by
+  rw [vs]
+  split_ifs with h
+  · rfl
+  · simp only [Nat.cast_one, div_one, one_mul] at h ⊢
+    exact div_self h
 
 end CoreLean.MomentumSymbols

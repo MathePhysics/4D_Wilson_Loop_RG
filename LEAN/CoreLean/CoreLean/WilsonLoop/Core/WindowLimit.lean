@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.OneLoopTotal
-import CoreLean.WilsonLoop.Core.WindowIdentity
+import CoreLean.WilsonLoop.Core.BarePolarisation
 
 /-!
 # The limit of the window identity along the chain
@@ -16,7 +15,9 @@ limit along the chain `𝔗_∞` part by part.  On the torus `𝕋_m` of the cha
   `V_{j+1} = a_{j+1} Q_{j+1} H_k B` of the level `j + 1` (`S-lem:level-lift`(iv)), and tends to the
   form of the symbol `Π^{(j)}_𝒥` (`ZeroCouplingSetting.currentTermSymbol`) on them, so that the
   current tends to `currentTotalForm`;
-* the coset sum of `-F_0` tends to the form `bareFromTopForm` of the bare symbol `Ψ̃_0`.
+* the coset sum of `-F_0` is read on the fields `V_0 = a_0 H_k B` of the bare level
+  (`S-lem:level-lift`(iv) at `j = 0`), and tends to the form `bareFromTopForm` of the bare symbol
+  `Ψ̃_0` (`bareCurlSymbol`).
 
 These give Steps 1–2 in the form which Step 3 uses
 (`exists_gaussianTotal_symbol_sub_windowForms_le`), with the symbols `Π_{F_k}(p)` and `Π^{(j)}_𝒥`
@@ -34,23 +35,22 @@ of the source.
   read on its level (`S-lem:level-lift`(iv), `S-lem:infinite-volume`); **sorried**.
 * `ZeroCouplingSetting.exists_windowCurrent_symbol_sub_currentTotalForm_le`: the current, the sum
   over the levels.
-* `exists_windowBareFunctional_symbol_sub_bareFromTopForm_le`: `S-prop:bare-polarisation` and the
-  limit of the bare part; **sorried**.
+* `ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le`: the bare part, read
+  on the bare level (`S-lem:level-lift`(iv) at `j = 0`, `S-lem:infinite-volume`); **sorried**.
+* `exists_windowBareFunctional_symbol_sub_bareFromTopForm_le`: the limit of the bare part is the
+  form of `Ψ̃_0`, from the former and `S-prop:bare-from-top`, "The lift".
 * `exists_gaussianTotal_symbol_sub_windowForms_le`: **Steps 1–2**.
 
 ## Implementation notes
 
-* The bare symbol `Ψ̃_0` is not yet defined:
-  `exists_windowBareFunctional_symbol_sub_bareFromTopForm_le` states that a symbol with the
-  properties of `S-prop:bare-polarisation` exists and is the limit of the bare part, and
-  Steps 1–2 keep it existential.
 * The term of the current is read on its level as one statement,
-  `exists_windowCurrentTerm_symbol_sub_symbolForm_le`, which contains both `S-lem:level-lift`(iv)
-  and the limit along the chain: on a torus the coset sum of `𝒥^{(j)}` over the cosets of `p` in
-  `T^{(k)}` is the sum over the aliases `p + l` of the sums of the level over the cosets of
-  `T^{(k)}` lying above the cosets `𝒪 ≠ ℤp`, which omit, besides `ℤ(p + l)`, a set of points of
-  the level independent of `m` (Step 2); only in the limit is it the form of the symbol of the
-  level.
+  `exists_windowCurrentTerm_symbol_sub_symbolForm_le`, and so is the bare part
+  (`exists_windowBareFunctional_symbol_sub_symbolForm_le`); each contains both
+  `S-lem:level-lift`(iv) and the limit along the chain: on a torus the coset sum of `𝒥^{(j)}` (or
+  of `-F_0`) over the cosets of `p` in `T^{(k)}` is the sum over the aliases `p + l` of the sums of
+  the level over the cosets of `T^{(k)}` lying above the cosets `𝒪 ≠ ℤp`, which omit, besides
+  `ℤ(p + l)`, a set of points of the level independent of `m` (Step 2); only in the limit is it the
+  form of the symbol of the level.
 
 ## References
 
@@ -170,6 +170,35 @@ theorem exists_windowCurrentTerm_symbol_sub_symbolForm_le [ConnectedSpace G.carr
   have _ := @tendsto_currentWindowSymbol
   sorry
 
+/-- **The bare part, read on the bare level** (Supplement `S-prop:one-loop-window`, Step 2:
+"`-F_0` … by `S-lem:level-lift`(iv) … evaluated on the lifts `a_0 H_k B` …; by
+`S-lem:infinite-volume`, as `m → ∞` these sums converge to the alias sums of the symbols of
+`S-prop:bare-polarisation`"): in the regime, for every step `n + 1` and every momentum `p ≢ 0`,
+`2p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
+`|c^* Π̂_{-F_0}(q) c - |T^{(k)}|⁻¹ R_0(V_0)| ≤ ε(m) |c|²`, for the symbol at the plane wave of the
+bare part (`windowBareFunctional`) at the label `q` of momentum `p` on every torus `𝕋_m` of the
+chain which admits the step, and the form `R_0` (`symbolForm`) of the bare symbol `Ψ_0`
+(`bareSymbol`) read at the momenta `θ` of the bare lattice `T^{(0)}`, on the field `V_0` of the
+level `0` which the plane wave `c e^{ip·y}` induces (`levelField`).  At the level `0` the lift of
+`S-lem:level-lift`(iv) is exact on the Landau configuration, `U(B) = e^{i a_0 𝓗(B)}`; the coset sum
+over the cosets of `p` in `T^{(k)}` is the sum over the aliases `p + l` of the sums of the bare
+lattice over the cosets lying above the cosets `𝒪 ≠ ℤp`, which omit a set of points independent
+of `m`, so that only the limit is the form of `Ψ_0`. -/
+theorem exists_windowBareFunctional_symbol_sub_symbolForm_le [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
+      IsWindowMomentum p →
+        ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+            ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+              ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
+                  (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+                    symbolForm (fun θ ↦ bareSymbol G (momentum θ))
+                      (levelField (P.chainScales n m) (n + 1) 0 q c)‖ ≤ ε m * nsq c := by
+  -- the bare symbol is the limit of the coset sums of the bare tori
+  have _ := @tendsto_bareCosetSymbol
+  sorry
+
 /-- **The current tends to the total of its symbols** (Supplement `S-prop:one-loop-window`, Step 2,
 and `S-prop:current-total`, "The lift": "the sum over `j` is `Π_{𝒥_k}`"): in the regime, for every
 step `n + 1` and every momentum `p ≢ 0`, `2p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
@@ -214,48 +243,61 @@ theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.ca
 
 end ZeroCouplingSetting
 
-/-- **The bare polarisation and the limit of the bare part** (Supplement `S-prop:bare-polarisation`
-and `S-prop:one-loop-window`, Step 2: "`-F_0` … by `S-lem:level-lift`(iv) … evaluated on the lifts
-`a_0 H_k B` …; by `S-lem:infinite-volume`, as `m → ∞` these sums converge to the alias sums of the
-symbols of `S-prop:bare-polarisation`, which are `|T^{(k)}|⁻¹` times the forms
-`Π_{-F_0}(B_+^*, B_+)` of `S-prop:bare-from-top`"): there is a symbol `Ψ` of the `2`-forms of the
-bare lattice with `Ψ(ξ) = c ln(1/|ξ|²) + R_0(ξ)`, `R_0` bounded (`IsBarePolarisationSymbol`, `c` the
-one-loop coefficient of `G`), such that in the regime, for every step `n + 1` and every momentum
-`p ≢ 0`, `2p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
-`|c^* Π̂_{-F_0}(q) c - Π_{-F_0}[c]| ≤ ε(m) |c|²` for the symbol at the plane wave of the bare part
-(`windowBareFunctional`) at the label `q` of momentum `p` on every torus `𝕋_m` of the chain which
-admits the step, with the form `bareFromTopForm` of `Ψ`.
+/-- **The limit of the bare part** (Supplement `S-prop:one-loop-window`, Step 2: "`-F_0` … by
+`S-lem:level-lift`(iv) … evaluated on the lifts `a_0 H_k B` …; by `S-lem:infinite-volume`, as
+`m → ∞` these sums converge to the alias sums of the symbols of `S-prop:bare-polarisation`, which
+are `|T^{(k)}|⁻¹` times the forms `Π_{-F_0}(B_+^*, B_+)` of `S-prop:bare-from-top`"): in the regime,
+for every step `n + 1` and every momentum `p ≢ 0`, `2p ≢ 0` modulo `2π`, there are numbers
+`ε(m) → 0` with `|c^* Π̂_{-F_0}(q) c - Π_{-F_0}[c]| ≤ ε(m) |c|²` for the symbol at the plane wave of
+the bare part (`windowBareFunctional`) at the label `q` of momentum `p` on every torus `𝕋_m` of the
+chain which admits the step, with the form `bareFromTopForm` of the bare symbol `Ψ̃_0`
+(`bareCurlSymbol`), which has the properties of `S-prop:bare-polarisation`
+(`isBarePolarisationSymbol_bareCurlSymbol`).
 
-The source's `Ψ̃_0` is a definite object, the symbol of the polarisation of `F_0` on the bare
-lattice; it is not yet defined, and the statement asserts the existence of a symbol with its
-properties. -/
+The proof reads the bare part on the bare level
+(`ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le`) and writes the form
+of `Ψ_0 = ½ d̂^* Ψ̃_0 d̂` on the field `a_0 H_k B` as the alias sum (`S-prop:bare-from-top`, "The
+lift": `inv_cellNum_pow_mul_symbolForm_bareSymbol_levelField_zero`). -/
 theorem exists_windowBareFunctional_symbol_sub_bareFromTopForm_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
-    ∃ Ψ : (Fin 4 → ℝ) → Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
-      IsBarePolarisationSymbol G.oneLoopCoefficient Ψ ∧
-      ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
-        IsWindowMomentum p →
-          ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-            ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-              ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
-                ∀ c : Fin 4 → ℂ,
-                  ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
-                      bareFromTopForm Ψ (Blocks.half L (n + 1)) p c‖ ≤ ε m * nsq c := by
-  sorry
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
+      IsWindowMomentum p →
+        ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+            ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
+              ∀ c : Fin 4 → ℂ,
+                ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
+                    bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c‖ ≤
+                  ε m * nsq c := by
+  filter_upwards [ZeroCouplingSetting.exists_windowBareFunctional_symbol_sub_symbolForm_le
+    hsimple] with P hP n p hp
+  obtain ⟨ε, hε, h⟩ := hP n p hp
+  refine ⟨ε, hε, fun m hm q hq c ↦ ?_⟩
+  have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
+    (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
+  have e : (((P.chainScales n m).cellNum (n + 1) : ℂ) ^ 4)⁻¹ *
+        symbolForm (fun θ ↦ bareSymbol G (momentum θ))
+          (levelField (P.chainScales n m) (n + 1) 0 q c) =
+      bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) (momentum q) c :=
+    inv_cellNum_pow_mul_symbolForm_bareSymbol_levelField_zero G hsimple _ hk
+      (hp.label_ne_zero hq) c
+  rw [← hq, ← e]
+  exact h m hm q hq c
 
 /-- **Steps 1–2 of the one-loop window** (Supplement `S-prop:one-loop-window`, Step 1:
 `S-eq:window-identity` on each torus; Step 2: its limit along the chain), with the symbols of the
-three functionals and their properties: there is a symbol `Ψ` of the bare polarisation
-(`S-prop:bare-polarisation`, `IsBarePolarisationSymbol` with the one-loop coefficient `c`) and a
-constant `C_𝒥 ≥ 0` such that in the regime the symbols `Π^{(j)}_𝒥` of the terms of the current
-(`ZeroCouplingSetting.currentTermSymbol`) have the bounds of `S-prop:current-terms` with `C_𝒥`, and
-for every compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2π` there is a number
-`C_T` (`S-prop:top-level`) such that for every step `n + 1` and `p ∈ 𝒦` the symbol
-`Π_{F_{n+1}}(p)` of the top level (`ZeroCouplingSetting.topLevelSymbol`) has
-`‖Π_{F_{n+1}}(p)‖ ≤ C_T`, and there are numbers `ε(m) → 0` with
+three functionals: there is a constant `C_𝒥 ≥ 0` such that in the regime the symbols `Π^{(j)}_𝒥`
+of the terms of the current (`ZeroCouplingSetting.currentTermSymbol`) have the bounds of
+`S-prop:current-terms` with `C_𝒥`, and for every compact set `𝒦` of momenta with `p ≢ 0` and
+`2p ≢ 0` modulo `2π` there is a number `C_T` (`S-prop:top-level`) such that for every step
+`n + 1` and `p ∈ 𝒦` the symbol `Π_{F_{n+1}}(p)` of the top level
+(`ZeroCouplingSetting.topLevelSymbol`) has `‖Π_{F_{n+1}}(p)‖ ≤ C_T`, and there are numbers
+`ε(m) → 0` with
 `|c^* Π̂_ℒ(p) c - (c^* Π_{F_{n+1}}(p) c + Π_{-F_0}[c] + Π_{𝒥}[c])| ≤ ε(m) |c|²`
 on every torus `𝕋_m` of the chain which admits the step and on which `p` is a momentum, for every
-amplitude `c`, with the forms `bareFromTopForm` and `currentTotalForm` of the source.
+amplitude `c`, with the forms `bareFromTopForm` of the bare symbol `Ψ̃_0` (`bareCurlSymbol`) and
+`currentTotalForm` of the source.  The properties of `Ψ̃_0` are those of
+`S-prop:bare-polarisation` (`isBarePolarisationSymbol_bareCurlSymbol`).
 
 The proof is the source's Steps 1–2: the window identity for the symbols at the plane waves
 (`ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window`) and the limits of its four parts
@@ -264,16 +306,11 @@ The proof is the source's Steps 1–2: the window identity for the symbols at th
 `exists_windowBareFunctional_symbol_sub_bareFromTopForm_le`,
 `ZeroCouplingSetting.exists_windowCurrent_symbol_sub_currentTotalForm_le`), with the properties of
 the limits `S-prop:top-level` (`ZeroCouplingSetting.exists_norm_topLevelSymbol_le`),
-`S-prop:bare-polarisation` and `S-prop:current-terms`
-(`ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`).
-
-**Deviation.**  The bare symbol `Ψ̃_0` is existentially quantified, as in
-`exists_windowBareFunctional_symbol_sub_bareFromTopForm_le`; the two other symbols are the
-source's. -/
+and `S-prop:current-terms`
+(`ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`). -/
 theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
-    ∃ Ψ : (Fin 4 → ℝ) → Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
-      IsBarePolarisationSymbol G.oneLoopCoefficient Ψ ∧ ∃ CJ : ℝ, 0 ≤ CJ ∧
+    ∃ CJ : ℝ, 0 ≤ CJ ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         (∀ j, IsCurrentTermSymbol (P.currentTermSymbol j) CJ) ∧
         ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
@@ -285,15 +322,14 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
                   ∀ c : Fin 4 → ℂ,
                     ‖star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) -
                         (star c ⬝ᵥ (P.topLevelSymbol n p *ᵥ c) +
-                          bareFromTopForm Ψ (Blocks.half L (n + 1)) p c +
+                          bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c +
                           currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c)‖ ≤
                       ε m * nsq c := by
-  obtain ⟨Ψ, hΨ, hbare⟩ := exists_windowBareFunctional_symbol_sub_bareFromTopForm_le (L := L)
-    hsimple
   obtain ⟨CJ, hCJ, hJ⟩ := ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol
     (L := L) hsimple
-  refine ⟨Ψ, hΨ, CJ, hCJ, ?_⟩
-  filter_upwards [hJ, hbare, ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window,
+  refine ⟨CJ, hCJ, ?_⟩
+  filter_upwards [hJ, exists_windowBareFunctional_symbol_sub_bareFromTopForm_le hsimple,
+    ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window,
     ZeroCouplingSetting.exists_norm_topLevelSymbol_le hsimple,
     ZeroCouplingSetting.exists_windowCosetTerm_symbol_le hsimple,
     ZeroCouplingSetting.exists_windowTopFunctional_symbol_sub_le hsimple,
@@ -315,11 +351,11 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   set T := P.topLevelSymbol n p
   have e : star c ⬝ᵥ ((Z + A + planeWaveSymbol (P.windowBareFunctional n m q) q +
         planeWaveSymbol (P.windowCurrent n m q) q) *ᵥ c) -
-      (star c ⬝ᵥ (T *ᵥ c) + bareFromTopForm Ψ (Blocks.half L (n + 1)) p c +
+      (star c ⬝ᵥ (T *ᵥ c) + bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c +
         currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c) =
       star c ⬝ᵥ (Z *ᵥ c) + star c ⬝ᵥ ((A - T) *ᵥ c) +
         (star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
-          bareFromTopForm Ψ (Blocks.half L (n + 1)) p c) +
+          bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c) +
         (star c ⬝ᵥ (planeWaveSymbol (P.windowCurrent n m q) q *ᵥ c) -
           currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c) := by
     simp only [add_mulVec, sub_mulVec, dotProduct_add, dotProduct_sub]
@@ -330,7 +366,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   rw [e]
   calc _ ≤ ‖star c ⬝ᵥ (Z *ᵥ c)‖ + ‖star c ⬝ᵥ ((A - T) *ᵥ c)‖ +
         ‖star c ⬝ᵥ (planeWaveSymbol (P.windowBareFunctional n m q) q *ᵥ c) -
-          bareFromTopForm Ψ (Blocks.half L (n + 1)) p c‖ +
+          bareFromTopForm (bareCurlSymbol G) (Blocks.half L (n + 1)) p c‖ +
         ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCurrent n m q) q *ᵥ c) -
           currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c‖ :=
         norm_add₄_le
