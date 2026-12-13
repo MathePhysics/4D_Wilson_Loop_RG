@@ -42,6 +42,7 @@ of `ρ` onto the characters `ψ` of `H` with `ψ ∘ f = χ` (`Representation.is
 * `Representation.isotypic_eq_iInf_eigenspace`, `Representation.isotypic_zero`,
   `Representation.asAlgebraHom_apply_of_mem_isotypic`, `Representation.mapsTo_isotypic`.
 * `Representation.isotypicProj_mem_isotypic`, `Representation.isotypicProj_apply_of_mem`,
+  `Representation.isotypicProj_apply_of_mem_of_ne`,
   `Representation.range_isotypicProj`, `Representation.isotypicProj_zero`,
   `Representation.completeOrthogonalIdempotents_isotypicProj`,
   `Representation.isInternal_isotypic`, `Representation.det_eq_prod_det_isotypic`,
@@ -178,6 +179,12 @@ theorem isotypicProj_apply_of_mem {χ : AddChar H k} {v : V} (hv : v ∈ ρ.isot
     ρ.isotypicProj χ v = v := by
   rw [isotypicProj, ρ.asAlgebraHom_apply_of_mem_isotypic hv, AddChar.lift_idempotent]
   simp
+
+variable {ρ} in
+/-- **The isotypic projection of `χ'` annihilates the isotypic component of `χ ≠ χ'`.** -/
+theorem isotypicProj_apply_of_mem_of_ne {χ χ' : AddChar H k} (hχ : χ ≠ χ') {v : V}
+    (hv : v ∈ ρ.isotypic χ) : ρ.isotypicProj χ' v = 0 := by
+  simp [isotypicProj, ρ.asAlgebraHom_apply_of_mem_isotypic hv, AddChar.lift_idempotent, hχ.symm]
 
 /-- **The range of the isotypic projection of `χ` is the isotypic component of `χ`.** -/
 theorem range_isotypicProj (χ : AddChar H k) :

@@ -34,6 +34,8 @@ projections, and Schur complements are taken fibrewise".
   `AddAction.FundamentalChart.ofFree`: the chart of a free action, by a choice of a point in each
   orbit (`AddAction.selfEquivOrbitsQuotientProd`);
   `AddAction.FundamentalChart.self`: the chart of `H` acting on itself, with a one-point cell;
+  `AddAction.FundamentalChart.ofAddMonoidHom`: the chart of the translations through a
+  homomorphism `φ`, from a transversal of its range;
   `AddAction.FundamentalChart.prodSnd`: the chart of `ι × X` (the bonds) from that of `X`.
 * `Representation.blochWave c χ v`: the Bloch wave `h +ᵥ d ↦ χ(h) v(d)`.
 * `Representation.blochRestrict k c f`: the restriction `d ↦ f(0 +ᵥ d)` to the cell.
@@ -120,6 +122,31 @@ theorem prodSnd_equiv_apply (ι : Type*) (h : H) (p : ι × D) :
   rfl
 
 end prodSnd
+
+section ofAddMonoidHom
+
+variable {M : Type*} [AddMonoid M]
+
+/-- **The chart of the translations through a homomorphism, from a transversal**: if
+`(h, d) ↦ φ h + ι d` is bijective, it is a fundamental chart of the action of `H` on `M` by the
+translations `x ↦ φ h + x` (`AddAction.compHom`); `ι` embeds the cell. -/
+noncomputable def ofAddMonoidHom (φ : H →+ M) (ι : D → M)
+    (hι : Function.Bijective fun p : H × D ↦ φ p.1 + ι p.2) :
+    @FundamentalChart H D M _ (AddAction.compHom M φ) :=
+  letI := AddAction.compHom M φ
+  { equiv := Equiv.ofBijective _ hι
+    vadd_equiv := fun g h d ↦ by
+      change φ g + (φ h + ι d) = φ (g + h) + ι d
+      rw [map_add, add_assoc] }
+
+@[simp]
+theorem ofAddMonoidHom_equiv_apply (φ : H →+ M) (ι : D → M)
+    (hι : Function.Bijective fun p : H × D ↦ φ p.1 + ι p.2) (h : H) (d : D) :
+    letI := AddAction.compHom M φ
+    (ofAddMonoidHom φ ι hι).equiv (h, d) = φ h + ι d :=
+  rfl
+
+end ofAddMonoidHom
 
 end AddAction.FundamentalChart
 

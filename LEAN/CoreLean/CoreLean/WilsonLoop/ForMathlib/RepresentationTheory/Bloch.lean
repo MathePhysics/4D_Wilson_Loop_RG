@@ -38,7 +38,8 @@ fundamental domain they are the Bloch waves (`ForMathlib/RepresentationTheory/Bl
 
 * `Representation.completeOrthogonalIdempotents_blochProj`,
   `Representation.range_blochProj_eq_iSup`, `Representation.blochProj_eq_isotypicProj`,
-  `Representation.range_blochProj`, `Representation.blochProj_intertwining`,
+  `Representation.range_blochProj`, `Representation.blochProj_apply_of_mem_isotypic`,
+  `Representation.isotypicProj_comp_blochProj_of_ne`, `Representation.blochProj_intertwining`,
   `Representation.commute_blochProj`, `Representation.det_eq_prod_det_bloch`.
 * `Representation.completeOrthogonalIdempotents_realBlochProj`,
   `Representation.realBlochProj_eq_zero`, `Representation.range_realBlochProj`,
@@ -175,6 +176,29 @@ theorem blochProj_intertwining {σ : Representation ℂ (Multiplicative G) W} {f
   obtain ⟨ψ, rfl⟩ := QuotientAddGroup.mk_surjective O
   rw [blochProj_eq_isotypicProj, blochProj_eq_isotypicProj]
   exact hf.comp_asAlgebraHom _
+
+variable {ρ ψ₀} in
+/-- **The Bloch projection of the coset of `ψ` fixes the isotypic component of `ψ`.** -/
+theorem blochProj_apply_of_mem_isotypic {ψ : AddChar G ℂ} {v : V} (hv : v ∈ ρ.isotypic ψ) :
+    ρ.blochProj ψ₀ ψ v = v := by
+  classical
+  rw [blochProj, LinearMap.sum_apply, Finset.sum_eq_single_of_mem ψ (by simp)]
+  · exact isotypicProj_apply_of_mem hv
+  · exact fun ψ' _ hψ' ↦ isotypicProj_apply_of_mem_of_ne (Ne.symm hψ') hv
+
+variable {ψ₀} in
+/-- **The isotypic projection of a character off a coset kills the Bloch block of the coset.** -/
+theorem isotypicProj_comp_blochProj_of_ne {ψ : AddChar G ℂ}
+    {O : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀}
+    (hψ : (ψ : AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) ≠ O) :
+    ρ.isotypicProj ψ ∘ₗ ρ.blochProj ψ₀ O = 0 := by
+  classical
+  refine LinearMap.ext fun v ↦ ?_
+  rw [LinearMap.comp_apply, blochProj, LinearMap.sum_apply, map_sum, LinearMap.zero_apply]
+  refine Finset.sum_eq_zero fun ψ' hψ' ↦ isotypicProj_apply_of_mem_of_ne ?_
+    (isotypicProj_mem_isotypic _ ψ' _)
+  rintro rfl
+  exact hψ (Finset.mem_filter.1 hψ').2
 
 /-- **An operator which commutes with the translations `T_p` is block-diagonal in the Bloch
 cosets.** -/
