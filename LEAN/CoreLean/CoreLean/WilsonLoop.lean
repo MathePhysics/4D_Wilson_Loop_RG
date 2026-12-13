@@ -199,6 +199,7 @@ import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
+import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianCubesBox
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
@@ -438,6 +439,7 @@ import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
 import CoreLean.WilsonLoop.Core.SmallOldComponents
+import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.StageCascade
 import CoreLean.WilsonLoop.Core.StageData
 import CoreLean.WilsonLoop.Core.StageGaugeAction

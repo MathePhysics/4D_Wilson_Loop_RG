@@ -2,7 +2,7 @@ import CoreLean.RelativeAverageG
 import CoreLean.UnitLocalFieldProof
 import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
-import CoreLean.WilsonLoop.Core.JacobianCubesBox
+import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
@@ -36,14 +36,14 @@ derives the complex part from `unitLocalField`.
   the bonds of the two blocks of `c` lie in `□̃⁹`.
 
 * `CoreLean.WilsonLoop.CubeSystem.mem_localFieldCube_iff_dinf_le`,
-  `CoreLean.WilsonLoop.CubeSystem.cast_mem_unionSites_jacobianCubes_of_mem_localFieldCube`,
-  `CoreLean.WilsonLoop.CubeSystem.liftNear_mem_jacobianBox_of_mem_localFieldCube`: for `L ≥ 10`,
-  `□̃⁹` lies in `X_c` and lifts into the box of the covering space about `c`
-  (`CubeSystem.jacobianBox`).
+  `CoreLean.WilsonLoop.CubeSystem.dinf_le_of_mem_localFieldCube`: `□̃⁹` is the ball of radius
+  `10 M_w L^n` about `c_-`, inside the ball of radius `M L^n` for `L ≥ 10`.
 
-The bridges which are not yet proved are named statements: the configurations of the pairs are
-small on `□̃⁹` (`smallWith_localFieldCube_of_isPairSpaceRep`), and the averages `M^n` of these
-configurations take the first branch on the bonds of the two blocks of `c`
+* `CoreLean.WilsonLoop.CubeSystem.smallWith_localFieldCube_of_isPairSpaceRep`: the
+  configurations of the pairs are small on `□̃⁹` (from `IsPairSpaceRep.isSmallOn_jacobianBall`).
+
+The bridge which is not yet proved is a named statement: the averages `M^n` of the configurations
+small on `□̃⁹` take the first branch on the bonds of the two blocks of `c`
 (`levelAverage_eq_Vq_of_smallWith`).
 
 ## Implementation notes
@@ -151,27 +151,6 @@ theorem dinf_le_of_mem_localFieldCube (hL : 10 ≤ C.L) {hn : n + 1 ≤ C.k}
   rw [M, show C.eM = C.eM - 1 + 1 by omega, pow_succ, mul_comm]
   exact Nat.mul_le_mul_left _ hL
 
-/-- **`□̃⁹ ⊆ X_c`** for `L ≥ 10` (Core, the proof of `lem:pair-terms`(i): `□̃⁹` lies in `X_c^-`,
-the union of the cubes of `π_{n+1}` near `c_-`). -/
-theorem cast_mem_unionSites_jacobianCubes_of_mem_localFieldCube (hL : 10 ≤ C.L)
-    {hn : n + 1 ≤ C.k} {c : Fin 4 × Site (C.cellNum (n + 1))}
-    {x : Site (SequenceAverages.N0 (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT))}
-    (hx : x ∈ C.localFieldCube hn c) :
-    x.cast (C.size_eq_N0_seqDomOf _ _).symm ∈
-      (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) :=
-  mem_unionSites_jacobianCubes_of_dinf_le hn c (dinf_le_of_mem_localFieldCube hL hx)
-
-/-- **`□̃⁹` lifts into the box about `c`** for `L ≥ 10` (Core, the proof of `lem:pair-terms`(i):
-the box of the covering space of `def:pair-space`(i) on which the real part of a pair has a small
-gauge contains the lift of `□̃⁹`). -/
-theorem liftNear_mem_jacobianBox_of_mem_localFieldCube (hL : 10 ≤ C.L) {hn : n + 1 ≤ C.k}
-    {c : Fin 4 × Site (C.cellNum (n + 1))}
-    {x : Site (SequenceAverages.N0 (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT))}
-    (hx : x ∈ C.localFieldCube hn c) :
-    liftNear ((C.cells (n + 1) hn).centre c.2) (x.cast (C.size_eq_N0_seqDomOf _ _).symm) ∈
-      (C.jacobianBox hn c).sites :=
-  liftNear_mem_jacobianBox (dinf_le_of_mem_localFieldCube hL hx)
-
 variable (C) in
 /-- **Upstream's point of the torus of a point `y` of `T^{(j)}`**, on the sequence of domains
 `C.seqDomOf e he`, is the centre of the cell of `y` (`DomainSeq.levelPoint_cast`); the point is
@@ -235,14 +214,10 @@ theorem smallWith_localFieldCube_of_isPairSpaceRep (hL : 28 ≤ C.L) (P : PairSp
         ((C.levelGrid n hn).jacobianCubes C.L C.M c)) ((C.spacing 0 : ℂ) • A')).cast
         (C.size_eq_N0_seqDomOf _ _))
       (4 * C.M * P.Br * α₀ / C.L) (2 * α₁ / C.L) := by
-  -- the real part has a gauge on the box `□'` about `c` (`lem:space-admissible`, "The units")
-  have _hbox := hq.hasGaugeOn_jacobianBox P.Br_nonneg h₀ hX
-  -- the geometry: `□̃⁹` lies in `X_c` and lifts into the box
-  have _ := @cast_mem_unionSites_jacobianCubes_of_mem_localFieldCube
-  have _ := @liftNear_mem_jacobianBox_of_mem_localFieldCube
-  -- the lift carries the bonds of `□̃⁹` to bonds of the box (the gauge of the box descends)
-  have _ := @liftNear_add_unit
-  sorry
+  -- small on the ball of radius `M a_n` about `c_-`, which contains `□̃⁹` since `L ≥ 10`
+  rw [smallWith_iff_isSmallOn, seqDomOf_L]
+  exact ((hq.isSmallOn_jacobianBall P.Br_nonneg h₀ h₁ hX).cast _).mono
+    (fun _ hx ↦ dinf_le_of_mem_localFieldCube (by omega) hx) le_rfl le_rfl
 
 variable {r : ℝ} {L : ℕ}
 
