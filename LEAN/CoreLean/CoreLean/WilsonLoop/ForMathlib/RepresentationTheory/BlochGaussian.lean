@@ -1,0 +1,199 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+
+/-!
+# Gaussian integrals over the Bloch blocks
+
+Let `ρ` be a real representation of a finite abelian group `H` (the translations of a torus) on a
+finite-dimensional inner product space `V`, and `ψ₀` a character of `H` (the plane wave of a
+momentum `p`).  A positive invertible operator `A` of `V` which commutes with the translations
+`T_p = ker ψ₀` is block-diagonal in the real Bloch blocks `X_𝒪` of the pairs `{𝒪, -𝒪}` of cosets of
+`ℤψ₀`, so that its Gaussian integral is the product of the Gaussian integrals of its blocks:
+
+`∫_V e^{-⟪x, A x⟫/2} dx = ∏_{{𝒪, -𝒪}} ∫_{X_𝒪} e^{-⟪x, A_𝒪 x⟫/2} dx`,
+
+and its logarithm is the sum over the cosets.  This is Step 1 of the proof of Supplement
+`S-prop:one-loop-window`: "each `log Z^{(j)}` is the sum of its restrictions to the fields of the
+cosets of `p₀`".
+
+The translations act on the functions `X → V` on a set `X` on which `H` acts
+(`Representation.translation`); on the inner product space `PiLp 2 (fun _ : X ↦ V)` of their `ℓ²`
+scalar product they form an orthogonal representation (`Representation.translationL2`).
+
+## Main definitions
+
+* `Representation.translationL2 𝕜 V H X`: the translations on `PiLp 2 (fun _ : X ↦ V)`.
+* `Representation.blochGaussianIntegral ρ ψ₀ A j`: the Gaussian integral of the block of `A` on the
+  real Bloch block of `j`.
+
+## Main statements
+
+* `Representation.isUnitary_translationL2`: the translations preserve the `ℓ²` scalar product.
+* `Representation.IsUnitary.commute_of_inner_map_map`: an operator whose form is invariant under a
+  unitary `ρ g` commutes with it.
+* `Representation.sum_finrank_blochBlock`: the dimensions of the blocks add up to that of `V`.
+* `Representation.IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`,
+  `Representation.IsKerIntertwining.log_integral_exp_neg_inner_div_two_eq_add_sum`: **the Gaussian
+  integral of an operator which commutes with `T_p` is the product of those of its blocks**, and
+  its logarithm the term of `ℤψ₀` plus the sum over the cosets `𝒪 ≠ ℤψ₀`.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`), `S-sec:symbols` ("Cosets"), `S-prop:one-loop-window`
+  (Step 1).
+-/
+
+open Finset MeasureTheory Module Real
+open scoped InnerProductSpace RealInnerProductSpace
+
+namespace Representation
+
+/-! ### The translations on `ℓ²` -/
+
+section TranslationL2
+
+variable (𝕜 V H X : Type*) [RCLike 𝕜] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
+  [AddCommGroup H] [AddAction H X]
+
+/-- **The translations on the `ℓ²` functions**: `H` acts on `PiLp 2 (fun _ : X ↦ V)` by
+`(g · f)(x) = f(g +ᵥ x)`, the translation representation (`Representation.translation`) on the
+inner product space of the scalar product `⟪f, f'⟫ = Σ_x ⟪f x, f' x⟫`. -/
+noncomputable def translationL2 : Representation 𝕜 (Multiplicative H) (PiLp 2 fun _ : X ↦ V) :=
+  (translation 𝕜 V H X).transport (WithLp.linearEquiv 2 𝕜 (X → V)).symm
+
+variable {𝕜 V H X}
+
+@[simp]
+theorem translationL2_apply (g : Multiplicative H) (f : PiLp 2 fun _ : X ↦ V) (x : X) :
+    (translationL2 𝕜 V H X g f).ofLp x = f.ofLp (Multiplicative.toAdd g +ᵥ x) :=
+  rfl
+
+/-- **The translations preserve the `ℓ²` scalar product.** -/
+theorem isUnitary_translationL2 [Fintype X] : (translationL2 𝕜 V H X).IsUnitary := fun g f f' ↦ by
+  simp only [PiLp.inner_apply, translationL2_apply]
+  exact Fintype.sum_equiv (MulAction.toPerm g : Equiv.Perm X) _ _ fun _ ↦ rfl
+
+end TranslationL2
+
+/-! ### Operators which commute with a unitary representation -/
+
+section Commute
+
+variable {𝕜 G V : Type*} [RCLike 𝕜] [Group G] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
+  {ρ : Representation 𝕜 G V}
+
+/-- **An operator whose form is invariant under a unitary `ρ g` commutes with it**: if
+`⟪A (ρ g v), ρ g w⟫ = ⟪A v, w⟫` for all `v`, `w`, then `A ρ g = ρ g A`. -/
+theorem IsUnitary.commute_of_inner_map_map (hρ : ρ.IsUnitary) {A : Module.End 𝕜 V} {g : G}
+    (h : ∀ v w, ⟪A (ρ g v), ρ g w⟫_𝕜 = ⟪A v, w⟫_𝕜) : Commute A (ρ g) := by
+  refine LinearMap.ext fun v ↦ ext_inner_right 𝕜 fun w ↦ ?_
+  have hw : ρ g (ρ g⁻¹ w) = w := by
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, ← hw, h, hρ.inner_map_map]
+
+end Commute
+
+/-! ### The dimensions of the blocks -/
+
+variable {H V : Type*} [AddCommGroup H] [Fintype H] [NormedAddCommGroup V]
+  [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (ρ : Representation ℝ (Multiplicative H) V)
+  (ψ₀ : AddChar H ℂ)
+
+/-- **The dimensions of the real Bloch blocks add up to the dimension of `V`**: the blocks of the
+pairs `{𝒪, -𝒪}` are complementary.  The real Bloch projections are idempotents which add up to the
+identity (`completeOrthogonalIdempotents_realBlochProj`), and the trace of an idempotent is the
+dimension of its range. -/
+theorem sum_finrank_blochBlock :
+    ∑ j ∈ univ.image ψ₀.blochPair, finrank ℝ (ρ.blochBlock ψ₀ j) = finrank ℝ V := by
+  have hP := ρ.completeOrthogonalIdempotents_realBlochProj ψ₀
+  rw [sum_subset (subset_univ _) fun j _ hj ↦ ?_]
+  · refine Nat.cast_injective (R := ℝ) ?_
+    rw [Nat.cast_sum, ← LinearMap.trace_id, ← Module.End.one_eq_id, ← hP.complete, map_sum]
+    exact sum_congr rfl fun j _ ↦
+      ((LinearMap.IsIdempotentElem.isProj_range _ (hP.idem j)).trace).symm
+  · rw [blochBlock, ρ.realBlochProj_eq_zero ψ₀ fun ⟨ψ, h⟩ ↦
+      hj (h ▸ mem_image_of_mem _ (mem_univ ψ)), LinearMap.range_zero, finrank_bot]
+
+/-! ### Gaussian integrals over the blocks -/
+
+variable [MeasurableSpace V] [BorelSpace V]
+
+/-- **The Gaussian integral of the block of `A` on the real Bloch block of `j`**:
+`∫_{X_j} e^{-⟪x, A_j x⟫/2} dx`, with the volume of the block `X_j` and the block `A_j` of `A`
+(`Representation.blochBlockMap`, a compression, so that the definition is total).  It is
+`(2π)^{dim X_j / 2} det(A_j)^{-1/2}` for `A_j` positive and invertible
+(`LinearMap.IsPositive.integral_exp_neg_inner_div_two`). -/
+noncomputable def blochGaussianIntegral (A : V →ₗ[ℝ] V)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) : ℝ :=
+  ∫ x : ρ.blochBlock ψ₀ j, exp (-⟪x, blochBlockMap ρ ρ ψ₀ A j x⟫ / 2)
+
+variable {ρ ψ₀} {A : V →ₗ[ℝ] V}
+
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- The blocks of a positive operator are positive. -/
+theorem isPositive_blochBlockMap (hA : A.IsPositive)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    (blochBlockMap ρ ρ ψ₀ A j).IsPositive :=
+  hA.compress _
+
+namespace IsKerIntertwining
+
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- The blocks of an invertible operator which commutes with `T_p` are invertible. -/
+theorem isUnit_blochBlockMap (hf : ρ.IsKerIntertwining ρ ψ₀ A) (hA' : IsUnit A)
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hj : j ∈ univ.image ψ₀.blochPair) :
+    IsUnit (blochBlockMap ρ ρ ψ₀ A j) := by
+  have h := (LinearMap.isUnit_iff_isUnit_det A).1 hA'
+  rw [hf.det_eq_prod_det_blochBlockMap, isUnit_iff_ne_zero, prod_ne_zero_iff] at h
+  exact (LinearMap.isUnit_iff_isUnit_det _).2 (h j hj).isUnit
+
+/-- The Gaussian integral of a block of a positive invertible operator which commutes with `T_p`
+is `(2π)^{dim X_j / 2} det(A_j)^{-1/2}`. -/
+theorem blochGaussianIntegral_eq (hf : ρ.IsKerIntertwining ρ ψ₀ A) (hA : A.IsPositive)
+    (hA' : IsUnit A) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj : j ∈ univ.image ψ₀.blochPair) :
+    blochGaussianIntegral ρ ψ₀ A j = (2 * π) ^ ((finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2) /
+      √(LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) :=
+  (isPositive_blochBlockMap hA j).integral_exp_neg_inner_div_two (hf.isUnit_blochBlockMap hA' hj)
+
+/-- **The Gaussian integral of a block is positive** for `A` positive and invertible, commuting
+with `T_p`, on the blocks of the pairs `{𝒪, -𝒪}` (`blochGaussianIntegral_eq`). -/
+theorem blochGaussianIntegral_pos (hf : ρ.IsKerIntertwining ρ ψ₀ A) (hA : A.IsPositive)
+    (hA' : IsUnit A) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj : j ∈ univ.image ψ₀.blochPair) : 0 < blochGaussianIntegral ρ ψ₀ A j := by
+  rw [hf.blochGaussianIntegral_eq hA hA' hj]
+  refine div_pos (by positivity) (sqrt_pos.2 ?_)
+  exact (isPositive_blochBlockMap hA j).det_pos (hf.isUnit_blochBlockMap hA' hj)
+
+/-- **The Gaussian integral of an operator which commutes with `T_p` is the product of the
+Gaussian integrals of its blocks** (Supplement `S-prop:one-loop-window`, Step 1, for a
+normalisation which is a Gaussian integral): for `A` positive and invertible,
+`∫_V e^{-⟪x, A x⟫/2} dx = ∏_{{𝒪, -𝒪}} ∫_{X_𝒪} e^{-⟪x, A_𝒪 x⟫/2} dx`.  The dimensions of the
+blocks add up to that of `V` (`sum_finrank_blochBlock`) and the determinant of `A` is the product
+of those of its blocks (`det_eq_prod_det_blochBlockMap`). -/
+theorem integral_exp_neg_inner_div_two_eq_prod (hf : ρ.IsKerIntertwining ρ ψ₀ A)
+    (hA : A.IsPositive) (hA' : IsUnit A) :
+    ∫ x : V, exp (-⟪x, A x⟫ / 2) =
+      ∏ j ∈ univ.image ψ₀.blochPair, blochGaussianIntegral ρ ψ₀ A j := by
+  rw [hA.integral_exp_neg_inner_div_two hA', prod_congr rfl fun j hj ↦
+    hf.blochGaussianIntegral_eq hA hA' hj, prod_div_distrib, ← sum_finrank_blochBlock ρ ψ₀,
+    hf.det_eq_prod_det_blochBlockMap, Nat.cast_sum, sum_div,
+    rpow_sum_of_pos (by positivity), sqrt_prod _ fun j hj ↦
+      ((isPositive_blochBlockMap hA j).det_pos (hf.isUnit_blochBlockMap hA' hj)).le]
+
+/-- **The logarithm of the Gaussian integral of an operator which commutes with `T_p` is the sum
+of its restrictions to the cosets** (Supplement `S-prop:one-loop-window`, Step 1): the logarithm of
+the Gaussian integral of the block of `ℤψ₀` plus those of the blocks of the cosets `𝒪 ≠ ℤψ₀`. -/
+theorem log_integral_exp_neg_inner_div_two_eq_add_sum (hf : ρ.IsKerIntertwining ρ ψ₀ A)
+    (hA : A.IsPositive) (hA' : IsUnit A) :
+    log (∫ x : V, exp (-⟪x, A x⟫ / 2)) =
+      log (blochGaussianIntegral ρ ψ₀ A (ψ₀.blochPair 0)) +
+        ∑ j ∈ ψ₀.nonzeroBlochPairs, log (blochGaussianIntegral ρ ψ₀ A j) := by
+  rw [hf.integral_exp_neg_inner_div_two_eq_prod hA hA',
+    log_prod fun j hj ↦ (hf.blochGaussianIntegral_pos hA hA' hj).ne',
+    AddChar.sum_image_blochPair]
+
+end IsKerIntertwining
+
+end Representation

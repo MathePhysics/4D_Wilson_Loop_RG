@@ -152,6 +152,19 @@ theorem blochBlockMap_zero (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples
     blochBlockMap ρ σ ψ₀ 0 j = 0 := by
   simp [blochBlockMap]
 
+/-- The block of a sum is the sum of the blocks. -/
+theorem blochBlockMap_add (f g : V →ₗ[ℝ] W)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    blochBlockMap ρ σ ψ₀ (f + g) j = blochBlockMap ρ σ ψ₀ f j + blochBlockMap ρ σ ψ₀ g j := by
+  simp only [blochBlockMap, add_comp, comp_add]
+
+/-- The block of a multiple is the multiple of the block. -/
+@[simp]
+theorem blochBlockMap_smul (c : ℝ) (f : V →ₗ[ℝ] W)
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    blochBlockMap ρ σ ψ₀ (c • f) j = c • blochBlockMap ρ σ ψ₀ f j := by
+  simp only [blochBlockMap, smul_comp, comp_smul]
+
 omit [FiniteDimensional ℝ W] in
 /-- A map which commutes with `T_p` maps each real Bloch block into the block of the same pair. -/
 theorem IsKerIntertwining.mem_blochBlock {f : V →ₗ[ℝ] W} (hf : ρ.IsKerIntertwining σ ψ₀ f)
