@@ -1,5 +1,5 @@
+import CoreLean.WilsonLoop.Core.CubeParameters
 import CoreLean.WilsonLoop.Core.DeterminantPolymers
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.StepWalks
 import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
@@ -22,10 +22,6 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
 * `CoreLean.WilsonLoop.diagEntry A c`, `CoreLean.WilsonLoop.entryTrace hG A c`: the diagonal entry
   `Z ↦ (A(Z 1_c))(c)` of an operator on the data, as a linear map of the matrices, and its trace on
   `𝔤^c` (`LinearMap.traceCompression`).
-* `CoreLean.WalkFamilies.RWalk.plusCubes g ρ ω`: the cubes of a grid `g` of the fine lattice which
-  meet `X⁺(ω)`, the sites within the `ℓ^∞`-distance `ρ` of `X(ω)`;
-  `CoreLean.WilsonLoop.cubeParam g ρ Y_c s ω`: the parameter `s_ω` of `eq:parameter-operator`, the
-  product of the `s(Δ)` over these cubes outside the centre `Y_c`.
 * `CoreLean.WilsonLoop.WalkTermFamily.logTrace`: the function `𝗅_c(s)` of a family from data to
   data at a layer bond `c`, the series of the traces of the diagonal entries of its terms.
 * `CoreLean.WilsonLoop.WalkTermFamily.determinantPolymerTerm`: `𝖤^d(X)`.
@@ -51,8 +47,6 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   entry on `𝔤^c`.
 * `WalkTermFamily.logTrace_eq_entryTrace_opParamWithCLM`: `𝗅_c(s) = tr ℒ_c(s)[c, c]` where the
   series of operators converges.
-* `norm_cubeParam_le`: `eq:parameter-walks` for the parameters of the cubes of `π_{n+1}` meeting
-  `X⁺(ω)`; `sorry`, see below.
 * `WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`: a walk with a nonvanishing
   parameter lies in `(Y_c ∪ σ)⁻`.
 * `WalkTermFamily.IsFamily.logTrace_piecewise_analytic_bound`: for a family from data to data, the
@@ -93,10 +87,9 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   `Core/WalkParameters.lean` and `Core/WalkParametersHolomorphy.lean` prove the bound, the
   convergence and the holomorphy of the operator with parameters for any parameters `s_ω` with a
   weight bound `|s_ω|e^{-δd_ω(y, y')} ≤ w(y, y')`; this file applies them to the parameters of the
-  cubes of `π_{n+1}` meeting `X⁺(ω)` (`cubeParam`), whose weight bound is `eq:parameter-walks` for
-  them, the named theorem `norm_cubeParam_le` (a `sorry`: the count of the cubes of `π_{n+1}`
-  meeting `X⁺(ω)`).  The locality of the proof of (i) is
-  `IsLogWalks.isBondComponentLocal_logTrace`, with a `sorry`.
+  cubes of `π_{n+1}` meeting `X⁺(ω)` (`cubeParam`, `Core/CubeParameters.lean`), whose weight
+  bound is `eq:parameter-walks` for them (`norm_cubeParam_le`).  The locality of the proof of (i)
+  is `IsLogWalks.isBondComponentLocal_logTrace`, with a `sorry`.
 * **(iii) stops at the traces of the diagonal entries.**  The identification of
   `Σ_{c ∈ S} tr X[c, c]` with the trace of the logarithm on the real space of the data on `S` with
   values in `𝔤`, and the Gaussian integral of `eq:determinant-polymers`, are left to the next
@@ -121,15 +114,6 @@ open Lattices SeqDom SequenceAverages WalkBridge
 
 variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
   {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} {RW : ℕ}
-
-open Classical in
-/-- **The cubes of a grid which meet `X⁺(ω)`** (Core, the remark after
-`lem:walk-expansion-parameters`): the cubes of `g` which contain a site of the fine lattice within
-the `ℓ^∞`-distance `ρ` of `X(ω)` (`CubeGrid.meeting`, `siteNbhd`).  For the step, `g = π_{n+1}` and
-`ρ = a_n / a_0`. -/
-def RWalk.plusCubes (g : CoreLean.WilsonLoop.CubeGrid (SequenceAverages.N0 T)) (ρ : ℕ)
-    (ω : RWalk hD RW) : Finset g.Idx :=
-  g.meeting (CoreLean.WilsonLoop.siteNbhd {x | x ∈ ω.X} ρ)
 
 open Classical in
 /-- **The block norms of the data `Z 1_c`** (Core, the proof of `lem:determinant-polymers`: "the
@@ -264,76 +248,6 @@ theorem norm_entryTrace_le
     simpa only [diagEntry_apply] using hε Z ((GaugeGroup.mem_lieCSubmodule hG).1 hZ)
 
 end Entry
-
-/-! ### The parameters of the cubes meeting `X⁺(ω)` -/
-
-section Param
-
-variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
-  {ΩD : Set (Tor (ellT T.L T.mT))} {hD : GridDirichlet T hM hR ΩD} {RW : ℕ}
-  (g : CubeGrid (SequenceAverages.N0 T)) (ρ : ℕ)
-
-/-- **The parameter `s_ω`** of a walk (Core, `eq:parameter-operator`, with the parameters of the
-cubes of `π_{n+1}` of the remark after `lem:walk-expansion-parameters`): the product of the
-parameters `s(Δ)` of the cubes `Δ` of `g` outside the centre `Y_c` which meet `X⁺(ω)`
-(`RWalk.plusCubes`). -/
-def cubeParam (Yc : Finset g.Idx) (s : g.Idx → ℂ) (ω : RWalk hD RW) : ℂ :=
-  ∏ Δ ∈ ω.plusCubes g ρ \ Yc, s Δ
-
-/-- **The parameter is `1` at the parameters `1` outside the centre** (Core,
-`lem:walk-expansion-parameters`(iii)). -/
-theorem cubeParam_eq_one {Yc : Finset g.Idx} {s : g.Idx → ℂ} (hs : ∀ Δ ∉ Yc, s Δ = 1)
-    (ω : RWalk hD RW) : cubeParam g ρ Yc s ω = 1 :=
-  prod_eq_one fun Δ hΔ ↦ hs Δ (mem_sdiff.1 hΔ).2
-
-/-- The parameter does not read the parameters of the centre. -/
-theorem cubeParam_congr {Yc : Finset g.Idx} {s s' : g.Idx → ℂ} (h : ∀ Δ ∉ Yc, s Δ = s' Δ)
-    (ω : RWalk hD RW) : cubeParam g ρ Yc s ω = cubeParam g ρ Yc s' ω :=
-  prod_congr rfl fun Δ hΔ ↦ h Δ (mem_sdiff.1 hΔ).2
-
-/-- **The parameter of a walk is a polynomial in the parameters of the cubes** (Core, the proof of
-`lem:walk-expansion-parameters`(ii): "each term is the product of a monomial in the numbers
-`s(Δ)`"): if every `s(Δ)` is analytic in `x`, so is `s_ω`. -/
-theorem analyticAt_cubeParam {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
-    {Yc : Finset g.Idx} {s : X → g.Idx → ℂ} {x : X} (hs : ∀ Δ, AnalyticAt ℂ (fun x ↦ s x Δ) x)
-    (ω : RWalk hD RW) : AnalyticAt ℂ (fun x ↦ cubeParam g ρ Yc (s x) ω) x :=
-  Finset.analyticAt_fun_prod _ fun Δ _ ↦ hs Δ
-
-/-- **`eq:parameter-walks` for the parameters of the cubes of `π_{n+1}` meeting `X⁺(ω)`** (Core,
-`lem:parameter-walks` and the remark after `lem:walk-expansion-parameters`: the lemma "holds for
-these parameters with the same proofs"): in the setting of `def:parameter-operators`(i) at the
-exponent `m` of `L^m` (`ParamSetting`; `L^m = LM` in the Core's notation), for a grid `g` of cubes
-of the side `L^m a_n = L^{m + n} a_0`, the distance `ρ = a_n / a_0 = L^n` of `X⁺(ω)`, `κ₁ ≥ 0`,
-`δ > 0` with `δL^m ≥ 2¹⁴κ₁`, and `|s(Δ)| ≤ e^{κ₁}` for the cubes outside the centre `Y_c`,
-`Π_{Δ ∉ Y_c, Δ ∩ X⁺(ω) ≠ ∅} |s(Δ)| ≤ e^{16κ₁} e^{δd_ω(y, y')/2}`.
-
-The hypothesis `δL^m ≥ 2¹⁴κ₁` is weaker than the Core's `δM ≥ 2¹⁴κ₁`, as `L^m = LM ≥ M`, so the
-statement is stronger than the Core's.  The Core's reduction to the cubes of `π_n` reaches only
-`δM`; the proof is instead the direct count on the cubes of `π_{n+1}`: upstream's
-`ParamWalks.parameter_walks` (as for `WalkFamilies.norm_walkParam_le`) applied to the chain of the
-`a_n`-neighbourhoods of the enlarged cubes `□̃_l^{r_l + 9}` of the walk, sets of a side far below
-`L^m a_n / 4` whose chain distance is at most `d_ω(y, y')`.  It is not formalised. -/
-theorem norm_cubeParam_le {m n : ℕ} (hP : ParamSetting T RW m n) (hside : g.side = T.L ^ (m + n))
-    (hρ : ρ = T.L ^ n) {Yc : Finset g.Idx} {s : g.Idx → ℂ} {κ δ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ)
-    (hδM : 2 ^ 14 * κ ≤ δ * (T.L : ℝ) ^ m) (hs : ∀ Δ ∉ Yc, ‖s Δ‖ ≤ Real.exp κ) (ω : RWalk hD RW)
-    (y y' : Site (SequenceAverages.N0 T)) :
-    ‖cubeParam g ρ Yc s ω‖ ≤ Real.exp (16 * κ) * Real.exp (δ / 2 * ω.dist y y') := by
-  sorry
-
-/-- **The parameter of a walk against the decay along the walk** (Core, `eq:parameter-walks`, as
-the proof of `lem:walk-expansion-parameters`(i) uses it), for the parameters of the cubes of
-`π_{n+1}` meeting `X⁺(ω)`: `|s_ω|e^{-δd_ω(y, y')} ≤ e^{16κ₁}e^{-δd(y, y')/2}`
-(`norm_cubeParam_le`, `WalkFamilies.RWalk.mul_exp_neg_dist_le_of_le`). -/
-theorem norm_cubeParam_mul_exp_le {m n : ℕ} (hP : ParamSetting T RW m n)
-    (hside : g.side = T.L ^ (m + n)) (hρ : ρ = T.L ^ n) {Yc : Finset g.Idx} {s : g.Idx → ℂ}
-    {κ δ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (T.L : ℝ) ^ m)
-    (hs : ∀ Δ ∉ Yc, ‖s Δ‖ ≤ Real.exp κ) (ω : RWalk hD RW) (y y' : Site (SequenceAverages.N0 T)) :
-    ‖cubeParam g ρ Yc s ω‖ * Real.exp (-(δ * ω.dist y y')) ≤
-      Real.exp (16 * κ) * Real.exp (-(δ / 2 * T.dF y y')) :=
-  ω.mul_exp_neg_dist_le_of_le (Real.exp_pos _).le hδ.le
-    (norm_cubeParam_le g ρ hP hside hρ hκ hδ hδM hs ω y y')
-
-end Param
 
 /-! ### The functions `𝗅_c` and the determinant terms of a family -/
 
@@ -710,8 +624,7 @@ parameters of `σ(X, c)` is holomorphic on that polydisc and bounded there by
 Both are `WalkTermFamily.IsFamily.logTrace_piecewise_analytic_bound`, the operator `ℒ_c(s)` being
 defined on the torus in (a) and on `X⁻` in (b): a walk with a nonvanishing parameter has its set
 `X⁺(ω)` in `X`, hence `X(ω) ⊆ X⁻` (`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`).
-The proof rests on `eq:parameter-walks` for these parameters (`norm_cubeParam_le`, not
-formalised). -/
+The weight bound is `eq:parameter-walks` for these parameters (`norm_cubeParam_le`). -/
 theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
     (c : LBond (oldSeq S n)) :
