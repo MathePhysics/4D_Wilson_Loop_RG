@@ -50,6 +50,9 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
 
 * `CoreLean.PairConcrete.Data.hessianDifference_form`, `Data.deltaPiAt_form`, `Data.delta2At_form`:
   the forms of `K(U, j)`, `Δ'_π(U, j)` and `Δ^{(2)}(U, j)`.
+* `CoreLean.PairConcrete.defect1_D0L_sub_defect1_D0L`: `X_λ(Dμ) - X_μ(Dλ) = 2 D(i[λ, μ])`, and
+  `Data.hessianDifferenceForm_apply_sub_apply_swap`: the antisymmetric part of the form of
+  `S-eq:hessian-difference` is `⟨D(i[φ_{A'}, φ_A]), j⟩`.
 
 * `CoreLean.PairConcrete.Data.pairForm1_hessLin_gaugeProjection`: **`S-eq:hessian-defect`** on
   the compressed forms, `⟨A, 𝐇 D φ B⟩ = T(J(U), φ B, A)`, from upstream's
@@ -72,7 +75,10 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
   `j ≠ J(U)` (`WilsonLoop.hessianDifferenceForm_apply_sub_apply_swap`); `K(U, j)` is the operator
   of its symmetric part, as every operator of Core `def:landau-operators` and as the real
   `WilsonLoop.hessianDifference`.  At `j = J(U)` the form is symmetric on the `𝔤^c`-valued forms
-  (`WilsonLoop.hessianDifferenceForm_apply_swap`), so that nothing changes there.
+  (`WilsonLoop.hessianDifferenceForm_apply_swap`), so that nothing changes there.  In general the
+  antisymmetric part is `⟨D(i[φ_{A'}, φ_A]), j⟩`
+  (`Data.hessianDifferenceForm_apply_sub_apply_swap`); informally, `⟨i[φ_{A'}, φ_A], D^T j⟩`,
+  zero on the currents with `D^T j = 0` (not proved here).
 * **`φ` and `h`.**  `φ` is the source's `(D^T D)⁻¹ D^T` with upstream's compressed inverse of
   `D^T D = D^* D` on the `0`-forms; `h` and `K(U, j)` are the symmetric operators of their forms
   (upstream's `symOp`), as `Δ'_π` and `Δ^{(2)}`.  The identity `G₁(U, J(U)) = G₁` uses no property
@@ -137,6 +143,26 @@ theorem currentPairing_apply (B : M →ₗ[ℂ] M' →ₗ[ℂ] Form1 N n) (j : F
   rfl
 
 end General
+
+section DefectAntisymm
+
+variable {n : ℕ}
+
+/-- **The antisymmetric part of the gauge defect along gradients**:
+`X_λ(D μ) - X_μ(D λ) = 2 D(i[λ, μ])`, for the gauge defect `X_λ(A)(b) = i[λ(b_-), A(b)] -
+i[A(b), Ad(U_b) λ(b_+)]` (upstream's `defect1`) and the covariant derivative `D = D_U` at any
+spacing `a`.  It is the Leibniz rule of `D` for the bracket. -/
+theorem defect1_D0L_sub_defect1_D0L (a : ℂ) (U : Config N n) (l l' : Form0 N n) :
+    defect1 U l (D0L a U l') - defect1 U l' (D0L a U l) =
+      (2 : ℂ) • D0L a U (fun x ↦ Complex.I • brk (l x) (l' x)) := by
+  funext μ x
+  simp only [defect1, LinearMap.mk₂_apply, D0L, LinearMap.coe_mk, AddHom.coe_mk, D0, Dfw,
+    Pi.sub_apply, Pi.smul_apply, Ad_smul, Ad_brk]
+  simp only [brk, smul_sub, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+    smul_smul]
+  module
+
+end DefectAntisymm
 
 section SymOpLinear
 
@@ -229,6 +255,25 @@ theorem hessianDifference_form (j A' A : F1) :
           (d.hessianDefectForm j) A A') := by
   rw [pairForm1_symm, hessianDifference, LinearMap.comp_apply, LinearMap.comp_apply,
     symOpLinear_apply, symOp_spec, add_comm]
+
+omit [NeZero N] in
+/-- **The antisymmetric part of the form of `S-eq:hessian-difference`**:
+`β(A', A) - β(A, A') = ⟨D(i[φ_{A'}, φ_A]), j⟩`.  At `j = J(U)` the form is symmetric
+(`WilsonLoop.hessianDifferenceForm_apply_swap`).  Informally (not proved here), the right side is
+`⟨i[φ_{A'}, φ_A], D^T j⟩`, which vanishes for the currents with `D^T j = 0`; the leg `j₁` of
+`S-eq:current-leg` should be one (`D^T 𝐇(1) = 0`), so that the symmetric part `K(U, j)` would
+be the source's form along it. -/
+theorem hessianDifferenceForm_apply_sub_apply_swap (j A' A : F1) :
+    WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG)
+        (d.hessianDefectForm j) A' A -
+      WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG)
+        (d.hessianDefectForm j) A A' =
+      pairForm1 (aC S) (D0L (aC S) d.U fun x ↦
+        Complex.I • brk (d.gaugeParameter hG A' x) (d.gaugeParameter hG A x)) j := by
+  rw [WilsonLoop.hessianDifferenceForm_apply_sub_apply_swap, hessianDefectForm_apply,
+    hessianDefectForm_apply, ← mul_sub, ← LinearMap.sub_apply, ← map_sub,
+    defect1_D0L_sub_defect1_D0L, map_smul, LinearMap.smul_apply, smul_eq_mul, ← mul_assoc,
+    inv_mul_cancel₀ two_ne_zero, one_mul]
 
 /-- **`Δ'_π(U, j)`** (Core `def:landau-operators`(i) with `j` in place of `J`): the symmetric
 operator with `⟨A, Δ'_π(U, j) A⟩ = ⟨X(A), j⟩`, linear in `j`. -/
