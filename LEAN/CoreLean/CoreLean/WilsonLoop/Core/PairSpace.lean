@@ -25,6 +25,8 @@ and a second entry `𝐉` of a small size in divergence form (`def:local-diverge
   `s ‖A‖_∞ ≤ r` and `s² ‖∇_{id} A‖_∞ ≤ r` (Core, `eq:pair-space-real`, `eq:regular`).
 * `CoreLean.WilsonLoop.IsPairSpaceRep`: the conditions (i)–(iii) of `def:pair-space` for a pair
   with a real part `U` and a form `A'` (a *representative*).
+* `CoreLean.WilsonLoop.repForms`: the forms `A'` of the representatives with a fixed real part
+  `U`.
 * `CoreLean.WilsonLoop.PairSpaceParams`: the fixed data `CoreLean.WilsonLoop.CorePairSetting` of
   the spaces (upstream's `PairSetting`: `β_d`, `B_r`, the constants of the derived minimisers of
   (iv), `M_c`, with the conditions of `def:minimal-sequence` and `def:block-size`) and the number
@@ -317,6 +319,20 @@ structure IsPairSpaceRep (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j :
   /-- (iii) The second entry is of the size `γ₀` at the scale `j` on `X` with respect to `U`. -/
   size : HasDivergenceSize G C.toScales (U.extend 1).toConfig X j βd γ₀ q.J
 
+/-- **The forms of the representatives with a fixed real part**: the `1`-forms `A'` such that
+`e^{i a₀ A'} U` is the configuration of a pair on `X` with the conditions (i)–(iii) of
+`def:pair-space` at the scale `j` (`IsPairSpaceRep`), for the real part `U`.  The Core's
+`lem:pair-terms` asks the holomorphy of the terms in `A'` at a fixed real part on this set. -/
+def repForms (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j : ℕ) {X : Finset (Site C.size)}
+    (α₀ α₁ γ₀ : ℝ) (U : SupportField G X) : Set (Form1 N C.size) :=
+  {A' | ∃ q, IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A'}
+
+@[simp]
+theorem mem_repForms {C : CubeSystem} {G : GaugeGroup N} {βd Br : ℝ} {j : ℕ}
+    {X : Finset (Site C.size)} {α₀ α₁ γ₀ : ℝ} {U : SupportField G X} {A' : Form1 N C.size} :
+    A' ∈ repForms C G βd Br j α₀ α₁ γ₀ U ↔ ∃ q, IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A' :=
+  Iff.rfl
+
 variable (N) in
 /-- **The numbers of the spaces of pairs** (Core, `def:pair-space`, `def:pair-space-layers`,
 `def:other-terms`): the fixed data `CorePairSetting` of the spaces of pairs (upstream's
@@ -481,6 +497,21 @@ theorem isPairSpaceRep_trivial (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 �
     exact hr
   · rw [hc]
     exact HasGaugeOn.one (mul_nonneg (boxFactor_nonneg C B j hBr) h₀)
+
+/-- The form `0` is the form of a representative with the real part `1` for nonnegative
+constants (`isPairSpaceRep_trivial`). -/
+theorem zero_mem_repForms (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) :
+    (0 : Form1 N C.size) ∈ repForms C G βd Br j α₀ α₁ γ₀ (1 : SupportField G X) :=
+  ⟨_, isPairSpaceRep_trivial hBr h₀ h₁ hγ⟩
+
+variable [NeZero N] {P : PairSpaceParams N C G} in
+/-- A pair of the space `𝔘^c_j(X; α₀, α₁, γ₀)` has a real part whose forms of the representatives
+(`repForms`) are not empty. -/
+theorem exists_repForms_nonempty_of_mem_pairSpace {q : PairOn N X}
+    (hq : q ∈ pairSpace P j X α₀ α₁ γ₀) :
+    ∃ U : SupportField G X, (repForms C G P.βd P.Br j α₀ α₁ γ₀ U).Nonempty :=
+  let ⟨U, A', h, _⟩ := hq
+  ⟨U, A', q, h⟩
 
 variable [NeZero N] {P : PairSpaceParams N C G} in
 /-- **The trivial pair lies in the space** `𝔘^c_j(X; α₀, α₁, γ₀)` for nonnegative constants

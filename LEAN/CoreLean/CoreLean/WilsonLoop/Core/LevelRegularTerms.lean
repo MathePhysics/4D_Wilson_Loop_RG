@@ -256,7 +256,8 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
     isCover := fun i ↦ P.isCover_levelSeqDom n (m + i) j j.is_le
     thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT j.is_le hm
     agree := fun i X' hX' hsm ↦ ⟨(hagree i X' hX' hsm).1, fun z' hz' q hq hq' ↦
-      (hagree i X' hX' hsm).2 z' hz' q (pairSpace_mono h0 h1 hq) (pairSpace_mono h0 h1 hq')⟩ }⟩
+      (hagree i X' hX' hsm).2 z' hz' q (RetainedSmallField.pairSpace_mono h0 h1 hq)
+        (RetainedSmallField.pairSpace_mono h0 h1 hq')⟩ }⟩
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`): for `𝔤` simple there are a

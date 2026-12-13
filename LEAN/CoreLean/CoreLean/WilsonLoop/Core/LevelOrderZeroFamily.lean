@@ -1,5 +1,5 @@
 import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianPolymer
+import CoreLean.WilsonLoop.Core.JacobianLevelTerm
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
@@ -219,6 +219,15 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @jacobianPolymerTerm_gauge
   have _ := @jacobianPolymerTerm_congr_config
   have _ := @differentiableOn_jacobianPolymerTerm_moveC
+  -- the terms `𝖹(X; U) = 𝖹(X; M^n(U))` of the fine configurations (Core `lem:pair-terms`(i), (ii)):
+  -- the bound, the sum, the gauge invariance, and the holomorphy at a fixed real part on the
+  -- representatives of the pairs of the space of `X`, from the passage of the pairs of the space of
+  -- `X_c` to the hypotheses of `lem:jacobian-factor` at `c`
+  have _ := @CubeSystem.norm_jacobianLevelTerm_le
+  have _ := @CubeSystem.sum_domains_jacobianLevelTerm
+  have _ := @CubeSystem.jacobianLevelTerm_gauge
+  have _ := @CubeSystem.jacobianLevelTerm_congr
+  have _ := @CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the
