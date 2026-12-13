@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 
@@ -40,6 +40,10 @@ which are stated with transposes and determinants, to the blocks `X_𝒪`, `Y_�
   `Representation.adjoint_blochBlockMap`,
   `Representation.IsKerIntertwining.injective_blochBlockMap`,
   `Representation.IsKerIntertwining.surjective_blochBlockMap`.
+* `Representation.IsKerIntertwining.starProjection_range_coe`,
+  `Representation.IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`: the projection
+  onto the range of a map which commutes with `T_p` acts on each block as the projection onto the
+  range of the block, so the block of `(1 - Π_D) A (1 - Π_D)` is `(1 - Π_{D_𝒪}) A_𝒪 (1 - Π_{D_𝒪})`.
 * `Representation.IsKerIntertwining.det_eq_mul_prod_nonzeroBlochPairs`,
   `Representation.IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs`: **the determinant of an
   operator which commutes with `T_p` is the determinant of its block on `ℤψ₀` times those of its
@@ -285,6 +289,47 @@ theorem IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs {f : V →ₗ[ℝ
   rw [hf.det_eq_mul_prod_nonzeroBlochPairs] at hdet ⊢
   rw [Real.log_mul (left_ne_zero_of_mul hdet) (right_ne_zero_of_mul hdet),
     Real.log_prod fun j hj ↦ prod_ne_zero_iff.1 (right_ne_zero_of_mul hdet) j hj]
+
+/-! ### Projections onto ranges over the blocks -/
+
+/-- **The projection onto the range of a map which commutes with `T_p` acts on each block as the
+projection onto the range of the block**: for `x ∈ V_j`, `Π_D x = Π_{D_j} x`.  The vector
+`Π_{D_j} x` lies in `ran D_j ⊆ ran D`, and `x - Π_{D_j} x`, a vector of the block orthogonal to
+`ran D_j`, is orthogonal to `ran D` (`IsKerIntertwining.mem_orthogonal_range_of_mem_blochBlock`). -/
+theorem IsKerIntertwining.starProjection_range_coe {D : U →ₗ[ℝ] V}
+    (hD : τ.IsKerIntertwining ρ ψ₀ D) (hρ : ρ.IsUnitary)
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (x : ρ.blochBlock ψ₀ j) :
+    (range D).starProjection (x : V) =
+      ((range (blochBlockMap τ ρ ψ₀ D j)).starProjection x : ρ.blochBlock ψ₀ j) := by
+  set K := range (blochBlockMap τ ρ ψ₀ D j)
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ?_ fun w hw ↦ ?_
+  · obtain ⟨u, hu⟩ := K.starProjection_apply_mem x
+    exact ⟨u, by rw [← hD.coe_blochBlockMap_apply, hu]⟩
+  · rw [← Submodule.coe_sub]
+    refine (Submodule.mem_orthogonal' _ _).1 (hD.mem_orthogonal_range_of_mem_blochBlock hρ
+      (x - K.starProjection x).2 fun u hu ↦ ?_) w hw
+    rw [← hD.coe_blochBlockMap_apply ⟨u, hu⟩, ← Submodule.coe_inner]
+    exact Submodule.sub_starProjection_mem_orthogonal x _
+      (mem_range_self (blochBlockMap τ ρ ψ₀ D j) _)
+
+/-- **The block of `(1 - Π_D) A (1 - Π_D)` is `(1 - Π_{D_j}) A_j (1 - Π_{D_j})`** for maps `A` and
+`D` which commute with `T_p` (Supplement `S-sec:symbols`, "Cosets": the gauge invariant Hessian
+`h` of a block is formed with the blocks of `𝐇` and `D`), by
+`IsKerIntertwining.starProjection_range_coe`. -/
+theorem IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range {A : V →ₗ[ℝ] V}
+    (hA : ρ.IsKerIntertwining ρ ψ₀ A) {D : U →ₗ[ℝ] V} (hD : τ.IsKerIntertwining ρ ψ₀ D)
+    (hρ : ρ.IsUnitary) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    blochBlockMap ρ ρ ψ₀ (A.projCompress (range D)ᗮ) j =
+      (blochBlockMap ρ ρ ψ₀ A j).projCompress (range (blochBlockMap τ ρ ψ₀ D j))ᗮ := by
+  have hP : ∀ x : ρ.blochBlock ψ₀ j, (range D)ᗮ.starProjection (x : V) =
+      ((range (blochBlockMap τ ρ ψ₀ D j))ᗮ.starProjection x : ρ.blochBlock ψ₀ j) := fun x ↦ by
+    simp only [Submodule.starProjection_orthogonal_val, hD.starProjection_range_coe hρ,
+      Submodule.coe_sub]
+  have hh : ρ.IsKerIntertwining ρ ψ₀ (A.projCompress (range D)ᗮ) :=
+    IsIntertwiningMap.projCompress_orthogonal_range (hρ.comp _) hA hD
+  ext x
+  rw [hh.coe_blochBlockMap_apply, projCompress_apply, projCompress_apply, hP,
+    ← hA.coe_blochBlockMap_apply, hP]
 
 end BlockMap
 
