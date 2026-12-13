@@ -36,6 +36,8 @@ on the transports (`GoodAt`, the loops within `1/4` of `1`) that the translation
   subsumes upstream's `RetainedSmallField.SignedPerm.Mpow_translate` (`NearDataTrans.lean`), which
   is stated for `inN = True` and `log = LogM` and under the size condition `hn` on the lattices.
 * `CoreLean.MultiscaleAverages.Qstep_translate`, `Qcomp_translate`: the linear parts `Q_j(U)`.
+* `CoreLean.RelativeAverage.blockAvg_translate`, `CoreLean.MultiscaleAverages.QpStep_translate`:
+  the block averages `Q'(V)` of the `0`-forms.
 * `CoreLean.PairConcrete.Bseq_translate`: the dimensionless forms `B^{(j)}` of
   `def:relative-average-order`, for every form `B^{(0)}`.
 
@@ -136,6 +138,12 @@ theorem trans_translate (V : Config N n) (t y : Site n) (h : ℕ) (x : Pts h) :
     trans (translate V t) (y + t) h x = trans V y h x := by
   simp only [trans, expsG_translate, holG_translate]
 
+/-- **The block averages of the `0`-forms commute with the translations** (`eq:block-average`):
+`(Q'(θV)(θλ))(y + t) = (Q'(V)λ)(y)`, for every configuration. -/
+theorem blockAvg_translate (V : Config N n) (lam : Site n → Mat) (t y : Site n) (h : ℕ) :
+    blockAvg (translate V t) (fun x ↦ lam (x - t)) (y + t) h = blockAvg V lam y h := by
+  simp only [blockAvg, trans_translate, ofs_add_base, add_sub_cancel_right]
+
 /-- **The site factors commute with the translations** (`eq:site-factor`). -/
 theorem siteFactor_translate (V : Config N n) (B : Form1 N n) (t y : Site n) (h : ℕ) :
     siteFactor (translate V t) (translateForm t B) (y + t) h = siteFactor V B y h := by
@@ -225,6 +233,17 @@ theorem Qstep_translate {j : ℕ} (hj : j < k) (t : Site (nn h m k (j + 1)))
   simp only [Qstep_apply, translateForm_apply]
   rw [up_eq_up_sub_add h m k hj y t]
   exact Qlin_translate V B _ _ κ h
+
+/-- **The block average of a level commutes with the translations**: `Q'(θ_jV)(θ_jλ) =
+θ_{j+1}(Q'(V)λ)` (`blockAvg_translate`). -/
+theorem QpStep_translate {j : ℕ} (hj : j < k) (t : Site (nn h m k (j + 1)))
+    (V : Config N (nn h m k j)) (lam : Form0 N (nn h m k j)) :
+    SequenceOperators.QpStep h m k j (translate V (up h m k j t)) (fun x ↦ lam (x - up h m k j t)) =
+      fun y ↦ SequenceOperators.QpStep h m k j V lam (y - t) := by
+  funext y
+  simp only [SequenceOperators.QpStep_apply]
+  rw [up_eq_up_sub_add h m k hj y t]
+  exact blockAvg_translate V lam _ _ h
 
 /-- **The composite linear parts commute with the translations** (`eq:composite-linear-part`): for
 translations `t_j` of the levels `j ≤ J ≤ k` with `L t_{j+1} = t_j`, `Q_j(θ_0U)(θ_0A) =

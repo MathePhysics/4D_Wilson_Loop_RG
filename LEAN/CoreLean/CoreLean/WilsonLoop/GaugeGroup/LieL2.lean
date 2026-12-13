@@ -31,8 +31,9 @@ functions, its *compression*; where `T` preserves the `𝔤`-valued functions it
 * `LieSpace.projL2_valL2`, `LieSpace.projForm1L2_valForm1L2`: `proj ∘ val = 1`.
 * `LieSpace.valL2_projL2_of_mem`, `LieSpace.valForm1L2_projForm1L2_of_mem`: `val ∘ proj` is the
   identity on the functions with values in `𝔤`.
-* `LieSpace.compressL2_comp_of_mapsTo`, `LieSpace.compressForm1L2_comp_of_mapsTo`: the
-  compressions are multiplicative on the maps which preserve the `𝔤`-valued forms.
+* `LieSpace.compressL2_comp_of_mapsTo`, `LieSpace.compressForm1L2_comp_of_mapsTo`,
+  `LieSpace.compressForm01L2_comp_of_mapsTo`, `LieSpace.compressForm01L2_comp_compressL2_of_mapsTo`:
+  the compressions are multiplicative on the maps which preserve the `𝔤`-valued forms.
 * `LieSpace.inner_projL2`, `LieSpace.inner_projForm1L2`: the scalar product with a projection;
   for the `1`-forms it is the real part of upstream's pairing `pair1` at the spacing `1`.
 
@@ -248,6 +249,23 @@ theorem compressForm1L2_comp_of_mapsTo (T : Form1 N n' →ₗ[ℝ] Form1 N n'')
     compressForm1L2 hG (T ∘ₗ T') = compressForm1L2 hG T ∘ₗ compressForm1L2 hG T' :=
   LinearMap.ext fun f ↦ by
     simp only [compressForm1L2, LinearMap.comp_apply, valForm1L2_projForm1L2_of_mem (hT' f)]
+
+/-- **The compressions from the `0`-forms are multiplicative on the maps which preserve the
+`𝔤`-valued forms**, after a map of the `1`-forms (as `compressL2_comp_of_mapsTo`). -/
+theorem compressForm01L2_comp_of_mapsTo (T : Form1 N n' →ₗ[ℝ] Form1 N n'')
+    {T' : Form0 N n →ₗ[ℝ] Form1 N n'} (hT' : ∀ f μ x, T' (valL2 hG (Site n) f) μ x ∈ G.lie) :
+    compressForm01L2 hG (T ∘ₗ T') = compressForm1L2 hG T ∘ₗ compressForm01L2 hG T' :=
+  LinearMap.ext fun f ↦ by
+    simp only [compressForm1L2, compressForm01L2, LinearMap.comp_apply,
+      valForm1L2_projForm1L2_of_mem (hT' f)]
+
+/-- **The compressions from the `0`-forms are multiplicative on the maps which preserve the
+`𝔤`-valued forms**, before a map of the `0`-forms (as `compressL2_comp_of_mapsTo`). -/
+theorem compressForm01L2_comp_compressL2_of_mapsTo (T : Form0 N n' →ₗ[ℝ] Form1 N n'')
+    {T' : Form0 N n →ₗ[ℝ] Form0 N n'} (hT' : ∀ f x, T' (valL2 hG (Site n) f) x ∈ G.lie) :
+    compressForm01L2 hG (T ∘ₗ T') = compressForm01L2 hG T ∘ₗ compressL2 hG T' :=
+  LinearMap.ext fun f ↦ by
+    simp only [compressForm01L2, compressL2, LinearMap.comp_apply, valL2_projL2_of_mem (hT' f)]
 
 /-- **The compression of a map which preserves the `𝔤`-valued `1`-forms is its restriction.** -/
 theorem valForm1L2_compressForm1L2_of_mapsTo {T : Form1 N n →ₗ[ℝ] Form1 N n'}

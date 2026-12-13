@@ -19,10 +19,10 @@ configurations whose plaquettes are near `1` (`QLie.rayLie_of_regular`, from
 (`RetainedUnit.Qcomp_oneC_mem_lie`).  This file states the last at every configuration with values
 in `G` whose plaquettes are near `1`, for the steps `Q(M^i(U))` of the levels
 (`exists_pos_forall_Qstep_mem_lie`), and discharges with it the hypothesis of `seqComp_levelStep`:
-the composite `Q̃_{j-1} ⋯ Q̃_0` of the real steps of the levels is the compression of `Q_j(U)`
-(`exists_pos_seqComp_levelStep`, and `ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep` on
-the tori of the chain), in particular at the configuration `U(B)` in the Landau gauge for `B` near
-`0`, whose averages are near `1`.
+the composite `Q̃_{j-1} ⋯ Q̃_0` of the real steps of the levels is the compression of
+`L^{2j} Q_j(U)` (`exists_pos_seqComp_levelStep`, and
+`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep` on the tori of the chain), in particular
+at the configuration `U(B)` in the Landau gauge for `B` near `0`, whose averages are near `1`.
 
 ## Main statements
 
@@ -31,13 +31,13 @@ the tori of the chain), in particular at the configuration `U(B)` in the Landau 
 * `CoreLean.WilsonLoop.exists_pos_forall_Qstep_mem_lie`: **`Q(V)` preserves the `𝔤`-valued
   forms** at such a configuration of a level.
 * `CoreLean.WilsonLoop.exists_pos_seqComp_levelStep`: **`Q̃_{j-1} ⋯ Q̃_0` is the compression of
-  `Q_j(U)`** when the averaged configurations `M^i(U)`, `i < j`, are such configurations.
+  `L^{2j} Q_j(U)`** when the averaged configurations `M^i(U)`, `i < j`, are such configurations.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`: the same at the
   levels of the chain, for a configuration `U` with values in `G`.
 * `CoreLean.WilsonLoop.eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`: the plaquettes of
   the averaged configurations of `U(B)` tend to `1` as `B → 0`.
 * `CoreLean.WilsonLoop.eventually_seqComp_chainLevelStep_chainLandauConfig`: **at `U(B)`, for `B`
-  near `0`, `Q̃_{j-1} ⋯ Q̃_0` is the compression of `Q_j(U(B))`**, the hypothesis of
+  near `0`, `Q̃_{j-1} ⋯ Q̃_0` is the compression of `L^{2j} Q_j(U(B))`**, the hypothesis of
   `seqComp_levelStep` discharged at the configuration of Step 1 of `S-prop:one-loop-window`.
 
 ## Implementation notes
@@ -108,11 +108,11 @@ theorem exists_pos_forall_Qstep_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
   exact ⟨c, hc, fun V hV hn hplaq B hB μ y ↦
     QLie.Qlin_mem_lie hG hGc (hray V hV hn hplaq _ μ) fun ρ z ↦ hB ρ z⟩
 
-/-- **The composite of the real steps of the levels is the compression of `Q_j(U)`** (Core
+/-- **The composite of the real steps of the levels is the compression of `L^{2j} Q_j(U)`** (Core
 `eq:composite-linear-part`, Supplement `S-sec:symbols`): there is `c > 0`, depending on `G` and
 `h` only, such that if the averaged configurations `M^i(U)`, `i < j`, have their values in `G`,
 `nn i ≥ 4h + 4` points per side and plaquettes within `c` of `1`, then
-`Q̃_{j-1} ⋯ Q̃_0 = proj ∘ Q_j(U) ∘ val` (`seqComp_levelStep`, whose hypothesis holds by
+`Q̃_{j-1} ⋯ Q̃_0 = proj ∘ L^{2j} Q_j(U) ∘ val` (`seqComp_levelStep`, whose hypothesis holds by
 `exists_pos_forall_Qstep_mem_lie`). -/
 theorem exists_pos_seqComp_levelStep [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     (hGc : IsClosed G.mats) (h : ℕ) :
@@ -121,7 +121,8 @@ theorem exists_pos_seqComp_levelStep [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
       (∀ i < j, LatticeKappa.IsGField G (Mpow h m k inN log U i) ∧ 4 * h + 4 ≤ nn h m k i ∧
         ∀ μ ν z, hs (((plaq (Mpow h m k inN log U i) μ ν z : GLN) : Mat) - 1) ≤ c) →
       seqComp (levelStep hG h m k inN log U) j =
-        LieSpace.compressForm1L2 hG ((Qcomp h m k inN log U j).restrictScalars ℝ) := by
+        LieSpace.compressForm1L2 hG
+          ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qcomp h m k inN log U j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hQ⟩ := exists_pos_forall_Qstep_mem_lie hG hGc h
   exact ⟨c, hc, fun m k inN log U j hU ↦ seqComp_levelStep hG h m k inN log U fun i hi ↦
     hQ _ (hU i hi).1 (hU i hi).2.1 (hU i hi).2.2⟩
@@ -130,14 +131,15 @@ namespace ZeroCouplingSetting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
-/-- **The composite of the steps of the levels of the chain is the compression of `Q_j(U)`**
+/-- **The composite of the steps of the levels of the chain is the compression of
+`L^{2j} Q_j(U)`**
 (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators": the `j`-fold average
 of the functionals `F_j` is the linear part `Q_j(U)` of the relative average of the order `j`):
 there is `c > 0`, depending on `G` and `L` only, such that for every setting, on every torus of
 the chain for the step `n + 1`, at every configuration `U` with values in `G` and every level
 `j ≤ n + 1` such that the averaged configurations `M^i(U)`, `i < j`, have plaquettes within `c` of
 `1`, the composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels (`chainLevelStep`) is the
-compression of `Q_j(U)`.  The averages of a
+compression of `L^{2j} Q_j(U)`.  The averages of a
 configuration with values in `G` have values in `G` (`isGField_Mpow_inBall`). -/
 theorem exists_pos_seqComp_chainLevelStep :
     ∃ c : ℝ, 0 < c ∧ ∀ (P : ZeroCouplingSetting G L) (n m : ℕ)
@@ -147,8 +149,9 @@ theorem exists_pos_seqComp_chainLevelStep :
           (P.towerConfig n m U) i) μ ν z : GLN) : Mat) - 1) ≤ c) →
       seqComp (P.chainLevelStep n m U) j =
         LieSpace.compressForm1L2 G.lieInput_of_compactSpace
-          ((Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-            (Average.InBall P.r) Average.logU (P.towerConfig n m U) j).restrictScalars ℝ) := by
+          ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
+            Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+              (Average.InBall P.r) Average.logU (P.towerConfig n m U) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := exists_pos_seqComp_levelStep G.lieInput_of_compactSpace
     G.isClosed_mats ((L - 1) / 2)
   refine ⟨c, hc, fun P n m U hU j hj hplaq ↦ ?_⟩
@@ -219,13 +222,13 @@ theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.c
     eventually_all.2 fun z ↦ (hM μ ν z).eventually (gt_mem_nhds (hM0 μ ν z)))] with B hB μ ν z
   exact (hB μ ν z).le
 
-/-- **The composite of the steps of the levels at `U(B)` is the compression of `Q_j(U(B))`, for
-`B` near `0`** (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators", at
+/-- **The composite of the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`,
+for `B` near `0`** (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators", at
 the configuration `U(τ)` of Step 1 of `S-prop:one-loop-window`): in the regime, on every torus of
 the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, the
-composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the compression of `Q_j(U(B))`,
-`j ≤ n + 1`: `U(B)` has its values in `G` (`eventually_isGField_levelLandauConfig`) and the
-plaquettes of its averages are near `1`
+composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is the compression of
+`L^{2j} Q_j(U(B))`, `j ≤ n + 1`: `U(B)` has its values in `G`
+(`eventually_isGField_levelLandauConfig`) and the plaquettes of its averages are near `1`
 (`eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`), so that the steps preserve the
 `𝔤`-valued forms (`ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`). -/
 theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.carrier] :
@@ -233,9 +236,10 @@ theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.ca
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j =
           LieSpace.compressForm1L2 G.lieInput_of_compactSpace
-            ((Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-              (Average.InBall P.r) Average.logU
-                (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
+            ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ (2 * j) •
+              Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+                (Average.InBall P.r) Average.logU
+                  (P.towerConfig n m (P.chainLandauConfig n m B)) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep (G := G) (L := L)
   filter_upwards [eventually_isGField_levelLandauConfig,
     eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m hm

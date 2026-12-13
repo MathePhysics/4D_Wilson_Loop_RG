@@ -36,7 +36,9 @@ gauge action.
 * `CoreLean.WilsonLoop.residualGauge D P`: the residual gauge action `D_0 = D|_{Y_0}`.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting D h Q P D̄`: the hypotheses of `S-eq:linear-setting`.
 * `CoreLean.WilsonLoop.seqComp f j`: the composite `f_{j-1} ∘ ⋯ ∘ f_0` of a sequence of maps, the
-  `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction `P_j` of `S-cor:one-step`.
+  `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` and restriction `P_j` of `S-cor:one-step`; the
+  identities of the steps pass to the composites (`seqComp_comp_of_comp_eq`,
+  `seqComp_comp_adjoint`).
 
 ## Main statements
 
@@ -461,6 +463,35 @@ theorem seqComp_succ (f : ∀ j, E j →ₗ[ℝ] E (j + 1)) (j : ℕ) :
     seqComp f (j + 1) = f j ∘ₗ seqComp f j :=
   rfl
 
+/-- **The composites of two sequences intertwined by a family of maps** are intertwined: if
+`f i ∘ g i = g (i + 1) ∘ p i` for `i < j`, then `seqComp f j ∘ g 0 = g j ∘ seqComp p j`.  For the
+averages and the gauge actions of the levels (Supplement `S-eq:linear-setting`, the paragraph after
+it): the identities `Q̃_i D̄_i = D̄_{i+1} P̃_i` of the steps give `Q_j D = D̄_j P_j`
+(`S-eq:covariance-of-average`). -/
+theorem seqComp_comp_of_comp_eq {F : ℕ → Type*} [∀ j, AddCommGroup (F j)] [∀ j, Module ℝ (F j)]
+    {f : ∀ j, E j →ₗ[ℝ] E (j + 1)} {p : ∀ j, F j →ₗ[ℝ] F (j + 1)} {g : ∀ j, F j →ₗ[ℝ] E j} :
+    ∀ {j}, (∀ i < j, f i ∘ₗ g i = g (i + 1) ∘ₗ p i) → seqComp f j ∘ₗ g 0 = g j ∘ₗ seqComp p j
+  | 0, _ => rfl
+  | j + 1, hfg => by
+    rw [seqComp_succ, seqComp_succ, LinearMap.comp_assoc,
+      seqComp_comp_of_comp_eq fun i hi ↦ hfg i (hi.trans j.lt_succ_self), ← LinearMap.comp_assoc,
+      hfg j j.lt_succ_self, LinearMap.comp_assoc]
+
 end SeqComp
+
+/-- **The composite of coisometries is a coisometry**: if `p i (p i)ᵀ = 1` for `i < j`, then
+`P_j P_jᵀ = 1` for `P_j = seqComp p j`.  For the restrictions of the levels (Supplement
+`S-eq:linear-setting`, `S-cor:one-step`): `P̃_i P̃_iᵀ = 1` for the steps gives `P_j P_jᵀ = 1`. -/
+theorem seqComp_comp_adjoint {E : ℕ → Type*} [∀ j, NormedAddCommGroup (E j)]
+    [∀ j, InnerProductSpace ℝ (E j)] [∀ j, FiniteDimensional ℝ (E j)]
+    {p : ∀ j, E j →ₗ[ℝ] E (j + 1)} :
+    ∀ {j}, (∀ i < j, p i ∘ₗ (p i).adjoint = LinearMap.id) →
+      seqComp p j ∘ₗ (seqComp p j).adjoint = LinearMap.id
+  | 0, _ => by rw [seqComp_zero, LinearMap.adjoint_id, LinearMap.id_comp]
+  | j + 1, hp => by
+    rw [seqComp_succ, LinearMap.adjoint_comp]
+    change p j ∘ₗ (seqComp p j ∘ₗ (seqComp p j).adjoint) ∘ₗ (p j).adjoint = _
+    rw [seqComp_comp_adjoint fun i hi ↦ hp i (hi.trans j.lt_succ_self), LinearMap.id_comp,
+      hp j j.lt_succ_self]
 
 end CoreLean.WilsonLoop

@@ -2,6 +2,7 @@ import CoreLean.Potentials
 import CoreLean.WilsonLoop.Core.HessianTranslation
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
+import CoreLean.WilsonLoop.GaugeGroup.LieScalar
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
@@ -35,19 +36,19 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 * `CoreLean.WilsonLoop.siteTranslationRep φ hG`, `bondTranslationRep φ hG`: the translations of
   `H` on the `𝔤`-valued `0`-forms and `1`-forms (`Representation.translationL2`).
 * `CoreLean.WilsonLoop.levelGaugeAction hG h m k inN log U j`: **`D̄_j`**, the covariant
-  derivative at `M^j(U)`; at `j = 0` it is `D = D_U`.
-* `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, the linear part of the
-  relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
-  `seqComp (levelStep …) j` is the compression of `Q_j(U)` (`seqComp_levelStep`) where the steps
-  preserve `𝔤`.
+  derivative at `M^j(U)` at the spacing `L^j`; at `j = 0` it is `D = D_U` (`levelGaugeAction_zero`).
+* `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, `L²` times the linear part of
+  the relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
+  `seqComp (levelStep …) j` is the compression of `L^{2j} Q_j(U)` (`seqComp_levelStep`) where the
+  steps preserve `𝔤`.
 * `CoreLean.WilsonLoop.levelHessian hG U`: **`𝐇 = Δ(U)`**.
 * `CoreLean.WilsonLoop.gaugeInvariantHessian hG h m k inN log U`: **`h = (1 - Π_D) 𝐇 (1 - Π_D)`**.
 
 ## Main statements
 
 * `isIntertwiningMap_compressL2`, `isIntertwiningMap_compressForm1L2`,
-  `isIntertwiningMap_compressForm01L2`: the compression of a map which commutes with the
-  translations commutes with them.
+  `isIntertwiningMap_compressForm0L2`, `isIntertwiningMap_compressForm01L2`: the compression of a
+  map which commutes with the translations commutes with them.
 * `gaugeInvariantHessian_comp_levelGaugeAction`: `h D = 0` (`S-eq:linear-setting`).
 * `isSymmetric_levelHessian`, `isSymmetric_gaugeInvariantHessian`: `𝐇` and `h` are symmetric.
 * `isIntertwiningMap_levelGaugeAction`, `isIntertwiningMap_levelStep`,
@@ -59,14 +60,22 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
 
 ## Implementation notes
 
-* **Units.**  Every lattice `T^{(j)}` is taken in its own units: the differences `D0L 1` and the
-  Hessian `hessLin 1` have spacing `1`, and `Q(V)` is upstream's mean (`Qlin`, `2h + 1 = L`).  The
-  source works at the level `k` in its units, with the fine spacing `η = L^{-k}` and the spacing
-  `a_j` of `T^{(j)}`.  Its operators are the ones here times explicit positive factors: `𝐇` by
-  `η²`, `D̄_j` by `a_j`, `Q_j` by `1`, and the inner product of the forms of `T^{(j)}` by
-  `a_j⁻⁴`.  These factors change neither the ranges nor the kernels: the dimensions of the spaces
-  are constant where `D̄_j` is injective, and the orthogonal projections `Π_{F_j}` and `Π_𝒥` are
-  unchanged.  The identities of the symbols built on these operators carry the factors.
+* **Units and normalisation.**  We use the units of the fine lattice, in which `T^{(j)}` has the
+  spacing `a_j = L^j`, and upstream's operators on the lattices of the tower in their own units.
+  In the source the forms of `T^{(j)}` carry the scalar product `a_j⁴ Σ` (the volume element),
+  `D̄_j = a_j⁻¹ ×` the differences, and `Q̃_j` is the mean `Q(M^j U)` (upstream's `Qstep`).  We
+  read the source's spaces on the `ℓ²` spaces with the counting measure (`LieSpace.L2`) through
+  the isometries `a_j²`; under them `D̄_j` is unchanged, the covariant derivative `D0L a_j` at the
+  spacing `a_j` (`levelGaugeAction`), and the step becomes `L² Q(M^j U)` (`levelStep`).  This
+  normalisation is the one in which the hypotheses `S-eq:linear-setting` hold exactly, with the
+  coarse gauge averages `P̃_j = L² Q'(M^j U)` (`Core/LevelGaugeAverage.lean`): `P̃_j P̃_jᵀ = 1`
+  and `Q̃_j D̄_j = D̄_{j+1} P̃_j` (Core `prop:relative-average`(iv), `Q(V) D_V = L⁻¹ D_{M(V)} Q'(V)`
+  in the units of the lattices); in the source's scalar products the adjoint of `Q'` is the
+  weighted one, `Q'^* = L⁴ Q'ᵀ`, so that `Q' Q'^* = 1` is `P̃ P̃ᵀ = 1` read on `ℓ²`.  With the
+  differences of spacing `1` and the mean `Q(M^j U)` on `ℓ²`, the identity
+  `Q̃_j D̄_j = D̄_{j+1} P̃_j` would force `P̃_j = L⁻¹ Q'(M^j U)`, which fails `P̃ P̃ᵀ = 1`.  The
+  source works at the level `k` in its units (`η = L^{-k}`), which multiplies all `D̄_j` by one
+  common factor and `𝐇` by `η²`; these change `F_j` by constants only.
 * **The relative average.**  The source forms `Δ_k` and `F_k` with the linear part `Q_k(U)` of
   the relative average and notes that the plain linearised average `Q̃` gives the same ones
   (`S-sec:symbols`, (ii)); upstream's `Qstep` is the former.
@@ -198,6 +207,14 @@ theorem isIntertwiningMap_compressForm1L2 {T : Form1 N n →ₗ[ℝ] Form1 N n'}
   exact isIntertwiningMap_compressL2 (instX := bondAddAction φ) (instY := bondAddAction φ') ι
     fun k A ↦ congrArg Function.uncurry (hT k (Function.curry A))
 
+/-- **The compression of an operator of the `0`-forms which commutes with the translations
+commutes with them** (`isIntertwiningMap_compressL2` for the translations of the sites). -/
+theorem isIntertwiningMap_compressForm0L2 {T : Form0 N n →ₗ[ℝ] Form0 N n'}
+    (hT : ∀ k l, T (fun x ↦ l (φ (ι k).toAdd + x)) = fun x ↦ T l (φ' (ι k).toAdd + x)) :
+    Representation.IsIntertwiningMap ((siteTranslationRep φ hG).comp ι)
+      ((siteTranslationRep φ' hG).comp ι) (LieSpace.compressL2 hG T) :=
+  isIntertwiningMap_compressL2 (instX := siteAddAction φ) (instY := siteAddAction φ') ι hT
+
 /-- **The compression of an operator from the `0`-forms to the `1`-forms which commutes with the
 translations commutes with them** (`isIntertwiningMap_compressL2`). -/
 theorem isIntertwiningMap_compressForm01L2 {T : Form0 N n →ₗ[ℝ] Form1 N n'}
@@ -220,26 +237,40 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h m k : ℕ)
 
 /-- **The coarse gauge action `D̄_j` of the level `j`** (Supplement `S-eq:linear-setting`,
 `S-sec:symbols`): the covariant derivative `D_{M^j(U)}` of the `𝔤`-valued `0`-forms of `T^{(j)}`
-at the averaged configuration `M^j(U)` (Core `def:differences`, `SequenceOperators.D0L` with
-spacing `1`), compressed to `𝔤`.  At `j = 0` it is the covariant derivative `D = D_U` of the fine
-lattice. -/
+at the averaged configuration `M^j(U)` (Core `def:differences`, `SequenceOperators.D0L`), at the
+spacing `a_j = L^j` of `T^{(j)}` in the units of the fine lattice, compressed to `𝔤`.  At `j = 0`
+it is the covariant derivative `D = D_U` of the fine lattice (`levelGaugeAction_zero`). -/
 def levelGaugeAction (j : ℕ) :
     LieSpace.L2 hG (Site (nn h m k j)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) :=
-  LieSpace.compressForm01L2 hG ((D0L 1 (Mpow h m k inN log U j)).restrictScalars ℝ)
+  LieSpace.compressForm01L2 hG
+    ((D0L (((2 * h + 1 : ℕ) : ℂ) ^ j) (Mpow h m k inN log U j)).restrictScalars ℝ)
+
+omit [NeZero N] in
+/-- `D̄_0 = D_U`, the covariant derivative of the fine lattice at the spacing `1`. -/
+theorem levelGaugeAction_zero :
+    levelGaugeAction hG h m k inN log U 0 =
+      LieSpace.compressForm01L2 hG ((D0L 1 U).restrictScalars ℝ) := by
+  rw [levelGaugeAction, pow_zero]
+  rfl
 
 /-- **The step `Q̃_j` of the averages from the level `j` to the level `j + 1`** (Supplement
 `S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(M^j(U))` of the relative
 average of one step at the averaged configuration `M^j(U)` (`MultiscaleAverages.Qstep`), from the
-`𝔤`-valued `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`, compressed to `𝔤`. -/
+`𝔤`-valued `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`, compressed to `𝔤`, times `L²`: the mean
+`Q(M^j(U))` read on the `ℓ²` spaces with the counting measure, the source's scalar products
+`a_j⁴ Σ` being carried to them by the isometries `a_j²` (module note "Units and
+normalisation"). -/
 def levelStep (j : ℕ) :
     LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
       LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
-  LieSpace.compressForm1L2 hG ((Qstep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ)
+  LieSpace.compressForm1L2 hG
+    ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ)
 
 omit [NeZero N] in
-/-- **The composite of the steps is the compression of `Q_j(U)`** (Core
+/-- **The composite of the steps is the compression of `L^{2j} Q_j(U)`** (Core
 `eq:composite-linear-part`, `Q_j(U) = Q(U^{(j-1)}) ⋯ Q(U^{(0)})`) where the steps preserve the
-`𝔤`-valued forms: `Q̃_{j-1} ⋯ Q̃_0 = proj ∘ Q_j(U) ∘ val`.
+`𝔤`-valued forms: `Q̃_{j-1} ⋯ Q̃_0 = proj ∘ L^{2j} Q_j(U) ∘ val`, the factor `L^{2j} = (a_j/a_0)²`
+being that of the normalisation of the steps (`levelStep`).
 
 The hypothesis `hQ` holds when the averaged configurations `M^i(U)` have their values in `G` and
 their plaquettes near `1` (`exists_pos_seqComp_levelStep`, `Core/LevelStepLie.lean`). -/
@@ -247,15 +278,22 @@ theorem seqComp_levelStep {j : ℕ}
     (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
       ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie) :
     seqComp (levelStep hG h m k inN log U) j =
-      LieSpace.compressForm1L2 hG ((Qcomp h m k inN log U j).restrictScalars ℝ) := by
+      LieSpace.compressForm1L2 hG
+        ((((2 * h + 1 : ℕ) : ℂ) ^ (2 * j) • Qcomp h m k inN log U j).restrictScalars ℝ) := by
   induction j with
-  | zero => exact LieSpace.compressForm1L2_id.symm
+  | zero => simp
   | succ j ih =>
-    rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep, Qcomp_succ,
-      LinearMap.restrictScalars_comp]
-    exact (LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦
-      Qcomp_mem_lie h m k inN log U (fun i hi ↦ hQ i (hi.trans j.lt_succ_self))
-        (LieSpace.valForm1L2_apply_mem f) μ y).symm
+    rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep,
+      ← LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦ ?_]
+    · congr 1
+      refine LinearMap.ext fun B ↦ ?_
+      simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
+        map_smul, Qcomp_succ, smul_smul, ← pow_add]
+      ring_nf
+    rw [LinearMap.restrictScalars_apply, LinearMap.smul_apply, Pi.smul_apply, Pi.smul_apply,
+      ← Nat.cast_pow]
+    exact G.natCast_smul_mem_lie (Qcomp_mem_lie h m k inN log U
+      (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) (LieSpace.valForm1L2_apply_mem f) μ y) _
 
 /-- **The Hessian `𝐇 = Δ(U)` of the Wilson action** (Core `def:hessian`, Supplement
 `S-sec:symbols`: "The Hessian `𝐇 ≔ Δ(U)` of the Wilson action is the operator of Core,
@@ -315,7 +353,8 @@ theorem isIntertwiningMap_levelGaugeAction {j : ℕ}
       ((bondTranslationRep (φ j) hG).comp ι)
       (levelGaugeAction hG h m k inN log U j) :=
   isIntertwiningMap_compressForm01L2 ι fun k' l ↦ by
-    have e := D0L_translate 1 (Mpow h m k inN log U j) (φ j (ι k'⁻¹).toAdd) l
+    have e := D0L_translate (((2 * h + 1 : ℕ) : ℂ) ^ j) (Mpow h m k inN log U j)
+      (φ j (ι k'⁻¹).toAdd) l
     rw [hV k'⁻¹] at e
     simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, sub_neg_eq_add, add_comm,
       LinearMap.coe_restrictScalars] using e
@@ -332,8 +371,10 @@ theorem isIntertwiningMap_levelStep {j : ℕ} (hj : j < k)
   isIntertwiningMap_compressForm1L2 ι fun k' B ↦ by
     have e := Qstep_translate h m k hj (φ (j + 1) (ι k'⁻¹).toAdd) (Mpow h m k inN log U j) B
     rw [hφ, hV k'⁻¹] at e
-    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, add_comm,
-      LinearMap.coe_restrictScalars] using e
+    simp only [map_inv, toAdd_inv, map_neg, translateForm_neg] at e
+    simp only [LinearMap.coe_restrictScalars, LinearMap.smul_apply, add_comm (φ j _),
+      add_comm (φ (j + 1) _), e]
+    rfl
 
 /-- **`𝐇` commutes with the translations which fix `U`** (Supplement `S-sec:symbols`, "Cosets";
 `hessLin_translate`). -/

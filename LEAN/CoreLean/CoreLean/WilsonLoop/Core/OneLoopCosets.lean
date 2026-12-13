@@ -87,15 +87,17 @@ namespace CoreLean.WilsonLoop
 variable {G : Type*} [AddCommGroup G] [Fintype G] {ψ₀ : AddChar G ℂ}
 
 /-- **The composite of a sequence of intertwining maps is intertwining**: if each
-`f j : E j → E (j + 1)` intertwines `ρ j` and `ρ (j + 1)`, then so does `seqComp f j` for `ρ 0` and
-`ρ j`.  For the restrictions to `T_p = ker ψ₀`: the `j`-fold average `Q_j = Q̃_{j-1} ⋯ Q̃_0` of
-maps which commute with `T_p` commutes with `T_p`. -/
+`f i : E i → E (i + 1)`, `i < j`, intertwines `ρ i` and `ρ (i + 1)`, then `seqComp f j` intertwines
+`ρ 0` and `ρ j`.  For the restrictions to `T_p = ker ψ₀`: the `j`-fold average
+`Q_j = Q̃_{j-1} ⋯ Q̃_0` of maps which commute with `T_p` commutes with `T_p`. -/
 theorem isIntertwiningMap_seqComp {M : Type*} [Monoid M] {E : ℕ → Type*}
     [∀ j, AddCommGroup (E j)] [∀ j, Module ℝ (E j)] {ρ : ∀ j, Representation ℝ M (E j)}
-    {f : ∀ j, E j →ₗ[ℝ] E (j + 1)} (hf : ∀ j, (ρ j).IsIntertwiningMap (ρ (j + 1)) (f j)) :
-    ∀ j, (ρ 0).IsIntertwiningMap (ρ j) (seqComp f j)
-  | 0 => isIntertwiningMap_id _
-  | j + 1 => (hf j).comp (isIntertwiningMap_seqComp hf j)
+    {f : ∀ j, E j →ₗ[ℝ] E (j + 1)} :
+    ∀ {j}, (∀ i < j, (ρ i).IsIntertwiningMap (ρ (i + 1)) (f i)) →
+      (ρ 0).IsIntertwiningMap (ρ j) (seqComp f j)
+  | 0, _ => isIntertwiningMap_id _
+  | j + 1, hf => (hf j j.lt_succ_self).comp
+      (isIntertwiningMap_seqComp fun i hi ↦ hf i (hi.trans j.lt_succ_self))
 
 /-! ### The hypotheses of the setting on a block -/
 
@@ -230,9 +232,9 @@ step `(Z_j, Δ_j, Ȳ_j, D̄_j, Q̃_j, P̃_j, D̄_{j+1})` on the block (`log_oneL
 of the current measures how far the normalisation of the step is from the one-loop factor of the
 gauge invariant form. -/
 theorem blochCurrentTerm_eq_sub_log_oneLoopFactor {Ps : ∀ j, Ys j →ₗ[ℝ] Ys (j + 1)}
-    (hQs : ∀ j, (ρZ j).IsKerIntertwining (ρZ (j + 1)) ψ₀ (Qs j))
-    (hPs : ∀ j, (ρY j).IsKerIntertwining (ρY (j + 1)) ψ₀ (Ps j))
     (logZ : ℕ → Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) → ℝ) {j : ℕ}
+    (hQs : ∀ i < j, (ρZ i).IsKerIntertwining (ρZ (i + 1)) ψ₀ (Qs i))
+    (hPs : ∀ i < j, (ρY i).IsKerIntertwining (ρY (i + 1)) ψ₀ (Ps i))
     {O : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
     (hj : IsLinearGaugeSetting
       (blochBlockMap (ρY 0) (ρZ 0) ψ₀ (Dbar 0) O) (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
@@ -252,9 +254,9 @@ theorem blochCurrentTerm_eq_sub_log_oneLoopFactor {Ps : ∀ j, Ys j →ₗ[ℝ] 
         (blochBlockMap (ρZ j) (ρZ (j + 1)) ψ₀ (Qs j) O)
         (blochBlockMap (ρY j) (ρY (j + 1)) ψ₀ (Ps j) O)) := by
   have hQj : (ρZ 0).IsKerIntertwining (ρZ j) ψ₀ (seqComp Qs j) :=
-    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρZ i).comp ψ₀.ker.subtype.toMultiplicative) hQs j
+    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρZ i).comp ψ₀.ker.subtype.toMultiplicative) hQs
   have hPj : (ρY 0).IsKerIntertwining (ρY j) ψ₀ (seqComp Ps j) :=
-    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρY i).comp ψ₀.ker.subtype.toMultiplicative) hPs j
+    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρY i).comp ψ₀.ker.subtype.toMultiplicative) hPs
   rw [seqComp_succ, seqComp_succ, hQj.blochBlockMap_comp, hPj.blochBlockMap_comp] at hj1
   rw [blochCurrentTerm, hj.log_oneLoopFactor_step hj1, blochLevelFunctional, blochLevelFunctional,
     seqComp_succ, hQj.blochBlockMap_comp]
