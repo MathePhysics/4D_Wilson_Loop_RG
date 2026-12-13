@@ -621,6 +621,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -644,6 +645,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
