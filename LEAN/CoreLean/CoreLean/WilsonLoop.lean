@@ -360,6 +360,7 @@ import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
+import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
 import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse

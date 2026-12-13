@@ -31,8 +31,9 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
   transversally to `D`, with one neighbourhood of `B = 0` for all the blocks (the first is proved
   from the kernel of `D̄_j(1)`, the translation invariant forms; the second is not yet
   formalised);
-* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (not yet
-  formalised).
+* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (from the
+  surjectivity of the straight averages at `U = 1`, `surjective_compressForm1L2_Qstep_one`,
+  implicit in Core `prop:momentum-space`(iv); not yet formalised).
 
 ## Main definitions
 
@@ -272,15 +273,53 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
 regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B` of
 `T^{(n+1)}` near `0`, the composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is
 onto, `j ≤ n + 1`.  At `U = 1` it is the composite of the straight averages (Core
-`prop:momentum-space`(i)), which are onto, and surjectivity is an open condition.  Not yet
-formalised. -/
+`prop:momentum-space`(i)), which are onto (`surjective_compressForm1L2_Qstep_one`; implicit in
+`prop:momentum-space`(iv), which minimises over `{Q_k A = B}` for every `B`); the steps at
+`U(B)` tend to those at `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`,
+`tendsto_compressForm1L2_Qstep_apply`, the trivial configuration being regular at its steps), and
+surjectivity is an open condition (`LinearMap.eventually_surjective_of_tendsto`). -/
 theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
           Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
-  sorry
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m _
+  -- the steps at the trivial configuration, the limits of those at `U(B)`
+  let Q₁ : ∀ i, LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m i)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m (i + 1))) := fun i ↦
+    LieSpace.compressForm1L2 G.lieInput_of_compactSpace
+      (((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2) •
+        Qstep (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k i
+          (1 : Config N (P.levelSize n m i))).restrictScalars ℝ)
+  have hk : n + 1 ≤ (P.chainScales n m).k := P.le_chainScales_k m le_rfl
+  have hstep : ∀ i ≤ n, ∀ f, Tendsto (fun B ↦ P.chainLevelStep n m (P.chainLandauConfig n m B) i f)
+      (𝓝 0) (𝓝 (Q₁ i f)) := fun i hi f ↦
+    tendsto_compressForm1L2_Qstep_apply G.lieInput_of_compactSpace (by omega)
+      (hM n m i (by omega)) ((eventually_isRegularStep_nhds_one G G.isClosed_mats
+        P.isLogRadius.pos _ _ _ i).self_of_nhds fun _ _ ↦ G.carrier.one_mem) _ f
+  have hcomp : ∀ j ≤ n + 1, ∀ f, Tendsto
+      (fun B ↦ seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j f) (𝓝 0)
+      (𝓝 (seqComp Q₁ j f)) := by
+    intro j
+    induction j with
+    | zero => exact fun _ f ↦ by simpa only [seqComp_zero] using tendsto_const_nhds
+    | succ j ih =>
+      intro hj f
+      simp only [seqComp_succ]
+      exact LinearMap.tendsto_comp_apply (hstep j (by omega)) (ih (by omega)) f
+  have hsurj : ∀ j ≤ n + 1, Function.Surjective (seqComp Q₁ j) := by
+    intro j
+    induction j with
+    | zero => exact fun _ f ↦ ⟨f, by rw [seqComp_zero, LinearMap.id_apply]⟩
+    | succ j ih =>
+      intro hj
+      rw [seqComp_succ, LinearMap.coe_comp]
+      exact (surjective_compressForm1L2_Qstep_one _ (by omega)).comp (ih (by omega))
+  filter_upwards [eventually_all.2 fun j : Fin (n + 2) ↦
+    LinearMap.eventually_surjective_of_tendsto (hcomp j (by omega)) (hsurj j (by omega))]
+    with B hB j hj
+  exact hB ⟨j, by omega⟩
 
 /-! ### The setting on the cosets, and the terms of the current -/
 
