@@ -648,6 +648,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp

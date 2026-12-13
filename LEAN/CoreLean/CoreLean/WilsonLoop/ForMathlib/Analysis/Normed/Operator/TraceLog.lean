@@ -514,15 +514,12 @@ into a normed space: the eigenvalues of `T^k` have a modulus of at most `ε^k`. 
 theorem norm_trace_pow_le_of_norm_comp_le (T : M →ₗ[ℂ] M) (hι : Function.Injective ι) {ε : ℝ}
     (hε : 0 ≤ ε) (hT : ∀ x, ‖ι (T x)‖ ≤ ε * ‖ι x‖) (k : ℕ) :
     ‖trace ℂ M (T ^ k)‖ ≤ finrank ℂ M * ε ^ k := by
-  have hTk : ∀ x, ‖ι ((T ^ k) x - (0 : ℂ) • x)‖ ≤ ε ^ k * ‖ι x‖ := fun x ↦ by
-    rw [zero_smul, sub_zero]
-    induction k generalizing x with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
-      exact (hT _).trans (mul_le_mul_of_nonneg_left (ih x) hε)
-  simpa using norm_algebraMap_trace_le (Ω := ℂ) (T ^ k) fun μ hμ ↦ by
-    simpa using (T ^ k).norm_sub_le_of_mem_roots_charpoly hι hTk (by simpa using hμ)
+  refine norm_trace_le_of_norm_comp_le (T ^ k) hι fun x ↦ ?_
+  induction k generalizing x with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc]
+    exact (hT _).trans (mul_le_mul_of_nonneg_left (ih x) hε)
 
 /-- **`|tr log (1 + T)| ≤ d ε / (1 - ε)`** (Core, the proof of `lem:jacobian-factor`(ii)) for a
 complex linear map `T` with `‖ι (T x)‖ ≤ ε ‖ι x‖`, `0 ≤ ε < 1`, for an injective linear map `ι`

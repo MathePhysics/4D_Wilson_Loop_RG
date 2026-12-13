@@ -31,6 +31,8 @@ ambient space.
   `‖ι (T x - a x)‖ ≤ K ‖ι x‖`; over `ℝ`, for the complex roots.
 * `LinearMap.norm_algebraMap_det_le_pow`, `pow_le_norm_algebraMap_det`,
   `norm_algebraMap_trace_le`: bounds of the determinant and the trace by those of the roots.
+* `LinearMap.norm_trace_le_of_norm_comp_le`: over an algebraically closed normed field,
+  `‖tr T‖ ≤ d K` if `‖ι (T x)‖ ≤ K ‖ι x‖`.
 * `LinearMap.abs_det_le_pow_of_norm_comp_le`, `abs_trace_le_of_norm_comp_le`,
   `abs_det_one_add_le_of_norm_comp_le`, `pow_le_abs_det_one_add_of_norm_comp_le`,
   `abs_log_abs_det_one_add_le_of_norm_comp_le`: the bounds for real linear maps; the forms
@@ -233,6 +235,25 @@ theorem norm_algebraMap_trace_le (T : E →ₗ[K] E) {r : ℝ}
   simpa using Multiset.sum_map_le_sum_map _ (fun _ ↦ r) h
 
 end NormDetTrace
+
+/-! ### Linear maps over an algebraically closed field -/
+
+section AlgClosed
+
+variable {𝕜 E F : Type*} [NormedField 𝕜] [IsAlgClosed 𝕜] [AddCommGroup E] [Module 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] {ι : E →ₗ[𝕜] F}
+
+/-- **`‖tr T‖ ≤ d ‖T‖`** over an algebraically closed normed field (Core, the proofs of
+`lem:jacobian-factor`(ii) and `lem:determinant-polymers`: "the trace of a linear map of `𝔤^c` is
+the sum of its eigenvalues, each of which is at most its norm"): if `‖ι (T x)‖ ≤ K ‖ι x‖` for an
+injective linear map `ι` into a normed space, then `‖tr T‖ ≤ dim E * K`. -/
+theorem norm_trace_le_of_norm_comp_le (T : E →ₗ[𝕜] E) (hι : Function.Injective ι) {K : ℝ}
+    (hT : ∀ x, ‖ι (T x)‖ ≤ K * ‖ι x‖) : ‖trace 𝕜 E T‖ ≤ finrank 𝕜 E * K := by
+  simpa using norm_algebraMap_trace_le (Ω := 𝕜) T fun μ hμ ↦ by
+    simpa using T.norm_sub_le_of_mem_roots_charpoly hι (a := 0) (by simpa using hT)
+      (by simpa using hμ)
+
+end AlgClosed
 
 /-! ### Real linear maps -/
 
