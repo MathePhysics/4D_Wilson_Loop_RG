@@ -26,6 +26,8 @@ their blocks of order `n` in the cube `□̃⁹` of the walks.
   `u ↦ s u` of `ℤ / m` in `ℤ / s m` (`blockCtr`) multiplies the distances by `s`;
   `CoreLean.WilsonLoop.dinf_scaleSite`, `CoreLean.WilsonLoop.CubeGrid.dinf_centre_centre`: the
   same for the inclusion `x ↦ r x` of the lattices and for the centres of the cubes of a grid.
+* `CoreLean.WilsonLoop.Scales.dist_emb`, `CoreLean.WilsonLoop.Scales.spacing_eq_pow_mul`: the
+  distance of two fine sites is `|x - y|_∞ a₀`, and `a_j = L^j a₀`.
 * `CoreLean.WilsonLoop.Scales.dinf_centre_cells`,
   `CoreLean.WilsonLoop.Scales.dist_emb_centre_cells`: the centres of the cells of two points
   `a`, `b` of `T^{(j)}` are at the `ℓ^∞`-distance `L^j |a - b|_∞` on the fine lattice, and at
@@ -118,6 +120,15 @@ theorem dist_emb_centre_cells (hj : j ≤ S.k) (a b : Site (S.cellNum j)) :
     (b.cast (D.cellNum_eq_nn hj))
   rw [D.levelPoint_cast hj, D.levelPoint_cast hj, dinf_cast] at h
   exact h.trans (congrArg _ (sp_eq_spacing _ _))
+
+/-- **Two fine sites are at the distance `|x - y|_∞ a₀`** on the torus. -/
+theorem dist_emb (x y : Site S.size) : dist (S.emb x) (S.emb y) = dinf x y * S.spacing 0 := by
+  rw [dist_eq_norm, norm_emb_sub, eta_eq_spacing_zero]
+
+/-- `a_j = L^j a₀`. -/
+theorem spacing_eq_pow_mul (j : ℕ) : S.spacing j = (S.L : ℝ) ^ j * S.spacing 0 := by
+  rw [← div_eq_iff (S.spacing_pos 0).ne', spacing_div_spacing, Nat.cast_zero, sub_zero,
+    zpow_natCast]
 
 end Scales
 

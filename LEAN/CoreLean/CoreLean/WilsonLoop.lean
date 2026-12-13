@@ -25,6 +25,7 @@ import CoreLean.WilsonLoop.Core.AdEquivariant
 import CoreLean.WilsonLoop.Core.AliasField
 import CoreLean.WilsonLoop.Core.AliasMinimiser
 import CoreLean.WilsonLoop.Core.AngularCoefficient
+import CoreLean.WilsonLoop.Core.ArcIndex
 import CoreLean.WilsonLoop.Core.AverageCovariance
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
@@ -97,6 +98,7 @@ import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
 import CoreLean.WilsonLoop.Core.CovariantInsertion
+import CoreLean.WilsonLoop.Core.CoverBoxHull
 import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CriticalExistence
 import CoreLean.WilsonLoop.Core.CriticalFields
@@ -194,6 +196,7 @@ import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
+import CoreLean.WilsonLoop.Core.JacobianCubesBox
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
