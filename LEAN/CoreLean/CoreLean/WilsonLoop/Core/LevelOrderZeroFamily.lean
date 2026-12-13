@@ -1,5 +1,5 @@
 import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianLevelTerm
+import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
@@ -228,6 +228,13 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @CubeSystem.jacobianLevelTerm_gauge
   have _ := @CubeSystem.jacobianLevelTerm_congr
   have _ := @CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC
+  -- the terms `𝖹(X; q)` of the pairs on `X` (`lem:pair-terms`(ii)): they read the pair on the bonds
+  -- of `X` only, and are invariant under the gauge transformations of the sites of `X`
+  have _ := @CubeSystem.jacobianPairTerm_gauge
+  have _ := @CubeSystem.jacobianPairTerm_eq_of_eqOnBondsIn
+  have _ := @CubeSystem.jacobianPairTerm_restrict
+  have _ := @CubeSystem.norm_jacobianPairTerm_le
+  have _ := @CubeSystem.jacobianPairTerm_eq_zero_of_lt
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the

@@ -51,7 +51,9 @@ properties as functions of `𝐔`.
   `q` on `X` enters through its configuration continued by `1` (`PairOn.toConfig`), and the
   holomorphy through its representatives `e^{i a₀ A'} U`, as in the Core's proof.  The invariance
   under the gauge transformations of the sites of `X` alone, and the reading of the pair on the
-  bonds of `X` only, need the locality of `M^n` along its backward cones in `X`: not yet here.
+  bonds of `X` only, follow from the locality of `M^n` along its backward cones in `X`
+  (`CubeSystem.jacobianPairTerm_gauge`, `CubeSystem.jacobianLevelTerm_congr_of_eqOnBondsIn`,
+  `Core/JacobianLevelLocality.lean`).
 * **The holomorphy at a fixed real part.**  The Core asks the holomorphy of `𝖹(X; ·)` on an open
   subset of the manifold of pairs containing `𝔘^c` (sec:terms); here it is the complex
   differentiability in the forms `A'` of the representatives (`repForms`) at a fixed real part `U`.
@@ -193,8 +195,9 @@ configuration, `𝖹(X; U^u) = 𝖹(X; U)`; the average is covariant (`levelAver
 `lem:average`(iii)) and `𝖹(X)` is invariant at the average (`jacobianPolymerTerm_gauge`,
 `lem:jacobian-factor`(v)).
 
-The Core's invariance is under the gauge transformations of the sites of `X` acting on the pair;
-that form needs the locality of `M^n` along its backward cones in `X`, and is not yet here. -/
+The Core's invariance, under the gauge transformations of the sites of `X` acting on the pair, is
+`CubeSystem.jacobianPairTerm_gauge` (`Core/JacobianLevelLocality.lean`), from this one and the
+locality of `M^n` along its backward cones in `X`. -/
 theorem jacobianLevelTerm_gauge (U : Config N C.size) {u : Site C.size → GLN}
     (hu : ∀ x, u x ∈ G.carrier) :
     C.jacobianLevelTerm hG r n hn X (U.gauge u) = C.jacobianLevelTerm hG r n hn X U := by

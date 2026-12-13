@@ -186,6 +186,7 @@ import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
 import CoreLean.WilsonLoop.Core.JacobianFactor
+import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelTerm
 import CoreLean.WilsonLoop.Core.JacobianPolymer
 import CoreLean.WilsonLoop.Core.JacobianTerm
