@@ -180,7 +180,7 @@ theorem meanTransportsConeSite_of_goodAt {J : ℕ} (X : ∀ l, Set (Site (nn h m
     (hgood : ∀ l < J, ∀ y ∈ X (l + 1), GoodAt (Mpow h m k inN log U l) (up h m k l y) h) :
     ∀ j ≤ J, ∀ y ∈ X j, MeanTransportsConeSite h m k inN log U j y
   | 0, _, y, _ => meanTransportsConeSite_zero inN log y
-  | j + 1, hj, y, hy => ⟨fun x i ↦ (hgood j hj y hy).expsG_le x i, fun x ↦
+  | j + 1, hj, y, hy => ⟨hgood j hj y hy, fun x ↦
       meanTransportsConeSite_of_goodAt X hX hgood j (by omega) _
         (hX j hj y hy ⟨offP h x, offP_inM h x, rfl⟩)⟩
 

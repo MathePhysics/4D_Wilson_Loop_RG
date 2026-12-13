@@ -23,7 +23,8 @@ the averaged configurations `M^j`, the averages `Q'` of `0`-forms and `Q` of `1`
 * hence `Q(rU) r_* = r_* Q(U)` and `𝖢^{(2)}(rU)(r_*·, r_*·) = r_* 𝖢^{(2)}(U)`, the derivatives
   at `0` of the covariance of `B^{(j)}` (`SignedPerm.Qseq_config_of_cone`,
   `SignedPerm.C2_config_of_cone`), and `Q'(rU) r_* = r_* Q'(U)`
-  (`SignedPerm.Qpseq_config_of_cone`): the inputs `PairConcrete.Data.AveragesTransport` of the
+  (`SignedPerm.Qpseq_config_of_cone`), at the points whose transports of `Q'` are means at `U`
+  (`MeanTransportsConeSite`): the inputs `PairConcrete.Data.AveragesTransport` of the
   covariance of the operators (`SignedPerm.averagesTransport_of_hasMeanTransports`).
 
 ## Main statements
@@ -47,11 +48,8 @@ the averaged configurations `M^j`, the averages `Q'` of `0`-forms and `Q` of `1`
   (`Core/SignedPermRelativeAverage.lean`).  The cone conditions at `rU` enter only to identify the
   derivative of `B^{(j)}` at `rU` with `Q(rU)` (`hasFDerivAt_remMap_of_cone`).
 * **`Q'`.**  The transports read by `Q'_j` at a point are carried from one side when they are
-  means at `U` (`GoodAt`, `SignedPerm.trans_config_of_goodAt`).  The cone condition of `Q'`
-  (`MeanTransportsConeSite`) bounds the exponents of the transports only, not the quotients of the
-  holonomies, so the covariance of `Q'` at a point of `𝐁` is stated under the cone condition of `Q`
-  at a bond from the point, which contains the transports of the cone of `Q'` at the point
-  (`SFCov.boxBond_self`).
+  means at `U` (`GoodAt`, `SignedPerm.trans_config_of_goodAt`), which the cone condition of `Q'`
+  (`MeanTransportsConeSite`) asks on the cone of the point.
 
 ## References
 
@@ -223,23 +221,20 @@ theorem Bseq_config_eventually_of_cone (hr : G.IsLogRadius r) {J : ℕ} (hJ : J 
 
 /-- **`Q'_j` is transported on the cones** (Core `def:operators`(i), `eq:block-average`, the
 remark after `def:grid-maps`): for translations `t_j` of the levels with `L t_{j+1} = t_j`, a
-configuration `U` with values in `G` and a bond `(κ, z)` of `T^{(j)}`, `j ≤ J`, whose cone
-condition of `Q_j` holds at `U`, `Q'_j(r₀U)(r₀λ)(r_j z) = Q'_j(U)(λ)(z)`.  The cone of `Q_j` at
-the bond contains the transports read by `Q'_j` at `z`: those of the block of `z`, and the cones
-of the bonds `(κ, w)` from the points `w` of the block (`SFCov.boxBond_self`); they
-are carried from `U` (`trans_config_of_goodAt`), and `M^j(r₀U) = r_j M^j(U)`
-(`Mpow_inBall_config`).  Upstream's `SignedPerm.Qpcomp_config_at` asks conditions at both
-configurations. -/
+configuration `U` with values in `G` and a site `z` of `T^{(j)}`, `j ≤ J`, whose cone condition of
+`Q'_j` holds at `U` (`MeanTransportsConeSite`), `Q'_j(r₀U)(r₀λ)(r_j z) = Q'_j(U)(λ)(z)`.  The
+transports of the block of `z` are carried from `U` (`trans_config_of_goodAt`),
+`M^j(r₀U) = r_j M^j(U)` (`Mpow_inBall_config`), and the points of the block are handled by
+induction.  Upstream's `SignedPerm.Qpcomp_config_at` asks conditions at both configurations. -/
 theorem Qpcomp_config_of_cone (hr : G.IsLogRadius r) {J : ℕ} (hJ : J ≤ k)
     {t : ∀ j, Site (nn h m k j)} (ht : ∀ j < J, up h m k j (t (j + 1)) = t j)
     {U : Config N (nn h m k 0)} (hU : LatticeKappa.IsGField G U) (lam : Form0 N (nn h m k 0)) :
-    ∀ j ≤ J, ∀ κ z, MeanTransportsConeBond h m k (Average.InBall r) Average.logU U j κ z →
+    ∀ j ≤ J, ∀ z, MeanTransportsConeSite h m k (Average.InBall r) Average.logU U j z →
       Qpcomp h m k (Average.InBall r) Average.logU (P.config (t 0) U) j (P.iso0 (t 0) lam)
           (P.apply z + t j) =
         Qpcomp h m k (Average.InBall r) Average.logU U j lam z
-  | 0, _, _, z, _ => P.iso0_apply_iso (t 0) lam z
-  | j + 1, hj, κ, z, hcone => by
-    have hn := four_mul_add_two_le_nn h m k j (by omega)
+  | 0, _, z, _ => P.iso0_apply_iso (t 0) lam z
+  | j + 1, hj, z, hcone => by
     set V := Mpow h m k (Average.InBall r) Average.logU U j
     set Y := Qpcomp h m k (Average.InBall r) Average.logU U j lam
     have hs : ∑ x : Pts h, Ad (trans (P.config (t j) V) (P.apply (up h m k j z) + t j) h x)
@@ -249,8 +244,7 @@ theorem Qpcomp_config_of_cone (hr : G.IsLogRadius r) {J : ℕ} (hJ : J ≤ k)
       refine (Fintype.sum_equiv (P.ptsEquiv h) _ _ fun x ↦ ?_).symm
       simp only [ptsEquiv, Equiv.coe_fn_mk]
       rw [P.trans_config_of_goodAt (t j) (up h m k j z) V h x hcone.1, offP_ptsP, ofs_add_right,
-        ← P.apply_ofs, Qpcomp_config_of_cone hr hJ ht hU lam j (by omega) κ _
-          (hcone.2.2.2.2 κ _ (SFCov.boxBond_self _ h hn κ x))]
+        ← P.apply_ofs, Qpcomp_config_of_cone hr hJ ht hU lam j (by omega) _ (hcone.2 x)]
     change blockAvg (Mpow h m k (Average.InBall r) Average.logU (P.config (t 0) U) j)
         (Qpcomp h m k (Average.InBall r) Average.logU (P.config (t 0) U) j (P.iso0 (t 0) lam))
         (up h m k (j) (P.apply z + t (j + 1))) h = blockAvg V Y (up h m k j z) h
@@ -365,23 +359,20 @@ theorem C2_config_of_cone (hr : G.IsLogRadius r) {U : Config N (SequenceAverages
   rfl
 
 /-- **`Q'` is transported** (Core `def:operators`(i), the remark after `def:grid-maps`): at a
-configuration `U` with values in `G` at which every point `y` of `𝐁` is the first end of a bond
-of `T^{(j(y))}` with the cone condition of `Q` at `U`, `Q'(rU) r_*λ = r_* Q'(U) λ`
-(`Qpcomp_config_of_cone`). -/
+configuration `U` with values in `G` at which the cone condition of `Q'` holds at every point of
+`𝐁` (`MeanTransportsConeSite`), `Q'(rU) r_*λ = r_* Q'(U) λ` (`Qpcomp_config_of_cone`). -/
 theorem Qpseq_config_of_cone (hr : G.IsLogRadius r) {U : Config N (SequenceAverages.N0 S)}
     (hU : LatticeKappa.IsGField G U)
-    (hB : ∀ y : BPt S, ∃ κ, MeanTransportsConeBond (hS S) S.mT S.k (Average.InBall r)
-      Average.logU U y.1.1 κ (crd S y.1.1 y.1.2))
+    (hY : ∀ y : BPt S, MeanTransportsConeSite (hS S) S.mT S.k (Average.InBall r) Average.logU U
+      y.1.1 (crd S y.1.1 y.1.2))
     (lam : Form0 N (SequenceAverages.N0 S)) :
     Qpseq S (Average.InBall r) Average.logU (P.config t U) (P.iso0LE t lam) =
       P.isoBLE S hd (Qpseq S (Average.InBall r) Average.logU U lam) := by
   funext y'
   obtain ⟨y, rfl⟩ := (P.bpEquiv S hd).surjective y'
   have hj : y.1.1 ≤ J := hd.levB _ y.2
-  obtain ⟨κ, hκ⟩ := hB y
   have hQ := P.Qpcomp_config_of_cone hr hd.le_k (t := fun j ↦ levelTrans S j t)
-    (up_levelTrans_of_isoData P S hd) hU lam y.1.1 hj
-    κ _ hκ
+    (up_levelTrans_of_isoData P S hd) hU lam y.1.1 hj _ (hY y)
   simp only [levelTrans_zero] at hQ
   rw [isoBLE_apply, P.isoB_img, Qpseq_apply, iso0LE_apply]
   change Qpcomp (hS S) S.mT S.k _ _ _ y.1.1 _
@@ -393,33 +384,24 @@ theorem Qpseq_config_of_cone (hr : G.IsLogRadius r) {U : Config N (SequenceAvera
 (Core `def:operators`, `def:landau-operators`(iii), `lem:average`(iv), `def:grid-maps`(iii) and
 the remark after it, `lem:permuted-grid-maps`): for pairs `d`, `d'` with the averages of the Core
 (the ball of radius `r_G`, the logarithm `logU`), at configurations `U` with values in `G` and
-`rU`, whose operators read means (`Data.HasMeanTransports`), and such that every point of `𝐁` is
-the first end of a bond whose transports of `Q` are means at `U`, the transports of the `0`-forms,
-of the `1`-forms at `U`, of the functions on `𝐁` and of the functions on the bonds of the layers
-at the averages `M^j(U)` intertwine `Q'`, `Q` and `𝖢^{(2)}` at `d` and `d'`.
-
-The hypothesis `hB` is there because the point condition `Data.HasMeanTransports.layerPoint`
-bounds only the exponents of the transports at the centres of the blocks, not the quotients of
-their holonomies, so it does not make the transports read by `Q'` means; the covariance of `Q'`
-uses instead the cone condition of `Q` at a bond from each point of `𝐁`
-(`Qpseq_config_of_cone`).  On the old sequence of the torus `hB` holds, every point of `𝐁`
-starting a bond of the layers (`WilsonLoop.isLayerBond_torusOldSeq_of_mem_detSet`). -/
+`rU`, whose operators read means (`Data.HasMeanTransports`), the transports of the `0`-forms, of
+the `1`-forms at `U`, of the functions on `𝐁` and of the functions on the bonds of the layers at
+the averages `M^j(U)` intertwine `Q'`, `Q` and `𝖢^{(2)}` at `d` and `d'`.  Only the derivative of
+the dimensionless forms at `rU` uses the condition at `d'` (`Qseq_config_of_cone`). -/
 theorem averagesTransport_of_hasMeanTransports (hr : G.IsLogRadius r)
     {d d' : PairConcrete.Data S N} (hin : d.inN = Average.InBall r) (hlog : d.log = Average.logU)
     (hin' : d'.inN = Average.InBall r) (hlog' : d'.log = Average.logU)
     (hU : LatticeKappa.IsGField G d.U) (hU' : d'.U = P.config t d.U) (hm : d.HasMeanTransports)
-    (hm' : d'.HasMeanTransports)
-    (hB : ∀ y : BPt S, ∃ κ, MeanTransportsConeBond (hS S) S.mT S.k d.inN d.log d.U y.1.1 κ
-      (crd S y.1.1 y.1.2)) :
+    (hm' : d'.HasMeanTransports) :
     d.AveragesTransport d' (P.iso0LE t) (P.isoFormCLE t d.U).toLinearEquiv (P.isoBLE S hd)
       (P.lbTransport S hd (Mpow (hS S) S.mT S.k (Average.InBall r) Average.logU d.U)) := by
   obtain ⟨inN, log, U, J₀, aa, Ω⟩ := d
   obtain ⟨inN', log', U', J₀', aa', Ω'⟩ := d'
-  obtain ⟨hlb, -⟩ := hm
+  obtain ⟨hlb, hlp⟩ := hm
   obtain ⟨hlb', -⟩ := hm'
-  simp only at hin hlog hin' hlog' hU hU' hlb hlb' hB ⊢
+  simp only at hin hlog hin' hlog' hU hU' hlb hlb' hlp ⊢
   subst hin hlog hin' hlog' hU'
-  exact ⟨P.Qpseq_config_of_cone S hd hr hU hB, P.Qseq_config_of_cone S hd hr hU hlb hlb',
+  exact ⟨P.Qpseq_config_of_cone S hd hr hU hlp, P.Qseq_config_of_cone S hd hr hU hlb hlb',
     P.C2_config_of_cone S hd hr hU hlb⟩
 
 end Sequence

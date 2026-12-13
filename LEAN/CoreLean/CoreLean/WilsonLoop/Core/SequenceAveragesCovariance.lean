@@ -126,7 +126,8 @@ theorem Qpseq_gauge_of_cone (hN : ∀ g ∈ H, ∀ W, inN (g * W * g⁻¹) ↔ i
       Ad (uB S u y) (SequenceOperators.Qpseq S inN log U lam y) := by
   rw [SequenceOperators.Qpseq_apply, SequenceOperators.Qpseq_apply,
     Qpcomp_gauge_at_of _ _ _ U u hAd (fun j hj ↦ Mpow_gauge_of_conj hN hlog U hu j hj.le)
-      (MeanTransportsConeSite _ _ _ inN log U) (fun _ _ hg ↦ hg) lam y.1.1 y.2.1 _ (hY y)]
+      (MeanTransportsConeSite _ _ _ inN log U) (fun _ _ hg ↦ ⟨hg.1.expsG_le, hg.2⟩) lam y.1.1
+      y.2.1 _ (hY y)]
   rfl
 
 /-- **The covariance of `Q`** (Core, `thm:propagators`(iii)) for averages whose domain and

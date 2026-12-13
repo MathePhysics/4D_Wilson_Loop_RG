@@ -480,9 +480,8 @@ remark after it, `lem:permuted-grid-maps`): in the regime of `unitForm_torusUnit
 operators `Q'`, `Q` and `𝖢^{(2)}` of the pair at `ĥU` are those at `U` conjugated by the
 pull-backs along `ĥ` of the `0`-forms, of the `1`-forms at `U`, of the functions on `𝐁` and of the
 functions on the bonds of the layers at the averages `M^j(U)`
-(`SignedPerm.averagesTransport_of_hasMeanTransports` at the isometry `ĥ⁻¹`: every point of `𝐁`
-starts a bond of the layers, `isLayerBond_torusOldSeq_of_mem_detSet`).  The bound on the loops of
-`V^{(n)}(U)` in the regime of `unitForm_torusUnitData_act` is not needed. -/
+(`SignedPerm.averagesTransport_of_hasMeanTransports` at the isometry `ĥ⁻¹`).  The bound on the
+loops of `V^{(n)}(U)` in the regime of `unitForm_torusUnitData_act` is not needed. -/
 theorem averagesTransport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
@@ -502,8 +501,7 @@ theorem averagesTransport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N
     (isoData_torusFineSymm S e he R n hn h) hr rfl rfl rfl rfl
     ((LatticeKappa.isGField_cast _).2 hU)
     ((U_torusUnitData_act (r := r) hG h U).trans (LatticeSymm.act_bond_eq_config _ _)) hd.pair
-    hd'.pair fun y ↦
-      ⟨0, hd.pair.layerBond ⟨(y.1.1, y.1.2, 0), isLayerBond_torusOldSeq_of_mem_detSet y.2 0⟩⟩
+    hd'.pair
 
 /-- **The inputs of the operators of the pairs are carried by the pull-backs along `ĥ`** (Core
 `def:landau-operators`, `def:grid-maps`(iii), `lem:permuted-grid-maps`, the proof of

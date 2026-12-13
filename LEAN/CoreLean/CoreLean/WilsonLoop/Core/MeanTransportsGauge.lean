@@ -96,17 +96,18 @@ theorem meanTransportsConeBond_gauge_iff :
 
 include hN hlog hH hu in
 /-- **The cone condition of `Q'_j` is gauge invariant** (Core `lem:average`(iii),
-`lem:group-mean`): under the hypotheses of `meanTransportsConeBond_gauge_iff`, the relative
-exponents at `M^l(U^u)` are those at `M^l(U)` conjugated by a unitary matrix
-(`RelativeAverage.expsG_gauge`), which preserves their norms. -/
+`lem:group-mean`): under the hypotheses of `meanTransportsConeBond_gauge_iff`,
+`M^l(U^u) = M^l(U)^{u ∘ L^l}` (`Mpow_gauge_of_conj`), and `GoodAt` is invariant under unitary
+gauge transformations. -/
 theorem meanTransportsConeSite_gauge_iff :
     ∀ j ≤ k, ∀ y, MeanTransportsConeSite h m k inN log (U.gauge u) j y ↔
       MeanTransportsConeSite h m k inN log U j y
   | 0, _, _ => Iff.rfl
   | j + 1, hj, y => by
-    simp only [MeanTransportsConeSite, Mpow_gauge_of_conj hN hlog U hu j (by omega), expsG_gauge,
-      Function.comp_apply, SupportCont.opNorm_Ad_unitary (hH _ (hu (SFCov.ups h m k j _))),
-      meanTransportsConeSite_gauge_iff j (by omega)]
+    have hu' : ∀ x, (((u ∘ SFCov.ups h m k j) x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
+      fun x ↦ hH _ (hu _)
+    simp only [MeanTransportsConeSite, Mpow_gauge_of_conj hN hlog U hu j (by omega),
+      goodAt_gauge hu', meanTransportsConeSite_gauge_iff j (by omega)]
 
 end Cone
 

@@ -34,8 +34,7 @@ of the layers.
   at the bond `(y, κ)` of `T^{(j)}`: `GoodAt` at both ends, and `LoopsIn inN` and `LoopsGood` at
   the centre of each relative average below the bond.
 * `CoreLean.WilsonLoop.MeanTransportsConeSite h m k inN log U j y`: the cone condition of `Q'_j` at
-  the site `y` of `T^{(j)}`: the relative exponents of the transports at the centre of each block
-  average below `y` are at most `ϱ_m`.
+  the site `y` of `T^{(j)}`: `GoodAt` at the centre of each block average below `y`.
 * `CoreLean.PairConcrete.Data.HasMeanTransports d`: the cone conditions at every bond of the
   layers and at every point of `𝐁`: the transports read by `Q`, `Q^*`, `𝖢^{(2)}`, `Q'` and
   `Q'^*` at the pair are the means of `lem:group-mean`.
@@ -46,9 +45,18 @@ of the layers.
   averages `M` with the logarithm series on all of `GL(N, ℂ)` (`inN = True`, `log = LogM`).  The
   Core's averages take the logarithm on the ball of radius `r_G` (`Average.InBall r`,
   `Average.logU`), and the operators of a pair (`PairConcrete.Data`) take the domain and the
-  logarithm as data; the conditions here take them as parameters too, and are upstream's at
-  `(True, LogM)` (`meanTransportsConeBond_logM_iff`, `meanTransportsConeSite_logM_iff`, in
-  `Core/SFCovBridge.lean`, apart so that this file does not import upstream's covariance theory).
+  logarithm as data; the conditions here take them as parameters too.  At `(True, LogM)` the
+  condition of a bond is upstream's (`meanTransportsConeBond_logM_iff`), and that of a site implies
+  upstream's (`MeanTransportsConeSite.qGood`), both in `Core/SFCovBridge.lean`, apart so that this
+  file does not import upstream's covariance theory.
+* **The sites.**  Upstream's `SFCov.QGood` bounds only the relative exponents of the transports at
+  the centres of the blocks.  Since the logarithm `LogM` is a total function, that bound says
+  nothing about the quotients of the holonomies, which may be far from `1`: the transports need
+  not be the means of `lem:group-mean`, and their covariance under the isometries of a sequence
+  (`SignedPerm.trans_config_of_goodAt`) is not available.  `MeanTransportsConeSite` asks `GoodAt`
+  there, as `MeanTransportsConeBond` does at the ends of the bonds, so that the transports read by
+  `Q'` are means; it is the cone condition of a bond at the first end of the bond
+  (`MeanTransportsConeBond.meanTransportsConeSite`).
 * **The loops.**  The linear part `Q(V)` of the relative average at a bond (`RelativeAverage.Qlin`)
   is the derivative of the average with the logarithm series, which is holomorphic where the loops
   of the bond lie in the domain `‖W - 1‖ < 1` of the series (`LoopsGood`).  It is the linear part
@@ -133,14 +141,22 @@ def MeanTransportsConeBond (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat
       ∀ ρ z, BoxBond (up h m k j y) h κ ρ z → MeanTransportsConeBond h m k inN log U j ρ z
 
 /-- **The cone condition of `Q'_j` at a site** (the transports read by `Q'_j(𝐔)` at the site `y`
-of `T^{(j)}` are means): the relative exponents of the transports of `𝐔^{(j-1)} = M^{j-1}(𝐔)` at
-the centre of the block average of `y` are at most `ϱ_m = 2^{-10}`, and the same holds below every
-point of its block.  This is upstream's `SFCov.QGood` for the averages with the domain `inN` and
-the logarithm `log` (`meanTransportsConeSite_logM_iff`). -/
+of `T^{(j)}` are means, `def:group-mean`, `lem:group-mean`): the transports of
+`𝐔^{(j-1)} = M^{j-1}(𝐔)` at the centre `L y` of the block average of `y` (`eq:block-average`) are
+holomorphic means (`GoodAt`: the quotients of the holonomies of the paths of the block in the
+domain of the logarithm, the relative exponents in the open ball of radius `2^{-10}`), and the
+same holds below every point of its block.  It is the condition `MeanTransportsConeBond` asks of
+the transports at the first end of a bond (`MeanTransportsConeBond.meanTransportsConeSite`).
+Upstream's `SFCov.QGood` asks only the bound on the exponents, which follows
+(`MeanTransportsConeSite.qGood`).
+
+The radius departs from the Core: `GoodAt`, inherited from upstream, asks the exponents strictly
+below `2^{-10}`, where `def:group-mean`(i) asks them at most `2ϱ_m`, with
+`ϱ_m = min {2^{-10}, r_G/8}`. -/
 def MeanTransportsConeSite (h m k : ℕ) (inN : GLN → Prop) (log : GLN → Mat)
     (U : Config N (nn h m k 0)) : (j : ℕ) → Site (nn h m k j) → Prop
   | 0, _ => True
-  | j + 1, y => (∀ x i, ‖expsG (Mpow h m k inN log U j) (up h m k j y) h x i‖ ≤ 1 / 1024) ∧
+  | j + 1, y => GoodAt (Mpow h m k inN log U j) (up h m k j y) h ∧
       ∀ x : Pts h, MeanTransportsConeSite h m k inN log U j (ofs (up h m k j y) (offP h x))
 
 variable {h m k : ℕ} (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
