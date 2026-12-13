@@ -80,8 +80,10 @@ objects it speaks of are defined; the Lean which exists for it is named (in `Wil
      Lean: `ClusterGas`, the coefficients `ClusterGas.lineCoeff`, `ClusterGas.meanLineCoeff`
      (`def:r-coefficients`) and `ClusterGas.cornerCoeff`, with their bounds
      `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le` (`lem:coefficients`(i))
-     and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)).  Not yet defined: the groups of
-     the step and their values `c_𝒢` at the reference data (`def:groups-of-step`,
+     and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)); for the line and bent-path
+     gases as limits along the tori, `StepReferenceGases.lineCoefficient_spec` and
+     `StepReferenceGases.cornerCoefficient_spec` (`lem:coefficients`(i), (ii)).  Not yet defined:
+     the groups of the step and their values `c_𝒢` at the reference data (`def:groups-of-step`,
      `def:dressed-loop`(iii)).
 2. `thm:densities` (Core `thm:inductive`), through `prop:construction-admissible`: the densities of
    every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
@@ -272,9 +274,15 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   have _ := @LatticeBox.norm_character_hol_sub_one_le
   -- Planned: stepMass/stepCorner defined from the reference gas of ℓ₀ ([WL] eq:line-coefficient,
   -- eq:corner-coefficient, def:r-coefficients), through the line and bent-path gases of the step
-  -- as limits along the tori: lem:coefficients(i), eq:torus-limit, and the root bound on a torus.
+  -- as limits along the tori: lem:coefficients(i) and (ii), eq:torus-limit, and the root bound on
+  -- a torus.
   have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
-  have _ := @StepReferenceGases.cornerCoefficient.{0, 0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
+  -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
+  -- through `agreeOn_limitGas`; the condition of Kotecký and Preiss on each torus gives the root
+  -- bounds through `rootBounded_of_KP`.
+  have _ := @TorusGasSequence.agreeOn_limitGas.{0, 0, 0, 0, 0}
+  have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   sorry

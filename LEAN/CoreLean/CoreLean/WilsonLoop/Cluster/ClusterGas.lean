@@ -23,6 +23,10 @@ reference gas on a torus; the line and corner coefficients are in
 * `CoreLean.WilsonLoop.ClusterGas K ι E`: positions `J_Γ ⊆ ι` and weights `Φ(Γ) ∈ E`.
 * `ClusterGas.density`: `a(b) = Σ_{Γ : b ∈ J_Γ} Φ(Γ)/|J_Γ|` (`eq:line-coefficient`,
   `eq:allocation`).
+* `ClusterGas.RootBounded g D C`: `Σ_{Γ : b ∈ J_Γ} |Φ(Γ)| e^{D(Γ)} ≤ C` at every `b` (the second
+  bound of `eq:root-bound`).
+* `ClusterGas.AgreeOn g₁ g₂ S`: the clusters within `S` of two gases correspond, with the same
+  positions and weights (`lem:locality`(i), as `lem:coefficients`(ii) uses it).
 * `HardCoreGas.toClusterGas`: the clusters of a hard-core gas with `J_Γ = ⋃_{𝒢 ∈ Γ} J_𝒢`.
 
 ## Main statements
@@ -37,7 +41,10 @@ reference gas on a torus; the line and corner coefficients are in
 * `ClusterGas.norm_density_sub_le`: two gases which agree on all but a small part of the clusters
   at `b` have close densities at `b` (the argument of `lem:coefficients`(ii));
   `ClusterGas.tsum_compl_rootNorm_le` bounds that part by the tail of large clusters
-  (`eq:cluster-tail`).
+  (`eq:cluster-tail`); `ClusterGas.norm_density_sub_le_of_agreeOn` combines the two for gases which
+  agree on a set of positions.
+* `ClusterGas.RootBounded.mono`, `ClusterGas.RootBounded.norm_density_le`: root bounds are monotone
+  in the weight, and bound the density.
 * `ClusterGas.norm_density_le`, `HardCoreGas.norm_density_toClusterGas_le`: `|a(b)|` is at most
   the rooted sum, hence at most `Σ_{𝒢 : b ∈ J_𝒢} w(𝒢) e^{a(𝒢)}` for a hard-core gas (the first bound
   of `lem:coefficients`(i), from the case `d = 0` of the second bound of `lem:root-bound`);
@@ -246,6 +253,121 @@ theorem tsum_compl_rootNorm_le (g : ClusterGas K ι E) {b : ι} {A : Set K} (s D
         Summable.tsum_subtype_le _ _ (fun Γ => mul_nonneg (Real.exp_pos _).le
           (mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le)) hsum'
     _ = Real.exp (-(c * R)) * ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) := tsum_mul_left
+
+/-! ### Root bounds -/
+
+section RootBounded
+
+omit [NormedSpace ℝ E] in
+/-- **The root bound with an exponential weight** (the generic form of the second bound of [WL]
+`eq:root-bound`): `Σ_{Γ : b ∈ J_Γ} |Φ(Γ)| e^{D(Γ)} ≤ C` at every position `b`, the series
+converging. In [WL] `D = a°`, the weight of the condition of Kotecký and Preiss, and
+`C = C_{S'} 𝔞_{k+1}`; the bound on the density in `lem:coefficients`(i) uses the case `D = 0`
+(`ClusterGas.rootBounded_zero_iff`). -/
+def RootBounded (g : ClusterGas K ι E) (D : K → ℝ) (C : ℝ) : Prop :=
+  ∀ b, Summable (fun Γ => g.rootNorm b Γ * Real.exp (D Γ)) ∧
+    ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ C
+
+variable {g : ClusterGas K ι E} {D D' : K → ℝ} {C C' : ℝ}
+
+section
+
+omit [NormedSpace ℝ E]
+
+lemma RootBounded.summable (h : g.RootBounded D C) (b : ι) :
+    Summable fun Γ => g.rootNorm b Γ * Real.exp (D Γ) :=
+  (h b).1
+
+lemma RootBounded.tsum_le (h : g.RootBounded D C) (b : ι) :
+    ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ C :=
+  (h b).2
+
+/-- The root bound without a weight: `Σ_{Γ : b ∈ J_Γ} |Φ(Γ)| ≤ C` at every position `b`. -/
+lemma rootBounded_zero_iff :
+    g.RootBounded 0 C ↔ ∀ b, Summable (g.rootNorm b) ∧ ∑' Γ, g.rootNorm b Γ ≤ C := by
+  simp [RootBounded]
+
+/-- **Root bounds are monotone** in the weight and in the bound. -/
+theorem RootBounded.mono (h : g.RootBounded D C) (hD : D' ≤ D) (hC : C ≤ C') :
+    g.RootBounded D' C' := fun b => by
+  have hle : ∀ Γ, g.rootNorm b Γ * Real.exp (D' Γ) ≤ g.rootNorm b Γ * Real.exp (D Γ) := fun Γ =>
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD Γ)) (g.rootNorm_nonneg b Γ)
+  have hs := (h.summable b).of_nonneg_of_le
+    (fun Γ => mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le) hle
+  exact ⟨hs, (Summable.tsum_le_tsum hle hs (h.summable b)).trans ((h.tsum_le b).trans hC)⟩
+
+/-- Under a root bound with a nonnegative weight the rooted norms are summable. -/
+lemma RootBounded.summable_rootNorm (h : g.RootBounded D C) (hD : 0 ≤ D) (b : ι) :
+    Summable (g.rootNorm b) :=
+  (rootBounded_zero_iff.1 (h.mono hD le_rfl) b).1
+
+end
+
+/-- **The bound on the density** ([WL] `lem:coefficients`(i), with `|J_Γ| ≥ 1`): under a root
+bound `C` with a nonnegative weight, `|a(b)| ≤ C`. -/
+theorem RootBounded.norm_density_le (h : g.RootBounded D C) (hD : 0 ≤ D) (b : ι) :
+    ‖g.density b‖ ≤ C :=
+  have h0 := rootBounded_zero_iff.1 (h.mono hD le_rfl) b
+  (g.norm_density_le h0.1).trans h0.2
+
+end RootBounded
+
+/-! ### Gases which agree on a set of positions -/
+
+section AgreeOn
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- The clusters within a set `S` of positions: those with a position, all of their positions
+in `S`. -/
+def clustersWithin (g : ClusterGas K ι E) (S : Set ι) : Set K :=
+  {Γ | (g.positions Γ).Nonempty ∧ ↑(g.positions Γ) ⊆ S}
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+@[simp] lemma mem_clustersWithin {g : ClusterGas K ι E} {S : Set ι} {Γ : K} :
+    Γ ∈ g.clustersWithin S ↔ (g.positions Γ).Nonempty ∧ ↑(g.positions Γ) ⊆ S :=
+  Iff.rfl
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- **Two gases agree on a set of positions** (the generic form of [WL] `lem:locality`(i) as the
+proof of `lem:coefficients`(ii) uses it): the clusters of `g₁` within `S` correspond to the
+clusters of `g₂` within `S`, with the same positions and the same weights. For the bent path
+`B_{v,w}` and the line `ℓ_w`, `S = {b ≥ 0}` is the outgoing ray. -/
+def AgreeOn (g₁ : ClusterGas K ι E) (g₂ : ClusterGas K' ι E) (S : Set ι) : Prop :=
+  ∃ e : g₁.clustersWithin S ≃ g₂.clustersWithin S,
+    ∀ Γ, g₂.positions (e Γ) = g₁.positions Γ ∧ g₂.weight (e Γ) = g₁.weight Γ
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+lemma AgreeOn.symm {g₁ : ClusterGas K ι E} {g₂ : ClusterGas K' ι E} {S : Set ι}
+    (h : g₁.AgreeOn g₂ S) : g₂.AgreeOn g₁ S := by
+  obtain ⟨e, he⟩ := h
+  refine ⟨e.symm, fun Γ => ?_⟩
+  obtain ⟨hs, hw⟩ := he (e.symm Γ)
+  rw [Equiv.apply_symm_apply] at hs hw
+  exact ⟨hs.symm, hw.symm⟩
+
+/-- **Two gases which agree on `S` have close densities** (the argument of [WL]
+`lem:coefficients`(ii)): if the clusters at `b` with a position outside `S` have weights
+`D ≥ R`, then
+`|a₁(b) - a₂(b)| ≤ e^{-R} (Σ_{Γ ∋ b} |Φ₁(Γ)| e^{D₁(Γ)} + Σ_{Γ ∋ b} |Φ₂(Γ)| e^{D₂(Γ)})`. -/
+theorem norm_density_sub_le_of_agreeOn [CompleteSpace E] {g₁ : ClusterGas K ι E}
+    {g₂ : ClusterGas K' ι E} {S : Set ι} (h : g₁.AgreeOn g₂ S) {b : ι} (D₁ : K → ℝ)
+    (D₂ : K' → ℝ) {R : ℝ}
+    (hR₁ : ∀ Γ, b ∈ g₁.positions Γ → ¬↑(g₁.positions Γ) ⊆ S → R ≤ D₁ Γ)
+    (hR₂ : ∀ Γ, b ∈ g₂.positions Γ → ¬↑(g₂.positions Γ) ⊆ S → R ≤ D₂ Γ)
+    (h₁ : Summable (g₁.rootNorm b)) (h₂ : Summable (g₂.rootNorm b))
+    (hs₁ : Summable fun Γ => g₁.rootNorm b Γ * Real.exp (D₁ Γ))
+    (hs₂ : Summable fun Γ => g₂.rootNorm b Γ * Real.exp (D₂ Γ)) :
+    ‖g₁.density b - g₂.density b‖ ≤ Real.exp (-R) *
+      (∑' Γ, g₁.rootNorm b Γ * Real.exp (D₁ Γ) + ∑' Γ, g₂.rootNorm b Γ * Real.exp (D₂ Γ)) := by
+  obtain ⟨e, he⟩ := h
+  rw [mul_add]
+  refine g₁.norm_density_sub_le g₂ h₁ h₂ e (fun Γ => (he Γ).1) (fun Γ => (he Γ).2) ?_ ?_
+  · simpa using g₁.tsum_compl_rootNorm_le (A := g₁.clustersWithin S) D₁ D₁ zero_le_one
+      (fun Γ hΓ hb => hR₁ Γ hb fun hS => hΓ ⟨⟨b, hb⟩, hS⟩) (fun Γ => (one_mul _).le) hs₁
+  · simpa using g₂.tsum_compl_rootNorm_le (A := g₂.clustersWithin S) D₂ D₂ zero_le_one
+      (fun Γ hΓ hb => hR₂ Γ hb fun hS => hΓ ⟨⟨b, hb⟩, hS⟩) (fun Γ => (one_mul _).le) hs₂
+
+end AgreeOn
 
 end ClusterGas
 
