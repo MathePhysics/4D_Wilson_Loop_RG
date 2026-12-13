@@ -1,5 +1,5 @@
 import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
+import CoreLean.WilsonLoop.Core.JacobianPolymer
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
@@ -209,6 +209,16 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   -- bound which gives the clause `bound` of the regular terms
   have _ := @IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
   have _ := @IsLogWalks.norm_determinantPolymerTerm_le
+  -- the Jacobian terms `𝖹(X) = Σ_{c : X_c = X} 𝗓_c` of the family of order zero (Core
+  -- `lem:pair-terms`, `eq:jacobian-polymer`): the bound `22 d (M + 1)⁴` and the vanishing unless
+  -- `d(X) ≤ 15` of (ii), the locality, the gauge invariance, the holomorphy at the configuration,
+  -- and `Σ_X 𝖹(X) = Σ_c 𝗓_c`
+  have _ := @sum_domains_jacobianPolymerTerm
+  have _ := @norm_jacobianPolymerTerm_le
+  have _ := @jacobianPolymerTerm_eq_zero_of_lt
+  have _ := @jacobianPolymerTerm_gauge
+  have _ := @jacobianPolymerTerm_congr_config
+  have _ := @differentiableOn_jacobianPolymerTerm_moveC
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the

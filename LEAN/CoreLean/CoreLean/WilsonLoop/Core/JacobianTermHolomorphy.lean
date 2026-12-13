@@ -213,33 +213,46 @@ theorem IsNearTrivialWith.differentiableOn_jacobianTerm_moveC {P : Type*} [Norme
   exact (h.analyticAt_unitQc_moveC hr hL hm (by linarith) (analyticAt_id (z := B p))
     (by rw [id]; linarith)).differentiableAt.comp_differentiableWithinAt p (hB p hp)
 
-/-- **`𝗓_c(e^{iX}V)` is holomorphic in `X`** (Core, `lem:jacobian-factor`(iii)): there is a
-constant `c_um > 0` (depending on `r` and `L`) such that, whenever `V` satisfies the hypothesis of
-`lem:unit-average-bond` at `c` with a form with values in `𝔤` and the radius `ρ`, the function
-`X ↦ 𝗓_c(e^{iX}V)` (`AverageHolo.moveC`) of the forms `X` with values in `𝔤^c` is holomorphic on
-the open set of the `X` with `‖X‖_c + ρ < c_um`.  This is the Core's shape, with the domain
-`α + ‖X‖_∞ ≤ c_um` of `lem:unit-maps`, `ρ` in place of `α`.
+/-- **`𝗓_c(e^{iX}V)` is holomorphic in `X`** (Core, `lem:jacobian-factor`(iii)), with the
+constant `c_um = jacobianHoloRadius r L`, which depends on `r` and `L` only: whenever `V` satisfies
+the hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤` and the radius `ρ`,
+the function `X ↦ 𝗓_c(e^{iX}V)` (`AverageHolo.moveC`) of the forms `X` with values in `𝔤^c` is
+holomorphic on the open set of the `X` with `‖X‖_c + ρ < c_um`.  This is the Core's shape, with the
+domain `α + ‖X‖_∞ ≤ c_um` of `lem:unit-maps`, `ρ` in place of `α`.
 
-The constant is `c_um = min (1/10) ((4/3) r_0²/(32 L³))` (`jacobianHoloRadius`), not the Core's
-value of `lem:unit-maps`.  The Core's
-proof: with the gauge transformation `u` of `V` alone, `E_c = F(Ψ(X^u, A))` is holomorphic in `X`,
-and so is the trace of the series of `log (I + E_c)`, which converges uniformly for
-`‖E_c‖ ≤ 1/4`.  Here `u(z_c)` is held fixed as a gauge of every `e^{iX}V`
+The constant is `c_um = min (1/10) ((4/3) r_0²/(32 L³))` (`jacobianHoloRadius`, positive by
+`jacobianHoloRadius_pos`), not the Core's value of `lem:unit-maps`.  The Core's proof: with the
+gauge transformation `u` of `V` alone, `E_c = F(Ψ(X^u, A))` is holomorphic in `X`, and so is the
+trace of the series of `log (I + E_c)`, which converges uniformly for `‖E_c‖ ≤ 1/4`.  Here `u(z_c)`
+is held fixed as a gauge of every `e^{iX}V`
 (`IsNearTrivialWith.differentiableOn_jacobianTerm_moveC`). -/
-theorem exists_differentiableOn_jacobianTerm_moveC (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) :
-    ∃ c_um > 0, ∀ (V : Config N (L * m)) (ρ : ℝ), IsRealNearTrivial L G V c ρ →
-      DifferentiableOn ℂ
-        (fun X : Fin 4 → Site (L * m) → G.lieCSubmodule hG ↦
-          jacobianTerm hG r L (AverageHolo.moveC V fun σ x ↦ (X σ x : Mat)) c)
-        {X | blockNorm L c (fun σ x ↦ (X σ x : Mat)) + ρ < c_um} := by
-  refine ⟨jacobianHoloRadius r L, jacobianHoloRadius_pos hr.pos hL.pos, fun V ρ hV ↦ ?_⟩
+theorem differentiableOn_jacobianTerm_moveC (hr : G.IsLogRadius r) (hL : Odd L) (hm : 2 ≤ m)
+    (hV : IsRealNearTrivial L G V c ρ) :
+    DifferentiableOn ℂ
+      (fun X : Fin 4 → Site (L * m) → G.lieCSubmodule hG ↦
+        jacobianTerm hG r L (AverageHolo.moveC V fun σ x ↦ (X σ x : Mat)) c)
+      {X | blockNorm L c (fun σ x ↦ (X σ x : Mat)) + ρ < jacobianHoloRadius r L} := by
   obtain ⟨u, A, h, hA⟩ := hV
   let ι : (Fin 4 → Site (L * m) → G.lieCSubmodule hG) →L[ℂ] Form1 N (L * m) :=
     .piMap fun _ ↦ .piMap fun _ ↦ (G.lieCSubmodule hG).subtypeL
   exact h.differentiableOn_jacobianTerm_moveC hG hr hL hm
     (hA.mono_right fun _ ↦ GaugeGroup.lie_subset_lieC) (B := ι) ι.differentiableOn
     (fun X _ σ x _ _ ↦ (X σ x).2) fun X hX ↦ hX
+
+/-- **`𝗓_c(e^{iX}V)` is holomorphic in `X`** (Core, `lem:jacobian-factor`(iii)), in the Core's
+form: there is a constant `c_um > 0`, depending on `r` and `L` only, such that for every `V`
+satisfying the hypothesis of `lem:unit-average-bond` at `c` with the radius `ρ`, the function
+`X ↦ 𝗓_c(e^{iX}V)` is holomorphic on the set of the `X` with `‖X‖_c + ρ < c_um`.  The constant is
+`jacobianHoloRadius r L` (`differentiableOn_jacobianTerm_moveC`). -/
+theorem exists_differentiableOn_jacobianTerm_moveC (hr : G.IsLogRadius r) (hL : Odd L)
+    (hm : 2 ≤ m) :
+    ∃ c_um > 0, ∀ (V : Config N (L * m)) (ρ : ℝ), IsRealNearTrivial L G V c ρ →
+      DifferentiableOn ℂ
+        (fun X : Fin 4 → Site (L * m) → G.lieCSubmodule hG ↦
+          jacobianTerm hG r L (AverageHolo.moveC V fun σ x ↦ (X σ x : Mat)) c)
+        {X | blockNorm L c (fun σ x ↦ (X σ x : Mat)) + ρ < c_um} :=
+  ⟨jacobianHoloRadius r L, jacobianHoloRadius_pos hr.pos hL.pos,
+    fun _ _ hV ↦ differentiableOn_jacobianTerm_moveC hG hr hL hm hV⟩
 
 end WilsonLoop
 
