@@ -1,4 +1,4 @@
-import CoreLean.RetainedComparisonCritical
+import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.RetainedMinimalOrbitGauge
 import CoreLean.WilsonLoop.Core.LevelLiftDerivative
 
@@ -78,13 +78,9 @@ averages of the smaller sequence lies in that of the larger one; upstream's
 theorem criticalField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j)
     (hRM : 2 * S.L ≤ R * S.L ^ e) {U : Config N S.size}
     (hU : CriticalField D.toSeqDom hG (U.cast D.size_eq_N0)) :
-    CriticalField D'.toSeqDom hG (U.cast D'.size_eq_N0) := by
-  have hcol : SupportCollar D.toSeqDom univ := fun _ _ _ _ ↦ mem_univ _
-  have hcol' : SupportCollar D'.toSeqDom univ := fun _ _ _ _ ↦ mem_univ _
-  exact (retained_support_critical_iff (S := D'.toSeqDom) hG _ hcol' hRM _).2
-    (retained_comparison_restrict_critical D.toSeqDom D'.toSeqDom hG rfl rfl rfl _ _ _ hcol hcol'
-      hRM hRM (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx)
-      ((retained_support_critical_iff (S := D.toSeqDom) hG _ hcol hRM _).1 hU))
+    CriticalField D'.toSeqDom hG (U.cast D'.size_eq_N0) :=
+  CriticalField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl hRM hRM
+    (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hU
 
 /-- **A regular configuration of a sequence of domains is regular, with the same constant, for
 every sequence with the same scales and smaller domains** (Core `prop:comparison`(i), the
@@ -93,12 +89,9 @@ sites). -/
 theorem regularField_of_Ω_subset (hG : G.LieInput) (hΩ : ∀ j, D'.Ω j ⊆ D.Ω j) {α : ℝ}
     (hα : 0 ≤ α) {U : Config N S.size}
     (hU : RegularField D.toSeqDom hG (U.cast D.size_eq_N0) α) :
-    RegularField D'.toSeqDom hG (U.cast D'.size_eq_N0) α := by
-  have hB := ((supportedRegularField_restrictSupport_univ_iff (S := D.toSeqDom) hG hα _).2 hU).2
-  rw [supportedConfigValue_restrictSupport_univ] at hB
-  exact (supportedRegularField_restrictSupport_univ_iff (S := D'.toSeqDom) hG hα _).1
-    (retained_comparison_restrict_regular D.toSeqDom D'.toSeqDom hG rfl rfl rfl univ univ _ α hB
-      (fun i x _ ↦ hU.1 i x) (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) fun _ _ ↦ mem_univ _)
+    RegularField D'.toSeqDom hG (U.cast D'.size_eq_N0) α :=
+  RegularField.of_Ω_subset (S := D.toSeqDom) (T := D'.toSeqDom) hG rfl rfl rfl
+    (fun j _ hx ↦ Scales.toTorus_mono (hΩ j) hx) hα hU
 
 /-! ### The torus sequences -/
 
