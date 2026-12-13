@@ -150,36 +150,35 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 /-- **The minimiser of a level is a gauge transform of upstream's `e^{ia₀ℋ(B)}`** (Core
 `thm:background-field`(iii) with `thm:minimiser`(ii), `def:polarisation`): for good constants
-`P₀` on a sequence `R₀` of side `L`, in the regime, on every torus `𝕋_m` of the chain which admits
-the step `n + 1`, at every level `j + 1 ≤ n + 1`, for every pair setting `Q` of
+`P₀` on a sequence `R₀` of side `L`, for every setting `P`, on every torus `𝕋_m` of the chain which
+admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, for every pair setting `Q` of
 `prop:polarisation` at `P₀` on the sequence of the level (`levelSeqDom`) and every chart `c` at its
 trivial pair, for the real fields `B` of `T^{(j+1)}` near `0` the moved minimiser `U_{j+1}(e^{iB})`
 (`levelMinimiser`) is the transform of upstream's `e^{ia₀ℋ(ιB)}` (`zoneE c`, at upstream's field
-`ι B`, `zoneField`) by a gauge transformation with values in `G`.
+`ι B`, `zoneField`) by a gauge transformation with values in `G`.  No condition of the regime is
+needed: the block size of the pair setting, `2(27 + L)L^{m_c} ≤ L^e`, makes `L ≤ L^e`.
 
 The proof is the Core's: `U_{j+1}(e^{iB})` is regular and critical with the data `e^{iB}` for the
 torus sequence of the level, hence for the minimal sequence of the torus, which has the same
 domains (`prop:comparison`(i)); so it lies in the orbit of the configuration of the chart
 (`thm:minimiser`(ii), `RetainedSmallField.exists_eq_gauge_zoneE`). -/
-theorem ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE
+theorem ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE (P : ZeroCouplingSetting G L)
     (R₀ : SeqDom) (hR₀ : R₀.L = L) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L)
-    (hP₀ : P₀.Good) :
-    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ (j : ℕ) (hj : j ≤ n)
-      (Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj)),
-      Q.P.SameNumbers P₀ → Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e →
-      ∀ c : ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj),
-        ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
-            LieSpace G.lieInput_of_compactSpace),
-          ∃ w : Site (SequenceAverages.N0 (P.levelSeqDom n m j hj)) → Matˣ,
-          (∀ x, w x ∈ G.carrier) ∧
-            (P.levelMinimiser n m j hj B).cast (P.size_eq_N0_levelSeqDom hj) =
-              (zoneE c (dataL G.lieInput_of_compactSpace _
-                (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B))).gauge w := by
+    (hP₀ : P₀.Good) {n m : ℕ} (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) {j : ℕ}
+    (hj : j ≤ n) (Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j hj))
+    (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e)
+    (c : ZoneChart (P.levelSeqDom n m j hj) Q univ (j + 1) (Nat.succ_le_succ hj)) :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) →
+        LieSpace G.lieInput_of_compactSpace),
+      ∃ w : Site (SequenceAverages.N0 (P.levelSeqDom n m j hj)) → Matˣ,
+        (∀ x, w x ∈ G.carrier) ∧
+          (P.levelMinimiser n m j hj B).cast (P.size_eq_N0_levelSeqDom hj) =
+            (zoneE c (dataL G.lieInput_of_compactSpace _
+              (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B))).gauge w := by
   obtain ⟨r₃, hr₃, horb⟩ := exists_eq_gauge_zoneE G _ G.isClosed_mats R₀ P₀ hP₀
   obtain ⟨-, -, -, haV0, -, -, -⟩ := id hP₀
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩]
-    with P hLe n m hm j hj Q hSame hϱ hM c
+  have hLe : L ≤ L ^ P.e :=
+    le_trans (by nlinarith [Nat.one_le_pow Q.mc L (by have := P.three_le_L; omega)]) hM
   have hL3 := P.three_le_L
   have h27 := P.twentySeven_le_R
   -- the constant `ε` of the regularity of the data, with `B₃ ε` below `a^v_0` and `c₂`

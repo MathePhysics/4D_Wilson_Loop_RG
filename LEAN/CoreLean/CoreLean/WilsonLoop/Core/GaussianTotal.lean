@@ -161,7 +161,7 @@ theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
           polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h3 ↦ ?_
   obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
-    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h3
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h3 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m hstep j l B
   obtain ⟨r⟩ := hrep n m hstep j
   exact r.polarisation_bondGradient_eq_zero (isClosed_mats G) G.isConnected_carrier hsimple hP₀

@@ -201,7 +201,7 @@ theorem exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G
           C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
   refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h3 ↦ ?_
   obtain ⟨R₀, P₀, hR₀, hP₀, hchain⟩ :=
-    ZeroCouplingSetting.exists_regularTermsChain_levelFunction (G := G) hL h3
+    ZeroCouplingSetting.exists_regularTermsChain_levelFunction (G := G) hL h3 hsimple
   obtain ⟨δ, hδ, hcoeff⟩ := RegularTermsChain.exists_abs_polarisationBeta_sub_le
     G.lieInput_of_compactSpace (_root_.CoreLean.GaugeGroup.isClosed_mats G) G.isConnected_carrier
     hsimple R₀ P₀ hP₀

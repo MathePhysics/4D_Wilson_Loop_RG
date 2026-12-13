@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
+import CoreLean.WilsonLoop.Core.LevelRegularFamily
 
 /-!
 # The functionals of the levels are given by regular terms
@@ -18,7 +18,8 @@ small in the smaller torus ([WL] `lem:infinite-volume`(ii)).  In upstream's lang
 functionals of the levels are given by regular terms (`RegularTermsPresentation`), and along the
 chain they form a chain of covers with families agreeing on the small domains
 (`RegularTermsChain`), the hypotheses of upstream's `Cover.infinite_volume_coefficient`.  Both are
-stated here, sorried, as two separate theorems: the first gives Core `prop:polarisation`(i), (iii),
+derived here, as two separate theorems, from the families of order zero
+(`Core/LevelRegularFamily.lean`, sorried): the first gives Core `prop:polarisation`(i), (iii),
 (iv) for the levels (`Core/RegularTermsPolarisation.lean`, `Core/LevelPolarisation.lean`), the
 second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingLimit.lean`).
 
@@ -34,16 +35,17 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
 * `RegularTermsChain.exists_abs_polarisationBeta_sub_le`: Core `cor:infinite-volume-coefficient`
   for our coefficient `β(f_i)` along a chain, at a rate `¼ min{δ, M⁻¹}` with `δ` independent of the
   block size `M`, from upstream's `Cover.infinite_volume_coefficient`.
-* `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction` (sorried): for `L` odd and
-  at least `3`, there are a sequence of domains `R₀` of side `L` and good derived constants `P₀`
+* `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`: for `L` odd and
+  at least `3` and `𝔤` simple, there are a sequence of domains `R₀` with blocking factor `L` and
+  good derived constants `P₀`
   such that, in the regime, the functional of every level of every torus which admits the step is
   given by regular terms with one set of constants `α₀`, `α₁`, `E₀`, `κ ≥ κ₁ + 2⁷`.
-* `ZeroCouplingSetting.exists_regularTermsChain_levelFunction` (sorried): the same along the chain
+* `ZeroCouplingSetting.exists_regularTermsChain_levelFunction`: the same along the chain
   `𝕋_m, 𝕋_{m+1}, …`, with the agreement of the families on the small domains.
 
 ## Implementation notes
 
-* **What the two sorries assert beyond the cited labels.**  The natural language speaks of the
+* **What the two theorems assert beyond the cited labels.**  The natural language speaks of the
   minimiser of the step and of the families of the Core; the statements speak of our
   `levelFunction` and of upstream's `polPhi`, `PairSetting`, `ZoneChart`.  So they also assert:
   - that our minimiser of the level (`levelMinimiser`, through `levelFunction`) agrees near `0`
@@ -54,15 +56,17 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
     `ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE` (`Core/ZoneChartMinimiser.lean`).
   - that the hypotheses of upstream's `PairSetting` and `prop_polarisation` hold together on the
     tori of the chain, at one `P₀` fixed before the regime: `SameNumbers P₀`, `ϱ ≤ ϱ_b`, the block
-    size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  This part is proved, with the chart at the
-    trivial pair and with `m_c` as large as wanted:
-    `ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart`
-    (`Core/ChainPairSetting.lean`), on the sequences `levelSeqDom` of the levels.
+    size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  This part is proved for the pair settings of
+    numbers fixed before the regime (`ZeroCouplingSetting.levelPairSetting`), with a chart at the
+    trivial pair (`ZeroCouplingSetting.levelPairSettingPresentation`); such numbers exist with
+    `m_c` as large as wanted (`ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart`).
 * `R₀` and `P₀` are chosen before the setting of the chain, as in the source (the constants of
   Core `thm:minimiser` and `def:derived-minimiser` depend on `L` and `G` only): upstream's rate `δ`
-  depends on `(G, R₀, P₀)` only, so it is uniform in the settings.  The constants of the family
-  are chosen after the setting; they are those of Core `thm:small-field-step` for the step, and only
-  their existence, uniform over the tori and the levels, is used downstream.
+  depends on `(G, R₀, P₀)` only, so it is uniform in the settings.  The constants `α₀, α₁, E₀` of
+  the family are chosen after the setting; they are those of Core `thm:small-field-step` for the
+  step, and only their existence, uniform over the tori and the levels, is used downstream.  The
+  family of order zero gives `κ` before the setting (`exists_regularTerms_levelFunction`); the
+  bridges only need it after.
 * Upstream's coefficient `polBeta` is the moment in the directions `1, 2 : Fin 4` and is complex;
   ours is the moment in the directions `0, 1` of our kernel, `N` times the real part of upstream's
   (`abs_polarisationBeta_sub_le`), so the limit is `N Re β^∞`.
@@ -196,10 +200,11 @@ theorem ZeroCouplingSetting.eventually_regime_of_odd {p : ZeroCouplingSetting G 
 
 /-- **Along the chain, the functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`, and [WL]
-`lem:infinite-volume`(ii) for the agreement): there are a sequence of domains `R₀` of side `L`
-and good derived constants `P₀` such that in the regime there are constants `α₀, α₁, E₀ > 0`,
-`κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, for which, on every torus `𝕋_m` of the chain which admits
-the step `n + 1` and at every level `j + 1 ≤ n + 1`, the functionals of the level on
+`lem:infinite-volume`(ii) for the agreement): for `𝔤` simple there are a sequence of domains `R₀`
+with blocking factor `L` and good derived constants `P₀` such that in the regime there are
+constants `α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, for which, on every torus
+`𝕋_m` of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, the
+functionals of the level on
 `𝕋_m, 𝕋_{m+1}, …` form a chain of functions given by regular terms at the scale `j + 1` with these
 constants, in settings of `prop_polarisation` with the numbers `P₀` and the block size `L^e`
 (`RegularTermsChain`).  Beyond the cited labels it asserts that our minimiser of the level agrees
@@ -209,17 +214,19 @@ near `0`, up to a `G`-valued gauge (absorbed by the gauge invariance of the term
 upstream's `PairSetting` hypotheses hold together on the tori of the chain at the one `P₀` (see
 the module documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the
 input of the rate of the coefficients at zero coupling, through upstream's
-`Cover.infinite_volume_coefficient`.  The remaining step, the family of regular terms on these
-settings, must be existential over the free numbers of the setting (`PairSettingNumbers`), or hold
-for every large `m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own
-`M_c`, and its proofs hold for every `M_c` large enough (`def:block-size`).
+`Cover.infinite_volume_coefficient`.  It is derived from the families of order zero along the
+chain, in the pair settings of numbers fixed before the regime
+(`exists_regularTerms_levelFunction_chain`, sorried), read in upstream's language by
+`levelPairSettingPresentation`.
 The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
 (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
-`SeqDom.three_le_L`): without them there is no sequence `R₀` of side `L`.  They cost nothing
-downstream, where the settings of the regime carry them
-(`ZeroCouplingSetting.eventually_regime_of_odd`). -/
+`SeqDom.three_le_L`): without them there is no sequence `R₀` with blocking factor `L`.  They
+cost nothing downstream, where the settings of the regime carry them
+(`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
+assumption of Core `thm:small-field-step` and `prop:localised-action`, from which the family of
+order zero is taken. -/
 theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpace G.carrier]
-    (hL : Odd L) (h3 : 3 ≤ L) :
+    (hL : Odd L) (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
@@ -227,38 +234,56 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
-  -- The setting part and the agreement of the minimiser with the chart, on each torus of the
-  -- chain: as for `exists_regularTermsPresentation_levelFunction`.
-  have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
-  have _ := @ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE
-  sorry
+  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+    ZeroCouplingSetting.exists_regularTerms_levelFunction_chain (G := G) hL h3 hsimple
+  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
+    G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
+  refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩
+  filter_upwards [hB, ZeroCouplingSetting.eventually_blockThreshold_le A] with P hP hM
+  obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
+  refine ⟨min α₀ a, min α₁ a, E₀, κ, lt_min h₀ ha, lt_min h₁ ha, hE, hκ, fun n m hm j ↦ ?_⟩
+  obtain ⟨T, const, hT, hagree⟩ := hP hM n m hm j
+  have h0 : min α₀ a ≤ α₀ := min_le_left _ _
+  have h1 : min α₁ a ≤ α₁ := min_le_left _ _
+  exact ⟨{
+    rep := fun i ↦ P.levelPairSettingPresentation hL h3 hP₀ hϱ hβd hM
+      (hm.torusChain_mono (Nat.le_add_right m i))
+      (fun c ↦ hc (P.levelSeqDom n (m + i) j j.is_le) (P.levelPairSetting A hM n (m + i) j j.is_le)
+        rfl (.refl _) hϱ (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n (m + i) j j.is_le) hM) c
+        (lt_min h₀ ha) (lt_min h₁ ha) (min_le_right _ _) (min_le_right _ _))
+      ((T i).mono h0 h1) (const i) ((hT i).mono h0 h1)
+    isCover := fun i ↦ P.isCover_levelSeqDom n (m + i) j j.is_le
+    thirtyTwo_le := P.thirtyTwo_mul_pow_mul_sp_le_ellT j.is_le hm
+    agree := fun i X' hX' hsm ↦ ⟨(hagree i X' hX' hsm).1, fun z' hz' q hq hq' ↦
+      (hagree i X' hX' hsm).2 z' hz' q (pairSpace_mono h0 h1 hq) (pairSpace_mono h0 h1 hq')⟩ }⟩
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
-`lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`): there are a sequence of
-domains `R₀` of side `L` and good derived constants `P₀` such that in the regime there are constants
-`α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, for which, on every torus of the chain
-which admits the step `n + 1`, the functional of every level `j + 1 ≤ n + 1` is, near `0` and up to
-a constant, upstream's `Φ` of a family of regular terms at the scale `j + 1` with these constants,
-in a setting of `prop_polarisation` with the numbers `P₀` and the block size `L^e`
-(`RegularTermsPresentation`).  Beyond the cited labels it asserts that our minimiser of the level
-agrees near `0`, up to a `G`-valued gauge (absorbed by the gauge invariance of the terms,
-`def:regular-terms`(ii)), with upstream's chart `zoneE` at the trivial pair (Core
-`thm:background-field`(iii); proved: `eventually_levelMinimiser_eq_gauge_zoneE`), and that
-upstream's `PairSetting` hypotheses hold on the torus at the one `P₀` (see the module
+`lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`): for `𝔤` simple there are a
+sequence of domains `R₀` with blocking factor `L` and good derived constants `P₀` such that in the
+regime there are constants `α₀, α₁, E₀ > 0`, `κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, for which,
+on every torus of the chain which admits the step `n + 1`, the functional of every level
+`j + 1 ≤ n + 1` is, near `0` and up to a constant, upstream's `Φ` of a family of regular terms at
+the scale `j + 1` with these constants, in a setting of `prop_polarisation` with the numbers `P₀`
+and the block size `L^e` (`RegularTermsPresentation`).  Beyond the cited labels it asserts that
+our minimiser of the level agrees near `0`, up to a `G`-valued gauge (absorbed by the gauge
+invariance of the terms, `def:regular-terms`(ii)), with upstream's chart `zoneE` at the trivial
+pair (Core `thm:background-field`(iii); proved: `eventually_levelMinimiser_eq_gauge_zoneE`), and
+that upstream's `PairSetting` hypotheses hold on the torus at the one `P₀` (see the module
 documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the first term of
 the chain of `exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`), stated separately
 so that Core `prop:polarisation` for the levels does not rest on the agreement of the families
-along the chain.  The remaining step, the family of regular terms on these settings, must be
-existential over the free numbers of the setting (`PairSettingNumbers`), or hold for every large
-`m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own `M_c`, and its
-proofs hold for every `M_c` large enough (`def:block-size`).
+along the chain.  It is derived from the family of order zero, in the pair setting of numbers
+fixed before the regime (`exists_regularTerms_levelFunction`, sorried), read in upstream's
+language by `levelPairSettingPresentation`.
 The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
 (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
-`SeqDom.three_le_L`): without them there is no sequence `R₀` of side `L`.  They cost nothing
-downstream, where the settings of the regime carry them
-(`ZeroCouplingSetting.eventually_regime_of_odd`). -/
+`SeqDom.three_le_L`): without them there is no sequence `R₀` with blocking factor `L`.  They
+cost nothing downstream, where the settings of the regime carry them
+(`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
+assumption of Core `thm:small-field-step` and `prop:localised-action`, from which the family of
+order zero is taken. -/
 theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
-    [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
+    [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
@@ -266,16 +291,19 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ
               (j + 1) (P.levelFunction n m j)) := by
-  -- The setting part: for every `R₀` of side `L`, good constants `P₀` with which, for every `m₀`,
-  -- in the regime every level of every torus of the chain carries a pair setting with the
-  -- hypotheses of `prop_polarisation`, `m₀ ≤ m_c`, and a chart at the trivial pair (on
-  -- `levelSeqDom`, with `nn_levelSeqDom`).
-  -- The agreement near `0` of the minimiser of the level with upstream's `zoneE` at the trivial
-  -- pair, up to a `G`-valued gauge (`eventually_levelMinimiser_eq_gauge_zoneE`).
-  -- What remains is the family of regular terms, its gauge invariance turning `polPhi` at `zoneE`
-  -- into the sum at the minimiser, and the identification of `levelFunction` with it.
-  have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
-  have _ := @ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE
-  sorry
+  obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
+    ZeroCouplingSetting.exists_regularTerms_levelFunction (G := G) hL h3 hsimple
+  obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
+    G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
+  refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩
+  filter_upwards [hB, ZeroCouplingSetting.eventually_blockThreshold_le A] with P hP hM
+  obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
+  refine ⟨min α₀ a, min α₁ a, E₀, κ, lt_min h₀ ha, lt_min h₁ ha, hE, hκ, fun n m hm j ↦ ?_⟩
+  obtain ⟨T, const, hT⟩ := hP hM n m hm j
+  exact ⟨P.levelPairSettingPresentation hL h3 hP₀ hϱ hβd hM hm
+    (fun c ↦ hc (P.levelSeqDom n m j j.is_le) (P.levelPairSetting A hM n m j j.is_le) rfl
+      (.refl _) hϱ (A.two_mul_pow_mc_le_pow_mM (P.levelSeqDom n m j j.is_le) hM) c (lt_min h₀ ha)
+      (lt_min h₁ ha) (min_le_right _ _) (min_le_right _ _))
+    (T.mono (min_le_left _ _) (min_le_left _ _)) const (hT.mono _ _)⟩
 
 end CoreLean.WilsonLoop

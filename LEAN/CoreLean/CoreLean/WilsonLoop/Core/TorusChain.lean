@@ -19,8 +19,9 @@ earlier step.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Scales.AdmitsStep.of_le`, `AdmitsStep.mono_blockSize`: a torus which admits
-  a step admits the earlier steps, and the step for a smaller block size.
+* `CoreLean.WilsonLoop.Scales.AdmitsStep.of_le`, `AdmitsStep.mono_blockSize`,
+  `AdmitsStep.torusChain_mono`: a torus which admits a step admits the earlier steps, the step for
+  a smaller block size, and the step on the larger tori of the chain.
 * `CoreLean.WilsonLoop.Scales.eventually_admitsStep_torusChain`: the tori of the chain eventually
   admit the step.
 * `CoreLean.WilsonLoop.Scales.cellNum_torusChain`,
@@ -122,6 +123,14 @@ theorem AdmitsStep.of_le {S : Scales} {M j i : ℕ} (h : S.AdmitsStep M j) (hij 
 theorem AdmitsStep.mono_blockSize {S : Scales} {M M' j : ℕ} (h : S.AdmitsStep M j) (hM : M' ≤ M) :
     S.AdmitsStep M' j :=
   (Nat.mul_le_mul_left 64 hM).trans h
+
+/-- A torus of the chain which admits a step admits it on every larger torus of the chain: the
+number of points per side of `T^{(j)}` grows with `m`. -/
+theorem AdmitsStep.torusChain_mono {M j m' : ℕ} (h : (torusChain L hL h3 n e m).AdmitsStep M j)
+    (hm : m ≤ m') : (torusChain L hL h3 n e m').AdmitsStep M j :=
+  h.trans <| Nat.mul_le_mul_left 2 <| Nat.pow_le_pow_right (L_pos _) <| by
+    simp only [torusChain_k, torusChain_mT]
+    omega
 
 /-- On a torus which admits the step `j` for the block size `M = L^e`,
 `32 L^e ≤ L^{m_𝕋 + k - j}`, the side of the torus in the units of `a_j` halved. -/
