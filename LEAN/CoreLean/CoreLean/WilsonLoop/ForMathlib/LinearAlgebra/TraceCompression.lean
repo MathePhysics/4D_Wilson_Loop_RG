@@ -29,7 +29,9 @@ on `𝔤^c` of the diagonal entries `Z ↦ (𝒦(Z 1_b))(b)` of operators on the
 * `LinearMap.traceCompression_congr`: it reads `f` on `V` only.
 * `LinearMap.traceCompression_eq_trace_restrict`: for `f` mapping `V` into `V`, the trace of the
   restriction.
-* `LinearMap.traceCompression_eq_trace_projection_comp`: the trace of `P ∘ f` on `E`.
+* `LinearMap.traceCompression_eq_trace_projection_comp`: the trace of `P ∘ f` on `E`;
+  `LinearMap.trace_restrict_range_eq_trace_comp`: for an idempotent `P` whose range `f`
+  preserves, `Tr(f|_{ran P}) = Tr(P ∘ f)`.
 * `LinearMap.hasSum_traceCompression`: the trace of the compression of a series of endomorphisms
   which converges at every vector is the sum of the traces of the compressions of its terms.
 -/
@@ -77,6 +79,16 @@ theorem traceCompression_eq_trace_projection_comp [FiniteDimensional K E] (h : I
     (f : E →ₗ[K] E) : traceCompression h f = trace K E (V.projection W h ∘ₗ f) := by
   rw [traceCompression_apply, Submodule.projection, comp_assoc, ← comp_assoc f]
   exact trace_comp_comm' V.subtype (V.projectionOnto W h ∘ₗ f)
+
+/-- **The trace of the restriction of an endomorphism to the range of an idempotent** `P` which
+it preserves is `Tr(P ∘ f)` (the compression to the range along the kernel). -/
+theorem trace_restrict_range_eq_trace_comp [FiniteDimensional K E] {P f : E →ₗ[K] E}
+    (hP : IsIdempotentElem P) (hf : ∀ x ∈ range P, f x ∈ range P) :
+    trace K (range P) (f.restrict hf) = trace K E (P ∘ₗ f) := by
+  obtain ⟨h, hPh⟩ := isIdempotentElem_iff_eq_projection_range_ker.1 hP
+  rw [← traceCompression_eq_trace_restrict h, traceCompression_eq_trace_projection_comp]
+  congr 2
+  exact hPh.symm
 
 /-- The trace of the compression, in a basis of `V`: `Σ_i b.repr (π (f (b i))) i`. -/
 theorem traceCompression_eq_sum_repr {ι : Type*} [Fintype ι] (h : IsCompl V W) (b : Basis ι K V)
