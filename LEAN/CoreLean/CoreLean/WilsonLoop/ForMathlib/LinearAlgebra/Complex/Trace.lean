@@ -1,7 +1,8 @@
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.RingTheory.Complex
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 
 /-!
@@ -19,7 +20,9 @@ complex linear map of `𝔤^c` which preserves `𝔤` (Core `lem:jacobian-factor
 
 * `ComplexStarModule.decomposeProdSelfAdjoint`: `V ≃ₗ[ℝ] selfAdjoint V × selfAdjoint V`,
   `v ↦ (ℜ v, ℑ v)`, with inverse `(a, b) ↦ a + i b`.
-* `ComplexStarModule.selfAdjointRealForm`: the self-adjoint elements as a real form of `V`.
+* `ComplexStarModule.selfAdjointRealForm`: the self-adjoint elements as a real form of `V`;
+  the extension along it is `LinearMap.extendSelfAdjoint`
+  (`LinearMap.extendSelfAdjoint_eq_extendLinear`).
 
 ## Main statements
 
@@ -28,7 +31,7 @@ complex linear map of `𝔤^c` which preserves `𝔤` (Core `lem:jacobian-factor
   `map_realPart` is for bundled star-linear maps).
 * `LinearMap.trace_eq_ofReal_trace_of_realForm`: **the trace on a real form**: if `E` is a real
   form of `V` and the complex linear map `T` extends the real linear map `S` of `E`, then
-  `Tr_ℂ T = Tr_ℝ S`; and
+  `Tr_ℂ T = Tr_ℝ S` (`RealForm.trace_extend`, the trace of a base change); and
   `LinearMap.trace_restrictScalars_eq_two_mul_trace_of_realForm`: `Tr_ℝ T = 2 Tr_ℝ S`.
 * `LinearMap.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint`,
   `LinearMap.trace_eq_trace_restrict_selfAdjoint`: for `T` commuting with `star`,
@@ -136,6 +139,16 @@ theorem map_selfAdjointRealForm_incl (T : V →ₗ[ℂ] V) (hT : ∀ v, T (star 
   simp only [selfAdjointRealForm_incl_apply]
   rfl
 
+open ComplexStarModule in
+/-- **The extension from the self-adjoint elements is the extension along their real form**:
+`f.extendSelfAdjoint` is `RealForm.extendLinear` of `f` along `selfAdjointRealForm`. -/
+theorem extendSelfAdjoint_eq_extendLinear {U : Type*} [AddCommGroup U] [Module ℂ U]
+    (f : selfAdjoint V →ₗ[ℝ] U) :
+    f.extendSelfAdjoint = (selfAdjointRealForm V).extendLinear f :=
+  (selfAdjointRealForm V).eq_extendLinear_of_incl fun a ↦ by
+    rw [selfAdjointRealForm_incl_apply]
+    exact f.extendSelfAdjoint_apply_coe a
+
 end LinearMap
 
 /-! ### The trace on a real form -/
@@ -150,58 +163,20 @@ variable [FiniteDimensional ℂ V] {E : Type*} [AddCommGroup E] [Module ℝ E] (
   (T : V →ₗ[ℂ] V) (S : E →ₗ[ℝ] E) (hTS : ∀ x, T (e.incl x) = e.incl (S x))
 include hTS
 
-/-- **The real trace of the complex linear extension of `S` is twice the trace of `S`**: for a
-real form `E` of `V` and a complex linear map `T` which extends the real linear map `S` of `E`,
-`Tr_ℝ T = 2 Tr_ℝ S`, `T` being `S × S` on `V ≅ E × E`. -/
-theorem trace_restrictScalars_eq_two_mul_trace_of_realForm :
-    trace ℝ V (T.restrictScalars ℝ) = 2 * trace ℝ E S := by
-  have : Module.Finite ℝ (E × E) := Module.Finite.equiv e.equiv.symm
-  have : Module.Finite ℝ E := Module.Finite.of_surjective (LinearMap.fst ℝ E E) Prod.fst_surjective
-  have h : e.equiv.conj (S.prodMap S) = T.restrictScalars ℝ := by
-    refine LinearMap.ext fun v ↦ ?_
-    obtain ⟨⟨a, b⟩, rfl⟩ := e.equiv.surjective v
-    rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, prodMap_apply, e.equiv_apply,
-      e.equiv_apply, restrictScalars_apply, map_add, map_smul, hTS, hTS]
-  rw [← h, trace_conj', trace_prodMap', two_mul]
-
 /-- **The trace of a complex linear extension is the real trace**: for a real form `E` of the
 complex space `V` and a complex linear map `T` which extends the real linear map `S` of `E`
-(`T (incl x) = incl (S x)`), `Tr_ℂ T = Tr_ℝ S`.
-
-The real part is `trace_restrictScalars_eq_two_mul_trace_of_realForm`; the imaginary part
-vanishes because the conjugation `a + i b ↦ a - i b` anticommutes with `i T`, so that the
-real trace of `i T`, `-2 Im Tr_ℂ T`, is its own negative. -/
+(`T (incl x) = incl (S x)`), `Tr_ℂ T = Tr_ℝ S`: `T` is the base change of `S`
+(`RealForm.eq_extend_of_incl`, `RealForm.trace_extend`). -/
 theorem trace_eq_ofReal_trace_of_realForm : trace ℂ V T = trace ℝ E S := by
-  refine Complex.ext ?_ ?_
-  · have h := trace_restrictScalars_eq_two_mul_trace_of_realForm e T S hTS
-    rw [trace_restrictScalars, Algebra.trace_complex_apply] at h
-    rw [Complex.ofReal_re]
-    linarith
-  · let c : V ≃ₗ[ℝ] V :=
-      e.equiv.symm.trans (((LinearEquiv.refl ℝ E).prodCongr (LinearEquiv.neg ℝ)).trans e.equiv)
-    have hc' : ∀ p : E × E, c (e.equiv p) = e.equiv (p.1, -p.2) := fun p ↦ by simp [c]
-    have hcc : c.symm = c := LinearEquiv.ext fun v ↦ by
-      obtain ⟨p, rfl⟩ := e.equiv.surjective v
-      simp [c]
-    have hX : ∀ p : E × E,
-        (Complex.I • T).restrictScalars ℝ (e.equiv p) = e.equiv (-S p.2, S p.1) := fun p ↦ by
-      rw [restrictScalars_apply, LinearMap.smul_apply, e.equiv_apply, e.equiv_apply, map_add,
-        map_smul, hTS, hTS, smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, add_comm,
-        map_neg]
-    have hc : c.conj ((Complex.I • T).restrictScalars ℝ) = -(Complex.I • T).restrictScalars ℝ := by
-      refine LinearMap.ext fun v ↦ ?_
-      obtain ⟨p, rfl⟩ := e.equiv.surjective v
-      rw [LinearEquiv.conj_apply_apply, hcc, hc', hX, hc', LinearMap.neg_apply, hX,
-        ← map_neg e.equiv]
-      simp
-    have h0 : trace ℝ V ((Complex.I • T).restrictScalars ℝ) = 0 := by
-      have h := trace_conj' ((Complex.I • T).restrictScalars ℝ) c
-      rw [hc, map_neg] at h
-      linarith
-    rw [trace_restrictScalars, Algebra.trace_complex_apply, map_smul, smul_eq_mul,
-      Complex.mul_re, Complex.I_re, Complex.I_im] at h0
-    rw [Complex.ofReal_im]
-    linarith
+  rw [e.eq_extend_of_incl hTS, e.trace_extend]
+
+/-- **The real trace of the complex linear extension of `S` is twice the trace of `S`**: for a
+real form `E` of `V` and a complex linear map `T` which extends the real linear map `S` of `E`,
+`Tr_ℝ T = 2 Re Tr_ℂ T = 2 Tr_ℝ S`. -/
+theorem trace_restrictScalars_eq_two_mul_trace_of_realForm :
+    trace ℝ V (T.restrictScalars ℝ) = 2 * trace ℝ E S := by
+  rw [trace_restrictScalars, Algebra.trace_complex_apply,
+    trace_eq_ofReal_trace_of_realForm e T S hTS, Complex.ofReal_re]
 
 end RealForm
 

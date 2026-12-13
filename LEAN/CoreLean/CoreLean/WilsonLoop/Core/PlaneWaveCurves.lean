@@ -16,8 +16,6 @@ second derivatives along the curves `t ↦ t B` of real plane waves, to which th
 
 ## Main statements
 
-* `Matrix.star_dotProduct_mulVec_eq_add_re_im`: `V^* M V = (ℜV)^* M (ℜV) + (ℑV)^* M (ℑV)` for a
-  symmetric matrix `M`.
 * `polarisationForm_eq_add_re_im`: `Π(V^*, V) = Π(ℜV) + Π(ℑV)`.
 * `polarisation_self_eq_deriv_deriv`: `Π(Z, Z) = ∂_t² F(t Z)|_{t=0}`.
 * `polarisationForm_ofReal_eq_sum_deriv_deriv`: `Π(X) = (dim E)⁻¹ Σ_a ∂_t² F(t X T_a)|_{t=0}`.
@@ -33,26 +31,6 @@ open Finset Matrix Filter Module
 open scoped Topology
 
 noncomputable section
-
-/-- **The form of a symmetric matrix at a complex vector is the sum of the forms at its real and
-imaginary parts**: `V^* M V = (ℜV)^* M (ℜV) + (ℑV)^* M (ℑV)` for `Mᵀ = M`. -/
-theorem Matrix.star_dotProduct_mulVec_eq_add_re_im {β : Type*} [Fintype β] {M : Matrix β β ℂ}
-    (hM : Mᵀ = M) (V : β → ℂ) :
-    star V ⬝ᵥ (M *ᵥ V) = star (fun b ↦ ((V b).re : ℂ)) ⬝ᵥ (M *ᵥ fun b ↦ ((V b).re : ℂ)) +
-      star (fun b ↦ ((V b).im : ℂ)) ⬝ᵥ (M *ᵥ fun b ↦ ((V b).im : ℂ)) := by
-  set X : β → ℂ := fun b ↦ ((V b).re : ℂ)
-  set Y : β → ℂ := fun b ↦ ((V b).im : ℂ)
-  have hV : V = X + Complex.I • Y := funext fun b ↦ by
-    simp only [X, Y, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [mul_comm, Complex.re_add_im]
-  have hX : star X = X := funext fun b ↦ by simp [X]
-  have hY : star Y = Y := funext fun b ↦ by simp [Y]
-  have hXY : Y ⬝ᵥ (M *ᵥ X) = X ⬝ᵥ (M *ᵥ Y) := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hM, dotProduct_comm]
-  rw [hV, star_add, star_smul, hX, hY, mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add,
-    dotProduct_add, smul_dotProduct, smul_dotProduct, dotProduct_smul, dotProduct_smul, hXY,
-    Complex.star_def, Complex.conj_I, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
-  linear_combination (-(Y ⬝ᵥ (M *ᵥ Y))) * Complex.I_sq
 
 namespace CoreLean.WilsonLoop
 

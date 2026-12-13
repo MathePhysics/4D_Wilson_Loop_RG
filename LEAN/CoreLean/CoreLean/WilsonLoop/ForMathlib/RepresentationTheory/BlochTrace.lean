@@ -115,7 +115,8 @@ def fibreTrace (σ : Representation ℂ (Multiplicative H) W) (e : RealForm V W)
     e.extendAlgHom.toLinearMap
 
 theorem fibreTrace_apply (e : RealForm V W) (χ : AddChar H ℂ) (f : V →ₗ[ℝ] V) :
-    σ.fibreTrace e χ f = LinearMap.trace ℂ W (σ.isotypicProj χ ∘ₗ e.extend f) :=
+    σ.fibreTrace e χ f = LinearMap.trace ℂ W (σ.isotypicProj χ ∘ₗ e.extend f) := by
+  rw [← RealForm.extendAlgHom_apply]
   rfl
 
 variable {e : RealForm V W}

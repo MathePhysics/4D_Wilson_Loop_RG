@@ -827,6 +827,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
+import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
