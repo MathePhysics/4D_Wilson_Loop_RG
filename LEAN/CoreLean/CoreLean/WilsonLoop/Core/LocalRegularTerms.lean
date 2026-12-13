@@ -1,0 +1,228 @@
+import CoreLean.RetainedRegularTerms
+
+/-!
+# The clauses of a family of regular terms one term at a time, and the covariance of the sum
+
+Core `def:regular-terms` (upstream's `RetainedSmallField.RegularTerms`) asks seven things of a
+family of terms `𝐄(X, q, z)`.  Six of them concern the terms one domain at a time: (i) locality
+and analyticity, (ii) gauge invariance, (iii) the bound, (v), (vi) the covariance of each term
+under the translations of `Ma_jℤ⁴` and the signed permutations, and upstream's (vii), the
+independence of the boundary entries.  The seventh, (iv), concerns the sums of the terms over the
+whole torus at the minimal configurations of the sequence `Ω_1 = ⋯ = Ω_j = 𝕋`: they are invariant
+under the isometries of the torus which map `T^{(j)}` onto itself.
+
+The sources prove the two kinds of clauses differently.  For the family of order zero ([WL]
+`lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`) the first six are properties of
+the explicit terms (Core `lem:pair-terms`), while (iv) follows from the identity
+`Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const` at the minimal configurations and the symmetry of
+`Z^{(j)}`.  This file separates them: `LocalRegularTerms` is a family with the six clauses,
+`SumCovariant` is (iv), and `sumCovariant_of_sum_eq` reduces (iv) to an identity of the sum with a
+function invariant under the isometries.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.SumCovariant`: `def:regular-terms`(iv) for a family of terms.
+* `CoreLean.WilsonLoop.LocalRegularTerms`: the clauses (i)–(iii), (v)–(vii) of
+  `def:regular-terms`.
+* `CoreLean.WilsonLoop.LocalRegularTerms.toRegularTerms`: with (iv), a family of regular terms;
+  `CoreLean.RetainedSmallField.RegularTerms.toLocalRegularTerms`: conversely.
+
+## Main statements
+
+* `CoreLean.WilsonLoop.sumCovariant_of_sum_eq`: **(iv) from an identity of the sum** with a
+  function `f` of the configurations, at the minimal configurations for the data `e^{iB}` near
+  `1`, when `f` is invariant under the isometries there and the isometries map these minimal
+  configurations to minimal configurations for data `e^{iB'}` near `1`.
+
+## Implementation notes
+
+The reduction does not use the hypothesis of (iv) that the pairs of `U` and of `rU` lie in the
+pair spaces: it gives the invariance of the sum at all the minimal configurations of small data.
+
+## References
+
+* Core `def:regular-terms`, `lem:pair-terms`; [WL] `lem:zero-coupling-family`; Supplement
+  `S-lem:zero-order-family`.
+-/
+
+open Set
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+open Lattices SeqDom SequenceAverages SequenceIndex RetainedVariational RetainedGauge
+  RetainedSmallField
+
+namespace WilsonLoop
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+/-- **`def:regular-terms`(iv) for a family of terms**: the sum of the terms over the points of
+`T^{(j)}` is invariant under the isometries `r` of the torus which map `T^{(j)}` onto itself
+(`TorusIsometry`), at the minimal configurations `U` of the sequence `Ω_1 = ⋯ = Ω_j = 𝕋`
+(`fullSeq`, with the constant `a^v_0` of `Q`) for the data `e^{iB}`, `B` real with `‖B‖_∞ ≤ ε`, at
+which the pairs of `U` and of `rU` lie in the pair spaces.  This is the field
+`RegularTerms.sum_covariant` of upstream's definition. -/
+def SumCovariant (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ : ℝ) (E : TermFamily (N := N) S) : Prop :=
+  ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry S j)
+    (B : LBond (fullSeq S j hj) → Mat), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
+    ∀ U : Config N (SequenceAverages.N0 S),
+      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+      (∀ X, IsLocDomain S j X → currentPair S hG X U ∈ pairSpace₂ Q j X α₀ α₁) →
+      (∀ X, IsLocDomain S j X →
+        currentPair S hG X (isometryConfig S r U) ∈ pairSpace₂ Q j X α₀ α₁) →
+      ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E (isometryConfig S r U) z =
+        ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E U z
+
+/-- **The clauses of `def:regular-terms` which concern the terms one domain at a time**: (i)
+locality and analyticity, (ii) gauge invariance, (iii) the bound, (v) the covariance under the
+translations of `Ma_jℤ⁴`, (vi) the covariance under the signed permutations at the real pairs,
+and (vii) the independence of the entries at the bonds which are not interior (upstream's
+`RegularTerms`, without its clause (iv), `SumCovariant`).  With (iv) it is a family of regular
+terms (`LocalRegularTerms.toRegularTerms`). -/
+structure LocalRegularTerms (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ E₀ κ : ℝ) where
+  /-- The terms `𝐄(X, ·, z)`. -/
+  E : TermFamily (N := N) S
+  /-- (i) Locality and analyticity. -/
+  holo : ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
+    HolomorphicOnPairs S G (fun q ↦ E X q z) (pairSpace₂ Q j X α₀ α₁)
+  /-- (ii) Gauge invariance. -/
+  gauge_inv : ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
+    ∀ w : Site (SequenceAverages.N0 S) → Matˣ, (∀ x, w x ∈ G.carrier) →
+      E X (gaugePair S w q) z = E X q z
+  /-- (iii) The bound. -/
+  bound : ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
+    ‖E X q z‖ ≤ E₀ * Real.exp (-κ * linearSize S j X)
+  /-- (v) Covariance of the terms under the translations by vectors of `Ma_j ℤ⁴`. -/
+  grid_covariant : ∀ t : Site (SequenceAverages.N0 S), Blocks.InLat S.L (S.mM + j) t →
+    ∀ X, IsLocDomain S j X → SmallLift S X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
+      translatePair S t q ∈ pairSpace₂ Q j _ α₀ α₁ →
+      E _ (translatePair S t q) (z + S.ef t) = E X q z
+  /-- (vi) Covariance of the terms under the signed permutations of the coordinates, at the real
+  pairs. -/
+  perm_covariant : ∀ P : SignedPerm, ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X,
+    ∀ q ∈ pairSpace₂ Q j X α₀ α₁, (∀ b, q.1 b ∈ G.carrier) → (∀ b, q.2 b ∈ G.lie) →
+      permutePair S P q ∈ pairSpace₂ Q j _ α₀ α₁ →
+      E _ (permutePair S P q) (P.applyT z) = E X q z
+  /-- (vii) The terms do not depend on the second entry at the bonds of `X` which are not
+  interior. -/
+  interior_local : ∀ X, IsLocDomain S j X → ∀ z ∈ S.TL j ∩ X, ∀ q ∈ pairSpace₂ Q j X α₀ α₁,
+    ∀ q' ∈ pairSpace₂ Q j X α₀ α₁, q.1 = q'.1 →
+      (∀ b : XBonds S X, IsInteriorBond S (fineSet S X) b.val.1 b.val.2 → q.2 b = q'.2 b) →
+        E X q z = E X q' z
+
+namespace LocalRegularTerms
+
+variable {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
+
+/-- **A family with the clauses one term at a time and the covariance of the sum is a family of
+regular terms** (Core `def:regular-terms`). -/
+def toRegularTerms (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h : SumCovariant Q j α₀ α₁ T.E) :
+    RegularTerms Q j α₀ α₁ E₀ κ where
+  E := T.E
+  holo := T.holo
+  gauge_inv := T.gauge_inv
+  bound := T.bound
+  sum_covariant := h
+  grid_covariant := T.grid_covariant
+  perm_covariant := T.perm_covariant
+  interior_local := T.interior_local
+
+@[simp]
+theorem toRegularTerms_E (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h : SumCovariant Q j α₀ α₁ T.E) :
+    (T.toRegularTerms h).E = T.E :=
+  rfl
+
+end LocalRegularTerms
+
+end WilsonLoop
+
+namespace RetainedSmallField.RegularTerms
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
+  {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ E₀ κ : ℝ}
+
+/-- The clauses of a family of regular terms one term at a time. -/
+def toLocalRegularTerms (T : RegularTerms Q j α₀ α₁ E₀ κ) :
+    WilsonLoop.LocalRegularTerms Q j α₀ α₁ E₀ κ where
+  E := T.E
+  holo := T.holo
+  gauge_inv := T.gauge_inv
+  bound := T.bound
+  grid_covariant := T.grid_covariant
+  perm_covariant := T.perm_covariant
+  interior_local := T.interior_local
+
+@[simp]
+theorem toLocalRegularTerms_E (T : RegularTerms Q j α₀ α₁ E₀ κ) : T.toLocalRegularTerms.E = T.E :=
+  rfl
+
+/-- The sum of a family of regular terms is covariant (`def:regular-terms`(iv)). -/
+theorem sumCovariant (T : RegularTerms Q j α₀ α₁ E₀ κ) : WilsonLoop.SumCovariant Q j α₀ α₁ T.E :=
+  T.sum_covariant
+
+@[simp]
+theorem toRegularTerms_toLocalRegularTerms (T : RegularTerms Q j α₀ α₁ E₀ κ) :
+    T.toLocalRegularTerms.toRegularTerms T.sumCovariant = T :=
+  rfl
+
+end RetainedSmallField.RegularTerms
+
+namespace WilsonLoop
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {S : SeqDom} {hG : G.LieInput}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+@[simp]
+theorem LocalRegularTerms.toLocalRegularTerms_toRegularTerms {Q : PairSetting hG S} {j : ℕ}
+    {α₀ α₁ E₀ κ : ℝ} (T : LocalRegularTerms Q j α₀ α₁ E₀ κ) (h : SumCovariant Q j α₀ α₁ T.E) :
+    (T.toRegularTerms h).toLocalRegularTerms = T :=
+  rfl
+
+/-- **The covariance of the sum from an identity of the sum** (Core `def:regular-terms`(iv)): if at
+the minimal configurations `U` of the sequence `Ω_1 = ⋯ = Ω_j = 𝕋` for the data `e^{iB}` near `1`
+the sum of the terms over the points of `T^{(j)}` is `f(U)` (`hE`), if `f(rU) = f(U)` at these
+configurations for the isometries `r` of the torus which map `T^{(j)}` onto itself (`hf`), and if
+these isometries map the minimal configurations for the data `e^{iB}`, `B` small enough, to minimal
+configurations for data `e^{iB'}` with `B'` as small as wanted (`hmin`), then the sum is covariant.
+
+This is how [WL] `lem:zero-coupling-family` gives (iv) for the family of order zero, with
+`f = log Z^{(j)} - const`.  The conclusion holds without the hypothesis of (iv) that the pairs
+lie in the pair spaces. -/
+theorem sumCovariant_of_sum_eq {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ : ℝ}
+    {E : TermFamily (N := N) S} (f : Config N (SequenceAverages.N0 S) → ℂ)
+    (hE : ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ B : LBond (fullSeq S j hj) → Mat,
+      (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) → ∀ U : Config N (SequenceAverages.N0 S),
+      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+      ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E U z = f U)
+    (hf : ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry S j)
+      (B : LBond (fullSeq S j hj) → Mat), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
+      ∀ U : Config N (SequenceAverages.N0 S),
+      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+      f (isometryConfig S r U) = f U)
+    (hmin : ∀ hj : j ≤ S.k, ∀ ε > 0, ∃ δ : ℝ, 0 < δ ∧ ∀ (r : TorusIsometry S j)
+      (B : LBond (fullSeq S j hj) → Mat), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ δ) →
+      ∀ U : Config N (SequenceAverages.N0 S),
+      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+      ∃ B' : LBond (fullSeq S j hj) → Mat, (∀ c, B' c ∈ G.lie) ∧ (∀ c, ‖B' c‖ ≤ ε) ∧
+        MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B' c))
+          (isometryConfig S r U)) :
+    SumCovariant Q j α₀ α₁ E := by
+  intro hj
+  obtain ⟨ε₁, hε₁, hE⟩ := hE hj
+  obtain ⟨ε₂, hε₂, hf⟩ := hf hj
+  obtain ⟨δ, hδ, hmin⟩ := hmin hj ε₁ hε₁
+  refine ⟨min (min ε₁ ε₂) δ, lt_min (lt_min hε₁ hε₂) hδ, fun r B hB hBε U hU _ _ ↦ ?_⟩
+  have h₁ c : ‖B c‖ ≤ ε₁ := (hBε c).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have h₂ c : ‖B c‖ ≤ ε₂ := (hBε c).trans ((min_le_left _ _).trans (min_le_right _ _))
+  obtain ⟨B', hB', hB'ε, hU'⟩ := hmin r B hB (fun c ↦ (hBε c).trans (min_le_right _ _)) U hU
+  rw [hE B' hB' hB'ε _ hU', hE B hB h₁ U hU, hf r B hB h₂ U hU]
+
+end WilsonLoop
+
+end CoreLean

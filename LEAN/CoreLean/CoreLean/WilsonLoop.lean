@@ -223,6 +223,7 @@ import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
 import CoreLean.WilsonLoop.Core.LocalFactor
+import CoreLean.WilsonLoop.Core.LocalRegularTerms
 import CoreLean.WilsonLoop.Core.Localisation
 import CoreLean.WilsonLoop.Core.LocalisationExpansion
 import CoreLean.WilsonLoop.Core.LocalisationField
@@ -470,6 +471,7 @@ import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TorusChain
 import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation
+import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
