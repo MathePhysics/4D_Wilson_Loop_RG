@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.AxialMinimiserCovariance
 import CoreLean.WilsonLoop.Core.AxialTransport
 import CoreLean.WilsonLoop.Core.AxialTree
 import CoreLean.WilsonLoop.Core.BackgroundConditioning
+import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
@@ -525,6 +526,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ImplicitFunction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.IsolatedZeros
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.HilbertSchmidt
