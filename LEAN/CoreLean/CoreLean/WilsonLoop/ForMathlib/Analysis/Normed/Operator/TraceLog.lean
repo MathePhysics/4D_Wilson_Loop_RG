@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 
 /-!
 # The trace of the logarithm of `1 + T`, by its series
@@ -13,8 +14,9 @@ For a linear map `T` of a finite-dimensional space over `ℝ` or `ℂ`, the trac
 `tr log (1 + T) = Σ_{k ≥ 1} (-1)^{k-1} tr (T^k) / k`.
 
 This file defines this number (`LinearMap.traceLogOneAdd`) and proves, for `‖T‖ < 1`, the identity
-`exp (tr log (1 + T)) = det (1 + T)` and, over `ℂ`, the bound `|tr log (1 + T)| ≤ d ‖T‖/(1 - ‖T‖)`,
-`d` the dimension.
+`exp (tr log (1 + T)) = det (1 + T)`, the analyticity in `T`, the product formula
+`tr log ((1 + A)(1 + B)) = tr log (1 + A) + tr log (1 + B)` for small `A`, `B`, and, over `ℂ`, the
+bound `|tr log (1 + T)| ≤ d ‖T‖/(1 - ‖T‖)`, `d` the dimension.
 
 ## Main definitions
 
@@ -28,8 +30,20 @@ This file defines this number (`LinearMap.traceLogOneAdd`) and proves, for `‖T
 * `ContinuousLinearMap.hasSum_traceLogOneAdd`: the series converges for `‖T‖ < 1`.
 * `ContinuousLinearMap.exp_traceLogOneAdd`: **`exp (tr log (1 + T)) = det (1 + T)`** for
   `‖T‖ < 1`.
+* `ContinuousLinearMap.analyticOnNhd_traceLogOneAdd`: `T ↦ tr log (1 + T)` is analytic on the open
+  unit ball.
+* `ContinuousLinearMap.traceLogOneAdd_add_add_mul`,
+  `LinearMap.traceLogOneAdd_add_add_mul_of_norm_comp_le`:
+  **`tr log ((1 + A)(1 + B)) = tr log (1 + A) + tr log (1 + B)`** for `‖A‖, ‖B‖ < 1` and
+  `‖A + B + A B‖ < 1`.
+* `ContinuousLinearMap.norm_lt_one_of_norm_apply_le`: `‖T‖ < 1` if `‖T x‖ ≤ ε ‖x‖`, `ε < 1`.
 * `LinearMap.norm_traceLogOneAdd_le`: over `ℂ`, `|tr log (1 + T)| ≤ d ε/(1 - ε)` if
   `‖ι (T x)‖ ≤ ε ‖ι x‖` with `ε < 1`, for an injective linear map `ι` into a normed space.
+* `LinearMap.traceLogOneAdd_eq_log_det_of_norm_comp_le`: over `ℝ`,
+  `tr log (1 + T) = log det (1 + T)`.
+* `LinearMap.traceLogOneAdd_eq_ofReal_of_realForm`: `tr log (1 + T)` of the complex linear
+  extension `T` of a real linear map `S` (along a `RealForm`) is the real `tr log (1 + S)`; and
+  `LinearMap.traceLogOneAdd_eq_zero_of_realForm`: it is `0` if `|det (1 + S)| = 1`.
 
 ## Implementation notes
 
@@ -38,6 +52,14 @@ This file defines this number (`LinearMap.traceLogOneAdd`) and proves, for `‖T
   `1 + s T = (1 + t T)(1 + (s - t)(1 + t T)⁻¹ T)`) and `S' = Σ_k (-t)^k tr (T^{k+1}) =
   tr ((1 + t T)⁻¹ T)` (the geometric series of `(1 + t T)⁻¹`), so that `D e^{-S}` is constant on a
   disc around `[0, 1]`, where it is `1` at `0`.
+* **The analyticity** is that of the power series `Σ_{n ≥ 1} (-1)^{n+1} T^n / n` of the operator
+  `log (1 + T)` (`FormalMultilinearSeries.ofScalars`), of radius at least `1`, composed with the
+  trace.
+* **The product formula** does not assume that `1 + A` and `1 + B` commute: along
+  `t ↦ (1 + t A)(1 + B)`, on the convex set of the `t` where the three operators stay in the unit
+  ball, the difference of the two sides is holomorphic with exponential `1`, by
+  the multiplicativity of the determinant, hence constant.  This replaces the Core's continuity
+  argument for `tr log ((I + t E_c) O)` in the proof of `lem:jacobian-factor`(i).
 * **The norms.**  The convergence uses only that the trace is a continuous linear form on the
   operators; the bound `|tr T^k| ≤ d ‖T‖^k` of the eigenvalues
   (`LinearMap.norm_algebraMap_trace_le`) gives the sharp constant `d` over `ℂ`.  As in
@@ -49,8 +71,9 @@ A Mathlib candidate, next to `Matrix.det_exp`.
 
 ## References
 
-* Core `lem:jacobian-factor`(i), (ii): `𝗓_c = -tr log (I + E_c)` with the logarithm given by its
-  series, `exp tr log (I + T) = det (I + T)` and `|tr log (I + T)| ≤ d ‖T‖/(1 - ‖T‖)`.
+* Core `lem:jacobian-factor`(i)–(iv): `𝗓_c = -tr log (I + E_c)` with the logarithm given by its
+  series, `exp tr log (I + T) = det (I + T)`, `|tr log (I + T)| ≤ d ‖T‖/(1 - ‖T‖)`, the
+  independence of the gauge, the holomorphy, and the real case.
 -/
 
 open Module NormedSpace Filter Topology
@@ -236,6 +259,152 @@ theorem exp_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
     eq_mul_inv_iff_mul_eq₀ (isUnit_exp _).ne_zero, one_mul] at hconst
   exact hconst
 
+/-! ### Analyticity -/
+
+/-- The power series `Σ_{n ≥ 1} (-1)^{n+1} x^n / n` of `log (1 + x)`, in the algebra of the
+operators. -/
+private def logSeries : FormalMultilinearSeries 𝕜 (E →L[𝕜] E) (E →L[𝕜] E) :=
+  FormalMultilinearSeries.ofScalars (E →L[𝕜] E) fun n ↦ (-1) ^ (n + 1) / n
+
+omit [FiniteDimensional 𝕜 E] in
+/-- The series of `log (1 + x)` has a radius of convergence of at least `1`. -/
+private theorem one_le_radius_logSeries : 1 ≤ (logSeries (𝕜 := 𝕜) (E := E)).radius := by
+  have h := (logSeries (𝕜 := 𝕜) (E := E)).le_radius_of_bound 1 (r := 1) fun n ↦ by
+    rw [NNReal.coe_one, one_pow, mul_one]
+    rcases n.eq_zero_or_pos with rfl | hn
+    · simp [logSeries, FormalMultilinearSeries.ofScalars]
+    · refine (FormalMultilinearSeries.ofScalars_norm_le _ _ _ hn).trans ?_
+      rw [norm_div, norm_pow, norm_neg, norm_one, one_pow, RCLike.norm_natCast]
+      exact div_le_one_of_le₀ (by exact_mod_cast hn) (Nat.cast_nonneg n)
+  simpa using h
+
+/-- The trace of the series of `log (1 + T)` is the series of `tr log (1 + T)`. -/
+private theorem hasSum_traceCLM_logSeries {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
+    HasSum (fun n ↦ traceCLM (logSeries n fun _ ↦ T))
+      (LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E)) := by
+  refine (hasSum_nat_add_iff' 1).1 ?_
+  simp only [Finset.range_one, Finset.sum_singleton, logSeries,
+    FormalMultilinearSeries.ofScalars_apply_eq, map_smul, smul_eq_mul, CharP.cast_eq_zero,
+    div_zero, zero_mul, sub_zero]
+  convert hasSum_traceLogOneAdd hT using 1
+  funext k
+  rw [traceCLM_apply, toLinearMap_pow]
+  push_cast
+  ring
+
+/-- **`T ↦ tr log (1 + T)` is analytic on the open unit ball** of the operators: it is the trace of
+the sum of the power series `Σ_{n ≥ 1} (-1)^{n+1} T^n / n`, of radius at least `1`. -/
+theorem analyticOnNhd_traceLogOneAdd :
+    AnalyticOnNhd 𝕜 (fun T : E →L[𝕜] E ↦ LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E))
+      (Metric.ball 0 1) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  have hq := traceCLM.comp_hasFPowerSeriesOnBall
+    ((logSeries (𝕜 := 𝕜) (E := E)).hasFPowerSeriesOnBall
+      (zero_lt_one.trans_le one_le_radius_logSeries))
+  have hmem : ∀ T ∈ Metric.ball (0 : E →L[𝕜] E) 1,
+      T ∈ Metric.eball (0 : E →L[𝕜] E) (logSeries (𝕜 := 𝕜) (E := E)).radius := fun T hT ↦ by
+    refine Metric.mem_eball.2 (lt_of_lt_of_le ?_ one_le_radius_logSeries)
+    rw [edist_dist, dist_zero_right, ENNReal.ofReal_lt_one]
+    exact mem_ball_zero_iff.1 hT
+  intro T hT
+  refine (hq.analyticAt_of_mem (hmem T hT)).congr ?_
+  filter_upwards [Metric.isOpen_ball.mem_nhds hT] with S hS
+  have h := hq.hasSum (hmem S hS)
+  rw [zero_add] at h
+  exact h.unique (hasSum_traceCLM_logSeries (mem_ball_zero_iff.1 hS))
+
+/-- `T ↦ tr log (1 + T)` is continuous on the open unit ball of the operators. -/
+theorem continuousOn_traceLogOneAdd :
+    ContinuousOn (fun T : E →L[𝕜] E ↦ LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E))
+      (Metric.ball 0 1) :=
+  analyticOnNhd_traceLogOneAdd.continuousOn
+
+/-! ### `tr log ((1 + A)(1 + B)) = tr log (1 + A) + tr log (1 + B)` -/
+
+omit [FiniteDimensional 𝕜 E] in
+/-- The parameters `t` with `‖u + t v‖ < 1` are a convex set. -/
+private theorem convex_setOf_norm_add_smul_lt_one (u v : E →L[𝕜] E) :
+    Convex ℝ {t : 𝕜 | ‖u + t • v‖ < 1} := fun x hx y hy a b ha hb hab ↦ by
+  have e : u + (a • x + b • y) • v = (a : 𝕜) • (u + x • v) + (b : 𝕜) • (u + y • v) := by
+    have hab' : (a : 𝕜) + b = 1 := by exact_mod_cast hab
+    simp only [RCLike.real_smul_eq_coe_mul, smul_add, add_smul, smul_smul]
+    linear_combination (norm := module) (-hab') • u
+  simp only [Set.mem_ofPred_eq, e]
+  calc _ ≤ a * ‖u + x • v‖ + b * ‖u + y • v‖ := by
+        refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
+          rw [norm_smul, RCLike.norm_ofReal, abs_of_nonneg (by assumption)]
+    _ < 1 := convex_Iio (1 : ℝ) hx hy ha hb hab
+
+/-- **`tr log ((1 + A)(1 + B)) = tr log (1 + A) + tr log (1 + B)`**, `(1 + A)(1 + B) = 1 + C` with
+`C = A + B + A B`, for operators with `‖A‖ < 1`, `‖B‖ < 1` and `‖C‖ < 1`.
+
+The maps `(1 + A)` and `(1 + B)` need not commute.  On the open convex set `U` of the `t` with
+`‖t A‖ < 1` and `‖B + t (A + A B)‖ < 1`, which contains `0` and `1`,
+`φ(t) = tr log ((1 + t A)(1 + B)) - tr log (1 + t A) - tr log (1 + B)` is holomorphic
+(`analyticOnNhd_traceLogOneAdd`) with `e^{φ(t)} = 1`, since `exp tr log (1 + T) = det (1 + T)`
+(`exp_traceLogOneAdd`) and the determinant is multiplicative; so `φ' = 0`, and `φ(1) = φ(0) = 0`. -/
+theorem traceLogOneAdd_add_add_mul {A B : E →L[𝕜] E} (hA : ‖A‖ < 1) (hB : ‖B‖ < 1)
+    (hAB : ‖A + B + A * B‖ < 1) :
+    LinearMap.traceLogOneAdd ((A + B + A * B : E →L[𝕜] E) : E →ₗ[𝕜] E) =
+      LinearMap.traceLogOneAdd (A : E →ₗ[𝕜] E) + LinearMap.traceLogOneAdd (B : E →ₗ[𝕜] E) := by
+  set f : (E →L[𝕜] E) → 𝕜 := fun T ↦ LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E) with hf
+  set X : 𝕜 → E →L[𝕜] E := fun t ↦ B + t • (A + A * B)
+  set U : Set 𝕜 := {t | ‖0 + t • A‖ < 1} ∩ {t | ‖B + t • (A + A * B)‖ < 1}
+  have hU : IsOpen U := (isOpen_lt (by fun_prop) continuous_const).inter
+    (isOpen_lt (by fun_prop) continuous_const)
+  have hUc : Convex ℝ U :=
+    (convex_setOf_norm_add_smul_lt_one _ _).inter (convex_setOf_norm_add_smul_lt_one _ _)
+  have htA : ∀ t ∈ U, ‖t • A‖ < 1 := fun t ht ↦ by simpa using ht.1
+  have hX : ∀ t ∈ U, ‖X t‖ < 1 := fun t ht ↦ ht.2
+  have hfd : ∀ T : E →L[𝕜] E, ‖T‖ < 1 → DifferentiableAt 𝕜 f T := fun T hT ↦
+    (analyticOnNhd_traceLogOneAdd T (mem_ball_zero_iff.2 hT)).differentiableAt
+  set φ : 𝕜 → 𝕜 := fun t ↦ f (X t) - f (t • A) - f B
+  have hφd : ∀ t ∈ U, DifferentiableAt 𝕜 φ t := fun t ht ↦ by
+    have hXd : DifferentiableAt 𝕜 X t := by fun_prop
+    have hAd : DifferentiableAt 𝕜 (fun t : 𝕜 ↦ t • A) t := by fun_prop
+    exact (((hfd _ (hX t ht)).comp t hXd).sub ((hfd _ (htA t ht)).comp t hAd)).sub_const _
+  have hexp : ∀ t ∈ U, exp (φ t) = 1 := fun t ht ↦ by
+    have e : (1 : E →L[𝕜] E) + X t = (1 + t • A) * (1 + B) := by
+      simp only [X, mul_add, add_mul, one_mul, mul_one, smul_add, smul_mul_assoc]
+      abel
+    have hdet : exp (f (X t)) = exp (f (t • A)) * exp (f B) := by
+      simp only [hf, exp_traceLogOneAdd (hX t ht), exp_traceLogOneAdd (htA t ht),
+        exp_traceLogOneAdd hB, ← toLinearMap_one, ← toLinearMap_add, e, toLinearMap_mul, map_mul]
+    have hne : exp (f (t • A)) * exp (f B) ≠ 0 := mul_ne_zero (isUnit_exp _).ne_zero
+      (isUnit_exp _).ne_zero
+    have h3 : exp (φ t + f (t • A) + f B) = exp (f (X t)) := by
+      congr 1
+      simp only [φ]
+      ring
+    rw [exp_add, exp_add, hdet, mul_assoc] at h3
+    exact (mul_eq_right₀ hne).1 h3
+  have hφ' : ∀ t ∈ U, deriv φ t = 0 := fun t ht ↦ by
+    have h1 : HasDerivAt (fun t ↦ exp (φ t)) (exp (φ t) * deriv φ t) t :=
+      (hasDerivAt_exp (𝕂 := 𝕜)).comp t (hφd t ht).hasDerivAt
+    have h2 : HasDerivAt (fun t ↦ exp (φ t)) 0 t :=
+      (hasDerivAt_const t (1 : 𝕜)).congr_of_eventuallyEq
+        (Filter.eventually_of_mem (hU.mem_nhds ht) hexp)
+    exact (mul_eq_zero.1 (h1.unique h2)).resolve_left (isUnit_exp _).ne_zero
+  have hX1 : X 1 = A + B + A * B := by
+    simp only [X, one_smul]
+    abel
+  have h0 : (0 : 𝕜) ∈ U := ⟨by simp, by simpa using hB⟩
+  have h1 : (1 : 𝕜) ∈ U := ⟨by simpa using hA, by
+    change ‖X 1‖ < 1
+    rwa [hX1]⟩
+  have hconst := hU.is_const_of_deriv_eq_zero hUc.isPreconnected
+    (fun t ht ↦ (hφd t ht).differentiableWithinAt) hφ' h1 h0
+  simp only [φ, X, one_smul, zero_smul, add_zero, hf, toLinearMap_zero,
+    LinearMap.traceLogOneAdd_zero, sub_zero, sub_self] at hconst
+  rw [show B + (A + A * B) = A + B + A * B by abel] at hconst
+  linear_combination hconst
+
+/-- **An operator with `‖T x‖ ≤ ε ‖x‖` for some `ε < 1` has norm less than `1`.** -/
+theorem norm_lt_one_of_norm_apply_le {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {T : F →L[𝕜] F} {ε : ℝ} (hε : ε < 1) (hT : ∀ x, ‖T x‖ ≤ ε * ‖x‖) : ‖T‖ < 1 :=
+  (T.opNorm_le_bound (le_max_right ε 0) fun x ↦ (hT x).trans
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg x))).trans_lt (max_lt hε one_pos)
+
 end ContinuousLinearMap
 
 
@@ -251,12 +420,85 @@ theorem exp_traceLogOneAdd_of_norm_comp_le {𝕜 M F : Type*} [RCLike 𝕜] [Add
     exp (traceLogOneAdd T) = LinearMap.det (1 + T) := by
   let _ : NormedAddCommGroup M := NormedAddCommGroup.induced M F ι hι
   let _ : NormedSpace 𝕜 M := NormedSpace.induced 𝕜 M F ι
-  let T' : M →L[𝕜] M := LinearMap.toContinuousLinearMap T
-  have hT' : ‖T'‖ < 1 := by
-    refine (T'.opNorm_le_bound (le_max_right ε 0) fun x ↦ ?_).trans_lt (max_lt hε one_pos)
-    exact (hT x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg (ι x)))
-  have h := ContinuousLinearMap.exp_traceLogOneAdd hT'
+  have h := ContinuousLinearMap.exp_traceLogOneAdd
+    ((LinearMap.toContinuousLinearMap T).norm_lt_one_of_norm_apply_le hε hT)
   rwa [LinearMap.coe_toContinuousLinearMap] at h
+
+/-- **`tr log ((1 + A)(1 + B)) = tr log (1 + A) + tr log (1 + B)`** for linear maps `A`, `B` of a
+finite-dimensional space with `‖ι (A x)‖ ≤ a ‖ι x‖`, `‖ι (B x)‖ ≤ b ‖ι x‖` and
+`‖ι ((A + B + A B) x)‖ ≤ c ‖ι x‖`, `a, b, c < 1`, for an injective linear map `ι` into a normed
+space (`ContinuousLinearMap.traceLogOneAdd_add_add_mul`, for the norm `‖ι x‖`). -/
+theorem traceLogOneAdd_add_add_mul_of_norm_comp_le {𝕜 M F : Type*} [RCLike 𝕜] [AddCommGroup M]
+    [Module 𝕜 M] [FiniteDimensional 𝕜 M] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {ι : M →ₗ[𝕜] F} (hι : Function.Injective ι) (A B : M →ₗ[𝕜] M) {a b c : ℝ} (ha : a < 1)
+    (hb : b < 1) (hc : c < 1) (hA : ∀ x, ‖ι (A x)‖ ≤ a * ‖ι x‖)
+    (hB : ∀ x, ‖ι (B x)‖ ≤ b * ‖ι x‖) (hC : ∀ x, ‖ι ((A + B + A * B) x)‖ ≤ c * ‖ι x‖) :
+    traceLogOneAdd (A + B + A * B) = traceLogOneAdd A + traceLogOneAdd B := by
+  let _ : NormedAddCommGroup M := NormedAddCommGroup.induced M F ι hι
+  let _ : NormedSpace 𝕜 M := NormedSpace.induced 𝕜 M F ι
+  let A' : M →L[𝕜] M := LinearMap.toContinuousLinearMap A
+  let B' : M →L[𝕜] M := LinearMap.toContinuousLinearMap B
+  have h := ContinuousLinearMap.traceLogOneAdd_add_add_mul (A := A') (B := B')
+    (A'.norm_lt_one_of_norm_apply_le ha hA) (B'.norm_lt_one_of_norm_apply_le hb hB)
+    (ContinuousLinearMap.norm_lt_one_of_norm_apply_le hc hC)
+  simpa [A', B'] using h
+
+end LinearMap
+
+/-! ### Real linear maps and complex linear extensions -/
+
+namespace LinearMap
+
+/-- **`tr log (1 + T) = log det (1 + T)`** for a real linear map `T` of a finite-dimensional space
+with `‖ι (T x)‖ ≤ ε ‖ι x‖`, `ε < 1`, for an injective linear map `ι` into a normed space: the
+determinant is `exp (tr log (1 + T)) > 0` (`exp_traceLogOneAdd_of_norm_comp_le`). -/
+theorem traceLogOneAdd_eq_log_det_of_norm_comp_le {M F : Type*} [AddCommGroup M] [Module ℝ M]
+    [FiniteDimensional ℝ M] [NormedAddCommGroup F] [NormedSpace ℝ F] {ι : M →ₗ[ℝ] F}
+    (hι : Function.Injective ι) (T : M →ₗ[ℝ] M) {ε : ℝ} (hε : ε < 1)
+    (hT : ∀ x, ‖ι (T x)‖ ≤ ε * ‖ι x‖) :
+    traceLogOneAdd T = Real.log (LinearMap.det (1 + T)) := by
+  rw [← exp_traceLogOneAdd_of_norm_comp_le hι T hε hT, ← Real.exp_eq_exp_ℝ, Real.log_exp]
+
+/-- **`tr log (1 + T)` of a complex linear extension is the real `tr log (1 + S)`**: for a real
+form `E` of the complex space `V` and a complex linear map `T` which extends the real linear map
+`S` of `E` (`T (incl x) = incl (S x)`), the series agree term by term, `Tr_ℂ T^k = Tr_ℝ S^k`
+(`LinearMap.trace_eq_ofReal_trace_of_realForm`). -/
+theorem traceLogOneAdd_eq_ofReal_of_realForm {V E : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup E] [Module ℝ E] (e : RealForm E V) (T : V →ₗ[ℂ] V)
+    (S : E →ₗ[ℝ] E) (hTS : ∀ x, T (e.incl x) = e.incl (S x)) :
+    traceLogOneAdd T = ((traceLogOneAdd S : ℝ) : ℂ) := by
+  have hpow : ∀ (k : ℕ) (x : E), (T ^ k) (e.incl x) = e.incl ((S ^ k) x) := fun k ↦ by
+    induction k with
+    | zero => exact fun x ↦ rfl
+    | succ k ih =>
+      intro x
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, hTS, ih]
+  rw [traceLogOneAdd, traceLogOneAdd, Complex.ofReal_tsum]
+  refine tsum_congr fun k ↦ ?_
+  rw [trace_eq_ofReal_trace_of_realForm e (T ^ (k + 1)) (S ^ (k + 1)) (hpow (k + 1))]
+  push_cast
+  ring
+
+/-- **`tr log T = 0` for the complex linear extension of a real map of determinant `±1` near the
+identity**: for a real form `E` of `V`, a complex linear map `T` which extends the real linear map
+`S` of `E`, `‖ι (S x)‖ ≤ ε ‖ι x‖` with `ε < 1` for an injective linear map `ι` into a normed
+space, and `|det (1 + S)| = 1` (for instance `1 + S` an isometry), `tr log (1 + T) = 0`: it is
+the real number `log det (1 + S)` (`traceLogOneAdd_eq_ofReal_of_realForm`,
+`traceLogOneAdd_eq_log_det_of_norm_comp_le`), and `det (1 + S) = 1`, being positive
+(an exponential) of modulus `1`. -/
+theorem traceLogOneAdd_eq_zero_of_realForm {V E F : Type*} [AddCommGroup V] [Module ℂ V]
+    [FiniteDimensional ℂ V] [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (e : RealForm E V) (T : V →ₗ[ℂ] V)
+    (S : E →ₗ[ℝ] E) (hTS : ∀ x, T (e.incl x) = e.incl (S x)) {ι : E →ₗ[ℝ] F}
+    (hι : Function.Injective ι) {ε : ℝ} (hε : ε < 1) (hS : ∀ x, ‖ι (S x)‖ ≤ ε * ‖ι x‖)
+    (hdet : |LinearMap.det (1 + S)| = 1) :
+    traceLogOneAdd T = 0 := by
+  have hpos : 0 < LinearMap.det (1 + S) := by
+    rw [← exp_traceLogOneAdd_of_norm_comp_le hι S hε hS, ← Real.exp_eq_exp_ℝ]
+    exact Real.exp_pos _
+  rw [traceLogOneAdd_eq_ofReal_of_realForm e T S hTS,
+    traceLogOneAdd_eq_log_det_of_norm_comp_le hι S hε hS, ← abs_of_pos hpos, hdet, Real.log_one,
+    Complex.ofReal_zero]
 
 end LinearMap
 

@@ -1,29 +1,40 @@
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.RingTheory.Complex
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
 
 /-!
-# The trace of a complex-linear map on the self-adjoint elements
+# The trace of a complex-linear map on a real form, and on the self-adjoint elements
 
-Let `V` be a finite-dimensional complex star module and `T` a complex-linear map of `V` which
-commutes with `star`.  Then `T` maps the real subspace `selfAdjoint V` to itself, and the real
-part of the complex trace of `T` is the real trace of its restriction:
-`Re Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`.  This is the trace on a real form: for instance the
-Killing form of the real Lie algebra `𝔰𝔲(N)` from that of `𝔤𝔩(N, ℂ)`.
+Let `E` be a real form of a finite-dimensional complex space `V` (`RealForm`), so that
+`V = E ⊕ iE`.  If a complex-linear map
+`T` of `V` extends a real linear map `S` of `E`, then `Tr_ℂ T = Tr_ℝ S`.  For a complex star
+module `V` the self-adjoint elements are a real form, and a complex-linear map `T` which commutes
+with `star` maps them to themselves, so that `Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`: for instance
+the Killing form of the real Lie algebra `𝔰𝔲(N)` from that of `𝔤𝔩(N, ℂ)`, or the trace of a
+complex linear map of `𝔤^c` which preserves `𝔤` (Core `lem:jacobian-factor`(iv)).
 
 ## Main definitions
 
 * `ComplexStarModule.decomposeProdSelfAdjoint`: `V ≃ₗ[ℝ] selfAdjoint V × selfAdjoint V`,
   `v ↦ (ℜ v, ℑ v)`, with inverse `(a, b) ↦ a + i b`.
+* `ComplexStarModule.selfAdjointRealForm`: the self-adjoint elements as a real form of `V`.
 
 ## Main statements
 
 * `LinearMap.map_realPart_of_map_star`, `LinearMap.map_imaginaryPart_of_map_star`: a
   complex-linear map which commutes with `star` commutes with `ℜ` and `ℑ` (Mathlib's
   `map_realPart` is for bundled star-linear maps).
-* `LinearMap.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint`:
-  `Tr_ℝ T = 2 Tr_ℝ (T|_{selfAdjoint V})`.
+* `LinearMap.trace_eq_ofReal_trace_of_realForm`: **the trace on a real form**: if `E` is a real
+  form of `V` and the complex linear map `T` extends the real linear map `S` of `E`, then
+  `Tr_ℂ T = Tr_ℝ S`; and
+  `LinearMap.trace_restrictScalars_eq_two_mul_trace_of_realForm`: `Tr_ℝ T = 2 Tr_ℝ S`.
+* `LinearMap.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint`,
+  `LinearMap.trace_eq_trace_restrict_selfAdjoint`: for `T` commuting with `star`,
+  `Tr_ℝ T = 2 Tr_ℝ (T|_{selfAdjoint V})` and `Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`, the
+  self-adjoint elements being a real form (`LinearMap.map_selfAdjointRealForm_incl`); so `Tr_ℂ T`
+  is real (`LinearMap.im_trace_eq_zero_of_map_star`).
 * `LinearMap.re_trace_eq_trace_restrict_selfAdjoint`: `Re Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`.
 * `LinearMap.re_trace_eq_trace_restrict_of_le`: the same with a real subspace `W` of
   `selfAdjoint V` into which `T` maps every self-adjoint element.
@@ -95,33 +106,125 @@ theorem isSelfAdjoint_apply_of_map_star {v : V} (hv : IsSelfAdjoint v) : IsSelfA
 
 end LinearMap
 
+/-! ### The self-adjoint elements as a real form -/
+
+namespace ComplexStarModule
+
+variable (V) in
+/-- **The self-adjoint elements are a real form** of a complex star module: `(a, b) ↦ a + i b`
+(`decomposeProdSelfAdjoint`). -/
+noncomputable def selfAdjointRealForm : RealForm (selfAdjoint.submodule ℝ V) V where
+  equiv := (decomposeProdSelfAdjoint V).symm
+  equiv_apply_eq_add_I_smul a b := by simp
+
+@[simp]
+theorem selfAdjointRealForm_incl_apply (a : selfAdjoint.submodule ℝ V) :
+    (selfAdjointRealForm V).incl a = a := by
+  simp [RealForm.incl_apply, selfAdjointRealForm]
+
+end ComplexStarModule
+
 namespace LinearMap
+
+open ComplexStarModule in
+/-- A complex-linear map which commutes with `star` extends its restriction to the self-adjoint
+elements, along the real form `selfAdjointRealForm`. -/
+theorem map_selfAdjointRealForm_incl (T : V →ₗ[ℂ] V) (hT : ∀ v, T (star v) = star (T v))
+    (a : selfAdjoint.submodule ℝ V) :
+    T ((selfAdjointRealForm V).incl a) = (selfAdjointRealForm V).incl
+      ((T.restrictScalars ℝ).restrict (fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv) a) := by
+  simp only [selfAdjointRealForm_incl_apply]
+  rfl
+
+end LinearMap
+
+/-! ### The trace on a real form -/
+
+namespace LinearMap
+
+section RealForm
+
+omit [StarAddMonoid V] [StarModule ℂ V]
+
+variable [FiniteDimensional ℂ V] {E : Type*} [AddCommGroup E] [Module ℝ E] (e : RealForm E V)
+  (T : V →ₗ[ℂ] V) (S : E →ₗ[ℝ] E) (hTS : ∀ x, T (e.incl x) = e.incl (S x))
+include hTS
+
+/-- **The real trace of the complex linear extension of `S` is twice the trace of `S`**: for a
+real form `E` of `V` and a complex linear map `T` which extends the real linear map `S` of `E`,
+`Tr_ℝ T = 2 Tr_ℝ S`, `T` being `S × S` on `V ≅ E × E`. -/
+theorem trace_restrictScalars_eq_two_mul_trace_of_realForm :
+    trace ℝ V (T.restrictScalars ℝ) = 2 * trace ℝ E S := by
+  have : Module.Finite ℝ (E × E) := Module.Finite.equiv e.equiv.symm
+  have : Module.Finite ℝ E := Module.Finite.of_surjective (LinearMap.fst ℝ E E) Prod.fst_surjective
+  have h : e.equiv.conj (S.prodMap S) = T.restrictScalars ℝ := by
+    refine LinearMap.ext fun v ↦ ?_
+    obtain ⟨⟨a, b⟩, rfl⟩ := e.equiv.surjective v
+    rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply, prodMap_apply, e.equiv_apply,
+      e.equiv_apply, restrictScalars_apply, map_add, map_smul, hTS, hTS]
+  rw [← h, trace_conj', trace_prodMap', two_mul]
+
+/-- **The trace of a complex linear extension is the real trace**: for a real form `E` of the
+complex space `V` and a complex linear map `T` which extends the real linear map `S` of `E`
+(`T (incl x) = incl (S x)`), `Tr_ℂ T = Tr_ℝ S`.
+
+The real part is `trace_restrictScalars_eq_two_mul_trace_of_realForm`; the imaginary part
+vanishes because the conjugation `a + i b ↦ a - i b` anticommutes with `i T`, so that the
+real trace of `i T`, `-2 Im Tr_ℂ T`, is its own negative. -/
+theorem trace_eq_ofReal_trace_of_realForm : trace ℂ V T = trace ℝ E S := by
+  refine Complex.ext ?_ ?_
+  · have h := trace_restrictScalars_eq_two_mul_trace_of_realForm e T S hTS
+    rw [trace_restrictScalars, Algebra.trace_complex_apply] at h
+    rw [Complex.ofReal_re]
+    linarith
+  · let c : V ≃ₗ[ℝ] V :=
+      e.equiv.symm.trans (((LinearEquiv.refl ℝ E).prodCongr (LinearEquiv.neg ℝ)).trans e.equiv)
+    have hc' : ∀ p : E × E, c (e.equiv p) = e.equiv (p.1, -p.2) := fun p ↦ by simp [c]
+    have hcc : c.symm = c := LinearEquiv.ext fun v ↦ by
+      obtain ⟨p, rfl⟩ := e.equiv.surjective v
+      simp [c]
+    have hX : ∀ p : E × E,
+        (Complex.I • T).restrictScalars ℝ (e.equiv p) = e.equiv (-S p.2, S p.1) := fun p ↦ by
+      rw [restrictScalars_apply, LinearMap.smul_apply, e.equiv_apply, e.equiv_apply, map_add,
+        map_smul, hTS, hTS, smul_add, smul_smul, Complex.I_mul_I, neg_one_smul, add_comm,
+        map_neg]
+    have hc : c.conj ((Complex.I • T).restrictScalars ℝ) = -(Complex.I • T).restrictScalars ℝ := by
+      refine LinearMap.ext fun v ↦ ?_
+      obtain ⟨p, rfl⟩ := e.equiv.surjective v
+      rw [LinearEquiv.conj_apply_apply, hcc, hc', hX, hc', LinearMap.neg_apply, hX,
+        ← map_neg e.equiv]
+      simp
+    have h0 : trace ℝ V ((Complex.I • T).restrictScalars ℝ) = 0 := by
+      have h := trace_conj' ((Complex.I • T).restrictScalars ℝ) c
+      rw [hc, map_neg] at h
+      linarith
+    rw [trace_restrictScalars, Algebra.trace_complex_apply, map_smul, smul_eq_mul,
+      Complex.mul_re, Complex.I_re, Complex.I_im] at h0
+    rw [Complex.ofReal_im]
+    linarith
+
+end RealForm
 
 variable [FiniteDimensional ℂ V] (T : V →ₗ[ℂ] V) (hT : ∀ v, T (star v) = star (T v))
 include hT
 
 /-- **The real trace of a complex-linear map which commutes with `star` is twice the trace of
-its restriction to the self-adjoint elements**, by `v = ℜ v + i ℑ v`. -/
+its restriction to the self-adjoint elements**, by `v = ℜ v + i ℑ v`
+(`trace_restrictScalars_eq_two_mul_trace_of_realForm`). -/
 theorem trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint :
     trace ℝ V (T.restrictScalars ℝ) =
       2 * trace ℝ (selfAdjoint.submodule ℝ V)
-        ((T.restrictScalars ℝ).restrict fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv) := by
-  set S := (T.restrictScalars ℝ).restrict (p := selfAdjoint.submodule ℝ V)
-    (q := selfAdjoint.submodule ℝ V) fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv
-  have h : (ComplexStarModule.decomposeProdSelfAdjoint V).conj (T.restrictScalars ℝ) =
-      S.prodMap S := by
-    refine LinearMap.ext fun p ↦ ?_
-    have ha := T.isSelfAdjoint_apply_of_map_star hT p.1.2
-    have hb := T.isSelfAdjoint_apply_of_map_star hT p.2.2
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-      ComplexStarModule.decomposeProdSelfAdjoint_symm_apply, restrictScalars_apply]
-    refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
-    · rw [ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_fst, map_add, map_smul]
-      exact ha.coe_realPart_add_I_smul hb
-    · rw [ComplexStarModule.coe_decomposeProdSelfAdjoint_apply_snd, map_add, map_smul]
-      exact ha.coe_imaginaryPart_add_I_smul hb
-  rw [← trace_conj' (T.restrictScalars ℝ) (ComplexStarModule.decomposeProdSelfAdjoint V), h,
-    trace_prodMap', two_mul]
+        ((T.restrictScalars ℝ).restrict fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv) :=
+  trace_restrictScalars_eq_two_mul_trace_of_realForm _ T _ (T.map_selfAdjointRealForm_incl hT)
+
+/-- **The trace of a complex-linear map which commutes with `star` is the trace of its restriction
+to the self-adjoint elements**: `Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`
+(`trace_eq_ofReal_trace_of_realForm`). -/
+theorem trace_eq_trace_restrict_selfAdjoint :
+    trace ℂ V T =
+      trace ℝ (selfAdjoint.submodule ℝ V)
+        ((T.restrictScalars ℝ).restrict fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv) :=
+  trace_eq_ofReal_trace_of_realForm _ T _ (T.map_selfAdjointRealForm_incl hT)
 
 /-- **The real part of the trace of a complex-linear map which commutes with `star` is the trace
 of its restriction to the self-adjoint elements**: `Re Tr_ℂ T = Tr_ℝ (T|_{selfAdjoint V})`. -/
@@ -129,9 +232,11 @@ theorem re_trace_eq_trace_restrict_selfAdjoint :
     (trace ℂ V T).re =
       trace ℝ (selfAdjoint.submodule ℝ V)
         ((T.restrictScalars ℝ).restrict fun _ hv ↦ T.isSelfAdjoint_apply_of_map_star hT hv) := by
-  have h := T.trace_restrictScalars_eq_two_mul_trace_restrict_selfAdjoint hT
-  rw [trace_restrictScalars, Algebra.trace_complex_apply] at h
-  linarith
+  rw [T.trace_eq_trace_restrict_selfAdjoint hT, Complex.ofReal_re]
+
+/-- **The trace of a complex-linear map which commutes with `star` is real.** -/
+theorem im_trace_eq_zero_of_map_star : (trace ℂ V T).im = 0 := by
+  rw [T.trace_eq_trace_restrict_selfAdjoint hT, Complex.ofReal_im]
 
 /-- **`Re Tr_ℂ T = Tr_ℝ (T|_W)`** for a real subspace `W` of self-adjoint elements into which `T`
 maps every self-adjoint element, when `T` commutes with `star`.  For `W = selfAdjoint V` this is
