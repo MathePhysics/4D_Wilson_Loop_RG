@@ -1,8 +1,8 @@
 import CoreLean.WilsonLoop.Core.DeterminantPolymers
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.StepWalks
-import CoreLean.WilsonLoop.Core.WalkParameters
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
+import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 
 /-!
 # The determinant terms of a step — `lem:determinant-polymers`, `eq:determinant-term`
@@ -46,9 +46,21 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   functions `𝗅_c` are holomorphic on a polydisc of a radius `r > 1`.
 * `entryTrace_eq_of_isLogOn`: two logarithms of `Γ_S/γ_r` on the data with values in `𝔤` have the
   same diagonal traces on `S`.
+* `entryTraceLM`, `hasSum_entryTrace`, `norm_entryTrace_le`: the trace of a diagonal entry is
+  linear in the operator, commutes with the series, and is at most `dim 𝔤` times the norm of the
+  entry on `𝔤^c`.
+* `WalkTermFamily.logTrace_eq_entryTrace_opParamWithCLM`: `𝗅_c(s) = tr ℒ_c(s)[c, c]` where the
+  series of operators converges.
+* `norm_cubeParam_le`: `eq:parameter-walks` for the parameters of the cubes of `π_{n+1}` meeting
+  `X⁺(ω)`; `sorry`, see below.
+* `WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`: a walk with a nonvanishing
+  parameter lies in `(Y_c ∪ σ)⁻`.
+* `WalkTermFamily.IsFamily.logTrace_piecewise_analytic_bound`: for a family from data to data, the
+  functions `s ↦ 𝗅_c(s 1_A)` are holomorphic on the polydisc of the radius `e^{κ₁ + 1}` and bounded
+  there by `dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 B`.
 * `IsLogWalks.logTrace_analytic_bound`: the functions `𝗅_c` of the family of the logarithm are
   holomorphic, and bounded by `dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 C_log` on the parameters of a polymer
-  (the proof of `lem:determinant-polymers`, "The functions `𝗅_b`"); `sorry`, see below.
+  (the proof of `lem:determinant-polymers`, "The functions `𝗅_b`").
 * `IsLogWalks.isBondComponentLocal_logTrace`: they read only the parameters of the component of
   `𝗄_c` (the proof of `lem:determinant-polymers`(i)); `sorry`.
 * `IsLogWalks.sum_determinantPolymerTerm_of_isLogOn`,
@@ -76,12 +88,15 @@ terms `determinantTerm` of `Core/DeterminantPolymers.lean` of these functions.
   the walks being sets of fine sites).  The definitions take `g` and `ρ` as arguments; the step has
   `g = π_{n+1}`, of side `M a_{n+1} = L^{m + n} a_0` with `L^m = LM`, and `ρ = L^n`
   (`DeterminantSetting`).
-* **`lem:walk-expansion-parameters` for these parameters is not formalised.**  The Core states it
-  holds for the parameters of `π_{n+1}` "with the same proofs" (the remark after the lemma); our
-  `Core/WalkParameters.lean` proves it for upstream's parameters of `π_n` meeting `X(ω)`.  The
-  holomorphy and the bound of the functions `𝗅_c` which the proof of `lem:determinant-polymers`
-  draws from it are the named theorem `IsLogWalks.logTrace_analytic_bound`, and the locality of
-  the proof of (i) is `IsLogWalks.isBondComponentLocal_logTrace`, both with a `sorry`.
+* **`lem:walk-expansion-parameters` for these parameters.**  The Core states that it holds for
+  the parameters of `π_{n+1}` "with the same proofs" (the remark after the lemma).
+  `Core/WalkParameters.lean` and `Core/WalkParametersHolomorphy.lean` prove the bound, the
+  convergence and the holomorphy of the operator with parameters for any parameters `s_ω` with a
+  weight bound `|s_ω|e^{-δd_ω(y, y')} ≤ w(y, y')`; this file applies them to the parameters of the
+  cubes of `π_{n+1}` meeting `X⁺(ω)` (`cubeParam`), whose weight bound is `eq:parameter-walks` for
+  them, the named theorem `norm_cubeParam_le` (a `sorry`: the count of the cubes of `π_{n+1}`
+  meeting `X⁺(ω)`).  The locality of the proof of (i) is
+  `IsLogWalks.isBondComponentLocal_logTrace`, with a `sorry`.
 * **(iii) stops at the traces of the diagonal entries.**  The identification of
   `Σ_{c ∈ S} tr X[c, c]` with the trace of the logarithm on the real space of the data on `S` with
   values in `𝔤`, and the Gaussian integral of `eq:determinant-polymers`, are left to the next
@@ -115,6 +130,24 @@ the `ℓ^∞`-distance `ρ` of `X(ω)` (`CubeGrid.meeting`, `siteNbhd`).  For th
 def RWalk.plusCubes (g : CoreLean.WilsonLoop.CubeGrid (SequenceAverages.N0 T)) (ρ : ℕ)
     (ω : RWalk hD RW) : Finset g.Idx :=
   g.meeting (CoreLean.WilsonLoop.siteNbhd {x | x ∈ ω.X} ρ)
+
+open Classical in
+/-- **The block norms of the data `Z 1_c`** (Core, the proof of `lem:determinant-polymers`: "the
+block norm of the data `Z 1_b` is `‖Z‖` at the first end of `b` and `0` at the other points",
+`def:block-bounds`(iii)): `[Z 1_c]_y = ‖Z‖` if `y` is the block point `c₋` of the first end of `c`,
+and `0` otherwise. -/
+theorem dataKind_blk_single [NeZero N] (U : Config N (SequenceAverages.N0 T))
+    (c : SequenceIndex.LBond T) (Z : Matrix (Fin N) (Fin N) ℂ) (y : WalkLocal.Bp T) :
+    (dataKind (N := N) T).blk U (Pi.single c Z) y =
+      if WalkLocal.layerInitialCenter c = y then ‖Z‖ else 0 := by
+  refine le_antisymm (dataKind_blk_le T U _ y (fun c' hc' ↦ ?_) (by positivity)) ?_
+  · rcases eq_or_ne c' c with rfl | h
+    · simp [hc']
+    · rw [Pi.single_eq_of_ne h, norm_zero]
+      positivity
+  · split_ifs with h
+    · simpa using le_dataKind_blk T U (Pi.single c Z) h
+    · exact dataKind_blk_nonneg T U _ y
 
 end CoreLean.WalkFamilies
 
@@ -183,6 +216,53 @@ theorem entryTrace_congr
     (f := diagEntry A c) (f' := diagEntry A' c)
     (fun Z hZ ↦ by simpa only [diagEntry_apply] using h Z hZ) hZ
 
+/-- **`entryTrace` as a linear form of the operator**: the trace of the diagonal entry at `c` is
+linear in the operator, the entry and the trace of the compression being linear. -/
+def entryTraceLM (c : LBond T) :
+    ((LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)) →ₗ[ℂ] ℂ where
+  toFun A := entryTrace hG A c
+  map_add' A A' := by
+    simp only [entryTrace, ← map_add]
+    rfl
+  map_smul' a A := by
+    simp only [entryTrace, RingHom.id_apply, ← map_smul]
+    rfl
+
+@[simp]
+theorem entryTraceLM_apply (c : LBond T)
+    (A : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)) :
+    entryTraceLM hG c A = entryTrace hG A c :=
+  rfl
+
+theorem entryTrace_smul (a : ℂ)
+    (A : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ))
+    (c : LBond T) : entryTrace hG (a • A) c = a * entryTrace hG A c :=
+  (entryTraceLM hG c).map_smul a A
+
+/-- **The traces of the diagonal entries of a series of operators**: if `Σ_i A_i f = K f` for every
+input `f`, then `Σ_i tr A_i[c, c] = tr K[c, c]`. -/
+theorem hasSum_entryTrace {ι : Type*}
+    {A : ι → (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)}
+    {K : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)}
+    (h : ∀ f, HasSum (fun i ↦ A i f) (K f)) (c : LBond T) :
+    HasSum (fun i ↦ entryTrace hG (A i) c) (entryTrace hG K c) :=
+  LinearMap.hasSum_traceCompression _ fun Z ↦ by
+    classical
+    exact Pi.hasSum.1 (h (Pi.single c Z)) c
+
+/-- **The trace of a diagonal entry is at most `dim 𝔤` times its norm** (Core, the proof of
+`lem:determinant-polymers`: "the trace of a linear map of the space `𝔤^c`, of the complex
+dimension `dim 𝔤`, is the sum of its eigenvalues, each of which is at most its norm"): if the
+diagonal entry at `c` maps `𝔤^c` to itself and `‖A[c, c] Z‖ ≤ ε ‖Z‖` on `𝔤^c`, then
+`|tr A[c, c]| ≤ dim_ℂ 𝔤^c · ε` (`LinearMap.norm_traceCompression_le`). -/
+theorem norm_entryTrace_le
+    {A : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)}
+    {c : LBond T} (hA : ∀ Z ∈ GaugeGroup.lieCSubmodule hG, diagEntry A c Z ∈
+      GaugeGroup.lieCSubmodule hG) {ε : ℝ} (hε : ∀ Z ∈ G.lieC, ‖entry A c c Z‖ ≤ ε * ‖Z‖) :
+    ‖entryTrace hG A c‖ ≤ Module.finrank ℂ (GaugeGroup.lieCSubmodule hG) * ε :=
+  LinearMap.norm_traceCompression_le _ hA fun Z hZ ↦ by
+    simpa only [diagEntry_apply] using hε Z ((GaugeGroup.mem_lieCSubmodule hG).1 hZ)
+
 end Entry
 
 /-! ### The parameters of the cubes meeting `X⁺(ω)` -/
@@ -211,6 +291,48 @@ theorem cubeParam_congr {Yc : Finset g.Idx} {s s' : g.Idx → ℂ} (h : ∀ Δ �
     (ω : RWalk hD RW) : cubeParam g ρ Yc s ω = cubeParam g ρ Yc s' ω :=
   prod_congr rfl fun Δ hΔ ↦ h Δ (mem_sdiff.1 hΔ).2
 
+/-- **The parameter of a walk is a polynomial in the parameters of the cubes** (Core, the proof of
+`lem:walk-expansion-parameters`(ii): "each term is the product of a monomial in the numbers
+`s(Δ)`"): if every `s(Δ)` is analytic in `x`, so is `s_ω`. -/
+theorem analyticAt_cubeParam {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    {Yc : Finset g.Idx} {s : X → g.Idx → ℂ} {x : X} (hs : ∀ Δ, AnalyticAt ℂ (fun x ↦ s x Δ) x)
+    (ω : RWalk hD RW) : AnalyticAt ℂ (fun x ↦ cubeParam g ρ Yc (s x) ω) x :=
+  Finset.analyticAt_fun_prod _ fun Δ _ ↦ hs Δ
+
+/-- **`eq:parameter-walks` for the parameters of the cubes of `π_{n+1}` meeting `X⁺(ω)`** (Core,
+`lem:parameter-walks` and the remark after `lem:walk-expansion-parameters`: the lemma "holds for
+these parameters with the same proofs"): in the setting of `def:parameter-operators`(i) at the
+exponent `m` of `L^m` (`ParamSetting`; `L^m = LM` in the Core's notation), for a grid `g` of cubes
+of the side `L^m a_n = L^{m + n} a_0`, the distance `ρ = a_n / a_0 = L^n` of `X⁺(ω)`, `κ₁ ≥ 0`,
+`δ > 0` with `δL^m ≥ 2¹⁴κ₁`, and `|s(Δ)| ≤ e^{κ₁}` for the cubes outside the centre `Y_c`,
+`Π_{Δ ∉ Y_c, Δ ∩ X⁺(ω) ≠ ∅} |s(Δ)| ≤ e^{16κ₁} e^{δd_ω(y, y')/2}`.
+
+The hypothesis `δL^m ≥ 2¹⁴κ₁` is weaker than the Core's `δM ≥ 2¹⁴κ₁`, as `L^m = LM ≥ M`, so the
+statement is stronger than the Core's.  The Core's reduction to the cubes of `π_n` reaches only
+`δM`; the proof is instead the direct count on the cubes of `π_{n+1}`: upstream's
+`ParamWalks.parameter_walks` (as for `WalkFamilies.norm_walkParam_le`) applied to the chain of the
+`a_n`-neighbourhoods of the enlarged cubes `□̃_l^{r_l + 9}` of the walk, sets of a side far below
+`L^m a_n / 4` whose chain distance is at most `d_ω(y, y')`.  It is not formalised. -/
+theorem norm_cubeParam_le {m n : ℕ} (hP : ParamSetting T RW m n) (hside : g.side = T.L ^ (m + n))
+    (hρ : ρ = T.L ^ n) {Yc : Finset g.Idx} {s : g.Idx → ℂ} {κ δ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ)
+    (hδM : 2 ^ 14 * κ ≤ δ * (T.L : ℝ) ^ m) (hs : ∀ Δ ∉ Yc, ‖s Δ‖ ≤ Real.exp κ) (ω : RWalk hD RW)
+    (y y' : Site (SequenceAverages.N0 T)) :
+    ‖cubeParam g ρ Yc s ω‖ ≤ Real.exp (16 * κ) * Real.exp (δ / 2 * ω.dist y y') := by
+  sorry
+
+/-- **The parameter of a walk against the decay along the walk** (Core, `eq:parameter-walks`, as
+the proof of `lem:walk-expansion-parameters`(i) uses it), for the parameters of the cubes of
+`π_{n+1}` meeting `X⁺(ω)`: `|s_ω|e^{-δd_ω(y, y')} ≤ e^{16κ₁}e^{-δd(y, y')/2}`
+(`norm_cubeParam_le`, `WalkFamilies.RWalk.mul_exp_neg_dist_le_of_le`). -/
+theorem norm_cubeParam_mul_exp_le {m n : ℕ} (hP : ParamSetting T RW m n)
+    (hside : g.side = T.L ^ (m + n)) (hρ : ρ = T.L ^ n) {Yc : Finset g.Idx} {s : g.Idx → ℂ}
+    {κ δ : ℝ} (hκ : 0 ≤ κ) (hδ : 0 < δ) (hδM : 2 ^ 14 * κ ≤ δ * (T.L : ℝ) ^ m)
+    (hs : ∀ Δ ∉ Yc, ‖s Δ‖ ≤ Real.exp κ) (ω : RWalk hD RW) (y y' : Site (SequenceAverages.N0 T)) :
+    ‖cubeParam g ρ Yc s ω‖ * Real.exp (-(δ * ω.dist y y')) ≤
+      Real.exp (16 * κ) * Real.exp (-(δ / 2 * T.dF y y')) :=
+  ω.mul_exp_neg_dist_le_of_le (Real.exp_pos _).le hδ.le
+    (norm_cubeParam_le g ρ hP hside hρ hκ hδ hδM hs ω y y')
+
 end Param
 
 /-! ### The functions `𝗅_c` and the determinant terms of a family -/
@@ -237,13 +359,25 @@ def determinantPolymerTerm (Sb : Finset (LBond T)) (X : Finset g.Idx) : ℂ :=
 
 variable {F Φ} {K : (LBond T → Matrix (Fin N) (Fin N) ℂ) →L[ℂ] (LBond T → Matrix (Fin N) (Fin N) ℂ)}
 
+/-- **`𝗅_c(s)` is the trace of the diagonal entry of the operator with parameters** (Core,
+`lem:determinant-polymers`: `𝗅_b(s) = tr(Z ↦ (ℒ_b(s)(Z 1_b))(b))`): where the series of operators
+`ℒ_c(s) = Σ_ι s_ι ℒ_ι` converges (`WalkTermFamily.opParamWithCLM`, the parameters `s_ι` of the
+cubes of `g` other than `𝗄_c` meeting `X⁺(ω(ι))`), `𝗅_c(s) = tr ℒ_c(s)[c, c]`. -/
+theorem logTrace_eq_entryTrace_opParamWithCLM {c : LBond T} {s : g.Idx → ℂ}
+    (h : Summable fun ι ↦ cubeParam g ρ {g.cubeOf (cm c)} s (F.walk ι) • F.term ι Φ) :
+    F.logTrace hG Φ g ρ c s =
+      entryTrace hG (F.opParamWithCLM (cubeParam g ρ {g.cubeOf (cm c)} s) Φ) c := by
+  have hK : ∀ f, HasSum (fun ι ↦ (cubeParam g ρ {g.cubeOf (cm c)} s (F.walk ι) • F.term ι Φ) f)
+      (F.opParamWithCLM (cubeParam g ρ {g.cubeOf (cm c)} s) Φ f) := fun f ↦
+    h.hasSum.mapL (ContinuousLinearMap.apply ℂ _ f)
+  simp only [logTrace, ← entryTrace_smul]
+  exact (hasSum_entryTrace hG hK c).tsum_eq
+
 /-- **For an expansion of `K`, the traces of the diagonal entries of the terms sum to that of
 `K`.** -/
 theorem IsExpansion.hasSum_entryTrace (h : F.IsExpansion Φ K) (c : LBond T) :
     HasSum (fun ι ↦ entryTrace hG (F.term ι Φ) c) (entryTrace hG K c) :=
-  LinearMap.hasSum_traceCompression _ fun Z ↦ by
-    classical
-    exact Pi.hasSum.1 (h (Pi.single c Z)) c
+  _root_.CoreLean.WilsonLoop.hasSum_entryTrace hG h c
 
 /-- **`𝗅_c(1) = tr K[c, c]`** (Core, the proof of `lem:determinant-polymers`(iii), by
 `lem:walk-expansion-parameters`(iii)): for an expansion of `K`, at the parameters `1` outside
@@ -278,6 +412,23 @@ union `X` of cubes of a grid of the fine lattice, the sites of `X` at the distan
 from its complement, those whose neighbours at the `ℓ^∞`-distance at most `1` lie in `X`. -/
 def CubeGrid.innerSites {n : ℕ} (g : CubeGrid n) (X : Finset g.Idx) : Set (Site n) :=
   {x | ∀ y, dinf x y ≤ 1 → g.cubeOf y ∈ X}
+
+/-- **A walk with a nonvanishing parameter lies in `(Y_c ∪ σ)⁻`** (Core, the remark after
+`lem:walk-expansion-parameters`: "a term with a nonvanishing parameter has `X⁺(ω) ⊂ Y(σ)`, so that
+its set `X(ω)` lies at the distance `a_n` from the complement of `Y(σ)`"): if the parameters `s`
+vanish outside `Y_c ∪ σ` and `s_ω ≠ 0` (`cubeParam`), every cube of `g` meeting `X⁺(ω)` lies in
+`Y_c ∪ σ`, so that for `ρ ≥ 1` the set `X(ω)` lies in `(Y_c ∪ σ)⁻` (`CubeGrid.innerSites`). -/
+theorem _root_.CoreLean.WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero
+    {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))}
+    {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ}
+    (hρ : 1 ≤ ρ) {Yc σ : Finset g.Idx} {s : g.Idx → ℂ} (hs : ∀ Δ ∉ Yc, Δ ∉ σ → s Δ = 0)
+    (ω : RWalk hD RW) (h : cubeParam g ρ Yc s ω ≠ 0) : ω.X ⊆ g.innerSites (Yc ∪ σ) := by
+  intro x hx y hy
+  by_contra hne
+  rw [mem_union, not_or] at hne
+  refine h (prod_eq_zero (mem_sdiff.2 ⟨?_, hne.1⟩) (hs _ hne.1 hne.2))
+  exact CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2
+    ⟨y, mem_siteNbhd.2 ⟨x, by simpa using hx, by rw [dinf_comm]; omega⟩, rfl⟩
 
 open Classical in
 /-- **The bonds of the layer `n` of a set `S_b ⊆ 𝖻^*(𝒪)` of bonds of `T^{(n)}`**: the layer bonds
@@ -397,6 +548,138 @@ theorem entryTrace_eq_of_isLogOn {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G
     (fun μ _ ν _ ↦ ConcretePairing.wpair_symm 1 μ ν)
     (fun μ hμ h0 ↦ re_wpair_one_pos_of_mem_lieData hμ.1 h0) hX hX' hmem) c
 
+section LogTrace
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {T : SeqDom}
+  {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD : Set (Tor (ellT T.L T.mT))}
+  {hD : GridDirichlet T hM hR ΩD} {RW : ℕ} {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
+  {B δ : ℝ} {F : DataFamily hD RW N} {m n : ℕ} {g : CubeGrid (SequenceAverages.N0 T)} {ρ : ℕ}
+  {κ₁ : ℝ}
+
+open Classical in
+/-- **The functions `𝗅_c` of a family from data to data are holomorphic and bounded** (Core, the
+proof of `lem:determinant-polymers`, "The functions `𝗅_b`", for any family from data to data with
+the constants `(B, 0, δ)` whose terms map the data with values in `𝔤^c` to such data): in the
+setting of the lemma
+(`DeterminantSetting`), for a layer bond `c`, a set `A` of cubes and a quadruple `Φ` at which the
+operator with parameters `ℒ_c(s)` is defined on `Y` for the parameters `s` vanishing outside `A`,
+the function `s ↦ 𝗅_c(s 1_A)` is holomorphic on the polydisc `|s(Δ)| < e^{κ₁ + 1}` and bounded
+there by `dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 B`.
+
+`𝗅_c(s) = tr ℒ_c(s)[c, c]` (`logTrace_eq_entryTrace_opParamWithCLM`); `ℒ_c(s)` is holomorphic in
+`s` (`IsFamily.analyticOnNhd_opParamWithCLM_of_weight`), maps the data with values in `𝔤^c` to such
+data (`MapsToOn.mapsTo_opParamWithCLM`), and has the block bound
+`(e^{16(κ₁ + 1)}N_𝒟B, 0, δ/2)` (`IsFamily.blk_opParamWith_le_of_weight`), all by
+`eq:parameter-walks` with `κ₁ + 1` in the place of `κ₁` (`norm_cubeParam_mul_exp_le`); the block
+bound at `y = y' = c₋` bounds the entry at `(c, c)` on `𝔤^c` (`dataKind_blk_single`), and the trace
+is at most `dim 𝔤` times its norm (`norm_entryTrace_le`). -/
+theorem WalkTermFamily.IsFamily.logTrace_piecewise_analytic_bound
+    (hF : F.IsFamily G (dataKind T) (dataKind T) 𝔔 B 0 δ)
+    (hmaps : F.MapsToOn 𝔔 (SetLike.coe (lieCData hG T)) (SetLike.coe (lieCData hG T)))
+    (hset : DeterminantSetting T RW m n g ρ κ₁ δ) (c : LBond T) (A : Finset g.Idx)
+    {Y : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
+    (hdef : ∀ s, ParamDefinedWith 𝔔 F.walk
+      (cubeParam g ρ {g.cubeOf (cm c)} (A.piecewise s 0)) Y Φ) :
+    AnalyticOnNhd ℂ (fun s ↦ F.logTrace hG Φ g ρ c (A.piecewise s 0))
+        (ball 0 (Real.exp (κ₁ + 1))) ∧
+      ∀ s ∈ ball (0 : g.Idx → ℂ) (Real.exp (κ₁ + 1)),
+        ‖F.logTrace hG Φ g ρ c (A.piecewise s 0)‖ ≤
+          Module.finrank ℂ (GaugeGroup.lieCSubmodule hG) * Real.exp (16 * (κ₁ + 1)) *
+            countND RW * B := by
+  set P : (g.Idx → ℂ) → RWalk hD RW → ℂ := fun s ↦
+    cubeParam g ρ {g.cubeOf (cm c)} (A.piecewise s 0)
+  have hκ : (dataKind (N := N) T).IsContinuousBlockSeminorm :=
+    (dataKind_isBlockSeminorm _).isContinuousBlockSeminorm
+  have hC₁ := hκ.exists_le_mul_norm Φ.U
+  have hsep := hset.paramSetting.sep
+  set w : WalkLocal.Bp T → WalkLocal.Bp T → ℝ := fun y y' ↦
+    Real.exp (16 * (κ₁ + 1)) * Real.exp (-(δ / 2 * T.dF y.1 y'.1))
+  have hw0 : ∀ y y', 0 ≤ w y y' := fun _ _ ↦ by positivity
+  have hpw : ∀ s ∈ ball (0 : g.Idx → ℂ) (Real.exp (κ₁ + 1)), ∀ Δ,
+      ‖A.piecewise s 0 Δ‖ ≤ Real.exp (κ₁ + 1) := fun s hs Δ ↦ by
+    by_cases hΔ : Δ ∈ A
+    · rw [piecewise_eq_of_mem _ _ _ hΔ]
+      exact (norm_le_pi_norm s Δ).trans (mem_ball_zero_iff.1 hs).le
+    · rw [piecewise_eq_of_notMem _ _ _ hΔ, Pi.zero_apply, norm_zero]
+      positivity
+  have hw : ∀ s ∈ ball (0 : g.Idx → ℂ) (Real.exp (κ₁ + 1)), ∀ ι y y',
+      ‖P s (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y' :=
+    fun s hs ι y y' ↦ norm_cubeParam_mul_exp_le g ρ hset.paramSetting hset.side_eq hset.rho_eq
+      (by linarith [hset.one_le]) hset.rate_pos hset.rate_large (fun Δ _ ↦ hpw s hs Δ) _ y.1 y'.1
+  have hsum : ∀ s ∈ ball (0 : g.Idx → ℂ) (Real.exp (κ₁ + 1)),
+      Summable fun ι ↦ P s (F.walk ι) • F.term ι Φ := fun s hs ↦
+    hF.summable_smul_term_of_weight hκ.toIsBlockNorm hC₁ hκ.toIsBlockNorm hsep (hdef s)
+      (hw s hs) hw0
+  have heq : ∀ s ∈ ball (0 : g.Idx → ℂ) (Real.exp (κ₁ + 1)),
+      F.logTrace hG Φ g ρ c (A.piecewise s 0) = entryTrace hG (F.opParamWithCLM (P s) Φ) c :=
+    fun s hs ↦ WalkTermFamily.logTrace_eq_entryTrace_opParamWithCLM hG g ρ (hsum s hs)
+  refine ⟨fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+  · -- the holomorphy: `ℒ_c(s)` is holomorphic in `s`, and the trace of its entry is linear
+    have hpa : ∀ Δ s, AnalyticAt ℂ (fun s : g.Idx → ℂ ↦ A.piecewise s 0 Δ) s := fun Δ s ↦ by
+      by_cases hΔ : Δ ∈ A
+      · have e : (fun s : g.Idx → ℂ ↦ A.piecewise s 0 Δ) = fun s ↦ s Δ :=
+          funext fun s ↦ piecewise_eq_of_mem _ _ _ hΔ
+        rw [e]
+        exact (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : g.Idx ↦ ℂ) Δ).analyticAt s
+      · have e : (fun s : g.Idx → ℂ ↦ A.piecewise s 0 Δ) = fun _ ↦ 0 :=
+          funext fun s ↦ piecewise_eq_of_notMem _ _ _ hΔ
+        rw [e]
+        exact analyticAt_const
+    have han := hF.analyticOnNhd_opParamWithCLM_of_weight hκ.toIsBlockNorm hC₁
+      hκ.toIsBlockNorm hsep isOpen_ball (fun ω s _ ↦ analyticAt_cubeParam g ρ (hpa · s) ω)
+      (fun s _ ↦ hdef s) hw hw0
+    refine (((LinearMap.toContinuousLinearMap (entryTraceLM hG c)).analyticAt _).comp
+      (han s hs)).congr ?_
+    filter_upwards [isOpen_ball.mem_nhds hs] with s' hs'
+    exact (heq s' hs').symm
+  · -- the bound: the trace of the entry of `ℒ_c(s)` at `(c, c)`
+    have hB : 0 ≤ countND RW * B :=
+      mul_nonneg (by unfold countND; positivity) (IsWalkFamily.majorant_nonneg hF)
+    refine (congrArg (‖·‖) (heq s hs)).trans_le ((norm_entryTrace_le hG
+      (ε := Real.exp (16 * (κ₁ + 1)) * countND RW * B) (fun Z hZ ↦ ?_) fun Z hZ ↦ ?_).trans_eq
+      (by ring))
+    · have hZc : (Pi.single c Z : LBond T → Matrix (Fin N) (Fin N) ℂ) ∈
+          lieCData hG T := mem_lieCData.2 fun c' ↦ by
+        rw [Pi.single_apply]
+        split_ifs
+        · exact (GaugeGroup.mem_lieCSubmodule hG).1 hZ
+        · exact (GaugeGroup.mem_lieCSubmodule hG).1 (GaugeGroup.lieCSubmodule hG).zero_mem
+      have := hmaps.mapsTo_opParamWithCLM (Submodule.isClosed_of_finiteDimensional _)
+        (hdef s) (hsum s hs) hZc
+      exact (GaugeGroup.mem_lieCSubmodule hG).2 (mem_lieCData.1 this c)
+    · set y := WalkLocal.layerInitialCenter c
+      have hblk := hF.blk_opParamWith_le_of_weight hκ.toIsBlockNorm hκ hsep (hdef s)
+        (Pi.single c Z) y (fun ι y' ↦ hw s hs ι y y') (hw0 y)
+      have hsingle : ∀ y', w y y' * (dataKind (N := N) T).blk Φ.U (Pi.single c Z) y' ≤
+          if y' = y then Real.exp (16 * (κ₁ + 1)) * ‖Z‖ else 0 := fun y' ↦ by
+        rw [dataKind_blk_single]
+        split_ifs with h₁ h₂ h₂
+        · subst h₂
+          exact mul_le_mul_of_nonneg_right (by simp [w, SeqDom.dF_self]) (norm_nonneg Z)
+        · exact absurd h₁.symm h₂
+        · exact absurd h₂.symm h₁
+        · rw [mul_zero]
+      calc ‖entry (F.opParamWithCLM (P s) Φ) c c Z‖
+          ≤ (dataKind (N := N) T).blk Φ.U (F.opParamWithCLM (P s) Φ (Pi.single c Z)) y :=
+            le_dataKind_blk _ Φ.U _ rfl
+        _ = (dataKind (N := N) T).blk Φ.U (F.opParamWith (P s) Φ (Pi.single c Z)) y := by
+            congr 1
+            exact WalkTermFamily.opParamWithCLM_apply_of_summable (hsum s hs) _
+        _ ≤ countND RW * B * (vectorBlockSpacing T y.1 ^ (0 : ℤ) *
+              ∑ y' ∈ univ.filter (fun y' : WalkLocal.Bp T ↦ y'.1 ∈ Y),
+                w y y' * (dataKind (N := N) T).blk Φ.U (Pi.single c Z) y') := hblk
+        _ ≤ countND RW * B * (1 * ∑ y' : WalkLocal.Bp T,
+              if y' = y then Real.exp (16 * (κ₁ + 1)) * ‖Z‖ else 0) := by
+            rw [zpow_zero]
+            refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+              ((sum_le_sum fun y' _ ↦ hsingle y').trans (sum_le_sum_of_subset_of_nonneg
+                (filter_subset _ _) fun y' _ _ ↦ by positivity)) zero_le_one) hB
+        _ = Real.exp (16 * (κ₁ + 1)) * countND RW * B * ‖Z‖ := by
+            simp only [sum_ite_eq', mem_univ, ↓reduceIte]
+            ring
+
+end LogTrace
+
 /-! ### The determinant terms of the family of the logarithm -/
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} {n mw : ℕ}
@@ -416,21 +699,22 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom} 
 `lem:determinant-polymers`, "The functions `𝗅_b`", from `lem:walk-expansion-parameters`(i)–(iii)
 for the parameters of the cubes of `π_{n+1}` which meet `X⁺(ω)`, the remark after that lemma): in
 the setting of the lemma (`DeterminantSetting`), for the family of `lem:logarithm-walks` with the
-constants `(C_log, 0, δ)` on local domains and `c ∈ S`:
+constants `(C_log, 0, δ)` and every layer bond `c` (the Core takes `c ∈ S`, on local domains;
+neither is needed, the holomorphy in `s` being at a fixed quadruple):
 (a) at a quadruple as in `thm:walks` on the torus, `𝗅_c` is holomorphic on the polydisc
 `|s(Δ)| < e^{κ₁ + 1}`;
 (b) for a union `X ∋ 𝗄_c` of cubes and a quadruple admissible on `X⁻`, `𝗅_c` read on the
 parameters of `σ(X, c)` is holomorphic on that polydisc and bounded there by
 `dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 C_log`.
 
-The proof is that of `lem:walk-expansion-parameters` (`Core/WalkParameters.lean`,
-`Core/WalkParametersHolomorphy.lean`) for these parameters, by `eq:parameter-walks` for them with
-`κ₁ + 1` in the place of `κ₁` (which `δ L^m ≥ 2¹⁴(κ₁ + 1)` allows), with the block bound at
-`y = y' = c₋` and the trace bounded by `dim 𝔤` times the norm. -/
+Both are `WalkTermFamily.IsFamily.logTrace_piecewise_analytic_bound`, the operator `ℒ_c(s)` being
+defined on the torus in (a) and on `X⁻` in (b): a walk with a nonvanishing parameter has its set
+`X⁺(ω)` in `X`, hence `X(ω) ⊆ X⁻` (`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`).
+The proof rests on `eq:parameter-walks` for these parameters (`norm_cubeParam_le`, not
+formalised). -/
 theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (h𝔔 : IsLocalDomains G 𝔔)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
-    {c : LBond (oldSeq S n)} (hc : c ∈ layerBondsOf S n Sb) :
+    (c : LBond (oldSeq S n)) :
     (∀ Φ, IsWalkQuad G hD RW 𝔔 aw Φ →
       AnalyticOnNhd ℂ (F.logTrace hG Φ g ρ c) (ball 0 (Real.exp (κ₁ + 1)))) ∧
     ∀ (X : Finset g.Idx) Φ, g.cubeOf (cm c) ∈ X →
@@ -441,7 +725,15 @@ theorem IsLogWalks.logTrace_analytic_bound (hF : IsLogWalks hG Sb 𝔔 aw rM γr
         ‖F.logTrace hG Φ g ρ c ((X.erase (g.cubeOf (cm c))).piecewise s 0)‖ ≤
           Module.finrank ℂ (GaugeGroup.lieCSubmodule hG) * Real.exp (16 * (κ₁ + 1)) *
             countND RW * B := by
-  sorry
+  have hρ : 1 ≤ ρ := hset.rho_eq ▸ Nat.one_le_pow _ _ (by have := hset.paramSetting.L_ge; omega)
+  refine ⟨fun Φ hΦ ↦ ?_, fun X Φ hcX hΦ ↦ hF.isFamily.logTrace_piecewise_analytic_bound hG
+    hF.mapsToOn hset c _ fun s ↦ ⟨hΦ, fun ι h ↦ ?_⟩⟩
+  · simpa only [piecewise_univ] using
+      (hF.isFamily.logTrace_piecewise_analytic_bound hG hF.mapsToOn hset c univ fun s ↦
+        ⟨hΦ.1, fun _ _ ↦ Set.subset_univ _⟩).1
+  · have := (F.walk ι).X_subset_innerSites_of_cubeParam_ne_zero hρ (σ := X.erase _)
+      (fun Δ _ hΔ ↦ piecewise_eq_of_notMem _ _ _ hΔ) h
+    rwa [← insert_eq, insert_erase hcX] at this
 
 /-- **The functions `𝗅_c` of the family of the logarithm read only the parameters of the component
 of `𝗄_c`** (Core, the proof of `lem:determinant-polymers`(i)): in the setting of the lemma, at a
@@ -469,7 +761,6 @@ on `S` do not depend on the logarithm (`entryTrace_eq_of_isLogOn`).  That `Σ_c 
 trace of `X` on the real space of the data on `S` with values in `𝔤`, and the Gaussian integral of
 `eq:determinant-polymers`, are the next step. -/
 theorem IsLogWalks.sum_determinantPolymerTerm_of_isLogOn (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (h𝔔 : IsLocalDomains G 𝔔)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
     {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (hΦ : IsWalkQuad G hD RW 𝔔 aw Φ)
     {σ : CoordSetting G (r0 (hS S) rM) (hS S) S.mT S.k n} (hσ : IsStepCoord S n rM Φ.U σ)
@@ -482,9 +773,9 @@ theorem IsLogWalks.sum_determinantPolymerTerm_of_isLogOn (hF : IsLogWalks hG Sb 
     ∑ Y, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
   obtain ⟨X₀, hX₀, hexp⟩ := hF.isExpansion Φ hΦ σ hσ hpos
-  rw [hexp.sum_determinantPolymerTerm hG g ρ _ (r := Real.exp (κ₁ + 1))
+  rw [hexp.sum_determinantPolymerTerm hG g ρ (layerBondsOf S n Sb) (r := Real.exp (κ₁ + 1))
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c hc ↦ (hF.logTrace_analytic_bound h𝔔 hset hc).1 Φ hΦ]
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ]
   exact congrArg _ (sum_congr rfl fun c hc ↦ entryTrace_eq_of_isLogOn hG hX₀ hX hc)
 
 /-- **`lem:determinant-polymers`(iii), the sum over the polymers**: in the setting of
@@ -504,10 +795,10 @@ theorem IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
       ((γr⁻¹ : ℂ) • GammaS hG S n Set.univ Φ.U Φ.J σ Sb) X) :
     ∑ Y ∈ Cubes.domains g.num, F.determinantPolymerTerm hG Φ g ρ (layerBondsOf S n Sb) Y =
       -(1 / 2 : ℂ) * ∑ c ∈ layerBondsOf S n Sb, entryTrace hG X c := by
-  rw [← hF.sum_determinantPolymerTerm_of_isLogOn h𝔔 hset hΦ hσ hpos hX]
+  rw [← hF.sum_determinantPolymerTerm_of_isLogOn hset hΦ hσ hpos hX]
   exact sum_domains_determinantTerm (hF.isBondComponentLocal_logTrace h𝔔 hset hΦ)
     (Real.one_lt_exp_iff.2 (by linarith [hset.one_le]))
-    fun c hc ↦ (hF.logTrace_analytic_bound h𝔔 hset hc).1 Φ hΦ
+    fun c _ ↦ (hF.logTrace_analytic_bound hset c).1 Φ hΦ
 
 /-- **`lem:determinant-polymers`(ii), the bound `eq:determinant-term-bound`** for the family of the
 logarithm: in the setting of the lemma, if every cube of `π_{n+1}` contains the first ends of at
@@ -515,7 +806,6 @@ most `m'` bonds of `S` (the Core's `4(LM + 1)⁴`), then at every quadruple admi
 `|𝖤^d(X)| ≤ ½ m' F e^{κ₁ - 1} #X e^{-(κ₁ - 1)#X}`, `F = dim 𝔤 e^{16(κ₁ + 1)} N_𝒟 C_log`; the
 Core's `C_det = 2(LM + 1)⁴ dim 𝔤 e^{17(κ₁ + 1)} N_𝒟 C_log` bounds `½ m' F e^{κ₁ - 1}`. -/
 theorem IsLogWalks.norm_determinantPolymerTerm_le (hF : IsLogWalks hG Sb 𝔔 aw rM γr B δ F)
-    (h𝔔 : IsLocalDomains G 𝔔)
     (hset : DeterminantSetting (retainedBaseReblock (oldSeq S n) mw hmw hC) RW m n g ρ κ₁ δ)
     {m' : ℕ} (hm' : ∀ Δ, #{c ∈ layerBondsOf S n Sb | g.cubeOf (cm c) = Δ} ≤ m')
     {X : Finset g.Idx} {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
@@ -524,7 +814,7 @@ theorem IsLogWalks.norm_determinantPolymerTerm_le (hF : IsLogWalks hG Sb 𝔔 aw
       1 / 2 * m' * (Module.finrank ℂ (GaugeGroup.lieCSubmodule hG) * Real.exp (16 * (κ₁ + 1)) *
         countND RW * B) * Real.exp (κ₁ - 1) * #X * Real.exp (-(κ₁ - 1) * #X) := by
   have hl := fun c (hc : c ∈ layerBondsOf S n Sb) (hcX : g.cubeOf (cm c) ∈ X) ↦
-    (hF.logTrace_analytic_bound h𝔔 hset hc).2 X Φ hcX hΦ
+    (hF.logTrace_analytic_bound hset c).2 X Φ hcX hΦ
   have hsub : ball (0 : g.Idx → ℂ) (Real.exp κ₁) ⊆ ball 0 (Real.exp (κ₁ + 1)) :=
     ball_subset_ball (Real.exp_le_exp.2 (by linarith))
   have hB : 0 ≤ B := IsWalkFamily.majorant_nonneg hF.isFamily
