@@ -33,8 +33,9 @@ momentum (`continuous_kernelSymbol`).
 
 A stencil, an operator `(T f)(i', x) = Σ_p Σ_i A(p, i', i) f(i, x + v_p)` of finite range with
 coefficients which do not depend on the torus (`stencilOp`), has a finitely supported limit kernel
-in charts which are affine in integer coordinates (`exists_hasLimitKernel_stencilOp`), as the
-charts of the bonds of the levels are (`exists_hasLimitKernel_towerBondChart_stencilOp`).
+in charts which are affine in integer coordinates (`exists_hasLimitKernel_stencilOp`,
+`Core/TorusStencil.lean`), as the charts of the levels are
+(`exists_hasLimitKernel_towerBondChart_stencilOp`).
 
 For the complex extensions of the operators of the levels at `U = 1`, `Q̃_j(1)`, `D̄_j(1)` and
 `h(1)`, with the actions of the top lattice of the scope `TowerAction`, the locality is the input.
@@ -46,8 +47,6 @@ For `h(1)` it is that of the Hessian `𝐇(1)`: `h(1) = 𝐇(1)`, since the curr
 
 * `HasFibreSymbol l c c' T s`: eventually along `l`, the fibre of `T m` at the plane wave of every
   label `q` of the torus is `s` at the momentum of `q`.
-* `HasLimitKernel l c c' T κ`: eventually along `l`, the kernel of `T m` in the charts is `κ` at
-  the representatives of the translations.
 * `kernelSymbol S κ`: the trigonometric polynomial `p ↦ Σ_{k ∈ S} e^{ip·k} κ(k)`.
 
 ## Main statements
@@ -55,9 +54,8 @@ For `h(1)` it is that of the Hessian `𝐇(1)`: `h(1) = 𝐇(1)`, since the curr
 * `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.add`, `HasFibreSymbol.smul`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol;
   `continuous_kernelSymbol`.
-* `exists_hasLimitKernel_stencilOp`,
-  `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_stencilOp`: a stencil has a finitely
-  supported limit kernel.
+* `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_stencilOp`: a stencil on the bonds of a
+  level has a finitely supported limit kernel (`exists_hasLimitKernel_stencilOp`).
 * `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one`, … : the complex
   extensions of `Q̃_j(1)`, `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.chainGaugeInvariantHessian_one_eq_levelHessian`: `h(1) = 𝐇(1)`.
@@ -154,16 +152,6 @@ variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero 
   {X Y : ι → Type*} [∀ m, DecidableEq (X m)]
   [∀ m, AddAction (Fin d → ZMod (K m)) (X m)] [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
 
-variable (l) in
-/-- **A family of operators on tori has the limit kernel `κ`** (Supplement `S-sec:symbols`,
-"Symbols": the operators are those of the infinite lattice, read on the tori): eventually along
-`l`, the kernel of `T m` from the point `c(h, d)` to the point `c'(0, d')` of the charts
-(`chartKernel`) is `κ` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`. -/
-def HasLimitKernel (c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m))
-    (c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m))
-    (T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W) : Prop :=
-  ∀ᶠ m in l, ∀ h d' d, chartKernel (c m) (c' m) (T m) h d' d = κ (fun i ↦ (h i).valMinAbs) d' d
-
 /-- **The symbol of a kernel on `ℤ^d` supported in `S`**: the trigonometric polynomial
 `p ↦ Σ_{k ∈ S} e^{ip·k} κ(k)`, `κ(k)` the operator on the functions on the cells with the kernel
 `κ k` (`cellOperator`).  It is the infinite-volume form of the symbols `Σ_x K(x) e^{ip·x̃}` of the
@@ -206,32 +194,6 @@ theorem HasLimitKernel.hasFibreSymbol {c : ∀ m, FundamentalChart (Fin d → ZM
   · have := hR k hk i
     have : (2 * R + 1 : ℤ) ≤ K m := by exact_mod_cast hKm
     linarith
-
-/-- **A stencil has a limit kernel of finite range** (Supplement `S-sec:symbols`, "Symbols": an
-operator of the infinite lattice given by a finite difference stencil, read on the tori): on the
-tori `(ℤ/N_m)^d`, `N_m = s K_m`, with the charts `(h, (i, t)) ↦ (i, s h̃ + o(t))` of the
-translations of `(ℤ/K_m)^d`, `K_m → ∞`, a stencil has the stencil kernel as its limit kernel
-(`eventually_chartKernel_stencilOp`), which is finitely supported
-(`exists_finset_stencilKernel_eq_zero`). -/
-theorem exists_hasLimitKernel_stencilOp {I I' C C' P : Type*} [Fintype I] [DecidableEq I]
-    [Finite C] [Finite C'] [Fintype P] {N : ι → ℕ} [∀ m, NeZero (N m)]
-    [∀ m, AddAction (Fin d → ZMod (K m)) (I × (Fin d → ZMod (N m)))]
-    [∀ m, AddAction (Fin d → ZMod (K m)) (I' × (Fin d → ZMod (N m)))]
-    (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
-    {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
-    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) (I × C) (I × (Fin d → ZMod (N m)))}
-    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) (I' × C') (I' × (Fin d → ZMod (N m)))}
-    (hc : ∀ m h a, (c m).equiv (h, a) =
-      (a.1, fun μ ↦ ((s * (h μ).valMinAbs + o a.2 μ : ℤ) : ZMod (N m))))
-    (hc' : ∀ m b, (c' m).equiv (0, b) = (b.1, fun μ ↦ ((o' b.2 μ : ℤ) : ZMod (N m))))
-    (v : P → Fin d → ℤ) (A : P → I' → I → V →ₗ[ℂ] W) :
-    ∃ (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → I' × C' → I × C → V →ₗ[ℂ] W),
-      (∀ k ∉ S, κ k = 0) ∧ HasLimitKernel l c c' (fun m ↦ stencilOp (N m) v A) κ := by
-  rcases eq_or_ne s 0 with rfl | hs
-  · exact ⟨∅, 0, fun _ _ ↦ rfl, Eventually.of_forall fun m ↦
-      absurd (hN m).symm (by rw [zero_mul]; exact NeZero.ne _)⟩
-  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o o' v A
-  exact ⟨S, _, hS, eventually_chartKernel_stencilOp hK hN hc hc' v A⟩
 
 end LimitKernel
 
@@ -305,9 +267,9 @@ At `U = 1` the averaged configurations are `M^i(1) = 1`, and the step is `L²` t
 average over the centred blocks of side `L` (Supplement `S-sec:symbols`, (iii); Core
 `prop:momentum-space`(i)); the parameter `P.r` is the radius of the logarithm (`Average.logU`),
 which does not enter at `U = 1`.  So the kernel couples a bond `(y, μ)` of the level `j + 1` only
-with the bonds `(x + t e_μ, μ)` of the level `j`, `x` in the block of side `L` centred at `y` and
-`0 ≤ t < L`: within `3(L - 1)/2` sites of `y` along `e_μ` and `(L - 1)/2` across, in the sites of
-the level `j`, in a geometry which does not depend on the torus once its side exceeds that
+with the bonds `(x + t e_μ, μ)` of the level `j`, `x` in the block of side `L` centred at the
+site `L y` of the level `j` and `0 ≤ t < L`: within `3(L - 1)/2` sites of `L y` along `e_μ` and
+`(L - 1)/2` across, in a geometry which does not depend on the torus once its side exceeds that
 range. -/
 theorem exists_hasLimitKernel_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
     ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
@@ -333,18 +295,19 @@ theorem chainGaugeInvariantHessian_one_eq_levelHessian (n m : ℕ) :
   rw [chainGaugeInvariantHessian, towerConfig, Config.cast_one, gaugeInvariantHessian_one]
 
 /-- **A stencil on the bonds of a level has a limit kernel of finite range**, in the charts of the
-bonds of the level (`towerBondChart`; `exists_hasLimitKernel_stencilOp`). -/
+bonds of the level (`towerBondChart`; `towerChart_isAffineIntChart`,
+`exists_hasLimitKernel_stencilOp`). -/
 theorem exists_hasLimitKernel_towerBondChart_stencilOp (n j : ℕ) (hj : j ≤ n + 1) {Q V W : Type*}
     [Fintype Q] [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
     (v : Q → Fin 4 → ℤ) (A : Q → Fin 4 → Fin 4 → V →ₗ[ℂ] W) :
     ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
       HasLimitKernel atTop (fun m ↦ P.towerBondChart n m j hj)
-        (fun m ↦ P.towerBondChart n m j hj) (fun m ↦ stencilOp (P.levelSize n m j) v A) κ := by
-  have hc (m h b) := P.towerBondChart_equiv_apply_eq_intCast n m j hj h b
-  refine exists_hasLimitKernel_stencilOp (P.tendsto_chainScales_cellNum n (n + 1))
-    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj) (s := L ^ (n + 1 - j))
-    (o := fun t μ ↦ blockOffset _ (t μ)) (o' := fun t μ ↦ blockOffset _ (t μ))
-    (fun m h b ↦ by rw [hc]; push_cast; rfl) (fun m b ↦ by simp [hc]) v A
+        (fun m ↦ P.towerBondChart n m j hj)
+        (fun m ↦ stencilOp (fun q μ ↦ (v q μ : ZMod (P.levelSize n m j))) A) κ :=
+  exists_hasLimitKernel_stencilOp (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj) v A
 
 /-- **The Hessian `𝐇(1)` is local, with the same kernel on all the large tori** (Supplement
 `S-sec:symbols`, "Symbols"), on the bonds of the fine lattice (`towerBondChart` at the level `0`):

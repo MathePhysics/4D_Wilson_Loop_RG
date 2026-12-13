@@ -1,152 +1,92 @@
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 
 /-!
-# Stencil operators on tori and their kernels in fundamental charts
+# Limit kernels, and the kernels of stencils on tori in fundamental charts
 
-A *stencil* on the fields `ι × (ℤ/N)^d → V` with components `ι` is an operator
-`(T f)(i', x) = Σ_p Σ_i A(p, i', i) f(i, x + v_p)`, given by finitely many shifts `v_p ∈ ℤ^d` and
-coefficients `A(p, i', i) : V → W` which do not depend on the torus (`stencilOp`).  The finite
-difference operators of the lattice at `U = 1` (the differentials, the Hessian `𝐇(1) = ∂^T ∂`, the
-straight block averages) are stencils.  Stencils compose (`stencilOp_comp`), with the sums of the
-shifts.
+A family of operators `T m` on the fields of tori has the *limit kernel* `κ` along a filter if
+eventually the kernel of `T m` in fundamental charts of translations of `(ℤ/K_m)^d`
+(`Representation.chartKernel`) is `κ` at the representatives `h̃ ∈ (-K_m/2, K_m/2]^d` of the
+translations (`HasLimitKernel`): the operators are those of the infinite lattice, read on the tori.
 
-Read in the fundamental charts `(h, (i, t)) ↦ (i, s h̃ + o(t))` of the translations `h ↦ s h` of
-the coarse tori `(ℤ/K)^d` on the fine ones `(ℤ/sK)^d`, with offsets `o` of the cells, the kernel of
-a stencil from the point `(h, (i, t))` to the point `(0, (i', t'))` is, once the torus is larger
-than the range of the stencil, `Σ_p [o(t') + v_p = s h̃ + o(t)] A(p, i', i)`: a function of the
-representative `h̃ ∈ (-K/2, K/2]^d` of `h` alone, the same on all the large tori
-(`eventually_chartKernel_stencilOp`, `stencilKernel`), which vanishes off a finite set of `h̃`
-(`exists_finset_stencilKernel_eq_zero`).  This is the locality of Supplement `S-sec:symbols`,
-"Symbols": "for `N` larger than the ranges of the local operators the fibre of each operator at
-`U = 1` is its infinite-volume symbol".
+The stencils on the tori `(ℤ/N_m)^d` with integer shifts (`stencilOp`) have limit kernels.  In
+the charts `(h, t) ↦ s h̃ + o(t)` of the translations `h ↦ s h` of `(ℤ/K_m)^d` on
+`(ℤ/N_m)^d`, `N_m = s K_m`, with the offsets `o` of the points of the cells
+(`FundamentalChart.IsAffineIntChart`), and with components `ι` (`FundamentalChart.prodSnd`), the
+kernel of a stencil from the point `(h, (i, t))` to the point `(0, (i', t'))` is, once the torus is
+larger than the range of the stencil, `Σ_p [o(t') + v_p = s h̃ + o(t)] A(p, i', i)`: a function of
+`h̃` alone, the same on all the large tori (`hasLimitKernel_stencilOp`, `stencilKernel`), which
+vanishes off a finite set (`exists_finset_stencilKernel_eq_zero`).  This is the locality of
+Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the
+fibre of each operator at `U = 1` is its infinite-volume symbol".
 
 ## Main definitions
 
-* `stencilOp N v A`: the stencil with the shifts `v` and the coefficients `A` on the torus
-  `(ℤ/N)^d`.
-* `stencilKernel s o o' v A`: its kernel between the cells of the charts with the offsets `o`, `o'`.
-* `scalarStencilOp R N v c`: the stencil with scalar coefficients `c(p, i', i) • 1`.
+* `FundamentalChart.IsAffineIntChart s o`: the chart is `(h, t) ↦ s h̃ + o(t)`.
+* `HasLimitKernel l c c' T κ`: eventually along `l`, the kernel of `T m` in the charts is `κ` at
+  the representatives of the translations.
+* `stencilKernel s o o' v A`: the kernel of the stencil `stencilOp v A` between the cells of the
+  charts with the offsets `o`, `o'`.
 
 ## Main statements
 
-* `stencilOp_comp`: the composite of two stencils is the stencil of the sums of the shifts;
-  `scalarStencilOp_comp`.
-* `scalarStencilOp_apply_mem`, `map_scalarStencilOp_apply`: scalar stencils preserve the
-  submodules of values and commute with the maps of the values.
-* `eventually_chartKernel_stencilOp`: the kernel of a stencil in the charts is eventually
-  `stencilKernel`.
-* `exists_finset_stencilKernel_eq_zero`: `stencilKernel` has finite support.
+* `hasLimitKernel_stencilOp`: a stencil has the limit kernel `stencilKernel`.
+* `exists_finset_stencilKernel_eq_zero`: `stencilKernel` has finite support;
+  `exists_hasLimitKernel_stencilOp`.
 
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`) `S-sec:symbols` ("Symbols").
 -/
 
-open Filter Representation AddAction
+open Filter Representation
 
-noncomputable section
+namespace AddAction.FundamentalChart
+
+variable {d K N : ℕ} {C : Type*} [AddAction (Fin d → ZMod K) (Fin d → ZMod N)]
+
+/-- **A chart affine in integer coordinates**, with the scale `s` and the offsets `o` of the points
+of the cell: `c(h, t) = s h̃ + o(t)` modulo `N`, `h̃` the representative of `h` in
+`(-K/2, K/2]^d` (`ZMod.valMinAbs`).  The charts of the cells of a coarse lattice acting on a finer
+one through the centres of the cells are of this kind. -/
+def IsAffineIntChart (c : FundamentalChart (Fin d → ZMod K) C (Fin d → ZMod N)) (s : ℕ)
+    (o : C → Fin d → ℤ) : Prop :=
+  ∀ h t, c.equiv (h, t) = fun μ ↦ ((s * (h μ).valMinAbs + o t μ : ℤ) : ZMod N)
+
+theorem IsAffineIntChart.equiv_zero {c : FundamentalChart (Fin d → ZMod K) C (Fin d → ZMod N)}
+    {s : ℕ} {o : C → Fin d → ℤ} (hc : c.IsAffineIntChart s o) (t : C) :
+    c.equiv (0, t) = fun μ ↦ ((o t μ : ℤ) : ZMod N) := by
+  simp [hc 0 t]
+
+end AddAction.FundamentalChart
 
 namespace CoreLean.WilsonLoop
 
-section Stencil
+open AddAction
 
-variable {R : Type*} [CommRing R] {d : ℕ} {P Q ι ι' ι'' V W U : Type*} [Fintype P] [Fintype Q]
-  [Fintype ι] [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-  [AddCommGroup U] [Module R U]
+/-! ### Limit kernels -/
 
-variable (N : ℕ)
+section LimitKernel
 
-/-- **A stencil on the torus `(ℤ/N)^d`**: the operator
-`(T f)(i', x) = Σ_p Σ_i A(p, i', i) f(i, x + v_p)` on the fields `ι × (ℤ/N)^d → V`, with the
-shifts `v_p ∈ ℤ^d` and the coefficients `A(p, i', i) : V → W`, indexed by a finite type `P`. -/
-def stencilOp (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) :
-    (ι × (Fin d → ZMod N) → V) →ₗ[R] (ι' × (Fin d → ZMod N) → W) :=
-  LinearMap.pi fun b ↦ ∑ p, ∑ i, A p b.1 i ∘ₗ
-    LinearMap.proj (R := R) (φ := fun _ : ι × (Fin d → ZMod N) ↦ V)
-      (i, b.2 + fun μ ↦ (v p μ : ZMod N))
+variable {k : Type*} [CommRing k] {α : Type*} {l : Filter α} {d : ℕ} {K : α → ℕ}
+  {D D' V W : Type*} [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+  {X Y : α → Type*} [∀ m, DecidableEq (X m)]
+  [∀ m, AddAction (Fin d → ZMod (K m)) (X m)] [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
 
-@[simp]
-theorem stencilOp_apply (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W)
-    (f : ι × (Fin d → ZMod N) → V) (b : ι' × (Fin d → ZMod N)) :
-    stencilOp N v A f b = ∑ p, ∑ i, A p b.1 i (f (i, b.2 + fun μ ↦ (v p μ : ZMod N))) := by
-  simp [stencilOp]
+variable (l) in
+/-- **A family of operators on tori has the limit kernel `κ`** (Supplement `S-sec:symbols`,
+"Symbols": the operators are those of the infinite lattice, read on the tori): eventually along
+`l`, the kernel of `T m` from the point `c(h, d)` to the point `c'(0, d')` of the charts
+(`chartKernel`) is `κ` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`. -/
+def HasLimitKernel (c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m))
+    (c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m))
+    (T : ∀ m, (X m → V) →ₗ[k] (Y m → W)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[k] W) : Prop :=
+  ∀ᶠ m in l, ∀ h d' d, chartKernel (c m) (c' m) (T m) h d' d = κ (fun i ↦ (h i).valMinAbs) d' d
 
-/-- **Stencils compose**: the composite is the stencil of the sums of the shifts, with the
-products of the coefficients summed over the intermediate components. -/
-theorem stencilOp_comp [Fintype ι'] (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W)
-    (w : Q → Fin d → ℤ) (B : Q → ι'' → ι' → W →ₗ[R] U) :
-    stencilOp N w B ∘ₗ stencilOp N v A =
-      stencilOp N (fun q : Q × P ↦ w q.1 + v q.2) fun q i'' i ↦
-        ∑ i', B q.1 i'' i' ∘ₗ A q.2 i' i := by
-  refine LinearMap.ext fun f ↦ funext fun b ↦ ?_
-  simp only [LinearMap.comp_apply, stencilOp_apply, map_sum, Fintype.sum_prod_type,
-    LinearMap.sum_apply]
-  refine Finset.sum_congr rfl fun q _ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun i' _ ↦ ?_
-  rw [add_assoc]
-  congr 4
-  funext μ
-  simp
+end LimitKernel
 
-/-! ### Stencils with scalar coefficients -/
-
-section Scalar
-
-variable {S : Type*} [CommSemiring S] [Module S V]
-
-variable (R) in
-/-- **A stencil with scalar coefficients**, `A(p, i', i) = c(p, i', i) • 1`:
-`(T f)(i', x) = Σ_p Σ_i c(p, i', i) f(i, x + v_p)`.  The finite difference operators of the
-lattice at `U = 1` are of this kind, with the same coefficients on the matrices and on `𝔤^c`. -/
-abbrev scalarStencilOp [SMulCommClass R S V] (v : P → Fin d → ℤ) (c : P → ι' → ι → S) :
-    (ι × (Fin d → ZMod N) → V) →ₗ[R] (ι' × (Fin d → ZMod N) → V) :=
-  stencilOp N v fun p i' i ↦ c p i' i • LinearMap.id
-
-variable [SMulCommClass R S V]
-
-theorem scalarStencilOp_apply (v : P → Fin d → ℤ) (c : P → ι' → ι → S)
-    (f : ι × (Fin d → ZMod N) → V) (b : ι' × (Fin d → ZMod N)) :
-    scalarStencilOp R N v c f b = ∑ p, ∑ i, c p b.1 i • f (i, b.2 + fun μ ↦ (v p μ : ZMod N)) := by
-  simp
-
-/-- **Scalar stencils compose**, with the sums of the shifts and the products of the
-coefficients. -/
-theorem scalarStencilOp_comp [Fintype ι'] (v : P → Fin d → ℤ) (c : P → ι' → ι → S)
-    (w : Q → Fin d → ℤ) (c' : Q → ι'' → ι' → S) :
-    (scalarStencilOp R N w c' : (ι' × (Fin d → ZMod N) → V) →ₗ[R] _) ∘ₗ scalarStencilOp R N v c =
-      scalarStencilOp R N (fun q : Q × P ↦ w q.1 + v q.2) fun q i'' i ↦
-        ∑ i', c' q.1 i'' i' * c q.2 i' i := by
-  rw [stencilOp_comp]
-  congr
-  funext q i'' i
-  rw [Finset.sum_smul]
-  exact Finset.sum_congr rfl fun i' _ ↦ by rw [LinearMap.smul_comp, LinearMap.id_comp, mul_smul]
-
-/-- **A scalar stencil preserves a submodule of values.** -/
-theorem scalarStencilOp_apply_mem (v : P → Fin d → ℤ) (c : P → ι' → ι → S) {M : Submodule S V}
-    {f : ι × (Fin d → ZMod N) → V} (hf : ∀ a, f a ∈ M) (b : ι' × (Fin d → ZMod N)) :
-    scalarStencilOp R N v c f b ∈ M := by
-  rw [scalarStencilOp_apply]
-  exact M.sum_mem fun p _ ↦ M.sum_mem fun i _ ↦ M.smul_mem _ (hf _)
-
-omit [Module R U] in
-/-- **Scalar stencils commute with the maps of the values** which commute with the scalars. -/
-theorem map_scalarStencilOp_apply [Module S U] (φ : V →+ U)
-    (hφ : ∀ (r : S) x, φ (r • x) = r • φ x) (v : P → Fin d → ℤ) (c : P → ι' → ι → S)
-    (f : ι × (Fin d → ZMod N) → V) (b : ι' × (Fin d → ZMod N)) :
-    φ (scalarStencilOp R N v c f b) =
-      ∑ p, ∑ i, c p b.1 i • φ (f (i, b.2 + fun μ ↦ (v p μ : ZMod N))) := by
-  simp only [scalarStencilOp_apply, map_sum, hφ]
-
-end Scalar
-
-end Stencil
-
-/-! ### The kernel of a stencil in fundamental charts -/
+/-! ### The kernels of stencils -/
 
 section Kernel
 
@@ -157,7 +97,7 @@ variable {R : Type*} [CommRing R] {d : ℕ} {P ι ι' C C' V W : Type*} [Fintype
 `h ↦ s h` of `(ℤ/K)^d` on `(ℤ/sK)^d`, with the offsets `o`, `o'` of the points of the cells: from
 the point `(h, (i, t))` to the point `(0, (i', t'))` it is
 `Σ_p [o(t') + v_p = s h̃ + o(t)] A(p, i', i)` at the representative `k = h̃`
-(`eventually_chartKernel_stencilOp`). -/
+(`hasLimitKernel_stencilOp`). -/
 def stencilKernel (s : ℕ) (o : C → Fin d → ℤ) (o' : C' → Fin d → ℤ) (v : P → Fin d → ℤ)
     (A : P → ι' → ι → V →ₗ[R] W) (k : Fin d → ℤ) (b : ι' × C') (a : ι × C) : V →ₗ[R] W :=
   ∑ p, if ∀ μ, o' b.2 μ + v p μ = s * k μ + o a.2 μ then A p b.1 a.1 else 0
@@ -177,27 +117,26 @@ theorem exists_finset_stencilKernel_eq_zero [Finite C] [Finite C'] {s : ℕ} (hs
   exact Int.mul_ediv_cancel_left _ (by exact_mod_cast hs)
 
 variable {α : Type*} {l : Filter α} {K N : α → ℕ}
-  [∀ m, AddAction (Fin d → ZMod (K m)) (ι × (Fin d → ZMod (N m)))]
-  [∀ m, AddAction (Fin d → ZMod (K m)) (ι' × (Fin d → ZMod (N m)))]
+  [∀ m, AddAction (Fin d → ZMod (K m)) (Fin d → ZMod (N m))]
 
-/-- **The kernel of a stencil in fundamental charts does not depend on the torus**: on the tori
-`(ℤ/N_m)^d`, `N_m = s K_m`, with the charts `(h, (i, t)) ↦ (i, s h̃ + o(t))` of the translations of
-`(ℤ/K_m)^d`, the kernel of a stencil (`chartKernel`) is eventually, as `K_m → ∞`, the stencil
-kernel `stencilKernel s o o' v A` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`: the
+attribute [local instance] AddAction.prodSnd
+
+/-- **A stencil has the stencil kernel as its limit kernel**: on the tori `(ℤ/N_m)^d`,
+`N_m = s K_m`, with charts `(h, t) ↦ s h̃ + o(t)` of the translations of `(ℤ/K_m)^d`
+(`FundamentalChart.IsAffineIntChart`) and the components `ι`, `ι'` (`FundamentalChart.prodSnd`),
+the kernel of a stencil with integer shifts (`chartKernel`) is eventually, as `K_m → ∞`, the
+stencil kernel `stencilKernel s o o' v A` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`: the
 congruences `o(t') + v_p ≡ s h̃ + o(t)` modulo `N_m` are equalities once `N_m` exceeds twice the
 range of the stencil. -/
-theorem eventually_chartKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
-    [∀ m, NeZero (N m)] [Finite C] [Finite C'] (hK : Tendsto K l atTop) {s : ℕ}
-    (hN : ∀ m, s * K m = N m)
+theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
+    [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
     {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
-    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) (ι × C) (ι × (Fin d → ZMod (N m)))}
-    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) (ι' × C') (ι' × (Fin d → ZMod (N m)))}
-    (hc : ∀ m h a, (c m).equiv (h, a) =
-      (a.1, fun μ ↦ ((s * (h μ).valMinAbs + o a.2 μ : ℤ) : ZMod (N m))))
-    (hc' : ∀ m b, (c' m).equiv (0, b) = (b.1, fun μ ↦ ((o' b.2 μ : ℤ) : ZMod (N m))))
-    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) :
-    ∀ᶠ m in l, ∀ h b a, chartKernel (c m) (c' m) (stencilOp (N m) v A) h b a =
-      stencilKernel s o o' v A (fun μ ↦ (h μ).valMinAbs) b a := by
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C' (Fin d → ZMod (N m))}
+    (hc : ∀ m, (c m).IsAffineIntChart s o) (hc' : ∀ m, (c' m).IsAffineIntChart s o')
+    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
+    HasLimitKernel l (fun m ↦ (c m).prodSnd ι) (fun m ↦ (c' m).prodSnd ι')
+      (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A) (stencilKernel s o o' v A) := by
   classical
   have := Fintype.ofFinite C
   have := Fintype.ofFinite C'
@@ -224,7 +163,9 @@ theorem eventually_chartKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, N
     rw [← hN m, Nat.cast_mul, abs_lt]
     constructor <;> nlinarith
   refine LinearMap.ext fun z ↦ ?_
-  rw [chartKernel_apply, hc, hc', stencilOp_apply, stencilKernel, LinearMap.sum_apply]
+  rw [chartKernel_apply, FundamentalChart.prodSnd_equiv_apply,
+    FundamentalChart.prodSnd_equiv_apply, hc m, (hc' m).equiv_zero, stencilOp_apply,
+    stencilKernel, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [Pi.single_apply, Prod.mk.injEq, funext_iff, Pi.add_apply, ← Int.cast_add, hcong]
   split_ifs with hp
@@ -233,6 +174,24 @@ theorem eventually_chartKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, N
     simp [hp]
   · rw [LinearMap.zero_apply]
     exact Finset.sum_eq_zero fun i _ ↦ by simp [hp]
+
+/-- **A stencil has a limit kernel of finite range** (`hasLimitKernel_stencilOp`,
+`exists_finset_stencilKernel_eq_zero`). -/
+theorem exists_hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
+    [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
+    {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C' (Fin d → ZMod (N m))}
+    (hc : ∀ m, (c m).IsAffineIntChart s o) (hc' : ∀ m, (c' m).IsAffineIntChart s o')
+    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
+    ∃ (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → ι' × C' → ι × C → V →ₗ[R] W),
+      (∀ k ∉ S, κ k = 0) ∧ HasLimitKernel l (fun m ↦ (c m).prodSnd ι)
+        (fun m ↦ (c' m).prodSnd ι') (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A) κ := by
+  rcases eq_or_ne s 0 with rfl | hs
+  · exact ⟨∅, 0, fun _ _ ↦ rfl, Eventually.of_forall fun m ↦
+      absurd (hN m).symm (by rw [zero_mul]; exact NeZero.ne _)⟩
+  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o o' v A
+  exact ⟨S, _, hS, hasLimitKernel_stencilOp hK hN hc hc' v A⟩
 
 end Kernel
 

@@ -1,3 +1,4 @@
+import CoreLean.ActionQuadratic
 import CoreLean.RetainedUnitForm
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.TorusStencil
@@ -8,7 +9,7 @@ import CoreLean.WilsonLoop.Core.TorusStencil
 At the trivial configuration the differences of the lattice are plain differences, and the
 Hessian of the Wilson action is `𝐇(1) = ∂^T ∂` (upstream's `RetainedUnit.hessLin_oneC`; Core
 `def:hessian`, `def:differences`): finite difference operators with integer coefficients which do
-not depend on the torus, stencils in the sense of `Core/TorusStencil.lean`.  So is the complex
+not depend on the torus, stencils (`scalarStencilOp`) with integer shifts.  So is the complex
 extension of the Hessian of the `𝔤`-valued forms (`levelHessian`), on the `𝔤^c`-valued forms
 (`extend_levelHessian_one`).  This is the input of the locality of `𝐇(1)` in Supplement
 `S-sec:symbols`, "Symbols".
@@ -22,7 +23,8 @@ extension of the Hessian of the `𝔤`-valued forms (`levelHessian`), on the `�
 ## Main statements
 
 * `D1_one_apply`, `Ds2_one_apply`: `∂` and `∂^T` are stencils.
-* `hessLin_one_apply`: `𝐇(1)` is the stencil `scalarStencilOp ℂ n hessShift hessCoeff`.
+* `hessLin_one_apply`: `𝐇(1)` is the stencil of the shifts `hessShift` and the coefficients
+  `hessCoeff`.
 * `extend_levelHessian_one`: so is the complex extension of `levelHessian hG 1`.
 
 ## References
@@ -71,19 +73,22 @@ def ds2Coeff : Option (Fin 4) → Fin 4 → Fin 4 × Fin 4 → ℝ
   | none, μ, b => -(if b.2 = μ ∧ b.1 ≠ μ then 1 else 0)
   | some ρ, μ, b => if ρ = b.1 ∧ b.2 = μ ∧ b.1 ≠ μ then 1 else 0
 
-/-- **`∂` at `U = 1` is a stencil** (Core `def:differences`(ii) at the spacing `1`). -/
+/-- **`∂` at `U = 1` is a stencil** (Core `def:differences`(ii) at the spacing `1`; upstream's
+`RetainedSmallField.D1_oneC`). -/
 theorem D1_one_apply (A : Form1 N n) (μ ν : Fin 4) (x : Site n) :
-    D1 1 (1 : Config N n) A μ ν x =
-      scalarStencilOp ℂ n (unitShift 1) d1Coeff (fun a ↦ A a.1 a.2) ((μ, ν), x) := by
-  rw [scalarStencilOp_apply, Fintype.sum_option]
-  simp [D1, Dfw, d1Coeff, sub_smul, Finset.sum_sub_distrib, ite_and, intCast_unitShift_none,
+    D1 1 (1 : Config N n) A μ ν x = scalarStencilOp ℂ (fun p μ ↦ (unitShift 1 p μ : ZMod n))
+      d1Coeff (fun a ↦ A a.1 a.2) ((μ, ν), x) := by
+  rw [show (1 : Config N n) = RelativeAverage.oneC from rfl, RetainedSmallField.D1_oneC,
+    scalarStencilOp_apply, Fintype.sum_option]
+  simp [d1Coeff, sub_smul, Finset.sum_sub_distrib, ite_and, intCast_unitShift_none,
     intCast_unitShift_some]
   abel
 
 /-- **`∂^T` at `U = 1` is a stencil** (Core `def:differences`(ii) at the spacing `1`). -/
 theorem Ds2_one_apply (F : Form2 N n) (μ : Fin 4) (x : Site n) :
     Ds2 1 (1 : Config N n) F μ x =
-      scalarStencilOp ℂ n (unitShift (-1)) ds2Coeff (fun a ↦ F a.1.1 a.1.2 a.2) (μ, x) := by
+      scalarStencilOp ℂ (fun p μ ↦ (unitShift (-1) p μ : ZMod n)) ds2Coeff
+        (fun a ↦ F a.1.1 a.1.2 a.2) (μ, x) := by
   rw [scalarStencilOp_apply, Fintype.sum_option]
   simp only [Ds2, ne_eq, Dbw, inv_one, Config.val, Bool.false_eq_true, ↓reduceIte, Pi.one_apply,
     sub_eq_add_neg, Ad_one, smul_add, one_smul, smul_neg, ite_not, ds2Coeff, ite_and,
@@ -108,6 +113,12 @@ over the plaquette components. -/
 def hessCoeff (q : Option (Fin 4) × Option (Fin 4)) (μ i : Fin 4) : ℝ :=
   ∑ b, ds2Coeff q.1 μ b * d1Coeff q.2 b i
 
+omit [NeZero n] in
+theorem intCast_hessShift : (fun q μ ↦ (hessShift q μ : ZMod n)) = fun q ↦
+    (fun μ ↦ (unitShift (-1) q.1 μ : ZMod n)) + fun μ ↦ (unitShift 1 q.2 μ : ZMod n) := by
+  funext q μ
+  simp [hessShift]
+
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- **The Hessian at `U = 1` is a stencil**: `𝐇(1) = ∂^T ∂` (upstream's
@@ -115,27 +126,29 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 `Ds2_one_apply`, `scalarStencilOp_comp`). -/
 theorem hessLin_one_apply (A : Form1 N n) (μ : Fin 4) (x : Site n) :
     hessLin 1 hG one_ne_zero (1 : Config N n) A μ x =
-      scalarStencilOp ℂ n hessShift hessCoeff (fun a ↦ A a.1 a.2) (μ, x) := by
+      scalarStencilOp ℂ (fun q μ ↦ (hessShift q μ : ZMod n)) hessCoeff (fun a ↦ A a.1 a.2)
+        (μ, x) := by
   have h1 : (1 : Config N n) = RelativeAverage.oneC := rfl
   rw [h1, RetainedUnit.hessLin_oneC hG one_ne_zero A, ← h1, Ds2_one_apply]
   have hD : (fun a : (Fin 4 × Fin 4) × Site n ↦ D1 1 (1 : Config N n) A a.1.1 a.1.2 a.2) =
-      scalarStencilOp ℂ n (unitShift 1) d1Coeff (fun a ↦ A a.1 a.2) :=
+      scalarStencilOp ℂ (fun p μ ↦ (unitShift 1 p μ : ZMod n)) d1Coeff (fun a ↦ A a.1 a.2) :=
     funext fun a ↦ D1_one_apply A a.1.1 a.1.2 a.2
-  rw [hD, ← LinearMap.comp_apply, scalarStencilOp_comp]
-  rfl
+  rw [hD, ← LinearMap.comp_apply, scalarStencilOp_comp, intCast_hessShift]
+  simp only [scalarStencilOp_apply, hessCoeff]
 
 /-- **The Hessian at `U = 1` preserves the `𝔤`-valued forms**: its coefficients are real. -/
 theorem hessLin_one_apply_mem {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie) (μ : Fin 4)
     (x : Site n) : hessLin 1 hG one_ne_zero (1 : Config N n) A μ x ∈ G.lie := by
   rw [hessLin_one_apply]
-  exact scalarStencilOp_apply_mem (M := G.lieSubmodule hG) _ _ _ (fun a ↦ hA a.1 a.2) _
+  apply scalarStencilOp_apply_mem (M := G.lieSubmodule hG)
+  exact fun a ↦ hA a.1 a.2
 
 /-- **The complex extension of the Hessian of the `𝔤`-valued forms at `U = 1` is a stencil**, the
 stencil `𝐇(1) = ∂^T ∂` on the `𝔤^c`-valued forms (`hessLin_one_apply`,
 `extendHom_compressForm1L2_eq`). -/
 theorem extend_levelHessian_one :
     (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2).extend (levelHessian hG (1 : Config N n)) =
-      scalarStencilOp ℂ n hessShift hessCoeff := by
+      scalarStencilOp ℂ (fun q μ ↦ (hessShift q μ : ZMod n)) hessCoeff := by
   rw [← RealForm.extendHom_self, levelHessian]
   refine extendHom_compressForm1L2_eq hG (fun f μ x ↦ hessLin_one_apply_mem hG
     (fun μ x ↦ LieSpace.valForm1L2_apply_mem f μ x) μ x) fun F μ x ↦ ?_
