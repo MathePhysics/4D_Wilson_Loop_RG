@@ -27,14 +27,20 @@ parameters `WalkTermFamily.opParam` of our families, which are upstream's `WalkF
 
 * `WalkFamilies.ParamSetting S R_W m n`: the setting of `def:parameter-operators`(i) for the walk
   sequence `S`, the radii `≤ R_W`, the block size `M = L^m` and the layer `n`.
+* `WalkFamilies.ParamDefinedWith 𝔔 ω par Y Φ`: `K(s)` is defined at `Φ` on the bonds of `Y`, for any
+  parameters `s_ω = par ω` of the walks; upstream's `ParamDefined` is the case of `walkParam`.
 
 ## Main statements
 
 * `WalkFamilies.IsWalkFamily.tsum_bound_le`: `Σ_ι b_ι ≤ N_𝒟B` over the indices whose first
   enlarged cube contains a given site (the count before `lem:walk-expansion-product` and (W3)).
+* `WalkTermFamily.IsFamily.blk_smul_term_le_of_weight`,
+  `WalkTermFamily.IsFamily.blk_opParamWith_le_of_weight`: the bounds of a term of `K(s)` and of
+  `K(s)` for any parameters `s_ω` with a weight bound `|s_ω|e^{-δd_ω(y, y')} ≤ w(y')`.
 * `WalkTermFamily.IsFamily.blk_walkParam_smul_term_le`: the bound of a term of `K(s)`, from
-  `WalkTermFamily.IsFamily.blk_walkParam_smul_term_le_of_weight` and
-  `WalkFamilies.norm_walkParam_mul_exp_le`;
+  `WalkTermFamily.IsFamily.blk_smul_term_le_of_weight` and
+  `WalkFamilies.norm_walkParam_mul_exp_le` (`eq:parameter-walks`, through
+  `WalkFamilies.RWalk.mul_exp_neg_dist_le_of_le`);
   `WalkTermFamily.IsFamily.exists_majorant_opParam`: one summable majorant for all `s`.
 * `WalkTermFamily.IsFamily.summable_opParam`, `WalkTermFamily.IsFamily.hasBlockBound_opParam`:
   `lem:walk-expansion-parameters`(i).  The series of `K(s)f` converges for every `s` at which
@@ -94,6 +100,37 @@ structure ParamSetting (S : SeqDom) (RW m n : ℕ) : Prop where
   sep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
   top : S.Ω (n + 1) = ∅
 
+/-- **`K(s)` is defined at a quadruple on the bonds of `Y`, for any parameters `s_ω` of the
+walks** (Core, `def:walk-expansion`): the quadruple is admissible on `Y`, and `X(ω(ι)) ⊆ Y` for
+every index `ι` with `s_{ω(ι)} ≠ 0`.  Upstream's `ParamDefined` is the case of its parameters
+`walkParam` (`paramDefined_iff`); the activities use the parameters of the cubes of `π_{n+1}`
+meeting `X⁺(ω)` (the remark after `lem:walk-expansion-parameters`). -/
+def ParamDefinedWith {I : Type*} (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N))
+    (ω : I → RWalk hD RW) (par : RWalk hD RW → ℂ) (Y : Set (Site (SequenceAverages.N0 S)))
+    (Φ : Quad S N) : Prop :=
+  Admissible hD RW 𝔔 Y Φ ∧ ∀ ι, par (ω ι) ≠ 0 → (ω ι).X ⊆ Y
+
+theorem paramDefined_iff {I : Type*} {m n : ℕ} {Yc : Set (Tor (ellT S.L S.mT))}
+    {𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)} {ω : I → RWalk hD RW}
+    {s : Tor (ellT S.L S.mT) → ℂ} {Y : Set (Site (SequenceAverages.N0 S))} {Φ : Quad S N} :
+    ParamDefined m n Yc 𝔔 ω s Y Φ ↔ ParamDefinedWith 𝔔 ω (walkParam m n Yc s) Y Φ :=
+  Iff.rfl
+
+/-- **A bound by the decay along a walk gives a bound by the decay of the distance** (Core, the
+proof of `lem:walk-expansion-parameters`(i)): if `a ≤ C e^{δd_ω(y, y')/2}` with `C, δ ≥ 0`, then
+`a e^{-δd_ω(y, y')} ≤ C e^{-δd(y, y')/2}`, as `d ≤ d_ω`.  With `eq:parameter-walks` for `a = |s_ω|`
+and `C = e^{16κ₁}`, this is the factor of a term of `K(s)` (`norm_walkParam_mul_exp_le`). -/
+theorem RWalk.mul_exp_neg_dist_le_of_le (ω : RWalk hD RW) {y y' : Site (SequenceAverages.N0 S)}
+    {a C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 ≤ δ) (h : a ≤ C * Real.exp (δ / 2 * ω.dist y y')) :
+    a * Real.exp (-(δ * ω.dist y y')) ≤ C * Real.exp (-(δ / 2 * S.dF y y')) :=
+  calc a * Real.exp (-(δ * ω.dist y y'))
+      ≤ C * Real.exp (δ / 2 * ω.dist y y') * Real.exp (-(δ * ω.dist y y')) :=
+        mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
+    _ = C * Real.exp (-(δ / 2 * ω.dist y y')) := by
+        rw [mul_assoc, ← Real.exp_add]; ring_nf
+    _ ≤ C * Real.exp (-(δ / 2 * S.dF y y')) := by
+        gcongr; exact dF_le_dist ω y y'
+
 /-- **The parameter of a walk against the decay along the walk** (Core, `eq:parameter-walks`, as
 the proof of `lem:walk-expansion-parameters`(i) uses it): with `|s(Δ)| ≤ e^{κ₁}` and
 `δM ≥ 2¹⁴κ₁`, `|s_ω|e^{-δd_ω(y, y')} ≤ e^{16κ₁}e^{-δd(y, y')/2}`. -/
@@ -104,14 +141,8 @@ theorem norm_walkParam_mul_exp_le {m n : ℕ} (hP : ParamSetting S RW m n)
     (y y' : Site (SequenceAverages.N0 S)) :
     ‖walkParam m n Yc s ω‖ * Real.exp (-(δ * ω.dist y y')) ≤
       Real.exp (16 * κ) * Real.exp (-(δ / 2 * S.dF y y')) :=
-  calc ‖walkParam m n Yc s ω‖ * Real.exp (-(δ * ω.dist y y'))
-      ≤ Real.exp (16 * κ) * Real.exp (δ / 2 * ω.dist y y') * Real.exp (-(δ * ω.dist y y')) :=
-        mul_le_mul_of_nonneg_right
-          (norm_walkParam_le hP.L_ge hP.blockSize hP.top hκ hδ hδM hs ω y y') (Real.exp_pos _).le
-    _ = Real.exp (16 * κ) * Real.exp (-(δ / 2 * ω.dist y y')) := by
-        rw [mul_assoc, ← Real.exp_add]; ring_nf
-    _ ≤ Real.exp (16 * κ) * Real.exp (-(δ / 2 * S.dF y y')) := by
-        gcongr; exact dF_le_dist ω y y'
+  ω.mul_exp_neg_dist_le_of_le (Real.exp_pos _).le hδ.le
+    (norm_walkParam_le hP.L_ge hP.blockSize hP.top hκ hδ hδM hs ω y y')
 
 /-- **The parameter of a walk against the decay along the walk, for every `s`**: with `δ ≥ 0`,
 `|s_ω|e^{-δd_ω(y, y')} ≤ Π_{Δ ∈ σ₀} max(1, |s(Δ)|)`, a bound which does not depend on `ω`. -/
@@ -191,17 +222,18 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 
 open Classical in
 /-- **The bound of a term of `K(s)` by a weight** (Core, the proof of
-`lem:walk-expansion-parameters`(i)): at a quadruple on the bonds of `Y` at which `K(s)` is
-defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y')` for all `y'`, with `w ≥ 0`, then
+`lem:walk-expansion-parameters`(i)), for any parameters `s_ω` of the walks: at a quadruple on the
+bonds of `Y` at which `K(s)` is defined (`ParamDefinedWith`), if
+`|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y')` for all `y'`, with `w ≥ 0`, then
 `[s_ιK_ιf]_y ≤ b_ιa_{j(y)}^p Σ_{y' ∈ Y} w(y')[f]_{y'}` if `y` lies in the first enlarged cube of
 `ω(ι)`, and `0` otherwise: (W1), the last enlarged cube of `ω(ι)` lying in `Y`. -/
-theorem IsFamily.blk_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+theorem IsFamily.blk_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) {Y : Set Fine} {Φ : Quad S N}
-    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) (ι : F.Idx) (f : E₁) (y : WalkLocal.Bp S)
-    {w : WalkLocal.Bp S → ℝ}
-    (hw : ∀ y', ‖walkParam m n Yc s (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤
-      w y') (hw0 : ∀ y', 0 ≤ w y') :
-    κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y ≤
+    {par : RWalk hD RW → ℂ} (hdef : ParamDefinedWith 𝔔 F.walk par Y Φ) (ι : F.Idx) (f : E₁)
+    (y : WalkLocal.Bp S) {w : WalkLocal.Bp S → ℝ}
+    (hw : ∀ y', ‖par (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y')
+    (hw0 : ∀ y', 0 ≤ w y') :
+    κ₂.blk Φ.U (par (F.walk ι) • F.term ι Φ f) y ≤
       (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
         (vectorBlockSpacing S y.1 ^ p *
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
@@ -214,7 +246,7 @@ theorem IsFamily.blk_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ �
   have hite : 0 ≤ if y.1 ∈ enl ω.first.1 (ω.first.2 + 4) then F.bound ι else 0 := by
     split_ifs; exacts [hF.b_nonneg ι, le_rfl]
   rw [hκ₂.smul]
-  by_cases h0 : walkParam m n Yc s ω = 0
+  by_cases h0 : par ω = 0
   · rw [h0, norm_zero, zero_mul]
     exact mul_nonneg hite hR0
   have hXY := hdef.2 ι h0
@@ -224,14 +256,14 @@ theorem IsFamily.blk_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ �
   · rw [hF.vanishes_first ι Φ hadm f y hy, mul_zero]
     exact mul_nonneg hite hR0
   simp only [hy, ↓reduceIte]
-  calc ‖walkParam m n Yc s ω‖ * κ₂.blk Φ.U (F.term ι Φ f) y
-      ≤ ‖walkParam m n Yc s ω‖ * (F.bound ι * vectorBlockSpacing S y.1 ^ p *
+  calc ‖par ω‖ * κ₂.blk Φ.U (F.term ι Φ f) y
+      ≤ ‖par ω‖ * (F.bound ι * vectorBlockSpacing S y.1 ^ p *
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ enl ω.last.1 (ω.last.2 + 4)),
             Real.exp (-(δ * ω.dist y.1 y'.1)) * κ₁.blk Φ.U f y') :=
         mul_le_mul_of_nonneg_left (hF.bound ι Φ hadm f y hy) (norm_nonneg _)
     _ = F.bound ι * vectorBlockSpacing S y.1 ^ p *
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ enl ω.last.1 (ω.last.2 + 4)),
-            (‖walkParam m n Yc s ω‖ * Real.exp (-(δ * ω.dist y.1 y'.1))) * κ₁.blk Φ.U f y' := by
+            (‖par ω‖ * Real.exp (-(δ * ω.dist y.1 y'.1))) * κ₁.blk Φ.U f y' := by
         rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
         exact Finset.sum_congr rfl fun _ _ ↦ by ring
     _ ≤ F.bound ι * vectorBlockSpacing S y.1 ^ p *
@@ -260,7 +292,7 @@ theorem IsFamily.blk_walkParam_smul_term_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 
         (Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
             Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y') := by
-  refine (hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
+  refine (hF.blk_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
     (fun y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1)
     fun _ ↦ by positivity).trans_eq ?_
   simp only [Finset.mul_sum]
@@ -282,7 +314,7 @@ theorem IsFamily.blk_walkParam_smul_term_le_prod_max (hF : F.IsFamily G κ₁ κ
           ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
             (∏ c ∈ (finite_paramCubes (S := S) m n Yc).toFinset, max 1 ‖s c‖) *
               κ₁.blk Φ.U f y') :=
-  hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
+  hF.blk_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y
     (fun _ ↦ norm_walkParam_mul_exp_le_prod_max m n Yc s hδ _ _ _) fun _ ↦
       Finset.prod_nonneg fun _ _ ↦ zero_le_one.trans (le_max_left _ _)
 
@@ -333,8 +365,45 @@ theorem IsFamily.summable_opParam [CompleteSpace E₂] (hF : F.IsFamily G κ₁ 
     hF.summable_blk_walkParam_smul_term hκ₁ hκ₂ hsep hδ hdef f y
 
 open Classical in
+/-- **The block bound of `K(s)` at a point, by a weight** (Core, the proof of
+`lem:walk-expansion-parameters`(i)), for any parameters `s_ω` of the walks: at a quadruple on the
+bonds of `Y` at which `K(s)` is defined (`ParamDefinedWith`), if
+`|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y')` for every index `ι` and every `y'`, with `w ≥ 0`, then
+`[K(s)f]_y ≤ N_𝒟Ba_{j(y)}^p Σ_{y' ∈ Y} w(y')[f]_{y'}`: the terms are bounded by
+`IsFamily.blk_smul_term_le_of_weight`, and their numbers `b_ι` sum to at most `N_𝒟B` (W3), the
+series converging. -/
+theorem IsFamily.blk_opParamWith_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsContinuousBlockSeminorm)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {Y : Set Fine} {Φ : Quad S N}
+    {par : RWalk hD RW → ℂ} (hdef : ParamDefinedWith 𝔔 F.walk par Y Φ) (f : E₁)
+    (y : WalkLocal.Bp S) {w : WalkLocal.Bp S → ℝ}
+    (hw : ∀ ι y', ‖par (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y')
+    (hw0 : ∀ y', 0 ≤ w y') :
+    κ₂.blk Φ.U (F.opParamWith par Φ f) y ≤
+      countND RW * B * (vectorBlockSpacing S y.1 ^ p *
+        ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
+          w y' * κ₁.blk Φ.U f y') := by
+  set R := vectorBlockSpacing S y.1 ^ p *
+    ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y), w y' * κ₁.blk Φ.U f y'
+  have hR0 : 0 ≤ R := mul_nonneg (zpow_pos (vectorBlockSpacing_pos S y.1) _).le
+    (Finset.sum_nonneg fun y' _ ↦ mul_nonneg (hw0 y') (hκ₁.nonneg _ _ _))
+  have hsum := IsWalkFamily.tsum_bound_le hF hsep y.1
+  have hle := fun ι ↦
+    hF.blk_smul_term_le_of_weight hκ₁ hκ₂.toIsBlockNorm hdef ι f y (hw ι) hw0
+  have hblk : Summable fun ι ↦ κ₂.blk Φ.U (par (F.walk ι) • F.term ι Φ f) y :=
+    .of_nonneg_of_le (fun _ ↦ hκ₂.nonneg _ _ _) hle (hsum.1.mul_right R)
+  calc κ₂.blk Φ.U (∑' ι, par (F.walk ι) • F.term ι Φ f) y
+      ≤ ∑' ι, κ₂.blk Φ.U (par (F.walk ι) • F.term ι Φ f) y := hκ₂.blk_tsum_le Φ.U y hblk
+    _ ≤ ∑' ι, (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
+          R := hblk.tsum_le_tsum hle (hsum.1.mul_right R)
+    _ = (∑' ι, if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
+          R := tsum_mul_right
+    _ ≤ countND RW * B * R := mul_le_mul_of_nonneg_right hsum.2 hR0
+
+open Classical in
 /-- **The block bound of `K(s)` at a point** (Core, `lem:walk-expansion-parameters`(i)):
-`[K(s)f]_y ≤ e^{16κ₁}N_𝒟Ba_{j(y)}^p Σ_{y' ∈ Y} e^{-δd(y, y')/2}[f]_{y'}`. -/
+`[K(s)f]_y ≤ e^{16κ₁}N_𝒟Ba_{j(y)}^p Σ_{y' ∈ Y} e^{-δd(y, y')/2}[f]_{y'}`
+(`IsFamily.blk_opParamWith_le_of_weight`, `norm_walkParam_mul_exp_le`). -/
 theorem IsFamily.blk_opParam_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsContinuousBlockSeminorm) (hP : ParamSetting S RW m n)
     {κ : ℝ}
@@ -345,26 +414,11 @@ theorem IsFamily.blk_opParam_le (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
       Real.exp (16 * κ) * countND RW * B * vectorBlockSpacing S y.1 ^ p *
         ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
           Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y' := by
-  set R := Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
-    ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
-      Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y'
-  have hR0 : 0 ≤ R := mul_nonneg (mul_nonneg (Real.exp_pos _).le
-    (zpow_pos (vectorBlockSpacing_pos S y.1) _).le) (Finset.sum_nonneg fun y' _ ↦
-      mul_nonneg (Real.exp_pos _).le (hκ₁.nonneg _ _ _))
-  have hsum := IsWalkFamily.tsum_bound_le hF hP.sep y.1
-  have hblk := hF.summable_blk_walkParam_smul_term hκ₁ hκ₂.toIsBlockNorm hP.sep hδ.le hdef f y
-  rw [opParam_apply]
-  calc κ₂.blk Φ.U (∑' ι, walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y
-      ≤ ∑' ι, κ₂.blk Φ.U (walkParam m n Yc s (F.walk ι) • F.term ι Φ f) y :=
-        hκ₂.blk_tsum_le Φ.U y hblk
-    _ ≤ ∑' ι, (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
-          R :=
-        hblk.tsum_le_tsum (fun ι ↦ hF.blk_walkParam_smul_term_le hκ₁ hκ₂.toIsBlockNorm hP hκ hδ
-          hδM hs hdef ι f y) (hsum.1.mul_right R)
-    _ = (∑' ι, if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
-          R := tsum_mul_right
-    _ ≤ countND RW * B * R := mul_le_mul_of_nonneg_right hsum.2 hR0
-    _ = _ := by simp only [R]; ring
+  refine (hF.blk_opParamWith_le_of_weight hκ₁ hκ₂ hP.sep hdef f y
+    (fun ι y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1)
+    fun _ ↦ by positivity).trans_eq ?_
+  simp only [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- **The outputs of `K(s)` vanish outside `Y`** (Core, `lem:walk-expansion-parameters`(i),(ii)):
 at a quadruple on the bonds of `Y` at which `K(s)` is defined, `[K(s)f]_y = 0` for `y ∉ Y`, for

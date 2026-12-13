@@ -29,6 +29,15 @@ pair.
   operator norm, by numbers which do not depend on `s` or on the quadruple;
   `WalkTermFamily.IsFamily.exists_summable_majorant_nhds_move`: one summable majorant near a
   parameter and a pair.
+* `WalkTermFamily.IsFamily.norm_smul_term_le_of_weight`,
+  `WalkTermFamily.IsFamily.exists_summable_majorant_of_weight`,
+  `WalkTermFamily.IsFamily.summable_smul_term_of_weight`: for any parameters `s_ω` with a weight
+  bound, the operator norms of the terms of `K(s)` and one summable majorant of them.
+* `WalkTermFamily.MapsToOn.mapsTo_opParamWithCLM`: `K(s)` maps `V₁` into a closed subspace `V₂` if
+  its terms do.
+* `WalkTermFamily.IsFamily.analyticOnNhd_opParamWithCLM_of_weight`: at a fixed quadruple, `K(s)` is
+  holomorphic in parameters `s_ω` depending holomorphically on a point of an open set, under one
+  weight bound.
 * `WalkTermFamily.IsFamily.summable_walkParam_smul_term`,
   `WalkTermFamily.IsFamily.opParamCLM_apply`: for every `s` at which `K(s)` is defined, the series
   of operators converges, and `K(s)` is the continuous linear map `WalkTermFamily.opParamCLM`, the
@@ -304,20 +313,21 @@ theorem opParamCLM_apply_of_summable {Φ : Quad S N}
 
 open Classical in
 /-- **The operator norm of a term of `K(s)` by a weight** (Core, proof of
-`lem:walk-expansion-parameters`(ii)): at a quadruple `Φ` on the bonds of `Y` at which `K(s)` is
-defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` with `w ≥ 0`, `[f]_y ≤ C₁‖f‖` and
-`‖g‖ ≤ C₂Σ_y[g]_y` at the configuration of `Φ`, then
+`lem:walk-expansion-parameters`(ii)), for any parameters `s_ω` of the walks: at a quadruple `Φ` on
+the bonds of `Y` at which `K(s)` is defined (`ParamDefinedWith`), if
+`|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` with `w ≥ 0`, `[f]_y ≤ C₁‖f‖` and `‖g‖ ≤ C₂Σ_y[g]_y` at
+the configuration of `Φ`, then
 `‖s_ιK_ι(Φ)‖ ≤ C₂C₁Σ_y b_ι[y ∈ □̃_0^{r_0+4}] a_{j(y)}^p Σ_{y' ∈ Y} w(y, y')`
-(`IsFamily.blk_walkParam_smul_term_le_of_weight`). -/
-theorem IsFamily.norm_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+(`IsFamily.blk_smul_term_le_of_weight`). -/
+theorem IsFamily.norm_smul_term_le_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
     (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm) {Y : Set Fine} {Φ : Quad S N}
-    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {C₁ C₂ : ℝ}
+    {par : RWalk hD RW → ℂ} (hdef : ParamDefinedWith 𝔔 F.walk par Y Φ) {C₁ C₂ : ℝ}
     (hC₁ : ∀ f y, κ₁.blk Φ.U f y ≤ C₁ * ‖f‖) (hC₁0 : 0 ≤ C₁)
     (hC₂ : ∀ g, ‖g‖ ≤ C₂ * ∑ y, κ₂.blk Φ.U g y) (hC₂0 : 0 ≤ C₂) (ι : F.Idx)
     {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ}
-    (hw : ∀ y y', ‖walkParam m n Yc s (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤
-      w y y') (hw0 : ∀ y y', 0 ≤ w y y') :
-    ‖walkParam m n Yc s (F.walk ι) • F.term ι Φ‖ ≤
+    (hw : ∀ y y', ‖par (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y')
+    (hw0 : ∀ y y', 0 ≤ w y y') :
+    ‖par (F.walk ι) • F.term ι Φ‖ ≤
       C₂ * C₁ * ∑ y : WalkLocal.Bp S,
         (if y.1 ∈ enl (F.walk ι).first.1 ((F.walk ι).first.2 + 4) then F.bound ι else 0) *
           (vectorBlockSpacing S y.1 ^ p *
@@ -332,15 +342,15 @@ theorem IsFamily.norm_walkParam_smul_term_le_of_weight (hF : F.IsFamily G κ₁ 
   refine ContinuousLinearMap.opNorm_le_bound _
     (mul_nonneg (mul_nonneg hC₂0 hC₁0) (Finset.sum_nonneg fun y _ ↦ hW y)) fun f ↦ ?_
   have hblk (y : WalkLocal.Bp S) :
-      κ₂.blk Φ.U ((walkParam m n Yc s (F.walk ι) • F.term ι Φ) f) y ≤ W y * (C₁ * ‖f‖) := by
-    refine (hF.blk_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y (hw y) (hw0 y)).trans ?_
+      κ₂.blk Φ.U ((par (F.walk ι) • F.term ι Φ) f) y ≤ W y * (C₁ * ‖f‖) := by
+    refine (hF.blk_smul_term_le_of_weight hκ₁ hκ₂ hdef ι f y (hw y) (hw0 y)).trans ?_
     simp only [W, Finset.mul_sum, Finset.sum_mul, mul_assoc]
     gcongr with y'
     · split_ifs; exacts [hF.b_nonneg ι, le_rfl]
     · exact (zpow_pos (vectorBlockSpacing_pos S y.1) _).le
     · exact hw0 _ _
     · exact hC₁ f y'
-  calc ‖(walkParam m n Yc s (F.walk ι) • F.term ι Φ) f‖
+  calc ‖(par (F.walk ι) • F.term ι Φ) f‖
       ≤ C₂ * ∑ y, W y * (C₁ * ‖f‖) :=
         (hC₂ _).trans (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun y _ ↦ hblk y) hC₂0)
     _ = C₂ * C₁ * (∑ y, W y) * ‖f‖ := by rw [← Finset.sum_mul]; ring
@@ -364,34 +374,53 @@ theorem IsFamily.norm_walkParam_smul_term_le (hF : F.IsFamily G κ₁ κ₂ 𝔔
           (Real.exp (16 * κ) * vectorBlockSpacing S y.1 ^ p *
             ∑ y' ∈ Finset.univ.filter (fun y' : WalkLocal.Bp S ↦ y'.1 ∈ Y),
               Real.exp (-(δ / 2 * S.dF y.1 y'.1))) := by
-  refine (hF.norm_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef hC₁ hC₁0 hC₂ hC₂0 ι
+  refine (hF.norm_smul_term_le_of_weight hκ₁ hκ₂ hdef hC₁ hC₁0 hC₂ hC₂0 ι
     (fun y y' ↦ norm_walkParam_mul_exp_le hP hκ hδ hδM hs _ y.1 y'.1)
     fun _ _ ↦ by positivity).trans_eq ?_
   simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **The series of operators of `K(s)` converges, by a weight**: at a quadruple at which `K(s)` is
-defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` for every index `ι`, with `w ≥ 0` independent
-of `ι`, the block norms of the inputs at its configuration are bounded by a multiple of the norm
-and those of the outputs dominate it. -/
-theorem IsFamily.summable_walkParam_smul_term_of_weight [CompleteSpace E₂]
-    (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N}
-    (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖) (hκ₂ : κ₂.IsBlockNorm)
-    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {Y : Set Fine}
-    (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ}
-    (hw : ∀ ι y y', ‖walkParam m n Yc s (F.walk ι)‖ *
-      Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y') (hw0 : ∀ y y', 0 ≤ w y y') :
-    Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ := by
+open Classical in
+/-- **One summable majorant of the terms of `K(s)` for all the parameters with one weight** (Core,
+proof of `lem:walk-expansion-parameters`(ii): "the bound of (i) does not depend on `s`"): at a
+quadruple at which the block norms of the inputs are bounded by a multiple of the norm and those
+of the outputs dominate it, there is a summable family `M` such that `‖s_ιK_ι‖ ≤ M_ι` for every
+index `ι` and all the parameters `s_ω` with which `K(s)` is defined on `Y` and
+`|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` for every `ι`, for a fixed weight `w ≥ 0`. -/
+theorem IsFamily.exists_summable_majorant_of_weight (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ)
+    (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N} (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖)
+    (hκ₂ : κ₂.IsBlockNorm) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (Y : Set Fine)
+    {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ} (hw0 : ∀ y y', 0 ≤ w y y') :
+    ∃ M : F.Idx → ℝ, Summable M ∧ ∀ par : RWalk hD RW → ℂ,
+      ParamDefinedWith 𝔔 F.walk par Y Φ →
+      (∀ ι y y', ‖par (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y') →
+        ∀ ι, ‖par (F.walk ι) • F.term ι Φ‖ ≤ M ι := by
   obtain ⟨C₁, hC₁⟩ := hC₁
   obtain ⟨C₂, hC₂⟩ := hκ₂.dominates Φ.U
   have hκ₂0 (g : E₂) : 0 ≤ ∑ y, κ₂.blk Φ.U g y := Finset.sum_nonneg fun y _ ↦ hκ₂.nonneg _ _ _
-  refine .of_norm_bounded ((summable_sum fun y _ ↦
-    (IsWalkFamily.tsum_bound_le hF hsep y.1).1.mul_right _).mul_left (max C₂ 0 * max C₁ 0))
-    fun ι ↦ hF.norm_walkParam_smul_term_le_of_weight hκ₁ hκ₂ hdef
+  exact ⟨_, (summable_sum fun y _ ↦
+    (IsWalkFamily.tsum_bound_le hF hsep y.1).1.mul_right _).mul_left (max C₂ 0 * max C₁ 0),
+    fun par hdef hw ι ↦ hF.norm_smul_term_le_of_weight hκ₁ hκ₂ hdef
       (fun f y ↦ (hC₁ f y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg f)))
       (le_max_right _ _)
       (fun g ↦ (hC₂ g).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (hκ₂0 g)))
-      (le_max_right _ _) ι (hw ι) hw0
+      (le_max_right _ _) ι (hw ι) hw0⟩
+
+/-- **The series of operators of `K(s)` converges, by a weight**, for any parameters `s_ω` of the
+walks: at a quadruple at which `K(s)` is defined, if `|s_ι|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` for
+every index `ι`, with `w ≥ 0` independent of `ι`, the block norms of the inputs at its
+configuration are bounded by a multiple of the norm and those of the outputs dominate it
+(`IsFamily.exists_summable_majorant_of_weight`). -/
+theorem IsFamily.summable_smul_term_of_weight [CompleteSpace E₂]
+    (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N}
+    (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖) (hκ₂ : κ₂.IsBlockNorm)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {Y : Set Fine} {par : RWalk hD RW → ℂ}
+    (hdef : ParamDefinedWith 𝔔 F.walk par Y Φ) {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ}
+    (hw : ∀ ι y y', ‖par (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤ w y y')
+    (hw0 : ∀ y y', 0 ≤ w y y') :
+    Summable fun ι ↦ par (F.walk ι) • F.term ι Φ :=
+  have ⟨_, hM, hle⟩ := hF.exists_summable_majorant_of_weight hκ₁ hC₁ hκ₂ hsep Y hw0
+  .of_norm_bounded hM (hle par hdef hw)
 
 /-- **The series of operators of `K(s)` converges** (Core, `lem:walk-expansion-parameters`(i),(ii):
 the bound on `s` only sets the constants) for every `s` at which `K(s)` is defined, with `δ ≥ 0`,
@@ -405,7 +434,7 @@ theorem IsFamily.summable_walkParam_smul_term [CompleteSpace E₂]
     (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hδ : 0 ≤ δ) {Y : Set Fine}
     (hdef : ParamDefined m n Yc 𝔔 F.walk s Y Φ) :
     Summable fun ι ↦ walkParam m n Yc s (F.walk ι) • F.term ι Φ :=
-  hF.summable_walkParam_smul_term_of_weight hκ₁ hC₁ hκ₂ hsep hdef
+  hF.summable_smul_term_of_weight hκ₁ hC₁ hκ₂ hsep hdef
     (fun _ _ _ ↦ norm_walkParam_mul_exp_le_prod_max m n Yc s hδ _ _ _) fun _ _ ↦
       Finset.prod_nonneg fun _ _ ↦ zero_le_one.trans (le_max_left _ _)
 
@@ -451,7 +480,51 @@ theorem IsFamily.opParamCLM_gauge_comp (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p �
   ext x
   simp [hF.opParamCLM_gauge hκ₁ hκ₁m hκ₂ hκ₂m hdef hu hΦu, hκ₁m.act_inv_act]
 
+/-- **`K(s)` maps `V₁` into `V₂` if its terms do** (Core, `def:unit-walks`(iii),
+`lem:real-walk-families`: the operators act between objects with values in `𝔤^c`), for any
+parameters `s_ω` of the walks: if the terms map `V₁` into a closed subspace `V₂` at the quadruples
+admissible on the sets of their walks, `K(s)` is defined at `Φ` and its series of operators
+converges, then `K(s)(Φ)` maps `V₁` into `V₂`. -/
+theorem MapsToOn.mapsTo_opParamWithCLM {V₁ : Set E₁} {V₂ : Submodule ℂ E₂}
+    (hV₂ : IsClosed (V₂ : Set E₂)) (hF : F.MapsToOn 𝔔 V₁ V₂) {Y : Set Fine} {Φ : Quad S N}
+    {par : RWalk hD RW → ℂ} (hdef : ParamDefinedWith 𝔔 F.walk par Y Φ)
+    (hsum : Summable fun ι ↦ par (F.walk ι) • F.term ι Φ) :
+    Set.MapsTo (F.opParamWithCLM par Φ) V₁ V₂ := fun f hf ↦
+  hV₂.mem_of_tendsto (hsum.hasSum.mapL (ContinuousLinearMap.apply ℂ E₂ f))
+    (Eventually.of_forall fun _ ↦ V₂.sum_mem fun ι _ ↦ by
+      by_cases h : par (F.walk ι) = 0
+      · simp [h]
+      · exact V₂.smul_mem _ (hF ι Φ (hdef.1.mono (hdef.2 ι h)) hf))
+
 end CLM
+
+/-! ### The holomorphy in the parameters -/
+
+/-- **`K(s)` is holomorphic in the parameters, by a weight** (Core, proof of
+`lem:walk-expansion-parameters`(ii): "each term is the product of a monomial in the numbers `s(Δ)`
+and of a holomorphic function, and the bound of (i) does not depend on `s`"), at a fixed quadruple
+`Φ`, for parameters `s_ω = P(x)(ω)` of the walks depending on a point `x` of an open set `D`: if
+every `P(·)(ω)` is holomorphic on `D`, `K(P(x))` is defined at `Φ` on the bonds of `Y` for every
+`x ∈ D`, and `|P(x)(ω(ι))|e^{-δd_{ω(ι)}(y, y')} ≤ w(y, y')` for every `x ∈ D` and every `ι`, with a
+weight `w ≥ 0`, then the operator `K(P(x))(Φ)` is holomorphic on `D`.  The block norms of the inputs
+at the configuration of `Φ` are bounded by a multiple of the norm, and those of the outputs dominate
+it. -/
+theorem IsFamily.analyticOnNhd_opParamWithCLM_of_weight [CompleteSpace E₂]
+    (hF : F.IsFamily G κ₁ κ₂ 𝔔 B p δ) (hκ₁ : κ₁.IsBlockNorm) {Φ : Quad S N}
+    (hC₁ : ∃ C : ℝ, ∀ f y, κ₁.blk Φ.U f y ≤ C * ‖f‖) (hκ₂ : κ₂.IsBlockNorm)
+    (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] {P : X → RWalk hD RW → ℂ} {D : Set X} (hD : IsOpen D)
+    (hP : ∀ ω, AnalyticOnNhd ℂ (fun x ↦ P x ω) D) {Y : Set Fine}
+    (hdef : ∀ x ∈ D, ParamDefinedWith 𝔔 F.walk (P x) Y Φ)
+    {w : WalkLocal.Bp S → WalkLocal.Bp S → ℝ}
+    (hw : ∀ x ∈ D, ∀ ι y y', ‖P x (F.walk ι)‖ * Real.exp (-(δ * (F.walk ι).dist y.1 y'.1)) ≤
+      w y y') (hw0 : ∀ y y', 0 ≤ w y y') :
+    AnalyticOnNhd ℂ (fun x ↦ F.opParamWithCLM (P x) Φ) D := fun x₀ hx₀ ↦ by
+  obtain ⟨M, hM, hle⟩ := hF.exists_summable_majorant_of_weight hκ₁ hC₁ hκ₂ hsep Y hw0
+  obtain ⟨R, hR, hball⟩ := Metric.isOpen_iff.1 hD x₀ hx₀
+  exact AnalyticSeries.analyticAt_tsum hR
+    (fun ι x hx ↦ ((hP (F.walk ι)).mono hball x hx).smul analyticAt_const)
+    (fun ι x hx ↦ hle (P x) (hdef x (hball hx)) (hw x (hball hx)) ι) hM
 
 /-! ### The holomorphy -/
 
