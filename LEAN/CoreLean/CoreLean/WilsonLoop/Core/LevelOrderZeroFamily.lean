@@ -1,5 +1,7 @@
 import CoreLean.ZoneFull
+import CoreLean.WilsonLoop.Core.JacobianTerm
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
+import CoreLean.WilsonLoop.Core.LogNormalisation
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -288,6 +290,20 @@ theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier]
   -- the input for choosing the numbers `A` with `m_c` large: pair settings of every size `m_c`
   -- with a chart at the trivial pair on the tori of the chain
   have _ := @exists_good_eventually_pairSetting_zoneChart
+  -- the constant and the terms `𝗓_c` of the family: `log Z^{(j)}` splits into
+  -- `3dN_c log L + Σ_c 𝗓_c + (N/2) log(2π/γ) - ½ tr log(Γ/γ)`, and `𝗓_c` at the complex
+  -- configurations near the real ones is local, bounded, holomorphic, gauge invariant,
+  -- `e^{-𝗓_c} = det (I + E_c)`, and the real `𝗓_c` at the real ones
+  have _ := @ZeroCouplingSetting.log_levelNormalisation_eq
+  have _ := @ZeroCouplingSetting.log_levelNormalisation_eq_sub_trace
+  have _ := @IsNearTrivialWith.isJacobianGauge
+  have _ := @IsRealNearTrivial.exists_isJacobianGauge
+  have _ := @norm_jacobianTerm_le
+  have _ := @IsJacobianGauge.exp_neg_jacobianTerm
+  have _ := @jacobianTerm_congr_config
+  have _ := @exists_differentiableOn_jacobianTerm_moveC
+  have _ := @jacobianTerm_gauge
+  have _ := @IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm
   sorry
 
 /-- **The functionals of the levels are sums of regular terms** ([WL] `lem:zero-coupling-family`,

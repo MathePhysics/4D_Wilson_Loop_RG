@@ -176,6 +176,7 @@ import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
 import CoreLean.WilsonLoop.Core.JacobianFactor
+import CoreLean.WilsonLoop.Core.JacobianTerm
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.Label
 import CoreLean.WilsonLoop.Core.LabelBackground
@@ -637,6 +638,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
@@ -800,6 +802,7 @@ import CoreLean.WilsonLoop.GaugeGroup.IrrepCharacter
 import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
+import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
