@@ -1,7 +1,8 @@
 import CoreLean.RelativeAverageG
 import CoreLean.UnitLocalFieldProof
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
+import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
@@ -21,17 +22,21 @@ derives the complex part from `unitLocalField`.
 
 * `CoreLean.WilsonLoop.CubeSystem.localFieldCube C hn c`: the cube `□̃⁹` of the walks about the
   first end `c_-` of a bond `c` of `T^{(n+1)}`, of side `20 M a_n / L`, on which
-  `lem:unit-local-field` is applied.
+  `lem:unit-local-field` is applied; `CubeSystem.mem_localFieldCube` describes its sites, and
+  `CubeSystem.levelPoint_seqDomOf_cast` reads upstream's points of `T^{(j)}` as the centres of
+  the cells.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le`:
   **the complex part of `lem:pair-terms`(i) for `28 ≤ L`**, from `unitLocalField`.
 
+* `CoreLean.WilsonLoop.CubeSystem.blockN_subset_localFieldCube_of_blockPair`: the blocks of
+  the bonds of the two blocks of `c` lie in `□̃⁹`.
+
 The bridges which are not yet proved are named statements: the configurations of the pairs are
-small on `□̃⁹` (`smallWith_localFieldCube_of_isPairSpaceRep`), the blocks of the bonds of the two
-blocks of `c` lie in `□̃⁹` (`blockN_subset_localFieldCube_of_blockPair`), and the averages
-`M^n` of these configurations take the first branch on these bonds
+small on `□̃⁹` (`smallWith_localFieldCube_of_isPairSpaceRep`), and the averages `M^n` of these
+configurations take the first branch on the bonds of the two blocks of `c`
 (`levelAverage_eq_Vq_of_smallWith`).
 
 ## Implementation notes
@@ -97,20 +102,59 @@ def localFieldCube (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) 
     Set (Site (SequenceAverages.N0 (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT))) :=
   tcube (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT) n (C.emb ((C.cells (n + 1) hn).centre c.2)) 9
 
+/-- **A fine site lies in `□̃⁹` iff it lies within the distance `10 M_w a_n` of `c_-`**
+(Core, `def:walk-cubes`: `□̃ⁿ` is the cube of side `2(n + 1) M_w a_n`), `M_w = L^{e_M - 1}`. -/
+theorem mem_localFieldCube {hn : n + 1 ≤ C.k} {c : Fin 4 × Site (C.cellNum (n + 1))}
+    {x : Site (SequenceAverages.N0 (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT))} :
+    x ∈ C.localFieldCube hn c ↔
+      dist ((C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT).ef x)
+          (C.emb ((C.cells (n + 1) hn).centre c.2)) ≤
+        10 * C.L ^ (C.eM - 1) * C.spacing n := by
+  simp only [localFieldCube, tcube, Set.mem_ofPred_eq, sM, seqDomOf_L, seqDomOf_k, seqDomOf_mM,
+    Scales.sp_eq_spacing]
+  norm_num [mul_assoc]
+
+variable (C) in
+/-- **Upstream's point of the torus of a point `y` of `T^{(j)}`**, on the sequence of domains
+`C.seqDomOf e he`, is the centre of the cell of `y` (`DomainSeq.levelPoint_cast`); the point is
+given on any lattice `m` equal to `T^{(j)}`. -/
+theorem levelPoint_seqDomOf_cast {e : ℕ} (he : e ≤ C.mT) {j : ℕ} (hj : j ≤ C.k) {m : ℕ}
+    (h : m = nn C.blockRadius C.mT C.k j) (h' : m = C.cellNum j) (y : Site m) :
+    RetainedGauge.levelPoint (C.seqDomOf e he) j (y.cast h) =
+      C.emb ((C.cells j hj).centre (y.cast h')) := by
+  subst h'
+  exact (DomainSeq.torus C.toScales e he 1 0 (Nat.zero_le _)).levelPoint_cast hj y
+
 /-! ### The bridges to `lem:unit-local-field` -/
 
 variable [NeZero N] {G : GaugeGroup N}
 
 /-- **The blocks of the bonds of the two blocks of `c` lie in `□̃⁹`** (Core, the proof of
 `lem:pair-terms`(i): "the points of `Δ'_c` lie within `(3/2) L a_n` of `c_-`"): a site `w` of
-`T^{(n)}` in the blocks `B(c_-) ∪ B(c_+)` has its block `Bⁿ(w)` of order `n` within the distance
-`(L + (L - 1)/2 + 1/2) a_n ≤ 10 M_w a_n` of `c_-`, since `M_w ≥ L` (`e_M ≥ 2`). -/
+`T^{(n)}` in the two blocks `B¹(c) = B(c_-) ∪ B(c_+) ⊂ Δ'_c` has its block `Bⁿ(w)` of order `n`
+within the distance `(3 ⌊L/2⌋ + 1 + 1/2) a_n ≤ 10 M_w a_n` of `c_-`
+(`Scales.dist_emb_centre_le_of_blockPair`; `3 ⌊L/2⌋ + 1 = (3L - 1)/2 ≤ (3/2) L` for odd `L`),
+since `M_w ≥ L` (`e_M ≥ 2`). -/
 theorem blockN_subset_localFieldCube_of_blockPair (hn : n + 1 ≤ C.k)
     {c : Fin 4 × Site (C.cellNum (n + 1))} {w : Site (C.L * C.cellNum (n + 1))}
     (hw : blockPair C.L c.1 c.2 w) :
     blockN (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT) n (w.cast (C.nn_eq_L_mul_cellNum hn).symm) ⊆
       C.localFieldCube hn c := by
-  sorry
+  intro x hx
+  have hL := C.L_mul_cellNum_succ (j := n) (by omega)
+  simp only [blockN, Set.mem_ofPred_eq] at hx
+  rw [C.levelPoint_seqDomOf_cast _ (by omega) _ hL] at hx
+  refine mem_localFieldCube.2 <| (dist_triangle _ _ _).trans <|
+    (add_le_add hx (C.dist_emb_centre_le_of_blockPair hn hw)).trans ?_
+  -- `a_n / 2 + (3 ⌊L/2⌋ + 1) a_n ≤ 10 M_w a_n`, since `M_w = L^{e_M - 1} ≥ L` (`e_M ≥ 2`)
+  have hP : (C.L : ℝ) ≤ C.L ^ (C.eM - 1) := by
+    have := C.eM₂_add_two_le
+    exact_mod_cast Nat.le_self_pow (by omega) _
+  have h2 : ((C.L / 2 : ℕ) : ℝ) * 2 ≤ C.L := by exact_mod_cast Nat.div_mul_le_self _ _
+  have h1 : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  rw [seqDomOf_L, seqDomOf_k, Scales.sp_eq_spacing]
+  push_cast
+  nlinarith [C.spacing_pos n]
 
 /-- **The configurations of the pairs of the space of `X_c` are small on `□̃⁹`** (Core, the proof
 of `lem:pair-terms`(i), from the conditions (i), (ii) of `def:pair-space` and
