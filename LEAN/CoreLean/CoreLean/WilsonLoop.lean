@@ -41,6 +41,7 @@ import CoreLean.WilsonLoop.Core.BackgroundConditioning
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundOperators
+import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
@@ -229,6 +230,7 @@ import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LinearAverageOne
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.LinearSizeBounds
+import CoreLean.WilsonLoop.Core.LinearSizeCard
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Core.LinkedClasses
 import CoreLean.WilsonLoop.Core.LocalAverages
