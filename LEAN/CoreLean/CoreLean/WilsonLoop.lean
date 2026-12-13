@@ -231,6 +231,7 @@ import CoreLean.WilsonLoop.Core.LocalisationNumbers
 import CoreLean.WilsonLoop.Core.LocalisedSequence
 import CoreLean.WilsonLoop.Core.Locality
 import CoreLean.WilsonLoop.Core.LogInverseGerm
+import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.LoopArcs
 import CoreLean.WilsonLoop.Core.LoopWord
 import CoreLean.WilsonLoop.Core.LoopWordArcTransportC
@@ -631,6 +632,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Uni
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.DetExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
@@ -641,6 +643,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.LogDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Splitting
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MayerExpansion
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp

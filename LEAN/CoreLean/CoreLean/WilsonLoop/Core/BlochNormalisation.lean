@@ -1,7 +1,5 @@
+import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.OneLoopCosets
-import CoreLean.WilsonLoop.Core.UnitDataTranslation
-import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.PiLp
 
 /-!
 # The normalisation of a step on the Bloch cosets
@@ -141,7 +139,7 @@ cosets `𝒪 ≠ ℤp` of `blochLogNormalisation`.  Both factors of the closed f
 `Z = |det (L q)|⁻¹ ∫ e^{-⟨B̃, Γ B̃⟩/2} dB̃` (`unitGaussianNormalisation_eq`) are products over the
 blocks, the determinant because the map of the central bonds commutes with `T_p`, the Gaussian
 integral because `Γ` does (`IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`, with the
-volume of the functions on `𝖻'^*` that of their `ℓ²` space, `PiLp.volume_preserving_toLp_pi`). -/
+volume of the functions on `𝖻'^*` that of their `ℓ²` space, `integral_exp_neg_unitRealForm`). -/
 theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
     (hV : IsRealUnitAverage G d.r L d.config d.sets.coarse)
     (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef) :
@@ -150,19 +148,6 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
         ∑ O ∈ ψ₀.nonzeroBlochPairs, d.blochLogNormalisation hG hS φ ψ₀ O := by
   have hD := isKerIntertwining_centralMap (hS := hS) hr hVG hl hL hm hinv
   have hΓ' := isKerIntertwining_starGamma (hS := hS) hr hVG hl hL hm hinv hV
-  -- `Γ` is positive and invertible on `ℓ²`
-  have hpos : ∀ f, f ≠ 0 → 0 < inner ℝ f (d.starGamma hG f) := fun f hf ↦ by
-    obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
-    rw [inner_toLp_starGamma_toLp]
-    exact hΓ x fun hx ↦ hf (by rw [hx, WithLp.toLp_zero])
-  have hA := isSymmetric_starGamma.isPositive_of_forall_inner_self_pos hpos
-  have hA' := LinearMap.isUnit_of_forall_inner_self_pos hpos
-  -- the Gaussian integral over the functions on `𝖻'^*` is that over their `ℓ²` space
-  have hint : ∫ x, Real.exp (-unitRealForm hG d d.sets.starBonds x / 2) =
-      ∫ f, Real.exp (-inner ℝ f (d.starGamma hG f) / 2) := by
-    rw [← PiLp.volume_preserving_toLp_pi.integral_comp
-      (MeasurableEquiv.toLp 2 (d.sets.starBonds → LieSpace hG)).measurableEmbedding]
-    simp_rw [inner_toLp_starGamma_toLp]
   have hdet : LinearMap.det (d.centralMap hG) ≠ 0 := by
     have h := hV.centralFactor_pos hG
     rw [centralFactor_eq_inv_abs_det_centralMap] at h
@@ -170,8 +155,9 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
   rw [hD.det_eq_mul_prod_nonzeroBlochPairs, mul_ne_zero_iff, prod_ne_zero_iff] at hdet
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
       (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hΓ volume)).ne',
-    centralFactor_eq_inv_abs_det_centralMap, Real.log_inv, hint,
-    hΓ'.log_integral_exp_neg_inner_div_two_eq_add_sum hA hA', hD.det_eq_mul_prod_nonzeroBlochPairs,
+    centralFactor_eq_inv_abs_det_centralMap, Real.log_inv, integral_exp_neg_unitRealForm,
+    hΓ'.log_integral_exp_neg_inner_div_two_eq_add_sum (isPositive_starGamma hΓ)
+      (isUnit_starGamma hΓ), hD.det_eq_mul_prod_nonzeroBlochPairs,
     abs_mul, abs_prod, Real.log_mul (abs_ne_zero.2 hdet.1)
       (prod_ne_zero_iff.2 fun O hO ↦ abs_ne_zero.2 (hdet.2 O hO)),
     Real.log_prod fun O hO ↦ abs_ne_zero.2 (hdet.2 O hO)]
