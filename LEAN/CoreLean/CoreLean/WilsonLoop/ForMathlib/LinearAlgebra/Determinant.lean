@@ -28,6 +28,7 @@ on `ker q` and of `f` (`LinearMap.det_eq_det_mul_det_of_surjective`), Mathlib's
 * `LinearMap.det_eq_of_fst_comp_eq_fst`, `LinearMap.det_eq_of_snd_comp_eq_snd`.
 * `LinearMap.det_eq_det_mul_det_of_surjective`: the determinant of a map which descends along a
   surjection.
+* `LinearMap.det_eq_of_semiconj`: `det B' = det B` when a linear equivalence carries `B` to `B'`.
 
 ## Implementation notes
 
@@ -155,5 +156,22 @@ theorem det_eq_det_mul_det_of_surjective {q : E →ₗ[R] F} [Module.Free R (ker
   rw [det_eq_det_mul_det (ker q) e hle, he', hf', det_conj]
 
 end Surjective
+
+section Semiconj
+
+variable {R M M' : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup M']
+  [Module R M']
+
+/-- **A linear equivalence which carries `B` to `B'` preserves the determinant**: if
+`e ∘ B = B' ∘ e`, then `det B' = det B`.  It is `LinearMap.det_conj` with the hypothesis stated
+pointwise. -/
+theorem det_eq_of_semiconj {B : M →ₗ[R] M} {B' : M' →ₗ[R] M'} (e : M ≃ₗ[R] M')
+    (h : Function.Semiconj e B B') : LinearMap.det B' = LinearMap.det B := by
+  rw [← LinearMap.det_conj B e]
+  congr 1
+  ext y
+  simpa using (h (e.symm y)).symm
+
+end Semiconj
 
 end LinearMap
