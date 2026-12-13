@@ -70,6 +70,7 @@ import CoreLean.WilsonLoop.Core.BoxWeightLocality
 import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralJacobian
+import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexGaussian
@@ -285,6 +286,7 @@ import CoreLean.WilsonLoop.Core.PairMeanTransports
 import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+import CoreLean.WilsonLoop.Core.PairSettingNumbers
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
 import CoreLean.WilsonLoop.Core.PairingReindex
