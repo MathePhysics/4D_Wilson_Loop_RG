@@ -168,7 +168,7 @@ theorem derived_one (j : ℕ) (X : Finset (Site C.size)) (hα : 0 ≤ α₀) :
   rw [Derived, Config.cast_one]
   have hϱ := Q.pair.ϱb_le
   rw [Q.layer_ϱb] at hϱ
-  exact ⟨derivedCharts_one _ _ Q.aV0_nonneg Q.B₃_nonneg _ _ Q.pair.L_mul_R₂_mul_le hϱ
+  exact ⟨derivedCharts_one _ _ Q.aV0_nonneg _ _ Q.pair.L_mul_R₂_mul_le hϱ
       Q.ten_mul_lt (by have := Q.pair.mc_add_two_le; omega) _ _,
     derivedBounds_one _ _ Q.aV0_nonneg _ _ _ _ hα⟩
 
