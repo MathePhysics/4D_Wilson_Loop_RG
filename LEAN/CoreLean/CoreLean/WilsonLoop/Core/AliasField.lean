@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelAverage
 import CoreLean.WilsonLoop.Core.LevelLift
+import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 
 /-!
 # The minimiser at the trivial background in position space, and the fields of the levels
@@ -136,12 +137,6 @@ end MomentumTorus
 namespace WilsonLoop
 
 /-! ### Plane waves on lattices of the same size -/
-
-/-- The site of the integer coordinates `z` is transported to the site of the same coordinates. -/
-theorem _root_.CoreLean.Site.cast_intCast {n n' : ℕ} (h : n = n') (z : Fin 4 → ℤ) :
-    Site.cast h (fun σ ↦ (z σ : ZMod n)) = fun σ ↦ (z σ : ZMod n') := by
-  subst h
-  rfl
 
 /-- The plane waves are transported with the sites. -/
 theorem planeWave_cast {n n' : ℕ} [NeZero n] [NeZero n'] (h : n = n') (q x : Site n) :

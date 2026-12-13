@@ -201,6 +201,7 @@ import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularTerms
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LieForm
+import CoreLean.WilsonLoop.Core.LinearAverageOne
 import CoreLean.WilsonLoop.Core.LinearSize
 import CoreLean.WilsonLoop.Core.LinearSizeBounds
 import CoreLean.WilsonLoop.Core.LinfDist

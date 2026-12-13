@@ -72,12 +72,6 @@ theorem TorusFourier.hat_comp_cast {N N' : ℕ} [NeZero N] [NeZero N'] (h : N = 
   subst h
   rfl
 
-/-- The transport of the sites maps the origin to the origin. -/
-@[simp]
-theorem Site.cast_zero {n n' : ℕ} (h : n = n') : Site.cast h (0 : Site n) = 0 := by
-  subst h
-  rfl
-
 namespace MomentumTorus
 
 open TorusFourier WilsonLoop

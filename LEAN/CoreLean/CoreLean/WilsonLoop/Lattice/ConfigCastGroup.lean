@@ -16,6 +16,8 @@ coordinates `ZMod.valMinAbs`.
 ## Main statements
 
 * `Site.cast_zero`, `Site.cast_neg`, `Site.cast_single`: the transport of `0`, `-x` and `e_μ`.
+* `Site.cast_nsmul`, `Site.cast_zsmul`, `Site.cast_intCast`: the transport of the multiples and of
+  the sites with integer coordinates.
 * `Site.valMinAbs_cast_apply`: the transport keeps the coordinates `x̃ ∈ (-n/2, n/2]^4`.
 -/
 
@@ -65,6 +67,23 @@ theorem castAddEquiv_symm (h : n = n') : (castAddEquiv h).symm = castAddEquiv h.
 
 @[simp]
 theorem toEquiv_castAddEquiv (h : n = n') : (castAddEquiv h).toEquiv = castEquiv h :=
+  rfl
+
+/-- The transport of sites commutes with the multiples. -/
+@[simp]
+theorem cast_nsmul (h : n = n') (t : ℕ) (x : Site n) : (t • x).cast h = t • x.cast h :=
+  map_nsmul (castAddEquiv h) t x
+
+/-- The transport of sites commutes with the integer multiples. -/
+@[simp]
+theorem cast_zsmul (h : n = n') (t : ℤ) (x : Site n) : (t • x).cast h = t • x.cast h :=
+  map_zsmul (castAddEquiv h) t x
+
+/-- A site given by integer coordinates is transported to the site with the same coordinates. -/
+@[simp]
+theorem cast_intCast (h : n = n') (w : Fin 4 → ℤ) :
+    Site.cast h (fun σ ↦ (w σ : ZMod n)) = fun σ ↦ (w σ : ZMod n') := by
+  subst h
   rfl
 
 end Site
