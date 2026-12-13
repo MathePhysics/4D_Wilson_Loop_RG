@@ -97,13 +97,13 @@ for each ensemble. -/
 theorem existentialBoundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ExistentialBoundAndLimit G := by
   intro Λstar L _ hΛ hOdd hL
-  obtain ⟨rg, ⟨hrate, hb⟩, hn⟩ := boundAndLimit G hsimple Λstar L hΛ hOdd hL
-  refine ⟨rg.constants, hrate, rg.bareCoupling, rg.stoppingIndex, fun gbar K ↦ rg.stepMass K gbar,
-    fun gbar K ↦ rg.stepCorner K gbar, fun gbar hg hg' ↦
-      ⟨(hb gbar hg hg').2.1, fun q ↦ rg.level_le_stoppingIndex gbar q hg hg'⟩, fun mT ↦ ?_⟩
+  obtain ⟨rg, ⟨hflow, hb⟩, hn⟩ := boundAndLimit G hsimple Λstar L hΛ hOdd hL
+  refine ⟨rg.constants, hflow.hasOneLoopRate, rg.bareCoupling, rg.stoppingIndex,
+    fun gbar K ↦ rg.stepMass K gbar, fun gbar K ↦ rg.stepCorner K gbar, fun gbar hg hg' ↦
+      ⟨hflow.inWindow hg hg', fun q ↦ rg.level_le_stoppingIndex gbar q hg hg'⟩, fun mT ↦ ?_⟩
   obtain ⟨nv, hn⟩ := hn mT
   refine ⟨nv, fun gbar hg hg' q hq ↦ ?_⟩
-  obtain ⟨J₀, B, hb⟩ := (hb gbar hg hg').2.2 mT q hq
+  obtain ⟨J₀, B, hb⟩ := hb gbar hg hg' mT q hq
   by_cases hsmall : gbar ≤ (nv q).gbar₁
   · obtain ⟨J₁, hn⟩ := hn gbar hg hg' q hq hsmall
     refine ⟨fun d ↦ max (J₀ d) (J₁ d), B, fun E hE ↦ ⟨?_, ?_⟩⟩

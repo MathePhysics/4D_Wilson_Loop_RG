@@ -83,8 +83,7 @@ uniform bound, and the comparison of two cutoffs, with `K₀(𝒞) = j_q + 1`
 theorem boundAndLimit_of {Λstar : ℝ} (hflow : rg.CouplingFlow G.oneLoopCoefficient)
     (hbound : rg.UniformBound Λstar) (hcomp : rg.CutoffComparison Λstar) :
     BoundAndLimit rg Λstar := by
-  refine ⟨hflow.hasOneLoopRate, fun gbar hg hg' ↦ ⟨fun K _ ↦ hflow.runningCoupling_self hg hg' K,
-    hflow.inWindow hg hg', fun mT q hq ↦ ?_⟩⟩
+  refine ⟨hflow, fun gbar hg hg' mT q hq ↦ ?_⟩
   obtain ⟨B, hB⟩ := hbound mT gbar hg hg' q hq
   refine ⟨fun _ ↦ rg.stoppingIndex gbar q + 1, B, fun E hE hlevel ↦
     ⟨Nat.lt_succ_self _, fun K hK ↦ hB E hE hlevel K hK, ?_⟩⟩
