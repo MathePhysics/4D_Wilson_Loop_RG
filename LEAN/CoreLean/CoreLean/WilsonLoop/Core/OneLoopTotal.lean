@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelStepLie
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -475,7 +476,8 @@ theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
 read from those of `T^{(n+1)}`
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
 they commute with `T_p` (`ZeroCouplingSetting.isKerIntertwining_chainLevelStep` and its
-companions).  What is not formalised is the coarse
+companions), and the composite of the steps is the compression of `Q_j(U(B))`
+(`eventually_seqComp_chainLevelStep_chainLandauConfig`).  What is not formalised is the coarse
 gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, the symbols built
 from the operators, and the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and
 `S-prop:current-terms` about those symbols.  It is left as a sorry.
@@ -525,7 +527,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @isSymmetric_gaugeInvariantHessian
   -- the translations of the levels read from those of `T^{(n+1)}` (`ψ_j = L φ_j`), with the
   -- telescoping at the operators of the levels at `U(B)`; at `U(B)` the operators commute with
-  -- `T_p`.  Next: the
+  -- `T_p`, and the composite of the real steps is the compression of `Q_j(U(B))`.  Next: the
   -- coarse gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, for
   -- `blochCurrentTerm_eq_sub_log_oneLoopFactor`
   have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional.{0}
@@ -534,6 +536,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAction.{0}
   have _ := @ZeroCouplingSetting.isKerIntertwining_chainGaugeInvariantHessian.{0}
   have _ := @eventually_act_levelLandauConfig_eq_self
+  have _ := @eventually_seqComp_chainLevelStep_chainLandauConfig
   have _ := @blochCurrentTerm_eq_sub_log_oneLoopFactor.{0, 0, 0}
   sorry
 

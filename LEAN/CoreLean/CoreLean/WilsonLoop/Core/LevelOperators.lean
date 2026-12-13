@@ -241,8 +241,8 @@ omit [NeZero N] in
 `eq:composite-linear-part`, `Q_j(U) = Q(U^{(j-1)}) ⋯ Q(U^{(0)})`) where the steps preserve the
 `𝔤`-valued forms: `Q̃_{j-1} ⋯ Q̃_0 = proj ∘ Q_j(U) ∘ val`.
 
-The hypothesis `hQ` should hold when the averaged configurations `M^i(U)` are `G`-valued; it is
-not discharged here. -/
+The hypothesis `hQ` holds when the averaged configurations `M^i(U)` have their values in `G` and
+their plaquettes near `1` (`exists_pos_seqComp_levelStep`, `Core/LevelStepLie.lean`). -/
 theorem seqComp_levelStep {j : ℕ}
     (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
       ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie) :
