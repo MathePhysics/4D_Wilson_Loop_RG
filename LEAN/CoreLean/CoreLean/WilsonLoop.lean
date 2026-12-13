@@ -144,6 +144,7 @@ import CoreLean.WilsonLoop.Core.FormPullback
 import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FurtherPotentials
+import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeTree
 import CoreLean.WilsonLoop.Core.GaussianConditioning
 import CoreLean.WilsonLoop.Core.GaussianConditioningPi

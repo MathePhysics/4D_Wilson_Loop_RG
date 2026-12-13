@@ -1,5 +1,6 @@
 import CoreLean.RetainedVariationalProblem
-import CoreLean.WilsonLoop.Core.PairConcreteBridge
+import CoreLean.WilsonLoop.Core.GaugeActionEquiv
+import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 
 /-!
@@ -16,7 +17,10 @@ values in the stabiliser of `𝔤^c` at which the three averages are covariant
 (`Data.AveragesCovariant`), which is the case at a pair whose transports read by the operators are
 means, for averages whose domain and logarithm are invariant, respectively covariant, under the
 conjugations by the values of `u` (`Data.HasMeanTransports.averagesCovariant`,
-`Core/SequenceAveragesCovariance.lean`).
+`Core/SequenceAveragesCovariance.lean`).  The algebra is that of `Core/PairOperatorsTransport.lean`:
+the gauge action is a `Data.Transport` from the pair to the transformed pair
+(`Data.AveragesCovariant.transport`), and the covariance of each operator is the corresponding
+statement for transports.
 
 ## Main definitions
 
@@ -26,8 +30,10 @@ conjugations by the values of `u` (`Data.HasMeanTransports.averagesCovariant`,
 
 ## Main statements
 
-* `CoreLean.PairConcrete.symOp_map`: the symmetric operator of a bilinear form is carried along a
-  linear isometry which carries the form.
+* `CoreLean.PairConcrete.Data.averagesCovariant_iff_averagesTransport`: the covariance of the
+  averages is their transport along the gauge action.
+* `CoreLean.PairConcrete.Data.AveragesCovariant.transport`: the gauge action intertwines the inputs
+  of the operators of the pair and of the transformed pair (`Data.Transport`).
 * `CoreLean.PairConcrete.Data.AveragesCovariant.lamL_gauge`, `gaugeDefect_gauge`,
   `DeltaPi_gauge`, `Gpi_gauge`, `Hpi_gauge`, `Delta2_gauge`, `Pcal_gauge`, `PcalT_gauge`,
   `Delta2pi_gauge`, `G1_gauge`, `H1_gauge`, `blockFormInverse_gauge`, `blockOperator_gauge`:
@@ -46,7 +52,16 @@ conjugations by the values of `u` (`Data.HasMeanTransports.averagesCovariant`,
   (`Data.AveragesCovariant`), which isolates the only analytic input.
 * **The conventions** are upstream's: on the `0`-forms `Ad_u λ` is written `fun x ↦ Ad (u x) (λ x)`
   (`SFCov.Gp_gauge_of`), on the `1`-forms `AdF1 u`, on the functions on the bonds of the layers
-  `fun c ↦ Ad (SFCov.uC S u c) (μ c)`, the operator `SFCov.AdLFun (SFCov.uC S u)`.
+  `fun c ↦ Ad (SFCov.uC S u c) (μ c)`, the operator `SFCov.AdLFun (SFCov.uC S u)`.  The
+  equivalences of the transport, `SFCov.AdLFunLE` and `SFCov.AdL1LE`
+  (`Core/GaugeActionEquiv.lean`), apply definitionally to these, so the statements `*_gauge` keep
+  upstream's form and are proved by the statements `Data.Transport.*_map`.
+* **Pointwise covariance of the averages.**  `Data.AveragesCovariant` keeps the pointwise form of
+  the hypotheses of upstream's `SFCov.*_gauge_of`; it is equivalent to the transport of the averages
+  (`Data.averagesCovariant_iff_averagesTransport`).
+* **Uncompressed operators.**  Under a gauge transformation the Hessian, `Δ_𝖺` and the gauge
+  defect are covariant before compression and symmetrisation (`DA_gauge`, `gaugeDefect_gauge`,
+  `betaPi_gauge`), which `Data.Transport` does not ask for.
 
 ## References
 
@@ -68,25 +83,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 open Lattices SequenceIndex SequenceAverages SequenceOperators CompressedInverse ConcretePairing
 
 namespace PairConcrete
-
-/-! ### The symmetric operator of a bilinear form along an isometry -/
-
-section SymOp
-
-variable {E : Type*} [AddCommGroup E] [Module ℂ E] [FiniteDimensional ℂ E]
-  {BE : LinearMap.BilinForm ℂ E} {hE : BE.Nondegenerate} {β β' : LinearMap.BilinForm ℂ E}
-
-/-- **The symmetric operator of a form is carried along an isometry which carries the form**: if
-`e` preserves `BE` and carries `β` to `β'`, then `S_{β'} e = e S_β`. -/
-theorem symOp_map (e : E ≃ₗ[ℂ] E) (hBE : ∀ a b, BE (e a) (e b) = BE a b)
-    (hβ : ∀ a b, β' (e a) (e b) = β a b) (a : E) :
-    symOp BE hE β' (e a) = e (symOp BE hE β a) := by
-  rw [← sub_eq_zero]
-  refine hE.1 _ fun b ↦ ?_
-  obtain ⟨b, rfl⟩ := e.surjective b
-  rw [map_sub, LinearMap.sub_apply, symOp_spec, hBE, symOp_spec, hβ, hβ, sub_self]
-
-end SymOp
 
 /-! ### The gauge defect -/
 
@@ -166,6 +162,28 @@ theorem Data.HasMeanTransports.averagesCovariant_of_mem {d : Data S N} (hd : d.H
     rw [GaugeGroup.opNorm_Ad (hu x)]
     linarith [norm_nonneg X]
 
+/-- **The covariance of the averages is their transport along the gauge action**: `Q'`, `Q` and
+`𝖢^{(2)}` are covariant under `u` (`Data.AveragesCovariant`, pointwise, in upstream's
+conventions) iff they are intertwined at `d` and `d.gauge u` along `Ad_u` on the `0`-forms and the
+`1`-forms and `Ad_{u_𝐁}`, `Ad_{u_c}` on the functions on `𝐁` and on the bonds of the layers
+(`Data.AveragesTransport`). -/
+theorem Data.averagesCovariant_iff_averagesTransport {d : Data S N}
+    {u : Site (SequenceAverages.N0 S) → GLN} :
+    d.AveragesCovariant u ↔ d.AveragesTransport (d.gauge u) (SFCov.AdLFunLE u)
+      (SFCov.AdL1LE S u) (SFCov.AdLFunLE (SFCov.uB S u))
+      (SFCov.AdLFunLE (SFCov.uC S u)) :=
+  ⟨fun h ↦ ⟨fun l ↦ funext (h.qpseq l), fun A ↦ funext (h.qseq A),
+      fun A₁ A₂ ↦ funext (h.c2 A₁ A₂)⟩,
+    fun h ↦ ⟨fun l ↦ congr_fun (h.Qpseq_map l), fun A ↦ congr_fun (h.Qseq_map A),
+      fun A₁ A₂ ↦ congr_fun (h.C2_map A₁ A₂)⟩⟩
+
+/-- **The constant `𝖺` of the constraint forms commutes with the gauge transformations.** -/
+theorem Data.constraintMul_gauge {d : Data S N} {u : Site (SequenceAverages.N0 S) → GLN}
+    (μ : LBond S → Mat) :
+    constraintMul S (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) =
+      fun c ↦ Ad (SFCov.uC S u c) (constraintMul S d μ c) :=
+  LinearMap.congr_fun (SFCov.mulW_AdLFun _ (SFCov.uC S u)) μ
+
 /-! ### The operators of `def:landau-operators` -/
 
 namespace Data.AveragesCovariant
@@ -179,16 +197,46 @@ theorem DA_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabil
     DA S hG (d.gauge u) * SFCov.AdL1 S u = SFCov.AdL1 S u * DA S hG d :=
   SFCov.DeltaA_gauge_of S hG huG hc.qpseq hc.qseq d.aa d.ΩD (aC_ne S)
 
+/-- **A gauge transformation intertwines the inputs of the operators of a pair and of the
+transformed pair** (Core, `thm:propagators`(iii), `eq:gauge-defect`, the proof of
+`thm:unit-lattice`(iv)): for `u` with values in the stabiliser of `𝔤^c` at which the averages are
+covariant, `Ad_u` on the `0`-forms and the `1`-forms, `Ad_{u_𝐁}` and `Ad_{u_c}` are a
+`Data.Transport` from `d` to `d.gauge u`.  The pairings are invariant (`SFCov.wpair_Ad`), the
+compressions commute with `Ad_u`, `D`, the gauge defects and the Hessian are covariant (the
+latter even before compression), and the weights are scalar. -/
+theorem transport (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer) :
+    d.Transport hG (d.gauge u) (SFCov.AdLFunLE u) (SFCov.AdL1LE S u)
+      (SFCov.AdLFunLE (SFCov.uB S u)) (SFCov.AdLFunLE (SFCov.uC S u)) where
+  toAveragesTransport := Data.averagesCovariant_iff_averagesTransport.1 hc
+  pairForm0_map := SFCov.wpair_Ad _ u
+  pairForm1_map := RetainedVariational.pairForm1_gauge S u
+  pairB_map := SFCov.wpair_Ad _ (SFCov.uB S u)
+  pairLB_map := SFCov.wpair_Ad _ (SFCov.uC S u)
+  piF0_map := LinearMap.congr_fun (SFCov.piF0_AdL0 S hG huG d.ΩD)
+  piF1_map := LinearMap.congr_fun (SFCov.piF1_AdL1 S hG huG d.ΩD)
+  piB_map := LinearMap.congr_fun (SFCov.piFun_AdLFun hG (v := SFCov.uB S u) fun _ ↦ huG _)
+  piL_map := LinearMap.congr_fun (SFCov.piFun_AdLFun hG (v := SFCov.uC S u) fun _ ↦ huG _)
+  D0L_map := D0_gauge (aC S) d.U u
+  defect1_map := defect1_gauge d.U u
+  defect3_map l l' := by
+    change defect3 (aC S) (d.U.gauge u) (fun x ↦ Ad (u x) (l x)) (fun x ↦ Ad (u x) (l' x)) +
+      defect3 (aC S) (d.U.gauge u) (fun x ↦ Ad (u x) (l' x)) (fun x ↦ Ad (u x) (l x)) = AdF1 u _
+    rw [defect3_gauge, defect3_gauge]
+    exact (map_add (SFCov.AdL1 S u) _ _).symm
+  hess_map A := by
+    change piF1 hG d.ΩD (hessOp (aC S) hG (d.U.gauge u) (AdF1 u (piF1 hG d.ΩD A))) =
+      AdF1 u (piF1 hG d.ΩD (hessOp (aC S) hG d.U (piF1 hG d.ΩD A)))
+    rw [SFCov.hessOp_gauge_of_mem_lieCStabilizer _ hG (aC_ne S) _ d.U u huG]
+    exact LinearMap.congr_fun (SFCov.piF1_AdL1 S hG huG d.ΩD) _
+  J_eq := rfl
+  weightB_map := LinearMap.congr_fun (SFCov.mulW_AdLFun _ (SFCov.uB S u))
+  constraintMul_map := Data.constraintMul_gauge
+
 /-- **`λ_A = G'RD^*A` is covariant**: `λ_{Ad_u A}(U^u) = Ad_u λ_A(U)`. -/
 theorem lamL_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
-    lamL S hG (d.gauge u) (AdF1 u A) = fun x ↦ Ad (u x) (lamL S hG d A x) := by
-  have hD : Ds1L (aC S) (d.U.gauge u) (AdF1 u A) = fun x ↦ Ad (u x) (Ds1L (aC S) d.U A x) :=
-    Ds1_gauge _ d.U u A
-  change Gp S hG d.inN d.log (d.U.gauge u) d.aa d.ΩD
-    (Rs S hG d.inN d.log (d.U.gauge u) d.aa d.ΩD (Ds1L (aC S) (d.U.gauge u) (AdF1 u A))) = _
-  rw [hD, SFCov.Rs_gauge_of S hG huG hc.qpseq, SFCov.Gp_gauge_of S hG huG hc.qpseq]
-  rfl
+    lamL S hG (d.gauge u) (AdF1 u A) = fun x ↦ Ad (u x) (lamL S hG d A x) :=
+  (hc.transport hG huG).lamL_map A
 
 /-- **The gauge defect is covariant** (`eq:gauge-defect`):
 `X_{U^u}(Ad_u A, Ad_u B) = Ad_u X_U(A, B)`. -/
@@ -212,22 +260,13 @@ theorem betaPi_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCSt
 theorem DeltaPi_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
     DeltaPi S hG (d.gauge u) (AdF1 u A) = AdF1 u (DeltaPi S hG d A) :=
-  symOp_map (RelativeAverage.AdFCLE u).toLinearEquiv (RetainedVariational.pairForm1_gauge S u)
-    (betaPi_gauge hG hc huG) A
-
-omit [NeZero N] in
-/-- An operator on the `1`-forms covariant pointwise is covariant as an operator. -/
-private theorem mul_AdL1 {T T' : Module.End ℂ (Form1 N (SequenceAverages.N0 S))}
-    (h : ∀ A, T' (AdF1 u A) = AdF1 u (T A)) : T' * SFCov.AdL1 S u = SFCov.AdL1 S u * T :=
-  LinearMap.ext h
+  (hc.transport hG huG).DeltaPi_map A
 
 /-- **`G_π = (Δ_𝖺 - Δ'_π)^{-1}` is covariant**. -/
 theorem Gpi_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
     Gpi S hG (d.gauge u) (AdF1 u A) = AdF1 u (Gpi S hG d A) :=
-  SFCov.cinv_conj (piF1 hG d.ΩD) _ _ (SFCov.AdL1 S u) (SFCov.AdL1 S fun x ↦ (u x)⁻¹)
-    (SFCov.AdL1_mul_inv S u) (SFCov.AdL1_inv_mul S u) (SFCov.piF1_AdL1 S hG huG d.ΩD)
-    (by rw [sub_mul, mul_sub, DA_gauge hG hc huG, mul_AdL1 (DeltaPi_gauge hG hc huG)]) A
+  (hc.transport hG huG).Gpi_map A
 
 omit [NeZero N] in
 /-- `Q^*` at the transformed pair (upstream's `SFCov.QseqStar_gauge_of`). -/
@@ -240,83 +279,52 @@ theorem QseqStar_gauge (hc : d.AveragesCovariant u) (μ : LBond S → Mat) :
 theorem Hpi_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (μ : LBond S → Mat) :
     Hpi S hG (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) = AdF1 u (Hpi S hG d μ) :=
-  SFCov.Hop_conj (SFCov.AdL1 S u) (SFCov.AdLFun (SFCov.uC S u))
-    (SFCov.AdLFun fun c ↦ (SFCov.uC S u c)⁻¹) (SFCov.AdLFun_mul_inv _) (SFCov.AdLFun_inv_mul _)
-    (SFCov.piFun_AdLFun hG fun _ ↦ huG _) (Gpi_gauge hG hc huG) (fun A ↦ funext (hc.qseq A))
-    (QseqStar_gauge hc) μ
+  (hc.transport hG huG).Hpi_map μ
 
 /-- **The form `2⟨H𝖢^{(2)}(A₁, A₂), J⟩` of `Δ^{(2)}` is invariant**. -/
 theorem beta2_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A₁ A₂ : Form1 N (SequenceAverages.N0 S)) :
-    beta2 S hG (d.gauge u) (AdF1 u A₁) (AdF1 u A₂) = beta2 S hG d A₁ A₂ := by
-  have hC : C2 S d.inN d.log (d.U.gauge u) (AdF1 u A₁) (AdF1 u A₂) =
-      fun c ↦ Ad (SFCov.uC S u c) (C2 S d.inN d.log d.U A₁ A₂ c) := funext (hc.c2 A₁ A₂)
-  simp only [beta2, LinearMap.compr₂_apply, LinearMap.comp_apply, LinearMap.smul_apply,
-    Data.gauge_inN, Data.gauge_log, Data.gauge_U]
-  rw [hC, Hpi_gauge hG hc huG, map_smul, map_smul, LinearMap.BilinForm.flip_apply,
-    LinearMap.BilinForm.flip_apply, Data.gauge_J, RetainedVariational.pairForm1_gauge]
+    beta2 S hG (d.gauge u) (AdF1 u A₁) (AdF1 u A₂) = beta2 S hG d A₁ A₂ :=
+  (hc.transport hG huG).beta2_map A₁ A₂
 
 /-- **`Δ^{(2)}` is covariant**: `Δ^{(2)}(U^u, Ad_u J) Ad_u = Ad_u Δ^{(2)}(U, J)`. -/
 theorem Delta2_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
     Delta2 S hG (d.gauge u) (AdF1 u A) = AdF1 u (Delta2 S hG d A) :=
-  symOp_map (RelativeAverage.AdFCLE u).toLinearEquiv (RetainedVariational.pairForm1_gauge S u)
-    (beta2_gauge hG hc huG) A
+  (hc.transport hG huG).Delta2_map A
 
 /-- **`𝒫 = I - DG'RD^*` is covariant**. -/
 theorem Pcal_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
-    Pcal S hG (d.gauge u) (AdF1 u A) = AdF1 u (Pcal S hG d A) := by
-  have hD : D0L (aC S) (d.U.gauge u) (fun x ↦ Ad (u x) (lamL S hG d A x)) =
-      AdF1 u (D0L (aC S) d.U (lamL S hG d A)) := D0_gauge _ d.U u _
-  simp only [Pcal, LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply]
-  rw [lamL_gauge hG hc huG, Data.gauge_U, hD]
-  funext μ x
-  simp only [Pi.sub_apply, AdF1, Ad_sub]
+    Pcal S hG (d.gauge u) (AdF1 u A) = AdF1 u (Pcal S hG d A) :=
+  (hc.transport hG huG).Pcal_map A
 
 /-- **`𝒫^T = I - DRG'D^*` is covariant**. -/
 theorem PcalT_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
-    PcalT S hG (d.gauge u) (AdF1 u A) = AdF1 u (PcalT S hG d A) := by
-  have hDs : Ds1L (aC S) (d.U.gauge u) (AdF1 u A) = fun x ↦ Ad (u x) (Ds1L (aC S) d.U A x) :=
-    Ds1_gauge _ d.U u A
-  set l := Rs S hG d.inN d.log d.U d.aa d.ΩD (Gp S hG d.inN d.log d.U d.aa d.ΩD (Ds1L (aC S) d.U A))
-  have hD : D0L (aC S) (d.U.gauge u) (fun x ↦ Ad (u x) (l x)) = AdF1 u (D0L (aC S) d.U l) :=
-    D0_gauge _ d.U u _
-  change AdF1 u A - D0L (aC S) (d.U.gauge u) (Rs S hG d.inN d.log (d.U.gauge u) d.aa d.ΩD
-    (Gp S hG d.inN d.log (d.U.gauge u) d.aa d.ΩD (Ds1L (aC S) (d.U.gauge u) (AdF1 u A)))) = _
-  rw [hDs, SFCov.Gp_gauge_of S hG huG hc.qpseq, SFCov.Rs_gauge_of S hG huG hc.qpseq, hD]
-  funext μ x
-  simp only [PcalT, LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply, Pi.sub_apply,
-    AdF1, Ad_sub]
-  rfl
+    PcalT S hG (d.gauge u) (AdF1 u A) = AdF1 u (PcalT S hG d A) :=
+  (hc.transport hG huG).PcalT_map A
 
 /-- **`Δ^{(2)}_π = 𝒫^TΔ^{(2)}𝒫` is covariant**. -/
 theorem Delta2pi_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
     Delta2pi S hG (d.gauge u) (AdF1 u A) = AdF1 u (Delta2pi S hG d A) := by
-  simp only [Delta2pi, LinearMap.comp_apply]
-  rw [Pcal_gauge hG hc huG, Delta2_gauge hG hc huG, PcalT_gauge hG hc huG]
+  -- As a plain term, the kernel unfolds `Delta2pi` before `AdL1LE` and runs out of recursion depth.
+  simpa only [SFCov.AdL1LE_apply] using (hc.transport hG huG).Delta2pi_map A
 
 /-- **`G_1 = (Δ_𝖺 - Δ'_π - Δ^{(2)}_π)^{-1}` is covariant** (Core, `thm:propagators`(iii) and the
 proof of `thm:unit-lattice`(iv)): `G_1(U^u, Ad_u J) Ad_u = Ad_u G_1(U, J)`. -/
 theorem G1_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (A : Form1 N (SequenceAverages.N0 S)) :
     G1 S hG (d.gauge u) (AdF1 u A) = AdF1 u (G1 S hG d A) :=
-  SFCov.cinv_conj (piF1 hG d.ΩD) _ _ (SFCov.AdL1 S u) (SFCov.AdL1 S fun x ↦ (u x)⁻¹)
-    (SFCov.AdL1_mul_inv S u) (SFCov.AdL1_inv_mul S u) (SFCov.piF1_AdL1 S hG huG d.ΩD)
-    (by rw [sub_mul, sub_mul, mul_sub, mul_sub, DA_gauge hG hc huG,
-      mul_AdL1 (DeltaPi_gauge hG hc huG), mul_AdL1 (Delta2pi_gauge hG hc huG)]) A
+  (hc.transport hG huG).G1_map A
 
 /-- **`H_1 = G_1Q^*(QG_1Q^*)^{-1}` is covariant** (Core, `thm:propagators`(iii) and the proof of
 `thm:unit-lattice`(iv)): `H_1(U^u, Ad_u J) Ad_{u_c} = Ad_u H_1(U, J)`. -/
 theorem H1_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (μ : LBond S → Mat) :
     H1 S hG (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) = AdF1 u (H1 S hG d μ) :=
-  SFCov.Hop_conj (SFCov.AdL1 S u) (SFCov.AdLFun (SFCov.uC S u))
-    (SFCov.AdLFun fun c ↦ (SFCov.uC S u c)⁻¹) (SFCov.AdLFun_mul_inv _) (SFCov.AdLFun_inv_mul _)
-    (SFCov.piFun_AdLFun hG fun _ ↦ huG _) (G1_gauge hG hc huG) (fun A ↦ funext (hc.qseq A))
-    (QseqStar_gauge hc) μ
+  (hc.transport hG huG).H1_map μ
 
 /-- **`(QG_1Q^*)^{-1}` is covariant** (Core, `thm:propagators`(iii) and the proof of
 `thm:unit-lattice`(iv)): its kernel is conjugated by the values of `u` at the bonds of the
@@ -325,17 +333,7 @@ theorem blockFormInverse_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x �
     (μ : LBond S → Mat) :
     blockFormInverse hG S (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) =
       fun c ↦ Ad (SFCov.uC S u c) (blockFormInverse hG S d μ c) :=
-  SFCov.cinv_comp_conj (SFCov.AdL1 S u) (SFCov.AdLFun (SFCov.uC S u))
-    (SFCov.AdLFun fun c ↦ (SFCov.uC S u c)⁻¹) (SFCov.AdLFun_mul_inv _) (SFCov.AdLFun_inv_mul _)
-    (SFCov.piFun_AdLFun hG fun _ ↦ huG _) (G1_gauge hG hc huG) (fun A ↦ funext (hc.qseq A))
-    (QseqStar_gauge hc) μ
-
-omit [NeZero N] in
-/-- **The constant `𝖺` of the constraint forms commutes with the gauge transformations.** -/
-theorem constraintMul_gauge (μ : LBond S → Mat) :
-    constraintMul S (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) =
-      fun c ↦ Ad (SFCov.uC S u c) (constraintMul S d μ c) :=
-  LinearMap.congr_fun (SFCov.mulW_AdLFun _ (SFCov.uC S u)) μ
+  (hc.transport hG huG).blockFormInverse_map μ
 
 /-- **`(QG_1Q^*)^{-1} - 𝖺` is covariant** (Core, `thm:propagators`(iii) and the proof of
 `thm:unit-lattice`(iv)): its kernel is conjugated by the values of `u` at the bonds of the
@@ -343,11 +341,8 @@ layers. -/
 theorem blockOperator_gauge (hc : d.AveragesCovariant u) (huG : ∀ x, u x ∈ G.lieCStabilizer)
     (μ : LBond S → Mat) :
     blockOperator hG S (d.gauge u) (fun c ↦ Ad (SFCov.uC S u c) (μ c)) =
-      fun c ↦ Ad (SFCov.uC S u c) (blockOperator hG S d μ c) := by
-  simp only [blockOperator, LinearMap.sub_apply]
-  rw [blockFormInverse_gauge hG hc huG, constraintMul_gauge]
-  funext c
-  simp only [Pi.sub_apply, Ad_sub]
+      fun c ↦ Ad (SFCov.uC S u c) (blockOperator hG S d μ c) :=
+  (hc.transport hG huG).blockOperator_map μ
 
 end Data.AveragesCovariant
 

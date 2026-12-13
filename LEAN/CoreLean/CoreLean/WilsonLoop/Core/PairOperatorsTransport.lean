@@ -314,6 +314,10 @@ theorem Gpi_eq : Gpi S hG d' = e₁.conj (Gpi S hG d) := by
   simp only [mul_apply_eq_comp, LinearMap.sub_apply, map_sub, ht.piF1_map, ht.DA_compress_map,
     ht.DeltaPi_map]
 
+/-- The pointwise form of `Gpi_eq`. -/
+theorem Gpi_map (A : Form1 N (SequenceAverages.N0 S)) : Gpi S hG d' (e₁ A) = e₁ (Gpi S hG d A) :=
+  (e₁.eq_conj_iff).1 ht.Gpi_eq A
+
 /-- **`H = G_πQ^*(QG_πQ^*)^{-1}` is intertwined.** -/
 theorem Hpi_eq : Hpi S hG d' = eL.arrowCongr e₁ (Hpi S hG d) := by
   rw [Hpi, Hpi, ← Hop_conj e₁ eL]
@@ -375,6 +379,10 @@ theorem H1_eq : H1 S hG d' = eL.arrowCongr e₁ (H1 S hG d) := by
   congr 1
   exacts [(eL.eq_conj_iff).2 ht.piL_map, ht.G1_eq, ht.Qseq_eq, ht.QseqStar_eq]
 
+/-- The pointwise form of `H1_eq`. -/
+theorem H1_map (ν : LBond S → Mat) : H1 S hG d' (eL ν) = e₁ (H1 S hG d ν) :=
+  (eL.eq_arrowCongr_iff e₁).1 ht.H1_eq ν
+
 /-- **`(QG_1Q^*)^{-1}` is intertwined** (Core, `def:landau-operators`(iv)). -/
 theorem blockFormInverse_eq :
     blockFormInverse hG S d' = eL.conj (blockFormInverse hG S d) := by
@@ -389,6 +397,16 @@ theorem blockFormInverse_eq :
 theorem blockOperator_eq : blockOperator hG S d' = eL.conj (blockOperator hG S d) := by
   simp only [blockOperator]
   rw [map_sub, ht.blockFormInverse_eq, (eL.eq_conj_iff).2 ht.constraintMul_map]
+
+/-- The pointwise form of `blockFormInverse_eq`. -/
+theorem blockFormInverse_map (ν : LBond S → Mat) :
+    blockFormInverse hG S d' (eL ν) = eL (blockFormInverse hG S d ν) :=
+  (eL.eq_conj_iff).1 ht.blockFormInverse_eq ν
+
+/-- The pointwise form of `blockOperator_eq`. -/
+theorem blockOperator_map (ν : LBond S → Mat) :
+    blockOperator hG S d' (eL ν) = eL (blockOperator hG S d ν) :=
+  (eL.eq_conj_iff).1 ht.blockOperator_eq ν
 
 end Data.Transport
 
