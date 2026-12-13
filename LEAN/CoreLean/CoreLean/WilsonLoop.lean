@@ -100,6 +100,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
 import CoreLean.WilsonLoop.Core.DataLocality
@@ -129,6 +130,7 @@ import CoreLean.WilsonLoop.Core.FieldAverageLinear
 import CoreLean.WilsonLoop.Core.FieldAverageLocality
 import CoreLean.WilsonLoop.Core.Filling
 import CoreLean.WilsonLoop.Core.FineMinimiser
+import CoreLean.WilsonLoop.Core.FineMinimiserCritical
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
@@ -628,6 +630,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
