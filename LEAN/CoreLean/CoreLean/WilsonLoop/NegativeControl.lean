@@ -18,7 +18,10 @@ with the nonvanishing clause and the data `ḡ₁`, `ℓ` which only that clause
   simplicity is used only for `c > 0`, so that the bare couplings with
   `g₀(K, ḡ)⁻² = ḡ⁻² + 2 c K ln L` lie in a window of the rate of [WL] `thm:coupling-flow`.
 
-The lower bound in the existential statement rules out this example.
+The lower bound in the existential statement rules out this example, which trivialises every
+character at every coupling.  It does not rule out such coefficients for a character `χ` at the
+couplings where its function `ℓ(c_χ, ḡ)`, which is existential, vanishes (`prop:nonvanishing`,
+`eq:nonvanishing-function`): there the bound and the limit can still be made trivial.
 
 ## Auxiliary statements
 

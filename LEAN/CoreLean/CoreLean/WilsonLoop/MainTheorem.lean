@@ -23,6 +23,32 @@ the two estimates of symbols from which it is proved,
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_oneLoop_le`;
 the coupling flow is proved from the properties of its coefficients in
 `CoreLean.WilsonLoop.FlowData.couplingFlow`.
+
+## How the statement differs from [WL]
+
+The RG construction is asserted to exist: its running couplings, stopping index and step
+coefficients `μ`, `ζ` (`RGConstruction.stepMass`, `RGConstruction.stepCorner`) are data
+constrained only by the fields of `RGConstruction` and the conditions of `BoundAndLimit` and
+`Nonvanishing`, and not the objects
+which [WL] defines from the construction (`def:construction`; for `μ`, `ζ`: `def:step-factor`,
+`def:r-coefficients`, `eq:line-coefficient`, `eq:corner-coefficient`).  This weakens the
+statement:
+
+* the step coefficients, which in [WL] too depend on the character (through `π` in the
+  insertions, `def:step-factor`), are free data, and the number `ḡ₁` and the function `ℓ` of
+  the nonvanishing are existential, as in [WL] (`eq:nonvanishing-function`).  The nonvanishing
+  applies only at `ḡ ≤ ḡ₁` to ensembles of admissible loops of small diameter with
+  `eq:nonvanishing-length`.  For every character `χ`, above a coupling threshold depending on
+  `c_χ` (and on `q` and `T/u`) which the witness may choose, `ℓ(c_χ, ḡ) = 0` and the
+  nonvanishing does not constrain the coefficients of `χ`; growing coefficients then make the
+  bound and the limit trivial for the ensembles whose characters all lie above their thresholds
+  (compare `CoreLean.WilsonLoop.boundOnly_trivial`);
+* hence the bound and the limit have content character by character, at couplings below a
+  threshold which depends on the character, whereas in [WL] `thm:main` the coefficients of every
+  character are determined by the one construction, which gives the bound and the limit at every
+  `ḡ ∈ (0, γ₀]` and every level `q ≥ q_♯(c_𝒞, ḡ)`.
+
+The difference disappears once `μ` and `ζ` are defined from the construction.
 -/
 
 noncomputable section
@@ -40,7 +66,17 @@ for the same construction.  For every `Λ_* ≥ 2` and every odd blocking factor
 construction whose window is that of [WL] `thm:coupling-flow` for the one-loop coefficient of `G`
 and for which the bound, the limit, and the nonvanishing hold.  The group is compact and connected
 ([WL] `sec:lattice-theory`, the Core's `sec:group`), as the typeclasses `[CompactSpace G.carrier]`
-and `[ConnectedSpace G.carrier]`. -/
+and `[ConnectedSpace G.carrier]`.
+
+The construction is asserted to exist, not defined as in [WL] `def:construction`: its running
+couplings and its step coefficients (`def:step-factor`, `def:r-coefficients`) are data.  While
+the step coefficients are existential, for each character they can make the bound and the limit
+trivial above a coupling threshold depending on the character (and on `q` and `T/u`), for the
+ensembles whose characters all lie above their thresholds, because `ḡ₁` and `ℓ` of the
+nonvanishing are existential, as in [WL] (`eq:nonvanishing-function`).  The bound and the limit
+therefore have content character by character at small coupling, whereas in [WL] `thm:main` the
+coefficients of every character are determined by the one construction, which gives them at
+every `ḡ ∈ (0, γ₀]` (see the module docstring). -/
 theorem boundAndLimit [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :

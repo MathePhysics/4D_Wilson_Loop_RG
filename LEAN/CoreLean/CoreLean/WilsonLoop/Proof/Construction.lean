@@ -199,23 +199,40 @@ statement: it is proved for every `FlowData` in `FlowData.couplingFlow`.  The wi
 the theorem `exists_abs_sum_zeroCouplingCoeff_sub_le` ([WL] `thm:one-loop-window`), about the
 defined coefficients; `exists_flowData_stepCoefficients` combines the two.
 
-The three results have content only jointly, and for this reason they stand under one
-quantifier over the step coefficients.  The uniform bound alone holds with `μ = ζ = 0`, for
-which the normalisation is `1` and `|W_K(𝒞)| = |𝔼_K[W_𝒞]| ≤ 1`, and the uniform bound and the
-comparison of two cutoffs hold together for step coefficients which make the normalisation of
-a loop of `P` bonds equal to `e^{P K}` (compare `CoreLean.WilsonLoop.boundOnly_trivial`).  Only
-the nonvanishing excludes such choices.
-
 **What is not tied to the construction of [WL].**  The coefficients `b` at zero coupling are those
 of [WL] (`zeroCouplingCoeff`).  The other data are only asserted to exist: in [WL] `β K ḡ k` is
 the sum of the coefficients in infinite volume (`eq:beta-definition`) of the two families of
 regular terms which the step `k + 1` creates from the densities of a history of the tube of
 `(K, ḡ)`, and `μ`, `ζ` are the perimeter and corner coefficients of the step factors of the
-construction started at `g₀(K, ḡ)` (`eq:step-factor`), objects not yet defined in Lean.  `β` is
-tied to `b` by `|β - b| ≤ δ'`, and `A = 2 c ln L` is pinned, so that the bare couplings run at the
-rate of [WL]; the statement is not vacuous, the three results being about the expectations `𝔼_K`
-of the lattice theory at these bare couplings.  The condition `bUpp_mul_sq_le_inv` of
-`ConstructionConstants` is not in [WL]; it holds for `γ` small, as the other conditions on `γ` do.
+construction started at `g₀(K, ḡ)` (`def:step-factor`, `def:r-coefficients`,
+`eq:line-coefficient`, `eq:corner-coefficient`), objects not yet defined in Lean.  `β` is tied
+to `b` by `|β - b| ≤ δ'`, and `A = 2 c ln L` is pinned, so that the bare couplings run at the
+rate of [WL], and the three results are about the expectations `𝔼_K` of the lattice theory at
+these bare couplings.  The condition `bUpp_mul_sq_le_inv` of `ConstructionConstants` is not in
+[WL]; it holds for `γ` small, as the other conditions on `γ` do.
+
+**How much the statement says while `μ` and `ζ` are existential.**  The three results stand
+under one quantifier over the step coefficients, and the first two alone say little: the
+uniform bound holds with `μ = ζ = 0`, for which the normalisation is `1` and
+`|W_K(𝒞)| = |𝔼_K[W_𝒞]| ≤ 1`, and the uniform bound and the comparison of two cutoffs hold
+together for step coefficients which make the normalisation of a loop of `P` bonds equal to
+`e^{P L^{K-q} K}` (`CoreLean.WilsonLoop.boundOnly_trivial`).  The nonvanishing excludes such
+coefficients only for the ensembles to which it applies: at couplings `ḡ ≤ ḡ₁`, ensembles of
+admissible loops of small diameter with `∑ᵢ (P_q(Cᵢ)² + P(Cᵢ)/r(Cᵢ)) ≤ ℓ(c_𝒞, ḡ)`
+(`eq:nonvanishing-length`).  `ḡ₁` and `ℓ` are existential, as in [WL] (`prop:nonvanishing`;
+`eq:nonvanishing-function` sets `ℓ(c, ḡ) = 0` for `q < q_♯(c, ḡ)`), and they are chosen for
+each level `q` and torus size `T/u`.  The step coefficients, which in [WL] too depend on the
+character (through `π` in the insertions, `def:step-factor`), are free data here, and `ℓ` need
+only tend to `∞` as `ḡ → 0`, so one may take `ℓ(c, ḡ) = 0` for `ḡ > h(c)`, with any decreasing
+`h > 0`.  At a coupling `ḡ` the coefficients of every character `χ` with `h(c_χ) < ḡ` are then
+unconstrained by the nonvanishing, and coefficients as above make the bound and the limit
+trivial for every ensemble all of whose loops carry such characters.  The bound and the limit
+therefore have content character by character, below a coupling threshold which depends on the
+character (and on `q` and `T/u`), whereas in [WL] `thm:main` the coefficients of every
+character are determined by the one construction, which gives the bound and the limit at every
+`ḡ ∈ (0, γ₀]` and every level `q ≥ q_♯(c_𝒞, ḡ)`.  This difference disappears once `μ` and `ζ`
+are defined from the construction; `ℓ` and `ḡ₁` need no change, since they are existential in
+[WL] too.
 
 The proof goes through [WL] §3.2–§12; its target proof tree is in the module docstring,
 "Implementation notes: the target proof tree". -/
