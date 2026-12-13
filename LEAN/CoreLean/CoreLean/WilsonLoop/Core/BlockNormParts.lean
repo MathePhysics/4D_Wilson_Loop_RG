@@ -2,6 +2,7 @@ import CoreLean.AverageHoloLogRel
 import CoreLean.DW2a
 import CoreLean.KindsBlockNorm
 import CoreLean.LocalUnitsSource
+import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 
 /-!
@@ -26,8 +27,6 @@ times the spacing `a₀a_y`.
 
 * `mem_blockOf_blockPoint`, `mem_blockTilde_blockPoint`: a site lies in the block and in the
   enlarged block of its point of `𝐁`.
-* `Continuous.Ad`, `CoreLean.continuous_Dfw`, `CoreLean.continuous_Lap`: the adjoint action, the
-  forward differences and the covariant Laplacian are continuous in the configuration.
 * `supSet_add_le`, `continuous_supSet` (the homogeneity is upstream's `supSet_smul`).
 * `localHolder_eq_sSup_image`: the local Hölder modulus as the supremum of a finite family;
   `localHolder_add_le`, `continuous_localHolder` (the homogeneity is upstream's
@@ -46,13 +45,6 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-/-- **The adjoint action `Ad_W X = WXW⁻¹` is continuous** in the invertible matrix and the
-matrix. -/
-theorem Continuous.Ad {X : Type*} [TopologicalSpace X] {N : ℕ}
-    {W : X → (Matrix (Fin N) (Fin N) ℂ)ˣ} {A : X → Matrix (Fin N) (Fin N) ℂ} (hW : Continuous W)
-    (hA : Continuous A) : Continuous fun x ↦ CoreLean.Ad (W x) (A x) :=
-  ((Units.continuous_val.comp hW).mul hA).mul (Units.continuous_coe_inv.comp hW)
-
 namespace CoreLean
 
 open Lattices SequenceOperators
@@ -70,20 +62,6 @@ theorem Lap_add (U : Config N n) (l l' : Form0 N n) : Lap a U (l + l') = Lap a U
 
 theorem Lap_smul (U : Config N n) (c : ℂ) (l : Form0 N n) : Lap a U (c • l) = c • Lap a U l :=
   (Ds1L a U ∘ₗ D0L a U).map_smul c l
-
-/-- **The forward difference `(D_{U,μ}λ)(x)` is continuous in the configuration.** -/
-theorem continuous_Dfw (μ : Fin 4) (l : Form0 N n) (x : Site n) :
-    Continuous fun U : Config N n ↦ Dfw a U μ l x := by
-  have hU : Continuous fun U : Config N n ↦ U μ x := (continuous_apply x).comp (continuous_apply μ)
-  unfold Dfw
-  exact ((hU.Ad continuous_const).sub continuous_const).const_smul a⁻¹
-
-/-- **The covariant Laplacian `(Δ_Uλ)(x)` is continuous in the configuration.** -/
-theorem continuous_Lap (l : Form0 N n) (x : Site n) :
-    Continuous fun U : Config N n ↦ Lap a U l x := by
-  unfold Lap Dbw
-  exact continuous_finsetSum _ fun μ _ ↦ (((RetainedUnit.continuous_val _).Ad
-    (continuous_Dfw a μ l _)).sub (continuous_Dfw a μ l x)).const_smul a⁻¹
 
 end Differences
 
