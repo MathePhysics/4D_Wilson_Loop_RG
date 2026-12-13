@@ -16,6 +16,8 @@ critical is the transform of `zoneE c B` by a gauge transformation with values i
 
 ## Main statements
 
+* `CoreLean.RetainedSmallField.exists_retainedSupportedMinimalOrbitAt_zone`: **the orbit of the data
+  `e^{iB}`** on the minimal sequence of the torus, for real `B` near `0`.
 * `CoreLean.RetainedSmallField.exists_eq_gauge_zoneE`: **the regular critical configurations of the
   data `e^{iB}` are the gauge transforms of `e^{ia₀ℋ(B)}`**.
 
@@ -44,6 +46,43 @@ variable {N : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- **The orbit of the data `e^{iB}` on the minimal sequence of the torus** (Core
+`thm:minimiser`(ii) at the trivial pair): for good constants `P₀` there is a number `r₃ > 0` such
+that, on every torus `S` with a pair setting `Q` of `prop:polarisation` at `P₀` and at every order
+`j ≥ 1`, for every real row `B` on the bonds of the layers with `‖B‖ ≤ r₃`, the regular critical
+configurations of the supported problem on all the fine sites with the data `e^{iB}` form one orbit
+of the gauge transformations with values in `G` which fix the determining set, and its minimal
+configurations are critical (upstream's `RetainedSupportedMinimalOrbitAt`, from
+`zone_setting_facts`; the data `e^{iB}` are regular by
+`retained_background_moved_supported_regular`). -/
+theorem exists_retainedSupportedMinimalOrbitAt_zone (G : GaugeGroup N) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ r₃ : ℝ, 0 < r₃ ∧
+    ∀ (S : SeqDom) (Q : PairSetting hG S), S.L = R₀.L → Q.P.SameNumbers P₀ →
+      Q.P.ϱ ≤ Q.layer.ϱb → 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM →
+    ∀ {j : ℕ}, 1 ≤ j → ∀ (hj : j ≤ S.k) (B : LBond (zoneT S Q univ j hj) → Mat),
+      (∀ cb, B cb ∈ G.lie) → ‖B‖ ≤ r₃ →
+    ∃ α : ℝ, RetainedSupportedMinimalOrbitAt hG (zoneT S Q univ j hj)
+      ((zoneT S Q univ j hj).ef ⁻¹' univ) (retainedBackgroundMovedData (zoneV0 S Q univ j hj) B)
+      Q.P.aV0 α := by
+  obtain ⟨rM, CM, hrM, hCM5, hMD⟩ := retained_background_moved_supported_regular G hGc R₀.L
+  have hP₀' := hP₀
+  obtain ⟨-, -, -, -, haV1, -, -⟩ := hP₀'
+  have hCM : 0 < CM := by linarith only [hCM5]
+  refine ⟨min rM (P₀.aV1 / CM), lt_min hrM (div_pos haV1 hCM),
+    fun S Q hSL hSame hϱ hM j hj1 hj B hB hBr ↦ ?_⟩
+  obtain ⟨-, hRM, -, -, hWide, -, -, -, -, -, -, -, hOrbC⟩ :=
+    zone_setting_facts G hG R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj (isCubeUnion_univ S S.mM (j - 1))
+  obtain ⟨hV0G, hV0reg, -⟩ := zone_trivial_facts G hG hGc R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj
+    (isCubeUnion_univ S S.mM (j - 1))
+  obtain ⟨hG', hreg⟩ := hMD (zoneT S Q univ j hj) hSL hRM univ hWide (zoneV0 S Q univ j hj) ‖B‖
+    (norm_nonneg _) (hBr.trans (min_le_left _ _)) (hV0reg _ (norm_nonneg _)) hV0G B le_rfl hB
+  refine ⟨_, hOrbC _ _ (by positivity) ?_ hG' hreg⟩
+  rw [show Q.P.aV1 = P₀.aV1 from hSame.2.2.2.2.1]
+  have h := hBr.trans (min_le_right _ _)
+  rw [le_div_iff₀ hCM] at h
+  linarith
+
 /-- **The regular critical configurations of the data `e^{iB}` are the gauge transforms of the
 configuration of the chart** (Core `thm:minimiser`(ii) with `thm:background-field`(iii) at the
 trivial pair): for good constants `P₀` there is a number `r₃ > 0` such that, on every torus `S`
@@ -70,24 +109,11 @@ theorem exists_eq_gauge_zoneE (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClos
       RegularField (zoneT S Q univ j hj) hG X Q.P.aV0 → CriticalField (zoneT S Q univ j hj) hG X →
     ∃ w : Site (SequenceAverages.N0 (zoneT S Q univ j hj)) → Matˣ, (∀ x, w x ∈ G.carrier) ∧
       X = (zoneEc c B).gauge w := by
-  obtain ⟨rM, CM, hrM, hCM5, hMD⟩ := retained_background_moved_supported_regular G hGc R₀.L
-  have hP₀' := hP₀
-  obtain ⟨-, -, -, haV0, haV1, -, -⟩ := hP₀'
-  have hCM : 0 < CM := by linarith only [hCM5]
-  refine ⟨min rM (P₀.aV1 / CM), lt_min hrM (div_pos haV1 hCM),
-    fun S Q hSL hSame hϱ hM j hj1 hj c B hB hBr hBc X hXF hXR hXC ↦ ?_⟩
+  obtain ⟨r₃, hr₃, hOrb⟩ := exists_retainedSupportedMinimalOrbitAt_zone G hG hGc R₀ P₀ hP₀
+  have haV0 : 0 < P₀.aV0 := hP₀.2.2.2.1
+  refine ⟨r₃, hr₃, fun S Q hSL hSame hϱ hM j hj1 hj c B hB hBr hBc X hXF hXR hXC ↦ ?_⟩
   -- the orbit of the regular critical configurations of the data `e^{iB}`
-  obtain ⟨-, hRM, -, -, hWide, -, -, -, -, -, -, -, hOrbC⟩ :=
-    zone_setting_facts G hG R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj (isCubeUnion_univ S S.mM (j - 1))
-  obtain ⟨hV0G, hV0reg, -⟩ := zone_trivial_facts G hG hGc R₀ P₀ hP₀ S Q hSL hSame hϱ hM hj1 hj
-    (isCubeUnion_univ S S.mM (j - 1))
-  obtain ⟨hG', hreg⟩ := hMD (zoneT S Q univ j hj) hSL hRM univ hWide (zoneV0 S Q univ j hj) ‖B‖
-    (norm_nonneg _) (hBr.trans (min_le_left _ _)) (hV0reg _ (norm_nonneg _)) hV0G B le_rfl hB
-  obtain ⟨U₀, -, -, hiff, hcrit⟩ := hOrbC _ _ (by positivity) (by
-    rw [show Q.P.aV1 = P₀.aV1 from hSame.2.2.2.2.1]
-    have h := hBr.trans (min_le_right _ _)
-    rw [le_div_iff₀ hCM] at h
-    linarith) hG' hreg
+  obtain ⟨-, U₀, -, -, hiff, hcrit⟩ := hOrb S Q hSL hSame hϱ hM hj1 hj B hB hBr
   -- the configuration `C(B) = (e^{ia₀ℋ(B)})^{u(B)}` of the chart is minimal for the data
   obtain ⟨hm, hu⟩ : SupportedMinimalField (zoneT S Q univ j hj) hG
       ((zoneT S Q univ j hj).ef ⁻¹' univ) Q.P.aV0
