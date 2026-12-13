@@ -851,6 +851,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace

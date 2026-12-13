@@ -1,0 +1,89 @@
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
+
+/-!
+# The Bloch fibre of an operator through its kernel
+
+An operator `T : (X → V) → (Y → W)` between the functions on two finite sets is given by its
+kernel, the operators `V → W` from the value at a point `x` to the value at a point `y`.  Read in
+fundamental charts `c`, `c'` of an action of `H`, the kernel from the point `c(h, d)` to the point
+`c'(0, d')` of the cell is `Representation.chartKernel c c' T h d' d`, and the Bloch fibre of `T`
+at `χ` is the sum over the translations `h` of `χ(h)` times this kernel
+(`Representation.blochFibre_apply_eq_sum`):
+`T̂(χ) v (d') = Σ_h Σ_d χ(h) K(h, d', d) (v d)`.
+
+This is the form in which the fibres of local operators are seen to be trigonometric polynomials
+in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
+
+## Main definitions
+
+* `Representation.chartKernel c c' T h d' d`: the kernel of `T` from `c(h, d)` to `c'(0, d')`.
+* `Representation.cellOperator κ`: the operator on the functions on the cells with the kernel
+  `κ d' d`.
+
+## Main statements
+
+* `Representation.blochFibre_apply_eq_sum`: `T̂(χ) v (d') = Σ_h Σ_d χ(h) K(h, d', d) (v d)`.
+* `Representation.blochFibre_eq_sum`: `T̂(χ) = Σ_h χ(h) K(h)`, `K(h)` the cell operator of the
+  kernel at `h`.
+-/
+
+open AddAction
+
+namespace Representation
+
+variable {k H D D' X Y V W : Type*} [CommRing k] [AddCommGroup H] [AddAction H X]
+  [AddAction H Y] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+
+/-- **The operator on the functions on the cells with the kernel `κ`**:
+`v ↦ (d' ↦ Σ_d κ d' d (v d))`. -/
+noncomputable def cellOperator [Fintype D] (κ : D' → D → V →ₗ[k] W) : (D → V) →ₗ[k] (D' → W) :=
+  -- `LinearMap.lsum` asks for a decidable equality on `D`, which only its inverse uses
+  haveI := Classical.decEq D
+  LinearMap.pi fun d' ↦ LinearMap.lsum k (fun _ ↦ V) k (κ d')
+
+@[simp]
+theorem cellOperator_apply [Fintype D] (κ : D' → D → V →ₗ[k] W) (v : D → V) (d' : D') :
+    cellOperator κ v d' = ∑ d, κ d' d (v d) := by
+  simp [cellOperator]
+
+@[simp]
+theorem cellOperator_zero [Fintype D] : cellOperator (0 : D' → D → V →ₗ[k] W) = 0 := by
+  ext
+  simp
+
+variable [DecidableEq X] (c : FundamentalChart H D X) (c' : FundamentalChart H D' Y)
+  (χ : AddChar H k)
+
+/-- **The kernel of an operator in fundamental charts**: the operator `V → W` from the value at
+the point `c(h, d)` to the value at the point `c'(0, d')` of the cell,
+`v ↦ T (δ_{c(h,d)} v) (c'(0, d'))`. -/
+def chartKernel (T : (X → V) →ₗ[k] (Y → W)) (h : H) (d' : D') (d : D) : V →ₗ[k] W :=
+  LinearMap.proj (c'.equiv (0, d')) ∘ₗ T ∘ₗ LinearMap.single k (fun _ ↦ V) (c.equiv (h, d))
+
+@[simp]
+theorem chartKernel_apply (T : (X → V) →ₗ[k] (Y → W)) (h : H) (d' : D') (d : D) (v : V) :
+    chartKernel c c' T h d' d v = T (Pi.single (c.equiv (h, d)) v) (c'.equiv (0, d')) :=
+  rfl
+
+variable [Fintype H] [Fintype D]
+
+/-- **The Bloch fibre through the kernel**: `T̂(χ) v (d') = Σ_h Σ_d χ(h) K(h, d', d) (v d)`, the
+kernel `K` being read in the charts (`chartKernel`). -/
+theorem blochFibre_apply_eq_sum (T : (X → V) →ₗ[k] (Y → W)) (v : D → V) (d' : D') :
+    blochFibre c c' χ T v d' = ∑ h, ∑ d, χ h • chartKernel c c' T h d' d (v d) := by
+  have : Fintype X := Fintype.ofEquiv _ c.equiv
+  have hw : blochWave c χ v = ∑ p : H × D, Pi.single (c.equiv p) (χ p.1 • v p.2) := by
+    conv_lhs => rw [← Finset.univ_sum_single (blochWave c χ v)]
+    exact (Fintype.sum_equiv c.equiv _ _ fun ⟨h, d⟩ ↦ by rw [blochWave_apply_equiv]).symm
+  rw [blochFibre_apply, blochRestrict_apply, hw, map_sum, Finset.sum_apply, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
+  rw [← map_smul, chartKernel_apply]
+
+/-- **The Bloch fibre is a sum over the translations**: `T̂(χ) = Σ_h χ(h) K(h)`, `K(h)` the operator
+on the cells with the kernel `chartKernel c c' T h`. -/
+theorem blochFibre_eq_sum (T : (X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ T = ∑ h, χ h • cellOperator (chartKernel c c' T h) :=
+  LinearMap.ext fun v ↦ funext fun d' ↦ by
+    simp [blochFibre_apply_eq_sum, Finset.smul_sum]
+
+end Representation

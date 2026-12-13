@@ -49,7 +49,8 @@ projections, and Schur complements are taken fibrewise".
   (`Representation.mem_isotypic_translation_iff`).
 * `Representation.IsIntertwiningMap.apply_blochWave`: `T (blochWave χ v) = blochWave χ (T̂(χ) v)`.
 * `Representation.IsIntertwiningMap.blochFibre_comp`, `Representation.blochFibre_id`: the fibre
-  of a composite is the composite of the fibres.
+  of a composite is the composite of the fibres.  The fibre is linear in the operator
+  (`Representation.blochFibre_add`, `Representation.blochFibre_smul`).
 * `Representation.trace_isotypicProj_comp_eq_trace_blochFibre`: `tr(Q_χ T) = tr (Q_χ T)^(χ)`;
   `Representation.IsIntertwiningMap.trace_isotypicProj_comp`: `tr(Q_χ T) = tr T̂(χ)`.
 -/
@@ -257,6 +258,20 @@ theorem blochFibre_apply (T : (X → V) →ₗ[k] (Y → W)) (v : D → V) :
 @[simp]
 theorem blochFibre_id : blochFibre c c χ (LinearMap.id : (X → V) →ₗ[k] (X → V)) = LinearMap.id :=
   LinearMap.ext fun v ↦ blochRestrict_blochWave c χ v
+
+@[simp]
+theorem blochFibre_zero : blochFibre c c' χ (0 : (X → V) →ₗ[k] (Y → W)) = 0 :=
+  rfl
+
+@[simp]
+theorem blochFibre_add (T T' : (X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ (T + T') = blochFibre c c' χ T + blochFibre c c' χ T' := by
+  simp only [blochFibre, LinearMap.add_comp, LinearMap.comp_add]
+
+@[simp]
+theorem blochFibre_smul (a : k) (T : (X → V) →ₗ[k] (Y → W)) :
+    blochFibre c c' χ (a • T) = a • blochFibre c c' χ T := by
+  simp only [blochFibre, LinearMap.smul_comp, LinearMap.comp_smul]
 
 variable {c c' c'' χ}
 
