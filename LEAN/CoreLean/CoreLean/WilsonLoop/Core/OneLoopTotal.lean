@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -506,6 +507,15 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum.{0}
   have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add.{0, 0, 0}
   have _ := @ZeroCouplingSetting.centre_levelTranslationHom_eq_centre_last
+  -- the same telescoping at the operators of the levels: `h(U)`, `Q̃_j`, `D̄_j` as real maps of the
+  -- `𝔤`-valued forms, which commute with the translations fixing the configurations, so that the
+  -- terms of the current are the defects of the one-loop factors, `h(U)` being symmetric
+  have _ := @ZeroCouplingSetting.sum_log_levelNormalisation_eq_add_levelBlochFunctional.{0}
+  have _ := @isIntertwiningMap_gaugeInvariantHessian.{0, 0}
+  have _ := @isIntertwiningMap_levelStep.{0, 0}
+  have _ := @isIntertwiningMap_levelGaugeAction.{0, 0}
+  have _ := @seqComp_levelStep
+  have _ := @isSymmetric_gaugeInvariantHessian
   sorry
 
 end CoreLean.WilsonLoop
