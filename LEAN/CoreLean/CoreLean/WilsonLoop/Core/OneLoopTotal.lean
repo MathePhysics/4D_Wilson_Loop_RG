@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelStepLie
 
 /-!
@@ -476,11 +477,17 @@ theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
 read from those of `T^{(n+1)}`
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
 they commute with `T_p` (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`),
-and the composite of the steps is the compression of `Q_j(U(B))`
-(`eventually_seqComp_chainLevelStep_chainLandauConfig`).  What is not formalised is the coarse
-gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, the symbols built
-from the operators, and the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and
-`S-prop:current-terms` about those symbols.  It is left as a sorry.
+and the composite of the steps is the compression of `L^{2j} Q_j(U(B))`
+(`eventually_seqComp_chainLevelStep_chainLandauConfig`).  The coarse gauge averages `P̃_j` are
+defined, with `P̃_j P̃_jᵀ = 1` and `Q̃_j D̄_j = D̄_{j+1} P̃_j` (`Core/LevelGaugeAverage.lean`), and
+the hypotheses `S-eq:linear-setting` hold on the cosets at `U(B)`
+(`eventually_isLinearGaugeSetting_chainLandauConfig`), so that the terms of the current are the
+defects of the one-loop factors
+(`eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`); the open conditions behind
+them are named sorried theorems (`Core/LevelLinearSetting.lean`).  What is not formalised is the
+symbols built from the operators, and the propositions `S-prop:top-level`,
+`S-prop:bare-polarisation` and `S-prop:current-terms` about those symbols.  It is left as a
+sorry.
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
 `F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here.  The
@@ -527,13 +534,18 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @isSymmetric_gaugeInvariantHessian
   -- the translations of the levels read from those of `T^{(n+1)}` (`ψ_j = L φ_j`), with the
   -- telescoping at the operators of the levels at `U(B)`; at `U(B)` the operators commute with
-  -- `T_p`, and the composite of the real steps is the compression of `Q_j(U(B))`.  Next: the
-  -- coarse gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, for
-  -- `blochCurrentTerm_eq_sub_log_oneLoopFactor`
+  -- `T_p`, and the composite of the real steps is the compression of `L^{2j} Q_j(U(B))`
   have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional.{0}
   have _ := @eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0}
   have _ := @eventually_seqComp_chainLevelStep_chainLandauConfig
-  have _ := @blochCurrentTerm_eq_sub_log_oneLoopFactor.{0, 0, 0}
+  -- the coarse gauge averages `P̃_j`, with `P_j P_jᵀ = 1` and `Q_j D = D̄_j P_j`; the hypotheses
+  -- `S-eq:linear-setting` on the cosets `𝒪 ≠ ℤp` at `U(B)`, and with them the terms of the current
+  -- as the defects of the one-loop factors of the steps (`S-cor:one-step`).  Next: the symbols of
+  -- `F_j` and `log Z^{(j)}[h]` on the cosets, the limits of their polarisations at `U(τ)`
+  have _ := @seqComp_levelGaugeAverage_comp_adjoint
+  have _ := @seqComp_levelStep_comp_levelGaugeAction
+  have _ := @eventually_isLinearGaugeSetting_chainLandauConfig.{0}
+  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
   sorry
 
 end CoreLean.WilsonLoop

@@ -62,8 +62,9 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
   normalisations is the same reading, on the lattices of the scales (`towerTranslationHom_succ`);
   the terms of the current `levelBlochCurrentTerm` still take both families, and deriving `φ` from
   `ψ` there is left to a later refactor.
-* `Q̃_j` here is the real compression of the step `Q(M^j U)` of the levels (`chainLevelStep`), not
-  the Supplement's `\tilde Q`, the plain average.
+* `Q̃_j` here is `L²` times the real compression of the step `Q(M^j U)` of the levels
+  (`chainLevelStep`; the factor is that of `Core/LevelOperators.lean`, "Units and
+  normalisation"), not the Supplement's `\tilde Q`, the plain average.
 
 ## References
 

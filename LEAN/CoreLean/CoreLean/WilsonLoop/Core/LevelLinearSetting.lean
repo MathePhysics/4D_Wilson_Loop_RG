@@ -1,0 +1,350 @@
+import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+
+/-!
+# The hypotheses of the exact decomposition on the cosets at `U(B)`
+
+Supplement `S-sec:symbols`, "Cosets", and Step 1 of `S-prop:one-loop-window`: at the configuration
+`U(B)` in the Landau gauge, for `B` near `0`, the operators of the levels of the chain (the gauge
+invariant Hessian `h`, the steps `Q̃_j`, the coarse gauge actions `D̄_j` and the coarse gauge
+averages `P̃_j`) satisfy the hypotheses `S-eq:linear-setting` on every Bloch block `𝒪 ≠ ℤp` of a
+momentum `p` fixed by `B`, so that the term of the current of every level is the defect of the
+one-loop factor of its step (`S-eq:current-term` with `S-cor:one-step`).
+
+Of the hypotheses, the identities hold on the whole torus and are proved: `h D = 0` and the
+symmetry of `h` (`Core/LevelOperators.lean`), `P_j P_jᵀ = 1` and `Q_j D = D̄_j P_j`
+(`Core/LevelGaugeAverage.lean`), at averaged configurations regular at their steps.  The open
+conditions are the source's claims, stated as named theorems:
+
+* `eventually_isRegularStep_Mpow_chainLandauConfig`: the averaged configurations of `U(B)` are
+  regular at their steps for `B` near `0` (they tend to `1`);
+* `eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`,
+  `eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`: **the "Cosets"
+  paragraph**: on the blocks `𝒪 ≠ ℤp`, `D̄_j` is injective and `h` is positive definite
+  transversally to `D`, with one neighbourhood of `B = 0` for all the blocks;
+* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto.
+
+## Main definitions
+
+* `ZeroCouplingSetting.chainLevelGaugeAverage`: `P̃_j` on the levels of the chain.
+* `ZeroCouplingSetting.levelBlochOneLoopFactor`: **`Z^{(j)}[h]_𝒪(U)`**, the one-loop factor of the
+  step `j` on the block `𝒪` (`S-eq:one-loop-factor` for the setting of `S-cor:one-step`).
+* `ZeroCouplingSetting.IsLevelBlochLinearSetting`: the hypotheses `S-eq:linear-setting` of the
+  level `j` on a Bloch block, at the operators of the levels.
+
+## Main statements
+
+* `ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage`: `P̃_j` commutes with `T_p`.
+* `eventually_isLinearGaugeSetting_chainLandauConfig`: **the hypotheses `S-eq:linear-setting` on
+  the blocks `𝒪 ≠ ℤp` at `U(B)`**, at every level `j ≤ n + 1`.
+* `eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`: **the term of the current
+  is the defect of the one-loop factor**, `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - log Z^{(j)}[h]_𝒪` at `U(B)`.
+
+## References
+
+* Supplement `S-sec:symbols` ("Cosets"), `S-eq:linear-setting`, `S-def:level-functionals`,
+  `S-cor:one-step`, `S-eq:current-term`, `S-prop:one-loop-window` (Step 1).
+* Core `prop:relative-average`, `lem:average-domain`.
+-/
+
+open Filter Finset Representation
+open scoped Topology RealInnerProductSpace
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open _root_.CoreLean.GaugeGroup MultiscaleAverages
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
+
+namespace ZeroCouplingSetting
+
+variable (P : ZeroCouplingSetting G L)
+
+/-- **The coarse gauge average `P̃_j`** from the level `j` of the chain to the level `j + 1` at
+`M^j(U)` (`levelGaugeAverage`), with the averages of the setting. -/
+abbrev chainLevelGaugeAverage (n m : ℕ) (U : Config N (P.chainScales n m).size) (j : ℕ) :
+    LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m (j + 1))) :=
+  levelGaugeAverage G.lieInput_of_compactSpace (P.chainScales n m).blockRadius
+    (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
+    (P.towerConfig n m U) j
+
+variable {P}
+
+/-- **`P̃_j` at an invariant configuration commutes with `T_p`** (Supplement `S-sec:symbols`,
+"Cosets"; `isIntertwiningMap_levelGaugeAverage`), as `isKerIntertwining_chainLevelStep`. -/
+theorem isKerIntertwining_chainLevelGaugeAverage {n m : ℕ} {H : Type*} [AddCommGroup H]
+    {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
+    {U : Config N (P.chainScales n m).size}
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n) :
+    (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+      (siteTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ) G.lieInput_of_compactSpace)
+      ψ₀ (P.chainLevelGaugeAverage n m U j) :=
+  isIntertwiningMap_levelGaugeAverage (fun j ↦ (P.towerTranslationHom n m j).comp θ) _
+    (Nat.lt_succ_of_le hj) (fun g ↦ P.up_towerTranslationHom hj (θ g))
+    fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU _ (Multiplicative.toAdd k).2)
+      (Nat.le_succ_of_le hj)
+
+variable (P)
+
+/-- **The one-loop factor `Z^{(j)}[h]_𝒪(U)` of the step `j` on the Bloch block `O`** (Supplement
+`S-eq:one-loop-factor` for the setting `(Z_j, Δ_j, Ȳ_j, D̄_j, Q̃_j, P̃_j, D̄_{j+1})` of
+`S-cor:one-step`, on the block as in `S-sec:symbols`, "Cosets"): `oneLoopFactor` of the blocks on
+`O` of `D̄_j`, of the form `Δ_j` of the level `j` (`levelForm` of `h`, `Q_j`, `D̄_j`), of `Q̃_j` and
+of `P̃_j`, at the operators of the levels at `U`. -/
+def levelBlochOneLoopFactor (n m : ℕ) {H : Type*} [AddCommGroup H] [Fintype H]
+    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ)
+    (U : Config N (P.chainScales n m).size) (j : ℕ)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) : ℝ :=
+  oneLoopFactor
+    (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U j) O)
+    (levelForm
+      (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+        (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀
+        (P.chainGaugeInvariantHessian n m U) O)
+      (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+        (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
+        (seqComp (P.chainLevelStep n m U) j) O)
+      (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+        (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
+        (P.chainLevelGaugeAction n m U j) O))
+    (blochBlockMap (bondTranslationRep (ψ j) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelStep n m U j) O)
+    (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+      (siteTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀
+      (P.chainLevelGaugeAverage n m U j) O)
+
+/-- **The hypotheses `S-eq:linear-setting` of the level `j` on the Bloch block `O`** (Supplement
+`S-sec:symbols`, "Cosets"): `IsLinearGaugeSetting` of the blocks on `O` of `D = D̄_0`, of the gauge
+invariant Hessian `h`, of the composites `Q_j` and `P_j` of the steps and of the coarse gauge
+averages, and of `D̄_j`, at the operators of the levels at `U`, the translations of the level `i`
+being indexed through `ψ i`.  It is the hypothesis of `blochCurrentTerm_eq_sub_log_oneLoopFactor`
+at the levels `j` and `j + 1`. -/
+abbrev IsLevelBlochLinearSetting (n m : ℕ) {H : Type*} [AddCommGroup H] [Fintype H]
+    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ)
+    (U : Config N (P.chainScales n m).size) (j : ℕ)
+    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) : Prop :=
+  IsLinearGaugeSetting
+    (blochBlockMap (siteTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U 0) O)
+    (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀
+      (P.chainGaugeInvariantHessian n m U) O)
+    (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
+      (seqComp (P.chainLevelStep n m U) j) O)
+    (blochBlockMap (siteTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (siteTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
+      (seqComp (P.chainLevelGaugeAverage n m U) j) O)
+    (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U j) O)
+
+end ZeroCouplingSetting
+
+/-! ### The open conditions at `U(B)` -/
+
+/-- **The averaged configurations of `U(B)` are regular at their steps for `B` near `0`** (Core
+`prop:relative-average`, `def:average`, `lem:average-domain`(ii); the paragraph before Supplement
+`S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k(0) = 0`): in the regime, on every torus of
+the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, every
+averaged configuration `M^j(U(B))`, `j ≤ n`, is regular at its step (`IsRegularStep`).  The
+averaged configurations tend to `1` as `B → 0`
+(`eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le` is the same argument for the plaquettes),
+at `1` every condition holds with room (the transports and the loops are `1`, the exponents `0`),
+and the averages of a configuration with values in `G` have values in `G`
+(`isGField_Mpow_inBall`); the transports lie in `G` near `1` (`RelativeAverage.G_radius`).  Not
+yet formalised: it rests on the continuity of the transports and the holonomies of the averaged
+configurations in `B`. -/
+theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ j ≤ n,
+          IsRegularStep G (Average.InBall P.r) (P.chainScales n m).blockRadius j
+            (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+              (Average.InBall P.r) Average.logU
+              (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
+  sorry
+
+/-- **The coarse gauge actions at `U(B)` are injective on the cosets `𝒪 ≠ ℤp`** (Supplement
+`S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are injective … so for
+`T_p`-invariant `U` near `1` these properties persist"; the hypotheses "`D`, `D̄` injective" of
+`S-eq:linear-setting`): in the regime, on every torus of the chain which admits the step `n + 1`,
+for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by
+the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block
+`O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp`, the coarse gauge action `D̄_j`, `j ≤ n + 1`, at `U(B)` is injective
+on the block of the `0`-forms, the translations of the level `j` being `ψ_j ∘ θ`.
+
+**The order of the quantifiers.**  One neighbourhood of `0` serves all `H`, `θ`, `ψ₀` and `O`.
+Only the subgroup `S = θ(ker ψ₀)` of the finite torus `T^{(n+1)}` matters, and the block of `O` at
+the level `j` is the span of the plane waves whose momenta have a fixed nontrivial restriction to
+`S`; so over `j ≤ n + 1` there are finitely many pairs (subgroup, block).  At `U = 1` the kernel of
+`D̄_j` consists of the constants, of momentum `0`, which restricts trivially to `S`, so `D̄_j` is
+injective on each such block; injectivity on a fixed subspace is an open condition in the
+configuration, and `U(B) → 1` as `B → 0`.  The neighbourhood is the finite intersection.  Not yet
+formalised. -/
+theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
+              Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
+                ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+                  G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
+  sorry
+
+/-- **The gauge invariant Hessian at `U(B)` is positive transversally to `D` on the cosets
+`𝒪 ≠ ℤp`** (Supplement `S-sec:symbols`, "Cosets": "`h` is positive on `(ran D)^⊥`, since its
+kernel there consists of harmonic `1`-forms, which are constant. … so for `T_p`-invariant `U` near
+`1` these properties persist"; the hypothesis "`h > 0` on `(ran D)^⊥`" of `S-eq:linear-setting`):
+in the regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B`
+of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by the translations `θ`
+and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block `O = {𝒪, -𝒪}` with
+`𝒪 ≠ ℤp`, `⟪x, h(U(B)) x⟫ > 0` for every nonzero `1`-form `x` of the block orthogonal to
+`D(Y_O)`, the translations of the fine lattice being `ψ_0 ∘ θ`.
+
+**The order of the quantifiers.**  As for
+`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`: only `S = θ(ker ψ₀)`
+matters, and there are finitely many pairs (subgroup of the finite torus, block).  At `U = 1` the
+kernel of `h` on `(ran D)^⊥` consists of the harmonic, that is constant, `1`-forms, of momentum
+`0`, which restricts trivially to `S`; so `h` is positive definite on the part of each such block
+orthogonal to `D`.  As `D` is injective on the block near `U = 1`, that part has constant
+dimension and moves continuously, and positivity on it is an open condition.  The neighbourhood is
+the finite intersection.  Not yet formalised. -/
+theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+            ∀ O ∈ ψ₀.nonzeroBlochPairs,
+              ∀ x ∈ (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+                  G.lieInput_of_compactSpace).blochBlock ψ₀ O,
+                (∀ y ∈ (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+                    G.lieInput_of_compactSpace).blochBlock ψ₀ O,
+                  ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
+                  0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
+  sorry
+
+/-- **The `j`-fold averages at `U(B)` are onto for `B` near `0`** (Supplement
+`S-eq:linear-setting`, "`Q` is onto", claimed on the cosets in `S-sec:symbols`, "Cosets"): in the
+regime, on every torus of the chain which admits the step `n + 1`, for the real fields `B` of
+`T^{(n+1)}` near `0`, the composite `Q_j = Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels at `U(B)` is
+onto, `j ≤ n + 1`.  At `U = 1` it is the composite of the straight averages (Core
+`prop:momentum-space`(i)), which are onto, and surjectivity is an open condition.  Not yet
+formalised. -/
+theorem eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ j ≤ n + 1,
+          Function.Surjective (seqComp (P.chainLevelStep n m (P.chainLandauConfig n m B)) j) := by
+  sorry
+
+/-! ### The setting on the cosets, and the terms of the current -/
+
+/-- **The hypotheses `S-eq:linear-setting` on the cosets `𝒪 ≠ ℤp` at `U(B)`** (Supplement
+`S-sec:symbols`, "Cosets": "the hypotheses (`S-eq:linear-setting`) hold on `𝒪` with
+`Y = Y_𝒪`"): in the regime, on every torus of the chain which admits the step `n + 1`, for the real
+fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on `T^{(n+1)}` by the
+translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block
+`O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n + 1`, the blocks of `D = D̄_0`, `h`,
+`Q_j`, `P_j` and `D̄_j` at `U(B)` satisfy the hypotheses (`isLinearGaugeSetting_blochBlockMap`):
+the identities hold on the whole torus (`seqComp_levelGaugeAverage_comp_adjoint`,
+`seqComp_levelStep_comp_levelGaugeAction`), the maps commute with `T_p`, and the open conditions
+are those of the source (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`,
+`eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`,
+`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`). -/
+theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j ≤ n + 1,
+              P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
+                (P.chainLandauConfig n m B) j O := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
+    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
+    eventually_isRegularStep_Mpow_chainLandauConfig,
+    eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig,
+    eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig,
+    eventually_surjective_seqComp_chainLevelStep_chainLandauConfig]
+    with P hinv hint hreg hinj hpos hsurj n m hm
+  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hreg n m hm, hinj n m hm, hpos n m hm,
+    hsurj n m hm] with B hB hBint hBreg hBinj hBpos hBsurj H _ _ θ ψ₀ hθ O hO j hj
+  have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
+    fun y hy ↦ hB (θ y) (hθ y hy)
+  obtain ⟨hh, hQ, hD⟩ := hBint θ ψ₀ hθ
+  have hk : j ≤ (P.chainScales n m).k := P.le_chainScales_k m hj
+  have hQj := isIntertwiningMap_seqComp (j := j)
+    (f := P.chainLevelStep n m (P.chainLandauConfig n m B))
+    (ρ := fun i ↦ (bondTranslationRep ((P.towerTranslationHom n m i).comp θ)
+      G.lieInput_of_compactSpace).comp ψ₀.ker.subtype.toMultiplicative) fun i hi ↦ hQ i (by omega)
+  have hPj := isIntertwiningMap_seqComp (j := j)
+    (f := P.chainLevelGaugeAverage n m (P.chainLandauConfig n m B))
+    (ρ := fun i ↦ (siteTranslationRep ((P.towerTranslationHom n m i).comp θ)
+      G.lieInput_of_compactSpace).comp ψ₀.ker.subtype.toMultiplicative) fun i hi ↦
+    ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage hU (by omega)
+  exact isLinearGaugeSetting_blochBlockMap isUnitary_siteTranslationRep
+    isUnitary_siteTranslationRep (hD 0 (Nat.zero_le _)) hQj hPj (hD j hj)
+    (isSymmetric_gaugeInvariantHessian _ _ _ _ _ _ _)
+    (gaugeInvariantHessian_comp_levelGaugeAction _ _ _ _ _ _ _) (hBsurj j hj)
+    (seqComp_levelGaugeAverage_comp_adjoint hk fun i hi ↦ hBreg i (by omega))
+    (seqComp_levelStep_comp_levelGaugeAction hk (fun i hi ↦ hBreg i (by omega))
+      fun _ _ ↦ rfl)
+    (hBinj θ ψ₀ hθ O hO 0 (Nat.zero_le _)) (hBinj θ ψ₀ hθ O hO j hj) (hBpos θ ψ₀ hθ O hO)
+
+/-- **The term of the current is the defect of the one-loop factor at `U(B)`** (Supplement
+`S-eq:current-term` with `S-cor:one-step`, on the cosets as in Step 1 of
+`S-prop:one-loop-window`): in the regime, on every torus of the chain which admits the step
+`n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every finite group `H` acting on
+`T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
+on every block `O = {𝒪, -𝒪}` with `𝒪 ≠ ℤp` and at every level `j ≤ n`,
+`𝒥^{(j)}_𝒪(U(B)) = log Z^{(j)}_𝒪(U(B)) - log Z^{(j)}[h]_𝒪(U(B))`, the term of the current
+(`levelBlochCurrentTerm`) and the one-loop factor of the step (`levelBlochOneLoopFactor`) being
+formed with the operators of the levels at `U(B)` and the translations of the top lattice
+(`blochCurrentTerm_eq_sub_log_oneLoopFactor` on the setting of
+`eventually_isLinearGaugeSetting_chainLandauConfig`). -/
+theorem eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+            ∀ O ∈ ψ₀.nonzeroBlochPairs, ∀ j (hj : j ≤ n),
+              P.levelBlochCurrentTerm n m (fun j ↦ (P.levelTranslationHom n m j).comp θ)
+                  (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                  j O =
+                P.levelBlochLogNormalisation n m j hj ((P.levelTranslationHom n m j).comp θ) ψ₀
+                    (P.chainLandauConfig n m B) O -
+                  Real.log (P.levelBlochOneLoopFactor n m
+                    (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B)
+                    j O) := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self,
+    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig,
+    eventually_isLinearGaugeSetting_chainLandauConfig]
+    with P hinv hint hset n m hm
+  filter_upwards [hinv n m hm n le_rfl, hint n m hm, hset n m hm]
+    with B hB hBint hBset H _ _ θ ψ₀ hθ O hO j hj
+  have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
+    fun y hy ↦ hB (θ y) (hθ y hy)
+  have e := blochCurrentTerm_eq_sub_log_oneLoopFactor
+    (Ps := P.chainLevelGaugeAverage n m (P.chainLandauConfig n m B)) (j := j)
+    (fun j O ↦ if hj : j ≤ n then P.levelBlochLogNormalisation n m j hj
+      ((P.levelTranslationHom n m j).comp θ) ψ₀ (P.chainLandauConfig n m B) O else 0)
+    (fun i hi ↦ (hBint θ ψ₀ hθ).2.1 i (by omega))
+    (fun i hi ↦ ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage hU (by omega))
+    (hBset θ ψ₀ hθ O hO j (by omega)) (hBset θ ψ₀ hθ O hO (j + 1) (by omega))
+  simp only [hj, ↓reduceDIte] at e
+  exact e
+
+end CoreLean.WilsonLoop
