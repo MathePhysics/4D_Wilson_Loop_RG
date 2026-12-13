@@ -163,6 +163,7 @@ import CoreLean.WilsonLoop.Core.FreeData
 import CoreLean.WilsonLoop.Core.FurtherPotentials
 import CoreLean.WilsonLoop.Core.GaugeActionEquiv
 import CoreLean.WilsonLoop.Core.GaugeTree
+import CoreLean.WilsonLoop.Core.GaugeWard
 import CoreLean.WilsonLoop.Core.GaussianConditioning
 import CoreLean.WilsonLoop.Core.GaussianConditioningPi
 import CoreLean.WilsonLoop.Core.GaussianFormBridge
@@ -586,6 +587,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
@@ -626,6 +628,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
@@ -837,6 +840,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Partit
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
+import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 import CoreLean.WilsonLoop.ForMathlib.Topology.Polish

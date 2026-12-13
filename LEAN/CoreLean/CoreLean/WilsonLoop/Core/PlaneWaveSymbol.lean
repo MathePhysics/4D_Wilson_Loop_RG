@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.PolarisationComp
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
 
@@ -43,9 +44,16 @@ linear algebra which read such polarisations at the plane wave of `p`:
   `C²` at `0` (`polarisation_comp`, with `polarisation_continuousLinearMap`: `Π_A = 0`).
 * `polarisationMatrix_comp_fieldMatrixMap`: `Π_{F ∘ A} = Aᵀ Π_F A` for the matrices of the
   coefficients.
+* `fieldMatrixMap_translationAverage_apply`: the average over `S` of a field is, in each direction,
+  the average `AddSubgroup.average` over `S` of a function of the sites.
 * `fieldEquiv_translation_fieldMatrixMap_translationAverage`: the average over `S` is invariant
-  under the translations of `S`; `translationAverage_mulVec_planeWaveField`: it fixes the plane
-  waves trivial on `S`.
+  under the translations of `S`; `fieldMatrixMap_translationAverage_of_forall`: it fixes the fields
+  invariant under them, and is idempotent; `translationAverage_mulVec_planeWaveField`: it fixes the
+  plane waves trivial on `S`.
+* `fieldMatrixMap_translationAverage_bondGradient`: the average of a gradient is the gradient of
+  the average.
+* `bondGradient_planeWave`: the gradient of the plane wave of `q` is its plane wave field with the
+  amplitude `d1sym p`.
 * `momentum_injective`: the momentum determines the label.
 * `isWindowMomentum_momentum_iff`: the momentum of `q` is a momentum of the window exactly when
   `q ≠ 0` and `2q ≠ 0`.
@@ -196,26 +204,75 @@ theorem sum_translationAverage_smul [DecidablePred (· ∈ S)] {M : Type*} [AddC
   refine Finset.sum_bij' (fun z hz ↦ ⟨b.2 - z, (Finset.mem_filter.1 hz).2⟩) (fun s _ ↦ b.2 - s)
     (by simp) (by simp) (by simp) (by simp) (by simp)
 
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+open Classical in
+/-- **The average over `S` of a field, direction by direction**: `(A_S B)(μ, y)` is the average over
+`S` of `y ↦ B(μ, y)` at `y` (`AddSubgroup.average`). -/
+theorem fieldMatrixMap_translationAverage_apply (B : Fin 4 × Site K → E) (b : Fin 4 × Site K) :
+    fieldMatrixMap E (translationAverage S) B b = S.average ℝ (fun y ↦ B (b.1, y)) b.2 := by
+  rw [fieldMatrixMap_apply, sum_translationAverage_smul, AddSubgroup.average_apply]
+
+variable {S}
+
+/-- **The average over `S` is invariant under the translations of `S`**, bond by bond. -/
+theorem fieldMatrixMap_translationAverage_add_of_mem (B : Fin 4 × Site K → E) {s : Site K}
+    (hs : s ∈ S) (b : Fin 4 × Site K) :
+    fieldMatrixMap E (translationAverage S) B (b.1, b.2 + s) =
+      fieldMatrixMap E (translationAverage S) B b := by
+  classical
+  simp only [fieldMatrixMap_translationAverage_apply, AddSubgroup.average_add_of_mem _ hs]
+
 /-- **The average is invariant under the translations of `S`**: for `s ∈ S`, the translation by
 `s` fixes `AB` for every field `B`. -/
-theorem fieldEquiv_translation_fieldMatrixMap_translationAverage {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {s : Site K}
-    (hs : s ∈ S) (B : Fin 4 × Site K → E) :
+theorem fieldEquiv_translation_fieldMatrixMap_translationAverage {s : Site K} (hs : s ∈ S)
+    (B : Fin 4 × Site K → E) :
     (LatticeSymm.translation s).fieldEquiv E (fieldMatrixMap E (translationAverage S) B) =
       fieldMatrixMap E (translationAverage S) B := by
-  classical
   funext b
   rw [LatticeSymm.fieldEquiv_translation, permField_apply]
-  simp only [Units.val_one, Pi.one_apply, one_smul, fieldMatrixMap_apply,
-    sum_translationAverage_smul, translateBond, Equiv.prodCongr_symm, Equiv.refl_symm,
-    Equiv.prodCongr_apply, Equiv.coe_refl, Equiv.addLeft_symm,
-    Equiv.coe_addLeft]
-  congr 1
-  refine Fintype.sum_equiv (Equiv.addLeft ⟨s, hs⟩) _ _ fun t ↦ ?_
-  simp only [Equiv.coe_addLeft, AddSubgroup.coe_add]
-  congr 2
-  rw [Prod.map_snd]
-  abel
+  simp only [Units.val_one, Pi.one_apply, one_smul, translateBond, Equiv.prodCongr_symm,
+    Equiv.refl_symm, Equiv.prodCongr_apply, Equiv.coe_refl, Equiv.addLeft_symm, Equiv.coe_addLeft,
+    Prod.map, id, neg_add_eq_sub, sub_eq_add_neg]
+  exact fieldMatrixMap_translationAverage_add_of_mem B (S.neg_mem hs) b
+
+/-- **The average over `S` fixes the fields invariant under the translations of `S`**. -/
+theorem fieldMatrixMap_translationAverage_of_forall {B : Fin 4 × Site K → E}
+    (hB : ∀ s ∈ S, ∀ b : Fin 4 × Site K, B (b.1, b.2 + s) = B b) :
+    fieldMatrixMap E (translationAverage S) B = B := by
+  classical
+  funext b
+  rw [fieldMatrixMap_translationAverage_apply,
+    AddSubgroup.average_eq_self fun s hs y ↦ hB s hs (b.1, y)]
+
+/-- **The average over `S` is idempotent.** -/
+theorem fieldMatrixMap_translationAverage_idem (B : Fin 4 × Site K → E) :
+    fieldMatrixMap E (translationAverage S) (fieldMatrixMap E (translationAverage S) B) =
+      fieldMatrixMap E (translationAverage S) B :=
+  fieldMatrixMap_translationAverage_of_forall fun _ hs b ↦
+    fieldMatrixMap_translationAverage_add_of_mem B hs b
+
+open Classical in
+/-- **The average of a gradient is the gradient of the average**: `A_S (dl) = d(l_S)`. -/
+theorem fieldMatrixMap_translationAverage_bondGradient (l : Site K → E) :
+    fieldMatrixMap E (translationAverage S) (bondGradient E l) =
+      bondGradient E (S.average ℝ l) := by
+  funext b
+  rw [fieldMatrixMap_translationAverage_apply, bondGradient_apply]
+  simp only [bondGradient_apply]
+  rw [← AddSubgroup.average_comp_add_right]
+  exact congrFun (AddSubgroup.average_sub (fun y ↦ l (y + Pi.single b.1 1)) l) b.2
+
+variable (S)
+
+/-- **The gradient of the plane wave of `q`** is its plane wave field with the amplitude
+`v(p) = d1sym p`, `p` the momentum of `q`: `(dψ_q)(μ, x) = (e^{ip_μ} - 1) e^{ip·x}`. -/
+theorem bondGradient_planeWave (q : Site K) :
+    bondGradient ℂ (planeWave q) = planeWaveField q (MomentumSymbols.d1sym (momentum q)) := by
+  funext b
+  rw [bondGradient_apply, AddChar.map_add_eq_mul, planeWave_single, planeWaveField,
+    MomentumSymbols.d1sym]
+  ring
 
 /-- **The average fixes the plane waves which are trivial on `S`**: if `e^{ip·s} = 1` for `s ∈ S`,
 then `A(c e^{ip·y}) = c e^{ip·y}`. -/
@@ -249,7 +306,7 @@ theorem fieldEquiv_translation_planeWaveAverage {E : Type*} [NormedAddCommGroup 
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {q y : Site K} (hy : y ∈ (planeWave q).ker)
     (B : Fin 4 × Site K → E) :
     (LatticeSymm.translation y).fieldEquiv E (planeWaveAverage E q B) = planeWaveAverage E q B :=
-  fieldEquiv_translation_fieldMatrixMap_translationAverage _ hy B
+  fieldEquiv_translation_fieldMatrixMap_translationAverage hy B
 
 end Average
 
