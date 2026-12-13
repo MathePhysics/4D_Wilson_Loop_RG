@@ -552,6 +552,7 @@ import CoreLean.WilsonLoop.Core.WalkTermFamily
 import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WallGraph
 import CoreLean.WilsonLoop.Core.WindowIdentity
+import CoreLean.WilsonLoop.Core.WindowLimit
 import CoreLean.WilsonLoop.Core.WordExpansionOrderZero
 import CoreLean.WilsonLoop.Core.WordExpansionStep
 import CoreLean.WilsonLoop.Core.WordGauge

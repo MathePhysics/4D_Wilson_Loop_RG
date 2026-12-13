@@ -25,10 +25,14 @@ restrictions `log Z^{(j)}_𝒪` of the normalisations of the levels to the coset
 
 ## Main statements
 
-* `ZeroCouplingSetting.sum_log_levelNormalisation_eq_add_levelBlochFunctional`: **the
-  telescoping** `Σ_{j ≤ n} log Z^{(j)}(U) = Σ_{j ≤ n} log Z^{(j)}_{ℤp}(U) + F_{n+1}(U) - F_0(U) +
-  𝒥_{n+1}(U)` on the cosets `𝒪 ≠ ℤp`, at a configuration invariant under `T_p`
-  (`sum_log_levelNormalisation_eq_add` at the operators of the levels).
+* `ZeroCouplingSetting.levelBlochCurrentTerm_eq`:
+  `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` at the levels of the chain.
+
+The telescoping `Σ_{j ≤ n} log Z^{(j)} = Σ_{j ≤ n} log Z^{(j)}_{ℤp} + F_{n+1} - F_0 + 𝒥_{n+1}` at
+these operators is `sum_log_levelNormalisation_eq_add` (`Core/BlochNormalisation.lean`), at the
+configuration of the window in
+`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`
+(`Core/LevelBlochTranslations.lean`).
 
 ## Implementation notes
 
@@ -142,37 +146,6 @@ theorem levelBlochCurrentTerm_eq {n m : ℕ}
       P.levelBlochLogNormalisation n m j hj (φ j) ψ₀ U O -
         (P.levelBlochFunctional n m ψ ψ₀ U (j + 1) O - P.levelBlochFunctional n m ψ ψ₀ U j O) := by
   simp only [levelBlochCurrentTerm, blochCurrentTerm, hj, ↓reduceDIte, levelBlochFunctional]
-
-/-- **The sum over the levels of `log Z^{(j)}(U)` telescopes on the cosets, at the operators of
-the levels** (Supplement `S-prop:one-loop-window`, Step 1, the identity behind
-`S-eq:window-identity`): at a configuration `U` which satisfies at every level `j + 1 ≤ n + 1` the
-hypotheses of `log_levelNormalisation_eq_add_sum` (the translations `φ j` of `T^{(j+1)}` in
-`T_p = ker ψ₀` fixing `U`, the regime of the symmetries of `Z^{(j)}`, a real setting with `Γ`
-positive definite),
-`Σ_{j ≤ n} log Z^{(j)}(U) = Σ_{j ≤ n} log Z^{(j)}_{ℤp}(U) + F_{n+1}(U) - F_0(U) + 𝒥_{n+1}(U)`, with
-`F_j = Σ_{𝒪 ≠ ℤp} F_{j,𝒪}` (`levelBlochFunctional`) and `𝒥_{n+1} = Σ_{j ≤ n} Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪`
-(`levelBlochCurrentTerm`) formed with `h(U)`, `Q̃_j` and `D̄_j` (`sum_log_levelNormalisation_eq_add`
-at these operators). -/
-theorem sum_log_levelNormalisation_eq_add_levelBlochFunctional {n m : ℕ}
-    (φ : ∀ j : ℕ, H →+ Site ((P.chainScales n m).cellNum (j + 1)))
-    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ)
-    {U : Config N (P.chainScales n m).size} (hU : LatticeKappa.IsGField G U)
-    (hinv : ∀ j : Fin (n + 1), ∀ y ∈ ψ₀.ker, AverageHolo.act (((P.chainScales n m).cells (j + 1)
-      (Nat.succ_le_succ j.is_le)).liftSymm (LatticeSymm.translation (φ j y))).bond U = U)
-    (hl : ∀ j : Fin (n + 1),
-      (P.levelUnitData n m j j.is_le U).config.AvgLoopsLtIn P.r (P.chainScales n m).L)
-    (hd : ∀ j : Fin (n + 1), (P.levelUnitData n m j j.is_le U).HasMeanTransports)
-    (hV : ∀ j : Fin (n + 1), IsRealUnitAverage G P.r (P.chainScales n m).L
-      (P.levelUnitData n m j j.is_le U).config (P.levelSets n m j j.is_le).coarse)
-    (hΓ : ∀ j : Fin (n + 1), (unitRealForm G.lieInput_of_compactSpace
-      (P.levelUnitData n m j j.is_le U) (P.levelSets n m j j.is_le).starBonds).PosDef) :
-    ∑ j : Fin (n + 1), Real.log (P.levelNormalisation n m j j.is_le U) =
-      ∑ j : Fin (n + 1), P.levelBlochLogNormalisation n m j j.is_le (φ j) ψ₀ U (ψ₀.blochPair 0) +
-        (∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m ψ ψ₀ U (n + 1) O -
-          ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochFunctional n m ψ ψ₀ U 0 O +
-          ∑ j ∈ range (n + 1), ∑ O ∈ ψ₀.nonzeroBlochPairs,
-            P.levelBlochCurrentTerm n m φ ψ ψ₀ U j O) :=
-  P.sum_log_levelNormalisation_eq_add φ ψ₀ hU hinv hl hd hV hΓ _ _ _ _ _
 
 end ZeroCouplingSetting
 

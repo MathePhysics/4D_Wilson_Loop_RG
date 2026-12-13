@@ -30,6 +30,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
   plane wave of `q`, acting on the fields with values in `E`.
 * `CoreLean.WilsonLoop.atMomentum f p`: a family `f` of the labels of a torus read at the momentum
   `p` (`f q` at `p = momentum q`, `0` at the momenta of no label).
+* `CoreLean.WilsonLoop.IsWindowMomentum p`: `p ≢ 0` and `2p ≢ 0` modulo `2π`, the momenta of the
+  window.
 * `CoreLean.WilsonLoop.planeWaveMatrix q`: the plane waves `e_μ e^{ip·y}` of the label `q`, as the
   columns of a matrix.
 * `CoreLean.WilsonLoop.planeWaveSymbol F q`: `K⁻⁴ W_q^* Π_F W_q`, the symbol of the polarisation of
@@ -45,6 +47,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
   under the translations of `S`; `translationAverage_mulVec_planeWaveField`: it fixes the plane
   waves trivial on `S`.
 * `momentum_injective`: the momentum determines the label.
+* `isWindowMomentum_momentum_iff`: the momentum of `q` is a momentum of the window exactly when
+  `q ≠ 0` and `2q ≠ 0`.
 * `star_dotProduct_planeWaveSymbol_mulVec`: `c^* Π̂_q c = K⁻⁴ Π(B^*, B)` for `B = c e^{ip·y}`.
 * `planeWaveSymbol_eq_polarisationSymbol`: for a function with translation invariant coefficients
   the symbol at the plane wave is `polarisationSymbol` (`S-eq:symbol-plane-wave`).
@@ -284,6 +288,93 @@ theorem atMomentum_eq_zero {f : (Fin d → ZMod K) → α} {p : Fin d → ℝ}
     (hp : ∀ q : Fin d → ZMod K, momentum q ≠ p) : atMomentum f p = 0 :=
   Finset.sum_eq_zero fun q hq ↦ absurd (Finset.mem_filter.1 hq).2 (hp q)
 
+/-- `2πa/K ≡ 0` modulo `2π` exactly when `K` divides `a`. -/
+theorem coe_two_pi_mul_div_eq_zero_iff (a : ℤ) :
+    ((2 * Real.pi * a / K : ℝ) : Real.Angle) = 0 ↔ (a : ZMod K) = 0 := by
+  have hK : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne K)
+  rw [Real.Angle.coe_eq_zero_iff, ZMod.intCast_zmod_eq_zero_iff_dvd]
+  constructor
+  · rintro ⟨t, ht⟩
+    rw [zsmul_eq_mul, eq_div_iff hK] at ht
+    refine ⟨t, ?_⟩
+    have : (a : ℝ) = K * t := mul_left_cancel₀ Real.two_pi_pos.ne' (by linear_combination -ht)
+    exact_mod_cast this
+  · rintro ⟨t, rfl⟩
+    refine ⟨t, ?_⟩
+    rw [zsmul_eq_mul, eq_div_iff hK]
+    push_cast
+    ring
+
+/-- A component of the momentum of a label is `0` modulo `2π` exactly when the component of the
+label is `0`. -/
+theorem coe_momentum_apply_eq_zero_iff {q : Fin d → ZMod K} {i : Fin d} :
+    ((momentum q i : ℝ) : Real.Angle) = 0 ↔ q i = 0 := by
+  rw [momentum, coe_two_pi_mul_div_eq_zero_iff, ZMod.coe_valMinAbs]
+
+/-- **The momentum of a label is `0` modulo `2π` exactly at the label `0`.** -/
+@[simp]
+theorem coe_momentum_eq_zero_iff {q : Fin d → ZMod K} :
+    (fun i ↦ (momentum q i : Real.Angle)) = 0 ↔ q = 0 := by
+  simp only [funext_iff, Pi.zero_apply, coe_momentum_apply_eq_zero_iff]
+
+/-- A component of the doubled momentum of a label is `0` modulo `2π` exactly when twice the
+component of the label is `0`. -/
+theorem coe_two_mul_momentum_apply_eq_zero_iff {q : Fin d → ZMod K} {i : Fin d} :
+    ((2 * momentum q i : ℝ) : Real.Angle) = 0 ↔ 2 * q i = 0 := by
+  have h : 2 * momentum q i = 2 * Real.pi * ((2 * (q i).valMinAbs : ℤ) : ℝ) / K := by
+    rw [momentum]
+    push_cast
+    ring
+  rw [h, coe_two_pi_mul_div_eq_zero_iff]
+  push_cast
+  rfl
+
+/-- **The doubled momentum of a label is `0` modulo `2π` exactly at the labels of order at most
+two**: `2p ≡ 0` for `p = momentum q` if and only if `2q = 0`. -/
+@[simp]
+theorem coe_two_mul_momentum_eq_zero_iff {q : Fin d → ZMod K} :
+    (fun i ↦ ((2 * momentum q i : ℝ) : Real.Angle)) = 0 ↔ 2 • q = 0 := by
+  simp only [funext_iff, coe_two_mul_momentum_apply_eq_zero_iff, nsmul_eq_mul, Nat.cast_ofNat,
+    Pi.mul_apply, Pi.ofNat_apply]
+
+/-- **A momentum of the window** (Supplement `S-prop:top-level`, `S-prop:one-loop-window`): a
+momentum `p` with `p ≢ 0` and `2p ≢ 0` modulo `2π`, read componentwise as angles.  At the momentum
+of a label `q` of a torus it says `q ≠ 0` and `2q ≠ 0` (`isWindowMomentum_momentum_iff`): the
+coset `ℤp` is not `{0}`, and the momenta `±p` differ. -/
+structure IsWindowMomentum (p : Fin d → ℝ) : Prop where
+  /-- `p ≢ 0` modulo `2π`. -/
+  coe_ne_zero : (fun i ↦ (p i : Real.Angle)) ≠ 0
+  /-- `2p ≢ 0` modulo `2π`. -/
+  coe_two_mul_ne_zero : (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0
+
+/-- The momentum of a label `q` is a momentum of the window exactly when `q ≠ 0` and `2q ≠ 0`. -/
+theorem isWindowMomentum_momentum_iff {q : Fin d → ZMod K} :
+    IsWindowMomentum (momentum q) ↔ q ≠ 0 ∧ 2 • q ≠ 0 :=
+  ⟨fun h ↦ ⟨mt coe_momentum_eq_zero_iff.2 h.coe_ne_zero,
+      mt coe_two_mul_momentum_eq_zero_iff.2 h.coe_two_mul_ne_zero⟩,
+    fun h ↦ ⟨mt coe_momentum_eq_zero_iff.1 h.1, mt coe_two_mul_momentum_eq_zero_iff.1 h.2⟩⟩
+
+namespace IsWindowMomentum
+
+variable {p : Fin d → ℝ}
+
+/-- A momentum of the window is not `0`. -/
+theorem ne_zero (hp : IsWindowMomentum p) : p ≠ 0 := by
+  rintro rfl
+  exact hp.coe_ne_zero (funext fun _ ↦ by simp)
+
+/-- A label whose momentum is a momentum of the window is not `0`. -/
+theorem label_ne_zero (hp : IsWindowMomentum p) {q : Fin d → ZMod K} (hq : momentum q = p) :
+    q ≠ 0 :=
+  (isWindowMomentum_momentum_iff.1 (hq ▸ hp)).1
+
+/-- A label whose momentum is a momentum of the window is not of order at most two. -/
+theorem two_nsmul_label_ne_zero (hp : IsWindowMomentum p) {q : Fin d → ZMod K}
+    (hq : momentum q = p) : 2 • q ≠ 0 :=
+  (isWindowMomentum_momentum_iff.1 (hq ▸ hp)).2
+
+end IsWindowMomentum
+
 end Momentum
 
 /-! ### The symbol at one plane wave -/
@@ -348,6 +439,15 @@ theorem planeWaveSymbol_add {F F' : (Fin 4 × Site K → E) → ℝ} (hF : ContD
     simp [polarisationCoeff_add hF hF']
   rw [planeWaveSymbol, h, Matrix.mul_add, Matrix.add_mul, smul_add]
   rfl
+
+/-- **The symbol at the plane wave is additive on finite sums** of functions of class `C²` at `0`
+(`polarisationForm_sum`). -/
+theorem planeWaveSymbol_sum {ι : Type*} (s : Finset ι) {F : ι → (Fin 4 × Site K → E) → ℝ}
+    (hF : ∀ i ∈ s, ContDiffAt ℝ 2 (F i) 0) (q : Site K) :
+    planeWaveSymbol (∑ i ∈ s, F i) q = ∑ i ∈ s, planeWaveSymbol (F i) q :=
+  Matrix.ext_of_star_dotProduct_mulVec fun c ↦ by
+    simp only [star_dotProduct_planeWaveSymbol_mulVec, polarisationForm_sum s hF, Matrix.sum_mulVec,
+      dotProduct_sum, Finset.mul_sum]
 
 /-- **The symbol at the plane wave along a matrix which fixes the plane waves**: if `A` fixes the
 plane waves `c e^{ip·y}` of `q`, then `Π̂_{F ∘ A}(q) = Π̂_F(q)`, for `F` of class `C²` at `0`

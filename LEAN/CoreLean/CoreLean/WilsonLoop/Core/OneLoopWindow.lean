@@ -1,5 +1,5 @@
 import CoreLean.MomentumTorus
-import CoreLean.WilsonLoop.Core.OneLoopTotal
+import CoreLean.WilsonLoop.Core.WindowLimit
 
 /-!
 # The one-loop window: the reduction to the estimates of the symbols
@@ -40,8 +40,9 @@ proves the window from (a), (b), (c) by the arithmetic of Steps 3–4 (`S-eq:win
   are upstream's `TorusFourier.ch`, `planeWave_apply_eq_ch` in `Core/PolarisationFourier.lean`).
 * `minimalFormLowerConst_le_re_windowForm`: **(c)**, `Δ̂_k(p₀)_{22} ≥ γ'_0`.
 * `exists_gaussianTotal_symbol_sub_oneLoop_le`: **(b)**, Steps 1–3 of `S-prop:one-loop-window`,
-  from Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`, sorried), `S-prop:bare-from-top`
-  (`exists_norm_bareFromTopForm_sub_le`) and `S-prop:current-total` (`norm_currentTotalForm_le`).
+  from Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`, `Core/WindowLimit.lean`),
+  `S-prop:bare-from-top` (`exists_norm_bareFromTopForm_sub_le`) and `S-prop:current-total`
+  (`norm_currentTotalForm_le`).
 * `abs_sub_le_of_eventually_norm_sub_le`, `abs_sum_Ico_sub_mul_le`: the arithmetic of Steps 3–4
   and of the reduction to the partial sums.
 * `exists_abs_sum_zeroCouplingCoeff_sub_le`: **the one-loop window** ([WL]
@@ -113,9 +114,9 @@ def windowMomenta : Set (Fin 4 → ℝ) :=
 theorem isCompact_windowMomenta : IsCompact windowMomenta :=
   isCompact_Icc.image (continuous_single (A := fun _ : Fin 4 ↦ ℝ) 0)
 
-/-- On the window momenta `p ≢ 0` and `2p ≢ 0` modulo `2π`. -/
-theorem windowMomenta_ne_zero {p : Fin 4 → ℝ} (hp : p ∈ windowMomenta) :
-    (fun i ↦ (p i : Real.Angle)) ≠ 0 ∧ (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0 := by
+/-- The window momenta are momenta of the window: `p ≢ 0` and `2p ≢ 0` modulo `2π`. -/
+theorem isWindowMomentum_of_mem_windowMomenta {p : Fin 4 → ℝ} (hp : p ∈ windowMomenta) :
+    IsWindowMomentum p := by
   obtain ⟨t, ⟨ht₁, ht₂⟩, rfl⟩ := hp
   have hπ := Real.pi_pos
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -301,7 +302,7 @@ set `𝒦` and every `c ∈ ℂ^4` are taken, as Steps 1–3 allow. -/
 theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
-      (∀ p ∈ 𝒦, (fun i ↦ (p i : Real.Angle)) ≠ 0 ∧ (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0) →
+      (∀ p ∈ 𝒦, IsWindowMomentum p) →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ∀ p ∈ 𝒦, ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
         ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
           ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
@@ -309,20 +310,18 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
                 (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
                   minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c)‖ ≤
               (C + ε m) * ∑ μ, ‖c μ‖ ^ 2 := by
-  obtain ⟨Ψ, hΨ, hdec⟩ := exists_gaussianTotal_symbol_sub_windowForms_le (L := L) hsimple
+  obtain ⟨Ψ, hΨ, CJ, hCJ, hdec⟩ := exists_gaussianTotal_symbol_sub_windowForms_le (L := L) hsimple
   filter_upwards [hdec] with P hP 𝒦 h𝒦 hp𝒦
-  obtain ⟨CJ, hCJ, R, hR, hP⟩ := hP
+  obtain ⟨hR, hP⟩ := hP
   obtain ⟨CT, hCT, hP⟩ := hP 𝒦 h𝒦 hp𝒦
-  have hp0 {p : Fin 4 → ℝ} (hp : p ∈ 𝒦) : p ≠ 0 := by
-    rintro rfl
-    exact (hp𝒦 0 hp).1 (funext fun _ ↦ by simp)
-  obtain ⟨CF, hCF, hbare⟩ := exists_norm_bareFromTopForm_sub_le hΨ h𝒦 fun h ↦ hp0 h rfl
+  obtain ⟨CF, hCF, hbare⟩ := exists_norm_bareFromTopForm_sub_le hΨ h𝒦 fun h ↦
+    (hp𝒦 0 h).ne_zero rfl
   have hL : 1 < L := by have := P.three_le_L; omega
   refine ⟨CT + CF + currentTotalConst L CJ,
     add_nonneg (add_nonneg hCT hCF) (currentTotalConst_nonneg hL hCJ), fun n p hp ↦ ?_⟩
-  obtain ⟨T, hT, ε, hε, hdec⟩ := hP n p hp
+  obtain ⟨hT, ε, hε, hdec⟩ := hP n p hp
   refine ⟨ε, hε, fun m hm q hq c ↦ ?_⟩
-  have hq0 : q ≠ 0 := fun h ↦ hp0 hp (by rw [← hq, h, (momentum_eq_zero_iff).2 rfl])
+  have hq0 : q ≠ 0 := (hp𝒦 p hp).label_ne_zero hq
   -- `ln(1/η_{n+1}²) = 2(n + 1) ln L`
   have hlog : Real.log (((2 * Blocks.half L (n + 1) + 1 : ℕ) : ℝ) ^ 2) =
       2 * Real.log L * (n + 1) := by
@@ -331,9 +330,9 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     ring
   set Δ := star c ⬝ᵥ (minimalSymbol (Blocks.half L (n + 1)) p *ᵥ c)
   set B := bareFromTopForm Ψ (Blocks.half L (n + 1)) p c
-  set J := currentTotalForm (P.chainScales n m) (n + 1) R q c
+  set J := currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c
   set x := star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c)
-  set y := star c ⬝ᵥ (T *ᵥ c)
+  set y := star c ⬝ᵥ (P.topLevelSymbol n p *ᵥ c)
   have e : star c ⬝ᵥ ((polarisationSymbol (P.gaussianTotal n m) (planeWave q) -
       (2 * G.oneLoopCoefficient * Real.log L * (n + 1)) •
         minimalSymbol (Blocks.half L (n + 1)) p) *ᵥ c) =
@@ -345,7 +344,7 @@ theorem exists_gaussianTotal_symbol_sub_oneLoop_le [ConnectedSpace G.carrier]
     ring
   have h₁ := hdec m hm q hq c
   have h₂ : ‖y‖ ≤ CT * nsq c :=
-    (norm_star_dotProduct_mulVec_le T c).trans (mul_le_mul_of_nonneg_right hT (nsq_nonneg c))
+    (norm_star_dotProduct_mulVec_le _ c).trans (mul_le_mul_of_nonneg_right hT (nsq_nonneg c))
   have h₃ := hbare (Blocks.half L (n + 1)) p hp (fun μ ↦ hq ▸ abs_momentum_le q μ) c
   have h₄ := norm_currentTotalForm_le (P.chainScales n m) (k := n + 1) (Nat.le_add_left _ _) hCJ
     hR hq0 c
@@ -376,7 +375,8 @@ theorem exists_abs_sum_zeroCouplingCoeff_sub_le [ConnectedSpace G.carrier] (hsim
   filter_upwards [exists_gaussianTotal_symbol_sub_le hsimple,
     exists_gaussianTotal_symbol_sub_oneLoop_le hsimple] with P ha hb
   obtain ⟨CG, hCG, ε₁, hε₁, h₁⟩ := ha
-  obtain ⟨CT, hCT, hb⟩ := hb windowMomenta isCompact_windowMomenta fun _ ↦ windowMomenta_ne_zero
+  obtain ⟨CT, hCT, hb⟩ := hb windowMomenta isCompact_windowMomenta
+    fun _ ↦ isWindowMomentum_of_mem_windowMomenta
   have hγ := minimalFormLowerConst_pos
   have hk (k : ℕ) : |∑ j ∈ Finset.range k, zeroCouplingCoeff P j -
       2 * G.oneLoopCoefficient * Real.log L * k| ≤ (CG + CT) / minimalFormLowerConst := by

@@ -1,10 +1,4 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
-import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
-import CoreLean.WilsonLoop.Core.LevelBlochFunctional
-import CoreLean.WilsonLoop.Core.LevelBlochTranslations
-import CoreLean.WilsonLoop.Core.LevelLinearSetting
-import CoreLean.WilsonLoop.Core.LevelStepLie
-import CoreLean.WilsonLoop.Core.WindowIdentity
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -26,9 +20,10 @@ the chain `𝔗_∞` (`S-eq:window-identity` and its limit, Step 2):
 This file defines the two forms in momentum space, for any symbols, states the properties of the
 symbols which the source proves (`S-prop:bare-polarisation`, `S-prop:current-terms`) as named
 predicates, proves `S-prop:current-total` from `S-lem:level-sums` and `S-prop:bare-from-top` from
-`S-lem:alias-summability`; and it states Steps 1–2, the decomposition of the Gaussian total into the
-three forms in the limit along the chain.  `Core/OneLoopWindow.lean` composes them into the one-loop
-total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
+`S-lem:alias-summability`.  Steps 1–2, the decomposition of the Gaussian total into the three
+forms in the limit along the chain, are in `Core/WindowLimit.lean`
+(`exists_gaussianTotal_symbol_sub_windowForms_le`), and `Core/OneLoopWindow.lean` composes them into
+the one-loop total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
 
 ## Main definitions
 
@@ -48,31 +43,14 @@ total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
   `S-lem:level-sums` (`norm_sum_symbolForm_levelField_le`).
 * `exists_norm_bareFromTopForm_sub_le`: **`S-prop:bare-from-top`**, from
   `S-lem:alias-summability` (`sum_sq_aliasCurvatureNorm`, `sum_rpow_mul_sq_aliasCurvatureNorm_le`).
-* `ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`: **`S-prop:current-terms`**
-  for the symbols `Π^{(j)}_𝒥` (sorried).
-* `exists_gaussianTotal_symbol_sub_windowForms_le`: **Steps 1–2 of `S-prop:one-loop-window`**,
-  with the symbols of `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms`
-  (sorried).
 
 ## Implementation notes
 
-* **The symbols.**  The source's symbols `Π_{F_k}(p)`, `Ψ̃_0` and `Π^{(j)}_𝒥` are the
-  infinite-volume limits of the polarisations of the functionals `F_k`, `F_0` and `𝒥^{(j)}` on the
-  Bloch cosets of `p`, at the configuration `U(τ) = e^{i a_0 𝓗_k(τ B)}` in the Landau gauge.  The
-  parts of the window identity are defined as functions of the fields of `T^{(k)}`, and the
-  identity `S-eq:window-identity` holds for their symbols at the plane waves
-  (`Core/WindowIdentity.lean`: `ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window`);
-  the symbols `Π_{F_k}(p)` and `Π^{(j)}_𝒥` are defined as the limits of theirs along the chain
-  (`ZeroCouplingSetting.topLevelSymbol`, `ZeroCouplingSetting.currentTermSymbol`), and
-  `S-prop:top-level` and `S-prop:current-terms` are stated for them
-  (`ZeroCouplingSetting.exists_norm_topLevelSymbol_le`,
-  `ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`, sorried).  The bare symbol
-  `Ψ̃_0`, a symbol of `2`-forms of the bare lattice, is not yet defined.  Steps 1–2 are still
-  stated with the three symbols existentially quantified, together with the properties which
-  `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms` prove of them: one
-  statement, implied by the source's.  The two estimates whose proofs are reductions to those
-  properties, `S-prop:bare-from-top` and `S-prop:current-total`, are stated and proved here for
-  every symbol with the properties.
+* **The symbols.**  The forms are defined, and the estimates proved, for every symbol with the
+  properties which `S-prop:bare-polarisation` and `S-prop:current-terms` prove of the source's
+  symbols (`IsBarePolarisationSymbol`, `IsCurrentTermSymbol`).  The symbols themselves, and
+  Steps 1–2 of `S-prop:one-loop-window` which read the Gaussian total through these forms, are in
+  `Core/WindowIdentity.lean` and `Core/WindowLimit.lean`.
 * **Amplitudes.**  As in `Core/GaussianTotal.lean`, the amplitude is one component `c ∈ ℂ^4` of the
   source's `B̂ ∈ (𝔤^c)^4` in an orthonormal basis of `𝔤`, `‖B̂‖² = nsq c`, and the forms are those
   of the source divided by `|T^{(k)}|`.
@@ -430,146 +408,5 @@ theorem norm_currentTotalForm_le (S : Scales) {k : ℕ} (hk : k ≤ S.mT + S.k)
   refine h.trans_eq ?_
   simp only [mul_zero, zero_div, add_zero, currentTotalConst]
   ring
-
-/-! ### Steps 1–2: the decomposition of the Gaussian total -/
-
-open _root_.CoreLean.GaugeGroup
-
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-/-- **The terms of the current** (Supplement `S-prop:current-terms`, with steps (e), (f) of its
-proof): there is a constant `C ≥ 0`, depending on `L` and `G` only, such that in the regime, for
-every level `j`, the symbol `Π^{(j)}_𝒥` of the term of the current
-(`ZeroCouplingSetting.currentTermSymbol`) annihilates the gradients on both sides and has
-`‖Π^{(j)}_𝒥(θ)‖ ≤ C |θ|³` for `|θ| ≤ π` and `‖Π^{(j)}_𝒥(θ)‖ ≤ C` for all `θ`
-(`IsCurrentTermSymbol`).  The source's constant comes from the constants of the propagators of the
-core at `U = 1`, which depend on `L` and `G` only.  The symbols are the limits of the coset sums,
-which exist by `ZeroCouplingSetting.tendsto_currentWindowSymbol`; at `θ = 0` the symbol is `0`
-(`ZeroCouplingSetting.currentTermSymbol_zero`). -/
-theorem ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L,
-      ∀ j, IsCurrentTermSymbol (P.currentTermSymbol j) C := by
-  sorry
-
-/-- **Steps 1–2 of the one-loop window** (Supplement `S-prop:one-loop-window`, Step 1:
-`S-eq:window-identity` on each torus; Step 2: its limit along the chain), with the symbols of the
-three functionals and their properties: there is a symbol `Ψ` of the bare polarisation
-(`S-prop:bare-polarisation`, `IsBarePolarisationSymbol` with the one-loop coefficient `c`), and in
-the regime there are symbols `R_j = Π^{(j)}_𝒥` of the terms of the current with the bounds of
-`S-prop:current-terms` with one constant, and for every compact set `𝒦` of momenta with `p ≢ 0`
-and `2p ≢ 0` modulo `2π` a number `C_T` (`S-prop:top-level`) such that for every step `n + 1` and
-`p ∈ 𝒦` there is a matrix `T = Π_{F_{n+1}}(p)` with `‖T‖ ≤ C_T` and numbers `ε(m) → 0` with
-`|c^* Π̂_ℒ(p) c - (c^* T c + Π_{-F_0}[c] + Π_{𝒥}[c])| ≤ ε(m) |c|²`
-on every torus `𝕋_m` of the chain which admits the step and on which `p` is a momentum, for every
-amplitude `c`, with the forms `bareFromTopForm` and `currentTotalForm` of the source.
-
-This composes, in the form in which Step 3 uses them, the following steps of the source:
-* Step 1: `S-prop:gaussian-total` (`ℒ_k = Σ_{j<k} log Z^{(j)} + const`), the gauge invariance of
-  `Z^{(j)}` and `S-lem:level-lift`(i) (the passage to `U(τ) = e^{i a_0 𝓗_k(τB)}`), the
-  decomposition into the Bloch cosets of `p` and the telescoping by `S-eq:current-term`
-  (`sum_sum_log_eq_sumBlochLevelFunctional_add`, `Core/OneLoopCosets.lean`);
-* Step 2: the block of the cosets `ℤp` tends to `0`; the coset sums of `F_k` converge to
-  `Π_{F_k}(p)` (the proof of `S-prop:top-level`); those of `-F_0` and `𝒥^{(j)}` are read on the
-  lifts `a_0 H_k B`, `a_{j+1} Q_{j+1} H_k B` (`S-lem:level-lift`(iv)) and converge to the alias
-  sums (`S-lem:infinite-volume`, `tendsto_finiteVolumeSum`);
-* the properties of the limits: `S-prop:top-level` (`‖Π_{F_k}(p)‖ ≤ C_T(𝒦)`),
-  `S-prop:bare-polarisation` and `S-prop:current-terms` (with steps (e), (f) of its proof).
-
-**Status.**  `S-lem:level-lift`(i) and (iv) are proved
-(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`,
-`polarisationForm_comp_chainMinimiser`), and Core `thm:background-field` at the trivial base is
-available
-(`RetainedVariational.exists_trivialBackgroundField`).  The Landau-gauge configuration `U(τ)` is
-defined (`ZeroCouplingSetting.chainLandauConfig`), and the decomposition of the terms `log Z^{(j)}`
-over the Bloch cosets at it, with its telescoping, is proved
-(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`).  The operators of the levels on
-our lattice are defined (`Core/LevelOperators.lean`), and the telescoping holds at them at
-`U(B)`, all translations being read from those of `T^{(n+1)}`
-(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
-they commute with `T_p` (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`),
-and the composite of the steps is the compression of `L^{2j} Q_j(U(B))`
-(`eventually_seqComp_chainLevelStep_chainLandauConfig`).  The coarse gauge averages `P̃_j` are
-defined, with `P̃_j P̃_jᵀ = 1` and `Q̃_j D̄_j = D̄_{j+1} P̃_j` (`Core/LevelGaugeAverage.lean`), and
-the hypotheses `S-eq:linear-setting` hold on the cosets at `U(B)`
-(`eventually_isLinearGaugeSetting_chainLandauConfig`), so that the terms of the current are the
-defects of the one-loop factors
-(`eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`); the open conditions behind
-them are named sorried theorems (`Core/LevelLinearSetting.lean`).  The parts of the window
-identity are defined as functions of the fields of `T^{(n+1)}`, and the identity holds for their
-symbols at the plane waves (`ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window`), from
-their regularity (`ZeroCouplingSetting.contDiffAt_windowFunctional`,
-`ZeroCouplingSetting.contDiffAt_windowCurrentTerm`, sorried).  The symbols `Π_{F_k}(p)` and
-`Π^{(j)}_𝒥` are defined as the limits of the coset sums along the chain
-(`ZeroCouplingSetting.topLevelSymbol`, `ZeroCouplingSetting.currentTermSymbol`); the convergence
-(`ZeroCouplingSetting.tendsto_topWindowSymbol`, `ZeroCouplingSetting.tendsto_currentWindowSymbol`),
-`S-prop:top-level` (`ZeroCouplingSetting.exists_norm_topLevelSymbol_le`) and
-`S-prop:current-terms` (`ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`) are
-stated for them, sorried.  What is not formalised is the bare symbol `Ψ̃_0` with
-`S-prop:bare-polarisation`, the rest of Step 2 (the block of `ℤp` tends to `0`, and the coset sums
-of `-F_0` and `𝒥_k` are read on the lifts of the levels), and the proofs of the statements above.
-It is left as a sorry.
-
-**Deviation.**  The source's symbols are definite objects; they are existentially quantified here.
-`Π_{F_k}(p)` and `Π^{(j)}_𝒥` are now defined (`ZeroCouplingSetting.topLevelSymbol`,
-`ZeroCouplingSetting.currentTermSymbol`), and the proof from Step 2 is to take them for `T` and
-`R`; `Ψ̃_0` is not yet defined.  The statement is implied by the source's. -/
-theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
-    (hsimple : G.IsSimple) :
-    ∃ Ψ : (Fin 4 → ℝ) → Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
-      IsBarePolarisationSymbol G.oneLoopCoefficient Ψ ∧
-      ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ CJ : ℝ, 0 ≤ CJ ∧
-        ∃ R : ℕ → (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ, (∀ j, IsCurrentTermSymbol (R j) CJ) ∧
-        ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
-          (∀ p ∈ 𝒦, (fun i ↦ (p i : Real.Angle)) ≠ 0 ∧
-            (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0) →
-          ∃ CT : ℝ, 0 ≤ CT ∧ ∀ n : ℕ, ∀ p ∈ 𝒦, ∃ T : Matrix (Fin 4) (Fin 4) ℂ, ‖T‖ ≤ CT ∧
-            ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-              ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-                ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
-                  ∀ c : Fin 4 → ℂ,
-                    ‖star c ⬝ᵥ (polarisationSymbol (P.gaussianTotal n m) (planeWave q) *ᵥ c) -
-                        (star c ⬝ᵥ (T *ᵥ c) + bareFromTopForm Ψ (Blocks.half L (n + 1)) p c +
-                          currentTotalForm (P.chainScales n m) (n + 1) R q c)‖ ≤
-                      ε m * nsq c := by
-  -- Step 1: the normalisations `Z^{(j)}` at `U_{n+1}(e^{iτB})` are those at the configuration
-  -- `U(τ)` in the Landau gauge, which commutes with the translations fixing `p`, so that each
-  -- `log Z^{(j)}` splits over the Bloch cosets of `p` (the translations of `T^{(n+1)}` read on
-  -- the levels by `levelTranslationHom`), and the sum telescopes by the abstract coset machinery
-  have _ := @eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum.{0}
-  have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add.{0, 0, 0}
-  have _ := @ZeroCouplingSetting.centre_levelTranslationHom_eq_centre_last
-  -- the same telescoping at the operators of the levels: `h(U)`, `Q̃_j`, `D̄_j` as real maps of the
-  -- `𝔤`-valued forms, which commute with the translations fixing the configurations, so that the
-  -- terms of the current are the defects of the one-loop factors, `h(U)` being symmetric
-  have _ := @ZeroCouplingSetting.sum_log_levelNormalisation_eq_add_levelBlochFunctional.{0}
-  have _ := @isIntertwiningMap_gaugeInvariantHessian.{0, 0}
-  have _ := @isIntertwiningMap_levelStep.{0, 0}
-  have _ := @isIntertwiningMap_levelGaugeAction.{0, 0}
-  have _ := @seqComp_levelStep
-  have _ := @isSymmetric_gaugeInvariantHessian
-  -- the translations of the levels read from those of `T^{(n+1)}` (`ψ_j = L φ_j`), with the
-  -- telescoping at the operators of the levels at `U(B)`; at `U(B)` the operators commute with
-  -- `T_p`, and the composite of the real steps is the compression of `L^{2j} Q_j(U(B))`
-  have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional.{0}
-  have _ := @eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0}
-  have _ := @eventually_seqComp_chainLevelStep_chainLandauConfig
-  -- the coarse gauge averages `P̃_j`, with `P_j P_jᵀ = 1` and `Q_j D = D̄_j P_j`; the hypotheses
-  -- `S-eq:linear-setting` on the cosets `𝒪 ≠ ℤp` at `U(B)`, and with them the terms of the current
-  -- as the defects of the one-loop factors of the steps (`S-cor:one-step`).  Next: the symbols of
-  -- `F_j` and `log Z^{(j)}[h]` on the cosets, the limits of their polarisations at `U(τ)`
-  have _ := @seqComp_levelGaugeAverage_comp_adjoint
-  have _ := @seqComp_levelStep_comp_levelGaugeAction
-  have _ := @eventually_isLinearGaugeSetting_chainLandauConfig.{0}
-  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
-  -- the window identity for the symbols of its parts at the plane waves, and the symbols
-  -- `Π_{F_k}(p)`, `Π^{(j)}_𝒥` as the limits of the parts along the chain, which are `T` and `R`
-  -- (Step 2: the convergence of the parts; next, the bare symbol `Ψ̃_0`)
-  have _ := @ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window
-  have _ := @ZeroCouplingSetting.tendsto_topWindowSymbol
-  have _ := @ZeroCouplingSetting.tendsto_currentWindowSymbol
-  have _ := @ZeroCouplingSetting.exists_norm_topLevelSymbol_le
-  have _ := @ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol
-  sorry
 
 end CoreLean.WilsonLoop

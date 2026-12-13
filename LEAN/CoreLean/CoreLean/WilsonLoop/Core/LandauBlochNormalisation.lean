@@ -43,9 +43,6 @@ fields `B` near `0`:
   the real regime.
 * `CoreLean.WilsonLoop.eventually_act_levelLandauConfig_eq_self`: `U(B)` is invariant under the
   lifts of the translations which fix `B`.
-* `CoreLean.WilsonLoop.eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum`:
-  **`log Z^{(j)}` at `U(B)` is the term of the coset `ℤp` plus the sum over the cosets `𝒪 ≠ ℤp` of
-  its restrictions**.
 * `CoreLean.WilsonLoop.eventually_sum_log_levelNormalisation_chainLandauConfig_eq_add`,
   `eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`: **the sum over the levels
   telescopes** to the terms of `ℤp` plus `F_{n+1} - F_0 + 𝒥_{n+1}`, the left side at `U(B)` and at
@@ -257,36 +254,6 @@ theorem eventually_isRealRegime_levelUnitData_chainLandauConfig [ConnectedSpace 
   exact (isRealRegime_torusUnitData_gauge_iff _ hu).1 hR
 
 /-! ### The normalisations on the Bloch cosets -/
-
-/-- **`log Z^{(j)}(U_{j+1}(B))` is the sum of its restrictions to the Bloch cosets** (Supplement
-`S-prop:one-loop-window`, Step 1: "each `log Z^{(j)}` is the sum of its restrictions to the fields
-of the cosets of `p₀`", at the configuration `U(τ)` in the Landau gauge): in the regime, on every
-torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`, for the real
-fields `B` of `T^{(j+1)}` near `0`, for every finite group `H` acting on `T^{(j+1)}` by the
-translations `φ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
-`log Z^{(j)}(U_{j+1}(B))` is the term of the coset `ℤp` plus the sum over the cosets `𝒪 ≠ ℤp` of
-`levelBlochLogNormalisation` (`ZeroCouplingSetting.log_levelNormalisation_eq_add_sum`, whose
-hypotheses hold by `eventually_isGField_levelLandauConfig`,
-`eventually_act_levelLandauConfig_eq_self` and
-`eventually_isRealRegime_levelUnitData_levelLandauConfig`).  The neighbourhood of `0` does not
-depend on `H`, `φ`, `ψ₀`. -/
-theorem eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n),
-        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H] [Fintype H]
-          (φ : H →+ Site ((P.chainScales n m).cellNum (j + 1))) (ψ₀ : AddChar H ℂ),
-          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (φ y)).fieldEquiv _ B = B) →
-            Real.log (P.levelNormalisation n m j hj (P.levelLandauConfig n m j hj B)) =
-              P.levelBlochLogNormalisation n m j hj φ ψ₀ (P.levelLandauConfig n m j hj B)
-                  (ψ₀.blochPair 0) +
-                ∑ O ∈ ψ₀.nonzeroBlochPairs, P.levelBlochLogNormalisation n m j hj φ ψ₀
-                  (P.levelLandauConfig n m j hj B) O := by
-  filter_upwards [eventually_act_levelLandauConfig_eq_self, eventually_isGField_levelLandauConfig,
-    eventually_isRealRegime_levelUnitData_levelLandauConfig] with P hinv hU hR n m hm j hj
-  filter_upwards [hinv n m hm j hj, hU n m hm j hj, hR n m hm j hj]
-    with B hinv hU hR H _ _ φ ψ₀ hB
-  exact P.log_levelNormalisation_eq_add_sum hj φ ψ₀ hU (fun y hy ↦ hinv _ (hB y hy)) hR.1 hR.2
-    hR.3 hR.4
 
 /-- **The sum over the levels of `log Z^{(j)}(U(B))` on the cosets telescopes** (Supplement
 `S-prop:one-loop-window`, Step 1, the identity behind `S-eq:window-identity`, before the

@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelLinearSetting
+import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 
 /-!
@@ -188,6 +190,22 @@ theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
           ∀ j ≤ n + 1, ContDiffAt ℝ 2 (P.windowFunctional n m q j) 0 := by
+  -- the operators of the levels at `U(B)`: `h(U)`, `Q̃_j`, `D̄_j` as real maps of the `𝔤`-valued
+  -- forms, which commute with the translations fixing the configurations, `h(U)` symmetric; at
+  -- `U(B)` they commute with `T_p`, the composite of the real steps is the compression of
+  -- `L^{2j} Q_j(U(B))`, and with the coarse gauge averages `P̃_j` the hypotheses
+  -- `S-eq:linear-setting` hold on the cosets `𝒪 ≠ ℤp`; next: the analyticity in `B` of the
+  -- functionals of the levels at these operators
+  have _ := @isIntertwiningMap_gaugeInvariantHessian.{0, 0}
+  have _ := @isIntertwiningMap_levelStep.{0, 0}
+  have _ := @isIntertwiningMap_levelGaugeAction.{0, 0}
+  have _ := @seqComp_levelStep
+  have _ := @isSymmetric_gaugeInvariantHessian
+  have _ := @eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0}
+  have _ := @eventually_seqComp_chainLevelStep_chainLandauConfig
+  have _ := @seqComp_levelGaugeAverage_comp_adjoint
+  have _ := @seqComp_levelStep_comp_levelGaugeAction
+  have _ := @eventually_isLinearGaugeSetting_chainLandauConfig.{0}
   sorry
 
 /-- **The coset sums of the terms of the current are of class `C²` at `0`** (Supplement
@@ -201,6 +219,9 @@ theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
           ∀ j ≤ n, ContDiffAt ℝ 2 (P.windowCurrentTerm n m q j) 0 := by
+  -- the terms of the current are the defects of the one-loop factors of the steps
+  -- (`S-cor:one-step`), at the operators of `contDiffAt_windowFunctional`
+  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
   sorry
 
 /-! ### The window identity -/
@@ -354,8 +375,7 @@ compact set `𝒦` of momenta with `p ≢ 0` and `2p ≢ 0` modulo `2π`, there 
 `‖Π_{F_k}(p)‖ ≤ C_T(𝒦)` for every step `k = n + 1` and every `p ∈ 𝒦`. -/
 theorem exists_norm_topLevelSymbol_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ 𝒦 : Set (Fin 4 → ℝ), IsCompact 𝒦 →
-      (∀ p ∈ 𝒦, (fun i ↦ (p i : Real.Angle)) ≠ 0 ∧
-        (fun i ↦ ((2 * p i : ℝ) : Real.Angle)) ≠ 0) →
+      (∀ p ∈ 𝒦, IsWindowMomentum p) →
         ∃ CT, 0 ≤ CT ∧ ∀ n, ∀ p ∈ 𝒦, ‖P.topLevelSymbol n p‖ ≤ CT := by
   sorry
 
