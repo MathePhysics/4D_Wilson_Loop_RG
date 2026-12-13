@@ -1,0 +1,301 @@
+import CoreLean.WilsonLoop.Core.BareCosetFunctional
+import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Core.FieldComplexification
+import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+
+/-!
+# The one-loop integrand of the bare functional
+
+Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols` ("Symbols"): on the bare torus
+`(ℤ/K)^4`, at the label `q` of a momentum `p`, the bare functional `-Σ_{𝒪 ≠ ℤp} F_{0,𝒪}(e^{ib})`
+(`bareCosetFunctional`) is, near `b = 0`, the combination
+
+`-½ Σ_{𝒪 ≠ ℤp} log det Δ̃(b)_𝒪 + Σ_{𝒪 ≠ ℤp} log det Γ̃(b)_𝒪`
+
+of coset sums of `log det` of the blocks of the Feynman and ghost operators of the cosets
+(`cosetFeynmanOperator`, `cosetGhostOperator`) at `e^{ib}`, `b` averaged over the translations
+`T_p` (`bareCosetFunctional_eventuallyEq`).  These are analytic families of operators at `b = 0`
+(`bareFeynmanFamily`, `bareGhostFamily`), so the symbol of the bare functional at the plane wave of
+`q` is `K⁻⁴` times the sum over the fibres `χ ∉ ℤψ_q` of the combination `bareFibreIntegrand` of
+their one-loop integrands (`planeWaveSymbol_bareCosetFunctional_eq_sum`), by
+`planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`.
+
+The remaining claim of Steps 1–3, that these sums are the means over the momenta of the tori of
+one function of the momenta with singularities of degree at most `3`, is
+`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (**sorried**).
+
+## Main definitions
+
+* `bareFeynmanFamily hG q b`, `bareGhostFamily hG q b`: the Feynman and ghost operators of the
+  cosets of `q` at `e^{ib}`.
+* `bareFibreIntegrand hG q χ`: the one-loop integrand of the bare functional at the fibre `χ`, with
+  the loop on the `1`-forms.
+
+## Main statements
+
+* `bareCosetFunctional_eventuallyEq`: the closed form of the bare functional near `b = 0`.
+* `planeWaveSymbol_bareCosetFunctional_eq_sum`: its symbol is `K⁻⁴` times the sum of
+  `bareFibreIntegrand` over the fibres off `ℤψ_q`.
+* `planeWaveSymbol_bareCosetFunctional_eq_torusMean`: the same as a mean over the momenta, for any
+  function on the momenta which restricts to `bareFibreIntegrand`.
+* `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: **sorried**, on the tori
+  of large side these sums are the means of one integrand with singularities of degree at most `3`.
+
+## Implementation notes
+
+* `bareFibreIntegrand` is the one-loop integrand of the `1`-form loop of `S-eq:two-brackets`, read
+  off the Bloch forms of `Δ̃` and `Γ̃`, not symmetrised.  It is not the integrand of the source:
+  the vertex of `Δ̃` contains `Π̃₁[B̄]ᵀ 𝐇 Π̃₁[B]` and `Π̃₁[B]ᵀ 𝐇 Π̃₁[B̄]`, with internal lines at
+  `p' + p` and at `p' - p`, so that per fibre it has singularities of degree `4` at `p' = 0` and
+  `p' = -p`, `±c |p'|⁻⁴` and `∓c |p' + p|⁻⁴`, which cancel only in the sum over the fibres
+  (`p' ↦ p' + p`).  The source's integrand (Step 1 of `S-prop:bare-polarisation`, the loop on the
+  `0`-forms after the rewriting `B_F + ½ log det(1 + S_D 𝒲)`) has the same sum over the fibres and
+  singularities of degree at most `3`; so the sorried statement is about the sums, not about the
+  integrand fibre by fibre.
+
+## References
+
+* Supplement `S-prop:bare-polarisation` (Steps 1–3), `S-sec:symbols` ("Cosets", "Symbols"),
+  `S-eq:two-brackets`, `S-lem:infinite-volume`.
+-/
+
+open Filter Finset Function Representation CoreLean.MomentumSymbols
+open scoped Topology Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open _root_.CoreLean.GaugeGroup
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {K : ℕ} [NeZero K]
+
+local notation "L2B" => LieSpace.L2 hG (Fin 4 × Site K)
+local notation "L2S" => LieSpace.L2 hG (Site K)
+
+/-! ### The families -/
+
+/-- **The Feynman family of the bare functional at `q`**: `b ↦ Δ̃(e^{ib})`, the Feynman operator of
+the cosets of the plane wave of `q` (`cosetFeynmanOperator`) at the configuration `e^{ib}` of the
+bare torus, as a continuous linear map. -/
+def bareFeynmanFamily (q : Site K) (b : Fin 4 × Site K → LieSpace hG) :
+    LieSpace.L2 hG (Fin 4 × Site K) →L[ℝ] LieSpace.L2 hG (Fin 4 × Site K) :=
+  LinearMap.toContinuousLinearMap
+    (cosetFeynmanOperator hG (AddMonoidHom.id _) (planeWave q) (expField hG 1 b).toConfig)
+
+/-- **The ghost family of the bare functional at `q`**: `b ↦ Γ̃(e^{ib})`, the ghost operator of the
+cosets of the plane wave of `q` (`cosetGhostOperator`) at the configuration `e^{ib}` of the bare
+torus, as a continuous linear map. -/
+def bareGhostFamily (q : Site K) (b : Fin 4 × Site K → LieSpace hG) :
+    LieSpace.L2 hG (Site K) →L[ℝ] LieSpace.L2 hG (Site K) :=
+  LinearMap.toContinuousLinearMap
+    (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q) (expField hG 1 b).toConfig)
+
+/-- The Feynman family of the bare functional is analytic at `b = 0`. -/
+theorem analyticAt_bareFeynmanFamily (q : Site K) : AnalyticAt ℝ (bareFeynmanFamily hG q) 0 :=
+  analyticAt_toContinuousLinearMap_iff.2 <| analyticAt_cosetFeynmanOperator_apply hG _ _
+    (fun σ w ↦ analyticAt_expField_apply hG 1 σ w 0) (by simp)
+
+omit [NeZero N] in
+/-- The ghost family of the bare functional is analytic at `b = 0`. -/
+theorem analyticAt_bareGhostFamily (q : Site K) : AnalyticAt ℝ (bareGhostFamily hG q) 0 :=
+  analyticAt_toContinuousLinearMap_iff.2 <| analyticAt_cosetGhostOperator_apply hG _ _
+    fun σ w ↦ analyticAt_expField_apply hG 1 σ w 0
+
+/-- The Feynman family of the bare functional is invertible at `b = 0`. -/
+theorem isUnit_bareFeynmanFamily_zero (q : Site K) : IsUnit (bareFeynmanFamily hG q 0) := by
+  rw [bareFeynmanFamily, expField_zero, GField.toConfig_one]
+  exact (isUnit_cosetFeynmanOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)).map
+    (Module.End.toContinuousLinearMap _)
+
+omit [NeZero N] in
+/-- The ghost family of the bare functional is invertible at `b = 0`. -/
+theorem isUnit_bareGhostFamily_zero (q : Site K) : IsUnit (bareGhostFamily hG q 0) := by
+  rw [bareGhostFamily, expField_zero, GField.toConfig_one]
+  exact (isUnit_cosetGhostOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)).map
+    (Module.End.toContinuousLinearMap _)
+
+/-- The Feynman family commutes with `T_p` on the fields averaged over `T_p`. -/
+theorem isKerIntertwining_bareFeynmanFamily (q : Site K) (x : Fin 4 × Site K → LieSpace hG) :
+    (bondTranslationRep (AddMonoidHom.id _) hG).IsKerIntertwining
+      (bondTranslationRep (AddMonoidHom.id _) hG) (planeWave q)
+      (bareFeynmanFamily hG q (planeWaveAverage _ q x) : _ →ₗ[ℝ] _) :=
+  isKerIntertwining_cosetFeynmanOperator hG fun _ hy ↦ translate_bareCosetConfig hG q hy x
+
+omit [NeZero N] in
+/-- The ghost family commutes with `T_p` on the fields averaged over `T_p`. -/
+theorem isKerIntertwining_bareGhostFamily (q : Site K) (x : Fin 4 × Site K → LieSpace hG) :
+    (siteTranslationRep (AddMonoidHom.id _) hG).IsKerIntertwining
+      (siteTranslationRep (AddMonoidHom.id _) hG) (planeWave q)
+      (bareGhostFamily hG q (planeWaveAverage _ q x) : _ →ₗ[ℝ] _) :=
+  isKerIntertwining_cosetGhostOperator hG fun _ hy ↦ translate_bareCosetConfig hG q hy x
+
+/-! ### The closed form near `b = 0` -/
+
+/-- **The bare functional near `b = 0`** (Supplement `S-eq:two-brackets` on each coset
+`𝒪 ≠ ℤp`): `-Σ_{𝒪 ≠ ℤp} F_{0,𝒪}(e^{ib}) = -½ Σ_𝒪 log det Δ̃(P b)_𝒪 + Σ_𝒪 log det Γ̃(P b)_𝒪`, `P`
+the average over `T_p`.  Near `b = 0` the ghost operator of the cosets and the blocks of both
+families stay invertible, and `blochLevelFunctional_zero_eq_log_det` applies on each coset. -/
+theorem bareCosetFunctional_eventuallyEq (q : Site K) :
+    bareCosetFunctional hG q =ᶠ[𝓝 0] (fun x ↦
+      (-1 / 2 : ℝ) * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
+        (blochBlockMap (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+          (bondTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+          (bareFeynmanFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2B →ₗ[ℝ] L2B) O))) +
+      fun x ↦ (1 : ℝ) * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
+        (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+          (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
+          (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) := by
+  set P := planeWaveAverage (LieSpace hG) q
+  have hc₁ : ContinuousAt (fun x ↦ bareFeynmanFamily hG q (P x)) 0 :=
+    (analyticAt_bareFeynmanFamily hG q).continuousAt.comp_of_eq P.continuous.continuousAt
+      (map_zero P)
+  have hc₂ : ContinuousAt (fun x ↦ bareGhostFamily hG q (P x)) 0 :=
+    (analyticAt_bareGhostFamily hG q).continuousAt.comp_of_eq P.continuous.continuousAt
+      (map_zero P)
+  have hu₁ : IsUnit (bareFeynmanFamily hG q (P 0)) := by
+    simpa only [map_zero] using isUnit_bareFeynmanFamily_zero hG q
+  have hu₂ : IsUnit (bareGhostFamily hG q (P 0)) := by
+    simpa only [map_zero] using isUnit_bareGhostFamily_zero hG q
+  have h₁ (O) (hO : O ∈ (planeWave q).nonzeroBlochPairs) :=
+    eventually_isUnit_blochBlockMapL hc₁ (isKerIntertwining_bareFeynmanFamily hG q 0) hu₁
+      (Finset.mem_of_mem_erase hO)
+  have h₂ (O) (hO : O ∈ (planeWave q).nonzeroBlochPairs) :=
+    eventually_isUnit_blochBlockMapL hc₂ (isKerIntertwining_bareGhostFamily hG q 0) hu₂
+      (Finset.mem_of_mem_erase hO)
+  have hΓ : ∀ᶠ x in 𝓝 0, IsUnit (bareGhostFamily hG q (P x)) :=
+    hc₂.eventually (Units.isOpen.mem_nhds hu₂)
+  filter_upwards [(eventually_all_finset _).2 h₁, (eventually_all_finset _).2 h₂, hΓ]
+    with x h₁ h₂ hΓ
+  have hu : IsUnit (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q)
+      (bareCosetConfig hG q x)) := (isUnit_map_iff (Module.End.toContinuousLinearMap _) _).1 hΓ
+  rw [bareCosetFunctional, bareLevelFunctional, sumBlochLevelFunctional,
+    Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det hG
+      (fun _ hy ↦ translate_bareCosetConfig hG q hy x) hu _
+      ((planeWave q).mem_nonzeroBlochPairs.1 hO).1
+      (h₂ O hO).linearMap_det_ne_zero (h₁ O hO).linearMap_det_ne_zero,
+    Finset.sum_sub_distrib, ← Finset.sum_div]
+  simp only [Pi.add_apply, bareFeynmanFamily, bareGhostFamily,
+    LinearMap.coe_toContinuousLinearMap]
+  ring
+
+/-! ### The integrand -/
+
+/-- **The one-loop integrand of the bare functional** at the plane wave of `q` and the fibre `χ`
+(Supplement `S-prop:bare-polarisation`, Step 2, `S-eq:two-brackets`): `-½ 𝓜_{Δ̃}(χ) + 𝓜_{Γ̃}(χ)`,
+the combination of the one-loop integrands (`blochFibreIntegrand`) of the Feynman and ghost
+families, with the inverses of their values at `b = 0` as block inverses.
+
+This is the representative of `S-eq:two-brackets` with the loop on the `1`-forms, not
+symmetrised.  It agrees with the source's integrand (Step 1 of `S-prop:bare-polarisation`, with
+the loop on the `0`-forms) only after summing over the fibres `χ ∉ ℤψ_q`: per fibre it has
+singularities of degree `4` at `p' = 0` and `p' = -p`, which cancel in the sum (see the
+implementation notes of the module). -/
+def bareFibreIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
+  (-1 / 2 : ℝ) • blochFibreIntegrand (complexBondTranslationRep (AddMonoidHom.id _) hG)
+      (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
+      (Ring.inverse (bareFeynmanFamily hG q 0)) (bareFeynmanFamily hG q) q χ +
+    blochFibreIntegrand (complexSiteTranslationRep (AddMonoidHom.id _) hG)
+      (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2)
+      (Ring.inverse (bareGhostFamily hG q 0)) (bareGhostFamily hG q) q χ
+
+omit [NeZero N] in
+/-- A multiple of the coset sum of `log det` of a family of class `C²`, invertible and commuting
+with `T_p` at `0`, read on the fields averaged over `T_p`, is of class `C²` at `0`. -/
+private theorem contDiffAt_mul_sum_log_det {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    {ρ : Representation ℝ (Multiplicative (Site K)) V}
+    {q : Site K} {A : (Fin 4 × Site K → LieSpace hG) → V →L[ℝ] V} (hA : ContDiffAt ℝ 2 A 0)
+    (hk : ρ.IsKerIntertwining ρ (planeWave q) (A 0 : V →ₗ[ℝ] V)) (hu : IsUnit (A 0)) (r : ℝ) :
+    ContDiffAt ℝ 2 (fun x ↦ r * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
+      (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage (LieSpace hG) q x) : V →ₗ[ℝ] V) O)))
+      0 := by
+  have hA' : ContDiffAt ℝ 2 A (planeWaveAverage (LieSpace hG) q 0) := by rwa [map_zero]
+  refine contDiffAt_const.mul (contDiffAt_sum_log_det_blochBlockMap
+    (hA'.comp 0 (planeWaveAverage (LieSpace hG) q).contDiff.contDiffAt) fun O hO ↦ ?_)
+  simpa only [Function.comp_apply, map_zero] using
+    IsKerIntertwining.isUnit_blochBlockMapL hk hu (Finset.mem_of_mem_erase hO)
+
+/-- **The symbol of the bare functional is the sum of its one-loop integrands over the fibres**
+(Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols":
+`Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): `Π̂_{-F_0}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for the integrand
+`𝓜 = bareFibreIntegrand hG q` (`planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det` for both
+families, with the closed form `bareCosetFunctional_eventuallyEq`). -/
+theorem planeWaveSymbol_bareCosetFunctional_eq_sum (q : Site K) :
+    planeWaveSymbol (bareCosetFunctional hG q) q =
+      ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+        bareFibreIntegrand hG q χ := by
+  have hu₁ := isUnit_bareFeynmanFamily_zero hG q
+  have hu₂ := isUnit_bareGhostFamily_zero hG q
+  have hk₁ := isKerIntertwining_bareFeynmanFamily hG q 0
+  have hk₂ := isKerIntertwining_bareGhostFamily hG q 0
+  rw [map_zero] at hk₁ hk₂
+  have h₁ := planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det
+    (isComplexification_bondTranslationRep (AddMonoidHom.id (Site K)) hG)
+    (analyticAt_bareFeynmanFamily hG q).contDiffAt
+    (.of_forall (isKerIntertwining_bareFeynmanFamily hG q))
+    (IsKerIntertwining.ringInverse_continuousLinearMap hk₁)
+    (fun j _ ↦ by rw [Ring.inverse_mul_cancel _ hu₁, blochBlockMapL_one]) (r := -1 / 2)
+    EventuallyEq.rfl
+  have h₂ := planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det
+    (isComplexification_siteTranslationRep (AddMonoidHom.id (Site K)) hG)
+    (analyticAt_bareGhostFamily hG q).contDiffAt
+    (.of_forall (isKerIntertwining_bareGhostFamily hG q))
+    (IsKerIntertwining.ringInverse_continuousLinearMap hk₂)
+    (fun j _ ↦ by rw [Ring.inverse_mul_cancel _ hu₂, blochBlockMapL_one]) (r := 1)
+    EventuallyEq.rfl
+  rw [planeWaveSymbol_congr (bareCosetFunctional_eventuallyEq hG q),
+    planeWaveSymbol_add
+      (contDiffAt_mul_sum_log_det hG (analyticAt_bareFeynmanFamily hG q).contDiffAt hk₁ hu₁ _)
+      (contDiffAt_mul_sum_log_det hG (analyticAt_bareGhostFamily hG q).contDiffAt hk₂ hu₂ _),
+    h₁, h₂, ← smul_add, ← Finset.sum_add_distrib]
+  simp only [bareFibreIntegrand, one_smul]
+
+/-- **The symbol of the bare functional is the mean of its one-loop integrand over the momenta of
+the torus** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): for
+every `M` on the momenta which is `bareFibreIntegrand hG q (ψ_{q'})` at the momenta of the labels
+`q' ∉ ℤq`, `Π̂_{-F_0}(q) = torusMean (ℤp + 2πℤ⁴) M K`
+(`planeWaveSymbol_bareCosetFunctional_eq_sum`).
+Per fibre `bareFibreIntegrand` has singularities of degree `4`, so such an `M` need not be an
+infinite-volume integrand of degree `3`; see
+`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`. -/
+theorem planeWaveSymbol_bareCosetFunctional_eq_torusMean (q : Site K)
+    {M : EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
+    (hM : ∀ q' ∉ AddSubgroup.zmultiples q,
+      M (torusMomentum q') = bareFibreIntegrand hG q (planeWave q')) :
+    planeWaveSymbol (bareCosetFunctional hG q) q =
+      torusMean (momentumMultiples (torusMomentum q)) M K := by
+  rw [planeWaveSymbol_bareCosetFunctional_eq_sum,
+    inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ hM]
+
+/-- **The sums of the one-loop integrand of the bare functional are the means of one
+infinite-volume integrand** (Supplement `S-prop:bare-polarisation`, Steps 1–3, and
+`S-sec:symbols`, "Symbols": `𝓜` is "the one-loop integrand of its Bloch form, with internal lines
+at the quasi-momenta `p'` and `p' + p`", with singularities of degree at most `3` at `ℓ = 0` and
+`ℓ = -ξ`): there is one function `M` of the internal momentum `ℓ` and the external momentum `ξ`,
+an infinite-volume integrand with singularities at `ℓ ∈ {0, ±ξ}` of degree at most `3`, such that
+on the tori of large side, at every label `q ≠ 0`,
+`torusMean (ℤp + 2πℤ⁴) (M · p_q) K = K⁻⁴ Σ_{χ ∉ ℤψ_q} bareFibreIntegrand hG q χ`.
+
+The source's integrand is that of the loop on the `0`-forms (Step 1: the rewriting
+`B_F + ½ log det(1 + S_D 𝒲)`), and it agrees with `bareFibreIntegrand`, the loop on the
+`1`-forms, only after summing over the fibres: `bareFibreIntegrand` itself has singularities of
+degree `4` fibre by fibre, so the statement is about the sums.  Off the fibres of `ℤp` neither
+integrand sees the regularisations `P₀`, `Q₀` of the operators of the cosets, and at `U = 1` the
+blocks are the Fourier multipliers of translation invariant local operators, whose symbols do not
+depend on `K`.
+
+**Sorried**: the source's integrand, the identity of the sums and the bounds on the singularities
+are not formalised. -/
+theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G : GaugeGroup N)
+    [CompactSpace G.carrier] :
+    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+      IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M ∧
+      ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
+        torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
+          ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
+            bareFibreIntegrand G.lieInput_of_compactSpace q χ := by
+  sorry
+
+end CoreLean.WilsonLoop

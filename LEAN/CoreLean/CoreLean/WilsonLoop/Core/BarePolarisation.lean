@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareCosetFunctional
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
@@ -36,7 +35,8 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
 * `exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean`: on the
   tori of large side the coset sums are the means over the momenta of one integrand with
   singularities of degree at most `3` (`S-sec:symbols`, "Symbols"; `S-prop:bare-polarisation`,
-  Step 2); **sorried**.
+  Step 2), from the closed form of the bare functional near `0` and
+  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (**sorried**).
 * `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`), from the
   last statement (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`).
 * `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
@@ -127,36 +127,25 @@ there is an integrand `𝓜` with singularities of degree at most `3` at the poi
 the coset sum `K^{-4} W_q^* Π_{-F_0} W_q` at every label `q ≠ 0`, of momentum `p`, is the mean
 `K^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)` over the momenta of the torus.
 
-The planned proof: near `0` the functional on the cosets is the closed form
-`-Σ_{𝒪 ≠ ℤξ} (½ log det Δ_F(U)_𝒪 - log det (D_Uᵀ D_U)_𝒪)` (`levelFunctional_id_eq_of_det_ne_zero`
-on each block), with `U = e^{i P_q b}` and `Δ_F = h + D Dᵀ`, two coset sums of `log det` of
-families of operators of class `C²` which commute with `T_ξ` on the fields of the cosets.  The
-symbol of each is the mean over the momenta of the torus of its one-loop integrand
-(`planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det`, with `r = -½` and `r = 1`, the
-translations of the bond and of the site fields complexifying as in
-`isComplexification_bondTranslationRep`), so that `𝓜` is
-`-½ 𝓜_{Δ_F} + 𝓜_{DᵀD}` (`blochFibreIntegrand`) at the momenta of the torus off `ℤξ`, the
-symbols and the means being linear (`planeWaveSymbol_add`, `torusMean_add`, `torusMean_smul`).
-What remains is model-specific: the fibre integrands at `U = 1` are, for `K` large, the values of
-one `𝓜` independent of the torus (the fibres at `U = 1` are the infinite-volume symbols of the
-bare operators), and that `𝓜` has singularities of degree at most `3` at `0, -ξ` (Step 2 of
-`S-prop:bare-polarisation`).  The labels with `2q = 0` are included: for the cosets
-`S-sec:symbols` asks only `p ≢ 0`, and the symbol is sesquilinear, the mean over the phases of the
-plane wave. -/
+Near `0` the functional on the cosets is `-½ Σ_𝒪 log det Δ̃_𝒪 + Σ_𝒪 log det Γ̃_𝒪` for the Feynman
+and ghost operators of the cosets at `U = e^{i P_q b}` (`bareCosetFunctional_eventuallyEq`), so its
+symbol is `K⁻⁴` times the sum over the fibres of the one-loop integrand `bareFibreIntegrand`
+(`planeWaveSymbol_bareCosetFunctional_eq_sum`).  What remains is model-specific: on the tori of
+large side these sums are the means of one `𝓜` independent of the torus, with singularities of
+degree at most `3` (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`,
+sorried); `bareFibreIntegrand` itself, the loop on the `1`-forms, need not be such an `𝓜`, as
+it has singularities of degree `4` fibre by fibre.  The labels with `2q = 0` are included: for
+the cosets `S-sec:symbols` asks only `p ≢ 0`, and the symbol is sesquilinear, the mean over the
+phases of the plane wave. -/
 theorem exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M ∧
       ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
         planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace q) q =
           torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K := by
-  -- the symbol of each coset sum of `log det` of the closed form is the mean of its one-loop
-  -- integrand over the momenta of the torus
-  have _ := @planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det.{0, 0, 0}
-  have _ := @isComplexification_bondTranslationRep.{0}
-  have _ := @torusMean_add.{0, 0}
-  have _ := @torusMean_smul.{0, 0, 0}
-  have _ := @contDiffAt_bareCosetFunctional
-  sorry
+  obtain ⟨M, hM, hMK⟩ := exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand G
+  exact ⟨M, hM, hMK.mono fun K hK q hq ↦ by
+    rw [planeWaveSymbol_bareCosetFunctional_eq_sum, hK q hq]⟩
 
 /-- **The coset sums of the bare functional converge** (Supplement `S-lem:infinite-volume` for
 `F_0`, as used in `S-prop:bare-polarisation`): the coset sums `bareCosetSymbol G K ξ` tend to

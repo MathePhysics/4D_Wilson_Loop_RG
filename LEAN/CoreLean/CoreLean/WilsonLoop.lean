@@ -44,6 +44,7 @@ import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundOperators
 import CoreLean.WilsonLoop.Core.BallCubes
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
+import CoreLean.WilsonLoop.Core.BareFibreIntegrand
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.BlochLevelZero
