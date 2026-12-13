@@ -33,10 +33,10 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
 * `RegularTermsChain.exists_abs_polarisationBeta_sub_le`: Core `cor:infinite-volume-coefficient`
   for our coefficient `β(f_i)` along a chain, at a rate `¼ min{δ, M⁻¹}` with `δ` independent of the
   block size `M`, from upstream's `Cover.infinite_volume_coefficient`.
-* `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction` (sorried): there are a
-  sequence of domains `R₀` of side `L` and good derived constants `P₀` such that, in the regime,
-  the functional of every level of every torus which admits the step is given by regular terms with
-  one set of constants `α₀`, `α₁`, `E₀`, `κ ≥ κ₁ + 2⁷`.
+* `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction` (sorried): for `L` odd and
+  at least `3`, there are a sequence of domains `R₀` of side `L` and good derived constants `P₀`
+  such that, in the regime, the functional of every level of every torus which admits the step is
+  given by regular terms with one set of constants `α₀`, `α₁`, `E₀`, `κ ≥ κ₁ + 2⁷`.
 * `ZeroCouplingSetting.exists_regularTermsChain_levelFunction` (sorried): the same along the chain
   `𝕋_m, 𝕋_{m+1}, …`, with the agreement of the families on the small domains.
 
@@ -181,6 +181,16 @@ theorem RegularTermsChain.exists_abs_polarisationBeta_sub_le (hG : G.LieInput)
 
 variable [CompactSpace G.carrier] {L : ℕ}
 
+/-- **The settings carry `L` odd and `L ≥ 3`**: a property holds in the regime if it holds there
+for `L` odd and at least `3`.  Otherwise there is no setting (`ZeroCouplingSetting.odd_L`,
+`ZeroCouplingSetting.three_le_L`), and every property holds in the regime. -/
+theorem ZeroCouplingSetting.eventually_regime_of_odd {p : ZeroCouplingSetting G L → Prop}
+    (h : Odd L → 3 ≤ L → ∀ᶠ P in ZeroCouplingSetting.regime G L, p P) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, p P := by
+  by_cases hL : Odd L ∧ 3 ≤ L
+  · exact h hL.1 hL.2
+  · exact Filter.Eventually.of_forall fun P ↦ absurd ⟨P.odd_L, P.three_le_L⟩ hL
+
 /-- **Along the chain, the functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`, and [WL]
 `lem:infinite-volume`(ii) for the agreement): there are a sequence of domains `R₀` of side `L`
@@ -197,8 +207,14 @@ input of the rate of the coefficients at zero coupling, through upstream's
 `Cover.infinite_volume_coefficient`.  The remaining step, the family of regular terms on these
 settings, must be existential over the free numbers of the setting (`PairSettingNumbers`), or hold
 for every large `m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own
-`M_c`, and its proofs hold for every `M_c` large enough (`def:block-size`). -/
-theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpace G.carrier] :
+`M_c`, and its proofs hold for every `M_c` large enough (`def:block-size`).
+The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
+(`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
+`SeqDom.three_le_L`): without them there is no sequence `R₀` of side `L`.  They cost nothing
+downstream, where the settings of the regime carry them
+(`ZeroCouplingSetting.eventually_regime_of_odd`). -/
+theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpace G.carrier]
+    (hL : Odd L) (h3 : 3 ≤ L) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
@@ -228,9 +244,14 @@ Core `prop:polarisation` for the levels does not rest on the agreement of the fa
 chain.  The remaining step, the family of regular terms on these settings, must be
 existential over the free numbers of the setting (`PairSettingNumbers`), or hold for every large
 `m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own `M_c`, and its
-proofs hold for every `M_c` large enough (`def:block-size`). -/
+proofs hold for every `M_c` large enough (`def:block-size`).
+The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
+(`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
+`SeqDom.three_le_L`): without them there is no sequence `R₀` of side `L`.  They cost nothing
+downstream, where the settings of the regime carry them
+(`ZeroCouplingSetting.eventually_regime_of_odd`). -/
 theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
-    [ConnectedSpace G.carrier] :
+    [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
