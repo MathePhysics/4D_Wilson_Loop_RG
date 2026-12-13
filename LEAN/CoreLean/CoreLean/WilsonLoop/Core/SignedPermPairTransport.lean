@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.MultiscaleBridge
 import CoreLean.WilsonLoop.Core.PairOperatorsTransport
@@ -24,10 +25,10 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
 
 ## Main statements
 
-* `CoreLean.RetainedSmallField.SignedPerm.piF1_isoForm_of_mem_lieCStabilizer`,
-  `piFun_lbTransport`, `mulW_lbTransport`: the compressions and the weights of the scales commute
-  with the transports, for configurations with values in the stabiliser of `𝔤^c`.
-* `CoreLean.RetainedSmallField.SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer` (owed): the
+* `CoreLean.RetainedSmallField.SignedPerm.piFun_lbTransport`, `mulW_lbTransport`: the
+  compressions and the weights of the scales commute with the transports, for configurations with
+  values in the stabiliser of `𝔤^c`.
+* `CoreLean.RetainedSmallField.SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer`: the
   compressed Hessian is transported at a configuration with values in the stabiliser of `𝔤^c`,
   hence at one with values in `G`.
 * `CoreLean.MultiscaleAverages.isGField_Mpow_inBall`: the averages of the Core of a configuration
@@ -39,13 +40,9 @@ compressions, `D`, the gauge defects, the compressed Hessian and the constraint 
 
 * **`G` and `G^c`.**  Upstream's `SignedPerm.piF1_isoForm` and `SignedPerm.hessOp_compress_config`
   ask the configuration in `G^c`; a configuration with values in `G` is in `G^c` only for a
-  connected `G` (`GaugeGroup.carrier_le_complexified`).  The compressions only need the values in
-  the stabiliser `G.lieCStabilizer` of `𝔤^c`, which contains `G`
-  (`piF1_isoForm_of_mem_lieCStabilizer`).  The transport of the compressed Hessian at a
-  configuration with values in the stabiliser, which contains a possibly disconnected `G`, is
-  stated (`piF1_hessLin_isoForm_of_mem_lieCStabilizer`) and owed: upstream's proof asks `U` in
-  `G^c` for the expansion of the action along `e^{isaA} U` (`action_expansion_hessOp`, through
-  `hessQuad_config`).
+  connected `G` (`GaugeGroup.carrier_le_complexified`).  Both only need the values in the
+  stabiliser `G.lieCStabilizer` of `𝔤^c`, which contains `G` (`piF1_isoForm_of_mem_lieCStabilizer`,
+  `hessOp_compress_config_of_mem_lieCStabilizer`, in `Core/HessianLatticeSymmStabilizer.lean`).
 
 ## References
 
@@ -138,50 +135,17 @@ theorem mulW_lbTransport (V : ∀ j, Config N (nn (hS S) S.mT S.k j)) (w : LBond
   obtain ⟨c, rfl⟩ := (P.lbEquiv S hd).surjective c'
   simp only [mulW, LinearMap.coe_mk, AddHom.coe_mk, lbTransport_apply_lbEquiv, hw, map_smul]
 
-/-- **The compression of the `1`-forms commutes with the transport** when `Ω_D` is preserved and
-the values of `W` lie in the stabiliser of `𝔤^c`.  Upstream's `piF1_isoForm` is the case of the
-values in `G^c` (`GaugeGroup.complexified_le_lieCStabilizer`). -/
-theorem piF1_isoForm_of_mem_lieCStabilizer {n : ℕ} [NeZero n] (t : Site n) (W : Config N n)
-    (hW : ∀ μ x, W μ x ∈ G.lieCStabilizer) (D : Set (Site n))
-    (hD : ∀ x, x ∈ D ↔ P.apply x + t ∈ D) (A : Form1 N n) :
-    piF1 hG D (RetainedUnit.isoForm P t W A) = RetainedUnit.isoForm P t W (piF1 hG D A) := by
-  funext ν y
-  obtain ⟨b, hb⟩ := (P.bondEquiv t).surjective (ν, y)
-  obtain ⟨rfl, rfl⟩ : ν = (P.bondImg t b).1 ∧ y = (P.bondImg t b).2 := by
-    rw [show P.bondImg t b = P.bondEquiv t b from rfl, hb]
-    exact ⟨rfl, rfl⟩
-  rw [P.isoForm_at_bondImg]
-  simp only [piF1, LinearMap.coe_mk, AddHom.coe_mk]
-  by_cases hbD : b.2 ∈ bondsOf D b.1
-  · rw [Set.indicator_of_mem ((P.bondsOf_iso t D hD b).2 hbD), Set.indicator_of_mem hbD,
-      P.isoForm_at_bondImg]
-    split_ifs
-    · rw [proj_neg' hG, proj_Ad_of_mem_lieCStabilizer hG (inv_mem (hW _ _))]
-    · rfl
-  · rw [Set.indicator_of_notMem (fun h ↦ hbD ((P.bondsOf_iso t D hD b).1 h)),
-      Set.indicator_of_notMem hbD]
-    split_ifs
-    · simp [Ad]
-    · rfl
-
 /-- **The compressed Hessian is transported** at a configuration with values in the stabiliser
-of `𝔤^c` (Core, `def:hessian`, `def:grid-maps`(iii)): `π_D Δ(rU) π_D r_* = r_* π_D Δ(U) π_D` when
-`Ω_D` is preserved.  The stabiliser contains `G` (`GaugeGroup.carrier_le_lieCStabilizer`) and
-`G^c`.
-
-Owed.  Upstream's `SignedPerm.hessOp_compress_config` is the case of a configuration with values
-in `G^c`, which contains `G` for a connected `G` only (`GaugeGroup.carrier_le_complexified`).  Its
-proof uses the values in `G^c` in two places: the transport of the forms with values in `𝔤^c`
-(`isoForm_lieC`, `isoForm_preimage_lieC`, `piF1_isoForm`), which needs only the stabiliser of
-`𝔤^c` (compare `piF1_isoForm_of_mem_lieCStabilizer`), and the expansion of the action along
-`e^{isaA} U` (`action_expansion_hessOp`, through `hessQuad_config`), whose hypothesis `U ∈ G^c`
-is the one to generalise. -/
+of `𝔤^c` (Core, `def:hessian`, `def:grid-maps`(iii), the proof of `lem:permuted-grid-maps`):
+`π_D Δ(rU) π_D r_* = r_* π_D Δ(U) π_D` when `Ω_D` is preserved
+(`hessOp_compress_config_of_mem_lieCStabilizer` at the compressed form, which has values in
+`𝔤^c`).  The stabiliser contains `G` (`GaugeGroup.carrier_le_lieCStabilizer`) and `G^c`. -/
 theorem piF1_hessLin_isoForm_of_mem_lieCStabilizer {n : ℕ} [NeZero n] {a : ℂ} (ha : a ≠ 0)
     (t : Site n) (U : Config N n) (hU : ∀ μ x, U μ x ∈ G.lieCStabilizer) (D : Set (Site n))
     (hD : ∀ x, x ∈ D ↔ P.apply x + t ∈ D) (A : Form1 N n) :
     piF1 hG D (hessLin a hG ha (P.config t U) (RetainedUnit.isoForm P t U (piF1 hG D A))) =
-      RetainedUnit.isoForm P t U (piF1 hG D (hessLin a hG ha U (piF1 hG D A))) := by
-  sorry
+      RetainedUnit.isoForm P t U (piF1 hG D (hessLin a hG ha U (piF1 hG D A))) :=
+  P.hessOp_compress_config_of_mem_lieCStabilizer hG ha t U hU D hD _ (piF1_mem hG D A)
 
 /-! ### The inputs of the operators of the pairs -/
 

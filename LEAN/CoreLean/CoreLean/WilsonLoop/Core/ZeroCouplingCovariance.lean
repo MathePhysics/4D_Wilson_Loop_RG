@@ -53,8 +53,8 @@ lattice (`CubeGrid.liftSymm`), from
   (`torusMovedMinimiser_latticeSymm`: the data `e^{i hB}` are the pull-back of `e^{iB}` along
   `h⁻¹`, `Data.expLayer_fieldEquiv`, and the problem of the torus sequence is symmetric,
   `DomainSeq.torus_stepBackgroundField_pullback`, `Core/MinimiserLatticeSymm.lean`);
-* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, from the owed
-  `unitForm_torusUnitData_act` of `Core/GaussianNormalisationLatticeSymm.lean`, where the
+* `Z^{(j)}(ĥU) = Z^{(j)}(U)` (`gaussianNormalisation_latticeSymm`, from the invariance of the
+  form `unitForm_torusUnitData_act` of `Core/GaussianNormalisationLatticeSymm.lean`, where the
   transports are means at `U` and at `ĥU`);
 
 with the gauge invariance of `Z^{(j)}` at `U_{j+1}(e^{i hB})`.  The translations are its special
@@ -286,7 +286,8 @@ values in `G` (`isGField_config_torusUnitData`), and the proof is the change of 
 `-Ad_{V(b)}⁻¹` on the reversed bonds, preserves the measures
 (`LatticeSymm.measurePreserving_lieFormPullback`) and carries the constraint at `U` to that at
 `ĥU` (`unitConstraint_lieFormPullback`, from `unitQ_pullback`), and the form is invariant
-(`unitForm_torusUnitData_act`, owed); so `Z' = Z` (`unitGaussianNormalisation_eq_of_pullback`).
+(`unitForm_torusUnitData_act`, the operators of the pair being covariant with their averages and
+their compressed Hessian); so `Z' = Z` (`unitGaussianNormalisation_eq_of_pullback`).
 
 The meanness at `ĥU` (`hd'`) is a domain hypothesis: the source takes `Z^{(n)}(ĥU)` to be defined,
 the transports at `ĥU` being the images of those at `U` (the remark after `def:grid-maps`: a

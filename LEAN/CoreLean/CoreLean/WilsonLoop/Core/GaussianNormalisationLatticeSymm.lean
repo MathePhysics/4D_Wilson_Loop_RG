@@ -39,8 +39,9 @@ and their form is the pull-back of that at `U` (`unitForm_torusUnitData_act`), s
   `Z' = Z`.
 * `CoreLean.WilsonLoop.unitForm_torusUnitData_act`: the form of the torus data is invariant, from
   the covariance of its terms (`Core/TorusUnitDataLatticeSymm.lean`,
-  `Core/UnitMapsLatticeSymm.lean`; owed: the covariance of the averages of the pair and of the
-  compressed Hessian).
+  `Core/UnitMapsLatticeSymm.lean`): the averages of the pair are carried by the isometries
+  (`Core/SignedPermSequenceAverages.lean`), and so is the compressed Hessian
+  (`Core/HessianLatticeSymmStabilizer.lean`).
 
 The covariance `Q̃(kV) k^*_V B = h^*_{M V} Q̃(V) B` of the linearised average (`unitQ_pullback`) is
 in `Core/UnitMapsLatticeSymm.lean`, and the average of the torus data at `ĥU`
@@ -193,10 +194,12 @@ lattice (`torusFinePullback`): the pairings are preserved (`pairLB_torusLayerPul
 (`embed_torusUnitData_act`), the operators `(Q G_1 Q^*)^{-1} - 𝖺` and `H_1` of the pair at `ĥU` are
 the conjugates of those at `U` (`blockOperator_torusUnitData_act`, `H1_torusUnitData_act`), the
 maps `C̃^{(2)}` and `h` of the unit lattice are covariant (`unitC2H_torusUnitData_act`) and
-`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`).  Owed: the covariance of the averages `Q'`,
-`Q`, `𝖢^{(2)}` of the pair (`averagesTransport_torusUnitData_act`) and of the compressed Hessian
-(`SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer`), from which the operators of the pair
-are covariant (`transport_torusUnitData_act`). -/
+`𝐆^{(2)}` is invariant (`unitGaugeForm_pullback`).  The operators of the pair are covariant
+(`transport_torusUnitData_act`) because their inputs are: the averages `Q'`, `Q`, `𝖢^{(2)}` of the
+pair are carried by the pull-backs (`averagesTransport_torusUnitData_act`, from
+`SignedPerm.averagesTransport_of_hasMeanTransports`), and so is the compressed Hessian at the
+gauge field `U` (`SignedPerm.piF1_hessLin_isoForm_of_mem_lieCStabilizer`, from the expansion of
+the action along `e^{isaA}U`, `SignedPerm.hessOp_compress_config_of_mem_lieCStabilizer`). -/
 theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGField G U)
     (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)

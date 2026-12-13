@@ -155,6 +155,7 @@ import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.WilsonLoop.Core.GridSymmetry
+import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.HistoryRegular
