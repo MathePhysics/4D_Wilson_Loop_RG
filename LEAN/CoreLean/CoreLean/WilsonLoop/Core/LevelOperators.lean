@@ -1,0 +1,369 @@
+import CoreLean.Potentials
+import CoreLean.WilsonLoop.Core.HessianTranslation
+import CoreLean.WilsonLoop.Core.ExactDecomposition
+import CoreLean.WilsonLoop.GaugeGroup.LieL2
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+
+/-!
+# The operators of the levels as real maps of `𝔤`-valued forms
+
+Supplement `S-sec:symbols`, "The operators": at a configuration `U` of the fine lattice the
+functionals `F_j` of the levels (`S-def:level-functionals`) are formed with
+
+* the gauge invariant part `h = (1 - Π_D) 𝐇 (1 - Π_D)` of the Hessian `𝐇 = Δ(U)` of the Wilson
+  action (Core `def:hessian`), `Π_D` the orthogonal projection onto the range of the covariant
+  derivative `D = D_U` (`S-eq:gauge-invariant-hessian`);
+* the linear part `Q_j(U)` of the relative average of the order `j`, the composite of the linear
+  parts `Q(U^{(i)})` of the relative averages of one step at the averaged configurations
+  `U^{(i)} = M^i(U)` (Core `prop:relative-average`, `eq:composite-linear-part`);
+* the coarse gauge action `D̄_j = D_{U^{(j)}}` on the `0`-forms of the lattice `T^{(j)}`.
+
+The finite-dimensional linear algebra of the levels (`S-eq:linear-setting`) takes place on real
+inner product spaces of `𝔤`-valued forms.  This file defines these operators on upstream's tower of
+lattices `T^{(j)} = Site (nn h m k j)` (`CoreLean.MultiscaleAverages`), as the real compressions of
+upstream's complex operators (`hessLin`, `SequenceOperators.D0L`, `MultiscaleAverages.Qstep`) to the
+`ℓ²` spaces of `𝔤`-valued forms (`LieSpace.compressForm1L2`, `LieSpace.compressForm01L2`), and
+proves that they commute with the translations which fix the configurations, as the coset
+machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTerm`) requires.
+
+## Main definitions
+
+* `CoreLean.WilsonLoop.siteAddAction φ`, `bondAddAction φ`: the actions of a group `H` on the
+  sites and the bonds through `φ : H →+ Site n` (`AddAction.compHom`, `AddAction.prodSnd`).
+* `CoreLean.WilsonLoop.siteTranslationRep φ hG`, `bondTranslationRep φ hG`: the translations of
+  `H` on the `𝔤`-valued `0`-forms and `1`-forms (`Representation.translationL2`).
+* `CoreLean.WilsonLoop.levelGaugeAction hG h m k inN log U j`: **`D̄_j`**, the covariant
+  derivative at `M^j(U)`; at `j = 0` it is `D = D_U`.
+* `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, the linear part of the
+  relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
+  `seqComp (levelStep …) j` is the compression of `Q_j(U)` (`seqComp_levelStep`) where the steps
+  preserve `𝔤`.
+* `CoreLean.WilsonLoop.levelHessian hG U`: **`𝐇 = Δ(U)`**.
+* `CoreLean.WilsonLoop.gaugeInvariantHessian hG h m k inN log U`: **`h = (1 - Π_D) 𝐇 (1 - Π_D)`**.
+
+## Main statements
+
+* `isIntertwiningMap_compressL2`, `isIntertwiningMap_compressForm1L2`,
+  `isIntertwiningMap_compressForm01L2`: the compression of a map which commutes with the
+  translations commutes with them.
+* `gaugeInvariantHessian_comp_levelGaugeAction`: `h D = 0` (`S-eq:linear-setting`).
+* `isSymmetric_levelHessian`, `isSymmetric_gaugeInvariantHessian`: `𝐇` and `h` are symmetric.
+* `isIntertwiningMap_levelGaugeAction`, `isIntertwiningMap_levelStep`,
+  `isIntertwiningMap_levelHessian`, `isIntertwiningMap_gaugeInvariantHessian`: **the operators
+  commute with the translations which fix the configurations** (Supplement `S-sec:symbols`,
+  "Cosets": "every operator above is a translation-covariant function of the background and so
+  commutes with `T_p`"), for the translations through any homomorphism into the translations, in
+  particular those of `T_p = ker ψ₀` (`Representation.IsKerIntertwining`).
+
+## Implementation notes
+
+* **Units.**  Every lattice `T^{(j)}` is taken in its own units: the differences `D0L 1` and the
+  Hessian `hessLin 1` have spacing `1`, and `Q(V)` is upstream's mean (`Qlin`, `2h + 1 = L`).  The
+  source works at the level `k` in its units, with the fine spacing `η = L^{-k}` and the spacing
+  `a_j` of `T^{(j)}`.  Its operators are the ones here times explicit positive factors: `𝐇` by
+  `η²`, `D̄_j` by `a_j`, `Q_j` by `1`, and the inner product of the forms of `T^{(j)}` by
+  `a_j⁻⁴`.  These factors change neither the ranges nor the kernels: the dimensions of the spaces
+  are constant where `D̄_j` is injective, and the orthogonal projections `Π_{F_j}` and `Π_𝒥` are
+  unchanged.  The identities of the symbols built on these operators carry the factors.
+* **The relative average.**  The source forms `Δ_k` and `F_k` with the linear part `Q_k(U)` of
+  the relative average and notes that the plain linearised average `Q̃` gives the same ones
+  (`S-sec:symbols`, (ii)); upstream's `Qstep` is the former.
+* **The translations** are given by a family `φ j : H →+ Site (nn h m k j)` of homomorphisms; the
+  steps intertwine the levels `j` and `j + 1` when `L φ_{j+1} = φ_j` (`up`), as for the
+  translations of a coarse lattice read on the finer ones.  The intertwining follows from the
+  covariance of upstream's operators under the translations at every configuration
+  (`Core/HessianTranslation.lean`, `Core/AverageTranslation.lean`).
+
+## References
+
+* Supplement `S-sec:symbols` ("The operators", "Cosets"), `S-eq:gauge-invariant-hessian`,
+  `S-sec:exact-decomposition` (`S-eq:linear-setting`, `S-def:level-functionals`).
+* Core `def:hessian`, `def:differences`, `prop:relative-average`, `def:relative-average-order`,
+  `eq:composite-linear-part`.
+-/
+
+open LinearMap
+open CoreLean.MultiscaleAverages CoreLean.SequenceOperators CoreLean.StraightExtension
+
+noncomputable section
+
+namespace CoreLean
+
+variable {N : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+namespace WilsonLoop
+
+open GaugeGroup
+open scoped LieSpace
+
+/-! ### The composite linear parts -/
+
+/-- **`Q_j(U)` preserves the `𝔤`-valued forms when its steps do** (Core
+`eq:composite-linear-part`): if each `Q(M^i(U))`, `i < j`, maps the `𝔤`-valued `1`-forms to
+`𝔤`-valued ones, so does `Q_j(U)`. -/
+theorem Qcomp_mem_lie {G : GaugeGroup N} (h m k : ℕ) (inN : GLN → Prop)
+    (log : GLN → Mat) (U : Config N (nn h m k 0)) {j : ℕ}
+    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
+      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie)
+    {B : Form1 N (nn h m k 0)} (hB : ∀ μ x, B μ x ∈ G.lie) (μ : Fin 4) (y : Site (nn h m k j)) :
+    Qcomp h m k inN log U j B μ y ∈ G.lie := by
+  induction j generalizing μ with
+  | zero => exact hB μ y
+  | succ j ih =>
+    exact hQ j j.lt_succ_self _ (fun μ' y' ↦ ih (fun i hi ↦ hQ i (hi.trans j.lt_succ_self)) μ' y')
+      μ y
+
+/-! ### The translations on the `𝔤`-valued forms -/
+
+section Translations
+
+variable {n : ℕ} {H : Type*} [AddCommGroup H] (φ : H →+ Site n)
+
+/-- **The translations of the sites through `φ`**: `g ∈ H` moves the site `x` to `φ g + x`
+(`AddAction.compHom`). -/
+abbrev siteAddAction : AddAction H (Site n) :=
+  AddAction.compHom (Site n) φ
+
+/-- **The translations of the bonds through `φ`**: `g ∈ H` moves the bond `(μ, x)` to
+`(μ, φ g + x)` (`AddAction.prodSnd` of `siteAddAction`). -/
+abbrev bondAddAction : AddAction H (Fin 4 × Site n) :=
+  letI := siteAddAction φ
+  AddAction.prodSnd H (Fin 4) (Site n)
+
+variable {G : GaugeGroup N} (hG : G.LieInput)
+
+/-- **The translations on the `𝔤`-valued `ℓ²` `0`-forms** (`Representation.translationL2`):
+`(g · λ)(x) = λ(φ g + x)`. -/
+def siteTranslationRep : Representation ℝ (Multiplicative H) (LieSpace.L2 hG (Site n)) :=
+  letI := siteAddAction φ
+  Representation.translationL2 ℝ (LieSpace hG) H (Site n)
+
+/-- **The translations on the `𝔤`-valued `ℓ²` `1`-forms** (`Representation.translationL2`):
+`(g · B)(μ, x) = B(μ, φ g + x)`. -/
+def bondTranslationRep : Representation ℝ (Multiplicative H) (LieSpace.L2 hG (Fin 4 × Site n)) :=
+  letI := bondAddAction φ
+  Representation.translationL2 ℝ (LieSpace hG) H (Fin 4 × Site n)
+
+variable {φ hG}
+
+@[simp]
+theorem ofLp_siteTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG (Site n))
+    (x : Site n) : (siteTranslationRep φ hG g f).ofLp x = f.ofLp (φ g.toAdd + x) :=
+  rfl
+
+@[simp]
+theorem ofLp_bondTranslationRep_apply (g : Multiplicative H) (f : LieSpace.L2 hG (Fin 4 × Site n))
+    (b : Fin 4 × Site n) : (bondTranslationRep φ hG g f).ofLp b = f.ofLp (b.1, φ g.toAdd + b.2) :=
+  rfl
+
+theorem isUnitary_siteTranslationRep [NeZero n] :
+    Representation.IsUnitary (𝕜 := ℝ) (V := LieSpace.L2 hG (Site n)) (siteTranslationRep φ hG) :=
+  letI := siteAddAction φ
+  Representation.isUnitary_translationL2
+
+theorem isUnitary_bondTranslationRep [NeZero n] :
+    Representation.IsUnitary (𝕜 := ℝ) (V := LieSpace.L2 hG (Fin 4 × Site n))
+      (bondTranslationRep φ hG) :=
+  letI := bondAddAction φ
+  Representation.isUnitary_translationL2
+
+variable {n' : ℕ} {φ' : H →+ Site n'} {K : Type*} [Group K] (ι : K →* Multiplicative H)
+
+/-- **The compression of a map which commutes with the translations commutes with them**: for
+actions of `H` on the index types `X`, `Y`, if `T (A(g +ᵥ ·)) = (T A)(g +ᵥ ·)` for the
+translations `g = ι k`, then `proj ∘ T ∘ val` intertwines the translations of the `𝔤`-valued
+`ℓ²` functions (`Representation.translationL2`), restricted along `ι`. -/
+theorem isIntertwiningMap_compressL2 {X Y : Type*} [instX : AddAction H X] [instY : AddAction H Y]
+    {T : (X → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℝ] (Y → Matrix (Fin N) (Fin N) ℂ)}
+    (hT : ∀ k A, T (fun x ↦ A ((ι k).toAdd +ᵥ x)) = fun y ↦ T A ((ι k).toAdd +ᵥ y)) :
+    Representation.IsIntertwiningMap ((Representation.translationL2 ℝ (LieSpace hG) H X).comp ι)
+      ((Representation.translationL2 ℝ (LieSpace hG) H Y).comp ι) (LieSpace.compressL2 hG T) :=
+  ⟨fun k f ↦ WithLp.ofLp_injective 2 <| funext fun y ↦ by
+    change LieSpace.proj hG (T (fun x ↦ LieSpace.valL2 hG X f ((ι k).toAdd +ᵥ x)) y) =
+      LieSpace.proj hG (T (LieSpace.valL2 hG X f) ((ι k).toAdd +ᵥ y))
+    rw [hT]⟩
+
+/-- **The compression of an operator of the `1`-forms which commutes with the translations
+commutes with them** (`isIntertwiningMap_compressL2` for the translations of the bonds). -/
+theorem isIntertwiningMap_compressForm1L2 {T : Form1 N n →ₗ[ℝ] Form1 N n'}
+    (hT : ∀ k B, T (fun μ x ↦ B μ (φ (ι k).toAdd + x)) = fun μ x ↦ T B μ (φ' (ι k).toAdd + x)) :
+    Representation.IsIntertwiningMap ((bondTranslationRep φ hG).comp ι)
+      ((bondTranslationRep φ' hG).comp ι) (LieSpace.compressForm1L2 hG T) := by
+  rw [LieSpace.compressForm1L2_eq_compressL2]
+  exact isIntertwiningMap_compressL2 (instX := bondAddAction φ) (instY := bondAddAction φ') ι
+    fun k A ↦ congrArg Function.uncurry (hT k (Function.curry A))
+
+/-- **The compression of an operator from the `0`-forms to the `1`-forms which commutes with the
+translations commutes with them** (`isIntertwiningMap_compressL2`). -/
+theorem isIntertwiningMap_compressForm01L2 {T : Form0 N n →ₗ[ℝ] Form1 N n'}
+    (hT : ∀ k l, T (fun x ↦ l (φ (ι k).toAdd + x)) = fun μ x ↦ T l μ (φ' (ι k).toAdd + x)) :
+    Representation.IsIntertwiningMap ((siteTranslationRep φ hG).comp ι)
+      ((bondTranslationRep φ' hG).comp ι) (LieSpace.compressForm01L2 hG T) := by
+  rw [LieSpace.compressForm01L2_eq_compressL2]
+  exact isIntertwiningMap_compressL2 (instX := siteAddAction φ) (instY := bondAddAction φ') ι
+    fun k l ↦ congrArg Function.uncurry (hT k l)
+
+end Translations
+
+/-! ### The operators of the levels -/
+
+section Levels
+
+variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h m k : ℕ)
+  (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
+  (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) (U : Config N (nn h m k 0))
+
+/-- **The coarse gauge action `D̄_j` of the level `j`** (Supplement `S-eq:linear-setting`,
+`S-sec:symbols`): the covariant derivative `D_{M^j(U)}` of the `𝔤`-valued `0`-forms of `T^{(j)}`
+at the averaged configuration `M^j(U)` (Core `def:differences`, `SequenceOperators.D0L` with
+spacing `1`), compressed to `𝔤`.  At `j = 0` it is the covariant derivative `D = D_U` of the fine
+lattice. -/
+def levelGaugeAction (j : ℕ) :
+    LieSpace.L2 hG (Site (nn h m k j)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) :=
+  LieSpace.compressForm01L2 hG ((D0L 1 (Mpow h m k inN log U j)).restrictScalars ℝ)
+
+/-- **The step `Q̃_j` of the averages from the level `j` to the level `j + 1`** (Supplement
+`S-sec:symbols`, Core `prop:relative-average`(iii)): the linear part `Q(M^j(U))` of the relative
+average of one step at the averaged configuration `M^j(U)` (`MultiscaleAverages.Qstep`), from the
+`𝔤`-valued `1`-forms of `T^{(j)}` to those of `T^{(j+1)}`, compressed to `𝔤`. -/
+def levelStep (j : ℕ) :
+    LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) →ₗ[ℝ]
+      LieSpace.L2 hG (Fin 4 × Site (nn h m k (j + 1))) :=
+  LieSpace.compressForm1L2 hG ((Qstep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ)
+
+omit [NeZero N] in
+/-- **The composite of the steps is the compression of `Q_j(U)`** (Core
+`eq:composite-linear-part`, `Q_j(U) = Q(U^{(j-1)}) ⋯ Q(U^{(0)})`) where the steps preserve the
+`𝔤`-valued forms: `Q̃_{j-1} ⋯ Q̃_0 = proj ∘ Q_j(U) ∘ val`.
+
+The hypothesis `hQ` should hold when the averaged configurations `M^i(U)` are `G`-valued; it is
+not discharged here. -/
+theorem seqComp_levelStep {j : ℕ}
+    (hQ : ∀ i < j, ∀ B : Form1 N (nn h m k i), (∀ μ x, B μ x ∈ G.lie) →
+      ∀ μ y, Qstep h m k i (Mpow h m k inN log U i) B μ y ∈ G.lie) :
+    seqComp (levelStep hG h m k inN log U) j =
+      LieSpace.compressForm1L2 hG ((Qcomp h m k inN log U j).restrictScalars ℝ) := by
+  induction j with
+  | zero => exact LieSpace.compressForm1L2_id.symm
+  | succ j ih =>
+    rw [seqComp_succ, ih fun i hi ↦ hQ i (hi.trans j.lt_succ_self), levelStep, Qcomp_succ,
+      LinearMap.restrictScalars_comp]
+    exact (LieSpace.compressForm1L2_comp_of_mapsTo _ fun f μ y ↦
+      Qcomp_mem_lie h m k inN log U (fun i hi ↦ hQ i (hi.trans j.lt_succ_self))
+        (LieSpace.valForm1L2_apply_mem f) μ y).symm
+
+/-- **The Hessian `𝐇 = Δ(U)` of the Wilson action** (Core `def:hessian`, Supplement
+`S-sec:symbols`: "The Hessian `𝐇 ≔ Δ(U)` of the Wilson action is the operator of Core,
+Definition `def:hessian`"), with spacing `1`, on the `𝔤`-valued `1`-forms of the fine lattice
+(`hessLin`, compressed to `𝔤`). -/
+def levelHessian {n : ℕ} [NeZero n] (U : Config N n) :
+    LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n) :=
+  LieSpace.compressForm1L2 hG ((hessLin 1 hG one_ne_zero U).restrictScalars ℝ)
+
+/-- **`𝐇` is symmetric** (Core `def:hessian`; upstream's `pair1_hessOp_symm`): `Δ(U)` is
+symmetric for the pairing of the `𝔤^c`-valued forms, whose real part is the inner product of the
+`𝔤`-valued ones (`LieSpace.inner_projForm1L2`). -/
+theorem isSymmetric_levelHessian {n : ℕ} [NeZero n] (U : Config N n) :
+    (levelHessian hG U).IsSymmetric := fun f g ↦ by
+  rw [real_inner_comm g]
+  simp only [levelHessian, LieSpace.compressForm1L2, LinearMap.comp_apply,
+    LieSpace.inner_projForm1L2]
+  exact congrArg Complex.re <| pair1_hessOp_symm 1 hG one_ne_zero U
+    (fun μ x ↦ G.lie_subset_lieC (LieSpace.valForm1L2_apply_mem g μ x))
+    (fun μ x ↦ G.lie_subset_lieC (LieSpace.valForm1L2_apply_mem f μ x))
+
+/-- **The gauge invariant part of the Hessian** (Supplement `S-eq:gauge-invariant-hessian`):
+`h = (1 - Π_D) 𝐇 (1 - Π_D)`, with `Π_D` the orthogonal projection onto the range of the covariant
+derivative `D = D_U` of the fine lattice (`levelGaugeAction … 0`), the compression of `𝐇` by the
+orthogonal projection onto `(ran D)ᗮ` (`LinearMap.projCompress`). -/
+def gaugeInvariantHessian :
+    LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)) :=
+  LinearMap.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)))
+    (levelHessian hG U) (range (levelGaugeAction hG h m k inN log U 0))ᗮ
+
+/-- **`h D = 0`** (Supplement `S-eq:linear-setting`, `S-eq:gauge-invariant-hessian`). -/
+theorem gaugeInvariantHessian_comp_levelGaugeAction :
+    gaugeInvariantHessian hG h m k inN log U ∘ₗ levelGaugeAction hG h m k inN log U 0 = 0 :=
+  projCompress_comp_eq_zero (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0))) _ _
+    (Submodule.le_orthogonal_orthogonal _)
+
+/-- **`h` is symmetric** (Supplement `S-eq:linear-setting`): it is the compression of the
+symmetric `𝐇` by an orthogonal projection. -/
+theorem isSymmetric_gaugeInvariantHessian :
+    (gaugeInvariantHessian hG h m k inN log U).IsSymmetric :=
+  LinearMap.IsSymmetric.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)))
+    _ (isSymmetric_levelHessian hG U)
+
+variable {hG h m k inN log U}
+
+/-! ### The translations -/
+
+variable {H : Type*} [AddCommGroup H] (φ : ∀ j, H →+ Site (nn h m k j)) {K : Type*} [Group K]
+  (ι : K →* Multiplicative H)
+
+omit [NeZero N] in
+/-- **`D̄_j` commutes with the translations which fix `M^j(U)`** (Supplement `S-sec:symbols`,
+"Cosets"; `D0L_translate`), for the translations `ι k`. -/
+theorem isIntertwiningMap_levelGaugeAction {j : ℕ}
+    (hV : ∀ k', translate (Mpow h m k inN log U j) (φ j (ι k').toAdd) = Mpow h m k inN log U j) :
+    Representation.IsIntertwiningMap ((siteTranslationRep (φ j) hG).comp ι)
+      ((bondTranslationRep (φ j) hG).comp ι)
+      (levelGaugeAction hG h m k inN log U j) :=
+  isIntertwiningMap_compressForm01L2 ι fun k' l ↦ by
+    have e := D0L_translate 1 (Mpow h m k inN log U j) (φ j (ι k'⁻¹).toAdd) l
+    rw [hV k'⁻¹] at e
+    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, sub_neg_eq_add, add_comm,
+      LinearMap.coe_restrictScalars] using e
+
+omit [NeZero N] in
+/-- **`Q̃_j` intertwines the translations of the levels `j` and `j + 1`** (Supplement
+`S-sec:symbols`, "Cosets"; `MultiscaleAverages.Qstep_translate`): if `M^j(U)` is fixed by the
+translations `ι k` and they act on `T^{(j)}` through `L φ_{j+1} = φ_j`. -/
+theorem isIntertwiningMap_levelStep {j : ℕ} (hj : j < k)
+    (hφ : ∀ g, up h m k j (φ (j + 1) g) = φ j g)
+    (hV : ∀ k', translate (Mpow h m k inN log U j) (φ j (ι k').toAdd) = Mpow h m k inN log U j) :
+    Representation.IsIntertwiningMap ((bondTranslationRep (φ j) hG).comp ι)
+      ((bondTranslationRep (φ (j + 1)) hG).comp ι) (levelStep hG h m k inN log U j) :=
+  isIntertwiningMap_compressForm1L2 ι fun k' B ↦ by
+    have e := Qstep_translate h m k hj (φ (j + 1) (ι k'⁻¹).toAdd) (Mpow h m k inN log U j) B
+    rw [hφ, hV k'⁻¹] at e
+    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, add_comm,
+      LinearMap.coe_restrictScalars] using e
+
+/-- **`𝐇` commutes with the translations which fix `U`** (Supplement `S-sec:symbols`, "Cosets";
+`hessLin_translate`). -/
+theorem isIntertwiningMap_levelHessian {n : ℕ} [NeZero n] {U : Config N n} {φ₀ : H →+ Site n}
+    (hU : ∀ k', translate U (φ₀ (ι k').toAdd) = U) :
+    Representation.IsIntertwiningMap ((bondTranslationRep φ₀ hG).comp ι)
+      ((bondTranslationRep φ₀ hG).comp ι) (levelHessian hG U) :=
+  isIntertwiningMap_compressForm1L2 ι fun k' B ↦ by
+    have e := hessLin_translate 1 hG one_ne_zero U (φ₀ (ι k'⁻¹).toAdd) B
+    rw [hU k'⁻¹] at e
+    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, add_comm,
+      LinearMap.coe_restrictScalars] using e
+
+/-- **`h = (1 - Π_D) 𝐇 (1 - Π_D)` commutes with the translations which fix `U`** (Supplement
+`S-sec:symbols`, "Cosets"): `𝐇` commutes with them and `D` intertwines the translations of the
+`0`-forms and the `1`-forms, which are orthogonal
+(`IsIntertwiningMap.projCompress_orthogonal_range`). -/
+theorem isIntertwiningMap_gaugeInvariantHessian
+    (hU : ∀ k', translate U (φ 0 (ι k').toAdd) = U) :
+    Representation.IsIntertwiningMap ((bondTranslationRep (φ 0) hG).comp ι)
+      ((bondTranslationRep (φ 0) hG).comp ι)
+      (gaugeInvariantHessian hG h m k inN log U) :=
+  Representation.IsIntertwiningMap.projCompress_orthogonal_range (𝕜 := ℝ)
+    (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0))) (F := LieSpace.L2 hG (Site (nn h m k 0)))
+    (Representation.IsUnitary.comp isUnitary_bondTranslationRep ι)
+    (isIntertwiningMap_levelHessian ι hU) (isIntertwiningMap_levelGaugeAction φ ι hU)
+
+end Levels
+
+end WilsonLoop
+
+end CoreLean
+
