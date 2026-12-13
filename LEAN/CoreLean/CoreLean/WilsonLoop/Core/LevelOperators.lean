@@ -35,24 +35,30 @@ machinery of `Core/OneLoopCosets.lean` (`blochLevelFunctional`, `blochCurrentTer
   sites and the bonds through `φ : H →+ Site n` (`AddAction.compHom`, `AddAction.prodSnd`).
 * `CoreLean.WilsonLoop.siteTranslationRep φ hG`, `bondTranslationRep φ hG`: the translations of
   `H` on the `𝔤`-valued `0`-forms and `1`-forms (`Representation.translationL2`).
+* `CoreLean.WilsonLoop.covariantDerivative hG a U`: **`D = D_U`**, the covariant derivative of
+  the `𝔤`-valued `0`-forms of a torus at the configuration `U`, at the spacing `a`.
 * `CoreLean.WilsonLoop.levelGaugeAction hG h m k inN log U j`: **`D̄_j`**, the covariant
-  derivative at `M^j(U)` at the spacing `L^j`; at `j = 0` it is `D = D_U` (`levelGaugeAction_zero`).
+  derivative at `M^j(U)` at the spacing `L^j`; at `j = 0` it is `D_U` at the spacing `1`
+  (`levelGaugeAction_zero`).
 * `CoreLean.WilsonLoop.levelStep hG h m k inN log U j`: **`Q̃_j`**, `L²` times the linear part of
   the relative average of one step at `M^j(U)`, from `T^{(j)}` to `T^{(j+1)}`; its composite
   `seqComp (levelStep …) j` is the compression of `L^{2j} Q_j(U)` (`seqComp_levelStep`) where the
   steps preserve `𝔤`.
 * `CoreLean.WilsonLoop.levelHessian hG U`: **`𝐇 = Δ(U)`**.
-* `CoreLean.WilsonLoop.gaugeInvariantHessian hG h m k inN log U`: **`h = (1 - Π_D) 𝐇 (1 - Π_D)`**.
+* `CoreLean.WilsonLoop.gaugeInvariantHessian hG U`: **`h = (1 - Π_D) 𝐇 (1 - Π_D)`**, on every
+  torus.
 
 ## Main statements
 
 * `isIntertwiningMap_compressL2`, `isIntertwiningMap_compressForm1L2`,
   `isIntertwiningMap_compressForm0L2`, `isIntertwiningMap_compressForm01L2`: the compression of a
   map which commutes with the translations commutes with them.
-* `gaugeInvariantHessian_comp_levelGaugeAction`: `h D = 0` (`S-eq:linear-setting`).
+* `gaugeInvariantHessian_comp_covariantDerivative`, `gaugeInvariantHessian_comp_levelGaugeAction`:
+  `h D = 0` (`S-eq:linear-setting`).
 * `isSymmetric_levelHessian`, `isSymmetric_gaugeInvariantHessian`: `𝐇` and `h` are symmetric.
 * `isIntertwiningMap_levelGaugeAction`, `isIntertwiningMap_levelStep`,
-  `isIntertwiningMap_levelHessian`, `isIntertwiningMap_gaugeInvariantHessian`: **the operators
+  `isIntertwiningMap_covariantDerivative`, `isIntertwiningMap_levelHessian`,
+  `isIntertwiningMap_gaugeInvariantHessian`: **the operators
   commute with the translations which fix the configurations** (Supplement `S-sec:symbols`,
   "Cosets": "every operator above is a translation-covariant function of the background and so
   commutes with `T_p`"), for the translations through any homomorphism into the translations, in
@@ -235,6 +241,13 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h m k : ℕ)
   (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
   (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) (U : Config N (nn h m k 0))
 
+/-- **The covariant derivative `D = D_U`** of the `𝔤`-valued `0`-forms of a torus at the
+configuration `U`, at the spacing `a` (Core `def:differences`, `SequenceOperators.D0L`; Supplement
+`S-sec:symbols`, "The operators"), compressed to `𝔤`. -/
+def covariantDerivative {n : ℕ} (a : ℂ) (U : Config N n) :
+    LieSpace.L2 hG (Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n) :=
+  LieSpace.compressForm01L2 hG ((D0L a U).restrictScalars ℝ)
+
 /-- **The coarse gauge action `D̄_j` of the level `j`** (Supplement `S-eq:linear-setting`,
 `S-sec:symbols`): the covariant derivative `D_{M^j(U)}` of the `𝔤`-valued `0`-forms of `T^{(j)}`
 at the averaged configuration `M^j(U)` (Core `def:differences`, `SequenceOperators.D0L`), at the
@@ -242,14 +255,12 @@ spacing `a_j = L^j` of `T^{(j)}` in the units of the fine lattice, compressed to
 it is the covariant derivative `D = D_U` of the fine lattice (`levelGaugeAction_zero`). -/
 def levelGaugeAction (j : ℕ) :
     LieSpace.L2 hG (Site (nn h m k j)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (nn h m k j)) :=
-  LieSpace.compressForm01L2 hG
-    ((D0L (((2 * h + 1 : ℕ) : ℂ) ^ j) (Mpow h m k inN log U j)).restrictScalars ℝ)
+  covariantDerivative hG (((2 * h + 1 : ℕ) : ℂ) ^ j) (Mpow h m k inN log U j)
 
 omit [NeZero N] in
 /-- `D̄_0 = D_U`, the covariant derivative of the fine lattice at the spacing `1`. -/
 theorem levelGaugeAction_zero :
-    levelGaugeAction hG h m k inN log U 0 =
-      LieSpace.compressForm01L2 hG ((D0L 1 U).restrictScalars ℝ) := by
+    levelGaugeAction hG h m k inN log U 0 = covariantDerivative hG 1 U := by
   rw [levelGaugeAction, pow_zero]
   rfl
 
@@ -316,25 +327,32 @@ theorem isSymmetric_levelHessian {n : ℕ} [NeZero n] (U : Config N n) :
     (fun μ x ↦ G.lie_subset_lieC (LieSpace.valForm1L2_apply_mem f μ x))
 
 /-- **The gauge invariant part of the Hessian** (Supplement `S-eq:gauge-invariant-hessian`):
-`h = (1 - Π_D) 𝐇 (1 - Π_D)`, with `Π_D` the orthogonal projection onto the range of the covariant
-derivative `D = D_U` of the fine lattice (`levelGaugeAction … 0`), the compression of `𝐇` by the
-orthogonal projection onto `(ran D)ᗮ` (`LinearMap.projCompress`). -/
-def gaugeInvariantHessian :
-    LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)) :=
-  LinearMap.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)))
-    (levelHessian hG U) (range (levelGaugeAction hG h m k inN log U 0))ᗮ
+`h = (1 - Π_D) 𝐇 (1 - Π_D)` on a torus, with `Π_D` the orthogonal projection onto the range of the
+covariant derivative `D = D_U` (`covariantDerivative`), the compression of `𝐇` by the orthogonal
+projection onto `(ran D)ᗮ` (`LinearMap.projCompress`).  On the fine lattice of the tower `D` is
+`D̄_0` (`levelGaugeAction_zero`). -/
+def gaugeInvariantHessian {n : ℕ} [NeZero n] (U : Config N n) :
+    LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n) :=
+  LinearMap.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site n))
+    (levelHessian hG U) (range (covariantDerivative hG 1 U))ᗮ
 
 /-- **`h D = 0`** (Supplement `S-eq:linear-setting`, `S-eq:gauge-invariant-hessian`). -/
-theorem gaugeInvariantHessian_comp_levelGaugeAction :
-    gaugeInvariantHessian hG h m k inN log U ∘ₗ levelGaugeAction hG h m k inN log U 0 = 0 :=
-  projCompress_comp_eq_zero (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0))) _ _
+theorem gaugeInvariantHessian_comp_covariantDerivative {n : ℕ} [NeZero n] (U : Config N n) :
+    gaugeInvariantHessian hG U ∘ₗ covariantDerivative hG 1 U = 0 :=
+  projCompress_comp_eq_zero (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site n)) _ _
     (Submodule.le_orthogonal_orthogonal _)
+
+/-- **`h D̄_0 = 0`** on the fine lattice of the tower (Supplement `S-eq:linear-setting`). -/
+theorem gaugeInvariantHessian_comp_levelGaugeAction :
+    gaugeInvariantHessian hG U ∘ₗ levelGaugeAction hG h m k inN log U 0 = 0 := by
+  rw [levelGaugeAction_zero]
+  exact gaugeInvariantHessian_comp_covariantDerivative hG U
 
 /-- **`h` is symmetric** (Supplement `S-eq:linear-setting`): it is the compression of the
 symmetric `𝐇` by an orthogonal projection. -/
-theorem isSymmetric_gaugeInvariantHessian :
-    (gaugeInvariantHessian hG h m k inN log U).IsSymmetric :=
-  LinearMap.IsSymmetric.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0)))
+theorem isSymmetric_gaugeInvariantHessian {n : ℕ} [NeZero n] (U : Config N n) :
+    (gaugeInvariantHessian hG U).IsSymmetric :=
+  LinearMap.IsSymmetric.projCompress (𝕜 := ℝ) (E := LieSpace.L2 hG (Fin 4 × Site n))
     _ (isSymmetric_levelHessian hG U)
 
 variable {hG h m k inN log U}
@@ -345,6 +363,19 @@ variable {H : Type*} [AddCommGroup H] (φ : ∀ j, H →+ Site (nn h m k j)) {K 
   (ι : K →* Multiplicative H)
 
 omit [NeZero N] in
+/-- **`D_U` commutes with the translations which fix `U`** (Supplement `S-sec:symbols`, "Cosets";
+`D0L_translate`). -/
+theorem isIntertwiningMap_covariantDerivative {n : ℕ} {a : ℂ} {U : Config N n}
+    {φ₀ : H →+ Site n} (hU : ∀ k', translate U (φ₀ (ι k').toAdd) = U) :
+    Representation.IsIntertwiningMap ((siteTranslationRep φ₀ hG).comp ι)
+      ((bondTranslationRep φ₀ hG).comp ι) (covariantDerivative hG a U) :=
+  isIntertwiningMap_compressForm01L2 ι fun k' l ↦ by
+    have e := D0L_translate a U (φ₀ (ι k'⁻¹).toAdd) l
+    rw [hU k'⁻¹] at e
+    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, sub_neg_eq_add, add_comm,
+      LinearMap.coe_restrictScalars] using e
+
+omit [NeZero N] in
 /-- **`D̄_j` commutes with the translations which fix `M^j(U)`** (Supplement `S-sec:symbols`,
 "Cosets"; `D0L_translate`), for the translations `ι k`. -/
 theorem isIntertwiningMap_levelGaugeAction {j : ℕ}
@@ -352,12 +383,7 @@ theorem isIntertwiningMap_levelGaugeAction {j : ℕ}
     Representation.IsIntertwiningMap ((siteTranslationRep (φ j) hG).comp ι)
       ((bondTranslationRep (φ j) hG).comp ι)
       (levelGaugeAction hG h m k inN log U j) :=
-  isIntertwiningMap_compressForm01L2 ι fun k' l ↦ by
-    have e := D0L_translate (((2 * h + 1 : ℕ) : ℂ) ^ j) (Mpow h m k inN log U j)
-      (φ j (ι k'⁻¹).toAdd) l
-    rw [hV k'⁻¹] at e
-    simpa only [map_inv, toAdd_inv, map_neg, translateForm_neg, sub_neg_eq_add, add_comm,
-      LinearMap.coe_restrictScalars] using e
+  isIntertwiningMap_covariantDerivative ι hV
 
 omit [NeZero N] in
 /-- **`Q̃_j` intertwines the translations of the levels `j` and `j + 1`** (Supplement
@@ -392,15 +418,14 @@ theorem isIntertwiningMap_levelHessian {n : ℕ} [NeZero n] {U : Config N n} {φ
 `S-sec:symbols`, "Cosets"): `𝐇` commutes with them and `D` intertwines the translations of the
 `0`-forms and the `1`-forms, which are orthogonal
 (`IsIntertwiningMap.projCompress_orthogonal_range`). -/
-theorem isIntertwiningMap_gaugeInvariantHessian
-    (hU : ∀ k', translate U (φ 0 (ι k').toAdd) = U) :
-    Representation.IsIntertwiningMap ((bondTranslationRep (φ 0) hG).comp ι)
-      ((bondTranslationRep (φ 0) hG).comp ι)
-      (gaugeInvariantHessian hG h m k inN log U) :=
+theorem isIntertwiningMap_gaugeInvariantHessian {n : ℕ} [NeZero n] {U : Config N n}
+    {φ₀ : H →+ Site n} (hU : ∀ k', translate U (φ₀ (ι k').toAdd) = U) :
+    Representation.IsIntertwiningMap ((bondTranslationRep φ₀ hG).comp ι)
+      ((bondTranslationRep φ₀ hG).comp ι) (gaugeInvariantHessian hG U) :=
   Representation.IsIntertwiningMap.projCompress_orthogonal_range (𝕜 := ℝ)
-    (E := LieSpace.L2 hG (Fin 4 × Site (nn h m k 0))) (F := LieSpace.L2 hG (Site (nn h m k 0)))
+    (E := LieSpace.L2 hG (Fin 4 × Site n)) (F := LieSpace.L2 hG (Site n))
     (Representation.IsUnitary.comp isUnitary_bondTranslationRep ι)
-    (isIntertwiningMap_levelHessian ι hU) (isIntertwiningMap_levelGaugeAction φ ι hU)
+    (isIntertwiningMap_levelHessian ι hU) (isIntertwiningMap_covariantDerivative ι hU)
 
 end Levels
 

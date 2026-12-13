@@ -244,8 +244,8 @@ theorem levelStep_comp_levelGaugeAction {j : ℕ} (hj : j < k)
         (LieSpace.valL2 hG _ f) y ∈ G.lie := fun f y ↦ by
     rw [LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply, ← Nat.cast_pow]
     exact G.natCast_smul_mem_lie (QpStep_mem_lie hG hV (LieSpace.valL2_apply_mem f) y) _
-  rw [levelStep, levelGaugeAction, levelGaugeAction, levelGaugeAverage,
-    ← LieSpace.compressForm01L2_comp_of_mapsTo _ hD,
+  rw [levelStep, levelGaugeAction, levelGaugeAction, covariantDerivative, covariantDerivative,
+    levelGaugeAverage, ← LieSpace.compressForm01L2_comp_of_mapsTo _ hD,
     ← LieSpace.compressForm01L2_comp_compressL2_of_mapsTo _ hP]
   congr 1
   refine LinearMap.ext fun l ↦ ?_

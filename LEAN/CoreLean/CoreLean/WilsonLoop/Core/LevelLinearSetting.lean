@@ -294,6 +294,7 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
   -- `x` is orthogonal to the range of `D`, where `h` has the form of the Hessian
   have hxD' := ((hBint θ ψ₀ hθ).2.2 0 (Nat.zero_le _)).mem_orthogonal_range_of_mem_blochBlock
     isUnitary_bondTranslationRep hx hxD
+  rw [ZeroCouplingSetting.chainLevelGaugeAction, levelGaugeAction_zero] at hxD'
   rw [ZeroCouplingSetting.chainGaugeInvariantHessian, gaugeInvariantHessian,
     LinearMap.inner_projCompress_apply_of_mem _ _ hxD']
   -- and orthogonal to the harmonic forms, which are translation invariant
@@ -402,7 +403,7 @@ theorem eventually_isLinearGaugeSetting_chainLandauConfig [ConnectedSpace G.carr
     ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAverage hU (by omega)
   exact isLinearGaugeSetting_blochBlockMap isUnitary_siteTranslationRep
     isUnitary_siteTranslationRep (hD 0 (Nat.zero_le _)) hQj hPj (hD j hj)
-    (isSymmetric_gaugeInvariantHessian _ _ _ _ _ _ _)
+    (isSymmetric_gaugeInvariantHessian _ _)
     (gaugeInvariantHessian_comp_levelGaugeAction _ _ _ _ _ _ _) (hBsurj j hj)
     (seqComp_levelGaugeAverage_comp_adjoint hk fun i hi ↦ hBreg i (by omega))
     (seqComp_levelStep_comp_levelGaugeAction hk (fun i hi ↦ hBreg i (by omega))

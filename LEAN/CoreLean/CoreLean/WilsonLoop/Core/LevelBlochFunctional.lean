@@ -86,9 +86,7 @@ abbrev towerConfig (n m : ℕ) (U : Config N (P.chainScales n m).size) :
 abbrev chainGaugeInvariantHessian (n m : ℕ) (U : Config N (P.chainScales n m).size) :
     LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) →ₗ[ℝ]
       LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m 0)) :=
-  gaugeInvariantHessian G.lieInput_of_compactSpace (P.chainScales n m).blockRadius
-    (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
-    (P.towerConfig n m U)
+  gaugeInvariantHessian G.lieInput_of_compactSpace (P.towerConfig n m U)
 
 /-- **The coarse gauge action `D̄_j`** of the level `j` of the chain at `M^j(U)`
 (`levelGaugeAction`), with the averages of the setting (`Average.InBall P.r`, `Average.logU`). -/

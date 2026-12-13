@@ -268,7 +268,7 @@ theorem isKerIntertwining_chainGaugeInvariantHessian
         G.lieInput_of_compactSpace).IsKerIntertwining
       (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace)
       ψ₀ (P.chainGaugeInvariantHessian n m U) :=
-  isIntertwiningMap_gaugeInvariantHessian (fun j ↦ (P.towerTranslationHom n m j).comp θ) _
+  isIntertwiningMap_gaugeInvariantHessian _
     fun k ↦ P.translate_towerConfig_towerTranslationHom (hU _ (Multiplicative.toAdd k).2)
 
 end ZeroCouplingSetting
