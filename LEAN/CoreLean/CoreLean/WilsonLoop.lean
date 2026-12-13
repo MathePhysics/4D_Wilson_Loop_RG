@@ -74,6 +74,7 @@ import CoreLean.WilsonLoop.Core.BubbleIntegrand
 import CoreLean.WilsonLoop.Core.CentralBondLatticeSymm
 import CoreLean.WilsonLoop.Core.CentralJacobian
 import CoreLean.WilsonLoop.Core.ChainPairSetting
+import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.ChangeTerms
 import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexGaussian
