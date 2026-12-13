@@ -93,6 +93,7 @@ import CoreLean.WilsonLoop.Core.ConditionedActivities
 import CoreLean.WilsonLoop.Core.ConditionedDirectSum
 import CoreLean.WilsonLoop.Core.ConditionedTerm
 import CoreLean.WilsonLoop.Core.ConeAveragesCongr
+import CoreLean.WilsonLoop.Core.ConeAveragesInBall
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.ContractedLayers
@@ -289,6 +290,7 @@ import CoreLean.WilsonLoop.Core.LoopWordExpansion
 import CoreLean.WilsonLoop.Core.LoopWordIntegral
 import CoreLean.WilsonLoop.Core.LoopWordIrrep
 import CoreLean.WilsonLoop.Core.LoopWordTransportC
+import CoreLean.WilsonLoop.Core.LoopsInBox
 import CoreLean.WilsonLoop.Core.MarkedActivity
 import CoreLean.WilsonLoop.Core.MarkedActivityCases
 import CoreLean.WilsonLoop.Core.MarkedActivityConstants
@@ -393,6 +395,7 @@ import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
+import CoreLean.WilsonLoop.Core.RegionBoxBonds
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
@@ -438,6 +441,7 @@ import CoreLean.WilsonLoop.Core.SingleMark
 import CoreLean.WilsonLoop.Core.SiteGraph
 import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 import CoreLean.WilsonLoop.Core.SiteSets
+import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Core.SmallOldComponents
 import CoreLean.WilsonLoop.Core.SmallOn
 import CoreLean.WilsonLoop.Core.StageCascade

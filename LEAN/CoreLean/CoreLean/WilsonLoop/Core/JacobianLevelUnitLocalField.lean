@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.CellCentreDistance
 import CoreLean.WilsonLoop.Core.CubeSystemSeqDom
 import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
+import CoreLean.WilsonLoop.Core.SmallCubeAverages
 import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 
 /-!
@@ -42,9 +43,9 @@ derives the complex part from `unitLocalField`.
 * `CoreLean.WilsonLoop.CubeSystem.smallWith_localFieldCube_of_isPairSpaceRep`: the
   configurations of the pairs are small on `□̃⁹` (from `IsPairSpaceRep.isSmallOn_jacobianBall`).
 
-The bridge which is not yet proved is a named statement: the averages `M^n` of the configurations
-small on `□̃⁹` take the first branch on the bonds of the two blocks of `c`
-(`levelAverage_eq_Vq_of_smallWith`).
+* `CoreLean.WilsonLoop.CubeSystem.levelAverage_eq_Vq_of_smallWith`: the averages `M^n` of the
+  configurations small on `□̃⁹` take the first branch on the bonds of the two blocks of `c`, where
+  they are upstream's holomorphic `Vq` (from `RetainedUnit.Mpow_inBall_moveC_eq_of_plaqWith`).
 
 ## Implementation notes
 
@@ -221,17 +222,19 @@ theorem smallWith_localFieldCube_of_isPairSpaceRep (hL : 28 ≤ C.L) (P : PairSp
 
 variable {r : ℝ} {L : ℕ}
 
-variable (L) in
+variable (G L) in
 /-- **The averages of the configurations small on `□̃⁹` take the first branch on the bonds of the
-two blocks of `c`** (Core, `def:average`, the domain `𝒪` of the averages, and the proof of
-`lem:unit-objects`): for a radius `r` of the logarithm there is `c₁ > 0`, depending on `G`, `r`
-and `L`, such that if `e^{iA''} U₀` is small on `□̃⁹` with numbers `α + α₁ < c₁`, then at the
-bonds of `T^{(n)}` of the two blocks of `c` the average `M^n` of `U₀` and of `e^{iA''} U₀` (with
-the logarithm on the ball of radius `r`, `levelAverage`) is upstream's holomorphic average `Vq`:
-the loops of the averages of the orders `i < n` on the backward cones of these bonds lie in the
-ball of radius `r`, the configurations being gauge equivalent on `□̃⁹` to `e^{iB}` with a small
-form `B` (`small_field_B`). -/
-theorem levelAverage_eq_Vq_of_smallWith (hr : G.IsLogRadius r) :
+two blocks of `c`** (Core, `def:average`, the domain `𝒪` of the averages, `lem:unit-local-field`:
+"the average `M^n(𝐔)(c)` is defined", and the proof of `lem:unit-objects`): for a radius `r > 0`
+of the ball of the averages (the Core's `r_G`) there is `c₁ > 0`, depending on `G`, `r` and `L`,
+such that if `e^{iA''} U₀` is small on `□̃⁹` with numbers `α + α₁ < c₁`, then at the bonds of
+`T^{(n)}` of the two blocks of `c` the average `M^n` of `U₀` and of `e^{iA''} U₀` (with the
+logarithm on the ball of radius `r`, `levelAverage`) is upstream's holomorphic average `Vq`: the
+loops of the holomorphic averages of the orders `i < n` on the backward cones of these bonds lie
+in the ball of radius `r` (`RetainedUnit.Mpow_inBall_moveC_eq_of_plaqWith`, on the sequence of
+domains `C.seqDomOf (e_M - 1)`; the blocks of order `n` of these bonds lie in `□̃⁹`,
+`blockN_subset_localFieldCube_of_blockPair`). -/
+theorem levelAverage_eq_Vq_of_smallWith [CompactSpace G.carrier] (hr : 0 < r) :
     ∃ c₁ > (0 : ℝ), ∀ (C : CubeSystem), C.L = L → ∀ (n : ℕ) (hn : n + 1 ≤ C.k)
       (c : Fin 4 × Site (C.cellNum (n + 1))) (U₀ : GField G C.size) (A'' : Form1 N C.size)
       {α α₁ : ℝ}, 0 ≤ α → 0 ≤ α₁ → α + α₁ < c₁ →
@@ -244,7 +247,36 @@ theorem levelAverage_eq_Vq_of_smallWith (hr : G.IsLogRadius r) :
           C.levelAverage r n hn (AverageHolo.moveC U₀.toConfig A'') σ x =
             (Vq C.blockRadius C.mT C.k ((AverageHolo.moveC U₀.toConfig A'').cast C.size_eq_nn)
               n).cast (C.nn_eq_L_mul_cellNum hn) σ x := by
-  sorry
+  rcases lt_or_ge L 3 with hL | hL
+  · -- no system of cubes has the blocking factor `L < 3`
+    exact ⟨1, one_pos, fun C hCL ↦ absurd C.three_le_L (by omega)⟩
+  obtain ⟨c, hc, hM⟩ := RetainedUnit.Mpow_inBall_moveC_eq_of_plaqWith G
+    ((L - 1) / 2) (by omega) hr
+  refine ⟨min c (1 / 512), lt_min hc (by norm_num), ?_⟩
+  intro C hCL n hn c' U₀ A'' α α₁ hα hα₁ hsmall hsw σ x hx hx'
+  subst hCL
+  have hSW := smallWith_plaqWith G NeZero.one_le hsw hα
+    (by linarith [hsmall.le.trans (min_le_right _ _)])
+  have hc : α + α₁ < c := hsmall.trans_le (min_le_left _ _)
+  have hU₀ : LatticeKappa.IsGField G
+      (U₀.toConfig.cast (C.size_eq_N0_seqDomOf (C.eM - 1) C.eM_sub_one_le_mT)) :=
+    fun μ y ↦ by
+      rw [Config.cast_apply_eq]
+      exact GField.isGField_toConfig _ μ _
+  have e' := C.nn_eq_L_mul_cellNum hn
+  have hb := blockN_subset_localFieldCube_of_blockPair hn hx
+  have hb' : blockN (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT) n
+      ((x.cast e'.symm : Site (nn C.blockRadius C.mT C.k n)) + unit _ σ) ⊆
+        C.localFieldCube hn c' :=
+    Site.cast_add_unit e'.symm x σ ▸ blockN_subset_localFieldCube_of_blockPair hn hx'
+  have hmove := hM _ rfl n (by simp; omega) _ _ hU₀ _ α α₁ hα hα₁ hc hSW σ _ hb hb'
+  have hzero := hM _ rfl n (by simp; omega) _ _ hU₀ _ α α₁ hα hα₁ hc (hSW.zero hα₁) σ _ hb hb'
+  rw [AverageHolo.moveC_zero] at hzero
+  refine ⟨?_, ?_⟩
+  · rw [levelAverage, Config.cast_apply_eq, Config.cast_apply_eq]
+    exact hzero
+  · rw [levelAverage, Config.cast_apply_eq, Config.cast_apply_eq, AverageHolo.moveC_cast]
+    exact hmove
 
 /-! ### The complex part for `28 ≤ L` -/
 
@@ -291,7 +323,7 @@ theorem exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le (hG : G
               jacobianHoloRadius r C.L := by
   classical
   obtain ⟨cav, Cav, hcav, hCav, hulf⟩ := unitLocalField G G.isClosed_mats NeZero.one_le L hL
-  obtain ⟨c₁, hc₁, hbr⟩ := levelAverage_eq_Vq_of_smallWith L hr
+  obtain ⟨c₁, hc₁, hbr⟩ := levelAverage_eq_Vq_of_smallWith G L hr.pos
   have hδ : 0 < jacobianHoloRadius r L - unitNearRadius r L :=
     sub_pos.2 (unitNearRadius_lt_jacobianHoloRadius hr.pos (by omega))
   refine ⟨min (min cav c₁) ((jacobianHoloRadius r L - unitNearRadius r L) / (Cav + 1)),
