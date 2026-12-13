@@ -233,6 +233,7 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
@@ -876,6 +877,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieScalar

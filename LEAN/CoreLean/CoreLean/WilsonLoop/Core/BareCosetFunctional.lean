@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.GaugeWard
-import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
+import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 import CoreLean.WilsonLoop.Core.OneLoopCosets
 
 /-!
@@ -28,8 +29,9 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 
 ## Main statements
 
-* `bareLevelFunctional_gauge`: `F_0` on the cosets is invariant under the gauge transformations
-  which commute with `T_ξ`; **sorried**.
+* `bareLevelFunctional_gauge`, `bareLevelFunctional_gauge_of_periodic`,
+  `bareLevelFunctional_toConfig_gauge`: `F_0` on the cosets is invariant under the gauge
+  transformations which commute with `T_ξ`, at every configuration and at the gauge fields.
 * `analyticAt_bareCosetFunctional`: it is real analytic at `0` in the exponential chart;
   **sorried**; hence of class `C²` there (`contDiffAt_bareCosetFunctional`).
 * `fderiv_bareCosetFunctional`: its first-order coefficient at `U = 1` vanishes, for a simple
@@ -40,10 +42,11 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 
 ## Implementation notes
 
-* The two sorried statements are the gauge covariance of the operators of the level (`h(U)`,
-  `D_U` and the blocks of the cosets under the gauge transformations which commute with `T_ξ`) and
-  the analyticity of `F_0` near `U = 1` on the cosets `𝒪 ≠ ℤξ`, where `D_U` is injective and `h(U)`
-  is positive on the complement of its range; the Supplement uses both without proof.
+* The gauge invariance holds at every configuration, not only at the gauge fields: the operators
+  of the level are covariant (`Core/LevelOperatorsGauge.lean`) and the functional of a level is
+  invariant under isometries (`Core/LevelFunctionalIsometry.lean`), also at its junk values.
+* The sorried statement is the analyticity of `F_0` near `U = 1` on the cosets `𝒪 ≠ ℤξ`, where
+  `D_U` is injective and `h(U)` is positive on the complement of its range.
 
 ## References
 
@@ -92,18 +95,47 @@ def bareCosetFunctional (q : Site K) (b : Fin 4 × Site K → LieSpace hG) : ℝ
 
 /-- **`F_0` on the cosets is gauge invariant** (Supplement `S-prop:bare-polarisation`, Step 4: "on
 each coset `F_0` is invariant under the gauge transformations which commute with `T_ξ`, because
-these preserve the cosets and every operator of `F_0` is gauge covariant"): for every gauge field
-`V` with values in `G` and every gauge transformation `u` with `u(x + t) = u(x)` for the
-translations `t ∈ T_ξ` which fix the plane wave of `q`, `F_0(V^u) = F_0(V)`.
+these preserve the cosets and every operator of `F_0` is gauge covariant"): for every
+configuration `U` of the bare torus and every gauge transformation `u` with values in `G` such
+that `Ad_u` commutes with the translations `T_ξ` which fix the plane wave of `q`, that is
+`Ad_{u(x + t)} = Ad_{u(x)}` for these `t`, `F_0(U^u) = F_0(U)`.  This allows `u(x + t)` to differ
+from `u(x)` by a central element; for `u` invariant under `T_ξ` it is
+`bareLevelFunctional_gauge_of_periodic`.
 
-The operators `h(V^u) = Ad_u h(V) Ad_u⁻¹` and `D_{V^u} = Ad_u D_V Ad_u⁻¹` are conjugate by the
-orthogonal maps `Ad_u` of the `𝔤`-valued forms, which commute with the translations of `T_ξ` and
-hence preserve the real Bloch blocks; the functional of a level is invariant under such a
-conjugation of its operators. -/
-theorem bareLevelFunctional_gauge (q : Site K) (V : GField G K) {u : Site K → G.carrier}
-    (hu : ∀ t ∈ (planeWave q).ker, ∀ x, u (x + t) = u x) :
-    bareLevelFunctional hG q (V.gauge u).toConfig = bareLevelFunctional hG q V.toConfig := by
-  sorry
+The operators `h(U^u) = Ad_u h(U) Ad_u⁻¹` and `D_{U^u} = Ad_u D_U Ad_u⁻¹` are conjugate by the
+isometries `Ad_u` of the `𝔤`-valued forms (`gaugeInvariantHessian_gauge`,
+`covariantDerivative_gauge`), which commute with the translations of `T_ξ`
+(`isKerIntertwining_adL2_bond`, `isKerIntertwining_adL2_site`); the functional of a level on the
+blocks is invariant under such a conjugation of its operators
+(`sumBlochLevelFunctional_of_isometry`). -/
+theorem bareLevelFunctional_gauge (q : Site K) (U : Config N K) {u : Site K → G.carrier}
+    (hu : ∀ t ∈ (planeWave q).ker, ∀ x,
+      LieSpace.adHom hG (u (x + t)) = LieSpace.adHom hG (u x)) :
+    bareLevelFunctional hG q (U.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) =
+      bareLevelFunctional hG q U := by
+  rw [bareLevelFunctional, bareLevelFunctional, neg_inj]
+  refine sumBlochLevelFunctional_of_isometry (j := 0) (e₀ := LieSpace.adL2 hG fun b ↦ u b.2)
+    (eZ := LieSpace.adL2 hG fun b ↦ u b.2) (eY := LieSpace.adL2 hG u)
+    isUnitary_bondTranslationRep isUnitary_bondTranslationRep (isKerIntertwining_adL2_bond hu)
+    (isKerIntertwining_adL2_bond hu) (isKerIntertwining_adL2_site hu)
+    (gaugeInvariantHessian_gauge hG U u) (fun _ ↦ ?_) (covariantDerivative_gauge hG 1 U u)
+  rw [seqComp_zero, LinearMap.id_apply, LinearMap.id_apply]
+
+/-- **`F_0` on the cosets is invariant under the gauge transformations invariant under `T_ξ`**
+(`bareLevelFunctional_gauge`). -/
+theorem bareLevelFunctional_gauge_of_periodic (q : Site K) (U : Config N K)
+    {u : Site K → G.carrier} (hu : ∀ t ∈ (planeWave q).ker, ∀ x, u (x + t) = u x) :
+    bareLevelFunctional hG q (U.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) =
+      bareLevelFunctional hG q U :=
+  bareLevelFunctional_gauge hG q U fun t ht x ↦ by rw [hu t ht x]
+
+/-- **`F_0` on the cosets is gauge invariant on the gauge fields** (`bareLevelFunctional_gauge`
+for the configuration of a gauge field, `GField.toConfig_gauge`). -/
+theorem bareLevelFunctional_toConfig_gauge (q : Site K) (V : GField G K)
+    {u : Site K → G.carrier} (hu : ∀ t ∈ (planeWave q).ker, ∀ x,
+      LieSpace.adHom hG (u (x + t)) = LieSpace.adHom hG (u x)) :
+    bareLevelFunctional hG q (V.gauge u).toConfig = bareLevelFunctional hG q V.toConfig :=
+  bareLevelFunctional_gauge hG q V.toConfig hu
 
 /-- **`F_0` on the cosets is real analytic at the trivial field** (Supplement `S-sec:symbols`,
 "Cosets", and `S-prop:bare-polarisation`: on a coset `𝒪 ≠ ℤξ` the functional is real-analytic in
@@ -142,7 +174,7 @@ theorem bareCosetFunctional_comp_adField (q : Site K) (w : G.carrier) :
     simp only [GField.gauge, expField_apply, adField_apply, Pi.one_apply, mul_one,
       LieSpace.expChart_adHom]
   rw [Function.comp_apply, bareCosetFunctional, bareCosetFunctional, bareCosetConfig, hP, hexp,
-    bareLevelFunctional_gauge hG q _ fun _ _ _ ↦ rfl]
+    bareLevelFunctional_toConfig_gauge hG q _ (u := fun _ ↦ w) fun _ _ _ ↦ rfl]
 
 /-- **The first-order coefficient of `F_0` at `U = 1` vanishes** (Supplement
 `S-prop:bare-polarisation`, Step 4: "a constant mode gives an invariant element of the simple Lie
@@ -161,7 +193,8 @@ theorem vanishesOnGradients_bareCosetFunctional [CompactSpace G.carrier] (hsimpl
   vanishesOnGradients_of_polarisation fun l B ↦
     polarisation_bondGradient_eq_zero_of_gauge (planeWave q).ker
       (F := fun V ↦ bareLevelFunctional hG q V.toConfig)
-      (fun V _ hu ↦ bareLevelFunctional_gauge hG q V hu) (contDiffAt_bareCosetFunctional hG q)
+      (fun V _ hu ↦ bareLevelFunctional_toConfig_gauge hG q V fun t ht x ↦ by rw [hu t ht x])
+      (contDiffAt_bareCosetFunctional hG q)
       (fderiv_bareCosetFunctional hG hsimple q) l B
 
 end Functional
