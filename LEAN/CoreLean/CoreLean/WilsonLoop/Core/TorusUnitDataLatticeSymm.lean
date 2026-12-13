@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
+import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 
 /-!
@@ -270,7 +271,8 @@ theorem cast_shift_inv_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
 
 /-- **`ĥ⁻¹` is an isometry of the old sequence in upstream's sense** (`SignedPerm.IsoData`, Core
 `thm:unit-lattice`(iv)(b)): its translation lies in `T^{(n+1)}`, and it preserves the domains of
-the torus sequence, which are `𝕋` and `∅` (upstream's `RetainedUnit.isoData_old`). -/
+the torus sequence, which are `𝕋` and `∅` (upstream's `RetainedUnit.isoData_old`,
+`DomainSeq.torus_mem_Ω_iff`). -/
 theorem isoData_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
     (torusFineSymm S e he R n hn h)⁻¹.retainedPerm.IsoData
       (torusOldSeq S e he R n hn) n
@@ -279,12 +281,7 @@ theorem isoData_torusFineSymm (h : LatticeSymm (S.cellNum (n + 1))) :
   refine RetainedUnit.isoData_old D.toSeqDom hn _ ?_ fun i z ↦ ?_
   · erw [DomainSeq.ef_eq_emb D, cast_shift_inv_torusFineSymm]
     exact Scales.emb_mem_T_iff.2 (CubeGrid.inLat_centre rfl _)
-  · change z ∈ S.toTorus (D.Ω i) ↔ _ ∈ S.toTorus (D.Ω i)
-    by_cases hi : i ≤ n + 1
-    · simp only [D, DomainSeq.torus_Ω_of_le hi, Scales.toTorus_univ]
-      exact ⟨fun _ ↦ trivial, fun _ ↦ trivial⟩
-    · simp only [D, DomainSeq.torus_Ω_of_lt (Nat.lt_of_not_ge hi), Scales.toTorus_empty]
-      exact ⟨fun h ↦ h.elim, fun h ↦ h.elim⟩
+  · rw [DomainSeq.torus_mem_Ω_iff, DomainSeq.torus_mem_Ω_iff]
 
 /-- **On the layer `n`, `ĥ⁻¹` translates by the translation of `k⁻¹`**, `k = h.scale L` the action
 of `h` on the unit lattice `T^{(n)}`: upstream's translation of the level `n` (`levelTrans`) of the

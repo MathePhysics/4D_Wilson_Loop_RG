@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
-import CoreLean.WilsonLoop.Core.LandauTrivialField
+import CoreLean.WilsonLoop.Core.LandauTrivialFieldTranslation
+import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 
 /-!
@@ -207,24 +208,25 @@ theorem eventually_levelNormalisation_chainLandauConfig [ConnectedSpace G.carrie
   exact hP n m hm i n hi le_rfl
 
 /-- **`U_{j+1}(B)` commutes with the translations of `T^{(j+1)}`** (Supplement
-`S-lem:top-taylor`(i): "`A(τ)` … commute[s] with the translations of `T^{(k)}`"; this is the part of
-that clause on the configuration `e^{ia₀A(τ)}` at the real fields near `0`, without `J(τ)`,
-`B_k(τB)` or complex `τ`, which is what Step 1 of `S-prop:one-loop-window` uses): in the regime, on
-every torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1` and for
-every translation `h` of `T^{(j+1)}` by a site `a`, the configuration in the Landau gauge of the
-translated field `hB` is the translate by the lift `ĥ` of `h` to the fine lattice of that of `B`,
-for `B` near `0`.  In particular `U_{j+1}(B)` is invariant under the translations which fix `B`.
-Compare `ZeroCouplingSetting.levelMinimiser_latticeSymm`, where the minimiser in the axial gauge
-commutes with the symmetries only up to a gauge transformation.
+`S-lem:top-taylor`(i): "`A(τ)` … commute[s] with the translations of `T^{(k)}`", in part): in the
+regime, on every torus of the chain which admits the step `n + 1`, at every level `j + 1 ≤ n + 1`
+and for every translation `h` of `T^{(j+1)}` by a site `a`, the configuration in the Landau gauge
+of the translated field `hB` is the translate by the lift `ĥ` of `h` to the fine lattice of that
+of `B`, for `B` near `0`.  In particular `U_{j+1}(B)` is invariant under the translations which
+fix `B`.  Compare `ZeroCouplingSetting.levelMinimiser_latticeSymm`, where the minimiser in the
+axial gauge commutes with the symmetries only up to a gauge transformation.
+
+This covers only the configuration `U_{j+1}(B) = e^{ia₀𝓗(𝔟_B)}`, at the real fields `B` near `0`,
+which is what Step 1 of `S-prop:one-loop-window` uses.  It says nothing about the field `A(τ)`
+itself, about `J(τ)` or `B_k(τB)`, or about complex `τ`.
 
 The source's proof: at the trivial pair the operators of the Landau gauge, the averages and the
 remainder of the constraint commute with the translations, so the Landau critical field does.  In
-Lean the translate `ĥ⁻¹𝓗(𝔟_{hB})` of the chosen family is again a trivial Landau family, so it
-agrees with `trivialLandauField` near `0` (`exists_trivialLandauField_spec`), once the Landau
-critical fields (`RetainedVariational.LandauCriticalField`) are known to be covariant under the
-translations:
-the Landau gauge `R D^* A = 0` (upstream's `RsD`, `Ds1`), the criticality, the relative average and
-the principal constraint at the trivial configuration.  That covariance is not yet in Lean. -/
+Lean the lift of the translation is an isometry of the torus sequence
+(`DomainSeq.isoData_torus`), which moves the rows of `B` to those of `hB`
+(`DomainSeq.layerRows_torus_fieldEquiv_translation`); the translate of the chosen family is again a
+trivial Landau family, so it agrees with `trivialLandauField` near `0`
+(`RetainedVariational.exists_trivialLandauField_translate`). -/
 theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j (hj : j ≤ n)
@@ -232,6 +234,30 @@ theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
         ∀ᶠ B in 𝓝 0, P.levelLandauConfig n m j hj ((LatticeSymm.translation a).fieldEquiv _ B) =
           AverageHolo.act (((P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)).liftSymm
             (LatticeSymm.translation a))⁻¹.bond (P.levelLandauConfig n m j hj B) := by
-  sorry
+  obtain ⟨Mc, hθ⟩ := exists_trivialLandauField_translate G.lieInput_of_compactSpace
+    G.isClosed_mats G.isConnected_carrier L
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
+    with P hMc n m _ j hj a
+  -- the statement reads `j + 1 ≤ k` from `Nat.succ_le_succ hj : j.succ ≤ n.succ`, along which
+  -- `rw` fails; the proof works with `hk`
+  have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
+  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
+  have hd := DomainSeq.isoData_torus RetainedSmallField.SignedPerm.idPerm hk
+    (D.ef_cast_centre_mem_TL hk a)
+  have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=
+    (D.layerRows G.lieInput_of_compactSpace (j + 1)).continuous.tendsto' 0 0 (map_zero _)
+  filter_upwards [ht.eventually
+    (hθ D.toSeqDom rfl (le_of_max_le_left hMc) P.twentySeven_le_R hd)] with B hB
+  obtain ⟨-, hU⟩ := hB fun c ↦ DomainSeq.lieRows_mem_lie _ c
+  refine Eq.trans ?_ (CubeGrid.act_liftSymm_translation_inv ((P.chainScales n m).cells (j + 1) hk)
+    a (P.levelLandauConfig n m j hj B)).symm
+  change (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace
+      (D.layerRows G.lieInput_of_compactSpace (j + 1)
+        ((LatticeSymm.translation a).fieldEquiv _ B))).cast D.size_eq_N0.symm =
+    StraightExtension.translate ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace
+      (D.layerRows G.lieInput_of_compactSpace (j + 1) B)).cast D.size_eq_N0.symm)
+      (((P.chainScales n m).cells (j + 1) hk).centre a)
+  rw [DomainSeq.layerRows_torus_fieldEquiv_translation, hU, Config.cast_translate, Site.cast_cast,
+    Site.cast_rfl]
 
 end CoreLean.WilsonLoop
