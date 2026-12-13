@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Axioms
 import CoreLean.WilsonLoop.Cluster.ClusterGas
 import CoreLean.WilsonLoop.Cluster.Expansion
 import CoreLean.WilsonLoop.Cluster.HardCoreGas
+import CoreLean.WilsonLoop.Cluster.LimitGas
 import CoreLean.WilsonLoop.Cluster.TreeGraph
 import CoreLean.WilsonLoop.Cluster.Ursell
 import CoreLean.WilsonLoop.Core.ActivityAnalytic
@@ -704,6 +705,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.ContinuousMonoidHom
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Multiset
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Real
