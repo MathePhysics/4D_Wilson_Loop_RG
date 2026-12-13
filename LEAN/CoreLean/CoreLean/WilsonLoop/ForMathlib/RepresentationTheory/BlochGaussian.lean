@@ -35,6 +35,10 @@ scalar product they form an orthogonal representation (`Representation.translati
 * `Representation.sum_finrank_blochBlock`: the dimensions of the blocks add up to that of `V`.
 * `Representation.blochGaussianIntegral_pos`: the Gaussian integral of a block is positive where
   the form of the operator is positive definite on the block.
+* `Representation.IsKerIntertwining.blochGaussianIntegral_eq`,
+  `Representation.IsKerIntertwining.log_blochGaussianIntegral_eq`: the Gaussian integral of a block
+  of a positive invertible operator which commutes with `T_p` is
+  `(2π)^{dim X_j / 2} det(A_j)^{-1/2}`, and its logarithm.
 * `Representation.IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`,
   `Representation.IsKerIntertwining.log_integral_exp_neg_inner_div_two_eq_add_sum`: **the Gaussian
   integral of an operator which commutes with `T_p` is the product of those of its blocks**, and
@@ -175,6 +179,18 @@ theorem blochGaussianIntegral_eq (hf : ρ.IsKerIntertwining ρ ψ₀ A) (hA : A.
     blochGaussianIntegral ρ ψ₀ A j = (2 * π) ^ ((finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2) /
       √(LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) :=
   (isPositive_blochBlockMap hA j).integral_exp_neg_inner_div_two (hf.isUnit_blochBlockMap hA' hj)
+
+/-- The logarithm of the Gaussian integral of a block of a positive invertible operator which
+commutes with `T_p`: `(dim X_j / 2) log 2π - ½ log det A_j`. -/
+theorem log_blochGaussianIntegral_eq (hf : ρ.IsKerIntertwining ρ ψ₀ A) (hA : A.IsPositive)
+    (hA' : IsUnit A) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj : j ∈ univ.image ψ₀.blochPair) :
+    log (blochGaussianIntegral ρ ψ₀ A j) = (finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2 * log (2 * π) -
+      2⁻¹ * log (LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) := by
+  have hdet := (isPositive_blochBlockMap hA j).det_pos (hf.isUnit_blochBlockMap hA' hj)
+  rw [hf.blochGaussianIntegral_eq hA hA' hj, log_div (by positivity) (sqrt_pos.2 hdet).ne',
+    log_rpow (by positivity), log_sqrt hdet.le]
+  ring
 
 /-- **The Gaussian integral of an operator which commutes with `T_p` is the product of the
 Gaussian integrals of its blocks** (Supplement `S-prop:one-loop-window`, Step 1, for a

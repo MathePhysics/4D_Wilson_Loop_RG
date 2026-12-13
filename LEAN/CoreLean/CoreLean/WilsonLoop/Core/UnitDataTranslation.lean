@@ -24,13 +24,19 @@ background and so commutes with `T_p`".
   `𝖻'^*` and on `𝖼'`.
 * `UnitFormData.IsInvariant hG d h`: the data of the form are invariant under the symmetry `h` of
   the block lattice (their average `V` and their form `Δ`).
-* `UnitFormData.starGamma`, `UnitFormData.centralMap`: `Γ` and `ν ↦ (L q_c ν(c))_c` on `ℓ²`.
+* `UnitFormData.starGammaOf`: `Γ_β = C^* β C` on `ℓ²` for a form `β` of the unit lattice;
+  `UnitFormData.starGamma`, `UnitFormData.centralMap`: `Γ` (at `β = Δ`) and `ν ↦ (L q_c ν(c))_c`
+  on `ℓ²`.
 
 ## Main statements
 
 * `UnitFormData.unitConstraint_translate`, `UnitFormData.unitProjLie_translate`: the constraint
   `L Q̃` and the chart `C` of the step commute with the translations under which the data are
   invariant.
+* `UnitFormData.isSymmetric_starGammaOf`, `UnitFormData.inner_starGammaOf_toLp`,
+  `UnitFormData.isPositive_starGammaOf`, `UnitFormData.isUnit_starGammaOf`: `Γ_β` is symmetric,
+  its form is `Re β(C B̃, C B̃')`, and it is positive and invertible where that form is positive
+  definite.
 * `UnitFormData.inner_starGamma_starRep`, `UnitFormData.centralMap_coarseRep`: **`Γ` and
   `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data are invariant**; with
   the translations `T_p = ker ψ₀` they are `UnitFormData.isKerIntertwining_starGamma` and
@@ -227,12 +233,22 @@ structure IsInvariant (h : LatticeSymm m) : Prop where
     unitForm hG d ((h.scale L).formPullback d.config X) ((h.scale L).formPullback d.config X') =
       unitForm hG d X X'
 
+/-- **The operator `Γ_β = C^* β C` on `ℓ²`** (Core `def:unit-walks`(iii)) of a complex bilinear form
+`β` of the unit lattice: the operator of the real quadratic form `B̃ ↦ Re β(C B̃, C B̃)`
+(`lieQuadForm`, `C = d.proj`) on the functions on the star bonds `𝖻'^*`, on the inner product
+space of their `ℓ²` scalar product `Σ_b tr B̃(b) B̃'(b)`.  `starGamma` is its instance at the form
+of the unit lattice; the form of the step with an independent current gives `stepGamma`
+(`Core/CurrentDeterminant.lean`). -/
+def starGammaOf (β : LinearMap.BilinForm ℂ (Form1 N (L * m))) :
+    Module.End ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :=
+  (WithLp.linearEquiv 2 ℝ (d.sets.starBonds → LieSpace hG)).symm.conj
+    (formOperator (lieQuadForm hG β d.proj d.sets.starBonds))
+
 /-- **The form `Γ` on `ℓ²`**: the operator `Γ = C^* Δ C` of the form of the data on the functions
 on the star bonds `𝖻'^*` (`unitGamma`), on the inner product space of their `ℓ²` scalar product
-`Σ_b tr B̃(b) B̃'(b)`. -/
+`Σ_b tr B̃(b) B̃'(b)`: `starGammaOf` at the form of the unit lattice. -/
 def starGamma : Module.End ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :=
-  (WithLp.linearEquiv 2 ℝ (d.sets.starBonds → LieSpace hG)).symm.conj
-    (unitGamma hG d d.sets.starBonds)
+  d.starGammaOf hG (unitForm hG d)
 
 /-- **The map of the central bonds on `ℓ²`**: `ν ↦ (L q_c ν(c))_c` on the functions on the bonds
 `𝖼'` of the block lattice (`unitQcLie`), the diagonal block of the constraint at the central bonds
@@ -249,24 +265,77 @@ theorem centralMap_apply (f : PiLp 2 fun _ : d.sets.coarse ↦ LieSpace hG) (c :
     (d.centralMap hG f).ofLp c = unitQcLie hG d.r L d.config c.1 (f.ofLp c) :=
   rfl
 
+omit [NeZero N] in
+/-- **The form of `Γ_β`**: for a symmetric `β`, `⟪Γ_β B̃, B̃'⟫ = Re β(C B̃, C B̃')`, the polar form
+of `B̃ ↦ Re β(C B̃, C B̃)`. -/
+theorem inner_starGammaOf_toLp {β : LinearMap.BilinForm ℂ (Form1 N (L * m))} (hβ : β.IsSymm)
+    (x y : d.sets.starBonds → LieSpace hG) :
+    inner ℝ (d.starGammaOf hG β (WithLp.toLp 2 x)) (WithLp.toLp 2 y) =
+      (β (d.proj (lieForm hG _ x)) (d.proj (lieForm hG _ y))).re := by
+  rw [← associated_lieQuadForm hβ, ← fluctPairing_formOperator, fluctPairing_apply_eq_inner]
+  rfl
+
+omit [NeZero N] in
+/-- `Γ_β` is symmetric, for every `β`: it is the operator of a quadratic form. -/
+theorem isSymmetric_starGammaOf (β : LinearMap.BilinForm ℂ (Form1 N (L * m))) :
+    (d.starGammaOf hG β).IsSymmetric := fun f f' ↦ by
+  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
+  obtain ⟨y, rfl⟩ : ∃ y, WithLp.toLp 2 y = f' := ⟨f'.ofLp, WithLp.toLp_ofLp 2 f'⟩
+  change inner ℝ (WithLp.toLp 2 (formOperator _ x)) (WithLp.toLp 2 y) =
+    inner ℝ (WithLp.toLp 2 x) (WithLp.toLp 2 (formOperator _ y))
+  rw [← fluctPairing_apply_eq_inner, ← fluctPairing_apply_eq_inner, fluctPairing_comm x,
+    fluctPairing_formOperator, fluctPairing_formOperator, QuadraticMap.associated_isSymm]
+
+omit [NeZero N] in
+/-- `⟪B̃, Γ_β B̃⟫ = Re β(C B̃, C B̃)` (`lieQuadForm`), for every `β`. -/
+theorem inner_toLp_starGammaOf_toLp (β : LinearMap.BilinForm ℂ (Form1 N (L * m)))
+    (x : d.sets.starBonds → LieSpace hG) :
+    inner ℝ (WithLp.toLp 2 x) (d.starGammaOf hG β (WithLp.toLp 2 x)) =
+      lieQuadForm hG β d.proj d.sets.starBonds x := by
+  change inner ℝ (WithLp.toLp 2 x) (WithLp.toLp 2 (formOperator _ x)) = _
+  rw [← fluctPairing_apply_eq_inner, fluctPairing_comm, fluctPairing_formOperator_self]
+
+section PosDef
+
+variable {β : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+  (hβ : (lieQuadForm hG β d.proj d.sets.starBonds).PosDef)
+include hβ
+
+omit [NeZero N] in
+/-- `⟪B̃, Γ_β B̃⟫ > 0` for `B̃ ≠ 0` when the form `B̃ ↦ Re β(C B̃, C B̃)` is positive definite. -/
+theorem inner_starGammaOf_pos {f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG} (hf : f ≠ 0) :
+    0 < inner ℝ f (d.starGammaOf hG β f) := by
+  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
+  rw [inner_toLp_starGammaOf_toLp]
+  exact hβ x fun hx ↦ hf (by rw [hx, WithLp.toLp_zero])
+
+omit [NeZero N] in
+/-- **`Γ_β` is a positive operator** when the form `B̃ ↦ Re β(C B̃, C B̃)` is positive definite. -/
+theorem isPositive_starGammaOf : (d.starGammaOf hG β).IsPositive :=
+  (isSymmetric_starGammaOf β).isPositive_of_forall_inner_self_pos fun _ ↦ inner_starGammaOf_pos hβ
+
+omit [NeZero N] in
+/-- **`Γ_β` is invertible** when the form `B̃ ↦ Re β(C B̃, C B̃)` is positive definite. -/
+theorem isUnit_starGammaOf : IsUnit (d.starGammaOf hG β) :=
+  LinearMap.isUnit_of_forall_inner_self_pos fun _ ↦ inner_starGammaOf_pos hβ
+
+end PosDef
+
 /-- `⟪Γ B̃, B̃'⟫` is the polar form of `B̃ ↦ ⟨C B̃, Δ C B̃⟩` (`fluctPairing_unitGamma`). -/
 theorem inner_starGamma_toLp (x y : d.sets.starBonds → LieSpace hG) :
     inner ℝ (d.starGamma hG (WithLp.toLp 2 x)) (WithLp.toLp 2 y) =
-      (unitForm hG d (d.proj (lieForm hG _ x)) (d.proj (lieForm hG _ y))).re := by
-  rw [← fluctPairing_unitGamma, fluctPairing_apply_eq_inner]
-  rfl
+      (unitForm hG d (d.proj (lieForm hG _ x)) (d.proj (lieForm hG _ y))).re :=
+  inner_starGammaOf_toLp isSymm_unitForm x y
 
 /-- `⟪B̃, Γ B̃⟫ = ⟨C B̃, Δ C B̃⟩` (`unitRealForm`). -/
 theorem inner_toLp_starGamma_toLp (x : d.sets.starBonds → LieSpace hG) :
     inner ℝ (WithLp.toLp 2 x) (d.starGamma hG (WithLp.toLp 2 x)) =
-      unitRealForm hG d d.sets.starBonds x := by
-  rw [real_inner_comm, inner_starGamma_toLp, unitRealForm_apply]
+      unitRealForm hG d d.sets.starBonds x :=
+  inner_toLp_starGammaOf_toLp _ x
 
 /-- `Γ` is symmetric. -/
-theorem isSymmetric_starGamma : (d.starGamma hG).IsSymmetric := fun f f' ↦ by
-  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
-  obtain ⟨y, rfl⟩ : ∃ y, WithLp.toLp 2 y = f' := ⟨f'.ofLp, WithLp.toLp_ofLp 2 f'⟩
-  rw [inner_starGamma_toLp, real_inner_comm, inner_starGamma_toLp, ← isSymm_unitForm.eq]
+theorem isSymmetric_starGamma : (d.starGamma hG).IsSymmetric :=
+  isSymmetric_starGammaOf _
 
 omit [NeZero N] in
 /-- **The determinant of the map of the central bonds is `∏_c det(L q_c)`**, so that the factor

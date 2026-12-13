@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
-import CoreLean.WilsonLoop.Core.StepForm
+import CoreLean.WilsonLoop.Core.CurrentDeterminant
 
 /-!
 # The limit of the window identity along the chain
@@ -98,9 +98,14 @@ derivative at `U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U
 the determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop is
 `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The form of the step `S-eq:step-form` with an independent
 current `j` is defined (`stepUnitForm`, through `PairConcrete.Data.stepG1`, with
-`stepUnitForm_current`: it is the form of the unit lattice at `j = J(U)`); the determinant
-`𝓕(U, j)`, its gradient `Θ` and its second derivative `𝓕_{jj}` are not yet, and the `sorry` moves
-down to the steps (a)–(e) proper only once the split is restated with these named symbols.
+`stepUnitForm_current`: it is the form of the unit lattice at `j = J(U)`), and so are the
+determinant `𝓕_𝒪(U, j)` on the cosets, its gradient `Θ` and its second derivative `𝓕_{jj}`
+(`UnitFormData.currentLogDet`, `currentGradient`, `currentHessian`), with
+`log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`
+(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`).  The rest of
+`S-eq:current-term-determinant` (the normalisation at `j = 0` against `F_{k+1} - F_k`) is not yet
+proved, and the `sorry` moves down to the steps (a)–(e) proper only once the split is restated
+with these named symbols.
 
 The proof of the source: (a) the form of the step `S-eq:step-form`, (b) the term as the
 determinant `S-eq:current-term-determinant` on each coset, (c) the part of the second order in `B`
@@ -128,6 +133,14 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- steps (a), (b): the form `Δ^{(k)}(U, j)` of the step with an independent current, through
   -- `G₁(U, j)`, which is the form of the unit lattice at `j = J(U)` (`S-eq:g-one-inverse`)
   have _ := @stepUnitForm_current
+  -- step (b): the determinant `𝓕_𝒪(U, j)` of the step on the cosets, with `log Z_𝒪` the
+  -- normalisation at `j = 0` plus `𝓕_𝒪(U, J(U))`; step (c): `Θ` and `𝓕_{jj}`
+  have _ := @UnitFormData.blochLogNormalisation_eq_add_currentLogDet.{0}
+  have _ := @UnitFormData.currentHessian.{0}
+  have _ := @UnitFormData.re_pairForm1_currentGradient.{0}
+  -- the antisymmetric part of the source's form, which the symmetric `K(U, j)` drops: zero at
+  -- `j = J(U)`, and (informally) on the currents with `D^T j = 0`, such as the leg `j₁`
+  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap
   sorry
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant

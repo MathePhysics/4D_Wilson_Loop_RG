@@ -125,19 +125,17 @@ include hΓ
 
 /-- `⟪B̃, Γ B̃⟫ > 0` for `B̃ ≠ 0` when the form `Γ` is positive definite. -/
 theorem inner_starGamma_pos {f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG} (hf : f ≠ 0) :
-    0 < inner ℝ f (d.starGamma hG f) := by
-  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
-  rw [inner_toLp_starGamma_toLp]
-  exact hΓ x fun hx ↦ hf (by rw [hx, WithLp.toLp_zero])
+    0 < inner ℝ f (d.starGamma hG f) :=
+  inner_starGammaOf_pos hΓ hf
 
 /-- **`Γ` is a positive operator** on the `ℓ²` space of the functions on the star bonds when the
 form `Γ` is positive definite (Core, `thm:small-field-step`(iii)). -/
 theorem isPositive_starGamma : (d.starGamma hG).IsPositive :=
-  isSymmetric_starGamma.isPositive_of_forall_inner_self_pos fun _ ↦ inner_starGamma_pos hΓ
+  isPositive_starGammaOf hΓ
 
 /-- **`Γ` is invertible** when the form `Γ` is positive definite. -/
 theorem isUnit_starGamma : IsUnit (d.starGamma hG) :=
-  LinearMap.isUnit_of_forall_inner_self_pos fun _ ↦ inner_starGamma_pos hΓ
+  isUnit_starGammaOf hΓ
 
 omit hΓ in
 /-- **The Gaussian integral of the form `Γ` is that of the operator `Γ` on `ℓ²`**: the
