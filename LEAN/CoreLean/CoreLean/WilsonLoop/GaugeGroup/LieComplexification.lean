@@ -1,5 +1,6 @@
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 
 /-!
 # `𝔤^c = 𝔤 ⊕ i𝔤` as real vector spaces, and `dim_ℂ 𝔤^c = dim_ℝ 𝔤`
@@ -12,12 +13,17 @@ real vector space, `𝔤 × 𝔤`, and its complex dimension is the real dimensi
 ## Main definitions
 
 * `CoreLean.GaugeGroup.LieSpace.prodEquivLieC hG`: `𝔤 × 𝔤 ≃ₗ[ℝ] 𝔤^c`, `(A, B) ↦ A + iB`.
+* `CoreLean.GaugeGroup.LieSpace.realForm hG`: `𝔤` as a real form of `𝔤^c` (`RealForm`).
+* `CoreLean.GaugeGroup.adLieC hG hU`: the adjoint action `Ad_U` on `𝔤^c`, a complex linear
+  equivalence, for `U` in the stabiliser of `𝔤^c`.
 
 ## Main statements
 
 * `CoreLean.GaugeGroup.LieSpace.add_I_smul_eq_zero_iff`: for `A, B ∈ 𝔤`, `A + iB = 0` iff
   `A = B = 0`.
 * `CoreLean.GaugeGroup.finrank_lieCSubmodule`: `dim_ℂ 𝔤^c = dim_ℝ 𝔤`.
+* `CoreLean.GaugeGroup.adLieC_realForm_incl`: for `h ∈ G`, `Ad_h` on `𝔤^c` extends the isometry
+  `Ad_h` of `𝔤` (`LieSpace.adIsometry`).
 
 ## References
 
@@ -86,7 +92,52 @@ theorem coe_prodEquivLieC_apply (p : LieSpace hG × LieSpace hG) :
     (prodEquivLieC hG p : Mat) = val p.1 + Complex.I • val p.2 :=
   rfl
 
+variable (hG) in
+/-- **`𝔤` is a real form of `𝔤^c`** (Core, `def:group`(i)): `𝔤^c = 𝔤 ⊕ i𝔤` by
+`prodEquivLieC`. -/
+def realForm : RealForm (LieSpace hG) (G.lieCSubmodule hG) where
+  equiv := prodEquivLieC hG
+  equiv_apply_eq_add_I_smul _ _ := Subtype.ext (by simp)
+
+@[simp]
+theorem coe_realForm_incl_apply (X : LieSpace hG) : ((realForm hG).incl X : Mat) = val X := by
+  simp [RealForm.incl_apply, realForm]
+
 end LieSpace
+
+/-! ### The adjoint action on `𝔤^c` -/
+
+variable (hG) in
+/-- **The adjoint action `Ad_U` on `𝔤^c`**, a complex linear equivalence of `𝔤^c`, for `U` in the
+stabiliser of `𝔤^c` (`GaugeGroup.lieCStabilizer`), which contains `G`
+(`GaugeGroup.carrier_le_lieCStabilizer`) and `G^c`.  On `𝔤` and for `U ∈ G` it is
+`LieSpace.adIsometry`. -/
+def adLieC {U : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hU : U ∈ G.lieCStabilizer) :
+    G.lieCSubmodule hG ≃ₗ[ℂ] G.lieCSubmodule hG where
+  toFun Z := ⟨Ad U Z, Ad_mem_lieC_of_mem_lieCStabilizer hU Z.2⟩
+  invFun Z := ⟨Ad U⁻¹ Z, Ad_mem_lieC_of_mem_lieCStabilizer (inv_mem hU) Z.2⟩
+  map_add' Z Z' := Subtype.ext (Ad_add U Z Z')
+  map_smul' c Z := Subtype.ext (Ad_smul U c Z)
+  left_inv Z := Subtype.ext (Ad_inv_Ad U Z)
+  right_inv Z := Subtype.ext (by simp only [← Ad_mul, mul_inv_cancel, Ad_one])
+
+@[simp]
+theorem coe_adLieC_apply {U : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hU : U ∈ G.lieCStabilizer)
+    (Z : G.lieCSubmodule hG) : (adLieC hG hU Z : Mat) = Ad U Z :=
+  rfl
+
+@[simp]
+theorem coe_adLieC_symm_apply {U : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hU : U ∈ G.lieCStabilizer)
+    (Z : G.lieCSubmodule hG) : ((adLieC hG hU).symm Z : Mat) = Ad U⁻¹ Z :=
+  rfl
+
+/-- **`Ad_h` on `𝔤^c` extends the isometry `Ad_h` of `𝔤`** for `h ∈ G`, along the real form
+`LieSpace.realForm`. -/
+theorem adLieC_realForm_incl {h : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hh : h ∈ G.carrier)
+    (X : LieSpace hG) :
+    adLieC hG (G.carrier_le_lieCStabilizer hh) ((LieSpace.realForm hG).incl X) =
+      (LieSpace.realForm hG).incl (LieSpace.adIsometry hG hh X) :=
+  Subtype.ext (by simp [LieSpace.val_adIsometry])
 
 variable (hG) in
 /-- **`dim_ℂ 𝔤^c = dim_ℝ 𝔤`** (Core, `def:group`(i)): `𝔤^c ≅ 𝔤 × 𝔤` as real vector spaces

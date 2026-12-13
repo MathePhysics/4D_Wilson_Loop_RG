@@ -26,7 +26,7 @@ configuration, where the form `A` of the hypothesis has values in `𝔤` (`IsRea
   `L q_c = L⁻³ (I + E_c) Ad_{u(z_c)}` with a real linear map `E_c` of `𝔤` of norm at most `1/4` for
   the operator norm of the matrices, and `det (I + E_c) > 0`.
 * `CoreLean.WilsonLoop.IsRealNearTrivial.exists_mul_abs_det_unitQcLie_eq`:
-  `L^{3d} |det (L q_c)| = |det (I + E_c)|`.
+  `L^{3d} |det (L q_c)| = |det (I + E_c)|`, from `mul_abs_det_unitQcLie_eq_of_eq`.
 * `CoreLean.WilsonLoop.IsRealNearTrivial.abs_realJacobianTerm_le`: `|𝗓_c| ≤ d/3`
   (`lem:jacobian-factor`(ii)).
 * `CoreLean.WilsonLoop.inv_abs_det_unitQcLie_eq`: `|det(L q_c)|⁻¹ = L^{3d} e^{𝗓_c}`, and
@@ -47,8 +47,9 @@ configuration, where the form `A` of the hypothesis has values in `𝔤` (`IsRea
   a real configuration `E_c` is the complex linear extension of a real linear map of `𝔤`,
   `tr log (I + E_c)` is real and `det (I + E_c) = e^{tr log (I + E_c)} > 0`
   (`lem:jacobian-factor`(iv)); so `realJacobianTerm`, defined through the modulus of the real
-  determinant, is the Core's `𝗓_c` there.  This agreement, and the complex case ((i), (iii), (v)),
-  are not proved here.
+  determinant, is the Core's `𝗓_c` there.  This agreement
+  (`IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm`) and the complex case ((i), (iii), (v))
+  are in `Core/JacobianTerm.lean`.
 * **The sign in (iv) is not stated.**  The Core's (iv) also says that the real determinant of
   `L q_c` on `𝔤` is positive.  By the factorisation (`IsRealNearTrivial.exists_unitQcLie_eq`) this
   needs `det (I + E_c) > 0`, which is proved there, and `det Ad_{u(z_c)} = 1` on `𝔤`, which holds
@@ -96,8 +97,8 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {m : ℕ} (r : ℝ) (L : ℕ) [NeZ
 The Core defines `𝗓_c = -tr log (I + E_c)` (`eq:jacobian-term`), with the series of the logarithm,
 at complex configurations.  At a real configuration `E_c` is real, `det (I + E_c) > 0`, and
 `-tr log (I + E_c) = -log det (I + E_c) = -log (L^{3d} |det(L q_c)|)`, `|det Ad_{u(z_c)}|` being
-`1` (`lem:jacobian-factor`(iv)); so this is the Core's `𝗓_c` there.  That agreement and the
-complex case are not proved here (see the module docstring).
+`1` (`lem:jacobian-factor`(iv)); so this is the Core's `𝗓_c` there
+(`IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm`, in `Core/JacobianTerm.lean`).
 
 Where `det(L q_c) = 0` the value is the junk value `-log 0 = 0`; every theorem about
 `realJacobianTerm` excludes that case. -/
@@ -157,6 +158,21 @@ theorem IsRealNearTrivial.exists_unitQcLie_eq (hG : G.LieInput) (hr : G.IsLogRad
       val_adIsometry, LinearMap.coe_restrictScalars, ContinuousLinearMap.coe_coe,
       smul_apply, hq, hs]
 
+/-- **`L^{3d} |det(L q_c)| = |det (I + E)|`** whenever `L q_c = L⁻³ (I + E) Ad_w` on `𝔤` with
+`w ∈ G`, `d = dim 𝔤`, the determinants being those of real linear maps of `𝔤`: `|det Ad_w| = 1` on
+`𝔤`, `Ad_w` being an isometry of `𝔤` (`LinearIsometryEquiv.abs_det_eq_one`). -/
+theorem mul_abs_det_unitQcLie_eq_of_eq (hG : G.LieInput) (hL : L ≠ 0)
+    {w : (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : w ∈ G.carrier) {E : LieSpace hG →ₗ[ℝ] LieSpace hG}
+    (key : unitQcLie hG r L V c =
+      ((L : ℝ) ^ 3)⁻¹ • ((1 + E) ∘ₗ ((adIsometry hG hw).toLinearEquiv : _ →ₗ[ℝ] _))) :
+    (L : ℝ) ^ (3 * finrank ℝ (LieSpace hG)) * |LinearMap.det (unitQcLie hG r L V c)| =
+      |LinearMap.det (1 + E)| := by
+  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hL
+  rw [key, LinearMap.det_smul, LinearMap.det_comp, abs_mul, abs_mul,
+    LinearIsometryEquiv.abs_det_eq_one, mul_one, ← mul_assoc, abs_pow, abs_inv,
+    abs_of_pos (by positivity : (0 : ℝ) < (L : ℝ) ^ 3), pow_mul, ← mul_pow,
+    mul_inv_cancel₀ (pow_ne_zero _ hL0), one_pow, one_mul]
+
 /-- **`L^{3d} |det(L q_c)| = |det (I + E_c)|`** (Core, the proof of `lem:jacobian-factor`(ii),
 (iv)): under the hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤` and a
 radius `ρ ≤ r_0²/(16 L³)`, twice the Core's (ledger #294), there is a real linear map `E_c` of `𝔤`
@@ -172,12 +188,7 @@ theorem IsRealNearTrivial.exists_mul_abs_det_unitQcLie_eq (hG : G.LieInput)
       (L : ℝ) ^ (3 * finrank ℝ (LieSpace hG)) * |LinearMap.det (unitQcLie hG r L V c)| =
         |LinearMap.det (1 + E)| := by
   obtain ⟨w, hw, E, hE, -, key⟩ := h.exists_unitQcLie_eq hG hr hL hm hρ
-  have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hL.pos.ne'
-  refine ⟨E, hE, ?_⟩
-  rw [key, LinearMap.det_smul, LinearMap.det_comp, abs_mul, abs_mul,
-    LinearIsometryEquiv.abs_det_eq_one, mul_one, ← mul_assoc, abs_pow, abs_inv,
-    abs_of_pos (by positivity : (0 : ℝ) < (L : ℝ) ^ 3), pow_mul, ← mul_pow,
-    mul_inv_cancel₀ (pow_ne_zero _ hL0), one_pow, one_mul]
+  exact ⟨E, hE, mul_abs_det_unitQcLie_eq_of_eq hG hL.pos.ne' hw key⟩
 
 /-- Under the hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤`, the
 real linear map `L q_c` of `𝔤` has a nonzero determinant: `L^{3d} |det(L q_c)| = |det (I + E_c)|`

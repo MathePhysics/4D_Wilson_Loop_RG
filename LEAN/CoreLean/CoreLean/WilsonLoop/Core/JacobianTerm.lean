@@ -42,15 +42,20 @@ the parts of `lem:jacobian-factor` which follow from the series alone.
   the two blocks `B^1(c)` only.
 * `CoreLean.WilsonLoop.jacobianDefect_eq_of_eq`: `E_c` is the map `E` of any factorisation
   `q = L⁻⁴ (I + E) Ad_w`.
-* `CoreLean.WilsonLoop.IsJacobianGauge.jacobianTermWith_eq` (`sorry`): the independence of the
-  gauge, `lem:jacobian-factor`(i); then `IsJacobianGauge.jacobianTerm_eq`.
+* `CoreLean.WilsonLoop.IsJacobianGauge.jacobianTermWith_eq`: the independence of the gauge,
+  `lem:jacobian-factor`(i); then `IsJacobianGauge.jacobianTerm_eq`.  It rests on
+  `CoreLean.GaugeGroup.traceLogOneAdd_adLieC_sub_one`: `tr log Ad_h = 0` on `𝔤^c` for `h ∈ G`
+  near `1` on `𝔤`.
 * `CoreLean.WilsonLoop.exists_differentiableOn_jacobianTerm_moveC` (`sorry`): the holomorphy of
   `X ↦ 𝗓_c(e^{iX}V)` (`lem:jacobian-factor`(iii)).
-* `CoreLean.WilsonLoop.jacobianTerm_gauge` (`sorry`): the gauge invariance
-  (`lem:jacobian-factor`(v)).
+* `CoreLean.WilsonLoop.jacobianTerm_gauge`: the gauge invariance (`lem:jacobian-factor`(v)), from
+  `IsJacobianGauge.mul_mul_inv` and `IsJacobianGauge.jacobianTermWith_mul_mul_inv`: under
+  `q' Ad_a = Ad_g q`, the gauge `w` of `q` gives the gauge `g w a⁻¹` of `q'` and the same number.
 * `CoreLean.WilsonLoop.IsRealNearTrivial.exists_isJacobianGauge`: a gauge of (i) at a real
   configuration.
-* `CoreLean.WilsonLoop.IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm` (`sorry`): at a real
+* `CoreLean.WilsonLoop.unitQcLie_eq_smul_comp`: `L q_c = L⁻³ (I + E_c) Ad_w` on `𝔤` at every
+  `w ∈ G`, when `q_c` preserves `𝔤`.
+* `CoreLean.WilsonLoop.IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm`: at a real
   configuration `𝗓_c` is the real number `realJacobianTerm` (`lem:jacobian-factor`(iv)).
 
 ## Implementation notes
@@ -72,6 +77,13 @@ the parts of `lem:jacobian-factor` which follow from the series alone.
 * **The domain of (iii).**  As in the Core, `‖X‖_c + ρ < c_um` for a constant `c_um > 0` which
   is asserted to exist, with the hypothesis of `lem:unit-average-bond` with a real form and the
   radius `ρ` in place of the Core's plaquette bound `α`.
+* **`tr log Ad_h = 0`.**  The Core argues with the eigenvalues of `Ad_h`.  Here `Ad_h` on `𝔤^c`
+  is the complex linear extension of the isometry `Ad_h` of `𝔤` along the real form `𝔤 ⊆ 𝔤^c`
+  (`LieSpace.realForm`, `adLieC_realForm_incl`), so that `tr log Ad_h` is the real number
+  `log det Ad_h|_𝔤`, and `det Ad_h|_𝔤` is positive (an exponential) of modulus `1`
+  (`LinearMap.traceLogOneAdd_eq_zero_of_realForm`); no connectedness of `G` enters.  The
+  continuity argument of the Core is the product formula
+  `LinearMap.traceLogOneAdd_add_add_mul_of_norm_comp_le`.
 * **Not yet here.**  The form `(det(L q_c))⁻¹ = L^{3d} e^{𝗓_c}` of (ii), which needs
   `det Ad_w = 1` on `𝔤^c`.
 
@@ -93,6 +105,34 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+namespace GaugeGroup
+
+/-! ### `tr log Ad_h = 0` on `𝔤^c` -/
+
+/-- **`tr log Ad_h = 0` on `𝔤^c`** (Core, the proof of `lem:jacobian-factor`(i)) for `h ∈ G` with
+`‖Ad_h X - X‖ ≤ ε ‖X‖` on `𝔤`, `ε < 1`, in the operator norm of the matrices.
+
+`Ad_h` on `𝔤^c` extends the isometry `Ad_h` of `𝔤` (`adLieC_realForm_incl`), whose determinant
+has modulus `1` (`LinearIsometryEquiv.abs_det_eq_one`), so that
+`LinearMap.traceLogOneAdd_eq_zero_of_realForm` applies.  The Core argues with the eigenvalues of
+`Ad_h`. -/
+theorem traceLogOneAdd_adLieC_sub_one {G : GaugeGroup N} (hG : G.LieInput) {h : GLN}
+    (hh : h ∈ G.carrier) {ε : ℝ} (hε : ε < 1) (hO : ∀ X ∈ G.lie, ‖Ad h X - X‖ ≤ ε * ‖X‖) :
+    ((adLieC hG (G.carrier_le_lieCStabilizer hh) : Module.End ℂ (G.lieCSubmodule hG)) -
+      1).traceLogOneAdd = 0 := by
+  set S : LieSpace hG →ₗ[ℝ] LieSpace hG :=
+    ((LieSpace.adIsometry hG hh).toLinearEquiv : LieSpace hG →ₗ[ℝ] LieSpace hG) - 1
+  refine LinearMap.traceLogOneAdd_eq_zero_of_realForm (LieSpace.realForm hG) _ S (fun X ↦ ?_)
+    LieSpace.val_injective hε (fun X ↦ ?_) ?_
+  · rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self, map_sub,
+      LinearEquiv.coe_coe, adLieC_realForm_incl hh]
+    rfl
+  · simpa [S] using hO (LieSpace.val X) (LieSpace.val_mem X)
+  · rw [show 1 + S = (LieSpace.adIsometry hG hh).toLinearEquiv from add_sub_cancel _ _,
+      LinearIsometryEquiv.abs_det_eq_one]
+
+end GaugeGroup
 
 namespace WilsonLoop
 
@@ -237,14 +277,57 @@ This needs only `w, w' ∈ G`, hence unitary, for every map `q`: no connectednes
 normalisation `u(c_-) = 1` of the Core's gauge transformations, which is why it is stated for all
 `w ∈ G` in place of the values `u(z_c)`.
 
-The Core's proof: `I + E'_c = (I + E_c) O` with `O = Ad_h`, `h = w w'⁻¹ ∈ G`, an isometry of `𝔤^c`
-with `‖O - I‖ ≤ 2/3`; `tr log O = 0`, `O` being the complexification of an orthogonal map of `𝔤`
-near `I`; and `t ↦ tr log ((I + t E_c) O) - tr log (I + t E_c)` is continuous on `[0, 1]`, with
-values in `2πiℤ` (its exponential is `det O = 1`), and `0` at `t = 0`. -/
+The Core's proof: `I + E'_c = (I + E_c) O` with `O = Ad_h`, `h = w w'⁻¹ ∈ G`, an isometry of `𝔤^c`;
+`tr log O = 0`, `O` being the complexification of an orthogonal map of `𝔤` near `I`; and a
+continuity argument along `t ↦ (I + t E_c) O`.  Here `‖O - I‖ ≤ 1/2`, from
+`O - I = E'_c - E_c O`, and the continuity argument is the product formula
+`tr log ((I + A)(I + B)) = tr log (I + A) + tr log (I + B)`
+(`LinearMap.traceLogOneAdd_add_add_mul_of_norm_comp_le`), for `A = E_c`, `B = O - I`, and
+`tr log O = 0` is `GaugeGroup.traceLogOneAdd_adLieC_sub_one`. -/
 theorem jacobianTermWith_eq {w' : GLN} (hw : IsJacobianGauge G L q w)
     (hw' : IsJacobianGauge G L q w') :
     jacobianTermWith hG L q w = jacobianTermWith hG L q w' := by
-  sorry
+  have hh : w * w'⁻¹ ∈ G.carrier := G.carrier.mul_mem hw.mem (G.carrier.inv_mem hw'.mem)
+  have hh' := G.carrier_le_lieCStabilizer hh
+  have hpt : ∀ Z : Mat, jacobianDefect L q w' Z =
+      jacobianDefect L q w (Ad (w * w'⁻¹) Z) + (Ad (w * w'⁻¹) Z - Z) := fun Z ↦ by
+    rw [jacobianDefect_apply, jacobianDefect_apply, ← Ad_mul, inv_mul_cancel_left]
+    abel
+  have hE' : jacobianMap hG L q w' = jacobianMap hG L q w +
+      ((adLieC hG hh' : Module.End ℂ (G.lieCSubmodule hG)) - 1) +
+        jacobianMap hG L q w * ((adLieC hG hh' : Module.End ℂ (G.lieCSubmodule hG)) - 1) := by
+    refine LinearMap.ext fun Z ↦ Subtype.ext ?_
+    simp only [LinearMap.add_apply, mul_apply_eq_comp, LinearMap.sub_apply, map_sub,
+      Submodule.coe_add, Submodule.coe_sub, jacobianMap_apply hG hw.mapsTo,
+      jacobianMap_apply hG hw'.mapsTo, one_apply_eq_self, LinearEquiv.coe_coe, coe_adLieC_apply,
+      hpt]
+    abel
+  have hO : ∀ Z ∈ G.lieC, ‖Ad (w * w'⁻¹) Z - Z‖ ≤ 1 / 2 * ‖Z‖ := fun Z hZ ↦ by
+    have e : Ad (w * w'⁻¹) Z - Z =
+        jacobianDefect L q w' Z - jacobianDefect L q w (Ad (w * w'⁻¹) Z) := by
+      rw [hpt]
+      abel
+    rw [e]
+    calc _ ≤ ‖jacobianDefect L q w' Z‖ + ‖jacobianDefect L q w (Ad (w * w'⁻¹) Z)‖ :=
+          norm_sub_le _ _
+      _ ≤ 1 / 4 * ‖Z‖ + 1 / 4 * ‖Ad (w * w'⁻¹) Z‖ :=
+          add_le_add (hw'.norm_apply_le Z hZ) (hw.norm_apply_le _ (Ad_mem_lieC_of_mem hh hZ))
+      _ = 1 / 2 * ‖Z‖ := by
+          rw [← AdL_apply, norm_AdL_apply (G.unitary _ hh)]
+          ring
+  have hB : ∀ Z : G.lieCSubmodule hG,
+      ‖(((adLieC hG hh' : Module.End ℂ (G.lieCSubmodule hG)) - 1) Z : Mat)‖ ≤
+        1 / 2 * ‖(Z : Mat)‖ := fun Z ↦ by
+    simpa using hO Z Z.2
+  rw [jacobianTermWith, jacobianTermWith, hE',
+    LinearMap.traceLogOneAdd_add_add_mul_of_norm_comp_le (ι := (G.lieCSubmodule hG).subtype)
+      Subtype.val_injective (jacobianMap hG L q w)
+      ((adLieC hG hh' : Module.End ℂ (G.lieCSubmodule hG)) - 1)
+      (by norm_num : (1 / 4 : ℝ) < 1) (by norm_num : (1 / 2 : ℝ) < 1)
+      (by norm_num : (1 / 4 : ℝ) < 1) (hw.norm_jacobianMap_apply_le hG) hB
+      (hE' ▸ hw'.norm_jacobianMap_apply_le hG),
+    GaugeGroup.traceLogOneAdd_adLieC_sub_one hG hh (by norm_num : (1 / 2 : ℝ) < 1)
+      fun X hX ↦ hO X (G.lie_subset_lieC hX), add_zero]
 
 /-- **`𝗓_c(𝐕) = -tr log (I + E_c)` at every gauge of `lem:jacobian-factor`(i)** (Core,
 `eq:jacobian-term`): by the independence of the gauge
@@ -283,6 +366,56 @@ theorem jacobianTerm_congr_config (hL : Odd L) (hm : 2 ≤ m) {V' : Config N (L 
   unfold jacobianTerm
   rw [unitQc_congr_config hL hm h]
 
+/-! ### The gauge invariance -/
+
+section Conj
+
+variable {q' : Matrix (Fin N) (Fin N) ℂ →L[ℂ] Matrix (Fin N) (Fin N) ℂ}
+  {g a : (Matrix (Fin N) (Fin N) ℂ)ˣ}
+
+/-- `E_c` under a conjugation of `q`: if `q' Ad_a = Ad_g q`, then the map `E` of `q'` at
+`g w a⁻¹` is `Ad_g E Ad_g⁻¹`, `E` the map of `q` at `w`. -/
+theorem jacobianDefect_mul_mul_inv (hq : ∀ Z, q' (Ad a Z) = Ad g (q Z)) (Z : Mat) :
+    jacobianDefect L q' (g * w * a⁻¹) Z = Ad g (jacobianDefect L q w (Ad g⁻¹ Z)) := by
+  have hAd : Ad (g * w * a⁻¹)⁻¹ Z = Ad a (Ad w⁻¹ (Ad g⁻¹ Z)) := by
+    rw [← Ad_mul, ← Ad_mul, mul_inv_rev, mul_inv_rev, inv_inv, mul_assoc]
+  have hgg : Ad g (Ad g⁻¹ Z) = Z := by rw [← Ad_mul, mul_inv_cancel, Ad_one]
+  rw [jacobianDefect_apply, jacobianDefect_apply, hAd, hq, ← AdL_apply, ← AdL_apply g, map_sub,
+    map_smul, AdL_apply g (Ad g⁻¹ Z), hgg, AdL_apply]
+
+/-- **A gauge of `lem:jacobian-factor`(i) under a conjugation of `q`**: if `q' Ad_a = Ad_g q` with
+`g, a ∈ G`, and `w` is a gauge for `q`, then `g w a⁻¹` is a gauge for `q'`: its map `E` is
+`Ad_g E Ad_g⁻¹` (`jacobianDefect_mul_mul_inv`), of the same norm on `𝔤^c`, `Ad_g` being an
+isometry of the matrices which preserves `𝔤^c`. -/
+theorem IsJacobianGauge.mul_mul_inv (hg : g ∈ G.carrier) (ha : a ∈ G.carrier)
+    (hq : ∀ Z, q' (Ad a Z) = Ad g (q Z)) (hw : IsJacobianGauge G L q w) :
+    IsJacobianGauge G L q' (g * w * a⁻¹) where
+  mem := G.carrier.mul_mem (G.carrier.mul_mem hg hw.mem) (G.carrier.inv_mem ha)
+  mapsTo Z hZ := by
+    rw [jacobianDefect_mul_mul_inv hq]
+    exact Ad_mem_lieC_of_mem hg (hw.mapsTo (Ad_mem_lieC_of_mem (G.carrier.inv_mem hg) hZ))
+  norm_apply_le Z hZ := by
+    rw [jacobianDefect_mul_mul_inv hq, ← AdL_apply, norm_AdL_apply (G.unitary _ hg)]
+    refine (hw.norm_apply_le _ (Ad_mem_lieC_of_mem (G.carrier.inv_mem hg) hZ)).trans_eq ?_
+    rw [← AdL_apply, norm_AdL_apply (G.unitary _ (G.carrier.inv_mem hg))]
+
+/-- **`-tr log (I + E_c)` under a conjugation of `q`**: if `q' Ad_a = Ad_g q` with `g, a ∈ G`, and
+`w` is a gauge for `q`, the number of `q'` at `g w a⁻¹` is that of `q` at `w`: the map of `𝔤^c` is
+conjugated by `Ad_g` (`jacobianDefect_mul_mul_inv`), and `tr log (I + T)` is invariant under a
+conjugation (`LinearMap.traceLogOneAdd_conj`). -/
+theorem IsJacobianGauge.jacobianTermWith_mul_mul_inv (hg : g ∈ G.carrier) (ha : a ∈ G.carrier)
+    (hq : ∀ Z, q' (Ad a Z) = Ad g (q Z)) (hw : IsJacobianGauge G L q w) :
+    jacobianTermWith hG L q' (g * w * a⁻¹) = jacobianTermWith hG L q w := by
+  have h : jacobianMap hG L q' (g * w * a⁻¹) =
+      (adLieC hG (G.carrier_le_lieCStabilizer hg)).conj (jacobianMap hG L q w) := by
+    refine LinearMap.ext fun Z ↦ Subtype.ext ?_
+    rw [LinearEquiv.conj_apply_apply, jacobianMap_apply hG (hw.mul_mul_inv hg ha hq).mapsTo,
+      coe_adLieC_apply, jacobianMap_apply hG hw.mapsTo, coe_adLieC_symm_apply,
+      jacobianDefect_mul_mul_inv hq]
+  rw [jacobianTermWith, jacobianTermWith, h, LinearMap.traceLogOneAdd_conj]
+
+end Conj
+
 /-- **Gauge invariance of `𝗓_c`** (Core, `lem:jacobian-factor`(v)): for a gauge transformation
 `u` whose values at `c_-` and at the first end `z_c` of the central bond lie in `G`,
 `𝗓_c(V^u) = 𝗓_c(V)`.  Stated at every configuration: the Core states it under the hypothesis of
@@ -291,12 +424,25 @@ theorem jacobianTerm_congr_config (hL : Odd L) (hm : 2 ≤ m) {V' : Config N (L 
 The Core's proof: with `g = u(c_-)`, `q_c(V^u) Ad_{u(z_c)} = Ad_g q_c(V)` (`unitQc_gauge`), so that
 `w'' = g w u(z_c)⁻¹ ∈ G` is a gauge for `V^u` whenever `w` is one for `V`, with
 `E''_c = Ad_g E_c Ad_g⁻¹` (of the same norm, `Ad_g` being an isometry), and
-`tr log (I + E''_c) = tr log (I + E_c)` (`LinearMap.traceLogOneAdd_conj`); and conversely with
-`u⁻¹`. -/
+`tr log (I + E''_c) = tr log (I + E_c)` (`IsJacobianGauge.jacobianTermWith_mul_mul_inv`); and
+conversely with `g⁻¹` and `u(z_c)⁻¹`, so that both sides are the junk value `0` together. -/
 theorem jacobianTerm_gauge (u : Site (L * m) → GLN) (hu₀ : u (scaleSite L c.2) ∈ G.carrier)
     (hu₁ : u (unitCentralBond L c).2 ∈ G.carrier) :
     jacobianTerm hG r L (V.gauge u) c = jacobianTerm hG r L V c := by
-  sorry
+  have hq : ∀ Z, unitQc r L (V.gauge u) c (Ad (u (unitCentralBond L c).2) Z) =
+      Ad (u (scaleSite L c.2)) (unitQc r L V c Z) := fun Z ↦ unitQc_gauge V u c Z hu₀
+  have hq' : ∀ Z, unitQc r L V c (Ad (u (unitCentralBond L c).2)⁻¹ Z) =
+      Ad (u (scaleSite L c.2))⁻¹ (unitQc r L (V.gauge u) c Z) := fun Z ↦ by
+    have h := hq (Ad (u (unitCentralBond L c).2)⁻¹ Z)
+    rw [← Ad_mul, mul_inv_cancel, Ad_one] at h
+    rw [h, Ad_inv_Ad]
+  by_cases h : ∃ w, IsJacobianGauge G L (unitQc r L V c) w
+  · obtain ⟨w, hw⟩ := h
+    rw [(hw.mul_mul_inv hu₀ hu₁ hq).jacobianTerm_eq hG, hw.jacobianTerm_eq hG,
+      hw.jacobianTermWith_mul_mul_inv hG hu₀ hu₁ hq]
+  · have h' : ¬∃ w, IsJacobianGauge G L (unitQc r L (V.gauge u) c) w := fun ⟨w, hw⟩ ↦
+      h ⟨_, hw.mul_mul_inv (G.carrier.inv_mem hu₀) (G.carrier.inv_mem hu₁) hq'⟩
+    simp only [jacobianTerm, h, h', ↓reduceDIte]
 
 /-! ### The real case -/
 
@@ -332,7 +478,55 @@ theorem exists_differentiableOn_jacobianTerm_moveC (hr : G.IsLogRadius r) (hL : 
         (fun X : Fin 4 → Site (L * m) → G.lieCSubmodule hG ↦
           jacobianTerm hG r L (AverageHolo.moveC V fun σ x ↦ (X σ x : Mat)) c)
         {X | blockNorm L c (fun σ x ↦ (X σ x : Mat)) + ρ < c_um} := by
+  -- Planned: `𝗓_c = -tr log (I + E_c)` composes the holomorphic `X ↦ E_c(e^{iX}V)` (with the
+  -- gauge of `V` held fixed) with `T ↦ tr log (1 + T)`, analytic on the unit ball.
+  have _ := @ContinuousLinearMap.analyticOnNhd_traceLogOneAdd.{0, 0}
   sorry
+
+/-- Under the hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤`, `q_c`
+maps `𝔤` to itself (`IsNearTrivialWith.unitQc_mapsTo_lie`, Core `lem:unit-average-bond`(iv)), for
+a radius `ρ ≤ r_0²/(16 L³)`. -/
+theorem IsRealNearTrivial.unitQc_mapsTo_lie (hG : G.LieInput) {ρ : ℝ} (hr : G.IsLogRadius r)
+    (hL : Odd L) (hm : 2 ≤ m) (h : IsRealNearTrivial L G V c ρ)
+    (hρ : ρ ≤ 2 * unitNearRadius r L) : Set.MapsTo (unitQc r L V c) G.lie G.lie := by
+  obtain ⟨u, A, h, hA⟩ := h
+  exact h.unitQc_mapsTo_lie hG hr hL hm (hρ.trans (by
+    linarith [unitNearRadius_le_unitRadius_div_32 hr.pos hL.pos, unitRadius_pos hr.pos hL.pos])) hA
+
+include hG in
+/-- **`E_c` preserves `𝔤` if `q` does**: for `w ∈ G`, `E_c = L⁴ q Ad_w⁻¹ - I` maps `𝔤` to itself
+whenever `q` does, `Ad_w⁻¹` preserving `𝔤`. -/
+theorem jacobianDefect_mapsTo_lie (hw : w ∈ G.carrier) (hq : Set.MapsTo q G.lie G.lie) :
+    Set.MapsTo (jacobianDefect L q w) G.lie G.lie := fun Z hZ ↦ by
+  rw [jacobianDefect_apply, show ((L : ℂ) ^ 4) • q (Ad w⁻¹ Z) = (L ^ 4) • q (Ad w⁻¹ Z) by
+    rw [← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_pow]]
+  exact (lieSubmodule hG).sub_mem ((lieSubmodule hG).nsmul_mem
+    (hq (Ad_mem_lie (G.carrier.inv_mem hw) hZ)) _) hZ
+
+/-- **`L q_c = L⁻³ (I + E_c) Ad_w` on `𝔤`** (Core, the proof of `lem:jacobian-factor`(iv)) at every
+`w ∈ G`, if `q_c` maps `𝔤` to itself, for the real linear map `E_c` of `𝔤` which `jacobianDefect`
+induces (`jacobianDefect_mapsTo_lie`). -/
+theorem unitQcLie_eq_smul_comp (hL : L ≠ 0) (hw : w ∈ G.carrier)
+    (hq : Set.MapsTo (unitQc r L V c) G.lie G.lie) :
+    unitQcLie hG r L V c = ((L : ℝ) ^ 3)⁻¹ • ((1 + LieSpace.compress hG
+      ((jacobianDefect L (unitQc r L V c) w : Mat →ₗ[ℂ] Mat).restrictScalars ℝ)) ∘ₗ
+        ((LieSpace.adIsometry hG hw).toLinearEquiv : LieSpace hG →ₗ[ℝ] LieSpace hG)) := by
+  have hLq : Set.MapsTo ((L : ℂ) • unitQc r L V c) G.lie G.lie := fun Z hZ ↦ by
+    rw [smul_apply, Nat.cast_smul_eq_nsmul]
+    exact (lieSubmodule hG).nsmul_mem (hq hZ) L
+  have hLc : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hL
+  refine LinearMap.ext fun X ↦ LieSpace.ext ?_
+  rw [unitQcLie, LieSpace.val_compress_of_mapsTo (T := (((L : ℂ) • unitQc r L V c :
+      Mat →L[ℂ] Mat) : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) hLq, LinearMap.smul_apply, map_smul,
+    LinearMap.comp_apply, LinearMap.add_apply, map_add, one_apply_eq_self,
+    LieSpace.val_compress_of_mapsTo (T := ((jacobianDefect L (unitQc r L V c) w :
+      Mat →L[ℂ] Mat) : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) (jacobianDefect_mapsTo_lie hG hw hq),
+    LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv, LieSpace.val_adIsometry]
+  simp only [LinearMap.restrictScalars_apply, ContinuousLinearMap.coe_coe, jacobianDefect_apply,
+    smul_apply, add_sub_cancel, Ad_inv_Ad, ← Complex.coe_smul, smul_smul]
+  congr 1
+  push_cast
+  field_simp
 
 /-- **At a real configuration `𝗓_c` is real** (Core, `lem:jacobian-factor`(iv)): under the
 hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤`, `𝗓_c(V)` is the real
@@ -340,14 +534,42 @@ number `realJacobianTerm hG r L V c = -log (L^{3d} |det(L q_c)|)`, with the dete
 real linear map `L q_c` of `𝔤`.  For a radius `ρ ≤ r_0²/(16 L³)`, as in
 `IsRealNearTrivial.exists_unitQcLie_eq`.
 
-The Core's proof: `E_c` is the complex linear extension of a real linear map `E'_c` of `𝔤`, so
-that `tr_ℂ E_c^k = tr_ℝ E'^k_c` and `tr log (I + E_c) = log det (I + E'_c)`, with
-`det (I + E'_c) = L^{3d} |det(L q_c)|` (`IsRealNearTrivial.exists_mul_abs_det_unitQcLie_eq`). -/
+The Core's proof: `E_c` is the complex linear extension of a real linear map `E'_c` of `𝔤`
+(`jacobianDefect_mapsTo_lie`), so that `tr_ℂ E_c^k = tr_ℝ E'^k_c` and
+`tr log (I + E_c) = log det (I + E'_c)` (`LinearMap.traceLogOneAdd_eq_ofReal_of_realForm`,
+`LinearMap.traceLogOneAdd_eq_log_det_of_norm_comp_le`), with
+`det (I + E'_c) = L^{3d} |det(L q_c)|` (`unitQcLie_eq_smul_comp`,
+`mul_abs_det_unitQcLie_eq_of_eq`), `det (I + E'_c)` being positive, an exponential. -/
 theorem IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm {ρ : ℝ} (hr : G.IsLogRadius r)
     (hL : Odd L) (hm : 2 ≤ m) (h : IsRealNearTrivial L G V c ρ)
     (hρ : ρ ≤ 2 * unitNearRadius r L) :
     jacobianTerm hG r L V c = realJacobianTerm hG r L V c := by
-  sorry
+  obtain ⟨w, hw⟩ := h.exists_isJacobianGauge hG hr hL hm hρ
+  have hq := h.unitQc_mapsTo_lie hG hr hL hm hρ
+  have hE := jacobianDefect_mapsTo_lie hG (q := unitQc r L V c) (L := L) hw.mem hq
+  set S : LieSpace hG →ₗ[ℝ] LieSpace hG := LieSpace.compress hG
+    ((jacobianDefect L (unitQc r L V c) w : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) with hS_def
+  have hS : ∀ X, LieSpace.val (S X) = jacobianDefect L (unitQc r L V c) w (LieSpace.val X) :=
+    LieSpace.val_compress_of_mapsTo (T := ((jacobianDefect L (unitQc r L V c) w :
+      Mat →L[ℂ] Mat) : Mat →ₗ[ℂ] Mat).restrictScalars ℝ) hE
+  have hTS : ∀ X, jacobianMap hG L (unitQc r L V c) w ((LieSpace.realForm hG).incl X) =
+      (LieSpace.realForm hG).incl (S X) := fun X ↦ Subtype.ext (by
+    rw [jacobianMap_apply hG hw.mapsTo]
+    simp [hS])
+  have hSn : ∀ X, ‖LieSpace.val (S X)‖ ≤ 1 / 4 * ‖LieSpace.val X‖ := fun X ↦ by
+    rw [hS]
+    exact hw.norm_apply_le _ (lie_subset_lieC (LieSpace.val_mem X))
+  have hpos : 0 < LinearMap.det (1 + S) := by
+    rw [← LinearMap.exp_traceLogOneAdd_of_norm_comp_le LieSpace.val_injective S
+      (by norm_num : (1 / 4 : ℝ) < 1) hSn, ← Real.exp_eq_exp_ℝ]
+    exact Real.exp_pos _
+  have hdet := mul_abs_det_unitQcLie_eq_of_eq hG hL.pos.ne' hw.mem
+    (unitQcLie_eq_smul_comp hG hL.pos.ne' hw.mem hq)
+  rw [← hS_def, abs_of_pos hpos] at hdet
+  rw [hw.jacobianTerm_eq hG, jacobianTermWith, LinearMap.traceLogOneAdd_eq_ofReal_of_realForm
+      (LieSpace.realForm hG) _ S hTS,
+    LinearMap.traceLogOneAdd_eq_log_det_of_norm_comp_le LieSpace.val_injective S
+      (by norm_num : (1 / 4 : ℝ) < 1) hSn, realJacobianTerm, hdet, Complex.ofReal_neg]
 
 end WilsonLoop
 
