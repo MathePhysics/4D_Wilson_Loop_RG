@@ -230,7 +230,7 @@ theorem sourceKind1_isContinuousBlockSeminorm :
 (`def:block-bounds`(i): `max_{x ∈ Δ(y)}|f(x)|`). -/
 theorem sourceKind_isBlockSeminorm : (sourceKind (N := N) (S := S)).IsBlockSeminorm where
   nonneg _ f y := supSet_nonneg' _ _
-  smul _ c f y := supSet_smul c (fun _ : Unit ↦ f) _
+  smul _ c f y := supSet_smul (fun _ : Unit ↦ f) _ c
   dominates _ := (sourceKind_isPointwise.isUniformlyDominating (fun _ _ _ ↦ supSet_nonneg' _ _)
     (fun _ ↦ 1) fun _ f x ↦ ⟨blockPoint x, by
       rw [one_mul]; exact le_supSet (fun _ : Unit ↦ f) _ () (mem_blockOf_blockPoint x)⟩).dominates _

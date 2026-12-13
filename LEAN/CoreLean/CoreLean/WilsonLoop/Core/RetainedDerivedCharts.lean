@@ -424,7 +424,7 @@ and a vanishing current on `Z^{∼-2}`.
 The hypotheses hold with `ε₁ = a^v_1' / C'_d` (`derivedHypotheses_one`).  Both derived
 configurations are `U_{m,Z}(1; 1)`, whose plaquettes on `Z` are trivial
 (`plaq_derivedMinimiser_one`); the plaquettes of `Z^{∼-2}` and the six plaquettes of each of its
-bonds are plaquettes of `Z` (`tildeNeg_subset`, `six_plaqIn_of_mem_tildeNeg`, as
+bonds are plaquettes of `Z` (`tildeNeg_subset_of_pos`, `six_plaqIn_of_mem_tildeNeg`, as
 `2 a₀ ≤ 2 M a_{m-1}`), so the plaquettes and the current vanish there. -/
 theorem derivedBounds_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants hG S.L)
     (haV0 : 0 ≤ P.aV0) {mc : ℕ} (hmc : mc ≤ S.mT) (hm : P.m₁ ≤ mc) (j : ℕ)
@@ -445,7 +445,8 @@ theorem derivedBounds_one (S : SeqDom) {hG : G.LieInput} (P : DerivedConstants h
   have := (Lattices.sp_pos (k := S.k) S.Lpos m).le
   have := (Lattices.sp_pos (k := S.k) S.Lpos j).le
   refine ⟨fun μ ν x _ hx ↦ ?_, fun μ x hx ↦ ?_⟩
-  · rw [plaq_derivedMinimiser_one haV0 (hx.mono (preimage_mono (tildeNeg_subset S hside 2 Z))),
+  · rw [plaq_derivedMinimiser_one haV0
+      (hx.mono (preimage_mono (tildeNeg_subset_of_pos S hside 2 Z))),
       Units.val_one, sub_self, SupportCont.hs_zero]
     positivity
   · rw [current_apply_eq_zero_of_six _ _ fun ν hν ↦

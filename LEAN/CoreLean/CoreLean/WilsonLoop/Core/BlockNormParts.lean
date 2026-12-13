@@ -1,4 +1,5 @@
 import CoreLean.AverageHoloLogRel
+import CoreLean.DW2a
 import CoreLean.KindsBlockNorm
 import CoreLean.LocalUnitsSource
 import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
@@ -27,9 +28,10 @@ times the spacing `a₀a_y`.
   enlarged block of its point of `𝐁`.
 * `Continuous.Ad`, `CoreLean.continuous_Dfw`, `CoreLean.continuous_Lap`: the adjoint action, the
   forward differences and the covariant Laplacian are continuous in the configuration.
-* `supSet_add_le`, `supSet_smul`, `continuous_supSet`.
+* `supSet_add_le`, `continuous_supSet` (the homogeneity is upstream's `supSet_smul`).
 * `localHolder_eq_sSup_image`: the local Hölder modulus as the supremum of a finite family;
-  `localHolder_add_le`, `localHolder_smul`, `continuous_localHolder`.
+  `localHolder_add_le`, `continuous_localHolder` (the homogeneity is upstream's
+  `localHolder_smul`).
 * `retainedBlockNorm_field_nonneg`, `retainedBlockNorm_field_add_le`,
   `retainedBlockNorm_field_smul`, `continuous_retainedBlockNorm_field`: `N_y` is a seminorm,
   continuous in the configuration.
@@ -133,12 +135,6 @@ theorem supSet_add_le (F F' : ι → Fine → Mat) (X : Set Fine) :
     ((Set.toFinite _).image _).bddAbove (fun _ _ ↦ norm_nonneg _) (fun _ _ ↦ norm_nonneg _)
     fun x _ ↦ norm_add_le (fun i ↦ F i x) (fun i ↦ F' i x)
 
-/-- `‖cF‖_{∞,X} = |c| ‖F‖_{∞,X}`. -/
-theorem supSet_smul (c : ℂ) (F : ι → Fine → Mat) (X : Set Fine) :
-    supSet (c • F) X = ‖c‖ * supSet F X := by
-  simp only [supSet_eq_sSup_image, ← Real.sSup_image_const_mul (norm_nonneg c)]
-  exact congrArg sSup (Set.image_congr fun x _ ↦ norm_smul c fun i ↦ F i x)
-
 /-- **`‖F‖_{∞,X}` is continuous in a parameter** in which the values are continuous. -/
 theorem continuous_supSet {X' : Type*} [TopologicalSpace X'] {F : X' → ι → Fine → Mat}
     (hF : ∀ i x, Continuous fun p ↦ F p i x) (X : Set Fine) :
@@ -202,14 +198,6 @@ theorem localHolder_add_le [Finite ι] (U : Config N (SequenceAverages.N0 S)) (�
   rw [e, ← mul_add]
   exact mul_le_mul_of_nonneg_left (norm_add_le _ _)
     (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (aB_pos S y).le) _)
-
-/-- `[cF]_{β;y} = |c| [F]_{β;y}`. -/
-theorem localHolder_smul (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (c : ℂ)
-    (F : ι → Fine → Mat) (y : Bp S) : localHolder U β (c • F) y = ‖c‖ * localHolder U β F y := by
-  simp only [localHolder_eq_sSup_image, ← Real.sSup_image_const_mul (norm_nonneg c)]
-  refine congrArg sSup (Set.image_congr fun q _ ↦ ?_)
-  simp only [Pi.smul_apply, Ad_smul, ← smul_sub, norm_smul]
-  ring
 
 /-- **The local Hölder modulus is continuous in the configuration**, the components depending
 continuously on it. -/
