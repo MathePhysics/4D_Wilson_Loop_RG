@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Proof.Reduction
 import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
-import CoreLean.WilsonLoop.Proof.Coefficients
+import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 
 /-!
@@ -271,6 +271,15 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`),
   -- an input of `prop:nonvanishing`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
+  -- Planned: stepMass/stepCorner defined from the reference gas of ℓ₀ ([WL] eq:line-coefficient,
+  -- eq:corner-coefficient, def:r-coefficients), through the line and bent-path gases of the step
+  -- as limits along the tori, with the bounds of lem:coefficients(i) from the root bound.
+  have _ := @StepReferenceGases.norm_lineCoefficient_le.{0, 0, 0}
+  have _ := @StepReferenceGases.norm_meanLineCoefficient_le.{0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient.{0, 0, 0}
+  have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
+  have _ := @TorusGasSequence.TorusConsistent.tendsto_lineCoeff.{0, 0}
+  have _ := @TorusGasSequence.density_limitGas_periodic.{0, 0, 0}
   sorry
 
 /-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and

@@ -831,6 +831,7 @@ import CoreLean.WilsonLoop.Proof.Parameters
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Proof.ProductMeasure
 import CoreLean.WilsonLoop.Proof.Reduction
+import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.Refine
 import CoreLean.WilsonLoop.Proof.RefineLift
 import CoreLean.WilsonLoop.Proof.ReflectionPositivity
