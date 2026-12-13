@@ -1,4 +1,5 @@
 import CoreLean.RetainedLandauOperatorsWardCoefficients
+import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
@@ -27,17 +28,20 @@ defines `T` and `K(U, j)` for every `j`, linear in `j`, and proves that at `j = 
   `X_λ(A)` of the first order in `A` (upstream's `PairConcrete.defect1`, compressed to `𝔤`).
 * `CoreLean.WilsonLoop.hessianDefect hG U j`: the operator `M_j = 𝒩_U(j)` from the `0`-forms to
   the `1`-forms with `⟨A, M_j λ⟩ = T(j, λ, A)`, linear in `j`.
+* `CoreLean.WilsonLoop.hessianDefectForm hG U j`: the form `T(j, λ, A) = ⟨A, M_j λ⟩`.
 * `CoreLean.WilsonLoop.gaugeParameter hG U`: `φ = D⁺`, the pseudo-inverse of `D = D_U`, which is
   `(D^T D)⁻¹ D^T` where `D` is injective (`LinearMap.pinv_eq_of_injective`).
-* `CoreLean.WilsonLoop.hessianDifference hG U j`: `K(U, j) = M_j φ + φ^T M_j^T - φ^T D^T M_j φ`,
-  linear in `j`.
+* `CoreLean.WilsonLoop.hessianDifference hG U j`: `K(U, j)`, the symmetric operator
+  `M_j φ + φ^T M_j^T - ½ φ^T (D^T M_j + M_j^T D) φ` of the symmetric part of the form
+  `S-eq:hessian-difference`, linear in `j`.
 
 ## Main statements
 
 * `CoreLean.PairConcrete.defect1_mem_lie`: the gauge defect of `𝔤`-valued forms is `𝔤`-valued.
 * `CoreLean.WilsonLoop.inner_hessianDefect`, `CoreLean.WilsonLoop.inner_hessianDefect_eq_re_pair1`:
   `⟨A, M_j λ⟩ = ½ ⟨X_λ(A), j⟩ = T(j, λ, A)`, the form `T` of `S-eq:hessian-defect`.
-* `CoreLean.WilsonLoop.inner_hessianDifference`: **`S-eq:hessian-difference`** for every `j`.
+* `CoreLean.WilsonLoop.inner_hessianDifference`: **`S-eq:hessian-difference`** for every `j`, its
+  form being the symmetric part of the source's.
 * `CoreLean.WilsonLoop.hessianDefect_current`: **`S-eq:hessian-defect`**, `M_{J(U)} = 𝐇 D`, from
   upstream's `WalkLocal.retainedLandauPhysicalWard`; `hessianDefect_current_of_connected` for a
   compact connected `G`.
@@ -53,6 +57,15 @@ defines `T` and `K(U, j)` for every `j`, linear in `j`, and proves that at `j = 
   on the Bloch cosets (`S-sec:symbols`, "Cosets") but not on the whole torus at `U = 1`.  Here
   `φ = D⁺` is the Moore–Penrose pseudo-inverse (`LinearMap.pinv`), with values in `(ker D)ᗮ` and
   `D φ = Π_D`; where `D` is injective it is the source's (`LinearMap.pinv_eq_of_injective`).
+
+* **`K(U, j)` is symmetric.**  The source's form
+  `T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})` is not symmetric for `j ≠ J(U)`: its
+  antisymmetric part is `T(j, φ_{A'}, D φ_A) - T(j, φ_A, D φ_{A'})`
+  (`hessianDifferenceForm_apply_sub_apply_swap`).  As in Core `def:landau-operators`, where every
+  operator is the symmetric operator of its form, `K(U, j)` is the operator of the symmetric part;
+  at `j = J(U)` the form is symmetric (`hessianDifferenceForm_apply_swap`) and nothing changes.
+  The complex `PairConcrete.Data.hessianDifference` (`Core/StepOperators.lean`) is the same
+  operator of the same form.
 
 ## References
 
@@ -131,6 +144,16 @@ theorem inner_hessianDefect (j : L2₁) (l : L2₀) (A : L2₁) :
     ⟪A, hessianDefect hG U j l⟫ = 2⁻¹ * ⟪gaugeDefectL2 hG U l A, j⟫ := by
   simp [hessianDefect, real_inner_smul_right, adjoint_inner_right]
 
+/-- **The form `T(j, λ, A) = ⟨A, M_j λ⟩`** of `S-eq:hessian-defect`, as a bilinear form of
+`(λ, A)`, linear in `j`. -/
+def hessianDefectForm : L2₁ →ₗ[ℝ] L2₀ →ₗ[ℝ] L2₁ →ₗ[ℝ] ℝ :=
+  LinearMap.llcomp ℝ L2₀ L2₁ (L2₁ →ₗ[ℝ] ℝ) (innerₗ L2₁).flip ∘ₗ hessianDefect hG U
+
+@[simp]
+theorem hessianDefectForm_apply (j : L2₁) (l : L2₀) (A : L2₁) :
+    hessianDefectForm hG U j l A = ⟪A, hessianDefect hG U j l⟫ :=
+  rfl
+
 /-- **The form `T` of `S-eq:hessian-defect` in upstream's pairing**:
 `T(j, λ, A) = ½ Re ⟨j, i[λ(b_-), A(b)] - i[A(b), Ad(U_b) λ(b_+)]⟩`, with `pair1` at the
 spacing `1`. -/
@@ -157,41 +180,53 @@ theorem covariantDerivative_comp_gaugeParameter :
   comp_pinv _
 
 /-- **The Hessian difference with an independent current** (Supplement `S-eq:hessian-difference`,
-`S-eq:g-one-inverse`): `K(U, j) = M_j φ + φ^T M_j^T - φ^T D^T M_j φ`, with `M_j` the operator of the
-form `T(j, ·, ·)` (`hessianDefect`) and `φ = D⁺` (`gaugeParameter`), linear in the fine `1`-form
-`j`; its form is the right side of `S-eq:hessian-difference` (`inner_hessianDifference`), and at
-`j = J(U)` it is `𝐇 - h` (`hessianDifference_current`). -/
+`S-eq:g-one-inverse`): `K(U, j) = M_j φ + φ^T M_j^T - ½ φ^T (D^T M_j + M_j^T D) φ`, with `M_j` the
+operator of the form `T(j, ·, ·)` (`hessianDefect`) and `φ = D⁺` (`gaugeParameter`), linear in the
+fine `1`-form `j`.  It is the symmetric operator of the symmetric part of the right side of
+`S-eq:hessian-difference` (`inner_hessianDifference`); the source's form is not symmetric for
+`j ≠ J(U)` (`hessianDifferenceForm_apply_sub_apply_swap`), and we take its symmetric part, as in
+Core `def:landau-operators`.  At `j = J(U)` it is `𝐇 - h` (`hessianDifference_current`). -/
 def hessianDifference : L2₁ →ₗ[ℝ] Module.End ℝ L2₁ where
   toFun j := hessianDefect hG U j ∘ₗ gaugeParameter hG U +
     (gaugeParameter hG U).adjoint ∘ₗ (hessianDefect hG U j).adjoint -
-    (gaugeParameter hG U).adjoint ∘ₗ (covariantDerivative hG 1 U).adjoint ∘ₗ
-      hessianDefect hG U j ∘ₗ gaugeParameter hG U
+    (2 : ℝ)⁻¹ • (gaugeParameter hG U).adjoint ∘ₗ
+      ((covariantDerivative hG 1 U).adjoint ∘ₗ hessianDefect hG U j +
+        (hessianDefect hG U j).adjoint ∘ₗ covariantDerivative hG 1 U) ∘ₗ gaugeParameter hG U
   map_add' j j' := by
-    simp only [map_add, add_comp, comp_add]
+    simp only [map_add, add_comp, comp_add, smul_add]
     abel
   map_smul' c j := by
-    simp only [map_smul, smul_comp, comp_smul, LinearMap.adjoint.map_smulₛₗ, RingHom.id_apply,
-      starRingEnd_apply, star_trivial, smul_add, smul_sub]
+    refine LinearMap.ext fun x ↦ ?_
+    simp only [map_smul, LinearMap.adjoint.map_smulₛₗ, RingHom.id_apply, starRingEnd_apply,
+      star_trivial, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.sub_apply,
+      LinearMap.comp_apply, map_add]
+    module
 
 theorem hessianDifference_apply (j : L2₁) :
     hessianDifference hG U j = hessianDefect hG U j ∘ₗ gaugeParameter hG U +
       (gaugeParameter hG U).adjoint ∘ₗ (hessianDefect hG U j).adjoint -
-      (gaugeParameter hG U).adjoint ∘ₗ (covariantDerivative hG 1 U).adjoint ∘ₗ
-        hessianDefect hG U j ∘ₗ gaugeParameter hG U :=
+      (2 : ℝ)⁻¹ • (gaugeParameter hG U).adjoint ∘ₗ
+        ((covariantDerivative hG 1 U).adjoint ∘ₗ hessianDefect hG U j +
+          (hessianDefect hG U j).adjoint ∘ₗ covariantDerivative hG 1 U) ∘ₗ gaugeParameter hG U :=
   rfl
 
-/-- **`S-eq:hessian-difference`**, for every fine `1`-form `j`:
-`⟨A', K(U, j) A⟩ = T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})`, with
-`T(j, λ, A) = ⟨A, M_j λ⟩` (`inner_hessianDefect`). -/
+/-- **`S-eq:hessian-difference`**, for every fine `1`-form `j`: `⟨A', K(U, j) A⟩ = ½ (β(A', A) +
+β(A, A'))`, the symmetric part of the form
+`β(A', A) = T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})` (`hessianDifferenceForm` of `D`,
+`φ` and `T(j, λ, A) = ⟨A, M_j λ⟩`, `hessianDefectForm`). -/
 theorem inner_hessianDifference (j A' A : L2₁) :
     ⟪A', hessianDifference hG U j A⟫ =
-      ⟪A, hessianDefect hG U j (gaugeParameter hG U A')⟫ +
-        ⟪A', hessianDefect hG U j (gaugeParameter hG U A)⟫ -
-        ⟪covariantDerivative hG 1 U (gaugeParameter hG U A'),
-          hessianDefect hG U j (gaugeParameter hG U A)⟫ := by
+      2⁻¹ * (hessianDifferenceForm (covariantDerivative hG 1 U) (gaugeParameter hG U)
+          (hessianDefectForm hG U j) A' A +
+        hessianDifferenceForm (covariantDerivative hG 1 U) (gaugeParameter hG U)
+          (hessianDefectForm hG U j) A A') := by
   simp only [hessianDifference_apply, LinearMap.sub_apply, LinearMap.add_apply,
-    LinearMap.comp_apply, inner_sub_right, inner_add_right, LinearMap.adjoint_inner_right]
-  rw [real_inner_comm (hessianDefect hG U j _) A]
+    LinearMap.smul_apply, LinearMap.comp_apply, inner_sub_right, inner_add_right,
+    real_inner_smul_right, LinearMap.adjoint_inner_right, hessianDifferenceForm_apply,
+    hessianDefectForm_apply]
+  rw [real_inner_comm (hessianDefect hG U j _) A, real_inner_comm (hessianDefect hG U j _) A',
+    real_inner_comm (hessianDefect hG U j (gaugeParameter hG U A'))
+      (covariantDerivative hG 1 U _)]
   ring
 
 /-! ### At the current of the configuration -/
@@ -234,26 +269,40 @@ theorem hessianDefect_current_of_connected [NeZero N] [CompactSpace G.carrier]
 
 /-- **The Hessian difference at the current of the configuration**: at a configuration with values
 in `G` and in `G^c`, `K(U, J(U)) = 𝐇 - h`, the difference of the Hessian and of its gauge invariant
-part (Supplement `S-eq:hessian-difference`: `K = 𝐇 - h = Π_D 𝐇 + 𝐇 Π_D - Π_D 𝐇 Π_D`). -/
+part (Supplement `S-eq:hessian-difference`: `K = 𝐇 - h = Π_D 𝐇 + 𝐇 Π_D - Π_D 𝐇 Π_D`), from the
+Ward identity `hessianDefect_current` through `hessianDifferenceForm_eq_sub`. -/
 theorem hessianDifference_current [NeZero N] (hU : LatticeKappa.IsGField G U)
     (hUc : ∀ μ x, U μ x ∈ G.complexified) :
     hessianDifference hG U (LieSpace.projForm1L2 hG n (current 1 hG U)) =
       levelHessian hG U - gaugeInvariantHessian hG U := by
+  refine LinearMap.ext fun A ↦ ext_inner_left ℝ fun A' ↦ ?_
   set D := covariantDerivative hG 1 U
   set H := levelHessian hG U
   set P : Module.End ℝ L2₁ := ((range D).starProjection : L2₁ →ₗ[ℝ] L2₁)
-  have hH : H.adjoint = H := (isSymmetric_levelHessian hG U).adjoint_eq
-  have hP : P.adjoint = P := (range D).starProjection_isSymmetric.adjoint_eq
-  have hDφ : D ∘ₗ gaugeParameter hG U = P := covariantDerivative_comp_gaugeParameter hG U
-  have hφD : (gaugeParameter hG U).adjoint ∘ₗ D.adjoint = P := by
-    rw [← adjoint_comp, hDφ, hP]
+  have hH := isSymmetric_levelHessian hG U
+  have hDφ (X : L2₁) : D (gaugeParameter hG U X) = P X :=
+    LinearMap.congr_fun (covariantDerivative_comp_gaugeParameter hG U) X
+  have hHV : ∀ X ∈ (⊤ : Submodule ℝ L2₁), ∀ Y ∈ (⊤ : Submodule ℝ L2₁),
+      innerₗ L2₁ X (H Y) = innerₗ L2₁ Y (H X) := fun X _ Y _ ↦ by
+    simp only [innerₗ_apply_apply]; rw [← hH, real_inner_comm]
+  have hward : ∀ X ∈ (⊤ : Submodule ℝ L2₁), ∀ B ∈ (⊤ : Submodule ℝ L2₁),
+      innerₗ L2₁ X (H (D (gaugeParameter hG U B))) =
+        hessianDefectForm hG U (LieSpace.projForm1L2 hG n (current 1 hG U))
+          (gaugeParameter hG U B) X := fun X _ B _ ↦ by
+    rw [innerₗ_apply_apply, hessianDefectForm_apply, hessianDefect_current hG U hU hUc]; rfl
+  have hK := hessianDifferenceForm_eq_sub _ _ _ hHV D (gaugeParameter hG U)
+    (fun _ _ ↦ Submodule.mem_top) _ hward (Submodule.mem_top (x := A')) (Submodule.mem_top (x := A))
+  have hsw := hessianDifferenceForm_apply_swap _ _ _ hHV D (gaugeParameter hG U)
+    (fun _ _ ↦ Submodule.mem_top) _ hward (Submodule.mem_top (x := A')) (Submodule.mem_top (x := A))
   have hh : gaugeInvariantHessian hG U = (1 - P) * H * (1 - P) := by
     rw [gaugeInvariantHessian, projCompress, Submodule.starProjection_orthogonal']
     rfl
-  rw [hessianDifference_apply, hessianDefect_current hG U hU hUc, comp_assoc, hDφ, ← comp_assoc,
-    ← comp_assoc, hφD, adjoint_comp, hH, ← comp_assoc, hφD, hh]
-  change H * P + P * H - P * (H * P) = H - (1 - P) * H * (1 - P)
-  noncomm_ring
+  have hP (X Y : L2₁) : ⟪X, P Y⟫ = ⟪P X, Y⟫ := ((range D).starProjection_isSymmetric X Y).symm
+  rw [inner_hessianDifference, ← hsw, ← two_mul, ← mul_assoc, inv_mul_cancel₀ two_ne_zero,
+    one_mul, hK, hDφ, hDφ, hh, innerₗ_apply_apply, innerₗ_apply_apply,
+    LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp, LinearMap.sub_apply,
+    one_apply_eq_self]
+  simp only [inner_sub_right, hP, LinearMap.sub_apply, one_apply_eq_self, inner_sub_left]
 
 /-- **The Hessian difference at the current for a compact connected `G`**: `K(U, J(U)) = 𝐇 - h` at
 a configuration with values in `G`, which lies in `G^c` (`GaugeGroup.carrier_le_complexified`). -/
