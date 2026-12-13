@@ -30,6 +30,7 @@ import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 import CoreLean.WilsonLoop.Core.AveragePlaquettes
+import CoreLean.WilsonLoop.Core.AverageTranslation
 import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 import CoreLean.WilsonLoop.Core.AxialGauge
 import CoreLean.WilsonLoop.Core.AxialMinimiser
