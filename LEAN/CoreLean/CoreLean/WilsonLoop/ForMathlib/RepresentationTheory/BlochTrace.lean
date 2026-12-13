@@ -1,7 +1,7 @@
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 
 /-!
 # The traces of the real Bloch blocks as sums of complex fibre traces
@@ -29,7 +29,6 @@ of each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 �
 
 ## Main definitions
 
-* `RealForm.IsComplexification e ρ σ`: the inclusion `V → W` intertwines `ρ` and `σ`.
 * `Representation.fibreTrace σ e χ f`: `tr(Q_χ f̃)`, the trace of the Bloch fibre of `f` at `χ`.
 
 ## Main statements
@@ -76,26 +75,6 @@ theorem sum_nonzeroBlochPairs_sum_blochPair {M : Type*} [AddCommMonoid M]
   exact blochPair_mem_nonzeroBlochPairs_iff.1 hj
 
 end AddChar
-
-namespace RealForm
-
-variable {G V W : Type*} [Monoid G] [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℂ W]
-
-/-- **`W` complexifies the real representation `ρ` to the complex representation `σ`** along the
-real form `e`: the inclusion `V → W` intertwines them, `incl (ρ g v) = σ g (incl v)`; equivalently
-`σ g` is the complex linear extension of `ρ g` (`isComplexification_iff_extend`).  On a torus:
-the translations of the real fields and of the complex fields. -/
-def IsComplexification (e : RealForm V W) (ρ : Representation ℝ G V)
-    (σ : Representation ℂ G W) : Prop :=
-  ∀ g v, e.incl (ρ g v) = σ g (e.incl v)
-
-/-- `W` complexifies `ρ` to `σ` exactly when each `σ g` is the complex extension of `ρ g`. -/
-theorem isComplexification_iff_extend {e : RealForm V W} {ρ : Representation ℝ G V}
-    {σ : Representation ℂ G W} : e.IsComplexification ρ σ ↔ ∀ g, e.extend (ρ g) = σ g :=
-  ⟨fun h g ↦ (e.eq_extend_of_incl fun v ↦ (h g v).symm).symm,
-    fun h g v ↦ by rw [← h, extend_incl]⟩
-
-end RealForm
 
 namespace Representation
 

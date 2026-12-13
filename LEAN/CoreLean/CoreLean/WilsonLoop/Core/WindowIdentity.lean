@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
+import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
@@ -414,9 +415,11 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   -- (`eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`), whose second derivative
   -- along a curve of operators commuting with `T_p` is the sum over the characters `χ ∉ ℤψ_q` of
   -- the fibre integrand `tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)` on the complex fields
-  -- (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually`), the operators
-  -- being analytic in `B`.  (iii) A sum over the characters `χ ∉ ℤψ_q` is `N^4` times the mean
-  -- over the momenta off `ℤp + 2πℤ^4` (`sum_not_mem_zmultiples_planeWave_eq_torusMean`); there
+  -- (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually`), whose
+  -- translations complexify those of the real fields (`isComplexification_bondTranslationRep`),
+  -- the operators being analytic in `B`.  (iii) A sum over the characters `χ ∉ ℤψ_q` is `N^4`
+  -- times the mean over the momenta off `ℤp + 2πℤ^4`
+  -- (`sum_not_mem_zmultiples_planeWave_eq_torusMean`); there
   -- the label `q` on `𝕋_{m₀}` is first lifted to the label of `T^{(n+1)}` on `𝕋_m` with the same
   -- momentum (`torusMomentum`), and the plane wave and the characters are those of `𝕋_m`.  What
   -- remains: the fibre integrand at `U = 1` is `M(p', p)` for one `M` independent of the torus
@@ -424,6 +427,7 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   -- local operators), and `M` has singularities of degree at most `2` at `0, ∓p`.
   have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
   have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
+  have _ := @isComplexification_bondTranslationRep.{0}
   have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
   sorry
 
