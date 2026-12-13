@@ -51,11 +51,13 @@ total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
 * **The symbols are not yet defined.**  The source's symbols `Π_{F_k}(p)`, `Ψ̃_0` and
   `Π^{(j)}_𝒥` are the infinite-volume limits of the polarisations of the functionals `F_k`, `F_0`
   and `𝒥^{(j)}` on the Bloch cosets of `p` (`Core/OneLoopCosets.lean`: `blochLevelFunctional`,
-  `blochCurrentTerm`), at the configuration `U(τ) = e^{i a_0 𝓗_k(τ B)}` in the Landau gauge.  These
-  need the operators of the construction on the tori of the chain (`D_U`, the gauge invariant
-  Hessian `h = (1 - Π_D) 𝐇 (1 - Π_D)`, the linearised averages `Q̃_j(U)`, the coarse gauge actions
-  `D̄_j`, the restriction of `log Z^{(j)}` to the cosets) and the Landau-gauge configuration, which
-  are not yet defined on our lattice.  Until they are, Steps 1–2 are stated with the three symbols
+  `blochCurrentTerm`), at the configuration `U(τ) = e^{i a_0 𝓗_k(τ B)}` in the Landau gauge.  The
+  form of the unit lattice (`unitForm`), the data and normalisations of the levels on the tori of
+  the chain (`ZeroCouplingSetting.levelUnitData`, `levelNormalisation`), the moved minimiser
+  (`ZeroCouplingSetting.chainMinimiser`), and `gaussianTotal`, `levelSymbol` are defined.  What is
+  not yet defined is the restriction of `log Z^{(j)}` to the Bloch cosets on these concrete
+  operators, so the functionals `F_k`, `𝒥^{(j)}` on the cosets, their symbols and `Ψ̃_0` are not
+  available.  Until they are, Steps 1–2 are stated with the three symbols
   existentially quantified, together with the properties which `S-prop:top-level`,
   `S-prop:bare-polarisation` and `S-prop:current-terms` prove of them: one statement, implied by
   the source's.  The two estimates whose proofs are reductions to those properties,
@@ -456,8 +458,8 @@ Core `thm:background-field` through `S-lem:top-taylor`; `S-prop:current-terms` o
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
 `F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here, since
-the operators of the construction on the tori of the chain and the Landau-gauge configuration
-`U(τ)`, from which they are built, are not yet defined (see the module docstring).  The statement
+the restriction of `log Z^{(j)}` to the Bloch cosets on the operators of the construction, from
+which they are built, is not yet defined (see the module docstring).  The statement
 is implied by the source's; splitting it into its three propositions needs those definitions. -/
 theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
