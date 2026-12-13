@@ -605,6 +605,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgBound
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.ArgSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Unitary.Connected
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
@@ -798,6 +799,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible

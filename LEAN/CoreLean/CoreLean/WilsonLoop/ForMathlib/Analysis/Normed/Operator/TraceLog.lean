@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Det
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
@@ -48,9 +49,9 @@ bound `|tr log (1 + T)| ≤ d ‖T‖/(1 - ‖T‖)`, `d` the dimension.
 ## Implementation notes
 
 * **The identity.**  `D(t) = det (1 + t T)` and `S(t) = tr log (1 + t T)` satisfy
-  `D' = D tr ((1 + t T)⁻¹ T)` (Jacobi's formula, `Matrix.hasDerivAt_det_one_add_smul`, at
-  `1 + s T = (1 + t T)(1 + (s - t)(1 + t T)⁻¹ T)`) and `S' = Σ_k (-t)^k tr (T^{k+1}) =
-  tr ((1 + t T)⁻¹ T)` (the geometric series of `(1 + t T)⁻¹`), so that `D e^{-S}` is constant on a
+  `D' = D tr ((1 + t T)⁻¹ T)` (Jacobi's formula along a curve, `HasDerivAt.linearMap_det`) and
+  `S' = Σ_k (-t)^k tr (T^{k+1}) = tr ((1 + t T)⁻¹ T)` (the geometric series of `(1 + t T)⁻¹`),
+  so that `D e^{-S}` is constant on a
   disc around `[0, 1]`, where it is `1` at `0`.
 * **The analyticity** is that of the power series `Σ_{n ≥ 1} (-1)^{n+1} T^n / n` of the operator
   `log (1 + T)` (`FormalMultilinearSeries.ofScalars`), of radius at least `1`, composed with the
@@ -108,23 +109,15 @@ namespace ContinuousLinearMap
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
 
-/-- The trace as a continuous linear form on the operators. -/
-private def traceCLM : (E →L[𝕜] E) →L[𝕜] 𝕜 :=
-  (LinearMap.trace 𝕜 E ∘ₗ ContinuousLinearMap.coeLM 𝕜).toContinuousLinearMap
-
-private theorem traceCLM_apply (S : E →L[𝕜] E) :
-    traceCLM S = LinearMap.trace 𝕜 E (S : E →ₗ[𝕜] E) :=
-  rfl
-
 /-- The terms of the series of `tr log (1 + T)`. -/
 private theorem traceLogOneAdd_eq (T : E →L[𝕜] E) :
     LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E) =
-      ∑' k : ℕ, (-1) ^ k / (k + 1) * traceCLM (T ^ (k + 1)) := by
-  simp only [LinearMap.traceLogOneAdd, traceCLM_apply, toLinearMap_pow]
+      ∑' k : ℕ, (-1) ^ k / (k + 1) * traceL 𝕜 E (T ^ (k + 1)) := by
+  simp only [LinearMap.traceLogOneAdd, traceL_apply, toLinearMap_pow]
 
 /-- The terms of the series of `tr log (1 + T)` are bounded by a geometric series in `‖T‖`. -/
 private theorem norm_term_le (T : E →L[𝕜] E) (k : ℕ) :
-    ‖(-1) ^ k / (k + 1) * traceCLM (T ^ (k + 1))‖ ≤ ‖(traceCLM : (E →L[𝕜] E) →L[𝕜] 𝕜)‖ *
+    ‖(-1) ^ k / (k + 1) * traceL 𝕜 E (T ^ (k + 1))‖ ≤ ‖traceL 𝕜 E‖ *
       ‖T‖ ^ (k + 1) := by
   have h1 : ‖((-1) ^ k / (k + 1) : 𝕜)‖ ≤ 1 := by
     rw [norm_div, norm_pow, norm_neg, norm_one, one_pow]
@@ -132,7 +125,7 @@ private theorem norm_term_le (T : E →L[𝕜] E) (k : ℕ) :
       rw [← Nat.cast_succ, RCLike.norm_natCast]
       exact_mod_cast Nat.succ_pos k
     exact div_le_one_of_le₀ this (norm_nonneg _)
-  calc _ ≤ 1 * (‖(traceCLM : (E →L[𝕜] E) →L[𝕜] 𝕜)‖ * ‖T ^ (k + 1)‖) := by
+  calc _ ≤ 1 * (‖traceL 𝕜 E‖ * ‖T ^ (k + 1)‖) := by
         rw [norm_mul]
         exact mul_le_mul h1 (le_opNorm _ _) (norm_nonneg _) zero_le_one
     _ ≤ _ := by
@@ -143,50 +136,27 @@ private theorem norm_term_le (T : E →L[𝕜] E) (k : ℕ) :
 theorem hasSum_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
     HasSum (fun k : ℕ ↦ (-1) ^ k / (k + 1) * LinearMap.trace 𝕜 E ((T : E →ₗ[𝕜] E) ^ (k + 1)))
       (LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E)) := by
-  have hs : Summable fun k : ℕ ↦ (-1) ^ k / (k + 1) * traceCLM (T ^ (k + 1)) :=
+  have hs : Summable fun k : ℕ ↦ (-1) ^ k / (k + 1) * traceL 𝕜 E (T ^ (k + 1)) :=
     Summable.of_norm_bounded ((summable_geometric_of_lt_one (norm_nonneg T) hT).mul_left
-      (‖(traceCLM : (E →L[𝕜] E) →L[𝕜] 𝕜)‖ * ‖T‖) |>.congr fun k ↦ by ring) (norm_term_le T)
+      (‖traceL 𝕜 E‖ * ‖T‖) |>.congr fun k ↦ by ring) (norm_term_le T)
   rw [traceLogOneAdd_eq]
-  simpa only [traceCLM_apply, toLinearMap_pow] using hs.hasSum
+  simpa only [traceL_apply, toLinearMap_pow] using hs.hasSum
 
 /-! ### `exp (tr log (1 + T)) = det (1 + T)` -/
 
 /-- `tr log (1 + t T)` as a power series in `t`. -/
 private theorem traceLogOneAdd_smul (T : E →L[𝕜] E) (t : 𝕜) :
     LinearMap.traceLogOneAdd ((t • T : E →L[𝕜] E) : E →ₗ[𝕜] E) =
-      ∑' k : ℕ, (-1) ^ k / (k + 1) * t ^ (k + 1) * traceCLM (T ^ (k + 1)) := by
+      ∑' k : ℕ, (-1) ^ k / (k + 1) * t ^ (k + 1) * traceL 𝕜 E (T ^ (k + 1)) := by
   rw [traceLogOneAdd_eq]
   congr 1
   funext k
   rw [smul_pow, map_smul, smul_eq_mul]
   ring
 
-/-- **Jacobi's formula at `1 + t T`**: `d/ds det (1 + s T) = det (1 + t T) tr ((1 + t T)⁻¹ T)` at
-`s = t`, for a right inverse `P` of `1 + t T`. -/
-private theorem hasDerivAt_det_one_add_smul (T : E →L[𝕜] E) {t : 𝕜} {P : E →L[𝕜] E}
-    (hP : (1 + t • T) * P = 1) :
-    HasDerivAt (fun s : 𝕜 ↦ LinearMap.det ((1 + s • T : E →L[𝕜] E) : E →ₗ[𝕜] E))
-      (LinearMap.det ((1 + t • T : E →L[𝕜] E) : E →ₗ[𝕜] E) * traceCLM (P * T)) t := by
-  set M := P * T
-  let b := Module.finBasis 𝕜 E
-  have hφ : HasDerivAt (fun h : 𝕜 ↦ LinearMap.det ((1 + h • M : E →L[𝕜] E) : E →ₗ[𝕜] E))
-      (traceCLM M) (t - t) := by
-    rw [sub_self]
-    convert Matrix.hasDerivAt_det_one_add_smul (LinearMap.toMatrix b b (M : E →ₗ[𝕜] E)) using 1
-    · funext h
-      rw [← LinearMap.det_toMatrix b, toLinearMap_add, toLinearMap_one, toLinearMap_smul, map_add,
-        map_smul, LinearMap.toMatrix_one]
-    · rw [traceCLM_apply, LinearMap.trace_eq_matrix_trace 𝕜 b]
-  have e : ∀ s : 𝕜, (1 + s • T : E →L[𝕜] E) = (1 + t • T) * (1 + (s - t) • M) := fun s ↦ by
-    rw [mul_add, mul_one, mul_smul_comm, ← mul_assoc, hP, one_mul, sub_smul]
-    abel
-  refine ((hφ.comp_sub_const t t).const_mul _).congr_of_eventuallyEq
-    (Eventually.of_forall fun s ↦ ?_)
-  simp only [e s, toLinearMap_mul, map_mul]
-
 /-- The terms of the series of `S'(t)`: `tr ((-t T)^k T) = (-1)^k t^k tr (T^{k+1})`. -/
-private theorem traceCLM_neg_smul_pow_mul (T : E →L[𝕜] E) (t : 𝕜) (k : ℕ) :
-    traceCLM ((-(t • T)) ^ k * T) = (-1) ^ k * t ^ k * traceCLM (T ^ (k + 1)) := by
+private theorem traceL_neg_smul_pow_mul (T : E →L[𝕜] E) (t : 𝕜) (k : ℕ) :
+    traceL 𝕜 E ((-(t • T)) ^ k * T) = (-1) ^ k * t ^ k * traceL 𝕜 E (T ^ (k + 1)) := by
   rw [← neg_smul, smul_pow, smul_mul_assoc, ← pow_succ, map_smul, smul_eq_mul, neg_pow]
 
 /-- **`exp (tr log (1 + T)) = det (1 + T)`** (Core, the proof of `lem:jacobian-factor`(ii)) for an
@@ -195,7 +165,7 @@ theorem exp_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
     exp (LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E)) = LinearMap.det (1 + (T : E →ₗ[𝕜] E)) := by
   have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
   set ρ := ‖T‖
-  set C := ‖(traceCLM : (E →L[𝕜] E) →L[𝕜] 𝕜)‖
+  set C := ‖traceL 𝕜 E‖
   have hρ : 0 ≤ ρ := norm_nonneg T
   set r : ℝ := 2 / (1 + ρ)
   have hr1 : 1 < r := by rw [lt_div_iff₀ (by linarith)]; linarith
@@ -206,11 +176,11 @@ theorem exp_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
     refine (norm_smul_le y T).trans_lt (lt_of_le_of_lt ?_ hrρ)
     exact mul_le_mul_of_nonneg_right (mem_ball_zero_iff.1 hy).le hρ
   -- the series `S(t) = tr log (1 + t T)` and its derivative
-  set g : ℕ → 𝕜 → 𝕜 := fun k t ↦ (-1) ^ k / (k + 1) * t ^ (k + 1) * traceCLM (T ^ (k + 1))
-  set g' : ℕ → 𝕜 → 𝕜 := fun k t ↦ (-1) ^ k * t ^ k * traceCLM (T ^ (k + 1))
+  set g : ℕ → 𝕜 → 𝕜 := fun k t ↦ (-1) ^ k / (k + 1) * t ^ (k + 1) * traceL 𝕜 E (T ^ (k + 1))
+  set g' : ℕ → 𝕜 → 𝕜 := fun k t ↦ (-1) ^ k * t ^ k * traceL 𝕜 E (T ^ (k + 1))
   have hg : ∀ k, ∀ y ∈ B, HasDerivAt (g k) (g' k y) y := fun k y _ ↦ by
     have := ((hasDerivAt_pow (k + 1) y).const_mul ((-1) ^ k / (k + 1) : 𝕜)).mul_const
-      (traceCLM (T ^ (k + 1)))
+      (traceL 𝕜 E (T ^ (k + 1)))
     convert this using 1
     simp only [g', Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
     field_simp [Nat.cast_add_one_ne_zero k]
@@ -230,22 +200,23 @@ theorem exp_traceLogOneAdd {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
     hasDerivAt_tsum_of_isPreconnected hu Metric.isOpen_ball (convex_ball 0 r).isPreconnected hg
       hg' h0B (by simp [g]) hy
   -- `S'(t) = tr ((1 + t T)⁻¹ T)`, with the geometric series of `(1 + t T)⁻¹`
-  have hS' : ∀ y ∈ B, ∑' k, g' k y = traceCLM ((∑' k, (-(y • T)) ^ k) * T) := fun y hy ↦ by
+  have hS' : ∀ y ∈ B, ∑' k, g' k y = traceL 𝕜 E ((∑' k, (-(y • T)) ^ k) * T) := fun y hy ↦ by
     have hsum := summable_geometric_of_norm_lt_one (hsmall y hy)
-    rw [← hsum.tsum_mul_right, traceCLM.map_tsum (hsum.mul_right T)]
-    exact tsum_congr fun k ↦ (traceCLM_neg_smul_pow_mul T y k).symm
+    rw [← hsum.tsum_mul_right, (traceL 𝕜 E).map_tsum (hsum.mul_right T)]
+    exact tsum_congr fun k ↦ (traceL_neg_smul_pow_mul T y k).symm
   -- `D(t) e^{-S(t)}` has derivative zero on the disc
   set F : 𝕜 → 𝕜 := fun t ↦ LinearMap.det ((1 + t • T : E →L[𝕜] E) : E →ₗ[𝕜] E) *
     exp (-∑' k, g k t)
   have hF : ∀ y ∈ B, HasDerivAt F 0 y := fun y hy ↦ by
-    have hP : (1 + y • T) * ∑' k, (-(y • T)) ^ k = 1 := by
-      simpa [sub_neg_eq_add] using mul_neg_geom_series _ (hsmall y hy)
-    have hD := hasDerivAt_det_one_add_smul T hP
+    set P := Units.oneSub (-(y • T)) (hsmall y hy)
+    have hP : (P : E →L[𝕜] E) = 1 + y • T := sub_neg_eq_add _ _
+    have hD := (((hasDerivAt_id' y).smul_const T).const_add 1).linearMap_det ⟨P, hP⟩
     have hE : HasDerivAt (fun t ↦ exp (-∑' k, g k t))
         (exp (-∑' k, g k y) * -∑' k, g' k y) y :=
       (hasDerivAt_exp (𝕂 := 𝕜)).comp y (hS y hy).neg
     convert hD.mul hE using 1
-    rw [hS' y hy]
+    rw [hS' y hy, ← hP, Ring.inverse_unit, one_smul,
+      show ((P⁻¹ : (E →L[𝕜] E)ˣ) : E →L[𝕜] E) = ∑' k, (-(y • T)) ^ k from rfl, traceL_apply]
     ring
   have hconst := Metric.isOpen_ball.is_const_of_deriv_eq_zero (convex_ball (0 : 𝕜) r).isPreconnected
     (fun y hy ↦ (hF y hy).differentiableAt.differentiableWithinAt)
@@ -279,8 +250,8 @@ private theorem one_le_radius_logSeries : 1 ≤ (logSeries (𝕜 := 𝕜) (E := 
   simpa using h
 
 /-- The trace of the series of `log (1 + T)` is the series of `tr log (1 + T)`. -/
-private theorem hasSum_traceCLM_logSeries {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
-    HasSum (fun n ↦ traceCLM (logSeries n fun _ ↦ T))
+private theorem hasSum_traceL_logSeries {T : E →L[𝕜] E} (hT : ‖T‖ < 1) :
+    HasSum (fun n ↦ traceL 𝕜 E (logSeries n fun _ ↦ T))
       (LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E)) := by
   refine (hasSum_nat_add_iff' 1).1 ?_
   simp only [Finset.range_one, Finset.sum_singleton, logSeries,
@@ -288,7 +259,7 @@ private theorem hasSum_traceCLM_logSeries {T : E →L[𝕜] E} (hT : ‖T‖ < 1
     div_zero, zero_mul, sub_zero]
   convert hasSum_traceLogOneAdd hT using 1
   funext k
-  rw [traceCLM_apply, toLinearMap_pow]
+  rw [traceL_apply, toLinearMap_pow]
   push_cast
   ring
 
@@ -298,7 +269,7 @@ theorem analyticOnNhd_traceLogOneAdd :
     AnalyticOnNhd 𝕜 (fun T : E →L[𝕜] E ↦ LinearMap.traceLogOneAdd (T : E →ₗ[𝕜] E))
       (Metric.ball 0 1) := by
   have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
-  have hq := traceCLM.comp_hasFPowerSeriesOnBall
+  have hq := (traceL 𝕜 E).comp_hasFPowerSeriesOnBall
     ((logSeries (𝕜 := 𝕜) (E := E)).hasFPowerSeriesOnBall
       (zero_lt_one.trans_le one_le_radius_logSeries))
   have hmem : ∀ T ∈ Metric.ball (0 : E →L[𝕜] E) 1,
@@ -311,7 +282,7 @@ theorem analyticOnNhd_traceLogOneAdd :
   filter_upwards [Metric.isOpen_ball.mem_nhds hT] with S hS
   have h := hq.hasSum (hmem S hS)
   rw [zero_add] at h
-  exact h.unique (hasSum_traceCLM_logSeries (mem_ball_zero_iff.1 hS))
+  exact h.unique (hasSum_traceL_logSeries (mem_ball_zero_iff.1 hS))
 
 /-- `T ↦ tr log (1 + T)` is continuous on the open unit ball of the operators. -/
 theorem continuousOn_traceLogOneAdd :
