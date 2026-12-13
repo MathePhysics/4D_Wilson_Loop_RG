@@ -114,6 +114,7 @@ import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DerivedCondition
+import CoreLean.WilsonLoop.Core.DeterminantPolymers
 import CoreLean.WilsonLoop.Core.DeterminingSet
 import CoreLean.WilsonLoop.Core.DeterminingSetBridge
 import CoreLean.WilsonLoop.Core.DeviationTest
@@ -698,6 +699,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.PiTensorProduct.Sigma
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.QuadraticForm.SchurComplement
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Trace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceHom
 import CoreLean.WilsonLoop.ForMathlib.Logic.Equiv.Fin
 import CoreLean.WilsonLoop.ForMathlib.Logic.Function.DependsOn
