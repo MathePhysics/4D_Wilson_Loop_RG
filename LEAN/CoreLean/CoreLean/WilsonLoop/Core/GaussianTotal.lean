@@ -34,7 +34,8 @@ steps, which are here named theorems:
 ## Main statements
 
 * `polarisation_levelFunction_bondGradient`: the polarisations of the levels vanish on the
-  gradients (Core `prop:polarisation`(iii); sorried).
+  gradients (Core `prop:polarisation`(iii), upstream's `prop_polarisation` through
+  `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`).
 * `polarisationSymbol_levelFunction_annihilates`: `Π̂_{j+1}(θ) v(θ) = 0 = v(θ)^* Π̂_{j+1}(θ)`, the
   first two relations `S-eq:level-symbols`, from `polarisation_levelFunction_bondGradient`,
   `levelFunction_comp_translateBond` and `contDiffAt_levelFunction`, by
@@ -146,10 +147,11 @@ near `id` acting on the data `e^{iB}`.  For `ĝ` a gauge transformation of the f
 to `g` on `T^{(j+1)}`, `U_{j+1}(V)^ĝ` is minimal for `V^g` (Core `lem:problem-covariance`), hence
 in the orbit of `U_{j+1}(V^g)` under `𝒢_𝐁` (`thm:minimiser`(ii)), and `Z^{(j)}` is gauge invariant
 (`gaussianNormalisation_gauge`, used with `u ∈ 𝒢_𝐁` in `levelFunction_comp_latticeSymm`); then
-Core `lem:ward`(ii), the centre of the simple `𝔤` being trivial, gives `Π(dλ, B) = 0`.  The
-missing piece is `lem:problem-covariance` for `ĝ`: only the covariance of the minimiser under the
-constant gauge transformations is in Lean (`DomainSeq.stepBackground_gauge_const`,
-`levelFunction_comp_adField`). -/
+Core `lem:ward`(ii), the centre of the simple `𝔤` being trivial, gives `Π(dλ, B) = 0`.  Here
+the statement is read off upstream's `prop_polarisation`(iii): the functional of the level is
+given by regular terms (`ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`, [WL]
+`lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`), and
+`RegularTermsPresentation.polarisation_bondGradient_eq_zero` transfers (iii). -/
 theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -157,7 +159,12 @@ theorem polarisation_levelFunction_bondGradient [ConnectedSpace G.carrier]
         ∀ (j : Fin (n + 1)) (l : Site ((P.chainScales n m).cellNum (j + 1)) →
           LieSpace G.lieInput_of_compactSpace) B,
           polarisation (P.levelFunction n m j) (bondGradient _ l) B = 0 := by
-  sorry
+  obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) (L := L)
+  filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩ n m hstep j l B
+  obtain ⟨r⟩ := hrep n m hstep j
+  exact r.polarisation_bondGradient_eq_zero (isClosed_mats G) G.isConnected_carrier hsimple hP₀
+    hα₀ hα₁ hE₀ (by linarith) l B
 
 /-- **The polarisations of the levels annihilate the gradients** (the proof of Supplement
 `S-prop:gaussian-total`, "The symbols", the first two relations `S-eq:level-symbols` for `Π_{j+1}`):

@@ -188,6 +188,7 @@ import CoreLean.WilsonLoop.Core.LevelLiftField
 import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelPolarisation
+import CoreLean.WilsonLoop.Core.LevelRegularTerms
 import CoreLean.WilsonLoop.Core.LevelSums
 import CoreLean.WilsonLoop.Core.LieForm
 import CoreLean.WilsonLoop.Core.LinearSize
@@ -317,6 +318,7 @@ import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
+import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
 import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
 import CoreLean.WilsonLoop.Core.RetainedLayerInverse

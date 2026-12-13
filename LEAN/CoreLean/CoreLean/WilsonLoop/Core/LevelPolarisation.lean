@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.KernelSymbol
+import CoreLean.WilsonLoop.Core.LevelRegularTerms
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 
@@ -13,8 +14,9 @@ family of regular terms with the constants of Core `thm:small-field-step` (Suppl
 `Π_{μν}(x)` decays exponentially (`prop:polarisation`(i)), and its moments of the orders `0`, `1`,
 `2` are `0`, `0` and those of the tensor `β(δ_{μκ}δ_{νλ} + δ_{μλ}δ_{νκ} - 2δ_{μν}δ_{κλ})`, up to
 an error exponentially small in the side of the torus (`prop:polarisation`(iv),
-`eq:polarisation-moments`).  These two properties are stated here (sorried: `prop:polarisation` is
-on the maintainers' hold).
+`eq:polarisation-moments`).  These two properties are read off upstream's `prop_polarisation`
+(`exists_polarisationKernel_bounds`), the functional of the level being given by regular terms
+(`ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`, sorried).
 
 From them, by the expansion of the symbols to the second order (`Core/KernelSymbol.lean`):
 
@@ -26,9 +28,9 @@ From them, by the expansion of the symbols to the second order (`Core/KernelSymb
 
 ## Main statements
 
-* `exists_abs_polarisationKernel_levelFunction_le` (sorried): the decay of the kernels of the
+* `exists_abs_polarisationKernel_levelFunction_le`: the decay of the kernels of the
   levels, Core `prop:polarisation`(i).
-* `exists_abs_polarisationKernel_levelFunction_moments_le` (sorried): their moments, Core
+* `exists_abs_polarisationKernel_levelFunction_moments_le`: their moments, Core
   `prop:polarisation`(iv).
 * `exists_abs_zeroCouplingCoeff_le`: `|b_{j+1}| ≤ C_b` for all `j`.
 * `exists_norm_polarisationSymbol_levelFunction_sub_le`:
@@ -78,7 +80,14 @@ theorem exists_abs_polarisationKernel_levelFunction_le [ConnectedSpace G.carrier
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (j : Fin (n + 1)) (μ ν : Fin 4),
           IsExpDecay C δ (polarisationKernel (P.levelFunction n m j) μ ν) := by
-  sorry
+  obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) (L := L)
+  filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
+  obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
+    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)
+  refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
+  obtain ⟨r⟩ := hrep n m hstep j
+  exact (hb r μ ν).1
 
 /-- **The moments of the kernels of the levels** (Core `prop:polarisation`(iv),
 `eq:polarisation-moments`, for the family `𝐄^{(j+1)}_0` of order zero, Supplement
@@ -99,7 +108,14 @@ theorem exists_abs_polarisationKernel_levelFunction_moments_le [ConnectedSpace G
           ∀ κ l, |(polarisationMoment (P.levelFunction n m j) μ ν κ l : ℝ) -
               P.levelMoment n m j * polarisationTensor μ ν κ l| ≤
             C * Real.exp (-δ * (P.chainScales n m).cellNum (j + 1) / 4) := by
-  sorry
+  obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) (L := L)
+  filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
+  obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
+    (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)
+  refine ⟨C, δ, hC, hδ, fun n m hstep j μ ν ↦ ?_⟩
+  obtain ⟨r⟩ := hrep n m hstep j
+  exact (hb r μ ν).2
 
 /-- `cellNum (j + 1) ≥ 2 L^{m+1}` on the torus `𝕋_m` of the chain, so that the errors
 `C e^{-δ ℓ/4}` of the level `j + 1` are at most `C e^{-δ L^{m+1}/2}`, one sequence for all steps and

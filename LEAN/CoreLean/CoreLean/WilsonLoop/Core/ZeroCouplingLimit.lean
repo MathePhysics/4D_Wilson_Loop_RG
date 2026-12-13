@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
+import CoreLean.WilsonLoop.Core.LevelRegularTerms
 
 /-!
 # The coefficients at zero coupling in infinite volume
@@ -159,6 +160,12 @@ theorem exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         |zeroCouplingMoment P n m - zeroCouplingCoeff P n| ≤
           C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+  -- The planned proof: the functionals of the level form a chain of functions given by regular
+  -- terms (`exists_regularTermsChain_levelFunction`), which enters through upstream's
+  -- `Cover.infinite_volume_coefficient` (Core `cor:infinite-volume-coefficient`), with `R₀`, `P₀`
+  -- fixed before the regime and `L^e ≥ δ⁻¹`, so that upstream's rate `¼min{δ, L^{-e}}` is
+  -- `(4L^e)⁻¹`; the moments are moved by `RegularTermsPresentation.sum_polarisationKernel_mul_eq`.
+  have _ := @ZeroCouplingSetting.exists_regularTermsChain_levelFunction
   sorry
 
 /-- **The rate of the limit `b_{j+1}` at every level** of the tori of the chain for the step
