@@ -18,7 +18,8 @@ invariant part `h = (1 - Π_D) 𝐇 (1 - Π_D)` of the Hessian `𝐇` (Supplemen
 ## Main statements
 
 * `LinearMap.projCompress_apply_eq_coe_compress`: it is the compression `A.compress K` of
-  `Compression.lean`, read on `E` through `P_K`.
+  `Compression.lean`, read on `E` through `P_K`; `LinearMap.compress_projCompress`: its
+  compression to `K` is that of `A`.
 * `LinearMap.projCompress_apply_of_mem_orthogonal`, `LinearMap.projCompress_comp_eq_zero`: it
   vanishes on `Kᗮ`, so `P_K A P_K D = 0` when `ran D ≤ Kᗮ`.
 * `LinearMap.inner_projCompress_apply_of_mem`: on `K` its form is that of `A`.
@@ -62,6 +63,14 @@ theorem projCompress_apply_eq_coe_compress [FiniteDimensional 𝕜 E] (x : E) :
     A.projCompress K x = (A.compress K (K.orthogonalProjectionOnto x) : E) := by
   rw [projCompress_apply, coe_compress_apply, Submodule.starProjection_apply]
   rfl
+
+/-- **The compression of `P_K A P_K` to `K` is that of `A`.** -/
+theorem compress_projCompress [FiniteDimensional 𝕜 E] :
+    (A.projCompress K).compress K = A.compress K := by
+  ext x
+  rw [coe_compress_apply, coe_compress_apply, projCompress_apply,
+    K.starProjection_eq_self_iff.2 x.2,
+    K.starProjection_eq_self_iff.2 (K.starProjection_apply_mem _)]
 
 /-- `P_K A P_K` vanishes on `Kᗮ`. -/
 theorem projCompress_apply_of_mem_orthogonal {x : E} (hx : x ∈ Kᗮ) : A.projCompress K x = 0 := by

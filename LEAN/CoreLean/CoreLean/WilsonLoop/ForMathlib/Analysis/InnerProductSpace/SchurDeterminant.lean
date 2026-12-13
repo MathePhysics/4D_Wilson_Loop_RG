@@ -43,10 +43,12 @@ the Schur complement of a quadratic form along a linear map without determinants
 product, is `QuadraticForm.schurComplement` (`ForMathlib/LinearAlgebra/QuadraticForm/
 SchurComplement.lean`).
 
-TODO: the bridge between the two.  For `T` positive with `T|_{ker q}` positive definite, the
-minimum `⟪q x, M (q x)⟫` over the fibre of `q x` is the Schur complement of the form
-`x ↦ ⟪x, T x⟫` along `ι = (ker q).subtype` at `x`, and the minimiser `a (q x)` is
-`x - ι (schurShift x)`.
+The operator `T - T ι (T|_K)⁻¹ ι^* T` is `LinearMap.schurComplement`, and its form is
+`QuadraticForm.schurComplement` of `x ↦ ⟪x, T x⟫` along `ι = K.subtype`
+(`LinearMap.IsSymmetric.schurComplement_toQuadraticMap_apply`,
+`SchurComplementOperator.lean`).  TODO: for `T` positive with `T|_{ker q}` positive definite, the
+minimum `⟪q x, M (q x)⟫` over the fibre of `q x` is that Schur complement at `x`, and the
+minimiser `a (q x)` is `x - ι (schurShift x)`.
 
 ## References
 

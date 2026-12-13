@@ -301,7 +301,7 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G 
             bareFibreIntegrand G.lieInput_of_compactSpace q χ := by
   -- planned: the source's integrand of the loop on the `0`-forms, from the Feynman gauge
   -- determinant `det (𝐇 + D Dᵀ) = det (h + D Dᵀ) det (1 + S_D 𝒲)` on each coset
-  have _ := @LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul.{0, 0}
+  have _ := @LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul.{0, 0, 0}
   sorry
 
 end CoreLean.WilsonLoop

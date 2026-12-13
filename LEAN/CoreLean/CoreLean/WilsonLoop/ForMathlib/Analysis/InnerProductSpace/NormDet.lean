@@ -74,6 +74,13 @@ theorem exists_adjoint_apply_add_apply_eq_zero (B : E →ₗ[𝕜] F) (x : F) :
   refine ⟨v, ?_⟩
   rw [map_add, ← comp_apply B.adjoint B, hv, add_neg_cancel]
 
+/-- **For `B` injective, `B^* B` is invertible**: it is injective
+(`LinearMap.adjoint_comp_self_injective_iff`), in finite dimension. -/
+theorem isUnit_adjoint_comp_self {B : E →ₗ[𝕜] F} (hB : Function.Injective B) :
+    IsUnit (B.adjoint ∘ₗ B) :=
+  (Module.End.isUnit_iff _).2 ⟨(adjoint_comp_self_injective_iff B).2 hB,
+    LinearMap.surjective_of_injective ((adjoint_comp_self_injective_iff B).2 hB)⟩
+
 end RCLike
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -104,12 +111,6 @@ theorem isUnit_self_comp_adjoint (hT : Function.Surjective T) : IsUnit (T ∘ₗ
 theorem det_self_comp_adjoint_pos (hT : Function.Surjective T) :
     0 < LinearMap.det (T ∘ₗ T.adjoint) :=
   (isPositive_self_comp_adjoint T).det_pos (isUnit_self_comp_adjoint hT)
-
-/-- **For `T` injective, `T^* T` is invertible.** -/
-theorem isUnit_adjoint_comp_self (hT : Function.Injective T) : IsUnit (T.adjoint ∘ₗ T) :=
-  isUnit_of_forall_inner_self_pos fun x hx ↦ by
-    rw [comp_apply, adjoint_inner_right]
-    exact real_inner_self_pos.2 ((hT.ne_iff' (map_zero T)).2 hx)
 
 /-- **`det(T^* T) > 0`** for `T` injective. -/
 theorem det_adjoint_comp_self_pos (hT : Function.Injective T) :

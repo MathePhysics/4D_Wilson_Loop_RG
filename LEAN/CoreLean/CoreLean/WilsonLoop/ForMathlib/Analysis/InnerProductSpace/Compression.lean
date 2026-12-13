@@ -338,20 +338,20 @@ end Minimum
 
 section Determinant
 
-variable {E V : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+variable {𝕜 E V : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E] [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
 
 /-- **The determinant of a form completed on the range of an injective map**: if a symmetric `Δ`
 vanishes on the range of an injective `B`, then `Δ + B Bᵀ` is block diagonal for
 `E = ran B ⊕ (ran B)^⊥`, with the blocks `B Bᵀ ≅ Bᵀ B` and the compression of `Δ`, so that
 `det (Δ + B Bᵀ) = det (Bᵀ B) det (Δ|_{(ran B)^⊥})`. -/
-theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymmetric) {B : V →ₗ[ℝ] E}
+theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[𝕜] E} (hΔ : Δ.IsSymmetric) {B : V →ₗ[𝕜] E}
     (hB : Function.Injective B) (hΔB : Δ ∘ₗ B = 0) :
     LinearMap.det (Δ + B ∘ₗ B.adjoint) =
       LinearMap.det (B.adjoint ∘ₗ B) * LinearMap.det (Δ.compress (range B)ᗮ) := by
   have hΔB' (y : V) : Δ (B y) = 0 := LinearMap.congr_fun hΔB y
   have hBw {w : E} (hw : w ∈ (range B)ᗮ) : B.adjoint w = 0 :=
-    ext_inner_left ℝ fun y ↦ by
+    ext_inner_left 𝕜 fun y ↦ by
       rw [adjoint_inner_right, inner_zero_right, hw _ (mem_range_self B y)]
   have hΔw {w : E} (hw : w ∈ (range B)ᗮ) : Δ w ∈ (range B)ᗮ := by
     rintro _ ⟨y, rfl⟩
@@ -372,14 +372,14 @@ theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymm
     · obtain ⟨y, hy⟩ := (range B).starProjection_apply_mem z
       exact ⟨(y, ⟨_, (range B).sub_starProjection_mem_orthogonal z⟩), by simp [hy]⟩
   let Φ := LinearEquiv.ofBijective _ hbij
-  have hTΦ : (Δ + B ∘ₗ B.adjoint) ∘ₗ (Φ : V × (range B)ᗮ →ₗ[ℝ] E) =
-      (Φ : V × (range B)ᗮ →ₗ[ℝ] E) ∘ₗ (B.adjoint ∘ₗ B).prodMap (Δ.compress (range B)ᗮ) := by
+  have hTΦ : (Δ + B ∘ₗ B.adjoint) ∘ₗ (Φ : V × (range B)ᗮ →ₗ[𝕜] E) =
+      (Φ : V × (range B)ᗮ →ₗ[𝕜] E) ∘ₗ (B.adjoint ∘ₗ B).prodMap (Δ.compress (range B)ᗮ) := by
     ext y
     · simp [Φ, hΔB']
     · simp [Φ, hBw y.2, hres]
   have hconj : Δ + B ∘ₗ B.adjoint =
-      (Φ : V × (range B)ᗮ →ₗ[ℝ] E) ∘ₗ (B.adjoint ∘ₗ B).prodMap (Δ.compress (range B)ᗮ) ∘ₗ
-        (Φ.symm : E →ₗ[ℝ] V × (range B)ᗮ) := by
+      (Φ : V × (range B)ᗮ →ₗ[𝕜] E) ∘ₗ (B.adjoint ∘ₗ B).prodMap (Δ.compress (range B)ᗮ) ∘ₗ
+        (Φ.symm : E →ₗ[𝕜] V × (range B)ᗮ) := by
     ext z
     obtain ⟨p, rfl⟩ := Φ.surjective z
     simpa using LinearMap.congr_fun hTΦ p
@@ -389,8 +389,8 @@ theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymm
 a symmetric `Δ` vanishes on the range of an injective `B` with values in a subspace `K`, then
 `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`.  It is `det_add_comp_adjoint` on `K`, for
 the compression of `Δ` and the corestriction of `B`. -/
-theorem IsSymmetric.det_compress_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : Δ.IsSymmetric)
-    {B : V →ₗ[ℝ] E} (hB : Function.Injective B) (hΔB : Δ ∘ₗ B = 0) {K : Submodule ℝ E}
+theorem IsSymmetric.det_compress_add_comp_adjoint {Δ : E →ₗ[𝕜] E} (hΔ : Δ.IsSymmetric)
+    {B : V →ₗ[𝕜] E} (hB : Function.Injective B) (hΔB : Δ ∘ₗ B = 0) {K : Submodule 𝕜 E}
     (hBK : range B ≤ K) :
     LinearMap.det ((Δ + B ∘ₗ B.adjoint).compress K) =
       LinearMap.det (B.adjoint ∘ₗ B) * LinearMap.det (Δ.compress (K ⊓ (range B)ᗮ)) := by
@@ -399,10 +399,10 @@ theorem IsSymmetric.det_compress_add_comp_adjoint {Δ : E →ₗ[ℝ] E} (hΔ : 
   have hadj (x : K) : B'.adjoint x = B.adjoint x := by
     rw [← hBB', adjoint_comp, comp_apply, K.adjoint_subtype_apply_coe]
   have hsplit : (Δ + B ∘ₗ B.adjoint).compress K = Δ.compress K + B' ∘ₗ B'.adjoint := by
-    refine LinearMap.ext fun x ↦ ext_inner_left ℝ fun y ↦ ?_
-    have h₁ : ⟪(y : E), B (B.adjoint x)⟫ = ⟪B.adjoint y, B.adjoint x⟫ :=
+    refine LinearMap.ext fun x ↦ ext_inner_left 𝕜 fun y ↦ ?_
+    have h₁ : ⟪(y : E), B (B.adjoint x)⟫_𝕜 = ⟪B.adjoint y, B.adjoint x⟫_𝕜 :=
       (adjoint_inner_left B _ _).symm
-    have h₂ : ⟪y, B' (B'.adjoint x)⟫ = ⟪B'.adjoint y, B'.adjoint x⟫ :=
+    have h₂ : ⟪y, B' (B'.adjoint x)⟫_𝕜 = ⟪B'.adjoint y, B'.adjoint x⟫_𝕜 :=
       (adjoint_inner_left B' _ _).symm
     simp only [LinearMap.add_apply, inner_add_right, inner_compress, comp_apply]
     rw [h₁, h₂, hadj, hadj]
