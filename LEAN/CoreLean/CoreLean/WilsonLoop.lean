@@ -102,6 +102,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
+import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
@@ -608,6 +609,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.MulAction
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Charpoly
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp

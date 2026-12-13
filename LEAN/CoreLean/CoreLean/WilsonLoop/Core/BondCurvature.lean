@@ -124,6 +124,18 @@ theorem bondCurvature_smul {R : Type*} [Monoid R] [DistribMulAction R M] (a : R)
   ext μ ν x
   simp only [bondCurvature, Pi.smul_apply, smul_sub]
 
+/-- The curvature is antisymmetric in the plane: `(∂A)_{νμ} = -(∂A)_{μν}`. -/
+theorem bondCurvature_swap (A : Fin d × (Fin d → ZMod n) → M) (μ ν : Fin d)
+    (x : Fin d → ZMod n) : bondCurvature A ν μ x = -bondCurvature A μ ν x := by
+  simp only [bondCurvature_apply]
+  abel
+
+/-- The curvature vanishes on the degenerate planes: `(∂A)_{μμ} = 0`. -/
+@[simp]
+theorem bondCurvature_self (A : Fin d × (Fin d → ZMod n) → M) (μ : Fin d)
+    (x : Fin d → ZMod n) : bondCurvature A μ μ x = 0 := by
+  simp only [bondCurvature_apply, sub_self]
+
 /-- **The gradients have the curvature zero**: `∂(dλ) = 0`, the two paths from `x` to
 `x + e_μ + e_ν` having the same ends. -/
 @[simp]
