@@ -25,6 +25,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
 
 * `CoreLean.WilsonLoop.fieldMatrixMap A`: `(AB)(b) = Σ_c A_{bc} B(c)`, a real matrix acting on the
   bonds of fields with values in an inner product space.
+* `CoreLean.WilsonLoop.bilinearCoeff Φ`: the coefficients `(dim E)⁻¹ Σ_a Φ(T_a 𝟙_b, T_a 𝟙_{b'})`
+  of a bilinear form of the fields, those of the polarisation being `polarisationCoeff`.
 * `CoreLean.WilsonLoop.translationAverage S`: the average over a subgroup `S` of the translations of
   the torus `(ℤ/K)^4`, as a matrix on the positive bonds.
 * `CoreLean.WilsonLoop.planeWaveAverage E q`: the average over the translations `T_p` which fix the
@@ -40,10 +42,13 @@ linear algebra which read such polarisations at the plane wave of `p`:
 
 ## Main statements
 
-* `polarisation_comp_continuousLinearMap`: `Π_{F ∘ A}(B₁, B₂) = Π_F(AB₁, AB₂)` for `F` of class
-  `C²` at `0` (`polarisation_comp`, with `polarisation_continuousLinearMap`: `Π_A = 0`).
-* `polarisationMatrix_comp_fieldMatrixMap`: `Π_{F ∘ A} = Aᵀ Π_F A` for the matrices of the
-  coefficients.
+* `polarisation_comp_continuousLinearMap`, `polarisation_comp_eq_bilinearComp`:
+  `Π_{F ∘ A}(B₁, B₂) = Π_F(AB₁, AB₂)` for `F` of class `C²` at `0` (`polarisation_comp`, with
+  `polarisation_continuousLinearMap`: `Π_A = 0`).
+* `polarisation_continuousLinearMap_comp`: `Π_{L ∘ F}(B₁, B₂) = L(Π_F(B₁, B₂))`.
+* `bilinearCoeff_bilinearComp_fieldMatrixMap`, `polarisationCoeff_comp_fieldMatrixMap`,
+  `matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap`, `polarisationMatrix_comp_fieldMatrixMap`:
+  `Φ(A ·, A ·) = Aᵀ Φ A` and `Π_{F ∘ A} = Aᵀ Π_F A` for the coefficients and their matrices.
 * `fieldMatrixMap_translationAverage_apply`: the average over `S` of a field is, in each direction,
   the average `AddSubgroup.average` over `S` of a function of the sites.
 * `fieldEquiv_translation_fieldMatrixMap_translationAverage`: the average over `S` is invariant
@@ -58,6 +63,9 @@ linear algebra which read such polarisations at the plane wave of `p`:
 * `isWindowMomentum_momentum_iff`: the momentum of `q` is a momentum of the window exactly when
   `q ≠ 0` and `2q ≠ 0`.
 * `star_dotProduct_planeWaveSymbol_mulVec`: `c^* Π̂_q c = K⁻⁴ Π(B^*, B)` for `B = c e^{ip·y}`.
+* `planeWaveSymbol_const_mul`: `Π̂_{rF}(q) = r Π̂_F(q)`.
+* `conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix`: a matrix which fixes the
+  plane waves of `q` drops out of `W_q^* Aᵀ C A W_q`.
 * `planeWaveSymbol_eq_polarisationSymbol`: for a function with translation invariant coefficients
   the symbol at the plane wave is `polarisationSymbol` (`S-eq:symbol-plane-wave`).
 * `planeWaveSymbol_comp_fieldMatrixMap`: the symbol at the plane wave does not change when the
@@ -107,6 +115,23 @@ theorem polarisation_comp_continuousLinearMap {F : V → W} (hF : ContDiffAt ℝ
   rw [polarisation_comp hF A.contDiff.contDiffAt (map_zero A), A.fderiv,
     polarisation_continuousLinearMap, zero_apply, zero_apply, map_zero, add_zero]
 
+/-- **The polarisation along a linear map of the fields, as a bilinear map**:
+`Π_{F ∘ A} = Π_F(A ·, A ·)` (`polarisation_comp_continuousLinearMap`). -/
+theorem polarisation_comp_eq_bilinearComp {F : V → W} (hF : ContDiffAt ℝ 2 F 0) (A : V →L[ℝ] V) :
+    polarisation (F ∘ A) = (polarisation F).bilinearComp A A := by
+  ext B₁ B₂
+  exact polarisation_comp_continuousLinearMap hF A B₁ B₂
+
+/-- **The polarisation of a function followed by a linear map**: `Π_{L ∘ F}(B₁, B₂) =
+L(Π_F(B₁, B₂))` for `F` of class `C²` at `0` and a continuous linear map `L`
+(`ContinuousLinearMap.iteratedFDeriv_comp_left`). -/
+theorem polarisation_continuousLinearMap_comp {W' : Type*} [NormedAddCommGroup W']
+    [NormedSpace ℝ W'] {F : V → W} (hF : ContDiffAt ℝ 2 F 0) (L : W →L[ℝ] W') (B₁ B₂ : V) :
+    polarisation (L ∘ F) B₁ B₂ = L (polarisation F B₁ B₂) := by
+  rw [polarisation_eq_iteratedFDeriv, polarisation_eq_iteratedFDeriv,
+    L.iteratedFDeriv_comp_left hF le_rfl]
+  rfl
+
 end Comp
 
 /-! ### A real matrix acting on the bonds -/
@@ -138,26 +163,99 @@ theorem fieldMatrixMap_single (A : Matrix β β ℝ) (c : β) (X : E) :
   funext b'
   simp [fieldMatrixMap_apply, Pi.single_apply, Finset.sum_apply]
 
+variable {W W' : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup W']
+  [NormedSpace ℝ W']
+
+/-- **The coefficients of a bilinear form of the fields** (Core `def:polarisation`(ii), for any
+continuous bilinear form `Φ` in the place of the polarisation): the normalised trace
+`Φ(b, b') = (dim E)⁻¹ Σ_a Φ(T_a 𝟙_b, T_a 𝟙_{b'})` over an orthonormal basis `T_a` of `E`.  The
+coefficients `polarisationCoeff F` of a function are those of its polarisation
+(`polarisationCoeff_eq_bilinearCoeff`). -/
+def bilinearCoeff (Φ : (β → E) →L[ℝ] (β → E) →L[ℝ] W) (b b' : β) : W :=
+  (Module.finrank ℝ E : ℝ)⁻¹ • ∑ i, Φ (Pi.single b (stdOrthonormalBasis ℝ E i))
+    (Pi.single b' (stdOrthonormalBasis ℝ E i))
+
+theorem polarisationCoeff_eq_bilinearCoeff (F : (β → E) → W) :
+    polarisationCoeff F = bilinearCoeff (polarisation F) :=
+  rfl
+
+omit [Fintype β] in
+theorem bilinearCoeff_add (Φ Ψ : (β → E) →L[ℝ] (β → E) →L[ℝ] W) :
+    bilinearCoeff (Φ + Ψ) = bilinearCoeff Φ + bilinearCoeff Ψ := by
+  funext b b'
+  simp [bilinearCoeff, Finset.sum_add_distrib]
+
+omit [Fintype β] in
+theorem bilinearCoeff_smul (c : ℝ) (Φ : (β → E) →L[ℝ] (β → E) →L[ℝ] W) :
+    bilinearCoeff (c • Φ) = c • bilinearCoeff Φ := by
+  funext b b'
+  simp [bilinearCoeff, Finset.smul_sum, smul_comm c]
+
+omit [Fintype β] in
+theorem bilinearCoeff_sum {ι : Type*} (s : Finset ι) (Φ : ι → (β → E) →L[ℝ] (β → E) →L[ℝ] W) :
+    bilinearCoeff (∑ i ∈ s, Φ i) = ∑ i ∈ s, bilinearCoeff (Φ i) := by
+  funext b b'
+  simp only [bilinearCoeff, _root_.sum_apply, Finset.sum_apply, Finset.smul_sum]
+  exact Finset.sum_comm
+
+omit [Fintype β] in
+/-- **The coefficients of a bilinear form followed by a linear map** `L` are the images under `L`
+of the coefficients. -/
+theorem bilinearCoeff_eq_map (L : W →ₗ[ℝ] W') {Φ : (β → E) →L[ℝ] (β → E) →L[ℝ] W}
+    {Ψ : (β → E) →L[ℝ] (β → E) →L[ℝ] W'} (h : ∀ x y, Ψ x y = L (Φ x y)) (b b' : β) :
+    bilinearCoeff Ψ b b' = L (bilinearCoeff Φ b b') := by
+  simp [bilinearCoeff, h]
+
 /-- **The coefficients along a matrix acting on the bonds**:
-`Π_{F ∘ A}(b, b') = Σ_{c, c'} A_{cb} A_{c'b'} Π_F(c, c')` for `F` of class `C²` at `0`. -/
-theorem polarisationCoeff_comp_fieldMatrixMap {F : (β → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0)
+`Φ(A ·, A ·)(b, b') = Σ_{c, c'} A_{cb} A_{c'b'} Φ(c, c')`. -/
+theorem bilinearCoeff_bilinearComp_fieldMatrixMap (Φ : (β → E) →L[ℝ] (β → E) →L[ℝ] W)
     (A : Matrix β β ℝ) (b b' : β) :
-    polarisationCoeff (F ∘ fieldMatrixMap E A) b b' =
-      ∑ c, ∑ c', A c b * A c' b' * polarisationCoeff F c c' := by
-  have key (X : E) : polarisation F (fieldMatrixMap E A (Pi.single b X))
-      (fieldMatrixMap E A (Pi.single b' X)) =
-        ∑ c, ∑ c', A c b * A c' b' * polarisation F (Pi.single c X) (Pi.single c' X) := by
+    bilinearCoeff (Φ.bilinearComp (fieldMatrixMap E A) (fieldMatrixMap E A)) b b' =
+      ∑ c, ∑ c', (A c b * A c' b') • bilinearCoeff Φ c c' := by
+  have key (X : E) : Φ (fieldMatrixMap E A (Pi.single b X)) (fieldMatrixMap E A (Pi.single b' X)) =
+      ∑ c, ∑ c', (A c b * A c' b') • Φ (Pi.single c X) (Pi.single c' X) := by
     simp only [fieldMatrixMap_single, map_sum, map_smul, FunLike.coe_sum,
-      Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
-      Finset.mul_sum]
+      Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply, Finset.smul_sum, smul_smul]
     rw [Finset.sum_comm]
-    exact sum_congr rfl fun c _ ↦ sum_congr rfl fun c' _ ↦ by ring
-  simp only [polarisationCoeff, polarisation_comp_continuousLinearMap hF, key, smul_eq_mul,
-    Finset.mul_sum]
+    exact sum_congr rfl fun c _ ↦ sum_congr rfl fun c' _ ↦ by rw [mul_comm]
+  simp only [bilinearCoeff, ContinuousLinearMap.bilinearComp_apply, key, Finset.smul_sum,
+    smul_comm _ (Module.finrank ℝ E : ℝ)⁻¹]
   rw [Finset.sum_comm]
   refine sum_congr rfl fun c _ ↦ ?_
   rw [Finset.sum_comm]
-  exact sum_congr rfl fun c' _ ↦ sum_congr rfl fun i _ ↦ by ring
+
+/-- **The coefficients of a function along a matrix acting on the bonds**:
+`Π_{F ∘ A}(b, b') = Σ_{c, c'} A_{cb} A_{c'b'} Π_F(c, c')` for `F` of class `C²` at `0`, with
+values in any normed space. -/
+theorem polarisationCoeff_comp_fieldMatrixMap {F : (β → E) → W} (hF : ContDiffAt ℝ 2 F 0)
+    (A : Matrix β β ℝ) (b b' : β) :
+    polarisationCoeff (F ∘ fieldMatrixMap E A) b b' =
+      ∑ c, ∑ c', (A c b * A c' b') • polarisationCoeff F c c' := by
+  rw [polarisationCoeff_eq_bilinearCoeff, polarisation_comp_eq_bilinearComp hF,
+    bilinearCoeff_bilinearComp_fieldMatrixMap]
+  rfl
+
+/-- **The complex matrix of the coefficients along a matrix acting on the bonds**:
+`[Φ(A ·, A ·)] = Aᵀ [Φ] A`, with `A` read as a complex matrix, for a complex bilinear form. -/
+theorem matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap
+    (Φ : (β → E) →L[ℝ] (β → E) →L[ℝ] ℂ) (A : Matrix β β ℝ) :
+    Matrix.of (bilinearCoeff (Φ.bilinearComp (fieldMatrixMap E A) (fieldMatrixMap E A))) =
+      (A.map (↑) : Matrix β β ℂ)ᵀ * Matrix.of (bilinearCoeff Φ) * A.map (↑) := by
+  ext b b'
+  simp only [of_apply, bilinearCoeff_bilinearComp_fieldMatrixMap, Matrix.mul_apply,
+    transpose_apply, map_apply, Complex.real_smul, Complex.ofReal_mul, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact sum_congr rfl fun c' _ ↦ sum_congr rfl fun c _ ↦ by ring
+
+/-- **The matrix of the coefficients of a real function is that of its complexified
+polarisation**: `[Π_F] = [ι ∘ Π_F]` for the inclusion `ι : ℝ → ℂ`. -/
+theorem polarisationMatrix_eq_matrixOf_bilinearCoeff (F : (β → E) → ℝ) :
+    polarisationMatrix F = Matrix.of (bilinearCoeff
+      (ContinuousLinearMap.compL ℝ (β → E) ℝ ℂ Complex.ofRealCLM ∘L polarisation F)) := by
+  ext b b'
+  rw [of_apply, bilinearCoeff_eq_map Complex.ofRealCLM.toLinearMap (fun _ _ ↦ rfl),
+    polarisationMatrix_apply]
+  rfl
 
 /-- **The matrix of the coefficients along a matrix acting on the bonds**: `Π_{F ∘ A} = Aᵀ Π_F A`,
 with `A` read as a complex matrix, for `F` of class `C²` at `0`. -/
@@ -165,11 +263,9 @@ theorem polarisationMatrix_comp_fieldMatrixMap {F : (β → E) → ℝ} (hF : Co
     (A : Matrix β β ℝ) :
     polarisationMatrix (F ∘ fieldMatrixMap E A) =
       (A.map (↑) : Matrix β β ℂ)ᵀ * polarisationMatrix F * A.map (↑) := by
-  ext b b'
-  simp only [polarisationMatrix_apply, polarisationCoeff_comp_fieldMatrixMap hF, Matrix.mul_apply,
-    transpose_apply, map_apply, Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  exact sum_congr rfl fun c' _ ↦ sum_congr rfl fun c _ ↦ by ring
+  rw [polarisationMatrix_eq_matrixOf_bilinearCoeff, polarisationMatrix_eq_matrixOf_bilinearCoeff,
+    polarisation_comp_eq_bilinearComp hF, ← matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap]
+  rfl
 
 end Matrix
 
@@ -462,6 +558,20 @@ plane wave of `q` (`planeWaveSymbol_eq_polarisationSymbol`). -/
 def planeWaveSymbol (F : (Fin 4 × Site K → E) → ℝ) (q : Site K) : Matrix (Fin 4) (Fin 4) ℂ :=
   ((K : ℂ) ^ 4)⁻¹ • ((planeWaveMatrix q)ᴴ * polarisationMatrix F * planeWaveMatrix q)
 
+/-- **The symbol of a multiple**: `Π̂_{rF}(q) = r Π̂_F(q)` for `F` of class `C²` at `0`. -/
+theorem planeWaveSymbol_const_mul {F : (Fin 4 × Site K → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0)
+    (r : ℝ) (q : Site K) :
+    planeWaveSymbol (fun B ↦ r * F B) q = (r : ℂ) • planeWaveSymbol F q := by
+  have h : polarisationMatrix (fun B ↦ r * F B) = (r : ℂ) • polarisationMatrix F := by
+    ext b b'
+    have hL : (fun B ↦ r * F B) = ContinuousLinearMap.mul ℝ ℝ r ∘ F := rfl
+    rw [Matrix.smul_apply, polarisationMatrix_apply, polarisationMatrix_apply, smul_eq_mul,
+      ← Complex.ofReal_mul]
+    simp only [polarisationCoeff, hL, polarisation_continuousLinearMap_comp hF,
+      ContinuousLinearMap.mul_apply', ← Finset.mul_sum, smul_eq_mul]
+    rw [mul_left_comm]
+  rw [planeWaveSymbol, planeWaveSymbol, h, Matrix.mul_smul, Matrix.smul_mul, smul_comm]
+
 /-- **`c^* Π̂_q c = K⁻⁴ Π(B^*, B)`** at the plane wave `B = c e^{ip·y}` of the label `q`. -/
 theorem star_dotProduct_planeWaveSymbol_mulVec (F : (Fin 4 × Site K → E) → ℝ) (q : Site K)
     (c : Fin 4 → ℂ) :
@@ -506,15 +616,15 @@ theorem planeWaveSymbol_sum {ι : Type*} (s : Finset ι) {F : ι → (Fin 4 × S
     simp only [star_dotProduct_planeWaveSymbol_mulVec, polarisationForm_sum s hF, Matrix.sum_mulVec,
       dotProduct_sum, Finset.mul_sum]
 
-/-- **The symbol at the plane wave along a matrix which fixes the plane waves**: if `A` fixes the
-plane waves `c e^{ip·y}` of `q`, then `Π̂_{F ∘ A}(q) = Π̂_F(q)`, for `F` of class `C²` at `0`
-(`polarisationMatrix_comp_fieldMatrixMap`).  With the average over the translations which fix the
-plane wave (`translationAverage`), the function `F ∘ A` sees only the fields of the cosets `ℤp`,
-and has the symbol of `F` at `q`. -/
-theorem planeWaveSymbol_comp_fieldMatrixMap {F : (Fin 4 × Site K → E) → ℝ}
-    (hF : ContDiffAt ℝ 2 F 0) {A : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℝ} {q : Site K}
-    (hA : ∀ c, A.map (↑) *ᵥ planeWaveField q c = planeWaveField q c) :
-    planeWaveSymbol (F ∘ fieldMatrixMap E A) q = planeWaveSymbol F q := by
+/-- **A matrix which fixes the plane waves of `q` drops out of a form read at them**: if `A` fixes
+the plane waves `c e^{ip·y}` of `q`, then `W_q^* Aᵀ C A W_q = W_q^* C W_q` for every matrix `C` of
+the bonds, `A` being read as a complex matrix. -/
+theorem conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
+    {A : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℝ} {q : Site K}
+    (hA : ∀ c, A.map (↑) *ᵥ planeWaveField q c = planeWaveField q c)
+    (C : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℂ) :
+    (planeWaveMatrix q)ᴴ * ((A.map (↑) : Matrix _ _ ℂ)ᵀ * C * A.map (↑)) * planeWaveMatrix q =
+      (planeWaveMatrix q)ᴴ * C * planeWaveMatrix q := by
   have hW : (A.map (↑) : Matrix _ _ ℂ) * planeWaveMatrix q = planeWaveMatrix q := by
     ext b μ
     have := congrFun (hA (Pi.single μ 1)) b
@@ -525,9 +635,20 @@ theorem planeWaveSymbol_comp_fieldMatrixMap {F : (Fin 4 × Site K → E) → ℝ
       ext b c
       simp
     rw [hA', ← conjTranspose_mul, hW]
-  rw [planeWaveSymbol, planeWaveSymbol, polarisationMatrix_comp_fieldMatrixMap hF]
   simp only [Matrix.mul_assoc]
   rw [hW, ← Matrix.mul_assoc (planeWaveMatrix q)ᴴ, hWt]
+
+/-- **The symbol at the plane wave along a matrix which fixes the plane waves**: if `A` fixes the
+plane waves `c e^{ip·y}` of `q`, then `Π̂_{F ∘ A}(q) = Π̂_F(q)`, for `F` of class `C²` at `0`
+(`polarisationMatrix_comp_fieldMatrixMap`).  With the average over the translations which fix the
+plane wave (`translationAverage`), the function `F ∘ A` sees only the fields of the cosets `ℤp`,
+and has the symbol of `F` at `q`. -/
+theorem planeWaveSymbol_comp_fieldMatrixMap {F : (Fin 4 × Site K → E) → ℝ}
+    (hF : ContDiffAt ℝ 2 F 0) {A : Matrix (Fin 4 × Site K) (Fin 4 × Site K) ℝ} {q : Site K}
+    (hA : ∀ c, A.map (↑) *ᵥ planeWaveField q c = planeWaveField q c) :
+    planeWaveSymbol (F ∘ fieldMatrixMap E A) q = planeWaveSymbol F q := by
+  rw [planeWaveSymbol, planeWaveSymbol, polarisationMatrix_comp_fieldMatrixMap hF,
+    conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix hA]
 
 /-- **The symbol at the plane wave of `q` sees only the fields of the cosets `ℤp`**: precomposing
 `F` with the average over `T_p` (`planeWaveAverage`) does not change its symbol at `q`, for `F` of
