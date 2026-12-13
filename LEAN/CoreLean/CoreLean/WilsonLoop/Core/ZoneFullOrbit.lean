@@ -15,7 +15,8 @@ This file adds the other direction and reads the orbit theorem on `fullSeq`.
 ## Main statements
 
 * `CoreLean.RetainedSmallField.supportedMinimalField_of_minimalField_full`: a minimal configuration
-  of `fullSeq` is a minimal configuration of the supported problem on all the fine sites.
+  of `fullSeq` is a minimal configuration of the supported problem on all the fine sites;
+  `minimalField_full_iff_zone`: with upstream's converse, the two notions agree.
 * `CoreLean.RetainedSmallField.exists_eq_gauge_of_minimalField_fullSeq`: **two minimal
   configurations of `fullSeq` for the data `e^{iB}` differ by a gauge transformation with values in
   `G` which fixes the determining set**.
@@ -74,6 +75,16 @@ theorem supportedMinimalField_of_minimalField_full {α : ℝ} (hα : 0 ≤ α)
     · have := hU' ((zoneFullBond S Q hj).symm c') (retainedLayerBonds_univ _ _)
       rw [← hU'', supportedConfigValue_univ] at this
       exact this
+
+/-- **The minimal configurations of `fullSeq` are those of the supported problem on all the fine
+sites**: upstream's `minimalField_full_of_zone` and its converse
+`supportedMinimalField_of_minimalField_full`. -/
+theorem minimalField_full_iff_zone {α : ℝ} (hα : 0 ≤ α) {V : LBond (zoneT S Q univ j hj) → Matˣ}
+    {U : Config N (SequenceAverages.N0 (zoneT S Q univ j hj))} :
+    MinimalField (fullSeq S j hj) hG α (fun c' ↦ V ((zoneFullBond S Q hj).symm c')) U ↔
+      SupportedMinimalField (zoneT S Q univ j hj) hG ((zoneT S Q univ j hj).ef ⁻¹' univ) α V
+        (restrictSupport (zoneT S Q univ j hj) _ U) :=
+  ⟨supportedMinimalField_of_minimalField_full S Q hj hα, minimalField_full_of_zone S Q hj hα⟩
 
 end Converse
 

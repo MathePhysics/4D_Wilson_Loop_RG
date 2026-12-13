@@ -11,17 +11,20 @@ independence of the boundary entries.  The seventh, (iv), concerns the sums of t
 whole torus at the minimal configurations of the sequence `Ω_1 = ⋯ = Ω_j = 𝕋`: they are invariant
 under the isometries of the torus which map `T^{(j)}` onto itself.
 
-The sources prove the two kinds of clauses differently.  For the family of order zero ([WL]
-`lem:zero-coupling-family`, Supplement `S-lem:zero-order-family`) the first six are properties of
-the explicit terms (Core `lem:pair-terms`), while (iv) follows from the identity
-`Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const` at the minimal configurations and the symmetry of
-`Z^{(j)}`.  This file separates them: `LocalRegularTerms` is a family with the six clauses,
-`SumCovariant` is (iv), and `sumCovariant_of_sum_eq` reduces (iv) to an identity of the sum with a
-function invariant under the isometries.
+The two kinds of clauses are proved differently.  For the family of order zero (Supplement
+`S-lem:zero-order-family`) the first six are properties of the explicit terms (Core
+`lem:pair-terms`).  The Supplement obtains (iv) from the whole family of the step, letting its
+threshold `ε^f` tend to `0`; we derive it instead from [WL] `eq:zero-coupling-family`, the identity
+`Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const` at the minimal configurations, and the symmetry of
+`Z^{(j)}`, which is our own route.  This file separates the clauses: `LocalRegularTerms` is a
+family with the six clauses, `SumCovariant` is (iv), and `sumCovariant_of_sum_eq` reduces (iv) to
+an identity of the sum with a function invariant under the isometries.
 
 ## Main definitions
 
 * `CoreLean.WilsonLoop.SumCovariant`: `def:regular-terms`(iv) for a family of terms.
+* `CoreLean.WilsonLoop.IsSmallMinimal`: a minimal configuration of `Ω_1 = ⋯ = Ω_j = 𝕋` for real
+  data `e^{iB}` with `‖B‖_∞ ≤ ε`, the configurations of (iv).
 * `CoreLean.WilsonLoop.LocalRegularTerms`: the clauses (i)–(iii), (v)–(vii) of
   `def:regular-terms`.
 * `CoreLean.WilsonLoop.LocalRegularTerms.toRegularTerms`: with (iv), a family of regular terms;
@@ -77,6 +80,23 @@ def SumCovariant (Q : PairSetting hG S) (j : ℕ) (α₀ α₁ : ℝ) (E : TermF
         currentPair S hG X (isometryConfig S r U) ∈ pairSpace₂ Q j X α₀ α₁) →
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E (isometryConfig S r U) z =
         ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E U z
+
+variable (S) (hG) in
+/-- **A minimal configuration for small real data** (the configurations of
+`def:regular-terms`(iv) and Core `lem:minimal-sums`): `U` is a minimal configuration of the
+sequence `Ω_1 = ⋯ = Ω_j = 𝕋` (upstream's `MinimalField` of `fullSeq`, with the constant `a`) for
+the data `e^{iB}` of a real field `B` on the bonds of the layers with `‖B‖_∞ ≤ ε`. -/
+def IsSmallMinimal (j : ℕ) (hj : j ≤ S.k) (a ε : ℝ) (U : Config N (SequenceAverages.N0 S)) :
+    Prop :=
+  ∃ B : LBond (fullSeq S j hj) → Mat, (∀ c, B c ∈ G.lie) ∧ (∀ c, ‖B c‖ ≤ ε) ∧
+    MinimalField (fullSeq S j hj) hG a (fun c ↦ expU (Complex.I • B c)) U
+
+omit [NeZero N] in
+theorem IsSmallMinimal.mono {j : ℕ} {hj : j ≤ S.k} {a ε ε' : ℝ}
+    {U : Config N (SequenceAverages.N0 S)} (h : IsSmallMinimal S hG j hj a ε U) (hε : ε ≤ ε') :
+    IsSmallMinimal S hG j hj a ε' U :=
+  let ⟨B, hB, hBε, hU⟩ := h
+  ⟨B, hB, fun c ↦ (hBε c).trans hε, hU⟩
 
 /-- **The clauses of `def:regular-terms` which concern the terms one domain at a time**: (i)
 locality and analyticity, (ii) gauge invariance, (iii) the bound, (v) the covariance under the
@@ -185,43 +205,37 @@ theorem LocalRegularTerms.toLocalRegularTerms_toRegularTerms {Q : PairSetting hG
   rfl
 
 /-- **The covariance of the sum from an identity of the sum** (Core `def:regular-terms`(iv)): if at
-the minimal configurations `U` of the sequence `Ω_1 = ⋯ = Ω_j = 𝕋` for the data `e^{iB}` near `1`
-the sum of the terms over the points of `T^{(j)}` is `f(U)` (`hE`), if `f(rU) = f(U)` at these
-configurations for the isometries `r` of the torus which map `T^{(j)}` onto itself (`hf`), and if
-these isometries map the minimal configurations for the data `e^{iB}`, `B` small enough, to minimal
-configurations for data `e^{iB'}` with `B'` as small as wanted (`hmin`), then the sum is covariant.
+the minimal configurations `U` for small real data (`IsSmallMinimal`) the sum of the terms over
+the points of `T^{(j)}` is `f(U)` (`hE`), if `f(rU) = f(U)` at these configurations for the
+isometries `r` of the torus which map `T^{(j)}` onto itself (`hf`), and if these isometries map
+the minimal configurations for data small enough to minimal configurations for data as small as
+wanted (`hmin`), then the sum is covariant.
 
-This is how [WL] `lem:zero-coupling-family` gives (iv) for the family of order zero, with
-`f = log Z^{(j)} - const`.  The conclusion holds without the hypothesis of (iv) that the pairs
+With `f = log Z^{(j)} - const` this is our route to (iv) for the family of order zero, from [WL]
+`eq:zero-coupling-family` (`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`); the
+Supplement's proof of `S-lem:zero-order-family`(iv) goes instead through the limit of vanishing
+threshold of the whole family.  The conclusion holds without the hypothesis of (iv) that the pairs
 lie in the pair spaces. -/
 theorem sumCovariant_of_sum_eq {Q : PairSetting hG S} {j : ℕ} {α₀ α₁ : ℝ}
     {E : TermFamily (N := N) S} (f : Config N (SequenceAverages.N0 S) → ℂ)
-    (hE : ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ B : LBond (fullSeq S j hj) → Mat,
-      (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) → ∀ U : Config N (SequenceAverages.N0 S),
-      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+    (hE : ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ U : Config N (SequenceAverages.N0 S),
+      IsSmallMinimal S hG j hj Q.P.aV0 ε U →
       ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL j), regularSumAt hG j E U z = f U)
     (hf : ∀ hj : j ≤ S.k, ∃ ε : ℝ, 0 < ε ∧ ∀ (r : TorusIsometry S j)
-      (B : LBond (fullSeq S j hj) → Mat), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
-      ∀ U : Config N (SequenceAverages.N0 S),
-      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
+      (U : Config N (SequenceAverages.N0 S)), IsSmallMinimal S hG j hj Q.P.aV0 ε U →
       f (isometryConfig S r U) = f U)
     (hmin : ∀ hj : j ≤ S.k, ∀ ε > 0, ∃ δ : ℝ, 0 < δ ∧ ∀ (r : TorusIsometry S j)
-      (B : LBond (fullSeq S j hj) → Mat), (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ δ) →
-      ∀ U : Config N (SequenceAverages.N0 S),
-      MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B c)) U →
-      ∃ B' : LBond (fullSeq S j hj) → Mat, (∀ c, B' c ∈ G.lie) ∧ (∀ c, ‖B' c‖ ≤ ε) ∧
-        MinimalField (fullSeq S j hj) hG Q.P.aV0 (fun c ↦ expU (Complex.I • B' c))
-          (isometryConfig S r U)) :
+      (U : Config N (SequenceAverages.N0 S)), IsSmallMinimal S hG j hj Q.P.aV0 δ U →
+      IsSmallMinimal S hG j hj Q.P.aV0 ε (isometryConfig S r U)) :
     SumCovariant Q j α₀ α₁ E := by
   intro hj
   obtain ⟨ε₁, hε₁, hE⟩ := hE hj
   obtain ⟨ε₂, hε₂, hf⟩ := hf hj
   obtain ⟨δ, hδ, hmin⟩ := hmin hj ε₁ hε₁
   refine ⟨min (min ε₁ ε₂) δ, lt_min (lt_min hε₁ hε₂) hδ, fun r B hB hBε U hU _ _ ↦ ?_⟩
-  have h₁ c : ‖B c‖ ≤ ε₁ := (hBε c).trans ((min_le_left _ _).trans (min_le_left _ _))
-  have h₂ c : ‖B c‖ ≤ ε₂ := (hBε c).trans ((min_le_left _ _).trans (min_le_right _ _))
-  obtain ⟨B', hB', hB'ε, hU'⟩ := hmin r B hB (fun c ↦ (hBε c).trans (min_le_right _ _)) U hU
-  rw [hE B' hB' hB'ε _ hU', hE B hB h₁ U hU, hf r B hB h₂ U hU]
+  have hs : IsSmallMinimal S hG j hj Q.P.aV0 (min (min ε₁ ε₂) δ) U := ⟨B, hB, hBε, hU⟩
+  rw [hE _ (hmin r U (hs.mono (min_le_right _ _))), hE U (hs.mono ((min_le_left _ _).trans
+    (min_le_left _ _))), hf r U (hs.mono ((min_le_left _ _).trans (min_le_right _ _)))]
 
 end WilsonLoop
 

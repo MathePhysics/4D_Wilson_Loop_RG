@@ -14,12 +14,14 @@ step `j + 1` the sum `Σ_z 𝐄^{(j+1)}_0(U, z)` of the family of order zero of 
 [WL] `lem:infinite-volume`(ii) adds that the families of two tori of the chain agree on the domains
 which are small in the smaller torus (Core `lem:pair-terms`(iii)).
 
-This file states the identity at every minimal configuration of the step
-(`ZeroCouplingSetting.IsNormalisationFamily`), states the three results together along the chain
-as one sorried theorem for the families without the covariance of the sum
-(`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`, `LocalRegularTerms`),
-derives the covariance from the identity (`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`,
-`Core/LevelMinimalOrbit.lean`) and so the chain statement for families of regular terms
+With the identity at every minimal configuration of the step
+(`ZeroCouplingSetting.IsNormalisationFamily`, `Core/LevelMinimalOrbit.lean`), this file states
+the three results together along the chain as one sorried theorem for the families without the
+covariance of the sum (`ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`,
+`LocalRegularTerms`), derives the covariance from the identity and the symmetry of `Z^{(j)}`
+(`ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`, our own route; the Supplement proves
+(iv) by the limit of vanishing threshold of the whole family) and so the chain statement for
+families of regular terms
 (`ZeroCouplingSetting.exists_regularTerms_normalisationFamily_chain`), and derives from it the
 families which give the functionals of the levels
 (`ZeroCouplingSetting.exists_regularTerms_levelFunction`,
@@ -30,18 +32,10 @@ minimiser is upstream's minimal field of the sequence `Ω_1 = ⋯ = Ω_{j+1} = �
 data `e^{iιB}` (`ZeroCouplingSetting.eventually_minimalField_levelMinimiser`), a gauge transform of
 the minimal configuration of upstream's chart at the trivial pair.
 
-## Main definitions
-
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily`: the sum of a family at every
-  minimal configuration of the step, for the data `e^{iB}` near `1`, is `log Z^{(j)}` up to a
-  constant ([WL] `eq:zero-coupling-family`).
-
 ## Main statements
 
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.isLevelFamily`: a family which
   gives the normalisation at the minimal configurations gives the functional of the level.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`: such a family has
-  the covariance of the sum (`def:regular-terms`(iv)).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_localRegularTerms_normalisationFamily_chain`
   (sorried): [WL] `lem:zero-coupling-family` and `lem:infinite-volume`(ii) with Supplement
   `S-lem:zero-order-family`, along the chain, for the properties of `def:regular-terms` other than
@@ -54,10 +48,11 @@ the minimal configuration of upstream's chart at the trivial pair.
 
 ## Implementation notes
 
-* The minimal configurations are those of `def:regular-terms`(iv): upstream's `MinimalField` of
-  the sequence `fullSeq` with the constant `a^v_0` of the pair setting, for the data `e^{iB}` with
-  `B` real and `‖B‖_∞ ≤ ε`.  The source states `eq:zero-coupling-family` at the configurations of
-  the torus setting, the minimal configurations in the axial gauge; the others are their
+* The minimal configurations of `IsNormalisationFamily` are those of `def:regular-terms`(iv):
+  upstream's `MinimalField` of the sequence `fullSeq` with the constant `a^v_0` of the pair
+  setting, for the data `e^{iB}` with `B` real and `‖B‖_∞ ≤ ε` (`IsSmallMinimal`).  The source
+  states `eq:zero-coupling-family` at the configurations of the torus setting, the minimal
+  configurations in the axial gauge; the others are their
   transforms by `𝒢_𝐁` (Core `thm:minimiser`(ii)), at which both sides take the same values, by
   the gauge invariance of the terms (`def:regular-terms`(ii)) and of `Z^{(j)}` (the proof of
   Supplement `S-prop:gaussian-total`).  In Lean the invariance of `Z^{(j)}`
@@ -94,42 +89,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace ZeroCouplingSetting
 
-/-! ### The identity of the family of order zero -/
-
 variable {P : ZeroCouplingSetting G L} {n m : ℕ} {j : Fin (n + 1)}
-
-/-- **A family gives the normalisation of the step at the minimal configurations** ([WL]
-`eq:zero-coupling-family`): there is `ε > 0` such that, for every real field `B` on the bonds of
-`T^{(j+1)}` with `‖B‖_∞ ≤ ε` and every configuration `U` of the torus which is a minimal
-configuration of the sequence `Ω_1 = ⋯ = Ω_{j+1} = 𝕋` for the data `e^{iB}` (upstream's
-`MinimalField` of `fullSeq` with the constant `a^v_0` of the pair setting `Q`, as in
-`def:regular-terms`(iv), read on upstream's fine lattice, `size_eq_N0_levelSeqDom`), the sum of
-the family over the points of `T^{(j+1)}` is `Σ_z 𝐄(U, z) = log Z^{(j)}(U) - const`, the sums
-`𝐄(U, z)` of the terms over the domains containing `z` (`regularSumAt`, `eq:regular-covariance`)
-and `Z^{(j)}` the normalisation of the step (`levelNormalisation`).
-
-The source states the identity at the configurations of the torus setting, the minimal
-configurations in the axial gauge; at the others, their transforms by `𝒢_𝐁` (Core
-`thm:minimiser`(ii)), both sides take the same values: the terms are gauge invariant
-(`def:regular-terms`(ii)), and so is `Z^{(j)}` (`gaussianNormalisation_gauge`) where the
-transports read by the form of the step are means, which holds at the moved minimiser for small
-data (`eventually_hasMeanTransports_levelUnitData_levelMinimiser`) and so along its orbit
-(`hasMeanTransports_torusUnitData_gauge_iff`). -/
-def IsNormalisationFamily
-    (Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le))
-    (E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le)) (const : ℂ) : Prop :=
-  ∃ ε : ℝ, 0 < ε ∧
-    ∀ B : LBond (fullSeq (P.levelSeqDom n m j j.is_le) (j + 1) (Nat.succ_le_succ j.is_le)) → Mat,
-      (∀ c, B c ∈ G.lie) → (∀ c, ‖B c‖ ≤ ε) →
-      ∀ U : Config N (P.chainScales n m).size,
-        MinimalField (fullSeq (P.levelSeqDom n m j j.is_le) (j + 1) (Nat.succ_le_succ j.is_le))
-          G.lieInput_of_compactSpace Q.P.aV0 (fun c ↦ expU (Complex.I • B c))
-          (U.cast (P.size_eq_N0_levelSeqDom j.is_le)) →
-        ∑ᶠ (z : Tor (ellT (P.levelSeqDom n m j j.is_le).L (P.levelSeqDom n m j j.is_le).mT))
-            (_ : z ∈ (P.levelSeqDom n m j j.is_le).TL (j + 1)),
-            regularSumAt G.lieInput_of_compactSpace (j + 1) E
-              (U.cast (P.size_eq_N0_levelSeqDom j.is_le)) z =
-          (Real.log (P.levelNormalisation n m j j.is_le U) : ℂ) - const
 
 variable {α₀ α₁ E₀ κ : ℝ} {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
   {Q : PairSetting G.lieInput_of_compactSpace (P.levelSeqDom n m j j.is_le)}
@@ -155,20 +115,8 @@ theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
       ((zoneFullBond _ Q (Nat.succ_le_succ j.is_le)).symm c)‖ ≤ ε := fun c ↦
     (norm_le_pi_norm _ _).trans hB.le
   rw [levelFunction_apply, ← sub_eq_iff_eq_add,
-    ← hT _ (fun _ ↦ GaugeGroup.LieSpace.val_mem _) hBε _ hU]
+    ← hT _ ⟨_, fun _ ↦ GaugeGroup.LieSpace.val_mem _, hBε, hU⟩]
   exact (sum_levelPoint _ (Nat.succ_le_succ j.is_le) _).symm
-
-/-- **A family which gives the normalisation at the minimal configurations has the covariance of
-the sum** (Core `def:regular-terms`(iv), the proof of Supplement `S-lem:zero-order-family`(iv)):
-`Σ_z 𝐄(rU, z) = log Z^{(j)}(rU) - const = log Z^{(j)}(U) - const = Σ_z 𝐄(U, z)`
-(`sumCovariant_of_sum_eq_log_levelNormalisation`). -/
-theorem IsNormalisationFamily.sumCovariant [ConnectedSpace G.carrier]
-    {E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le)} {const : ℂ}
-    (hT : IsNormalisationFamily Q E const) (hR₀ : R₀.L = L) (hP₀ : P₀.Good)
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hSame : Q.P.SameNumbers P₀)
-    (hϱ : Q.P.ϱ ≤ Q.layer.ϱb) (hM : 2 * (27 + L) * L ^ Q.mc ≤ L ^ P.e) :
-    SumCovariant Q (j + 1) α₀ α₁ E :=
-  P.sumCovariant_of_sum_eq_log_levelNormalisation hR₀ hP₀ hm j.is_le hSame hϱ hM hT
 
 /-! ### The families of order zero -/
 
@@ -201,9 +149,10 @@ documentation of `Core/LevelRegularFamily.lean`); `κ ≥ κ₃ = max{10κ₂, 2
 Core `thm:small-field-step` and `prop:localised-action`, from which Supplement
 `S-lem:zero-order-family` takes the family.
 
-The covariance of the sum (`def:regular-terms`(iv)) follows from the identity
-(`IsNormalisationFamily.sumCovariant`), as in the proof of Supplement `S-lem:zero-order-family`;
-`exists_regularTerms_normalisationFamily_chain` adds it. -/
+The covariance of the sum (`def:regular-terms`(iv)) follows from the identity and the symmetry of
+`Z^{(j)}` (`IsNormalisationFamily.sumCovariant`), our own route from [WL]
+`eq:zero-coupling-family` (the Supplement proves it by the limit of vanishing threshold of the
+whole family); `exists_regularTerms_normalisationFamily_chain` adds it. -/
 theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
     (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),

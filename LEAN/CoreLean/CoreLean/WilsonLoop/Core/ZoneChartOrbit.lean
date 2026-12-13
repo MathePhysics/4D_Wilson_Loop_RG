@@ -54,7 +54,9 @@ configurations of the supported problem on all the fine sites with the data `e^{
 of the gauge transformations with values in `G` which fix the determining set, and its minimal
 configurations are critical (upstream's `RetainedSupportedMinimalOrbitAt`, from
 `zone_setting_facts`; the data `e^{iB}` are regular by
-`retained_background_moved_supported_regular`). -/
+`retained_background_moved_supported_regular`).  The number `α` is the constant with which the
+configuration of the orbit given by upstream is regular (`B₃ ε` for data regular with the
+constant `ε`); the statements below do not use it. -/
 theorem exists_retainedSupportedMinimalOrbitAt_zone (G : GaugeGroup N) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
     ∃ r₃ : ℝ, 0 < r₃ ∧

@@ -106,7 +106,6 @@ namespace WilsonLoop.LatticeSymm
 
 variable {N n : ℕ}
 
-
 /-- **The pull-back of a gauge transform is the gauge transform of the pull-back** by the
 transformation moved along the symmetry: `ĥ(U^u) = (ĥU)^{u ∘ h}`, `(ĥU)(b) = U(hb)`. -/
 theorem act_bond_gauge [NeZero n] (h : LatticeSymm n) (U : Config N n)
