@@ -26,7 +26,11 @@ composite of inverses and determinants of invertible operators, is then real ana
 * `analyticAt_feynmanLevelFunctional`: **the closed form `-½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)` of
   the functional of a level is analytic** along analytic families of operators which are in the
   setting `S-eq:linear-setting` at the base point.
-* `analyticAt_levelHessian_apply`: `𝐇 = Δ(U)` is real analytic along real analytic families.
+* `analyticAt_levelFunctional_id`: **the functional `F_0` of the level `0` is analytic** along
+  analytic families of operators which satisfy the hypotheses on `D` and `h` of
+  `S-eq:linear-setting` at the base point.
+* `analyticAt_levelHessian_apply`, `analyticAt_covariantDerivative_apply`: `𝐇 = Δ(U)` and `D_U`
+  are real analytic along real analytic families.
 * `analyticAt_levelGaugeAction_apply`, `analyticAt_levelStep_apply`,
   `analyticAt_seqComp_levelStep_apply`: the coarse gauge actions `D̄_j`, the steps `Q̃_j` and
   their composites `Q̃_{j-1} ⋯ Q̃_0` are real analytic along real analytic families through `1`.
@@ -45,7 +49,8 @@ continuous real linear function of the complex operator.
 * Core `def:hessian`, `lem:average-domain`(ii), `prop:relative-average`(i).
 -/
 
-open scoped Matrix.Norms.L2Operator Ring
+open Filter
+open scoped Matrix.Norms.L2Operator RealInnerProductSpace Ring Topology
 
 noncomputable section
 
@@ -61,6 +66,12 @@ variable {E X Y Z Ybar : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
   [NormedAddCommGroup Ybar] [InnerProductSpace ℝ Ybar] [FiniteDimensional ℝ Ybar] {t₀ : E}
 
+/-- **The Feynman form `Δ_F = h + D Dᵀ` is analytic** along analytic families of operators. -/
+theorem analyticAt_feynmanForm_apply {D : E → Y →ₗ[ℝ] X} {h : E → X →ₗ[ℝ] X}
+    (hD : ∀ y, AnalyticAt ℝ (fun t ↦ D t y) t₀) (hh : ∀ x, AnalyticAt ℝ (fun t ↦ h t x) t₀)
+    (x : X) : AnalyticAt ℝ (fun t ↦ feynmanForm (D t) (h t) x) t₀ :=
+  (hh x).add (AnalyticAt.linearMap_comp hD (AnalyticAt.linearMap_adjoint hD) x)
+
 /-- **The closed form of the functional of a level is analytic** (Supplement `S-eq:two-brackets`):
 along analytic families of operators `D`, `h`, `Q`, `D̄` which satisfy the hypotheses
 `S-eq:linear-setting` at `t₀`, `t ↦ -½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)`,
@@ -73,8 +84,7 @@ theorem analyticAt_feynmanLevelFunctional {D : E → Y →ₗ[ℝ] X} {h : E →
     (hDbar : ∀ y, AnalyticAt ℝ (fun t ↦ Dbar t y) t₀) {P : Y →ₗ[ℝ] Ybar}
     (hS : IsLinearGaugeSetting (D t₀) (h t₀) (Q t₀) P (Dbar t₀)) :
     AnalyticAt ℝ (fun t ↦ feynmanLevelFunctional (D t) (h t) (Q t) (Dbar t)) t₀ := by
-  have hF : ∀ x, AnalyticAt ℝ (fun t ↦ feynmanForm (D t) (h t) x) t₀ := fun x ↦
-    (hh x).add (AnalyticAt.linearMap_comp hD (AnalyticAt.linearMap_adjoint hD) x)
+  have hF := analyticAt_feynmanForm_apply hD hh
   have hS' : ∀ z, AnalyticAt ℝ (fun t ↦ feynmanAverageCovariance (D t) (h t) (Q t) z) t₀ :=
     AnalyticAt.linearMap_comp hQ (AnalyticAt.linearMap_comp
       (AnalyticAt.linearMap_ringInverse hF hS.isUnit_feynmanForm)
@@ -91,6 +101,44 @@ theorem analyticAt_feynmanLevelFunctional {D : E → Y →ₗ[ℝ] X} {h : E →
   have h₃ := hS.det_adjoint_comp_ringInverse_feynmanAverageCovariance_comp_pos
   exact (((analyticAt_log hS.det_feynmanAverageCovariance_pos).comp_of_eq h₁ rfl).neg.div_const
     (c := 2)).sub (((analyticAt_log h₃).comp_of_eq h₂ rfl).div_const (c := 2))
+
+/-- **The functional of the level `0` is analytic** (Supplement `S-def:level-functionals` at
+`Q_0 = 1`, `D̄_0 = D`, and `S-eq:two-brackets`, the first bracket): along analytic families of
+operators `D` and `h` with `h` symmetric and `h D = 0` near `t₀`, `D` injective at `t₀` and `h`
+positive definite on `(ran D)^⊥` at `t₀`, `t ↦ F_0 = ½ log det_⊥ h - ½ log det(Dᵀ D)` is analytic
+at `t₀`.  Near `t₀` it is `½ log det Δ_F - log det(Dᵀ D)`, `Δ_F = h + D Dᵀ`
+(`levelFunctional_id_eq_of_det_ne_zero`), and both determinants are analytic and positive at `t₀`
+(`LinearMap.IsSymmetric.det_add_comp_adjoint`).  Only the hypotheses of `S-eq:linear-setting`
+which concern `D` and `h` enter, and the positivity is asked at `t₀` only. -/
+theorem analyticAt_levelFunctional_id {D : E → Y →ₗ[ℝ] X} {h : E → X →ₗ[ℝ] X}
+    (hD : ∀ y, AnalyticAt ℝ (fun t ↦ D t y) t₀) (hh : ∀ x, AnalyticAt ℝ (fun t ↦ h t x) t₀)
+    (hsymm : ∀ᶠ t in 𝓝 t₀, (h t).IsSymmetric) (hhD : ∀ᶠ t in 𝓝 t₀, h t ∘ₗ D t = 0)
+    (hinj : Function.Injective (D t₀))
+    (hpos : ∀ x ∈ (LinearMap.range (D t₀))ᗮ, x ≠ 0 → 0 < ⟪x, h t₀ x⟫) :
+    AnalyticAt ℝ (fun t ↦ levelFunctional (h t) LinearMap.id (D t)) t₀ := by
+  have ha := AnalyticAt.linearMap_det
+    (AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hD) hD)
+  have hc : AnalyticAt ℝ (fun t ↦ LinearMap.det (feynmanForm (D t) (h t))) t₀ :=
+    AnalyticAt.linearMap_det (analyticAt_feynmanForm_apply hD hh)
+  have ha₀ : 0 < LinearMap.det ((D t₀).adjoint ∘ₗ D t₀) :=
+    LinearMap.det_adjoint_comp_self_pos hinj
+  -- at `t₀`, `det Δ_F = det(Dᵀ D) det_⊥ h > 0`
+  have hc₀ : 0 < LinearMap.det (feynmanForm (D t₀) (h t₀)) := by
+    have hs := hsymm.self_of_nhds
+    have hp : ∀ x : (LinearMap.range (D t₀))ᗮ, x ≠ 0 →
+        0 < ⟪x, (h t₀).compress (LinearMap.range (D t₀))ᗮ x⟫ := fun x hx ↦ by
+      rw [LinearMap.inner_compress]
+      exact hpos x x.2 fun h0 ↦ hx (Subtype.ext h0)
+    rw [feynmanForm, hs.det_add_comp_adjoint hinj hhD.self_of_nhds]
+    exact mul_pos ha₀ (((hs.compress _).isPositive_of_forall_inner_self_pos hp).det_pos
+      (LinearMap.isUnit_of_forall_inner_self_pos hp))
+  refine ((((analyticAt_log hc₀).comp_of_eq hc rfl).div_const (c := 2)).sub
+    ((analyticAt_log ha₀).comp_of_eq ha rfl)).congr ?_
+  filter_upwards [hsymm, hhD, ha.continuousAt.eventually_const_lt ha₀,
+    hc.continuousAt.eventually_const_lt hc₀] with t hst hDt hat hct
+  -- near `t₀`, `D` is injective, since `det(Dᵀ D) > 0`
+  exact (levelFunctional_id_eq_of_det_ne_zero hst hDt
+    (LinearMap.det_adjoint_comp_self_pos_iff.1 hat) hct.ne').symm
 
 end Feynman
 
@@ -121,6 +169,21 @@ theorem analyticAt_levelHessian_apply [NeZero N] {n : ℕ} [NeZero n] {U : E →
         SFAnalytic.hessOp_analyticAt_of_links hG 1 hV _ μ x) hU
   exact ((LieSpace.projForm1L2 hG n).toContinuousLinearMap.analyticAt _).comp hc
 
+/-- **The covariant derivative `D_U` is real analytic in the configuration** (Core
+`def:differences`): along every family of configurations with values real analytic at `p₀`,
+`p ↦ D_{U(p)} f` is real analytic at `p₀`, at every spacing `a`.  `D_U` is holomorphic in the
+links (`SFBounds.Dfw_analyticAt_of_links`). -/
+theorem analyticAt_covariantDerivative_apply {n : ℕ} [NeZero n] {U : E → Config N n}
+    (a : ℂ) (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (f : LieSpace.L2 hG (Site n)) :
+    AnalyticAt ℝ (fun p ↦ covariantDerivative hG a (U p) f) p₀ := by
+  have hc : AnalyticAt ℝ (fun p ↦ D0L a (U p) (LieSpace.valL2 hG _ f)) p₀ :=
+    Config.analyticAt_comp_of_forall_analyticAt (F := fun V ↦ D0L a V (LieSpace.valL2 hG _ f))
+      (fun _ _ hV _ ↦ analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦
+        SFBounds.Dfw_analyticAt_of_links a (f := fun _ ↦ LieSpace.valL2 hG _ f) hV
+          (fun _ ↦ analyticAt_const) μ x) hU
+  exact ((LieSpace.projForm1L2 hG n).toContinuousLinearMap.analyticAt _).comp hc
+
 variable {h m k : ℕ} {r : ℝ} {U : E → Config N (nn h m k 0)}
 
 /-- **The averaged configurations `M^j(U)` are holomorphic along complex families through `1`**
@@ -138,24 +201,19 @@ theorem analyticAt_Mpow_inBall_apply_of_eq_one {X : Type*} [NormedAddCommGroup X
 /-- **The coarse gauge action `D̄_j` is real analytic along real families through `1`** (Core
 `def:differences`, `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
 configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ D̄_j(U(p)) f` is real
-analytic at `p₀`, `j ≤ k`.  The covariant derivative is holomorphic in the links
-(`SFBounds.Dfw_analyticAt_of_links`), and `M^j` along complex families through `1`
+analytic at `p₀`, `j ≤ k`: `D̄_j(U) = D_{M^j(U)}` (`analyticAt_covariantDerivative_apply`), and
+`M^j` is holomorphic along complex families through `1`
 (`analyticAt_Mpow_inBall_apply_of_eq_one`). -/
 theorem analyticAt_levelGaugeAction_apply (hr : 0 < r) (hr₁ : r ≤ 1)
     (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
     (hj : j ≤ k) (f : LieSpace.L2 hG (Site (nn h m k j))) :
     AnalyticAt ℝ (fun p ↦ levelGaugeAction hG h m k (Average.InBall r) Average.logU (U p) j f)
-      p₀ := by
-  have hc : AnalyticAt ℝ (fun p ↦ D0L (((2 * h + 1 : ℕ) : ℂ) ^ j)
-      (Mpow h m k (Average.InBall r) Average.logU (U p) j) (LieSpace.valL2 hG _ f)) p₀ :=
-    Config.analyticAt_comp_of_forall_analyticAt (F := fun V ↦ D0L (((2 * h + 1 : ℕ) : ℂ) ^ j)
-      (Mpow h m k (Average.InBall r) Average.logU V j) (LieSpace.valL2 hG _ f))
-      (fun V X₀ hV hV₀ ↦ by
-        refine analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦ ?_
-        have hM := analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj
-        exact SFBounds.Dfw_analyticAt_of_links (((2 * h + 1 : ℕ) : ℂ) ^ j)
-          (f := fun _ ↦ LieSpace.valL2 hG _ f) hM (fun _ ↦ analyticAt_const) μ x) hU
-  exact ((LieSpace.projForm1L2 hG (nn h m k j)).toContinuousLinearMap.analyticAt _).comp hc
+      p₀ :=
+  analyticAt_covariantDerivative_apply hG _ (fun σ w ↦
+    Config.analyticAt_comp_of_forall_analyticAt
+      (F := fun V ↦ ((Mpow h m k (Average.InBall r) Average.logU V j σ w : GLN) : Mat))
+      (fun _ _ hV hV₀ ↦ analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj σ w)
+      hU) f
 
 /-- **The step `Q̃_j` is real analytic along real families through `1`** (Core
 `prop:relative-average`(i), `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of

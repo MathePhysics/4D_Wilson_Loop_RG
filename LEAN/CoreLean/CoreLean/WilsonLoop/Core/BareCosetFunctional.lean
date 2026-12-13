@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochLevelZero
 import CoreLean.WilsonLoop.Core.GaugeWard
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
@@ -32,8 +33,8 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 * `bareLevelFunctional_gauge`, `bareLevelFunctional_gauge_of_periodic`,
   `bareLevelFunctional_toConfig_gauge`: `F_0` on the cosets is invariant under the gauge
   transformations which commute with `T_ξ`, at every configuration and at the gauge fields.
-* `analyticAt_bareCosetFunctional`: it is real analytic at `0` in the exponential chart;
-  **sorried**; hence of class `C²` there (`contDiffAt_bareCosetFunctional`).
+* `analyticAt_bareCosetFunctional`: it is real analytic at `0` in the exponential chart, hence
+  of class `C²` there (`contDiffAt_bareCosetFunctional`).
 * `fderiv_bareCosetFunctional`: its first-order coefficient at `U = 1` vanishes, for a simple
   group.
 * `vanishesOnGradients_bareCosetFunctional`: its polarisation vanishes on the gradients.
@@ -45,8 +46,11 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 * The gauge invariance holds at every configuration, not only at the gauge fields: the operators
   of the level are covariant (`Core/LevelOperatorsGauge.lean`) and the functional of a level is
   invariant under isometries (`Core/LevelFunctionalIsometry.lean`), also at its junk values.
-* The sorried statement is the analyticity of `F_0` near `U = 1` on the cosets `𝒪 ≠ ℤξ`, where
-  `D_U` is injective and `h(U)` is positive on the complement of its range.
+* The analyticity of `F_0` near `U = 1` on the cosets `𝒪 ≠ ℤξ`, which the Supplement uses without
+  proof, is `analyticAt_blochLevelFunctional_zero` on each coset: `e^{ib}` at the average of `b`
+  commutes with the translations of `T_ξ` (`translate_bareCosetConfig`), so the operators of the
+  level do, and at `U = 1` the covariant derivative is injective and the Hessian positive on the
+  complement of the range of `D` on these cosets.
 
 ## References
 
@@ -54,7 +58,7 @@ differentiation is the Ward identity `polarisation_bondGradient_eq_zero_of_gauge
 -/
 
 open Filter Finset Matrix CoreLean.MomentumSymbols
-open scoped Topology
+open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -76,6 +80,37 @@ translations `T_ξ` which fix the plane wave of `q` (`planeWaveAverage`), as a c
 bare torus. -/
 abbrev bareCosetConfig (q : Site K) (b : Fin 4 × Site K → LieSpace hG) : Config N K :=
   (expField hG 1 (planeWaveAverage _ q b)).toConfig
+
+omit [NeZero N] in
+/-- `e^{ib}` at the average of `b` is `1` at `b = 0`. -/
+@[simp]
+theorem bareCosetConfig_zero (q : Site K) : bareCosetConfig hG q 0 = 1 := by
+  simp [bareCosetConfig]
+
+omit [NeZero N] in
+/-- **`e^{ib}` at the average of `b` over `T_ξ` is fixed by the translations of `T_ξ`**, the
+average being fixed by them (`fieldEquiv_translation_planeWaveAverage`). -/
+theorem translate_bareCosetConfig (q : Site K) {y : Site K} (hy : y ∈ (planeWave q).ker)
+    (b : Fin 4 × Site K → LieSpace hG) :
+    StraightExtension.translate (bareCosetConfig hG q b) y = bareCosetConfig hG q b := by
+  funext μ z
+  have h := congrFun (fieldEquiv_translation_planeWaveAverage (E := LieSpace hG) hy b) (μ, z)
+  have hs : (translateBond y).symm (μ, z) = (μ, z - y) := by
+    simp [translateBond, sub_eq_neg_add]
+  simp only [LatticeSymm.fieldEquiv_translation, permField_apply, Pi.one_apply, Units.val_one,
+    one_smul, hs] at h
+  simp only [StraightExtension.translate, bareCosetConfig, GField.toConfig_apply, expField_apply,
+    h]
+  rfl
+
+omit [NeZero N] in
+/-- **`e^{ib}` at the average of `b` is real analytic in `b`** (`analyticAt_expField_apply`, the
+average being a continuous linear map). -/
+theorem analyticAt_bareCosetConfig_apply (q : Site K) (σ : Fin 4) (w : Site K)
+    (b₀ : Fin 4 × Site K → LieSpace hG) :
+    AnalyticAt ℝ (fun b ↦ ((bareCosetConfig hG q b σ w : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ)) b₀ :=
+  (analyticAt_expField_apply hG 1 σ w _).comp ((planeWaveAverage _ q).analyticAt b₀)
 
 /-- **The bare functional on the cosets `𝒪 ≠ ℤξ` at a configuration `U`** (Supplement
 `S-prop:bare-polarisation`: "`-F_0` … on the bare lattice, coset by coset";
@@ -140,18 +175,20 @@ theorem bareLevelFunctional_toConfig_gauge (q : Site K) (V : GField G K)
 /-- **`F_0` on the cosets is real analytic at the trivial field** (Supplement `S-sec:symbols`,
 "Cosets", and `S-prop:bare-polarisation`: on a coset `𝒪 ≠ ℤξ` the functional is real-analytic in
 `b` near `0`): on the cosets `𝒪 ≠ ℤξ`, which contain no zero momentum, `D_U` is injective and
-`h(U)` positive on the complement of its range near `U = 1`, and the determinants of
-`S-eq:level-functional` are analytic and positive there.
+`h(U)` positive definite on the complement of the range of `D_U` at `U = 1`, so the determinants
+of `S-eq:level-functional` are analytic and positive near `U = 1`.
 
-The planned proof follows `contDiffAt_windowFunctional`: at `U = 1` each block `O ≠ ℤξ` is in the
-setting `S-eq:linear-setting` with `Q = 1`, so near `0` the functional on it is the closed form
-(`levelFunctional_eq_feynmanLevelFunctional`), the block of `h` is the compression
-`(1 - Π_{D_O}) 𝐇_O (1 - Π_{D_O})` (`IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`),
-and the closed form is analytic (`analyticAt_levelHessian_apply`,
-`AnalyticAt.projCompress_orthogonal_range`, `analyticAt_feynmanLevelFunctional`). -/
+On each coset this is `analyticAt_blochLevelFunctional_zero`, the configuration `e^{ib}` at the
+average of `b` being analytic in `b` (`analyticAt_bareCosetConfig_apply`) and fixed by the
+translations of `T_ξ` (`translate_bareCosetConfig`). -/
 theorem analyticAt_bareCosetFunctional (q : Site K) :
     AnalyticAt ℝ (bareCosetFunctional hG q) 0 := by
-  sorry
+  have key := fun O (hO : O ∈ (planeWave q).nonzeroBlochPairs) ↦
+    analyticAt_blochLevelFunctional_zero hG (AddMonoidHom.id (Site K)) (planeWave q)
+      (U := bareCosetConfig hG q) (p₀ := 0) (analyticAt_bareCosetConfig_apply hG q · · 0)
+      (bareCosetConfig_zero hG q) (.of_forall fun b y hy ↦ translate_bareCosetConfig hG q hy b)
+      (fun _ ↦ LinearMap.id) hO
+  exact (Finset.analyticAt_fun_sum _ key).neg
 
 /-- **`F_0` on the cosets is of class `C²` at the trivial field**, being real analytic there
 (`analyticAt_bareCosetFunctional`). -/

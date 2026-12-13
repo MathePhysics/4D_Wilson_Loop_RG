@@ -40,7 +40,9 @@ applies (Supplement `S-sec:symbols`, "Cosets").
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.levelFunctional_eq_feynmanLevelFunctional`: **the
   closed form** `F_k = -½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)` (`S-eq:two-brackets`, second bracket).
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.levelFunctional_id_eq`: `F_0 = ½ log det Δ_F -
-  log det(Dᵀ D)` (`S-eq:two-brackets`, first bracket, by `S-eq:feynman-determinant`).
+  log det(Dᵀ D)` (`S-eq:two-brackets`, first bracket, by `S-eq:feynman-determinant`), and
+  `CoreLean.WilsonLoop.levelFunctional_id_eq_of_det_ne_zero`: the same off the setting, wherever
+  `D` is injective, `h` symmetric with `h D = 0` and `det Δ_F ≠ 0`.
 
 ## Implementation notes
 
@@ -122,6 +124,27 @@ theorem levelForm_zero_eq_ringInverse {T : X →ₗ[ℝ] X} (hT : T.IsPositive) 
     simp [sub_eq_zero]
   rw [levelFormValues, hset]
   exact hT.isLeast_inner_comp_ringInverse_comp_adjoint hTu hQ z
+
+omit [FiniteDimensional ℝ Z] [FiniteDimensional ℝ Ybar] in
+/-- **The functional of the level `0` in closed form, off the setting** (Supplement
+`S-eq:two-brackets`, the first bracket, by `S-eq:feynman-determinant`): for `h` symmetric with
+`h D = 0` and `D` injective, `F_0 = ½ log det Δ_F - log det(Dᵀ D)` as soon as `det Δ_F ≠ 0`,
+since `det Δ_F = det(Dᵀ D) det_⊥ h` (`LinearMap.IsSymmetric.det_add_comp_adjoint`).  No
+positivity of `h` is asked, so that the identity holds on a neighbourhood of a point of the
+setting `S-eq:linear-setting`, where the determinants stay nonzero. -/
+theorem levelFunctional_id_eq_of_det_ne_zero {D : Y →ₗ[ℝ] X} {h : X →ₗ[ℝ] X}
+    (hh : h.IsSymmetric) (hD : h ∘ₗ D = 0) (hinj : Injective D)
+    (hdet : LinearMap.det (feynmanForm D h) ≠ 0) :
+    levelFunctional h LinearMap.id D =
+      Real.log (LinearMap.det (feynmanForm D h)) / 2 -
+        Real.log (LinearMap.det (D.adjoint ∘ₗ D)) := by
+  have hd : 0 < LinearMap.det (D.adjoint ∘ₗ D) := det_adjoint_comp_self_pos hinj
+  have e : LinearMap.det (feynmanForm D h) =
+      LinearMap.det (D.adjoint ∘ₗ D) * LinearMap.det (h.compress (range D)ᗮ) :=
+    hh.det_add_comp_adjoint hinj hD
+  rw [e] at hdet ⊢
+  rw [levelFunctional_id hh hD, Real.log_mul hd.ne' (right_ne_zero_of_mul hdet)]
+  ring
 
 namespace IsLinearGaugeSetting
 
@@ -283,16 +306,9 @@ bracket, by `S-eq:feynman-determinant`): `F_0 = ½ log det Δ_F - log det(Dᵀ D
 theorem levelFunctional_id_eq (hS : IsLinearGaugeSetting D h Q P Dbar) :
     levelFunctional h LinearMap.id D =
       Real.log (LinearMap.det (feynmanForm D h)) / 2 -
-        Real.log (LinearMap.det (D.adjoint ∘ₗ D)) := by
-  have hd : 0 < LinearMap.det (D.adjoint ∘ₗ D) := det_adjoint_comp_self_pos hS.injective_D
-  have hv : 0 < LinearMap.det (h.compress (range D)ᗮ) :=
-    (hS.isPositive_h.compress _).det_pos (isUnit_of_forall_inner_self_pos fun x hx ↦ by
-      rw [inner_compress]
-      exact hS.inner_pos x x.2 fun h0 ↦ hx (Subtype.ext h0))
-  rw [levelFunctional_id hS.isPositive_h.isSymmetric hS.h_comp_D, feynmanForm,
-    hS.isPositive_h.isSymmetric.det_add_comp_adjoint hS.injective_D hS.h_comp_D,
-    Real.log_mul hd.ne' hv.ne']
-  ring
+        Real.log (LinearMap.det (D.adjoint ∘ₗ D)) :=
+  levelFunctional_id_eq_of_det_ne_zero hS.isPositive_h.isSymmetric hS.h_comp_D hS.injective_D
+    ((isPositive_feynmanForm hS.isPositive_h D).det_pos hS.isUnit_feynmanForm).ne'
 
 end IsLinearGaugeSetting
 

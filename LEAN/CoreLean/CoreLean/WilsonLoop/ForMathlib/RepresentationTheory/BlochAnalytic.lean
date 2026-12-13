@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
@@ -22,6 +23,9 @@ configuration.
 
 * `Representation.analyticAt_blochBlockMap_apply`: the blocks of an analytic family of linear maps
   are analytic.
+* `Representation.analyticAt_blochBlockMap_projCompress_apply`: for analytic families `A`, `D`
+  which commute with `T_p`, the blocks of `(1 - Π_D) A (1 - Π_D)` are analytic where the block of
+  `D` is injective.
 * `Representation.analyticAt_blochGaussianIntegral`: the Gaussian integrals of the blocks are
   analytic.
 
@@ -31,8 +35,8 @@ configuration.
   (Step 1).
 -/
 
-open MeasureTheory Real
-open scoped RealInnerProductSpace
+open Filter LinearMap MeasureTheory Real
+open scoped RealInnerProductSpace Topology
 
 namespace Representation
 
@@ -51,6 +55,25 @@ theorem analyticAt_blochBlockMap_apply {f : E → V →ₗ[ℝ] W}
     (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (v : ρ.blochBlock ψ₀ j) :
     AnalyticAt ℝ (fun t ↦ blochBlockMap ρ σ ψ₀ (f t) j v) t₀ :=
   ((σ.blochBlock ψ₀ j).subtype.adjoint.toContinuousLinearMap.analyticAt _).comp (hf _)
+
+/-- **The blocks of `(1 - Π_D) A (1 - Π_D)` are analytic** (Supplement `S-sec:symbols`, "Cosets":
+the block of the gauge invariant Hessian `h`): for families `D`, `A` analytic at `t₀` which commute
+with `T_p = ker ψ₀` near `t₀`, `ρ` orthogonal and the block of `D t₀` on `j` injective, the block
+on `j` of the compression of `A t` by the complement of the range of `D t` is analytic at `t₀`.
+Near `t₀` it is the compression of the block of `A t` by the complement of the range of the block
+of `D t` (`IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`), which is analytic
+where the block of `D` is injective (`AnalyticAt.projCompress_orthogonal_range`). -/
+theorem analyticAt_blochBlockMap_projCompress_apply (hρ : ρ.IsUnitary) {D : E → W →ₗ[ℝ] V}
+    {A : E → V →ₗ[ℝ] V} (hD : ∀ w, AnalyticAt ℝ (fun t ↦ D t w) t₀)
+    (hA : ∀ v, AnalyticAt ℝ (fun t ↦ A t v) t₀)
+    (hint : ∀ᶠ t in 𝓝 t₀, σ.IsKerIntertwining ρ ψ₀ (D t) ∧ ρ.IsKerIntertwining ρ ψ₀ (A t))
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hinj : Function.Injective (blochBlockMap σ ρ ψ₀ (D t₀) j)) (v : ρ.blochBlock ψ₀ j) :
+    AnalyticAt ℝ (fun t ↦ blochBlockMap ρ ρ ψ₀ ((A t).projCompress (range (D t))ᗮ) j v) t₀ := by
+  refine (AnalyticAt.projCompress_orthogonal_range (analyticAt_blochBlockMap_apply hA j)
+    (analyticAt_blochBlockMap_apply hD j) hinj v).congr ?_
+  filter_upwards [hint] with t ht
+  rw [ht.2.blochBlockMap_projCompress_orthogonal_range ht.1 hρ j]
 
 variable [MeasurableSpace V] [BorelSpace V]
 

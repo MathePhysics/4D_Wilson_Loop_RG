@@ -25,9 +25,9 @@ congruence `Φ^* A Φ` by an isomorphism multiplies the determinant by that of t
 * `LinearMap.apply_norm_sq_eq_inner_adjoint_right`: `‖A x‖² = re ⟪x, A^* A x⟫`.
 * `LinearMap.inner_self_comp_adjoint_pos`, `LinearMap.isUnit_self_comp_adjoint`,
   `LinearMap.det_self_comp_adjoint_pos`: for `T` surjective, `T T^*` is positive definite,
-  invertible, and has positive determinant; `LinearMap.isUnit_adjoint_comp_self`,
-  `LinearMap.det_adjoint_comp_self_pos`: for `T` injective, `T^* T` is invertible and has positive
-  determinant.
+  invertible, and has positive determinant; `LinearMap.isUnit_adjoint_comp_self_iff`,
+  `LinearMap.det_adjoint_comp_self_pos_iff`: `T^* T` is invertible, and has positive determinant,
+  exactly when `T` is injective.
 * `LinearMap.sqrt_det_comp_adjoint`: `√det(T T^*) = T^*.normDet`.
 
 ## Implementation notes
@@ -115,6 +115,18 @@ theorem isUnit_adjoint_comp_self (hT : Function.Injective T) : IsUnit (T.adjoint
 theorem det_adjoint_comp_self_pos (hT : Function.Injective T) :
     0 < LinearMap.det (T.adjoint ∘ₗ T) :=
   (isPositive_adjoint_comp_self T).det_pos (isUnit_adjoint_comp_self hT)
+
+/-- **`T^* T` is invertible exactly when `T` is injective.** -/
+theorem isUnit_adjoint_comp_self_iff : IsUnit (T.adjoint ∘ₗ T) ↔ Function.Injective T := by
+  refine ⟨fun h ↦ ?_, isUnit_adjoint_comp_self⟩
+  rw [Module.End.isUnit_iff, coe_comp] at h
+  exact h.1.of_comp
+
+/-- **`det(T^* T) > 0` exactly when `T` is injective**; otherwise `det(T^* T) = 0`. -/
+theorem det_adjoint_comp_self_pos_iff :
+    0 < LinearMap.det (T.adjoint ∘ₗ T) ↔ Function.Injective T :=
+  ⟨fun h ↦ isUnit_adjoint_comp_self_iff.1 ((isUnit_iff_isUnit_det _).2 h.ne'.isUnit),
+    det_adjoint_comp_self_pos⟩
 
 /-- **`√det(T T^*)` is the norm determinant of `T^*`.** -/
 theorem sqrt_det_comp_adjoint (T : E →ₗ[ℝ] F) :

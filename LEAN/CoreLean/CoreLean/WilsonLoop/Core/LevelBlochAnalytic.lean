@@ -148,29 +148,22 @@ theorem eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig
   have hS : P.IsLevelBlochLinearSetting n m (fun j ↦ (P.towerTranslationHom n m j).comp θ) ψ₀
       (P.chainLandauConfig n m (ℓ 0)) j O :=
     (hℓ.eventually (hset n m hm)).self_of_nhds θ ψ₀ (hθ 0) O hO j hj
-  -- near `0`: the block of `h` is the compression of the block of `𝐇`
-  have hh : ∀ v, AnalyticAt ℝ (fun x ↦ blochBlockMap
-      (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace)
-      (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
-      (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m (ℓ x))) O v) 0 := fun v ↦ by
-    refine (AnalyticAt.projCompress_orthogonal_range
-      (analyticAt_blochBlockMap_apply hH O) (analyticAt_blochBlockMap_apply (hD 0 (by omega)) O)
-      hS.injective_D v).congr ?_
-    filter_upwards [hℓ.eventually (hinv n m hm n le_rfl), hℓ.eventually (hint n m hm)]
-      with x hxinv hxint
-    have hUx : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m (ℓ x))
-        (θ y) := fun y hy ↦ hxinv (θ y) (hθ x y hy)
-    have hHx : (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+  -- near `0`: the operators commute with `T_p`, so the block of `h` is analytic
+  have hint' : ∀ᶠ x in 𝓝 0,
+      (siteTranslationRep ((P.towerTranslationHom n m 0).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
         (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
-        (levelHessian G.lieInput_of_compactSpace (U x)) :=
-      isIntertwiningMap_levelHessian _ fun k ↦
-        P.translate_towerConfig_towerTranslationHom (hUx _ (Multiplicative.toAdd k).2)
-    have hDx := (hxint θ ψ₀ (hθ x)).2.2 0 (Nat.zero_le _)
-    have hρ := isUnitary_bondTranslationRep (hG := G.lieInput_of_compactSpace)
-      (φ := (P.towerTranslationHom n m 0).comp θ)
-    exact (LinearMap.congr_fun
-      (hHx.blochBlockMap_projCompress_orthogonal_range hDx hρ O) v).symm
+        (P.chainLevelGaugeAction n m (P.chainLandauConfig n m (ℓ x)) 0) ∧
+      (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+        G.lieInput_of_compactSpace).IsKerIntertwining
+        (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace) ψ₀
+        (levelHessian G.lieInput_of_compactSpace (U x)) := by
+    filter_upwards [hℓ.eventually (hinv n m hm n le_rfl), hℓ.eventually (hint n m hm)]
+      with x hxinv hxint
+    refine ⟨(hxint θ ψ₀ (hθ x)).2.2 0 (Nat.zero_le _), isIntertwiningMap_levelHessian _ fun k ↦
+      P.translate_towerConfig_towerTranslationHom (hxinv _ (hθ x _ (Multiplicative.toAdd k).2))⟩
+  have hh := analyticAt_blochBlockMap_projCompress_apply isUnitary_bondTranslationRep
+    (hD 0 (by omega)) hH hint' hS.injective_D
   exact analyticAt_feynmanLevelFunctional (analyticAt_blochBlockMap_apply (hD 0 (by omega)) O) hh
     (analyticAt_blochBlockMap_apply hQ O) (analyticAt_blochBlockMap_apply (hD j hj) O) hS
 
