@@ -112,6 +112,7 @@ import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
+import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.DataBonds
 import CoreLean.WilsonLoop.Core.DataGauge
@@ -403,6 +404,7 @@ import CoreLean.WilsonLoop.Core.ScalesDilation
 import CoreLean.WilsonLoop.Core.SecondDiffClass
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
+import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomComparison
 import CoreLean.WilsonLoop.Core.SeqDomDilation

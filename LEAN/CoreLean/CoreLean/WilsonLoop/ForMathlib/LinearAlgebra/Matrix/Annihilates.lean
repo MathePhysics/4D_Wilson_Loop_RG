@@ -1,5 +1,6 @@
 import Mathlib.Algebra.Star.Pi
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # Matrices which annihilate a vector on both sides
@@ -118,6 +119,14 @@ variable [CommSemiring R] [StarRing R]
 theorem Annihilates.smul_right {r : Matrix n n R} {v : n → R} (hr : r.Annihilates v) (c : R) :
     r.Annihilates (c • v) :=
   ⟨by rw [mulVec_smul, hr.1, smul_zero], by rw [star_smul, smul_vecMul, hr.2, smul_zero]⟩
+
+/-- **A congruence `Aᴴ r A` annihilates `v` if `r` annihilates `A v`**: `Aᴴ r A v = Aᴴ (r (A v))`
+and `v^* Aᴴ r A = (A v)^* r A`. -/
+theorem Annihilates.conjTranspose_mul_mul {m : Type*} [Fintype m] {r : Matrix m m R}
+    {A : Matrix m n R} {v : n → R} (hr : r.Annihilates (A *ᵥ v)) :
+    (Aᴴ * r * A).Annihilates v :=
+  ⟨by rw [← mulVec_mulVec, ← mulVec_mulVec, hr.1, mulVec_zero],
+    by rw [← vecMul_vecMul, ← vecMul_vecMul, ← star_mulVec, hr.2, zero_vecMul]⟩
 
 end StarRing
 

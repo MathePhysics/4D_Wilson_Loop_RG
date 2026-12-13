@@ -261,15 +261,7 @@ theorem annihilates_planeWaveSymbol_bareCosetFunctional (hsimple : G.IsSimple) {
   have hPi := annihilates_polarisationMatrix_bondGradient hF
     (vanishesOnGradients_bareCosetFunctional G.lieInput_of_compactSpace hsimple q) (planeWave q)
   rw [bondGradient_planeWave, ← planeWaveMatrix_mulVec] at hPi
-  set M := (planeWaveMatrix q)ᴴ *
-    polarisationMatrix (bareCosetFunctional G.lieInput_of_compactSpace q) * planeWaveMatrix q
-  have hM : M *ᵥ d1sym (momentum q) = 0 := by
-    simp only [M, ← mulVec_mulVec, hPi.mulVec_eq_zero, mulVec_zero]
-  have hH : Mᴴ = M := by
-    simp only [M, conjTranspose_mul, conjTranspose_conjTranspose,
-      (isHermitian_polarisationMatrix hF).eq, Matrix.mul_assoc]
-  refine Matrix.Annihilates.smul ⟨hM, ?_⟩ _
-  rw [← hH, ← star_mulVec, hM, star_zero]
+  exact hPi.conjTranspose_mul_mul.smul _
 
 /-- **Step 4 on each torus** (Supplement `S-prop:bare-polarisation`, Step 4: "`Ψ_0(ξ) v̌(ξ) = 0`
 on each coset", and `Ψ_0` Hermitian): for a simple group the coset sum `Ψ^{(K)}_0(ξ)` annihilates
