@@ -535,6 +535,7 @@ import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
 import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 import CoreLean.WilsonLoop.Core.UnitAverage

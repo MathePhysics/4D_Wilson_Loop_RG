@@ -14,7 +14,8 @@ the two imports the other.
 ## Main statements
 
 * `CoreLean.WilsonLoop.toLp_momentum`, `CoreLean.WilsonLoop.momentum_eq_ofLp_torusMomentum`: the
-  two momenta agree.
+  two momenta agree; `CoreLean.WilsonLoop.planeWave_apply_eq_exp_torusMomentum`: the plane wave
+  of `q` is `x ↦ e^{ip·x̃}` with `p = torusMomentum q`.
 * `CoreLean.WilsonLoop.torusSides_momentum_neBot`: the momentum of a label is a momentum of the
   tori of a sequence of sides.
 -/
@@ -32,6 +33,13 @@ theorem toLp_momentum (q : Fin d → ZMod N) : WithLp.toLp 2 (momentum q) = toru
 theorem momentum_eq_ofLp_torusMomentum (q : Fin d → ZMod N) :
     momentum q = (torusMomentum q).ofLp :=
   rfl
+
+/-- **The plane wave is `x ↦ e^{ip·x̃}` with `p = torusMomentum q`** (`planeWave_apply_eq_exp`),
+`x̃ = ZMod.valMinAbs x` the representatives of the sites. -/
+theorem planeWave_apply_eq_exp_torusMomentum [NeZero N] (q x : Fin d → ZMod N) :
+    planeWave q x =
+      Complex.exp (Complex.I * ∑ i, (torusMomentum q i * (x i).valMinAbs : ℝ)) :=
+  planeWave_apply_eq_exp q x
 
 /-- **The momentum of a label is a momentum of the tori along `torusSides`**: the sides of the
 tori of which `momentum q` is a momentum are unbounded, so `torusSides {momentum q}` is not

@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TowerChart
+import CoreLean.WilsonLoop.Core.TowerFibres
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
@@ -450,10 +451,16 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   -- which vanish unless `χ'` lies in the coset `χ + ℤψ_q`
   -- (`Representation.IsKerIntertwining.blochComponent_of_ne`), and `tr(Q_χ A'A')` is the sum
   -- over `χ'` of the traces of the products of the components
-  -- (`Representation.trace_isotypicProj_comp_comp`).  What remains: the source's finer rule that
-  -- `A'` shifts the quasi-momentum by `±p` only (`χ' ∈ {χ ± ψ_q}`); the fibre integrand is
-  -- `M(p', p)` for one `M` independent of the torus (the fibres at `U = 1` are the
-  -- infinite-volume symbols for `N` larger than the ranges of the local operators), and `M` has
+  -- (`Representation.trace_isotypicProj_comp_comp`).  The fibres of `h`, `Q̃_j`, `D̄_j` at
+  -- `U = 1` do not depend on the torus: they are eventually the symbols of kernels of finite
+  -- range (`HasFibreSymbol`, `kernelSymbol`, continuous by `continuous_kernelSymbol`;
+  -- `ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one` and its companions, from
+  -- their locality, `exists_hasLimitKernel_chainLevelStep_one`; for `h(1) = 𝐇(1)`, that of the
+  -- Hessian), and the symbols of the operators commuting with the translations of `T^{(n+1)}`
+  -- (`isIntertwiningMap_translation_complexChainLevelStep_one`, …) compose
+  -- (`HasFibreSymbol.comp`).  What remains: the source's finer rule that `A'` shifts the
+  -- quasi-momentum by `±p` only (`χ' ∈ {χ ± ψ_q}`); the components of `A'`, `A''` likewise
+  -- independent of the torus, so that the fibre integrand is `M(p', p)` for one `M`; and `M` has
   -- singularities of degree at most `2` at `0, ∓p`.
   have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
   have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
@@ -468,6 +475,16 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   have _ := @Representation.IsIntertwiningMap.fibreTrace_translation.{0, 0, 0, 0, 0}
   have _ := @ZeroCouplingSetting.towerChart
   have _ := @ZeroCouplingSetting.towerBondChart
+  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelStep_one
+  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainLevelGaugeAction_one
+  have _ := @ZeroCouplingSetting.exists_hasFibreSymbol_chainGaugeInvariantHessian_one
+  have _ := @HasFibreSymbol.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.add.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasFibreSymbol.smul.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @continuous_kernelSymbol.{0, 0, 0, 0}
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelGaugeAction_one
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_translation_complexChainGaugeInvariantHessian_one
   have _ := @Representation.trace_isotypicProj_comp_comp.{0, 0, 0, 0, 0, 0, 0}
   have _ := @Representation.IsKerIntertwining.blochComponent_of_ne.{0, 0, 0, 0, 0, 0, 0}
   sorry

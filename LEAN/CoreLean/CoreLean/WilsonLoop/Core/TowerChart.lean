@@ -25,6 +25,8 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 * `CubeGrid.centreChart s hs`: the chart of the action of the indices of a coarser grid on those
   of a finer one through the centres (`CubeGrid.centreIdx`), with the cell `Fin 4 → Fin s`.
 * `Scales.cellChart S hji hi`: the chart of `T^{(i)}` acting on `T^{(j)}`, `j ≤ i`.
+* `ZeroCouplingSetting.towerSiteAction`, `ZeroCouplingSetting.towerBondAction`: the actions of
+  `T^{(n+1)}` on the sites and the bonds of the level `j`, instances in the scope `TowerAction`.
 * `ZeroCouplingSetting.towerChart P n m j hj`, `ZeroCouplingSetting.towerBondChart`: the charts of
   `T^{(n+1)}` acting on the sites and the bonds of the level `j` of the chain, through `ψ_j`.
 
@@ -201,6 +203,19 @@ namespace ZeroCouplingSetting
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
   (P : ZeroCouplingSetting G L)
 
+/-- **The action of the top lattice `T^{(n+1)}` on the sites of the level `j`**:
+`a +ᵥ x = ψ_j a + x`, through its translations `ψ_j` of the level (`towerTranslationHom`).  An
+instance in the scope `TowerAction`. -/
+abbrev towerSiteAction (n m j : ℕ) :
+    AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Site (P.levelSize n m j)) :=
+  siteAddAction (P.towerTranslationHom n m j)
+
+/-- **The action of the top lattice `T^{(n+1)}` on the bonds of the level `j`**:
+`a +ᵥ (μ, x) = (μ, ψ_j a + x)`.  An instance in the scope `TowerAction`. -/
+abbrev towerBondAction (n m j : ℕ) :
+    AddAction (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 × Site (P.levelSize n m j)) :=
+  bondAddAction (P.towerTranslationHom n m j)
+
 /-- **The cells of the top lattice as fundamental domains of the level `j`** (Supplement
 `S-sec:symbols`, "Symbols"): on the torus `𝕋_m` of the chain for the step `n + 1`, the
 translations `ψ_j` of `T^{(n+1)}` on the lattice `T^{(j)}`, `j ≤ n + 1`, of upstream's tower
@@ -208,7 +223,7 @@ translations `ψ_j` of `T^{(n+1)}` on the lattice `T^{(j)}`, `j ≤ n + 1`, of u
 (`Scales.cellChart`), with the cell `Fin 4 → Fin (L^{n+1-j})`, independent of `m`. -/
 noncomputable def towerChart (n m j : ℕ) (hj : j ≤ n + 1) :
     @FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1))) (Fin 4 → Fin (L ^ (n + 1 - j)))
-      (Site (P.levelSize n m j)) _ (siteAddAction (P.towerTranslationHom n m j)) :=
+      (Site (P.levelSize n m j)) _ (P.towerSiteAction n m j) :=
   FundamentalChart.ofAddMonoidHom (P.towerTranslationHom n m j)
     (fun t ↦ Site.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m hj))
       fun μ ↦ (blockOffset _ (t μ) : ZMod ((P.chainScales n m).cellNum j))) <| by
@@ -228,7 +243,7 @@ noncomputable def towerChart (n m j : ℕ) (hj : j ≤ n + 1) :
 @[simp]
 theorem towerChart_equiv_apply (n m j : ℕ) (hj : j ≤ n + 1)
     (a : Site ((P.chainScales n m).cellNum (n + 1))) (t : Fin 4 → Fin (L ^ (n + 1 - j))) :
-    letI := siteAddAction (P.towerTranslationHom n m j)
+    letI := P.towerSiteAction n m j
     (P.towerChart n m j hj).equiv (a, t) = P.towerTranslationHom n m j a +
       Site.cast (Scales.cellNum_eq_nn (P.le_chainScales_k m hj))
         fun μ ↦ (blockOffset _ (t μ) : ZMod ((P.chainScales n m).cellNum j)) :=
@@ -239,10 +254,21 @@ theorem towerChart_equiv_apply (n m j : ℕ) (hj : j ≤ n + 1)
 noncomputable def towerBondChart (n m j : ℕ) (hj : j ≤ n + 1) :
     @FundamentalChart (Site ((P.chainScales n m).cellNum (n + 1)))
       (Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) (Fin 4 × Site (P.levelSize n m j)) _
-      (bondAddAction (P.towerTranslationHom n m j)) :=
-  letI := siteAddAction (P.towerTranslationHom n m j)
+      (P.towerBondAction n m j) :=
+  letI := P.towerSiteAction n m j
   (P.towerChart n m j hj).prodSnd (Fin 4)
 
 end ZeroCouplingSetting
+
+/-! The actions of the top lattice on the sites and the bonds of the levels
+(`ZeroCouplingSetting.towerSiteAction`, `ZeroCouplingSetting.towerBondAction`) are instances in
+the scope `TowerAction`. -/
+
+namespace TowerAction
+
+attribute [scoped instance] ZeroCouplingSetting.towerSiteAction
+  ZeroCouplingSetting.towerBondAction
+
+end TowerAction
 
 end CoreLean.WilsonLoop

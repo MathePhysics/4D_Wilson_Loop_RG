@@ -2,6 +2,7 @@ import CoreLean.RetainedLandauOperatorsWardCoefficients
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.GaugeGroup.Connected
+import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 
 /-!
@@ -47,6 +48,7 @@ defines `T` and `K(U, j)` for every `j`, linear in `j`, and proves that at `j = 
   compact connected `G`.
 * `CoreLean.WilsonLoop.hessianDifference_current`: `K(U, J(U)) = 𝐇 - h`;
   `hessianDifference_current_of_connected` for a compact connected `G`.
+* `CoreLean.WilsonLoop.gaugeInvariantHessian_one`: `h(1) = 𝐇(1)`, since `J(1) = 0`.
 
 ## Implementation notes
 
@@ -311,5 +313,16 @@ theorem hessianDifference_current_of_connected [NeZero N] [CompactSpace G.carrie
     hessianDifference hG U (LieSpace.projForm1L2 hG n (current 1 hG U)) =
       levelHessian hG U - gaugeInvariantHessian hG U :=
   hessianDifference_current hG U hU fun μ x ↦ G.carrier_le_complexified (hU μ x)
+
+/-- **At `U = 1` the Hessian is gauge invariant**: `h(1) = 𝐇(1)` (Supplement
+`S-eq:hessian-difference`).  The difference `K(U, j)` is linear in `j`, and the current
+`J(1) = 0` vanishes (`current_one`), so `𝐇(1) - h(1) = K(1, J(1)) = 0`
+(`hessianDifference_current`): the projection `Π_D` onto the gradients drops out. -/
+theorem gaugeInvariantHessian_one [NeZero N] :
+    gaugeInvariantHessian hG (1 : Config N n) = levelHessian hG 1 := by
+  have h := hessianDifference_current hG (1 : Config N n) (fun _ _ ↦ G.carrier.one_mem)
+    fun _ _ ↦ G.complexified.one_mem
+  rw [current_one, map_zero, map_zero, eq_comm, sub_eq_zero] at h
+  exact h.symm
 
 end CoreLean.WilsonLoop
