@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
+import CoreLean.WilsonLoop.Core.StepOperators
 
 /-!
 # The limit of the window identity along the chain
@@ -122,6 +123,9 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- step (b): the Hessian difference `K(U, j)` of the step with an independent current, which is
   -- `𝐇 - h` at `j = J(U)` (`S-eq:hessian-difference`)
   have _ := @hessianDifference_current_of_connected
+  -- steps (a), (b): `G₁(U, j)` of the step with an independent current, upstream's `G₁` at
+  -- `j = J(U)` (`S-eq:g-one-inverse`)
+  have _ := @PairConcrete.Data.stepG1_current
   sorry
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant

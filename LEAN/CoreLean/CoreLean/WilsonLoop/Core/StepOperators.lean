@@ -1,0 +1,414 @@
+import CoreLean.RetainedLandauOperatorsWardCoefficients
+import CoreLean.SequenceSymmetry
+import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+
+/-!
+# The operators of a step with an independent current
+
+Supplement `S-prop:current-terms`, steps (a) and (b): at a pair `(U, J)` the operator `G₁` of Core
+`def:landau-operators`(iv) has the inverse (`S-eq:g-one-inverse`)
+
+`G₁⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π = h + DRD^* + 𝖺Q^*Q + X(U, J)`,
+`X(U, j) = K(U, j) - Δ'_π(U, j) - Δ^{(2)}_π(U, j)`,
+
+with the gauge invariant part `h = (1 - Π_D) 𝐇 (1 - Π_D)` of the Hessian
+(`S-eq:gauge-invariant-hessian`) and the Hessian difference `K(U, j)` (`S-eq:hessian-difference`),
+and `Δ'_π(U, j)`, `Δ^{(2)}_π(U, j)` the operators of Core `def:landau-operators`(i), (iii) with an
+independent fine `1`-form `j` in place of `J`, each linear in `j`.  The proof replaces `J` by `j`
+to define the form `Δ^{(k)}(U, j)` of the step and the function `𝓕(U, j)` of
+`S-eq:current-term-determinant`.
+
+This file builds these operators on upstream's concrete layer (`PairConcrete.Data`, the complex
+`1`-forms of `T^{(0)}` with the pairing `eq:pairing` and the compressed inverses), linear in `j`,
+and proves that at the current `j = J(U)` the operator `G₁(U, j)` is upstream's `G₁`
+(`stepG1_current`).
+
+## Main definitions
+
+* `CoreLean.PairConcrete.currentPairing a B`: the form `⟨B(·, ·), j⟩` of a bilinear map `B` with
+  values in `1`-forms, as a linear function of the current `j`.
+* `CoreLean.PairConcrete.symOpLinear`: upstream's symmetric operator `symOp` of a form, as a linear
+  map of the form.
+* `CoreLean.PairConcrete.Data.gaugeParameter`: `φ = (D^T D)⁻¹ D^T` on the compressed `0`-forms;
+  `Data.gaugeProjection`: `Π_D = D φ`.
+* `CoreLean.PairConcrete.Data.gaugeInvariantHessian`: `h = (1 - Π_D)^T 𝐇 (1 - Π_D)`.
+* `CoreLean.PairConcrete.Data.hessianDefectForm`: `T(j, λ, A) = ½ ⟨X_λ(A), j⟩`
+  (`S-eq:hessian-defect`).
+* `CoreLean.PairConcrete.Data.hessianDifference`: `K(U, j)`, the symmetric operator of the right
+  side of `S-eq:hessian-difference` (`CoreLean.WilsonLoop.hessianDifferenceForm`).
+* `CoreLean.PairConcrete.Data.deltaPiAt`, `Data.delta2At`, `Data.delta2piAt`: `Δ'_π(U, j)`,
+  `Δ^{(2)}(U, j)`, `Δ^{(2)}_π(U, j)`.
+* `CoreLean.PairConcrete.Data.stepDefect`: `X(U, j)`; `Data.stepG1`, `Data.stepH1`:
+  `G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹` and `H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`.
+
+All operators are linear in `j`, and at `j = J` they are upstream's (`Data.deltaPiAt_current`,
+`Data.delta2At_current`, `Data.delta2piAt_current`); `Δ'_π(U, j)` is upstream's `Δ'_π` at the
+pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `beta2` are
+`currentPairing`s (`Data.betaPi_eq_currentPairing`, `Data.beta2_eq_currentPairing`).
+
+## Main statements
+
+* `CoreLean.PairConcrete.Data.hessianDifference_form`, `Data.deltaPiAt_form`, `Data.delta2At_form`:
+  the forms of `K(U, j)`, `Δ'_π(U, j)` and `Δ^{(2)}(U, j)`.
+
+* `CoreLean.PairConcrete.Data.pairForm1_hessLin_gaugeProjection`: **`S-eq:hessian-defect`** on
+  the compressed forms, `⟨A, 𝐇 D φ B⟩ = T(J(U), φ B, A)`, from upstream's
+  `WalkLocal.retainedLandauPhysicalWard`.
+* `CoreLean.PairConcrete.Data.pairForm1_hessianDifference_current`: the form of `K(U, J(U))` is
+  that of `𝐇 - h` on the `𝔤^c`-valued forms (`S-eq:hessian-difference`), an instance of
+  `CoreLean.WilsonLoop.hessianDifferenceForm_eq_sub`.
+* `CoreLean.PairConcrete.Data.stepG1_current`: **`G₁(U, J(U)) = G₁`** (`S-eq:g-one-inverse`), and
+  `Data.stepH1_current`: `H₁(U, J(U)) = H₁`.
+* `CoreLean.QLieC.piF0_mem`: the compressed `0`-forms have their values in `𝔤^c`.
+
+## Implementation notes
+
+* **`Δ^{(2)}(U, j)`.**  In Core `def:landau-operators`(iii) the current enters `Δ^{(2)}` twice:
+  in the pairing `2 ⟨H 𝖢^{(2)}(A), 𝐉⟩` and in `H = G_π Q^*(Q G_π Q^*)⁻¹`, through
+  `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.  The Supplement says that `Δ^{(2)}_π(U, j)` is linear in `j`; this holds
+  when `j` replaces the current in the pairing only, `H` being that of the pair.  `delta2At` is
+  that operator; at `j = J(U)` it is upstream's `Delta2` (`delta2At_current`).
+* **`K(U, j)` is symmetric.**  The form of `S-eq:hessian-difference` is not symmetric for
+  `j ≠ J(U)` (`WilsonLoop.hessianDifferenceForm_apply_sub_apply_swap`); `K(U, j)` is the operator
+  of its symmetric part, as every operator of Core `def:landau-operators` and as the real
+  `WilsonLoop.hessianDifference`.  At `j = J(U)` the form is symmetric on the `𝔤^c`-valued forms
+  (`WilsonLoop.hessianDifferenceForm_apply_swap`), so that nothing changes there.
+* **`φ` and `h`.**  `φ` is the source's `(D^T D)⁻¹ D^T` with upstream's compressed inverse of
+  `D^T D = D^* D` on the `0`-forms; `h` and `K(U, j)` are the symmetric operators of their forms
+  (upstream's `symOp`), as `Δ'_π` and `Δ^{(2)}`.  The identity `G₁(U, J(U)) = G₁` uses no property
+  of `φ` beyond its values in `𝔤^c`: on the compressed forms `𝐇 - h` and `K(U, J(U))` have the same
+  form for every `φ`, by the gauge invariance of the action (`S-eq:hessian-defect`) and the
+  symmetry of `𝐇` (`CoreLean.WilsonLoop.hessianDifferenceForm_eq_sub`).
+* The real counterparts on the `ℓ²` spaces of `𝔤`-valued forms are in
+  `Core/HessianDifference.lean` (`CoreLean.WilsonLoop.hessianDifference`, with `φ = D⁺`); both
+  are instances of the same form `CoreLean.WilsonLoop.hessianDifferenceForm`.
+
+## References
+
+* Supplement `S-prop:current-terms` (steps (a), (b)), `S-eq:g-one-inverse`, `S-eq:step-form`,
+  `S-eq:gauge-invariant-hessian`, `S-eq:hessian-defect`, `S-eq:hessian-difference`.
+* Core `def:landau-operators`, `def:operators`(iv), `thm:landau-operators`(iv).
+-/
+
+open LinearMap (BilinForm)
+
+noncomputable section
+
+namespace CoreLean.QLieC
+
+open SequenceOperators
+
+/-- The compressed `0`-forms have their values in `𝔤^c`. -/
+theorem piF0_mem {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} (ΩD : Set (Site n))
+    (l : Form0 N n) (x : Site n) : piF0 hG ΩD l x ∈ G.lieC := by
+  by_cases hx : x ∈ ΩD
+  · simp only [piF0, LinearMap.coe_mk, AddHom.coe_mk, Set.indicator_of_mem hx]
+    exact proj_mem hG _
+  · simp only [piF0, LinearMap.coe_mk, AddHom.coe_mk, Set.indicator_of_notMem hx]
+    exact (GaugeGroup.mem_lieCSubmodule hG).1 (Submodule.zero_mem _)
+
+end CoreLean.QLieC
+
+namespace CoreLean.PairConcrete
+
+open Lattices SequenceIndex MultiscaleAverages ConcretePairing SequenceAverages SequenceOperators
+  CompressedInverse CriticalSequence
+
+variable {N : ℕ}
+
+/-! ### Generalities -/
+
+section General
+
+variable {M M' : Type*} [AddCommGroup M] [Module ℂ M] [AddCommGroup M'] [Module ℂ M']
+  {n : ℕ} [NeZero n] (a : ℂ)
+
+/-- **The pairing of a bilinear map with a current**: for `B : M → M' → Ω¹`, the bilinear form
+`(x, y) ↦ ⟨B(x, y), j⟩` (`eq:pairing`), as a linear function of the current `j`.  Upstream's
+`betaPi` and `beta2` are of this form. -/
+def currentPairing (B : M →ₗ[ℂ] M' →ₗ[ℂ] Form1 N n) : Form1 N n →ₗ[ℂ] M →ₗ[ℂ] M' →ₗ[ℂ] ℂ where
+  toFun j := B.compr₂ ((pairForm1 a).flip j)
+  map_add' j j' := by ext; simp
+  map_smul' c j := by ext; simp
+
+@[simp]
+theorem currentPairing_apply (B : M →ₗ[ℂ] M' →ₗ[ℂ] Form1 N n) (j : Form1 N n) (x : M) (y : M') :
+    currentPairing a B j x y = pairForm1 a (B x y) j :=
+  rfl
+
+end General
+
+section SymOpLinear
+
+variable {E : Type*} [AddCommGroup E] [Module ℂ E] [FiniteDimensional ℂ E]
+  (BE : BilinForm ℂ E) (hE : BE.Nondegenerate)
+
+/-- Upstream's symmetric operator `symOp BE hE β` of a form `β` (the operator of `½ (β + β^T)`
+relative to `BE`), as a linear map of `β`: the composite of the symmetrisation and of the inverse
+of `BE.toDual hE`. -/
+def symOpLinear : BilinForm ℂ E →ₗ[ℂ] E →ₗ[ℂ] E :=
+  LinearMap.llcomp ℂ E (Module.Dual ℂ E) E (BE.toDual hE).symm.toLinearMap ∘ₗ
+    ((2 : ℂ)⁻¹ • (LinearMap.id + (LinearMap.lflip (R₀ := ℂ)).toLinearMap) :
+      BilinForm ℂ E →ₗ[ℂ] BilinForm ℂ E)
+
+@[simp]
+theorem symOpLinear_apply (β : BilinForm ℂ E) : symOpLinear BE hE β = symOp BE hE β :=
+  rfl
+
+end SymOpLinear
+
+/-! ### The operators at a pair with an independent current -/
+
+namespace Data
+
+variable {S : SeqDom} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
+
+local notation "F0" => Form0 N (SequenceAverages.N0 S)
+local notation "F1" => Form1 N (SequenceAverages.N0 S)
+
+/-- **The gauge parameter** `φ_A = (D^T D)⁻¹ D^T A` (Supplement `S-eq:hessian-difference`), with
+`D = D_U`, its transpose `D^*` for `eq:pairing`, and the inverse of `D^* D` on the compressed
+`0`-forms (upstream's `cinv`, as `G'`). -/
+def gaugeParameter : F1 →ₗ[ℂ] F0 :=
+  cinv (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U) ∘ₗ Ds1L (aC S) d.U
+
+/-- **`Π_D = D φ = D (D^T D)⁻¹ D^T`** (Supplement `S-sec:symbols`, "The operators"). -/
+def gaugeProjection : Module.End ℂ F1 :=
+  D0L (aC S) d.U ∘ₗ d.gaugeParameter hG
+
+omit [NeZero N] in
+theorem gaugeProjection_apply (A : F1) :
+    d.gaugeProjection hG A = D0L (aC S) d.U (d.gaugeParameter hG A) :=
+  rfl
+
+/-- The form `(A', A) ↦ ⟨(1 - Π_D) A', 𝐇 (1 - Π_D) A⟩` of the gauge invariant part of the
+Hessian. -/
+def gaugeInvariantHessianForm : BilinForm ℂ F1 :=
+  (pairForm1 (aC S)).compl₁₂ (1 - d.gaugeProjection hG)
+    (hessLin (aC S) hG (aC_ne S) d.U ∘ₗ (1 - d.gaugeProjection hG))
+
+/-- **The gauge invariant part of the Hessian** `h = (1 - Π_D)^T 𝐇 (1 - Π_D)` (Supplement
+`S-eq:gauge-invariant-hessian`), the symmetric operator of its form `gaugeInvariantHessianForm`. -/
+def gaugeInvariantHessian : Module.End ℂ F1 :=
+  symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) (d.gaugeInvariantHessianForm hG)
+
+/-- **The form `T(j, λ, A) = ½ ⟨X_λ(A), j⟩`** of Supplement `S-eq:hessian-defect`,
+`X_λ(A)(b) = i[λ(b_-), A(b)] - i[A(b), Ad(U_b) λ(b_+)]` (upstream's `defect1`), linear in the
+current `j`. -/
+def hessianDefectForm : F1 →ₗ[ℂ] F0 →ₗ[ℂ] F1 →ₗ[ℂ] ℂ :=
+  (2 : ℂ)⁻¹ • currentPairing (aC S) (defect1 d.U)
+
+omit [NeZero N] in
+@[simp]
+theorem hessianDefectForm_apply (j : F1) (l : F0) (A : F1) :
+    d.hessianDefectForm j l A = 2⁻¹ * pairForm1 (aC S) (defect1 d.U l A) j :=
+  rfl
+
+/-- **The Hessian difference with an independent current** `K(U, j)` (Supplement
+`S-eq:hessian-difference`, `S-eq:g-one-inverse`): the symmetric operator (upstream's `symOp`) of
+the form `β(A', A) = T(j, φ_{A'}, A) + T(j, φ_A, A') - T(j, φ_A, D φ_{A'})`
+(`WilsonLoop.hessianDifferenceForm`), that is of its symmetric part (`hessianDifference_form`),
+linear in `j`.  The source's form is not symmetric for `j ≠ J(U)`
+(`WilsonLoop.hessianDifferenceForm_apply_sub_apply_swap`); we take its symmetric part, as for
+every operator of Core `def:landau-operators`, and as the real `WilsonLoop.hessianDifference`.
+At `j = J(U)` the form is symmetric on the `𝔤^c`-valued forms and `K(U, J(U))` is `𝐇 - h` there
+(`pairForm1_hessianDifference_current`). -/
+def hessianDifference : F1 →ₗ[ℂ] Module.End ℂ F1 :=
+  symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) ∘ₗ
+    WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG) ∘ₗ
+      d.hessianDefectForm
+
+omit [NeZero N] in
+/-- **The form of `K(U, j)`**: `⟨A', K(U, j) A⟩ = ½ (β(A', A) + β(A, A'))`, the symmetric part of
+the form `β` of `S-eq:hessian-difference`. -/
+theorem hessianDifference_form (j A' A : F1) :
+    pairForm1 (aC S) A' (d.hessianDifference hG j A) =
+      2⁻¹ * (WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG)
+          (d.hessianDefectForm j) A' A +
+        WilsonLoop.hessianDifferenceForm (D0L (aC S) d.U) (d.gaugeParameter hG)
+          (d.hessianDefectForm j) A A') := by
+  rw [pairForm1_symm, hessianDifference, LinearMap.comp_apply, LinearMap.comp_apply,
+    symOpLinear_apply, symOp_spec, add_comm]
+
+/-- **`Δ'_π(U, j)`** (Core `def:landau-operators`(i) with `j` in place of `J`): the symmetric
+operator with `⟨A, Δ'_π(U, j) A⟩ = ⟨X(A), j⟩`, linear in `j`. -/
+def deltaPiAt : F1 →ₗ[ℂ] Module.End ℂ F1 :=
+  symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) ∘ₗ
+    currentPairing (aC S) (gaugeDefect S hG d)
+
+omit [NeZero N] in
+/-- Upstream's form `β_π(A, B) = ⟨X(A, B), J⟩` of `Δ'_π` is `currentPairing` at the current of the
+pair. -/
+theorem betaPi_eq_currentPairing :
+    betaPi S hG d = currentPairing (aC S) (gaugeDefect S hG d) d.J :=
+  rfl
+
+omit [NeZero N] in
+/-- `Δ'_π(U, j)` is upstream's `Δ'_π` at the pair `(U, j)`: the current enters `Δ'_π` only through
+the pairing. -/
+theorem deltaPiAt_eq_DeltaPi (j : F1) : d.deltaPiAt hG j = DeltaPi S hG { d with J := j } :=
+  rfl
+
+omit [NeZero N] in
+/-- At the current of the pair, `Δ'_π(U, j)` is upstream's `Δ'_π`. -/
+theorem deltaPiAt_current : d.deltaPiAt hG d.J = DeltaPi S hG d :=
+  rfl
+
+/-- **The form of `Δ'_π(U, j)`** (Core `def:landau-operators`(i)):
+`⟨A, Δ'_π(U, j) A⟩ = ⟨X(A), j⟩`. -/
+theorem deltaPiAt_form (j A : F1) :
+    pairForm1 (aC S) A (d.deltaPiAt hG j A) = pairForm1 (aC S) (gaugeDefect S hG d A A) j := by
+  rw [deltaPiAt_eq_DeltaPi]
+  exact DeltaPi_form S hG { d with J := j } A
+
+/-- **`Δ^{(2)}(U, j)`** (Core `def:landau-operators`(iii) with `j` in place of `J` in the pairing):
+the symmetric operator with `⟨A, Δ^{(2)}(U, j) A⟩ = 2 ⟨H 𝖢^{(2)}(A), j⟩`, linear in `j`.
+
+The reading: `j` replaces the current only in the pairing, and `H = G_π Q^*(Q G_π Q^*)⁻¹` is that
+of the pair `(U, J)`.  In Core `def:landau-operators` `H` depends on `J` through
+`G_π = (Δ_𝖺 - Δ'_π)⁻¹`; the Supplement's claim (`S-eq:g-one-inverse`) that `Δ^{(2)}_π(U, j)` is
+linear in `j` holds under this reading only. -/
+def delta2At : F1 →ₗ[ℂ] Module.End ℂ F1 :=
+  symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) ∘ₗ
+    currentPairing (aC S) ((C2 S d.inN d.log d.U).compr₂ ((2 : ℂ) • Hpi S hG d))
+
+/-- Upstream's form `β_2(A, B) = 2 ⟨H 𝖢^{(2)}(A, B), J⟩` of `Δ^{(2)}` is `currentPairing` at the
+current of the pair. -/
+theorem beta2_eq_currentPairing :
+    beta2 S hG d =
+      currentPairing (aC S) ((C2 S d.inN d.log d.U).compr₂ ((2 : ℂ) • Hpi S hG d)) d.J :=
+  rfl
+
+/-- At the current of the pair, `Δ^{(2)}(U, j)` is upstream's `Δ^{(2)}`. -/
+theorem delta2At_current : d.delta2At hG d.J = Delta2 S hG d :=
+  rfl
+
+/-- **The form of `Δ^{(2)}(U, j)`** (Core `def:landau-operators`(iii)):
+`⟨A, Δ^{(2)}(U, j) A⟩ = 2 ⟨H 𝖢^{(2)}(A), j⟩`, with `H` that of the pair. -/
+theorem delta2At_form (j A : F1) :
+    pairForm1 (aC S) A (d.delta2At hG j A) =
+      2 * pairForm1 (aC S) (Hpi S hG d (C2 S d.inN d.log d.U A A)) j := by
+  rw [pairForm1_symm, delta2At, LinearMap.comp_apply, symOpLinear_apply, symOp_diag,
+    currentPairing_apply, LinearMap.compr₂_apply, LinearMap.smul_apply, map_smul,
+    LinearMap.smul_apply, smul_eq_mul]
+
+/-- **`Δ^{(2)}_π(U, j) = 𝒫^T Δ^{(2)}(U, j) 𝒫`**, linear in `j`. -/
+def delta2piAt : F1 →ₗ[ℂ] Module.End ℂ F1 :=
+  ((LinearMap.llcomp ℂ F1 F1 F1 (PcalT S hG d)).comp
+    ((LinearMap.llcomp ℂ F1 F1 F1).flip (Pcal S hG d))).comp (d.delta2At hG)
+
+theorem delta2piAt_apply (j : F1) :
+    d.delta2piAt hG j = PcalT S hG d ∘ₗ d.delta2At hG j ∘ₗ Pcal S hG d :=
+  rfl
+
+/-- At the current of the pair, `Δ^{(2)}_π(U, j)` is upstream's `Δ^{(2)}_π`. -/
+theorem delta2piAt_current : d.delta2piAt hG d.J = Delta2pi S hG d :=
+  rfl
+
+/-- **`X(U, j) = K(U, j) - Δ'_π(U, j) - Δ^{(2)}_π(U, j)`** (Supplement `S-eq:g-one-inverse`),
+linear in `j`. -/
+def stepDefect : F1 →ₗ[ℂ] Module.End ℂ F1 :=
+  d.hessianDifference hG - d.deltaPiAt hG - d.delta2piAt hG
+
+/-- **`G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹`** on the compressed forms (Supplement
+`S-prop:current-terms`, step (b)); at `j = J(U)` it is upstream's `G₁` (`stepG1_current`). -/
+def stepG1 (j : F1) : Module.End ℂ F1 :=
+  cinv (piF1 hG d.ΩD) (d.gaugeInvariantHessian hG + DRD S hG d +
+    constraintOp S d.inN d.log d.U (d.aa : ℂ) + d.stepDefect hG j)
+
+/-- **`H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`**, as upstream's `H1`. -/
+def stepH1 (j : F1) : (LBond S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] F1 :=
+  Hop (piFun hG (LBond S)) (d.stepG1 hG j) (Qseq S d.inN d.log d.U) (QseqStar S d.inN d.log d.U)
+
+/-! ### At the current of the pair -/
+
+variable {hG d}
+
+omit [NeZero N] in
+/-- `φ` takes its values in the `𝔤^c`-valued `0`-forms. -/
+theorem gaugeParameter_mem_lieC (A : F1) (x : Site (SequenceAverages.N0 S)) :
+    d.gaugeParameter hG A x ∈ G.lieC :=
+  QLieC.piF0_mem hG d.ΩD _ x
+
+omit [NeZero N] in
+/-- At a configuration in `G^c`, `Π_D` maps the `𝔤^c`-valued forms to `𝔤^c`-valued forms. -/
+theorem gaugeProjection_mem_lieC (hU : ∀ μ x, d.U μ x ∈ G.complexified) (A : F1) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) : d.gaugeProjection hG A μ x ∈ G.lieC := by
+  have hu := gaugeParameter_mem_lieC (hG := hG) (d := d) A
+  exact (GaugeGroup.lieCSubmodule hG).smul_mem _
+    ((GaugeGroup.lieCSubmodule hG).sub_mem (GaugeGroup.Ad_mem_lieC hG (hU μ x) (hu _)) (hu x))
+
+/-- **`S-eq:hessian-defect` on the compressed forms**: at a configuration in `G^c` and its current,
+`⟨A, 𝐇 Π_D B⟩ = T(J(U), φ_B, A)` for every `𝔤^c`-valued `A`, from upstream's
+`WalkLocal.retainedLandauPhysicalWard`. -/
+theorem pairForm1_hessLin_gaugeProjection (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    {A : F1} (hA : ∀ μ x, A μ x ∈ G.lieC) (B : F1) :
+    pairForm1 (aC S) A (hessLin (aC S) hG (aC_ne S) d.U (d.gaugeProjection hG B)) =
+      d.hessianDefectForm (current (aC S) hG d.U) (d.gaugeParameter hG B) A := by
+  rw [pairForm1_apply, hessianDefectForm_apply, pairForm1_apply]
+  exact (WalkLocal.retainedLandauPhysicalWard (aC S) hG (aC_ne S) d.U hU _
+    (gaugeParameter_mem_lieC B) A hA).2
+
+/-- **The Hessian difference at the current** (Supplement `S-eq:hessian-difference`): at a
+configuration in `G^c`, on the `𝔤^c`-valued forms, `⟨A', K(U, J(U)) A⟩ = ⟨A', (𝐇 - h) A⟩`. -/
+theorem pairForm1_hessianDifference_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    {A' A : F1} (hA' : ∀ μ x, A' μ x ∈ G.lieC) (hA : ∀ μ x, A μ x ∈ G.lieC) :
+    pairForm1 (aC S) A' (d.hessianDifference hG (current (aC S) hG d.U) A) =
+      pairForm1 (aC S) A' (hessLin (aC S) hG (aC_ne S) d.U A) -
+        pairForm1 (aC S) A' (d.gaugeInvariantHessian hG A) := by
+  set H := hessLin (aC S) hG (aC_ne S) d.U
+  have hH (X) (hX : X ∈ lieForms hG) (Y) (hY : Y ∈ lieForms hG) :
+      pairForm1 (aC S) X (H Y) = pairForm1 (aC S) Y (H X) := by
+    rw [pairForm1_apply, pairForm1_apply]
+    exact pair1_hessOp_symm (aC S) hG (aC_ne S) d.U hX hY
+  have hK {X Y : F1} (hX : X ∈ lieForms hG) (hY : Y ∈ lieForms hG) :=
+    WilsonLoop.hessianDifferenceForm_eq_sub (pairForm1 (aC S)) H (lieForms hG) hH
+      (D0L (aC S) d.U) (d.gaugeParameter hG) (fun A _ ↦ gaugeProjection_mem_lieC hU A)
+      (d.hessianDefectForm (current (aC S) hG d.U))
+      (fun X hX B _ ↦ pairForm1_hessLin_gaugeProjection hU hX B) hX hY
+  rw [hessianDifference_form, hK hA' hA, hK hA hA',
+    pairForm1_symm _ A' (d.gaugeInvariantHessian hG A), gaugeInvariantHessian, symOp_spec,
+    hH A hA A' hA']
+  simp only [gaugeInvariantHessianForm, LinearMap.compl₁₂_apply, LinearMap.comp_apply,
+    LinearMap.sub_apply, one_apply_eq_self, gaugeProjection_apply]
+  ring
+
+/-- On the compressed forms, `h + K(U, J(U))` is the Hessian: at a configuration in `G^c`,
+`π (h + K(U, J(U))) π = π 𝐇 π`, with `π = piF1` the compression. -/
+theorem piF1_comp_gaugeInvariantHessian_add_hessianDifference_current
+    (hU : ∀ μ x, d.U μ x ∈ G.complexified) :
+    piF1 hG d.ΩD ∘ₗ (d.gaugeInvariantHessian hG +
+        d.hessianDifference hG (current (aC S) hG d.U)) ∘ₗ piF1 hG d.ΩD =
+      piF1 hG d.ΩD ∘ₗ hessLin (aC S) hG (aC_ne S) d.U ∘ₗ piF1 hG d.ΩD := by
+  refine LinearMap.ext fun x ↦ sub_eq_zero.1 ((pairForm1_nondegenerate (a0_pos S)).1 _ fun y ↦ ?_)
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, map_sub, LinearMap.sub_apply]
+  rw [piF1_symm, piF1_symm, pairForm1_symm, pairForm1_symm (aC S) _ (piF1 hG d.ΩD y), map_add,
+    pairForm1_hessianDifference_current hU (QLieC.piF1_mem hG _ y) (QLieC.piF1_mem hG _ x)]
+  ring
+
+/-- **`G₁(U, J(U)) = G₁`** (Supplement `S-eq:g-one-inverse`): at a configuration in `G^c` and its
+current, `(h + DRD^* + 𝖺Q^*Q + X(U, J(U)))⁻¹` is upstream's `G₁ = (Δ_𝖺 - Δ'_π - Δ^{(2)}_π)⁻¹`. -/
+theorem stepG1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) : d.stepG1 hG d.J = G1 S hG d := by
+  have key := LinearMap.congr_fun
+    (piF1_comp_gaugeInvariantHessian_add_hessianDifference_current (hG := hG) hU)
+  rw [← hJ] at key
+  simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add] at key
+  rw [stepG1, G1, cinv, cinv]
+  congr 2
+  refine LinearMap.ext fun x ↦ ?_
+  rw [ckern_apply, ckern_apply]
+  congr 1
+  simp only [stepDefect, DA, DeltaA, LinearMap.add_apply, LinearMap.sub_apply, map_add, map_sub,
+    deltaPiAt_current, delta2piAt_current]
+  rw [← key x]
+  abel
+
+/-- **`H₁(U, J(U)) = H₁`**. -/
+theorem stepH1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) : d.stepH1 hG d.J = H1 S hG d := by
+  rw [stepH1, stepG1_current hU hJ, H1]
+
+end Data
+
+end CoreLean.PairConcrete
