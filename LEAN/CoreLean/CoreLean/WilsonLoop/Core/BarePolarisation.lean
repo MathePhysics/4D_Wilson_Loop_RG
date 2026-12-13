@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
+import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.WindowIdentity
@@ -31,8 +32,12 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
 
 ## Main statements
 
-* `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`);
-  **sorried**.
+* `exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean`: on the
+  tori of large side the coset sums are the means over the momenta of one integrand with
+  singularities of degree at most `3` (`S-sec:symbols`, "Symbols"; `S-prop:bare-polarisation`,
+  Step 2); **sorried**.
+* `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`), from the
+  last statement (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`).
 * `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
   the limit of the same on each torus (`annihilates_bareCosetSymbol`).
 * `half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix`: `Ψ_0 = ½ d̂^* Ψ̃_0 d̂`
@@ -108,16 +113,60 @@ def bareCurlSymbol (ξ : Fin 4 → ℝ) : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 
 
 /-! ### The properties of the bare symbols -/
 
+/-- **The coset sums of the bare functional are means over the momenta of one integrand**
+(Supplement `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of each quantity of
+this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜` is the one-loop
+integrand of its Bloch form … For `N` larger than the ranges of the local operators the fibre of
+each operator at `U = 1` is its infinite-volume symbol … We put
+`Π^N(p) := N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"; `S-prop:bare-polarisation`, Step 2: the terms of the
+integrand of `-F_0` have singularities "of degree at most `3` at `ℓ = 0` and `ℓ = -ξ`", and "as
+in Lemma `S-lem:infinite-volume`, with `Cr` in place of `Cr²`", the polarisation is the integral):
+there is an integrand `𝓜` with singularities of degree at most `3` at the points `p' ≡ 0, ∓p`
+(`IsInfiniteVolumeIntegrand {-1, 0, 1} 3`) such that, on the bare tori `(ℤ/K)^4` of large side,
+the coset sum `K^{-4} W_q^* Π_{-F_0} W_q` at every label `q ≠ 0`, of momentum `p`, is the mean
+`K^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)` over the momenta of the torus.
+
+The planned proof is that of `exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean` at
+the level `0`, whose datum `(h(U), 1, D_U)` (`bareLevelFunctional`) is simpler: the symbol is a
+sum of second derivatives along the real plane waves
+(`star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv`); near `0` the functional on each
+block `𝒪 ≠ ℤξ` is the closed form of the `log det` of the blocks, whose second derivative is the
+sum over the characters `χ ∉ ℤψ_q` of a fibre integrand
+(`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually`); a sum over these
+characters is `K^4` times a mean over the momenta (`sum_not_mem_zmultiples_planeWave_eq_torusMean`);
+and the fibres at `U = 1` are the infinite-volume symbols of the bare operators.  The second
+derivatives need `F_0` of class `C²` at `0` on the cosets (`contDiffAt_bareCosetFunctional`).
+The labels with `2q = 0` are included: for the cosets `S-sec:symbols` asks only `p ≢ 0`, and the
+symbol is sesquilinear, the mean over the phases of the plane wave. -/
+theorem exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean :
+    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+      IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M ∧
+      ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
+        planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace q) q =
+          torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K := by
+  have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
+  have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
+  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
+  have _ := @contDiffAt_bareCosetFunctional
+  sorry
+
 /-- **The coset sums of the bare functional converge** (Supplement `S-lem:infinite-volume` for
-`F_0`, as used in `S-prop:bare-polarisation` "for a simple group"): the coset sums
-`bareCosetSymbol G K ξ` tend to `Ψ_0(ξ)` as the side `K` grows through the sides of the tori of
-which `ξ` is a momentum (the statement is empty at the momenta `ξ ∉ ⋃_K (2π/K)ℤ⁴`, where the
-filter is trivial). -/
-theorem tendsto_bareCosetSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (ξ : Fin 4 → ℝ) :
+`F_0`, as used in `S-prop:bare-polarisation`): the coset sums `bareCosetSymbol G K ξ` tend to
+`Ψ_0(ξ)` as the side `K` grows through the sides of the tori of which `ξ` is a momentum.  At the
+momenta `ξ ≢ 0` of a label they are means over the momenta of one integrand
+(`exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean`), which
+converge (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_momentum`); at the other momenta they
+vanish; and the statement is empty at the momenta `ξ ∉ ⋃_K (2π/K)ℤ⁴`, where the filter is
+trivial.  The convergence needs neither the simplicity nor the connectedness of `G`. -/
+theorem tendsto_bareCosetSymbol (ξ : Fin 4 → ℝ) :
     Tendsto (fun K : ℕ+ ↦ bareCosetSymbol G K ξ) (torusSides {WithLp.toLp 2 ξ})
       (𝓝 (bareSymbol G ξ)) := by
-  sorry
+  obtain ⟨M, hM, hMeq⟩ :=
+    exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean G
+  exact hM.tendsto_atMomentum_limUnder (by norm_num)
+    (f := fun K q ↦ if q = 0 then 0 else
+      planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace q) q)
+    (hMeq.mono fun K hK q hq ↦ (ite_eq_right hq).trans (hK q hq)) (fun _ ↦ ite_eq_left rfl) ξ
 
 /-- **`Ψ_0` is transverse to the gradients** (Supplement `S-prop:bare-polarisation`, Step 4:
 "`Ψ_0 v̌ = 0` and `Ψ_0` is Hermitian", by the gauge invariance of `F_0` under the gauge
@@ -128,7 +177,7 @@ which annihilates `v` (`annihilates_bareCosetSymbol`), a closed condition. -/
 theorem annihilates_bareSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     {ξ : Fin 4 → ℝ} (hξ : (torusSides {WithLp.toLp 2 ξ}).NeBot) :
     (bareSymbol G ξ).Annihilates (d1sym ξ) :=
-  (isClosed_setOf_annihilates (d1sym ξ)).mem_of_tendsto (tendsto_bareCosetSymbol G hsimple ξ)
+  (isClosed_setOf_annihilates (d1sym ξ)).mem_of_tendsto (tendsto_bareCosetSymbol G ξ)
     (.of_forall fun K ↦ annihilates_bareCosetSymbol G hsimple K ξ)
 
 /-- **`Ψ_0 = ½ d̂^* Ψ̃_0 d̂`** (Supplement `S-prop:bare-polarisation`, Step 4, with the factor `½`
