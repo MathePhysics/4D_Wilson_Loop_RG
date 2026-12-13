@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 import CoreLean.WilsonLoop.Core.LevelLiftPolarisation
 import CoreLean.WilsonLoop.Core.RealRegimeGauge
+import CoreLean.WilsonLoop.Core.ScalesCellCentres
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 
 /-!
@@ -29,8 +30,6 @@ fields `B` near `0`:
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeGrid.centreIdx h`: the cube of a grid `g` at the centre of a cube of a
-  coarser grid, an additive map of the indices, with the same centre (`CubeGrid.centre_centreIdx`).
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelTranslationHom P n m j`: the translations of
   `T^{(n+1)}` read on `T^{(j+1)}`, the translations through which the levels of the step `n + 1`
   are decomposed into the Bloch cosets of the top lattice; the identity at the top
@@ -60,7 +59,8 @@ fields `B` near `0`:
 * **The translations of the levels.**  The levels of the step `n + 1` are decomposed with the
   translations of the top lattice `T^{(n+1)}`, read on `T^{(j+1)}` through maps `φ j` whose cells
   have the centres of the cells of `φ n` (the hypothesis `hφ`); `levelTranslationHom` is such a
-  family (`centre_levelTranslationHom_eq_centre_last`).
+  family (`centre_levelTranslationHom_eq_centre_last`), the reading of the centres of the cells
+  (`Scales.cellCentreHom`).
 * **The background field.**  `levelLandauConfig` is read from the Landau-gauge background field
   at the trivial base, which rests on the sorried theorem
   `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`
@@ -83,34 +83,6 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
 
-/-! ### The translations of two grids -/
-
-namespace CubeGrid
-
-variable {n : ℕ} [NeZero n] {g g' : CubeGrid n}
-
-/-- **The cube of `g` at the centre of a cube of a coarser grid `g'`**, an additive map of the
-indices: the shift of the refinement of the translation by `c` (`CubeGrid.refineSymm`).  The
-centres of the cubes of both grids are additive
-(`CubeGrid.centre_add`), and those of `g'` are centres of cubes of `g`
-(`CubeGrid.centre_cubeOf_centre`). -/
-def centreIdx (h : g.side ∣ g'.side) : g'.Idx →+ g.Idx :=
-  AddMonoidHom.mk' (fun c ↦ g.cubeOf (g'.centre c)) fun c c' ↦ centre_injective <| by
-    rw [g.centre_add, centre_cubeOf_centre (g := g) h, centre_cubeOf_centre (g := g) h,
-      centre_cubeOf_centre (g := g) h, g'.centre_add]
-
-theorem centreIdx_apply (h : g.side ∣ g'.side) (c : g'.Idx) :
-    centreIdx h c = g.cubeOf (g'.centre c) :=
-  rfl
-
-/-- The centre of the cube `centreIdx h c` of `g` is the centre of the cube `c` of `g'`. -/
-@[simp]
-theorem centre_centreIdx (h : g.side ∣ g'.side) (c : g'.Idx) :
-    g.centre (centreIdx h c) = g'.centre c :=
-  centre_cubeOf_centre (g := g) h c
-
-end CubeGrid
-
 /-- **A configuration is fixed by a symmetry iff it is fixed by its inverse**: the pull-back of
 the configurations is a right action (`LatticeSymm.act_mul`). -/
 theorem LatticeSymm.act_inv_eq_self_iff {N n : ℕ} [NeZero n] (h : LatticeSymm n)
@@ -128,9 +100,14 @@ namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
 
+/-- The torus of the chain for the step `n + 1` has the orders of averages `k = n + 1`. -/
+@[simp]
+theorem chainScales_k (n m : ℕ) : (P.chainScales n m).k = n + 1 :=
+  rfl
+
 /-- **The translations of `T^{(n+1)}` read on `T^{(j+1)}`** on the torus `𝕋_m` of the chain for
 the step `n + 1`: the cell of the level `j + 1 ≤ n + 1` at the centre of a cell of `T^{(n+1)}`
-(`CubeGrid.centreIdx`), `0` above the step.  The cell has the centre of the cell of `T^{(n+1)}`
+(`Scales.cellCentreHom`), `0` above the step.  The cell has the centre of the cell of `T^{(n+1)}`
 (`centre_levelTranslationHom`), so that the translations by both have the same lift to the fine
 lattice and the levels of the step are decomposed into the Bloch cosets of the top lattice
 (`centre_levelTranslationHom_eq_centre_last`, the hypothesis `hφ` of
@@ -138,13 +115,15 @@ lattice and the levels of the step are decomposed into the Bloch cosets of the t
 def levelTranslationHom (n m j : ℕ) :
     Site ((P.chainScales n m).cellNum (n + 1)) →+ Site ((P.chainScales n m).cellNum (j + 1)) :=
   if hj : j ≤ n then
-    -- `show` gives the branch the type of the sites (a type ascription would keep that of the
-    -- indices of the grids), so that `dite` can be rewritten in `centre_levelTranslationHom`
-    show Site _ →+ Site _ from CubeGrid.centreIdx
-      (g := (P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m ⟨j, Nat.lt_succ_of_le hj⟩))
-      (g' := (P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n)))
-      (Scales.cells_side_dvd_cells _ _ (Nat.succ_le_succ hj))
+    (P.chainScales n m).cellCentreHom (Nat.succ_le_succ hj) (P.succ_le_chainScales_k m (Fin.last n))
   else 0
+
+/-- `levelTranslationHom` at a level `j ≤ n` is the reading of the centres of the cells. -/
+theorem levelTranslationHom_of_le {n m j : ℕ} (hj : j ≤ n) :
+    P.levelTranslationHom n m j =
+      (P.chainScales n m).cellCentreHom (Nat.succ_le_succ hj)
+        (P.succ_le_chainScales_k m (Fin.last n)) :=
+  dite_eq_left hj
 
 /-- The cell of `levelTranslationHom` has the centre of the cell of `T^{(n+1)}`. -/
 theorem centre_levelTranslationHom {n : ℕ} (m : ℕ) (j : Fin (n + 1))
@@ -152,17 +131,13 @@ theorem centre_levelTranslationHom {n : ℕ} (m : ℕ) (j : Fin (n + 1))
     ((P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j)).centre
         (P.levelTranslationHom n m j a) =
       ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))).centre a := by
-  rw [levelTranslationHom, dite_eq_left_of_eq_true (eq_true j.is_le)]
-  exact CubeGrid.centre_centreIdx
-    (g := (P.chainScales n m).cells (j + 1) (P.succ_le_chainScales_k m j))
-    (g' := (P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n)))
-    (Scales.cells_side_dvd_cells _ _ (Nat.succ_le_succ j.is_le)) a
+  rw [P.levelTranslationHom_of_le j.is_le]
+  exact Scales.centre_cellCentreHom _ _ _ a
 
 /-- At the top level `levelTranslationHom` is the identity. -/
 @[simp]
 theorem levelTranslationHom_self (n m : ℕ) : P.levelTranslationHom n m n = AddMonoidHom.id _ :=
-  AddMonoidHom.ext fun y ↦ CubeGrid.centre_injective <| by
-    simpa only [Fin.val_last] using P.centre_levelTranslationHom m (Fin.last n) y
+  (P.levelTranslationHom_of_le le_rfl).trans (Scales.cellCentreHom_self _ _)
 
 /-- **The levels read the translations of `T^{(n+1)}` with the same centres**: the family
 `levelTranslationHom` satisfies the hypothesis `hφ` of

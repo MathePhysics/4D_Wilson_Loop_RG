@@ -1,7 +1,6 @@
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
-import CoreLean.WilsonLoop.Core.VariationalCovariance
 
 /-!
 # The translations of the top lattice on the levels of the chain
@@ -11,16 +10,19 @@ step `n + 1` on the torus `𝕋_m` are decomposed into the Bloch cosets of a mom
 lattice `T^{(n+1)}`, so the translations of every level `T^{(j)}` are those of `T^{(n+1)}`, read
 on `T^{(j)}`: the translation by `a ∈ T^{(n+1)}` is the translation of `T^{(j)}` by the point at
 the centre of the cell of `a`, which is `L^{n+1-j} a`.  This file defines this family on
-upstream's tower of lattices (`towerTranslationHom`), relates it to the family
+upstream's tower of lattices (`towerTranslationHom`, from the centres of the cells,
+`Scales.cellCentreHom`), relates it to the family
 `levelTranslationHom` on which the normalisations are restricted (`ψ_{j+1} = φ_j`, hence
 `ψ_j = L φ_j`), and proves what the coset machinery asks of it:
 
 * the steps intertwine it, `L ψ_{j+1} = ψ_j` (`up_towerTranslationHom`);
 * at a configuration invariant under the lift of a translation of `T^{(n+1)}`, every averaged
   configuration `M^j(U)` is invariant under its translation of `T^{(j)}`
-  (`translate_Mpow_towerTranslationHom`, from `MultiscaleAverages.Mpow_translate`), so that the
-  operators `h(U)`, `Q̃_j`, `D̄_j` of the levels commute with `T_p`
-  (`isKerIntertwining_chainLevelStep` and its companions);
+  (`IsTopTranslationInvariant`, `translate_Mpow_towerTranslationHom`, from
+  `MultiscaleAverages.Mpow_translate`), so that the operators `h(U)`, `Q̃_j`, `D̄_j` of the levels
+  commute with `T_p` (`isKerIntertwining_chainLevelStep` and its companions), in particular at
+  `U(B)` for `B` near `0`
+  (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`);
 * the telescoping of `Σ_{j ≤ n} log Z^{(j)}` along `U_{n+1}(e^{iB})` holds with the functionals
   `F_j` and the terms of the current `𝒥^{(j)}` of the operators of the levels at `U(B)`, all
   translations being read from one homomorphism into `T^{(n+1)}`
@@ -28,10 +30,10 @@ upstream's tower of lattices (`towerTranslationHom`), relates it to the family
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Scales.cellCentreHom S hji hi`: the point of `T^{(j)}` at the centre of the
-  cell of a point of `T^{(i)}`, `j ≤ i`, an additive map.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.towerTranslationHom P n m j`: **`ψ_j`**, the
   translations of `T^{(n+1)}` read on the lattice `T^{(j)}` of upstream's tower, `j ≤ n + 1`.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.IsTopTranslationInvariant P n m U a`: the fine
+  configuration `U` is fixed by the lift of the translation by `a ∈ T^{(n+1)}`.
 
 ## Main statements
 
@@ -40,20 +42,28 @@ upstream's tower of lattices (`towerTranslationHom`), relates it to the family
   and `ψ_j = L φ_j`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
   the cell of `a`.
-* `ZeroCouplingSetting.translate_Mpow_towerTranslationHom`: the averaged configurations of an
+* `ZeroCouplingSetting.isTopTranslationInvariant_iff_translate`,
+  `ZeroCouplingSetting.translate_Mpow_towerTranslationHom`: the averaged configurations of an
   invariant configuration are invariant.
 * `ZeroCouplingSetting.isKerIntertwining_chainLevelStep`,
   `isKerIntertwining_chainLevelGaugeAction`, `isKerIntertwining_chainGaugeInvariantHessian`: the
   operators of the levels commute with `T_p = ker ψ₀`.
+* `eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`: **the operators of the
+  levels at `U(B)` commute with the translations which fix `B`**.
 * `eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`: **the
   telescoping of Step 1 at the operators of the levels at `U(B)`**.
 
 ## Implementation notes
 
-`ψ_j` is defined through the centres of the cells (`Scales.cellCentreHom`), uniformly in
-`j ≤ n + 1`, rather than as the iterate of `up`: the centres are additive, and every identity
-follows from the injectivity of the centres (`CubeGrid.centre_injective`) and
-`centre_scaleSite` (`L y` has the centre of `y`).  Above `n + 1` it is `0`.
+* `ψ_j` is defined through the centres of the cells (`Scales.cellCentreHom`), uniformly in
+  `j ≤ n + 1`, rather than as the iterate of `up`: the centres are additive, and every identity
+  follows from those of `Scales.cellCentreHom` (`Scales.up_cast_cellCentreHom_succ`: `L y` has the
+  centre of `y`).  Above `n + 1` it is `0`.  The family `φ_j = levelTranslationHom` of the
+  normalisations is the same reading, on the lattices of the scales (`towerTranslationHom_succ`);
+  the terms of the current `levelBlochCurrentTerm` still take both families, and deriving `φ` from
+  `ψ` there is left to a later refactor.
+* `Q̃_j` here is the real compression of the step `Q(M^j U)` of the levels (`chainLevelStep`), not
+  the Supplement's `\tilde Q`, the plain average.
 
 ## References
 
@@ -73,37 +83,6 @@ open _root_.CoreLean.GaugeGroup MultiscaleAverages StraightExtension
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
-/-! ### The centres of the cells of the levels -/
-
-namespace Scales
-
-variable (S : Scales) {i j : ℕ}
-
-/-- **The point of `T^{(j)}` at the centre of the cell of a point of `T^{(i)}`**, `j ≤ i ≤ k`
-(Core `def:lattices`): the cell of the grid of `T^{(j)}` which contains the centre of the cell of
-`a` (`CubeGrid.centreIdx`), the point `L^{i-j} a`, an additive map. -/
-def cellCentreHom (hji : j ≤ i) (hi : i ≤ S.k) : Site (S.cellNum i) →+ Site (S.cellNum j) :=
-  -- `show` gives the map the type of the sites rather than that of the indices of the grids
-  show Site _ →+ Site _ from CubeGrid.centreIdx (g := S.cells j (hji.trans hi))
-    (g' := S.cells i hi) (S.cells_side_dvd_cells _ _ hji)
-
-/-- The cell of `cellCentreHom hji hi a` has the centre of the cell of `a`. -/
-@[simp]
-theorem centre_cellCentreHom (hji : j ≤ i) (hi : i ≤ S.k) (a : Site (S.cellNum i)) :
-    (S.cells j (hji.trans hi)).centre (S.cellCentreHom hji hi a) = (S.cells i hi).centre a :=
-  CubeGrid.centre_centreIdx (g := S.cells j (hji.trans hi)) (g' := S.cells i hi)
-    (S.cells_side_dvd_cells _ _ hji) a
-
-/-- **`cellCentreHom hji hi a` is the point of `T^{(j)}` whose cell has the centre of the cell
-of `a`.** -/
-theorem eq_cellCentreHom_iff {hji : j ≤ i} {hi : i ≤ S.k} {a : Site (S.cellNum i)}
-    {x : Site (S.cellNum j)} :
-    x = S.cellCentreHom hji hi a ↔ (S.cells j (hji.trans hi)).centre x = (S.cells i hi).centre a :=
-  ⟨fun h ↦ h ▸ S.centre_cellCentreHom hji hi a,
-    fun h ↦ CubeGrid.centre_injective (h.trans (S.centre_cellCentreHom hji hi a).symm)⟩
-
-end Scales
-
 namespace ZeroCouplingSetting
 
 variable (P : ZeroCouplingSetting G L)
@@ -112,7 +91,7 @@ variable (P : ZeroCouplingSetting G L)
 
 /-- The levels `j ≤ n + 1` are orders of averages of the torus of the step `n + 1`. -/
 theorem le_chainScales_k {n j : ℕ} (m : ℕ) (hj : j ≤ n + 1) : j ≤ (P.chainScales n m).k :=
-  hj
+  hj.trans_eq (P.chainScales_k n m).symm
 
 /-- **The translations of `T^{(n+1)}` read on the lattice `T^{(j)}` of upstream's tower**, `ψ_j`
 (Supplement `S-sec:symbols`, "Cosets", Step 1 of `S-prop:one-loop-window`), on the torus `𝕋_m` of
@@ -159,24 +138,17 @@ theorem towerTranslationHom_succ {n m j : ℕ} (hj : j ≤ n)
     (P.centre_levelTranslationHom m ⟨j, Nat.lt_succ_of_le hj⟩ a)
 
 /-- **`L ψ_{j+1} = ψ_j`**: upstream's `up` from `T^{(j+1)}` to `T^{(j)}` maps the translations of
-the top lattice on `T^{(j+1)}` to those on `T^{(j)}`, at every level `j + 1 ≤ n + 1`; the point
-`L y` has the centre of the cell of `y` (`centre_scaleSite`).  This is the hypothesis under which
+the top lattice on `T^{(j+1)}` to those on `T^{(j)}`, at every level `j + 1 ≤ n + 1`
+(`Scales.up_cast_cellCentreHom_succ`).  This is the hypothesis under which
 the steps `Q̃_j` intertwine the translations of the levels (`isIntertwiningMap_levelStep`). -/
 theorem up_towerTranslationHom {n m j : ℕ} (hj : j ≤ n)
     (a : Site ((P.chainScales n m).cellNum (n + 1))) :
     up (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j
         (P.towerTranslationHom n m (j + 1) a) =
       P.towerTranslationHom n m j a := by
-  have hj1 : j + 1 ≤ n + 1 := Nat.succ_le_succ hj
-  have hL : (P.chainScales n m).L * (P.chainScales n m).cellNum (j + 1) =
-      (P.chainScales n m).cellNum j :=
-    (P.chainScales n m).L_mul_cellNum_succ (by simp only [Scales.torusChain]; omega)
-  rw [P.towerTranslationHom_apply hj1, Scales.up_cast_eq_cast_scaleSite hj1 _
-    (hL.trans (Scales.cellNum_eq_nn (P.le_chainScales_k m (by omega)))), ← Site.cast_cast hL,
-    Site.cast_eq_natCast_val hL]
-  refine (P.towerTranslationHom_eq_cast_of_centre (by omega) ?_).symm
-  rw [centre_scaleSite j hj1]
-  exact Scales.centre_cellCentreHom _ _ _ a
+  rw [P.towerTranslationHom_apply (Nat.succ_le_succ hj),
+    P.towerTranslationHom_apply (Nat.le_succ_of_le hj)]
+  exact Scales.up_cast_cellCentreHom_succ _ (Nat.succ_le_succ hj) _ a
 
 /-- **`ψ_j = L φ_j`** (Step 1 of `S-prop:one-loop-window`): the translations of `T^{(n+1)}` on the
 lattice `T^{(j)}` of the tower are `L` times those on `T^{(j+1)}` through which the normalisation
@@ -201,19 +173,36 @@ theorem towerTranslationHom_zero (n m : ℕ) (a : Site ((P.chainScales n m).cell
 
 /-! ### The averaged configurations of an invariant configuration -/
 
-/-- **The fine configuration read on the tower is invariant under `ψ_0 a`** when it is invariant
-under the lift of the translation by `a ∈ T^{(n+1)}`: the inverse of the lift is the translate by
-the centre of `a` (`CubeGrid.act_liftSymm_translation_inv`). -/
-theorem translate_towerConfig_towerTranslationHom {n m : ℕ}
-    {U : Config N (P.chainScales n m).size} {a : Site ((P.chainScales n m).cellNum (n + 1))}
-    (hU : AverageHolo.act (((P.chainScales n m).cells (n + 1)
-      (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation a)).bond U = U) :
-    translate (P.towerConfig n m U) (P.towerTranslationHom n m 0 a) = P.towerConfig n m U := by
+/-- **A fine configuration invariant under a translation of the top lattice** (Supplement
+`S-sec:symbols`, "Cosets", `S-lem:top-taylor`(i)): on the torus `𝕋_m` of the chain for the step
+`n + 1`, the lift to the fine lattice of the translation by `a ∈ T^{(n+1)}` fixes `U`. -/
+def IsTopTranslationInvariant (n m : ℕ) (U : Config N (P.chainScales n m).size)
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) : Prop :=
+  AverageHolo.act (((P.chainScales n m).cells (n + 1)
+    (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation a)).bond U = U
+
+/-- **`U` is invariant under the translation by `a` of the top lattice iff the fine configuration
+read on the tower is invariant under `ψ_0 a`**: the inverse of the lift is the translate by the
+centre of `a` (`CubeGrid.act_liftSymm_translation_inv`). -/
+theorem isTopTranslationInvariant_iff_translate {n m : ℕ} {U : Config N (P.chainScales n m).size}
+    {a : Site ((P.chainScales n m).cellNum (n + 1))} :
+    P.IsTopTranslationInvariant n m U a ↔
+      translate (P.towerConfig n m U) (P.towerTranslationHom n m 0 a) = P.towerConfig n m U := by
   have e := CubeGrid.act_liftSymm_translation_inv
     ((P.chainScales n m).cells (n + 1) (P.succ_le_chainScales_k m (Fin.last n))) a U
-  rw [(LatticeSymm.act_inv_eq_self_iff _ _).2 hU] at e
-  rw [towerTranslationHom_zero, towerConfig, ← Config.cast_translate]
-  exact congrArg _ e.symm
+  rw [IsTopTranslationInvariant, ← LatticeSymm.act_inv_eq_self_iff, e, towerTranslationHom_zero,
+    towerConfig, ← Config.cast_translate]
+  refine ⟨congrArg _, fun h ↦ ?_⟩
+  simpa only [Config.cast_cast, Config.cast_rfl] using
+    congrArg (Config.cast (P.chainScales n m).size_eq_nn.symm) h
+
+/-- **The fine configuration read on the tower is invariant under `ψ_0 a`** when it is invariant
+under the lift of the translation by `a ∈ T^{(n+1)}`. -/
+theorem translate_towerConfig_towerTranslationHom {n m : ℕ}
+    {U : Config N (P.chainScales n m).size} {a : Site ((P.chainScales n m).cellNum (n + 1))}
+    (hU : P.IsTopTranslationInvariant n m U a) :
+    translate (P.towerConfig n m U) (P.towerTranslationHom n m 0 a) = P.towerConfig n m U :=
+  P.isTopTranslationInvariant_iff_translate.1 hU
 
 /-- **The averaged configurations of an invariant configuration are invariant** (Supplement
 `S-sec:symbols`, "Cosets": "every operator above is a translation-covariant function of the
@@ -224,9 +213,7 @@ of `T^{(j)}`, for any domain `inN` and logarithm `log` of the averages
 theorem translate_Mpow_towerTranslationHom (inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop)
     (log : (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin N) (Fin N) ℂ) {n m : ℕ}
     {U : Config N (P.chainScales n m).size} {a : Site ((P.chainScales n m).cellNum (n + 1))}
-    (hU : AverageHolo.act (((P.chainScales n m).cells (n + 1)
-      (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation a)).bond U = U)
-    {j : ℕ} (hj : j ≤ n + 1) :
+    (hU : P.IsTopTranslationInvariant n m U a) {j : ℕ} (hj : j ≤ n + 1) :
     translate (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
         inN log (P.towerConfig n m U) j) (P.towerTranslationHom n m j a) =
       Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k inN log
@@ -249,9 +236,7 @@ variable {n m : ℕ} {H : Type*} [AddCommGroup H]
 the top lattice, the step `Q̃_j`, `j + 1 ≤ n + 1`, intertwines the translations `ψ_j ∘ θ` and
 `ψ_{j+1} ∘ θ` of the levels restricted to `T_p` (`isIntertwiningMap_levelStep`). -/
 theorem isKerIntertwining_chainLevelStep
-    (hU : ∀ y ∈ ψ₀.ker, AverageHolo.act (((P.chainScales n m).cells (n + 1)
-      (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation (θ y))).bond U =
-        U)
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {j : ℕ} (hj : j ≤ n) :
     (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
@@ -265,9 +250,7 @@ theorem isKerIntertwining_chainLevelStep
 /-- **`D̄_j` at an invariant configuration commutes with `T_p`** (Supplement `S-sec:symbols`,
 "Cosets"), at every level `j ≤ n + 1` (`isIntertwiningMap_levelGaugeAction`). -/
 theorem isKerIntertwining_chainLevelGaugeAction
-    (hU : ∀ y ∈ ψ₀.ker, AverageHolo.act (((P.chainScales n m).cells (n + 1)
-      (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation (θ y))).bond U =
-        U)
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {j : ℕ} (hj : j ≤ n + 1) :
     (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
@@ -279,9 +262,7 @@ theorem isKerIntertwining_chainLevelGaugeAction
 /-- **`h(U) = (1 - Π_D) 𝐇 (1 - Π_D)` at an invariant configuration commutes with `T_p`**
 (Supplement `S-sec:symbols`, "Cosets"; `isIntertwiningMap_gaugeInvariantHessian`). -/
 theorem isKerIntertwining_chainGaugeInvariantHessian
-    (hU : ∀ y ∈ ψ₀.ker, AverageHolo.act (((P.chainScales n m).cells (n + 1)
-      (P.succ_le_chainScales_k m (Fin.last n))).liftSymm (LatticeSymm.translation (θ y))).bond U =
-        U) :
+    (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) :
     (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
       (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace)
@@ -290,6 +271,47 @@ theorem isKerIntertwining_chainGaugeInvariantHessian
     fun k ↦ P.translate_towerConfig_towerTranslationHom (hU _ (Multiplicative.toAdd k).2)
 
 end ZeroCouplingSetting
+
+/-! ### The operators of the levels at `U(B)` commute with `T_p` -/
+
+/-- **The operators of the levels at `U(B)` commute with the translations which fix `B`**
+(Supplement `S-prop:one-loop-window`, Step 1: "The configuration `U(τ)` is invariant under the
+translations of `T^{(k)}` which fix `B`, so that every operator in these factors commutes with
+them"; `S-sec:symbols`, "Cosets"): in the regime, on every torus of the chain which admits the step
+`n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, for every group `H` acting on
+`T^{(n+1)}` by the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`,
+the operators `h(U(B))`, `Q̃_j(U(B))`, `j ≤ n`, and `D̄_j(U(B))`, `j ≤ n + 1`, intertwine the
+translations `ψ_j ∘ θ` of the levels restricted to `T_p`: `U(B)` is invariant under the lifts of
+these translations (`eventually_act_levelLandauConfig_eq_self`). -/
+theorem eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, ∀ {H : Type*} [AddCommGroup H]
+          (θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))) (ψ₀ : AddChar H ℂ),
+          (∀ y ∈ ψ₀.ker, (LatticeSymm.translation (θ y)).fieldEquiv _ B = B) →
+            (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+                G.lieInput_of_compactSpace).IsKerIntertwining
+              (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+                G.lieInput_of_compactSpace) ψ₀
+              (P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B)) ∧
+            (∀ j ≤ n, (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+                G.lieInput_of_compactSpace).IsKerIntertwining
+              (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ)
+                G.lieInput_of_compactSpace) ψ₀
+              (P.chainLevelStep n m (P.chainLandauConfig n m B) j)) ∧
+            ∀ j ≤ n + 1, (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+                G.lieInput_of_compactSpace).IsKerIntertwining
+              (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+                G.lieInput_of_compactSpace) ψ₀
+              (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j) := by
+  filter_upwards [eventually_act_levelLandauConfig_eq_self] with P hP n m hm
+  filter_upwards [hP n m hm n le_rfl] with B hB H _ θ ψ₀ hθ
+  have hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m (P.chainLandauConfig n m B) (θ y) :=
+    fun y hy ↦ hB (θ y) (hθ y hy)
+  exact ⟨P.isKerIntertwining_chainGaugeInvariantHessian hU,
+    fun j hj ↦ P.isKerIntertwining_chainLevelStep hU hj,
+    fun j hj ↦ P.isKerIntertwining_chainLevelGaugeAction hU hj⟩
 
 /-! ### The telescoping at the operators of the levels at `U(B)` -/
 

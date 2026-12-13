@@ -475,8 +475,8 @@ theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
 (`Core/LevelOperators.lean`), and the telescoping holds at them at `U(B)`, all translations being
 read from those of `T^{(n+1)}`
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
-they commute with `T_p` (`ZeroCouplingSetting.isKerIntertwining_chainLevelStep` and its
-companions), and the composite of the steps is the compression of `Q_j(U(B))`
+they commute with `T_p` (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`),
+and the composite of the steps is the compression of `Q_j(U(B))`
 (`eventually_seqComp_chainLevelStep_chainLandauConfig`).  What is not formalised is the coarse
 gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, the symbols built
 from the operators, and the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and
@@ -531,11 +531,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   -- coarse gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, for
   -- `blochCurrentTerm_eq_sub_log_oneLoopFactor`
   have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional.{0}
-  have _ := @ZeroCouplingSetting.up_towerTranslationHom
-  have _ := @ZeroCouplingSetting.isKerIntertwining_chainLevelStep.{0}
-  have _ := @ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAction.{0}
-  have _ := @ZeroCouplingSetting.isKerIntertwining_chainGaugeInvariantHessian.{0}
-  have _ := @eventually_act_levelLandauConfig_eq_self
+  have _ := @eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig.{0}
   have _ := @eventually_seqComp_chainLevelStep_chainLandauConfig
   have _ := @blochCurrentTerm_eq_sub_log_oneLoopFactor.{0, 0, 0}
   sorry

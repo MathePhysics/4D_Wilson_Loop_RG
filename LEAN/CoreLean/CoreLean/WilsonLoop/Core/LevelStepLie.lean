@@ -2,6 +2,8 @@ import CoreLean.QLie
 import CoreLean.SS6c
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
+import CoreLean.WilsonLoop.Core.NormsContinuous
+import CoreLean.WilsonLoop.Core.ScalesCellCentres
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
 
@@ -40,9 +42,11 @@ the tori of the chain), in particular at the configuration `U(B)` in the Landau 
 
 ## Implementation notes
 
-`U(B)` is read from the Landau-gauge background field at the trivial base, which rests on the
-sorried theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`; the results on
-`U(B)` inherit it, the others do not.
+* `Q̃_j` here is the real compression of the step `Q(M^j U)` of the levels (`levelStep`,
+  `chainLevelStep`), not the Supplement's `\tilde Q`, the plain average.
+* `U(B)` is read from the Landau-gauge background field at the trivial base, which rests on the
+  sorried theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`; the results on
+  `U(B)` inherit it, the others do not.
 
 ## References
 
@@ -122,18 +126,6 @@ theorem exists_pos_seqComp_levelStep [NeZero N] {G : GaugeGroup N} (hG : G.LieIn
   exact ⟨c, hc, fun m k inN log U j hU ↦ seqComp_levelStep hG h m k inN log U fun i hi ↦
     hQ _ (hU i hi).1 (hU i hi).2.1 (hU i hi).2.2⟩
 
-/-- **The lattices of the levels below the top hold the boxes of the relative averages**: on the
-scales of a run, `nn i ≥ 4h + 4` for `i < k`, with `h` the half-width of the blocks. -/
-theorem Scales.four_mul_blockRadius_add_four_le_nn (S : Scales) {i : ℕ} (hi : i < S.k) :
-    4 * S.blockRadius + 4 ≤ nn S.blockRadius S.mT S.k i := by
-  have hL := S.L_eq_two_mul_blockRadius_add_one
-  have h3 := S.three_le_L
-  have h2 : S.L ^ 2 ≤ S.L ^ (S.mT + (S.k - i)) :=
-    Nat.pow_le_pow_right (by omega) (by have := S.one_le_mT; omega)
-  unfold nn
-  rw [← hL]
-  nlinarith
-
 namespace ZeroCouplingSetting
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
@@ -142,41 +134,34 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 (Core `eq:composite-linear-part`, Supplement `S-sec:symbols`, "The operators": the `j`-fold average
 of the functionals `F_j` is the linear part `Q_j(U)` of the relative average of the order `j`):
 there is `c > 0`, depending on `G` and `L` only, such that for every setting, on every torus of
-the chain for the step `n + 1`, at every configuration `U` with values in `G` whose averaged
-configurations `M^i(U)`, `i ≤ n`, have plaquettes within `c` of `1`, the composite
-`Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels (`chainLevelStep`) is the compression of `Q_j(U)`,
-`j ≤ n + 1`.  The averages of a
+the chain for the step `n + 1`, at every configuration `U` with values in `G` and every level
+`j ≤ n + 1` such that the averaged configurations `M^i(U)`, `i < j`, have plaquettes within `c` of
+`1`, the composite `Q̃_{j-1} ⋯ Q̃_0` of the steps of the levels (`chainLevelStep`) is the
+compression of `Q_j(U)`.  The averages of a
 configuration with values in `G` have values in `G` (`isGField_Mpow_inBall`). -/
 theorem exists_pos_seqComp_chainLevelStep :
     ∃ c : ℝ, 0 < c ∧ ∀ (P : ZeroCouplingSetting G L) (n m : ℕ)
-      (U : Config N (P.chainScales n m).size), LatticeKappa.IsGField G U →
-      (∀ i ≤ n, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
+      (U : Config N (P.chainScales n m).size), LatticeKappa.IsGField G U → ∀ j ≤ n + 1,
+      (∀ i < j, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
         (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
           (P.towerConfig n m U) i) μ ν z : GLN) : Mat) - 1) ≤ c) →
-      ∀ j ≤ n + 1, seqComp (P.chainLevelStep n m U) j =
+      seqComp (P.chainLevelStep n m U) j =
         LieSpace.compressForm1L2 G.lieInput_of_compactSpace
           ((Qcomp (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
             (Average.InBall P.r) Average.logU (P.towerConfig n m U) j).restrictScalars ℝ) := by
   obtain ⟨c, hc, hseq⟩ := exists_pos_seqComp_levelStep G.lieInput_of_compactSpace
     G.isClosed_mats ((L - 1) / 2)
-  refine ⟨c, hc, fun P n m U hU hplaq j hj ↦ ?_⟩
+  refine ⟨c, hc, fun P n m U hU j hj hplaq ↦ ?_⟩
   rw [show (L - 1) / 2 = (P.chainScales n m).blockRadius from rfl] at hseq
   exact hseq _ _ _ _ _ j fun i hi ↦
     ⟨isGField_Mpow_inBall P.isLogRadius (show i ≤ n + 1 by omega)
         ((LatticeKappa.isGField_cast _).2 hU),
       (P.chainScales n m).four_mul_blockRadius_add_four_le_nn (show i < n + 1 by omega),
-      hplaq i (by omega)⟩
+      hplaq i hi⟩
 
 end ZeroCouplingSetting
 
 /-! ### The averaged configurations of `U(B)` are near `1` -/
-
-/-- The Hilbert–Schmidt norm is continuous. -/
-theorem _root_.CoreLean.continuous_hs : Continuous (hs : Mat → ℝ) := by
-  have hm := ((continuous_id (X := Mat)).matrix_conjTranspose.matrix_mul
-    (continuous_id (X := Mat))).matrix_trace
-  unfold hs hs2 ntr
-  exact Real.continuous_sqrt.comp (Complex.continuous_re.comp (continuous_const.mul hm))
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
@@ -255,8 +240,8 @@ theorem eventually_seqComp_chainLevelStep_chainLandauConfig [ConnectedSpace G.ca
   filter_upwards [eventually_isGField_levelLandauConfig,
     eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le] with P hG hplaq n m hm
   filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun i : Fin (n + 1) ↦
-    hplaq n m i (by omega) c hc] with B hGB hB
-  exact hseq P n m _ hGB fun i hi ↦ hB ⟨i, by omega⟩
+    hplaq n m i (by omega) c hc] with B hGB hB j hj
+  exact hseq P n m _ hGB j hj fun i hi ↦ hB ⟨i, by omega⟩
 
 end WilsonLoop
 
