@@ -1,9 +1,11 @@
+import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 
 /-!
 # The window identity and the symbols of its parts
@@ -48,8 +50,14 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * `eventuallyEq_gaussianTotal_comp_planeWaveAverage`: the window identity for the functions.
 * `polarisationSymbol_gaussianTotal_eq_window`: `S-eq:window-identity` for the symbols, at every
   label `q ≠ 0`.
-* `tendsto_topWindowSymbol`, `tendsto_currentWindowSymbol`: the coset sums converge along the
-  chain (`S-lem:infinite-volume`, the proof of `S-prop:top-level`); **sorried**.
+* `exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`: the coset sums of the top
+  level are the means over the momenta of one integrand with three singular points of degree `2`
+  (`S-sec:symbols`, "Symbols"; `S-prop:top-level` (e)); **sorried**.
+* `tendsto_topWindowSymbol`: the coset sums of the top level converge along the chain, from the
+  last statement and `S-lem:infinite-volume` along the chain
+  (`IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain`).
+* `tendsto_currentWindowSymbol`: the coset sums of the terms of the current converge along the
+  chain (`S-lem:infinite-volume`); **sorried**.
 * `currentTermSymbol_zero`: `Π^{(j)}_𝒥(0) = 0`.
 * `exists_norm_topLevelSymbol_le`: `S-prop:top-level`; **sorried**.
 
@@ -373,19 +381,66 @@ theorem currentTermSymbol_zero (j : ℕ) : P.currentTermSymbol j 0 = 0 := by
   simp only [currentTermSymbol, currentWindowSymbol_zero]
   exact tendsto_const_nhds.limUnder_eq
 
+/-- **The coset sums of the functional of the top level are means over the momenta of one
+integrand** (Supplement `S-sec:symbols`, "Symbols": "the second-order coefficient in `t` of each
+quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 ∪ (-𝒪)} 𝓜(p', p)`, where `𝓜` is the
+one-loop integrand of its Bloch form … For `N` larger than the ranges of the local operators the
+fibre of each operator at `U = 1` is its infinite-volume symbol … We put
+`Π^N(p) := N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`"; `S-prop:top-level` (e): the integrand of `F_k` has the
+singular points `0, ∓p₀`, "at each the singularity has the degree `2`"): in the regime, for every
+step `n + 1` there is an integrand `𝓜` with singularities of degree at most `2` at the points
+`p' ≡ 0, ∓p` (`IsInfiniteVolumeIntegrand {-1, 0, 1} 2`) such that, at every label `q` of
+`T^{(n+1)}` on a torus `𝕋_{m₀}` of the chain with `q ≠ 0` and `2q ≠ 0`, of momentum `p`, the coset
+sums `|T^{(n+1)}|⁻¹ Π^{(m)}_{F_{n+1}}` on the tori `𝕋_m`, `m` large, are the means
+`N_m^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)` over the momenta of `T^{(n+1)}` on `𝕋_m`.
+
+The integrand is the fibre trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order
+coefficient of the `log det` of the blocks
+(`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`), read on the Bloch fibres.  The
+hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
+(`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
+`IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks for bounds uniform on the compact sets of momenta
+`p ≢ 0`, which may contain points with `2p ≡ 0`: beyond the source's (e), which takes `2p ≢ 0`.
+It should still hold, since each term of the integrand is singular at only two of the points
+`0, ∓p`. -/
+theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ,
+      ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
+        IsInfiniteVolumeIntegrand {-1, 0, 1} 2 M ∧
+        ∀ m₀ : ℕ, ∀ q : Site ((P.chainScales n m₀).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
+          ∀ᶠ m in atTop, P.topWindowSymbol n m (momentum q) =
+            torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q))
+              ((P.chainScales n m).cellNum (n + 1)) := by
+  -- The planned proof: the second-order coefficient of the coset sums of `log det` over the
+  -- blocks, then the fibre traces of the blocks on the Bloch fibres.
+  have _ := @Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap.{0, 0}
+  sorry
+
 /-- **The coset sums of the functional of the top level converge along the chain** (Supplement
 `S-lem:infinite-volume`, and the proof of `S-prop:top-level`: "the proof of
 Lemma `S-lem:infinite-volume`, which applies verbatim to the three singular points, shows that the
 coset sums converge"; Step 2 of `S-prop:one-loop-window`: "`|T^{(k)}|⁻¹ Π^{(m)}_{F_k}` converges to
 `Π_{F_k}(p₀)`"): in the regime, for every step `n + 1` and every label `q` of `T^{(n+1)}` on a torus
 `𝕋_{m₀}` of the chain with `q ≠ 0` and `2q ≠ 0` (`p ≢ 0`, `2p ≢ 0` modulo `2π` for
-`p = momentum q`), the coset sums at `p` converge to `Π_{F_{n+1}}(p)` as `m → ∞`. -/
+`p = momentum q`), the coset sums at `p` converge to `Π_{F_{n+1}}(p)` as `m → ∞`.
+
+The coset sums are the means over the momenta of one integrand
+(`exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`), which converge along the chain
+(`IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain`). -/
 theorem tendsto_topWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m₀ : ℕ,
       ∀ q : Site ((P.chainScales n m₀).cellNum (n + 1)), q ≠ 0 → 2 • q ≠ 0 →
         Tendsto (fun m ↦ P.topWindowSymbol n m (momentum q)) atTop
           (𝓝 (P.topLevelSymbol n (momentum q))) := by
-  sorry
+  filter_upwards [exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean hsimple]
+    with P hP n m₀ q hq hq2
+  obtain ⟨M, hM, hMeq⟩ := hP n
+  have hp := torusMomentum_mem_torusMomenta q
+  have h := (hM.tendsto_torusMean_torusChain zero_le_two (by norm_num) hq
+    (isClosed_momentumMultiples hp) (countable_momentumMultiples hp) subset_rfl).congr'
+      ((hMeq m₀ q hq hq2).mono fun _ h ↦ h.symm)
+  rwa [topLevelSymbol, h.limUnder_eq]
 
 /-- **The coset sums of the terms of the current converge along the chain** (Supplement
 `S-lem:infinite-volume`; Step 2 of `S-prop:one-loop-window`: the sums of the levels "converge to
@@ -398,6 +453,12 @@ theorem tendsto_currentWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSi
       ∀ θ : Site ((P.chainScales j m₀).cellNum (j + 1)),
         Tendsto (fun m ↦ P.currentWindowSymbol j m (momentum θ)) atTop
           (𝓝 (P.currentTermSymbol j (momentum θ))) := by
+  -- The planned proof, as for `tendsto_topWindowSymbol`: the coset sums are the means over the
+  -- momenta of one integrand (the second-order coefficients of the `log det` of the blocks),
+  -- which converge along the chain.  For the sesquilinear symbol the generic integrand appears
+  -- to apply at every `θ ≠ 0`, `2θ ≡ 0` included (tentative).
+  have _ := @Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap.{0, 0}
+  have _ := @IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain.{0, 0}
   sorry
 
 /-- **The functional of the top level** (Supplement `S-prop:top-level`): in the regime, for every
