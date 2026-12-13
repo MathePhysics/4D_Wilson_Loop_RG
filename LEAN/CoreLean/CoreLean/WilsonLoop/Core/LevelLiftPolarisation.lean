@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.FineMinimiser
+import CoreLean.WilsonLoop.Core.FineLiftCritical
 import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.PolarisationComp
 
@@ -17,18 +17,19 @@ on the plane waves `B = c e^{ip·y}`, `p ≠ 0`, of `T^{(n+1)}` with the fields 
 levels (`polarisationForm_comp_chainMinimiser_planeWaveField`).  Both rest on Core
 `lem:minimal-sums`(ii), proved in `Core/LevelLiftOrbit.lean`
 (`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`: `U_{n+1}(e^{iB})` is a gauge
-transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves on a cited statement of the
-sources which is not proved in Lean:
+transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves also on:
 
 * `exists_piExtend_linearFineLift_eq_minimiserField` (`S-lem:level-lift`(ii) with
-  `S-lem:alias-summability`(i); Core `thm:background-field`, `def:background-field`,
-  `prop:fixed-points`, `prop:linearising`, HOLD material): the derivative of the fine lift maps
-  `B` to `a₀` times the minimiser `minimiserField B` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` (the
-  source's `H_{n+1} B`, up to a gradient), up to a gradient; so it maps `B` to `a₀` times any
-  minimiser, up to a gradient (`forall_isMinOn_exists_piExtend_linearFineLift_eq`).  On the
-  plane waves it gives `exists_piExtend_linearFineLift_planeWaveField`, the derivative of the fine
-  lift is `a₀ A_*` up to a gradient, with `S-lem:alias-summability`(ii)
-  (`Core/FineMinimiser.lean`).
+  `S-lem:alias-summability`(i)): the derivative of the fine lift maps `B` to `a₀` times the
+  minimiser `minimiserField B` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` (the source's `H_{n+1} B`, up
+  to a gradient), up to a gradient; so it maps `B` to `a₀` times any minimiser, up to a gradient
+  (`forall_isMinOn_exists_piExtend_linearFineLift_eq`).  On the plane waves it gives
+  `exists_piExtend_linearFineLift_planeWaveField`, the derivative of the fine lift is `a₀ A_*` up
+  to a gradient, with `S-lem:alias-summability`(ii) (`Core/FineMinimiser.lean`).  It is proved
+  by a variational route, not by the source's fixed-point construction (Core `sec:variational`):
+  from the constraint `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0) = id` and the criticality of
+  `D B'_0(0)` under `Q_{n+1}`, the statement `curvaturePairing_fderiv_fineLift_eq_zero`
+  (`Core/FineLiftCritical.lean`), which is not proved in Lean.
 
 ## Main definitions
 
@@ -41,7 +42,7 @@ sources which is not proved in Lean:
 * `bondGradient_eq_piExtend`: the gradient of the functions with values in a vector space is the
   extension of the gradient of the real functions.
 * `forall_isMinOn_exists_piExtend_linearFineLift_eq`: `D B'_0(0) B = a₀ A + dω` for every
-  minimiser `A` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B`, from the cited
+  minimiser `A` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B`, from
   `exists_piExtend_linearFineLift_eq_minimiserField` and the discrete Poincaré lemma.
 * `exists_piExtend_linearFineLift_planeWaveField`: on the plane wave `B = c e^{ip·y}`, `p ≠ 0`,
   `D B'_0(0) B = a₀ A_* + dω`.
@@ -111,7 +112,7 @@ variable (P : ZeroCouplingSetting G L)
 lattice.  For a simple group `D B'_0(0)` is its extension (`fderiv_fineLift_eq_piExtend`).  In the
 source it is `a₀ H_{n+1}` (Supplement `S-lem:level-lift`(ii),(iii)), here up to the gradient from
 `w_B`: it maps `B` to `a₀ minimiserField B + dω`
-(`exists_piExtend_linearFineLift_eq_minimiserField`, cited), and so to `a₀ A + dω` for every
+(`exists_piExtend_linearFineLift_eq_minimiserField`), and so to `a₀ A + dω` for every
 minimiser `A` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B`
 (`forall_isMinOn_exists_piExtend_linearFineLift_eq`). -/
 def linearFineLift (n m : ℕ) :
@@ -156,34 +157,34 @@ end ZeroCouplingSetting
 /-- **The derivative of the fine lift is `a₀` times the minimiser, up to a gradient** (Supplement
 `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i); Core `thm:background-field`(ii),(iii),
 `def:background-field`, `prop:fixed-points`, `prop:linearising`(ii), `def:second-operators`,
-`def:landau-operators`(ii); cited, not proved): in the regime, on every torus `𝕋_m` of the chain
-which admits the step `n + 1`, for every complex field `B` of `T^{(n+1)}`, if `𝔤 ≠ 0`, the
-derivative at `0` of the fine lift `B'_0(B) = (1/i) log U_{n+1}(e^{iB})`, on one component
+`def:landau-operators`(ii)): in the regime, on every torus `𝕋_m` of the chain which admits the
+step `n + 1`, for every complex field `B` of `T^{(n+1)}`, if `𝔤 ≠ 0`, the derivative at `0` of the
+fine lift `B'_0(B) = (1/i) log U_{n+1}(e^{iB})`, on one component
 (`ZeroCouplingSetting.linearFineLift`) and extended to the complex fields
 (`LinearMap.piExtend ℂ`), maps `B` to `a₀ A + dω`, `a₀ = L^{-(n+1)}`, with `A` the minimiser
 `Scales.minimiserField B` of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` and `ω` a complex function of the
 sites of the fine lattice.
 
-The source: `U_{n+1}(e^{iB}) = (e^{ia₀ℋ_{n+1}(B)})^{w_B}` with `ℋ_{n+1}` and `w_B` holomorphic in
-`B`, `ℋ_{n+1}(0) = 0`, `w_0 = id` (Core `thm:background-field`(ii),(iii), `eq:moved-minimiser`),
-so `D B'_0(0) = a₀ Dℋ_{n+1}(0) - dΩ` with `Ω` the derivative of `(1/i) log w_B` at `0`; and
-`Dℋ_{n+1}(0) = H_{n+1}` (`S-lem:level-lift`(ii)), the operator `H` of Core
-`def:landau-operators`(ii) at the trivial pair, which acts on the components of `𝔤` alike and maps
-`B` to a minimiser of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B` (`S-lem:alias-summability`(i)), hence to
-`minimiserField B` up to a gradient (`Scales.exists_eq_add_bondGradient_of_isMinOn`).  The
-identity `Dℋ_{n+1}(0) = H_{n+1}` comes from the construction of the background field as a fixed
-point (Core `def:background-field`, `prop:fixed-points`) and its linearisation
-(`prop:linearising`, `def:second-operators`): **this is HOLD material** of the Core (its §10),
-not formalised.  The Landau operator `H_{n+1}` is not defined on our lattice (upstream's
-`CoreLean.PairConcrete.H0` is the route); `H_{n+1} B` is realised here by the minimiser
-`minimiserField B`, up to a gradient.
+The source: `U_{n+1}(e^{iB}) = (e^{ia₀ℋ_{n+1}(B)})^{w_B}` (Core `thm:background-field`(ii),(iii),
+`eq:moved-minimiser`), so `D B'_0(0) = a₀ Dℋ_{n+1}(0) - dΩ`, and `Dℋ_{n+1}(0) = H_{n+1}`
+(`S-lem:level-lift`(ii)) maps `B` to a minimiser of `⟨∂A, ∂A⟩` under `Q_{n+1} A = B`
+(`S-lem:alias-summability`(i)).  That identity comes from the construction of the background
+field as a fixed point (Core `sec:variational`: `def:background-field`, `prop:fixed-points`,
+`prop:linearising`).  The proof here is variational instead: `X = D B'_0(0)` satisfies the
+constraint `(L^{n+1} Q_{n+1} - dΛ) X = id` (`exists_levelAverage_comp_fderiv_fineLift_eq`, from
+the data `e^{iB}` of the moved minimiser) and takes its values among the critical fields of
+`⟨∂A, ∂A⟩` under `Q_{n+1}` (`curvaturePairing_fderiv_fineLift_eq_zero`, the linearised
+Euler–Lagrange equation of the moved minimiser, stated and not proved); both pass to the scalar
+part and to the complex fields (`LinearMap.piScalarPart_piExtend_comp`,
+`Scales.curvaturePairing_piScalarPart_eq_zero`, `Scales.curvaturePairing_piExtend_eq_zero`), and a
+critical field with `Q_{n+1}(L^{n+1} X B) = B` up to a gradient is `minimiserField B` up to a
+gradient (`Scales.exists_eq_minimiserField_add_bondGradient`: the energy is a positive
+semidefinite quadratic form, so its critical points on the affine constraint are its minimisers).
 
 The hypothesis `𝔤 ≠ 0` is needed: for the trivial group the scalar part of every map is `0`
 (`LinearMap.piScalarPart` normalises the trace by `dim 𝔤 = 0`), and `a₀ A + dω = 0` fails for the
 minimiser `A = A_*` of a plane wave `B = c e^{ip·y}`, `p ≠ 0`, `Q_{n+1}` mapping `a₀ A_* + dω` to
-`a₀ B` plus a gradient (for `c = (1, 0, 0, 0)` and `p₁ = 0 ≠ p₂`, say).  For `𝔤 ≠ 0`,
-`D B'_0(0) = a₀ H_{n+1} ⊗ id_𝔤 - dΩ` has the scalar part `a₀ H_{n+1} - d (piScalarPart Ω)`
-(`LinearMap.piScalarPart_piExtend`, `LinearMap.piScalarPart_piExtend_comp`); simplicity is not
+`a₀ B` plus a gradient (for `c = (1, 0, 0, 0)` and `p₁ = 0 ≠ p₂`, say).  Simplicity is not
 needed. -/
 theorem exists_piExtend_linearFineLift_eq_minimiserField [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
@@ -194,7 +195,41 @@ theorem exists_piExtend_linearFineLift_eq_minimiserField [ConnectedSpace G.carri
             piExtend ℂ (P.linearFineLift n m) B =
               (((L : ℝ) ^ (n + 1))⁻¹ : ℂ) • (P.chainScales n m).minimiserField (n + 1) B +
                 bondGradient ℂ ω := by
-  sorry
+  filter_upwards [exists_levelAverage_comp_fderiv_fineLift_eq,
+    curvaturePairing_fderiv_fineLift_eq_zero] with P hQ hcrit n m hm B
+  have hk : n + 1 ≤ (P.chainScales n m).mT + (P.chainScales n m).k :=
+    (P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _)
+  obtain ⟨Λ, hΛ⟩ := hQ n m hm
+  set T := (fderiv ℝ (P.fineLift n m) 0).toLinearMap
+  set c : ℝ := (((P.chainScales n m).L ^ (n + 1) : ℕ) : ℝ) with hc_def
+  have hc : c = (L : ℝ) ^ (n + 1) := by simp [hc_def]
+  -- the constraint on one component, then on the complex fields
+  have hscal : (c • (P.chainScales n m).levelAverage ℝ (n + 1) hk) ∘ₗ P.linearFineLift n m -
+      bondGradient ℝ ∘ₗ piScalarPart (Λ ∘ₗ T) = LinearMap.id := by
+    have h := congrArg piScalarPart hΛ
+    rwa [Scales.levelAverage_eq_piExtend, bondGradient_eq_piExtend, ← map_smul, sub_comp,
+      comp_assoc, map_sub, piScalarPart_piExtend_comp, piScalarPart_piExtend_comp, ← piExtend_id,
+      piScalarPart_piExtend] at h
+  have hcx := LinearMap.congr_fun (congrArg (piExtend ℂ) hscal) B
+  rw [map_sub, piExtend_comp, piExtend_comp, map_smul, ← Scales.levelAverage_eq_piExtend,
+    ← bondGradient_eq_piExtend, piExtend_id, LinearMap.sub_apply, comp_apply, comp_apply,
+    LinearMap.smul_apply, LinearMap.id_apply] at hcx
+  -- `c X` is critical, with `Q_{n+1}(c X) = B` up to a gradient, `X = D B'_0(0) B`
+  have hcritX : ∀ δ, (P.chainScales n m).levelAverage ℂ (n + 1) hk δ = 0 →
+      curvaturePairing ℂ (c • piExtend ℂ (P.linearFineLift n m) B) δ = 0 := fun δ hδ ↦ by
+    have h0 : curvaturePairing ℂ (piExtend ℂ (P.linearFineLift n m) B) δ = 0 :=
+      Scales.curvaturePairing_piExtend_eq_zero hk
+        (Scales.curvaturePairing_piScalarPart_eq_zero hk (hcrit n m hm)) B hδ
+    rw [map_smul, LinearMap.smul_apply, h0, smul_zero]
+  obtain ⟨ω, hω⟩ := (P.chainScales n m).exists_eq_minimiserField_add_bondGradient hk hcritX
+    (μ := piExtend ℂ (piScalarPart (Λ ∘ₗ T)) B) (by rw [map_smul]; exact eq_add_of_sub_eq hcx)
+  have hc0 : c ≠ 0 := by
+    rw [hc]; exact pow_ne_zero _ (Nat.cast_ne_zero.2 (by have := P.three_le_L; omega))
+  refine ⟨c⁻¹ • ω, ?_⟩
+  rw [← inv_smul_smul₀ hc0 (piExtend ℂ (P.linearFineLift n m) B), hω, smul_add, map_smul]
+  congr 1
+  funext b
+  simp [hc, Complex.real_smul]
 
 /-- **The derivative of the fine lift is `a₀` times any minimiser, up to a gradient**: in the
 regime, on every torus of the chain which admits the step `n + 1`, for every complex field `B` of
@@ -243,9 +278,9 @@ complex function of the sites of the fine lattice.
 
 The proof: `A_*` is a minimiser on the whole fine lattice (`S-lem:alias-summability`(ii),
 `Scales.isMinOn_curvatureEnergy_aliasMinimiserField`), and `D B'_0(0) B = a₀ A + dω` for every
-minimiser `A` (`forall_isMinOn_exists_piExtend_linearFineLift_eq`, from the cited
-`exists_piExtend_linearFineLift_eq_minimiserField`, whose content `Dℋ_{n+1}(0) = H_{n+1}` is HOLD
-material of the Core). -/
+minimiser `A` (`forall_isMinOn_exists_piExtend_linearFineLift_eq`, from
+`exists_piExtend_linearFineLift_eq_minimiserField`, which rests on the criticality of the
+derivative of the fine lift, `curvaturePairing_fderiv_fineLift_eq_zero`, not proved in Lean). -/
 theorem exists_piExtend_linearFineLift_planeWaveField [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
