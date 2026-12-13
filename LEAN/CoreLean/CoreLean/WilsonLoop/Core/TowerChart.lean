@@ -37,6 +37,10 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
   the indices `s c`.
 * `CubeGrid.centreChart_equiv_symm_apply_fst`: the first coordinate of a cube in the chart is its
   parent.
+* `Scales.cellChart_equiv_apply_eq_intCast`,
+  `ZeroCouplingSetting.towerChart_equiv_apply_eq_intCast`,
+  `ZeroCouplingSetting.towerBondChart_equiv_apply_eq_intCast`: in integer coordinates the charts
+  are `(a, t) ↦ L^{i-j} ã + t - (L^{i-j} - 1)/2`, `ã` the representative of `a`.
 
 ## References
 
@@ -46,6 +50,12 @@ Core `def:grids`), on the indices of the cubes, from the arcs of `ℤ / s m ℤ`
 open AddAction
 
 namespace CoreLean.WilsonLoop
+
+/-- The transport of the sites along `n = n'` keeps the integer coordinates. -/
+theorem Site.cast_intCast {n n' : ℕ} (h : n = n') (z : Fin 4 → ℤ) :
+    Site.cast h (fun μ ↦ (z μ : ZMod n)) = fun μ ↦ (z μ : ZMod n') := by
+  subst h
+  rfl
 
 /-! ### The points of an arc -/
 
@@ -194,6 +204,31 @@ theorem cellChart_equiv_apply (hji : j ≤ i) (hi : i ≤ S.k) (a : Site (S.cell
       S.cellCentreHom hji hi a + fun μ ↦ (blockOffset _ (t μ) : ZMod (S.cellNum j)) :=
   rfl
 
+/-- **`L^{i-j} N_i = N_j`**: the number of cells of `T^{(j)}` along a side of the torus is `L^{i-j}`
+times that of `T^{(i)}`, `j ≤ i ≤ k`. -/
+theorem pow_sub_mul_cellNum (hji : j ≤ i) (hi : i ≤ S.k) :
+    S.L ^ (i - j) * S.cellNum i = S.cellNum j := by
+  rw [cellNum, cellNum, mul_left_comm, ← pow_add]
+  congr 2
+  omega
+
+/-- **The chart of `T^{(i)}` acting on `T^{(j)}` in integer coordinates**:
+`(a, t) ↦ L^{i-j} ã + t - (L^{i-j} - 1)/2`, with the representatives `ã ∈ (-N_i/2, N_i/2]^4` of the
+coordinates of `a`. -/
+theorem cellChart_equiv_apply_eq_intCast (hji : j ≤ i) (hi : i ≤ S.k) (a : Site (S.cellNum i))
+    (t : Fin 4 → Fin (S.L ^ (i - j))) :
+    letI := AddAction.compHom (Site (S.cellNum j)) (S.cellCentreHom hji hi)
+    (S.cellChart hji hi).equiv (a, t) = fun μ ↦
+      ((S.L ^ (i - j) * (a μ).valMinAbs + blockOffset _ (t μ) : ℤ) : ZMod (S.cellNum j)) := by
+  rw [cellChart_equiv_apply]
+  funext μ
+  rw [Pi.add_apply, Int.cast_add]
+  congr 1
+  have hs : (S.cells j (hji.trans hi)).side * S.L ^ (i - j) = (S.cells i hi).side := by
+    rw [cells_side, cells_side, ← pow_add, Nat.add_sub_cancel' hji]
+  refine (CubeGrid.centreIdx_apply_eq_blockCtr (S.cells_side_dvd_cells _ _ hji) hs a μ).trans ?_
+  exact_mod_cast blockCtr_eq_intCast (S.pow_sub_mul_cellNum hji hi) (ZMod.coe_valMinAbs _)
+
 end Scales
 
 /-! ### The levels of the chain -/
@@ -249,6 +284,31 @@ theorem towerChart_equiv_apply (n m j : ℕ) (hj : j ≤ n + 1)
         fun μ ↦ (blockOffset _ (t μ) : ZMod ((P.chainScales n m).cellNum j)) :=
   rfl
 
+/-- **The sites of the level `j` are `L^{n+1-j}` times as many as those of the top lattice**, along
+a side of the torus. -/
+theorem pow_mul_cellNum_eq_levelSize (n m j : ℕ) (hj : j ≤ n + 1) :
+    L ^ (n + 1 - j) * (P.chainScales n m).cellNum (n + 1) = P.levelSize n m j := by
+  rw [show P.levelSize n m j = (P.chainScales n m).cellNum j from
+    (Scales.cellNum_eq_nn (P.le_chainScales_k m hj)).symm]
+  simpa only [chainScales_L] using
+    (P.chainScales n m).pow_sub_mul_cellNum hj (P.succ_le_chainScales_k m (Fin.last n))
+
+/-- **The chart of the level `j` in integer coordinates**: `(a, t) ↦ L^{n+1-j} ã + o(t)`, with the
+representatives `ã` of the coordinates of `a` and the offsets `o(t) = t - (L^{n+1-j} - 1)/2` of the
+points of a cell (`blockOffset`). -/
+theorem towerChart_equiv_apply_eq_intCast (n m j : ℕ) (hj : j ≤ n + 1)
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) (t : Fin 4 → Fin (L ^ (n + 1 - j))) :
+    letI := P.towerSiteAction n m j
+    (P.towerChart n m j hj).equiv (a, t) = fun μ ↦
+      ((L ^ (n + 1 - j) * (a μ).valMinAbs + blockOffset _ (t μ) : ℤ) :
+        ZMod (P.levelSize n m j)) := by
+  have hc := (P.chainScales n m).cellChart_equiv_apply_eq_intCast hj
+    (P.succ_le_chainScales_k m (Fin.last n)) a t
+  erw [Scales.cellChart_equiv_apply] at hc
+  simp only [chainScales_L] at hc
+  rw [towerChart_equiv_apply, P.towerTranslationHom_apply hj, ← Site.cast_add, hc,
+    Site.cast_intCast]
+
 /-- **The chart of the bonds of the level `j`** (`AddAction.FundamentalChart.prodSnd` of
 `towerChart`), with the cell `Fin 4 × (Fin 4 → Fin (L^{n+1-j}))` of the bonds of a cell. -/
 noncomputable def towerBondChart (n m j : ℕ) (hj : j ≤ n + 1) :
@@ -257,6 +317,17 @@ noncomputable def towerBondChart (n m j : ℕ) (hj : j ≤ n + 1) :
       (P.towerBondAction n m j) :=
   letI := P.towerSiteAction n m j
   (P.towerChart n m j hj).prodSnd (Fin 4)
+
+/-- **The chart of the bonds of the level `j` in integer coordinates**:
+`(a, (μ, t)) ↦ (μ, L^{n+1-j} ã + o(t))` (`towerChart_equiv_apply_eq_intCast`). -/
+theorem towerBondChart_equiv_apply_eq_intCast (n m j : ℕ) (hj : j ≤ n + 1)
+    (a : Site ((P.chainScales n m).cellNum (n + 1))) (b : Fin 4 × (Fin 4 → Fin (L ^ (n + 1 - j)))) :
+    letI := P.towerBondAction n m j
+    (P.towerBondChart n m j hj).equiv (a, b) = (b.1, fun μ ↦
+      ((L ^ (n + 1 - j) * (a μ).valMinAbs + blockOffset _ (b.2 μ) : ℤ) :
+        ZMod (P.levelSize n m j))) := by
+  let := P.towerSiteAction n m j
+  rw [towerBondChart, FundamentalChart.prodSnd_equiv_apply, towerChart_equiv_apply_eq_intCast]
 
 end ZeroCouplingSetting
 

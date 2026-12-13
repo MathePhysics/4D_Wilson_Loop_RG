@@ -191,6 +191,7 @@ import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.HessianNearOne
+import CoreLean.WilsonLoop.Core.HessianStencil
 import CoreLean.WilsonLoop.Core.HessianTranslation
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
@@ -539,6 +540,7 @@ import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.TorusProblemBridge
 import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.TorusSequenceIsoData
+import CoreLean.WilsonLoop.Core.TorusStencil
 import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TowerChart

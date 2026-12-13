@@ -15,6 +15,8 @@ of the representatives supported on small points is a sum over `ℤ^ι`, indepen
 ## Main results
 
 * `ZMod.valMinAbs_sub_one_of_pos`, `ZMod.valMinAbs_add_one_of_neg`.
+* `ZMod.intCast_eq_intCast_iff_of_abs_sub_lt`: integers closer than `n` are congruent modulo `n`
+  only if they are equal.
 * `ZMod.valMinAbs_intCast_of_two_mul_abs_lt`: `(k : ZMod n).valMinAbs = k` if `2|k| < n`.
 * `ZMod.sum_comp_valMinAbs_eq_sum`: a sum over `(ℤ/n)^ι` of a function of the signed
   representatives, supported in a finite set of small points, is the sum over that set (the
@@ -48,6 +50,15 @@ theorem valMinAbs_add_one_of_neg (ha : a.valMinAbs < 0) :
   rw [valMinAbs_spec]
   refine ⟨by simp, ?_⟩
   simp only [Set.mem_Ioc] at hI ⊢
+  omega
+
+omit [NeZero n] in
+/-- **Integers closer than `n` are congruent modulo `n` only if they are equal.** -/
+theorem intCast_eq_intCast_iff_of_abs_sub_lt {a b : ℤ} (h : |a - b| < n) :
+    (a : ZMod n) = b ↔ a = b := by
+  refine ⟨fun e ↦ ?_, fun e ↦ e ▸ rfl⟩
+  have := Int.eq_zero_of_abs_lt_dvd ((intCast_eq_intCast_iff_dvd_sub a b n).1 e)
+    (by rwa [abs_sub_comm])
   omega
 
 /-- **A small integer is its own signed representative**: `(k : ZMod n).valMinAbs = k` if
