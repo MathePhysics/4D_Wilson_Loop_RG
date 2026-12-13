@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
+import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -469,19 +470,25 @@ defined (`ZeroCouplingSetting.chainLandauConfig`), and the decomposition of the 
 over the Bloch cosets at it, with its telescoping, is proved
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`); these results inherit the sorried
 theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
-`levelLandauConfig`.  What is not formalised is the
-operators of the levels on our lattice, the symbols built from them, and the propositions
-`S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms` about those symbols.
-It is left as a sorry.
+`levelLandauConfig`.  The operators of the levels on our lattice are defined
+(`Core/LevelOperators.lean`), and the telescoping holds at them at `U(B)`, all translations being
+read from those of `T^{(n+1)}`
+(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
+they commute with `T_p` (`ZeroCouplingSetting.isKerIntertwining_chainLevelStep` and its
+companions).  What is not formalised is the coarse
+gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, the symbols built
+from the operators, and the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and
+`S-prop:current-terms` about those symbols.  It is left as a sorry.
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
 `F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here.  The
 restriction of `log Z^{(j)}` to the Bloch cosets is defined at any configuration
 (`ZeroCouplingSetting.levelBlochLogNormalisation`, with its identity at an invariant configuration
 `ZeroCouplingSetting.log_levelNormalisation_eq_add_sum`, discharged at `U(τ)` by
-`eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum`), but the levels of the
-construction on which the functionals `F_j` are built are not yet.  The statement
-is implied by the source's; splitting it into its three propositions needs those definitions. -/
+`eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum`), and so are the functionals
+`F_j` at the operators of the levels (`ZeroCouplingSetting.levelBlochFunctional`), but their
+symbols are not yet.  The statement is implied by the source's; splitting it into its three
+propositions needs those symbols. -/
 theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ Ψ : (Fin 4 → ℝ) → Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ,
@@ -516,6 +523,18 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @isIntertwiningMap_levelGaugeAction.{0, 0}
   have _ := @seqComp_levelStep
   have _ := @isSymmetric_gaugeInvariantHessian
+  -- the translations of the levels read from those of `T^{(n+1)}` (`ψ_j = L φ_j`), with the
+  -- telescoping at the operators of the levels at `U(B)`; at `U(B)` the operators commute with
+  -- `T_p`.  Next: the
+  -- coarse gauge averages `P̃_j` and the hypotheses `S-eq:linear-setting` on the cosets, for
+  -- `blochCurrentTerm_eq_sub_log_oneLoopFactor`
+  have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional.{0}
+  have _ := @ZeroCouplingSetting.up_towerTranslationHom
+  have _ := @ZeroCouplingSetting.isKerIntertwining_chainLevelStep.{0}
+  have _ := @ZeroCouplingSetting.isKerIntertwining_chainLevelGaugeAction.{0}
+  have _ := @ZeroCouplingSetting.isKerIntertwining_chainGaugeInvariantHessian.{0}
+  have _ := @eventually_act_levelLandauConfig_eq_self
+  have _ := @blochCurrentTerm_eq_sub_log_oneLoopFactor.{0, 0, 0}
   sorry
 
 end CoreLean.WilsonLoop
