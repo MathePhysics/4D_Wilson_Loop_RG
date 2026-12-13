@@ -1,9 +1,9 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
-import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
+import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
@@ -433,14 +433,30 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
   -- times the mean over the momenta off `ℤp + 2πℤ^4`
   -- (`sum_not_mem_zmultiples_planeWave_eq_torusMean`); there
   -- the label `q` on `𝕋_{m₀}` is first lifted to the label of `T^{(n+1)}` on `𝕋_m` with the same
-  -- momentum (`torusMomentum`), and the plane wave and the characters are those of `𝕋_m`.  What
-  -- remains: the fibre integrand at `U = 1` is `M(p', p)` for one `M` independent of the torus
-  -- (the fibres at `U = 1` are the infinite-volume symbols for `N` larger than the ranges of the
-  -- local operators), and `M` has singularities of degree at most `2` at `0, ∓p`.
+  -- momentum (`torusMomentum`), and the plane wave and the characters are those of `𝕋_m`.
+  -- (iv) At `U = 1` the complex extensions of `h`, `Q̃_j`, `D̄_j` commute with all the
+  -- translations (`isIntertwiningMap_extendHom_chainLevelStep_one`, …), so that with a fundamental
+  -- chart of the translations of the levels (`AddAction.FundamentalChart.ofFree`) they act on
+  -- the Bloch waves through their fibres on a cell, and the fibres compose
+  -- (`Representation.IsIntertwiningMap.blochFibre_comp`).  Every fibre trace `tr(Q_χ f̃)` is the
+  -- trace of the fibre of `Q_χ f̃` (`Representation.fibreTrace_eq_trace_blochFibre`), of `f̃`
+  -- itself when `f` commutes with the translations
+  -- (`Representation.IsIntertwiningMap.fibreTrace_translation`).  What remains: the
+  -- fibres of the derivatives `A'`, `A''`, which commute with `T_p` only and shift the
+  -- quasi-momentum by `±p`; the fibre integrand is `M(p', p)` for one `M` independent of the
+  -- torus (the fibres at `U = 1` are the infinite-volume symbols for `N` larger than the ranges
+  -- of the local operators), and `M` has singularities of degree at most `2` at `0, ∓p`.
   have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
   have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
   have _ := @isComplexification_bondTranslationRep.{0}
   have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelStep_one.{0}
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_extendHom_chainLevelGaugeAction_one.{0}
+  have _ := @ZeroCouplingSetting.isIntertwiningMap_extend_chainGaugeInvariantHessian_one.{0}
+  have _ := @AddAction.FundamentalChart.ofFree.{0, 0}
+  have _ := @Representation.IsIntertwiningMap.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @Representation.fibreTrace_eq_trace_blochFibre.{0, 0, 0, 0, 0}
+  have _ := @Representation.IsIntertwiningMap.fibreTrace_translation.{0, 0, 0, 0, 0}
   sorry
 
 /-- **The coset sums of the functional of the top level converge along the chain** (Supplement

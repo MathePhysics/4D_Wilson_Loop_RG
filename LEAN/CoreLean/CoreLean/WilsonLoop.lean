@@ -236,6 +236,7 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelOperators
 import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily

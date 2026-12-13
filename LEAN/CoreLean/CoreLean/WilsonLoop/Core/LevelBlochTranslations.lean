@@ -232,44 +232,86 @@ variable {n m : ℕ} {H : Type*} [AddCommGroup H]
   {θ : H →+ Site ((P.chainScales n m).cellNum (n + 1))} {ψ₀ : AddChar H ℂ}
   {U : Config N (P.chainScales n m).size}
 
+/-- **`Q̃_j` at an invariant configuration commutes with the translations** (Supplement
+`S-sec:symbols`, "Cosets"): if `U` is invariant under the lifts of the translations `θ y` of the
+top lattice, the step `Q̃_j`, `j + 1 ≤ n + 1`, intertwines the translations `ψ_j ∘ θ` and
+`ψ_{j+1} ∘ θ` of the levels (`isIntertwiningMap_levelStep`). -/
+theorem isIntertwiningMap_chainLevelStep (hU : ∀ y, P.IsTopTranslationInvariant n m U (θ y))
+    {j : ℕ} (hj : j ≤ n) :
+    (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).IsIntertwiningMap
+      (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ) G.lieInput_of_compactSpace)
+      (P.chainLevelStep n m U j) := by
+  simpa only [MonoidHom.comp_id] using
+    isIntertwiningMap_levelStep (fun j ↦ (P.towerTranslationHom n m j).comp θ) (MonoidHom.id _)
+      (Nat.lt_succ_of_le hj) (fun g ↦ P.up_towerTranslationHom hj (θ g))
+      fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU k.toAdd) (Nat.le_succ_of_le hj)
+
+/-- **`D̄_j` at an invariant configuration commutes with the translations** (Supplement
+`S-sec:symbols`, "Cosets"), at every level `j ≤ n + 1` (`isIntertwiningMap_levelGaugeAction`). -/
+theorem isIntertwiningMap_chainLevelGaugeAction
+    (hU : ∀ y, P.IsTopTranslationInvariant n m U (θ y)) {j : ℕ} (hj : j ≤ n + 1) :
+    (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
+        G.lieInput_of_compactSpace).IsIntertwiningMap
+      (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
+      (P.chainLevelGaugeAction n m U j) := by
+  simpa only [MonoidHom.comp_id] using
+    isIntertwiningMap_levelGaugeAction (fun j ↦ (P.towerTranslationHom n m j).comp θ)
+      (MonoidHom.id _) fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU k.toAdd) hj
+
+/-- **`h(U) = (1 - Π_D) 𝐇 (1 - Π_D)` at an invariant configuration commutes with the
+translations** (Supplement `S-sec:symbols`, "Cosets"; `isIntertwiningMap_gaugeInvariantHessian`). -/
+theorem isIntertwiningMap_chainGaugeInvariantHessian
+    (hU : ∀ y, P.IsTopTranslationInvariant n m U (θ y)) :
+    (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
+        G.lieInput_of_compactSpace).IsIntertwiningMap
+      (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace)
+      (P.chainGaugeInvariantHessian n m U) := by
+  simpa only [MonoidHom.comp_id] using
+    isIntertwiningMap_gaugeInvariantHessian (U := P.towerConfig n m U)
+      (φ₀ := (P.towerTranslationHom n m 0).comp θ) (MonoidHom.id _)
+      fun _ ↦ P.translate_towerConfig_towerTranslationHom (hU _)
+
 /-- **`Q̃_j` at an invariant configuration commutes with `T_p`** (Supplement `S-sec:symbols`,
 "Cosets"): if `U` is invariant under the lifts of the translations `θ y`, `y ∈ T_p = ker ψ₀`, of
 the top lattice, the step `Q̃_j`, `j + 1 ≤ n + 1`, intertwines the translations `ψ_j ∘ θ` and
-`ψ_{j+1} ∘ θ` of the levels restricted to `T_p` (`isIntertwiningMap_levelStep`). -/
+`ψ_{j+1} ∘ θ` of the levels restricted to `T_p` (`isIntertwiningMap_chainLevelStep` along
+`ker ψ₀ → H`). -/
 theorem isKerIntertwining_chainLevelStep
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {j : ℕ} (hj : j ≤ n) :
     (bondTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
       (bondTranslationRep ((P.towerTranslationHom n m (j + 1)).comp θ) G.lieInput_of_compactSpace)
-      ψ₀ (P.chainLevelStep n m U j) :=
-  isIntertwiningMap_levelStep (fun j ↦ (P.towerTranslationHom n m j).comp θ) _
-    (Nat.lt_succ_of_le hj) (fun g ↦ P.up_towerTranslationHom hj (θ g))
-    fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU _ (Multiplicative.toAdd k).2)
-      (Nat.le_succ_of_le hj)
+      ψ₀ (P.chainLevelStep n m U j) := by
+  have h := P.isIntertwiningMap_chainLevelStep (θ := θ.comp ψ₀.ker.subtype) (fun y ↦ hU _ y.2) hj
+  rwa [← AddMonoidHom.comp_assoc, ← AddMonoidHom.comp_assoc, bondTranslationRep_comp,
+    bondTranslationRep_comp] at h
 
 /-- **`D̄_j` at an invariant configuration commutes with `T_p`** (Supplement `S-sec:symbols`,
-"Cosets"), at every level `j ≤ n + 1` (`isIntertwiningMap_levelGaugeAction`). -/
+"Cosets"), at every level `j ≤ n + 1` (`isIntertwiningMap_chainLevelGaugeAction`). -/
 theorem isKerIntertwining_chainLevelGaugeAction
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y))
     {j : ℕ} (hj : j ≤ n + 1) :
     (siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
       (bondTranslationRep ((P.towerTranslationHom n m j).comp θ) G.lieInput_of_compactSpace)
-      ψ₀ (P.chainLevelGaugeAction n m U j) :=
-  isIntertwiningMap_levelGaugeAction (fun j ↦ (P.towerTranslationHom n m j).comp θ) _
-    fun k ↦ P.translate_Mpow_towerTranslationHom _ _ (hU _ (Multiplicative.toAdd k).2) hj
+      ψ₀ (P.chainLevelGaugeAction n m U j) := by
+  have h := P.isIntertwiningMap_chainLevelGaugeAction (θ := θ.comp ψ₀.ker.subtype)
+    (fun y ↦ hU _ y.2) hj
+  rwa [← AddMonoidHom.comp_assoc, siteTranslationRep_comp, bondTranslationRep_comp] at h
 
 /-- **`h(U) = (1 - Π_D) 𝐇 (1 - Π_D)` at an invariant configuration commutes with `T_p`**
-(Supplement `S-sec:symbols`, "Cosets"; `isIntertwiningMap_gaugeInvariantHessian`). -/
+(Supplement `S-sec:symbols`, "Cosets"; `isIntertwiningMap_chainGaugeInvariantHessian`). -/
 theorem isKerIntertwining_chainGaugeInvariantHessian
     (hU : ∀ y ∈ ψ₀.ker, P.IsTopTranslationInvariant n m U (θ y)) :
     (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ)
         G.lieInput_of_compactSpace).IsKerIntertwining
       (bondTranslationRep ((P.towerTranslationHom n m 0).comp θ) G.lieInput_of_compactSpace)
-      ψ₀ (P.chainGaugeInvariantHessian n m U) :=
-  isIntertwiningMap_gaugeInvariantHessian _
-    fun k ↦ P.translate_towerConfig_towerTranslationHom (hU _ (Multiplicative.toAdd k).2)
+      ψ₀ (P.chainGaugeInvariantHessian n m U) := by
+  have h := P.isIntertwiningMap_chainGaugeInvariantHessian (θ := θ.comp ψ₀.ker.subtype)
+    fun y ↦ hU _ y.2
+  rwa [← AddMonoidHom.comp_assoc, bondTranslationRep_comp] at h
 
 end ZeroCouplingSetting
 

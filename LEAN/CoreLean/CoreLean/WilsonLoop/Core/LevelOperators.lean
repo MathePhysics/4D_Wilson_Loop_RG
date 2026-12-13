@@ -187,6 +187,20 @@ theorem isUnitary_bondTranslationRep [NeZero n] :
   letI := bondAddAction φ
   Representation.isUnitary_translationL2
 
+/-- **The translations through a composite `φ ∘ s` are the restriction along `s`** of the
+translations through `φ` on the `0`-forms. -/
+theorem siteTranslationRep_comp {K : Type*} [AddCommGroup K] (s : K →+ H) :
+    siteTranslationRep (φ.comp s) hG =
+      (siteTranslationRep φ hG).comp (AddMonoidHom.toMultiplicative s) :=
+  rfl
+
+/-- **The translations through a composite `φ ∘ s` are the restriction along `s`** of the
+translations through `φ` on the `1`-forms. -/
+theorem bondTranslationRep_comp {K : Type*} [AddCommGroup K] (s : K →+ H) :
+    bondTranslationRep (φ.comp s) hG =
+      (bondTranslationRep φ hG).comp (AddMonoidHom.toMultiplicative s) :=
+  rfl
+
 variable {n' : ℕ} {φ' : H →+ Site n'} {K : Type*} [Group K] (ι : K →* Multiplicative H)
 
 /-- **The compression of a map which commutes with the translations commutes with them**: for
