@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.FaceSpread
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
@@ -33,7 +34,7 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
   formalised);
 * `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (from the
   surjectivity of the straight averages at `U = 1`, `surjective_compressForm1L2_Qstep_one`,
-  implicit in Core `prop:momentum-space`(iv); not yet formalised).
+  implicit in Core `prop:momentum-space`(iv), by the face spread).
 
 ## Main definitions
 

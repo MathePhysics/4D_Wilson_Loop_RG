@@ -20,8 +20,8 @@ The steps `Q̃_j = L² Q(V)` of the levels are continuous in the configuration a
 configurations regular at their steps (`WilsonLoop.tendsto_compressForm1L2_Qstep_apply`, from
 `MultiscaleAverages.continuousAt_Qstep_apply`).  At the trivial configuration `Q(1)` is the
 straight average (Core `prop:relative-average`(v), `prop:momentum-space`(i)), which is onto
-(`WilsonLoop.surjective_compressForm1L2_Qstep_one`, implicit in `prop:momentum-space`(iv); not
-yet formalised); surjectivity then passes to the configurations near `1`.
+(`WilsonLoop.surjective_compressForm1L2_Qstep_one`, in `Core/FaceSpread.lean`); surjectivity then
+passes to the configurations near `1`.
 
 ## Main statements
 
@@ -34,8 +34,6 @@ yet formalised); surjectivity then passes to the configurations near `1`.
   difference on the `𝔤`-valued `0`-forms consists of translation invariant forms.**
 * `CoreLean.WilsonLoop.tendsto_compressForm1L2_Qstep_apply`: the compressed step `L² Q(V)` is
   continuous in `V` at a configuration regular at its step.
-* `CoreLean.WilsonLoop.surjective_compressForm1L2_Qstep_one`: the step at the trivial
-  configuration is onto (sorried).
 
 ## References
 
@@ -148,25 +146,6 @@ theorem tendsto_compressForm1L2_Qstep_apply {h m k j : ℕ} (hj : j < k) {inN : 
       l (𝓝 (LieSpace.compressForm1L2 hG ((c • Qstep h m k j V₀).restrictScalars ℝ) f)) :=
   ((LieSpace.projForm1L2 hG _).continuous_of_finiteDimensional.tendsto _).comp
     ((((continuousAt_Qstep_apply hj hV₀ _).const_smul c).tendsto).comp hV)
-
-/-- **The step at the trivial configuration is onto** (implicit in Core
-`prop:momentum-space`(iv), which minimises over the forms `A` with `Q_k A = B` for every `B`; by
-`prop:momentum-space`(i) and `prop:relative-average`(v), at `V = 1` the linear part `Q(1)` of the
-relative average is the straight average, `(Q(1)A)_μ(y)` the mean over `x ∈ B(y)` of the mean of
-`A_μ` over the `L` bonds of the straight path from `x` to `x + L e_μ`): for `j < k`, the
-compression of `L² Q(1)` to the `𝔤`-valued `1`-forms of `T^{(j)}` and `T^{(j+1)}` is onto.
-
-A right inverse puts a `1`-form `C` of `T^{(j+1)}` on the middle faces of the blocks:
-`A_μ(L y + x_⊥ + h e_μ) = C_μ(y) / L` for the transverse offsets `x_⊥ ∈ [-h, h]³`, and `A = 0`
-elsewhere.  Each straight path from a point of `B(L y)` crosses exactly one of these face bonds,
-that of its transverse offset, and no path from a neighbouring block meets them; the lattice
-`T^{(j)}` has `nn j = L · nn (j + 1)` points per side, so the blocks tile the torus.  Hence
-`(L² Q(1) A)_μ(y) = L² · L⁻⁴ Σ_{x_⊥, x_μ} L⁻¹ C_μ(y) / L = C_μ(y)`. -/
-theorem surjective_compressForm1L2_Qstep_one {h m k j : ℕ} (hj : j < k) :
-    Function.Surjective (LieSpace.compressForm1L2 hG
-      (((((2 * h + 1 : ℕ) : ℂ) ^ 2) • Qstep h m k j (1 : Config N (nn h m k j))).restrictScalars
-        ℝ)) := by
-  sorry
 
 end WilsonLoop
 

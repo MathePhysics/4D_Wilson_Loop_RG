@@ -128,6 +128,7 @@ import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.ExactDecomposition
 import CoreLean.WilsonLoop.Core.ExactDecompositionProof
+import CoreLean.WilsonLoop.Core.FaceSpread
 import CoreLean.WilsonLoop.Core.FamilyInsertions
 import CoreLean.WilsonLoop.Core.FamilyPlaces
 import CoreLean.WilsonLoop.Core.FamilyWord
@@ -689,6 +690,7 @@ import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsIn
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ComponentsInCount
 import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
 import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Lattice.Fold
+import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
 import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
@@ -696,6 +698,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
 import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
+import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
