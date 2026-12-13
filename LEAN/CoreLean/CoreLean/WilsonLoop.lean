@@ -683,6 +683,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PseudoInverse
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces

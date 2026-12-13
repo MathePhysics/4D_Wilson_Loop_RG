@@ -133,10 +133,10 @@ symbol is `K⁻⁴` times the sum over the fibres of the one-loop integrand `bar
 (`planeWaveSymbol_bareCosetFunctional_eq_sum`).  What remains is model-specific: on the tori of
 large side these sums are the means of one `𝓜` independent of the torus, with singularities of
 degree at most `3` (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`,
-sorried); `bareFibreIntegrand` itself, the loop on the `1`-forms, need not be such an `𝓜`, as
-it has singularities of degree `4` fibre by fibre.  The labels with `2q = 0` are included: for
-the cosets `S-sec:symbols` asks only `p ≢ 0`, and the symbol is sesquilinear, the mean over the
-phases of the plane wave. -/
+sorried); `bareFibreIntegrand` itself, the loop on the `1`-forms, need not be such an `𝓜`: by a
+hand computation, not checked in Lean, it has singularities of degree `4` fibre by fibre.  The
+labels with `2q = 0` are included: for the cosets `S-sec:symbols` asks only `p ≢ 0`, and the
+symbol is sesquilinear, the mean over the phases of the plane wave. -/
 theorem exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean :
     ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
       IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M ∧

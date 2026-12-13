@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
 /-!
 # The one-loop integrand of the bare functional
@@ -47,12 +48,13 @@ one function of the momenta with singularities of degree at most `3`, is
 * `bareFibreIntegrand` is the one-loop integrand of the `1`-form loop of `S-eq:two-brackets`, read
   off the Bloch forms of `Δ̃` and `Γ̃`, not symmetrised.  It is not the integrand of the source:
   the vertex of `Δ̃` contains `Π̃₁[B̄]ᵀ 𝐇 Π̃₁[B]` and `Π̃₁[B]ᵀ 𝐇 Π̃₁[B̄]`, with internal lines at
-  `p' + p` and at `p' - p`, so that per fibre it has singularities of degree `4` at `p' = 0` and
-  `p' = -p`, `±c |p'|⁻⁴` and `∓c |p' + p|⁻⁴`, which cancel only in the sum over the fibres
-  (`p' ↦ p' + p`).  The source's integrand (Step 1 of `S-prop:bare-polarisation`, the loop on the
-  `0`-forms after the rewriting `B_F + ½ log det(1 + S_D 𝒲)`) has the same sum over the fibres and
-  singularities of degree at most `3`; so the sorried statement is about the sums, not about the
-  integrand fibre by fibre.
+  `p' + p` and at `p' - p`.  By a hand computation, not checked in Lean, per fibre it then has
+  singularities of degree `4` at `p' = 0` and `p' = -p`, `±c |p'|⁻⁴` and `∓c |p' + p|⁻⁴` with
+  `c` a multiple of `tr(D₁[B]ᵀ 𝐇(-p) D₁[B̄])`, nonzero for a non-abelian `𝔤`, which cancel only in
+  the sum over the fibres (`p' ↦ p' + p`).  The source's integrand (Step 1 of
+  `S-prop:bare-polarisation`, the loop on the `0`-forms after the rewriting
+  `B_F + ½ log det(1 + S_D 𝒲)`) has the same sum over the fibres and singularities of degree at
+  most `3`; so the sorried statement is about the sums, not about the integrand fibre by fibre.
 
 ## References
 
@@ -189,9 +191,9 @@ families, with the inverses of their values at `b = 0` as block inverses.
 
 This is the representative of `S-eq:two-brackets` with the loop on the `1`-forms, not
 symmetrised.  It agrees with the source's integrand (Step 1 of `S-prop:bare-polarisation`, with
-the loop on the `0`-forms) only after summing over the fibres `χ ∉ ℤψ_q`: per fibre it has
-singularities of degree `4` at `p' = 0` and `p' = -p`, which cancel in the sum (see the
-implementation notes of the module). -/
+the loop on the `0`-forms) only after summing over the fibres `χ ∉ ℤψ_q`: by a hand computation,
+not checked in Lean, per fibre it has singularities of degree `4` at `p' = 0` and `p' = -p`, which
+cancel in the sum (see the implementation notes of the module). -/
 def bareFibreIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   (-1 / 2 : ℝ) • blochFibreIntegrand (complexBondTranslationRep (AddMonoidHom.id _) hG)
       (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
@@ -257,8 +259,8 @@ the torus** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`,
 every `M` on the momenta which is `bareFibreIntegrand hG q (ψ_{q'})` at the momenta of the labels
 `q' ∉ ℤq`, `Π̂_{-F_0}(q) = torusMean (ℤp + 2πℤ⁴) M K`
 (`planeWaveSymbol_bareCosetFunctional_eq_sum`).
-Per fibre `bareFibreIntegrand` has singularities of degree `4`, so such an `M` need not be an
-infinite-volume integrand of degree `3`; see
+Per fibre `bareFibreIntegrand` has, by a hand computation not checked in Lean, singularities of
+degree `4`, so such an `M` need not be an infinite-volume integrand of degree `3`; see
 `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`. -/
 theorem planeWaveSymbol_bareCosetFunctional_eq_torusMean (q : Site K)
     {M : EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
@@ -280,8 +282,9 @@ on the tori of large side, at every label `q ≠ 0`,
 
 The source's integrand is that of the loop on the `0`-forms (Step 1: the rewriting
 `B_F + ½ log det(1 + S_D 𝒲)`), and it agrees with `bareFibreIntegrand`, the loop on the
-`1`-forms, only after summing over the fibres: `bareFibreIntegrand` itself has singularities of
-degree `4` fibre by fibre, so the statement is about the sums.  Off the fibres of `ℤp` neither
+`1`-forms, only after summing over the fibres: `bareFibreIntegrand` itself has, by a hand
+computation not checked in Lean, singularities of degree `4` fibre by fibre, so the statement is
+about the sums.  Off the fibres of `ℤp` neither
 integrand sees the regularisations `P₀`, `Q₀` of the operators of the cosets, and at `U = 1` the
 blocks are the Fourier multipliers of translation invariant local operators, whose symbols do not
 depend on `K`.
@@ -296,6 +299,9 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G 
         torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
           ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
             bareFibreIntegrand G.lieInput_of_compactSpace q χ := by
+  -- planned: the source's integrand of the loop on the `0`-forms, from the Feynman gauge
+  -- determinant `det (𝐇 + D Dᵀ) = det (h + D Dᵀ) det (1 + S_D 𝒲)` on each coset
+  have _ := @LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul.{0, 0}
   sorry
 
 end CoreLean.WilsonLoop

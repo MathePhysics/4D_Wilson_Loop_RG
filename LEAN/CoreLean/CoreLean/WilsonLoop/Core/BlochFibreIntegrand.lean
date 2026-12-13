@@ -57,9 +57,10 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   `tr(Q_χ (b D²A(0)[B̄_μ, B_ν])~)` need not be local: when `A` contains inverses (as the Feynman
   operator of the cosets does, through the projection `Π̃`), `D²A(0)[B̄_μ, B_ν]` contains products
   `A₁[B̄_μ] c A₁[B_ν]` and `A₁[B_ν] c A₁[B̄_μ]`, with internal lines at `p' + p` and at `p' - p`.
-  So per fibre the integrand can be singular at `p' ∈ {0, ±p} + 2πℤ⁴`, with singularities of
-  degree `4` (for massless propagators) which cancel only in the sum over the fibres, between `χ`
-  and its translate by `ψ_q`.  The integrand with singularities of degree at most `3` at
+  So per fibre the integrand can be singular at `p' ∈ {0, ±p} + 2πℤ⁴`, and for the bare
+  functional a hand computation, not checked in Lean, gives singularities of degree `4` (for
+  massless propagators) which cancel only in the sum over the fibres, between `χ` and its
+  translate by `ψ_q`.  The integrand with singularities of degree at most `3` at
   `{0, -p}` of the source (`S-prop:bare-polarisation`, Step 1) is another representative of the
   same sum.
 * The block inverse `b` is a datum: any operator which commutes with `T_p` and inverts `A(0)` on
