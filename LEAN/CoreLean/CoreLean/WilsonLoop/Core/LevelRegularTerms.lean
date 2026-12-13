@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.ZeroCoupling
-import CoreLean.WilsonLoop.Core.LevelRegularFamily
+import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 
 /-!
 # The functionals of the levels are given by regular terms
@@ -19,9 +19,10 @@ functionals of the levels are given by regular terms (`RegularTermsPresentation`
 chain they form a chain of covers with families agreeing on the small domains
 (`RegularTermsChain`), the hypotheses of upstream's `Cover.infinite_volume_coefficient`.  Both are
 derived here, as two separate theorems, from the families of order zero
-(`Core/LevelRegularFamily.lean`, sorried): the first gives Core `prop:polarisation`(i), (iii),
-(iv) for the levels (`Core/RegularTermsPolarisation.lean`, `Core/LevelPolarisation.lean`), the
-second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingLimit.lean`).
+(`Core/LevelOrderZeroFamily.lean`, which rests on one sorried statement): the first gives Core
+`prop:polarisation`(i), (iii), (iv) for the levels (`Core/RegularTermsPolarisation.lean`,
+`Core/LevelPolarisation.lean`), the second is for the rate of the coefficients at zero coupling
+(`Core/ZeroCouplingLimit.lean`).
 
 ## Main definitions
 
@@ -216,7 +217,7 @@ the module documentation; proved: `exists_good_eventually_pairSetting_zoneChart`
 input of the rate of the coefficients at zero coupling, through upstream's
 `Cover.infinite_volume_coefficient`.  It is derived from the families of order zero along the
 chain, in the pair settings of numbers fixed before the regime
-(`exists_regularTerms_levelFunction_chain`, sorried), read in upstream's language by
+(`exists_regularTerms_levelFunction_chain`), read in upstream's language by
 `levelPairSettingPresentation`.
 The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
 (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
@@ -271,9 +272,9 @@ pair (Core `thm:background-field`(iii); proved: `eventually_levelMinimiser_eq_ga
 that upstream's `PairSetting` hypotheses hold on the torus at the one `P₀` (see the module
 documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the first term of
 the chain of `exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`), stated separately
-so that Core `prop:polarisation` for the levels does not rest on the agreement of the families
-along the chain.  It is derived from the family of order zero, in the pair setting of numbers
-fixed before the regime (`exists_regularTerms_levelFunction`, sorried), read in upstream's
+so that Core `prop:polarisation` for the levels does not need the agreement of the families
+along the chain in its statement.  It is derived from the family of order zero, in the pair setting
+of numbers fixed before the regime (`exists_regularTerms_levelFunction`), read in upstream's
 language by `levelPairSettingPresentation`.
 The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
 (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
