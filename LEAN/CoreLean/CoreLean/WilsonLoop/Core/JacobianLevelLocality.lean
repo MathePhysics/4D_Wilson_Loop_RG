@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.JacobianLevelTerm
 import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.PairSpace
+import CoreLean.WilsonLoop.Core.StepCascade
 
 /-!
 # The locality of the Jacobian terms — `𝖹(X; ·)` reads the pair on the bonds of `X` only
@@ -32,6 +33,8 @@ group mean, and deduces the locality and the gauge invariance of `𝖹(X; ·)`.
   bonds of `T^{(i)}` with both ends in `W`.
 * `CoreLean.WilsonLoop.CubeSystem.levelAverage_apply_congr`: the same for `M^n` on a system of
   cubes.
+* `CoreLean.WilsonLoop.CubeSystem.bondCells_subset_unionSites_jacobianCubes`: the two cells of
+  order `n + 1` of a bond `c` of `T^{(n+1)}` lie in `X_c`.
 * `CoreLean.WilsonLoop.CubeSystem.jacobianLevelTerm_congr_of_eqOnBondsIn`: **`𝖹(X; U)` reads `U`
   only on the bonds of `X`.**
 * `CoreLean.WilsonLoop.CubeSystem.jacobianLevelTerm_gauge_of_eqOnBondsIn`,
@@ -223,6 +226,37 @@ variable (hn) in
 theorem isUnion_cells_unionSites_pi (X : Finset (C.pi (n + 1) hn).Idx) :
     (C.cells n (by omega)).IsUnion ((C.pi (n + 1) hn).unionSites X) :=
   (CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi_succ hn)
+
+variable (C) in
+/-- **The two cells of order `n + 1` of a bond `c` of `T^{(n+1)}` lie in `X_c`**, the union of the
+cubes of `π_{n+1}` near `c` (`CubeGrid.jacobianCubes`): a fine site in the cell of `c_-` or `c_+`
+lies in a cell of `T^{(n)}` whose point lies in the block of `c_-` or `c_+`
+(`CubeGrid.mem_unionSites_jacobianCubes_of_blockIdx`). -/
+theorem bondCells_subset_unionSites_jacobianCubes (hn : n + 1 ≤ C.k)
+    (c : Fin 4 × Site (C.cellNum (n + 1))) :
+    C.bondCells hn c ⊆
+      (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) := by
+  intro x hx
+  have e := C.L_mul_cellNum_succ (j := n) (by omega)
+  have hdvd : (C.cells n (by omega)).side ∣ (C.cells (n + 1) hn).side :=
+    Scales.grid_side_dvd _ _ (by omega)
+  obtain ⟨w, hw⟩ : ∃ w : Site (C.L * C.cellNum (n + 1)),
+      (w.cast e : Site (C.cellNum n)) = (C.cells n (by omega)).cubeOf x :=
+    ⟨_, Site.cast_cast_symm e _⟩
+  have hx' := CubeGrid.parent_cubeOf (C.cells_side_dvd_pi_succ hn)
+    ((C.cells n (by omega)).centre ((C.cells n (by omega)).cubeOf x))
+  rw [CubeGrid.cubeOf_centre, CubeGrid.parent_cubeOf (C.cells_side_dvd_pi_succ hn), ← hw,
+    cubeOf_centre_cells C hn w] at hx'
+  have hpw (σ : Fin 4) : CubeGrid.parent (C.cells n (by omega)) (C.cells (n + 1) hn)
+      ((C.cells n (by omega)).cubeOf x) σ = blockIdx C.L (C.cellNum (n + 1)) (w σ) := by
+    refine (Scales.parent_cells_apply hn _ σ).trans ?_
+    rw [← hw, blockIdx_cast_apply]
+  refine CubeGrid.mem_unionSites.2 (hx' ▸ CubeGrid.mem_unionSites.1
+    (CubeGrid.mem_unionSites_jacobianCubes_of_blockIdx rfl C.L_le_M ?_))
+  rw [Scales.mem_bondCells, ← CubeGrid.parent_cubeOf hdvd] at hx
+  rcases hx with h | h
+  · exact Or.inl fun σ ↦ (hpw σ).symm.trans (congrFun h σ)
+  · exact Or.inr fun σ ↦ (hpw σ).symm.trans (congrFun h σ)
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {X : Finset (C.pi (n + 1) hn).Idx}
 

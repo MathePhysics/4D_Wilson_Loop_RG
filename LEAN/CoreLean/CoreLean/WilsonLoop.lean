@@ -193,6 +193,7 @@ import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.JacobianLevelTerm
+import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 import CoreLean.WilsonLoop.Core.JacobianPolymer
 import CoreLean.WilsonLoop.Core.JacobianTerm
 import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy

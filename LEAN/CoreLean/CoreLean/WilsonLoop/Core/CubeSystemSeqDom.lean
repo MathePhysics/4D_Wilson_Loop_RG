@@ -16,8 +16,9 @@ of the cube system to it.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CubeSystem.seqDom`: the torus sequence `Ω_0 = 𝕋`, `Ω_j = ∅` for `j ≥ 1`, of
-  the block size `M = L^{eM}` of the cube system, as a `SeqDom`.
+* `CoreLean.WilsonLoop.CubeSystem.seqDomOf`: the torus sequence `Ω_0 = 𝕋`, `Ω_j = ∅` for
+  `j ≥ 1`, of the block size `L^e`, as a `SeqDom`; `CoreLean.WilsonLoop.CubeSystem.seqDom`, the
+  one of the block size `M = L^{eM}` of the cube system.
 
 ## Main statements
 
@@ -58,12 +59,45 @@ namespace CubeSystem
 
 variable (C : CubeSystem)
 
+/-- **The torus of a cube system as upstream's sequence of domains with the block size `L^e`**:
+the torus sequence `Ω_0 = 𝕋`, `Ω_j = ∅` for `j ≥ 1` (`DomainSeq.torus`), with the block size
+`L^e`, `e ≤ m_𝕋`, and the separation `1`, as a `SeqDom`.  Its lattices, spacings and iterated
+averages are those of `C`; the block size enters upstream's cubes of the walks (`tcube`). -/
+def seqDomOf (e : ℕ) (he : e ≤ C.mT) : SeqDom :=
+  (DomainSeq.torus C.toScales e he 1 0 (Nat.zero_le _)).toSeqDom
+
 /-- **The torus of a cube system as upstream's sequence of domains**: the torus sequence
 `Ω_0 = 𝕋`, `Ω_j = ∅` for `j ≥ 1` (`DomainSeq.torus`), with the block size `M = L^{eM}` and the
-separation `1`, as a `SeqDom`.  It is the setting in which upstream's minimal sequences, derived
-configurations and spaces of pairs are formed on the torus of `C`. -/
+separation `1`, as a `SeqDom` (`seqDomOf`).  It is the setting in which upstream's minimal
+sequences, derived configurations and spaces of pairs are formed on the torus of `C`. -/
 def seqDom : SeqDom :=
-  (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).toSeqDom
+  C.seqDomOf C.eM C.eM_le_mT
+
+section SeqDomOf
+
+variable (e : ℕ) (he : e ≤ C.mT)
+
+theorem seqDomOf_L : (C.seqDomOf e he).L = C.L := rfl
+
+@[simp] theorem seqDomOf_k : (C.seqDomOf e he).k = C.k := rfl
+
+theorem seqDomOf_mT : (C.seqDomOf e he).mT = C.mT := rfl
+
+@[simp] theorem seqDomOf_mM : (C.seqDomOf e he).mM = e := rfl
+
+@[simp] theorem hS_seqDomOf : SequenceAverages.hS (C.seqDomOf e he) = C.blockRadius := rfl
+
+/-- The fine lattice of the cube system is upstream's fine lattice of `C.seqDomOf e he`. -/
+theorem size_eq_N0_seqDomOf : C.size = SequenceAverages.N0 (C.seqDomOf e he) :=
+  DomainSeq.size_eq_N0 _
+
+/-- Upstream's point of a site of the fine lattice of `C.seqDomOf e he` is its point of the
+torus. -/
+theorem ef_seqDomOf (x : Site (SequenceAverages.N0 (C.seqDomOf e he))) :
+    (C.seqDomOf e he).ef x = C.emb (x.cast (C.size_eq_N0_seqDomOf e he).symm) :=
+  DomainSeq.ef_eq_emb _ x
+
+end SeqDomOf
 
 /-- `C.seqDom` has the number `L` of `C`. -/
 theorem seqDom_L : C.seqDom.L = C.L := rfl

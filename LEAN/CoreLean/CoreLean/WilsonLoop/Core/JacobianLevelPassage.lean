@@ -1,5 +1,4 @@
-import CoreLean.WilsonLoop.Core.JacobianLevelLocality
-import CoreLean.WilsonLoop.Core.StepCascade
+import CoreLean.WilsonLoop.Core.JacobianLevelUnitLocalField
 import CoreLean.WilsonLoop.Core.StepCoordinateSetting
 
 /-!
@@ -16,21 +15,22 @@ that the number `𝗓_c(𝐔) := 𝗓_c(M^n(𝐔))` is defined, holomorphic in t
 This file proves the real part from the plaquette condition (i) of `def:pair-space` alone, through
 `prop:unit-linearising`(iv) at one bond (`exists_isNearTrivialWith_fieldAverage`), and states the
 complex part, which needs the holomorphy of the iterated average near the trivial field
-(`lem:unit-local-field`), as a separate lemma.  Together they give the hypotheses of
-`lem:jacobian-factor`, and with them the holomorphy of the terms `𝖹(X; ·)` in the representatives.
+(`lem:unit-local-field`), as a separate lemma, proved for `28 ≤ L` in
+`JacobianLevelUnitLocalField` from upstream's `unitLocalField`.  Together they give the hypotheses
+of `lem:jacobian-factor`, and with them the holomorphy of the terms `𝖹(X; ·)` in the
+representatives.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.CubeSystem.levelAverage_toConfig_eq_fieldAverage`: `M^n` of a gauge field
   on a system of cubes is the average `fieldAverage` of the scales, read on `T^{(n)}`.
-* `CoreLean.WilsonLoop.CubeSystem.bondCells_subset_unionSites_jacobianCubes`: the two cells of
-  order `n + 1` of a bond `c` of `T^{(n+1)}` lie in `X_c`.
 * `CoreLean.WilsonLoop.CubeSystem.exists_isRealNearTrivial_levelAverage`: **the real part of
   `lem:pair-terms`(i)**: a gauge field whose plaquettes in `X_c` are at most `β (a₀/a_{n+1})²`
   has an average `M^n` with the hypothesis of `lem:unit-average-bond` at `c`, with a
   real form and the radius `r_0²/(32 L³)` (`IsRealNearTrivial`).
 * `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_eq_of_isPairSpaceRep`: **the complex
-  part of `lem:pair-terms`(i)** (not yet proved).
+  part of `lem:pair-terms`(i)** (not yet proved; for `28 ≤ L` it is
+  `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le`, from upstream's `unitLocalField`).
 * `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_of_isPairSpaceRep`: **the pairs of the
   space of `X_c` satisfy the hypotheses of `lem:jacobian-factor` at `c`.**
 * `CoreLean.WilsonLoop.CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC`:
@@ -98,39 +98,6 @@ theorem levelAverage_toConfig_eq_fieldAverage (hr : G.IsLogRadius r) (hn : n + 1
     ← GField.toConfig_cast, GField.cast_cast]
 
 end Average
-
-/-! ### The cells of a bond lie in `X_c` -/
-
-variable (C) in
-/-- **The two cells of order `n + 1` of a bond `c` of `T^{(n+1)}` lie in `X_c`**, the union of the
-cubes of `π_{n+1}` near `c` (`CubeGrid.jacobianCubes`): a fine site in the cell of `c_-` or `c_+`
-lies in a cell of `T^{(n)}` whose point lies in the block of `c_-` or `c_+`
-(`CubeGrid.mem_unionSites_jacobianCubes_of_blockIdx`). -/
-theorem bondCells_subset_unionSites_jacobianCubes (hn : n + 1 ≤ C.k)
-    (c : Fin 4 × Site (C.cellNum (n + 1))) :
-    C.bondCells hn c ⊆
-      (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) := by
-  intro x hx
-  have e := C.L_mul_cellNum_succ (j := n) (by omega)
-  have hdvd : (C.cells n (by omega)).side ∣ (C.cells (n + 1) hn).side :=
-    Scales.grid_side_dvd _ _ (by omega)
-  obtain ⟨w, hw⟩ : ∃ w : Site (C.L * C.cellNum (n + 1)),
-      (w.cast e : Site (C.cellNum n)) = (C.cells n (by omega)).cubeOf x :=
-    ⟨_, Site.cast_cast_symm e _⟩
-  have hx' := CubeGrid.parent_cubeOf (C.cells_side_dvd_pi_succ hn)
-    ((C.cells n (by omega)).centre ((C.cells n (by omega)).cubeOf x))
-  rw [CubeGrid.cubeOf_centre, CubeGrid.parent_cubeOf (C.cells_side_dvd_pi_succ hn), ← hw,
-    cubeOf_centre_cells C hn w] at hx'
-  have hpw (σ : Fin 4) : CubeGrid.parent (C.cells n (by omega)) (C.cells (n + 1) hn)
-      ((C.cells n (by omega)).cubeOf x) σ = blockIdx C.L (C.cellNum (n + 1)) (w σ) := by
-    refine (Scales.parent_cells_apply hn _ σ).trans ?_
-    rw [← hw, blockIdx_cast_apply]
-  refine CubeGrid.mem_unionSites.2 (hx' ▸ CubeGrid.mem_unionSites.1
-    (CubeGrid.mem_unionSites_jacobianCubes_of_blockIdx rfl C.L_le_M ?_))
-  rw [Scales.mem_bondCells, ← CubeGrid.parent_cubeOf hdvd] at hx
-  rcases hx with h | h
-  · exact Or.inl fun σ ↦ (hpw σ).symm.trans (congrFun h σ)
-  · exact Or.inr fun σ ↦ (hpw σ).symm.trans (congrFun h σ)
 
 /-! ### The real part -/
 
@@ -206,7 +173,8 @@ its content for every odd `L ≥ 3` is the holomorphy and the bounds of the iter
 the real fields, `prop:relative-average-order`, with constants depending on `L` and `G`.
 Upstream's `unitLocalField` (`lem:unit-local-field`) covers it for `28 ≤ L` only, the regime of
 the Core from `sec:small-field` on (`L ≥ 28`, and `L ≥ 49` from `sec:cluster-expansion`), which
-[WL]'s `eq:blocking-factor-condition` (`L ≥ 2^52`) contains. -/
+[WL]'s `eq:blocking-factor-condition` (`L ≥ 2^52`) contains; that case is
+`exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le`. -/
 theorem exists_levelAverage_moveC_eq_of_isPairSpaceRep (hG : G.LieInput)
     (hr : G.IsLogRadius r) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
@@ -246,7 +214,8 @@ of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions (i)–(
 
 The real part is `exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep` with `ρ = r_0²/(32 L³)`,
 for `α₀ ≤ β`, which the bound on `α₀` gives for `c₀ ≤ 4 β` since `L ≤ M` and `B_r ≥ 1`; the complex
-part is `exists_levelAverage_moveC_eq_of_isPairSpaceRep`.
+part is `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le` for `28 ≤ L`, proved from upstream's
+`unitLocalField`, and `exists_levelAverage_moveC_eq_of_isPairSpaceRep` for the other `L`.
 
 Against the Core's statement: the condition `7 γ₀ < γ` is dropped (`γ₀` is free), and so is
 `X_c ⊂ Λ`; the constants are `α₀, α₁ ≥ 0` instead of `> 0`; the conclusion is the hypothesis of
@@ -271,7 +240,9 @@ theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.Is
                   (fun σ x ↦ (B A' σ x : Mat)) σ x) ∧
             blockNorm C.L c (fun σ x ↦ (B A' σ x : Mat)) + ρ < jacobianHoloRadius r C.L := by
   obtain ⟨β, hβ, hreal⟩ := exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep hr L
-  obtain ⟨c₀, hc₀, hcx⟩ := exists_levelAverage_moveC_eq_of_isPairSpaceRep L hG hr
+  obtain ⟨c₀, hc₀, hcx⟩ := (em (28 ≤ L)).elim
+    (exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le L hG hr)
+    fun _ ↦ exists_levelAverage_moveC_eq_of_isPairSpaceRep L hG hr
   refine ⟨min c₀ (4 * β), lt_min hc₀ (by positivity),
     fun C hCL P n hn c X hX α₀ α₁ γ₀ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩
   have hα₀ : α₀ ≤ β := by
