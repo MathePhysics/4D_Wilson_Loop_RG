@@ -105,21 +105,13 @@ torus; the level `j + 1` is the step `j + 1` on the torus of the step `n + 1`.  
 `DomainSeq.exists_analyticAt_stepBackground_expLayer` (from upstream's
 `CoreLean.RetainedVariational.retained_background_field`) on the torus sequence of the level: the
 data `e^{iB}` are in the setting of a step for `B` near `0`
-(`eventually_isStepSetting_levelStepPoint`), and `10 L^e < L^{m_𝕋}` because the torus admits the
-step. -/
+(`eventually_isStepSetting_levelStepPoint`). -/
 theorem analyticAt_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n) σ w, AnalyticAt ℝ (fun B ↦ ((P.levelMinimiser n m j hj B σ w : Mat))) 0 := by
   obtain ⟨Mc, h⟩ :=
     DomainSeq.exists_analyticAt_stepBackground_expLayer G G.lieInput_of_compactSpace L
   refine eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ hMc n m hm j hj σ w ↦ ?_⟩
-  -- `10 L^e < L^{m_𝕋}`: the torus admits the step
-  have hWalk : 10 * L ^ P.e < L ^ (P.chainScales n m).mT := by
-    have h32 := Scales.AdmitsStep.thirtyTwo_mul_le hm
-    simp only [chainScales, Scales.torusChain_L, Scales.torusChain_k, Scales.torusChain_mT,
-      Nat.add_sub_cancel] at h32 ⊢
-    have : 0 < L ^ P.e := pow_pos (by have := P.three_le_L; omega) _
-    omega
   -- the data `e^{iB}` are in the setting of a step for `B` near `0`, at every small `ε > 0`
   have hset : ∀ᶠ ε in 𝓝[>] 0, ∀ᶠ B in 𝓝 0,
       (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
@@ -131,7 +123,7 @@ theorem analyticAt_levelMinimiser [ConnectedSpace G.carrier] :
     have := (lt_div_iff₀ hB₃).1 hε.2
     linarith
   exact h P.isLogRadius (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R
-    (j + 1) (Nat.succ_le_succ hj)) rfl (le_of_max_le_left hMc) hWalk (a₀v := P.K.a₀v)
+    (j + 1) (Nat.succ_le_succ hj)) rfl (le_of_max_le_left hMc) (a₀v := P.K.a₀v)
     (a₁v := P.K.a₁v) (n := j) (j + 1) P.K.one_le_B₃ hset σ w
 
 /-- **The form `Γ = C^* Δ^{(j)} C` of the step is analytic in the configuration near `1`** (Core,

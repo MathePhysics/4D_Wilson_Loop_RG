@@ -447,6 +447,7 @@ import CoreLean.WilsonLoop.Core.TorusSequenceDilation
 import CoreLean.WilsonLoop.Core.TorusStep
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
+import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 import CoreLean.WilsonLoop.Core.UnitAverage
 import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 import CoreLean.WilsonLoop.Core.UnitAverageBridge
