@@ -250,13 +250,36 @@ theorem analyticAt_fineLift [ConnectedSpace G.carrier] :
   exact LieSpace.analyticAt_logChart_comp_of_eq_one _ P.isLogRadius (hU n m h n le_rfl c.1 c.2)
     (by simp [h1])
 
+/-- **`e^{i B'_0(B)} = U_{n+1}(e^{iB})` near `0`** in the regime, on every torus of the chain which
+admits the step: near `0` the moved minimiser lies in the ball of the logarithm around `1`
+(`ZeroCouplingSetting.analyticAt_levelMinimiser`, `ZeroCouplingSetting.chainMinimiserField_zero`),
+where `expField_logField` inverts the logarithm. -/
+theorem eventually_expField_fineLift [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ᶠ B in 𝓝 0, expField G.lieInput_of_compactSpace 1 (P.fineLift n m B) =
+          P.chainMinimiserField n m B := by
+  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser] with P hU n m h
+  have h1 := P.chainMinimiserField_zero h
+  have hnear (μ : Fin 4) (x : Site (P.chainScales n m).size) :
+      ∀ᶠ B in 𝓝 0, ‖((P.chainMinimiserField n m B μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+        Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
+    refine ((hU n m h n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
+      (Iic_mem_nhds ?_)
+    change ‖((P.chainMinimiserField n m 0 μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+      Matrix (Fin N) (Fin N) ℂ) - 1‖ < P.r
+    simpa [h1] using P.isLogRadius.pos
+  filter_upwards [eventually_all.2 fun μ ↦ eventually_all.2 (hnear μ)] with B hB
+  rw [ZeroCouplingSetting.fineLift,
+    expField_logField _ P.isLogRadius fun μ x ↦ by simpa using hB μ x]
+
 /-- **The derivative of the lift to a level is the average of that of the fine lift, up to a
 gradient** (the chain-rule part of Supplement `S-lem:level-lift`(iii)): in the regime, on every
 torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, there is a
 linear map `Λ` from the fields of the fine lattice to the `0`-forms of `T^{(j+1)}` with
 `D B'_{j+1}(0) = (L^{j+1} Q_{j+1} - d Λ) ∘ D B'_0(0)`.  Near `0`, `U_{n+1}(e^{iB})` is
-`e^{i B'_0(B)}` (`expField_logField`), so `B'_{j+1}` is `B ↦ (1/i) log M^{j+1}(e^{iB})` after
-`B'_0`, whose derivative at `0` is `L^{j+1} Q_{j+1} - d Λ`
+`e^{i B'_0(B)}` (`eventually_expField_fineLift`), so `B'_{j+1}` is
+`B ↦ (1/i) log M^{j+1}(e^{iB})` after `B'_0`, whose derivative at `0` is `L^{j+1} Q_{j+1} - d Λ`
 (`Scales.exists_hasFDerivAt_logField_fieldAverage_expField`).  The source's `a_j Q_j H_k - d Λ_j`
 would follow, with `a_j = L^j a₀`, from the owed identification of `D B'_0(0)` with `a₀ H_k` up to
 a gradient (`S-lem:level-lift`(ii) and the gauge transformation `w_B`; implementation notes of
@@ -273,26 +296,14 @@ theorem exists_hasFDerivAt_levelLift [ConnectedSpace G.carrier] :
                   (by have := P.succ_le_chainScales_k m j; omega) -
               bondGradient (LieSpace G.lieInput_of_compactSpace) ∘ₗ Λ).toContinuousLinearMap.comp
               (fderiv ℝ (P.fineLift n m) 0)) 0 := by
-  filter_upwards [ZeroCouplingSetting.analyticAt_levelMinimiser, analyticAt_fineLift] with
-    P hU hB n m h j
+  filter_upwards [eventually_expField_fineLift, analyticAt_fineLift] with P hE hB n m h j
   obtain ⟨Λ, hΛ⟩ := Scales.exists_hasFDerivAt_logField_fieldAverage_expField
     G.lieInput_of_compactSpace (P.chainScales n m) P.isLogRadius (P.succ_le_chainScales_k m j)
   rw [show (0 : Fin 4 × Site (P.chainScales n m).size → LieSpace G.lieInput_of_compactSpace) =
     P.fineLift n m 0 from (P.fineLift_zero h).symm] at hΛ
   refine ⟨Λ, HasFDerivAt.congr_of_eventuallyEq
     (HasFDerivAt.comp 0 hΛ (hB n m h).differentiableAt.hasFDerivAt) ?_⟩
-  -- near `0`, `U_{n+1}(e^{iB})` lies in the ball of the logarithm
-  have h1 := P.chainMinimiserField_zero h
-  have hnear (μ : Fin 4) (x : Site (P.chainScales n m).size) :
-      ∀ᶠ B in 𝓝 0, ‖((P.chainMinimiserField n m B μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-        Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ P.r := by
-    refine ((hU n m h n le_rfl μ x).continuousAt.sub continuousAt_const).norm.eventually
-      (Iic_mem_nhds ?_)
-    change ‖((P.chainMinimiserField n m 0 μ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-      Matrix (Fin N) (Fin N) ℂ) - 1‖ < P.r
-    simpa [h1] using P.isLogRadius.pos
-  filter_upwards [eventually_all.2 fun μ ↦ eventually_all.2 (hnear μ)] with B hB
-  rw [Function.comp_apply, ZeroCouplingSetting.levelLift_eq_logField, ZeroCouplingSetting.fineLift,
-    expField_logField _ P.isLogRadius fun μ x ↦ by simpa using hB μ x]
+  filter_upwards [hE n m h] with B hB
+  rw [Function.comp_apply, ZeroCouplingSetting.levelLift_eq_logField, hB]
 
 end CoreLean.WilsonLoop

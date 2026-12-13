@@ -93,6 +93,7 @@ import CoreLean.WilsonLoop.Core.CriticalCovariance
 import CoreLean.WilsonLoop.Core.CriticalExistence
 import CoreLean.WilsonLoop.Core.CriticalFields
 import CoreLean.WilsonLoop.Core.CriticalMinimality
+import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.CriticalRegular
 import CoreLean.WilsonLoop.Core.CubeCollar
 import CoreLean.WilsonLoop.Core.CubeLayers

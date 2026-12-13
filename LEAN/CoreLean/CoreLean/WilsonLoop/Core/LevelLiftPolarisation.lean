@@ -28,8 +28,8 @@ transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves also on:
   to a gradient, with `S-lem:alias-summability`(ii) (`Core/FineMinimiser.lean`).  It is proved
   by a variational route, not by the source's fixed-point construction (Core `sec:variational`):
   from the constraint `(L^{n+1} Q_{n+1} - dΛ) ∘ D B'_0(0) = id` and the criticality of
-  `D B'_0(0)` under `Q_{n+1}`, the statement `curvaturePairing_fderiv_fineLift_eq_zero`
-  (`Core/FineLiftCritical.lean`), which is not proved in Lean.
+  `D B'_0(0)` under `Q_{n+1}`, `curvaturePairing_fderiv_fineLift_eq_zero`
+  (`Core/FineLiftCritical.lean`), the linearised Euler–Lagrange equation of the moved minimiser.
 
 ## Main definitions
 
@@ -174,7 +174,7 @@ field as a fixed point (Core `sec:variational`: `def:background-field`, `prop:fi
 constraint `(L^{n+1} Q_{n+1} - dΛ) X = id` (`exists_levelAverage_comp_fderiv_fineLift_eq`, from
 the data `e^{iB}` of the moved minimiser) and takes its values among the critical fields of
 `⟨∂A, ∂A⟩` under `Q_{n+1}` (`curvaturePairing_fderiv_fineLift_eq_zero`, the linearised
-Euler–Lagrange equation of the moved minimiser, stated and not proved); both pass to the scalar
+Euler–Lagrange equation of the moved minimiser); both pass to the scalar
 part and to the complex fields (`LinearMap.piScalarPart_piExtend_comp`,
 `Scales.curvaturePairing_piScalarPart_eq_zero`, `Scales.curvaturePairing_piExtend_eq_zero`), and a
 critical field with `Q_{n+1}(L^{n+1} X B) = B` up to a gradient is `minimiserField B` up to a
@@ -280,7 +280,7 @@ The proof: `A_*` is a minimiser on the whole fine lattice (`S-lem:alias-summabil
 `Scales.isMinOn_curvatureEnergy_aliasMinimiserField`), and `D B'_0(0) B = a₀ A + dω` for every
 minimiser `A` (`forall_isMinOn_exists_piExtend_linearFineLift_eq`, from
 `exists_piExtend_linearFineLift_eq_minimiserField`, which rests on the criticality of the
-derivative of the fine lift, `curvaturePairing_fderiv_fineLift_eq_zero`, not proved in Lean). -/
+derivative of the fine lift, `curvaturePairing_fderiv_fineLift_eq_zero`). -/
 theorem exists_piExtend_linearFineLift_planeWaveField [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
