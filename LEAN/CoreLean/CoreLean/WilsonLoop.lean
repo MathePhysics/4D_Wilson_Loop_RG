@@ -343,6 +343,7 @@ import CoreLean.WilsonLoop.Core.ParameterCoefficientProd
 import CoreLean.WilsonLoop.Core.ParameterCoefficientSchwarz
 import CoreLean.WilsonLoop.Core.ParameterExpansion
 import CoreLean.WilsonLoop.Core.PathFlatten
+import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
@@ -495,6 +496,7 @@ import CoreLean.WilsonLoop.Core.TermState
 import CoreLean.WilsonLoop.Core.TermStepIdentity
 import CoreLean.WilsonLoop.Core.TestFactorisation
 import CoreLean.WilsonLoop.Core.TorusChain
+import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Core.TorusDilation
 import CoreLean.WilsonLoop.Core.TorusFourierCorrelation

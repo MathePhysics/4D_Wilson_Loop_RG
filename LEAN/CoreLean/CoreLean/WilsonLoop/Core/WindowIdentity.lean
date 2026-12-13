@@ -5,8 +5,9 @@ import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelStepLie
-import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
+import CoreLean.WilsonLoop.Core.PlaneWaveCurves
+import CoreLean.WilsonLoop.Core.TorusCharacters
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 
 /-!
 # The window identity and the symbols of its parts
@@ -388,8 +389,9 @@ sums `|T^{(n+1)}|⁻¹ Π^{(m)}_{F_{n+1}}` on the tori `𝕋_m`, `m` large, are 
 `N_m^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)` over the momenta of `T^{(n+1)}` on `𝕋_m`.
 
 The integrand is the fibre trace `tr(a(p')⁻¹v²) - tr(a(p')⁻¹v¹a(p' ± p)⁻¹v¹)` of the second-order
-coefficient of the `log det` of the blocks
-(`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`), read on the Bloch fibres.  The
+coefficient of the `log det` of the blocks, read on the Bloch fibres
+(`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap`), and the sum over the characters
+off `ℤψ_q` is a mean over the momenta (`sum_not_mem_zmultiples_planeWave_eq_torusMean`).  The
 hypothesis `2q ≠ 0` is that of `S-prop:top-level`; the sesquilinear symbol `W_q^* Π W_q`
 (`planeWaveSymbol`), which has no `B₊B₊` terms, appears not to need it (tentative).
 `IsInfiniteVolumeIntegrand {-1, 0, 1} 2` asks for bounds uniform on the compact sets of momenta
@@ -405,9 +407,24 @@ theorem exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean
           ∀ᶠ m in atTop, P.topWindowSymbol n m (momentum q) =
             torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q))
               ((P.chainScales n m).cellNum (n + 1)) := by
-  -- The planned proof: the second-order coefficient of the coset sums of `log det` over the
-  -- blocks, then the fibre traces of the blocks on the Bloch fibres.
-  have _ := @Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap.{0, 0}
+  -- The planned proof.  (i) The symbol at the plane wave of `q` is a sum of second derivatives
+  -- of `F_k(U(B))` along the real plane waves `t ↦ t (ℜB) T_a`, `t ↦ t (ℑB) T_a`
+  -- (`star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv`).  (ii) Near `0`, `F_k(U(B))` is
+  -- the closed form `Σ_{𝒪 ≠ ℤp} (-½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄))` on the blocks
+  -- (`eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`), whose second derivative
+  -- along a curve of operators commuting with `T_p` is the sum over the characters `χ ∉ ℤψ_q` of
+  -- the fibre integrand `tr(Q_χ (bA'')~) - tr(Q_χ (bA'bA')~)` on the complex fields
+  -- (`Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually`), the operators
+  -- being analytic in `B`.  (iii) A sum over the characters `χ ∉ ℤψ_q` is `N^4` times the mean
+  -- over the momenta off `ℤp + 2πℤ^4` (`sum_not_mem_zmultiples_planeWave_eq_torusMean`); there
+  -- the label `q` on `𝕋_{m₀}` is first lifted to the label of `T^{(n+1)}` on `𝕋_m` with the same
+  -- momentum (`torusMomentum`), and the plane wave and the characters are those of `𝕋_m`.  What
+  -- remains: the fibre integrand at `U = 1` is `M(p', p)` for one `M` independent of the torus
+  -- (the fibres at `U = 1` are the infinite-volume symbols for `N` larger than the ranges of the
+  -- local operators), and `M` has singularities of degree at most `2` at `0, ∓p`.
+  have _ := @star_dotProduct_planeWaveSymbol_mulVec_eq_sum_deriv_deriv.{0}
+  have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
+  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
   sorry
 
 /-- **The coset sums of the functional of the top level converge along the chain** (Supplement
@@ -450,7 +467,8 @@ theorem tendsto_currentWindowSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSi
   -- momenta of one integrand (the second-order coefficients of the `log det` of the blocks),
   -- which converge along the chain.  For the sesquilinear symbol the generic integrand appears
   -- to apply at every `θ ≠ 0`, `2θ ≡ 0` included (tentative).
-  have _ := @Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap.{0, 0}
+  have _ := @Representation.ofReal_deriv_deriv_sum_log_det_blochBlockMap_of_eventually.{0, 0, 0}
+  have _ := @sum_not_mem_zmultiples_planeWave_eq_torusMean.{0}
   have _ := @IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain.{0, 0}
   sorry
 
