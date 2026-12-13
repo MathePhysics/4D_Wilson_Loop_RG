@@ -209,6 +209,7 @@ import CoreLean.WilsonLoop.Core.LayerCubes
 import CoreLean.WilsonLoop.Core.LayerPairSpace
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelAverage
+import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
@@ -225,6 +226,7 @@ import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation

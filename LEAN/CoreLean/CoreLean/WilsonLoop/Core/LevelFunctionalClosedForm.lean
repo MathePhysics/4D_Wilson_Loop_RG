@@ -227,6 +227,34 @@ theorem det_ringInverse_feynmanAverageCovariance_mul (hS : IsLinearGaugeSetting 
   rw [hdet, det_adjoint_comp_comp_of_injective M hS.injective_Dbar]
   ring
 
+/-- **`det_⊥ Δ_k > 0`**: the form of the level is positive definite on `(ran D̄)^⊥`. -/
+theorem det_compress_orthogonal_range_levelForm_pos (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    0 < LinearMap.det ((levelForm h Q Dbar).compress (range Dbar)ᗮ) :=
+  ((isPositive_levelForm hS.isPositive_h hS.surjective_Q).compress _).det_pos
+    (isUnit_of_forall_inner_self_pos fun z hz ↦ by
+      rw [inner_compress]
+      exact hS.inner_levelForm_pos z z.2 fun h0 ↦ hz (Subtype.ext h0))
+
+/-- **`det S > 0`**: the covariance of the average `S = Q Δ_F⁻¹ Qᵀ` is positive and invertible. -/
+theorem det_feynmanAverageCovariance_pos (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    0 < LinearMap.det (feynmanAverageCovariance D h Q) :=
+  ((isPositive_feynmanForm hS.isPositive_h D).ringInverse.conj_adjoint Q).det_pos
+    hS.isUnit_feynmanAverageCovariance
+
+/-- **`det(D̄ᵀ S⁻¹ D̄) > 0`**: by the block determinant
+(`det_ringInverse_feynmanAverageCovariance_mul`), it is `det S⁻¹ det(D̄ᵀ D̄)` divided by the
+determinant of the form of the level on `(ran D̄)^⊥`, all three positive. -/
+theorem det_adjoint_comp_ringInverse_feynmanAverageCovariance_comp_pos
+    (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    0 < LinearMap.det (Dbar.adjoint ∘ₗ (feynmanAverageCovariance D h Q)⁻¹ʳ ∘ₗ Dbar) := by
+  have hN := hS.det_compress_orthogonal_range_levelForm_pos
+  have hpos : 0 < (LinearMap.det (feynmanAverageCovariance D h Q))⁻¹ *
+      LinearMap.det (Dbar.adjoint ∘ₗ Dbar) :=
+    mul_pos (inv_pos.2 hS.det_feynmanAverageCovariance_pos)
+      (det_adjoint_comp_self_pos hS.injective_Dbar)
+  rw [← det_ringInverse, hS.det_ringInverse_feynmanAverageCovariance_mul] at hpos
+  exact pos_of_mul_pos_left hpos hN.le
+
 /-- **The functional of a level in closed form** (Supplement `S-eq:two-brackets`, the second
 bracket, and the sentence after it): in the setting `S-eq:linear-setting`,
 
@@ -237,22 +265,10 @@ from `F_k = ½ log det_⊥ Δ_k - ½ log det(D̄ᵀ D̄)` (`levelFunctional`), t
 (`LinearMap.det_ringInverse`). -/
 theorem levelFunctional_eq_feynmanLevelFunctional (hS : IsLinearGaugeSetting D h Q P Dbar) :
     levelFunctional h Q Dbar = feynmanLevelFunctional D h Q Dbar := by
-  have hS' := hS.isUnit_feynmanAverageCovariance
-  set S := feynmanAverageCovariance D h Q
-  have hSpos : 0 < LinearMap.det S :=
-    ((isPositive_feynmanForm hS.isPositive_h D).ringInverse.conj_adjoint Q).det_pos hS'
+  have hSpos := hS.det_feynmanAverageCovariance_pos
   have hG : 0 < LinearMap.det (Dbar.adjoint ∘ₗ Dbar) := det_adjoint_comp_self_pos hS.injective_Dbar
-  have hN : 0 < LinearMap.det ((levelForm h Q Dbar).compress (range Dbar)ᗮ) :=
-    ((isPositive_levelForm hS.isPositive_h hS.surjective_Q).compress _).det_pos
-      (isUnit_of_forall_inner_self_pos fun z hz ↦ by
-        rw [inner_compress]
-        exact hS.inner_levelForm_pos z z.2 fun h0 ↦ hz (Subtype.ext h0))
-  have hB : 0 < LinearMap.det (Dbar.adjoint ∘ₗ S⁻¹ʳ ∘ₗ Dbar) := by
-    have := hS.det_ringInverse_feynmanAverageCovariance_mul
-    rw [det_ringInverse] at this
-    have hpos : 0 < (LinearMap.det S)⁻¹ * LinearMap.det (Dbar.adjoint ∘ₗ Dbar) := by positivity
-    rw [this] at hpos
-    exact pos_of_mul_pos_left hpos hN.le
+  have hN := hS.det_compress_orthogonal_range_levelForm_pos
+  have hB := hS.det_adjoint_comp_ringInverse_feynmanAverageCovariance_comp_pos
   have hlog := congrArg Real.log hS.det_ringInverse_feynmanAverageCovariance_mul
   rw [det_ringInverse, Real.log_mul (inv_pos.2 hSpos).ne' hG.ne', Real.log_inv,
     Real.log_mul hB.ne' hN.ne'] at hlog

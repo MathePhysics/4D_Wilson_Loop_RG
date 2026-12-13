@@ -1,0 +1,202 @@
+import CoreLean.SFAnalytic
+import CoreLean.SFAnalyticG
+import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
+import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+import CoreLean.WilsonLoop.Core.UnitAverageTrivial
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Determinant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.LinearMap
+import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
+import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+
+/-!
+# The operators and the functionals of the levels are analytic in the configuration
+
+Supplement `S-sec:symbols`, "The operators", and Step 1 of `S-prop:one-loop-window`: the
+functional `F_j` of a level is formed with the Hessian `𝐇 = Δ(U)`, the covariant derivatives
+`D̄_i = D_{M^i(U)}` and the linear parts `Q(M^i(U))` of the relative averages, and the window
+identity differentiates it twice in the configuration.  All these operators are holomorphic in
+the configuration near the trivial one (Core `def:hessian`, `lem:average-domain`(ii),
+`prop:relative-average`(i)), so their real compressions are real analytic along real analytic
+families of configurations through `1`; and the closed form `S-eq:two-brackets` of `F_j`, a
+composite of inverses and determinants of invertible operators, is then real analytic as well.
+
+## Main statements
+
+* `analyticAt_feynmanLevelFunctional`: **the closed form `-½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)` of
+  the functional of a level is analytic** along analytic families of operators which are in the
+  setting `S-eq:linear-setting` at the base point.
+* `analyticAt_levelHessian_apply`: `𝐇 = Δ(U)` is real analytic along real analytic families.
+* `analyticAt_levelGaugeAction_apply`, `analyticAt_levelStep_apply`,
+  `analyticAt_seqComp_levelStep_apply`: the coarse gauge actions `D̄_j`, the steps `Q̃_j` and
+  their composites `Q̃_{j-1} ⋯ Q̃_0` are real analytic along real analytic families through `1`.
+
+## Implementation notes
+
+The operators are the real compressions of upstream's complex operators, which are holomorphic
+along complex families (`SFAnalytic.hessOp_analyticAt_of_links`, `SFBounds.Dfw_analyticAt_of_links`
+with `MultiscaleAverages.analyticAt_Mpow_inBall_apply`, `SFAnalytic.Qlin_family_analyticAt`); the
+passage to real families is `Config.analyticAt_comp_of_forall_analyticAt`, and the compression a
+continuous real linear function of the complex operator.
+
+## References
+
+* Supplement `S-sec:symbols`, `S-eq:two-brackets`, `S-prop:one-loop-window` (Step 1).
+* Core `def:hessian`, `lem:average-domain`(ii), `prop:relative-average`(i).
+-/
+
+open scoped Matrix.Norms.L2Operator Ring
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+/-! ### The closed form of the functional of a level -/
+
+section Feynman
+
+variable {E X Y Z Ybar : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDimensional ℝ X]
+  [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] [FiniteDimensional ℝ Y]
+  [NormedAddCommGroup Z] [InnerProductSpace ℝ Z] [FiniteDimensional ℝ Z]
+  [NormedAddCommGroup Ybar] [InnerProductSpace ℝ Ybar] [FiniteDimensional ℝ Ybar] {t₀ : E}
+
+/-- **The closed form of the functional of a level is analytic** (Supplement `S-eq:two-brackets`):
+along analytic families of operators `D`, `h`, `Q`, `D̄` which satisfy the hypotheses
+`S-eq:linear-setting` at `t₀`, `t ↦ -½ log det S - ½ log det(D̄ᵀ S⁻¹ D̄)`,
+`S = Q (h + D Dᵀ)⁻¹ Qᵀ`, is analytic at `t₀`: `h + D Dᵀ` and `S` are invertible at `t₀`
+(`IsLinearGaugeSetting.isUnit_feynmanForm`, `isUnit_feynmanAverageCovariance`), so their inverses
+are analytic, and both determinants are positive there. -/
+theorem analyticAt_feynmanLevelFunctional {D : E → Y →ₗ[ℝ] X} {h : E → X →ₗ[ℝ] X}
+    {Q : E → X →ₗ[ℝ] Z} {Dbar : E → Ybar →ₗ[ℝ] Z} (hD : ∀ y, AnalyticAt ℝ (fun t ↦ D t y) t₀)
+    (hh : ∀ x, AnalyticAt ℝ (fun t ↦ h t x) t₀) (hQ : ∀ x, AnalyticAt ℝ (fun t ↦ Q t x) t₀)
+    (hDbar : ∀ y, AnalyticAt ℝ (fun t ↦ Dbar t y) t₀) {P : Y →ₗ[ℝ] Ybar}
+    (hS : IsLinearGaugeSetting (D t₀) (h t₀) (Q t₀) P (Dbar t₀)) :
+    AnalyticAt ℝ (fun t ↦ feynmanLevelFunctional (D t) (h t) (Q t) (Dbar t)) t₀ := by
+  have hF : ∀ x, AnalyticAt ℝ (fun t ↦ feynmanForm (D t) (h t) x) t₀ := fun x ↦
+    (hh x).add (AnalyticAt.linearMap_comp hD (AnalyticAt.linearMap_adjoint hD) x)
+  have hS' : ∀ z, AnalyticAt ℝ (fun t ↦ feynmanAverageCovariance (D t) (h t) (Q t) z) t₀ :=
+    AnalyticAt.linearMap_comp hQ (AnalyticAt.linearMap_comp
+      (AnalyticAt.linearMap_ringInverse hF hS.isUnit_feynmanForm)
+      (AnalyticAt.linearMap_adjoint hQ))
+  have hM : ∀ y, AnalyticAt ℝ (fun t ↦ ((Dbar t).adjoint ∘ₗ
+      (feynmanAverageCovariance (D t) (h t) (Q t))⁻¹ʳ ∘ₗ Dbar t) y) t₀ :=
+    AnalyticAt.linearMap_comp (AnalyticAt.linearMap_adjoint hDbar) (AnalyticAt.linearMap_comp
+      (AnalyticAt.linearMap_ringInverse hS' hS.isUnit_feynmanAverageCovariance) hDbar)
+  have h₁ : AnalyticAt ℝ (fun t ↦ LinearMap.det (feynmanAverageCovariance (D t) (h t) (Q t))) t₀ :=
+    AnalyticAt.linearMap_det hS'
+  have h₂ : AnalyticAt ℝ (fun t ↦ LinearMap.det ((Dbar t).adjoint ∘ₗ
+      (feynmanAverageCovariance (D t) (h t) (Q t))⁻¹ʳ ∘ₗ Dbar t)) t₀ :=
+    AnalyticAt.linearMap_det hM
+  have h₃ := hS.det_adjoint_comp_ringInverse_feynmanAverageCovariance_comp_pos
+  exact (((analyticAt_log hS.det_feynmanAverageCovariance_pos).comp_of_eq h₁ rfl).neg.div_const
+    (c := 2)).sub (((analyticAt_log h₃).comp_of_eq h₂ rfl).div_const (c := 2))
+
+end Feynman
+
+/-! ### The operators of the levels -/
+
+section Levels
+
+open _root_.CoreLean.GaugeGroup MultiscaleAverages SequenceOperators RelativeAverage
+
+variable {N : ℕ} {G : GaugeGroup N} (hG : G.LieInput) {E : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] {p₀ : E}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
+
+/-- **The Hessian `𝐇 = Δ(U)` is real analytic in the configuration** (Core `def:hessian`): along
+every family of configurations with values real analytic at `p₀`, `p ↦ 𝐇(U(p)) f` is real analytic
+at `p₀`.  `Δ(U)` is holomorphic in the links (`SFAnalytic.hessOp_analyticAt_of_links`). -/
+theorem analyticAt_levelHessian_apply [NeZero N] {n : ℕ} [NeZero n] {U : E → Config N n}
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀)
+    (f : LieSpace.L2 hG (Fin 4 × Site n)) :
+    AnalyticAt ℝ (fun p ↦ levelHessian hG (U p) f) p₀ := by
+  have hc : AnalyticAt ℝ (fun p ↦ hessLin 1 hG one_ne_zero (U p) (LieSpace.valForm1L2 hG n f))
+      p₀ :=
+    Config.analyticAt_comp_of_forall_analyticAt
+      (F := fun V ↦ hessLin 1 hG one_ne_zero V (LieSpace.valForm1L2 hG n f))
+      (fun _ _ hV _ ↦ analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦
+        SFAnalytic.hessOp_analyticAt_of_links hG 1 hV _ μ x) hU
+  exact ((LieSpace.projForm1L2 hG n).toContinuousLinearMap.analyticAt _).comp hc
+
+variable {h m k : ℕ} {r : ℝ} {U : E → Config N (nn h m k 0)}
+
+/-- **The averaged configurations `M^j(U)` are holomorphic along complex families through `1`**
+(`MultiscaleAverages.analyticAt_Mpow_inBall_apply`, whose loop conditions hold at `1`). -/
+theorem analyticAt_Mpow_inBall_apply_of_eq_one {X : Type*} [NormedAddCommGroup X]
+    [NormedSpace ℂ X] {V : X → Config N (nn h m k 0)} {X₀ : X} (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hV : ∀ σ w, AnalyticAt ℂ (fun X ↦ ((V X σ w : GLN) : Mat)) X₀) (h1 : V X₀ = 1) {j : ℕ}
+    (hj : j ≤ k) (κ : Fin 4) (y : Site (nn h m k j)) :
+    AnalyticAt ℂ (fun X ↦ ((Mpow h m k (Average.InBall r) Average.logU (V X) j κ y : GLN) : Mat))
+      X₀ :=
+  analyticAt_Mpow_inBall_apply hr₁ hV j hj (fun i hi μ y ↦ by
+    rw [h1, Mpow_inBall_one (show i ≤ k by omega), Config.cast_one]
+    exact Config.avgLoopsLtAt_one hr) κ y
+
+/-- **The coarse gauge action `D̄_j` is real analytic along real families through `1`** (Core
+`def:differences`, `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
+configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ D̄_j(U(p)) f` is real
+analytic at `p₀`, `j ≤ k`.  The covariant derivative is holomorphic in the links
+(`SFBounds.Dfw_analyticAt_of_links`), and `M^j` along complex families through `1`
+(`analyticAt_Mpow_inBall_apply_of_eq_one`). -/
+theorem analyticAt_levelGaugeAction_apply (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
+    (hj : j ≤ k) (f : LieSpace.L2 hG (Site (nn h m k j))) :
+    AnalyticAt ℝ (fun p ↦ levelGaugeAction hG h m k (Average.InBall r) Average.logU (U p) j f)
+      p₀ := by
+  have hc : AnalyticAt ℝ (fun p ↦ D0L (((2 * h + 1 : ℕ) : ℂ) ^ j)
+      (Mpow h m k (Average.InBall r) Average.logU (U p) j) (LieSpace.valL2 hG _ f)) p₀ :=
+    Config.analyticAt_comp_of_forall_analyticAt (F := fun V ↦ D0L (((2 * h + 1 : ℕ) : ℂ) ^ j)
+      (Mpow h m k (Average.InBall r) Average.logU V j) (LieSpace.valL2 hG _ f))
+      (fun V X₀ hV hV₀ ↦ by
+        refine analyticAt_pi_iff.2 fun μ ↦ analyticAt_pi_iff.2 fun x ↦ ?_
+        have hM := analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj
+        exact SFBounds.Dfw_analyticAt_of_links (((2 * h + 1 : ℕ) : ℂ) ^ j)
+          (f := fun _ ↦ LieSpace.valL2 hG _ f) hM (fun _ ↦ analyticAt_const) μ x) hU
+  exact ((LieSpace.projForm1L2 hG (nn h m k j)).toContinuousLinearMap.analyticAt _).comp hc
+
+/-- **The step `Q̃_j` is real analytic along real families through `1`** (Core
+`prop:relative-average`(i), `lem:average-domain`(ii)): for `0 < r ≤ 1`, along every family of
+configurations with values real analytic at `p₀` and `U(p₀) = 1`, `p ↦ Q̃_j(U(p)) f` is real
+analytic at `p₀`, `j < k`.  The linear part of the relative average is holomorphic along
+complex families at configurations where the transports are holomorphic and covariant and the
+loops lie in the domain of `Log` (`SFAnalytic.Qlin_family_analyticAt`), which `M^j(1) = 1` is. -/
+theorem analyticAt_levelStep_apply (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1) {j : ℕ}
+    (hj : j < k) (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k j))) :
+    AnalyticAt ℝ (fun p ↦ levelStep hG h m k (Average.InBall r) Average.logU (U p) j f) p₀ := by
+  have hc : AnalyticAt ℝ (fun p ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 • Qstep h m k j
+      (Mpow h m k (Average.InBall r) Average.logU (U p) j)) (LieSpace.valForm1L2 hG _ f)) p₀ :=
+    Config.analyticAt_comp_of_forall_analyticAt (F := fun V ↦ (((2 * h + 1 : ℕ) : ℂ) ^ 2 •
+      Qstep h m k j (Mpow h m k (Average.InBall r) Average.logU V j))
+        (LieSpace.valForm1L2 hG _ f))
+      (fun V X₀ hV hV₀ ↦ by
+        have h1' : Mpow h m k (Average.InBall r) Average.logU (V X₀) j = oneC := by
+          rw [hV₀, h1, Mpow_inBall_one hj.le, oneC_eq_one]
+        refine AnalyticAt.fun_const_smul (c := ((2 * h + 1 : ℕ) : ℂ) ^ 2) ?_
+        refine analyticAt_pi_iff.2 fun κ ↦ analyticAt_pi_iff.2 fun y ↦ ?_
+        simp only [Qstep_apply]
+        have hM := analyticAt_Mpow_inBall_apply_of_eq_one hr hr₁ hV (hV₀.trans h1) hj.le
+        refine (SFAnalytic.Qlin_family_analyticAt _ hM ?_ ?_ ?_).clm_apply analyticAt_const <;>
+          rw [h1']
+        exacts [goodAt_oneC _ _, goodAt_oneC _ _, loopsGood_oneC _ _ _]) hU
+  exact ((LieSpace.projForm1L2 hG (nn h m k (j + 1))).toContinuousLinearMap.analyticAt _).comp hc
+
+/-- **The composite `Q̃_{j-1} ⋯ Q̃_0` of the steps is real analytic along real families through
+`1`**, `j ≤ k` (`analyticAt_levelStep_apply`, `AnalyticAt.linearMap_comp`). -/
+theorem analyticAt_seqComp_levelStep_apply (hr : 0 < r) (hr₁ : r ≤ 1)
+    (hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) (h1 : U p₀ = 1)
+    {j : ℕ} (hj : j ≤ k) (f : LieSpace.L2 hG (Fin 4 × Site (nn h m k 0))) :
+      AnalyticAt ℝ (fun p ↦ seqComp (levelStep hG h m k (Average.InBall r) Average.logU (U p)) j f)
+        p₀ := by
+  induction j generalizing f with
+  | zero => exact analyticAt_const
+  | succ j ih =>
+    exact AnalyticAt.linearMap_comp (analyticAt_levelStep_apply hG hr hr₁ hU h1 (by omega))
+      (ih (by omega)) f
+
+end Levels
+
+end CoreLean.WilsonLoop
