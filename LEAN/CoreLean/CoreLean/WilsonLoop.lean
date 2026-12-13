@@ -732,6 +732,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Blocks
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
+import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
@@ -739,6 +740,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormMap
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormPi
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
@@ -824,6 +826,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet

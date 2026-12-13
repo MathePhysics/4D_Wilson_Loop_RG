@@ -1,5 +1,6 @@
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.TraceCompression
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochLogDet
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 
@@ -36,6 +37,9 @@ of each quantity of this section, restricted to `X_𝒪`, is `Σ_{p' ∈ 𝒪 �
 * `Representation.extend_realIsotypicProj`: the complex extension of the real isotypic projection
   of a set `s = -s` of characters is `Σ_{χ ∈ s} Q_χ`.
 * `Representation.ofReal_trace_realIsotypicProj_comp`: `tr(P_s f) = Σ_{χ ∈ s} tr(Q_χ f̃)`.
+* `Representation.fibreTrace_eq_trace_blochFibre`,
+  `Representation.IsIntertwiningMap.fibreTrace_translation`: on the fields of a set with a
+  fundamental chart, the fibre trace is the trace of a Bloch fibre on the cell.
 * `Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`:
   `tr f_𝒪 = Σ_{χ ∈ 𝒪 ∪ (-𝒪)} tr(Q_χ f̃)`.
 * `AddChar.sum_nonzeroBlochPairs_sum_blochPair`: the pairs `𝒪 ≠ ℤψ₀` partition the `χ ∉ ℤψ₀`.
@@ -114,6 +118,33 @@ theorem ofReal_trace_realIsotypicProj_comp [FiniteDimensional ℂ W]
     (LinearMap.trace ℝ V (ρ.realIsotypicProj s ∘ₗ f) : ℂ) = ∑ χ ∈ s, σ.fibreTrace e χ f := by
   rw [← e.trace_extend, e.extend_comp, extend_realIsotypicProj hρσ hs]
   exact (congrArg _ (sum_mul ..)).trans (map_sum ..)
+
+/-- **The fibre trace is the trace of a Bloch fibre**: for the translations of the complex fields
+`X → V'` of a finite set `X` with a fundamental chart `c`, and every real operator `f`,
+`tr(Q_χ f̃)` is the trace of the Bloch fibre of `Q_χ f̃` on the functions on the cell
+(`trace_isotypicProj_comp_eq_trace_blochFibre`; Supplement `S-sec:symbols`, "Symbols"). -/
+theorem fibreTrace_eq_trace_blochFibre {D X V' : Type*} [AddAction H X] [Finite X]
+    [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V']
+    (c : AddAction.FundamentalChart H D X) (e : RealForm V (X → V')) (χ : AddChar H ℂ)
+    (f : V →ₗ[ℝ] V) :
+    (translation ℂ V' H X).fibreTrace e χ f = LinearMap.trace ℂ (D → V')
+      (blochFibre c c χ ((translation ℂ V' H X).isotypicProj χ ∘ₗ e.extend f)) := by
+  rw [fibreTrace_apply, trace_isotypicProj_comp_eq_trace_blochFibre c]
+
+/-- **The fibre trace of an operator commuting with the translations is the trace of its Bloch
+fibre**: for translations which complexify `ρ`, and `f` commuting with `ρ`, `tr(Q_χ f̃)` is the
+trace of the Bloch fibre of `f̃` on the functions on the cell
+(`IsIntertwiningMap.trace_isotypicProj_comp`): the trace of the symbol of `f` at the
+quasi-momentum `χ` (Supplement `S-sec:symbols`, "Symbols"). -/
+theorem IsIntertwiningMap.fibreTrace_translation {D X V' : Type*} [AddAction H X] [Finite X]
+    [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V']
+    (c : AddAction.FundamentalChart H D X) {e : RealForm V (X → V')}
+    (hρσ : e.IsComplexification ρ (translation ℂ V' H X)) (χ : AddChar H ℂ) {f : V →ₗ[ℝ] V}
+    (hf : ρ.IsIntertwiningMap ρ f) :
+    (translation ℂ V' H X).fibreTrace e χ f =
+      LinearMap.trace ℂ (D → V') (blochFibre c c χ (e.extend f)) := by
+  rw [fibreTrace_apply]
+  exact (hρσ.isIntertwiningMap_extend hf).trace_isotypicProj_comp c χ
 
 end Fibre
 

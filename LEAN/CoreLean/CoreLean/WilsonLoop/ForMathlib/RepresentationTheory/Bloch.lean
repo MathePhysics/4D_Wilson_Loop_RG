@@ -23,8 +23,8 @@ block-diagonal in the cosets `𝒪 := p' + ℤp`", with `X_𝒪`, `Y_𝒪` the r
 quasi-momenta in `𝒪 ∪ (-𝒪)`.  The fields on the torus are the functions `X → V` on a set `X` on
 which `G` acts (the sites, or the bonds), with `G` acting by translation
 (`Representation.translation`); for `X = G` the isotypic component of `ψ` consists of the plane
-waves `x ↦ ψ(x) v` (`Representation.mem_isotypic_translation_iff`), so that the components are
-the Fourier modes.
+waves `x ↦ ψ(x) v`, so that the components are the Fourier modes; for a set `X` with a
+fundamental domain they are the Bloch waves (`ForMathlib/RepresentationTheory/BlochFibre.lean`).
 
 ## Main definitions
 
@@ -36,7 +36,6 @@ the Fourier modes.
 
 ## Main statements
 
-* `Representation.mem_isotypic_translation_iff`.
 * `Representation.completeOrthogonalIdempotents_blochProj`,
   `Representation.range_blochProj_eq_iSup`, `Representation.blochProj_eq_isotypicProj`,
   `Representation.range_blochProj`, `Representation.blochProj_intertwining`,
@@ -77,12 +76,13 @@ translations, this is the action of the translations on the fields.
 
 This is the convention of the Bloch waves of Supplement `S-sec:symbols`: `X(x + y) = e^{ip·y} X(x)`
 says that `X` lies in the isotypic component of the character `y ↦ e^{ip·y}`
-(`Representation.mem_isotypic_translation_iff`).  It is a representation, and not an
-anti-representation, because `G` is abelian.  It is the inverse of the convention of Mathlib's
-`Representation.ofMulAction` (`(g · f)(x) = f(g⁻¹ • x)`) and of the translations
-`permField E (translateBond a) 1` of `Core/Polarisation.lean`, which take `B` to `B(· - a)`:
-through those, the translation by `a` acts as the translation by `-a` here, the isotypic component
-of `ψ` becomes that of `-ψ`, and `blochProj ψ₀ O` becomes `blochProj ψ₀ (-O)`. -/
+(`Representation.mem_isotypic_translation_iff_exists_blochWave`, in `BlochFibre.lean`).  It is a
+representation, and not an anti-representation, because `G` is abelian.  It is the inverse of the
+convention of Mathlib's `Representation.ofMulAction` (`(g · f)(x) = f(g⁻¹ • x)`) and of the
+translations `permField E (translateBond a) 1` of `Core/Polarisation.lean`, which take `B` to
+`B(· - a)`: through those, the translation by `a` acts as the translation by `-a` here, the
+isotypic component of `ψ` becomes that of `-ψ`, and `blochProj ψ₀ O` becomes
+`blochProj ψ₀ (-O)`. -/
 def translation : Representation k (Multiplicative G) (X → V) where
   toFun g := LinearMap.funLeft k V (Multiplicative.toAdd g +ᵥ ·)
   map_one' := by ext; simp
@@ -94,16 +94,6 @@ variable {k V G X}
 theorem translation_apply (g : Multiplicative G) (f : X → V) (x : X) :
     translation k V G X g f x = f (Multiplicative.toAdd g +ᵥ x) :=
   rfl
-
-/-- **The Fourier modes are the plane waves.**  The isotypic component of a character `ψ` of `G`
-for the translations of the functions `G → V` consists of the plane waves `x ↦ ψ(x) v`. -/
-theorem mem_isotypic_translation_iff {V : Type*} [AddCommGroup V] [Module ℂ V]
-    {ψ : AddChar G ℂ} {f : G → V} :
-    f ∈ (translation ℂ V G G).isotypic ψ ↔ ∀ x, f x = ψ x • f 0 := by
-  refine ⟨fun hf x ↦ ?_, fun hf g ↦ funext fun x ↦ ?_⟩
-  · simpa using congr_fun (hf x) 0
-  · simp only [translation_apply, toAdd_ofAdd, vadd_eq_add, Pi.smul_apply]
-    rw [hf, hf x, smul_smul, AddChar.map_add_eq_mul]
 
 end Translation
 
