@@ -44,9 +44,8 @@ at the configuration `U(B)` in the Landau gauge for `B` near `0`, whose averages
 
 * `Q̃_j` here is the real compression of the step `Q(M^j U)` of the levels (`levelStep`,
   `chainLevelStep`), not the Supplement's `\tilde Q`, the plain average.
-* `U(B)` is read from the Landau-gauge background field at the trivial base, which rests on the
-  sorried theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`; the results on
-  `U(B)` inherit it, the others do not.
+* `U(B)` is read from the Landau-gauge background field at the trivial base
+  (`Core/LandauTrivialField.lean`).
 
 ## References
 

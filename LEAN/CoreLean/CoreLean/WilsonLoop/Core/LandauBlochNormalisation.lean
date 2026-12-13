@@ -62,10 +62,7 @@ fields `B` near `0`:
   family (`centre_levelTranslationHom_eq_centre_last`), the reading of the centres of the cells
   (`Scales.cellCentreHom`).
 * **The background field.**  `levelLandauConfig` is read from the Landau-gauge background field
-  at the trivial base, which rests on the sorried theorem
-  `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`
-  (`Core/LandauTrivialField.lean`); the results of this file on `U(B)` inherit it.  Those on the
-  real regime and on the grids do not.
+  at the trivial base (`Core/LandauTrivialField.lean`).
 
 ## References
 

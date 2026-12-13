@@ -33,9 +33,6 @@ minimiser, and makes it a definite object.
 * `CoreLean.RetainedVariational.landauFieldNorm_zero`, `setOf_landauFieldNorm_lt_mem_nhds`: the
   field norm of upstream's Landau theorems vanishes at `0` and its sublevel sets are neighbourhoods
   of `0`.
-* `CoreLean.RetainedVariational.exists_pos_retainedBackgroundFieldTheorem`: upstream's
-  `retained_background_field` with the radius `a₅` of its critical configurations positive
-  (upstream's proof has it, its statement does not export it).
 * `CoreLean.RetainedVariational.landauCriticalField_retainedBaseReblock_iff`: the Landau critical
   fields of a reblocked sequence are those of the sequence.
 * `CoreLean.RetainedVariational.landauCriticalField_retainedBackgroundSolution`,
@@ -65,8 +62,7 @@ minimiser, and makes it a definite object.
   sequence reblocked with a fixed block size, which removes its hypothesis `10 M < L^{m_𝕋}`.
 * **The radius `a₅`.**  The relative average and the uniqueness come from the two clauses of
   upstream's `RetainedCriticalConfigurationsConclusion`, which say something only if their radius
-  `a₅` is positive.  Upstream's `retained_background_field` does not export `0 < a₅`, although its
-  proof has it; `exists_pos_retainedBackgroundFieldTheorem` states the theorem with it.
+  `a₅` is positive, which upstream's `retained_background_field` exports.
 
 ## References
 
@@ -120,25 +116,6 @@ structure LandauCriticalField (S : SeqDom) (hG : G.LieInput) (Y : LBond S → Ma
   inLandauGauge : InLandauGauge S hG Set.univ RelativeAverage.oneC A
   criticalField : CriticalField S hG (AverageHolo.moveC RelativeAverage.oneC (aC S • A))
   relativeAverage_eq : relativeAverage S RelativeAverage.oneC A = retainedBackgroundConstraint 1 Y
-
-/-- **Upstream's background-field theorem with a positive radius of its critical configurations**
-(Core `thm:background-field`, with the radius of `thm:critical`): upstream's
-`retained_background_field`, with the radius `a₅` of the clauses of
-`RetainedCriticalConfigurationsConclusion` positive.
-
-The statement is true: upstream's proof of `retained_background_field` has `ha₅ : 0 < a₅`, from
-`retained_background_common_starting_chart` (`RetainedNearbyCriticalUniform.lean`), whose `a₅` it
-uses, but its statement does not export it.  Without it the two clauses of the critical
-configurations, the relative average `X(𝓗(b)) = b` and the uniqueness of the Landau critical
-solution, may be vacuous.  Exporting `0 < a₅ ∧` in the statement of `retained_background_field`
-closes this proof. -/
-theorem exists_pos_retainedBackgroundFieldTheorem (T : SeqDom) (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set GLN)) {βd δMax : ℝ}
-    (hβd : 0 < βd) (hβd' : βd < 1) (hδMax : 0 < δMax) :
-    ∃ (m₁ R₂ : ℕ) (aV0 aV1 B₃ Cpf a₄ B_H C₆ a₅ B₅ : ℝ),
-      0 < aV0 ∧ 0 < aV1 ∧ 1 ≤ B₃ ∧ 0 < a₅ ∧
-      RetainedBackgroundFieldTheorem hG T.L m₁ R₂ aV0 aV1 B₃ Cpf a₄ B_H C₆ a₅ B₅ βd δMax := by
-  sorry
 
 /-- **The Landau critical fields of a reblocked sequence are those of the sequence**: the Landau
 gauge, the criticality, the relative average and the constraint read the block size and the
@@ -244,8 +221,8 @@ theorem exists_trivialLandauField (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨T, rfl⟩ := hT
   obtain ⟨m₁, R₂, aV0, aV1, B₃', Cpf, a₄, B_H, C₆, a₅, B₅, haV0, -, hB₃', ha₅, C_d, C_d', Ccf, B₆,
       B₆', aV1', δ₂, hCd, hCd', hCcf, -, -, haV1', -, -, -, hR₂, hthm⟩ :=
-    exists_pos_retainedBackgroundFieldTheorem T hG hGc hconn (βd := 1 / 2) (δMax := 1)
-      (by norm_num) (by norm_num) one_pos
+    retained_background_field T hG hGc hconn (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num)
+      one_pos
   have hL3 := T.three_le_L
   obtain ⟨cRef, rData, hcRef, hrData, hData⟩ :=
     retained_nearby_critical_data_chart hG hGc (SequenceAverages.hS T) (by

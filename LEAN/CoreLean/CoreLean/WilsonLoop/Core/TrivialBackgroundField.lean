@@ -240,8 +240,8 @@ theorem exists_trivialBackgroundField (hG : G.LieInput) (hGc : IsClosed G.mats)
   swap
   · exact ⟨0, 1, 1, one_pos, one_pos, fun S hL ↦ absurd ⟨S, hL⟩ hT⟩
   obtain ⟨T, rfl⟩ := hT
-  obtain ⟨m₁, R₂, aV0, aV1, B₃', Cpf, a₄, B_H, C₆, a₅, B₅, haV0, -, hB₃', C_d, C_d', Ccf, B₆, B₆',
-      aV1', δ₂, hCd, hCd', -, -, -, haV1', -, -, -, hR₂, hthm⟩ :=
+  obtain ⟨m₁, R₂, aV0, aV1, B₃', Cpf, a₄, B_H, C₆, a₅, B₅, haV0, -, hB₃', -, C_d, C_d', Ccf, B₆,
+      B₆', aV1', δ₂, hCd, hCd', -, -, -, haV1', -, -, -, hR₂, hthm⟩ :=
     retained_background_field T hG hGc hconn (βd := 1 / 2) (δMax := 1) (by norm_num) (by norm_num)
       one_pos
   -- a fixed admissible constant `ε` of the trivial data

@@ -470,11 +470,9 @@ available
 (`RetainedVariational.exists_trivialBackgroundField`).  The Landau-gauge configuration `U(τ)` is
 defined (`ZeroCouplingSetting.chainLandauConfig`), and the decomposition of the terms `log Z^{(j)}`
 over the Bloch cosets at it, with its telescoping, is proved
-(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`); these results inherit the sorried
-theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
-`levelLandauConfig`.  The operators of the levels on our lattice are defined
-(`Core/LevelOperators.lean`), and the telescoping holds at them at `U(B)`, all translations being
-read from those of `T^{(n+1)}`
+(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`).  The operators of the levels on
+our lattice are defined (`Core/LevelOperators.lean`), and the telescoping holds at them at
+`U(B)`, all translations being read from those of `T^{(n+1)}`
 (`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add_levelBlochFunctional`); at `U(B)`
 they commute with `T_p` (`eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig`),
 and the composite of the steps is the compression of `L^{2j} Q_j(U(B))`
