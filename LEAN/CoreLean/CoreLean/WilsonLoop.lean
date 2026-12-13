@@ -908,6 +908,7 @@ import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
+import CoreLean.WilsonLoop.Lattice.ConfigCastMove
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.ConfigHol

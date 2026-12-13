@@ -30,7 +30,8 @@ representatives.
   real form and the radius `r_0²/(32 L³)` (`IsRealNearTrivial`).
 * `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_eq_of_isPairSpaceRep`: **the complex
   part of `lem:pair-terms`(i)** (not yet proved; for `28 ≤ L` it is
-  `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le`, from upstream's `unitLocalField`).
+  `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le`, from upstream's
+  `unitLocalField`).
 * `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_of_isPairSpaceRep`: **the pairs of the
   space of `X_c` satisfy the hypotheses of `lem:jacobian-factor` at `c`.**
 * `CoreLean.WilsonLoop.CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC`:
@@ -174,7 +175,7 @@ the real fields, `prop:relative-average-order`, with constants depending on `L` 
 Upstream's `unitLocalField` (`lem:unit-local-field`) covers it for `28 ≤ L` only, the regime of
 the Core from `sec:small-field` on (`L ≥ 28`, and `L ≥ 49` from `sec:cluster-expansion`), which
 [WL]'s `eq:blocking-factor-condition` (`L ≥ 2^52`) contains; that case is
-`exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le`. -/
+`exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le`. -/
 theorem exists_levelAverage_moveC_eq_of_isPairSpaceRep (hG : G.LieInput)
     (hr : G.IsLogRadius r) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
@@ -214,8 +215,9 @@ of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions (i)–(
 
 The real part is `exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep` with `ρ = r_0²/(32 L³)`,
 for `α₀ ≤ β`, which the bound on `α₀` gives for `c₀ ≤ 4 β` since `L ≤ M` and `B_r ≥ 1`; the complex
-part is `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le` for `28 ≤ L`, proved from upstream's
-`unitLocalField`, and `exists_levelAverage_moveC_eq_of_isPairSpaceRep` for the other `L`.
+part is `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le` for `28 ≤ L`, proved
+from upstream's `unitLocalField`, and `exists_levelAverage_moveC_eq_of_isPairSpaceRep` for the
+other `L`.
 
 Against the Core's statement: the condition `7 γ₀ < γ` is dropped (`γ₀` is free), and so is
 `X_c ⊂ Λ`; the constants are `α₀, α₁ ≥ 0` instead of `> 0`; the conclusion is the hypothesis of
@@ -241,7 +243,7 @@ theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.Is
             blockNorm C.L c (fun σ x ↦ (B A' σ x : Mat)) + ρ < jacobianHoloRadius r C.L := by
   obtain ⟨β, hβ, hreal⟩ := exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep hr L
   obtain ⟨c₀, hc₀, hcx⟩ := (em (28 ≤ L)).elim
-    (exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_le L hG hr)
+    (exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le L hG hr)
     fun _ ↦ exists_levelAverage_moveC_eq_of_isPairSpaceRep L hG hr
   refine ⟨min c₀ (4 * β), lt_min hc₀ (by positivity),
     fun C hCL P n hn c X hX α₀ α₁ γ₀ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩

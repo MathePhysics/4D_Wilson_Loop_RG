@@ -135,6 +135,19 @@ theorem jacobianHoloRadius_pos (hr : 0 < r) (hL : 0 < L) : 0 < jacobianHoloRadiu
   have : (0 : ℝ) < L := Nat.cast_pos.2 hL
   exact lt_min (by norm_num) (by unfold unitNearRadius; positivity)
 
+/-- **The radius of the real part lies below `c_um`**: `r_0²/(32 L³) < jacobianHoloRadius r L`,
+so that a form `B` with `‖B‖_c` small enough satisfies `‖B‖_c + r_0²/(32 L³) < c_um`. -/
+theorem unitNearRadius_lt_jacobianHoloRadius (hr : 0 < r) (hL : 0 < L) :
+    unitNearRadius r L < jacobianHoloRadius r L := by
+  have h₀ := unitRadius_pos hr hL
+  have h₁ := unitRadius_le_one (r := r) hL
+  have h₂ := unitNearRadius_le_unitRadius_div_32 hr hL
+  have h₃ : 0 < unitNearRadius r L := by
+    have : (0 : ℝ) < L := Nat.cast_pos.2 hL
+    unfold unitNearRadius
+    positivity
+  exact lt_min (by linarith) (by linarith)
+
 theorem jacobianHoloRadius_le_one_div_ten : jacobianHoloRadius r L ≤ 1 / 10 :=
   min_le_left _ _
 

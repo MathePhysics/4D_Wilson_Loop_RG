@@ -73,18 +73,28 @@ sequences, derived configurations and spaces of pairs are formed on the torus of
 def seqDom : SeqDom :=
   C.seqDomOf C.eM C.eM_le_mT
 
+/-- The exponent `e_M - 1` of the block size `M / L` (the block size of the walks of
+`lem:unit-local-field`, `JacobianLevelUnitLocalField`) is at most `m_𝕋`. -/
+theorem eM_sub_one_le_mT : C.eM - 1 ≤ C.mT :=
+  (Nat.sub_le _ _).trans C.eM_le_mT
+
 section SeqDomOf
 
 variable (e : ℕ) (he : e ≤ C.mT)
 
-theorem seqDomOf_L : (C.seqDomOf e he).L = C.L := rfl
+/-- `C.seqDomOf e he` has the number `L` of `C`. -/
+@[simp] theorem seqDomOf_L : (C.seqDomOf e he).L = C.L := rfl
 
+/-- `C.seqDomOf e he` has the number of scales `k` of `C`. -/
 @[simp] theorem seqDomOf_k : (C.seqDomOf e he).k = C.k := rfl
 
-theorem seqDomOf_mT : (C.seqDomOf e he).mT = C.mT := rfl
+/-- `C.seqDomOf e he` has the torus exponent `m_𝕋` of `C`. -/
+@[simp] theorem seqDomOf_mT : (C.seqDomOf e he).mT = C.mT := rfl
 
+/-- `C.seqDomOf e he` has the block size `L^e`. -/
 @[simp] theorem seqDomOf_mM : (C.seqDomOf e he).mM = e := rfl
 
+/-- The half block size of `C.seqDomOf e he` is the block radius `(L - 1)/2` of `C`. -/
 @[simp] theorem hS_seqDomOf : SequenceAverages.hS (C.seqDomOf e he) = C.blockRadius := rfl
 
 /-- The fine lattice of the cube system is upstream's fine lattice of `C.seqDomOf e he`. -/
