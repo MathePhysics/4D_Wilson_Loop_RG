@@ -294,7 +294,9 @@ import CoreLean.WilsonLoop.Core.PathFlatten
 import CoreLean.WilsonLoop.Core.PlaquetteSites
 import CoreLean.WilsonLoop.Core.Polarisation
 import CoreLean.WilsonLoop.Core.PolarisationComp
+import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
+import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
@@ -507,6 +509,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.Classical
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInner
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
@@ -733,6 +736,7 @@ import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.WilsonLoop.GaugeGroup.CasimirOperator
 import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
+import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean
@@ -768,6 +772,7 @@ import CoreLean.WilsonLoop.Lattice.AxialGauge
 import CoreLean.WilsonLoop.Lattice.ComplexTransport
 import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast
+import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
