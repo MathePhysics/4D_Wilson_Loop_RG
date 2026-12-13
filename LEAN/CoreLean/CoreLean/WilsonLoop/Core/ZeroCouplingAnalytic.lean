@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.UnitConfigAnalytic
+import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 
@@ -12,13 +13,16 @@ torus `𝕋_m` of the chain for the step `n + 1` (`ZeroCouplingSetting.levelFunc
 ([WL] `eq:beta-split`, `lem:zero-coupling-family`), and whose polarisations enter the proof of
 Supplement `S-prop:gaussian-total`, are analytic at `B = 0`, in the regime of the settings and on
 every torus of the chain which admits the step.  This file proves it from three analytic inputs of
-the Core, stated here at every level as named theorems about the defined objects (the first two
-sorried, the third proved):
+the Core, stated here at every level as named theorems about the defined objects, all three
+proved:
 
 * the moved minimiser `U_{j+1}(e^{iB})` is analytic in `B` at `0` (Core `thm:background-field`(iii),
-  `eq:moved-minimiser`: `U(B) = (e^{ia₀ℋ(𝔟_B)} U_0)^{w_B}`, `ℋ(𝔟_B)` and `w_B` holomorphic in `B`);
+  `eq:moved-minimiser`: `U(B) = (e^{ia₀ℋ(𝔟_B)} U_0)^{w_B}`, `ℋ(𝔟_B)` and `w_B` holomorphic in `B`):
+  `DomainSeq.exists_analyticAt_stepBackground_expLayer` (`Core/BackgroundFieldAnalytic.lean`);
 * the form `Γ = C^* Δ^{(j)} C` of the data of the step at a configuration is analytic in the
-  configuration near the trivial one (Core `thm:unit-lattice`(iii) at the trivial background);
+  configuration near the trivial one (Core `thm:unit-lattice`(iii) at the trivial background):
+  `DomainSeq.exists_analyticAt_unitRealForm_stepData` (`Core/UnitFormAnalytic.lean`), at every
+  regular field;
 * the maps `L q_c` of the data of the step are analytic in the configuration near the trivial one
   (Core `lem:unit-average-bond`(i)): `DomainSeq.analyticAt_unitQcLie_config_stepData`
   (`Core/UnitConfigAnalytic.lean`), for every sequence of domains.
@@ -33,9 +37,9 @@ logarithm is analytic.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_levelMinimiser` (sorried): Core
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_levelMinimiser`: Core
   `thm:background-field`(iii) at the trivial base at the levels of the tori of the chain.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData` (sorried),
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData`,
   `CoreLean.WilsonLoop.ZeroCouplingSetting.analyticAt_unitQcLie_levelUnitData`: Core
   `thm:unit-lattice`(iii) and `lem:unit-average-bond`(i) along the analytic families of gauge
   fields through `1` at the levels of the tori of the chain.
@@ -59,8 +63,9 @@ logarithm is analytic.
   which composes with `analyticAt_levelMinimiser`.  Core `thm:unit-lattice`(iii) states it at
   every background `U_{n+1}` of a step, for the configurations `e^{ia₀A'}U_{n+1}`, `A'` with
   values in `𝔤^c`; only the trivial background `U_{n+1} = 1` and real gauge fields are used here
-  and stated.  The general statement, at every background of a step, is the one later work (the
-  fluctuation integral at a non-trivial background) needs.
+  and stated.  The statement at every regular background of a step, which later work (the
+  fluctuation integral at a non-trivial background) needs, is
+  `DomainSeq.exists_analyticAt_unitRealForm_stepData`.
 
 ## References
 
@@ -138,14 +143,12 @@ level `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1
 `U(p₀) = 1`, the values `Γ_{U(p)}(x)` of the form of the data of the step at `U(p)`
 (`levelUnitData`) on the functions `x` on `𝖻^*(𝕋)` with values in `𝔤` are analytic at `p₀`.
 
-The statement rests on two ingredients which the Core uses without stating them at this point:
-the operators `G_1`, `H_1` and `(Q G_1 Q^*)^{-1}` of the old sequence exist at the trivial pair
-(`thm:landau-operators`(i), through the proof of `lem:unit-form-trivial`), and the conditions of
-the mean transports (`UnitFormData.HasMeanTransports`) hold at the pairs near the trivial one
-(they are open conditions).  Upstream proves `thm:unit-lattice`(iii) as
-`CoreLean.RetainedUnit.unit_lattice_iii` (`CoreLean/UnitLatticeIIIFinal.lean`), for the entries of
-its operator `Γ` at the complex pairs of its `PairDomain`; the bridge from those entries to
-`unitRealForm` of `levelUnitData` is owed. -/
+This is the case of `DomainSeq.exists_analyticAt_unitRealForm_stepData` on the torus sequence of
+the level, at the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`) and the currents `𝐉(p) = J(U(p))`,
+real analytic along the family (`Config.AnalyticFamilyAt.analyticAt_current`), in the domain of
+the currents about `J(1)`; the star bonds `𝖻^*(𝕋)` are
+`𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.  It rests on upstream's holomorphy of the entries of
+its matrix `GamV` (`CoreLean.RetainedUnit.pair_entry_analytic`). -/
 theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -154,7 +157,47 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
         ∀ x : (P.levelSets n m j hj).starBonds → LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitRealForm G.lieInput_of_compactSpace
             (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ := by
-  sorry
+  obtain ⟨Mc, -, H⟩ := DomainSeq.exists_analyticAt_unitRealForm_stepData
+    G.lieInput_of_compactSpace L
+  refine eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc n m _ j hj E _ _ U p₀ hUG h1 hU ↦ ?_⟩
+  obtain ⟨a, ha, H⟩ := H P.isLogRadius
+  have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
+  set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
+  -- the family as gauge fields, through `1`
+  let V : E → GField G (P.chainScales n m).size := fun p σ w ↦ ⟨U p σ w, hUG p σ w⟩
+  have hV₀ : SupportField.restrict Finset.univ (V p₀) ∈
+      regularFields D Finset.univ G.lieInput_of_compactSpace 0 := by
+    rw [show V p₀ = 1 from GField.toConfig_injective h1]
+    exact one_mem_regularFields le_rfl
+  have hT : (P.levelSets n m j hj).starBonds =
+      (P.chainScales n m).unitStarBondsIn j hk (D.Ω (j + 1)) Finset.univ := by
+    rw [Scales.unitStarBondsIn_univ]
+    exact DomainSeq.starBonds_stepCoordinateSets _ _ _
+  have hΩ : D.Ω (j + 2) = ∅ := DomainSeq.torus_Ω_of_lt (Nat.lt_succ_self _)
+  have hMα : (((P.chainScales n m).L ^ P.e : ℕ) : ℝ) * 0 ≤ a := by
+    rw [mul_zero]
+    exact ha.le
+  have hVU : ∀ p, (V p).toConfig = U p := fun _ ↦ rfl
+  -- the current of `U(p₀)` lies in the domain of the currents about itself
+  have hJ₀ : ∀ μ x, current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
+      (U p₀) μ x ∈ G.lieC ∧ (P.chainScales n m).spacing (min (D.toDomSeq.sc x) j) ^ 3 *
+        ‖current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p₀) μ x -
+          current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace
+            (V p₀).toConfig μ x‖ < a := fun μ x ↦
+    ⟨current_mem_lieC _ _ (fun μ x ↦ AverageHolo.carrier_le_complexified G G.isClosed_mats
+      G.isConnected_carrier (hUG p₀ μ x)) μ x, by rw [hVU, sub_self, norm_zero, mul_zero]; exact ha⟩
+  have hJ := (show Config.AnalyticFamilyAt U p₀ from hU).analyticAt_current
+    G.lieInput_of_compactSpace ((P.chainScales n m).spacing 0 : ℂ)
+  have h := H rfl D hk P.twentySeven_le_R hMc hΩ le_rfl hMα (V p₀) hV₀ (U := V)
+    (J := fun p ↦ current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p))
+    rfl hJ₀ hU hJ Finset.univ
+  have hd : ∀ p, P.levelUnitData n m j hj (U p) = D.stepData P.r j hk (U p)
+      (current ((P.chainScales n m).spacing 0 : ℂ) G.lieInput_of_compactSpace (U p)) :=
+    fun _ ↦ rfl
+  simp only [hVU] at h
+  simp only [hd]
+  rw [hT]
+  exact h
 
 /-- **The maps `L q_c` of `𝔤` of the step are analytic in the configuration near `1`** (Core,
 `lem:unit-average-bond`(i): `F(B)(c)`, hence its linear part `L Q̃`, is holomorphic in the

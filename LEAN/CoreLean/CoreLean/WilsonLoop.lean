@@ -467,6 +467,7 @@ import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitCovarianceBridge
 import CoreLean.WilsonLoop.Core.UnitDataDilation
 import CoreLean.WilsonLoop.Core.UnitForm
+import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 import CoreLean.WilsonLoop.Core.UnitFormBridge
 import CoreLean.WilsonLoop.Core.UnitFormCovariance
 import CoreLean.WilsonLoop.Core.UnitFormDataCast
@@ -779,6 +780,7 @@ import CoreLean.WilsonLoop.Lattice.ConfigAnalytic
 import CoreLean.WilsonLoop.Lattice.ConfigCast
 import CoreLean.WilsonLoop.Lattice.ConfigCastGroup
 import CoreLean.WilsonLoop.Lattice.ConfigCastSupport
+import CoreLean.WilsonLoop.Lattice.ConfigFamily
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 import CoreLean.WilsonLoop.Lattice.CurrentLie
