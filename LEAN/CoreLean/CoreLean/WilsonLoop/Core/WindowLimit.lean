@@ -2,7 +2,7 @@ import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
-import CoreLean.WilsonLoop.Core.StepOperators
+import CoreLean.WilsonLoop.Core.StepForm
 
 /-!
 # The limit of the window identity along the chain
@@ -96,9 +96,11 @@ existential.  On `[-π, π]⁴ \ {0}`, `Δ̂_{j+1}(θ)` is invertible on `v(θ)^
 `exists_isCurrentTermSymbol_currentTermSymbol`.  In the source the vertex is `τ = Q_{j+1} Θ₁` (the
 derivative at `U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U)` in the current of
 the determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop is
-`R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  They are not yet defined in Lean (they need the form of the step
-`S-eq:step-form` with an independent current `j`), and the `sorry` moves down to the steps
-(a)–(e) proper only once the split is restated with these named symbols.
+`R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The form of the step `S-eq:step-form` with an independent
+current `j` is defined (`stepUnitForm`, through `PairConcrete.Data.stepG1`, with
+`stepUnitForm_current`: it is the form of the unit lattice at `j = J(U)`); the determinant
+`𝓕(U, j)`, its gradient `Θ` and its second derivative `𝓕_{jj}` are not yet, and the `sorry` moves
+down to the steps (a)–(e) proper only once the split is restated with these named symbols.
 
 The proof of the source: (a) the form of the step `S-eq:step-form`, (b) the term as the
 determinant `S-eq:current-term-determinant` on each coset, (c) the part of the second order in `B`
@@ -123,9 +125,9 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- step (b): the Hessian difference `K(U, j)` of the step with an independent current, which is
   -- `𝐇 - h` at `j = J(U)` (`S-eq:hessian-difference`)
   have _ := @hessianDifference_current_of_connected
-  -- steps (a), (b): `G₁(U, j)` of the step with an independent current, upstream's `G₁` at
-  -- `j = J(U)` (`S-eq:g-one-inverse`)
-  have _ := @PairConcrete.Data.stepG1_current
+  -- steps (a), (b): the form `Δ^{(k)}(U, j)` of the step with an independent current, through
+  -- `G₁(U, j)`, which is the form of the unit lattice at `j = J(U)` (`S-eq:g-one-inverse`)
+  have _ := @stepUnitForm_current
   sorry
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant

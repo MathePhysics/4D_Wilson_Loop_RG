@@ -464,6 +464,7 @@ import CoreLean.WilsonLoop.Core.StepField
 import CoreLean.WilsonLoop.Core.StepFieldLocality
 import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
+import CoreLean.WilsonLoop.Core.StepForm
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
