@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.FlowData
 import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Proof.ReferenceGas
+import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 
 /-!
@@ -11,9 +12,12 @@ import CoreLean.WilsonLoop.Proof.FlatHolonomy
 
 This file holds the statement about the construction which remains to be proved for [WL]
 Theorem 1.5 and its Nonvanishing proposition,
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, derives from it and the one-loop
-window the RG construction of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, and from
-that the four results of [WL] on which the two rest:
+`CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, in which the step coefficients enter
+through the step factors of [WL] `def:step-factor` (`CoreLean.WilsonLoop.StepCoefficients`). It
+derives from it the same statement for arbitrary coefficients per traversal and per corner,
+`CoreLean.WilsonLoop.exists_flowData_massCorner_of_window`, then with the one-loop window
+the RG construction of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, and from that the
+four results of [WL] on which the two rest:
 
 * the coupling flow, [WL] `thm:coupling-flow`.  It is **proved**
   (`CoreLean.WilsonLoop.FlowData.couplingFlow`) from the two results of [WL] Section 4 about the
@@ -52,7 +56,7 @@ The two parts therefore share the existential quantifier over the `FlowData`.
 
 ## Implementation notes: the target proof tree
 
-In [WL] the statement `CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window` is the end
+In [WL] the statement `CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window` is the end
 of §3.2–§12 for the construction of `def:construction`.  The proof goes through the following
 results, in this order.  Each becomes a named theorem about the defined construction once the
 objects it speaks of are defined; the Lean which exists for it is named (in `WilsonLoop/Core`,
@@ -77,14 +81,19 @@ objects it speaks of are defined; the Lean which exists for it is named (in `Wil
    * `μ`, `ζ` (`def:step-factor`, `eq:line-coefficient`, `eq:corner-coefficient`,
      `def:r-coefficients`): the sums of the cluster weights of the line and bent-path gases of the
      reference term, which do not depend on the torus or the term (`lem:coefficients`(iii)).
-     Lean: `ClusterGas`, the coefficients `ClusterGas.lineCoeff`, `ClusterGas.meanLineCoeff`
-     (`def:r-coefficients`) and `ClusterGas.cornerCoeff`, with their bounds
-     `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le` (`lem:coefficients`(i))
-     and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)); for the line and bent-path
-     gases as limits along the tori, `StepReferenceGases.lineCoefficient_spec` and
-     `StepReferenceGases.cornerCoefficient_spec` (`lem:coefficients`(i), (ii)).  Not yet defined:
-     the groups of the step and their values `c_𝒢` at the reference data (`def:groups-of-step`,
-     `def:dressed-loop`(iii)).
+     Lean: the coefficients of a step and its step factor, `StepCoefficients` with
+     `StepCoefficients.logStepFactor` (`eq:step-factor`), their normalisation
+     (`RGConstruction.HasStepCoefficients.sum_logStepFactor_eq_logKappa`, `eq:mass-and-corner`),
+     the step
+     coefficients of the gases of a step, `StepCoefficients.ofGases`, and the `𝐑`-steps,
+     `DepthConstants.IsRStep`; `ClusterGas`, the coefficients `ClusterGas.lineCoeff`,
+     `ClusterGas.meanLineCoeff` (`def:r-coefficients`) and `ClusterGas.cornerCoeff`, with their
+     bounds `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le`
+     (`lem:coefficients`(i)) and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)); for
+     the line and bent-path gases as limits along the tori,
+     `StepReferenceGases.lineCoefficient_spec` and `StepReferenceGases.cornerCoefficient_spec`
+     (`lem:coefficients`(i), (ii)).  Not yet defined: the groups of the step and their values
+     `c_𝒢` at the reference data (`def:groups-of-step`, `def:dressed-loop`(iii)).
 2. `thm:densities` (Core `thm:inductive`), through `prop:construction-admissible`: the densities of
    every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
 3. `lem:infinite-volume` and `prop:coefficients`: the limits `β`, `β^c` exist and do not depend on
@@ -187,9 +196,16 @@ coefficients `b_{k+1}` at zero coupling (`zeroCouplingCoeff`, [WL] `eq:beta-spli
   decrease `A = 2 c ln L` per step at zero coupling, and coefficients `β_{k+1} + β^c_{k+1}` on the
   histories of the tube of every target with the continuity and the bound `|β - b| ≤ δ'` of
   [WL] `prop:coefficients`;
-* step coefficients `μ` and `ζ` ([WL] `def:step-factor`)
+* step coefficients `c K ḡ j χ` of every step `j` of the run at the cutoff `K` for the coupling
+  `ḡ` and the character `χ` (`StepCoefficients`: the period `Π_j`, the coefficients `κ^{(j)}_v`
+  and `ζ^{(j)}_{v,w}`, the indicator `𝟏_𝐑(j)` of an `𝐑`-step, and `μ^𝐑_{j,v}`, `ζ^𝐑_{j,v,w}`;
+  [WL] `sec:coefficients`, `def:r-coefficients`)
 
-such that the RG construction which they form has the uniform bound ([WL] `thm:uniform-bound`),
+such that the RG construction which they form through the step factors of [WL] `def:step-factor`
+(`FlowData.rgConstructionOfSteps`: its normalisation is the product of the step factors
+`exp log κ_j(C, χ)` of `eq:step-factor`,
+`RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor`)
+has the uniform bound ([WL] `thm:uniform-bound`),
 the comparison of two cutoffs ([WL] `thm:cauchy`), and the nonvanishing
 ([WL] `prop:nonvanishing`).  In this RG construction the running couplings are *defined* from
 the coefficients as in [WL] (`FlowData.runningCoupling`: the flow which starts at the smallest
@@ -205,17 +221,25 @@ defined coefficients; `exists_flowData_stepCoefficients` combines the two.
 of [WL] (`zeroCouplingCoeff`).  The other data are only asserted to exist: in [WL] `β K ḡ k` is
 the sum of the coefficients in infinite volume (`eq:beta-definition`) of the two families of
 regular terms which the step `k + 1` creates from the densities of a history of the tube of
-`(K, ḡ)`, and `μ`, `ζ` are the perimeter and corner coefficients of the step factors of the
-construction started at `g₀(K, ḡ)` (`def:step-factor`, `def:r-coefficients`,
-`eq:line-coefficient`, `eq:corner-coefficient`), objects not yet defined in Lean.  `β` is tied
+`(K, ḡ)`, and the step coefficients are the coefficients of the line and bent-path gases of the
+trivial term at the steps of the construction started at `g₀(K, ḡ)` (`def:step-factor`,
+`def:r-coefficients`, `eq:line-coefficient`, `eq:corner-coefficient`;
+`StepCoefficients.ofGases`), objects not yet defined in Lean.  `β` is tied
 to `b` by `|β - b| ≤ δ'`, and `A = 2 c ln L` is pinned, so that the bare couplings run at the
 rate of [WL], and the three results are about the expectations `𝔼_K` of the lattice theory at
 these bare couplings.  The condition `bUpp_mul_sq_le_inv` of `ConstructionConstants` is not in
 [WL]; it holds for `γ` small, as the other conditions on `γ` do.
 
-**How much the statement says while `μ` and `ζ` are existential.**  The three results stand
-under one quantifier over the step coefficients, and the first two alone say little: the
-uniform bound holds with `μ = ζ = 0`, for which the normalisation is `1` and
+**The step coefficients do not narrow the statement.**  They are free data, and the line
+coefficients `κ^{(j)}_v` alone realise every coefficient per traversal
+(`StepCoefficients.ofMassCorner`), so that this statement is equivalent to
+`exists_flowData_massCorner_of_window`, the same statement for arbitrary coefficients `μ`
+per traversal and `ζ` per corner (`FlowData.exists_rgConstructionOfSteps_eq`).  The form of
+`def:step-factor` is the interface through which the defined coefficients will enter.
+
+**How much the statement says while the step coefficients are existential.**  The three results
+stand under one quantifier over the step coefficients, and the first two alone say little: the
+uniform bound holds with the step coefficients `0`, for which the normalisation is `1` and
 `|W_K(𝒞)| = |𝔼_K[W_𝒞]| ≤ 1`, and the uniform bound and the comparison of two cutoffs hold
 together for step coefficients which make the normalisation of a loop of `P` bonds equal to
 `e^{P L^{K-q} K}` (`CoreLean.WilsonLoop.boundOnly_trivial`).  The nonvanishing excludes such
@@ -232,13 +256,13 @@ trivial for every ensemble all of whose loops carry such characters.  The bound 
 therefore have content character by character, below a coupling threshold which depends on the
 character (and on `q` and `T/u`), whereas in [WL] `thm:main` the coefficients of every
 character are determined by the one construction, which gives the bound and the limit at every
-`ḡ ∈ (0, γ₀]` and every level `q ≥ q_♯(c_𝒞, ḡ)`.  This difference disappears once `μ` and `ζ`
-are defined from the construction; `ℓ` and `ḡ₁` need no change, since they are existential in
-[WL] too.
+`ḡ ∈ (0, γ₀]` and every level `q ≥ q_♯(c_𝒞, ḡ)`.  This difference disappears once the step
+coefficients are defined from the construction (`StepCoefficients.ofGases` of the gases of the
+trivial term); `ℓ` and `ḡ₁` need no change, since they are existential in [WL] too.
 
 The proof goes through [WL] §3.2–§12; its target proof tree is in the module docstring,
 "Implementation notes: the target proof tree". -/
-theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
+theorem exists_flowData_stepFactors_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
@@ -247,11 +271,10 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
       (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
         2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
       ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
-        ∃ (μ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
-          (ζ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ),
-          (F.rgConstruction G μ ζ).UniformBound Λstar ∧
-          (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
-          Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
+        ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
+          (F.rgConstructionOfSteps G c).UniformBound Λstar ∧
+          (F.rgConstructionOfSteps G c).CutoffComparison Λstar ∧
+          Nonvanishing (F.rgConstructionOfSteps G c) Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- the module docstring).
@@ -272,10 +295,32 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   -- Item 9: the character of the holonomy of a nearly flat field ([WL] `lem:flat-holonomy`),
   -- an input of `prop:nonvanishing`.
   have _ := @LatticeBox.norm_character_hol_sub_one_le
-  -- Planned: stepMass/stepCorner defined from the reference gas of ℓ₀ ([WL] eq:line-coefficient,
-  -- eq:corner-coefficient, def:r-coefficients), through the line and bent-path gases of the step
-  -- as limits along the tori: lem:coefficients(i) and (ii), eq:torus-limit, and the root bound on
-  -- a torus.
+  -- Planned: the step coefficients `c K ḡ j χ` defined from the reference gas of ℓ₀ ([WL]
+  -- eq:line-coefficient, eq:corner-coefficient, def:r-coefficients) as
+  -- `StepCoefficients.ofGases S R`, with the `𝐑`-gases `R` given exactly at the `𝐑`-steps
+  -- (`DepthConstants.IsRStep`, once the depth constants are part of the data), through the line
+  -- and bent-path gases of the step as limits along the tori: lem:coefficients(i) and (ii),
+  -- eq:torus-limit, and the root bound on a torus.
+  have _ := @StepCoefficients.ofGases.{0, 0, 0, 0, 0, 0, 0}
+  -- The line term `κ_v / Π_j` does not depend on the multiple of a period of the line density
+  -- over which it is taken, so the period of `ofGases` matters only through lem:coefficients(i).
+  have _ := @ClusterGas.meanLineCoeff_mul.{0, 0}
+  have _ := @StepCoefficients.norm_stepMass_ofGases_le.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @DepthConstants.IsRStep
+  -- The restatement through step coefficients does not narrow this leaf: every coefficient per
+  -- traversal and per corner is one of step coefficients (`exists_flowData_massCorner_of_window`
+  -- is the equivalent form for arbitrary coefficients).
+  have _ := @FlowData.exists_rgConstructionOfSteps_eq
+  -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
+  -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
+  -- that product has the coefficients of eq:mass-and-corner, with their bounds
+  -- (prop:normalisation-structure).
+  have _ := @FlowData.hasStepCoefficients_rgConstructionOfSteps
+  have _ := @RGConstruction.HasStepCoefficients.normalisation_eq_prod_exp_logStepFactor
+  have _ := @RGConstruction.HasStepCoefficients.sum_logStepFactor_eq_logKappa
+  have _ := @RGConstruction.HasStepCoefficients.prod_exp_logStepFactor_eq_kappa
+  have _ := @RGConstruction.norm_coefficients_m_le
+  have _ := @RGConstruction.norm_coefficients_z_le
   have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
   have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
   -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
@@ -287,6 +332,32 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   sorry
 
+/-- **The remaining statement for arbitrary coefficients per traversal and per corner**: the
+statement `exists_flowData_stepFactors_of_window` with coefficients `μ` per traversal and `ζ` per
+corner in the place of those of step coefficients (`StepCoefficients.stepMass`,
+`StepCoefficients.stepCorner`, [WL] `eq:mass-and-corner`).  It follows from that statement with
+`μ = stepMass` and `ζ = stepCorner`, and it is equivalent to it, since every `μ` and `ζ` are those
+of step coefficients (`FlowData.exists_rgConstructionOfSteps_eq`). -/
+theorem exists_flowData_massCorner_of_window (G : GaugeGroup N) [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ CW : ℝ, 0 ≤ CW →
+      (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
+        2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
+      ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
+        ∃ (μ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → ℂ)
+          (ζ : ℕ → ℝ → ℕ → (G.carrier → ℂ) → Fin 4 × Bool → Fin 4 × Bool → ℂ),
+          (F.rgConstruction G μ ζ).UniformBound Λstar ∧
+          (F.rgConstruction G μ ζ).CutoffComparison Λstar ∧
+          Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
+  have := hsimple.neZero
+  exact (exists_flowData_stepFactors_of_window G hsimple Λstar L hΛ hOdd hL).mono
+    fun P h CW hCW hwin ↦
+      let ⟨F, hF, c, hc⟩ := h CW hCW hwin
+      ⟨F, hF, _, _, hc⟩
+
 /-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and
 every odd `L ≥ L₀(Λ_*)`, at every setting of the coefficients at zero coupling in the regime
 (`ZeroCouplingSetting.regime`: `a^v_1` small and `M = L^e` large, the regime of [WL]
@@ -295,7 +366,7 @@ coefficient of `G` and the coefficients `b = zeroCouplingCoeff P` of [WL] `eq:be
 step coefficients, such that the RG construction has the uniform bound, the comparison of two
 cutoffs, and the nonvanishing.  It follows from the one-loop window ([WL] `thm:one-loop-window`,
 `exists_abs_sum_zeroCouplingCoeff_sub_le`), which gives `C_W` in the regime, and
-`exists_flowData_stepCoefficients_of_window`.  That `b` does not depend on the setting is
+`exists_flowData_massCorner_of_window`.  That `b` does not depend on the setting is
 `eventuallyConst_zeroCouplingCoeff`, and that the regime has settings is
 `ZeroCouplingSetting.regime_neBot`. -/
 theorem exists_flowData_stepCoefficients (G : GaugeGroup N) [CompactSpace G.carrier]
@@ -312,7 +383,7 @@ theorem exists_flowData_stepCoefficients (G : GaugeGroup N) [CompactSpace G.carr
         Nonvanishing (F.rgConstruction G μ ζ) Λstar := by
   have := hsimple.neZero
   exact ((exists_abs_sum_zeroCouplingCoeff_sub_le hsimple).and
-    (exists_flowData_stepCoefficients_of_window G hsimple Λstar L hΛ hOdd hL)).mono
+    (exists_flowData_massCorner_of_window G hsimple Λstar L hΛ hOdd hL)).mono
     fun P ⟨⟨CW, hCW, hwin⟩, h⟩ ↦
       let ⟨F, _, μ, ζ, hF⟩ := h CW hCW hwin
       ⟨F, μ, ζ, hF⟩

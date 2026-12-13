@@ -538,6 +538,7 @@ import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
+import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
@@ -898,6 +899,7 @@ import CoreLean.WilsonLoop.Proof.SmallCubes
 import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.SquareProperties
+import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.StoppingIndex
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.TorusDist

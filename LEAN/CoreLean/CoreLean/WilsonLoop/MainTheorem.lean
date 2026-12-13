@@ -16,7 +16,7 @@ coefficients depend neither on the torus nor on the loops.
 `ExistentialBoundAndLimit`.
 
 The construction and its estimates remain to be formalised in
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients_of_window`, and the one-loop window of the
+`CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, and the one-loop window of the
 coefficients at zero coupling, `CoreLean.WilsonLoop.exists_abs_sum_zeroCouplingCoeff_sub_le`, in
 the two estimates of symbols from which it is proved,
 `CoreLean.WilsonLoop.exists_gaussianTotal_symbol_sub_le` and
