@@ -37,7 +37,7 @@ derived here, as two separate theorems, from the families of order zero
   for our coefficient `β(f_i)` along a chain, at a rate `¼ min{δ, M⁻¹}` with `δ` independent of the
   block size `M`, from upstream's `Cover.infinite_volume_coefficient`.
 * `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction`: for `L` odd and
-  at least `3` and `𝔤` simple, there are a sequence of domains `R₀` with blocking factor `L` and
+  at least `49` and `𝔤` simple, there are a sequence of domains `R₀` with blocking factor `L` and
   good derived constants `P₀`
   such that, in the regime, the functional of every level of every torus which admits the step is
   given by regular terms with one set of constants `α₀`, `α₁`, `E₀`, `κ ≥ κ₁ + 2⁷`.
@@ -189,15 +189,15 @@ theorem RegularTermsChain.exists_abs_polarisationBeta_sub_le (hG : G.LieInput)
 
 variable [CompactSpace G.carrier] {L : ℕ}
 
-/-- **The settings carry `L` odd and `L ≥ 3`**: a property holds in the regime if it holds there
-for `L` odd and at least `3`.  Otherwise there is no setting (`ZeroCouplingSetting.odd_L`,
-`ZeroCouplingSetting.three_le_L`), and every property holds in the regime. -/
+/-- **The settings carry `L` odd and `L ≥ 49`**: a property holds in the regime if it holds there
+for `L` odd and at least `49`.  Otherwise there is no setting (`ZeroCouplingSetting.odd_L`,
+`ZeroCouplingSetting.fortyNine_le_L`), and every property holds in the regime. -/
 theorem ZeroCouplingSetting.eventually_regime_of_odd {p : ZeroCouplingSetting G L → Prop}
-    (h : Odd L → 3 ≤ L → ∀ᶠ P in ZeroCouplingSetting.regime G L, p P) :
+    (h : Odd L → 49 ≤ L → ∀ᶠ P in ZeroCouplingSetting.regime G L, p P) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, p P := by
-  by_cases hL : Odd L ∧ 3 ≤ L
+  by_cases hL : Odd L ∧ 49 ≤ L
   · exact h hL.1 hL.2
-  · exact Filter.Eventually.of_forall fun P ↦ absurd ⟨P.odd_L, P.three_le_L⟩ hL
+  · exact Filter.Eventually.of_forall fun P ↦ absurd ⟨P.odd_L, P.fortyNine_le_L⟩ hL
 
 /-- **Along the chain, the functionals of the levels are given by regular terms** ([WL]
 `lem:zero-coupling-family` with Supplement `S-lem:zero-order-family`, and [WL]
@@ -219,15 +219,16 @@ input of the rate of the coefficients at zero coupling, through upstream's
 chain, in the pair settings of numbers fixed before the regime
 (`exists_regularTerms_levelFunction_chain`), read in upstream's language by
 `levelPairSettingPresentation`.
-The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
-(`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
-`SeqDom.three_le_L`): without them there is no sequence `R₀` with blocking factor `L`.  They
-cost nothing downstream, where the settings of the regime carry them
-(`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
+The hypotheses `L` odd and `L ≥ 49` are the assumptions of the Core on the blocking factor:
+`L` odd and `L ≥ 3` (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
+`SeqDom.three_le_L`; without them there is no sequence `R₀` with blocking factor `L`), and
+`L ≥ 49` from `sec:cluster-expansion` on (`lem:activity-sum`), under which the Core states
+`lem:pair-terms`.  They cost nothing downstream, where the settings of the regime
+carry them (`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
 assumption of Core `thm:small-field-step` and `prop:localised-action`, from which the family of
 order zero is taken. -/
 theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpace G.carrier]
-    (hL : Odd L) (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
+    (hL : Odd L) (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
@@ -235,8 +236,9 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
+  have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
-    ZeroCouplingSetting.exists_regularTerms_levelFunction_chain (G := G) hL h3 hsimple
+    ZeroCouplingSetting.exists_regularTerms_levelFunction_chain (G := G) hL h49 hsimple
   obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
     G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
   refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩
@@ -277,15 +279,16 @@ so that Core `prop:polarisation` for the levels does not need the agreement of t
 along the chain in its statement.  It is derived from the family of order zero, in the pair setting
 of numbers fixed before the regime (`exists_regularTerms_levelFunction`), read in upstream's
 language by `levelPairSettingPresentation`.
-The hypotheses `L` odd and `L ≥ 3` are the standing assumptions of the Core on the blocking factor
-(`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
-`SeqDom.three_le_L`): without them there is no sequence `R₀` with blocking factor `L`.  They
-cost nothing downstream, where the settings of the regime carry them
-(`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
+The hypotheses `L` odd and `L ≥ 49` are the assumptions of the Core on the blocking factor:
+`L` odd and `L ≥ 3` (`def:lattices`), which upstream's sequences of domains carry (`SeqDom.L_odd`,
+`SeqDom.three_le_L`; without them there is no sequence `R₀` with blocking factor `L`), and
+`L ≥ 49` from `sec:cluster-expansion` on (`lem:activity-sum`), under which the Core states
+`lem:pair-terms`.  They cost nothing downstream, where the settings of the regime
+carry them (`ZeroCouplingSetting.eventually_regime_of_odd`).  The simplicity of `𝔤` is the standing
 assumption of Core `thm:small-field-step` and `prop:localised-action`, from which the family of
 order zero is taken. -/
 theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
-    [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
+    [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
         ∃ α₀ α₁ E₀ κ : ℝ, 0 < α₀ ∧ 0 < α₁ ∧ 0 < E₀ ∧
@@ -293,8 +296,9 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ
               (j + 1) (P.levelFunction n m j)) := by
+  have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
-    ZeroCouplingSetting.exists_regularTerms_levelFunction (G := G) hL h3 hsimple
+    ZeroCouplingSetting.exists_regularTerms_levelFunction (G := G) hL h49 hsimple
   obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_zoneE_mem G _ G.isClosed_mats
     G.isConnected_carrier (refSeqDom L hL h3) P₀ hP₀
   refine ⟨refSeqDom L hL h3, P₀, rfl, hP₀, ?_⟩

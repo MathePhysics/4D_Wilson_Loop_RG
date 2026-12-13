@@ -166,11 +166,20 @@ theorem levelAverage_eq_Vq_of_smallWith (hr : G.IsLogRadius r) :
 variable [CompactSpace G.carrier]
 
 variable (L) in
-/-- **The complex part of `lem:pair-terms`(i) for `28 ≤ L`** (Core, `lem:pair-terms`(i), from
-`lem:unit-objects` and `lem:unit-local-field`): the statement of
-`exists_levelAverage_moveC_eq_of_isPairSpaceRep` for the blocking factors `L ≥ 28`, the regime of
-the Core from `sec:small-field` on, proved from upstream's `unitLocalField` on the cube `□̃⁹` of the
-walks about `c_-`.
+/-- **The complex part of `lem:pair-terms`(i)** (Core, `lem:pair-terms`(i), from `lem:unit-objects`
+and `lem:unit-local-field`): for `L ≥ 28` (the Core states `lem:pair-terms` under its standing
+`L ≥ 49` of `sec:cluster-expansion`; the proof uses only the `L ≥ 28` of `def:walk-cubes` and
+`lem:unit-local-field`) and a radius `r` of the logarithm there is a constant `c₀ > 0`, depending on
+`G`, `r` and `L`, such that for every system of cubes with the blocking factor `L`, every positive
+bond `c` of `T^{(n+1)}`, every set `X` of fine sites which contains `X_c`, the constants
+`α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's `eq:space-admissible`, `c₀` in the place of
+`c'_Γ`) and every real part `U` on `X`, there is a form `B(A')` of `T^{(n)}` with values in `𝔤^c`,
+complex differentiable at each form `A'` of the representatives (`repForms`), with
+`M^n(e^{i a₀ A'} U) = e^{i B(A')} M^n(U)` on the bonds of the two blocks of `c` and
+`‖B(A')‖_c + r_0²/(32 L³) < c_um = jacobianHoloRadius r L`, the domain of the holomorphy of `𝗓_c`
+(`differentiableOn_jacobianTerm_moveC`) about the radius of the real part
+(`exists_isRealNearTrivial_levelAverage`). It is proved from upstream's `unitLocalField` on the cube
+`□̃⁹` of the walks about `c_-`.
 
 The representative `e^{i a₀ A'} U` is small on `□̃⁹` with the numbers
 `(4 M B_r α₀ / L, 2 α₁ / L)` (`smallWith_localFieldCube_of_isPairSpaceRep`), whose sum is less than

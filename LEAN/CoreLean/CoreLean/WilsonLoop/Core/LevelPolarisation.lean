@@ -80,9 +80,9 @@ theorem exists_abs_polarisationKernel_levelFunction_le [ConnectedSpace G.carrier
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ (j : Fin (n + 1)) (μ ν : Fin 4),
           IsExpDecay C δ (polarisationKernel (P.levelFunction n m j) μ ν) := by
-  refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h3 ↦ ?_
+  refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
-    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h3 hsimple
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
     (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)
@@ -109,9 +109,9 @@ theorem exists_abs_polarisationKernel_levelFunction_moments_le [ConnectedSpace G
           ∀ κ l, |(polarisationMoment (P.levelFunction n m j) μ ν κ l : ℝ) -
               P.levelMoment n m j * polarisationTensor μ ν κ l| ≤
             C * Real.exp (-δ * (P.chainScales n m).cellNum (j + 1) / 4) := by
-  refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h3 ↦ ?_
+  refine ZeroCouplingSetting.eventually_regime_of_odd fun hL h49 ↦ ?_
   obtain ⟨R₀, P₀, -, hP₀, hrep⟩ :=
-    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h3 hsimple
+    ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction (G := G) hL h49 hsimple
   filter_upwards [hrep] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hrep⟩
   obtain ⟨C, δ, hC, hδ, hb⟩ := exists_polarisationKernel_bounds G.lieInput_of_compactSpace
     (isClosed_mats G) G.isConnected_carrier hsimple R₀ P₀ hP₀ P.e hα₀ hα₁ hE₀ (by linarith)

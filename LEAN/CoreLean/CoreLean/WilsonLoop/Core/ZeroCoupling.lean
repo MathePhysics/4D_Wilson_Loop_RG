@@ -279,17 +279,24 @@ end Moved
 variable [NeZero N]
 
 /-- **The numbers of the construction which enter `b_{k+1}`** in Lean: an odd blocking factor
-`L ≥ 3`, a logarithm radius `r_G`, numbers `K` of `thm:minimiser` (`MinimiserConstants`) at which
+`L ≥ 49`, a logarithm radius `r_G`, numbers `K` of `thm:minimiser` (`MinimiserConstants`) at which
 its conclusion holds (`IsMinimalOrbit`), and a block size `M = L^e` and a separation `R` of the
 sequences of domains which fit `K` (`MinimiserConstants.Fits`, except the size of the torus, which
 the chain makes large) with `R ≥ 27` (Core, `def:step-setting`).  The transport rule is the mean
 rule.  [WL] fixes these numbers once for the construction; `b` should not depend on them
-(`eventuallyConst_zeroCouplingCoeff`). -/
+(`eventuallyConst_zeroCouplingCoeff`).
+
+The bound `L ≥ 49` is the Core's from `sec:cluster-expansion` on (`lem:activity-sum`), under
+which it states `lem:pair-terms`; the Core assumes `L ≥ 28` from `sec:small-field` on, where the
+walks are defined (`def:walk-cubes`, `lem:unit-local-field`); [WL]'s
+`eq:blocking-factor-condition` takes `L ≥ 2^52`.  The Core's standing `L ≥ 3` (`def:lattices`)
+follows (`three_le_L`). -/
 structure ZeroCouplingSetting (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) where
   /-- The blocking factor is odd (Core, `def:lattices`). -/
   odd_L : Odd L
-  /-- The blocking factor is at least `3` (Core, `def:lattices`). -/
-  three_le_L : 3 ≤ L
+  /-- The blocking factor is at least `49` (Core, `lem:activity-sum`, from `sec:cluster-expansion`
+  on). -/
+  fortyNine_le_L : 49 ≤ L
   /-- The logarithm radius `r_G` of `lem:logarithm`, the radius of the averages. -/
   r : ℝ
   /-- `r` is a logarithm radius of `G` (`lem:logarithm`(ii)). -/
@@ -314,6 +321,17 @@ namespace ZeroCouplingSetting
 variable {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ} (P : ZeroCouplingSetting G L)
 
 instance : NeZero P.R := ⟨by have := P.twentySeven_le_R; omega⟩
+
+include P in
+/-- The blocking factor is at least `28`, the bound of the walks (Core, `def:walk-cubes`,
+`lem:unit-local-field`), which the proof of `lem:pair-terms`(i) uses. -/
+theorem twentyEight_le_L : 28 ≤ L :=
+  le_trans (by norm_num) P.fortyNine_le_L
+
+include P in
+/-- The blocking factor is at least `3` (Core, `def:lattices`). -/
+theorem three_le_L : 3 ≤ L :=
+  le_trans (by norm_num) P.fortyNine_le_L
 
 /-- The scales of the torus `𝕋_m` of the chain for the step `n + 1` (`Scales.torusChain`). -/
 abbrev chainScales (n m : ℕ) : Scales :=
@@ -512,11 +530,12 @@ theorem eventually_regime_iff {Q : ZeroCouplingSetting G L → Prop} :
       fun ⟨α, hα, Mc, h⟩ ↦ ⟨(α, Mc), hα, fun P ⟨h₁, h₂⟩ ↦ h P h₁ h₂⟩⟩
 
 variable (G) in
-/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 3`: the
+/-- **There are settings in the regime** for a compact connected group and an odd `L ≥ 49`: the
 numbers of `thm:minimiser` (`exists_isMinimalOrbit`), with `a^v_1` made small
 (`IsMinimalOrbit.mono`), a large block size and a large separation. -/
-theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
+theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (regime G L).NeBot := by
+  have h3 : 3 ≤ L := by omega
   refine (hasBasis_regime G L).neBot_iff.2 fun {i} hi ↦ ?_
   obtain ⟨r, hr⟩ := G.exists_isLogRadius
   obtain ⟨K, -, -, -, hK⟩ := exists_isMinimalOrbit hr G.lieInput_of_compactSpace h3 0 0
@@ -533,7 +552,7 @@ theorem regime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L) :
       B₃_mul_a₁v_le_criticalMarginConst := hBa.trans K.B₃_mul_a₁v_le_criticalMarginConst }
   have hpow : i.2 ≤ L ^ (K.eM₁ + i.2) :=
     (Nat.lt_pow_self (by omega)).le.trans (Nat.pow_le_pow_right (by omega) (by omega))
-  refine ⟨⟨hL, h3, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + i.2, 27 + K.R₂,
+  refine ⟨⟨hL, h49, r, hr, K', hK.mono le_rfl le_rfl rfl ha le_rfl, K.eM₁ + i.2, 27 + K.R₂,
     by omega, Nat.le_add_right _ _, ?_⟩, ?_, hpow⟩
   · exact Nat.mul_le_mul (Nat.le_add_left _ _) (Nat.pow_le_pow_right (by omega)
       (Nat.le_add_right _ _))

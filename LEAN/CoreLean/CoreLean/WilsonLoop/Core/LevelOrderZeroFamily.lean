@@ -124,7 +124,7 @@ theorem IsNormalisationFamily.isLevelFamily [ConnectedSpace G.carrier]
 /-- **Along the chain, the families of order zero have the local properties of regular terms, give
 the normalisations of the steps, and agree on the small domains** ([WL] `lem:zero-coupling-family`,
 `eq:zero-coupling-family` and `lem:infinite-volume`(ii), with Supplement `S-lem:zero-order-family`
-and Core `lem:pair-terms`(ii), (iii)): for `L` odd and at least `3` and `𝔤` simple there are good
+and Core `lem:pair-terms`(ii), (iii)): for `L` odd and at least `49` and `𝔤` simple there are good
 derived constants `P₀`, numbers `A` of a pair setting for them with `ϱ ≤ ϱ_b` and `β_d ≤ β_b`, and
 `κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, such that in the regime there are constants
 `α₀, α₁, E₀ > 0` for which, when the block size `L^e` is above the threshold of the numbers, for
@@ -148,14 +148,16 @@ and the averages of the step, which on a small domain are those of the smaller t
 documentation of `Core/LevelRegularFamily.lean`); `κ ≥ κ₃ = max{10κ₂, 2¹⁵}` of Core
 `thm:small-field-step` is above the bound.  The simplicity of `𝔤` is the standing assumption of
 Core `thm:small-field-step` and `prop:localised-action`, from which Supplement
-`S-lem:zero-order-family` takes the family.
+`S-lem:zero-order-family` takes the family.  The bound `L ≥ 49` is the Core's from
+`sec:cluster-expansion` on (`lem:activity-sum`); the holomorphy of the terms `𝖹(X; ·)`
+(`lem:pair-terms`(i)) uses `L ≥ 28`, through upstream's `unitLocalField`.
 
 The covariance of the sum (`def:regular-terms`(iv)) follows from the identity and the symmetry of
 `Z^{(j)}` (`IsNormalisationFamily.sumCovariant`), our own route from [WL]
 `eq:zero-coupling-family` (the Supplement proves it by the limit of vanishing threshold of the
 whole family); `exists_regularTerms_normalisationFamily_chain` adds it. -/
 theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
-    (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
+    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
       P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
       2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
@@ -245,7 +247,7 @@ families have the covariance of the sum (`def:regular-terms`(iv)) because they g
 normalisations at the minimal configurations (`IsNormalisationFamily.sumCovariant`), so that they
 are families of regular terms (`LocalRegularTerms.toRegularTerms`). -/
 theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier] (hL : Odd L)
-    (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
+    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
       P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
       2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
@@ -277,8 +279,9 @@ theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier]
                         z' =
                       (T i).E (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X')
                         q (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) z') := by
+  have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
-    exists_localRegularTerms_normalisationFamily_chain (G := G) hL h3 hsimple
+    exists_localRegularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
   refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩
@@ -289,7 +292,7 @@ theorem exists_regularTerms_normalisationFamily_chain [ConnectedSpace G.carrier]
     const, hT, hagree⟩
 
 /-- **The functionals of the levels are sums of regular terms** ([WL] `lem:zero-coupling-family`,
-`eq:zero-coupling-family`, with Supplement `S-lem:zero-order-family`): for `L` odd and at least `3`
+`eq:zero-coupling-family`, with Supplement `S-lem:zero-order-family`): for `L` odd and at least `49`
 and `𝔤` simple there are good derived constants `P₀`, numbers `A` of a pair setting for them with
 `ϱ ≤ ϱ_b` and `β_d ≤ β_b`, and `κ ≥ κ₁ + 2⁷`, `κ₁ = 2⁹(6 log 2 + 1) + 2`, such that in the regime
 there are constants `α₀, α₁, E₀ > 0` for which, when the block size `L^e` is above the threshold
@@ -304,7 +307,7 @@ It is the first torus of `exists_regularTerms_normalisationFamily_chain`, at the
 statement, the agreement of the families on the small domains included, which this statement does
 not need; the dependence is temporary and goes once the concrete family of order zero splits that
 statement into its part on one torus and the agreement. -/
-theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L) (h3 : 3 ≤ L)
+theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L)
     (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
       P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
@@ -315,8 +318,9 @@ theorem exists_regularTerms_levelFunction [ConnectedSpace G.carrier] (hL : Odd L
             (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             ∃ (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le) (j + 1) α₀ α₁ E₀ κ)
               (const : ℂ), IsLevelFamily T const := by
+  have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
-    exists_regularTerms_normalisationFamily_chain (G := G) hL h3 hsimple
+    exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
   refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩
@@ -337,7 +341,7 @@ pair spaces.
 It is `exists_regularTerms_normalisationFamily_chain` at the moved minimisers of the tori
 (`IsNormalisationFamily.isLevelFamily`). -/
 theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL : Odd L)
-    (h3 : 3 ≤ L) (hsimple : G.IsSimple) :
+    (h49 : 49 ≤ L) (hsimple : G.IsSimple) :
     ∃ (P₀ : DerivedConstants G.lieInput_of_compactSpace L) (A : PairSettingNumbers P₀) (κ : ℝ),
       P₀.Good ∧ P₀.ϱ ≤ A.layer.ϱb ∧ A.βd ≤ P₀.βb ∧
       2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ ∧
@@ -367,8 +371,9 @@ theorem exists_regularTerms_levelFunction_chain [ConnectedSpace G.carrier] (hL :
                         z' =
                       (T i).E (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) '' X')
                         q (torCovT (coverMul (P.isCover_levelSeqDom n (m + i) j j.is_le)) z') := by
+  have h3 : 3 ≤ L := by omega
   obtain ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB⟩ :=
-    exists_regularTerms_normalisationFamily_chain (G := G) hL h3 hsimple
+    exists_regularTerms_normalisationFamily_chain (G := G) hL h49 hsimple
   refine ⟨P₀, A, κ, hP₀, hϱ, hβd, hκ, hB.mono fun P hP ↦ ?_⟩
   obtain ⟨α₀, α₁, E₀, h₀, h₁, hE, hP⟩ := hP
   refine ⟨α₀, α₁, E₀, h₀, h₁, hE, fun hM n m hm j ↦ ?_⟩

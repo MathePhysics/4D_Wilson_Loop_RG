@@ -401,10 +401,10 @@ theorem exists_rgConstruction (G : GaugeGroup N) [CompactSpace G.carrier]
       rg.CouplingFlow G.oneLoopCoefficient ∧ rg.UniformBound Λstar ∧
         rg.CutoffComparison Λstar ∧ Nonvanishing rg Λstar := by
   have := hsimple.neZero
-  have h3 : 3 ≤ L := by
-    have : (3 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
+  have h49 : 49 ≤ L := by
+    have : (49 : ℝ) ≤ L := le_trans (by norm_num) ((two_pow_le_blockingThreshold Λstar).trans hL)
     exact_mod_cast this
-  have := ZeroCouplingSetting.regime_neBot G hOdd h3
+  have := ZeroCouplingSetting.regime_neBot G hOdd h49
   obtain ⟨_, F, μ, ζ, h⟩ :=
     (exists_flowData_stepCoefficients G hsimple Λstar L hΛ hOdd hL).exists
   exact ⟨F.rgConstruction G μ ζ, F.couplingFlow G μ ζ, h⟩
