@@ -27,8 +27,11 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   of the lift of `Γ` (`sec:reference-gas`).
 * `TorusGasSequence.limitWeight`, `TorusGasSequence.limitGas`: `Φ^{∘,∞}(Γ)` as the limit along the
   tori, and the line or bent-path gas (`sec:coefficients`).
-* `TorusGasSequence.TorusConsistent ε`: `prop:torus-consistency`(i) for the tori `T_m ⊂ T_{m+1}`.
-* `StepReferenceGases V K`: the line gases of `ℓ_v`, the bent-path gases of `B_{v,w}`, the period.
+* `TorusGasSequence.TorusConsistent ε`: the comparison of the weights on the tori `T_m ⊂ T_{m+1}`
+  (from `prop:torus-consistency`(i), `lem:locality`(i) and `eq:cluster-tail`).
+* `TorusGasSequence.RootBounded C`: the first part of the root bound `eq:root-bound` on every torus.
+* `StepReferenceGases V K K'`: the line gases of `ℓ_v`, the bent-path gases of `B_{v,w}`, the
+  period.
 * `StepReferenceGases.lineCoefficient`, `.meanLineCoefficient`, `.cornerCoefficient`:
   `κ_v` (`eq:line-coefficient`), `μ^𝐑_v` (`eq:r-coefficients`), `ζ_{v,w}`
   (`eq:corner-coefficient`).
@@ -36,12 +39,13 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 ## Main statements
 
 * `TorusGasSequence.TorusConsistent.tendsto_torusWeight`, `.summable_and_tsum_rootNorm_sub_le`:
-  `prop:torus-consistency`(ii), the convergence of the weights and `eq:torus-limit`, from (i).
+  `prop:torus-consistency`(ii), the convergence of the weights and `eq:torus-limit`.
 * `TorusGasSequence.TorusConsistent.tendsto_density`, `.tendsto_lineCoeff`: the densities and the
   line coefficients on `T_m` converge to those of the limit gas.
 * `TorusGasSequence.TorusConsistent.norm_density_limitGas_le`,
-  `StepReferenceGases.norm_lineCoefficient_le`: the bounds of `lem:coefficients`(i) from a root
-  bound on every torus, passed to the limit by Fatou's lemma.
+  `StepReferenceGases.lineCoefficient_spec`: `lem:coefficients`(i), the periodicity of the density
+  of the line gas, its bound and those of `κ_v` and `μ^𝐑_v`, from a root bound on every torus passed
+  to the limit by Fatou's lemma, and the convergence of the line coefficients of the tori to `κ_v`.
 * `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le`: the root bound on `T_m`
   (`lem:root-bound`, second bound) from the condition of Kotecký and Preiss for its reference gas.
 * `TorusGasSequence.density_limitGas_periodic`: the periodicity of `lem:coefficients`(i) from the
@@ -57,9 +61,14 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   fits, hence so do the limits.
 * **The tori.** The family `𝔗` is indexed by `m` (the tori of the periods `L^m T`), as in
   `prop:torus-consistency`(ii); the limit along `𝔗` is the limit along `atTop`.
-* **What is assumed.** The statements take `prop:torus-consistency`(i) as the named hypothesis
-  `TorusConsistent`, and `lem:locality`(ii) and the root bounds as hypotheses: they are theorems of
-  [WL] about the reference gases of the construction, to be proved for the instance.
+* **What is assumed.** The statements take the comparison of consecutive tori as the named
+  hypothesis `TorusConsistent`, the root bound as `RootBounded`, and `lem:locality`(ii) as a
+  hypothesis on the weights. They are results of [WL] about the reference gases of the
+  construction, to be proved for the instance. With one square `C_m` per torus, `TorusConsistent`
+  compares the gas of `C_m` on `T_m` with that of the larger `C_{m+1}` on `T_{m+1}`, and it counts
+  the clusters which embed in `T_m` without fitting in `C_m`; so it rests on
+  `prop:torus-consistency`(i) together with `lem:locality`(i) (the independence of the square) and
+  `eq:cluster-tail` (those clusters are large), not on (i) alone.
 
 ## References
 
@@ -136,11 +145,24 @@ lemma lift_ne_zero_of_torusWeight_ne_zero {m : ℕ} {Γ : K} (h : S.torusWeight 
 
 /-! ### Torus consistency -/
 
-/-- **Torus consistency** ([WL] `prop:torus-consistency`(i), for the tori `T_m ⊂ T_{m+1}`): at
-every traversal `b`, `Σ_{Γ : b ∈ J_Γ} |Φ^∘(Γ; T_m) - Φ^∘(Γ; T_{m+1})| ≤ ε_m`, with `Σ_m ε_m < ∞`.
-In [WL], `ε_m = C̄_Z 𝔞_{k+1} e^{-c^Z ι_{T_m,k+1}}`. -/
+/-- **Torus consistency**: at every traversal `b`,
+`Σ_{Γ : b ∈ J_Γ} |Φ^∘(Γ; T_m) - Φ^∘(Γ; T_{m+1})| ≤ ε_m`, with `Σ_m ε_m < ∞`.
+
+For the reference gases of [WL], with the weights on `T_m` computed in the gas of one square `C_m`
+growing with `m`, this is not `prop:torus-consistency`(i) alone, which compares the gas of one loop
+on `T_m` with that of its lift to `T_{m+1}`. It also needs `lem:locality`(i), to replace the lift
+of `C_m` by `C_{m+1}` on `T_{m+1}`, and `eq:cluster-tail`, for the clusters which embed in `T_m`
+but do not fit in `C_m`. In [WL], `ε_m` is of order `𝔞_{k+1} e^{-c ι_{T_m,k+1}}`. -/
 def TorusConsistent (ε : ℕ → ℝ) : Prop :=
   ClusterGas.RootedCauchy S.positions S.torusWeight ε
+
+/-- **The root bound on every torus** ([WL] `eq:root-bound`, as used in `lem:coefficients`(i)):
+`Σ_{Γ : b ∈ J_Γ} |Φ^∘(Γ; T_m)| ≤ C` for every torus `T_m` and every traversal `b`, the series
+converging. In [WL], `C = C_{S'} 𝔞_{k+1}` (`lem:root-bound`, with `|J_Γ| ≥ 1`); it follows from
+the condition of Kotecký and Preiss by
+`TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le`. -/
+def RootBounded (C : ℝ) : Prop :=
+  ∀ m b, Summable ((S.torusGas m).rootNorm b) ∧ ∑' Γ, (S.torusGas m).rootNorm b Γ ≤ C
 
 namespace TorusConsistent
 
@@ -189,15 +211,20 @@ theorem summable_and_tsum_rootNorm_limitGas_mul_le (h : S.TorusConsistent ε) {b
   ClusterGas.summable_and_tsum_rootNorm_mul_le_of_tendsto S.positions D
     (fun _ hb => h.tendsto_torusWeight ⟨b, hb⟩) hC
 
-/-- **The bound on the density** ([WL] `lem:coefficients`(i)): if `Σ_{Γ ∋ b} |Φ^∘(Γ; T_m)| ≤ C`
-on every torus (`eq:root-bound`), then `|a(b)| ≤ C` for the limit gas. -/
-theorem norm_density_limitGas_le (h : S.TorusConsistent ε) {b : ι} {C : ℝ}
-    (hC : ∀ m, Summable ((S.torusGas m).rootNorm b) ∧ ∑' Γ, (S.torusGas m).rootNorm b Γ ≤ C) :
-    ‖S.limitGas.density b‖ ≤ C := by
-  have := h.summable_and_tsum_rootNorm_limitGas_mul_le 0 (C := C)
-    (Eventually.of_forall fun m => by simpa using hC m)
-  simp only [Pi.zero_apply, Real.exp_zero, mul_one] at this
-  exact (S.limitGas.norm_density_le this.1).trans this.2
+/-- **The root bound of the limit gas** (Fatou's lemma, [WL] `lem:coefficients`(i)): under the
+root bound on every torus, `Σ_{Γ ∋ b} |Φ^{∘,∞}(Γ)| ≤ C`. -/
+theorem summable_and_tsum_rootNorm_limitGas_le (h : S.TorusConsistent ε) {C : ℝ}
+    (hC : S.RootBounded C) (b : ι) :
+    Summable (S.limitGas.rootNorm b) ∧ ∑' Γ, S.limitGas.rootNorm b Γ ≤ C := by
+  simpa using h.summable_and_tsum_rootNorm_limitGas_mul_le (b := b) 0 (C := C)
+    (Eventually.of_forall fun m => by simpa using hC m b)
+
+/-- **The bound on the density** ([WL] `lem:coefficients`(i)): under the root bound on every torus
+(`eq:root-bound`), `|a(b)| ≤ C` for the limit gas. -/
+theorem norm_density_limitGas_le (h : S.TorusConsistent ε) {C : ℝ} (hC : S.RootBounded C)
+    (b : ι) : ‖S.limitGas.density b‖ ≤ C :=
+  have hb := h.summable_and_tsum_rootNorm_limitGas_le hC b
+  (S.limitGas.norm_density_le hb.1).trans hb.2
 
 end TorusConsistent
 
@@ -244,18 +271,19 @@ end TorusGasSequence
 line gas of the line `ℓ_v`, for every ordered pair `(v, w)` the bent-path gas of `B_{v,w}`, as
 sequences of reference gases along the tori, with the traversals numbered by `ℤ`, and the period
 `Π`. At an `𝐑`-step the `𝐑`-line and `𝐑`-bent-path gases, with the period `Π^𝐑`, form a second
-such family (`def:r-coefficients`). -/
-structure StepReferenceGases (V : Type*) (K : Type v) where
+such family (`def:r-coefficients`). The clusters of the line gases are of a type `K`, those of
+the bent-path gases of a type `K'`, which may be `K`. -/
+structure StepReferenceGases (V : Type*) (K : Type v) (K' : Type w) where
   /-- The line gas of `ℓ_v`. -/
   line : V → TorusGasSequence.{u} K ℤ
   /-- The bent-path gas of `B_{v,w}`. -/
-  bent : V → V → TorusGasSequence.{u} K ℤ
+  bent : V → V → TorusGasSequence.{u} K' ℤ
   /-- The period `Π_{k+1}` (or `Π^𝐑_j`). -/
   period : ℕ
 
 namespace StepReferenceGases
 
-variable {V : Type*} {K : Type v} (S : StepReferenceGases.{u} V K)
+variable {V : Type*} {K : Type v} {K' : Type w} (S : StepReferenceGases.{u} V K K')
 
 /-- **The line coefficient** ([WL] `eq:line-coefficient`): `κ_v = Σ_{b=0}^{Π-1} a_v(b)`, with the
 density `a_v` of the line gas of `ℓ_v`. -/
@@ -271,22 +299,47 @@ def meanLineCoefficient (v : V) : ℂ := (S.line v).limitGas.meanLineCoeff S.per
 def cornerCoefficient (v w : V) : ℂ :=
   ClusterGas.cornerCoeff (S.bent v w).limitGas (S.line v).limitGas (S.line w).limitGas
 
-/-- **The bound on the line coefficient** ([WL] `lem:coefficients`(i)): under torus consistency,
-if `Σ_{Γ ∋ b} |Φ^∘(Γ; T_m)| ≤ C` on every torus at every traversal (`eq:root-bound`), then
-`|κ_v| ≤ Π C`. -/
+/-- **The bound on the line coefficient** ([WL] `lem:coefficients`(i)): under torus consistency
+and the root bound `C` on every torus (`eq:root-bound`), `|κ_v| ≤ Π C`. -/
 theorem norm_lineCoefficient_le {v : V} {ε : ℕ → ℝ} (h : (S.line v).TorusConsistent ε) {C : ℝ}
-    (hC : ∀ m b, Summable (((S.line v).torusGas m).rootNorm b) ∧
-      ∑' Γ, ((S.line v).torusGas m).rootNorm b Γ ≤ C) :
-    ‖S.lineCoefficient v‖ ≤ S.period * C :=
-  ClusterGas.norm_lineCoeff_le _ _ fun b => h.norm_density_limitGas_le (hC · b)
+    (hC : (S.line v).RootBounded C) : ‖S.lineCoefficient v‖ ≤ S.period * C :=
+  ClusterGas.norm_lineCoeff_le _ _ (h.norm_density_limitGas_le hC)
 
-/-- **The bound on the line coefficient of an `𝐑`-step**: under torus consistency, if
-`Σ_{Γ ∋ b} |Φ^∘(Γ; T_m)| ≤ C` on every torus at every traversal, then `|μ^𝐑_v| ≤ C`. -/
+/-- **The bound on the line coefficient of an `𝐑`-step**: under torus consistency and the root
+bound `C` on every torus, `|μ^𝐑_v| ≤ C`. -/
 theorem norm_meanLineCoefficient_le {v : V} {ε : ℕ → ℝ} (h : (S.line v).TorusConsistent ε)
-    {C : ℝ} (hC : ∀ m b, Summable (((S.line v).torusGas m).rootNorm b) ∧
-      ∑' Γ, ((S.line v).torusGas m).rootNorm b Γ ≤ C) :
-    ‖S.meanLineCoefficient v‖ ≤ C :=
-  ClusterGas.norm_meanLineCoeff_le _ _ fun b => h.norm_density_limitGas_le (hC · b)
+    {C : ℝ} (hC : (S.line v).RootBounded C) : ‖S.meanLineCoefficient v‖ ≤ C :=
+  ClusterGas.norm_meanLineCoeff_le _ _ (h.norm_density_limitGas_le hC)
+
+/-- **The line coefficient is the limit of those of the tori**: under torus consistency and the
+root bound, `Σ_{b < Π} a_m(b) → κ_v` along the tori. -/
+theorem tendsto_lineCoefficient {v : V} {ε : ℕ → ℝ} (h : (S.line v).TorusConsistent ε) {C : ℝ}
+    (hC : (S.line v).RootBounded C) :
+    Tendsto (fun m => ((S.line v).torusGas m).lineCoeff S.period) atTop
+      (𝓝 (S.lineCoefficient v)) :=
+  h.tendsto_lineCoeff (fun b => (h.summable_and_tsum_rootNorm_limitGas_le hC b).1) S.period
+
+/-- **The line coefficients of a step** ([WL] `lem:coefficients`(i), with `def:r-coefficients`):
+if the weights of the line gas of `ℓ_v` are consistent along the tori, satisfy the root bound `C`
+on every torus (`eq:root-bound`), and are invariant under the translation by the period, lifted to
+a bijection `σ` of the clusters (`lem:locality`(ii)), then
+* the density `a_v` is `Π`-periodic;
+* `|a_v(b)| ≤ C` for every traversal `b`;
+* `|κ_v| ≤ Π C` and `|μ^𝐑_v| ≤ C`;
+* `κ_v` is the limit of the line coefficients of the tori. -/
+theorem lineCoefficient_spec {v : V} {ε : ℕ → ℝ} (h : (S.line v).TorusConsistent ε) {C : ℝ}
+    (hC : (S.line v).RootBounded C) (σ : K ≃ K)
+    (hs : ∀ Γ, (S.line v).positions (σ Γ) =
+      ((S.line v).positions Γ).map (Equiv.addRight (S.period : ℤ)).toEmbedding)
+    (hw : ∀ m Γ, (S.line v).torusWeight m (σ Γ) = (S.line v).torusWeight m Γ) :
+    Function.Periodic (S.line v).limitGas.density (S.period : ℤ) ∧
+      (∀ b, ‖(S.line v).limitGas.density b‖ ≤ C) ∧
+      ‖S.lineCoefficient v‖ ≤ S.period * C ∧ ‖S.meanLineCoefficient v‖ ≤ C ∧
+      Tendsto (fun m => ((S.line v).torusGas m).lineCoeff S.period) atTop
+        (𝓝 (S.lineCoefficient v)) :=
+  ⟨(S.line v).density_limitGas_periodic σ _ hs hw, h.norm_density_limitGas_le hC,
+    S.norm_lineCoefficient_le h hC, S.norm_meanLineCoefficient_le h hC,
+    S.tendsto_lineCoefficient h hC⟩
 
 end StepReferenceGases
 

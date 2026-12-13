@@ -259,9 +259,8 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
   have _ := @HistoryTests.stepMoveField_apply_congr
-  -- Item 1: the bounds of the line and corner coefficients of a gas, from which `μ` and `ζ` are
-  -- formed ([WL] `lem:coefficients`(i), (ii), `def:r-coefficients`).
-  have _ := @ClusterGas.norm_meanLineCoeff_le.{0, 0}
+  -- Item 1: the bound of the corner coefficient of a gas, from which `ζ` is formed ([WL]
+  -- `lem:coefficients`(ii)); the line coefficients are recorded below.
   have _ := @ClusterGas.norm_cornerCoeff_le.{0, 0, 0, 0}
   -- Items 6 and 7: the expectation as a convex combination of term expectations
   -- ([WL] `thm:stopping-identity`), and the bound of that combination
@@ -273,13 +272,11 @@ theorem exists_flowData_stepCoefficients_of_window (G : GaugeGroup N) [CompactSp
   have _ := @LatticeBox.norm_character_hol_sub_one_le
   -- Planned: stepMass/stepCorner defined from the reference gas of ℓ₀ ([WL] eq:line-coefficient,
   -- eq:corner-coefficient, def:r-coefficients), through the line and bent-path gases of the step
-  -- as limits along the tori, with the bounds of lem:coefficients(i) from the root bound.
-  have _ := @StepReferenceGases.norm_lineCoefficient_le.{0, 0, 0}
-  have _ := @StepReferenceGases.norm_meanLineCoefficient_le.{0, 0, 0}
-  have _ := @StepReferenceGases.cornerCoefficient.{0, 0, 0}
+  -- as limits along the tori: lem:coefficients(i), eq:torus-limit, and the root bound on a torus.
+  have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient.{0, 0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
-  have _ := @TorusGasSequence.TorusConsistent.tendsto_lineCoeff.{0, 0}
-  have _ := @TorusGasSequence.density_limitGas_periodic.{0, 0, 0}
+  have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
   sorry
 
 /-- **The RG construction with the coefficients at zero coupling of [WL]**: for `Λ_* ≥ 2` and

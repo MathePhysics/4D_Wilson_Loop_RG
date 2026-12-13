@@ -19,7 +19,8 @@ consecutive weights are close in the rooted sums, `Σ_{Γ ∋ b} |Φ_m(Γ) - Φ_
 
 * `ClusterGas.limWeight l Φ`: `Φ^∞(Γ) = lim_{a → l} Φ_a(Γ)`.
 * `ClusterGas.RootedCauchy J Φ ε`: `Σ_{Γ : b ∈ J_Γ} |Φ_m(Γ) - Φ_{m+1}(Γ)| ≤ ε_m` for all `m`, `b`,
-  with `Σ ε_m < ∞` (the form of `prop:torus-consistency`(i) for the tori `T_m ⊂ T_{m+1}`).
+  with `Σ ε_m < ∞`: the comparison of the weights on the tori `T_m ⊂ T_{m+1}`, which for the line
+  gases follows from `prop:torus-consistency`(i), `lem:locality`(i) and `eq:cluster-tail`.
 
 ## Main statements
 
@@ -56,7 +57,7 @@ variable {K K' ι ι' E α : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 section Weights
 
-variable (J : K → Finset ι) (Φ Ψ : K → E)
+variable (J : K → Finset ι)
 
 omit [NormedSpace ℝ E] in
 /-- Rooted norms are monotone in the norms of the weights: if `|Φ| ≤ |Ψ₁| + |Ψ₂|`, the rooted
@@ -76,6 +77,8 @@ lemma rootNorm_mk_congr {Φ Ψ : K → E} (h : ∀ Γ, ‖Φ Γ‖ = ‖Ψ Γ‖
   · simpa only [rootNorm_of_mem (mk J _) hb] using h Γ
   · simp [rootNorm_of_notMem (mk J _) hb]
 
+variable (Φ Ψ : K → E)
+
 omit [NormedSpace ℝ E] in
 /-- If the rooted norms of `Ψ` and of `Φ - Ψ` are summable at `b`, so are those of `Φ`. -/
 lemma summable_rootNorm_mk_of_sub {b : ι} (hΨ : Summable ((mk J Ψ).rootNorm b))
@@ -83,6 +86,7 @@ lemma summable_rootNorm_mk_of_sub {b : ι} (hΨ : Summable ((mk J Ψ).rootNorm b
   (hΨ.add hΦΨ).of_nonneg_of_le (rootNorm_nonneg _ b) <|
     rootNorm_mk_le_add J (fun Γ => by simpa using norm_add_le (Ψ Γ) (Φ Γ - Ψ Γ)) b
 
+/-- The shares of the clusters at `b` are linear in the weights. -/
 lemma densityTerm_mk_sub (b : ι) :
     (mk J (Φ - Ψ)).densityTerm b = (mk J Φ).densityTerm b - (mk J Ψ).densityTerm b := by
   funext Γ
@@ -162,10 +166,16 @@ end Limit
 
 /-! ### Weights at summable rooted distances -/
 
-/-- **Weights at summable rooted distances** (the form of [WL] `prop:torus-consistency`(i) along
-the tori `T_m ⊂ T_{m+1}` of `𝔗`): `Σ_{Γ : b ∈ J_Γ} |Φ_m(Γ) - Φ_{m+1}(Γ)| ≤ ε_m` for every `m` and
-every position `b`, the series converging, with `Σ_m ε_m < ∞`. In [WL],
-`ε_m = C̄_Z 𝔞_{k+1} e^{-c^Z ι_{T_m,k+1}}` and `ι_{T_m,k+1} ≥ L^m ι_{T,k+1}`. -/
+/-- **Weights at summable rooted distances**: `Σ_{Γ : b ∈ J_Γ} |Φ_m(Γ) - Φ_{m+1}(Γ)| ≤ ε_m` for
+every `m` and every position `b`, the series converging, with `Σ_m ε_m < ∞`.
+
+This is the form in which [WL] compares the weights along the tori `T_m ⊂ T_{m+1}` of `𝔗`. For the
+line and bent-path gases, whose weights on `T_m` are computed in the gas of a square `C_m` growing
+with `m` (`CoreLean.WilsonLoop.TorusGasSequence`), it follows from three results of [WL] together:
+`prop:torus-consistency`(i) (the same square on `T_m` and on `T_{m+1}`), `lem:locality`(i) (the
+weight does not depend on the square, which moves `C_m` to `C_{m+1}` on `T_{m+1}`), and
+`eq:cluster-tail` (the clusters which embed in `T_m` but do not fit in `C_m`, which are large).
+In [WL], `ε_m` is of order `𝔞_{k+1} e^{-c ι_{T_m,k+1}}` and `ι_{T_m,k+1} ≥ L^m ι_{T,k+1}`. -/
 structure RootedCauchy (J : K → Finset ι) (Φ : ℕ → K → E) (ε : ℕ → ℝ) : Prop where
   summable_eps : Summable ε
   summable_rootNorm (m : ℕ) (b : ι) : Summable ((ClusterGas.mk J (Φ m - Φ (m + 1))).rootNorm b)
@@ -179,7 +189,7 @@ section
 
 omit [NormedSpace ℝ E]
 
-lemma eps_nonneg (h : RootedCauchy J Φ ε) (m : ℕ) [Nonempty ι] : 0 ≤ ε m :=
+lemma eps_nonneg [Nonempty ι] (h : RootedCauchy J Φ ε) (m : ℕ) : 0 ≤ ε m :=
   (tsum_nonneg fun Γ => rootNorm_nonneg _ (Classical.arbitrary ι) Γ).trans
     (h.tsum_rootNorm_le m _)
 
