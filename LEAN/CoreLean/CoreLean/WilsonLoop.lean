@@ -215,6 +215,7 @@ import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.LevelMinimiserDilation
 import CoreLean.WilsonLoop.Core.LevelOperators
+import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
@@ -357,6 +358,7 @@ import CoreLean.WilsonLoop.Core.ReducedRegions
 import CoreLean.WilsonLoop.Core.RegularDataBridge
 import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 import CoreLean.WilsonLoop.Core.RegularFields
+import CoreLean.WilsonLoop.Core.RegularStepNearOne
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.ResummedTermUnion
 import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
@@ -642,6 +644,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.PartitionSplitting
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
@@ -662,6 +665,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant
@@ -779,6 +783,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochInvariants
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible

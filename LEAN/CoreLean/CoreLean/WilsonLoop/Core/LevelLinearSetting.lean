@@ -1,5 +1,9 @@
+import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+import CoreLean.WilsonLoop.Core.LevelStepLie
+import CoreLean.WilsonLoop.Core.RegularStepNearOne
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 
 /-!
 # The hypotheses of the exact decomposition on the cosets at `U(B)`
@@ -14,15 +18,21 @@ one-loop factor of its step (`S-eq:current-term` with `S-cor:one-step`).
 Of the hypotheses, the identities hold on the whole torus and are proved: `h D = 0` and the
 symmetry of `h` (`Core/LevelOperators.lean`), `P_j P_jᵀ = 1` and `Q_j D = D̄_j P_j`
 (`Core/LevelGaugeAverage.lean`), at averaged configurations regular at their steps.  The open
-conditions are the source's claims, stated as named theorems:
+conditions are the source's claims, stated as named theorems; they hold at `U = 1` and pass to
+`U(B)` for `B` near `0`, because the averaged configurations of `U(B)` tend to `1`
+(`eventually_tendsto_Mpow_chainLandauConfig`) and the conditions are open in finite dimension
+(`ForMathlib/Analysis/Normed/Module/OpenConditions.lean`):
 
 * `eventually_isRegularStep_Mpow_chainLandauConfig`: the averaged configurations of `U(B)` are
-  regular at their steps for `B` near `0` (they tend to `1`);
+  regular at their steps for `B` near `0` (`MultiscaleAverages.eventually_isRegularStep_nhds_one`);
 * `eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`,
   `eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`: **the "Cosets"
   paragraph**: on the blocks `𝒪 ≠ ℤp`, `D̄_j` is injective and `h` is positive definite
-  transversally to `D`, with one neighbourhood of `B = 0` for all the blocks;
-* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto.
+  transversally to `D`, with one neighbourhood of `B = 0` for all the blocks (the first is proved
+  from the kernel of `D̄_j(1)`, the translation invariant forms; the second is not yet
+  formalised);
+* `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (not yet
+  formalised).
 
 ## Main definitions
 
@@ -152,13 +162,11 @@ end ZeroCouplingSetting
 `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k(0) = 0`): in the regime, on every torus of
 the chain which admits the step `n + 1`, for the real fields `B` of `T^{(n+1)}` near `0`, every
 averaged configuration `M^j(U(B))`, `j ≤ n`, is regular at its step (`IsRegularStep`).  The
-averaged configurations tend to `1` as `B → 0`
-(`eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le` is the same argument for the plaquettes),
-at `1` every condition holds with room (the transports and the loops are `1`, the exponents `0`),
-and the averages of a configuration with values in `G` have values in `G`
-(`isGField_Mpow_inBall`); the transports lie in `G` near `1` (`RelativeAverage.G_radius`).  Not
-yet formalised: it rests on the continuity of the transports and the holonomies of the averaged
-configurations in `B`. -/
+averaged configurations tend to `1` as `B → 0` (`eventually_tendsto_Mpow_chainLandauConfig`),
+the configurations with values in `G` near `1` are regular at their steps
+(`MultiscaleAverages.eventually_isRegularStep_nhds_one`), and the averages of a configuration
+with values in `G` have values in `G` (`isGField_Mpow_inBall`), as `U(B)` has
+(`eventually_isGField_levelLandauConfig`). -/
 theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -167,7 +175,13 @@ theorem eventually_isRegularStep_Mpow_chainLandauConfig [ConnectedSpace G.carrie
             (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
               (Average.InBall P.r) Average.logU
               (P.towerConfig n m (P.chainLandauConfig n m B)) j) := by
-  sorry
+  filter_upwards [eventually_isGField_levelLandauConfig, eventually_tendsto_Mpow_chainLandauConfig]
+    with P hG hM n m hm
+  filter_upwards [hG n m hm n le_rfl, eventually_all.2 fun j : Fin (n + 1) ↦
+    (hM n m j (by omega)).eventually (eventually_isRegularStep_nhds_one G G.isClosed_mats
+      P.isLogRadius.pos _ _ _ j)] with B hGB hB j hj
+  exact hB ⟨j, by omega⟩ (isGField_Mpow_inBall P.isLogRadius (show j ≤ n + 1 by omega)
+    ((LatticeKappa.isGField_cast _).2 hGB))
 
 /-- **The coarse gauge actions at `U(B)` are injective on the cosets `𝒪 ≠ ℤp`** (Supplement
 `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are injective … so for
@@ -179,13 +193,15 @@ the translations `θ` and every character `ψ₀` of `H` whose kernel `T_p` fixe
 on the block of the `0`-forms, the translations of the level `j` being `ψ_j ∘ θ`.
 
 **The order of the quantifiers.**  One neighbourhood of `0` serves all `H`, `θ`, `ψ₀` and `O`.
-Only the subgroup `S = θ(ker ψ₀)` of the finite torus `T^{(n+1)}` matters, and the block of `O` at
-the level `j` is the span of the plane waves whose momenta have a fixed nontrivial restriction to
-`S`; so over `j ≤ n + 1` there are finitely many pairs (subgroup, block).  At `U = 1` the kernel of
-`D̄_j` consists of the constants, of momentum `0`, which restricts trivially to `S`, so `D̄_j` is
-injective on each such block; injectivity on a fixed subspace is an open condition in the
-configuration, and `U(B) → 1` as `B → 0`.  The neighbourhood is the finite intersection.  Not yet
-formalised. -/
+At `U = 1`, `D̄_j` is the forward difference, whose kernel consists of the translation invariant
+forms (`ker_compressForm01L2_D0L_one_le_invariants`), which are orthogonal to every block of a
+pair `𝒪 ≠ ℤp` (`Representation.IsUnitary.isOrtho_invariants_blochBlock`).  So every such block
+lies in the orthogonal complement `K` of the kernel of `D̄_j(1)`, a subspace independent of `H`,
+`θ`, `ψ₀` and `O`.  `D̄_j(1)` is injective on `K`, `D̄_j(U(B)) → D̄_j(1)` as `B → 0`
+(`eventually_tendsto_Mpow_chainLandauConfig`, `tendsto_compressForm01L2_D0L_apply`), and
+injectivity on a fixed subspace is an open condition
+(`LinearMap.eventually_injOn_orthogonal_ker_of_tendsto`); the neighbourhood is the finite
+intersection over `j ≤ n + 1`. -/
 theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -197,7 +213,25 @@ theorem eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig
               Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
                 ((siteTranslationRep ((P.towerTranslationHom n m j).comp θ)
                   G.lieInput_of_compactSpace).blochBlock ψ₀ O) := by
-  sorry
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m _
+  -- the coarse gauge action at `U = 1`, the limit of those at `U(B)`
+  let D₁ : ∀ j : ℕ, LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)) →ₗ[ℝ]
+      LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (P.levelSize n m j)) := fun j ↦
+    LieSpace.compressForm01L2 G.lieInput_of_compactSpace
+      ((SequenceOperators.D0L ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℝ) ^ j : ℝ) : ℂ)
+        (1 : Config N (P.levelSize n m j))).restrictScalars ℝ)
+  have hD : ∀ j ≤ n + 1, ∀ᶠ B in 𝓝 0,
+      Set.InjOn (P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) j)
+        (LinearMap.ker (D₁ j))ᗮ :=
+    fun j hj ↦ LinearMap.eventually_injOn_orthogonal_ker_of_tendsto fun f ↦ by
+      simp only [D₁, Complex.ofReal_pow, Complex.ofReal_natCast]
+      exact tendsto_compressForm01L2_D0L_apply G.lieInput_of_compactSpace (hM n m j hj) _ f
+  filter_upwards [eventually_all.2 fun j : Fin (n + 2) ↦ hD j (by omega)]
+    with B hB H _ _ θ ψ₀ _ O hO j hj
+  refine (hB ⟨j, by omega⟩).mono fun w hw ↦ (Submodule.mem_orthogonal _ _).2 fun u hu ↦ ?_
+  exact (isUnitary_siteTranslationRep.isOrtho_invariants_blochBlock ψ₀
+    (ψ₀.mem_nonzeroBlochPairs.1 hO).1).inner_eq
+      (ker_compressForm01L2_D0L_one_le_invariants _ (by positivity) _ hu) hw
 
 /-- **The gauge invariant Hessian at `U(B)` is positive transversally to `D` on the cosets
 `𝒪 ≠ ℤp`** (Supplement `S-sec:symbols`, "Cosets": "`h` is positive on `(ran D)^⊥`, since its

@@ -34,8 +34,10 @@ at the configuration `U(B)` in the Landau gauge for `B` near `0`, whose averages
   `L^{2j} Q_j(U)`** when the averaged configurations `M^i(U)`, `i < j`, are such configurations.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_pos_seqComp_chainLevelStep`: the same at the
   levels of the chain, for a configuration `U` with values in `G`.
-* `CoreLean.WilsonLoop.eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`: the plaquettes of
-  the averaged configurations of `U(B)` tend to `1` as `B → 0`.
+* `CoreLean.WilsonLoop.eventually_tendsto_Mpow_chainLandauConfig`: the averaged configurations of
+  `U(B)` tend to `1` as `B → 0`;
+  `CoreLean.WilsonLoop.eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le`: so do their
+  plaquettes.
 * `CoreLean.WilsonLoop.eventually_seqComp_chainLevelStep_chainLandauConfig`: **at `U(B)`, for `B`
   near `0`, `Q̃_{j-1} ⋯ Q̃_0` is the compression of `L^{2j} Q_j(U(B))`**, the hypothesis of
   `seqComp_levelStep` discharged at the configuration of Step 1 of `S-prop:one-loop-window`.
@@ -168,24 +170,23 @@ end ZeroCouplingSetting
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
 
 open SequenceIndex RetainedVariational in
-/-- **The plaquettes of the averaged configurations of `U(B)` tend to `1` as `B → 0`** (the
-paragraph before Supplement `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holomorphic and
-`𝓗_k(0) = 0`; Core `lem:average-domain`(ii)): in the regime, on every torus of the chain for the
-step `n + 1`, for every level `i ≤ n + 1` and every `c > 0`, the plaquettes of the averaged
-configuration `M^i(U(B))` are within `c` of `1` for the real fields `B` of `T^{(n+1)}` near `0`.
-The Landau-gauge field of the rows is holomorphic at `0` with the value `0`
-(`exists_trivialLandauField_spec`), so `M^i` of the configuration of the rows `Y` is holomorphic
-at `Y = 0`, where it is `1` (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`,
+/-- **The averaged configurations of `U(B)` tend to `1` as `B → 0`** (the paragraph before
+Supplement `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holomorphic and `𝓗_k(0) = 0`;
+Core `lem:average-domain`(ii)): in the regime, on every torus of the chain for the step `n + 1`
+and at every level `i ≤ n + 1`, the averaged configuration `M^i(U(B))` tends to `1` as the real
+field `B` of `T^{(n+1)}` tends to `0`.  The Landau-gauge field of the rows is holomorphic at `0`
+with the value `0` (`exists_trivialLandauField_spec`), so `M^i` of the configuration of the rows
+`Y` is holomorphic at `Y = 0`, where it is `1` (`MultiscaleAverages.analyticAt_Mpow_inBall_apply`,
 `Mpow_inBall_one`), and the rows of `B` tend to `0` with `B`. -/
-theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1, ∀ c > (0 : ℝ),
-      ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
-        (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
-          (P.towerConfig n m (P.chainLandauConfig n m B)) i) μ ν z : GLN) : Mat) - 1) ≤ c := by
+theorem eventually_tendsto_Mpow_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1,
+      Tendsto (fun B ↦ Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
+        (P.chainScales n m).k (Average.InBall P.r) Average.logU
+          (P.towerConfig n m (P.chainLandauConfig n m B)) i) (𝓝 0) (𝓝 1) := by
   obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
-    with P hMc n m i hi c hc
+    with P hMc n m i hi
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
     (Nat.succ_le_succ le_rfl)
   obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
@@ -201,24 +202,45 @@ theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.c
   have hW1 : W 0 = 1 := by
     simp only [W, ZeroCouplingSetting.towerConfig, trivialLandauConfig, h0, smul_zero,
       AverageHolo.moveC_zero, RelativeAverage.oneC_eq_one, Config.cast_one]
-  have hM : ∀ μ ν z, ContinuousAt (fun Y ↦ hs (((plaq (Mpow (P.chainScales n m).blockRadius
-      (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU (W Y) i)
-        μ ν z : GLN) : Mat) - 1)) 0 := fun μ ν z ↦
-    continuous_hs.continuousAt.comp ((RetainedSmallField.plaq_family_analyticAt _
-      (analyticAt_Mpow_inBall_apply P.isLogRadius.lt_one.le hW i hi (fun i' hi' μ' y ↦ by
-        rw [hW1, Mpow_inBall_one (show i' ≤ (P.chainScales n m).k from (show i' ≤ n + 1 by omega)),
-          Config.cast_one]
-        exact Config.avgLoopsLtAt_one P.isLogRadius.pos)) μ ν z).continuousAt.sub
-          continuousAt_const)
-  have hM0 : ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
-      (P.chainScales n m).k (Average.InBall P.r) Average.logU (W 0) i) μ ν z : GLN) : Mat) - 1) <
-        c := fun μ ν z ↦ by
-    rwa [hW1, Mpow_inBall_one (show i ≤ (P.chainScales n m).k from hi), plaq_one, Units.val_one,
-      sub_self, RegularAverages.hs_zero']
+  have hM1 : Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
+      (Average.InBall P.r) Average.logU (W 0) i = 1 := by
+    rw [hW1, Mpow_inBall_one (show i ≤ (P.chainScales n m).k from hi)]
+  have hM : ∀ σ w, ContinuousAt (fun Y ↦ ((Mpow (P.chainScales n m).blockRadius
+      (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU (W Y) i σ w :
+        GLN) : Mat)) 0 := fun σ w ↦
+    (analyticAt_Mpow_inBall_apply P.isLogRadius.lt_one.le hW i hi (fun i' hi' μ' y ↦ by
+      rw [hW1, Mpow_inBall_one (show i' ≤ (P.chainScales n m).k from (show i' ≤ n + 1 by omega)),
+        Config.cast_one]
+      exact Config.avgLoopsLtAt_one P.isLogRadius.pos) σ w).continuousAt
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (n + 1)) (𝓝 0) (𝓝 0) :=
     (D.layerRows G.lieInput_of_compactSpace (n + 1)).continuous.tendsto' 0 0 (map_zero _)
-  filter_upwards [ht.eventually (eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦
-    eventually_all.2 fun z ↦ (hM μ ν z).eventually (gt_mem_nhds (hM0 μ ν z)))] with B hB μ ν z
+  refine tendsto_pi_nhds.2 fun σ ↦ tendsto_pi_nhds.2 fun w ↦ ?_
+  rw [Units.isOpenEmbedding_val.isInducing.tendsto_nhds_iff]
+  have h := (hM σ w).tendsto.comp ht
+  rwa [hM1] at h
+
+open SequenceIndex RetainedVariational in
+/-- **The plaquettes of the averaged configurations of `U(B)` tend to `1` as `B → 0`** (the
+paragraph before Supplement `S-lem:top-taylor`; Core `lem:average-domain`(ii)): in the regime, on
+every torus of the chain for the step `n + 1`, for every level `i ≤ n + 1` and every `c > 0`, the
+plaquettes of the averaged configuration `M^i(U(B))` are within `c` of `1` for the real fields
+`B` of `T^{(n+1)}` near `0`: the averaged configurations tend to `1`
+(`eventually_tendsto_Mpow_chainLandauConfig`) and the plaquettes are continuous in the
+configuration. -/
+theorem eventually_hs_plaq_Mpow_chainLandauConfig_sub_one_le [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ, ∀ i ≤ n + 1, ∀ c > (0 : ℝ),
+      ∀ᶠ B in 𝓝 0, ∀ μ ν z, hs (((plaq (Mpow (P.chainScales n m).blockRadius
+        (P.chainScales n m).mT (P.chainScales n m).k (Average.InBall P.r) Average.logU
+          (P.towerConfig n m (P.chainLandauConfig n m B)) i) μ ν z : GLN) : Mat) - 1) ≤ c := by
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig] with P hM n m i hi c hc
+  have hcont : ∀ μ ν z, Continuous fun V : Config N (P.levelSize n m i) ↦
+      hs (((plaq V μ ν z : GLN) : Mat) - 1) := fun μ ν z ↦
+    continuous_hs.comp ((Units.continuous_val.comp (RetainedUnit.continuous_hol _)).sub
+      continuous_const)
+  filter_upwards [(hM n m i hi).eventually (eventually_all.2 fun μ ↦ eventually_all.2 fun ν ↦
+    eventually_all.2 fun z ↦ (hcont μ ν z).continuousAt.eventually (gt_mem_nhds (by
+      simpa only [plaq_one, Units.val_one, sub_self, RegularAverages.hs_zero'] using hc)))]
+    with B hB μ ν z
   exact (hB μ ν z).le
 
 /-- **The composite of the steps of the levels at `U(B)` is the compression of `L^{2j} Q_j(U(B))`,
