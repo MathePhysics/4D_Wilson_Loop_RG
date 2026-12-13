@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 
 /-!
 # The functionals of the levels on the Bloch cosets are analytic at `U(B)`
@@ -17,8 +18,6 @@ with `D_𝒪` injective at `B = 0`.
 
 ## Main statements
 
-* `Representation.analyticAt_blochBlockMap_apply`: the blocks of an analytic family of linear
-  maps are analytic.
 * `eventually_analyticAt_towerConfig_chainLandauConfig`: `U(B)` is real analytic in `B` at `0`,
   where it is `1`.
 * `eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`: **the closed form of
@@ -35,26 +34,6 @@ open Filter Representation
 open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
-
-namespace Representation
-
-variable {H V W E : Type*} [AddCommGroup H] [Fintype H]
-  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-  [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
-  [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {ρ : Representation ℝ (Multiplicative H) V} {σ : Representation ℝ (Multiplicative H) W}
-  {ψ₀ : AddChar H ℂ} {t₀ : E}
-
-omit [FiniteDimensional ℝ V] in
-/-- **The blocks of an analytic family of linear maps are analytic**: the block
-`ι_{W_j}^* f ι_{V_j}` is a continuous linear function of `f`. -/
-theorem analyticAt_blochBlockMap_apply {f : E → V →ₗ[ℝ] W}
-    (hf : ∀ v, AnalyticAt ℝ (fun t ↦ f t v) t₀)
-    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (v : ρ.blochBlock ψ₀ j) :
-    AnalyticAt ℝ (fun t ↦ blochBlockMap ρ σ ψ₀ (f t) j v) t₀ :=
-  ((σ.blochBlock ψ₀ j).subtype.adjoint.toContinuousLinearMap.analyticAt _).comp (hf _)
-
-end Representation
 
 namespace CoreLean.WilsonLoop
 

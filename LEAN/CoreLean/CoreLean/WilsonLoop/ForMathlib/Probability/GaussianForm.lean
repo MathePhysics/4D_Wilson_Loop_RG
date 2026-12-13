@@ -26,7 +26,8 @@ of a positive definite form.
 ## Main statements
 
 * `ProbabilityTheory.integrable_exp_neg_half_of_posDef`: for `Q` positive definite, `e^{-Q/2}` is
-  integrable for every Haar measure;
+  integrable for every Haar measure, and `QuadraticMap.PosDef.integral_exp_neg_half_pos`: its
+  integral is positive;
   `ProbabilityTheory.isProbabilityMeasure_gaussianOfForm`: `μ_Q` is a probability measure.
 * `ProbabilityTheory.tilted_eq_gaussianOfForm`, `ProbabilityTheory.withDensity_eq_gaussianOfForm`:
   the measure does not depend on the Haar measure, and is the measure with the density
@@ -124,6 +125,13 @@ theorem integrable_exp_neg_half_of_posDef [FiniteDimensional ℝ E] [MeasurableS
     field_simp
     ring
   nlinarith [hcQ x, mul_le_mul_of_nonneg_left hl hd]
+
+/-- **The Gaussian integral of a positive definite form is positive**: `0 < ∫ e^{-Q/2} dμ` for
+every Haar measure `μ` (`integrable_exp_neg_half_of_posDef`). -/
+theorem _root_.QuadraticMap.PosDef.integral_exp_neg_half_pos [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] {Q : QuadraticForm ℝ E} (hQ : Q.PosDef) (μ : Measure E)
+    [μ.IsAddHaarMeasure] : 0 < ∫ x, Real.exp (-Q x / 2) ∂μ :=
+  integral_exp_pos (integrable_exp_neg_half_of_posDef hQ μ)
 
 variable [MeasureSpace E] [BorelSpace E] [(volume : Measure E).IsAddHaarMeasure]
 

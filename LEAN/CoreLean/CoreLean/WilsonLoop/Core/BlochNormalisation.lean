@@ -154,7 +154,7 @@ theorem log_unitGaussianNormalisation_eq_add_sum [Fintype H]
     exact abs_pos.1 (inv_pos.1 h)
   rw [hD.det_eq_mul_prod_nonzeroBlochPairs, mul_ne_zero_iff, prod_ne_zero_iff] at hdet
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
-      (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hΓ volume)).ne',
+      (hΓ.integral_exp_neg_half_pos volume).ne',
     centralFactor_eq_inv_abs_det_centralMap, Real.log_inv, integral_exp_neg_unitRealForm,
     hΓ'.log_integral_exp_neg_inner_div_two_eq_add_sum (isPositive_starGamma hΓ)
       (isUnit_starGamma hΓ), hD.det_eq_mul_prod_nonzeroBlochPairs,

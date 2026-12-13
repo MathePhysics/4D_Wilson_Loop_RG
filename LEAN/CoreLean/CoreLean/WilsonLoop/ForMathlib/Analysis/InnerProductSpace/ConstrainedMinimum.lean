@@ -31,9 +31,8 @@ and the third, the Schur determinant formula for `E = K ⊕ Kᗮ` by minima on t
 
 ## Main statements
 
-* `LinearMap.IsPositive.ringInverse`, `LinearMap.IsPositive.inner_self_pos_of_isUnit`: the
-  inverse of a positive operator is positive, and a positive invertible operator is positive
-  definite (over `RCLike 𝕜`).
+* `LinearMap.IsPositive.ringInverse`: the inverse of a positive operator is positive (over
+  `RCLike 𝕜`).
 * `LinearMap.IsPositive.isUnit_comp_ringInverse_comp_adjoint`: `Q T⁻¹ Q^*` is invertible for `T`
   positive definite and `Q` onto.
 * `LinearMap.IsPositive.isLeast_inner_comp_ringInverse_comp_adjoint`: **the constrained minimum**,
@@ -94,15 +93,6 @@ section Inverse
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   {T : E →ₗ[𝕜] E}
-
-/-- A positive invertible operator is **positive definite**: `0 < ⟪x, T x⟫` for `x ≠ 0`, since
-`⟪x, T x⟫ = 0` forces `T x = 0` (`IsPositive.apply_eq_zero_of_inner_self_eq_zero`).  The converse
-is `isUnit_of_forall_inner_self_pos`. -/
-theorem IsPositive.inner_self_pos_of_isUnit (hT : T.IsPositive) (hTu : IsUnit T) {x : E}
-    (hx : x ≠ 0) : 0 < ⟪x, T x⟫_𝕜 :=
-  (hT.inner_nonneg_right x).lt_of_ne fun h ↦ hx <|
-    ((Module.End.isUnit_iff T).1 hTu).1 <| by
-      rw [hT.apply_eq_zero_of_inner_self_eq_zero h.symm, map_zero]
 
 /-- **The inverse of a positive operator is positive** (`Ring.inverse`, which is `0` at a
 non-invertible operator): for an invertible `T` it is Mathlib's

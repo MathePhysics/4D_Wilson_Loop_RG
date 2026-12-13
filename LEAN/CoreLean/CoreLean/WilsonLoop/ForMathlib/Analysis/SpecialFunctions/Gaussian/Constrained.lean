@@ -133,7 +133,7 @@ theorem constrainedGaussianIntegral_pos (hT : Surjective T) {Q : QuadraticForm �
   rw [constrainedGaussianIntegral, fiberIntegral_eq_fiberChart μ ν s hs addHaar]
   simp only [map_zero, add_zero, smul_eq_mul]
   exact mul_pos (NNReal.coe_pos.2 (ContinuousAddEquiv.addHaarScalarFactor_pos _ _ _))
-    (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hQ addHaar))
+    (hQ.integral_exp_neg_half_pos addHaar)
 
 /-- **The constrained Gaussian integral is invariant under measure-preserving isomorphisms**: if
 `e : E ≃ E₂` and `f : F ≃ F₂` are linear, preserve the Haar measures, intertwine the constraints,

@@ -32,7 +32,7 @@ With them, the closed form of [WL] `lem:zero-coupling-family`,
 `U = U_{j+1}(e^{iB})` for `B` near `0` (`eventually_isRealUnitAverage_posDef_levelMinimiser`), is
 a product of analytic functions of `B`: the determinants are analytic
 (`AnalyticAt.linearMap_det`) and do not vanish, and the Gaussian integral of a positive definite
-form is analytic in the form (`AnalyticAt.integral_exp_neg_div_two`); `Z^{(j)} > 0` there, so its
+form is analytic in the form (`analyticAt_integral_exp_neg_div_two`); `Z^{(j)} > 0` there, so its
 logarithm is analytic.
 
 ## Main statements
@@ -229,7 +229,7 @@ the regime, at every level `j + 1 ≤ n + 1` of every torus of the chain which a
 `ZeroCouplingSetting.analyticAt_unitQcLie_levelUnitData`,
 `ZeroCouplingSetting.analyticAt_levelMinimiser`) and do not vanish at `0`, and the Gaussian
 integral is analytic in the form, positive definite at `0`
-(`AnalyticAt.integral_exp_neg_div_two`,
+(`analyticAt_integral_exp_neg_div_two`,
 `ZeroCouplingSetting.analyticAt_unitRealForm_levelUnitData`). -/
 theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -252,7 +252,7 @@ theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] 
     exact ((AnalyticAt.linearMap_det (hq n m hm j hj _ 0 hG h1 (hU n m hm j hj) c hc)).abs
       hne).inv (abs_ne_zero.2 hne)
   -- the Gaussian integral
-  have hI := AnalyticAt.integral_exp_neg_div_two (hΓ n m hm j hj _ 0 hG h1 (hU n m hm j hj))
+  have hI := analyticAt_integral_exp_neg_div_two (hΓ n m hm j hj _ 0 hG h1 (hU n m hm j hj))
     hR₀.2 volume
   refine (hc.mul hI).congr ?_
   filter_upwards [hR n m hm j hj] with B hB

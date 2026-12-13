@@ -2,6 +2,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
 
 /-!
 # The Gaussian integral of a positive definite operator: `(2π)^{n/2} det(A)^{-1/2}`
@@ -18,6 +19,8 @@ and reduces to a product of one-dimensional Gaussian integrals.
 ## Main statements
 
 * `LinearMap.IsPositive.integral_exp_neg_inner_div_two`: the Gaussian integral.
+* `integral_exp_neg_inner_div_two_pos`: it is positive for every operator `A` whose form is
+  positive definite, symmetric or not, and every Haar measure.
 
 ## Implementation notes
 
@@ -96,3 +99,18 @@ theorem integral_exp_neg_inner_div_two (hA : A.IsPositive) (hA' : IsUnit A) :
   simpa only [RCLike.ofReal_real_eq_id, id_eq] using prod_sqrt_pi_div hc
 
 end LinearMap.IsPositive
+
+section Pos
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- **The Gaussian integral of an operator with a positive definite form is positive**, for every
+Haar measure: `0 < ∫ e^{-⟪x, A x⟫/2} dμ(x)` if `0 < ⟪x, A x⟫` for `x ≠ 0`; `A` need not be
+symmetric (`QuadraticMap.PosDef.integral_exp_neg_half_pos` for the form `x ↦ ⟪x, A x⟫`). -/
+theorem integral_exp_neg_inner_div_two_pos {A : E →ₗ[ℝ] E} (h : ∀ x ≠ 0, 0 < ⟪x, A x⟫)
+    (μ : Measure E) [μ.IsAddHaarMeasure] : 0 < ∫ x, exp (-⟪x, A x⟫ / 2) ∂μ :=
+  QuadraticMap.PosDef.integral_exp_neg_half_pos
+    (Q := LinearMap.BilinMap.toQuadraticMap ((innerₗ E).compl₂ A)) h μ
+
+end Pos

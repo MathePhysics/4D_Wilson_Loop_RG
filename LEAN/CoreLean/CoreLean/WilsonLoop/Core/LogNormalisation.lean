@@ -166,7 +166,7 @@ theorem log_unitGaussianNormalisation_eq :
         (#d.sets.starBonds * finrank ℝ (LieSpace hG) : ℝ) / 2 * Real.log (2 * Real.pi) -
         Real.log (LinearMap.det (d.starGamma hG)) / 2 := by
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
-      (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hΓ volume)).ne',
+      (hΓ.integral_exp_neg_half_pos volume).ne',
     hV.log_centralFactor_eq hG hL.pos.ne', integral_exp_neg_unitRealForm,
     (isPositive_starGamma hΓ).log_integral_exp_neg_inner_div_two (isUnit_starGamma hΓ),
     finrank_starBonds_pi]
@@ -194,7 +194,7 @@ theorem log_unitGaussianNormalisation_eq_sub_trace {γ : ℝ} (hγ : 0 < γ)
         (#d.sets.starBonds * finrank ℝ (LieSpace hG) : ℝ) / 2 * Real.log (2 * Real.pi / γ) -
         LinearMap.trace ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) X / 2 := by
   rw [unitGaussianNormalisation_eq hL hm hV, Real.log_mul (hV.centralFactor_pos hG).ne'
-      (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hΓ volume)).ne',
+      (hΓ.integral_exp_neg_half_pos volume).ne',
     hV.log_centralFactor_eq hG hL.pos.ne', integral_exp_neg_unitRealForm,
     (isPositive_starGamma hΓ).log_integral_exp_neg_inner_div_two_eq_sub_trace
       (isUnit_starGamma hΓ) hγ hX, finrank_starBonds_pi]

@@ -657,7 +657,7 @@ theorem complexGaussianRoot_pos_of_real [BorelSpace E] [FiniteDimensional ℝ E]
     [μ.IsAddHaarMeasure]
     {Q : E →L[ℝ] E →L[ℝ] ℂ} {M : QuadraticForm ℝ E} (hM : M.PosDef) (hQM : ∀ x, Q x x = M x) :
     ∃ s : ℝ, 0 < s ∧ complexGaussianRoot μ Q = s :=
-  ⟨_, inv_pos.2 (integral_exp_pos (integrable_exp_neg_half_of_posDef hM μ)),
+  ⟨_, inv_pos.2 (hM.integral_exp_neg_half_pos μ),
     complexGaussianRoot_of_real μ hQM⟩
 
 end Integral

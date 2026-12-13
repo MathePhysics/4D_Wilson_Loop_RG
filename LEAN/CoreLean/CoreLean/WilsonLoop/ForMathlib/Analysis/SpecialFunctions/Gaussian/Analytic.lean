@@ -24,7 +24,9 @@ integral depends analytically on the form: if `t ↦ Q t x` is analytic at `t₀
   definite matrix on `ι → ℝ`, `(2π)^{|ι|/2} / √(det M)`.
 * `QuadraticMap.PosDef.integral_exp_neg_div_two_eq`: the Gaussian integral in the coordinates of
   a basis.
-* `AnalyticAt.integral_exp_neg_div_two`: the Gaussian integral is analytic in the form.
+* `analyticAt_integral_exp_neg_div_two`: the Gaussian integral is analytic in the form.
+* `analyticAt_integral_exp_neg_inner_div_two`: so is `∫ e^{-⟪x, A x⟫/2} dμ(x)` in the operator `A`,
+  through its form.
 
 ## Implementation notes
 
@@ -107,7 +109,7 @@ positive definite, and an additive Haar measure `μ`, `t ↦ ∫ e^{-Q_t(x)/2} d
 (`QuadraticMap.PosDef.eventually_nhds`), and there, in a basis, the integral is
 `μ(P_b) (2π)^{n/2} e^{-log(det M_b(Q_t))/2}` (`QuadraticMap.PosDef.integral_exp_neg_div_two_eq`),
 the determinant being a polynomial in the values of `Q t`. -/
-theorem AnalyticAt.integral_exp_neg_div_two {Q : E → QuadraticForm ℝ V} {t₀ : E}
+theorem analyticAt_integral_exp_neg_div_two {Q : E → QuadraticForm ℝ V} {t₀ : E}
     (hQ : ∀ x, AnalyticAt ℝ (fun t ↦ Q t x) t₀) (h : (Q t₀).PosDef) (μ : Measure V)
     [μ.IsAddHaarMeasure] :
     AnalyticAt ℝ (fun t ↦ ∫ x, exp (-Q t x / 2) ∂μ) t₀ := by
@@ -128,3 +130,26 @@ theorem AnalyticAt.integral_exp_neg_div_two {Q : E → QuadraticForm ℝ V} {t�
   rw [ht.integral_exp_neg_div_two_eq μ b, sqrt_eq_rpow, rpow_def_of_pos
     (ht.posDef_toMatrix_associated b).det_pos, div_eq_mul_inv ((2 * π) ^ _), ← exp_neg,
     show -Real.log (M t).det / 2 = -(Real.log (M t).det * (1 / 2)) by ring, mul_assoc]
+
+/-! ### The Gaussian integral of an operator -/
+
+section Inner
+
+open scoped RealInnerProductSpace
+
+variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup V]
+  [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+
+/-- **The Gaussian integral of an operator is analytic in it**: for operators `A t` of a
+finite-dimensional inner product space whose forms `t ↦ ⟪x, A t x⟫` are analytic at `t₀`, the
+form at `t₀` being positive definite, `t ↦ ∫ e^{-⟪x, A t x⟫/2} dμ(x)` is analytic at `t₀`
+(`analyticAt_integral_exp_neg_div_two` for the forms `x ↦ ⟪x, A t x⟫`).  Only the forms enter:
+the operators need not be symmetric, nor analytic. -/
+theorem analyticAt_integral_exp_neg_inner_div_two {A : E → V →ₗ[ℝ] V} {t₀ : E}
+    (hA : ∀ x, AnalyticAt ℝ (fun t ↦ ⟪x, A t x⟫) t₀) (h : ∀ x ≠ 0, 0 < ⟪x, A t₀ x⟫)
+    (μ : Measure V) [μ.IsAddHaarMeasure] :
+    AnalyticAt ℝ (fun t ↦ ∫ x, exp (-⟪x, A t x⟫ / 2) ∂μ) t₀ :=
+  analyticAt_integral_exp_neg_div_two
+    (Q := fun t ↦ LinearMap.BilinMap.toQuadraticMap ((innerₗ V).compl₂ (A t))) hA h μ
+
+end Inner

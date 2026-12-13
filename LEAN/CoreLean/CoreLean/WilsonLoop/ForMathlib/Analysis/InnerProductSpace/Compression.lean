@@ -40,7 +40,8 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
 * `LinearMap.IsSymmetric.inner_apply_eq_zero_of_forall_le`: **the first-order condition** at a
   minimum of a form along a line.
 * `LinearMap.IsPositive.apply_eq_zero_of_inner_self_eq_zero`: `⟪x, h x⟫ = 0` forces `h x = 0` for
-  a positive operator `h`.
+  a positive operator `h`.  Hence `LinearMap.IsPositive.inner_self_pos_of_isUnit`: a positive
+  invertible operator is positive definite.
 * `LinearMap.IsPositive.exists_linear_forall_le`: **the minimum of a positive form on the cosets
   of a subspace** is attained at a point which depends linearly on the coset representative;
   `LinearMap.IsPositive.exists_linear_forall_le_of_sub_mem`: the same on the cosets `s z + K` of a
@@ -226,6 +227,17 @@ theorem IsPositive.apply_eq_zero_of_inner_self_eq_zero {𝕜 E : Type*} [RCLike 
   have h3 : (‖y‖ ^ 2) ^ 2 ≤ 0 := by nlinarith
   have h4 : ‖y‖ ^ 2 = 0 := pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h3 (sq_nonneg _))
   exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h4)
+
+open scoped ComplexOrder in
+/-- A positive invertible operator is **positive definite**: `0 < ⟪x, T x⟫` for `x ≠ 0`, since
+`⟪x, T x⟫ = 0` forces `T x = 0` (`IsPositive.apply_eq_zero_of_inner_self_eq_zero`).  The converse
+is `isUnit_of_forall_inner_self_pos`. -/
+theorem IsPositive.inner_self_pos_of_isUnit {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
+    [InnerProductSpace 𝕜 E] {T : E →ₗ[𝕜] E} (hT : T.IsPositive) (hTu : IsUnit T) {x : E}
+    (hx : x ≠ 0) : 0 < ⟪x, T x⟫_𝕜 :=
+  (hT.inner_nonneg_right x).lt_of_ne fun h ↦ hx <|
+    ((Module.End.isUnit_iff T).1 hTu).1 <| by
+      rw [hT.apply_eq_zero_of_inner_self_eq_zero h.symm, map_zero]
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {h : E →ₗ[ℝ] E}
 

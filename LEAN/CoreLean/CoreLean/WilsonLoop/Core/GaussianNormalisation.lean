@@ -313,7 +313,7 @@ theorem unitGaussianNormalisation_pos_of_posDef
     (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef) : 0 < unitGaussianNormalisation hG d := by
   rw [unitGaussianNormalisation_eq hL hm hV]
   exact mul_pos (hV.centralFactor_pos hG)
-    (integral_exp_pos (ProbabilityTheory.integrable_exp_neg_half_of_posDef hΓ volume))
+    (hΓ.integral_exp_neg_half_pos volume)
 
 end Normalisation
 
