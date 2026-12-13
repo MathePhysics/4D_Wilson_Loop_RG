@@ -18,8 +18,8 @@ with `D_𝒪` injective at `B = 0`.
 
 ## Main statements
 
-* `eventually_analyticAt_towerConfig_chainLandauConfig`: `U(B)` is real analytic in `B` at `0`,
-  where it is `1`.
+* `eventually_analyticAt_chainLandauConfig`, `eventually_analyticAt_towerConfig_chainLandauConfig`:
+  `U(B)` is real analytic in `B` at `0`, where it is `1`.
 * `eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`: **the closed form of
   `F_{j,𝒪}(U(B))` is real analytic in `B` at `0`**, along every continuous linear family of fields
   fixed by `T_p`.
@@ -47,15 +47,14 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 /-- **`U(B)` is real analytic in `B` at `0`, where it is `1`** (the paragraph before Supplement
 `S-lem:top-taylor`: `U(τ) = e^{ia₀𝓗_k(τB)}` with `𝓗_k` holomorphic and `𝓗_k(0) = 0`; Core
 `thm:background-field`(ii)): in the regime, on every torus of the chain for the step `n + 1`, the
-configuration `U(B)` read on the tower is `1` at `B = 0` and its values are real analytic in the
-real field `B` of `T^{(n+1)}` at `0`.  The Landau-gauge field of the rows is holomorphic at `0` with
-the value `0` (`exists_trivialLandauField_spec`), and the rows of `B` are a continuous real linear
-function of `B` (`DomainSeq.layerRows`). -/
-theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.carrier] :
+configuration `U(B)` is `1` at `B = 0` and its values are real analytic in the real field `B` of
+`T^{(n+1)}` at `0`.  The Landau-gauge field of the rows is holomorphic at `0` with the value `0`
+(`exists_trivialLandauField_spec`), and the rows of `B` are a continuous real linear function of
+`B` (`DomainSeq.layerRows`). -/
+theorem eventually_analyticAt_chainLandauConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      P.towerConfig n m (P.chainLandauConfig n m 0) = 1 ∧
-        ∀ σ w, AnalyticAt ℝ
-          (fun B ↦ ((P.towerConfig n m (P.chainLandauConfig n m B) σ w : GLN) : Mat)) 0 := by
+      P.chainLandauConfig n m 0 = 1 ∧
+        ∀ σ w, AnalyticAt ℝ (fun B ↦ ((P.chainLandauConfig n m B σ w : GLN) : Mat)) 0 := by
   obtain ⟨Mc, _, _, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
   filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
@@ -63,21 +62,32 @@ theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.ca
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
     (Nat.succ_le_succ le_rfl)
   obtain ⟨⟨han, h0, -⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R
-  -- the configuration in the Landau gauge of the rows `Y`, read on the tower
-  let W : (LBond D.toSeqDom → Mat) → Config N (P.levelSize n m 0) := fun Y ↦
-    P.towerConfig n m ((trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast
-      D.size_eq_N0.symm)
+  -- the configuration in the Landau gauge of the rows `Y`
+  let W : (LBond D.toSeqDom → Mat) → Config N (P.chainScales n m).size := fun Y ↦
+    (trivialLandauConfig D.toSeqDom G.lieInput_of_compactSpace Y).cast D.size_eq_N0.symm
   have hW : ∀ σ w, AnalyticAt ℂ (fun Y ↦ ((W Y σ w : GLN) : Mat)) 0 := fun σ w ↦ by
-    simp only [W, ZeroCouplingSetting.towerConfig, Config.cast_cast, Config.cast_apply,
-      trivialLandauConfig]
+    simp only [W, Config.cast_apply, trivialLandauConfig]
     exact (RelativeAverage.moveC_analyticAt _ _ σ _).comp
       (han.const_smul (c := PairConcrete.aC D.toSeqDom))
   refine ⟨?_, fun σ w ↦ ?_⟩
   · change W (D.layerRows G.lieInput_of_compactSpace (n + 1) 0) = 1
-    simp only [map_zero, W, ZeroCouplingSetting.towerConfig, trivialLandauConfig, h0, smul_zero,
-      AverageHolo.moveC_zero, RelativeAverage.oneC_eq_one, Config.cast_one]
+    simp only [map_zero, W, trivialLandauConfig, h0, smul_zero, AverageHolo.moveC_zero,
+      RelativeAverage.oneC_eq_one, Config.cast_one]
   · exact ((hW σ w).restrictScalars (𝕜 := ℝ)).comp_of_eq
       ((D.layerRows G.lieInput_of_compactSpace (n + 1)).analyticAt 0) (map_zero _)
+
+/-- **`U(B)` read on the tower is real analytic in `B` at `0`, where it is `1`**
+(`eventually_analyticAt_chainLandauConfig`; the tower reads the configuration through
+`(P.chainScales n m).size_eq_nn`). -/
+theorem eventually_analyticAt_towerConfig_chainLandauConfig [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      P.towerConfig n m (P.chainLandauConfig n m 0) = 1 ∧
+        ∀ σ w, AnalyticAt ℝ
+          (fun B ↦ ((P.towerConfig n m (P.chainLandauConfig n m B) σ w : GLN) : Mat)) 0 := by
+  filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m
+  refine ⟨by rw [(hA n m).1, ZeroCouplingSetting.towerConfig, Config.cast_one], fun σ w ↦ ?_⟩
+  simp only [ZeroCouplingSetting.towerConfig, Config.cast_apply]
+  exact (hA n m).2 σ _
 
 /-- **The closed form of the functional of a level on a coset is real analytic at `U(B)`**
 (Supplement `S-prop:one-loop-window`, Step 1, with `S-eq:two-brackets`): in the regime, on every

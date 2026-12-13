@@ -1,8 +1,7 @@
 import CoreLean.WilsonLoop.Core.ChainTorusSides
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.GaussianTotal
-import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
+import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelStepLie
@@ -48,11 +47,10 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 * `eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`: near `0`, the coset sums of
   `F_j` are the closed form of `S-eq:two-brackets` on the blocks.
 * `contDiffAt_windowFunctional`, `contDiffAt_windowCurrentTerm`: the coset sums of `F_j` and of
-  `𝒥^{(j)}` are of class `C²` at `0` (`S-sec:symbols`, "Cosets": real-analytic near `U = 1`); the
-  second is **sorried**.
+  `𝒥^{(j)}` are of class `C²` at `0` (`S-sec:symbols`, "Cosets": real-analytic near `U = 1`).
 * `eventuallyEq_gaussianTotal_comp_planeWaveAverage`: the window identity for the functions.
 * `polarisationSymbol_gaussianTotal_eq_window`: `S-eq:window-identity` for the symbols, at every
-  label `q ≠ 0`.
+  label `q` (the source states it at `q ≠ 0`, which the proof does not use).
 * `exists_isInfiniteVolumeIntegrand_topWindowSymbol_eq_torusMean`: the coset sums of the top
   level are the means over the momenta of one integrand with three singular points of degree `2`
   (`S-sec:symbols`, "Symbols"; `S-prop:top-level` (e)); **sorried**.
@@ -239,23 +237,36 @@ theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
 /-- **The coset sums of the terms of the current are of class `C²` at `0`** (Supplement
 `S-sec:symbols`, "Cosets", and `S-eq:current-term`: `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} -
 F_{j,𝒪})`, each term real-analytic at `B = 0` on a coset `𝒪 ≠ ℤp`): in the regime, on every torus
-of the chain which admits the step `n + 1`, at every label `q ≠ 0` of `T^{(n+1)}`, `𝒥^{(j)}(U(B))`
-is of class `C²` at `B = 0` for every level `j ≤ n`.  The planned proof follows
-`contDiffAt_windowFunctional`: near `0` each term is `log Z^{(j)}_𝒪` minus the logarithm of the
-one-loop factor of the step (`eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`),
-whose operators are the blocks shown analytic in
-`eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig`, closed as in
-`analyticAt_feynmanLevelFunctional`; the compressions onto the moving kernels remain. -/
+of the chain which admits the step `n + 1`, at every label `q` of `T^{(n+1)}`, `𝒥^{(j)}(U(B))` is
+of class `C²` at `B = 0` for every level `j ≤ n`.  The source states it at the labels `q ≠ 0`;
+the proof needs no condition on `q`.
+
+Each term is `log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` (`levelBlochCurrentTerm_eq`): the
+logarithms of the normalisations are analytic at `0`
+(`eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig`, at the average over `T_p`)
+and the coset sums of the `F_j` are of class `C²` (`contDiffAt_windowFunctional`). -/
 theorem contDiffAt_windowCurrentTerm [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
           ∀ j ≤ n, ContDiffAt ℝ 2 (P.windowCurrentTerm n m q j) 0 := by
-  -- the terms of the current are the defects of the one-loop factors of the steps
-  -- (`S-cor:one-step`), at the operators of `contDiffAt_windowFunctional`
-  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
-  have _ := @eventually_analyticAt_levelBlochFeynmanFunctional_chainLandauConfig.{0, 0}
-  sorry
+  filter_upwards [eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig,
+    contDiffAt_windowFunctional] with P hZ hF n m h q j hj
+  -- `𝒥^{(j)}_𝒪 = log Z^{(j)}_𝒪 - (F_{j+1,𝒪} - F_{j,𝒪})` on every coset
+  have e : P.windowCurrentTerm n m q j = (fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+      P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
+        (P.windowConfig n m q B) O) - P.windowFunctional n m q (j + 1) +
+      P.windowFunctional n m q j := by
+    funext B
+    simp only [windowCurrentTerm, windowFunctional, Pi.add_apply, Pi.sub_apply,
+      ← sum_sub_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun O _ ↦ ?_
+    rw [levelBlochCurrentTerm_eq (hj := hj)]
+    ring
+  rw [e]
+  refine (ContDiffAt.sub ?_ (hF n m h q (j + 1) (by omega))).add (hF n m h q j (by omega))
+  exact (Finset.analyticAt_fun_sum _ fun O hO ↦ hZ n m h (planeWaveAverage _ q) j hj _ _ O
+    (mem_of_mem_erase hO)).contDiffAt
 
 /-! ### The window identity -/
 
@@ -286,9 +297,10 @@ theorem eventuallyEq_gaussianTotal_comp_planeWaveAverage [ConnectedSpace G.carri
 
 /-- **The window identity for the symbols** (Supplement `S-eq:window-identity`, divided by
 `|T^{(k)}|`): in the regime, on every torus of the chain which admits the step `n + 1`, at every
-label `q ≠ 0` of `T^{(n+1)}`, the symbol `Π̂(p)` of the Gaussian total at `p = momentum q` is the
+label `q` of `T^{(n+1)}`, the symbol `Π̂(p)` of the Gaussian total at `p = momentum q` is the
 sum of the symbols at the plane wave of `q` of the parts of the window identity,
 `|T^{(k)}|⁻¹ (Π^{(m)}_{ℤp} + Π^{(m)}_{F_k} + Π^{(m)}_{-F_0} + Π^{(m)}_{𝒥_k})`.
+The source states it at the labels `q ≠ 0`; the proof needs no condition on `q`.
 
 The symbol of the Gaussian total, invariant under the translations, is its symbol at the plane wave
 (`planeWaveSymbol_eq_polarisationSymbol`), which does not change along the average over `T_p`
@@ -299,7 +311,7 @@ class `C²` at `0` (`contDiffAt_windowFunctional`, `contDiffAt_windowCurrentTerm
 theorem polarisationSymbol_gaussianTotal_eq_window [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)),
           polarisationSymbol (P.gaussianTotal n m) (planeWave q) =
             planeWaveSymbol (P.windowCosetTerm n m q) q +
               planeWaveSymbol (P.windowTopFunctional n m q) q +
@@ -307,9 +319,9 @@ theorem polarisationSymbol_gaussianTotal_eq_window [ConnectedSpace G.carrier] :
               planeWaveSymbol (P.windowCurrent n m q) q := by
   filter_upwards [contDiffAt_gaussianTotal, contDiffAt_windowFunctional,
     contDiffAt_windowCurrentTerm, eventuallyEq_gaussianTotal_comp_planeWaveAverage]
-    with P hgT hF hJ hwin n m h q hq
+    with P hgT hF hJ hwin n m h q
   specialize hF n m h q
-  specialize hJ n m h q hq
+  specialize hJ n m h q
   have hgTA : ContDiffAt ℝ 2 (P.gaussianTotal n m ∘ planeWaveAverage _ q) 0 :=
     ContDiffAt.comp 0 (by rw [map_zero]; exact hgT n m h)
       (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).contDiff.contDiffAt

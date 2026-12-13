@@ -131,27 +131,47 @@ theorem analyticAt_levelMinimiser [ConnectedSpace G.carrier] :
 `(e^{ia₀A'}U_{j+1}, 𝐉)` is holomorphic in `(A', 𝐉)`; with `𝐉 = J(U)`, and the projection `C` at
 `V^{(j)} = M^j(U)`, holomorphic in `U` by `lem:unit-average-bond`(i)), in the regime, at every
 level `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: along a family
-`U(p)` of gauge fields of the torus whose values on the positive bonds are analytic at `p₀`, with
-`U(p₀) = 1`, the values `Γ_{U(p)}(x)` of the form of the data of the step at `U(p)`
-(`levelUnitData`) on the functions `x` on `𝖻^*(𝕋)` with values in `𝔤` are analytic at `p₀`.
+`U(p)` of configurations of the torus, with values in `G` near `p₀`, whose values on the positive
+bonds are analytic at `p₀`, with `U(p₀) = 1`, the values `Γ_{U(p)}(x)` of the form of the data of
+the step at `U(p)` (`levelUnitData`) on the functions `x` on `𝖻^*(𝕋)` with values in `𝔤` are
+analytic at `p₀`.
 
 This is the case of `DomainSeq.exists_analyticAt_unitRealForm_stepData` on the torus sequence of
 the level, at the field `1 ∈ 𝔘(0)` (`one_mem_regularFields`) and the currents `𝐉(p) = J(U(p))`,
 real analytic along the family (`Config.AnalyticFamilyAt.analyticAt_current`), in the domain of
-the currents about `J(1)`; the star bonds `𝖻^*(𝕋)` are
+the currents about `J(1)`, applied to the family changed to `1` off a neighbourhood of `p₀`; the
+star bonds `𝖻^*(𝕋)` are
 `𝖻^*(𝒪) ∩ Λ^{(j)}_b` for `Λ` the whole torus.  It rests on upstream's holomorphy of the entries of
 its matrix `GamV` (`CoreLean.RetainedUnit.pair_entry_analytic`). -/
 theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        (U : E → Config N (P.chainScales n m).size) (p₀ : E), (∀ p σ w, U p σ w ∈ G.carrier) →
+        (U : E → Config N (P.chainScales n m).size) (p₀ : E),
+        (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) →
         U p₀ = 1 → (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Mat))) p₀) →
         ∀ x : (P.levelSets n m j hj).starBonds → LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitRealForm G.lieInput_of_compactSpace
             (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ := by
   obtain ⟨Mc, -, H⟩ := DomainSeq.exists_analyticAt_unitRealForm_stepData
     G.lieInput_of_compactSpace L
-  refine eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc n m _ j hj E _ _ U p₀ hUG h1 hU ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, Mc,
+    fun P _ hMc n m _ j hj E _ _ U₁ p₀ hUG₁ h1₁ hU₁ x ↦ ?_⟩
+  -- the family, changed to `1` off a neighbourhood of `p₀`, has its values in `G`
+  classical
+  let U : E → Config N (P.chainScales n m).size := fun p ↦
+    if ∀ σ w, U₁ p σ w ∈ G.carrier then U₁ p else 1
+  have hUU : U =ᶠ[𝓝 p₀] U₁ := hUG₁.mono fun p hp ↦ by simp only [U, hp, forall_const, ↓reduceIte]
+  have hUG : ∀ p σ w, U p σ w ∈ G.carrier := fun p σ w ↦ by
+    by_cases hp : ∀ σ w, U₁ p σ w ∈ G.carrier
+    · simp only [U, hp, forall_const, ↓reduceIte]
+    · simp only [U, hp, ↓reduceIte]
+      exact G.carrier.one_mem
+  have h1 : U p₀ = 1 := hUU.self_of_nhds.trans h1₁
+  have hU : ∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Mat))) p₀ := fun σ w ↦
+    (hU₁ σ w).congr (hUU.mono fun p hp ↦ by simp only [hp])
+  suffices AnalyticAt ℝ (fun p ↦ unitRealForm G.lieInput_of_compactSpace
+      (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ from
+    this.congr (hUU.mono fun p hp ↦ by simp only [hp])
   obtain ⟨a, ha, H⟩ := H P.isLogRadius
   have hk : j + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ hj
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
@@ -188,6 +208,7 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
     fun _ ↦ rfl
   simp only [hVU] at h
   simp only [hd]
+  revert x
   rw [hT]
   exact h
 
@@ -195,9 +216,10 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
 `lem:unit-average-bond`(i): `F(B)(c)`, hence its linear part `L Q̃`, is holomorphic in the
 configuration; `L q_c = L Q̃ ∘ δ_{b_0(c)}` at `V^{(j)} = M^j(U)`), in the regime, at every level
 `j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`: along a family `U(p)`
-of gauge fields of the torus whose values on the positive bonds are analytic at `p₀`, with
-`U(p₀) = 1`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the average `V^{(j)}` of the
-data of the step at `U(p)` are analytic at `p₀`, at every bond `c` of `𝖼(𝕋)`.
+of configurations of the torus, with values in `G` near `p₀`, whose values on the positive bonds
+are analytic at `p₀`, with `U(p₀) = 1`, the real linear maps `L q_c` of `𝔤` (`unitQcLie`) at the
+average `V^{(j)}` of the data of the step at `U(p)` are analytic at `p₀`, at every bond `c` of
+`𝖼(𝕋)`.
 
 This is the case of the data of the step on the torus of the chain of
 `DomainSeq.analyticAt_unitQcLie_config_stepData`, which holds for every sequence of domains: the
@@ -206,7 +228,8 @@ statement has the form of the other inputs of `analyticAt_levelNormalisation_lev
 theorem analyticAt_unitQcLie_levelUnitData :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j (hj : j ≤ n) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-        (U : E → Config N (P.chainScales n m).size) (p₀ : E), (∀ p σ w, U p σ w ∈ G.carrier) →
+        (U : E → Config N (P.chainScales n m).size) (p₀ : E),
+        (∀ᶠ p in 𝓝 p₀, ∀ σ w, U p σ w ∈ G.carrier) →
         U p₀ = 1 → (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : Mat))) p₀) →
         ∀ c ∈ (P.levelSets n m j hj).coarse, ∀ X : LieSpace G.lieInput_of_compactSpace,
           AnalyticAt ℝ (fun p ↦ unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
@@ -249,10 +272,12 @@ theorem analyticAt_levelNormalisation_levelMinimiser [ConnectedSpace G.carrier] 
       (P.levelSets n m j hj).coarse) 0 := by
     refine Finset.analyticAt_fun_prod _ fun c hc ↦ ?_
     have hne := hR₀.1.det_unitQcLie_ne_zero G.lieInput_of_compactSpace hc
-    exact ((AnalyticAt.linearMap_det (hq n m hm j hj _ 0 hG h1 (hU n m hm j hj) c hc)).abs
+    exact ((AnalyticAt.linearMap_det (hq n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj) c
+      hc)).abs
       hne).inv (abs_ne_zero.2 hne)
   -- the Gaussian integral
-  have hI := analyticAt_integral_exp_neg_div_two (hΓ n m hm j hj _ 0 hG h1 (hU n m hm j hj))
+  have hI := analyticAt_integral_exp_neg_div_two
+    (hΓ n m hm j hj _ 0 (.of_forall hG) h1 (hU n m hm j hj))
     hR₀.2 volume
   refine (hc.mul hI).congr ?_
   filter_upwards [hR n m hm j hj] with B hB

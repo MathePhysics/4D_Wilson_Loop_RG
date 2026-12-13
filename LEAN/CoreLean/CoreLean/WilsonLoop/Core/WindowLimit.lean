@@ -224,13 +224,12 @@ theorem exists_windowCurrent_symbol_sub_currentTotalForm_le [ConnectedSpace G.ca
     simpa using tendsto_finsetSum (univ : Finset (Fin (n + 1)))
       fun j _ ↦ hε j (Nat.lt_succ_iff.1 j.2)
   refine ⟨_, hε', fun m hm q hq c ↦ ?_⟩
-  have hq0 : q ≠ 0 := hp.label_ne_zero hq
   have hsum : P.windowCurrent n m q = ∑ j ∈ range (n + 1), P.windowCurrentTerm n m q j := by
     funext B
     simp only [windowCurrent, Finset.sum_apply]
   have h₁ : star c ⬝ᵥ (planeWaveSymbol (P.windowCurrent n m q) q *ᵥ c) =
       ∑ j : Fin (n + 1), star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c) := by
-    rw [hsum, planeWaveSymbol_sum _ fun j hj ↦ hJ n m hm q hq0 j
+    rw [hsum, planeWaveSymbol_sum _ fun j hj ↦ hJ n m hm q j
       (Nat.lt_succ_iff.1 (mem_range.1 hj)), sum_mulVec, dotProduct_sum]
     exact Finset.sum_range fun j ↦ star c ⬝ᵥ (planeWaveSymbol (P.windowCurrentTerm n m q j) q *ᵥ c)
   have h₂ : currentTotalForm (P.chainScales n m) (n + 1) P.currentTermSymbol q c =
@@ -345,7 +344,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   obtain ⟨εC, hεC, hC⟩ := hC n p hp0
   refine ⟨fun m ↦ εZ m + εT m + εB m + εC m, by
     simpa using ((hεZ.add hεT).add hεB).add hεC, fun m hm q hq c ↦ ?_⟩
-  rw [hwin n m hm q (hp0.label_ne_zero hq)]
+  rw [hwin n m hm q]
   set Z := planeWaveSymbol (P.windowCosetTerm n m q) q
   set A := planeWaveSymbol (P.windowTopFunctional n m q) q
   set T := P.topLevelSymbol n p
