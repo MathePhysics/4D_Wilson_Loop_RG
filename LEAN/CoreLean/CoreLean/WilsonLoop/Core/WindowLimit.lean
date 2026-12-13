@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
+import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 
 /-!
@@ -118,6 +119,9 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- step (d): the one-loop integrals with singular factors of total degree at most `2`
   have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
   have _ := @IsOneLoopIntegrand.norm_integral_sub_integral_le.{0, 0}
+  -- step (b): the Hessian difference `K(U, j)` of the step with an independent current, which is
+  -- `𝐇 - h` at `j = J(U)` (`S-eq:hessian-difference`)
+  have _ := @hessianDifference_current_of_connected
   sorry
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant
