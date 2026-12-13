@@ -21,6 +21,7 @@ invariant part `h = (1 - Π_D) 𝐇 (1 - Π_D)` of the Hessian `𝐇` (Supplemen
   `Compression.lean`, read on `E` through `P_K`.
 * `LinearMap.projCompress_apply_of_mem_orthogonal`, `LinearMap.projCompress_comp_eq_zero`: it
   vanishes on `Kᗮ`, so `P_K A P_K D = 0` when `ran D ≤ Kᗮ`.
+* `LinearMap.inner_projCompress_apply_of_mem`: on `K` its form is that of `A`.
 * `LinearMap.IsSymmetric.projCompress`: it is symmetric when `A` is.
 * `Representation.IsUnitary.starProjection_apply`: **the orthogonal projection onto an invariant
   subspace of a unitary representation commutes with the representation**;
@@ -71,6 +72,14 @@ theorem projCompress_apply_of_mem_orthogonal {x : E} (hx : x ∈ Kᗮ) : A.projC
 theorem projCompress_comp_eq_zero {D : F →ₗ[𝕜] E} (hD : range D ≤ Kᗮ) :
     A.projCompress K ∘ₗ D = 0 :=
   LinearMap.ext fun y ↦ A.projCompress_apply_of_mem_orthogonal K (hD (LinearMap.mem_range_self D y))
+
+/-- **On `K` the form of `P_K A P_K` is that of `A`**: `⟪x, P_K A P_K x⟫ = ⟪x, A x⟫` for
+`x ∈ K`; for `K = (ran D)ᗮ`, the gauge invariant part of the Hessian has the form of the Hessian
+on the forms orthogonal to the gauge directions. -/
+theorem inner_projCompress_apply_of_mem {x : E} (hx : x ∈ K) :
+    ⟪x, A.projCompress K x⟫_𝕜 = ⟪x, A x⟫_𝕜 := by
+  rw [projCompress_apply, K.starProjection_eq_self_iff.2 hx,
+    ← K.inner_starProjection_left_eq_right, K.starProjection_eq_self_iff.2 hx]
 
 variable {A} in
 /-- **`P_K A P_K` is symmetric when `A` is.** -/

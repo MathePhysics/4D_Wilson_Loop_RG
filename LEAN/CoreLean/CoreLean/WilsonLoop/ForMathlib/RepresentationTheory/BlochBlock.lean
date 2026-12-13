@@ -34,6 +34,8 @@ which are stated with transposes and determinants, to the blocks `X_𝒪`, `Y_�
 * `Representation.IsKerIntertwining.coe_blochBlockMap_apply`,
   `Representation.IsKerIntertwining.blochBlockMap_eq_restrict`: the block of a map which commutes
   with `T_p` is its restriction.
+* `Representation.IsKerIntertwining.mem_orthogonal_range_of_mem_blochBlock`: a vector of a block
+  orthogonal to the image of the block is orthogonal to the whole range.
 * `Representation.IsKerIntertwining.blochBlockMap_comp`, `Representation.blochBlockMap_id`,
   `Representation.adjoint_blochBlockMap`,
   `Representation.IsKerIntertwining.injective_blochBlockMap`,
@@ -172,6 +174,21 @@ theorem IsKerIntertwining.mem_blochBlock {f : V →ₗ[ℝ] W} (hf : ρ.IsKerInt
     f v ∈ σ.blochBlock ψ₀ j := by
   obtain ⟨v, rfl⟩ := hv
   exact ⟨f v, (LinearMap.congr_fun (realBlochProj_intertwining ψ₀ hf j) v).symm⟩
+
+omit [FiniteDimensional ℝ W] in
+/-- **A vector of a block orthogonal to the image of the block is orthogonal to the whole range**
+of a map which commutes with `T_p` into an orthogonal representation: such a map is
+block-diagonal and the blocks are mutually orthogonal.  With `f = D`: a `1`-form of the block
+`X_𝒪` orthogonal to `D(Y_𝒪)` is orthogonal to `ran D`. -/
+theorem IsKerIntertwining.mem_orthogonal_range_of_mem_blochBlock {f : V →ₗ[ℝ] W}
+    (hf : ρ.IsKerIntertwining σ ψ₀ f) (hσ : σ.IsUnitary)
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} {w : W} (hw : w ∈ σ.blochBlock ψ₀ j)
+    (h : ∀ v ∈ ρ.blochBlock ψ₀ j, ⟪f v, w⟫ = 0) : w ∈ (range f)ᗮ := by
+  rw [Submodule.mem_orthogonal]
+  rintro _ ⟨v, rfl⟩
+  rw [← mem_blochBlock_iff.1 hw, ← hσ.isSymmetric_realBlochProj ψ₀ j, ← LinearMap.comp_apply,
+    ← realBlochProj_intertwining ψ₀ hf j, LinearMap.comp_apply]
+  exact h _ ⟨v, rfl⟩
 
 /-- **The block of a map which commutes with `T_p` is its restriction.** -/
 @[simp]

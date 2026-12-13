@@ -1,9 +1,11 @@
 import CoreLean.WilsonLoop.Core.FaceSpread
+import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.LevelStepLie
 import CoreLean.WilsonLoop.Core.RegularStepNearOne
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.OpenConditions
 
 /-!
@@ -29,9 +31,9 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
 * `eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`,
   `eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`: **the "Cosets"
   paragraph**: on the blocks `𝒪 ≠ ℤp`, `D̄_j` is injective and `h` is positive definite
-  transversally to `D`, with one neighbourhood of `B = 0` for all the blocks (the first is proved
-  from the kernel of `D̄_j(1)`, the translation invariant forms; the second is not yet
-  formalised);
+  transversally to `D`, with one neighbourhood of `B = 0` for all the blocks (the first from the
+  kernel of `D̄_j(1)`, the second from the harmonic `1`-forms at `U = 1`, both translation
+  invariant);
 * `eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`: `Q_j` is onto (from the
   surjectivity of the straight averages at `U = 1`, `surjective_compressForm1L2_Qstep_one`,
   implicit in Core `prop:momentum-space`(iv), by the face spread).
@@ -245,14 +247,19 @@ and every character `ψ₀` of `H` whose kernel `T_p` fixes `B`, on every block 
 `𝒪 ≠ ℤp`, `⟪x, h(U(B)) x⟫ > 0` for every nonzero `1`-form `x` of the block orthogonal to
 `D(Y_O)`, the translations of the fine lattice being `ψ_0 ∘ θ`.
 
-**The order of the quantifiers.**  As for
-`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`: only `S = θ(ker ψ₀)`
-matters, and there are finitely many pairs (subgroup of the finite torus, block).  At `U = 1` the
-kernel of `h` on `(ran D)^⊥` consists of the harmonic, that is constant, `1`-forms, of momentum
-`0`, which restricts trivially to `S`; so `h` is positive definite on the part of each such block
-orthogonal to `D`.  As `D` is injective on the block near `U = 1`, that part has constant
-dimension and moves continuously, and positivity on it is an open condition.  The neighbourhood is
-the finite intersection.  Not yet formalised. -/
+**The order of the quantifiers.**  One neighbourhood of `0` serves all `H`, `θ`, `ψ₀` and `O`.
+A form `x` of the block orthogonal to `D(Y_O)` is orthogonal to the whole range of `D = D(U(B))`,
+which commutes with `T_p` (`IsKerIntertwining.mem_orthogonal_range_of_mem_blochBlock`); there
+`D^ᵀ x = 0` and `⟪x, h x⟫ = ⟪x, 𝐇 x⟫ = ⟪x, (𝐇 + D Dᵀ) x⟫`.  At `U = 1`, `𝐇(1) = D^*D` is
+positive (`isPositive_levelHessian_one`) and the common kernel of `𝐇(1)` and `D(1)ᵀ` consists of
+the harmonic `1`-forms, which are translation invariant
+(`ker_levelHessian_one_inf_ker_adjoint_le_invariants`), hence orthogonal to every block of a pair
+`𝒪 ≠ ℤp` (`Representation.IsUnitary.isOrtho_invariants_blochBlock`).  So every such block lies
+in the orthogonal complement `K` of that kernel, a subspace independent of `H`, `θ`, `ψ₀` and
+`O`, on which `𝐇(1) + D(1) D(1)ᵀ` is positive definite.  As `𝐇(U(B)) → 𝐇(1)` and
+`D(U(B)) → D(1)` (`tendsto_levelHessian_apply`, `tendsto_compressForm01L2_D0L_apply`),
+positivity of `𝐇(U(B))` on `K ∩ (ran D(U(B)))ᗮ` holds for `B` near `0`
+(`LinearMap.eventually_inner_apply_pos_of_tendsto`). -/
 theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -267,7 +274,33 @@ theorem eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig
                     G.lieInput_of_compactSpace).blochBlock ψ₀ O,
                   ⟪P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 y, x⟫ = 0) → x ≠ 0 →
                   0 < ⟪x, P.chainGaugeInvariantHessian n m (P.chainLandauConfig n m B) x⟫ := by
-  sorry
+  filter_upwards [eventually_tendsto_Mpow_chainLandauConfig,
+    eventually_isKerIntertwining_chainLevelOperators_chainLandauConfig] with P hM hint n m hm
+  -- the Hessian and the gauge action of the fine lattice at `U(B)` tend to those at `U = 1`
+  have hV := hM n m 0 (Nat.zero_le _)
+  have hH : ∀ f, Tendsto (fun B ↦ levelHessian G.lieInput_of_compactSpace
+      (P.towerConfig n m (P.chainLandauConfig n m B)) f) (𝓝 0)
+      (𝓝 (levelHessian G.lieInput_of_compactSpace 1 f)) :=
+    tendsto_levelHessian_apply _ hV
+  have hD : ∀ f, Tendsto (fun B ↦ P.chainLevelGaugeAction n m (P.chainLandauConfig n m B) 0 f)
+      (𝓝 0) (𝓝 (LieSpace.compressForm01L2 G.lieInput_of_compactSpace
+        ((SequenceOperators.D0L 1 1).restrictScalars ℝ) f)) := fun f ↦ by
+    have h := tendsto_compressForm01L2_D0L_apply _ hV
+      (((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 0) f
+    rw [pow_zero] at h
+    exact h
+  filter_upwards [LinearMap.eventually_inner_apply_pos_of_tendsto hH hD
+    (isPositive_levelHessian_one _), hint n m hm] with B hB hBint H _ _ θ ψ₀ hθ O hO x hx hxD hx0
+  -- `x` is orthogonal to the range of `D`, where `h` has the form of the Hessian
+  have hxD' := ((hBint θ ψ₀ hθ).2.2 0 (Nat.zero_le _)).mem_orthogonal_range_of_mem_blochBlock
+    isUnitary_bondTranslationRep hx hxD
+  rw [ZeroCouplingSetting.chainGaugeInvariantHessian, gaugeInvariantHessian,
+    LinearMap.inner_projCompress_apply_of_mem _ _ hxD']
+  -- and orthogonal to the harmonic forms, which are translation invariant
+  refine hB x (Submodule.orthogonal_le (ker_levelHessian_one_inf_ker_adjoint_le_invariants _
+    ((P.towerTranslationHom n m 0).comp θ)) ?_) hxD' hx0
+  exact (isUnitary_bondTranslationRep.isOrtho_invariants_blochBlock ψ₀
+    (ψ₀.mem_nonzeroBlochPairs.1 hO).1).symm hx
 
 /-- **The `j`-fold averages at `U(B)` are onto for `B` near `0`** (Supplement
 `S-eq:linear-setting`, "`Q` is onto", claimed on the cosets in `S-sec:symbols`, "Cosets"): in the

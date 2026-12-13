@@ -172,6 +172,7 @@ import CoreLean.WilsonLoop.Core.Grid
 import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
+import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.HessianTranslation
 import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
@@ -628,6 +629,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiLpBlockSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PositiveOpen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
