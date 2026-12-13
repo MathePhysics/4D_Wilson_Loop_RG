@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 import CoreLean.WilsonLoop.Core.LayerBondTransport
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
+import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 
 /-!
@@ -46,8 +47,9 @@ pair under them:
   pairings of the first and second terms of `eq:unit-form` are preserved.
 * `CoreLean.WilsonLoop.embed_torusUnitData_act`, `unitC2H_torusUnitData_act`: the embedding
   `B ↦ a_n⁻¹ B` intertwines `k^*_V` and the pull-back of the layers, and so carries `h C̃^{(2)}`.
-* `CoreLean.WilsonLoop.averagesTransport_torusUnitData_act` (owed): the averages `Q'`, `Q`,
-  `𝖢^{(2)}` of the pair at `ĥU` are the conjugates of those at `U`.
+* `CoreLean.WilsonLoop.averagesTransport_torusUnitData_act`: the averages `Q'`, `Q`, `𝖢^{(2)}`
+  of the pair at `ĥU` are the conjugates of those at `U`
+  (`SignedPerm.averagesTransport_of_hasMeanTransports`).
 * `CoreLean.WilsonLoop.transport_torusUnitData_act`: hence so are all the inputs of the operators
   of the pairs (`SignedPerm.dataTransport`), and
   `CoreLean.WilsonLoop.blockOperator_torusUnitData_act`, `H1_torusUnitData_act`: the operators
@@ -448,23 +450,41 @@ theorem unitC2H_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGFi
 
 end Maps
 
+/-- **Every point of `𝐁` of the old sequence of the torus starts a bond of the layers in every
+direction** (Core `def:sequence`, `eq:layers`, `def:weights`(i), `def:operators`, the old sequence
+of `def:step-setting`): the domains `Ω_j` of the old sequence of the step `n` are the torus for
+`j ≤ n` and empty above, so the points of the determining set `𝐁 = ⨆_j Γ_j` are those of the
+layer `Γ_n`, and the bonds from them leave no domain `Ω_{n+1}`, so that they are bonds of the
+layers (`𝐁_1`). -/
+theorem isLayerBond_torusOldSeq_of_mem_detSet {y : ℕ × Tor (ellT S.L S.mT)}
+    (hy : y ∈ (torusOldSeq S e he R n hn).detSet) (κ : Fin 4) :
+    IsLayerBond (torusOldSeq S e he R n hn) (y.1, y.2, κ) := by
+  obtain ⟨hk, ⟨hΩ, hT⟩, hΩ'⟩ := hy
+  have hlt : n < y.1 + 1 := by
+    by_contra hle
+    refine hΩ' ?_
+    rw [RetainedUnit.oldSeq_Ω_le _ (Nat.le_of_not_lt hle)]
+    change y.2 ∈ S.toTorus ((DomainSeq.torus S e he R (n + 1) hn).Ω (y.1 + 1))
+    rw [DomainSeq.torus_Ω_of_le (by omega), Scales.toTorus_univ]
+    trivial
+  refine ⟨hk, hT, Or.inl hΩ, hΩ', ?_⟩
+  rw [RetainedUnit.oldSeq_Ω_gt _ hlt]
+  exact fun h ↦ h
+
 variable [NeZero N] [CompactSpace G.carrier]
 
+omit [NeZero N] in
 /-- **The averages of the pair at `ĥU` are the pull-backs of those at `U`** (Core
 `def:operators`(ii), `def:landau-operators`(iii), `lem:average`(iv), `def:grid-maps`(iii) and the
 remark after it, `lem:permuted-grid-maps`): in the regime of `unitForm_torusUnitData_act`, the
 operators `Q'`, `Q` and `𝖢^{(2)}` of the pair at `ĥU` are those at `U` conjugated by the
 pull-backs along `ĥ` of the `0`-forms, of the `1`-forms at `U`, of the functions on `𝐁` and of the
-functions on the bonds of the layers at the averages `M^j(U)`.
-
-Owed: the averages `M^j` on the ball of radius `r` with the logarithm `logU` are covariant under
-the isometries of the fine lattice (`lem:average`(iv), `fieldAverage_pullback_refineSymm` for the
-order `n`), so `Q'`, `Q` and their linearisations `𝖢^{(2)}` are; upstream proves the analogue at
-its holomorphic averages (`SignedPerm.SeqIso`, `SignedPerm.BseqIso`), whose conditions do not
-follow from the regime of the statement. -/
+functions on the bonds of the layers at the averages `M^j(U)`
+(`SignedPerm.averagesTransport_of_hasMeanTransports` at the isometry `ĥ⁻¹`: every point of `𝐁`
+starts a bond of the layers, `isLayerBond_torusOldSeq_of_mem_detSet`).  The bound on the loops of
+`V^{(n)}(U)` in the regime of `unitForm_torusUnitData_act` is not needed. -/
 theorem averagesTransport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     (h : LatticeSymm (S.cellNum (n + 1)))
     (hd' : (torusUnitData hG S e he R r n hn
@@ -477,7 +497,13 @@ theorem averagesTransport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).pair
       (torusForm0Pullback S e he R n hn h) (torusFinePullback S e he R n hn h U).toLinearEquiv
       (torusBPtPullback S e he R n hn h) (torusLayerPullback S e he R r n hn h U) := by
-  sorry
+  rw [torusFinePullback, LatticeSymm.formPullbackCLE_eq_isoFormCLE]
+  exact RetainedSmallField.SignedPerm.averagesTransport_of_hasMeanTransports _ _
+    (isoData_torusFineSymm S e he R n hn h) hr rfl rfl rfl rfl
+    ((LatticeKappa.isGField_cast _).2 hU)
+    ((U_torusUnitData_act (r := r) hG h U).trans (LatticeSymm.act_bond_eq_config _ _)) hd.pair
+    hd'.pair fun y ↦
+      ⟨0, hd.pair.layerBond ⟨(y.1.1, y.1.2, 0), isLayerBond_torusOldSeq_of_mem_detSet y.2 0⟩⟩
 
 /-- **The inputs of the operators of the pairs are carried by the pull-backs along `ĥ`** (Core
 `def:landau-operators`, `def:grid-maps`(iii), `lem:permuted-grid-maps`, the proof of
@@ -488,7 +514,6 @@ at `U` and at `ĥU` (`SignedPerm.dataTransport` at the isometry `ĥ⁻¹`,
 `averagesTransport_torusUnitData_act`). -/
 theorem transport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     (h : LatticeSymm (S.cellNum (n + 1)))
     (hd' : (torusUnitData hG S e he R r n hn
@@ -499,7 +524,7 @@ theorem transport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).pair
       (torusForm0Pullback S e he R n hn h) (torusFinePullback S e he R n hn h U).toLinearEquiv
       (torusBPtPullback S e he R n hn h) (torusLayerPullback S e he R r n hn h U) := by
-  have hav := averagesTransport_torusUnitData_act hG hr hU hl hd h hd'
+  have hav := averagesTransport_torusUnitData_act hG hr hU hd h hd'
   rw [torusFinePullback, LatticeSymm.formPullbackCLE_eq_isoFormCLE] at hav ⊢
   refine RetainedSmallField.SignedPerm.dataTransport _ _ (isoData_torusFineSymm S e he R n hn h) hG
     ((LatticeKappa.isGField_cast _).2 hU) ?_ ?_ ?_ ?_ (fun _ ↦ ⟨fun _ ↦ trivial, fun _ ↦ trivial⟩)
@@ -516,12 +541,11 @@ theorem transport_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
 `def:landau-operators`, `def:grid-maps`(iii) and the remark after it, `lem:permuted-grid-maps`,
 `thm:unit-lattice`(iv)(b)): the operator of the first term of `eq:unit-form` at the pair of `ĥU` is
 the conjugate of that at the pair of `U` by the pull-back of the layers along `ĥ`, in the regime
-of `unitForm_torusUnitData_act` (values in `G`, the loops of `V^{(n)}(U)` strictly inside the ball,
-mean transports at `U` and at `ĥU`): `transport_torusUnitData_act` and
+of `unitForm_torusUnitData_act` (values in `G`, mean transports at `U` and at `ĥU`; the bound on
+the loops of `V^{(n)}(U)` is not needed): `transport_torusUnitData_act` and
 `PairConcrete.Data.Transport.blockOperator_eq`. -/
 theorem blockOperator_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     (h : LatticeSymm (S.cellNum (n + 1)))
     (hd' : (torusUnitData hG S e he R r n hn
@@ -530,7 +554,7 @@ theorem blockOperator_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.s
         (AverageHolo.act ((S.cells (n + 1) hn).liftSymm h).bond U)).pair =
       (torusLayerPullback S e he R r n hn h U).conj
         (blockOperator hG _ (torusUnitData hG S e he R r n hn U).pair) :=
-  (transport_torusUnitData_act hG hr hU hl hd h hd').blockOperator_eq
+  (transport_torusUnitData_act hG hr hU hd h hd').blockOperator_eq
 
 /-- **`H_1` is covariant under the symmetries of `T^{(n+1)}`** (Core `def:landau-operators`,
 `def:grid-maps`(iii) and the remark after it, `lem:permuted-grid-maps`, `thm:unit-lattice`(iv)(b)):
@@ -540,7 +564,6 @@ along `ĥ` and the pull-back `ĥ^*_U` of the `1`-forms of the fine lattice, in t
 `PairConcrete.Data.Transport.H1_eq`. -/
 theorem H1_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
     (hU : LatticeKappa.IsGField G U)
-    (hl : (torusUnitData hG S e he R r n hn U).config.AvgLoopsLtIn r S.L)
     (hd : (torusUnitData hG S e he R r n hn U).HasMeanTransports)
     (h : LatticeSymm (S.cellNum (n + 1)))
     (hd' : (torusUnitData hG S e he R r n hn
@@ -550,7 +573,7 @@ theorem H1_torusUnitData_act (hr : G.IsLogRadius r) {U : Config N S.size}
       (torusLayerPullback S e he R r n hn h U).arrowCongr
         (torusFinePullback S e he R n hn h U).toLinearEquiv
         (H1 _ hG (torusUnitData hG S e he R r n hn U).pair) :=
-  (transport_torusUnitData_act hG hr hU hl hd h hd').H1_eq
+  (transport_torusUnitData_act hG hr hU hd h hd').H1_eq
 
 end Torus
 

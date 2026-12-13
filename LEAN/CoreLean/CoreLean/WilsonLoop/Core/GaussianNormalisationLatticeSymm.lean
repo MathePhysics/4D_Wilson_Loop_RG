@@ -223,13 +223,13 @@ theorem unitForm_torusUnitData_act {U : Config N S.size} (hU : LatticeKappa.IsGF
     · rw [one_mul]
       exact pairLB_torusLayerPullback h U f g
     · rw [one_smul]
-      exact blockOperator_torusUnitData_act hG hr hU hl hd h hd'
+      exact blockOperator_torusUnitData_act hG hr hU hd h hd'
     · rw [one_smul]
       exact embed_torusUnitData_act hG h U B
   · -- the second term: the current pairing, `H_1` and `h C̃^{(2)}` are carried by the pull-backs
     refine unitFormCurrent_apply_map hG (d := d) (d' := d') φ
       (torusLayerPullback S e he R r n hn h U) (torusFinePullback S e he R n hn h U).toLinearEquiv
-      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) (H1_torusUnitData_act hG hr hU hl hd h hd')
+      (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) (H1_torusUnitData_act hG hr hU hd h hd')
       (fun B B' ↦ ?_) (by norm_num) B B'
     · rw [one_mul]
       exact pairForm1_current_torusUnitData_act hG hU h A
