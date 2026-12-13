@@ -102,6 +102,11 @@ theorem nn_levelSeqDom :
       (j + 1) = (P.chainScales n m).cellNum (j + 1) :=
   (DomainSeq.cellNum_eq_nn _ (Nat.succ_le_succ hj)).symm
 
+/-- The fine lattice of the torus is that of the sequence of the level (`DomainSeq.size_eq_N0`). -/
+theorem size_eq_N0_levelSeqDom :
+    (P.chainScales n m).size = SequenceAverages.N0 (P.levelSeqDom n m j hj) :=
+  DomainSeq.size_eq_N0 _
+
 /-! ### The pair settings of the levels -/
 
 variable {hG : G.LieInput} {P₀ : DerivedConstants hG L}

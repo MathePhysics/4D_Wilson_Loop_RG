@@ -517,6 +517,7 @@ import CoreLean.WilsonLoop.Core.ZeroCouplingAnalytic
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZeroCouplingLimit
 import CoreLean.WilsonLoop.Core.ZeroCouplingStep
+import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 import CoreLean.WilsonLoop.Core.ZoneChartOrbit
 import CoreLean.WilsonLoop.Counterexamples.BlockMeanTransportsPermute
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope

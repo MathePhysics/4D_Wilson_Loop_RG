@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.ZeroCoupling
+import CoreLean.WilsonLoop.Core.ZoneChartMinimiser
 
 /-!
 # The functionals of the levels are given by regular terms
@@ -47,8 +48,10 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
   `levelFunction` and of upstream's `polPhi`, `PairSetting`, `ZoneChart`.  So they also assert:
   - that our minimiser of the level (`levelMinimiser`, through `levelFunction`) agrees near `0`
     with upstream's chart `zoneE` at the trivial pair (Core `thm:background-field`(iii)), on the
-    fields identified by `zoneField`.  (A PR in progress identifies `levelMinimiser` with upstream's
-    `retained_background_field` `W`.)
+    fields identified by `zoneField`.  This part is proved, up to a gauge transformation with
+    values in `G`, for every pair setting of `prop_polarisation` at `P₀` on the sequence of the
+    level and every chart at its trivial pair:
+    `ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE` (`Core/ZoneChartMinimiser.lean`).
   - that the hypotheses of upstream's `PairSetting` and `prop_polarisation` hold together on the
     tori of the chain, at one `P₀` fixed before the regime: `SameNumbers P₀`, `ϱ ≤ ϱ_b`, the block
     size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  This part is proved, with the chart at the
@@ -200,9 +203,11 @@ the step `n + 1` and at every level `j + 1 ≤ n + 1`, the functionals of the le
 `𝕋_m, 𝕋_{m+1}, …` form a chain of functions given by regular terms at the scale `j + 1` with these
 constants, in settings of `prop_polarisation` with the numbers `P₀` and the block size `L^e`
 (`RegularTermsChain`).  Beyond the cited labels it asserts that our minimiser of the level agrees
-near `0` with upstream's chart `zoneE` at the trivial pair (Core `thm:background-field`(iii)), and
-that upstream's `PairSetting` hypotheses hold together on the tori of the chain at the one `P₀`
-(see the module documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the
+near `0`, up to a `G`-valued gauge (absorbed by the gauge invariance of the terms,
+`def:regular-terms`(ii)), with upstream's chart `zoneE` at the trivial pair (Core
+`thm:background-field`(iii); proved: `eventually_levelMinimiser_eq_gauge_zoneE`), and that
+upstream's `PairSetting` hypotheses hold together on the tori of the chain at the one `P₀` (see
+the module documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the
 input of the rate of the coefficients at zero coupling, through upstream's
 `Cover.infinite_volume_coefficient`.  The remaining step, the family of regular terms on these
 settings, must be existential over the free numbers of the setting (`PairSettingNumbers`), or hold
@@ -222,9 +227,10 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
-  -- The setting part, on each torus of the chain: as for
-  -- `exists_regularTermsPresentation_levelFunction`.
+  -- The setting part and the agreement of the minimiser with the chart, on each torus of the
+  -- chain: as for `exists_regularTermsPresentation_levelFunction`.
   have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
+  have _ := @ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE
   sorry
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
@@ -235,13 +241,14 @@ which admits the step `n + 1`, the functional of every level `j + 1 ≤ n + 1` i
 a constant, upstream's `Φ` of a family of regular terms at the scale `j + 1` with these constants,
 in a setting of `prop_polarisation` with the numbers `P₀` and the block size `L^e`
 (`RegularTermsPresentation`).  Beyond the cited labels it asserts that our minimiser of the level
-agrees near `0` with upstream's chart `zoneE` at the trivial pair (Core
-`thm:background-field`(iii)), and that upstream's `PairSetting` hypotheses hold on the torus at
-the one `P₀` (see the module documentation; proved:
-`exists_good_eventually_pairSetting_zoneChart`).  It is the first term of the chain of
-`exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`), stated separately so that
-Core `prop:polarisation` for the levels does not rest on the agreement of the families along the
-chain.  The remaining step, the family of regular terms on these settings, must be
+agrees near `0`, up to a `G`-valued gauge (absorbed by the gauge invariance of the terms,
+`def:regular-terms`(ii)), with upstream's chart `zoneE` at the trivial pair (Core
+`thm:background-field`(iii); proved: `eventually_levelMinimiser_eq_gauge_zoneE`), and that
+upstream's `PairSetting` hypotheses hold on the torus at the one `P₀` (see the module
+documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the first term of
+the chain of `exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`), stated separately
+so that Core `prop:polarisation` for the levels does not rest on the agreement of the families
+along the chain.  The remaining step, the family of regular terms on these settings, must be
 existential over the free numbers of the setting (`PairSettingNumbers`), or hold for every large
 `m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own `M_c`, and its
 proofs hold for every `M_c` large enough (`def:block-size`).
@@ -263,9 +270,12 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
   -- in the regime every level of every torus of the chain carries a pair setting with the
   -- hypotheses of `prop_polarisation`, `m₀ ≤ m_c`, and a chart at the trivial pair (on
   -- `levelSeqDom`, with `nn_levelSeqDom`).
-  -- What remains is the family of regular terms and the identification of `levelFunction` with
-  -- `polPhi` at `zoneE` near `0`.
+  -- The agreement near `0` of the minimiser of the level with upstream's `zoneE` at the trivial
+  -- pair, up to a `G`-valued gauge (`eventually_levelMinimiser_eq_gauge_zoneE`).
+  -- What remains is the family of regular terms, its gauge invariance turning `polPhi` at `zoneE`
+  -- into the sum at the minimiser, and the identification of `levelFunction` with it.
   have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
+  have _ := @ZeroCouplingSetting.eventually_levelMinimiser_eq_gauge_zoneE
   sorry
 
 end CoreLean.WilsonLoop
