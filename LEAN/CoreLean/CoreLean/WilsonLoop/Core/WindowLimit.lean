@@ -28,8 +28,9 @@ of the source.
 ## Main statements
 
 * `ZeroCouplingSetting.exists_currentPolarisationSplit`: the split
-  `S-eq:current-polarisation-split` of the symbol of each term of the current, with abstract
-  factors, equivalent up to constants to `S-prop:current-terms`; **sorried**.
+  `S-eq:current-polarisation-split` of the symbol of each term of the current along the symbol of
+  the minimal form, with abstract vertices and loop, equivalent up to constants to
+  `S-prop:current-terms`; **sorried**.
 * `ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`: `S-prop:current-terms`,
   from the split (step (f), `CurrentPolarisationSplit.isCurrentTermSymbol`).
 * `ZeroCouplingSetting.exists_windowCosetTerm_symbol_le`: the term of `ℤp` tends to `0`;
@@ -80,20 +81,22 @@ namespace ZeroCouplingSetting
 /-- **A split of the symbol of each term of the current** (Supplement `S-prop:current-terms`,
 the form `S-eq:current-polarisation-split` of steps (c)–(e) of its proof): there is a constant
 `C ≥ 0`, depending on `L` and `G` only, such that in the regime, for every level `j`, the symbol
-`Π^{(j)}_𝒥` of the term of the current (`currentTermSymbol`) is `Δ^* τ + τ'^* Δ + Δ^* R̃ Δ` with
-factors which have the bounds of steps (c)–(e) (`CurrentPolarisationSplit`).
+`Π^{(j)}_𝒥` of the term of the current (`currentTermSymbol`) is
+`Δ̂_{j+1}^* τ + τ'^* Δ̂_{j+1} + Δ̂_{j+1}^* R̃ Δ̂_{j+1}` along the symbol `Δ̂_{j+1}` of the minimal
+form of the level `j + 1` (`minimalSymbol`, the leg of `S-eq:current-leg`), with vertices and a loop
+which have the bounds of steps (d)–(e) (`CurrentPolarisationSplit`).
 
-**What this statement carries.**  All four factors of the split are existential.  A split exists,
-up to the constant, as soon as the symbol has the conclusion of `S-prop:current-terms` and
-vanishes off `(-π, π]⁴` (take `Δ = |v|²(1 - P_v)`, `τ = Π/|v|²`, `τ' = 0`, `R̃ = 0`), so this
-statement is equivalent, up to constants, to `exists_isCurrentTermSymbol_currentTermSymbol`; it
-is the whole proposition, not steps (a)–(e) alone.  In the source the factors are the symbol
-`Δ̂_{j+1}` of the minimal form (`minimalSymbol`), the vertex `τ = Q_{j+1} Θ₁` (the derivative at
-`U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U)` in the current of the
-determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop
-`R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The vertex and the loop are not yet defined in Lean (they need
-the form of the step `S-eq:step-form` with an independent current `j`), and the `sorry` moves down
-to the steps (a)–(e) proper only once the split is restated with these named symbols.
+**What this statement carries.**  The leg is the source's; the vertices and the loop are
+existential.  On `[-π, π]⁴ \ {0}`, `Δ̂_{j+1}(θ)` is invertible on `v(θ)^⊥` with an inverse of norm
+`O(|θ|⁻²)` (the lower bound of `S-eq:coarse-action-bounds`), so a symbol with the conclusion of
+`S-prop:current-terms` which vanishes off `(-π, π]⁴ \ {0}` has the split `τ = Δ̂_{j+1}^+ Π`,
+`τ' = 0`, `R̃ = 0`: this statement is still equivalent, up to constants, to
+`exists_isCurrentTermSymbol_currentTermSymbol`.  In the source the vertex is `τ = Q_{j+1} Θ₁` (the
+derivative at `U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U)` in the current of
+the determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop is
+`R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  They are not yet defined in Lean (they need the form of the step
+`S-eq:step-form` with an independent current `j`), and the `sorry` moves down to the steps
+(a)–(e) proper only once the split is restated with these named symbols.
 
 The proof of the source: (a) the form of the step `S-eq:step-form`, (b) the term as the
 determinant `S-eq:current-term-determinant` on each coset, (c) the part of the second order in `B`
@@ -104,16 +107,14 @@ as one-loop integrals with singular factors of total degree at most `2`, bounded
 annihilates the pure gauge fields.  The symbols are the limits of the coset sums
 (`tendsto_currentWindowSymbol`). -/
 theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L,
-      ∀ j, Nonempty (CurrentPolarisationSplit (P.currentTermSymbol j) C) := by
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j,
+      Nonempty (CurrentPolarisationSplit (P.currentTermSymbol j)
+        (minimalSymbol (Blocks.half L (j + 1))) C) := by
   -- the terms of the current are the defects of the one-loop factors of the steps
   have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
   -- the symbols are the limits of the coset sums, and vanish at `θ = 0`
   have _ := @tendsto_currentWindowSymbol
   have _ := @currentTermSymbol_zero
-  -- the leg is the symbol of the minimal form of the level `j + 1`, which annihilates the
-  -- gradients
-  have _ := @minimalSymbol_annihilates
   -- step (d): the one-loop integrals with singular factors of total degree at most `2`
   have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
   have _ := @IsOneLoopIntegrand.norm_integral_sub_integral_le.{0, 0}
@@ -125,16 +126,19 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
 sides and has `‖Π^{(j)}_𝒥(θ)‖ ≤ C |θ|³` for `|θ| ≤ π` and `‖Π^{(j)}_𝒥(θ)‖ ≤ C` for all `θ`
 (`IsCurrentTermSymbol`).  The source's constant comes from the constants of the propagators of
 the core at `U = 1`, which depend on `L` and `G` only.  The proof is step (f) of the source
-(`CurrentPolarisationSplit.isCurrentTermSymbol`) on a split with abstract factors
+(`CurrentPolarisationSplit.isCurrentTermSymbol`) on a split along the symbol of the minimal form
 (`exists_currentPolarisationSplit`, which is equivalent to this statement up to constants until
-its factors are the source's named symbols). -/
+its vertex and loop are the source's named symbols), a leg by `isCurrentLeg_minimalSymbol`. -/
 theorem exists_isCurrentTermSymbol_currentTermSymbol [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L,
       ∀ j, IsCurrentTermSymbol (P.currentTermSymbol j) C := by
   obtain ⟨C, hC, h⟩ := exists_currentPolarisationSplit (L := L) hsimple
-  exact ⟨currentTermSplitConst C, currentTermSplitConst_nonneg hC,
-    h.mono fun P hP j ↦ (hP j).some.isCurrentTermSymbol hC⟩
+  set C' := max C (80 * minimalFormUpperConst)
+  have hC' : 0 ≤ C' := hC.trans (le_max_left _ _)
+  exact ⟨currentTermSplitConst C', currentTermSplitConst_nonneg hC',
+    h.mono fun P hP j ↦ ((hP j).some.mono (le_max_left _ _)).isCurrentTermSymbol
+      ((isCurrentLeg_minimalSymbol _).mono (le_max_right _ _)) hC'⟩
 
 /-! ### The parts of the window identity along the chain -/
 

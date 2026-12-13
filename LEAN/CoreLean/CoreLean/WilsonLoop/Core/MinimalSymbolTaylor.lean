@@ -139,35 +139,17 @@ theorem exists_norm_minimalSymbol_sub_transverseSymbol_le :
       _ = Cσ * R * R ^ 3 + R ^ 3 := by ring
       _ ≤ Cσ * (2 * Real.pi) * R ^ 3 + R ^ 3 := by gcongr
       _ = K * R ^ 3 := by ring
-  -- the entries
-  have hentry (a b : Fin 4) : ‖(minimalSymbol r p - transverseSymbol p) a b‖ ≤ 5 * (K * R ^ 3) := by
-    have e : (minimalSymbol r p - transverseSymbol p) a b =
-        (if a = b then ∑ μ, ((sigma r a μ p : ℂ) * (d1sym p μ * star (d1sym p μ)) -
-          ((p μ * p μ : ℝ) : ℂ)) else 0) -
-          ((sigma r a b p : ℂ) * (d1sym p a * star (d1sym p b)) - ((p a * p b : ℝ) : ℂ)) := by
-      rw [Matrix.sub_apply, minimalSymbol_apply, transverseSymbol_apply]
-      split_ifs
-      · simp only [Finset.sum_sub_distrib, sq]
-        push_cast
-        ring
-      · push_cast
-        ring
-    rw [e]
-    refine (norm_sub_le _ _).trans ?_
-    have h₁ : ‖(if a = b then ∑ μ, ((sigma r a μ p : ℂ) * (d1sym p μ * star (d1sym p μ)) -
-        ((p μ * p μ : ℝ) : ℂ)) else 0)‖ ≤ 4 * (K * R ^ 3) := by
-      split_ifs
-      · refine (norm_sum_le _ _).trans ?_
-        calc ∑ μ, ‖(sigma r a μ p : ℂ) * (d1sym p μ * star (d1sym p μ)) -
-              ((p μ * p μ : ℝ) : ℂ)‖ ≤ ∑ _μ : Fin 4, K * R ^ 3 :=
-              Finset.sum_le_sum fun μ _ ↦ hterm a μ μ μ
-          _ = 4 * (K * R ^ 3) := by simp
-      · rw [norm_zero]
-        positivity
-    linarith [hterm a b a b]
-  refine (l2_opNorm_le_of_norm_apply_le _ hentry).trans_eq ?_
-  rw [Fintype.card_fin, show ((4 : ℕ) : ℝ) * (4 : ℕ) = 4 ^ 2 by norm_num,
-    Real.sqrt_sq (by norm_num), Real.sqrt_pow_eq_rpow (by positivity)]
+  -- the entries are `δ_{ab} Σ_μ (σ_{aμ}|∂¹_μ|² - p_μ²) - (σ_{ab} ∂¹_a conj ∂¹_b - p_a p_b)`
+  refine (l2_opNorm_le_of_apply_eq_ite_sum_sub (fun a b ↦ ?_) (fun a μ ↦ hterm a μ μ μ)
+    (fun a b ↦ hterm a b a b)).trans_eq ?_
+  · rw [Matrix.sub_apply, minimalSymbol_apply, transverseSymbol_apply]
+    split_ifs
+    · simp only [Finset.sum_sub_distrib, sq]
+      push_cast
+      ring
+    · push_cast
+      ring
+  rw [Fintype.card_fin, Real.sqrt_pow_eq_rpow (by positivity)]
   norm_num
   ring
 

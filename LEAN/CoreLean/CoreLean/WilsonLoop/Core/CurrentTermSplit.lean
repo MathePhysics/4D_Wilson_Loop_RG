@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MinimalSymbolBound
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.SecondOrderVanishingMatrix
 
@@ -12,34 +13,40 @@ the leg `j₁ = Q_{k+1}^T Δ_{k+1} B` of `S-eq:current-leg`, `‖Δ_{k+1}(p)‖ 
 `S-lem:one-loop-lipschitz` (step (d)), shows that `τ` annihilates the gradients (step (e)), and
 concludes with `S-lem:second-order-vanishing`(b) (step (f)).
 
-This file proves step (f) for a split with abstract factors (`CurrentPolarisationSplit`): a
-symbol `R = Δ^* τ + τ'^* Δ + Δ^* R̃ Δ` with factors which have the properties of steps (c)–(e) has
-the bounds of `S-prop:current-terms` (`IsCurrentTermSymbol`), with a constant which depends only
-on the constant of the split.
+This file proves step (f) for a split along a given leg (`CurrentPolarisationSplit`): a symbol
+`R = Δ^* τ + τ'^* Δ + Δ^* R̃ Δ`, with a leg `Δ` which has the properties of `S-eq:current-leg`
+(`IsCurrentLeg`) and factors which have those of steps (d)–(e), has the bounds of
+`S-prop:current-terms` (`IsCurrentTermSymbol`), with a constant which depends only on the
+constant of the split.  The source's leg, the symbol `Δ̂_{k+1}` of the minimal form, is a leg
+(`isCurrentLeg_minimalSymbol`).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.CurrentPolarisationSplit R C`: the symbol `R` is
-  `Δ^* τ + τ'^* Δ + Δ^* R̃ Δ` with a leg `Δ` which annihilates the gradients and has
-  `‖Δ(θ)‖ ≤ C |θ|²`, vertices `τ`, `τ'` which annihilate the gradients and are `C`-Lipschitz at `0`
-  on `|θ| ≤ π`, and a loop `R̃`, all bounded by `C`.
+* `CoreLean.WilsonLoop.IsCurrentLeg Δ C`: `Δ` annihilates the gradients and
+  `‖Δ(θ)‖ ≤ C |θ|²`, `‖Δ(θ)‖ ≤ C`.
+* `CoreLean.WilsonLoop.CurrentPolarisationSplit R Δ C`: the symbol `R` is
+  `Δ^* τ + τ'^* Δ + Δ^* R̃ Δ` with vertices `τ`, `τ'` which annihilate the gradients and are
+  `C`-Lipschitz at `0` on `|θ| ≤ π`, and a loop `R̃`, all bounded by `C`.
 * `CoreLean.WilsonLoop.currentTermSplitConst C`: the constant of the bounds which follow.
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.isCurrentLeg_minimalSymbol`: `Δ̂_k` is a leg, with a constant uniform in
+  `k` (`S-eq:current-leg`).
 * `CoreLean.WilsonLoop.CurrentPolarisationSplit.isCurrentTermSymbol`: **step (f) of the proof of
   `S-prop:current-terms`**.
 
 ## Implementation notes
 
-* **The factors are abstract.**  All four factors of `CurrentPolarisationSplit` are data of the
-  structure, not the source's `Δ̂_{k+1}` (`minimalSymbol`), `τ = Q_{k+1} Θ₁` and
-  `R̃ = Q_{k+1} 𝓕_{jj} Q_{k+1}^T`, which are not yet defined in Lean.  A split of `R` therefore
-  exists, up to the constant, as soon as `R` has the bounds of `IsCurrentTermSymbol` and vanishes
-  off `(-π, π]⁴`: take `Δ = |v|²(1 - P_v)`, `τ = R/|v|²`, `τ' = 0`, `R̃ = 0`, with `P_v` the
-  projection onto `v(θ)`.  So the existence of a split is equivalent, up to constants, to the
-  conclusion, and the split carries the content of steps (a)–(e) only once its factors are the
-  named symbols of the source.
+* **The vertices and the loop are abstract.**  The leg of a split is a parameter, so that a
+  split along `Δ̂_{k+1}` (`minimalSymbol`) is the source's; the vertices and the loop are data of
+  the structure, not the source's `τ = Q_{k+1} Θ₁` and `R̃ = Q_{k+1} 𝓕_{jj} Q_{k+1}^T`, which are
+  not yet defined in Lean.  Naming the leg does not make a split carry more than the conclusion:
+  on `[-π, π]⁴ \ {0}`, `Δ̂_{k+1}(θ)` is invertible on `v(θ)^⊥` with an inverse of norm
+  `O(|θ|⁻²)` (the lower bound of `S-eq:coarse-action-bounds`), so a symbol `R` with the bounds of
+  `IsCurrentTermSymbol` which vanishes off `(-π, π]⁴ \ {0}` has the split `τ = Δ̂_{k+1}^+ R`,
+  `τ' = 0`, `R̃ = 0` along it, up to the constant.  The split carries the content of steps
+  (a)–(e) only once its vertex and loop are the named symbols of the source.
 * The source's split has one vertex, `⟨Δ_{k+1}B, τB⟩`; the split here has the two orders
   `Δ^* τ + τ'^* Δ` of the sesquilinear symbol, so that it covers either convention for the symbol
   of a second-order coefficient.
@@ -59,24 +66,54 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-! ### The leg -/
+
+/-- **A leg of a split of the symbol of a term of the current** (Supplement `S-eq:current-leg`:
+the leg `j₁ = Q_{k+1}^T Δ_{k+1} B`, with `‖Δ_{k+1}(p)‖ ≤ C γ₁ |p|²`): `Δ(θ)` annihilates the
+gradients, `Δ(θ) v(θ) = 0` with `v(θ) = (e^{iθ_μ} - 1)_μ` (`MomentumSymbols.d1sym`), and
+`‖Δ(θ)‖ ≤ C |θ|²`, `‖Δ(θ)‖ ≤ C` for all `θ`, `|θ|² = ∑_μ θ_μ²`. -/
+structure IsCurrentLeg (Δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ) (C : ℝ) : Prop where
+  /-- The leg annihilates the gradients. -/
+  mulVec_d1sym : ∀ θ, Δ θ *ᵥ d1sym θ = 0
+  /-- `‖Δ(θ)‖ ≤ C |θ|²`. -/
+  norm_le_sq : ∀ θ, ‖Δ θ‖ ≤ C * ∑ μ, θ μ ^ 2
+  /-- `‖Δ(θ)‖ ≤ C`. -/
+  norm_le : ∀ θ, ‖Δ θ‖ ≤ C
+
+theorem IsCurrentLeg.mono {Δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} {C C' : ℝ}
+    (h : IsCurrentLeg Δ C) (hC : C ≤ C') : IsCurrentLeg Δ C' where
+  mulVec_d1sym := h.mulVec_d1sym
+  norm_le_sq θ := (h.norm_le_sq θ).trans (by gcongr)
+  norm_le θ := (h.norm_le θ).trans hC
+
+/-- **The source's leg** (Supplement `S-eq:current-leg`): the symbol `Δ̂_k` of the minimal form is
+a leg, with the constant `80 γ'_1`, uniformly in the scale `k` (`2r + 1 = L^k`)
+(`norm_minimalSymbol_le_sum_sq`, `norm_minimalSymbol_le`, `minimalSymbol_mulVec_d1sym`). -/
+theorem isCurrentLeg_minimalSymbol (r : ℕ) :
+    IsCurrentLeg (minimalSymbol r) (80 * minimalFormUpperConst) where
+  mulVec_d1sym := minimalSymbol_mulVec_d1sym r
+  norm_le_sq θ := (norm_minimalSymbol_le_sum_sq r θ).trans <| by
+    have := minimalFormUpperConst_pos
+    gcongr
+    norm_num
+  norm_le := norm_minimalSymbol_le r
+
 /-! ### The split of the symbol of a term of the current -/
 
-/-- **The split of the symbol of a term of the current** (Supplement `S-prop:current-terms`,
-steps (c)–(e) of its proof): `R(θ) = Δ(θ)^* τ(θ) + τ'(θ)^* Δ(θ) + Δ(θ)^* R̃(θ) Δ(θ)`
-(`S-eq:current-polarisation-split`), where
+/-- **The split of the symbol of a term of the current along a leg** (Supplement
+`S-prop:current-terms`, steps (c)–(e) of its proof):
+`R(θ) = Δ(θ)^* τ(θ) + τ'(θ)^* Δ(θ) + Δ(θ)^* R̃(θ) Δ(θ)` (`S-eq:current-polarisation-split`), where
 
-* the leg `Δ` (the symbol of `Δ_{k+1}`, `S-eq:current-leg`) annihilates the gradients,
-  `Δ(θ) v(θ) = 0`, and `‖Δ(θ)‖ ≤ C |θ|²`, `‖Δ(θ)‖ ≤ C`;
 * the vertices `τ`, `τ'` (the symbol of `τ = Q_{k+1} Θ₁`) annihilate the gradients (step (e)),
   and `‖τ(θ) - τ(0)‖ ≤ C |θ|` for `|θ| ≤ π`, `‖τ(θ)‖ ≤ C` (step (d), `S-lem:one-loop-lipschitz`);
 * the loop `R̃ = Q_{k+1} 𝓕_{jj} Q_{k+1}^T` has `‖R̃(θ)‖ ≤ C` (step (d)).
 
-Here `v(θ) = (e^{iθ_μ} - 1)_μ` (`MomentumSymbols.d1sym`) and `|θ|² = ∑_μ θ_μ²`.  The factors are
-data of the structure, not the source's symbols (see the implementation notes of the module): a
-split exists, up to the constant, whenever `R` has the conclusion of `isCurrentTermSymbol`. -/
-structure CurrentPolarisationSplit (R : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ) (C : ℝ) where
-  /-- The leg `Δ_{k+1}(θ)` (`S-eq:current-leg`). -/
-  leg : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ
+Here `v(θ) = (e^{iθ_μ} - 1)_μ` (`MomentumSymbols.d1sym`) and `|θ|² = ∑_μ θ_μ²`.  The source's
+leg is `Δ = Δ̂_{k+1}` (`minimalSymbol`, `isCurrentLeg_minimalSymbol`).  The vertices and the loop
+are data of the structure, not the source's symbols (see the implementation notes of the module):
+a split along `Δ̂_{k+1}` exists, up to the constant, whenever `R` has the conclusion of
+`isCurrentTermSymbol` and vanishes off `(-π, π]⁴ \ {0}`. -/
+structure CurrentPolarisationSplit (R Δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ) (C : ℝ) where
   /-- The vertex `τ(θ)` on the right. -/
   vertex : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ
   /-- The vertex `τ'(θ)` on the left. -/
@@ -84,13 +121,7 @@ structure CurrentPolarisationSplit (R : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 
   /-- The loop `R̃(θ)`. -/
   loop : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ
   /-- `S-eq:current-polarisation-split`. -/
-  apply_eq : ∀ θ, R θ = (leg θ)ᴴ * vertex θ + (vertex' θ)ᴴ * leg θ + (leg θ)ᴴ * loop θ * leg θ
-  /-- The leg annihilates the gradients. -/
-  leg_mulVec_d1sym : ∀ θ, leg θ *ᵥ d1sym θ = 0
-  /-- `‖Δ_{k+1}(θ)‖ ≤ C |θ|²` (`S-eq:current-leg`). -/
-  norm_leg_le_sq : ∀ θ, ‖leg θ‖ ≤ C * ∑ μ, θ μ ^ 2
-  /-- `‖Δ_{k+1}(θ)‖ ≤ C`. -/
-  norm_leg_le : ∀ θ, ‖leg θ‖ ≤ C
+  apply_eq : ∀ θ, R θ = (Δ θ)ᴴ * vertex θ + (vertex' θ)ᴴ * Δ θ + (Δ θ)ᴴ * loop θ * Δ θ
   /-- `τ(θ) v(θ) = 0` (step (e)). -/
   vertex_mulVec_d1sym : ∀ θ, vertex θ *ᵥ d1sym θ = 0
   /-- `τ'(θ) v(θ) = 0` (step (e)). -/
@@ -120,38 +151,50 @@ theorem currentTermSplitConst_nonneg {C : ℝ} (hC : 0 ≤ C) : 0 ≤ currentTer
 
 namespace CurrentPolarisationSplit
 
-variable {R : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} {C : ℝ}
+variable {R Δ : (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} {C : ℝ}
+
+/-- A split of constant `C` is a split of every constant `C' ≥ C`. -/
+def mono (s : CurrentPolarisationSplit R Δ C) {C' : ℝ} (hC : C ≤ C') :
+    CurrentPolarisationSplit R Δ C' where
+  __ := s
+  norm_vertex_sub_le θ hθ := (s.norm_vertex_sub_le θ hθ).trans (by gcongr)
+  norm_vertex'_sub_le θ hθ := (s.norm_vertex'_sub_le θ hθ).trans (by gcongr)
+  norm_vertex_le θ := (s.norm_vertex_le θ).trans hC
+  norm_vertex'_le θ := (s.norm_vertex'_le θ).trans hC
+  norm_loop_le θ := (s.norm_loop_le θ).trans hC
 
 /-- **Step (f) of the proof of `S-prop:current-terms`**: a symbol with a split of constant
-`C ≥ 0` annihilates the gradients on both sides and has `‖R(θ)‖ ≤ K |θ|³` for `|θ| ≤ π` and
-`‖R(θ)‖ ≤ K` for all `θ`, with `K = currentTermSplitConst C`. -/
-theorem isCurrentTermSymbol (s : CurrentPolarisationSplit R C) (hC : 0 ≤ C) :
+`C ≥ 0` along a leg of constant `C` annihilates the gradients on both sides and has
+`‖R(θ)‖ ≤ K |θ|³` for `|θ| ≤ π` and `‖R(θ)‖ ≤ K` for all `θ`, with
+`K = currentTermSplitConst C`. -/
+theorem isCurrentTermSymbol (s : CurrentPolarisationSplit R Δ C) (hΔ : IsCurrentLeg Δ C)
+    (hC : 0 ≤ C) :
     IsCurrentTermSymbol R (currentTermSplitConst C) := by
   have hπ := Real.pi_pos
   -- the norm of the split
-  have hR : ∀ θ, ‖R θ‖ ≤ ‖s.leg θ‖ * ‖s.vertex θ‖ + ‖s.vertex' θ‖ * ‖s.leg θ‖ +
-      ‖s.leg θ‖ * ‖s.loop θ‖ * ‖s.leg θ‖ := fun θ ↦ by
-    have a := l2_opNorm_mul (s.leg θ)ᴴ (s.vertex θ)
-    have b := l2_opNorm_mul (s.vertex' θ)ᴴ (s.leg θ)
-    have c := l2_opNorm_mul ((s.leg θ)ᴴ * s.loop θ) (s.leg θ)
-    have d := l2_opNorm_mul (s.leg θ)ᴴ (s.loop θ)
+  have hR : ∀ θ, ‖R θ‖ ≤ ‖Δ θ‖ * ‖s.vertex θ‖ + ‖s.vertex' θ‖ * ‖Δ θ‖ +
+      ‖Δ θ‖ * ‖s.loop θ‖ * ‖Δ θ‖ := fun θ ↦ by
+    have a := l2_opNorm_mul (Δ θ)ᴴ (s.vertex θ)
+    have b := l2_opNorm_mul (s.vertex' θ)ᴴ (Δ θ)
+    have c := l2_opNorm_mul ((Δ θ)ᴴ * s.loop θ) (Δ θ)
+    have d := l2_opNorm_mul (Δ θ)ᴴ (s.loop θ)
     rw [l2_opNorm_conjTranspose] at a b d
-    have d' := mul_le_mul_of_nonneg_right d (norm_nonneg (s.leg θ))
+    have d' := mul_le_mul_of_nonneg_right d (norm_nonneg (Δ θ))
     rw [s.apply_eq θ]
-    linarith [norm_add₃_le (a := (s.leg θ)ᴴ * s.vertex θ) (b := (s.vertex' θ)ᴴ * s.leg θ)
-      (c := (s.leg θ)ᴴ * s.loop θ * s.leg θ)]
-  have hl := s.norm_leg_le
+    linarith [norm_add₃_le (a := (Δ θ)ᴴ * s.vertex θ) (b := (s.vertex' θ)ᴴ * Δ θ)
+      (c := (Δ θ)ᴴ * s.loop θ * Δ θ)]
+  have hl := hΔ.norm_le
   have hτ := s.norm_vertex_le
   have hτ' := s.norm_vertex'_le
   have hL := s.norm_loop_le
   refine ⟨fun θ ↦ ⟨?_, ?_⟩, fun θ ↦ ?_, fun θ ↦ ?_⟩
   · -- `R(θ) v(θ) = 0`
     rw [s.apply_eq θ, add_mulVec, add_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-      s.vertex_mulVec_d1sym, s.leg_mulVec_d1sym]
+      s.vertex_mulVec_d1sym, hΔ.mulVec_d1sym]
     simp
   · -- `v(θ)^* R(θ) = 0`
-    have h₁ : star (d1sym θ) ᵥ* (s.leg θ)ᴴ = 0 := by
-      rw [← star_mulVec, s.leg_mulVec_d1sym, star_zero]
+    have h₁ : star (d1sym θ) ᵥ* (Δ θ)ᴴ = 0 := by
+      rw [← star_mulVec, hΔ.mulVec_d1sym, star_zero]
     have h₂ : star (d1sym θ) ᵥ* (s.vertex' θ)ᴴ = 0 := by
       rw [← star_mulVec, s.vertex'_mulVec_d1sym, star_zero]
     simp only [s.apply_eq θ, vecMul_add, ← vecMul_vecMul, h₁, h₂, zero_vecMul, add_zero]
@@ -176,17 +219,17 @@ theorem isCurrentTermSymbol (s : CurrentPolarisationSplit R C) (hC : 0 ≤ C) :
       s.norm_vertex_sub_le hτ θ
     have hv' := norm_le_of_mulVec_d1sym_eq_zero_of_lipschitzAt hC hπ s.vertex'_mulVec_d1sym
       s.norm_vertex'_sub_le hτ' θ
-    have hlθ : ‖s.leg θ‖ ≤ C * x ^ 2 := by
+    have hlθ : ‖Δ θ‖ ≤ C * x ^ 2 := by
       rw [← hNx]
-      exact s.norm_leg_le_sq θ
+      exact hΔ.norm_le_sq θ
     rw [hx3]
     set C' := C + 2 * C / Real.pi
     have hC' : 0 ≤ C' := by positivity
-    have e₁ : ‖s.leg θ‖ * ‖s.vertex θ‖ ≤ C * x ^ 2 * (C' * x) :=
+    have e₁ : ‖Δ θ‖ * ‖s.vertex θ‖ ≤ C * x ^ 2 * (C' * x) :=
       mul_le_mul hlθ hv (norm_nonneg _) (by positivity)
-    have e₂ : ‖s.vertex' θ‖ * ‖s.leg θ‖ ≤ C' * x * (C * x ^ 2) :=
+    have e₂ : ‖s.vertex' θ‖ * ‖Δ θ‖ ≤ C' * x * (C * x ^ 2) :=
       mul_le_mul hv' hlθ (norm_nonneg _) (by positivity)
-    have e₃ : ‖s.leg θ‖ * ‖s.loop θ‖ * ‖s.leg θ‖ ≤ C * x ^ 2 * C * (C * x ^ 2) :=
+    have e₃ : ‖Δ θ‖ * ‖s.loop θ‖ * ‖Δ θ‖ ≤ C * x ^ 2 * C * (C * x ^ 2) :=
       mul_le_mul (mul_le_mul hlθ (hL θ) (norm_nonneg _) (by positivity)) hlθ (norm_nonneg _)
         (by positivity)
     have e₄ : C * x ^ 2 * C * (C * x ^ 2) ≤ Real.pi * C ^ 3 * x ^ 3 := by
@@ -203,9 +246,9 @@ theorem isCurrentTermSymbol (s : CurrentPolarisationSplit R C) (hC : 0 ≤ C) :
     calc ‖R θ‖ ≤ (2 * C * C' + Real.pi * C ^ 3) * x ^ 3 := by nlinarith [hR θ]
       _ ≤ currentTermSplitConst C * x ^ 3 := by gcongr
   · -- `‖R(θ)‖ ≤ K` for all `θ`
-    have e₁ : ‖s.leg θ‖ * ‖s.vertex θ‖ ≤ C * C := mul_le_mul (hl θ) (hτ θ) (norm_nonneg _) hC
-    have e₂ : ‖s.vertex' θ‖ * ‖s.leg θ‖ ≤ C * C := mul_le_mul (hτ' θ) (hl θ) (norm_nonneg _) hC
-    have e₃ : ‖s.leg θ‖ * ‖s.loop θ‖ * ‖s.leg θ‖ ≤ C * C * C :=
+    have e₁ : ‖Δ θ‖ * ‖s.vertex θ‖ ≤ C * C := mul_le_mul (hl θ) (hτ θ) (norm_nonneg _) hC
+    have e₂ : ‖s.vertex' θ‖ * ‖Δ θ‖ ≤ C * C := mul_le_mul (hτ' θ) (hl θ) (norm_nonneg _) hC
+    have e₃ : ‖Δ θ‖ * ‖s.loop θ‖ * ‖Δ θ‖ ≤ C * C * C :=
       mul_le_mul (mul_le_mul (hl θ) (hL θ) (norm_nonneg _) hC) (hl θ) (norm_nonneg _)
         (by positivity)
     have : 0 ≤ 2 * C * (C + 2 * C / Real.pi) + Real.pi * C ^ 3 := by positivity
