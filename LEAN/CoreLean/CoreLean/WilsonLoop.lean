@@ -97,6 +97,7 @@ import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
+import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantInsertion
 import CoreLean.WilsonLoop.Core.CoverBoxHull
 import CoreLean.WilsonLoop.Core.CriticalCovariance
@@ -840,6 +841,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochComponent
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre

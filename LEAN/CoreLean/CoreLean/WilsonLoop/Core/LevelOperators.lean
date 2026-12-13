@@ -441,6 +441,23 @@ theorem isIntertwiningMap_gaugeInvariantHessian {n : ℕ} [NeZero n] {U : Config
     (Representation.IsUnitary.comp isUnitary_bondTranslationRep ι)
     (isIntertwiningMap_levelHessian ι hU) (isIntertwiningMap_covariantDerivative ι hU)
 
+omit [NeZero N] in
+/-- **`D_V` commutes with the translations `T_p = ker ψ₀` which fix `V`**
+(`isIntertwiningMap_covariantDerivative`). -/
+theorem isKerIntertwining_covariantDerivative {n : ℕ} {a : ℂ} {V : Config N n}
+    {φ₀ : H →+ Site n} {ψ₀ : AddChar H ℂ} (hV : ∀ y ∈ ψ₀.ker, translate V (φ₀ y) = V) :
+    (siteTranslationRep φ₀ hG).IsKerIntertwining (bondTranslationRep φ₀ hG) ψ₀
+      (covariantDerivative hG a V) :=
+  isIntertwiningMap_covariantDerivative _ fun k' ↦ hV _ (Multiplicative.toAdd k').2
+
+/-- **`𝐇 = Δ(V)` commutes with the translations `T_p = ker ψ₀` which fix `V`**
+(`isIntertwiningMap_levelHessian`). -/
+theorem isKerIntertwining_levelHessian {n : ℕ} [NeZero n] {V : Config N n} {φ₀ : H →+ Site n}
+    {ψ₀ : AddChar H ℂ} (hV : ∀ y ∈ ψ₀.ker, translate V (φ₀ y) = V) :
+    (bondTranslationRep φ₀ hG).IsKerIntertwining (bondTranslationRep φ₀ hG) ψ₀
+      (levelHessian hG V) :=
+  isIntertwiningMap_levelHessian _ fun k' ↦ hV _ (Multiplicative.toAdd k').2
+
 end Levels
 
 end WilsonLoop
