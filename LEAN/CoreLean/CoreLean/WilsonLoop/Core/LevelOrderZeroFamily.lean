@@ -1,6 +1,7 @@
 import CoreLean.ZoneFull
 import CoreLean.WilsonLoop.Core.JacobianTerm
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
+import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LogNormalisation
 
@@ -203,6 +204,11 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @exists_differentiableOn_jacobianTerm_moveC
   have _ := @jacobianTerm_gauge
   have _ := @IsRealNearTrivial.jacobianTerm_eq_realJacobianTerm
+  -- the determinant terms `𝖤^d(X)` of the family of order zero (Core `lem:determinant-polymers`):
+  -- (iii), the sum `-½ tr log(Γ/γ_r)` of `log Z^{(j)}` as a sum over the polymers, and (ii), the
+  -- bound which gives the clause `bound` of the regular terms
+  have _ := @IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
+  have _ := @IsLogWalks.norm_determinantPolymerTerm_le
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the
