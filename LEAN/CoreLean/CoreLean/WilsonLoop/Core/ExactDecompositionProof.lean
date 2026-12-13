@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.ExactDecomposition
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 
 /-!
@@ -230,28 +231,20 @@ the orbit in the Feynman gauge for `D̄ᵀ Q` and the orthogonal gauge for the r
 directions (`exists_orthogonalGauge`). -/
 theorem isLeast_inner_gaugeFixedForm_orbit (hS : IsLinearGaugeSetting D h Q P Dbar)
     (v : (range D)ᗮ) :
-    IsLeast ((fun A ↦ ⟪A, gaugeFixedForm D h Q P Dbar A⟫) ''
-      {A | (range D)ᗮ.subtype.adjoint A = v}) ⟪v, h.compress (range D)ᗮ v⟫ := by
-  have hker (ω : Y) : (range D)ᗮ.subtype.adjoint (D ω) = 0 := by
-    rw [← mem_ker, Submodule.ker_adjoint_subtype, Submodule.orthogonal_orthogonal]
-    exact mem_range_self D ω
+    IsLeast ((fun A ↦ ⟪A, gaugeFixedForm D h Q P Dbar A⟫) '' {A | A - (v : X) ∈ range D})
+      ⟪v, h.compress (range D)ᗮ v⟫ := by
   rw [inner_compress]
   refine ⟨?_, ?_⟩
   · obtain ⟨yb, hyb⟩ := Dbar.exists_adjoint_apply_add_apply_eq_zero (Q v)
     obtain ⟨ω, hω, hω₀⟩ := hS.exists_orthogonalGauge (v : X) yb
-    refine ⟨v + D ω, by simp [hker], ?_⟩
+    refine ⟨v + D ω, by simp, ?_⟩
     have hQ : Dbar.adjoint (Q (v + D ω)) = 0 := by
       rw [map_add, ← LinearMap.comp_apply Q D, hS.Q_comp_D, LinearMap.comp_apply, hω]
       exact hyb
     simp only
     rw [inner_gaugeFixedForm_self, hω₀, hQ, hS.inner_add_apply]
     simp
-  · rintro _ ⟨A, hA, rfl⟩
-    have hAv : (range D)ᗮ.subtype.adjoint (A - v) = 0 := by
-      rw [map_sub, show (range D)ᗮ.subtype.adjoint A = v from hA,
-        Submodule.adjoint_subtype_apply_coe, sub_self]
-    rw [← mem_ker, Submodule.ker_adjoint_subtype, Submodule.orthogonal_orthogonal] at hAv
-    obtain ⟨ω, hω⟩ := hAv
+  · rintro _ ⟨A, ⟨ω, hω⟩, rfl⟩
     have hA' : A = v + D ω := by rw [hω]; abel
     simp only
     rw [inner_gaugeFixedForm_self, hA', hS.inner_add_apply]
@@ -259,19 +252,15 @@ theorem isLeast_inner_gaugeFixedForm_orbit (hS : IsLinearGaugeSetting D h Q P Db
       sq_nonneg ‖(residualGauge D P).adjoint (v + D ω)‖]
 
 /-- **The gauge-fixed form integrated along the gauge orbits**:
-`det T = det (T|_{ran D}) det_⊥ h` (`LinearMap.IsPositive.
-det_eq_det_compress_ker_mul_det_of_isLeast` for the orthogonal projection onto `(ran D)^⊥`, with
+`det T = det (T|_{ran D}) det_⊥ h` (the Schur determinant formula for `X = ran D ⊕ (ran D)^⊥`,
+`LinearMap.IsPositive.det_eq_det_compress_mul_det_of_isLeast`, with
 `isLeast_inner_gaugeFixedForm_orbit`). -/
 theorem det_gaugeFixedForm_eq_orbit (hS : IsLinearGaugeSetting D h Q P Dbar) :
     LinearMap.det (gaugeFixedForm D h Q P Dbar) =
       LinearMap.det ((gaugeFixedForm D h Q P Dbar).compress (range D)) *
-        LinearMap.det (h.compress (range D)ᗮ) := by
-  have := (isPositive_gaugeFixedForm hS.isPositive_h Q P Dbar
-    ).det_eq_det_compress_ker_mul_det_of_isLeast (q := (range D)ᗮ.subtype.adjoint)
-      (fun v ↦ ⟨v, Submodule.adjoint_subtype_apply_coe _ v⟩)
-      (hS.isPositive_h.compress _).isSymmetric hS.isLeast_inner_gaugeFixedForm_orbit
-  rwa [adjoint_adjoint, Submodule.adjoint_subtype_comp_subtype, det_id, one_mul,
-    Submodule.ker_adjoint_subtype, Submodule.orthogonal_orthogonal] at this
+        LinearMap.det (h.compress (range D)ᗮ) :=
+  (isPositive_gaugeFixedForm hS.isPositive_h Q P Dbar).det_eq_det_compress_mul_det_of_isLeast
+    (range D) (hS.isPositive_h.compress _).isSymmetric hS.isLeast_inner_gaugeFixedForm_orbit
 
 /-- **The gauge-fixed form on the gauge directions**:
 `det(Dᵀ D) det(T|_{ran D}) = det(D_0ᵀ D_0)² det(D̄ᵀ D̄)²`.  Read on `Y` through `D`, the form is
@@ -290,19 +279,9 @@ theorem det_compress_range_gaugeFixedForm (hS : IsLinearGaugeSetting D h Q P Dba
   set G := Dbar.adjoint ∘ₗ Dbar
   set H := D.adjoint ∘ₗ T ∘ₗ D
   -- `H` is the compression of `T` to `ran D`, read on `Y` through `D`
-  set Φ := LinearEquiv.ofInjective D hS.injective_D
-  have hΦ : (Φ : Y →ₗ[ℝ] range D).adjoint ∘ₗ T.compress (range D) ∘ₗ Φ = H := by
-    refine LinearMap.ext fun y ↦ ext_inner_left ℝ fun y' ↦ ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, adjoint_inner_right, inner_compress,
-      LinearMap.comp_apply, LinearMap.comp_apply, adjoint_inner_right]
-    rfl
-  have hΦΦ : (Φ : Y →ₗ[ℝ] range D).adjoint ∘ₗ Φ = D.adjoint ∘ₗ D := by
-    refine LinearMap.ext fun y ↦ ext_inner_left ℝ fun y' ↦ ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, adjoint_inner_right, adjoint_inner_right]
-    rfl
   have hdetH : LinearMap.det H =
-      LinearMap.det (D.adjoint ∘ₗ D) * LinearMap.det (T.compress (range D)) := by
-    rw [← hΦ, det_adjoint_comp_comp, hΦΦ]
+      LinearMap.det (D.adjoint ∘ₗ D) * LinearMap.det (T.compress (range D)) :=
+    det_adjoint_comp_comp_of_injective T hS.injective_D
   -- the form of `H`
   have hH (y' y : Y) : ⟪y', H y⟫ = ⟪G (P y'), G (P y)⟫ +
       ⟪(residualGauge D P).adjoint (D y'), (residualGauge D P).adjoint (D y)⟫ := by

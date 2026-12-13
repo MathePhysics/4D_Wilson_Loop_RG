@@ -27,6 +27,9 @@ Gaussian integrals of Balaban's renormalisation group are computed by repeated u
   `⟪x, T x⟫` on the fibres of a surjection is a linear right inverse of it.
 * `LinearMap.IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast`: the Schur formula for a
   positive `T`, with `M` given by the minima `⟪z, M z⟫ = min {⟪x, T x⟫ | q x = z}`.
+* `LinearMap.IsPositive.det_eq_det_compress_mul_det_of_isLeast`: the Schur formula for a subspace
+  `K` and its orthogonal complement, `det T = det (T|_K) det N`, with `N` given by the minima on the
+  cosets, `⟪w, N w⟫ = min {⟪x, T x⟫ | x ∈ w + K}`.
 
 The proofs use the determinant of a map which descends along a surjection
 (`LinearMap.det_eq_det_mul_det_of_surjective`, `ForMathlib/LinearAlgebra/Determinant.lean`) and
@@ -168,6 +171,28 @@ theorem IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast (hT : T.IsPositive
       (hmin z).unique hmin', comp_apply, comp_apply, adjoint_inner_right, sub_self]
   rw [hMa]
   exact hT.isSymmetric.det_eq_det_compress_ker_mul_det hqa haT
+
+/-- **The Schur determinant formula for a subspace and its orthogonal complement, by minima**: for
+a positive `T`, a subspace `K` and a symmetric `N` of `Kᗮ` with
+`⟪w, N w⟫ = min {⟪x, T x⟫ | x ∈ w + K}` for every `w ∈ Kᗮ` (the Schur complement of the block of
+`T` on `K`), `det T = det (T|_K) det N`.  It is
+`IsPositive.det_eq_det_compress_ker_mul_det_of_isLeast` for the orthogonal projection onto `Kᗮ`,
+whose fibre over `w` is `w + K`. -/
+theorem IsPositive.det_eq_det_compress_mul_det_of_isLeast (hT : T.IsPositive)
+    (K : Submodule ℝ E) {N : Kᗮ →ₗ[ℝ] Kᗮ} (hN : N.IsSymmetric)
+    (hmin : ∀ w : Kᗮ, IsLeast ((fun x ↦ ⟪x, T x⟫) '' {x | x - (w : E) ∈ K}) ⟪w, N w⟫) :
+    LinearMap.det T = LinearMap.det (T.compress K) * LinearMap.det N := by
+  set q := Kᗮ.subtype.adjoint
+  have hker : ker q = K := by
+    rw [Submodule.ker_adjoint_subtype, Submodule.orthogonal_orthogonal]
+  have hfib (w : Kᗮ) : {x | q x = w} = {x | x - (w : E) ∈ K} := by
+    ext x
+    have hsub : q x - w = q (x - w) := by rw [map_sub, Submodule.adjoint_subtype_apply_coe]
+    change q x = w ↔ x - (w : E) ∈ K
+    rw [← sub_eq_zero, hsub, ← mem_ker, hker]
+  have := hT.det_eq_det_compress_ker_mul_det_of_isLeast (q := q)
+    (fun w ↦ ⟨w, Submodule.adjoint_subtype_apply_coe _ w⟩) hN fun w ↦ by rw [hfib]; exact hmin w
+  rwa [adjoint_adjoint, Submodule.adjoint_subtype_comp_subtype, det_id, one_mul, hker] at this
 
 end Real
 

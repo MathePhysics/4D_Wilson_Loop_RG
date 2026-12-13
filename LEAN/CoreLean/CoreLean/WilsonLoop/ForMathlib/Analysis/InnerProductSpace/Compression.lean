@@ -199,6 +199,34 @@ theorem IsSymmetric.isPositive_of_le_ker {𝕜 E : Type*} [RCLike 𝕜] [NormedA
   rw [hh, add_comm, hh.inner_add_apply_add_of_apply_eq_zero (hK hu)]
   exact hpos v hv
 
+/-- **A positive operator vanishes where its form vanishes**: `⟪x, h x⟫ = 0` forces `h x = 0`.
+With `y = h x`, `0 ≤ re ⟪x - t y, h (x - t y)⟫ = -2t ‖y‖² + t² re ⟪y, h y⟫` for every real `t`,
+which is negative for small `t > 0` unless `y = 0`. -/
+theorem IsPositive.apply_eq_zero_of_inner_self_eq_zero {𝕜 E : Type*} [RCLike 𝕜]
+    [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] {h : E →ₗ[𝕜] E} (hh : h.IsPositive) {x : E}
+    (hx : ⟪x, h x⟫_𝕜 = 0) : h x = 0 := by
+  set y := h x
+  set c := RCLike.re ⟪y, h y⟫_𝕜
+  have hc : 0 ≤ c := hh.re_inner_nonneg_right y
+  have key (t : ℝ) : 0 ≤ -2 * t * ‖y‖ ^ 2 + t ^ 2 * c := by
+    have := hh.re_inner_nonneg_right (x - (t : 𝕜) • y)
+    have hxy : ⟪x, h y⟫_𝕜 = ⟪y, y⟫_𝕜 := (hh.isSymmetric x y).symm
+    rw [map_sub, map_smul, inner_sub_left, inner_sub_right, inner_sub_right, inner_smul_left,
+      inner_smul_right, inner_smul_left, inner_smul_right, hx, hxy, RCLike.conj_ofReal,
+      inner_self_eq_norm_sq_to_K] at this
+    convert this using 1
+    simp only [c, map_sub, RCLike.re_ofReal_mul, ← RCLike.ofReal_pow, RCLike.ofReal_re, map_zero]
+    ring
+  have hc1 : 0 < c + 1 := by linarith
+  have h2 : 0 ≤ -(‖y‖ ^ 2) ^ 2 * (c + 2) := by
+    have := mul_nonneg (sq_nonneg (c + 1)) (key (‖y‖ ^ 2 / (c + 1)))
+    convert this using 1
+    field_simp
+    ring
+  have h3 : (‖y‖ ^ 2) ^ 2 ≤ 0 := by nlinarith
+  have h4 : ‖y‖ ^ 2 = 0 := pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm h3 (sq_nonneg _))
+  exact norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h4)
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {h : E →ₗ[ℝ] E}
 
 /-- **The first-order condition at a minimum of a form along a line**: if `x` minimises
@@ -226,14 +254,6 @@ theorem IsSymmetric.inner_apply_eq_zero_of_forall_le (hh : h.IsSymmetric) {x y :
     nlinarith [mul_nonneg (sq_nonneg b) (sub_nonneg.2 (le_abs_self c)),
       mul_nonneg (sq_nonneg b) (abs_nonneg c)]
   exact pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hb (sq_nonneg b))
-
-/-- **A positive operator vanishes where its form vanishes**: `⟪x, h x⟫ = 0` forces `h x = 0`,
-since `x` minimises the form, so that `⟪y, h x⟫ = 0` for every `y`
-(`IsSymmetric.inner_apply_eq_zero_of_forall_le`). -/
-theorem IsPositive.apply_eq_zero_of_inner_self_eq_zero (hh : h.IsPositive) {x : E}
-    (hx : ⟪x, h x⟫ = 0) : h x = 0 :=
-  inner_self_eq_zero.1 (hh.isSymmetric.inner_apply_eq_zero_of_forall_le fun t ↦ by
-    rw [hx]; exact hh.inner_nonneg_right _)
 
 variable [FiniteDimensional ℝ E]
 
