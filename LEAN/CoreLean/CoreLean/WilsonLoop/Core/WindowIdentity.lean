@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
+import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
 import CoreLean.WilsonLoop.Core.LevelLinearSetting
 import CoreLean.WilsonLoop.Core.LevelStepLie
@@ -39,6 +40,8 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
 ## Main statements
 
 * `contDiffAt_gaussianTotal`: the Gaussian total is of class `C²` at `0`.
+* `eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`: near `0`, the coset sums of
+  `F_j` are the closed form of `S-eq:two-brackets` on the blocks.
 * `contDiffAt_windowFunctional`, `contDiffAt_windowCurrentTerm`: the coset sums of `F_j` and of
   `𝒥^{(j)}` are of class `C²` at `0` (`S-sec:symbols`, "Cosets": real-analytic near `U = 1`);
   **sorried**.
@@ -171,6 +174,31 @@ theorem contDiffAt_gaussianTotal [ConnectedSpace G.carrier] :
   exact (P.eventually_levelNormalisation_gauge_levelMinimiser h j).mono
     fun B' hB' u hu ↦ congrArg Real.log (hB' u hu)
 
+/-- **The coset sums of the functionals of the levels in closed form near `0`** (Supplement
+`S-sec:symbols`, "Cosets", with `S-eq:two-brackets`): in the regime, on every torus of the chain
+which admits the step `n + 1`, at every label `q` of `T^{(n+1)}` and every level `j ≤ n + 1`, for
+`B` near `0`, `F_j(U(B)) = Σ_{𝒪 ≠ ℤp} (-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j))`, with
+`S = Q_j (h + D Dᵀ)⁻¹ Q_jᵀ` on the block `𝒪` at `U(B)` (`levelBlochFeynmanFunctional`): the closed
+form on the blocks (`eventually_levelBlochFunctional_chainLandauConfig_eq`) at the average of `B`
+over `T_p`, which `T_p` fixes (`fieldEquiv_translation_planeWaveAverage`). -/
+theorem eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ j ≤ n + 1,
+          P.windowFunctional n m q j =ᶠ[𝓝 0] fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,
+            P.levelBlochFeynmanFunctional n m (P.towerTranslationHom n m) (planeWave q)
+              (P.windowConfig n m q B) j O := by
+  filter_upwards [eventually_levelBlochFunctional_chainLandauConfig_eq] with P hP n m h q j hj
+  have hA : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
+    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
+  filter_upwards [hA.eventually (hP n m h)] with B hB
+  refine Finset.sum_congr rfl fun O hO ↦ ?_
+  have := hB (AddMonoidHom.id _) (planeWave q)
+    (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
+  simp only [AddMonoidHom.comp_id] at this
+  exact this
+
 /-- **The coset sums of the functionals of the levels are of class `C²` at `0`** (Supplement
 `S-sec:symbols`, "Cosets": on a coset `𝒪 ≠ ℤp` the hypotheses `S-eq:linear-setting` persist for the
 `T_p`-invariant backgrounds near `U = 1`, and "the operators are real-analytic functions of the
@@ -178,24 +206,26 @@ link variables", so that `F_{j,𝒪}` is real-analytic at `B = 0`): in the regim
 the chain which admits the step `n + 1`, at every label `q ≠ 0` of `T^{(n+1)}`, `F_j(U(B))` is of
 class `C²` at `B = 0` for every level `j ≤ n + 1`.
 
-The proof rests on the open conditions of `S-eq:linear-setting` at `U(B)` near `0`, named sorried
-theorems in `Core/LevelLinearSetting.lean`: the regularity of the averaged configurations
-(`eventually_isRegularStep_Mpow_chainLandauConfig`), the injectivity of `D̄_j` on the cosets
-(`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), the positivity of `h`
-transversally to `D` (`eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`) and the
-surjectivity of the averages (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`),
-and on the analyticity in `B` of the operators of the levels at `U(B)`. -/
+Near `0`, `F_j(U(B))` is the closed form `Σ_𝒪 (-½ log det S - ½ log det(D̄_jᵀ S⁻¹ D̄_j))` of
+`S-eq:two-brackets` (`eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional`), by the
+hypotheses `S-eq:linear-setting` on the cosets at `U(B)`
+(`eventually_isLinearGaugeSetting_chainLandauConfig`, from the open conditions of
+`Core/LevelLinearSetting.lean`).  The proof then rests on the analyticity in `B` of the operators
+of the levels at `U(B)`. -/
 theorem contDiffAt_windowFunctional [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), q ≠ 0 →
           ∀ j ≤ n + 1, ContDiffAt ℝ 2 (P.windowFunctional n m q j) 0 := by
-  -- the operators of the levels at `U(B)`: `h(U)`, `Q̃_j`, `D̄_j` as real maps of the `𝔤`-valued
-  -- forms, which commute with the translations fixing the configurations, `h(U)` symmetric; at
-  -- `U(B)` they commute with `T_p`, the composite of the real steps is the compression of
-  -- `L^{2j} Q_j(U(B))`, and with the coarse gauge averages `P̃_j` the hypotheses
-  -- `S-eq:linear-setting` hold on the cosets `𝒪 ≠ ℤp`; next: the analyticity in `B` of the
-  -- functionals of the levels at these operators
+  -- `F_j(U(B))` is the closed form of `S-eq:two-brackets` near `0`
+  filter_upwards [eventually_windowFunctional_eq_sum_levelBlochFeynmanFunctional]
+    with P hP n m h q _ j hj
+  refine ContDiffAt.congr_of_eventuallyEq ?_ (hP n m h q j hj)
+  -- what remains is the regularity of the closed form at `0`: the analyticity in `B` of the
+  -- operators of the levels at `U(B)` (`h(U)`, `Q̃_j`, `D̄_j` as real maps of the `𝔤`-valued forms,
+  -- which commute with `T_p`; the composite of the real steps is the compression of
+  -- `L^{2j} Q_j(U(B))`) on the blocks `𝒪 ≠ ℤp`, the inverses and the determinants of invertible
+  -- operators being analytic
   have _ := @isIntertwiningMap_gaugeInvariantHessian.{0, 0}
   have _ := @isIntertwiningMap_levelStep.{0, 0}
   have _ := @isIntertwiningMap_levelGaugeAction.{0, 0}
