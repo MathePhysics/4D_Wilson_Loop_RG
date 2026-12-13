@@ -1,6 +1,5 @@
-import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.GaussianTotal
-import CoreLean.WilsonLoop.Core.LevelLandauConfig
+import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -60,10 +59,13 @@ total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
   is the restriction of `log Z^{(j)}` to the Bloch cosets (`Core/BlochNormalisation.lean`:
   `ZeroCouplingSetting.levelBlochLogNormalisation`, with the identity
   `log Z^{(j)} = log Z^{(j)}_{ℤp} + Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪` at a configuration invariant under
-  `T_p` and its telescoping, `ZeroCouplingSetting.sum_log_levelNormalisation_eq_add`).  What is
-  missing is the configuration `U(τ)`, its invariance under `T_p`, and the concrete data of the
-  levels on which the functionals `F_k`, `𝒥^{(j)}` are built, so their symbols and `Ψ̃_0` are not
-  available.  Until they are, Steps 1–2 are stated with the three symbols
+  `T_p` and its telescoping, `ZeroCouplingSetting.sum_log_levelNormalisation_eq_add`).  At the
+  configuration `U(B)` in the Landau gauge (`ZeroCouplingSetting.chainLandauConfig`) the identity
+  and its telescoping hold for the real fields `B` near `0` invariant under `T_p`
+  (`Core/LandauBlochNormalisation.lean`:
+  `eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`).  What is missing is the concrete
+  data of the levels on which the functionals `F_k`, `𝒥^{(j)}` are built, so their symbols and
+  `Ψ̃_0` are not available.  Until they are, Steps 1–2 are stated with the three symbols
   existentially quantified, together with the properties which `S-prop:top-level`,
   `S-prop:bare-polarisation` and `S-prop:current-terms` prove of them: one statement, implied by
   the source's.  The two estimates whose proofs are reductions to those properties,
@@ -461,17 +463,23 @@ This composes, in the form in which Step 3 uses them, the following steps of the
 (`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`,
 `polarisationForm_comp_chainMinimiser`), and Core `thm:background-field` at the trivial base is
 available
-(`RetainedVariational.exists_trivialBackgroundField`).  What is not formalised is the Landau-gauge
-configuration `U(τ)`, the operators of the levels on our lattice, the symbols built from them, and
-the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms` about
-those symbols.  It is left as a sorry.
+(`RetainedVariational.exists_trivialBackgroundField`).  The Landau-gauge configuration `U(τ)` is
+defined (`ZeroCouplingSetting.chainLandauConfig`), and the decomposition of the terms `log Z^{(j)}`
+over the Bloch cosets at it, with its telescoping, is proved
+(`eventually_sum_log_levelNormalisation_chainMinimiser_eq_add`); these results inherit the sorried
+theorem `RetainedVariational.exists_pos_retainedBackgroundFieldTheorem` through
+`levelLandauConfig`.  What is not formalised is the
+operators of the levels on our lattice, the symbols built from them, and the propositions
+`S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms` about those symbols.
+It is left as a sorry.
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
 `F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here.  The
 restriction of `log Z^{(j)}` to the Bloch cosets is defined at any configuration
 (`ZeroCouplingSetting.levelBlochLogNormalisation`, with its identity at an invariant configuration
-`ZeroCouplingSetting.log_levelNormalisation_eq_add_sum`), but the configuration `U(τ)` and the
-levels of the construction on which the functionals `F_j` are built are not yet.  The statement
+`ZeroCouplingSetting.log_levelNormalisation_eq_add_sum`, discharged at `U(τ)` by
+`eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum`), but the levels of the
+construction on which the functionals `F_j` are built are not yet.  The statement
 is implied by the source's; splitting it into its three propositions needs those definitions. -/
 theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
@@ -491,16 +499,13 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
                         (star c ⬝ᵥ (T *ᵥ c) + bareFromTopForm Ψ (Blocks.half L (n + 1)) p c +
                           currentTotalForm (P.chainScales n m) (n + 1) R q c)‖ ≤
                       ε m * nsq c := by
-  -- Step 1 passes from `U_{n+1}(e^{iτB})` to the configuration `U(τ)` in the Landau gauge: its
-  -- normalisations `Z^{(j)}` are those of the moved minimiser, and it commutes with the
-  -- translations of `T^{(n+1)}`, so that each `log Z^{(j)}` splits over the Bloch cosets.
-  have _ := @ZeroCouplingSetting.chainLandauConfig
-  have _ := @eventually_levelNormalisation_chainLandauConfig
-  have _ := @levelLandauConfig_translate
-  -- Step 1: the restriction of `log Z^{(j)}` to the Bloch cosets of `p`, the identity
-  -- `log Z^{(j)} = log Z^{(j)}_{ℤp} + Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪` at a configuration invariant under
-  -- the translations fixing `p`, and its telescoping by the abstract coset machinery
-  have _ := @ZeroCouplingSetting.sum_log_levelNormalisation_eq_add.{0, 0, 0}
+  -- Step 1: the normalisations `Z^{(j)}` at `U_{n+1}(e^{iτB})` are those at the configuration
+  -- `U(τ)` in the Landau gauge, which commutes with the translations fixing `p`, so that each
+  -- `log Z^{(j)}` splits over the Bloch cosets of `p` (the translations of `T^{(n+1)}` read on
+  -- the levels by `levelTranslationHom`), and the sum telescopes by the abstract coset machinery
+  have _ := @eventually_log_levelNormalisation_levelLandauConfig_eq_add_sum.{0}
+  have _ := @eventually_sum_log_levelNormalisation_chainMinimiser_eq_add.{0, 0, 0}
+  have _ := @ZeroCouplingSetting.centre_levelTranslationHom_eq_centre_last
   sorry
 
 end CoreLean.WilsonLoop
