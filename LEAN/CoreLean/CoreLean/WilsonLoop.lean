@@ -511,6 +511,7 @@ import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 import CoreLean.WilsonLoop.Core.VacuumActivityBound
 import CoreLean.WilsonLoop.Core.VacuumBound
+import CoreLean.WilsonLoop.Core.ValFormL2
 import CoreLean.WilsonLoop.Core.VanishingTerms
 import CoreLean.WilsonLoop.Core.Variational
 import CoreLean.WilsonLoop.Core.VariationalCovariance
@@ -536,6 +537,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.ClassFunction
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.SecondCentralDiff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
@@ -593,6 +595,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.PiL2
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ProjCompress
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
@@ -785,6 +788,7 @@ import CoreLean.WilsonLoop.GaugeGroup.IrrepRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.IrrepUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Killing
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
+import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieSpace
