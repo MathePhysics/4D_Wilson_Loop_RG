@@ -330,6 +330,7 @@ import CoreLean.WilsonLoop.Core.ROperationLift
 import CoreLean.WilsonLoop.Core.ROperationOrder
 import CoreLean.WilsonLoop.Core.RTerm
 import CoreLean.WilsonLoop.Core.RealNearTrivial
+import CoreLean.WilsonLoop.Core.RealRegimeGauge
 import CoreLean.WilsonLoop.Core.RealUnitAverage
 import CoreLean.WilsonLoop.Core.ReblockInvariance
 import CoreLean.WilsonLoop.Core.ReducedRegions
