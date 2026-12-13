@@ -185,6 +185,7 @@ import CoreLean.WilsonLoop.Core.History
 import CoreLean.WilsonLoop.Core.HistoryFactor
 import CoreLean.WilsonLoop.Core.HistoryRegular
 import CoreLean.WilsonLoop.Core.InfiniteVolume
+import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 import CoreLean.WilsonLoop.Core.InfiniteVolumeIntegrand
 import CoreLean.WilsonLoop.Core.InitialDensity
 import CoreLean.WilsonLoop.Core.InsertionCovariance

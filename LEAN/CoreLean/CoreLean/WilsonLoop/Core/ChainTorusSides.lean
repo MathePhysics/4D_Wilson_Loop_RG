@@ -18,8 +18,6 @@ chain.
   tends to infinity and eventually has the points of `A` among its momenta.
 * `CoreLean.WilsonLoop.torusMomenta_le_of_dvd`: the momenta of a torus are momenta of the tori of
   the multiples of its side.
-* `CoreLean.WilsonLoop.momentumDist_torusMomentum_pos_iff`: the momentum of a label `q` is
-  `≢ 0` modulo `2π` iff `q ≠ 0`.
 * `CoreLean.WilsonLoop.Scales.tendsto_cellNum_torusChain_torusSides`: along the chain the sides
   of the lattices `T^{(i)}` tend to `torusSides {p}` for every momentum `p` of `T^{(i)}` on one
   torus of the chain.
@@ -65,14 +63,6 @@ theorem torusMomenta_le_of_dvd {N N' : ℕ} [NeZero N'] (h : N ∣ N') :
   simpa [torusMomenta, div_div] using
     cubicLattice_le_cubicLattice_div_natCast (ι := ι) (a := π / N) k
 
-/-- **The momentum of a label is `≢ 0` modulo `2π` iff the label is not `0`**: on the Brillouin
-zone `d(p) = |p|` (`momentumDist_of_mem_cube`), and the momentum determines the label. -/
-theorem momentumDist_torusMomentum_pos_iff [Fintype ι] {N : ℕ} [NeZero N] {q : ι → ZMod N} :
-    0 < momentumDist (torusMomentum q) ↔ q ≠ 0 := by
-  have h0 : torusMomentum (0 : ι → ZMod N) = 0 := by ext; simp
-  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← h0,
-    torusMomentum_injective.ne_iff]
-
 namespace Scales
 
 variable {L : ℕ} {hL : Odd L} {h3 : 3 ≤ L} {n e : ℕ}
@@ -113,7 +103,7 @@ degree at most `s < #ι` (`IsInfiniteVolumeIntegrand`), a label `q ≠ 0` of the
 on a torus `𝕋_{m₀}` of the chain, of momentum `p`, and a closed countable set `S ⊇ ℤp + 2πℤ^ι`
 of omitted momenta, the means `N_m^{-#ι} Σ_{p' ∉ S} 𝓜(p', p)` over the momenta of `T^{(i)}` on
 the tori `𝕋_m` of the chain converge to `∫_{[-π, π]^ι} 𝓜(p', p) dp' / (2π)^#ι`
-(`IsInfiniteVolumeIntegrand.tendsto_torusMean`, along
+(`IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean`, along
 `Scales.tendsto_cellNum_torusChain_torusSides`). -/
 theorem IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain [Fintype ι] [DecidableEq ι]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {K : Finset ℤ} {s : ℝ}
@@ -125,7 +115,7 @@ theorem IsInfiniteVolumeIntegrand.tendsto_torusMean_torusChain [Fintype ι] [Dec
     Tendsto (fun m ↦
       torusMean S (M · (torusMomentum q)) ((Scales.torusChain L hL h3 n e m).cellNum i)) atTop
       (𝓝 (infiniteVolumeIntegral M (torusMomentum q))) :=
-  ((hM.tendsto_torusMean hs₀ hs (momentumDist_torusMomentum_pos_iff.2 hq) hS hSc hpS).comp
-    (Scales.tendsto_cellNum_torusChain_torusSides i m₀ q)).congr fun _ ↦ rfl
+  hM.tendsto_of_eventually_eq_torusMean hs₀ hs (momentumDist_torusMomentum_pos_iff.2 hq) hS hSc
+    hpS (Scales.tendsto_cellNum_torusChain_torusSides i m₀ q) (.of_forall fun _ ↦ rfl)
 
 end CoreLean.WilsonLoop

@@ -27,6 +27,14 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.mem_range_torusMomentum_iff`: the momenta of the labels are the points of
+  `(2π/N) ℤ^ι` in `(-π, π]^ι`.
+* `CoreLean.WilsonLoop.exists_torusMomentum_eq_of_mem_torusMomenta`,
+  `CoreLean.WilsonLoop.eventually_exists_torusMomentum_eq`: a momentum of one torus which is a
+  momentum of another is the momentum of a label of the other, so along `torusSides {p}` the
+  labels of momentum `p` persist.
+* `CoreLean.WilsonLoop.momentumDist_torusMomentum_pos_iff`: the momentum of a label `q` is
+  `≢ 0` modulo `2π` iff `q ≠ 0`.
 * `CoreLean.WilsonLoop.tendsto_torusStep_of_continuousAt`: at a point `x` of the open cube at
   which `φ` is continuous, the step functions of `φ` tend to `φ(x)`;
   `CoreLean.WilsonLoop.torusStep_eventually_eq_zero`: off the closed cube they vanish eventually.
@@ -99,6 +107,51 @@ theorem torusMomentum_injective [NeZero N] : Injective (torusMomentum (ι := ι)
   have h := congr($h i)
   simp only [torusMomentum_apply, div_left_inj₀ hN, mul_eq_mul_left_iff, Int.cast_inj] at h
   exact ZMod.valMinAbs_inj.1 (h.resolve_right (by positivity))
+
+/-- **The momentum of a label is `≢ 0` modulo `2π` iff the label is not `0`**: on the Brillouin
+zone `d(p) = |p|` (`momentumDist_of_mem_cube`), and the momentum determines the label. -/
+theorem momentumDist_torusMomentum_pos_iff [Fintype ι] [NeZero N] {q : ι → ZMod N} :
+    0 < momentumDist (torusMomentum q) ↔ q ≠ 0 := by
+  have h0 : torusMomentum (0 : ι → ZMod N) = 0 := by ext; simp
+  rw [momentumDist_of_mem_cube (torusMomentum_mem_cube q), norm_pos_iff, ← h0,
+    torusMomentum_injective.ne_iff]
+
+/-- **The momenta of the labels are the points of `(2π/N) ℤ^ι` in `(-π, π]^ι`.** -/
+theorem mem_range_torusMomentum_iff [NeZero N] {p : EuclideanSpace ℝ ι} :
+    p ∈ range (torusMomentum (ι := ι) (N := N)) ↔
+      p ∈ torusMomenta ι N ∧ ∀ i, -π < p i ∧ p i ≤ π := by
+  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne N))
+  constructor
+  · rintro ⟨q, rfl⟩
+    refine ⟨torusMomentum_mem_torusMomenta q, fun i ↦ ?_⟩
+    have h := (q i).valMinAbs_mem_Ioc
+    have h₁ : -(N : ℝ) < (q i).valMinAbs * 2 := by exact_mod_cast h.1
+    have h₂ : ((q i).valMinAbs : ℝ) * 2 ≤ N := by exact_mod_cast h.2
+    rw [torusMomentum_apply, lt_div_iff₀ hN, div_le_iff₀ hN]
+    constructor <;> nlinarith [Real.pi_pos]
+  · rintro ⟨hp, hpπ⟩
+    choose m hm using mem_cubicLattice.1 hp
+    refine ⟨fun i ↦ (m i : ZMod N), ?_⟩
+    ext i
+    -- `p_i = 2π m_i / N ∈ (-π, π]`, so `m_i ∈ (-N/2, N/2]` is its own representative
+    have hpi : p i = 2 * π * m i / N := by rw [← hm i]; field_simp
+    have h₁ : -π < 2 * π * m i / N := hpi ▸ (hpπ i).1
+    have h₂ : 2 * π * m i / N ≤ π := hpi ▸ (hpπ i).2
+    rw [lt_div_iff₀ hN] at h₁
+    rw [div_le_iff₀ hN] at h₂
+    have hm₁ : -(N : ℝ) < m i * 2 := by nlinarith [Real.pi_pos]
+    have hm₂ : (m i : ℝ) * 2 ≤ N := by nlinarith [Real.pi_pos]
+    have hval : ((m i : ZMod N)).valMinAbs = m i :=
+      (ZMod.valMinAbs_spec _ _).2 ⟨rfl, by exact_mod_cast hm₁, by exact_mod_cast hm₂⟩
+    rw [torusMomentum_apply, hval, hpi]
+
+/-- **A momentum of one torus which is a momentum of another is the momentum of a label of the
+other**: a point of `(2π/N') ℤ^ι` in `(-π, π]^ι` is the momentum of a label of `(ℤ/N')^ι`
+(`mem_range_torusMomentum_iff`). -/
+theorem exists_torusMomentum_eq_of_mem_torusMomenta [NeZero N] {N' : ℕ} [NeZero N']
+    {q : ι → ZMod N} (h : torusMomentum q ∈ torusMomenta ι N') :
+    ∃ q' : ι → ZMod N', torusMomentum q' = torusMomentum q :=
+  mem_range_torusMomentum_iff.2 ⟨h, (mem_range_torusMomentum_iff.1 (mem_range_self q)).2⟩
 
 /-- **Every point of the open cube `|x_i| < π - π/N` lies in the cell `p' + [-π/N, π/N)^ι` of a
 momentum `p'` of the torus.** -/
@@ -214,6 +267,14 @@ theorem torusSides_singleton_neBot {p : EuclideanSpace ℝ ι}
     (hp : p ∈ ⋃ N : ℕ+, (torusMomenta ι N : Set (EuclideanSpace ℝ ι))) :
     (torusSides {p}).NeBot :=
   torusSides_neBot_iff.2 <| by simpa using hp
+
+/-- **Along `torusSides {p}` the momentum `p` of a label is the momentum of a label of each
+torus** (`exists_torusMomentum_eq_of_mem_torusMomenta`). -/
+theorem eventually_exists_torusMomentum_eq {N : ℕ} [NeZero N] (q : ι → ZMod N) :
+    ∀ᶠ N' : ℕ+ in torusSides {torusMomentum q},
+      ∃ q' : ι → ZMod N', torusMomentum q' = torusMomentum q :=
+  (eventually_subset_torusMomenta _).mono fun _ h ↦
+    exists_torusMomentum_eq_of_mem_torusMomenta (h rfl)
 
 end TorusSides
 

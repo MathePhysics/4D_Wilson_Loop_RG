@@ -29,7 +29,9 @@ compact sets; the source's case is `K = {0, 1}`.
 * `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.tendsto_torusMean`: the sums over the momenta
   off any closed countable set `S ⊇ ℤp + 2π ℤ^ι` converge to the integral as `N → ∞` through the
   `N` with `p ∈ (2π/N) ℤ^d`; `CoreLean.WilsonLoop.tendsto_finiteVolumeSum`: so does `Π^N(p)`, the
-  case `S = ℤp + 2π ℤ^ι` (`S-lem:infinite-volume`, the limit).
+  case `S = ℤp + 2π ℤ^ι` (`S-lem:infinite-volume`, the limit);
+  `CoreLean.WilsonLoop.IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean`: so does any
+  quantity which is eventually such a mean, along any filter whose sides tend to `torusSides {p}`.
 * `CoreLean.WilsonLoop.continuousOn_infiniteVolumeIntegral`: the limit is continuous in
   `p ≢ 0` (`S-lem:infinite-volume`, the continuity).
 * `CoreLean.WilsonLoop.eqOn_of_eqOn_iUnion_torusMomenta`: an identity between continuous
@@ -168,6 +170,22 @@ theorem IsInfiniteVolumeIntegrand.tendsto_torusMean [DecidableEq ι] [CompleteSp
     (fun q hq hqS ↦ hC p rfl q hq fun k _ ↦ hSK q hqS k)).mono_left
       (torusSides_le_of_subset_closure <| image_subset_iff.2 fun k _ ↦
         zsmul_mem (AddSubgroup.subset_closure rfl) k)
+
+/-- **`S-lem:infinite-volume` for the quantities which are means over the momenta**: if along a
+filter `l` the sides `N(a)` tend to `torusSides {p}`, `p ≢ 0`, and a quantity `F(a)` is
+eventually the mean `N(a)^{-#ι} Σ_{p' ∉ S} 𝓜(p', p)` of an integrand with singularities of degree
+at most `s < #ι`, then `F(a)` tends to `∫_{[-π, π]^ι} 𝓜(p', p) dp' / (2π)^#ι`
+(`IsInfiniteVolumeIntegrand.tendsto_torusMean`).  This is the form in which the coset sums of
+`S-sec:symbols` converge, along `torusSides {p}` itself or along the chain of tori. -/
+theorem IsInfiniteVolumeIntegrand.tendsto_of_eventually_eq_torusMean [DecidableEq ι]
+    [CompleteSpace E] (hM : IsInfiniteVolumeIntegrand K s M) (hs₀ : 0 ≤ s)
+    (hs : s < Fintype.card ι) {p : EuclideanSpace ℝ ι} (hp : 0 < momentumDist p)
+    {S : Set (EuclideanSpace ℝ ι)} (hS : IsClosed S) (hSc : S.Countable)
+    (hpS : (momentumMultiples p : Set _) ⊆ S) {α : Type*} {l : Filter α} {N : α → ℕ+}
+    (hN : Tendsto N l (torusSides {p})) {F : α → E}
+    (hF : ∀ᶠ a in l, F a = torusMean S (M · p) (N a)) :
+    Tendsto F l (𝓝 (infiniteVolumeIntegral M p)) :=
+  ((hM.tendsto_torusMean hs₀ hs hp hS hSc hpS).comp hN).congr' (hF.mono fun _ h ↦ h.symm)
 
 /-- **`S-lem:infinite-volume`, the limit** (Balaban supplement): for an integrand `𝓜` with
 singularities of degree at most `s < #ι` (`IsInfiniteVolumeIntegrand`) and a momentum `p ≢ 0`,
