@@ -478,6 +478,7 @@ import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 import CoreLean.WilsonLoop.Core.UnitLattice
 import CoreLean.WilsonLoop.Core.UnitLatticeConditions
 import CoreLean.WilsonLoop.Core.UnitLatticeDecay
+import CoreLean.WilsonLoop.Core.UnitLatticeHolomorphy
 import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
