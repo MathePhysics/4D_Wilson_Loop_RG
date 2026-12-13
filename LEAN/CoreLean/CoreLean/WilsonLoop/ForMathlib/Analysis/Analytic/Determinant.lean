@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Analytic.Constructions
+import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.LinearAlgebra.Determinant
+import Mathlib.Topology.Algebra.Module.Determinant
 
 /-!
 # Analyticity of determinants
@@ -15,6 +16,8 @@ family of matrices, or of linear maps of a finite-dimensional space, is analytic
 * `AnalyticAt.linearMap_det`: the determinant of a family `f t` of linear maps of a
   finite-dimensional space is analytic where `t ↦ f t v` is, for every vector `v` (the matrix of
   `f t` in any basis has analytic entries).
+* `ContinuousLinearMap.analyticOnNhd_det`, `ContinuousLinearMap.contDiff_det`: the determinant of
+  the operators of a finite-dimensional space is analytic, hence smooth.
 
 ## Implementation notes
 
@@ -56,3 +59,19 @@ theorem AnalyticAt.linearMap_det [CompleteSpace 𝕜] {V : Type*} [NormedAddComm
   simp_rw [LinearMap.toMatrix_apply]
   exact (LinearMap.toContinuousLinearMap (b.coord i)).analyticAt _ |>.comp (hf (b j))
 
+
+namespace ContinuousLinearMap
+
+variable [CompleteSpace 𝕜] {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+  [FiniteDimensional 𝕜 V]
+
+/-- **The determinant is analytic** on the operators of a finite-dimensional space. -/
+theorem analyticOnNhd_det : AnalyticOnNhd 𝕜 (fun f : V →L[𝕜] V ↦ f.det) Set.univ := fun f _ ↦
+  AnalyticAt.linearMap_det (f := fun g : V →L[𝕜] V ↦ (g : V →ₗ[𝕜] V)) fun v ↦
+    (apply 𝕜 V v).analyticAt f
+
+/-- **The determinant is smooth** on the operators of a finite-dimensional space. -/
+theorem contDiff_det {n : WithTop ℕ∞} : ContDiff 𝕜 n fun f : V →L[𝕜] V ↦ f.det :=
+  analyticOnNhd_det.contDiff
+
+end ContinuousLinearMap

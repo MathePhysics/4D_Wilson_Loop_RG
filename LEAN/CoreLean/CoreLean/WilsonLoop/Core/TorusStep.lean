@@ -23,7 +23,7 @@ momenta, omitting the momenta of a closed countable set `S` which contains the s
   `torusMomentum q + [-π/N, π/N)^ι` of each momentum, whose integral is the Riemann sum
   `(2π/N)^#ι Σ_q c q` (`CoreLean.WilsonLoop.integral_torusStep`).
 * `CoreLean.WilsonLoop.torusMean S f N`: the mean `N^{-#ι} Σ_{p' ∉ S} f(p')` over the momenta
-  of the torus off `S`.
+  of the torus off `S`; it is linear in `f` (`torusMean_add`, `torusMean_smul`).
 
 ## Main statements
 
@@ -386,6 +386,18 @@ momenta). -/
 noncomputable def torusMean (S : Set (EuclideanSpace ℝ ι)) (f : EuclideanSpace ℝ ι → E) (N : ℕ)
     [NeZero N] : E :=
   ((N : ℝ) ^ Fintype.card ι)⁻¹ • ∑ q : ι → ZMod N, Sᶜ.indicator f (torusMomentum q)
+
+/-- The mean over the momenta is additive in the function. -/
+theorem torusMean_add (S : Set (EuclideanSpace ℝ ι)) (f g : EuclideanSpace ℝ ι → E) (N : ℕ)
+    [NeZero N] : torusMean S (f + g) N = torusMean S f N + torusMean S g N := by
+  simp only [torusMean, Set.indicator_add', Pi.add_apply, Finset.sum_add_distrib, smul_add]
+
+/-- The mean over the momenta commutes with the scalars. -/
+theorem torusMean_smul {R : Type*} [Monoid R] [DistribMulAction R E] [SMulCommClass ℝ R E]
+    (S : Set (EuclideanSpace ℝ ι)) (c : R) (f : EuclideanSpace ℝ ι → E) (N : ℕ) [NeZero N] :
+    torusMean S (c • f) N = c • torusMean S f N := by
+  simp only [torusMean, Pi.smul_def, Set.indicator_const_smul, ← Finset.smul_sum]
+  exact smul_comm _ c _
 
 /-- The mean over the momenta is `(2π)^{-#ι}` times the integral of the step function of the
 summands. -/

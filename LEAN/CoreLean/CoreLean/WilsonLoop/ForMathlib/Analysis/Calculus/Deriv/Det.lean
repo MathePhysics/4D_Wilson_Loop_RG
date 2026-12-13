@@ -71,11 +71,10 @@ theorem traceL_apply (T : E →L[𝕜] E) : traceL 𝕜 E T = LinearMap.trace �
   rfl
 
 /-- **The determinant is differentiable** on the operators of a finite-dimensional space (it is
-analytic, `AnalyticAt.linearMap_det`). -/
+analytic, `ContinuousLinearMap.analyticOnNhd_det`). -/
 theorem differentiableAt_det (X : E →L[𝕜] E) :
     DifferentiableAt 𝕜 (fun Y : E →L[𝕜] E ↦ LinearMap.det (Y : E →ₗ[𝕜] E)) X :=
-  (AnalyticAt.linearMap_det (f := fun Y : E →L[𝕜] E ↦ (Y : E →ₗ[𝕜] E))
-    fun v ↦ (apply 𝕜 E v).analyticAt X).differentiableAt
+  (analyticOnNhd_det X trivial).differentiableAt
 
 /-- **Jacobi's formula at the identity**: the derivative of the determinant at `1` is the trace. -/
 theorem hasFDerivAt_det_one :
