@@ -99,6 +99,11 @@ variable (P : ZeroCouplingSetting G L)
 theorem chainScales_k (n m : ℕ) : (P.chainScales n m).k = n + 1 :=
   rfl
 
+/-- The torus of the chain has the scale `L` of the setting. -/
+@[simp]
+theorem chainScales_L (n m : ℕ) : (P.chainScales n m).L = L :=
+  rfl
+
 /-- **The translations of `T^{(n+1)}` read on `T^{(j+1)}`** on the torus `𝕋_m` of the chain for
 the step `n + 1`: the cell of the level `j + 1 ≤ n + 1` at the centre of a cell of `T^{(n+1)}`
 (`Scales.cellCentreHom`), `0` above the step.  The cell has the centre of the cell of `T^{(n+1)}`
