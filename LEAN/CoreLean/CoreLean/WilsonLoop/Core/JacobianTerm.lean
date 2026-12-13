@@ -46,8 +46,6 @@ the parts of `lem:jacobian-factor` which follow from the series alone.
   `lem:jacobian-factor`(i); then `IsJacobianGauge.jacobianTerm_eq`.  It rests on
   `CoreLean.GaugeGroup.traceLogOneAdd_adLieC_sub_one`: `tr log Ad_h = 0` on `𝔤^c` for `h ∈ G`
   near `1` on `𝔤`.
-* `CoreLean.WilsonLoop.exists_differentiableOn_jacobianTerm_moveC` (`sorry`): the holomorphy of
-  `X ↦ 𝗓_c(e^{iX}V)` (`lem:jacobian-factor`(iii)).
 * `CoreLean.WilsonLoop.jacobianTerm_gauge`: the gauge invariance (`lem:jacobian-factor`(v)), from
   `IsJacobianGauge.mul_mul_inv` and `IsJacobianGauge.jacobianTermWith_mul_mul_inv`: under
   `q' Ad_a = Ad_g q`, the gauge `w` of `q` gives the gauge `g w a⁻¹` of `q'` and the same number.
@@ -74,9 +72,8 @@ the parts of `lem:jacobian-factor` which follow from the series alone.
   matrices (`Matrix.Norms.L2Operator`), as in the Core, written as `‖E_c Z‖ ≤ ‖Z‖/4` for `Z ∈ 𝔤^c`.
 * **The dimension.**  The trace is taken on `𝔤^c`, whose complex dimension is the Core's
   `d = dim_ℝ 𝔤` (`GaugeGroup.finrank_lieCSubmodule`); the bound of (ii) is stated with `dim_ℝ 𝔤`.
-* **The domain of (iii).**  As in the Core, `‖X‖_c + ρ < c_um` for a constant `c_um > 0` which
-  is asserted to exist, with the hypothesis of `lem:unit-average-bond` with a real form and the
-  radius `ρ` in place of the Core's plaquette bound `α`.
+* **(iii).**  The holomorphy of `X ↦ 𝗓_c(e^{iX}V)` (`lem:jacobian-factor`(iii)) is
+  `exists_differentiableOn_jacobianTerm_moveC`, in `Core/JacobianTermHolomorphy.lean`.
 * **`tr log Ad_h = 0`.**  The Core argues with the eigenvalues of `Ad_h`.  Here `Ad_h` on `𝔤^c`
   is the complex linear extension of the isometry `Ad_h` of `𝔤` along the real form `𝔤 ⊆ 𝔤^c`
   (`LieSpace.realForm`, `adLieC_realForm_incl`), so that `tr log Ad_h` is the real number
@@ -455,33 +452,6 @@ theorem IsRealNearTrivial.exists_isJacobianGauge (hG : G.LieInput) {ρ : ℝ} (h
     ∃ w, IsJacobianGauge G L (unitQc r L V c) w := by
   obtain ⟨u, A, h, hA⟩ := h
   exact h.exists_isJacobianGauge hG hr hL hm hρ fun σ x hx hx' ↦ G.lie_subset_lieC (hA σ x hx hx')
-
-/-- **`𝗓_c(e^{iX}V)` is holomorphic in `X`** (Core, `lem:jacobian-factor`(iii)): there is a
-constant `c_um > 0` (depending on `r`, `L`, `m` and `G`) such that, whenever `V` satisfies the
-hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤` and the radius `ρ`, the
-function `X ↦ 𝗓_c(e^{iX}V)` (`AverageHolo.moveC`) of the forms `X` with values in `𝔤^c` is
-holomorphic on the open set of the `X` with `‖X‖_c + ρ < c_um`.  This is the Core's shape, with
-the domain `α + ‖X‖_∞ ≤ c_um` of `lem:unit-maps`, `ρ` in place of `α`.
-
-The expected value is `c_um = min (1/6) ((4/3) r_0²/(32 L³))`, for which `e^{iX}V` satisfies the
-hypothesis of `lem:unit-average-bond` with the radius `(3/2)(‖X‖_c + ρ) ≤ r_0²/(16 L³)` of
-`exists_unitQc_eq_of_lieC` (`IsNearTrivialWith.move`), subject to the smallness that upstream's
-`psi_mem` needs for the moved form `Ψ(X^u, A)` to have values in `𝔤^c`.
-
-The Core's proof: with the gauge transformation `u` of `V` alone, `E_c = F(Ψ(X^u, A))` is
-holomorphic in `X`, and so is the trace of the series of `log (I + E_c)`, which converges
-uniformly for `‖E_c‖ ≤ 1/4`. -/
-theorem exists_differentiableOn_jacobianTerm_moveC (hr : G.IsLogRadius r) (hL : Odd L)
-    (hm : 2 ≤ m) :
-    ∃ c_um > 0, ∀ (V : Config N (L * m)) (ρ : ℝ), IsRealNearTrivial L G V c ρ →
-      DifferentiableOn ℂ
-        (fun X : Fin 4 → Site (L * m) → G.lieCSubmodule hG ↦
-          jacobianTerm hG r L (AverageHolo.moveC V fun σ x ↦ (X σ x : Mat)) c)
-        {X | blockNorm L c (fun σ x ↦ (X σ x : Mat)) + ρ < c_um} := by
-  -- Planned: `𝗓_c = -tr log (I + E_c)` composes the holomorphic `X ↦ E_c(e^{iX}V)` (with the
-  -- gauge of `V` held fixed) with `T ↦ tr log (1 + T)`, analytic on the unit ball.
-  have _ := @ContinuousLinearMap.analyticOnNhd_traceLogOneAdd.{0, 0}
-  sorry
 
 /-- Under the hypothesis of `lem:unit-average-bond` at `c` with a form with values in `𝔤`, `q_c`
 maps `𝔤` to itself (`IsNearTrivialWith.unitQc_mapsTo_lie`, Core `lem:unit-average-bond`(iv)), for

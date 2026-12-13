@@ -1,5 +1,5 @@
 import CoreLean.ZoneFull
-import CoreLean.WilsonLoop.Core.JacobianTerm
+import CoreLean.WilsonLoop.Core.JacobianTermHolomorphy
 import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
