@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Cluster.ClusterGas
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Periodic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -26,6 +27,9 @@ This file defines them for arbitrary cluster gases on `ℤ` and proves the bound
 
 * `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le`: `|κ| ≤ pC` and `|μ| ≤ C` if
   `|a| ≤ C` (`lem:coefficients`(i)).
+* `ClusterGas.lineCoeff_mul`, `ClusterGas.meanLineCoeff_mul`: for a `p`-periodic density the sum
+  over `n p` traversals is `n κ`, and the mean `κ / p` does not depend on the multiple of the
+  period over which it is taken.
 * `ClusterGas.summable_norm_cornerExcess`, `ClusterGas.norm_cornerCoeff_le`: exponential decay of
   `a_{v,w} - k_{v,w}` gives the absolute convergence of `ζ` and `|ζ| ≤ C(1 + y)/(1 - y)`
   (`lem:coefficients`(ii), `eq:corner-coefficient-bound`).
@@ -60,6 +64,22 @@ def lineCoeff (g : ClusterGas K ℤ E) (p : ℕ) : E := ∑ b ∈ range p, g.den
 `μ = (1/p) Σ_{b=0}^{p-1} a(b)`, the mean of the density over one period. The source has `p ≥ 1`;
 here `p = 0` is allowed, with `meanLineCoeff g 0 = 0` (the empty sum, and `(0 : ℝ)⁻¹ = 0`). -/
 def meanLineCoeff (g : ClusterGas K ℤ E) (p : ℕ) : E := (p : ℝ)⁻¹ • g.lineCoeff p
+
+/-- **The line coefficient over several periods**: for a `p`-periodic density
+(`lem:coefficients`(i)), the sum over `n p` traversals is `n` times the sum over `p` of them. -/
+theorem lineCoeff_mul (g : ClusterGas K ℤ E) {p : ℕ} (h : Function.Periodic g.density (p : ℤ))
+    (n : ℕ) : g.lineCoeff (n * p) = n • g.lineCoeff p :=
+  h.sum_range_mul n
+
+/-- **The mean over one period does not depend on the period**: for a `p`-periodic density, the
+mean over `n p` traversals, `n ≠ 0`, is the mean over `p` of them. So the line term `κ_v / Π_j` of
+[WL] `eq:step-factor` and the coefficient `μ^𝐑` of `eq:r-coefficients` are the same for every
+multiple of a period of the density. -/
+theorem meanLineCoeff_mul (g : ClusterGas K ℤ E) {p : ℕ} (h : Function.Periodic g.density (p : ℤ))
+    {n : ℕ} (hn : n ≠ 0) : g.meanLineCoeff (n * p) = g.meanLineCoeff p := by
+  rw [meanLineCoeff, meanLineCoeff, g.lineCoeff_mul h, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul,
+    Nat.cast_mul, mul_inv, mul_comm, ← mul_assoc, mul_inv_cancel₀ (by exact_mod_cast hn),
+    one_mul]
 
 /-- The bound on the line coefficient of [WL] `lem:coefficients`(i): `|κ| ≤ pC` if `|a| ≤ C`. -/
 theorem norm_lineCoeff_le (g : ClusterGas K ℤ E) (p : ℕ) {C : ℝ}
