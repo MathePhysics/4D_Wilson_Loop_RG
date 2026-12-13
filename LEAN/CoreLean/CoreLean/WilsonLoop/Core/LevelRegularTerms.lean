@@ -1,4 +1,5 @@
 import CoreLean.CoverInfinite
+import CoreLean.WilsonLoop.Core.ChainPairSetting
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
 import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.ZeroCoupling
@@ -50,8 +51,10 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
     `retained_background_field` `W`.)
   - that the hypotheses of upstream's `PairSetting` and `prop_polarisation` hold together on the
     tori of the chain, at one `P₀` fixed before the regime: `SameNumbers P₀`, `ϱ ≤ ϱ_b`, the block
-    size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  Upstream has no existence theorem for
-    `PairSetting`.
+    size `2(27 + L)L^{m_c} ≤ L^e`, `β_d ≤ β_b`.  This part is proved, with the chart at the
+    trivial pair and with `m_c` as large as wanted:
+    `ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart`
+    (`Core/ChainPairSetting.lean`), on the sequences `levelSeqDom` of the levels.
 * `R₀` and `P₀` are chosen before the setting of the chain, as in the source (the constants of
   Core `thm:minimiser` and `def:derived-minimiser` depend on `L` and `G` only): upstream's rate `δ`
   depends on `(G, R₀, P₀)` only, so it is uniform in the settings.  The constants of the family
@@ -189,8 +192,12 @@ constants, in settings of `prop_polarisation` with the numbers `P₀` and the bl
 (`RegularTermsChain`).  Beyond the cited labels it asserts that our minimiser of the level agrees
 near `0` with upstream's chart `zoneE` at the trivial pair (Core `thm:background-field`(iii)), and
 that upstream's `PairSetting` hypotheses hold together on the tori of the chain at the one `P₀`
-(see the module documentation).  It is the input of the rate of the coefficients at zero coupling,
-through upstream's `Cover.infinite_volume_coefficient`. -/
+(see the module documentation; proved: `exists_good_eventually_pairSetting_zoneChart`).  It is the
+input of the rate of the coefficients at zero coupling, through upstream's
+`Cover.infinite_volume_coefficient`.  The remaining step, the family of regular terms on these
+settings, must be existential over the free numbers of the setting (`PairSettingNumbers`), or hold
+for every large `m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own
+`M_c`, and its proofs hold for every `M_c` large enough (`def:block-size`). -/
 theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpace G.carrier] :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
       ∀ᶠ P in ZeroCouplingSetting.regime G L,
@@ -199,6 +206,9 @@ theorem ZeroCouplingSetting.exists_regularTermsChain_levelFunction [ConnectedSpa
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsChain G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ (j + 1)
               fun i ↦ P.levelFunction n (m + i) j) := by
+  -- The setting part, on each torus of the chain: as for
+  -- `exists_regularTermsPresentation_levelFunction`.
+  have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
   sorry
 
 /-- **The functionals of the levels are given by regular terms** ([WL]
@@ -211,10 +221,14 @@ in a setting of `prop_polarisation` with the numbers `P₀` and the block size `
 (`RegularTermsPresentation`).  Beyond the cited labels it asserts that our minimiser of the level
 agrees near `0` with upstream's chart `zoneE` at the trivial pair (Core
 `thm:background-field`(iii)), and that upstream's `PairSetting` hypotheses hold on the torus at
-the one `P₀` (see the module documentation).  It is the first term of the chain of
+the one `P₀` (see the module documentation; proved:
+`exists_good_eventually_pairSetting_zoneChart`).  It is the first term of the chain of
 `exists_regularTermsChain_levelFunction` (`RegularTermsChain.rep`), stated separately so that
 Core `prop:polarisation` for the levels does not rest on the agreement of the families along the
-chain. -/
+chain.  The remaining step, the family of regular terms on these settings, must be
+existential over the free numbers of the setting (`PairSettingNumbers`), or hold for every large
+`m_c`: the pair spaces depend on the numbers through `m_c`, the Core fixes its own `M_c`, and its
+proofs hold for every `M_c` large enough (`def:block-size`). -/
 theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
     [ConnectedSpace G.carrier] :
     ∃ (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L), R₀.L = L ∧ P₀.Good ∧
@@ -224,6 +238,13 @@ theorem ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction
           ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
             Nonempty (RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ P.e α₀ α₁ E₀ κ
               (j + 1) (P.levelFunction n m j)) := by
+  -- The setting part: for every `R₀` of side `L`, good constants `P₀` with which, for every `m₀`,
+  -- in the regime every level of every torus of the chain carries a pair setting with the
+  -- hypotheses of `prop_polarisation`, `m₀ ≤ m_c`, and a chart at the trivial pair (on
+  -- `levelSeqDom`, with `nn_levelSeqDom`).
+  -- What remains is the family of regular terms and the identification of `levelFunction` with
+  -- `polPhi` at `zoneE` near `0`.
+  have _ := @ZeroCouplingSetting.exists_good_eventually_pairSetting_zoneChart
   sorry
 
 end CoreLean.WilsonLoop
