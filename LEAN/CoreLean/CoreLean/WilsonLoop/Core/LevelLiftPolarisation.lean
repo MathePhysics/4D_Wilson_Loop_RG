@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.FineMinimiser
-import CoreLean.WilsonLoop.Core.LevelLiftDerivative
+import CoreLean.WilsonLoop.Core.LevelLiftOrbit
 import CoreLean.WilsonLoop.Core.PolarisationComp
 
 /-!
@@ -14,12 +14,12 @@ at `0` and a second derivative `Π_j` which vanishes on the gradients, then
 `j + 1 ≤ n + 1` of the tori of the chain, for every complex field with the derivative
 `D B'_{j+1}(0)` of the lift in place of `a_j Q_j H_k` (`polarisationForm_comp_chainMinimiser`), and
 on the plane waves `B = c e^{ip·y}`, `p ≠ 0`, of `T^{(n+1)}` with the fields `a_j Q_j A_*` of the
-levels (`polarisationForm_comp_chainMinimiser_planeWaveField`), from two cited statements of the
-sources which are not proved in Lean, the first used by both, the second by the plane waves only:
+levels (`polarisationForm_comp_chainMinimiser_planeWaveField`).  Both rest on Core
+`lem:minimal-sums`(ii), proved in `Core/LevelLiftOrbit.lean`
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`: `U_{n+1}(e^{iB})` is a gauge
+transform of `U_{j+1}(e^{iB'_{j+1}(B)})`), and the plane waves on a cited statement of the
+sources which is not proved in Lean:
 
-* `eventually_exists_chainMinimiser_eq_gauge_levelMinimiser` (`S-lem:level-lift`(i), its second
-  assertion; Core `lem:minimal-sums`(ii)): `U_{n+1}(e^{iB})` is a gauge transform of
-  `U_{j+1}(e^{iB'_{j+1}(B)})`;
 * `exists_piExtend_linearFineLift_eq_minimiserField` (`S-lem:level-lift`(ii) with
   `S-lem:alias-summability`(i); Core `thm:background-field`, `def:background-field`,
   `prop:fixed-points`, `prop:linearising`, HOLD material): the derivative of the fine lift maps
@@ -342,7 +342,7 @@ theorem exists_piExtend_linearLevelLift_planeWaveField [ConnectedSpace G.carrier
     Complex.ofReal_pow]
   rfl
 
-/-! ### `S-lem:level-lift`(i) and (iv) -/
+/-! ### `S-lem:level-lift`(iv) -/
 
 /-- **`Z^{(j)}` is gauge invariant at the minimal configurations of its level** near `0`: on every
 torus of the chain which admits the step `n + 1` and at every level `j + 1 ≤ n + 1`, for the fields
@@ -361,33 +361,6 @@ theorem ZeroCouplingSetting.eventually_levelNormalisation_gauge_levelMinimiser
   filter_upwards [eventually_hasMeanTransports_levelUnitData_levelMinimiser P h j.is_le]
     with B' hB' u hu
   exact gaussianNormalisation_gauge _ hB' hu
-
-/-- **`U_{n+1}(e^{iB})` is a gauge transform of `U_{j+1}(e^{iB'_{j+1}(B)})`** (Supplement
-`S-lem:level-lift`(i), its second assertion; Core `lem:minimal-sums`(ii); cited, not proved): in
-the regime, on every torus of the chain which admits the step `n + 1` and at every level
-`j + 1 ≤ n + 1`, for the real fields `B` of `T^{(n+1)}` near `0` there is a gauge transformation
-`u` of the fine lattice with values in `G` such that the moved minimiser `U_{n+1}(e^{iB})`
-(`chainMinimiser`) is the transform by `u` of the moved minimiser `U_{j+1}(e^{iB'})` of the level
-(`levelMinimiser`) at the lift `B' = B'_{j+1}(B)` (`levelLift`).
-
-The source: `U_{n+1}(e^{iB})` is a minimal configuration of the sequence `𝖲_{n+1}` for the data
-`e^{iB}`; its averages of the order `j + 1` are the data `e^{iB'}` (the definition of the lift),
-which are small with `B`; a minimal configuration of `𝖲_{n+1}` is a minimal configuration of
-`𝖲_{j+1}` for its averages of the order `j + 1` (Core `prop:comparison`(i), in the proof of
-`lem:minimal-sums`(ii)); and the minimal configurations of `𝖲_{j+1}` for given data form one
-orbit of `𝒢_𝐁`, whose transformations have their values in `G` (Core `thm:minimiser`(ii)).  The
-source states it for the lift `B_{j+1}` of `e^{ia₀ℋ_{n+1}(B)}`; the lift `B'_{j+1}` of the moved
-minimiser differs by the gauge transformation `w_B` (Core `lem:problem-covariance`). -/
-theorem eventually_exists_chainMinimiser_eq_gauge_levelMinimiser [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-        ∀ᶠ B in 𝓝 (0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
-            LieSpace G.lieInput_of_compactSpace),
-          ∃ u : Site (P.chainScales n m).size → (Matrix (Fin N) (Fin N) ℂ)ˣ,
-            (∀ x, u x ∈ G.carrier) ∧
-              P.chainMinimiser n m B =
-                (P.levelMinimiser n m j j.is_le (P.levelLift n m j B)).gauge u := by
-  sorry
 
 /-- **`F(U_{n+1}(e^{iB})) = 𝔣_{j+1}(B'_{j+1}(B))`** (Supplement `S-lem:level-lift`(iv), the first
 step of its proof): in the regime, on every torus of the chain which admits the step `n + 1` and

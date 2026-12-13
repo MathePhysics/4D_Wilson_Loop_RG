@@ -376,10 +376,10 @@ The proof: `ℒ_{n+1}` is the sum over the levels of `log Z^{(j)}(U_{n+1}(e^{iB}
 (`polarisationForm_sum`); `Z^{(j)}` is gauge invariant at the minimal configurations of its level
 (`ZeroCouplingSetting.eventually_levelNormalisation_gauge_levelMinimiser`), and each term is
 `S-lem:level-lift`(iv) on the plane wave (`polarisationForm_comp_chainMinimiser_planeWaveField`).
-That rests on two cited statements of `Core/LevelLiftPolarisation.lean`:
-`S-lem:level-lift`(i) (`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`) and
-`S-lem:level-lift`(ii) with `S-lem:alias-summability`(i),(ii) on the plane wave
-(`exists_piExtend_linearFineLift_planeWaveField`). -/
+That rests on `S-lem:level-lift`(i), proved in `Core/LevelLiftOrbit.lean`
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`), and on one cited statement, the
+lift of the plane wave: `S-lem:level-lift`(ii) with `S-lem:alias-summability`(i),(ii)
+(`exists_piExtend_linearFineLift_planeWaveField`, `Core/LevelLiftPolarisation.lean`). -/
 theorem polarisationForm_gaussianTotal_planeWaveField [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
