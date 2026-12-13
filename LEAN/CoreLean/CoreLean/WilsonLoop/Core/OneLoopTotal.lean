@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.GaussianTotal
+import CoreLean.WilsonLoop.Core.LevelLandauConfig
 
 /-!
 # The one-loop total: the forms of the window and their estimates
@@ -483,6 +484,12 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
                         (star c ⬝ᵥ (T *ᵥ c) + bareFromTopForm Ψ (Blocks.half L (n + 1)) p c +
                           currentTotalForm (P.chainScales n m) (n + 1) R q c)‖ ≤
                       ε m * nsq c := by
+  -- Step 1 passes from `U_{n+1}(e^{iτB})` to the configuration `U(τ)` in the Landau gauge: its
+  -- normalisations `Z^{(j)}` are those of the moved minimiser, and it commutes with the
+  -- translations of `T^{(n+1)}`, so that each `log Z^{(j)}` splits over the Bloch cosets.
+  have _ := @ZeroCouplingSetting.chainLandauConfig
+  have _ := @eventually_levelNormalisation_chainLandauConfig
+  have _ := @levelLandauConfig_translate
   sorry
 
 end CoreLean.WilsonLoop
