@@ -1,6 +1,7 @@
 import CoreLean.ZoneFull
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LocalRegularTerms
+import CoreLean.WilsonLoop.Core.TorusDeterminingSet
 import CoreLean.WilsonLoop.Core.TorusIsometryCells
 import CoreLean.WilsonLoop.Core.ZeroCouplingCovariance
 import CoreLean.WilsonLoop.Core.ZoneFullOrbit
@@ -41,7 +42,7 @@ up to a constant at the minimal configurations (`IsNormalisationFamily`).
   `B₀` as close to `0` as wanted, by a gauge transformation which fixes the determining set.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_levelNormalisation_isometryConfig`:
   `Z^{(j)}(rU) = Z^{(j)}(U)` at these minimal configurations.
-* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_minimalField_isometryConfig` (sorried): Core
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.exists_minimalField_isometryConfig`: Core
   `lem:minimal-sums`(iii), `U ↦ rU` maps the minimal configurations for `e^{iιB}` to those for
   `e^{iι(rB)}`; `exists_isSmallMinimal_isometryConfig`: the form used for the covariance.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.IsNormalisationFamily.sumCovariant`: the covariance of
@@ -87,6 +88,20 @@ def levelExpData
   expU (Complex.I • dataL G.lieInput_of_compactSpace _
     (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B)
     ((zoneFullBond _ Q (Nat.succ_le_succ hj)).symm c))
+
+/-- **The data `e^{iιB}` are upstream's moved data of `ιB`** at the trivial background
+(`zoneV0_one`): the data of the orbit theorem `exists_eq_gauge_of_minimalField_fullSeq` at the
+field `ιB` are `levelExpData`. -/
+theorem movedData_zoneField_eq_levelExpData
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace) :
+    (fun c ↦ retainedBackgroundMovedData (zoneV0 _ Q univ (j + 1) (Nat.succ_le_succ hj))
+      (dataL G.lieInput_of_compactSpace _
+        (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B))
+      ((zoneFullBond _ Q (Nat.succ_le_succ hj)).symm c)) = P.levelExpData hj Q B := by
+  funext c
+  refine (congrArg (_ * ·) (congrFun (zoneV0_one _ Q univ (Nat.succ_le_succ hj)) _)).trans ?_
+  rw [Pi.one_apply, mul_one]
+  rfl
 
 /-- **Every real field on the bonds of the layers of `fullSeq` is `ιB₀`** for a real field `B₀` of
 `T^{(j+1)}` (the bonds of `T^{(j+1)}` are those of the layer, `levelBondEquiv`), with
@@ -255,16 +270,10 @@ theorem exists_eq_gauge_levelMinimiser_of_minimalField [ConnectedSpace G.carrier
     ((pi_norm_le_iff_of_nonneg (half_pos hδ).le).2 fun b ↦
       (hB₀ b).trans ((hBε _).trans (min_le_right _ _))).trans_lt (half_lt_self hδ)
   -- the data of both configurations are `e^{iB}`
-  have hdata : (fun c ↦ retainedBackgroundMovedData (zoneV0 _ Q univ (j + 1) (Nat.succ_le_succ hj))
-      (dataL G.lieInput_of_compactSpace _
-        (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B₀))
-      ((zoneFullBond _ Q (Nat.succ_le_succ hj)).symm c)) = fun c ↦ expU (Complex.I • B c) := by
-    funext c
-    refine (congrArg (_ * ·) (congrFun (zoneV0_one _ Q univ (Nat.succ_le_succ hj)) _)).trans ?_
-    rw [Pi.one_apply, mul_one, hι]
   have hdata' : P.levelExpData hj Q B₀ = fun c ↦ expU (Complex.I • B c) := by
     funext c
     rw [levelExpData, hι]
+  have hdata := (P.movedData_zoneField_eq_levelExpData hj Q B₀).trans hdata'
   replace hmin : MinimalField (fullSeq (P.levelSeqDom n m j hj) (j + 1) (Nat.succ_le_succ hj))
       G.lieInput_of_compactSpace Q.P.aV0 (fun c ↦ expU (Complex.I • B c))
       ((P.levelMinimiser n m j hj B₀).cast (P.size_eq_N0_levelSeqDom hj)) := by
@@ -380,15 +389,17 @@ the transport `B ↦ rB` of the data is available there, on the bonds of `T^{(j+
 (`LatticeSymm.fieldEquiv`); upstream's transport of the bonds of the layers (`SignedPerm.lbImg`)
 is set up on its minimal sequence only, with hypotheses on the configuration.
 
-Proof (planned): `U = U_{j+1}(e^{iB})^w` with `w` fixing the determining set
-(`exists_eq_gauge_levelMinimiser_of_minimalField`), and
-`rU = U_{j+1}(e^{i hB})^{u⁻¹(w ∘ ĥ⁻¹)}` with `u ∈ 𝒢_𝐁` (`levelMinimiser_latticeSymm`,
-`LatticeSymm.act_bond_gauge`), a transformation equal to `1` at the ends of the bonds of the
-layer, since `ĥ⁻¹` maps the centres of the cells to centres; so `rU` is minimal
-(`MinimalField.gauge`) for the data of `U_{j+1}(e^{i hB})`, which are `e^{iι(hB)}`
-(`eventually_minimalField_levelMinimiser`).  The source's proof instead reads the averages of
-`rU` as the transports of those of `U` (Core `lem:average`(iv)); in upstream's language the data
-`layerData` are read along fixed paths, which `r` does not map to the paths of the image bonds. -/
+Proof: `U_{j+1}(e^{iB})` is minimal for the data `e^{iιB}`
+(`eventually_minimalField_levelMinimiser`), so `U = U_{j+1}(e^{iB})^w` with `w` fixing the
+determining set (`exists_eq_gauge_of_minimalField_fullSeq`); and
+`rU = U_{j+1}(e^{i hB})^{(w ∘ ĥ⁻¹) u⁻¹}` with `u ∈ 𝒢_𝐁` (`levelMinimiser_latticeSymm`,
+`LatticeSymm.act_bond_gauge`, `TorusIsometry.isometryConfig_cast`).  That transformation is `1`
+at the centres of the cells of `T^{(j+1)}`, since `ĥ⁻¹` maps centres to centres
+(`CubeGrid.centre_site`), so it fixes the data of `fullSeq` (`gaugeLayerData_fullSeq_eq_self`)
+and `rU` is minimal (`MinimalField.gauge`) for the data of `U_{j+1}(e^{i hB})`, which are
+`e^{iι(hB)}`.  The source's proof instead reads the averages of `rU` as the transports of those
+of `U` (Core `lem:average`(iv)); in upstream's language the data `layerData` are read along fixed
+paths, which `r` does not map to the paths of the image bonds. -/
 theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
     (P : ZeroCouplingSetting G L) {R₀ : SeqDom} (hR₀ : R₀.L = L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} (hP₀ : P₀.Good) {n m : ℕ}
@@ -406,7 +417,67 @@ theorem exists_minimalField_isometryConfig [ConnectedSpace G.carrier]
         G.lieInput_of_compactSpace Q.P.aV0
         (P.levelExpData hj Q ((r.cellSymm (Nat.succ_le_succ hj)).fieldEquiv _ B))
         (isometryConfig (P.levelSeqDom n m j hj) r U) := by
-  sorry
+  have hComplex := AverageHolo.carrier_le_complexified G G.isClosed_mats G.isConnected_carrier
+  have e := P.size_eq_N0_levelSeqDom (m := m) hj
+  obtain ⟨r₃, hr₃, horbit⟩ := exists_eq_gauge_of_minimalField_fullSeq G G.lieInput_of_compactSpace
+    G.isClosed_mats R₀ P₀ hP₀
+  have hmin := P.eventually_minimalField_levelMinimiser hR₀ hP₀ hm hj hSame hϱ hM
+  -- the fields near `0` all of whose transports have minimal moved minimisers, and whose field
+  -- `ιB` is in the domain of the orbit theorem
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 <| inter_mem (inter_mem hmin
+    (eventually_all.2 fun h : LatticeSymm ((P.chainScales n m).cellNum (j + 1)) ↦
+      ((h.fieldEquiv (LieSpace G.lieInput_of_compactSpace)).continuous.tendsto' 0 0
+        (map_zero _)).eventually hmin))
+    (eventually_norm_dataL_zoneField_lt Q _ (P.nn_levelSeqDom hj) hr₃)
+  refine ⟨ρ, hρ, fun r B hB U hU ↦ ?_⟩
+  obtain ⟨⟨hB₁, hB₂⟩, hB₃⟩ := hball (mem_ball_zero_iff.2 hB)
+  set h := r.cellSymm (Nat.succ_le_succ hj)
+  set g := (P.chainScales n m).cells (j + 1) (Nat.succ_le_succ hj)
+  -- `U = U_{j+1}(e^{iB})^w` with `w` fixing the determining set
+  obtain ⟨w, hw, hwD, rfl⟩ := horbit _ Q hR₀.symm hSame hϱ hM (j := j + 1) (Nat.succ_pos j)
+    (Nat.succ_le_succ hj) (dataL G.lieInput_of_compactSpace _
+      (zoneField _ Q (Nat.succ_le_succ hj) (P.nn_levelSeqDom hj) B)) (fun _ ↦ LieSpace.val_mem _)
+    hB₃.le U ((P.levelMinimiser n m j hj B).cast e)
+    (by rwa [P.movedData_zoneField_eq_levelExpData hj Q B])
+    (by rwa [P.movedData_zoneField_eq_levelExpData hj Q B])
+  -- `U_{j+1}(e^{i hB}) = (ĥ⁻¹U_{j+1}(e^{iB}))^u` with `u ∈ 𝒢_𝐁`
+  obtain ⟨u, hu, hU'⟩ := P.levelMinimiser_latticeSymm hm hj h B
+  -- the transformation from `U_{j+1}(e^{i hB})` to `rU`
+  set v : Site (SequenceAverages.N0 (P.levelSeqDom n m j hj)) → Matˣ := fun x ↦
+    w (((g.liftSymm h)⁻¹.site (x.cast e.symm)).cast e) * ((u (x.cast e.symm) : Matˣ))⁻¹ with hv
+  have hrU : isometryConfig (P.levelSeqDom n m j hj) r
+      (((P.levelMinimiser n m j hj B).cast e).gauge w) =
+      ((P.levelMinimiser n m j hj (h.fieldEquiv _ B)).cast e).gauge v := by
+    have hw' : ((P.levelMinimiser n m j hj B).cast e).gauge w =
+        ((P.levelMinimiser n m j hj B).gauge fun x ↦ w (x.cast e)).cast e := by
+      rw [Config.cast_gauge]
+      exact congrArg _ (funext fun y ↦ congrArg w (Site.cast_cast_symm e y).symm)
+    have hact : AverageHolo.act (g.liftSymm h)⁻¹.bond (P.levelMinimiser n m j hj B) =
+        (P.levelMinimiser n m j hj (h.fieldEquiv _ B)).gauge fun x ↦ ((u x : Matˣ))⁻¹ := by
+      rw [hU', RelativeAverage.gauge_gauge_inv]
+    rw [hw', TorusIsometry.isometryConfig_cast r (Nat.succ_le_succ hj), LatticeSymm.act_bond_gauge,
+      hact, RetainedSmallField.gauge_gauge, Config.cast_gauge]
+    rfl
+  -- `v` is `1` at the centres of the cells of `T^{(j+1)}`, the ends of the bonds of the layer
+  have hvD : RetainedAxialRepresentative.FixesDetermining
+      (fullSeq (P.levelSeqDom n m j hj) (j + 1) (Nat.succ_le_succ hj)) v := by
+    set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
+      (Nat.succ_le_succ hj)
+    have hwc := (D.forall_mem_TL_crd_zero_iff (Nat.succ_le_succ hj) (w · = 1)).1
+      (((fixesDetermining_fullSeq_iff (P.levelSeqDom n m j hj) (Nat.succ_le_succ hj) w).1
+        ((fixesDetermining_zoneT_univ_iff _ _ Q w).1 hwD)))
+    refine (fixesDetermining_fullSeq_iff (P.levelSeqDom n m j hj) (Nat.succ_le_succ hj) v).2 <|
+      (D.forall_mem_TL_crd_zero_iff (Nat.succ_le_succ hj) (v · = 1)).2 fun c ↦ ?_
+    have hc : (g.liftSymm h)⁻¹.site (g.centre c) = g.centre (h⁻¹.site c) :=
+      (congrArg (fun k : LatticeSymm _ ↦ k.site (g.centre c)) (g.liftSymm_inv h)).symm.trans
+        (CubeGrid.centre_site h⁻¹ c).symm
+    simp only [hv, Site.cast_cast, Site.cast_rfl, DomainSeq.mem_torus_detGauges_iff.1 hu c,
+      OneMemClass.coe_one, inv_one, mul_one]
+    exact (congrArg (fun x ↦ w (x.cast e)) hc).trans (hwc _)
+  have := (hB₂ h).gauge hComplex v fun x ↦ G.carrier.mul_mem (hw _) (G.carrier.inv_mem (u _).2)
+  rw [gaugeLayerData_fullSeq_eq_self _ _ _ hvD] at this
+  exact (congrArg (MinimalField (fullSeq (P.levelSeqDom n m j hj) (j + 1) (Nat.succ_le_succ hj))
+    G.lieInput_of_compactSpace Q.P.aV0 (P.levelExpData hj Q (h.fieldEquiv _ B))) hrU).mpr this
 
 /-- **The isometries map the minimal configurations for small real data to minimal configurations
 for small real data** (`exists_minimalField_isometryConfig`, in the form used by
