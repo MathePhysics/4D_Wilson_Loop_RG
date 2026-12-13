@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.CubeGridTorus
-import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+import CoreLean.WilsonLoop.Core.WallConnectedSets
 import CoreLean.WilsonLoop.Core.WalkParameters
 
 /-!
@@ -38,6 +38,11 @@ distance is at most that of the enlarged cubes.
 * `norm_cubeParam_le`: `eq:parameter-walks` for the cubes of `π_{n+1}` and `ρ = a_n / a_0`, with
   `δL^m ≥ 2¹⁴κ₁` where `L^m = LM`.
 * `norm_cubeParam_mul_exp_le`: its form in the proof of `lem:walk-expansion-parameters`(i).
+* `WalkFamilies.RWalk.isConn_plusCubes`: the cubes of `g` meeting `X⁺(ω)` form a connected union
+  (the proof of `lem:determinant-polymers`(i)), from the connectedness of the enlarged cubes
+  (`WalkFamilies.isConn_enl`) and of `X(ω)` (`WalkFamilies.RWalk.isConn_X`).
+* `WalkFamilies.RWalk.plusCubes_subset_of_cubeParam_ne_zero`: a walk with a nonvanishing parameter
+  has the cubes meeting `X⁺(ω)` among those on which the parameters do not vanish.
 
 ## References
 
@@ -146,6 +151,78 @@ theorem analyticAt_cubeParam {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ
     {Yc : Finset g.Idx} {s : X → g.Idx → ℂ} {x : X} (hs : ∀ Δ, AnalyticAt ℂ (fun x ↦ s x Δ) x)
     (ω : RWalk hD RW) : AnalyticAt ℂ (fun x ↦ cubeParam g ρ Yc (s x) ω) x :=
   Finset.analyticAt_fun_prod _ fun Δ _ ↦ hs Δ
+
+/-! ### The cubes carrying the parameter of a walk -/
+
+/-- **A cube containing a site within `ρ` of `X(ω)` meets `X⁺(ω)`.** -/
+theorem _root_.CoreLean.WalkFamilies.RWalk.cubeOf_mem_plusCubes {ω : RWalk hD RW}
+    {x z : Site (SequenceAverages.N0 T)} (hx : x ∈ ω.X) (hz : Blocks.dinf z x ≤ ρ) :
+    g.cubeOf z ∈ ω.plusCubes g ρ :=
+  CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨z, mem_siteNbhd.2 ⟨x, by simpa using hx, hz⟩, rfl⟩
+
+/-- **A walk with a nonvanishing parameter has its cubes in `Y_c ∪ σ`** (Core, the remark after
+`lem:walk-expansion-parameters`: "a term with a nonvanishing parameter has `X⁺(ω) ⊂ Y(σ)`"): if the
+parameters `s` vanish outside `Y_c ∪ σ` and `s_ω ≠ 0`, every cube meeting `X⁺(ω)` lies in
+`Y_c ∪ σ`. -/
+theorem _root_.CoreLean.WalkFamilies.RWalk.plusCubes_subset_of_cubeParam_ne_zero
+    {Yc σ : Finset g.Idx} {s : g.Idx → ℂ} (hs : ∀ Δ ∉ Yc, Δ ∉ σ → s Δ = 0) (ω : RWalk hD RW)
+    (h : cubeParam g ρ Yc s ω ≠ 0) : ω.plusCubes g ρ ⊆ Yc ∪ σ := fun Δ hΔ ↦ by
+  by_contra hne
+  rw [mem_union, not_or] at hne
+  exact h (prod_eq_zero (mem_sdiff.2 ⟨hΔ, hne.1⟩) (hs _ hne.1 hne.2))
+
+open Classical in
+/-- **The sites of an enlarged cube form a connected set** (Core, `def:walk-cubes`(i): `□̃^r` is
+a closed cube about the centre of `□`, a product of intervals): the sites of `□̃^r` are
+those whose lift about the centre of `□` lies in a box (`WalkLocal.mem_tcube_iff`), and a box of
+sites about a site is connected (`isConn_valMinAbs_box`). -/
+theorem _root_.CoreLean.WalkFamilies.isConn_enl (q : Cube T hM hR) (r : ℕ) :
+    Cubes.IsConn {x | x ∈ enl q r} := by
+  set s : ℤ := ((r + 1 : ℕ) : ℤ) * ((T.L ^ (T.mM + (q.1 : ℕ)) : ℕ) : ℤ)
+  have hs : 1 ≤ s := one_le_mul_of_one_le_of_one_le (by omega)
+    (by exact_mod_cast Nat.one_le_pow _ _ T.Lpos)
+  convert isConn_valMinAbs_box
+    (fun ν ↦ ((WalkLocal.cubeCI hM hR q ν : ℤ) : ZMod (SequenceAverages.N0 T)))
+    (A := fun _ ↦ -s + 1) (B := fun _ ↦ s) (fun _ ↦ by omega) (fun _ ↦ by omega) using 1
+  ext x
+  simp only [mem_filter, mem_univ, true_and]
+  rw [enl, WalkLocal.mem_tcube_iff]
+  simp only [Blocks.Box, Set.mem_ofPred_eq, WalkLocal.liftZ]
+  refine forall_congr' fun ν ↦ ?_
+  have hs' : s = (r + 1) * (T.L : ℤ) ^ (T.mM + (q.1 : ℕ)) := by simp [s]
+  push_cast
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
+
+open Classical in
+/-- **`X(ω)` is connected** through nearest-neighbour steps (Core, the proof of
+`lem:determinant-polymers`(i), where the cubes meeting `X⁺(ω)` are taken to form a connected
+union): its enlarged cubes `□̃_l^{r_l+9}` are connected (`WalkFamilies.isConn_enl`) and consecutive
+ones meet, since `□̃_l^{r_l+4}` and `□̃_{l+1}^{r_{l+1}+4}` do (`RWalk.chain`). -/
+theorem _root_.CoreLean.WalkFamilies.RWalk.isConn_X (ω : RWalk hD RW) :
+    Cubes.IsConn {x | x ∈ ω.X} := by
+  have h : ({x | x ∈ ω.X} : Finset (Site (SequenceAverages.N0 T))) =
+      ω.cubes.toFinset.biUnion fun c ↦ {x | x ∈ enl c.1 (c.2 + 9)} := by
+    ext x
+    simp [RWalk.X]
+  rw [h]
+  refine Cubes.isConn_biUnion_of_isChain ω.ne (fun c _ ↦ isConn_enl c.1 (c.2 + 9))
+    (ω.chain.imp ?_)
+  rintro a b ⟨x, hxa, hxb⟩
+  exact ⟨x, by simpa using ⟨enl_mono _ (by omega) hxa, enl_mono _ (by omega) hxb⟩⟩
+
+/-- **The cubes meeting `X⁺(ω)` form a connected union** (Core, the proof of
+`lem:determinant-polymers`(i): "the cubes of `π_{n+1}` which meet `X⁺(ω)` form a connected
+union"), for any grid `g` of the fine lattice and any distance `ρ`: `X⁺(ω)` is the neighbourhood
+of the connected set `X(ω)` (`RWalk.isConn_X`, `Cubes.IsConn.siteNbhd`), and the cubes meeting a
+connected set of sites form a connected union (`CubeGrid.isConn_meeting`).
+
+The Core works in the continuum, where a cube could meet `X⁺(ω)` in a face only, and shows that
+the faces of `X⁺(ω)` avoid the hyperplanes of the faces of `π_{n+1}`.  Here `X⁺(ω)` is a set of
+fine sites and a cube meets it if it contains one of them, so that no such argument is needed and
+the grid and the distance are arbitrary. -/
+theorem _root_.CoreLean.WalkFamilies.RWalk.isConn_plusCubes (ω : RWalk hD RW) :
+    Cubes.IsConn (ω.plusCubes g ρ) :=
+  g.isConn_meeting (ω.isConn_X.siteNbhd ρ)
 
 open scoped Classical in
 /-- **`eq:parameter-walks` for the parameters of the cubes of a grid meeting `X⁺(ω)`** (Core,
