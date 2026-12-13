@@ -1,5 +1,6 @@
 import CoreLean.CoverInfinite
 import CoreLean.WilsonLoop.Core.RegularTermsPolarisation
+import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.ZeroCoupling
 
 /-!
@@ -28,6 +29,9 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
 
 ## Main statements
 
+* `RegularTermsChain.exists_abs_polarisationBeta_sub_le`: Core `cor:infinite-volume-coefficient`
+  for our coefficient `β(f_i)` along a chain, at a rate `¼ min{δ, M⁻¹}` with `δ` independent of the
+  block size `M`, from upstream's `Cover.infinite_volume_coefficient`.
 * `ZeroCouplingSetting.exists_regularTermsPresentation_levelFunction` (sorried): there are a
   sequence of domains `R₀` of side `L` and good derived constants `P₀` such that, in the regime,
   the functional of every level of every torus which admits the step is given by regular terms with
@@ -53,6 +57,9 @@ second is for the rate of the coefficients at zero coupling (`Core/ZeroCouplingL
   depends on `(G, R₀, P₀)` only, so it is uniform in the settings.  The constants of the family
   are chosen after the setting; they are those of Core `thm:small-field-step` for the step, and only
   their existence, uniform over the tori and the levels, is used downstream.
+* Upstream's coefficient `polBeta` is the moment in the directions `1, 2 : Fin 4` and is complex;
+  ours is the moment in the directions `0, 1` of our kernel, `N` times the real part of upstream's
+  (`abs_polarisationBeta_sub_le`), so the limit is `N Re β^∞`.
 * `κ ≥ κ₁ + 2⁷` is the hypothesis of Core `lem:polarisation-covering` and
   `cor:infinite-volume-coefficient`; the family has `κ ≥ 2¹⁵` by Core `thm:small-field-step`.
 
@@ -104,6 +111,70 @@ structure RegularTermsChain (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) 
       (rep (i + 1)).terms.E X' (pullPair (isCover i) X' q) z' =
         (rep i).terms.E (torCovT (coverMul (isCover i)) '' X') q
           (torCovT (coverMul (isCover i)) z')
+
+/-- **Core `cor:infinite-volume-coefficient` for our coefficient, along a chain of functions given
+by regular terms**: for the sequence of domains `R₀` and the good derived constants `P₀` there is a
+number `δ > 0` such that for every block size `L^{m₀}` and all constants `α₀, α₁, E₀ > 0`,
+`κ ≥ κ₁ + 2⁷` there is a number `C ≥ 0` for which the coefficients `β(f_i)` (`polarisationBeta`) of
+every chain of functions `f_i` given by regular terms with these numbers (`RegularTermsChain`)
+approach a real number `b` at the rate `|β(f_i) - b| ≤ C e^{-δ₄ c_i/4}`, `δ₄ = ¼ min{δ, L^{-m₀}}`,
+with `c_i` the number of sites per side of the level of the `i`-th torus (`ℓ_i / a_j`).
+
+The number `b` is `N Re β^∞` for upstream's limit `β^∞` (`Cover.infinite_volume_coefficient`), at
+the rate `2 C_* M⁶ C₉E₀ e^{-δ₄ ℓ_i/(4 a_j)}`; our coefficient is `N Re β(𝐄_i)` up to
+`6N e`, `e = polarisationMomentConst ⋯ · e^{-δ₄ c_i/4}` (`abs_polarisationBeta_sub_le`, the
+directions `0, 1` against upstream's `1, 2`).  The rate `δ` depends on `R₀`, `P₀` only, not on the
+block size: for `L^{m₀} ≥ δ⁻¹` the rate is `δ₄ = (4L^{m₀})⁻¹`, the Core's. -/
+theorem RegularTermsChain.exists_abs_polarisationBeta_sub_le (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (hsimple : G.IsSimple) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L) (hP₀ : P₀.Good) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (m₀ : ℕ) {α₀ α₁ E₀ κ : ℝ}, 0 < α₀ → 0 < α₁ → 0 < E₀ →
+      2 ^ 9 * (6 * Real.log 2 + 1) + 2 + 2 ^ 7 ≤ κ →
+      ∃ C : ℝ, 0 ≤ C ∧ ∀ {j : ℕ} {c : ℕ → ℕ} [∀ i, NeZero (c i)]
+        {f : ∀ i, (Fin 4 × Site (c i) → GaugeGroup.LieSpace hG) → ℝ},
+        RegularTermsChain hG R₀ P₀ m₀ α₀ α₁ E₀ κ j f → ∃ b : ℝ, ∀ i,
+          |polarisationBeta (d := 2) (f i) - b| ≤
+            C * Real.exp (-(min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) * c i / 4) := by
+  obtain ⟨a₆, C₂₀, δ, Ct, Cs, -, -, hδ, hCt, hCs, hpol, -, hinf⟩ :=
+    infinite_volume_coefficient G hG hGc hconn R₀ P₀ hP₀ (hsimple.simpleLie hG)
+  refine ⟨δ, hδ, fun m₀ α₀ α₁ E₀ κ hα₀ hα₁ hE₀ hκ ↦ ?_⟩
+  set M : ℝ := (R₀.L : ℝ) ^ m₀ with hM_def
+  have hκ' : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ := by linarith
+  set K₁ := polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ M
+  set K₂ := polC9 a₆ C₂₀ δ Ct α₀ α₁ E₀ M
+  have hK₁ : 0 ≤ K₁ := polarisationMomentConst_nonneg hδ.le (by positivity) hCt.le hE₀.le
+  have hK₂ : 0 ≤ K₂ := polC9_nonneg hCt.le hE₀.le
+  refine ⟨N * (6 * K₁ + 2 * Cs * M ^ 6 * K₂), by positivity, fun {j c} _ {f} r ↦ ?_⟩
+  -- the polarisations of the families
+  choose Pc hPc using fun i ↦ hpol (r.rep i).S (r.rep i).Q (r.rep i).L_eq (r.rep i).sameNumbers
+    (r.rep i).ϱ_le (r.rep i).blockSize_le (r.rep i).βd_le (r.rep i).one_le (r.rep i).le_k
+    (r.rep i).chart hα₀ hα₁ hE₀ hκ' (r.rep i).terms
+  -- upstream's limit `β^∞` of the moments, at the rate `2 C_* M⁶ C₉E₀ e^{-δ₄ ℓ_i/(4 a_j)}`
+  obtain ⟨βinf, -, hrate, -⟩ := hinf (fun i ↦ (r.rep i).S) (fun i ↦ (r.rep i).Q)
+    (fun i ↦ (r.rep i).L_eq) (fun i ↦ (r.rep i).sameNumbers) (fun i ↦ (r.rep i).ϱ_le)
+    (fun i ↦ (r.rep i).blockSize_le) (fun i ↦ (r.rep i).βd_le) r.isCover (r.rep 0).one_le
+    (fun i ↦ (r.rep i).le_k) (fun i ↦ (r.rep i).chart) hα₀ hα₁ hE₀ hκ (fun i ↦ (r.rep i).terms)
+    r.thirtyTwo_le r.agree Pc fun i ↦ (hPc i).1
+  refine ⟨N * βinf.re, fun i ↦ ?_⟩
+  set X := Real.exp (-(min δ M⁻¹ / 4) * c i / 4)
+  -- our coefficient against upstream's moment of the `i`-th torus
+  have h₁ := (r.rep i).abs_polarisationBeta_sub_le hpol hsimple
+    ((r.rep i).contDiffAt_polPhi hGc hconn hP₀ hα₀ hα₁) hα₀ hα₁ hE₀ hκ' (Pc i) (hPc i).1
+  -- upstream's moment against `β^∞`, with `ℓ_i = c_i a_j` (`SeqDom.natCast_nn_mul_sp`)
+  have h₂ := hrate i
+  have hsp := Lattices.sp_pos (k := (r.rep i).S.k) (r.rep i).S.Lpos j
+  rw [← SeqDom.natCast_nn_mul_sp _ (r.rep i).le_k, (r.rep i).nn_eq, mul_div_mul_right _ _ hsp.ne',
+    (r.rep i).L_eq, (r.rep i).mM_eq, ← hM_def, ← mul_div_assoc] at h₂
+  set b := polBeta (r.rep i).S (r.rep i).Q (r.rep i).le_k (Pc i)
+  have h₃ : |(N : ℝ) * b.re - N * βinf.re| ≤ N * ‖βinf - b‖ := by
+    rw [← mul_sub, abs_mul, Nat.abs_cast, ← Complex.sub_re, norm_sub_rev]
+    exact mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (Nat.cast_nonneg N)
+  calc |polarisationBeta (d := 2) (f i) - N * βinf.re|
+      ≤ |polarisationBeta (d := 2) (f i) - N * b.re| + |(N : ℝ) * b.re - N * βinf.re| :=
+        abs_sub_le _ _ _
+    _ ≤ N * (6 * (K₁ * X)) + N * (2 * Cs * M ^ 6 * K₂ * X) :=
+        add_le_add h₁ (h₃.trans (mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg N)))
+    _ = _ := by ring
 
 variable [CompactSpace G.carrier] {L : ℕ}
 

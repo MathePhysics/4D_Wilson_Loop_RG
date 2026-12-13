@@ -337,6 +337,7 @@ import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SecondOrderVanishing
 import CoreLean.WilsonLoop.Core.SeqDomBridge
 import CoreLean.WilsonLoop.Core.SeqDomDilation
+import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 import CoreLean.WilsonLoop.Core.Sequence
 import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
 import CoreLean.WilsonLoop.Core.SequenceMeanTransports

@@ -21,9 +21,13 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le` (sorried): the rate
-  of [WL] `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori
-  of the chain which admit the step `n + 1`.
+* `CoreLean.WilsonLoop.exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le`: the rate of [WL]
+  `lem:infinite-volume`(iii), `|β(F_m) - b_{n+1}| ≤ C e^{-ℓ_𝕋/(16 M a_{n+1})}` on the tori of the
+  chain which admit the step `n + 1`, from the chain of functions given by regular terms
+  (`exists_regularTermsChain_levelFunction`, sorried) and Core `cor:infinite-volume-coefficient`
+  for it (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`).
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.tendsto_zeroCouplingMoment_of_abs_sub_le`: moments which
+  approach a number at that rate converge to it.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.levelMoment_eq_zeroCouplingMoment`: the moment of the
   level `j + 1` on `𝕋_m` of the step `n + 1` is the moment `β(F_{m+n-j})` of the step `j + 1`, on
   the same torus (the change of units, `Core/LevelFunctionDilation.lean`).
@@ -55,10 +59,21 @@ proof of Supplement `S-prop:gaussian-total` uses it, and derives from it that th
   (`Scales.cellNum`, `Scales.AdmitsStep`), and `M = L^e` is the block size of the setting.  With
   `δ_4 = (4M)^{-1}` (the proof of Core `lem:polarisation-covering`) the exponent of
   `eq:infinite-volume-coefficient` is `δ_4 ℓ_𝕋 / (4 a_{n+1}) = cellNum (n + 1) / (16 L^e)`, as
-  stated.  The constant `2 C_* M^6 C_9 E_0` depends on `L`, `G`, `M` and on the constants of the
-  family of order zero, which are those of Core `thm:small-field-step` at every step (Supplement
-  `S-lem:zero-order-family`); it is the number `C` of the statement, uniform in the step and the
-  torus.
+  stated.  The statement asserts only that some constant `C ≥ 0` exists, uniform in the step and
+  the torus.  The source's constant is `2 C_* M^6 C_9 E_0`; the proof gives
+  `C = N (6 e + 2 C_* M^6 C_9 E_0)`, with upstream's constants `C_*`, `C_9 E_0 = polC9` and
+  `e = polarisationMomentConst` (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`).  The
+  factor `N` comes from the normalisations: our kernel is that of the scalar product
+  `Re tr XY = N⁻¹ Tr XY`, so it is `N Re` of upstream's (`polarisationKernel_eq`).  The term `6 e`
+  comes from the change of directions: our `β` is the moment in the directions `0, 1`, upstream's
+  in `1, 2`, and the two agree up to upstream's error `6 e e^{-δ_4 ℓ_𝕋/(4 a_{n+1})}` of Core
+  `prop:polarisation`(iv) (`abs_polarisationBeta_sub_le`).  All these numbers depend on `L`, `G`,
+  `M` and on the constants of the family of order zero, which are those of Core
+  `thm:small-field-step` at every step (Supplement `S-lem:zero-order-family`).
+* **The rate.**  Upstream's rate is `δ₄ = ¼ min{δ, M⁻¹}`, with a number `δ` which depends on the
+  sequence of domains `R₀` and the derived constants `P₀` only; these are fixed before the regime
+  (`exists_regularTermsChain_levelFunction`), so that in the regime `M = L^e ≥ δ⁻¹` and
+  `δ₄ = (4M)⁻¹`, the Core's (`def:block-size`, `δ₆ M ≥ 1`).
 * **The group.**  The statements keep the Core's compact connected group with a simple Lie algebra
   (`G.IsSimple`), which Core `prop:polarisation`, `lem:polarisation-covering`,
   `cor:infinite-volume-coefficient` and `thm:small-field-step` assume.  The polarisation
@@ -138,6 +153,24 @@ theorem exp_neg_cellNum_div_le {n m i : ℕ} (hi : i ≤ n + 1) :
   calc (L : ℝ) ^ (m + 1) / 8 * (16 * L ^ P.e) = 2 * L ^ (P.e + m + 1) := by ring
     _ ≤ _ := hle
 
+/-- **The moments converge at the rate of the chain**: if `β(F_m)` is within
+`C e^{-cellNum (n + 1) / (16 L^e)}` of `b` on all tori `𝕋_m` of the chain from some `m` on, then
+`β(F_m) → b`, the bound being at most `C e^{-L^{m+1}/8}` (`exp_neg_cellNum_div_le`). -/
+theorem tendsto_zeroCouplingMoment_of_abs_sub_le {n : ℕ} {b C : ℝ} (hC : 0 ≤ C)
+    (h : ∀ᶠ m in atTop, |zeroCouplingMoment P n m - b| ≤
+      C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e))) :
+    Tendsto (zeroCouplingMoment P n) atTop (𝓝 b) := by
+  have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := P.three_le_L; omega)
+  have hexp : Tendsto (fun m : ℕ ↦ C * Real.exp (-((L : ℝ) ^ (m + 1) / 8))) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp <|
+      ((tendsto_pow_atTop_atTop_of_one_lt hL).comp (tendsto_add_atTop_nat 1)).atTop_div_const
+        (by norm_num : (0 : ℝ) < 8)).const_mul C)
+  refine tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg)
+    ?_ hexp
+  filter_upwards [h] with m hm
+  rw [Real.dist_eq]
+  exact hm.trans (mul_le_mul_of_nonneg_left (P.exp_neg_cellNum_div_le le_rfl) hC)
+
 end ZeroCouplingSetting
 
 /-- **The rate of the limit `b_{n+1}`** ([WL] `lem:infinite-volume`(iii) for the family of order
@@ -153,20 +186,50 @@ number of points per side of `T^{(n+1)}`; the source's constant is `C = 2 C_* M^
 bound `E_0` of the family of order zero.  The tori are those of `𝔗_∞` which admit the step: the
 shift of the chain drops only tori of side at most `2L^e < 64 L^e` in the units of `a_{n+1}`, which
 admit no step.  The Lie algebra is simple, as in the Core; the polarisation coefficient of Lean
-may make this unnecessary (`Core/ZeroCouplingLimit.lean`, implementation notes). -/
+may make this unnecessary (`Core/ZeroCouplingLimit.lean`, implementation notes).
+
+The proof: the functionals `F_{m+i}` of the tori from `𝕋_m` on form a chain of functions given by
+regular terms (`exists_regularTermsChain_levelFunction`), whose coefficients approach a number `b`
+at the rate `C e^{-δ₄ c_i/4}` (`RegularTermsChain.exists_abs_polarisationBeta_sub_le`, Core
+`cor:infinite-volume-coefficient`); in the regime `δ₄ = (4M)⁻¹`, and `b = b_{n+1}` since the
+moments converge to it (`tendsto_zeroCouplingMoment_of_abs_sub_le`). -/
 theorem exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C : ℝ, 0 ≤ C ∧ ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         |zeroCouplingMoment P n m - zeroCouplingCoeff P n| ≤
           C * Real.exp (-((P.chainScales n m).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
-  -- The planned proof: the functionals of the level form a chain of functions given by regular
-  -- terms (`exists_regularTermsChain_levelFunction`), which enters through upstream's
-  -- `Cover.infinite_volume_coefficient` (Core `cor:infinite-volume-coefficient`), with `R₀`, `P₀`
-  -- fixed before the regime and `L^e ≥ δ⁻¹`, so that upstream's rate `¼min{δ, L^{-e}}` is
-  -- `(4L^e)⁻¹`; the moments are moved by `RegularTermsPresentation.sum_polarisationKernel_mul_eq`.
-  have _ := @ZeroCouplingSetting.exists_regularTermsChain_levelFunction
-  sorry
+  obtain ⟨R₀, P₀, hR₀, hP₀, hchain⟩ :=
+    ZeroCouplingSetting.exists_regularTermsChain_levelFunction (G := G) (L := L)
+  obtain ⟨δ, hδ, hcoeff⟩ := RegularTermsChain.exists_abs_polarisationBeta_sub_le
+    G.lieInput_of_compactSpace (_root_.CoreLean.GaugeGroup.isClosed_mats G) G.isConnected_carrier
+    hsimple R₀ P₀ hP₀
+  filter_upwards [hchain, ZeroCouplingSetting.eventually_regime_iff.2
+    ⟨1, one_pos, ⌈δ⁻¹⌉₊, fun _ _ h ↦ h⟩] with P ⟨α₀, α₁, E₀, κ, hα₀, hα₁, hE₀, hκ, hchain⟩ hδM
+  obtain ⟨C, hC, hcoeff⟩ := hcoeff P.e hα₀ hα₁ hE₀ hκ
+  -- `δ₄ = ¼ min{δ, M⁻¹} = (4M)⁻¹`, since `δ` depends on `R₀`, `P₀` only and `M = L^e ≥ δ⁻¹`
+  have hmin : min δ ((L : ℝ) ^ P.e)⁻¹ = ((L : ℝ) ^ P.e)⁻¹ := min_eq_right <|
+    inv_le_of_inv_le₀ hδ <| (Nat.le_ceil _).trans (by exact_mod_cast hδM)
+  refine ⟨C, hC, fun n m hm ↦ ?_⟩
+  -- the functionals `F_{m+i}` form a chain of functions given by regular terms; their
+  -- coefficients `β(F_{m+i})` approach a number `b`, which is therefore `b_{n+1}`
+  obtain ⟨r⟩ := hchain n m hm (Fin.last n)
+  obtain ⟨b, hb⟩ := hcoeff r
+  have key (i : ℕ) : |zeroCouplingMoment P n (m + i) - b| ≤
+      C * Real.exp (-((P.chainScales n (m + i)).cellNum (n + 1) : ℝ) / (16 * L ^ P.e)) := by
+    have h : |zeroCouplingMoment P n (m + i) - b| ≤ C * Real.exp
+        (-(((L : ℝ) ^ P.e)⁻¹ / 4) * (P.chainScales n (m + i)).cellNum (n + 1) / 4) := by
+      have h := hb i
+      rwa [hR₀, hmin] at h
+    refine h.trans_eq (congrArg (C * Real.exp ·) ?_)
+    field_simp
+    ring
+  obtain rfl : zeroCouplingCoeff P n = b :=
+    zeroCouplingCoeff_eq_of_tendsto <| P.tendsto_zeroCouplingMoment_of_abs_sub_le hC <|
+      eventually_atTop.2 ⟨m, fun m' hm' ↦ by
+        obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le hm'
+        exact key i⟩
+  simpa only [add_zero] using key 0
 
 /-- **The rate of the limit `b_{j+1}` at every level** of the tori of the chain for the step
 `n + 1` which admit that step:
@@ -217,16 +280,8 @@ theorem tendsto_zeroCouplingMoment [ConnectedSpace G.carrier] (hsimple : G.IsSim
       Tendsto (zeroCouplingMoment P n) atTop (𝓝 (zeroCouplingCoeff P n)) := by
   filter_upwards [exists_abs_zeroCouplingMoment_sub_zeroCouplingCoeff_le hsimple] with
     P ⟨C, hC, h⟩ n
-  have hL : (1 : ℝ) < L := by exact_mod_cast (show 1 < L by have := P.three_le_L; omega)
-  have hexp : Tendsto (fun m : ℕ ↦ C * Real.exp (-((L : ℝ) ^ (m + 1) / 8))) atTop (𝓝 0) := by
-    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp <|
-      ((tendsto_pow_atTop_atTop_of_one_lt hL).comp (tendsto_add_atTop_nat 1)).atTop_div_const
-        (by norm_num : (0 : ℝ) < 8)).const_mul C)
-  refine tendsto_iff_dist_tendsto_zero.2 <| squeeze_zero' (Eventually.of_forall fun _ ↦ dist_nonneg)
-    ?_ hexp
-  filter_upwards [Scales.eventually_admitsStep_torusChain] with m hm
-  rw [Real.dist_eq]
-  exact (h n m hm).trans (mul_le_mul_of_nonneg_left (P.exp_neg_cellNum_div_le le_rfl) hC)
+  exact P.tendsto_zeroCouplingMoment_of_abs_sub_le hC <|
+    Scales.eventually_admitsStep_torusChain.mono fun m hm ↦ h n m hm
 
 /-- **The limit `b_{n+1}` exists** ([WL] `lem:infinite-volume`(iii)), in the regime: the moments
 `β(F_m)` converge along the chain (`tendsto_zeroCouplingMoment`). -/

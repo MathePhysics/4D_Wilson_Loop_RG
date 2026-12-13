@@ -1,3 +1,4 @@
+import CoreLean.CoverInfinite
 import CoreLean.WilsonLoop.Core.KernelSymbol
 import CoreLean.WilsonLoop.Core.PolarisationDictionary
 
@@ -15,10 +16,18 @@ exponentially
 gradients (`prop:polarisation`(iii)).  The constants depend on the numbers of the setting
 (`R₀`, `P₀`, the block size `L^{m₀}`) and on the constants `α₀`, `α₁`, `E₀`, `κ` of the family only.
 
+## Main definitions
+
+* `polarisationMomentConst`: the constant `e` of the moments in upstream's `prop_polarisation`(iv).
+
 ## Main statements
 
 * `isExpDecay_of_forall_le`: a kernel bounded by `C e^{-δ|x̃_i|}` in every coordinate `i` has
   `IsExpDecay C δ` (the sup norm is one of the coordinates).
+* `RegularTermsPresentation.abs_polarisationMoment_sub_le`,
+  `RegularTermsPresentation.abs_polarisationBeta_sub_le`: the moments of the order `2` of our
+  kernel are `N Re β T_{μνκλ}`, and our coefficient `β(f)` is `N Re β`, with upstream's coefficient
+  `β = polBeta`, up to `6N e`, at the explicit numbers of `prop:polarisation`.
 * `exists_polarisationKernel_bounds`: the decay and the moments, with constants
   uniform over the functions given by regular terms in one setting.
 * `RegularTermsPresentation.polarisation_bondGradient_eq_zero`: the vanishing on the gradients.
@@ -29,8 +38,10 @@ gradients (`prop:polarisation`(iii)).  The constants depend on the numbers of th
   constants are upstream's times `N`.
 * Our coefficient `β(f)` (`polarisationBeta`) is the moment `Σ_x Π_{12}(x) x₁x₂` in the
   directions `0, 1 : Fin 4`; upstream's is in the directions `1, 2`.  The two differ by at most
-  upstream's error (the symmetries), so the moments of the order `2` hold with `β(f)` up to three
-  times that error.
+  upstream's error (the symmetries, through `prop:polarisation`(iv) at `(0, 1, 0, 1)`:
+  `abs_polarisationBeta_sub_le`), so the moments of the order `2` hold with `β(f)` up to three
+  times that error.  The statements at explicit numbers take upstream's `PolarisationProperty`
+  as a hypothesis, so that its rate `δ` can be shared with `Cover.infinite_volume_coefficient`.
 
 ## References
 
@@ -62,6 +73,39 @@ theorem isExpDecay_of_forall_le {d n : ℕ} [NeZero d] {K : (Fin d → ZMod n) �
   refine (hK x i).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hC)
   exact mul_le_mul_of_nonpos_left hnorm (neg_nonpos.2 hδ)
 
+/-- Upstream's tensor `invTensor` is our `polarisationTensor` in four dimensions. -/
+theorem invTensor_eq_polarisationTensor (μ ν κ l : Fin 4) :
+    invTensor μ ν κ l = polarisationTensor μ ν κ l :=
+  rfl
+
+/-- **Upstream's constant `C₉E₀` is nonnegative**: `polC9 ⋯ ≥ 0` for `Ct, E₀ ≥ 0`. -/
+theorem polC9_nonneg {a₆ C₂₀ δ Ct α₀ α₁ E₀ M : ℝ} (hCt : 0 ≤ Ct) (hE₀ : 0 ≤ E₀) :
+    0 ≤ Cover.polC9 a₆ C₂₀ δ Ct α₀ α₁ E₀ M := by
+  unfold Cover.polC9
+  positivity
+
+/-- **Upstream's constant of the moments in `prop:polarisation`(iv)**
+(`Cover.PolarisationProperty`), at the numbers `a₆`, `C₂₀`, `δ`, `Ct` of upstream's
+`prop_polarisation`, the constants `α₀`, `α₁`, `E₀` of the family and the block size `M`:
+`51 · 5040 · (4/δ₄)^7 e^{5δ₄/2} C₉E₀`, with `δ₄ = ¼ min{δ, M⁻¹}` and upstream's `C₉E₀ = polC9`.  The
+moments of the orders `0`, `1`, `2` of upstream's kernel are within `2e`, `2e`, `6e` of `0`, `0`,
+`β T_{μνκλ}`, with `e` this constant times `e^{-δ₄ n/4}` on a level with `n` sites per side.
+
+It differs from the Core's `C₉E₀`: Core `prop:polarisation`(i) and (iv) bound the kernel and the
+moments with one number `C₉E₀` (which the source does not make explicit), while upstream bounds the
+kernel by `C₉E₀ = polC9` and the moments by this larger constant, the factor
+`51 · 5040 · (4/δ₄)^7 e^{5δ₄/2}` coming from the weighted sums of the decaying kernel. -/
+def polarisationMomentConst (a₆ C₂₀ δ Ct α₀ α₁ E₀ M : ℝ) : ℝ :=
+  51 * 5040 * (4 / (min δ M⁻¹ / 4)) ^ 7 * Real.exp (5 * (min δ M⁻¹ / 4) / 2) *
+    Cover.polC9 a₆ C₂₀ δ Ct α₀ α₁ E₀ M
+
+/-- Upstream's constant of the moments is nonnegative for `δ, M, Ct, E₀ ≥ 0`. -/
+theorem polarisationMomentConst_nonneg {a₆ C₂₀ δ Ct α₀ α₁ E₀ M : ℝ} (hδ : 0 ≤ δ) (hM : 0 ≤ M)
+    (hCt : 0 ≤ Ct) (hE₀ : 0 ≤ E₀) : 0 ≤ polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ M := by
+  have := polC9_nonneg (a₆ := a₆) (C₂₀ := C₂₀) (δ := δ) (α₀ := α₀) (α₁ := α₁) (M := M) hCt hE₀
+  unfold polarisationMomentConst
+  positivity
+
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 
 namespace RegularTermsPresentation
@@ -91,6 +135,65 @@ theorem sum_polarisationKernel_mul_eq [NeZero c] (hsimple : G.IsSimple)
   rw [r.polarisationKernel_eq hsimple hΦ P hP, hx, Complex.re_mul_ofReal]
   ring
 
+variable {a₆ C₂₀ δ Ct : ℝ}
+
+/-- **The moments of the order `2` of our kernel are `N Re β T_{μνκλ}`**, with upstream's
+coefficient `β = polBeta` (Core `prop:polarisation`(iv), `eq:polarisation-moments`), up to `N` times
+upstream's error `6 e`, `e = polarisationMomentConst ⋯ · e^{-δ₄ c/4}`: if `prop:polarisation` holds
+at the numbers `a₆`, `C₂₀`, `δ`, `Ct` (`PolarisationProperty`) and `P` are the coefficients of the
+polarisation of the family, then
+`|Σ_x Π_{μν}(x) x̃_κ x̃_λ - N Re β T_{μνκλ}| ≤ 6N e`, with `δ₄ = ¼ min{δ, M⁻¹}`, `M = L^{m₀}`. -/
+theorem abs_polarisationMoment_sub_le (hpp : Cover.PolarisationProperty G hG R₀ P₀ a₆ C₂₀ δ Ct)
+    [NeZero c] (hsimple : G.IsSimple) (hΦ : ContDiffAt ℂ 2 (polPhi r.S r.chart r.terms.E) 0)
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hE₀ : 0 < E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ)
+    (P : LBond (zoneT r.S r.Q univ j r.le_k) → LBond (zoneT r.S r.Q univ j r.le_k) → ℂ)
+    (hP : ∀ B₁ B₂ : LBond (zoneT r.S r.Q univ j r.le_k) → G.lieCSubmodule hG,
+      polForm r.S r.chart r.terms.E B₁ B₂ =
+        ∑ b, ∑ b', P b b' *
+          Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (μ ν κ' l : Fin 4) :
+    |polarisationMoment f μ ν κ' l -
+        N * (Cover.polBeta r.S r.Q r.le_k P).re * polarisationTensor μ ν κ' l| ≤
+      N * (6 * (polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ ((R₀.L : ℝ) ^ m₀) *
+        Real.exp (-(min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) * c / 4))) := by
+  obtain ⟨P', hP', huniq, -, -, -, -, -, -, h2⟩ := hpp r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
+    r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms
+  obtain rfl := huniq P hP
+  have hc : ((nn (hS r.S) r.S.mT r.S.k j : ℕ) : ℝ) = c := by exact_mod_cast r.nn_eq
+  have h := h2 μ ν κ' l
+  simp only [r.L_eq, r.mM_eq, hc] at h
+  have hM : polarisationMoment f μ ν κ' l =
+      N * (∑ y, polK r.S r.Q r.le_k P μ ν y * ((nc y κ' : ℂ) * (nc y l : ℂ))).re := by
+    have := r.sum_polarisationKernel_mul_eq hsimple hΦ P hP μ ν fun v ↦ (v κ' : ℝ) * (v l : ℝ)
+    simp only [Complex.ofReal_mul, Complex.ofReal_intCast] at this
+    rw [← this, polarisationMoment]
+    exact Finset.sum_congr rfl fun x _ ↦ by rw [smul_eq_mul, mul_comm]
+  rw [hM, mul_assoc, ← mul_sub, abs_mul, Nat.abs_cast, ← invTensor_eq_polarisationTensor,
+    ← Complex.re_mul_ofReal, ← Complex.sub_re]
+  refine mul_le_mul_of_nonneg_left ((Complex.abs_re_le_norm _).trans (h.trans_eq ?_))
+    (Nat.cast_nonneg N)
+  rw [polarisationMomentConst, Cover.polC9, neg_mul, neg_div]
+
+/-- **Our coefficient `β(f)` is `N Re β`**, with upstream's coefficient `β = polBeta` in the
+directions `1, 2` (`abs_polarisationMoment_sub_le` at `(μ, ν, κ, λ) = (0, 1, 0, 1)`, where
+`T_{0101} = 1`), up to `6N e`, `e = polarisationMomentConst ⋯ · e^{-δ₄ c/4}`: the moment of the
+order `2` in the directions `0, 1` is `β T_{0101}` up to upstream's error (Core
+`prop:polarisation`(iv)), the symmetries of the torus being used through it. -/
+theorem abs_polarisationBeta_sub_le (hpp : Cover.PolarisationProperty G hG R₀ P₀ a₆ C₂₀ δ Ct)
+    [NeZero c] (hsimple : G.IsSimple) (hΦ : ContDiffAt ℂ 2 (polPhi r.S r.chart r.terms.E) 0)
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hE₀ : 0 < E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ)
+    (P : LBond (zoneT r.S r.Q univ j r.le_k) → LBond (zoneT r.S r.Q univ j r.le_k) → ℂ)
+    (hP : ∀ B₁ B₂ : LBond (zoneT r.S r.Q univ j r.le_k) → G.lieCSubmodule hG,
+      polForm r.S r.chart r.terms.E B₁ B₂ =
+        ∑ b, ∑ b', P b b' *
+          Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) :
+    |polarisationBeta (d := 2) f - N * (Cover.polBeta r.S r.Q r.le_k P).re| ≤
+      N * (6 * (polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ ((R₀.L : ℝ) ^ m₀) *
+        Real.exp (-(min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4) * c / 4))) := by
+  rw [polarisationBeta]
+  simpa [← invTensor_eq_polarisationTensor, invTensor] using
+    r.abs_polarisationMoment_sub_le hpp hsimple hΦ hα₀ hα₁ hE₀ hκ P hP 0 1 0 1
+
 include r in
 /-- **Core `prop:polarisation`(iii) for the functions given by regular terms**: the polarisation
 of `f` vanishes on the gradients, `Π_f(dl, B) = 0`. -/
@@ -107,11 +210,6 @@ theorem polarisation_bondGradient_eq_zero (hGc : IsClosed G.mats)
   exact r.polarisation_bondGradient (r.contDiffAt_polPhi hGc hconn hP₀ hα₀ hα₁) P hP hward l B
 
 end RegularTermsPresentation
-
-/-- Upstream's tensor `invTensor` is our `polarisationTensor` in four dimensions. -/
-theorem invTensor_eq_polarisationTensor (μ ν κ l : Fin 4) :
-    invTensor μ ν κ l = polarisationTensor μ ν κ l :=
-  rfl
 
 omit [NeZero N] in
 /-- `|N Re z| ≤ N k e` when `‖z‖ ≤ k e`. -/
@@ -143,7 +241,7 @@ theorem exists_polarisationKernel_bounds (hG : G.LieInput) (hGc : IsClosed G.mat
             polarisationBeta (d := 2) f * polarisationTensor μ ν κ' l| ≤
           C * Real.exp (-δ * c / 4) := by
   obtain ⟨a₆, C₂₀, δ, Ct, -, -, hδ, -, hpol⟩ :=
-    prop_polarisation G hG hGc hconn R₀ P₀ hP₀ (hsimple.simpleLie hG)
+    Cover.prop_polarisation_property G hG hGc hconn R₀ P₀ hP₀ (hsimple.simpleLie hG)
   set δ₄ := min δ ((R₀.L : ℝ) ^ m₀)⁻¹ / 4 with hδ₄_def
   have hδ₄ : 0 < δ₄ := by
     have : (0 : ℝ) < (R₀.L : ℝ) ^ m₀ := by exact_mod_cast pow_pos R₀.Lpos _
@@ -154,15 +252,20 @@ theorem exists_polarisationKernel_bounds (hG : G.LieInput) (hGc : IsClosed G.mat
   set E := 51 * 5040 * (4 / δ₄) ^ 7 * Real.exp (5 * δ₄ / 2) * A with hE_def
   refine ⟨N * (|A| + 18 * |E|), δ₄, by positivity, hδ₄, ?_⟩
   intro j c _ f r μ ν
-  obtain ⟨P, hP, -, hdec, -, -, -, h0, h1, h2⟩ := hpol r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
+  obtain ⟨P, hP, -, hdec, -, -, -, h0, h1, -⟩ := hpol r.S r.Q r.L_eq r.sameNumbers r.ϱ_le
     r.blockSize_le r.βd_le r.one_le r.le_k r.chart hα₀ hα₁ hE₀ hκ r.terms
   have hc : ((nn (hS r.S) r.S.mT r.S.k j : ℕ) : ℝ) = c := by exact_mod_cast r.nn_eq
   have hexp : Real.exp (-(δ₄ * c / 4)) = Real.exp (-δ₄ * c / 4) := by ring_nf
   have hdec' := fun μ ν y i ↦ polK_decay r.S r.Q r.le_k P (by positivity) hdec μ ν y i
-  simp only [r.L_eq, r.mM_eq, hc] at hdec' h0 h1 h2
-  simp only [← hδ₄_def, ← hA_def, ← hE_def, hexp] at hdec' h0 h1 h2
+  simp only [r.L_eq, r.mM_eq, hc] at hdec' h0 h1
+  simp only [← hδ₄_def, ← hA_def, ← hE_def, hexp] at hdec' h0 h1
   have hΦ := r.contDiffAt_polPhi hGc hconn hP₀ hα₀ hα₁
   have hsum := r.sum_polarisationKernel_mul_eq hsimple hΦ P hP
+  have hμν := fun κ' l ↦
+    r.abs_polarisationMoment_sub_le hpol hsimple hΦ hα₀ hα₁ hE₀ hκ P hP μ ν κ' l
+  have h01 := r.abs_polarisationBeta_sub_le hpol hsimple hΦ hα₀ hα₁ hE₀ hκ P hP
+  rw [show polarisationMomentConst a₆ C₂₀ δ Ct α₀ α₁ E₀ ((R₀.L : ℝ) ^ m₀) = E from rfl,
+    ← hδ₄_def] at hμν h01
   set X := Real.exp (-δ₄ * c / 4)
   have hX : 0 ≤ X := (Real.exp_pos _).le
   clear_value X E A
@@ -172,13 +275,6 @@ theorem exists_polarisationKernel_bounds (hG : G.LieInput) (hGc : IsClosed G.mat
     rw [mul_assoc (N : ℝ), ← mul_assoc k]
     refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ hX) hN
     nlinarith [le_abs_self E, abs_nonneg A, abs_nonneg E]
-  -- the moments of the order `2`
-  have hM (μ ν κ' l : Fin 4) : polarisationMoment f μ ν κ' l =
-      N * (∑ y, polK r.S r.Q r.le_k P μ ν y * ((nc y κ' : ℂ) * (nc y l : ℂ))).re := by
-    have := hsum μ ν fun v ↦ (v κ' : ℝ) * (v l : ℝ)
-    simp only [Complex.ofReal_mul, Complex.ofReal_intCast] at this
-    rw [← this, polarisationMoment]
-    exact Finset.sum_congr rfl fun x _ ↦ by rw [smul_eq_mul, mul_comm]
   refine ⟨?_, ?_, fun κ' ↦ ?_, fun κ' l ↦ ?_⟩
   · -- the decay
     refine (isExpDecay_of_forall_le (C := N * A) hδ₄.le fun x i ↦ ?_).mono
@@ -197,27 +293,14 @@ theorem exists_polarisationKernel_bounds (hG : G.LieInput) (hGc : IsClosed G.mat
     simp only [Complex.ofReal_intCast] at this
     rw [this]
     exact (abs_natCast_mul_re_le (h1 μ ν κ')).trans (hbound zero_le_two (by norm_num))
-  · -- the moments of the order `2`, with `β(f)` the moment `(0, 1, 0, 1)`
-    set b := ∑ x, polK r.S r.Q r.le_k P 1 2 x * ((nc x 1 : ℂ) * (nc x 2 : ℂ))
-    have hre {z : ℂ} {t : ℝ} (h : ‖z - b * t‖ ≤ 6 * (E * X)) : |z.re - b.re * t| ≤ 6 * (E * X) := by
-      rw [← Complex.re_mul_ofReal, ← Complex.sub_re]
-      exact (Complex.abs_re_le_norm _).trans h
-    have hμν := hre (h2 μ ν κ' l)
-    have h01 := hre (h2 0 1 0 1)
+  · -- the moments of the order `2`, through upstream's coefficient `β` in the directions `1, 2`
     have hT : |polarisationTensor μ ν κ' l| ≤ 2 := abs_invTensor_le μ ν κ' l
-    rw [show invTensor 0 1 0 1 = 1 by simp [invTensor], mul_one] at h01
-    rw [polarisationBeta, hM, hM, ← invTensor_eq_polarisationTensor]
-    rw [← invTensor_eq_polarisationTensor] at hT
     refine le_trans ?_ (hbound (by norm_num) le_rfl)
-    rw [show (18 : ℝ) * (E * X) = 6 * (E * X) + 2 * (6 * (E * X)) by ring, mul_assoc,
-      ← mul_sub, abs_mul, Nat.abs_cast]
-    refine mul_le_mul_of_nonneg_left ?_ hN
-    set Z := (∑ y, polK r.S r.Q r.le_k P μ ν y * ((nc y κ' : ℂ) * (nc y l : ℂ))).re
-    set Z₀ := (∑ y, polK r.S r.Q r.le_k P 0 1 y * ((nc y 0 : ℂ) * (nc y 1 : ℂ))).re
-    set T := invTensor μ ν κ' l
-    rw [show Z - Z₀ * T = (Z - b.re * T) - T * (Z₀ - b.re) by ring]
-    refine (abs_sub _ _).trans (add_le_add hμν ?_)
-    rw [abs_mul]
-    exact mul_le_mul hT h01 (abs_nonneg _) zero_le_two
+    set b := (N : ℝ) * (Cover.polBeta r.S r.Q r.le_k P).re
+    refine (abs_sub_le _ (b * polarisationTensor μ ν κ' l) _).trans ?_
+    rw [← sub_mul, abs_mul, abs_sub_comm b]
+    calc _ ≤ N * (6 * (E * X)) + N * (6 * (E * X)) * 2 :=
+          add_le_add (hμν κ' l) (mul_le_mul h01 hT (abs_nonneg _) ((abs_nonneg _).trans h01))
+      _ = N * (18 * (E * X)) := by ring
 
 end CoreLean.WilsonLoop
