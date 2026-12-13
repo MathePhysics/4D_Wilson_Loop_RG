@@ -974,6 +974,7 @@ import CoreLean.WilsonLoop.Proof.LevelThreshold
 import CoreLean.WilsonLoop.Proof.Lift
 import CoreLean.WilsonLoop.Proof.LogBound
 import CoreLean.WilsonLoop.Proof.LoopDistance
+import CoreLean.WilsonLoop.Proof.LoopLengths
 import CoreLean.WilsonLoop.Proof.LoopSymmetry
 import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.Normalisation
@@ -994,6 +995,7 @@ import CoreLean.WilsonLoop.Proof.SmallLoops
 import CoreLean.WilsonLoop.Proof.SoftTestFunction
 import CoreLean.WilsonLoop.Proof.SquareProperties
 import CoreLean.WilsonLoop.Proof.StepFactor
+import CoreLean.WilsonLoop.Proof.StoppingEstimates
 import CoreLean.WilsonLoop.Proof.StoppingIndex
 import CoreLean.WilsonLoop.Proof.Symmetries
 import CoreLean.WilsonLoop.Proof.TorusDist

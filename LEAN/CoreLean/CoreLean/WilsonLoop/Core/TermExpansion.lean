@@ -532,12 +532,12 @@ theorem hasSum_weight_smul_expect (h : 𝔈.totalMass ≠ ∞) {f : V → E}
 `‖a ℓ‖ ≤ A ω ℓ` on the terms of positive mass, `ω ℓ₀ = 1`, and
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ω ℓ ≤ δ Z_{ℓ₀}` with a summable family `Z_ℓ ω ℓ`, then
 `‖∑_ℓ w_ℓ a ℓ‖ ≤ A (1 + δ)`.  See `CoreLean.WilsonLoop.norm_tsum_weights_le`. -/
-theorem norm_tsum_weight_smul_le [DecidableEq 𝔈.Index] (h0 : 𝔈.totalMass ≠ 0)
+theorem norm_tsum_weight_smul_le (h0 : 𝔈.totalMass ≠ 0)
     (h : 𝔈.totalMass ≠ ∞) {ℓ₀ : 𝔈.Index} {ω : 𝔈.Index → ℝ} {a : 𝔈.Index → E} {A δ : ℝ}
     (hA : 0 ≤ A) (hδ : 0 ≤ δ) (hω₀ : ω ℓ₀ = 1)
     (ha : ∀ ℓ, 𝔈.mass ℓ ≠ 0 → ‖a ℓ‖ ≤ A * ω ℓ)
     (hZω : Summable fun ℓ ↦ (𝔈.mass ℓ).toReal * ω ℓ)
-    (hweight : ∑' ℓ, (if ℓ = ℓ₀ then 0 else (𝔈.mass ℓ).toReal * ω ℓ) ≤
+    (hweight : ∑' ℓ, ({ℓ₀}ᶜ : Set 𝔈.Index).indicator (fun ℓ ↦ (𝔈.mass ℓ).toReal * ω ℓ) ℓ ≤
       δ * (𝔈.mass ℓ₀).toReal) :
     ‖∑' ℓ, 𝔈.weight ℓ • a ℓ‖ ≤ A * (1 + δ) := by
   have hS := (𝔈.hasSum_mass_toReal h).tsum_eq
