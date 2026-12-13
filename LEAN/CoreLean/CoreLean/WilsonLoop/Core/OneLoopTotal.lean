@@ -212,7 +212,7 @@ The proof is the source's: `ln(1/|ξ|²) = ln(1/η_k²) + ln(1/|p + l|²)`; the 
 `sup ‖R_0‖ Σ_l ‖ĉ(l)‖² ≤ sup ‖R_0‖ C(0)² |c|²`.  The source bounds the last sum by
 `γ'_1 |v(p)|² |c|²` (`S-eq:coarse-action-bounds`); the bound by `C(0)²` comes from the same
 summability.  It uses no
-result of the maintainers' HOLD (Core §10–11): the lift of the bare polarisation to the level `k`
+result of Core `sec:variational`: the lift of the bare polarisation to the level `k`
 (`S-lem:level-lift`(iv), which rests on Core `thm:background-field` and `lem:minimal-sums`) is part
 of Steps 1–2 (`exists_gaussianTotal_symbol_sub_windowForms_le`), not of this statement. -/
 theorem exists_norm_bareFromTopForm_sub_le {c₀ : ℝ}
@@ -404,8 +404,8 @@ theorem IsCurrentTermSymbol.isLevelSymbol {R : (Fin 4 → ℝ) → Matrix (Fin 4
 (`currentTotalConst`), for every momentum `p ≠ 0` of `T^{(k)}`.  The proof is the source's:
 the symbols have the relations `S-eq:level-symbols` with `α = 1/4` and `ε = 0`
 (`IsCurrentTermSymbol.isLevelSymbol`), and `S-lem:level-sums` (`norm_sum_symbolForm_levelField_le`)
-gives the bound.  It uses no result of the maintainers' HOLD; `S-prop:current-terms`, whose proof
-rests on Core `def:unit-form` (Core §10–11, HOLD), enters only through the hypothesis on `R`, which
+gives the bound.  `S-prop:current-terms`, whose proof rests on Core `def:unit-form`, enters only
+through the hypothesis on `R`, which
 Steps 1–2 supply (`exists_gaussianTotal_symbol_sub_windowForms_le`). -/
 theorem norm_currentTotalForm_le (S : Scales) {k : ℕ} (hk : k ≤ S.mT + S.k)
     {R : ℕ → (Fin 4 → ℝ) → Matrix (Fin 4) (Fin 4) ℂ} {C : ℝ} (hC : 0 ≤ C)
@@ -451,10 +451,14 @@ This composes, in the form in which Step 3 uses them, the following steps of the
 * the properties of the limits: `S-prop:top-level` (`‖Π_{F_k}(p)‖ ≤ C_T(𝒦)`),
   `S-prop:bare-polarisation` and `S-prop:current-terms` (with steps (e), (f) of its proof).
 
-**HOLD.**  This statement depends on results of the maintainers' HOLD: `S-lem:level-lift`(i) and
-(iv) rest on Core `thm:background-field` (l.6931) and `lem:minimal-sums`; `S-prop:top-level` on
-Core `thm:background-field` through `S-lem:top-taylor`; `S-prop:current-terms` on Core
-`def:unit-form` (l.7796).  It is left as a sorry.
+**Status.**  `S-lem:level-lift`(i) and (iv) are proved
+(`eventually_exists_chainMinimiser_eq_gauge_levelMinimiser`,
+`polarisationForm_comp_chainMinimiser`), and Core `thm:background-field` at the trivial base is
+available
+(`RetainedVariational.exists_trivialBackgroundField`).  What is not formalised is the Landau-gauge
+configuration `U(τ)`, the operators of the levels on our lattice, the symbols built from them, and
+the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:current-terms` about
+those symbols.  It is left as a sorry.
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
 `F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here, since
