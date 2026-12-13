@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.LevelLandauConfig
 
@@ -55,9 +56,13 @@ total (`exists_gaussianTotal_symbol_sub_oneLoop_le`).
   `blochCurrentTerm`), at the configuration `U(τ) = e^{i a_0 𝓗_k(τ B)}` in the Landau gauge.  The
   form of the unit lattice (`unitForm`), the data and normalisations of the levels on the tori of
   the chain (`ZeroCouplingSetting.levelUnitData`, `levelNormalisation`), the moved minimiser
-  (`ZeroCouplingSetting.chainMinimiser`), and `gaussianTotal`, `levelSymbol` are defined.  What is
-  not yet defined is the restriction of `log Z^{(j)}` to the Bloch cosets on these concrete
-  operators, so the functionals `F_k`, `𝒥^{(j)}` on the cosets, their symbols and `Ψ̃_0` are not
+  (`ZeroCouplingSetting.chainMinimiser`), and `gaussianTotal`, `levelSymbol` are defined, and so
+  is the restriction of `log Z^{(j)}` to the Bloch cosets (`Core/BlochNormalisation.lean`:
+  `ZeroCouplingSetting.levelBlochLogNormalisation`, with the identity
+  `log Z^{(j)} = log Z^{(j)}_{ℤp} + Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪` at a configuration invariant under
+  `T_p` and its telescoping, `ZeroCouplingSetting.sum_log_levelNormalisation_eq_add`).  What is
+  missing is the configuration `U(τ)`, its invariance under `T_p`, and the concrete data of the
+  levels on which the functionals `F_k`, `𝒥^{(j)}` are built, so their symbols and `Ψ̃_0` are not
   available.  Until they are, Steps 1–2 are stated with the three symbols
   existentially quantified, together with the properties which `S-prop:top-level`,
   `S-prop:bare-polarisation` and `S-prop:current-terms` prove of them: one statement, implied by
@@ -462,9 +467,11 @@ the propositions `S-prop:top-level`, `S-prop:bare-polarisation` and `S-prop:curr
 those symbols.  It is left as a sorry.
 
 **Deviation.**  The source's symbols are definite objects, the limits of the polarisations of
-`F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here, since
-the restriction of `log Z^{(j)}` to the Bloch cosets on the operators of the construction, from
-which they are built, is not yet defined (see the module docstring).  The statement
+`F_k`, `F_0` and `𝒥^{(j)}` on the cosets at `U(τ)`; they are existentially quantified here.  The
+restriction of `log Z^{(j)}` to the Bloch cosets is defined at any configuration
+(`ZeroCouplingSetting.levelBlochLogNormalisation`, with its identity at an invariant configuration
+`ZeroCouplingSetting.log_levelNormalisation_eq_add_sum`), but the configuration `U(τ)` and the
+levels of the construction on which the functionals `F_j` are built are not yet.  The statement
 is implied by the source's; splitting it into its three propositions needs those definitions. -/
 theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
@@ -490,6 +497,10 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   have _ := @ZeroCouplingSetting.chainLandauConfig
   have _ := @eventually_levelNormalisation_chainLandauConfig
   have _ := @levelLandauConfig_translate
+  -- Step 1: the restriction of `log Z^{(j)}` to the Bloch cosets of `p`, the identity
+  -- `log Z^{(j)} = log Z^{(j)}_{ℤp} + Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪` at a configuration invariant under
+  -- the translations fixing `p`, and its telescoping by the abstract coset machinery
+  have _ := @ZeroCouplingSetting.sum_log_levelNormalisation_eq_add.{0, 0, 0}
   sorry
 
 end CoreLean.WilsonLoop

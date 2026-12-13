@@ -40,6 +40,7 @@ import CoreLean.WilsonLoop.Core.BackgroundConditioning
 import CoreLean.WilsonLoop.Core.BackgroundFieldAnalytic
 import CoreLean.WilsonLoop.Core.BackgroundFieldContinuity
 import CoreLean.WilsonLoop.Core.BackgroundOperators
+import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.BlockAverageAnalytic
 import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 import CoreLean.WilsonLoop.Core.BlockAverageLocality

@@ -61,11 +61,14 @@ with `T_p = ker ψ₀`.  The operators of the construction on the tori of the ch
   restriction to the blocks is an input here (`logZ`).  For a normalisation which is a
   determinant of an operator commuting with `T_p`, the logarithm is the sum of its restrictions to
   the cosets (`Representation.IsKerIntertwining.log_det_eq_add_sum_nonzeroBlochPairs`).
-* **Not here.**  The rest of `S-eq:window-identity` (`𝓛_k = Σ_j log Z^{(j)} + const` from
-  `S-prop:gaussian-total`, the restriction of `log Z^{(j)}` to the cosets, and the term of `ℤp`)
-  waits on the operators of the construction on the tori of the chain and on the configuration
-  `U(τ) = e^{i a_0 𝓗_k(τB)}` invariant under `T_p` along which Step 1 differentiates, as do the
-  statements of Steps 1–3 of `S-prop:one-loop-window` about them.
+* **Not here.**  The restriction of `log Z^{(j)}` to the cosets, the identity
+  `log Z^{(j)} = log Z^{(j)}_{ℤp} + Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪` at a configuration invariant under
+  `T_p`, and this telescoping instantiated with it are in `Core/BlochNormalisation.lean`
+  (`ZeroCouplingSetting.sum_log_levelNormalisation_eq_add`).  The rest of `S-eq:window-identity`
+  (`𝓛_k = Σ_j log Z^{(j)} + const` from `S-prop:gaussian-total`, and the term of `ℤp`) waits on
+  the data of the levels of the construction and on the configuration `U(τ) = e^{i a_0 𝓗_k(τB)}`
+  invariant under `T_p` along which Step 1 differentiates, as do the statements of Steps 1–3 of
+  `S-prop:one-loop-window` about them.
 
 ## References
 
@@ -200,9 +203,11 @@ def blochCurrentTerm (logZ : ℕ → Finset (AddChar G ℂ ⧸ AddSubgroup.zmult
 `S-eq:window-identity` which follows from `S-eq:current-term`.  On the cosets `𝒪 ≠ ℤp` the sum of
 the logarithms of the normalisations of the first `k` steps is `F_k - F_0 + 𝒥_k`,
 `Σ_{j<k} Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪 = F_k - F_0 + Σ_{j<k} Σ_{𝒪 ≠ ℤp} 𝒥^{(j)}_𝒪`, by the definition
-of the terms of the current, for any `logZ`.  The rest of `S-eq:window-identity` (the gaussian
-total `𝓛_k`, the restriction of `log Z^{(j)}` to the cosets, the term of `ℤp`, and the
-coefficients of the second order) waits on the operators of the chain. -/
+of the terms of the current, for any `logZ`.  With `logZ` the restriction of `log Z^{(j)}` to the
+cosets it is `ZeroCouplingSetting.sum_log_levelNormalisation_eq_add`
+(`Core/BlochNormalisation.lean`).
+The rest of `S-eq:window-identity` (the gaussian total `𝓛_k`, the term of `ℤp`, and the
+coefficients of the second order) waits on the data of the levels of the chain. -/
 theorem sum_sum_log_eq_sumBlochLevelFunctional_add
     (logZ : ℕ → Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀) → ℝ) (k : ℕ) :
     ∑ j ∈ range k, ∑ O ∈ ψ₀.nonzeroBlochPairs, logZ j O =
