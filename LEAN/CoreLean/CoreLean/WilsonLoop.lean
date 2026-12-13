@@ -315,6 +315,7 @@ import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
+import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 import CoreLean.WilsonLoop.Core.RComponent
 import CoreLean.WilsonLoop.Core.RComponentComm
 import CoreLean.WilsonLoop.Core.RDecomposition
@@ -360,6 +361,7 @@ import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SequenceOperatorsDilation
 import CoreLean.WilsonLoop.Core.SequenceSupport
 import CoreLean.WilsonLoop.Core.SequenceTorusBridge
+import CoreLean.WilsonLoop.Core.SequenceTranslation
 import CoreLean.WilsonLoop.Core.SequenceTruncate
 import CoreLean.WilsonLoop.Core.ShortBox
 import CoreLean.WilsonLoop.Core.SignedPermPairTransport
