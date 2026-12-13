@@ -1,8 +1,9 @@
-import CoreLean.WilsonLoop.Core.FieldAverageLinear
+import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 
 /-!
 # The bare polarisation
@@ -16,15 +17,13 @@ On the bare torus `(ℤ/K)^4`, at the label `q` of a momentum `ξ`, the function
 `-Σ_{𝒪 ≠ ℤξ} F_{0,𝒪}(e^{ib})` of `S-def:level-functionals` at the level `0` (the Hessian `h(U)`
 compressed off the range of the covariant derivative `D_U`, and `D_U` itself) is formed at the
 average of `b` over the translations `T_ξ` which fix the plane wave of `q`, as the parts of the
-window identity are (`ZeroCouplingSetting.windowConfig`).  Its symbol at the plane wave of `q`
-(`planeWaveSymbol`) is the coset sum `|T|⁻¹ Π^{(K)}_{-F_0}` of `S-sec:symbols`, and `Ψ_0(ξ)` is its
-limit as the side `K` of the torus grows through the sides of which `ξ` is a momentum
-(`torusSides`, `S-lem:infinite-volume`).
+window identity are (`ZeroCouplingSetting.windowConfig`; `bareCosetFunctional`).  Its symbol at the
+plane wave of `q` (`planeWaveSymbol`) is the coset sum `|T|⁻¹ Π^{(K)}_{-F_0}` of `S-sec:symbols`
+(`bareCosetSymbol`), and `Ψ_0(ξ)` is its limit as the side `K` of the torus grows through the
+sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
 
 ## Main definitions
 
-* `bareCosetFunctional hG q b`: `-Σ_{𝒪 ≠ ℤξ} F_{0,𝒪}(e^{ib})` on the bare torus.
-* `bareCosetSymbol G K ξ`: its symbol at the plane wave of the label of `ξ` on `(ℤ/K)^4`.
 * `bareSymbol G ξ`: `Ψ_0(ξ)`, the limit of `bareCosetSymbol G K ξ` along `torusSides {ξ}`.
 * `bareCurlSymbol G ξ`: `Ψ̃_0(ξ)`, the factor of `Ψ_0` through the curl (`Matrix.curlFactor`),
   with `c ln(1/|ξ|²) · 1` on the complement of the range of the curl, and at the momenta
@@ -34,8 +33,8 @@ limit as the side `K` of the torus grows through the sides of which `ξ` is a mo
 
 * `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`);
   **sorried**.
-* `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`;
-  **sorried**.
+* `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
+  the limit of the same on each torus (`annihilates_bareCosetSymbol`).
 * `half_smul_conjTranspose_curlMatrix_mul_bareCurlSymbol_mul_curlMatrix`: `Ψ_0 = ½ d̂^* Ψ̃_0 d̂`
   at every momentum `ξ ≠ 0` of a torus in `[-π, π]⁴`, from Step 4.
 * `isBarePolarisationSymbol_bareCurlSymbol`: `S-prop:bare-polarisation`, `S-eq:bare-polarisation`;
@@ -83,42 +82,7 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N]
 
-/-! ### The bare functional on the cosets and its symbol -/
-
-section Functional
-
-variable {G : GaugeGroup N} (hG : G.LieInput) {K : ℕ} [NeZero K]
-
-/-- **The bare configuration read on the fields of the cosets of `ξ`** (Supplement
-`S-prop:bare-polarisation`, `S-sec:symbols`, "Cosets"): `e^{ib}` at the average of `b` over the
-translations `T_ξ` which fix the plane wave of `q` (`planeWaveAverage`), as a configuration of the
-bare torus. -/
-abbrev bareCosetConfig (q : Site K) (b : Fin 4 × Site K → LieSpace hG) : Config N K :=
-  (expField hG 1 (planeWaveAverage _ q b)).toConfig
-
-/-- **The bare functional on the cosets `𝒪 ≠ ℤξ`** (Supplement `S-prop:bare-polarisation`:
-"`-F_0` … on the bare lattice, coset by coset"; `S-def:level-functionals` at the level `0`):
-`-Σ_{𝒪 ≠ ℤξ} F_{0,𝒪}(e^{ib})` (`sumBlochLevelFunctional` at `j = 0`), with the Hessian
-`h(U) = (1 - Π_D) Δ(U) (1 - Π_D)` (`gaugeInvariantHessian`) and the covariant derivative `D_U`
-(`covariantDerivative`) of the bare torus at `U = bareCosetConfig hG q b`, the translations of the
-torus acting on itself.  At the level `0` the averages `Q̃_j` do not enter. -/
-def bareCosetFunctional (q : Site K) (b : Fin 4 × Site K → LieSpace hG) : ℝ :=
-  -sumBlochLevelFunctional (fun _ ↦ bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-    (fun _ ↦ siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
-    (gaugeInvariantHessian hG (bareCosetConfig hG q b))
-    (fun _ ↦ covariantDerivative hG 1 (bareCosetConfig hG q b)) (fun _ ↦ LinearMap.id) 0
-
-end Functional
-
 variable (G : GaugeGroup N) [CompactSpace G.carrier]
-
-/-- **The coset sum of the bare functional at the momentum `ξ`** (Supplement `S-sec:symbols`,
-"Symbols": `|T|⁻¹ Π^{(K)}_{-F_0}(ξ)` on the bare torus `(ℤ/K)^4`): the symbol of
-`bareCosetFunctional` at the plane wave of the label of momentum `ξ`; `0` at the momenta of no
-label and at `ξ ≡ 0`, where no cosets are formed. -/
-def bareCosetSymbol (K : ℕ) [NeZero K] (ξ : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
-  atMomentum (K := K) (fun q ↦ if q = 0 then 0 else
-    planeWaveSymbol (bareCosetFunctional G.lieInput_of_compactSpace q) q) ξ
 
 /-- **The bare symbol `Ψ_0(ξ)`** (Supplement `S-prop:bare-polarisation`: the symbol of the
 polarisation of `-F_0` on the bare lattice, the limit of the coset sums of `S-sec:symbols`): the
@@ -159,11 +123,13 @@ theorem tendsto_bareCosetSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple
 "`Ψ_0 v̌ = 0` and `Ψ_0` is Hermitian", by the gauge invariance of `F_0` under the gauge
 transformations which commute with `T_ξ` and the simplicity of the Lie algebra, which removes the
 first-order term): at every momentum `ξ` of a torus, `Ψ_0(ξ) v = 0` and `v^* Ψ_0(ξ) = 0` for
-`v = d1sym ξ` (base phases). -/
+`v = d1sym ξ` (base phases): the limit of the coset sums (`tendsto_bareCosetSymbol`), each of
+which annihilates `v` (`annihilates_bareCosetSymbol`), a closed condition. -/
 theorem annihilates_bareSymbol [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     {ξ : Fin 4 → ℝ} (hξ : (torusSides {WithLp.toLp 2 ξ}).NeBot) :
-    (bareSymbol G ξ).Annihilates (d1sym ξ) := by
-  sorry
+    (bareSymbol G ξ).Annihilates (d1sym ξ) :=
+  (isClosed_setOf_annihilates (d1sym ξ)).mem_of_tendsto (tendsto_bareCosetSymbol G hsimple ξ)
+    (.of_forall fun K ↦ annihilates_bareCosetSymbol G hsimple K ξ)
 
 /-- **`Ψ_0 = ½ d̂^* Ψ̃_0 d̂`** (Supplement `S-prop:bare-polarisation`, Step 4, with the factor `½`
 of the indexing by all pairs): at every momentum `ξ ≠ 0` of a torus in `[-π, π]^4`. -/
