@@ -72,9 +72,30 @@ abbrev levelSeq (n m j : ℕ) (hj : j ≤ n) : SeqDom :=
   RetainedUnit.oldSeq (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1)
     (Nat.succ_le_succ hj)).toSeqDom j
 
+@[simp]
 theorem levelUnitData_S (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
     (P.levelUnitData n m j hj U).S = P.levelSeq n m j hj :=
   rfl
+
+/-- The scale of the data of the level `j` is `j`. -/
+@[simp]
+theorem levelUnitData_n (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).n = j :=
+  rfl
+
+/-- The old sequence of a level has the length of the chain. -/
+@[simp]
+theorem levelSeq_k (n m j : ℕ) (hj : j ≤ n) : (P.levelSeq n m j hj).k = (P.chainScales n m).k :=
+  rfl
+
+/-- **The scale of the data of a level is at most the length of its sequence**, the hypothesis
+`d.n ≤ d.S.k` of the covariance of the data. -/
+theorem levelUnitData_n_le (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).n ≤ (P.levelUnitData n m j hj U).S.k := by
+  have := P.succ_le_chainScales_k m (Fin.last n)
+  simp only [Fin.val_last] at this
+  simp only [levelUnitData_n, levelUnitData_S, levelSeq_k]
+  omega
 
 /-- The fine lattice of the level is that of the torus. -/
 theorem size_eq_N0_levelSeq (n m j : ℕ) (hj : j ≤ n) :
@@ -284,11 +305,7 @@ theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j �
     (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))) :
     P.levelCurrentGradient n m j hj q O 1 = 0 := by
-  have hn : (P.levelUnitData n m j hj 1).n ≤ (P.levelUnitData n m j hj 1).S.k := by
-    have := P.succ_le_chainScales_k m (Fin.last n)
-    change j ≤ (P.chainScales n m).k
-    simp only [Fin.val_last] at this
-    omega
+  have hn := P.levelUnitData_n_le n m j hj 1
   have hd : (P.levelUnitData n m j hj 1).HasMeanTransports :=
     UnitFormData.hasMeanTransports_of_U_eq_one P.isLogRadius.pos.le
       (P.levelUnitData_one_U n m j hj) hn

@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.StepFormCovariance
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 
@@ -21,8 +20,8 @@ and the determinants of the blocks agree (`Representation.det_blochBlockMap_of_a
 
 At data fixed by the constant gauge transformations (such as `U = 1`, `J = 0`) and along a space
 of currents which they preserve, `𝓕_𝒪` is invariant under the isometries `Ad_w` of the currents,
-so its gradient `Θ_𝒪` at `0` is fixed by them (`LinearIsometryEquiv.map_gradient_of_comp_eq`), and
-vanishes for a simple group (`GaugeGroup.IsSimple.eq_zero_of_forall_adL2_const_apply_eq`):
+so its gradient `Θ_𝒪` at `0` vanishes for a simple group
+(`GaugeGroup.IsSimple.gradient_eq_zero_of_adL2_const_invariant`):
 `UnitFormData.currentGradient_eq_zero`.
 
 ## Main definitions
@@ -45,7 +44,6 @@ vanishes for a simple group (`GaugeGroup.IsSimple.eq_zero_of_forall_adL2_const_a
 -/
 
 open Representation
-open scoped Gradient
 
 noncomputable section
 
@@ -74,6 +72,13 @@ def starAd (hu : ∀ x, u x ∈ G.carrier) :
   adL2 hG fun b ↦ ⟨d.siteGauge u b.1.2, siteGauge_mem hu _⟩
 
 variable {hG d}
+
+omit [NeZero N] [NeZero (L * m)] in
+@[simp]
+theorem ofLp_starAd_apply (hu : ∀ x, u x ∈ G.carrier) (f : LieSpace.L2 hG d.sets.starBonds)
+    (b : d.sets.starBonds) :
+    (d.starAd hG hu f).ofLp b = adHom hG ⟨d.siteGauge u b.1.2, siteGauge_mem hu _⟩ (f.ofLp b) :=
+  rfl
 
 omit [NeZero N] in
 /-- **`Γ_β = C^* β C` is covariant for a covariant pair of forms**: if
@@ -126,7 +131,13 @@ conjugate (`stepGamma_gauge`, `Representation.det_blochBlockMap_of_apply_eq`).
 The source's step (b) claims the identity for every gauge transformation `g`, with no condition.
 Without the invariance of `Ad_v` under `T_p` the blocks of the two operators are not conjugate in
 general (`Ad_v` need not map a Bloch block to itself), so the general claim is not proved here;
-that it fails is tentative.  Step (c) uses it at constant `u`, where `hv` holds. -/
+that it fails is tentative.  The condition `hv` is the one under which `currentLogDet` is the
+source's `𝓕`: the source's `𝓕_𝒪` lives on the coset `X_𝒪`, and `Ad_v` preserves `X_𝒪` exactly
+when it commutes with `T_p`; so "every `g`" reads as "every `g` preserving `X_𝒪`".  This covers
+the uses of the source: the constant `u` of step (c) ("`Θ(1) = Ad(u)Θ(1)`"), and the
+non-constant `g = e^{itω'}` with `ω'` of momentum in `ℤp`, invariant under `T_p`, by which
+"`Θ₁` annihilates gradients" (step (c)) and by which `𝒥^{(j)}` is gauge invariant in the proof of
+`S-prop:current-total`. -/
 theorem currentLogDet_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
     (hn : d.n ≤ d.S.k)
     (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
@@ -158,10 +169,10 @@ theorem currentLogDet_adL2_const (hd : d.HasMeanTransports) (hn : d.n ≤ d.S.k)
     d.currentLogDet hG hS φ ψ₀ O (adL2 hG (fun _ ↦ w) j) = d.currentLogDet hG hS φ ψ₀ O j := by
   have h := currentLogDet_gauge (u := fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hS := hS)
     (φ := φ) (ψ₀ := ψ₀) (O := O) hd (fun _ ↦ w.2) hn (fun _ _ _ ↦ rfl) j
+  -- `rw` cannot move `d.gauge _` to `d` here: `hS` is a proof about `d`; the fields can be moved
   change ({ d with U := d.U.gauge _, J := AdF1 _ d.J } : UnitFormData N L m).currentLogDet hG hS
     φ ψ₀ O _ = _ at h
-  rw [hU, hJ] at h
-  exact h
+  rwa [hU, hJ] at h
 
 variable (C : Submodule ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))))
 
@@ -171,26 +182,16 @@ invariant vector of the simple Lie algebra, hence zero"): for a simple group, at
 the transports read by the form are means, if `U^w = U` and `Ad_w J = J` for every `w ∈ G` (as at
 `U = 1`, `J = 0`), then the gradient `Θ_𝒪` of `𝓕_𝒪` at `0` along a space `C` of currents which the
 constant `Ad_w` preserve vanishes.  On `C`, `𝓕_𝒪` is invariant under the isometries `Ad_w`
-(`currentLogDet_adL2_const`), so `Θ_𝒪` is fixed by them
-(`LinearIsometryEquiv.map_gradient_of_comp_eq`). -/
+(`currentLogDet_adL2_const`), so its gradient at `0` vanishes
+(`GaugeGroup.IsSimple.gradient_eq_zero_of_adL2_const_invariant`). -/
 theorem currentGradient_eq_zero (hsimple : G.IsSimple) (hd : d.HasMeanTransports)
     (hn : d.n ≤ d.S.k)
     (hU : ∀ w : G.carrier, d.U.gauge (fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = d.U)
     (hJ : ∀ w : G.carrier, AdF1 (fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ)) d.J = d.J)
     (hC : ∀ w : G.carrier, ∀ c ∈ C, adL2 hG (fun _ ↦ w) c ∈ C) :
     d.currentGradient hG hS φ ψ₀ O C = 0 := by
-  set f := d.currentLogDetOn hG hS φ ψ₀ O C
-  have hfix (w : G.carrier) : adL2 hG (fun _ ↦ w) (∇ f 0).1 = (∇ f 0).1 := by
-    set e := adL2 hG (ι := Fin 4 × Site (SequenceAverages.N0 d.S)) fun _ ↦ w
-    have hmap : C.map (e : LieSpace.L2 hG _ →ₗ[ℝ] LieSpace.L2 hG _) = C :=
-      Submodule.eq_of_le_of_finrank_eq (Submodule.map_le_iff_le_comap.2 fun c hc ↦ hC w c hc)
-        (LinearEquiv.finrank_map_eq e.toLinearEquiv C)
-    set A : C ≃ₗᵢ[ℝ] C := (e.submoduleMap C).trans (LinearIsometryEquiv.ofEq _ _ hmap)
-    have hA : f ∘ A = f := funext fun c ↦ currentLogDet_adL2_const hd hn (hU w) (hJ w) c
-    have h := LinearIsometryEquiv.map_gradient_of_comp_eq A hA (x := 0) A.map_zero
-    exact congrArg Subtype.val h
-  have h0 := hsimple.eq_zero_of_forall_adL2_const_apply_eq hfix
-  rw [currentGradient, show ∇ f 0 = 0 from Subtype.ext h0, smul_zero]
+  rw [currentGradient, hsimple.gradient_eq_zero_of_adL2_const_invariant hC
+    fun w c ↦ currentLogDet_adL2_const hd hn (hU w) (hJ w) c, smul_zero]
 
 end UnitFormData
 
