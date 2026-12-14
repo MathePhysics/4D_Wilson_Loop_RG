@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.BareFeynmanGaugeIntegrand
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 import CoreLean.WilsonLoop.Core.OneLoopTotal
 import CoreLean.WilsonLoop.Core.TorusMomentumPolarisation
@@ -36,7 +36,8 @@ sides of which `ξ` is a momentum (`torusSides`, `S-lem:infinite-volume`).
   tori of large side the coset sums are the means over the momenta of one integrand with
   singularities of degree at most `3` (`S-sec:symbols`, "Symbols"; `S-prop:bare-polarisation`,
   Step 2), from the closed form of the bare functional near `0` and
-  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (**sorried**).
+  `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (from two **sorried**
+  leaves in `Core/BareFeynmanGaugeIntegrand.lean`).
 * `tendsto_bareCosetSymbol`: the coset sums converge (`S-lem:infinite-volume` for `F_0`), from the
   last statement (`IsInfiniteVolumeIntegrand.tendsto_atMomentum_limUnder`).
 * `annihilates_bareSymbol`: Step 4 of `S-prop:bare-polarisation`, `Ψ_0 v = 0` and `v^* Ψ_0 = 0`,
@@ -133,8 +134,10 @@ symbol is `K⁻⁴` times the sum over the fibres of the one-loop integrand `bar
 (`planeWaveSymbol_bareCosetFunctional_eq_sum`).  What remains is model-specific: on the tori of
 large side these sums are the means of one `𝓜` independent of the torus, with singularities of
 degree at most `3` (`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`,
-sorried); `bareFibreIntegrand` itself, the loop on the `1`-forms, need not be such an `𝓜`: by a
-hand computation, not checked in Lean, it has singularities of degree `4` fibre by fibre.  The
+through the integrand `bareFeynmanGaugeIntegrand` of the Feynman gauge determinant and two sorried
+leaves on its symbol); `bareFibreIntegrand` itself, the loop on the `1`-forms, need not be such
+an `𝓜`: by a hand computation, not checked in Lean, it has singularities of degree `4` fibre by
+fibre.  The
 labels with `2q = 0` are included: for the cosets `S-sec:symbols` asks only `p ≢ 0`, and the
 symbol is sesquilinear, the mean over the phases of the plane wave. -/
 theorem exists_isInfiniteVolumeIntegrand_planeWaveSymbol_bareCosetFunctional_eq_torusMean :

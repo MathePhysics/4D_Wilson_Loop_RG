@@ -28,7 +28,9 @@ families (`hasPlaneWaveFibreSum_bareCosetFunctional`).
 
 The remaining claim of Steps 1–3, that these sums are the means over the momenta of the tori of
 one function of the momenta with singularities of degree at most `3`, is
-`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand` (**sorried**).
+`exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`
+(`Core/BareFeynmanGaugeIntegrand.lean`), through a representative of the source's integrand with
+the loop on the `0`-forms.
 
 ## Main definitions
 
@@ -49,8 +51,6 @@ one function of the momenta with singularities of degree at most `3`, is
   symbol is `K⁻⁴` times the sum of `bareFibreIntegrand` over the fibres off `ℤψ_q`.
 * `planeWaveSymbol_bareCosetFunctional_eq_torusMean`: the same as a mean over the momenta, for any
   function on the momenta which restricts to `bareFibreIntegrand`.
-* `exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand`: **sorried**, on the tori
-  of large side these sums are the means of one integrand with singularities of degree at most `3`.
 
 ## Implementation notes
 
@@ -289,46 +289,5 @@ theorem planeWaveSymbol_bareCosetFunctional_eq_torusMean (q : Site K)
       torusMean (momentumMultiples (torusMomentum q)) M K := by
   rw [planeWaveSymbol_bareCosetFunctional_eq_sum,
     inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ hM]
-
-/-- **The sums of the one-loop integrand of the bare functional are the means of one
-infinite-volume integrand** (Supplement `S-prop:bare-polarisation`, Steps 1–3, and
-`S-sec:symbols`, "Symbols": `𝓜` is "the one-loop integrand of its Bloch form, with internal lines
-at the quasi-momenta `p'` and `p' + p`", with singularities of degree at most `3` at `ℓ = 0` and
-`ℓ = -ξ`): there is one function `M` of the internal momentum `ℓ` and the external momentum `ξ`,
-an infinite-volume integrand with singularities at `ℓ ∈ {0, ±ξ}` of degree at most `3`, such that
-on the tori of large side, at every label `q ≠ 0`,
-`torusMean (ℤp + 2πℤ⁴) (M · p_q) K = K⁻⁴ Σ_{χ ∉ ℤψ_q} bareFibreIntegrand hG q χ`.
-
-The source's integrand is that of the loop on the `0`-forms (Step 1: the rewriting
-`B_F + ½ log det(1 + S_D 𝒲)`), and it agrees with `bareFibreIntegrand`, the loop on the
-`1`-forms, only after summing over the fibres: `bareFibreIntegrand` itself has, by a hand
-computation not checked in Lean, singularities of degree `4` fibre by fibre, so the statement is
-about the sums.  Off the fibres of `ℤp` neither
-integrand sees the regularisations `P₀`, `Q₀` of the operators of the cosets, and at `U = 1` the
-blocks are the Fourier multipliers of translation invariant local operators, whose symbols do not
-depend on `K`.
-
-**Sorried**: the source's integrand, the identity of the sums and the bounds on the singularities
-are not formalised. -/
-theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G : GaugeGroup N)
-    [CompactSpace G.carrier] :
-    ∃ M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ,
-      IsInfiniteVolumeIntegrand {-1, 0, 1} 3 M ∧
-      ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
-        torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
-          ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
-            bareFibreIntegrand G.lieInput_of_compactSpace q χ := by
-  -- planned: the source's integrand of the loop on the `0`-forms, from the Feynman gauge
-  -- determinant `F_{0,𝒪} = ½ log det(𝐇 + D Dᵀ + Q₀)_𝒪 - ½ log det(1 + S_D 𝒲)_𝒪 - log det Γ̃_𝒪`
-  -- on each coset
-  have _ := @blochLevelFunctional_zero_eq_log_det_feynmanGauge.{0}
-  -- the operators of the closed form are analytic in `b` near `0`, invertible at `b = 0`
-  have _ := @isUnit_cosetFeynmanGaugeOperator_one.{0}
-  have _ := @analyticAt_cosetFeynmanGaugeOperator_apply.{0, 0}
-  have _ := @analyticAt_cosetFeynmanGaugeFactor_apply.{0, 0}
-  -- and commute with the translations `T_p`, so are block-diagonal over the cosets
-  have _ := @isKerIntertwining_cosetFeynmanGaugeOperator.{0}
-  have _ := @isKerIntertwining_cosetFeynmanGaugeFactor.{0}
-  sorry
 
 end CoreLean.WilsonLoop
