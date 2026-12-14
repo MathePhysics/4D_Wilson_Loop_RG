@@ -1,7 +1,7 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
+import CoreLean.WilsonLoop.Core.WindowCosetTerm
 
 /-!
 # The limit of the window identity along the chain
@@ -137,7 +137,8 @@ every step `n + 1` and every momentum `p ≢ 0` modulo `2π`, there are numbers 
 `|c^* Π̂_{ℤp}(q) c| ≤ ε(m) |c|²` for the symbol at the plane wave of the term of `ℤp`
 (`windowCosetTerm`) on every torus `𝕋_m` of the chain which admits the step, at the label `q` of
 momentum `p`.  The argument of the source does not use `2p ≢ 0`, and the statement does not assume
-it. -/
+it.  It follows from the bound of the source, `exists_windowCosetTerm_polarisationForm_le`, as the
+side of the top lattice grows (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`). -/
 theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       (fun i ↦ (p i : Real.Angle)) ≠ 0 →
@@ -145,17 +146,9 @@ theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G
           ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
-  -- Planned proof.  Each term of `windowCosetTerm` is `-log |det (L q)_{ℤp}| + log` of the
-  -- Gaussian integral of `Γ_{ℤp}`, which is `-½ log det Γ_{ℤp}` up to a constant
-  -- (`IsKerIntertwining.log_blochGaussianIntegral_eq`): `log det` of the block of `ℤp` of a family
-  -- of operators along `U(B)`.  Its polarisation is bounded by the dimension of the block, the
-  -- norm of the inverse of the block at `U = 1` and the norms of the first two derivatives of the
-  -- family (`norm_fderiv_fderiv_log_det_comp_le`).  The block has `addOrderOf q` fibres, a
-  -- number fixed by `p`, the inverses and the derivatives are bounded uniformly in `m`
-  -- (`S-lem:coercive-step`, `S-lem:top-taylor`), and the factor `K_m⁻⁴` of `planeWaveSymbol`
-  -- tends to `0`.
-  have _ := @norm_fderiv_fderiv_log_det_comp_le.{0, 0, 0}
-  sorry
+  filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L) hsimple] with P hP n p hp
+  obtain ⟨C, hC⟩ := hP n
+  exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le (hC p hp)
 
 /-- **The top level tends to its symbol** (Supplement `S-prop:one-loop-window`, Step 2: "the proof
 of `S-prop:top-level` shows that `|T^{(k)}|⁻¹ Π^{(m)}_{F_k}` converges to `Π_{F_k}(p₀)`"): in the
