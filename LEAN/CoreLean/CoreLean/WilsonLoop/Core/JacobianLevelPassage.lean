@@ -195,15 +195,15 @@ fixed real part `U`, in the forms `A'` of the representatives, rather than on an
 manifold of pairs containing `𝔘^c` (sec:terms). -/
 theorem exists_levelAverage_moveC_of_repForms (hG : G.LieInput) (hr : G.IsLogRadius r)
     (h28 : 28 ≤ L) :
-    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
+    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (Br : ℝ), 1 ≤ Br → ∀ (n : ℕ)
       (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)},
       (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X →
-      ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      ∀ U : SupportField G X, (repForms C G P.Br (n + 1) α₀ α₁ U).Nonempty →
+      ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * Br * α₀ + 2 * α₁ < C.L * c₀ →
+      ∀ U : SupportField G X, (repForms C G Br (n + 1) α₀ α₁ U).Nonempty →
       ∃ ρ : ℝ, IsRealNearTrivial C.L G (C.levelAverage r n hn (U.extend 1).toConfig) c ρ ∧
         ∃ B : Form1 N C.size → Fin 4 → Site (C.L * C.cellNum (n + 1)) → G.lieCSubmodule hG,
-          (∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U, DifferentiableAt ℂ B A') ∧
-          ∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U,
+          (∀ A' ∈ repForms C G Br (n + 1) α₀ α₁ U, DifferentiableAt ℂ B A') ∧
+          ∀ A' ∈ repForms C G Br (n + 1) α₀ α₁ U,
             (∀ σ x, blockPair C.L c.1 c.2 x → blockPair C.L c.1 c.2 (x + unit _ σ) →
               C.levelAverage r n hn
                   (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) σ x =
@@ -214,17 +214,16 @@ theorem exists_levelAverage_moveC_of_repForms (hG : G.LieInput) (hr : G.IsLogRad
   obtain ⟨c₀, hc₀, hcx⟩ :=
     exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le L hG hr h28
   refine ⟨min c₀ (4 * β), lt_min hc₀ (by positivity),
-    fun C hCL P n hn c X hX α₀ α₁ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩
+    fun C hCL Br hBr n hn c X hX α₀ α₁ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩
   have hα₀ : α₀ ≤ β := by
     have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
     have hLM : (C.L : ℝ) ≤ C.M := by exact_mod_cast C.L_le_M
-    have hBr := P.one_le_Br
-    have : C.L * α₀ ≤ C.M * P.Br * α₀ := by
-      have : (C.L : ℝ) ≤ C.M * P.Br := hLM.trans (le_mul_of_one_le_right (by positivity) hBr)
+    have : C.L * α₀ ≤ C.M * Br * α₀ := by
+      have : (C.L : ℝ) ≤ C.M * Br := hLM.trans (le_mul_of_one_le_right (by positivity) hBr)
       exact mul_le_mul_of_nonneg_right this h₀
     have := hα.trans_le (mul_le_mul_of_nonneg_left (min_le_right c₀ (4 * β)) hL.le)
     nlinarith
-  obtain ⟨B, hB, hBA⟩ := hcx C hCL P n hn c hX h₀ h₁
+  obtain ⟨B, hB, hBA⟩ := hcx C hCL Br hBr n hn c hX h₀ h₁
     (hα.trans_le (mul_le_mul_of_nonneg_left (min_le_left _ _) (by positivity))) U
   exact ⟨_, hreal hCL hn c hX hq hα₀, B, hB, hBA⟩
 
@@ -241,24 +240,24 @@ here it is the complex differentiability on the forms of the representatives at 
 the form in which `exists_levelAverage_moveC_of_repForms` gives it. -/
 theorem exists_differentiableOn_jacobianLevelTerm_moveC (hG : G.LieInput) (hr : G.IsLogRadius r)
     (h28 : 28 ≤ L) :
-    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
+    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (Br : ℝ), 1 ≤ Br → ∀ (n : ℕ)
       (hn : n + 1 ≤ C.k) (X : Finset (C.pi (n + 1) hn).Idx) {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ →
-      4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
+      4 * C.M * Br * α₀ + 2 * α₁ < C.L * c₀ →
       ∀ U : SupportField G ((C.pi (n + 1) hn).unionSites X),
         DifferentiableOn ℂ
           (fun A' ↦ C.jacobianLevelTerm hG r n hn X
             (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')))
-          (repForms C G P.Br (n + 1) α₀ α₁ U) := by
+          (repForms C G Br (n + 1) α₀ α₁ U) := by
   obtain ⟨c₀, hc₀, h⟩ := exists_levelAverage_moveC_of_repForms L hG hr h28
-  refine ⟨c₀, hc₀, fun C hCL P n hn X α₀ α₁ h₀ h₁ hα U ↦ ?_⟩
-  rcases (repForms C G P.Br (n + 1) α₀ α₁ U).eq_empty_or_nonempty with hU | hU
+  refine ⟨c₀, hc₀, fun C hCL Br hBr n hn X α₀ α₁ h₀ h₁ hα U ↦ ?_⟩
+  rcases (repForms C G Br (n + 1) α₀ α₁ U).eq_empty_or_nonempty with hU | hU
   · rw [hU]
     exact differentiableOn_empty
   unfold jacobianLevelTerm jacobianPolymerTerm
   refine DifferentiableOn.fun_sum fun c hc ↦ ?_
   simp only [mem_filter, mem_univ, true_and] at hc
   subst hc
-  obtain ⟨ρ, hV, B, hB, hBA⟩ := h C hCL P n hn c subset_rfl h₀ h₁ hα U hU
+  obtain ⟨ρ, hV, B, hB, hBA⟩ := h C hCL Br hBr n hn c subset_rfl h₀ h₁ hα U hU
   refine ((differentiableOn_jacobianTerm_moveC hG hr C.odd_L (C.two_le_cellNum _) hV).comp
     (fun A' hA' ↦ (hB A' hA').differentiableWithinAt) fun A' hA' ↦ (hBA A' hA').2).congr
     fun A' hA' ↦ ?_

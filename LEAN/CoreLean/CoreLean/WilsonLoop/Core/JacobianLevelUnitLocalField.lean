@@ -195,6 +195,7 @@ theorem blockN_subset_localFieldCube_of_blockPair (hn : n + 1 ≤ C.k)
   push_cast
   nlinarith [C.spacing_pos n]
 
+omit [NeZero N] in
 /-- **The configurations of the pairs of the space of `X_c` are small on `□̃⁹`** (Core, the proof
 of `lem:pair-terms`(i), from the conditions (i), (ii) of `def:pair-space` and
 `def:walk-cubes`(iv)): for `28 ≤ L`, a representative `e^{i a₀ A'} U` of a pair of the space of a
@@ -205,20 +206,20 @@ set containing `X_c`, at the scale `n + 1`, is small on `□̃⁹` (`SmallWith`)
 `π_{n+1}` in each direction, with image in `X_c`, on which (i) gives the gauge with
 `a_{n+1} ‖A‖, a_{n+1}² ‖∂A‖ ≤ 2 M B_r α₀` (`IsPairSpaceConfigRep.hasGaugeOn_jacobianBox`); and (ii)
 gives `a_{n+1} ‖A'‖, a_{n+1}² ‖∇A'‖ ≤ α₁`; `a_n = a_{n+1} / L`. -/
-theorem smallWith_localFieldCube_of_isPairSpaceConfigRep (hL : 28 ≤ C.L) (P : PairSpaceParams N C G)
+theorem smallWith_localFieldCube_of_isPairSpaceConfigRep (hL : 28 ≤ C.L) {Br : ℝ} (hBr : 0 ≤ Br)
     (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)}
     (hX : (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X)
     {α₀ α₁ : ℝ} (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) {q : PairOn N X} {U : SupportField G X}
-    {A' : Form1 N C.size} (hq : IsPairSpaceConfigRep C G P.Br (n + 1) α₀ α₁ q U A') :
+    {A' : Form1 N C.size} (hq : IsPairSpaceConfigRep C G Br (n + 1) α₀ α₁ q U A') :
     SmallWith G (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT) n (C.localFieldCube hn c)
       ((U.extend 1).toConfig.cast (C.size_eq_N0_seqDomOf _ _))
       ((Form1.restrictOn (· ∈ (C.pi (n + 1) hn).unionSites
         ((C.levelGrid n hn).jacobianCubes C.L C.M c)) ((C.spacing 0 : ℂ) • A')).cast
         (C.size_eq_N0_seqDomOf _ _))
-      (4 * C.M * P.Br * α₀ / C.L) (2 * α₁ / C.L) := by
+      (4 * C.M * Br * α₀ / C.L) (2 * α₁ / C.L) := by
   -- small on the ball of radius `M a_n` about `c_-`, which contains `□̃⁹` since `L ≥ 10`
   rw [smallWith_iff_isSmallOn, seqDomOf_L]
-  exact ((hq.isSmallOn_jacobianBall P.Br_nonneg h₀ h₁ hX).cast _).mono
+  exact ((hq.isSmallOn_jacobianBall hBr h₀ h₁ hX).cast _).mono
     (fun _ hx ↦ dinf_le_of_mem_localFieldCube (by omega) hx) le_rfl le_rfl
 
 variable {r : ℝ} {L : ℕ}
@@ -307,14 +308,14 @@ holomorphic in `A''` and `‖X(A'')(c')‖ ≤ C_av · 2 α₁ / L`; the average
 (`levelAverage_eq_Vq_of_smallWith`), and `B(A') = π X(a₀ A'|_{X_c})`. -/
 theorem exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le (hG : G.LieInput)
     (hr : G.IsLogRadius r) (hL : 28 ≤ L) :
-    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
+    ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (Br : ℝ), 1 ≤ Br → ∀ (n : ℕ)
       (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)},
       (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X →
-      ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
+      ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * Br * α₀ + 2 * α₁ < C.L * c₀ →
       ∀ U : SupportField G X,
         ∃ B : Form1 N C.size → Fin 4 → Site (C.L * C.cellNum (n + 1)) → G.lieCSubmodule hG,
-          (∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U, DifferentiableAt ℂ B A') ∧
-          ∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U,
+          (∀ A' ∈ repForms C G Br (n + 1) α₀ α₁ U, DifferentiableAt ℂ B A') ∧
+          ∀ A' ∈ repForms C G Br (n + 1) α₀ α₁ U,
             (∀ σ x, blockPair C.L c.1 c.2 x → blockPair C.L c.1 c.2 (x + unit _ σ) →
               C.levelAverage r n hn
                   (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) σ x =
@@ -329,7 +330,7 @@ theorem exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le (hG : G.LieIn
     sub_pos.2 (unitNearRadius_lt_jacobianHoloRadius hr.pos (by omega))
   refine ⟨min (min cav c₁) ((jacobianHoloRadius r L - unitNearRadius r L) / (Cav + 1)),
     lt_min (lt_min hcav hc₁) (by positivity),
-    fun C hCL P n hn c X hX α₀ α₁ h₀ h₁ hα U ↦ ?_⟩
+    fun C hCL Br hBr n hn c X hX α₀ α₁ h₀ h₁ hα U ↦ ?_⟩
   subst hCL
   set e := C.size_eq_N0_seqDomOf (C.eM - 1) C.eM_sub_one_le_mT
   set W := (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c)
@@ -347,20 +348,20 @@ theorem exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le (hG : G.LieIn
     (RelativeAverage.piL hG).codRestrict _ (proj_mem hG)
   -- the numbers of the cube
   have hL0 : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
-  have hBr := P.one_le_Br
-  have hα' : 4 * C.M * P.Br * α₀ / C.L + 2 * α₁ / C.L <
+  have hα' : 4 * C.M * Br * α₀ / C.L + 2 * α₁ / C.L <
       min (min cav c₁) ((jacobianHoloRadius r C.L - unitNearRadius r C.L) / (Cav + 1)) := by
     rw [← add_div, div_lt_iff₀ hL0]
     linarith
-  have hαa : 0 ≤ 4 * C.M * P.Br * α₀ / C.L := by positivity
+  have hαa : 0 ≤ 4 * C.M * Br * α₀ / C.L := by positivity
   have hαb : 0 ≤ 2 * α₁ / C.L := by positivity
   -- the representatives are small on the cube, and `unitLocalField` applies at the bonds of the
   -- two blocks of `c`
-  have hsw : ∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U,
+  have hsw : ∀ A' ∈ repForms C G Br (n + 1) α₀ α₁ U,
       SmallWith G (C.seqDomOf (C.eM - 1) C.eM_sub_one_le_mT) n (C.localFieldCube hn c)
         ((U.extend 1).toConfig.cast e) ((ι A').cast e)
-        (4 * C.M * P.Br * α₀ / C.L) (2 * α₁ / C.L) := fun A' ⟨_, hq⟩ ↦
-    hι A' ▸ smallWith_localFieldCube_of_isPairSpaceConfigRep hL P hn c hX h₀ h₁ hq
+        (4 * C.M * Br * α₀ / C.L) (2 * α₁ / C.L) := fun A' ⟨_, hq⟩ ↦
+    hι A' ▸ smallWith_localFieldCube_of_isPairSpaceConfigRep hL (zero_le_one.trans hBr) hn c hX
+      h₀ h₁ hq
   have hdec := fun A' hA' ↦ (hXf ((ι A').cast e) _ _ hαa hαb
     (hα'.trans_le ((min_le_left _ _).trans (min_le_left _ _))) (hsw A' hA')).1
   have hblk (σ : Fin 4) (x : Site (C.L * C.cellNum (n + 1))) (hx : blockPair C.L c.1 c.2 x)
