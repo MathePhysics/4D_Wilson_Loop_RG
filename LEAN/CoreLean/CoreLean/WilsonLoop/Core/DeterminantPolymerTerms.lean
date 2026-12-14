@@ -331,6 +331,11 @@ from its complement, those whose neighbours at the `ℓ^∞`-distance at most `1
 def CubeGrid.innerSites {n : ℕ} (g : CubeGrid n) (X : Finset g.Idx) : Set (Site n) :=
   {x | ∀ y, dinf x y ≤ 1 → g.cubeOf y ∈ X}
 
+/-- The sites of `X⁻` lie in `X`. -/
+theorem CubeGrid.innerSites_subset_unionSites {n : ℕ} [NeZero n] (g : CubeGrid n)
+    (X : Finset g.Idx) : g.innerSites X ⊆ g.unionSites X :=
+  fun x hx ↦ mem_coe.2 (mem_unionSites.2 (hx x (by simp)))
+
 /-- **A walk with a nonvanishing parameter lies in `(Y_c ∪ σ)⁻`** (Core, the remark after
 `lem:walk-expansion-parameters`: "a term with a nonvanishing parameter has `X⁺(ω) ⊂ Y(σ)`, so that
 its set `X(ω)` lies at the distance `a_n` from the complement of `Y(σ)`"): if the parameters `s`

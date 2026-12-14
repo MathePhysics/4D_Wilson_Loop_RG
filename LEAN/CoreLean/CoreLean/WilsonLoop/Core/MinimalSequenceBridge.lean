@@ -25,7 +25,9 @@ sends ours to upstream's, so that upstream's results on its minimal sequences ho
   `CoreLean.WilsonLoop.toSeqDom_minimalSeq_Ω`, `CoreLean.WilsonLoop.toSeqDom_minimalSeq_detSet`:
   their domains and determining sets `𝐁_n(X)`.
 * `CoreLean.WilsonLoop.DomainSeq.isCubeUnion_toTorus_iff`: upstream's unions of grid cubes
-  (`CoreLean.RetainedSmallField.IsCubeUnion`) are ours.
+  (`CoreLean.RetainedSmallField.IsCubeUnion`) are ours;
+  `CoreLean.WilsonLoop.DomainSeq.isCubeUnion_gridSide_toTorus_unionSites`, ours are upstream's
+  unions of cubes of `π_j`.
 * `CoreLean.WilsonLoop.retainedSupportWideCollar_minimalSeq`: upstream's
   `CoreLean.RetainedSmallField.minimal_support_collar` on our minimal sequences: under the first
   condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, every point within `R₂ M₁ a₁` of `Ω₁(X)` lies
@@ -136,6 +138,26 @@ theorem isCubeUnion_toTorus_iff {e' : ℕ} (he' : e' ≤ S.mT + S.k) {X : Finset
   refine emb_mem_toTorus.1 ?_
   rw [hX']
   exact mem_iUnion₂.2 ⟨_, hc, (emb_mem_cell_centre_iff he').2 hx'⟩
+
+/-- **A union of cubes of a grid is a union of upstream's grid cubes**: the closed union of the
+cells of the cubes `F` of the grid of side `L^{e'}` is a union of closed cubes of side `a_{e'}`
+centred at points of `T^{(e')}`. -/
+theorem isCubeUnion_toTorus_unionSites {e' : ℕ} (he' : e' ≤ S.mT + S.k)
+    (F : Finset (S.grid e' he').Idx) :
+    RetainedSmallField.IsCubeUnion D.toSeqDom (sp S.L S.k e')
+      (S.toTorus ((S.grid e' he').unionSites F)) :=
+  (D.isCubeUnion_toTorus_iff he').2 (CubeGrid.isUnion_unionSites F)
+
+/-- **A union of cubes of `π_j` is a union of cubes of upstream's grid `π_j`** of the side
+`M a_j`, `M = L^e` the block size of `D.toSeqDom` (`CoreLean.RetainedSmallField.gridSide`): the
+form of `isCubeUnion_toTorus_unionSites` in upstream's statements. -/
+theorem isCubeUnion_gridSide_toTorus_unionSites {j : ℕ} (hj : e + j ≤ S.mT + S.k)
+    (F : Finset (S.grid (e + j) hj).Idx) :
+    RetainedSmallField.IsCubeUnion D.toSeqDom
+      (RetainedSmallField.gridSide D.toSeqDom (D.toSeqDom.L ^ D.toSeqDom.mM) j)
+      (S.toTorus ((S.grid (e + j) hj).unionSites F)) := by
+  rw [gridSide_toSeqDom_pow]
+  exact D.isCubeUnion_toTorus_unionSites hj F
 
 end DomainSeq
 

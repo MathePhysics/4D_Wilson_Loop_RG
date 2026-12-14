@@ -84,7 +84,8 @@ quadruples which are admissible on `X⁻` (`CubeGrid.innerSites`) and have the s
 the same second entry at the bonds all of whose plaquettes lie in `X⁻` (these are interior bonds
 of `X`).  A walk with a nonvanishing parameter of `𝗅_{b, σ(X, b)}` lies in `X⁻`
 (`WalkFamilies.RWalk.X_subset_innerSites_of_cubeParam_ne_zero`), where the two quadruples are
-admissible and have the same second entry. -/
+admissible and have the same second entry.  The configurations are asked to agree everywhere, as
+in `SameSecondEntryOn`, through which `IsPairFunction` reads the terms. -/
 theorem IsPairFunction.determinantPolymerTerm_congr
     {𝔔 : WalkFamilies.DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
     (hF : F.IsPairFunction 𝔔) (hρ : 1 ≤ ρ) {Sb : Finset (LBond T)} {X : Finset g.Idx}

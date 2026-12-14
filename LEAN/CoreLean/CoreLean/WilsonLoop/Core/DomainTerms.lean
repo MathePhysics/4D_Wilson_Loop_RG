@@ -85,24 +85,6 @@ theorem pairOnEquiv_symm_gaugePair (w : Site (SequenceAverages.N0 S') → GLN)
     change Ad (w (x.cast h)) (formValue S' X' q.2 μ (x.cast h)) = _
     rw [formValue_apply_cast hX, dite_eq_left hb]
 
-include hX in
-/-- **The interior bonds of `X` are upstream's interior bonds of `X'`** (Core, `def:support`(i)):
-a bond of `X` all of whose plaquettes lie in `X` is, transported, a bond of the fine sites of `X'`
-all of whose plaquettes lie there. -/
-theorem isInteriorBond_fineSet_cast {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) :
-    IsInteriorBond S' (fineSet S' X') b.1 (b.2.cast h) := by
-  have hb' := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
-  refine ⟨⟨?_, ?_⟩, fun ν hν ↦ ⟨?_, ?_⟩⟩
-  · rw [hX]
-    exact Site.cast_mem_image_cast.2 hb'.1
-  · rw [hX, ← Site.cast_add_unit]
-    exact Site.cast_mem_image_cast.2 hb'.2
-  · exact (plaqIn_fineSet_cast_iff hX).2
-      (plaqIn_coe_iff.1 (plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).1).swap)
-  · rw [← Site.cast_unit h ν, ← Site.cast_sub]
-    exact (plaqIn_fineSet_cast_iff hX).2
-      (plaqIn_coe_iff.1 (plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).2).swap)
-
 end Gauge
 
 /-! ### The family of terms of a function of the unions of cubes -/

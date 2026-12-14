@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 import CoreLean.WilsonLoop.Core.JacobianDomainTerms
-import CoreLean.WilsonLoop.Core.PairQuad
+import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -216,11 +216,16 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @IsLogWalks.sum_domains_determinantPolymerTerm_of_isLogOn
   have _ := @IsLogWalks.norm_determinantPolymerTerm_le
   -- the determinant terms at the pairs (Core `lem:space-admissible`, `lem:pair-terms`(ii)): the
-  -- quadruple `q₁` of a pair of `𝔓_X` and forms of its second entry is admissible on `X⁻`, and
-  -- `𝖤^d(X)` at `q₁` does not depend on the forms; `𝔓_X` contains the space and is gauge
-  -- invariant, and a function of the polymers which reads the second entry at the interior bonds
-  -- only gives a family of terms with `def:regular-terms`(vii)
+  -- quadruple `q₁` of a pair of `𝔓_X` and forms of its second entry (which exist with `K` a
+  -- `2`-form) is admissible on `X⁻`, as are the `q_t` (`q_1 = q₁`), and `𝖤^d(X)` at `q₁` does not
+  -- depend on the forms; `𝔓_X` contains the space and is gauge invariant, and a function of the
+  -- polymers which reads the second entry at the interior bonds only gives a family of terms with
+  -- `def:regular-terms`(vii)
+  have _ := @IsPairSpaceRep.exists_isPairSpaceFormsRep
   have _ := @admissible_pairQuad
+  have _ := @admissible_qXT_pairQuad
+  have _ := @admissible_pairQuadMix
+  have _ := @IsPairSpaceConfigRep.pairQuadMix_one
   have _ := @WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq
   have _ := @CubeGrid.innerSites_cast_subset
   have _ := @pairSpace_subset_pairConditionsSet

@@ -2,6 +2,7 @@ import CoreLean.RetainedPairSpace
 import CoreLean.WilsonLoop.Core.CoverGridBox
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 import CoreLean.WilsonLoop.GaugeGroup.Logarithm
+import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 
 /-!
 # Upstream's representatives of the space of pairs as ours
@@ -23,7 +24,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
   sites equal to the transported `X`, such as the fine sites of a set `X'` of the torus.
 * `CoreLean.WilsonLoop.pairOnEquiv`: the pairs on the bonds of `X` are upstream's pairs on `X'`.
 * `CoreLean.WilsonLoop.SupportField.ofSupportedConfig`: a supported configuration of `X'` with
-  values in `G` as a field on `X`.
+  values in `G` as a field on `X`; `SupportField.toSupportedOfEq`, conversely, a field on `X` as a
+  supported configuration of `X'`.
 
 ## Main statements
 
@@ -37,16 +39,25 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * `CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep`: upstream's representatives are
   ours; `CoreLean.WilsonLoop.exists_isPairSpaceConfigRep_of_mem_pairSpace`, the pairs of
   upstream's `pairSpace` (hence of `pairSpace₂`) have representatives of ours.
+* Conversely, our representatives satisfy the conditions (i), (ii) of upstream's statements on the
+  configuration: `IsPairSpaceConfigRep.upstream_eq`, `IsPairSpaceConfigRep.upstream_form_mem`,
+  `IsPairSpaceConfigRep.upstream_sup1On_le`, `IsPairSpaceConfigRep.upstream_supGradOn_le` (with
+  `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`); the interior bonds
+  are upstream's (`isInteriorBond_fineSet_cast_iff`).
+* `CoreLean.WilsonLoop.Scales.eta_le_dist_emb_of_forall_dinf_le_one`: a site whose
+  `ℓ^∞`-neighbours lie in `X` is at the distance `a₀` from the complement of the cells of `X`.
 
 ## Implementation notes
 
 * **Upstream's `BoxGauge` does not ask `A ∈ 𝔤`**, which `def:regular-pairs`(ii) asks and our
   `HasGaugeOn` keeps.  It follows from `U^v = e^{i a₀ A}` with `U^v ∈ G`, when
   `a₀ ‖A‖ ≤ 20 L M B_r α₀` is small: `e^{20 L M B_r α₀} - 1 ≤ r_G`.
-* **The second entry** is not transferred: upstream's `DivergenceFormsOn` does not ask the form `K`
-  of `𝐉 = D^*_U K + D_U ψ + p` to be antisymmetric, which the Core's `2`-forms are
+* **The second entry** is not transferred from upstream's to ours: upstream's
+  `DivergenceFormsOn` does not ask the form `K` of `𝐉 = D^*_U K + D_U ψ + p` to be antisymmetric,
+  which the Core's `2`-forms are
   (`def:local-divergence-form`), so upstream's condition (iii) on `𝐉` is weaker than ours
-  (`HasDivergenceSize`).
+  (`HasDivergenceSize`).  From ours to upstream's it is, in `Core/PairQuadAdmissible.lean`
+  (`SecondEntryForms.IsFormOf.divergenceFormsOn`), which has the transport of the forms.
 * The boxes of upstream's (i) are the grid boxes `CoverGridBox` of cells of side
   `L^{m_M} L^j`, and their image is asked to lie in `X'` as a set of real points; ours are boxes of
   sites of the covering space (`CoverBox`) with `ofs 0` of their sites in `X`.  A real point of the
@@ -175,7 +186,45 @@ theorem supportedConfigValue_eq_cast (V : SupportedConfig S' W' N) (hV : ∀ b, 
     SupportField.ofSupportedConfig, Equiv.apply_symm_apply]
   rfl
 
+/-- **A field on `X` as upstream's supported configuration of a set equal to the transported
+`X`**: `SupportField.toSupported` along the equality of the sets (with `W' = fineSet S' X'`, a
+real part of upstream's `def:pair-space` on `X'`). -/
+def SupportField.toSupportedOfEq (U : SupportField G X) : SupportedConfig S' W' N :=
+  fun b ↦ (U ((bondsInEquivOfEq hW).symm b) : GLN)
+
+@[simp]
+theorem SupportField.toSupportedOfEq_bondsInEquivOfEq (U : SupportField G X) (b : bondsIn X) :
+    U.toSupportedOfEq hW (bondsInEquivOfEq hW b) = (U b : GLN) := by
+  rw [SupportField.toSupportedOfEq, Equiv.symm_apply_apply]
+
+/-- The supported configuration of a field takes its values in `G`. -/
+theorem SupportField.toSupportedOfEq_mem (U : SupportField G X) (b : supportBondSet S' W') :
+    U.toSupportedOfEq hW b ∈ G.carrier :=
+  (U _).2
+
+/-- **The extension by `1` of the supported configuration of a field is that of the field**, along
+`h`: `SupportField.supportedConfigValue_toSupported` along the equality of the sets. -/
+theorem SupportField.supportedConfigValue_toSupportedOfEq (U : SupportField G X) :
+    supportedConfigValue S' W' (U.toSupportedOfEq hW) = (U.extend 1).toConfig.cast h := by
+  funext μ y
+  rw [← Site.cast_cast_symm h y, Config.cast_apply_cast, supportedConfigValue_apply_cast hW,
+    GField.toConfig_apply]
+  split_ifs with hb
+  · rw [SupportField.extend_of_mem 1 U hb, SupportField.toSupportedOfEq_bondsInEquivOfEq]
+  · rw [SupportField.extend_of_notMem 1 U hb]
+    rfl
+
 end Bonds
+
+/-- The forward difference of transported forms along a transported configuration is the
+transported difference.
+
+This belongs in `Lattice/ConfigCast.lean`, next to `plaq_cast`; it is here because that module
+has 545 downstream modules. -/
+theorem Dfw_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
+    (x : Site n) : Dfw a (U.cast h) μ (Form1.cast h A ν) (x.cast h) = Dfw a U μ (A ν) x := by
+  subst h
+  rfl
 
 section FineSet
 
@@ -242,17 +291,89 @@ theorem plaqIn_fineSet_cast_iff {μ ν : Fin 4} {x : Site n} :
     PlaqIn (fineSet S' X') μ ν (x.cast h) ↔ plaqCorners x μ ν ⊆ X := by
   rw [hX, plaqIn_image_cast, plaqIn_coe_iff]
 
+include hX in
+/-- **The interior bonds of `X` are upstream's interior bonds of `X'`** (Core, `def:support`(i)):
+a bond of `X` all of whose plaquettes lie in `X` is, transported, a bond of the fine sites of `X'`
+all of whose plaquettes lie there. -/
+theorem isInteriorBond_fineSet_cast {b : Fin 4 × Site n} (hb : b ∈ innerBondsIn X) :
+    IsInteriorBond S' (fineSet S' X') b.1 (b.2.cast h) := by
+  have hb' := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
+  refine ⟨⟨?_, ?_⟩, fun ν hν ↦ ⟨?_, ?_⟩⟩
+  · rw [hX]
+    exact Site.cast_mem_image_cast.2 hb'.1
+  · rw [hX, ← Site.cast_add_unit]
+    exact Site.cast_mem_image_cast.2 hb'.2
+  · exact (plaqIn_fineSet_cast_iff hX).2
+      (plaqIn_coe_iff.1 (plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).1).swap)
+  · rw [← Site.cast_unit h ν, ← Site.cast_sub]
+    exact (plaqIn_fineSet_cast_iff hX).2
+      (plaqIn_coe_iff.1 (plaqIn_coe_iff.2 (mem_innerBondsIn.1 hb ν hν).2).swap)
+
+include hX in
+/-- **The interior bonds of `X` are exactly upstream's interior bonds of `X'`**, transported. -/
+theorem isInteriorBond_fineSet_cast_iff {μ : Fin 4} {x : Site n} :
+    IsInteriorBond S' (fineSet S' X') μ (x.cast h) ↔ (μ, x) ∈ innerBondsIn X := by
+  refine ⟨fun hb ↦ mem_innerBondsIn.2 fun ν hν ↦ ⟨?_, ?_⟩, isInteriorBond_fineSet_cast hX⟩
+  · exact plaqIn_coe_iff.1 (plaqIn_coe_iff.2 ((plaqIn_fineSet_cast_iff hX).1 (hb.2 ν hν).1)).swap
+  · have h₂ := (hb.2 ν hν).2
+    rw [← Site.cast_unit h ν, ← Site.cast_sub] at h₂
+    exact plaqIn_coe_iff.1 (plaqIn_coe_iff.2 ((plaqIn_fineSet_cast_iff hX).1 h₂)).swap
+
+include hX in
+/-- **A `1`-form read on upstream's bonds of `X'` and extended by `0` is the transported
+restriction of the form to the bonds of `X`.** -/
+theorem formValue_restrictForm_cast (A : Form1 N n) :
+    formValue S' X' (restrictForm S' X' (Form1.cast h A)) =
+      Form1.cast h (Form1.restrictOn (· ∈ X) A) := by
+  funext μ y
+  rw [← Site.cast_cast_symm h y, formValue_apply_cast hX, Form1.cast_apply_cast]
+  split_ifs with hb
+  · rw [Form1.restrictOn_apply_of_mem _ (mem_bondsIn.1 hb)]
+    exact Form1.cast_apply_cast h A μ _
+  · rw [Form1.restrictOn_apply_of_notMem _ fun hb' ↦ hb (mem_bondsIn.2 hb')]
+
+include hX in
+/-- **The supremum of a `1`-form on upstream's bonds of `X'`**: `‖A‖_∞` over the bonds of `X'` of
+the transported `A` read on them is at most a bound `c ≥ 0` of `A` on the bonds of `X`. -/
+theorem sup1On_formValue_restrictForm_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c)
+    (hA : ∀ b ∈ bondsIn X, ‖A b.1 b.2‖ ≤ c) :
+    sup1On S' X' (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
+  rw [formValue_restrictForm_cast hX]
+  refine (supOn_le_iff hc).2 fun b hy ↦ ?_
+  obtain ⟨μ, y⟩ := b
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  have hb : (μ, x) ∈ bondsIn X := (cast_mem_supportBondSet_of_eq hX).1 hy
+  have hb' : (μ, x) ∈ Form1.bondsIn (· ∈ X) := mem_bondsIn.1 hb
+  have e : Form1.cast h (Form1.restrictOn (· ∈ X) A) μ (x.cast h) = A μ x := by
+    rw [Form1.cast_apply_cast, Form1.restrictOn_apply_of_mem A hb']
+  dsimp only
+  rw [e]
+  have h2 : ‖A μ x‖ ≤ c := hA (μ, x) hb
+  exact h2
+
+include hX in
+/-- **The supremum of the gradient of a `1`-form on upstream's plaquettes of `X'`**: `‖∇_V A‖_∞`
+over the plaquettes of `X'`, for the transported configuration `V` and the transported `A` read on
+the bonds of `X'`, is at most a bound `c ≥ 0` of `D_{V,μ} A_ν` at the plaquettes `p_{μν}(x)` of
+`X`. -/
+theorem supGradOn_formValue_restrictForm_le (V : Config N n) (A : Form1 N n) {c : ℝ}
+    (hc : 0 ≤ c)
+    (hA : ∀ x μ ν, plaqCorners x μ ν ⊆ X → ‖Dfw (PairConcrete.aC S') V μ (A ν) x‖ ≤ c) :
+    supGradOn S' X' (V.cast h) (formValue S' X' (restrictForm S' X' (Form1.cast h A))) ≤ c := by
+  refine (supOn_le_iff hc).2 fun ⟨μ, ν, y⟩ hy ↦ ?_
+  obtain ⟨x, rfl⟩ : ∃ x : Site n, x.cast h = y := ⟨y.cast h.symm, Site.cast_cast_symm h y⟩
+  have hp : plaqCorners x μ ν ⊆ X := (plaqIn_fineSet_cast_iff hX).1 hy
+  have hmem (z : Site n) (hz : z ∈ plaqCorners _ μ ν) (hz' : z + unit n ν ∈ plaqCorners _ μ ν) :
+      (ν, z) ∈ Form1.bondsIn (· ∈ X) :=
+    ⟨hp hz, hp hz'⟩
+  refine le_of_eq_of_le ?_ (hA _ μ ν hp)
+  dsimp only [Transports.gradU]
+  rw [formValue_restrictForm_cast hX]
+  rw [Dfw_cast, Dfw, Dfw, Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
+    (by simp [plaqCorners])), Form1.restrictOn_apply_of_mem _ (hmem _ (by simp [plaqCorners])
+    (by simp [plaqCorners]))]
+
 end FineSet
-
-/-- The forward difference of transported forms along a transported configuration is the
-transported difference.
-
-This belongs in `Lattice/ConfigCast.lean`, next to `plaq_cast`; it is here because that module
-has 545 downstream modules. -/
-theorem Dfw_cast {n' : ℕ} (h : n = n') (a : ℂ) (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
-    (x : Site n) : Dfw a (U.cast h) μ (Form1.cast h A ν) (x.cast h) = Dfw a U μ (A ν) x := by
-  subst h
-  rfl
 
 /-! ### Upstream's representatives on the closed union of the cells of a set -/
 
@@ -441,6 +562,95 @@ theorem exists_isPairSpaceConfigRep_of_mem_pairSpace
   ⟨_, _, hrep.isPairSpaceConfigRep C hr hα⟩
 
 end Rep
+
+/-! ### The distance from the complement of a closed union of cells -/
+
+/-- **A site whose `ℓ^∞`-neighbours lie in `X` is at the distance `a₀` from the complement of the
+cells of `X`**: the sites outside `X` are at the `ℓ^∞`-distance at least `2` from it, so that their
+cells are at the distance at least `a₀` from its point (`Scales.le_dist_of_distGE`). -/
+theorem Scales.eta_le_dist_emb_of_forall_dinf_le_one {S : Scales} {X : Finset (Site S.size)}
+    {x : Site S.size} (hx : ∀ y, Blocks.dinf x y ≤ 1 → y ∈ X) {z : Tor (ellT S.L S.mT)}
+    (hz : z ∉ S.toTorus X) : eta S.L S.k ≤ dist (S.emb x) z := by
+  have hd : DistGE 1 Xᶜ {x} := fun y hy x' hx' ↦ by
+    rw [Finset.mem_singleton] at hx'
+    subst hx'
+    have : ¬ Blocks.dinf x' y ≤ 1 := fun h ↦ Finset.mem_compl.1 hy (hx y h)
+    rw [Blocks.dinf_comm] at this
+    omega
+  have := S.le_dist_of_distGE hd (S.compl_toTorus_subset X hz)
+    (S.emb_mem_toTorus.2 (Finset.mem_singleton_self x))
+  rw [dist_comm]
+  simpa using this
+
+/-! ### Our representatives as upstream's -/
+
+section OfRep
+
+variable {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
+  {D : DomainSeq C.toScales C.eM he R} {G : GaugeGroup N} {Br : ℝ} {j : ℕ}
+  {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X}
+  {A' : Form1 N C.size}
+
+namespace IsPairSpaceConfigRep
+
+variable (D)
+
+/-- **The representative of a pair is upstream's** (Core, `def:pair-space`): on the closed union
+of the cells of `X`, the transported pair is `𝐔 = e^{i a₀ A'} U` with upstream's real part `U`
+(`SupportField.toSupportedOfEq`) and the transported `A'` read on the bonds. -/
+theorem upstream_eq (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    (b : XBonds D.toSeqDom (C.toTorus X)) :
+    (pairOnEquiv (D.ef_preimage_toTorus X) q).1 b =
+      expU ((I * PairConcrete.aC D.toSeqDom) •
+          restrictForm D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A') b) *
+        U.toSupportedOfEq (D.ef_preimage_toTorus X) b := by
+  obtain ⟨b, rfl⟩ := (bondsInEquivOfEq (D.ef_preimage_toTorus X)).surjective b
+  rw [pairOnEquiv_apply_fst (D.ef_preimage_toTorus X), Equiv.symm_apply_apply, hq.eq,
+    SupportField.toSupportedOfEq_bondsInEquivOfEq (D.ef_preimage_toTorus X), PairConcrete.aC,
+    D.a0_toSeqDom]
+  congr 4
+  exact (Form1.cast_apply_cast _ A' _ _).symm
+
+/-- The transported `A'` read on upstream's bonds of the closed union of the cells of `X` has its
+values in `𝔤^c` (`def:pair-space`(ii)). -/
+theorem upstream_form_mem (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A')
+    (b : XBonds D.toSeqDom (C.toTorus X)) :
+    restrictForm D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A') b ∈ G.lieC := by
+  obtain ⟨b, rfl⟩ := (bondsInEquivOfEq (D.ef_preimage_toTorus X)).surjective b
+  change Form1.cast D.size_eq_N0 A' b.1.1 (b.1.2.cast D.size_eq_N0) ∈ G.lieC
+  rw [Form1.cast_apply_cast]
+  exact hq.form_mem _ b.2
+
+/-- **`a_j ‖A'‖_∞ ≤ α₁` as upstream's** (`def:pair-space`(ii)), on the closed union of the cells
+of `X`, for `α₁ ≥ 0`. -/
+theorem upstream_sup1On_le (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hα₁ : 0 ≤ α₁) :
+    sp D.toSeqDom.L D.toSeqDom.k j * sup1On D.toSeqDom (C.toTorus X)
+      (formValue D.toSeqDom (C.toTorus X)
+        (restrictForm D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A'))) ≤ α₁ := by
+  have hj := C.spacing_pos j
+  rw [D.sp_toSeqDom, ← le_div_iff₀' hj]
+  refine sup1On_formValue_restrictForm_le (D.ef_preimage_toTorus X) A' (by positivity)
+    fun b hb ↦ ?_
+  rw [le_div_iff₀' hj]
+  exact hq.form_le b hb
+
+/-- **`a_j² ‖∇_U A'‖_∞ ≤ α₁` as upstream's** (`def:pair-space`(ii)), on the closed union of the
+cells of `X`, for `α₁ ≥ 0`. -/
+theorem upstream_supGradOn_le (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') (hα₁ : 0 ≤ α₁) :
+    sp D.toSeqDom.L D.toSeqDom.k j ^ 2 * supGradOn D.toSeqDom (C.toTorus X)
+      ((U.extend 1).toConfig.cast D.size_eq_N0)
+      (formValue D.toSeqDom (C.toTorus X)
+        (restrictForm D.toSeqDom (C.toTorus X) (Form1.cast D.size_eq_N0 A'))) ≤ α₁ := by
+  have hj := pow_pos (C.spacing_pos j) 2
+  rw [D.sp_toSeqDom, ← le_div_iff₀' hj]
+  refine supGradOn_formValue_restrictForm_le (D.ef_preimage_toTorus X) _ A' (by positivity)
+    fun x μ ν hx ↦ ?_
+  rw [le_div_iff₀' hj, PairConcrete.aC, D.a0_toSeqDom]
+  exact hq.grad_le x μ ν hx
+
+end IsPairSpaceConfigRep
+
+end OfRep
 
 end WilsonLoop
 

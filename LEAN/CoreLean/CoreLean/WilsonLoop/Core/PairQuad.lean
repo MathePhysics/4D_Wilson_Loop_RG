@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
-import CoreLean.WilsonLoop.Core.StepWalksExistence
 import CoreLean.WilsonLoop.Core.SupportedConfigBridge
 
 /-!
@@ -13,8 +12,9 @@ the set `𝔓_X` of the pairs `(𝐔, 𝐉)` on the bonds of a polymer `X` which
 its second entry (`def:local-divergence-form`) has the quadruple `q₁ = (𝐔, K, ψ, p'')` of
 `lem:space-admissible`, where `p''` is `p + (D^*_U - D^*_𝐔)K + (D_U - D_𝐔)ψ` at the interior bonds
 of `X` and `0` at its other bonds, so that `𝐉 = D^*_𝐔K + D_𝐔ψ + p''` at the interior bonds; `q₁`
-is admissible on `X⁻` for the local domains `𝔔_{ΓX}` of the walks of the step, and `𝖤^d(X)` at
-`q₁` does not depend on the forms (`lem:pair-terms`(ii), "the function of the pair").
+is admissible on `X⁻` for the local domains `𝔔_{ΓX}` of the walks of the step
+(`lem:space-admissible`, `Core/PairQuadAdmissible.lean`), and `𝖤^d(X)` at `q₁` does not depend on
+the forms (`lem:pair-terms`(ii), "the function of the pair").
 
 ## Main definitions
 
@@ -25,17 +25,16 @@ is admissible on `X⁻` for the local domains `𝔔_{ΓX}` of the walks of the s
 * `CoreLean.WalkFamilies.Quad.ofForms`: the quadruple of a configuration and forms.
 * `CoreLean.WilsonLoop.pairQuad`: the quadruple `q₁` of a pair and forms of its second entry, on
   the lattice `T^{(0)}` of the walks.
-* `CoreLean.WilsonLoop.pairConditionsSet`: the set `𝔓_X` of `lem:pair-terms`.
+* `CoreLean.WilsonLoop.pairConditionsSet`: the slices of the set `𝔓_X` of `lem:pair-terms`.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.SecondEntryForms.IsFormOf.withConfig_p`: `p''` is the Core's
   `p + (D^*_U - D^*_𝐔)K + (D_U - D_𝐔)ψ` at the interior bonds.
 * `CoreLean.WilsonLoop.pairQuad_J_cast`: the second entry of `q₁` is `𝐉` at the interior bonds.
-* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet` (sorried): `𝔓_X` is invariant under the
-  gauge transformations with values in `G` (the remark after `def:pair-space`).
-* `CoreLean.WilsonLoop.admissible_pairQuad` (sorried): **`lem:space-admissible`**, `q₁` is
-  admissible on `X⁻` for `𝔔_{ΓX}`.
+* `CoreLean.WilsonLoop.PairOn.gauge_mem_pairConditionsSet` (sorried): the slices of `𝔓_X` are
+  invariant under the gauge transformations with values in `G` (the remark after
+  `def:pair-space`, for the conditions (i)–(iii)).
 * `CoreLean.WilsonLoop.WalkTermFamily.IsPairFunction.determinantPolymerTerm_pairQuad_eq`:
   **`lem:pair-terms`(ii), the function of the pair**: `𝖤^d(X)` at `q₁` does not depend on the
   forms, for the quadruples admissible on `X⁻`.
@@ -85,7 +84,6 @@ differences at the spacing `a`. -/
 def secondEntry (F : SecondEntryForms N n) (a : ℂ) (U : Config N n) : Form1 N n :=
   Ds2 a U F.K + D0 a U F.ψ + F.p
 
-open Classical in
 /-- **The forms of a second entry with respect to the configuration `U`** (Core,
 `lem:space-admissible`): `K` and `ψ`, and the remainder `p'' = 𝐉 - D^*_U K - D_U ψ` at the interior
 bonds of `X`, `0` at the other bonds, so that `𝐉 = D^*_U K + D_U ψ + p''` at the interior bonds
@@ -146,6 +144,45 @@ def cast (h : n = n') (F : SecondEntryForms N n) : SecondEntryForms N n' :=
 
 @[simp]
 theorem cast_rfl (F : SecondEntryForms N n) : F.cast rfl = F :=
+  rfl
+
+@[simp]
+theorem cast_K_apply_cast (h : n = n') (F : SecondEntryForms N n) (μ ν : Fin 4) (x : Site n) :
+    (F.cast h).K μ ν (x.cast h) = F.K μ ν x := by
+  subst h
+  rfl
+
+@[simp]
+theorem cast_ψ_apply_cast (h : n = n') (F : SecondEntryForms N n) (x : Site n) :
+    (F.cast h).ψ (x.cast h) = F.ψ x := by
+  subst h
+  rfl
+
+@[simp]
+theorem cast_p_apply_cast (h : n = n') (F : SecondEntryForms N n) (μ : Fin 4) (x : Site n) :
+    (F.cast h).p μ (x.cast h) = F.p μ x := by
+  subst h
+  rfl
+
+/-- The `K` of transported forms is a `2`-form if that of the forms is. -/
+theorem cast_K_antisymm (h : n = n') {F : SecondEntryForms N n}
+    (hK : ∀ μ ν x, F.K ν μ x = -F.K μ ν x) (μ ν : Fin 4) (x : Site n') :
+    (F.cast h).K ν μ x = -(F.cast h).K μ ν x := by
+  subst h
+  exact hK μ ν x
+
+/-- `D^*_U K` of transported forms along a transported configuration is transported. -/
+theorem Ds2_cast_apply_cast [NeZero n] [NeZero n'] (h : n = n') (F : SecondEntryForms N n)
+    (a : ℂ) (U : Config N n) (μ : Fin 4) (x : Site n) :
+    Ds2 a (U.cast h) (F.cast h).K μ (x.cast h) = Ds2 a U F.K μ x := by
+  subst h
+  rfl
+
+/-- `D_U ψ` of transported forms along a transported configuration is transported. -/
+theorem D0_cast_apply_cast [NeZero n] [NeZero n'] (h : n = n') (F : SecondEntryForms N n)
+    (a : ℂ) (U : Config N n) (μ : Fin 4) (x : Site n) :
+    D0 a (U.cast h) (F.cast h).ψ μ (x.cast h) = D0 a U F.ψ μ x := by
+  subst h
   rfl
 
 /-- **The second entry of transported forms is the transported second entry.** -/
@@ -223,9 +260,12 @@ section PairConditions
 variable (C : CubeSystem) (G : GaugeGroup N) (βd Br : ℝ) (j : ℕ) (X : Finset (Site C.size))
   (α₀ α₁ γ₀ : ℝ)
 
-/-- **`𝔓_X`** (Core, `lem:pair-terms`): the pairs on the bonds of `X` with a representative which
-satisfies the conditions (i)–(iii) of `def:pair-space` (`IsPairSpaceRep`), at the scale `j`, with
-the constants `α₀`, `α₁`, `γ₀`, `B_r` and the Hölder exponent `β_d`. -/
+/-- **The slice of `𝔓_X` at the constants `(α₀, α₁, γ₀)`** (Core, `lem:pair-terms`): the pairs on
+the bonds of `X` with a representative which satisfies the conditions (i)–(iii) of `def:pair-space`
+(`IsPairSpaceRep`), at the scale `j`, with the constants `α₀`, `α₁`, `γ₀`, `B_r` and the Hölder
+exponent `β_d`.  It is defined at every scale and for every set `X` of sites; the Core's `𝔓_X` (for
+a polymer `X` of the scale `n + 1`) is the union of these slices over the constants which satisfy
+`eq:space-admissible`. -/
 def pairConditionsSet : Set (PairOn N X) :=
   {q | ∃ U A', IsPairSpaceRep C G βd Br j α₀ α₁ γ₀ q U A'}
 
@@ -236,8 +276,9 @@ theorem pairSpace_subset_pairConditionsSet [NeZero N] (P : PairSpaceParams N C G
     pairSpace P j X α₀ α₁ γ₀ ⊆ pairConditionsSet C G P.βd P.Br j X α₀ α₁ γ₀ :=
   fun _ ⟨U, A', h, _⟩ ↦ ⟨U, A', h⟩
 
-/-- **`𝔓_X` is invariant under the gauge transformations with values in `G`** (Core, the remark
-after `def:pair-space`): `u` carries the real part `U` to `U^u`, the form `A'` to `Ad_u A'`, the
+/-- **The slices of `𝔓_X` are invariant under the gauge transformations with values in `G`** (Core,
+the remark after `def:pair-space`, for the conditions (i)–(iii); the condition (iv) of `pairSpace`
+is not part of `𝔓_X`): `u` carries the real part `U` to `U^u`, the form `A'` to `Ad_u A'`, the
 gauges `v` of the boxes to `v u⁻¹` and the forms `K`, `ψ`, `p` of the second entry to their
 transforms, with the same norms and Hölder seminorms (`Ad_u` is an isometry, and the transports
 along the shortest paths of the seminorms, which lie in `X`, are covariant).  Only the values of `u`
@@ -250,41 +291,7 @@ theorem PairOn.gauge_mem_pairConditionsSet {q : PairOn N X}
 
 end PairConditions
 
-/-! ### The admissibility of the quadruple and the function of the pair -/
-
-/-- **`lem:space-admissible`**: in the setting of `lem:unit-second-entry` (the thresholds of its
-numbers and of the step, as in `exists_isSecondEntryWalks`), let `Z ⊆ 𝒪 = Ω_{n+1}` be a union of
-cubes of `π_{n+1}` and let `α₀, α₁, γ₀ > 0` and `B_r ≥ 1` with `4 M B_r α₀ + 2 α₁ < L c'_Γ` and
-`7γ₀ < γ` (`eq:space-admissible`).  Let `(𝐔, 𝐉)` be a pair on the bonds of `Z` which satisfies the
-conditions (i)–(iii) of `def:pair-space` for the scale `n + 1` with a representative `(U, A')` and
-the forms `K`, `ψ`, `p` of its second entry, with the Hölder exponent `β` of `𝔔^γ_v` as `β_d`.
-Then the quadruple `q₁ = (𝐔, K, ψ, p'')` is admissible on `Z⁻` for the local domains `𝔔_{ΓX}`
-(`WalkNumbers.qGamX`). -/
-theorem admissible_pairQuad {G : GaugeGroup N} [NeZero N] {L : ℕ} (hL : 28 ≤ L) :
-    ∀ β : ℝ, 0 < β → β < 1 → ∃ (c a γU ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧ 0 < γU ∧
-    ∀ γ, 0 < γ → γ ≤ γU → ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw →
-    ∀ (C : CubeSystem) {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM he R)
-      (n : ℕ) (hn : n + 1 ≤ C.k), IsWalkStep L mw ϱ Rw D.toSeqDom n →
-    ∀ hmw hC hM hR
-      (hD : GridDirichlet (retainedBaseReblock (oldSeq D.toSeqDom n) mw hmw hC) hM hR Set.univ),
-    ∀ F : Finset (C.pi (n + 1) hn).Idx,
-      C.toTorus ((C.pi (n + 1) hn).unionSites F) ⊆ stepO D.toSeqDom n →
-    ∀ {Br α₀ α₁ γ₀ : ℝ}, 1 ≤ Br → 0 < α₀ → 0 < α₁ → 0 < γ₀ →
-      4 * C.M * Br * α₀ + 2 * α₁ < C.L * d.cGam' → 7 * γ₀ < γ →
-    ∀ (q : PairOn N ((C.pi (n + 1) hn).unionSites F)) U A',
-      IsPairSpaceConfigRep C G Br (n + 1) α₀ α₁ q U A' → (∀ b, q.J b ∈ G.lieC) →
-    ∀ Fm : SecondEntryForms N C.size,
-      Fm.IsFormOf G (C.spacing 0) (U.extend 1).toConfig _ q.J →
-      Fm.IsOfSizeOn (U.extend 1).toConfig ((C.pi (n + 1) hn).unionSites F)
-        ((C.pi (n + 1) hn).unionSites F) (n + 1) β γ₀ →
-      WalkFamilies.Admissible hD (200 * D.toSeqDom.L) (d.qGamX G hM hR n γ β)
-        (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) := by
-  sorry
-
-/-- The sites of `X⁻` lie in `X`. -/
-theorem CubeGrid.innerSites_subset_unionSites [NeZero n] (g : CubeGrid n) (X : Finset g.Idx) :
-    g.innerSites X ⊆ g.unionSites X :=
-  fun x hx ↦ mem_coe.2 (mem_unionSites.2 (hx x (by simp)))
+/-! ### The function of the pair -/
 
 /-- The sites of `X⁻` in a transported grid are transported sites of `X`. -/
 theorem CubeGrid.innerSites_cast_subset [NeZero n] {n' : ℕ} [NeZero n'] (g : CubeGrid n)
