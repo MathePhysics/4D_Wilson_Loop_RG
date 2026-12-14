@@ -56,13 +56,18 @@ lemma notSim_symm {X X' : Finset (Cube N)} (h : NotSim X X') : NotSim X' X := by
 def kappa2 : ℝ := 2 ^ 10 * (3 * Real.log 2 + 1)
 
 /-- `2^{6·2¹⁰} + 1`, the bound of `eq:domain-sum`. -/
-def D7 : ℝ := 2 ^ (6 * 2 ^ 10) + 1
+irreducible_def D7 : ℝ := 2 ^ (6 * 2 ^ 10) + 1
 
-lemma D7_eq : D7 = 2 ^ (6 * 2 ^ 10) + 1 := rfl
+lemma D7_eq : D7 = 2 ^ (6 * 2 ^ 10) + 1 := D7_def
 
 lemma pow_two_add_one_pos (n : ℕ) : (0 : ℝ) < 2 ^ n + 1 := by positivity
 
-lemma D7_pos : 0 < D7 := pow_two_add_one_pos _
+lemma D7_pos : 0 < D7 := D7_eq ▸ pow_two_add_one_pos _
+
+/-- `c_dom = 2^{6·2¹⁰} + 1 ≥ 1`. -/
+lemma one_le_D7 : 1 ≤ D7 := by
+  rw [D7_eq]
+  exact le_add_of_nonneg_left (pow_nonneg zero_le_two _)
 
 /-- `c₇ = (9e^{2⁹}(2^{6·2¹⁰} + 1))⁻¹`. -/
 def c7 : ℝ := (9 * Real.exp (2 ^ 9) * D7)⁻¹
