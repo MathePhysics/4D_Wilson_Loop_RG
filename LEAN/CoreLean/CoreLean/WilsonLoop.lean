@@ -1023,6 +1023,7 @@ import CoreLean.WilsonLoop.GaugeGroup.SpecialUnitary
 import CoreLean.WilsonLoop.GaugeGroup.Trace
 import CoreLean.WilsonLoop.GaugeGroup.TraceOpNorm
 import CoreLean.WilsonLoop.GaugeGroup.UnitaryRep
+import CoreLean.WilsonLoop.GaugeGroup.ZariskiClosure
 import CoreLean.WilsonLoop.Geometry
 import CoreLean.WilsonLoop.Lattice
 import CoreLean.WilsonLoop.Lattice.AxialGauge
