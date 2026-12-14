@@ -1,6 +1,7 @@
 import CoreLean.RetainedLandauOperatorsWardCoefficients
 import CoreLean.SequenceSymmetry
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
 /-!
 # The operators of a step with an independent current
@@ -29,8 +30,8 @@ and proves that at the current `j = J(U)` the operator `G₁(U, j)` is upstream'
   values in `1`-forms, as a linear function of the current `j`.
 * `CoreLean.PairConcrete.symOpLinear`: upstream's symmetric operator `symOp` of a form, as a linear
   map of the form.
-* `CoreLean.PairConcrete.Data.gaugeParameter`: `φ = (D^T D)⁻¹ D^T` on the compressed `0`-forms;
-  `Data.gaugeProjection`: `Π_D = D φ`.
+* `CoreLean.PairConcrete.Data.gaugeParameter`: `φ = (D^T D)⁻¹ D^T` on the compressed `0`-forms,
+  with the Drazin inverse of the compressed `D^T D`; `Data.gaugeProjection`: `Π_D = D φ`.
 * `CoreLean.PairConcrete.Data.gaugeInvariantHessian`: `h = (1 - Π_D)^T 𝐇 (1 - Π_D)`.
 * `CoreLean.PairConcrete.Data.hessianDefectForm`: `T(j, λ, A) = ½ ⟨X_λ(A), j⟩`
   (`S-eq:hessian-defect`).
@@ -79,8 +80,19 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
   antisymmetric part is `⟨D(i[φ_{A'}, φ_A]), j⟩`
   (`Data.hessianDifferenceForm_apply_sub_apply_swap`); informally, `⟨i[φ_{A'}, φ_A], D^T j⟩`,
   zero on the currents with `D^T j = 0` (not proved here).
-* **`φ` and `h`.**  `φ` is the source's `(D^T D)⁻¹ D^T` with upstream's compressed inverse of
-  `D^T D = D^* D` on the `0`-forms; `h` and `K(U, j)` are the symmetric operators of their forms
+* **`φ`.**  The source defines `φ = (D^T D)⁻¹ D^T` and `Π_D = D φ` where `D` is injective
+  (Supplement `S-sec:symbols`, "The operators"), and inverts fibrewise on the cosets `𝒪 ≠ ℤp`
+  where it is not ("Cosets": at `U = 1` the kernel of `D` consists of the constant `0`-forms).
+  We invert the compressed `D^T D` (upstream's `ckern`, with the transpose `D^*` for the bilinear
+  pairing `eq:pairing`) by its Drazin inverse (`Module.End.drazinInverse`), which is its inverse
+  on every invariant subspace on which it is injective
+  (`Module.End.drazinInverse_apply_of_mem`), in particular on the fibres where the source
+  inverts it, and upstream's compressed inverse `cinv` where that is invertible
+  (`Data.gaugeParameter_eq_cinv`).  The compressed inverse alone vanishes identically as soon as
+  `D` has a kernel on the compressed forms, at `U = 1` for instance.  The Moore–Penrose inverse is
+  not used: the transpose is that of a bilinear pairing, the configurations are complex, and
+  `φ` is to be holomorphic in them.
+* **`h`.**  `h` and `K(U, j)` are the symmetric operators of their forms
   (upstream's `symOp`), as `Δ'_π` and `Δ^{(2)}`.  The identity `G₁(U, J(U)) = G₁` uses no property
   of `φ` beyond its values in `𝔤^c`: on the compressed forms `𝐇 - h` and `K(U, J(U))` have the same
   form for every `φ`, by the gauge invariance of the action (`S-eq:hessian-defect`) and the
@@ -193,10 +205,23 @@ local notation "F0" => Form0 N (SequenceAverages.N0 S)
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 
 /-- **The gauge parameter** `φ_A = (D^T D)⁻¹ D^T A` (Supplement `S-eq:hessian-difference`), with
-`D = D_U`, its transpose `D^*` for `eq:pairing`, and the inverse of `D^* D` on the compressed
-`0`-forms (upstream's `cinv`, as `G'`). -/
+`D = D_U`, its transpose `D^*` for `eq:pairing`, and the Drazin inverse of `D^* D` on the
+compressed `0`-forms (of upstream's `ckern`, as in `cinv`).  It is the inverse of `D^* D` on
+every invariant space of compressed forms on which `D` is injective, as on the fibres of the
+cosets `𝒪 ≠ ℤp` of Supplement `S-sec:symbols` ("Cosets"); it is upstream's compressed inverse
+where that is invertible (`gaugeParameter_eq_cinv`). -/
 def gaugeParameter : F1 →ₗ[ℂ] F0 :=
-  cinv (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U) ∘ₗ Ds1L (aC S) d.U
+  piF0 hG d.ΩD ∘ₗ (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U)).drazinInverse ∘ₗ
+    Ds1L (aC S) d.U
+
+omit [NeZero N] in
+/-- **Where the compressed `D^* D` is invertible, `φ` is upstream's compressed inverse of it.** -/
+theorem gaugeParameter_eq_cinv
+    (h : IsUnit (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U))) :
+    d.gaugeParameter hG =
+      cinv (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U) ∘ₗ Ds1L (aC S) d.U := by
+  rw [gaugeParameter, Module.End.drazinInverse_of_isUnit _ h, cinv]
+  rfl
 
 /-- **`Π_D = D φ = D (D^T D)⁻¹ D^T`** (Supplement `S-sec:symbols`, "The operators"). -/
 def gaugeProjection : Module.End ℂ F1 :=
