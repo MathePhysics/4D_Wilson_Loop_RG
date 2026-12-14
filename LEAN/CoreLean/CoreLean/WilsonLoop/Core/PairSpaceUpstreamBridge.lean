@@ -46,6 +46,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
   `IsPairSpaceConfigRep.upstream_sup1On_le`, `IsPairSpaceConfigRep.upstream_supGradOn_le` (with
   `sup1On_formValue_restrictForm_le`, `supGradOn_formValue_restrictForm_le`); the interior bonds
   are upstream's (`isInteriorBond_fineSet_cast_iff`).
+* `CoreLean.WilsonLoop.DomainSeq.boxWidth_toSeqDom`,
+  `CoreLean.WilsonLoop.Scales.toTorus_eq_empty_iff`.
 * `CoreLean.WilsonLoop.Scales.eta_le_dist_emb_of_forall_dinf_le_one`: a site whose
   `ℓ^∞`-neighbours lie in `X` is at the distance `a₀` from the complement of the cells of `X`.
 
@@ -376,11 +378,20 @@ theorem supGradOn_formValue_restrictForm_le (V : Config N n) (A : Form1 N n) {c 
 
 end FineSet
 
+/-- **Upstream's cell width of `π_j`** for the sequence of a sequence of domains: `M a_j / a₀`
+is `L^{e + j}`. -/
+@[simp]
+theorem DomainSeq.boxWidth_toSeqDom {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    (D : DomainSeq S e he R) (j : ℕ) : boxWidth D.toSeqDom j = S.L ^ (e + j) :=
+  (pow_add _ _ _).symm
+
 /-- **The longest side of the grid box of a union of cubes of `π_j`** (upstream's `boxSide`) is
-the longest side of the box, a number of fine spacings, times `a₀`: `s_□ = B.side · a₀`. -/
-theorem CoverBox.boxSide_toGridBox (S : SeqDom) {j : ℕ} {B : CoverBox}
-    (hB : B.IsUnionOfCubes (boxWidth S j)) (hpos : ∀ ν, 0 < B.len ν / boxWidth S j) :
-    boxSide S j (B.toGridBox (boxWidth S j) hpos) = B.side * SequenceAverages.a0 S := by
+the longest side of the box, a number of fine spacings, times `a₀`: `s_□ = B.side · a₀`, for the
+cells of width `σ`, upstream's `boxWidth`. -/
+theorem CoverBox.boxSide_toGridBox (S : SeqDom) {j σ : ℕ} (hσ : boxWidth S j = σ) {B : CoverBox}
+    (hB : B.IsUnionOfCubes σ) (hpos : ∀ ν, 0 < B.len ν / σ) :
+    boxSide S j (B.toGridBox σ hpos) = B.side * SequenceAverages.a0 S := by
+  subst hσ
   have hw : ((boxWidth S j : ℕ) : ℝ) = (S.L : ℝ) ^ S.mM * (S.L : ℝ) ^ j := by
     simp [boxWidth]
   rw [boxSide, gridSide, CoverBox.side_eq_mul_sup_cells hB hpos, sp, Nat.cast_mul, hw]
@@ -435,16 +446,15 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.hasGaugeOn_box
   have hσodd : Odd σ := C.odd_L.pow
   set Bg := B.toGridBox σ hpos
   have hsites : Bg.fineSites σ 0 = B.sites := CoverBox.fineSites_toGridBox hσodd hB hpos
-  have hwidth : boxWidth D.toSeqDom j = σ := (pow_add _ _ _).symm
   have hbox : PairBox D.toSeqDom (C.toTorus X) j Bg := by
     refine ⟨fun μ ↦ Nat.le_of_mul_le_mul_left ?_ hσpos, fun z hz ↦ ?_⟩
     · calc σ * Bg.cells μ = B.len μ := Nat.mul_div_cancel' (hB μ).2
         _ ≤ 20 * C.L * C.M * C.L ^ j := (B.len_le_side μ).trans hside
         _ = σ * (20 * C.L) := by rw [hσ, pow_add, CubeSystem.M]; ring
-    · rw [hwidth] at hz
+    · rw [D.boxWidth_toSeqDom] at hz
       exact C.coe_mem_toTorus_of_mem_coverBox hσodd (fun y hy ↦ hBX y (hsites ▸ hy)) hz
   obtain ⟨v, A, hv, heq, hA, hgrad⟩ := hrep.real_boxes Bg hbox
-  simp only [hwidth, hsites, D.a0_toSeqDom, D.sp_toSeqDom,
+  simp only [D.boxWidth_toSeqDom, ← hσ, hsites, D.a0_toSeqDom, D.sp_toSeqDom,
     supportedConfigValue_eq_cast (D.ef_preimage_toTorus X) U hrep.real_mem,
     reduceCover_eq_cast_ofs D.size_eq_N0, Config.cast_apply_cast] at hv heq hA hgrad
   set V := (SupportField.ofSupportedConfig (D.ef_preimage_toTorus X) U
@@ -453,12 +463,7 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.hasGaugeOn_box
   have hsp : C.spacing j = (C.L : ℝ) ^ j * C.spacing 0 := by
     rw [← C.sp_eq_spacing, ← C.eta_eq_spacing_zero, sp]
   have hK : boxSide D.toSeqDom j Bg = B.side * C.spacing 0 := by
-    have hB' : B.IsUnionOfCubes (boxWidth D.toSeqDom j) := hwidth ▸ hB
-    have hpos' : ∀ ν, 0 < B.len ν / boxWidth D.toSeqDom j := hwidth ▸ hpos
-    have := CoverBox.boxSide_toGridBox D.toSeqDom hB' hpos'
-    rw [D.a0_toSeqDom] at this
-    convert this using 3
-    exact hwidth.symm
+    rw [CoverBox.boxSide_toGridBox D.toSeqDom (D.boxWidth_toSeqDom j) hB hpos, D.a0_toSeqDom]
   simp only [hK] at hA hgrad
   refine ⟨fun z ↦ if hz : z ∈ B.sites then ⟨v z, hv z hz⟩ else 1, A,
     fun μ z hz hz' ↦ ?_, fun μ ν z h₀ h₁ h₂ h₃ ↦ hgrad μ ν z h₀ h₂ h₁ h₃⟩
@@ -576,6 +581,15 @@ theorem exists_isPairSpaceConfigRep_of_mem_pairSpace
 end Rep
 
 /-! ### The distance from the complement of a closed union of cells -/
+
+/-- The closed union of the cells of `X` is empty if and only if `X` is. -/
+@[simp]
+theorem Scales.toTorus_eq_empty_iff {S : Scales} {X : Finset (Site S.size)} :
+    S.toTorus X = ∅ ↔ X = ∅ := by
+  refine ⟨fun h ↦ Finset.eq_empty_of_forall_notMem fun x hx ↦ ?_, fun h ↦ h ▸ S.toTorus_empty⟩
+  have := S.emb_mem_toTorus.2 hx
+  rw [h] at this
+  exact this
 
 /-- **A site whose `ℓ^∞`-neighbours lie in `X` is at the distance `a₀` from the complement of the
 cells of `X`**: the sites outside `X` are at the `ℓ^∞`-distance at least `2` from it, so that their

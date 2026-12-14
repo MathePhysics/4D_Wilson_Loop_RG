@@ -459,7 +459,7 @@ theorem holder2On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
     simp [plaqCell, squareOffsets]
   rw [hcell] at hF
   rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
-  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)) (fun _ ↦ squareOffsets_nonempty _ _)
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ squareOffsets_nonempty _ _)
     (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP.2
 
 include hX in
@@ -477,7 +477,7 @@ theorem holder0On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
     simp [siteCell, siteOffsets]
   rw [hcell] at hF
   rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
-  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)) (fun _ ↦ siteOffsets_nonempty)
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)).subset (fun _ ↦ siteOffsets_nonempty)
     (fun _ ↦ by simp [siteOffsets]) hc fun _ _ _ hP ↦ hP
 
 include hX in
@@ -515,20 +515,23 @@ theorem IsPairSpaceConfigRep.boxGaugeG {U : SupportField G X} {A' : Form1 N C.si
     BoxGaugeG G D.toSeqDom ((U.extend 1).toConfig.cast D.size_eq_N0) j B
       (boxSide D.toSeqDom j B / sp D.toSeqDom.L D.toSeqDom.k j * Br * α₀) := by
   set σ := boxWidth D.toSeqDom j
-  have hσ : σ = C.L ^ (C.eM + j) := (pow_add _ _ _).symm
-  have hσodd : Odd σ := hσ ▸ C.odd_L.pow
+  have hσodd : Odd σ := RetainedSmallField.boxWidth_odd D.toSeqDom j
   -- the box of the covering space of the grid box
   set B' := B.toCoverBox σ
-  have hB' : B'.IsUnionOfCubes (C.L ^ (C.eM + j)) := hσ ▸ B.toCoverBox_isUnionOfCubes σ
+  have hB' : B'.IsUnionOfCubes (C.L ^ (C.eM + j)) := by
+    rw [← D.boxWidth_toSeqDom]
+    exact B.toCoverBox_isUnionOfCubes
   have hside : B'.side ≤ 20 * C.L * C.M * C.L ^ j := by
     rw [B.side_toCoverBox hσodd.pos]
     calc σ * Finset.univ.sup B.cells ≤ σ * (20 * C.L) :=
           Nat.mul_le_mul_left _ (Finset.sup_le fun μ _ ↦ hB.1 μ)
-      _ = 20 * C.L * C.M * C.L ^ j := by rw [hσ, pow_add, CubeSystem.M]; ring
+      _ = 20 * C.L * C.M * C.L ^ j := by
+          rw [show σ = C.L ^ (C.eM + j) from D.boxWidth_toSeqDom j, pow_add, CubeSystem.M]
+          ring
   have hsites : B'.sites = B.fineSites σ 0 := B.sites_toCoverBox hσodd
   have hX : ∀ z ∈ B'.sites, ofs 0 z ∈ X := fun z hz ↦ by
     have h : reduceCover _ z ∈ D.toSeqDom.ef ⁻¹' C.toTorus X :=
-      hB.reduceCover_mem_fineSet (hsites ▸ hz)
+      box_site_mem D.toSeqDom hB (hsites ▸ hz)
     rw [D.ef_preimage_toTorus X, reduceCover_eq_cast_ofs D.size_eq_N0] at h
     obtain ⟨y, hy, e⟩ := h
     rwa [← Site.cast_injective D.size_eq_N0 e]
@@ -536,7 +539,7 @@ theorem IsPairSpaceConfigRep.boxGaugeG {U : SupportField G X} {A' : Form1 N C.si
   -- the bound of upstream's statement is ours
   have hK : boxSide D.toSeqDom j B / sp D.toSeqDom.L D.toSeqDom.k j * Br * α₀ =
       B'.side * C.spacing 0 / C.spacing j * Br * α₀ := by
-    have h := CoverBox.boxSide_toGridBox D.toSeqDom (B.toCoverBox_isUnionOfCubes σ)
+    have h := CoverBox.boxSide_toGridBox D.toSeqDom rfl B.toCoverBox_isUnionOfCubes
       (B.toCoverBox_len_div_pos hσodd.pos)
     rw [B.toGridBox_toCoverBox hσodd.pos, D.a0_toSeqDom] at h
     rw [h, D.sp_toSeqDom]
@@ -667,10 +670,8 @@ theorem IsWalkStep.toSpaceAdmissibleSetting {C : CubeSystem} {he : C.eM ≤ C.mT
   subst hCL
   refine ⟨hL, ?_, hw.walkBlock_le, hd.cGam'_le, hd.cGam_le, hd.cE_le, hd.ccube_le.trans hc, hβ,
     hββd, hβd, hBr, hα₀, hα₁, hγ₀, hcGam', hγ⟩
-  refine Finset.eq_empty_of_forall_notMem fun x hx ↦ ?_
-  have h := Scales.emb_mem_toTorus.2 hx
-  rw [← DomainSeq.toSeqDom_Ω, hw.Ω_eq_empty] at h
-  exact h
+  rw [← Scales.toTorus_eq_empty_iff, ← DomainSeq.toSeqDom_Ω]
+  exact hw.Ω_eq_empty
 
 section SpaceAdmissible
 
