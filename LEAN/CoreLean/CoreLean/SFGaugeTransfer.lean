@@ -189,30 +189,19 @@ lemma ckern_conj_isUnit {V : Type*} [AddCommGroup V] [Module ℂ V] {P T T' A B 
   have hB : IsUnit B := ⟨⟨B, A, hBA, hAB⟩, rfl⟩
   rw [e]; exact (hA.mul h).mul hB
 
-lemma piF0_AdL0 (S : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (ΩD : Set (Site (SequenceAverages.N0 S)))
-    (u : Site (SequenceAverages.N0 S) → GLN) (huG : ∀ x, u x ∈ G.complexified) :
-    SequenceOperators.piF0 hG ΩD * SFCov.AdL0 S u = SFCov.AdL0 S u * SequenceOperators.piF0 hG ΩD := by
-  refine LinearMap.ext fun l => ?_
-  funext x
-  simp only [Module.End.mul_apply, SFCov.AdL0_apply, SequenceOperators.piF0, LinearMap.coe_mk, AddHom.coe_mk]
-  by_cases hx : x ∈ ΩD
-  · simp only [Set.indicator_of_mem hx, proj_Ad hG (huG x)]
-  · simp only [Set.indicator_of_notMem hx]
-    have : Ad (u x) (0 : Mat) = 0 := by simpa using Ad_smul (u x) (0 : ℂ) (0 : Mat)
-    rw [this]
+/-- `Π₀` commutes with `Ad_u` for `u` with values in `G^c` (`SFCov.piF0_AdL0`). -/
+lemma piF0_AdL0 (S : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Site (SequenceAverages.N0 S))) (u : Site (SequenceAverages.N0 S) → GLN)
+    (huG : ∀ x, u x ∈ G.complexified) :
+    SequenceOperators.piF0 hG ΩD * SFCov.AdL0 S u = SFCov.AdL0 S u * SequenceOperators.piF0 hG ΩD :=
+  SFCov.piF0_AdL0 S hG (fun x => GaugeGroup.complexified_le_lieCStabilizer hG (huG x)) ΩD
 
-lemma piF1_AdL1 (S : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (ΩD : Set (Site (SequenceAverages.N0 S)))
-    (u : Site (SequenceAverages.N0 S) → GLN) (huG : ∀ x, u x ∈ G.complexified) :
-    SequenceOperators.piF1 hG ΩD * SFCov.AdL1 S u = SFCov.AdL1 S u * SequenceOperators.piF1 hG ΩD := by
-  refine LinearMap.ext fun (B : Form1 N (SequenceAverages.N0 S)) => ?_
-  funext μ x
-  simp only [Module.End.mul_apply, SFCov.AdL1_apply, AdF1, SequenceOperators.piF1, LinearMap.coe_mk,
-    AddHom.coe_mk]
-  by_cases hx : x ∈ SequenceOperators.bondsOf ΩD μ
-  · simp only [Set.indicator_of_mem hx, proj_Ad hG (huG x)]
-  · simp only [Set.indicator_of_notMem hx]
-    have : Ad (u x) (0 : Mat) = 0 := by simpa using Ad_smul (u x) (0 : ℂ) (0 : Mat)
-    rw [this]
+/-- `Π₁` commutes with `Ad_u` for `u` with values in `G^c` (`SFCov.piF1_AdL1`). -/
+lemma piF1_AdL1 (S : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (ΩD : Set (Site (SequenceAverages.N0 S))) (u : Site (SequenceAverages.N0 S) → GLN)
+    (huG : ∀ x, u x ∈ G.complexified) :
+    SequenceOperators.piF1 hG ΩD * SFCov.AdL1 S u = SFCov.AdL1 S u * SequenceOperators.piF1 hG ΩD :=
+  SFCov.piF1_AdL1 S hG (fun x => GaugeGroup.complexified_le_lieCStabilizer hG (huG x)) ΩD
 
 /-- `Ad_u` with `u ∈ G` preserves `𝔤` in both directions. -/
 lemma Ad_mem_lie_iff {G : GaugeGroup N} {W : GLN} (hW : W ∈ G.carrier) (Z : Mat) : Ad W Z ∈ G.lie ↔ Z ∈ G.lie := by

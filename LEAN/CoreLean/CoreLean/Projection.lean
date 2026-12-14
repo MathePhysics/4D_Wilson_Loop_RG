@@ -151,10 +151,11 @@ theorem proj_mem_lie (hG : G.LieInput) {X : Mat} (hX : Xᴴ = X) : piProj hG X �
   · have : NeZero N := ⟨hN.ne'⟩
     exact GaugeGroup.mem_lie_iff.2 ⟨proj_mem hG X, by rw [← proj_conjTranspose, hX]⟩
 
-/-- `lem:norms`(iii): for `U ∈ G^c`, `Ad_U` commutes with `π`. -/
-theorem proj_Ad [NeZero N] (hG : G.LieInput) {U : GLN} (hU : U ∈ G.complexified) (X : Mat) :
-    piProj hG (Ad U X) = Ad U (piProj hG X) := by
-  refine proj_eq hG (GaugeGroup.Ad_mem_lieC hG hU (proj_mem hG X)) ?_
+/-- `lem:norms`(iii): for `U` in the stabiliser of `𝔤^c` (which contains `G` and `G^c`), `Ad_U`
+commutes with `π`. -/
+theorem proj_Ad_of_mem_lieCStabilizer [NeZero N] (hG : G.LieInput) {U : GLN}
+    (hU : U ∈ G.lieCStabilizer) (X : Mat) : piProj hG (Ad U X) = Ad U (piProj hG X) := by
+  refine proj_eq hG (GaugeGroup.Ad_mem_lieC_of_mem_lieCStabilizer hU (proj_mem hG X)) ?_
   refine (orth_iff G).mpr fun Z hZ => ?_
   -- `tr Z Ad_U W = tr (Ad_{U⁻¹} Z) W = 0` with `W = X - πX ⊥ 𝔤^c`
   have hW := (orth_iff G).mp (fun Z hZ => proj_orth hG X hZ)
@@ -163,6 +164,16 @@ theorem proj_Ad [NeZero N] (hG : G.LieInput) {U : GLN} (hU : U ∈ G.complexifie
     unfold ntr
     rw [Matrix.trace_mul_comm, trace_Ad_mul, Matrix.trace_mul_comm]
   rw [hcyc]
-  exact hW _ (GaugeGroup.Ad_mem_lieC hG (G.complexified.inv_mem hU) hZ)
+  exact hW _ (GaugeGroup.Ad_mem_lieC_of_mem_lieCStabilizer (G.lieCStabilizer.inv_mem hU) hZ)
+
+/-- `lem:norms`(iii): for `U ∈ G^c`, `Ad_U` commutes with `π`. -/
+theorem proj_Ad [NeZero N] (hG : G.LieInput) {U : GLN} (hU : U ∈ G.complexified) (X : Mat) :
+    piProj hG (Ad U X) = Ad U (piProj hG X) :=
+  proj_Ad_of_mem_lieCStabilizer hG (GaugeGroup.complexified_le_lieCStabilizer hG hU) X
+
+/-- `lem:norms`(iii): for `U ∈ G`, `Ad_U` commutes with `π`. -/
+theorem proj_Ad_of_mem [NeZero N] (hG : G.LieInput) {U : GLN} (hU : U ∈ G.carrier) (X : Mat) :
+    piProj hG (Ad U X) = Ad U (piProj hG X) :=
+  proj_Ad_of_mem_lieCStabilizer hG (GaugeGroup.carrier_le_lieCStabilizer hU) X
 
 end CoreLean

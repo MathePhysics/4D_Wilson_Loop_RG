@@ -582,9 +582,8 @@ theorem relLog_mem_lieC_UX (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (
 
 /-- `Ad` by an element of `G` preserves `𝔤^c`. -/
 lemma Ad_mem_lieC_of_mem (G : GaugeGroup N) {W : GLN} (hW : W ∈ G.carrier) {X : Mat} (hX : X ∈ G.lieC) :
-    Ad W X ∈ G.lieC := by
-  obtain ⟨A, hA, B, hB, rfl⟩ := hX
-  exact ⟨Ad W A, G.Ad_mem_lie hW hA, Ad W B, G.Ad_mem_lie hW hB, by rw [Ad_add, Ad_smul]⟩
+    Ad W X ∈ G.lieC :=
+  GaugeGroup.Ad_mem_lieC_of_mem hW hX
 
 /-- **`prop:relative-average`(vi), `(1/i) log 𝓜_𝐔(A)(c) ∈ 𝔤^c` for the core's `𝐔`**: for `U` with values in `G`, `A'` and
 `A` with values in `𝔤^c`, `|U(∂p) - id| ≤ α₀ ≤ c`, `‖aA'‖ ≤ α₁ ≤ c` and `‖aA‖_{∞,box} < c`. -/
