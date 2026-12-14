@@ -23,8 +23,8 @@ momentum `p` in the group `(ℝ/2πℤ)^d` of the angles (`addOrderOf_coe_moment
 its polarisation (`star_dotProduct_planeWaveSymbol_mulVec`), `|T^{(k)}| = K^4` for the side `K` of
 the top lattice, which is `ℓ_{𝕋_m}^4` in the units of `T^{(k)}`.  The statement of the source is
 `exists_windowCosetTerm_polarisationForm_le`: the polarisation at the plane wave is at most a
-constant times the number of fibres times `|c|²`, uniformly in `m`; it follows from the bound of
-the second derivative of the term by the number of the fibres
+constant times the number of fibres times `|c|²`, uniformly in `m` and in `p`; it follows from
+the bound of the second derivative of the term by the number of the fibres
 (`exists_norm_polarisation_windowCosetTerm_le`), the form of the source's argument.  That bound
 is a sum over the levels (`norm_polarisation_levelBlochLogNormalisation_le`): on each level the
 polarisation of `-log det` of the block of the central bonds and of the logarithm of the Gaussian
@@ -49,7 +49,7 @@ as `K → ∞` along the chain
 * `ZeroCouplingSetting.exists_norm_polarisation_windowCosetTerm_le`: the second derivative of the
   term is at most a constant times the number of the fibres, the argument of the source (Step 2),
   from `S-lem:top-taylor`(ii) and the dimension of the blocks
-  (`ZeroCouplingSetting.exists_norm_fderiv_levelOperators_le`,
+  (`ZeroCouplingSetting.exists_levelOperatorBounds`,
   `ZeroCouplingSetting.exists_finrank_levelBlock_le`, both sorried).
 * `ZeroCouplingSetting.exists_windowCosetTerm_polarisationForm_le`: **the bound of the term of the
   cosets `ℤp`** of the source (Step 2), from the bound of the second derivative.
@@ -139,7 +139,8 @@ the bounds of the operators of the level** (Supplement `S-prop:one-loop-window`,
 level): for a continuous linear map `ℓ` of the fields of `T^{(n+1)}` of norm at most `1` (the
 average over `T_p`, `norm_planeWaveAverage_le`), if the map of the central bonds and the form `Γ`
 of the level are analytic at `0`, the first is `L⁻³` and the second `γ`-coercive at `0`, the
-second is positive near `0`, and their first two derivatives at `0` are at most `C`, then the
+second is positive near `0`, and their first two derivatives at `0` are at most `C`
+(`LevelOperatorBounds`), then the
 polarisation of `B ↦ log Z^{(j)}_𝒪(U(ℓ B))` is at most
 `dim X^𝖼_𝒪 (L³ C + L⁶ C²) + ½ dim X^{𝖻*}_𝒪 (γ⁻¹ C + γ⁻² C²)`
 (`Representation.norm_fderiv_fderiv_log_det_blochBlockMapL_le_of_coercive`,
@@ -157,10 +158,7 @@ theorem norm_polarisation_levelBlochLogNormalisation_le (P : ZeroCouplingSetting
     (hc0 : P.levelCentralOperator n m j 0 = ((L : ℝ) ^ 3)⁻¹ • 1)
     (hs0 : ∀ v, γ * ‖v‖ ^ 2 ≤ ⟪v, P.levelGammaOperator n m j 0 v⟫)
     (hpos : ∀ᶠ B in 𝓝 0, (P.levelGammaOperator n m j B).toLinearMap.IsPositive)
-    (hC : ‖fderiv ℝ (P.levelCentralOperator n m j) 0‖ ≤ C ∧
-      ‖polarisation (P.levelCentralOperator n m j)‖ ≤ C ∧
-      ‖fderiv ℝ (P.levelGammaOperator n m j) 0‖ ≤ C ∧
-      ‖polarisation (P.levelGammaOperator n m j)‖ ≤ C) :
+    (hC : P.LevelOperatorBounds n m j C) :
     ‖polarisation fun B ↦
         P.levelBlochLogNormalisation n m j j.is_le φ ψ₀ (P.chainLandauConfig n m (ℓ B)) O‖ ≤
       Module.finrank ℝ ((P.levelCoarseRep n m j j.is_le φ).blochBlock ψ₀ O) *
@@ -225,11 +223,12 @@ theorem norm_polarisation_levelBlochLogNormalisation_le (P : ZeroCouplingSetting
 
 /-- **The polarisation of the term of the cosets `ℤp` is at most a constant times the number of
 the fibres** (Supplement `S-prop:one-loop-window`, Step 2, the argument of the source): in the
-regime, for every step `n + 1` and every momentum `p`, there is a constant `C` such that for every
+regime, for every step `n + 1` there is a constant `C` such that for every momentum `p`, every
 torus `𝕋_m` of the chain which admits the step and every label `q` of momentum `p`, the second
 derivative at `0` of `windowCosetTerm`, with the supremum norm of the fields, is at most `C` times
 the number of the fibres (the order of `p` modulo `2π`, `card_zmultiples_planeWave`).  The source
-takes `p ≢ 0` modulo `2π`; the argument does not use it.
+takes `p ≢ 0` modulo `2π`; the argument does not use it.  The constant does not depend on `p`: the
+bounds of the operators, the inverses at `0` and the dimension of the blocks per fibre do not.
 
 The source's argument: the quadratic forms of the factors `Z^{(j)}` contain no factor
 `(D^T D)⁻¹`, the forms `C^{(j)}(1)⁻¹` are invertible on the whole torus (`S-lem:coercive-step`),
@@ -238,31 +237,28 @@ over the levels of second derivatives of `log det` of blocks of bounded inverse 
 first two derivatives (`norm_polarisation_levelBlochLogNormalisation_le`): the map of the central
 bonds is `L⁻³` at `0` (`eventually_levelCentralOperator_zero`), the form `Γ` is coercive at `0`
 with a constant uniform in the torus (`exists_mul_sq_le_inner_levelGammaOperator_zero`), the
-derivatives of both are bounded uniformly in the torus (`exists_norm_fderiv_levelOperators_le`,
-`S-lem:top-taylor`(ii), sorried), and the blocks have dimension at most a constant times the
-number of the fibres (`exists_finrank_levelBlock_le`, sorried).  The norm of the second
+derivatives of both are bounded uniformly in the torus (`exists_levelOperatorBounds`, by the
+method of `S-lem:top-taylor`(ii), sorried), and the blocks have dimension at most a constant times
+the number of the fibres (`exists_finrank_levelBlock_le`, sorried).  The norm of the second
 derivative, in the supremum norm of the fields, is the form in which that argument bounds it: the
 derivatives of the operators are bounded in this norm by the source's proof of
-`S-lem:top-taylor`(ii), which uses only the supremum norm of the field.
-
-The constant may depend on `p`: the source's argument suggests a constant uniform in `p` as well,
-which depends on details of the coercivity which are not checked here. -/
+`S-lem:top-taylor`(ii), which uses only the supremum norm of the field. -/
 theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ, ∃ C : ℝ,
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ p : Fin 4 → ℝ,
       ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p →
           ‖polarisation (P.windowCosetTerm n m q)‖ ≤
             C * addOrderOf (fun i ↦ (p i : Real.Angle)) := by
   obtain ⟨γ₀, hγ₀, hcoer⟩ := exists_mul_sq_le_inner_levelGammaOperator_zero (G := G) (L := L)
-  filter_upwards [hcoer, exists_norm_fderiv_levelOperators_le, eventually_levelCentralOperator_zero,
+  filter_upwards [hcoer, exists_levelOperatorBounds, eventually_levelCentralOperator_zero,
     eventually_analyticAt_levelCentralOperator, eventually_analyticAt_levelGammaOperator,
     eventually_isPositive_levelGammaOperator,
     eventually_analyticAt_levelBlochLogNormalisation_chainLandauConfig]
-    with P hγ hC₁ hc0 hc hs hpos han n p
+    with P hγ hC₁ hc0 hc hs hpos han n
   obtain ⟨C₁, hC₁⟩ := hC₁ n
   obtain ⟨C₃, hC₃⟩ := P.exists_finrank_levelBlock_le n
   refine ⟨(n + 1) * (C₃ * ((L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 +
-    (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2))), fun m hm q hq ↦ ?_⟩
+    (γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2))), fun p m hm q hq ↦ ?_⟩
   have hN : (Nat.card (AddSubgroup.zmultiples (planeWave q)) : ℝ) =
       addOrderOf (fun i ↦ (p i : Real.Angle)) := by
     rw [card_zmultiples_planeWave, hq]
@@ -277,7 +273,7 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
         addOrderOf (fun i ↦ (p i : Real.Angle)) := fun j ↦ by
     obtain ⟨hc3, hs3⟩ := hC₃ m hm j q
     rw [hN] at hc3 hs3
-    have hC : 0 ≤ C₁ := (norm_nonneg _).trans (hC₁ m hm j).1
+    have hC : 0 ≤ C₁ := (hC₁ m hm j).nonneg
     have hKc : 0 ≤ (L : ℝ) ^ 3 * C₁ + ((L : ℝ) ^ 3) ^ 2 * C₁ ^ 2 := by positivity
     have hKs : 0 ≤ γ₀⁻¹ * C₁ + γ₀⁻¹ ^ 2 * C₁ ^ 2 := by positivity
     refine (P.norm_polarisation_levelBlochLogNormalisation_le j _ _ _ _
@@ -307,9 +303,9 @@ theorem exists_norm_polarisation_windowCosetTerm_le [ConnectedSpace G.carrier] :
 /-- **The bound of the term of the cosets `ℤp`** (Supplement `S-prop:one-loop-window`, Step 2:
 "the block of the cosets `ℤp₀` is regular, its fibres are the points of `ℤp₀` modulo `2π`, whose
 number does not depend on `m`, and its polarisation divided by `|T^{(k)}|` is at most a constant
-times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for every step `n + 1` and every
-momentum `p ≢ 0` modulo `2π`, there is a constant `C` such that for every torus `𝕋_m` of the
-chain which admits the step, every label `q` of momentum `p` and every `c`, the polarisation of
+times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for every step `n + 1` there is a
+constant `C` such that for every momentum `p`, every torus `𝕋_m` of the chain which admits the
+step, every label `q` of momentum `p` and every `c`, the polarisation of
 `windowCosetTerm` at the plane wave `B = c e^{ip·y}` is at most `C` times the number of the fibres
 (the order of `p` modulo `2π`, `card_zmultiples_planeWave`) times `|c|²`.  Divided by
 `|T^{(k)}| = K^4`, `K` the side of the top lattice, which is `ℓ_{𝕋_m}` in the units of `T^{(k)}`,
@@ -317,19 +313,20 @@ it is the bound of the source.  The form is at most `4 ‖D²F(0)‖ ‖V‖²`
 (`norm_polarisationForm_le`), `‖V‖² ≤ |c|²` for the plane wave (`sq_norm_planeWaveField_le`),
 and the second derivative is bounded by `exists_norm_polarisation_windowCosetTerm_le`.
 
-The constant may depend on `p`; the uniformity in `m` is what the convergence of the term to zero
-needs (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`). -/
+The constant does not depend on `p` (`exists_norm_polarisation_windowCosetTerm_le`); the
+uniformity in `m` is what the convergence of the term to zero needs
+(`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`).  The source takes `p ≢ 0` modulo
+`2π`; the argument does not use it. -/
 theorem exists_windowCosetTerm_polarisationForm_le [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
-      (fun i ↦ (p i : Real.Angle)) ≠ 0 → ∃ C : ℝ,
-        ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
-            ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
-              C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := by
-  filter_upwards [exists_norm_polarisation_windowCosetTerm_le (L := L)] with P hP n p hp
-  obtain ⟨C, hC⟩ := hP n p
-  refine ⟨4 * C, fun m hm q hq c ↦ ?_⟩
-  have hC' := hC m hm q hq
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ p : Fin 4 → ℝ,
+      ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+          ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
+            C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := by
+  filter_upwards [exists_norm_polarisation_windowCosetTerm_le (L := L)] with P hP n
+  obtain ⟨C, hC⟩ := hP n
+  refine ⟨4 * C, fun p m hm q hq c ↦ ?_⟩
+  have hC' := hC p m hm q hq
   calc _ ≤ 4 * ‖polarisation (P.windowCosetTerm n m q)‖ * ‖planeWaveField q c‖ ^ 2 :=
         norm_polarisationForm_le _ _
     _ ≤ 4 * (C * addOrderOf (fun i ↦ (p i : Real.Angle))) * nsq c :=

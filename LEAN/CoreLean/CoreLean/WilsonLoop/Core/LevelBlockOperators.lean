@@ -30,7 +30,8 @@ inputs:
   `thm:unit-lattice`(i), the inequality of `S-lem:coercive-step`); near `0` the form is positive
   (`eventually_isPositive_levelGammaOperator`);
 * **the bounds of the first two derivatives of the families at `0`, uniform in the torus**
-  (`exists_norm_fderiv_levelOperators_le`, Supplement `S-lem:top-taylor`(ii)), **sorried**;
+  (`LevelOperatorBounds`, `exists_levelOperatorBounds`, by the method of Supplement
+  `S-lem:top-taylor`(ii); the source does not state it), **sorried**;
 * **the dimensions of the blocks of the cosets `ℤp`**, a constant times the number of the fibres
   (`exists_finrank_levelBlock_le`), **sorried**.
 
@@ -40,14 +41,16 @@ inputs:
   the central bonds and the form `Γ` of the level `j + 1` at `U(B)`, as functions of `B`.
 * `ZeroCouplingSetting.levelCoarseRep`, `ZeroCouplingSetting.levelStarRep`: the translations of
   the lattice of the level on the `ℓ²` functions on its bonds `𝖼(𝕋)` and `𝖻^*(𝕋)`.
+* `ZeroCouplingSetting.LevelOperatorBounds`: the bounds of the first two derivatives at `0` of
+  the two families.
 
 ## Main statements
 
 * `unitQcLie_one`: `L q_c = L⁻³` at the trivial field.
 * `ZeroCouplingSetting.levelBlochLogNormalisation_chainLandauConfig`: `log Z^{(j)}_𝒪(U(B))` in
   terms of the two families.
-* `ZeroCouplingSetting.exists_norm_fderiv_levelOperators_le`: Supplement `S-lem:top-taylor`(ii)
-  for the operators of the levels, **sorried**.
+* `ZeroCouplingSetting.exists_levelOperatorBounds`: the bounds of the operators of the levels,
+  uniform in the torus, by the method of Supplement `S-lem:top-taylor`(ii), **sorried**.
 * `ZeroCouplingSetting.exists_finrank_levelBlock_le`: the dimensions of the blocks of `ℤp`,
   **sorried**.
 
@@ -249,20 +252,23 @@ theorem eventually_analyticAt_levelGammaOperator [ConnectedSpace G.carrier] :
 
 /-! ### The operators at `B = 0` -/
 
-/-- **At `B = 0` the map of the central bonds of every level is `L⁻³`** (`unitQcLie_one`):
-`U(0) = 1`, whose average is trivial. -/
+/-- **At `B = 0` the map of the central bonds of every level is `L⁻³`**
+(`UnitFormData.centralMap_eq_smul_one`): `U(0) = 1`, whose average is trivial. -/
 theorem eventually_levelCentralOperator_zero [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
       ∀ j : Fin (n + 1), P.levelCentralOperator n m j 0 = ((L : ℝ) ^ 3)⁻¹ • 1 := by
   filter_upwards [eventually_analyticAt_chainLandauConfig] with P hA n m hm j
-  ext1 f
-  refine WithLp.ofLp_injective 2 (funext fun c ↦ ?_)
-  change unitQcLie G.lieInput_of_compactSpace P.r (P.chainScales n m).L
-    (P.levelUnitData n m j j.is_le (P.chainLandauConfig n m 0)).config c (f.ofLp c) = _
-  rw [(hA n m).1, config_levelUnitData_one, unitQcLie_one _ P.isLogRadius.pos
-    (P.chainScales n m).odd_L
-    (((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le)).trans' (by norm_num))]
-  rfl
+  -- the configuration `U(0) = 1` is generalised, its type depending on it
+  have key : ∀ U, U = 1 → LinearMap.toContinuousLinearMap
+      ((P.levelUnitData n m j j.is_le U).centralMap G.lieInput_of_compactSpace) =
+        ((L : ℝ) ^ 3)⁻¹ • 1 := by
+    rintro U rfl
+    rw [UnitFormData.centralMap_eq_smul_one _ (P.config_levelUnitData_one n m j j.is_le)
+      P.isLogRadius.pos (P.chainScales n m).odd_L
+      (((P.chainScales n m).three_le_cellNum_succ (Nat.succ_le_succ j.is_le)).trans'
+        (by norm_num)), show ((P.chainScales n m).L : ℝ) = L from congrArg _ (P.chainScales_L n m)]
+    rfl
+  exact key _ (hA n m).1
 
 /-- **At `B = 0` the form `Γ` of every level is coercive with a constant uniform in the torus**
 (Core, `thm:unit-lattice`(i) at `U = 1`, the inequality in the proof of Supplement
@@ -297,29 +303,59 @@ theorem eventually_isPositive_levelGammaOperator [ConnectedSpace G.carrier] :
 
 /-! ### The estimates of the families, uniform in the torus -/
 
-/-- **The first two derivatives of the operators of the levels at `B = 0` are bounded uniformly in
-the torus** (Supplement `S-lem:top-taylor`(ii) for the operators of the levels `j + 1 ≤ n + 1`):
-in the regime, for every step `n + 1` there is a constant `C` such that on every torus `𝕋_m` of the
-chain which admits the step, at every level `j + 1 ≤ n + 1`, the first derivative and the
-polarisation (the second derivative) at `0` of the map of the central bonds and of the form `Γ`,
-as functions of the field `B` of `T^{(n+1)}` with the supremum norm into the operators on `ℓ²`,
-have norm at most `C`.
+/-- **The bounds of the operators of a level**: the first derivative and the polarisation (the
+second derivative) at `B = 0` of the map of the central bonds and of the form `Γ` of the level
+`j + 1` on the torus `𝕋_m`, as functions of the field `B` of `T^{(n+1)}` into the operators on
+`ℓ²`, have norm at most `C`.  These are the inputs, with the inverses at `0` and the dimensions of
+the blocks, of the bound of the polarisation of `log Z^{(j)}_𝒪`
+(`norm_polarisation_levelBlochLogNormalisation_le`). -/
+structure LevelOperatorBounds (P : ZeroCouplingSetting G L) (n m : ℕ) (j : Fin (n + 1)) (C : ℝ) :
+    Prop where
+  /-- The first derivative of the map of the central bonds. -/
+  norm_fderiv_central_le : ‖fderiv ℝ (P.levelCentralOperator n m j) 0‖ ≤ C
+  /-- The polarisation of the map of the central bonds. -/
+  norm_polarisation_central_le : ‖polarisation (P.levelCentralOperator n m j)‖ ≤ C
+  /-- The first derivative of the form `Γ`. -/
+  norm_fderiv_gamma_le : ‖fderiv ℝ (P.levelGammaOperator n m j) 0‖ ≤ C
+  /-- The polarisation of the form `Γ`. -/
+  norm_polarisation_gamma_le : ‖polarisation (P.levelGammaOperator n m j)‖ ≤ C
 
-The source's argument: the operators of the levels are holomorphic in the field on a ball
-`‖B‖_∞ < ρ₀` of the supremum norm, with kernels which decay exponentially at the unit scale with
-constants uniform in the field and the torus (Core `thm:background-field`(ii) for `U(B)`, Core
-`thm:unit-lattice` and `lem:unit-average-bond` for the operators), so that their norms on `ℓ²` are
-bounded uniformly by the test of Schur, and Cauchy's estimate on the discs `t ↦ tB`, `‖B‖_∞ ≤ 1`,
-bounds the derivatives at `0`.  The source states the coefficients along a plane wave; its proof
-uses only the bound of the supremum norm of the field.  The constant may depend on `n`; the source
-gives one uniform in the step as well. -/
-theorem exists_norm_fderiv_levelOperators_le [ConnectedSpace G.carrier] :
+namespace LevelOperatorBounds
+
+variable {P : ZeroCouplingSetting G L} {n m : ℕ} {j : Fin (n + 1)} {C C' : ℝ}
+
+/-- The constant of the bounds is nonnegative. -/
+theorem nonneg (h : P.LevelOperatorBounds n m j C) : 0 ≤ C :=
+  (norm_nonneg _).trans h.norm_fderiv_central_le
+
+/-- The bounds hold with any larger constant. -/
+theorem mono (h : P.LevelOperatorBounds n m j C) (hC : C ≤ C') :
+    P.LevelOperatorBounds n m j C' :=
+  ⟨h.1.trans hC, h.2.trans hC, h.3.trans hC, h.4.trans hC⟩
+
+end LevelOperatorBounds
+
+/-- **The first two derivatives of the operators of the levels at `B = 0` are bounded uniformly in
+the torus**: in the regime, for every step `n + 1` there is a constant `C` such that on every torus
+`𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`, the first derivative and
+the polarisation (the second derivative) at `0` of the map of the central bonds and of the form
+`Γ`, as functions of the field `B` of `T^{(n+1)}` with the supremum norm into the operators on
+`ℓ²`, have norm at most `C` (`LevelOperatorBounds`).
+
+**The source does not state this.**  It reconstructs what Supplement `S-prop:one-loop-window`,
+Step 2, asserts in the words "the block of the cosets `ℤp₀` is regular", by the method of the
+proof of `S-lem:top-taylor`(ii): the operators of the levels are holomorphic in the field on a
+ball `‖B‖_∞ < ρ₀` of the supremum norm (Core `thm:background-field`(ii) for `U(B)`), with kernels
+which decay exponentially at the unit scale with constants uniform in the field and the torus
+(Core `thm:unit-lattice`, `lem:unit-average-bond`), so that their norms on `ℓ²` are bounded
+uniformly by the test of Schur, and Cauchy's estimate on the discs `t ↦ tB`, `‖B‖_∞ ≤ 1`, bounds
+the derivatives at `0`.  `S-lem:top-taylor` itself states the coefficients along a plane wave and
+for the top level only; its proof uses only the bound of the supremum norm of the field.  The
+constant may depend on `n`. -/
+theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
-        ‖fderiv ℝ (P.levelCentralOperator n m j) 0‖ ≤ C ∧
-          ‖polarisation (P.levelCentralOperator n m j)‖ ≤ C ∧
-          ‖fderiv ℝ (P.levelGammaOperator n m j) 0‖ ≤ C ∧
-          ‖polarisation (P.levelGammaOperator n m j)‖ ≤ C := by
+        P.LevelOperatorBounds n m j C := by
   sorry
 
 /-- **The blocks of the cosets `ℤp` have dimension at most a constant times the number of the

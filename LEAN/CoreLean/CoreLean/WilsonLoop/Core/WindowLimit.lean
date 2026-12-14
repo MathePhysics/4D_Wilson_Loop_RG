@@ -133,22 +133,22 @@ theorem exists_isCurrentTermSymbol_currentTermSymbol [ConnectedSpace G.carrier]
 term of `ℤp₀` tends to zero … the block of the cosets `ℤp₀` is regular, its fibres are the points
 of `ℤp₀` modulo `2π`, whose number does not depend on `m`, and its polarisation divided by
 `|T^{(k)}|` is at most a constant times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for
-every step `n + 1` and every momentum `p ≢ 0` modulo `2π`, there are numbers `ε(m) → 0` with
+every step `n + 1` and every momentum `p`, there are numbers `ε(m) → 0` with
 `|c^* Π̂_{ℤp}(q) c| ≤ ε(m) |c|²` for the symbol at the plane wave of the term of `ℤp`
 (`windowCosetTerm`) on every torus `𝕋_m` of the chain which admits the step, at the label `q` of
-momentum `p`.  The argument of the source does not use `2p ≢ 0`, and the statement does not assume
-it.  It follows from the bound of the source, `exists_windowCosetTerm_polarisationForm_le`, as the
-side of the top lattice grows (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`). -/
-theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (_hsimple : G.IsSimple) :
+momentum `p`.  The argument of the source uses neither `p ≢ 0` nor `2p ≢ 0` modulo `2π`, and the
+statement assumes neither.  It follows from the bound of the source,
+`exists_windowCosetTerm_polarisationForm_le`, as the side of the top lattice grows
+(`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`). -/
+theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
-      (fun i ↦ (p i : Real.Angle)) ≠ 0 →
-        ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
-          ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-            ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
-              ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
-  filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L)] with P hP n p hp
-  obtain ⟨C, hC⟩ := hP n p hp
-  exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le hC
+      ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
+        ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+          ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
+            ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
+  filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L)] with P hP n p
+  obtain ⟨C, hC⟩ := hP n
+  exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le (hC p)
 
 /-- **The top level tends to its symbol** (Supplement `S-prop:one-loop-window`, Step 2: "the proof
 of `S-prop:top-level` shows that `|T^{(k)}|⁻¹ Π^{(m)}_{F_k}` converges to `Π_{F_k}(p₀)`"): in the
@@ -369,7 +369,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   filter_upwards [hJ, exists_windowBareFunctional_symbol_sub_bareFromTopForm_le hsimple,
     ZeroCouplingSetting.polarisationSymbol_gaussianTotal_eq_window,
     ZeroCouplingSetting.exists_norm_topLevelSymbol_le hsimple,
-    ZeroCouplingSetting.exists_windowCosetTerm_symbol_le hsimple,
+    ZeroCouplingSetting.exists_windowCosetTerm_symbol_le,
     ZeroCouplingSetting.exists_windowTopFunctional_symbol_sub_le hsimple,
     ZeroCouplingSetting.exists_windowCurrent_symbol_sub_currentTotalForm_le hsimple]
     with P hR hB hwin hCT hZ hT hC
@@ -377,7 +377,7 @@ theorem exists_gaussianTotal_symbol_sub_windowForms_le [ConnectedSpace G.carrier
   obtain ⟨CT, hCT0, hCT⟩ := hCT 𝒦 h𝒦 hp𝒦
   refine ⟨CT, hCT0, fun n p hp ↦ ⟨hCT n p hp, ?_⟩⟩
   have hp0 := hp𝒦 p hp
-  obtain ⟨εZ, hεZ, hZ⟩ := hZ n p hp0.coe_ne_zero
+  obtain ⟨εZ, hεZ, hZ⟩ := hZ n p
   obtain ⟨εT, hεT, hT⟩ := hT n p hp0
   obtain ⟨εB, hεB, hB⟩ := hB n p hp0
   obtain ⟨εC, hεC, hC⟩ := hC n p hp0
