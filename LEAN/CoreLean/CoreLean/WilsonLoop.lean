@@ -140,6 +140,7 @@ import CoreLean.WilsonLoop.Core.Density
 import CoreLean.WilsonLoop.Core.DensityAxialBackground
 import CoreLean.WilsonLoop.Core.DensityExpansion
 import CoreLean.WilsonLoop.Core.DerivedCondition
+import CoreLean.WilsonLoop.Core.DeterminantPolymerCongr
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.DeterminantPolymers
 import CoreLean.WilsonLoop.Core.DeterminingSet
