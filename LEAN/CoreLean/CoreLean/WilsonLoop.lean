@@ -125,6 +125,7 @@ import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
+import CoreLean.WilsonLoop.Core.CurrentSplit
 import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.CurvaturePairing
 import CoreLean.WilsonLoop.Core.DataBonds

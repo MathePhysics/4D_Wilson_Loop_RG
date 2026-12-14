@@ -1,9 +1,5 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
-import CoreLean.WilsonLoop.Core.CurrentTermSplit
-import CoreLean.WilsonLoop.Core.HessianDifference
-import CoreLean.WilsonLoop.Core.OneLoopLipschitz
-import CoreLean.WilsonLoop.Core.CurrentDeterminant
-import CoreLean.WilsonLoop.Core.GaugeParameterOne
+import CoreLean.WilsonLoop.Core.CurrentSplit
 
 /-!
 # The limit of the window identity along the chain
@@ -32,8 +28,7 @@ of the source.
 
 * `ZeroCouplingSetting.exists_currentPolarisationSplit`: the split
   `S-eq:current-polarisation-split` of the symbol of each term of the current along the symbol of
-  the minimal form, with abstract vertices and loop, equivalent up to constants to
-  `S-prop:current-terms`; **sorried**.
+  the minimal form, from the steps (b)–(e) of `Core/CurrentSplit.lean`.
 * `ZeroCouplingSetting.exists_isCurrentTermSymbol_currentTermSymbol`: `S-prop:current-terms`,
   from the split (step (f), `CurrentPolarisationSplit.isCurrentTermSymbol`).
 * `ZeroCouplingSetting.exists_windowCosetTerm_symbol_le`: the term of `ℤp` tends to `0`;
@@ -94,65 +89,21 @@ existential.  On `[-π, π]⁴ \ {0}`, `Δ̂_{j+1}(θ)` is invertible on `v(θ)^
 `O(|θ|⁻²)` (the lower bound of `S-eq:coarse-action-bounds`), so a symbol with the conclusion of
 `S-prop:current-terms` which vanishes off `(-π, π]⁴ \ {0}` has the split `τ = Δ̂_{j+1}^+ Π`,
 `τ' = 0`, `R̃ = 0`: this statement is still equivalent, up to constants, to
-`exists_isCurrentTermSymbol_currentTermSymbol`.  In the source the vertex is `τ = Q_{j+1} Θ₁` (the
-derivative at `U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U)` in the current of
-the determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop is
-`R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The form of the step `S-eq:step-form` with an independent
-current `j` is defined (`stepUnitForm`, through `PairConcrete.Data.stepG1`, with
-`stepUnitForm_current`, `stepUnitForm_current_eq_unitForm`: it is the form of the unit lattice at
-`j = J(U)` where the inverses exist, `PairConcrete.Data.LandauInvertible`), and so are the
-determinant `𝓕_𝒪(U, j)` on the cosets, its gradient `Θ` and its second derivative `𝓕_{jj}`
-(`UnitFormData.currentLogDet`, `currentGradient`, `currentHessian`), with
-`log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`
-(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`, where the inverses exist).  The rest of
-`S-eq:current-term-determinant` (the normalisation at `j = 0` against `F_{k+1} - F_k`) is not yet
-proved, and the `sorry` moves down to the steps (a)–(e) proper only once the split is restated
-with these named symbols.
-
-The proof of the source: (a) the form of the step `S-eq:step-form`, (b) the term as the
-determinant `S-eq:current-term-determinant` on each coset, (c) the part of the second order in `B`
-through the leg `j₁ = Q_{j+1}^T Δ_{j+1} B` (`S-eq:current-leg`), (d) the loop integrals at `U = 1`
-as one-loop integrals with singular factors of total degree at most `2`, bounded by
-`S-lem:one-loop-lipschitz` (`IsOneLoopIntegrand.norm_integral_le`,
-`IsOneLoopIntegrand.norm_integral_sub_integral_le`) and `S-lem:coercive-step`, (e) the vertex
-annihilates the pure gauge fields.  The symbols are the limits of the coset sums
-(`tendsto_currentWindowSymbol`). -/
+`exists_isCurrentTermSymbol_currentTermSymbol`.  The proof follows the source through the named
+symbols of `Core/CurrentSplit.lean`: by (b) and (c) the symbol is that of the vertex
+`⟨j₁ B, Θ₁ B⟩` and the loop `½ 𝓕_{jj}[j₁ B, j₁ B]` of the determinant `𝓕_𝒪(U, j)` of the step
+along the currents invariant under `T_p`
+(`eventually_currentTermSymbol_eq_currentStepSymbol`), and (c)–(e) split that symbol
+(`exists_currentPolarisationSplit_currentStepSymbol`). -/
 theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ j,
       Nonempty (CurrentPolarisationSplit (P.currentTermSymbol j)
         (minimalSymbol (Blocks.half L (j + 1))) C) := by
-  -- the terms of the current are the defects of the one-loop factors of the steps
-  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
-  -- the symbols are the limits of the coset sums, and vanish at `θ = 0`
-  have _ := @tendsto_currentWindowSymbol
-  have _ := @currentTermSymbol_zero
-  -- step (d): the one-loop integrals with singular factors of total degree at most `2`
-  have _ := @IsOneLoopIntegrand.norm_integral_le.{0, 0}
-  have _ := @IsOneLoopIntegrand.norm_integral_sub_integral_le.{0, 0}
-  -- step (b): the Hessian difference `K(U, j)` of the step with an independent current, which is
-  -- `𝐇 - h` at `j = J(U)` (`S-eq:hessian-difference`)
-  have _ := @hessianDifference_current_of_connected
-  -- steps (a), (b): the form `Δ^{(k)}(U, j)` of the step with an independent current, through
-  -- `G₁(U, j)`, which is the form of the unit lattice at `j = J(U)` (`S-eq:g-one-inverse`) where
-  -- the inverses exist
-  have _ := @stepUnitForm_current
-  have _ := @stepUnitForm_current_eq_unitForm
-  -- the debt of step (b): the inverses of Core `def:landau-operators`(iv) exist at `U(B)` on the
-  -- cosets (Supplement `S-prop:current-terms`(c), "`G(1)⁻¹` positive", and continuity)
-  have _ := @PairConcrete.Data.LandauInvertible
-  -- step (b): the determinant `𝓕_𝒪(U, j)` of the step on the cosets, with `log Z_𝒪` the
-  -- normalisation at `j = 0` plus `𝓕_𝒪(U, J(U))` where the inverses exist (`LandauInvertible`);
-  -- step (c): `Θ` and `𝓕_{jj}`
-  have _ := @UnitFormData.blochLogNormalisation_eq_add_currentLogDet.{0}
-  have _ := @UnitFormData.currentHessian.{0}
-  have _ := @UnitFormData.re_pairForm1_currentGradient.{0}
-  -- the antisymmetric part of the source's form, which the symmetric `K(U, j)` drops: zero at
-  -- `j = J(U)`, and (informally) on the currents with `D^T j = 0`, such as the leg `j₁`
-  have _ := @PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap
-  -- step (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
-  -- non-constant modes
-  have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
-  sorry
+  obtain ⟨C, hC, h⟩ := exists_currentPolarisationSplit_currentStepSymbol (L := L) hsimple
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [h, eventually_currentTermSymbol_eq_currentStepSymbol hsimple] with P hP he j
+  rw [he j]
+  exact hP j
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant
 `C ≥ 0`, depending on `L` and `G` only, such that in the regime, for every level `j`, the symbol
