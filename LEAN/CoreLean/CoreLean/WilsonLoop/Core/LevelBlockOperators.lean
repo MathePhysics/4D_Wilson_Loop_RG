@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.PolarisationSum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
 
 /-!
 # The operators of the levels as families in the field of the top level
@@ -350,11 +351,21 @@ which decay exponentially at the unit scale with constants uniform in the field 
 uniformly by the test of Schur, and Cauchy's estimate on the discs `t ↦ tB`, `‖B‖_∞ ≤ 1`, bounds
 the derivatives at `0`.  `S-lem:top-taylor` itself states the coefficients along a plane wave and
 for the top level only; its proof uses only the bound of the supremum norm of the field.  The
-constant may depend on `n`. -/
+constant may depend on `n`.
+
+The last step is Cauchy's estimate at a real point for families of operators between real inner
+product spaces (`norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension`,
+`norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension`): the matrix elements
+`t ↦ ⟪u, F(tB) w⟫`, `‖B‖_∞, ‖u‖, ‖w‖ ≤ 1`, extend holomorphically to a disc of radius `ρ₀` with a
+bound `M` uniform in the torus, and then `‖DF(0)‖ ≤ M / ρ₀` and `‖D²F(0)‖ ≤ 4 M / ρ₀²`. -/
 theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         P.LevelOperatorBounds n m j C := by
+  -- the last step: Cauchy's estimate on the discs `t ↦ tB` for the matrix elements of the
+  -- operators, once their holomorphic extensions are bounded uniformly in the torus
+  have _ := @norm_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
+  have _ := @norm_fderiv_fderiv_le_of_inner_hasBoundedHolomorphicExtension.{0, 0, 0}
   sorry
 
 end ZeroCouplingSetting
