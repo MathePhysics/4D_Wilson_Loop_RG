@@ -59,8 +59,6 @@ symbols of the parts at the plane wave of `q` (`planeWaveSymbol`) are then the s
   top level are the means over the momenta of integrands with three singular points of degree `2`,
   with bounds uniform in the step
   (`S-sec:symbols`, "Symbols"; `S-prop:top-level` (e)); **sorried**.
-* `IsWindowMomentum.momentumDist_pos`, `IsWindowMomentum.momentumDist_two_smul_pos`: a momentum
-  `p` of the window has `d(p) > 0` and `d(2p) > 0`.
 * `tendsto_topWindowSymbol_of_eventually_eq_torusMean`: coset sums of the top level which are means
   of an integrand converge to its integral along the chain.
 * `tendsto_topWindowSymbol`: the coset sums of the top level converge along the chain, from the
@@ -106,19 +104,6 @@ namespace CoreLean.WilsonLoop
 open _root_.CoreLean.GaugeGroup MultiscaleAverages StraightExtension
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {L : ℕ}
-
-/-! ### The momenta of the window -/
-
-/-- A momentum of the window is not a period: `d(p) > 0`. -/
-theorem IsWindowMomentum.momentumDist_pos {p : Fin 4 → ℝ} (hp : IsWindowMomentum p) :
-    0 < momentumDist (WithLp.toLp 2 p) :=
-  momentumDist_toLp_pos_iff.2 hp.coe_ne_zero
-
-/-- Twice a momentum of the window is not a period: `d(2p) > 0`. -/
-theorem IsWindowMomentum.momentumDist_two_smul_pos {p : Fin 4 → ℝ} (hp : IsWindowMomentum p) :
-    0 < momentumDist (2 • WithLp.toLp 2 p) := by
-  rw [← WithLp.toLp_smul, momentumDist_toLp_pos_iff]
-  simpa [two_mul] using hp.coe_two_mul_ne_zero
 
 namespace ZeroCouplingSetting
 

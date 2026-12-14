@@ -17,9 +17,6 @@ of the proof of `S-prop:top-level` (e): "the constants `C` of (b)–(d) do not d
 is finite and independent of `k`".  The uniform bounds are asked on the compact subsets of a set
 `A` of admissible momenta, `{p | p ≢ 0, 2p ≢ 0}` in the source.
 
-A momentum given by its coordinates is not a period, `p ≢ 0` modulo `2π`, exactly when
-`d(p) > 0` (`momentumDist_toLp_pos_iff`).
-
 ## Main definitions
 
 * `IsUniformInfiniteVolumeIntegrand K s A M`: a family of integrands of `S-lem:infinite-volume`
@@ -31,7 +28,6 @@ A momentum given by its coordinates is not a period, `p ≢ 0` modulo `2π`, exa
   uniformly in `p`.
 * `IsUniformInfiniteVolumeIntegrand.exists_norm_infiniteVolumeIntegral_le`: the integrals of a
   uniform family are bounded uniformly in the family and on the compact subsets of `A`.
-* `momentumDist_toLp_pos_iff`: `d(p) > 0` iff `p ≢ 0` modulo `2π`.
 
 ## References
 
@@ -108,13 +104,5 @@ theorem IsUniformInfiniteVolumeIntegrand.exists_norm_infiniteVolumeIntegral_le [
     ∃ C, ∀ j, ∀ p ∈ L, ‖infiniteVolumeIntegral (M j) p‖ ≤ C := by
   obtain ⟨C, hC⟩ := hM.exists_norm_le L hLA hL
   exact ⟨_, fun j p hp ↦ norm_infiniteVolumeIntegral_le hs (hC j p hp)⟩
-
-/-! ### Momenta which are not periods -/
-
-/-- **`d(p) > 0` iff `p ≢ 0` modulo `2π`**, for a momentum given by its coordinates. -/
-theorem momentumDist_toLp_pos_iff {p : ι → ℝ} :
-    0 < momentumDist (WithLp.toLp 2 p) ↔ (fun i ↦ (p i : Real.Angle)) ≠ 0 := by
-  rw [momentumDist_pos_iff, not_iff_not, mem_cubicLattice, funext_iff]
-  simp only [Pi.zero_apply, Real.Angle.coe_eq_zero_iff, zsmul_eq_mul]
 
 end CoreLean.WilsonLoop

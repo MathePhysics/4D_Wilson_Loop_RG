@@ -22,7 +22,8 @@ distance `d(q)` from `q` to `2π ℤ^d`: a singular factor of degree `s` has nor
   `CoreLean.WilsonLoop.momentumDist_add_le`: `d` is periodic, even and subadditive;
   `CoreLean.WilsonLoop.lipschitzWith_momentumDist`: it is `1`-Lipschitz,
   `CoreLean.WilsonLoop.momentumDist_sub_norm_le`: `d(q) - |p| ≤ d(q + p)`.
-* `CoreLean.WilsonLoop.momentumDist_pos_iff`: `d(q) > 0` iff `q ∉ 2π ℤ^ι`;
+* `CoreLean.WilsonLoop.momentumDist_pos_iff`: `d(q) > 0` iff `q ∉ 2π ℤ^ι`, that is, iff
+  `q ≢ 0` modulo `2π` componentwise (`CoreLean.WilsonLoop.momentumDist_toLp_pos_iff`);
   `CoreLean.WilsonLoop.momentumDist_le`: `d(q) ≤ π √d`, so that
   `d(q)^{-b} ≤ (π √d)^{s - b} d(q)^{-s}` for `b ≤ s`
   (`CoreLean.WilsonLoop.rpow_neg_momentumDist_le_mul_rpow_neg`).
@@ -105,6 +106,13 @@ theorem momentumDist_add_le (q p : EuclideanSpace ℝ ι) :
 theorem momentumDist_pos_iff {q : EuclideanSpace ℝ ι} :
     0 < momentumDist q ↔ q ∉ cubicLattice ι π :=
   (isClosed_cubicLattice.notMem_iff_infDist_pos ⟨0, zero_mem _⟩).symm
+
+/-- **`d(p) > 0` iff `p ≢ 0` modulo `2π`**, for a momentum given by its coordinates, read
+componentwise as angles. -/
+theorem momentumDist_toLp_pos_iff {p : ι → ℝ} :
+    0 < momentumDist (WithLp.toLp 2 p) ↔ (fun i ↦ (p i : Real.Angle)) ≠ 0 := by
+  rw [momentumDist_pos_iff, not_iff_not, mem_cubicLattice, funext_iff]
+  simp only [Pi.zero_apply, Real.Angle.coe_eq_zero_iff, zsmul_eq_mul]
 
 /-- `d(q) ≤ π √d`: every momentum lies within `π √d` of the lattice `2π ℤ^ι`. -/
 theorem momentumDist_le (q : EuclideanSpace ℝ ι) :

@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.MomentumDist
 import CoreLean.WilsonLoop.Core.PolarisationComp
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Subgroup.Average
@@ -61,7 +62,9 @@ linear algebra which read such polarisations at the plane wave of `p`:
   amplitude `d1sym p`.
 * `momentum_injective`: the momentum determines the label.
 * `isWindowMomentum_momentum_iff`: the momentum of `q` is a momentum of the window exactly when
-  `q ≠ 0` and `2q ≠ 0`.
+  `q ≠ 0` and `2q ≠ 0`; `IsWindowMomentum.momentumDist_pos`,
+  `IsWindowMomentum.momentumDist_two_smul_pos`: a momentum `p` of the window has `d(p) > 0` and
+  `d(2p) > 0`.
 * `star_dotProduct_planeWaveSymbol_mulVec`: `c^* Π̂_q c = K⁻⁴ Π(B^*, B)` for `B = c e^{ip·y}`.
 * `planeWaveSymbol_const_mul`: `Π̂_{rF}(q) = r Π̂_F(q)`.
 * `conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix`: a matrix which fixes the
@@ -525,6 +528,16 @@ theorem label_ne_zero (hp : IsWindowMomentum p) {q : Fin d → ZMod K} (hq : mom
 theorem two_nsmul_label_ne_zero (hp : IsWindowMomentum p) {q : Fin d → ZMod K}
     (hq : momentum q = p) : 2 • q ≠ 0 :=
   (isWindowMomentum_momentum_iff.1 (hq ▸ hp)).2
+
+/-- A momentum of the window is not a period: `d(p) > 0`. -/
+theorem momentumDist_pos (hp : IsWindowMomentum p) : 0 < momentumDist (WithLp.toLp 2 p) :=
+  momentumDist_toLp_pos_iff.2 hp.coe_ne_zero
+
+/-- Twice a momentum of the window is not a period: `d(2p) > 0`. -/
+theorem momentumDist_two_smul_pos (hp : IsWindowMomentum p) :
+    0 < momentumDist (2 • WithLp.toLp 2 p) := by
+  rw [← WithLp.toLp_smul, momentumDist_toLp_pos_iff]
+  simpa [two_mul] using hp.coe_two_mul_ne_zero
 
 end IsWindowMomentum
 
