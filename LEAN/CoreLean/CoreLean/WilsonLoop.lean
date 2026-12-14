@@ -368,6 +368,7 @@ import CoreLean.WilsonLoop.Core.PairOperatorsTransport
 import CoreLean.WilsonLoop.Core.PairSettingNumbers
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
+import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 import CoreLean.WilsonLoop.Core.PairingReindex
 import CoreLean.WilsonLoop.Core.Pairs
 import CoreLean.WilsonLoop.Core.ParameterBoxDiff

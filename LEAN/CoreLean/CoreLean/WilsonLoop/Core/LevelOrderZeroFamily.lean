@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
+import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -245,6 +246,10 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @ZeroCouplingSetting.levelCubeSystem
   have _ := @ZeroCouplingSetting.isLocDomain_levelSeqDom_iff
   have _ := @ZeroCouplingSetting.linearSize_levelSeqDom
+  -- the pairs of upstream's `𝔘^c_{j+1}(X')` on a domain `X'` of the level are pairs of
+  -- `IsPairSpaceConfigRep` on the fine sites of `X'` (`def:pair-space`(i), (ii) and the plaquettes
+  -- of (iii)), for `e^{20 L M B_r α₀} - 1 ≤ r_G`: the hypotheses of the Jacobian terms above
+  have _ := @exists_isPairSpaceConfigRep_of_mem_pairSpace
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the
