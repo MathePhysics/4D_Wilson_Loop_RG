@@ -901,6 +901,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FieldExtend
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
