@@ -2,6 +2,7 @@ import CoreLean.RetainedUnitPairSum
 import CoreLean.UnitInverseReal
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+import CoreLean.WilsonLoop.Core.MeanTransport
 import CoreLean.WilsonLoop.Core.UnitFormBridge
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
@@ -63,8 +64,9 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
   step at the points of `Ω_{n+1}` (upstream's `exists_Btil_mem_of_regularField`).
 * `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** where the
   transports preserve `𝔤`, and `unitGaugeForm_valForm1L2_self`: `𝐆^{(2)}(B) = |A B|²`.
-* `CoreLean.WilsonLoop.exists_hasBlockTransportsIn`: the transports of a field with values in `G`
-  whose quotients of the paths of the blocks are near `1` lie in `G` (upstream's `G_radius`).
+* `CoreLean.Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le`: the transports of a field with
+  values in `G` whose quotients of the paths of the blocks lie within the Core's radius of the mean
+  `ϱ_m` of `1` lie in `G`.
 * `CoreLean.WilsonLoop.unitTransportLin_Dfine`: `B̃(y, x)(D_V λ) = Ad_{V(y, x)} λ(x) - λ(y)`
   (`RetainedUnit.Btil_Dfine`), and `unitTransportLin_oneC_Dfine`: `λ(x) - λ(y)` at `V = 1`.
 * `CoreLean.WilsonLoop.unitGaugeFixingMap_covariantDerivative`:
@@ -252,9 +254,9 @@ variable (G L V ys) in
 `lem:group-mean`, the clause on `G`): for `y ∈ ys` and every point `x` of the block,
 `V(y, x) ∈ G`.  Then `Ad_{V(y, x)}` is an isometry of `𝔤` (`LieSpace.adIsometry`).  It holds at the
 trivial field (`Config.hasBlockTransportsIn_oneC`) and at the fields with values in `G` whose
-quotients of the paths of the blocks are near `1` (`exists_hasBlockTransportsIn`, upstream's
-`RelativeAverage.G_radius`); at the averaged configurations of the levels it is a field of
-`MultiscaleAverages.IsRegularStep`. -/
+quotients of the paths of the blocks lie within the Core's radius `ϱ_m` of the mean of `1`
+(`Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le`); at the averaged configurations of the
+levels it is a field of `MultiscaleAverages.IsRegularStep`. -/
 def _root_.CoreLean.Config.HasBlockTransportsIn : Prop :=
   ∀ y ∈ ys, ∀ x, unitTransport L V y x ∈ G.carrier
 
@@ -269,18 +271,24 @@ theorem _root_.CoreLean.Config.hasBlockTransportsIn_oneC [NeZero (L * m)] :
   rw [unitTransport_def, trans_oneC]
   exact G.carrier.one_mem
 
+/-- **The condition is monotone in the set of sites.** -/
+theorem _root_.CoreLean.Config.HasBlockTransportsIn.mono {ys' : Finset (Site m)}
+    (hT : V.HasBlockTransportsIn G L ys) (h : ys' ⊆ ys) : V.HasBlockTransportsIn G L ys' :=
+  fun _ hy x ↦ hT.mem (h hy) x
+
+include hG in
 /-- **The transports of a field with values in `G` lie in `G` where the quotients of the paths of
-the blocks are near `1`** (Core `lem:group-mean`, the clause on `G`; upstream's
-`RelativeAverage.G_radius`): there is `r > 0`, depending on `G` only, such that the transports of
-the blocks of `ys` lie in `G` at every configuration `V` with values in `G` whose quotients
-`V(Γ_i) V(Γ_0)⁻¹` of the paths of `𝐆(y, x)`, `y ∈ ys`, lie within `r` of `1`. -/
-theorem exists_hasBlockTransportsIn (hGc : IsClosed G.mats) :
-    ∃ r > (0 : ℝ), ∀ {m L : ℕ} [NeZero (L * m)] (V : Config N (L * m)) (ys : Finset (Site m)),
-      LatticeKappa.IsGField G V →
-      (∀ y ∈ ys, ∀ x i, ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ ≤ r) →
-      V.HasBlockTransportsIn G L ys := by
-  obtain ⟨r, hr, h, -⟩ := G_radius G hGc
-  exact ⟨r, hr, fun V ys hV hq y hy x ↦ h hV (hq y hy x)⟩
+the blocks lie within the Core's radius of the mean** (Core `lem:group-mean`, the clause on `G`,
+`def:group-mean`(i); `GaugeGroup.IsLogRadius.trans_mem_of_norm_quotG_sub_one_le`): for a number
+`r_G = r` of `lem:logarithm`(ii), if the quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of `𝐆(y, x)`,
+`y ∈ ys`, lie within `ϱ_m = min{2^{-10}, r_G/8}` of `1`, the transports of the blocks of `ys` lie
+in `G`. -/
+theorem _root_.CoreLean.Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le [NeZero (L * m)]
+    {r : ℝ} (hr : G.IsLogRadius r) (hV : LatticeKappa.IsGField G V)
+    (hq : ∀ y ∈ ys, ∀ x i,
+      ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ ≤ meanRadiusOf r) :
+    V.HasBlockTransportsIn G L ys :=
+  fun y hy x ↦ hr.trans_mem_of_norm_quotG_sub_one_le hG hV (hq y hy x)
 
 /-! ### The gauge fixing of the gauge directions -/
 
@@ -417,7 +425,8 @@ and lie in `G`, for the covariant derivative `D_a` at `V` at the real spacing `a
 `0`-form `ω` which vanishes at the centres `L y`, `y ∈ ys`,
 `|A D_a ω|² = a⁻² Σ_{y ∈ ys} Σ_{x ∈ B(y) \ {y}} |ω(x)|²`.
 
-The source writes the shift as `-i Ad(V^{(k)}(y, x)) ω(x)`; the factor `i` is an error:
+The source writes the shift as `-i Ad(V^{(k)}(y, x)) ω(x)`; the factor `i` is a source error: the
+expression drops the `1/i` of Core `def:unit-form`(i), which the same sentence quotes.
 `B̃(y, x)(D_V ω) = Ad_{V(y, x)} ω(x) - ω(y)` (`RetainedUnit.Btil_Dfine`), so that along
 `u_t = e^{itω}`, where `B_t = -t D_V ω + O(t²)`, the shift is `-t Ad_{V(y, x)} ω(x)`, in `𝔤` at real
 `V`. -/

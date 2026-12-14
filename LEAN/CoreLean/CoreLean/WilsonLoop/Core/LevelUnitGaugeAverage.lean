@@ -30,14 +30,16 @@ hypotheses of that computation at `V^{(j)}`: values in `G`, transports which are
 * `CoreLean.RelativeAverage.blockAvg_cast`, `CoreLean.RelativeAverage.goodAt_cast_iff`: the block
   averages and the condition `GoodAt` do not see the transport of the lattice along an equality of
   sizes.
-* `CoreLean.GaugeGroup.LieSpace.compressL2_eq_zero_iff_of_mapsTo`: the kernel of the compression of
-  a map which preserves the `𝔤`-valued functions.
+* `CoreLean.GaugeGroup.LieSpace.proj_eq_zero_iff_of_mem`: a matrix of `𝔤` projects to `0` iff it
+  is `0`.
 * `CoreLean.MultiscaleAverages.trans_cast_scaleSite`,
   `CoreLean.MultiscaleAverages.blockAvg_cast_scaleSite`: the transports and the block averages of
   the unit lattice of `T^{(j+1)}` are those of upstream's tower.
 * `CoreLean.MultiscaleAverages.hasBlockTransportsIn_cast_iff`,
   `CoreLean.MultiscaleAverages.hasBlockMeanTransports_cast_iff`: the transports of the unit lattice
   of `T^{(j+1)}` lie in `G`, or are holomorphic means, iff those of upstream's tower do.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.chainLevelGaugeAverage_apply`: the value of `P̃_j ω` at
+  a site `y` is the projection of `L²` times the block average of `ω` at `L y`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.mem_ker_chainLevelGaugeAverage_iff`:
   **`ω ∈ ker P̃_j` iff the block average of `ω` on the unit lattice of the level vanishes.**
 * `CoreLean.WilsonLoop.eventually_levelUnitData_windowConfig_conditions`: at `U(B)` near `B = 0`,
@@ -143,16 +145,9 @@ namespace GaugeGroup.LieSpace
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {ι κ : Type*}
 
-/-- `valL2` is injective: a `𝔤`-valued `ℓ²` function is determined by its matrix values. -/
-theorem valL2_injective : Function.Injective (valL2 hG ι) := fun _ _ h ↦
-  WithLp.ofLp_injective 2 <| funext fun i ↦ val_injective (congrFun h i)
-
-/-- **The kernel of the compression of a map which preserves the `𝔤`-valued functions** is the
-set of the `𝔤`-valued functions which the map sends to `0` (`valL2_compressL2_of_mapsTo`). -/
-theorem compressL2_eq_zero_iff_of_mapsTo {T : (ι → Mat) →ₗ[ℝ] (κ → Mat)}
-    (hT : ∀ f k, T (valL2 hG ι f) k ∈ G.lie) {f : L2 hG ι} :
-    compressL2 hG T f = 0 ↔ T (valL2 hG ι f) = 0 := by
-  rw [← valL2_compressL2_of_mapsTo hT f, map_eq_zero_iff _ valL2_injective]
+/-- **A matrix of `𝔤` projects to `0` iff it is `0`.** -/
+theorem proj_eq_zero_iff_of_mem {A : Mat} (hA : A ∈ G.lie) : proj hG A = 0 ↔ A = 0 := by
+  rw [proj_eq_mk hA, ← val_injective.eq_iff, val_mk, map_zero]
 
 end GaugeGroup.LieSpace
 
@@ -225,14 +220,38 @@ theorem hasBlockTransportsIn_levelUnitData_config (hj : j ≤ n)
       Finset.univ :=
   (P.hasBlockTransportsIn_levelUnitData_config_iff hj).2 hV.trans_mem
 
+/-- **The values of the coarse gauge average of a level, on its unit lattice** (Supplement
+`S-eq:linear-setting`; Core `eq:block-average`): at the site `y` of `T^{(j+1)}`, the value of
+`P̃_j ω = L² Q'(M^j(U)) ω` is the projection onto `𝔤` of `L²` times the block average
+`Q'(V^{(j)})` of `ω` on the unit lattice of the level at `L y`, `V^{(j)}` the configuration of the
+data of the level (`MultiscaleAverages.blockAvg_cast_scaleSite`). -/
+theorem chainLevelGaugeAverage_apply (hj : j ≤ n)
+    (ω : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j)))
+    (y : Site ((P.chainScales n m).cellNum (j + 1))) :
+    (P.chainLevelGaugeAverage n m U j ω).ofLp
+        (y.cast ((P.chainScales n m).cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj)))) =
+      LieSpace.proj G.lieInput_of_compactSpace (((P.chainScales n m).L : ℂ) ^ 2 •
+        blockAvg (P.levelUnitData n m j hj U).config
+          (LieSpace.valL2 G.lieInput_of_compactSpace _ ((P.levelUnitL2 n m j hj).symm ω))
+          (scaleSite (P.chainScales n m).L y) ((P.chainScales n m).L / 2)) := by
+  rw [chainLevelGaugeAverage, levelGaugeAverage, LieSpace.compressL2_apply,
+    LieSpace.ofLp_projL2_apply, levelUnitL2, LieSpace.castL2_symm, LieSpace.valL2_castL2,
+    levelUnitData_config,
+    blockAvg_cast_scaleSite (P.chainScales n m).L_eq_two_mul_blockRadius_add_one
+      (P.le_chainScales_k m (Nat.succ_le_succ hj)) _
+      ((P.chainScales n m).cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))),
+    LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply,
+    (P.chainScales n m).L_eq_two_mul_blockRadius_add_one]
+  rfl
+
 /-- **The kernel of the coarse gauge average of a level, on its unit lattice** (Supplement
 `S-eq:linear-setting`, `S-prop:current-terms`(b); Core `eq:block-average`): where the transports
 of the blocks of the unit lattice of the level `j ≤ n` lie in `G`, a gauge parameter `ω` of
 `T^{(j)}` lies in the kernel of `P̃_j = L² Q'(M^j(U))` iff its block average
 `Q'(V^{(j)})` on the unit lattice of the level vanishes at every site, `V^{(j)}` the configuration
-of the data of the level.  The transports of `P̃_j` are those of the data
-(`MultiscaleAverages.blockAvg_cast_scaleSite`), and, as they lie in `G`, `Q'` preserves `𝔤`, so
-that the projection onto `𝔤` in `P̃_j` changes nothing. -/
+of the data of the level.  The values of `P̃_j ω` are the projections onto `𝔤` of these block
+averages (`chainLevelGaugeAverage_apply`), and, as the transports lie in `G`, the block averages
+lie in `𝔤` (`RelativeAverage.blockAvg_mem_lie`), so that the projection changes nothing. -/
 theorem mem_ker_chainLevelGaugeAverage_iff (hj : j ≤ n)
     (hT : (P.levelUnitData n m j hj U).config.HasBlockTransportsIn G (P.chainScales n m).L
       Finset.univ)
@@ -241,29 +260,18 @@ theorem mem_ker_chainLevelGaugeAverage_iff (hj : j ≤ n)
       ∀ y, blockAvg (P.levelUnitData n m j hj U).config
         (LieSpace.valL2 G.lieInput_of_compactSpace _ ((P.levelUnitL2 n m j hj).symm ω))
         (scaleSite (P.chainScales n m).L y) ((P.chainScales n m).L / 2) = 0 := by
-  have ec := (P.chainScales n m).cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))
-  have hT' := (P.hasBlockTransportsIn_levelUnitData_config_iff hj).1 hT
-  have hL : ((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2 ≠ 0 :=
-    pow_ne_zero _ (Nat.cast_ne_zero.2 (Nat.succ_ne_zero _))
-  have hmem : ∀ (f : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) y,
-      ((((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ 2 •
-        SequenceOperators.QpStep (P.chainScales n m).blockRadius (P.chainScales n m).mT
-          (P.chainScales n m).k j (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT
-            (P.chainScales n m).k (Average.InBall P.r) Average.logU (P.towerConfig n m U)
-            j)).restrictScalars ℝ
-        (LieSpace.valL2 G.lieInput_of_compactSpace _ f)) y ∈ G.lie := fun f y ↦ by
-    rw [LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply, ← Nat.cast_pow]
-    exact G.natCast_smul_mem_lie (blockAvg_mem_lie G.lieInput_of_compactSpace (hT' y)
-      (LieSpace.valL2_apply_mem f)) _
-  rw [LinearMap.mem_ker, chainLevelGaugeAverage, levelGaugeAverage,
-    LieSpace.compressL2_eq_zero_iff_of_mapsTo hmem, funext_iff, Site.forall_cast ec]
+  have hL : ((P.chainScales n m).L : ℂ) ^ 2 ≠ 0 :=
+    pow_ne_zero _ (Nat.cast_ne_zero.2 (by
+      rw [(P.chainScales n m).L_eq_two_mul_blockRadius_add_one]; exact Nat.succ_ne_zero _))
+  rw [LinearMap.mem_ker, ← (WithLp.ofLp_injective 2).eq_iff, funext_iff,
+    Site.forall_cast ((P.chainScales n m).cellNum_eq_nn (P.le_chainScales_k m
+      (Nat.succ_le_succ hj)))]
   refine forall_congr' fun y ↦ ?_
-  rw [levelUnitL2, LieSpace.castL2_symm, LieSpace.valL2_castL2, levelUnitData_config,
-    blockAvg_cast_scaleSite (P.chainScales n m).L_eq_two_mul_blockRadius_add_one
-      (P.le_chainScales_k m (Nat.succ_le_succ hj)) _ ec,
-    LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply, Pi.zero_apply,
-    smul_eq_zero, or_iff_right hL]
-  rfl
+  rw [WithLp.ofLp_zero, Pi.zero_apply, P.chainLevelGaugeAverage_apply hj ω y,
+    LieSpace.proj_eq_zero_iff_of_mem, smul_eq_zero, or_iff_right hL]
+  rw [← Nat.cast_pow]
+  exact G.natCast_smul_mem_lie (blockAvg_mem_lie G.lieInput_of_compactSpace
+    (hT.mem (Finset.mem_univ y)) (LieSpace.valL2_apply_mem _)) _
 
 end ZeroCouplingSetting
 

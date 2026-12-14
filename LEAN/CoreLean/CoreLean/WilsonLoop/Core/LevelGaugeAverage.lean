@@ -126,12 +126,24 @@ theorem _root_.CoreLean.RelativeAverage.blockAvg_mem_lie {G : GaugeGroup N} (hG 
   exact G.inv_natCast_smul_mem_lie (hG.sum_mem _ fun x _ ↦ G.Ad_mem_lie (hT x) (hlam _)) _
 
 /-- **A block average of `𝔤`-valued `0`-forms with transports in `G` has values in `𝔤`.** -/
-theorem QpStep_mem_lie {G : GaugeGroup N} (hG : G.LieInput) {inN : GLN → Prop}
-    {V : Config N (nn h m k j)} (hV : IsRegularStep G inN h j V) {lam : Form0 N (nn h m k j)}
+theorem QpStep_mem_lie {G : GaugeGroup N} (hG : G.LieInput) {V : Config N (nn h m k j)}
+    (hT : ∀ y x, trans V (up h m k j y) h x ∈ G.carrier) {lam : Form0 N (nn h m k j)}
     (hlam : ∀ x, lam x ∈ G.lie) (y : Site (nn h m k (j + 1))) :
     QpStep h m k j V lam y ∈ G.lie := by
   rw [QpStep_apply]
-  exact blockAvg_mem_lie hG (hV.trans_mem y) hlam
+  exact blockAvg_mem_lie hG (hT y) hlam
+
+/-- **The operand `L² Q'(V)` of the coarse gauge average preserves `𝔤`** where the transports of
+the blocks lie in `G` (`QpStep_mem_lie`): the condition under which its compression to `𝔤`
+(`WilsonLoop.levelGaugeAverage`) is its restriction. -/
+theorem smul_QpStep_valL2_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
+    {V : Config N (nn h m k j)} (hT : ∀ y x, trans V (up h m k j y) h x ∈ G.carrier)
+    (f : GaugeGroup.LieSpace.L2 hG (Site (nn h m k j))) (y : Site (nn h m k (j + 1))) :
+    ((((2 * h + 1 : ℕ) : ℂ) ^ 2 • QpStep h m k j V).restrictScalars ℝ
+      (GaugeGroup.LieSpace.valL2 hG _ f)) y ∈ G.lie := by
+  rw [LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply, ← Nat.cast_pow]
+  exact G.natCast_smul_mem_lie
+    (QpStep_mem_lie hG hT (GaugeGroup.LieSpace.valL2_apply_mem f) y) _
 
 /-- **The covariant derivative of a configuration with values in `G` maps the `𝔤`-valued
 `0`-forms to `𝔤`-valued `1`-forms**, at a real spacing. -/
@@ -247,14 +259,10 @@ theorem levelStep_comp_levelGaugeAction {j : ℕ} (hj : j < k)
         (LieSpace.valL2 hG _ f) μ x ∈ G.lie := fun f μ x ↦ by
     rw [← Nat.cast_pow, ← Complex.ofReal_natCast]
     exact D0L_mem_lie hG hV.isGField _ (LieSpace.valL2_apply_mem f) μ x
-  have hP : ∀ (f : LieSpace.L2 hG (Site (nn h m k j))) y,
-      (((2 * h + 1 : ℕ) : ℂ) ^ 2 • QpStep h m k j (Mpow h m k inN log U j)).restrictScalars ℝ
-        (LieSpace.valL2 hG _ f) y ∈ G.lie := fun f y ↦ by
-    rw [LinearMap.coe_restrictScalars, LinearMap.smul_apply, Pi.smul_apply, ← Nat.cast_pow]
-    exact G.natCast_smul_mem_lie (QpStep_mem_lie hG hV (LieSpace.valL2_apply_mem f) y) _
   rw [levelStep, levelGaugeAction, levelGaugeAction, covariantDerivative, covariantDerivative,
     levelGaugeAverage, ← LieSpace.compressForm01L2_comp_of_mapsTo _ hD,
-    ← LieSpace.compressForm01L2_comp_compressL2_of_mapsTo _ hP]
+    ← LieSpace.compressForm01L2_comp_compressL2_of_mapsTo _
+      (smul_QpStep_valL2_mem_lie hG hV.trans_mem)]
   congr 1
   refine LinearMap.ext fun l ↦ ?_
   simp only [LinearMap.comp_apply, LinearMap.coe_restrictScalars, LinearMap.smul_apply,

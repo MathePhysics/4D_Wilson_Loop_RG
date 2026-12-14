@@ -263,9 +263,9 @@ On `{Q̃ B' = 0}` the gauge directions of `Δ_k` are the `ω` which vanish at th
 at real `V^{(k)}`; so the Gaussian integral over these directions against `e^{-½ 𝐆^{(2)}}` is a
 constant, the axial slice has the Faddeev–Popov determinant one, and the integral
 `∫ δ(Q̃B') exp[-½ ⟨B', Δ^{(k)}(U, 0) B'⟩] dB'`, which carries the same Jacobian `𝔧(U)`, is
-`Z^{(k)}[h]` up to a constant"; the factor `-i` of the shift is a source error, see (v) below):
-in the regime, on every torus of the chain which admits the step
-`n + 1`, at every level `j ≤ n`, every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`,
+`Z^{(k)}[h]` up to a constant"; the factor `i` of the shift is a source error, see (v) below):
+in the regime, on every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`,
+every label `q` of `T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`,
 there is a number `c` such that for the fields `U(B)` of the cosets of `q` near `B = 0`, the block
 `Γ^{(j)}(U(B), 0)_O` (`levelBlochStepGamma`) has a gauge-fixed parametrisation
 (`IsGaugeFixedParametrisation`) by the blocks of the operators of the level `j` at `U(B)`
@@ -317,7 +317,8 @@ the unit lattice and the operators of the levels, on the block:
 * (v) `det((A D_0)ᵀ (A D_0))` on `ker P̃_{j,O}` does not depend on `B`.  In the source the
   residual gauge directions are the axial ones, the `ω` which vanish at the sites of `T^{(k+1)}`,
   on which `A D_0 ω = -i Ad(V) ω` is orthogonal at real `V` ("the axial slice has the
-  Faddeev–Popov determinant one").  **The factor `-i` is a source error**, settled by
+  Faddeev–Popov determinant one").  **The factor `i` is a source error**: the expression drops
+  the `1/i` of Core `def:unit-form`(i), which the same sentence quotes; it is settled by
   `RetainedUnit.Btil_Dfine`: `B̃(y, x)(D_V ω) = Ad_{V(y, x)} ω(x) - ω(y)`, so that on the axial
   slice the shift along `u_t = e^{itω}` (`B_t = -t D_V ω + O(t²)`) is `-t Ad_{V(y, x)} ω(x)`, with
   no factor `i`, and `A D_a ω (y, x) = a⁻¹ Ad_{V(y, x)} ω(x)`
