@@ -11,8 +11,9 @@ and its *Fitting range* `⨅ n, ran fⁿ`, on which it is invertible
 (`LinearMap.isCompl_iSup_ker_pow_iInf_range_pow`).  Its **Drazin inverse** `fᴰ` is the inverse of
 `f` on the Fitting range and zero on the Fitting kernel.  It is the unique `g` with
 `g f g = g`, `f g = g f` and `f^(k+1) g = f^k` for some `k` (`eq_drazinInverse_iff`), so that it
-is a purely algebraic generalised inverse which depends on `f` alone and is carried along by
-every isomorphism of endomorphism rings (`map_drazinInverse`, `drazinInverse_conj`).  Unlike the
+is a purely algebraic generalised inverse which depends on `f` alone, is carried along by every
+isomorphism of endomorphism rings (`map_drazinInverse`, `drazinInverse_conj`), and commutes with
+every linear map intertwining two endomorphisms (`drazinInverse_comp_of_comp_eq`).  Unlike the
 Moore–Penrose inverse it involves no inner product, so that it suits operators which are symmetric
 for a bilinear rather than a sesquilinear form, such as the complexifications of real symmetric
 operators at complex parameters.
@@ -37,10 +38,15 @@ generalised eigenspaces are not.
 * `Module.End.apply_drazinInverse_apply_of_mem`, `drazinInverse_apply_mem_of_mem`: on an
   `f`-invariant subspace on which `f` is injective, `fᴰ` is the inverse of `f`.
 * `Module.End.eq_drazinInverse_iff`: `fᴰ` is the unique `g` with `g f g = g`, `f g = g f` and
-  `f^(k+1) g = f^k` for some `k`; `Module.End.map_drazinInverse`, `drazinInverse_conj`: it is
-  carried along by isomorphisms of endomorphism rings.
+  `f^(k+1) g = f^k` for some `k`; `Module.End.map_drazinInverse`, `drazinInverse_conj`,
+  `drazinInverse_restrictScalars`: it is carried along by multiplicative maps of endomorphism
+  rings, such as isomorphisms and the restriction of scalars.
+* `Module.End.drazinInverse_comp_of_comp_eq`: **the Drazin inverse is natural**, `fᴰ g = g f₂ᴰ`
+  for every linear map `g` with `f g = g f₂`; in particular the Drazin inverse of the restriction
+  of `f` to an invariant submodule is the restriction of `fᴰ`.
 * `Module.End.ker_drazinInverse`, `range_drazinInverse`: `ker fᴰ` and `ran fᴰ` are the Fitting
   kernel and range.
+* `Module.End.drazinInverse_smul`: `(c f)ᴰ = c⁻¹ fᴰ`.
 * `Module.End.drazinInverse_of_isUnit`: `fᴰ = f⁻¹` for an invertible `f`, and
   `Module.End.drazinInverse_eq_zero_iff`: `fᴰ = 0` exactly for a nilpotent `f`.
 * `Module.End.commute_drazinInverse`: `f fᴰ = fᴰ f`, and `Commute.drazinInverse_right`:
@@ -129,22 +135,46 @@ theorem fittingRange_le_range : f.fittingRange ≤ range f :=
 
 variable {f}
 
+section Intertwining
+
+variable {M₂ : Type*} [AddCommMonoid M₂] [Module R M₂] {f₂ : Module.End R M₂}
+  {g : M₂ →ₗ[R] M}
+
+/-- An intertwiner `f g = g f₂` intertwines the powers: `fⁿ g = g f₂ⁿ`. -/
+theorem pow_comp_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) (n : ℕ) : (f ^ n) ∘ₗ g = g ∘ₗ f₂ ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [pow_succ', pow_succ', Module.End.mul_eq_comp, Module.End.mul_eq_comp, comp_assoc, ih,
+      ← comp_assoc, h, comp_assoc]
+
+/-- **An intertwiner maps the Fitting kernel into the Fitting kernel**: if `f g = g f₂`, then `g`
+maps the Fitting kernel of `f₂` into that of `f`. -/
+theorem apply_mem_fittingKer_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) {x : M₂}
+    (hx : x ∈ f₂.fittingKer) : g x ∈ f.fittingKer := by
+  obtain ⟨n, hn⟩ := mem_fittingKer.1 hx
+  exact mem_fittingKer.2 ⟨n, by rw [← comp_apply, pow_comp_of_comp_eq h, comp_apply, hn, map_zero]⟩
+
+/-- **An intertwiner maps the Fitting range into the Fitting range**: if `f g = g f₂`, then `g`
+maps the Fitting range of `f₂` into that of `f`. -/
+theorem apply_mem_fittingRange_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) {x : M₂}
+    (hx : x ∈ f₂.fittingRange) : g x ∈ f.fittingRange := by
+  refine mem_fittingRange.2 fun n ↦ ?_
+  obtain ⟨y, rfl⟩ := mem_fittingRange.1 hx n
+  exact ⟨g y, by rw [← comp_apply, pow_comp_of_comp_eq h, comp_apply]⟩
+
+end Intertwining
+
 /-- An endomorphism commuting with `f` preserves its Fitting kernel (over a commutative ring, an
 instance of `Module.End.mapsTo_genEigenspace_of_comm`). -/
 theorem _root_.Commute.apply_mem_fittingKer {g : Module.End R M} (h : Commute g f) {x : M}
-    (hx : x ∈ f.fittingKer) : g x ∈ f.fittingKer := by
-  obtain ⟨n, hn⟩ := mem_fittingKer.1 hx
-  exact mem_fittingKer.2 ⟨n, by
-    have h := LinearMap.congr_fun (h.pow_right n).eq x
-    simp only [mul_apply_eq_comp] at h
-    rw [← h, hn, map_zero]⟩
+    (hx : x ∈ f.fittingKer) : g x ∈ f.fittingKer :=
+  apply_mem_fittingKer_of_comp_eq h.eq.symm hx
 
 /-- An endomorphism commuting with `f` preserves its Fitting range. -/
 theorem _root_.Commute.apply_mem_fittingRange {g : Module.End R M} (h : Commute g f) {x : M}
-    (hx : x ∈ f.fittingRange) : g x ∈ f.fittingRange := by
-  refine mem_fittingRange.2 fun n ↦ ?_
-  obtain ⟨y, rfl⟩ := mem_fittingRange.1 hx n
-  exact ⟨g y, LinearMap.congr_fun (h.pow_right n).eq.symm y⟩
+    (hx : x ∈ f.fittingRange) : g x ∈ f.fittingRange :=
+  apply_mem_fittingRange_of_comp_eq h.eq.symm hx
 
 theorem apply_mem_fittingKer {x : M} (hx : x ∈ f.fittingKer) : f x ∈ f.fittingKer :=
   (Commute.refl f).apply_mem_fittingKer hx
@@ -313,19 +343,35 @@ theorem range_drazinInverse : range f.drazinInverse = f.fittingRange :=
   le_antisymm (range_le_iff_comap.2 <| eq_top_iff.2 fun y _ ↦ drazinInverse_apply_mem f y)
     fun _ hr ↦ ⟨_, drazinInverse_apply_apply_of_mem_fittingRange hr⟩
 
+/-- **The Drazin inverse is natural**: an intertwiner `g` of `f₂` and `f` (`f g = g f₂`)
+intertwines their Drazin inverses, `fᴰ g = g f₂ᴰ`.  `g` need not be injective nor onto: the
+Fitting decompositions are carried along by `g` (`apply_mem_fittingKer_of_comp_eq`,
+`apply_mem_fittingRange_of_comp_eq`).  For the inclusion of an invariant submodule this says
+that the Drazin inverse of the restriction is the restriction of the Drazin inverse. -/
+theorem drazinInverse_comp_of_comp_eq {M₂ : Type*} [AddCommGroup M₂] [Module R M₂]
+    [IsArtinian R M₂] [IsNoetherian R M₂] {f₂ : Module.End R M₂} {g : M₂ →ₗ[R] M}
+    (h : f ∘ₗ g = g ∘ₗ f₂) : f.drazinInverse ∘ₗ g = g ∘ₗ f₂.drazinInverse := by
+  refine LinearMap.ext fun y ↦ ?_
+  obtain ⟨k, hk, r, hr, rfl⟩ := exists_add_fittingKer_fittingRange (f := f₂) y
+  obtain ⟨s, hs, rfl⟩ : ∃ s ∈ f₂.fittingRange, f₂ s = r :=
+    ⟨f₂.drazinInverse r, drazinInverse_apply_mem f₂ r,
+      apply_drazinInverse_apply_of_mem_fittingRange hr⟩
+  have hgs : g (f₂ s) = f (g s) := (LinearMap.congr_fun h s).symm
+  simp only [comp_apply, map_add, drazinInverse_apply_of_mem_fittingKer hk,
+    drazinInverse_apply_of_mem_fittingKer (apply_mem_fittingKer_of_comp_eq h hk), map_zero,
+    zero_add, drazinInverse_apply_apply_of_mem_fittingRange hs, hgs,
+    drazinInverse_apply_apply_of_mem_fittingRange (apply_mem_fittingRange_of_comp_eq h hs)]
+
+/-- `fᴰ g y = g f₂ᴰ y` for an intertwiner `g` of `f₂` and `f` (`drazinInverse_comp_of_comp_eq`). -/
+theorem drazinInverse_apply_of_comp_eq {M₂ : Type*} [AddCommGroup M₂] [Module R M₂]
+    [IsArtinian R M₂] [IsNoetherian R M₂] {f₂ : Module.End R M₂} {g : M₂ →ₗ[R] M}
+    (h : f ∘ₗ g = g ∘ₗ f₂) (y : M₂) : f.drazinInverse (g y) = g (f₂.drazinInverse y) :=
+  LinearMap.congr_fun (drazinInverse_comp_of_comp_eq h) y
+
 /-- An endomorphism which commutes with `f` commutes with its Drazin inverse. -/
 theorem _root_.Commute.drazinInverse_right {g : Module.End R M} (h : Commute g f) :
-    Commute g f.drazinInverse := by
-  refine LinearMap.ext fun y ↦ ?_
-  obtain ⟨k, hk, r, hr, rfl⟩ := exists_add_fittingKer_fittingRange (f := f) y
-  obtain ⟨s, hs, rfl⟩ : ∃ s ∈ f.fittingRange, f s = r :=
-    ⟨f.drazinInverse r, drazinInverse_apply_mem f r,
-      apply_drazinInverse_apply_of_mem_fittingRange hr⟩
-  have hgs : g (f s) = f (g s) := LinearMap.congr_fun h.eq s
-  simp only [mul_apply_eq_comp, map_add, drazinInverse_apply_of_mem_fittingKer hk,
-    drazinInverse_apply_of_mem_fittingKer (h.apply_mem_fittingKer hk), map_zero, zero_add,
-    drazinInverse_apply_apply_of_mem_fittingRange hs, hgs,
-    drazinInverse_apply_apply_of_mem_fittingRange (h.apply_mem_fittingRange hs)]
+    Commute g f.drazinInverse :=
+  (drazinInverse_comp_of_comp_eq h.eq.symm).symm
 
 variable (f) in
 /-- **`f` and its Drazin inverse commute.** -/
@@ -380,15 +426,28 @@ theorem eq_drazinInverse_iff {g : Module.End R M} :
     (pow_succ_mul_eq_pow_of_le hl (le_max_right k l))
 
 variable (f) in
-/-- **The Drazin inverse is carried along by isomorphisms of endomorphism rings**:
-`(φ f)ᴰ = φ fᴰ`. -/
-theorem map_drazinInverse {M₂ : Type*} [AddCommGroup M₂] [Module R M₂] [IsArtinian R M₂]
-    [IsNoetherian R M₂] (φ : Module.End R M ≃* Module.End R M₂) :
+/-- **The Drazin inverse is carried along by multiplicative maps of endomorphism rings**:
+`(φ f)ᴰ = φ fᴰ`, for instance for the isomorphisms of endomorphism rings and for the restriction
+of scalars (`drazinInverse_restrictScalars`): the Drazin inverse is characterised by equations in
+the monoid of endomorphisms (`eq_drazinInverse_iff`). -/
+theorem map_drazinInverse {S M₂ : Type*} [Ring S] [AddCommGroup M₂] [Module S M₂]
+    [IsArtinian S M₂] [IsNoetherian S M₂] {F : Type*}
+    [FunLike F (Module.End R M) (Module.End S M₂)]
+    [MonoidHomClass F (Module.End R M) (Module.End S M₂)] (φ : F) :
     (φ f).drazinInverse = φ f.drazinInverse := by
   obtain ⟨k, hk⟩ := exists_pow_succ_mul_drazinInverse f
   refine (eq_drazinInverse_iff.2 ⟨?_, (commute_drazinInverse f).map φ, k, ?_⟩).symm
   · rw [← map_mul, ← map_mul, drazinInverse_mul_self_mul_drazinInverse]
   · rw [← map_pow, ← map_mul, hk, map_pow]
+
+/-- **The Drazin inverse commutes with the restriction of scalars**: for an `S`-linear `g`, with
+`S` acting on `M` over `R`, `(g|_R)ᴰ = (gᴰ)|_R`, the module being Artinian and Noetherian over
+both. -/
+theorem drazinInverse_restrictScalars {S : Type*} [Ring S] [Module S M] [IsArtinian S M]
+    [IsNoetherian S M] [SMul R S] [IsScalarTower R S M] (g : Module.End S M) :
+    drazinInverse (g.restrictScalars R) = g.drazinInverse.restrictScalars R :=
+  map_drazinInverse g (⟨⟨LinearMap.restrictScalars R, rfl⟩, fun _ _ ↦ rfl⟩ :
+    Module.End S M →* Module.End R M)
 
 variable (f) in
 /-- **`(e f e⁻¹)ᴰ = e fᴰ e⁻¹`**, the Drazin inverse of a conjugate endomorphism. -/
@@ -443,5 +502,25 @@ theorem drazinInverse_conj (e : M ≃ₗ[R] M₂) : (e.conj f).drazinInverse = e
   drazinInverse_conjRingEquiv f e
 
 end CommRing
+
+section Field
+
+variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] [FiniteDimensional K M]
+  (f : Module.End K M)
+
+/-- **`(c f)ᴰ = c⁻¹ fᴰ`**: the Drazin inverse is homogeneous of degree `-1` (both sides vanish at
+`c = 0`). -/
+theorem drazinInverse_smul (c : K) : (c • f).drazinInverse = c⁻¹ • f.drazinInverse := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · simp [drazinInverse_zero]
+  obtain ⟨k, hk⟩ := exists_pow_succ_mul_drazinInverse f
+  refine (eq_drazinInverse_iff.2 ⟨?_, ?_, k, ?_⟩).symm
+  · rw [smul_mul_smul_comm, smul_mul_smul_comm, drazinInverse_mul_self_mul_drazinInverse,
+      inv_mul_cancel₀ hc, one_mul]
+  · exact ((commute_drazinInverse f).smul_left c).smul_right c⁻¹
+  · rw [smul_pow, smul_mul_smul_comm, hk, pow_succ, mul_assoc, mul_inv_cancel₀ hc, mul_one,
+      smul_pow]
+
+end Field
 
 end Module.End

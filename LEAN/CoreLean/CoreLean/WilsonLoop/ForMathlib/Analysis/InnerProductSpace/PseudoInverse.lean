@@ -1,5 +1,6 @@
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
 
 /-!
 # The Moore–Penrose pseudo-inverse of a linear map
@@ -22,7 +23,9 @@ it is the solution `(T^* T)⁻¹ T^*` of the normal equations (`pinv_eq_of_injec
   (`LinearMap.pinv_comp_of_injective`).
 * `LinearMap.ker_pinv`, `LinearMap.range_pinv`: `ker T⁺ = (ran T)ᗮ` and `ran T⁺ = (ker T)ᗮ`.
 * `LinearMap.adjoint_comp_comp_pinv`: `T^* T T⁺ = T^*`, the normal equations.
-* `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`.
+* `LinearMap.pinv_eq_of_injective`: `T⁺ = (T^* T)⁻¹ T^*` for an injective `T`, and
+  `LinearMap.pinv_eq_drazinInverse_comp_adjoint`: `T⁺ = (T^* T)ᴰ T^*` for every `T`, with the
+  Drazin inverse (`Module.End.drazinInverse`).
 
 ## Implementation notes
 
@@ -145,9 +148,7 @@ theorem adjoint_comp_comp_pinv : adjoint T ∘ₗ T ∘ₗ T.pinv = adjoint T :=
 /-- `T^* T` is injective where `T` is. -/
 theorem injective_adjoint_comp_self {T : E →ₗ[𝕜] F} (hT : Function.Injective T) :
     Function.Injective (adjoint T ∘ₗ T) := by
-  refine (injective_iff_map_eq_zero _).2 fun x hx ↦ hT ?_
-  have h : ⟪T x, T x⟫_𝕜 = 0 := by rw [← adjoint_inner_right, ← comp_apply, hx, inner_zero_right]
-  rw [inner_self_eq_zero.1 h, map_zero]
+  rw [← ker_eq_bot, ker_adjoint_comp_self, ker_eq_bot.2 hT]
 
 /-- **`T⁺ = (T^* T)⁻¹ T^*` for an injective `T`**: the pseudo-inverse is the solution of the
 normal equations, with `T^* T` invertible. -/
@@ -158,6 +159,32 @@ theorem pinv_eq_of_injective (hT : Function.Injective T) :
   rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.eq_symm_apply,
     LinearEquiv.coe_ofInjectiveEndo, ← comp_apply, comp_assoc,
     adjoint_comp_comp_pinv]
+
+/-- `T^*` takes its values in `(ker T)ᗮ`. -/
+theorem adjoint_apply_mem_orthogonal_ker (y : F) : adjoint T y ∈ (ker T)ᗮ := fun x hx ↦ by
+  rw [adjoint_inner_right, mem_ker.1 hx, inner_zero_left]
+
+/-- **`T⁺ = (T^* T)ᴰ T^*`**, for every `T`, injective or not: the pseudo-inverse is the Drazin
+inverse of `T^* T` (`Module.End.drazinInverse`) after `T^*`.  `T^* T` maps `(ker T)ᗮ`, which
+contains the range of `T^*`, into itself and is injective there, so that its Drazin inverse
+inverts it there; the solution of the normal equations in `(ker T)ᗮ` is `T⁺ y`.  This identifies
+the generalised inverses of the normal operator, taken with the Drazin inverse (which needs no
+inner product), with the pseudo-inverse. -/
+theorem pinv_eq_drazinInverse_comp_adjoint :
+    T.pinv = Module.End.drazinInverse (adjoint T ∘ₗ T) ∘ₗ adjoint T := by
+  have hp : ∀ x ∈ (ker T)ᗮ, (adjoint T ∘ₗ T) x ∈ (ker T)ᗮ := fun x _ ↦
+    adjoint_apply_mem_orthogonal_ker T (T x)
+  have hinj : Disjoint (ker T)ᗮ (ker (adjoint T ∘ₗ T)) := by
+    rw [ker_adjoint_comp_self]
+    exact (orthogonal_disjoint _).symm
+  refine LinearMap.ext fun y ↦ ((eq_pinv_apply_iff T).2 ⟨?_, ?_⟩).symm
+  · exact Module.End.drazinInverse_apply_mem_of_mem hp hinj (adjoint_apply_mem_orthogonal_ker T y)
+  · have h := Module.End.apply_drazinInverse_apply_of_mem hp hinj
+      (adjoint_apply_mem_orthogonal_ker T y)
+    refine (eq_starProjection_of_mem_of_inner_eq_zero (mem_range_self T _) fun w hw ↦ ?_).symm
+    obtain ⟨u, rfl⟩ := hw
+    rw [← adjoint_inner_left, map_sub, comp_apply, ← comp_apply (adjoint T) T, h, sub_self,
+      inner_zero_left]
 
 end FiniteDimensional
 
