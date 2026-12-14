@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
@@ -29,6 +30,8 @@ norm, on the discs `τ ↦ τ B`.
 ## Main statements
 
 * `HasBoundedHolomorphicExtension.norm_iteratedDeriv_le`: then `‖f^{(k)}(x)‖ ≤ k! M / ρ^k`.
+* `HasBoundedHolomorphicExtension.ofReal_re`: the real part of a complex function with an
+  extension has one, by the reflection `½(g(z) + conj g(conj z))`.
 * `norm_iteratedFDeriv_apply_le_of_hasBoundedHolomorphicExtension`: the estimate of the diagonal
   `‖D^k f(x)(v, …, v)‖ ≤ k! M / ρ^k` from the extensions of the tests along the line of `v`.
 * `norm_fderiv_le_of_hasBoundedHolomorphicExtension`: `‖Df(x)‖ ≤ M / ρ`.
@@ -43,7 +46,7 @@ norm, on the discs `τ ↦ τ B`.
 
 * The estimates in a complex normed space are in `CauchyEstimates.lean`; this file reduces to the
   estimate on a ball of `ℂ` (`AnalyticOnNhd.norm_iteratedFDeriv_apply_le_of_ball`) through
-  `AnalyticAt.iteratedDeriv_comp_ofReal`.  Upstream's estimates
+  `ContDiffAt.iteratedDeriv_comp_ofReal`.  Upstream's estimates
   (`CoreLean.RetainedSmallField.cauchy_iter`, `CoreLean.AnalyticSeries.norm_fderiv_le_center`,
   `CoreLean.RetainedNearAnalytic.cauchy_coeff`) are for maps of complex normed spaces.
 * The extensions are hypotheses on the tests along each line separately: their existence for the
@@ -56,7 +59,7 @@ norm, on the discs `τ ↦ τ B`.
 -/
 
 open Metric Filter
-open scoped Topology
+open scoped Topology ComplexConjugate
 
 section Scalar
 
@@ -91,13 +94,44 @@ theorem nonneg (h : HasBoundedHolomorphicExtension f x ρ M) (hρ : 0 < ρ) : 0 
   obtain ⟨g, -, hgM, -⟩ := h
   exact (norm_nonneg _).trans (hgM x (mem_ball_self hρ))
 
+/-- **The real part of an extension**: if `h : ℝ → ℂ` has a holomorphic extension `g` to the
+disc of radius `ρ` about the real point `x` with the bound `M`, then so has `t ↦ Re h(t)`, the
+reflection `z ↦ ½(g(z) + conj g(conj z))`, which is holomorphic on the disc, symmetric about the
+real axis, bounded by `M`, and equal to `Re h(t)` at the real points near `x`. -/
+theorem ofReal_re {h : ℝ → ℂ} (H : HasBoundedHolomorphicExtension h x ρ M) :
+    HasBoundedHolomorphicExtension (fun t ↦ ((h t).re : ℂ)) x ρ M := by
+  obtain ⟨g, hg, hgM, hfg⟩ := H
+  have hc : ∀ z ∈ ball (x : ℂ) ρ, conj z ∈ ball (x : ℂ) ρ := fun z hz ↦ by
+    rwa [mem_ball, ← Complex.conj_ofReal x, Complex.dist_conj_conj]
+  refine ⟨fun z ↦ (2⁻¹ : ℂ) * (g z + conj (g (conj z))), fun z hz ↦ ?_, fun z hz ↦ ?_, ?_⟩
+  · have h1 : DifferentiableAt ℂ g z := hg.differentiableAt (isOpen_ball.mem_nhds hz)
+    have h2 := (hg.differentiableAt (isOpen_ball.mem_nhds (hc z hz))).conj_conj
+    rw [Complex.conj_conj] at h2
+    exact ((h1.add h2).const_mul _).differentiableWithinAt
+  · calc ‖(2⁻¹ : ℂ) * (g z + conj (g (conj z)))‖
+        ≤ 2⁻¹ * (‖g z‖ + ‖conj (g (conj z))‖) := by
+          rw [norm_mul]
+          gcongr
+          · simp
+          · exact norm_add_le _ _
+      _ ≤ 2⁻¹ * (M + M) := by
+          rw [RCLike.norm_conj]
+          gcongr
+          exacts [hgM z hz, hgM _ (hc z hz)]
+      _ = M := by ring
+  · filter_upwards [hfg] with t ht
+    simp only [Complex.conj_ofReal, ht]
+    rw [Complex.add_conj]
+    push_cast
+    ring
+
 /-- **Cauchy's estimate at a real point**: if `f : ℝ → F` has a holomorphic extension to the disc
 of radius `ρ` about `x` with the bound `M`, then `‖f^{(k)}(x)‖ ≤ k! M / ρ^k`. -/
 theorem norm_iteratedDeriv_le [CompleteSpace F] (h : HasBoundedHolomorphicExtension f x ρ M)
     (hρ : 0 < ρ) (k : ℕ) : ‖iteratedDeriv k f x‖ ≤ k.factorial * M / ρ ^ k := by
   obtain ⟨g, hg, hgM, hfg⟩ := h
   have ha : AnalyticOnNhd ℂ g (ball (x : ℂ) ρ) := hg.analyticOnNhd isOpen_ball
-  rw [← hfg.iteratedDeriv_eq, (ha _ (mem_ball_self hρ)).iteratedDeriv_comp_ofReal,
+  rw [← hfg.iteratedDeriv_eq, (ha _ (mem_ball_self hρ)).contDiffAt.iteratedDeriv_comp_ofReal,
     iteratedDeriv_eq_iteratedFDeriv]
   simpa using ha.norm_iteratedFDeriv_apply_le_of_ball hρ hgM k 1
 
@@ -133,7 +167,9 @@ theorem norm_iteratedFDeriv_apply_le_of_hasBoundedHolomorphicExtension (hφ : Is
 /-- **Cauchy's estimate of order one, from the tests along the lines**: for a norming family `φ`,
 if the tests `t ↦ φ i (f (x + t • v))`, `‖v‖ ≤ 1`, extend holomorphically to the disc of radius
 `ρ` with the bound `M`, then `‖Df(x)‖ ≤ M / ρ`.  No differentiability of `f` is assumed: the
-derivative is `0` where `f` is not differentiable. -/
+derivative is `0` where `f` is not differentiable, and the bound `M / ρ` is then nonnegative
+because the hypothesis ranges over the closed ball `‖v‖ ≤ 1`, which contains `v = 0`: the
+extension of a test along the line of `0` gives `0 ≤ M`. -/
 theorem norm_fderiv_le_of_hasBoundedHolomorphicExtension (hφ : IsNormingFamily φ) (hρ : 0 < ρ)
     (hext : ∀ v : X, ‖v‖ ≤ 1 → ∀ i,
       HasBoundedHolomorphicExtension (fun t : ℝ ↦ φ i (f (x + t • v))) 0 ρ M) :

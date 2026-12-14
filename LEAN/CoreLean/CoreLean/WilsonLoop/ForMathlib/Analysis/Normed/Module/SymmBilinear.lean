@@ -37,7 +37,8 @@ theorem ext_of_isSymm {𝕜 M N : Type*} [NontriviallyNormedField 𝕜] [NeZero 
 /-- **Polarisation bound**: a symmetric continuous bilinear map `B` over `ℝ` or `ℂ` with
 `‖B(x, x)‖ ≤ C` for `‖x‖ ≤ 1` has norm at most `2 C`.  For `‖x‖ = ‖y‖ = 1`,
 `B(x, y) = B(z₊, z₊) - B(z₋, z₋)` with `z± = ½(x ± y)` in the unit ball.  The constant `2` is
-the best possible for general normed spaces (the form `x₁y₁ - x₂y₂` on `ℓ^∞(Fin 2)`); on an inner
+the best possible for general normed spaces, over `ℝ` and over `ℂ`: the form `x₁y₂ + x₂y₁` on
+`ℓ¹(Fin 2)` has `‖B(x, x)‖ = 2 |x₁x₂| ≤ ½` on the unit ball and `B(e₁, e₂) = 1`.  On an inner
 product space the parallelogram law improves it to `1`. -/
 theorem opNorm_le_two_mul_of_isSymm {𝕜 M N : Type*} [RCLike 𝕜] [SeminormedAddCommGroup M]
     [NormedSpace 𝕜 M] [SeminormedAddCommGroup N] [NormedSpace 𝕜 N] {B : M →L[𝕜] M →L[𝕜] N}

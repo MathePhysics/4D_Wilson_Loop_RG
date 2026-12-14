@@ -15,13 +15,13 @@ scalar functions (Cauchy's estimate on a disc, for instance) pass to vectors and
 
 ## Main statements
 
-* `isNormingFamily_strongDual`: the unit ball of the dual norms a normed space over `ℝ` or `ℂ`
-  (Hahn–Banach).
+* `isNormingFamily_closedBall_strongDual`: the unit ball of the dual norms a normed space over
+  `ℝ` or `ℂ` (Hahn–Banach).
 * `isNormingFamily_innerSL`: the maps `w ↦ ⟪u, w⟫`, `‖u‖ ≤ 1`, norm an inner product space.
 * `IsNormingFamily.comp_left`: the composition with a map which does not decrease the norms, such
   as the inclusion `ℝ → ℂ`, of a norming family norms.
-* `IsNormingFamily.apply`: if the `φ i` norm `E'`, the maps `T ↦ φ i (T v)`, `‖v‖ ≤ 1`, norm the
-  operators `E →L[𝕜] E'`.
+* `IsNormingFamily.comp_apply`: if the `φ i` norm `E'`, the maps `T ↦ φ i (T v)`, `‖v‖ ≤ 1`,
+  norm the operators `E →L[𝕜] E'`.
 * `isNormingFamily_inner_apply`: the matrix elements `T ↦ ⟪u, T w⟫`, `‖u‖, ‖w‖ ≤ 1`, norm the
   operators between inner product spaces.
 
@@ -44,7 +44,8 @@ variable {𝕜 W F G : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommG
   [NormedSpace 𝕜 G] {ι : Type*}
 
 /-- **A norming family**: the continuous linear maps `φ i : W →L[𝕜] F` norm `W` if
-`‖w‖ ≤ sup_i ‖φ i w‖` for every `w`, that is, `‖w‖ ≤ C` whenever `‖φ i w‖ ≤ C` for every `i`. -/
+`‖w‖ ≤ sup_i ‖φ i w‖` for every `w` (and `ι` is nonempty), that is, `‖w‖ ≤ C` whenever
+`‖φ i w‖ ≤ C` for every `i`. -/
 def IsNormingFamily (φ : ι → W →L[𝕜] F) : Prop :=
   ∀ (w : W) (C : ℝ), (∀ i, ‖φ i w‖ ≤ C) → ‖w‖ ≤ C
 
@@ -69,7 +70,7 @@ theorem comp_left (hφ : IsNormingFamily φ) (L : F →L[𝕜] G) (hL : ∀ y, �
 
 /-- **The tests of the operators**: if the `φ i` norm `E'`, the maps `T ↦ φ i (T v)`, with
 `‖v‖ ≤ 1`, norm the continuous linear maps `E →L[𝕜] E'`. -/
-theorem apply [NormedAlgebra ℝ 𝕜] {E E' : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
+theorem comp_apply [NormedAlgebra ℝ 𝕜] {E E' : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
     [SeminormedAddCommGroup E'] [NormedSpace 𝕜 E'] {φ : ι → E' →L[𝕜] F}
     (hφ : IsNormingFamily φ) :
     IsNormingFamily fun p : ι × closedBall (0 : E) 1 ↦
@@ -88,7 +89,8 @@ variable (𝕜 : Type*) [RCLike 𝕜]
 
 /-- **The unit ball of the dual norms the space** (Hahn–Banach): for `𝕜 = ℝ` or `ℂ`, the
 functionals of norm at most `1` norm `W`; this is `NormedSpace.norm_le_dual_bound`. -/
-theorem isNormingFamily_strongDual (W : Type*) [SeminormedAddCommGroup W] [NormedSpace 𝕜 W] :
+theorem isNormingFamily_closedBall_strongDual (W : Type*) [SeminormedAddCommGroup W]
+    [NormedSpace 𝕜 W] :
     IsNormingFamily fun f : closedBall (0 : StrongDual 𝕜 W) 1 ↦ (f : StrongDual 𝕜 W) := by
   intro w C h
   have hC : 0 ≤ C := by simpa using h ⟨0, mem_closedBall_self zero_le_one⟩
@@ -114,11 +116,13 @@ theorem isNormingFamily_innerSL (E : Type*) [SeminormedAddCommGroup E] [InnerPro
   simpa using h ⟨u, mem_closedBall_zero_iff.2 hu.le⟩
 
 /-- **The matrix elements norm the operators between inner product spaces**: the maps
-`T ↦ ⟪u, T w⟫`, `‖u‖, ‖w‖ ≤ 1`, norm `E →L[𝕜] E'`. -/
+`T ↦ ⟪u, T w⟫`, `‖u‖, ‖w‖ ≤ 1`, norm `E →L[𝕜] E'`.  Compare Mathlib's
+`ContinuousLinearMap.opNorm_le_of_re_inner_le`, the bound of an operator between two inner product
+spaces by the real parts of its matrix elements between unit vectors. -/
 theorem isNormingFamily_inner_apply (E E' : Type*) [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
     [SeminormedAddCommGroup E'] [InnerProductSpace 𝕜 E'] :
     IsNormingFamily fun p : closedBall (0 : E') 1 × closedBall (0 : E) 1 ↦
       (innerSL 𝕜 (p.1 : E')).comp (ContinuousLinearMap.apply 𝕜 E' (p.2 : E)) :=
-  (isNormingFamily_innerSL 𝕜 E').apply
+  (isNormingFamily_innerSL 𝕜 E').comp_apply
 
 end RCLike
