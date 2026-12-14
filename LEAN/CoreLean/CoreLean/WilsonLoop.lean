@@ -719,6 +719,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ParametricIntegral
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimates
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Basic
@@ -774,6 +776,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.InverseOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
