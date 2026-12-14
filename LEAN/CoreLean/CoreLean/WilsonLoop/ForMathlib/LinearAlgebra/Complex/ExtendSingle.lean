@@ -42,7 +42,7 @@ open Finset
 namespace LinearMap
 
 variable {β E M : Type*} [Fintype β] [DecidableEq β] [AddCommGroup E] [Module ℝ E]
-  [AddCommGroup M] [Module ℝ M] [Module ℂ M]
+  [AddCommGroup M] [Module ℂ M]
 
 /-- **A real linear map of the fields at the complex fields `w ⊗ X`**: `Σ_b w(b) L(X 𝟙_b)`, the
 linear combination of the values of `L` at the fields `X 𝟙_b` supported at one point, complex
@@ -56,7 +56,7 @@ theorem extendSingle_apply (L : (β → E) →ₗ[ℝ] M) (X : E) (w : β → �
   rfl
 
 /-- **At real coefficients the extension is `L`**: `L̃(r ⊗ X) = L(b ↦ r(b) X)`. -/
-theorem extendSingle_ofReal [IsScalarTower ℝ ℂ M] (L : (β → E) →ₗ[ℝ] M) (X : E) (r : β → ℝ) :
+theorem extendSingle_ofReal (L : (β → E) →ₗ[ℝ] M) (X : E) (r : β → ℝ) :
     L.extendSingle X (fun b ↦ (r b : ℂ)) = L fun b ↦ r b • X := by
   have h : (fun b ↦ r b • X) = ∑ b, r b • Pi.single b X := by
     ext b'
@@ -78,7 +78,7 @@ theorem extendSingle₂_eq_extendSingle (L : (β → E) →ₗ[ℝ] (β → E) �
   simp only [extendSingle₂, extendSingle_apply, smul_sum, mul_smul]
 
 /-- **At real coefficients the bilinear extension is `L`**. -/
-theorem extendSingle₂_ofReal [IsScalarTower ℝ ℂ M] (L : (β → E) →ₗ[ℝ] (β → E) →ₗ[ℝ] M) (X : E)
+theorem extendSingle₂_ofReal (L : (β → E) →ₗ[ℝ] (β → E) →ₗ[ℝ] M) (X : E)
     (r r' : β → ℝ) :
     extendSingle₂ L X (fun b ↦ (r b : ℂ)) (fun b ↦ (r' b : ℂ)) =
       L (fun b ↦ r b • X) fun b ↦ r' b • X := by
