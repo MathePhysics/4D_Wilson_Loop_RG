@@ -1,6 +1,7 @@
 import CoreLean.SA2l
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
+import CoreLean.WilsonLoop.Core.PairBoxHull
 import CoreLean.WilsonLoop.Core.PairQuad
 import CoreLean.WilsonLoop.Core.StepWalksExistence
 
@@ -32,15 +33,15 @@ it for our pairs and connects the two.
 * `CoreLean.WilsonLoop.IsPairSpaceConfigRep.pairQuadMix_one`: `q_1 = q₁`.
 * `CoreLean.WilsonLoop.pairQuad_eq_upstream`: `q₁` is upstream's quadruple `(𝐔, K, ψ, p'')`.
 * The hypotheses of upstream's statement for our pairs: `DomainSeq.innerSites_cast_subset_interior`
-  (`Z⁻`), `IsPairSpaceConfigRep.boxGaugeG` (sorried, the gauges of (i)),
+  (`Z⁻`), `IsPairSpaceConfigRep.boxGaugeG` (the gauges of (i)),
   `SecondEntryForms.IsFormOf.divergenceFormsOn` (the forms of (iii), with the Hölder numbers
-  `holder2On_cast_le` and `holder0On_cast_le` sorried); the others are in
-  `Core/PairSpaceUpstreamBridge.lean` and `Core/MinimalSequenceBridge.lean`.
+  `holder2On_cast_le` and `holder0On_cast_le`); the others are in
+  `Core/PairSpaceUpstreamBridge.lean`, `Core/MinimalSequenceBridge.lean` and
+  `Core/PairBoxHull.lean`.
 * `CoreLean.WilsonLoop.IsWalkStep.toSpaceAdmissibleSetting`: a step of the walks as in the Core
   is in the setting of `lem:space-admissible`.
 * `CoreLean.WilsonLoop.admissible_pairQuad_of_lt`: `lem:space-admissible` when `10M < L^{m_𝕋}`,
-  from upstream's `space_admissible_T`, modulo the sorried bridges `IsPairSpaceConfigRep.boxGaugeG`,
-  `holder2On_cast_le` and `holder0On_cast_le`.
+  from upstream's `space_admissible_T`.
 * `CoreLean.WilsonLoop.admissible_pairQuad` (sorried): **`lem:space-admissible`**.
   `admissible_qXT_pairQuad` and `admissible_pairQuadMix` are its parts for `𝔔_X` and for `q_t`.
 
@@ -450,7 +451,16 @@ theorem holder2On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
     (hF : HolderBoundOn V X X (S'.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
       (fun i ↦ F.K i.1 i.2) c β) :
     holder2On S' X' j (V.cast h) β (F.cast h).K ≤ c := by
-  sorry
+  subst h
+  have hcell : (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2) =
+      fun i ↦ ((squareOffsets i.1 i.2 : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
+    funext i
+    ext z
+    simp [plaqCell, squareOffsets]
+  rw [hcell] at hF
+  rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)) (fun _ ↦ squareOffsets_nonempty _ _)
+    (fun _ ↦ by simp [squareOffsets]) hc fun _ _ _ hP ↦ hP.2
 
 include hX in
 /-- **The Hölder number of `ψ` over upstream's pairs of sites of `X'`** (`holder0On`) of the
@@ -459,7 +469,16 @@ transported forms, along the transported configuration, is at most a Hölder con
 theorem holder0On_cast_le {V : Config N n} {j : ℕ} {β : ℝ} (hc : 0 ≤ c)
     (hF : HolderBoundOn V X X (S'.L ^ j) (fun _ : Unit ↦ siteCell) (fun _ ↦ F.ψ) c β) :
     holder0On S' X' j (V.cast h) β (F.cast h).ψ ≤ c := by
-  sorry
+  subst h
+  have hcell : (fun _ : Unit ↦ siteCell) =
+      fun _ ↦ ((siteOffsets : Finset (Fin 4 → ℤ)) : Set (Fin 4 → ℤ)) := by
+    funext _
+    ext z
+    simp [siteCell, siteOffsets]
+  rw [hcell] at hF
+  rw [SecondEntryForms.cast_rfl, Config.cast_rfl]
+  exact hF.holderNormOn_le (hX.trans (Set.image_id' _)) (fun _ ↦ siteOffsets_nonempty)
+    (fun _ ↦ by simp [siteOffsets]) hc fun _ _ _ hP ↦ hP
 
 include hX in
 /-- **`‖p‖_∞` over upstream's interior bonds of `X'`** of the transported forms is at most a bound
@@ -483,17 +502,55 @@ variable [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   (D : DomainSeq C.toScales C.eM he R) {G : GaugeGroup N} {X : Finset (Site C.size)}
   {Br α₀ α₁ βd γ₀ : ℝ} {j : ℕ} {q : PairOn N X}
 
+omit [NeZero N] in
 /-- **The gauges of the condition (i) are upstream's `BoxGaugeG`** (Core, `def:pair-space`(i),
 `eq:pair-space-real`): a box of upstream's condition (i) on the closed union of the cells of `X`
-(`PairBox`) is the grid box of a box of the covering space which is a union of cubes of `π_j`,
-with sides of at most `20 L M a_j` and with its sites in `X`, whose gauge (`HasGaugeOn`, with values
-in `𝔤`) is upstream's.  The converse of `PairSpaceRep.hasGaugeOn_box`. -/
+(`PairBox`) is the grid box of its box of the covering space (`CoverGridBox.toCoverBox`), a union
+of cubes of `π_j` with sides of at most `20 L M a_j` and with its sites in `X`, whose gauge
+(`HasGaugeOn`, with values in `𝔤`) is upstream's.  The converse of
+`PairSpaceRep.hasGaugeOn_box`. -/
 theorem IsPairSpaceConfigRep.boxGaugeG {U : SupportField G X} {A' : Form1 N C.size}
     (hq : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') {B : CoverGridBox}
     (hB : PairBox D.toSeqDom (C.toTorus X) j B) :
     BoxGaugeG G D.toSeqDom ((U.extend 1).toConfig.cast D.size_eq_N0) j B
       (boxSide D.toSeqDom j B / sp D.toSeqDom.L D.toSeqDom.k j * Br * α₀) := by
-  sorry
+  set σ := boxWidth D.toSeqDom j
+  have hσ : σ = C.L ^ (C.eM + j) := (pow_add _ _ _).symm
+  have hσodd : Odd σ := hσ ▸ C.odd_L.pow
+  -- the box of the covering space of the grid box
+  set B' := B.toCoverBox σ
+  have hB' : B'.IsUnionOfCubes (C.L ^ (C.eM + j)) := hσ ▸ B.toCoverBox_isUnionOfCubes σ
+  have hside : B'.side ≤ 20 * C.L * C.M * C.L ^ j := by
+    rw [B.side_toCoverBox hσodd.pos]
+    calc σ * Finset.univ.sup B.cells ≤ σ * (20 * C.L) :=
+          Nat.mul_le_mul_left _ (Finset.sup_le fun μ _ ↦ hB.1 μ)
+      _ = 20 * C.L * C.M * C.L ^ j := by rw [hσ, pow_add, CubeSystem.M]; ring
+  have hsites : B'.sites = B.fineSites σ 0 := B.sites_toCoverBox hσodd
+  have hX : ∀ z ∈ B'.sites, ofs 0 z ∈ X := fun z hz ↦ by
+    have h : reduceCover _ z ∈ D.toSeqDom.ef ⁻¹' C.toTorus X :=
+      hB.reduceCover_mem_fineSet (hsites ▸ hz)
+    rw [D.ef_preimage_toTorus X, reduceCover_eq_cast_ofs D.size_eq_N0] at h
+    obtain ⟨y, hy, e⟩ := h
+    rwa [← Site.cast_injective D.size_eq_N0 e]
+  obtain ⟨v, A, h₁, h₂⟩ := hq.box B' hB' hside hX
+  -- the bound of upstream's statement is ours
+  have hK : boxSide D.toSeqDom j B / sp D.toSeqDom.L D.toSeqDom.k j * Br * α₀ =
+      B'.side * C.spacing 0 / C.spacing j * Br * α₀ := by
+    have h := CoverBox.boxSide_toGridBox D.toSeqDom (B.toCoverBox_isUnionOfCubes σ)
+      (B.toCoverBox_len_div_pos hσodd.pos)
+    rw [B.toGridBox_toCoverBox hσodd.pos, D.a0_toSeqDom] at h
+    rw [h, D.sp_toSeqDom]
+  have hs (z : Fin 4 → ℤ) (hz : z ∈ B.fineSites σ 0) : z ∈ B'.sites := hsites ▸ hz
+  rw [hK]
+  refine ⟨fun z ↦ (v z : GLN), A, fun z _ ↦ (v z).2,
+    fun μ z hz hz' ↦ (h₁ μ z (hs z hz) (hs _ hz')).1, fun μ z hz hz' ↦ ?_,
+    fun μ z hz hz' ↦ ?_, fun μ ν z h₀ h₁' h₂' h₃ ↦ ?_⟩
+  · rw [reduceCover_eq_cast_ofs D.size_eq_N0, Config.cast_apply_cast, D.a0_toSeqDom, smul_smul]
+    exact (h₁ μ z (hs z hz) (hs _ hz')).2.1
+  · rw [D.sp_toSeqDom]
+    exact (h₁ μ z (hs z hz) (hs _ hz')).2.2
+  · rw [D.sp_toSeqDom, D.a0_toSeqDom]
+    exact h₂ μ ν z (hs z h₀) (hs _ h₂') (hs _ h₁') (hs _ h₃)
 
 omit [NeZero N] in
 /-- **Forms of the second entry are upstream's `DivergenceFormsOn`** (Core,
@@ -636,8 +693,7 @@ variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R 
 include hG hs hF hq in
 /-- **`lem:space-admissible` with `10M < L^{m_𝕋}`**: the conclusion of `admissible_pairQuad` when
 the torus is larger than ten blocks, as upstream's statement asks.  Proved from upstream's
-`WalkFamilies.space_admissible_T` and the bridges of its hypotheses, modulo the sorried bridges
-`IsPairSpaceConfigRep.boxGaugeG`, `holder2On_cast_le` and `holder0On_cast_le`. -/
+`WalkFamilies.space_admissible_T` and the bridges of its hypotheses. -/
 theorem admissible_pairQuad_of_lt (hT : 10 * C.M < C.L ^ C.mT) :
     WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
         (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧

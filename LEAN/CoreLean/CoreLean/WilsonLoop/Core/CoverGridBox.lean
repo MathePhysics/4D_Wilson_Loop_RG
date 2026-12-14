@@ -16,12 +16,19 @@ box over the cells of its fine sites.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.CoverBox.toGridBox`: the grid box of the cells of a union of cubes.
+* `CoreLean.RetainedGauge.CoverGridBox.toCoverBox`: conversely, the box of the covering space of
+  the cells of a grid box.
 
 ## Main statements
 
 * `CoreLean.WilsonLoop.CoverBox.fineSites_toGridBox`: the fine sites of the grid box of a union of
   cubes of odd side are the sites of the box.
 * `CoreLean.WilsonLoop.CoverBox.side_eq_mul_sup_cells`: the longest side of a union of cubes.
+* `CoreLean.RetainedGauge.CoverGridBox.toGridBox_toCoverBox`,
+  `CoreLean.RetainedGauge.CoverGridBox.sites_toCoverBox`: the box of the covering space of a grid
+  box of odd width is a union of cubes with the same cells, whose sites are the fine sites.
+* `CoreLean.RetainedGauge.CoverGridBox.smul_mem_minimalOrbitCoverBox`: the fine sites of a grid
+  box lie in its real box.
 * `CoreLean.RetainedGauge.CoverGridBox.exists_mem_fineSites_abs_sub_le`: every point of the real box
   is within `a/2` of a fine site of the box in each coordinate, for an odd width.
 * `CoreLean.WilsonLoop.Scales.coe_mem_toTorus_of_mem_coverBox`: the real box lies over the closed
@@ -158,6 +165,78 @@ theorem side_eq_mul_sup_cells {B : CoverBox} {σ : ℕ} (hB : B.IsUnionOfCubes �
 
 end CoverBox
 
+
 end WilsonLoop
+
+/-! ### The box of the covering space of a grid box -/
+
+namespace RetainedGauge.CoverGridBox
+
+open WilsonLoop RetainedVariational
+
+/-- **The box of the covering space of a grid box** with cells of width `σ`: the sites of its
+cells, the cell `c` of `π` being the sites within `(σ - 1)/2` of `σ c`.  For an odd width it is a
+union of cubes of side `σ` (`toCoverBox_isUnionOfCubes`) with the same cells
+(`toGridBox_toCoverBox`) and the fine sites of the grid box as its sites
+(`sites_toCoverBox`). -/
+def toCoverBox (B : CoverGridBox) (σ : ℕ) : CoverBox where
+  corner ν := σ * B.firstCell ν - ((σ : ℤ) - 1) / 2
+  len ν := σ * B.cells ν
+
+variable (B : CoverGridBox) {σ : ℕ}
+
+@[simp]
+theorem toCoverBox_corner (σ : ℕ) (ν : Fin 4) :
+    (B.toCoverBox σ).corner ν = σ * B.firstCell ν - ((σ : ℤ) - 1) / 2 :=
+  rfl
+
+@[simp]
+theorem toCoverBox_len (σ : ℕ) (ν : Fin 4) : (B.toCoverBox σ).len ν = σ * B.cells ν :=
+  rfl
+
+theorem toCoverBox_isUnionOfCubes (σ : ℕ) : (B.toCoverBox σ).IsUnionOfCubes σ :=
+  fun ν ↦ ⟨⟨B.firstCell ν, by simp⟩, dvd_mul_right _ _⟩
+
+theorem toCoverBox_len_div_pos (hσ : 0 < σ) (ν : Fin 4) : 0 < (B.toCoverBox σ).len ν / σ := by
+  rw [toCoverBox_len, Nat.mul_div_cancel_left _ hσ]
+  exact B.cells_pos ν
+
+/-- The grid box of the box of the covering space of a grid box is the grid box. -/
+theorem toGridBox_toCoverBox (hσ : 0 < σ) :
+    (B.toCoverBox σ).toGridBox σ (B.toCoverBox_len_div_pos hσ) = B := by
+  obtain ⟨f, c, hc⟩ := B
+  simp only [CoverBox.toGridBox, toCoverBox_corner, toCoverBox_len, CoverGridBox.mk.injEq]
+  refine ⟨funext fun ν ↦ ?_, funext fun ν ↦ Nat.mul_div_cancel_left _ hσ⟩
+  rw [sub_add_cancel, Int.mul_ediv_cancel_left _ (by exact_mod_cast hσ.ne')]
+
+/-- The fine sites of a grid box of odd width are the sites of its box of the covering space. -/
+theorem sites_toCoverBox (hσ : Odd σ) : (B.toCoverBox σ).sites = B.fineSites σ 0 := by
+  have h := CoverBox.fineSites_toGridBox hσ (B.toCoverBox_isUnionOfCubes σ)
+    (B.toCoverBox_len_div_pos hσ.pos)
+  rw [B.toGridBox_toCoverBox hσ.pos] at h
+  exact h.symm
+
+/-- The longest side of the box of the covering space of a grid box is `σ` times its largest
+number of cells. -/
+theorem side_toCoverBox (hσ : 0 < σ) :
+    (B.toCoverBox σ).side = σ * Finset.univ.sup B.cells := by
+  have h := CoverBox.side_eq_mul_sup_cells (B.toCoverBox_isUnionOfCubes σ)
+    (B.toCoverBox_len_div_pos hσ)
+  rwa [B.toGridBox_toCoverBox hσ] at h
+
+/-- **The fine sites of a grid box lie in its real box**: `a z` lies in the real box of the cells
+of width `w` for every fine site `z` of the box and `a ≥ 0`. -/
+theorem smul_mem_minimalOrbitCoverBox {a : ℝ} (ha : 0 ≤ a) {w : ℕ} {z : Fin 4 → ℤ}
+    (hz : z ∈ B.fineSites w 0) : (fun μ ↦ a * z μ) ∈ minimalOrbitCoverBox a B w 0 := by
+  intro μ
+  obtain ⟨h₁, h₂⟩ := hz μ
+  have hw : ((w / 2 : ℕ) : ℝ) ≤ (w : ℝ) / 2 := Nat.cast_div_le
+  have h₁' := (Int.cast_le (R := ℝ)).2 h₁
+  have h₂' := (Int.cast_le (R := ℝ)).2 h₂
+  simp only [Int.cast_sub, Int.cast_add, Int.cast_mul, Int.cast_natCast, Int.cast_one,
+    Nat.cast_zero, sub_zero, add_zero] at h₁' h₂'
+  constructor <;> refine mul_le_mul_of_nonneg_left ?_ ha <;> linarith
+
+end RetainedGauge.CoverGridBox
 
 end CoreLean
