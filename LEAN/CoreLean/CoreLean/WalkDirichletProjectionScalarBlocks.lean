@@ -21,8 +21,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 fine spacing. -/
 noncomputable def projectionBlockCoefficient (S : SeqDom) (N : ℕ) (c b : ℝ) : ℝ :=
   4 * (Real.sqrt N) ^ 2 * c * (S.L : ℝ) ^ 2 * b ^ 2
-
-set_option maxHeartbeats 2000000 in
 /-- The global block kernel has a coefficient uniform in the fine spacing
 and the scalar remainder ratio as long as the ratio is at most one half. -/
 theorem retained_projection_global_block_bound (U : Config N (SequenceAverages.N0 S))

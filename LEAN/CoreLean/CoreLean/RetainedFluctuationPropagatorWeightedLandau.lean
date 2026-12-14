@@ -22,9 +22,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5200000 in
 -- Supply the fluctuation pointwise estimates from the two parts of the Landau witness.
 /-- The fixed-pair fluctuation theorem using the actual common weighted
 Landau data and the endpoint conclusions of the Landau theorem. -/

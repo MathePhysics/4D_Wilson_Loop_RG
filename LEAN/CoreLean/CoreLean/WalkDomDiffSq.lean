@@ -23,8 +23,6 @@ open Lattices SeqDom SmallFieldBlocks SmallFieldDecay SFBounds SequenceOperators
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:domain-difference`(iii), the bound of `(G'^2 - G'^2_□)g`, at the walk configuration.** -/
 theorem domain_diff_iii_sq [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

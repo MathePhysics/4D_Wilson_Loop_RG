@@ -56,8 +56,6 @@ lemma retained_scalar_gradient_hermitian (V : Config N (SequenceAverages.N0 S))
   simp [D0L_apply, D0, Dfw, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
     Ad_conjTranspose (hV i x), hu, aC, Complex.conj_ofReal]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1600000 in
 -- Both supported scalar inverses are taken in their real Hermitian spaces.
 /-- The supported gauge potential is Hermitian on Hermitian fine fields. -/
 theorem retained_landau_gaugeFunction_hermitian {G : GaugeGroup N} (hG : G.LieInput)
@@ -83,8 +81,6 @@ theorem retained_landau_gaugeFunction_hermitian {G : GaugeGroup N} (hG : G.LieIn
   rw [show (fun x => (R z x).conjTranspose) = R z from funext hR] at hF
   exact fun x => (congrFun hF x).symm
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Test the polarised first correction against Hermitian probes.
 /-- The compressed first-order Landau correction preserves real
 Lie-algebra forms at a gauge field with unitary scalar transports. -/
@@ -180,7 +176,6 @@ theorem retained_landau_differentials_real {G : GaugeGroup N} (hG : G.LieInput)
     exact retained_lie_of_hermitian hC
       (hπ₀ f (retained_divergence_hermitian V hV _ (hπ₁ A fun i y => (hA i y).1)) x)
 
-set_option maxRecDepth 4096 in
 /-- The supported scalar remainder preserves the real Lie space under
 the same unitary scalar transports as the gauge function. -/
 theorem retained_landau_RsD_mem_lie {G : GaugeGroup N} (hG : G.LieInput)

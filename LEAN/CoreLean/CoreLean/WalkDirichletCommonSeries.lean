@@ -19,7 +19,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "clm" => LinearMap.toContinuousLinearMap
 
-set_option maxHeartbeats 2750000 in
 -- The same retained extension supplies the small cube fields and averaged transports.
 /-- The actual block inverse series under wide Dirichlet boundary regularity. -/
 theorem retained_block_inverse_series_of_boundary (G : GaugeGroup N) (hGc : IsClosed G.mats)
@@ -198,8 +197,6 @@ theorem RetainedWalkSeriesClaims.mono_block_coefficient (L : ℕ) (S : SeqDom)
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hB (by norm_num)) ha) hf
 
-set_option maxRecDepth 6500 in
-set_option maxHeartbeats 5500000 in
 -- All three series use the same canonical field on the retained lattice.
 /-- Common wide-field thresholds for the actual scalar, block, and vector
 Neumann series, with a shared small-field rate and physical block coefficient. -/
@@ -283,6 +280,7 @@ theorem retained_walk_common_series (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hStep : Cstep ≤ Cw := le_max_left _ _
   obtain ⟨ms, hms, hsize⟩ := common_walk_size_of_rate L hL (δ := δ) (Cw := Cw) (Mbase := 0) hδ
   let mw := max ms (max mwS (max mwB (max mwV (max mwT mw₂))))
+  clear_value Cw
   refine ⟨m₀, e₀, mw, hmS.trans (le_max_left _ _), hms.trans (le_max_left _ _), aw, δ, Bsf, Cw, C₁, C₂,
     haw, haw_sf, hδ, hδbase, le_max_left _ _, hBsfpos, hCwpos, hC₁, hLip, hC₂, hSecond, ?_, ?_⟩
   · intro S hSL α hα

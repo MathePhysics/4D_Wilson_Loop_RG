@@ -16,8 +16,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-set_option maxHeartbeats 3000000 in
 -- The cutoff slope is paired with the source-block spacing of the correction term.
 /-- A Green operator with a cutoff backward difference on the source
 has one power of the output spacing in its value estimate and order
@@ -242,8 +240,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
-
-set_option maxHeartbeats 3100000 in
 -- The original source block agrees with its local copy throughout the stencil region.
 /-- The local field entering the differentiated vector remainder has
 the order-one value and order-zero forward gradient profiles on the
@@ -345,8 +341,6 @@ theorem vector_dirichlet_local_source_l2
   have ha := (aB_pos T y).le
   exact ⟨hval.trans (by gcongr <;> first | exact le_rfl | exact hex | positivity),
     hgrad.trans (by gcongr <;> first | exact le_rfl | exact hex | positivity)⟩
-
-set_option maxHeartbeats 2900000 in
 -- Transfer the values with spacing order one and the gradients with spacing order zero.
 /-- The field of a cutoff backward-differentiated source has the two
 block profiles needed by the elliptic and projection contributions

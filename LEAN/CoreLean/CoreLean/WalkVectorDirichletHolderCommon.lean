@@ -37,8 +37,6 @@ def VectorWalkHolderClaims (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
       (β + ε ≤ 1 → ∀ H : ℝ, 0 ≤ H →
         (∀ i, holderNorm S.L (S.toDomSeq.sc z.1) U₀ (β + ε) (fun (_ : Unit) x => J i x) ≤ H) →
         Hβ (D₁ (F Jd)) ≤ C' * (Z₀ + Zβ) * Real.exp (-(r * dB S y z)) * (H + m))
-
-set_option maxHeartbeats 3250000 in
 -- The three estimates have the same canonical field and the same compressed inverse.
 /-- The one-sided and mixed background Hölder bounds with a common rate and
 size threshold, including prescribed lower bounds for the two coefficients. -/

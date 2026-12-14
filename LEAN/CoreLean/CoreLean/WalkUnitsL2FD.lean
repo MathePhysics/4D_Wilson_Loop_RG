@@ -30,8 +30,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The `L²` bound of `G'` for sources supported in `Δ(y') - e_ρ`.** -/
 theorem l2_shift {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -124,8 +122,6 @@ lemma l2_sub_le (T : SeqDom) (f g : Site (SequenceAverages.N0 T) → Mat) :
     rw [Pi.neg_apply, ← hs_sq, ← hs_sq, SupportCont.hs_neg]
   simp only [e2] at h
   exact h
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:walk-units`(iv), `‖gFD_{𝐔,ρ}λ‖₂`**, in the frame, with `|∂_ρh| ≤ m₁` everywhere. -/
 theorem L2_FD_fw {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}

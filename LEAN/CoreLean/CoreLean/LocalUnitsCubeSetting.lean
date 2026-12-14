@@ -53,7 +53,6 @@ lemma cubeTR_product (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' r : 
   congr 1
   omega
 
-set_option maxRecDepth 4096 in
 /-- **`lem:cube-setting` at the local sequence regarded with the block size `M_sf`**: for every `m' ≥ m_sf`, the
 conclusions of `retained_cube_pair_setting` hold at `cubeTR … m_sf` (core l. 6136–6145, with `lem:cube-small-field`(ii),
 l. 2493). -/

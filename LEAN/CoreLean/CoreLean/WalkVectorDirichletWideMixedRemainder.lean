@@ -31,8 +31,6 @@ theorem clipped_mixed_holder_rate_mono {T : SeqDom} {U : Config N (SequenceAvera
   exact ⟨fun hy => (h hy).trans hb, fun x => (hSup x).trans hb⟩
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 5000000 in
 -- The wide-field elliptic, projection, and Hölder inputs use the same extension.
 /-- The inverse-spacing bound of the first differentiated remainder
 follows from wide-field regularity with uniform thresholds and coefficient

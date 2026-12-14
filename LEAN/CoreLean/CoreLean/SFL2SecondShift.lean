@@ -28,7 +28,6 @@ local notation "jj" => (S.toDomSeq).sc
 lemma castS_add' {n : ℕ} (a b : Fin 4 → ℤ) : castS (n := n) (a + b) = castS a + castS b := by
   funext ν; simp [castS]
 
-set_option maxHeartbeats 1600000 in
 /-- **The block of `y` shifted by `T` sums into `Q₁`** (`j(y) ≥ 1`), when `T`, `T + e_κ`, `T + e_ν`, and
 `T + e_κ + e_ν` have entries of absolute value at most `2`: the lifts `ψ(x) + T` are injective and lie, with the three
 steps of `∂_κ∂_ν`, in `Q₁` (`lift_blk`). -/
@@ -84,7 +83,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the block of `y` shifted by `T`, `j(y) ≥ 2`** (`lem:sf-local`(iv) about `y` in the fine units,
 `g = 0`): `‖∂∂u‖_{2,Δ(y)} ≤ ‖f + 𝓕u‖_{2,Q₂} + (25C_𝒩 + 2¹¹)a⁻²‖u‖_{2,Q_{8+2L}} + 2¹¹a⁻¹‖∂u‖_{2,Q₂}`. -/
 theorem box_second_sh [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hj : 2 ≤ jj y)
@@ -189,7 +187,6 @@ theorem box_second_sh [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} 
   rw [e] at h2
   exact le_of_mul_le_mul_left h2 hN
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the block of `y` shifted by `T`, `j(y) ≥ 2`, by the weighted norms** (`g = 0`):
 `‖∂∂u‖_{2,Δ(y)} ≤ 50e^Le^{-φ(y)}‖e^φf‖₂ + K_{2b}a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem box_second_w_sh [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hj : 2 ≤ jj y)
@@ -236,7 +233,6 @@ theorem box_second_w_sh [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF
     _ = _ := by ring
 
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the shifted block of `y`, `j(y) ≤ 1`**: for shifts `t` with `e^{-φ(x+t)} ≤ 4e^{-φ(y)}`
 on the block, `‖∂∂u(· + t)‖_{2,Δ(y)} ≤ 96La_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem blk_second_low_sh {y : Site NF} (hj : jj y ≤ 1) (t : Fin 4 → Fin 4 → Site NF)
@@ -318,7 +314,6 @@ theorem blk_second_low_sh {y : Site NF} (hj : jj y ≤ 1) (t : Fin 4 → Fin 4 �
     _ ≤ (S.L * c⁻¹) ^ 2 * (E ^ 2 * (96 * (√(dN S v) + √(wN S v))) ^ 2) := le_mul_of_one_le_left (by positivity) hLc2
     _ = _ := by ring
 
-set_option maxHeartbeats 3200000 in
 /-- **The covariant second differences on the shifted block of `y`**: for shifts `t` with `j(y) ≤ j(x + t) + 2` and
 `e^{-φ(y'')} ≤ 2e^{-φ(y)}` at the centre `y''` of the block of `x + t`,
 `‖∇∇u(· + t)‖_{2,Δ(y)} ≤ 2‖∂∂u(· + t)‖_{2,Δ(y)} + 54L³a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`, by `DD_pt` at the
@@ -394,7 +389,7 @@ theorem blk_DD_sh [NeZero N] {y : Site NF} (t : Fin 4 → Fin 4 → Site NF)
     have hd2 := Real.sq_sqrt (nsq_nonneg fun k => d2 S κ ν u k z)
     set bb := a1 + 2 * b2 + a3 + b4
     have hbb : bb ^ 2 ≤ 4 * (a1 ^ 2 + 4 * b2 ^ 2 + a3 ^ 2 + b4 ^ 2) := by
-      nlinarith [sq_nonneg (a1 - 2 * b2), sq_nonneg (a1 - a3), sq_nonneg (a1 - b4), sq_nonneg (2 * b2 - a3),
+      nlinarith only [sq_nonneg (a1 - 2 * b2), sq_nonneg (a1 - a3), sq_nonneg (a1 - b4), sq_nonneg (2 * b2 - a3),
         sq_nonneg (2 * b2 - b4), sq_nonneg (a3 - b4)]
     have h2 := pow_le_pow_left₀ h0 h 2
     rw [hDD] at h2
@@ -402,8 +397,11 @@ theorem blk_DD_sh [NeZero N] {y : Site NF} (t : Fin 4 → Fin 4 → Site NF)
     calc nsq (fun k => Dfw 1 (cfgX X) κ (Dfw 1 (cfgX X) ν (u k)) z)
         ≤ (√(nsq fun k => d2 S κ ν u k z) + q * bb) ^ 2 := h2
       _ ≤ 2 * (√(nsq fun k => d2 S κ ν u k z)) ^ 2 + 2 * (q ^ 2 * bb ^ 2) := by
-          nlinarith [sq_nonneg (√(nsq fun k => d2 S κ ν u k z) - q * bb)]
-      _ ≤ _ := by rw [hd2]; nlinarith [sq_nonneg q]
+          nlinarith only [sq_nonneg (√(nsq fun k => d2 S κ ν u k z) - q * bb)]
+      _ ≤ _ := by
+          rw [hd2]
+          have k := mul_le_mul_of_nonneg_left hbb (sq_nonneg q)
+          linarith only [k]
   have hshiftA : ∀ (μ : Fin 4) (c' : Site NF), ∑ x, A μ (x + c') = ∑ x, A μ x := fun μ c' =>
     sum_shift_site S (A μ) c'
   have hshiftB : ∀ c' : Site NF, ∑ x, B (x + c') = wN S v := fun c' => sum_shift_site S B c'
@@ -447,13 +445,15 @@ theorem blk_DD_sh [NeZero N] {y : Site NF} (t : Fin 4 → Fin 4 → Site NF)
   have hsw := Real.sqrt_nonneg (wN S v)
   have hss := Real.sqrt_nonneg Sd
   have key : 8 * (8 * dN S v + 80 * wN S v) ≤ (27 * (√(dN S v) + √(wN S v))) ^ 2 := by
-    nlinarith [e1, e2, mul_nonneg hsd hsw]
+    nlinarith only [e1, e2, mul_nonneg hsd hsw]
   have hq2 : 8 * q ^ 2 * (8 * dN S v + 80 * wN S v) ≤ (q * (27 * (√(dN S v) + √(wN S v)))) ^ 2 := by
-    rw [mul_pow]; nlinarith [sq_nonneg q]
+    rw [mul_pow]
+    have k := mul_le_mul_of_nonneg_left key (sq_nonneg q)
+    linarith only [k]
   have hT : 0 ≤ q * (27 * (√(dN S v) + √(wN S v))) := by positivity
   calc 2 * Sd + 8 * q ^ 2 * (8 * dN S v + 80 * wN S v)
       ≤ (2 * √Sd + q * (27 * (√(dN S v) + √(wN S v)))) ^ 2 := by
-        nlinarith [mul_nonneg hss hT]
+        nlinarith only [hq2, e3, mul_nonneg hss hT, hSd]
     _ = _ := by simp only [q]; ring
 
 
@@ -567,7 +567,6 @@ lemma Tsh_hyps {y : Site NF} (hy : y ∈ detB S.toDomSeq) (b1 b2 : Bool) (κ ν 
   have hE := Real.exp_pos (-phiY S δ₁ y' y)
   linarith
 
-set_option maxHeartbeats 1600000 in
 /-- **(vi), the second differences on the block of `y` shifted by `Tsh b₁ b₂`, in the fine model** (`g = 0`): for
 `h` supported in `Δ(y)`, `‖h∇∇u(· + t)‖₂ ≤ ‖h‖_∞(100e^Le^{-φ(y)}‖e^φf‖₂ + K_{dd}^{sh}a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ +
 ‖e^φu‖_w))`, `t = -b₁e_κ - b₂e_ν`. -/
@@ -899,7 +898,6 @@ lemma exp_shift_hyps {y : Site NF} (hy : y ∈ detB S.toDomSeq) (κ ν : Fin 4) 
     have := H.exp_phi_le (x - unit NF ν) y (D := 2 + 2 * S.L) (by linarith) hδL
     linarith
 
-set_option maxHeartbeats 1600000 in
 /-- **(vi), `‖h∇^*∇u‖₂`, `‖h∇∇^*u‖₂`, `‖h∇^*∇^*u‖₂`, in the fine model** (`g = 0`): for `h` supported in `Δ(y)`,
 with `R₂ = ‖h‖_∞(100e^Le^{-φ(y)}‖e^φf‖₂ + K_{dd}^{sh}a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w))` and
 `R₁ = 23L‖h‖_∞e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`, the three norms are at most `2R₂`, `3R₂ + 12R₁`, `6R₂ + 23R₁`
@@ -1113,7 +1111,6 @@ lemma nsq_bw_bw_le' (κ ν : Fin 4) (w : Fin m → Site NF → Mat) (x : Site NF
   linarith
 
 
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the second group with `∇^*` on the left, in the fine model** (`g = 0`): for `f` supported in `Δ(y')`
 and `h` supported in `Δ(y)`, `‖h∇^*∇u‖₂`, `‖h∇∇^*u‖₂`, `‖h∇^*∇^*u‖₂ ≤ ‖h‖_∞K₂^{L²,b}e^{-(7/8)δ₁d(y, y')}‖f‖₂`.
 The commutator term of `D_κD^*_ν` (`hs_bracket_le`) carries the factor `α₁La_j^{-1}` which, with the first

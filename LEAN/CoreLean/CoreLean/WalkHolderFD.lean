@@ -38,7 +38,6 @@ def bHFD (T S : SeqDom) (N : ℕ) (δ α₁ β C1 Zβ Zi : ℝ) (j : ℕ) : ℝ 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
   (heM : e + 1 ≤ S.mM)
 
-set_option maxHeartbeats 51200000 in
 /-- **The Hölder bound of `ζF_□𝒟w` on `ptsB`**, uniform in the cube. -/
 theorem HFDfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
@@ -96,7 +95,7 @@ theorem HFDfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverag
     refine Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (hν0 z)) hK
     refine Real.exp_le_exp.2 (neg_le_neg ?_)
     have := S.dF_nonneg y.1 z
-    nlinarith
+    nlinarith only [this, hδ]
   rw [Ffac_eq_FU hM hR hme heM U hq]
   have h := units_ii_FD_S hM hR hq hme heM hM3 U B u hu H hGp hbond hC10 hC1 hC20 hC2 b κ hyQ hβ0 hβ1 ζ hZβ hZi
     hζs hζb hζm w ν hν0 hν
@@ -149,10 +148,11 @@ theorem HFDfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverag
     rw [hQc']
     have hZ : Zβ + Zi * m1 * a + Zi ≤ Zβ + Zi * K1 + Zi := by
       have := mul_le_mul_of_nonneg_left hm1 hZi
-      nlinarith
+      linarith only [this]
     have hP : 2 * (S.L : ℝ) ^ 4 + 2 * (S.L : ℝ) ^ 6 * (m1 * a) ≤ 2 * (S.L : ℝ) ^ 4 + 2 * (S.L : ℝ) ^ 6 * K1 := by
       have : (0 : ℝ) ≤ 2 * (S.L : ℝ) ^ 6 := by positivity
-      nlinarith
+      have k := mul_le_mul_of_nonneg_left hm1 this
+      linarith only [k]
     have hZ0 : 0 ≤ Zβ + Zi * m1 * a + Zi := by positivity
     calc (Zβ + Zi * m1 * a + Zi) * Qc T N δ β * (Real.exp (δ * (S.L + 2)) * (S.L : ℝ) ^ 3 * (16 * S.L * Csc T N)) *
           (2 * (S.L : ℝ) ^ 4 + 2 * (S.L : ℝ) ^ 6 * (m1 * a)) * a

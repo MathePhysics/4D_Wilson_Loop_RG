@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N] (S : SeqDom)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "ZeroForm" => Form0 N (SequenceAverages.N0 S)
 local notation "OneForm" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 1400000 in
 -- The scale-zero row of the averaged inverse is zero outside the domain.
 /-- The all-sites coarse inverse used for the torus is singular on a
 Dirichlet domain with a scale-zero determining site outside it and a

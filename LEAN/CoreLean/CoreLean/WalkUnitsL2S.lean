@@ -45,8 +45,6 @@ lemma indF_sum {n : ℕ} [NeZero n] {ι : Type*} (B : Finset (Site n)) (s : Fins
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 12800000 in
 /-- **From the frame of the local sequence to the blocks of the given sequence, in the block `L²` norms.** -/
 theorem S_level_L2 [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)

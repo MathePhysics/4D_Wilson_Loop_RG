@@ -19,8 +19,6 @@ local notation "F₁" => Form1 N (SequenceAverages.N0 S)
 local notation "BData" => BPt S → Mat
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "valid" => fun _ : Matˣ => True
-
-set_option maxHeartbeats 3200000 in
 /-- The retained block inverse and the two projections are analytic
 where the scalar inverse and its averaging transports are analytic. -/
 theorem PRD_analyticAt_of_scalar_inverse (D : Set Fine) {U : E → Config N (SequenceAverages.N0 S)}
@@ -52,8 +50,6 @@ theorem PRD_analyticAt_of_scalar_inverse (D : Set Fine) {U : E → Config N (Seq
   have hP (f : F₀) : AnalyticAt ℂ (fun p => PsD S hG valid logM (U p) 1 D f) p₀ :=
     hF (hQs (hBapp (hQ (hGp f))))
   exact ⟨hB, hP, fun f => analyticAt_const.sub (hP f)⟩
-
-set_option maxHeartbeats 3200000 in
 /-- Analyticity of the three terms of the retained vector operator. -/
 theorem DeltaAD_analyticAt_of_constituents (D : Set Fine) {U : E → Config N (SequenceAverages.N0 S)}
     {p₀ : E} (hU : ∀ i x, AnalyticAt ℂ (fun p => (U p i x : Mat)) p₀)

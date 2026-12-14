@@ -37,7 +37,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
 open scoped Classical in
-set_option maxHeartbeats 4800000 in
 -- The two scale comparisons use the common source centre to transfer the inverse square.
 /-- An order-minus-two clipped kernel, restricted to stencil inputs
 and outside-cube outputs, has an exponentially small bound in the
@@ -161,7 +160,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 open scoped Classical in
-set_option maxHeartbeats 3600000 in
 -- The outside norm is the sum of the small, separated global and local terms.
 /-- Extend a mixed-derivative projection difference on the inner output
 blocks to all output blocks for inputs in the cutoff stencil. -/

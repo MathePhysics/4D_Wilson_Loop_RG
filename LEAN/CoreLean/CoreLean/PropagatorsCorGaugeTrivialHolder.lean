@@ -51,7 +51,6 @@ noncomputable def smallFieldCutoffTransferCoefficient (L : ℕ) (r : ℝ) (s : �
   3 * (4 * (L : ℝ) * (1 + 1) + L + 1) * (L : ℝ) ^ (2 * s) *
     Real.exp (2 * r * (8 * (L : ℝ) + 2))
 
-set_option maxHeartbeats 3300000 in
 -- Use the real gauge for exponent weakening, then transfer the local norm once.
 /-- A stronger-exponent local real-gauge estimate for plateau cutoffs
 gives the two cutoff norms for every weaker nonnegative exponent. -/
@@ -165,7 +164,6 @@ theorem gauge_trivial_scalar_cutoff_of_stronger_global (G : GaugeGroup N)
     hβ hβγ hγ hH hr (fun z w hw => local_holder_of_global_profile U z _ (hβ.trans hβγ)
       (hstrong z w hw)) ζ hZ₀ hZβ hζ
 
-set_option maxHeartbeats 2500000 in
 -- Use one positive exponent throughout the compact coefficient range.
 /-- The one-sided scalar cutoff Hölder estimates of (v) in the
 gauge-trivial branch, uniform for every exponent from zero to `β₀`. -/
@@ -405,7 +403,6 @@ theorem scalar_propagator_first_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
           ((le_max_right _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hKγ))) hWt
         _ = _ := by dsimp only [Wt, P]; rw [pow_one]; ring
 
-set_option maxHeartbeats 2500000 in
 -- The source exponent supplies a positive intermediate exponent even at beta zero.
 /-- The mixed cutoff Hölder estimate in (v), with both signs and the
 source modulus at `β + ε`, in the gauge-trivial alternative. -/
@@ -575,6 +572,11 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
     have hE3 : E₂ * Q ≤ E₃ := le_max_right _ _
     have h1E : 1 * (1 : ℝ) ≤ E₃ := by rw [one_mul]; exact le_max_left _ _
     have hLw₀ : 0 ≤ Lw S c M₀ H + 2 * M₀ := by unfold Lw; positivity
+    -- the constants at `S` are those at `R`, which has the same lattice ratio
+    have hNW : NW S = NW R := by unfold NW; rw [hSL]
+    have hK2 : K2h S N (dsf0 S) c γ = K2h R N (dsf0 R) c γ := by
+      rw [dsf0_congr hSL]
+      simp only [K2h, Csc, C2, CTh, CF, c1_congr hSL, hSL]
     dsimp only [v]
     rw [physicalScalarDifference_apply]
     cases b <;> cases d
@@ -586,10 +588,11 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
       refine h.trans ?_
       calc
         _ = (2 + 8 * c * (R.L : ℝ) ^ 2) * 1 * K γ * Z * (H + M₀) := by
-          dsimp only [K, Z, P, E, aB, dB, K2h, Csc, C2, CTh, CF, CN]
-          rw [dsf0_congr hSL]
-          simp only [c1_congr hSL, hSL] <;> ring
-        _ ≤ _ := rescale _ _ 1 _ hb zero_le_one hB zero_le_one h1E (add_nonneg hH hM₀) (by rw [one_mul])
+          dsimp only [K, Z, P, E, aB, dB]
+          simp only [hK2, hSL]
+          ring
+        _ ≤ _ := rescale (2 + 8 * c * (R.L : ℝ) ^ 2) 1 1 (H + M₀) hb zero_le_one hB zero_le_one h1E (add_nonneg hH hM₀)
+          (by rw [one_mul])
     · simp only [Bool.false_eq_true, ite_false, hForward]
       have h := hBF S hSL hm₂' hR X c D hWide.hwide hXr hc.le
         ((min_le_right _ _).trans (min_le_left _ _)) hXc u hu
@@ -599,10 +602,10 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
       refine h.trans ?_
       calc
         _ = (2 + 8 * c * (R.L : ℝ) ^ 2) * E₂ * K γ * Z * (Lw S c M₀ H + 2 * M₀) := by
-          dsimp only [K, E₂, Z, P, E, aB, dB, K2h, Csc, C2, CTh, CF, CN, NW, Lw]
-          rw [dsf0_congr hSL]
-          simp only [c1_congr hSL, hSL] <;> ring
-        _ ≤ _ := rescale _ _ _ _ hb h₂ hB hQn hE3 hLw₀ hLw
+          dsimp only [K, E₂, Z, P, E, aB, dB]
+          simp only [hK2, hNW, hSL]
+          ring
+        _ ≤ _ := rescale (2 + 8 * c * (R.L : ℝ) ^ 2) E₂ Q (Lw S c M₀ H + 2 * M₀) hb h₂ hB hQn hE3 hLw₀ hLw
     · simp only [ite_true, physicalScalarDivergence_backward]
       have h := hFB S hSL hm₃' hR X c D hWide.hwide hXr hc.le
         ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))) hXc u hu
@@ -612,10 +615,10 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
       refine h.trans ?_
       calc
         _ = 1 * 1 * K γ * Z * (H + M₀) := by
-          dsimp only [K, Z, P, E, aB, dB, K2h, Csc, C2, CTh, CF, CN]
-          rw [dsf0_congr hSL]
-          simp only [c1_congr hSL, hSL] <;> ring
-        _ ≤ _ := rescale 1 1 1 _ zero_le_one zero_le_one h1B zero_le_one h1E
+          dsimp only [K, Z, P, E, aB, dB]
+          simp only [hK2, hSL]
+          ring
+        _ ≤ _ := rescale 1 1 1 (H + M₀) zero_le_one zero_le_one h1B zero_le_one h1E
           (add_nonneg hH hM₀) (by rw [one_mul])
     · simp only [ite_true, hForward]
       have h := hFF S hSL hm₄' hR X c D hWide.hwide hXr hc.le
@@ -626,9 +629,9 @@ theorem scalar_propagator_mixed_holder_of_gauge_trivial (R : SeqDom) (G : GaugeG
       refine h.trans ?_
       calc
         _ = 1 * E₂ * K γ * Z * (Lw S c M₀ H + 2 * M₀) := by
-          dsimp only [K, E₂, Z, P, E, aB, dB, K2h, Csc, C2, CTh, CF, CN, NW, Lw]
-          rw [dsf0_congr hSL]
-          simp only [c1_congr hSL, hSL] <;> ring
-        _ ≤ _ := rescale 1 _ _ _ zero_le_one h₂ h1B hQn hE3 hLw₀ hLw
+          dsimp only [K, E₂, Z, P, E, aB, dB]
+          simp only [hK2, hNW, hSL]
+          ring
+        _ ≤ _ := rescale 1 E₂ Q (Lw S c M₀ H + 2 * M₀) zero_le_one h₂ h1B hQn hE3 hLw₀ hLw
 
 end CoreLean.WalkLocal

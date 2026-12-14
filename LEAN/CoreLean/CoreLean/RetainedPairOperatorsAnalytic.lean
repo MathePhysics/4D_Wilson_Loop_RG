@@ -46,9 +46,6 @@ def RetainedPairOperatorsAnalytic {G : GaugeGroup N} (hG : G.LieInput)
     AnalyticAt ℂ (fun q : Forms × Forms => dirichletHpi hG ΩD (V q.1) q.2 (extendLayerData S ν)) q₀ ∧
     AnalyticAt ℂ (fun q : Forms × Forms => dirichletH1 hG ΩD (V q.1) q.2 (extendLayerData S ν)) q₀ ∧
     AnalyticAt ℂ (fun q : Forms × Forms => dirichletH0 hG ΩD (V q.1) (extendLayerData S ν)) q₀)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 /-- The seven physical pair operators are jointly analytic wherever the
 specified fine and layer inverses exist. The uncorrected propagator and
 the averaging coefficients are taken on the same retained chart. -/
@@ -106,8 +103,6 @@ theorem retained_pair_operators_analytic {G : GaugeGroup N} (hG : G.LieInput)
   have hH₀ := dirichletH0_analyticAt hG ΩD hQ hGs hLayer
   exact ⟨fun A => ⟨hGπ A, hQuadratic A, hG₁ A, hGc A⟩,
     fun ν => ⟨hHπ _, hH₁ _, hH₀ _⟩⟩
-
-set_option maxHeartbeats 2400000 in
 /-- The layer averaging coefficients use the same uniform threshold in
 both propagator regimes. Only the wide-domain containment and regularity
 of the background are used for these coefficients. -/

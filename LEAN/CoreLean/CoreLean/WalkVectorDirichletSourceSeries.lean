@@ -1,6 +1,7 @@
 import CoreLean.WalkVectorDirichletSourceFirst
 import CoreLean.WalkVectorDirichletScaledWeight
 import CoreLean.WalkVectorDirichletSeriesLeft
+import CoreLean.NeumannSeries
 
 /-! A source difference in the retained vector Neumann inverse. -/
 
@@ -21,7 +22,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
 
-set_option maxHeartbeats 4200000 in
 -- The transposed remainder preserves the scale and weight of the differentiated first approximation.
 /-- The retained vector inverse applied to a backward source
 difference. The left series is absolutely summable in the weighted
@@ -172,7 +172,7 @@ theorem vector_dirichlet_green_source_Dbw (U : Config N (SequenceAverages.N0 S))
   have hvalue : cinv P Δ Jd i x = ∑' n, (Rc ^ n) f₀ i x := by
     rw [hInverse]
     change Ev (∑' n, Rc ^ n) = ∑' n, Ev (Rc ^ n)
-    exact (Ev.hasSum (summable_geometric_of_norm_lt_one hRn).hasSum).tsum_eq.symm
+    exact (NeumannSeries.hasSum_map hRn Ev).tsum_eq.symm
   change ‖cinv P Δ Jd i x‖ ≤ _
   rw [hvalue]
   have hBx : 0 ≤ Bx := mul_nonneg (mul_nonneg hB (vectorBlockSpacing_pos S x).le) (Real.exp_pos _).le

@@ -15,6 +15,7 @@ supported on `𝐁`); `corner_series` inverts `A' = XE + 1 - E`, `corner_inverse
 import CoreLean.WalkRCSum
 import CoreLean.WalksSeriesKer
 import CoreLean.WalkCornerSeries
+import CoreLean.NeumannSeries
 
 open Set
 open scoped Matrix.Norms.L2Operator
@@ -47,7 +48,6 @@ lemma EB_XgD [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Sequ
   simp only [LinearMap.comp_apply]
   rw [RpL_extBL, piFun_idem]
 
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`E h_□C'_□h_□ = h_□C'_□h_□`**: the values of `h_□C'_□h_□` are data. -/
 lemma EB_hCh [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -117,7 +117,6 @@ lemma norm_le_of_detB (v : Site (SequenceAverages.N0 S) → Mat) (hv : ∀ z, z 
   · rw [hv z hz, norm_zero]; exact hC
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The kernel of `C_0 = Σ_□h_□C'_□h_□`**: `(48√NK_c, -4, θ)`, each source point in at most `48` sets
 `ptsB(□)`. -/
 theorem C0_kernel [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -170,7 +169,6 @@ def Acorner [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Seque
   toCLM (XgD S hG U) * toCLM (EB hG) + (1 - toCLM (EB hG))
 
 open scoped Classical in
-set_option maxHeartbeats 12800000 in
 /-- **The block inverse at the walk configuration on the corner**: `A' = XE + 1 - E` is invertible,
 `C = EA'^{-1}E` is a right inverse of `X` on the data (`XCμ = Eμ`), and `C` has the block bound
 `(2·48√NK_c·√N·√N, -4, min{θ, δ_R}/2)`, given the local invertibility (`hKl`), the kernels of the local block inverses
@@ -256,7 +254,7 @@ theorem block_inverse_walk [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : 
   -- the kernel of `C = EA'^{-1}E = (C_0E)Σ_n(R_CE)ⁿE`
   have hform : E' (Ring.inverse (X' * E' + (1 - E')) (E' μ)) = (C' * E' * ∑' n : ℕ, (R' * E') ^ n) (E' μ) := by
     have h := hAinv.tsum_eq.symm
-    have hs := summable_geometric_of_norm_lt_one hR1
+    have hs := NeumannSeries.summable hR1
     rw [(hs.mul_left (C' * E')).tsum_mul_right E', hs.tsum_mul_left (C' * E')] at h
     exact congrArg (fun T => T μ) h
   rw [hAc]

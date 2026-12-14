@@ -12,9 +12,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxRecDepth 4300 in
-set_option maxHeartbeats 3900000 in
 -- Locality, covariance and the small-field estimate share the clipped sequence.
 /-- At a real gauge field the clipped vector inverse preserves the real
 Lie algebra and is positive on the retained real bond forms. -/

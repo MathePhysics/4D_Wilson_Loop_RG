@@ -76,7 +76,6 @@ private theorem commute_integral_right {X : Mat} {f : ℝ → Mat} {a b : ℝ}
   rw [← l.intervalIntegral_comp_comm hf, ← r.intervalIntegral_comp_comm hf]
   exact intervalIntegral.integral_congr h
 
-set_option maxHeartbeats 2000000 in
 -- The derivative of exp(-F(t)) times the segment is zero.
 /-- Exponentiating the integral logarithm recovers the matrix throughout its domain. -/
 theorem exp_principalLog {W : Mat} (hW : spectrum ℂ W ⊆ Complex.slitPlane) :
@@ -166,7 +165,6 @@ theorem exp_principalLog {W : Mat} (hW : spectrum ℂ W ⊆ Complex.slitPlane) :
     _ = NormedSpace.exp (F 1) * (NormedSpace.exp (-F 1) * W) := by rw [hOne, mul_one]
     _ = W := by rw [← mul_assoc, BakerCampbellHausdorff.exp_mul_exp_neg ℂ, one_mul]
 
-set_option maxHeartbeats 1500000 in
 -- Integrate the uniformly summable Neumann expansion on the unit segment.
 /-- The integral gives the series logarithm in the near-identity chart. -/
 theorem principalLog_eq_LogM [NeZero N] {W : Mat} (hW : ‖W - 1‖ < 1) : principalLog W = LogM W := by

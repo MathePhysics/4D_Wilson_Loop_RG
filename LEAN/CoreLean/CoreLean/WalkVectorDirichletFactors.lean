@@ -88,8 +88,6 @@ lemma vectorCubeProjectionPart_active (U : Config N (SequenceAverages.N0 S))
   congr 1
   · exact dite_eq_left hq
   · exact dite_eq_left hq
-
-set_option maxHeartbeats 1200000 in
 -- The original and clipped operators share the fine lattice by reduction.
 /-- The vector factor on the clipped cube splits into the elliptic
 commutator, the projection difference and the local projection
@@ -161,8 +159,6 @@ noncomputable def vectorDirichletFactorT (U : Config N (SequenceAverages.N0 S))
   H * vectorCubeGreen hM hR hme heM hD hG U q *
     (-(H * A - A * H) + H * (A - Δ) -
       vectorCubeProjectionPart hM hR hme heM hD hG U q * H)
-
-set_option maxHeartbeats 1600000 in
 -- The local projection and the Green operator have dependent domain indices.
 /-- The transposed formula on retained input bonds. The extra local
 compression term vanishes after the local inverse reads the source. -/

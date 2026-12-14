@@ -63,8 +63,6 @@ lemma r1_716_le (S : SeqDom) {δ : ℝ} (hδ : 0 < δ) :
     have : 0 ≤ Real.log (S.toContSeq).L := Real.log_nonneg (by exact_mod_cast S.Lpos)
     linarith
   exact div_le_div_of_nonneg_left hlog (by positivity) (by nlinarith)
-
-set_option maxHeartbeats 25600000 in
 /-- **`thm:walks`(iv) for the transposed walk terms `G'^T_ω𝒟'`, `|ω| ≥ 1`, in the block sup norms.** -/
 theorem walks_GpT_D [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

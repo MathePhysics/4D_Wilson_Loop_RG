@@ -42,8 +42,6 @@ def RetainedPairQuadraticExactAt {G : GaugeGroup N} (hG : G.LieInput)
       ‖dirichletHpiTransposeCurrent hG ΩD V J c.val‖ ≤ C_m * γ) →
     RetainedPairQuadraticBounds ΩD (dirichletDelta2 hG ΩD V J) δ₀
       (32 * (N : ℝ) * C_Q * C_m) γ
-
-set_option maxHeartbeats 1400000 in
 private theorem retained_pair_quadratic_from_row_bounds {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set Torus) (V : Config N (SequenceAverages.N0 S)) (J A : Forms)
     {C_Q : ℝ} (hCQ : 0 ≤ C_Q) (hProbe : RetainedPairQuadraticProbe V C_Q)
@@ -99,8 +97,6 @@ private theorem retained_pair_quadratic_from_row_bounds {G : GaugeGroup N} (hG :
     change ‖Y‖ ≤ 0 at hrow
     rw [norm_le_zero_iff.mp hrow]
     simp [ntr]
-
-set_option maxHeartbeats 1700000 in
 /-- Clause (iv) for the actual Dirichlet quadratic correction. -/
 theorem retained_pair_quadratic_of_probe {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set Torus) (V : Config N (SequenceAverages.N0 S)) (J : Forms) :
@@ -213,8 +209,6 @@ theorem retained_pair_quadratic_of_current_norm {G : GaugeGroup N} (hG : G.LieIn
       (32 * (N : ℝ) * C_Q * C_m) γ :=
   retained_pair_quadratic_of_probe hG ΩD V J hδ hCQ hCm hγ hRM hProbe hZero
     (fun c => (retained_pair_layer_current_sample_le ΩD _ c).trans hCurrent)
-
-set_option maxHeartbeats 900000 in
 /-- The actual quadratic kernel and its regularity from the small
 relative-average charts, with one constant for the two average kernels. -/
 theorem retained_pair_quadratic_probe_of_small_level_data (h : ℕ) (hh : 1 ≤ h) :

@@ -37,8 +37,6 @@ lemma Hw_succ' (h l : ℕ) : Hw h (l + 1) l = h * Lz h ^ l := by
 
 lemma Hw_step (h j l : ℕ) : Hw h j l = Hw h j (l + 1) + h * Lz h ^ l := by
   rw [Hw_add h j (l + 1) l, Hw_succ']
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:propagators`(iii) at a small field, the cone condition**: there is `c > 0` such that for a regular field
 `X` with `α₁L ≤ c`, the exponents of the transports of the averaged configurations of `e^{iX}` are small on the cone
 below every point of `𝐁`. -/
@@ -205,8 +203,6 @@ theorem QGood_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup
     funext σ; simp [img, qt, ofs]
   rw [himg] at h0
   exact h0
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(iii) for `G'`, `P`, `R`, and the block inverse on the torus**: there is `c > 0` such that for a
 regular field `X` with `α₁L ≤ c` and a gauge transformation `u` with values in `G^c` which changes the norm by at
 most a factor `2` under `Ad`, `G'(𝐔^u)Ad_u = Ad_uG'(𝐔)`, the same for `P` and `R`, and the kernel of
@@ -289,8 +285,6 @@ lemma rg_box {h j l : ℕ} {κ0 κ : Fin 4} {x' v : Fin 4 → ℤ}
     have hm1 : -(h : ℤ) * Lz h ^ l ≤ Lz h ^ l * v σ := by nlinarith
     have hm2 : Lz h ^ l * v σ ≤ (h : ℤ) * Lz h ^ l := by nlinarith
     constructor <;> linarith [b1.1, b1.2]
-
-set_option maxHeartbeats 6400000 in
 -- Propagating the conditions through the cone uses dependent level indices.
 /-- The cone condition for `1`-forms follows from small logarithms on the
 fine region of the averaging bond. -/
@@ -506,8 +500,6 @@ theorem QGood1_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
     simp only [QB, mem_filter, mem_product, mem_range, mem_univ, true_and]
     refine ⟨⟨Nat.lt_succ_of_le hjk, trivial⟩, hlat, ht, ?_, hn1, ?_⟩ <;> rw [bend_eq_step] <;> assumption
   exact hgood S hSL hn hq (by positivity) hαc (fun ρ x hx hx' => region_field S hRM hq hX hα0 ρ x hx hx')
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(iii) for `G` and `Δ_𝖺` on the torus**: there is `c > 0` such that for a regular field `X` with
 `α₁L ≤ c` and a gauge transformation `u` with values in `G^c` which changes the norm by at most a factor `2` under
 `Ad`, `G(𝐔^u)Ad_u = Ad_uG(𝐔)` and `Δ_𝖺(𝐔^u)Ad_u = Ad_uΔ_𝖺(𝐔)` at `𝐔 = e^{iX}`. -/

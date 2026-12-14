@@ -22,8 +22,6 @@ open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SequenceOperators SFBox 
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:domain-difference`(i) for `𝒟G'`**: `[D_{𝐔,ρ}G'μ]_y` and `[D^*_{𝐔,ρ}G'μ]_y` are at most
 `96·48√N C_{u,1}(j(y))Σ_{y'}e^{-(7/16)δd(y, y')}[μ]_{y'}`. -/
 theorem Gp_ker_D [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

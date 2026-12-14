@@ -101,8 +101,6 @@ theorem projectionRightKernel_norm_le_of_left
   intro W _ Z _
   rw [projectionLeftKernel_apply, projectionRightKernel_apply]
   exact retained_projection_trace_pair hG U D hcomm hK L R hLR p x W Z
-
-set_option maxHeartbeats 2400000 in
 -- The transpose switches the signed differences and keeps the physical block weights.
 /-- The concrete right projection kernel at order zero and at either
 signed first difference, in the physical units of clause (vii). -/

@@ -97,8 +97,6 @@ private lemma pureGauge_normalized (S : SeqDom) (U₀ : Cfg[S]) (u : Fine[S] →
   funext μ x
   simp only [Config.gauge, Function.comp_apply, q]
   group
-
-set_option maxHeartbeats 1400000 in
 private theorem pureGauge_factors_on_cell (S : SeqDom) (U₀ : Cfg[S]) (u : Fine[S] → GLN)
     (hBase : SmallBaseTransports S U₀)
     (hN : ∀ j ≤ S.k, ∀ z : Level[S,j],

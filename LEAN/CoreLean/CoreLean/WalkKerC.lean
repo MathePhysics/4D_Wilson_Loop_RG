@@ -31,8 +31,6 @@ lemma nrmB_neg {S : SeqDom} (v : Site (SequenceAverages.N0 S) → Mat) (y : Bp S
     nrmB S (-v) y = nrmB S v y := by
   unfold nrmB
   simp only [Pi.neg_apply, nnnorm_neg]
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:domain-difference`(i) for `G'` of the fine model**: the kernel of `Δ'_𝖺(𝐔)^{-1}`,
 `[G'μ]_y ≤ 96·48√N C_v a_{j(y)}² Σ_{y'} e^{-(7/16)δ d(y, y')}[μ]_{y'}`, when `48(C_w/L^{m_M})c₁ ≤ ½`. -/
 theorem Gp_ker [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

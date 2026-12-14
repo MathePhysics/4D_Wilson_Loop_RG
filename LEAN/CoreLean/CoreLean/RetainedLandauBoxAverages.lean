@@ -25,8 +25,6 @@ local notation "Lreal[" h "]" => (((2 * h + 1 : ℕ) : ℝ))
 omit [NeZero N] in
 theorem averaged_oneC (S : SeqDom) (j : ℕ) : averaged S (oneC : Cfg[S]) j = oneC :=
   mpow_oneC (hS S) S.mT S.k j
-
-set_option maxHeartbeats 1500000 in
 -- Use the retained chart at the chosen bond, with base field 1.
 /-- The moved averages are real and remain uniformly close to 1 at every scale
 where the scaled fine generator is small. -/

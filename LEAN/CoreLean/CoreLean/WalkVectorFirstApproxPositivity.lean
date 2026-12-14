@@ -35,8 +35,6 @@ def RetainedVectorLocalPositive (U : Config N (SequenceAverages.N0 S)) : Prop :=
     let K := vectorCubeGreen hM hR hme heM hD hG U q
     ∀ f : Forms, piF1 hG C f = f → (∀ i x, f i x ∈ G.lie) →
       (∀ i x, K f i x ∈ G.lie) ∧ (f ≠ 0 → 0 < (pairForm1 (aC T) (K f) f).re)
-
-set_option maxHeartbeats 1500000 in
 -- Both nested compressions act on the same fine bond space.
 private theorem dirichlet_cutoff_input_fixed (q : Cube)
     (hq : (toDomainsDirichlet S hM hR hD).InD q) (f : Forms)
@@ -73,8 +71,6 @@ private theorem dirichlet_cutoff_input_fixed (q : Cube)
   · have hxC : x ∉ bondsOf C i := fun h => hx ⟨hCD h.1, hCD h.2⟩
     rw [Set.indicator_of_notMem hxC]
     rwa [Set.indicator_of_notMem hx] at hh
-
-set_option maxHeartbeats 2400000 in
 -- The new proof uses the retained partition and the two local bond endpoints.
 /-- The first approximation is positive on nonzero retained real bond
 forms. The cutoffs only use local positivity on the clipped domains. -/

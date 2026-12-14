@@ -111,8 +111,6 @@ theorem retained_global_row_sum {r : ℝ} (hr : 0 < r)
       change (∑ p : Bp S, Real.exp (-((1 / 2 * (r / 2)) * S.dF y.1 p.1))) ≤ _
       rw [Finset.sum_coe_sort (detB S.toDomSeq) (fun z => Real.exp (-((1 / 2 * (r / 2)) * S.dF y.1 z)))]
       exact h
-
-set_option maxHeartbeats 2200000 in
 -- Sum the physical projection derivative after canceling the source-block volume.
 /-- The projection gradient loses one order in an arbitrary weight,
 with the shell sum taken at the projection decay minus twice the weight rate. -/
@@ -146,8 +144,6 @@ theorem retained_projection_gradient_in_weight {G : GaugeGroup N} (hG : G.LieInp
   have hκ := (norm_le_pi_norm _ κ).trans h
   change ‖((a₀ ^ (-4 : ℤ) : ℝ) : ℂ) • T (Pi.single z Z) x‖ ≤ _ at hκ
   exact hκ.trans_eq (by simp only [zpow_neg_one]; ring)
-
-set_option maxHeartbeats 2600000 in
 -- Elaborate the vector response after currying the source components by direction.
 /-- The weighted vector divergence response for either source difference. -/
 theorem retained_global_vector_divergence_bounds {G : GaugeGroup N} (hG : G.LieInput)
@@ -190,8 +186,6 @@ theorem retained_global_vector_divergence_bounds {G : GaugeGroup N} (hG : G.LieI
     (fun j k z => hNorm (j, k) z)).1 (fun j k z hz => hSupp (j, k) z hz)
   simpa only [T, LinearMap.comp_apply, LinearMap.proj_apply, physicalVectorDivergenceL_apply,
     Real.rpow_one, mul_assoc, mul_left_comm, mul_comm] using h
-
-set_option maxHeartbeats 3200000 in
 -- All three operators use the same shell sum, with only the projection rate halved.
 /-- The scalar and vector pointwise estimates in an arbitrary weight of the
 manuscript rate, with the uninflated interior coefficient. -/
@@ -281,8 +275,6 @@ private theorem retained_scale_zero_near_exterior {D : Set Fine} (hD : WideDom S
   by_contra h
   have hm : S.ef x ∈ S.Ω 1 := S.Ω_anti (Nat.pos_of_ne_zero h) (S.ef_mem_sc x)
   exact hz (hD z x hm (hDist.trans (by have := S.three_le_L; omega)))
-
-set_option maxHeartbeats 3600000 in
 -- Compare the two scale-zero sites before applying the physical boundary bound.
 /-- The backward boundary term has exactly the stated weight coefficient
 on retained scalar sites and on the starts of retained vector bonds. -/

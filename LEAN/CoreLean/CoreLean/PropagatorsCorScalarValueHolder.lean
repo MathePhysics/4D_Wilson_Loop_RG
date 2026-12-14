@@ -17,8 +17,6 @@ local notation "Form" => Fine → Mat
 local notation "Bnd" => Bond (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "radius[" y "]" => S.L ^ S.toDomSeq.sc (y : Bp S).1
-
-set_option maxHeartbeats 1800000 in
 -- Reuse the path telescoping and the cutoff product inequality on a constant-index family.
 /-- The cutoff scalar Hölder estimate from the value bound on the
 enlarged block and the edge bound on the block of twice the radius. -/
@@ -111,8 +109,6 @@ private theorem bondDiff_eq_neg_Ad_reverse (V : Config N (SequenceAverages.N0 S)
     bondDiff V f b = -Ad (V.val b) (bondDiff V f b.rev) := by
   simp only [bondDiff, Bond.rev_site, Bond.rev_plus, Config.val_rev, Ad_sub, ← Ad_mul,
     mul_inv_cancel, Ad_one, neg_sub]
-
-set_option maxHeartbeats 2500000 in
 -- Compare weights with the output block before applying the scalar cutoff product estimate.
 /-- Weighted values of order minus two and forward gradients of order
 minus three give a weighted cutoff Hölder bound of order minus two.

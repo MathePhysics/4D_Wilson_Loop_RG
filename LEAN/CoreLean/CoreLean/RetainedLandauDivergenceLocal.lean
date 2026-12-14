@@ -18,8 +18,6 @@ local notation "Bnd" => Bond (SequenceAverages.N0 S)
 local notation "a₀" => SequenceAverages.a0 S
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" y "]" => (a₀ * aB S y)
-
-set_option maxRecDepth 4096 in
 /-- Compare a fine site in the twice-enlarged cube with the block's
 spacing and weight. This includes every site used by a shortest path
 of block length with one endpoint in the enlarged block. -/
@@ -64,9 +62,6 @@ private theorem scalar_bondDiff_eq_gradient (V : Config N (SequenceAverages.N0 S
   rcases b with ⟨x, i, e⟩
   cases e <;> simp only [bondDiff, Bond.plus, Config.val, Bool.false_eq_true,
     ite_true, ite_false, Dfw, Dbw, Pi.smul_apply, smul_smul, mul_inv_cancel₀ ha, one_smul]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- The path is telescoped after transferring each weighted bond gradient to the same block.
 /-- Weighted scalar values of order `-k` and gradients of order
 `-(k+1)` furnish the local value and Hölder envelopes on an enlarged

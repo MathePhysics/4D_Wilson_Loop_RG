@@ -107,8 +107,6 @@ theorem dirichletBlockRemainderConstant_congr {S T : SeqDom} (h : S.L = T.L) (N 
     Csc, dsf0, Summation.ContSeq.c1, hc]
   rw [h]
 
-set_option maxHeartbeats 1500000 in
-set_option maxRecDepth 6000 in
 -- The reference sequence serves only to evaluate constants at the fixed ratio.
 /-- Choose the block sizes uniformly at fixed lattice ratio and matrix
 dimension. Both summation conditions and both remainder smallness
@@ -165,12 +163,13 @@ theorem exists_dirichlet_block_sizes_half (L N : ℕ) (hL : 3 ≤ L)
     apply (div_le_iff₀ hM₀).mpr
     have hb := (le_max_left (96 * |k|) b).trans (hm₀.le.trans hM)
     linarith only [hk, hb]
-  · rw [dirichletBlockRemainderConstant_congr hST N]
-    change b < (S.L : ℝ) ^ S.mM
-    exact (lt_of_le_of_lt (le_max_right (96 * |k|) b) hm₀).trans_le hM
+  · have hb : 2 * dirichletBlockRemainderConstant S N C₁ = b :=
+      congrArg (2 * ·) (dirichletBlockRemainderConstant_congr hST N C₁)
+    have h1 := le_max_right (96 * |k|) b
+    have h2 := lt_of_le_of_lt h1 hm₀
+    have h3 := h2.trans_le hM
+    exact hb.trans_lt h3
 
-set_option maxHeartbeats 1500000 in
-set_option maxRecDepth 6000 in
 -- The reference sequence serves only to evaluate constants at the fixed ratio.
 /-- Choose the block sizes uniformly at fixed lattice ratio and matrix
 dimension. Both summation conditions and both remainder smallness
@@ -311,7 +310,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
 open scoped Classical in
-set_option maxHeartbeats 6500000 in
 -- Each estimate uses the same summation rate, and physical units cancel.
 /-- The actual compressed block remainder has an order-zero kernel
 bounded by the uniform prefactor divided by the large-block size. -/
@@ -561,7 +559,6 @@ theorem blockDirichlet_remainder_bound_of_size (U : Config N (SequenceAverages.N
   · exact hComm f y
 
 open scoped Classical in
-set_option maxHeartbeats 6500000 in
 -- Each estimate uses the same summation rate, and physical units cancel.
 /-- An explicit threshold in the large-block size ensures contraction of
 the actual compressed Dirichlet block remainder. -/

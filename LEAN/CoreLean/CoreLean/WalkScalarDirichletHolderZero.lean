@@ -12,8 +12,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {T : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 T)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1350000 in
 -- The frame transfer is valid at exponent zero, and the trivial transport is the identity.
 /-- At exponent zero a pointwise bound on the enlarged output block controls
 the transported seminorm of the localized output. -/
@@ -105,8 +103,6 @@ theorem walk_pointwise_on_enlarged_block (S : SeqDom)
     exact Real.exp_le_exp.2 (by linarith only [mul_le_mul_of_nonneg_left hd hρ])
   refine (norm_le_nrmB v z (mem_blk_bc S x)).trans ((h z _ hShift).trans ?_)
   exact (mul_le_mul (mul_le_mul_of_nonneg_left hpow' hK) hdec (Real.exp_pos _).le (by positivity)).trans_eq (by ring)
-
-set_option maxHeartbeats 1850000 in
 -- The cube maps the ambient output centre to a retained local centre with the same scale.
 /-- Lift a scalar walk pointwise bound to the zero-exponent local Hölder bound
 at a retained output block. -/
@@ -218,8 +214,6 @@ theorem scalar_holder_outside_wide (D : Set Fine) (hW : WideDom T D)
   change B * ‖(ζ y.1 : ℂ) • v y.1‖ ≤ _
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, mul_assoc]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hζI (norm_nonneg _)) (zero_le_one.trans hB)
-
-set_option maxHeartbeats 2650000 in
 -- One profile covers both the plain and differentiated sources of the walk.
 /-- The pointwise walk bounds imply the localized Hölder bounds at exponent
 zero and at output blocks outside the wide domain. -/

@@ -106,8 +106,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 variable {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 6400000 in
 -- The local gauge, lattice coordinates and block summations are dependent.
 /-- The scale-sensitive scalar factor estimate on a retained Dirichlet site.
 The local small-field estimates may be taken on a clipped cube domain. -/

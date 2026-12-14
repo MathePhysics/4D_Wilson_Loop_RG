@@ -20,7 +20,6 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable {N : ℕ}
 
-set_option maxHeartbeats 12800000 in
 /-- **`lem:block-average-transports`, the bounds, at `𝐔 = e^{iA''}U₀`**, `U₀` regular on the whole wide class:
 `|Ad_{W_𝐔(y, x)}^{±1}Z| ≤ 2|Z|` on the blocks of the points of `𝐁` (`fluct_lieC_from_data`: the levels of `𝐔` are
 `e^{iA'_l}` times the levels of `U₀` on the regions; `block_transports_bound`). -/
@@ -74,7 +73,7 @@ theorem Wf_bounds_wide (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc
   have hL1 : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hLpos : (0 : ℝ) < S.L := by linarith
   have hLm : (1 : ℝ) ≤ (S.L : ℝ) ^ S.mM := one_le_pow₀ hL1
-  have hRM2 : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by nlinarith
+  have hRM2 : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by nlinarith only [hRM, hLm, hLpos]
   set K : ℝ := (Lr ^ 2)⁻¹ with hK
   have hK0 : 0 ≤ K := by positivity
   have hKpow : ∀ n : ℕ, K ^ n ≤ (Lr ^ n)⁻¹ := fun n => by
@@ -137,7 +136,7 @@ theorem Wf_bounds_wide (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc
     have hB : 0 ≤ 30 * (S.L : ℝ) ^ 3 * (S.L : ℝ) ^ S.mM * α₀ := by positivity
     have := mul_le_mul_of_nonneg_left hsq hB
     field_simp
-    nlinarith [this]
+    linarith only [mul_le_mul_of_nonneg_left hsq hα0]
   have hlt : ∀ l, l < j → l < S.k := fun l hl => lt_of_lt_of_le hl hjk
   have hup : ∀ l, l < j → ∀ x', Lat (Lz h) (l + 1) x' →
       MultiscaleAverages.up h S.mT S.k l (img h (base (l + 1)) (l + 1) x') = img h (base l) l x' := fun l hl x' hx' =>
@@ -274,19 +273,19 @@ theorem Wf_bounds_wide (h₀ : ℕ) (hh₀ : 1 ≤ h₀) (G : GaugeGroup N) (hGc
     have := mul_le_mul_of_nonneg_left hc6 (by positivity : (0 : ℝ) ≤ 4 * C₁F + 4)
     rw [mul_div_assoc'] at this
     have h64 : (4 * C₁F + 4) * cB / (4 * C₁F + 64) ≤ cB := by
-      rw [div_le_iff₀ (by positivity)]; nlinarith
+      rw [div_le_iff₀ (by positivity)]; nlinarith only [hcB, hC₁F]
     linarith
   have hCe : 2 * CB * ((4 * C₁F + 4) * c) ≤ Real.log 2 := by
     have := mul_le_mul_of_nonneg_left hc7 (by positivity : (0 : ℝ) ≤ 2 * (CB + 1) * (4 * C₁F + 4))
     have e : 2 * (CB + 1) * (4 * C₁F + 4) * (Real.log 2 / (2 * (CB + 1) * (4 * C₁F + 4))) = Real.log 2 := by
       field_simp
     rw [e] at this
-    have : 2 * CB * ((4 * C₁F + 4) * c) ≤ 2 * (CB + 1) * (4 * C₁F + 4) * c := by nlinarith
+    have : 2 * CB * ((4 * C₁F + 4) * c) ≤ 2 * (CB + 1) * (4 * C₁F + 4) * c := by linarith only [he0]
     linarith
   have h60 : 60 * c ≤ cB := by
     have := mul_le_mul_of_nonneg_left hc6 (by norm_num : (0 : ℝ) ≤ 60)
     have h64 : 60 * (cB / (4 * C₁F + 64)) ≤ cB := by
-      rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith
+      rw [mul_div_assoc', div_le_iff₀ (by positivity)]; nlinarith only [hcB, hC₁F]
     linarith
   have hW := hbd j 0 (MultiscaleAverages.nn h S.mT S.k) hn base VB (Wfa aX) A' (fun l => 2 * (α * K ^ (j - l))) a₁
     ((4 * C₁F + 4) * c) hVB

@@ -148,9 +148,6 @@ private theorem axial_path_of_point {n : ℕ} [NeZero n] (W : Config N n) (y : S
   change holG W y h p (suppOrd h p) = _
   rw [holG, stair_ordG, stair_filter y (offP h p) [0, 1, 2, 3]]
   rfl
-
-
-set_option maxHeartbeats 1600000 in
 -- Compare the local chart and canonical averages, then instantiate the two possible path families.
 theorem retained_axial_straight [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) : ∃ cs : ℝ, 0 < cs ∧ RetainedAxialStraightAt G h cs := by

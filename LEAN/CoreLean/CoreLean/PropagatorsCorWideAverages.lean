@@ -31,7 +31,6 @@ theorem truncated_moveC_analyticAt (S : SeqDom) (D : Set (Site (SequenceAverages
     · exact analyticAt_const
   exact (RelativeAverage.moveC_analyticAt U (truncD S D A) ρ y).comp hTr
 
-set_option maxHeartbeats 3200000 in
 -- Restrict the analytic family before invoking the averaging-cone theorem.
 /-- The vector average at a layer bond is analytic if the links in its
 averaging box are analytic and admit small logarithms in a fixed gauge
@@ -127,12 +126,12 @@ theorem Qseq_analyticAt_and_good_of_box_logs_uniform (G : GaugeGroup N) (hGc : I
         simp only [Z, W, hY, expU_val, LogM_exp hYlog, smul_smul, neg_mul,
           Complex.I_mul_I, neg_neg, one_smul]
       have hNearW := (hW.continuousAt.sub continuousAt_const).norm.eventually (Iio_mem_nhds hNear₀)
-      have hNearZ := hZ.continuousAt.norm.eventually (Iio_mem_nhds (show ‖Z p₀‖ < _ by rwa [hZ₀]))
+      have hNearZ := hZ.continuousAt.norm.eventually (Iio_mem_nhds (show ‖Z p₀‖ < δ * ((S.L : ℝ) ^ b.scale)⁻¹ by rw [hZ₀]; exact hYn))
       filter_upwards [hNearW, hNearZ] with p hpW hpZ _
       refine ⟨Z p, ?_, hpZ.le⟩
       apply Units.ext
       rw [expU_val, show Complex.I • Z p = LogM (W p) by
-        simp [Z, smul_smul, mul_neg, Complex.I_mul_I], exp_LogM hpW]
+        simp only [Z, smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul], exp_LogM hpW]
     · exact Filter.Eventually.of_forall fun p hp => False.elim (he hp)
   have hOut := Ad_analyticAt (W := fun _ => (u (initialFine S b))⁻¹) analyticAt_const hT
   apply hOut.congr
@@ -164,7 +163,6 @@ theorem Qseq_analyticAt_of_box_logs_uniform (G : GaugeGroup N) (hGc : IsClosed G
   intro S hSL hn b E _ _ U p₀ u hu hU hlog
   exact (h S hSL hn b U p₀ u hu hU hlog).2
 
-set_option maxHeartbeats 4900000 in
 -- A single scaled logarithm bound controls the local charts at every layer bond.
 /-- The actual vector average is holomorphic in the retained relative
 field at each configuration under wide-field regularity. -/
@@ -330,7 +328,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-set_option maxHeartbeats 4200000 in
 -- Apply the regional logarithm conditions to the same truncated parameter family.
 /-- Wide-field regularity gives the scalar averaging conditions,
 analyticity, and bounded complexified transports. -/

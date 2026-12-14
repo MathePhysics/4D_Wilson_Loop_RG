@@ -212,8 +212,6 @@ theorem retainedCompositionWeight_le_decay {α δ : ℝ} (hα : α < 1) (hδ : 0
       retainedCompositionDecay ((1 - α) * δ) (retainedCompositionDistance X n y y') :=
   compositionWeight_le_decay (retainedCompositionSetting S) hα hδ
     (fun m => retainedCompositionBlocks (X m)) n y y'
-
-set_option maxHeartbeats 1800000 in
 -- The intermediate object depends on the index of the partial product.
 /-- The manuscript's composition estimate for the physical block norms. -/
 theorem retained_block_composition (U : Config N (SequenceAverages.N0 S)) :

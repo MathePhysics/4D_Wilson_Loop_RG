@@ -16,8 +16,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
-
-set_option maxRecDepth 4096 in
 /-- On the two-site neighborhood used by the vertex, fine spacings change
 by at most one layer and determining weights by at most six weight units. -/
 theorem landau_near_weight_spacing {ρ : ℝ} (hρ : 0 ≤ ρ)
@@ -70,9 +68,6 @@ theorem landau_near_weight_spacing {ρ : ℝ} (hρ : 0 ≤ ρ)
     _ ≤ a0 S * (S.L : ℝ)^(S.toDomSeq.sc z + 1) :=
       mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hL₁ hSc) (a0_pos S).le
     _ = _ := by rw [pow_succ]; ring
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2500000 in
 -- Apply the checked local commutator estimate before canceling the output weight and spacing.
 /-- The value term in clause (iii) from the scaled envelopes of the
 current and the scalar gauge response at each tested bond. -/

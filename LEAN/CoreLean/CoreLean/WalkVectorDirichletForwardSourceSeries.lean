@@ -18,8 +18,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
-
-set_option maxHeartbeats 2200000 in
 -- The source is shifted before invoking the backward-difference estimate.
 /-- Interchange the source forward difference with a backward
 difference of the transported and shifted source. -/

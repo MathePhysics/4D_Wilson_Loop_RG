@@ -22,9 +22,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 set_option quotPrecheck false in
 local notation "data[" V "," ΩD "]" =>
   (⟨fun _ => True, logM, V, 0, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- The retained fine space is fixed throughout the gauge path.
 /-- A continuous invertible real gauge path preserves strict positivity
 of the uncorrected supported Green operator and its precision. -/
@@ -106,9 +103,6 @@ theorem retained_landau_uncorrected_positive_along_gauge_path {G : GaugeGroup N}
   change 0 < (B A (piF1 hG D (T t (P A)))).re at hGpos
   rw [← CriticalSequence.piF1_symm hG D (aC S), hA.1] at hGpos
   exact ⟨hGreen t A hA hne, hGpos⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3800000 in
 -- Apply the same uniform wide estimates to each point of the real line in the chart.
 /-- The uncorrected precision and Green operator are positive at a
 sufficiently small real moved pair on the actual wide Dirichlet domain. -/

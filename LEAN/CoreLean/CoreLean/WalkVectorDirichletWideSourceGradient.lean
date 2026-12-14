@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5300 in
-set_option maxHeartbeats 3900000 in
 /-- Both signed source differences of the actual retained Green inverse
 have the weighted order-one pointwise profile. The left series is
 absolutely summable in the weighted supremum norm. -/

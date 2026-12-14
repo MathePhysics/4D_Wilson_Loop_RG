@@ -52,8 +52,6 @@ lemma exp_lie_of_mem (G : GaugeGroup N) (hGc : IsClosed G.mats) :
   obtain ⟨hm, -, -⟩ := hlog _ hG (2 * ‖A‖) hW (by linarith)
   rwa [expU_val, LogM_exp (by rw [hIA]; linarith), smul_smul, one_div, inv_mul_cancel₀ Complex.I_ne_zero,
     one_smul] at hm
-
-set_option maxHeartbeats 8000000 in
 -- The proof propagates real Lie algebra membership through the dependent levels.
 /-- The reality condition for one averaging cone follows from small real
 logarithms on its fine region. -/

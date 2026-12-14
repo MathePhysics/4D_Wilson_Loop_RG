@@ -29,8 +29,6 @@ theorem continuousOn_ksfb (CN : ℝ) :
     exact ((continuousOn_const.mul hCS).add (continuousOn_const.mul hCS')).add continuousOn_const
   unfold Ksfb
   exact (continuousOn_const.mul hKH).mul hKD
-
-set_option maxHeartbeats 2000000 in
 /-- On a compact exponent interval inside (0, 1), the mixed local
 coefficient is bounded uniformly for bounded field strengths and
 bounded Green constants. -/
@@ -212,8 +210,6 @@ theorem block_holder_plateau_cover (S : SeqDom) (y : Bp S)
   refine ⟨hSpacing, hdist, hPositive, ?_, hRadius', by linarith only [hRadius, haz]⟩
   dsimp only [aB] at hStep'
   exact_mod_cast hStep'
-
-set_option maxHeartbeats 4000000 in
 /-- A larger-exponent cutoff estimate gives the corresponding estimate
 at every smaller nonnegative exponent, including zero. -/
 theorem block_holder_cutoff_weaken_of_near_bounds {N : ℕ} (S : SeqDom)

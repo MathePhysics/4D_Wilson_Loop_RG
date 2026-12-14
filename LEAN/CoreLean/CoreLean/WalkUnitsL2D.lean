@@ -28,8 +28,6 @@ def KDF2 (S : SeqDom) (C1 : ℝ) : ℝ := 3 * (S.L : ℝ) ^ 3 + (776 * max C1 3 
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `D_{𝐔,ρ}F` on the blocks of the given sequence.** -/
 theorem units_iv_DF [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -129,8 +127,6 @@ theorem units_iv_DF [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverage
             (Real.exp (2 * δ) * Real.exp (-(δ * T.dF y z)) * 1 * (Csc T N * Real.exp (2 * δ)) *
               Real.sqrt (∑ x, hs2 (l x))) := mul_le_mul_of_nonneg_right hC hX
       _ = _ := by ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `D_{𝐔,ρ}G'_ω` in the block `L²` norms**: under the hypotheses of `walks_Gp`,
 `[D_{𝐔,ρ}G'_ωμ]_y ≤ C_*e^{4δ}K_{DF}a_{j(y)}(C_*e^{4δ}K_E c₁)^{|ω|}Σ_{y'}e^{-(δ/2)d(ω, y, y')}[μ]_{y'}`. -/
 theorem walks_Gp_L2_D [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

@@ -27,8 +27,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable [NeZero N]
-
-set_option maxHeartbeats 3200000 in
 /-- **`G'` of the fine model at a gauge transform of a small field near a wide Dirichlet domain.** -/
 theorem fine_ops_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

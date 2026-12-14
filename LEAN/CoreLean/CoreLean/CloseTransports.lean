@@ -115,7 +115,6 @@ lemma expU_mul_expU {A B : Mat} (h : ‖A‖ + ‖B‖ < Real.log 2) :
     expU (Complex.I • A) * expU (Complex.I • B) = expU (Complex.I • psi A B) :=
   Units.ext (by rw [Units.val_mul, expU_val, expU_val, expU_val, exp_I_psi h])
 
-set_option maxHeartbeats 4000000 in
 /-- **`lem:close-transports`** on the lattice: for `G`-valued `V₀`, `V` on the block `B(y)` with
 `‖V₀(∂p) - id‖ ≤ β` on the plaquettes of the block and `‖V(b)V₀(b)⁻¹ - id‖ ≤ α` on its bonds, `L²β ≤ R` and
 `Lα ≤ R`: the mean transports of `V` to the points `x = y + m` of the block are defined, and every mean
@@ -159,15 +158,25 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
   have hL1 : (1 : ℝ) ≤ Lr := by rw [hLr']; linarith
   -- the smallness
   have h6 : 6 * (h : ℝ) ^ 2 * β ≤ 3 / 2 * (R0 / 1000) := by
-    have : 6 * (h : ℝ) ^ 2 ≤ 3 / 2 * Lr ^ 2 := by nlinarith
-    nlinarith
-  have hqβ : Real.pi / 2 * (6 * (h : ℝ) ^ 2 * β) ≤ 3 * (R0 / 1000) := by nlinarith
-  have hαL : 4 * (h : ℝ) * α ≤ 2 * (R0 / 1000) := by nlinarith
+    have : 6 * (h : ℝ) ^ 2 ≤ 3 / 2 * Lr ^ 2 := by nlinarith only [h2h, hh0]
+    have k := mul_le_mul_of_nonneg_right this hβ
+    linarith only [k, hLβ]
+  have hqβ : Real.pi / 2 * (6 * (h : ℝ) ^ 2 * β) ≤ 3 * (R0 / 1000) := by
+    have hX0 : 0 ≤ 6 * (h : ℝ) ^ 2 * β := by positivity
+    have k := mul_le_mul (show Real.pi / 2 ≤ 2 by linarith only [hpi]) h6 hX0 (by norm_num)
+    linarith only [k]
+  have hαL : 4 * (h : ℝ) * α ≤ 2 * (R0 / 1000) := by
+    have k := mul_le_mul_of_nonneg_right h2h hα
+    linarith only [k, hLα]
+  have hpi2 : Real.pi / 2 ≤ 2 := by linarith only [hpi]
+  have h4hα : 0 ≤ 4 * (h : ℝ) * α := by positivity
+  have kπα : Real.pi / 2 * (4 * (h : ℝ) * α) ≤ 2 * (2 * (R0 / 1000)) := mul_le_mul hpi2 hαL h4hα (by norm_num)
   -- the transports of `V₀`
   have hbox : ∀ v, AxialReference.InM h v → LatticePaths.InBox (AxialReference.loB h) (fun _ => (h : ℤ)) v :=
     fun v hv σ => ⟨(hv σ).1, (hv σ).2⟩
   obtain ⟨X, hX⟩ := Hm V0 hV0 y _ _ β hβ hPB m (hbox 0 (AxialReference.inM_zero h)) (hbox m hm) (h : ℝ)
-    (AxialReference.natAbs_le hm) (by linarith) (by nlinarith) hk l hl x₀ hx₀ T0 hT0
+    (AxialReference.natAbs_le hm) (by linarith only [h6, hRm, hR00]) (by linarith only [hqβ, hR4]) hk l hl x₀
+    hx₀ T0 hT0
   set q0 : ℝ := 4 * (Real.pi / 2 * (6 * (h : ℝ) ^ 2 * β)) with hq0
   have hq0b : q0 ≤ 12 * (R0 / 1000) := by rw [hq0]; linarith
   have hq00 : 0 ≤ q0 := (norm_nonneg _).trans (hX x₀).2
@@ -193,7 +202,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
       expU (Complex.I • Y) ∧ ‖Y‖ ≤ Real.pi / 2 * (4 * h * α) := fun Γ =>
     He _ _ (hV.hol_mem _) (hV0.hol_mem _) _ (hrat Γ) (by linarith)
   choose Y hYl hYe hYn using hY
-  have hYn' : ∀ Γ, ‖Y Γ‖ ≤ 4 * (R0 / 1000) := fun Γ => by nlinarith [hYn Γ]
+  have hYn' : ∀ Γ, ‖Y Γ‖ ≤ 4 * (R0 / 1000) := fun Γ => by linarith only [kπα, hYn Γ]
   -- `V(Γ) = e^{iX'_Γ}T₀`, `X'_Γ = Ψ(Y_Γ, X_Γ)`
   set X' : Fin k → Mat := fun Γ => psi (Y Γ) (X Γ) with hX'd
   have hVX : ∀ Γ, V.hol (stair y m (l Γ) 0) = expU (Complex.I • X' Γ) * T0 := fun Γ => by
@@ -210,7 +219,8 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
     have := norm_add_le (psi (Y Γ) (X Γ) - X Γ - Y Γ) (Y Γ)
     have h2 : 256 * (‖X Γ‖ * ‖Y Γ‖) ≤ ‖Y Γ‖ := by
       have : 256 * ‖X Γ‖ ≤ 1 := by linarith [hXn Γ]
-      nlinarith [norm_nonneg (Y Γ)]
+      have k := mul_le_mul_of_nonneg_right this (norm_nonneg (Y Γ))
+      linarith only [k]
     linarith
   have hX'n : ∀ Γ, ‖X' Γ‖ ≤ 20 * (R0 / 1000) := fun Γ => by
     have := norm_sub_norm_le (X' Γ) (X Γ)
@@ -241,9 +251,11 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
     linarith
   have hZ48 : ‖meanV X'‖ ≤ 48 * Real.pi * Lr * α := by
     have k := mul_le_mul_of_nonneg_left h2h (by positivity : 0 ≤ Real.pi * α)
-    have : 8 * (Real.pi / 2 * (4 * h * α)) ≤ 48 * Real.pi * Lr * α := by nlinarith
+    have hp : 0 ≤ Real.pi * α * Lr := by positivity
+    have : 8 * (Real.pi / 2 * (4 * h * α)) ≤ 48 * Real.pi * Lr * α := by linarith only [k, hp]
     linarith
-  have hZs : ‖meanV X'‖ ≤ 48 * (R0 / 1000) := by nlinarith
+  have hZs : ‖meanV X'‖ ≤ 48 * (R0 / 1000) := by linarith only [hZn, kπα, hR00]
+  have hRsq : (48 * (R0 / 1000)) * (48 * (R0 / 1000)) ≤ 1 / 1000000 := by nlinarith only [hR4, hR00]
   set T' : GLN := expU (Complex.I • meanV X') * T0 with hT'd
   -- the exponents relative to `V(Γ_{x₀})`
   have hrel : ∀ Γ, V.hol (stair y m (l Γ) 0) =
@@ -255,12 +267,16 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
     have := norm_psi_le' (A := X' Γ) (B := -X' x₀) (by linarith [hX'n Γ])
       (by rw [norm_neg]; linarith [hX'n x₀])
     rw [norm_neg] at this
-    nlinarith [hX'n Γ, hX'n x₀, norm_nonneg (X' Γ), norm_nonneg (X' x₀)]
+    have hab : ‖X' Γ‖ * ‖X' x₀‖ ≤ (48 * (R0 / 1000)) * (48 * (R0 / 1000)) :=
+      mul_le_mul (by linarith [hX'n Γ]) (by linarith [hX'n x₀]) (norm_nonneg _) (by positivity)
+    linarith only [this, hX'n Γ, hX'n x₀, hab, hRsq, hR4, hR00]
   have hT'mean : IsMeanOf (fun Γ => V.hol (stair y m (l Γ) 0)) x₀ T' := by
     refine ⟨psi (meanV X') (-X' x₀), ?_, ?_, ?_⟩
     · have := norm_psi_le' (A := meanV X') (B := -X' x₀) (by linarith) (by rw [norm_neg]; linarith [hX'n x₀])
       rw [norm_neg] at this
-      nlinarith [hX'n x₀, norm_nonneg (meanV X'), norm_nonneg (X' x₀)]
+      have hab : ‖meanV X'‖ * ‖X' x₀‖ ≤ (48 * (R0 / 1000)) * (48 * (R0 / 1000)) :=
+        mul_le_mul hZs (by linarith [hX'n x₀]) (norm_nonneg _) (by positivity)
+      linarith only [this, hZs, hX'n x₀, hab, hRsq, hR4, hR00]
     · show T' = expU (Complex.I • psi (meanV X') (-X' x₀)) * V.hol (stair y m (l x₀) 0)
       rw [← expU_mul_expU (by rw [norm_neg]; linarith [hX'n x₀]), hVX x₀,
         show expU (Complex.I • -X' x₀) = (expU (Complex.I • X' x₀))⁻¹ by rw [expU_inv, smul_neg], hT'd]
@@ -284,7 +300,7 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
   have hT0G : T0 ∈ G.carrier := by
     have hel : ∀ Γ, ∃ Ye ∈ G.lie, V0.hol (stair y m (l Γ) 0) * (V0.hol (stair y m (l x₀) 0))⁻¹ =
         expU (Complex.I • Ye) ∧ ‖Ye‖ ≤ Real.pi / 2 * (2 * (q0 + q0)) := fun Γ => by
-      refine He _ _ (hV0.hol_mem _) (hV0.hol_mem _) _ ?_ (by nlinarith)
+      refine He _ _ (hV0.hol_mem _) (hV0.hol_mem _) _ ?_ (by linarith only [hq0b, hRe, hR00])
       have e : V0.hol (stair y m (l Γ) 0) * (V0.hol (stair y m (l x₀) 0))⁻¹ =
           expU (Complex.I • X Γ) * expU (Complex.I • -X x₀) := by
         rw [(hX Γ).1, (hX x₀).1,
@@ -293,13 +309,15 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
       rw [e]
       exact (hdist _ _ (by linarith [hXn Γ]) (by linarith [hXn x₀])).trans (by linarith [hXn Γ, hXn x₀])
     choose Ye hYel hYee hYen using hel
+    have kM : Real.pi / 2 * (2 * (q0 + q0)) ≤ 2 * (2 * (q0 + q0)) :=
+      mul_le_mul_of_nonneg_right hpi2 (by linarith only [hq00])
     refine Hg hk _ x₀ Ye (Real.pi / 2 * (2 * (q0 + q0))) (hV0.hol_mem _) (fun Γ => ?_) hYel hYen
-      (by nlinarith) (by nlinarith) T0 hT0
+      (by linarith only [kM, hq0b, hR4]) (by linarith only [kM, hq0b, hRg, hR00]) T0 hT0
     rw [← hYee Γ]; group
   have hT'G : T' ∈ G.carrier := by
     have hel : ∀ Γ, ∃ Ye ∈ G.lie, V.hol (stair y m (l Γ) 0) * (V.hol (stair y m (l x₀) 0))⁻¹ =
         expU (Complex.I • Ye) ∧ ‖Ye‖ ≤ Real.pi / 2 * (2 * (40 * (R0 / 1000))) := fun Γ => by
-      refine He _ _ (hV.hol_mem _) (hV.hol_mem _) _ ?_ (by nlinarith)
+      refine He _ _ (hV.hol_mem _) (hV.hol_mem _) _ ?_ (by linarith only [hRe, hR00])
       have e : V.hol (stair y m (l Γ) 0) * (V.hol (stair y m (l x₀) 0))⁻¹ =
           expU (Complex.I • X' Γ) * expU (Complex.I • -X' x₀) := by
         rw [hVX Γ, hVX x₀,
@@ -309,8 +327,10 @@ theorem close_transports (G : GaugeGroup N) (hG : IsClosed G.mats) :
       exact (hdist _ _ (by linarith [hX'n Γ]) (by linarith [hX'n x₀])).trans
         (by linarith [hX'n Γ, hX'n x₀])
     choose Ye hYel hYee hYen using hel
+    have kM : Real.pi / 2 * (2 * (40 * (R0 / 1000))) ≤ 2 * (2 * (40 * (R0 / 1000))) :=
+      mul_le_mul_of_nonneg_right hpi2 (by positivity)
     refine Hg hk _ x₀ Ye (Real.pi / 2 * (2 * (40 * (R0 / 1000)))) (hV.hol_mem _) (fun Γ => ?_) hYel
-      hYen (by nlinarith) (by nlinarith) T' hT'mean
+      hYen (by linarith only [kM, hR4]) (by linarith only [kM, hRg, hR00]) T' hT'mean
     rw [← hYee Γ]; group
   -- `Z ∈ 𝔤` by the chart
   have hZl : meanV X' ∈ G.lie := by

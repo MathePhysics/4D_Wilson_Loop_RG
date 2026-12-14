@@ -19,7 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
 
-set_option maxHeartbeats 6800000 in
 -- The commutator and source modulus use the clipped sequence at the two block indices.
 /-- The differentiated last scalar factor at a retained site, with
 one inverse large-block size and one inverse output spacing. -/
@@ -193,11 +192,13 @@ theorem scalar_dirichlet_walk_end_mixed_sup (U : Config N (SequenceAverages.N0 S
   have hs₂ : hs2 (E (Dd b U ν f) x) = hs2 c :=
     hframe.trans (congrArg (fun w => hs2 (commE T.toDomSeq V (Wf T V) h x w)) hsrc)
   have hs₀ : hs (E (Dd b U ν f) x) = hs c := congrArg Real.sqrt hs₂
-  have hnorm : ‖E (Dd b U ν f) x‖ ≤ z * ‖c‖ :=
-    (opNorm_le_sqrt_mul_hs _).trans (hs₀ ▸ mul_le_mul_of_nonneg_left (hs_le_opNorm (NeZero.pos N) c) hz)
+  have hnorm : ‖E (Dd b U ν f) x‖ ≤ z * ‖c‖ := by
+    refine (opNorm_le_sqrt_mul_hs _).trans ?_
+    rw [hs₀]
+    exact mul_le_mul_of_nonneg_left (hs_le_opNorm (NeZero.pos N) c) hz
   change p * ‖E (Dd b U ν f) x‖ ≤ _
   calc
-    _ ≤ z * (p * ‖c‖) := (mul_le_mul_of_nonneg_left hnorm hp.le).trans_eq (by ring)
+    _ ≤ z * (p * ‖c‖) := (mul_le_mul_of_nonneg_left hnorm hp.le).trans_eq (mul_left_comm _ _ _)
     _ ≤ z * (KEu T S N δ α β C₁ C₂ * P * Real.exp (-(7 / 8 * δ * S.dF y y'))) :=
       mul_le_mul_of_nonneg_left (hscaled.trans (mul_le_mul hJ hexp (Real.exp_pos _).le (hJ₀.trans hJ))) hz
     _ = _ := by dsimp only [P, z]; ring

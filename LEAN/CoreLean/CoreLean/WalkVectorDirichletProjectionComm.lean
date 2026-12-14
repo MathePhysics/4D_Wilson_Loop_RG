@@ -15,7 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open scoped Classical in
-set_option maxHeartbeats 3900000 in
 -- Subtract the cutoff value at the observation site before composing the two kernels.
 /-- The commutator of an order-minus-two vector projection term with a
 cutoff, applied to an order-two Green profile, has order zero. -/
@@ -128,7 +127,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 
 open scoped Classical in
-set_option maxHeartbeats 2300000 in
 -- The retained cutoff variation supplies the inverse large-block factor.
 /-- The local projection commutator in the Dirichlet vector remainder
 has an explicit inverse large-block factor. -/

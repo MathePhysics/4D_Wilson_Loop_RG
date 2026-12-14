@@ -44,7 +44,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 3200000 in
 /-- **The Hölder bound of `ζD^*_νu` from the bounds of `D_νu` on the cube about `y`**: if `|D_νu| ≤ S_d` on the
 cube of the radius `2a_j` about `y` and, for `j ≥ 2`, `|D_νu(z) - D_νu(z')| ≤ Υ_d(|z - z'|₁/a_j)^β` at its pairs with
 `|z - z'|₁ < a_j`, then `‖ζD^*_νu_{k₀}‖^{(k)}_β ≤ (2 + 8α₁L²)(a_k/a_j)^β(Z_β + Z_∞)(2√NS_d + √NΥ_d + 2L√NS_d)`. -/
@@ -209,7 +208,6 @@ theorem holder_Dbw_of [NeZero N] {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) {y :
           mul_le_mul_of_nonneg_left key hfac
       _ = _ := by ring
 
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-second-holder` with `∇^*` in the place of the left `∇`, in the fine model**:
 `(2 + 8α₁L²)` times the bound of `holder_second` (`holder_Dbw_of` with `sup_Du_g`, `mod_Du_g`). -/
 theorem holder_second_bw [NeZero N] {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hΛm : 0 ≤ Λm)
@@ -260,7 +258,6 @@ section SecondHolderBwTorus
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` for `G'` with `∇^*` in the place of the left `∇`, on
 the torus** (`(2 + 8α₁L²)` times the bound of `Gp_holder_second_torus`; `SFBHyp.holder_second_bw`): for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ| ≤ Γ` and the modulus `Λ_m` at the exponent `β` and the scale `j'`, with the differences at the
@@ -329,7 +326,7 @@ theorem Gp_holder_second_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   set E := Real.exp (-phiY S δ y' y)
   have hE : E = Real.exp (-(δ * S.dF y y')) := rfl
   have hE7 : E ≤ Real.exp (-(7 / 8 * δ * S.dF y y')) := by
-    rw [hE]; exact Real.exp_le_exp.2 (by have := S.dF_nonneg y y'; nlinarith)
+    rw [hE]; exact Real.exp_le_exp.2 (by have hd := S.dF_nonneg y y'; nlinarith only [hd, hδ])
   set E7 := Real.exp (-(7 / 8 * δ * S.dF y y'))
   have hcs : 0 ≤ Csc S N := by unfold Csc; positivity
   obtain ⟨hC2, -, -⟩ := consts_nonneg S hδ.le hcs (by positivity : (0 : ℝ) ≤ 4 * N * (S.L : ℝ) ^ 4) H.hα0
@@ -358,7 +355,9 @@ theorem Gp_holder_second_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
     calc (Λm + 2 * Γ) * E ≤ 2 * (Λm + Γ) * E7 := mul_le_mul this hE7 hE0 (by positivity)
       _ = _ := by ring
   have hΓ7 : Γ * E7 ≤ (Λm + Γ) * E7 := by
-    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y')); nlinarith
+    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y'))
+    have k := mul_nonneg hΛm this.le
+    linarith only [k]
   refine le_trans (mul_le_mul_of_nonneg_left hsec hN0) ?_
   refine le_trans (le_of_eq (mul_left_comm _ _ _)) ?_
   refine mul_le_mul_of_nonneg_left ?_ (by have := H.hα0; positivity)
@@ -434,7 +433,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {α₁ η δ0 δ₁ c CN : ℝ} (V : VecHyp S hG X W QOp α₁ η δ0 δ₁ c CN)
 include V
 
-set_option maxHeartbeats 3200000 in
 /-- **`eq:propagator-second-holder` for `∇^*GD^*_𝐔`** in the fine model, componentwise: for `K` supported in
 `Δ̃(y')` with `|K_μ| ≤ Γ` and the modulus `Λ_m` of its components at the exponent `β` and the scale `j'`,
 `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)√NK₂e^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)`. -/
@@ -532,7 +530,6 @@ theorem holder_second_bw_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {K : Fi
 
 end VecHyp
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(viii) with (v), `eq:propagator-second-holder` for `G` with `∇^*` in the place of the left
 `∇`, on the torus** (`VecHyp.holder_second_bw_K`, `Gs_holder_transfer_bw`). -/
 theorem Gs_holder_second_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :

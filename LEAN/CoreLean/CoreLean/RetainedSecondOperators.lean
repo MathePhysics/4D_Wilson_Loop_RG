@@ -78,8 +78,6 @@ def RetainedSecondOperatorsTheorem {G : GaugeGroup N} (hG : G.LieInput)
       (∀ i x, vectorBlockSpacing S x ^ 3 * ‖J i x‖ ≤ γ) →
       (S.L : ℝ)^S.mM * α₀ + α₁ + γ ≤ a₂ →
       RetainedSecondOperatorsAt hG ΩD U X J Bb
-
-set_option maxRecDepth 5000 in
 -- Use the same retained layer inverse for the holomorphic projection and H₀.
 /-- Read the second equation from the physical pair estimates. -/
 theorem retained_second_operators_at_of_pair {G : GaugeGroup N} (hG : G.LieInput)
@@ -126,8 +124,6 @@ theorem retained_second_operators_at_of_pair {G : GaugeGroup N} (hG : G.LieInput
       simp only [retainedAverageLayerWeight, neg_neg, Real.rpow_one, one_mul]
       exact le_csSup (Set.finite_range _).bddAbove ⟨b, rfl⟩
     exact hH₀ (fun _ => 1) 0 le_rfl (by positivity) hW ν _ hNorm hν
-
-set_option maxRecDepth 6000 in
 -- Choose the radius after the common pair bounds so the H₀ constant is unchanged.
 /-- The operators of the second equation under the retained wide-class hypotheses. -/
 theorem retained_second_operators (R : SeqDom) (G : GaugeGroup N) (hGc : IsClosed G.mats)

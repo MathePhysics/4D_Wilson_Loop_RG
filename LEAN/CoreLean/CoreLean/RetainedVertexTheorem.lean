@@ -20,9 +20,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "a" => aC S
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "RM[" S "]" => ((SeqDom.R S * SeqDom.L S ^ SeqDom.mM S : ℕ) : ℝ)
-
-set_option maxRecDepth 5200 in
-set_option maxHeartbeats 5000000 in
 /-- The physical decomposition and local bounds at a retained background. -/
 theorem retained_vertex {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N) :
     RetainedVertexTheorem hG d := by
@@ -52,9 +49,6 @@ theorem retained_vertex {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N) :
       exact hValue
     · rw [hk₀]
       exact (retained_vertex_kzero_expanded d.U K ψ p A lam lap x).mono (by norm_num)
-
-set_option maxRecDepth 5200 in
-set_option maxHeartbeats 5300000 in
 -- The reference pair supplies the scalar units independently of the divergence source.
 /-- The vertex lemma with the uniform wide-background hypotheses of the
 physical propagator theorem. -/

@@ -48,7 +48,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 local notation "TT" => cubeT hM hR hq hme heM
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The identity of (iii) in the form of the bounds**: `1_□(𝒟Pv - 𝒟P_□v)` is the sum of the seven pieces. -/
 theorem P_diff_terms [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -109,7 +108,6 @@ theorem P_diff_terms [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config
   abel
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **`lem:projection-difference`(iii) for `𝒟P`**: with the sources restricted to the blocks of the inner points `Y`,
 `1_□(𝒟P - 𝒟P_□)1_Y` has the block bound `(B₁ + ⋯ + B₅ᵦ, p₀ - 2, ρ/8)` from `Y` to `□`, and `1_{𝐁∖□}𝒟P1_Y` the block

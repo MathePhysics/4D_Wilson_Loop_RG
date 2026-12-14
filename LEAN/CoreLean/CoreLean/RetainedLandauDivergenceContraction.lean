@@ -22,9 +22,6 @@ local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" y "]" => (a0 S * aB S y)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 -- The cutoff transfer and the signed tensor response are shared by both derivative terms.
 /-- The full supported first-order correction is bounded in every
 manuscript weight by the three quantitative vertex estimates. -/

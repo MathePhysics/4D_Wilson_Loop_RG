@@ -44,7 +44,6 @@ def bHE (T S : SeqDom) (N : ℕ) (δ α₁ β C1 C2p Zβ Zi : ℝ) : ℝ :=
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
   (heM : e + 1 ≤ S.mM)
 
-set_option maxHeartbeats 51200000 in
 /-- **The Hölder bound of `ζE'_□w` on `ptsB`**, uniform in the cube. -/
 theorem HEpfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
@@ -118,7 +117,7 @@ theorem HEpfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverag
     refine Finset.sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ (hν0 z)) hK
     refine Real.exp_le_exp.2 (neg_le_neg ?_)
     have := S.dF_nonneg y.1 z
-    nlinarith
+    nlinarith only [this, hδ]
   have hfun : (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) •
       Epfac (DeltaC S U) (fun q => hC (hW S hM hR q)) (GC hM hR hme heM U) q w x) =
       (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • hmul (hW S hM hR q) (Gp' T.toDomSeq U (Wf T U)
@@ -184,7 +183,7 @@ theorem HEpfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverag
     rw [e, hQV]
     have hZ : Zβ + Zi * m1 * a + Zi ≤ Zβ + Zi * K1 + Zi := by
       have := mul_le_mul_of_nonneg_left hm1 hZi
-      nlinarith
+      linarith only [this]
     have hQc' : (Zβ + Zi * m1 * a + Zi) * (2 * (Real.sqrt N * (SFBounds.C2 T δ (Csc T N) (4 * N * (S.L : ℝ) ^ 4) *
         S.L * Real.exp (8 * S.L * δ))) + (Real.sqrt N * (Ksfb (4 * N * (S.L : ℝ) ^ 4) β * CTh T δ (Csc T N)) +
           2 * S.L * (Real.sqrt N * (SFBounds.C2 T δ (Csc T N) (4 * N * (S.L : ℝ) ^ 4) * S.L *

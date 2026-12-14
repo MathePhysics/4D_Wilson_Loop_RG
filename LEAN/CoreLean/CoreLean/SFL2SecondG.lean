@@ -30,8 +30,6 @@ local notation "jj" => (S.toDomSeq).sc
 section SecondL2TorusG
 
 open SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖h∇∇GJ‖₂`, for `G` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `J` supported in `Δ(y')` and `h` supported in `Δ(y)`,
 `‖h∇∇GJ‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖J‖₂`, the differences at the spacing `a₀`. -/

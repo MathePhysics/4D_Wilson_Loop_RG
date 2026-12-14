@@ -41,8 +41,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The values of `G'(f + D^*g)` near `y` for sources supported in a block shifted by at most one bond.** -/
 theorem sup_src {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
@@ -154,8 +152,6 @@ theorem sup_src {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
     calc Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' F G
         = 1 * (Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' F G) := (one_mul _).symm
       _ ≤ _ := mul_le_mul_of_nonneg_right hE1 hP
-
-set_option maxHeartbeats 25600000 in
 /-- **The values of `E'u` near `y`** in the frame. -/
 theorem sup_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}

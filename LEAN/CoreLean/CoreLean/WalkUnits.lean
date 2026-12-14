@@ -86,8 +86,6 @@ section Frame
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {η : ℝ}
   {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 3200000 in
 /-- **The bound of `G'` for sources supported in `Δ̃(y')`.** -/
 theorem values_tilde (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)}
     (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq) (hx : x ∈ Blk T.toDomSeq ((T.toDomSeq).sc y) y)
@@ -101,8 +99,6 @@ theorem values_tilde (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (Seque
   rw [map_zero, add_zero] at h
   simp only [nsq_one, mul_zero, add_zero] at h
   exact h
-
-set_option maxHeartbeats 3200000 in
 /-- **The bound of `G'` for sources supported in `Δ(y') - v`**, `|v|_∞ ≤ 1`, `d(y' - v, y') ≤ L`:
 `|(G'λ)(x)| ≤ e^{(7/8)δ(L+2)}C_va_j²e^{-(7/8)δd(y, y')}Λ`. -/
 theorem values_shift (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)}
@@ -166,16 +162,12 @@ theorem values_shift (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (Seque
       have hlt : dinf x' y' < T.L ^ (T.toDomSeq).sc y' := by omega
       exact absurd hle (not_le.2 (by exact_mod_cast hlt))
     exact (values_tilde H hy hy' hx hΛ hsupp' hbd).trans (by nlinarith)
-
-set_option maxHeartbeats 3200000 in
 /-- The support and the bound of `hλ`. -/
 lemma hmul_supp_bd (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {y' : Site (SequenceAverages.N0 T)}
     {lam : Site (SequenceAverages.N0 T) → Mat} {Λ : ℝ}
     (hsupp : ∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → lam x' = 0) (hbd : ∀ x', hs (lam x') ≤ Λ) :
     (∀ x', x' ∉ Blk T.toDomSeq ((T.toDomSeq).sc y') y' → hmul h lam x' = 0) ∧ ∀ x', hs (hmul h lam x') ≤ Λ :=
   ⟨fun x' hx' => by simp only [hmul, hsupp x' hx', smul_zero], fun x' => (hs_hmul_le h hh1 lam x').trans (hbd x')⟩
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(i), `D_{𝐔,ν}Fλ`**: `|(D_{𝐔,ν}hG'(hλ))(x)| ≤ C_ga_je^{-(7/8)δd}Λ + m₁C_va_j²e^{-(7/8)δd}Λ`. -/
 theorem DF_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
     {m1 : ℝ} {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
@@ -195,8 +187,6 @@ theorem DF_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   have h1 := hs_real_smul_le (h (x + unit _ ν)) 1 (hh1 _) _ hg
   have h2 := hs_real_smul_le (h (x + unit _ ν) - h x) m1 hm1 _ hv
   linarith
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(i), `D^*_{𝐔,ν}Fλ`.** -/
 theorem DF_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
     {m1 : ℝ} {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
@@ -216,8 +206,6 @@ theorem DF_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   have h1 := hs_real_smul_le (h (x - unit _ ν)) 1 (hh1 _) _ hg
   have h2 := hs_real_smul_le (h (x - unit _ ν) - h x) m1 hm1 _ hv
   linarith
-
-set_option maxHeartbeats 3200000 in
 /-- `Σ_μ D_{𝐔,μ}(e_ν w)_μ = D_{𝐔,ν}w`. -/
 lemma sum_Dfw_single (U : Config N (SequenceAverages.N0 T)) (ν : Fin 4) (w : Site (SequenceAverages.N0 T) → Mat) :
     (fun z => ∑ μ, Dfw 1 U μ (Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w μ) z) =
@@ -226,8 +214,6 @@ lemma sum_Dfw_single (U : Config N (SequenceAverages.N0 T)) (ν : Fin 4) (w : Si
   rw [Finset.sum_eq_single ν (fun μ _ hμ => by
       rw [Pi.single_eq_of_ne hμ]; simp [Dfw, Ad])
     (fun h => absurd (Finset.mem_univ ν) h), Pi.single_eq_same]
-
-set_option maxHeartbeats 3200000 in
 /-- `D^*_𝐔(e_νw) = D^*_{𝐔,ν}w`. -/
 lemma Ds1L_single (U : Config N (SequenceAverages.N0 T)) (ν : Fin 4) (w : Site (SequenceAverages.N0 T) → Mat) :
     Ds1L a1 U (Pi.single (M := fun _ : Fin 4 => Site (SequenceAverages.N0 T) → Mat) ν w) = Dbw 1 U ν w := by
@@ -250,8 +236,6 @@ lemma single_supp_bd {y' : Site (SequenceAverages.N0 T)} (ν : Fin 4) {w : Site 
   · rcases eq_or_ne μ ν with rfl | hne
     · rw [Pi.single_eq_same]; exact hbd x'
     · rw [Pi.single_eq_of_ne hne]; simp only [Pi.zero_apply, RegularAverages.hs_zero']; exact hΛ
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(i), `FD_{𝐔,ν}λ`**: with `|∂_νh| ≤ m₁` everywhere,
 `|(hG'(hD_{𝐔,ν}λ))(x)| ≤ 8e^{(7/8)δ(L+2)}C_va_je^{-(7/8)δd}Λ + e^{(7/8)δ(L+2)}C_va_j²e^{-(7/8)δd}2m₁Λ`. -/
 theorem FD_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
@@ -289,8 +273,6 @@ theorem FD_fw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   refine (hs_hmul_le h hh1 _ x).trans ?_
   rw [Pi.sub_apply]
   exact (RegularAverages.hs_sub_le' _ _).trans (add_le_add hA hB)
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(i), `FD^*_{𝐔,ν}λ`**: with `|∂^*_νh| ≤ m₁` everywhere. -/
 theorem FD_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
     {m1 : ℝ} {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq) (hy' : y' ∈ detB T.toDomSeq)
@@ -331,8 +313,6 @@ theorem FD_bw (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.
   refine (hs_hmul_le h hh1 _ x).trans ?_
   rw [Pi.sub_apply]
   exact (RegularAverages.hs_sub_le' _ _).trans (add_le_add hA hB)
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(i), `Δ_𝐔Fλ`** at a site of the Dirichlet domain, from `Lap_comm`. -/
 theorem LapF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
@@ -460,8 +440,6 @@ def Cu2 (T : SeqDom) (N : ℕ) (δ α₁ m1 m2 : ℝ) (j : ℕ) : ℝ :=
   CDel T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) +
     4 * (m1 * (1 + 2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4))) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
         (T.L : ℝ) ^ j + m2 * Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * j))
-
-set_option maxHeartbeats 3200000 in
 /-- **One block, the four operators with one difference** (`DF_fw`, `DF_bw`, `FD_fw`, `FD_bw` with the constant
 `Cu1`). -/
 theorem units_i_one {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -525,8 +503,6 @@ theorem units_i_one {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages
     have k1 : Cv' * ed * (aj * Λ) ≤ 8 * e2 * Cv' * ed * (aj * Λ) := by nlinarith
     have k0 : 0 ≤ 2 * T.L * e4 * Cg' * ed * (aj * Λ) := by positivity
     nlinarith
-
-set_option maxHeartbeats 3200000 in
 /-- **One block, `Δ_𝐔F`** at a site of `Ω_D`, with the constant `Cu2`. -/
 theorem units_i_lap {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}

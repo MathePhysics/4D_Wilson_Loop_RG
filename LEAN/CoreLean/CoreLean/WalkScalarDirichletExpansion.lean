@@ -43,8 +43,6 @@ def ScalarWalkExpansionClaims (V : Config N (SequenceAverages.N0 S)) : Prop :=
       ∑ w : (Σ q : {q : Cube // y ∈ ptsB hM hR q},
         {l : Fin n → Cube // List.IsChain (scalarDirichletAdjacent hM hR hD) (q.1 :: List.ofFn l)}),
         ‖WalksG.walkTerm Δ H G w.1.1 (List.ofFn w.2.1) f x‖))
-
-set_option maxHeartbeats 2700000 in
 /-- Derive the scalar walk expansion and its absolute summability from
 the scalar frames and the common size and step inequalities. -/
 theorem scalar_dirichlet_walk_expansion (V : Config N (SequenceAverages.N0 S))

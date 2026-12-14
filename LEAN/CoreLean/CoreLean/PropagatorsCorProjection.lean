@@ -15,8 +15,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 local notation "a" => SequenceAverages.a0 S
-
-set_option maxHeartbeats 1800000 in
 -- The scalar bridge removes the projection by commuting it to the input.
 /-- On Lie-algebra-valued sources the physical scalar inverse is the
 fine-lattice inverse times the square of the fine spacing. -/
@@ -126,8 +124,6 @@ private theorem block_transpose_single_lieC {G : GaugeGroup N} (hG : G.LieInput)
   split_ifs with hx
   · exact GaugeGroup.Ad_mem_lieC hG (G.complexified.inv_mem (hW x hx)) hZ
   · exact (GaugeGroup.lieCSubmodule hG).zero_mem
-
-set_option maxHeartbeats 2600000 in
 -- The fine-lattice estimates are converted at both output orders before inserting the block weight.
 /-- The left projection kernel at order zero and at either signed first
 difference, measured in the physical units of clause (vii). -/

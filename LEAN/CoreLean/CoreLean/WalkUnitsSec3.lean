@@ -42,8 +42,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **`near_src` for a subadditive functional** `Φ` and a rate `r ≥ 0`: a bound `Φ(l) ≤ Ke^{-rd(y, w)}Λ` for the
 sources `l` in the blocks `Δ(w)` which meet the `2a_{j(y')}`-neighbourhood of `y'` gives the bound
 `Ke^{r(8L + 2)}e^{(1/2)δ(8L + 2)}c₁e^{-rd(y, y')}Λ` for the sources supported in this neighbourhood. -/
@@ -140,8 +138,6 @@ lemma M0_le {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) �
   unfold M0
   exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_right h3 hF) (mul_le_mul_of_nonneg_right h2 hG))
     (by positivity)
-
-set_option maxHeartbeats 3200000 in
 /-- **`holder_val` for a plain source in one block.** -/
 theorem hol_blk_val {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y w : Site (SequenceAverages.N0 T)} (hw : w ∈ detB T.toDomSeq)
@@ -170,8 +166,6 @@ theorem hol_blk_val {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages
   refine b.trans (le_of_eq ?_)
   unfold Khv
   ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`holder_val` for a divergence source `D^*_{𝐔}(e_ν ⊗ l)`, `l` in one block.** -/
 theorem hol_blk_valD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y w : Site (SequenceAverages.N0 T)} (hw : w ∈ detB T.toDomSeq)
@@ -212,8 +206,6 @@ theorem hol_blk_valD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
   refine b.trans (le_of_eq ?_)
   unfold Khv
   ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`holder_grad`/`holder_Dbw` for a plain source in one block**, either kind. -/
 theorem hol_blk_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y w : Site (SequenceAverages.N0 T)} (hw : w ∈ detB T.toDomSeq)
@@ -307,8 +299,6 @@ lemma hol_zero (A : Module.End ℂ (Site (SequenceAverages.N0 T) → Mat)) (L kk
     Transports.holderNorm L kk SmallPlaquettes.triv β (fun (_ : Unit) x => ((ζ x : ℝ) : ℂ) • A 0 x) ≤ 0 := by
   have h := hol_sub (T := T) A L kk β ζ (fun _ => 0) ∅
   simpa using h
-
-set_option maxHeartbeats 6400000 in
 /-- **`‖ζG'f‖_β`** for `f` supported within `2a_{j(y')}` of `y'`. -/
 theorem hol_near_val {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
@@ -341,8 +331,6 @@ theorem hol_near_val {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
             ((T.L : ℝ) ^ (3 * ((T.toDomSeq).sc y' + 1)) * Λ' +
               (T.L : ℝ) ^ (2 * ((T.toDomSeq).sc y' + 1)) * 0)))) := by gcongr
     _ = _ := by ring
-
-set_option maxHeartbeats 6400000 in
 /-- **`‖ζ𝒟G'f‖_β`** for `f` supported within `2a_{j(y')}` of `y'`, either kind. -/
 theorem hol_near_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
@@ -378,8 +366,6 @@ theorem hol_near_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverag
             ((T.L : ℝ) ^ (3 * ((T.toDomSeq).sc y' + 1)) * Λ' +
               (T.L : ℝ) ^ (2 * ((T.toDomSeq).sc y' + 1)) * 0))))) := by gcongr
     _ = _ := by ring
-
-set_option maxHeartbeats 6400000 in
 /-- **`‖ζG'𝒟'g‖_β`** for `g` supported in `Δ̃(y')`, either kind (the source as `D^*` of `g` or of the shifted
 form, supported within `2a_{j(y')}` of `y'`, as in `near_Dstar`). -/
 theorem hol_near_Dstar {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}

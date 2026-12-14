@@ -70,8 +70,6 @@ lemma cast_add_single1 {n : ℕ} [NeZero n] (y : Site n) (x : Fin 4 → ℤ) (ρ
   by_cases hσ : σ = ρ
   · subst hσ; simp; ring
   · simp [Pi.single_eq_of_ne hσ]
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:block-average-transports` at `𝐔 = e^{iA''}U₀`**: there is `c > 0` such that for `U₀` with values in `G`,
 regular on the whole wide class with `L⁵M α₀ ≤ c`, and `A''` with values in `𝔤^c`, `a_i|A''| ≤ α₁` on the bonds of
 `Ω_i`, `α₁L < c`, the transports `W_𝐔(y, x)` of the blocks of the points of `𝐁` lie in `G^c`. -/
@@ -316,8 +314,6 @@ namespace WalkLocal
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds WalkBridge PartitionUnity WalksG CompressedInverse
 
 variable {N : ℕ}
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks` for the concrete `G'` (Dirichlet domain the torus)**: under the hypotheses of `walks_wide`, for a gauge
 field `U₀` with values in `G` and `L⁵M α₀ ≤ c`, `α₁L < c`,
 `G'f = a₀²π((Σ_n Σ_{q₀} Σ_{walks} walk term)f)`; the transports lie in `G^c` by `Wf_mem_Gc_wide`. -/

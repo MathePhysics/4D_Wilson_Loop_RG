@@ -140,8 +140,6 @@ theorem Gp_analyticAt_of_transports [NeZero N] {G : GaugeGroup N} (hG : G.LieInp
   · exact QpseqStar_analyticAt_of_transports S hW (μ := fun p => mulW w (Q p f))
       (fun b => (Qpseq_analyticAt_of_transports S (f := fun _ => f) hW (fun _ => analyticAt_const) b).fun_const_smul)
       x
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) for `G'`, on the torus**: `X ↦ G'(e^{iX})f` is analytic at every regular `X₀` with `α₁L`
 small (`Δ'_𝖺` analytic through the links and the transports, `cinv_analyticAt` at the unit of `Gp_exists`). -/
 theorem Gp_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
@@ -163,8 +161,6 @@ theorem Gp_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
     (fun y hy x hx Z => proj_Ad hG (hWc y hy x hx) Z)
   have hUG := Gp_exists S hG (cfgX X) hcomm (H.hK (N := N))
   exact Gp_analyticAt_of_transports S hG Set.univ (cfgX_analyticAt X) hWa hUG f
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `(Q'G'²Q'^*)^{-1}`, `P`, and `R`, on the torus**: at every regular `X₀` with `α₁L` small,
 `X ↦ (Q'G'²Q'^*)^{-1}(e^{iX})μ`, `X ↦ P(e^{iX})f`, and `X ↦ R(e^{iX})f` are analytic (`Gp_analyticAt_torus`, the
 analyticity of `Q'`, `Q'^*` through the transports, `cinv_analyticAt` at the unit of `blockInv_isUnit`). -/

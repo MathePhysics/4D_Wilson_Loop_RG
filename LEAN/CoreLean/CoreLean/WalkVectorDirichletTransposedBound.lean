@@ -19,9 +19,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 3400000 in
-set_option maxRecDepth 3000 in
 -- The exterior source only sees the global projection after the cutoff.
 /-- Assemble the transposed single-block bound on the actual retained
 factor using the interior and exterior projection estimates. -/

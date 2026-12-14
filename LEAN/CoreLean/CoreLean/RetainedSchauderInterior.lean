@@ -81,9 +81,6 @@ private theorem schauder_cast_in_equation_cube {y : Bp S} {z : Zp}
   have h := schauder_cast_in_cube y.1 hz'
   change 2 * Blocks.dinf (SFBox.castS z) y.1 ≤ 5 * K[y]
   omega
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4200000 in
 -- Lift the equation and inputs once, then use the existing scalar interior estimate.
 /-- The interior estimate for the actual covariant differences and
 shortest paths on the torus, using the equation only on the support of

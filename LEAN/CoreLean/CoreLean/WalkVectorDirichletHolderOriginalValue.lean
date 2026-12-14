@@ -32,8 +32,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable (hG : G.LieInput)
-
-set_option maxHeartbeats 5800000 in
 -- Use the local value row with the product of the test function and the outer cutoff.
 /-- The value Hölder row on the original block lattice for one retained
 cube. This is the Green row used by the transposed projection terms. -/
@@ -249,7 +247,6 @@ theorem vector_dirichlet_factor_value_holder_row
 
 
 open scoped Classical
-set_option maxHeartbeats 5200000 in
 -- Insert the output mask of the projection before the retained Green row.
 /-- The transposed projection term in the original-block Hölder norm.
 The block bound may be either the inner projection difference or the

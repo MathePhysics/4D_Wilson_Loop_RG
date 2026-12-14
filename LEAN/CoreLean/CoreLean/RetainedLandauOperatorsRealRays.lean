@@ -17,8 +17,6 @@ variable {N : ℕ} [NeZero N] {n : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1700000 in
 -- Analytically continue the quotient of the logarithm along each real ray.
 /-- Real values of a relative logarithm on every small real ray imply
 real values on the real part of a common analytic ball. -/
@@ -63,8 +61,6 @@ theorem retained_landau_relLog_lie_on_ball (hG : G.LieInput) (hGc : IsClosed G.m
 
 variable {h m k : ℕ}
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- At each step only the previous fields restricted to the finite box are used.
 /-- The nonlinear chain is real on a small real ray throughout a good
 averaging cone. The real and analytic input conditions are the same

@@ -17,8 +17,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 2800000 in
 -- Spend the distance to the exterior blocks to recover the inverse block size.
 open scoped Classical in
 /-- An interior inverse-large-block projection comparison gives a
@@ -98,8 +96,6 @@ theorem vector_projection_difference_uniform_forward
   have hcoeff' := hcoeff.trans_eq (show c * L ^ 2 * (32 * Real.sqrt N * (B / M) * Bv) =
     c * L ^ 2 * (32 * Real.sqrt N * B * Bv) / M by ring)
   exact BB_mono (fun f y => Finset.sum_nonneg fun _ _ => nrmB_nonneg _ _) (aB_pos S) hcoeff' h
-
-set_option maxHeartbeats 1800000 in
 -- With both windows equal to the full block set, the lifts have no masks.
 /-- A mixed scalar projection estimate in lattice units gives the
 physical vector projection estimate on the same sequence. -/

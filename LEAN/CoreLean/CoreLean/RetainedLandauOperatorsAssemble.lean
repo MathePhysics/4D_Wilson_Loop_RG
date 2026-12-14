@@ -19,9 +19,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "spacing[" y "]" => (a0 S * aB S y)
 set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- Read the operator units and both series from the same weighted inverse witness.
 /-- Assemble the manuscript's fixed-pair conclusion once the local and
 Hölder estimates have been established at the common decay rate. -/

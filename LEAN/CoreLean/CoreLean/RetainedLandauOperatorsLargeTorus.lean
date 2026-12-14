@@ -64,9 +64,6 @@ def RetainedLandauUniformEstimates {G : GaugeGroup N} (hG : G.LieInput) (R : Seq
         ∀ i x, fineAveragingWeight S σ 3 base x * ‖dirichletDelta2 hG ΩD V J W i x‖ ≤ C₂ * K) →
       (∀ β ε, PhysicalPropagatorBounds hG ΩD U V r β.val ε.val B₀ (Cβ β ε) (C'₀ β ε) (C'β β ε)) →
       RetainedLandauEstimatesAt hG ΩD U V J δ B Bβ Bmix
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 7800000 in
 -- Fix all physical parameters before choosing the final smallness threshold.
 /-- The large-torus Landau theorem follows from uniform estimates (iii).
 The weighted pair supplies the remaining inversion, current and Lie constraints. -/

@@ -29,8 +29,6 @@ def QGood (h m k : ℕ) (U : Config N (nn h m k 0)) : (j : ℕ) → Site (nn h m
   | 0, _ => True
   | j + 1, y => (∀ x i, ‖expsG (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j) (up h m k j y) h x i‖ ≤
       1 / 1024) ∧ ∀ x : Pts h, QGood h m k U j (ofs (up h m k j y) (offP h x))
-
-set_option maxHeartbeats 1600000 in
 /-- **The covariance of `Q'_j` at a point**: `Q'_j(U^u)Ad_uλ(y) = Ad_{u(L^jy)}Q'_j(U)λ(y)` under the cone condition
 at `y`. -/
 theorem Qpcomp_gauge_at (h m k : ℕ) (U : Config N (nn h m k 0)) (u : Site (nn h m k 0) → GLN)

@@ -117,8 +117,6 @@ lemma K2g_nonneg {δ Cs CN α₁ β : ℝ} (hδ : 0 ≤ δ) (hCs : 0 ≤ Cs) (hC
     unfold CTh CF; have : 0 ≤ (S.toContSeq).c1 (1 / 2) δ := by unfold Summation.ContSeq.c1; positivity
     positivity
   unfold K2g; positivity
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(viii) with (v), `eq:propagator-second` for `G` with the source-side `∇`, on the torus**
 (FINDINGS F504; `srcG_fw_decomp`, `Gs_second_torus` for each piece). -/
 theorem Gs_second_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -212,8 +210,6 @@ theorem Gs_second_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
   refine (Finset.sum_le_sum hpiece).trans ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hR1' y') hT0
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(viii) with (v), `eq:propagator-second-holder` for `G` with the source-side `∇`, on the torus**
 (FINDINGS F504; `srcG_fw_decomp`, the third conclusion of `Gs_holder_torus` for each piece). -/
 theorem Gs_holder_second_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -313,8 +309,6 @@ theorem Gs_holder_second_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   refine (Finset.sum_le_sum hpiece).trans ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hR1' y') hT0
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(viii) with (v), `eq:propagator-second` for `G` with `∇^*` on the left and `∇` on the source,
 on the torus** (`Gs_second_fw_torus` at `z - e_ν`, `bw_of_fw_nsq`). -/
 theorem Gs_second_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -376,8 +370,6 @@ theorem Gs_second_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : G
   exact bw_of_fw_nsq S hR1' hδ₁0.le _ (cfgX X) (fun μ x Z => H.hs_Ad_bw μ x Z) (fun k => Gs S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 Set.univ ha (fun μ z => ∑ ν, Dfw 1 (cfgX X) ν (K ν μ) z) k) ν
     (fun y₁ hy₁ x₁ hx₁ => (hGF S rfl hRM2' hRM18 hRM11 hR1' hn hGG H hsmallTb hXc hαc hKαc hKαc' hε' hα512 hω hαZ hM hR hRMb hRMs4 hsmallT hsmallT0 hRMθs hRMθc hRMc hRMa hRMq hRMq2 hRMs8 hRMc8 hRMd2 hRMds hRMp2 hRMps hRMsum hRMsum2 hRMss hR1 hRM2 hRMn hcutS hε0 hε hΘ hδ₁0 hδ₁L hδ₁θ hRMs₁ hRM1₁ hRMF hc hc0 ha
       hy₁ hy' hx₁ hΓ hΛm hβ0 hβ1 hKs hKb hmod ν).trans (le_of_eq (by ring))) hy hz
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(viii) with (v), `eq:propagator-second-holder` for `G` with `∇^*` on the left and `∇` on the
 source, on the torus** (FINDINGS F504; `srcG_fw_decomp`, `Gs_holder_second_bw_torus` for each piece). -/
 theorem Gs_holder_second_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :

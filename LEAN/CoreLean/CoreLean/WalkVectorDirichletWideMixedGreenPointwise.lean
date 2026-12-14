@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 5000000 in
 -- Select a shared rate for the mixed first term, remainder, and gradient row.
 /-- The mixed Green terms are absolutely summable pointwise on the
 original lattice, with uniform decay down to the one-site output scale. -/

@@ -24,8 +24,6 @@ set_option quotPrecheck false in
 local notation "layerUnit[" S "," hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
 /-- Compressing the uncorrected physical precision preserves its strict
 positivity on the real supported space. -/
 theorem retainedFluctuation_uncorrected_precision_positive {G : GaugeGroup N} (hG : G.LieInput)
@@ -40,8 +38,6 @@ theorem retainedFluctuation_uncorrected_precision_positive {G : GaugeGroup N} (h
   have hRaw : 0 < (B (Δ A) A).re := (hPos.2.2.2.2.2 A hPA hA.2 hA0).2
   rw [hPA, ← CriticalSequence.piF1_symm, hPA]
   rwa [show B A (Δ A) = B (Δ A) A from pairForm1_symm _ _ _]
-
-set_option maxRecDepth 4096 in
 /-- Strict positivity of the corrected Green inverse gives strict
 positivity of its supported real precision. -/
 theorem retainedFluctuation_precision_positive_of_green {G : GaugeGroup N} (hG : G.LieInput)
@@ -63,9 +59,6 @@ theorem retainedFluctuation_precision_positive_of_green {G : GaugeGroup N} (hG :
     exact hA0 hEq.symm
   have h := hPositive (T A) (hReal A hA) hTA
   rwa [hEq] at h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 /-- The real covariance clause at the physical current, with coefficients
 and unit witnesses taken on the actual retained geometry. -/
 theorem retainedFluctuation_real_covariance_at_current {G : GaugeGroup N} (hG : G.LieInput)

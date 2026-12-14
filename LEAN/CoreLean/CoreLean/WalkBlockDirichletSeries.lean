@@ -50,8 +50,6 @@ theorem blockSiteInverse_op (hK : IsUnit (ckern (piB T hG D) M)) :
   simp only [mul_apply_eq_comp, blockInvD]
   rw [cinv_P (piB_idem T hG D)]
   exact cinv_T_P (piB_idem T hG D) hK f
-
-set_option maxHeartbeats 3000000 in
 -- Restriction to the data index type is a left inverse of extension to sites.
 /-- Invertibility of the site corner implies invertibility of the actual
 compressed data kernel. Their inverses agree after carrying the data
@@ -130,8 +128,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
 local notation "Sites" => Site (SequenceAverages.N0 S) → Mat
 local notation "Op" => Module.End ℂ Sites
-
-set_option maxHeartbeats 2800000 in
 -- The first identity is passed from endomorphisms to continuous endomorphisms.
 /-- The Dirichlet block-inverse series. Strict contraction of the block
 remainder gives invertibility on the retained data and the Neumann

@@ -25,9 +25,6 @@ private theorem cutoff_le {U V : Config N (SequenceAverages.N0 S)} {y : Bp S} {�
     (hM : M ≤ M') : ScalarCutoffHolderBound U V y β v M' :=
   ⟨hv.1.trans hM, hv.2.trans
     (mul_le_mul_of_nonneg_left hM (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _))⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 private theorem green_bounds_mono {U V : Config N (SequenceAverages.N0 S)} {F : Module.End ℂ Forms}
     {δ δ' B B' β₀ ε Bβ B'₀ B'β : ℝ} (hδ : δ' ≤ δ) (hB : 0 ≤ B) (hBB' : B ≤ B')
     (hBβ : 0 ≤ Bβ) (hB'₀ : 0 ≤ B'₀) (hB'β : 0 ≤ B'β)
@@ -69,9 +66,6 @@ private theorem layer_bounds_mono {G : GaugeGroup N} (hG : G.LieInput)
   have hp := p.val.ac_pos.le
   have hB' : 0 ≤ B' := hB.trans hBB'
   exact (h c p Z hZ).trans (by gcongr)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 private theorem minimiser_bounds_mono {G : GaugeGroup N} {ΩD : Set (Tor (ellT S.L S.mT))}
     {U V : Config N (SequenceAverages.N0 S)} {H : (LBond S → Mat) →ₗ[ℂ] Forms}
     {δ δ' B B' : ℝ} {Bβ : ℝ → ℝ} (hδ : δ' ≤ δ) (hB : 0 ≤ B) (hBB' : B ≤ B')
@@ -90,9 +84,6 @@ private theorem minimiser_bounds_mono {G : GaugeGroup N} {ΩD : Set (Tor (ellT S
   have hK := hBβ β₀ (hb.trans hb') hβ₀
   apply cutoff_le (hg β β₀ hb hb' hβ₀ ζ Z₀ Zβ hZ₀ hZβ hζ i κ b)
   gcongr
-
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 5000000 in
 -- Only the estimates in the four-clause conjunction depend on the two constants.
 theorem retained_landau_operators_at_mono {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
@@ -115,9 +106,6 @@ theorem retained_landau_operators_at_mono {G : GaugeGroup N} (hG : G.LieInput)
     obtain ⟨hπ, h₁⟩ := hGreen β ε hβ hβ' hε hε'
     exact ⟨green_bounds_mono hδ hB hBB' hBβ hB'₀ hB'β hπ,
       green_bounds_mono hδ hB hBB' hBβ hB'₀ hB'β h₁⟩
-
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 3500000 in
 theorem retained_fluctuation_claims_mono {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
     {X J : Forms} {δ δ' B B' : ℝ}
@@ -159,9 +147,6 @@ def RetainedLandauAndFluctuationTheorems {G : GaugeGroup N} (hG : G.LieInput)
         (S.L : ℝ)^S.mM * α₀ + α₁ + γ ≤ a₂ →
         RetainedLandauOperatorsAt hG ΩD U X J γ δ₁ B₁ Bβ Bmix ∧
           RetainedFluctuationClaims hG ΩD U X J B₁ δ₁
-
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 6800000 in
 -- Increase the geometric thresholds and trim the two estimates to common constants.
 /-- The fluctuation propagator and Landau operators on the same wide pair,
 with shared constants as in the manuscript. -/

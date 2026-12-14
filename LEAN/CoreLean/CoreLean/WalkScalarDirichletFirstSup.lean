@@ -32,8 +32,6 @@ lemma scalar_walk_first_sup_coeff_nonneg (S : SeqDom) (N j : ℕ) {δ α C : ℝ
     positivity
   unfold Cuw1
   positivity
-
-set_option maxHeartbeats 4100000 in
 -- The source and output stencils are evaluated in the same clipped frame.
 /-- Both placements of a first difference on the clipped scalar
 factor, with a source supported in a single block. -/
@@ -130,8 +128,6 @@ theorem scalar_dirichlet_factor_first_sup (U : Config N (SequenceAverages.N0 S))
   change ‖Dd b U κ ((H * K * H) f) x‖ ≤ _ ∧ ‖(H * K * H) (Dd b U κ f) x‖ ≤ _
   rw [hG]
   exact ⟨hbound _ _ hdfG hdf, hbound _ _ (congrFun hfdG x) hfd⟩
-
-set_option maxHeartbeats 3600000 in
 -- The finite sum splits the input into the actual source blocks of the cube.
 /-- The differentiated first factor on all blocks in the scalar
 sup norms. -/

@@ -476,8 +476,6 @@ lemma sum_le_192 {Ts : Finset S.Idx} (hcard : Ts.card ≤ 192) {g : S.Idx → �
   refine (Domains.abs_sum_le_card (S := S) h).trans ?_
   have : (Ts.card : ℝ) ≤ 192 := by exact_mod_cast hcard
   nlinarith
-
-set_option maxHeartbeats 2000000 in
 /-- **(ii), the second bound**: at a point `x` of the Dirichlet domain and for steps `‖u‖_∞, ‖v‖_∞ ≤ η`, the
 second difference of `h_□` is at most `(1000B + 6·10⁶A²)L²η²/s_j²`. -/
 theorem pu_second {C1 C2 : ℝ} (hC10 : 0 ≤ C1) (hC1 : ∀ x y, |prof x - prof y| ≤ C1 * |x - y|) (hC20 : 0 ≤ C2)

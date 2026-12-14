@@ -34,8 +34,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 3200000 in
 /-- **The second-order bound of `G'` for a divergence source** in the frame. -/
 theorem sec_div {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -52,8 +50,6 @@ theorem sec_div {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
   have h := Hb.second rfl hβ0 hβ1 hΛm (fun k μ a b hab => hgm μ a b hab) hy hx ν
   simp only [nsq_one, zero_add] at h
   exact h
-
-set_option maxHeartbeats 12800000 in
 /-- **The second-order bound of `G'` for a source of forward differences** in the frame. -/
 theorem sec_fw {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -126,9 +122,6 @@ theorem sec_fw {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T
       ≤ ∑ _w ∈ Wset T y', Tb := Finset.sum_le_sum hpiece
     _ = ((Wset T y').card : ℝ) * Tb := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ NW T * Tb := mul_le_mul_of_nonneg_right (card_Wset T H.hRM8 hRM1 y') hT0
-
-
-set_option maxHeartbeats 6400000 in
 /-- **A bound for the sources supported within `2a_{j(y')}` of `y'`** from the bounds for the sources supported in
 one block: the restrictions to the blocks, whose centres lie at the weighted distance `≤ 8L + 2` of `y'`
 (`dF_cube_le`, `dF_bc_le`), and the number of these blocks by `eq:summation` with `α = 1/2`. -/
@@ -211,8 +204,6 @@ def KDV1 (T : SeqDom) (N : ℕ) (δ α₁ β Λ Λm : ℝ) : ℝ :=
     (NW T * (SFBHyp.C2nd T N 1 δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ β *
         Real.exp (7 / 8 * δ * (16 * (T.L : ℝ) ^ 2 + T.L)) * (Lw T α₁ Λ Λm + 2 * Λ)) +
       SFBHyp.C2nd T N 1 δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ β * (Λm + Λ))
-
-set_option maxHeartbeats 12800000 in
 /-- **`|𝒟G'𝒟'w(x)|`** for a form `w` supported in `Δ̃(y')`, bounded by `Λ`, with the modulus `Λ_m` at the scale `j(y')`
 and the exponent `β ≤ 1/2`, either kind of difference on either side. -/
 theorem sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}

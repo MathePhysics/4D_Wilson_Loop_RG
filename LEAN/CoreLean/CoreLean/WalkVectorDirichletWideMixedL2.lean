@@ -40,8 +40,6 @@ private theorem scalar_projection_rows_rate_mono {S : SeqDom} {G : GaugeGroup N}
       (fun y _ => mul_nonneg hbL (zpow_pos (aB_pos _ y) _).le) hσ h₄⟩
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5400 in
-set_option maxHeartbeats 4500000 in
 /-- The retained Green operator has the physical block bounds for its
 values, both signed first derivatives, and all mixed sign pairs. -/
 theorem retained_vector_walk_mixed_l2_of_boundary

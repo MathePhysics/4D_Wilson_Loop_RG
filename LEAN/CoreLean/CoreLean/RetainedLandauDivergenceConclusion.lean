@@ -22,8 +22,6 @@ local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
 /-- All three retained divergence-form conclusions once the scalar average
 preserves the retained space and the enlarged-cube transport bounds hold. -/
 theorem retained_landau_divergence_of_physical_bounds_positive {G : GaugeGroup N} (hG : G.LieInput)

@@ -84,8 +84,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The frame bounds for sources supported in `Δ̃(y'')`**: with
 `M = 2C_*(a_{j''}L‖f‖₂ + ‖gg‖₂)`, `‖wG'(f + D^*gg)‖₂ ≤ a_je^{2δ}e^{-δd(y, y'')}‖w‖_∞M` and
 `‖w𝒟G'(f + D^*gg)‖₂ ≤ 12Le^{2δ}e^{-δd(y, y'')}‖w‖_∞M`. -/
@@ -160,8 +158,6 @@ theorem fr_tilde {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0
       calc _ ≤ 3 * T.L * (Real.exp (2 * δ) * Real.exp (-(δ * T.dF y y'')) * Hw) * M :=
             mul_le_mul_of_nonneg_left (by linarith) (by positivity)
         _ ≤ _ := mul_le_mul_of_nonneg_right h3 hM0
-
-set_option maxHeartbeats 6400000 in
 /-- **The frame bounds of `G'𝒟'f₁`** for `f₁` supported in `Δ(y')`, either kind. -/
 theorem fr_GD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -246,8 +242,6 @@ theorem fr_GD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T)
         12 * T.L * (Real.exp (2 * δ) * (Real.exp (δ * (T.L + 2)) * Real.exp (-(δ * T.dF y y'))) * Hw) := by
       gcongr
     exact mul_le_mul h1 hM hM0 (by positivity)
-
-set_option maxHeartbeats 6400000 in
 /-- **The frame bounds of `G'μ`** for `μ` supported in `Δ(y') - sh`. -/
 theorem fr_Gsh {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -333,8 +327,6 @@ lemma l2_Tsh {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) 
       simp only [hmul, Tsh, e, ite_true]
     simp only [e2]
     exact this
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:walk-units`(iv), `‖g𝒟Fλ‖₂`**, in the frame, either kind. -/
 theorem L2_DF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
@@ -390,8 +382,6 @@ theorem L2_DF {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T)
   calc _ ≤ _ := add_le_add b1 b2
     _ ≤ _ := add_le_add c1 c2
     _ = _ := by ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `‖g𝒟F𝒟'λ‖₂`**, in the frame, differences of either kinds. -/
 theorem L2_DFD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}

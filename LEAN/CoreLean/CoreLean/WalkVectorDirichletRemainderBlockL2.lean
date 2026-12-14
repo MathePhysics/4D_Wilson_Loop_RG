@@ -20,8 +20,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2900000 in
 -- Interpolate the forward and transposed single-block supremum estimates.
 /-- The zero-order block Hilbert–Schmidt kernel bound for the actual
 compressed remainder. Both rows come from the forward and transposed
@@ -120,8 +118,6 @@ theorem vector_dirichlet_remainder_block_l2
   dsimp only [B]
   rw [show √((N : ℝ) ^ 3) * (48 * (Real.sqrt N * b) * Real.exp (-(δ * S.dF y.1 p.1))) =
     48 * (√((N : ℝ) ^ 3) * Real.sqrt N) * b * Real.exp (-(δ * S.dF y.1 p.1)) by ring, hs]
-
-set_option maxHeartbeats 2600000 in
 /-- Small forward and transposed factor bounds imply both the operator norm
 contraction and the Hilbert–Schmidt block row of the compressed remainder. -/
 theorem vector_dirichlet_remainder_contracting_rows
@@ -183,8 +179,6 @@ theorem vector_dirichlet_remainder_contracting_rows
   have hRows := vector_dirichlet_remainder_block_l2 hG hM hR hme heM hD U hU hM3 hb hcR hSum hSq
     hGS hMS hCube hV hVt
   exact ⟨hNorm, hRows⟩
-
-set_option maxHeartbeats 2700000 in
 -- The same smallness condition gives the block-profile contraction and the fine-form operator contraction.
 /-- The mixed Hilbert–Schmidt bound for the actual vector Green
 operator with the zero-order remainder bounds discharged from the

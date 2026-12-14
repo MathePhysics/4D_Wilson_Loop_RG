@@ -26,8 +26,6 @@ variable {N n : ℕ} [NeZero n]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 1600000 in
 /-- **The second inequality of `eq:unit-conversion`, the point of `Ω_i` near the end of the path.** -/
 theorem holderNorm_cmp_end2 (T : Lattices.SeqDom) {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     (hX : RegField T X α₁) (hα0 : 0 ≤ α₁) (hα : 32 * T.L * α₁ ≤ 1)

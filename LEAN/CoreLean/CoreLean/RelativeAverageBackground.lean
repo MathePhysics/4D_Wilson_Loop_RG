@@ -32,7 +32,6 @@ lemma boxBond_le_norm {n : ℕ} [NeZero n] {y : Site n} {h : ℕ} {μ : Fin 4} (
     ∀ ρ z, BoxBond y h μ ρ z → ‖A' ρ z‖ ≤ ‖A'‖ := fun ρ z _ =>
   (norm_le_pi_norm (A' ρ) z).trans (norm_le_pi_norm A' ρ)
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average`(viii), the holomorphy of `Q` and `C` in `A'`**: there is `c > 0`, depending on `L` and `G`
 only, such that for a gauge field `U` whose plaquettes on the blocks of the bond are at most `α₀ ≤ c`, the maps
 `A' ↦ Q(e^{iaA'}U)B` (every `B`) and `A' ↦ C(e^{iaA'}U; B)` (`‖B‖ < c`) are holomorphic on `{‖A'‖ < c}`. -/
@@ -99,7 +98,6 @@ theorem Q_C_background_holo (h : ℕ) (μ : Fin 4) :
   rw [e]
   exact hsl.sub ((hQ B).const_smul (((2 * h + 1 : ℕ) : ℂ)))
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average`(viii), the holomorphy of `Q'` in `A'`**: for a gauge field `U` whose plaquettes on the
 blocks of the bond are at most `α₀ ≤ c`, the map `A' ↦ Q'(e^{iaA'}U)λ` at either end of the bond is holomorphic on
 `{‖A'‖ < c}`, for every `0`-form `λ`. -/
@@ -120,18 +118,18 @@ theorem Q'_background_holo (h : ℕ) (μ : Fin 4) :
     have hA'n : ‖A'‖ < cg := mem_ball_zero_iff.1 hA'
     have hg := hz A' hA'n
     refine DifferentiableAt.differentiableWithinAt ?_
-    unfold blockAvg Ad
-    refine DifferentiableAt.const_smul (𝕜 := ℂ) (c := (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹) ?_
-    refine DifferentiableAt.fun_sum (𝕜 := ℂ) (u := Finset.univ) (A := fun (x : Pts h) (A' : Fin 4 → Site n → Mat) =>
-      ((trans (moveC U A') z h x : GLN) : Mat) * lam (ofs z (offP h x)) *
-        (((trans (moveC U A') z h x)⁻¹ : GLN) : Mat)) fun x _ => ?_
-    have ht := trans_moveC_differentiableAt hg x
-    exact (ht.mul (differentiableAt_const _)).mul (inv_differentiableAt ht)
+    have hsum : DifferentiableAt ℂ (fun A' : Fin 4 → Site n → Mat => ∑ x : Pts h,
+        Ad (trans (moveC U A') z h x) (lam (ofs z (offP h x)))) A' := by
+      refine DifferentiableAt.fun_sum (𝕜 := ℂ) (u := Finset.univ) (A := fun (x : Pts h) (A' : Fin 4 → Site n → Mat) =>
+        ((trans (moveC U A') z h x : GLN) : Mat) * lam (ofs z (offP h x)) *
+          (((trans (moveC U A') z h x)⁻¹ : GLN) : Mat)) fun x _ => ?_
+      have ht := trans_moveC_differentiableAt hg x
+      exact (ht.mul (differentiableAt_const _)).mul (inv_differentiableAt ht)
+    exact hsum.const_smul (((2 * h + 1 : ℕ) : ℂ) ^ 4)⁻¹
   refine ⟨hAd y fun A' hA' => ?_, hAd (cPlus y μ h) fun A' hA' => ?_⟩
   · exact (hgood U hU hn y α₀ ‖A'‖ hα₀ (norm_nonneg _) hα₀c hA'.le hplq A' (boxBond_le_norm A')).1
   · exact (hgood U hU hn y α₀ ‖A'‖ hα₀ (norm_nonneg _) hα₀c hA'.le hplq A' (boxBond_le_norm A')).2.1
 
-set_option maxHeartbeats 4000000 in
 /-- **The Lipschitz continuity of the derivative of a remainder in the parameter** (the second half of the Lipschitz
 continuity of `C_n` in `a_jA'`, `prop:relative-average-order`(v)): under the hypotheses of `remainder_lip`, the
 derivatives of the remainders in a direction `δ` satisfy
@@ -264,7 +262,6 @@ lemma forms_zero (h nl : ℕ) (μ : Fin 4) (nn : ℕ → ℕ) [∀ l, NeZero (nn
       · rw [restrictF_box_apply' _ hb]; rfl
     rw [hz, relLog_zero]
 
-set_option maxHeartbeats 1000000 in
 /-- The forms of the pairs `(a, w)` are jointly holomorphic at `p₀`, for backgrounds `e^{iA'(a)_l}U_l` with fluctuations
 holomorphic at `p₀.1` (`forms_differentiableAt_pair` over the product of the spaces of the forms of the level `0`). -/
 theorem forms_pair_at (h : ℕ) :
@@ -317,7 +314,6 @@ theorem forms_pair_at (h : ℕ) :
     (fun l hl ρ x' hx' r0 r1 p => hrel l hl ρ x' hx' r0 r1 p) h4
   exact key
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average-order`(v), the Lipschitz continuity of `C_n` in `a_jA'`**: for families
 `a ↦ A'(a)_l` of fluctuations of the backgrounds `V(a)_l = e^{iA'(a)_l}U_l`, holomorphic on the ball of radius `R₁`, and
 the forms `B(a, w)_{l+1} = (1/i) log 𝓜_{V(a)_l}(B(a, w)_l)` with `B(a, w)_0 = w`, all of them smaller than `c` on the

@@ -42,8 +42,6 @@ def RetainedFluctuationRealGaussianClaims {G : GaugeGroup N} (hG : G.LieInput)
   Set.range (fun A : X => C A.1) = (Z : Set Forms) ∧
   RetainedFluctuationGaussianMeasureClaims hG ΩD V J
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 private theorem retainedFluctuation_gaussian_measure_of_forms {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms) :
     let X := retainedRealForms hG ΩD
@@ -59,24 +57,20 @@ private theorem retainedFluctuation_gaussian_measure_of_forms {G : GaugeGroup N}
       ∀ x ∈ Z, B x (T (C A)) = B x A) →
     RetainedFluctuationGaussianMeasureClaims hG ΩD V J := by
   intro X Z C T B Bz hPair hSymm hPos hForms
-  unfold RetainedFluctuationGaussianMeasureClaims
-  intro _ _ _ _ haar hHaar Tdens density normalizer μ
+  dsimp only [RetainedFluctuationGaussianMeasureClaims]
+  intro haar hHaar
   obtain ⟨hProb, hMoment⟩ := retainedFluctuation_measure_of_representer hG ΩD V J
     hSymm hPos haar hHaar
   refine ⟨hProb, fun K hK => ?_⟩
   obtain ⟨hCK, hForm, hSource⟩ := hForms K hK
   let w : Z := ⟨C K, hCK⟩
-  have hSource' (x : Z) : Bz x w = (B x.1 K).re :=
-    (hPair x w).trans (congrArg Complex.re (hSource x.1 x.2))
-  have hForm' : Bz w w = (B K (C K)).re :=
-    (hPair w w).trans (congrArg Complex.re hForm)
+  have hw : (w : Forms) = C K := rfl
+  have hSource' (x : Z) : Bz x w = (B x.1 K).re := by rw [hPair x w, hw, hSource x.1 x.2]
+  have hForm' : Bz w w = (B K (C K)).re := by rw [hPair w w, hw, hForm]
   have h := hMoment K w hSource'
-  change (∫ A : Z, Real.exp ((B A.1 K).re) ∂μ) = Real.exp (Bz w w / 2) at h
   rw [hForm'] at h
   exact h
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 -- Restrict the real precision to the constrained space and apply the normalized Haar identity.
 /-- Clause (iii) from real support preservation and positive precision
 at the physical current. The Haar measure may have any normalization. -/
@@ -106,19 +100,19 @@ theorem retainedFluctuation_real_covariance_and_gaussian {G : GaugeGroup N} (hG 
   obtain ⟨hRange, hForms⟩ := retainedFluctuation_real_range_and_form hG ΩD V J hFine
     hFX hTX hPZ hFix hCF hFCt hPos
   unfold RetainedFluctuationRealGaussianClaims
-  refine ⟨fun A _ A' _ => congrArg Complex.re
-    (retainedFluctuationCovariance_symm hG ΩD V J hUnits hFine hLayer A A'),
+  refine ⟨fun A _ A' _ => by
+    rw [retainedFluctuationCovariance_symm hG ΩD V J hUnits hFine hLayer A A'],
     fun A hA => (hForms A hA).2.1, hRange, ?_⟩
   let Bz := retainedFluctuationDensityPair hG ΩD V J
-  have hPair (x y : Z) : Bz x y = (B x.1 (T y.1)).re :=
-    congrArg Complex.re (retainedFluctuation_precision_pair_real hG ΩD V J hRM hMargin hLie x y)
+  have hPair (x y : Z) : Bz x y = (B x.1 (T y.1)).re := by
+    simp only [Bz, B, T, retainedFluctuationDensityPair, LinearMap.mk₂_apply]
+    rw [retainedFluctuation_precision_pair_real hG ΩD V J hRM hMargin hLie x y]
   have hSymm (x y : Z) : Bz x y = Bz y x := by
-    rw [hPair, hPair]
-    exact congrArg Complex.re
-      ((pairForm1_symm _ _ _).trans (retainedFluctuationFinePrecision_symm hG ΩD V J hUnits hFine _ _))
+    rw [hPair, hPair, (pairForm1_symm _ _ _).trans (retainedFluctuationFinePrecision_symm hG ΩD V J hUnits hFine _ _)]
   have hPosZ (x : Z) (hx : x ≠ 0) : 0 < Bz x x := by
     rw [hPair]
     exact hPos x.1 x.2.1.1 (fun h => hx (Subtype.ext h))
+  dsimp only [X, Z, C, T, B, Bz] at hPair hSymm hPosZ hForms
   exact retainedFluctuation_gaussian_measure_of_forms hG ΩD V J hPair hSymm hPosZ
     (fun K hK => ⟨(hForms K hK).1, (hForms K hK).2.2⟩)
 

@@ -21,8 +21,6 @@ namespace ParamDeriv
 
 variable {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [NormedAddCommGroup Y] [NormedSpace ℂ Y]
   [NormedAddCommGroup Z] [NormedSpace ℂ Z]
-
-set_option maxHeartbeats 4000000 in
 /-- **The derivative in `y` of a jointly holomorphic map is holomorphic in `x`.** -/
 theorem deriv_param_differentiableOn [CompleteSpace Z] {f : X × Y → Z} {r₁ r₂ M : ℝ} (hr₁ : 0 < r₁)
     (hr₂ : 0 < r₂) (hf : DifferentiableOn ℂ f (ball (0 : X) r₁ ×ˢ ball (0 : Y) r₂))
@@ -181,8 +179,6 @@ theorem deriv_param_differentiableOn [CompleteSpace Z] {f : X × Y → Z} {r₁ 
     |>.differentiableWithinAt
   have hz1 : z ∈ ball (0 : X) r₁ := hsub z hz (mem_ball_self (by linarith))
   exact ((hQd n).differentiableAt (isOpen_ball.mem_nhds hz1)).hasFDerivAt
-
-set_option maxHeartbeats 4000000 in
 /-- **The derivative of a holomorphic map is holomorphic**: for `φ` holomorphic on `{‖x‖ < R}` and bounded,
 `x ↦ φ'(x)v` is holomorphic on `{‖x‖ < R/4}`, by `deriv_param_differentiableOn` for `(x, y) ↦ φ(x + y)`. -/
 theorem fderiv_apply_differentiableOn [CompleteSpace Z] {φ : X → Z} {R M : ℝ} (hR : 0 < R)
@@ -213,8 +209,6 @@ theorem fderiv_apply_differentiableOn [CompleteSpace Z] {φ : X → Z} {R M : �
   rw [ContinuousLinearMap.comp_id] at hc
   show fderiv ℂ φ x v = fderiv ℂ (fun y => F (x, y)) 0 v
   rw [show (fun y => F (x, y)) = φ ∘ (fun y => x + y) from rfl, hc.fderiv]
-
-set_option maxHeartbeats 4000000 in
 /-- **The second derivative of a map of the second order**: for `φ` holomorphic on `{‖x‖ < r}` with `‖φ(x)‖ ≤ K‖x‖²`
 there, the mixed second derivative at `0` satisfies `‖∂_X(φ'(·)Y)(0)‖ ≤ (16/3)K‖X‖‖Y‖`: on `{‖x‖ < R}`, `R < r`, the map is
 at most `KR²`, so `‖φ'(x)Y‖ ≤ (4/3)KR‖Y‖` for `‖x‖ < R/4` by Cauchy's estimate, and Cauchy's estimate again on
@@ -271,8 +265,6 @@ theorem half_ball_lip {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [
   exact (convex_closedBall (0 : E) (R / 2)).norm_image_sub_le_of_norm_fderiv_le
     (fun z hz => hf.differentiableAt (isOpen_ball.mem_nhds (hsub hz))) hder
     (by rw [mem_closedBall, dist_zero_right]; exact hy) (by rw [mem_closedBall, dist_zero_right]; exact hx)
-
-set_option maxHeartbeats 4000000 in
 /-- **The derivative of a holomorphic map is Lipschitz in the operator norm**: for `φ` holomorphic on `{‖x‖ < r}` and at
 most `M`, `‖φ'(x) - φ'(x')‖ ≤ (32/3)(M/r²)‖x - x'‖` for `‖x‖, ‖x'‖ ≤ r/8`, from Cauchy's estimate for the holomorphic
 maps `x ↦ φ'(x)w` (`fderiv_apply_differentiableOn`, `lip_half_ball`). -/
@@ -299,8 +291,6 @@ theorem fderiv_lip [CompleteSpace Z] {φ : X → Z} {r M : ℝ} (hr : 0 < r)
   show ‖fderiv ℂ φ x w - fderiv ℂ φ x' w‖ ≤ _
   calc ‖fderiv ℂ φ x w - fderiv ℂ φ x' w‖ ≤ 2 * (4 / 3 * M * ‖w‖ / r) / (r / 2 / 2) * ‖x - x'‖ := hl
     _ = 32 / 3 * (M / r ^ 2) * ‖x - x'‖ * ‖w‖ := by field_simp; ring
-
-set_option maxHeartbeats 4000000 in
 /-- **The chain rule of the second order** along a curve through `0`: for `φ` holomorphic and bounded on `{‖x‖ < r}`
 and `b` with `b(0) = 0`, `b'(0) = b₁`, `(b')'(0) = b₂`, the map `s ↦ φ'(b(s))b'(s)` has the derivative
 `∂_{b₁}(φ'(·)b₁)(0) + φ'(0)b₂` at `0`. The decomposition `φ'(b(s))b'(s) = φ'(b(s))b₁ + φ'(0)(b'(s) - b₁) +

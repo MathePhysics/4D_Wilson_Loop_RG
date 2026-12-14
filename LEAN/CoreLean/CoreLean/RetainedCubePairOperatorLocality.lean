@@ -343,8 +343,6 @@ private theorem retained_pair_corrected_inverse_congr (P T T' C : Module.End ℂ
     (hT : P * T * P = P * T' * P) : cinv P (T - C) = cinv P (T' - C) := by
   apply cinv_congr'
   simp only [mul_sub, sub_mul, hT]
-
-set_option maxRecDepth 4096 in
 /-- Both entries of the pair may be changed away from the collar
 without changing the physical Dirichlet operators. -/
 theorem retained_pair_operator_locality (hG : G.LieInput) (ΩD : Set Torus) (V V' : Cfg) (J J' : Forms)

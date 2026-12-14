@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 5500000 in
 /-- Both signed output gradients satisfy the background-field cutoff
 estimates at the output block and final lattice scales, including one-site
 blocks and exponent zero. -/

@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 4500000 in
 -- The pointwise Green bound controls the two changes of transported norm.
 /-- The mixed vector Green estimate on the canonical extension holds
 in the local Hölder norms of the real background. The source exponent

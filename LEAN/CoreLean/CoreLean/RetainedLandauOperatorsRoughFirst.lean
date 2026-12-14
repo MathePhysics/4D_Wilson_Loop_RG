@@ -24,7 +24,6 @@ local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 
-set_option maxRecDepth 4096 in
 -- The field norm is sampled through linear evaluations of the value and gradient.
 private theorem dirichletWeightedFieldNorm_le_of_double
     (V : Config N (SequenceAverages.N0 S)) (ρ : ℝ) (base : Bp S) (A : Forms) {C : ℝ}
@@ -46,8 +45,6 @@ private theorem dirichletWeightedFieldNorm_le_of_double
     have h₀ : 0 ≤ wt[ρ,p,base] * spacing[p]^2 * ‖vectorSignedDiff b (aC S) V κ A i x‖ := by positivity
     linarith only [hp, h₀]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 -- The input uses the weaker norm of the rough solution, while the output gains all first derivatives.
 /-- The first correction after a bounded tensor divergence is bounded
 in the full weighted field norm, although the uncorrected input need not be. -/
@@ -188,8 +185,11 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
     refine (mul_le_mul_of_nonneg_left (hUψ.trans
       (mul_le_mul_of_nonneg_left (hVertex p).1 (by positivity))) (Real.exp_pos _).le).trans_eq ?_
     rw [show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, Real.rpow_intCast]
+    have hCancel (w K₁ s R : ℝ) (hw : w ≠ 0) : w * (K₁ * (s / w * R)) = K₁ * (s * R) := by
+      field_simp
+    rw [hCancel _ _ _ _ (Real.exp_pos _).ne']
     dsimp only [Kψ, H, Bcut, B, Z]
-    field_simp [(Real.exp_pos (ρ * dB S p base)).ne'] <;> ring
+    ring
   have hm (i : Fin 4) (x : Fine) : fineAveragingWeight S ρ 3 base x * ‖m i x‖ ≤ 6 * γ * Nₐ := by
     let p : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
     have hx : x ∈ block[p] := mem_blk_bc S x
@@ -199,12 +199,13 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
     have hh := (le_inv_mul_iff₀ (pow_pos (mul_pos (a0_pos S) (aB_pos S p)) 3)).1 h
     convert hh using 1 <;> ring
   have hMNorm := retained_landau_reference_green_weighted hG hProp hρ hρr' hScale' hB₀ hSum' base m
-    (6 * γ * Nₐ) (by positivity) hm
+    (6 * γ * Nₐ) (mul_nonneg (mul_nonneg (by norm_num) hγ) hNₐ) hm
+  have hKγN : 0 ≤ Kψ * γ * Nₐ := mul_nonneg (mul_nonneg hKψ hγ) hNₐ
   have hDNorm : dirichletWeightedFieldNorm V ρ base (F (D0L (aC S) V ψ)) ≤ Kgrad * (Kψ * γ * Nₐ) := by
     apply dirichletWeightedFieldNorm_of_pointwise
     intro p i x hx
     have h := retained_vector_scalar_gradient_weighted hG hProp.vector hρ hρr' hScale' hRM
-      (hε.trans hεβ) hBβ hB'₀ p base x hx (hSum' p) ψ (by positivity : 0 ≤ Kψ * γ * Nₐ) hψ i
+      (hε.trans hεβ) hBβ hB'₀ p base x hx (hSum' p) ψ hKγN hψ i
     have hsp (j : ℝ) : 0 ≤ spacing[p]^j :=
       Real.rpow_nonneg (mul_nonneg (a0_pos S).le (aB_pos S p).le) j
     constructor
@@ -214,7 +215,7 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity)) hc
       calc
         _ ≤ Kgrad * spacing[p]^(-1 : ℝ) * (Kψ * γ * Nₐ) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-1))) (by positivity)
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-1))) hKγN
         _ = _ := by ring
     · intro b κ
       refine (h.2 b κ).trans ?_
@@ -223,7 +224,7 @@ theorem retained_landau_first_rough_correction {G : GaugeGroup N} (hG : G.LieInp
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity)) hc
       calc
         _ ≤ Kgrad * spacing[p]^(-2 : ℝ) * (Kψ * γ * Nₐ) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-2))) (by positivity)
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoeff (hsp (-2))) hKγN
         _ = _ := by ring
   refine ⟨hAw, hDL, hm, hψ, ?_⟩
   apply dirichletWeightedFieldNorm_le_of_double

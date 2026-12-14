@@ -36,8 +36,6 @@ private lemma vectorSiteScale_norm (s : Fine → ℝ) (hs : ∀ x, 0 ≤ s x)
     (A : Form) (i : Fin 4) (x : Fine) :
     ‖vectorSiteScale s A i x‖ = s x * ‖A i x‖ := by
   rw [vectorSiteScale_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg (hs x)]
-
-set_option maxHeartbeats 1500000 in
 -- Conjugate the physical spacings before using the existing block summation.
 /-- The actual vector Green operator maps weighted sources of order
 minus three to values of order minus one. -/

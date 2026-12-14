@@ -16,8 +16,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-set_option maxHeartbeats 1000000 in
 -- Compare the two lattice-stencil expressions componentwise.
 private theorem vectorDfw_HL (U : Config N (SequenceAverages.N0 S)) (a : ℂ)
     (ν : Fin 4) (h : Fine → ℝ) (v : Forms) :
@@ -29,8 +27,6 @@ private theorem vectorDfw_HL (U : Config N (SequenceAverages.N0 S)) (a : ℂ)
   simp only [vectorDfw_apply, HL_apply, Pi.add_apply, Dfw, hmul, Ad_smul]
   push_cast
   module
-
-set_option maxHeartbeats 2400000 in
 -- The undifferentiated Green term pays for the cutoff slope at the output spacing.
 /-- A single clipped vector factor with a forward output difference.
 The coefficient contains one physical source-block spacing. -/
@@ -157,8 +153,6 @@ theorem stencil_block_copy (hM3 : 3 ≤ S.mM)
     have hbc := (bc_local_eq hM hR hqt hme heM (hnear x hb)).trans hb
     have hm := mem_blk_bc T x
     rwa [hbc] at hm
-
-set_option maxHeartbeats 3200000 in
 -- Only an output block touching the cutoff or its forward translate contributes.
 /-- The differentiated retained Green factor on original blocks,
 with its explicit cutoff stencil and physical source spacing. -/
@@ -362,8 +356,6 @@ theorem vector_dirichlet_first_approx_Dfw_l2
   have hc : (((Finset.univ.filter fun q : (WalkBridge.toScales S hM hR).Idx =>
       y ∈ ptsB hM hR q).card : ℕ) : ℝ) ≤ 48 := by exact_mod_cast card_ptsB_le hM hR hM3 y
   exact mul_le_mul_of_nonneg_right hc hW
-
-set_option maxHeartbeats 2100000 in
 -- The source spacing of the differentiated Green factor cancels the inverse source profile.
 /-- Apply the differentiated first approximation to a form with an
 inverse-spacing block profile. The output has order zero in the

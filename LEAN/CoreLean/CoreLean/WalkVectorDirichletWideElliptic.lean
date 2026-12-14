@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 7600000 in
 -- The quantified regional data exceed the constructor-name linter's limit.
 /-- Uniform retained elliptic data under the wide-field hypotheses.
 The constraint row has constant three and the local retained
@@ -180,8 +178,6 @@ theorem retained_vector_walk_elliptic_data_of_boundary
     (fun κ μ ν x y hx h => (hCurv κ μ ν x y hx h).2)⟩
   intro κ μ ν x y hx _ hContains
   exact (hCurv κ μ ν x y hx hContains).1.trans (mul_le_mul_of_nonneg_right (by norm_num) (by positivity))
-
-set_option maxHeartbeats 3600000 in
 theorem retained_curvature_observation_cube
     {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
     {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
@@ -244,8 +240,6 @@ theorem retained_vector_global_curvature_at_site
   let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
   change ‖((plaq U μ ν y : Matˣ) : Mat) - 1‖ ≤ ω * ((S.L : ℝ) ^ T.toDomSeq.sc x)⁻¹ at h
   rwa [hSc] at h
-
-set_option maxHeartbeats 5900000 in
 -- The nonzero cutoff supplies a retained cube containing the observation bond.
 /-- The local retained curvature bounds give the original-lattice
 bound on every retained observation bond. They also give the bound
@@ -314,10 +308,6 @@ theorem retained_vector_global_curvature
   have hPow : (S.L : ℝ) ^ T.toDomSeq.sc x ≤ (S.L : ℝ) ^ S.toDomSeq.sc x := pow_le_pow_right₀ hL hSc
   change _ ≤ ω * ((S.L : ℝ) ^ T.toDomSeq.sc x)⁻¹
   exact he.trans (mul_le_mul_of_nonneg_left (inv_anti₀ (pow_pos (by positivity) _) hPow) hω)
-
-
-set_option maxRecDepth 4400 in
-set_option maxHeartbeats 3300000 in
 /-- The given averaging derivative has the clipped-box bound. A
 positive-scale averaging bond belongs to the local sequence of a cube
 containing either of its ends on that layer. -/

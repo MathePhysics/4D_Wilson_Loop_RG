@@ -23,9 +23,6 @@ local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" x "]" => vectorBlockSpacing S x
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 7000000 in
 -- Transfer the weighted gauge and source data to the two-site neighborhood of each vertex.
 /-- The actual two weak sources of the supported Landau vertex satisfy
 the local orders needed for the scalar response. Only the order-minus-four

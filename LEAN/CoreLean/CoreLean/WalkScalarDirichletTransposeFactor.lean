@@ -90,8 +90,6 @@ private theorem transpose_factor_coefficient_le (T S : SeqDom) (N : ℕ) (δ C�
       mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left hm₁ (by positivity))
         (mul_le_mul_of_nonneg_left hm₂ (by positivity))) (by dsimp only [a]; positivity)
     _ = _ := by dsimp only [a, E, PE, Km1, Km2]; ring
-
-set_option maxHeartbeats 1450000 in
 -- The sign of the transposed factor comes from the commutator alone.
 /-- A transposed factor does not read a source supported on a block outside its
 cutoff stencil. -/
@@ -130,8 +128,6 @@ theorem scalar_dirichlet_transpose_factor_zero_of_source (U : Config N (Sequence
   change ntr (f x * P (R (G (H w))) x) = 0
   rw [piD_apply, hzero]
   simp [ntr]
-
-set_option maxHeartbeats 2150000 in
 -- The local inverse only reads the commutator on its retained sites.
 /-- Conjugate the concrete transposed factor to the small-field cube
 with the source projected onto the retained domain. -/
@@ -201,8 +197,6 @@ theorem scalar_dirichlet_transpose_factor_frame (U : Config N (SequenceAverages.
   funext x
   change (h x : ℂ) • Ad (u x) (K LV x) = Ad (u x) ((h x : ℂ) • K LV x)
   exact (Ad_smul _ _ _).symm
-
-set_option maxHeartbeats 2650000 in
 -- The centred second differences are only used at retained source sites.
 /-- The transposed factor has the ordinary pointwise bound with an inverse
 large-block size. -/
@@ -333,8 +327,6 @@ theorem scalar_dirichlet_transpose_factor_sup (U : Config N (SequenceAverages.N0
   rw [hTL, show Csc T N = Csc S N from rfl,
     show C2 T δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) = C2 S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) from rfl]
   ring
-
-set_option maxHeartbeats 2100000 in
 -- Split only into the input blocks that meet the transposed stencil.
 /-- The ordinary scalar transposed-factor kernel bound on all source blocks. -/
 theorem scalar_dirichlet_transpose_factor_blocks (U : Config N (SequenceAverages.N0 S))
@@ -387,8 +379,6 @@ theorem scalar_dirichlet_transpose_factor_blocks (U : Config N (SequenceAverages
     (blkPart_supp S.toDomSeq z.2 f) (nrmB_nonneg _ _) hbd
   exact (h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoef (Real.exp_pos _).le)
     (nrmB_nonneg _ _))).trans_eq (by ring)
-
-set_option maxHeartbeats 2650000 in
 -- The frame Holder inequality uses the same block and cutoff data as the pointwise inequality.
 /-- The reversed commutator factor in the transported local Holder norm. -/
 theorem scalar_dirichlet_transpose_factor_holder (U : Config N (SequenceAverages.N0 S))
@@ -552,8 +542,6 @@ theorem scalar_dirichlet_transpose_factor_holder (U : Config N (SequenceAverages
     show C2 T δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) = C2 S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) from rfl,
     show CTh T δ (Csc S N) = CTh S δ (Csc S N) from rfl]
   ring
-
-set_option maxHeartbeats 1950000 in
 -- The ordinary source decomposition is shared by the pointwise and Holder estimates.
 /-- The positive-exponent transposed-factor Holder bound for arbitrary input. -/
 theorem scalar_dirichlet_transpose_factor_holder_blocks (U : Config N (SequenceAverages.N0 S))

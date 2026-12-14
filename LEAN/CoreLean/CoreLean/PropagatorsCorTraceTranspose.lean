@@ -75,7 +75,6 @@ theorem fine_pair_single_right (f : Form) (x : Fine) (Z : Mat) :
     simp [ntr]
 
 omit [NeZero N] in
-set_option maxHeartbeats 1300000 in
 -- Translate the sum on the dependent block index to the sum on the determining sites.
 /-- Testing the block transpose against a one-block datum picks out
 the physical block pairing weight. -/
@@ -109,7 +108,6 @@ theorem block_transpose_single_pair (U : Config N (SequenceAverages.N0 S))
     exact (hp' p.2).elim
 
 open SmallFieldDecay CompressedInverse in
-set_option maxHeartbeats 1700000 in
 -- The fine trace pairing and the physical pairing differ by the common fine volume.
 /-- The physical scalar inverse is trace-symmetric on the retained
 Dirichlet domain. -/
@@ -149,7 +147,6 @@ theorem retained_Gp_pair_symm {G : GaugeGroup N} (hG : G.LieInput)
     Gp'_symm S.toDomSeq U (Wf S U) D hK, ← hπG]
 
 open SmallFieldDecay CompressedInverse in
-set_option maxHeartbeats 1700000 in
 -- Pair the fine and block test data before dividing by their respective volumes.
 /-- The weighted evaluations of the right and left projection factors
 are transposes in the matrix trace pairing. -/

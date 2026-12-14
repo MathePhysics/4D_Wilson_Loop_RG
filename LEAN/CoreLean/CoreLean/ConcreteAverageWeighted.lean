@@ -123,8 +123,6 @@ private lemma average_single_probe (U : Config N (SequenceAverages.N0 S)) {K : �
   calc
     _ = (a0 S ^ 4 * K * Zt) * (Lc * Lc⁻¹) := by dsimp only [Lc, Zt]; ring
     _ = _ := by rw [mul_inv_cancel₀ hn, mul_one]
-
-set_option maxHeartbeats 1800000 in
 -- Test the physical transpose against one bond and cancel its site volume.
 /-- The Hilbert–Schmidt norm of the actual transpose at one fine bond.
 The physical layer weights cancel the factors in the row estimate. -/
@@ -165,8 +163,6 @@ theorem qseqStar_site_hs_le_of_rows (U : Config N (SequenceAverages.N0 S)) {K : 
       change a ^ 4 * K * ‖Z‖ * M = _
       ring)
   simpa only [one_mul] using h
-
-set_option maxHeartbeats 1800000 in
 -- Test the physical transpose against one bond and cancel its site volume.
 /-- The actual transpose reads only the layer data whose boxes meet the
 observed fine bond. The physical layer weights cancel the row factors. -/
@@ -296,8 +292,6 @@ theorem averagingWeights_compare
   · dsimp only [fineAveragingWeight, layerAveragingWeight, averagingWeightLoss]
     have h := mul_le_mul (hw yb xb hreverse) hsl (Real.rpow_nonneg c.ac_pos.le _) (by positivity)
     exact h.trans_eq (by dsimp only [xb, yb, y, rad]; ring)
-
-set_option maxHeartbeats 900000 in
 -- Apply the concrete support comparison before taking the row sum.
 /-- Weighted bounds for the layer average and its physical transpose,
 from the existing row estimate on the retained support boxes. -/
@@ -382,8 +376,6 @@ def scaledLayerAverageGreenEntry (U : Config N (SequenceAverages.N0 S)) (Gₛ : 
     (c p : Layer) (Z : Mat) : Mat := by
   classical
   exact ((c.ac * (p.ac ^ 3)⁻¹ : ℝ) : ℂ) • Q[U] (Gₛ (Qstar[U] (Pi.single p Z))) c
-
-set_option maxHeartbeats 1500000 in
 -- Test the weighted operator on one layer bond and restore both entry spacings.
 /-- An order-minus-three to order-minus-one Green estimate yields
 exponential decay of the scaled entries of the concrete layer matrix. -/

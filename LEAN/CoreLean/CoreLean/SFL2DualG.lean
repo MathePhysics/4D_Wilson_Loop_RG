@@ -55,8 +55,6 @@ lemma sum_hs_mul_le (a b : Fin 4 → Mat) : ∑ μ : Fin 4, hs (a μ) * hs (b μ
   have h := Real.sum_mul_le_sqrt_mul_sqrt (Finset.univ : Finset (Fin 4)) (fun μ => hs (a μ)) (fun μ => hs (b μ))
   simp only [hs_sq] at h
   exact h
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the second group, `‖hG∇^*∇^*K‖₂`, at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖hGΣ_{κ,ν}D^*_κD^*_νK_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖K‖₂`, the
 differences at the spacing `a₀` acting on the components. -/
@@ -215,9 +213,6 @@ theorem Gs_l2_dual_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖hG∇^*∇^*K‖₂`, for `G` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`,
 `‖hGΣ_{κ,ν}D^*_κD^*_νK_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖K‖₂`, the differences at the spacing `a₀`. -/

@@ -27,8 +27,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the second group with `∇^*` on the left, for `G'` on the torus**: for `λ` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖h∇^*∇G'λ‖₂`, `‖h∇∇^*G'λ‖₂`, `‖h∇^*∇^*G'λ‖₂ ≤
 ‖h‖_∞K₂^{L²,b}e^{-(7/8)δd(y, y')}‖λ‖₂`, the differences at the spacing `a₀`. -/
@@ -126,8 +124,6 @@ theorem Gp_l2_second_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
       rw [hπx, h1, one_smul]
     simp only [e5]
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun κ _ => Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
-
-set_option maxHeartbeats 3200000 in
 /-- **The second group with `∇^*` on the left for `G`** from `VecHyp`: for `J` supported in `Δ(y')` and `h`
 supported in `Δ(y)`, `‖h∇^*∇GJ‖₂`, `‖h∇∇^*GJ‖₂`, `‖h∇^*∇^*GJ‖₂ ≤ ‖h‖_∞K₂^{L²,b}e^{-(7/8)δ₁d(y, y')}‖J‖₂`, the
 differences at the spacing `a₀`. -/
@@ -228,8 +224,6 @@ theorem Gs_l2_second_bw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : 
 section SecondBwTorusG
 
 open SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group with `∇^*` on the left for `G`, on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `J` supported in `Δ(y')` and `h` supported in `Δ(y)`, `‖h∇^*∇GJ‖₂`, `‖h∇∇^*GJ‖₂`,
 `‖h∇^*∇^*GJ‖₂ ≤ ‖h‖_∞K₂^{L²,b}e^{-(7/8)δ₁d(y, y')}‖J‖₂`. -/

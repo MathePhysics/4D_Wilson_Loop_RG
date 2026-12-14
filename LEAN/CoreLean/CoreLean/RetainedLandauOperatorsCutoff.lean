@@ -73,8 +73,6 @@ def retainedLandauMinimiserCutoffConstant (S : SeqDom) (N : ℕ) (ρ θ C K B : 
     (C * (8 * Real.exp ((θ / 2) * (S.L + 2)) * S.toContSeq.c1 1 (θ / 2)) * Real.sqrt N)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Pass a normalized layer point source through the inverse and transpose average.
 /-- The minimiser cutoff bound follows from the weighted arbitrary-cutoff
 estimate for its fine Green operator. -/
@@ -171,7 +169,6 @@ theorem retained_landau_minimiser_cutoff_of_weighted {G : GaugeGroup N} (hG : G.
       ring
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- The cutoff estimates on both physical minimisers, from their signed
 weighted Green estimates and retained layer inverse kernels. -/
 theorem retained_landau_operators_cutoff_of_weighted {G : GaugeGroup N} (hG : G.LieInput)
@@ -201,9 +198,6 @@ theorem retained_landau_operators_cutoff_of_weighted {G : GaugeGroup N} (hG : G.
     retained_landau_minimiser_cutoff_of_weighted hG U V F B hρ hθ hρt hScale hC hK hB hRM hSum
       hRow (hInput F hF).2.2 (hInput F hF).1 (hInput F hF).2.1
   exact ⟨hLift Fπ (Or.inl rfl), hLift F₁ (Or.inr rfl)⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Sum the arbitrary output cutoff estimates of the operator over determining blocks.
 /-- The weighted arbitrary-cutoff input follows from the corrected
 Green operator's physical cutoff rows. -/
@@ -293,9 +287,6 @@ theorem retained_landau_determining_cutoff_of_blocks
 /-- The loss from the determining partition and the two cutoff norms. -/
 def retainedLandauArbitraryCutoffLoss (S : SeqDom) (ρ : ℝ) : ℝ :=
   8 * ((48 + 288 * (S.L : ℝ)) * ((S.L : ℝ)^2 * Real.exp (ρ * (16 * S.L))))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3800000 in
 -- Recover the local norm before imposing the requested output cutoff.
 /-- Transfer a weighted family of determining-cutoff estimates for one
 scalar field to an arbitrary cutoff in the two physical Hölder norms. -/
@@ -390,9 +381,6 @@ theorem retained_landau_scalar_cutoff_of_determining {G : GaugeGroup N}
   apply retainedMinimiserCutoff_mono (M := 4 * A)
   · exact ⟨hLocV.trans (by linarith), hGlobal.trans_eq (by ring)⟩
   · exact le_of_eq (by dsimp only [retainedLandauArbitraryCutoffLoss, A, k]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 /-- Transfer signed determining-cutoff estimates to an arbitrary cutoff,
 in the complex local and real largest-scale Hölder norms. -/
 theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
@@ -414,8 +402,6 @@ theorem retained_landau_weighted_green_cutoff_of_determining {G : GaugeGroup N}
   exact le_of_eq (by ring)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 -- Use the same cutoff transfer on both physical corrected Green inverses.
 /-- Clause (iii)'s arbitrary-cutoff minimiser estimates follow from
 the signed determining-cutoff estimates of the two corrected Greens. -/

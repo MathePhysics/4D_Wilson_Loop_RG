@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5200 in
-set_option maxHeartbeats 4500000 in
 /-- The actual clipped Green operator has the physical second-difference
 block bound for each choice of signed stencils. -/
 theorem retained_vector_walk_second_l2_kernel_of_boundary
@@ -48,7 +46,6 @@ theorem retained_vector_walk_second_l2_kernel_of_boundary
                   let T := cubeT hM hR (inD_of_inDdir S hM hR hD hq) hme heM
                   ClippedVectorSignedSecondL2Kernel T V
                     (vectorCubeGreen hM hR hme heM hD hG V q) b d ρ C := by
-  classical
   by_cases hex : ∃ S₀ : SeqDom, S₀.L = L
   swap
   · exact ⟨2, le_rfl, 1, 1, 0, one_pos, one_pos, le_rfl, fun S hS => (hex ⟨S, hS⟩).elim⟩
@@ -87,34 +84,43 @@ theorem retained_vector_walk_second_l2_kernel_of_boundary
     · obtain ⟨m, hm, a, Ko, C, Ko', C', ha, hK⟩ :=
         clipped_cube_vector_signed_second_l2_of_agree G hGc b d hF hG hconn L hL
       refine ⟨m, hm, a, Ko, C, Ko', C', ha, ?_⟩
-      have hSign : (b && d) = false := by cases b <;> cases d <;> simp_all
+      have hSign : (b && d) = false := by revert hF; cases b <;> cases d <;> decide
       intro S hSL hM hR e m' hme heM he hm' hRe ΩD hD hW U V hUV hLink
         α₀ α₁ hα₀ hα₁ hα hsmall q hq hFrame
-      simpa only [coeff, hSign, Bool.false_eq_true, ite_false, C_N] using
-        hK S hSL hM hR hme heM he hm' hRe hD hW U V hUV hLink
-          α₀ α₁ hα₀ hα₁ hα hsmall q hq hFrame
+      have h := hK S hSL hM hR hme heM he hm' hRe hD hW U V hUV hLink
+        α₀ α₁ hα₀ hα₁ hα hsmall q hq hFrame
+      intro T D α ρ Cs P
+      have e : coeff T Cs = 2 * K2Lb T ρ Cs (864 * Real.sqrt 8 * N * (T.L : ℝ) ^ 8) := by
+        simp only [coeff, hSign, Bool.false_eq_true, ite_false, C_N]
+        rfl
+      rw [e]
+      exact h
   obtain ⟨m₀, hm₀, a, KoW, CW', Koₜ, Cₜ, ha, hKernel⟩ := hGiven
   let ρ := 7 / 8 * dsf1 S₀ N
   have hρ : 0 < ρ := mul_pos (by norm_num) (dsf1_pos S₀ N)
-  let αD (S : SeqDom) (t : ℝ) := cDec S N (dsf0 S) t (etaW S N KoW CW' t) Cₜ Koₜ (dsf1 S N)
-  let cs (S : SeqDom) (t : ℝ) := CsV S N (dsf0 S) t (αD S t)
+  -- The coefficient functions, with their defining equations.
+  obtain ⟨αD, hαD⟩ : ∃ f : SeqDom → ℝ → ℝ,
+      ∀ S t, f S t = cDec S N (dsf0 S) t (etaW S N KoW CW' t) Cₜ Koₜ (dsf1 S N) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨cs, hcs⟩ : ∃ f : SeqDom → ℝ → ℝ, ∀ S t, f S t = CsV S N (dsf0 S) t (αD S t) :=
+    ⟨_, fun _ _ => rfl⟩
   have hD₀ : 0 < αD S₀ 0 := by
     have ht := Tsf_pos S₀
     have he := Econj_zero_le S₀ N Cₜ Koₜ
-    dsimp only [αD, cDec]
+    rw [hαD]
+    dsimp only [cDec]
     rw [etaW_zero]
     unfold Tsf at he ht
     linarith only [he, ht]
-  have hη := etaW_cont S₀ N KoW CW'
   have hD : Continuous (αD S₀) := by
-    dsimp only [αD, cDec]
-    exact continuous_const.sub (Econj_cont S₀ N _ _ continuous_id hη (epsQ_cont S₀ N Cₜ Koₜ _))
+    rw [show αD S₀ = _ from funext (hαD S₀)]
+    exact cDec_continuous S₀ N (dsf0 S₀) (dsf1 S₀ N) KoW CW' Cₜ Koₜ
   have hI := hD.continuousAt.inv₀ hD₀.ne'
   have hPg : Continuous (fun t : ℝ => ScalarHyp.CPg S₀ N (dsf0 S₀) t) := by
     unfold ScalarHyp.CPg Cg
     fun_prop
   have hCs : ContinuousAt (cs S₀) 0 := by
-    dsimp only [cs, CsV]
+    rw [show cs S₀ = _ from funext (hcs S₀)]
+    dsimp only [CsV]
     exact ((continuousAt_const.mul hI).add continuousAt_const).add (continuousAt_const.mul hPg.continuousAt)
   let K (T : SeqDom) (t : ℝ) := coeff T (cs T t)
   have hK : ContinuousAt (K S₀) 0 := by
@@ -163,7 +169,7 @@ theorem retained_vector_walk_second_l2_kernel_of_boundary
   have hd₀ := dsf0_congr hTS
   have hd₁ := dsf1_congr hTS N
   have hCs' : cs T α = cs S₀ α := by
-    simp only [cs, αD, CsV, cDec, Econj, etaW, epsQ, Kcomp, KDL, KPL, ScalarHyp.CPd, ScalarHyp.CPdA,
+    simp only [hcs, hαD, CsV, cDec, Econj, etaW, epsQ, Kcomp, KDL, KPL, ScalarHyp.CPd, ScalarHyp.CPdA,
       ScalarHyp.CPdB1, ScalarHyp.CPdB2, ScalarHyp.CPdB3, ScalarHyp.CPdB4, CTd, CD, CPvU, ScalarHyp.CPg,
       CPk, Cg, Cd, Cv, C2, CTh, CF, Ksf, Ksfb, Csc, hd₀, hd₁, c1_congr hTS, thetaB_congr hTS, hTS]
   let D := scalarCubeDir (S := S) hM hR hme heM hD q
@@ -171,8 +177,10 @@ theorem retained_vector_walk_second_l2_kernel_of_boundary
     (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos T).ne')
   have hK' : K T α = K S₀ α := by
     simp only [K, coeff, K2L, K2Lb, Kdd, KddSh, K2b, CF, hCs', C_N, hd₁, hTS, c1_congr hTS]
-  have hk : ClippedVectorSignedSecondL2Kernel T V P b d (7 / 8 * dsf1 T N) (K T α) :=
-    hKernel S hSL hM hR hme heM he hm' hRe hD hW V V (fun _ _ _ => rfl)
+  have hk : ClippedVectorSignedSecondL2Kernel T V P b d (7 / 8 * dsf1 T N) (K T α) := by
+    dsimp only [K]
+    rw [hcs, hαD]
+    exact hKernel S hSL hM hR hme heM he hm' hRe hD hW V V (fun _ _ _ => rfl)
       (fun μ x Z => (hHS μ x Z).1) β₀ β₁ hβ₀ hβ₁ hβ hαa q hq (hCubes q hq)
   dsimp only
   rw [vectorCubeGreen_active hM hR hme heM hD hG V q hq]

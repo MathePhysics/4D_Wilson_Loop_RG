@@ -230,7 +230,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **The modulus of `D_νu` on the cube about `y` with a Hölder source** (`j(y) ≥ 2`). -/
 theorem mod_Du_g [NeZero N] {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) (hΛm : 0 ≤ Λm)
     (hgm : ∀ k μ (a b : Site NF), (d1 a b : ℝ) ≤ (S.L : ℝ) ^ jj y' →
@@ -449,7 +448,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-second-holder` in the fine model**: for a source with the modulus `Λ_m` at the exponent `β`
 and the scale `j'`, `‖ζD_νu_k‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)(2S + Υ)`, with `S` the supremum `sup_Du_g` (at the
 exponent `min β (1/2)`) times `√N` and `Υ = √N·(mod_Du_g) + 2LS`. -/
@@ -541,7 +539,9 @@ theorem holder_second [NeZero N] {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) 
       calc ‖Dfw 1 (cfgX X) ν (u k0) z - Dfw 1 (cfgX X) ν (u k0) z'‖ ≤ 2 * Sv := h2
         _ = 2 * S.L * Sv * (S.L : ℝ)⁻¹ := by field_simp
         _ ≤ 2 * S.L * Sv * ((d1 z z' : ℝ) / (S.L : ℝ) ^ jj y) ^ β := by gcongr
-        _ ≤ (UD + 2 * S.L * Sv) * ((d1 z z' : ℝ) / (S.L : ℝ) ^ jj y) ^ β := by nlinarith
+        _ ≤ (UD + 2 * S.L * Sv) * ((d1 z z' : ℝ) / (S.L : ℝ) ^ jj y) ^ β := by
+            have k := mul_nonneg hUD0 hr0
+            linarith only [k]
   · have h := H.mod_Du_g hβ0 hβ1 hΛm hgm hj hz hz' hzz ν
     have h1 : ‖Dfw 1 (cfgX X) ν (u k0) z - Dfw 1 (cfgX X) ν (u k0) z'‖ ≤
         UD * ((d1 z z' : ℝ) / (S.L : ℝ) ^ jj y) ^ β := by
@@ -554,7 +554,7 @@ theorem holder_second [NeZero N] {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) 
             mul_le_mul_of_nonneg_left h hN0
         _ = _ := by rw [hUD]; ring
     have : 0 ≤ 2 * S.L * Sv * ((d1 z z' : ℝ) / (S.L : ℝ) ^ jj y) ^ β := by positivity
-    nlinarith
+    linarith only [h1, this]
 
 end SFBHyp
 
@@ -586,7 +586,6 @@ def K2h (S : SeqDom) (N : ℕ) (δ α₁ β : ℝ) : ℝ :=
       C2 S δ (Csc S N) (4 * N * (S.L : ℝ) ^ 4) * Real.exp (8 * S.L * δ)) * (16 * (S.L : ℝ) ^ 3 * Csc S N) +
   2 * Ksfb (4 * N * (S.L : ℝ) ^ 4) β * (S.L : ℝ) ^ 2 * Real.exp S.L
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` for `G'`, on the torus**: for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ| ≤ Γ` and the modulus `Λ_m` at the exponent `β` and the scale `j'`, with the differences at the
 spacing `a₀`, `‖ζD_{𝐔,ν}G'D^*_𝐔λ‖_β ≤ N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{-(7/8)δd(y, y')}(Λ_m + Γ)`. -/
@@ -654,7 +653,7 @@ theorem Gp_holder_second_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G :
   set E := Real.exp (-phiY S δ y' y)
   have hE : E = Real.exp (-(δ * S.dF y y')) := rfl
   have hE7 : E ≤ Real.exp (-(7 / 8 * δ * S.dF y y')) := by
-    rw [hE]; exact Real.exp_le_exp.2 (by have := S.dF_nonneg y y'; nlinarith)
+    rw [hE]; exact Real.exp_le_exp.2 (by have hd := S.dF_nonneg y y'; nlinarith only [hd, hδ])
   set E7 := Real.exp (-(7 / 8 * δ * S.dF y y'))
   have hcs : 0 ≤ Csc S N := by unfold Csc; positivity
   obtain ⟨hC2, -, -⟩ := consts_nonneg S hδ.le hcs (by positivity : (0 : ℝ) ≤ 4 * N * (S.L : ℝ) ^ 4) H.hα0
@@ -683,7 +682,9 @@ theorem Gp_holder_second_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G :
     calc (Λm + 2 * Γ) * E ≤ 2 * (Λm + Γ) * E7 := mul_le_mul this hE7 hE0 (by positivity)
       _ = _ := by ring
   have hΓ7 : Γ * E7 ≤ (Λm + Γ) * E7 := by
-    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y')); nlinarith
+    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y'))
+    have k := mul_nonneg hΛm this.le
+    linarith only [k]
   refine le_trans (mul_le_mul_of_nonneg_left hsec hN0) ?_
   rw [hM0]
   have hr : 0 ≤ ((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ jj y) ^ β := by positivity

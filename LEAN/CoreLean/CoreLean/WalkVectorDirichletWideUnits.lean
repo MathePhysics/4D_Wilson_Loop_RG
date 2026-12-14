@@ -12,8 +12,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5400000 in
 -- The quantified regional data exceed the constructor-name linter's limit.
 /-- Retained block and vector inverses and the uniform vector value
 and gradient kernels under one wide-field smallness threshold. -/

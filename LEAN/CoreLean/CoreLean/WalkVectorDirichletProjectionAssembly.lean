@@ -100,8 +100,6 @@ variable (U : Config N (SequenceAverages.N0 S))
 include hM3 hα hαA hC10 hC1 hC20 hC2 hsum hframe hK hsmall hgroup hcomm hU hWS hWT hcommT
   hεT hML hδ hδS hc hk hkl hε hεloc hsumS hsumT in
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 2600000 in
 /-- Check the global, clipped, and interior scalar projection estimates at
 their exact rates before passing them to the vector comparison. -/
 theorem retained_scalar_walk_projection_rows :
@@ -246,8 +244,6 @@ theorem retained_scalar_walk_projection_rows :
 include hM3 hα hαA hC10 hC1 hC20 hC2 hsum hframe hK hsmall hgroup hcomm hU hWS hWT hcommT
   hεT hML hδ hδS hc hk hkl hε hεloc hsumS hsumT in
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 2600000 in
 /-- Convert the scalar projection rows into the forward, transposed, and
 clipped vector projection bounds needed by the walk remainder. -/
 theorem retained_vector_walk_projection_bounds :

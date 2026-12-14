@@ -16,9 +16,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 noncomputable def signedSmallFieldHolderCoeff (d : Bool) (T : SeqDom) (N : ℕ)
     (ρ Cs CN α β : ℝ) : ℝ :=
   if d then Kh T N ρ Cs CN α β else Khb T N ρ Cs CN α β
-
-set_option maxRecDepth 3800 in
-set_option maxHeartbeats 5300000 in
 -- Select the existing small-field estimate before transporting the cutoff.
 private theorem clipped_vector_signed_holder_raw (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -75,9 +72,6 @@ private theorem clipped_vector_signed_holder_raw (d : Bool) (G : GaugeGroup N) (
       (y := y) (y' := y') hy (J := J) (F := F) hF hJs hJa (β := β) hβ₀ hβ₁ k ν ζ
       (Zβ := Zβ) (Zi := Zi) hZβ hZi hs hb hMod
     exact key.trans_eq (by ring)
-
-set_option maxRecDepth 3800 in
-set_option maxHeartbeats 4300000 in
 -- Specialize the small-field estimate before substituting the local sequence.
 theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -179,8 +173,6 @@ theorem pure_clipped_vector_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : I
         ring
       _ = _ := by rw [hp, one_mul]
   simpa only [vectorSignedDiff_apply] using hSmall
-
-set_option maxHeartbeats 6500000 in
 -- Keep the scaled norm and the boundary frame comparison in the same estimate.
 /-- The actual clipped inverse with a cutoff signed gradient, on a
 positive-scale local block. The pointwise gradient bound supplies the
@@ -272,8 +264,6 @@ theorem clipped_cube_vector_signed_holder_of_agree (d : Bool) (G : GaugeGroup N)
     (fun x => G.unitary _ (huG x)) hUU (P J)
     (fun i x hx => GsD_out hG T U' 1 D ha₀ J i hx) (s : ℂ) d ν i y hyPos hβ₀.le hβ₁.le ζ hζ hF
   exact hFrame.trans (add_le_add hSmall (le_refl _))
-
-set_option maxHeartbeats 6500000 in
 -- Keep the scaled norm and the boundary frame comparison in the same estimate.
 /-- The actual clipped inverse with a cutoff forward gradient, on a
 positive-scale local block. The pointwise gradient bound supplies the

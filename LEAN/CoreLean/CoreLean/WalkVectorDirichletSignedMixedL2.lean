@@ -44,8 +44,6 @@ theorem n2_Tsh_true_le (U : Config N (SequenceAverages.N0 S)) (κ : Fin 4) (J : 
     exact pow_le_pow_left₀ (hs_nonneg _) (hAd _ _) 2
   exact (Real.sqrt_le_sqrt hsq).trans_eq
     (by rw [Real.sqrt_mul (sq_nonneg (2 : ℝ)), Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]; rfl)
-
-set_option maxHeartbeats 2500000 in
 -- The transported source may meet several blocks, all at bounded distance from its input block.
 /-- Transfer a block bound for a backward source difference to the
 forward source difference, without a fine-site count. -/
@@ -173,8 +171,6 @@ theorem vector_operator_backward_output_l2 (U : Config N (SequenceAverages.N0 S)
   refine (n2_restr_bwd U a ν Y v hAd).trans ?_
   have h' := mul_le_mul_of_nonneg_left h (by norm_num : (0 : ℝ) ≤ 2)
   simpa only [← sub_eq_add_neg, mul_assoc] using h'
-
-set_option maxHeartbeats 1600000 in
 -- The forward-source and backward-output transfers spend independent factors.
 /-- Extend a mixed forward-output and backward-source block bound
 to both choices of covariant difference at either end. -/

@@ -55,8 +55,6 @@ theorem dirichletPcalT_transpose {G : GaugeGroup N} (hG : G.LieInput) (d : Data 
   change pairForm1 (aC S) (A - D (R (F (Ds A)))) B =
     pairForm1 (aC S) A (B - D (F (R (Ds B))))
   rw [map_sub, LinearMap.sub_apply, map_sub, h]
-
-set_option maxHeartbeats 1800000 in
 -- Match the weighted signed differences to the scalar divergence stencil.
 /-- The forward gauge projection preserves the weighted order-minus-one
 value bound on supported inputs with the weighted signed gradient bound. -/
@@ -159,8 +157,6 @@ theorem dirichletWeightedFieldNorm_sub_le (V : Config N (SequenceAverages.N0 S))
     rw [map_sub, Pi.sub_apply, Pi.sub_apply]
     exact (hSub _ (mul_nonneg (Real.exp_pos _).le (sq_nonneg _)) _ _).trans
       (add_le_add (hA.2 p b i κ x hx) (hB.2 p b i κ x hx))
-
-set_option maxHeartbeats 3500000 in
 -- The scalar divergence response enters the vector estimate with the same cutoff as the first-order vertex.
 /-- The Green response to the transposed supported projection maps
 order-minus-three data to the weighted value-and-gradient field norm. -/
@@ -304,8 +300,6 @@ theorem dirichletPcal_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) (d : Data S 
   change A i x - Dfw (aC S) d.U i v x ∈ L
   exact L.sub_mem (hA i x)
     (L.smul_mem _ (L.sub_mem (GaugeGroup.Ad_mem_lieC hG (hU i x) (hv _)) (hv x)))
-
-set_option maxHeartbeats 2400000 in
 -- Use the supported Green and projection transposes to compress the source.
 theorem dirichlet_G_PcalT_compress_source {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)
     (hK0 : UnitG' S hG d) (hKD : UnitMD S hG d)

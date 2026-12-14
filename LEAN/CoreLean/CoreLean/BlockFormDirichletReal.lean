@@ -86,8 +86,6 @@ theorem fixed_real_decomposition (w : F₁) (hw : P w = w) :
   calc
     w = P w := hw.symm
     _ = P u + Complex.I • P v := by rw [hs, map_add, map_smul]
-
-set_option maxHeartbeats 1600000 in
 /-- The Dirichlet compression of the transposed average sends real layer data into
 the real Lie algebra, provided the average does so on the supported real fields. -/
 theorem compressed_transpose_mem_lie
@@ -110,8 +108,6 @@ theorem compressed_transpose_mem_lie
   change ∀ i z, w i z ∈ G.lie
   rw [hw, pair_self_zero S v hvR hsource, smul_zero, add_zero]
   exact huR
-
-set_option maxHeartbeats 2400000 in
 -- The inverse and pairings share the dependent Dirichlet compression.
 /-- A real compressed energy form gives a real compressed inverse. -/
 theorem GsD_mem_lie_of_pair_real (hKG : IsUnit (ckern P Δ))

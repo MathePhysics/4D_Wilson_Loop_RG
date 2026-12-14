@@ -60,8 +60,6 @@ lemma commE_S_far (hM3 : 3 ≤ S.mM) (U' : Config N (SequenceAverages.N0 S))
     obtain ⟨hlat, hjk, -⟩ := detB_facts S (bc_mem_detB S z)
     exact phi_mem (S := S.toDomSeq) _ hjk hlat ho
   exact hfar _ _ (bc_of_mem_blk S.toDomSeq (bc_mem_detB S z) hφ) (hself _)
-
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **`K'(h)` of the local sequence of the cube vanishes farther than `3sM` from its centre.** -/
 lemma commE_T_far_of_cutoff (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
@@ -140,8 +138,6 @@ lemma commE_T_far (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
     commE (cubeT hM hR hq hme heM).toDomSeq V' W' (hW S hM hR q) z w = 0 :=
   commE_T_far_of_cutoff hM hR hq hme heM hM3 V' W' (hW S hM hR q)
     (fun _ hx => dist_lt_of_hW_ne hM hR hx) hz w
-
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **The transfer of `K'(h)` from the given sequence at `𝐔` to the local sequence at `V`** on the Dirichlet domain. -/
 lemma commE_transfer [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

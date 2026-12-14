@@ -17,8 +17,6 @@ local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 
 theorem retainedVertexSharp_nonneg {ι : Type*} [Fintype ι] (x : Fine) (v : ι → Fine → Mat) :
     0 ≤ retainedVertexSharp x v := NNReal.coe_nonneg _
-
-set_option maxHeartbeats 2300000 in
 theorem retainedVertexSharp_le {ι : Type*} [Fintype ι] (x z : Fine) (i : ι)
     (v : ι → Fine → Mat) (hx : Blocks.dinf x z ≤ 2) : ‖v i z‖ ≤ retainedVertexSharp x v := by
   let s := (Finset.univ : Finset (ι × Fine)).filter (fun t => Blocks.dinf x t.2 ≤ 2)
@@ -94,9 +92,6 @@ def retainedVertexPath_bw_bw_swap (x : Fine) (i j : Fin 4) : RetainedVertexPath 
 theorem retainedVertex_aC_norm : ‖aC S‖ = a0 S := by
   change ‖(a0 S : ℂ)‖ = _
   rw [Complex.norm_real, Real.norm_of_nonneg (a0_pos S).le]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 6300000 in
 -- Two fine transports and one adjoint curvature factor cost at most sixteen.
 /-- The two curvature stencils in the weak vertex use the sharp
 plaquette bound at the output site. -/

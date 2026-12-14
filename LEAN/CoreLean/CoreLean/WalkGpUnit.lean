@@ -50,8 +50,6 @@ open Lattices SmallFieldBlocks SmallFieldDecay SFBounds WalkBridge PartitionUnit
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 12800000 in
 /-- **`Δ'_𝖺(𝐔)` is invertible** under the hypotheses of `Gp_ker` (the walk series converges). -/
 theorem Gp_unit [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

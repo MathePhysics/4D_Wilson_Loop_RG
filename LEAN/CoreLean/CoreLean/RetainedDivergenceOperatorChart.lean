@@ -93,13 +93,15 @@ private theorem divergenceChart_reference_on_disc (hG : G.LieInput) (ΩD : Set T
   exact ⟨fun c p => (h.decay c p).trans (mul_le_mul_of_nonneg_right hκ (Real.exp_pos _).le),
     h.real, h.symmetric, h.coercive, h.perturbation⟩
 
-set_option maxRecDepth 4096 in
+set_option linter.constructorNameAsVariable false in
+-- The proof term exceeds the constructor-name linter's own recursion limit.
 /-- The fixed-ratio chart and its constants are chosen before the source and Hölder exponent. -/
 theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ))
     (L : ℕ) (hOdd : Odd L) (hL : 3 ≤ L) {cAvg a : ℝ} (hcAvg : 0 < cAvg) (ha : 0 < a)
     (c₆ cS : ℝ) : RetainedDivergenceOperatorUniformChart hG L cAvg c₆ cS a := by
-  let T : SeqDom := {
+  -- a sequence at the lattice ratio `L`; only `T.L = L` is used
+  obtain ⟨T, hTLL⟩ : ∃ T : SeqDom, T.L = L := ⟨{
     L := L
     L_odd := hOdd
     three_le_L := hL
@@ -111,11 +113,11 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     R := 1
     one_le_R := le_rfl
     Ω := fun j => if j = 0 then Set.univ else ∅
-    Ω_zero := by simp
-    Ω_succ := by intro j; simp
-    Ω_top := by intro j hj; simp [show j ≠ 0 by omega]
-    cubes := by intro j hj hk; omega
-    sep := by intro j hj hk; omega }
+    Ω_zero := if_pos rfl
+    Ω_succ := fun j => by rw [if_neg (Nat.succ_ne_zero j)]; exact Set.empty_subset _
+    Ω_top := fun j hj => if_neg (Nat.pos_iff_ne_zero.mp hj)
+    cubes := fun j hj hk => absurd (hj.trans hk) (Nat.not_succ_le_zero 0)
+    sep := fun j _ hk => absurd hk (Nat.not_lt_zero j) }, rfl⟩
   have hL₁ : 1 ≤ L := by omega
   have hLp : (0 : ℝ) < L := Nat.cast_pos.mpr (by omega)
   let h := (L - 1) / 2
@@ -165,8 +167,9 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     dsimp only [CT, retainedPairProjectionLieResponseConstant, retainedHolderNeighbourConstant, retainedGlobalBoundConstant,
       retainedGlobalMixedHolderConstant, retainedGlobalSourceHolderConstant, Summation.ContSeq.c1]
     positivity
-  let κ := max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) T r CQ * Bg)
-  have hκ : 1 ≤ κ := le_max_left _ _
+  obtain ⟨κ, hκdef⟩ : ∃ κ : ℝ, κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) T r CQ * Bg) :=
+    ⟨_, rfl⟩
+  have hκ : 1 ≤ κ := hκdef ▸ le_max_left _ _
   let C := torusBlockEnergyCoefficient N CQ
   let γb := (4 * C)⁻¹
   have hC : 1 ≤ C := by
@@ -179,7 +182,8 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
   let θ := min (r / 16) (min (δ / 2) (γb * δ / (24 * κ * T.toContSeq.c1 (1 / 2) (δ / 2))))
   have hθ : 0 < θ := by
     have hSum : 0 < T.toContSeq.c1 (1 / 2) (δ / 2) := by
-      have hTL : 0 < (T.toContSeq.L : ℝ) := hLp
+      have hTL : 0 < (T.toContSeq.L : ℝ) := by
+        rw [show T.toContSeq.L = T.L from rfl, hTLL]; exact hLp
       unfold Summation.ContSeq.c1
       positivity
     have hκp : 0 < κ := zero_lt_one.trans_le hκ
@@ -200,18 +204,23 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
     dsimp only [cPair, cε, cα]
     positivity
+  have hcPε : cPair ≤ cε := min_le_left _ _
+  have hcPα : cPair ≤ cα := min_le_right _ _
+  clear_value cPair
   refine ⟨P, cPair, θ, ϱ, CQ, κ, γb, CT₀, CP, CT, hcPair, hθ, hr, hθr, hCQ,
     hκ, hγb, hγb₁, hCT₀, hCP, hCT, hB₀, hBPos, ?_⟩
   intro S hSL ΩD U X α₀ α εp P' hSetting hSizeBranch
+  have hCT₀def : CT₀ = 2 * CS * Bg / cz := rfl
+  clear_value CT₀
   obtain ⟨hGeo, hU, hReg, hα₀, hMα', hPlaq, hα, hX, hRegX, hεp, hεc, hαc, _, _, _, _⟩ := hSetting
   obtain ⟨hWide, hR', hρ', hTor, hGeoBranch⟩ := hGeo
-  have hR : P.size.R_sf ≤ S.R := by subst L; exact hR'
-  have hMα : (S.L : ℝ)^S.mM * α₀ ≤ abar / 2 := by subst L; exact hMα'
+  have hR : P.size.R_sf ≤ S.R := by subst hSL; exact hR'
+  have hMα : (S.L : ℝ)^S.mM * α₀ ≤ abar / 2 := by subst hSL; exact hMα'
   have hGeoBranch' : (P.size.m₁ ≤ S.mM ∧
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R), GridDirichlet S hM hR ΩD) ∨
       (P.size.m_sf ≤ S.mM ∧ ∃ u : Site (SequenceAverages.N0 S) → Matˣ,
         (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u) := by
-    subst L
+    subst hSL
     exact hGeoBranch
   have hRegime : (P.size.m₁ ≤ S.mM ∧ 10 * S.L ^ S.mM < S.L ^ S.mT ∧
       ∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R), GridDirichlet S hM hR ΩD) ∨
@@ -219,7 +228,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
         (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u) := by
     rcases hSizeBranch with hWalk | hTriv
     · exact hGeoBranch'.elim (fun hGrid => Or.inl ⟨hGrid.1, hWalk, hGrid.2⟩) Or.inr
-    · subst L
+    · subst hSL
       exact Or.inr hTriv
   let D := S.ef ⁻¹' ΩD
   let V (z : ℂ) := AverageHolo.moveC U (truncD S D (z • X))
@@ -238,7 +247,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     (show 4 * (S.L : ℝ) ≤ 8 * (S.L : ℝ)^2 by nlinarith only [hL']).trans hRM₈
   have hRM : 4 * S.L ≤ S.R * S.L ^ S.mM := by
     exact_mod_cast (show 4 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) from hRM₄)
-  have hST : S.L = T.L := hSL
+  have hST : S.L = T.L := hSL.trans hTLL.symm
   have hSepθ : S.toContSeq.r1 (1 / 2) (θ / 2) ≤ RM := by
     rw [divergenceChart_r1_eq hST]
     exact ((le_max_left _ _).trans (le_max_right _ _)).trans hρ
@@ -258,7 +267,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
       nlinarith only [mul_le_mul_of_nonneg_right (show 32 * θ ≤ 12 * r by linarith only [hθr, hr]) hl]
     · exact (le_of_eq (by rw [div_eq_mul_inv]; ring)).trans hLogθ
 
-  have hαcap : α ≤ cα := hαc.trans (min_le_right _ _)
+  have hαcap : α ≤ cα := hαc.trans hcPα
   have hαcz : α ≤ cz / 2 := hαcap.trans (min_le_left _ _)
   have hα32 : 32 * (S.L : ℝ) * α ≤ 1 := by
     rw [hSL, mul_comm]
@@ -271,9 +280,9 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     exact (hαcz.trans ((half_le_self hcz.le).trans hcz512)).trans_eq (by ring)
   have hSlack : CT₀ * α ≤ γb / 8 := by
     have hαslack := hαcap.trans ((min_le_right _ _).trans (min_le_right _ _))
-    have he := (le_div_iff₀ (show 0 < 8 * (CT₀ + 1) by positivity)).mp hαslack
+    have he := (le_div_iff₀ (show 0 < 8 * (CT₀ + 1) by linarith only [hCT₀])).mp hαslack
     nlinarith only [he, hα]
-  have hεcap : εp ≤ cε := hεc.trans (min_le_left _ _)
+  have hεcap : εp ≤ cε := hεc.trans hcPε
   have hεRef : εp ≤ eRef := hεcap.trans (min_le_left _ _)
   have hε512 : Real.sqrt N * εp ≤ 1 / 512 := by
     have hp : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
@@ -322,7 +331,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
     simp only [CS, retainedPairSchurConstant, retainedAverageEntryConstant, retainedAverageWeightLoss,
       hST, divergenceChart_c1_eq hST]
   have hκS : κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) S r CQ * Bg) := by
-    simp only [κ, retainedAverageEntryConstant, retainedAverageWeightLoss, hST]
+    simp only [hκdef, retainedAverageEntryConstant, retainedAverageWeightLoss, hST]
   have hZero (hαz : α = 0) : W = U := by
     have hXzero (i x) (hx : x ∈ nearD S D) : X i x = 0 := by
       have hz := hRegX.value 0 i x hx (by simp [S.Ω_zero]) (by simp [S.Ω_zero])
@@ -339,7 +348,7 @@ theorem retained_divergence_operator_uniform_chart (G : GaugeGroup N) (hGc : IsC
   have hRef := divergenceChart_reference_on_disc hG ΩD U X hα hcz hαcz hCQn hκAt hSepSchur hZero
     (fun hUnit hPos => hReference S hSL hRM ΩD hWide hFine U hU hUnit hPos εp hεp hεRef hn hPlaq CQ hCQ)
     hPropZ hAnZ hAvgZ hAverageGreenZ
-  rw [hCSS] at hRef
+  rw [hCSS, ← hCT₀def] at hRef
   have hWplaq := (retained_pair_moved_plaquettes hG ΩD hFine U hU X hα hεp hX hRegX hPlaq hε512 hα512).2
   have hRegA : RegA S.toDomSeq (truncD S D X) α := by
     have h := regCovField_truncD G hU hα hFine hRegX

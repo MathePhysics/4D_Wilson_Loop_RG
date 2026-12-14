@@ -15,9 +15,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2500000 in
 -- Instantiate the two Landau directions with the actual current and coarse cone data.
 /-- The complete retained fluctuation gauge and projection identities
 for the physical current at the wide, logarithmically admissible background. -/

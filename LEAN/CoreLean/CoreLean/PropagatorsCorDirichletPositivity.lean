@@ -23,8 +23,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 1600000 in
 -- The local compressed output is fixed by the enclosing compression.
 private theorem retained_vector_first_approx_left_corner (U : Config N (SequenceAverages.N0 S)) :
     let P : Op := piF1 hG (S.ef ⁻¹' ΩD)
@@ -83,8 +81,6 @@ theorem real_pair_self_positive (f : Forms) (hf : ∀ i x, f i x ∈ G.lie) (hf0
     (Finset.single_le_sum (f := fun z : Fine => a0 S ^ 4 * ∑ j : Fin 4, hs2 (f j z))
       (fun z _ => ?_) (Finset.mem_univ x))
   exact mul_nonneg (pow_nonneg (a0_pos S).le _) (Finset.sum_nonneg fun j _ => hs2_nonneg _)
-
-set_option maxHeartbeats 3400000 in
 -- Extend by the identity on the orthogonal complement and use the existing real spectral argument.
 /-- A real remainder contraction transfers positivity of the retained
 first approximation to the retained inverse. -/
@@ -169,9 +165,6 @@ private theorem retained_vector_green_positive_of_corner (D : Set Fine) (K K₀ 
   change 0 < (B f (K f + E f)).re at h
   rw [he, add_zero] at h
   exact lt_of_lt_of_eq h (congrArg Complex.re (pairForm1_symm (aC S) f (K f)))
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 4600000 in
 -- The first-remainder identity acts on the same retained forms as the real energy pairing.
 /-- The retained real vector inverse and its operator are strictly
 positive under the local positivity and remainder bounds of the walk. -/

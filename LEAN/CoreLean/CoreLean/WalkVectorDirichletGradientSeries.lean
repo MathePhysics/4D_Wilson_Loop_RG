@@ -1,4 +1,5 @@
 import CoreLean.WalkVectorDirichletGradient
+import CoreLean.NeumannSeries
 
 /-! Weighted first derivatives of the retained vector Neumann inverse. -/
 
@@ -12,7 +13,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-set_option maxHeartbeats 2300000 in
 -- Insert the block partition on the input side.
 omit [NeZero N] in
 /-- An order-zero single-block bound propagates an exponential input
@@ -75,7 +75,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
 
-set_option maxHeartbeats 3400000 in
 -- Evaluate the differentiated operator series via a continuous map into one bond component.
 /-- The differentiated vector Neumann inverse preserves the source
 weight with one power of the output spacing. The differentiated
@@ -171,7 +170,7 @@ theorem vector_dirichlet_green_Dfw_weighted (U : Config N (SequenceAverages.N0 S
   have hvalue : Dκ (cinv P Δ J) i x = ∑' n, Ev (Rc ^ n) := by
     rw [hInverse]
     change Ev (∑' n, Rc ^ n) = _
-    exact (Ev.hasSum (summable_geometric_of_norm_lt_one hRn).hasSum).tsum_eq.symm
+    exact (NeumannSeries.hasSum_map hRn Ev).tsum_eq.symm
   change ‖Dκ (cinv P Δ J) i x‖ ≤ _
   rw [hvalue]
   calc

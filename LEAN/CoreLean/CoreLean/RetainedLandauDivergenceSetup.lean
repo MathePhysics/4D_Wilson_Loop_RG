@@ -15,8 +15,6 @@ noncomputable section
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxHeartbeats 2500000 in
 /-- The wide regular setup supplies the short covariant transports and
 the preservation of scalar support used by the Landau divergence proof. -/
 theorem retained_landau_divergence_setup_of_wide_regular (G : GaugeGroup N) (hG : G.LieInput)

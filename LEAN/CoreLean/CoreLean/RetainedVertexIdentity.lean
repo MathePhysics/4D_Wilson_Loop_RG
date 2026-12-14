@@ -45,9 +45,6 @@ theorem retainedVertexKzero_lap (V : Config N (SequenceAverages.N0 S))
     simp only [hX, Finset.sum_sub_distrib, ← Finset.smul_sum]
     rfl
   simp only [retainedVertexKzero, k0V, h]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4800000 in
 -- A change to the value coefficient off the domain is absorbed by the scalar inverse.
 /-- The exact physical divergence identity with the local coefficients. -/
 theorem retained_vertex_identity {G : GaugeGroup N} (hG : G.LieInput) (d : Data S N)

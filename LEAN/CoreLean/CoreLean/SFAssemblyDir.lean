@@ -39,8 +39,6 @@ lemma ScalarHyp.toDir {S : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 S) �
     (H : ScalarHyp S X α₁ W η Set.univ δ) {ΩD : Set (Site (SequenceAverages.N0 S))}
     (hwide : ∀ x, S.ef x ∈ S.Ω 1 → x ∈ ΩDm S ΩD) : ScalarHyp S X α₁ W η ΩD δ :=
   { H with hD := fun x hx => (hwide x hx).1 }
-
-set_option maxHeartbeats 6400000 in
 /-- `DeltaA_Gs_pos_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem DeltaA_Gs_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -65,8 +63,6 @@ theorem DeltaA_Gs_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `DeltaA_analyticAt_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem DeltaA_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -91,8 +87,6 @@ theorem DeltaA_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.ma
   have hε1 := esf_le_one S
   intro A
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') A
-
-set_option maxHeartbeats 6400000 in
 /-- `DeltaP_pos_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem DeltaP_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -117,8 +111,6 @@ theorem DeltaP_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
   have hε1 := esf_le_one S
   intro hXr lam
   exact hT S hSh hMC.hRM2' hMC.hn ΩD (H.toDir hwide) hwide hXr hαc lam
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_Dbw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -143,8 +135,6 @@ theorem Gp_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Λ hΛ hsupp hbd ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hΛ hsupp hbd ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_Dstar_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -169,8 +159,6 @@ theorem Gp_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Λ hΛ hsupp hbd
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hΛ hsupp hbd
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_analyticAt_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -195,8 +183,6 @@ theorem Gp_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   intro f
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hXc hαc f
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_grad_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_grad_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -221,8 +207,6 @@ theorem Gp_grad_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : 
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx f Λ hΛ hsupp hbd
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hΛ hsupp hbd
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_gradient_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_gradient_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -247,8 +231,6 @@ theorem Gp_gradient_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Λ hΛ hsupp hbd ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hΛ hsupp hbd ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_Dbw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -273,8 +255,6 @@ theorem Gp_holder_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   intro y y' hy' lam F hF hsupp hbd β hβ0 hβ1 ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hF hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_Dstar_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -299,8 +279,6 @@ theorem Gp_holder_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ hΓ hsupp hbd β hβ0 hβ1 ζ Zβ Zi hZβ hZi hζs hζb hζm
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -325,8 +303,6 @@ theorem Gp_holder_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ hΓ hsupp hbd β hβ0 hβ1 ζ Zβ Zi hZβ hZi hζs hζb hζm
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_grad_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_grad_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -351,8 +327,6 @@ theorem Gp_holder_grad_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hε1 := esf_le_one S
   intro y y' hy' lam F hF hsupp hbd β hβ0 hβ1 ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hF hsupp hbd hβ0 hβ1 ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -377,8 +351,6 @@ theorem Gp_holder_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ Λm β hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -403,8 +375,6 @@ theorem Gp_holder_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ Λm β hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -429,8 +399,6 @@ theorem Gp_holder_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ Λm β hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_holder_second_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_holder_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -455,8 +423,6 @@ theorem Gp_holder_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
   have hε1 := esf_le_one S
   intro y y' hy' lam Γ Λm β hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ Zβ Zi hZβ hZi hζs hζb hζm ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy' hΓ hΛm hβ0 hβ1 hsupp hbd hmod ζ hZβ hZi hζs hζb hζm ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -481,8 +447,6 @@ theorem Gp_l2_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls lam' hls'
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls hls'
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_dual_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -507,8 +471,6 @@ theorem Gp_l2_dual_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_fwbw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_dual_fwbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -533,8 +495,6 @@ theorem Gp_l2_dual_fwbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_fwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_dual_fwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -559,8 +519,6 @@ theorem Gp_l2_dual_fwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dual_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_dual_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -585,8 +543,6 @@ theorem Gp_l2_dual_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_fw_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_fw_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -611,8 +567,6 @@ theorem Gp_l2_fw_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -637,8 +591,6 @@ theorem Gp_l2_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -663,8 +615,6 @@ theorem Gp_l2_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_second_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -689,8 +639,6 @@ theorem Gp_l2_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_l2_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_l2_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -715,8 +663,6 @@ theorem Gp_l2_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   have hε1 := esf_le_one S
   intro y y' hy hy' h Hh hHh hhs hhb lam hls lam' hls'
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hHh hhs hhb hls hls'
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_lap_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_lap_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -741,8 +687,6 @@ theorem Gp_lap_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx hxD lam Λ hΛ hsupp hbd
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hxD hΛ hsupp hbd
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_pos_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -767,8 +711,6 @@ theorem Gp_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   have hε1 := esf_le_one S
   intro hXr lam
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXr hαc lam
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -793,8 +735,6 @@ theorem Gp_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Gb Λm β hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_second_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -819,8 +759,6 @@ theorem Gp_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Gb Λm β hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_second_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -845,8 +783,6 @@ theorem Gp_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Gb Λm β hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_second_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -871,8 +807,6 @@ theorem Gp_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Gb Λm β hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hGb hΛm hβ0 hβ1 hsupp hbd hmod ν
-
-set_option maxHeartbeats 6400000 in
 /-- `Gp_values_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gp_values_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -897,8 +831,6 @@ theorem Gp_values_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   intro y y' x hy hy' hx lam Λ hΛ hsupp hbd
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc hy hy' hx hΛ hsupp hbd
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_analyticAt_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -923,8 +855,6 @@ theorem Gs_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_bounds_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_bounds_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -949,8 +879,6 @@ theorem Gs_bounds_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -975,8 +903,6 @@ theorem Gs_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_Dbw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1001,8 +927,6 @@ theorem Gs_holder_Dbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1027,8 +951,6 @@ theorem Gs_holder_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1053,8 +975,6 @@ theorem Gs_holder_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1079,8 +999,6 @@ theorem Gs_holder_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed 
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_second_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1105,8 +1023,6 @@ theorem Gs_holder_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_holder_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_holder_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1131,8 +1047,6 @@ theorem Gs_holder_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_interchange_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_interchange_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1157,8 +1071,6 @@ theorem Gs_interchange_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1183,8 +1095,6 @@ theorem Gs_l2_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_dual_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1209,8 +1119,6 @@ theorem Gs_l2_dual_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_fwbw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_dual_fwbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1235,8 +1143,6 @@ theorem Gs_l2_dual_fwbw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_fwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_dual_fwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1261,8 +1167,6 @@ theorem Gs_l2_dual_fwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dual_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_dual_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1287,8 +1191,6 @@ theorem Gs_l2_dual_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1313,8 +1215,6 @@ theorem Gs_l2_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_second_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1339,8 +1239,6 @@ theorem Gs_l2_second_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_l2_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_l2_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1365,8 +1263,6 @@ theorem Gs_l2_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.
   have hε1 := esf_le_one S
   intro y y'
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_lap_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_lap_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1394,8 +1290,6 @@ theorem Gs_lap_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   have hε1 := esf_le_one S
   intro y y' z
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 hKαc₂ hε₂ (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_second_bw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1420,8 +1314,6 @@ theorem Gs_second_bw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' z
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_second_bwfw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1446,8 +1338,6 @@ theorem Gs_second_bwfw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
   have hε1 := esf_le_one S
   intro y y' z
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Gs_second_fw_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Gs_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1472,8 +1362,6 @@ theorem Gs_second_fw_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (
   have hε1 := esf_le_one S
   intro y y' z
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `Mop_pos_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Mop_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1498,8 +1386,6 @@ theorem Mop_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : 
   have hε1 := esf_le_one S
   intro hXr μ
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hXr hαc μ
-
-set_option maxHeartbeats 6400000 in
 /-- `PR_analyticAt_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem PR_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1524,8 +1410,6 @@ theorem PR_analyticAt_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc 
-
-set_option maxHeartbeats 6400000 in
 /-- `Ps_Dstar_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Ps_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1550,8 +1434,6 @@ theorem Ps_Dstar_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG :
   have hε1 := esf_le_one S
   intro ν h x
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hMC.hRMθs hMC.hRMθc hXc hαc ν h x
-
-set_option maxHeartbeats 6400000 in
 /-- `Ps_gradient_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Ps_gradient_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1576,8 +1458,6 @@ theorem Ps_gradient_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h
   have hε1 := esf_le_one S
   intro ν f x
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hMC.hRMθs hMC.hRMθc hXc hαc ν f x
-
-set_option maxHeartbeats 6400000 in
 /-- `Ps_kernel_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem Ps_kernel_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1602,8 +1482,6 @@ theorem Ps_kernel_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   intro f x
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hwide hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hMC.hRMθs hMC.hRMθc hXc hαc f x
-
-set_option maxHeartbeats 6400000 in
 /-- `TU_pos_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem TU_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1630,7 +1508,6 @@ theorem TU_pos_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 /-- `blockInv_kernel_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem blockInv_kernel_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1655,8 +1532,6 @@ theorem blockInv_kernel_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats
   have hε1 := esf_le_one S
   intro b b' Z
   exact hT S hSh hMC.hRM2' hMC.hn hGG ΩD (H.toDir hwide) hMC.hRMb hMC.hRMs4 (hγ ▸ hsmallT) hXc hαc b b' Z
-
-set_option maxHeartbeats 6400000 in
 /-- `ops_exist_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem ops_exist_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1681,8 +1556,6 @@ theorem ops_exist_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG 
   have hε1 := esf_le_one S
   skip
   exact hT S hSh hMC.hRM2' hMC.hRM18 hMC.hRM11 hMC.hR1' hMC.hn hGG ΩD (H.toDir hwide) hwide (hγ ▸ hsmallT) hXc hαc hKαc hKαc' hε' hα512 hω hαZ hMC.hM hMC.hR hMC.hRMb hMC.hRMs4 hsmallT hT0 hMC.hRMθs hMC.hRMθc hMC.hRMc hMC.hRMa hMC.hRMq hMC.hRMq2 hMC.hRMs8 hMC.hRMc8 hMC.hRMd2 hMC.hRMds hMC.hRMp2 hMC.hRMps hMC.hRMsum hMC.hRMsum2 hMC.hRMss hMC.hR1 hMC.hRM2' hMC.hRMn hMC.hcutS (esf_pos S) hε1 hMC.hΘ (dsf1_pos S N) (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _)) hMC.hRMs₁ hMC.hRM1₁ hMC.hRMF hcD hc0 (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne') 
-
-set_option maxHeartbeats 6400000 in
 /-- `cov0_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem cov0_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1706,8 +1579,6 @@ theorem cov0_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
   have hε1 := esf_le_one S
   intro u huG hu aa ΩD
   exact hT S hSh hMC.hRM2' hMC.hn hXr hα0 hαc.le u huG hu aa ΩD
-
-set_option maxHeartbeats 6400000 in
 /-- `cov1_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem cov1_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -1731,8 +1602,6 @@ theorem cov1_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.L
   have hε1 := esf_le_one S
   intro u huG hu aa ΩD ha
   exact hT S hSh hMC.hRM2' hMC.hn hXr hα0 hαc.le u huG hu aa ΩD ha
-
-set_option maxHeartbeats 6400000 in
 /-- `cov2_dir` at a small field: `M ≥ M_sf`, `R ≥ 21L`, `α₁ ≤ a_sf` (`small_field_setting`), for a domain `Ω_D` with
 `Ω_1 ⊂ Ω_D⁻`; the numbers depend on `L`, `N`, `G` only. -/
 theorem cov2_sfD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

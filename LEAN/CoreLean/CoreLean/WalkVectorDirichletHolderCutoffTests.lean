@@ -44,8 +44,6 @@ private lemma bond_plus_sh (b : Bnd) : b.plus = b.site + sh b.pos b.dir := by
 
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3100000 in
 -- The slope needs the mixed difference only on bonds of the paths that meet the cutoff.
 /-- Both scalar cutoffs from the signed first derivative satisfy the
 required local Hölder and uniform bounds on a positive-scale block. -/

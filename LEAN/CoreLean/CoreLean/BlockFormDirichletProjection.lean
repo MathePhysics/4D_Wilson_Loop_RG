@@ -55,8 +55,6 @@ theorem scalar_dirichlet_projection_range (S : SeqDom) {G : GaugeGroup N} (hG : 
     have hw : P w = w := by rw [← he, hP]
     refine ⟨w, ?_⟩
     rw [hR, hw, fw, hq, map_zero, map_zero, map_zero, sub_zero]
-
-set_option maxHeartbeats 2300000 in
 -- Two compressed ranges are compared on the same weighted scalar pairing.
 /-- At the manuscript's Dirichlet margin the two scalar projections have
 the same range and agree as operators, once the scalar and data units

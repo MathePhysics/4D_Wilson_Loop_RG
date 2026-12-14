@@ -72,8 +72,6 @@ lemma sup_shift (hM3 : 3 ≤ S.mM) (T : SeqDom) {δ α₁ m1 : ℝ} (hδ : 0 ≤
         ((Real.exp (7 / 8 * δ * (8 * S.L + 2)) * Real.exp (-(7 / 8 * δ * S.dF y z))) * ν z) :=
         mul_le_mul hCx.2 (mul_le_mul_of_nonneg_right he hν') (by positivity) hCu.1
     _ = _ := by ring
-
-set_option maxHeartbeats 25600000 in
 /-- **The assembly of the Hölder bounds on the given sequence**: `eq:unit-conversion` and `S_level_H`. -/
 theorem units_ii_assemble [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -150,8 +148,6 @@ theorem units_ii_assemble [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceA
     (fun x => ((ζ x : ℝ) : ℂ) • AU μ x) hF hpairs
   refine hcmp.trans (add_le_add ?_ le_rfl)
   exact S_level_H hM hR hq hme heM u hu AU AV ζ hK H.hδ0.le hAU hloc hframe μ ν hν0 hν
-
-set_option maxHeartbeats 25600000 in
 /-- **`lem:walk-units`(ii), `ζF𝒟λ` on the given sequence**, with the transports of `𝐔`, at the scale `j(y)`. -/
 theorem units_ii_FD_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

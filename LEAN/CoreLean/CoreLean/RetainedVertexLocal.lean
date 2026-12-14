@@ -26,9 +26,6 @@ private theorem vertex_brk_neg_right (X Y : Mat) : brk X (-Y) = -brk X Y := by
 variable (V : Config N (SequenceAverages.N0 S)) (K : Form2 N (SequenceAverages.N0 S))
   (ψ : Form0 N (SequenceAverages.N0 S)) (p A : Form1 N (SequenceAverages.N0 S))
   (lam lap : Form0 N (SequenceAverages.N0 S)) (x : Site (SequenceAverages.N0 S))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5000000 in
 /-- The local vector coefficient uses at most sixteen commutators. -/
 theorem retained_vertex_mTilde_expanded (i : Fin 4) :
     RetainedVertexExpanded V K ψ p A lam lap x false (mTilde a V K ψ p (landauDivergenceCurrent V K ψ p) lam i x) 16 := by
@@ -77,9 +74,6 @@ theorem retained_vertex_mTilde_expanded (i : Fin 4) :
       RetainedVertexExpanded.ordinary (V := V) (K := K) (ψ := ψ) (p := p)
           (A := A) (lam := lam) (lap := lap) (x := x) (zeroth := false) .potential .gaugeDiff 0 0 i 0 x x (retainedVertexPath_self x) (retainedVertexPath_self x) rfl
   exact ((((hp.add hp').add hK).sub hψ).sub hψ').smul I
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 6000000 in
 /-- Each gradient coefficient uses at most twenty-four commutators. -/
 theorem retained_vertex_k_expanded (i : Fin 4) : RetainedVertexExpanded V K ψ p A lam lap x false (kV a V A lam K ψ p i x) 24 := by
   unfold kV
@@ -154,8 +148,6 @@ theorem retained_vertex_k_expanded (i : Fin 4) : RetainedVertexExpanded V K ψ p
   simp only [Yv, mul_smul, brk_add_right, brk_smul_right]
   have hp'' := ((hp.smul I).add (hp'.smul I)).smul (-1)
   simpa only [neg_one_smul, brk_smul_right] using ((hK₁.add hK₂).add ((hψ.add hψ').smul I)).add hp''
-
-set_option maxRecDepth 4096 in
 private theorem retainedVertex_forwardCurvature_expanded (i j : Fin 4) :
     RetainedVertexExpanded V K ψ p A lam lap x true ((1 / 2 : ℂ) • brk (-I • D1 a V (D0 a V lam) i j x) (K i j x)) 2 := by
   let z := x + unit _ i + unit _ j
@@ -177,8 +169,6 @@ private theorem retainedVertex_forwardCurvature_expanded (i j : Fin 4) :
       (lam := lam) (lap := lap) i j z P Q rfl rfl rfl (I / 2))
   convert h using 1
   module
-
-set_option maxRecDepth 4096 in
 private theorem retainedVertex_transposeCurvature_expanded (i j : Fin 4) :
     RetainedVertexExpanded V K ψ p A lam lap x true ((1 / 2 : ℂ) • kappaT a V i j (fun z => brk (I • lam z) (K i j z)) x) 2 := by
   let z := x - unit _ i - unit _ j
@@ -209,9 +199,6 @@ private theorem retainedVertex_transposeCurvature_expanded (i j : Fin 4) :
       (lam := lam) (lap := lap) i j z P Q rfl rfl rfl (I / 2))
   convert h using 1
   module
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 7400000 in
 /-- The zeroth coefficient uses at most ninety-three commutators. -/
 theorem retained_vertex_kzero_expanded : RetainedVertexExpanded V K ψ p A lam lap x true (retainedVertexKzero V K ψ p A lam lap x) 93 := by
   have hK : RetainedVertexExpanded V K ψ p A lam lap x true (k0K a V A lam K x) 80 := by

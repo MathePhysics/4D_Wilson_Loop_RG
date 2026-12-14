@@ -12,7 +12,6 @@ cells, and `Mα₀ ≤ a₉` for the regularity constant `α₀` of the backgrou
 
 open scoped Matrix.Norms.L2Operator Matrix
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 namespace RetainedUnit

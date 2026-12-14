@@ -244,7 +244,6 @@ private theorem clm_end_pow (A : Op) (n : ℕ) : clm (A ^ n) = clm A ^ n := by
     rfl
 
 open Classical in
-set_option maxHeartbeats 1700000 in
 -- The walk-level equality is stated for linear endomorphisms before conversion to continuous maps.
 private theorem norm_le_of_scalar_forward_walks
     {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S))
@@ -290,7 +289,6 @@ private theorem norm_le_of_scalar_forward_walks
   · intro n q l
     simpa only [List.length_ofFn] using hbd q (List.ofFn l)
 
-set_option maxHeartbeats 4600000 in
 -- The continuous inverse and the walk levels use several finite-dimensional operator types.
 /-- Summing the retained scalar walks gives the value, signed output
 difference and Laplacian bounds of the compressed scalar inverse. -/
@@ -374,7 +372,6 @@ theorem retained_scalar_inverse_plain_pointwise
     simpa only [LapL_apply, mul_assoc] using hu
 
 open Classical in
-set_option maxHeartbeats 1500000 in
 -- Reverse the finite levels before using the count at the output block.
 private theorem norm_le_of_scalar_transposed_walks
     {G : GaugeGroup N} (hG : G.LieInput) (V : Config N (SequenceAverages.N0 S))
@@ -424,7 +421,6 @@ private theorem norm_le_of_scalar_transposed_walks
     rw [scalar_dirichlet_walkT_linear_apply]
     simpa only [List.length_ofFn] using hbd w.1 (List.ofFn w.2)
 
-set_option maxHeartbeats 1500000 in
 -- The end cutoff controls the source-differentiated transposed terms.
 /-- The signed source difference of the compressed scalar inverse is bounded
 by summing the transposed levels, counted from the last cube. -/
@@ -466,7 +462,6 @@ theorem retained_scalar_inverse_source_difference
     have h := (norm_le_nrmB (scalarDirichletWalkT hM hR hme heM hD V q l g) y hx).trans hbound
     exact h.trans_eq (by dsimp only [K]; ring)
 
-set_option maxHeartbeats 1500000 in
 -- The mixed term passes through the linear evaluation of the signed output difference.
 /-- The mixed source and output differences of the compressed scalar inverse
 satisfy the summed pointwise Hölder-source estimate. -/
@@ -527,7 +522,6 @@ private noncomputable def blockL2Eval (y : Bp S) :
         map_smul' := fun a v => mul_left_comm c a (v i.1.1 i.2.2 i.2.1) })
 
 omit [NeZero N] in
-set_option maxHeartbeats 1400000 in
 -- The Euclidean norm unfolds through the matrix and block index types.
 private theorem norm_blockL2Eval (y : Bp S) (f : Form) : ‖blockL2Eval y f‖ = nrm2 S f y := by
   rw [EuclideanSpace.norm_eq]
@@ -587,7 +581,6 @@ private theorem scalar_walk_second_output_zero (V : Config N (SequenceAverages.N
   rw [Dd_congr_at s V κ (l' := 0) (hd x (by rw [dinf_self'' S]; omega)) (hd _ (dinf_sh_le s κ x))]
   cases s <;> simp [Dd, Dfw, Dbw, Ad]
 
-set_option maxHeartbeats 3000000 in
 -- The forward and reversed levels are evaluated in the finite Euclidean space of one block.
 /-- Summing the retained scalar walks gives all six block (L^2) bounds for
 the compressed inverse on a source supported in a single block. -/
@@ -690,7 +683,6 @@ theorem retained_scalar_inverse_block_L2
     simpa only [D, Dt, DdL_apply, mul_assoc] using hh
 
 omit [NeZero N] in
-set_option maxHeartbeats 1000000 in
 -- The local evaluation includes the value term, so the full local constant is summed once.
 private theorem scalar_cutoff_holder_bound_of_summed_eval
     (U₀ V : Config N (SequenceAverages.N0 S)) (y : Bp S) (β : ℝ) (f : Form)
@@ -726,7 +718,6 @@ private theorem scalar_cutoff_holder_bound_of_summed_eval
         (f := fun (_ : Unit) z => g z) () hne hd hp
       exact hD.trans hJ.2)).trans_eq (by ring)
 
-set_option maxHeartbeats 2400000 in
 -- Each evaluation is linear after the signed difference and the cutoff.
 private theorem retained_scalar_inverse_cutoff_forward_holder_of_walks
     {G : GaugeGroup N} (hG : G.LieInput) (U₀ V : Config N (SequenceAverages.N0 S))
@@ -762,14 +753,13 @@ private theorem retained_scalar_inverse_cutoff_forward_holder_of_walks
     change ‖T (C (WalksG.walkTerm Δ H Gq q l f))‖ ≤ _
     by_cases hactive : (toDomainsDirichlet S hM hR hD).InD q ∧
       (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l)
-    · exact (hT _ _ (hWalk q l hactive.1 hactive.2)).trans_eq (by ring)
+    · exact (hT _ _ (hWalk q l hactive.1 hactive.2)).trans_eq (mul_left_comm _ _ _)
     · have hEnd : ¬ (toDomainsDirichlet S hM hR hD).InD q ∨
-          ¬ (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l) := by tauto
+          ¬ (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l) := not_and_or.mp hactive
       rw [scalar_dirichlet_walk_zero_of_inactive_end hM hR hD hme heM V q l f hEnd,
         map_zero, map_zero, norm_zero]
       positivity
 
-set_option maxHeartbeats 1700000 in
 -- The local and global estimates share the forward walk evaluation.
 /-- Cutoff Hölder bounds for the first output difference on the scalar inverse. -/
 theorem retained_scalar_inverse_cutoff_output_holder
@@ -809,7 +799,6 @@ theorem retained_scalar_inverse_cutoff_output_holder
   rw [← heq]
   exact h
 
-set_option maxHeartbeats 2600000 in
 -- The source difference enters the transposed series, and the last cube controls the cutoff.
 /-- Cutoff Hölder bounds for the first source difference on the scalar inverse. -/
 theorem retained_scalar_inverse_cutoff_source_holder
@@ -858,14 +847,16 @@ theorem retained_scalar_inverse_cutoff_source_holder
         (fun a b c => S.dF_triangle a.1 b.1 c.1) (q :: l).reverse.tail y p
       have h := (hHolder q l hactive.1 hactive.2 β hβ hβ₀ y p ζ hZ₀ hZβ hζ b κ b κ f
         (B := 0) hA le_rfl hf hfA (dB S y p) hdist).2.1 hLow
-      exact (hT _ _ h).trans_eq (by dsimp only [K]; ring)
+      have e : c * (B₁ * aB S y * ((Z₀ + Zβ) * (C_w / (S.L : ℝ) ^ S.mM) ^ l.length *
+          Real.exp (-(δ / 2 * dB S y p))) * A) = (C_w / (S.L : ℝ) ^ S.mM) ^ l.length * (c * K) := by
+        dsimp only [K]; ring
+      exact (hT _ _ h).trans_eq e
     · have hEnd : ¬ (toDomainsDirichlet S hM hR hD).InD q ∨
-          ¬ (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l) := by tauto
+          ¬ (toDomainsDirichlet S hM hR hD).InD (WalksG.lastCube q l) := not_and_or.mp hactive
       rw [scalar_dirichlet_transpose_zero_of_inactive_end hM hR hD hme heM V q l g hEnd,
         map_zero, map_zero, norm_zero]
       positivity
 
-set_option maxHeartbeats 1700000 in
 -- The input difference changes the source of the same forward sum.
 /-- Cutoff Hölder bounds for the mixed difference on the scalar inverse. -/
 theorem retained_scalar_inverse_cutoff_mixed_holder

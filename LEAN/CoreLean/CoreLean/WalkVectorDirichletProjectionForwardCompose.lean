@@ -14,8 +14,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 1800000 in
 -- The estimate composes block orders minus two and two on the cutoff stencil.
 /-- The directed projection estimate gives the order-zero bound for
 the forward projection factor after composition with the cutoff Green kernel. -/

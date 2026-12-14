@@ -109,8 +109,6 @@ private lemma spacing_weight_le (S : SeqDom) (y p : Bp S)
         (mul_nonneg (Nat.cast_nonneg _) (aB_pos S y).le)
       have h := mul_le_mul_of_nonneg_right hratio (dB_nonneg S y p)
       linarith
-
-set_option maxHeartbeats 1000000 in
 /-- Scalar block estimates for the gauge-trivial branch, in physical units. -/
 theorem scalar_propagator_blockL2_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) :

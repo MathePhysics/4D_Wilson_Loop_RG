@@ -45,8 +45,6 @@ lemma AG0_kernel (A : V →L[ℂ] V) (hn : ∀ v y, 0 ≤ nrm v y)
     _ = (Finset.univ.filter fun q => y ∈ pts q).card * (bF y * S) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 48 * (bF y * S) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcount y) (mul_nonneg (hbF y) hS)
     _ = 48 * bF y * S := by ring
-
-set_option maxHeartbeats 3200000 in
 /-- **The kernel of `AG'`**: `[AG'μ]_y ≤ 96·48b_F(y)Σ_{y'}e^{-(δ/2)d(y, y')}[μ]_{y'}` when `48bc ≤ ½`, with `b_F` the
 bound of the factors `AF_□`. -/
 theorem inverse_kernel_op (A : V →L[ℂ] V) (Δ : V →L[ℂ] V) (h G : D → V →L[ℂ] V)

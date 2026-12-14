@@ -11,8 +11,6 @@ open Lattices SeqDom WalkBridge PartitionUnity SmallFieldBlocks SmallFieldDecay 
 open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
-
-set_option maxHeartbeats 7800000 in
 /-- The transposed projection commutator has the cutoff Hölder row
 with an inverse-large-block coefficient on the original lattice. -/
 theorem vector_dirichlet_transposed_projection_commutator_holder_original
@@ -168,8 +166,6 @@ theorem vector_dirichlet_transposed_projection_commutator_holder_original
   gcongr
   unfold vectorValueHolderFactorConstant
   positivity
-
-set_option maxHeartbeats 2800000 in
 /-- The separation of the cutoff and the exterior source supplies the
 inverse-large-block factor before the Green composition. -/
 theorem vector_dirichlet_exterior_projection_BB

@@ -126,8 +126,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {F G : ℝ}
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
-
-set_option maxHeartbeats 1600000 in
 /-- **The interchanged gradient `‖h∇^*u‖₂`**, by `D^*_νu(x) = -Ad_{𝐔(x,x-e_ν)}D_νu(x - e_ν)`:
 `‖h∇^*u‖₂ ≤ 12Le^{2δ₁}e^{-δ₁d(y, y')}‖h‖_∞(‖∂(e^φu)‖₂ + ‖e^φu‖_w)` for `h` supported in `Δ(y)`. -/
 theorem l2_grad_bw [NeZero N] {y : Site NF} (hy : y ∈ detB S.toDomSeq) {h : Site NF → ℝ} {Hh : ℝ} (hHh : 0 ≤ Hh)
@@ -332,8 +330,6 @@ end SFBHyp
 section BwTorus
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged first group `‖h∇^*G'λ‖₂`, `‖h∇^*G'∇^*λ'‖₂`, on the torus**, the
 differences at the spacing `a₀`. -/
 theorem Gp_l2_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -450,8 +446,6 @@ end BwTorus
 section BwG
 
 open SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 1600000 in
 /-- **The interchanged first group for `G`**: `‖h∇^*G(J + D^*K)‖₂ ≤ a₀²·12Le^{2δ₁}e^{-δ₁d}‖h‖_∞M₂` with
 `M₂ = C_*e^{2δ₁}(a_{j'}‖J‖₂ + ‖K‖₂)`, the differences at the spacing `1`. -/
 theorem Gs_l2_bw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -549,8 +543,6 @@ end BwG
 section BwGT
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged first group `‖h∇^*G(J + D^*K)‖₂` for `G`, on the torus**: with the
 hypotheses of `Gs_bounds_torus`, for `J`, `K` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -674,8 +666,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **The interchanged source `G'D_μf`, one direction**: for `f` supported in `Δ(y')` and `h` supported in `Δ(y)`,
 `‖hG'D_{𝐔,μ}f‖₂ ≤ a_je^{2δ}e^{δ(L+2)}e^{-δd(y, y')}‖h‖_∞·4C_*‖f‖₂` and
 `‖h∇G'D_{𝐔,μ}f‖₂ ≤ 3Le^{2δ}e^{δ(L+2)}e^{-δd(y, y')}‖h‖_∞·4C_*‖f‖₂`, by `D_μf = D^*_μf'` (`Dfw_eq_Dbw`) with `f'`
@@ -804,8 +794,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged source `G'∇f = G'Σ_μD_μf_μ`**, in the fine model: for `f` supported in `Δ(y')` and `h`
 supported in `Δ(y)`, `‖hG'∇f‖₂ ≤ 8a_je^{2δ}e^{δ(L+2)}e^{-δd}‖h‖_∞·4C_*‖f‖₂` and
 `‖h∇G'∇f‖₂ ≤ 8·3Le^{2δ}e^{δ(L+2)}e^{-δd}‖h‖_∞·4C_*‖f‖₂`. -/
@@ -883,8 +871,6 @@ end ScalarHyp
 section FwTorus
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the interchanged source `‖hG'∇λ‖₂`, `‖h∇G'∇λ‖₂`, on the torus**: for `λ = (λ_μ)`
 supported in `Δ(y')`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` at the spacing `a₀`, and `h` supported in `Δ(y)`. -/
 theorem Gp_l2_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -973,8 +959,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **`‖h∇^*G'D_μf‖₂`, one direction** (`l2_grad_bw` with the shifted source of `l2_fw_one`). -/
 theorem l2_fw_one_bw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq) (μ : Fin 4)
     {f1 : Site NF → Mat} (hf1 : ∀ x, x ∉ Blk S.toDomSeq (jj y') y' → f1 x = 0)
@@ -1066,8 +1050,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), `‖h∇^*G'∇f‖₂`** with `∇f = Σ_μD_μf_μ`, in the fine model, for `f` supported in `Δ(y')` and `h` supported
 in `Δ(y)`. -/
 theorem l2_fw_bw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq)
@@ -1126,8 +1108,6 @@ end ScalarHyp
 section FwBwTorus
 
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖h∇^*G'∇λ‖₂` on the torus**: for `λ = (λ_μ)` supported in
 `Δ(y')`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` and `∇^*u = (D^*_{𝐔,ν}u)_ν` at the spacing `a₀`, and `h` supported in `Δ(y)`. -/
 theorem Gp_l2_fw_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1225,8 +1205,6 @@ lemma nsq_sum4_le (a : Fin 4 → Fin 4 → Mat) : (nsq fun k => ∑ ν, a ν k) 
   unfold nsq
   calc ∑ k, hs2 (∑ ν, a ν k) ≤ ∑ k, 4 * ∑ ν, hs2 (a ν k) := Finset.sum_le_sum fun k _ => hs2_sum4_le _
     _ = 4 * ∑ ν, ∑ k, hs2 (a ν k) := by rw [← Finset.mul_sum, Finset.sum_comm]
-
-set_option maxHeartbeats 3200000 in
 /-- **The interchanged source `G D_νK₁` for `G`, one direction, in the fine model**: for `K₁` supported in `Δ(y')`
 and `h` supported in `Δ(y)`, the values, `∇`, and `∇^*` of `v = a₀^{-2}G(D_νK₁)` (by `DsU_srcFw`, `shift_ref`, and the
 bounds of `prop:sf-bounds` for sources in `Δ̃(y'')`). -/
@@ -1355,8 +1333,6 @@ lemma sqrt_wsum_scale (w P : Site NF → ℝ) {a : ℝ} (ha : 0 ≤ a) :
   rw [show (∑ x, w x * (a ^ 2 * P x)) = a ^ 2 * ∑ x, w x * P x by
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun x _ => by ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq ha]
-
-set_option maxHeartbeats 3200000 in
 /-- **(viii) with (vi), the interchanged source `G∇K = G(Σ_νD_νK_ν)` for `G`, in the fine model**: for `K = (K_ν)`
 supported in `Δ(y')` and `h` supported in `Δ(y)`, the `L²`-bounds of the values, of `∇`, and of `∇^*` of `G∇K`, with
 the differences at the spacing `1`. -/

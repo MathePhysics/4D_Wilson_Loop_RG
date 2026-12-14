@@ -12,8 +12,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Site[" T "]" => Site (SequenceAverages.N0 T)
 local notation "Form[" T "]" => Site[T] → Mat
 local notation "oneC" => RelativeAverage.oneC (N := N)
-
-set_option maxHeartbeats 3000000 in
 -- Rescale the small-field estimates and treat the exterior Laplacian by its stencil.
 /-- The gauge-trivial scalar bounds of clause (iv), including the
 Laplacian at exterior sites and either sign of the source divergence. -/

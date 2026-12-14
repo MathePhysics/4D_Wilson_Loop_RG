@@ -26,8 +26,6 @@ local notation "Gp[" hG "," V "," ΩD "]" =>
   Gp S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD)
 local notation "PD[" hG "," V "," ΩD "]" =>
   PsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD)
-
-set_option maxRecDepth 4096 in
 /-- Sum the scalar block response in an arbitrary positive weight
 of the prescribed rate. -/
 theorem retained_landau_scalar_of_blocks {ι : Type*} [Fintype ι]
@@ -83,9 +81,6 @@ theorem retained_landau_scalar_of_blocks {ι : Type*} [Fintype ι]
     (fun p _ => by simpa only [mul_comm a₀, aB] using hMass p) (y := y) hSum
     (by simpa only [mul_comm a₀, aB] using hVal)
   simpa only [mul_comm a₀, aB] using h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Apply the same block sum to the value, gradient and Laplacian kernels.
 /-- The scalar Green gain, including the covariant Laplacian, in any
 positive determining-block weight of the prescribed rate. -/
@@ -131,9 +126,6 @@ theorem retained_landau_scalar_green_weighted {G : GaugeGroup N} (hG : G.LieInpu
     refine h.trans_eq ?_
     rw [Real.rpow_zero]
     ring
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2400000 in
 -- The source-block cardinality cancels the physical kernel volume.
 private theorem retained_landau_projection_block_row {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} {V : Config N (SequenceAverages.N0 S)}

@@ -156,8 +156,6 @@ theorem retained_base_setting_from_uniform_box (hG : G.LieInput)
   intro S hSL
   subst L
   exact retained_base_pair_setting_of_box_bounds hG hGc hconn P cPair cAvg c₆ cS θ ϱ hcAvg hB₂ hGauge
-
-set_option maxRecDepth 4096 in
 /-- The base hypotheses give the physical pair and divergence operators on
 the same enlarged block exponent, with constants independent of the sequence. -/
 theorem retained_base_divergence_setting (R : SeqDom) (G : GaugeGroup N) (hG : G.LieInput)

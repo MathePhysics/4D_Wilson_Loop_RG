@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 4600000 in
 /-- Both signs of the full output gradient satisfy the cutoff Hölder
 estimate on positive-scale blocks, with absolute summability. -/
 theorem retained_vector_walk_gradient_holder

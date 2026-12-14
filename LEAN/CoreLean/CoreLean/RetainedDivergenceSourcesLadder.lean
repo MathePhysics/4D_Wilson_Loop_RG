@@ -57,8 +57,6 @@ omit [NeZero n] in
 private theorem pathIn_cons {R : Set (Site n)} {b : Bond n} {γ : List (Bond n)} :
     PathIn R (b :: γ) ↔ (b.site ∈ R ∧ b.plus ∈ R) ∧ PathIn R γ := by
   simp only [PathIn, List.forall_mem_cons]
-
-set_option maxHeartbeats 1800000 in
 /-- Inserting the plaquettes one at a time uses only the transport bound on
 the paths before and after each insertion. -/
 theorem retained_shift_ladder_bound (V : Config N n) {R : Set (Site n)} {δ : ℝ}

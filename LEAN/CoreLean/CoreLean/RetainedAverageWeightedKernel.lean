@@ -19,8 +19,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "Q[" U "]" => Qseq S (fun _ => True) logM U
 local notation "Qstar[" U "]" => QseqStar S (fun _ => True) logM U
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-set_option maxHeartbeats 2200000 in
 /-- The scaled entry estimate at the manuscript rate and coefficient. -/
 theorem retainedAverage_scaled_entry_of_layer_response (U : Config N (SequenceAverages.N0 S))
     {δ₀ C_Q : ℝ} (hδ : 0 ≤ δ₀) (F : Module.End ℂ Forms) (B : ℝ)
@@ -68,8 +66,6 @@ theorem retainedAverage_scaled_entry_of_layer_response (U : Config N (SequenceAv
       rw [Real.exp_neg]
       dsimp only [M, e, w]
       field_simp [p.ac_pos.ne']
-
-set_option maxHeartbeats 1800000 in
 /-- The scaled entry bound for an ambient-matrix Green response. -/
 theorem retainedAverage_scaled_entry (U : Config N (SequenceAverages.N0 S))
     {δ₀ C_Q : ℝ} (hδ : 0 ≤ δ₀) (hRM : 4 * (S.L : ℝ) ≤ RM)
@@ -91,10 +87,6 @@ theorem retainedAverage_scaled_entry (U : Config N (SequenceAverages.N0 S))
     (by norm_num : |(-1 : ℝ)| ≤ 3)).1 (F (Qstar[U] ν)) (B * T)
       (mul_nonneg hF.1 hT) hV c
   exact hOutput.trans_eq (by dsimp only [retainedAverageEntryConstant, T, E]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
-set_option synthInstance.maxHeartbeats 650000 in
 /-- The conjugated Hilbert-space operator bound follows from Schur's
 test and the determining-center sum. -/
 theorem retainedAverage_conjugated_norm_of_entries {G : GaugeGroup N} (hG : G.LieInput)

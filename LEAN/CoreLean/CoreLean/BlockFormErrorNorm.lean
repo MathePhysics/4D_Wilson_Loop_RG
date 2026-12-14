@@ -216,8 +216,6 @@ theorem raisingColumn_card [NeZero N]
     (U : Config N (SequenceAverages.N0 S)) (c : LBond S) :
     (raisingColumn S U c).card ≤ 8 := by
   exact raisingColumn_card_active S (fun l _ => hn l) U c
-
-set_option maxHeartbeats 1600000 in
 -- The cell-incidence proof unfolds the dependent lattice and bond indices.
 /-- The nonzero raising entries of a row number at most `16 L^4`. The
 source centre belongs to one of the two row cells and the source bond

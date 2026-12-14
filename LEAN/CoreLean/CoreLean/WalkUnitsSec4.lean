@@ -60,8 +60,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 12800000 in
 /-- **`‖ζ𝒟G'D^*_𝐔g‖_β`** for `g` supported in `Δ̃(w)`, bounded by `G`, with the modulus `Λ_m` at the scale `j(w)`
 and the exponent `β`, either kind (`holder_second`, `holder_second_bw`). -/
 theorem hol_sec_piece {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -107,8 +105,6 @@ theorem hol_sec_piece {W : Site (SequenceAverages.N0 T) → Site (SequenceAverag
     unfold KS1 KS2
     push_cast
     ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`‖ζ𝒟G'𝒟'w‖_β`** for `w` supported in `Δ̃(y')`, bounded by `Λ`, with the modulus `Λ_m` at the scale `j(y')`
 and the exponent `β < 1`, either kinds. -/
 theorem hol_sec_v1 {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}

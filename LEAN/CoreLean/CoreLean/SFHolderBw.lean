@@ -194,7 +194,6 @@ theorem lip_X [NeZero N] {y z z' : Site NF} (hj : 2 ≤ jj y) (hz : (dinf z y : 
     le_div_iff₀ hc]
   linarith
 
-set_option maxHeartbeats 3200000 in
 /-- **`prop:sf-bounds`(v) for `∇^*u`** (`g = 0`): `‖ζD^*_νu_k‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_{hb}a_j^{-2}
 e^{-φ(y)}M₀`, for `ζ` supported in `Δ̃(y)` (`Dbw_eq_Dfw`, `holder_product_in`, `sup_Du` and `mod_Du` at the shifted
 sites, and `lip_X` for the transport). -/
@@ -223,7 +222,10 @@ theorem holder_Dbw [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 
       have := H.hCN; positivity
     unfold Cd; positivity
   have hX32 : ∀ x, ‖X ν x‖ ≤ 1 / 32 := fun x => by
-    have := X_le_one S H.hX hα0 ν x; have := H.hα; nlinarith
+    have h1 := X_le_one S H.hX hα0 ν x
+    have h2 := H.hα
+    have hL2 : (9 : ℝ) * α₁ ≤ (S.L : ℝ) ^ 2 * α₁ := mul_le_mul_of_nonneg_right (by nlinarith only [hL]) hα0
+    linarith only [h1, h2, hL2]
   set c : ℝ := (S.L : ℝ) ^ jj y with hc_def
   have hc : 0 < c := by positivity
   have hc1 : c⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hL1)
@@ -293,7 +295,7 @@ theorem holder_Dbw [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 
         calc ‖Dbw 1 (cfgX X) ν (u k0) z - Dbw 1 (cfgX X) ν (u k0) z'‖ ≤ 2 * (Real.sqrt N * (2 * Sd)) := h2
           _ = 2 * S.L * (Real.sqrt N * (2 * Sd)) * (S.L : ℝ)⁻¹ := by field_simp
           _ ≤ 2 * S.L * (Real.sqrt N * (2 * Sd)) * ((d1 z z' : ℝ) / c) ^ β := by gcongr
-          _ ≤ _ := by nlinarith
+          _ ≤ _ := by linarith only [this]
     · -- `j ≥ 2`: the transport and the difference
       set zm := z - unit _ ν
       set zm' := z' - unit _ ν
@@ -350,12 +352,11 @@ theorem holder_Dbw [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 
       have : 0 ≤ 2 * S.L * (Real.sqrt N * (2 * Sd)) * ((d1 z z' : ℝ) / c) ^ β := by positivity
       calc ‖Dbw 1 (cfgX X) ν (u k0) z - Dbw 1 (cfgX X) ν (u k0) z'‖
           ≤ Real.sqrt N * ((8 * α₁ * (S.L : ℝ) ^ 2 * Sd + 2 * UDh) * ((d1 z z' : ℝ) / c) ^ β) := h1
-        _ ≤ _ := by nlinarith
+        _ ≤ _ := by linarith only [this]
   · simp only [hSd, hUDh, Khb]; ring
 
 end SFBHyp
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` with `∇^*` in the place of `∇` (`‖ζ∇^*G'λ‖_β`), on the
 torus** (`SFBHyp.holder_Dbw`, `Dbw_scale`, `Dbw_comm_pi`). -/
 theorem Gp_holder_Dbw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -467,7 +468,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {α₁ η δ0 δ₁ c CN : ℝ} (V : VecHyp S hG X W QOp α₁ η δ0 δ₁ c CN)
 include V
 
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `∇^*G`** in the fine model, componentwise: for `J` supported in `Δ̃(y')` with
 `|J| ≤ F`, `‖ζD^*_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_{hb}·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F`. -/
 theorem holder_Dbw_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {J : Fin 4 → Site NF → Mat} {F : ℝ}
@@ -567,7 +567,6 @@ theorem Gs_holder_transfer_bw [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X
   exact mul_le_mul_of_nonneg_left key ha0.le
 
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(viii) with (v), the interchanged form `‖ζ∇^*(GJ)_{k₀}‖_β` for `G`, on the torus**: with the
 hypotheses of `Gs_bounds_torus`, for `J` supported in `Δ̃(y')` with `|J| ≤ F` and `ζ` supported in `Δ̃(y)`, the
 backward difference at the spacing `a₀` (`VecHyp.holder_Dbw_K`, `Gs_holder_transfer_bw`). -/

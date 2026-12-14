@@ -57,8 +57,6 @@ theorem retained_landau_layerSpacing_ge (p : LBond S) : spacing[layerInitialCent
   exact mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hL hs) (a0_pos S).le
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2900000 in
 -- Convert the scaled point source and spend half the decay on the spacing ratio.
 /-- The physical inverse layer kernel has the Landau spacings `a_c⁻² a_p⁻⁴`. -/
 theorem retained_landau_layer_kernel_inv_bound {G : GaugeGroup N} (hG : G.LieInput)
@@ -140,8 +138,6 @@ theorem retained_landau_layer_kernel_inv_bound {G : GaugeGroup N} (hG : G.LieInp
       ring
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Apply the weighted response to a point source and absorb one spacing ratio in the decay.
 /-- The pointwise value and gradient bounds for either retained minimiser kernel. -/
 theorem retained_landau_minimiser_kernel_pointwise {G : GaugeGroup N} (hG : G.LieInput)

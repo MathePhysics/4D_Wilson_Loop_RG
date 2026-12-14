@@ -20,8 +20,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3300000 in
 /-- Two physical signed output differences of the compressed vector Green
 inverse. The undifferentiated source passes through the zero-order Neumann
 profile before applying the differentiated first approximation. -/
@@ -121,8 +119,6 @@ theorem vector_dirichlet_green_signed_second_l2_of_remainder
   rw [hInv]
   refine hBound.trans_eq ?_
   ring
-
-set_option maxHeartbeats 3200000 in
 /-- The full signed second-output block bound with norm contraction and the
 remainder row derived from the forward and transposed factor bounds. -/
 theorem vector_dirichlet_green_signed_second_l2_of_factors
@@ -188,8 +184,6 @@ theorem vector_dirichlet_green_signed_second_l2_of_factors
   exact vector_dirichlet_green_signed_second_l2_of_remainder hG hM hR hme heM hD U hM3 hRM hn
     (fun q hq => (hCube q hq).2.2) b₁ b₂ hC₁ hC₂ hLip hDiff hτ hρ₂ hC hB₂ hγ hB hc
     (hSmall.trans_lt (by norm_num)) hRate hsum hKernel y p κ ν J hJ hNorm hRow
-
-set_option maxHeartbeats 3300000 in
 /-- Two physical forward output differences of the compressed vector Green
 inverse. The undifferentiated source passes through the zero-order Neumann
 profile before applying the differentiated first approximation. -/
@@ -253,8 +247,6 @@ theorem vector_dirichlet_green_Dfw_Dfw_l2_of_remainder
     (vector_dirichlet_green_signed_second_l2_of_remainder hG hM hR hme heM hD U hM3 hRM hn hUnit
       true true (γ := 1) hC₁ hC₂ hLip hDiff hτ hρ₂ hC hB₂ zero_le_one hb hc hSmall hRate hsum hAll
       y p κ ν J hJ hNorm hRow)
-
-set_option maxHeartbeats 3200000 in
 /-- The full two-forward-output block bound with norm contraction and the
 remainder row derived from the forward and transposed factor bounds. -/
 theorem vector_dirichlet_green_Dfw_Dfw_l2_of_factors

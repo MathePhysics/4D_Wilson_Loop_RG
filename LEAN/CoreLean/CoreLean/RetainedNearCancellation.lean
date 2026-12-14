@@ -31,20 +31,27 @@ def NearCancellationBound (δ Cnc : ℝ) : Prop :=
     ‖fderiv ℂ (Wsum Wf) B δB‖ ≤
       Cnc * (1 + CΦ / r) ^ 4 * Φ0 * R ^ 4 * h ^ 2 * α * α' * (h ^ (2 + β) + R * (ϑ + Real.exp (-δ * R / 64)))
 
+/-- The number `C_nc` of `lem:near-cancellation` at the rate `δ`. -/
+noncomputable def ncC (δ : ℝ) : ℝ :=
+  2500 * (5 * (weightedC δ * 3329 ^ 3) + 256 * (4 * Mc1 δ + 4 * momP δ 2) +
+      2 * (4 * Mc2 δ * 2 ^ 18 + 4 * 2 ^ 24 * momP δ 3)) +
+    16 * 256 * (24 * qd δ ^ 5) ^ 4 * 625 * (momC (2 * δ) 0 + 4 * Real.exp (δ / 2) * momC δ 0) +
+    10000 * momC (2 * δ) 0
+
 /-- **`lem:near-cancellation`**: for every `δ ∈ (0, 1]` there is a number `C_nc` such that, in the setting of the
 lemma, with its hypotheses (a), (b), (c), with `R ≥ 2`, `h ∈ (0, 1]`, `r ∈ (0, 1]`, `C_Φ ≥ 1`, `Φ⁰ > 0`, `ϑ ≥ 0`,
 `α, α', β ∈ (0, 1]` with `2¹²Rhα ≤ r`, and for functions `B`, `δB` on the edges which vanish outside the bonds of
 `Q`, `δB` also at the bonds whose first end is not in `Q₂`, and satisfy `eq:near-cancellation-data` with `α` and `α'`,
 `|D𝔚(B)[δB]| ≤ C_nc(1 + C_Φ/r)⁴Φ⁰R⁴h²αα'(h^{2+β} + R(ϑ + e^{-δR/64}))`. The number `C_nc` depends on `δ` only. -/
 theorem retained_near_cancellation {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
-    ∃ Cnc : ℝ, NearCancellationBound.{u, v} δ Cnc := by
+    ∃ Cnc : ℝ, Cnc = ncC δ ∧ NearCancellationBound.{u, v} δ Cnc := by
   classical
-  obtain ⟨Cb, hCb, hBB⟩ := bond_bound.{u, v} hδ0 hδ1
+  obtain ⟨Cb, hCb, hCbe, hBB⟩ := bond_bound.{u, v} hδ0 hδ1
   have hm1 := momC_nonneg δ 0
   have hm2 := momC_nonneg (2 * δ) 0
   have hqd := qd_ge_one hδ0
   refine ⟨2500 * Cb + 16 * 256 * (24 * qd δ ^ 5) ^ 4 * 625 * (momC (2 * δ) 0 + 4 * Real.exp (δ / 2) * momC δ 0) +
-    10000 * momC (2 * δ) 0, ?_⟩
+    10000 * momC (2 * δ) 0, by rw [hCbe]; rfl, ?_⟩
   intro N G hG q R h r CΦ Φ0 ϑ α α' β Ed _ _ Γ ι _ Xs Wf Φx hR h0 h1 hr hr1 hCΦ hΦ0 hϑ H hα0 hα1 hα'0 hα'1 hβ0
     hβ1 hsm B δB hB hδB hQ2
   have hsm' : 2 ^ 12 * R * (h * α) ≤ r := by rw [← mul_assoc]; exact hsm

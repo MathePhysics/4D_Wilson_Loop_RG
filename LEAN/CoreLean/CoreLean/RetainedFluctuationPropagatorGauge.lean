@@ -27,9 +27,6 @@ theorem retainedFluctuationD_adjoint {G : GaugeGroup N} (hG : G.LieInput)
     pairForm1 (aC S) (retainedFluctuationD hG ΩD V f) A =
       pairForm0 (aC S) f (retainedFluctuationDs hG ΩD V A) :=
   retainedLandauD_transpose hG ΩD V f A
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1900000 in
 -- Remove the layer compression by transposing it onto the supported inverse.
 private theorem retainedFluctuation_layer_pair {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
@@ -58,9 +55,6 @@ private theorem retainedFluctuation_layer_pair {G : GaugeGroup N} (hG : G.LieInp
       exact extendLayerData_zero S _ hc
     change _ * ntr (L ν c * _) = _ * ntr (L ν c * _)
     simp only [hz, zero_mul]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Take the physical transpose of the supported gradient equality.
 /-- The transposed gauge identity follows from the direct gauge identity. -/
 theorem retainedFluctuation_gauge_transpose {G : GaugeGroup N} (hG : G.LieInput)
@@ -101,9 +95,6 @@ theorem retainedFluctuation_gauge_transpose {G : GaugeGroup N} (hG : G.LieInput)
     _ = pairForm0 (aC S) (R f) (Gp₀ (Ds A)) := hG' _ _
     _ = pairForm0 (aC S) (Gp₀ (Ds A)) (R f) := pairForm0_symm _ _ _
     _ = _ := (hR _ _).symm
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2700000 in
 -- Pair the minimiser with a supported gauge direction and use the layer constraint.
 /-- The supported minimiser has zero gauge divergence if the average
 of the Green response in the gauge directions vanishes. -/
@@ -144,9 +135,6 @@ theorem retainedFluctuation_RDsH1_zero {G : GaugeGroup N} (hG : G.LieInput)
     _ = pairLB S N (L ν) (Q (F (D (R f)))) :=
       (retainedFluctuation_layer_pair hG ΩD V F ν _ (hP _)).symm
     _ = 0 := by rw [hz, LinearMap.map_zero]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Keep the scalar inverse and its constraint on the supported spaces.
 /-- The third gauge identity on the wide domain, using the supported
 gradient of the coarse-kernel potential and the scalar Green equation. -/
@@ -199,9 +187,6 @@ set_option quotPrecheck false in
 local notation "layerUnit[" S "," hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Transfer symmetry through the two physical pairings and the retained compression.
 /-- The retained covariance is symmetric in the physical bilinear pairing
 where the corrected fine and retained layer inverses are defined. -/
@@ -253,9 +238,6 @@ theorem retainedFluctuationCovariance_symm {G : GaugeGroup N} (hG : G.LieInput)
     B₁ A (F B - F (D (R (Ds (F B)))) - H (Q (F B)))
   simp only [map_sub, LinearMap.sub_apply]
   rw [hF A B, hGauge, hAverage]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- The physical transpose of C = P G₁ is G₁ Pᵀ.
 /-- The second factorisation of the retained covariance, by the physical transpose. -/
 theorem retainedFluctuationCovariance_eq_green_transpose {G : GaugeGroup N} (hG : G.LieInput)
@@ -281,9 +263,6 @@ theorem retainedFluctuationCovariance_eq_green_transpose {G : GaugeGroup N} (hG 
     _ = B A (P (F X)) := by rw [hC]; rfl
     _ = B (Pt A) (F X) := (transpose_spec B B _ P A (F X)).symm
     _ = _ := (dirichletG1_symm hG hUnits J (Pt A) X hFine).symm
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Supply the scalar equation, layer equation and physical transposes to the projection identities.
 /-- Clause (ii) from the two supported Landau identities at the physical current. -/
 theorem retainedFluctuation_gauge_identities {G : GaugeGroup N} (hG : G.LieInput)

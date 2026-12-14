@@ -6,8 +6,6 @@ import CoreLean.WalkScalarTransposeCoefficientUniform
 namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SFBox
-
-set_option maxHeartbeats 2400000 in
 /-- At a fixed lattice ratio, the one-sided coefficients depend on the
 upper output exponent and the mixed coefficients depend also on the
 positive margin for the source exponent. The step coefficient is shared

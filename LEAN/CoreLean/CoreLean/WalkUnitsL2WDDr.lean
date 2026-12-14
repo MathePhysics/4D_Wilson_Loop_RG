@@ -31,8 +31,6 @@ lemma InD_of_ptsQ2 {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
   by_contra hq
   apply hne
   simp only [hW, Domains.hpu, if_neg hq]
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `𝒟𝒟'G'_ω` in the block `L²` norms**, two differences of either kinds on the result. -/
 theorem walks_Gp_L2_DDr [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

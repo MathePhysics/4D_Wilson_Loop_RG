@@ -14,8 +14,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
-
-set_option maxHeartbeats 2200000 in
 -- The positive layer is inside the wide domain, so truncation gives a regular whole-lattice field.
 /-- The averaging derivative has its box bound at a configuration
 specified by gauge agreement near a wide Dirichlet domain. -/
@@ -89,8 +87,6 @@ private theorem plaquette_starts_near_site (T : SeqDom)
     · rw [show y + unit _ ν = x + unit _ ν - unit _ μ by rw [← he]; abel]
       exact dinf_add_sub_unit_le_one x ν μ
   · exact ⟨mem_nearD_of_mem hx, hbase _ (dinf_add_unit _ _), hbase _ (dinf_add_unit _ _)⟩
-
-set_option maxHeartbeats 3600000 in
 -- Each corner of an adjacent plaquette is in the predecessor layer of the observation site.
 /-- Curvature at a bond based in the retained domain obeys the scale bound needed by the
 elliptic commutator, under the local Dirichlet gauge agreement. -/

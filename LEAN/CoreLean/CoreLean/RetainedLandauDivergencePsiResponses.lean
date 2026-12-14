@@ -43,8 +43,6 @@ private theorem landau_value_source_block_order {ι : Type*} [Finite ι]
     _ = spacing[y]^σ * ((spacing[y]^σ)⁻¹ * (w y * ‖f i x‖)) := by
       rw [← mul_assoc, mul_inv_cancel₀ ha.ne', one_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_left he ha.le
-
-set_option maxRecDepth 4096 in
 /-- Recover the uncut local Hölder bound of the scalar Green response
 to a divergence of order minus three in an arbitrary weight. -/
 theorem retained_landau_scalar_divergence_localHolder {G : GaugeGroup N} (hG : G.LieInput)
@@ -69,8 +67,6 @@ theorem retained_landau_scalar_divergence_localHolder {G : GaugeGroup N} (hG : G
   have hC : 0 ≤ C := by dsimp only [C]; positivity
   have h' := retained_landau_localHolder_of_cutoffs V hρ hβ hβ₁ (mul_nonneg hC hM) hRM w hw hTrans (F f) h
   exact h'.trans_eq (by dsimp only [D]; ring)
-
-set_option maxRecDepth 4096 in
 /-- Value and signed-gradient envelopes of orders minus two and minus
 three bound the scalar local order-minus-two Hölder norm. -/
 theorem retained_landau_order_two_localHolder_of_gradient
@@ -123,9 +119,6 @@ private theorem landau_value_of_decay {a z M : ℝ} (ha : 0 < a) (k : ℕ)
     (h : z ≤ a^(-(k : ℝ)) * M) : a^k * z ≤ M := by
   rw [Real.rpow_neg_natCast, zpow_neg, zpow_natCast] at h
   exact (le_inv_mul_iff₀ (pow_pos ha k)).mp h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Combine the scalar value and both signed derivative responses before localizing.
 /-- The scalar Green response to an order-minus-four value source has
 local Hölder order minus two in the arbitrary Landau weight. -/
@@ -172,9 +165,6 @@ theorem retained_landau_scalar_value_localHolder {G : GaugeGroup N} (hG : G.LieI
       _ = spacing[y]^3 * (w y * ‖physicalScalarDifference S V b κ (F f) x‖) := by ring
       _ ≤ _ := landau_value_of_decay (mul_pos (a0_pos S) (aB_pos S y)) 3
         (h.trans_eq (by ring))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 -- Obtain the backward projection derivative from the adjacent forward derivative.
 /-- The supported scalar projection maps weighted order-minus-two
 values to the local Hölder norm in the manuscript's Landau weight. -/

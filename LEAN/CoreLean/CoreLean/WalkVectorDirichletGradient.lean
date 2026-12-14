@@ -48,8 +48,6 @@ noncomputable def vectorCutoffGradientConstant (S : SeqDom) (N : ℕ)
     (Bv Bg ρ C : ℝ) : ℝ :=
   2 * Real.sqrt N * Real.exp (4 * ρ) *
     (Bg + (776 * max C 3 * S.L + 3) * (S.L : ℝ) * Bv)
-
-set_option maxHeartbeats 4100000 in
 -- The first-difference stencil may meet the cutoff without its base site meeting it.
 /-- The physical first difference of a clipped vector cube factor on
 one original source block. The derivative loses one power of the
@@ -226,8 +224,6 @@ theorem vector_cutoff_green_Dfw_single (U : Config N (SequenceAverages.N0 S))
         mul_le_mul_of_nonneg_right hRatio (by dsimp only [u, E]; positivity)
   exact ((norm_add_le _ _).trans (add_le_add h₁ h₂)).trans_eq
     (by dsimp only [B, k, L, vectorCutoffGradientConstant]; ring)
-
-set_option maxHeartbeats 2400000 in
 -- Only cubes meeting the forward stencil contribute.
 /-- The differentiated first approximation on an original source
 block, summed over the retained cubes. -/
@@ -274,8 +270,6 @@ theorem vector_dirichlet_first_approx_Dfw_single (U : Config N (SequenceAverages
   have hc : (((Finset.univ.filter fun q : (WalkBridge.toScales S hM hR).Idx =>
       y ∈ ptsB hM hR q).card : ℕ) : ℝ) ≤ 48 := by exact_mod_cast card_ptsB_le hM hR hM3 y
   exact (mul_le_mul_of_nonneg_right hc hb).trans_eq (by dsimp only [b, B, dB, y]; ring)
-
-set_option maxHeartbeats 2600000 in
 -- Keep one half of the decay for summation and one half for the source weight.
 /-- The differentiated vector first approximation preserves a weighted
 source profile at any rate at most half its block decay. -/

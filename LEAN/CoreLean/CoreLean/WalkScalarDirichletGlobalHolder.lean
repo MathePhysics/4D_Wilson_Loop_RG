@@ -56,9 +56,6 @@ def ScalarWalkFullHolderClaims (U₀ V : Config N (SequenceAverages.N0 S))
         ScalarCutoffHolderBound U₀ V y β
           (fun x => (ζ x : ℂ) • Dd s V κ (WalksG.walkTerm Δ H G q l (Dd t V ν f)) x)
           (B₂ * P * (B + A)))
-
-set_option maxRecDepth 5300 in
-set_option maxHeartbeats 3500000 in
 /-- Use the source transport comparison and the cutoff transfer to
 obtain the local and global scalar norms with the same constants. -/
 theorem scalar_walk_full_holder_of_local (U₀ V : Config N (SequenceAverages.N0 S))

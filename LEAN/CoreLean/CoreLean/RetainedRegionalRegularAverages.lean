@@ -80,8 +80,6 @@ def RegionalChartAgreementAt (G : GaugeGroup N) (h : ℕ) (ε : ℝ) : Prop :=
       Rg h nl μ l (x + Lz h ^ l • Pi.single ν 1) →
       Rg h nl μ l (x + Lz h ^ l • Pi.single κ 1) →
       hs (((plaq (W l) ν κ (img h (base l) l x) : GLN) : Mat) - 1) ≤ 2 * α * K ^ (nl - l))
-
-set_option maxHeartbeats 1600000 in
 -- Reuse the regular-averaging estimates on the chart-valued proxy and identify the local recurrence.
 theorem retained_regional_chart_agreement [NeZero N] (G : GaugeGroup N)
     (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :

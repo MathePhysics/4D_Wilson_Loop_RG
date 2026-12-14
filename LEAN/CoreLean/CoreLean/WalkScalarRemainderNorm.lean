@@ -64,8 +64,6 @@ lemma dirichlet_scalar_commutator_vanish (U : Config N (SequenceAverages.N0 S))
       ((S.mem_detB_iff_inLat y).mp hy) ho
     have hb := bc_of_mem_blk S.toDomSeq hy ht
     exact hz _ _ hb (by rw [dinf_self'' S]; omega)
-
-set_option maxHeartbeats 3200000 in
 -- The local and global weights are identified through the cube scale.
 private lemma clipped_factor_kernel (U : Config N (SequenceAverages.N0 S)) (hM3 : 3 ≤ S.mM)
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (toDomainsDirichlet S hM hR hD).InD q) {α C1 C2 : ℝ}
@@ -120,8 +118,6 @@ private lemma clipped_factor_kernel (U : Config N (SequenceAverages.N0 S)) (hM3 
   have hk := hKle.trans (le_max_right 0 (Cw S N δ α C1 C2 / (S.L : ℝ) ^ S.mM))
   refine hfac.trans (Finset.sum_le_sum fun z _ => ?_)
   exact mul_le_mul_of_nonneg_right hk (mul_nonneg (Real.exp_pos _).le (hν₀ z))
-
-set_option maxHeartbeats 2200000 in
 /-- A scalar factor has an exponential block profile and is zero when
 the observation block misses the cutoff stencil. -/
 theorem scalar_factor_cubes_profile (U : Config N (SequenceAverages.N0 S))
@@ -173,8 +169,6 @@ theorem scalar_factor_cubes_profile (U : Config N (SequenceAverages.N0 S))
         (fun z _ => mul_nonneg (Real.exp_pos _).le (hν₀ z.1)))
   · rw [dirichlet_scalar_commutator_vanish hM hR hD _ _ _ _
       (fun hh => hy ((mem_ptsB hM hR).mpr hh)), norm_zero, ite_eq_right hy]
-
-set_option maxHeartbeats 4000000 in
 -- The norm is estimated at each fine site using the block of its centre.
 /-- The compressed scalar remainder is bounded by the convolution of
 the input profile and the exponential kernel. -/
@@ -282,8 +276,6 @@ def ScalarWalkBlockKernels (U : Config N (SequenceAverages.N0 S)) (B : ℝ) : Pr
         (B / (S.L : ℝ) ^ S.mM) * E * m) ∧
       ‖(P * WalksG.Rp Δ H Gq * P) f x‖ ≤
         (48 * B / (S.L : ℝ) ^ S.mM) * E * m
-
-set_option maxHeartbeats 2600000 in
 /-- A single input block gives the scalar factor kernel and the scalar
 remainder kernel, with the factor 48 from the overlap. -/
 theorem scalar_factor_and_remainder_block (U : Config N (SequenceAverages.N0 S))
@@ -340,8 +332,6 @@ theorem scalar_factor_and_remainder_block (U : Config N (SequenceAverages.N0 S))
   change 48 * max 0 (Cw S N (dsf0 S) α C1 C2 / M) * (E * m) ≤ (48 * B / M) * E * m
   rw [mul_assoc (48 * B / M) E m, mul_div_assoc 48 B M]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hB' (by norm_num)) hEm
-
-set_option maxHeartbeats 4000000 in
 -- The operator norm is estimated pointwise on the fine torus and summed on its block grid.
 /-- The scalar remainder of the clipped Dirichlet cubes has norm strictly
 less than one under the scalar small-field estimates and the walk size

@@ -18,8 +18,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `𝒟G'_ω` in the block `L²` norms, either kind**: under the hypotheses of `walks_Gp`,
 `[D_{𝐔,ρ}G'_ωμ]_y ≤ C_*e^{4δ}K_{DF}a_{j(y)}(C_*e^{4δ}K_E c₁)^{|ω|}Σ_{y'}e^{-(δ/2)d(ω, y, y')}[μ]_{y'}`. -/
 theorem walks_Gp_L2_Db [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

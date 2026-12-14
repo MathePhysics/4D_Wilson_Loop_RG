@@ -15,9 +15,6 @@ noncomputable section
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 omit [NeZero N] in
 -- Pull the local Lie ray estimate through the closed family of averaging boxes.
 /-- The raw layer average preserves complex Lie values on a regional
@@ -84,8 +81,6 @@ theorem retained_landau_Qseq_complex_of_regional (G : GaugeGroup N) (hGc : IsClo
   rw [Qseq_apply]
   exact LocalLevels.Qcomp_mem_cone h S.mT S.k hG _ logM V R c.scale c.property.1 hClosed hLocal
     (fun i x _ => hA i x) c.scale le_rfl _ _ hTop
-
-set_option maxRecDepth 4096 in
 /-- At every sufficiently small regular wide pair, the physical layer
 average preserves the complexified Lie algebra. -/
 theorem retained_landau_Qseq_complex_of_wide_regular (G : GaugeGroup N)

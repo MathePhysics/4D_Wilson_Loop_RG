@@ -15,8 +15,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "FineN" => SequenceAverages.N0
 local notation "Forms[" S "]" => Form1 N (FineN S)
-
-set_option maxHeartbeats 1000000 in
 -- Both chart smallness and physical regularity use the same extension.
 /-- The tree-gauged extension has a real logarithmic field small in the units
 of the original box and is regular for the auxiliary sequence. -/

@@ -141,8 +141,6 @@ private lemma norm_weightedFieldMap_le (S : SeqDom) (A : Forms[S]) {r : ℝ} (hr
     (vectorBlockSpacing S x : ℂ) • A μ x‖ ≤ r ↔ _
   simp only [pi_norm_le_iff_of_nonneg hr, norm_smul, Complex.norm_real,
     Real.norm_of_nonneg (vectorBlockSpacing_pos S _).le]
-
-set_option maxHeartbeats 1600000 in
 /-- The nonlinear remainder bounds with the physical value norm in the first
 argument and the correction norm controlling the gauge parameter, its first
 differences, and its Laplacian in the second. -/

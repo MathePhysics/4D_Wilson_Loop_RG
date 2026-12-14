@@ -103,8 +103,6 @@ private theorem vectorDivergenceSource_shift (U : Config N (SequenceAverages.N0 
     dF (aC S) (sD b U κ).σ (fun x => (h x : ℂ)) z • (sD b U κ).T w z =
       walkCubeCutoffDifference b κ h z • Ad (U.val ⟨z, κ, b⟩) (w (walkCubeShift b κ z)) := by
   cases b <;> rfl
-
-set_option maxHeartbeats 800000 in
 -- The source component projects through the enumeration of the twenty terms.
 /-- Each actual restricted source has the constant from the first
 difference of the cutoff and the single-bond transport bound. -/
@@ -210,7 +208,6 @@ private theorem vectorDivergenceIndex_sum {M : Type} [AddCommMonoid M] (μ : Fin
   simp only [Fintype.sum_prod_type, Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, pair]
 
 omit [NeZero N] in
-set_option maxHeartbeats 500000 in
 -- The three product identities evaluate two signed shifts each.
 private theorem retained_vector_divergence_raw_sum (U : Config N (SequenceAverages.N0 S))
     (h : Fine → ℝ) (A : Forms) (μ : Fin 4) (x : Fine) :

@@ -55,7 +55,6 @@ theorem piProdStmt_empty : PiProdStmt 𝕜 κ PEmpty := by
   · simp only [Finset.univ_eq_empty, Finset.prod_empty]; exact Summable.of_finite
   · simp
 
-set_option maxHeartbeats 1000000 in
 theorem piProdStmt_option {ι : Type} [Fintype ι] (ih : PiProdStmt 𝕜 κ ι) :
     PiProdStmt 𝕜 κ (Option ι) := by
   intro f hf
@@ -64,7 +63,8 @@ theorem piProdStmt_option {ι : Type} [Fintype ι] (ih : PiProdStmt 𝕜 κ ι) 
     Equiv.piOptionEquivProd (β := fun _ : Option ι => κ)
   have hE : ∀ τ, E τ = (τ none, fun i => τ (some i)) := fun τ => rfl
   have hn : Summable (fun p : κ × (ι → κ) => ‖f none p.1‖ * ∏ i, ‖f (some i) (p.2 i)‖) :=
-    Summable.mul_of_nonneg (hf none) h1 (fun _ => norm_nonneg _)
+    Summable.mul_of_nonneg (f := fun k => ‖f none k‖) (g := fun σ : ι → κ => ∏ i, ‖f (some i) (σ i)‖)
+      (hf none) h1 (fun _ => norm_nonneg _)
       (fun _ => Finset.prod_nonneg fun _ _ => norm_nonneg _)
   have c1 : (fun τ : Option ι → κ => ∏ i, ‖f i (τ i)‖) =
       (fun p : κ × (ι → κ) => ‖f none p.1‖ * ∏ i, ‖f (some i) (p.2 i)‖) ∘ E := by

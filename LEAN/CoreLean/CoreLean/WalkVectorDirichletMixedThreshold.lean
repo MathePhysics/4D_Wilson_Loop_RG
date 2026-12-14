@@ -31,8 +31,6 @@ theorem walk_mixed_decay_conditions {d εS εT : ℝ} (hd : 0 < d)
   norm_num at hS hT
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     linarith only [hd, hεS, hεT, hS, hT]
-
-set_option maxHeartbeats 1800000 in
 -- The same threshold controls the cutoff geometry and the Neumann ratio.
 /-- The spacing estimate in the walk theorem follows from the uniform
 size bound on the original lattice. -/

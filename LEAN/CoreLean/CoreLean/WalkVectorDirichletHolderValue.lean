@@ -59,8 +59,6 @@ theorem vectorBlockTransports_expMul
       · obtain ⟨b, hb, he⟩ := pend_mem hγ hEmpty
         exact ⟨pend x γ, Or.inr ⟨b, hb, Or.inr he⟩, hx.le⟩
   exact (transports_near S.toDomSeq normLike_opNorm hRM A' V hV hα hReg hj hγ hLen hp hy hpy Z).1.1
-
-set_option maxHeartbeats 3500000 in
 /-- A weighted first-gradient bound controls all transported differences on
 an enlarged output block. The physical gradient contributes one fine
 spacing along each bond and one block spacing in the coefficient. -/
@@ -220,8 +218,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
-
-set_option maxHeartbeats 3800000 in
 /-- The compressed vector Green operator has a transported local Hölder
 bound of physical order two for an undifferentiated source. -/
 theorem vector_dirichlet_green_value_holder_of_remainder (U : Config N (SequenceAverages.N0 S))
@@ -313,9 +309,6 @@ theorem vector_dirichlet_green_value_holder_of_remainder (U : Config N (Sequence
       · dsimp only [W, B]; ring
   exact vector_block_holder_of_weighted_gradient hRM U y p hβ₀ hβ₁ hσ hK hB hTrans
     u hGrad i x x' γ hx hne hd hγ
-
-
-set_option maxHeartbeats 4400000 in
 /-- The undifferentiated inverse with a cutoff on the enlarged output
 block, in the transported Hölder norm at the block scale. -/
 theorem vector_dirichlet_green_cutoff_value_holder_of_remainder (U : Config N (SequenceAverages.N0 S))

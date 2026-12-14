@@ -20,8 +20,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 7600000 in
 -- The local end factor and the full walk are expressed using the same compression.
 /-- The mixed walk estimate with a first-output functional bounded by
 the block suprema of the source to the first factor. -/
@@ -174,8 +172,6 @@ theorem scalar_dirichlet_walk_mixed_of_first_bound (U : Config N (SequenceAverag
   rw [pow_succ]
   dsimp only [b, b_e]
   field_simp [(hp y).ne', hLp.ne', hB_w.ne']
-
-set_option maxHeartbeats 3200000 in
 -- The pointwise first factor is the block supremum instance of the mixed walk estimate.
 /-- The mixed pointwise bound for every positive retained scalar
 walk length and either sign at either end. -/
@@ -246,8 +242,6 @@ lemma holderNorm_le_at_smaller_exponent {n : ℕ} [NeZero n] (U : Config N n)
   refine (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hr hr₁
     (neg_le_neg h)) (norm_nonneg _)).trans ?_
   exact Transports.le_holderNorm (β := γ) (U := U) (L := L) (j := j) (f := fun (_ : Unit) => f) i hne hd hpath
-
-set_option maxHeartbeats 3400000 in
 -- The zero-length term uses the empty product and the clipped first factor.
 /-- The mixed pointwise bound for the retained scalar walk of length zero. -/
 theorem scalar_dirichlet_walk_empty_mixed_sup (U : Config N (SequenceAverages.N0 S))
@@ -314,8 +308,6 @@ noncomputable def scalarMixedPointwiseCoeff (S : SeqDom) (N : ℕ)
   let B_e := max 0 (Real.sqrt N * KEu S S N δ α β C₁ C₂) * (S.L : ℝ) ^ S.mM
   max (max 0 (Real.sqrt N * KDu S S N δ α β C₁))
     (Real.sqrt N * Cuw1 S S N δ α C₁ 0 * S.L * (B_e / B_w))
-
-set_option maxHeartbeats 4900000 in
 -- The positive and empty walks use the same distance exponent and the original source modulus.
 /-- The mixed pointwise bound with one estimate for every walk length
 and every positive source Hölder exponent. -/

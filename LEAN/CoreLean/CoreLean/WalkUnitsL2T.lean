@@ -60,8 +60,6 @@ lemma sum_nuB {q : (WalkBridge.toScales S hM hR).Idx} (μ : Site (SequenceAverag
   congr 1
   refine Finset.sum_congr rfl fun z _ => ?_
   simp only [nuB, dif_pos z.2]
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), the bounds in `L²` of the walk terms**: under the hypotheses of `walks_Gp`, for every walk
 `ω = (q₀, l)` and `y ∈ 𝐁`,
 `[G'_ωμ]_y ≤ C_*e^{4δ}L²a_{j(y)}²(C_*e^{4δ}K_E c₁)^{|ω|}Σ_{y'}e^{-(δ/2)d(ω, y, y')}[μ]_{y'}`, the norms `[·]_y` being the

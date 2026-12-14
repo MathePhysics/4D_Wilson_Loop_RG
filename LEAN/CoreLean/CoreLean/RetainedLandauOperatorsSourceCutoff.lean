@@ -59,9 +59,6 @@ private theorem scalarCutoffHolderBound_increase {U V : Config N (SequenceAverag
     ScalarCutoffHolderBound U V y β f M' :=
   ⟨h.1.trans hM, h.2.trans (mul_le_mul_of_nonneg_left hM
     (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _))⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5500000 in
 -- Add the smooth difference in each physical output norm and absorb the input spacing.
 /-- The weighted smooth differences give the full divergence-source
 output cutoff estimates of a corrected Green inverse. -/

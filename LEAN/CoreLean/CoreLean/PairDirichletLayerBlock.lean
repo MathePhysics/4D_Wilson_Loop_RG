@@ -113,7 +113,6 @@ private theorem extendLayerUnscale_eq_sum {G : GaugeGroup N} (hG : G.LieInput)
     have hn : c ≠ j.val := fun he => hc (he.symm ▸ j.property)
     rw [Pi.single_eq_of_ne hn, smul_zero]
 
-set_option maxHeartbeats 2200000 in
 -- Sum the single entries before applying the fixed output projection.
 /-- Kernel application agrees with restricting the actual physical
 block operator after extending and scaling the layer data. -/

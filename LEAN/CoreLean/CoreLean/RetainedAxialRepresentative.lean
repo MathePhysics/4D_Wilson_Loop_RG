@@ -474,8 +474,6 @@ theorem retained_axial_representative_covariant {G : GaugeGroup N} (S : SeqDom) 
 section AnalyticFamilies
 
 variable {E : Type u} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-set_option maxHeartbeats 850000 in
 -- Use the local one-step analytic estimate recursively, only below the top lattice.
 private theorem averaged_analytic_on_domain (S : SeqDom) (U : E → Cfg[S]) (e₀ : E)
     (hU : ∀ ν x, AnalyticAt ℂ (fun e => (U e ν x : Mat)) e₀) :
@@ -502,8 +500,6 @@ private theorem averaged_analytic_on_domain (S : SeqDom) (U : E → Cfg[S]) (e�
     refine avgM_analyticAt _ (boxCfg_analyticAt (hS S) W y ν (fun κ x hx =>
       ih (Nat.le_of_succ_le hj) κ x (hSub κ x hx))) y ν _ ?_
     exact (loopsGood_local hSize (boxCfg_eq (hS S) (W e₀) y ν)).1 hLoop
-
-set_option maxHeartbeats 900000 in
 -- Restrict the analytic transport to the bonds of the one-step block.
 private theorem transportFromParent_analytic_on_domain (S : SeqDom) (t : TransportRule)
     (U : E → Cfg[S]) (e₀ : E) (hU : ∀ ν x, AnalyticAt ℂ (fun e => (U e ν x : Mat)) e₀)

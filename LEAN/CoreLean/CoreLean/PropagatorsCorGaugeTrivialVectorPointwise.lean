@@ -87,8 +87,6 @@ private lemma pointwise_unit_source_single (U : Config N (SequenceAverages.N0 S)
       (a0 S : ℂ)⁻¹ • vectorSignedDivergence d S U (Pi.single ν J) := by
   rw [vectorSignedDivergence_single, vectorSignedDiff_scale d (1 : ℂ), inv_one, one_smul,
     vectorSignedDiff_scale]
-
-set_option maxHeartbeats 1400000 in
 -- Apply the interior bounds first, then use the scale-zero boundary stencil.
 /-- The pointwise value, signed first differences and Laplacian of the
 gauge-trivial vector Green operator at uniform physical coefficients. -/
@@ -363,8 +361,6 @@ theorem retained_vector_plain_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
       _ ≤ (36 * Real.exp (5 * r)) * E x * (C * M) := he
       _ = (36 * Real.exp (5 * r) * C) * E x * M := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_right _ _) hE₀) hM
-
-set_option maxHeartbeats 3000000 in
 -- Use the two backward-output bounds, and translate the observation site for a forward output.
 /-- The gauge-trivial mixed vector pointwise bound with either output
 and source sign, at the source's transported Hölder modulus. -/
@@ -595,9 +591,6 @@ theorem retained_vector_mixed_pointwise_of_gauge_trivial (R : SeqDom) (G : Gauge
         _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
           (le_max_right _ _) (Real.exp_pos _).le) (add_nonneg hH hM)
     simpa only [D, vectorSignedDiff_apply, signedDiff, ite_true, f] using hFinal
-
-
-set_option maxHeartbeats 1200000 in
 -- Join the pointwise profiles at one decay rate and one regularity threshold.
 /-- All vector pointwise profiles of the retained propagator theorem
 at a gauge-trivial background. -/

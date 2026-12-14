@@ -79,8 +79,6 @@ private noncomputable def projectionDifferenceNormalized (S : SeqDom) (N : ℕ)
     cSigma * L ^ 3 * (2 * gL * (cSigma * L * (kl * (2 * (B * d * bl * L ^ 2 * e))))) +
     2 * (cSigma ^ 2 * L ^ 5 * ((gA * 2) * k * (2 * gG)) * eExterior) +
     2 * (cT ^ 2 * L ^ 5 * ((gL * 2) * kl * (2 * (n * val))) * eExterior)
-
-set_option maxHeartbeats 5500000 in
 -- The four input coefficients carry powers four and minus four of the same fine spacing.
 private theorem projectionDifference_normalize (S T : SeqDom) (N : ℕ)
     (α C1 C2 x xl k kl δ cSigma cT : ℝ) (hL : T.L = S.L)
@@ -162,8 +160,6 @@ theorem projectionDifferenceConstant_nonneg (S : SeqDom) (N : ℕ)
     positivity
   dsimp only [projectionDifferenceConstant, projectionDifferenceNormalized]
   positivity
-
-set_option maxHeartbeats 5500000 in
 -- Factor the same exponential out of the five normalized coefficients.
 /-- The sum of the five interior comparison coefficients has the
 inverse-large-block bound at uniform normalized kernel coefficients. -/
@@ -286,8 +282,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ (Fine → Mat)
-
-set_option maxHeartbeats 3200000 in
 -- Apply the uniform coefficient estimate to the assembled comparison.
 open scoped Classical in
 /-- The interior projection difference has a uniform inverse-large-block
@@ -400,8 +394,6 @@ theorem block_dirichlet_projection_difference_uniform (U : Config N (SequenceAve
     (by dsimp only [bC]; positivity) (by dsimp only [bCl]; positivity)
     hδ.le hδd hε hεloc hsumSigma hsumS hsumT hGinv hLinv hX hXl hC hCl hsumLocal
   exact BB_mono (fun f y => nrmB_nonneg f y) (aB_pos S) hcoef hraw
-
-set_option maxHeartbeats 3400000 in
 -- The output window consists of the blocks meeting the cutoff stencil.
 open scoped Classical in
 /-- The interior projection difference in the transposed vector factor

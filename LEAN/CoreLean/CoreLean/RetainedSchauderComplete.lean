@@ -77,9 +77,6 @@ theorem retained_schauder_cutoff (V : Config N (SequenceAverages.N0 S)) (y : Bp 
 def retainedSchauderConstant (L : ℕ) (r β qQ B₀ B'₀ : ℝ) : ℝ :=
   (InteriorSchauder.CI β * (1 + qQ * (L : ℝ) ^ 2 + 3 * L) + 1) *
     (2 * retainedSchauderInputConstant L r B₀ B'₀)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4400000 in
 -- Assemble the local gauge, exact equation, quantitative inputs, and cutoff estimate.
 /-- The physical scalar Schauder estimate at a configuration for which
 the concrete propagator bounds and reference transport comparison hold. -/
@@ -241,8 +238,6 @@ theorem retained_schauder_of_physical_bounds [NeZero N] {G : GaugeGroup N} (hG :
     _ ≤ ((C + 1) * (Zβ + Z₀)) * T := mul_le_mul_of_nonneg_right
       (by nlinarith only [mul_nonneg hC hZβ, hZ₀]) hT
     _ = _ := by dsimp only [retainedSchauderConstant, C, T, θ, Λ, H, q, W]; ring
-
-set_option maxHeartbeats 3000000 in
 -- Choose the propagator and transport thresholds once before specializing the configuration.
 /-- The retained scalar Schauder proposition, with one constant for both
 alternatives of the propagator theorem. -/

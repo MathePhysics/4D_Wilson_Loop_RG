@@ -92,8 +92,6 @@ theorem compressed_inverse_of_size_contraction {E : Type*} [AddCommGroup E] [Mod
   change size (Y - cinv P T A) ≤ _
   rw [hDiff]
   exact ((hD Y hYP).trans (mul_le_mul_of_nonneg_left hBound hq)).trans_eq (by ring)
-
-set_option maxHeartbeats 1800000 in
 -- Iterate the same projected inverse equation and dominate by a geometric sequence.
 /-- The compressed inverse is the sum of its Neumann series whenever
 the correction contracts a size that controls the norm on the range. -/
@@ -195,8 +193,6 @@ theorem compressed_inverse_weighted_of_contraction (P T D : Op)
 
 local notation "Gbase[" hG "," d "]" =>
   Gs S hG (Data.inN d) (Data.log d) (Data.U d) (Data.aa d) (Data.ΩD d) (aC_ne S)
-
-set_option maxHeartbeats 1300000 in
 -- Compose the two projected correction bounds before inverting the physical operator.
 /-- Weighted bounds for the actual fluctuation inverse and its
 difference from the unperturbed propagator. -/

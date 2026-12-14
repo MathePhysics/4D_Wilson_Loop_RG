@@ -135,8 +135,6 @@ lemma length_lpathRev {h : ℕ} (y : Site n) (κ : Fin 4) (off : ι → Fin 4 �
   have := length_lpath y κ off ord hoff hord x Γ Γ'
   simp only [lpathRev, lpath, List.length_append, length_rv] at this ⊢
   omega
-
-set_option maxHeartbeats 1000000 in
 /-- **`lem:average`(vi), the consistency (i)** on the lattice: there is `c₀ > 0` (depending on `G` only) such
 that for a `G`-valued `U` whose loops of `c = (y, y + Le_μ)` are within `c₀` of `id` and every `B` with
 `‖B‖_∞ < c₀/L`, the loops of `c⁻¹` of `𝐔_B = e^{iB}U` are within `¼` of `id` (the domain of the formula for

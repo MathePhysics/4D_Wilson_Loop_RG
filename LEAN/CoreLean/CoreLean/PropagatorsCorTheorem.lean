@@ -105,8 +105,6 @@ def RetainedPropagatorTheorem {G : GaugeGroup N} (hG : G.LieInput)
           (m_sf ≤ S.mM ∧ ∃ u : Site (SequenceAverages.N0 S) → Matˣ,
             (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u)) →
         RetainedPropagatorConclusion hG ΩD U A r β₀ ε B₀ (Bβ β₀) (Bmix ε 0) (Bmix ε β₀)
-
-set_option maxHeartbeats 2600000 in
 -- Combine the thresholds of existence, positivity, holomorphy and the physical estimates.
 /-- The wide-field branch of the retained propagator theorem. All
 conclusions use the same regularity and size thresholds. -/

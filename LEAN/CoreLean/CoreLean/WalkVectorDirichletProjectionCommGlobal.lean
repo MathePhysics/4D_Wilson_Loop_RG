@@ -87,8 +87,6 @@ theorem vector_dirichlet_projection_commutator_zero_far
   have h0 : Q (H J) i x = 0 := vectorDirichletDP_zero hG T U C (H J) i x hxC hxC'
   have h1 : Q J i x = 0 := vectorDirichletDP_zero hG T U C J i x hxC hxC'
   rw [h0, h1, smul_zero, sub_zero]
-
-set_option maxHeartbeats 3500000 in
 -- Measure the intermediate Green field on the local blocks, including at the boundary.
 /-- The forward projection commutator on a single original source
 block has an inverse-large-block bound on every output bond. The

@@ -117,8 +117,6 @@ theorem retained_landau_value_bound_of_local {ι : Type} [Finite ι]
   have hp := mul_pos (a0_pos S) (aB_pos S y)
   exact (mul_le_mul_of_nonneg_left ((hVal i x hInside).trans (le_add_of_nonneg_right hH))
     (hw y).le).trans (hTotal.trans (mul_le_mul_of_nonneg_left hM (Real.rpow_nonneg hp.le _)))
-
-set_option maxHeartbeats 2000000 in
 -- Normalize the pointwise estimates at the actual determining block.
 private theorem retained_landau_fieldNorm_le_of_weighted {V : Config N (SequenceAverages.N0 S)}
     (w : Bp S → ℝ) (f : Forms) {M : ℝ}
@@ -155,8 +153,6 @@ private theorem retained_landau_fieldNorm_le_of_weighted {V : Config N (Sequence
     change landauSiteWeight w x * ‖Dfw (aC S) V i.1 (f i.2) x‖ ≤ _
     rw [← hDifference]
     exact hDiff i.1 _ i.2 x (mem_blk_bc S x)
-
-set_option maxHeartbeats 2500000 in
 -- Use the two physical estimates on the same tensor, with their respective weights.
 /-- A signed vector divergence has the field bound with the two coefficients
 from the weighted and mixed Hölder lemmas. -/
@@ -201,8 +197,6 @@ theorem retained_landau_vector_divergence_field_bound {G : GaugeGroup N} (hG : G
     exact (hD κ y i x hx).trans (mul_le_mul_of_nonneg_left
       ((mul_le_mul_of_nonneg_left hf hBh).trans
         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hBg) hM)) (hGap y (-2)))
-
-set_option maxHeartbeats 2500000 in
 -- Normalize the diagonal and off-diagonal source arrays before applying the common bound.
 /-- The retained propagator estimates for a tensor divergence and a
 scalar gradient, using the manuscript's global coefficients. -/

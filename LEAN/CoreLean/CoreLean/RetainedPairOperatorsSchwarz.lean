@@ -19,9 +19,6 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Layer[" ΩD "]" => retainedLayerBonds S ΩD
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2000000 in
 private theorem retainedPairLayerEntry_analytic (hG : G.LieInput) {ΩD : Set Torus}
     {U : ℂ → Cfg} {F : ℂ → Module.End ℂ Forms} {z₀ : ℂ}
     (hQ : ∀ A : Forms, AnalyticAt ℂ (fun z => Qseq S (fun _ => True) logM (U z) A) z₀)
@@ -38,10 +35,6 @@ private theorem retainedPairLayerEntry_analytic (hG : G.LieInput) {ΩD : Set Tor
     rfl
   simpa only [heq, Function.comp_def] using (P.analyticAt _).comp
     (scaledLayerAverageGreenEntry_analyticAt hQ hF c.val p.val (flat.symm (Z : EN)))
-
-set_option maxRecDepth 4500 in
-set_option synthInstance.maxHeartbeats 250000 in
-set_option maxHeartbeats 1400000 in
 /-- The analytic entries give a differentiable response in the conjugated
 layer norm. -/
 theorem retained_pair_conjugated_layer_differentiable (hG : G.LieInput) {ΩD : Set Torus}
@@ -63,10 +56,6 @@ theorem retained_pair_conjugated_layer_differentiable (hG : G.LieInput) {ΩD : S
 /-- The Schur constant of the scaled layer Green operator on the disc. -/
 def retainedPairSchurConstant (S : SeqDom) (N : ℕ) (δ₀ CQ : ℝ) : ℝ :=
   4 * Real.sqrt N * retainedAverageEntryConstant (N := N) S δ₀ CQ * S.toContSeq.c1 (1 / 2) (δ₀ / 8)
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2400000 in
-set_option synthInstance.maxHeartbeats 250000 in
 /-- Schwarz applied with the uniform Schur bound gives the change of the
 conjugated layer form from the center to parameter one. -/
 theorem retained_pair_schwarz (hG : G.LieInput) (ΩD : Set Torus)

@@ -70,8 +70,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {QOp : Module.End ℂ (Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)}
   {α₁ η δ0 δ₁ c CN : ℝ} (V : VecHyp S hG X W QOp α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `∇G`** in the fine model, componentwise: for `J` supported in `Δ̃(y')` with
 `|J| ≤ F`, `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_h·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F`. -/
 theorem holder_grad_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {J : Fin 4 → Site NF → Mat} {F : ℝ}
@@ -133,8 +131,6 @@ theorem holder_grad_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {J : Fin 4 �
     _ ≤ Kh S N δ₁ Cs CN α₁ β *
         (16 * (S.L : ℝ) ^ 4 * Cs * (S.L : ℝ) ^ jj y * Real.exp (-(7 / 8 * δ₁ * S.dF y y')) * F) :=
         mul_le_mul_of_nonneg_left key hKh
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `GD^*_𝐔`** in the fine model, componentwise: for `K` supported in `Δ̃(y')` with
 `|K_μ| ≤ Γ`, `‖ζv_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{-(7/8)δ₁d(y, y')}Γ`. -/
 theorem holder_Dstar_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {K : Fin 4 → Fin 4 → Site NF → Mat} {Γ : ℝ}
@@ -190,8 +186,6 @@ theorem holder_Dstar_K {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {K : Fin 4 
         (16 * (S.L : ℝ) ^ 3 * Cs * (S.L : ℝ) ^ jj y * Real.exp (-(7 / 8 * δ₁ * S.dF y y')) * Γ) :=
         mul_le_mul_of_nonneg_left key hKv
     _ = _ := by ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`eq:propagator-second-holder` for `∇GD^*_𝐔`** in the fine model, componentwise: for `K` supported in
 `Δ̃(y')` with `|K_μ| ≤ Γ` and the modulus `Λ_m` of its components at the exponent `β` and the scale `j'`,
 `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)√NK₂e^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)`. -/
@@ -354,9 +348,6 @@ theorem Gs_holder_transfer_val [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {
   refine (holderNorm_smul_c S _ ζ _).trans ?_
   rw [norm_pow, Complex.norm_real, Real.norm_of_nonneg ha0.le]
   exact mul_le_mul_of_nonneg_left key (by positivity)
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v) for `G`, on the torus** (`(viii)`, componentwise): with the hypotheses of
 `Gs_bounds_torus`, for `ζ` supported in `Δ̃(y)` with the norms `Z_β`, `Z_∞` at the scale `j` and `0 < β < 1`,
 `‖ζD_{𝐔,ν}(GJ)_{k₀}‖_β ≤ a₀(a_k/a_j)^β(Z_β + Z_∞)K_h·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F` for `J` supported in `Δ̃(y')`
@@ -458,9 +449,6 @@ theorem Gs_holder_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeG
       V.holder_Dstar_K hy' hΓ hKs hKb hv hT hβ0 hβ1 k0 ζ hZβ hZi hζs hζb hζm ((S.toDomSeq).sc_le y))
   · exact Gs_holder_transfer S hU ha hGs 0 K k0 ν ζ (fun v hv hT =>
       V.holder_second_K hy' hΓ hΛm hKs hKb hv hT hβ0 hβ1 hmod k0 ν ζ hZβ hZi hζs hζb hζm ((S.toDomSeq).sc_le y))
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-second` for `G` at the concrete operator**: for `K` supported in `Δ̃(y')` with `|K_μ| ≤ Γ` and
 the modulus `Λ_m` of its components at the exponent `β ≤ 1/2` and the scale `j'`, and `z ∈ Δ(y)`,
 `|D_{𝐔,ν}G D^*_𝐔K(z)| ≤ a₀C₂ₙe^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)` (`D^*_𝐔` at the spacing `1`, `D_{𝐔,ν}` at `a₀`). -/

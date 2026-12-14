@@ -28,8 +28,6 @@ namespace Transports
 
 open LatticePaths SFBox SFBox.SeqDomBox StraightExtension
 
-set_option maxHeartbeats 1600000
-
 variable {N n : ℕ} [NeZero n]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ

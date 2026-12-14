@@ -14,8 +14,6 @@ variable {N n : ℕ} [NeZero n]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
-
-set_option maxHeartbeats 1600000 in
 /-- Move an initial link across the common prefix of the two staircase paths.
 The paths finish the step direction at the same site, so their tails agree. -/
 theorem forward_strip (U : Config N n) (hU : U.IsGaugeField) (x : Site n)

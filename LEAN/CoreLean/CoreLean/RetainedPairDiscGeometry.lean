@@ -104,8 +104,6 @@ theorem retained_pair_disc_plaquettes_on [NeZero N] {G : GaugeGroup N}
   rw [retained_pair_disc_move]
   exact ⟨fun μ ν x _ hx => (hBound μ ν x hx).1,
     fun μ ν x _ hx => (hBound μ ν x hx).1.trans (hBound μ ν x hx).2⟩
-
-set_option maxHeartbeats 2700000 in
 /-- The actual configurations of the disc satisfy the scaled regularity,
 transport, plaquette and layer-local bounds. -/
 theorem retained_pair_disc_geometry [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)

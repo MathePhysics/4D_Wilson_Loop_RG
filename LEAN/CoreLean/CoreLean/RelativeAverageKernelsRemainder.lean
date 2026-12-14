@@ -175,7 +175,6 @@ theorem kernel_step1 (h : ℕ) :
         field_simp
 
 
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **`lem:remainder-kernel`**: under the per-level hypotheses with data at most `eL^{-(n-l)}`, the forms
 `B_{l+1} = (1/i) log 𝓜_{V_l}(B_l)` with `‖B_0‖ ≤ tL^{-n}`, the derivatives `δ_{l+1} = LQ(V_l)δ_l + C'(V_l; B_l)δ_l` of the
@@ -241,8 +240,8 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
     (h0 ν x hx q0 q1).1)
   have hdat' : ∀ l, l < nl → 0 ≤ a₀ l ∧ 0 ≤ a₁ l ∧ a₀ l ≤ ck ∧ a₁ l ≤ ck := fun l hl => by
     obtain ⟨h1, h2, h3⟩ := ha l hl
-    have : e * (Lr ^ (nl - l))⁻¹ ≤ e := by have := hp1 (nl - l); nlinarith
-    exact ⟨h1, h2, by linarith [hec.trans hck'], by linarith [hec.trans hck']⟩
+    have : e * (Lr ^ (nl - l))⁻¹ ≤ e := mul_le_of_le_one_right he (hp1 (nl - l))
+    exact ⟨h1, h2, by linarith only [h2, h3, this, hec.trans hck'], by linarith only [h1, h3, this, hec.trans hck']⟩
   have hks' := hks nl μ nn hn base U V A' a₀ a₁ hU hVU hdat hdat'
   set Eδ : ℕ → ℝ := fun l => ell1 h nl μ l (fun x ν => ‖δ l ν (img h (base l) l x)‖) with hEδ
   set ER : ℕ → ℝ := fun l => ell1 h nl μ l (fun x ν => ‖δ l ν (img h (base l) l x) - D l ν (img h (base l) l x)‖)
@@ -252,7 +251,7 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
   set α : ℕ → ℝ := fun l => if l < nl then a₀ l + a₁ l else 0 with hα
   have hα0 : ∀ l, 0 ≤ α l := fun l => by
     simp only [hα]; split_ifs with hl
-    · obtain ⟨h1, h2, -⟩ := ha l hl; linarith
+    · obtain ⟨h1, h2, -⟩ := ha l hl; exact add_nonneg h1 h2
     · exact le_rfl
   -- the bound of one step, for `δ` and for `δ - D`
   have hstep : ∀ l, l < nl →
@@ -285,13 +284,13 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
         refine norm_restrictF_box_le (by positivity) fun ν z hb => ?_
         obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
         exact hforms l hl.le ν x' hx' r0 r1
-      have hae : a₀ l + a₁ l ≤ e := by have := (ha l hl).2.2; nlinarith
+      have hae : a₀ l + a₁ l ≤ e := (ha l hl).2.2.trans (mul_le_of_le_one_right he hql)
       obtain ⟨-, -, hrem⟩ := hbox ρ (U l) (hU l) (hn l) y (a₀ l) (a₁ l) ha0 ha1
         ((by linarith : a₀ l ≤ e).trans ((hec.trans hcb').trans (hcbm ρ)))
         ((by linarith : a₁ l ≤ e).trans ((hec.trans hcb').trans (hcbm ρ))) hpl (A' l) hA (B l)
       have hlt : ‖restrictF (B l) (InBoxB y h ρ)‖ < cb ρ := by
-        have : 2 * t * ql ≤ 2 * t := by nlinarith
-        linarith [htc.trans_le (hcb'.trans (hcbm ρ))]
+        have : 2 * t * ql ≤ 2 * t := mul_le_of_le_one_right (mul_nonneg zero_le_two ht) hql
+        linarith only [hRB, this, htc.trans_le (hcb'.trans (hcbm ρ))]
       rw [hCf]
       refine ((hrem hlt).2 (δ l)).trans ?_
       have h1 : C3 ρ * ‖restrictF (B l) (InBoxB y h ρ)‖ ≤ C3m * (2 * t * ql) :=
@@ -322,7 +321,8 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
         _ ≤ (q + (8 * Max.max Cf Ck * α l + 16 * C3m * t * ql)) * Eδ l := by
             have : 8 * Ck * α l ≤ 8 * Max.max Cf Ck * α l :=
               mul_le_mul_of_nonneg_right (by linarith [le_max_right Cf Ck]) (hα0 l)
-            nlinarith [hEδ0 l]
+            have k := mul_le_mul_of_nonneg_right this (hEδ0 l)
+            linarith only [k]
     · -- `δ - D`
       have hpt : ∀ x ρ, RB h nl μ (l + 1) x ρ →
           ‖δ (l + 1) ρ (img h (base (l + 1)) (l + 1) x) - D (l + 1) ρ (img h (base (l + 1)) (l + 1) x)‖ ≤
@@ -348,7 +348,8 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
         _ ≤ (q + 8 * Max.max Cf Ck * α l) * ER l + 16 * C3m * t * ql * Eδ l := by
             have : 8 * Ck * α l ≤ 8 * Max.max Cf Ck * α l :=
               mul_le_mul_of_nonneg_right (by linarith [le_max_right Cf Ck]) (hα0 l)
-            nlinarith [hER0 l, hEδ0 l]
+            have k := mul_le_mul_of_nonneg_right this (hER0 l)
+            linarith only [k]
   -- the growth of `δ`: `Eδ(l) ≤ 2qˡEδ(0)`
   set Cm := Max.max Cf Ck
   set x : ℕ → ℝ := fun l => 8 * Cm * α l + 16 * C3m * t * (if l < nl then (Lr ^ (nl - l))⁻¹ else 0) with hx
@@ -366,7 +367,7 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
             have hl' := Finset.mem_range.1 hl
             simp only [hx, hα, if_pos hl']
             have := (ha l hl').2.2
-            nlinarith [mul_le_mul_of_nonneg_left this (by positivity : (0 : ℝ) ≤ 8 * Cm)]
+            linarith only [mul_le_mul_of_nonneg_left this (mul_nonneg (by norm_num : (0 : ℝ) ≤ 8) hCm)]
       _ = (8 * Cm * e + 16 * C3m * t) * ∑ l ∈ Finset.range nl, (Lr ^ (nl - l))⁻¹ := by rw [Finset.mul_sum]
       _ ≤ (8 * Cm * e + 16 * C3m * t) * (1 / 2) := mul_le_mul_of_nonneg_left hg (by positivity)
       _ = _ := by ring
@@ -380,9 +381,9 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
       calc (∑ m ∈ Finset.range l, x m) * Lr ^ 3 ≤ (8 * Cm * e + 16 * C3m * t) / 2 * Lr ^ 3 :=
             mul_le_mul_of_nonneg_right (hs.trans hxsum) hL3'
         _ = Lr ^ 3 * (8 * Cm * e + 16 * C3m * t) / 2 := by ring
-        _ ≤ 1 / 2 := by linarith
+        _ ≤ 1 / 2 := by linarith only [hsm]
     have := GroupMean.exp_small_le hy0 (hy1.trans (by norm_num))
-    linarith
+    linarith only [this, hy1]
   have hδit : ∀ l, l ≤ nl → Eδ l ≤ (∏ m ∈ Finset.range l, (q + 1 * x m)) * Eδ 0 := by
     intro l
     induction l with
@@ -426,7 +427,7 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
       set ql := (Lr ^ (nl - l))⁻¹
       set σ := ∑ m ∈ Finset.range l, (Lr ^ (nl - m))⁻¹
       have hσ0 : 0 ≤ σ := Finset.sum_nonneg fun m _ => by positivity
-      have hσ12 : σ ≤ 1 / 2 := (geom_partial hL3 nl l hll.le).trans (by have := hp1 (nl - l); nlinarith)
+      have hσ12 : σ ≤ 1 / 2 := (geom_partial hL3 nl l hll.le).trans (by have := hp1 (nl - l); linarith only [this])
       have hql0 : 0 ≤ ql := by positivity
       have hαe : α l ≤ e * ql := by rw [hαl]; exact (ha l hll).2.2
       have hCm : 0 ≤ Cm := hCf.trans (le_max_left _ _)
@@ -439,9 +440,8 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
       -- `(q + 8Cα)Mqˡσ + 16C₃tq_l·2qˡ ≤ Mq^{l+1}(σ + q_l)`
       have hkey : 8 * Cm * α l * (M * σ) ≤ 32 * C3m * t * ql := by
         have hCe' : 8 * Lr ^ 3 * Cm * e ≤ 1 := by
-          have := hsm
           have : 0 ≤ Lr ^ 3 * (16 * C3m * t) := by positivity
-          nlinarith
+          linarith only [hsm, this]
         calc 8 * Cm * α l * (M * σ) ≤ 8 * Cm * (e * ql) * (M * (1 / 2)) :=
               mul_le_mul (mul_le_mul_of_nonneg_left hαe (by positivity)) (mul_le_mul_of_nonneg_left hσ12 hM0)
                 (mul_nonneg hM0 hσ0) (by positivity)
@@ -457,7 +457,7 @@ theorem remainder_kernel (h : ℕ) (hh : 1 ≤ h) :
         _ = q ^ l * Eδ 0 * (M * q * σ + 8 * Cm * α l * (M * σ) + 32 * C3m * t * ql) := by ring
         _ ≤ q ^ l * Eδ 0 * (M * q * σ + 64 * C3m * t * ql) := by
             have : 0 ≤ q ^ l * Eδ 0 := by positivity
-            nlinarith
+            exact mul_le_mul_of_nonneg_left (by linarith only [hkey]) this
         _ = M * (q ^ l * q) * (σ + ql) * Eδ 0 := by rw [← hMq]; ring
   have hfin := hRit nl le_rfl
   have hg := geom_partial hL3 nl nl le_rfl
@@ -496,7 +496,6 @@ theorem remainder_kernel_single {h : ℕ} {nl : ℕ} {μ : Fin 4} {nn : ℕ → 
   exact hle.trans hK
 
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average-order`(iii), the derivative of the remainder**: under the hypotheses of `order_forms`, the
 derivatives `δ_{l+1} = LQ(V_l)δ_l + C'(V_l; B_l)δ_l` of the forms in a direction `δ_0` with `‖δ_0‖ ≤ s₀`, and the linear
 parts `D_{l+1} = LQ(V_l)D_l`, `D_0 = δ_0`, satisfy `‖δ_n - D_n‖ ≤ 4C₃tL^{n-1}s₀` at the last level: the derivative of
@@ -573,7 +572,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
     intro l hl ρ x hx q0 q1 X
     have hn2 : 4 * h + 2 ≤ nn l := by have := hn l; omega
     obtain ⟨ha0, ha1, ha2⟩ := ha l hl
-    have hae : a₀ l + a₁ l ≤ e := by have := hp1 (nl - l); nlinarith
+    have hae : a₀ l + a₁ l ≤ e := ha2.trans (mul_le_of_le_one_right he (hp1 (nl - l)))
     set y := img h (base l) l x
     have hbx : ∀ ν z, (Bm y h z ∨ Bp y h ρ z) → (Bm y h (z + unit (nn l) ν) ∨ Bp y h ρ (z + unit (nn l) ν)) →
         V l ν z = moveC (U l) (A' l) ν z := fun ν z h1 h2 => by
@@ -594,7 +593,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
       refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
       have : Cl ρ * (a₀ l + a₁ l) ≤ Cm * (a₀ l + a₁ l) :=
         mul_le_mul_of_nonneg_right ((hClm ρ).trans (le_max_right _ _)) (by positivity)
-      linarith
+      linarith only [this]
     · have hRB : ‖restrictF (B l) (InBoxB y h ρ)‖ ≤ 2 * t * (Lr ^ (nl - l))⁻¹ := by
         refine norm_restrictF_box_le (by have := hp1 (nl - l); positivity) fun ν z hb => ?_
         obtain ⟨x', hx', r0, r1, rfl⟩ := box_site (hn l) (base l) hx q0 q1 hb
@@ -603,8 +602,8 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
         ((by linarith : a₀ l ≤ e).trans ((hec.trans hcb').trans (hcbm ρ)))
         ((by linarith : a₁ l ≤ e).trans ((hec.trans hcb').trans (hcbm ρ))) hpl (A' l) hA (B l)
       have hlt : ‖restrictF (B l) (InBoxB y h ρ)‖ < cb ρ := by
-        have : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := by have := hp1 (nl - l); nlinarith
-        linarith [htc.trans_le (hcb'.trans (hcbm ρ))]
+        have : 2 * t * (Lr ^ (nl - l))⁻¹ ≤ 2 * t := mul_le_of_le_one_right (mul_nonneg zero_le_two ht) (hp1 (nl - l))
+        linarith only [hRB, this, htc.trans_le (hcb'.trans (hcbm ρ))]
       rw [hCf]
       refine ((hrem hlt).2 X).trans ?_
       have h1 : C3 ρ * ‖restrictF (B l) (InBoxB y h ρ)‖ ≤ C3m * (2 * t * (Lr ^ (nl - l))⁻¹) :=
@@ -654,7 +653,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
             have hl' := Finset.mem_range.1 hl
             simp only [hyv, if_pos hl']
             have := (ha l hl').2.2
-            nlinarith [mul_le_mul_of_nonneg_left this hCm0]
+            linarith only [mul_le_mul_of_nonneg_left this hCm0]
       _ = (Cm * e + 2 * C3m * t) * ∑ l ∈ Finset.range nl, (Lr ^ (nl - l))⁻¹ := by rw [Finset.mul_sum]
       _ ≤ (Cm * e + 2 * C3m * t) * (1 / 2) := mul_le_mul_of_nonneg_left hg (by positivity)
       _ = _ := by ring
@@ -666,7 +665,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hl) fun m _ _ => hyv0 m
     have hy0 : 0 ≤ (∑ m ∈ Finset.range l, yv m) / Lr := div_nonneg (Finset.sum_nonneg fun m _ => hyv0 m) hL0.le
     have hy1 : (∑ m ∈ Finset.range l, yv m) / Lr ≤ 1 / 2 := by
-      rw [div_le_iff₀ hL0]; nlinarith
+      rw [div_le_iff₀ hL0]; linarith only [hs, hsum, hCE2', hL3]
     have hexp := GroupMean.exp_small_le hy0 (hy1.trans (by norm_num))
     calc S l = s₀ * ∏ m ∈ Finset.range l, (Lr + yv m) := rfl
       _ ≤ s₀ * (Lr ^ l * 2) := mul_le_mul_of_nonneg_left
@@ -687,7 +686,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
       set ql := (Lr ^ (nl - l))⁻¹
       set σ := ∑ m ∈ Finset.range l, (Lr ^ (nl - m))⁻¹
       have hσ0 : 0 ≤ σ := Finset.sum_nonneg fun m _ => by positivity
-      have hσ12 : σ ≤ 1 / 2 := (geom_partial hL3 nl l hll.le).trans (by have := hp1 (nl - l); nlinarith)
+      have hσ12 : σ ≤ 1 / 2 := (geom_partial hL3 nl l hll.le).trans (by have := hp1 (nl - l); linarith only [this])
       have hql0 : 0 ≤ ql := by positivity
       obtain ⟨ha0, ha1, ha2⟩ := ha l hll
       have hRr : ‖restrictF (δ l - D l) (InBoxB (img h (base l) l x) h ρ)‖ ≤ M * Lr ^ l * σ * s₀ := by
@@ -710,7 +709,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
       rw [heqn, Finset.sum_range_succ, pow_succ]
       have hae : a₀ l + a₁ l ≤ e * ql := ha2
       have hkey : Cm * (a₀ l + a₁ l) * (M * σ) ≤ 4 * C3m * t * ql := by
-        have hCe : Cm * e ≤ 1 := by nlinarith [mul_nonneg hC3m0 ht]
+        have hCe : Cm * e ≤ 1 := by linarith only [hCE2', mul_nonneg hC3m0 ht]
         calc Cm * (a₀ l + a₁ l) * (M * σ) ≤ Cm * (e * ql) * (M * (1 / 2)) :=
               mul_le_mul (mul_le_mul_of_nonneg_left hae hCm0) (mul_le_mul_of_nonneg_left hσ12 hM0)
                 (mul_nonneg hM0 hσ0) (by positivity)
@@ -719,7 +718,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
               div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hCe (by positivity)) hL0.le
           _ ≤ 4 * C3m * t * ql := by
               rw [one_mul, div_le_iff₀ hL0]
-              nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hC3m0 ht) hql0) (show (0 : ℝ) ≤ 4 by norm_num)]
+              exact le_mul_of_one_le_right (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC3m0) ht) hql0) (by linarith only [hL3])
       have hMLr : M * Lr = 8 * C3m * t := by rw [hM]; field_simp
       have hLl : 0 ≤ Lr ^ l := by positivity
       calc ‖((2 * h + 1 : ℕ) : ℂ) • Qlin (V l) (img h (base l) l x) ρ h (δ l - D l) +
@@ -730,7 +729,7 @@ theorem order_iii_deriv (h : ℕ) (hh : 1 ≤ h) :
         _ = Lr ^ l * s₀ * (M * Lr * σ + Cm * (a₀ l + a₁ l) * (M * σ) + 4 * C3m * t * ql) := by ring
         _ ≤ Lr ^ l * s₀ * (M * Lr * σ + 8 * C3m * t * ql) := by
             have : 0 ≤ Lr ^ l * s₀ := by positivity
-            nlinarith
+            exact mul_le_mul_of_nonneg_left (by linarith only [hkey]) this
         _ = M * (Lr ^ l * Lr) * (σ + ql) * s₀ := by rw [← hMLr]; ring
   intro ν x hx q0 q1
   refine (hMr nl le_rfl ν x hx q0 q1).trans ?_

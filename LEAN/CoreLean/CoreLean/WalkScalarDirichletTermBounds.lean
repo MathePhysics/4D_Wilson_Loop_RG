@@ -25,8 +25,6 @@ private lemma cutoff_block_mem (q : Cube) {x : Fine} (hx : hWDir S hM hR hD q x 
   apply (mem_ptsB hM hR).mpr
   exact Finset.mem_filter.mpr ⟨bc_mem_detB S x, x, rfl, x,
     by rw [dinf_self'' S]; omega, dir_cutoff_ne_zero hM hR hD hx⟩
-
-set_option maxHeartbeats 3700000 in
 -- The two sets of block bounds use the same clipped inverse at dependent indices.
 /-- The first scalar factor gains two spacings and each remaining
 factor costs an inverse large-block size. The convolution is restricted
@@ -190,7 +188,6 @@ theorem scalar_dirichlet_walk_block_factors (U : Config N (SequenceAverages.N0 S
       rwa [ite_eq_left (show y ∈ I from hy)] at hh
 
 omit [NeZero N] in
-set_option maxHeartbeats 2000000 in
 /-- The projections on the intermediate factors can be inserted
 without changing a retained scalar walk. -/
 theorem scalar_dirichlet_walk_apply_with_compression (U : Config N (SequenceAverages.N0 S))
@@ -238,8 +235,6 @@ theorem scalar_dirichlet_walk_apply_with_compression (U : Config N (SequenceAver
   rw [hApply]
   change (F q * (l.map E).prod) f = (F q * (l.map fun q => P * E q).prod) f
   rw [hProd l (F q) (hRight (H q) q)]
-
-set_option maxHeartbeats 2800000 in
 -- This uses the distance-chain estimate with the retained scalar factors.
 /-- An individual retained scalar walk has quadratic output spacing,
 the geometric factor from its length, and the exponential of its walk distance. -/
@@ -302,7 +297,6 @@ theorem scalar_dirichlet_walk_term_block_bound (U : Config N (SequenceAverages.N
     (fun q => (hFactor q).1) (fun q => (hFactor q).2) (hsum_inst S hsum) q l f y Dω hDω
 
 open Classical in
-set_option maxHeartbeats 3200000 in
 -- The absolute sum is taken over the dependent finite walk types.
 /-- The absolute scalar walk sum at a site is geometric after counting
 the contributing walks of each length. -/

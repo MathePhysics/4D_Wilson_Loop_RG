@@ -42,7 +42,6 @@ theorem R0r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
   exact BB_hmul_out' S (inC_abs hM hR) h2
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The first term** `1_□𝒟(G' - G'_□)Q'^*χCχQ'G'1_Y`, from `Y` to `□`. -/
 theorem T1r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -96,7 +95,6 @@ theorem T1r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
   rfl
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The second term** `1_□𝒟G'_□Q'^*χ(C - C_□)χQ'G'1_Y`, from `Y` to `□`. -/
 theorem T2r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -165,7 +163,6 @@ theorem T2r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
   rfl
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The third term** `1_□𝒟G'_□Q'^*χC_□χQ'(G' - G'_□)1_Y`, from `Y` to `□`. -/
 theorem T3r_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

@@ -12,8 +12,6 @@ noncomputable section
 
 variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2300000 in
 -- The resolvents on the unit segment admit a single geometric expansion radius.
 /-- The principal matrix logarithm is complex analytic at every matrix whose
 spectrum avoids the nonpositive real axis. -/

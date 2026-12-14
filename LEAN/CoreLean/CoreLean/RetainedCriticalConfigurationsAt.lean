@@ -23,7 +23,6 @@ local notation "Rows" => (retainedLayerBonds S Ω → Mat)
 local notation "𝑣[" A "]" => landauValueNorm (fun _ => 1) (-1) A
 local notation "𝑛[" U ", " A "]" => landauFieldNorm U (fun _ => 1) A
 
-set_option maxRecDepth 4096 in
 /-- The first reconstructed field is real, carries the prescribed relative
 average, and is critical for the actual data of the move. -/
 theorem retained_critical_first_solution_at (hG : G.LieInput) (U : Cfg)
@@ -86,11 +85,9 @@ theorem retained_critical_first_solution_at (hG : G.LieInput) (U : Cfg)
   have hT : retainedCriticalTransform d B = A := rfl
   have hReal : ∀ i x, A i x ∈ G.lie := hRealT B hBreal hBρ
   have hGauge : retainedFunctionalGauge hG Ω U A = 0 := by
-    change retainedFunctionalGauge hG Ω U
-      (B - retainedLinearisingHpi hG Ω U J (d.D B)) = 0
-    rw [map_sub, hBgauge]
-    have hz : retainedFunctionalGauge hG Ω U (retainedLinearisingHpi hG Ω U J (d.D B)) = 0 :=
-      DFunLike.congr_fun hKH (d.D B)
+    rw [← hT, retainedCriticalTransform, map_sub, hBgauge]
+    have hz := DFunLike.congr_fun hKH (d.D B)
+    rw [LinearMap.comp_apply, LinearMap.zero_apply] at hz
     rw [hz, sub_zero]
   have hConstraint : retainedLinearisingConstraint Ω U A = b := by
     have h := d.base_linearising.2.2.1

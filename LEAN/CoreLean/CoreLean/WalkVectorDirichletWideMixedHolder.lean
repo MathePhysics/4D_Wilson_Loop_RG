@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 3500000 in
 -- The four signed kernels and path transports are evaluated on the same field.
 /-- Wide-field regularity supplies bounded short-path transports and the
 mixed kernels for all four sign pairs, uniformly on each compact

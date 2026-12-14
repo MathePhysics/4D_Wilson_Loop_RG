@@ -17,9 +17,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2400000 in
 -- Translate the four retained plaquette sites into the normalized covariant bounds.
 /-- The scaled plaquette estimate survives the relative displacement on the retained domain. -/
 theorem retained_landau_moved_scaled_plaquettes {G : GaugeGroup N}
@@ -75,9 +72,6 @@ theorem retained_landau_moved_scaled_plaquettes {G : GaugeGroup N}
     _ ≤ hs (W - P) + hs (P - 1) := hs_add_le _ _
     _ ≤ 10 * α * (1 / a)^2 + εp * (1 / a)^2 := add_le_add (h.1.trans h.2) hb
     _ = _ := by ring
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3100000 in
 -- Use one plaquette threshold for the transports and the two derivatives of the average.
 /-- The real geometry needed by the Landau precisions at the actual moved gauge field. -/
 theorem retained_landau_moved_real_geometry (G : GaugeGroup N) (hGc : IsClosed G.mats)

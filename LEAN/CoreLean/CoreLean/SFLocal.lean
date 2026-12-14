@@ -70,11 +70,12 @@ lemma Θ_nonneg : 0 ≤ Th ε n₀ L D Fb Gb := by obtain ⟨a, b, c⟩ := S.non
 lemma sub8 {z : Fin 4 → ℤ} {ρ ρ' : ℝ} (hz : InQr ε n₀ ρ' z) (h : ρ + ρ' ≤ 8) :
     ∀ k, InQr ε z ρ k → InQr ε n₀ 8 k := fun k hk => inQr_mono h (inQr_trans hk hz)
 
-set_option maxRecDepth 4000 in
 lemma eqnL {z : Fin 4 → ℤ} {R ρ' : ℝ} (hz : InQr ε n₀ ρ' z) (h : R - 2 / 3 + ρ' ≤ 8) :
     Eqn (toLData ε A D) ε z R := by
   intro n hn
   have := eqn_of ε A D S.field.hε.ne' (S.eqn n (S.sub8 hz h n hn))
+  have hu : (toLData ε A D).u = D.u := rfl
+  rw [hu]
   exact this
 
 lemma locNormL {z : Fin 4 → ℤ} {R ρ' : ℝ} (hz : InQr ε n₀ ρ' z) (h : R + ρ' ≤ 8) :

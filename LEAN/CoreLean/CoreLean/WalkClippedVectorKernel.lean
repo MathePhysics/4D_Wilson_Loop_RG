@@ -57,8 +57,6 @@ private theorem piF1_DsUc_agree {T : SeqDom} {G : GaugeGroup N} (hG : G.LieInput
   · change (bondsOf D μ).indicator (fun z => piProj hG (DsUc U K μ z)) x =
       (bondsOf D μ).indicator (fun z => piProj hG (DsUc U' K μ z)) x
     rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
-
-set_option maxHeartbeats 4000000 in
 /-- The estimates of the local vector Green operator hold with the
 actual clipped wide domain. The configuration used in the local gauge
 may be specified by agreement near the retained sites. -/
@@ -185,8 +183,6 @@ def ClippedVectorL2Kernel (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
         SequenceAverages.a0 T ^ 2 / spacing * (T.L : ℝ) ^ T.toDomSeq.sc y * B ∧
       √(∑ x, h x ^ 2 * ∑ ν : Fin 4, nsq fun k => Dfw (spacing : ℂ) U ν (v k) x) ≤
         SequenceAverages.a0 T ^ 2 / spacing ^ 2 * (3 * T.L * B)
-
-set_option maxHeartbeats 650000 in
 /-- Rescale the gauge-transformed vector Green bounds from unit
 stencils to any positive physical spacing. -/
 theorem vector_l2_kernel_of_gauge_rows (T : SeqDom)
@@ -286,8 +282,6 @@ theorem vector_l2_kernel_of_gauge_rows (T : SeqDom)
     refine (mul_le_mul_of_nonneg_left hgrad hs').trans_eq ?_
     simp only [div_eq_mul_inv, nsq, hK_apply]
     ring
-
-set_option maxHeartbeats 900000 in
 -- Rescale the source and the output in the Hilbert–Schmidt norm.
 /-- The local Hilbert–Schmidt bounds for values and forward differences
 on the retained cube, also for sources with a physical backward divergence. -/

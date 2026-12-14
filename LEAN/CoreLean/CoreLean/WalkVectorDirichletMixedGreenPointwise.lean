@@ -21,8 +21,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
-
-set_option maxHeartbeats 6400000 in
 /-- Pointwise mixed convergence for the compressed Green operator.
 The final gradient row is taken from the undifferentiated block
 estimates and shifted for the backward stencil. -/

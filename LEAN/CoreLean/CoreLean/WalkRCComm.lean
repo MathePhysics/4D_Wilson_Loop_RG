@@ -137,8 +137,6 @@ lemma mul_exp_le {ρ t : ℝ} (hρ : 0 < ρ) :
         mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
     _ = 2 / ρ * Real.exp (-(ρ / 2 * t)) := by
         rw [mul_assoc, ← Real.exp_add]; congr 2; ring
-
-set_option maxHeartbeats 3200000 in
 -- The signed cutoff difference acts at the input and output determining points.
 /-- The local commutator estimate for a block kernel and a Lipschitz cutoff. -/
 theorem comm_kernel_local (T : SeqDom) [NeZero N]
@@ -214,8 +212,6 @@ theorem comm_kernel_local (T : SeqDom) [NeZero N]
           _ = _ := by ring
     _ = _ := by
         rw [← Finset.mul_sum]; ring
-
-set_option maxHeartbeats 1400000 in
 -- The torus kernel is specialized to the dependent local sequence.
 /-- **The kernel of `[χ_□X_□, h_□]` in the local sequence.** -/
 theorem comm_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -237,7 +233,6 @@ theorem comm_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Confi
   exact hh f y
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The kernel of `C'_□` in the local sequence**, from a kernel bound of the local block inverse. -/
 theorem Cq_kernel_T [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     {Kc θ : ℝ} (hKc : 0 ≤ Kc)

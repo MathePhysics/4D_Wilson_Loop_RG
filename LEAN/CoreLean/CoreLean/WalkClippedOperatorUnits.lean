@@ -12,8 +12,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 3000000 in
 /-- The clipped local block and vector kernels are invertible under the
 cube smallness hypotheses and agreement near the retained domain. -/
 theorem clipped_cube_block_vector_units (G : GaugeGroup N) (hGc : IsClosed G.mats)

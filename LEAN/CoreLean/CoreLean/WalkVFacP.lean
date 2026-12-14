@@ -46,7 +46,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 local notation "TT" => cubeT hM hR hq hme heM
 
 open scoped Classical in
-set_option maxHeartbeats 400000 in
 include hq in
 /-- **The projection term of `V_□`**: `J ↦ 1_□𝒟(P - P_□)D^*(h_□G_□h_□J)` has the block bound
 `(cL(b_Pb_g), p_P + 1, (1 - α)δ)` from all blocks to `□`. -/
@@ -81,7 +80,6 @@ theorem projV_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (
     (hmul_blkI_of_nrmB S fun y hy => (hg J y).1 hy)
 
 open scoped Classical in
-set_option maxHeartbeats 400000 in
 include hq in
 /-- **The projection term of `V_□` outside `□`**: `J ↦ 1_{𝐁∖□}𝒟PD^*(h_□G_□h_□J)` has the block bound
 `(cL(b_Pb_g), p_P + 1, (1 - α)δ)` from all blocks to the points outside `□`. -/

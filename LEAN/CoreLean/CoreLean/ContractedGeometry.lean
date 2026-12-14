@@ -729,8 +729,6 @@ lemma corner_mem_nbr (c : g.Idx) (p : Fin 4 × Bool) : g.corner c p ∈ g.cube (
   · subst hν
     cases b <;> simp <;> rw [abs_le] <;> constructor <;> linarith
   · cases b <;> simp [Pi.single_apply, hν] <;> rw [abs_le] <;> constructor <;> linarith
-
-set_option maxHeartbeats 1600000 in
 /-- **`lem:contracted-geometry`(ii)**: for a connected union `Z` of cubes, connected unions `Y_i ⊆ Z` no two of
 which have a cube in common or contain two cubes which share a wall, and a union `D ⊆ ⋃_iY_i` of cubes,
 `Σ_i d(Y_i; D ∩ Y_i) + 18#(Z \ ⋃_iY_i) ≥ d(Z; D)`. -/

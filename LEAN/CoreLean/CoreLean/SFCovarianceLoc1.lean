@@ -127,8 +127,6 @@ def QGood1 (h m k : ℕ) (U : Config N (nn h m k 0)) : (j : ℕ) → Fin 4 → S
       GoodAt (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j) (cPlus (up h m k j y) κ h) h ∧
       LoopsGood (Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j) (up h m k j y) κ h ∧
       ∀ ρ z, BoxBond (up h m k j y) h κ ρ z → QGood1 h m k U j ρ z
-
-set_option maxHeartbeats 1600000 in
 /-- **The covariance of `Q_j` at a bond**: `Q_j(U^u)Ad_uA(κ, y) = Ad_{u(L^jy)}Q_j(U)A(κ, y)` under the cone condition
 at `(y, κ)`. -/
 theorem Qcomp_gauge_at1_active (h m k : ℕ) (hn : ∀ l, l < k → 4 * h + 4 ≤ nn h m k l) (U : Config N (nn h m k 0))

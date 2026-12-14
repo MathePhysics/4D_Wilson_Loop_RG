@@ -22,9 +22,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Use the cutoff estimates of the plain commutator source and the scalar-gradient source.
 /-- The rough first-order vertex estimates imply the signed determining-cutoff
 estimate whenever the scalar potential is controlled at the input exponent. -/
@@ -86,9 +83,6 @@ theorem retained_landau_rough_first_cutoff_of_sources {G : GaugeGroup N} (hG : G
       spacing[y]^(-2 : ℝ) * ((S.L : ℝ) ^ (4 : ℝ) * (1 + Z) * c * (Bβ * (Real.sqrt N * M) + 2 * B'β * K)) :=
     (add_le_add hu hv).trans_eq (by dsimp only [Z]; ring)
   exact (hXcut.trans (by linarith only [hCut₀])).trans (hSumCut.trans hBound)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- Use the left resolvent after splitting the corrected field into its rough and regular parts.
 /-- The cutoff Hölder estimate of the correction difference follows
 from the rough-input cutoff bound and the usual correction on the regular difference. -/

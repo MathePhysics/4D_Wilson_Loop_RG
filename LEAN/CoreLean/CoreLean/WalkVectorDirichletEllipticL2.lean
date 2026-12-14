@@ -14,8 +14,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-set_option maxHeartbeats 1600000 in
 -- Keep the four local operators folded during the additive computation.
 /-- The exact decomposition of the elliptic commutator into the
 Laplacian, curvature, and averaging-constraint commutators. -/
@@ -42,8 +40,6 @@ theorem elliptic_cutoff_comm_decomp (U : Config N (SequenceAverages.N0 S)) (h : 
 
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2200000 in
 -- Combine the local norm bounds with their common physical prefactor.
 /-- The complete elliptic term in the differentiated vector remainder,
 on retained sites of an original output block. The inputs are the

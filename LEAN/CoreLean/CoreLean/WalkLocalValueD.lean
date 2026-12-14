@@ -29,8 +29,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The local block bound of `G'_□𝒟` at every site.** -/
 theorem local_value_D [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

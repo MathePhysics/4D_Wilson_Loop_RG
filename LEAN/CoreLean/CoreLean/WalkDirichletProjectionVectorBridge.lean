@@ -36,7 +36,6 @@ theorem D0L_scalar_Ds1L_component (T : SeqDom) (U : Config N (SequenceAverages.N
       rw [hDiv, map_sum, map_sum] <;> rfl
 
 open scoped Classical in
-set_option maxHeartbeats 2100000 in
 -- The vector block seminorm sums the four output component estimates.
 /-- A common bound for the mixed scalar derivatives gives the masked
 gradient-projection-divergence estimate on bond forms. -/
@@ -112,7 +111,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
 open scoped Classical in
-set_option maxHeartbeats 1700000 in
 -- Both sequences have the same fine spacing in the physical differences.
 /-- The mixed scalar projection comparison gives the actual projection
 difference in the vector remainder with physical gradient and divergence. -/

@@ -48,8 +48,6 @@ private theorem scalar_Dfw_mem {G : GaugeGroup N} (hG : G.LieInput)
     Dfw (a₀ : ℂ) V i f x ∈ G.lieC :=
   (GaugeGroup.lieCSubmodule hG).smul_mem _ ((GaugeGroup.lieCSubmodule hG).sub_mem
     (GaugeGroup.Ad_mem_lieC hG (hV i x) (hf _)) (hf x))
-
-set_option maxHeartbeats 3000000 in
 -- The supported projection preserves the divergence order before applying the scalar inverse.
 /-- The gauge function gains two orders from a weighted divergence
 source. Its value has order zero and its signed gradient has order
@@ -122,8 +120,6 @@ theorem retained_dirichlet_gauge_weighted_pointwise {G : GaugeGroup N} (hG : G.L
   have h := hGrad b κ
   rw [show (-2 : ℝ) + 1 = -1 by norm_num, Real.rpow_neg_one] at h
   exact h.trans_eq (by dsimp only [B]; rw [zpow_neg_one]; ring)
-
-set_option maxHeartbeats 2500000 in
 -- The backward stencil is the transported forward difference at the neighboring site.
 /-- A weighted forward gradient of order minus two controls the
 divergence with the same order. The factor pays for the neighboring
@@ -229,8 +225,6 @@ private theorem norm_from_weighted_order {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
   rw [zpow_neg, zpow_natCast]
   apply (le_inv_mul_iff₀ (pow_pos ha _)).mpr
   exact (le_of_eq (by ring : a ^ k * (w * u) = w * a ^ k * u)).trans h
-
-set_option maxHeartbeats 3600000 in
 -- The concrete current sources use the same weighted scalar response as the general source estimate.
 /-- The weighted scalar cutoff estimate and the local commutator bound
 for the same supported current vertex. Both use the gauge function

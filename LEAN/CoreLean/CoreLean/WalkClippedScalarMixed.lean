@@ -99,8 +99,6 @@ theorem clipped_scalar_mixed_factor_gauge (D : Set Fine)
   exact congrArg (fun w => Ad (F.gauge x)
     (Dd b (cfgX (truncD T D F.field)) κ (hmul h w) x))
     (clipped_scalar_source_in_frame D U F hbond h b' ν f)
-
-set_option maxHeartbeats 2400000 in
 /-- The mixed local factor has the small-field L² estimate on the
 actual clipped domain. The cutoff may meet its boundary. -/
 theorem clipped_scalar_mixed_factor_L2 (D : Set Fine)
@@ -150,8 +148,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Ambient" => Site (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 3600000 in
 /-- The one-cube retained scalar walk satisfies the mixed L² estimate
 at the scales and distance of the given sequence. -/
 theorem scalar_dirichlet_walk_single_mixed_L2 (U : Config N (SequenceAverages.N0 S))
@@ -234,8 +230,6 @@ theorem scalar_dirichlet_walk_single_mixed_L2 (U : Config N (SequenceAverages.N0
           (mul_le_mul (mul_le_mul_of_nonneg_left hexp hB) hcoef (by positivity) (by positivity))
           (Real.sqrt_nonneg _)
     _ = _ := by unfold KDFD KFD2 k; ring
-
-set_option maxHeartbeats 3600000 in
 /-- The differentiated first scalar factor gains one spacing in the
 weighted block L² norm. -/
 theorem scalar_dirichlet_walk_first_Dd_L2 (U : Config N (SequenceAverages.N0 S))

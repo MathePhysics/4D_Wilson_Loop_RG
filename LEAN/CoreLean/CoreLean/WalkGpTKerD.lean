@@ -26,8 +26,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 3200000 in
 /-- **`D_νG'λ` at a site for every argument**, in the frame of `ScalarHyp`. -/
 theorem grad_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → GLN} {η : ℝ}
@@ -58,8 +56,6 @@ theorem grad_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages
   have h1 := H.gradient hy hz hx (hΛ z) hsupp hbd' κ
   refine (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left h1 (Real.sqrt_nonneg _)).trans (le_of_eq ?_))
   ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`G'D^*_νλ` at a site for every argument**, in the frame of `ScalarHyp`. -/
 theorem dstar_frame [NeZero N] {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → GLN} {η : ℝ}
@@ -130,7 +126,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 local notation "TT" => cubeT hM hR hq hme heM
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- The forward derivative of the scalar Green operator on a clipped domain. -/
 theorem Gp_clip_ker_Dfw [NeZero N] (T : SeqDom)
     (D : Set (Site (SequenceAverages.N0 T))) (U : Config N (SequenceAverages.N0 T)) (B : Fin 4 → Site (SequenceAverages.N0 T) → Mat)
@@ -207,7 +202,6 @@ theorem Gp_clip_ker_Dfw [NeZero N] (T : SeqDom)
     exact mul_nonneg hCg0 hK0
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- The scalar Green operator applied to a backward derivative on a clipped domain. -/
 theorem Gp_clip_ker_Dbw [NeZero N] (T : SeqDom)
     (D : Set (Site (SequenceAverages.N0 T))) (U : Config N (SequenceAverages.N0 T)) (B : Fin 4 → Site (SequenceAverages.N0 T) → Mat)
@@ -277,8 +271,6 @@ theorem Gp_clip_ker_Dbw [NeZero N] (T : SeqDom)
   refine Finset.sum_congr rfl fun z _ => ?_
   simp only [hΛd, dif_pos z.2]
   ring
-
-set_option maxHeartbeats 3200000 in
 /-- **The block bound of `D_κG'_□` at the walk configuration** on the blocks of the local sequence. -/
 theorem GpT_ker_Dfw [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -306,7 +298,6 @@ theorem GpT_ker_Dfw [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4
     U B u hu H hGp hbond κ μ y
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The block bound of `G'_□D^*_ν` at the walk configuration** on the blocks of the local sequence. -/
 theorem GpT_ker_Dbw [NeZero N] (U : Config N (SequenceAverages.N0 S)) (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat)
     (u : Site (SequenceAverages.N0 S) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)

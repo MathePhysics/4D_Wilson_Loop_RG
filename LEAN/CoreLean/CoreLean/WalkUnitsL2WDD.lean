@@ -95,8 +95,6 @@ lemma logL_div_le (S : SeqDom) {δ : ℝ} (hδ : 0 < δ)
     field_simp; ring
   have := mul_le_mul_of_nonneg_left hX (by positivity : (0 : ℝ) ≤ δ / 8)
   nlinarith
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `𝒟G'_ω𝒟'` in the block `L²` norms, `|ω| ≥ 1`**, differences of either kinds. -/
 theorem walks_Gp_L2_DD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -240,8 +238,6 @@ theorem walks_Gp_L2_DD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG
         (GC_apply hM hR hme heM U hq (hmul (hW S hM hR q) (Dd b' U ν μ'))))
     simp only [e]
     exact h1
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `𝒟G'_ω𝒟'` in the block `L²` norms, `|ω| = 0`**: the single factor `𝒟F𝒟'`. -/
 theorem walks_Gp_L2_DD0 [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

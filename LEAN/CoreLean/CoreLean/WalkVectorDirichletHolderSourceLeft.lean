@@ -1,5 +1,6 @@
 import CoreLean.WalkVectorDirichletHolderSourceOriginal
 import CoreLean.WalkVectorDirichletScaledWeight
+import CoreLean.NeumannSeries
 
 /-! Transposed Neumann summation in the source Hölder estimate. -/
 
@@ -16,7 +17,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
 
-set_option maxHeartbeats 2000000 in
 -- For each normalized transported pair, pass the bounds of finite sums to the limit.
 /-- A summable majorant for the transported seminorms bounds the
 seminorm of the limit. -/
@@ -43,7 +43,6 @@ theorem holderNorm_hasSum_le_majorant
     ((continuous_const.mul E.continuous.norm).tendsto f).comp hSum
   exact le_of_tendsto hLim (Filter.Eventually.of_forall hF)
 
-set_option maxHeartbeats 3600000 in
 -- Propagate the leading source profile and sum the remainder terms in the Hölder seminorm.
 /-- A transposed Neumann series with a leading order-one source profile.
 The leading term has its own Hölder estimate. Every later term gains
@@ -123,7 +122,7 @@ theorem vector_holder_left_neumann_of_rows
     (ζ x : ℂ) • (ContinuousLinearMap.proj x : (Fine → Mat) →L[ℂ] Mat).comp
       (ContinuousLinearMap.proj i : Forms →L[ℂ] (Fine → Mat))
   have hSum : HasSum v (fun x => (ζ x : ℂ) • (Z f) i x) :=
-    (E.comp (ContinuousLinearMap.apply ℂ Forms f)).hasSum (summable_geometric_of_norm_lt_one hNorm).hasSum
+    NeumannSeries.hasSum_map hNorm (E.comp (ContinuousLinearMap.apply ℂ Forms f))
   refine (holderNorm_hasSum_le_majorant U (S.toDomSeq.sc y.1) β v _ hSum M hMaj hM₁ hHolder).trans_eq ?_
   rw [hMaj.tsum_eq_zero_add]
   change M₀ + ∑' n : ℕ, K * r ^ n = _

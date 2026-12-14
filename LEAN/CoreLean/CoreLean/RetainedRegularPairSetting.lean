@@ -173,8 +173,6 @@ private theorem pairGradient_mem_lieC {G : GaugeGroup N} (hG : G.LieInput)
     D0 (aC S) V ψ μ x ∈ G.lieC :=
   (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sub_mem
     (GaugeGroup.Ad_mem_lieC hG (hV _ _) (hψ _)) (hψ _))
-
-set_option maxRecDepth 4096 in
 -- Convert the current at unit spacing, then restore the physical units.
 /-- The two measures of a divergence-form current, with the same physical
 current and the value-source correction of the manuscript. -/
@@ -234,8 +232,6 @@ theorem retained_pair_divergence_conversion {G : GaugeGroup N} (hG : G.LieInput)
     unfold vectorBlockSpacing
     rw [mul_pow, ← pow_mul, mul_comm (S.toDomSeq.sc x)]
     simpa only [mul_assoc, mul_left_comm, mul_comm] using hh
-
-set_option maxRecDepth 5400 in
 -- Use the gauge at the projected site and restrict it to the finer cube.
 /-- The wide-class gauge and the complex perturbation give the gauges
 of (S5) on every determining cube of positive order at least two. -/
@@ -379,8 +375,6 @@ theorem retained_pair_small_cube_gauges {G : GaugeGroup N} (hG : G.LieInput)
       (by simpa using hDX) (by simpa using hDD)
     exact (by simpa using hGauged.2.2 : a ^ 2 * ‖B ν (z + Blocks.DomSeq.ez μ) - B ν z‖ ≤
       18 * (t + α₁)).trans hBound
-
-set_option maxRecDepth 6000 in
 -- Use the original wide-class constant to form the physical plaquette bound.
 /-- The regularity of the wide class gives (S1)–(S5). The supplied
 divergence sources give (S6) with the factor `4 * L^3`. -/

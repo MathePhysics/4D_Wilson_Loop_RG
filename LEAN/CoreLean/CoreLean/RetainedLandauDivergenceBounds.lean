@@ -48,9 +48,6 @@ theorem physicalVectorDivergenceL_apply (b : Bool) (a : ℂ)
     physicalVectorDivergenceL b a V J = physicalVectorDivergence b a V J := by
   rw [physicalVectorDivergenceL, physicalVectorDivergence_eq_sum, LinearMap.sum_apply]
   rfl
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Localize each tensor component once and sum both outputs using the same kernel estimate.
 /-- The retained vector Green operator on either signed divergence of a
 tensor, in any positive weight of the rate used by the Landau proposition. -/

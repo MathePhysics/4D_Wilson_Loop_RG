@@ -88,7 +88,6 @@ theorem TU_pair_im_dir {ΩD : Set (Site (SequenceAverages.N0 S))} [NeZero N] {G 
       Complex.im_ofReal_mul, Complex.im_ofReal_mul, Complex.ofReal_one, one_mul, hs, mul_zero, mul_zero]
   rw [h1, h2, h3]; ring
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(i), `T(𝐔)` is symmetric and positive definite on the forms with values in `𝔤`, for a real
 small field on the torus**: with the hypotheses of `Gs_bounds_dir` and `X` with values in `𝔤`, `⟨J, T(𝐔)J⟩` is real
 (`TU_pair_im_dir`: the reality of the Hessian form, of `P`, and of the averages, `Qseq_mem_lie_torus`) and positive for
@@ -186,8 +185,7 @@ theorem TU_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup 
   rw [pair1V_eq_pair1 S hJh]
   refine ⟨by rw [Complex.mul_im, him, Complex.natCast_im]; ring, ?_⟩
   rw [← pair1V_eq_pair1 S hJh]
-  have hc0' := hc0
-  nlinarith
+  exact lt_of_lt_of_le (mul_pos hc0 (add_pos_of_nonneg_of_pos hg hw)) hco
 
 end SFBounds
 end CoreLean

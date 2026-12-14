@@ -105,8 +105,6 @@ lemma bw_of_fw_nsq {m : ℕ} (hRM1 : 1 ≤ S.R * S.L ^ S.mM) {δ C : ℝ} (hδ :
       ≤ 2 * (C * Real.exp (-(7 / 8 * δ * S.dF (bc S.toDomSeq x₁) y'))) := by gcongr
     _ ≤ 2 * (C * (Real.exp (7 / 8 * δ * (S.L + 4)) * Real.exp (-(7 / 8 * δ * S.dF y y')))) := by gcongr
     _ = _ := by ring
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with `∇^*` in the place of the left `∇`, on the torus**:
 `|(D^*_{𝐔,ν}G'∇^*λ)(x)| ≤ 2e^{(7/8)δ(L+4)}C₂ₙ(Λ_m + G_b)e^{-(7/8)δd(y, y')}` (`Gp_second_torus` at `x - e_ν`,
 `bw_of_fw_hs`). -/
@@ -139,8 +137,6 @@ theorem Gp_second_bw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
   exact bw_of_fw_hs S hRM1 H.hδ0.le _ (cfgX X) (fun μ x Z => H.hs_Ad_bw μ x Z) _ ν
     (fun y₁ hy₁ x₁ hx₁ => (h S rfl hRM hn hGG H hRMb hRMs4 hsmallT hXc hαc hy₁ hy' hx₁ hGb hΛm hβ0 hβ1 hsupp hbd hmod
       ν).trans (le_of_eq (by ring))) hy hx
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` for `G` with `∇^*` in the place of the left `∇`, on the
 torus**: `|D^*_{𝐔,ν}GD^*_𝐔K(z)| ≤ 2e^{(7/8)δ₁(L+4)}a₀C₂ₙ(Λ_m + Γ)e^{-(7/8)δ₁d(y, y')}` (`Gs_second_torus` at
 `z - e_ν`, `bw_of_fw_nsq`). -/

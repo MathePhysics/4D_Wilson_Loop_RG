@@ -148,7 +148,6 @@ lemma aB_local_eq {y : Site (SequenceAverages.N0 S)} (hy : dist (S.ef y) (cubeC 
   rw [sc_near_eq hM hR hq hme heM hy]
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **A local block bound read in the given data**: if `Tψ` has, in the local sequence, the block bound `(b, p, δ)`
 from the points where `ψ` does not vanish, then `φTψ` has the block bound `(b, p, δ)` in the given data, from the

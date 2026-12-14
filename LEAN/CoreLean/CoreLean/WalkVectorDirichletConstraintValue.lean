@@ -11,8 +11,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 3200000 in
 /-- A bound on each average controls the constraint operator at a bond.
 Only boxes containing the observed bond enter the resulting sum. -/
 theorem constraint_site_bound_of_averages (S : SeqDom)
@@ -134,9 +132,6 @@ theorem constraint_site_bound_of_averages (S : SeqDom)
     _ ≤ Real.sqrt N * (Real.sqrt N * T) := mul_le_mul_of_nonneg_left hs1 hsN
     _ = N * T := by rw [← mul_assoc, Real.mul_self_sqrt hN.le]
     _ = _ := by rw [hT]; ring
-
-
-set_option maxHeartbeats 3900000 in
 /-- Applying the constraint operator to a weighted physical order-two
 profile gives a weighted order-zero profile on the original lattice. -/
 theorem constraint_weighted_value_profile (S : SeqDom)

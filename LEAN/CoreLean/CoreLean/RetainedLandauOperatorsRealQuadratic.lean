@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom} {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxHeartbeats 1300000 in
 -- Divide the second Taylor remainder by the square of the real parameter.
 private theorem iteratedDeriv_two_mem_lie_real_ray (hG : G.LieInput) (hGc : IsClosed G.mats)
     {g : ℂ → Mat} (hAn : AnalyticAt ℂ g 0)
@@ -64,9 +62,6 @@ private theorem iteratedDeriv_two_mem_lie_real_ray (hG : G.LieInput) (hGc : IsCl
   have hX := (GaugeGroup.isClosed_lie hGc).mem_of_tendsto hK hReal'
   have hD := G.smul_mem_lie hX 2
   simpa [X, smul_smul] using hD
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- Identify the real-ray coefficient with the iterated complex Fréchet derivative.
 /-- A quadratic coefficient of the supported average is real on real
 Lie forms whenever the nonlinear remainder is real along the real

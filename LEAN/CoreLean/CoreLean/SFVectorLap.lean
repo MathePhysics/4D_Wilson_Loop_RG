@@ -68,7 +68,6 @@ lemma norm_vecOf_eq {m : ℕ} (w : Fin m → Mat) : ‖(vecOf w : VS N m)‖ = R
   rw [← Real.sqrt_mul (Nat.cast_nonneg _), show nsq w = ∑ k, hs2 (w k) from rfl, ← h,
     Real.sqrt_sq (norm_nonneg _)]
 
-set_option maxRecDepth 20000 in
 /-- **The pointwise bound of `𝒵`**: `|𝒵u(z)| ≤ 81C_𝒵α₁L⁴a_{j(z)}^{-2}M` when `|u| ≤ M` at the sites `z + e`. -/
 theorem Zop_pt (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : ℝ) < RMS)
     {X : Fin 4 → Site NF → Mat} {α₁ : ℝ} (hX : RegField S X α₁) (hα0 : 0 ≤ α₁) (hα : α₁ ≤ 1 / 512)
@@ -82,10 +81,12 @@ theorem Zop_pt (G : GaugeGroup N) [NeZero N] (hG : G.LieInput) (hRML : (S.L : �
   have h1 : ‖(vecOf fun k => Zop S hG X u k z : VS N 4)‖ ≤
       ∑ e ∈ (Eoff : Finset (Fin 4 → ℤ)), CZ N * α₁ * (S.L : ℝ) ^ 4 * ((S.L : ℝ) ^ (2 * jj z))⁻¹ *
         (Real.sqrt N * M) := by
-    refine (le_of_eq (congrArg norm hrep)).trans ?_
-    refine (norm_sum_le (Eoff : Finset (Fin 4 → ℤ))
-      (fun e => Zc S hG X z e (vecOf fun k => u k (z + castS (n := NF) e)))).trans ?_
+    rw [hrep]
+    -- With the index set abstracted, the sum instances are compared without evaluating the sum.
+    generalize hs : (Eoff : Finset (Fin 4 → ℤ)) = s
+    refine (norm_sum_le _ _).trans ?_
     refine Finset.sum_le_sum fun e he => ?_
+    rw [← hs] at he
     refine (ContinuousLinearMap.le_opNorm (Zc S hG X z e) (vecOf fun k => u k (z + castS e))).trans ?_
     have hc := Zc_norm_le S G hG hRML hX hα0 hα hω z e
     have hv : ‖(vecOf fun k => u k (z + castS e) : VS N 4)‖ ≤ Real.sqrt N * M := by

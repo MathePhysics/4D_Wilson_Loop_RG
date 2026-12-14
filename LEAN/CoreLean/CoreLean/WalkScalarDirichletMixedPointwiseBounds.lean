@@ -34,8 +34,6 @@ def ScalarWalkMixedPointwiseClaims (U₀ V : Config N (SequenceAverages.N0 S))
       let Δ := DeltaS S.toDomSeq V (Wf S V)
       nrmB S (Dd s V κ (WalksG.walkTerm Δ H G q l (Dd t V ν f))) y ≤
         K * (C_w / (S.L : ℝ) ^ S.mM) ^ l.length * Real.exp (-(r * Dω)) * (B + inputWeight * A)
-
-set_option maxHeartbeats 3100000 in
 /-- A uniform mixed pointwise coefficient for every source exponent above
 the positive margin, on the retained scalar configuration. -/
 theorem exists_scalar_dirichlet_mixed_pointwise_bound (R : SeqDom) (C₁ C₂ C_w : ℝ)

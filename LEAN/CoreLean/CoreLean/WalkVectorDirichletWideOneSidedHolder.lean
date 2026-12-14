@@ -41,8 +41,6 @@ private theorem clipped_signed_source_holder_mono {T : SeqDom} {U : Config N (Se
   exact (hK y p hy i ν J m hm hJ hJm ζ Z₀ Zβ F hZ₀ hZβ hζ hF).trans (add_le_add he le_rfl)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 3500000 in
 -- The one-sided kernels and path transports are evaluated on the same field.
 /-- The wide-field extension satisfies both one-sided Hölder rows for
 both signs, uniformly on each compact interior exponent interval. -/

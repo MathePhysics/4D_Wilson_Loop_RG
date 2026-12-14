@@ -142,7 +142,6 @@ theorem average_differentiableAt' {n : ℕ} [NeZero n] {E : Type} [NormedAddComm
   exact (hg0.mul (((exp_analytic _).differentiableAt.comp a₀ (hB.const_smul Complex.I)).mul
     (differentiableAt_const _))).mul (inv_differentiableAt hg1)
 
-set_option maxHeartbeats 4000000 in
 /-- **The backgrounds of the levels are Lipschitz continuous in `A'`** (the per-level hypothesis of `order_v_lip` from the
 data on `T^{(i)}`): for families `a ↦ B(a), 𝐠(a), W(a)` of the forms, gauge transformations, and averages
 `W(a)_l = M^l(e^{ia}U)` of the pairs `(0, a)`, `a` in the ball of radius `R = tL^{-n}` of the forms of the level `0`, with
@@ -250,7 +249,7 @@ theorem background_lip (h : ℕ) (hh : 1 ≤ h) :
       have := Real.log_two_gt_d9
       have h1 : (4 * C₁b + 4) * t * (Lr ^ (nl - l))⁻¹ ≤ (4 * C₁b + 4) * t :=
         mul_le_of_le_one_right (by positivity) (hp1 (nl - l))
-      nlinarith
+      linarith only [hBtn, h1, hC₁bt, this]
     have hval : F a = Bt := by
       simp only [hF]
       rw [hBt, mul_inv_cancel_right]
@@ -306,12 +305,12 @@ theorem background_lip (h : ℕ) (hh : 1 ≤ h) :
       rw [norm_I_smul']
       have h1 : (4 * C₁b + 4) * t * (Lr ^ (nl - l))⁻¹ ≤ (4 * C₁b + 4) * t :=
         mul_le_of_le_one_right (by positivity) (hp1 (nl - l))
-      nlinarith
+      linarith only [hBtn, h1, hC₁bt]
     have h1 : ‖((Wf a₃ l ρ (img h (base l) l x) * (U l ρ (img h (base l) l x))⁻¹ : GLN) : Mat) - 1‖ < 1 := by
       rw [hBt, mul_inv_cancel_right, expU_val]
       have h2 := (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ (Complex.I • Bt)).trans
         (exp_sub_one_le_two_mul (norm_nonneg _) hBt8 (by norm_num))
-      linarith
+      linarith only [h2, hBt8]
     exact (logRatio_differentiableAt (fun a => Wf a l ρ (img h (base l) l x)) (U l ρ (img h (base l) l x))
       hWd h1).differentiableWithinAt
   -- Cauchy's estimate
@@ -321,7 +320,6 @@ theorem background_lip (h : ℕ) (hh : 1 ≤ h) :
         rw [hR]; field_simp
 
 
-set_option maxHeartbeats 4000000 in
 /-- **The fluctuations of the levels are holomorphic in `A'`** (the proof of `lem:average-kernels`: "`𝐖 = 𝐔^{(l)}(c')U_l(c')⁻¹`
 is a holomorphic function of `A'`"): under the hypotheses of `background_lip`, `A'(a)_l = (1/i) Log(W(a)_lU_l⁻¹)` is
 holomorphic on the ball of radius `R = tL^{-n}` of the forms of the level `0` and at most `(4C₁ + 4)tL^{-(n-l)}` there. -/

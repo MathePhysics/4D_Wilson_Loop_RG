@@ -46,8 +46,6 @@ theorem hol_lpath_congr_on_box {h : ℕ} (hSize : 4 * h + 2 ≤ n) {y : Site n} 
     · exact hrv _ (paths_in hSize μ (offP_inM h x) _ (hnd Γ')).2.1 t ht
     · exact hrv _ hseg t ht
   exact hval t hEnds.1 hEnds.2
-
-set_option maxHeartbeats 1200000 in
 -- Fix the radius on the reference torus and transfer it through a unitary local gauge.
 /-- A small move of the real local field satisfies an arbitrary smaller
 logarithm radius on the average loops and the initial mean quotients. -/
@@ -146,8 +144,6 @@ theorem admissiblePair_groupChart_mono (S : SeqDom) (p : BPt S) (U W : Cfg[S])
     fun y hy x i => (h₅ y hy x i).trans hr,
     fun y hy x i => (h₆ y hy x i).trans hr,
     fun y hy x => (h₇ y hy x).trans hr⟩
-
-set_option maxHeartbeats 950000 in
 -- Transport the chart through equality of the fine bonds in the determining block.
 theorem admissiblePair_groupChart_of_agreement (S : SeqDom) (p : BPt S) (U U' W W' : Cfg[S])
     (hUU : AgreesOnDeterminingBlock S p 0 U U') (hWW : AgreesOnDeterminingBlock S p 0 W W')
@@ -198,8 +194,6 @@ theorem admissiblePair_groupChart_of_agreement (S : SeqDom) (p : BPt S) (U U' W 
       he μ z (bm_mem_determining_block S p hj y hy z hz)
         (bm_mem_determining_block S p hj y hy _ hz')) x
   simpa only [hEq _ _ hdF, hEq _ _ hdU] using hR y hy x
-
-set_option maxHeartbeats 1500000 in
 -- Read the physical one-step block as the first cell of its two-block chart bond.
 /-- The local orders determine the exact relative transport, mean site
 factor, and reference adjoint bounds of the physical chain. -/
@@ -377,8 +371,6 @@ theorem pairChainStepData_of_order_levels [NeZero N]
     have he' : 384 * (S.L : ℝ) * t ≤ 1 := by linarith
     exact (BakerCampbellHausdorff.norm_exp_sub_one_le ℂ _).trans
       ((exp_sub_one_le_two_mul (norm_nonneg _) he he').trans hRatio)
-
-set_option maxHeartbeats 1800000 in
 -- All three fields are expressed as small moves of the same real level.
 /-- The same quantitative levels control the logarithm arguments of the
 raw averages, normalized averages, mean transports and site factors. -/

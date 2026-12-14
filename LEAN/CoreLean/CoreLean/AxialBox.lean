@@ -30,8 +30,6 @@ lemma split_at (ρ : Fin 4) : ∃ P S : List (Fin 4), ([0, 1, 2, 3] : List (Fin 
   · exact ⟨[0], [2, 3], rfl⟩
   · exact ⟨[0, 1], [3], rfl⟩
   · exact ⟨[0, 1, 2], [], rfl⟩
-
-set_option maxHeartbeats 4000000 in
 /-- **`lem:axial-box`**: there is `r > 0`, depending on `G` only, with the following property. For a `G`-valued `U`, a box
 `lo ≤ v ≤ hi` of offsets around `y₀` containing `0`, `m ≥ Σ_ρ|v_ρ|` on the box, the plaquettes with corners in the box at
 most `α`, and `√N mα ≤ r`: the staircase transports `u(v) = U(τ_v)` lie in `G`, `u(0) = id`, `U^u(b) = e^{iA(b)}` on the

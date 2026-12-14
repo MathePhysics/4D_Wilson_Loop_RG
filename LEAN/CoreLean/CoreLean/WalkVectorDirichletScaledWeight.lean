@@ -18,8 +18,6 @@ theorem vectorBlockSpacing_pos (S : SeqDom) (x : Site (SequenceAverages.N0 S)) :
     0 < vectorBlockSpacing S x := by
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   exact mul_pos (SequenceAverages.a0_pos S) (pow_pos hL _)
-
-set_option maxHeartbeats 3000000 in
 -- The weighted scale comparison pays for the power of the output spacing.
 /-- The order-zero vector remainder preserves an exponentially weighted
 profile with a fixed power of the block spacing. -/
@@ -106,9 +104,6 @@ theorem vector_operator_integer_spacing_profile (S : SeqDom)
       rw [← Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left (hsum y) (by positivity)
     _ = _ := by dsimp only [B, w, dB, y, s]; ring
-
-
-set_option maxHeartbeats 3000000 in
 -- The weighted scale comparison pays for the power of the output spacing.
 /-- The order-zero vector remainder preserves an exponentially weighted
 profile with a fixed power of the block spacing. -/

@@ -64,8 +64,6 @@ lemma Epfac_apply (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScal
   simp only [Epfac, Kp, ContinuousLinearMap.coe_mul, Function.comp_apply, ContinuousLinearMap.sub_apply,
     ContinuousLinearMap.coe_sub', Pi.sub_apply, hC_apply, DeltaC_apply]
   rfl
-
-set_option maxHeartbeats 1600000 in
 /-- **`E'_□μ` vanishes on the blocks of the points outside `ptsB`.** -/
 lemma Ep_vanish (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScales S hM hR).Idx)
     (μ : Site (SequenceAverages.N0 S) → Mat) {y : Bp S} (hy : y ∉ ptsB hM hR q) :
@@ -74,9 +72,6 @@ lemma Ep_vanish (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScales
   have h0 : Blocks.dinf x x ≤ 1 := by rw [dinf_self'' S x]; omega
   rw [Epfac_apply, norm_le_zero_iff]
   simp [hmul, hW_zero_of_not_ptsB hM hR q hy hx h0]
-
-
-set_option maxHeartbeats 25600000 in
 /-- **The block bound of `E'_□` on `ptsB`**, uniform in the cube. -/
 theorem EpFac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)

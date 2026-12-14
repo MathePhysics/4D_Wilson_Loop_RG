@@ -28,8 +28,6 @@ theorem clipped_signed_source_holder_rate_mono {T : SeqDom} {U : Config N (Seque
       (mul_nonneg (mul_nonneg hC (add_nonneg hZ₀ hZβ)) hSpacing)) hm) le_rfl)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5400 in
-set_option maxHeartbeats 4900000 in
 /-- Wide-field regularity gives the transposed remainder cutoff row
 at each positive output scale, with uniform constants on a compact
 interior exponent interval. -/

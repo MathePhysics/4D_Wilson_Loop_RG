@@ -50,9 +50,6 @@ theorem VectorWalkL2Claims.mono (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput
   have hs' := mul_le_mul_of_nonneg_left hE hs
   exact ⟨hV.trans (mul_le_mul_of_nonneg_left hE (pow_nonneg hs 2)), hGrad.trans hs', hSource.trans hs',
     hSecond.trans hE, hMix.trans hE, hSource₂.trans hE⟩
-
-set_option maxRecDepth 5800 in
-set_option maxHeartbeats 3900000 in
 /-- The value and all signed first and second vector (L^2) profiles
 have a common rate, coefficient and wide-field thresholds. -/
 theorem retained_vector_walk_plain_l2_bounds (G : GaugeGroup N) (hGc : IsClosed G.mats)

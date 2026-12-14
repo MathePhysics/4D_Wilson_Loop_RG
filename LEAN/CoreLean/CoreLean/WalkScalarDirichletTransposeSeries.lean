@@ -21,8 +21,6 @@ local notation "Op" => Form →L[ℂ] Form
 local notation "clm" => LinearMap.toContinuousLinearMap
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 1900000 in
 /-- Trace transposition as a continuous linear operation on the
 finite-dimensional space of scalar operators. -/
 noncomputable def scalar_trace_transpose (N n : ℕ) [NeZero n] :
@@ -54,8 +52,6 @@ noncomputable def scalar_trace_transpose (N n : ℕ) [NeZero n] :
           exact (map_smul (B v) c (F w)).symm
         exact (congrArg clm h).symm }
   exact clm T
-
-set_option maxHeartbeats 1600000 in
 /-- Each signed reversed term is the transpose of the concrete forward term. -/
 theorem scalar_trace_transpose_walk_term (V : Config N (SequenceAverages.N0 S)) (q : Cube) (l : List Cube) :
     let H := hCDir (N := N) S hM hR hD
@@ -72,8 +68,6 @@ theorem scalar_trace_transpose_walk_term (V : Config N (SequenceAverages.N0 S)) 
   rw [scalar_dirichlet_walkT_linear_apply]
   exact (pairForm0_symm _ _ _).trans
     ((scalar_dirichlet_walk_transpose_pairing hM hR hme heM hD V q l g f).symm.trans (pairForm0_symm _ _ _))
-
-set_option maxHeartbeats 1550000 in
 theorem scalar_trace_transpose_inverse (V : Config N (SequenceAverages.N0 S)) :
     let P : Module.End ℂ Form := piD (S.ef ⁻¹' ΩD)
     let Δ := DeltaS S.toDomSeq V (Wf S V)
@@ -102,7 +96,6 @@ def ScalarTransposeSeriesClaims (V : Config N (SequenceAverages.N0 S)) : Prop :=
   HasSum term (clm (cinv P Δ)) ∧ ∀ p, SummableIn p term (clm (cinv P Δ))
 
 open Classical in
-set_option maxHeartbeats 2900000 in
 /-- The reversed walks sum to the same retained scalar inverse and
 their series converges absolutely in every operator seminorm. -/
 theorem scalar_dirichlet_transpose_walk_hasSum (V : Config N (SequenceAverages.N0 S))

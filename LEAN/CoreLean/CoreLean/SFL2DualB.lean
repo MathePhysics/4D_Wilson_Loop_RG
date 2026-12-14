@@ -41,8 +41,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG'∇∇^*λ‖₂`, in the fine model**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `SFBHyp.l2_second_bw_f` with `y` and `y'` exchanged. -/
 theorem l2_dual_fwbw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq)
@@ -172,9 +170,6 @@ theorem l2_dual_fwbw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (h
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ K * E7 * Hh * Λ := this
     _ = Hh * (K * E7 * Λ) := by ring
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG'∇^*∇λ‖₂`, in the fine model**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `SFBHyp.l2_second_bw_f` with `y` and `y'` exchanged. -/
 theorem l2_dual_bwfw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq)
@@ -304,9 +299,6 @@ theorem l2_dual_bwfw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (h
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ K * E7 * Hh * Λ := this
     _ = Hh * (K * E7 * Λ) := by ring
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG'∇∇λ‖₂`, in the fine model**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `SFBHyp.l2_second_bw_f` with `y` and `y'` exchanged. -/
 theorem l2_dual_fwfw [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq)
@@ -446,8 +438,6 @@ open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry SequenceOpe
 
 set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇∇^*λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_fwbw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -503,9 +493,6 @@ theorem Gp_l2_dual_fwbw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
   refine le_trans (Real.sqrt_le_sqrt (Finset.sum_le_sum fun x _ => ?_)) b
   rw [e]
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇^*∇λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -561,9 +548,6 @@ theorem Gp_l2_dual_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
   refine le_trans (Real.sqrt_le_sqrt (Finset.sum_le_sum fun x _ => ?_)) b
   rw [e]
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇∇λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_fwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :

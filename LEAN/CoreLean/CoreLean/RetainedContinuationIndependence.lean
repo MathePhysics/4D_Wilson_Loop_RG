@@ -714,8 +714,6 @@ theorem retained_continuation_first_correction (hG : G.LieInput) (Ω : Set Torus
       piF1 hG (D[Ω]) (dirichletDeltaPi S hG (retainedFunctionalData Ω V' J') A) :=
   continuation_compressed_operator_from_pairing hG Ω _ _ fun B hB =>
     continuation_first_correction_pairing hG Ω hWide hRM hm V V' J J' hV hJ hData A B hA hB
-
-set_option maxRecDepth 4096 in
 /-- Boundary terms in the precision or source change only the
 layer multiplier of a constrained response. -/
 private theorem continuation_constrained_response_eq (hG : G.LieInput) (Ω : Set Torus)
@@ -1221,8 +1219,6 @@ private theorem continuation_Hpi_zero_boundary_rows (hG : G.LieInput) (Ω : Set 
     · exact extendLayerData_zero S ν he
   have h := continuation_Hpi_zero_boundary hG Ω hWide V J hData (extendLayerData S ν) hZero
   simpa only [retainedLinearisingHpi, LinearMap.comp_apply, retainedLayerExtendL_eq] using h
-
-set_option maxRecDepth 4096 in
 /-- The potential difference factors through the boundary values
 of the input of the common linearising transformation. -/
 theorem retained_continuation_potential_boundary (hG : G.LieInput) (Ω : Set Torus)
@@ -1308,8 +1304,6 @@ private theorem continuation_potential_analytic (hG : G.LieInput) (Ω : Set Toru
   have h := (hC.analytic a.val ha).comp ((lieForms hG).subtypeL.analyticAt a)
   exact retainedPotential_Vpot_analytic hG Ω V J (retainedLinearisingHpi hG Ω V J)
     C (hessLin (aC S) hG (aC_ne S) V) h
-
-set_option maxRecDepth 4096 in
 private theorem continuation_boundary_gradient (hG : G.LieInput) (Ω : Set Torus)
     (V V' : Cfg) (J J' : Forms) (C C' : Forms → Rows[Ω]) {B θ c₄ κ κ' : ℝ}
     (hC : RetainedLinearisingPairAt Ω V (retainedLinearisingHpi hG Ω V J) B θ c₄ κ κ' C)
@@ -1481,8 +1475,6 @@ private theorem continuation_value_sum (Ω : Set Torus) (V : Cfg) (a : ℝ) (A B
   rw [← map_add, retainedLinearisingFineScale_norm, retainedLinearisingFineScale_norm,
     retainedLinearisingFineScale_norm] at h
   exact h.trans ((add_le_add hA hB).trans_eq (by ring))
-
-set_option maxRecDepth 4096 in
 /-- The two actual fixed points satisfy the same equation on the
 same Dirichlet ball. -/
 theorem retained_continuation_fixed_point (hG : G.LieInput) (Ω : Set Torus) (hWide : S.IsWide Ω)
@@ -1509,8 +1501,6 @@ theorem retained_continuation_fixed_point (hG : G.LieInput) (Ω : Set Torus) (hW
   have hn' : retainedDirichletFieldNorm Ω V' (F B f) ≤ a := by rw [← hNorm (F B f) hS]; exact hn
   obtain ⟨_, _, _, hUnique⟩ := hFixed' B f hB hf hnB' hnf'
   exact hUnique (F B f) hS hn' (hEq'.symm.trans hEq)
-
-set_option maxRecDepth 4096 in
 private theorem continuation_original_fixed_point (hG : G.LieInput) (Ω : Set Torus) (hWide : S.IsWide Ω)
     (V V' : Cfg) (J J' : Forms) (hV : ∀ i x, x ∈ bondsOf (D[Ω]) i → V i x = V' i x)
     (hData : RetainedNestedDirichletPairData hG Ω V J)
@@ -1562,8 +1552,6 @@ private theorem continuation_reconstruct (hG : G.LieInput) (Ω : Set Torus)
   dsimp only
   rw [← hH₀, hF, hF']
   exact ht
-
-set_option maxRecDepth 4096 in
 /-- All clauses of the continuation-independence lemma. The last
 comparison uses the original Phi zero equation on its own ball. -/
 theorem retained_continuation_independence (hG : G.LieInput) :

@@ -58,8 +58,6 @@ private theorem landau_Xc_d1 {j : ℕ} {y z z' : Fine} {i : Fin 4}
   have h2 := hCenterPair p p' hp hp'
   have h3 := two_half_add_one S.L_odd j
   omega
-
-set_option maxHeartbeats 1600000 in
 -- The nearest torus lift retains the ℓ¹ diameter of the two adjacent cubes.
 private theorem landau_Xc_weighted_diameter (hRM : 5 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     {j : ℕ} {y z z' : Fine} {i : Fin 4} (hq : (j, y, i) ∈ QB S)
@@ -104,8 +102,6 @@ private theorem landau_Xc_weighted_diameter (hRM : 5 * (S.L : ℝ) ≤ ((S.R * S
   refine hd.trans ((inv_mul_le_iff₀ hs).2 ?_)
   have hI := mul_le_mul_of_nonneg_right (h1.trans (mul_le_mul_of_nonneg_left hPow (by norm_num))) hη.le
   simpa only [sp, mul_assoc, mul_left_comm, mul_comm] using hI
-
-set_option maxHeartbeats 1600000 in
 -- A determining centre remains in the same scale-j cube as its fine site.
 private theorem landau_bc_mem_Xc (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     {j : ℕ} {y x : Fine} {i : Fin 4} (hq : (j, y, i) ∈ QB S) (hx : x ∈ Xc S j y i) :
@@ -170,9 +166,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1700000 in
 /-- The quadratic vertex bound on the manuscript's determining block neighbourhood. -/
 theorem retained_landau_quadratic_vertex_local {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)

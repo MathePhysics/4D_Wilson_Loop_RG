@@ -12,8 +12,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Site[" T "]" => Site (SequenceAverages.N0 T)
 local notation "oneC" => RelativeAverage.oneC (N := N)
-
-set_option maxHeartbeats 1600000 in
 /-- The vector Green operator at a gauge-trivial background satisfies
 the block estimates for values and forward differences, including
 sources that are backward divergences, in physical units. -/
@@ -61,8 +59,6 @@ set_option quotPrecheck false in
 local notation "block[" T "," y "]" =>
   Blk (T).toDomSeq ((T).toDomSeq.sc (Subtype.val y)) (Subtype.val y)
 local notation "Forms[" T "]" => Form1 N (SequenceAverages.N0 T)
-
-set_option maxHeartbeats 1200000 in
 -- Keep the physical spacing factors outside the block norm.
 /-- Convert the vector estimates with unit stencils to the physical
 derivative rows used by the signed vector bounds. -/
@@ -135,8 +131,6 @@ noncomputable def vectorSignedL2Coefficient (L : ℕ) (ρ C c : ℝ) : ℝ :=
   let A := C * Real.exp (4 * ρ)
   let γ := max 1 (2 * Real.exp (2 * ρ * ((L : ℝ) + 4)) * c)
   max ((L : ℝ) * A) (max ((3 * (L : ℝ) ^ 2 * γ) * A) (max (γ * A) (γ ^ 2 * (3 * (L : ℝ) * A))))
-
-set_option maxHeartbeats 1700000 in
 -- Use the source and output transport lemmas after the physical normalization.
 /-- Uniformly signed value, first, and mixed block estimates for a
 vector Green operator with the small-field block kernel. -/

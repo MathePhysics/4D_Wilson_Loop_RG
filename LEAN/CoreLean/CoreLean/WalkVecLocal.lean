@@ -54,8 +54,6 @@ lemma nsq_AdF1_inv {n : ℕ} (u : Site n → GLN) (hu : ∀ x, ((u x : GLN) : Ma
   unfold nsq
   refine Finset.sum_congr rfl fun k _ => ?_
   exact hs2_Ad_unitary (SupportCont.unitary_inv (hu x)) _
-
-set_option maxHeartbeats 6400000 in
 /-- **The local vector `G_□` at the walk configuration**: the values and the forward differences of `G_□J` for `J`
 supported in a block, with the numbers of `Gs_bounds_sfG`. -/
 theorem cube_vec_ops_U [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

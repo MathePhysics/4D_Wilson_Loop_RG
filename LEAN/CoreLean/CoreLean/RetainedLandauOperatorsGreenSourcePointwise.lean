@@ -20,9 +20,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Add the original physical source pointwise estimates to those of the smooth difference.
 /-- The weighted correction difference gives the full pointwise
 divergence-source field of the Landau Green bounds. -/

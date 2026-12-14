@@ -19,8 +19,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
-
-set_option maxHeartbeats 2400000 in
 /-- The local value row, with one physical spacing at each block. -/
 theorem clipped_vector_value_row_l2 (U : Config N (SequenceAverages.N0 S)) (P : Op)
     {ρ C : ℝ} (hC : 0 ≤ C) (hP : ClippedVectorL2Kernel S U P ρ C)
@@ -63,8 +61,6 @@ theorem clipped_vector_value_row_l2 (U : Config N (SequenceAverages.N0 S)) (P : 
     _ = B * n2 (HL h J) := by dsimp only [B, aB]; ring
     _ ≤ B * n2 J := mul_le_mul_of_nonneg_left hIn hB
     _ = _ := by dsimp only [B]; ring
-
-set_option maxHeartbeats 3700000 in
 /-- The cutoff value row on the original block lattice. -/
 theorem vector_dirichlet_factor_value_l2 (U : Config N (SequenceAverages.N0 S))
     (hM3 : 3 ≤ S.mM) (q : (WalkBridge.toScales S hM hR).Idx)
@@ -163,8 +159,6 @@ theorem vector_dirichlet_factor_value_l2 (U : Config N (SequenceAverages.N0 S))
     linarith only [mul_le_mul_of_nonneg_left hd hσ,
       mul_le_mul_of_nonneg_right hσρ (T.dF_nonneg yT.1 pT.1)]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left he hK) (n2_nonneg _)
-
-set_option maxHeartbeats 2300000 in
 /-- Sum the cutoff value rows on the original blocks. -/
 theorem vector_dirichlet_first_approx_value_l2
     (U : Config N (SequenceAverages.N0 S)) (hM3 : 3 ≤ S.mM) {ρ σ C : ℝ}
@@ -210,9 +204,6 @@ theorem vector_dirichlet_first_approx_value_l2
   have hc : (((Finset.univ.filter fun q : (WalkBridge.toScales S hM hR).Idx =>
       y ∈ ptsB hM hR q).card : ℕ) : ℝ) ≤ 48 := by exact_mod_cast card_ptsB_le hM hR hM3 y
   exact mul_le_mul_of_nonneg_right hc hW
-
-
-set_option maxHeartbeats 2300000 in
 /-- The value of the first approximation after cancellation of the
 intermediate source spacing against the Neumann profile. -/
 theorem vector_dirichlet_first_approx_value_l2_profile
@@ -287,8 +278,6 @@ theorem vector_dirichlet_first_approx_value_l2_profile
   refine (Finset.sum_le_sum fun p _ => hTerm p).trans ?_
   rw [← Finset.mul_sum]
   exact (mul_le_mul_of_nonneg_left hsum (by dsimp only [E]; positivity)).trans_eq (by ring)
-
-set_option maxHeartbeats 3500000 in
 /-- The full vector inverse has one physical spacing at each block. -/
 theorem vector_dirichlet_green_value_l2_of_remainder
     (U : Config N (SequenceAverages.N0 S)) (hM3 : 3 ≤ S.mM)

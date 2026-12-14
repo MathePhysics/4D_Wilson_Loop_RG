@@ -141,8 +141,6 @@ def cS (S : Submodule ℂ Mat) (k : Fin (Module.finrank ℂ (VS S))) : Mat →�
 
 lemma cS_apply (S : Submodule ℂ Mat) (k : Fin (Module.finrank ℂ (VS S))) (Z : Mat) :
     cS S k Z = inner ℂ ((bS S k : VS S) : EuclideanSpace ℂ (Fin N × Fin N)) (flat Z) := rfl
-
-set_option maxHeartbeats 1000000 in
 lemma expand_S (S : Submodule ℂ Mat) {Z : Mat} (hZ : Z ∈ S) : Z = ∑ k, cS S k Z • eS S k := by
   have hz : flat Z ∈ VS S := Submodule.mem_map_of_mem hZ
   set v : VS S := ⟨flat Z, hz⟩ with hv

@@ -18,7 +18,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 
-set_option maxHeartbeats 6500000 in
 /-- The mixed cutoff rows on retained cubes give the original-lattice
 first approximation. Both stencils are confined to the active cubes. -/
 theorem vector_dirichlet_first_approx_mixed_holder_of_local
@@ -189,8 +188,6 @@ noncomputable def mixedFirstApproximationConstant (l N : ℕ) (b : Bool)
     Cg * c * (2 * t₀ * Real.exp (σ * (8 * L + 2)))
   48 * C
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 11000000 in
 /-- The mixed first approximation on original determining blocks.
 The cutoff slopes are balanced by the physical spacings at both
 ends, and the coefficient is independent of the walk cube. -/
@@ -436,20 +433,26 @@ theorem vector_dirichlet_first_approx_mixed_holder_uniform
   have hs₁ : (Hs * (w₂ + wβ₂) + w₂ * Hsrc) * s * m ≤
       (Hs * (z₂ + zβ₂) + z₂ * Hsrc) * (B + m) := by
     have hHs₀ : 0 ≤ Hsrc := by dsimp only [Hsrc]; positivity
+    have hz₂ : 0 ≤ z₂ := by dsimp only [z₂, t₀]; positivity
+    have hzβ₂ : 0 ≤ zβ₂ := by dsimp only [zβ₂, t₀]; positivity
     calc
       _ = (Hs * (w₂ * s + wβ₂ * s) + (w₂ * s) * Hsrc) * m := by ring
-      _ ≤ _ := by gcongr
+      _ ≤ _ := mul_le_mul (add_le_add (mul_le_mul_of_nonneg_left (add_le_add hW₂ hWβ₂) hHs)
+          (mul_le_mul_of_nonneg_right hW₂ hHs₀)) hmB hm
+          (add_nonneg (mul_nonneg hHs (add_nonneg hz₂ hzβ₂)) (mul_nonneg hz₂ hHs₀))
   have hg₁ : Cg * s * c * (2 * t * m * Real.exp (σ * (8 * L + 2))) ≤
       (Cg * c * (2 * t₀ * Real.exp (σ * (8 * L + 2)))) * (B + m) := by
+    have ht₀ : 0 ≤ t₀ := by dsimp only [t₀]; positivity
+    have hE := (Real.exp_pos (σ * (8 * L + 2))).le
     calc
       _ = (Cg * c * (2 * (t * s) * Real.exp (σ * (8 * L + 2)))) * m := by ring
-      _ ≤ _ := by gcongr
+      _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hScaleY zero_le_two) hE) (mul_nonneg hCg hc)) hmB hm
+          (mul_nonneg (mul_nonneg hCg hc) (mul_nonneg (mul_nonneg zero_le_two ht₀) hE))
   refine (mul_le_mul_of_nonneg_right (add_le_add (add_le_add hm₁ hs₁) hg₁) (Real.exp_pos _).le).trans_eq ?_
   dsimp only [C]
   ring
 
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 2400000 in
 -- Supply the explicit coefficient to the existential statement.
 /-- The mixed first approximation with its coefficient left existential. -/
 theorem vector_dirichlet_first_approx_mixed_holder

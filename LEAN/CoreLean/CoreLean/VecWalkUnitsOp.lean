@@ -455,8 +455,6 @@ lemma HL_DD_HL (b : Bool) (κ : Fin 4) (b' : Bool) (κ' : Fin 4) (U : Config N n
   have e1 : z + sh b κ + sh b' κ' = z + sh b' κ' + sh b κ := add_right_comm _ _ _
   rw [e1]
   module
-
-set_option maxHeartbeats 1200000 in
 -- The triangle inequality expands four differentiated cutoff terms.
 /-- **(iv), `g𝒟𝒟'Fλ`**: `(1 + 2m_ha_y + C_h(Ma_j)^{-2}a_y²)B‖g‖_∞𝗊‖λ‖₂ ≤ 4C_hB‖g‖_∞𝗊‖λ‖₂`, the second differences of
 `h` taken at the sites of `Δ(y)`. -/

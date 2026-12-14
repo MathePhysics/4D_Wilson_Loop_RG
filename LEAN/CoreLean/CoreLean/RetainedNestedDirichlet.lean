@@ -605,8 +605,6 @@ private theorem retained_nested_compress_bond_cut (hG : G.LieInput) (Ω : Set To
   by_cases hx : x ∈ bondsOf (D[Ω]) i
   · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Set.indicator_of_mem hx]
   · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
-
-set_option maxRecDepth 4096 in
 /-- Constrained responses for the two domains agree once their
 precisions agree on the smaller supported space. -/
 private theorem retained_nested_constrained_response_eq (hG : G.LieInput) {Ω Ω' : Set Torus}
@@ -796,8 +794,6 @@ private theorem retained_nested_lift_transpose (hG : G.LieInput) (Ω : Set Torus
     rw [map_sub, hPair, sub_self]
   intro c hc
   exact congrFun hη ⟨c, hc⟩
-
-set_option maxRecDepth 4096 in
 /-- Clauses (i) and (ii) at the actual nested physical pair. -/
 theorem retained_nested_dirichlet_operators (hG : G.LieInput) {Ω Ω' : Set Torus}
     (hNested : Ω ⊆ Ω') (hWide : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L^S.mM)
@@ -1083,8 +1079,6 @@ theorem retained_nested_value_sum_bound (V : Cfg) (a : ℝ) (A B : Forms)
   exact (le_max_left _ _).trans
     ((landauFieldNorm_add_le V _ (fun _ => zero_le_one) A B).trans
       ((add_le_add hA hB).trans_eq (by ring)))
-
-set_option maxRecDepth 4096 in
 /-- The supported fixed point on the larger domain solves the same
 physical equation on the smaller domain, with the same reconstruction. -/
 theorem retained_nested_dirichlet_solutions (hG : G.LieInput) {Ω Ω' : Set Torus}
@@ -1229,8 +1223,6 @@ theorem retained_nested_triple_lift_eq (hG : G.LieInput) (Ω : Set Torus) (V : C
         (retainedLayerInverseL hG Ω V F (retainedLayerExtendL Ω ν₀))) =
     F (QseqStar S (fun _ => True) logM V (retainedLayerInverseL hG Ω V F (retainedLayerExtendL Ω ν)))
   rw [retainedLayerExtendL_eq, retainedLayerExtendL_eq, hInv]
-
-set_option maxRecDepth 4096 in
 private theorem retained_nested_triple_quadratic (hG : G.LieInput) (Ω : Set Torus)
     (hWide : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L^S.mM) (V : Cfg) (J : Forms) :
     retainedTripleQuadraticOperator hG Ω V J (retainedNestedDirichletTriple hG Ω V J) =
@@ -1267,8 +1259,6 @@ private theorem retained_nested_triple_quadratic (hG : G.LieInput) (Ω : Set Tor
   change symOp B (pairForm1_nondegenerate (a0_pos S)) K₁ =
     symOp B (pairForm1_nondegenerate (a0_pos S)) K₂
   rw [hK]
-
-set_option maxRecDepth 4096 in
 /-- The actual point 25 triple equation in ambient coordinates. -/
 theorem retained_nested_triple_fixed_map_coe (hG : G.LieInput) (Ω : Set Torus)
     (hWide : S.IsWide Ω) (hRM : 2 * S.L ≤ S.R * S.L^S.mM) (V : Cfg) (J : Forms)

@@ -32,8 +32,6 @@ private theorem block_inverse_single {G : GaugeGroup N} (hG : G.LieInput)
     (RpL S (Pi.single p.1 Z))) y.1 = _
   rw [restrict_single_det S p.1 p.2 Z]
   exact dite_eq_left y.2
-
-set_option maxHeartbeats 3400000 in
 -- Apply the existing small-field operator estimates to point data before rescaling.
 /-- The four physical projection kernels and the block inverse of (vii)
 under the gauge-trivial hypotheses, with one rate and coefficient. -/

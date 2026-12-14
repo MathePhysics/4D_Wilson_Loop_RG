@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N] (S : SeqDom)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 4300000 in
 /-- An order-minus-two block operator takes an order-one input to a
 pointwise inverse-spacing profile. Its two factors of the fine spacing
 are made explicit for the physical projection. -/

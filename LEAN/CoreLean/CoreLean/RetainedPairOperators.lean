@@ -91,7 +91,8 @@ private theorem retainedPair_block_budget {CT CS C Bg γb α γ : ℝ}
     _ = γb / 8 := by dsimp only [t]; field_simp [hQ.ne']
     _ ≤ γb / 4 := by linarith only [hγb]
 
-set_option maxRecDepth 6000 in
+set_option linter.constructorNameAsVariable false in
+-- The proof term exceeds the constructor-name linter's own recursion limit.
 set_option backward.isDefEq.respectTransparency false in
 /-- Proposition on the operators at a pair, with one set of bounds for
 all sequences of the fixed lattice ratio and the two gauge regimes. -/
@@ -161,8 +162,9 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
     positivity
   let E := retainedAverageWeightLoss T r
   have hE : 0 ≤ E := by dsimp only [E, retainedAverageWeightLoss]; positivity
-  let κ := max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) T r CQ * Bg)
-  have hκ : 1 ≤ κ := le_max_left _ _
+  obtain ⟨κ, hκdef⟩ : ∃ κ : ℝ, κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) T r CQ * Bg) :=
+    ⟨_, rfl⟩
+  have hκ : 1 ≤ κ := hκdef ▸ le_max_left _ _
   let C := torusBlockEnergyCoefficient N CQ
   let γb := (4 * C)⁻¹
   have hC : 1 ≤ C := by
@@ -209,8 +211,22 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
   let cγ := min (1 / (2 * (sc.C1 + 1))) (γb / (8 * (CT₀ + 2 * CS * sc.C1 * Bg + 1)))
   let cPair := min (min cε cα) cγ
   have hcPair : 0 < cPair := by dsimp only [cPair, cα, cγ]; positivity
-  refine ⟨CQ, hCQ, P, hm₁, hm_sf, hCut, hr, cPair, θ, ϱ, sc.Bb, κ, γb, CT₀,
-    hcPair, hθ, hθr, hInv.trans_le (le_max_left _ _), hκ, hγb, hγb₁, rfl, hCT₀, ?_, ?_⟩
+  have hcPε : cPair ≤ cε := (min_le_left _ _).trans (min_le_left _ _)
+  have hcPα : cPair ≤ cα := (min_le_left _ _).trans (min_le_right _ _)
+  have hcPγ : cPair ≤ cγ := min_le_right _ _
+  clear_value cPair
+  have hBInvBb : sc.BInv ≤ sc.Bb := le_max_left _ _
+  have hBb : 0 < sc.Bb := by
+    generalize sc.Bb = x at hBInvBb ⊢
+    exact hInv.trans_le hBInvBb
+  refine ⟨CQ, hCQ, P, hm₁, hm_sf, ?_⟩
+  refine ⟨hCut, hr, cPair, θ, ϱ, ?_⟩
+  refine ⟨sc.Bb, κ, γb, CT₀, hcPair, ?_⟩
+  refine ⟨hθ, hθr, ?_, hκ, ?_⟩
+  · generalize sc.Bb = x at hBb ⊢
+    exact hBb
+  refine ⟨hγb, hγb₁, rfl, hCT₀, ?_⟩
+  refine ⟨?_, ?_⟩
   · exact max_le_max (by nlinarith only [sq_nonneg (L : ℝ)]) le_rfl
   · intro S hSL hR hρ ΩD hWide U hU α₀ hα₀ hReg hMα hRegime εp hεp hεc hPlaq
       X hX α hα hαc hRegX J hJ γ hγ hγc hJsize
@@ -248,13 +264,12 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
         have hl := Real.log_nonneg hL'
         nlinarith only [mul_le_mul_of_nonneg_right (show 32 * θ ≤ 12 * r by linarith only [hθr, hr]) hl]
       · exact (le_of_eq (by rw [div_eq_mul_inv]; ring)).trans hLogθ
-    have hαcz : α ≤ cz / 2 := hαc.trans
-      (((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_left _ _))
+    have hαcz : α ≤ cz / 2 := (hαc.trans hcPα).trans (min_le_left _ _)
     have hα32 : 32 * (S.L : ℝ) * α ≤ 1 := by
       rw [hSL, mul_comm]
       apply (le_div_iff₀ (show 0 < 32 * (L : ℝ) by positivity)).mp
-      exact hαc.trans (((min_le_left _ _).trans (min_le_right _ _)).trans (min_le_right _ _))
-    have hεcap : εp ≤ cε := hεc.trans ((min_le_left _ _).trans (min_le_left _ _))
+      exact (hαc.trans hcPα).trans (min_le_right _ _)
+    have hεcap : εp ≤ cε := hεc.trans hcPε
     have hεW : εp * (S.L : ℝ)^2 ≤ cw := by
       rw [hSL]
       exact (le_div_iff₀ (pow_pos hLp _)).mp (hεcap.trans (min_le_left _ _))
@@ -324,7 +339,7 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       simp only [CS, retainedPairSchurConstant, retainedAverageEntryConstant, retainedAverageWeightLoss,
         hSL, retainedPair_c1_eq hSL]
     have hκS : κ = max 1 (Real.sqrt N * retainedAverageEntryConstant (N := N) S r CQ * Bg) := by
-      simp only [κ, retainedAverageEntryConstant, retainedAverageWeightLoss, hSL]
+      simp only [hκdef, retainedAverageEntryConstant, retainedAverageWeightLoss, hSL]
     have hScaleAnalytic (z₀ : ℂ) : AnalyticAt ℂ (fun z : ℂ => z • X) z₀ :=
       (analyticAt_id : AnalyticAt ℂ (fun z : ℂ => z) z₀).fun_smul analyticAt_const
     have hQline (z₀ : ℂ) (hz : ‖z₀‖ * α ≤ cz) (A : Form1 N (SequenceAverages.N0 S)) :
@@ -447,12 +462,16 @@ theorem retained_pair_operators (T : SeqDom) (G : GaugeGroup N) (hGc : IsClosed 
       rw [hInvS, hCHS, hCmS, hCDS, hC1S]
     have hθS : θ ≤ min (r / 16) (min (δ / 2) (γb * δ / (24 * κ * S.toContSeq.c1 (1 / 2) (δ / 2)))) := by
       rw [retainedPair_c1_eq hSL]
-    have hγcap : γ ≤ cγ := hγc.trans (min_le_right _ _)
-    have hαcap : α ≤ cγ := hαc.trans (min_le_right _ _)
+    have hγcap : γ ≤ cγ := hγc.trans hcPγ
+    have hαcap : α ≤ cγ := hαc.trans hcPγ
     have hSmallγ : scS.C1 * γ ≤ 1 / 2 := by
       rw [hC1S]
-      have hs := (le_div_iff₀ (show 0 < 2 * (sc.C1 + 1) by positivity)).mp
-        (hγcap.trans (min_le_left _ _))
+      have hcγ₁ : cγ ≤ 1 / (2 * (sc.C1 + 1)) := min_le_left _ _
+      have h1 := hγcap.trans hcγ₁
+      have hC1' := hC1
+      generalize sc.C1 = x at h1 hC1' ⊢
+      have hpos : 0 < 2 * (x + 1) := by linarith only [hC1']
+      have hs := (le_div_iff₀ hpos).mp h1
       nlinarith only [hs, hγ]
     have hBlockSmall : CT₀ * α + retainedPairSchurConstant S N r CQ * (2 * scS.C1 * Bg * γ) ≤ γb / 4 := by
       rw [hCSS, hC1S]

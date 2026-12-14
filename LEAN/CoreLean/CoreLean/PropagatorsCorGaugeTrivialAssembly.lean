@@ -16,8 +16,6 @@ local notation "Site[" T "]" => Site (SequenceAverages.N0 T)
 local notation "Form[" T "]" => Site[T] → Mat
 local notation "Forms[" T "]" => Form1 N (SequenceAverages.N0 T)
 local notation "oneC" => RelativeAverage.oneC (N := N)
-
-set_option maxHeartbeats 3200000 in
 -- The scalar, vector, and projection estimates use the same retained configuration.
 /-- The entire gauge-trivial alternative of the retained propagator theorem. -/
 theorem retained_propagators_of_gauge_trivial (R : SeqDom) (G : GaugeGroup N)

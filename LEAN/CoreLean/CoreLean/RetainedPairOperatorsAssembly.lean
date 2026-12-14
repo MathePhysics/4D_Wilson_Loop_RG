@@ -151,7 +151,6 @@ private theorem retained_pair_current_from_response (hG : G.LieInput) {ΩD : Set
   rw [hId]
   exact ⟨hOff, hSize.trans_eq (by ring)⟩
 
-set_option maxRecDepth 5200 in
 /-- Assemble the inverse, analytic, and weighted conclusions at the
 same physical pair once their estimates have been proved. -/
 private theorem retained_pair_finish (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (X J : Forms)
@@ -245,7 +244,6 @@ private theorem retained_pair_finish (hG : G.LieInput) (ΩD : Set Torus) (U : Cf
     · have hn := retainedPairValue_nonneg w (fun p => (hw.1 p).le) (-1) A
       gcongr
 
-set_option maxRecDepth 5200 in
 /-- The four conclusions at one pair, using the reference block and the
 two weighted projection estimates at the same physical propagator. -/
 theorem retained_pair_operators_of_current_response (hG : G.LieInput) (ΩD : Set Torus) (U : Cfg) (X J : Forms)
@@ -334,11 +332,17 @@ theorem retained_pair_operators_of_current_response (hG : G.LieInput) (ΩD : Set
       hAvg hRef (retainedPairGreenValue V (H - F) hGamma hDiff) hSmall' le_rfl hθk
   have hYπ := hBlock Fπ CK hCK hCKle (fun w hw f => (hπGreen w hw f).2)
   have hY := hBlock F 0 le_rfl hC1 (by
-    intro w hw f
-    simp [landauFieldNorm, landauValueNorm, Dfw, Ad])
+    intro w _ f
+    have h0 : (F - F) f = (0 : ℂ) • f := by rw [sub_self, LinearMap.zero_apply, zero_smul]
+    rw [h0]
+    refine (landauFieldNorm_smul_le V w 0 f).trans_eq ?_
+    simp only [norm_zero, zero_mul, mul_zero])
   have hTransposeπ : dirichletHpiTransposeCurrent hG ΩD V J =
-      retainedLayerInverseL hG ΩD V Fπ (Q[V] (Fπ J)) :=
-    dirichletHpi_transpose_current hG ΩD V J hU.1 hU.2.1 hπUnit hYπ.unit
+      retainedLayerInverseL hG ΩD V Fπ (Q[V] (Fπ J)) := by
+    have h := dirichletHpi_transpose_current hG ΩD V J hU.1 hU.2.1 hπUnit hYπ.unit
+    unfold dirichletHpiTransposeCurrent
+    dsimp only [Fπ, d, D]
+    exact h
   have hRespπ : landauFieldNorm V (fun _ => 1) (Fπ J) ≤ 2 * landauFieldNorm V (fun _ => 1) (F J) :=
     ((retained_pair_green_response_of_contraction hG V hU Δπ hCK hγ
       ((mul_le_mul_of_nonneg_right hCKle hγ).trans hSmall) _ hOne.1 (hπ _ hOne)).2 J).1

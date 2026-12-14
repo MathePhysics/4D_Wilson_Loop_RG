@@ -9,7 +9,6 @@ conclusions are transferred to `S` by `RetainedUnitReblockTransfer` (`landau_sid
 
 open scoped Matrix.Norms.L2Operator Matrix
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 namespace RetainedUnit

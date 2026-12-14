@@ -24,8 +24,6 @@ open Transports
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 3200000 in
 /-- **`eq:unit-holder` with the trivial transports.** -/
 theorem holder_vi_triv {n : ℕ} [NeZero n] {L j : ℕ} (hL : 0 < L) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1)
     (y : Site n) (φ : Site n → ℝ) (f : Site n → Mat) {Φi Φb t : ℝ} (hΦi : 0 ≤ Φi) (hΦb : 0 ≤ Φb) (ht : 0 ≤ t)

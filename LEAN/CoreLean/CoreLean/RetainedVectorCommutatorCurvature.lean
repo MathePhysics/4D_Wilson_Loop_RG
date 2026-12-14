@@ -14,8 +14,6 @@ variable {S : SeqDom} {N : ℕ} [NeZero N]
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 900000 in
 -- Relate the chart product to its plaquette at the original configuration.
 /-- Smallness on the four plaquette bonds gives the scaled curvature
 estimate used in the vector commutator. -/
@@ -109,8 +107,6 @@ theorem retained_vector_plaquette_starts_near {i k μ : Fin 4} {x y : Fine}
     have h₂ := dinf_add_unit y ν
     omega
   exact ⟨hy, hNear i, hNear k⟩
-
-set_option maxHeartbeats 1300000 in
 -- The Hessian input uses the normalized Hilbert–Schmidt plaquette norm.
 /-- The curvature row with the physical inverse cube spacing and the
 Hessian constant of the manuscript. -/

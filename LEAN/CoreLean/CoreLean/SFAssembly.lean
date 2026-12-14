@@ -209,6 +209,12 @@ lemma Econj_cont (S : SeqDom) (N : ℕ) (δ0 δ : ℝ) {f g e : ℝ → ℝ} (hf
 lemma epsQ_cont (S : SeqDom) (N : ℕ) (C Ko δ : ℝ) : Continuous fun t => epsQ S N C Ko t δ := by
   unfold epsQ; fun_prop
 
+/-- The constant `cDec` of `eq:sf-vector-decay` is continuous in the size `α₁` of the field, at the window
+width `etaW` and the coupling `epsQ` of that size. -/
+lemma cDec_continuous (S : SeqDom) (N : ℕ) (δ0 δ Ko C' C Ko' : ℝ) :
+    Continuous fun t => cDec S N δ0 t (etaW S N Ko C' t) C Ko' δ :=
+  continuous_const.sub (Econj_cont S N δ0 δ continuous_id (etaW_cont S N Ko C') (epsQ_cont S N C Ko' δ))
+
 /-- **The smallness conditions on `α₁`** for the constants `c, K_o, C, K'_o, C'` of a torus theorem and
 `c_W, K_W, C_W, C'_W` of `scalarHyp_Wf`, at the rates `δ₀`, `δ₁`, with `η = η_W(α₁)`. -/
 def AlphaConds (S : SeqDom) (N : ℕ) (c Ko C Ko' C' cW KoW CW CW' α₁ : ℝ) : Prop :=
@@ -384,7 +390,6 @@ lemma kap0_pos (S : SeqDom) (N : ℕ) [NeZero N] {δ : ℝ} (hδ : 0 < δ) : 0 <
   have := L_pos S
   unfold kap0; exact lt_min (by positivity) (by positivity)
 
-set_option maxHeartbeats 3200000 in
 /-- **The choice of `M_sf` and `R_sf = 21L`**: there is `m₀ ≥ 2`, depending on `L` and `N` only, such that every
 sequence with the block size `L`, `m_M ≥ m₀` and `R ≥ 21L` satisfies the conditions `MCond`. The thresholds are
 those of a reference sequence with the same `L` (they depend on the sequence only through `L`: `thetaB_congr`,
@@ -451,9 +456,9 @@ theorem M_choice (L N : ℕ) [NeZero N] :
   have hRMS : (S₀.L : ℝ) ^ S.mM ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
     push_cast
     rw [h]
-    have : (1 : ℝ) ≤ S.R := by exact_mod_cast hR1
-    have : (0 : ℝ) ≤ (S₀.L : ℝ) ^ S.mM := by positivity
-    nlinarith
+    have hR' : (1 : ℝ) ≤ S.R := by exact_mod_cast hR1
+    have hp : (0 : ℝ) ≤ (S₀.L : ℝ) ^ S.mM := by positivity
+    nlinarith only [hR', hp]
   have hRMSp : 0 < ((S.R * S.L ^ S.mM : ℕ) : ℝ) := lt_of_lt_of_le (by positivity) hRMS
   have hd0 := dsf0_congr h
   have hd1 := dsf1_congr h N
@@ -467,7 +472,7 @@ theorem M_choice (L N : ℕ) [NeZero N] :
       hRM8 := by rw [hLL]; linarith
       hR1' := by
         have : 0 < S.L ^ S.mM := pow_pos (by have := S.three_le_L; omega) _
-        nlinarith
+        nlinarith only [this, hR1]
       hn := hn_of_mM S hm2
       hM := by
         have : (12 : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by push_cast; rw [hLL]; exact t5
@@ -495,7 +500,7 @@ theorem M_choice (L N : ℕ) [NeZero N] :
       hR1 := hR1
       hRMn := by
         have : 1 ≤ S.L ^ S.mM := Nat.one_le_pow _ _ (by have := S.three_le_L; omega)
-        nlinarith
+        nlinarith only [this, hRR, hR1, hS]
       hcutS := by
         rw [hd0, kap0_congr h, CIone_congr h, h]
         have e : (((S₀.L ^ S.mM : ℕ) : ℝ)) = (S₀.L : ℝ) ^ S.mM := by push_cast; rfl
@@ -513,7 +518,7 @@ theorem M_choice (L N : ℕ) [NeZero N] :
         have h1 : 64 * Real.log S₀.L / (7 * θ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := t27.trans hRMS
         rw [div_le_iff₀ hRMSp]
         rw [div_le_iff₀ (by positivity)] at h1
-        nlinarith }
+        nlinarith only [h1, hT, hlog, hθ] }
 
 /-! ### The setting of the theorem -/
 

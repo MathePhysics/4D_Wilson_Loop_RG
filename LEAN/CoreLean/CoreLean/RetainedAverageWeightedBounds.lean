@@ -88,8 +88,6 @@ theorem retainedAverage_weight_comparison {δ₀ : ℝ} (hδ : 0 ≤ δ₀)
   · exact (mul_le_mul (hdiff p y hdist') hscale.2
       (Real.rpow_nonneg c.ac_pos.le _) (by positivity [hw.1 y])).trans_eq
       (by dsimp only [retainedAverageWeightLoss, retainedAverageFineWeight, y]; ring)
-
-set_option maxHeartbeats 1500000 in
 /-- Weighted estimates for the physical average and its transpose. -/
 theorem retainedAverage_weighted_bounds_of_transpose (U : Config N (SequenceAverages.N0 S))
     {δ₀ C_Q : ℝ} (hδ : 0 ≤ δ₀) (hRM : 4 * (S.L : ℝ) ≤ RM)

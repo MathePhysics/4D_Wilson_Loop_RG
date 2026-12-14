@@ -20,9 +20,6 @@ set_option quotPrecheck false in
 local notation "LayerUnit[" hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1600000 in
 /-- The physical layer average of the supported lift equals its data. -/
 theorem retained_landau_layer_rightInverse {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
@@ -64,9 +61,6 @@ theorem retained_landau_layer_symm
     _ = pairForm1 (aC S) (F (Qs[V] u)) (Qs[V] v) := pairForm1_symm _ _ _
     _ = pairForm1 (aC S) (Qs[V] u) (F (Qs[V] v)) := hSym _ _
     _ = _ := QseqStar_spec S _ _ V _ _
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 /-- Invertibility of the scaled layer block gives injectivity of the
 physical layer-to-fine Green response on retained complex Lie data. -/
 theorem retained_landau_layer_source_ne_zero {G : GaugeGroup N} (hG : G.LieInput)
@@ -98,9 +92,6 @@ theorem retained_landau_layer_source_ne_zero {G : GaugeGroup N} (hG : G.LieInput
     exact hY
   have hμ : μ = 0 := (LinearMap.ker_eq_bot.mp hk) hK
   exact hne (by rw [← hu]; change retainedLayerUnscaleL hG μ = 0; rw [hμ, map_zero])
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1600000 in
 /-- A real supported positive precision has a positive real supported inverse. -/
 theorem retained_landau_fine_inverse_positive {G : GaugeGroup N} (hG : G.LieInput)
     (D : Set (Site (SequenceAverages.N0 S))) (T : Module.End ℂ Forms) :
@@ -125,9 +116,6 @@ theorem retained_landau_fine_inverse_positive {G : GaugeGroup N} (hG : G.LieInpu
       _ = B (F A) (P (T (F A))) := CriticalSequence.piF1_symm hG D (aC S) _ _
       _ = _ := by rw [htf]
   exact hPair ▸ hPos (F A) hf (hReal A hA ha) hfn
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 /-- The physical layer block is strictly positive on nonzero real retained data. -/
 theorem retained_landau_layer_positive {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))

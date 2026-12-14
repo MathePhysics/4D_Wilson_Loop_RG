@@ -234,7 +234,6 @@ variable {n : ℕ} [NeZero n] (a : ℂ) {G : GaugeGroup N}
 lemma proj_of_mem [NeZero N] (hG : G.LieInput) {Y : Mat} (hY : Y ∈ G.lieC) : piProj hG Y = Y :=
   proj_eq hG hY fun Z _ => by simp [ntr]
 
-set_option maxHeartbeats 2000000 in
 /-- `eq:curvature-product`: at the plaquette `p = p_{μν}(x)`, with `‖A_μ(x)‖, ‖A_ν(x)‖ ≤ m₀`, the
 transported values `A₂, A₃` of norms at most `2m₀`, `‖D_{𝐔,μ}A_ν(x)‖, ‖D_{𝐔,ν}A_μ(x)‖ ≤ m₁`,
 `‖𝐔(∂p) - 1‖ ≤ ω ≤ 1/48`, and `|a|m₀ ≤ 1/48`,
@@ -268,7 +267,11 @@ theorem curvature_product [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
   set s := ‖Y₁‖ + ‖Y₂‖ + ‖Y₃‖ + ‖Y₄‖
   have hs : s ≤ 6 * (‖a‖ * m₀) := by
     simp only [s, Y₁, Y₂, Y₃, Y₄, norm_smul, A₄, norm_neg]
-    nlinarith [norm_nonneg a]
+    have k1 := mul_le_mul_of_nonneg_left h1 (norm_nonneg a)
+    have k2 := mul_le_mul_of_nonneg_left h2 (norm_nonneg a)
+    have k3 := mul_le_mul_of_nonneg_left h3 (norm_nonneg a)
+    have k4 := mul_le_mul_of_nonneg_left h4 (norm_nonneg a)
+    linarith only [k1, k2, k3, k4]
   have hs0 : 0 ≤ s := by positivity
   have hs8 : s ≤ 1 / 8 := by linarith
   -- `𝐔'(∂p) = EWE'`
@@ -285,7 +288,7 @@ theorem curvature_product [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
     rw [e, norm_neg]
     have hWin : ‖((W⁻¹ : GLN) : Mat)‖ ≤ 2 := by
       have : (0 : ℝ) < 1 - ‖(W : Mat) - 1‖ := by linarith
-      nlinarith [norm_nonneg ((W⁻¹ : GLN) : Mat)]
+      nlinarith only [hinv, this, hω, hω1, norm_nonneg ((W⁻¹ : GLN) : Mat)]
     calc ‖((W⁻¹ : GLN) : Mat) * ((W : Mat) - 1)‖ ≤ ‖((W⁻¹ : GLN) : Mat)‖ * ‖(W : Mat) - 1‖ :=
           opNorm_mul_le _ _
       _ ≤ 2 * ω := mul_le_mul hWin hω (norm_nonneg _) (by norm_num)
@@ -383,7 +386,9 @@ theorem curvature_product [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
           · exact t4.trans (by gcongr)
       _ = 12 * m₀ * m₁ := by ring
   have hYc : ‖dQ * dP - dP * dQ‖ ≤ 2 * m₁ ^ 2 :=
-    (hcomm dQ dP).trans (by nlinarith [norm_nonneg dQ, norm_nonneg dP])
+    (hcomm dQ dP).trans (by
+      have k := mul_le_mul hd1 hd2 (norm_nonneg _) hm1
+      linarith only [k])
   have hsqrt : 1 ≤ Real.sqrt N := by
     rw [Real.one_le_sqrt]; exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
   have hphi := phi3_le_fifth hs0 hs8
@@ -408,8 +413,10 @@ theorem curvature_product [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
         -- `4sω ≤ 24|a|m₀ω` and `s³/5 ≤ 44|a|³m₀³`
         have hs3 : s ^ 3 / 5 ≤ 44 * (‖a‖ * m₀) ^ 3 := by
           have : s ^ 3 ≤ (6 * (‖a‖ * m₀)) ^ 3 := pow_le_pow_left₀ hs0 hs 3
-          nlinarith [pow_nonneg (mul_nonneg hη.le hm0) 3]
-        have h4 : 4 * s * ω ≤ 24 * (‖a‖ * m₀) * ω := by nlinarith
+          linarith only [this, pow_nonneg (mul_nonneg hη.le hm0) 3]
+        have h4 : 4 * s * ω ≤ 24 * (‖a‖ * m₀) * ω := by
+          have k := mul_le_mul_of_nonneg_right hs hω0
+          linarith only [k]
         have hainv : ‖a‖⁻¹ ^ 2 * ‖a‖ ^ 2 = 1 := by
           rw [← mul_pow, inv_mul_cancel₀ hη.ne']; norm_num
         have hfirst : ‖a‖⁻¹ ^ 2 * (Real.sqrt N * (4 * s * ω + s ^ 3 / 5)) ≤
@@ -434,7 +441,7 @@ theorem curvature_product [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
             _ ≤ Real.sqrt N * (‖a‖ * (6 * m₀ * m₁ + ‖a‖ * m₁ ^ 2)) :=
                 mul_le_mul_of_nonneg_right hsqrt h0
             _ = Real.sqrt N * ‖a‖ * (6 * m₀ * m₁ + ‖a‖ * m₁ ^ 2) := by ring
-        nlinarith [hfirst, hsecond]
+        linarith only [hfirst, hsecond]
 
 end Plaquette
 

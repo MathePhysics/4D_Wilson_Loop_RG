@@ -61,9 +61,6 @@ theorem retainedLandauRoughSourceConstant_mono (L N : ℕ) {ρ B₀ Bβ B'₀ c 
   have hg := hγ.trans hγg
   dsimp only [retainedLandauRoughSourceConstant, roughCorrectionConstants]
   gcongr
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5200000 in
 -- Projection on the source tensor can be moved through all three Green inverses.
 /-- Both smooth correction differences satisfy the weighted field bound
 on an arbitrary bounded divergence source on an enlarged block. -/

@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 3200000 in
 /-- The actual transposed remainder has an inverse-large-block profile
 and is contractive in the supremum norm, under wide-field regularity. -/
 theorem retained_vector_walk_transposed_remainder

@@ -135,8 +135,6 @@ lemma sum_conv (A P : Finset (Site (SequenceAverages.N0 S))) (K : ℝ) (hK : 0 �
     _ ≤ ∑ z ∈ P, K * (eS z * ν z) :=
         Finset.sum_le_sum_of_subset_of_nonneg (fun z hz => (Finset.mem_filter.1 hz).2)
           fun z _ _ => mul_nonneg hK (mul_nonneg (heS z) (hν z))
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:walk-factor`(iii) on the blocks of the given sequence**: at a site `x` of a block of `ptsQ`, the factor
 `K'(h_□)G'_□h_□μ` of the given sequence at `𝐔` is bounded by a sum over the points `z` of `ptsQ` of
 `K e^{-(7/8)δd(y, z)}ν_z`, `ν_z` a bound of `μ` on the block of `z`, given the data of `cube_fine_ops` for `r = 0`. -/
@@ -315,8 +313,6 @@ lemma commE_vanish {n : ℕ} [NeZero n] (S : Blocks.DomSeq n) (U : Config N n) (
     Finset.sum_eq_zero fun o ho => by simp [h0, hblk o ho]
   rw [e1, e2]
   simp [Ad]
-
-set_option maxHeartbeats 1600000 in
 /-- **The uniform constant of the factors**: for `j(y) ≤ j + 1`, `Kfac ≤ C_w/L^{m_M}`. -/
 lemma Kfac_le (T : SeqDom) (N : ℕ) (δ α₁ : ℝ) (hT : T.L = S.L) (hδ : 0 ≤ δ)
     (hCv : 0 ≤ Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4)) (hCg : 0 ≤ Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁)

@@ -18,8 +18,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5400 in
-set_option maxHeartbeats 7000000 in
 /-- Each retained transposed vector factor satisfies the uniform
 inverse-large-block estimate for sources in one determining block. -/
 theorem retained_vector_walk_transposed_factor

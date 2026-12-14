@@ -22,9 +22,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1900000 in
 -- The scalar block-summation lemma applies to each component of the vector response.
 /-- A bounded tensor gives the weighted cutoff Hölder value of its
 vector Green divergence response without any input derivative estimate. -/

@@ -14,9 +14,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Site[" T "]" => Site (SequenceAverages.N0 T)
 local notation "Forms[" T "]" => Form1 N (SequenceAverages.N0 T)
 local notation "oneC" => RelativeAverage.oneC (N := N)
-
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 3600000 in
 -- Use the same plateau cutoff transfer for the three kinds of vector derivatives.
 /-- The vector cutoff Hölder estimates in clause (viii) at a gauge-trivial
 background, with separate constants for first and mixed derivatives. -/

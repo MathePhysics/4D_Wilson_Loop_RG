@@ -13,8 +13,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 2400000 in
 -- The distance estimate uses the given scale and the scale of the source block.
 /-- The centres of the enlarged blocks meeting the cutoff stencil lie
 strictly inside the corresponding walk cube. -/
@@ -98,7 +96,6 @@ lemma ptsQ_subset_ptsQt (q : Cube) {y : Fine} (hy : y ∈ ptsQ hM hR (q := q)) :
   exact Finset.mem_filter.2 ⟨hB, x, dinf_lt_of_blk S hx, w, hwx, hw⟩
 
 open Classical in
-set_option maxHeartbeats 1600000 in
 -- The cube index is a dependent grid over the scales of the sequence.
 /-- At most 48 cubes have cutoff stencils that meet a fixed enlarged block. -/
 theorem card_ptsQt_cubes_le (hM₃ : 3 ≤ S.mM) (y : Bp S) :
@@ -187,7 +184,6 @@ theorem card_scalar_dirichlet_walks_at_enlarged_block_le
     (card_ptsQt_cubes_le hM hR hM₃ y) n
 
 omit [NeZero N] in
-set_option maxHeartbeats 2200000 in
 -- The last cutoff is in the first factor for the empty walk.
 lemma walk_zero_of_last_cutoff (U : Config N (SequenceAverages.N0 S))
     (q : Cube) (l : List Cube) (f : Form)
@@ -226,8 +222,6 @@ lemma walk_zero_of_last_cutoff (U : Config N (SequenceAverages.N0 S))
       rw [scalar_dirichlet_walk_apply_with_compression hM hR hme heM hD U]
       change (H q * G q * H q) (WalksG.applyE (fun z v => E z v) (l ++ [qn]) f) = 0
       rw [WalksG.applyE_snoc, hE₀, hzero, map_zero]
-
-set_option maxHeartbeats 2400000 in
 -- The source may enter through a signed difference on the enlarged block.
 /-- An enlarged source block must be centred in the last cube for its
 source or a signed difference of its source to contribute. -/
@@ -260,7 +254,6 @@ theorem scalar_dirichlet_walk_source_support (U : Config N (SequenceAverages.N0 
     (scalar_dirichlet_cutoff_source_Dd_zero hM hR hD U y.2 hyq hf b ν)
 
 omit [NeZero N] in
-set_option maxHeartbeats 2500000 in
 -- The stencil of the output lies outside the first cutoff on the excluded blocks.
 /-- The scalar walk and its signed output derivatives vanish on a
 block whose centre lies outside the first cube. -/

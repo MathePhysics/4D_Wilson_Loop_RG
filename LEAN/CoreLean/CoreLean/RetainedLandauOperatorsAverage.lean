@@ -15,9 +15,6 @@ variable {N : ℕ} {h m k : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "Lℂ" => (((2 * h + 1 : ℕ) : ℂ))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1600000 in
 -- Only the derivatives in the averaging cone enter the induction.
 /-- Composite vector averaging intertwines the covariant gradient with
 the composite scalar average, in the units of the fine lattice. -/
@@ -225,8 +222,6 @@ private theorem retained_landau_Qpcomp_zero_at_cell_center (S : SeqDom)
     | zero => exact (hz (by rw [S.Ω_zero]; trivial)).elim
     | succ j =>
         exact retained_landau_Qpcomp_zero_on_outside_cell S V hQ hj hzT hz (by simpa using hBlock)
-
-set_option maxRecDepth 4096 in
 /-- The vector average kills every gradient of a scalar field in the
 coarse kernel. This includes bonds crossing adjacent layers. -/
 theorem retained_landau_Qseq_gradient_zero

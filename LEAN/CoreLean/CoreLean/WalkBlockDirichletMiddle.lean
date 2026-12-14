@@ -75,8 +75,6 @@ theorem block_transpose_sum_single (U : Config N (SequenceAverages.N0 S)) (f : F
     have hne : y.1 ≠ p.1 := fun hp' => hp (Subtype.ext hp'.symm)
     rw [Pi.single_eq_of_ne hne]
   exact congrArg (Ad (Wf S U (bc S.toDomSeq x) x)⁻¹) h.symm
-
-set_option maxHeartbeats 2200000 in
 -- The determining blocks of the local and given sequences have dependent indices.
 /-- A single retained datum near the cutoff gives a source in one local
 block. Both propagators read the same projected version of this source. -/
@@ -178,8 +176,6 @@ noncomputable def blockMiddleCoeff (S T : SeqDom) (N : ℕ) (α C1 C2 : ℝ) : �
       (S.L : ℝ) ^ 4 * (K * Bl ^ 2 * (T.toContSeq).c1 (7 / 16) δ))
   let ℓ := (S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3 - 2
   Cmid * Real.exp (-(7 / 32 * δ * ℓ))
-
-set_option maxHeartbeats 4500000 in
 -- The two data compressions and both Green operators use the physical units.
  /-- Kernel estimate for the middle difference in the first block remainder
 on a retained datum near the cube. The cutoff moves the local maximum
@@ -471,8 +467,6 @@ theorem block_middle_bound_on (U : Config N (SequenceAverages.N0 S))
     rw [← pow_mul']
   rw [hpow]
   exact hv
-
-set_option maxHeartbeats 2400000 in
 -- The local and global data projections coincide after the cutoff.
 /-- The windowed local inverse preserves the global data corner on both sides. -/
 theorem blockDirichlet_windowed_inv_fixed (U : Config N (SequenceAverages.N0 S))
@@ -505,7 +499,6 @@ theorem blockDirichlet_windowed_inv_fixed (U : Config N (SequenceAverages.N0 S))
   · rw [← mul_assoc E (H * L) H, ← mul_assoc E H L, hEq, hElcomm, mul_assoc H El L, hElL]
 
 open scoped Classical in
-set_option maxHeartbeats 3100000 in
 -- The compressed local inverse reads and returns the cutoff data.
 /-- The local inverse with its two cutoffs has a block estimate supported
 on the retained determining points of the cutoff. -/
@@ -586,7 +579,6 @@ theorem blockDirichlet_windowed_inv_bound (U : Config N (SequenceAverages.N0 S))
     exact hh
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 -- The left and right factors share exactly the retained cutoff data.
 /-- The middle contribution to the first block remainder has order zero
 and retains the small exponential from the scalar comparison. -/

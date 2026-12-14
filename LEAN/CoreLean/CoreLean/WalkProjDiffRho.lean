@@ -44,7 +44,6 @@ def inF : Finset (Bp S) := Finset.univ.filter fun y => inC hM hR (q := q) y.1 �
 local notation "TT" => cubeT hM hR hq hme heM
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 /-- **The kernel of `χ₁(X - Y_□)` on the inputs supported in `□̃¹`**, from the bound of `(G'^2 - G'^2_□)g` for `g` in
 the block of a point of `□̃¹`. -/
 theorem mid_on_chi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -244,7 +243,6 @@ theorem chiCq_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (
   exact BB_given_of_local hM hR hq hme heM (chiC_near hM hR) (inC_near hM hR) (chiC_abs hM hR) hb hθ hT'
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The block bound of `ν ↦ ρ₁`** (up to the sign): `χ₁X_□(1 - χ₁)C_□ψ` from `□` to `□̃¹`, by the gain
 `e^{-(δ/2)M/L³}` of `(1 - χ₁)C_□ψ` in the local sequence (`dF_far_in`, `d ≤ d_□`), `lem:composition` with the kernel of
@@ -310,7 +308,6 @@ theorem rho1_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
     (by positivity) hC
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **The block bound of `ν ↦ ρ₂`**: `χ₁(X - Y_□)χ₁C_□ψ` from `□` to `𝐁`, by `lem:composition` of `mid_on_chi` and
 `chiCq_BB`. -/
@@ -368,7 +365,6 @@ theorem rho2_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
   exact hC
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The block bound of `ν ↦ ρ₃`**: `(1 - χ₁)Xχ₁C_□ψ` from `□` to the points beyond `2Ma_j`. -/
 theorem rho3_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

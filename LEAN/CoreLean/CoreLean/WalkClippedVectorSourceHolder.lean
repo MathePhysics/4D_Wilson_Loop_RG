@@ -37,9 +37,6 @@ theorem vectorSignedDivergence_single (d : Bool) (T : SeqDom)
 small-field Hölder estimate. -/
 noncomputable def signedSourceHolderCoefficient (d : Bool) (T : SeqDom) (ρ : ℝ) : ℝ :=
   if d then 2 * Ncb T * Real.exp (7 / 8 * ρ * (8 * (T.L : ℝ) ^ 2 + T.L + 4)) else 1
-
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 4400000 in
 -- Combine the two small-field source estimates in the same normalization.
 private theorem clipped_source_signed_holder_raw (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -96,10 +93,6 @@ private theorem clipped_source_signed_holder_raw (d : Bool) (G : GaugeGroup N) (
       β hβ₀ hβ₁ i ζ Zβ Zi hZβ hZi hs hb hMod
     simp only [vectorSignedDivergence, Dd_true, signedSourceHolderCoefficient, ite_true]
     exact key.trans_eq (by ring)
-
-
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 5200000 in
 -- Apply the analytic source estimate to one component of the divergence.
 theorem pure_clipped_source_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -221,9 +214,6 @@ theorem pure_clipped_source_signed_holder (d : Bool) (G : GaugeGroup N) (hGc : I
   change s⁻¹ * (s ^ 2 * (Zβ + Zi) * C * aY * E * (2 * m)) =
     s * (Zβ + Zi) * C * aY * E * (2 * m)
   field_simp [hS.ne'] <;> ring
-
-
-set_option maxHeartbeats 6500000 in
 -- Reconcile the source links in the compressed inverse before comparing transports.
 /-- The cutoff Hölder bound for either signed source difference of the
 actual clipped vector Green operator on a positive-scale block. -/

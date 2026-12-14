@@ -32,9 +32,6 @@ theorem landauLocalHolder_unit_site_value {ι : Type*} [Finite ι]
     exact_mod_cast h
   have he : a0 S * aB S y = spacing[x] := by unfold aB vectorBlockSpacing y; rw [sc_bc]
   simpa only [he] using (landauLocalHolder_unit_inputs V f y hF).1 i x hx
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Evaluate the local vertex estimate with the actual source and gauge bounds.
 /-- The order-minus-three bound of clause (iii) for the actual local
 value part of the supported divergence-form vertex. -/

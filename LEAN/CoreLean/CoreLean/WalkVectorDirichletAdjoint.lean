@@ -72,8 +72,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 4100000 in
 -- The local Green field is retained in both domains.
 /-- The transposed factor is the bilinear adjoint of the forward
 factor after compressing both to the retained bonds. -/
@@ -169,8 +167,6 @@ theorem vector_dirichlet_factors_adjoint
     _ = B f' (H (F w)) := by
       change B (F (H f')) w = _
       rw [hF, hH]
-
-set_option maxHeartbeats 1800000 in
 -- Cubes absent from the retained walk partition have zero cutoff.
 /-- The compressed forward and transposed families are adjoints on
 the full index set used by the retained remainder. -/

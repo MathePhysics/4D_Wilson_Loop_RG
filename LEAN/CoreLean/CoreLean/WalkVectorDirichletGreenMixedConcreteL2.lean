@@ -21,8 +21,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3200000 in
 -- Match the rate and coefficient of the differentiated remainder with the Neumann estimate.
 /-- The mixed Hilbert–Schmidt estimate for the compressed vector Green
 operator, using the ordinary and differentiated remainder estimates

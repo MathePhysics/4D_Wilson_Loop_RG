@@ -79,8 +79,6 @@ def RetainedLandauDivergenceCanonicalAt {G : GaugeGroup N} (hG : G.LieInput) (L 
       landauLocalHolderNorm V w β (-2) (fun (_ : Unit) => landauDivergencePsi hG d K ψ p A) ≤
         Cψ * Θ * γ * landauFieldNorm V w A ∧
       landauValueNorm w (-3) m ≤ 3 * 400 * Θ * γ * landauFieldNorm V w A
-
-set_option maxRecDepth 4096 in
 -- Assemble all three clauses with the coefficients of the global weighted estimates.
 /-- The retained divergence-form Landau proposition with the very same
 coefficients as the global Green and Hölder estimates. -/

@@ -33,8 +33,6 @@ local notation "jj" => (S.toDomSeq).sc
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "ζp" => (S.toDomSeq).zeta
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the second group, `‖hG∇^*∇^*K‖₂`, at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖hGΣ_{κ,ν}D^*_κD^*_νK_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖K‖₂`, the
 differences at the spacing `a₀` acting on the components. -/
@@ -192,9 +190,6 @@ theorem Gs_l2_dual_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : F
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇∇^*K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of_dir` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_fwbw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -352,10 +347,6 @@ theorem Gs_l2_dual_fwbw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇∇K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of_dir` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_fwfw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -513,10 +504,6 @@ theorem Gs_l2_dual_fwfw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇^*∇K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of_dir` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_bwfw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -674,10 +661,6 @@ theorem Gs_l2_dual_bwfw_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖hG∇^*∇^*K‖₂`, for `G` on the torus**: with the hypotheses of
 `Gs_bounds_dir`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`,
 `‖hGΣ_{κ,ν}D^*_κD^*_νK_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖K‖₂`, the differences at the spacing `a₀`. -/
@@ -755,8 +738,6 @@ theorem Gs_l2_dual_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
   have hT := (H.block_inverse hRMb hRMs4 hsmallTb).1
   exact fun {_ _} hy hy' {_ _} hHh hhs hhb {_} hKs =>
     Gs_l2_dual_of_dir S V hU ha hGs hUc hW hK hT hy hy' hHh hhs hhb hKs
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇∇^*K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_dir`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_fwbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -833,9 +814,6 @@ theorem Gs_l2_dual_fwbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   have hT := (H.block_inverse hRMb hRMs4 hsmallTb).1
   exact fun {_ _} hy hy' {_ _} hHh hhs hhb {_} hKs =>
     Gs_l2_dual_fwbw_of_dir S V hU ha hGs hUc hW hK hT hy hy' hHh hhs hhb hKs
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇∇K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_dir`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_fwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -912,8 +890,6 @@ theorem Gs_l2_dual_fwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   have hT := (H.block_inverse hRMb hRMs4 hsmallTb).1
   exact fun {_ _} hy hy' {_ _} hHh hhs hhb {_} hKs =>
     Gs_l2_dual_fwfw_of_dir S V hU ha hGs hUc hW hK hT hy hy' hHh hhs hhb hKs
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇^*∇K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_dir`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :

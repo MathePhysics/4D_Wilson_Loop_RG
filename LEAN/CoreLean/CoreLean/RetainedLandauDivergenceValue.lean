@@ -19,9 +19,6 @@ local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" y "]" => (a₀ * aB S y)
 set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2700000 in
 -- Sum the uncorrected value and derivative estimates with the same arbitrary weight.
 /-- The uncorrected vector Green estimate in the field norm for an
 arbitrary positive determining-block weight of Landau's rate. -/

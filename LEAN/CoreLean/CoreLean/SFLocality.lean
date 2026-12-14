@@ -87,8 +87,6 @@ theorem Mpow_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h
       Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U j κ y =
         Mpow h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j κ y := by
   exact Mpow_local_small_dims (fun l => le_trans (by omega) (hn l)) U U'
-
-set_option maxHeartbeats 3200000 in
 /-- **The averages of `1`-forms are local** in the configuration. -/
 theorem Qcomp_local_small_dims (hn : ∀ l, 4 * h + 2 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) (B : Form1 N (nn h m k 0)) :
     ∀ j κ y, ConeB h m k (fun μ z => U μ z = U' μ z) j κ y →
@@ -125,8 +123,6 @@ theorem Qcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn 
       Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U j B κ y =
         Qcomp h m k (fun _ => True) (fun W => LogM (W : Mat)) U' j B κ y := by
   exact Qcomp_local_small_dims (fun l => le_trans (by omega) (hn l)) U U' B
-
-set_option maxHeartbeats 3200000 in
 /-- **The averages of `0`-forms are local** in the configuration. -/
 theorem Qpcomp_local (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (U U' : Config N (nn h m k 0)) (lam : Form0 N (nn h m k 0)) :
     ∀ j y, ConeP h m k (fun μ z => U μ z = U' μ z) j y →

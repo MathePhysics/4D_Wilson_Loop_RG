@@ -135,7 +135,6 @@ private theorem block_chiq_forward (U : Config N (SequenceAverages.N0 S))
         exact dite_eq_right hxT
       exact eS.trans eT.symm
 
-set_option maxHeartbeats 1500000 in
 -- Both restrictions use determining sets with dependent lattice indices.
 private theorem block_chiq_transpose (U : Config N (SequenceAverages.N0 S))
     (q : (WalkBridge.toScales S hM hR).Idx) (hq : (WalkBridge.toDomains S hM hR).InD q) :
@@ -180,7 +179,6 @@ private theorem block_chiq_transpose (U : Config N (SequenceAverages.N0 S))
   rw [QpseqStar_eq S U, QpseqStar_eq T U, hS, hT]
   exact QpStar_psi_local hM hR hq hme heM U (chiC_near hM hR) _
 
-set_option maxHeartbeats 1600000 in
 -- Compatibility is checked on the shared fine lattice of the two sequences.
 /-- The global and clipped local data projections agree on the cutoff. -/
 theorem block_corner_on_h (q : (WalkBridge.toScales S hM hR).Idx)
@@ -208,7 +206,6 @@ theorem block_corner_on_h (q : (WalkBridge.toScales S hM hR).Idx)
     _ = (χ * El) * H := by rw [hχE]
     _ = El * H := by rw [← hEl, mul_assoc, hχ]
 
-set_option maxHeartbeats 2100000 in
 -- The site representations mix the two determining sets of the same lattice.
 /-- The mixed and local block kernels agree between two near-cube cutoffs. -/
 theorem block_mixed_chi (U : Config N (SequenceAverages.N0 S))
@@ -257,7 +254,6 @@ theorem block_mixed_chi (U : Config N (SequenceAverages.N0 S))
     _ = (χ * El * Ql) * Gl * Gl * (Qsl * El * χ) := by rw [hleft, hright]
     _ = _ := by noncomm_ring
 
-set_option maxHeartbeats 2100000 in
 -- The site representations mix the two determining sets of the same lattice.
 private theorem block_mixed_local (U : Config N (SequenceAverages.N0 S))
     (q : (WalkBridge.toScales S hM hR).Idx) (hq : (toDomainsDirichlet S hM hR hD).InD q) :
@@ -274,7 +270,6 @@ private theorem block_mixed_local (U : Config N (SequenceAverages.N0 S))
     _ = (χ * X * χ) * H := by rw [block_mixed_chi hM hR hme heM hD hG U q hq]
     _ = _ := by rw [mul_assoc (χ * X) χ H, hχ]
 
-set_option maxHeartbeats 3200000 in
 -- The local operator acts on projected data before it is lifted to the given sites.
 /-- The first block remainder on a wide Dirichlet domain. The operator
 formed by the local inverses has values in the retained data corner. -/
@@ -345,8 +340,11 @@ theorem first_remainder_block_dirichlet (U : Config N (SequenceAverages.N0 S))
       simp
   constructor
   · have hp : (∑ q, H q * H q) * E = E := blockDirichlet_partition hG hM hR hD
-    dsimp only [C₀, R, WalkIdentities.G0]
-    rw [neg_mul, sub_neg_eq_add, Finset.mul_sum, Finset.sum_mul]
+    have hn : R * E = -((∑ q, RCterm' X (Y q) (Xl q) (chiq hM hR q) (H q) (L q)) * E) :=
+      LinearMap.neg_comp _ _
+    rw [hn, sub_neg_eq_add]
+    dsimp only [C₀, WalkIdentities.G0]
+    rw [Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_congr rfl fun q _ => first_remainder_block_cube_E X (Y q) (Xl q)
       (chiq hM hR q) (H q) (L q) E (by rw [hlocal q]) (hinv q) (hχ q)]
     rw [Finset.sum_add_distrib, ← Finset.sum_mul, hp, Finset.sum_mul]

@@ -11,8 +11,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1700000 in
 -- Sum the per-block inputs before evaluating the clipped Green operator.
 private theorem clipped_vector_value_block_sum (T : SeqDom)
     (U : Config N (SequenceAverages.N0 T)) (F : Module.End ℂ (Form1 N (SequenceAverages.N0 T)))
@@ -67,8 +65,6 @@ noncomputable def vectorCutoffSourceConstant (S : SeqDom) (N : ℕ)
     (Bv ρ σ C : ℝ) : ℝ :=
   2 * Real.sqrt N * Bv * Real.exp (2 * ρ) * Real.exp (ρ + 2 * σ) *
     (1 + 2 * (776 * max C 3 * S.L + 3) * S.L * Real.exp (5 * σ))
-
-set_option maxHeartbeats 2300000 in
 -- Move the source difference past the input cutoff, then bound its commutator.
 /-- One source backward difference in the clipped vector cube factor.
 The input weight is measured on the original sequence and the local
@@ -292,8 +288,6 @@ theorem vector_cutoff_green_source_Dbw (U : Config N (SequenceAverages.N0 S))
         L * (a * u * C₀ * (2 * k * Real.exp (5 * σ) * m * W)) := by
       exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hRatio (by dsimp only [W, u, E]; positivity))
     _ = _ := by dsimp only [B, vectorCutoffSourceConstant, C₀, W, k, L]; ring
-
-set_option maxHeartbeats 2100000 in
 -- The output cutoff bounds the number of contributing cubes.
 /-- A backward difference on the source of the first vector
 approximation preserves the source weight with one output spacing. -/

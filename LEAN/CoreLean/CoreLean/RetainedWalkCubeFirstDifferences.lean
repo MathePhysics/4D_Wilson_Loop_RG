@@ -53,8 +53,6 @@ private theorem dinf_le_two_radius_of_start
   rw [Blocks.dinf_comm x b.site] at hs
   have hl := (path_ends hγ b hb).1
   omega
-
-set_option maxHeartbeats 1200000 in
 /-- A path of at most one block spacing from either end of the cutoff
 has transport norm at most two. -/
 theorem retained_walk_cube_vector_block_transports
@@ -86,8 +84,6 @@ theorem retained_walk_cube_vector_block_transports
     simpa only [mul_left_comm, mul_comm, mul_assoc] using hScale₀
   have hLen' : (γ.length : ℝ) ≤ (S.L : ℝ) ^ S.toDomSeq.sc p.1 := by exact_mod_cast hLen
   exact ((hPath x γ hγ hγ₅ Z).2.2.1 (hLen'.trans hScale)).1
-
-set_option maxHeartbeats 2500000 in
 /-- The cutoff Hölder estimate with the manuscript's coefficient three. -/
 theorem retained_walk_cube_first_differences [NeZero N]
     {U V : Config N (SequenceAverages.N0 S)} {ΩD : Set (Tor (ellT S.L S.mT))}

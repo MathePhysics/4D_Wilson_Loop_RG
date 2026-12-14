@@ -29,8 +29,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable [NeZero N] {S : SeqDom}
-
-set_option maxHeartbeats 1600000 in
 /-- **The values of `Δ'_𝖺` at the sites of `Ω_D` are local** (concrete layer, the indicator without the
 projection). -/
 theorem DeltaP_local_piD {ΩD : Set (Site (SequenceAverages.N0 S))} {U U' : Config N (SequenceAverages.N0 S)}

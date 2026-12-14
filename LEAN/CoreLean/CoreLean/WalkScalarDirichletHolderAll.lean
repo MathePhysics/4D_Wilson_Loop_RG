@@ -30,8 +30,6 @@ noncomputable def scalarMixedHolderWalkCoeff (T S : SeqDom) (N : ℕ)
   let P := scalarMixedPointwiseCoeff S N α γ C₁ C₂ B_w
   max (scalarMixedHolderCoeff T S N α β γ C₁ C₂ B_w Z I)
     (max (B_tr * I) ((1 + 12 * S.L * α) * (2 * I) * Real.exp (ρ * (8 * (S.L : ℝ) ^ 2 + 2))) * P)
-
-set_option maxHeartbeats 3150000 in
 -- The regularity estimate applies inside the retained set; the pointwise
 -- profile supplies the fine-scale boundary and exponent-zero cases.
 /-- The mixed local Hölder walk estimate for every output block, including
@@ -142,7 +140,6 @@ theorem scalar_dirichlet_walk_mixed_holder_all (U : Config N (SequenceAverages.N
   ring
 
 omit [NeZero N] in
-set_option maxHeartbeats 1500000 in
 -- Restrict the source to the finitely many blocks meeting its enlarged block.
 /-- Extend a single-block Hölder estimate to an enlarged source block,
 with the near-block count and the corresponding distance adjustment. -/
@@ -214,8 +211,6 @@ noncomputable def scalarFirstHolderWalkCoeff (T S : SeqDom) (N : ℕ)
   let P := Real.sqrt N * Cuw1 S S N δ α C₁ 0
   let D := max (B_tr * I) ((1 + 12 * S.L * α) * (2 * I) * S.L * E)
   n * max M (D * P) * E
-
-set_option maxHeartbeats 3500000 in
 -- First use the pointwise or regularity estimate on each source block, then sum
 -- the restricted sources meeting the enlarged block.
 /-- The first-output Hölder estimate at every walk length and output block,

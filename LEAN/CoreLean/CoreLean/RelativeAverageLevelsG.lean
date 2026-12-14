@@ -25,8 +25,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 8000000 in
 open Classical in
 /-- **The real levels are gauge fields** (`lem:average`(i) on the levels): under the hypotheses of `background_lip`, with
 `U_l` taking values in `G`, for a form `a` with values in `𝔤` and `‖a‖ < tL^{-n}` the levels `W(a)_l` take values in `G`
@@ -234,8 +232,6 @@ theorem levels_real_G (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 
   refine ⟨c, C, hc, hC, ?_⟩
   intro nl μ nn _ hn
   exact hbound nl μ nn (fun l _ => hn l)
-
-set_option maxHeartbeats 8000000 in
 /-- **`lem:block-average-transports`, `W(y, x) ∈ G^c` from the data on `T^{(i)}`**, without a hypothesis on the levels of
 the real forms: they take values in `G` by `levels_real_G`, and `block_transports_mem_Gc_data` applies. -/
 theorem block_transports_mem_Gc_from_data (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
@@ -275,8 +271,6 @@ theorem block_transports_mem_Gc_from_data (G : GaugeGroup N) (hG : IsClosed G.ma
     (htc.trans (min_le_left _ _)) hC1
     (hR nl μ nn hn base U Bf gf Wf a₀ t e₀ hUG hdat hgr hg0 h0 ha ht he (hec.trans (min_le_right _ _))
       (htc.trans (min_le_right _ _)) hC2) hGc a haC haR
-
-set_option maxHeartbeats 8000000 in
 /-- **The fluctuations of the levels lie in `𝔤^c`, from the data on `T^{(i)}`**: `fluct_lieC` without a hypothesis on the
 levels of the real forms, which take values in `G` by `levels_real_G`. -/
 theorem fluct_lieC_from_data (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :

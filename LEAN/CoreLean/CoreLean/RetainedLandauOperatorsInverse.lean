@@ -13,9 +13,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1900000 in
 -- Only reassociate each Neumann term. The weighted inverse theorem supplies convergence.
 /-- A weighted correction contraction gives the actual supported
 inverse, its right-ordered Neumann series and its weighted difference bound. -/

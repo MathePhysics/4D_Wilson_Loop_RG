@@ -91,8 +91,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Form" => Fine → Mat
-
-set_option maxHeartbeats 2400000 in
 -- The kernel bound instantiates the weighted series for each source block.
 /-- The physical Dirichlet Green operator has an exponentially decaying
 block kernel with the squared spacing at its output. -/
@@ -149,8 +147,6 @@ theorem block_scalar_green_kernel (U : Config N (SequenceAverages.N0 S))
   refine hv.trans (le_of_eq ?_)
   dsimp only [B, c, r, k]
   ring
-
-set_option maxHeartbeats 2600000 in
 -- The pointwise differentiated profile is summed over the determining input blocks.
 /-- The forward derivative of the retained scalar Green operator has
 an exponentially decaying kernel with one spacing factor at the output. -/
@@ -303,8 +299,6 @@ theorem clipped_block_green_square_profile (T : SeqDom)
         _ = p * ∑ z : Bp T, Real.exp (-(η * T.dF y.1 z.1)) := by rw [Finset.mul_sum]
         _ ≤ p * c := mul_le_mul_of_nonneg_left (hsum y) hp
     _ = _ := by dsimp only [p]; ring
-
-set_option maxHeartbeats 5200000 in
 -- Both terms use the exact compressed scalar Green operators.
 /-- The squared scalar Green difference on a single retained source block
 has exponential smallness in the large-block size. The two scale factors

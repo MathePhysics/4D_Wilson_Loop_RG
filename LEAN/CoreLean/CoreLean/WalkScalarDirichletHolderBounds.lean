@@ -47,8 +47,6 @@ def ScalarWalkHolderClaims (S : SeqDom) (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L 
       holderNorm S.L (S.toDomSeq.sc y.1) V β
         (fun (_ : Unit) x => (ζ x : ℂ) • Dd s V κ (WalksG.walkTerm Δ H G q l (Dd t V ν f)) x) ≤
         B₂ * P * (B + 3 * A))
-
-set_option maxHeartbeats 6200000 in
 /-- The first, reversed, and mixed local Hölder estimates with uniform
 coefficients, a common step factor, and preserved spatial decay. -/
 theorem scalar_dirichlet_walk_holder_bounds (R : SeqDom) (C₁ C₂ C_w : ℝ)

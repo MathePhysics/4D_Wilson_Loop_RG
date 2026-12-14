@@ -16,7 +16,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 
 open scoped Matrix.Norms.L2Operator in
-set_option maxHeartbeats 4000000 in
 -- The three compressed operator instances are identified with the pair data.
 /-- The Dirichlet block bound at a real small field, with the compressed
 operators and block transports supplied by the small-field theorems. -/
@@ -109,7 +108,6 @@ theorem block_form_dirichlet_small_field (hGc : IsClosed G.mats) (hG : G.LieInpu
 
 open SFCov in
 open scoped Matrix.Norms.L2Operator in
-set_option maxHeartbeats 5500000 in
 -- Transporting the layer data and both fine operators uses dependent bond indices.
 /-- The Dirichlet block lower bound at a group-valued gauge transform of the
 trivial connection, with the same constant as at the trivial connection. -/

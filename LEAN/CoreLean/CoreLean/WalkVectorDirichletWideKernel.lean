@@ -13,7 +13,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-set_option maxHeartbeats 4100000 in
 -- The extension uses only the perturbation on the retained one-bond neighborhood.
 /-- Wide-field regularity gives a bounded extension of the complex
 configuration and a common smallness bound on every retained cube. -/
@@ -131,8 +130,6 @@ theorem clipped_vector_kernel_mono {T : SeqDom} {U : Config N (SequenceAverages.
     gcongr
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 9500000 in
 -- The quantified data type exceeds the constructor-name linter's own limit.
 -- Bound the clip coefficients near zero on one reference sequence.
 /-- The retained vector value and gradient kernels have coefficients
@@ -173,34 +170,43 @@ theorem retained_vector_walk_kernel_uniform_of_boundary
   obtain ⟨S₀, hS₀⟩ := hex
   obtain ⟨m₀, hm₀, a, KoW, CW', Koₜ, Cₜ, ha, hKernel⟩ :=
     clipped_cube_vector_estimates_of_agree G hGc hG hconn L hL
-  let αD (S : SeqDom) (t : ℝ) := cDec S N (dsf0 S) t (etaW S N KoW CW' t) Cₜ Koₜ (dsf1 S N)
-  let cs (S : SeqDom) (t : ℝ) := CsV S N (dsf0 S) t (αD S t)
-  let cn (S : SeqDom) := 864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8
-  let cv (S : SeqDom) (t : ℝ) := Cv S (dsf1 S N) (cs S t) (cn S)
-  let cg (S : SeqDom) (t : ℝ) := Cg S (dsf1 S N) (cs S t) (cn S) t
+  -- The coefficient functions, with their defining equations.
+  obtain ⟨αD, hαD⟩ : ∃ f : SeqDom → ℝ → ℝ,
+      ∀ S t, f S t = cDec S N (dsf0 S) t (etaW S N KoW CW' t) Cₜ Koₜ (dsf1 S N) := ⟨_, fun _ _ => rfl⟩
+  obtain ⟨cs, hcs⟩ : ∃ f : SeqDom → ℝ → ℝ, ∀ S t, f S t = CsV S N (dsf0 S) t (αD S t) :=
+    ⟨_, fun _ _ => rfl⟩
+  obtain ⟨cn, hcn⟩ : ∃ f : SeqDom → ℝ, ∀ S, f S = 864 * Real.sqrt 8 * N * (S.L : ℝ) ^ 8 :=
+    ⟨_, fun _ => rfl⟩
+  obtain ⟨cv, hcv⟩ : ∃ f : SeqDom → ℝ → ℝ, ∀ S t, f S t = Cv S (dsf1 S N) (cs S t) (cn S) :=
+    ⟨_, fun _ _ => rfl⟩
+  obtain ⟨cg, hcg⟩ : ∃ f : SeqDom → ℝ → ℝ, ∀ S t, f S t = Cg S (dsf1 S N) (cs S t) (cn S) t :=
+    ⟨_, fun _ _ => rfl⟩
   have hD₀ : 0 < αD S₀ 0 := by
     have ht := Tsf_pos S₀
     have he := Econj_zero_le S₀ N Cₜ Koₜ
-    dsimp only [αD, cDec]
+    rw [hαD]
+    dsimp only [cDec]
     rw [etaW_zero]
     unfold Tsf at he ht
     linarith only [he, ht]
-  have hη := etaW_cont S₀ N KoW CW'
   have hD : Continuous (αD S₀) := by
-    dsimp only [αD, cDec]
-    exact continuous_const.sub (Econj_cont S₀ N _ _ continuous_id hη (epsQ_cont S₀ N Cₜ Koₜ _))
+    rw [show αD S₀ = _ from funext (hαD S₀)]
+    exact cDec_continuous S₀ N (dsf0 S₀) (dsf1 S₀ N) KoW CW' Cₜ Koₜ
   have hI := hD.continuousAt.inv₀ hD₀.ne'
   have hPg : Continuous (fun t : ℝ => ScalarHyp.CPg S₀ N (dsf0 S₀) t) := by
     unfold ScalarHyp.CPg Cg
     fun_prop
   have hCs : ContinuousAt (cs S₀) 0 := by
-    dsimp only [cs, CsV]
+    rw [show cs S₀ = _ from funext (hcs S₀)]
+    dsimp only [CsV]
     exact ((continuousAt_const.mul hI).add continuousAt_const).add (continuousAt_const.mul hPg.continuousAt)
   have hCv : ContinuousAt (cv S₀) 0 := by
-    dsimp only [cv, Cv, C2, CTh]
+    rw [show cv S₀ = _ from funext (hcv S₀), show cn S₀ = _ from hcn S₀]
+    dsimp only [Cv, C2, CTh]
     fun_prop
   have hCg : ContinuousAt (cg S₀) 0 := by
-    dsimp only [cg, Cg, Cd, C2, CTh]
+    rw [show cg S₀ = _ from funext (hcg S₀), show cn S₀ = _ from hcn S₀]
+    dsimp only [Cg, Cd, C2, CTh]
     fun_prop
   let Bv := |cv S₀ 0| + 1
   let Bg := |cg S₀ 0| + 1
@@ -239,19 +245,21 @@ theorem retained_vector_walk_kernel_uniform_of_boundary
   have hd₀ := dsf0_congr hTS
   have hd₁ := dsf1_congr hTS N
   have hCs' : cs T α = cs S₀ α := by
-    simp only [cs, αD, CsV, cDec, Econj, etaW, epsQ, Kcomp, KDL, KPL, ScalarHyp.CPd, ScalarHyp.CPdA,
+    simp only [hcs, hαD, CsV, cDec, Econj, etaW, epsQ, Kcomp, KDL, KPL, ScalarHyp.CPd, ScalarHyp.CPdA,
       ScalarHyp.CPdB1, ScalarHyp.CPdB2, ScalarHyp.CPdB3, ScalarHyp.CPdB4, CTd, CD, CPvU, ScalarHyp.CPg,
       CPk, Cg, Cd, Cv, C2, CTh, CF, Ksf, Ksfb, Csc, hd₀, hd₁, c1_congr hTS, thetaB_congr hTS, hTS]
   have hvEq : cv T α = cv S₀ α := by
-    simp only [cv, cn, Cv, C2, CTh, CF, hCs', hd₁, hTS, c1_congr hTS]
+    simp only [hcv, hcn, Cv, C2, CTh, CF, hCs', hd₁, hTS, c1_congr hTS]
   have hgEq : cg T α = cg S₀ α := by
-    simp only [cg, cn, Cg, Cd, C2, CTh, CF, hCs', hd₁, hTS, c1_congr hTS]
+    simp only [hcg, hcn, Cg, Cd, C2, CTh, CF, hCs', hd₁, hTS, c1_congr hTS]
   have hk := hKernel S hSL hM hR hme heM he hm' hRe hD hW V V (fun _ _ _ => rfl)
     β₀ β₁ hβ₀ hβ₁ hβ hαa q hq (hCubes q hq)
   let D := scalarCubeDir (S := S) hM hR hme heM hD q
   let P := GsD T hG (fun _ => True) (fun W => LogM (W : Mat)) V 1 D
     (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos T).ne')
-  have hk₁ : ClippedVectorKernel T V P (cv T α) (cg T α) := hk
+  have hk₁ : ClippedVectorKernel T V P (cv T α) (cg T α) := by
+    rw [hcv, hcg, hcs, hαD, hcn]
+    exact hk
   have hv'' : cv T α ≤ Bv := (hvEq.trans_lt hv').le
   have hg'' : cg T α ≤ Bg := (hgEq.trans_lt hg').le
   have hk' := clipped_vector_kernel_mono hk₁ hv'' hg''

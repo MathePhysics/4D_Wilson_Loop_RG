@@ -13,8 +13,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1500000 in
 -- Off the one-bond neighbourhood the first derivative has no base-site term.
 /-- Compare the second difference across the boundary of a frame.
 Agreement on the one-bond neighbourhood gives exact equality for the
@@ -52,8 +50,6 @@ def ClippedVectorSecondL2Kernel (T : SeqDom) (U : Config N (SequenceAverages.N0 
     n2 (restr (↑(Blk T.toDomSeq (T.toDomSeq.sc y.1) y.1) : Set (Site (SequenceAverages.N0 T)))
       (vectorDfw a U κ (vectorDfw a U ν (P J)))) ≤
       B * Real.exp (-(ρ * T.dF y.1 p.1)) * n2 J
-
-set_option maxHeartbeats 3300000 in
 -- Use the truncated small-field frame and compare its second differences on every output site.
 /-- The actual retained local inverse has the physical second forward
 difference bound. At the boundary the frame comparison costs at most

@@ -75,8 +75,6 @@ variable (S : SeqDom) {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "NF" => SequenceAverages.N0 S
-
-set_option maxHeartbeats 3200000 in
 /-- **The cone of a positive bond of a layer lies in its box.** -/
 theorem coneB_Xc_active (hn : ∀ l, l < S.k → 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
     {P : Fin 4 → Site NF → Prop} {j : ℕ} {y : Site NF} {μ : Fin 4} (hq : (j, y, μ) ∈ QB S)

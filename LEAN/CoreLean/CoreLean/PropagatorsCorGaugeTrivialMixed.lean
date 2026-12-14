@@ -47,8 +47,6 @@ theorem gauge_trivial_source_modulus {S : SeqDom} (G : GaugeGroup N)
     _ ≤ ((Blocks.d1 x x' : ℝ) / aB S p) ^ γ * H :=
       mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_ge hPos hR hγε) hH
     _ = _ := mul_comm _ _))
-
-set_option maxHeartbeats 2000000 in
 -- Compare the four existing signed estimates in the real-gauge modulus.
 /-- The scalar mixed pointwise estimate in clause (v), for either
 choice of output and source sign on the gauge-trivial background. -/

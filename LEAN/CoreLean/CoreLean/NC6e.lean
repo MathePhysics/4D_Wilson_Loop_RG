@@ -111,7 +111,7 @@ lemma final_shape {C1 cr Φ0 z Q K T : ℝ} (hC1 : 0 ≤ C1) (hcr : 0 ≤ cr) (h
 
 /-- **The terms bounded by `eq:near-cancellation-weighted`.** -/
 theorem weighted_terms {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    ∃ C > 0, ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
+    ∃ C > 0, C = weightedC δ * 3329 ^ 3 ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
       [DecidableEq Ed] {Γ : NCGraph q R Ed} {ι : Type v} [Fintype ι] {r CΦ Φ0 ϑ : ℝ} {Xs : ι → Set P}
       {Wf : ι → V hG Ed → ℂ} {Φx : ι → ℝ}, NCHyp hG Γ δ r CΦ Φ0 ϑ Xs Wf Φx → 2 ≤ R → 0 ≤ CΦ → 0 < r → r ≤ 1 →
       0 ≤ Φ0 → 0 ≤ ϑ → ∀ {h α β : ℝ} {B : V hG Ed}, DataBounds Γ h α β B → 0 < h → h ≤ 1 → 0 ≤ α → α ≤ 1 →
@@ -123,8 +123,8 @@ theorem weighted_terms {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
         ∀ s ∈ Icc (0 : ℝ) 1, ‖iteratedFDeriv ℂ 4 (Wsum Wf) ((s : ℂ) • gaugeMap Γ (lamB Γ B b0.1.1) B)
           ![Pi.single (Γ.bond b0) ζ, gaugeMap Γ (lamB Γ B b0.1.1) B, gaugeMap Γ (lamB Γ B b0.1.1) B,
             gaugeMap Γ (lamB Γ B b0.1.1) B]‖ ≤ C * (1 + CΦ / r) ^ 4 * Φ0 * ‖ζ‖ * tgtNC h α β R ϑ δ := by
-  obtain ⟨C1, hC1, hW⟩ := weighted.{u, v} hδ hδ1
-  refine ⟨C1 * 3329 ^ 3, by positivity, ?_⟩
+  obtain ⟨C1, hC1, hC1e, hW⟩ := weighted.{u, v} hδ hδ1
+  refine ⟨C1 * 3329 ^ 3, by positivity, by rw [hC1e], ?_⟩
   intro N G hG q R Ed _ _ Γ ι _ r CΦ Φ0 ϑ Xs Wf Φx H hR hCΦ hr hr1 hΦ0 hϑ h α β B hB h0 h1 hα0 hα1 hβ1 hsm b0 hb0 ζ
   have hha : 0 ≤ h * α := mul_nonneg h0.le hα0
   have hR1 : 1 ≤ R := by linarith only [hR]

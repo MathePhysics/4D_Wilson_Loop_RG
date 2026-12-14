@@ -9,8 +9,6 @@ namespace WalkLocal
 open Lattices SeqDom PartitionUnity SFBounds SmallFieldBlocks WalkBridge
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
-
-set_option maxHeartbeats 1700000 in
 /-- At most 48 walk cubes can contribute to the second output difference on a block. -/
 theorem card_ptsB2_le (hM3 : 3 ≤ S.mM) (y : Bp S) :
     (Finset.univ.filter fun q => y ∈ ptsB2 hM hR q).card ≤ 48 := by
@@ -116,8 +114,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-set_option maxHeartbeats 2300000 in
 /-- Two signed output differences of the first retained vector Green
 approximation have an exponentially decaying order-zero block bound. -/
 theorem vector_dirichlet_first_approx_signed_second_l2
@@ -175,8 +171,6 @@ theorem vector_dirichlet_first_approx_signed_second_l2
   have hc : (((Finset.univ.filter fun q : (WalkBridge.toScales S hM hR).Idx =>
       y ∈ ptsB2 hM hR q).card : ℕ) : ℝ) ≤ 48 := by exact_mod_cast card_ptsB2_le hM hR hM3 y
   exact mul_le_mul_of_nonneg_right hc hW
-
-set_option maxHeartbeats 2300000 in
 /-- The second forward output difference of the first retained vector Green
 approximation has an exponentially decaying order-zero block bound. -/
 theorem vector_dirichlet_first_approx_Dfw_Dfw_l2

@@ -27,8 +27,6 @@ private lemma sufficiently_large_walk_scale (L m : ℕ) (hL : 3 ≤ L) (hm : 3 �
     10 ≤ L ^ m :=
   (show 10 ≤ 3 ^ 3 by norm_num).trans
     ((Nat.pow_le_pow_left hL 3).trans (Nat.pow_le_pow_right (by omega : 0 < L) hm))
-
-set_option maxHeartbeats 2300000 in
 -- Choose all branch constants before applying either alternative.
 private theorem retained_propagator_theorem_at_reference (R : SeqDom) (G : GaugeGroup N)
     (hGc : IsClosed G.mats) (hG : G.LieInput) (hconn : IsConnected (G.carrier : Set Matˣ))

@@ -31,8 +31,6 @@ theorem exists_determiningChart_centre (S : SeqDom) (p : BPt S) :
   refine ⟨fun i => ((y i).val : ℤ), ?_⟩
   funext i
   simp [baseOf, y]
-
-set_option maxHeartbeats 1000000 in
 -- Restrict the two-block estimates to the actual parent cells.
 /-- The coordinate chart gives the factor and transport inputs at every
 physical site of a determining block. -/
@@ -99,8 +97,6 @@ theorem local_move_chart_of_admissible_levels (G : GaugeGroup N) (hGc : IsClosed
     obtain ⟨Z, hZ, hZn⟩ := hFactors l hl x hx.1 hx.2.1
     exact ⟨Z, hZ, hZn.trans (mul_le_of_le_one_right (mul_nonneg hC₂ hε)
       (inv_le_one_of_one_le₀ (one_le_pow₀ hL)))⟩
-
-set_option maxHeartbeats 1200000 in
 -- Transfer coordinate equality in the extension back to fine block bonds.
 /-- Extend the input across one extra block for the relative-average
 estimates, preserving the original determining block. -/
@@ -193,8 +189,6 @@ theorem exists_move_chart_extension (G : GaugeGroup N) (S : SeqDom) (p : BPt S)
     change hs ((plaq U' μ ν (img h y 0 x) : Mat) - 1) ≤ β
     rw [SFBounds.img_zero S]
     exact hP' μ ν x (hRg x hx) (hRg _ hxμ) (hRg _ hxν) (hRg _ hxμν)
-
-set_option maxHeartbeats 1800000 in
 -- Assemble the physical scaling, the local chart, and the chain estimate.
 /-- The gauged-move estimate of Section 8, on every retained
 determining block and at every lattice level supported by that block. -/

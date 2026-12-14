@@ -16,8 +16,6 @@ local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "Layer[" ΩD "]" => retainedLayerBonds S ΩD
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-set_option maxRecDepth 4500 in
 private theorem retainedPairKernel_sub (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)
     (F H : Module.End ℂ Forms) :
     retainedLayerGreenKernel hG (ΩD := ΩD) V (F - H) =
@@ -28,9 +26,6 @@ private theorem retainedPairKernel_sub (hG : G.LieInput) {ΩD : Set Torus} (V : 
   simp only [Pi.sub_apply, sub_apply, retainedLayerGreenKernel,
     LinearMap.coe_toContinuousLinearMap', LinearMap.comp_apply, LinearMap.smul_apply,
     LinearMap.sub_apply, map_sub, smul_sub]
-
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 3800000 in
 /-- The scaled form of each corrected inverse uses the same reference, row
 sum, and decay rate. The perturbation includes the field and current changes. -/
 theorem retained_pair_block_inverse_of_perturbation (hG : G.LieInput) {ΩD : Set Torus}

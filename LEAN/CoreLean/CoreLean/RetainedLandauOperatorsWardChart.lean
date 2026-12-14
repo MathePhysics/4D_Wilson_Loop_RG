@@ -123,9 +123,6 @@ theorem retainedLandauChartAction_gauge (V : Config N n) (u : Form0 N n) (B : Ch
     simp only [Pt', Config.gauge]
     group
   rw [hCfg, action_gauge]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Compare the first two coefficients of the gauge derivative on an analytic ray.
 /-- The linear and mixed second-order Ward identities at an arbitrary
 background, expressed in relative bond coordinates. -/

@@ -10,8 +10,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 3300000 in
 /-- The mixed curvature and the Hessian curvature cancel the two spacings
 in a weighted Green value profile. -/
 theorem vector_curvature_weighted_value_profile (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)

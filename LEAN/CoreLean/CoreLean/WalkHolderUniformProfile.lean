@@ -9,8 +9,6 @@ open Lattices SmallFieldBlocks SFBounds Transports
 open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ}
-
-set_option maxHeartbeats 1350000 in
 -- The walk length lower bound changes by at most the distance to the nearby output block.
 /-- Uniform smaller-exponent bounds from stronger local cutoff estimates and
 pointwise bounds for all nearby blocks of the same walk. -/
@@ -62,8 +60,6 @@ theorem walk_holder_weaken_of_near_profiles (S : SeqDom) {Q : Type*} (pts : Q �
     (fun z hz w hw => by simpa only [zero_mul, neg_zero, Real.exp_zero, mul_one] using hNear z hz w hw)
     ζ hZ₀ hZβ hζ
   simpa only [zero_mul, neg_zero, Real.exp_zero, mul_one] using h
-
-set_option maxHeartbeats 2500000 in
 /-- Lowering the exponent preserves the output-spacing power and the walk
 rate when the stronger cutoff and pointwise estimates have the same profiles. -/
 theorem scalar_walk_holder_of_stronger_exponent (S : SeqDom) {Q : Type*} (pts : Q → Finset (Bp S))

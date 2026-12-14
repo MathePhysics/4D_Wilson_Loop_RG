@@ -163,8 +163,6 @@ lemma bond_hyps_one {V : Config N n} {A : Bond n → Mat} {a : ℝ} {h : ℕ} {y
     have := hlen x Γ' (ofs y (Pi.single μ ((2 * h + 1 : ℕ) : ℤ)))
     simp only [length_segZ, Int.natAbs_natCast]
     omega
-
-set_option maxHeartbeats 2000000 in
 /-- **`lem:average`(v)** on the lattice: with `|U(∂p) - id| ≤ α` on the plaquettes with corners in
 `B(c₋) ∪ B(c₊)` and `αL² ≤ c`, every loop of `c = (y, y + Le_μ)` lies in the domain of the chart, within
 `96√NL²α` of `id`, and `‖β_c(U)‖ ≤ 192√NL²α`. -/

@@ -23,9 +23,6 @@ noncomputable def mixedSourceHolderCoefficient (d : Bool) (T : SeqDom)
     (ρ α Γ M : ℝ) : ℝ :=
   if d then NW T * Real.exp (7 / 8 * ρ * (16 * (T.L : ℝ) ^ 2 + T.L)) * (Lw T α Γ M + 2 * Γ)
   else M + Γ
-
-set_option maxRecDepth 4400 in
-set_option maxHeartbeats 8000000 in
 private theorem clipped_mixed_signed_holder_raw (b d : Bool)
     (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -112,9 +109,6 @@ private theorem clipped_mixed_signed_holder_raw (b d : Bool)
     simp only [signedDiff, vectorSignedDivergence, Dd_true, mixedOutputHolderCoefficient,
       mixedSourceHolderCoefficient, ite_true]
     exact key.trans_eq (by ring)
-
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 6500000 in
 /-- Local signed mixed differences with Hölder input in the
 unitary frame. The two physical difference scales cancel. -/
 theorem pure_clipped_vector_mixed_holder (b d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)
@@ -265,9 +259,6 @@ theorem pure_clipped_vector_mixed_holder (b d : Bool) (G : GaugeGroup N) (hGc : 
   rw [he]
   dsimp only [C, E, ρ, Cs]
   ring
-
-
-set_option maxHeartbeats 2500000 in
 /-- A positive-scale source has a Hölder modulus in the local unitary
 frame, with the regular-field transport correction. -/
 theorem clipped_source_modulus_from_holder {S : SeqDom} {D : Set (Site (SequenceAverages.N0 S))} (hW : WideDom S D)
@@ -317,8 +308,6 @@ theorem clipped_source_modulus_from_holder {S : SeqDom} {D : Set (Site (Sequence
   have hf := (holderNorm_cmp_end2 S hX hα₀ hα hRM (S.toDomSeq.sc_le y.1) U u hu
     hβ₀ hβ₁ f hF hPairs).trans (add_le_add hB (le_refl _))
   exact mod_of_holder (NeZero.pos N) u hu f hf x x' hxx
-
-set_option maxHeartbeats 1300000 in
 /-- For a field supported in an enlarged block, a shortest path to the
 zero set bounds its pointwise norm by its cutoff Hölder seminorm. -/
 theorem holderNorm_dominates_sup_on_block {T : SeqDom} (y : Bp T)
@@ -342,9 +331,6 @@ theorem holderNorm_dominates_sup_on_block {T : SeqDom} (y : Bp T)
     exact h.trans (mul_le_of_le_one_left holderNorm_nonneg hw)
   · rw [hsupp x (le_of_not_gt hx), norm_zero]
     exact holderNorm_nonneg
-
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 7800000 in
 /-- The signed mixed Hölder estimate on an actual clipped cube at
 positive source and output scales. -/
 theorem clipped_cube_vector_mixed_holder_of_agree (b d : Bool) (G : GaugeGroup N) (hGc : IsClosed G.mats)

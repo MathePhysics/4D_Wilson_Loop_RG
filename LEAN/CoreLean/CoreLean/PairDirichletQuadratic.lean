@@ -32,7 +32,6 @@ def dirichletHpiTransposeCurrent {G : GaugeGroup N} (hG : G.LieInput)
   transpose (pairLB S N) (pairForm1 (aC S)) (pairLB_nondegenerate S N)
     (dirichletHpi hG ΩD U J) J
 
-set_option maxRecDepth 4096 in
 /-- The supported transposed current vanishes off the retained layer bonds. -/
 theorem dirichletHpiTransposeCurrent_zero {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (J : Forms) :
@@ -79,8 +78,6 @@ theorem dirichletDelta2_minimiser_pair {G : GaugeGroup N} (hG : G.LieInput)
   exact congrArg (fun z : ℂ => 2 * z) (transpose_spec _ _ _ _ _ _)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- The current bound composes the compressed inverse and the two physical weights.
 /-- The transposed Dirichlet current has order minus three by composing
 the weighted Green, averaging and layer inverse bounds. -/
@@ -132,8 +129,11 @@ theorem dirichletHpiTransposeCurrent_le {G : GaugeGroup N} (hG : G.LieInput)
         sum_retained_layer_exp ΩD hRM₂ (show 0 < θ / 2 by positivity) hSum (layerInitialCenter q.val)
     have h := (retainedLayerGreenInverse_weighted hG U F (θ := θ) (C := C)
       hC (fun _ => 1) (fun _ => zero_lt_one) hDist hSum' ν hν hU hEntry).2 b
-    simpa only [extendLayerData, dite_eq_left hc, retainedLayerGreenSolve_apply,
-      AddHom.coe_mk, one_mul] using h
+    unfold extendLayerData
+    rw [dif_pos hc, retainedLayerGreenSolve_apply]
+    dsimp only [b, ν, F, d] at h
+    rw [one_mul] at h
+    exact h
   · rw [extendLayerData_zero _ _ hc, norm_zero, mul_zero]
     dsimp only [c₁, M, Summation.ContSeq.c1, averagingWeightLoss]
     positivity

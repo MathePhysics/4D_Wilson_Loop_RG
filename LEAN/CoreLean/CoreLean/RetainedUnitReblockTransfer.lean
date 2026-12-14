@@ -11,7 +11,6 @@ the old sequence itself. -/
 
 open scoped Matrix.Norms.L2Operator
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 namespace RetainedUnit
@@ -49,6 +48,11 @@ lemma reblock_dirichletHpi :
   unfold dirichletHpi
   simp only
   rw [reblock_QseqStar]
+  have e : dirichletGpi (retainedBaseReblock S m hm hC) hG
+        { inN := fun x => True, log := logM, U := U, J := J, aa := 1,
+          ΩD := (retainedBaseReblock S m hm hC).ef ⁻¹' ΩD } =
+      dirichletGpi S hG { inN := fun x => True, log := logM, U := U, J := J, aa := 1, ΩD := S.ef ⁻¹' ΩD } := rfl
+  rw [e]
   rfl
 
 lemma reblock_HpiT :

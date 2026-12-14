@@ -10,8 +10,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 3100000 in
 /-- An order-minus-two block row maps an order-two weighted value profile
 to an order-zero pointwise profile. -/
 theorem vector_BB_order_minus_two_of_spacing_two

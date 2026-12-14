@@ -38,8 +38,6 @@ private theorem order_le_of_mul_spacing {a w u M : ℝ} (ha : 0 < a) (k : ℕ)
   rw [zpow_neg, zpow_natCast]
   apply (le_inv_mul_iff₀ (pow_pos ha _)).mpr
   exact (le_of_eq (by ring : a^k * (w*u) = w*a^k*u)).trans h
-
-set_option maxHeartbeats 2500000 in
 -- Evaluate the two pointwise orders in the same weighted field norm.
 /-- The supported first-order Green correction in the weighted field norm. -/
 theorem retained_dirichlet_first_order_contraction {G : GaugeGroup N} (hG : G.LieInput)
@@ -99,8 +97,6 @@ theorem retained_dirichlet_first_order_contraction {G : GaugeGroup N} (hG : G.Li
       _ = _ := by rw [← mul_assoc, mul_inv_cancel₀ (ha p).ne', one_mul]
   · intro p b i κ x hx
     exact mul_spacing_le_of_order (ha p) 2 ((hAt p x hx i).2 b κ)
-
-set_option maxHeartbeats 3600000 in
 -- The kernel of the compressed problem lies in the range on which the field contraction holds.
 /-- Existence of the supported first-order perturbed inverse and its
 weighted value and signed-gradient bounds for a sufficiently small
@@ -182,8 +178,6 @@ theorem retained_dirichlet_Gpi_of_small_current {G : GaugeGroup N} (hG : G.LieIn
   obtain ⟨hGπ, hDiff⟩ := hInverse F
   exact ⟨(hGπ.trans (mul_le_mul_of_nonneg_left hf (by norm_num))).trans_eq (by ring),
     (hDiff.trans (mul_le_mul_of_nonneg_left hf (by positivity))).trans_eq (by ring)⟩
-
-set_option maxHeartbeats 1800000 in
 -- The positive fine spacing compares the weighted field norm with the uniform norm.
 /-- The actual supported perturbed inverse is the sum of the
 first-order Neumann series for a small current. -/

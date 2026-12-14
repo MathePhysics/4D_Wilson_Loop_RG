@@ -36,8 +36,6 @@ def ClippedVectorSignedSecondL2Kernel (T : SeqDom) (U : Config N (SequenceAverag
     n2 (restr (↑(Blk T.toDomSeq (T.toDomSeq.sc y.1) y.1) : Set (Site (SequenceAverages.N0 T)))
       (vectorSignedDiff b a U κ (vectorSignedDiff c a U ν (P J)))) ≤
       B * Real.exp (-(ρ * T.dF y.1 p.1)) * n2 J
-
-set_option maxHeartbeats 4700000 in
 /-- The local physical second-difference kernel for stencils containing at
 least one backward difference. -/
 theorem clipped_cube_vector_signed_second_l2_of_agree (G : GaugeGroup N) (hGc : IsClosed G.mats)

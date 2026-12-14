@@ -12,7 +12,6 @@ covariance of the Gaussian measure `μ_{C^{(n)}(Λ)}` (`gaussU_eq`) — as `(2/�
 
 open scoped Matrix.Norms.L2Operator Matrix
 
-set_option maxRecDepth 20000
 
 noncomputable section
 

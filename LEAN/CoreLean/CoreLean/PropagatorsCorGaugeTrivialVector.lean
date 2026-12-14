@@ -70,8 +70,6 @@ private theorem vectorHolder_rate_mono {G : GaugeGroup N} (hG : G.LieInput)
   refine ⟨weaken hOut (by gcongr), weaken hIn (by gcongr), ?_⟩
   intro hβε H hH hMod
   exact weaken (hMix hβε H hH hMod) (by gcongr)
-
-set_option maxHeartbeats 1200000 in
 -- Use the shared physical assembly after choosing common vector thresholds.
 /-- All the physical vector estimates of clause (viii) at a gauge-trivial
 background, with one set of thresholds and decay rate. -/

@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N] {T : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 T)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
-
-set_option maxHeartbeats 2100000 in
 -- The frame and regularity data use the same dependent fine lattice.
 /-- A scalar source supported in an enlarged block has a Hölder
 modulus in the clipped cube's unitary frame. -/
@@ -81,8 +79,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Ambient" => Site (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 6100000 in
 -- The transformed source uses the local scale while the norm uses the ambient block.
 /-- The mixed pointwise estimate for the one-cube scalar walk, with
 the Hölder norm formed with the actual transports of the configuration. -/

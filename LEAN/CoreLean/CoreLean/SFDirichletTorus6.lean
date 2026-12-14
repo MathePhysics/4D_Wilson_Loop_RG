@@ -33,8 +33,6 @@ local notation "jj" => (S.toDomSeq).sc
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "ζp" => (S.toDomSeq).zeta
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(i), `Δ'_𝖺` is symmetric and positive definite for a gauge field, on the torus**: for a real
 regular field `X` with `α₁L` small and the hypotheses `ScalarHyp` of the fine model, `⟨Δ'_𝖺λ, λ⟩` is real and positive
 for every nonzero `0`-form `λ` with values in `𝔤`. -/
@@ -76,9 +74,6 @@ theorem DeltaP_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
     simp only [a]; push_cast; field_simp
   rw [e, Complex.re_ofReal_mul, Complex.im_ofReal_mul, him, mul_zero]
   exact ⟨rfl, mul_pos (by positivity) hre⟩
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(i), `G'` is symmetric and positive definite for a gauge field, on the torus**: for a real
 regular field `X` with `α₁L` small and the hypotheses of the operator bridge, `⟨G'λ, λ⟩` is real and positive for
 every nonzero `0`-form `λ` with values in `𝔤`. -/
@@ -135,8 +130,6 @@ theorem Gp_pos_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup 
     simp only [a]; push_cast; ring
   rw [e, Complex.re_ofReal_mul, Complex.im_ofReal_mul, him, mul_zero]
   exact ⟨rfl, mul_pos (by positivity) hre⟩
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) for `G'`, on the torus**: `X ↦ G'(e^{iX})f` is analytic at every regular `X₀` with `α₁L`
 small (`Δ'_𝖺` analytic through the links and the transports, `cinv_analyticAt` at the unit of `Gp_exists_dir`). -/
 theorem Gp_analyticAt_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hN : 1 ≤ N) (hG : G.LieInput) :
@@ -159,8 +152,6 @@ theorem Gp_analyticAt_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
     (fun y hy x hx Z => proj_Ad hG (hWc y hy x hx) Z)
   have hUG := Gp_exists_dir S hG (cfgX X) ΩD hcomm (H.hK (N := N))
   exact Gp_analyticAt_of_transports S hG ΩD (cfgX_analyticAt X) hWa hUG f
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `(Q'G'²Q'^*)^{-1}`, `P`, and `R`, on the torus**: at every regular `X₀` with `α₁L` small,
 `X ↦ (Q'G'²Q'^*)^{-1}(e^{iX})μ`, `X ↦ P(e^{iX})f`, and `X ↦ R(e^{iX})f` are analytic (`Gp_analyticAt_dir`, the
 analyticity of `Q'`, `Q'^*` through the transports, `cinv_analyticAt` at the unit of `blockInv_isUnit`). -/

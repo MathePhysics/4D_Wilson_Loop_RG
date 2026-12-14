@@ -81,6 +81,12 @@ private theorem summableIn_neumann {X : Type*} [NormedAddCommGroup X] [NormedSpa
   refine summableIn_of_hasSum ((summable_geometric_of_norm_lt_one hR).hasSum.mul_left A) ?_ p
   simpa only [mul_one] using summable_norm_neumann_terms hR A 1
 
+private theorem summableIn_neumann_two_sided {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
+    [FiniteDimensional ℂ X] {R : X →L[ℂ] X} (hR : ‖R‖ < 1) (A B : X →L[ℂ] X) {L : X →L[ℂ] X}
+    (hL : HasSum (fun n : ℕ => A * R ^ n * B) L) (p : Seminorm ℂ (X →L[ℂ] X)) :
+    SummableIn p (fun n => A * R ^ n * B) L :=
+  summableIn_of_hasSum hL (summable_norm_neumann_terms hR A B) p
+
 open Lattices SeqDom WalkBridge PartitionUnity SmallFieldBlocks SFBounds SequenceOperators
   SmallFieldDecay SFBox CompressedInverse BlockCalc
 open scoped Matrix.Norms.L2Operator
@@ -97,7 +103,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "clm" => LinearMap.toContinuousLinearMap
 
 open Classical in
-set_option maxHeartbeats 1200000 in
 /-- The three concrete Neumann expansions converge absolutely in every seminorm
 of their operator spaces. The block series is carried to the sites as in
 `block_inverse_dirichlet_series_of_cube_smallness`. -/
@@ -136,8 +141,7 @@ theorem dirichlet_walk_series_converge (U : Config N (SequenceAverages.N0 S)) :
   · rw [hInvₛ]
     change SummableIn p (fun n => clm Aₛ * Rₛ ^ n) (clm Aₛ * ∑' n : ℕ, Rₛ ^ n)
     exact summableIn_neumann (R := Rₛ) hₛ (clm Aₛ) p
-  · refine summableIn_of_hasSum (X := Sites →L[ℂ] Sites) hInvBlock ?_ p
-    exact summable_norm_neumann_terms (X := Sites) (R := RBlock) hBlock ABlock E
+  · exact summableIn_neumann_two_sided (X := Sites) hBlock ABlock E hInvBlock p
   · rw [hInvᵥ]
     change SummableIn p (fun n => clm Aᵥ * Rᵥ ^ n) (clm Aᵥ * ∑' n : ℕ, Rᵥ ^ n)
     exact summableIn_neumann (R := Rᵥ) hᵥ (clm Aᵥ) p

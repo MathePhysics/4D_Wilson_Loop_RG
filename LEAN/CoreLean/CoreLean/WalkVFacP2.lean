@@ -49,8 +49,6 @@ lemma Ds1_hmul_le_gen (T : SeqDom) (U : Config N (SequenceAverages.N0 T)) (φ : 
           mul_le_mul_of_nonneg_left (hU _ _ _) (abs_nonneg _)
       _ = _ := by ring
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-
-set_option maxHeartbeats 1600000 in
 /-- **`P_{□,1}(h)v` at a site** through the block bound of the operator `T_op = 𝒟P_□` on the local blocks:
 `[T_op g_x]_y ≤ b_Pa(y)^{p_P}KcLa(y)e^{-(1 - α)(ρ/2)d(y, y')}` with
 `K = 4(2K_he^{5γ}B_vLe^{ε+3κ} + C_hA_ve^{2κ})`. -/

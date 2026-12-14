@@ -242,8 +242,6 @@ def QOpc (X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ) : Module.End ℂ
   ((((SequenceAverages.a0 S : ℝ) : ℂ)) ^ 2 * (((1 : ℝ) : ℂ))⁻¹) •
     SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X)
       ((1 : ℝ) : ℂ)
-
-set_option maxHeartbeats 2000000 in
 /-- **`Δ_𝖺 = a₀^{-2}T(𝐔)` on the forms with values in `𝔤^c`** (bridge (B3), torus, `𝖺 = 1`): for `B = π₁A`,
 `Δ_𝖺B = a₀^{-2}T(𝐔)B` with `Q_𝖺 = a₀²Q^*𝖺Q` (`hessLin_scale`, `R = π - πP_fine` by `Ps_eq`, `Pop_comm_pi`,
 `Ds1L_comm_pi`). -/

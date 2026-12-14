@@ -23,8 +23,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 4500000 in
 /-- The actual first differentiated remainder sums at most 48
 retained factors meeting the enlarged source block. The compressed
 factor reads only the local source projection. -/
@@ -119,9 +117,6 @@ theorem vector_dirichlet_remainder_signed_source_of_factors
       have hcard : (I.card : ℝ) ≤ 48 := by
         exact_mod_cast (Finset.card_filter_le _ _).trans (card_holderCutoffCubes_le hM hR hM3 p)
       exact (mul_le_mul_of_nonneg_right hcard hK).trans_eq (by dsimp only [K]; ring)
-
-
-set_option maxHeartbeats 5200000 in
 /-- Transfer inverse spacing from a retained cube by comparing both
 spacings to the same source block. This also handles output blocks
 outside the part on which the two sequences agree. -/
@@ -207,9 +202,6 @@ theorem vector_inverse_spacing_decay_cube_transfer
   exact (mul_le_mul_of_nonneg_left hExp (mul_nonneg (sq_nonneg L) (inv_nonneg.mpr (hu x).le))).trans_eq (by
     dsimp only [L, u]
     ring)
-
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 12000000 in
 /-- The forward vector factor has inverse-spacing profile when its
 Green output has one spacing in the value and zero in the gradient.
 The elliptic term and both projection contributions are included. -/
@@ -511,9 +503,6 @@ noncomputable def signedSourceRemainderConstant (l N : ℕ)
   let C₀ := 16 * bQ * K₀ * Real.exp (4 * γ) * L ^ 3 * c * V * Real.exp (4 * σ) * Real.exp (2 * δ)
   let C := Real.sqrt N * (E₀ + P₀ + C₀)
   48 * C
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 12000000 in
 /-- The first forward remainder on a signed Hölder source has the
 inverse-spacing profile required by the mixed right series. The
 coefficient is independent of both the source block and the walk cube. -/
@@ -702,9 +691,6 @@ theorem vector_dirichlet_remainder_signed_source_profile_uniform
       (48 * C / M) * (B + m) * (vectorBlockSpacing S x)⁻¹ *
         Real.exp (-(δ * S.dF (bc S.toDomSeq x) p.1))
     ring
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2300000 in
 -- The existential statement follows by supplying the explicit coefficient.
 /-- The signed source estimate with the coefficient left existential. -/
 theorem vector_dirichlet_remainder_signed_source_profile

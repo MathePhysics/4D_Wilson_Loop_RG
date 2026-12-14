@@ -36,7 +36,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **`lem:projection-difference`(ii) from the bounds of the parts**: for the data `ν` (`Eν = ν`) supported in `□` and
 `y ∈ 𝐁 ∩ □`, `|((C - C_□)ν)(y)| ≤ (B₁ + B₂ + B₃)a_y^{-4}Σ_{y' ∈ □}e^{-(δ/8)d(y, y')}|ν(y')|`, with

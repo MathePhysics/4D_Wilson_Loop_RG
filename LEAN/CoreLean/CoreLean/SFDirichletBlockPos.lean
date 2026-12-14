@@ -32,8 +32,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(i), `Q'G'_D²Q'^*` is positive definite for a gauge field on the functions on `𝐁_D`**: with the
 hypotheses of `Mop_pos_torus` for the domain `Ω_D`, for every nonzero `μ` with values in `𝔤` and `π_Bμ = μ`,
 `⟨Q'G'_D²Q'^*μ, μ⟩` is real and positive. -/

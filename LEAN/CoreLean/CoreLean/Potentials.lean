@@ -101,8 +101,6 @@ end Potential
 section Gradient
 
 variable {Fb : Type*} [NormedAddCommGroup Fb] [NormedSpace ℂ Fb] [FiniteDimensional ℂ Fb]
-
-set_option maxHeartbeats 1000000 in
 /-- `eq:potential-gradients` before the transposes are named. For a linear `Δ` which is symmetric on the
 `𝔤^c`-valued forms (`Δ(𝐔)`, or `Δ_π`), `A' + tδ` with `𝔤^c`-valued `A'`, `δ`, and the derivatives `𝔡`, `𝔡₃` of
 `t ↦ 𝖣(A' + tδ)`, `t ↦ 𝖣₃(A' + tδ)` at `0`: with `A = T(A')`,

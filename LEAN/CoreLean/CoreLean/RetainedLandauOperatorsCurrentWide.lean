@@ -22,9 +22,6 @@ set_option quotPrecheck false in
 local notation "LayerUnit[" S "," hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5000000 in
 -- Both corrections use the same moved real geometry and reference path.
 /-- The layer right inverse and current clauses of the Landau theorem
 at the regular wide pair, using the units and contractions of the corrected inverses. -/

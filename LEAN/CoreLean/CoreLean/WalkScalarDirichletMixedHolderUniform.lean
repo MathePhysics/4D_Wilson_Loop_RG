@@ -19,8 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 4800000 in
 /-- The same mixed coefficient works for all output exponents below the
 upper endpoint when the source exponent exceeds the output exponent by
 a fixed positive margin. -/

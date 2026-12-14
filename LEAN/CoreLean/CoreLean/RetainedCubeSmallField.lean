@@ -182,7 +182,6 @@ private theorem cube_small_field_regular_room (hSep : 21 * S.L ≤ S.L ^ (e - m'
     mul_nonneg (show (0 : ℝ) ≤ (S.L : ℝ) - 3 by linarith) h₁]
 
 omit [NeZero N] in
-set_option maxHeartbeats 2600000 in
 -- The maximal local spacing suffices uniformly in all three layer positions.
 /-- The regularity region of the clipped local sequence and the
 neighbours of its sites lie in the given enlarged cube. -/
@@ -317,9 +316,6 @@ theorem cube_small_field_clipped_reg (ΩD : Set (Tor (ellT S.L S.mT))) {B : Form
     exact h'
 
 end Frame
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4200000 in
 -- Use the full gauge-trivial propagator conclusion on the one clipped local sequence.
 /-- The cube small-field lemma with the thresholds of the checked
 gauge-trivial propagator theorem. -/

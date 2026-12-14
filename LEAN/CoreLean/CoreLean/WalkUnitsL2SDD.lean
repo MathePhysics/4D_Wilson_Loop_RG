@@ -105,8 +105,6 @@ end HMixed
 section Gauge
 
 variable [NeZero N] {T : SeqDom}
-
-set_option maxHeartbeats 3200000 in
 /-- **`𝒟𝒟'F` at `𝐔` is `𝒟𝒟'F` at `V` conjugated by `u`** at a site `x` with `x, x + sh b κ` in the Dirichlet domain. -/
 theorem gauge_DDF (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N (SequenceAverages.N0 T))
     (u : Site (SequenceAverages.N0 T) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -161,8 +159,6 @@ def KDDF (T : SeqDom) (S : SeqDom) (N : ℕ) (δ C1 C2 : ℝ) : ℝ :=
   K2s T N δ + Real.exp (2 * δ) * (Csc T N * Real.exp (2 * δ)) *
     (24 * S.L * ((776 * max C1 3 * S.L + 3) * S.L / (S.L : ℝ) ^ S.mM) +
       (1000 * C2 + 6000000 * max C1 3 ^ 2) * S.L ^ 4 / (S.L : ℝ) ^ S.mM)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `𝒟𝒟'F` on the blocks of `ptsQ2`**, differences of either kinds. -/
 theorem units_iv_DDF [NeZero N] {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
     (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

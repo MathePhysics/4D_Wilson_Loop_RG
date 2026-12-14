@@ -55,8 +55,6 @@ private theorem retained_vector_active_site_scale {hM : 12 ≤ S.L ^ S.mM} {hR :
     linarith only [hDist, hSz, hs, dist_triangle (S.ef x) (S.ef z) c,
       retained_vector_cutoff_active hD hh]
   exact sc_ge_of_near hM hR (inD_of_inDdir S hM hR hD hq) hInside
-
-set_option maxHeartbeats 2000000 in
 -- The physical commutator is split into the ten products and the two local rows.
 /-- Pointwise clause at the actual operators, using the quantitative
 cutoff, transport, curvature and row estimates. -/

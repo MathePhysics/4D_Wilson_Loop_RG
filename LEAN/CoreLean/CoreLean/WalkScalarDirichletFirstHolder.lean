@@ -43,8 +43,6 @@ theorem scalar_dirichlet_holder_stencil_zero (U : Config N (SequenceAverages.N0 
   rw [Dd_congr_at b U κ (l' := 0) (w := x) (hz x (by rw [dinf_self'' S]; omega))
     (hz _ (dinf_sh_le b κ x))]
   cases b <;> simp [Dd, Dfw, Dbw, Ad]
-
-set_option maxHeartbeats 1400000 in
 -- The derivative only tests two sites of the first cutoff factor.
 /-- A localized first derivative of a concrete walk vanishes in the local
 Hölder seminorm if the enlarged output block misses the first stencil. -/
@@ -70,8 +68,6 @@ theorem scalar_dirichlet_walk_holder_outside_first (U : Config N (SequenceAverag
     (ζ x : ℂ) • Dd b U κ (H q v) x‖ ≤ 0
   rw [hzero x', hzero x]
   simp [Ad]
-
-set_option maxHeartbeats 3200000 in
 -- The cube embedding identifies block scales while the norms use the ambient configuration.
 /-- A signed first difference of the concrete first factor maps a block source
 to the transported local Hölder space with one power of the output spacing. -/
@@ -235,8 +231,6 @@ theorem scalar_dirichlet_first_factor_holder (U : Config N (SequenceAverages.N0 
   dsimp only [aj] at hAct
   rw [hTL, hsy] at hAct
   exact hAct.trans_eq (by ring)
-
-set_option maxHeartbeats 2100000 in
 -- Block decomposition applies before the differentiated factor and the output cutoff.
 /-- The first Hölder factor controls an arbitrary source by its block suprema. -/
 theorem scalar_dirichlet_first_holder_blocks (U : Config N (SequenceAverages.N0 S))
@@ -297,8 +291,6 @@ theorem scalar_dirichlet_first_holder_blocks (U : Config N (SequenceAverages.N0 
         (mul_le_mul_of_nonneg_right ?_ (pow_nonneg (Nat.cast_nonneg S.L) _)) (Real.exp_pos _).le) (nrmB_nonneg _ _)
       exact le_max_right _ _
     _ = _ := by ring
-
-set_option maxHeartbeats 2750000 in
 -- The first factor changes the output norm and the remaining factors keep the block sup norm.
 /-- The first-difference Hölder estimate for concrete scalar walks of any length
 at a retained output block. -/

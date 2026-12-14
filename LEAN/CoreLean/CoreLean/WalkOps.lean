@@ -135,8 +135,6 @@ lemma sum_ptsQ_eq (q : (WalkBridge.toScales S hM hR).Idx) (f : Site (SequenceAve
   classical
   symm
   exact Finset.sum_subtype_of_mem f fun z hz => (Finset.mem_filter.1 hz).1
-
-set_option maxHeartbeats 6400000 in
 /-- **`FBound` clause 2 for the factors `K'(h_□)G'_□h_□`**: on the blocks of `ptsB`, with the constant `C_w/L^{m_M}`, the
 rate `(7/8)δ`, and the distance `d_F`, given the data of `cube_fine_ops` (`r = 0`). -/
 theorem Efac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

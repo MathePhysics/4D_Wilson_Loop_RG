@@ -1,5 +1,6 @@
 import CoreLean.WalkBlockDirichletNorm
 import CoreLean.WalksSeriesKer
+import CoreLean.NeumannSeries
 
 /-! The weighted operator kernel and the Dirichlet block Neumann series. -/
 
@@ -121,7 +122,6 @@ theorem blockDirichlet_first_approx_bound (U : Config N (SequenceAverages.N0 S))
   exact h f (fun z h => (h (Finset.mem_univ z)).elim) y
 
 open scoped Classical in
-set_option maxHeartbeats 4100000 in
 -- The series respects the data corner and each term has a uniform weighted bound.
 /-- Absolute convergence in the weighted kernel norm, and the kernel bound
 of the actual block inverse. -/
@@ -241,7 +241,7 @@ theorem block_inverse_dirichlet_weighted_series (U : Config N (SequenceAverages.
       nrmD S (C f) y ≤ 2 * (B * aB S y ^ (-4 : ℤ)) *
         ∑ z, Real.exp (-(δ / 2 * dB S y z)) * nrmD S f z := by
     have hmul : F * ∑' n : ℕ, R ^ n = C := by
-      rw [← (summable_geometric_of_norm_lt_one hr).tsum_mul_left]
+      rw [← (NeumannSeries.summable hr).tsum_mul_left]
       exact hs.tsum_eq
     have hk := series_kernel F R hn (fun v y => norm_le_pi_norm v y.1)
       (fun u v y => norm_add_le _ _) (fun v y => norm_neg _) hd htri hδ hbF hb hFF hRF

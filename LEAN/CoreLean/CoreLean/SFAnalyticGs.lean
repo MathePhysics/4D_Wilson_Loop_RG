@@ -33,8 +33,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `G`, on the torus**: with the hypotheses of `DeltaA_Gs_pos_torus`, `X' ↦ G(e^{iX'})J`
 is analytic at `X` for every `1`-form `J` (`DeltaA_analyticAt_torus`, `Gs_exists` at the unit of `TU_pos_torus`,
 `cinv_analyticAt`). -/
@@ -104,8 +102,6 @@ theorem Gs_analyticAt_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
     (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X') 1 Set.univ ha) (p₀ := X)
     (fun v => hDA S rfl hRM2' hn hGG H hRMb hRMs4 hsmallTb hXc
       (lt_of_lt_of_le hαc ((min_le_right _ _).trans (min_le_right _ _))) ha v) hKs J
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(i), the existence of `G'`, `(Q'G'²Q'^*)^{-1}`, and `G`, on the torus**: with the hypotheses
 of `DeltaA_Gs_pos_torus`, the compressed kernels of `Δ'_𝖺`, `Q'G'²Q'^*`, and `Δ_𝖺` at the concrete operators are
 invertible (`Gp_exists`, `blockInv_isUnit`, `Gs_exists` at the unit of `TU_pos_torus`). -/

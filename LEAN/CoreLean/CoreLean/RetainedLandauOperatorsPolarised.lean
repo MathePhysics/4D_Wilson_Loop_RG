@@ -20,8 +20,6 @@ set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2500000 in
 -- The mixed Ward formula removes the terms with one differentiated gauge potential.
 /-- The Landau-gauge Hessian identity on the complexified Lie forms,
 in the physical pairing at the actual current of the configuration. -/
@@ -105,8 +103,6 @@ theorem retained_landau_Pcal_hessian_current {G : GaugeGroup N} (hG : G.LieInput
   rw [hForm, LinearMap.sub_apply, map_sub, hCorr]
   ring
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1400000 in
 -- Transfer the polarised identity to the two supported fields.
 /-- The corrected quadratic form at the actual current is invariant
 under subtracting a supported gradient from the coarse scalar kernel. -/
@@ -123,36 +119,33 @@ theorem retained_landau_hessian_gauge_invariant {G : GaugeGroup N} (hG : G.LieIn
     piF1 hG (S.ef ⁻¹' ΩD) A' = A' ∧
       pairForm1 (aC S) A' (Δ A') = pairForm1 (aC S) A (Δ A) := by
   intro d Δ A'
-  let D := S.ef ⁻¹' ΩD
-  let a := aC S
-  let P := dirichletPcal hG d
-  let X := D0L a V u
+  -- The cited lemma states these operators without local definitions; unfold ours to match.
+  dsimp (config := { zeta := false }) only [d, Δ]
+  let X := D0L (aC S) V u
   have hX : retainedLandauD hG ΩD V u = X :=
     retained_landau_gradient_supported hG ΩD V hV hWide hu hQu
-  have hXF : piF1 hG D X = X := by
+  have hXF : piF1 hG (S.ef ⁻¹' ΩD) X = X := by
     rw [← hX]
-    exact piF1_idem hG D _
-  have hAF : piF1 hG D A' = A' := by
-    change piF1 hG D (A - X) = A - X
+    exact piF1_idem hG _ _
+  have hAF : piF1 hG (S.ef ⁻¹' ΩD) A' = A' := by
+    change piF1 hG (S.ef ⁻¹' ΩD) (A - X) = A - X
     rw [map_sub, hA, hXF]
-  have hLie (B : Forms) (hB : piF1 hG D B = B) (i : Fin 4) (x : Fine) :
+  have hLie (B : Forms) (hB : piF1 hG (S.ef ⁻¹' ΩD) B = B) (i : Fin 4) (x : Fine) :
       B i x ∈ G.lieC := by
     rw [← hB]
-    exact QLieC.piF1_mem hG D B i x
-  have hPX : P X = 0 := by
-    have hl : dirichletGaugeFunction S hG d X = u :=
-      retained_landauGaugeFunction_gradient hG ΩD V (current a hG V) hK0 u hu hQu
-    change X - D0L a V (dirichletGaugeFunction S hG d X) = 0
+    exact QLieC.piF1_mem hG _ B i x
+  have hPX : dirichletPcal hG data[V,current (aC S) hG V,ΩD] X = 0 := by
+    have hl : dirichletGaugeFunction S hG data[V,current (aC S) hG V,ΩD] X = u :=
+      retained_landauGaugeFunction_gradient hG ΩD V (current (aC S) hG V) hK0 u hu hQu
+    change X - D0L (aC S) V (dirichletGaugeFunction S hG data[V,current (aC S) hG V,ΩD] X) = 0
     rw [hl, sub_self]
-  have hPA : P A' = P A := by
-    change P (A - X) = P A
+  have hPA : dirichletPcal hG data[V,current (aC S) hG V,ΩD] A' =
+      dirichletPcal hG data[V,current (aC S) hG V,ΩD] A := by
+    change dirichletPcal hG data[V,current (aC S) hG V,ΩD] (A - X) = _
     rw [map_sub, hPX, sub_zero]
-  have h₁ : pairForm1 a A' (Δ A') =
-      pairForm1 a (P A') (hessLin a hG (aC_ne S) V (P A')) :=
-    retained_landau_Pcal_hessian_current hG ΩD V hV A' A' (hLie A' hAF) (hLie A' hAF)
-  have h₂ : pairForm1 a A (Δ A) =
-      pairForm1 a (P A) (hessLin a hG (aC_ne S) V (P A)) :=
-    retained_landau_Pcal_hessian_current hG ΩD V hV A A (hLie A hA) (hLie A hA)
+  have h₁ := retained_landau_Pcal_hessian_current hG ΩD V hV A' A' (hLie A' hAF) (hLie A' hAF)
+  have h₂ := retained_landau_Pcal_hessian_current hG ΩD V hV A A (hLie A hA) (hLie A hA)
+  dsimp only at h₁ h₂
   rw [hPA] at h₁
   exact ⟨hAF, h₁.trans h₂.symm⟩
 

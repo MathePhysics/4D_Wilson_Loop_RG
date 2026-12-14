@@ -22,8 +22,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 1600000 in
 /-- **`lem:block-average-transports` for real data**: if on the bonds of the box of every bond of the region the level
 `V_l` agrees with a field `U'` with values in `G` whose plaquettes in the box are small, then `W(y, ·) ∈ G` on the
 region. -/
@@ -79,8 +77,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 8000000 in
 /-- **`W_𝐔(y, x) ∈ G` for a real small field**: there is `c > 0` such that for a regular field `X` with values in `𝔤`
 and `α₁L < c`, the transports of the block averages at `𝐔 = e^{iX}` lie in `G`, hence are unitary
 (`levels_real_G`, `levels_expX`, `block_transports_mem_G_region`). -/
@@ -321,8 +317,6 @@ lemma P0_smul_left (c : ℂ) (f g : Site NF → Matrix (Fin N) (Fin N) ℂ) : P0
   simp only [Pi.smul_apply, Matrix.smul_mul, ntr]
   rw [Matrix.trace_smul, smul_eq_mul]
   ring
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(i), `Δ'_𝖺` is symmetric and positive definite for a gauge field, on the torus**: for a real
 regular field `X` with `α₁L` small and the hypotheses `ScalarHyp` of the fine model, `⟨Δ'_𝖺λ, λ⟩` is real and positive
 for every nonzero `0`-form `λ` with values in `𝔤`. -/
@@ -363,9 +357,6 @@ theorem DeltaP_pos_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
     simp only [a]; push_cast; field_simp
   rw [e, Complex.re_ofReal_mul, Complex.im_ofReal_mul, him, mul_zero]
   exact ⟨rfl, mul_pos (by positivity) hre⟩
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(i), `G'` is symmetric and positive definite for a gauge field, on the torus**: for a real
 regular field `X` with `α₁L` small and the hypotheses of the operator bridge, `⟨G'λ, λ⟩` is real and positive for
 every nonzero `0`-form `λ` with values in `𝔤`. -/

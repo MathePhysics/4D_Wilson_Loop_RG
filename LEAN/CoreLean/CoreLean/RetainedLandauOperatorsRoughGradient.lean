@@ -56,9 +56,6 @@ theorem retainedLandauRoughGradientConstant_mono (L N : ℕ)
   dsimp only [retainedLandauRoughGradientConstant, retainedLandauRoughCutoffConstants,
     retainedFluctuationC5Coefficient]
   gcongr
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8500000 in
 -- The resolvent splits the input into its rough part and its controlled difference.
 /-- Both corrected differences gain one signed gradient in the weighted
 determining-cutoff Hölder norm at a bounded enlarged-block tensor source. -/

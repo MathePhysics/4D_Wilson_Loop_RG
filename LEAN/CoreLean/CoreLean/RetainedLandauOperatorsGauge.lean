@@ -22,8 +22,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
-
-set_option maxRecDepth 4096 in
 /-- The coarse average of a supported gauge potential vanishes on all
 determining sites once the transports preserve the Lie algebra. -/
 theorem retained_landau_Qpseq_Gp_RsD_zero {G : GaugeGroup N} (hG : G.LieInput)
@@ -44,9 +42,6 @@ theorem retained_landau_Qpseq_Gp_RsD_zero {G : GaugeGroup N} (hG : G.LieInput)
   have hz : piB S hG D (Qpseq S (fun _ => True) logM V (F (R f))) = 0 :=
     Q_G_Rop (cinv_P (piF0_idem hG D)) (piB_idem S hG D) hKD f
   exact hQ.symm.trans hz
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1600000 in
 -- The gauge function unfolds the supported scalar and coarse compressions.
 /-- A fine scalar field in the coarse kernel is the gauge potential of
 its covariant gradient on the supported domain. -/
@@ -80,8 +75,6 @@ theorem retained_landauGaugeFunction_gradient {G : GaugeGroup N} (hG : G.LieInpu
   rw [hX, sub_zero]
   have hFP : F (P a) = F a := cinv_P (piF0_idem hG D) a
   exact hFP.trans hFa
-
-set_option maxRecDepth 4096 in
 /-- The coarse kernel vanishes at every fine determining site. -/
 theorem retained_landau_coarse_kernel_zero_at_scale_zero
     (V : Config N (SequenceAverages.N0 S)) {u : Scalars}
@@ -97,8 +90,6 @@ theorem retained_landau_coarse_kernel_zero_at_scale_zero
   have he : crd S 0 (S.ef x) = x := crd_zero_emb S x
   rw [he] at h
   exact h
-
-set_option maxRecDepth 4096 in
 /-- A coarse-kernel scalar field on a wide domain has supported gradient.
 This permits use of the uncompressed Hessian identities on that direction. -/
 theorem retained_landau_gradient_supported {G : GaugeGroup N} (hG : G.LieInput)
@@ -147,8 +138,6 @@ theorem retained_landau_gradient_supported {G : GaugeGroup N} (hG : G.LieInput)
       · exact ⟨hu₀ _ hy, hNear _ _ hy (by simpa only [Blocks.dinf_comm] using hd)⟩
     change 0 = (aC S)⁻¹ • (Ad (V i x) (u (x + unit _ i)) - u x)
     simp [hz.1, hz.2, Ad]
-
-set_option maxRecDepth 4096 in
 /-- In the physical pairing the compressed divergence is the transpose
 of the compressed gradient. -/
 theorem retainedLandauD_transpose {G : GaugeGroup N} (hG : G.LieInput)
@@ -160,9 +149,6 @@ theorem retainedLandauD_transpose {G : GaugeGroup N} (hG : G.LieInput)
   change pairForm1 (aC S) (piF1 hG D (D0L (aC S) V (piF0 hG D f))) A =
     pairForm0 (aC S) f (piF0 hG D (Ds1L (aC S) V (piF1 hG D A)))
   rw [CriticalSequence.piF1_symm hG D, D0L_transpose, SequenceSymmetry.piF0_symm hG D]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Keep the raw differences on the supported gauge direction until compressing the inverse.
 /-- The supported gauge kernel equation implies the two Green identities.
 The remaining geometric and action inputs are respectively the vanishing

@@ -52,8 +52,6 @@ structure RetainedPairProjectionBounds {G : GaugeGroup N} (hG : G.LieInput)
     ∀ f : Forms, landauFieldNorm d.U w
       (GsD S hG d.inN d.log d.U d.aa d.ΩD (aC_ne S) (dirichletPcalT hG d f)) ≤
         CPG * landauValueNorm w (-3) f
-
-set_option maxHeartbeats 1250000 in
 /-- The retained gauge projection in the same arbitrary weight as the
 gauge-function estimate. -/
 theorem retained_pair_projection_weighted_value {G : GaugeGroup N} (hG : G.LieInput)
@@ -96,8 +94,6 @@ theorem retained_pair_projection_weighted_value {G : GaugeGroup N} (hG : G.LieIn
     _ ≤ t * (‖A i x‖ + ‖B i x‖) := mul_le_mul_of_nonneg_left (norm_sub_le _ _) ht
     _ ≤ n + Bg * LR * n := by rw [mul_add]; exact add_le_add ha hb
     _ = _ := by dsimp only [retainedPairProjectionValueConstant, Bg, E, LR]; ring
-
-set_option maxHeartbeats 1000000 in
 private theorem retained_pair_projection_field_sub_le
     (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ) (hw : ∀ p, 0 < w p)
     (f g : Forms) :
@@ -120,8 +116,6 @@ private theorem retained_pair_projection_source_nonneg {ι : Type*} [Finite ι]
   (mul_nonneg (mul_nonneg (hw _).le
     (Real.rpow_nonneg (vectorBlockSpacing_pos S (0 : Fine)).le _)) (norm_nonneg _)).trans
     (landauValue_sample_le w σ f i 0)
-
-set_option maxHeartbeats 1200000 in
 private theorem retained_pair_projection_plain_field {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set Torus} {V : Config N (SequenceAverages.N0 S)} {r Bg : ℝ}
     (hGlobal : RetainedGlobalGreenClaims hG ΩD V r Bg)
@@ -149,9 +143,6 @@ transpose estimate. -/
 def retainedPairProjectionGradientConstant (S : SeqDom) (r B₀ B'₀ : ℝ) : ℝ :=
   80 * (S.L : ℝ)^2 * retainedHolderNeighbourConstant S r *
     (retainedGlobalBoundConstant S r B₀ + retainedGlobalMixedHolderConstant S r B₀ B'₀)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 /-- The transposed gauge projection followed by the physical Green
 operator, on a Lie-valued weighted source. -/
 theorem retained_pair_projection_weighted_lie_response {G : GaugeGroup N} (hG : G.LieInput)
@@ -268,9 +259,6 @@ private theorem retained_pair_projection_full_lie_norm {G : GaugeGroup N} (hG : 
     _ ≤ a * (Real.sqrt N * ‖f i x‖) := mul_le_mul_of_nonneg_left h ha
     _ = Real.sqrt N * (a * ‖f i x‖) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (landauValue_sample_le w (-3) f i x) (Real.sqrt_nonneg _)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 /-- The two projection estimates from the same physical propagator
 and regularity data used in the pair-operator proposition. -/
 theorem retained_pair_projection_bounds_of_propagators {G : GaugeGroup N} (hG : G.LieInput)
@@ -318,8 +306,6 @@ theorem retained_pair_projection_bounds_of_propagators {G : GaugeGroup N} (hG : 
   rw [hEqual] at h
   have hNorm := mul_le_mul_of_nonneg_left (retained_pair_projection_full_lie_norm hG w hw.1 f) hC
   exact h.trans (hNorm.trans_eq (by dsimp only [C]; ring))
-
-set_option maxHeartbeats 1900000 in
 /-- The two arbitrary-weight bounds at the actual supported chart
 \(V = e^{i\,\mathrm{trunc}_D X}U\). -/
 theorem retained_pair_projection_bounds_at_chart {G : GaugeGroup N} (hG : G.LieInput)

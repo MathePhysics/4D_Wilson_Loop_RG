@@ -13,7 +13,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero N] in
-set_option maxHeartbeats 2000000 in
 -- The transport comparison applies at the supported end of the shortest path.
 /-- On an enlarged determining block the local Hölder seminorms for
 the wide-field extension and its real background differ by at most

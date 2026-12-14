@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5400 in
-set_option maxHeartbeats 3700000 in
 /-- The actual wide-field Green inverse has the uniform physical
 second-difference estimate on either side, for the specified signs. -/
 theorem retained_vector_walk_pure_second_l2_of_boundary

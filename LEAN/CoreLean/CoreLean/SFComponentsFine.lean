@@ -335,8 +335,6 @@ lemma fam_le {ι : Type*} (I : Finset ι) (f : ι → Site NF) (hf : Set.InjOn f
   refine sum_le_sum_of_subset_of_nonneg (fun x hx => ?_) fun x _ _ => hG x
   obtain ⟨i, hi, rfl⟩ := mem_image.1 hx
   exact mem_filter.2 (hT i hi)
-
-set_option maxHeartbeats 4000000 in
 /-- **The bonds of the box are fine bonds of `X_c`.** -/
 theorem bonds_le {j : ℕ} (hj : j ≤ S.k) {y : Site NF} (hy : InLat S.L j y) (A : Fin 4 → Site NF → Mat) (μ : Fin 4) :
     bondsAll (2 * S.L ^ j) (S.L ^ j) (S.L ^ j) (S.L ^ j) (Fbox S A j y μ) ≤

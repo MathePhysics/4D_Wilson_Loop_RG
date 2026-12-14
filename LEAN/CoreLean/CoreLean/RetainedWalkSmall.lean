@@ -383,8 +383,6 @@ private theorem retainedWalk_site_geometry (T : SeqDom) {n : ℕ} {y : Tor (ellT
     by_contra! hn
     exact (T.Ω_top _ hn ▸ hy.1.1).elim
   exact fun _ hx => T.Δ_subset_Ω hn hy.1.2 hy.1.1 ((T.mem_Δy.mp hx).1)
-
-set_option maxHeartbeats 1200000 in
 private theorem retained_walk_small_of_global_cov [NeZero N]
     (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
     (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)

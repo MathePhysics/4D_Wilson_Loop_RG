@@ -19,9 +19,6 @@ set_option quotPrecheck false in
 local notation "LayerUnit[" S "," hG "," ΩD "," U "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG U F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- The same Hπ analyticity gives its transposed current in the quadratic vertex.
 /-- The fine inverses, the two layer lifts and both perturbation
 operators are jointly analytic at a regular retained pair. -/

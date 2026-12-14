@@ -135,8 +135,6 @@ private theorem layer_quadratic_bound_from_terms
     w * ‖D A i x‖ ≤ 48 * (N : ℝ) * C := by
   exact (layer_quadratic_bound_from_count S Q₂ D μ hPair A i x
     (layerAveragesThrough_card_le S hRM x i) hw hC hTerm).trans_eq (by push_cast; ring)
-
-set_option maxHeartbeats 1800000 in
 -- A fine-bond probe cancels the fine and coarse volume factors.
 /-- The weighted estimate for a quadratic correction represented by a
 layer current. The volume and support estimates are shared by the
@@ -228,8 +226,6 @@ theorem layer_quadratic_weighted_of_probe
     dsimp only [term]
     rw [norm_le_zero_iff.mp hrow]
     simp [ntr]
-
-set_option maxHeartbeats 1800000 in
 -- Compare the tested fine spacing with each layer spacing before summing.
 /-- A local bound for the quadratic correction using only the support
 boxes through the tested bond on which the layer current can be nonzero. -/

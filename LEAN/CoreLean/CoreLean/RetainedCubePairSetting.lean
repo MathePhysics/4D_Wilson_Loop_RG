@@ -65,8 +65,6 @@ def RetainedCubePairSettingTheorem (G : GaugeGroup N) (P : RetainedPropagatorCor
           RetainedPairDivergenceSetting (S := T) G V J β γ →
           RetainedPairSetting (S := T) G Ω U' X J P cPair cAvg c₆ cS θ ϱ 0
             (18 * (S.L : ℝ)^2 * (α + α₁)) 0 β γ
-
-set_option maxRecDepth 4096 in
 /-- The cube frame and clipped sequence give (S1)–(S5) with zero
 real-field regularity and the stated complex-field regularity. -/
 theorem retained_cube_pair_setting {G : GaugeGroup N} (hG : G.LieInput)

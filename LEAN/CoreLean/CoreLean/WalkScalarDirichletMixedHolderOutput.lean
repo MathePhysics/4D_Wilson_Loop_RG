@@ -14,8 +14,6 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N] {T : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 T)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2700000 in
 -- The shortest-path comparison uses the fine lattice of the clipped sequence.
 /-- A Hölder bound in the frame gives the bound with the transported
 norm on an enlarged block centred at a retained point. -/
@@ -89,8 +87,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Ambient" => Site (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 6500000 in
 -- The source and cutoff bounds are transported to the local block indices.
 /-- The one-cube mixed scalar bound in the actual transported Hölder
 norm at a retained output block. -/

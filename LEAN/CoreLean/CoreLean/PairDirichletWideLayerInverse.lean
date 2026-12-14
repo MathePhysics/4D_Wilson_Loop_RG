@@ -17,8 +17,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- Choose the disc and real block parameters before the sequence and the perturbation.
 /-- On a wide background disc, a sufficiently small weighted Green
 difference gives the decaying inverse of the retained layer block.
@@ -132,8 +130,6 @@ theorem retainedLayerGreenInverse_of_wide_disc (S₀ : SeqDom) (G : GaugeGroup N
     exact neg_le_neg (mul_le_mul_of_nonneg_right hδρ (dB_nonneg S _ _))
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 -- Fix the radius and both kernel rates before the sequence and the Green perturbation.
 /-- Common wide-field parameters for the retained layer inverses.
 The uncorrected Green and all corrected Green operators satisfying the

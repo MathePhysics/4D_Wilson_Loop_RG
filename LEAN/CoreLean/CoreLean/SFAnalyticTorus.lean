@@ -57,8 +57,6 @@ open Classical in
 /-- The configuration `V` on the bonds of the block of `y` and `id` elsewhere. -/
 def blockCfg {n : ℕ} [NeZero n] (h : ℕ) (V : Config N n) (y : Site n) : Config N n :=
   fun ν z => if Bm y h z ∧ Bm y h (z + unit n ν) then V ν z else 1
-
-set_option maxHeartbeats 8000000 in
 /-- **`thm:small-field`(ii) for the transports, on the torus**: `X ↦ W_{e^{iX}}(y, x)` is analytic at every regular
 `X₀` with `α₁L` small (the cone condition `QGood1` on the region of `y` and `GoodAt` at its points, as in
 `QGood1_torus`; `SFAnalytic.Mpow_analyticAt`, `trans_analyticAt`, `trans_local` along the recursion of `WB`). -/

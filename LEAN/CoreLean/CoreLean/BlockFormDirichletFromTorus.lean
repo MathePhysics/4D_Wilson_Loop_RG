@@ -12,8 +12,6 @@ open Lattices SeqDom SequenceAverages SequenceOperators SequenceSymmetry SFBound
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2200000 in
 -- The energy calculation uses the complex bilinear pairing of the compressed operator.
 /-- Strict positivity on the retained real forms implies invertibility
 on the retained complex forms. -/
@@ -76,8 +74,6 @@ theorem vector_dirichlet_unit_of_real_positivity (S : SeqDom) {G : GaugeGroup N}
       linarith only [hr, h, hnon u hu huR]
     rw [hxv, he, hu0, hw0, smul_zero, add_zero]
   exact (Module.End.isUnit_iff _).mpr ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
-
-set_option maxHeartbeats 4100000 in
 -- The weighted lower bound is assembled after transferring the positive operator.
 /-- The real torus positivity gives the block-form bound on any domain
 with the two-spacing margin, with the same energy constant. -/

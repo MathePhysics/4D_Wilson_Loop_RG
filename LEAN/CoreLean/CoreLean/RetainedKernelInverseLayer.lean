@@ -72,8 +72,6 @@ theorem retainedKernel_first_endpoint (hRM : S.L ≤ S.R * S.L ^ S.mM) (c : LBon
 open Classical in
 private def firstEndTag (c : LBond S) : Bp S × Bool × Fin 4 :=
   (layerInitialCenter c, decide (S.toDomSeq.sc (initialFine S c) = c.scale), c.val.2.2)
-
-set_option maxHeartbeats 2700000 in
 -- The direction and the two possible bond scales distinguish a common start.
 private theorem firstEndTag_injective (hRM : S.L ≤ S.R * S.L ^ S.mM) :
     Function.Injective (firstEndTag (S := S)) := by
@@ -101,8 +99,6 @@ private theorem firstEndTag_injective (hRM : S.L ≤ S.R * S.L ^ S.mM) :
   have hDir := congrArg (fun q : Bp S × Bool × Fin 4 => q.2.2) h
   change c.val.2.2 = p.val.2.2 at hDir
   exact Subtype.ext (Prod.ext hScale (Prod.ext hPt hDir))
-
-set_option maxHeartbeats 2500000 in
 /-- The first endpoints of all retained positive layer bonds are counted
 with multiplicity at most eight in a sum over determining points. -/
 theorem retainedKernel_sum_layer_first_end {ΩD : Set (Tor (ellT S.L S.mT))}

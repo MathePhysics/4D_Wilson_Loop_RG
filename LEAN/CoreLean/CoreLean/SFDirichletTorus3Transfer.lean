@@ -372,8 +372,6 @@ theorem Gs_Dfw_src_of_dir [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : F
   push_cast
   ring_nf
   exact le_rfl
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-second` for `G` at the concrete operator**: for `K` supported in `Δ̃(y')` with `|K_μ| ≤ Γ` and
 the modulus `Λ_m` of its components at the exponent `β ≤ 1/2` and the scale `j'`, and `z ∈ Δ(y)`,
 `|D_{𝐔,ν}G D^*_𝐔K(z)| ≤ a₀C₂ₙe^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)` (`D^*_𝐔` at the spacing `1`, `D_{𝐔,ν}` at `a₀`). -/
@@ -438,8 +436,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {ΩD : Set (Site (SequenceAverages.N0 S))} {α₁ η δ0 δ₁ c CN : ℝ}
   (V : VecHypD S hG X W QOp ΩD α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `∇^*G`** in the fine model, componentwise: for `J` supported in `Δ̃(y')` with
 `|J| ≤ F`, `‖ζD^*_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_{hb}·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F`. -/
 theorem holder_Dbw_K_dir {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {J : Fin 4 → Site NF → Mat} {F : ℝ}
@@ -509,8 +505,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {ΩD : Set (Site (SequenceAverages.N0 S))} {α₁ η δ0 δ₁ c CN : ℝ}
   (V : VecHypD S hG X W QOp ΩD α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 3200000 in
 /-- **`eq:propagator-second-holder` for `∇^*GD^*_𝐔`** in the fine model, componentwise: for `K` supported in
 `Δ̃(y')` with `|K_μ| ≤ Γ` and the modulus `Λ_m` of its components at the exponent `β` and the scale `j'`,
 `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)√NK₂e^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)`. -/
@@ -617,8 +611,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {ΩD : Set (Site (SequenceAverages.N0 S))} {α₁ η δ0 δ₁ c CN : ℝ}
   (V : VecHypD S hG X W QOp ΩD α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `∇G`** in the fine model, componentwise: for `J` supported in `Δ̃(y')` with
 `|J| ≤ F`, `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_h·16L⁴C_*a_je^{-(7/8)δ₁d(y, y')}F`. -/
 theorem holder_grad_K_dir {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {J : Fin 4 → Site NF → Mat} {F : ℝ}
@@ -692,8 +684,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {ΩD : Set (Site (SequenceAverages.N0 S))} {α₁ η δ0 δ₁ c CN : ℝ}
   (V : VecHypD S hG X W QOp ΩD α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-holder` for `GD^*_𝐔`** in the fine model, componentwise: for `K` supported in `Δ̃(y')` with
 `|K_μ| ≤ Γ`, `‖ζv_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{-(7/8)δ₁d(y, y')}Γ`. -/
 theorem holder_Dstar_K_dir {y' : Site NF} (hy' : y' ∈ detB S.toDomSeq) {K : Fin 4 → Fin 4 → Site NF → Mat} {Γ : ℝ}
@@ -761,8 +751,6 @@ variable {S} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
   {ΩD : Set (Site (SequenceAverages.N0 S))} {α₁ η δ0 δ₁ c CN : ℝ}
   (V : VecHypD S hG X W QOp ΩD α₁ η δ0 δ₁ c CN)
 include V
-
-set_option maxHeartbeats 3200000 in
 /-- **`eq:propagator-second-holder` for `∇GD^*_𝐔`** in the fine model, componentwise: for `K` supported in
 `Δ̃(y')` with `|K_μ| ≤ Γ` and the modulus `Λ_m` of its components at the exponent `β` and the scale `j'`,
 `‖ζD_{𝐔,ν}v_{k₀}‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)√NK₂e^{-(7/8)δ₁d(y, y')}(Λ_m + Γ)`. -/

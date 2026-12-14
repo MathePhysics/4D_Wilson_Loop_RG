@@ -122,7 +122,6 @@ lemma blkI_idem (T : SeqDom) (Y : Finset (Bp T)) (X : Site (SequenceAverages.N0 
   unfold blkI; split_ifs <;> norm_num
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The first part of the fifth term, the output inner**: `1_{Y_o}𝒟G'_□Q'^*_□(1 - χ)C_□Q'_□G'_□𝒟'1_Y`, the gain taken
 on `1_{Y_o}𝒟G'_□Q'^*_□` in the local sequence. -/
@@ -212,7 +211,6 @@ theorem T5ao_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
   rw [blkI_idem, QsdT_ptI_out hM hR hq hme heM U]
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The second part of the fifth term, the output inner**: `1_{Y_o}𝒟G'_□Q'^*_□χC_□(1 - χ)Q'_□G'_□𝒟'1_Y`, the gain
 taken on `1_{Y_o}𝒟G'_□Q'^*_□χC_□` in the local sequence. -/

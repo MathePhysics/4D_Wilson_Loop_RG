@@ -1,5 +1,6 @@
 import CoreLean.WalkVectorDirichletHolderSourceLeft
 import CoreLean.WalkVectorDirichletHolderScaled
+import CoreLean.NeumannSeries
 
 /-! Right Neumann summation in the mixed vector Hölder estimate. -/
 
@@ -16,7 +17,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
 
-set_option maxHeartbeats 4200000 in
 /-- In the mixed estimate the first remainder has inverse-spacing
 profile. Subsequent remainders preserve it and the output-gradient
 Hölder row cancels it. -/
@@ -100,8 +100,7 @@ theorem vector_mixed_holder_right_neumann
       (ContinuousLinearMap.proj i : Forms →L[ℂ] (Fine → Mat))
   let Qc := LinearMap.toContinuousLinearMap Q
   have hSum : HasSum v (fun x => (ζ x : ℂ) • Q (Z f) i x) :=
-    ((E.comp Qc).comp (ContinuousLinearMap.apply ℂ Forms f)).hasSum
-      (summable_geometric_of_norm_lt_one hNorm).hasSum
+    NeumannSeries.hasSum_map hNorm ((E.comp Qc).comp (ContinuousLinearMap.apply ℂ Forms f))
   refine (holderNorm_hasSum_le_majorant U (S.toDomSeq.sc y.1) β v _ hSum M hMaj hM₁ hHolder).trans_eq ?_
   rw [hMaj.tsum_eq_zero_add]
   change M₀ + ∑' n : ℕ, K * r ^ n = _

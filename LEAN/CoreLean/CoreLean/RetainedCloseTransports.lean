@@ -236,8 +236,6 @@ theorem pair_ratio_bound {n : ℕ} [NeZero n] (V₀ V : Config N n)
     (hol_isU hV _) (hol_isU hV _) (hol_isU hV₀ _) (hol_isU hV₀ _)
   refine hDist.trans ((add_le_add (add_le_add hMove hBase) hMove').trans_eq ?_)
   ring
-
-set_option maxHeartbeats 350000 in
 /-- The manuscript's close-transport lemma on actual local fields, including existence
 of the canonical means. The radius can be decreased to share it with the other estimates
 for moves of the transports. -/

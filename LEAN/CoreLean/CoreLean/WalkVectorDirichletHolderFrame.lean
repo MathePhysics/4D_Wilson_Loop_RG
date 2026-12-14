@@ -118,9 +118,6 @@ theorem vector_holder_pair_scale_zero (U : Config N (SequenceAverages.N0 S)) (v 
   refine (norm_sub_le _ _).trans ?_
   exact (add_le_add (ht.trans (mul_le_mul_of_nonneg_left (hM i x' hx'₀) hA))
     (hM i x (by omega))).trans_eq (by ring)
-
-
-set_option maxHeartbeats 2600000 in
 -- Bound transport paths by their distance from the nonzero endpoint.
 /-- Compare the local Hölder norm of a cutoff signed gradient with the norm
 in the unitary gauge frame. The support of the cutoff and wide retained

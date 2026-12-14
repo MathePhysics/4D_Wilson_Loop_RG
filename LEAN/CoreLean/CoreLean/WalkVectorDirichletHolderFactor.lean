@@ -66,8 +66,6 @@ private theorem signed_holder_site_gradient (U : Config N (SequenceAverages.N0 S
       _ = _ := by simp only [signedHolderGradientShift, Bool.false_eq_true, ite_false]; ring
   · simpa only [vectorSignedDiff, ite_true, vectorDfw_apply, signedHolderGradientShift, mul_one]
       using hF i ν z
-
-set_option maxHeartbeats 3600000 in
 -- Put the site and block-centre decay estimates into the same normalization.
 /-- The pointwise cube kernels give value and signed-gradient suprema on an
 enlarged block, and a local Hölder modulus for the undifferentiated field. -/
@@ -197,10 +195,6 @@ theorem clipped_vector_signed_holder_value_profile
     dsimp only [s, B]
     unfold aB
     ring
-
-
-
-set_option maxHeartbeats 3600000 in
 -- Put the site and block-centre decay estimates into the same normalization.
 /-- The pointwise cube kernels give value and forward-gradient suprema on an
 enlarged block, and a local Hölder modulus for the undifferentiated field. -/
@@ -254,8 +248,6 @@ def ClippedVectorSignedGradientHolderKernel (T : SeqDom) (U : Config N (Sequence
 abbrev ClippedVectorGradientHolderKernel (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
     (P : Module.End ℂ (Form1 N (SequenceAverages.N0 T))) (β ρ B : ℝ) : Prop :=
   ClippedVectorSignedGradientHolderKernel T U P true β ρ B
-
-set_option maxHeartbeats 3500000 in
 -- Apply the separately normalized value and derivative estimates after the cutoff split.
 /-- A local signed gradient with both cutoff terms included. The source may
 already have been multiplied by the input cutoff. -/
@@ -328,8 +320,6 @@ theorem clipped_vector_signed_cutoff_holder
   change B * (Z₁ + Zβ₁) * s * E * m + Z₁ * (H * s * E * m) +
     (Z₂ * (C * s ^ 2 * E * m) + A * Zβ₂ * (M * s ^ 2 * E * m)) = _
   ring
-
-set_option maxHeartbeats 3500000 in
 -- Apply the separately normalized value and derivative estimates after the cutoff split.
 /-- A local forward gradient with both cutoff terms included. The source may
 already have been multiplied by the input cutoff. -/
@@ -367,8 +357,6 @@ theorem clipped_vector_forward_cutoff_holder
 
 
 open WalkBridge PartitionUnity SFBox SFBox.SeqDomBox CompressedInverse SequenceOperators
-
-set_option maxHeartbeats 3200000 in
 -- Normalize the small-field coefficient to the signed block row.
 /-- Instantiate the signed Hölder kernel on an actual retained cube. The
 smallness threshold absorbs the transport comparison into the last term. -/

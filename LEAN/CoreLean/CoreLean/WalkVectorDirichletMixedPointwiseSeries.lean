@@ -1,4 +1,5 @@
 import CoreLean.WalkVectorDirichletHolderMixedSeries
+import CoreLean.NeumannSeries
 
 /-! Pointwise convergence of the mixed right series. -/
 
@@ -15,7 +16,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
 
-set_option maxHeartbeats 4500000 in
 /-- The mixed Neumann series with an inverse-spacing first remainder
 converges absolutely at each site. The final gradient row cancels
 the inverse spacing. -/
@@ -112,8 +112,7 @@ theorem vector_mixed_pointwise_right_neumann
     (ContinuousLinearMap.proj i : Forms →L[ℂ] (Fine → Mat))
   let Qc := LinearMap.toContinuousLinearMap Q
   have hSum : HasSum v (Q (Z f) i x) :=
-    ((E₀.comp Qc).comp (ContinuousLinearMap.apply ℂ Forms f)).hasSum
-      (summable_geometric_of_norm_lt_one hNorm).hasSum
+    NeumannSeries.hasSum_map hNorm ((E₀.comp Qc).comp (ContinuousLinearMap.apply ℂ Forms f))
   change ‖Q (Z f) i x‖ ≤ _
   rw [← hSum.tsum_eq]
   refine (norm_tsum_le_tsum_norm hNS).trans ((hNS.tsum_le_tsum hTerm hMaj).trans_eq ?_)

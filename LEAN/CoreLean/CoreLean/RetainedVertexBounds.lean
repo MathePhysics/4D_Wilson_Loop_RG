@@ -33,9 +33,6 @@ private theorem norm_half_smul (X : Mat) : ‖(1 / 2 : ℂ) • X‖ = 1 / 2 * �
 
 private theorem norm_two_smul (X : Mat) : ‖(2 : ℂ) • X‖ = 2 * ‖X‖ := by
   rw [norm_smul, Complex.norm_ofNat]
-
-set_option maxRecDepth 5500 in
-set_option maxHeartbeats 10000000 in
 -- Use the shortened local vector and gradient coefficients and the exact curvature stencils.
 /-- The physical sharp bounds for all three vertex coefficients. -/
 theorem retained_vertex_physical_bounds (V : Config N (SequenceAverages.N0 S))

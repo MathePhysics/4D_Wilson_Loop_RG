@@ -88,8 +88,6 @@ def RetainedVectorSchauderTheorem {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ)
             (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u)) →
         RetainedVectorSchauderClaims hG
           (AverageHolo.moveC U (truncD S (S.ef ⁻¹' Set.univ) A)) r β qQ BS
-
-set_option maxHeartbeats 2300000 in
 -- Use a source array with only one nonzero directional component.
 /-- The vector Green value and gradient for a single backward source,
 evaluated on any determining block. -/

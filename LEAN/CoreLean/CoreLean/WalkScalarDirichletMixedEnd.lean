@@ -148,8 +148,6 @@ theorem scalar_dirichlet_commE_frame_L2 (U : Config N (SequenceAverages.N0 S))
   have hframe := scalar_dirichlet_commE_frame_at hM hR hme heM hD U hM₃ hq F hy hx (hgR x hxg) f
   simp only [hmul, RegularAverages.hs2_smul]
   exact congrArg (fun r : ℝ => ‖(g x : ℂ)‖ ^ 2 * r) hframe
-
-set_option maxHeartbeats 4700000 in
 /-- A source derivative of the retained last factor costs one inverse
 spacing and one inverse large-block size. Both signs use the same
 estimate, with the weight supported on the retained part of the block. -/
@@ -296,8 +294,6 @@ theorem scalar_dirichlet_walk_end_Dd_L2 (U : Config N (SequenceAverages.N0 S))
         (mul_nonneg (mul_nonneg (by positivity) hC₀) (Real.sqrt_nonneg _))
         (mul_nonneg hA₀ hB)
     _ = _ := by unfold KED k₁ k₂ p; ring
-
-set_option maxHeartbeats 3000000 in
 /-- The commutator estimate without a source difference. Only the
 second differences on the support of the output weight are used. -/
 theorem scalar_L2_E_on {T : SeqDom} {D : Set (Site (SequenceAverages.N0 T))}
@@ -369,8 +365,6 @@ theorem scalar_L2_E_on {T : SeqDom} {D : Set (Site (SequenceAverages.N0 T))}
     change 12 * T.L * (e * Hw) * (2 * Csc T N * (a * T.L * n')) ≤ _
     refine (mul_le_mul_of_nonneg_left hcoeff (by dsimp only [e]; positivity)).trans_eq ?_
     ring
-
-set_option maxHeartbeats 4200000 in
 /-- Each intermediate scalar factor has an inverse large-block size
 in the L² norms multiplied by the block spacing. -/
 theorem scalar_dirichlet_walk_interior_L2 (U : Config N (SequenceAverages.N0 S))

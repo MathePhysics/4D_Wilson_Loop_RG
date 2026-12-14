@@ -233,8 +233,6 @@ lemma inR_corner {h nl : ℕ} {μ ν : Fin 4} (hμν : μ ≠ ν) {a b : ℤ} (h
       simp only [Pi.single_eq_same, Pi.single_eq_of_ne h1, or_true, ↓reduceIte, mul_zero, zero_add]
       constructor <;> nlinarith
     · simp [h1, h2]
-
-set_option maxHeartbeats 2000000 in
 /-- **`prop:regular-averages`(ii)**: let `0 ≤ i < j`, `n = j - i`, `L = 2h + 1 ≥ 3`, and let the gauge fields
 `V_l` on `T^{(i+l)}` be the iterated averages `V_{l+1} = M(V_l)` on the bonds of `T^{(i+l+1)}` with ends in
 the blocks of order `n - l - 1` of the corners of the plaquette `p'` of `T^{(j)}` (first corner at the

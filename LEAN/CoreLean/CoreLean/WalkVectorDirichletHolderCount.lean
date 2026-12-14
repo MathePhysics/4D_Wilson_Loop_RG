@@ -32,8 +32,6 @@ theorem holderCutoffCube_scales (hM3 : 3 ≤ S.mM) (y : Bp S)
   have hNear' : dist (S.ef y.1) (cubeC hM hR (q := q)) ≤ 10 * sM S q.1 := by
     linarith only [hNear, sM_pos (S := S) q.1]
   exact ⟨sc_ge_of_near hM hR hIn hNear', sc_le_of_near hM hR hIn hNear'⟩
-
-set_option maxHeartbeats 1900000 in
 -- Bound the scales and locate the cube centre in each coordinate.
 /-- The enlarged block and one-bond stencil can meet at most 48 walk cubes. -/
 theorem card_holderCutoffCubes_le (hM3 : 3 ≤ S.mM) (y : Bp S) :

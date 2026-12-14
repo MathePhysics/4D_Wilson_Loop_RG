@@ -56,8 +56,6 @@ def ClippedVectorSignedSourceHolderKernel (T : SeqDom) (U : Config N (SequenceAv
         holderNorm T.L (T.toDomSeq.sc y.1) U β
           (fun (_ : Unit) x => (ζ x : ℂ) • P (vectorSignedDiff d (SequenceAverages.a0 T : ℂ) U ν J) i x) ≤
           B * (Z₀ + Zβ) * (SequenceAverages.a0 T * aB T y) * Real.exp (-(ρ * T.dF y.1 p.1)) * m + F
-
-set_option maxHeartbeats 2600000 in
 -- Spend half the local decay in summing the original determining blocks.
 /-- On the enlarged output block the pointwise source-gradient estimate
 has one physical spacing. The shifted input of a forward stencil uses
@@ -179,9 +177,6 @@ theorem clipped_vector_signed_source_enlarged_profile (U : Config N (SequenceAve
         congr 1
         ring]
       ring
-
-
-set_option maxHeartbeats 3700000 in
 -- Bound the differentiated source and the cutoff-slope source separately.
 /-- Both cutoff terms of the clipped signed-source Hölder row. The factor
 `t * s` in the second term is the cutoff slope times the output spacing. -/
@@ -285,8 +280,6 @@ theorem clipped_vector_signed_source_cutoff_holder
 
 
 open WalkBridge PartitionUnity SFBox SFBox.SeqDomBox CompressedInverse SequenceOperators
-
-set_option maxHeartbeats 3300000 in
 -- Put the transport correction of the small-field estimate into the input bound.
 /-- The clipped source Hölder kernel follows from either signed
 small-field estimate and the smallness of the frame correction. -/

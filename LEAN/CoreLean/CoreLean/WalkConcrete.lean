@@ -50,8 +50,6 @@ lemma inverse_toCLM_apply (S : SeqDom) (U : Config N (SequenceAverages.N0 S)) (h
   have hinj : Function.Injective (DeltaS S.toDomSeq U (Wf S U)) := by
     rw [← hw]; exact (Module.End.isUnit_iff _).1 w.isUnit |>.1
   exact hinj (h1.trans h2.symm)
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks` for the concrete `G'` (Dirichlet domain the torus)**: under the hypotheses of `walks_wide`, for a gauge
 field `U₀` with values in `G` and transports `W_𝐔` in `G^c` on the blocks (`lem:block-average-transports`),
 `G'f = a₀²π((Σ_n Σ_{q₀} Σ_{walks} walk term)f)`. -/

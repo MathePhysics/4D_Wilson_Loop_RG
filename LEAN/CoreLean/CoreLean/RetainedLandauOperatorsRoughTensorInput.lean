@@ -20,9 +20,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 -- The full Lie projection commutes with each transported difference.
 /-- The retained inverse absorbs the Lie projection on each component
 of its tensor divergence source. -/
@@ -57,9 +54,6 @@ theorem retained_landau_cinv_divergence_compress {G : GaugeGroup N} (hG : G.LieI
     _ = F (piF1 hG D (P f)) := (cinv_P (T := T) (piF1_idem hG D) _).symm
     _ = F (piF1 hG D f) := congrArg F (piF1_D_univ hG D f)
     _ = _ := cinv_P (T := T) (piF1_idem hG D) f
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2400000 in
 -- Any determining block meeting the input support has at most one larger scale.
 /-- The enlarged-block source contributes its input spacing to the given
 integer power in the corresponding fine weight. -/

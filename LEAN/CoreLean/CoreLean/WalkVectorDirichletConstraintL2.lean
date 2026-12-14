@@ -25,8 +25,6 @@ noncomputable def constraintCutoffComm (U : Config N (SequenceAverages.N0 S))
     (h : Fine → ℝ) : Op :=
   let Q := SequenceAverages.constraintOp S (fun _ => True) (fun W => LogM (W : Mat)) U 1
   HL h * Q - Q * HL h
-
-set_option maxHeartbeats 1400000 in
 -- The cutoff gain is summed over the at most 24 averaging boxes through a bond.
 /-- The constraint commutator costs one inverse block spacing and one
 power of the physical cutoff slope. -/
@@ -115,8 +113,6 @@ theorem n2_restr_finset (Y : Finset Fine) (v : Forms) :
     by_cases hx : x ∈ Y <;> simp [restr, hx, hs2, ntr]
   simp_rw [he]
   rw [← Finset.sum_filter, show (Finset.univ.filter fun x => x ∈ Y) = Y by ext x; simp]
-
-set_option maxHeartbeats 2000000 in
 -- Apply the finite-dimensional interpolation lemma to the antisymmetric commutator.
 /-- The constraint commutator on a pair of blocks is bounded in the
 Hilbert–Schmidt norm by the geometric mean of the two row bounds.
@@ -209,8 +205,6 @@ theorem constraint_cutoff_comm_zero_far (U : Config N (SequenceAverages.N0 S)) (
     rw [hv₀, hh₀, smul_zero, sub_zero]
   · have hx' : x ∉ (↑(block(y.1)) : Set Fine) := hx
     simp only [restr, if_neg hx', Pi.zero_apply]
-
-set_option maxHeartbeats 3600000 in
 -- The block sum uses the exact locality of the averaging boxes and the spacing ratio.
 /-- The constraint contribution to the differentiated remainder for a
 field with one physical power of block spacing in its local values.
@@ -351,8 +345,6 @@ theorem constraint_cutoff_comm_block_profile_l2 (U : Config N (SequenceAverages.
 
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3200000 in
 -- If the output scale is too large, the cutoff vanishes on every box through the block.
 /-- The constraint contribution with the actual retained cube cutoff.
 Its block Hilbert–Schmidt norm gains (M^{-1}) at the inverse output

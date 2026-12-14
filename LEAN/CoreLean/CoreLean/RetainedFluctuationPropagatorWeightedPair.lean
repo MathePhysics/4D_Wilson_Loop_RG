@@ -54,9 +54,6 @@ def retainedFluctuationBlockCoefficient
     (4 * Bback + Real.exp (ρ * (8 * L + 2)) * Bcut * (B * (4 * Bfine)))
   let C₇ := 2 * ((L : ℝ) ^ (4 : ℝ) * max (768 * Bβ * (1 + Zβ)) (2 * B'₀) * c) * ψCoeff
   (L : ℝ)^3 * (Bfine + C₆ + C₇)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5200000 in
 -- Use the same order-three source in the fine cutoff and in the layer response.
 /-- The final two block bounds from the ordinary weighted Green and lift
 estimates at one pair. The corrected cutoff estimate is derived here. -/

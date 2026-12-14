@@ -50,8 +50,6 @@ local notation "T₀" => DeltaP S d.inN d.log d.U d.aa
 local notation "GpD" => Gp S hG d.inN d.log d.U d.aa d.ΩD
 local notation "Qp" => Qpseq S d.inN d.log d.U
 local notation "Qps" => QpseqStar S d.inN d.log d.U
-
-set_option maxHeartbeats 1900000 in
 -- The scalar constraint and its transpose use different dependent index types.
 /-- The compressed scalar inverse commutes with conjugate transposition
 at a real gauge field with conjugation-preserving averages. -/
@@ -106,8 +104,6 @@ theorem GpD_cstar_of_scalar_averages
     funext x
     exact (Matrix.conjTranspose_add _ _).symm
   exact cinv_commutes P₀ T₀ starValues (piF0_idem hG d.ΩD) hK0 hP₀ hT₀ v
-
-set_option maxHeartbeats 2500000 in
 -- The scalar constraint, compression and transpose use different dependent index types.
 /-- The compressed scalar projection preserves Hermitian fields if the
 scalar average and its transpose commute with conjugate transposition. -/

@@ -31,7 +31,6 @@ private theorem elliptic_plaquette_near (T : SeqDom)
     (dinf_add_unit_le T y x ν).trans (by omega)⟩
 
 open scoped Classical in
-set_option maxHeartbeats 2100000 in
 -- The boxes through a bond have scale within one of the initial site.
 /-- At the sites read by the elliptic operator both the scale and the
 weighted distance are controlled by the observation site. -/
@@ -68,7 +67,6 @@ theorem elliptic_stencil_scale_distance (T : SeqDom)
     linarith
 
 open scoped Classical in
-set_option maxHeartbeats 5000000 in
 -- The scale factors of the constraint contribution cancel using the 24-box bound.
 /-- The local elliptic commutator with explicit scaled value, gradient
 and curvature bounds on its stencil. -/
@@ -203,7 +201,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 
 open scoped Classical in
-set_option maxHeartbeats 5300000 in
 -- The cutoff slope at the scale of the observation site is bounded by L over M.
 /-- The elliptic commutator in the retained vector remainder, from the
 local vector Green profiles and the regional curvature and averaging bounds. -/
@@ -382,7 +379,6 @@ theorem vector_dirichlet_elliptic_bound_of_site_profiles_local
 
 
 open scoped Classical in
-set_option maxHeartbeats 5300000 in
 -- The cutoff slope at the scale of the observation site is bounded by L over M.
 /-- The elliptic commutator in the retained vector remainder, from the
 local vector Green profiles and the regional curvature and averaging bounds. -/
@@ -453,7 +449,6 @@ theorem vector_dirichlet_elliptic_bound_of_site_profiles
 
 
 open scoped Classical in
-set_option maxHeartbeats 3300000 in
 -- The cutoff and the original source block agree with a single clipped source block.
 /-- The forward elliptic contribution on a retained bond, for a
 single-block input to the actual clipped vector Green operator. -/

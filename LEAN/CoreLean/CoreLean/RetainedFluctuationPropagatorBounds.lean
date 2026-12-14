@@ -24,8 +24,6 @@ set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "weight[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
-
-set_option maxRecDepth 4096 in
 /-- The retained compression of the average in the layer order-one norm. -/
 theorem retainedFluctuation_Q_weighted_value {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
@@ -56,9 +54,6 @@ theorem retainedFluctuation_Q_weighted_value {G : GaugeGroup N} (hG : G.LieInput
       LinearMap.pi_apply, dite_eq_right hc, LinearMap.zero_apply, norm_zero, mul_zero]
     dsimp only [averagingWeightLoss]
     positivity
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- The weights on the fine and layer fields match at the retained average.
 /-- The weighted layer term of the fluctuation covariance follows from
 the weighted fine Green and minimiser estimates. -/
@@ -89,9 +84,6 @@ theorem retainedFluctuation_layer_term_weighted {G : GaugeGroup N} (hG : G.LieIn
   have hQ := retainedFluctuation_Q_weighted_value hG ΩD V hρ hK hRM hRow base (F f) hP
     (mul_nonneg hBv hM) hValue
   exact hMinimiser _ _ (by dsimp only [averagingWeightLoss]; positivity) hQ
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Apply the arbitrary-source contraction after estimating the uncorrected response.
 /-- The corrected Green response to a supported scalar gradient in the
 weighted field norm, using the relative inverse bound. -/
@@ -140,9 +132,6 @@ theorem retainedFluctuation_weighted_gradient_response {G : GaugeGroup N} (hG : 
     exact ⟨hv.1.trans (hScale' _ _ hFirst), fun b κ => (hv.2 b κ).trans (hScale' _ _ hSecond)⟩
   rw [hComp]
   exact ((hRel _).trans (mul_le_mul_of_nonneg_left hG₀ (by norm_num))).trans_eq (by dsimp only [K]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Absorb the cubed source spacing by half the original rate.
 /-- A bound of the weighted field response gives the physical value
 and gradient block bounds at a quarter of the layer decay rate. -/

@@ -20,7 +20,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
-set_option maxHeartbeats 3100000 in
 -- Each source determining point belongs to at most 48 cutoffs.
 /-- The cube bounds give the global order-zero block kernel. -/
 theorem blockDirichlet_remainder_bound (U : Config N (SequenceAverages.N0 S))
@@ -79,13 +78,12 @@ theorem blockDirichlet_remainder_bound (U : Config N (SequenceAverages.N0 S))
   refine ⟨fun hy => (hy (Finset.mem_univ y)).elim, fun _ => ?_⟩
   have he : (R * E) f y.1 = -(∑ q, (Rq q * E) f y.1) := by
     dsimp only [R]
-    rw [neg_mul, Finset.sum_mul, LinearMap.neg_apply, LinearMap.sum_apply, Pi.neg_apply,
-      Finset.sum_apply]
+    rw [Module.End.mul_apply, LinearMap.neg_apply, LinearMap.sum_apply, Pi.neg_apply, Finset.sum_apply]
+    rfl
   change ‖(R * E) f y.1‖ ≤ _
   rw [he, norm_neg]
   simpa only [nrmD, Finset.sum_apply, Nat.cast_ofNat] using (hbb f y).2 (Finset.mem_univ y)
 
-set_option maxHeartbeats 4100000 in
 -- The algebraic first remainder controls the support of the norm estimate.
 /-- The order-zero block bound controls the operator norm on the data corner. -/
 theorem blockDirichlet_remainder_norm_of_bound (U : Config N (SequenceAverages.N0 S))
@@ -161,7 +159,6 @@ theorem blockDirichlet_remainder_norm_of_bound (U : Config N (SequenceAverages.N
     rw [← he, norm_zero]
     positivity
 
-set_option maxHeartbeats 4100000 in
 -- The algebraic first remainder controls the support of the norm estimate.
 /-- Uniform order-zero cube bounds give a norm bound of the actual
 compressed block remainder, with at most 48 cubes at each input point. -/
@@ -191,7 +188,6 @@ theorem blockDirichlet_remainder_norm (U : Config N (SequenceAverages.N0 S))
   exact blockDirichlet_remainder_norm_of_bound hM hR hme heM hD hG U (by positivity : 0 ≤ 48 * b) hsum hKl
     (blockDirichlet_remainder_bound hM hR hme heM hD hG U hM3 hb hterm)
 
-set_option maxHeartbeats 4400000 in
 -- The algebraic summands share the same right cutoff and data corner.
 /-- The three cube estimates combine to give the global block kernel. -/
 theorem blockDirichlet_remainder_bound_of_terms (U : Config N (SequenceAverages.N0 S))
@@ -252,7 +248,6 @@ theorem blockDirichlet_remainder_bound_of_terms (U : Config N (SequenceAverages.
   intro f y
   exact h f y
 
-set_option maxHeartbeats 4400000 in
 -- The algebraic summands share the same right cutoff and data corner.
 /-- A common block rate and a scalar bound on the three cube constants
 give strict contraction of the compressed Dirichlet block remainder. -/

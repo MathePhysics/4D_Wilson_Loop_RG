@@ -67,8 +67,6 @@ lemma hs2_zero0 : hs2 (0 : Matrix (Fin N) (Fin N) ℂ) = 0 := by simp [hs2, ntr]
 
 lemma nsq_zero4 : (∑ μ : Fin 4, nsq (fun (_ : Fin 1) => (0 : Matrix (Fin N) (Fin N) ℂ))) = 0 := by
   simp [nsq, hs2, ntr]
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(iv), `‖gFλ‖₂`**, in the frame. -/
 theorem L2_F {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1)
@@ -98,8 +96,6 @@ theorem L2_F {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) 
   have hCs := Hb.hCs
   have hL : (0 : ℝ) ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y' := by positivity
   gcongr
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-units`(iv), `‖gD_{𝐔,ρ}Fλ‖₂`**, in the frame, with `|∂_ρh| ≤ m₁` everywhere. -/
 theorem L2_DF_fw {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}
@@ -247,8 +243,6 @@ section FrameE
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 3200000 in
 /-- **The commutator with `𝒩` in `L²`**: for `g` supported in `Δ(y)`, `|g| ≤ G_g`, and `|h(x) - h(x')| ≤ m₃` on
 `Δ(y)`, `‖g(h𝒩u - 𝒩(hu))‖₂ ≤ G_g·4Na_j^{-2}m₃‖u‖_{2,Δ(y)}`. -/
 theorem L2_Ncomm {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -336,8 +330,6 @@ lemma hmul_commE_eq {n : ℕ} [NeZero n] (S : Blocks.DomSeq n) (U : Config N n)
   refine Finset.sum_congr rfl fun μ _ => ?_
   push_cast
   simp only [smul_add, smul_smul]
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:walk-units`(iv), `‖gEλ‖₂`**, `E = K'(h)G'h`, in the frame: with `|∂^{±}_μh| ≤ m₁`, `|∂_μ∂^*_μh| ≤ m₂`
 everywhere and `|h(x) - h(x')| ≤ m₃` on `Δ(y)`,
 `‖gEλ‖₂ ≤ (4(15Lm₁ + m₂a_j) + 4Nm₃a_j^{-1})G_ge^{2δ}e^{-δd(y, y')}C_*e^{2δ}a_{j'}‖λ‖₂`. -/

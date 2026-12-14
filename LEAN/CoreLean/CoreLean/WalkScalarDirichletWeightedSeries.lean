@@ -1,6 +1,7 @@
 import CoreLean.WalkScalarDirichletKernel
 import CoreLean.SFDirichletExist
 import CoreLean.WalkGRemainder
+import CoreLean.NeumannSeries
 
 /-! The exponential source profile persists through the scalar
 Dirichlet Neumann series. -/
@@ -58,7 +59,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Form" => Fine → Mat
 
-set_option maxHeartbeats 3800000 in
 -- The scalar series converges in operator norm before evaluation at a site.
 /-- An output map applied to the scalar Green operator preserves the
 weighted bound of the mapped first approximation, times the geometric
@@ -144,7 +144,7 @@ theorem scalar_dirichlet_green_profile_of_first_approx (U : Config N (SequenceAv
   have hgeom := summable_geometric_of_lt_one hr₀ hr₁
   have hbound := hgeom.mul_left (b * (m * w (bc S.toDomSeq x)))
   have hnorm := Summable.of_nonneg_of_le (fun n => norm_nonneg _) hterms hbound
-  have hEv := (Ev.hasSum (summable_geometric_of_norm_lt_one hRn).hasSum).tsum_eq
+  have hEv := (NeumannSeries.hasSum_map hRn Ev).tsum_eq
   change ‖A (cinv P Δ f) x‖ ≤ b * (m * w (bc S.toDomSeq x)) / (1 - r)
   have hvalue : A (cinv P Δ f) x = ∑' n, Ev (R ^ n) := by
     rw [hinv]
@@ -157,7 +157,6 @@ theorem scalar_dirichlet_green_profile_of_first_approx (U : Config N (SequenceAv
       Summable.tsum_le_tsum hterms hnorm hbound
     _ = _ := by rw [tsum_mul_left, tsum_geometric_of_lt_one hr₀ hr₁, div_eq_mul_inv]
 
-set_option maxHeartbeats 3800000 in
 -- The scalar series converges in operator norm before evaluation at a site.
 /-- The global scalar Green operator on a Dirichlet domain preserves
 exponential decay from any fixed source block. Its coefficient is the
@@ -235,7 +234,6 @@ theorem clipped_block_green_values (T : SeqDom) (D : Set (Site (SequenceAverages
     (mul_le_mul_of_nonneg_left (clipped_frame_block_values T D U F y' hy' f hm hf hsupp x)
       (by positivity))
 
-set_option maxHeartbeats 2000000 in
 -- The Lie-algebra projection is applied after the scalar walk series.
 /-- The block scalar propagator is invertible on retained data sources
 and inherits the exponential profile after projecting to the

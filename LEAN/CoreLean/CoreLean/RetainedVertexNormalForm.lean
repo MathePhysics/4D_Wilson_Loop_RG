@@ -38,9 +38,6 @@ private theorem DfwY (V : Config N (SequenceAverages.N0 S))
   rw [show (fun y => (I * a) • A i y) + (fun y => I • lam y) =
     (fun y => (I * a) • A i y + I • lam y) from rfl, Dfw_add'', Dfw_smul', Dfw_smul',
     mul_smul, vertex_aDfw, ← smul_add]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Recombine the two products of the differentiated scalar coefficient.
 /-- The term of the potential in the gradient coefficient. -/
 theorem retained_vertex_kpsi (V : Config N (SequenceAverages.N0 S)) (A : Forms)
@@ -64,8 +61,6 @@ theorem retained_vertex_kpsi (V : Config N (SequenceAverages.N0 S)) (A : Forms)
     brk_smul_left, brk_smul_right, brk, Matrix.sub_mul, Matrix.mul_sub, Matrix.add_mul, Matrix.mul_add,
     Matrix.smul_mul, Matrix.mul_smul, Matrix.neg_mul, Matrix.mul_neg, smul_sub, smul_add, mul_smul]
   module
-
-set_option maxRecDepth 4096 in
 /-- The first-index tensor term uses the transported field at the forward endpoint. -/
 theorem retained_vertex_kK1 (V : Config N (SequenceAverages.N0 S)) (A : Forms)
     (lam : Scalars) (K : TwoForms) (i : Fin 4) (x : Fine) :
@@ -77,9 +72,6 @@ theorem retained_vertex_kK1 (V : Config N (SequenceAverages.N0 S)) (A : Forms)
   · rw [vertex_aDfw, brk_sub_left]
     abel
   · rfl
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 -- Remove the two copies of the same derivative at the output site.
 /-- The second-index tensor term after subtracting its two equal local pieces. -/
 theorem retained_vertex_kK2 (V : Config N (SequenceAverages.N0 S)) (A : Forms)
@@ -109,9 +101,6 @@ theorem retained_vertex_kK2 (V : Config N (SequenceAverages.N0 S)) (A : Forms)
       brk_add_left, brk_sub_left, smul_add, smul_sub]
     abel
   · rfl
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4100000 in
 -- Expand the two source differences and combine the terms with the same source.
 /-- The local vector coefficient as transports of single source values. -/
 theorem retained_vertex_mTilde (V : Config N (SequenceAverages.N0 S)) (K : TwoForms)

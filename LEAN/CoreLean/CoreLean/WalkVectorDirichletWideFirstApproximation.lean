@@ -39,8 +39,6 @@ private theorem clipped_one_sided_source_rate_mono {T : SeqDom} {U : Config N (S
   exact (hK y p hy i ν J m hm hJ hJm ζ Z₀ Zβ F hZ₀ hZβ hζ hF).trans (add_le_add he le_rfl)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4800 in
-set_option maxHeartbeats 5000000 in
 -- The pointwise, one-sided, and mixed local bounds come from one extension.
 /-- The mixed first-approximation bound holds uniformly on the original
 determining blocks from the wide-field hypotheses. -/

@@ -48,8 +48,6 @@ lemma blkPart_P [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
   have e := hs_Ad_unitary (hu x') (Ad (u x')⁻¹ (μ x'))
   rw [← Ad_mul, mul_inv_cancel, Ad_one] at e
   exact e.symm
-
-set_option maxHeartbeats 12800000 in
 /-- **From the frame to the given sequence in the Hölder norms, with the locality on `P`.** -/
 theorem S_level_HP [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -125,8 +123,6 @@ theorem S_level_HP [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
   · simp only [hΛdef]
   · refine Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_left ?_ hδ))
     exact dF_cube_ge hM hR hme heM hq (le_refl 0 |>.trans (by norm_num)) y z
-
-set_option maxHeartbeats 12800000 in
 /-- **From the frame to the given sequence at a site, with the locality on `P`.** -/
 theorem S_level_VP [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)

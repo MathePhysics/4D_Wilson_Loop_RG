@@ -30,8 +30,6 @@ private theorem projection_mixed_coefficient_eq {S : SeqDom} {a c bL bC bR : ℝ
   unfold projectionMixedCoefficient
   field_simp
   ring
-
-set_option maxHeartbeats 4800000 in
 /-- The two derivatives of the global scalar projection have an order-minus-two
 bound whose coefficient is independent of the fine spacing and cube size. -/
 theorem block_dirichlet_projection_Dfw_Dbw_uniform (U : Config N (SequenceAverages.N0 S))

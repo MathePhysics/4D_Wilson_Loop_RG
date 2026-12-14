@@ -121,8 +121,6 @@ private theorem holderNorm_sub_le_mixed (U : Config N (SequenceAverages.N0 S))
   rw [he]
   exact (mul_le_mul_of_nonneg_left (norm_sub_le _ _) hw).trans
     (by rw [mul_add]; exact add_le_add h₁ h₂)
-
-set_option maxHeartbeats 6200000 in
 /-- The leading mixed term and the two cutoff errors in the local
 Hölder estimate. The source-cutoff error uses the full existing
 output-gradient row. -/
@@ -231,9 +229,6 @@ theorem clipped_vector_mixed_cutoff_holder
     (hLead.trans (add_le_add hMain hOut)) hErr).trans_eq ?_)
   dsimp only [s, W, E, dB]
   ring
-
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 8000000 in
 /-- Instantiate the mixed Hölder and pointwise kernel on a retained
 cube with a regular gauge agreeing on the retained links. The smallness
 threshold works for every interior exponent. -/

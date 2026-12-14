@@ -150,7 +150,6 @@ lemma lift_blk {y x : Site NF} (hx : x ∈ Blk S.toDomSeq (jj y) y) (hj : 1 ≤ 
     rw [hoff, abs_mul, abs_of_pos (inv_pos.2 hL0), inv_mul_le_iff₀ hL0, mul_one, ← Int.cast_abs]
     exact_mod_cast hint
 
-set_option maxHeartbeats 1600000 in
 /-- **The sum over the block of `y` is at most the sum over the lifts in `Q₁`** at which the second difference
 `∂_κ∂_ν` is formed (`j(y) ≥ 1`). -/
 lemma sum_blk_le_QF {y : Site NF} (hj : 1 ≤ jj y) (F : Site NF → ℝ) (hF : ∀ x, 0 ≤ F x) (κ ν : Fin 4) :
@@ -198,7 +197,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the block of `y`, `j(y) ≥ 2`** (`lem:sf-local`(iv) about `y` in the fine units,
 `g = 0`): `‖∂∂u‖_{2,Δ(y)} ≤ ‖f + 𝓕u‖_{2,Q₂} + (25C_𝒩 + 2¹¹)a⁻²‖u‖_{2,Q_{8+2L}} + 2¹¹a⁻¹‖∂u‖_{2,Q₂}`. -/
 theorem box_second [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hj : 2 ≤ jj y) :
@@ -422,7 +420,6 @@ lemma eF_diff_le (μ : Fin 4) (x : Site NF) :
         rw [← mul_assoc, hE, one_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_left hsum (by positivity)
 
-set_option maxHeartbeats 1600000 in
 /-- **The first differences on `Q₂` about `y`** (`j(y) ≥ 2`) by the weighted norms:
 `‖∂u‖_{2,Q₂} ≤ 75e^Le^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem box_du {y : Site NF} (hj : 2 ≤ jj y) :
@@ -515,7 +512,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **The data `f + 𝓕u` on `Q₂` about `y`** (`j(y) ≥ 2`): `‖f + 𝓕u‖_{2,Q₂} ≤ 2(25e^Le^{-φ(y)}‖e^φf‖₂ +
 25C_*C_𝓕L³e^La_j^{-1}e^{-φ(y)}‖e^φu‖_w)`, by `eq:sf-far-term` and `|Q₂| ≤ 5⁴a_j⁴`. -/
 theorem box_f [NeZero N] {y : Site NF} (hj : 2 ≤ jj y) :
@@ -644,7 +640,6 @@ theorem box_f [NeZero N] {y : Site NF} (hj : 2 ≤ jj y) :
     _ ≤ 2 * (√Xf + √Yf) := h2
     _ ≤ _ := by gcongr
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the block of `y`, `j(y) ≥ 2`, by the weighted norms** (`g = 0`):
 `‖∂∂u‖_{2,Δ(y)} ≤ 50e^Le^{-φ(y)}‖e^φf‖₂ + K_{2b}a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem box_second_w [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hj : 2 ≤ jj y) :
@@ -814,7 +809,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **The second differences on the block of `y`, `j(y) ≤ 1`**: each is a difference of two first differences
 at sites within two steps of the block, so `‖∂∂u‖_{2,Δ(y)} ≤ 48La_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem blk_second_low {y : Site NF} (hy : y ∈ detB S.toDomSeq) (hj : jj y ≤ 1) :
@@ -896,7 +890,6 @@ theorem blk_second_low {y : Site NF} (hy : y ∈ detB S.toDomSeq) (hj : jj y ≤
     _ ≤ (S.L * c⁻¹) ^ 2 * (E ^ 2 * (48 * (√(dN S v) + √(wN S v))) ^ 2) := le_mul_of_one_le_left (by positivity) hLc2
     _ = _ := by ring
 
-set_option maxHeartbeats 3200000 in
 /-- **The covariant second differences at a site of the block of `y`**: with `v = e^φu`, `A_μ = |∂_μv|²` and
 `B = a_{j(·)}^{-2}|v|²`, `|D_{𝐔,κ}D_{𝐔,ν}u(x)| ≤ |∂_κ∂_νu(x)| + La_j^{-1}e^{-φ(y)}(A_ν(x + e_κ)^{1/2} +
 2B(x + e_κ + e_ν)^{1/2} + A_κ(x + e_ν)^{1/2} + B(x + e_ν)^{1/2})`, by `D_{𝐔,μ} = ∂_μ + (Ad_{𝐔(·,·+e_μ)} - 1)`,
@@ -1072,7 +1065,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 3200000 in
 /-- **The covariant second differences on the block of `y`**:
 `‖∇∇u‖_{2,Δ(y)} ≤ 2‖∂∂u‖_{2,Δ(y)} + 27La_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w)`. -/
 theorem blk_DD [NeZero N] {y : Site NF} (hy : y ∈ detB S.toDomSeq) :
@@ -1121,7 +1113,7 @@ theorem blk_DD [NeZero N] {y : Site NF} (hy : y ∈ detB S.toDomSeq) :
     have hd2 := Real.sq_sqrt (nsq_nonneg fun k => d2 S κ ν u k x)
     set bb := a1 + 2 * b2 + a3 + b4
     have hbb : bb ^ 2 ≤ 4 * (a1 ^ 2 + 4 * b2 ^ 2 + a3 ^ 2 + b4 ^ 2) := by
-      nlinarith [sq_nonneg (a1 - 2 * b2), sq_nonneg (a1 - a3), sq_nonneg (a1 - b4), sq_nonneg (2 * b2 - a3),
+      nlinarith only [sq_nonneg (a1 - 2 * b2), sq_nonneg (a1 - a3), sq_nonneg (a1 - b4), sq_nonneg (2 * b2 - a3),
         sq_nonneg (2 * b2 - b4), sq_nonneg (a3 - b4)]
     have h2 := pow_le_pow_left₀ h0 h 2
     rw [hDD] at h2
@@ -1129,8 +1121,11 @@ theorem blk_DD [NeZero N] {y : Site NF} (hy : y ∈ detB S.toDomSeq) :
     calc nsq (fun k => Dfw 1 (cfgX X) κ (Dfw 1 (cfgX X) ν (u k)) x)
         ≤ (√(nsq fun k => d2 S κ ν u k x) + q * bb) ^ 2 := h2
       _ ≤ 2 * (√(nsq fun k => d2 S κ ν u k x)) ^ 2 + 2 * (q ^ 2 * bb ^ 2) := by
-          nlinarith [sq_nonneg (√(nsq fun k => d2 S κ ν u k x) - q * bb)]
-      _ ≤ _ := by rw [hd2]; nlinarith [sq_nonneg q]
+          nlinarith only [sq_nonneg (√(nsq fun k => d2 S κ ν u k x) - q * bb)]
+      _ ≤ _ := by
+          rw [hd2]
+          have k := mul_le_mul_of_nonneg_left hbb (sq_nonneg q)
+          linarith only [k]
   -- the sums
   have hshiftA : ∀ (μ : Fin 4) (c' : Site NF), ∑ x, A μ (x + c') = ∑ x, A μ x := fun μ c' =>
     sum_shift_site S (A μ) c'
@@ -1175,13 +1170,15 @@ theorem blk_DD [NeZero N] {y : Site NF} (hy : y ∈ detB S.toDomSeq) :
   have hsw := Real.sqrt_nonneg (wN S v)
   have hss := Real.sqrt_nonneg Sd
   have key : 8 * (8 * dN S v + 80 * wN S v) ≤ (27 * (√(dN S v) + √(wN S v))) ^ 2 := by
-    nlinarith [e1, e2, mul_nonneg hsd hsw]
+    nlinarith only [e1, e2, mul_nonneg hsd hsw]
   have hq2 : 8 * q ^ 2 * (8 * dN S v + 80 * wN S v) ≤ (q * (27 * (√(dN S v) + √(wN S v)))) ^ 2 := by
-    rw [mul_pow]; nlinarith [sq_nonneg q]
+    rw [mul_pow]
+    have k := mul_le_mul_of_nonneg_left key (sq_nonneg q)
+    linarith only [k]
   have hT : 0 ≤ q * (27 * (√(dN S v) + √(wN S v))) := by positivity
   calc 2 * Sd + 8 * q ^ 2 * (8 * dN S v + 80 * wN S v)
       ≤ (2 * √Sd + q * (27 * (√(dN S v) + √(wN S v)))) ^ 2 := by
-        nlinarith [mul_nonneg hss hT]
+        nlinarith only [hq2, e3, mul_nonneg hss hT, hSd]
     _ = _ := by simp only [q]; ring
 
 end SFBHyp
@@ -1201,7 +1198,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **(vi), the second group, `‖h∇∇u‖₂`, in the fine model** (`g = 0`): for `h` supported in `Δ(y)`,
 `‖h∇∇u‖₂ ≤ ‖h‖_∞(100e^Le^{-φ(y)}‖e^φf‖₂ + K_{dd}a_j^{-1}e^{-φ(y)}(‖∂(e^φu)‖₂ + ‖e^φu‖_w))`. -/
 theorem l2_second [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hy : y ∈ detB S.toDomSeq)
@@ -1307,7 +1303,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
 
-set_option maxHeartbeats 1600000 in
 /-- **(vi), the second group, `‖h∇∇u‖₂ ≤ K₂^{L²}‖h‖_∞e^{-(7/8)δ₁d(y, y')}‖f‖₂`**, in the fine model, for `g = 0`,
 `f` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem l2_second_f [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y : Site NF} (hy : y ∈ detB S.toDomSeq)
@@ -1390,7 +1385,6 @@ lemma Dfw_one_smul (U : Config N NF) (μ : Fin 4) (c : ℂ) (w : Site NF → Mat
     Dfw 1 U μ (c • w) = c • Dfw 1 U μ w := by
   funext z; simp only [Dfw, Pi.smul_apply, Ad_smul, inv_one, one_smul, smul_sub]
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖h∇∇G'λ‖₂`, on the torus**: for `λ` supported in `Δ(y')` and `h`
 supported in `Δ(y)` with `|h| ≤ ‖h‖_∞`, `‖h∇∇G'λ‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δd(y, y')}‖λ‖₂`, the differences at the
 spacing `a₀` (`C_* = 4NL⁴ + 72L`, `C_𝒩 = 4NL⁴`). -/
@@ -1455,7 +1449,6 @@ theorem Gp_l2_second_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
   simp only [e5]
   exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun κ _ => Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 1600000 in
 /-- **`‖h∇∇GJ‖₂` at the concrete operator `G`** from `VecHyp`: for `J` supported in `Δ(y')` and `h` supported in
 `Δ(y)`, `‖h∇∇GJ‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δ₁d(y, y')}‖J‖₂`, the differences at the spacing `a₀`. -/
 theorem Gs_l2_second_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}

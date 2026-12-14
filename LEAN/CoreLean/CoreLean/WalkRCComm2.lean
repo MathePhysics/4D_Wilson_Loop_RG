@@ -59,7 +59,6 @@ lemma sum_BpT_le (F : Site (SequenceAverages.N0 S) → ℝ) (hF0 : ∀ z, 0 ≤ 
         exact (detB_near_iff hM hR hq hme heM (hFs z hz0)).1 hzT
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **The commutator part of `R_C`**: `[χ_□X_□, h_□]C'_□h_□` has the block bound
 `(c_□L⁴b_X C_hL/M · 2/ρ · √N K_c, 0, ½min{ρ/2, θ})` from `ptsB(□)` to `𝐁`. -/

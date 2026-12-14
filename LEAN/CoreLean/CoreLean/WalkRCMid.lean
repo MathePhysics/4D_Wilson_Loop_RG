@@ -39,7 +39,6 @@ def DqL (U : Config N (SequenceAverages.N0 S)) : Module.End ℂ (Site (SequenceA
         Gp' (cubeT hM hR hq hme heM).toDomSeq U (Wf (cubeT hM hR hq hme heM) U) (cubeD (S := S) hM hR hq hme heM))
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 /-- **The kernel of `χ_□(X - Y_□)` on the inputs supported in the support of `h_□`.** -/
 theorem RC_mid_on [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (hπG : ∀ v, piF0 hG Set.univ (Ring.inverse (DeltaC S U) v) = Ring.inverse (DeltaC S U) (piF0 hG Set.univ v))
@@ -218,7 +217,6 @@ theorem RC_mid_on [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N 
         ring
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **The middle part `χ_□(X - Y_□)h_□C'_□h_□` of `R_C`**: `RC_mid_on` composed with the kernel of `h_□C'_□h_□`
 (`hCh_kernel_pts`) by `lem:composition` on the inputs supported in the support of `h_□` (`BB_comp_on`). -/

@@ -66,9 +66,6 @@ theorem VectorWalkPointwiseClaims.mono (S : SeqDom) {G : GaugeGroup N} (hG : G.L
   · intro hp A hA hJH
     exact ((h p J m hm hJ b d i κ ν x).2 hp A hA hJH).trans
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC' hE) (add_nonneg hA hm))
-
-set_option maxRecDepth 6500 in
-set_option maxHeartbeats 5700000 in
 /-- One choice of thresholds and rate suffices for the pointwise vector
 estimates. The mixed source bound is measured in the real background
 transports. -/

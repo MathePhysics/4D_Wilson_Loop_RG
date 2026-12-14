@@ -60,8 +60,6 @@ lemma pairForm1_adj_ff (a : ℂ) (U : Config N NF) (κ ν : Fin 4) (A B : Form1 
   simp only [pairForm1_apply', hw]
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [pair0_Dfw_r, pair0_Dfw_r]
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇∇^*K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_fwbw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -220,10 +218,6 @@ theorem Gs_l2_dual_fwbw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : 
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇^*∇K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_bwfw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -382,10 +376,6 @@ theorem Gs_l2_dual_bwfw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : 
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the interchanged form `‖hG∇∇K‖₂` at the concrete operator `G`**: for `K = (K_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, by duality from `Gs_l2_second_bw_of` with `y` and `y'` exchanged. -/
 theorem Gs_l2_dual_fwfw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : Fin 4 → Site NF → Mat}
@@ -544,10 +534,6 @@ theorem Gs_l2_dual_fwfw_of [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {X : 
     nlinarith [mul_lt_mul_of_pos_left hcon (lt_of_le_of_lt hR hcon)]
   calc √W2 ≤ Kc * E7 * Hh * Λ := this
     _ = Hh * (Kc * E7 * Λ) := by ring
-
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇∇^*K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_fwbw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -624,9 +610,6 @@ theorem Gs_l2_dual_fwbw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
   have hMc := Mc_isUnit S X (Wf S (cfgX X)) hT
   exact fun {_ _} hy hy' {_ _} hHh hhs hhb {_} hKs =>
     Gs_l2_dual_fwbw_of S V hU ha hGs hUc hW hK hT hMc hy hy' hHh hhs hhb hKs
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇^*∇K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
@@ -703,9 +686,6 @@ theorem Gs_l2_dual_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : 
   have hMc := Mc_isUnit S X (Wf S (cfgX X)) hT
   exact fun {_ _} hy hy' {_ _} hHh hhs hhb {_} hKs =>
     Gs_l2_dual_bwfw_of S V hU ha hGs hUc hW hK hT hMc hy hy' hHh hhs hhb hKs
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG∇∇K‖₂` for `G` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `K = (K_{κν})` supported in `Δ(y')` and `h` supported in `Δ(y)`. -/
 theorem Gs_l2_dual_fwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :

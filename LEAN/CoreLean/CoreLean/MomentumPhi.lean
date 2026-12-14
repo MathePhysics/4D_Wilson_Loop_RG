@@ -196,8 +196,6 @@ lemma shift_range {r : ℕ} {p : Fin 4 → ℝ} (hp : ∀ μ, |p μ| ≤ π) {m 
   rw [abs_mul, abs_of_pos (by positivity), one_div_mul_eq_div, div_le_iff₀ (by positivity)]
   push_cast
   linarith
-
-set_option maxHeartbeats 1000000 in
 /-- **`prop:momentum-space`(iii)**: for `n = L^k = 2r + 1`, `|p'_μ| ≤ π` and `p' ≠ 0`,
 `(2/π)¹² ≤ Δ₀(p')φ_μ(p') ≤ π²/4 + π²(4(π²/3 - 1))⁴`. The lower bound is the term `l = 0`: the factors of `u_k(p')` and
 `v_μ(p')` are at least `2/π`, and `Δ(p') ≤ |p'|² ≤ (π²/4)Δ₀(p')`. For the upper bound the term `l = 0` is at most

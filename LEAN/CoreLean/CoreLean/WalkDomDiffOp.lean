@@ -24,8 +24,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`lem:domain-difference`(iii), the bound of `A(G' - G'_□)g`** for a continuous linear `A` (in the core,
 `𝒟 = D_{𝐔,μ}`, `D^*_{𝐔,μ}`), from its inputs: the block bound `b_G` of `AG'` in place of that of `G'`. -/

@@ -114,8 +114,6 @@ theorem gauge_apriori_ambient {G : GaugeGroup N} (hG : G.LieInput)
     ring
   exact gauge_apriori_regional_of_first_order hG hGc hconn hRM hRM' hWide U₀ A hA
     hα₀ hα₁ hα₂ hSmall₀' hCurrent hQuad' hδ hK hU₀ hMoved hGauge hVal hGreen hFirst
-
-set_option maxHeartbeats 1600000 in
 -- The layer rows and remainders use the same base chart on every bond.
 /-- Part (i) of the induction, with the retained propagator estimates at the base field. -/
 theorem retained_landau_apriori_of_global_green (G : GaugeGroup N) (hG : G.LieInput)

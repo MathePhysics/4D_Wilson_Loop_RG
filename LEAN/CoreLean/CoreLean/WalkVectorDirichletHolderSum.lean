@@ -14,8 +14,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 2500000 in
 -- Insert the ordinary block partition into the argument of the linear map.
 /-- An exponential Hölder block row extends to sources with a weighted
 supremum profile at half the row decay rate. -/
@@ -74,8 +72,6 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3800000 in
 -- Restrict the cube sum to the enlarged output block and its signed stencil.
 /-- The gradient Hölder estimate of the first approximation from its
 individual retained cube estimates. -/
@@ -148,9 +144,6 @@ theorem vector_dirichlet_first_approx_signed_gradient_holder
   rw [Finset.sum_const, nsmul_eq_mul]
   have hc : (I.card : ℝ) ≤ 48 := by exact_mod_cast card_holderCutoffCubes_le hM hR hM3 y
   exact (mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq (by ring)
-
-
-set_option maxHeartbeats 3800000 in
 -- Restrict the cube sum to the enlarged output block and its forward stencil.
 /-- The gradient Hölder estimate of the first approximation from its
 individual retained cube estimates. -/
@@ -180,8 +173,6 @@ theorem vector_dirichlet_first_approx_gradient_holder
       hσ hσρ hB hsum ζ hζ J hm hJ hRows)
 
 open SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 4700000 in
 -- Evaluate the inverse series on each transported pair of the Hölder norm.
 /-- The gradient of the full compressed inverse inherits the Hölder
 bound from its individual clipped cube estimates. The seminorms of
@@ -266,8 +257,6 @@ theorem vector_dirichlet_green_signed_gradient_holder_of_remainder
   refine ⟨h.1, ?_⟩
   rw [hInv]
   exact h.2
-
-set_option maxHeartbeats 4700000 in
 -- Evaluate the inverse series on each transported pair of the Hölder norm.
 /-- The gradient of the full compressed inverse inherits the Hölder
 bound from its individual clipped cube estimates. The seminorms of

@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
 /-- The contraction compares the two Green responses to every source.
 In particular there is no need to treat the scalar-gradient source as
 an order-minus-three value source in the corrected estimate. -/
@@ -42,9 +40,6 @@ private theorem norm_two_sub_le {W : Type*} [Sub W] (norm : W → ℝ)
     (hSub : ∀ x y, norm (x - y) ≤ norm x + norm y) (v g l : W) :
     norm (v - g - l) ≤ (norm v + norm g) + norm l := by
   exact (hSub (v - g) l).trans (add_le_add (hSub v g) le_rfl)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Evaluate the supported covariance as its three weighted responses.
 /-- The two correcting terms and the fine Green bound combine in the actual
 weighted field-and-gradient norm of the supported covariance. -/

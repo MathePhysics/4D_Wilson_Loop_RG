@@ -40,8 +40,6 @@ noncomputable def vectorTransposedRemainderHolderCoefficient (L N : ℕ)
   let c₁ := cV * l ^ 2 * c * (c * l ^ 4 * (bQ * K₁ * Real.exp (4 * γ) * 4))
   let p₁ := 16 * cV * l ^ 2 * c * (bI + bO * (8 * l ^ 3 / (2 * ρ)))
   48 * (N : ℝ) * (e₀ + p₁ + c₁)
-
-set_option maxHeartbeats 10000000 in
 /-- The transposed remainder Hölder row follows from the local
 regular gauges, Green kernels and order-minus-two projection bounds.
 Its coefficient is uniform in the source block and has the

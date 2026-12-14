@@ -7,8 +7,6 @@ namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldBlocks SFBounds Transports
 open scoped Matrix.Norms.L2Operator
-
-set_option maxHeartbeats 1700000 in
 /-- For unitary transports, short pairs are controlled by the seminorm
 at the original scale and long pairs by the supremum of the field. -/
 theorem holderNorm_global_of_block {N n : ℕ} [NeZero n] {ι : Type*} [Finite ι]
@@ -51,8 +49,6 @@ theorem holderNorm_global_of_block {N n : ℕ} [NeZero n] {ι : Type*} [Finite �
     have hD : ‖Ad (U.hol path) (f i z) - f i x‖ ≤ 2 * F := by
       exact (norm_sub_le _ _).trans ((add_le_add ((hT path _).trans (hSup i z)) (hSup i x)).trans_eq (by ring))
     exact (mul_le_of_le_one_left (norm_nonneg _) htβ).trans (hD.trans (le_add_of_nonneg_left hH))
-
-set_option maxHeartbeats 2400000 in
 /-- A cutoff scalar field controls its supremum at the block scale.
 Its global Hölder norm in the real background transports has the
 corresponding ratio of the two spacings. -/
@@ -122,8 +118,6 @@ def RetainedWalkHolderTransferClaims {N : ℕ} [NeZero N]
     (∀ H : ℝ, 0 ≤ H → holderNorm S.L j U₀ β v ≤ H →
       holderNorm S.L j U₀ β v + ‖f‖ ≤ 2 * H ∧
       holderNorm S.L S.k U₀ β v ≤ h ^ (-β) * (3 * H))
-
-set_option maxHeartbeats 2700000 in
 /-- Wide-field regularity supplies both transport comparisons and the
 local-to-global Hölder conversion. -/
 theorem retained_walk_holder_transfer {N : ℕ} [NeZero N] (S : SeqDom) (G : GaugeGroup N)

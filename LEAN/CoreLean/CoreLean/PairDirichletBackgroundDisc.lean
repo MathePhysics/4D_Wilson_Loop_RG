@@ -34,8 +34,6 @@ theorem regCovFieldOn_scale {S : SeqDom} {E : Set (Site (SequenceAverages.N0 S))
       _ = ‖z‖ * (((S.L : ℝ)^j)^2 * ‖Ad (U ρ x) (X κ (x + unit _ ρ)) - X κ x‖) := by
         simp only [Pi.smul_apply, Ad_smul, ← smul_sub, norm_smul, mul_left_comm]
       _ ≤ _ := mul_le_mul_of_nonneg_left h (norm_nonneg _)
-
-set_option maxHeartbeats 2400000 in
 -- The uniform cutoff must accommodate the largest relative field on the disc.
 /-- The retained (Q) and (G_D) are analytic along the background disc,
 and the bound on the rows of (Q) holds throughout that same disc. -/
@@ -90,8 +88,6 @@ theorem retained_background_disc_analytic_and_rows (G : GaugeGroup N) (hGc : IsC
   exact ⟨fun F => (hQz F).comp_of_eq hLine rfl, fun F => (hGz F).comp_of_eq hLine rfl,
     hRow S hSL hR hn hWide U α₀ hα₀ hU hReg (z • X) hXz (‖z‖ * α) hαz hRegz
       (hSmallz.trans ((min_le_right _ _).trans (min_le_right _ _)))⟩
-
-set_option maxHeartbeats 3000000 in
 -- Both the analytic and physical conclusions must hold on the whole disc with common parameters.
 /-- The wide background disc has a single decay rate and physical
 propagator constants, with analytic averages and Green operators

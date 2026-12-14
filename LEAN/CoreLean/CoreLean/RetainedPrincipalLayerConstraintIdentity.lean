@@ -187,8 +187,6 @@ private theorem layerConfig_data_eq_averaged_of_layer (S : SeqDom) (T : Cfg[S])
   simp only [layerConfig, dite_eq_left hLayer, layerData]
   change averaged S T n μ (crd S n (levelPoint S n x)) = averaged S T n μ x
   rw [levelCoordinates S hn x]
-
-set_option maxHeartbeats 750000 in
 -- The exterior block is read in the preceding layer at both orientations.
 private theorem principalRepresentativeEndpointFactor_eq_exterior (S : SeqDom)
     (U₀ W : Cfg[S]) (hTop : PrincipalTopFormula S U₀ W) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
@@ -255,8 +253,6 @@ private theorem principalRepresentativeEndpointFactor_eq_at_layer_end (S : SeqDo
     | succ n =>
       exact principalRepresentativeEndpointFactor_eq_exterior S U₀ W hTop hRM
         (Nat.lt_of_succ_le hj) (hSize n (Nat.lt_of_succ_le hj)) hp hΩ (hIn.resolve_left hΩ) hNear
-
-set_option maxHeartbeats 800000 in
 -- The positive layer bond uses the same endpoint assertion at both ends.
 private theorem principalLayerConstraintIdentityAt_of_top (S : SeqDom) (U₀ : Cfg[S])
     (A : Forms[S]) (c : LBond S)

@@ -23,9 +23,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3300000 in
 -- Use the mixed entry of the projection, with the derivative on the kernel.
 /-- The determining-site projection of a divergence can be bounded without
 first differences of its input. -/
@@ -88,8 +85,6 @@ theorem retained_landau_projection_divergence_weighted {G : GaugeGroup N} (hG : 
       conv_lhs => rw [hSumF, map_sum, Finset.sum_apply]
     _ ≤ ∑ _i : Fin 4, C * K := (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => hLocal i)
     _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]; dsimp only [C]; ring
-
-set_option maxRecDepth 4096 in
 /-- Separate the raw divergence and its projected contribution in the gauge function. -/
 theorem retained_landau_gauge_function_split {G : GaugeGroup N} (hG : G.LieInput)
     (d : Data S N) (A : Forms) :
@@ -100,9 +95,6 @@ theorem retained_landau_gauge_function_split {G : GaugeGroup N} (hG : G.LieInput
   intro F P f
   change F (piF0 hG d.ΩD f - P f) = F f - F (P f)
   rw [map_sub, (Gp_supp S hG d.U d.aa d.ΩD d.inN d.log f).2]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2700000 in
 -- Apply the rough divergence estimate directly to the first term and the plain estimate to the projected term.
 /-- The gauge value and the projected part of its signed gradient are
 controlled by values of the source, without derivatives of that source. -/
@@ -172,9 +164,6 @@ theorem retained_landau_gauge_rough_value {G : GaugeGroup N} (hG : G.LieInput)
     have hh := hGgrad b κ
     rw [show (-2 : ℝ) + 1 = -1 by norm_num, Real.rpow_neg_one] at hh
     exact hh.trans_eq (by dsimp only [B]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3300000 in
 -- Sum the actual mixed kernel bound on the same determining partition as the rough value.
 /-- The mixed scalar Green gradient in a weighted norm with cutoff
 Hölder input. This controls the remaining term in the rough gauge gradient. -/

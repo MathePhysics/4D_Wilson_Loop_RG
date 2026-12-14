@@ -36,9 +36,6 @@ def VectorWalkFullHolderClaims (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (β + ε ≤ 1 → ∀ H : ℝ, 0 ≤ H →
       (∀ i, holderNorm S.L (S.toDomSeq.sc z.1) U₀ (β + ε) (fun (_ : Unit) x => J i x) ≤ H) →
       ScalarCutoffHolderBound U₀ V y β (cut (D₁ (F Jd))) (C' * E * (H + m)))
-
-set_option maxRecDepth 5200 in
-set_option maxHeartbeats 2900000 in
 /-- The real cutoff estimate also bounds the supremum. The shared
 transport comparison transfers the local estimate to the complex field,
 and the largest-scale estimate retains its physical spacing factor. -/

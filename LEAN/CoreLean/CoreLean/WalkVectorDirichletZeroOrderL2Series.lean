@@ -1,4 +1,5 @@
 import CoreLean.WalkVectorDirichletL2Series
+import CoreLean.NeumannSeries
 
 /-! Order-zero weighted block convolution and the corresponding Neumann bound. -/
 
@@ -15,7 +16,6 @@ local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 
 omit [NeZero N] in
-set_option maxHeartbeats 1800000 in
 /-- Apply an exponentially decaying order-zero block kernel to an
 order-zero weighted Hilbert–Schmidt profile. -/
 theorem vector_operator_l2_profile (R : Op)
@@ -61,7 +61,6 @@ theorem vector_operator_l2_profile (R : Op)
   rw [← Finset.mul_sum]
   exact (mul_le_mul_of_nonneg_left hsum (by dsimp only [E]; positivity)).trans_eq (by ring)
 
-set_option maxHeartbeats 2000000 in
 /-- The Neumann sum retains the order-zero weighted block profile. -/
 theorem vector_remainder_neumann_l2_profile (R : Op)
     {b δ τ c M : ℝ} (hb : 0 ≤ b) (hτ : 0 ≤ τ) (hc : 0 ≤ c) (hM : 0 ≤ M)
@@ -86,7 +85,7 @@ theorem vector_remainder_neumann_l2_profile (R : Op)
   have hW : 0 ≤ W := mul_nonneg hM (Real.exp_nonneg _)
   have hGeom := summable_geometric_of_lt_one hθ hSmall
   have hSum : HasSum (fun n : ℕ => (T ^ n) f) (Z f) :=
-    ev.hasSum (summable_geometric_of_norm_lt_one hR).hasSum
+    NeumannSeries.hasSum_map hR ev
   have hPow (n : ℕ) (z : Bp S) :
       n2 (restr (↑(block(z.1)) : Set Fine) ((T ^ n) f)) ≤ (θ ^ n * M) * E z := by
     induction n generalizing z with

@@ -28,8 +28,6 @@ noncomputable def scalarMixedHolderCoeff (T S : SeqDom) (N : ℕ)
   let P := scalarFirstHolderCoeff T S N δ α β C₁ C₂ Z I
   let E := (1 + 12 * S.L * α) * KHu T N δ α β (Km1 S C₁) (Km2 S C₁ C₂) * (Z + I)
   max (max 0 E) (P * S.L * (B_e / B_w))
-
-set_option maxHeartbeats 4500000 in
 -- The same mixed chain controls all positive lengths. The empty walk is the local inverse factor.
 /-- The mixed scalar walk estimate in the transported output Hölder norm on a
 retained block, for positive output exponents below one. -/

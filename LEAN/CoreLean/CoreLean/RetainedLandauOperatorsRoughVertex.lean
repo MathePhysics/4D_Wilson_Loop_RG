@@ -19,9 +19,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- Feed the three quantities of the manuscript's rough input norm to the existing vertex source bound.
 /-- At an unsplit current the weighted scalar-potential and vector-source
 estimates use the field, the gauge function and its derivative alone. -/

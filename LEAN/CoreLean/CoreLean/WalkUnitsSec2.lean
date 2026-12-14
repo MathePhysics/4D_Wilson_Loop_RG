@@ -39,8 +39,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 3200000 in
 /-- **`|G'f(x)|`** for `f` supported within `2a_{j(y')}` of `y'`. -/
 theorem near_vals {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -56,8 +54,6 @@ theorem near_vals {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
     (fun w hw l hl Λ' hΛ' hlb => (H.values hy hw hx hΛ' hl hlb).trans (le_of_eq (by ring))) hΛ hfs hfb
   refine h.trans (le_of_eq ?_)
   unfold NSf; ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`|𝒟G'f(x)|`** for `f` supported within `2a_{j(y')}` of `y'`, either kind. -/
 theorem near_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' x : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -100,8 +96,6 @@ theorem near_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
     (by positivity) hblk hΛ hfs hfb
   refine h.trans (le_of_eq ?_)
   unfold NSf; ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`|G'𝒟'g(x)|`** for `g` supported in `Δ̃(y')`, either kind: the source is `D^*` of `g` or of
 `-Ad_{𝐔(·, · + e_ν)}g(· + e_ν)` (`Dfw_eq_Dbw`), supported within `2a_{j(y')}` of `y'`. -/
 theorem near_Dstar {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -161,8 +155,6 @@ theorem near_Dstar {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
     (by positivity) hblk (by positivity) hg's hg'b
   refine h.trans (le_of_eq ?_)
   unfold NSf; ring
-
-set_option maxHeartbeats 3200000 in
 /-- **The source `(∂_𝒟h)T_𝒟λ`** of `λ` supported in `Δ̃(y')`: supported within `2a_{j(y')}` of `y'`, bounded by
 `2m₁Λ`. -/
 lemma mu_bounds {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -255,8 +247,6 @@ lemma hmul_mod (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| �
     hs (hmul h lam a - hmul h lam b) ≤
       (Λm + m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y' * Λ) * ((d1 a b : ℝ) / (T.L : ℝ) ^ (T.toDomSeq).sc y') ^ β :=
   hmul_mod_le_one h hh1 hm1 hβ0 (hβ1.trans (by norm_num)) hbd hmod a b hab
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iii), `|𝒟F𝒟'λ(x)|`**, in the frame, differences of either kinds, for `λ` supported in
 `Δ̃(y')`, bounded by `Λ`, with the modulus `Λ_m` at the scale `j(y')` and the exponent `β ≤ 1/2`. -/
 theorem sup_DFD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -313,9 +303,6 @@ theorem sup_DFD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
     ((RegularAverages.hs_sub_le' _ _).trans (add_le_add bC bD))
   refine (hs_add_le _ _).trans ((add_le_add t1 t2).trans (le_of_eq ?_))
   ring
-
-
-set_option maxHeartbeats 3200000 in
 /-- **The commutator `K'(h)u` at a site** from the bounds of `u` in the block of the site and of its differences at
 the site (`DeltaS_comm_bound`, the transports by `WBound`). -/
 theorem commE_site_u {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -354,8 +341,6 @@ theorem commE_site_u {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
     exact hv _ hφ
   · rw [hscx, abs_of_nonneg (mul_nonneg (aseq_pos one_pos _ _).le (by positivity))]
     exact mul_le_of_le_one_left (by positivity) (aseq_le_one _ _)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iii), `|E𝒟'λ(x)|`**, `E = K'(h)G'h`, in the frame, either kind, for `λ` as in `sup_DFD`:
 `E𝒟'λ = K'(h)(v₁ - v₂)` with the values of `v₁ - v₂` in the block of `x` (`near_Dstar`, `near_vals`) and its
 differences at `x` (`sec_v1`, `near_grad`). -/

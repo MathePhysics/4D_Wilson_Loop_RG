@@ -46,7 +46,6 @@ lemma lieW_dec (hG : G.LieInput) :
   simp only [Submodule.coe_add, Submodule.coe_smul]
   rw [← map_smul, ← map_add, ← hAB, LinearEquiv.apply_symm_apply]
 
-set_option synthInstance.maxHeartbeats 400000 in
 /-- Hypothesis (b) of `lem:kernel-inverse` for `𝔤 ⊂ 𝔤^c`: if `T₀` maps `𝔤`-valued functions to
 `𝔤`-valued functions and `Re⟨μ, T₀μ⟩ ≥ γ‖μ‖²` for `𝔤`-valued `μ`, then this holds for all
 `𝔤^c`-valued `μ`. -/

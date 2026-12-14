@@ -19,8 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 5000000 in
 /-- With a uniform upper bound for the positive-exponent coefficient, the
 first scalar walk derivative has a common local bound at every exponent
 in the prescribed closed interval and for every cutoff. -/

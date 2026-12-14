@@ -15,8 +15,6 @@ open Filter Topology
 variable {N : ℕ} [NeZero N]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2600000 in
 -- The matrix-valued links and the transports appear in finite sums.
 /-- The scalar operator is analytic where the links and the averaging
 transports used in its blocks are analytic. -/
@@ -68,8 +66,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 2800000 in
 -- The global commutator is restricted to the sites where its cutoff stencil can contribute.
 /-- The retained commutator factor is the local commutator restricted
 to its output blocks. -/
@@ -120,7 +116,6 @@ theorem scalar_dirichlet_commutator_local_expression (U : Config N (SequenceAver
     rw [ite_eq_right hn, ite_eq_right hn']
 
 omit [NeZero N] [NormedSpace ℂ E] in
-set_option maxHeartbeats 2900000 in
 -- One uniform neighbourhood controls the finitely many values and difference stencils.
 private theorem regFieldOn_eventually_of_continuous (T : SeqDom)
     (D : Set (Site (SequenceAverages.N0 T))) (Y : E → Form1 N (SequenceAverages.N0 T)) (p₀ : E)
@@ -163,7 +158,6 @@ private theorem regFieldOn_eventually_of_continuous (T : SeqDom)
     linarith only [hr, hd, hp μ x, hp μ (x + unit _ ν)]
 
 omit [NeZero N] in
-set_option maxHeartbeats 4100000 in
 -- The local logarithm is the BCH chart applied after undoing the fixed unitary gauge.
 /-- Represent a relative holomorphic perturbation of a configuration
 in the fixed small-field chart of its clipped cube. -/
@@ -252,8 +246,6 @@ omit [NeZero N] in
 private lemma eclm_sub_scalar (A B : Op) : eclm (A - B) = eclm A - eclm B := by
   ext f
   rfl
-
-set_option maxHeartbeats 3300000 in
 -- Product analyticity is applied after replacing the commutator by its local expression.
 /-- A clipped inverse and its retained commutator are analytic when
 the scalar operator of the local sequence is analytic at an invertible kernel. -/
@@ -294,8 +286,6 @@ theorem scalar_dirichlet_factors_analyticAt_of_local (U : E → Config N (Sequen
     simp only [hLocal, WalksG.Kp, eclm_mul, eclm_sub_scalar]
     exact analyticAt_const.mul
       (((analyticAt_const.mul hΔ).sub (hΔ.mul analyticAt_const)).mul hKa |>.mul analyticAt_const)
-
-set_option maxHeartbeats 7400000 in
 -- The relative chart and the reference cube use the same fixed gauge near the clip.
 /-- A scalar walk factor is holomorphic in relative exponential
 coordinates at a configuration small on its enlarged cube. -/
@@ -445,8 +435,6 @@ private lemma eclm_list_prod_scalar {V : Type*} [NormedAddCommGroup V] [NormedSp
   | nil => exact eclm_one
   | cons q l ih =>
       simp only [List.map_cons, List.prod_cons, eclm_mul, ih]
-
-set_option maxHeartbeats 3900000 in
 -- The word is a finite product of analytic operators read on its enlarged cubes.
 /-- The concrete retained scalar walk is holomorphic in relative
 exponential coordinates at every configuration small on its cubes. -/

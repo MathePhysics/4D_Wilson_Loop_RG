@@ -1,4 +1,5 @@
 import CoreLean.WalkVectorDirichletGradientSeries
+import CoreLean.NeumannSeries
 
 /-! Weighted supremum estimates for the undifferentiated vector Green series. -/
 
@@ -19,7 +20,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
-set_option maxHeartbeats 2400000 in
 /-- The cutoff value rows summed over the retained cubes. -/
 theorem vector_dirichlet_first_approx_value_single (U : Config N (SequenceAverages.N0 S))
     (hM3 : 3 ≤ S.mM)
@@ -84,7 +84,6 @@ theorem vector_dirichlet_first_approx_value_single (U : Config N (SequenceAverag
       y ∈ ptsB hM hR q).card : ℕ) : ℝ) ≤ 48 := by exact_mod_cast card_ptsB_le hM hR hM3 y
   exact (mul_le_mul_of_nonneg_right hc hb).trans_eq (by dsimp only [b, B, dB, y]; ring)
 
-set_option maxHeartbeats 2600000 in
 /-- The vector first approximation preserves a weighted source profile,
 with two powers of the physical output spacing. -/
 theorem vector_dirichlet_first_approx_value_weighted (U : Config N (SequenceAverages.N0 S))
@@ -156,7 +155,6 @@ theorem vector_dirichlet_first_approx_value_weighted (U : Config N (SequenceAver
       exact mul_le_mul_of_nonneg_left (hsum y) (by positivity)
     _ = _ := by dsimp only [A, a, dB, y]; ring
 
-set_option maxHeartbeats 3500000 in
 /-- The full vector Neumann inverse in the undifferentiated weighted norm.
 Its series is absolutely summable at each bond. -/
 theorem vector_dirichlet_green_value_weighted (U : Config N (SequenceAverages.N0 S))
@@ -242,7 +240,7 @@ theorem vector_dirichlet_green_value_weighted (U : Config N (SequenceAverages.N0
   have hvalue : (cinv P Δ J) i x = ∑' n, Ev (Rc ^ n) := by
     rw [hInverse]
     change Ev (∑' n, Rc ^ n) = _
-    exact (Ev.hasSum (summable_geometric_of_norm_lt_one hRn).hasSum).tsum_eq.symm
+    exact (NeumannSeries.hasSum_map hRn Ev).tsum_eq.symm
   change ‖(cinv P Δ J) i x‖ ≤ _
   rw [hvalue]
   calc

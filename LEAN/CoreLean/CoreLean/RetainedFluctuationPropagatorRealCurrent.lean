@@ -40,8 +40,6 @@ theorem retainedFluctuation_current_hermitian {G : GaugeGroup N} (hG : G.LieInpu
     simp [hμ, Dbw, Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
       SmallFieldDecay.Ad_conjTranspose hU, hCurv, Config.val, aC]
   · simp [hμ]
-
-set_option maxRecDepth 4096 in
 /-- The uncorrected compressed precision preserves real supported forms. -/
 theorem retainedFluctuation_uncorrected_precision_real {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S))
@@ -56,8 +54,6 @@ theorem retainedFluctuation_uncorrected_precision_real {G : GaugeGroup N} (hG : 
   intro P Δ A hA
   exact ⟨piF1_idem hG _ _, retained_landau_uncorrected_precision_real hG ΩD V hV hW
     hUnits.1 hUnits.2.1 hQ A hA.2⟩
-
-set_option maxRecDepth 4096 in
 /-- The first-order compressed precision preserves real supported forms. -/
 theorem retainedFluctuation_first_precision_real {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -74,9 +70,6 @@ theorem retainedFluctuation_first_precision_real {G : GaugeGroup N} (hG : G.LieI
   intro P Δ C A hA
   exact ⟨piF1_idem hG _ _, retained_landau_first_precision_real hG ΩD V J hV hW
     hUnits.1 hUnits.2.1 hQ hJ A hA.2⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1700000 in
 /-- The first-order minimiser maps real layer data to real supported
 forms when the first-order inverse and the layer kernel exist. -/
 theorem retainedFluctuation_Hpi_real_at_gauge {G : GaugeGroup N} (hG : G.LieInput)
@@ -98,9 +91,6 @@ theorem retainedFluctuation_Hpi_real_at_gauge {G : GaugeGroup N} (hG : G.LieInpu
   have hPrec := retainedFluctuation_first_precision_real hG ΩD V J hV hW hUnits hQ hJ
   have hGpi := retainedFluctuation_cinv_mem_real hG ΩD V (Δ - C) hFine hPrec
   exact retainedFluctuation_Hpi_real hG ΩD V J hLayer (fun A hA => hQ A hA.2) hGpi
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1700000 in
 /-- The full corrected precision preserves real supported forms at a
 real gauge field, using the real layer solve for its quadratic correction. -/
 theorem retainedFluctuation_corrected_precision_real {G : GaugeGroup N} (hG : G.LieInput)

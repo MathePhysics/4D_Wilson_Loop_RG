@@ -127,8 +127,6 @@ private lemma vectorSecondCoefficient_congr {T R : SeqDom} (h : T.L = R.L) (N : 
   cases backward <;> simp only [vectorSecondCoefficient, Bool.false_eq_true, ite_false, ite_true,
     K2L, K2Lb, Kdd, KddSh, K2b, CF, dsf1_congr h N, vectorCoefficient_congr h N,
     c1_congr h, h]
-
-set_option maxHeartbeats 1650000 in
 -- Use one pullback and the same block-norm conversion for both second-order profiles.
 /-- The physical second-output and double-source block bounds on the
 gauge-trivial vector Green operator, with either sign at both stencils. -/
@@ -344,8 +342,6 @@ private lemma vector_spacing_decay (S : SeqDom) (ρ r : ℝ)
       have hh := mul_le_mul_of_nonneg_right hRatio (dB_nonneg S y p)
       change q * dB S y p ≤ (ρ - r) * dB S y p at hh
       linarith
-
-set_option maxHeartbeats 1400000 in
 -- Choose the first and second block estimates with one rounding of the thresholds.
 /-- All six directional block profiles for the gauge-trivial retained
 vector inverse, at common coefficients and a common positive decay rate. -/

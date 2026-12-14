@@ -24,8 +24,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "weight[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S)
-
-set_option maxHeartbeats 1800000 in
 /-- Weighted cutoff bound for each signed gradient of a plain vector
 Green response, using the physical cutoff kernel bound. -/
 theorem retainedFluctuation_vector_plain_weighted_cutoff {G : GaugeGroup N} (hG : G.LieInput)
@@ -62,9 +60,6 @@ theorem retainedFluctuation_vector_plain_weighted_cutoff {G : GaugeGroup N} (hG 
   have hw : 0 < weight[ρ,y,base] := Real.exp_pos _
   rw [mul_comm (weight[ρ,y,base])]
   exact (le_div_iff₀ hw).mp hCut.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 /-- Weighted cutoff Hölder bound for the gradient of the vector Green
 response to a scalar gradient. The scalar source uses the larger exponent
 required by the mixed vector kernel estimate. -/
@@ -156,8 +151,6 @@ theorem retainedFluctuation_vector_scalar_gradient_cutoff {G : GaugeGroup N} (hG
   have h := retained_block_weighted_sum y base Λ hρ hρr hScale (by norm_num : |(-2 : ℝ)| ≤ 4)
     hSum hC hM hΛ hWeighted hNorm
   simpa only [add_zero, C] using h
-
-set_option maxRecDepth 4096 in
 /-- The plain vector cutoff estimate for arbitrary matrix-valued sources,
 using the full-lattice Lie projection absorbed by the supported inverse. -/
 theorem retainedFluctuation_vector_plain_weighted_cutoff_any {G : GaugeGroup N} (hG : G.LieInput)

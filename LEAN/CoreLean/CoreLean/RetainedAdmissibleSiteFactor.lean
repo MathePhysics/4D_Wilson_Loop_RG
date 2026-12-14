@@ -212,8 +212,6 @@ def AdmissibleChartLevels (G : GaugeGroup N) (S : SeqDom) (U₀ : Cfg[S]) (A : F
     ‖B l ρ (img h (base l) l x)‖ ≤ 2 * t * (Lreal[h] ^ (n - l))⁻¹) ∧
   (∀ l ≤ n, ∀ x, Lat (Lz h) l x → Rg h n d l x →
     (F l).2 (img h (base l) l x) = g l (img h (base l) l x))
-
-set_option maxHeartbeats 1800000 in
 /-- Uniform chart estimates for the canonical accumulated factors. All
 smallness hypotheses refer to the input on the two-block region at level zero. -/
 theorem admissibleFactorData_quantitative_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)

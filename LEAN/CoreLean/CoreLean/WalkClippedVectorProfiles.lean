@@ -11,8 +11,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2600000 in
 -- The component estimates are extracted from the Hilbert–Schmidt sum.
 /-- Physical site profiles for the value and all directional differences
 of a clipped vector Green operator on a source supported in one block. -/

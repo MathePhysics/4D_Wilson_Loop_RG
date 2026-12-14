@@ -21,8 +21,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3000000 in
 -- The bilateral scalar comparison supplies the two windows needed by interpolation.
 /-- The full projection-difference contribution in the differentiated
 remainder. The hypotheses compare the projections on inner blocks;

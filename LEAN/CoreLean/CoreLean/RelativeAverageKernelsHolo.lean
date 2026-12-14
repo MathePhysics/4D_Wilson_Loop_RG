@@ -369,7 +369,6 @@ lemma logRatio_differentiableAt {E : Type} [NormedAddCommGroup E] [NormedSpace �
   exact (differentiableAt_const (1 / Complex.I)).smul hcomp
 
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average-order`(v), the Lipschitz continuity of `Q_n` in `a_jA'`**: for two backgrounds
 `V^i_l = e^{iA'^i_l}U_l` of the levels with data at most `eL^{-(n-l)}` and `‖A'^1_l - A'^2_l‖_{∞,box} ≤ kL^{-(n-l)}`, the
 linear parts `D^i_{l+1} = LQ(V^i_l)D^i_l` with a common `D_0`, `‖D_0‖ ≤ s₀`, satisfy `‖D^1_n - D^2_n‖ ≤ 2C₇kL^{n-1}s₀`:
@@ -667,7 +666,6 @@ theorem blockAvg_step_lip (h : ℕ) (μ : Fin 4) :
     _ = 24 * C * ‖restrictF (A'₁ - A'₂) (InBoxB y h μ)‖ * s := by ring
 
 
-set_option maxHeartbeats 4000000 in
 /-- **`prop:relative-average-order`(v), the Lipschitz continuity of `Q'_n` in `a_jA'`**: for two backgrounds as in
 `order_v_lip`, the block averages `λ^i_{l+1} = Q'(V^i_l)λ^i_l` with a common `λ_0`, `‖λ_0‖ ≤ s₀`, satisfy
 `‖λ^1_n - λ^2_n‖ ≤ 2C'ks₀` at the sites of the last level: `‖(Q'_n(𝐔¹) - Q'_n(𝐔²))λ‖ ≤ 2C'k‖λ‖_∞`. -/
