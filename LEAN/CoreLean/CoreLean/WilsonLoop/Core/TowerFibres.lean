@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.Core.HessianStencil
 import CoreLean.WilsonLoop.Core.LevelOperatorsOne
+import CoreLean.WilsonLoop.Core.StepStencil
 
 /-!
 # The fibres of the operators of the levels do not depend on the torus
@@ -44,8 +45,11 @@ For the complex extensions of the operators of the levels at `U = 1`, `Q̃_j(1)`
 For `h(1)` it is that of the Hessian `𝐇(1)`: `h(1) = 𝐇(1)`, since the current vanishes at `U = 1`
 (`chainGaugeInvariantHessian_one_eq_levelHessian`), and `𝐇(1) = ∂^T ∂` is a stencil
 (`extend_levelHessian_one`).  `D̄_j(1)` is the gradient of the level, a stencil too
-(`chainLevelGaugeAction_one`, `extend_covariantDerivative_one`).  For `Q̃_j(1)`, from one level to
-the next, it is still sorried.
+(`chainLevelGaugeAction_one`, `extend_covariantDerivative_one`).  `Q̃_j(1)`, from one level to
+the next, is `L²` times the straight average: a stencil of the level `j` read at the sites `Ly`
+of the level `j + 1` (`complexChainLevelStep_one`, `extend_levelStep_inBall_one`), and the
+decimation `y ↦ Ly` maps the cells of the level `j + 1` into those of the level `j` in integer
+coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
 
 ## Main definitions
 
@@ -62,11 +66,14 @@ the next, it is still sorried.
   `ZeroCouplingSetting.exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd`: a stencil on
   the bonds of a level, or from its sites to its bonds, has a finitely supported limit kernel
   (`exists_hasLimitKernel_stencilOp`).
+* `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`: so does a
+  stencil of a level read at the sites `Ly` of the next.
 * `ZeroCouplingSetting.chainLevelGaugeAction_one`: `D̄_j(1)` is the gradient of the level.
+* `ZeroCouplingSetting.complexChainLevelStep_one`: `Q̃_j(1)` is a decimated stencil.
 * `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one`, … : the complex
   extensions of `Q̃_j(1)`, `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.chainGaugeInvariantHessian_one_eq_levelHessian`: `h(1) = 𝐇(1)`.
-* `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one` (sorried),
+* `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one`,
   `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelGaugeAction_one`,
   `ZeroCouplingSetting.exists_hasLimitKernel_levelHessian_one`: `Q̃_j(1)`, `D̄_j(1)` and
   `𝐇(1)` are local, with the same kernel on the large tori; so is `h(1)`
@@ -263,6 +270,43 @@ end Translations
 
 /-! #### Their kernels do not depend on the torus -/
 
+/-- **At `U = 1` the complex extension of the step of the chain is a decimated stencil**: the
+stencil of the shifts `stepShift` and the coefficients `stepCoeff` on the level `j`, read at the
+bonds `(Ly, μ)` of the level `j + 1` (`extend_levelStep_inBall_one`). -/
+theorem complexChainLevelStep_one {j : ℕ} (hj : j ≤ n + 1) (m : ℕ) :
+    P.complexChainLevelStep n m 1 j =
+      LinearMap.funLeft ℂ _ (Prod.map id (MultiscaleAverages.up (P.chainScales n m).blockRadius
+        (P.chainScales n m).mT (P.chainScales n m).k j)) ∘ₗ
+        scalarStencilOp ℂ (fun p σ ↦ (MultiscaleAverages.stepShift (P.chainScales n m).blockRadius
+          p σ : ZMod (P.levelSize n m j))) (MultiscaleAverages.stepCoeff _) := by
+  rw [complexChainLevelStep, chainLevelStep, towerConfig, Config.cast_one]
+  exact extend_levelStep_inBall_one _ _ (P.le_chainScales_k m hj)
+
+/-- **A stencil of a level read at the sites `Ly` of the next has a limit kernel of finite
+range**, from the bonds of the level `j` to those of the level `j + 1 ≤ n + 1`
+(`towerBondChart`): the decimation `y ↦ Ly` sends the point `o(t)` of a cell of the level
+`j + 1` to the point `L o(t)` of the level `j` (`MultiscaleAverages.up_intCast`), and the kernel is
+that of a decimated stencil (`exists_hasLimitKernel_funLeft_comp_stencilOp`). -/
+theorem exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp (n j : ℕ) (hj : j ≤ n)
+    {Q V W : Type*} [Fintype Q] [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (v : Q → Fin 4 → ℤ) (A : Q → Fin 4 → Fin 4 → V →ₗ[ℂ] W) :
+    ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
+      HasLimitKernel atTop (fun m ↦ P.towerBondChart n m j (by omega))
+        (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
+        (fun m ↦ LinearMap.funLeft ℂ W (Prod.map id (MultiscaleAverages.up
+          (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k j)) ∘ₗ
+          stencilOp (fun q μ ↦ (v q μ : ZMod (P.levelSize n m j))) A) κ := by
+  refine exists_hasLimitKernel_funLeft_comp_stencilOp (P.tendsto_chainScales_cellNum n (n + 1))
+    (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j (by omega))
+    (fun m ↦ P.towerChart_isAffineIntChart n m j (by omega))
+    (c' := fun m ↦ P.towerBondChart n m (j + 1) (by omega)) _ (π := Prod.fst)
+    (o' := fun b ν ↦ L * blockOffset _ (b.2 ν)) (fun m b ↦ ?_) (Set.finite_range _) v A
+  rw [towerBondChart, FundamentalChart.prodSnd_equiv_apply,
+    (P.towerChart_isAffineIntChart n m (j + 1) (by omega)).equiv_zero, Prod.map_apply,
+    MultiscaleAverages.up_intCast (by rw [chainScales_k]; omega),
+    ← (P.chainScales n m).L_eq_two_mul_blockRadius_add_one, chainScales_L]
+  rfl
+
 /-- **The step `Q̃_j(1)` is local, with the same kernel on all the large tori** (Supplement
 `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the fibre of
 each operator at `U = 1` is its infinite-volume symbol").  Along the chain, the kernel of the
@@ -283,7 +327,11 @@ theorem exists_hasLimitKernel_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
       HasLimitKernel atTop (fun m ↦ P.towerBondChart n m j (by omega))
         (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
         (fun m ↦ P.complexChainLevelStep n m 1 j) κ := by
-  sorry
+  simp only [P.complexChainLevelStep_one (show j ≤ n + 1 by omega)]
+  -- the radius of the blocks is `(L - 1)/2` on every torus of the chain
+  exact P.exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp n j hj
+    (MultiscaleAverages.stepShift ((L - 1) / 2))
+    fun p μ' μ ↦ MultiscaleAverages.stepCoeff ((L - 1) / 2) p μ' μ • LinearMap.id
 
 /-- **A stencil from the sites to the bonds of a level has a limit kernel of finite range**, in the
 charts of the sites and of the bonds of the level (`towerChart`, `towerBondChart`): the stencil

@@ -17,7 +17,10 @@ the charts `(h, t) ↦ s h̃ + o(t)` of the translations `h ↦ s h` of `(ℤ/K_
 kernel of a stencil from the point `(h, (i, t))` to the point `(0, (i', t'))` is, once the torus is
 larger than the range of the stencil, `Σ_p [o(t') + v_p = s h̃ + o(t)] A(p, i', i)`: a function of
 `h̃` alone, the same on all the large tori (`hasLimitKernel_stencilOp`, `stencilKernel`), which
-vanishes off a finite set (`exists_finset_stencilKernel_eq_zero`).  This is the locality of
+vanishes off a finite set (`exists_finset_stencilKernel_eq_zero`).  The same holds for a stencil
+followed by a decimation `g` to a coarser torus, read in a chart whose points `b` at `h = 0` go to
+the points `(π b, o'(b))` (`hasLimitKernel_funLeft_comp_stencilOp`): the kernel is
+`Σ_p [o'(b) + v_p = s h̃ + o(t)] A(p, π b, i)`.  This is the locality of
 Supplement `S-sec:symbols`, "Symbols": "for `N` larger than the ranges of the local operators the
 fibre of each operator at `U = 1` is its infinite-volume symbol".
 
@@ -26,13 +29,15 @@ fibre of each operator at `U = 1` is its infinite-volume symbol".
 * `FundamentalChart.IsAffineIntChart s o`: the chart is `(h, t) ↦ s h̃ + o(t)`.
 * `HasLimitKernel l c c' T κ`: eventually along `l`, the kernel of `T m` in the charts is `κ` at
   the representatives of the translations.
-* `stencilKernel s o o' v A`: the kernel of the stencil `stencilOp v A` between the cells of the
-  charts with the offsets `o`, `o'`.
+* `stencilKernel s o π o' v A`: the kernel of the stencil `stencilOp v A` from the cells of the
+  chart with the offsets `o` to the points `b` with the components `π b` and the offsets `o' b`.
 
 ## Main statements
 
 * `HasLimitKernel.comp_funLeft_snd`: a limit kernel on the fields on `ι × X`, `ι` with one
   element, is one on the fields on `X`.
+* `hasLimitKernel_funLeft_comp_stencilOp`: a stencil followed by a decimation has the limit
+  kernel `stencilKernel`; `exists_hasLimitKernel_funLeft_comp_stencilOp`.
 * `hasLimitKernel_stencilOp`: a stencil has the limit kernel `stencilKernel`.
 * `exists_finset_stencilKernel_eq_zero`: `stencilKernel` has finite support;
   `exists_hasLimitKernel_stencilOp`.
@@ -114,30 +119,34 @@ end LimitKernel
 
 section Kernel
 
-variable {R : Type*} [CommRing R] {d : ℕ} {P ι ι' C C' V W : Type*} [Fintype P]
+variable {R : Type*} [CommRing R] {d : ℕ} {P ι ι' C C' D' V W : Type*} [Fintype P]
   [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
 
 /-- **The kernel of a stencil between the cells of fundamental charts** of the translations
-`h ↦ s h` of `(ℤ/K)^d` on `(ℤ/sK)^d`, with the offsets `o`, `o'` of the points of the cells: from
-the point `(h, (i, t))` to the point `(0, (i', t'))` it is
-`Σ_p [o(t') + v_p = s h̃ + o(t)] A(p, i', i)` at the representative `k = h̃`
-(`hasLimitKernel_stencilOp`). -/
-def stencilKernel (s : ℕ) (o : C → Fin d → ℤ) (o' : C' → Fin d → ℤ) (v : P → Fin d → ℤ)
-    (A : P → ι' → ι → V →ₗ[R] W) (k : Fin d → ℤ) (b : ι' × C') (a : ι × C) : V →ₗ[R] W :=
-  ∑ p, if ∀ μ, o' b.2 μ + v p μ = s * k μ + o a.2 μ then A p b.1 a.1 else 0
+`h ↦ s h` of `(ℤ/K)^d` on `(ℤ/sK)^d`, with the offsets `o` of the points of the source cells, and
+the target points `(π b, o'(b))` in integer coordinates: from the point `(h, (i, t))` to the
+target point of `b` it is `Σ_p [o'(b) + v_p = s h̃ + o(t)] A(p, π b, i)` at the representative
+`k = h̃` (`hasLimitKernel_funLeft_comp_stencilOp`, `hasLimitKernel_stencilOp`). -/
+def stencilKernel (s : ℕ) (o : C → Fin d → ℤ) (π : D' → ι') (o' : D' → Fin d → ℤ)
+    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) (k : Fin d → ℤ) (b : D') (a : ι × C) :
+    V →ₗ[R] W :=
+  ∑ p, if ∀ μ, o' b μ + v p μ = s * k μ + o a.2 μ then A p (π b) a.1 else 0
 
-/-- **A stencil kernel has finite support.** -/
-theorem exists_finset_stencilKernel_eq_zero [Finite C] [Finite C'] {s : ℕ} (hs : s ≠ 0)
-    (o : C → Fin d → ℤ) (o' : C' → Fin d → ℤ) (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) :
-    ∃ S : Finset (Fin d → ℤ), ∀ k ∉ S, stencilKernel s o o' v A k = 0 := by
+/-- **A stencil kernel has finite support**, when the target points take finitely many
+values. -/
+theorem exists_finset_stencilKernel_eq_zero [Finite C] {s : ℕ} (hs : s ≠ 0)
+    (o : C → Fin d → ℤ) (π : D' → ι') {o' : D' → Fin d → ℤ} (ho' : (Set.range o').Finite)
+    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) :
+    ∃ S : Finset (Fin d → ℤ), ∀ k ∉ S, stencilKernel s o π o' v A k = 0 := by
   classical
   have := Fintype.ofFinite C
-  have := Fintype.ofFinite C'
-  refine ⟨Finset.univ.image fun x : C' × P × C ↦ fun μ ↦ (o' x.1 μ + v x.2.1 μ - o x.2.2 μ) / s,
+  refine ⟨(ho'.toFinset ×ˢ (Finset.univ : Finset (P × C))).image
+      fun x ↦ fun μ ↦ (x.1 μ + v x.2.1 μ - o x.2.2 μ) / s,
     fun k hk ↦ funext fun b ↦ funext fun a ↦ Finset.sum_eq_zero fun p _ ↦
       ite_eq_right_iff.2 fun h ↦ absurd ?_ hk⟩
-  refine Finset.mem_image.2 ⟨(b.2, p, a.2), Finset.mem_univ _, funext fun μ ↦ ?_⟩
-  rw [show o' b.2 μ + v p μ - o a.2 μ = s * k μ by linarith [h μ]]
+  refine Finset.mem_image.2 ⟨(o' b, p, a.2), Finset.mem_product.2
+    ⟨ho'.mem_toFinset.2 ⟨b, rfl⟩, Finset.mem_univ _⟩, funext fun μ ↦ ?_⟩
+  rw [show o' b μ + v p μ - o a.2 μ = s * k μ by linarith [h μ]]
   exact Int.mul_ediv_cancel_left _ (by exact_mod_cast hs)
 
 variable {α : Type*} {l : Filter α} {K N : α → ℕ}
@@ -145,39 +154,48 @@ variable {α : Type*} {l : Filter α} {K N : α → ℕ}
 
 attribute [local instance] AddAction.prodSnd
 
-/-- **A stencil has the stencil kernel as its limit kernel**: on the tori `(ℤ/N_m)^d`,
-`N_m = s K_m`, with charts `(h, t) ↦ s h̃ + o(t)` of the translations of `(ℤ/K_m)^d`
-(`FundamentalChart.IsAffineIntChart`) and the components `ι`, `ι'` (`FundamentalChart.prodSnd`),
-the kernel of a stencil with integer shifts (`chartKernel`) is eventually, as `K_m → ∞`, the
-stencil kernel `stencilKernel s o o' v A` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`: the
-congruences `o(t') + v_p ≡ s h̃ + o(t)` modulo `N_m` are equalities once `N_m` exceeds twice the
-range of the stencil. -/
-theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
+/-- **A stencil followed by a map of the points has the stencil kernel as its limit kernel**: on
+the tori `(ℤ/N_m)^d`, `N_m = s K_m`, with charts `(h, t) ↦ s h̃ + o(t)` of the translations of
+`(ℤ/K_m)^d` (`FundamentalChart.IsAffineIntChart`) and the components `ι`
+(`FundamentalChart.prodSnd`), let `T_m = (f ↦ f ∘ g_m) ∘ S_m` be a stencil `S_m` with integer
+shifts followed by the pull-back along maps `g_m : Y_m → ι' × (ℤ/N_m)^d` which send the points
+`c'(0, b)` of the target charts to the points `(π b, o'(b))` of integer coordinates.  Then the
+kernel of `T_m` (`chartKernel`) is eventually, as `K_m → ∞`, the stencil kernel
+`stencilKernel s o π o' v A` at the representative `h̃ ∈ (-K_m/2, K_m/2]^d` of `h`: the
+congruences `o'(b) + v_p ≡ s h̃ + o(t)` modulo `N_m` are equalities once `N_m` exceeds twice the
+range of the stencil.  With `g_m` the decimation `y ↦ L y` of a coarser torus, `T_m` is a block
+average; with `g_m = id`, a stencil (`hasLimitKernel_stencilOp`). -/
+theorem hasLimitKernel_funLeft_comp_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
     [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
-    {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
-    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
-    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C' (Fin d → ZMod (N m))}
-    (hc : ∀ m, (c m).IsAffineIntChart s o) (hc' : ∀ m, (c' m).IsAffineIntChart s o')
-    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
-    HasLimitKernel l (fun m ↦ (c m).prodSnd ι) (fun m ↦ (c' m).prodSnd ι')
-      (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A) (stencilKernel s o o' v A) := by
+    {o : C → Fin d → ℤ} {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
+    (hc : ∀ m, (c m).IsAffineIntChart s o) {Y : α → Type*}
+    [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    (g : ∀ m, Y m → ι' × (Fin d → ZMod (N m))) {π : D' → ι'} {o' : D' → Fin d → ℤ}
+    (hg : ∀ m b, g m ((c' m).equiv (0, b)) = (π b, fun μ ↦ ((o' b μ : ℤ) : ZMod (N m))))
+    (ho' : (Set.range o').Finite) (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W)
+    [Finite C] :
+    HasLimitKernel l (fun m ↦ (c m).prodSnd ι) c'
+      (fun m ↦ LinearMap.funLeft R W (g m) ∘ₗ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A)
+      (stencilKernel s o π o' v A) := by
   classical
   have := Fintype.ofFinite C
-  have := Fintype.ofFinite C'
-  obtain ⟨R, hR⟩ : ∃ R : ℕ, ∀ b a p μ, |o' b μ + v p μ - o a μ| ≤ R :=
-    ⟨Finset.univ.sup fun x : C' × C × P × Fin d ↦ (o' x.1 x.2.2.2 + v x.2.2.1 x.2.2.2 -
-      o x.2.1 x.2.2.2).natAbs, fun b a p μ ↦ by
-      rw [Int.abs_eq_natAbs, Nat.cast_le]
-      exact Finset.le_sup (f := fun x : C' × C × P × Fin d ↦ (o' x.1 x.2.2.2 + v x.2.2.1 x.2.2.2 -
-        o x.2.1 x.2.2.2).natAbs) (Finset.mem_univ (b, a, p, μ))⟩
+  obtain ⟨R, hR⟩ : ∃ R : ℕ, ∀ b a p μ, |o' b μ + v p μ - o a μ| ≤ R := by
+    let f := fun x : (Fin d → ℤ) × C × P × Fin d ↦ (x.1 x.2.2.2 + v x.2.2.1 x.2.2.2 -
+      o x.2.1 x.2.2.2).natAbs
+    refine ⟨(ho'.toFinset ×ˢ (Finset.univ : Finset (C × P × Fin d))).sup f,
+      fun b a p μ ↦ ?_⟩
+    rw [Int.abs_eq_natAbs, Nat.cast_le]
+    exact Finset.le_sup (f := f) (b := (o' b, a, p, μ)) (Finset.mem_product.2
+      ⟨ho'.mem_toFinset.2 ⟨b, rfl⟩, Finset.mem_univ _⟩)
   filter_upwards [hK.eventually_ge_atTop (2 * R + 1)] with m hm h b a
   have hs : 1 ≤ s := Nat.pos_of_ne_zero fun hs ↦ NeZero.ne (N m) (by rw [← hN m, hs, zero_mul])
   -- the congruence of the shift is an equality on the large tori
-  have hcong (p : P) (μ : Fin d) : ((o' b.2 μ + v p μ : ℤ) : ZMod (N m)) =
+  have hcong (p : P) (μ : Fin d) : ((o' b μ + v p μ : ℤ) : ZMod (N m)) =
       ((s * (h μ).valMinAbs + o a.2 μ : ℤ) : ZMod (N m)) ↔
-      o' b.2 μ + v p μ = s * (h μ).valMinAbs + o a.2 μ := by
+      o' b μ + v p μ = s * (h μ).valMinAbs + o a.2 μ := by
     refine ZMod.intCast_eq_intCast_iff_of_abs_sub_lt ?_
-    have h1 := abs_le.1 (hR b.2 a.2 p μ)
+    have h1 := abs_le.1 (hR b a.2 p μ)
     have h2 := abs_le.1 (show |(h μ).valMinAbs| ≤ ((K m / 2 : ℕ) : ℤ) by
       rw [Int.abs_eq_natAbs]
       exact_mod_cast ZMod.natAbs_valMinAbs_le (h μ))
@@ -187,9 +205,8 @@ theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K
     rw [← hN m, Nat.cast_mul, abs_lt]
     constructor <;> nlinarith
   refine LinearMap.ext fun z ↦ ?_
-  rw [chartKernel_apply, FundamentalChart.prodSnd_equiv_apply,
-    FundamentalChart.prodSnd_equiv_apply, hc m, (hc' m).equiv_zero, stencilOp_apply,
-    stencilKernel, LinearMap.sum_apply]
+  rw [chartKernel_apply, LinearMap.comp_apply, LinearMap.funLeft_apply, hg m,
+    FundamentalChart.prodSnd_equiv_apply, hc m, stencilOp_apply, stencilKernel, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
   simp only [Pi.single_apply, Prod.mk.injEq, funext_iff, Pi.add_apply, ← Int.cast_add, hcong]
   split_ifs with hp
@@ -198,6 +215,45 @@ theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K
     simp [hp]
   · rw [LinearMap.zero_apply]
     exact Finset.sum_eq_zero fun i _ ↦ by simp [hp]
+
+/-- **A stencil followed by a map of the points has a limit kernel of finite range**
+(`hasLimitKernel_funLeft_comp_stencilOp`, `exists_finset_stencilKernel_eq_zero`). -/
+theorem exists_hasLimitKernel_funLeft_comp_stencilOp [Fintype ι] [DecidableEq ι]
+    [∀ m, NeZero (K m)] [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ}
+    (hN : ∀ m, s * K m = N m) {o : C → Fin d → ℤ}
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
+    (hc : ∀ m, (c m).IsAffineIntChart s o) {Y : α → Type*}
+    [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    (g : ∀ m, Y m → ι' × (Fin d → ZMod (N m))) {π : D' → ι'} {o' : D' → Fin d → ℤ}
+    (hg : ∀ m b, g m ((c' m).equiv (0, b)) = (π b, fun μ ↦ ((o' b μ : ℤ) : ZMod (N m))))
+    (ho' : (Set.range o').Finite) (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W)
+    [Finite C] :
+    ∃ (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → D' → ι × C → V →ₗ[R] W),
+      (∀ k ∉ S, κ k = 0) ∧ HasLimitKernel l (fun m ↦ (c m).prodSnd ι) c'
+        (fun m ↦ LinearMap.funLeft R W (g m) ∘ₗ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A)
+        κ := by
+  rcases eq_or_ne s 0 with rfl | hs
+  · exact ⟨∅, 0, fun _ _ ↦ rfl, Eventually.of_forall fun m ↦
+      absurd (hN m).symm (by rw [zero_mul]; exact NeZero.ne _)⟩
+  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o π ho' v A
+  exact ⟨S, _, hS, hasLimitKernel_funLeft_comp_stencilOp hK hN hc g hg ho' v A⟩
+
+/-- **A stencil has the stencil kernel as its limit kernel**, in charts of the same scale `s` on
+the source and the target (`hasLimitKernel_funLeft_comp_stencilOp` with `g_m = id`). -/
+theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
+    [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
+    {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C (Fin d → ZMod (N m))}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) C' (Fin d → ZMod (N m))}
+    (hc : ∀ m, (c m).IsAffineIntChart s o) (hc' : ∀ m, (c' m).IsAffineIntChart s o')
+    (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
+    HasLimitKernel l (fun m ↦ (c m).prodSnd ι) (fun m ↦ (c' m).prodSnd ι')
+      (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A)
+      (stencilKernel s o Prod.fst (fun b ↦ o' b.2) v A) := by
+  exact hasLimitKernel_funLeft_comp_stencilOp hK hN hc (c' := fun m ↦ (c' m).prodSnd ι')
+      (fun _ ↦ id) (fun m b ↦ by rw [FundamentalChart.prodSnd_equiv_apply, (hc' m).equiv_zero]; rfl)
+      ((Set.finite_range o').subset (Set.range_subset_iff.2 fun b ↦ ⟨b.2, rfl⟩)) v A
 
 /-- **A stencil has a limit kernel of finite range** (`hasLimitKernel_stencilOp`,
 `exists_finset_stencilKernel_eq_zero`). -/
@@ -214,7 +270,8 @@ theorem exists_hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, Ne
   rcases eq_or_ne s 0 with rfl | hs
   · exact ⟨∅, 0, fun _ _ ↦ rfl, Eventually.of_forall fun m ↦
       absurd (hN m).symm (by rw [zero_mul]; exact NeZero.ne _)⟩
-  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o o' v A
+  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o Prod.fst
+    ((Set.finite_range o').subset (Set.range_subset_iff.2 fun b : ι' × C' ↦ ⟨b.2, rfl⟩)) v A
   exact ⟨S, _, hS, hasLimitKernel_stencilOp hK hN hc hc' v A⟩
 
 end Kernel

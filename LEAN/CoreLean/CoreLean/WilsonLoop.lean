@@ -507,6 +507,7 @@ import CoreLean.WilsonLoop.Core.StepPointNeBot
 import CoreLean.WilsonLoop.Core.StepReferenceFamily
 import CoreLean.WilsonLoop.Core.StepRegions
 import CoreLean.WilsonLoop.Core.StepSetting
+import CoreLean.WilsonLoop.Core.StepStencil
 import CoreLean.WilsonLoop.Core.StepTermDensity
 import CoreLean.WilsonLoop.Core.StepTermExchange
 import CoreLean.WilsonLoop.Core.StepTermIdentity
