@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 import CoreLean.WilsonLoop.Core.UnitCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
+import CoreLean.WilsonLoop.Core.UnitFormWith
 
 /-!
 # Gauge covariance of the form of the unit lattice, `Γ_T` and `C^{(n)}`: `thm:unit-lattice`(iv)
@@ -26,6 +27,11 @@ covariance `C^{(n)}` on the functions on every set of bonds.
 
 * `CoreLean.WilsonLoop.UnitFormData.config_gauge`, `UnitFormData.embed_siteGauge`: the average and
   the functions on the layers are covariant.
+* `CoreLean.WilsonLoop.UnitFormData.transport_gauge`: the adjoint actions of `u` form a
+  `Data.Transport` from the pair to the transformed pair.
+* `CoreLean.WilsonLoop.unitFormWith_gauge`: the form for given operators and a current
+  (`unitFormWith`) at the transformed data, the conjugated operators, `Ad_u j` and
+  `(Ad_v B, Ad_v B')` is the form at the data, the operators, `j` and `(B, B')`.
 * `CoreLean.WilsonLoop.unitForm_gauge`: `Δ^{(n)}` at `(U^u, Ad_u J)` and `(Ad_v B, Ad_v B')` is
   `Δ^{(n)}` at `(U, J)` and `(B, B')`, `v` the values of `u` at the sites of `T^{(n)}`.
 * `CoreLean.WilsonLoop.unitGamma_gauge`, `unitCovariance_gauge`: `Γ'_T Ad_v = Ad_v Γ_T` and
@@ -43,9 +49,15 @@ covariance `C^{(n)}` on the functions on every set of bonds.
   (`PairConcrete.Data.H1_gauge`, `PairConcrete.Data.blockOperator_gauge`) is
   `Core/PairOperatorsCovariance.lean`, from that of the averages,
   `Core/SequenceAveragesCovariance.lean`.
+* **One argument for every form.**  The covariance is proved once, for the form `unitFormWith`
+  of given operators `(Q G₁ Q^*)⁻¹ - 𝖺`, `H₁` and a given current, as an instance of its change of
+  variables (`unitFormWith_apply_map`); the form of the unit lattice (`unitForm_gauge`) and the
+  form of a step with an independent current (`stepUnitForm_gauge`,
+  `Core/StepFormCovariance.lean`) are instances, with the operators intertwined by the transport
+  of the pair (`UnitFormData.transport_gauge`).
 * **Unfolding.**  The operators `H_1` and `(Q G_1 Q^*)^{-1} - 𝖺` are made locally irreducible in
-  the proofs of the covariance of the first two terms of the form: the unifier otherwise unfolds
-  them when it compares the data at the transformed pair with the transformed pair of the data.
+  the proof of `unitForm_gauge`: the unifier otherwise unfolds them when it compares the data at
+  the transformed pair with the transformed pair of the data.
 * **`Γ_T` and `C^{(n)}`** are the operator and the inverse of the real quadratic form
   `B̃ ↦ Re ⟨C B̃, Δ^{(n)} C B̃⟩`; the adjoint action `lieAd` is an isometry of the pairing which
   carries the form at the pair to the form at the transformed pair, so that the operators and the
@@ -163,56 +175,93 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L 
   {d : UnitFormData N L m}
   {u : Site (SequenceAverages.N0 d.S) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
-section Operators
+omit [NeZero N] in
+/-- **Invariance of the third term of `eq:unit-form`**, `𝐆^{(2)}` (`unitGaugeForm_gauge`), where
+the transports of `V^{(n)}` at the blocks of the sites of `𝐆^{(2)}` are means. -/
+theorem unitGaugeForm_config_gauge (hd : d.config.HasBlockMeanTransports L d.gaugeSites)
+    (hu : ∀ x, u x ∈ G.carrier) (hn : d.n ≤ d.S.k) (B B' : Form1 N (L * m)) :
+    unitGaugeForm L (d.gauge u).config d.gaugeSites (AdF1 (d.siteGauge u) B)
+        (AdF1 (d.siteGauge u) B') =
+      unitGaugeForm L d.config d.gaugeSites B B' := by
+  rw [UnitFormData.config_gauge hu hn]
+  exact unitGaugeForm_gauge hd _ (fun _ _ ↦ UnitFormData.siteGauge_mem hu _) B B'
 
-/- The operators of the pair are compared through their arguments, not unfolded. -/
-attribute [local irreducible] H1 blockOperator
-
-/-- **Covariance of the first term of `eq:unit-form`**. -/
-theorem unitFormBlock_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
+omit [NeZero N] in
+/-- **The embedding of `h C̃^{(2)}(B, B')` is covariant**: at `(Ad_v B, Ad_v B')` and the
+transformed data it is `Ad_{u_c}` of that at `(B, B')`, `v` the values of `u` at the sites of
+`T^{(n)}` (`unitC2Bilin_gauge`, `unitH_gauge`, `UnitFormData.embed_siteGauge`). -/
+theorem UnitFormData.embed_unitH_unitC2Bilin_gauge (hu : ∀ x, u x ∈ G.carrier) (hn : d.n ≤ d.S.k)
     (B B' : Form1 N (L * m)) :
-    unitFormBlock hG (d.gauge u) (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B') =
-      unitFormBlock hG d B B' := by
-  change pairLB d.S N (d.embed (AdF1 (d.siteGauge u) B))
-    (blockOperator hG d.S (d.pair.gauge u) (d.embed (AdF1 (d.siteGauge u) B'))) =
-      pairLB d.S N (d.embed B) (blockOperator hG d.S d.pair (d.embed B'))
-  rw [UnitFormData.embed_siteGauge, UnitFormData.embed_siteGauge,
-    Data.blockOperator_gauge hG hd.pair Average.inBall_conj_of_mem
-      (fun g _ W _ ↦ Average.logU_conj g W) hu,
-    SequenceIndex.pairLB_Ad]
-
-/-- **Covariance of the second term of `eq:unit-form`**. -/
-theorem unitFormCurrent_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
-    (hn : d.n ≤ d.S.k) (B B' : Form1 N (L * m)) :
-    unitFormCurrent hG (d.gauge u) (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B') =
-      unitFormCurrent hG d B B' := by
+    (d.gauge u).embed (unitH (d.gauge u).r L (d.gauge u).config (d.gauge u).sets.coarse
+        (unitC2Bilin (d.gauge u).r L (d.gauge u).config (AdF1 (d.siteGauge u) B)
+          (AdF1 (d.siteGauge u) B'))) =
+      SFCov.AdLFunLE (SFCov.uC d.S u)
+        (d.embed (unitH d.r L d.config d.sets.coarse (unitC2Bilin d.r L d.config B B'))) := by
   have hv := UnitFormData.siteGauge_mem (d := d) hu
   have hC2 : unitC2Bilin d.r L (d.config.gauge (d.siteGauge u)) (AdF1 (d.siteGauge u) B)
       (AdF1 (d.siteGauge u) B') =
       RelativeAverage.AdF (d.siteGauge u ∘ scaleSite L) (unitC2Bilin d.r L d.config B B') := by
     funext μ y
     exact unitC2Bilin_gauge _ _ B B' μ y (hv _)
-  rw [unitFormCurrent_apply, unitFormCurrent_apply]
-  change pairForm1 (aC d.S) (H1 d.S hG (d.pair.gauge u) (d.embed (unitH d.r L (d.gauge u).config
-    d.sets.coarse (unitC2Bilin d.r L (d.gauge u).config (AdF1 (d.siteGauge u) B)
-      (AdF1 (d.siteGauge u) B'))))) (AdF1 u d.J) = _
+  change d.embed (unitH d.r L (d.gauge u).config d.sets.coarse
+    (unitC2Bilin d.r L (d.gauge u).config (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B'))) = _
   rw [UnitFormData.config_gauge hu hn, hC2, unitH_gauge _ _ _ (fun c _ ↦ hv _),
-    RelativeAverage.AdF_eq_AdF1, UnitFormData.embed_siteGauge,
-    Data.H1_gauge hG hd.pair Average.inBall_conj_of_mem (fun g _ W _ ↦ Average.logU_conj g W) hu,
-    RetainedVariational.pairForm1_gauge]
-
-end Operators
+    RelativeAverage.AdF_eq_AdF1, UnitFormData.embed_siteGauge]
+  rfl
 
 omit [NeZero N] in
-/-- **Invariance of the third term of `eq:unit-form`**, `𝐆^{(2)}` (`unitGaugeForm_gauge`). -/
-theorem unitGaugeForm_config_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
-    (hn : d.n ≤ d.S.k) (B B' : Form1 N (L * m)) :
-    unitGaugeForm L (d.gauge u).config d.gaugeSites (AdF1 (d.siteGauge u) B)
+/-- **The form of the unit lattice for given operators and a current under the gauge action**
+(Core, the proof of `thm:unit-lattice`(iv)): if the operators `Bop'`, `H₁'` are the conjugates of
+`Bop`, `H₁` by the adjoint action of `u` at the sites of `T^{(0)}` and at the bonds of the layers,
+then `unitFormWith` at the transformed data, `Bop'`, `H₁'`, `Ad_u j` and `(Ad_v B, Ad_v B')` is
+`unitFormWith` at the data, `Bop`, `H₁`, `j` and `(B, B')`, `v` the values of `u` at the sites of
+`T^{(n)}` (`UnitFormData.siteGauge`).  The form of the unit lattice (`unitForm_gauge`) and the
+form of a step with an independent current are its instances. -/
+theorem unitFormWith_gauge (hd : d.config.HasBlockMeanTransports L d.gaugeSites)
+    (hu : ∀ x, u x ∈ G.carrier) (hn : d.n ≤ d.S.k) {Bop Bop' : Module.End ℂ (LBond d.S → Mat)}
+    {H₁ H₁' : (LBond d.S → Mat) →ₗ[ℂ] Form1 N (SequenceAverages.N0 d.S)}
+    (hB : Bop' = (SFCov.AdLFunLE (SFCov.uC d.S u)).conj Bop)
+    (hH : H₁' = (SFCov.AdLFunLE (SFCov.uC d.S u)).arrowCongr (SFCov.AdL1LE d.S u) H₁)
+    (j : Form1 N (SequenceAverages.N0 d.S)) (B B' : Form1 N (L * m)) :
+    unitFormWith (d.gauge u) Bop' H₁' (AdF1 u j) (AdF1 (d.siteGauge u) B)
         (AdF1 (d.siteGauge u) B') =
-      unitGaugeForm L d.config d.gaugeSites B B' := by
-  rw [UnitFormData.config_gauge hu hn]
-  exact unitGaugeForm_gauge hd.gaugeSites _ (fun _ _ ↦ UnitFormData.siteGauge_mem hu _) B B'
+      unitFormWith d Bop H₁ j B B' := by
+  refine unitFormWith_apply_map (d := d) (d' := d.gauge u) (AdF1 (d.siteGauge u)) (fun B B' ↦ ?_)
+    (fun B B' ↦ ?_) (unitGaugeForm_config_gauge hd hu hn) B B'
+  · refine unitFormBlockWith_apply_map (d := d) (d' := d.gauge u) _
+      (SFCov.AdLFunLE (SFCov.uC d.S u)) (c₁ := 1) (c₂ := 1) (c₃ := 1) (fun f g ↦ ?_) ?_
+      (fun B ↦ ?_) (by norm_num) B B'
+    · rw [one_mul]
+      exact SequenceIndex.pairLB_Ad u f g
+    · rw [one_smul]
+      exact hB
+    · rw [one_smul]
+      exact UnitFormData.embed_siteGauge B
+  · refine unitFormCurrentWith_apply_map (d := d) (d' := d.gauge u) _
+      (SFCov.AdLFunLE (SFCov.uC d.S u)) (SFCov.AdL1LE d.S u) (c₁ := 1) (c₂ := 1) (fun A ↦ ?_) hH
+      (fun B B' ↦ ?_) (one_mul 1) B B'
+    · rw [one_mul]
+      exact RetainedVariational.pairForm1_gauge d.S u A j
+    · rw [one_smul]
+      exact UnitFormData.embed_unitH_unitC2Bilin_gauge hu hn B B'
 
+omit [NeZero (L * m)] in
+/-- **The transport of the pair of the data under the gauge action** (Core,
+`thm:propagators`(iii)): at a pair at which the transports read by the operators are means, for
+`u` with values in `G`, the adjoint actions of `u` at the sites of `T^{(0)}`, at the points of `𝐁`
+and at the bonds of the layers form a `Data.Transport` from the pair to the transformed pair, the
+averages of the data being those of the Core (`Average.inBall_conj_of_mem`,
+`Average.logU_conj`). -/
+theorem UnitFormData.transport_gauge (hd : d.pair.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier) :
+    d.pair.Transport hG (d.gauge u).pair (SFCov.AdLFunLE u) (SFCov.AdL1LE d.S u)
+      (SFCov.AdLFunLE (SFCov.uB d.S u)) (SFCov.AdLFunLE (SFCov.uC d.S u)) :=
+  (hd.averagesCovariant_of_mem Average.inBall_conj_of_mem (fun g _ W _ ↦ Average.logU_conj g W)
+    hu).transport hG fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (hu x)
+
+/- The operators of the pair are compared through their arguments, not unfolded: the unifier
+otherwise unfolds them when it compares the data at the transformed pair with the transformed pair
+of the data. -/
+attribute [local irreducible] H1 blockOperator in
 /-- **`thm:unit-lattice`(iv) for the form**: at a pair at which the transports read by the form
 are means (`UnitFormData.HasMeanTransports`), under a gauge transformation `u` of `T^{(0)}` with
 values in `G`, `Δ^{(n)}_{(U^u, Ad_u J)}(Ad_v B, Ad_v B') = Δ^{(n)}_{(U, J)}(B, B')`, `v` the
@@ -221,13 +270,8 @@ theorem unitForm_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier
     (hn : d.n ≤ d.S.k) (B B' : Form1 N (L * m)) :
     unitForm hG (d.gauge u) (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B') =
       unitForm hG d B B' := by
-  have hsum : ∀ B B' : Form1 N (L * m),
-      unitFormSum hG (d.gauge u) (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B') =
-        unitFormSum hG d B B' := fun B B' ↦ by
-    simp only [unitFormSum, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-      unitFormBlock_gauge hG hd hu, unitFormCurrent_gauge hG hd hu hn,
-      UnitFormData.gauge_gaugeSites, unitGaugeForm_config_gauge hd hu hn]
-  rw [unitForm_apply, unitForm_apply, hsum, hsum]
+  have ht := UnitFormData.transport_gauge hG hd.pair hu
+  exact unitFormWith_gauge hd.gaugeSites hu hn ht.blockOperator_eq ht.H1_eq d.J B B'
 
 omit [NeZero N] in
 /-- **Covariance of the projection `C` of the data** (`unitProj_gauge`). -/

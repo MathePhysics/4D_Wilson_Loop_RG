@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.GaussianNormalisation
 import CoreLean.WilsonLoop.Core.SecondOrderDilation
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.UnitFormDataCast
+import CoreLean.WilsonLoop.Core.UnitFormWith
 
 /-!
 # The form of the unit lattice under a change of units
@@ -31,7 +32,8 @@ lattice only.  So the Gaussian normalisation `Z` of [WL] `eq:gaussian-normalisat
   `unitForm_apply_map`: a linear map of the forms of the unit lattices, with a linear equivalence
   of the functions on the bonds of the layers and one of the `1`-forms of the fine lattices which
   carry the pairings, the operators and the embeddings of `d` to those of `d'` up to factors
-  whose product is `1`, preserves the terms of the form, hence the form.
+  whose product is `1`, preserves the terms of the form, hence the form (the instances of
+  `unitFormWith_apply_map` and its companions, `Core/UnitFormWith.lean`).
 * `CoreLean.Lattices.SeqDom.IsDilation.layerEmbed_eq`: the embedding `B ↦ a_n⁻¹B` is of degree
   `-1` under a dilation.
 * `CoreLean.WilsonLoop.UnitFormData.IsDilation.config_eq`, `embed_eq`, `pair_eq`: the average
@@ -131,11 +133,8 @@ theorem unitFormBlock_apply_map (ψ : (LBond d.S → Mat) ≃ₗ[ℂ] (LBond d'.
     (hpair : ∀ f g, pairLB d'.S N (ψ f) (ψ g) = c₁ * pairLB d.S N f g)
     (hop : blockOperator hG d'.S d'.pair = c₂ • ψ.conj (blockOperator hG d.S d.pair))
     (hembed : ∀ B, d'.embed (φ B) = c₃ • ψ (d.embed B)) (hc : c₁ * c₂ * c₃ ^ 2 = 1)
-    (B B' : Form1 N (L * m)) : unitFormBlock hG d' (φ B) (φ B') = unitFormBlock hG d B B' := by
-  simp only [unitFormBlock_apply, hembed, hop, LinearMap.smul_apply, LinearEquiv.conj_apply,
-    LinearMap.comp_apply, LinearEquiv.coe_coe, map_smul, LinearEquiv.symm_apply_apply, hpair,
-    smul_eq_mul]
-  linear_combination pairLB d.S N (d.embed B) (blockOperator hG d.S d.pair (d.embed B')) * hc
+    (B B' : Form1 N (L * m)) : unitFormBlock hG d' (φ B) (φ B') = unitFormBlock hG d B B' :=
+  unitFormBlockWith_apply_map φ ψ hpair hop hembed hc B B'
 
 /-- **The second term of the form under a change of variables** (Core, `eq:unit-form`): if a linear
 equivalence `χ` of the `1`-forms of the fine lattices multiplies the pairing with the current by
@@ -150,11 +149,8 @@ theorem unitFormCurrent_apply_map (ψ : (LBond d.S → Mat) ≃ₗ[ℂ] (LBond d
         (unitC2Bilin d'.r L' d'.config (φ B) (φ B'))) =
       c₂ • ψ (d.embed (unitH d.r L d.config d.sets.coarse (unitC2Bilin d.r L d.config B B'))))
     (hc : c₁ * c₂ = 1) (B B' : Form1 N (L * m)) :
-    unitFormCurrent hG d' (φ B) (φ B') = unitFormCurrent hG d B B' := by
-  simp only [unitFormCurrent_apply, hC, hH, LinearEquiv.arrowCongr_apply, map_smul,
-    LinearEquiv.symm_apply_apply, LinearMap.smul_apply, hpair, smul_eq_mul]
-  linear_combination (pairForm1 (aC d.S) (H1 d.S hG d.pair (d.embed (unitH d.r L d.config
-    d.sets.coarse (unitC2Bilin d.r L d.config B B')))) d.J) * hc
+    unitFormCurrent hG d' (φ B) (φ B') = unitFormCurrent hG d B B' :=
+  unitFormCurrentWith_apply_map φ ψ χ hpair hH hC hc B B'
 
 /-- **The form of the unit lattice under a change of variables** (Core, `def:unit-form`): a linear
 map of the forms of the unit lattices which preserves the three terms of `eq:unit-form` preserves
@@ -164,9 +160,8 @@ theorem unitForm_apply_map
     (hcur : ∀ B B', unitFormCurrent hG d' (φ B) (φ B') = unitFormCurrent hG d B B')
     (hgauge : ∀ B B', unitGaugeForm L' d'.config d'.gaugeSites (φ B) (φ B') =
       unitGaugeForm L d.config d.gaugeSites B B')
-    (B B' : Form1 N (L * m)) : unitForm hG d' (φ B) (φ B') = unitForm hG d B B' := by
-  simp only [unitForm_apply, unitFormSum, LinearMap.add_apply, LinearMap.sub_apply,
-    LinearMap.smul_apply, hblock, hcur, hgauge]
+    (B B' : Form1 N (L * m)) : unitForm hG d' (φ B) (φ B') = unitForm hG d B B' :=
+  unitFormWith_apply_map φ hblock hcur hgauge B B'
 
 end Map
 

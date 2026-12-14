@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.StepOperators
-import CoreLean.WilsonLoop.Core.UnitForm
+import CoreLean.WilsonLoop.Core.UnitFormWith
 
 /-!
 # The form of a step with an independent current
@@ -48,11 +48,14 @@ the operator `G_1` and the current `J` of the pair where `Q G_1 Q^*` is invertib
   `G_1(U, j)⁻¹` (`PairConcrete.Data.stepG1`); they are upstream's inverses where those exist.
   These are the outer inverses only: `G_1(U, j)⁻¹` still contains upstream's global compressed
   inverses (see the implementation notes of `Core/StepOperators.lean`).
-* `UnitForm.lean` is on HOLD for the maintainers and is left as it is; its lemmas
-  `unitForm_self` and `isSymm_unitForm` repeat the instances of `unitFormOf_self` and
-  `isSymm_unitFormOf` at `G₁ = G_1`, `j = J`.  When the HOLD lifts, `unitForm` is to be defined
-  as `unitFormOf hG d (G1 d.S hG d.pair) d.J`, with `G_1` by the compressed Drazin inverse, and
-  these duplicates removed.
+* **`unitFormWith`.**  `unitFormOf` and the form of the unit lattice are both instances of
+  `unitFormWith` (`Core/UnitFormWith.lean`), the form for given operators `(Q G₁ Q^*)⁻¹ - 𝖺`, `H₁`
+  and a given current, so that their diagonals, their symmetry and their changes of variables are
+  proved once.  `UnitForm.lean` is on HOLD for the maintainers and is left as it is; its lemmas
+  `unitForm_self` and `isSymm_unitForm` repeat the instances of `unitFormWith_self` and
+  `isSymm_unitFormWith`.  When the HOLD lifts, `unitForm` is to be defined as `unitFormWith` at
+  the operators of the pair (or as `unitFormOf hG d (G1 d.S hG d.pair) d.J`, with `G_1` by the
+  compressed Drazin inverse), and these duplicates removed.
 
 ## References
 
@@ -107,31 +110,20 @@ open Lattices SequenceIndex MultiscaleAverages ConcretePairing SequenceAverages 
 variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {L m : ℕ} [NeZero (L * m)]
   (d : UnitFormData N L m)
 
-/-- The bilinear form whose diagonal is
-`⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B⟩ - 2 ⟨H₁ h C̃^{(2)}(B), j⟩ + 𝐆^{(2)}(B)`; `unitFormOf` is its
-symmetrisation. -/
-def unitFormSumOf (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S)))
-    (j : Form1 N (SequenceAverages.N0 d.S)) :
-    BilinForm ℂ (Form1 N (L * m)) :=
-  (pairLB d.S N).compl₁₂ d.embed (blockOperatorOf hG d.S d.pair G₁ ∘ₗ d.embed) -
-    (2 : ℂ) • (unitC2Bilin d.r L d.config).compr₂
-      ((pairForm1 (aC d.S)).flip j ∘ₗ
-        hdrazin (piFun hG (LBond d.S)) G₁ (Qseq d.S d.pair.inN d.pair.log d.pair.U)
-          (QseqStar d.S d.pair.inN d.pair.log d.pair.U) ∘ₗ
-        d.embed ∘ₗ (unitH d.r L d.config d.sets.coarse).toLinearMap) +
-    unitGaugeForm L d.config d.gaugeSites
-
 /-- **The form of the unit lattice for an operator `G₁` and a current `j`** (Core
 `def:unit-form`(ii), `eq:unit-form`; Supplement `S-eq:step-form`): the symmetric bilinear form
 whose diagonal is `⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B⟩ - 2 ⟨H₁ h C̃^{(2)}(B), j⟩ + 𝐆^{(2)}(B)`
 (`unitFormOf_self`), with `H₁ = G₁ Q^*(Q G₁ Q^*)⁻¹` (`CompressedInverse.hdrazin`) and the rest
-read at the pair of the data; the inverse of `Q G₁ Q^*` is the compressed Drazin inverse.  At the
+read at the pair of the data: `unitFormWith` at these operators; the inverse of `Q G₁ Q^*` is the
+compressed Drazin inverse.  At the
 operator `G_1` and the current `J` of the pair it is `unitForm` where `Q G_1 Q^*` is invertible
 (`unitForm_eq_unitFormOf`). -/
 def unitFormOf (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S)))
     (j : Form1 N (SequenceAverages.N0 d.S)) :
     BilinForm ℂ (Form1 N (L * m)) :=
-  (2 : ℂ)⁻¹ • (unitFormSumOf hG d G₁ j + (unitFormSumOf hG d G₁ j).flip)
+  unitFormWith d (blockOperatorOf hG d.S d.pair G₁)
+    (hdrazin (piFun hG (LBond d.S)) G₁ (Qseq d.S d.pair.inN d.pair.log d.pair.U)
+      (QseqStar d.S d.pair.inN d.pair.log d.pair.U)) j
 
 /-- The form of the unit lattice is `unitFormOf` at the operator `G_1` and the current `J` of the
 pair, where `Q G_1 Q^*` is invertible on the compressed functions. -/
@@ -139,7 +131,7 @@ theorem unitForm_eq_unitFormOf (h : IsUnit (ckern (piFun hG (LBond d.S))
       (Qseq d.S d.pair.inN d.pair.log d.pair.U ∘ₗ G1 d.S hG d.pair ∘ₗ
         QseqStar d.S d.pair.inN d.pair.log d.pair.U))) :
     unitForm hG d = unitFormOf hG d (G1 d.S hG d.pair) d.J := by
-  rw [unitFormOf, unitFormSumOf, ← blockOperator_eq_blockOperatorOf hG d.S d.pair h,
+  rw [unitForm_eq_unitFormWith, unitFormOf, ← blockOperator_eq_blockOperatorOf hG d.S d.pair h,
     hdrazin_eq_Hop_of_isUnit h]
   rfl
 
@@ -152,16 +144,6 @@ def stepUnitForm (j : Form1 N (SequenceAverages.N0 d.S)) : BilinForm ℂ (Form1 
 variable {hG d}
 
 omit [NeZero N] in
-/-- The value of `unitFormOf`: the mean of the values of `unitFormSumOf` at `(B, B')` and
-`(B', B)`. -/
-theorem unitFormOf_apply (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S)))
-    (j : Form1 N (SequenceAverages.N0 d.S))
-    (B B' : Form1 N (L * m)) :
-    unitFormOf hG d G₁ j B B' =
-      (2 : ℂ)⁻¹ * (unitFormSumOf hG d G₁ j B B' + unitFormSumOf hG d G₁ j B' B) := by
-  simp [unitFormOf, LinearMap.BilinForm.flip_apply, mul_add]
-
-omit [NeZero N] in
 /-- **`S-eq:step-form`** for an operator `G₁` and a current `j`:
 `⟨B, Δ B⟩ = ⟨B, ((Q G₁ Q^*)⁻¹ - 𝖺) B⟩ - 2 ⟨H₁ h C̃^{(2)}(B), j⟩ + 𝐆^{(2)}(B)`. -/
 theorem unitFormOf_self (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S)))
@@ -172,19 +154,15 @@ theorem unitFormOf_self (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S
         2 * pairForm1 (aC d.S) (hdrazin (piFun hG (LBond d.S)) G₁
           (Qseq d.S d.pair.inN d.pair.log d.pair.U) (QseqStar d.S d.pair.inN d.pair.log d.pair.U)
           (d.embed (unitH d.r L d.config d.sets.coarse (unitC2 d.r L d.config B)))) j +
-        unitGaugeForm L d.config d.gaugeSites B B := by
-  rw [unitFormOf_apply, ← two_mul, ← mul_assoc, inv_mul_cancel₀ two_ne_zero, one_mul]
-  simp only [unitFormSumOf, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-    LinearMap.compl₁₂_apply, LinearMap.compr₂_apply, LinearMap.comp_apply, unitC2Bilin_self,
-    ContinuousLinearMap.coe_coe, smul_eq_mul]
-  rfl
+        unitGaugeForm L d.config d.gaugeSites B B :=
+  unitFormWith_self B
 
 omit [NeZero N] in
 /-- `unitFormOf` is symmetric. -/
 theorem isSymm_unitFormOf (G₁ : Module.End ℂ (Form1 N (SequenceAverages.N0 d.S)))
     (j : Form1 N (SequenceAverages.N0 d.S)) :
     (unitFormOf hG d G₁ j).IsSymm :=
-  ⟨fun B B' ↦ by rw [unitFormOf_apply, unitFormOf_apply, add_comm]⟩
+  isSymm_unitFormWith
 
 /-- **`Δ^{(k)}(U, J(U))` is the form of the unit lattice at `G_1`** (Supplement
 `S-prop:current-terms`(b), from step (a)): at a configuration in `G^c` whose current is `J(U)`,

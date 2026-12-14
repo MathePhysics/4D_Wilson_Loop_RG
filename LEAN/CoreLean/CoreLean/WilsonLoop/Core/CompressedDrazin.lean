@@ -42,6 +42,9 @@ other blocks (`cdrazin_apply_eq_of_eqOn`).
   have the same compressed Drazin inverse there.
 * `CoreLean.CompressedInverse.hdrazin_eq_Hop_of_isUnit`, `Q_hdrazin_of_mem`: `hdrazin` is `Hop`
   where `(Q G Q^*)⁻¹` exists, and `Q H = I` on every block on which `Q G Q^*` is injective.
+* `CoreLean.CompressedInverse.cdrazin_conj_of_compress`, `cdrazin_conj`, `hdrazin_conj`: the
+  compressed Drazin inverse and `hdrazin` commute with the conjugation by linear equivalences, as
+  `cinv_conj`, `Hop_conj` for upstream's compressed inverse.
 
 ## References
 
@@ -233,6 +236,56 @@ theorem Q_hdrazin_of_mem (hPF : ∀ y, PF (PF y) = PF y) {W : Submodule ℂ F}
   P_apply_cdrazin_apply_of_mem (T := Q ∘ₗ G ∘ₗ Qs) hPF hPW hTW hinj hμ
 
 end Hop
+
+/-! ### Conjugation -/
+
+section Conj
+
+variable {V V' W W' : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+  [AddCommGroup V'] [Module ℂ V'] [FiniteDimensional ℂ V'] [AddCommGroup W] [Module ℂ W]
+  [FiniteDimensional ℂ W] [AddCommGroup W'] [Module ℂ W'] [FiniteDimensional ℂ W']
+  (e : V ≃ₗ[ℂ] V') (f : W ≃ₗ[ℂ] W')
+
+omit [FiniteDimensional ℂ V] [FiniteDimensional ℂ V'] in
+/-- `ckern Π T = ΠTΠ + 1 - Π` depends on `T` only through `ΠTΠ`, and commutes with the
+conjugation: if `Π' = eΠe⁻¹` and `Π'T'Π' = e(ΠTΠ)e⁻¹`, then `ckern Π' T' = e (ckern Π T) e⁻¹`. -/
+theorem ckern_conj_of_compress {P T : Module.End ℂ V} {P' T' : Module.End ℂ V'}
+    (hP : P' = e.conj P) (hT : P' * T' * P' = e.conj (P * T * P)) :
+    ckern P' T' = e.conj (ckern P T) := by
+  rw [ckern, ckern, hT, hP]
+  change e.conjRingEquiv _ + (1 - e.conjRingEquiv P) = e.conjRingEquiv (P * T * P + (1 - P))
+  rw [map_add, map_sub, map_one]
+
+/-- **The compressed Drazin inverse along a conjugation of the compressed operator**: if
+`Π' = eΠe⁻¹` and `Π'T'Π' = e(ΠTΠ)e⁻¹`, then `cdrazin Π' T' = e (cdrazin Π T) e⁻¹` (`cdrazin`
+depends on `T` only through `ΠTΠ`); the analogue of `cinv_conj_of_compress`. -/
+theorem cdrazin_conj_of_compress {P T : Module.End ℂ V} {P' T' : Module.End ℂ V'}
+    (hP : P' = e.conj P) (hT : P' * T' * P' = e.conj (P * T * P)) :
+    cdrazin P' T' = e.conj (cdrazin P T) := by
+  rw [cdrazin, cdrazin, ckern_conj_of_compress e hP hT, hP]
+  change e.conjRingEquiv P * (e.conjRingEquiv _).drazinInverse = e.conjRingEquiv (P * _)
+  rw [Module.End.drazinInverse_conjRingEquiv, map_mul]
+
+/-- **The compressed Drazin inverse commutes with the conjugation by a linear equivalence**:
+`cdrazin (eΠe⁻¹) (eTe⁻¹) = e (cdrazin Π T) e⁻¹`. -/
+theorem cdrazin_conj (P T : Module.End ℂ V) :
+    cdrazin (e.conj P) (e.conj T) = e.conj (cdrazin P T) :=
+  cdrazin_conj_of_compress e rfl (by
+    change e.conjRingEquiv P * e.conjRingEquiv T * e.conjRingEquiv P = e.conjRingEquiv _
+    rw [map_mul, map_mul])
+
+omit [FiniteDimensional ℂ V] [FiniteDimensional ℂ V'] in
+/-- **`hdrazin` commutes with the conjugation**: `H = GQ^*(QGQ^*)ᴰ` at the conjugated operators is
+the conjugate of `H`; the analogue of `Hop_conj`. -/
+theorem hdrazin_conj (PF : Module.End ℂ W) (G : Module.End ℂ V) (Q : V →ₗ[ℂ] W)
+    (Qs : W →ₗ[ℂ] V) :
+    hdrazin (f.conj PF) (e.conj G) (e.arrowCongr f Q) (f.arrowCongr e Qs) =
+      f.arrowCongr e (hdrazin PF G Q Qs) := by
+  have hM : e.arrowCongr f Q ∘ₗ e.conj G ∘ₗ f.arrowCongr e Qs = f.conj (Q ∘ₗ G ∘ₗ Qs) := by
+    ext; simp
+  ext; simp [hdrazin, hM, cdrazin_conj]
+
+end Conj
 
 end CompressedInverse
 

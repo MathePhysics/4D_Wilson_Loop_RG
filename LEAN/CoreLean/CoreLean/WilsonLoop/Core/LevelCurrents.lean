@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CurrentDeterminant
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.WindowIdentity
 
 /-!
@@ -277,13 +278,18 @@ The source's argument: the operators of `Γ(1, c)` commute with the constant gau
 transformations `u ∈ G` (step (b), "`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`"), which act on the currents by
 the orthogonal maps `Ad(u)` and preserve the invariant currents, so that
 `𝓕_𝒪(1, Ad(u) c) = 𝓕_𝒪(1, c)` and `Θ_𝒪(1) = Ad(u) Θ_𝒪(1)`; the invariant vectors of a simple Lie
-algebra vanish.  The covariance of the operators of the step under the constant gauge
-transformations is not yet proved. -/
+algebra vanish.  The covariance of the form of the step under the gauge transformations is
+`stepUnitForm_gauge` (from that of its operators, `UnitFormData.stepG1_gauge`); what remains is
+the covariance of `Γ(U, j)` (`stepGamma`, on the star bonds, as `unitGamma_gauge`), of the
+determinant along the invariant currents, and the end through
+`GaugeGroup.IsSimple.eq_zero_of_adInvariant`. -/
 theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j ≤ n)
     (q : Site ((P.chainScales n m).cellNum (n + 1)))
     (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))) :
     P.levelCurrentGradient n m j hj q O 1 = 0 := by
+  -- the covariance of the form of the step, the input of the source's argument
+  have _ := @stepUnitForm_gauge
   sorry
 
 /-! ### The inverses of the step near `U = 1` -/

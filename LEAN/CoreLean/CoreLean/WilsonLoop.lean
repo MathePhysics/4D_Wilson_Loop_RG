@@ -488,6 +488,7 @@ import CoreLean.WilsonLoop.Core.StepFieldLocality
 import CoreLean.WilsonLoop.Core.StepFieldMeasurability
 import CoreLean.WilsonLoop.Core.StepFluctuationGeometry
 import CoreLean.WilsonLoop.Core.StepForm
+import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
@@ -504,6 +505,7 @@ import CoreLean.WilsonLoop.Core.StepMeanTransports
 import CoreLean.WilsonLoop.Core.StepMoveField
 import CoreLean.WilsonLoop.Core.StepMoveFieldLocality
 import CoreLean.WilsonLoop.Core.StepOperators
+import CoreLean.WilsonLoop.Core.StepOperatorsTransport
 import CoreLean.WilsonLoop.Core.StepOuterFactors
 import CoreLean.WilsonLoop.Core.StepPoint
 import CoreLean.WilsonLoop.Core.StepPointNeBot
@@ -594,6 +596,7 @@ import CoreLean.WilsonLoop.Core.UnitFormDataCast
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 import CoreLean.WilsonLoop.Core.UnitFormLieLocal
+import CoreLean.WilsonLoop.Core.UnitFormWith
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 import CoreLean.WilsonLoop.Core.UnitLattice
