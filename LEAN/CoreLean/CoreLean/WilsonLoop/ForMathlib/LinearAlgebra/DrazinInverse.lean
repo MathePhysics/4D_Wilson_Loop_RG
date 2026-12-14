@@ -140,20 +140,13 @@ section Intertwining
 variable {M₂ : Type*} [AddCommMonoid M₂] [Module R M₂] {f₂ : Module.End R M₂}
   {g : M₂ →ₗ[R] M}
 
-/-- An intertwiner `f g = g f₂` intertwines the powers: `fⁿ g = g f₂ⁿ`. -/
-theorem pow_comp_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) (n : ℕ) : (f ^ n) ∘ₗ g = g ∘ₗ f₂ ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ', pow_succ', Module.End.mul_eq_comp, Module.End.mul_eq_comp, comp_assoc, ih,
-      ← comp_assoc, h, comp_assoc]
-
 /-- **An intertwiner maps the Fitting kernel into the Fitting kernel**: if `f g = g f₂`, then `g`
 maps the Fitting kernel of `f₂` into that of `f`. -/
 theorem apply_mem_fittingKer_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) {x : M₂}
     (hx : x ∈ f₂.fittingKer) : g x ∈ f.fittingKer := by
   obtain ⟨n, hn⟩ := mem_fittingKer.1 hx
-  exact mem_fittingKer.2 ⟨n, by rw [← comp_apply, pow_comp_of_comp_eq h, comp_apply, hn, map_zero]⟩
+  exact mem_fittingKer.2
+    ⟨n, by rw [← comp_apply, commute_pow_left_of_commute h, comp_apply, hn, map_zero]⟩
 
 /-- **An intertwiner maps the Fitting range into the Fitting range**: if `f g = g f₂`, then `g`
 maps the Fitting range of `f₂` into that of `f`. -/
@@ -161,7 +154,7 @@ theorem apply_mem_fittingRange_of_comp_eq (h : f ∘ₗ g = g ∘ₗ f₂) {x : 
     (hx : x ∈ f₂.fittingRange) : g x ∈ f.fittingRange := by
   refine mem_fittingRange.2 fun n ↦ ?_
   obtain ⟨y, rfl⟩ := mem_fittingRange.1 hx n
-  exact ⟨g y, by rw [← comp_apply, pow_comp_of_comp_eq h, comp_apply]⟩
+  exact ⟨g y, by rw [← comp_apply, commute_pow_left_of_commute h, comp_apply]⟩
 
 end Intertwining
 
@@ -501,6 +494,15 @@ endomorphism. -/
 theorem drazinInverse_conj (e : M ≃ₗ[R] M₂) : (e.conj f).drazinInverse = e.conj f.drazinInverse :=
   drazinInverse_conjRingEquiv f e
 
+/-- **`(u f)ᴰ = u⁻¹ fᴰ`** for a unit `u`: the Drazin inverse is homogeneous of degree `-1`. -/
+theorem drazinInverse_units_smul (u : Rˣ) : (u • f).drazinInverse = u⁻¹ • f.drazinInverse := by
+  obtain ⟨k, hk⟩ := exists_pow_succ_mul_drazinInverse f
+  refine (eq_drazinInverse_iff.2 ⟨?_, ?_, k, ?_⟩).symm
+  · rw [smul_mul_smul_comm, smul_mul_smul_comm, drazinInverse_mul_self_mul_drazinInverse,
+      inv_mul_cancel, one_mul]
+  · exact ((commute_drazinInverse f).smul_left u).smul_right u⁻¹
+  · rw [smul_pow, smul_mul_smul_comm, hk, pow_succ, mul_assoc, mul_inv_cancel, mul_one, smul_pow]
+
 end CommRing
 
 section Field
@@ -509,17 +511,12 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] [FiniteDimensiona
   (f : Module.End K M)
 
 /-- **`(c f)ᴰ = c⁻¹ fᴰ`**: the Drazin inverse is homogeneous of degree `-1` (both sides vanish at
-`c = 0`). -/
+`c = 0`; `drazinInverse_units_smul` otherwise). -/
 theorem drazinInverse_smul (c : K) : (c • f).drazinInverse = c⁻¹ • f.drazinInverse := by
   rcases eq_or_ne c 0 with rfl | hc
   · simp [drazinInverse_zero]
-  obtain ⟨k, hk⟩ := exists_pow_succ_mul_drazinInverse f
-  refine (eq_drazinInverse_iff.2 ⟨?_, ?_, k, ?_⟩).symm
-  · rw [smul_mul_smul_comm, smul_mul_smul_comm, drazinInverse_mul_self_mul_drazinInverse,
-      inv_mul_cancel₀ hc, one_mul]
-  · exact ((commute_drazinInverse f).smul_left c).smul_right c⁻¹
-  · rw [smul_pow, smul_mul_smul_comm, hk, pow_succ, mul_assoc, mul_inv_cancel₀ hc, mul_one,
-      smul_pow]
+  have h := drazinInverse_units_smul f (Units.mk0 c hc)
+  rwa [Units.smul_def, Units.smul_def, Units.val_inv_eq_inv_val, Units.val_mk0] at h
 
 end Field
 

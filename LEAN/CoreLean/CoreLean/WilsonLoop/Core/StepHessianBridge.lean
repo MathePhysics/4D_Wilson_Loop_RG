@@ -24,7 +24,7 @@ times the real ones (`PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`,
 `PairConcrete.Data.piF1_hessianDifference_valForm1L2`).  The inputs are that `φ` is `a₀ D⁺` and
 `Π_D` the orthogonal projection onto `ran D` there (`Core/GaugeParameterBridge.lean`), that `Δ(U)`
 is of degree `-2` and the pairing of degree `4` in the spacing, and that the pairing of `𝔤`-valued
-forms with `Δ(U)` at a configuration in `G` is real (`WilsonLoop.pair1_valForm1L2_hessLin`): the
+forms with `Δ(U)` at a configuration in `G` is real (`WilsonLoop.im_pair1_hessOp`): the
 Wilson action is real there.  Since the pairing is nondegenerate and `𝔤^c = 𝔤 ⊕ i𝔤`, two forms
 have the same compression to the `𝔤^c`-valued forms as soon as their pairings with the
 `𝔤`-valued forms agree (`SequenceOperators.piF1_eq_of_forall_pairForm1_valForm1L2`).
@@ -36,7 +36,11 @@ have the same compression to the `𝔤^c`-valued forms as soon as their pairings
   `val f + i val g`.
 * `SequenceOperators.piF1_eq_of_forall_pairForm1_valForm1L2`: the compressions of two forms agree
   when their pairings with the `𝔤`-valued forms do.
-* `WilsonLoop.pair1_valForm1L2_hessLin`: `⟨val f, Δ(U) val g⟩ = ⟪f, 𝐇 g⟫` at a configuration
+* `SequenceOperators.piF1_univ_eq_smul_valForm1L2`: a form whose pairings with the `𝔤`-valued
+  forms are those of `c val f` has the compression `c val f`.
+* `WilsonLoop.im_pair1_hessOp`: `⟨X, Δ(U) Y⟩` is real for `𝔤`-valued `X`, `Y` at a configuration
+  in `G` and a real spacing.
+* `WilsonLoop.pair1_valForm1L2_hessLin`: `⟨val f, Δ(U) val g⟩_a = a² ⟪f, 𝐇 g⟫` at a configuration
   in `G`.
 * `PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`: **the complex `h` is `a₀⁻² h`** on
   the `𝔤`-valued forms.
@@ -126,6 +130,20 @@ theorem piF1_univ_valForm1L2 (f : GaugeGroup.LieSpace.L2 hG (Fin 4 × Site n)) :
     simpa [piF1, bondsOf] using RelativeAverage.piProj_self hG
       (G.lie_subset_lieC (GaugeGroup.LieSpace.valForm1L2_apply_mem f μ x))
 
+/-- **A form whose pairings with the `𝔤`-valued forms are those of `c val f` has the compression
+`c val f`**: if `⟨val B, X⟩_r = r⁴ c ⟪B, f⟫` for every `𝔤`-valued `B`, then `π X = c val f` on the
+whole lattice (`piF1_eq_of_forall_pairForm1_valForm1L2`, `LieSpace.pair1_valForm1L2`). -/
+theorem piF1_univ_eq_smul_valForm1L2 {r : ℝ} (hr : 0 < r) {X : Form1 N n} {c : ℂ}
+    {f : GaugeGroup.LieSpace.L2 hG (Fin 4 × Site n)}
+    (h : ∀ B, ConcretePairing.pairForm1 (r : ℂ) (GaugeGroup.LieSpace.valForm1L2 hG n B) X =
+      (r : ℂ) ^ 4 * c * (⟪B, f⟫ : ℂ)) :
+    piF1 hG Set.univ X = c • GaugeGroup.LieSpace.valForm1L2 hG n f := by
+  rw [← piF1_univ_valForm1L2 hG f, ← map_smul]
+  refine piF1_eq_of_forall_pairForm1_valForm1L2 hG _ hr fun B ↦ ?_
+  rw [h, map_smul, smul_eq_mul, ConcretePairing.pairForm1_apply,
+    GaugeGroup.LieSpace.pair1_valForm1L2]
+  ring
+
 end SequenceOperators
 
 namespace WilsonLoop
@@ -135,43 +153,61 @@ open GaugeGroup
 variable [NeZero N] [NeZero n] {U : Config N n}
 
 include hG in
-/-- **`⟨A, 𝐇 A⟩` is real** for a `𝔤`-valued `A` at a configuration with values in `G`, at the
-spacing `1`: it is `‖D_U A‖² + β(A, A)` (`pair1_hessOp_eq`), and both terms are real there
-(`SFBounds.pair2_herm_im`, `SFBounds.hessForm_im`). -/
-theorem im_pair1_hessOp_self (hU : LatticeKappa.IsGField G U) {A : Form1 N n}
-    (hA : ∀ μ x, A μ x ∈ G.lie) : (pair1 1 A (hessOp 1 hG U A)).im = 0 := by
-  have hA' (μ x) : Matrix.conjTranspose (A μ x) = A μ x := (hA μ x).1
-  rw [pair1_hessOp_eq 1 hG one_ne_zero U A fun μ x ↦ G.lie_subset_lieC (hA μ x), hessBil_self,
-    Complex.add_im, SFBounds.pair2_herm_im (SFBounds.D1_herm hU.gauge hA')
-      (SFBounds.D1_herm hU.gauge hA'), SFBounds.hessForm_im hU.gauge hA', add_zero]
+/-- **`⟨X, Δ(U) Y⟩` is real** for `𝔤`-valued `X`, `Y` at a configuration with values in `G` and
+a real spacing `a` (Core `def:hessian`: `Δ(U)` is the Hessian of the Wilson action, which is real
+there).  At the spacing `1`, `⟨A, Δ(U) A⟩ = ⟨D_U A, D_U A⟩ + β(A, A)` (`pair1_hessOp_eq`), both
+terms real (`SFBounds.pair2_herm_im`, `SFBounds.hessForm_im`); polarisation with the symmetry of
+`Δ(U)` (`pair1_hessOp_symm`) gives `X ≠ Y`, and the spacing enters as the real factor `a²`
+(`pair1_mul_spacing`, `hessOp_mul_spacing`).  Upstream's
+`BlockFormDirichlet.LayerBump.retained_hessian_diagonal_real` and the polarisation in
+`RetainedCriticalSlicePotentialReal` are the case of the spacing `a₀` of a sequence. -/
+theorem im_pair1_hessOp (hU : LatticeKappa.IsGField G U) (a : ℝ) {X Y : Form1 N n}
+    (hX : ∀ μ x, X μ x ∈ G.lie) (hY : ∀ μ x, Y μ x ∈ G.lie) :
+    (pair1 (a : ℂ) X (hessOp (a : ℂ) hG U Y)).im = 0 := by
+  have hd {A : Form1 N n} (hA : ∀ μ x, A μ x ∈ G.lie) : (pair1 1 A (hessOp 1 hG U A)).im = 0 := by
+    have hA' (μ x) : Matrix.conjTranspose (A μ x) = A μ x := (hA μ x).1
+    rw [pair1_hessOp_eq 1 hG one_ne_zero U A fun μ x ↦ G.lie_subset_lieC (hA μ x), hessBil_self,
+      Complex.add_im, SFBounds.pair2_herm_im (SFBounds.D1_herm hU.gauge hA')
+        (SFBounds.D1_herm hU.gauge hA'), SFBounds.hessForm_im hU.gauge hA', add_zero]
+  have h1 : (pair1 1 X (hessOp 1 hG U Y)).im = 0 := by
+    have hXY := hd fun μ x ↦ hG.add_mem _ (hX μ x) _ (hY μ x)
+    have hs := pair1_hessOp_symm 1 hG one_ne_zero U (fun μ x ↦ G.lie_subset_lieC (hX μ x))
+      (fun μ x ↦ G.lie_subset_lieC (hY μ x))
+    change (pair1 1 (X + Y) (hessLin 1 hG one_ne_zero U (X + Y))).im = 0 at hXY
+    rw [map_add] at hXY
+    change (pair1 1 (X + Y) (hessOp 1 hG U X + hessOp 1 hG U Y)).im = 0 at hXY
+    rw [pair1_add_left, pair1_add_right, pair1_add_right, ← hs, Complex.add_im, Complex.add_im,
+      Complex.add_im, hd hX, hd hY] at hXY
+    linarith
+  have e : pair1 (a : ℂ) X (hessOp (a : ℂ) hG U Y) =
+      ((a ^ 4 * (a ^ 2)⁻¹ : ℝ) : ℂ) * pair1 1 X (hessOp 1 hG U Y) := by
+    rw [← mul_one (a : ℂ), pair1_mul_spacing, hessOp_mul_spacing, pair1_smul_right]
+    push_cast
+    ring
+  rw [e, Complex.im_ofReal_mul, h1, mul_zero]
 
-/-- **The pairing of `𝔤`-valued forms through `𝐇` is the scalar product through the real
-Hessian** at a configuration with values in `G`: `⟨val f, Δ(U) val g⟩ = ⟪f, 𝐇 g⟫` at the spacing
-`1`, `levelHessian` being the compression of `Δ(U)`.  The real part is the definition of the
-compression (`LieSpace.inner_projForm1L2`); the imaginary part vanishes by polarisation, `Δ(U)`
-being symmetric (`pair1_hessOp_symm`) and `⟨A, Δ(U) A⟩` real (`im_pair1_hessOp_self`). -/
-theorem pair1_valForm1L2_hessLin (hU : LatticeKappa.IsGField G U)
+/-- **The pairing of `𝔤`-valued forms through `Δ(U)` is the scalar product through the real
+Hessian** at a configuration with values in `G` (Core `def:hessian`): `⟨val f, Δ(U) val g⟩_a =
+a² ⟪f, 𝐇 g⟫` at a real spacing `a ≠ 0`, `𝐇 = levelHessian` being the compression of `Δ(U)` at the
+spacing `1`.  The real part is the definition of the compression (`LieSpace.inner_projForm1L2`),
+the imaginary part vanishes (`im_pair1_hessOp`), and `Δ(U)` is of degree `-2`, the pairing of
+degree `4` in the spacing. -/
+theorem pair1_valForm1L2_hessLin (hU : LatticeKappa.IsGField G U) (a : ℝ) (ha : (a : ℂ) ≠ 0)
     (f g : LieSpace.L2 hG (Fin 4 × Site n)) :
-    pair1 1 (LieSpace.valForm1L2 hG n f) (hessLin 1 hG one_ne_zero U (LieSpace.valForm1L2 hG n g)) =
+    pair1 (a : ℂ) (LieSpace.valForm1L2 hG n f)
+        (hessLin (a : ℂ) hG ha U (LieSpace.valForm1L2 hG n g)) =
+      (a : ℂ) ^ 2 * (⟪f, levelHessian hG U g⟫ : ℂ) := by
+  have h1 : pair1 1 (LieSpace.valForm1L2 hG n f) (hessOp 1 hG U (LieSpace.valForm1L2 hG n g)) =
       (⟪f, levelHessian hG U g⟫ : ℂ) := by
-  set H := hessLin 1 hG one_ne_zero U
-  set v := LieSpace.valForm1L2 hG n
-  have hre : (pair1 1 (v f) (H (v g))).re = ⟪f, levelHessian hG U g⟫ := by
-    rw [levelHessian, LieSpace.compressForm1L2, comp_apply, comp_apply,
-      LieSpace.inner_projForm1L2]
-    rfl
-  have hsymm : pair1 1 (v f) (H (v g)) = pair1 1 (v g) (H (v f)) :=
-    pair1_hessOp_symm 1 hG one_ne_zero U
-      (fun μ x ↦ G.lie_subset_lieC (LieSpace.valForm1L2_apply_mem f μ x))
-      (fun μ x ↦ G.lie_subset_lieC (LieSpace.valForm1L2_apply_mem g μ x))
-  have hd (h) : (pair1 1 (v h) (H (v h))).im = 0 :=
-    im_pair1_hessOp_self hG hU (LieSpace.valForm1L2_apply_mem h)
-  have hfg := hd (f + g)
-  simp only [map_add, pair1_add_left, pair1_add_right, Complex.add_im, hd f, hd g, ← hsymm]
-    at hfg
-  refine Complex.ext (by rw [hre, Complex.ofReal_re]) ?_
-  rw [Complex.ofReal_im]
-  linarith
+    refine Complex.ext ?_ ?_
+    · rw [Complex.ofReal_re, levelHessian, LieSpace.compressForm1L2, comp_apply, comp_apply,
+        LieSpace.inner_projForm1L2]
+      rfl
+    · simpa using im_pair1_hessOp hG hU 1 (LieSpace.valForm1L2_apply_mem f)
+        (LieSpace.valForm1L2_apply_mem g)
+  change pair1 (a : ℂ) _ (hessOp (a : ℂ) hG U _) = _
+  rw [← mul_one (a : ℂ), pair1_mul_spacing, hessOp_mul_spacing, pair1_smul_right, h1, mul_one]
+  field_simp
 
 end WilsonLoop
 
@@ -207,21 +243,12 @@ theorem pairForm1_valForm1L2_gaugeInvariantHessian (hΩ : d.ΩD = Set.univ)
       aC S ^ 2 * (⟪B, WilsonLoop.gaugeInvariantHessian hG d.U A⟫ : ℂ) := by
   set K := (LinearMap.range (covariantDerivative hG 1 d.U))ᗮ
   set H := levelHessian hG d.U
-  have hH : hessLin (aC S) hG (aC_ne S) d.U = (aC S ^ 2)⁻¹ • hessLin 1 hG one_ne_zero d.U := by
-    simpa using hessLin_mul_spacing (aC S) 1 hG d.U (by simpa using aC_ne S) one_ne_zero
-  have hP : pairForm1 (N := N) (n := n₀) (aC S) = aC S ^ 4 • pairForm1 1 := by
-    simpa using pairForm1_mul_spacing (N := N) (n := n₀) (aC S) 1
   have hβ (X Y : LieSpace.L2 hG (Fin 4 × Site n₀)) :
       d.gaugeInvariantHessianForm hG (LieSpace.valForm1L2 hG _ X) (LieSpace.valForm1L2 hG _ Y) =
         aC S ^ 2 * (⟪K.starProjection X, H (K.starProjection Y)⟫ : ℂ) := by
     rw [gaugeInvariantHessianForm, compl₁₂_apply, comp_apply,
-      one_sub_gaugeProjection_valForm1L2 hG hΩ hU, one_sub_gaugeProjection_valForm1L2 hG hΩ hU, hH,
-      LinearMap.smul_apply, map_smul, hP, LinearMap.smul_apply, LinearMap.smul_apply, smul_eq_mul,
-      smul_eq_mul, pairForm1_apply]
-    rw [pair1_valForm1L2_hessLin hG hU]
-    have := aC_ne S
-    field_simp
-    rfl
+      one_sub_gaugeProjection_valForm1L2 hG hΩ hU, one_sub_gaugeProjection_valForm1L2 hG hΩ hU,
+      pairForm1_apply, pair1_valForm1L2_hessLin hG hU]
   have hK (X Y) : ⟪K.starProjection X, H (K.starProjection Y)⟫ =
       ⟪Y, WilsonLoop.gaugeInvariantHessian hG d.U X⟫ := by
     rw [WilsonLoop.gaugeInvariantHessian, projCompress_apply,
@@ -243,14 +270,10 @@ theorem piF1_gaugeInvariantHessian_valForm1L2 (hΩ : d.ΩD = Set.univ)
     (hU : LatticeKappa.IsGField G d.U) (A : LieSpace.L2 hG (Fin 4 × Site n₀)) :
     piF1 hG d.ΩD (d.gaugeInvariantHessian hG (LieSpace.valForm1L2 hG _ A)) =
       (aC S ^ 2)⁻¹ • LieSpace.valForm1L2 hG _ (WilsonLoop.gaugeInvariantHessian hG d.U A) := by
-  have e := piF1_univ_valForm1L2 hG (WilsonLoop.gaugeInvariantHessian hG d.U A)
-  rw [← hΩ] at e
-  rw [← e, ← map_smul]
-  refine piF1_eq_of_forall_pairForm1_valForm1L2 hG _ (a0_pos S) fun B ↦ ?_
-  rw [pairForm1_valForm1L2_gaugeInvariantHessian hG hΩ hU, map_smul, smul_eq_mul,
-    pairForm1_apply, LieSpace.pair1_valForm1L2]
-  have := aC_ne S
-  field_simp
+  rw [hΩ]
+  refine piF1_univ_eq_smul_valForm1L2 hG (a0_pos S) fun B ↦ ?_
+  rw [pairForm1_valForm1L2_gaugeInvariantHessian hG hΩ hU, mul_assoc, ← mul_assoc _ (_ ^ 2)⁻¹,
+    ← pow_sub₀ _ (aC_ne S) (by norm_num : 2 ≤ 4)]
 
 /-! ### The Hessian difference `K(U, j)` -/
 
@@ -290,8 +313,7 @@ theorem hessianDifferenceForm_valForm1L2 (hΩ : d.ΩD = Set.univ)
         (covariantDerivative hG 1 d.U (WilsonLoop.gaugeParameter hG d.U X)) := by
     rw [← gaugeProjection_apply, gaugeProjection_valForm1L2 hG hΩ hU,
       ← LinearMap.comp_apply (covariantDerivative hG 1 d.U),
-      covariantDerivative_comp_gaugeParameter]
-    rfl
+      covariantDerivative_comp_gaugeParameter, ContinuousLinearMap.coe_coe]
   rw [WilsonLoop.hessianDifferenceForm_apply, hDφ]
   simp only [WilsonLoop.hessianDifferenceForm_apply, gaugeParameter_valForm1L2 hG hΩ hU, map_smul,
     LinearMap.smul_apply, smul_eq_mul, hessianDefectForm_valForm1L2 hG hU]
@@ -325,13 +347,9 @@ theorem piF1_hessianDifference_valForm1L2 (hΩ : d.ΩD = Set.univ)
     piF1 hG d.ΩD
         (d.hessianDifference hG (LieSpace.valForm1L2 hG _ j) (LieSpace.valForm1L2 hG _ A)) =
       aC S • LieSpace.valForm1L2 hG _ (WilsonLoop.hessianDifference hG d.U j A) := by
-  have e := piF1_univ_valForm1L2 hG (WilsonLoop.hessianDifference hG d.U j A)
-  rw [← hΩ] at e
-  rw [← e, ← map_smul]
-  refine piF1_eq_of_forall_pairForm1_valForm1L2 hG _ (a0_pos S) fun B ↦ ?_
-  rw [pairForm1_valForm1L2_hessianDifference hG hΩ hU, map_smul, smul_eq_mul, pairForm1_apply,
-    LieSpace.pair1_valForm1L2]
-  ring
+  rw [hΩ]
+  refine piF1_univ_eq_smul_valForm1L2 hG (a0_pos S) fun B ↦ ?_
+  rw [pairForm1_valForm1L2_hessianDifference hG hΩ hU, ← pow_succ]
 
 end PairConcrete.Data
 

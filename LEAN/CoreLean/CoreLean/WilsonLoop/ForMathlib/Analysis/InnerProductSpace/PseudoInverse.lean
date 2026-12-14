@@ -161,8 +161,8 @@ theorem pinv_eq_of_injective (hT : Function.Injective T) :
     adjoint_comp_comp_pinv]
 
 /-- `T^*` takes its values in `(ker T)ᗮ`. -/
-theorem adjoint_apply_mem_orthogonal_ker (y : F) : adjoint T y ∈ (ker T)ᗮ := fun x hx ↦ by
-  rw [adjoint_inner_right, mem_ker.1 hx, inner_zero_left]
+theorem adjoint_apply_mem_orthogonal_ker (y : F) : adjoint T y ∈ (ker T)ᗮ :=
+  (orthogonal_ker T).symm ▸ mem_range_self _ y
 
 /-- **`T⁺ = (T^* T)ᴰ T^*`**, for every `T`, injective or not: the pseudo-inverse is the Drazin
 inverse of `T^* T` (`Module.End.drazinInverse`) after `T^*`.  `T^* T` maps `(ker T)ᗮ`, which

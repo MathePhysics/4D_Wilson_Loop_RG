@@ -80,7 +80,9 @@ variable [NeZero n] {U : Config N n}
 include hG in
 /-- **`D^*_U` keeps the `𝔤`-valued forms** at a configuration with values in `G` and a real
 spacing: `(D^*_U A)(x) = a⁻¹ Σ_μ (Ad_{U(x, x - e_μ)} A_μ(x - e_μ) - A_μ(x))`, and `𝔤` is closed
-under `Ad(G)`, sums and real multiples. -/
+under `Ad(G)`, sums and real multiples.  It generalises upstream's
+`BlockFormDirichlet.LayerBump.divergence_mem_lie` (at the spacing of a sequence) to every lattice
+and every real spacing. -/
 theorem Ds1L_mem_lie (hU : LatticeKappa.IsGField G U) (a : ℝ) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lie) (x : Site n) : Ds1L (a : ℂ) U A x ∈ G.lie := by
   rw [Ds1L_apply]
@@ -191,7 +193,7 @@ theorem gaugeParameter_valForm1L2 (hΩ : d.ΩD = Set.univ) (hU : LatticeKappa.Is
       mul_apply_eq_comp, hP, hT, map_smul, hP, LinearMap.sub_apply, one_apply_eq_self, hP,
       sub_self, add_zero, comp_apply, LinearMap.smul_apply, map_smul, ← Complex.coe_smul, aC]
     push_cast
-    rfl
+    rw [Function.comp_apply]
   have hdz := Module.End.drazinInverse_apply_of_comp_eq hK
   rw [Module.End.drazinInverse_restrictScalars, Module.End.drazinInverse_smul, inv_inv] at hdz
   have hdz' := hdz (adjoint D A)

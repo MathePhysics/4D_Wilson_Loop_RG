@@ -197,7 +197,6 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
                 (P.windowConfig n m q B) j O)) (𝓝 0) := by
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   have _ := @eventually_isLinearGaugeSetting_chainLandauConfig.{0}
-  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
   have _ := @eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig.{0}
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
   have _ := @gaugeSites_torusUnitData
@@ -208,17 +207,21 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
   let hG := G.lieInput_of_compactSpace
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
+  -- `EventuallyConst` near `0` is: eventually the value at `0`
+  refine EventuallyConst.of_tendsto (x := P.levelStepBlochLogNormalisation n m j hj
+      (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q 0) O -
+    Real.log (P.levelBlochOneLoopFactor n m (P.towerTranslationHom n m) (planeWave q)
+      (P.windowConfig n m q 0) j O)) (tendsto_pure.2 ?_)
+  filter_upwards [ht.eventually (hU n m hm n le_rfl)] with B hB
   -- bridge (ii): near `B = 0` the configuration of the level has values in `G`, where `φ`, `Π_D`,
   -- `h` and `K(U, j)` of the step are those of the `𝔤`-valued forms
-  have hUB : ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G
-      (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U :=
-    (ht.eventually (hU n m hm n le_rfl)).mono fun B hB ↦ (LatticeKappa.isGField_cast _).2 hB
-  have hΩ (B) := UnitFormData.pair_ΩD (P.levelUnitData n m j hj (P.windowConfig n m q B))
-  have _ := hUB.mono fun B hB ↦
-    And.intro (PairConcrete.Data.gaugeParameter_valForm1L2 hG (hΩ B) hB) <|
-      And.intro (PairConcrete.Data.gaugeProjection_valForm1L2 hG (hΩ B) hB) <|
-        And.intro (PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2 hG (hΩ B) hB)
-          (PairConcrete.Data.piF1_hessianDifference_valForm1L2 hG (hΩ B) hB)
+  have hUB : LatticeKappa.IsGField G (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U :=
+    (LatticeKappa.isGField_cast _).2 hB
+  have hΩ := UnitFormData.pair_ΩD (P.levelUnitData n m j hj (P.windowConfig n m q B))
+  have hφ := PairConcrete.Data.gaugeParameter_valForm1L2 hG hΩ hUB
+  have hPi := PairConcrete.Data.gaugeProjection_valForm1L2 hG hΩ hUB
+  have hh := PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2 hG hΩ hUB
+  have hK := PairConcrete.Data.piF1_hessianDifference_valForm1L2 hG hΩ hUB
   sorry
 
 end ZeroCouplingSetting
