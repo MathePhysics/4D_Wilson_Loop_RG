@@ -382,6 +382,7 @@ import CoreLean.WilsonLoop.Core.PairMeanTransports
 import CoreLean.WilsonLoop.Core.PairOperatorsCovariance
 import CoreLean.WilsonLoop.Core.PairOperatorsDilation
 import CoreLean.WilsonLoop.Core.PairOperatorsTransport
+import CoreLean.WilsonLoop.Core.PairQuad
 import CoreLean.WilsonLoop.Core.PairSettingNumbers
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
