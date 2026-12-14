@@ -222,14 +222,14 @@ theorem extend_smul (c : ℝ) (S : E →ₗ[ℝ] E) : e.extend (c • S) = (c : 
 
 include e in
 /-- A real form of a finite-dimensional complex vector space is finite-dimensional. -/
-theorem finite [FiniteDimensional ℂ V] : Module.Finite ℝ E :=
+theorem finite_real [FiniteDimensional ℂ V] : Module.Finite ℝ E :=
   Module.Finite.of_injective e.incl e.incl_injective
 
 /-- **The trace of the complex linear extension is the real trace**: `Tr_ℂ S̃ = Tr_ℝ S`, the trace
 of a base change (`IsBaseChange.trace_endHom`). -/
 theorem trace_extend [FiniteDimensional ℂ V] (S : E →ₗ[ℝ] E) :
     LinearMap.trace ℂ V (e.extend S) = LinearMap.trace ℝ E S := by
-  have := e.finite
+  have := e.finite_real
   rw [extend, e.isBaseChange.trace_endHom, Complex.coe_algebraMap]
 
 end RealForm

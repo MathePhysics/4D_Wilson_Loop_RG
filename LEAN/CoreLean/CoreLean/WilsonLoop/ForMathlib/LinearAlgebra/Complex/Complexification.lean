@@ -5,13 +5,14 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
 # The complexification of a real vector space
 
 Every real vector space `E` is a real form of a complex vector space: its complexification
-`E ⊕ iE` (`Complexification E`), the product `E × E` with the complex structure
-`i (a, b) = (-b, a)`, that is `(x + iy) (a, b) = (x a - y b, x b + y a)`.  The identity of
-`E × E` is a real form (`Complexification.realForm`), so that the complexification is
-`ℂ ⊗[ℝ] E` (`RealForm.tensorEquiv`), of complex dimension `dim_ℝ E`.
+`E ⊕ iE` (`Complexification E`), the pairs `⟨x, y⟩` standing for `x + iy`, with the complex
+structure `(a + bi) • (x + iy) = (a x - b y) + i (a y + b x)`.  The map `(x, y) ↦ ⟨x, y⟩` is a
+real form (`Complexification.realForm`), so that the complexification is `ℂ ⊗[ℝ] E`
+(`RealForm.tensorEquiv`), of complex dimension `dim_ℝ E`.
 
 A complex vector space with a finite-dimensional real form is finite-dimensional
-(`RealForm.finiteDimensional`); with `RealForm.finite`, the two are finite-dimensional together.
+(`RealForm.finiteDimensional_complex`); with `RealForm.finite_real`, the two are
+finite-dimensional together.
 
 ## Main definitions
 
@@ -20,74 +21,117 @@ A complex vector space with a finite-dimensional real form is finite-dimensional
 
 ## Main statements
 
-* `RealForm.finiteDimensional`: a complex vector space with a finite-dimensional real form is
-  finite-dimensional.
-* `Complexification.finrank_eq`: `dim_ℂ (E ⊕ iE) = dim_ℝ E`.
+* `RealForm.finiteDimensional_complex`: a complex vector space with a finite-dimensional real
+  form is finite-dimensional.
+* `Complexification.finrank_complex`: `dim_ℂ (E ⊕ iE) = dim_ℝ E`.
 
 ## Implementation notes
 
-Mathlib has no complexification of a real vector space other than the base change
-`ℂ ⊗[ℝ] E`.  On `ℂ ⊗[ℝ] E` the real structure of the tensor product and the restriction of the
-complex structure to `ℝ` are two instances, equal but not definitionally; `RealForm` uses the
-second.  On the type synonym `Complexification E` of `E × E` only the second exists.
+* The algebraic part (the structure, its additive group and its complex structure, with their
+  `simp` lemmas) is ported from upstream's
+  `LEAN/Libraries/SpectralTheorem/SpectralTheorem/Complexification.lean`
+  (`SpectralTheorem.Complexification`), which is not importable from `CoreLean`; that file goes
+  on to the inner product of the complexification of an inner product space.
+* The real structure of `Complexification E` is only the restriction `Module.complexToReal` of
+  the complex one, the one `RealForm` uses.  The base change `ℂ ⊗[ℝ] E` carries two real
+  structures, that of the tensor product and the restriction of the complex one; they are
+  definitionally equal (`rfl` proves it), but only by unfolding the scalar action of the tensor
+  product, not at the transparency of instances, so that `rw`, `simp` and the unification of
+  instances do not identify them.
 -/
 
 open Module
 
-/-- **The complexification `E ⊕ iE` of a real vector space `E`**: the product `E × E`, `(a, b)`
-standing for `a + ib`, with the complex structure `(x + iy) (a, b) = (x a - y b, x b + y a)`. -/
-def Complexification (E : Type*) : Type _ := E × E
+/-- **The complexification `E ⊕ iE` of a real vector space `E`**: the pair `⟨x, y⟩` stands for
+`x + iy`. -/
+@[ext] structure Complexification (E : Type*) where
+  /-- The real part. -/
+  re : E
+  /-- The imaginary part. -/
+  im : E
 
 namespace Complexification
 
-variable (E : Type*) [AddCommGroup E] [Module ℝ E]
+variable {E : Type*}
 
-instance : AddCommGroup (Complexification E) := inferInstanceAs (AddCommGroup (E × E))
+/-- The pair of the real and imaginary parts, as a map to `E × E`. -/
+def toProd (z : Complexification E) : E × E := (z.re, z.im)
 
-/-- The identification of the complexification with `E × E`, as an additive equivalence. -/
-def equivProd : Complexification E ≃+ E × E := AddEquiv.refl _
+theorem toProd_injective : Function.Injective (toProd : Complexification E → E × E) :=
+  fun _ _ h ↦ Complexification.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
 
-variable {E}
+variable [AddCommGroup E]
 
-instance : SMul ℂ (Complexification E) where
-  smul z x := (equivProd E).symm
-    (z.re • (equivProd E x).1 - z.im • (equivProd E x).2,
-      z.re • (equivProd E x).2 + z.im • (equivProd E x).1)
+instance : Zero (Complexification E) := ⟨⟨0, 0⟩⟩
+instance : Add (Complexification E) := ⟨fun z w ↦ ⟨z.re + w.re, z.im + w.im⟩⟩
+instance : Neg (Complexification E) := ⟨fun z ↦ ⟨-z.re, -z.im⟩⟩
+instance : Sub (Complexification E) := ⟨fun z w ↦ ⟨z.re - w.re, z.im - w.im⟩⟩
+instance : SMul ℕ (Complexification E) := ⟨fun n z ↦ ⟨n • z.re, n • z.im⟩⟩
+instance : SMul ℤ (Complexification E) := ⟨fun n z ↦ ⟨n • z.re, n • z.im⟩⟩
 
-@[simp]
-theorem equivProd_smul (z : ℂ) (x : Complexification E) :
-    equivProd E (z • x) =
-      (z.re • (equivProd E x).1 - z.im • (equivProd E x).2,
-        z.re • (equivProd E x).2 + z.im • (equivProd E x).1) :=
-  rfl
+@[simp] theorem zero_re : (0 : Complexification E).re = 0 := rfl
+@[simp] theorem zero_im : (0 : Complexification E).im = 0 := rfl
+@[simp] theorem add_re (z w : Complexification E) : (z + w).re = z.re + w.re := rfl
+@[simp] theorem add_im (z w : Complexification E) : (z + w).im = z.im + w.im := rfl
+@[simp] theorem neg_re (z : Complexification E) : (-z).re = -z.re := rfl
+@[simp] theorem neg_im (z : Complexification E) : (-z).im = -z.im := rfl
+@[simp] theorem sub_re (z w : Complexification E) : (z - w).re = z.re - w.re := rfl
+@[simp] theorem sub_im (z w : Complexification E) : (z - w).im = z.im - w.im := rfl
 
-omit [Module ℝ E] in
-/-- Two vectors of the complexification are equal when their real parts and their imaginary
-parts are. -/
-theorem ext_iff {x y : Complexification E} :
-    x = y ↔ (equivProd E x).1 = (equivProd E y).1 ∧ (equivProd E x).2 = (equivProd E y).2 := by
-  rw [← Prod.ext_iff, (equivProd E).injective.eq_iff]
+instance : AddCommGroup (Complexification E) :=
+  Function.Injective.addCommGroup toProd toProd_injective rfl (fun _ _ ↦ rfl) (fun _ ↦ rfl)
+    (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+
+variable [Module ℝ E]
+
+/-- The complex scalar action `(a + bi) • (x + iy) = (a x - b y) + i (a y + b x)`. -/
+instance : SMul ℂ (Complexification E) :=
+  ⟨fun c z ↦ ⟨c.re • z.re - c.im • z.im, c.re • z.im + c.im • z.re⟩⟩
+
+@[simp] theorem smul_re (c : ℂ) (z : Complexification E) :
+    (c • z).re = c.re • z.re - c.im • z.im := rfl
+@[simp] theorem smul_im (c : ℂ) (z : Complexification E) :
+    (c • z).im = c.re • z.im + c.im • z.re := rfl
 
 instance : Module ℂ (Complexification E) where
-  one_smul x := ext_iff.2 (by simp)
-  mul_smul z w x := ext_iff.2 (by constructor <;> simp <;> module)
-  smul_zero z := ext_iff.2 (by simp)
-  smul_add z x y := ext_iff.2 (by constructor <;> simp <;> module)
-  add_smul z w x := ext_iff.2 (by constructor <;> simp <;> module)
-  zero_smul x := ext_iff.2 (by simp)
+  one_smul z := by ext <;> simp
+  mul_smul c d z := by
+    ext <;> simp only [smul_re, smul_im, Complex.mul_re, Complex.mul_im] <;> module
+  smul_zero c := by ext <;> simp
+  smul_add c z w := by ext <;> simp only [smul_re, smul_im, add_re, add_im] <;> module
+  add_smul c d z := by
+    ext <;> simp only [smul_re, smul_im, add_re, add_im, Complex.add_re, Complex.add_im] <;>
+      module
+  zero_smul z := by ext <;> simp
+
+/-- Real scalars act componentwise (the real structure is `Module.complexToReal`). -/
+@[simp] theorem real_smul_re (r : ℝ) (z : Complexification E) : (r • z).re = r • z.re := by
+  rw [← Complex.coe_smul, smul_re]; simp
+
+/-- Real scalars act componentwise (the real structure is `Module.complexToReal`). -/
+@[simp] theorem real_smul_im (r : ℝ) (z : Complexification E) : (r • z).im = r • z.im := by
+  rw [← Complex.coe_smul, smul_im]; simp
+
+theorem I_smul_re (z : Complexification E) : (Complex.I • z).re = -z.im := by simp
+theorem I_smul_im (z : Complexification E) : (Complex.I • z).im = z.re := by simp
 
 variable (E)
 
-/-- **`E` is a real form of its complexification**: the identity `E × E ≃ E ⊕ iE`,
-`(a, b) ↦ a + ib`. -/
+/-- **`E` is a real form of its complexification**: `(x, y) ↦ x + iy`. -/
 def realForm : RealForm E (Complexification E) where
   equiv :=
-    { (equivProd E).symm with
-      map_smul' r x := ext_iff.2 (by simp [← Complex.coe_smul]) }
-  equiv_apply_eq_add_I_smul a b := ext_iff.2 (by simp)
+    { toFun p := ⟨p.1, p.2⟩
+      invFun := toProd
+      map_add' _ _ := rfl
+      map_smul' r _ := by ext <;> simp
+      left_inv _ := rfl
+      right_inv _ := rfl }
+  equiv_apply_eq_add_I_smul a b := by
+    change (⟨a, b⟩ : Complexification E) = ⟨a, 0⟩ + Complex.I • ⟨b, 0⟩
+    ext <;> simp
 
 @[simp]
-theorem equivProd_realForm_equiv (p : E × E) : equivProd E ((realForm E).equiv p) = p :=
+theorem realForm_equiv_apply (p : E × E) : (realForm E).equiv p = ⟨p.1, p.2⟩ :=
   rfl
 
 end Complexification
@@ -97,7 +141,8 @@ namespace RealForm
 variable {E V : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup V] [Module ℂ V]
 
 /-- **A complex vector space with a finite-dimensional real form is finite-dimensional.** -/
-theorem finiteDimensional (e : RealForm E V) [FiniteDimensional ℝ E] : FiniteDimensional ℂ V :=
+theorem finiteDimensional_complex (e : RealForm E V) [FiniteDimensional ℝ E] :
+    FiniteDimensional ℂ V :=
   have : Module.Finite ℝ V := Module.Finite.equiv e.equiv
   Module.Finite.of_restrictScalars_finite ℝ ℂ V
 
@@ -108,10 +153,10 @@ namespace Complexification
 variable (E : Type*) [AddCommGroup E] [Module ℝ E]
 
 instance [FiniteDimensional ℝ E] : FiniteDimensional ℂ (Complexification E) :=
-  (realForm E).finiteDimensional
+  (realForm E).finiteDimensional_complex
 
 /-- **`dim_ℂ (E ⊕ iE) = dim_ℝ E`.** -/
-theorem finrank_eq : finrank ℂ (Complexification E) = finrank ℝ E :=
+theorem finrank_complex : finrank ℂ (Complexification E) = finrank ℝ E :=
   (realForm E).isBaseChange.finrank_eq
 
 end Complexification

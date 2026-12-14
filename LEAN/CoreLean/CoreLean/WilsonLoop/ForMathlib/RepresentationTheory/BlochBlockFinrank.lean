@@ -114,7 +114,7 @@ end Block
 section Translation
 
 variable {k H D X V : Type*} [CommRing k] [Nontrivial k] [AddCommGroup H] [AddAction H X]
-  [AddCommGroup V] [Module k V] [Module.Free k V] [Module.Finite k V]
+  [AddCommGroup V] [Module k V] [Module.Free k V]
 
 /-- **The isotypic components of the translations have the dimension of the functions on a
 cell**: they consist of the Bloch waves, one for each function on the cell
@@ -122,8 +122,8 @@ cell**: they consist of the Bloch waves, one for each function on the cell
 theorem finrank_isotypic_translation (c : FundamentalChart H D X) [Finite D] (χ : AddChar H k) :
     finrank k ((translation k V H X).isotypic χ) = Nat.card D * finrank k V := by
   have := Fintype.ofFinite D
-  rw [← (blochWaveEquiv c χ).finrank_eq, Module.finrank_pi_fintype, sum_const, card_univ,
-    smul_eq_mul, Nat.card_eq_fintype_card]
+  rw [← (blochWaveEquiv c χ).finrank_eq, finrank, rank_pi]
+  simp [finrank]
 
 /-- **A fundamental chart counts the points**: `|X| = |H| |D|`. -/
 theorem _root_.AddAction.FundamentalChart.card_eq (c : FundamentalChart H D X) :
@@ -136,11 +136,12 @@ variable {H D X E : Type*} [AddCommGroup H] [Fintype H] [AddAction H X] [NormedA
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- **The dimension of a real Bloch block of the translations**: for a finite abelian group `H`
-acting on `X` with a finite cell `D` (a fundamental chart), the real Bloch block of
-`j = {𝒪, -𝒪}` of the translations of the `ℓ²` functions `X → E` has dimension
+acting freely on `X`, with a chosen finite fundamental cell `D` (a fundamental chart), the real
+Bloch block of `j = {𝒪, -𝒪}` of the translations of the `ℓ²` functions `X → E` has dimension
 `|𝒪 ∪ (-𝒪)| |D| dim E`.  Its complexification is the sum of the isotypic components of the
 characters of `𝒪 ∪ (-𝒪)` (`finrank_blochBlock_eq_sum`, along the complexification
-`Complexification E`), each of dimension `|D| dim E` (`finrank_isotypic_translation`). -/
+`Complexification E`), each of dimension `|D| dim E` (`finrank_isotypic_translation`).  This is
+the form without division of `finrank_blochBlock_translationL2_mul_card`. -/
 theorem finrank_blochBlock_translationL2 (c : FundamentalChart H D X) [Finite D]
     (ψ₀ : AddChar H ℂ) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ j) =
@@ -149,7 +150,7 @@ theorem finrank_blochBlock_translationL2 (c : FundamentalChart H D X) [Finite D]
   have := Fintype.ofFinite X
   rw [finrank_blochBlock_eq_sum
     (RealForm.isComplexification_translationL2 H X (Complexification.realForm E)) ψ₀ j]
-  simp_rw [finrank_isotypic_translation c, Complexification.finrank_eq]
+  simp_rw [finrank_isotypic_translation c, Complexification.finrank_complex]
   rw [sum_const, smul_eq_mul, mul_assoc]
 
 /-- **The dimension of a real Bloch block for a free action**: for a finite abelian group `H`
