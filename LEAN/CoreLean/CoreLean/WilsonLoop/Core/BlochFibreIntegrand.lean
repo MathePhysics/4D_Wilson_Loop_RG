@@ -1,5 +1,6 @@
 import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 import CoreLean.WilsonLoop.Core.TorusCharacters
+import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.SymmBilinear
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 
@@ -43,8 +44,8 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   backgrounds.
 * `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)`.
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
-* `HasPlaneWaveFibreSum.add`, `HasPlaneWaveFibreSum.const_mul`, `HasPlaneWaveFibreSum.congr`:
-  the sums over the fibres are stable under sums, multiples and equality near `0`.
+* `HasPlaneWaveFibreSum.add`, `.sum`, `.zero`, `.neg`, `.sub`, `.const_mul`, `.congr`: the sums
+  over the fibres are stable under sums, differences, multiples and equality near `0`.
 * `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
   fibres**, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of `r G ∘ P_q`
   is `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
@@ -52,6 +53,9 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   mean over the momenta of the torus of the one-loop integrand**, the identity behind
   `S-lem:infinite-volume` for the bare functional (`S-prop:bare-polarisation`) and the
   functionals of the levels (`S-prop:top-level`, `S-prop:current-terms`).
+* `IsTorusSymbolOf.eventually_torusMean_eq`: for a family of functions on the characters of the
+  tori with a symbol (`IsTorusSymbolOf`), on the tori of large side `K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)`
+  is the mean of the symbol over the momenta of the torus.
 
 ## Implementation notes
 
@@ -64,9 +68,10 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   So per fibre the integrand can be singular at `p' ∈ {0, ±p} + 2πℤ⁴`, and for the bare
   functional a hand computation, not checked in Lean, gives singularities of degree `4` (for
   massless propagators) which cancel only in the sum over the fibres, between `χ` and its
-  translate by `ψ_q`.  The integrand with singularities of degree at most `3` at
-  `{0, -p}` of the source (`S-prop:bare-polarisation`, Step 1) is another representative of the
-  same sum.
+  translate by `ψ_q`.  The integrand through the Feynman gauge determinant
+  (`bareFeynmanGaugeIntegrand`, after the rewriting of `S-prop:bare-polarisation`, Step 1) is
+  another representative of the same sum, whose singularities at `p' ∈ {0, ±p}` have degree at
+  most `3` by Step 2 (`IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand`).
 * The block inverse `b` is a datum: any operator which commutes with `T_p` and inverts `A(0)` on
   the blocks `𝒪 ≠ ℤp` will do (`S-sec:symbols`, "Cosets": on the block `ℤp` the operators need
   not be invertible).
@@ -259,6 +264,38 @@ theorem const_mul (h : HasPlaneWaveFibreSum F q g) (r : ℝ) :
       Finset.smul_sum, Finset.smul_sum]
     simp only [Pi.smul_apply, smul_comm _ ((K : ℂ) ^ 4)⁻¹, Complex.coe_smul]⟩
 
+/-- The zero function has the zero sum over the fibres. -/
+theorem zero (q : Site K) : HasPlaneWaveFibreSum (0 : (Fin 4 × Site K → E) → ℝ) q 0 :=
+  ⟨contDiffAt_const, by
+    simpa using planeWaveSymbol_sum (∅ : Finset ℕ)
+      (F := fun _ ↦ (0 : (Fin 4 × Site K → E) → ℝ)) (by simp) q⟩
+
+/-- The sums over the fibres of a finite sum of functions add up (`planeWaveSymbol_sum`). -/
+theorem sum {ι : Type*} (s : Finset ι) {F : ι → (Fin 4 × Site K → E) → ℝ}
+    {g : ι → AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
+    (h : ∀ i ∈ s, HasPlaneWaveFibreSum (F i) q (g i)) :
+    HasPlaneWaveFibreSum (∑ i ∈ s, F i) q (∑ i ∈ s, g i) := by
+  refine ⟨?_, ?_⟩
+  · rw [Finset.sum_fn]
+    exact ContDiffAt.sum fun i hi ↦ (h i hi).contDiffAt
+  · rw [planeWaveSymbol_sum s (fun i hi ↦ (h i hi).contDiffAt),
+      Finset.sum_congr rfl fun i hi ↦ (h i hi).planeWaveSymbol_eq, ← Finset.smul_sum,
+      Finset.sum_comm]
+    simp only [Finset.sum_apply]
+
+/-- The negative of a function with a sum over the fibres has the negative sum. -/
+theorem neg (h : HasPlaneWaveFibreSum F q g) : HasPlaneWaveFibreSum (-F) q (-g) := by
+  convert h.const_mul (-1) using 1
+  · ext x
+    simp
+  · ext χ : 1
+    simp
+
+/-- The sums over the fibres of a difference subtract. -/
+theorem sub (h : HasPlaneWaveFibreSum F q g) (h' : HasPlaneWaveFibreSum F' q g') :
+    HasPlaneWaveFibreSum (F - F') q (g - g') := by
+  simpa only [sub_eq_add_neg] using h.add h'.neg
+
 end HasPlaneWaveFibreSum
 
 /-- **A coset sum of `log det` has its one-loop integrand as sum over the fibres** (Supplement
@@ -343,5 +380,20 @@ theorem planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det
     planeWaveSymbol F q = torusMean (momentumMultiples (torusMomentum q)) M K := by
   rw [planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det hρσ hA hAk hbk hb hF,
     inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ hM]
+
+/-- **The sums over the fibres of a family with a symbol are the means of the symbol**: if `M` is
+a symbol of `(q', q) ↦ g_K(q, ψ_{q'})` for a family `g` of functions on the characters of the
+tori `(ℤ/K)^4`, then on the tori of large side, at every label `q ≠ 0`,
+`torusMean (ℤp + 2πℤ⁴) (M · p_q) K = K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)`
+(`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`). -/
+theorem IsTorusSymbolOf.eventually_torusMean_eq {S : Finset ℤ}
+    {g : ∀ K : ℕ+, Site K → AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
+    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
+    (hM : IsTorusSymbolOf S (fun K q' q ↦ g K q (planeWave q')) M) :
+    ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
+      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
+        ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g K q χ :=
+  hM.eventually_apply_torusMomentum.mono fun _ hK q hq ↦
+    (inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ (M := (M · _)) (hK q hq)).symm
 
 end CoreLean.WilsonLoop

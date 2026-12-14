@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
+import CoreLean.WilsonLoop.Core.TorusStep
 
 /-!
 # Symbols on the momenta of functions on the tori
@@ -12,20 +12,19 @@ modulo `2π ℤ^d` in both momenta, continuous off the singular points `p ≡ 0`
 `k ∈ S`, and equal to `g_K(q', q)` at the momenta `(p_{q'}, p_q)` of the labels, `q ≠ 0` and
 `q' ∉ ℤq`, of the tori of large side (`IsTorusSymbolOf`).
 
-The momenta of the labels of the tori are dense, so the periodicity and the continuity determine
-`M` off the singular points from these values: the properties of `M` used by
-`S-lem:infinite-volume` (`IsInfiniteVolumeIntegrand`) are then properties of the family `g`.
+Informally, the momenta of the labels of the tori are dense, so the periodicity and the continuity
+determine `M` off the singular points from these values, and the properties of `M` used by
+`S-lem:infinite-volume` (`IsInfiniteVolumeIntegrand`) are properties of the family `g`.  This
+uniqueness is not formalised: it needs the density of the pairs `(p_{q'}, p_q)`, `q ≠ 0`,
+`q' ∉ ℤq`, on the tori of large side, and nothing here depends on it.
 
 ## Main definitions
 
 * `IsTorusSymbolOf S g M`: `M` is a symbol of the family `g` of functions on the labels of the
   tori, with singular points `p' ≡ -kp`, `k ∈ S`.
 
-## Main statements
-
-* `IsTorusSymbolOf.eventually_torusMean_eq`: for a family of functions on the characters of the
-  tori `(ℤ/K)^4`, on the tori of large side `K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)` is the mean of the
-  symbol over the momenta of the torus (`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`).
+The sums over the fibres of a family with a symbol are the means of the symbol over the momenta
+of the tori: `IsTorusSymbolOf.eventually_torusMean_eq` (`Core/BlochFibreIntegrand.lean`).
 
 ## References
 
@@ -33,7 +32,7 @@ The momenta of the labels of the tori are dense, so the periodicity and the cont
 -/
 
 open Filter Function
-open scoped Real Matrix.Norms.L2Operator
+open scoped Real
 
 namespace CoreLean.WilsonLoop
 
@@ -59,20 +58,5 @@ structure IsTorusSymbolOf (S : Finset ℤ) (g : ∀ K : ℕ+, (ι → ZMod K) �
   /-- On the tori of large side, `M` is `g` at the momenta of the labels `q ≠ 0`, `q' ∉ ℤq`. -/
   eventually_apply_torusMomentum : ∀ᶠ K : ℕ+ in atTop, ∀ q : ι → ZMod K, q ≠ 0 →
     ∀ q' ∉ AddSubgroup.zmultiples q, M (torusMomentum q') (torusMomentum q) = g K q' q
-
-/-- **The sums over the fibres of a family with a symbol are the means of the symbol**: if `M` is
-a symbol of `(q', q) ↦ g_K(q, ψ_{q'})` for a family `g` of functions on the characters of the
-tori `(ℤ/K)^4`, then on the tori of large side, at every label `q ≠ 0`,
-`torusMean (ℤp + 2πℤ⁴) (M · p_q) K = K⁻⁴ Σ_{χ ∉ ℤψ_q} g_K(q, χ)`
-(`inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean`). -/
-theorem IsTorusSymbolOf.eventually_torusMean_eq {S : Finset ℤ}
-    {g : ∀ K : ℕ+, Site K → AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
-    {M : EuclideanSpace ℝ (Fin 4) → EuclideanSpace ℝ (Fin 4) → Matrix (Fin 4) (Fin 4) ℂ}
-    (hM : IsTorusSymbolOf S (fun K q' q ↦ g K q (planeWave q')) M) :
-    ∀ᶠ K : ℕ+ in atTop, ∀ q : Site K, q ≠ 0 →
-      torusMean (momentumMultiples (torusMomentum q)) (M · (torusMomentum q)) K =
-        ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g K q χ :=
-  hM.eventually_apply_torusMomentum.mono fun _ hK q hq ↦
-    (inv_smul_sum_not_mem_zmultiples_planeWave_eq_torusMean q _ (M := (M · _)) (hK q hq)).symm
 
 end CoreLean.WilsonLoop

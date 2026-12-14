@@ -1,5 +1,4 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
-import CoreLean.WilsonLoop.Core.TorusSymbol
 
 /-!
 # The integrand of the bare functional through the Feynman gauge determinant
