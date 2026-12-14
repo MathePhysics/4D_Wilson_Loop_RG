@@ -1,7 +1,7 @@
 import CoreLean.RetainedLandauOperatorsWardCoefficients
 import CoreLean.SequenceSymmetry
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
+import CoreLean.WilsonLoop.Core.CompressedDrazin
 
 /-!
 # The operators of a step with an independent current
@@ -208,16 +208,14 @@ local notation "F0" => Form0 N (SequenceAverages.N0 S)
 local notation "F1" => Form1 N (SequenceAverages.N0 S)
 
 /-- **The gauge parameter** `φ_A = (D^T D)⁻¹ D^T A` (Supplement `S-eq:hessian-difference`), with
-`D = D_U`, its transpose `D^*` for `eq:pairing`, and the Drazin inverse of `D^* D` on the
-compressed `0`-forms (of upstream's `ckern`, as in `cinv`).  It is the inverse of `D^* D` on
-every invariant space of compressed forms on which the compressed `D^* D` is injective (with a
-bilinear transpose this may fail where `D` is injective, on isotropic vectors), as on the fibres
-of the cosets `𝒪 ≠ ℤp` of Supplement `S-sec:symbols` ("Cosets") at `U = 1` with `Ω_D` the
-torus; it is upstream's compressed inverse where that is invertible
-(`gaugeParameter_eq_cinv`). -/
+`D = D_U`, its transpose `D^*` for `eq:pairing`, and the compressed Drazin inverse of `D^* D` on
+the compressed `0`-forms (`CompressedInverse.cdrazin`).  It is the inverse of `D^* D` on every
+invariant space of compressed forms on which the compressed `D^* D` is injective (with a bilinear
+transpose this may fail where `D` is injective, on isotropic vectors), as on the fibres of the
+cosets `𝒪 ≠ ℤp` of Supplement `S-sec:symbols` ("Cosets") at `U = 1` with `Ω_D` the torus; it is
+upstream's compressed inverse where that is invertible (`gaugeParameter_eq_cinv`). -/
 def gaugeParameter : F1 →ₗ[ℂ] F0 :=
-  piF0 hG d.ΩD ∘ₗ (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U)).drazinInverse ∘ₗ
-    Ds1L (aC S) d.U
+  cdrazin (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U) ∘ₗ Ds1L (aC S) d.U
 
 omit [NeZero N] in
 /-- **Where the compressed `D^* D` is invertible, `φ` is upstream's compressed inverse of it.** -/
@@ -225,8 +223,7 @@ theorem gaugeParameter_eq_cinv
     (h : IsUnit (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U))) :
     d.gaugeParameter hG =
       cinv (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U) ∘ₗ Ds1L (aC S) d.U := by
-  rw [gaugeParameter, Module.End.drazinInverse_of_isUnit _ h, cinv]
-  rfl
+  rw [gaugeParameter, cdrazin_eq_cinv_of_isUnit h]
 
 /-- **`Π_D = D φ = D (D^T D)⁻¹ D^T`** (Supplement `S-sec:symbols`, "The operators"). -/
 def gaugeProjection : Module.End ℂ F1 :=

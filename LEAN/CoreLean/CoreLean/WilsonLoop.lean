@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.Collection
 import CoreLean.WilsonLoop.Core.ComplexGaussian
 import CoreLean.WilsonLoop.Core.ComponentForm
 import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
+import CoreLean.WilsonLoop.Core.CompressedDrazin
 import CoreLean.WilsonLoop.Core.CompressedInverseConj
 import CoreLean.WilsonLoop.Core.CompressedInverseRetract
 import CoreLean.WilsonLoop.Core.ConditionedActivities

@@ -174,40 +174,20 @@ theorem gaugeParameter_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ) (A : 
     rw [hM0] at hl ⊢
     rw [hP, ← map_sum, hl, map_zero]
   have hTM (l : F0) : T l ∈ M0 := hM0.2 (sum_Ds1_one _ _)
-  set K := ckern P T
-  have hK (l : F0) : K l = P (T (P l)) + (l - P l) := ckern_apply l
-  have hPK (l : F0) : P (K l) = P (T (P l)) := by
-    rw [hK, map_add, map_sub, hPP, hPP, sub_self, add_zero]
-  have hKM : ∀ l ∈ M0, K l ∈ M0 := fun l hl ↦
-    hK l ▸ M0.add_mem (hPM (hTM _)) (M0.sub_mem hl (hPM hl))
-  have hinj : Disjoint M0 (LinearMap.ker K) := by
-    refine Submodule.disjoint_def.2 fun l hl hKl ↦ ?_
-    rw [LinearMap.mem_ker] at hKl
-    have h1 : P (T (P l)) = 0 := by rw [← hPK, hKl, map_zero]
-    have h2 : P l = l := by
-      have := hK l
-      rw [hKl, h1, zero_add] at this
-      exact (sub_eq_zero.1 this.symm).symm
-    have h3 : Lap (aC S) 1 l = 0 := by
-      change T l = 0
-      rw [← h2, hTP, ← hPP (T l), ← hTP, h1]
-    exact eq_zero_of_Lap_one_eq_zero (aC_ne S) h3 (hM0.1 hl)
-  have hy : Ds1L (aC S) 1 A ∈ M0 := hM0.2 (sum_Ds1_one (aC S) A)
-  have hsM := K.drazinInverse_apply_mem_of_mem hKM hinj hy
-  have hKs := K.apply_drazinInverse_apply_of_mem hKM hinj hy
-  set s := K.drazinInverse (Ds1L (aC S) 1 A)
-  have hφ : d.gaugeParameter hG A = P s := by
+  have hinj (l : F0) (_ : l ∈ M0) (h2 : P l = l) (h1 : P (T l) = 0) : l = 0 := by
+    refine eq_zero_of_Lap_one_eq_zero (aC_ne S) ?_ (hM0.1 ‹_›)
+    change T l = 0
+    rw [← h2, hTP, h1]
+  obtain ⟨hsM, hPs, hTs⟩ := cdrazin_apply_of_mem hPP (fun l hl ↦ hPM hl) (fun l _ ↦ hTM l) hinj
+    (y := Ds1L (aC S) 1 A) (hM0.2 (sum_Ds1_one (aC S) A))
+  have hφ : d.gaugeParameter hG A = cdrazin P T (Ds1L (aC S) 1 A) := by
     simp only [gaugeParameter, hU, hΩ]
     rfl
-  have hTs : T (P s) = P (Ds1L (aC S) 1 A) := by
-    rw [← hKs, hPK, hTP, hPP]
-  refine ⟨fun x ↦ ?_, ?_, ?_⟩
-  · have h := congrFun (hPP s) x
-    rwa [hP (P s), ← hφ] at h
-  · rw [hφ]
-    exact hTs.trans (hP _)
-  · rw [hφ]
-    exact hM0.1 (hPM hsM)
+  rw [hφ]
+  refine ⟨fun x ↦ congrFun ((hP _).symm.trans hPs) x, ?_, hM0.1 hsM⟩
+  change T _ = _
+  rw [← hPs, hTP, hTs, hP]
+  rfl
 
 /-- **`φ_A` is the `𝔤^c`-valued `0`-form of mean zero which solves the normal equations** at the
 trivial configuration (Supplement `S-sec:symbols`, "Cosets", `S-prop:current-terms`(d):
