@@ -92,16 +92,13 @@ theorem le_pow_e : L ≤ L ^ P.e :=
 
 /-- **The data `e^{iB}` near `0` are in the setting of a step with `M_c = L^e` and some
 `ε ≤ a^v_1`**, at every level `j + 1 ≤ n + 1` of a torus of the chain which admits the step
-`n + 1` (`eventually_isStepSetting_levelStepPoint` with `ε = a^v_1 / (4 B₃)`). -/
+`n + 1` (`exists_eventually_isStepSetting_levelStepPoint_mul_le`). -/
 theorem exists_eventually_isStepSetting_levelStepPoint {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) :
     ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
-      G.lieInput_of_compactSpace (L ^ P.e) := by
-  have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
-  refine ⟨P.K.a₁v / (4 * P.K.B₃), ?_, P.eventually_isStepSetting_levelStepPoint hm hj le_rfl
-    (div_pos P.K.a₁v_pos (by positivity)) (by rw [mul_div_cancel₀ _ (by positivity)])⟩
-  rw [div_le_iff₀ (by positivity)]
-  nlinarith [P.K.one_le_B₃, P.K.a₁v_pos]
+      G.lieInput_of_compactSpace (L ^ P.e) :=
+  let ⟨ε, hεa, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj le_rfl one_pos
+  ⟨ε, hεa, hε.mono fun _ hB ↦ hB.1⟩
 
 /-- **The moved minimiser has the data `e^{iB}`** (Core, `def:polarisation`, `def:minimal`:
 `U_{j+1}(e^{iB}) ∈ 𝔙(e^{iB})`): on a torus of the chain which admits the step `n + 1`, at every

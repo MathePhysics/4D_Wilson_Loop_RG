@@ -54,6 +54,15 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
   range, `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`, through the corestriction of `B`
   (`LinearMap.adjoint_comp_codRestrict`, `LinearMap.det_compress_orthogonal_range_codRestrict`).
 
+* `ContinuousLinearMap.isUnit_of_forall_mul_sq_le_re_inner`,
+  `ContinuousLinearMap.norm_ringInverse_le_of_forall_mul_sq_le_re_inner`: an operator with
+  `c ‖v‖² ≤ re ⟪v, a v⟫`, `c > 0`, is invertible, with an inverse of norm at most `c⁻¹`.
+* `ContinuousLinearMap.norm_orthogonalProjectionOnto_comp_comp_subtypeL_le`: the compression
+  `P_K X ι_K` has norm at most `‖X‖`;
+  `ContinuousLinearMap.mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL`,
+  `ContinuousLinearMap.norm_ringInverse_orthogonalProjectionOnto_comp_comp_subtypeL_le`:
+  coercivity passes to it, and its inverse has norm at most `c⁻¹`.
+
 ## Implementation notes
 
 A Mathlib candidate, for `Mathlib/Analysis/InnerProductSpace/Positive.lean`.
@@ -178,6 +187,103 @@ theorem det_compress_compress (A : E →ₗ[𝕜] E) (K : Submodule 𝕜 E) (S :
   rw [compress_map_subtype, det_conj]
 
 end Compress
+
+end LinearMap
+
+namespace ContinuousLinearMap
+
+/-! ### Coercive operators and the norms of compressions -/
+
+section Coercive
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  {a : E →L[𝕜] E} {c : ℝ}
+
+/-- **A coercive operator is antilipschitz**: `c ‖v‖² ≤ re ⟪v, a v⟫` with `c > 0` gives
+`‖v‖ ≤ c⁻¹ ‖a v‖` (`ContinuousLinearMap.antilipschitz_of_forall_le_inner_map`). -/
+theorem antilipschitz_of_forall_mul_sq_le_re_inner (hc : 0 < c)
+    (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, a v⟫_𝕜) : AntilipschitzWith ⟨c, hc.le⟩⁻¹ a :=
+  a.antilipschitz_of_forall_le_inner_map (c := ⟨c, hc.le⟩) hc fun v ↦ by
+    rw [← inner_conj_symm, RCLike.norm_conj, mul_comm]
+    exact (h v).trans (RCLike.re_le_norm _)
+
+/-- **A coercive operator is invertible**: `c ‖v‖² ≤ re ⟪v, a v⟫` with `c > 0`
+(`ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map`). -/
+theorem isUnit_of_forall_mul_sq_le_re_inner [CompleteSpace E] (hc : 0 < c)
+    (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, a v⟫_𝕜) : IsUnit a :=
+  a.isUnit_of_forall_le_norm_inner_map (c := ⟨c, hc.le⟩) hc fun v ↦ by
+    rw [← inner_conj_symm, RCLike.norm_conj, mul_comm]
+    exact (h v).trans (RCLike.re_le_norm _)
+
+/-- **The inverse of a coercive operator has norm at most `c⁻¹`**: `c ‖v‖² ≤ re ⟪v, a v⟫` with
+`c > 0` (`antilipschitz_of_forall_mul_sq_le_re_inner`). -/
+theorem norm_ringInverse_le_of_forall_mul_sq_le_re_inner [CompleteSpace E] (hc : 0 < c)
+    (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, a v⟫_𝕜) : ‖Ring.inverse a‖ ≤ c⁻¹ := by
+  obtain ⟨u, rfl⟩ := isUnit_of_forall_mul_sq_le_re_inner hc h
+  rw [Ring.inverse_unit]
+  refine opNorm_le_bound _ (inv_nonneg.2 hc.le) fun w ↦ ?_
+  have hw : (u : E →L[𝕜] E) ((↑u⁻¹ : E →L[𝕜] E) w) = w := by
+    change ((u : E →L[𝕜] E) * ↑u⁻¹) w = w
+    rw [Units.mul_inv]
+    rfl
+  have := (antilipschitz_of_forall_mul_sq_le_re_inner hc h).le_mul_norm (map_zero _)
+    ((↑u⁻¹ : E →L[𝕜] E) w)
+  rw [hw] at this
+  exact this
+
+end Coercive
+
+section Compression
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  (K : Submodule 𝕜 E) [K.HasOrthogonalProjection] (X : E →L[𝕜] E) {c : ℝ}
+
+/-- **The compression of an operator has norm at most that of the operator**: the orthogonal
+projection and the inclusion have norm at most `1`.  On a finite-dimensional space the
+compression is `LinearMap.compress` (`Submodule.adjoint_subtype`). -/
+theorem norm_orthogonalProjectionOnto_comp_comp_subtypeL_le :
+    ‖K.orthogonalProjectionOnto ∘L X ∘L K.subtypeL‖ ≤ ‖X‖ :=
+  (opNorm_comp_le _ _).trans <| (mul_le_of_le_one_left (norm_nonneg _)
+    K.orthogonalProjectionOnto_norm_le).trans <| (opNorm_comp_le _ _).trans <|
+      mul_le_of_le_one_right (norm_nonneg _) K.norm_subtypeL_le
+
+/-- The form of the compression is the form of the operator on `K`. -/
+@[simp]
+theorem inner_orthogonalProjectionOnto_comp_comp_subtypeL_apply (x y : K) :
+    ⟪x, (K.orthogonalProjectionOnto ∘L X ∘L K.subtypeL) y⟫_𝕜 = ⟪(x : E), X y⟫_𝕜 :=
+  K.inner_orthogonalProjectionOnto_eq_of_mem_left x (X y)
+
+variable {K X}
+
+/-- **Coercivity passes to the compressions**: `c ‖v‖² ≤ re ⟪v, X v⟫` on `E` gives the same bound
+for the compression to `K`. -/
+theorem mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL
+    (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, X v⟫_𝕜) (x : K) :
+    c * ‖x‖ ^ 2 ≤ RCLike.re ⟪x, (K.orthogonalProjectionOnto ∘L X ∘L K.subtypeL) x⟫_𝕜 := by
+  rw [inner_orthogonalProjectionOnto_comp_comp_subtypeL_apply, ← Submodule.norm_coe]
+  exact h x
+
+/-- **The compression of a coercive operator is invertible**
+(`mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL`). -/
+theorem isUnit_orthogonalProjectionOnto_comp_comp_subtypeL [CompleteSpace K] (hc : 0 < c)
+    (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, X v⟫_𝕜) :
+    IsUnit (K.orthogonalProjectionOnto ∘L X ∘L K.subtypeL) :=
+  isUnit_of_forall_mul_sq_le_re_inner hc
+    (mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL h)
+
+/-- **The inverse of the compression of a coercive operator has norm at most `c⁻¹`**
+(`mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL`). -/
+theorem norm_ringInverse_orthogonalProjectionOnto_comp_comp_subtypeL_le [CompleteSpace K]
+    (hc : 0 < c) (h : ∀ v, c * ‖v‖ ^ 2 ≤ RCLike.re ⟪v, X v⟫_𝕜) :
+    ‖Ring.inverse (K.orthogonalProjectionOnto ∘L X ∘L K.subtypeL)‖ ≤ c⁻¹ :=
+  norm_ringInverse_le_of_forall_mul_sq_le_re_inner hc
+    (mul_sq_le_re_inner_orthogonalProjectionOnto_comp_comp_subtypeL h)
+
+end Compression
+
+end ContinuousLinearMap
+
+namespace LinearMap
 
 section Minimum
 

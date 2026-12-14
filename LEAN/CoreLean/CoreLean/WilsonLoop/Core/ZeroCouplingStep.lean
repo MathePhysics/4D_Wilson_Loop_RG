@@ -202,6 +202,16 @@ theorem levelStepPoint_background (n m j : ℕ) (hj : j ≤ n)
       P.levelMinimiser n m j hj B :=
   rfl
 
+/-- The data of the form at the background of the point of the step at the data `e^{iB}` are the
+data of the level at `U_{j+1}(e^{iB})`. -/
+@[simp]
+theorem levelStepPoint_backgroundData (n m j : ℕ) (hj : j ≤ n)
+    (B : Fin 4 × Site ((P.chainScales n m).cellNum (j + 1)) → LieSpace G.lieInput_of_compactSpace)
+    (ε : ℝ) :
+    (P.levelStepPoint n m j hj B ε).backgroundData P.isLogRadius G.lieInput_of_compactSpace =
+      P.levelUnitData n m j hj (P.levelMinimiser n m j hj B) :=
+  rfl
+
 /-- **For `B` near `0` the point of the step at the data `e^{iB}` is in the setting of a step**
 (Core, `def:step-setting`), at every level `j + 1 ≤ n + 1` of a torus of the chain which admits
 the step `n + 1`, for every bound `M_c ≤ L^e` and every constant `ε > 0` with `4 B₃ ε ≤ a^v_1`:
@@ -227,15 +237,15 @@ theorem eventually_isStepSetting_levelStepPoint {n m j : ℕ}
       isRegularData := hB }
 
 /-- **The points of the steps at the data `e^{iB}` with a small constant**: for every bound
-`M_c ≤ L^e` and every `a₉ > 0` there is a constant `ε` such that, for `B` near `0`, the point of
-the step at the data `e^{iB}` with the constant `ε` is in the setting of a step for `M_c`
+`M_c ≤ L^e` and every `a₉ > 0` there is a constant `ε ≤ a^v_1` such that, for `B` near `0`, the
+point of the step at the data `e^{iB}` with the constant `ε` is in the setting of a step for `M_c`
 (`eventually_isStepSetting_levelStepPoint`) and `M max(B₃, 0) ε ≤ a₉`, the smallness of the
 statements about the steps (`StepPoint.exists_isRealUnitAverage_posDef_background`,
 `DomainSeq.exists_unitLattice_positivity`).  The constant `ε` is chosen after the setting. -/
 theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
     (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (hj : j ≤ n) {Mc : ℕ}
     (hMc : Mc ≤ L ^ P.e) {a₉ : ℝ} (ha₉ : 0 < a₉) :
-    ∃ ε : ℝ, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
+    ∃ ε ≤ P.K.a₁v, ∀ᶠ B in 𝓝 0, (P.levelStepPoint n m j hj B ε).IsStepSetting P.isLogRadius
       G.lieInput_of_compactSpace Mc ∧ ((L ^ P.e : ℕ) : ℝ) * (max P.K.B₃ 0 * ε) ≤ a₉ := by
   have hB₃ : 0 < P.K.B₃ := P.K.B₃_pos
   have hM : (0 : ℝ) < (L ^ P.e : ℕ) := by have := P.three_le_L; positivity
@@ -250,7 +260,8 @@ theorem exists_eventually_isStepSetting_levelStepPoint_mul_le {n m j : ℕ}
     rw [le_div_iff₀ (by positivity)] at this
     rw [max_eq_left hB₃.le]
     linarith
-  exact ⟨ε, (P.eventually_isStepSetting_levelStepPoint hm hj hMc hε h₄).mono fun _ hB ↦ ⟨hB, h₉⟩⟩
+  exact ⟨ε, by nlinarith [P.K.one_le_B₃],
+    (P.eventually_isStepSetting_levelStepPoint hm hj hMc hε h₄).mono fun _ hB ↦ ⟨hB, h₉⟩⟩
 
 end ZeroCouplingSetting
 
@@ -286,7 +297,7 @@ theorem exists_eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpac
     StepPoint.exists_isRealUnitAverage_posDef_background G.lieInput_of_compactSpace L
   refine ⟨Mc, fun P hMc n m hm j hj ↦ ?_⟩
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
-  obtain ⟨ε, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
   exact hε.mono fun B hB ↦ h (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, the average is real and `Γ = C^* Δ^{(j)} C` is
@@ -308,12 +319,12 @@ theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.car
 variable (G L) in
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ = C^* Δ^{(j)} C` is coercive with a constant
 uniform in the torus, for every setting with a large block size** (Core, `thm:unit-lattice`(i) at
-the background `U_{j+1}(e^{iB})` of the data `e^{iB}`; at `B = 0`, the coercivity of the form
-`C^{(j)}(1)⁻¹` of Supplement `S-lem:coercive-step`): there are numbers `γ₀ > 0` and `M_c`,
-depending on `L` and `G` only, such that for every setting with `L^e ≥ M_c`, at every level
-`j + 1 ≤ n + 1` of every torus of the chain which admits the step `n + 1`, for `B` near `0`,
-`γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on `𝖻^*(𝕋)`
-(`DomainSeq.exists_unitLattice_positivity` at the point of the step at the data `e^{iB}`). -/
+the background `U_{j+1}(e^{iB})` of the data `e^{iB}`; at `B = 0`, the inequality in the proof
+of Supplement `S-lem:coercive-step`, the coercivity of `C^{(j)}(1)⁻¹`): there are numbers
+`γ₀ > 0` and `M_c`, depending on `L` and `G` only, such that for every setting with
+`L^e ≥ M_c`, at every level `j + 1 ≤ n + 1` of every torus of the chain which admits the step
+`n + 1`, for `B` near `0`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for every function `v` on
+`𝖻^*(𝕋)` (`DomainSeq.exists_unitLattice_positivity` at the point of the step at `e^{iB}`). -/
 theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
     [ConnectedSpace G.carrier] :
     ∃ γ₀ > (0 : ℝ), ∃ Mc : ℕ, ∀ P : ZeroCouplingSetting G L, Mc ≤ L ^ P.e → ∀ n m : ℕ,
@@ -327,21 +338,23 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser
   obtain ⟨a₉, ha₉, h⟩ := h P.isLogRadius
   -- the bound at the point of a step, in the real form, before the point is specialised
   have h' := fun p hS hset hα T hT ↦ mul_sum_norm_sq_le_unitRealForm_of_le (h p hS hset hα T hT)
-  obtain ⟨ε, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
+  obtain ⟨ε, -, hε⟩ := P.exists_eventually_isStepSetting_levelStepPoint_mul_le hm hj hMc ha₉
   filter_upwards [hε] with B hB
-  -- the forms are compared as quadratic forms, not at a function: the comparison of the values
-  -- unfolds the forms
-  have e : unitRealForm G.lieInput_of_compactSpace
+  -- read the goal at the point of the step, comparing the forms as quadratic forms: comparing
+  -- their values, or rewriting the data inside them, unfolds the forms
+  rw [show unitRealForm G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds =
       unitRealForm G.lieInput_of_compactSpace ((P.levelStepPoint n m j hj B ε).backgroundData
-        P.isLogRadius G.lieInput_of_compactSpace) (P.levelSets n m j hj).starBonds := rfl
-  rw [e]
+        P.isLogRadius G.lieInput_of_compactSpace) (P.levelSets n m j hj).starBonds from
+    congrArg (unitRealForm G.lieInput_of_compactSpace · (P.levelSets n m j hj).starBonds)
+      (ZeroCouplingSetting.levelStepPoint_backgroundData P n m j hj B ε).symm]
   exact h' (P.levelStepPoint n m j hj B ε) rfl hB.1 hB.2 (P.levelSets n m j hj).starBonds
     ((P.levelStepPoint n m j hj B ε).D.starBonds_stepCoordinateSets j
       (P.levelStepPoint n m j hj B ε).succ_le_k).subset
 
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ` is coercive with a constant uniform in the
-torus** (Core, `thm:unit-lattice`(i); Supplement `S-lem:coercive-step`), in the regime: there is
+torus** (Core, `thm:unit-lattice`(i); at `B = 0` the inequality in the proof of Supplement
+`S-lem:coercive-step`), in the regime: there is
 `γ₀ > 0`, depending on `L` and `G` only, such that at every level `j + 1 ≤ n + 1` of every torus
 of the chain which admits the step `n + 1`, `γ₀ Σ_b tr v(b)² ≤ ⟨C v, Δ^{(j)} C v⟩` for `B` near
 `0`
