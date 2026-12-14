@@ -32,6 +32,7 @@ readings, for polarisations invariant under the translations of the torus.
   `Π(vX, vX)`, for a gauge invariant function and a simple group (Core `def:polarisation`(ii)).
 * `polarisationForm_add`, `polarisationForm_sum`: the form is additive on the functions of class
   `C²`; `polarisationForm_congr`: it depends only on the function near `0`.
+* `norm_polarisationForm_le`: `|Π(V^*, V)| ≤ 4 ‖D²F(0)‖ ‖V‖²`.
 * `im_polarisationForm`, `isSelfAdjoint_polarisationForm`, `polarisationForm_smul`: the form is
   real and quadratic.
 * `annihilates_polarisationMatrix_bondGradient`: the matrix of a polarisation which vanishes on the
@@ -177,6 +178,92 @@ theorem polarisationForm_smul (F : (β → E) → ℝ) (a : ℂ) (V : β → ℂ
   simp only [polarisationForm_eq_star_dotProduct_mulVec, mulVec_smul, star_smul, smul_dotProduct,
     dotProduct_smul, smul_eq_mul]
   ring
+
+omit [FiniteDimensional ℝ E] in
+/-- The polarisation of real fields `r X`, `s X` in the coefficients of the bonds:
+`Σ_{b, b'} r(b) s(b') Π(X 𝟙_b, X 𝟙_{b'}) = Π(rX, sX)`. -/
+theorem sum_sum_mul_mul_polarisation_single (F : (β → E) → ℝ) (r s : β → ℝ) (X : E) :
+    ∑ b, ∑ b', r b * s b' * polarisation F (Pi.single b X) (Pi.single b' X) =
+      polarisation F (fun b ↦ r b • X) (fun b ↦ s b • X) := by
+  have e (t : β → ℝ) : (fun b ↦ t b • X) = ∑ b, t b • Pi.single b X := by
+    rw [← Finset.univ_sum_single (fun b ↦ t b • X)]
+    simp only [Pi.single_smul']
+  rw [e r, e s]
+  simp only [map_sum, map_smul, FunLike.coe_sum, FunLike.coe_smul,
+    Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun b' _ ↦ by ring
+
+/-- **The form is bounded by the polarisation**: `‖Π(V^*, V)‖ ≤ 4 ‖Π‖ ‖V‖²`, with the supremum
+norms of the fields.  For each vector `X` of the orthonormal basis of `E`, the sum
+`Σ_{b, b'} \overline{V(b)} Π(X 𝟙_b, X 𝟙_{b'}) V(b')` is `Π(uX, uX) + Π(wX, wX)` plus `i` times
+`Π(uX, wX) - Π(wX, uX)` for `V = u + i w` (`sum_sum_mul_mul_polarisation_single`). -/
+theorem norm_polarisationForm_le (F : (β → E) → ℝ) (V : β → ℂ) :
+    ‖polarisationForm F V‖ ≤ 4 * ‖polarisation F‖ * ‖V‖ ^ 2 := by
+  set u : β → ℝ := fun b ↦ (V b).re
+  set w : β → ℝ := fun b ↦ (V b).im
+  set P := polarisation F
+  set e := stdOrthonormalBasis ℝ E
+  set M := 4 * ‖P‖ * ‖V‖ ^ 2
+  -- the real fields `u X`, `w X` of a unit vector `X` have norms at most `‖V‖`
+  have hn (t : β → ℝ) (ht : ∀ b, |t b| ≤ ‖V b‖) (i) : ‖fun b ↦ t b • e i‖ ≤ ‖V‖ :=
+    (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun b ↦ by
+      rw [norm_smul, e.orthonormal.1 i, mul_one, Real.norm_eq_abs]
+      exact (ht b).trans (norm_le_pi_norm V b)
+  have hP (x y : β → E) (hx : ‖x‖ ≤ ‖V‖) (hy : ‖y‖ ≤ ‖V‖) : |P x y| ≤ ‖P‖ * ‖V‖ ^ 2 := by
+    rw [← Real.norm_eq_abs, sq, ← mul_assoc]
+    exact (P.le_opNorm₂ x y).trans (by gcongr)
+  have hre (i) := hn u (fun b ↦ Complex.abs_re_le_norm (V b)) i
+  have him (i) := hn w (fun b ↦ Complex.abs_im_le_norm (V b)) i
+  -- the sum of one vector of the basis
+  have hS (i) : ‖∑ b, ∑ b', star (V b) *
+      ((P (Pi.single b (e i)) (Pi.single b' (e i)) : ℝ) : ℂ) * V b'‖ ≤ M := by
+    have key : ∑ b, ∑ b', star (V b) * ((P (Pi.single b (e i)) (Pi.single b' (e i)) : ℝ) : ℂ) *
+        V b' = ((P (fun b ↦ u b • e i) (fun b ↦ u b • e i) +
+          P (fun b ↦ w b • e i) (fun b ↦ w b • e i) : ℝ) : ℂ) +
+        Complex.I * ((P (fun b ↦ u b • e i) (fun b ↦ w b • e i) -
+          P (fun b ↦ w b • e i) (fun b ↦ u b • e i) : ℝ) : ℂ) := by
+      simp only [P, ← sum_sum_mul_mul_polarisation_single, ← Finset.sum_add_distrib,
+        ← Finset.sum_sub_distrib, Complex.ofReal_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun b' _ ↦ ?_
+      apply Complex.ext <;> simp [u, w] <;> ring
+    rw [key]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs]
+    have h₁ := hP _ _ (hre i) (hre i)
+    have h₂ := hP _ _ (him i) (him i)
+    have h₃ := hP _ _ (hre i) (him i)
+    have h₄ := hP _ _ (him i) (hre i)
+    have := abs_add_le (P (fun b ↦ u b • e i) (fun b ↦ u b • e i))
+      (P (fun b ↦ w b • e i) (fun b ↦ w b • e i))
+    have := abs_sub (P (fun b ↦ u b • e i) (fun b ↦ w b • e i))
+      (P (fun b ↦ w b • e i) (fun b ↦ u b • e i))
+    linarith
+  -- the average over the basis
+  have hform : polarisationForm F V = (Module.finrank ℝ E : ℂ)⁻¹ * ∑ i, ∑ b, ∑ b',
+      star (V b) * ((P (Pi.single b (e i)) (Pi.single b' (e i)) : ℝ) : ℂ) * V b' := by
+    simp only [polarisationForm, polarisationCoeff, P, e, smul_eq_mul, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_natCast, Complex.ofReal_sum, Finset.mul_sum,
+      Finset.sum_mul]
+    conv_rhs =>
+      rw [Finset.sum_comm]
+      arg 2; ext b
+      rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun b' _ ↦
+      Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+  have hM : 0 ≤ M := by positivity
+  rw [hform, norm_mul, norm_inv, Complex.norm_natCast]
+  rcases Nat.eq_zero_or_pos (Module.finrank ℝ E) with h0 | h0
+  · have h : ((Module.finrank ℝ E : ℕ) : ℝ)⁻¹ = 0 := by simp [h0]
+    rw [h, zero_mul]
+    exact hM
+  · rw [inv_mul_le_iff₀ (by exact_mod_cast h0)]
+    calc _ ≤ ∑ i, ‖∑ b, ∑ b', star (V b) *
+          ((P (Pi.single b (e i)) (Pi.single b' (e i)) : ℝ) : ℂ) * V b'‖ := norm_sum_le _ _
+      _ ≤ ∑ _i : Fin (Module.finrank ℝ E), M := Finset.sum_le_sum fun i _ ↦ hS i
+      _ = _ := by simp
 
 end Form
 

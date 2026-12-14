@@ -43,12 +43,18 @@ scalar product they form an orthogonal representation (`Representation.translati
   positive definite on a block, the block is positive (for a symmetric operator) and invertible.
 * `Representation.blochGaussianIntegral_pos`: the Gaussian integral of a block is positive where
   the form of the operator is positive definite on the block.
-* `Representation.blochGaussianIntegral_eq_of_isBlochPosDef`,
-  `Representation.log_blochGaussianIntegral_eq_of_isBlochPosDef`: the Gaussian integral of a block
-  of a symmetric operator whose form is positive definite on the block is
-  `(2π)^{dim X_j / 2} det(A_j)^{-1/2}`, and its logarithm; the operator need not commute with
-  `T_p`.  `Representation.blochGaussianIntegral_eq`, `Representation.log_blochGaussianIntegral_eq`:
-  the same for a positive invertible operator.
+* `Representation.isBlochPosDef_of_isUnit`, `Representation.isBlochPosDef_iff`: the form of a
+  symmetric operator is positive definite on a block exactly when the block is positive and
+  invertible.
+* `Representation.blochGaussianIntegral_eq_of_isUnit`,
+  `Representation.log_blochGaussianIntegral_eq_of_isUnit`: **the Gaussian integral of a positive
+  invertible block** is `(2π)^{dim X_j / 2} det(A_j)^{-1/2}`, and its logarithm; only the block
+  enters, and the operator need not commute with `T_p`.  The same for a symmetric operator whose
+  form is positive definite on the block
+  (`Representation.blochGaussianIntegral_eq_of_isBlochPosDef`,
+  `Representation.log_blochGaussianIntegral_eq_of_isBlochPosDef`) and for a positive invertible
+  operator (`Representation.blochGaussianIntegral_eq`,
+  `Representation.log_blochGaussianIntegral_eq`).
 * `Representation.IsKerIntertwining.integral_exp_neg_inner_div_two_eq_prod`,
   `Representation.IsKerIntertwining.log_integral_exp_neg_inner_div_two_eq_add_sum`: **the Gaussian
   integral of an operator which commutes with `T_p` is the product of those of its blocks**, and
@@ -201,6 +207,38 @@ theorem blochGaussianIntegral_pos {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmu
     (h : ρ.IsBlochPosDef ψ₀ A j) : 0 < blochGaussianIntegral ρ ψ₀ A j :=
   integral_exp_neg_inner_div_two_pos (fun _ ↦ inner_blochBlockMap_apply_self_pos h) volume
 
+/-- **The Gaussian integral of a positive invertible block** is
+`(2π)^{dim X_j / 2} det(A_j)^{-1/2}`: only the block enters, and the operator need not commute with
+`T_p`, nor be symmetric.  This is all that the restriction of a Gaussian normalisation to a coset
+reads of the operator; the other forms are corollaries
+(`blochGaussianIntegral_eq_of_isBlochPosDef`, `blochGaussianIntegral_eq`). -/
+theorem blochGaussianIntegral_eq_of_isUnit {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hA : (blochBlockMap ρ ρ ψ₀ A j).IsPositive) (hu : IsUnit (blochBlockMap ρ ρ ψ₀ A j)) :
+    blochGaussianIntegral ρ ψ₀ A j = (2 * π) ^ ((finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2) /
+      √(LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) :=
+  hA.integral_exp_neg_inner_div_two hu
+
+/-- **The logarithm of the Gaussian integral of a positive invertible block**:
+`(dim X_j / 2) log 2π - ½ log det A_j`. -/
+theorem log_blochGaussianIntegral_eq_of_isUnit
+    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hA : (blochBlockMap ρ ρ ψ₀ A j).IsPositive) (hu : IsUnit (blochBlockMap ρ ρ ψ₀ A j)) :
+    log (blochGaussianIntegral ρ ψ₀ A j) = (finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2 * log (2 * π) -
+      2⁻¹ * log (LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) := by
+  have hdet := hA.det_pos hu
+  rw [blochGaussianIntegral_eq_of_isUnit hA hu, log_div (by positivity) (sqrt_pos.2 hdet).ne',
+    log_rpow (by positivity), log_sqrt hdet.le]
+  ring
+
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- **The form of an operator is positive definite on a block whose block is positive and
+invertible** (`inner_blochBlockMap_apply_self`). -/
+theorem isBlochPosDef_of_isUnit {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hA : (blochBlockMap ρ ρ ψ₀ A j).IsPositive) (hu : IsUnit (blochBlockMap ρ ρ ψ₀ A j)) :
+    ρ.IsBlochPosDef ψ₀ A j := fun v hv hv0 ↦ by
+  have h := hA.inner_self_pos_of_isUnit hu (x := ⟨v, hv⟩) (by simpa using hv0)
+  rwa [inner_blochBlockMap_apply_self] at h
+
 section IsBlochPosDef
 
 variable (hA : A.IsSymmetric) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
@@ -219,25 +257,30 @@ omit hA [MeasurableSpace V] [BorelSpace V] in
 theorem isUnit_blochBlockMap_of_isBlochPosDef : IsUnit (blochBlockMap ρ ρ ψ₀ A j) :=
   LinearMap.isUnit_of_forall_inner_self_pos fun _ ↦ inner_blochBlockMap_apply_self_pos h
 
+omit h [MeasurableSpace V] [BorelSpace V] in
+/-- **The form of a symmetric operator is positive definite on a block exactly when the block is
+positive and invertible.** -/
+theorem isBlochPosDef_iff :
+    ρ.IsBlochPosDef ψ₀ A j ↔
+      (blochBlockMap ρ ρ ψ₀ A j).IsPositive ∧ IsUnit (blochBlockMap ρ ρ ψ₀ A j) :=
+  ⟨fun h ↦ ⟨isPositive_blochBlockMap_of_isBlochPosDef hA h,
+    isUnit_blochBlockMap_of_isBlochPosDef h⟩, fun h ↦ isBlochPosDef_of_isUnit h.1 h.2⟩
+
 /-- **The Gaussian integral of a block of a symmetric operator whose form is positive definite on
-the block** is `(2π)^{dim X_j / 2} det(A_j)^{-1/2}`; the operator need not commute with `T_p`.
-This is all that the restriction of a Gaussian normalisation to a coset reads of the operator. -/
+the block** is `(2π)^{dim X_j / 2} det(A_j)^{-1/2}` (`blochGaussianIntegral_eq_of_isUnit`). -/
 theorem blochGaussianIntegral_eq_of_isBlochPosDef :
     blochGaussianIntegral ρ ψ₀ A j = (2 * π) ^ ((finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2) /
       √(LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) :=
-  (isPositive_blochBlockMap_of_isBlochPosDef hA h).integral_exp_neg_inner_div_two
+  blochGaussianIntegral_eq_of_isUnit (isPositive_blochBlockMap_of_isBlochPosDef hA h)
     (isUnit_blochBlockMap_of_isBlochPosDef h)
 
 /-- The logarithm of the Gaussian integral of a block of a symmetric operator whose form is
 positive definite on the block: `(dim X_j / 2) log 2π - ½ log det A_j`. -/
 theorem log_blochGaussianIntegral_eq_of_isBlochPosDef :
     log (blochGaussianIntegral ρ ψ₀ A j) = (finrank ℝ (ρ.blochBlock ψ₀ j) : ℝ) / 2 * log (2 * π) -
-      2⁻¹ * log (LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) := by
-  have hdet := (isPositive_blochBlockMap_of_isBlochPosDef hA h).det_pos
+      2⁻¹ * log (LinearMap.det (blochBlockMap ρ ρ ψ₀ A j)) :=
+  log_blochGaussianIntegral_eq_of_isUnit (isPositive_blochBlockMap_of_isBlochPosDef hA h)
     (isUnit_blochBlockMap_of_isBlochPosDef h)
-  rw [blochGaussianIntegral_eq_of_isBlochPosDef hA h, log_div (by positivity)
-    (sqrt_pos.2 hdet).ne', log_rpow (by positivity), log_sqrt hdet.le]
-  ring
 
 end IsBlochPosDef
 
