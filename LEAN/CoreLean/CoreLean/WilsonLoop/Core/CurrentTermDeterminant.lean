@@ -11,9 +11,9 @@ of the form of the step at the current `0`, `log Z_𝒪[Δ^{(j)}(U, 0)]`
 (`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`).  This file states the two facts on
 the levels at `U(B)` which the source's step (b) adds to it:
 
-* the form `Δ^{(j)}(U(B), 0)` is positive definite near `B = 0`
-  (`eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig`), as it is at `B = 0`,
-  where it is the form of the unit lattice at `U = 1`;
+* the form of `Γ^{(j)}(U(B), 0)` is positive definite on the blocks of the cosets `𝒪 ≠ ℤp` near
+  `B = 0` (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`), as it is at
+  `B = 0`, where it is the form of the unit lattice at `U = 1`;
 * `log Z_𝒪[Δ^{(j)}(U(B), 0)] - log Z^{(j)}[h]_𝒪(U(B))` is constant near `B = 0`
   (`eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`: "at `j = 0`
   the argument of `S-lem:top-representation` gives `⟨B', Δ^{(k)}(U, 0) B'⟩ = ⟨B', Δ_k B'⟩ +
@@ -30,8 +30,9 @@ real current `J(U)` of the level reads back as the current of the data
 
 ## Main statements
 
-* `ZeroCouplingSetting.eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig`:
-  `Δ^{(j)}(U(B), 0)` is positive definite near `B = 0`; **sorried**.
+* `ZeroCouplingSetting.eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`:
+  the form of `Γ^{(j)}(U(B), 0)` is positive definite on the blocks of the cosets `𝒪 ≠ ℤp` near
+  `B = 0`; **sorried**.
 * `eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`
   (in `ZeroCouplingSetting`):
   `log Z_𝒪[Δ^{(j)}(U(B), 0)] - log Z^{(j)}[h]_𝒪(U(B))` is constant near `B = 0`; **sorried**.
@@ -39,7 +40,7 @@ real current `J(U)` of the level reads back as the current of the data
 ## References
 
 * Supplement `S-prop:current-terms` (step (b)), `S-eq:current-term-determinant`,
-  `S-lem:top-representation`, `S-cor:one-step`.
+  `S-lem:top-representation`, `S-cor:one-step`, `S-sec:symbols` ("Cosets").
 -/
 
 open Filter Finset
@@ -100,29 +101,47 @@ abbrev levelStepBlochLogNormalisation (n m j : ℕ) (hj : j ≤ n) {H : Type*} [
   (P.levelUnitData n m j hj U).stepBlochLogNormalisation G.lieInput_of_compactSpace
     (isTranslationInvariant_sets_torusUnitData _ U) φ ψ₀ O 0
 
-/-- **The form of the step at the current `0` is positive definite near `B = 0`** (Supplement
-`S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 = C^{(k)}(1)⁻¹` is invertible"), in the regime, at
-every level `i ≤ n` of every torus of the chain which admits the step `n + 1`, at `U(B)`: the form
-`B̃ ↦ Re Δ^{(i)}(U(B), 0)(C B̃, C B̃)` on the star bonds.
+/-- **The form of the step at the current `0` is positive definite on the cosets near `B = 0`**
+(Supplement `S-sec:symbols`, "Cosets": "On a nonzero fibre at `U = 1`, `D` and `D̄` are
+injective … for `T_p`-invariant `U` near `1` these properties persist", with
+`S-prop:current-terms`(c): "`𝒫^* Δ^{(k)}(1, 0) 𝒫 = C^{(k)}(1)⁻¹` is invertible"): in the regime, on
+every torus of the chain which admits the step `n + 1`, at every level `j ≤ n`, every label `q` of
+`T^{(n+1)}` and every coset `𝒪 ≠ ℤp` of `q`, the form of `Γ^{(j)}(U(B), 0)` is positive definite
+on the block `X_𝒪` of the star bonds (`Representation.IsBlochPosDef`) for the fields `U(B)` of the
+cosets of `q` near `B = 0`, which are invariant under `T_p`.
 
-At `B = 0` the configuration is `1` and its current `J(1) = 0`, so that the form at the current
-`0` is the form at the current `J(1)`, which is the form of the unit lattice where the inverses
-exist (`stepUnitForm_current_eq_unitForm`,
-`eventually_landauInvertible_levelUnitData_chainLandauConfig`), positive definite in the real
-regime (`eventually_isRealRegime_levelUnitData_chainLandauConfig`).  The form is built from
-`U(B)` by compositions and blockwise inverses which are invertible at `B = 0`, so it is continuous
-at `B = 0`, and positive definiteness is an open condition. -/
-theorem eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig
+The statement is on the blocks of the cosets `𝒪 ≠ ℤp`, not on all the star bonds: `Γ(U, 0)` is
+built from `h`, which contains `Π_D = D φ` with `φ` the Drazin inverse of the compressed `DᵀD`, and
+at `U = 1` the constants lie in the kernel of `D`, so that `h(U(B))` has no limit at `B = 0` on the
+block of `ℤp` (its limit along a ray depends on the direction).  On a block of a coset `𝒪 ≠ ℤp`,
+which `U(B)` preserves, `D(U(B))` is injective near `B = 0` as `D(1)` is
+(`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`), so that the Drazin inverses
+there are the inverses of the blocks and continuous at `B = 0`.  At `B = 0` the configuration is
+`1`, whose current is `0`, so that `Γ(1, 0)_𝒪 = Γ(1)_𝒪` (`stepUnitForm_current_eq_unitForm`,
+`eventually_landauInvertible_levelUnitData_chainLandauConfig`), which is positive definite in the
+real regime (`eventually_isRealRegime_levelUnitData_chainLandauConfig`); and positive definiteness
+on a fixed finite-dimensional block is an open condition.  The proof needs that `Γ(U, 0)`
+commutes with the translations of `T_p`
+(`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
+`Transport.stepH1_eq`). -/
+theorem eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig
     [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
-      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ i : Fin (n + 1),
-        ∀ᶠ B in 𝓝 0, (lieQuadForm G.lieInput_of_compactSpace
-          (stepUnitForm G.lieInput_of_compactSpace
-            (P.levelUnitData n m i i.is_le (P.chainLandauConfig n m B)) 0)
-          (P.levelUnitData n m i i.is_le (P.chainLandauConfig n m B)).proj
-          (P.levelSets n m i i.is_le).starBonds).PosDef := by
+    ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
+      (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
+        ∀ j (hj : j ≤ n) (q : Site ((P.chainScales n m).cellNum (n + 1))),
+          ∀ O ∈ (planeWave q).nonzeroBlochPairs, ∀ᶠ B in 𝓝 0,
+            ((P.levelUnitData n m j hj (P.windowConfig n m q B)).sets.starRep
+                (isTranslationInvariant_sets_torusUnitData _ _) (P.levelTranslationHom n m j)
+                (LieSpace G.lieInput_of_compactSpace)).IsBlochPosDef (planeWave q)
+              ((P.levelUnitData n m j hj (P.windowConfig n m q B)).stepGamma
+                G.lieInput_of_compactSpace 0) O := by
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   have _ := @eventually_isRealRegime_levelUnitData_chainLandauConfig
+  have _ := @stepUnitForm_current_eq_unitForm
+  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
+  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
+  have _ := @PairConcrete.Data.Transport.stepG1_eq
+  have _ := @PairConcrete.Data.Transport.stepH1_eq
   sorry
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**
@@ -135,12 +154,32 @@ chain which admits the step `n + 1`, at every level `j ≤ n`, every label `q` o
 every coset `𝒪 ≠ ℤp` of `q`, `log Z^{(j)}_𝒪[Δ^{(j)}(U(B), 0)] - log Z^{(j)}[h]_𝒪(U(B))`
 (`levelStepBlochLogNormalisation`, `levelBlochOneLoopFactor`) is constant near `B = 0`.
 
-This is the open part of step (b).  Its truth is the source's argument, which is not checked
-here against the Lean objects: the Gaussian integral of the block of `Γ(U, 0)` is formed on the
-parametrisation `B' = C B̃` of the constraint, with the Jacobian `|det (L q)_𝒪|⁻¹`, and
-`Z^{(j)}[h]_𝒪` with the operators of the levels (`oneLoopFactor`); that the two differ by a
-quantity which does not depend on `B` on each block, the dimensions of the blocks and the volumes
-of the gauge directions being the same at every `B`, is the claim. -/
+This is the open part of step (b).  The Gaussian integral of the block of `Γ(U, 0)` is formed on
+the parametrisation `B' = C B̃` of the constraint, with the Jacobian `|det (L q)_𝒪|⁻¹`, and
+`Z^{(j)}[h]_𝒪` with the operators of the levels (`oneLoopFactor`); the claim is that the two
+differ by a quantity which does not depend on `B` on each block, the dimensions of the blocks and
+the volumes of the gauge directions being the same at every `B`.  On the blocks of the cosets
+`𝒪 ≠ ℤp` this is consistent with the Lean objects, and its proof needs six bridges between them:
+
+* (i) the parametrisation of the constraint (`unitConstraint`, `PairConcrete.Data.proj`,
+  `unitQcLie`) and the steps of the levels (`chainLevelStep`): `ran C = ker Q̃_j` on the block;
+* (ii) the complex `PairConcrete.Data.gaugeInvariantHessian`, built with the Drazin inverse `φ`,
+  and the real `chainGaugeInvariantHessian`, built with the pseudo-inverse `D⁺`, agree on the
+  blocks where `D` is injective
+  (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`);
+* (iii) the averages `Qseq`/`embed` on the bonds `LBond` and the composites
+  `seqComp chainLevelStep j` (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`);
+* (iv) `S-lem:top-representation` on the block: `(Q 𝐆 Q^*)⁻¹ - 𝖺 = levelForm`, the sites of
+  `𝐆^{(2)}` being all of `T^{(n+1)}` (`gaugeSites_torusUnitData`);
+* (v) `g ∘ D̄_j` is an isometry up to a constant on `ker P̃`, the Faddeev–Popov determinant of the
+  axial slice;
+* (vi) `Γ(U, 0)` commutes with the translations of `T_p`
+  (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
+  `Transport.stepH1_eq`), so that its blocks are those of its restriction to `X_𝒪`.
+
+The linear setting holds on the cosets (`eventually_isLinearGaugeSetting_chainLandauConfig`,
+`eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig`), where the inverses of the
+step exist (`eventually_landauInvertible_levelUnitData_chainLandauConfig`). -/
 theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor
     [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
@@ -151,6 +190,15 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
                 (P.levelTranslationHom n m j) (planeWave q) (P.windowConfig n m q B) O -
               Real.log (P.levelBlochOneLoopFactor n m (P.towerTranslationHom n m) (planeWave q)
                 (P.windowConfig n m q B) j O)) (𝓝 0) := by
+  have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
+  have _ := @eventually_isLinearGaugeSetting_chainLandauConfig.{0}
+  have _ := @eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig.{0}
+  have _ := @eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig.{0}
+  have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
+  have _ := @gaugeSites_torusUnitData
+  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
+  have _ := @PairConcrete.Data.Transport.stepG1_eq
+  have _ := @PairConcrete.Data.Transport.stepH1_eq
   sorry
 
 end ZeroCouplingSetting

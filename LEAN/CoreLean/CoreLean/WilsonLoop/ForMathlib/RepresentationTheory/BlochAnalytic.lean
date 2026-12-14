@@ -84,12 +84,10 @@ on the block, `t ↦ ∫_{X_j} e^{-⟪x, (A t)_j x⟫/2} dx` is analytic at `t�
 theorem analyticAt_blochGaussianIntegral {A : E → V →ₗ[ℝ] V}
     {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
     (hA : ∀ v ∈ ρ.blochBlock ψ₀ j, AnalyticAt ℝ (fun t ↦ ⟪v, A t v⟫) t₀)
-    (h : ∀ v ∈ ρ.blochBlock ψ₀ j, v ≠ 0 → 0 < ⟪v, A t₀ v⟫) :
+    (h : ρ.IsBlochPosDef ψ₀ (A t₀) j) :
     AnalyticAt ℝ (fun t ↦ ρ.blochGaussianIntegral ψ₀ (A t) j) t₀ :=
   analyticAt_integral_exp_neg_inner_div_two
     (fun x ↦ by simpa only [inner_blochBlockMap_apply_self] using hA x x.2)
-    (fun x hx ↦ by
-      rw [inner_blochBlockMap_apply_self]
-      exact h _ x.2 (by simpa using hx)) volume
+    (fun _ hx ↦ by exact inner_blochBlockMap_apply_self_pos h hx) volume
 
 end Representation

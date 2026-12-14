@@ -209,10 +209,10 @@ The term of the current is `log Z_𝒪 - log Z_𝒪[h]` at the field `U(B)`, fix
 values in `G` (`eventually_isGField_levelLandauConfig`), where the inverses of the step exist
 (`eventually_landauInvertible_levelUnitData_chainLandauConfig`), `Γ` is positive definite
 (`eventually_isRealRegime_levelUnitData_chainLandauConfig`) and so is the form of the step at the
-current `0` (`eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig`); and
-`log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant
-(`eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`: the argument
-of `S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
+current `0` on the block (`eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig`);
+and `log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant
+(`eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`: the argument of
+`S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
 theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -225,7 +225,7 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
                   c := by
   filter_upwards [eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor,
     eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor,
-    eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig,
+    eventually_isBlochPosDef_stepGamma_zero_levelUnitData_windowConfig,
     eventually_landauInvertible_levelUnitData_chainLandauConfig,
     eventually_isRealRegime_levelUnitData_chainLandauConfig, eventually_isGField_levelLandauConfig]
     with P hT hc hpos hL hR hU n m hm j hj q O hO
@@ -234,7 +234,7 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
-  filter_upwards [ht.eventually (hT n m hm), hc, ht.eventually (hpos n m hm i),
+  filter_upwards [ht.eventually (hT n m hm), hc, hpos n m hm j hj q O hO,
     ht.eventually (hL n m hm i), ht.eventually (hR n m hm i), ht.eventually (hU n m hm n le_rfl)]
     with B hTB hcB hposB hLB hRB hUB
   -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
@@ -255,8 +255,7 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
     UnitFormData.blochLogNormalisation_eq_add_currentLogDet
       (P.levelUnitData_U_mem_complexified hj hUB) (P.levelUnitData_J n m j hj _) hLB
       (P.valForm1L2_levelCurrent hj hUB)
-      (fun _ _ hv ↦ UnitFormData.inner_starGamma_pos hRB.posDef hv)
-      (fun _ _ hv ↦ UnitFormData.inner_starGammaOf_pos hposB hv)
+      (fun _ _ hv ↦ UnitFormData.inner_starGamma_pos hRB.posDef hv) hposB
   rw [e, hd, ← hcB]
   ring
 

@@ -70,9 +70,9 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 * **The determinants are those of the blocks.**  `𝓕_𝒪` is defined with the determinants of the
   blocks `Γ_𝒪` (`Representation.blochBlockMap`, compressions), as `blochLogNormalisation` is with
   their Gaussian integrals; wherever the forms are positive definite on the block the two agree
-  (`Representation.log_blochGaussianIntegral_eq_of_inner_pos`), without any invariance under
-  `T_p`.  The calculus of the coset
-  sums of `log det` (`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`) applies to it.
+  (`Representation.IsBlochPosDef`, `Representation.log_blochGaussianIntegral_eq_of_isBlochPosDef`),
+  without any invariance under `T_p`.  The calculus of the coset sums of `log det`
+  (`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`) applies to it.
 * **`K(U, j)` is symmetric.**  `Δ^{(k)}(U, j)` is built with the symmetric operator of the form of
   `S-eq:hessian-difference` (`PairConcrete.Data.hessianDifference`).  At `j = J(U)` this is the
   source's `K` (`stepGamma_current`, where the inverses exist: `PairConcrete.Data.LandauInvertible`,
@@ -234,21 +234,20 @@ theorem blochLogNormalisation_eq_stepBlochLogNormalisation
 (Supplement `S-prop:current-terms`(b)): for a real current `j`, read as the `1`-form `j'`, where
 the forms of `Γ(U, j')` and `Γ(U, 0)` are positive definite on the block of the coset,
 `log Z_𝒪[Δ^{(k)}(U, j)] = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, j)`.  Each Gaussian integral is
-`(2π)^{dim X_𝒪 / 2} det(Γ_𝒪)^{-1/2}` (`Representation.log_blochGaussianIntegral_eq_of_inner_pos`);
-neither the data nor the current need be invariant under `T_p`. -/
+`(2π)^{dim X_𝒪 / 2} det(Γ_𝒪)^{-1/2}`
+(`Representation.log_blochGaussianIntegral_eq_of_isBlochPosDef`); neither the data nor the current
+need be invariant under `T_p`. -/
 theorem stepBlochLogNormalisation_eq_add_currentLogDet {j' : Form1 N (SequenceAverages.N0 d.S)}
     {j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
     (hj : LieSpace.valForm1L2 hG _ j = j')
-    (hΓ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
-      0 < inner ℝ v (d.stepGamma hG j' v))
-    (hΓ₀ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
-      0 < inner ℝ v (d.stepGamma hG 0 v)) :
+    (hΓ : (d.sets.starRep hS φ (LieSpace hG)).IsBlochPosDef ψ₀ (d.stepGamma hG j') O)
+    (hΓ₀ : (d.sets.starRep hS φ (LieSpace hG)).IsBlochPosDef ψ₀ (d.stepGamma hG 0) O) :
     d.stepBlochLogNormalisation hG hS φ ψ₀ O j' =
       d.stepBlochLogNormalisation hG hS φ ψ₀ O 0 + d.currentLogDet hG hS φ ψ₀ O j := by
   subst hj
   rw [stepBlochLogNormalisation, stepBlochLogNormalisation, currentLogDet,
-    log_blochGaussianIntegral_eq_of_inner_pos (isSymmetric_stepGamma _) hΓ,
-    log_blochGaussianIntegral_eq_of_inner_pos (isSymmetric_stepGamma _) hΓ₀]
+    log_blochGaussianIntegral_eq_of_isBlochPosDef (isSymmetric_stepGamma _) hΓ,
+    log_blochGaussianIntegral_eq_of_isBlochPosDef (isSymmetric_stepGamma _) hΓ₀]
   ring
 
 /-- **The restriction of `log Z` to a coset, with the determinant of the current** (Supplement
@@ -264,10 +263,8 @@ theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ 
     (hL : d.pair.LandauInvertible hG)
     {j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
     (hj : LieSpace.valForm1L2 hG _ j = d.J)
-    (hΓ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
-      0 < inner ℝ v (d.starGamma hG v))
-    (hΓ₀ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
-      0 < inner ℝ v (d.stepGamma hG 0 v)) :
+    (hΓ : (d.sets.starRep hS φ (LieSpace hG)).IsBlochPosDef ψ₀ (d.starGamma hG) O)
+    (hΓ₀ : (d.sets.starRep hS φ (LieSpace hG)).IsBlochPosDef ψ₀ (d.stepGamma hG 0) O) :
     d.blochLogNormalisation hG hS φ ψ₀ O =
       d.stepBlochLogNormalisation hG hS φ ψ₀ O 0 + d.currentLogDet hG hS φ ψ₀ O j := by
   rw [blochLogNormalisation_eq_stepBlochLogNormalisation hU hJ hL]
