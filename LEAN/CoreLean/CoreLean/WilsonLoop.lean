@@ -573,6 +573,7 @@ import CoreLean.WilsonLoop.Core.TorusSymbol
 import CoreLean.WilsonLoop.Core.TorusUnitDataLatticeSymm
 import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.Core.TowerFibres
+import CoreLean.WilsonLoop.Core.TranslationCovariance
 import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 import CoreLean.WilsonLoop.Core.UniformInfiniteVolumeIntegrand
@@ -911,6 +912,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.LinHom
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
