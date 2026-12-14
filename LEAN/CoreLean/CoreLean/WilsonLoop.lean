@@ -393,6 +393,7 @@ import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 import CoreLean.WilsonLoop.Core.PairSettingNumbers
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceBridge
+import CoreLean.WilsonLoop.Core.PairSpaceChart
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 import CoreLean.WilsonLoop.Core.PairingReindex
 import CoreLean.WilsonLoop.Core.Pairs

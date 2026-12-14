@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.DomainTerms
+import CoreLean.WilsonLoop.Core.PairSpaceChart
 
 /-!
 # The Jacobian terms on upstream's pairs of a domain — `lem:pair-terms` for `𝖹`
@@ -41,8 +42,9 @@ representatives of ours (`exists_isPairSpaceConfigRep_of_mem_pairSpace`).
   entry.
 * `CoreLean.WilsonLoop.CubeSystem.exists_differentiableOn_jacobianDomainTerm`: the holomorphy at a
   fixed real part (`lem:pair-terms`(i)) at the pairs of upstream's `𝔘^c_{n+1}(X'; α₀, α₁)`.
-* `CoreLean.WilsonLoop.CubeSystem.holomorphicOnPairs_jacobianDomainTerm` (sorried): the holomorphy
-  of upstream's `def:regular-terms`(i) (`HolomorphicOnPairs`).
+* `CoreLean.WilsonLoop.CubeSystem.holomorphicOnPairs_jacobianDomainTerm`: the holomorphy of
+  upstream's `def:regular-terms`(i) (`HolomorphicOnPairs`), through the chart of the pairs at a
+  representative (`Core/PairSpaceChart.lean`).
 
 ## Implementation notes
 
@@ -79,23 +81,6 @@ open Lattices SupportCont GaugeGroup RetainedSmallField
 variable {N n : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-! ### The configuration of a representative -/
-
-/-- **The configuration of a representative is the moved real part** on the bonds of `X`:
-`𝐔 = e^{i a₀ A'} U` (`IsPairSpaceConfigRep.eq`) is `AverageHolo.moveC` of the real part continued
-by `1`, with the form `a₀ A'`.
-
-This belongs in `Core/PairSpace.lean`, next to `IsPairSpaceConfigRep`; it is here because that
-module has 78 downstream modules. -/
-theorem IsPairSpaceConfigRep.eqOnBondsIn_moveC {C : CubeSystem} {G : GaugeGroup N} {Br : ℝ}
-    {j : ℕ} {X : Finset (Site C.size)} {α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X}
-    {A' : Form1 N C.size} (h : IsPairSpaceConfigRep C G Br j α₀ α₁ q U A') :
-    EqOnBondsIn X q.toConfig
-      (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) := by
-  rintro ⟨μ, x⟩ hb
-  rw [PairOn.toConfig_of_mem q hb, h.eq, AverageHolo.moveC, GField.toConfig_apply,
-    SupportField.extend_of_mem 1 U hb, Pi.smul_apply, Pi.smul_apply, smul_smul]
 
 /-! ### The linear size of the cubes read on a coarser lattice -/
 
@@ -274,6 +259,15 @@ theorem lt_mul_and_exp_sub_one_le_of_lt_mul_min {L M Br α₀ α₁ c₀ r : ℝ
     exp_twenty_mul_sub_one_le_of_lt hL hr h₁
       (h.trans_le (mul_le_mul_of_nonneg_left (min_le_right _ _) hL.le))⟩
 
+/-- **The slack of a strict inequality of the constants**: if `a α₀ + b α₁ < c` with `a, b ≥ 0`,
+then the same holds for some larger constants `α₀' > α₀`, `α₁' > α₁`. -/
+theorem exists_gt_gt_mul_add_mul_lt {a b α₀ α₁ c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : a * α₀ + b * α₁ < c) : ∃ α₀' > α₀, ∃ α₁' > α₁, a * α₀' + b * α₁' < c := by
+  set δ := (c - (a * α₀ + b * α₁)) / (a + b + 1)
+  have hδ : 0 < δ := div_pos (by linarith) (by linarith)
+  have e : (a + b + 1) * δ = c - (a * α₀ + b * α₁) := mul_div_cancel₀ _ (by linarith)
+  exact ⟨α₀ + δ, by linarith, α₁ + δ, by linarith, by nlinarith⟩
+
 variable (G r) in
 /-- **The holomorphy at a fixed real part at the pairs of upstream's space** (Core
 `lem:pair-terms`(i), (ii)): for `L ≥ 28` and a radius `r` of the logarithm there is `c₀ > 0` such
@@ -320,16 +314,16 @@ holomorphic on `𝔘^c_{n+1}(X'; α₀, α₁)` in the sense of upstream: on an 
 of the pairs containing the space, it agrees near every pair of the manifold with an analytic
 function of the coordinates.
 
-Proof plan (the Core's): the inequality being strict, it holds for constants `α₀' > α₀`,
-`α₁' > α₁`; the pairs `e^{i a₀ A'} U` with `A'` near the form `A'_0` of a representative, at its
-real part `U`, satisfy the conditions of `def:pair-space` on the configuration with `(α₀', α₁')`
-(the conditions on `A'` are strict inequalities of continuous functions, those on `U` weaken as
-the constants grow), so `𝖹` is holomorphic in `A'` there
-(`exists_differentiableOn_jacobianDomainTerm`); every configuration of the manifold near
-`e^{i a₀ A'_0} U` is `e^{i a₀ A'} U` with `A'` near `A'_0` in `𝔤^c`, the exponential being a local
-biholomorphism at the small forms and the logarithm mapping `G^c` near `1` into `𝔤^c`
-(`GaugeGroup.eventually_logM_mem_lieC_of_mem_complexified`), and `𝖹` does not read the second entry
-(`jacobianDomainTerm_eq_of_fst_eq`).  On the sets which are not domains the term is `0`. -/
+The proof is the Core's.  The constant is `c₀` of `exists_differentiableOn_jacobianLevelTerm_moveC`
+made smaller (`α₁ ≤ 1/1024`, so that the forms of the representatives are small enough for the
+chart, and `e^{20 L M B_r α₀} - 1 ≤ r`, so that the pairs of the space have representatives of
+ours, `exists_isPairSpaceConfigRep_of_mem_pairSpace`).  The inequality being strict, it holds for
+constants `α₀' > α₀`, `α₁' > α₁` (`exists_gt_gt_mul_add_mul_lt`), and `𝖹` is holomorphic in the
+form on the representatives at the real part `U` with these constants; near a representative
+`e^{i a₀ A'_0} U` these contain the forms in `𝔤^c` near `A'_0`, every pair of the manifold near it
+is `e^{i a₀ A'} U` with such a form, and `𝖹` composed with the chart is the holomorphic function
+of the coordinates (`IsPairSpaceConfigRep.exists_differentiableOn_eq`); `𝖹` does not read the
+second entry.  On the sets which are not domains the term is `0`. -/
 theorem holomorphicOnPairs_jacobianDomainTerm (hr : G.IsLogRadius r) {L : ℕ} (h28 : 28 ≤ L) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq C.toScales C.eM he R) (Q : PairSetting hG D.toSeqDom) (n : ℕ)
@@ -337,16 +331,49 @@ theorem holomorphicOnPairs_jacobianDomainTerm (hr : G.IsLogRadius r) {L : ℕ} (
       4 * C.M * Q.Br * α₀ + 2 * α₁ < C.L * c₀ → ∀ z : Tor (ellT C.L C.mT),
       HolomorphicOnPairs D.toSeqDom G (fun q ↦ C.jacobianDomainTerm D hG r hn X' q z)
         (pairSpace₂ Q (n + 1) X' α₀ α₁) := by
-  obtain ⟨c₀, hc₀, hdiff⟩ := exists_differentiableOn_jacobianDomainTerm G r (hG := hG) hr h28
-  refine ⟨c₀, hc₀, fun C hCL he R _ D Q n hn X' α₀ α₁ h₀ h₁ hα z ↦ ?_⟩
-  -- the holomorphy in the forms at a fixed real part, on the representatives of the pairs of the
-  -- space with the constants enlarged within the slack of the strict inequality `hα`
-  have _ := @hdiff
-  -- the configurations of `G^c` near `e^{i a₀ A'_0} U` are `e^{i a₀ A'} U` with `A'` near `A'_0`
-  -- in `𝔤^c` (the logarithm maps `G^c` near `1` into `𝔤^c`), and `𝖹` reads the configuration only
-  have _ := @GaugeGroup.eventually_logM_mem_lieC_of_mem_complexified
-  have _ := @jacobianDomainTerm_eq_of_fst_eq
-  sorry
+  obtain ⟨c₀, hc₀, hdiff⟩ := exists_differentiableOn_jacobianLevelTerm_moveC hG hr h28
+  refine ⟨min (min c₀ (Real.log (1 + r) / (5 * (L : ℝ) ^ 2))) (1 / (512 * L)),
+    lt_min (min_log_one_add_div_pos hc₀ hr.pos (by omega)) (by positivity),
+    fun C hCL he R _ D Q n hn X' α₀ α₁ h₀ h₁ hα z ↦ ?_⟩
+  subst hCL
+  have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
+  have h4 : 0 ≤ 4 * (C.M : ℝ) * Q.Br := by have := Q.one_le_Br; positivity
+  obtain ⟨hαc, hαr⟩ := lt_mul_and_exp_sub_one_le_of_lt_mul_min hL hr.pos h₁
+    (hα.trans_le (mul_le_mul_of_nonneg_left (min_le_left _ _) hL.le))
+  -- `α₁ ≤ 1 / 1024`: the forms of the representatives are small enough for the chart
+  have hα₁ : α₁ ≤ 1 / 1024 := by
+    have := hα.trans_le (mul_le_mul_of_nonneg_left (min_le_right _ _) hL.le)
+    rw [show (C.L : ℝ) * (1 / (512 * C.L)) = 1 / 512 by field_simp] at this
+    nlinarith [mul_nonneg h4 h₀]
+  -- the slack of the strict inequality: larger constants with the same inequality
+  obtain ⟨α₀', hα₀', α₁', hα₁', hαc'⟩ := exists_gt_gt_mul_add_mul_lt h4 zero_le_two hαc
+  by_cases hX : IsLocDomain D.toSeqDom (n + 1) X'
+  swap
+  · exact (holomorphicOnPairs_const G _ _ 0).congr fun q _ ↦
+      (jacobianDomainTerm_of_not_isLocDomain hX q z).symm
+  obtain ⟨F, hF, rfl⟩ := (D.isLocDomain_iff hn).1 hX
+  refine holomorphicOnPairs_of_forall_exists_differentiableOn_toAmbient
+    (D.ef_preimage_toTorus _) fun q hq ↦ ?_
+  obtain ⟨U, A₀, hrep⟩ := exists_isPairSpaceConfigRep_of_mem_pairSpace C hq hr hαr
+  have hJ : ∀ b, ((pairOnEquiv (D.ef_preimage_toTorus _)).symm q).J b ∈ G.lieC := fun b ↦ by
+    obtain ⟨_, _, hq⟩ := hq
+    exact hq.second_mem _
+  -- `𝖹` is holomorphic in the forms of the representatives with the larger constants, and does
+  -- not read the second entry
+  have hf : DifferentiableOn ℂ
+      (fun AJ : Form1 N C.size × (bondsIn ((C.pi (n + 1) hn).unionSites F) → Matrix (Fin N)
+        (Fin N) ℂ) ↦ C.jacobianPairTerm hG r n hn F (PairOn.ofRep (C.spacing 0) U AJ.1 AJ.2))
+      (repForms C G Q.Br (n + 1) α₀' α₁' U ×ˢ univ) := by
+    refine DifferentiableOn.congr ?_ fun AJ _ ↦
+      jacobianPairTerm_eq_of_eqOnBondsIn hG (PairOn.eqOnBondsIn_toConfig_ofRep _ U AJ.1 AJ.2)
+    exact (hdiff C rfl Q.Br Q.one_le_Br n hn F (h₀.trans hα₀'.le) (h₁.trans hα₁'.le) hαc'
+      U).comp differentiableOn_fst fun _ hAJ ↦ hAJ.1
+  obtain ⟨V, hV, Φ, hΦ, hfΦ⟩ :=
+    hrep.exists_differentiableOn_eq (f := C.jacobianPairTerm hG r n hn F)
+      (zero_le_one.trans Q.one_le_Br) hα₀' hα₁' hα₁ hJ Filter.univ_mem hf
+  refine ⟨V, hV, Φ, hΦ, fun p hp hpV ↦ ?_⟩
+  exact (jacobianDomainTerm_toTorus_unionSites hF _ z).trans
+    ((congrArg _ (Equiv.symm_apply_apply _ p)).trans (hfΦ p hp hpV))
 
 end CubeSystem
 
