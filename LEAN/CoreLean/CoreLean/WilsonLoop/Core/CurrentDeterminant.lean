@@ -24,6 +24,8 @@ This file defines, at the data `d` of the form of the unit lattice:
   and along a space `C` of currents (`currentLogDetOn`) its gradient `Θ_𝒪(U)` at `j = 0` for the
   source's pairing `⟨·, ·⟩` (`currentGradient`) and its second derivative `𝓕_{jj}` at `j = 0`
   (`currentHessian`);
+* `log Z_𝒪[Δ^{(k)}(U, j)]`, the normalisation of the form of the step with the current `j`
+  restricted to the coset (`stepBlochLogNormalisation`);
 
 and proves that the restriction of `log Z` to a coset is that of the normalisation of the form at
 `j = 0` plus `𝓕_𝒪(U, J(U))` (`blochLogNormalisation_eq_add_currentLogDet`), the first half of
@@ -36,6 +38,8 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 * `CoreLean.WilsonLoop.UnitFormData.currentLogDetOn hG d hS φ ψ₀ O C`: `𝓕_𝒪(U, ·)` on `C`.
 * `CoreLean.WilsonLoop.UnitFormData.currentGradient`, `UnitFormData.currentHessian`: `Θ_𝒪(U)` and
   `∂_j² 𝓕_𝒪(U, 0)` along `C`, which is `𝓕_{jj}` at `U = 1`.
+* `CoreLean.WilsonLoop.UnitFormData.stepBlochLogNormalisation hG d hS φ ψ₀ O j`:
+  `log Z_𝒪[Δ^{(k)}(U, j)]`.
 
 ## Main statements
 
@@ -45,6 +49,9 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 * `CoreLean.WilsonLoop.UnitFormData.re_pairForm1_currentGradient`:
   `⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]` for `j ∈ C`, and `gradient_currentLogDetOn`: the `ℓ²` gradient
   is `η⁴ Θ`.
+* `CoreLean.WilsonLoop.UnitFormData.stepBlochLogNormalisation_eq_add_currentLogDet`:
+  `log Z_𝒪[Δ^{(k)}(U, j)] = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, j)` where both forms are positive
+  definite on the block.
 * `CoreLean.WilsonLoop.UnitFormData.blochLogNormalisation_eq_add_currentLogDet`:
   `log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`.
 
@@ -62,8 +69,9 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   scalar product, so that `Θ` is `η⁻⁴` times the `ℓ²` gradient (`gradient_currentLogDetOn`).
 * **The determinants are those of the blocks.**  `𝓕_𝒪` is defined with the determinants of the
   blocks `Γ_𝒪` (`Representation.blochBlockMap`, compressions), as `blochLogNormalisation` is with
-  their Gaussian integrals; at data invariant under `T_p` and positive forms the two agree
-  (`Representation.IsKerIntertwining.log_blochGaussianIntegral_eq`).  The calculus of the coset
+  their Gaussian integrals; wherever the forms are positive definite on the block the two agree
+  (`Representation.log_blochGaussianIntegral_eq_of_inner_pos`), without any invariance under
+  `T_p`.  The calculus of the coset
   sums of `log det` (`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`) applies to it.
 * **`K(U, j)` is symmetric.**  `Δ^{(k)}(U, j)` is built with the symmetric operator of the form of
   `S-eq:hessian-difference` (`PairConcrete.Data.hessianDifference`).  At `j = J(U)` this is the
@@ -123,6 +131,11 @@ theorem stepGamma_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     d.stepGamma hG d.J = d.starGamma hG := by
   rw [stepGamma, stepUnitForm_current_eq_unitForm hU hJ hL, starGamma]
 
+/-- `Γ(U, j)` is symmetric, for every current `j`: it is the operator of a quadratic form. -/
+theorem isSymmetric_stepGamma (j : Form1 N (SequenceAverages.N0 d.S)) :
+    (d.stepGamma hG j).IsSymmetric :=
+  isSymmetric_starGammaOf _
+
 /-! ### `𝓕_𝒪(U, j)`, `Θ_𝒪(U)` and `𝓕_{jj}` -/
 
 variable (hG d)
@@ -165,6 +178,18 @@ def currentGradient : C :=
 def currentHessian : C →L[ℝ] C →L[ℝ] ℝ :=
   fderiv ℝ (fderiv ℝ (d.currentLogDetOn hG hS φ ψ₀ O C)) 0
 
+/-- **`log Z_𝒪[Δ^{(k)}(U, j)]`** (Supplement `S-prop:current-terms`(b), the normalisation of the
+form of the step with the current `j`, restricted to the coset): `blochLogNormalisation` with
+`Γ(U, j)` (`stepGamma`) in place of `Γ`,
+`-log |det (L q)_𝒪| + log ∫_{X_𝒪} e^{-⟨B̃, Γ(U, j)_𝒪 B̃⟩/2} dB̃`.  At `j = J(U)` it is
+`blochLogNormalisation` where the inverses exist
+(`blochLogNormalisation_eq_stepBlochLogNormalisation`);
+at `j = 0` it is the source's `log ∫ δ(Q̃B') e^{-⟨B', Δ^{(k)}(U, 0) B'⟩/2} dB'` on the coset. -/
+def stepBlochLogNormalisation (j : Form1 N (SequenceAverages.N0 d.S)) : ℝ :=
+  -Real.log |LinearMap.det (blochBlockMap (d.sets.coarseRep hS φ (LieSpace hG))
+      (d.sets.coarseRep hS φ (LieSpace hG)) ψ₀ (d.centralMap hG) O)| +
+    Real.log ((d.sets.starRep hS φ (LieSpace hG)).blochGaussianIntegral ψ₀ (d.stepGamma hG j) O)
+
 variable {hG d hS φ ψ₀ O C}
 
 /-- **`𝓕_𝒪(U, 0) = 0`** (Supplement `S-eq:current-term-determinant`). -/
@@ -195,33 +220,60 @@ theorem re_pairForm1_currentGradient
     ← gradient_currentLogDetOn, real_inner_comm]
   exact h.hasGradientAt.hasFDerivAt.fderiv ▸ rfl
 
+/-- **`log Z_𝒪` is the normalisation of the form of the step at the current `J(U)`** (Supplement
+`S-prop:current-terms`(b): "by (a), `Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`"), at a configuration in `G^c`
+whose current is `J(U)`, where the inverses of Core `def:landau-operators`(iv) exist
+(`PairConcrete.Data.LandauInvertible`, `stepGamma_current`). -/
+theorem blochLogNormalisation_eq_stepBlochLogNormalisation
+    (hU : ∀ μ x, d.U μ x ∈ G.complexified) (hJ : d.J = current (PairConcrete.aC d.S) hG d.U)
+    (hL : d.pair.LandauInvertible hG) :
+    d.blochLogNormalisation hG hS φ ψ₀ O = d.stepBlochLogNormalisation hG hS φ ψ₀ O d.J := by
+  rw [blochLogNormalisation, stepBlochLogNormalisation, stepGamma_current hU hJ hL]
+
+/-- **The normalisation of the form of the step at a current is that at `0` plus `𝓕_𝒪`**
+(Supplement `S-prop:current-terms`(b)): for a real current `j`, read as the `1`-form `j'`, where
+the forms of `Γ(U, j')` and `Γ(U, 0)` are positive definite on the block of the coset,
+`log Z_𝒪[Δ^{(k)}(U, j)] = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, j)`.  Each Gaussian integral is
+`(2π)^{dim X_𝒪 / 2} det(Γ_𝒪)^{-1/2}` (`Representation.log_blochGaussianIntegral_eq_of_inner_pos`);
+neither the data nor the current need be invariant under `T_p`. -/
+theorem stepBlochLogNormalisation_eq_add_currentLogDet {j' : Form1 N (SequenceAverages.N0 d.S)}
+    {j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
+    (hj : LieSpace.valForm1L2 hG _ j = j')
+    (hΓ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
+      0 < inner ℝ v (d.stepGamma hG j' v))
+    (hΓ₀ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
+      0 < inner ℝ v (d.stepGamma hG 0 v)) :
+    d.stepBlochLogNormalisation hG hS φ ψ₀ O j' =
+      d.stepBlochLogNormalisation hG hS φ ψ₀ O 0 + d.currentLogDet hG hS φ ψ₀ O j := by
+  subst hj
+  rw [stepBlochLogNormalisation, stepBlochLogNormalisation, currentLogDet,
+    log_blochGaussianIntegral_eq_of_inner_pos (isSymmetric_stepGamma _) hΓ,
+    log_blochGaussianIntegral_eq_of_inner_pos (isSymmetric_stepGamma _) hΓ₀]
+  ring
+
 /-- **The restriction of `log Z` to a coset, with the determinant of the current** (Supplement
 `S-prop:current-terms`(b), the first half of `S-eq:current-term-determinant`): at a configuration
 in `G^c` whose current is `J(U)`, where the inverses of Core `def:landau-operators`(iv) exist
 (`PairConcrete.Data.LandauInvertible`), for the real current `j` of `J(U)`, and where the forms
-of `Γ(U, J(U))` and `Γ(U, 0)` are positive definite and the operators commute with `T_p`,
-`log Z_𝒪(U) = -log |det (L q)_𝒪| + log ∫_{X_𝒪} e^{-⟨B̃, Γ(U, 0)_𝒪 B̃⟩/2} dB̃ + 𝓕_𝒪(U, J(U))`:
-the normalisation of the form at `j = 0` restricted to the coset, plus `𝓕_𝒪(U, J(U))`. -/
+of `Γ` and `Γ(U, 0)` are positive definite on the block of the coset,
+`log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`: the normalisation of the form at `j = 0`
+restricted to the coset (`stepBlochLogNormalisation`), plus `𝓕_𝒪(U, J(U))`.  The data need not be
+invariant under `T_p`: on each block the Gaussian integrals read only the blocks of the forms. -/
 theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     (hJ : d.J = current (PairConcrete.aC d.S) hG d.U)
     (hL : d.pair.LandauInvertible hG)
     {j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
     (hj : LieSpace.valForm1L2 hG _ j = d.J)
-    (hf : (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG))
-      ψ₀ (d.starGamma hG)) (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef)
-    (hf₀ : (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining
-      (d.sets.starRep hS φ (LieSpace hG)) ψ₀ (d.stepGamma hG 0))
-    (hΓ₀ : (lieQuadForm hG (stepUnitForm hG d 0) d.proj d.sets.starBonds).PosDef) :
+    (hΓ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
+      0 < inner ℝ v (d.starGamma hG v))
+    (hΓ₀ : ∀ v ∈ (d.sets.starRep hS φ (LieSpace hG)).blochBlock ψ₀ O, v ≠ 0 →
+      0 < inner ℝ v (d.stepGamma hG 0 v)) :
     d.blochLogNormalisation hG hS φ ψ₀ O =
-      -Real.log |LinearMap.det (blochBlockMap (d.sets.coarseRep hS φ (LieSpace hG))
-          (d.sets.coarseRep hS φ (LieSpace hG)) ψ₀ (d.centralMap hG) O)| +
-        Real.log ((d.sets.starRep hS φ (LieSpace hG)).blochGaussianIntegral ψ₀
-          (d.stepGamma hG 0) O) +
-        d.currentLogDet hG hS φ ψ₀ O j := by
-  rw [blochLogNormalisation, currentLogDet, hj, stepGamma_current hU hJ hL,
-    hf.log_blochGaussianIntegral_eq (isPositive_starGamma hΓ) (isUnit_starGamma hΓ) O,
-    hf₀.log_blochGaussianIntegral_eq (isPositive_starGammaOf hΓ₀) (isUnit_starGammaOf hΓ₀) O]
-  ring
+      d.stepBlochLogNormalisation hG hS φ ψ₀ O 0 + d.currentLogDet hG hS φ ψ₀ O j := by
+  rw [blochLogNormalisation_eq_stepBlochLogNormalisation hU hJ hL]
+  refine stepBlochLogNormalisation_eq_add_currentLogDet hj (fun v hv hv0 ↦ ?_) hΓ₀
+  rw [stepGamma_current hU hJ hL]
+  exact hΓ v hv hv0
 
 end UnitFormData
 

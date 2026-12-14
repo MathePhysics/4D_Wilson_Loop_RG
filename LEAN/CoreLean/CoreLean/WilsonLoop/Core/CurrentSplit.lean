@@ -3,7 +3,7 @@ import CoreLean.WilsonLoop.Core.GaugeParameterOne
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
-import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
@@ -51,7 +51,8 @@ With these, the symbol of the term of the current is `currentStepSymbol`
 ## Main statements
 
 * `ZeroCouplingSetting.eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add`:
-  `S-eq:current-term-determinant` on a coset; **sorried**.
+  `S-eq:current-term-determinant` on a coset, from the open parts of step (b) in
+  `Core/CurrentTermDeterminant.lean`.
 * `ZeroCouplingSetting.eventually_windowCurrentTerm_eq_windowCurrentLogDet_add`: its sum over the
   cosets.
 * `ZeroCouplingSetting.eventually_windowCurrentLeg_eq_hessLin`: `j₁ = 𝐇(1) A₁`; **sorried**.
@@ -201,12 +202,17 @@ admits the step `n + 1`, at every level `j ≤ n`, every label `q` of `T^{(n+1)}
 `𝒪 ≠ ℤp` of `q`, the term `𝒥^{(j)}_𝒪(U(B))` of the current (`levelBlochCurrentTerm`) is
 `𝓕_𝒪(U(B), J(U(B)))` plus a constant, near `B = 0`.
 
-The term of the current is `log Z_𝒪 - log Z_𝒪[h]`
+The term of the current is `log Z_𝒪 - log Z_𝒪[h]` at the field `U(B)`, fixed by `T_p`
 (`eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor`), and
 `log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`
-(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`); what is open is that
-`log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant (the argument of
-`S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
+(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`), at the configuration `U(B)` with
+values in `G` (`eventually_isGField_levelLandauConfig`), where the inverses of the step exist
+(`eventually_landauInvertible_levelUnitData_chainLandauConfig`), `Γ` is positive definite
+(`eventually_isRealRegime_levelUnitData_chainLandauConfig`) and so is the form of the step at the
+current `0` (`eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig`); and
+`log Z_𝒪[Δ^{(k)}(U, 0)]` is `log Z_𝒪[h]` up to a constant
+(`eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor`: the argument
+of `S-lem:top-representation` and the Faddeev–Popov determinant of the axial slice). -/
 theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpace G.carrier] :
     ∀ᶠ (P : ZeroCouplingSetting G L) in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
@@ -217,21 +223,42 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
               fun B ↦ P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
                 (P.windowConfig n m q B) (P.levelCurrent n m j hj (P.windowConfig n m q B)) +
                   c := by
-  -- the term of the current is the defect of the one-loop factor, and `log Z_𝒪` is the
-  -- normalisation of the form at `j = 0` plus `𝓕_𝒪(U, J(U))`
-  have _ := @eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor.{0}
-  have _ := @UnitFormData.blochLogNormalisation_eq_add_currentLogDet.{0}
-  -- its hypothesis: the inverses of the step exist at `U(B)`, and the form of the step at the
-  -- current is that of the unit lattice there
-  have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
-  have _ := @stepUnitForm_current_eq_unitForm
-  -- the hypothesis `hf₀` of `blochLogNormalisation_eq_add_currentLogDet`: `Γ(U, 0)` commutes with
-  -- `T_p`, from the transport of the operators of the step along the symmetries of the torus;
-  -- on the torus the transports intertwine `h` on the compressed forms where `D` keeps them
-  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
-  have _ := @PairConcrete.Data.Transport.stepG1_eq
-  have _ := @PairConcrete.Data.Transport.stepH1_eq
-  sorry
+  filter_upwards [eventually_levelBlochCurrentTerm_eq_sub_log_levelBlochOneLoopFactor,
+    eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoopFactor,
+    eventually_posDef_stepUnitForm_zero_levelUnitData_chainLandauConfig,
+    eventually_landauInvertible_levelUnitData_chainLandauConfig,
+    eventually_isRealRegime_levelUnitData_chainLandauConfig, eventually_isGField_levelLandauConfig]
+    with P hT hc hpos hL hR hU n m hm j hj q O hO
+  obtain ⟨c, hc⟩ := eventuallyConst_iff_exists_eventuallyEq.1 (hc n m hm j hj q O hO)
+  refine ⟨c, ?_⟩
+  have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
+    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
+  let i : Fin (n + 1) := ⟨j, Nat.lt_succ_of_le hj⟩
+  filter_upwards [ht.eventually (hT n m hm), hc, ht.eventually (hpos n m hm i),
+    ht.eventually (hL n m hm i), ht.eventually (hR n m hm i), ht.eventually (hU n m hm n le_rfl)]
+    with B hTB hcB hposB hLB hRB hUB
+  -- the term of the current is `log Z_𝒪 - log Z_𝒪[h]` on the coset, `U(B)` being fixed by `T_p`
+  have e : P.levelBlochCurrentTerm n m (P.levelTranslationHom n m) (P.towerTranslationHom n m)
+      (planeWave q) (P.windowConfig n m q B) j O =
+      P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
+        (P.windowConfig n m q B) O - Real.log (P.levelBlochOneLoopFactor n m
+          (P.towerTranslationHom n m) (planeWave q) (P.windowConfig n m q B) j O) :=
+    hTB (AddMonoidHom.id _) (planeWave q)
+      (fun y hy ↦ fieldEquiv_translation_planeWaveAverage hy B) O hO j hj
+  -- `log Z_𝒪 = log Z_𝒪[Δ(U, 0)] + 𝓕_𝒪(U, J(U))`, the forms being positive definite
+  have hd : P.levelBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
+      (P.windowConfig n m q B) O =
+      P.levelStepBlochLogNormalisation n m j hj (P.levelTranslationHom n m j) (planeWave q)
+        (P.windowConfig n m q B) O +
+      P.levelCurrentLogDet n m j hj (P.levelTranslationHom n m j) (planeWave q) O
+        (P.windowConfig n m q B) (P.levelCurrent n m j hj (P.windowConfig n m q B)) :=
+    UnitFormData.blochLogNormalisation_eq_add_currentLogDet
+      (P.levelUnitData_U_mem_complexified hj hUB) (P.levelUnitData_J n m j hj _) hLB
+      (P.valForm1L2_levelCurrent hj hUB)
+      (fun _ _ hv ↦ UnitFormData.inner_starGamma_pos hRB.posDef hv)
+      (fun _ _ hv ↦ UnitFormData.inner_starGammaOf_pos hposB hv)
+  rw [e, hd, ← hcB]
+  ring
 
 /-- **`S-eq:current-term-determinant` summed over the cosets**: in the regime, on every torus of
 the chain which admits the step `n + 1`, at every level `j ≤ n` and every label `q`, the term of
