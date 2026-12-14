@@ -2,6 +2,8 @@ import CoreLean.RetainedUnitPairSum
 import CoreLean.UnitInverseReal
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.LevelGaugeAverage
+import CoreLean.WilsonLoop.Core.UnitFormBridge
+import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 
@@ -14,9 +16,9 @@ The gauge-fixing form of the unit lattice (Core, `Continuum Limit Drafts/BALABAN
 `𝐆^{(2)}(B) = Σ_{y ∈ Γ_{n+1}} Σ_{x ∈ B^1(y) \ {y}} tr B̃(y, x)²`,
 
 with `B̃(y, x)` the linear part of `(1/i) log ((e^{iB} V)(y, x) V(y, x)⁻¹)` (`def:unit-form`(i),
-`unitTransportLin`).  At a field `V` whose transports are real (`V` with values in `G` and the
-quotients of the holonomies of the paths of the blocks near `1`, or `V = 1`), `B̃(y, x)` maps the
-forms with values in `𝔤` to `𝔤`, and `𝐆^{(2)}` is the square of the norm of the real linear map
+`unitTransportLin`).  At a field `V` whose transports preserve `𝔤` (`V` with values in `G` and
+the quotients of the holonomies of the paths of the blocks near `1`, or `V = 1`), `B̃(y, x)` maps
+the forms with values in `𝔤` to `𝔤`, and `𝐆^{(2)}` is the square of the norm of the real linear map
 
 `A : B ↦ (B̃(y, x))_{y ∈ Γ_{n+1}, x ∈ B^1(y) \ {y}}`
 
@@ -32,25 +34,31 @@ gauge fixing reads the gauge parameters through their differences to the centres
 (Core, the proof of `lem:unit-form-trivial`(ii): "`B̄(y, x) = λ(x) - λ(y) = 0` for
 `x ∈ B^1(y)`").  On the gauge parameters with mean zero on the blocks (the kernel of the block
 average `P̃_j`, `levelGaugeAverage`) the Gram form is then
-`|A D λ|² = a⁻² Σ_y (Σ_{x ∈ B(y)} |λ(x)|² + L⁴ |λ(y)|²)`, at the spacing `a` of `D`.
+`|A D λ|² = a⁻² Σ_y (Σ_{x ∈ B(y)} |λ(x)|² + |B(y)| |λ(y)|²)`, at the spacing `a` of `D`, with
+`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for the odd `L` of the source).
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.IsRealUnitTransports G L V ys`: the linear parts `B̃(y, x)` of the
-  transports of the blocks of `ys` map the forms with values in `𝔤` to `𝔤`.
+* `CoreLean.WilsonLoop.UnitTransportsPreserveLie G L V ys`: the linear parts `B̃(y, x)`,
+  `y ∈ ys`, `x ≠ y`, of the transports of the blocks map the forms with values in `𝔤` to `𝔤`.
 * `CoreLean.WilsonLoop.unitGaugeFixingMap hG L V ys`: the real linear map `A`,
   `B ↦ (proj B̃(y, x) B)_{(y, x)}`, from `L2 hG (Fin 4 × Site (L * m))` to
   `L2 hG (ys × blockPtsNonCentre L)`.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.isRealUnitTransports_oneC`: the transports of the trivial field are real.
-* `CoreLean.WilsonLoop.exists_isRealUnitTransports`: so are those of a field with values in `G`
-  whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`).
-* `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** at real
-  transports, and `unitGaugeForm_valForm1L2_self`: `𝐆^{(2)}(B) = |A B|²`.
-* `CoreLean.RelativeAverage.BsumL_Dfine_oneC`: the sum of a gradient along a connected path is
-  the difference of the values at its ends.
+* `CoreLean.WilsonLoop.unitTransportsPreserveLie_oneC`: the transports of the trivial field
+  preserve `𝔤`.
+* `CoreLean.WilsonLoop.exists_unitTransportsPreserveLie`: so do those of a field with values in
+  `G` whose quotients of the paths of the blocks are near `1` (upstream's `Btil_mem_lie`), and
+  `exists_unitTransportsPreserveLie_of_regularField`: those of the averaged field `V^{(n)}` of a
+  step at the points of `Ω_{n+1}` (upstream's `exists_Btil_mem_of_regularField`).
+* `CoreLean.WilsonLoop.unitGaugeForm_valForm1L2`: **`𝐆^{(2)}(B, B') = ⟨A B, A B'⟩`** where the
+  transports preserve `𝔤`, and `unitGaugeForm_valForm1L2_self`: `𝐆^{(2)}(B) = |A B|²`.
+* `CoreLean.RelativeAverage.BsumL_apply_eq_psum`, `CoreLean.RelativeAverage.Dfine_oneC_eq_grad`:
+  the path sums and the gradient of `RelativeAverage` are upstream's `psum` and `grad`, so that
+  `BsumL_Dfine_oneC` (the sum of a gradient along a connected path is the difference of the
+  values at its ends) is upstream's `psum_grad`.
 * `CoreLean.WilsonLoop.unitTransportLin_oneC_Dfine`: `B̃(y, x)(dλ) = λ(x) - λ(y)` at `V = 1`.
 * `CoreLean.WilsonLoop.unitGaugeFixingMap_oneC_covariantDerivative`:
   `(A D_a λ)(y, x) = a⁻¹ (λ(x) - λ(y))` at `V = 1`, for the covariant derivative `D_a` at the
@@ -63,7 +71,8 @@ average `P̃_j`, `levelGaugeAverage`) the Gram form is then
 * **Forms on all bonds.**  As `unitGaugeForm`, `A` is defined on all the `1`-forms of the unit
   lattice; in a step `B` is supported on `𝖻(𝒪)`, and on the torus `𝖻(𝕋)` is every bond.
 * **A total definition.**  The values of `A` are projected onto `𝔤` (`LieSpace.proj`), as those of
-  the constraint (`unitConstraint`); where the transports are real the projection changes nothing
+  the constraint (`unitConstraint`); where the transports preserve `𝔤` the projection changes
+  nothing
   (`val_unitGaugeFixingMap_apply`).
 * **The pairs `(y, x)`** are indexed by `ys × blockPtsNonCentre L`, the index set of the double sum
   of `unitGaugeForm`; upstream's `RetainedUnit.PairsP` indexes the same pairs on the lattices
@@ -95,30 +104,40 @@ open LatticePaths
 
 variable {n : ℕ} [NeZero n]
 
-omit [NeZero n] in
+/-- **`bondL` is upstream's `bval`**: the value of a form on an oriented bond, with the sign of its
+orientation (`RetainedUnit.bval`). -/
+theorem bondL_apply_eq_bval (b : Bond n) (B : Fin 4 → Site n → Mat) :
+    bondL b B = RetainedUnit.bval B b := by
+  obtain ⟨z, μ, s⟩ := b
+  cases s <;> simp [bondL, RetainedUnit.bval, evalL]
+
+/-- **`BsumL` is upstream's `psum`**: the sum of a form along a path (`RetainedUnit.psum`). -/
+theorem BsumL_apply_eq_psum (γ : List (Bond n)) (B : Fin 4 → Site n → Mat) :
+    BsumL γ B = RetainedUnit.psum γ B := by
+  induction γ with
+  | nil => simp [BsumL, RetainedUnit.psum]
+  | cons b γ ih =>
+    rw [BsumL_cons, add_apply, ih, bondL_apply_eq_bval]
+    simp [RetainedUnit.psum]
+
+/-- **The covariant difference at the trivial field is the gradient**
+`(dλ)(μ, z) = λ(z + e_μ) - λ(z)`
+(upstream's `RetainedUnit.grad`). -/
+theorem Dfine_oneC_eq_grad (lam : Site n → Mat) : Dfine oneC lam = RetainedUnit.grad lam := by
+  funext μ z
+  simp [Dfine, oneC, RetainedUnit.grad]
+
 /-- **The value of a gradient on a bond**, with the sign of its orientation, is the difference of
-the values at its ends: `(dλ)(b) = λ(b_+) - λ(b_-)`, the gradient `dλ` being the covariant
-difference `Dfine` at the trivial field. -/
+the values at its ends: `(dλ)(b) = λ(b_+) - λ(b_-)` (upstream's `RetainedUnit.bval_grad`). -/
 theorem bondL_Dfine_oneC (lam : Site n → Mat) (b : Bond n) :
     bondL b (Dfine oneC lam) = lam b.plus - lam b.site := by
-  obtain ⟨z, μ, s⟩ := b
-  cases s
-  · change -(Dfine oneC lam μ (z - unit n μ)) = lam (z - unit n μ) - lam z
-    simp [Dfine, oneC]
-  · change Dfine oneC lam μ z = lam (z + unit n μ) - lam z
-    simp [Dfine, oneC]
+  rw [bondL_apply_eq_bval, Dfine_oneC_eq_grad, RetainedUnit.bval_grad]
 
 /-- **The sum of a gradient along a connected path** is the difference of the values at its ends:
-`(dλ)(γ) = λ(γ_+) - λ(γ_-)`, the gradient being the covariant difference `Dfine` at the trivial
-field. -/
-theorem BsumL_Dfine_oneC (lam : Site n → Mat) :
-    ∀ (γ : List (Bond n)) (z : Site n), Chain z γ →
-      BsumL γ (Dfine oneC lam) = lam (endpt z γ) - lam z
-  | [], z, _ => by simp [BsumL, endpt]
-  | b :: γ, z, ⟨hb, hγ⟩ => by
-    rw [BsumL_cons, add_apply, BsumL_Dfine_oneC lam γ b.plus hγ,
-      bondL_Dfine_oneC, endpt, hb]
-    abel
+`(dλ)(γ) = λ(γ_+) - λ(γ_-)` (upstream's `RetainedUnit.psum_grad`). -/
+theorem BsumL_Dfine_oneC (lam : Site n → Mat) (γ : List (Bond n)) (z : Site n) (hγ : Chain z γ) :
+    BsumL γ (Dfine oneC lam) = lam (endpt z γ) - lam z := by
+  rw [BsumL_apply_eq_psum, Dfine_oneC_eq_grad, RetainedUnit.psum_grad lam γ z hγ]
 
 end RelativeAverage
 
@@ -126,41 +145,77 @@ namespace WilsonLoop
 
 open GaugeGroup RelativeAverage BlockPaths LatticePaths
 
-/-! ### Real transports -/
+/-! ### Transports that preserve `𝔤` -/
 
-/-- **The transports of the blocks of `ys` are real** (Core `def:unit-form`(i)): for `y ∈ ys`
-and every point `x` of the block, `B̃(y, x)` maps the forms with values in `𝔤` to `𝔤`.  It holds at
-the trivial field (`isRealUnitTransports_oneC`) and at the fields with values in `G` whose
-quotients of the paths of the blocks are near `1` (`exists_isRealUnitTransports`); then
+/-- **The transports of the blocks of `ys` preserve `𝔤`** (Core `def:unit-form`(i)): for `y ∈ ys`
+and every point `x ≠ y` of the block, the point pairs of `eq:unit-gauge-fixing`, `B̃(y, x)` maps the
+forms with values in `𝔤` to `𝔤`.  It holds at the trivial field
+(`unitTransportsPreserveLie_oneC`), at the fields with values in `G` whose quotients of the paths
+of the blocks are near `1` (`exists_unitTransportsPreserveLie`), and at the averaged field `V^{(n)}`
+of a step at the points of `Ω_{n+1}` (`exists_unitTransportsPreserveLie_of_regularField`); then
 `𝐆^{(2)}` is the square of the norm of the gauge-fixing map (`unitGaugeForm_valForm1L2_self`). -/
-def IsRealUnitTransports {m : ℕ} (G : GaugeGroup N) (L : ℕ) (V : Config N (L * m))
+def UnitTransportsPreserveLie {m : ℕ} (G : GaugeGroup N) (L : ℕ) (V : Config N (L * m))
     (ys : Finset (Site m)) : Prop :=
-  ∀ y ∈ ys, ∀ (x : blockPts L) (B : Form1 N (L * m)), (∀ μ z, B μ z ∈ G.lie) →
+  ∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L, ∀ B : Form1 N (L * m), (∀ μ z, B μ z ∈ G.lie) →
     unitTransportLin L V y x B ∈ G.lie
 
 variable {G : GaugeGroup N} (hG : G.LieInput) {m : ℕ} {L : ℕ} {V : Config N (L * m)}
   {ys : Finset (Site m)}
 
 include hG in
-/-- **The transports of the trivial field are real**: `B̃(y, x)` is the mean of the path sums of `B`
-(`unitTransportLin_oneC`, upstream's `WalkFamilies.btil_oneC_mem_lie`). -/
-theorem isRealUnitTransports_oneC [NeZero N] [NeZero (L * m)] :
-    IsRealUnitTransports G L oneC ys :=
-  fun y _ x _ hB ↦ WalkFamilies.btil_oneC_mem_lie hG (scaleSite L y) (L / 2) x hB
+/-- **The transports of the trivial field preserve `𝔤`**: `B̃(y, x)` is the mean of the path sums
+of `B` (`unitTransportLin_oneC`, upstream's `WalkFamilies.btil_oneC_mem_lie`). -/
+theorem unitTransportsPreserveLie_oneC [NeZero N] [NeZero (L * m)] :
+    UnitTransportsPreserveLie G L oneC ys :=
+  fun y _ x _ _ hB ↦ WalkFamilies.btil_oneC_mem_lie hG (scaleSite L y) (L / 2) x hB
 
-/-- **The transports of a field with values in `G` are real where the quotients of the paths of
+/-- **The transports of a field with values in `G` preserve `𝔤` where the quotients of the paths of
 the blocks are near `1`** (upstream's `RetainedUnit.Btil_mem_lie`): there is `r > 0`, depending on
-`G` only, such that the transports of the blocks of `ys` are real at every configuration `V` with
-values in `G` whose quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of `𝐆(y, x)`, `y ∈ ys`, lie within `r`
-of `1`. -/
-theorem exists_isRealUnitTransports [NeZero N] (hGc : IsClosed G.mats) :
+`G` only, such that the transports of the blocks of `ys` preserve `𝔤` at every configuration `V`
+with values in `G` whose quotients `V(Γ_i) V(Γ_0)⁻¹` of the paths of `𝐆(y, x)`, `y ∈ ys`,
+`x ≠ y`, lie within `r` of `1`. -/
+theorem exists_unitTransportsPreserveLie [NeZero N] (hGc : IsClosed G.mats) :
     ∃ r > (0 : ℝ), ∀ {m L : ℕ} [NeZero (L * m)] (V : Config N (L * m)) (ys : Finset (Site m)),
       LatticeKappa.IsGField G V →
-      (∀ y ∈ ys, ∀ x i, ‖((quotG V (scaleSite L y) (L / 2) x i : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-        Mat) - 1‖ < r) →
-      IsRealUnitTransports G L V ys := by
+      (∀ y ∈ ys, ∀ x ∈ blockPtsNonCentre L, ∀ i,
+        ‖((quotG V (scaleSite L y) (L / 2) x i : Matˣ) : Mat) - 1‖ < r) →
+      UnitTransportsPreserveLie G L V ys := by
   obtain ⟨r, hr, h⟩ := RetainedUnit.Btil_mem_lie G hGc
-  exact ⟨r, hr, fun V ys hV hq y hy x B hB ↦ h V hV _ x B hB (hq y hy x)⟩
+  exact ⟨r, hr, fun V ys hV hq y hy x hx B hB ↦ h V hV _ x B hB (hq y hy x hx)⟩
+
+open Lattices MultiscaleAverages SequenceAverages RetainedGauge in
+/-- **The transports of the averaged field of a step preserve `𝔤` at the points of `Ω_{n+1}`**
+(Core `def:unit-form`(i), `eq:unit-gauge-fixing`; `prop:relative-average`(i)): for a compact `G`
+there is `a > 0`, depending on `L` and `G` only, such that for every sequence `S` of a step of the
+order `n` with the scale factor `L`, every regular field `U ∈ 𝔘(α)` of the torus with
+`0 ≤ α ≤ a` and every set `ys` of points `y` of `T^{(n+1)}` in `Ω_{n+1}` (for instance the layer
+`Γ_{n+1}`, `stepLayerSites`), the transports of the blocks of `ys` preserve `𝔤` at
+`V^{(n)} = M^n(U)`, read on the unit lattice of `T^{(n+1)}`.
+
+The field `V^{(n)}` is `G`-valued with small quotients only near `Ω_{n+1}`, which is where
+upstream's `exists_Btil_mem_of_regularField` reads it; `B̃(y, x)` is upstream's `Btil`
+(`unitTransportLin_eq_Btil`, `scaleSite_eq_cast_up`, `Btil_cast`). -/
+theorem exists_unitTransportsPreserveLie_of_regularField [NeZero N] [CompactSpace G.carrier]
+    (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ S : SeqDom, S.L = L → ∀ {n : ℕ}, RetainedUnit.IsStepSequence S n L →
+      ∀ (U : Config N (SequenceAverages.N0 S)) {α : ℝ}, 0 ≤ α → α ≤ a → RegularField S hG U α →
+      ∀ (e : nn (hS S) S.mT S.k n = S.L * nn (hS S) S.mT S.k (n + 1))
+        (ys : Finset (Site (nn (hS S) S.mT S.k (n + 1)))),
+        (∀ y ∈ ys, levelPoint S (n + 1) y ∈ S.Ω (n + 1)) →
+        UnitTransportsPreserveLie G S.L ((averaged S U n).cast e) ys := by
+  obtain ⟨a, ha, H⟩ := RetainedUnit.exists_Btil_mem_of_regularField hG L
+  refine ⟨a, ha, fun S hSL n hstep U α hα hαa hU e ys hys y hy x _ B hB ↦ ?_⟩
+  have key : ∀ h (_ : hS S = h) (x : Pts h),
+      RetainedUnit.Btil (averaged S U n) (up (hS S) S.mT S.k n y) h x (Form1.cast e.symm B) ∈
+        G.lie := by
+    rintro h rfl x
+    exact H S hSL hstep U hα hαa hU y (hys y hy) x _ fun μ z ↦ by
+      rw [Form1.cast_apply_eq]
+      exact hB _ _
+  rw [unitTransportLin_eq_Btil, RetainedUnit.scaleSite_eq_cast_up hstep.lt_k e,
+    show B = Form1.cast e (Form1.cast e.symm B) by rw [Form1.cast_cast, Form1.cast_rfl],
+    RetainedUnit.Btil_cast]
+  exact key _ (hS_eq_div_two S) x
 
 /-! ### The gauge-fixing map -/
 
@@ -170,7 +225,7 @@ variable (L V ys)
 `eq:unit-gauge-fixing`; Supplement `S-prop:current-terms`(b)): the real linear map
 `A : B ↦ (B̃(y, x) B)_{y ∈ ys, x ∈ B^1(y) \ {y}}` from the `𝔤`-valued `ℓ²` `1`-forms of the unit
 lattice to the `𝔤`-valued `ℓ²` functions on the pairs `(y, x)`, the values projected onto `𝔤`
-(`LieSpace.proj`), which changes nothing where the transports are real
+(`LieSpace.proj`), which changes nothing where the transports preserve `𝔤`
 (`val_unitGaugeFixingMap_apply`).  There `𝐆^{(2)}(B) = |A B|²` (`unitGaugeForm_valForm1L2_self`). -/
 def unitGaugeFixingMap :
     LieSpace.L2 hG (Fin 4 × Site (L * m)) →ₗ[ℝ] LieSpace.L2 hG (ys × blockPtsNonCentre L) :=
@@ -189,20 +244,20 @@ theorem ofLp_unitGaugeFixingMap_apply (f : LieSpace.L2 hG (Fin 4 × Site (L * m)
       LieSpace.proj hG (unitTransportLin L V p.1 p.2 (LieSpace.valForm1L2 hG _ f)) :=
   rfl
 
-/-- **Where the transports are real, the gauge-fixing map is `B̃(y, x)` itself**: the projection
+/-- **Where the transports preserve `𝔤`, the gauge-fixing map is `B̃(y, x)` itself**: the projection
 onto `𝔤` does not change its values. -/
-theorem val_unitGaugeFixingMap_apply (hV : IsRealUnitTransports G L V ys)
+theorem val_unitGaugeFixingMap_apply (hV : UnitTransportsPreserveLie G L V ys)
     (f : LieSpace.L2 hG (Fin 4 × Site (L * m))) (p : ys × blockPtsNonCentre L) :
     LieSpace.val ((unitGaugeFixingMap hG L V ys f).ofLp p) =
       unitTransportLin L V p.1 p.2 (LieSpace.valForm1L2 hG _ f) := by
   rw [ofLp_unitGaugeFixingMap_apply,
-    LieSpace.proj_eq_mk (hV _ p.1.2 _ _ (LieSpace.valForm1L2_apply_mem f)), LieSpace.val_mk]
+    LieSpace.proj_eq_mk (hV _ p.1.2 _ p.2.2 _ (LieSpace.valForm1L2_apply_mem f)), LieSpace.val_mk]
 
 /-- **The polar form of `𝐆^{(2)}` is the scalar product of the gauge-fixing map** (Core
-`eq:unit-gauge-fixing`): where the transports are real,
+`eq:unit-gauge-fixing`): where the transports preserve `𝔤`,
 `Σ_{y ∈ ys} Σ_{x ≠ y} tr B̃(y, x) B̃'(y, x) = ⟨A B, A B'⟩` for the forms `B`, `B'` with values in
 `𝔤`, with the normalised trace of the scalar product of `𝔤` (`LieSpace.ntr_val_mul_val`). -/
-theorem unitGaugeForm_valForm1L2 (hV : IsRealUnitTransports G L V ys)
+theorem unitGaugeForm_valForm1L2 (hV : UnitTransportsPreserveLie G L V ys)
     (f g : LieSpace.L2 hG (Fin 4 × Site (L * m))) :
     unitGaugeForm L V ys (LieSpace.valForm1L2 hG _ f) (LieSpace.valForm1L2 hG _ g) =
       ((inner ℝ (unitGaugeFixingMap hG L V ys f) (unitGaugeFixingMap hG L V ys g) : ℝ) : ℂ) := by
@@ -214,9 +269,9 @@ theorem unitGaugeForm_valForm1L2 (hV : IsRealUnitTransports G L V ys)
   rw [← LieSpace.ntr_val_mul_val, val_unitGaugeFixingMap_apply hG hV,
     val_unitGaugeFixingMap_apply hG hV]
 
-/-- **`eq:unit-gauge-fixing`: `𝐆^{(2)}(B) = |A B|²`** where the transports are real, for the forms
-`B` with values in `𝔤`. -/
-theorem unitGaugeForm_valForm1L2_self (hV : IsRealUnitTransports G L V ys)
+/-- **`eq:unit-gauge-fixing`: `𝐆^{(2)}(B) = |A B|²`** where the transports preserve `𝔤`, for the
+forms `B` with values in `𝔤`. -/
+theorem unitGaugeForm_valForm1L2_self (hV : UnitTransportsPreserveLie G L V ys)
     (f : LieSpace.L2 hG (Fin 4 × Site (L * m))) :
     unitGaugeForm L V ys (LieSpace.valForm1L2 hG _ f) (LieSpace.valForm1L2 hG _ f) =
       ((‖unitGaugeFixingMap hG L V ys f‖ ^ 2 : ℝ) : ℂ) := by
@@ -272,9 +327,10 @@ theorem unitGaugeFixingMap_oneC_covariantDerivative [NeZero (L * m)] (a : ℝ)
 `eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`): at the trivial field, for
 the covariant derivative `D_a` at the real spacing `a` and a `𝔤`-valued `0`-form `λ` whose mean
 on the block of every `y ∈ ys` vanishes,
-`|A D_a λ|² = a⁻² Σ_{y ∈ ys} (Σ_{x ∈ B(y)} |λ(x)|² + |B(y)| |λ(y)|²)`, with `|B(y)| = L⁴` points
-in a block of odd side `L`.  It is not a multiple of `|λ|²`: the gauge fixing of the Core is not an
-isometry up to a constant on the kernel of the block average. -/
+`|A D_a λ|² = a⁻² Σ_{y ∈ ys} (Σ_{x ∈ B(y)} |λ(x)|² + |B(y)| |λ(y)|²)`, with
+`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for odd `L`).  It is not a multiple of
+`|λ|²`: the gauge fixing of the Core is not an isometry up to a constant on the kernel of the block
+average. -/
 theorem norm_unitGaugeFixingMap_oneC_covariantDerivative_sq [NeZero (L * m)] (a : ℝ)
     (lam : LieSpace.L2 hG (Site (L * m)))
     (hlam : ∀ y ∈ ys, ∑ x : blockPts L, lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x)) = 0) :

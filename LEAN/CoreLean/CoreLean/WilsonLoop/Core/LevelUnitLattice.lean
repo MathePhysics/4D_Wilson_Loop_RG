@@ -97,10 +97,11 @@ theorem levelUnitForm1L2_symm_chainLevelGaugeAction (hj : j ≤ n)
     (U : Config N (P.chainScales n m).size)
     (ω : LieSpace.L2 G.lieInput_of_compactSpace (Site (P.levelSize n m j))) :
     (P.levelUnitForm1L2 n m j hj).symm (P.chainLevelGaugeAction n m U j ω) =
-      covariantDerivative G.lieInput_of_compactSpace
-        (((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) ^ j)
+      covariantDerivative G.lieInput_of_compactSpace ((L : ℂ) ^ j)
         (P.levelUnitData n m j hj U).config ((P.levelUnitL2 n m j hj).symm ω) := by
-  rw [levelUnitData_config, covariantDerivative_cast, LinearEquiv.arrowCongr_apply]
+  rw [show (L : ℂ) = ((2 * (P.chainScales n m).blockRadius + 1 : ℕ) : ℂ) from
+      congrArg Nat.cast (P.chainScales n m).L_eq_two_mul_blockRadius_add_one,
+    levelUnitData_config, covariantDerivative_cast, LinearEquiv.arrowCongr_apply]
   simp only [LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.coe_symm_toLinearEquiv,
     LieSpace.castForm1L2_symm, levelUnitL2, LieSpace.castL2_symm _
       (P.levelSize_eq_L_mul_cellNum n m j hj).symm, LinearIsometryEquiv.symm_apply_apply,

@@ -309,8 +309,9 @@ the unit lattice and the operators of the levels, on the block:
   `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`; the gauge-fixing form `𝐆^{(2)}`
   (`unitGaugeForm`, the sites of the block lattice being all of `T^{(j+1)}`,
   `gaugeSites_torusUnitData`) is `|A B'|²`, with `A` the gauge-fixing map `unitGaugeFixingMap`
-  where the transports are real (`unitGaugeForm_valForm1L2_self`, `IsRealUnitTransports`), read on
-  the fields of the level through `levelUnitForm1L2`;
+  where the transports preserve `𝔤` (`unitGaugeForm_valForm1L2_self`, `UnitTransportsPreserveLie`;
+  at the averaged field of a step near `𝒪`, `exists_unitTransportsPreserveLie_of_regularField`),
+  read on the fields of the level through `levelUnitForm1L2`;
 * (v) `det((A D_0)ᵀ (A D_0))` on `ker P̃_{j,O}` does not depend on `B`.  In the source the
   residual gauge directions are the axial ones, the `ω` which vanish at the sites of `T^{(k+1)}`,
   on which `A D_0 ω = -i Ad(V) ω` is orthogonal at real `V` ("the axial slice has the
@@ -350,7 +351,7 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @PairConcrete.Data.Transport.stepH1_eq
   -- (iv), (v): the gauge-fixing map `A`, `𝐆^{(2)} = |A B'|²`, and `A D̄_j` at `U = 1`
   have _ := @unitGaugeForm_valForm1L2_self
-  have _ := @exists_isRealUnitTransports
+  have _ := @exists_unitTransportsPreserveLie_of_regularField
   have _ := @levelUnitForm1L2_symm_chainLevelGaugeAction
   have _ := @norm_unitGaugeFixingMap_oneC_covariantDerivative_sq
   sorry
