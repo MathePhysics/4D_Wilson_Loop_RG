@@ -14,9 +14,11 @@ operations of linear algebra: composites (`AnalyticAt.linearMap_comp`), inverses
 at `t₀` is invertible (`AnalyticAt.linearMap_ringInverse`), and, over `ℝ`, adjoints
 (`AnalyticAt.linearMap_adjoint`), the orthogonal projections onto the ranges where the value at
 `t₀` is injective (`AnalyticAt.starProjection_range`), and the compressions by the projections onto
-the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`).  These are
-the operations by which the operators of the levels of the renormalisation group, and their
-determinants, are formed from the configuration.
+the orthogonal complements of the ranges (`AnalyticAt.projCompress_orthogonal_range`).  Over `ℝ` a
+family of symmetric operators is analytic as soon as its quadratic forms are
+(`analyticAt_iff_inner_of_isSymmetric`), the form in which the forms of the levels
+are known to be analytic.  These are the operations by which the operators of the levels of the
+renormalisation group, and their determinants, are formed from the configuration.
 
 ## Main statements
 
@@ -24,6 +26,8 @@ determinants, are formed from the configuration.
   the values.
 * `AnalyticAt.linearMap_comp`, `AnalyticAt.linearMap_ringInverse`, `AnalyticAt.linearMap_adjoint`:
   composites, inverses and adjoints of analytic families are analytic.
+* `analyticAt_iff_inner_of_isSymmetric`: a family of symmetric operators is analytic exactly when
+  its quadratic forms are.
 * `LinearMap.starProjection_range_of_injective`: the orthogonal projection onto the range of an
   injective map `f` is `f (f^* f)⁻¹ f^*`.
 * `AnalyticAt.starProjection_range`, `AnalyticAt.projCompress_orthogonal_range`: the projections
@@ -108,6 +112,31 @@ theorem AnalyticAt.linearMap_adjoint {f : E → V →ₗ[ℝ] W}
   simp only [e]
   exact Finset.analyticAt_fun_sum _ fun i _ ↦
     (((innerSL ℝ w).analyticAt _).comp (hf (b i))).smul analyticAt_const
+
+/-- **A family of symmetric operators is analytic exactly when its quadratic forms are**: by the
+polarisation identity `4 ⟪v, A w⟫ = ⟪v + w, A (v + w)⟫ - ⟪v - w, A (v - w)⟫` the matrix elements
+of `A(t)` are analytic, and `A(t) w = Σ_i ⟪b_i, A(t) w⟫ b_i` in an orthonormal basis `b`.  The
+operators need only be symmetric near `t₀`. -/
+theorem analyticAt_iff_inner_of_isSymmetric {A : E → V →L[ℝ] V}
+    (hA : ∀ᶠ t in nhds t₀, (A t : V →ₗ[ℝ] V).IsSymmetric) :
+    AnalyticAt ℝ A t₀ ↔ ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t v⟫_ℝ) t₀ := by
+  refine ⟨fun h v ↦ ((innerSL ℝ v).analyticAt _).comp (h.clm_apply analyticAt_const),
+    fun h ↦ ?_⟩
+  have e : A = fun t ↦ LinearMap.toContinuousLinearMap (A t : V →ₗ[ℝ] V) :=
+    funext fun t ↦ (LinearMap.toContinuousLinearMap.apply_symm_apply (A t)).symm
+  rw [e]
+  refine analyticAt_toContinuousLinearMap_iff.2 fun w ↦ ?_
+  set b := stdOrthonormalBasis ℝ V
+  -- the matrix elements, by polarisation
+  have hpol : ∀ v, AnalyticAt ℝ (fun t ↦ ⟪v, A t w⟫_ℝ) t₀ := fun v ↦ by
+    refine (((h (v + w)).sub (h (v - w))).div_const (c := 4)).congr (hA.mono fun t ht ↦ ?_)
+    have ht' : ⟪A t v, w⟫_ℝ = ⟪v, A t w⟫_ℝ := ht v w
+    simp only [Pi.sub_apply, map_add, map_sub, inner_add_left, inner_add_right, inner_sub_left,
+      inner_sub_right, real_inner_comm (A t v) w, ht']
+    ring
+  rw [show (fun t ↦ (A t : V →ₗ[ℝ] V) w) = fun t ↦ ∑ i, ⟪b i, A t w⟫_ℝ • b i from
+    funext fun t ↦ (b.sum_repr' (A t w)).symm]
+  exact Finset.analyticAt_fun_sum _ fun i _ ↦ (hpol (b i)).smul analyticAt_const
 
 /-- **The orthogonal projection onto the range of an injective map `f` is `f (f^* f)⁻¹ f^*`.** -/
 theorem LinearMap.starProjection_range_of_injective {f : V →ₗ[ℝ] W}
