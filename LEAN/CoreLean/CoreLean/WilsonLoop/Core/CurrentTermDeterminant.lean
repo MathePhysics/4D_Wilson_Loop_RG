@@ -321,8 +321,14 @@ the unit lattice and the operators of the levels, on the block:
   the `ω` of mean zero on the ball, up to the factor `a⁻²` of the spacing `a = L^j` of `D̄_j`
   (`unitGaugeFixingMap_oneC_covariantDerivative`,
   `norm_unitGaugeFixingMap_oneC_covariantDerivative_sq`,
-  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  The constancy in `B` is then that of the
-  determinant of this Gram operator;
+  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  At a general field `V` with transports in `G`
+  the same holds covariantly: `A D_V ω (y, x) = a⁻¹ (Ad_{V(y, x)} ω(x) - ω(y))`
+  (`RetainedUnit.Btil_Dfine`), and on the `ω` with `Σ_x Ad_{V(y, x)} ω(x) = 0` (the kernel of the
+  block average `Q'(V)`, of which `P̃_j` is a multiple) the Gram form is the same expression
+  `a⁻² Σ_y (Σ_x |ω(x)|² + |B| |ω(y)|²)`, independent of `V`
+  (`norm_unitGaugeFixingMap_covariantDerivative_sq`).  The constancy in `B` is then that of the
+  determinant of this Gram operator, once the transports of `P̃_j` are identified with those of the
+  data of the level;
 * (vi) `Γ(U, 0)` and the parametrisation commute with the translations of `T_p`
   (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
   `Transport.stepH1_eq`), so that the blocks of the composites are the composites of the blocks. -/
@@ -353,7 +359,7 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @unitGaugeForm_valForm1L2_self
   have _ := @exists_unitTransportsPreserveLie_of_regularField
   have _ := @levelUnitForm1L2_symm_chainLevelGaugeAction
-  have _ := @norm_unitGaugeFixingMap_oneC_covariantDerivative_sq
+  have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq
   sorry
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**

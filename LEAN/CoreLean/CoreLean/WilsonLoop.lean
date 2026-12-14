@@ -629,6 +629,7 @@ import CoreLean.WilsonLoop.Core.UnitLatticeKernel
 import CoreLean.WilsonLoop.Core.UnitMapsCovariance
 import CoreLean.WilsonLoop.Core.UnitMapsLatticeSymm
 import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
+import CoreLean.WilsonLoop.Core.UnitTransportGauge
 import CoreLean.WilsonLoop.Core.VacuumActivityBound
 import CoreLean.WilsonLoop.Core.VacuumBound
 import CoreLean.WilsonLoop.Core.ValFormL2

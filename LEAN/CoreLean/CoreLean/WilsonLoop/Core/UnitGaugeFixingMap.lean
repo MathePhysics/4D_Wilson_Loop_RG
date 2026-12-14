@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 import CoreLean.WilsonLoop.Core.UnitFormBridge
 import CoreLean.WilsonLoop.Core.UnitFormLie
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+import CoreLean.WilsonLoop.Core.UnitTransportGauge
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 
 /-!
@@ -35,7 +36,10 @@ gauge fixing reads the gauge parameters through their differences to the centres
 `x ∈ B^1(y)`").  On the gauge parameters with mean zero on the blocks (the kernel of the block
 average `P̃_j`, `levelGaugeAverage`) the Gram form is then
 `|A D λ|² = a⁻² Σ_y (Σ_{x ∈ B(y)} |λ(x)|² + |B(y)| |λ(y)|²)`, at the spacing `a` of `D`, with
-`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for the odd `L` of the source).
+`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for the odd `L` of the source).  At a general
+field `V` the same holds covariantly, with `λ(x)` transported to `y` by `Ad_{V(y, x)}`
+(`RetainedUnit.Btil_Dfine`), on the `λ` with `Σ_x Ad_{V(y, x)} λ(x) = 0`, and the Gram form is the
+same expression, independent of `V`.
 
 ## Main definitions
 
@@ -59,12 +63,14 @@ average `P̃_j`, `levelGaugeAverage`) the Gram form is then
   the path sums and the gradient of `RelativeAverage` are upstream's `psum` and `grad`, so that
   `BsumL_Dfine_oneC` (the sum of a gradient along a connected path is the difference of the
   values at its ends) is upstream's `psum_grad`.
-* `CoreLean.WilsonLoop.unitTransportLin_oneC_Dfine`: `B̃(y, x)(dλ) = λ(x) - λ(y)` at `V = 1`.
-* `CoreLean.WilsonLoop.unitGaugeFixingMap_oneC_covariantDerivative`:
-  `(A D_a λ)(y, x) = a⁻¹ (λ(x) - λ(y))` at `V = 1`, for the covariant derivative `D_a` at the
-  spacing `a`.
-* `CoreLean.WilsonLoop.norm_unitGaugeFixingMap_oneC_covariantDerivative_sq`: the Gram form on the
-  gauge parameters with mean zero on the blocks.
+* `CoreLean.WilsonLoop.unitTransportLin_Dfine`: `B̃(y, x)(D_V λ) = Ad_{V(y, x)} λ(x) - λ(y)`
+  (`RetainedUnit.Btil_Dfine`), and `unitTransportLin_oneC_Dfine`: `λ(x) - λ(y)` at `V = 1`.
+* `CoreLean.WilsonLoop.unitGaugeFixingMap_covariantDerivative`:
+  `(A D_a λ)(y, x) = a⁻¹ (Ad_{V(y, x)} λ(x) - λ(y))`, for the covariant derivative `D_a` at `V`
+  at the spacing `a`; `unitGaugeFixingMap_oneC_covariantDerivative` at `V = 1`.
+* `CoreLean.WilsonLoop.norm_unitGaugeFixingMap_covariantDerivative_sq`: the Gram form on the
+  kernel of the block average `Q'(V)`, which does not depend on `V`;
+  `norm_unitGaugeFixingMap_oneC_covariantDerivative_sq` at `V = 1`.
 
 ## Implementation notes
 
@@ -277,77 +283,124 @@ theorem unitGaugeForm_valForm1L2_self (hV : UnitTransportsPreserveLie G L V ys)
       ((‖unitGaugeFixingMap hG L V ys f‖ ^ 2 : ℝ) : ℂ) := by
   rw [unitGaugeForm_valForm1L2 hG hV, real_inner_self_eq_norm_sq]
 
-/-! ### The gauge fixing of the gradients at the trivial field -/
+/-! ### The gauge fixing of the gauge directions -/
 
 variable (L)
 
+/-- **`B̃(y, x)` of a gauge direction** (Core `def:unit-form`(i); the proof of
+`prop:relative-average`(iv)): where the transports from `L y` are holomorphic and covariant
+(`GoodAt`), `B̃(y, x)(D_V λ) = Ad_{V(y, x)} λ(x) - λ(y)`, `x` read as the point
+`L y + (x - ⌊L/2⌋)` of the unit lattice (`RetainedUnit.Btil_Dfine`). -/
+theorem unitTransportLin_Dfine [NeZero (L * m)] {y : Site m}
+    (hg : GoodAt V (scaleSite L y) (L / 2)) (x : blockPts L) (lam : Form0 N (L * m)) :
+    unitTransportLin L V y x (Dfine V lam) =
+      Ad (trans V (scaleSite L y) (L / 2) x) (lam (ofs (scaleSite L y) (offP (L / 2) x))) -
+        lam (scaleSite L y) :=
+  RetainedUnit.Btil_Dfine hg x lam
+
 /-- **`B̃(y, x)` of a gradient at the trivial field** (Core, the proof of
-`lem:unit-form-trivial`(ii): "`B̄(y, x) = λ(x) - λ(y)`"): `B̃(y, x)(dλ) = λ(x) - λ(y)`, `x` read as
-the point `L y + (x - ⌊L/2⌋)` of the unit lattice; every path of `𝐆(y, x)` is a connected path from
-`L y` to `x` (`chain_endpt_stair`), along which the sum of `dλ` telescopes
-(`BsumL_Dfine_oneC`). -/
+`lem:unit-form-trivial`(ii): "`B̄(y, x) = λ(x) - λ(y)`"): `B̃(y, x)(dλ) = λ(x) - λ(y)`; the
+transports of the trivial field are `1` (`trans_oneC`). -/
 theorem unitTransportLin_oneC_Dfine [NeZero (L * m)] (y : Site m) (x : blockPts L)
     (lam : Form0 N (L * m)) :
     unitTransportLin L oneC y x (Dfine oneC lam) =
       lam (ofs (scaleSite L y) (offP (L / 2) x)) - lam (scaleSite L y) := by
-  have hpath (i : Fin (nG (L / 2) x)) : bsG (N := N) (scaleSite L y) (L / 2) x i (Dfine oneC lam) =
-      lam (ofs (scaleSite L y) (offP (L / 2) x)) - lam (scaleSite L y) := by
-    obtain ⟨hc, he⟩ := chain_endpt_stair (scaleSite L y) (offP (L / 2) x)
-      (ordG (L / 2) x (enumG (L / 2) x i)) 0
-    rw [ofs_zero] at hc he
-    rw [zero_add, offs_perm _ (ordG_perm (L / 2) x _)] at he
-    rw [bsG, BsumL_Dfine_oneC lam _ _ hc, he]
-  have hn : ((nG (L / 2) x : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (card_ords_pos _).ne'
-  rw [unitTransportLin_oneC, smul_apply, sum_apply,
-    Finset.sum_congr rfl fun i _ ↦ hpath i, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hn, one_smul]
+  rw [unitTransportLin_Dfine L (goodAt_oneC _ _), trans_oneC, Ad_one]
 
 variable {L}
 
-/-- **The gauge fixing of a gauge direction at the trivial field** (Supplement
-`S-prop:current-terms`(b); Core, the proof of `lem:unit-form-trivial`(ii)): for the covariant
-derivative `D_a` at the trivial field at the real spacing `a`, `(A D_a λ)(y, x) =
-a⁻¹ (λ(x) - λ(y))`, `x` read as the point `L y + (x - ⌊L/2⌋)` of the unit lattice. -/
+/-- **The gauge fixing of a gauge direction** (Supplement `S-prop:current-terms`(b); Core, the
+proof of `lem:unit-form-trivial`(ii)): at a field `V` with values in `G` whose transports from the
+points `L y`, `y ∈ ys`, are holomorphic and covariant (`GoodAt`) and lie in `G`, for the covariant
+derivative `D_a` at `V` at the real spacing `a`,
+`(A D_a λ)(y, x) = a⁻¹ (Ad_{V(y, x)} λ(x) - λ(y))`. -/
+theorem unitGaugeFixingMap_covariantDerivative [NeZero (L * m)] (hV : LatticeKappa.IsGField G V)
+    (hg : ∀ y ∈ ys, GoodAt V (scaleSite L y) (L / 2))
+    (hT : ∀ y ∈ ys, ∀ x, trans V (scaleSite L y) (L / 2) x ∈ G.carrier) (a : ℝ)
+    (lam : LieSpace.L2 hG (Site (L * m))) (p : ys × blockPtsNonCentre L) :
+    (unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V lam)).ofLp p =
+      a⁻¹ • (LieSpace.adIsometry hG (hT p.1 p.1.2 p.2)
+        (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2))) - lam.ofLp (scaleSite L p.1)) := by
+  have hD : LieSpace.valForm1L2 hG _ (covariantDerivative hG (a : ℂ) V lam) =
+      ((a⁻¹ : ℝ) : ℂ) • Dfine V (LieSpace.valL2 hG _ lam) := by
+    rw [covariantDerivative, LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.comp_apply,
+      LieSpace.valForm1L2_projForm1L2_of_mem fun μ z ↦ ?_]
+    · rw [LinearMap.restrictScalars_apply, MultiscaleAverages.D0L_eq_smul_Dfine, Complex.ofReal_inv]
+    · exact MultiscaleAverages.D0L_mem_lie hG hV a (LieSpace.valL2_apply_mem lam) μ z
+  rw [ofLp_unitGaugeFixingMap_apply, hD, map_smul, unitTransportLin_Dfine L (hg _ p.1.2),
+    Complex.coe_smul, LieSpace.valL2_apply, LieSpace.valL2_apply,
+    ← LieSpace.val_adIsometry (hT p.1 p.1.2 p.2)
+      (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2))), ← map_sub, ← map_smul,
+    LieSpace.proj_val]
+
+/-- **The gauge fixing of a gauge direction at the trivial field**: `(A D_a λ)(y, x) =
+a⁻¹ (λ(x) - λ(y))` (`unitGaugeFixingMap_covariantDerivative`). -/
 theorem unitGaugeFixingMap_oneC_covariantDerivative [NeZero (L * m)] (a : ℝ)
     (lam : LieSpace.L2 hG (Site (L * m))) (p : ys × blockPtsNonCentre L) :
     (unitGaugeFixingMap hG L oneC ys (covariantDerivative hG (a : ℂ) oneC lam)).ofLp p =
       a⁻¹ • (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2)) - lam.ofLp (scaleSite L p.1)) := by
-  have hD : LieSpace.valForm1L2 hG _ (covariantDerivative hG (a : ℂ) oneC lam) =
-      ((a⁻¹ : ℝ) : ℂ) • Dfine oneC (LieSpace.valL2 hG _ lam) := by
-    rw [covariantDerivative, LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.comp_apply,
-      LieSpace.valForm1L2_projForm1L2_of_mem fun μ z ↦ ?_]
-    · rw [LinearMap.restrictScalars_apply, MultiscaleAverages.D0L_eq_smul_Dfine, Complex.ofReal_inv]
-    · exact MultiscaleAverages.D0L_mem_lie hG (fun _ _ ↦ G.carrier.one_mem) a
-        (LieSpace.valL2_apply_mem lam) μ z
-  rw [ofLp_unitGaugeFixingMap_apply, hD, map_smul, unitTransportLin_oneC_Dfine, Complex.coe_smul,
-    LieSpace.valL2_apply, LieSpace.valL2_apply, ← map_sub, ← map_smul, LieSpace.proj_val]
+  rw [unitGaugeFixingMap_covariantDerivative (V := oneC) hG (fun _ _ ↦ G.carrier.one_mem)
+    (fun _ _ ↦ goodAt_oneC _ _) (fun _ _ x ↦ by rw [trans_oneC]; exact G.carrier.one_mem)]
+  congr 2
+  exact LieSpace.ext (by rw [LieSpace.val_adIsometry, trans_oneC, Ad_one])
 
-/-- **The Gram form of the gauge fixing on the gauge parameters with mean zero on the blocks**
-(Supplement `S-prop:current-terms`(b), item (v) of the reduction of
-`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`): at the trivial field, for
-the covariant derivative `D_a` at the real spacing `a` and a `𝔤`-valued `0`-form `λ` whose mean
-on the block of every `y ∈ ys` vanishes,
+/-- **The Gram form of the gauge fixing on the kernel of the block average** (Supplement
+`S-prop:current-terms`(b), item (v) of the reduction of
+`eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma`): at a field `V` with values in
+`G` whose transports `V(y, x)` from the points `L y`, `y ∈ ys`, are holomorphic and covariant and
+lie in `G`, for the covariant derivative `D_a` at `V` at the real spacing `a` and a `𝔤`-valued
+`0`-form `λ` whose transported sum `Σ_x Ad_{V(y, x)} λ(x)` over the block of every `y ∈ ys`
+vanishes (the kernel of the block average `Q'(V)`),
 `|A D_a λ|² = a⁻² Σ_{y ∈ ys} (Σ_{x ∈ B(y)} |λ(x)|² + |B(y)| |λ(y)|²)`, with
-`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for odd `L`).  It is not a multiple of
-`|λ|²`: the gauge fixing of the Core is not an isometry up to a constant on the kernel of the block
-average. -/
-theorem norm_unitGaugeFixingMap_oneC_covariantDerivative_sq [NeZero (L * m)] (a : ℝ)
+`|B(y)| = (2 ⌊L/2⌋ + 1)⁴` points in a block (`L⁴` for odd `L`).  The right side does not depend on
+`V`.  It is not a multiple of `|λ|²`: the gauge fixing of the Core is not an isometry up to a
+constant on the kernel of the block average.
+
+The transport `V(y, y)` of the centre is `1` (`RetainedUnit.trans_center`) and `Ad_{V(y, x)}` is an
+isometry of `𝔤`, so that the sum over `x ≠ y` is the parallel axis theorem for the vectors
+`Ad_{V(y, x)} λ(x)` of sum zero (`Finset.sum_norm_sub_sq_of_sum_eq_zero`). -/
+theorem norm_unitGaugeFixingMap_covariantDerivative_sq [NeZero N] [NeZero (L * m)]
+    (hV : LatticeKappa.IsGField G V) (hg : ∀ y ∈ ys, GoodAt V (scaleSite L y) (L / 2))
+    (hT : ∀ y ∈ ys, ∀ x, trans V (scaleSite L y) (L / 2) x ∈ G.carrier) (a : ℝ)
+    (lam : LieSpace.L2 hG (Site (L * m)))
+    (hlam : ∀ y ∈ ys, ∑ x : blockPts L, Ad (trans V (scaleSite L y) (L / 2) x)
+      (LieSpace.valL2 hG _ lam (ofs (scaleSite L y) (offP (L / 2) x))) = 0) :
+    ‖unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V lam)‖ ^ 2 =
+      (a ^ 2)⁻¹ * ∑ y ∈ ys, (∑ x : blockPts L,
+        ‖lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))‖ ^ 2 +
+        Fintype.card (blockPts L) * ‖lam.ofLp (scaleSite L y)‖ ^ 2) := by
+  rw [PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, ← Finset.sum_coe_sort ys, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  set v : blockPts L → LieSpace hG := fun x ↦ LieSpace.adIsometry hG (hT y y.2 x)
+    (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) with hv_def
+  have hv : ∑ x, v x = 0 := LieSpace.ext <| by
+    simpa [v, map_sum, LieSpace.val_adIsometry, LieSpace.valL2_apply] using hlam y y.2
+  have hcentre (x : blockPts L) (hx : offP (L / 2) x = 0) : v x = lam.ofLp (scaleSite L y) :=
+    LieSpace.ext <| by
+      rw [hv_def, LieSpace.val_adIsometry, RetainedUnit.trans_center _ _ x hx, Ad_one, hx, ofs_zero]
+  simp_rw [unitGaugeFixingMap_covariantDerivative hG hV hg hT, norm_smul, mul_pow,
+    Real.norm_eq_abs, sq_abs, inv_pow]
+  rw [← Finset.mul_sum, Finset.sum_coe_sort (blockPtsNonCentre L) fun x ↦
+      ‖v x - lam.ofLp (scaleSite L y)‖ ^ 2, blockPtsNonCentre,
+    Finset.sum_filter_of_ne fun x _ hx ↦ ?_, ← Finset.card_univ,
+    Finset.sum_norm_sub_sq_of_sum_eq_zero hv]
+  · simp only [v, LinearIsometryEquiv.norm_map]
+  · rintro (h : offP (L / 2) x = 0)
+    simp [hcentre x h] at hx
+
+/-- **The Gram form of the gauge fixing at the trivial field** on the gauge parameters with mean
+zero on the blocks (`norm_unitGaugeFixingMap_covariantDerivative_sq` at `V = 1`). -/
+theorem norm_unitGaugeFixingMap_oneC_covariantDerivative_sq [NeZero N] [NeZero (L * m)] (a : ℝ)
     (lam : LieSpace.L2 hG (Site (L * m)))
     (hlam : ∀ y ∈ ys, ∑ x : blockPts L, lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x)) = 0) :
     ‖unitGaugeFixingMap hG L oneC ys (covariantDerivative hG (a : ℂ) oneC lam)‖ ^ 2 =
       (a ^ 2)⁻¹ * ∑ y ∈ ys, (∑ x : blockPts L,
         ‖lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))‖ ^ 2 +
         Fintype.card (blockPts L) * ‖lam.ofLp (scaleSite L y)‖ ^ 2) := by
-  rw [PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, ← Finset.sum_coe_sort ys, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  simp_rw [unitGaugeFixingMap_oneC_covariantDerivative, norm_smul, mul_pow, Real.norm_eq_abs,
-    sq_abs, inv_pow]
-  rw [← Finset.mul_sum, Finset.sum_coe_sort (blockPtsNonCentre L) fun x ↦
-      ‖lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x)) - lam.ofLp (scaleSite L y)‖ ^ 2,
-    ← Finset.card_univ, ← Finset.sum_norm_sub_sq_of_sum_eq_zero (hlam y y.2), blockPtsNonCentre,
-    Finset.sum_filter_of_ne fun x _ hx ↦ ?_]
-  rintro (h : offP (L / 2) x = 0)
-  simp [h, ofs_zero] at hx
+  refine norm_unitGaugeFixingMap_covariantDerivative_sq (V := oneC) hG
+    (fun _ _ ↦ G.carrier.one_mem) (fun _ _ ↦ goodAt_oneC _ _)
+    (fun _ _ x ↦ by rw [trans_oneC]; exact G.carrier.one_mem) a lam fun y hy ↦ ?_
+  simp only [trans_oneC, Ad_one, LieSpace.valL2_apply, ← map_sum, hlam y hy, map_zero]
 
 end WilsonLoop
 
