@@ -61,7 +61,7 @@
 \maketitle
 
 \begin{abstract}
-A chessboard estimate gives a bound on the renormalised Wilson loop functions independent of the period of the torus. After taking the continuum limit on each torus we obtain a common subsequence of periods for all admissible ensembles in $\mathbb R^4$. The limits are reflection positive and invariant under signed permutations of the axes. For two ensembles separated by a coordinate hyperplane we bound the variation as they move apart along the normal. Using the comparison of two lattices on a common grid we extend every such limit continuously to disjoint rigid placements of the loops. The extension is invariant under simultaneous Euclidean motions and reflection positive for every hyperplane. In particular the difference for two congruent admissible ensembles tends to zero along the full sequence of periods. Every limit has nonzero connected correlations for small parallel squares. The associated Hilbert space carries a positive-energy representation of the Poincar\'e group. For a sufficiently small elementary square the squared norm of the insertion diverges at least logarithmically as it approaches the reflection plane.
+A chessboard estimate gives a bound on the renormalised Wilson loop functions independent of the period of the torus. After taking the continuum limit on each torus we obtain a common subsequence of periods for all admissible ensembles in $\mathbb R^4$. The limits are reflection positive and invariant under signed permutations of the axes. For two ensembles separated by a coordinate hyperplane we bound the variation as they move apart along the normal. Using the comparison of two lattices on a common grid we extend every such limit continuously to disjoint rigid placements of the loops. The extension is invariant under simultaneous Euclidean motions and reflection positive for every hyperplane. In particular the difference for two congruent admissible ensembles tends to zero along the full sequence of periods. Every limit has nonzero connected correlations for small parallel squares. The associated Hilbert space carries a positive-energy representation of the Poincar\'e group. For a sufficiently small elementary square the squared norm of the insertion diverges at least logarithmically as it approaches the reflection plane. Smearing in time with Gevrey test functions gives a Poincar\'e covariant local net of von Neumann algebras, nontrivial in every double cone.
 \end{abstract}
 
 \section{The Result}\label{sec:result}
@@ -163,7 +163,13 @@ In particular, for all sufficiently large $q$,
 \]
 \end{theorem}
 
-Section~\ref{sec:nontrivial} proves the theorem and identifies the second difference as a squared reflection norm. In particular the Hamiltonian is nonzero. Section~\ref{sec:minkowski} constructs the Poincar\'e representation and studies loop insertions at time zero.
+Section~\ref{sec:nontrivial} proves the theorem and identifies the second difference as a squared reflection norm. In particular the Hamiltonian is nonzero. Section~\ref{sec:minkowski} studies Wilson loop insertions at time zero and proves the following theorem.
+
+\begin{theorem}[Haag--Kastler Net]\label{thm:haag-kastler}
+Fix any extension $\mathcal W$ constructed in Theorem~\ref{thm:euclidean}. On the vacuum sector of Section~\ref{sec:proof-locality} the smeared Wilson loop insertions of Section~\ref{sec:time-smearing} and their Poincar\'e transforms generate a Haag--Kastler net of von Neumann algebras on double cones in Minkowski space. The net is isotone, local and covariant under a strongly continuous unitary representation of the proper orthochronous Poincar\'e group. The joint translation spectrum lies in the closed forward light cone. The Poincar\'e-invariant vacuum vector $\Omega$ is cyclic for the global algebra. Every double cone has non-scalar observables.
+\end{theorem}
+
+Uniqueness of the translation-invariant unit vector up to phase remains open.
 
 \section{The Normalisation on a Torus}\label{sec:box-symmetry}
 
@@ -1177,7 +1183,7 @@ $\norm{D_a F}\leq\norm F^{1-1/m}\norm{D_a^m F}^{1/m}$.
 Hence $A_a(B)$ and $A_s(B)=A_a(B)T(s-a)$ are bounded.
 \end{proof}
 
-\subsection{Real Time and Spatial Loops}
+\subsection{Real Time and Spatial Loops}\label{sec:real-time}
 
 For a spatial list $C$ in $x_0=0$ put $B_a(C)=A_{2a}(\tau_a C)$ for $a>0$. For $b>a$ we have $B_b(C)=T(b-a)B_a(C)T(b-a)$. Since $T(a)$ is injective, the formula
 \begin{equation}\label{eq:time-zero-form}
@@ -1281,7 +1287,224 @@ For disjoint spatial lists $C,D$ the equal-time correlation remains finite. Inde
 \]
 For a planar loop and its translate by $ze_z$, $z\ne0$, the continuation in the time gap $w$ is $f(\sqrt{w^2+z^2})$ with the root of positive real part. It extends across $w=it$ for $\abs t<\abs z$ by the Laplace representation.
 
-General distributional boundary values and a local net in Minkowski space remain open. The reconstruction in \cite[Sections~2--3]{SchlingemannEuclidean} uses a nontrivial time-zero algebra. For the role of the linear growth condition in the Osterwalder--Schrader reconstruction of Wightman functions see \cite[Section~9]{KravchukQiaoRychkov}.
+\subsection{Smearing in Time}\label{sec:time-smearing}
+
+Schlingemann's reconstruction \cite[Sections~2--3]{SchlingemannEuclidean} starts from a nontrivial time-zero algebra. We construct local algebras by smearing Wilson loop insertions in time. We first bound their growth as the time interval shrinks. Measure lengths in units of $u$ and fix a spatial loop $C$.
+
+\begin{lemma}\label{lem:width-bound}
+Uniformly on compact sets of placements of $C$, for $0<a<1/2$,
+\[
+    \log(1+\norm{B_a(C)})\leq C_0 a^{-3}(1+\abs{\log a})\;.
+\]
+\end{lemma}
+
+\begin{proof}
+By the contraction identity preceding \eqref{eq:time-zero-form} it suffices to take $2a=L^{-j}$. In the proof of Proposition~\ref{prop:interval-insertions} keep the spatial width $d$ and the final period $T_0$ fixed and sufficiently large. The operator bound is the $N$th root of the reflected expectation on this cube, times a bounded pressure factor, with $N=T_0^4/(2ad^3)$.
+
+Stop the straight construction at a compatible $f=j+O(1)$ with $h_f$ a sufficiently small multiple of $a$. There are $V=O(a^{-4})$ sites and $m=O(N/a)$ intervals. The copies have time separation at least $2a$ or a fixed spatial margin, so the packing bounds of Section~\ref{prf:4559} are uniform. Using the same blocking steps, \eqref{M:eq:scp-incr} gives $X\leq C_1(1+j)$ from a fixed compatible stop where $X$ is bounded.
+
+Remove the vacuum factor in \eqref{M:eq:scp-density} and divide by the auxiliary divisors. The absolute integral is at most $\exp(C_2(V+m))$. Indeed the classical action is nonnegative and the unmarked terms cost $O(V)$ in the exponent by Section~\ref{sec:pressure-losses}. By Sections~\ref{U:markediteration} and~\ref{U:sec:assemble} the sum of marked norms is at most $C_3m$ upon dropping the weights in (A1) and summing over slots. Thus exponentiation costs at most $e^{C_3m}$ since multiplication on disjoint slots is contractive and coefficient extraction decreases the sum norm. For the denominator restrict all links to a ball of radius $c(1+X)^{-1/2}$ about identity. All plaquette bounds hold, the classical exponent costs $O(V)$ and the Haar volume gives a lower bound $\exp(-C_4V(1+\log(1+X)))$ for the reduced mass.
+
+For each copy the short polygon comparison in Section~\ref{sec:rotation-inputs} and \eqref{eq:rotation-source} bound the ratio of the auxiliary divisor at a fixed stop to the divisor in \eqref{eq:rotated-limit}. Between that stop and $f$ each interval or adjacent pair costs a bounded logarithm by Proposition~\ref{M:prop:wm-closed}. The geometric sum of their counts is $O(a^{-1})$ per copy. Dividing the logarithmic bound by $N$ proves the lemma.
+\end{proof}
+
+Fix $3/4<\alpha<\beta<1$. We use compactly supported Gevrey test functions $f$ of order $1/\beta$, so $\sup\abs{f^{(l)}}\leq A R^l(l!)^{1/\beta}$ for some $A,R$. Such functions give approximate identities. Indeed convolve the normalised indicators of centred intervals of lengths $c j^{-1/\beta}$, $j\geq 1$. The lengths are summable. Differentiating the first $l$ factors costs $(2/c)^l(l!)^{1/\beta}$ in variation and the next costs $(l+1)^{1/\beta}/c$ in supremum norm. The remaining convolution gives continuity. We use the common domain
+\[
+    \mathscr E_\alpha=\bigcap_{s>0}\operatorname{Dom}e^{s(1+H)^\alpha}
+\]
+with the corresponding norms. Spectral truncation gives density of the finite energy vectors in this topology and the cone bound gives invariance under $U$.
+
+For $j\geq 0$ put $P_j=\mathbf1_{[j,j+1)}(H)$. The blocks $C_{jk}=(e^{aH}P_j)B_a(C)(e^{aH}P_k)$ are independent of $a>0$ by \eqref{eq:time-zero-form}. Define $\Phi_C(f)$ by
+\[
+    P_j\Phi_C(f)P_k=\int f(t)e^{itH}C_{jk}e^{-itH}\,\dd t\;.
+\]
+Taking $a=(2+j+k)^{-1/4}/4$ in Lemma~\ref{lem:width-bound} gives, for constants depending on $C,R$ and the support,
+\begin{equation}\label{eq:smeared-blocks}
+    \norm{C_{jk}}\leq C_1 e^{C_2(1+j+k)^\alpha}\;,\qquad
+    \norm{P_j\Phi_C(f)P_k}\leq C_1 A e^{C_2(1+j+k)^\alpha-c\abs{j-k}^\beta}\;.
+\end{equation}
+Indeed after removing $e^{it(j-k)}$ both remaining generators have norm at most one. Integrate by parts $\lfloor(\abs{j-k}/(2R+4))^\beta\rfloor$ times using the derivative bound with $R+2$. The first bound extends $b_C$ continuously to $\mathscr E_\alpha$ by summation. For each $s$ the second bound multiplied by $e^{s(2+j)^\alpha-s'(1+k)^\alpha}$ is summable for large $s'$ by subadditivity and $\beta>\alpha$. Thus $\Phi_C(f)$ acts continuously on $\mathscr E_\alpha$. Since $\Phi_C(f)^*$ agrees there with $\Phi_{\bar C}(\bar f)$, the operator is closable.
+
+For the boundary values in all time differences insert the $P_j$ in the formula of Section~\ref{sec:real-time} with gaps $\delta_i+is_i$. Each term has successive blocks $C^i_{j_{i-1}j_i}$ with $j_0=j_n=0$, separated by $e^{-(\delta_i+is_i)H}P_{j_i}$. For $\delta_i>0$ choose $2a<\min_i\delta_i$ to obtain the absolutely convergent sum. Integrating by parts in each $s_i$ against a Gevrey test function gives the summable bound
+\[
+    C_1 A\exp\left(C_2\sum_i(1+j_i)^\alpha-c\sum_i j_i^\beta\right)
+\]
+uniformly down to $\delta_i=0$. With $s_i=t_i-t_{i+1}$ the adjacent time translations cancel, so products of test functions in the absolute times give the vacuum expectations of the ordered products of $\Phi_{C_i}(f_i)$. For the growth condition in the reconstruction of Wightman distributions see \cite[Section~9]{KravchukQiaoRychkov}.
+
+\subsection{The Local Algebras}\label{sec:local-algebras}
+
+Write $O_r=\{(t,x)\, | \,\abs t+\abs x<r\}$. For $C$ contained in the spatial ball of radius $r$ about zero and $g$ in the proper orthochronous Poincar\'e group assign to the field
+$\Phi=U(g)\Phi_C(f)U(g)^{-1}$ the compact set
+\begin{equation}\label{eq:assigned-cones}
+    \bigcup_{v\in \operatorname{supp} f}g\bigl((v,0)+\overline O_{2r}\bigr)\;.
+\end{equation}
+For an open set $O$ let $M(O)$ be the von Neumann algebra generated by the four entries of the orthogonal projection onto the graph of $\overline\Phi$ for each such field assigned inside $O$. This is the smallest von Neumann algebra to which these closures are affiliated, since $B\oplus B$ commutes with a graph projection exactly when it and its adjoint preserve the graph.
+
+\begin{theorem}[Locality]\label{thm:local-net}
+The algebras $M(O)$ form an isotone Poincar\'e covariant net on $\mathcal H$. For spacelike separated double cones $O_1,O_2$ we have $M(O_1)\subset M(O_2)'$. Every double cone has non-scalar observables.
+\end{theorem}
+
+Isotony and covariance follow from the definition and invariance of $\mathscr E_\alpha$. We cut the lattice in two perpendicular directions. One cut gives $\mathcal H$ and the other permits analytic continuation in the time of a loop. This proves commutation under a separation condition in one frame. We then choose a frame for each pair of sufficiently short time intervals.
+
+Write $\Phi^\dagger$ for the restriction of $\Phi^*$ to $\mathscr E_\alpha$. Let $B$ be bounded. Suppose that for $\Phi$ and its sufficiently small time translates, both $B$ and $B^*$ satisfy, for all $\xi,\eta\in\mathscr E_\alpha$,
+\begin{equation}\label{eq:weak-locality}
+    \langle\Phi^\dagger\xi,B\eta\rangle=\langle\xi,B\Phi\eta\rangle\;.
+\end{equation}
+Then $B$ commutes with the graph entries of $\overline\Phi$. Indeed average $e^{itH}Be^{-itH}$ against a Gevrey approximate identity supported in this time interval. The average and its adjoint preserve $\mathscr E_\alpha$ by the integration by parts in \eqref{eq:smeared-blocks} with $\norm{P_jBP_k}\leq\norm B$. Both satisfy \eqref{eq:weak-locality}, hence commute with $\Phi$ on this domain and preserve the graph of its closure by approximation in the graph norm. Pass to the strong limit. For a family closed under $\dagger$, the identities for $B^*$ follow from those for $B$ by conjugation.
+
+\subsection{The Two Reflections}\label{sec:two-reflections}
+
+Index the cubes and cutoffs of \eqref{eq:rotated-limit} by $n=(k,j)$. Take a product $\omega$ of two free ultrafilters, so a set belongs to $\omega$ if its sections in $j$ belong to the cutoff ultrafilter for a set of $k$ in the period ultrafilter. This gives the limits in \eqref{eq:rotated-limit} in their stated order. We may set a representative to zero outside a set in $\omega$ on which its norms are bounded.
+
+Use one orientation per link and cut at zero and half the period in Euclidean time and in the first spatial coordinate $x$. On the two time faces denote the links also lying in the $x$ faces by $b$, and the others by $l,r$ on the left and right. A link leaving an $x$ face belongs to the side it enters. With product Haar probability use the full time boundary space
+\[
+    \mathcal K_n=\int^\oplus(\mathcal L_n\otimes\mathcal R_n)\,\dd b\;,
+\]
+where the factors are the $L^2$ spaces of $l,r$. Let $L_n,R_n$ consist of the essentially bounded weakly measurable operator fields acting on the first and second factors, respectively. Both contain all scalar multipliers in $b$.
+
+For a positive-time list $F$ let $J_nF$ be the positive half integral of its normalised insertion in \eqref{eq:rotated-limit} at fixed boundary, with half the action on the faces, divided by $\sqrt{Z_n}$, where $Z_n$ is the partition function. The Paper, \eqref{P-eq:half-action}--\eqref{P-eq:reflection-square}, gives exactly the reflected inner product. Thus $\iota[F]=(J_nF)_\omega$ defines an isometry of $\mathcal H$ into the Hilbert space ultraproduct $\mathcal K=(\mathcal K_n)_\omega$. Use $\iota^x,J_n^x$ for the $x$ cut. Both cuts use the same insertions. Indeed $l_\sigma=0$ for a coordinate reflection $\sigma$ in Section~\ref{sec:rotation-factors}, so $c(\sigma C)=c(C)=c(\bar C)$. We may take exact reflected copies, since expanding the squared difference of two choices gives four disjoint reflected expectations with the same limit by Section~\ref{sec:rotation-inputs}.
+
+Take contractions $B_n\in L_n$ and set $B=\iota^*(B_n)_\omega\iota$. For lists $F,G$ strictly in the upper left quadrant we claim there is one bounded linear functional $\ell$ on the $x$-reflection space with the following values. For $P_+,P_-$ strictly in the upper and lower right quadrants, respectively,
+\begin{equation}\label{eq:two-cut}
+    \ell([P_+]_x)=\langle [F],B[P_+\cup G]\rangle\;,\qquad
+    \ell([P_-]_x)=\langle [\Theta P_-\cup F],B[G]\rangle\;.
+\end{equation}
+
+Split the action of each plaquette equally among the quadrants containing it. A plaquette spans at most one lattice step in each direction, so it belongs to one quadrant off the faces, two on a single cut and four on both. Denote the remaining $x$-boundary variables in negative and positive time by $u,v$, identified by time reflection. Write $K_F(b,v;l)$ for the upper left quadrant integral with $F$, without normalisation. For any list $P$ strictly on the right, pair $J_n^xP$ by integration over $b,u,v$ with
+\[
+    D_n(b,u,v)=Z_n^{-1/2}
+      \langle K_F(b,u;\cdot), B_n(b)K_G(b,v;\cdot)\rangle_{\mathcal L_n}\;.
+\]
+This gives the two finite lattice expressions of \eqref{eq:two-cut} by Fubini, since the time halves share $b,r$ and the two normalisations multiply to $Z_n^{-1}$. At fixed $b,r$ the integrals in $u,v$ can be taken in $\mathcal L_n$ for arbitrary $B_n(b)$.
+
+To bound $D_n$, identify the two link spaces by reflection $\sigma$ at $x=0$. Then
+\[
+    J_n(F\cup\sigma\bar F)(b,l,r)
+     =Z_n^{-1/2}\int K_F(b,u;l)\,\overline{K_F(b,u;r)}\,\dd u\;.
+\]
+Using this also for $G$ gives
+\begin{align*}
+    \norm{D_n}_2^2
+       &=\left\langle J_n(F\cup\sigma\bar F),
+          \left(\int^\oplus B_n(b)\otimes\overline{B_n(b)}\,\dd b\right)
+                   J_n(G\cup\sigma\bar G)\right\rangle\\
+       &\leq \norm{J_n(F\cup\sigma\bar F)}\,\norm{J_n(G\cup\sigma\bar G)}\;.
+\end{align*}
+The bar denotes conjugation in the reflected link space. The two factors give a scalar product and its conjugate at the same $b,u,v$. The norms stay bounded along $\omega$ by \eqref{eq:rotated-limit} since the four reflected lists are disjoint. Thus $\ell(\xi)=\langle(\overline{D_n})_\omega,\iota^x\xi\rangle$ proves \eqref{eq:two-cut}.
+
+\subsection{Continuation in Rapidity}\label{sec:rapidity}
+
+Absorb the spatial rotation in $g$ into $C$, leaving a boost of rapidity $\eta\geq 0$ followed by translation. Write $(t,d)=g(v,0)$ for the centres in \eqref{eq:assigned-cones} and $d_x$ for the first spatial coordinate. Let $N_+$ and $N_-$ be generated by the graph entries of fields satisfying at every centre the respective inequalities
+\begin{equation}\label{eq:cut-margin}
+    d_x>\abs t+r e^\eta\;,\qquad -d_x>\abs t+r e^\eta\;.
+\end{equation}
+For the boosted unit time vector $u$, containment of the two tips in $x>\abs t$ means $d_x>2ru^0+\abs{t-2ru^x}$. This need not imply the first inequality in \eqref{eq:cut-margin}. For uniformly bounded families $B_n\in L_n$, $D_n\in R_n$ we prove
+\begin{equation}\label{eq:compressed-side}
+    \iota^*(B_n)_\omega\iota\in N_+' \;,\qquad
+    \iota^*(D_n)_\omega\iota\in N_-'\;.
+\end{equation}
+
+Write $\Lambda(s)=\exp(siY)$ for the chosen boost, $U(\Lambda(s))=e^{isK}$ and $R_\theta=\exp(\theta Y)$ for the corresponding Euclidean rotation. On $\mathcal H_b=\operatorname{ran}T(b)$ with norm $\norm{e^{bH}\cdot}$, \eqref{eq:time-zero-form} defines $b_P$ also for a list $P$ strictly in $\abs{x_0}<b$, using $B_b(P)=A_{2b}(\tau_b P)$. Composition gives consistency, and the fixed arrays in Proposition~\ref{prop:interval-insertions} give a uniform bound on compact families with positive margins. Continuity on $T(b)\mathcal D$ thus gives weak continuity on $\mathcal H_b$.
+
+For $a>e^{|s|}r\abs{\sin\theta}$ define on $\mathcal H_a$ the bounded form
+\begin{equation}\label{eq:complex-boost}
+    A(s+i\theta)(F,G)=b_{R_\theta C}(e^{-isK}F,e^{-isK}G)\;.
+\end{equation}
+We prove holomorphy in $s+i\theta$. Choose $r\abs{\sin\theta}<b<c<ae^{-|s|}$. For smooth integrals of lists as in Theorem~\ref{thm:poincare} with margin greater than $b$, simultaneous rotation gives for small $h$
+\[
+    b_{R_{\theta+h}C}(F,G)=b_{R_\theta C}(e^{-hK}F,e^{hK}G)\;.
+\]
+Indeed by \cite[Theorem~7.5]{MerigonNeebOlafsson}, $e^{-hK}I\phi=I(\phi_h)$ with $\phi_h(j,g)=\phi(j,gR_h)$. Substituting $gR_h$ for $g$ moves $g^{-1}X_j$ by $R_h$, and time reflection reverses this rotation. Shifting back by $b$ and differentiating the test functions gives differentiability in $\mathcal H_b$. Hence
+\[
+    \partial_\theta b_{R_\theta C}(F,G)
+       =-b_{R_\theta C}(KF,G)+b_{R_\theta C}(F,KG)\;.
+\]
+This extends to $F,G\in T(c)\operatorname{Dom}K$ by approximation before $T(c)$ in the graph norm of $K$. Indeed the smooth integrals form a core, and differentiating
+$e^{ihK}T(c)e^{-ihK}=\exp(-c(H\cosh h+P\sinh h))$
+with $e^{ixP}$ the translation by $x$ along the boost gives
+$\norm{e^{bH}KT(c)\xi}\leq C_{b,c}(\norm{K\xi}+\norm\xi)$
+by $\abs P\leq H$. Thus the derivatives converge locally uniformly. Likewise for $\xi\in\operatorname{Dom}K$, $e^{-isK}T(a)\xi$ belongs to $T(c)\operatorname{Dom}K$ and is differentiable in $\mathcal H_b$, since $e^{cH}e^{-isK}T(a)e^{isK}$ and its first derivative decay exponentially in energy. Thus $\partial_\theta A=i\partial_s A$ on these vectors. Density and the local bound give holomorphy.
+
+Take $B=\iota^*(B_n)_\omega\iota$ as in Section~\ref{sec:two-reflections} and identify upper left lists $F,G$ with their vectors. Let $h>0$ be a common time margin and $V(z,d)$ the translation with time factor $e^{izH}$. For $\lambda=s+i\theta$ put $c(s)=r e^{|s|}$. In the respective regions $c(s)\abs\theta<\pm\operatorname{Im}z<h/2$ consider
+\begin{align*}
+    F_+(z,\lambda)&=A(\lambda)(V(-\bar z,-d)B^*F,V(-z,-d)G)\;,\\
+    F_-(z,\lambda)&=A(\lambda)(V(-\bar z,-d)F,V(-z,-d)BG)\;.
+\end{align*}
+Locally choose $a$ strictly between $c(s)\abs\theta$ and $\abs{\operatorname{Im}z}$. The two arguments have time margins $\abs{\operatorname{Im}z}$ and $h-\abs{\operatorname{Im}z}$ in one order or the other. They depend antiholomorphically and holomorphically on $z$, respectively, in $\mathcal H_a$. Thus both functions are holomorphic by \eqref{eq:complex-boost}.
+
+At $\lambda=i\theta$ and $z=iy$ put $P=(y,d)+R_\theta C$. For $y>0$ the loop lies strictly above zero and below $G$. Translation of the reflected union gives
+\[
+    b_{R_\theta C}(V(iy,-d)\xi,V(-iy,-d)G)=\langle\xi,[P\cup G]\rangle
+\]
+first for lists, then for all $\xi$ by the heat margin $y$. Take $\xi=B^*F$. For $y<0$ the adjoint identity gives $\langle[\Theta P\cup F],BG\rangle$. Thus both values are $\ell([P]_x)$ by \eqref{eq:two-cut}. In the $x$-reflection space the original time translation is tangential and the loop at $y=0$ lies in the range of the normal semigroup at every $a<d_x-r$. By Theorem~\ref{thm:poincare} in this frame the last expression continues from $y=-iz$ to $\abs{\operatorname{Re}z}<d_x-r$, locally bounded uniformly for small $\theta$.
+
+We show that the two branches agree analytically near $(t,0)$ for $\abs t<d_x-r$. Choose $\epsilon>0$ with $4\epsilon<h/2$ and $8\epsilon<d_x-r-\abs t$. The Taylor coefficients of $F_+$ in $z$ at $t+i\epsilon$ are holomorphic in $\lambda$ on a small disc about zero. By Cauchy's estimate the coefficient of degree $k$ is bounded by $C(2/\epsilon)^k$ on a smaller closed disc and by $C(4\epsilon)^{-k}$ on its imaginary diameter, using the common continuation there. On either half disc the harmonic measure of the diameter tends to one at zero. The two constants theorem therefore gives $C(2\epsilon)^{-k}$ near zero. The series crosses the real axis, as does the one from $t-i\epsilon$ below, and they agree by uniqueness from imaginary $\lambda$.
+
+Suppose the branches agree near $[t-a,t+a]$ at $\lambda=s$. For $0<k<1$ and $0\leq b'\leq b$ take the following discs on $\abs\xi\leq 1$
+\[
+    z=t+a\frac{(1-k)\xi}{1-k\xi^2}\;,\qquad
+    \lambda=s+b'\frac{1-\xi^2}{1-k\xi^2}\;.
+\]
+We have $\abs{z-t}\leq a$, $\abs{\lambda-s}\leq 2b$, and on the two open semicircles
+\[
+    \frac{\abs{\operatorname{Im}\lambda}}{\abs{\operatorname{Im}z}}
+       =\frac{2b'\abs{\operatorname{Re}\xi}}{a(1+k)}\;.
+\]
+Thus for $2b\sup_{|v-s|\leq 2b}c(v)/(1+k)<a<h/2$ the semicircles lie in the respective regions of holomorphy and the endpoints in the common neighbourhood. The boundary integral with kernel $\dd\xi/(2\pi i\xi)$ is holomorphic in $t,b'$ near the given $t$ and $[0,b]$ by compactness. At $b'=0$ the whole disc lies in the joined domain, hence also for small $b'$, so the integral equals the function at the centre. Moving $t$ slightly above or below the real axis keeps the centres in the corresponding branch for all real $b'\in [0,b]$. Uniqueness in $b'$ therefore gives agreement with that branch up to $b'=b$. This continues both branches through $(t,s+b)$.
+
+Taking $k$ close to one and subdividing $[0,\eta]$ into sufficiently small steps $b$, the sum of the losses $a$ can be made arbitrarily close from above to $\int_0^\eta c(s)\,\dd s=r(e^\eta-1)$ by upper sums. Thus at $\lambda=\eta$ we have agreement for $\abs t<d_x-r e^\eta$. On compact subsets the bounds are uniform by the strict margins in the finite construction.
+
+For a field $\Phi$ defining $N_+$ integrate $F_\pm(t\pm i\delta,\eta)$ against $f(v)$, using $(t,d)=g(v,0)$. By the preceding continuation the limits agree. With $\delta>0$ small the two integrals are
+\[
+    \langle T(\delta)B^*F,\Phi e^{\delta H}G\rangle\;,\qquad
+    \langle\Phi^\dagger e^{\delta H}F,T(\delta)BG\rangle\;.
+\]
+Indeed the imaginary time factors commute with real translations, and the boost reduces either time margin by at most a factor $e^\eta$, so \eqref{eq:smeared-blocks} allows integration term by term. The inverse heat factors converge on $F,G$ in $\mathscr E_\alpha$ and the contractions converge on $B^*F,BG$ in Hilbert norm. This proves \eqref{eq:weak-locality} on upper left lists.
+
+These lists span a dense subspace of $\mathscr E_\alpha$, even with a prescribed time margin. Indeed $T(a)$ maps $\mathcal H$ continuously into $\mathscr E_\alpha$ with dense range for every $a>0$. The spatial translation orbit of each vector of $T(a)\mathcal D$ is real analytic in this topology by the cone bound. A continuous linear functional vanishing on upper left lists with margin $a$ therefore vanishes on the whole orbit, since a sufficiently large translation to the left puts the list there. Thus \eqref{eq:weak-locality} holds on the common domain. Condition~\eqref{eq:cut-margin} persists under small time translations by compactness and is unchanged on taking adjoints there. The argument following \eqref{eq:weak-locality} proves the first inclusion in \eqref{eq:compressed-side}. Reflection in $x$ exchanges the two sides and gives the second with the same $\iota$.
+
+\subsection{Proof of Locality}\label{sec:proof-locality}
+
+Let $\mathcal L_0,\mathcal R_0$ be the images on $\mathcal K$ of the uniformly bounded families from $L_n,R_n$ and let $\mathcal L,\mathcal R$ be their strong closures. By weak continuity of compression, \eqref{eq:compressed-side} gives
+\[
+    \iota^*\mathcal L\iota\subset N_+'\;,\qquad
+    \iota^*\mathcal R\iota\subset N_-'\;.
+\]
+We check that $\mathcal L'=\mathcal R$. At each cutoff an operator commuting with $L_n$ is decomposable since it commutes with all multipliers in $b$. Commuting with constant matrix units on the separable first factor then gives $L_n'=R_n$ off a common null set.
+
+Reflection and complex conjugation identify $\mathcal R_n$ with $\overline{\mathcal L_n}$, so $\mathcal K_n$ is the $L^2$ space of Hilbert--Schmidt fields on $\mathcal L_n$, with the two algebras acting by left and right multiplication. The cone of positive fields is self-dual, as one sees by pairing with rank-one positive operators from a countable dense set of vectors on arbitrary measurable subsets of the base. The antiunitary involution $\mathfrak j X=X^*$ fixes the cone pointwise, interchanges the algebras and acts by adjunction on the centre. For $a\in L_n$, $a\mathfrak j a\mathfrak j$ preserves positivity since it sends $X$ to $aXa^*$. The same holds with the sides exchanged. Thus both representations are standard and the strong closures on the full space are the Groh--Raynaud ultraproducts \cite[Definitions~3.5 and~3.17]{AndoHaagerup}. The commutant identity follows from \cite[Theorem~3.22]{AndoHaagerup}.
+
+Put $p=\iota\iota^*$. Then
+\begin{equation}\label{eq:reducing-algebra}
+    N_+\subset (\iota^*\mathcal L\iota)'=
+    \iota^*(\mathcal R\cap\{p\}')\iota\subset N_-'\;.
+\end{equation}
+Indeed $\iota^*(\mathcal R\cap\{p\}')\iota$ commutes with $\iota^*\mathcal L\iota$ since its lifts commute with $\mathcal L$ and $p$. For a projection $e\in(\iota^*\mathcal L\iota)'$, the projection $Q$ onto $\overline{\mathcal L\iota e\mathcal H}$ belongs to $\mathcal L'=\mathcal R$ since this space reduces $\mathcal L$. Its range contains $\iota e\mathcal H$ and is orthogonal to $\iota(1-e)\mathcal H$ since $e\iota^*X\iota(1-e)=0$ for $X\in\mathcal L$. Hence $Q\iota=\iota e$ and $Qp=pQ$. This proves equality since compression on the reducing algebra is a $*$-homomorphism with closed range and finite linear combinations of projections are norm dense.
+
+The equality also holds with $\mathcal R_0$ in place of $\mathcal R$. Choose a countable orthonormal basis of $\iota\mathcal H$ adapted to $e$ as $\mathcal H$ is separable. By Kaplansky density approximate $Q$ within $1/m$ on the first $m$ vectors by the image of positive contractions in $R_n$, using truncation to lift the contractions. Cutting at $1/2$ at most doubles the errors since the target eigenvalues are zero and one. On fixed representatives the first $m$ errors are thus at most $3/m$ on a set in $\omega$. Make these sets decreasing with empty intersection by finite intersections and deletion of the first $m$ indices. At each index choose the projection for the largest applicable $m$, or zero if none. Its ultraproduct agrees with $Q$ on $\iota\mathcal H$ and hence commutes with $p$. Closedness of the image again gives equality.
+
+\begin{proof}[Proof of Theorem~\ref{thm:local-net}]
+For two fields assigned to spacelike separated double cones, write $u_i$ for the future unit normals to their rest planes. Work in the rest frame of $r_1u_1+r_2u_2$. For any pair of centres $(t_i,d_i)$ let $\eta_i$ be the rapidities in this frame. The differences of opposite tips in \eqref{eq:assigned-cones} are $(t_2-t_1\pm 2\sum_i r_i\cosh\eta_i,d_2-d_1)$ and are spacelike. Hence
+\[
+    \abs{d_2-d_1}>\abs{t_2-t_1}+2\sum_i r_i\cosh\eta_i
+      \geq \abs{t_2-t_1}+\sum_i r_i e^{\eta_i}\;.
+\]
+Take $x$ along $d_2-d_1$ with time origin $t_1$ and spatial origin on the segment at a distance from $d_1$ strictly between $r_1e^{\eta_1}$ and $\abs{d_2-d_1}-\abs{t_2-t_1}-r_2e^{\eta_2}$. Then \eqref{eq:cut-margin} holds on the left for the first centre and on the right for the second. This remains true on a product neighbourhood of the two rest times, even under small independent time translations in the original frame.
+
+By compactness decompose each test function into a finite sum so that every pair of pieces lies in one such neighbourhood. Indeed convolve the indicators of equal intervals partitioning the line with a Gevrey approximate identity of smaller support and multiply by the test function. Leibniz' rule preserves the order and a Lebesgue number for the product cover suffices. For each pair use its own common frame in \eqref{eq:reducing-algebra} and conjugate back. Thus the algebras $D_i$ generated on either side by the graph entries of the pieces and all their sufficiently small time translates commute, using one translation bound for the finitely many pairs.
+
+For $B\in D_i'$ both $B$ and $B^*$ preserve the closed graphs of the translated pieces. Their weak identities \eqref{eq:weak-locality} add on $\mathscr E_\alpha$ to those for each translate of the original field. Hence its graph entries belong to $D_i$ by the argument following \eqref{eq:weak-locality}. This proves locality for double cones.
+
+Finally every double cone accommodates a sufficiently small square of Theorem~\ref{thm:nontrivial} with a test function of sufficiently short support, up to translation. In the notation of Theorem~\ref{thm:planar-time-zero}, the squared norm of $\Phi_C(f)\Omega$ off $\ker H$ is $\int_{E>0}\abs{\widehat f(E)}^2\,\dd\rho(E,p)$ by spectral truncation, with Fourier phase $e^{itE}$. The measure has positive mass there by \eqref{eq:square-limits}. Modulating a test function of nonzero integral makes its transform nonzero at a point of this support. Hence the field is non-scalar and so is its algebra.
+\end{proof}
+
+Locality also holds for opposite wedges. Each compact subset of $x>\abs t$ lies in $(0,Re_x)+O_{R-\epsilon}$ for $\epsilon$ below the minimum of $x-\abs t$ and $R$ sufficiently large, and likewise on the left.
+
+\begin{proof}[Proof of Theorem~\ref{thm:haag-kastler}]
+Restrict the representation of Theorem~\ref{thm:poincare} and the net of Theorem~\ref{thm:local-net} to the closed span of $M(O)\Omega$ over double cones $O$. This subspace is invariant under $U$ by covariance and reduces every local algebra by directedness. The spectrum condition and locality pass to the restriction, and $\Omega$ is cyclic by construction. The projection onto this subspace commutes with $U$, hence preserves the common domain, and reduces the affiliated operators. Thus all smeared vacuum products are unchanged. In particular the small square in the proof of Theorem~\ref{thm:local-net} still produces a nonzero component orthogonal to $\ker H$ in every double cone.
+\end{proof}
+
+At strictly positive Euclidean time differences one recovers the spatial loop correlations by inserting the heat factors and taking nonnegative approximate identities of integral one. The positive times make the block sums absolutely convergent uniformly in the widths.
 
 \appendix
 \section{The Component Integrals}\label{sec:box-estimates}
