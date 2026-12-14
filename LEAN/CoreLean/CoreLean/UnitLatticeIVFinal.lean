@@ -38,7 +38,7 @@ theorem unit_lattice_iv [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : I
   obtain ⟨cb, hcb, hTop⟩ := pair_bondIso_top hG hGc hN (hS R₀) hh
   refine ⟨max (max M₁g M₁c) (R₀.L ^ 2), max (max R₁g R₁c) 1, max ϱg ϱc, min (min ag ac) (min am cb),
     lt_min (lt_min hag hac) (lt_min ham hcb), ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 _ ΩD hWide _ _ U α₀ hα₀ hU hMα p hp W
+  intro S n hSL hn hMM hRM6 hϱ _ ΩD hWide _ _ U α₀ hα₀ hU hMα p hp W
   -- the numerics of the step
   have hLpos : 0 < S.L := S.Lpos
   have hL3 : 3 ≤ S.L := S.three_le_L
@@ -63,7 +63,7 @@ theorem unit_lattice_iv [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : I
   have hα₀a : α₀ ≤ min (min ag ac) (min am cb) := le_trans (le_mul_of_one_le_left hα₀.le hM1) hMα
   have hhS : hS S = hS R₀ := by simp only [hS, hSL]
   refine ⟨fun u huG Λ => hGauge S n hSL hn hMg (hR6 ((le_max_left _ _).trans (le_max_left _ _))
-    ((le_max_left _ _).trans (le_max_left _ _))) hϱg h10 ΩD hWide U α₀ hα₀ hU (hMα.trans hag') p
+    ((le_max_left _ _).trans (le_max_left _ _))) hϱg ΩD hWide U α₀ hα₀ hU (hMα.trans hag') p
     (pairDomain_mono hG hag' hp) u huG Λ, ?_⟩
   -- (b): the hypotheses of `unit_lattice_iv_iso_of` at the pair
   intro ri hΩ hΩD Λ
@@ -73,7 +73,7 @@ theorem unit_lattice_iv [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : I
   have hd := isoData_old S hn1 ri.P ri.t_mem hΩ
   -- the cone conditions of the Landau side, with `Ω_D = 𝕋` so that the configuration is `W`
   have hc := hCone S n hSL hMc (hR6 ((le_max_right _ _).trans (le_max_left _ _))
-    ((le_max_right _ _).trans (le_max_left _ _))) hϱc h10 Set.univ (Or.inl rfl) U α₀ hα₀ hU hMα hac' p hp ri.P
+    ((le_max_right _ _).trans (le_max_left _ _))) hϱc Set.univ (Or.inl rfl) U α₀ hα₀ hU hMα hac' p hp ri.P
     (fun j => RetainedSmallField.SignedPerm.levelTrans S j ri.t)
   have hT : ∀ X : Fin 4 → Site (SequenceAverages.N0 (oldSeq S n)) → Matrix (Fin N) (Fin N) ℂ, SFBounds.truncD (oldSeq S n) ((oldSeq S n).ef ⁻¹' (Set.univ : Set (Tor (ellT S.L S.mT)))) X = X :=
     fun X => SFBounds.truncD_univ _ X

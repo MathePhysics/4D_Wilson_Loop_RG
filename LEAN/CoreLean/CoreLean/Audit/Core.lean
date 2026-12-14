@@ -1449,3 +1449,13 @@ import CoreLean.Audit.AxiomCheck
 #assert_standard_axioms CoreLean.RetainedGauge.retained_landau_gauge_torus
 #assert_standard_axioms CoreLean.RetainedGauge.retained_landau_gauge
 #assert_standard_axioms CoreLean.RetainedGauge.retained_landau_box
+
+-- thm:unit-lattice (i)–(iv)
+#assert_standard_axioms CoreLean.RetainedUnit.unit_lattice_i_bg CoreLean.RetainedUnit.unit_lattice_i_final
+#assert_standard_axioms CoreLean.RetainedUnit.GamR_coercive_final CoreLean.RetainedUnit.unit_lattice_ii_final
+#assert_standard_axioms CoreLean.RetainedUnit.unit_lattice_iii CoreLean.RetainedUnit.unit_lattice_iv
+
+-- lem:unit-local-field, lem:unit-maps, lem:local-units, lem:block-extension, lem:local-inverse
+#assert_standard_axioms CoreLean.RetainedUnit.unitLocalField CoreLean.RetainedUnit.unitMaps
+#assert_standard_axioms CoreLean.WalkFamilies.local_units CoreLean.WalkFamilies.block_extension
+#assert_standard_axioms CoreLean.WalkFamilies.local_inverse

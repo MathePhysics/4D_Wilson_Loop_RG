@@ -4353,3 +4353,16 @@ import CoreLean
 #print axioms CoreLean.WalkLocal.retainedFluctuation_precision_pair_real
 #print axioms CoreLean.WalkLocal.retainedFluctuation_real_range_and_form
 #print axioms CoreLean.WalkLocal.retainedFluctuation_bilinear_posdef_path
+-- thm:unit-lattice (i)–(iv)
+#print axioms CoreLean.RetainedUnit.unit_lattice_i_bg
+#print axioms CoreLean.RetainedUnit.unit_lattice_i_final
+#print axioms CoreLean.RetainedUnit.GamR_coercive_final
+#print axioms CoreLean.RetainedUnit.unit_lattice_ii_final
+#print axioms CoreLean.RetainedUnit.unit_lattice_iii
+#print axioms CoreLean.RetainedUnit.unit_lattice_iv
+-- lem:unit-local-field, lem:unit-maps, lem:local-units, lem:block-extension, lem:local-inverse
+#print axioms CoreLean.RetainedUnit.unitLocalField
+#print axioms CoreLean.RetainedUnit.unitMaps
+#print axioms CoreLean.WalkFamilies.local_units
+#print axioms CoreLean.WalkFamilies.block_extension
+#print axioms CoreLean.WalkFamilies.local_inverse

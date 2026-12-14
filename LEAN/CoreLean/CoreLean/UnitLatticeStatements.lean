@@ -237,8 +237,7 @@ def UnitLatticeIIIStatement : Prop :=
   ∀ (R₀ : SeqDom), 28 ≤ R₀.L →
   ∃ (M₁ R₁ : ℕ) (ϱ γ₀ a κC θ : ℝ), 0 < γ₀ ∧ 0 < a ∧ 0 < κC ∧ 0 < θ ∧
   ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-    6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-    10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+    6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
   ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
     (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
       C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -288,8 +287,7 @@ def UnitLatticeIVStatement : Prop :=
   ∀ (R₀ : SeqDom), 28 ≤ R₀.L →
   ∃ (M₁ R₁ : ℕ) (ϱ a : ℝ), 0 < a ∧
   ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-    6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-    10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+    6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
   ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
     (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
       C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧

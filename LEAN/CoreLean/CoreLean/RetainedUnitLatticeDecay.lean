@@ -103,8 +103,7 @@ theorem GamR_coercive_final (hGc : IsClosed G.mats)
     {rM : ℝ} (hrM : 0 < rM) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ₀ a₉ : ℝ), 0 < γ₀ ∧ 0 < a₉ ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -123,8 +122,8 @@ theorem GamR_coercive_final (hGc : IsClosed G.mats)
         x ⬝ᵥ ((GamR hG S n ΩD U (current (PairConcrete.aC (oldSeq S n)) hG U) σ Λ).mulVec x) := by
   obtain ⟨M₁, R₁, ϱ, γ₀, a₉, hγ₀, ha₉, hfin⟩ := unit_lattice_i_final hG hGc hconn hN R₀ hrM
   refine ⟨M₁, R₁, ϱ, γ₀, a₉, hγ₀, ha₉, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Λ x
-  have h := hfin S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hr hLog hrMG σ hσ hcs hbs hreal
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα r hr hLog hrMG σ hσ hcs hbs hreal Λ x
+  have h := hfin S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hr hLog hrMG σ hσ hcs hbs hreal
     (Bfld hG S n σ Λ x) (Bfld_mem_lie hG S n σ Λ x)
   rw [sum_hs2_Bfld] at h
   exact le_of_le_of_eq h (GamR_quad hG S n ΩD U (current (PairConcrete.aC (oldSeq S n)) hG U) σ Λ x).symm

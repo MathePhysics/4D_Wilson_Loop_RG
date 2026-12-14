@@ -136,7 +136,6 @@ theorem pair_average_good [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc :
     ∃ (M₁ R₁ : ℕ) (ϱ a : ℝ), 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
     ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 < α₀ → RetainedGauge.RegularField S hG U α₀ →
     ∀ {a' : ℝ}, ((S.L ^ S.mM : ℕ) : ℝ) * α₀ ≤ a' → a' ≤ a →
@@ -160,21 +159,19 @@ theorem pair_average_good [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc :
   set bP : ℝ := (20 * Lr' + 3 * R₁P) * Lr' ^ m₁ * Lr' ^ 3 with hbP
   have hbP0 : 0 < bP := by rw [hbP]; positivity
   have hCQ0 : 0 < Cpf + 1 := by positivity
-  refine ⟨R₀.L ^ m₁, R₁P, ρP, min (cBox / bP) (min (aQ / (Cpf + 1)) (min (aW / (Cpf + 1)) 1)),
+  refine ⟨R₀.L ^ (m₁ + 3), R₁P, ρP, min (cBox / bP) (min (aQ / (Cpf + 1)) (min (aW / (Cpf + 1)) 1)),
     lt_min (div_pos hcBox hbP0) (lt_min (div_pos haQ hCQ0) (lt_min (div_pos haW hCQ0) one_pos)), ?_⟩
-  intro S n hSL hMM hRM6 hϱ h10 ΩD hW U α₀ hα₀ hU a' hMα ha'a p hp
+  intro S n hSL hMM hRM6 hϱ ΩD hW U α₀ hα₀ hU a' hMα ha'a p hp
   have hLS : (S.L : ℝ) = Lr' := by rw [hLr']; exact_mod_cast hSL
   have hLpos : 0 < S.L := S.Lpos
-  have hm₁M : m₁ ≤ S.mM := by
-    have h1 : R₀.L ^ m₁ ≤ S.L ^ S.mM := hMM
-    rw [hSL] at h1
-    exact (Nat.pow_le_pow_iff_right (by omega)).1 h1
-  have hRMm : 6 * S.L * R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
-    rw [hSL] at hRM6 ⊢; exact hRM6
+  have hMM' : S.L ^ (m₁ + 3) ≤ S.L ^ S.mM := by rwa [← hSL] at hMM
+  have hm₁M : m₁ ≤ S.mM := by have := S.le_mM_of_pow_le hMM'; omega
+  have hRMm : 6 * S.L * R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hLpos (Nat.le_add_right m₁ 3))).trans
+      (by rw [hSL] at hRM6 ⊢; exact hRM6)
   have hRm : R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
     le_trans (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by omega))) hRMm
-  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm₁M)) h10
+  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT := S.ten_mul_pow_lt_pow_mT hMM'
   have hWR := (isWide_reblock (oldSeq S n) m₁ hm₁M (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) ΩD).2 hW
   have hUold := regularField_oldSeq hG S n hU
   -- the numerics of the smallness
@@ -270,7 +267,6 @@ theorem unit_lattice_iv_gauge [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h
     ∃ (M₁ R₁ : ℕ) (ϱ a : ℝ), 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
     ∀ (U : Config N (SequenceAverages.N0 S)) (α₀ : ℝ), 0 < α₀ → RetainedGauge.RegularField S hG U α₀ →
       ((S.L ^ S.mM : ℕ) : ℝ) * α₀ ≤ a →
@@ -286,7 +282,7 @@ theorem unit_lattice_iv_gauge [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h
   have hh : 1 ≤ hS R₀ := by have := R₀.three_le_L; have := L_eq R₀; omega
   obtain ⟨cg, hcg, hgoodC⟩ := pair_goodAt_centres hG hGc hN (hS R₀) hh
   refine ⟨max M₁A (R₀.L ^ 2), max R₁A 1, ϱA, min aA cg, lt_min haA hcg, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 ΩD hW U α₀ hα₀ hU hMα p hp W u huG Λ Γ Γ' R
+  intro S n hSL hn hMM hRM6 hϱ ΩD hW U α₀ hα₀ hU hMα p hp W u huG Λ Γ Γ' R
   -- the numerics of the step
   have hLpos : 0 < S.L := S.Lpos
   have hL3 : 3 ≤ S.L := S.three_le_L
@@ -307,7 +303,7 @@ theorem unit_lattice_iv_gauge [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (h
   have hα₀a : α₀ ≤ min aA cg := le_trans (le_mul_of_one_le_left hα₀.le hM1) hMα
   have hhS : hS S = hS R₀ := by simp only [hS, hSL]
   -- the hypotheses of the covariance at the truncation of the pair
-  obtain ⟨hQG, hQG1⟩ := hA S n hSL hM1A hRM6A hϱ h10 ΩD hW U α₀ hα₀ hU hMα (min_le_left _ _) p hp
+  obtain ⟨hQG, hQG1⟩ := hA S n hSL hM1A hRM6A hϱ ΩD hW U α₀ hα₀ hU hMα (min_le_left _ _) p hp
   have hgood := hgoodC S hhS hn hRM4 hU hα₀.le (hα₀a.trans (min_le_right _ _)) hp (min_le_right _ _)
   have hnl := SFBounds.hn_of_mM (oldSeq S n) hm
   have hn' : 4 * hS S + 2 ≤ nn (hS S) S.mT S.k n := by

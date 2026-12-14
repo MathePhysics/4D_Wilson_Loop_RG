@@ -124,7 +124,7 @@ theorem unit_lattice_iii [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
   obtain ⟨M₁c, R₁c, ϱc, γ, ac, hγ, hac, hPC⟩ := pair_coercive hG hGc hconn hN R₀
   refine ⟨max M₁e (max M₁h M₁c), max R₁e (max R₁h R₁c), max ϱe (max ϱh ϱc), γ, min ae (min ah ac), κC, θ,
     hγ, lt_min hae (lt_min hah hac), hκC, hθ, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα p hp Λ Γ
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα p hp Λ Γ
   have hMe : M₁e ≤ S.L ^ S.mM := (le_max_left _ _).trans hMM
   have hMh : M₁h ≤ S.L ^ S.mM := ((le_max_left _ _).trans (le_max_right _ _)).trans hMM
   have hMc : M₁c ≤ S.L ^ S.mM := ((le_max_right _ _).trans (le_max_right _ _)).trans hMM
@@ -138,14 +138,14 @@ theorem unit_lattice_iii [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
   have hah' : min ae (min ah ac) ≤ ah := (min_le_right _ _).trans (min_le_left _ _)
   have hac' : min ae (min ah ac) ≤ ac := (min_le_right _ _).trans (min_le_right _ _)
   have hent : ∀ i j, ‖Γ p i j‖ ≤ κC * Real.exp (-(θ * Blocks.dinf i.1.1.2 j.1.1.2)) := fun i j =>
-    hPE S n hSL hn hMe (hR6 (le_max_left _ _) (le_max_left _ _)) hϱe h10 ΩD hW hcells U α₀ hα₀ hU hMα hae' p hp
+    hPE S n hSL hn hMe (hR6 (le_max_left _ _) (le_max_left _ _)) hϱe ΩD hW hcells U α₀ hα₀ hU hMα hae' p hp
       Λ i j
   have han : ∀ i j, AnalyticAt ℂ (fun q => Γ q i j) p := fun i j =>
     hPH S n hSL hn hMh (hR6 ((le_max_left _ _).trans (le_max_right _ _))
-      ((le_max_left _ _).trans (le_max_right _ _))) hϱh h10 ΩD hW hcells U α₀ hα₀ hU hMα hah' p hp Λ i j
+      ((le_max_left _ _).trans (le_max_right _ _))) hϱh ΩD hW hcells U α₀ hα₀ hU hMα hah' p hp Λ i j
   have hco : ∀ μ : L2 (IdxO hG S n Λ) ℂ, γ * ‖μ‖ ^ 2 ≤ RCLike.re (inner ℂ μ (kerApply (scalKerC (Γ p)) μ)) :=
     fun μ => hPC S n hSL hn hMc (hR6 ((le_max_right _ _).trans (le_max_right _ _))
-      ((le_max_right _ _).trans (le_max_right _ _))) hϱc h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hac' p hp Λ μ
+      ((le_max_right _ _).trans (le_max_right _ _))) hϱc hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα hac' p hp Λ μ
   obtain ⟨hUn, hinv⟩ := GamO_inv_decay hG S n hn.le Λ (Γ p) hγ hκC hθ hco hent
   exact ⟨han, fun i j => inv_entry_analyticAt han hUn i j, hent, hUn, hinv⟩
 

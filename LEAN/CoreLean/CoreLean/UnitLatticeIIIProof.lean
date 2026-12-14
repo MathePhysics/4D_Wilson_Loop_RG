@@ -886,7 +886,6 @@ theorem pair_landau_kernels [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc
     ∃ (M₁ R₁ : ℕ) (ϱ a δ BK : ℝ) (Bβ : ℝ → ℝ), 0 < a ∧ 0 < δ ∧ 0 ≤ BK ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -937,20 +936,19 @@ theorem pair_landau_kernels [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc
   have hbP0 : 0 < bP := by rw [hbP]; positivity
   have hCL0 : 0 < Cpf + 2 + Lr' ^ 3 := by positivity
   have hCQ0 : 0 < Cpf + 1 := by positivity
-  refine ⟨R₀.L ^ m₁, max R₁L R₁P, max ϱL ρP,
+  refine ⟨R₀.L ^ (m₁ + 3), max R₁L R₁P, max ϱL ρP,
     min (cBox / bP) (min (a₂ / (Cpf + 2 + Lr' ^ 3)) (min (aQ / (Cpf + 1)) 1)), δ, BK, Bβ,
     lt_min (div_pos hcBox hbP0) (lt_min (div_pos ha₂ hCL0) (lt_min (div_pos haQ hCQ0) one_pos)), hδ, hBK, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp
+  intro S n hSL hn hMM hRM6 hϱ ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp
   have hLS : (S.L : ℝ) = Lr' := by rw [hLr']; exact_mod_cast hSL
   have hLpos : 0 < S.L := S.Lpos
-  have hm₁M : m₁ ≤ S.mM := by
-    have h1 : R₀.L ^ m₁ ≤ S.L ^ S.mM := hMM
-    rw [hSL] at h1
-    exact (Nat.pow_le_pow_iff_right (by omega)).1 h1
+  have hMM' : S.L ^ (m₁ + 3) ≤ S.L ^ S.mM := by rwa [← hSL] at hMM
+  have hm₁M : m₁ ≤ S.mM := by have := S.le_mM_of_pow_le hMM'; omega
   have hM1S : M₁L ≤ S.L ^ m₁ := by
     rw [hSL]; exact (Nat.find_spec hexL).trans (Nat.pow_le_pow_right R₀.Lpos hmMin)
-  have hRMm : 6 * S.L * max R₁L R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
-    rw [hSL] at hRM6 ⊢; exact hRM6
+  have hRMm : 6 * S.L * max R₁L R₁P * S.L ^ m₁ ≤ S.R * S.L ^ S.mM :=
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hLpos (Nat.le_add_right m₁ 3))).trans
+      (by rw [hSL] at hRM6 ⊢; exact hRM6)
   have hR1pos : 4 ≤ max R₁L R₁P := le_trans (by omega) (le_max_left _ _)
   have hRm : R₁L * S.L ^ m₁ ≤ S.R * S.L ^ S.mM := by
     calc R₁L * S.L ^ m₁ ≤ max R₁L R₁P * S.L ^ m₁ := Nat.mul_le_mul_right _ (le_max_left _ _)
@@ -963,8 +961,7 @@ theorem pair_landau_kernels [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc
       Nat.mul_le_mul (Nat.mul_le_mul_left (6 * S.L) hR1pos) hLm1
     omega
   have hϱL : ϱL ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := (le_max_left _ _).trans hϱ
-  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_right hLpos hm₁M)) h10
+  have h10' : 10 * S.L ^ m₁ < S.L ^ S.mT := S.ten_mul_pow_lt_pow_mT hMM'
   have hWR := (isWide_reblock (oldSeq S n) m₁ hm₁M (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M) ΩD).2 hW
   have hDR := fun (hM' : 12 ≤ S.L ^ m₁) (hR' : 12 * S.L ≤ (WalkLocal.retainedBaseReblock (oldSeq S n) m₁ hm₁M
       (WalkLocal.retained_base_cells (S := oldSeq S n) hm₁M)).R) =>
@@ -1149,7 +1146,6 @@ theorem pair_entry_bound [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
     ∃ (M₁ R₁ : ℕ) (ϱ a κC θ : ℝ), 0 < a ∧ 0 < κC ∧ 0 < θ ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
       6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -1195,7 +1191,7 @@ theorem pair_entry_bound [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
     lt_min haL (lt_min hc₀ (lt_min hcS (lt_min hεP (lt_min (div_pos hεR (by positivity)) one_pos))))
   refine ⟨max M₁L (R₀.L ^ 2), max R₁L 1, max ϱL (max ((R₀.toContSeq).r1 1 (δ / 4)) (4 * Real.log R₀.L / δ)),
     a, entryKC N BK cW ε 1 δ CB h, δ, ha0, hκC0, hδ, ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp Λ i j
+  intro S n hSL hn hMM hRM6 hϱ ΩD hW hcells U α₀ hα₀ hU a' hMα ha'a p hp Λ i j
   -- the step
   have hhS : hS S = h := hS_eq_of_L hSL
   have hL3S : 3 ≤ S.L := S.three_le_L
@@ -1242,7 +1238,7 @@ theorem pair_entry_bound [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : 
   -- the kernel bounds at the pair
   obtain ⟨hL1, hMin, hJ, -, -⟩ := hPL S n hSL hn ((le_max_left _ _).trans hMM)
     (le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6)
-    ((le_max_left _ _).trans hϱ) h10 ΩD hW hcells U α₀ hα₀ hU hMα haL' p hp
+    ((le_max_left _ _).trans hϱ) ΩD hW hcells U α₀ hα₀ hU hMα haL' p hp
   have hJ' : ∀ i x, WalkLocal.vectorBlockSpacing (oldSeq S n) x ^ 3 * ‖p.2 i x‖ ≤ ε := by
     intro i' x
     have h1 := hJ i' x

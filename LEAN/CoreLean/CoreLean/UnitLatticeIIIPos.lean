@@ -271,8 +271,7 @@ theorem bg_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ₀ a : ℝ), 0 < γ₀ ∧ 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -297,7 +296,7 @@ theorem bg_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
   obtain ⟨ε, hε, hReg⟩ := RetainedRegionalRegularAverages.retained_regional_regular_averages G hGc h hh1
   refine ⟨max M₁c 1, max R₁c 1, ϱc, γ₀, min a₉c (min cS (ε / Lr h ^ 2)), hγ₀,
     lt_min ha₉c (lt_min hcS (by positivity)), ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα Λ μ
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU hMα Λ μ
   have hhS : hS S = h := hS_eq_of_L hSL
   have hLpos : 0 < S.L := S.Lpos
   -- the numbers
@@ -358,7 +357,7 @@ theorem bg_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsClo
   have hLog : ∀ W : GLN, W ∈ G.carrier → ‖(W : Mat) - 1‖ ≤ r → (1 / Complex.I : ℂ) • LogM (W : Mat) ∈ G.lie :=
     fun W hW hWr => (hlog W hW r hWr le_rfl).1
   have hc1 := hcoer S n hSL hn ((le_max_left _ _).trans hMM)
-    (le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6) hϱ h10 hΩ2 ΩD
+    (le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ (le_max_left _ _)) (le_max_left _ _)) hRM6) hϱ hΩ2 ΩD
     hW hcells hΩD U α₀ hα₀ hU (hMα.trans (min_le_left _ _)) hr hLog hrMG
     (bgSetting S n hn (RetainedGauge.averaged S U n) u A H hV) rfl (fun c => bgSetting_cset c)
     (fun b => bgSetting_bset b) bgSetting_isReal Λ
@@ -596,8 +595,7 @@ theorem pair_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hN : 1 ≤ N) (R₀ : SeqDom) :
     ∃ (M₁ R₁ : ℕ) (ϱ γ a : ℝ), 0 < γ ∧ 0 < a ∧
     ∀ (S : SeqDom) (n : ℕ), S.L = R₀.L → n < S.k → M₁ ≤ S.L ^ S.mM →
-      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
-      10 * S.L ^ S.mM < S.L ^ S.mT → S.Ω (n + 2) = ∅ →
+      6 * S.L * R₁ * M₁ ≤ S.R * S.L ^ S.mM → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → S.Ω (n + 2) = ∅ →
     ∀ ΩD : Set (Tor (ellT S.L S.mT)), (oldSeq S n).IsWide ΩD →
       (ΩD = Set.univ ∨ ∃ C : Set (Tor (ellT S.L S.mT)),
         C ⊆ Lattices.Lat (ellT S.L S.mT) (((S.L ^ S.mM : ℕ) : ℝ) * sp S.L S.k 0) ∧
@@ -626,7 +624,7 @@ theorem pair_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
   have hK0 : 0 < K := by linarith
   refine ⟨max M₁b (max M₁e M₁h), max R₁b (max R₁e R₁h), max ϱb (max ϱe ϱh), γ₀ / 2,
     min ab (min (ae / K) (ah / K)), by positivity, lt_min hab (lt_min (div_pos hae hK0) (div_pos hah hK0)), ?_⟩
-  intro S n hSL hn hMM hRM6 hϱ h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU a' hMα ha'a p hp Λ μ
+  intro S n hSL hn hMM hRM6 hϱ hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU a' hMα ha'a p hp Λ μ
   -- the hypotheses of the three inputs
   have hMb : M₁b ≤ S.L ^ S.mM := (le_max_left _ _).trans hMM
   have hMe : M₁e ≤ S.L ^ S.mM := ((le_max_left _ _).trans (le_max_right _ _)).trans hMM
@@ -660,7 +658,7 @@ theorem pair_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
         (0 : Form1 N (SequenceAverages.N0 S)))) n) Λ)) ν)) := by
     intro ν
     rw [GamV_at_zero]
-    exact hBG S n hSL hn hMb (hR6 (le_max_left _ _) (le_max_left _ _)) hϱb h10 hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU
+    exact hBG S n hSL hn hMb (hR6 (le_max_left _ _) (le_max_left _ _)) hϱb hΩ2 ΩD hW hcells hΩD U α₀ hα₀ hU
       (hMα.trans (ha'a.trans (min_le_left _ _))) Λ ν
   -- the entries along the segment
   have hD : ∀ i j, ‖GamV hG S n ΩD
@@ -677,10 +675,10 @@ theorem pair_coercive [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hGc : IsC
       (fun q => GamV hG S n ΩD (AverageHolo.moveC U (((SequenceAverages.a0 (oldSeq S n) : ℝ) : ℂ) • q.1)) q.2
         (Vq (hS S) S.mT S.k (AverageHolo.moveC U (((SequenceAverages.a0 (oldSeq S n) : ℝ) : ℂ) • q.1)) n) Λ i j)
       (fun q hq => hPH S n hSL hn hMh (hR6 ((le_max_right _ _).trans (le_max_right _ _))
-        ((le_max_right _ _).trans (le_max_right _ _))) hϱh h10 ΩD hW hcells U α₀ hα₀ hU (hMα.trans hKa) hKah q hq
+        ((le_max_right _ _).trans (le_max_right _ _))) hϱh ΩD hW hcells U α₀ hα₀ hU (hMα.trans hKa) hKah q hq
         Λ i j)
       (fun q hq => hPE S n hSL hn hMe (hR6 ((le_max_left _ _).trans (le_max_right _ _))
-        ((le_max_left _ _).trans (le_max_right _ _))) hϱe h10 ΩD hW hcells U α₀ hα₀ hU (hMα.trans hKa) hKae q hq
+        ((le_max_left _ _).trans (le_max_right _ _))) hϱe ΩD hW hcells U α₀ hα₀ hU (hMα.trans hKa) hKae q hq
         Λ i j) hp
     exact h
   -- the test of Schur
