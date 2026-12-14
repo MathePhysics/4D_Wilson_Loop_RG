@@ -31,9 +31,10 @@ inputs:
   (`eventually_isPositive_levelGammaOperator`);
 * **the bounds of the first two derivatives of the families at `0`, uniform in the torus**
   (`LevelOperatorBounds`, `exists_levelOperatorBounds`, by the method of Supplement
-  `S-lem:top-taylor`(ii); the source does not state it), **sorried**;
-* **the dimensions of the blocks of the cosets `ℤp`**, a constant times the number of the fibres
-  (`exists_finrank_levelBlock_le`), **sorried**.
+  `S-lem:top-taylor`(ii); the source does not state it), **sorried**.
+
+The dimensions of the blocks of the cosets `ℤp` are counted in `Core.LevelBlockFinrank`
+(`ZeroCouplingSetting.exists_finrank_levelBlock_le`).
 
 ## Main definitions
 
@@ -51,8 +52,6 @@ inputs:
   terms of the two families.
 * `ZeroCouplingSetting.exists_levelOperatorBounds`: the bounds of the operators of the levels,
   uniform in the torus, by the method of Supplement `S-lem:top-taylor`(ii), **sorried**.
-* `ZeroCouplingSetting.exists_finrank_levelBlock_le`: the dimensions of the blocks of `ℤp`,
-  **sorried**.
 
 ## References
 
@@ -356,28 +355,6 @@ theorem exists_levelOperatorBounds [ConnectedSpace G.carrier] :
     ∀ᶠ P in regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) → ∀ j : Fin (n + 1),
         P.LevelOperatorBounds n m j C := by
-  sorry
-
-/-- **The blocks of the cosets `ℤp` have dimension at most a constant times the number of the
-fibres** (Supplement `S-prop:one-loop-window`, Step 2: "its fibres are the points of `ℤp₀` modulo
-`2π`, whose number does not depend on `m`"): for every step `n + 1` there is a constant `C` such
-that on every torus `𝕋_m` of the chain which admits the step, at every level `j + 1 ≤ n + 1`, for
-the translations of `T^{(n+1)}` acting on the level (`levelTranslationHom`) and every label `q`,
-the real Bloch blocks of the coset `ℤψ_q` of the bonds `𝖼(𝕋)` and of the star bonds `𝖻^*(𝕋)` have
-dimension at most `C` times the number of the characters of `ℤψ_q`.
-
-The translations act freely on the bonds of the level, so that the isotypic component of each
-character has the dimension `|𝖼(𝕋)| dim 𝔤 / |T^{(n+1)}|` (and the same with `𝖻^*(𝕋)`), a number
-which depends on `n`, `j`, `L` and `G` only. -/
-theorem exists_finrank_levelBlock_le (n : ℕ) :
-    ∃ C : ℝ, ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
-      ∀ (j : Fin (n + 1)) (q : Site ((P.chainScales n m).cellNum (n + 1))),
-        (finrank ℝ ((P.levelCoarseRep n m j j.is_le (P.levelTranslationHom n m j)).blochBlock
-            (planeWave q) ((planeWave q).blochPair 0)) : ℝ) ≤
-          C * Nat.card (AddSubgroup.zmultiples (planeWave q)) ∧
-        (finrank ℝ ((P.levelStarRep n m j j.is_le (P.levelTranslationHom n m j)).blochBlock
-            (planeWave q) ((planeWave q).blochPair 0)) : ℝ) ≤
-          C * Nat.card (AddSubgroup.zmultiples (planeWave q)) := by
   sorry
 
 end ZeroCouplingSetting

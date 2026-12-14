@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.LevelBlockOperators
+import CoreLean.WilsonLoop.Core.LevelBlockFinrank
 import CoreLean.WilsonLoop.Core.WindowIdentity
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 
@@ -29,10 +29,10 @@ the bound of the second derivative of the term by the number of the fibres
 is a sum over the levels (`norm_polarisation_levelBlochLogNormalisation_le`): on each level the
 polarisation of `-log det` of the block of the central bonds and of the logarithm of the Gaussian
 integral of the block of `Γ` is bounded by the dimension of the block, the inverses at `0` and
-the first two derivatives of the operators (`LevelBlockOperators`); it rests on the two sorried
-statements there, the derivative bounds of `S-lem:top-taylor` and the dimension of the blocks.  The
-convergence of the term to zero, `ZeroCouplingSetting.exists_windowCosetTerm_symbol_le`, follows
-as `K → ∞` along the chain
+the first two derivatives of the operators (`LevelBlockOperators`); it rests on the sorried
+derivative bounds of `S-lem:top-taylor` there, and on the dimension of the blocks
+(`LevelBlockFinrank`).  The convergence of the term to zero,
+`ZeroCouplingSetting.exists_windowCosetTerm_symbol_le`, follows as `K → ∞` along the chain
 (`ZeroCouplingSetting.exists_windowCosetTerm_symbol_le_of_polarisationForm_le`).
 
 ## Main statements
@@ -49,8 +49,8 @@ as `K → ∞` along the chain
 * `ZeroCouplingSetting.exists_norm_polarisation_windowCosetTerm_le`: the second derivative of the
   term is at most a constant times the number of the fibres, the argument of the source (Step 2),
   from `S-lem:top-taylor`(ii) and the dimension of the blocks
-  (`ZeroCouplingSetting.exists_levelOperatorBounds`,
-  `ZeroCouplingSetting.exists_finrank_levelBlock_le`, both sorried).
+  (`ZeroCouplingSetting.exists_levelOperatorBounds`, sorried, and
+  `ZeroCouplingSetting.exists_finrank_levelBlock_le`).
 * `ZeroCouplingSetting.exists_windowCosetTerm_polarisationForm_le`: **the bound of the term of the
   cosets `ℤp`** of the source (Step 2), from the bound of the second derivative.
 * `ZeroCouplingSetting.exists_windowCosetTerm_symbol_le_of_polarisationForm_le`: the bound gives
@@ -239,7 +239,7 @@ bonds is `L⁻³` at `0` (`eventually_levelCentralOperator_zero`), the form `Γ`
 with a constant uniform in the torus (`exists_mul_sq_le_inner_levelGammaOperator_zero`), the
 derivatives of both are bounded uniformly in the torus (`exists_levelOperatorBounds`, by the
 method of `S-lem:top-taylor`(ii), sorried), and the blocks have dimension at most a constant times
-the number of the fibres (`exists_finrank_levelBlock_le`, sorried).  The norm of the second
+the number of the fibres (`exists_finrank_levelBlock_le`).  The norm of the second
 derivative, in the supremum norm of the fields, is the form in which that argument bounds it: the
 derivatives of the operators are bounded in this norm by the source's proof of
 `S-lem:top-taylor`(ii), which uses only the supremum norm of the field. -/
