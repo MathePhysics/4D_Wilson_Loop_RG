@@ -500,6 +500,7 @@ import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.StepGaugeFixing
 import CoreLean.WilsonLoop.Core.StepGaussian
 import CoreLean.WilsonLoop.Core.StepGaussianWeight
+import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.StepIdentity
 import CoreLean.WilsonLoop.Core.StepInnerGaussian
 import CoreLean.WilsonLoop.Core.StepInnerIntegral

@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.GaugeParameterBridge
+import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
 
 /-!
@@ -164,11 +164,14 @@ the volumes of the gauge directions being the same at every `B`.  On the blocks 
 
 * (i) the parametrisation of the constraint (`unitConstraint`, `PairConcrete.Data.proj`,
   `unitQcLie`) and the steps of the levels (`chainLevelStep`): `ran C = ker Q̃_j` on the block;
-* (ii) the complex `PairConcrete.Data.gaugeInvariantHessian`, built with the Drazin inverse `φ`,
-  and the real `chainGaugeInvariantHessian`, built with the pseudo-inverse `D⁺`, agree on the
-  `𝔤`-valued forms; their `φ` and `Π_D` do, on the whole torus
-  (`PairConcrete.Data.gaugeParameter_valForm1L2`, `PairConcrete.Data.gaugeProjection_valForm1L2`),
-  and `h` remains;
+* (ii) the complex operators of the step, built with the Drazin inverse `φ`, and the real ones,
+  built with the pseudo-inverse `D⁺`, agree on the `𝔤`-valued forms up to powers of the spacing:
+  `φ`, `Π_D`, `h` and `K(U, j)` do on the whole torus at a configuration with values in `G`
+  (`PairConcrete.Data.gaugeParameter_valForm1L2`, `PairConcrete.Data.gaugeProjection_valForm1L2`,
+  `PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`,
+  `PairConcrete.Data.piF1_hessianDifference_valForm1L2`), as `U(B)` has near `B = 0`
+  (`eventually_isGField_levelLandauConfig`); the transport of the real `h` from the fine lattice
+  of the level to `T^{(0)}`, where `chainGaugeInvariantHessian` is built, remains;
 * (iii) the averages `Qseq`/`embed` on the bonds `LBond` and the composites
   `seqComp chainLevelStep j` (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`);
 * (iv) `S-lem:top-representation` on the block: `(Q 𝐆 Q^*)⁻¹ - 𝖺 = levelForm`, the sites of
@@ -198,11 +201,24 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
   have _ := @eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig.{0}
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
   have _ := @gaugeSites_torusUnitData
-  have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
-  have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
   have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
   have _ := @PairConcrete.Data.Transport.stepG1_eq
   have _ := @PairConcrete.Data.Transport.stepH1_eq
+  filter_upwards [eventually_isGField_levelLandauConfig] with P hU n m hm j hj q O hO
+  let hG := G.lieInput_of_compactSpace
+  have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
+    simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
+  -- bridge (ii): near `B = 0` the configuration of the level has values in `G`, where `φ`, `Π_D`,
+  -- `h` and `K(U, j)` of the step are those of the `𝔤`-valued forms
+  have hUB : ∀ᶠ B in 𝓝 0, LatticeKappa.IsGField G
+      (P.levelUnitData n m j hj (P.windowConfig n m q B)).pair.U :=
+    (ht.eventually (hU n m hm n le_rfl)).mono fun B hB ↦ (LatticeKappa.isGField_cast _).2 hB
+  have hΩ (B) := UnitFormData.pair_ΩD (P.levelUnitData n m j hj (P.windowConfig n m q B))
+  have _ := hUB.mono fun B hB ↦
+    And.intro (PairConcrete.Data.gaugeParameter_valForm1L2 hG (hΩ B) hB) <|
+      And.intro (PairConcrete.Data.gaugeProjection_valForm1L2 hG (hΩ B) hB) <|
+        And.intro (PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2 hG (hΩ B) hB)
+          (PairConcrete.Data.piF1_hessianDifference_valForm1L2 hG (hΩ B) hB)
   sorry
 
 end ZeroCouplingSetting
