@@ -903,6 +903,7 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Basic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochAnalytic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlock
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockInverse
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockIsometry
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
