@@ -1,6 +1,6 @@
 import CoreLean.WilsonLoop.Core.BlochNormalisation
 import CoreLean.WilsonLoop.Core.StepForm
-import CoreLean.WilsonLoop.GaugeGroup.LieL2
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 import Mathlib.Analysis.Calculus.Gradient.Basic
 
 /-!
@@ -36,8 +36,6 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 
 ## Main statements
 
-* `CoreLean.GaugeGroup.LieSpace.re_pairForm1_valForm1L2`: on the `𝔤`-valued currents, the real
-  part of the pairing `⟨j, j'⟩` at the spacing `a` is `a⁴` times their `ℓ²` scalar product.
 * `CoreLean.WilsonLoop.UnitFormData.stepGamma_current`: `Γ(U, J(U)) = Γ` (step (a)).
 * `CoreLean.WilsonLoop.UnitFormData.currentLogDet_zero`: `𝓕_𝒪(U, 0) = 0`.
 * `CoreLean.WilsonLoop.UnitFormData.re_pairForm1_currentGradient`:
@@ -80,27 +78,6 @@ noncomputable section
 namespace CoreLean
 
 variable {N : ℕ}
-
-/-! ### The source's pairing of the currents -/
-
-/-- **The pairing at the spacing `a` is `a⁴` times the pairing at the spacing `1`.** -/
-theorem pair1_eq_pow_mul_pair1_one {n : ℕ} [NeZero n] (a : ℂ) (A A' : Form1 N n) :
-    pair1 a A A' = a ^ 4 * pair1 1 A A' := by
-  simp only [pair1, pair0, one_pow, one_mul, Finset.mul_sum]
-
-namespace GaugeGroup.LieSpace
-
-variable {G : GaugeGroup N} (hG : G.LieInput) {n : ℕ} [NeZero n]
-
-/-- **The source's pairing of `𝔤`-valued `1`-forms is `a⁴` times their `ℓ²` scalar product**:
-`Re ⟨j, j'⟩ = a⁴ ⟪j, j'⟫` for the pairing `ConcretePairing.pairForm1` at a real spacing `a`. -/
-theorem re_pairForm1_valForm1L2 (a : ℝ) (f f' : L2 hG (Fin 4 × Site n)) :
-    (ConcretePairing.pairForm1 (a : ℂ) (valForm1L2 hG n f) (valForm1L2 hG n f')).re =
-      a ^ 4 * inner ℝ f f' := by
-  rw [ConcretePairing.pairForm1_apply, pair1_eq_pow_mul_pair1_one, ← Complex.ofReal_pow,
-    Complex.re_ofReal_mul, ← inner_projForm1L2, projForm1L2_valForm1L2]
-
-end GaugeGroup.LieSpace
 
 namespace WilsonLoop
 

@@ -192,6 +192,7 @@ import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.HessianDifferenceForm
+import CoreLean.WilsonLoop.Core.HessianDifferenceOne
 import CoreLean.WilsonLoop.Core.HessianLatticeSymmStabilizer
 import CoreLean.WilsonLoop.Core.HessianNearOne
 import CoreLean.WilsonLoop.Core.HessianStencil
@@ -927,6 +928,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 import CoreLean.WilsonLoop.GaugeGroup.LieDifferential
 import CoreLean.WilsonLoop.GaugeGroup.LieL2
 import CoreLean.WilsonLoop.GaugeGroup.LieL2Ad
+import CoreLean.WilsonLoop.GaugeGroup.LieL2Pairing
 import CoreLean.WilsonLoop.GaugeGroup.LieProduct
 import CoreLean.WilsonLoop.GaugeGroup.LieProductRetained
 import CoreLean.WilsonLoop.GaugeGroup.LieScalar
@@ -975,6 +977,7 @@ import CoreLean.WilsonLoop.Lattice.ResampleProd
 import CoreLean.WilsonLoop.Lattice.RootedForest
 import CoreLean.WilsonLoop.Lattice.ShellTree
 import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 import CoreLean.WilsonLoop.Lattice.WeightedAction
 import CoreLean.WilsonLoop.MainTheorem
