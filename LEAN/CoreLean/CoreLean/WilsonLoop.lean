@@ -173,6 +173,7 @@ import CoreLean.WilsonLoop.Core.FineMinimiserCritical
 import CoreLean.WilsonLoop.Core.FittingSequences
 import CoreLean.WilsonLoop.Core.FluctuationActivities
 import CoreLean.WilsonLoop.Core.FluctuationChart
+import CoreLean.WilsonLoop.Core.FluctuationConstants
 import CoreLean.WilsonLoop.Core.FluctuationCoordinates
 import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.FluctuationGeometry
