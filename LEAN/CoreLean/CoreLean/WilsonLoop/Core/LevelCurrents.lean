@@ -1,8 +1,7 @@
-import CoreLean.WilsonLoop.Core.CurrentDeterminant
+import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
-import CoreLean.WilsonLoop.Core.StepFormCovariance
 import CoreLean.WilsonLoop.Core.WindowIdentity
 
 /-!
@@ -39,7 +38,7 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
   invariant under the lifts of `T_p` is invariant; `eventually_levelCurrent_windowConfig_mem`:
   the currents of the levels at `U(B)` are, for `B` near `0`.
 * `ZeroCouplingSetting.levelCurrentPairing_levelCurrentGradient`: `⟨c, Θ_𝒪(U)⟩ = ∂_c 𝓕_𝒪(U, 0)[c]`.
-* `ZeroCouplingSetting.levelCurrentGradient_one`: `Θ_𝒪(1) = 0` for a simple group; **sorried**.
+* `ZeroCouplingSetting.levelCurrentGradient_one`: `Θ_𝒪(1) = 0` for a simple group.
 * `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_chainLandauConfig`: the
   inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`; **sorried**.
 
@@ -274,23 +273,35 @@ theorem levelCurrentHessian_eq (n m j : ℕ) (hj : j ≤ n)
 "`Θ(1) = Ad(u)Θ(1)` for every constant `u`, so each `Θ(1)(b)` is an invariant vector of the simple
 Lie algebra, hence zero").
 
-The source's argument: the operators of `Γ(1, c)` commute with the constant gauge
-transformations `u ∈ G` (step (b), "`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`"), which act on the currents by
-the orthogonal maps `Ad(u)` and preserve the invariant currents, so that
-`𝓕_𝒪(1, Ad(u) c) = 𝓕_𝒪(1, c)` and `Θ_𝒪(1) = Ad(u) Θ_𝒪(1)`; the invariant vectors of a simple Lie
-algebra vanish.  The covariance of the form of the step under the gauge transformations is
-`stepUnitForm_gauge` (from that of its operators, `UnitFormData.stepG1_gauge`); what remains is
-the covariance of `Γ(U, j)` (`stepGamma`, on the star bonds, as `unitGamma_gauge`), of the
-determinant along the invariant currents, and the end through
-`GaugeGroup.IsSimple.eq_zero_of_adInvariant`. -/
-theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j ≤ n)
+On the tori of the chain which admit the step `n + 1`: the data of the level at `U = 1` have
+`U = 1` and `J = 0`, fixed by the constant gauge transformations, and their transports are means
+(`eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le` at `B = 0`); the constant
+`Ad_w` preserve the invariant currents.  So `𝓕_𝒪(1, Ad_w c) = 𝓕_𝒪(1, c)` (step (b),
+"`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`") and `Θ_𝒪(1)` vanishes (`UnitFormData.currentGradient_eq_zero`). -/
+theorem levelCurrentGradient_one (hsimple : G.IsSimple) {n m : ℕ}
+    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : ℕ) (hj : j ≤ n)
     (q : Site ((P.chainScales n m).cellNum (n + 1)))
     (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))) :
     P.levelCurrentGradient n m j hj q O 1 = 0 := by
-  -- the covariance of the form of the step, the input of the source's argument
-  have _ := @stepUnitForm_gauge
-  sorry
+  have hd : (P.levelUnitData n m j hj 1).HasMeanTransports := by
+    have h := (eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P hm hj
+      le_rfl).self_of_nhds
+    rwa [P.levelMinimiser_zero hm hj] at h
+  refine UnitFormData.currentGradient_eq_zero _ hsimple hd ?_ (fun w ↦ ?_) (fun w ↦ ?_)
+    (fun w c hc ↦ ?_)
+  · have := P.succ_le_chainScales_k m (Fin.last n)
+    change j ≤ (P.chainScales n m).k
+    simp only [Fin.val_last] at this
+    omega
+  · rw [levelUnitData_one_U]
+    funext μ x
+    simp [Config.gauge]
+  · rw [levelUnitData_one_J]
+    funext μ x
+    simp [AdF1, Ad]
+  · refine P.mem_invariantLevelCurrents.2 fun y hy μ x ↦ ?_
+    exact congrArg (LieSpace.adHom _ w) (P.mem_invariantLevelCurrents.1 hc y hy μ x)
 
 /-! ### The inverses of the step near `U = 1` -/
 

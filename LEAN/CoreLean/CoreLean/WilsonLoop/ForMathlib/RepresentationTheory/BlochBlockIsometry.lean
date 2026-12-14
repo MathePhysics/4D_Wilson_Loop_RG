@@ -21,6 +21,8 @@ them is a linear isometry of the blocks.
   composite of the blocks when `g` commutes with the translations.
 * `Representation.blochBlockMap_apply_of_apply_eq`: **the blocks of transported maps are the
   transported blocks**.
+* `Representation.det_blochBlockMap_of_apply_eq`: the blocks of operators conjugate by such an
+  isometry have the same determinant.
 
 ## References
 
@@ -84,6 +86,24 @@ theorem blochBlockIsometry_apply (e : V ≃ₗᵢ[ℝ] W)
     (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) (v : ρ.blochBlock ψ₀ j) :
     blochBlockIsometry e he j v = blochBlockMap ρ σ ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] W) j v :=
   rfl
+
+/-- **The determinants of the blocks of conjugate operators are equal**: if `f' e = e f` for a
+linear isometry `e` which commutes with `T_p`, the blocks of `f'` and `f` on every real Bloch block
+are conjugate by the block of `e` (`blochBlockIsometry`, `blochBlockMap_apply_of_apply_eq`), hence
+have the same determinant, whether or not `f` and `f'` commute with `T_p`. -/
+theorem det_blochBlockMap_of_apply_eq {f f' : V →ₗ[ℝ] V} (e : V ≃ₗᵢ[ℝ] V)
+    (he : ρ.IsKerIntertwining ρ ψ₀ (e.toLinearEquiv : V →ₗ[ℝ] V)) (hρ : ρ.IsUnitary)
+    (hf : ∀ v, f' (e v) = e (f v)) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    LinearMap.det (blochBlockMap ρ ρ ψ₀ f' j) = LinearMap.det (blochBlockMap ρ ρ ψ₀ f j) := by
+  set E := (blochBlockIsometry e he j).toLinearEquiv
+  have h : blochBlockMap ρ ρ ψ₀ f' j =
+      (E : _ →ₗ[ℝ] _) ∘ₗ blochBlockMap ρ ρ ψ₀ f j ∘ₗ (E.symm : _ →ₗ[ℝ] _) := by
+    refine LinearMap.ext fun v ↦ ?_
+    obtain ⟨w, rfl⟩ := E.surjective v
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+      LinearEquiv.symm_apply_apply]
+    exact blochBlockMap_apply_of_apply_eq he he hρ hρ hf j w
+  rw [h, LinearMap.det_conj]
 
 end Representation
 

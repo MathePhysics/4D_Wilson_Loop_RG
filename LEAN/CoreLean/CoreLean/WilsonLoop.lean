@@ -123,6 +123,7 @@ import CoreLean.WilsonLoop.Core.CubeTest
 import CoreLean.WilsonLoop.Core.CubeTestLocality
 import CoreLean.WilsonLoop.Core.CubeUnion
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
+import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.CurrentLatticeSymm
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.CurrentSplit
@@ -687,6 +688,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Gradient.LinearIsometryEquiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
@@ -925,6 +927,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 import CoreLean.WilsonLoop.GaugeGroup
+import CoreLean.WilsonLoop.GaugeGroup.AdFixedVectors
 import CoreLean.WilsonLoop.GaugeGroup.AdSchur
 import CoreLean.WilsonLoop.GaugeGroup.AdaptedChart
 import CoreLean.WilsonLoop.GaugeGroup.Adjoint

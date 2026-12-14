@@ -281,14 +281,26 @@ theorem UnitFormData.proj_gauge (hu : ∀ x, u x ∈ G.carrier) (hn : d.n ≤ d.
   rw [proj_apply, proj_apply, config_gauge hu hn, gauge_sets, gauge_r]
   exact unitProj_gauge _ _ _ (fun _ ↦ siteGauge_mem hu _) B
 
+omit [NeZero N] in
+/-- **The real form `B̃ ↦ Re β(C B̃, C B̃)` of a covariant form is invariant** under the adjoint
+action on the functions on `T` with values in `𝔤`: if `β'(Ad_v B, Ad_v B') = β(B, B')`, `v` the
+values of `u` at the sites of `T^{(n)}`, then `lieQuadForm` of `β'` at the transformed data and
+`Ad_v B̃` is that of `β` at the data and `B̃` (`lieForm_lieAd`, `UnitFormData.proj_gauge`). -/
+theorem lieQuadForm_gauge (hu : ∀ x, u x ∈ G.carrier) (hn : d.n ≤ d.S.k)
+    {β β' : LinearMap.BilinForm ℂ (Form1 N (L * m))}
+    (hβ : ∀ B B', β' (AdF1 (d.siteGauge u) B) (AdF1 (d.siteGauge u) B') = β B B')
+    (T : Finset (Fin 4 × Site (L * m))) (B : T → LieSpace hG) :
+    lieQuadForm hG β' (d.gauge u).proj T (lieAd hG T (UnitFormData.siteGauge_mem hu) B) =
+      lieQuadForm hG β d.proj T B := by
+  rw [lieQuadForm_apply, lieQuadForm_apply, lieForm_lieAd, UnitFormData.proj_gauge hu hn, hβ]
+
 /-- **Invariance of the real form `B̃ ↦ Re ⟨C B̃, Δ^{(n)} C B̃⟩`** under the adjoint action on the
 functions on `T` with values in `𝔤`. -/
 theorem unitRealForm_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
     (hn : d.n ≤ d.S.k) (T : Finset (Fin 4 × Site (L * m))) (B : T → LieSpace hG) :
     unitRealForm hG (d.gauge u) T (lieAd hG T (UnitFormData.siteGauge_mem hu) B) =
-      unitRealForm hG d T B := by
-  rw [unitRealForm_apply, unitRealForm_apply, lieForm_lieAd, UnitFormData.proj_gauge hu hn,
-    unitForm_gauge hG hd hu hn]
+      unitRealForm hG d T B :=
+  lieQuadForm_gauge hG hu hn (unitForm_gauge hG hd hu hn) T B
 
 /-- **`thm:unit-lattice`(iv) for `Γ_T`**: `Γ'_T Ad_v = Ad_v Γ_T` on the functions on every set `T`
 of bonds with values in `𝔤`. -/

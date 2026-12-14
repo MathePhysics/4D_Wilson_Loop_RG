@@ -19,7 +19,8 @@ space `LieSpace.L2 hG ι` (`adL2`).  It commutes with the orthogonal projection 
 
 ## Main statements
 
-* `projL2_Ad`: `proj (Ad_u A) = Ad_u (proj A)`.
+* `projL2_Ad`: `proj (Ad_u A) = Ad_u (proj A)`; `valForm1L2_adL2`: `Ad_u` on the `1`-forms is
+  upstream's `AdF1`.
 * `compressL2_adL2`, `compressForm1L2_adL2`, `compressForm01L2_adL2`: **the compressions of
   covariant maps are covariant**.
 * `isIntertwiningMap_adL2`: `Ad_u` commutes with the translations which fix `Ad_u`.
@@ -77,6 +78,13 @@ theorem compressL2_adL2 {T T' : (ι → Mat) →ₗ[ℝ] (κ → Mat)} {u : ι �
   rw [compressL2_apply, valL2_adL2, hT, projL2_Ad, compressL2_apply]
 
 variable {n n' : ℕ} [NeZero n] [NeZero n']
+
+/-- `Ad_u` of an `ℓ²` `1`-form, read as one of upstream's `1`-forms, is upstream's `AdF1`, `Ad_u`
+acting on the bond `(μ, x)` by `u(x)`. -/
+@[simp]
+theorem valForm1L2_adL2 (u : Site n → G.carrier) (f : L2 hG (Fin 4 × Site n)) :
+    valForm1L2 hG n (adL2 hG (fun b ↦ u b.2) f) = AdF1 (fun x ↦ (u x : GLN)) (valForm1L2 hG n f) :=
+  rfl
 
 /-- **The compressions of covariant maps of the `1`-forms are covariant**: if
 `T' (Ad_u A) = Ad_{u'} (T A)` (upstream's `AdF1`), then the compressions satisfy the same, `Ad_u`
