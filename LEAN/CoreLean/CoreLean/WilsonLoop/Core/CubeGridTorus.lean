@@ -21,14 +21,18 @@ torus containing `xη`.  This file sets up the correspondence, so that the count
 
 ## Main statements
 
-* `CubeGrid.emb_centre`: the centre of the cube `c` is the point `(c_ν side η)_ν` of the torus.
+* `CubeGrid.emb_centre`: the centre of the cube `c` is the point `(c_ν side η)_ν` of the torus;
+  `CubeGrid.emb_centre_apply`: with any integer representative of `c_ν`;
+  `CubeGrid.emb_centre_add_single`: the centre of the neighbour across a wall.
 * `CubeGrid.idx_emb_add_halfShift`: the cube of `g` containing `x` is the cell of the grid of the
   torus containing `xη + M/2`.
 
 ## Implementation notes
 
-`ParamWalks.dω_anti`, that the distance `d_ω` along a chain of sets decreases as the sets grow, is
-an extension of upstream's `CoreLean/ParameterWalks.lean` used with this correspondence.
+`ParamWalks.Grid.coe_intCast_mul_M_eq`, that the points `t M` of the lattice of a grid depend on
+`t` modulo `K` only, and `ParamWalks.dω_anti`, that the distance `d_ω` along a chain of sets
+decreases as the sets grow, are extensions of upstream's `CoreLean/ParameterWalks.lean` used with
+this correspondence.
 
 ## References
 
@@ -48,6 +52,23 @@ namespace ParamWalks
 theorem dω_anti {p : ℝ} (D : DomainData p) {C C' : ℕ → Set (Tor p)} {m : ℕ}
     (h : ∀ l ≤ m, C l ⊆ C' l) (y y' : Tor p) : dω D C' m y y' ≤ dω D C m y y' :=
   iInf_mono fun _ ↦ iInf_mono' fun hz ↦ ⟨fun l hl ↦ h l hl (hz l hl), le_rfl⟩
+
+namespace Grid
+
+variable {p : ℝ} (G : Grid p)
+
+/-- **The points `t M` of the lattice of a grid depend on `t` modulo `K` only**: the torus has the
+side `p = K M`. -/
+theorem coe_intCast_mul_M_eq {t t' : ℤ} (h : (t : ZMod G.K) = t') :
+    (((t : ℝ) * G.M : ℝ) : AddCircle p) = (((t' : ℝ) * G.M : ℝ) : AddCircle p) := by
+  rw [← sub_eq_zero, ← AddCircle.coe_sub, ← sub_mul, AddCircle.coe_eq_zero_iff]
+  obtain ⟨d, hd⟩ := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).1 h.symm
+  have hd' : (t : ℝ) - t' = G.K * d := by exact_mod_cast hd
+  refine ⟨d, ?_⟩
+  rw [zsmul_eq_mul]
+  linear_combination (d : ℝ) * G.side - G.M * hd'
+
+end Grid
 
 end ParamWalks
 
@@ -93,6 +114,32 @@ theorem emb_centre_eq_intCast_mul (c : g.Idx) :
       fun ν ↦ ((((c ν).val : ℤ) : ℝ) * (g.toParamGrid hL hN).M : AddCircle (ellT L m)) := by
   rw [emb_centre, toParamGrid_M]
   simp only [Int.cast_natCast]
+
+include hL hN in
+/-- **A coordinate of the centre of a cube on the torus**: `t · side · η` for any integer
+representative `t` of the index `c_ν`. -/
+theorem emb_centre_apply (c : g.Idx) (ν : Fin 4) {t : ℤ} (ht : (t : ZMod g.num) = c ν) :
+    emb L k m (g.centre c) ν = (((t : ℝ) * (g.side * eta L k) : ℝ) : AddCircle (ellT L m)) := by
+  rw [g.emb_centre_eq_intCast_mul hL hN]
+  refine (g.toParamGrid hL hN).coe_intCast_mul_M_eq ?_
+  rw [toParamGrid_K, ht, Int.cast_natCast, ZMod.natCast_zmod_val]
+
+include hL hN in
+/-- **The centre of the neighbour across a wall**: the cube `c + e_μ` has its centre at the centre
+of `c` moved by `side · η` in the direction `μ` (Core, `def:grids`). -/
+theorem emb_centre_add_single (c : g.Idx) (μ : Fin 4) :
+    emb L k m (g.centre (c + Pi.single μ 1)) =
+      emb L k m (g.centre c) + Pi.single μ ((g.side * eta L k : ℝ) : AddCircle (ellT L m)) := by
+  funext ν
+  rw [Pi.add_apply, g.emb_centre_apply hL hN c ν (t := (c ν).val) (by simp)]
+  by_cases hν : ν = μ
+  · subst hν
+    rw [g.emb_centre_apply hL hN _ ν (t := (c ν).val + 1) (by simp), Pi.single_eq_same,
+      ← AddCircle.coe_add]
+    push_cast
+    ring_nf
+  · rw [g.emb_centre_apply hL hN _ ν (t := (c ν).val) (by simp [Pi.single_eq_of_ne hν]),
+      Pi.single_eq_of_ne hν, add_zero]
 
 /-- **The cube of `g` containing a site is the cell of the grid of the torus containing its
 point**, translated by half a cube: `⌊(x_ν η + M/2)/M⌋ ≡ (cubeOf x)_ν mod num`. -/

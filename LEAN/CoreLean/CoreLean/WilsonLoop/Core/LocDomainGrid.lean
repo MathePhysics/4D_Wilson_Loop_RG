@@ -18,6 +18,9 @@ for a sequence of domains `D` with the block size `M = L^e` (`DomainSeq.toSeqDom
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.CubeGrid.linSize_eq_size_of_eq_empty_or_isConn`: the linear size of a union
+  of cubes which is empty or connected is upstream's `CoreLean.size`.
+* `CoreLean.WilsonLoop.Scales.sp_mul_grid_num`: the grid of side `a_e` fills the torus.
 * `CoreLean.WilsonLoop.Scales.gdom_iff`, `CoreLean.WilsonLoop.Scales.cubesIn_toTorus_unionSites`,
   `CoreLean.WilsonLoop.Scales.size_cubesIn_toTorus_unionSites`: the identification on the torus of
   a `Scales`, for the grid of side `a_e` and any identification `s N = ℓ_𝕋` of upstream's grid.
@@ -28,13 +31,15 @@ for a sequence of domains `D` with the block size `M = L^e` (`DomainSeq.toSeqDom
 * `CoreLean.WilsonLoop.DomainSeq.cubesIn_toTorus_unionSites`: upstream's indices of the cubes of
   the union of the cubes of `F` are `F`.
 * `CoreLean.WilsonLoop.DomainSeq.linearSize_toTorus_unionSites`: `d_j(X)` is the linear size of
-  `F` (`CubeGrid.linSize`).
+  `F` (`CubeGrid.linSize`), for every domain.
 
 ## Implementation notes
 
 The statements read `D` only through its numbers `L`, `k`, `m_𝕋` and `e`, as upstream's domains
 do.  The empty set is a domain for upstream (no cubes, no chains); it is the union of the cubes of
-`F = ∅`, which is not connected in the sense of `Cubes.IsConn`.
+`F = ∅`, which is not connected in the sense of `Cubes.IsConn`.  The forward half of
+`Scales.gdom_iff` is upstream's `DomainGrid.gdom_eq_cubes` and `DomainGrid.gdom_connected`, read on
+the torus of the side `ℓ_𝕋 = a_e · num` (`Scales.sp_mul_grid_num`).
 
 ## References
 
@@ -77,11 +82,70 @@ private theorem mem_cubesIn_iff (h : s * N = p) (hs : 0 < s) {C : Set (Tor p)} (
   exact ⟨DomainGrid.centre_mem_of_cube_subset hs hC,
     fun hk _ hz ↦ mem_iUnion₂.2 ⟨_, hk, hz⟩⟩
 
+/-- A domain of upstream's grid is the union of the cubes it contains, read on the torus of the
+side `p = s N` (`DomainGrid.gdom_eq_cubes`). -/
+private theorem gdom_eq_biUnion_cell (h : s * N = p) {X : Set (Tor p)}
+    (hX : DomainGrid.GDom p s X) :
+    X = ⋃ k ∈ DomainGrid.cubesIn h X,
+      cell s (cast (congrArg (fun q ↦ Fin 4 → AddCircle q) h) (centre s N k)) := by
+  subst h
+  exact DomainGrid.gdom_eq_cubes hX
+
+/-- The cubes of a nonempty domain of upstream's grid are connected
+(`DomainGrid.gdom_connected`), read on the torus of the side `p = s N`. -/
+private theorem isConn_cubesIn (h : s * N = p) (hs : 0 < s) {X : Set (Tor p)}
+    (hX : DomainGrid.GDom p s X) (hne : X.Nonempty) : Cubes.IsConn (DomainGrid.cubesIn h X) := by
+  subst h
+  exact DomainGrid.gdom_connected hs hX hne
+
 end Cast
+
+/-! ### The linear size of a domain of a grid -/
+
+namespace CubeGrid
+
+variable {n : ℕ} [NeZero n] (g : CubeGrid n)
+
+/-- The empty union of cubes has the linear size `0`. -/
+@[simp]
+theorem linSize_empty : g.linSize ∅ = 0 := by
+  classical
+  simp [linSize, linSizeRel, Cubes.components]
+
+variable {g} in
+/-- **The linear size of a union of cubes which is empty or connected is upstream's**
+`CoreLean.size` of `lem:cube-count` (`linSize_eq_size` for the connected unions). -/
+theorem linSize_eq_size_of_eq_empty_or_isConn {X : Finset g.Idx} (hX : X = ∅ ∨ Cubes.IsConn X) :
+    g.linSize X = size g.side g.num X := by
+  rcases hX with rfl | hX
+  · rw [linSize_empty, size_empty]
+  · exact linSize_eq_size g hX
+
+end CubeGrid
 
 namespace Scales
 
 variable {S : Scales} {e : ℕ} (he : e ≤ S.mT + S.k)
+
+/-- **The grid of side `a_e` fills the torus**: `a_e · num = ℓ_𝕋`. -/
+theorem sp_mul_grid_num : sp S.L S.k e * (S.grid e he).num = ellT S.L S.mT := by
+  have h : ((S.grid e he).side * (S.grid e he).num : ℕ) = (S.size : ℝ) :=
+    congrArg _ (S.grid e he).side_mul_num
+  rw [ellT_eq_N (N := S.size) (k := S.k) S.L_pos rfl, ← h, sp, grid_side]
+  push_cast
+  ring
+
+/-- Upstream's centre of the cube `k` of the grid of side `a_e` is the point of the centre of the
+cube `k` of `S.grid e`, for any identification `s N = ℓ_𝕋` with `s = a_e`. -/
+private theorem cast_centre_eq_emb {s : ℝ} (h : s * (S.grid e he).num = ellT S.L S.mT)
+    (hs : s = sp S.L S.k e) (k : (S.grid e he).Idx) :
+    cast (congrArg (fun q ↦ Fin 4 → AddCircle q) h) (centre s (S.grid e he).num k) =
+      S.emb ((S.grid e he).centre k) := by
+  subst hs
+  funext ν
+  rw [cast_centre h, emb_grid_centre_apply he k ν (t := ((k ν).val : ℤ)) (by simp)]
+  push_cast
+  ring_nf
 
 /-- **The domains of the grid of side `a_e` are the connected unions of its cubes** (upstream's
 `DomainGrid.GDom`, the form of `IsLocDomainSide` on the torus of `S`): a set `X` of the torus is a
@@ -107,38 +171,18 @@ theorem gdom_iff {X : Set (Tor (ellT S.L S.mT))} :
       rw [← emb_grid_centre_add_single, ← emb_grid_centre_add_single]
       exact or_congr hinj.eq_iff hinj.eq_iff
   constructor
-  · rintro ⟨C, hC, rfl, hch⟩
-    refine ⟨Finset.univ.filter fun i ↦ P i ∈ C, ?_, ?_⟩
-    · by_cases hF : (Finset.univ.filter fun i ↦ P i ∈ C) = ∅
-      · exact Or.inl hF
-      refine Or.inr ((Cubes.isConn_iff_conn).2 (Contracted.Grid.conn_iff.2
-        ⟨Finset.nonempty_iff_ne_empty.2 hF, fun i hi i' hi' ↦ ?_⟩))
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi hi'
-      -- a chain of centres from `P i` gives a chain of cubes from `i`
-      have key : ∀ c', Relation.ReflTransGen (fun a b ↦ a ∈ C ∧ b ∈ C ∧ ∃ μ : Fin 4,
-          b = a + Pi.single μ ((sp S.L S.k e : ℝ) : AddCircle (ellT S.L S.mT)) ∨
-            a = b + Pi.single μ ((sp S.L S.k e : ℝ) : AddCircle (ellT S.L S.mT))) (P i) c' →
-          ∀ i', P i' = c' → Cubes.Linked (Finset.univ.filter fun i ↦ P i ∈ C) i i' := by
-        intro c' hc'
-        induction hc' with
-        | refl => exact fun i' h ↦ hinj h ▸ Relation.ReflTransGen.refl
-        | @tail b c₂ _ hbc ih =>
-          intro i₂ hi₂
-          obtain ⟨i₁, rfl⟩ := (hlat b).1 (hC hbc.1)
-          have h₁ := ih i₁ rfl
-          subst hi₂
-          obtain ⟨μ, hμ⟩ := (hwall i₁ i₂).1 hbc.2.2
-          by_cases he' : i₁ = i₂
-          · exact he' ▸ h₁
-          refine h₁.tail ⟨⟨he', ?_⟩, by simpa using hbc.1, by simpa using hbc.2.1⟩
-          rcases hμ with h | h
-          · exact ⟨(μ, true), by simp [wallNbr, h]⟩
-          · exact ⟨(μ, false), by simp [wallNbr, h]⟩
-      exact key _ (hch _ hi _ hi') i' rfl
-    · rw [toTorus_unionSites_of_mem_iff he (Q := (· ∈ C)) fun i ↦ by simp [P]]
-      ext z
-      simp only [mem_iUnion, exists_prop, mem_ofPred_eq]
-      exact ⟨fun ⟨c, hc, hz⟩ ↦ ⟨c, ⟨hC hc, hc⟩, hz⟩, fun ⟨c, ⟨_, hc⟩, hz⟩ ↦ ⟨c, hc, hz⟩⟩
+  · intro hX
+    have h := sp_mul_grid_num he
+    have hXF : X = S.toTorus ((S.grid e he).unionSites (DomainGrid.cubesIn h X)) := by
+      rw [toTorus_unionSites]
+      refine (gdom_eq_biUnion_cell h hX).trans ?_
+      simp_rw [cast_centre_eq_emb he h rfl]
+    refine ⟨DomainGrid.cubesIn h X, ?_, hXF⟩
+    rcases (DomainGrid.cubesIn h X).eq_empty_or_nonempty with hF | ⟨k, hk⟩
+    · exact Or.inl hF
+    refine Or.inr (isConn_cubesIn h (sp_pos S.L_pos e) hX ⟨P k, ?_⟩)
+    rw [hXF, toTorus_unionSites]
+    exact mem_biUnion hk (Metric.mem_closedBall_self (div_nonneg (sp_pos S.L_pos e).le zero_le_two))
   · rintro ⟨F, hF, rfl⟩
     refine ⟨P '' F, ?_, ?_, ?_⟩
     · rintro _ ⟨i, -, rfl⟩
@@ -168,30 +212,23 @@ theorem cubesIn_toTorus_unionSites {s : ℝ} (h : s * (S.grid e he).num = ellT S
   have hC : P '' F ⊆ Lat (ellT S.L S.mT) (sp S.L S.k e) := by
     rintro _ ⟨i, -, rfl⟩
     exact (mem_lat_iff_exists_centre S he).2 ⟨i, rfl⟩
-  have hP : ∀ k, cast (congrArg (fun q ↦ Fin 4 → AddCircle q) h)
-      (centre (sp S.L S.k e) (S.grid e he).num k) = P k := fun k ↦ by
-    funext ν
-    rw [cast_centre h]
-    change _ = S.emb ((S.grid e he).centre k) ν
-    rw [emb_grid_centre_apply he k ν (t := ((k ν).val : ℤ)) (by simp)]
-    push_cast
-    ring_nf
   have hX : S.toTorus ((S.grid e he).unionSites F) = ⋃ c ∈ P '' F, cell (sp S.L S.k e) c := by
     rw [toTorus_unionSites, biUnion_image]
     rfl
   ext k
-  rw [hX, mem_cubesIn_iff h (sp_pos S.L_pos e) hC, hP, hinj.mem_set_image, Finset.mem_coe]
+  rw [hX, mem_cubesIn_iff h (sp_pos S.L_pos e) hC, cast_centre_eq_emb he h rfl,
+    hinj.mem_set_image, Finset.mem_coe]
 
-/-- **The linear size of a connected union of cubes is upstream's**: `CubeGrid.linSize F` is the
-linear size `size s N` of upstream's indices of the cubes of the closed union of the cells of its
-sites, for any identification `s N = ℓ_𝕋` with `s = a_e`. -/
+/-- **The linear size of a union of cubes which is empty or connected is upstream's**:
+`CubeGrid.linSize F` is the linear size `size s N` of upstream's indices of the cubes of the closed
+union of the cells of its sites, for any identification `s N = ℓ_𝕋` with `s = a_e`. -/
 theorem size_cubesIn_toTorus_unionSites {s : ℝ} (h : s * (S.grid e he).num = ellT S.L S.mT)
-    (hs : s = sp S.L S.k e) {F : Finset (S.grid e he).Idx} (hF : Cubes.IsConn F) :
+    (hs : s = sp S.L S.k e) {F : Finset (S.grid e he).Idx} (hF : F = ∅ ∨ Cubes.IsConn F) :
     CoreLean.size s (S.grid e he).num
         (DomainGrid.cubesIn h (S.toTorus ((S.grid e he).unionSites F))) =
       (S.grid e he).linSize F := by
-  rw [cubesIn_toTorus_unionSites he h hs, CubeGrid.linSize_eq_size _ hF]
-  exact size_eq_size (hs ▸ sp_pos S.L_pos e) (by exact_mod_cast CubeGrid.side_pos _) F
+  rw [cubesIn_toTorus_unionSites he h hs, CubeGrid.linSize_eq_size_of_eq_empty_or_isConn hF]
+  exact size_indep_side (hs ▸ sp_pos S.L_pos e) (by exact_mod_cast CubeGrid.side_pos _) F
 
 end Scales
 
@@ -240,10 +277,11 @@ theorem cubesIn_toTorus_unionSites (F : Finset (S.grid (e + j) (Nat.add_le_add h
   Scales.cubesIn_toTorus_unionSites _ (scale_period D.toSeqDom hj) (gridSide_toSeqDom D j) F
 
 /-- **The linear size of a domain is the linear size of its cubes** (Core, `def:localisation`(iii),
-`eq:contracted-size`): for a connected union `F` of cubes of the grid `π_j`, upstream's `d_j` of
-the closed union of the cells of its sites is `CubeGrid.linSize F`. -/
+`eq:contracted-size`): for a union `F` of cubes of the grid `π_j` which is empty or connected,
+that is for every domain of `𝐃_j` (`isLocDomain_iff`), upstream's `d_j` of the closed union of the
+cells of its sites is `CubeGrid.linSize F`. -/
 theorem linearSize_toTorus_unionSites {F : Finset (S.grid (e + j) (Nat.add_le_add he hj)).Idx}
-    (hF : Cubes.IsConn F) :
+    (hF : F = ∅ ∨ Cubes.IsConn F) :
     linearSize D.toSeqDom j (S.toTorus ((S.grid (e + j) (Nat.add_le_add he hj)).unionSites F)) =
       (S.grid (e + j) (Nat.add_le_add he hj)).linSize F :=
   (linearSize_eq_size D.toSeqDom hj _).trans

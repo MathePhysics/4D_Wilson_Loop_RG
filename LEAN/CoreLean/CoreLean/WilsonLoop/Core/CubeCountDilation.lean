@@ -16,7 +16,8 @@ of side `ℓ_𝕋` and with the side `M L^j` on the fine lattice; this file iden
 ## Main statements
 
 * `CoreLean.Admissible.dilate`: the dilation of an admissible family is admissible.
-* `CoreLean.size_eq_size`: `size s N X = size t N X` for `s, t > 0`.
+* `CoreLean.size_indep_side`: `size s N X = size t N X` for `s, t > 0`.
+* `CoreLean.size_empty`: the empty union has the linear size `0`.
 
 ## References
 
@@ -156,11 +157,22 @@ private theorem lengths_eq (hs : 0 < s) (ht : 0 < t) (X : Finset (Fin 4 → ZMod
 
 /-- **The linear size does not depend on the side of the cubes** (`eq:contracted-size`, lengths
 in units of the side): `size s N X = size t N X` for `s, t > 0`. -/
-theorem size_eq_size (hs : 0 < s) (ht : 0 < t) (X : Finset (Fin 4 → ZMod N)) :
+theorem size_indep_side (hs : 0 < s) (ht : 0 < t) (X : Finset (Fin 4 → ZMod N)) :
     size s N X = size t N X := by
   rw [size, size, lengths_eq hs ht, Real.sInf_smul_of_nonneg (div_pos ht hs).le, smul_eq_mul,
     ← mul_assoc]
   congr 1
   field_simp
+
+/-- **The empty union of cubes has the linear size `0`**: the empty family of segments is
+admissible. -/
+@[simp]
+theorem size_empty : size s N ∅ = 0 := by
+  have h0 : (0 : ℝ) ∈ (fun S ↦ ∑ σ ∈ S, eu σ.2) '' {S | Admissible s N ∅ S} :=
+    ⟨∅, ⟨by simp, by simp, by simpa using isPreconnected_empty⟩, by simp⟩
+  have hnn : ∀ x ∈ (fun S ↦ ∑ σ ∈ S, eu σ.2) '' {S | Admissible s N ∅ S}, 0 ≤ x := by
+    rintro _ ⟨S, -, rfl⟩
+    exact Finset.sum_nonneg fun σ _ ↦ eu_nonneg _
+  rw [size, le_antisymm (csInf_le ⟨0, hnn⟩ h0) (Real.sInf_nonneg hnn), mul_zero]
 
 end CoreLean
