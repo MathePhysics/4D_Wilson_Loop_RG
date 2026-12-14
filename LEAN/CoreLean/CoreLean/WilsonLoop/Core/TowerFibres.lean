@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.TowerChart
 import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.ValMinAbs
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochKernel
 import CoreLean.WilsonLoop.Core.HessianStencil
+import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 
 /-!
 # The fibres of the operators of the levels do not depend on the torus
@@ -302,13 +303,14 @@ theorem exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd (n j : ℕ) 
   exact ⟨S, _, fun k hk ↦ funext₂ fun _ _ ↦ by rw [hS k hk]; rfl, hκ.comp_funLeft_snd⟩
 
 /-- **At `U = 1` the coarse gauge action of the level `j` is the gradient** of the `𝔤`-valued
-`0`-forms of the level, at its spacing `L^j`: the averaged configuration `M^j(1) = 1` is trivial
-(`MultiscaleAverages.Mpow_inBall_one`). -/
+`0`-forms of the level, at its spacing `L^j` (Supplement `S-eq:linear-setting`; Core
+`prop:momentum-space`(i), `def:differences`(v)): the averaged configuration `M^j(1) = 1` is trivial
+(`levelGaugeAction_inBall_one`). -/
 theorem chainLevelGaugeAction_one {n j : ℕ} (hj : j ≤ n + 1) (m : ℕ) :
     P.chainLevelGaugeAction n m 1 j =
       covariantDerivative G.lieInput_of_compactSpace (((L : ℝ) ^ j : ℝ) : ℂ) 1 := by
-  rw [chainLevelGaugeAction, levelGaugeAction, towerConfig, Config.cast_one,
-    MultiscaleAverages.Mpow_inBall_one (P.le_chainScales_k m hj),
+  rw [chainLevelGaugeAction, towerConfig, Config.cast_one,
+    levelGaugeAction_inBall_one _ _ (P.le_chainScales_k m hj),
     ← (P.chainScales n m).L_eq_two_mul_blockRadius_add_one, chainScales_L]
   push_cast
   rfl

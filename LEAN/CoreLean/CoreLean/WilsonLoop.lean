@@ -255,6 +255,7 @@ import CoreLean.WilsonLoop.Core.LevelOperatorsAnalytic
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.LevelOperatorsGauge
 import CoreLean.WilsonLoop.Core.LevelOperatorsNearOne
+import CoreLean.WilsonLoop.Core.LevelOperatorsOne
 import CoreLean.WilsonLoop.Core.LevelOrderZeroFamily
 import CoreLean.WilsonLoop.Core.LevelPolarisation
 import CoreLean.WilsonLoop.Core.LevelRegularFamily

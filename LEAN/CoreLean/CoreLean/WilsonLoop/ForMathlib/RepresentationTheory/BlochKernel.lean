@@ -23,7 +23,7 @@ in the quasi-momentum (Supplement `S-sec:symbols`, "Symbols").
 ## Main statements
 
 * `Representation.chartKernel_comp_funLeft_snd`, `Representation.chartKernel_funLeft_comp`: the
-  kernels of the operators on the functions on `X` are those on `Unit × X`.
+  kernels of the operators on the functions on `X` are those on `ι × X`, `ι` with one element.
 * `Representation.blochFibre_apply_eq_sum`: `T̂(χ) v (d') = Σ_h Σ_d χ(h) K(h, d', d) (v d)`.
 * `Representation.blochFibre_eq_sum`: `T̂(χ) = Σ_h χ(h) K(h)`, `K(h)` the cell operator of the
   kernel at `h`.
@@ -67,34 +67,37 @@ theorem chartKernel_apply (T : (X → V) →ₗ[k] (Y → W)) (h : H) (d' : D') 
     chartKernel c c' T h d' d v = T (Pi.single (c.equiv (h, d)) v) (c'.equiv (0, d')) :=
   rfl
 
-section Unit
+section Unique
 
 attribute [local instance] AddAction.prodSnd
 
-/-- **The kernel of an operator on the functions on `X`, read on `Unit × X`**: if `T` acts on the
-functions on `Unit × X` (`FundamentalChart.prodSnd`), the kernel of `T ∘ (f ↦ f ∘ Prod.snd)` in the
-chart `c` is that of `T` in the chart `c.prodSnd Unit`.  This transports the statements on the
-fields with components `ι × X` to the fields on `X`. -/
-theorem chartKernel_comp_funLeft_snd (T : (Unit × X → V) →ₗ[k] (Y → W)) (h : H) (d' : D')
+variable {ι : Type*} [Unique ι]
+
+/-- **The kernel of an operator on the functions on `X`, read on `ι × X`** with one component
+`ι`: if `T` acts on the functions on `ι × X` (`FundamentalChart.prodSnd`), the kernel of
+`T ∘ (f ↦ f ∘ Prod.snd)` in the chart `c` is that of `T` in the chart `c.prodSnd ι`.  This
+transports the statements on the fields with components to the fields on `X`. -/
+theorem chartKernel_comp_funLeft_snd (T : (ι × X → V) →ₗ[k] (Y → W)) (h : H) (d' : D')
     (d : D) :
     chartKernel c c' (T ∘ₗ LinearMap.funLeft k V Prod.snd) h d' d =
-      chartKernel (c.prodSnd Unit) c' T h d' ((), d) := by
+      chartKernel (c.prodSnd ι) c' T h d' (default, d) := by
   refine LinearMap.ext fun v ↦ ?_
   rw [chartKernel_apply, chartKernel_apply, LinearMap.comp_apply,
     FundamentalChart.prodSnd_equiv_apply]
   refine congrFun (congrArg T (funext fun b ↦ ?_)) _
   simp only [LinearMap.funLeft_apply, Pi.single_apply, Prod.ext_iff,
-    Subsingleton.elim b.1 (), true_and]
+    Subsingleton.elim b.1 default, true_and]
 
-/-- **The kernel of an operator to the functions on `Y`, read on `Unit × Y`**: the kernel of
-`(f ↦ f ∘ ((), ·)) ∘ T` in the chart `c'` is that of `T` in the chart `c'.prodSnd Unit`. -/
-theorem chartKernel_funLeft_comp (T : (X → V) →ₗ[k] (Unit × Y → W)) (h : H) (d' : D')
+/-- **The kernel of an operator to the functions on `Y`, read on `ι × Y`** with one component
+`ι`: the kernel of `(f ↦ f ∘ (default, ·)) ∘ T` in the chart `c'` is that of `T` in the chart
+`c'.prodSnd ι`. -/
+theorem chartKernel_funLeft_comp (T : (X → V) →ₗ[k] (ι × Y → W)) (h : H) (d' : D')
     (d : D) :
-    chartKernel c c' (LinearMap.funLeft k W (fun y : Y ↦ ((), y)) ∘ₗ T) h d' d =
-      chartKernel c (c'.prodSnd Unit) T h ((), d') d :=
+    chartKernel c c' (LinearMap.funLeft k W (fun y : Y ↦ ((default : ι), y)) ∘ₗ T) h d' d =
+      chartKernel c (c'.prodSnd ι) T h (default, d') d :=
   rfl
 
-end Unit
+end Unique
 
 variable [Fintype H] [Fintype D]
 

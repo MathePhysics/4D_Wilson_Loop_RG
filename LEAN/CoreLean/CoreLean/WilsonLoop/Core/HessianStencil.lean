@@ -67,13 +67,13 @@ theorem intCast_unitShift_some (σ : ℤ) (ρ : Fin 4) :
   · simp [unitShift, unit, h]
 
 /-- **The coefficients of the gradient `∂` of the `0`-forms**, read on the fields with one
-component: `(∂λ)_μ(x) = λ(x + e_μ) - λ(x)`. -/
+component: `(∂λ)_μ(x) = λ(x + e_μ) - λ(x)` (Core `def:differences`(i), (v)). -/
 def d0Coeff : Option (Fin 4) → Fin 4 → Unit → ℝ
   | none, _, _ => -1
   | some ρ, μ, _ => if ρ = μ then 1 else 0
 
 /-- **The covariant derivative at `U = 1` is a stencil**, the gradient at the spacing `a`, on the
-fields `Unit × Site n` with one component (Core `def:differences`(i)). -/
+fields `Unit × Site n` with one component (Core `def:differences`(i), (v)). -/
 theorem D0L_one_apply (a : ℝ) (l : Form0 N n) (μ : Fin 4) (x : Site n) :
     SequenceOperators.D0L (a : ℂ) (1 : Config N n) l μ x = scalarStencilOp ℂ
       (fun p μ ↦ (unitShift 1 p μ : ZMod n)) (a⁻¹ • d0Coeff) (fun b : Unit × Site n ↦ l b.2)
