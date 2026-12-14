@@ -38,6 +38,8 @@ fields `B` near `0`:
 
 ## Main statements
 
+* `ZeroCouplingSetting.levelTranslationHom_injective`: the translations of `T^{(n+1)}` read on a
+  level are injective.
 * `CoreLean.WilsonLoop.eventually_isRealRegime_levelUnitData_levelLandauConfig`,
   `eventually_isRealRegime_levelUnitData_chainLandauConfig`: the data of the steps at `U(B)` are in
   the real regime.
@@ -123,6 +125,13 @@ theorem levelTranslationHom_of_le {n m j : ℕ} (hj : j ≤ n) :
       (P.chainScales n m).cellCentreHom (Nat.succ_le_succ hj)
         (P.succ_le_chainScales_k m (Fin.last n)) :=
   dite_eq_left hj
+
+/-- **The translations of `T^{(n+1)}` read on a level `j ≤ n` are injective**: the reading of the
+centres of the cells is injective (`Scales.cellCentreHom_injective`). -/
+theorem levelTranslationHom_injective {n m j : ℕ} (hj : j ≤ n) :
+    Function.Injective (P.levelTranslationHom n m j) := by
+  rw [P.levelTranslationHom_of_le hj]
+  exact Scales.cellCentreHom_injective _ _ _
 
 /-- The cell of `levelTranslationHom` has the centre of the cell of `T^{(n+1)}`. -/
 theorem centre_levelTranslationHom {n : ℕ} (m : ℕ) (j : Fin (n + 1))

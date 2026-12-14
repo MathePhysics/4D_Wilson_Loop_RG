@@ -817,6 +817,7 @@ import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module

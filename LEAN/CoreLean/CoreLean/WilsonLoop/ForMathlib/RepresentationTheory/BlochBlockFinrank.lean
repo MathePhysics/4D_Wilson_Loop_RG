@@ -1,21 +1,25 @@
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 
 /-!
 # The dimensions of the real Bloch blocks
 
-Let a finite abelian group `H` act freely on a finite set `X` (the translations of a coarse lattice
-on the bonds of a fine one), and let `E` be a real inner product space with a complexification `V`.
-The real Bloch block `X_j` of a pair `j = {𝒪, -𝒪}` of cosets of `ℤψ₀` for the translations of the
-`ℓ²` functions `X → E` (`Representation.translationL2`) has the dimension
+Let a finite abelian group `H` act on a set `X` with a finite cell `D` (a fundamental chart; for
+instance the translations of a coarse lattice acting freely on the bonds of a fine one), and let
+`E` be a finite-dimensional real inner product space.  The real Bloch block `X_j` of a pair
+`j = {𝒪, -𝒪}` of cosets of `ℤψ₀` for the translations of the `ℓ²` functions `X → E`
+(`Representation.translationL2`) has the dimension
 
-`dim X_j · |H| = |𝒪 ∪ (-𝒪)| · |X| · dim E`
+`dim X_j = |𝒪 ∪ (-𝒪)| · |D| · dim E`
 
-(`Representation.finrank_blochBlock_translationL2_mul_card`): its complexification is the sum of
-the isotypic components of the characters of `𝒪 ∪ (-𝒪)` (`Representation.finrank_blochBlock_eq_sum`,
-through the traces of the blocks, `Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`),
-and the isotypic component of each character consists of the Bloch waves, one for each function on
-a cell (`Representation.finrank_isotypic_translation`, `Representation.blochWaveEquiv`).  For the
+(`Representation.finrank_blochBlock_translationL2`): its complexification, along the
+complexification `E ⊕ iE` (`Complexification E`), is the sum of the isotypic components of the
+characters of `𝒪 ∪ (-𝒪)` (`Representation.finrank_blochBlock_eq_sum`, through the traces of the
+blocks, `Representation.IsKerIntertwining.ofReal_trace_blochBlockMap`), and the isotypic
+component of each character consists of the Bloch waves, one for each function on a cell
+(`Representation.finrank_isotypic_translation`, `Representation.blochWaveEquiv`).  For a free
+action `|D| = |X| / |H|` (`Representation.finrank_blochBlock_translationL2_mul_card`).  For the
 coset `ℤψ₀` itself the characters are the multiples of `ψ₀`
 (`AddChar.card_filter_blochPair_eq_blochPair_zero`): this is the count of Supplement
 `S-prop:one-loop-window`, Step 2, "its fibres are the points of `ℤp₀` modulo `2π`".
@@ -30,6 +34,7 @@ coset `ℤψ₀` itself the characters are the multiples of `ψ₀`
   dimensions of the isotypic components of its characters.
 * `Representation.finrank_isotypic_translation`: the isotypic components of the translations have
   the dimension of the functions on a cell.
+* `Representation.finrank_blochBlock_translationL2`: the dimension of a block, by a cell.
 * `Representation.finrank_blochBlock_translationL2_mul_card`: the dimension of a block for a free
   action.
 * `Representation.finrank_blochBlock_translationL2_blochPair_zero_mul_card`: the dimension of the
@@ -108,8 +113,8 @@ end Block
 
 section Translation
 
-variable {k H D X V : Type*} [Field k] [AddCommGroup H] [AddAction H X] [AddCommGroup V]
-  [Module k V] [FiniteDimensional k V]
+variable {k H D X V : Type*} [CommRing k] [Nontrivial k] [AddCommGroup H] [AddAction H X]
+  [AddCommGroup V] [Module k V] [Module.Free k V] [Module.Finite k V]
 
 /-- **The isotypic components of the translations have the dimension of the functions on a
 cell**: they consist of the Bloch waves, one for each function on the cell
@@ -127,36 +132,45 @@ theorem _root_.AddAction.FundamentalChart.card_eq (c : FundamentalChart H D X) :
 
 end Translation
 
-/-- **The dimension of a real Bloch block for a free action**: for a finite abelian group `H`
-acting freely on a finite set `X` and a real inner product space `E` with a finite-dimensional
-complexification `V`,
-the real Bloch block of `j` of the translations of the `ℓ²` functions `X → E` has dimension
-`|𝒪 ∪ (-𝒪)| |X| dim E / |H|`, for `j = {𝒪, -𝒪}`. -/
-theorem finrank_blochBlock_translationL2_mul_card {H X E V : Type*} [AddCommGroup H] [Fintype H]
-    [AddAction H X] [Finite X] (hX : ∀ x : X, stabilizer H x = ⊥) [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (e : RealForm E V) (ψ₀ : AddChar H ℂ) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
-    finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ j) * Fintype.card H =
-      #{χ | ψ₀.blochPair χ = j} * Nat.card X * finrank ℝ E := by
+variable {H D X E : Type*} [AddCommGroup H] [Fintype H] [AddAction H X] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **The dimension of a real Bloch block of the translations**: for a finite abelian group `H`
+acting on `X` with a finite cell `D` (a fundamental chart), the real Bloch block of
+`j = {𝒪, -𝒪}` of the translations of the `ℓ²` functions `X → E` has dimension
+`|𝒪 ∪ (-𝒪)| |D| dim E`.  Its complexification is the sum of the isotypic components of the
+characters of `𝒪 ∪ (-𝒪)` (`finrank_blochBlock_eq_sum`, along the complexification
+`Complexification E`), each of dimension `|D| dim E` (`finrank_isotypic_translation`). -/
+theorem finrank_blochBlock_translationL2 (c : FundamentalChart H D X) [Finite D]
+    (ψ₀ : AddChar H ℂ) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ j) =
+      #{χ | ψ₀.blochPair χ = j} * Nat.card D * finrank ℝ E := by
+  have : Finite X := .of_equiv _ c.equiv
   have := Fintype.ofFinite X
-  have : FiniteDimensional ℝ E := e.finite
-  have hE : finrank ℂ V = finrank ℝ E := e.isBaseChange.finrank_eq
+  rw [finrank_blochBlock_eq_sum
+    (RealForm.isComplexification_translationL2 H X (Complexification.realForm E)) ψ₀ j]
+  simp_rw [finrank_isotypic_translation c, Complexification.finrank_eq]
+  rw [sum_const, smul_eq_mul, mul_assoc]
+
+/-- **The dimension of a real Bloch block for a free action**: for a finite abelian group `H`
+acting freely on a finite set `X`, the real Bloch block of `j = {𝒪, -𝒪}` of the translations of
+the `ℓ²` functions `X → E` has dimension `|𝒪 ∪ (-𝒪)| |X| dim E / |H|`. -/
+theorem finrank_blochBlock_translationL2_mul_card [Finite X] (hX : ∀ x : X, stabilizer H x = ⊥)
+    (ψ₀ : AddChar H ℂ) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
+    finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ j) * Nat.card H =
+      #{χ | ψ₀.blochPair χ = j} * Nat.card X * finrank ℝ E := by
   let c := FundamentalChart.ofFree hX
   have : Finite (orbitRel.Quotient H X) := c.finite
-  rw [finrank_blochBlock_eq_sum (RealForm.isComplexification_translationL2 H X e) ψ₀ j]
-  simp_rw [finrank_isotypic_translation c, hE]
-  rw [sum_const, smul_eq_mul, c.card_eq, Nat.card_eq_fintype_card (α := H)]
+  rw [finrank_blochBlock_translationL2 c, c.card_eq]
   ring
 
 /-- **The dimension of the real Bloch block of the coset `ℤψ₀` for a free action**:
 `dim X_{ℤψ₀} · |H| = |ℤψ₀| · |X| · dim E` (Supplement `S-prop:one-loop-window`, Step 2). -/
-theorem finrank_blochBlock_translationL2_blochPair_zero_mul_card {H X E V : Type*}
-    [AddCommGroup H] [Fintype H] [AddAction H X] [Finite X] (hX : ∀ x : X, stabilizer H x = ⊥)
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] (e : RealForm E V) (ψ₀ : AddChar H ℂ) :
-    finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ (ψ₀.blochPair 0)) * Fintype.card H =
+theorem finrank_blochBlock_translationL2_blochPair_zero_mul_card [Finite X]
+    (hX : ∀ x : X, stabilizer H x = ⊥) (ψ₀ : AddChar H ℂ) :
+    finrank ℝ ((translationL2 ℝ E H X).blochBlock ψ₀ (ψ₀.blochPair 0)) * Nat.card H =
       Nat.card (AddSubgroup.zmultiples ψ₀) * Nat.card X * finrank ℝ E := by
-  rw [finrank_blochBlock_translationL2_mul_card hX e,
+  rw [finrank_blochBlock_translationL2_mul_card hX,
     AddChar.card_filter_blochPair_eq_blochPair_zero]
 
 end Representation

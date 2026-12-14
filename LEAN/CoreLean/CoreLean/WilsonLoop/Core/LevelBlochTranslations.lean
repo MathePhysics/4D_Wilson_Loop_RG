@@ -38,6 +38,7 @@ upstream's tower of lattices (`towerTranslationHom`, from the centres of the cel
 ## Main statements
 
 * `ZeroCouplingSetting.towerTranslationHom_succ`: `ψ_{j+1} = φ_j` (`levelTranslationHom`).
+* `ZeroCouplingSetting.towerTranslationHom_injective`: `ψ_j` is injective.
 * `ZeroCouplingSetting.up_towerTranslationHom`, `up_cast_levelTranslationHom`: `L ψ_{j+1} = ψ_j`
   and `ψ_j = L φ_j`.
 * `ZeroCouplingSetting.towerTranslationHom_zero`: on the fine lattice, `ψ_0 a` is the centre of
@@ -117,6 +118,13 @@ theorem towerTranslationHom_apply {n m j : ℕ} (hj : j ≤ n + 1)
         (Scales.cellNum_eq_nn (P.le_chainScales_k m hj)) := by
   simp only [towerTranslationHom, hj, ↓reduceDIte]
   rfl
+
+/-- **The translations `ψ_j`, `j ≤ n + 1`, are injective**: the reading of the centres of the cells
+is injective (`Scales.cellCentreHom_injective`). -/
+theorem towerTranslationHom_injective {n m j : ℕ} (hj : j ≤ n + 1) :
+    Function.Injective (P.towerTranslationHom n m j) := by
+  simp only [towerTranslationHom, hj, ↓reduceDIte, AddMonoidHom.coe_comp]
+  exact (AddEquiv.injective _).comp (Scales.cellCentreHom_injective _ _ _)
 
 /-- **`ψ_j a` is the point of `T^{(j)}` whose cell has the centre of the cell of `a`.** -/
 theorem towerTranslationHom_eq_cast_of_centre {n m j : ℕ} (hj : j ≤ n + 1)

@@ -1,6 +1,5 @@
 import CoreLean.WilsonLoop.Core.LevelBlockOperators
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockFinrank
-import CoreLean.WilsonLoop.GaugeGroup.LieComplexification
 
 /-!
 # The dimensions of the blocks of the cosets `ℤp` of the levels
@@ -11,7 +10,7 @@ Supplement `S-prop:one-loop-window`, Step 2, bounds the polarisation of the bloc
 
 The translations of the top lattice `T^{(n+1)}` act on the bonds `𝖼(𝕋)` of the level `j + 1` and
 on its star bonds `𝖻^*(𝕋)` through the centres of the cells (`levelTranslationHom`), an injective
-homomorphism (`Scales.cellCentreHom_injective`), so that they act freely
+homomorphism (`levelTranslationHom_injective`), so that they act freely
 (`CoordinateSets.stabilizer_coarse_eq_bot`, `CoordinateSets.stabilizer_starBonds_eq_bot`).  The
 real Bloch block of the coset `ℤψ₀` then has the dimension `|ℤψ₀| · |X| · dim 𝔤 / |T^{(n+1)}|`
 (`Representation.finrank_blochBlock_translationL2_blochPair_zero_mul_card`), `X` the bonds of
@@ -55,31 +54,30 @@ theorem card_starBonds_le [NeZero (L * m)] : #S.starBonds ≤ 4 * (L * m) ^ 4 :=
   (card_le_univ _).trans_eq (by simp [Fintype.card_prod])
 
 variable {S} (hS : S.IsTranslationInvariant) {H : Type*} [AddCommGroup H] [Fintype H]
-  {φ : H →+ Site m} (hφ : Function.Injective φ) {E V : Type*} [NormedAddCommGroup E]
-  [InnerProductSpace ℝ E] [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-  (e : RealForm E V) (ψ₀ : AddChar H ℂ)
+  {φ : H →+ Site m} (hφ : Function.Injective φ) {E : Type*} [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (ψ₀ : AddChar H ℂ)
 
-include hφ e
+include hφ
 
 /-- **The dimension of the block of the coset `ℤψ₀` on the bonds `𝖼'`**, for translations which
 act through an injective homomorphism: `dim X_{ℤψ₀} · |H| = |ℤψ₀| · |𝖼'| · dim E`. -/
 theorem finrank_blochBlock_coarseRep_mul_card :
-    finrank ℝ ((S.coarseRep hS φ E).blochBlock ψ₀ (ψ₀.blochPair 0)) * Fintype.card H =
+    finrank ℝ ((S.coarseRep hS φ E).blochBlock ψ₀ (ψ₀.blochPair 0)) * Nat.card H =
       Nat.card (AddSubgroup.zmultiples ψ₀) * #S.coarse * finrank ℝ E := by
   let := S.coarseAddAction hS φ
   rw [← Nat.card_eq_finsetCard]
   exact finrank_blochBlock_translationL2_blochPair_zero_mul_card
-    (S.stabilizer_coarse_eq_bot hS φ hφ) e ψ₀
+    (S.stabilizer_coarse_eq_bot hS φ hφ) ψ₀
 
 /-- **The dimension of the block of the coset `ℤψ₀` on the star bonds `𝖻^*`**, for translations
 which act through an injective homomorphism: `dim X_{ℤψ₀} · |H| = |ℤψ₀| · |𝖻^*| · dim E`. -/
 theorem finrank_blochBlock_starRep_mul_card (hL : 0 < L) :
-    finrank ℝ ((S.starRep hS φ E).blochBlock ψ₀ (ψ₀.blochPair 0)) * Fintype.card H =
+    finrank ℝ ((S.starRep hS φ E).blochBlock ψ₀ (ψ₀.blochPair 0)) * Nat.card H =
       Nat.card (AddSubgroup.zmultiples ψ₀) * #S.starBonds * finrank ℝ E := by
   let := S.starAddAction hS φ
   rw [← Nat.card_eq_finsetCard]
   exact finrank_blochBlock_translationL2_blochPair_zero_mul_card
-    (S.stabilizer_starBonds_eq_bot hS φ hL hφ) e ψ₀
+    (S.stabilizer_starBonds_eq_bot hS φ hL hφ) ψ₀
 
 end CoordinateSets
 
@@ -128,24 +126,22 @@ theorem exists_finrank_levelBlock_le (n : ℕ) :
   refine ⟨((4 * L ^ (4 * (n + 1)) * finrank ℝ (LieSpace G.lieInput_of_compactSpace) : ℕ) : ℝ),
     fun m _ j q ↦ ?_⟩
   have hL : 0 < L := P.chainScales_L n m ▸ (P.chainScales n m).odd_L.pos
-  have hφ : Function.Injective (P.levelTranslationHom n m j) := by
-    rw [levelTranslationHom_of_le P j.is_le]
-    exact Scales.cellCentreHom_injective _ _ _
   have hM : (P.chainScales n m).cellNum (j + 1) =
       L ^ (n - j) * (P.chainScales n m).cellNum (n + 1) := by
     have := (P.chainScales n m).L_pow_sub_mul_cellNum (Nat.succ_le_succ j.is_le)
       ((P.succ_le_chainScales_k m (Fin.last n)).trans (Nat.le_add_left _ _))
     rw [← this, P.chainScales_L, Nat.succ_sub_succ]
-  have hH : Fintype.card (Site ((P.chainScales n m).cellNum (n + 1))) =
+  have hH : Nat.card (Site ((P.chainScales n m).cellNum (n + 1))) =
       (P.chainScales n m).cellNum (n + 1) ^ 4 := by
-    simp
+    rw [Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
   have hc := CoordinateSets.finrank_blochBlock_coarseRep_mul_card
-    (P.isTranslationInvariant_levelSets n m j j.is_le) hφ
-    (LieSpace.realForm G.lieInput_of_compactSpace) (planeWave q)
+    (E := LieSpace G.lieInput_of_compactSpace)
+    (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom_injective j.is_le)
+    (planeWave q)
   have hs := CoordinateSets.finrank_blochBlock_starRep_mul_card
-    (P.isTranslationInvariant_levelSets n m j j.is_le) hφ
-    (LieSpace.realForm G.lieInput_of_compactSpace) (planeWave q)
-    ((P.chainScales_L n m).symm ▸ hL)
+    (E := LieSpace G.lieInput_of_compactSpace)
+    (P.isTranslationInvariant_levelSets n m j j.is_le) (P.levelTranslationHom_injective j.is_le)
+    (planeWave q) ((P.chainScales_L n m).symm ▸ hL)
   rw [hH] at hc hs
   refine ⟨finrank_le_of_mul_card_eq hc ?_ (show n - j ≤ n + 1 by omega) hL (NeZero.pos _),
     finrank_le_of_mul_card_eq hs ?_ (show n - j + 1 ≤ n + 1 by omega) hL (NeZero.pos _)⟩
