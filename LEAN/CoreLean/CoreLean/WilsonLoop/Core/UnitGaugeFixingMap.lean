@@ -50,6 +50,8 @@ axial slice of the source, the `ω` which vanish at the centres, it is `a⁻² �
   `y ∈ ys`, `x ≠ y`, of the transports of the blocks map the forms with values in `𝔤` to `𝔤`.
 * `CoreLean.Config.HasBlockTransportsIn G L V ys`: the transports `V(y, x)` of the blocks of `ys`
   lie in `G`.
+* `CoreLean.Config.IsBlockRegular G L V ys`: `V` has its values in `G` and the transports of the
+  blocks of `ys` are holomorphic means which lie in `G`: the hypotheses of the Gram formulas.
 * `CoreLean.WilsonLoop.unitGaugeFixingMap hG L V ys`: the real linear map `A`,
   `B ↦ (proj B̃(y, x) B)_{(y, x)}`, from `L2 hG (Fin 4 × Site (L * m))` to
   `L2 hG (ys × blockPtsNonCentre L)`.
@@ -290,6 +292,33 @@ theorem _root_.CoreLean.Config.hasBlockTransportsIn_of_norm_quotG_sub_one_le [Ne
     V.HasBlockTransportsIn G L ys :=
   fun y hy x ↦ hr.trans_mem_of_norm_quotG_sub_one_le hG hV (hq y hy x)
 
+variable (G L V ys) in
+/-- **The regularity of a field on the blocks of `ys`** (Core `def:unit-form`, `def:group-mean`,
+`lem:group-mean`; Supplement `S-prop:current-terms`(b)): `V` has its values in `G`, and the
+transports `V(y, x)` from the points `L y`, `y ∈ ys`, are holomorphic and covariant means
+(`Config.HasBlockMeanTransports`) which lie in `G` (`Config.HasBlockTransportsIn`).  These are the
+hypotheses of the Gram formulas of the gauge fixing (`unitGaugeFixingMap_covariantDerivative`).
+They hold at the trivial field (`Config.isBlockRegular_oneC`) and, on the unit lattice of a level,
+where the averaged configuration is regular at its step
+(`ZeroCouplingSetting.isBlockRegular_levelUnitData_config`). -/
+structure _root_.CoreLean.Config.IsBlockRegular [NeZero (L * m)] : Prop where
+  /-- The field has its values in `G`. -/
+  isGField : LatticeKappa.IsGField G V
+  /-- The transports of the blocks of `ys` are holomorphic and covariant means. -/
+  hasBlockMeanTransports : V.HasBlockMeanTransports L ys
+  /-- The transports of the blocks of `ys` lie in `G`. -/
+  hasBlockTransportsIn : V.HasBlockTransportsIn G L ys
+
+/-- The trivial field is regular on every set of blocks. -/
+theorem _root_.CoreLean.Config.isBlockRegular_oneC [NeZero (L * m)] :
+    (oneC : Config N (L * m)).IsBlockRegular G L ys :=
+  ⟨fun _ _ ↦ G.carrier.one_mem, fun _ _ ↦ goodAt_oneC _ _, Config.hasBlockTransportsIn_oneC⟩
+
+/-- **The regularity is monotone in the set of sites.** -/
+theorem _root_.CoreLean.Config.IsBlockRegular.mono [NeZero (L * m)] {ys' : Finset (Site m)}
+    (hV : V.IsBlockRegular G L ys) (h : ys' ⊆ ys) : V.IsBlockRegular G L ys' :=
+  ⟨hV.isGField, fun _ hy ↦ hV.hasBlockMeanTransports _ (h hy), hV.hasBlockTransportsIn.mono h⟩
+
 /-! ### The gauge fixing of the gauge directions -/
 
 variable (L)
@@ -317,25 +346,26 @@ theorem unitTransportLin_oneC_Dfine [NeZero (L * m)] (y : Site m) (x : blockPts 
 variable {L}
 
 /-- **The gauge fixing of a gauge direction** (Supplement `S-prop:current-terms`(b); Core, the
-proof of `lem:unit-form-trivial`(ii)): at a field `V` with values in `G` whose transports from the
-points `L y`, `y ∈ ys`, are holomorphic and covariant (`Config.HasBlockMeanTransports`) and lie in
-`G` (`Config.HasBlockTransportsIn`), for the covariant derivative `D_a` at `V` at the real
+proof of `lem:unit-form-trivial`(ii)): at a field `V` regular on the blocks of `ys`
+(`Config.IsBlockRegular`: values in `G`, transports from the points `L y`, `y ∈ ys`, holomorphic
+and covariant and in `G`), for the covariant derivative `D_a` at `V` at the real
 spacing `a`, `(A D_a λ)(y, x) = a⁻¹ (Ad_{V(y, x)} λ(x) - λ(y))`. -/
-theorem unitGaugeFixingMap_covariantDerivative [NeZero (L * m)] (hV : LatticeKappa.IsGField G V)
-    (hg : V.HasBlockMeanTransports L ys) (hT : V.HasBlockTransportsIn G L ys) (a : ℝ)
+theorem unitGaugeFixingMap_covariantDerivative [NeZero (L * m)] (hV : V.IsBlockRegular G L ys)
+    (a : ℝ)
     (lam : LieSpace.L2 hG (Site (L * m))) (p : ys × blockPtsNonCentre L) :
     (unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V lam)).ofLp p =
-      a⁻¹ • (LieSpace.adIsometry hG (hT.mem p.1.2 p.2)
+      a⁻¹ • (LieSpace.adIsometry hG (hV.hasBlockTransportsIn.mem p.1.2 p.2)
         (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2))) - lam.ofLp (scaleSite L p.1)) := by
   have hD : LieSpace.valForm1L2 hG _ (covariantDerivative hG (a : ℂ) V lam) =
       ((a⁻¹ : ℝ) : ℂ) • Dfine V (LieSpace.valL2 hG _ lam) := by
     rw [covariantDerivative, LieSpace.compressForm01L2, LinearMap.comp_apply, LinearMap.comp_apply,
       LieSpace.valForm1L2_projForm1L2_of_mem fun μ z ↦ ?_]
     · rw [LinearMap.restrictScalars_apply, MultiscaleAverages.D0L_eq_smul_Dfine, Complex.ofReal_inv]
-    · exact MultiscaleAverages.D0L_mem_lie hG hV a (LieSpace.valL2_apply_mem lam) μ z
-  rw [ofLp_unitGaugeFixingMap_apply, hD, map_smul, unitTransportLin_Dfine L (hg _ p.1.2),
+    · exact MultiscaleAverages.D0L_mem_lie hG hV.isGField a (LieSpace.valL2_apply_mem lam) μ z
+  rw [ofLp_unitGaugeFixingMap_apply, hD, map_smul,
+    unitTransportLin_Dfine L (hV.hasBlockMeanTransports _ p.1.2),
     Complex.coe_smul, LieSpace.valL2_apply, LieSpace.valL2_apply,
-    ← LieSpace.val_adIsometry (hT.mem p.1.2 p.2)
+    ← LieSpace.val_adIsometry (hV.hasBlockTransportsIn.mem p.1.2 p.2)
       (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2))), ← map_sub, ← map_smul,
     LieSpace.proj_val]
 
@@ -345,8 +375,7 @@ theorem unitGaugeFixingMap_oneC_covariantDerivative [NeZero (L * m)] (a : ℝ)
     (lam : LieSpace.L2 hG (Site (L * m))) (p : ys × blockPtsNonCentre L) :
     (unitGaugeFixingMap hG L oneC ys (covariantDerivative hG (a : ℂ) oneC lam)).ofLp p =
       a⁻¹ • (lam.ofLp (ofs (scaleSite L p.1) (offP (L / 2) p.2)) - lam.ofLp (scaleSite L p.1)) := by
-  rw [unitGaugeFixingMap_covariantDerivative (V := oneC) hG (fun _ _ ↦ G.carrier.one_mem)
-    (fun _ _ ↦ goodAt_oneC _ _) Config.hasBlockTransportsIn_oneC]
+  rw [unitGaugeFixingMap_covariantDerivative hG Config.isBlockRegular_oneC]
   congr 2
   exact LieSpace.ext (by rw [LieSpace.val_adIsometry, unitTransport_def, trans_oneC, Ad_one])
 
@@ -357,19 +386,18 @@ at `V` at the real spacing `a`,
 `|A D_a λ|² = a⁻² Σ_{y ∈ ys} Σ_{x ∈ B(y) \ {y}} |Ad_{V(y, x)} λ(x) - λ(y)|²`
 (`unitGaugeFixingMap_covariantDerivative`). -/
 theorem norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum [NeZero (L * m)]
-    (hV : LatticeKappa.IsGField G V) (hg : V.HasBlockMeanTransports L ys)
-    (hT : V.HasBlockTransportsIn G L ys) (a : ℝ) (lam : LieSpace.L2 hG (Site (L * m))) :
+    (hV : V.IsBlockRegular G L ys) (a : ℝ) (lam : LieSpace.L2 hG (Site (L * m))) :
     ‖unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V lam)‖ ^ 2 =
       (a ^ 2)⁻¹ * ∑ y : ys, ∑ x ∈ blockPtsNonCentre L,
-        ‖LieSpace.adIsometry hG (hT.mem y.2 x) (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) -
-          lam.ofLp (scaleSite L y)‖ ^ 2 := by
+        ‖LieSpace.adIsometry hG (hV.hasBlockTransportsIn.mem y.2 x)
+            (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) - lam.ofLp (scaleSite L y)‖ ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fintype.sum_prod_type, Finset.mul_sum]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
-  simp_rw [unitGaugeFixingMap_covariantDerivative hG hV hg hT, norm_smul, mul_pow,
+  simp_rw [unitGaugeFixingMap_covariantDerivative hG hV, norm_smul, mul_pow,
     Real.norm_eq_abs, sq_abs, inv_pow]
   rw [← Finset.mul_sum, Finset.sum_coe_sort (blockPtsNonCentre L) fun x ↦
-    ‖LieSpace.adIsometry hG (hT.mem y.2 x) (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) -
-      lam.ofLp (scaleSite L y)‖ ^ 2]
+    ‖LieSpace.adIsometry hG (hV.hasBlockTransportsIn.mem y.2 x)
+        (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) - lam.ofLp (scaleSite L y)‖ ^ 2]
 
 /-- **The Gram form of the gauge fixing on the kernel of the block average** (Supplement
 `S-prop:current-terms`(b), item (v) of the reduction of
@@ -390,18 +418,18 @@ isometry of `𝔤`, so that the sum over `x ≠ y` is the parallel axis theorem 
 `[NeZero N]` is inherited from upstream's `RetainedUnit.trans_center`, whose section declares it
 without using it; it is to be removed once upstream omits it. -/
 theorem norm_unitGaugeFixingMap_covariantDerivative_sq [NeZero N] [NeZero (L * m)]
-    (hV : LatticeKappa.IsGField G V) (hg : V.HasBlockMeanTransports L ys)
-    (hT : V.HasBlockTransportsIn G L ys) (a : ℝ) (lam : LieSpace.L2 hG (Site (L * m)))
+    (hV : V.IsBlockRegular G L ys) (a : ℝ) (lam : LieSpace.L2 hG (Site (L * m)))
     (hlam : ∀ y ∈ ys, blockAvg V (LieSpace.valL2 hG _ lam) (scaleSite L y) (L / 2) = 0) :
     ‖unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V lam)‖ ^ 2 =
       (a ^ 2)⁻¹ * ∑ y ∈ ys, (∑ x : blockPts L,
         ‖lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))‖ ^ 2 +
         Fintype.card (blockPts L) * ‖lam.ofLp (scaleSite L y)‖ ^ 2) := by
-  rw [norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum hG hV hg hT,
+  rw [norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum hG hV,
     ← Finset.sum_coe_sort ys]
   refine congrArg _ (Finset.sum_congr rfl fun y _ ↦ ?_)
-  set v : blockPts L → LieSpace hG := fun x ↦ LieSpace.adIsometry hG (hT.mem y.2 x)
-    (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) with hv_def
+  set v : blockPts L → LieSpace hG := fun x ↦
+    LieSpace.adIsometry hG (hV.hasBlockTransportsIn.mem y.2 x)
+      (lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))) with hv_def
   have hv : ∑ x, v x = 0 := LieSpace.ext <| by
     simpa [v, map_sum, LieSpace.val_adIsometry, LieSpace.valL2_apply, unitTransport_def] using
       blockAvg_eq_zero_iff.1 (hlam y y.2)
@@ -431,13 +459,12 @@ expression drops the `1/i` of Core `def:unit-form`(i), which the same sentence q
 `u_t = e^{itω}`, where `B_t = -t D_V ω + O(t²)`, the shift is `-t Ad_{V(y, x)} ω(x)`, in `𝔤` at real
 `V`. -/
 theorem norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero [NeZero (L * m)]
-    (hV : LatticeKappa.IsGField G V) (hg : V.HasBlockMeanTransports L ys)
-    (hT : V.HasBlockTransportsIn G L ys) (a : ℝ) (ω : LieSpace.L2 hG (Site (L * m)))
+    (hV : V.IsBlockRegular G L ys) (a : ℝ) (ω : LieSpace.L2 hG (Site (L * m)))
     (hω : ∀ y ∈ ys, ω.ofLp (scaleSite L y) = 0) :
     ‖unitGaugeFixingMap hG L V ys (covariantDerivative hG (a : ℂ) V ω)‖ ^ 2 =
       (a ^ 2)⁻¹ * ∑ y ∈ ys, ∑ x ∈ blockPtsNonCentre L,
         ‖ω.ofLp (ofs (scaleSite L y) (offP (L / 2) x))‖ ^ 2 := by
-  rw [norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum hG hV hg hT,
+  rw [norm_unitGaugeFixingMap_covariantDerivative_sq_eq_sum hG hV,
     ← Finset.sum_coe_sort ys]
   simp only [hω _ (Subtype.prop _), sub_zero, LinearIsometryEquiv.norm_map]
 
@@ -450,9 +477,8 @@ theorem norm_unitGaugeFixingMap_oneC_covariantDerivative_sq [NeZero N] [NeZero (
       (a ^ 2)⁻¹ * ∑ y ∈ ys, (∑ x : blockPts L,
         ‖lam.ofLp (ofs (scaleSite L y) (offP (L / 2) x))‖ ^ 2 +
         Fintype.card (blockPts L) * ‖lam.ofLp (scaleSite L y)‖ ^ 2) := by
-  refine norm_unitGaugeFixingMap_covariantDerivative_sq (V := oneC) hG
-    (fun _ _ ↦ G.carrier.one_mem) (fun _ _ ↦ goodAt_oneC _ _) Config.hasBlockTransportsIn_oneC a
-    lam fun y hy ↦ blockAvg_eq_zero_iff.2 ?_
+  refine norm_unitGaugeFixingMap_covariantDerivative_sq hG Config.isBlockRegular_oneC a lam
+    fun y hy ↦ blockAvg_eq_zero_iff.2 ?_
   simp only [trans_oneC, Ad_one, LieSpace.valL2_apply, ← map_sum, hlam y hy, map_zero]
 
 end WilsonLoop

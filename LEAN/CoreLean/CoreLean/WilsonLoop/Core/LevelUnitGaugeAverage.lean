@@ -20,10 +20,10 @@ Hence the kernel of `P̃_j` consists of the gauge parameters whose block average
 the unit lattice vanishes (`ZeroCouplingSetting.mem_ker_chainLevelGaugeAverage_iff`), the kernel on
 which the Gram form of the gauge fixing is computed
 (`norm_unitGaugeFixingMap_covariantDerivative_sq`), and the regularity of `M^j(U)` at its step
-(`MultiscaleAverages.IsRegularStep`) gives the
-hypotheses of that computation at `V^{(j)}`: values in `G`, transports which are holomorphic means
-(`Config.HasBlockMeanTransports`) and lie in `G` (`Config.HasBlockTransportsIn`).  They hold at
-`U(B)` for `B` near `0` (`eventually_levelUnitData_windowConfig_conditions`).
+(`MultiscaleAverages.IsRegularStep`) gives the hypotheses of that computation at `V^{(j)}`
+(`Config.IsBlockRegular`, `ZeroCouplingSetting.isBlockRegular_levelUnitData_config`): values in
+`G`, transports which are holomorphic means and lie in `G`.  They hold at `U(B)` for `B` near `0`
+(`eventually_isBlockRegular_levelUnitData_windowConfig`).
 
 ## Main statements
 
@@ -38,12 +38,14 @@ hypotheses of that computation at `V^{(j)}`: values in `G`, transports which are
 * `CoreLean.MultiscaleAverages.hasBlockTransportsIn_cast_iff`,
   `CoreLean.MultiscaleAverages.hasBlockMeanTransports_cast_iff`: the transports of the unit lattice
   of `T^{(j+1)}` lie in `G`, or are holomorphic means, iff those of upstream's tower do.
+* `CoreLean.WilsonLoop.ZeroCouplingSetting.isBlockRegular_levelUnitData_config`: where `M^j(U)` is
+  regular at its step, the configuration of the data of the level is regular on its blocks.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.chainLevelGaugeAverage_apply`: the value of `P̃_j ω` at
   a site `y` is the projection of `L²` times the block average of `ω` at `L y`.
 * `CoreLean.WilsonLoop.ZeroCouplingSetting.mem_ker_chainLevelGaugeAverage_iff`:
   **`ω ∈ ker P̃_j` iff the block average of `ω` on the unit lattice of the level vanishes.**
-* `CoreLean.WilsonLoop.eventually_levelUnitData_windowConfig_conditions`: at `U(B)` near `B = 0`,
-  the configurations of the data of the levels satisfy the hypotheses of the gauge fixing.
+* `CoreLean.WilsonLoop.eventually_isBlockRegular_levelUnitData_windowConfig`: at `U(B)` near
+  `B = 0`, the configurations of the data of the levels are regular on their blocks.
 
 ## References
 
@@ -163,15 +165,6 @@ variable (P : ZeroCouplingSetting G L) {n m j : ℕ}
 
 variable {inN : (Matrix (Fin N) (Fin N) ℂ)ˣ → Prop} {U : Config N (P.chainScales n m).size}
 
-/-- **The configuration of the data of a level has its values in `G`** where `M^j(U)` is regular
-at its step (`levelUnitData_config`, `LatticeKappa.isGField_cast`). -/
-theorem isGField_levelUnitData_config (hj : j ≤ n)
-    (hV : IsRegularStep G inN (P.chainScales n m).blockRadius j
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)) :
-    LatticeKappa.IsGField G (P.levelUnitData n m j hj U).config :=
-  (LatticeKappa.isGField_cast _).2 hV.isGField
-
 /-- **The transports of the blocks of the unit lattice of a level are holomorphic means iff those
 of the tower are** (`MultiscaleAverages.hasBlockMeanTransports_cast_iff`): the configuration of the
 data of the level `j ≤ n` is `M^j(U)` (`levelUnitData_config`), and its blocks are those of the
@@ -200,25 +193,19 @@ theorem hasBlockTransportsIn_levelUnitData_config_iff (hj : j ≤ n) :
     (P.le_chainScales_k m (Nat.succ_le_succ hj)) (P.levelSize_eq_L_mul_cellNum n m j hj)
     ((P.chainScales n m).cellNum_eq_nn (P.le_chainScales_k m (Nat.succ_le_succ hj))) _
 
-/-- **The transports of the blocks of the unit lattice of a level are holomorphic means** where
-`M^j(U)` is regular at its step (Core `def:unit-form`, `lem:group-mean`). -/
-theorem hasBlockMeanTransports_levelUnitData_config (hj : j ≤ n)
+/-- **The configuration of the data of a level is regular on all the blocks of its unit lattice**
+where `M^j(U)` is regular at its step (Core `def:unit-form`, `lem:group-mean`): its values lie in
+`G` (`LatticeKappa.isGField_cast`), and the transports of its blocks are those of the step `j` of
+upstream's tower (`hasBlockMeanTransports_levelUnitData_config_iff`,
+`hasBlockTransportsIn_levelUnitData_config_iff`). -/
+theorem isBlockRegular_levelUnitData_config (hj : j ≤ n)
     (hV : IsRegularStep G inN (P.chainScales n m).blockRadius j
       (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
         (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)) :
-    (P.levelUnitData n m j hj U).config.HasBlockMeanTransports (P.chainScales n m).L
-      Finset.univ :=
-  (P.hasBlockMeanTransports_levelUnitData_config_iff hj).2 hV.goodAt
-
-/-- **The transports of the blocks of the unit lattice of a level lie in `G`** where `M^j(U)` is
-regular at its step (Core `lem:group-mean`, the clause on `G`). -/
-theorem hasBlockTransportsIn_levelUnitData_config (hj : j ≤ n)
-    (hV : IsRegularStep G inN (P.chainScales n m).blockRadius j
-      (Mpow (P.chainScales n m).blockRadius (P.chainScales n m).mT (P.chainScales n m).k
-        (Average.InBall P.r) Average.logU (P.towerConfig n m U) j)) :
-    (P.levelUnitData n m j hj U).config.HasBlockTransportsIn G (P.chainScales n m).L
-      Finset.univ :=
-  (P.hasBlockTransportsIn_levelUnitData_config_iff hj).2 hV.trans_mem
+    (P.levelUnitData n m j hj U).config.IsBlockRegular G (P.chainScales n m).L Finset.univ :=
+  ⟨(LatticeKappa.isGField_cast _).2 hV.isGField,
+    (P.hasBlockMeanTransports_levelUnitData_config_iff hj).2 hV.goodAt,
+    (P.hasBlockTransportsIn_levelUnitData_config_iff hj).2 hV.trans_mem⟩
 
 /-- **The values of the coarse gauge average of a level, on its unit lattice** (Supplement
 `S-eq:linear-setting`; Core `eq:block-average`): at the site `y` of `T^{(j+1)}`, the value of
@@ -280,28 +267,23 @@ end ZeroCouplingSetting
 `prop:relative-average`): in the regime, on every torus of the chain which admits the step
 `n + 1`, for every label `q` of `T^{(n+1)}` and the fields `U(B)` of the cosets of `q` with `B`
 near `0` (`windowConfig`), the configuration `V^{(j)} = M^j(U(B))` of the data of every level
-`j ≤ n` has its values in `G`, and the transports of the blocks of its unit lattice are
-holomorphic means and lie in `G`: the hypotheses of the Gram formulas of the gauge fixing
+`j ≤ n` is regular on the blocks of its unit lattice (`Config.IsBlockRegular`): the hypotheses of
+the Gram formulas of the gauge fixing
 (`norm_unitGaugeFixingMap_covariantDerivative_sq`) and of
 `ZeroCouplingSetting.mem_ker_chainLevelGaugeAverage_iff`.  The averaged configurations of `U(B)`
 are regular at their steps near `B = 0` (`eventually_isRegularStep_Mpow_chainLandauConfig`), and
 the average over the translations of `T_p` is continuous. -/
-theorem eventually_levelUnitData_windowConfig_conditions [ConnectedSpace G.carrier] :
+theorem eventually_isBlockRegular_levelUnitData_windowConfig [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n m : ℕ,
       (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
         ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), ∀ᶠ B in 𝓝 0, ∀ j (hj : j ≤ n),
-          LatticeKappa.IsGField G (P.levelUnitData n m j hj (P.windowConfig n m q B)).config ∧
-          (P.levelUnitData n m j hj (P.windowConfig n m q B)).config.HasBlockMeanTransports
-            (P.chainScales n m).L Finset.univ ∧
-          (P.levelUnitData n m j hj (P.windowConfig n m q B)).config.HasBlockTransportsIn G
+          (P.levelUnitData n m j hj (P.windowConfig n m q B)).config.IsBlockRegular G
             (P.chainScales n m).L Finset.univ := by
   filter_upwards [eventually_isRegularStep_Mpow_chainLandauConfig] with P hP n m hm q
   have ht : Tendsto (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q) (𝓝 0) (𝓝 0) := by
     simpa using (planeWaveAverage (LieSpace G.lieInput_of_compactSpace) q).continuous.tendsto 0
   filter_upwards [ht.eventually (hP n m hm)] with B hB j hj
-  exact ⟨P.isGField_levelUnitData_config hj (hB j hj),
-    P.hasBlockMeanTransports_levelUnitData_config hj (hB j hj),
-    P.hasBlockTransportsIn_levelUnitData_config hj (hB j hj)⟩
+  exact P.isBlockRegular_levelUnitData_config hj (hB j hj)
 
 end WilsonLoop
 

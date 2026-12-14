@@ -331,17 +331,18 @@ the unit lattice and the operators of the levels, on the block:
   zero on the ball, up to the factor `a⁻²` of the spacing `a = L^j` of `D̄_j`
   (`unitGaugeFixingMap_oneC_covariantDerivative`,
   `norm_unitGaugeFixingMap_oneC_covariantDerivative_sq`,
-  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  At a general field `V` with transports in `G`
-  the same holds covariantly: `A D_V ω (y, x) = a⁻¹ (Ad_{V(y, x)} ω(x) - ω(y))`
+  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  At a field `V` regular on the blocks
+  (`Config.IsBlockRegular`: values and transports in `G`, transports holomorphic means) the same
+  holds covariantly: `A D_V ω (y, x) = a⁻¹ (Ad_{V(y, x)} ω(x) - ω(y))`
   (`unitGaugeFixingMap_covariantDerivative`), and on the kernel of the block average `Q'(V)`
   (`RelativeAverage.blockAvg`, of which `P̃_j` is a multiple) the Gram form is the same expression
   `a⁻² Σ_y (Σ_x |ω(x)|² + |B| |ω(y)|²)`, independent of `V`
   (`norm_unitGaugeFixingMap_covariantDerivative_sq`).  The transports of `P̃_j` are those of the
   data of the level, so that `ker P̃_j` is the kernel of `Q'(V^{(j)})` on the unit lattice of the
-  level (`mem_ker_chainLevelGaugeAverage_iff`), and at `U(B)` near `B = 0` the configuration
-  `V^{(j)}` satisfies the hypotheses of these formulas
-  (`eventually_levelUnitData_windowConfig_conditions`).  The constancy in `B` is then that of the
-  determinant of this Gram operator on the block;
+  level (`chainLevelGaugeAverage_apply`, `mem_ker_chainLevelGaugeAverage_iff`), and at `U(B)` near
+  `B = 0` the configuration `V^{(j)}` is regular on the blocks
+  (`eventually_isBlockRegular_levelUnitData_windowConfig`).  The constancy in `B` is then that of
+  the determinant of this Gram operator on the block;
 * (vi) `Γ(U, 0)` and the parametrisation commute with the translations of `T_p`
   (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
   `Transport.stepH1_eq`), so that the blocks of the composites are the composites of the blocks. -/
@@ -375,7 +376,7 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq
   have _ := @norm_unitGaugeFixingMap_covariantDerivative_sq_of_centre_eq_zero
   have _ := @mem_ker_chainLevelGaugeAverage_iff
-  have _ := @eventually_levelUnitData_windowConfig_conditions
+  have _ := @eventually_isBlockRegular_levelUnitData_windowConfig
   sorry
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**
