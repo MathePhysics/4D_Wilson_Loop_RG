@@ -444,6 +444,7 @@ import CoreLean.WilsonLoop.Core.RetainedUnitFormTorus
 import CoreLean.WilsonLoop.Core.RetainedVariationalData
 import CoreLean.WilsonLoop.Core.SFCovBridge
 import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
+import CoreLean.WilsonLoop.Core.ScaleSite
 import CoreLean.WilsonLoop.Core.Scales
 import CoreLean.WilsonLoop.Core.ScalesCellCentres
 import CoreLean.WilsonLoop.Core.ScalesDilation
