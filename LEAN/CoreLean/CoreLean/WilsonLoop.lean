@@ -471,6 +471,7 @@ import CoreLean.WilsonLoop.Core.StageGaugeGroups
 import CoreLean.WilsonLoop.Core.StageInvariance
 import CoreLean.WilsonLoop.Core.StageLocality
 import CoreLean.WilsonLoop.Core.StageTests
+import CoreLean.WilsonLoop.Core.StencilSymbol
 import CoreLean.WilsonLoop.Core.StepBackground
 import CoreLean.WilsonLoop.Core.StepBackgroundCovariance
 import CoreLean.WilsonLoop.Core.StepBlockField
@@ -901,8 +902,10 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.SchurOrthogonality
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Stencil
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.StencilFibre
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Subrepresentation
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Transport
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Unitary
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.Idempotents
 import CoreLean.WilsonLoop.ForMathlib.RingTheory.TensorProduct.IsBaseChangeHom

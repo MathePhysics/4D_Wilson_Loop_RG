@@ -1,6 +1,7 @@
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
 import CoreLean.WilsonLoop.ForMathlib.GroupTheory.GroupAction.Quotient
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Bloch
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.TwistedIntertwining
 
 /-!
 # The Bloch fibres of an operator which commutes with the translations
@@ -17,8 +18,13 @@ functions on the cells with `T (blochWave χ v) = blochWave χ (T̂(χ) v)`
 (`Representation.blochFibre`, `Representation.IsIntertwiningMap.apply_blochWave`), the
 restriction of `T` to the isotypic components read through the Bloch waves
 (`Representation.IsIntertwiningMap.blochFibre_eq`).  The fibres compose
-(`Representation.IsIntertwiningMap.blochFibre_comp`).  For any operator `T`, the trace of `T` on
-the isotypic component of `χ` is the trace of the fibre of `Q_χ T`
+(`Representation.IsIntertwiningMap.blochFibre_comp`).  The same holds for an operator which shifts
+the quasi-momenta by a character `ψ` (`Representation.IsTwistedIntertwiningMap`, the first order
+term of a covariant family along a plane wave of momentum `ψ`): its fibre at `χ` is read from the
+fibre `χ` of the source to the fibre `ψ + χ` of the target
+(`Representation.IsTwistedIntertwiningMap.apply_blochWave`,
+`Representation.IsTwistedIntertwiningMap.blochFibre_comp`).  For any operator `T`, the trace of
+`T` on the isotypic component of `χ` is the trace of the fibre of `Q_χ T`
 (`Representation.trace_isotypicProj_comp_eq_trace_blochFibre`), and of the fibre of `T` itself
 when `T` commutes with the translations
 (`Representation.IsIntertwiningMap.trace_isotypicProj_comp`).
@@ -47,10 +53,14 @@ projections, and Schur complements are taken fibrewise".
 * `Representation.mem_isotypic_translation_iff_exists_blochWave`: the Bloch waves of `χ` are the
   isotypic component of `χ`; for `X = H` they are the plane waves
   (`Representation.mem_isotypic_translation_iff`).
-* `Representation.IsIntertwiningMap.apply_blochWave`: `T (blochWave χ v) = blochWave χ (T̂(χ) v)`.
+* `Representation.IsIntertwiningMap.apply_blochWave`:
+  `T (blochWave χ v) = blochWave χ (T̂(χ) v)`; for an operator shifting the quasi-momenta by `ψ`
+  (`Representation.IsTwistedIntertwiningMap`), `T (blochWave χ v) = blochWave (ψ + χ) (T̂(χ) v)`
+  (`Representation.IsTwistedIntertwiningMap.apply_blochWave`).
 * `Representation.IsIntertwiningMap.blochFibre_comp`, `Representation.blochFibre_id`: the fibre
-  of a composite is the composite of the fibres.  The fibre is linear in the operator
-  (`Representation.blochFibre_add`, `Representation.blochFibre_smul`).
+  of a composite is the composite of the fibres; `(T' T)^(χ) = T'^(ψ + χ) T̂(χ)` for a twisted
+  first factor (`Representation.IsTwistedIntertwiningMap.blochFibre_comp`).  The fibre is linear
+  in the operator (`Representation.blochFibre_add`, `Representation.blochFibre_smul`).
 * `Representation.trace_isotypicProj_comp_eq_trace_blochFibre`: `tr(Q_χ T) = tr (Q_χ T)^(χ)`;
   `Representation.IsIntertwiningMap.trace_isotypicProj_comp`: `tr(Q_χ T) = tr T̂(χ)`.
 -/
@@ -275,22 +285,40 @@ theorem blochFibre_smul (a : k) (T : (X → V) →ₗ[k] (Y → W)) :
 
 variable {c c' c'' χ}
 
+/-- **A twisted operator moves the Bloch waves through its fibre**: for an operator which shifts
+the quasi-momenta by `ψ` (`IsTwistedIntertwiningMap`),
+`T (blochWave χ v) = blochWave (ψ + χ) (T̂(χ) v)`, the fibre `T̂(χ)` being read from the fibre `χ`
+of the source to the fibre `ψ + χ` of the target. -/
+theorem IsTwistedIntertwiningMap.apply_blochWave {ψ : AddChar H k} {T : (X → V) →ₗ[k] (Y → W)}
+    (hT : (translation k V H X).IsTwistedIntertwiningMap (translation k W H Y) ψ T) (v : D → V) :
+    T (blochWave c χ v) = blochWave c' (ψ + χ) (blochFibre c c' χ T v) :=
+  (blochWave_blochRestrict c' _ (hT.mapsTo_isotypic χ (blochWave_mem_isotypic c χ v))).symm
+
 /-- **An operator which commutes with the translations acts on the Bloch waves through its
 fibre**: `T (blochWave χ v) = blochWave χ (T̂(χ) v)`. -/
 theorem IsIntertwiningMap.apply_blochWave {T : (X → V) →ₗ[k] (Y → W)}
     (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T) (v : D → V) :
-    T (blochWave c χ v) = blochWave c' χ (blochFibre c c' χ T v) :=
-  (blochWave_blochRestrict c' χ (mapsTo_isotypic hT χ (blochWave_mem_isotypic c χ v))).symm
+    T (blochWave c χ v) = blochWave c' χ (blochFibre c c' χ T v) := by
+  simpa using hT.isTwistedIntertwiningMap.apply_blochWave (c := c) (c' := c') (χ := χ) v
+
+/-- **The fibre of a composite is the composite of the fibres**, the first factor shifting the
+quasi-momenta by `ψ`: `(T' T)^(χ) = T'^(ψ + χ) T̂(χ)`. -/
+theorem IsTwistedIntertwiningMap.blochFibre_comp {ψ : AddChar H k} {T : (X → V) →ₗ[k] (Y → W)}
+    (hT : (translation k V H X).IsTwistedIntertwiningMap (translation k W H Y) ψ T)
+    (T' : (Y → W) →ₗ[k] (Z → U)) :
+    blochFibre c c'' χ (T' ∘ₗ T) = blochFibre c' c'' (ψ + χ) T' ∘ₗ blochFibre c c' χ T :=
+  LinearMap.ext fun v ↦ by
+    rw [blochFibre_apply, LinearMap.comp_apply, hT.apply_blochWave (c' := c')]
+    rfl
 
 /-- **The fibre of a composite is the composite of the fibres**, the first factor commuting with
 the translations. -/
 theorem IsIntertwiningMap.blochFibre_comp {T : (X → V) →ₗ[k] (Y → W)}
     (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T)
     (T' : (Y → W) →ₗ[k] (Z → U)) :
-    blochFibre c c'' χ (T' ∘ₗ T) = blochFibre c' c'' χ T' ∘ₗ blochFibre c c' χ T :=
-  LinearMap.ext fun v ↦ by
-    rw [blochFibre_apply, LinearMap.comp_apply, hT.apply_blochWave (c' := c')]
-    rfl
+    blochFibre c c'' χ (T' ∘ₗ T) = blochFibre c' c'' χ T' ∘ₗ blochFibre c c' χ T := by
+  simpa using hT.isTwistedIntertwiningMap.blochFibre_comp (c := c) (c' := c') (c'' := c'')
+    (χ := χ) T'
 
 /-- **The fibre of an operator commuting with the translations is its restriction to the
 isotypic components**, read on the cells through the Bloch waves (`blochWaveEquiv`). -/
@@ -308,16 +336,25 @@ variable {k H D D' X Y V W : Type*} [Field k] [AddCommGroup H] [Fintype H] [AddA
   [AddAction H Y] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
   (c : FundamentalChart H D X) {c' : FundamentalChart H D' Y} (χ : AddChar H k)
 
+/-- **The isotypic projection of the target fibre does not change the fibre of a twisted
+operator**: `(Q_{ψ+χ} T)^(χ) = T̂(χ)` for an operator shifting the quasi-momenta by `ψ`. -/
+theorem IsTwistedIntertwiningMap.blochFibre_isotypicProj_comp [NeZero (Fintype.card H : k)]
+    {ψ : AddChar H k} {T : (X → V) →ₗ[k] (Y → W)}
+    (hT : (translation k V H X).IsTwistedIntertwiningMap (translation k W H Y) ψ T) :
+    blochFibre c c' χ ((translation k W H Y).isotypicProj (ψ + χ) ∘ₗ T) = blochFibre c c' χ T :=
+  LinearMap.ext fun v ↦ by
+    rw [blochFibre_apply, LinearMap.comp_apply,
+      isotypicProj_apply_of_mem (hT.mapsTo_isotypic χ (blochWave_mem_isotypic c χ v))]
+    rfl
+
 /-- **The isotypic projection does not change the fibre of an operator commuting with the
 translations**: `(Q_χ T)^(χ) = T̂(χ)`. -/
 theorem IsIntertwiningMap.blochFibre_isotypicProj_comp [NeZero (Fintype.card H : k)]
     {T : (X → V) →ₗ[k] (Y → W)}
     (hT : (translation k V H X).IsIntertwiningMap (translation k W H Y) T) :
-    blochFibre c c' χ ((translation k W H Y).isotypicProj χ ∘ₗ T) = blochFibre c c' χ T :=
-  LinearMap.ext fun v ↦ by
-    rw [blochFibre_apply, LinearMap.comp_apply,
-      isotypicProj_apply_of_mem (mapsTo_isotypic hT χ (blochWave_mem_isotypic c χ v))]
-    rfl
+    blochFibre c c' χ ((translation k W H Y).isotypicProj χ ∘ₗ T) = blochFibre c c' χ T := by
+  simpa using hT.isTwistedIntertwiningMap.blochFibre_isotypicProj_comp (c := c) (c' := c')
+    (χ := χ)
 
 /-- **The trace of an operator on the isotypic component of `χ` is the trace of a fibre**:
 `tr(Q_χ T) = tr (Q_χ T)^(χ)` for every operator `T` on the functions on a finite set with a
