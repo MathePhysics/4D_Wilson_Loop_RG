@@ -116,14 +116,22 @@ theorem Qstep_D0L {inN : GLN → Prop} {log : GLN → Mat} {G : GaugeGroup N} (h
     Pi.smul_apply, smul_smul, mul_inv]
   simp only [Dfine, QpStep_apply, Mcfg_apply_eq_avgM_of_loopsIn (hV.loopsIn y κ) hlog, hplus]
 
+/-- **A block average of a `𝔤`-valued `0`-form with transports in `G` lies in `𝔤`** (Core
+`eq:block-average`): `(2h + 1)⁻⁴ Σ_x Ad_{V(y, x)} λ(x)`, the `Ad_{V(y, x)}` preserving `𝔤`. -/
+theorem _root_.CoreLean.RelativeAverage.blockAvg_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
+    {n : ℕ} [NeZero n] {V : Config N n} {y : Site n} {r : ℕ}
+    (hT : ∀ x, trans V y r x ∈ G.carrier) {lam : Form0 N n} (hlam : ∀ x, lam x ∈ G.lie) :
+    blockAvg V lam y r ∈ G.lie := by
+  rw [blockAvg, ← Nat.cast_pow]
+  exact G.inv_natCast_smul_mem_lie (hG.sum_mem _ fun x _ ↦ G.Ad_mem_lie (hT x) (hlam _)) _
+
 /-- **A block average of `𝔤`-valued `0`-forms with transports in `G` has values in `𝔤`.** -/
 theorem QpStep_mem_lie {G : GaugeGroup N} (hG : G.LieInput) {inN : GLN → Prop}
     {V : Config N (nn h m k j)} (hV : IsRegularStep G inN h j V) {lam : Form0 N (nn h m k j)}
     (hlam : ∀ x, lam x ∈ G.lie) (y : Site (nn h m k (j + 1))) :
     QpStep h m k j V lam y ∈ G.lie := by
-  rw [QpStep_apply, blockAvg, ← Nat.cast_pow]
-  exact G.inv_natCast_smul_mem_lie
-    (hG.sum_mem _ fun x _ ↦ G.Ad_mem_lie (hV.trans_mem y x) (hlam _)) _
+  rw [QpStep_apply]
+  exact blockAvg_mem_lie hG (hV.trans_mem y) hlam
 
 /-- **The covariant derivative of a configuration with values in `G` maps the `𝔤`-valued
 `0`-forms to `𝔤`-valued `1`-forms**, at a real spacing. -/
