@@ -39,8 +39,8 @@ the step commute with `T_p`, `𝓕_𝒪` is a determinant on the coset `𝒪`, a
   the currents of the levels at `U(B)` are, for `B` near `0`.
 * `ZeroCouplingSetting.levelCurrentPairing_levelCurrentGradient`: `⟨c, Θ_𝒪(U)⟩ = ∂_c 𝓕_𝒪(U, 0)[c]`.
 * `ZeroCouplingSetting.levelCurrentGradient_one`: `Θ_𝒪(1) = 0` for a simple group; **sorried**.
-* `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_windowConfig`: the inverses of
-  Core `def:landau-operators`(iv) exist at the levels at `U(B)`; **sorried**.
+* `ZeroCouplingSetting.eventually_landauInvertible_levelUnitData_chainLandauConfig`: the
+  inverses of Core `def:landau-operators`(iv) exist at the levels at `U(B)`; **sorried**.
 
 ## References
 

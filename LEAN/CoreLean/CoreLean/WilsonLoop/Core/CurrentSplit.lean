@@ -26,7 +26,7 @@ in `Core/LevelCurrents.lean`).  Read on the fields of the cosets of `p`, at `U(B
   plus that of `B ↦ Σ_𝒪 ⟨J(U(B)), Θ_𝒪(1)⟩` (`windowCurrentDrift`, the term `⟨j₂, Θ(1)⟩`), with
   the leg `j₁ = ∂_B J(U(B))|_{B=0}` (`windowCurrentLeg`)
   (`eventually_polarisation_windowCurrentLogDet`, from the expansion of the second order along a
-  slice, `fderiv_fderiv_comp_prodMk_of_apply_zero`, the analyticity of `𝓕_𝒪(U(B), c)` along the
+  slice, `fderiv_fderiv_comp_prodMk_eq_of_apply_zero`, the analyticity of `𝓕_𝒪(U(B), c)` along the
   invariant currents and of `J(U(B))`, and the invariance of `J(U(B))`); `Θ_𝒪(1) = 0`
   (`levelCurrentGradient_one`); and the leg is `j₁ = 𝐇(1) A₁` with the linearisation `A₁` of
   `U(B)` (`eventually_windowCurrentLeg_eq_hessLin`);
@@ -323,7 +323,7 @@ admits the step `n + 1`, at every level `j ≤ n` and every label `q`, the polar
 `B ↦ Σ_{𝒪 ≠ ℤp} 𝓕_𝒪(U(B), J(U(B)))` is that of the sum of the vertex `⟨j₁ B, Θ(U(B))⟩`, the loop
 `½ 𝓕_{jj}[j₁ B, j₁ B]` and the drift `⟨J(U(B)), Θ(1)⟩`.
 
-It is the expansion of the second order along a slice (`fderiv_fderiv_comp_prodMk_of_apply_zero`)
+It is the expansion of the second order along a slice (`fderiv_fderiv_comp_prodMk_eq_of_apply_zero`)
 for `(B, c) ↦ 𝓕_𝒪(U(B), c)` on the invariant currents, which is real analytic at `0`
 (`eventually_analyticAt_levelCurrentLogDet_windowConfig`) and vanishes at `c = 0`
 (`levelCurrentLogDet_zero`), along `B ↦ J(U(B))`, which is an invariant current near `0`
@@ -385,44 +385,27 @@ theorem eventually_polarisation_windowCurrentLogDet [ConnectedSpace G.carrier] :
       simp only [H, hU0]
     have hdiff1 : DifferentiableAt ℝ (F 1) 0 := by
       simpa only [hU0] using hdiff.self_of_nhds
-    -- the vertex, the loop and the drift through `F`
-    have hV : (fun B ↦ fderiv ℝ (fun c ↦ H (B, c)) 0 (leg B)) =ᶠ[𝓝 0]
-        fun B ↦ P.levelCurrentPairing n m j hj (leg B) (Θ O (P.windowConfig n m q B)) := by
+    -- the vertex, the loop and the drift of `H` along `g` are those of `Θ` and `𝓕_{jj}`
+    have heq : (fun B ↦ fderiv ℝ (fun c ↦ H (B, c)) 0 (fderiv ℝ g 0 B) +
+        (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ fun c ↦ H (0, c)) 0 (fderiv ℝ g 0 B) (fderiv ℝ g 0 B) +
+        fderiv ℝ (fun c ↦ H (0, c)) 0 (g B)) =ᶠ[𝓝 0] fun B ↦
+          P.levelCurrentPairing n m j hj (leg B) (Θ O (P.windowConfig n m q B)) +
+            2⁻¹ * P.levelCurrentHessian n m j hj q O (leg B) (leg B) +
+              P.levelCurrentPairing n m j hj (g B) (Θ O 1) := by
       filter_upwards [hdiff] with B hB
-      exact (P.levelCurrentPairing_levelCurrentGradient hB (leg B)).symm
-    have hLp : (fun B ↦ (2 : ℝ)⁻¹ • fderiv ℝ (fderiv ℝ fun c ↦ H (0, c)) 0 (leg B) (leg B)) =
-        fun B ↦ 2⁻¹ * P.levelCurrentHessian n m j hj q O (leg B) (leg B) := by
-      rw [hF1]
-      rfl
-    have hDr : (fun B ↦ fderiv ℝ (fun c ↦ H (0, c)) 0 (g B)) =
-        fun B ↦ P.levelCurrentPairing n m j hj (g B) (Θ O 1) := by
-      rw [hF1]
-      funext B
-      exact (P.levelCurrentPairing_levelCurrentGradient hdiff1 (g B)).symm
-    -- their regularity
-    have hVc : ContDiffAt ℝ 2
-        (fun B ↦ P.levelCurrentPairing n m j hj (leg B) (Θ O (P.windowConfig n m q B))) 0 :=
-      ((ContDiffAt.fderiv (f := fun B c ↦ H (B, c)) (g := fun _ ↦ 0) hH contDiffAt_const
-        (by norm_num)).clm_apply leg.contDiff.contDiffAt).congr_of_eventuallyEq hV.symm
-    have hLpc : ContDiffAt ℝ 2
-        (fun B ↦ 2⁻¹ * P.levelCurrentHessian n m j hj q O (leg B) (leg B)) 0 :=
-      contDiffAt_const.mul
-        (((ContinuousLinearMap.contDiff _).comp leg.contDiff).clm_apply leg.contDiff).contDiffAt
-    have hDrc : ContDiffAt ℝ 2 (fun B ↦ P.levelCurrentPairing n m j hj (g B) (Θ O 1)) 0 :=
-      hDr ▸ (ContinuousLinearMap.contDiff _).contDiffAt.comp 0 hg
+      refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
+      · exact (P.levelCurrentPairing_levelCurrentGradient hB (leg B)).symm
+      · rw [hF1]
+        rfl
+      · rw [hF1]
+        exact (P.levelCurrentPairing_levelCurrentGradient hdiff1 (g B)).symm
     have hHg : ContDiffAt ℝ 2 H ((0 : Fin 4 × Site ((P.chainScales n m).cellNum (n + 1)) →
         LieSpace G.lieInput_of_compactSpace), g 0) := by
       rw [hg0]
       exact hH2
-    have hl : ContDiffAt ℝ 2 (fun B ↦ (B, g B)) 0 := contDiffAt_id.prodMk hg
-    refine ⟨hHg.comp (g := H) (f := fun B ↦ (B, g B)) 0 hl, (hVc.add hLpc).add hDrc, ?_⟩
-    refine (fderiv_fderiv_comp_prodMk_of_apply_zero hH hH0 hg hg0).trans ?_
-    rw [show fderiv ℝ g 0 = leg from rfl]
-    change polarisation _ + polarisation _ + polarisation _ = _
-    rw [polarisation_congr hV, hLp, hDr, ← polarisation_add hVc hLpc,
-      ← polarisation_add ?_ hDrc]
-    · rfl
-    · exact hVc.add hLpc
+    exact ⟨hHg.comp (g := H) (f := fun B ↦ (B, g B)) 0 (contDiffAt_id.prodMk hg),
+      (contDiffAt_vertex_add_loop_add_drift hH hg).congr_of_eventuallyEq heq.symm,
+      (fderiv_fderiv_comp_prodMk_eq_of_apply_zero hH hH0 hg hg0).trans (polarisation_congr heq)⟩
   -- the sum over the cosets
   have hsum : (fun B ↦ P.windowCurrentVertex n m j hj q B + P.windowCurrentLoop n m j hj q B +
       P.windowCurrentDrift n m j hj q B) = fun B ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs,

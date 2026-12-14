@@ -18,11 +18,13 @@ Supplement `S-prop:current-terms`(c): `⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, 
 ## Main statements
 
 * `fderiv_fderiv_clm_apply_apply`: the second-order Leibniz rule for `y ↦ Φ y (a y)`.
-* `fderiv_fderiv_sum`: the second derivative of a finite sum.
+* `fderiv_fderiv_add`, `fderiv_fderiv_sum`: the second derivative of a sum.
 * `ContinuousLinearMap.fderiv_fderiv_comp_left_apply`,
   `ContinuousLinearMap.fderiv_fderiv_comp_right_apply`: `D²(L ∘ f) = L ∘ D²f` and
   `D²(g ∘ L)(x)[u, v] = D²g(L x)[L u, L v]`.
-* `fderiv_fderiv_comp_prodMk_of_apply_zero`: the vertex, the loop and the drift.
+* `fderiv_fderiv_comp_prodMk_of_apply_zero`: the vertex, the loop and the drift;
+  `contDiffAt_vertex_add_loop_add_drift`, `fderiv_fderiv_comp_prodMk_eq_of_apply_zero`: their sum
+  is of class `C²` at `0`, with the second derivative of `B ↦ H(B, g B)`.
 -/
 
 open Filter ContinuousLinearMap
@@ -61,6 +63,18 @@ theorem fderiv_fderiv_clm_apply_apply {Φ : E → F →L[𝕜] G} {a : E → F} 
     ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
     ContinuousLinearMap.coe_flipₗᵢ]
   abel
+
+/-- **The second derivative of a sum** of two functions of class `C²` at `x` is the sum of their
+second derivatives. -/
+theorem fderiv_fderiv_add {f g : E → F} {x : E} (hf : ContDiffAt 𝕜 2 f x)
+    (hg : ContDiffAt 𝕜 2 g x) :
+    fderiv 𝕜 (fderiv 𝕜 fun y ↦ f y + g y) x =
+      fderiv 𝕜 (fderiv 𝕜 f) x + fderiv 𝕜 (fderiv 𝕜 g) x := by
+  have h : fderiv 𝕜 (fun y ↦ f y + g y) =ᶠ[𝓝 x] fun y ↦ fderiv 𝕜 f y + fderiv 𝕜 g y :=
+    ((hf.eventually_differentiableAt (by norm_num)).and
+      (hg.eventually_differentiableAt (by norm_num))).mono fun y hy ↦ fderiv_add hy.1 hy.2
+  rw [h.fderiv_eq]
+  exact fderiv_fun_add (hf.differentiableAt_fderiv le_rfl) (hg.differentiableAt_fderiv le_rfl)
 
 /-- **The second derivative of a finite sum** of functions of class `C²` at `x` is the sum of
 their second derivatives: `iteratedFDeriv_fun_sum_apply` in the order `2`. -/
@@ -208,5 +222,47 @@ theorem fderiv_fderiv_comp_prodMk_of_apply_zero {H : E × F → G} {g : E → F}
   simp only [map_add, add_apply, hslice, zero_add]
   rw [hsymm (0, L u) (v, 0)]
   abel
+
+/-- **The vertex, the loop and the drift are of class `C²`**: for `H : E × F → G` of class `C³` at
+`0` and `g : E → F` of class `C²` at `0`, the sum
+`B ↦ ∂₂H(B, 0)[g'(0) B] + ½ ∂₂²H(0, 0)[g'(0) B, g'(0) B] + ∂₂H(0, 0)[g B]` of
+`fderiv_fderiv_comp_prodMk_of_apply_zero` is of class `C²` at `0`. -/
+theorem contDiffAt_vertex_add_loop_add_drift {H : E × F → G} {g : E → F}
+    (hH : ContDiffAt 𝕜 3 H 0) (hg : ContDiffAt 𝕜 2 g 0) :
+    ContDiffAt 𝕜 2 (fun B ↦ fderiv 𝕜 (fun c ↦ H (B, c)) 0 (fderiv 𝕜 g 0 B) +
+      (2 : 𝕜)⁻¹ • fderiv 𝕜 (fderiv 𝕜 fun c ↦ H (0, c)) 0 (fderiv 𝕜 g 0 B) (fderiv 𝕜 g 0 B) +
+      fderiv 𝕜 (fun c ↦ H (0, c)) 0 (g B)) 0 := by
+  set L := fderiv 𝕜 g 0
+  have hV : ContDiffAt 𝕜 2 (fun B ↦ fderiv 𝕜 (fun c ↦ H (B, c)) 0 (L B)) 0 :=
+    (ContDiffAt.fderiv (f := fun B c ↦ H (B, c)) (g := fun _ ↦ 0) hH contDiffAt_const
+      (by norm_num)).clm_apply L.contDiff.contDiffAt
+  have hQ : ContDiffAt 𝕜 2
+      (fun B ↦ fderiv 𝕜 (fderiv 𝕜 fun c ↦ H (0, c)) 0 (L B) (L B)) 0 :=
+    (((ContinuousLinearMap.contDiff _).comp L.contDiff).clm_apply L.contDiff).contDiffAt
+  exact (hV.add (contDiffAt_const.smul hQ)).add
+    ((ContinuousLinearMap.contDiff _).contDiffAt.comp 0 hg)
+
+/-- **Vertex, loop and drift, as one function**: under the hypotheses of
+`fderiv_fderiv_comp_prodMk_of_apply_zero`, the second derivative at `0` of `B ↦ H(B, g B)` is that
+of `B ↦ ∂₂H(B, 0)[g'(0) B] + ½ ∂₂²H(0, 0)[g'(0) B, g'(0) B] + ∂₂H(0, 0)[g B]`. -/
+theorem fderiv_fderiv_comp_prodMk_eq_of_apply_zero {H : E × F → G} {g : E → F}
+    (hH : ContDiffAt 𝕜 3 H 0) (hH0 : ∀ᶠ B in 𝓝 0, H (B, 0) = 0) (hg : ContDiffAt 𝕜 2 g 0)
+    (hg0 : g 0 = 0) :
+    fderiv 𝕜 (fderiv 𝕜 fun B ↦ H (B, g B)) 0 =
+      fderiv 𝕜 (fderiv 𝕜 fun B ↦ fderiv 𝕜 (fun c ↦ H (B, c)) 0 (fderiv 𝕜 g 0 B) +
+        (2 : 𝕜)⁻¹ • fderiv 𝕜 (fderiv 𝕜 fun c ↦ H (0, c)) 0 (fderiv 𝕜 g 0 B) (fderiv 𝕜 g 0 B) +
+        fderiv 𝕜 (fun c ↦ H (0, c)) 0 (g B)) 0 := by
+  set L := fderiv 𝕜 g 0
+  have hV : ContDiffAt 𝕜 2 (fun B ↦ fderiv 𝕜 (fun c ↦ H (B, c)) 0 (L B)) 0 :=
+    (ContDiffAt.fderiv (f := fun B c ↦ H (B, c)) (g := fun _ ↦ 0) hH contDiffAt_const
+      (by norm_num)).clm_apply L.contDiff.contDiffAt
+  have hP : ContDiffAt 𝕜 2
+      (fun B ↦ (2 : 𝕜)⁻¹ • fderiv 𝕜 (fderiv 𝕜 fun c ↦ H (0, c)) 0 (L B) (L B)) 0 :=
+    contDiffAt_const.smul
+      (((ContinuousLinearMap.contDiff _).comp L.contDiff).clm_apply L.contDiff).contDiffAt
+  have hD : ContDiffAt 𝕜 2 (fun B ↦ fderiv 𝕜 (fun c ↦ H (0, c)) 0 (g B)) 0 :=
+    (ContinuousLinearMap.contDiff _).contDiffAt.comp 0 hg
+  rw [fderiv_fderiv_comp_prodMk_of_apply_zero hH hH0 hg hg0, fderiv_fderiv_add (hV.add hP) hD,
+    fderiv_fderiv_add hV hP]
 
 end Slice

@@ -59,7 +59,7 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   element of the `ℓ²` space of such forms (`LieSpace.L2`), read as one of upstream's `1`-forms by
   `LieSpace.valForm1L2`, so that `𝓕_{jj}` is a second derivative.  The source's pairing
   `⟨j, j'⟩ = Σ η⁴ tr j j'` (`ConcretePairing.pairForm1` at `η = a₀`) is `η⁴` times the `ℓ²`
-  scalar product, so that `Θ` is `η⁻⁴` times the `ℓ²` gradient (`gradient_currentLogDet`).
+  scalar product, so that `Θ` is `η⁻⁴` times the `ℓ²` gradient (`gradient_currentLogDetOn`).
 * **The determinants are those of the blocks.**  `𝓕_𝒪` is defined with the determinants of the
   blocks `Γ_𝒪` (`Representation.blochBlockMap`, compressions), as `blochLogNormalisation` is with
   their Gaussian integrals; at data invariant under `T_p` and positive forms the two agree
@@ -70,9 +70,10 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   source's `K` (`stepGamma_current`, where the inverses exist: `PairConcrete.Data.LandauInvertible`,
   `stepUnitForm_current_eq_unitForm`), so `𝓕_𝒪(U, J(U))` and `Θ` do not depend on the choice; the
   antisymmetric part of the source's form is `⟨D(i[φ_{A'}, φ_A]), j⟩`
-  (`PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap`).  Informally it vanishes on the
-  currents `j` with `D^T j = 0`, among which the leg `j₁ = Q^T Δ B` of step (c) along which the
-  source evaluates `𝓕_{jj}`; this is not proved here.
+  (`PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap`).  At `U = 1` it vanishes on
+  the currents `𝐇(1) A₁` (`PairConcrete.Data.hessianDifferenceForm_apply_swap_of_U_eq_one`, in
+  `Core/HessianDifferenceOne.lean`), among which the leg `j₁` of step (c) along which the source
+  evaluates `𝓕_{jj}` (`ZeroCouplingSetting.eventually_windowCurrentLeg_eq_hessLin`).
 
 ## References
 
