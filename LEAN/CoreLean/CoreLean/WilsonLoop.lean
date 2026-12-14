@@ -686,6 +686,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.Deriv.Slope
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Add
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Analytic
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Covariant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Curry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.EquivGerm
@@ -800,6 +801,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.IsMinOn
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.Properties
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.BilinearForm.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormExtend
@@ -901,8 +903,9 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochOneLoop
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochTrace
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.CharacterConvolution
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Complexification
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
-import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.FieldExtend
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ExtendSingle
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Irreducible
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic

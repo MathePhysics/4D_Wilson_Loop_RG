@@ -1,6 +1,7 @@
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.RepresentationTheory.Character
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.ContinuousLinearEquiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Equiv
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.IsContinuous
 
@@ -110,9 +111,7 @@ variable {μ}
 `ρ h (⨍ ρ g dμ(g)) = ⨍ ρ (h g) dμ(g) = ⨍ ρ g dμ(g)`.  No continuity is needed. -/
 theorem average_mem_invariants [MeasurableMul G] [μ.IsMulLeftInvariant] (u : U) :
     ρ.average μ u ∈ ρ.invariants := fun h ↦ by
-  let L := ContinuousLinearEquiv.arrowCongr (.refl 𝕜 U)
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv 𝕜 U
-      (ρ.asGroupHom h)).toContinuousLinearEquiv
+  let L := ContinuousLinearEquiv.arrowCongr (.refl 𝕜 U) (ρ.toContinuousLinearEquiv h)
   have hL (X : U →L[𝕜] U) (v : U) : L X v = ρ h (X v) := rfl
   have hint : ⨍ g, L (LinearMap.toContinuousLinearMap (ρ g)) ∂μ =
       ⨍ g, LinearMap.toContinuousLinearMap (ρ g) ∂μ := by
