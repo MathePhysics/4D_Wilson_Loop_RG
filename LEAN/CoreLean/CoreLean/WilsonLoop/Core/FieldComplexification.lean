@@ -23,9 +23,9 @@ of an operator are sums of the traces of its complex Bloch fibres
 
 * `isComplexification_siteTranslationRep`, `isComplexification_bondTranslationRep`: they
   complexify the translations of the `𝔤`-valued `ℓ²` forms.
-* `extendHom_compressL2_eq`, `extendHom_compressForm1L2_eq`: the complex extension of the
-  compression of a complex linear map which preserves the `𝔤`-valued functions is the map itself
-  on the `𝔤^c`-valued functions.
+* `extendHom_compressL2_eq`, `extendHom_compressForm1L2_eq`, `extendHom_compressForm01L2_eq`: the
+  complex extension of the compression of a complex linear map which preserves the `𝔤`-valued
+  functions is the map itself on the `𝔤^c`-valued functions.
 -/
 
 namespace CoreLean
@@ -125,6 +125,20 @@ theorem extendHom_compressForm1L2_eq {S : Form1 N n →ₗ[ℂ] Form1 N n'}
   extendHom_compressL2_eq hG
     (T := (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n')).symm.toLinearMap ∘ₗ
       S ∘ₗ (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n)).toLinearMap)
+    (fun f k ↦ hS f k.1 k.2) fun F k ↦ hT' F k.1 k.2
+
+/-- **The complex extension of the compression of a complex linear map from `0`-forms to
+`1`-forms** which preserves the `𝔤`-valued forms is the map itself on the `𝔤^c`-valued forms
+(`extendHom_compressL2_eq`, read through the currying of upstream's `Form1`). -/
+theorem extendHom_compressForm01L2_eq {S : Form0 N n →ₗ[ℂ] Form1 N n'}
+    (hS : ∀ f μ x, S (LieSpace.valL2 hG (Site n) f) μ x ∈ G.lie)
+    {T' : (Site n → G.lieCSubmodule hG) →ₗ[ℂ] (Fin 4 × Site n' → G.lieCSubmodule hG)}
+    (hT' : ∀ F μ x, (T' F (μ, x) : Matrix (Fin N) (Fin N) ℂ) = S (fun x ↦ F x) μ x) :
+    (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2).extendHom
+      (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2)
+      (LieSpace.compressForm01L2 hG (S.restrictScalars ℝ)) = T' :=
+  extendHom_compressL2_eq hG
+    (T := (LinearEquiv.curry ℂ (Matrix (Fin N) (Fin N) ℂ) (Fin 4) (Site n')).symm.toLinearMap ∘ₗ S)
     (fun f k ↦ hS f k.1 k.2) fun F k ↦ hT' F k.1 k.2
 
 end Compress

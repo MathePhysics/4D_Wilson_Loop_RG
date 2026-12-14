@@ -35,13 +35,16 @@ A stencil, an operator `(T f)(i', x) = Σ_p Σ_i A(p, i', i) f(i, x + v_p)` of f
 coefficients which do not depend on the torus (`stencilOp`), has a finitely supported limit kernel
 in charts which are affine in integer coordinates (`exists_hasLimitKernel_stencilOp`,
 `Core/TorusStencil.lean`), as the charts of the levels are
-(`exists_hasLimitKernel_towerBondChart_stencilOp`).
+(`exists_hasLimitKernel_towerBondChart_stencilOp`; from the sites to the bonds,
+`exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd`).
 
 For the complex extensions of the operators of the levels at `U = 1`, `Q̃_j(1)`, `D̄_j(1)` and
 `h(1)`, with the actions of the top lattice of the scope `TowerAction`, the locality is the input.
 For `h(1)` it is that of the Hessian `𝐇(1)`: `h(1) = 𝐇(1)`, since the current vanishes at `U = 1`
 (`chainGaugeInvariantHessian_one_eq_levelHessian`), and `𝐇(1) = ∂^T ∂` is a stencil
-(`extend_levelHessian_one`).  For `Q̃_j(1)` and `D̄_j(1)` it is still sorried.
+(`extend_levelHessian_one`).  `D̄_j(1)` is the gradient of the level, a stencil too
+(`chainLevelGaugeAction_one`, `extend_covariantDerivative_one`).  For `Q̃_j(1)`, from one level to
+the next, it is still sorried.
 
 ## Main definitions
 
@@ -54,13 +57,16 @@ For `h(1)` it is that of the Hessian `𝐇(1)`: `h(1) = 𝐇(1)`, since the curr
 * `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.add`, `HasFibreSymbol.smul`.
 * `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol;
   `continuous_kernelSymbol`.
-* `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_stencilOp`: a stencil on the bonds of a
-  level has a finitely supported limit kernel (`exists_hasLimitKernel_stencilOp`).
+* `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_stencilOp`,
+  `ZeroCouplingSetting.exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd`: a stencil on
+  the bonds of a level, or from its sites to its bonds, has a finitely supported limit kernel
+  (`exists_hasLimitKernel_stencilOp`).
+* `ZeroCouplingSetting.chainLevelGaugeAction_one`: `D̄_j(1)` is the gradient of the level.
 * `ZeroCouplingSetting.isIntertwiningMap_translation_complexChainLevelStep_one`, … : the complex
   extensions of `Q̃_j(1)`, `D̄_j(1)` and `h(1)` commute with the translations of `T^{(n+1)}`.
 * `ZeroCouplingSetting.chainGaugeInvariantHessian_one_eq_levelHessian`: `h(1) = 𝐇(1)`.
-* `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one`,
-  `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelGaugeAction_one` (sorried),
+* `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelStep_one` (sorried),
+  `ZeroCouplingSetting.exists_hasLimitKernel_chainLevelGaugeAction_one`,
   `ZeroCouplingSetting.exists_hasLimitKernel_levelHessian_one`: `Q̃_j(1)`, `D̄_j(1)` and
   `𝐇(1)` are local, with the same kernel on the large tori; so is `h(1)`
   (`ZeroCouplingSetting.exists_hasLimitKernel_chainGaugeInvariantHessian_one`).
@@ -278,15 +284,47 @@ theorem exists_hasLimitKernel_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
         (fun m ↦ P.complexChainLevelStep n m 1 j) κ := by
   sorry
 
+/-- **A stencil from the sites to the bonds of a level has a limit kernel of finite range**, in the
+charts of the sites and of the bonds of the level (`towerChart`, `towerBondChart`): the stencil
+acts on the fields `Unit × Site` with one component, read on the fields on the sites
+(`HasLimitKernel.comp_funLeft_snd`, `exists_hasLimitKernel_stencilOp`). -/
+theorem exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd (n j : ℕ) (hj : j ≤ n + 1)
+    {Q V W : Type*} [Fintype Q] [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (v : Q → Fin 4 → ℤ) (A : Q → Fin 4 → Unit → V →ₗ[ℂ] W) :
+    ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
+      HasLimitKernel atTop (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
+        (fun m ↦ stencilOp (fun q μ ↦ (v q μ : ZMod (P.levelSize n m j))) A ∘ₗ
+          LinearMap.funLeft ℂ V Prod.snd) κ := by
+  obtain ⟨S, κ, hS, hκ⟩ := exists_hasLimitKernel_stencilOp
+    (P.tendsto_chainScales_cellNum n (n + 1)) (fun m ↦ P.pow_mul_cellNum_eq_levelSize n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj)
+    (fun m ↦ P.towerChart_isAffineIntChart n m j hj) v A
+  exact ⟨S, _, fun k hk ↦ funext₂ fun _ _ ↦ by rw [hS k hk]; rfl, hκ.comp_funLeft_snd⟩
+
+/-- **At `U = 1` the coarse gauge action of the level `j` is the gradient** of the `𝔤`-valued
+`0`-forms of the level, at its spacing `L^j`: the averaged configuration `M^j(1) = 1` is trivial
+(`MultiscaleAverages.Mpow_inBall_one`). -/
+theorem chainLevelGaugeAction_one {n j : ℕ} (hj : j ≤ n + 1) (m : ℕ) :
+    P.chainLevelGaugeAction n m 1 j =
+      covariantDerivative G.lieInput_of_compactSpace (((L : ℝ) ^ j : ℝ) : ℂ) 1 := by
+  rw [chainLevelGaugeAction, levelGaugeAction, towerConfig, Config.cast_one,
+    MultiscaleAverages.Mpow_inBall_one (P.le_chainScales_k m hj),
+    ← (P.chainScales n m).L_eq_two_mul_blockRadius_add_one, chainScales_L]
+  push_cast
+  rfl
+
 /-- **The coarse gauge action `D̄_j(1)` is local, with the same kernel on all the large tori**
 (Supplement `S-sec:symbols`, "Symbols"), from the sites to the bonds of the level `j ≤ n + 1`
-(`towerChart`, `towerBondChart`): at `U = 1` it is the coarse gradient composed with the straight
-block averages, as in `exists_hasLimitKernel_chainLevelStep_one`. -/
+(`towerChart`, `towerBondChart`): at `U = 1` it is the gradient `∂` of the `0`-forms of the level
+at its spacing `L^j` (`chainLevelGaugeAction_one`), a stencil (`extend_covariantDerivative_one`),
+which couples a site only with its nearest neighbours. -/
 theorem exists_hasLimitKernel_chainLevelGaugeAction_one (n j : ℕ) (hj : j ≤ n + 1) :
     ∃ (S : Finset (Fin 4 → ℤ)) (κ : (Fin 4 → ℤ) → _), (∀ k ∉ S, κ k = 0) ∧
       HasLimitKernel atTop (fun m ↦ P.towerChart n m j hj) (fun m ↦ P.towerBondChart n m j hj)
         (fun m ↦ P.complexChainLevelGaugeAction n m 1 j) κ := by
-  sorry
+  simp only [complexChainLevelGaugeAction, P.chainLevelGaugeAction_one hj,
+    extend_covariantDerivative_one]
+  exact P.exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd n j hj _ _
 
 /-- **At `U = 1` the gauge invariant Hessian of the chain is the Hessian**: `h(1) = 𝐇(1)`
 (`gaugeInvariantHessian_one`), on the fine lattice of the tower. -/

@@ -31,6 +31,8 @@ fibre of each operator at `U = 1` is its infinite-volume symbol".
 
 ## Main statements
 
+* `HasLimitKernel.comp_funLeft_snd`: a limit kernel on the fields on `Unit × X` is one on the
+  fields on `X`.
 * `hasLimitKernel_stencilOp`: a stencil has the limit kernel `stencilKernel`.
 * `exists_finset_stencilKernel_eq_zero`: `stencilKernel` has finite support;
   `exists_hasLimitKernel_stencilOp`.
@@ -83,6 +85,27 @@ def HasLimitKernel (c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m))
     (c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m))
     (T : ∀ m, (X m → V) →ₗ[k] (Y m → W)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[k] W) : Prop :=
   ∀ᶠ m in l, ∀ h d' d, chartKernel (c m) (c' m) (T m) h d' d = κ (fun i ↦ (h i).valMinAbs) d' d
+
+section Unit
+
+attribute [local instance] AddAction.prodSnd
+
+/-- **A limit kernel on `Unit × X` is one on `X`** (`chartKernel_comp_funLeft_snd`): if `T` acting
+on the fields on `Unit × X m` has the limit kernel `κ` in the charts `c m` read on `Unit × X m`
+(`FundamentalChart.prodSnd`), then `T ∘ (f ↦ f ∘ Prod.snd)`, acting on the fields on `X m`, has
+the limit kernel `κ` in the charts `c m`.  The stencils of the fields on the sites, such as the
+gradient of the `0`-forms, are read on the fields `Unit × X → V` with one component. -/
+theorem HasLimitKernel.comp_funLeft_snd
+    {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
+    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
+    {T : ∀ m, (Unit × X m → V) →ₗ[k] (Y m → W)} {κ : (Fin d → ℤ) → D' → Unit × D → V →ₗ[k] W}
+    (h : HasLimitKernel l (fun m ↦ (c m).prodSnd Unit) c' T κ) :
+    HasLimitKernel l c c' (fun m ↦ T m ∘ₗ LinearMap.funLeft k V Prod.snd)
+      fun k' d' d ↦ κ k' d' ((), d) := by
+  filter_upwards [h] with m hm a d' d
+  rw [chartKernel_comp_funLeft_snd, hm]
+
+end Unit
 
 end LimitKernel
 

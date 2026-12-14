@@ -4,25 +4,30 @@ import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.TorusStencil
 
 /-!
-# The Hessian at `U = 1` is a stencil
+# The differences and the Hessian at `U = 1` are stencils
 
-At the trivial configuration the differences of the lattice are plain differences, and the
-Hessian of the Wilson action is `𝐇(1) = ∂^T ∂` (upstream's `RetainedUnit.hessLin_oneC`; Core
-`def:hessian`, `def:differences`): finite difference operators with integer coefficients which do
-not depend on the torus, stencils (`scalarStencilOp`) with integer shifts.  So is the complex
+At the trivial configuration the differences of the lattice are plain differences, the
+covariant derivative of the `0`-forms is the gradient `∂` (`D0L_one_apply`), and the Hessian of
+the Wilson action is `𝐇(1) = ∂^T ∂` (upstream's `RetainedUnit.hessLin_oneC`; Core `def:hessian`,
+`def:differences`): finite difference operators with coefficients which do not depend on the
+torus, stencils (`scalarStencilOp`) with integer shifts.  So is the complex
 extension of the Hessian of the `𝔤`-valued forms (`levelHessian`), on the `𝔤^c`-valued forms
-(`extend_levelHessian_one`).  This is the input of the locality of `𝐇(1)` in Supplement
-`S-sec:symbols`, "Symbols".
+(`extend_levelHessian_one`), and so is that of the covariant derivative, read on the fields with
+one component (`extend_covariantDerivative_one`).  This is the input of the locality of `𝐇(1)`
+and of the coarse gauge actions `D̄_j(1)` in Supplement `S-sec:symbols`, "Symbols".
 
 ## Main definitions
 
 * `unitShift σ`: the shifts `0` and `σ e_ρ` of the differences.
-* `d1Coeff`, `ds2Coeff`: the coefficients of `∂` on the `1`-forms and of `∂^T` on the `2`-forms.
+* `d0Coeff`, `d1Coeff`, `ds2Coeff`: the coefficients of `∂` on the `0`-forms and the `1`-forms
+  and of `∂^T` on the `2`-forms.
 * `hessShift`, `hessCoeff`: the shifts and the coefficients of `𝐇(1) = ∂^T ∂`.
 
 ## Main statements
 
-* `D1_one_apply`, `Ds2_one_apply`: `∂` and `∂^T` are stencils.
+* `D0L_one_apply`, `D1_one_apply`, `Ds2_one_apply`: `∂` and `∂^T` are stencils.
+* `extend_covariantDerivative_one`: so is the complex extension of `covariantDerivative hG a 1`,
+  on the fields `Unit × Site n`.
 * `hessLin_one_apply`: `𝐇(1)` is the stencil of the shifts `hessShift` and the coefficients
   `hessCoeff`.
 * `extend_levelHessian_one`: so is the complex extension of `levelHessian hG 1`.
@@ -60,6 +65,22 @@ theorem intCast_unitShift_some (σ : ℤ) (ρ : Fin 4) :
   · subst h
     simp [unitShift, unit]
   · simp [unitShift, unit, h]
+
+/-- **The coefficients of the gradient `∂` of the `0`-forms**, read on the fields with one
+component: `(∂λ)_μ(x) = λ(x + e_μ) - λ(x)`. -/
+def d0Coeff : Option (Fin 4) → Fin 4 → Unit → ℝ
+  | none, _, _ => -1
+  | some ρ, μ, _ => if ρ = μ then 1 else 0
+
+/-- **The covariant derivative at `U = 1` is a stencil**, the gradient at the spacing `a`, on the
+fields `Unit × Site n` with one component (Core `def:differences`(i)). -/
+theorem D0L_one_apply (a : ℝ) (l : Form0 N n) (μ : Fin 4) (x : Site n) :
+    SequenceOperators.D0L (a : ℂ) (1 : Config N n) l μ x = scalarStencilOp ℂ
+      (fun p μ ↦ (unitShift 1 p μ : ZMod n)) (a⁻¹ • d0Coeff) (fun b : Unit × Site n ↦ l b.2)
+        (μ, x) := by
+  rw [scalarStencilOp_apply, Fintype.sum_option]
+  simp [SequenceOperators.D0L, D0, Dfw, d0Coeff, intCast_unitShift_none, intCast_unitShift_some,
+    ← Complex.coe_smul, sub_eq_add_neg, add_comm]
 
 /-- **The coefficients of the differential `∂` of the `1`-forms**: `(∂A)_{μν}(x)` is
 `A_ν(x + e_μ) - A_μ(x + e_ν) + A_μ(x) - A_ν(x)`. -/
@@ -99,6 +120,22 @@ theorem Ds2_one_apply (F : Form2 N n) (μ : Fin 4) (x : Site n) :
   rw [neg_add_eq_sub, eq_sub_iff_add_eq, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun ν _ ↦ ?_
   split_ifs <;> abel
+
+/-- **The complex extension of the covariant derivative of the `𝔤`-valued `0`-forms at `U = 1` is
+a stencil**, the gradient at the spacing `a` on the `𝔤^c`-valued fields `Unit × Site n`
+(`D0L_one_apply`, `extendHom_compressForm01L2_eq`). -/
+theorem extend_covariantDerivative_one [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (a : ℝ) :
+    (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2).extendHom
+        (RealForm.piLp (fun _ ↦ LieSpace.realForm hG) 2)
+        (covariantDerivative hG (a : ℂ) (1 : Config N n)) =
+      scalarStencilOp ℂ (fun p μ ↦ (unitShift 1 p μ : ZMod n)) (a⁻¹ • d0Coeff) ∘ₗ
+        LinearMap.funLeft ℂ _ Prod.snd := by
+  refine extendHom_compressForm01L2_eq hG (fun f μ x ↦ ?_) fun F μ x ↦ ?_
+  · rw [D0L_one_apply]
+    apply scalarStencilOp_apply_mem (M := G.lieSubmodule hG)
+    exact fun b ↦ LieSpace.valL2_apply_mem f b.2
+  · simp only [LinearMap.comp_apply, D0L_one_apply, scalarStencilOp_apply,
+      LinearMap.funLeft_apply, Submodule.coe_sum, Submodule.coe_smul_of_tower]
 
 /-! ### The Hessian at `U = 1` -/
 
