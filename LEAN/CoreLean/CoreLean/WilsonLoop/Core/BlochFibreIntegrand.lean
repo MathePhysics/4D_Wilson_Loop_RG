@@ -35,6 +35,7 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
 
 * `blochFibreIntegrand σ e b A q χ`: the one-loop integrand of the Bloch form of `A` at the
   fibre `χ` and the plane wave of `q`, for a block inverse `b` of `A(0)`.
+* `HasPlaneWaveFibreSum F q g`: `F` has the sum `g` over the fibres at the plane wave of `q`.
 
 ## Main statements
 
@@ -42,8 +43,11 @@ at the plane wave of a label `q` of momentum `p`, on every torus `(ℤ/K)^4`:
   backgrounds.
 * `planeWaveSymbol_sum_log_det_blochBlockMap`: `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)`.
 * `blochFibreIntegrand_comp_planeWaveAverage`: the integrand of `A ∘ P_q` is that of `A`.
-* `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: **the symbol of `r G ∘ P_q` is
-  `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`**.
+* `HasPlaneWaveFibreSum.add`, `HasPlaneWaveFibreSum.const_mul`, `HasPlaneWaveFibreSum.congr`:
+  the sums over the fibres are stable under sums, multiples and equality near `0`.
+* `hasPlaneWaveFibreSum_sum_log_det`: **`G ∘ P_q` has the one-loop integrand as sum over the
+  fibres**, and `planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det`: the symbol of `r G ∘ P_q`
+  is `K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜(χ)`.
 * `planeWaveSymbol_eq_torusMean_of_eventually_eq_sum_log_det`: **the symbol of `r G ∘ P_q` is the
   mean over the momenta of the torus of the one-loop integrand**, the identity behind
   `S-lem:infinite-volume` for the bare functional (`S-prop:bare-polarisation`) and the
@@ -210,13 +214,84 @@ theorem blochFibreIntegrand_comp_planeWaveAverage {A : (Fin 4 × Site K → E) �
     conjTranspose_planeWaveMatrix_mul_transpose_mul_mul_planeWaveMatrix
       (translationAverage_mulVec_planeWaveField _ fun _ hs ↦ AddChar.mem_ker.1 hs)]
 
-/-- **The symbol of a multiple of a coset sum of `log det` is the sum of the one-loop integrands
-over the fibres off `ℤψ_q`** (Supplement `S-sec:symbols`, "Symbols"): let `A` be a family of
-operators of class `C²` at `0`, which commutes with `T_p` on the fields of the cosets `P_q B` near
-`0`, `b` an operator commuting with `T_p` which inverts `A(0)` on the blocks `𝒪 ≠ ℤp`, and
-`F = r Σ_{𝒪 ≠ ℤp} log det A(P_q B)_𝒪` near `0`.  Then
-`Π̂_F(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜_A(χ)` (`planeWaveSymbol_sum_log_det_blochBlockMap`,
+/-! ### Functions with a sum over the fibres -/
+
+/-- **`F` has the sum `g` over the fibres at the plane wave of `q`** (Supplement `S-sec:symbols`,
+"Symbols": `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): `F` is of class `C²` at `0`, and its symbol
+at the plane wave of `q` is `Π̂_F(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} g(χ)`.  The class `C²` is part of the
+property because the symbol is additive only on such functions: the property is stable under
+sums and multiples (`HasPlaneWaveFibreSum.add`, `HasPlaneWaveFibreSum.const_mul`) and under
+equality near `0` (`HasPlaneWaveFibreSum.congr`), and a coset sum of `log det` of a family which
+commutes with `T_p` on the fields of the cosets has its one-loop integrand as sum over the fibres
+(`hasPlaneWaveFibreSum_sum_log_det`). -/
+structure HasPlaneWaveFibreSum (F : (Fin 4 × Site K → E) → ℝ) (q : Site K)
+    (g : AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ) : Prop where
+  /-- `F` is of class `C²` at `0`. -/
+  contDiffAt : ContDiffAt ℝ 2 F 0
+  /-- The symbol of `F` at the plane wave of `q` is `K⁻⁴ Σ_{χ ∉ ℤψ_q} g(χ)`. -/
+  planeWaveSymbol_eq : planeWaveSymbol F q =
+    ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q), g χ
+
+namespace HasPlaneWaveFibreSum
+
+variable {F F' : (Fin 4 × Site K → E) → ℝ} {q : Site K}
+  {g g' : AddChar (Site K) ℂ → Matrix (Fin 4) (Fin 4) ℂ}
+
+/-- A function equal near `0` to one with a sum over the fibres has the same sum. -/
+theorem congr (h : HasPlaneWaveFibreSum F q g) (hF : F' =ᶠ[𝓝 0] F) :
+    HasPlaneWaveFibreSum F' q g :=
+  ⟨h.contDiffAt.congr_of_eventuallyEq hF, by rw [planeWaveSymbol_congr hF, h.planeWaveSymbol_eq]⟩
+
+/-- The sums over the fibres add up (`planeWaveSymbol_add`). -/
+theorem add (h : HasPlaneWaveFibreSum F q g) (h' : HasPlaneWaveFibreSum F' q g') :
+    HasPlaneWaveFibreSum (F + F') q (g + g') :=
+  ⟨h.contDiffAt.add h'.contDiffAt, by
+    rw [planeWaveSymbol_add h.contDiffAt h'.contDiffAt, h.planeWaveSymbol_eq,
+      h'.planeWaveSymbol_eq, ← smul_add, ← Finset.sum_add_distrib]
+    rfl⟩
+
+/-- A multiple of a function with a sum over the fibres has the multiple of the sum
+(`planeWaveSymbol_const_mul`). -/
+theorem const_mul (h : HasPlaneWaveFibreSum F q g) (r : ℝ) :
+    HasPlaneWaveFibreSum (fun x ↦ r * F x) q (r • g) :=
+  ⟨contDiffAt_const.mul h.contDiffAt, by
+    rw [planeWaveSymbol_const_mul h.contDiffAt, h.planeWaveSymbol_eq, Finset.smul_sum,
+      Finset.smul_sum, Finset.smul_sum]
+    simp only [Pi.smul_apply, smul_comm _ ((K : ℂ) ^ 4)⁻¹, Complex.coe_smul]⟩
+
+end HasPlaneWaveFibreSum
+
+/-- **A coset sum of `log det` has its one-loop integrand as sum over the fibres** (Supplement
+`S-sec:symbols`, "Symbols"): let `A` be a family of operators of class `C²` at `0`, which commutes
+with `T_p` on the fields of the cosets `P_q B` near `0`, and `b` an operator commuting with `T_p`
+which inverts `A(0)` on the blocks `𝒪 ≠ ℤp`.  Then `G = Σ_{𝒪 ≠ ℤp} log det A(P_q B)_𝒪` is of class
+`C²` at `0`, and `Π̂_G(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜_A(χ)` (`planeWaveSymbol_sum_log_det_blochBlockMap`,
 `blochFibreIntegrand_comp_planeWaveAverage`). -/
+theorem hasPlaneWaveFibreSum_sum_log_det
+    (hρσ : e.IsComplexification ρ σ) {A : (Fin 4 × Site K → E) → V →L[ℝ] V} {b : V →L[ℝ] V}
+    (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
+    (hAk : ∀ᶠ x in 𝓝 0,
+      ρ.IsKerIntertwining ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V))
+    (hbk : ρ.IsKerIntertwining ρ (planeWave q) (b : V →ₗ[ℝ] V))
+    (hb : ∀ j ∈ (planeWave q).nonzeroBlochPairs, ρ.blochBlockMapL (planeWave q) j (b * A 0) = 1) :
+    HasPlaneWaveFibreSum (fun x ↦ ∑ j ∈ (planeWave q).nonzeroBlochPairs, Real.log
+      (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V)
+        j))) q (blochFibreIntegrand σ e b A q) := by
+  have hAP : ContDiffAt ℝ 2 (A ∘ planeWaveAverage E q) 0 :=
+    (by rwa [map_zero] : ContDiffAt ℝ 2 A (planeWaveAverage E q 0)).comp 0
+      (planeWaveAverage E q).contDiff.contDiffAt
+  have hb' : ∀ j ∈ (planeWave q).nonzeroBlochPairs,
+      ρ.blochBlockMapL (planeWave q) j (b * (A ∘ planeWaveAverage E q) 0) = 1 := by
+    simpa only [Function.comp_apply, map_zero] using hb
+  refine ⟨contDiffAt_sum_log_det_blochBlockMap hAP fun j hj ↦
+    (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb' j hj)).1,
+    (planeWaveSymbol_sum_log_det_blochBlockMap hρσ hAP hAk hbk hb').trans ?_⟩
+  simp_rw [blochFibreIntegrand_comp_planeWaveAverage hA]
+
+/-- **The symbol of a multiple of a coset sum of `log det` is the sum of the one-loop integrands
+over the fibres off `ℤψ_q`** (Supplement `S-sec:symbols`, "Symbols"): under the hypotheses of
+`hasPlaneWaveFibreSum_sum_log_det`, for `F = r Σ_{𝒪 ≠ ℤp} log det A(P_q B)_𝒪` near `0`,
+`Π̂_F(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} r 𝓜_A(χ)`. -/
 theorem planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det
     (hρσ : e.IsComplexification ρ σ) {A : (Fin 4 × Site K → E) → V →L[ℝ] V} {b : V →L[ℝ] V}
     (hA : ContDiffAt ℝ 2 A 0) {q : Site K}
@@ -229,23 +304,8 @@ theorem planeWaveSymbol_eq_sum_of_eventually_eq_sum_log_det
       (LinearMap.det (blochBlockMap ρ ρ (planeWave q) (A (planeWaveAverage E q x) : V →ₗ[ℝ] V)
         j))) :
     planeWaveSymbol F q = ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
-      r • blochFibreIntegrand σ e b A q χ := by
-  have hAP : ContDiffAt ℝ 2 (A ∘ planeWaveAverage E q) 0 :=
-    (by rwa [map_zero] : ContDiffAt ℝ 2 A (planeWaveAverage E q 0)).comp 0
-      (planeWaveAverage E q).contDiff.contDiffAt
-  have hb' : ∀ j ∈ (planeWave q).nonzeroBlochPairs,
-      ρ.blochBlockMapL (planeWave q) j (b * (A ∘ planeWaveAverage E q) 0) = 1 := by
-    simpa only [Function.comp_apply, map_zero] using hb
-  have hG := contDiffAt_sum_log_det_blochBlockMap hAP fun j hj ↦
-    (hAk.self_of_nhds.ringInverse_blochBlockMapL (hb' j hj)).1
-  have hFG : planeWaveSymbol F q = planeWaveSymbol (fun x ↦ r *
-      ∑ j ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
-        (blochBlockMap ρ ρ (planeWave q) ((A ∘ planeWaveAverage E q) x : V →ₗ[ℝ] V) j))) q :=
-    congrFun (planeWaveSymbol_congr hF) q
-  rw [hFG, planeWaveSymbol_const_mul hG,
-    planeWaveSymbol_sum_log_det_blochBlockMap hρσ hAP hAk hbk hb', ← Finset.smul_sum,
-    smul_comm, Complex.coe_smul]
-  simp_rw [blochFibreIntegrand_comp_planeWaveAverage hA]
+      r • blochFibreIntegrand σ e b A q χ :=
+  (((hasPlaneWaveFibreSum_sum_log_det hρσ hA hAk hbk hb).const_mul r).congr hF).planeWaveSymbol_eq
 
 /-- **`K⁻⁴` times a sum over the characters off `ℤψ_q` is the mean over the momenta off
 `ℤp + 2πℤ⁴`** (`sum_not_mem_zmultiples_planeWave_eq_torusMean`): for `g` on the characters and
