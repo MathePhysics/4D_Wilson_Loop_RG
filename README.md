@@ -81,7 +81,7 @@ The research programme, updated on 27 October 2026, describes the method, curren
 
 ## Continuation Drafts
 
-The continuation drafts treat [subsequential infinite-volume limits](drafts/INFINITE_VOLUME.pdf) and [the comparison of two lattice orientations](drafts/LATTICE_ORIENTATION.pdf).
+The continuation drafts treat [subsequential infinite-volume limits and Euclidean invariance](drafts/INFINITE_VOLUME.pdf) and [the comparison of two lattice orientations](drafts/LATTICE_ORIENTATION.pdf).
 
 The [rotation draft](drafts/rotation/) proposes a conditional proof of simultaneous Euclidean invariance for Wilson-loop correlations. The [audit](drafts/rotation/wilson_edition_audit.pdf) examines the cutoff recursion at revision `6731819`, before the current Supplement revised it.
 
