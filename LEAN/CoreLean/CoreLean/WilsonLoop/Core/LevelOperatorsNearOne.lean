@@ -27,6 +27,8 @@ passes to the configurations near `1`.
 
 * `CoreLean.periodic_of_periodic_unit`: a function on the torus periodic under the unit
   translations is periodic under every translation.
+* `CoreLean.periodic_of_D0_one_eq_zero`: a `0`-form killed by the forward difference of the
+  trivial configuration is invariant under the unit translations.
 * `CoreLean.SequenceOperators.continuous_D0L_apply`: `D_V λ` is continuous in `V`.
 * `CoreLean.WilsonLoop.tendsto_compressForm01L2_D0L_apply`: so is its compression to the
   `𝔤`-valued forms.
@@ -74,6 +76,16 @@ theorem periodic_of_periodic_unit {α : Type*} {f : Site n → α}
     rw [e]
     exact S.zsmul_mem (h μ) _
   exact hS
+
+/-- **A `0`-form killed by the forward difference of the trivial configuration is invariant under
+the unit translations** (Supplement `S-sec:symbols`, "Cosets": at `U = 1` the kernel of `D`
+consists of the constants), at any spacing `a ≠ 0`. -/
+theorem periodic_of_D0_one_eq_zero {a : ℂ} (ha : a ≠ 0) {l : Form0 N n} (h : D0 a 1 l = 0)
+    (μ : Fin 4) : Function.Periodic l (unit n μ) := fun x ↦ by
+  have e := congrFun (congrFun h μ) x
+  simp only [D0, Dfw, Pi.one_apply, Ad_one, Pi.zero_apply, smul_eq_zero, inv_eq_zero, ha,
+    false_or, sub_eq_zero] at e
+  exact e
 
 namespace SequenceOperators
 
@@ -125,11 +137,7 @@ theorem ker_compressForm01L2_D0L_one_le_invariants [NeZero n] {a : ℝ} (ha : a 
   have h0 : D0L (a : ℂ) (1 : Config N n) lam = 0 := by
     rw [← LieSpace.valForm1L2_projForm1L2_of_mem (hG := hG) hmem]
     exact (congrArg (LieSpace.valForm1L2 hG n) hf).trans (map_zero _)
-  have hper : ∀ μ, Function.Periodic lam (unit n μ) := fun μ x ↦ by
-    have e := congrFun (congrFun h0 μ) x
-    simp only [D0L, LinearMap.coe_mk, AddHom.coe_mk, D0, Dfw, Pi.one_apply, Ad_one, Pi.zero_apply,
-      smul_eq_zero, inv_eq_zero, Complex.ofReal_eq_zero, ha, false_or, sub_eq_zero] at e
-    exact e
+  have hper := periodic_of_D0_one_eq_zero (Complex.ofReal_ne_zero.2 ha) h0
   refine (Representation.mem_invariants _ _).2 fun g ↦ WithLp.ofLp_injective 2 <| funext fun x ↦ ?_
   rw [ofLp_siteTranslationRep_apply, add_comm]
   exact LieSpace.val_injective (periodic_of_periodic_unit hper _ x)

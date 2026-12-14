@@ -86,12 +86,15 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
   We invert the compressed `D^T D` (upstream's `ckern`, with the transpose `D^*` for the bilinear
   pairing `eq:pairing`) by its Drazin inverse (`Module.End.drazinInverse`), which is its inverse
   on every invariant subspace on which it is injective
-  (`Module.End.drazinInverse_apply_of_mem`), in particular on the fibres where the source
+  (`Module.End.apply_drazinInverse_apply_of_mem`), in particular on the fibres where the source
   inverts it, and upstream's compressed inverse `cinv` where that is invertible
   (`Data.gaugeParameter_eq_cinv`).  The compressed inverse alone vanishes identically as soon as
   `D` has a kernel on the compressed forms, at `U = 1` for instance.  The Moore–Penrose inverse is
   not used: the transpose is that of a bilinear pairing, the configurations are complex, and
-  `φ` is to be holomorphic in them.
+  `φ` is to be holomorphic in them on the fibres where the compressed `D^T D` is invertible.
+  There the Drazin inverse is the inverse of the block, which is holomorphic, while the
+  Moore–Penrose inverse involves complex conjugation.  Neither is holomorphic across a jump of
+  the kernel.
 * **`h`.**  `h` and `K(U, j)` are the symmetric operators of their forms
   (upstream's `symOp`), as `Δ'_π` and `Δ^{(2)}`.  The identity `G₁(U, J(U)) = G₁` uses no property
   of `φ` beyond its values in `𝔤^c`: on the compressed forms `𝐇 - h` and `K(U, J(U))` have the same
@@ -207,9 +210,11 @@ local notation "F1" => Form1 N (SequenceAverages.N0 S)
 /-- **The gauge parameter** `φ_A = (D^T D)⁻¹ D^T A` (Supplement `S-eq:hessian-difference`), with
 `D = D_U`, its transpose `D^*` for `eq:pairing`, and the Drazin inverse of `D^* D` on the
 compressed `0`-forms (of upstream's `ckern`, as in `cinv`).  It is the inverse of `D^* D` on
-every invariant space of compressed forms on which `D` is injective, as on the fibres of the
-cosets `𝒪 ≠ ℤp` of Supplement `S-sec:symbols` ("Cosets"); it is upstream's compressed inverse
-where that is invertible (`gaugeParameter_eq_cinv`). -/
+every invariant space of compressed forms on which the compressed `D^* D` is injective (with a
+bilinear transpose this may fail where `D` is injective, on isotropic vectors), as on the fibres
+of the cosets `𝒪 ≠ ℤp` of Supplement `S-sec:symbols` ("Cosets") at `U = 1` with `Ω_D` the
+torus; it is upstream's compressed inverse where that is invertible
+(`gaugeParameter_eq_cinv`). -/
 def gaugeParameter : F1 →ₗ[ℂ] F0 :=
   piF0 hG d.ΩD ∘ₗ (ckern (piF0 hG d.ΩD) (Ds1L (aC S) d.U ∘ₗ D0L (aC S) d.U)).drazinInverse ∘ₗ
     Ds1L (aC S) d.U

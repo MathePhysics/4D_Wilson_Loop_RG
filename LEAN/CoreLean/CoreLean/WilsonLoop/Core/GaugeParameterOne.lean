@@ -12,18 +12,19 @@ concrete layer (`PairConcrete.Data.gaugeParameter`, with the Drazin inverse of t
 `D^T D`) is that operator on all the non-constant modes at once: at `U = 1` and `Ω_D` the whole
 torus, `φ_A` is the unique `𝔤^c`-valued `0`-form of mean zero which solves the normal equations
 `D^T D φ_A = π D^T A` (`PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one`).  On a Bloch fibre
-of nonzero quasi-momentum the mean vanishes and `∂^T ∂` is invertible, so that `φ` is the
-source's `(∂^T ∂)⁻¹ ∂^T` there.
+of nonzero quasi-momentum (with `Ω_D` the torus) the mean vanishes and `∂^T ∂` is invertible, so
+that `φ` is the source's `(∂^T ∂)⁻¹ ∂^T` there.
 
-The input is the kernel of the Laplacian of the torus: a `0`-form with `Δ λ = 0` at a real spacing
-is constant, since `⟨λ^*, Δ λ⟩ = ⟨(Dλ)^*, Dλ⟩ = Σ |Dλ|²`
+The input is the kernel of the Laplacian of the torus: a `0`-form with `Δ λ = 0` at a spacing
+`a ≠ 0` is constant, since `⟨λ^*, Δ λ⟩ = ⟨(Dλ)^*, Dλ⟩ = Σ |Dλ|²`
 (`CoreLean.periodic_of_Lap_one_eq_zero`), and the divergences have mean zero
 (`CoreLean.sum_Ds1_one`).
 
 ## Main statements
 
-* `CoreLean.periodic_of_Lap_one_eq_zero`: a `0`-form killed by the Laplacian of the torus at a
-  real spacing is invariant under the unit translations.
+* `CoreLean.D0_one_eq_zero_of_Lap_one_eq_zero`, `CoreLean.periodic_of_Lap_one_eq_zero`: a
+  `0`-form killed by the Laplacian of the torus at a spacing `a ≠ 0` is killed by `D`, and is
+  invariant under the unit translations.
 * `CoreLean.sum_Ds1_one`: `Σ_x D^* A (x) = 0` at `U = 1`.
 * `CoreLean.eq_zero_of_Lap_one_eq_zero`: a `0`-form of mean zero killed by the Laplacian of the
   torus vanishes.
@@ -53,6 +54,9 @@ section Trivial
 
 variable (a : ℂ)
 
+/-- At the trivial configuration the backward difference is the plain difference.  It belongs
+beside `Dfw_one` (`HessianNearOne.lean`). -/
+@[simp]
 theorem Dbw_one (μ : Fin 4) (l : Form0 N n) (x : Site n) :
     Dbw a 1 μ l x = a⁻¹ • (l (x - unit n μ) - l x) := by
   simp [Dbw, Config.val]
@@ -62,6 +66,15 @@ theorem Lap_one_comp (p : Mat →ₗ[ℂ] Mat) (l : Form0 N n) :
     Lap a 1 (fun x ↦ p (l x)) = fun x ↦ p (Lap a 1 l x) := by
   funext x
   simp [Lap, Dbw_one, Dfw_one, map_sum, map_smul, map_sub]
+
+/-- **The Laplacian of the trivial configuration at the spacing `a` is `a⁻²` times the one at the
+spacing `1`.** -/
+theorem Lap_one_eq_smul (l : Form0 N n) : Lap a 1 l = (a ^ 2)⁻¹ • Lap 1 1 l := by
+  funext x
+  simp only [Lap, Dbw_one, Dfw_one, Finset.smul_sum, smul_smul, smul_sub, inv_one, one_smul,
+    Pi.smul_apply]
+  refine Finset.sum_congr rfl fun μ _ ↦ ?_
+  simp [pow_two]
 
 variable [NeZero n]
 
@@ -74,40 +87,45 @@ theorem sum_Ds1_one (A : Form1 N n) : ∑ x, Ds1 a 1 A x = 0 := by
     Fintype.sum_equiv (Equiv.subRight (unit n μ)) (fun x ↦ A μ (x - unit n μ)) (A μ) fun _ ↦ rfl,
     sub_self, smul_zero]
 
-/-- **The kernel of the Laplacian of the torus**: a `0`-form with `Δ_1 λ = 0` at a real spacing
-`a ≠ 0` is invariant under the unit translations, since `⟨λ^*, Δ_1 λ⟩ = Σ_{μ, x} a⁴ |D_μ λ(x)|²`
+/-- **The kernel of the Laplacian of the torus is that of `D`**: a `0`-form with `Δ_1 λ = 0` at a
+spacing `a ≠ 0` is killed by `D_1`, since the Laplacian at the spacing `a` is `a⁻²` times the
+one at the spacing `1` (`Lap_scale'`) and `⟨λ^*, Δ_1 λ⟩ = Σ_{μ, x} |D_μ λ(x)|²` there
 (`pair1_D0`). -/
-theorem periodic_of_Lap_one_eq_zero {a : ℝ} (ha : a ≠ 0) {l : Form0 N n}
-    (h : Lap (a : ℂ) 1 l = 0) (μ : Fin 4) : Function.Periodic l (unit n μ) := by
-  set B := D0 (a : ℂ) 1 l
-  have hstar : D0 (a : ℂ) 1 (fun x ↦ (l x)ᴴ) = fun ν x ↦ (B ν x)ᴴ := by
+theorem D0_one_eq_zero_of_Lap_one_eq_zero {a : ℂ} (ha : a ≠ 0) {l : Form0 N n}
+    (h : Lap a 1 l = 0) : D0 1 1 l = 0 := by
+  have h1 : Lap 1 1 l = 0 := by
+    rwa [Lap_one_eq_smul, smul_eq_zero, or_iff_right (inv_ne_zero (pow_ne_zero 2 ha))] at h
+  set B := D0 (1 : ℂ) 1 l
+  have hstar : D0 (1 : ℂ) 1 (fun x ↦ (l x)ᴴ) = fun ν x ↦ (B ν x)ᴴ := by
     funext ν x
-    simp [B, D0, Dfw_one, conjTranspose_smul, conjTranspose_sub, Complex.conj_ofReal]
-  have h0 : pair1 (a : ℂ) (fun ν x ↦ (B ν x)ᴴ) B = 0 := by
+    simp [B, D0, Dfw_one, conjTranspose_sub]
+  have h0 : pair1 (1 : ℂ) (fun ν x ↦ (B ν x)ᴴ) B = 0 := by
     rw [← hstar, pair1_D0]
-    change pair0 _ _ (Lap (a : ℂ) 1 l) = 0
-    simp [h, pair0, ntr]
-  have hre : ∑ ν, ∑ x, a ^ 4 * hs2 (B ν x) = 0 := by
+    change pair0 _ _ (Lap (1 : ℂ) 1 l) = 0
+    simp [h1, pair0, ntr]
+  have hre : ∑ ν, ∑ x, hs2 (B ν x) = 0 := by
     have e := congrArg Complex.re h0
     simp only [pair1, pair0, Complex.re_sum, Complex.zero_re] at e
     rw [← e]
     refine Finset.sum_congr rfl fun ν _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [← Complex.ofReal_pow, Complex.re_ofReal_mul, hs2]
-  have hpos (ν x) : 0 ≤ a ^ 4 * hs2 (B ν x) := mul_nonneg (by positivity) (hs2_nonneg _)
-  intro x
-  have hB : a ^ 4 * hs2 (B μ x) = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ hpos μ x).1
-      ((Finset.sum_eq_zero_iff_of_nonneg fun ν _ ↦ Finset.sum_nonneg fun x _ ↦ hpos ν x).1 hre μ
-        (Finset.mem_univ _)) x (Finset.mem_univ _)
-  rw [mul_eq_zero, or_iff_right (pow_ne_zero 4 ha)] at hB
-  have h0 : B μ x = 0 := traceForm_self_eq_zero hB
-  simpa [B, D0, Dfw_one, ha, sub_eq_zero] using h0
+    simp [hs2]
+  funext μ x
+  refine traceForm_self_eq_zero ((Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ hs2_nonneg _).1
+    ((Finset.sum_eq_zero_iff_of_nonneg fun ν _ ↦ Finset.sum_nonneg fun x _ ↦ hs2_nonneg _).1 hre
+      μ (Finset.mem_univ _)) x (Finset.mem_univ _))
 
-/-- **A `0`-form of mean zero killed by the Laplacian of the torus vanishes**, at a real spacing
+/-- **The kernel of the Laplacian of the torus**: a `0`-form with `Δ_1 λ = 0` at a spacing `a ≠ 0`
+is invariant under the unit translations (`D0_one_eq_zero_of_Lap_one_eq_zero`,
+`periodic_of_D0_one_eq_zero`). -/
+theorem periodic_of_Lap_one_eq_zero {a : ℂ} (ha : a ≠ 0) {l : Form0 N n} (h : Lap a 1 l = 0)
+    (μ : Fin 4) : Function.Periodic l (unit n μ) :=
+  periodic_of_D0_one_eq_zero one_ne_zero (D0_one_eq_zero_of_Lap_one_eq_zero ha h) μ
+
+/-- **A `0`-form of mean zero killed by the Laplacian of the torus vanishes**, at a spacing
 `a ≠ 0`: it is invariant under the unit translations (`periodic_of_Lap_one_eq_zero`), hence
 constant (`periodic_of_periodic_unit`). -/
-theorem eq_zero_of_Lap_one_eq_zero {a : ℝ} (ha : a ≠ 0) {l : Form0 N n}
-    (h : Lap (a : ℂ) 1 l = 0) (hl : ∑ x, l x = 0) : l = 0 := by
+theorem eq_zero_of_Lap_one_eq_zero {a : ℂ} (ha : a ≠ 0) {l : Form0 N n}
+    (h : Lap a 1 l = 0) (hl : ∑ x, l x = 0) : l = 0 := by
   have hc (x : Site n) : l x = l 0 := by
     simpa using periodic_of_periodic_unit (periodic_of_Lap_one_eq_zero ha h) x 0
   have h0 : l 0 = 0 := by
@@ -173,9 +191,10 @@ theorem gaugeParameter_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ) (A : 
     have h3 : Lap (aC S) 1 l = 0 := by
       change T l = 0
       rw [← h2, hTP, ← hPP (T l), ← hTP, h1]
-    exact eq_zero_of_Lap_one_eq_zero (a0_pos S).ne' h3 (hM0.1 hl)
-  obtain ⟨hsM, hKs⟩ := K.drazinInverse_apply_of_mem hKM hinj (y := Ds1L (aC S) 1 A)
-    (hM0.2 (sum_Ds1_one (aC S) A))
+    exact eq_zero_of_Lap_one_eq_zero (aC_ne S) h3 (hM0.1 hl)
+  have hy : Ds1L (aC S) 1 A ∈ M0 := hM0.2 (sum_Ds1_one (aC S) A)
+  have hsM := K.drazinInverse_apply_mem_of_mem hKM hinj hy
+  have hKs := K.apply_drazinInverse_apply_of_mem hKM hinj hy
   set s := K.drazinInverse (Ds1L (aC S) 1 A)
   have hφ : d.gaugeParameter hG A = P s := by
     simp only [gaugeParameter, hU, hΩ]
@@ -203,7 +222,7 @@ theorem eq_gaugeParameter_iff_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ
   obtain ⟨h1, h2, h3⟩ := gaugeParameter_of_U_eq_one hG hU hΩ A
   refine ⟨fun h ↦ h ▸ ⟨h1, h2, h3⟩, fun ⟨_, hl2, hl3⟩ ↦ ?_⟩
   rw [← sub_eq_zero]
-  refine eq_zero_of_Lap_one_eq_zero (a0_pos S).ne' ?_ ?_
+  refine eq_zero_of_Lap_one_eq_zero (aC_ne S) ?_ ?_
   · change (Ds1L (aC S) 1 ∘ₗ D0L (aC S) 1) (l - d.gaugeParameter hG A) = 0
     rw [map_sub]
     change Lap (aC S) 1 l - Lap (aC S) 1 (d.gaugeParameter hG A) = 0

@@ -3,6 +3,7 @@ import CoreLean.WilsonLoop.Core.CurrentTermSplit
 import CoreLean.WilsonLoop.Core.HessianDifference
 import CoreLean.WilsonLoop.Core.OneLoopLipschitz
 import CoreLean.WilsonLoop.Core.CurrentDeterminant
+import CoreLean.WilsonLoop.Core.GaugeParameterOne
 
 /-!
 # The limit of the window identity along the chain
@@ -141,6 +142,9 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- the antisymmetric part of the source's form, which the symmetric `K(U, j)` drops: zero at
   -- `j = J(U)`, and (informally) on the currents with `D^T j = 0`, such as the leg `j₁`
   have _ := @PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap
+  -- step (d): at `U = 1` the gauge parameter `φ` is the singular factor `(∂^T ∂)⁻¹ ∂^T` on the
+  -- non-constant modes
+  have _ := @PairConcrete.Data.eq_gaugeParameter_iff_of_U_eq_one
   sorry
 
 /-- **The terms of the current** (Supplement `S-prop:current-terms`): there is a constant
