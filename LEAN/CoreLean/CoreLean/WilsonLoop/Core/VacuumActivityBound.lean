@@ -38,13 +38,15 @@ with marked factors of `lem:marked-expansion`, this applies to the data without 
 ## Implementation notes
 
 * **The mechanism in the place of the corollary.**  The literal `cor:step-kp` is about the
-  activities of `thm:fluctuation-integral`, whose bound (iii) is not formalised.  The statements
-  here are about the activities of `lem:activity-sum`(i) at the background quadruple, which (iii)
-  of the theorem bounds in turn.  Since `ε_H ≤ C_H ε^f` (`eq:step-activity-constant`) and
-  `C₁₁ ≥ 2¹¹ C_H` (the definition of `C₁₁` in the proof of `thm:fluctuation-integral`),
-  `2¹¹ ε_H ≤ C₁₁ ε^f`, so that the condition `2¹¹ ε_H ≤ e^{-5κ}` is implied by the Core's
-  `C₁₁ ε^f ≤ e^{-5κ}`.  The pairs of the space of `thm:fluctuation-integral`(ii) (the case (b)
-  of `lem:activity-sum`) are not treated.
+  activities of `thm:fluctuation-integral`.  The statements here are about the activities of
+  `lem:activity-sum`(i) at the background quadruple, which (iii) of the theorem bounds in turn.
+  Since `ε_H ≤ C_H ε^f` (`eq:step-activity-constant`) and `C₁₁ ≥ 2¹¹ C_H` (the definition of
+  `C₁₁` in the proof of `thm:fluctuation-integral`), `2¹¹ ε_H ≤ C₁₁ ε^f`, so that the condition
+  `2¹¹ ε_H ≤ e^{-5κ}` is implied by the Core's `C₁₁ ε^f ≤ e^{-5κ}`: the corollary in the Core's
+  form, with `C₁₁ ε^f ≤ e^{-5κ}`, and at the operators of the case (b), is in
+  `Core/FluctuationIntegralTheorem.lean`
+  (`IsFluctuationIntegralSetting.isVacuumBounded_vacuumActivity`,
+  `IsActivityTermConstants.norm_activity_activityRestrict_paramTerm_le_exp`).
 * **`2⁹ ε_H ≤ 1`**, the hypothesis `eq:activity-sum-conditions` of `lem:activity-sum`(i), follows
   from `2¹¹ ε_H ≤ e^{-5κ} ≤ 1`, and is not asked separately.
 * **`X_sup = 1`.**  The data without marked factors have the empty product `1` of marked factors

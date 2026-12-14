@@ -178,6 +178,7 @@ import CoreLean.WilsonLoop.Core.FluctuationGaussian
 import CoreLean.WilsonLoop.Core.FluctuationGeometry
 import CoreLean.WilsonLoop.Core.FluctuationIdentity
 import CoreLean.WilsonLoop.Core.FluctuationIntegral
+import CoreLean.WilsonLoop.Core.FluctuationIntegralTheorem
 import CoreLean.WilsonLoop.Core.FluctuationJacobian
 import CoreLean.WilsonLoop.Core.FluctuationJacobianBound
 import CoreLean.WilsonLoop.Core.FluctuationJacobianMeasurability
