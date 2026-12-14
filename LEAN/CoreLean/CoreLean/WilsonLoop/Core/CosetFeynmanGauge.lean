@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Lattice.TrivialGradient
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
 /-!
@@ -126,7 +127,7 @@ theorem isUnit_cosetFeynmanGaugeOperator_one :
 /-- **The Hessian at the trivial configuration annihilates the gradients**: `𝐇(1) D(1) = 0` on
 the `𝔤`-valued `0`-forms, at every real spacing of the differences.  At `U = 1` the Hessian is
 `D^* D` (`RetainedUnit.hessLin_oneC`) and the curvature of a gradient vanishes (Core
-`lem:covariance`(iii) with trivial plaquettes). -/
+`lem:covariance`(iii) with trivial plaquettes, `D1_one_D0_one`). -/
 theorem levelHessian_one_comp_covariantDerivative_one (a : ℝ) :
     levelHessian hG (1 : Config N n) ∘ₗ covariantDerivative hG (a : ℂ) 1 = 0 := by
   ext f : 1
@@ -135,11 +136,6 @@ theorem levelHessian_one_comp_covariantDerivative_one (a : ℝ) :
     rw [D0, Dfw_one, ← Complex.ofReal_inv]
     exact G.smul_mem_lie (hG.sub_mem (LieSpace.valL2_apply_mem f _)
       (LieSpace.valL2_apply_mem f x)) _
-  have hD : D1 1 (1 : Config N n) (D0 (a : ℂ) 1 l) = 0 := by
-    funext μ ν x
-    simp only [D1, D0, Dfw_one, add_right_comm x (unit n μ), inv_one, one_smul, smul_sub,
-      Pi.zero_apply]
-    abel
   change LieSpace.projForm1L2 hG n (hessLin 1 hG one_ne_zero RelativeAverage.oneC
     (LieSpace.valForm1L2 hG n (LieSpace.projForm1L2 hG n (D0 (a : ℂ) 1 l)))) = 0
   rw [LieSpace.valForm1L2_projForm1L2_of_mem hmem, RetainedUnit.hessLin_oneC hG one_ne_zero]
@@ -147,7 +143,7 @@ theorem levelHessian_one_comp_covariantDerivative_one (a : ℝ) :
   have h0 : Ds2 1 (1 : Config N n) 0 = 0 := by
     funext μ x
     simp [Ds2, Dbw]
-  rw [hD, h0, map_zero]
+  rw [D1_one_D0_one, h0, map_zero]
 
 /-- **The factor of the Feynman gauge determinant is `1` at `U = 1`**: the Schur Hessian of the
 cosets vanishes on the range of `D(1)`, since `𝐇(1) D(1) = 0`
