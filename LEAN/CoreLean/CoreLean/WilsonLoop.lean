@@ -1084,6 +1084,7 @@ import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 import CoreLean.WilsonLoop.Proof.Normalisation
 import CoreLean.WilsonLoop.Proof.Observable
 import CoreLean.WilsonLoop.Proof.Parameters
+import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 import CoreLean.WilsonLoop.Proof.PlaquetteTest
 import CoreLean.WilsonLoop.Proof.ProductMeasure
 import CoreLean.WilsonLoop.Proof.Reduction

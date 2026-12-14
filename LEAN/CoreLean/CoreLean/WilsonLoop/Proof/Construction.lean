@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.ReferenceGas
 import CoreLean.WilsonLoop.Proof.StepFactor
 import CoreLean.WilsonLoop.Proof.FlatHolonomy
 import CoreLean.WilsonLoop.Proof.StoppingEstimates
+import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 
 /-!
 # The RG construction of [WL] and its results
@@ -152,7 +153,10 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `eq:coupling-differences` and `eq:recursion-solution` (Supplement `S-lem:affine-two-runs`,
    `S-lem:young-constants`); the leading and the stopped words, `eq:leading-word-difference` and
    Supplement `S-prop:dressed-loops-two-runs`; and the physical quotient of §11.2 with
-   `eq:constant-swap`.  Lean: none of these nodes.
+   `eq:constant-swap`.  Lean: the last step, the physical quotient with `eq:constant-swap` and the
+   summability of `eq:cauchy-sequence`, is `RGConstruction.HasTwoRunBounds.cutoffComparison`
+   (**proved**), from the bounds on two runs `RGConstruction.HasTwoRunBounds` (`TwoRunBounds`,
+   `PhysicalQuotient`, at the scales `ComparisonScales`); none of the other nodes.
 9. `prop:nonvanishing` (`Nonvanishing`), from items 5–7, `eq:remainder-bound` and
    `lem:flat-holonomy` (`LatticeBox.norm_character_hol_sub_one_le`, proved).  The proof from the
    estimates of the stopping step, with `eq:nonvanishing-lower` (`le_norm_tsum_weights`),
@@ -195,7 +199,10 @@ The tree splits into the following sub-trees.
   `prop:stopping-shells`, `eq:coupling-differences`, `eq:recursion-solution`,
   `eq:leading-word-difference`, `eq:constant-swap`, `thm:cauchy`; Supplement
   `S-def:close-densities`, `S-lem:affine-two-runs`, `S-lem:young-constants`,
-  `S-prop:two-run-stopping`, `S-prop:dressed-loops-two-runs`), on (U) for two runs.
+  `S-prop:two-run-stopping`, `S-prop:dressed-loops-two-runs`), on (U) for two runs.  Its last
+  step, from the bounds on two runs to `thm:cauchy`, is
+  `RGConstruction.HasTwoRunBounds.cutoffComparison`; the other nodes give the fields of
+  `TwoRunBounds`.
 * **(N) The nonvanishing** ([WL] §12: `prop:nonvanishing`, from `thm:stopping-identity`,
   `eq:remainder-bound` and `lem:flat-holonomy`), on (U).
 -/
@@ -290,6 +297,11 @@ theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactS
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
+  -- Item 8: [WL] thm:cauchy from the bounds on two runs (§11.2: the physical quotient with
+  -- eq:constant-swap, and the summability of eq:cauchy-sequence).  The planned proof of the
+  -- comparison is `HasTwoRunBounds.cutoffComparison` from `HasTwoRunBounds` of the construction,
+  -- whose fields are the remaining nodes of branch (C).
+  have _ := @RGConstruction.HasTwoRunBounds.cutoffComparison
   sorry
 
 /-- **The construction of [WL] and its three results.**  For `Λ_* ≥ 2` and every odd blocking
