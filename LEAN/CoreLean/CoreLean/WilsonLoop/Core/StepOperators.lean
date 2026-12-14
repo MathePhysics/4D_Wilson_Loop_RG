@@ -22,9 +22,10 @@ to define the form `Δ^{(k)}(U, j)` of the step and the function `𝓕(U, j)` of
 This file builds these operators on upstream's concrete layer (`PairConcrete.Data`, the complex
 `1`-forms of `T^{(0)}` with the pairing `eq:pairing` and the compressed inverses), linear in `j`,
 and proves that at the current `j = J(U)` the operator `G₁(U, j)` is `G₁`
-(`stepG1_current`).  The inverses are taken block by block, with the compressed Drazin inverse
-(`CompressedInverse.cdrazin`): they are upstream's compressed inverses where those exist
-(`Data.LandauInvertible`, `stepG1_current_eq_G1`, `stepH1_current_eq_H1`).
+(`stepG1_current`).  The outer inverses, `G₁(U, j)` and `(Q G₁(U, j) Q^*)⁻¹`, are taken block by
+block, with the compressed Drazin inverse (`CompressedInverse.cdrazin`): they are upstream's
+compressed inverses where those exist (`Data.LandauInvertible`, `stepG1_current_eq_G1`,
+`stepH1_current_eq_H1`).  The inner inverses are upstream's (see the implementation notes).
 
 ## Main definitions
 
@@ -66,14 +67,22 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
 * `CoreLean.PairConcrete.Data.pairForm1_hessianDifference_current`: the form of `K(U, J(U))` is
   that of `𝐇 - h` on the `𝔤^c`-valued forms (`S-eq:hessian-difference`), an instance of
   `CoreLean.WilsonLoop.hessianDifferenceForm_eq_sub`.
-* `CoreLean.PairConcrete.Data.ckern_stepG1Inv_current`, `Data.stepG1_current`:
-  **`G₁(U, J(U)) = G₁`** (`S-eq:g-one-inverse`), both by compressed Drazin inverses;
+* `CoreLean.PairConcrete.Data.ckern_stepG1Inv_current`, `Data.stepG1_current`,
+  `Data.stepH1_current`: **`G₁(U, J(U)) = G₁`** (`S-eq:g-one-inverse`), and the same for `H₁`,
+  all by compressed Drazin inverses;
   `Data.stepG1_current_eq_G1`, `Data.stepH1_current_eq_H1`: `G₁(U, J(U))` and `H₁(U, J(U))` are
   upstream's `G₁` and `H₁` where the inverses of Core `thm:landau-operators` exist.
 * `CoreLean.QLieC.piF0_mem`: the compressed `0`-forms have their values in `𝔤^c`.
 
 ## Implementation notes
 
+* **Which inverses are taken block by block.**  Only the outer inverses `G₁(U, j)` (`stepG1`) and
+  `(Q G₁(U, j) Q^*)⁻¹` (`stepH1`), and the gauge parameter `φ` of the source's step
+  (`gaugeParameter`), are compressed Drazin inverses.  The operator `G₁(U, j)⁻¹` which `stepG1`
+  inverts still contains upstream's global compressed inverses `G'`, `R`, `λ_A`, `𝒫`, `G_π` and
+  `H` (that of `G_π`), through `DRD^*`, `Δ'_π(U, j)` and `Δ^{(2)}_π(U, j)`; they are the
+  source's where they exist, and whether they exist on the configurations where `stepG1` is used
+  is part of the discharge of `Data.LandauInvertible`.
 * **`Δ^{(2)}(U, j)`.**  In Core `def:landau-operators`(iii) the current enters `Δ^{(2)}` twice:
   in the pairing `2 ⟨H 𝖢^{(2)}(A), 𝐉⟩` and in `H = G_π Q^*(Q G_π Q^*)⁻¹`, through
   `G_π = (Δ_𝖺 - Δ'_π)⁻¹`.  The Supplement says that `Δ^{(2)}_π(U, j)` is linear in `j`; this holds
@@ -397,7 +406,8 @@ def stepG1Inv (j : F1) : Module.End ℂ F1 :=
 
 /-- **`G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹`** on the compressed forms (Supplement
 `S-prop:current-terms`, step (b)), with the compressed Drazin inverse, so that it is the inverse
-on every block on which the compressed operator is injective; at `j = J(U)` it is the Drazin form
+on every block on which the compressed operator is injective (the inverses inside `DRD^*` and
+`X(U, j)` are upstream's global ones); at `j = J(U)` it is the Drazin form
 of upstream's `G₁` (`stepG1_current`), and upstream's `G₁` where that exists
 (`stepG1_current_eq_G1`). -/
 def stepG1 (j : F1) : Module.End ℂ F1 :=
@@ -422,11 +432,16 @@ theorem stepH1_eq_Hop (j : F1) (h : IsUnit (ckern (piFun hG (LBond S))
       (QseqStar S d.inN d.log d.U) :=
   hdrazin_eq_Hop_of_isUnit h
 
-/-- **The inverses of Core `thm:landau-operators` exist** at the pair: the compressed
-`Δ_𝖺 - Δ'_π - Δ^{(2)}_π`, whose compressed inverse is `G_1` (`thm:landau-operators`(iv)), and the
-compressed `Q G_1 Q^*`, whose inverse enters `H_1` and the form of the unit lattice
-(`thm:landau-operators`(iii)), are invertible.  Where they are, the inverses taken block by block
-(`stepG1`, `stepH1`, `WilsonLoop.unitFormOf`) are upstream's. -/
+/-- **The outer inverses of Core `def:landau-operators`(iv) exist** at the pair: the compressed
+`Δ_𝖺 - Δ'_π - Δ^{(2)}_π`, whose compressed inverse is `G_1`, and the compressed `Q G_1 Q^*`, whose
+inverse enters `H_1` and the form of the unit lattice, are invertible.  Where they are, the
+inverses taken block by block (`stepG1`, `stepH1`, `WilsonLoop.unitFormOf`) are upstream's.
+
+`G_1` and `H_1` are defined in Core `def:landau-operators`(iv); in the setting of Core
+`thm:landau-operators` (Dirichlet domains, `𝖺 = 1`) they exist by (i), `G_1` and `Q G_1 Q^*` are
+positive definite at gauge fields with `J = J(U)` by (iv), and `(Q G_1 Q^*)⁻¹` is bounded by (iii).
+On the cosets of the torus of the Supplement the theorem does not apply as it stands; there the
+source is `S-prop:current-terms`(c) ("`G(1)⁻¹` positive") with continuity in `U`. -/
 structure LandauInvertible : Prop where
   /-- The compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` is invertible. -/
   isUnit_G1 : IsUnit (ckern (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d))
@@ -537,7 +552,19 @@ theorem stepG1_current_eq_G1 (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     d.stepG1 hG d.J = G1 S hG d := by
   rw [stepG1_current hU hJ, cdrazin_eq_cinv_of_isUnit h, G1]
 
-/-- **`H₁(U, J(U)) = H₁`**, where the inverses of Core `thm:landau-operators` exist. -/
+/-- **`H₁(U, J(U)) = H₁`** (Supplement `S-eq:g-one-inverse`): at a configuration in `G^c` and its
+current, `H₁(U, J(U))` is `G₁ Q^* (Q G₁ Q^*)⁻¹` with `G₁ = (Δ_𝖺 - Δ'_π - Δ^{(2)}_π)⁻¹`, both
+inverses by compressed Drazin inverses; it is upstream's `H₁` where that exists
+(`stepH1_current_eq_H1`). -/
+theorem stepH1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) :
+    d.stepH1 hG d.J = hdrazin (piFun hG (LBond S))
+      (cdrazin (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d))
+      (Qseq S d.inN d.log d.U) (QseqStar S d.inN d.log d.U) := by
+  rw [stepH1, stepG1_current hU hJ]
+
+/-- **`H₁(U, J(U)) = H₁`**, where the inverses of Core `def:landau-operators`(iv) exist
+(`Data.LandauInvertible`). -/
 theorem stepH1_current_eq_H1 (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     (hJ : d.J = current (aC S) hG d.U) (h : d.LandauInvertible hG) :
     d.stepH1 hG d.J = H1 S hG d := by

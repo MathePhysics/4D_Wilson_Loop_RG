@@ -18,7 +18,8 @@ writes `∂_j 𝓕(U, 0)[j] = ⟨j, Θ(U)⟩` and `𝓕_{jj} = ∂_j² 𝓕(1, 0
 This file defines, at the data `d` of the form of the unit lattice:
 
 * `Γ(U, j) = C^* Δ^{(k)}(U, j) C`, the operator `starGammaOf` of the form of the step
-  (`stepGamma`), which is `starGamma` at `j = J(U)`;
+  (`stepGamma`), which is `starGamma` at `j = J(U)` where the inverses exist
+  (`PairConcrete.Data.LandauInvertible`, `stepUnitForm_current_eq_unitForm`);
 * `𝓕_𝒪(U, j)` on the block of a coset, for a real current `j` with values in `𝔤` (`currentLogDet`),
   its gradient `Θ_𝒪(U)` at `j = 0` for the source's pairing `⟨·, ·⟩` (`currentGradient`) and its
   second derivative `𝓕_{jj}` at `j = 0` (`currentHessian`);
@@ -36,7 +37,8 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.UnitFormData.stepGamma_current`: `Γ(U, J(U)) = Γ` (step (a)).
+* `CoreLean.WilsonLoop.UnitFormData.stepGamma_current`: `Γ(U, J(U)) = Γ` (step (a)), where the
+  inverses exist (`PairConcrete.Data.LandauInvertible`, `stepUnitForm_current_eq_unitForm`).
 * `CoreLean.WilsonLoop.UnitFormData.currentLogDet_zero`: `𝓕_𝒪(U, 0) = 0`.
 * `CoreLean.WilsonLoop.UnitFormData.re_pairForm1_currentGradient`:
   `⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]`, and `gradient_currentLogDet`: the `ℓ²` gradient is `η⁴ Θ`.
@@ -57,7 +59,8 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   sums of `log det` (`Representation.hasDerivAt_deriv_sum_log_det_blochBlockMap`) applies to it.
 * **`K(U, j)` is symmetric.**  `Δ^{(k)}(U, j)` is built with the symmetric operator of the form of
   `S-eq:hessian-difference` (`PairConcrete.Data.hessianDifference`).  At `j = J(U)` this is the
-  source's `K` (`stepGamma_current`), so `𝓕_𝒪(U, J(U))` and `Θ` do not depend on the choice; the
+  source's `K` (`stepGamma_current`, where the inverses exist: `PairConcrete.Data.LandauInvertible`,
+  `stepUnitForm_current_eq_unitForm`), so `𝓕_𝒪(U, J(U))` and `Θ` do not depend on the choice; the
   antisymmetric part of the source's form is `⟨D(i[φ_{A'}, φ_A]), j⟩`
   (`PairConcrete.Data.hessianDifferenceForm_apply_sub_apply_swap`).  Informally it vanishes on the
   currents `j` with `D^T j = 0`, among which the leg `j₁ = Q^T Δ B` of step (c) along which the
@@ -101,7 +104,8 @@ variable {hG d}
 
 /-- **`Γ(U, J(U)) = Γ`** (Supplement `S-prop:current-terms`(b): "by (a),
 `Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`"), at a configuration in `G^c` whose current is `J(U)`, where the
-inverses of Core `thm:landau-operators` exist (`PairConcrete.Data.LandauInvertible`);
+inverses of Core `def:landau-operators`(iv) exist (`PairConcrete.Data.LandauInvertible`,
+`stepUnitForm_current_eq_unitForm`);
 `stepUnitForm_current` is the identity of the forms without this hypothesis, with the inverses
 taken block by block. -/
 theorem stepGamma_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
@@ -173,9 +177,9 @@ theorem re_pairForm1_currentGradient (h : DifferentiableAt ℝ (d.currentLogDet 
 
 /-- **The restriction of `log Z` to a coset, with the determinant of the current** (Supplement
 `S-prop:current-terms`(b), the first half of `S-eq:current-term-determinant`): at a configuration
-in `G^c` whose current is `J(U)`, where the inverses of Core `thm:landau-operators` exist, for the
-real current `j` of `J(U)`, and where the forms of `Γ(U, J(U))` and `Γ(U, 0)` are positive definite
-and the operators commute with `T_p`,
+in `G^c` whose current is `J(U)`, where the inverses of Core `def:landau-operators`(iv) exist
+(`PairConcrete.Data.LandauInvertible`), for the real current `j` of `J(U)`, and where the forms
+of `Γ(U, J(U))` and `Γ(U, 0)` are positive definite and the operators commute with `T_p`,
 `log Z_𝒪(U) = -log |det (L q)_𝒪| + log ∫_{X_𝒪} e^{-⟨B̃, Γ(U, 0)_𝒪 B̃⟩/2} dB̃ + 𝓕_𝒪(U, J(U))`:
 the normalisation of the form at `j = 0` restricted to the coset, plus `𝓕_𝒪(U, J(U))`. -/
 theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ G.complexified)

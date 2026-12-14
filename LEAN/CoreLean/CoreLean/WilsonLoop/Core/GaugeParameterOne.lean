@@ -178,8 +178,10 @@ theorem gaugeParameter_of_U_eq_one (hU : d.U = 1) (hΩ : d.ΩD = Set.univ) (A : 
     refine eq_zero_of_Lap_one_eq_zero (aC_ne S) ?_ (hM0.1 ‹_›)
     change T l = 0
     rw [← h2, hTP, h1]
-  obtain ⟨hsM, hPs, hTs⟩ := cdrazin_apply_of_mem hPP (fun l hl ↦ hPM hl) (fun l _ ↦ hTM l) hinj
-    (y := Ds1L (aC S) 1 A) (hM0.2 (sum_Ds1_one (aC S) A))
+  have hy : Ds1L (aC S) 1 A ∈ M0 := hM0.2 (sum_Ds1_one (aC S) A)
+  have hsM := cdrazin_apply_mem_of_mem hPP (fun l hl ↦ hPM hl) (fun l _ ↦ hTM l) hinj hy
+  have hPs := P_cdrazin (T := T) hPP (Ds1L (aC S) 1 A)
+  have hTs := P_apply_cdrazin_apply_of_mem hPP (fun l hl ↦ hPM hl) (fun l _ ↦ hTM l) hinj hy
   have hφ : d.gaugeParameter hG A = cdrazin P T (Ds1L (aC S) 1 A) := by
     simp only [gaugeParameter, hU, hΩ]
     rfl

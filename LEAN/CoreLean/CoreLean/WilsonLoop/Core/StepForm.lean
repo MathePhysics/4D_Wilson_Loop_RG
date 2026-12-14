@@ -37,7 +37,7 @@ the operator `G_1` and the current `J` of the pair where `Q G_1 Q^*` is invertib
 * `CoreLean.WilsonLoop.stepUnitForm_current`: **`Δ^{(k)}(U, J(U))` is `unitFormOf` at `G_1` and
   `J`**, both with Drazin inverses, at a configuration in `G^c` with the current `J(U)`, and
   `stepUnitForm_current_eq_unitForm`: it is **`Δ^{(k)}(U)`** where the inverses of Core
-  `thm:landau-operators` exist.
+  `def:landau-operators`(iv) exist (`PairConcrete.Data.LandauInvertible`).
 
 ## Implementation notes
 
@@ -46,6 +46,8 @@ the operator `G_1` and the current `J` of the pair where `Q G_1 Q^*` is invertib
   invertible on the others; upstream's compressed inverse `cinv` then vanishes on every block.
   `unitFormOf` therefore uses the compressed Drazin inverse of `Q G₁ Q^*`, and `G_1(U, j)` that of
   `G_1(U, j)⁻¹` (`PairConcrete.Data.stepG1`); they are upstream's inverses where those exist.
+  These are the outer inverses only: `G_1(U, j)⁻¹` still contains upstream's global compressed
+  inverses (see the implementation notes of `Core/StepOperators.lean`).
 * `UnitForm.lean` is on HOLD for the maintainers and is left as it is; its lemmas
   `unitForm_self` and `isSymm_unitForm` repeat the instances of `unitFormOf_self` and
   `isSymm_unitFormOf` at `G₁ = G_1`, `j = J`.  When the HOLD lifts, `unitForm` is to be defined
@@ -192,12 +194,12 @@ upstream's compressed inverses (`stepUnitForm_current_eq_unitForm`). -/
 theorem stepUnitForm_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     (hJ : d.J = current (aC d.S) hG d.U) :
     stepUnitForm hG d d.J = unitFormOf hG d (cdrazin (piF1 hG d.pair.ΩD)
-      (DA d.S hG d.pair - DeltaPi d.S hG d.pair - Delta2pi d.S hG d.pair)) d.J := by
-  exact congrArg (unitFormOf hG d · d.J) (Data.stepG1_current (d := d.pair) hU hJ)
+      (DA d.S hG d.pair - DeltaPi d.S hG d.pair - Delta2pi d.S hG d.pair)) d.J :=
+  congrArg (unitFormOf hG d · d.J) (Data.stepG1_current (d := d.pair) hU hJ)
 
 /-- **`Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`** (Supplement `S-prop:current-terms`(b), from step (a)): at
 a configuration in `G^c` whose current is `J(U)`, where the inverses of Core
-`thm:landau-operators` exist (`PairConcrete.Data.LandauInvertible`), the form of the step at the
+`def:landau-operators`(iv) exist (`PairConcrete.Data.LandauInvertible`), the form of the step at the
 current is the form of the unit lattice. -/
 theorem stepUnitForm_current_eq_unitForm (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     (hJ : d.J = current (aC d.S) hG d.U) (h : d.pair.LandauInvertible hG) :

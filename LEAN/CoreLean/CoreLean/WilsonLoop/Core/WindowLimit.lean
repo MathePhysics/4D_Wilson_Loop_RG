@@ -99,11 +99,12 @@ derivative at `U = 1`, along the minimiser `A₁ = H(1)B`, of the gradient `Θ(U
 the determinant `𝓕(U, j)` of `S-eq:current-term-determinant`) and the loop is
 `R̃ = Q_{j+1} 𝓕_{jj} Q_{j+1}^T`.  The form of the step `S-eq:step-form` with an independent
 current `j` is defined (`stepUnitForm`, through `PairConcrete.Data.stepG1`, with
-`stepUnitForm_current`: it is the form of the unit lattice at `j = J(U)`), and so are the
+`stepUnitForm_current`, `stepUnitForm_current_eq_unitForm`: it is the form of the unit lattice at
+`j = J(U)` where the inverses exist, `PairConcrete.Data.LandauInvertible`), and so are the
 determinant `𝓕_𝒪(U, j)` on the cosets, its gradient `Θ` and its second derivative `𝓕_{jj}`
 (`UnitFormData.currentLogDet`, `currentGradient`, `currentHessian`), with
 `log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`
-(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`).  The rest of
+(`UnitFormData.blochLogNormalisation_eq_add_currentLogDet`, where the inverses exist).  The rest of
 `S-eq:current-term-determinant` (the normalisation at `j = 0` against `F_{k+1} - F_k`) is not yet
 proved, and the `sorry` moves down to the steps (a)–(e) proper only once the split is restated
 with these named symbols.
@@ -132,10 +133,16 @@ theorem exists_currentPolarisationSplit [ConnectedSpace G.carrier] (hsimple : G.
   -- `𝐇 - h` at `j = J(U)` (`S-eq:hessian-difference`)
   have _ := @hessianDifference_current_of_connected
   -- steps (a), (b): the form `Δ^{(k)}(U, j)` of the step with an independent current, through
-  -- `G₁(U, j)`, which is the form of the unit lattice at `j = J(U)` (`S-eq:g-one-inverse`)
+  -- `G₁(U, j)`, which is the form of the unit lattice at `j = J(U)` (`S-eq:g-one-inverse`) where
+  -- the inverses exist
   have _ := @stepUnitForm_current
+  have _ := @stepUnitForm_current_eq_unitForm
+  -- the debt of step (b): the inverses of Core `def:landau-operators`(iv) exist at `U(B)` on the
+  -- cosets (Supplement `S-prop:current-terms`(c), "`G(1)⁻¹` positive", and continuity)
+  have _ := @PairConcrete.Data.LandauInvertible
   -- step (b): the determinant `𝓕_𝒪(U, j)` of the step on the cosets, with `log Z_𝒪` the
-  -- normalisation at `j = 0` plus `𝓕_𝒪(U, J(U))`; step (c): `Θ` and `𝓕_{jj}`
+  -- normalisation at `j = 0` plus `𝓕_𝒪(U, J(U))` where the inverses exist (`LandauInvertible`);
+  -- step (c): `Θ` and `𝓕_{jj}`
   have _ := @UnitFormData.blochLogNormalisation_eq_add_currentLogDet.{0}
   have _ := @UnitFormData.currentHessian.{0}
   have _ := @UnitFormData.re_pairForm1_currentGradient.{0}
