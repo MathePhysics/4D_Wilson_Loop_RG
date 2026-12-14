@@ -21,7 +21,8 @@ The operators of the cosets give families of operators of `b` on the bare torus,
 (`bareFamily`), analytic at `b = 0` when `A` is analytic along the analytic families of
 configurations through `1`.  For such an `A`, invertible at `U = 1` and commuting with `T_p` at the
 configurations fixed by `T_p`, the coset sum of `log det` of the family on the fields of the
-cosets has its one-loop integrand as sum over the fibres (`hasPlaneWaveFibreSum_bareFamily`, from
+cosets has its one-loop integrand as sum over the fibres
+(`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`, from
 `hasPlaneWaveFibreSum_sum_log_det`).  So the bare functional has the sum over the fibres
 `χ ∉ ℤψ_q` of the combination `bareFibreIntegrand` of the integrands of the Feynman and ghost
 families (`hasPlaneWaveFibreSum_bareCosetFunctional`).
@@ -42,10 +43,14 @@ the loop on the `0`-forms.
 
 ## Main statements
 
-* `analyticAt_bareFamily`, `isUnit_bareFamily_zero`, `isKerIntertwining_bareFamily`,
-  `eventually_isUnit_bareCosetConfig`: the analyticity, invertibility and covariance of a family.
-* `hasPlaneWaveFibreSum_bareFamily`: the coset sum of `log det` of a family has its one-loop
-  integrand as sum over the fibres.
+* `bareFamily_planeWaveAverage`: on the averaged fields the family is the operator at the
+  configuration `bareCosetConfig hG q x` of the cosets.
+* `IsCosetOperator.analyticAt_bareFamily`, `isUnit_bareFamily_zero`,
+  `IsCosetOperator.isKerIntertwining_bareFamily`,
+  `IsCosetOperator.eventually_isUnit_bareCosetConfig`: the analyticity, invertibility and
+  covariance of the family of an operator of the cosets.
+* `IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`: the coset sum of `log det` of the family of an
+  operator of the cosets has its one-loop integrand as sum over the fibres.
 * `bareCosetFunctional_eventuallyEq`: the closed form of the bare functional near `b = 0`.
 * `hasPlaneWaveFibreSum_bareCosetFunctional`, `planeWaveSymbol_bareCosetFunctional_eq_sum`: its
   symbol is `K⁻⁴` times the sum of `bareFibreIntegrand` over the fibres off `ℤψ_q`.
@@ -84,8 +89,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {K : ℕ} [Ne
 
 local notation "L2B" => LieSpace.L2 hG (Fin 4 × Site K)
 local notation "L2S" => LieSpace.L2 hG (Site K)
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### The families of the bare torus -/
 
@@ -109,74 +112,72 @@ theorem bareFamily_zero (A : Config N K → Module.End ℝ V) :
   rw [bareFamily, expField_zero, GField.toConfig_one]
 
 omit [NeZero N] in
-/-- The family of an operator analytic along the analytic families of configurations through `1`
-is analytic at `b = 0`. -/
-theorem analyticAt_bareFamily {A : Config N K → Module.End ℝ V}
-    (hA : ∀ U : (Fin 4 × Site K → LieSpace hG) → Config N K,
-      (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) 0) → U 0 = 1 →
-        ∀ f, AnalyticAt ℝ (fun p ↦ A (U p) f) 0) :
+/-- On the fields `P_q b` of the cosets the family of `A` is `A` at `bareCosetConfig hG q b`. -/
+theorem bareFamily_planeWaveAverage (A : Config N K → Module.End ℝ V) (q : Site K)
+    (x : Fin 4 × Site K → LieSpace hG) :
+    bareFamily hG A (planeWaveAverage (LieSpace hG) q x) =
+      LinearMap.toContinuousLinearMap (A (bareCosetConfig hG q x)) :=
+  rfl
+
+variable {H : Type*} [AddCommGroup H] {φ : H →+ Site K} {ψ₀ : AddChar H ℂ}
+  {ρ : Representation ℝ (Multiplicative H) V} {A : Config N K → Module.End ℝ V}
+
+omit [NeZero N] in
+/-- The family of an operator of the cosets is analytic at `b = 0`. -/
+theorem IsCosetOperator.analyticAt_bareFamily (hA : IsCosetOperator φ ψ₀ ρ A) :
     AnalyticAt ℝ (bareFamily hG A) 0 :=
-  analyticAt_toContinuousLinearMap_iff.2 <| hA _ (analyticAt_expField_apply hG 1 · · 0) (by simp)
+  analyticAt_toContinuousLinearMap_iff.2 <|
+    hA.analyticAt_apply (analyticAt_expField_apply hG 1 · · 0) (by simp)
 
 omit [NeZero N] [NeZero K] in
 /-- The family of an operator invertible at `U = 1` is invertible at `b = 0`. -/
-theorem isUnit_bareFamily_zero {A : Config N K → Module.End ℝ V} (h1 : IsUnit (A 1)) :
-    IsUnit (bareFamily hG A 0) := by
+theorem isUnit_bareFamily_zero (h1 : IsUnit (A 1)) : IsUnit (bareFamily hG A 0) := by
   rw [bareFamily_zero]
   exact h1.map (Module.End.toContinuousLinearMap _)
 
 omit [NeZero N] in
-/-- The family of an operator which commutes with `T_p` at the configurations fixed by `T_p`
-commutes with `T_p` on the fields of the cosets (`translate_bareCosetConfig`). -/
-theorem isKerIntertwining_bareFamily {ρ : Representation ℝ (Multiplicative (Site K)) V}
-    {q : Site K} {A : Config N K → Module.End ℝ V}
-    (hA : ∀ U : Config N K, (∀ y ∈ (planeWave q).ker, StraightExtension.translate U y = U) →
-      ρ.IsKerIntertwining ρ (planeWave q) (A U))
+/-- The family of an operator of the cosets of the plane wave of `q` commutes with `T_p` on the
+fields of the cosets (`translate_bareCosetConfig`). -/
+theorem IsCosetOperator.isKerIntertwining_bareFamily {q : Site K}
+    {ρ : Representation ℝ (Multiplicative (Site K)) V}
+    (hA : IsCosetOperator (AddMonoidHom.id (Site K)) (planeWave q) ρ A)
     (x : Fin 4 × Site K → LieSpace hG) :
     ρ.IsKerIntertwining ρ (planeWave q)
       (bareFamily hG A (planeWaveAverage (LieSpace hG) q x) : V →ₗ[ℝ] V) :=
-  hA _ fun _ hy ↦ translate_bareCosetConfig hG q hy x
+  hA.isKerIntertwining fun _ hy ↦ translate_bareCosetConfig hG q hy x
 
 omit [NeZero N] in
-/-- An operator analytic along the analytic families of configurations through `1` and invertible
-at `U = 1` stays invertible at the configurations `e^{i P_q b}` of the cosets for `b` near `0`. -/
-theorem eventually_isUnit_bareCosetConfig {A : Config N K → Module.End ℝ V}
-    (hA : ∀ U : (Fin 4 × Site K → LieSpace hG) → Config N K,
-      (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) 0) → U 0 = 1 →
-        ∀ f, AnalyticAt ℝ (fun p ↦ A (U p) f) 0) (h1 : IsUnit (A 1))
+/-- An operator of the cosets stays invertible at the configurations `e^{i P_q b}` of the cosets
+for `b` near `0`. -/
+theorem IsCosetOperator.eventually_isUnit_bareCosetConfig (hA : IsCosetOperator φ ψ₀ ρ A)
     (q : Site K) : ∀ᶠ x in 𝓝 0, IsUnit (A (bareCosetConfig hG q x)) := by
   set P := planeWaveAverage (LieSpace hG) q
   have hc : ContinuousAt (fun x ↦ bareFamily hG A (P x)) 0 :=
-    (analyticAt_bareFamily hG hA).continuousAt.comp_of_eq P.continuous.continuousAt (map_zero P)
+    (hA.analyticAt_bareFamily hG).continuousAt.comp_of_eq P.continuous.continuousAt (map_zero P)
   have hu : IsUnit (bareFamily hG A (P 0)) := by
     rw [map_zero]
-    exact isUnit_bareFamily_zero hG h1
+    exact isUnit_bareFamily_zero hG hA.isUnit_one
   filter_upwards [hc.eventually (Units.isOpen.mem_nhds hu)] with x hx
   exact (isUnit_map_iff (Module.End.toContinuousLinearMap _) _).1 hx
 
 omit [NeZero N] in
-/-- **The coset sum of `log det` of a family of the bare torus has its one-loop integrand as sum
-over the fibres** (`hasPlaneWaveFibreSum_sum_log_det`): for an operator `A` analytic along the
-analytic families of configurations through `1`, invertible at `U = 1` and commuting with `T_p`
-at the configurations fixed by `T_p`, with the inverse of `A(1)` as block inverse. -/
-theorem hasPlaneWaveFibreSum_bareFamily {W : Type*} [AddCommGroup W] [Module ℂ W]
-    [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
+/-- **The coset sum of `log det` of the family of an operator of the cosets has its one-loop
+integrand as sum over the fibres** (`hasPlaneWaveFibreSum_sum_log_det`), with the inverse of
+`A(1)` as block inverse. -/
+theorem IsCosetOperator.hasPlaneWaveFibreSum_bareFamily {W : Type*} [AddCommGroup W]
+    [Module ℂ W] [FiniteDimensional ℂ W] {ρ : Representation ℝ (Multiplicative (Site K)) V}
     {σ : Representation ℂ (Multiplicative (Site K)) W} {e : RealForm V W}
-    (hρσ : e.IsComplexification ρ σ) {q : Site K} {A : Config N K → Module.End ℝ V}
-    (hA : ∀ U : (Fin 4 × Site K → LieSpace hG) → Config N K,
-      (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) 0) → U 0 = 1 →
-        ∀ f, AnalyticAt ℝ (fun p ↦ A (U p) f) 0) (h1 : IsUnit (A 1))
-    (hAk : ∀ U : Config N K, (∀ y ∈ (planeWave q).ker, StraightExtension.translate U y = U) →
-      ρ.IsKerIntertwining ρ (planeWave q) (A U)) :
+    (hρσ : e.IsComplexification ρ σ) {q : Site K}
+    (hA : IsCosetOperator (AddMonoidHom.id (Site K)) (planeWave q) ρ A) :
     HasPlaneWaveFibreSum (fun x ↦ ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log
       (LinearMap.det (blochBlockMap ρ ρ (planeWave q)
         (bareFamily hG A (planeWaveAverage (LieSpace hG) q x) : V →ₗ[ℝ] V) O))) q
       (blochFibreIntegrand σ e (Ring.inverse (bareFamily hG A 0)) (bareFamily hG A) q) := by
-  have hu := isUnit_bareFamily_zero hG h1
-  have hk := isKerIntertwining_bareFamily hG hAk 0
+  have hu := isUnit_bareFamily_zero hG hA.isUnit_one
+  have hk := hA.isKerIntertwining_bareFamily hG 0
   rw [map_zero] at hk
-  exact hasPlaneWaveFibreSum_sum_log_det hρσ (analyticAt_bareFamily hG hA).contDiffAt
-    (.of_forall (isKerIntertwining_bareFamily hG hAk))
+  exact hasPlaneWaveFibreSum_sum_log_det hρσ (hA.analyticAt_bareFamily hG).contDiffAt
+    (.of_forall (hA.isKerIntertwining_bareFamily hG))
     (IsKerIntertwining.ringInverse_continuousLinearMap hk)
     fun j _ ↦ by rw [Ring.inverse_mul_cancel _ hu, blochBlockMapL_one]
 
@@ -197,8 +198,8 @@ abbrev bareGhostFamily (q : Site K) : (Fin 4 × Site K → LieSpace hG) → L2S 
 /-- **The bare functional near `b = 0`** (Supplement `S-eq:two-brackets` on each coset
 `𝒪 ≠ ℤp`): `-Σ_{𝒪 ≠ ℤp} F_{0,𝒪}(e^{ib}) = -½ Σ_𝒪 log det Δ̃(P b)_𝒪 + Σ_𝒪 log det Γ̃(P b)_𝒪`, `P`
 the average over `T_p`.  Near `b = 0` the Feynman and ghost operators of the cosets stay
-invertible (`eventually_isUnit_bareCosetConfig`), and `blochLevelFunctional_zero_eq_log_det`
-applies on each coset. -/
+invertible (`IsCosetOperator.eventually_isUnit_bareCosetConfig`), and
+`blochLevelFunctional_zero_eq_log_det` applies on each coset. -/
 theorem bareCosetFunctional_eventuallyEq (q : Site K) :
     bareCosetFunctional hG q =ᶠ[𝓝 0] (fun x ↦
       (-1 / 2 : ℝ) * ∑ O ∈ (planeWave q).nonzeroBlochPairs, Real.log (LinearMap.det
@@ -209,20 +210,17 @@ theorem bareCosetFunctional_eventuallyEq (q : Site K) :
         (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
           (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
           (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) := by
-  filter_upwards [eventually_isUnit_bareCosetConfig hG
-      (fun _ ↦ analyticAt_cosetFeynmanOperator_apply hG _ _)
-      (isUnit_cosetFeynmanOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)) q,
-    eventually_isUnit_bareCosetConfig hG
-      (fun _ hU _ ↦ analyticAt_cosetGhostOperator_apply hG _ _ hU)
-      (isUnit_cosetGhostOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)) q]
-    with x hΔ hu
+  have hΔ₀ := isCosetOperator_cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  have hΓ₀ := isCosetOperator_cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  filter_upwards [hΔ₀.eventually_isUnit_bareCosetConfig hG q,
+    hΓ₀.eventually_isUnit_bareCosetConfig hG q] with x hΔ hu
   have hV := fun y (hy : y ∈ (planeWave q).ker) ↦ translate_bareCosetConfig hG q hy x
   rw [bareCosetFunctional, bareLevelFunctional, sumBlochLevelFunctional,
     Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det hG hV hu _
       ((planeWave q).mem_nonzeroBlochPairs.1 hO).1 ((LinearMap.isUnit_iff_isUnit_det _).1
         ((isKerIntertwining_cosetFeynmanOperator hG hV).isUnit_blochBlockMap hΔ O)).ne_zero,
     Finset.sum_sub_distrib, ← Finset.sum_div]
-  simp only [Pi.add_apply, bareFamily, LinearMap.coe_toContinuousLinearMap]
+  simp only [Pi.add_apply, bareFamily_planeWaveAverage, LinearMap.coe_toContinuousLinearMap]
   ring
 
 /-! ### The integrand -/
@@ -249,20 +247,16 @@ def bareFibreIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix (Fin 4)
 `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols":
 `Π^N(p) = N^{-4} Σ_{p' ∉ ℤp} 𝓜(p', p)`): it is of class `C²` at `0`, and
 `Π̂_{-F_0}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for `𝓜 = bareFibreIntegrand hG q`
-(`hasPlaneWaveFibreSum_bareFamily` for both families, with the closed form
+(`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily` for both families, with the closed form
 `bareCosetFunctional_eventuallyEq`). -/
 theorem hasPlaneWaveFibreSum_bareCosetFunctional (q : Site K) :
-    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFibreIntegrand hG q) :=
-  (((hasPlaneWaveFibreSum_bareFamily hG
-      (isComplexification_bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun _ ↦ analyticAt_cosetFeynmanOperator_apply hG _ _) (isUnit_cosetFeynmanOperator_one ..)
-      fun _ hU ↦ isKerIntertwining_cosetFeynmanOperator hG hU).const_mul (-1 / 2)).add
-    (hasPlaneWaveFibreSum_bareFamily hG
-      (isComplexification_siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun _ hU _ ↦ analyticAt_cosetGhostOperator_apply hG _ _ hU)
-      (isUnit_cosetGhostOperator_one ..)
-      fun _ hU ↦ isKerIntertwining_cosetGhostOperator hG hU)).congr
-    (bareCosetFunctional_eventuallyEq hG q)
+    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFibreIntegrand hG q) := by
+  set φ := AddMonoidHom.id (Site K)
+  have hΔ := isCosetOperator_cosetFeynmanOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_bondTranslationRep φ hG)
+  have hΓ := isCosetOperator_cosetGhostOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
+  exact ((hΔ.const_mul (-1 / 2)).add hΓ).congr (bareCosetFunctional_eventuallyEq hG q)
 
 /-- **The symbol of the bare functional is the sum of its one-loop integrands over the fibres**
 (`hasPlaneWaveFibreSum_bareCosetFunctional`): `Π̂_{-F_0}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for

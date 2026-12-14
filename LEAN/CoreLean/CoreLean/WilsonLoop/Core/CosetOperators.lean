@@ -27,6 +27,8 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
 ## Main definitions
 
 * `cosetGhostOperator hG φ ψ₀ U`, `cosetRangeProj hG φ ψ₀ U`, `cosetFeynmanOperator hG φ ψ₀ U`.
+* `IsCosetOperator φ ψ₀ ρ A`: `A` is analytic along the analytic families of configurations
+  through `1`, invertible at `U = 1`, and commutes with `T_p` at the configurations fixed by `T_p`.
 
 ## Main statements
 
@@ -44,6 +46,8 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
   where `Γ̃` is invertible.
 * `eq_zero_of_levelHessian_one_apply_eq_zero`: a `1`-form in the kernels of `𝐇(1)`, `D_1ᵀ` and
   `Q₀` vanishes.
+* `isCosetOperator_cosetGhostOperator`, `isCosetOperator_cosetFeynmanOperator`: both are
+  operators of the cosets.
 * `blochLevelFunctional_zero_eq_log_det`: **`F_{0,𝒪} = ½ log det Δ̃_𝒪 - log det Γ̃_𝒪`** for the
   Feynman and ghost operators `Δ̃`, `Γ̃` of the cosets, where their blocks are invertible.
 
@@ -372,5 +376,48 @@ theorem blochLevelFunctional_zero_eq_log_det
   · exact (isSymmetric_gaugeInvariantHessian hG V).blochBlockMap _
   · rw [blochBlockMap_gaugeInvariantHessian hG hV O]
     exact projCompress_comp_eq_zero _ _ (le_orthogonal_orthogonal _)
+
+/-! ### Operators of the cosets -/
+
+section IsCosetOperator
+
+variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+
+variable (φ ψ₀) in
+/-- **An operator of the cosets of `ψ₀`** (Supplement `S-sec:symbols`, "Cosets"): a family
+`A(U)` of operators on a representation `ρ` of the translations, indexed by the configurations,
+which is analytic along the analytic families of configurations through `1`, invertible at
+`U = 1`, and commutes with the translations `T_p` (`ψ₀.ker`) at the configurations fixed by
+them.  These are the three properties used to read a coset sum of `log det A(U)_𝒪` near
+`U = 1` (`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily`); the ghost, Feynman, Feynman gauge
+and factor operators of the cosets have them (`isCosetOperator_cosetGhostOperator`, …). -/
+structure IsCosetOperator (ρ : Representation ℝ (Multiplicative H) W)
+    (A : Config N n → Module.End ℝ W) : Prop where
+  /-- `A` is analytic along the analytic families of configurations through `1`. -/
+  analyticAt_apply : ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : E → Config N n}
+    {p₀ : E}, (∀ σ w, AnalyticAt ℝ (fun p ↦ ((U p σ w : GLN) : Mat)) p₀) → U p₀ = 1 →
+      ∀ f, AnalyticAt ℝ (fun p ↦ A (U p) f) p₀
+  /-- `A` is invertible at `U = 1`. -/
+  isUnit_one : IsUnit (A 1)
+  /-- `A` commutes with `T_p` at the configurations fixed by `T_p`. -/
+  isKerIntertwining : ∀ {U : Config N n}, (∀ y ∈ ψ₀.ker, StraightExtension.translate U (φ y) = U) →
+    ρ.IsKerIntertwining ρ ψ₀ (A U)
+
+variable (φ ψ₀)
+
+omit [NeZero N] in
+/-- The ghost operator is an operator of the cosets. -/
+theorem isCosetOperator_cosetGhostOperator :
+    IsCosetOperator φ ψ₀ (siteTranslationRep φ hG) (cosetGhostOperator hG φ ψ₀) :=
+  ⟨fun hU _ ↦ analyticAt_cosetGhostOperator_apply hG φ ψ₀ hU,
+    isUnit_cosetGhostOperator_one hG φ ψ₀, isKerIntertwining_cosetGhostOperator hG⟩
+
+/-- The Feynman operator is an operator of the cosets. -/
+theorem isCosetOperator_cosetFeynmanOperator :
+    IsCosetOperator φ ψ₀ (bondTranslationRep φ hG) (cosetFeynmanOperator hG φ ψ₀) :=
+  ⟨analyticAt_cosetFeynmanOperator_apply hG φ ψ₀, isUnit_cosetFeynmanOperator_one hG φ ψ₀,
+    isKerIntertwining_cosetFeynmanOperator hG⟩
+
+end IsCosetOperator
 
 end CoreLean.WilsonLoop

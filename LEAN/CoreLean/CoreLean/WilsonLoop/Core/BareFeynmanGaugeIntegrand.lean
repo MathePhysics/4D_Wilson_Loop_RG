@@ -102,7 +102,8 @@ theorem bareFeynmanGaugeFactorFamily_zero (q : Site K) :
 `S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant` on each coset `𝒪 ≠ ℤp`):
 `-Σ_𝒪 F_{0,𝒪}(e^{ib}) = -½ Σ_𝒪 log det(𝐇 + D Dᵀ + Q₀)(P b)_𝒪 + ½ Σ_𝒪 log det(1 + S_D 𝒲)(P b)_𝒪
 + Σ_𝒪 log det Γ̃(P b)_𝒪`, `P` the average over `T_p`.  Near `b = 0` the ghost, Feynman and
-Feynman gauge operators of the cosets stay invertible (`eventually_isUnit_bareCosetConfig`), and
+Feynman gauge operators of the cosets stay invertible
+(`IsCosetOperator.eventually_isUnit_bareCosetConfig`), and
 `blochLevelFunctional_zero_eq_log_det_feynmanGauge` applies on each coset. -/
 theorem bareCosetFunctional_eventuallyEq_feynmanGauge (q : Site K) :
     bareCosetFunctional hG q =ᶠ[𝓝 0] (fun x ↦
@@ -120,23 +121,19 @@ theorem bareCosetFunctional_eventuallyEq_feynmanGauge (q : Site K) :
         (blochBlockMap (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
           (siteTranslationRep (AddMonoidHom.id (Site K)) hG) (planeWave q)
           (bareGhostFamily hG q (planeWaveAverage (LieSpace hG) q x) : L2S →ₗ[ℝ] L2S) O)) := by
-  filter_upwards [eventually_isUnit_bareCosetConfig hG
-      (fun _ hU _ ↦ analyticAt_cosetFeynmanGaugeOperator_apply hG _ _ hU)
-      (isUnit_cosetFeynmanGaugeOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)) q,
-    eventually_isUnit_bareCosetConfig hG
-      (fun _ ↦ analyticAt_cosetFeynmanOperator_apply hG _ _)
-      (isUnit_cosetFeynmanOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)) q,
-    eventually_isUnit_bareCosetConfig hG
-      (fun _ hU _ ↦ analyticAt_cosetGhostOperator_apply hG _ _ hU)
-      (isUnit_cosetGhostOperator_one hG (AddMonoidHom.id (Site K)) (planeWave q)) q]
+  have hF₀ := isCosetOperator_cosetFeynmanGaugeOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  have hΔ₀ := isCosetOperator_cosetFeynmanOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  have hΓ₀ := isCosetOperator_cosetGhostOperator hG (AddMonoidHom.id (Site K)) (planeWave q)
+  filter_upwards [hF₀.eventually_isUnit_bareCosetConfig hG q,
+    hΔ₀.eventually_isUnit_bareCosetConfig hG q, hΓ₀.eventually_isUnit_bareCosetConfig hG q]
     with x hF hΔ hu
   have hV := fun y (hy : y ∈ (planeWave q).ker) ↦ translate_bareCosetConfig hG q hy x
   rw [bareCosetFunctional, bareLevelFunctional, sumBlochLevelFunctional,
     Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det_feynmanGauge hG hV hu hΔ
       _ ((planeWave q).mem_nonzeroBlochPairs.1 hO).1 ((LinearMap.isUnit_iff_isUnit_det _).1
-        ((isKerIntertwining_cosetFeynmanGaugeOperator hG hV).isUnit_blochBlockMap hF O)).ne_zero,
+        ((hF₀.isKerIntertwining hV).isUnit_blochBlockMap hF O)).ne_zero,
     Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.sum_div, ← Finset.sum_div]
-  simp only [Pi.add_apply, bareFamily, LinearMap.coe_toContinuousLinearMap]
+  simp only [Pi.add_apply, bareFamily_planeWaveAverage, LinearMap.coe_toContinuousLinearMap]
   ring
 
 /-! ### The integrand -/
@@ -151,9 +148,11 @@ inverses (the inverse of the factor is `1`, `bareFeynmanGaugeFactorFamily_zero`)
 The first and third terms are the integrand of the Feynman gauge functional
 `B_F = -½ log det(𝐇 + D Dᵀ) + log det(Dᵀ D)` (`S-eq:feynman-functional`), whose polarisation is
 `Ψ_F`; the second is a representative of the source's integrand `I(ℓ, ξ)` of
-`-F_0 - B_F = ½ log det(1 + S_D 𝒲)` (Step 2), with the loop on the `0`-forms.  Its internal lines
-are those of `S_D = (Dᵀ D)⁻²` and of the first-order terms of `S_D`, at `p'` and `p' + p`, and
-those of `h_⊥⁻¹` in `𝒲₂`, at `p' ± p` (the vertex of `𝒲₂` is not symmetrised). -/
+`-F_0 - B_F = ½ log det(1 + S_D 𝒲)` (Step 2), with the loop on the `0`-forms.  The integrand is
+read off the symmetric vertex `D²F(0)[B̄, B]` of the polarisation, not symmetrised in `p ↦ -p`:
+besides the line of `S_D = (Dᵀ D)⁻²` at `p'`, every second-order term (`S_{D,1} 𝒲₁`, the terms of
+`𝒲₂` with `D₁` and `Π_D`, and those with `h_⊥⁻¹`) has one internal line at `p' + p` or at
+`p' - p`, according to the order of `B̄` and `B`.  So its singularities sit at `p' ∈ {0, ±p}`. -/
 def bareFeynmanGaugeIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix (Fin 4) (Fin 4) ℂ :=
   (-1 / 2 : ℝ) • blochFibreIntegrand (complexBondTranslationRep (AddMonoidHom.id _) hG)
       (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2)
@@ -169,25 +168,18 @@ def bareFeynmanGaugeIntegrand (q : Site K) (χ : AddChar (Site K) ℂ) : Matrix 
 /-- **The bare functional has the integrand through the Feynman gauge determinant as sum over the
 fibres** (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"):
 `Π̂_{-F_0}(q) = K⁻⁴ Σ_{χ ∉ ℤψ_q} 𝓜(χ)` for `𝓜 = bareFeynmanGaugeIntegrand hG q`
-(`hasPlaneWaveFibreSum_bareFamily` for the three families, with the closed form
+(`IsCosetOperator.hasPlaneWaveFibreSum_bareFamily` for the three families, with the closed form
 `bareCosetFunctional_eventuallyEq_feynmanGauge`). -/
 theorem hasPlaneWaveFibreSum_bareCosetFunctional_feynmanGauge (q : Site K) :
-    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFeynmanGaugeIntegrand hG q) :=
-  ((((hasPlaneWaveFibreSum_bareFamily hG
-      (isComplexification_bondTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun _ hU _ ↦ analyticAt_cosetFeynmanGaugeOperator_apply hG _ _ hU)
-      (isUnit_cosetFeynmanGaugeOperator_one ..)
-      fun _ hU ↦ isKerIntertwining_cosetFeynmanGaugeOperator hG hU).const_mul (-1 / 2)).add
-    ((hasPlaneWaveFibreSum_bareFamily hG
-      (isComplexification_siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun _ ↦ analyticAt_cosetFeynmanGaugeFactor_apply hG _ _)
-      (isUnit_cosetFeynmanGaugeFactor_one ..)
-      fun _ hU ↦ isKerIntertwining_cosetFeynmanGaugeFactor hG hU).const_mul (1 / 2))).add
-    (hasPlaneWaveFibreSum_bareFamily hG
-      (isComplexification_siteTranslationRep (AddMonoidHom.id (Site K)) hG)
-      (fun _ hU _ ↦ analyticAt_cosetGhostOperator_apply hG _ _ hU)
-      (isUnit_cosetGhostOperator_one ..)
-      fun _ hU ↦ isKerIntertwining_cosetGhostOperator hG hU)).congr
+    HasPlaneWaveFibreSum (bareCosetFunctional hG q) q (bareFeynmanGaugeIntegrand hG q) := by
+  set φ := AddMonoidHom.id (Site K)
+  have hF := isCosetOperator_cosetFeynmanGaugeOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_bondTranslationRep φ hG)
+  have hW := isCosetOperator_cosetFeynmanGaugeFactor hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
+  have hΓ := isCosetOperator_cosetGhostOperator hG φ (planeWave q)
+    |>.hasPlaneWaveFibreSum_bareFamily hG (isComplexification_siteTranslationRep φ hG)
+  exact (((hF.const_mul (-1 / 2)).add (hW.const_mul (1 / 2))).add hΓ).congr
     (bareCosetFunctional_eventuallyEq_feynmanGauge hG q)
 
 /-- **The sums of the integrand through the Feynman gauge determinant and of the integrand with
@@ -222,11 +214,13 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
 
 /-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
 most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five terms of `I(ℓ, ξ)`, bounded
-with `𝐇₀ D₀ = 0`, have singularities of degree at most `3` at `ℓ = 0` and `ℓ = -ξ`, the lines of
-`h_⊥⁻¹` sitting at `p' ± p`; and the integrand of `B_F` (`S-eq:feynman-functional`) is a bubble
-with the propagators `s(ℓ)⁻¹` and `s(ℓ + ξ)⁻¹` and bounded vertices, of degree `2`): a symbol of
-`bareFeynmanGaugeIntegrand` is an infinite-volume integrand with singularities at `p' ∈ {0, ±p}`
-of degree at most `3`.
+with `𝐇₀ D₀ = 0`, have singularities of degree at most `3` at `ℓ = 0` and `ℓ = -ξ`; and the
+integrand of `B_F` (`S-eq:feynman-functional`) is a bubble with the propagators `s(ℓ)⁻¹` and
+`s(ℓ + ξ)⁻¹` and bounded vertices, of degree `2`): a symbol of `bareFeynmanGaugeIntegrand` is an
+infinite-volume integrand with singularities at `p' ∈ {0, ±p}` of degree at most `3`.  The set is
+`{0, ±p}` and not the source's `{0, -p}` because the integrand is read off the symmetric vertex
+`D²F(0)[B̄, B]`: every second-order term (`S_{D,1} 𝒲₁`, the terms of `𝒲₂` with `D₁` and `Π_D`, and
+those with `h_⊥⁻¹`) has one internal line at `p' + p` or at `p' - p`.
 
 **Sorried**: the bounds of Step 2 are not formalised. -/
 theorem IsTorusSymbolOf.isInfiniteVolumeIntegrand_bareFeynmanGaugeIntegrand

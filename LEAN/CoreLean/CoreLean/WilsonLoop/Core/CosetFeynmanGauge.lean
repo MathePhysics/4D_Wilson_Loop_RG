@@ -31,6 +31,8 @@ these blocks off `ℤp`:
 * `isUnit_cosetFeynmanGaugeOperator_one`: the Feynman gauge operator is invertible at `U = 1`.
 * `levelHessian_one_comp_covariantDerivative_one`: `𝐇(1) D(1) = 0`, so that
   `cosetFeynmanGaugeFactor_one`: the factor on the `0`-forms is `1` at `U = 1`.
+* `isCosetOperator_cosetFeynmanGaugeOperator`, `isCosetOperator_cosetFeynmanGaugeFactor`: both
+  are operators of the cosets (`IsCosetOperator`).
 * `analyticAt_cosetFeynmanGaugeOperator_apply`, `analyticAt_cosetSchurHessian_apply`,
   `analyticAt_cosetFeynmanGaugeFactor_apply`: they are analytic along analytic families of
   configurations through `1`.
@@ -384,5 +386,21 @@ theorem blochLevelFunctional_zero_eq_log_det_feynmanGauge
   rw [blochLevelFunctional_zero_eq_log_det hG hV hu Qs hO hΔ, e,
     Real.log_mul hΔ (right_ne_zero_of_mul (e ▸ hF))]
   ring
+
+/-! ### Operators of the cosets -/
+
+variable (φ ψ₀)
+
+/-- The Feynman gauge operator is an operator of the cosets. -/
+theorem isCosetOperator_cosetFeynmanGaugeOperator :
+    IsCosetOperator φ ψ₀ (bondTranslationRep φ hG) (cosetFeynmanGaugeOperator hG φ ψ₀) :=
+  ⟨fun hU _ ↦ analyticAt_cosetFeynmanGaugeOperator_apply hG φ ψ₀ hU,
+    isUnit_cosetFeynmanGaugeOperator_one hG φ ψ₀, isKerIntertwining_cosetFeynmanGaugeOperator hG⟩
+
+/-- The factor of the Feynman gauge determinant is an operator of the cosets. -/
+theorem isCosetOperator_cosetFeynmanGaugeFactor :
+    IsCosetOperator φ ψ₀ (siteTranslationRep φ hG) (cosetFeynmanGaugeFactor hG φ ψ₀) :=
+  ⟨analyticAt_cosetFeynmanGaugeFactor_apply hG φ ψ₀, isUnit_cosetFeynmanGaugeFactor_one hG φ ψ₀,
+    isKerIntertwining_cosetFeynmanGaugeFactor hG⟩
 
 end CoreLean.WilsonLoop
