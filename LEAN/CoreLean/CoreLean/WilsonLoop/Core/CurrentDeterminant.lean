@@ -100,10 +100,15 @@ def stepGamma (j : Form1 N (SequenceAverages.N0 d.S)) :
 variable {hG d}
 
 /-- **`Γ(U, J(U)) = Γ`** (Supplement `S-prop:current-terms`(b): "by (a),
-`Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`"), at a configuration in `G^c` whose current is `J(U)`. -/
+`Δ^{(k)}(U, J(U)) = Δ^{(k)}(U)`"), at a configuration in `G^c` whose current is `J(U)`, where the
+inverses of Core `thm:landau-operators` exist (`PairConcrete.Data.LandauInvertible`);
+`stepUnitForm_current` is the identity of the forms without this hypothesis, with the inverses
+taken block by block. -/
 theorem stepGamma_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
-    (hJ : d.J = current (PairConcrete.aC d.S) hG d.U) : d.stepGamma hG d.J = d.starGamma hG := by
-  rw [stepGamma, stepUnitForm_current hU hJ, starGamma]
+    (hJ : d.J = current (PairConcrete.aC d.S) hG d.U)
+    (hL : d.pair.LandauInvertible hG) :
+    d.stepGamma hG d.J = d.starGamma hG := by
+  rw [stepGamma, stepUnitForm_current_eq_unitForm hU hJ hL, starGamma]
 
 /-! ### `𝓕_𝒪(U, j)`, `Θ_𝒪(U)` and `𝓕_{jj}` -/
 
@@ -168,12 +173,14 @@ theorem re_pairForm1_currentGradient (h : DifferentiableAt ℝ (d.currentLogDet 
 
 /-- **The restriction of `log Z` to a coset, with the determinant of the current** (Supplement
 `S-prop:current-terms`(b), the first half of `S-eq:current-term-determinant`): at a configuration
-in `G^c` whose current is `J(U)`, for the real current `j` of `J(U)`, and where the forms of
-`Γ(U, J(U))` and `Γ(U, 0)` are positive definite and the operators commute with `T_p`,
+in `G^c` whose current is `J(U)`, where the inverses of Core `thm:landau-operators` exist, for the
+real current `j` of `J(U)`, and where the forms of `Γ(U, J(U))` and `Γ(U, 0)` are positive definite
+and the operators commute with `T_p`,
 `log Z_𝒪(U) = -log |det (L q)_𝒪| + log ∫_{X_𝒪} e^{-⟨B̃, Γ(U, 0)_𝒪 B̃⟩/2} dB̃ + 𝓕_𝒪(U, J(U))`:
 the normalisation of the form at `j = 0` restricted to the coset, plus `𝓕_𝒪(U, J(U))`. -/
 theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ G.complexified)
     (hJ : d.J = current (PairConcrete.aC d.S) hG d.U)
+    (hL : d.pair.LandauInvertible hG)
     {j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))}
     (hj : LieSpace.valForm1L2 hG _ j = d.J)
     (hf : (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining (d.sets.starRep hS φ (LieSpace hG))
@@ -187,7 +194,7 @@ theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ 
         Real.log ((d.sets.starRep hS φ (LieSpace hG)).blochGaussianIntegral ψ₀
           (d.stepGamma hG 0) O) +
         d.currentLogDet hG hS φ ψ₀ O j := by
-  rw [blochLogNormalisation, currentLogDet, hj, stepGamma_current hU hJ,
+  rw [blochLogNormalisation, currentLogDet, hj, stepGamma_current hU hJ hL,
     hf.log_blochGaussianIntegral_eq (isPositive_starGamma hΓ) (isUnit_starGamma hΓ) O,
     hf₀.log_blochGaussianIntegral_eq (isPositive_starGammaOf hΓ₀) (isUnit_starGammaOf hΓ₀) O]
   ring

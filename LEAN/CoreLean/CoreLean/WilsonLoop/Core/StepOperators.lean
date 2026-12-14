@@ -21,8 +21,10 @@ to define the form `Δ^{(k)}(U, j)` of the step and the function `𝓕(U, j)` of
 
 This file builds these operators on upstream's concrete layer (`PairConcrete.Data`, the complex
 `1`-forms of `T^{(0)}` with the pairing `eq:pairing` and the compressed inverses), linear in `j`,
-and proves that at the current `j = J(U)` the operator `G₁(U, j)` is upstream's `G₁`
-(`stepG1_current`).
+and proves that at the current `j = J(U)` the operator `G₁(U, j)` is `G₁`
+(`stepG1_current`).  The inverses are taken block by block, with the compressed Drazin inverse
+(`CompressedInverse.cdrazin`): they are upstream's compressed inverses where those exist
+(`Data.LandauInvertible`, `stepG1_current_eq_G1`, `stepH1_current_eq_H1`).
 
 ## Main definitions
 
@@ -39,8 +41,11 @@ and proves that at the current `j = J(U)` the operator `G₁(U, j)` is upstream'
   side of `S-eq:hessian-difference` (`CoreLean.WilsonLoop.hessianDifferenceForm`).
 * `CoreLean.PairConcrete.Data.deltaPiAt`, `Data.delta2At`, `Data.delta2piAt`: `Δ'_π(U, j)`,
   `Δ^{(2)}(U, j)`, `Δ^{(2)}_π(U, j)`.
-* `CoreLean.PairConcrete.Data.stepDefect`: `X(U, j)`; `Data.stepG1`, `Data.stepH1`:
-  `G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹` and `H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`.
+* `CoreLean.PairConcrete.Data.stepDefect`: `X(U, j)`; `Data.stepG1Inv`, `Data.stepG1`,
+  `Data.stepH1`: `G₁(U, j)⁻¹ = h + DRD^* + 𝖺Q^*Q + X(U, j)`, its compressed Drazin inverse
+  `G₁(U, j)`, and `H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`.
+* `CoreLean.PairConcrete.Data.LandauInvertible`: the inverses of Core `thm:landau-operators`
+  exist at the pair.
 
 All operators are linear in `j`, and at `j = J` they are upstream's (`Data.deltaPiAt_current`,
 `Data.delta2At_current`, `Data.delta2piAt_current`); `Δ'_π(U, j)` is upstream's `Δ'_π` at the
@@ -61,8 +66,10 @@ pair `(U, j)` (`Data.deltaPiAt_eq_DeltaPi`), and upstream's forms `betaPi`, `bet
 * `CoreLean.PairConcrete.Data.pairForm1_hessianDifference_current`: the form of `K(U, J(U))` is
   that of `𝐇 - h` on the `𝔤^c`-valued forms (`S-eq:hessian-difference`), an instance of
   `CoreLean.WilsonLoop.hessianDifferenceForm_eq_sub`.
-* `CoreLean.PairConcrete.Data.stepG1_current`: **`G₁(U, J(U)) = G₁`** (`S-eq:g-one-inverse`), and
-  `Data.stepH1_current`: `H₁(U, J(U)) = H₁`.
+* `CoreLean.PairConcrete.Data.ckern_stepG1Inv_current`, `Data.stepG1_current`:
+  **`G₁(U, J(U)) = G₁`** (`S-eq:g-one-inverse`), both by compressed Drazin inverses;
+  `Data.stepG1_current_eq_G1`, `Data.stepH1_current_eq_H1`: `G₁(U, J(U))` and `H₁(U, J(U))` are
+  upstream's `G₁` and `H₁` where the inverses of Core `thm:landau-operators` exist.
 * `CoreLean.QLieC.piF0_mem`: the compressed `0`-forms have their values in `𝔤^c`.
 
 ## Implementation notes
@@ -382,15 +389,50 @@ linear in `j`. -/
 def stepDefect : F1 →ₗ[ℂ] Module.End ℂ F1 :=
   d.hessianDifference hG - d.deltaPiAt hG - d.delta2piAt hG
 
-/-- **`G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹`** on the compressed forms (Supplement
-`S-prop:current-terms`, step (b)); at `j = J(U)` it is upstream's `G₁` (`stepG1_current`). -/
-def stepG1 (j : F1) : Module.End ℂ F1 :=
-  cinv (piF1 hG d.ΩD) (d.gaugeInvariantHessian hG + DRD S hG d +
-    constraintOp S d.inN d.log d.U (d.aa : ℂ) + d.stepDefect hG j)
+/-- **`G₁(U, j)⁻¹ = h + DRD^* + 𝖺Q^*Q + X(U, j)`** (Supplement `S-eq:g-one-inverse`), the operator
+which `G₁(U, j)` inverts on the compressed forms. -/
+def stepG1Inv (j : F1) : Module.End ℂ F1 :=
+  d.gaugeInvariantHessian hG + DRD S hG d + constraintOp S d.inN d.log d.U (d.aa : ℂ) +
+    d.stepDefect hG j
 
-/-- **`H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`**, as upstream's `H1`. -/
+/-- **`G₁(U, j) = (h + DRD^* + 𝖺Q^*Q + X(U, j))⁻¹`** on the compressed forms (Supplement
+`S-prop:current-terms`, step (b)), with the compressed Drazin inverse, so that it is the inverse
+on every block on which the compressed operator is injective; at `j = J(U)` it is the Drazin form
+of upstream's `G₁` (`stepG1_current`), and upstream's `G₁` where that exists
+(`stepG1_current_eq_G1`). -/
+def stepG1 (j : F1) : Module.End ℂ F1 :=
+  cdrazin (piF1 hG d.ΩD) (d.stepG1Inv hG j)
+
+/-- **`H₁(U, j) = G₁(U, j) Q^* (Q G₁(U, j) Q^*)⁻¹`**, with the compressed Drazin inverse of
+`Q G₁(U, j) Q^*` (`CompressedInverse.hdrazin`). -/
 def stepH1 (j : F1) : (LBond S → Matrix (Fin N) (Fin N) ℂ) →ₗ[ℂ] F1 :=
-  Hop (piFun hG (LBond S)) (d.stepG1 hG j) (Qseq S d.inN d.log d.U) (QseqStar S d.inN d.log d.U)
+  hdrazin (piFun hG (LBond S)) (d.stepG1 hG j) (Qseq S d.inN d.log d.U)
+    (QseqStar S d.inN d.log d.U)
+
+/-- Where the compressed `G₁(U, j)⁻¹` is invertible, `G₁(U, j)` is its compressed inverse. -/
+theorem stepG1_eq_cinv (j : F1) (h : IsUnit (ckern (piF1 hG d.ΩD) (d.stepG1Inv hG j))) :
+    d.stepG1 hG j = cinv (piF1 hG d.ΩD) (d.stepG1Inv hG j) :=
+  cdrazin_eq_cinv_of_isUnit h
+
+/-- Where `Q G₁(U, j) Q^*` is invertible on the compressed functions, `H₁(U, j)` is upstream's
+`Hop` of `G₁(U, j)`. -/
+theorem stepH1_eq_Hop (j : F1) (h : IsUnit (ckern (piFun hG (LBond S))
+      (Qseq S d.inN d.log d.U ∘ₗ d.stepG1 hG j ∘ₗ QseqStar S d.inN d.log d.U))) :
+    d.stepH1 hG j = Hop (piFun hG (LBond S)) (d.stepG1 hG j) (Qseq S d.inN d.log d.U)
+      (QseqStar S d.inN d.log d.U) :=
+  hdrazin_eq_Hop_of_isUnit h
+
+/-- **The inverses of Core `thm:landau-operators` exist** at the pair: the compressed
+`Δ_𝖺 - Δ'_π - Δ^{(2)}_π`, whose compressed inverse is `G_1` (`thm:landau-operators`(iv)), and the
+compressed `Q G_1 Q^*`, whose inverse enters `H_1` and the form of the unit lattice
+(`thm:landau-operators`(iii)), are invertible.  Where they are, the inverses taken block by block
+(`stepG1`, `stepH1`, `WilsonLoop.unitFormOf`) are upstream's. -/
+structure LandauInvertible : Prop where
+  /-- The compressed `G_1⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` is invertible. -/
+  isUnit_G1 : IsUnit (ckern (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d))
+  /-- The compressed `Q G_1 Q^*` is invertible. -/
+  isUnit_QG1Q : IsUnit (ckern (piFun hG (LBond S))
+    (Qseq S d.inN d.log d.U ∘ₗ G1 S hG d ∘ₗ QseqStar S d.inN d.log d.U))
 
 /-! ### At the current of the pair -/
 
@@ -458,28 +500,48 @@ theorem piF1_comp_gaugeInvariantHessian_add_hessianDifference_current
     pairForm1_hessianDifference_current hU (QLieC.piF1_mem hG _ y) (QLieC.piF1_mem hG _ x)]
   ring
 
-/-- **`G₁(U, J(U)) = G₁`** (Supplement `S-eq:g-one-inverse`): at a configuration in `G^c` and its
-current, `(h + DRD^* + 𝖺Q^*Q + X(U, J(U)))⁻¹` is upstream's `G₁ = (Δ_𝖺 - Δ'_π - Δ^{(2)}_π)⁻¹`. -/
-theorem stepG1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
-    (hJ : d.J = current (aC S) hG d.U) : d.stepG1 hG d.J = G1 S hG d := by
+/-- **`G₁(U, J(U))⁻¹ = Δ_𝖺 - Δ'_π - Δ^{(2)}_π` on the compressed forms** (Supplement
+`S-eq:g-one-inverse`): at a configuration in `G^c` and its current, the compressed operators
+`π (h + DRD^* + 𝖺Q^*Q + X(U, J(U))) π + 1 - π` and `π (Δ_𝖺 - Δ'_π - Δ^{(2)}_π) π + 1 - π`
+coincide. -/
+theorem ckern_stepG1Inv_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) :
+    ckern (piF1 hG d.ΩD) (d.stepG1Inv hG d.J) =
+      ckern (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d) := by
   have key := LinearMap.congr_fun
     (piF1_comp_gaugeInvariantHessian_add_hessianDifference_current (hG := hG) hU)
   rw [← hJ] at key
   simp only [LinearMap.comp_apply, LinearMap.add_apply, map_add] at key
-  rw [stepG1, G1, cinv, cinv]
-  congr 2
   refine LinearMap.ext fun x ↦ ?_
   rw [ckern_apply, ckern_apply]
   congr 1
-  simp only [stepDefect, DA, DeltaA, LinearMap.add_apply, LinearMap.sub_apply, map_add, map_sub,
-    deltaPiAt_current, delta2piAt_current]
+  simp only [stepG1Inv, stepDefect, DA, DeltaA, LinearMap.add_apply, LinearMap.sub_apply, map_add,
+    map_sub, deltaPiAt_current, delta2piAt_current]
   rw [← key x]
   abel
 
-/-- **`H₁(U, J(U)) = H₁`**. -/
-theorem stepH1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
-    (hJ : d.J = current (aC S) hG d.U) : d.stepH1 hG d.J = H1 S hG d := by
-  rw [stepH1, stepG1_current hU hJ, H1]
+/-- **`G₁(U, J(U)) = G₁`** (Supplement `S-eq:g-one-inverse`): at a configuration in `G^c` and its
+current, `(h + DRD^* + 𝖺Q^*Q + X(U, J(U)))⁻¹` is `G₁ = (Δ_𝖺 - Δ'_π - Δ^{(2)}_π)⁻¹`, both with
+the compressed Drazin inverse; it is upstream's `G₁` where that exists
+(`stepG1_current_eq_G1`). -/
+theorem stepG1_current (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) :
+    d.stepG1 hG d.J = cdrazin (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d) := by
+  rw [stepG1, cdrazin, cdrazin, ckern_stepG1Inv_current hU hJ]
+
+/-- **`G₁(U, J(U))` is upstream's `G₁`** where the compressed `Δ_𝖺 - Δ'_π - Δ^{(2)}_π` is
+invertible. -/
+theorem stepG1_current_eq_G1 (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U)
+    (h : IsUnit (ckern (piF1 hG d.ΩD) (DA S hG d - DeltaPi S hG d - Delta2pi S hG d))) :
+    d.stepG1 hG d.J = G1 S hG d := by
+  rw [stepG1_current hU hJ, cdrazin_eq_cinv_of_isUnit h, G1]
+
+/-- **`H₁(U, J(U)) = H₁`**, where the inverses of Core `thm:landau-operators` exist. -/
+theorem stepH1_current_eq_H1 (hU : ∀ μ x, d.U μ x ∈ G.complexified)
+    (hJ : d.J = current (aC S) hG d.U) (h : d.LandauInvertible hG) :
+    d.stepH1 hG d.J = H1 S hG d := by
+  rw [stepH1, stepG1_current_eq_G1 hU hJ h.isUnit_G1, hdrazin_eq_Hop_of_isUnit h.isUnit_QG1Q, H1]
 
 end Data
 
