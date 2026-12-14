@@ -168,6 +168,13 @@ theorem analyticAt_cosetFeynmanGaugeFactor_apply
 
 variable {φ ψ₀} {V : Config N n}
 
+/-- The block `D_𝒪` of the covariant derivative at `V` on `𝒪`. -/
+local notation "𝐃[" V ", " O "]" => blochBlockMap (siteTranslationRep φ hG)
+  (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O
+/-- The block `𝐇_𝒪` of the Hessian at `V` on `𝒪`. -/
+local notation "𝐇[" V ", " O "]" => blochBlockMap (bondTranslationRep φ hG)
+  (bondTranslationRep φ hG) ψ₀ (levelHessian hG V) O
+
 /-- The Feynman gauge operator of the cosets commutes with the translations `T_p` which fix `V`. -/
 theorem isKerIntertwining_cosetFeynmanGaugeOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V) :
@@ -211,105 +218,70 @@ theorem blochBlockMap_cosetFeynmanGaugeOperator
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
         (cosetFeynmanGaugeOperator hG φ ψ₀ V) O =
-      blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀ (levelHessian hG V) O +
-        blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-            (covariantDerivative hG 1 V) O ∘ₗ
-          (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-            (covariantDerivative hG 1 V) O).adjoint := by
+      𝐇[V, O] + 𝐃[V, O] ∘ₗ 𝐃[V, O].adjoint := by
   have hDa := IsKerIntertwining.adjoint (isKerIntertwining_covariantDerivative (hG := hG) (a := 1)
     hV) isUnitary_siteTranslationRep isUnitary_bondTranslationRep
   rw [cosetFeynmanGaugeOperator, blochBlockMap_add, blochBlockMap_add,
     blochBlockMap_realBlochProj_of_ne hO, add_zero, hDa.blochBlockMap_comp, adjoint_blochBlockMap]
 
-
-/-- The blocks of the Hessian are symmetric. -/
-theorem isSymmetric_blochBlockMap_levelHessian (V : Config N n)
-    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
-    (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀ (levelHessian hG V)
-      O).IsSymmetric :=
-  (isSymmetric_levelHessian hG V).compress _
-
 /-- **On a block `𝒪 ≠ ℤp` the compression of `𝐇_𝒪` to `(ran D_𝒪)^⊥` is invertible**, for `V` fixed
-by `T_p`, the ghost and Feynman operators of the cosets invertible and `D_𝒪` injective: the block
+by `T_p` and the ghost and Feynman operators of the cosets invertible: the block
 `h_𝒪 + D_𝒪 D_𝒪ᵀ` of the Feynman operator is invertible
 (`LinearMap.IsSymmetric.isUnit_projCompress_add_comp_adjoint_iff`). -/
 theorem isUnit_compress_blochBlockMap_levelHessian
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V)) (hΔu : IsUnit (cosetFeynmanOperator hG φ ψ₀ V))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hj : O ∈ Finset.univ.image ψ₀.blochPair)
-    (hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O)) :
-    IsUnit ((blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (levelHessian hG V) O).compress (range (blochBlockMap (siteTranslationRep φ hG)
-        (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O))ᗮ) := by
-  have h := (isKerIntertwining_cosetFeynmanOperator hG hV).isUnit_blochBlockMap hΔu hj
-  rw [blochBlockMap_cosetFeynmanOperator hG hV hu hO hinj, feynmanForm,
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
+    IsUnit (𝐇[V, O].compress (range 𝐃[V, O])ᗮ) := by
+  have h := (isKerIntertwining_cosetFeynmanOperator hG hV).isUnit_blochBlockMap hΔu O
+  rw [blochBlockMap_cosetFeynmanOperator hG hV hu hO, feynmanForm,
     blochBlockMap_gaugeInvariantHessian hG hV O] at h
-  exact ((isSymmetric_blochBlockMap_levelHessian hG V O).isUnit_projCompress_add_comp_adjoint_iff
-    hinj).1 h
+  exact (((isSymmetric_levelHessian hG V).blochBlockMap O).isUnit_projCompress_add_comp_adjoint_iff
+    (injective_blochBlockMap_covariantDerivative hG hV hu hO)).1 h
 
 /-- **On a block `𝒪 ≠ ℤp` the Schur Hessian of the cosets is the Schur complement `𝐇_S` of the
 compression of `𝐇_𝒪` to `(ran D_𝒪)^⊥`** (Supplement `S-prop:bare-polarisation`, Step 1:
-`𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`), for `V` fixed by `T_p`, the ghost and Feynman operators of the cosets
-invertible and `D_𝒪` injective: on the block `1 - Π̃` is the projection `Π` onto `(ran D_𝒪)^⊥`
-and `Π Δ̃_𝒪⁻¹ Π = ι h_⊥⁻¹ ιᵀ`
-(`LinearMap.schurComplement_eq_sub_comp_ringInverse_projCompress_add`). -/
+`𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇`), for `V` fixed by `T_p` and the ghost and Feynman operators of the
+cosets invertible: on the block `1 - Π̃` is the projection `Π` onto `(ran D_𝒪)^⊥` and
+`Π Δ̃_𝒪⁻¹ Π = ι h_⊥⁻¹ ιᵀ` (`LinearMap.schurComplement_eq_sub_comp_ringInverse_projCompress_add`). -/
 theorem blochBlockMap_cosetSchurHessian
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V)) (hΔu : IsUnit (cosetFeynmanOperator hG φ ψ₀ V))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hj : O ∈ Finset.univ.image ψ₀.blochPair)
-    (hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O)) :
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
         (cosetSchurHessian hG φ ψ₀ V) O =
-      (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀ (levelHessian hG V)
-        O).schurComplement (range (blochBlockMap (siteTranslationRep φ hG)
-          (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O))ᗮ := by
+      𝐇[V, O].schurComplement (range 𝐃[V, O])ᗮ := by
   have hH := isKerIntertwining_levelHessian (hG := hG) hV
   have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
   have hTa := IsKerIntertwining.adjoint hT isUnitary_bondTranslationRep isUnitary_bondTranslationRep
   have hΔ := isKerIntertwining_cosetFeynmanOperator hG hV
   have hR : (bondTranslationRep φ hG).IsKerIntertwining (bondTranslationRep φ hG) ψ₀
       (Ring.inverse (cosetFeynmanOperator hG φ ψ₀ V)) := IsIntertwiningMap.ringInverse hΔ
-  rw [schurComplement_eq_sub_comp_ringInverse_projCompress_add hinj
-      (isUnit_compress_blochBlockMap_levelHessian hG hV hu hΔu hO hj hinj),
+  rw [schurComplement_eq_sub_comp_ringInverse_projCompress_add
+      (injective_blochBlockMap_covariantDerivative hG hV hu hO)
+      (isUnit_compress_blochBlockMap_levelHessian hG hV hu hΔu hO),
     cosetSchurHessian, blochBlockMap_sub]
   simp only [← LinearMap.comp_assoc]
   rw [hH.blochBlockMap_comp, hTa.blochBlockMap_comp, hR.blochBlockMap_comp, hT.blochBlockMap_comp,
     ← adjoint_blochBlockMap (1 - cosetRangeProj hG φ ψ₀ V),
-    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO hinj]
+    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO]
+  -- `rw` would time out on its closing `rfl` here: `simp only` closes the goal syntactically
   simp only [hΔ.blochBlockMap_ringInverse hΔu O,
-    blochBlockMap_cosetFeynmanOperator hG hV hu hO hinj, feynmanForm,
+    blochBlockMap_cosetFeynmanOperator hG hV hu hO, feynmanForm,
     blochBlockMap_gaugeInvariantHessian hG hV O, (starProjection_isSymmetric _).adjoint_eq]
 
 /-- **On a block `𝒪 ≠ ℤp` the factor of the Feynman gauge determinant is `1 + S_D 𝒲`**
 (Supplement `S-eq:one-determinant`), `S_D = (D_𝒪ᵀ D_𝒪)⁻²` and `𝒲 = D_𝒪ᵀ 𝐇_S D_𝒪`, `𝐇_S` the Schur
-complement of the compression of `𝐇_𝒪` to `(ran D_𝒪)^⊥`, for `V` fixed by `T_p`, the ghost and
-Feynman operators of the cosets invertible and `D_𝒪` injective. -/
+complement of the compression of `𝐇_𝒪` to `(ran D_𝒪)^⊥`, for `V` fixed by `T_p` and the ghost
+and Feynman operators of the cosets invertible. -/
 theorem blochBlockMap_cosetFeynmanGaugeFactor
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V)) (hΔu : IsUnit (cosetFeynmanOperator hG φ ψ₀ V))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hj : O ∈ Finset.univ.image ψ₀.blochPair)
-    (hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O)) :
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (siteTranslationRep φ hG) (siteTranslationRep φ hG) ψ₀
         (cosetFeynmanGaugeFactor hG φ ψ₀ V) O =
-      1 + Ring.inverse ((blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-          (covariantDerivative hG 1 V) O).adjoint ∘ₗ blochBlockMap (siteTranslationRep φ hG)
-            (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O) ∘ₗ
-        Ring.inverse ((blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-          (covariantDerivative hG 1 V) O).adjoint ∘ₗ blochBlockMap (siteTranslationRep φ hG)
-            (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O) ∘ₗ
-        (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-          (covariantDerivative hG 1 V) O).adjoint ∘ₗ
-        (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀ (levelHessian hG V)
-          O).schurComplement (range (blochBlockMap (siteTranslationRep φ hG)
-            (bondTranslationRep φ hG) ψ₀ (covariantDerivative hG 1 V) O))ᗮ ∘ₗ
-        blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-          (covariantDerivative hG 1 V) O := by
+      1 + Ring.inverse (𝐃[V, O].adjoint ∘ₗ 𝐃[V, O]) ∘ₗ Ring.inverse (𝐃[V, O].adjoint ∘ₗ 𝐃[V, O]) ∘ₗ
+        𝐃[V, O].adjoint ∘ₗ 𝐇[V, O].schurComplement (range 𝐃[V, O])ᗮ ∘ₗ 𝐃[V, O] := by
   have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
   have hDa := IsKerIntertwining.adjoint hD isUnitary_siteTranslationRep
     isUnitary_bondTranslationRep
@@ -322,24 +294,21 @@ theorem blochBlockMap_cosetFeynmanGaugeFactor
   simp only [hD.blochBlockMap_comp, hS.blochBlockMap_comp, hDa.blochBlockMap_comp,
     hR.blochBlockMap_comp, ← adjoint_blochBlockMap (covariantDerivative hG 1 V),
     hΓ.blochBlockMap_ringInverse hu, blochBlockMap_cosetGhostOperator hG hV hO,
-    blochBlockMap_cosetSchurHessian hG hV hu hΔu hO hj hinj]
+    blochBlockMap_cosetSchurHessian hG hV hu hΔu hO]
   simp only [LinearMap.comp_assoc, Module.End.one_eq_id]
 
 /-- **The functional of the level `0` on a coset `𝒪 ≠ ℤp` through the Feynman gauge determinant**
 (Supplement `S-prop:bare-polarisation`, Step 1, `S-eq:one-determinant`):
 `F_{0,𝒪} = ½ log det(𝐇 + D Dᵀ + Q₀)_𝒪 - ½ log det(1 + S_D 𝒲)_𝒪 - log det Γ̃_𝒪`, for `V` fixed by
-`T_p`, the ghost and Feynman operators of the cosets invertible, and the blocks of the ghost and
-Feynman gauge operators of the cosets on `𝒪` invertible.  It is
-`blochLevelFunctional_zero_eq_log_det` with `det(𝐇 + D Dᵀ)_𝒪 = det(h + D Dᵀ)_𝒪 det(1 + S_D 𝒲)_𝒪`
+`T_p`, the ghost and Feynman operators of the cosets invertible, and the block of the Feynman
+gauge operator of the cosets on `𝒪` invertible.  It is `blochLevelFunctional_zero_eq_log_det`
+with `det(𝐇 + D Dᵀ)_𝒪 = det(h + D Dᵀ)_𝒪 det(1 + S_D 𝒲)_𝒪`
 (`LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul`). -/
 theorem blochLevelFunctional_zero_eq_log_det_feynmanGauge
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V)) (hΔu : IsUnit (cosetFeynmanOperator hG φ ψ₀ V))
     (Qs : ∀ _ : ℕ, LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hj : O ∈ Finset.univ.image ψ₀.blochPair)
-    (hΓ : LinearMap.det (blochBlockMap (siteTranslationRep φ hG) (siteTranslationRep φ hG) ψ₀
-      (cosetGhostOperator hG φ ψ₀ V) O) ≠ 0)
     (hF : LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
       (cosetFeynmanGaugeOperator hG φ ψ₀ V) O) ≠ 0) :
     blochLevelFunctional (fun _ ↦ bondTranslationRep φ hG) (fun _ ↦ siteTranslationRep φ hG) ψ₀
@@ -350,12 +319,9 @@ theorem blochLevelFunctional_zero_eq_log_det_feynmanGauge
           (siteTranslationRep φ hG) ψ₀ (cosetFeynmanGaugeFactor hG φ ψ₀ V) O)) / 2 -
         Real.log (LinearMap.det (blochBlockMap (siteTranslationRep φ hG)
           (siteTranslationRep φ hG) ψ₀ (cosetGhostOperator hG φ ψ₀ V) O)) := by
-  have hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O) := by
-    rw [blochBlockMap_cosetGhostOperator hG hV hO] at hΓ
-    exact isUnit_adjoint_comp_self_iff.1 ((isUnit_iff_isUnit_det _).2 hΓ.isUnit)
+  have hinj := injective_blochBlockMap_covariantDerivative hG hV hu hO
   have hΔ := ((LinearMap.isUnit_iff_isUnit_det _).1
-    ((isKerIntertwining_cosetFeynmanOperator hG hV).isUnit_blochBlockMap hΔu hj)).ne_zero
+    ((isKerIntertwining_cosetFeynmanOperator hG hV).isUnit_blochBlockMap hΔu O)).ne_zero
   have e : LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
         (cosetFeynmanGaugeOperator hG φ ψ₀ V) O) =
       LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
@@ -363,13 +329,13 @@ theorem blochLevelFunctional_zero_eq_log_det_feynmanGauge
       LinearMap.det (blochBlockMap (siteTranslationRep φ hG) (siteTranslationRep φ hG) ψ₀
         (cosetFeynmanGaugeFactor hG φ ψ₀ V) O) := by
     rw [blochBlockMap_cosetFeynmanGaugeOperator hG hV hO,
-      blochBlockMap_cosetFeynmanOperator hG hV hu hO hinj, feynmanForm,
+      blochBlockMap_cosetFeynmanOperator hG hV hu hO, feynmanForm,
       blochBlockMap_gaugeInvariantHessian hG hV O,
-      blochBlockMap_cosetFeynmanGaugeFactor hG hV hu hΔu hO hj hinj]
-    exact (isSymmetric_blochBlockMap_levelHessian hG V O)
-      |>.det_add_comp_adjoint_eq_det_projCompress_add_mul hinj
-        (isUnit_compress_blochBlockMap_levelHessian hG hV hu hΔu hO hj hinj)
-  rw [blochLevelFunctional_zero_eq_log_det hG hV hu Qs hO hΓ hΔ, e,
+      blochBlockMap_cosetFeynmanGaugeFactor hG hV hu hΔu hO]
+    have hH : 𝐇[V, O].IsSymmetric := (isSymmetric_levelHessian hG V).blochBlockMap O
+    exact hH.det_add_comp_adjoint_eq_det_projCompress_add_mul hinj
+      (isUnit_compress_blochBlockMap_levelHessian hG hV hu hΔu hO)
+  rw [blochLevelFunctional_zero_eq_log_det hG hV hu Qs hO hΔ, e,
     Real.log_mul hΔ (right_ne_zero_of_mul (e ▸ hF))]
   ring
 

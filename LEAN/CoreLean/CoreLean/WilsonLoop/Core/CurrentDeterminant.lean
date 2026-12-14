@@ -203,8 +203,7 @@ theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ 
       ψ₀ (d.starGamma hG)) (hΓ : (unitRealForm hG d d.sets.starBonds).PosDef)
     (hf₀ : (d.sets.starRep hS φ (LieSpace hG)).IsKerIntertwining
       (d.sets.starRep hS φ (LieSpace hG)) ψ₀ (d.stepGamma hG 0))
-    (hΓ₀ : (lieQuadForm hG (stepUnitForm hG d 0) d.proj d.sets.starBonds).PosDef)
-    (hO : O ∈ Finset.univ.image ψ₀.blochPair) :
+    (hΓ₀ : (lieQuadForm hG (stepUnitForm hG d 0) d.proj d.sets.starBonds).PosDef) :
     d.blochLogNormalisation hG hS φ ψ₀ O =
       -Real.log |LinearMap.det (blochBlockMap (d.sets.coarseRep hS φ (LieSpace hG))
           (d.sets.coarseRep hS φ (LieSpace hG)) ψ₀ (d.centralMap hG) O)| +
@@ -212,8 +211,8 @@ theorem blochLogNormalisation_eq_add_currentLogDet (hU : ∀ μ x, d.U μ x ∈ 
           (d.stepGamma hG 0) O) +
         d.currentLogDet hG hS φ ψ₀ O j := by
   rw [blochLogNormalisation, currentLogDet, hj, stepGamma_current hU hJ,
-    hf.log_blochGaussianIntegral_eq (isPositive_starGamma hΓ) (isUnit_starGamma hΓ) hO,
-    hf₀.log_blochGaussianIntegral_eq (isPositive_starGammaOf hΓ₀) (isUnit_starGammaOf hΓ₀) hO]
+    hf.log_blochGaussianIntegral_eq (isPositive_starGamma hΓ) (isUnit_starGamma hΓ) O,
+    hf₀.log_blochGaussianIntegral_eq (isPositive_starGammaOf hΓ₀) (isUnit_starGammaOf hΓ₀) O]
   ring
 
 end UnitFormData

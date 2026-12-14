@@ -163,20 +163,18 @@ theorem IsKerIntertwining.ringInverse_continuousLinearMap {a : V →L[ℝ] V}
 invertible** (`IsKerIntertwining.isUnit_blochBlockMap`). -/
 theorem IsKerIntertwining.isUnit_blochBlockMapL {a : V →L[ℝ] V}
     (ha : ρ.IsKerIntertwining ρ ψ₀ (a : V →ₗ[ℝ] V)) (hu : IsUnit a)
-    {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
-    (hj : j ∈ Finset.univ.image ψ₀.blochPair) : IsUnit (ρ.blochBlockMapL ψ₀ j a) :=
-  (ha.isUnit_blochBlockMap (hu.map (Module.End.toContinuousLinearMap V).symm) hj).map
+    (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) : IsUnit (ρ.blochBlockMapL ψ₀ j a) :=
+  (ha.isUnit_blochBlockMap (hu.map (Module.End.toContinuousLinearMap V).symm) j).map
     (Module.End.toContinuousLinearMap _)
 
 /-- **Near a point where a continuous family of operators is invertible and commutes with `T_p`,
 its blocks are invertible.** -/
 theorem eventually_isUnit_blochBlockMapL {X : Type*} [TopologicalSpace X] {A : X → V →L[ℝ] V}
     {x₀ : X} (hA : ContinuousAt A x₀) (hk : ρ.IsKerIntertwining ρ ψ₀ (A x₀ : V →ₗ[ℝ] V))
-    (hu : IsUnit (A x₀)) {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
-    (hj : j ∈ Finset.univ.image ψ₀.blochPair) :
+    (hu : IsUnit (A x₀)) (j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) :
     ∀ᶠ x in 𝓝 x₀, IsUnit (ρ.blochBlockMapL ψ₀ j (A x)) :=
   ((ρ.blochBlockMapL ψ₀ j).continuous.continuousAt.comp hA).eventually
-    (Units.isOpen.mem_nhds (IsKerIntertwining.isUnit_blochBlockMapL hk hu hj))
+    (Units.isOpen.mem_nhds (IsKerIntertwining.isUnit_blochBlockMapL hk hu j))
 
 /-- **On a block where `P` vanishes, `D (Dᵀ D + P)⁻¹ Dᵀ` is the orthogonal projection onto the
 range of the block of `D`**: for `D` and `P` which commute with `T_p`, `Dᵀ D + P` invertible, and

@@ -29,7 +29,8 @@ which are stated with transposes and determinants, to the blocks `X_𝒪`, `Y_�
 
 ## Main statements
 
-* `Representation.mem_blochBlock_iff`, `Representation.IsUnitary.isSymmetric_realBlochProj`,
+* `Representation.mem_blochBlock_iff`, `Representation.blochBlock_eq_bot`,
+  `Representation.IsUnitary.isSymmetric_realBlochProj`,
   `Representation.IsUnitary.isOrtho_blochBlock`.
 * `Representation.IsKerIntertwining.coe_blochBlockMap_apply`,
   `Representation.IsKerIntertwining.blochBlockMap_eq_restrict`: the block of a map which commutes
@@ -82,6 +83,13 @@ theorem mem_blochBlock_iff {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples
     v ∈ ρ.blochBlock ψ₀ j ↔ ρ.realBlochProj ψ₀ j v = v :=
   LinearMap.IsIdempotentElem.mem_range_iff
     ((ρ.completeOrthogonalIdempotents_realBlochProj ψ₀).idem j)
+
+/-- The real Bloch block of a set of cosets which is no pair `{𝒪, -𝒪}` is `⊥`
+(`Representation.realBlochProj_eq_zero`). -/
+theorem blochBlock_eq_bot {j : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj : j ∉ univ.image ψ₀.blochPair) : ρ.blochBlock ψ₀ j = ⊥ := by
+  rw [blochBlock, ρ.realBlochProj_eq_zero ψ₀ fun ⟨ψ, h⟩ ↦
+    hj (h ▸ mem_image_of_mem _ (mem_univ ψ)), LinearMap.range_zero]
 
 end Block
 

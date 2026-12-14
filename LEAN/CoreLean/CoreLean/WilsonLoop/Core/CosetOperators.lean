@@ -40,6 +40,8 @@ At `U = 1` both operators are positive definite: the `0`-forms in the kernel of 
   `𝒪 ≠ ℤp` they are `D_𝒪ᵀ D_𝒪` and the Feynman form `h_𝒪 + D_𝒪 D_𝒪ᵀ`;
   `blochBlockMap_one_sub_cosetRangeProj`, `blochBlockMap_gaugeInvariantHessian`: there `1 - Π̃`
   is the projection onto `(ran D_𝒪)^⊥` and `h_𝒪` is the compression of `𝐇_𝒪` by it.
+* `injective_blochBlockMap_covariantDerivative`: on the blocks `𝒪 ≠ ℤp`, `D_𝒪` is injective
+  where `Γ̃` is invertible.
 * `eq_zero_of_levelHessian_one_apply_eq_zero`: a `1`-form in the kernels of `𝐇(1)`, `D_1ᵀ` and
   `Q₀` vanishes.
 * `blochLevelFunctional_zero_eq_log_det`: **`F_{0,𝒪} = ½ log det Δ̃_𝒪 - log det Γ̃_𝒪`** for the
@@ -262,6 +264,20 @@ theorem blochBlockMap_cosetGhostOperator
     (isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV).blochBlockMap_comp,
     blochBlockMap_realBlochProj_of_ne hO, add_zero, adjoint_blochBlockMap]
 
+omit [NeZero N] in
+/-- **On a block `𝒪 ≠ ℤp` the covariant derivative is injective**, for `V` fixed by `T_p` and the
+ghost operator of the cosets invertible: its block `D_𝒪ᵀ D_𝒪` is invertible
+(`Representation.IsKerIntertwining.isUnit_blochBlockMap`). -/
+theorem injective_blochBlockMap_covariantDerivative
+    (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
+    (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
+    Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
+      (covariantDerivative hG 1 V) O) := by
+  have h := (isKerIntertwining_cosetGhostOperator hG hV).isUnit_blochBlockMap hu O
+  rw [blochBlockMap_cosetGhostOperator hG hV hO] at h
+  exact isUnit_adjoint_comp_self_iff.1 h
+
 /-- **The block of the gauge invariant part of the Hessian is the compression of the block of
 `𝐇` by the projection onto `(ran D_𝒪)^⊥`**, for `V` fixed by `T_p`
 (`Representation.IsKerIntertwining.blochBlockMap_projCompress_orthogonal_range`). -/
@@ -278,14 +294,12 @@ theorem blochBlockMap_gaugeInvariantHessian
 
 omit [NeZero N] in
 /-- **On a block `𝒪 ≠ ℤp`, `1 - Π̃` is the orthogonal projection onto `(ran D_𝒪)^⊥`**, for `V`
-fixed by `T_p`, the ghost operator of the cosets invertible and `D_𝒪` injective
+fixed by `T_p` and the ghost operator of the cosets invertible, so that `D_𝒪` is injective
 (`Representation.IsKerIntertwining.blochBlockMap_comp_ringInverse_comp_adjoint`). -/
 theorem blochBlockMap_one_sub_cosetRangeProj
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O)) :
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
         (1 - cosetRangeProj hG φ ψ₀ V) O =
       ((range (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
@@ -295,21 +309,20 @@ theorem blochBlockMap_one_sub_cosetRangeProj
       isUnitary_bondTranslationRep isUnitary_siteTranslationRep
       (isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV)
       ((isIntertwiningMap_realBlochProj _ ψ₀ _).comp_monoidHom _) hu
-      (blochBlockMap_realBlochProj_of_ne hO) hinj]
+      (blochBlockMap_realBlochProj_of_ne hO)
+      (injective_blochBlockMap_covariantDerivative hG hV hu hO)]
   refine LinearMap.ext fun x ↦ ?_
   rw [ContinuousLinearMap.coe_coe, starProjection_orthogonal_val]
   rfl
 
 /-- **On a block `𝒪 ≠ ℤp` the Feynman operator of the cosets is the Feynman form
-`h_𝒪 + D_𝒪 D_𝒪ᵀ`** (Supplement `S-eq:two-brackets`), for `V` fixed by `T_p`, the ghost operator
-of the cosets invertible and `D_𝒪` injective: there `Π̃` is the projection onto the range of
-`D_𝒪` (`Representation.IsKerIntertwining.blochBlockMap_comp_ringInverse_comp_adjoint`). -/
+`h_𝒪 + D_𝒪 D_𝒪ᵀ`** (Supplement `S-eq:two-brackets`), for `V` fixed by `T_p` and the ghost
+operator of the cosets invertible: there `Π̃` is the projection onto the range of `D_𝒪`
+(`blochBlockMap_one_sub_cosetRangeProj`). -/
 theorem blochBlockMap_cosetFeynmanOperator
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
-    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hinj : Injective (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
-      (covariantDerivative hG 1 V) O)) :
+    {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0) :
     blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
         (cosetFeynmanOperator hG φ ψ₀ V) O =
       feynmanForm (blochBlockMap (siteTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
@@ -326,7 +339,7 @@ theorem blochBlockMap_cosetFeynmanOperator
   have hT := isKerIntertwining_one_sub_cosetRangeProj hG hV
   have hTO : blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
       (1 - cosetRangeProj hG φ ψ₀ V) O = ((range Dj)ᗮ.starProjection : _ →ₗ[ℝ] _) :=
-    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO hinj
+    blochBlockMap_one_sub_cosetRangeProj hG hV hu hO
   rw [cosetFeynmanOperator, blochBlockMap_add, blochBlockMap_add,
     blochBlockMap_realBlochProj_of_ne hO, add_zero,
     IsKerIntertwining.blochBlockMap_comp (IsIntertwiningMap.comp hΔ hT), hT.blochBlockMap_comp,
@@ -337,14 +350,12 @@ theorem blochBlockMap_cosetFeynmanOperator
 /-- **The functional of the level `0` on a coset `𝒪 ≠ ℤp` is `½ log det Δ̃_𝒪 - log det Γ̃_𝒪`**
 (Supplement `S-eq:two-brackets`, the first bracket, `levelFunctional_id_eq_of_det_ne_zero`), for
 the Feynman and ghost operators `Δ̃`, `Γ̃` of the cosets at `V` fixed by `T_p`, `Γ̃` invertible and
-the blocks of `Δ̃` and `Γ̃` on `𝒪` invertible.  The averages `Qs` do not enter at the level `0`. -/
+the block of `Δ̃` on `𝒪` invertible.  The averages `Qs` do not enter at the level `0`. -/
 theorem blochLevelFunctional_zero_eq_log_det
     (hV : ∀ y ∈ ψ₀.ker, StraightExtension.translate V (φ y) = V)
     (hu : IsUnit (cosetGhostOperator hG φ ψ₀ V))
     (Qs : ∀ _ : ℕ, LieSpace.L2 hG (Fin 4 × Site n) →ₗ[ℝ] LieSpace.L2 hG (Fin 4 × Site n))
     {O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)} (hO : O ≠ ψ₀.blochPair 0)
-    (hΓ : LinearMap.det (blochBlockMap (siteTranslationRep φ hG) (siteTranslationRep φ hG) ψ₀
-      (cosetGhostOperator hG φ ψ₀ V) O) ≠ 0)
     (hΔ : LinearMap.det (blochBlockMap (bondTranslationRep φ hG) (bondTranslationRep φ hG) ψ₀
       (cosetFeynmanOperator hG φ ψ₀ V) O) ≠ 0) :
     blochLevelFunctional (fun _ ↦ bondTranslationRep φ hG) (fun _ ↦ siteTranslationRep φ hG) ψ₀
@@ -353,14 +364,12 @@ theorem blochLevelFunctional_zero_eq_log_det
           ψ₀ (cosetFeynmanOperator hG φ ψ₀ V) O)) / 2 -
         Real.log (LinearMap.det (blochBlockMap (siteTranslationRep φ hG)
           (siteTranslationRep φ hG) ψ₀ (cosetGhostOperator hG φ ψ₀ V) O)) := by
-  have hD := isKerIntertwining_covariantDerivative (hG := hG) (a := 1) hV
-  rw [blochBlockMap_cosetGhostOperator hG hV hO] at hΓ ⊢
-  have hinj := isUnit_adjoint_comp_self_iff.1 ((isUnit_iff_isUnit_det _).2 hΓ.isUnit)
+  have hinj := injective_blochBlockMap_covariantDerivative hG hV hu hO
+  rw [blochBlockMap_cosetGhostOperator hG hV hO]
   simp only [blochLevelFunctional, seqComp_zero, blochBlockMap_id]
-  rw [blochBlockMap_cosetFeynmanOperator hG hV hu hO hinj] at hΔ ⊢
+  rw [blochBlockMap_cosetFeynmanOperator hG hV hu hO] at hΔ ⊢
   refine levelFunctional_id_eq_of_det_ne_zero ?_ ?_ hinj hΔ
-  · rw [blochBlockMap_self]
-    exact (isSymmetric_gaugeInvariantHessian hG V).compress _
+  · exact (isSymmetric_gaugeInvariantHessian hG V).blochBlockMap _
   · rw [blochBlockMap_gaugeInvariantHessian hG hV O]
     exact projCompress_comp_eq_zero _ _ (le_orthogonal_orthogonal _)
 

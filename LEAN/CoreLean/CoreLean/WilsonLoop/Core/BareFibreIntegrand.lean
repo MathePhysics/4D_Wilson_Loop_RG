@@ -159,23 +159,17 @@ theorem bareCosetFunctional_eventuallyEq (q : Site K) :
     simpa only [map_zero] using isUnit_bareFeynmanFamily_zero hG q
   have hu₂ : IsUnit (bareGhostFamily hG q (P 0)) := by
     simpa only [map_zero] using isUnit_bareGhostFamily_zero hG q
-  have h₁ (O) (hO : O ∈ (planeWave q).nonzeroBlochPairs) :=
-    eventually_isUnit_blochBlockMapL hc₁ (isKerIntertwining_bareFeynmanFamily hG q 0) hu₁
-      (Finset.mem_of_mem_erase hO)
-  have h₂ (O) (hO : O ∈ (planeWave q).nonzeroBlochPairs) :=
-    eventually_isUnit_blochBlockMapL hc₂ (isKerIntertwining_bareGhostFamily hG q 0) hu₂
-      (Finset.mem_of_mem_erase hO)
+  have h₁ (O) (_ : O ∈ (planeWave q).nonzeroBlochPairs) :=
+    eventually_isUnit_blochBlockMapL hc₁ (isKerIntertwining_bareFeynmanFamily hG q 0) hu₁ O
   have hΓ : ∀ᶠ x in 𝓝 0, IsUnit (bareGhostFamily hG q (P x)) :=
     hc₂.eventually (Units.isOpen.mem_nhds hu₂)
-  filter_upwards [(eventually_all_finset _).2 h₁, (eventually_all_finset _).2 h₂, hΓ]
-    with x h₁ h₂ hΓ
+  filter_upwards [(eventually_all_finset _).2 h₁, hΓ] with x h₁ hΓ
   have hu : IsUnit (cosetGhostOperator hG (AddMonoidHom.id _) (planeWave q)
       (bareCosetConfig hG q x)) := (isUnit_map_iff (Module.End.toContinuousLinearMap _) _).1 hΓ
   rw [bareCosetFunctional, bareLevelFunctional, sumBlochLevelFunctional,
     Finset.sum_congr rfl fun O hO ↦ blochLevelFunctional_zero_eq_log_det hG
       (fun _ hy ↦ translate_bareCosetConfig hG q hy x) hu _
-      ((planeWave q).mem_nonzeroBlochPairs.1 hO).1
-      (h₂ O hO).linearMap_det_ne_zero (h₁ O hO).linearMap_det_ne_zero,
+      ((planeWave q).mem_nonzeroBlochPairs.1 hO).1 (h₁ O hO).linearMap_det_ne_zero,
     Finset.sum_sub_distrib, ← Finset.sum_div]
   simp only [Pi.add_apply, bareFeynmanFamily, bareGhostFamily,
     LinearMap.coe_toContinuousLinearMap]
@@ -214,9 +208,9 @@ private theorem contDiffAt_mul_sum_log_det {V : Type*} [NormedAddCommGroup V]
       0 := by
   have hA' : ContDiffAt ℝ 2 A (planeWaveAverage (LieSpace hG) q 0) := by rwa [map_zero]
   refine contDiffAt_const.mul (contDiffAt_sum_log_det_blochBlockMap
-    (hA'.comp 0 (planeWaveAverage (LieSpace hG) q).contDiff.contDiffAt) fun O hO ↦ ?_)
+    (hA'.comp 0 (planeWaveAverage (LieSpace hG) q).contDiff.contDiffAt) fun O _ ↦ ?_)
   simpa only [Function.comp_apply, map_zero] using
-    IsKerIntertwining.isUnit_blochBlockMapL hk hu (Finset.mem_of_mem_erase hO)
+    IsKerIntertwining.isUnit_blochBlockMapL hk hu O
 
 /-- **The symbol of the bare functional is the sum of its one-loop integrands over the fibres**
 (Supplement `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols":
@@ -306,6 +300,9 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G 
   have _ := @isUnit_cosetFeynmanGaugeOperator_one.{0}
   have _ := @analyticAt_cosetFeynmanGaugeOperator_apply.{0, 0}
   have _ := @analyticAt_cosetFeynmanGaugeFactor_apply.{0, 0}
+  -- and commute with the translations `T_p`, so are block-diagonal over the cosets
+  have _ := @isKerIntertwining_cosetFeynmanGaugeOperator.{0}
+  have _ := @isKerIntertwining_cosetFeynmanGaugeFactor.{0}
   sorry
 
 end CoreLean.WilsonLoop

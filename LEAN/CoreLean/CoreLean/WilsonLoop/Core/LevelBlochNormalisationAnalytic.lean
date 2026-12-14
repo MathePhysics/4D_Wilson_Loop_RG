@@ -93,7 +93,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
             AnalyticAt ℝ (fun p ↦ P.levelBlochLogNormalisation n m j hj φ ψ₀ (U p) O) p₀ := by
   filter_upwards [analyticAt_unitRealForm_levelUnitData, analyticAt_unitQcLie_levelUnitData,
     eventually_isRealRegime_levelUnitData_levelMinimiser]
-    with P hΓ hq hR n m hm j hj E _ _ U p₀ hUG h1 hU H _ _ φ ψ₀ O hO
+    with P hΓ hq hR n m hm j hj E _ _ U p₀ hUG h1 hU H _ _ φ ψ₀ O _
   -- the data at `U(p₀) = 1` are in the real regime
   have hR₀ : (P.levelUnitData n m j hj (U p₀)).IsRealRegime G.lieInput_of_compactSpace := by
     have h := (hR n m hm j hj).self_of_nhds
@@ -160,7 +160,7 @@ theorem analyticAt_levelBlochLogNormalisation [ConnectedSpace G.carrier] :
     have h := hR₀.isRealUnitAverage.centralFactor_pos G.lieInput_of_compactSpace
     rw [UnitFormData.centralFactor_eq_inv_abs_det_centralMap] at h
     exact (LinearMap.isUnit_iff_isUnit_det _).2 (abs_pos.1 (inv_pos.1 h)).isUnit
-  have hne := ((LinearMap.isUnit_iff_isUnit_det _).1 (hD.isUnit_blochBlockMap hunit hO)).ne_zero
+  have hne := ((LinearMap.isUnit_iff_isUnit_det _).1 (hD.isUnit_blochBlockMap hunit O)).ne_zero
   exact ((analyticAt_log (abs_pos.2 hne)).comp_of_eq (hdet.abs hne) rfl).neg.add
     ((analyticAt_log hIpos).comp_of_eq hI rfl)
 
