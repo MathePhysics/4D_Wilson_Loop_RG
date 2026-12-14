@@ -1,5 +1,8 @@
 # Wilson Loops through the Renormalisation Group
 
+**UPDATE (pushed around 18:30, Dec 14, 2026)**: We now also have a construction that satisfies the Haag-Kastler axiomatic framework over Minkowski spacetime - the project obtained a non-standard construction satisfying the Wightman axioms over $\mathbb{R}^4$ earlier in the afternoon.
+
+# Overview
 Bałaban's renormalisation group construction gives a gauge-fixed lattice measure and a corresponding RG trajectory for Yang–Mills at every finite ultraviolet cutoff. However, the gauge transformations introduced at successive steps accumulate, and seem to hinder convergence of the resulting gauge-fixed fields as the cutoff is removed. 
 
 Therefore, we seek the continuum theory through gauge-invariant observables. The natural candidates – Wilson loops and pointwise traces of powers of the field strength – present a second difficulty: in dimensions greater than two they are ultraviolet singular and cannot simply be treated as ordinary continuum random variables. 
