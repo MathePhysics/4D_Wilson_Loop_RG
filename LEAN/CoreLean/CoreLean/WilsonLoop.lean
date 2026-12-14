@@ -852,6 +852,8 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.ComplexForm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Curl
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosure
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.GeneralLinearGroup.ZariskiClosureUnitary
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.NonsingularInverse
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.PosDef
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.StarDotProduct
@@ -968,6 +970,7 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.Comp
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.DomDomCongr
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.Multilinear.PartitionSplitting
 import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.PiCongr
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Star.Unitary
 import CoreLean.WilsonLoop.ForMathlib.Topology.Constructions
 import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
