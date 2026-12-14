@@ -3,8 +3,7 @@ import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
-import CoreLean.WilsonLoop.Core.LocDomainGrid
-import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+import CoreLean.WilsonLoop.Core.DomainTerms
 
 /-!
 # The Jacobian terms on upstream's pairs of a domain — `lem:pair-terms` for `𝖹`
@@ -17,7 +16,9 @@ The family of order zero of a step is `𝐄_0 = (𝖤^d + 𝖹)/N_X` (Supplement
 `LocalRegularTerms`) are functions of upstream's pairs on the sets `X'` of the continuum torus.
 This file reads `𝖹` as a family of terms of upstream (`CubeSystem.jacobianDomainTerm`): on a
 domain `X'` of `𝐃_{n+1}` it is `𝖹` of the cubes of `X'` (`DomainSeq.domainCubes`) at the pair read
-on the bonds of the cubes (`pairOnEquiv`), and `0` on the other sets.  It proves for it the
+on the bonds of the cubes (`pairOnEquiv`), and `0` on the other sets: the family
+`CubeSystem.domainTerm` of `Core/DomainTerms.lean` of `𝖹`, whose general clauses give the bound,
+the gauge invariance and the independence of the second entry here.  It proves for it the
 clauses of `def:regular-terms` which `lem:pair-terms`(i), (ii) give for `𝖹`: the bound, the gauge
 invariance, the independence of the second entry, and the holomorphy in the forms of the
 representatives at a fixed real part, the pairs of upstream's `𝔘^c_{n+1}(X'; α₀, α₁)` having
@@ -32,7 +33,6 @@ representatives of ours (`exists_isPairSpaceConfigRep_of_mem_pairSpace`).
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.pairOnEquiv_symm_gaugePair`: upstream's gauge transform of a pair is ours.
 * `CoreLean.WilsonLoop.CubeSystem.norm_jacobianDomainTerm_le_mul_exp`: the bound
   `|𝖹(X')| ≤ 22 d (M + 1)⁴ e^{15 κ} e^{-κ d_{n+1}(X')}` (`lem:pair-terms`(ii), with `𝖹 = 0` unless
   `d_{n+1}(X') ≤ 15`).
@@ -97,30 +97,6 @@ theorem IsPairSpaceConfigRep.eqOnBondsIn_moveC {C : CubeSystem} {G : GaugeGroup 
   rw [PairOn.toConfig_of_mem q hb, h.eq, AverageHolo.moveC, GField.toConfig_apply,
     SupportField.extend_of_mem 1 U hb, Pi.smul_apply, Pi.smul_apply, smul_smul]
 
-/-! ### Upstream's gauge transformations of the pairs -/
-
-section Gauge
-
-variable [NeZero n] {S' : SeqDom} {h : n = SequenceAverages.N0 S'} {X : Finset (Site n)}
-  {X' : Set (Tor (ellT S'.L S'.mT))} (hX : fineSet S' X' = Site.cast h '' (X : Set (Site n)))
-
-/-- **Upstream's gauge transform of a pair is ours** (`def:regular-terms`(ii)): the pair on the
-bonds of `X` of `(𝐔^w, Ad_w 𝐉)` is the transform of the pair of `(𝐔, 𝐉)` by `w` read along `h`. -/
-theorem pairOnEquiv_symm_gaugePair (w : Site (SequenceAverages.N0 S') → GLN)
-    (q : RetainedSmallField.PairOn (N := N) S' X') :
-    (pairOnEquiv hX).symm (gaugePair S' w q) =
-      ((pairOnEquiv hX).symm q).gauge fun x ↦ w (x.cast h) := by
-  ext ⟨⟨μ, x⟩, hb⟩ : 2
-  · rw [pairOnEquiv_symm_U, PairOn.gauge_U, pairOnEquiv_symm_U]
-    change (pairConfig S' q).gauge w μ (x.cast h) = _
-    rw [Config.gauge, Site.cast_add_unit, pairConfig, supportedConfigValue_apply_cast hX,
-      dite_eq_left hb]
-  · rw [pairOnEquiv_symm_J, PairOn.gauge_J, pairOnEquiv_symm_J]
-    change Ad (w (x.cast h)) (formValue S' X' q.2 μ (x.cast h)) = _
-    rw [formValue_apply_cast hX, dite_eq_left hb]
-
-end Gauge
-
 /-! ### The linear size of the cubes read on a coarser lattice -/
 
 /-- **The linear size of a union of cubes does not change when the grid is read on a coarser
@@ -148,31 +124,16 @@ namespace CubeSystem
 variable {G : GaugeGroup N} (C : CubeSystem) {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   (D : DomainSeq C.toScales C.eM he R) (hG : G.LieInput) (r : ℝ) (hn : n + 1 ≤ C.k)
 
-variable {C D hn} {X' : Set (Tor (ellT C.L C.mT))}
+variable {X' : Set (Tor (ellT C.L C.mT))}
 
-/-- **The fine sites of a domain are the transported sites of its cubes**
-(`DomainSeq.domainCubes`): the equality of sets of `pairOnEquiv` for a domain `X'` of `𝐃_{n+1}`
-and its cubes in `π_{n+1}`. -/
-theorem fineSet_eq_cast_unionSites_domainCubes (h : IsLocDomain D.toSeqDom (n + 1) X') :
-    fineSet D.toSeqDom X' = Site.cast D.size_eq_N0 ''
-      ((C.pi (n + 1) hn).unionSites (D.domainCubes hn X') : Set (Site C.size)) :=
-  (congrArg (fineSet D.toSeqDom) (D.toTorus_unionSites_domainCubes hn h).symm).trans
-    (D.ef_preimage_toTorus _)
-
-variable (C D hn)
-
-open Classical in
 /-- **The Jacobian terms `𝖹(X'; q)` as a family of terms of upstream** (Core
 `eq:jacobian-polymer`, `lem:pair-terms`(ii)): on a domain `X'` of `𝐃_{n+1}` of `D`, the term
 `𝖹(X; ·)` of the cubes `X` of `X'` (`jacobianPairTerm`, `DomainSeq.domainCubes`) at the pair `q`
-read on the bonds of the cubes (`pairOnEquiv`); `0` on the other sets.  It does not depend on the
-point `z`: the family of order zero divides it by the number `N_X` of the points of `T^{(n+1)}` in
-`X'`. -/
-def jacobianDomainTerm : TermFamily (N := N) D.toSeqDom := fun X' q _ ↦
-  if h : IsLocDomain D.toSeqDom (n + 1) X' then
-    C.jacobianPairTerm hG r n hn (D.domainCubes hn X')
-      ((pairOnEquiv (fineSet_eq_cast_unionSites_domainCubes h)).symm q)
-  else 0
+read on the bonds of the cubes (`pairOnEquiv`); `0` on the other sets (`domainTerm`).  It does not
+depend on the point `z`: the family of order zero divides it by the number `N_X` of the points of
+`T^{(n+1)}` in `X'`. -/
+def jacobianDomainTerm : TermFamily (N := N) D.toSeqDom :=
+  C.domainTerm D hn fun F q _ ↦ C.jacobianPairTerm hG r n hn F q
 
 variable {C D hG r hn}
 
@@ -182,14 +143,14 @@ theorem jacobianDomainTerm_of_isLocDomain (h : IsLocDomain D.toSeqDom (n + 1) X'
     C.jacobianDomainTerm D hG r hn X' q z =
       C.jacobianPairTerm hG r n hn (D.domainCubes hn X')
         ((pairOnEquiv (fineSet_eq_cast_unionSites_domainCubes h)).symm q) :=
-  dite_eq_left h
+  domainTerm_of_isLocDomain h q z
 
 /-- Off the domains, the term is `0`. -/
 @[simp]
 theorem jacobianDomainTerm_of_not_isLocDomain (h : ¬IsLocDomain D.toSeqDom (n + 1) X')
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z = 0 :=
-  dite_eq_right h
+  domainTerm_of_not_isLocDomain h q z
 
 /-- The term of a pair read along two descriptions of the same cubes. -/
 theorem jacobianPairTerm_pairOnEquiv_congr {F F' : Finset (C.pi (n + 1) hn).Idx} (hF : F = F')
@@ -211,34 +172,26 @@ theorem jacobianDomainTerm_toTorus_unionSites {F : Finset (C.pi (n + 1) hn).Idx}
       (C.toTorus ((C.pi (n + 1) hn).unionSites F)))
     (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn _ q z =
-      C.jacobianPairTerm hG r n hn F ((pairOnEquiv (D.ef_preimage_toTorus _)).symm q) := by
-  have h : IsLocDomain D.toSeqDom (n + 1) (C.toTorus ((C.pi (n + 1) hn).unionSites F)) :=
-    (D.isLocDomain_iff hn).2 ⟨F, hF, rfl⟩
-  exact (jacobianDomainTerm_of_isLocDomain h q z).trans
-    (jacobianPairTerm_pairOnEquiv_congr (D.domainCubes_toTorus_unionSites hn F) _ _ q)
+      C.jacobianPairTerm hG r n hn F ((pairOnEquiv (D.ef_preimage_toTorus _)).symm q) :=
+  domainTerm_toTorus_unionSites hF q z
 
 /-- **The bound `|𝖹(X')| ≤ 22 d (M + 1)⁴`** (Core `lem:pair-terms`(ii), `eq:pair-terms-bounds`),
 at every pair. -/
 theorem norm_jacobianDomainTerm_le (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X')
     (z : Tor (ellT C.L C.mT)) :
     ‖C.jacobianDomainTerm D hG r hn X' q z‖ ≤
-      22 * Module.finrank ℝ (LieSpace hG) * (C.M + 1) ^ 4 := by
-  by_cases h : IsLocDomain D.toSeqDom (n + 1) X'
-  · rw [jacobianDomainTerm_of_isLocDomain h]
-    exact norm_jacobianPairTerm_le hG _
-  · rw [jacobianDomainTerm_of_not_isLocDomain h, norm_zero]
-    positivity
+      22 * Module.finrank ℝ (LieSpace hG) * (C.M + 1) ^ 4 :=
+  norm_domainTerm_le (b := fun _ ↦ _) (fun _ ↦ by positivity)
+    (fun _ _ q _ ↦ norm_jacobianPairTerm_le hG q) q z
 
 /-- **`𝖹(X') = 0` unless `d_{n+1}(X') ≤ 15`** (Core `lem:pair-terms`(ii)). -/
 theorem jacobianDomainTerm_eq_zero_of_lt (h15 : 15 < linearSize D.toSeqDom (n + 1) X')
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
-    C.jacobianDomainTerm D hG r hn X' q z = 0 := by
-  by_cases h : IsLocDomain D.toSeqDom (n + 1) X'
-  · rw [jacobianDomainTerm_of_isLocDomain h]
-    refine jacobianPairTerm_eq_zero_of_lt hG ?_ _
-    exact (h15.trans_eq (D.linearSize_eq_linSize_domainCubes hn h)).trans_eq
-      (linSize_levelGrid hn _).symm
-  · exact jacobianDomainTerm_of_not_isLocDomain h q z
+    C.jacobianDomainTerm D hG r hn X' q z = 0 :=
+  domainTerm_eq_zero_of_lt
+    (fun _ _ hF q _ ↦
+      jacobianPairTerm_eq_zero_of_lt hG (hF.trans_eq (linSize_levelGrid hn _).symm) q)
+    h15 q z
 
 /-- **The bound of the regular terms** (Core `def:regular-terms`(iii), from `lem:pair-terms`(ii)):
 `|𝖹(X')| ≤ 22 d (M + 1)⁴ e^{15 κ} e^{-κ d_{n+1}(X')}` for `κ ≥ 0`, since `𝖹(X') = 0` unless
@@ -248,12 +201,12 @@ theorem norm_jacobianDomainTerm_le_mul_exp {κ : ℝ} (hκ : 0 ≤ κ)
     ‖C.jacobianDomainTerm D hG r hn X' q z‖ ≤
       22 * Module.finrank ℝ (LieSpace hG) * (C.M + 1) ^ 4 * Real.exp (15 * κ) *
         Real.exp (-κ * linearSize D.toSeqDom (n + 1) X') := by
-  rcases lt_or_ge 15 (linearSize D.toSeqDom (n + 1) X') with h15 | h15
-  · rw [jacobianDomainTerm_eq_zero_of_lt h15, norm_zero]
-    positivity
-  · rw [mul_assoc _ (Real.exp _), ← Real.exp_add]
-    refine (norm_jacobianDomainTerm_le q z).trans (le_mul_of_one_le_right (by positivity) ?_)
-    exact Real.one_le_exp (by nlinarith)
+  rw [mul_comm 15 κ]
+  exact norm_domainTerm_le_mul_exp (by positivity) hκ
+    (fun _ _ q _ ↦ norm_jacobianPairTerm_le hG q)
+    (fun _ _ hF q _ ↦
+      jacobianPairTerm_eq_zero_of_lt hG (hF.trans_eq (linSize_levelGrid hn _).symm) q)
+    q z
 
 /-- **The gauge invariance** (Core `lem:pair-terms`(ii), `def:regular-terms`(ii)):
 `𝖹(X'; (𝐔^w, Ad_w 𝐉)) = 𝖹(X'; (𝐔, 𝐉))` for a gauge transformation `w` with values in `G` at the
@@ -262,14 +215,8 @@ theorem jacobianDomainTerm_gaugePair {w : Site (SequenceAverages.N0 D.toSeqDom) 
     (hw : ∀ x ∈ fineSet D.toSeqDom X', w x ∈ G.carrier)
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' (gaugePair D.toSeqDom w q) z =
-      C.jacobianDomainTerm D hG r hn X' q z := by
-  by_cases h : IsLocDomain D.toSeqDom (n + 1) X'
-  · rw [jacobianDomainTerm_of_isLocDomain h, jacobianDomainTerm_of_isLocDomain h]
-    refine (congrArg (C.jacobianPairTerm hG r n hn _) (pairOnEquiv_symm_gaugePair _ w q)).trans
-      (jacobianPairTerm_gauge hG (fun x hx ↦ hw _ ?_) _)
-    rw [fineSet_eq_cast_unionSites_domainCubes (hn := hn) h]
-    exact ⟨x, hx, rfl⟩
-  · rw [jacobianDomainTerm_of_not_isLocDomain h, jacobianDomainTerm_of_not_isLocDomain h]
+      C.jacobianDomainTerm D hG r hn X' q z :=
+  domainTerm_gaugePair (fun _ q _ hu _ ↦ jacobianPairTerm_gauge hG hu q) hw q z
 
 /-- **`𝖹` does not read the second entry** (Core `lem:pair-terms`(i): `𝗓_c(𝐔)` is a function of
 the configuration): two pairs with the same configuration have the same term.  This is stronger
@@ -277,12 +224,9 @@ than upstream's `def:regular-terms`(vii). -/
 theorem jacobianDomainTerm_eq_of_fst_eq {q q' : RetainedSmallField.PairOn (N := N) D.toSeqDom X'}
     (hq : q.1 = q'.1) (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z = C.jacobianDomainTerm D hG r hn X' q' z := by
-  by_cases h : IsLocDomain D.toSeqDom (n + 1) X'
-  · rw [jacobianDomainTerm_of_isLocDomain h, jacobianDomainTerm_of_isLocDomain h]
-    refine jacobianPairTerm_eq_of_eqOnBondsIn hG fun b hb ↦ ?_
-    rw [PairOn.toConfig_of_mem _ hb, PairOn.toConfig_of_mem _ hb]
-    exact congrFun hq _
-  · rw [jacobianDomainTerm_of_not_isLocDomain h, jacobianDomainTerm_of_not_isLocDomain h]
+  refine domainTerm_eq_of_fst_eq (fun F p p' hU _ ↦ ?_) hq z
+  refine jacobianPairTerm_eq_of_eqOnBondsIn hG (U := p'.toConfig) fun _ hb ↦ ?_
+  rw [PairOn.toConfig_of_mem _ hb, PairOn.toConfig_of_mem _ hb, hU]
 
 /-! ### The pairs of upstream's space and the holomorphy -/
 

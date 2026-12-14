@@ -144,6 +144,7 @@ import CoreLean.WilsonLoop.Core.DeviationTest
 import CoreLean.WilsonLoop.Core.DirichletTorus
 import CoreLean.WilsonLoop.Core.DivergenceForm
 import CoreLean.WilsonLoop.Core.DomainSum
+import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.EffectiveAction
 import CoreLean.WilsonLoop.Core.EffectiveTerms
 import CoreLean.WilsonLoop.Core.ExactDecomposition
