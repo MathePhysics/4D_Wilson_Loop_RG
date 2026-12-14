@@ -2,6 +2,7 @@ import CoreLean.SA2l
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
 import CoreLean.WilsonLoop.Core.PairQuad
+import CoreLean.WilsonLoop.Core.StepWalksExistence
 
 /-!
 # The admissibility of the quadruple of a pair — `lem:space-admissible`
@@ -35,17 +36,22 @@ it for our pairs and connects the two.
   `SecondEntryForms.IsFormOf.divergenceFormsOn` (the forms of (iii), with the Hölder numbers
   `holder2On_cast_le` and `holder0On_cast_le` sorried); the others are in
   `Core/PairSpaceUpstreamBridge.lean` and `Core/MinimalSequenceBridge.lean`.
+* `CoreLean.WilsonLoop.IsWalkStep.toSpaceAdmissibleSetting`: a step of the walks as in the Core
+  is in the setting of `lem:space-admissible`.
 * `CoreLean.WilsonLoop.admissible_pairQuad_of_lt`: `lem:space-admissible` when `10M < L^{m_𝕋}`,
-  from upstream's `space_admissible_T`.
+  from upstream's `space_admissible_T`, modulo the sorried bridges `IsPairSpaceConfigRep.boxGaugeG`,
+  `holder2On_cast_le` and `holder0On_cast_le`.
 * `CoreLean.WilsonLoop.admissible_pairQuad` (sorried): **`lem:space-admissible`**.
   `admissible_qXT_pairQuad` and `admissible_pairQuadMix` are its parts for `𝔔_X` and for `q_t`.
 
 ## Implementation notes
 
 * **`10M < L^{m_𝕋}`.**  Upstream's statement asks it; the Core's setting has `M ≤ L^{m_𝕋}` only
-  (`def:localisation`(iv)).  Upstream's proof uses it for the sizes of the boxes of the walks
-  (`WalkFamilies.box_sizes`), where `M ≤ L^{m_𝕋}` and `n < k` suffice.  `admissible_pairQuad` is
-  the Core's statement and `admissible_pairQuad_of_lt` the one proved from upstream's.
+  (`def:localisation`(iv)).  Upstream's proof uses it in two places: for the sizes of the boxes of
+  the walks (`WalkFamilies.box_sizes`, `CoreLean/SA1f.lean`), and in `WalkFamilies.vxSize_le`
+  (`CoreLean/SA2f.lean`), where `omega` derives `L^{m_M} ≤ L^{m_𝕋}` from it.  In both
+  `M ≤ L^{m_𝕋}` and `n < k` suffice.  `admissible_pairQuad` is the Core's statement and
+  `admissible_pairQuad_of_lt` the one proved from upstream's.
 * **`K` is a `2`-form.**  `IsFormOf` asks the antisymmetry `K_{νμ} = -K_{μν}` on the plaquettes of
   `Z` only; `lem:space-admissible` reads `K` as a `2`-form (`def:local-divergence-form`), and
   upstream asks it everywhere.  `IsPairSpaceFormsRep` asks it everywhere; every representative has
@@ -421,8 +427,7 @@ theorem sup2On_cast_le (hc : 0 ≤ c) (hF : ∀ x μ ν, plaqCorners x μ ν ⊆
   have hp : plaqCorners x μ ν ⊆ X := (plaqIn_fineSet_cast_iff hX).1 hy
   dsimp only
   rw [SecondEntryForms.cast_K_apply_cast]
-  have h₂ : ‖F.K μ ν x‖ ≤ c := hF x μ ν hp
-  exact h₂
+  exact hF x μ ν hp
 
 omit [NeZero n] in
 include hX in
@@ -433,8 +438,7 @@ theorem sup0On_cast_le (hc : 0 ≤ c) (hF : ∀ x ∈ X, ‖F.ψ x‖ ≤ c) :
   refine (supOn_le_iff hc).2 fun y hy ↦ ?_
   obtain ⟨x, hx, rfl⟩ : y ∈ Site.cast h '' (X : Set (Site n)) := hX ▸ hy
   rw [SecondEntryForms.cast_ψ_apply_cast]
-  have h₂ : ‖F.ψ x‖ ≤ c := hF x hx
-  exact h₂
+  exact hF x hx
 
 include hX in
 /-- **The Hölder number of `K` over upstream's pairs of sites of `X'`** (`holder2On`) of the
@@ -469,8 +473,7 @@ theorem supInteriorOn_cast_le (hc : 0 ≤ c) (hF : ∀ b ∈ innerBondsIn X, ‖
   have hb : (μ, x) ∈ innerBondsIn X := (isInteriorBond_fineSet_cast_iff hX).1 hy'
   change ‖(F.cast h).p μ (x.cast h)‖ ≤ c
   rw [SecondEntryForms.cast_p_apply_cast]
-  have h₂ : ‖F.p μ x‖ ≤ c := hF (μ, x) hb
-  exact h₂
+  exact hF (μ, x) hb
 
 end Holder
 
@@ -591,6 +594,27 @@ structure SpaceAdmissibleSetting {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ}
   /-- `7γ₀ < γ` (`eq:space-admissible`). -/
   lt_γ : 7 * γ₀ < γ
 
+/-- **The setting of `lem:space-admissible` at a step of the walks**: a step as in the Core
+(`IsWalkStep`, with `L ≥ 28`) on the sequence `D`, with numbers `d` of the local domains below the
+threshold `c ≤ 1/48` (`WalkNumbers.IsSmall`, as `exists_isStepWalks` provides them) and the radius
+`R_W = 200L` of the walks, is the setting of `lem:space-admissible` for the constants of the space
+of pairs and the exponents which satisfy its remaining conditions. -/
+theorem IsWalkStep.toSpaceAdmissibleSetting {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ}
+    [NeZero R] {D : DomainSeq C.toScales C.eM he R} {L mw Rw n : ℕ} {ϱ : ℝ} (hL : 28 ≤ L)
+    (hw : IsWalkStep L mw ϱ Rw D.toSeqDom n) {d : WalkNumbers} {c a : ℝ} (hd : d.IsSmall c a)
+    (hc : c ≤ 1 / 48) {γ β βd Br α₀ α₁ γ₀ : ℝ} (hβ : 0 < β) (hββd : β ≤ βd) (hβd : βd < 1)
+    (hBr : 1 ≤ Br) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hγ₀ : 0 < γ₀)
+    (hcGam' : 4 * C.M * Br * α₀ + 2 * α₁ < C.L * d.cGam') (hγ : 7 * γ₀ < γ) :
+    SpaceAdmissibleSetting D n mw (200 * C.L) d.ccube d.cE d.cGam d.cGam' γ β βd Br α₀ α₁ γ₀ := by
+  have hCL : C.L = L := hw.L_eq
+  subst hCL
+  refine ⟨hL, ?_, hw.walkBlock_le, hd.cGam'_le, hd.cGam_le, hd.cE_le, hd.ccube_le.trans hc, hβ,
+    hββd, hβd, hBr, hα₀, hα₁, hγ₀, hcGam', hγ⟩
+  refine Finset.eq_empty_of_forall_notMem fun x hx ↦ ?_
+  have h := Scales.emb_mem_toTorus.2 hx
+  rw [← DomainSeq.toSeqDom_Ω, hw.Ω_eq_empty] at h
+  exact h
+
 section SpaceAdmissible
 
 variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
@@ -612,7 +636,8 @@ variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R 
 include hG hs hF hq in
 /-- **`lem:space-admissible` with `10M < L^{m_𝕋}`**: the conclusion of `admissible_pairQuad` when
 the torus is larger than ten blocks, as upstream's statement asks.  Proved from upstream's
-`WalkFamilies.space_admissible_T` and the bridges of its hypotheses. -/
+`WalkFamilies.space_admissible_T` and the bridges of its hypotheses, modulo the sorried bridges
+`IsPairSpaceConfigRep.boxGaugeG`, `holder2On_cast_le` and `holder0On_cast_le`. -/
 theorem admissible_pairQuad_of_lt (hT : 10 * C.M < C.L ^ C.mT) :
     WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
         (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧
@@ -691,8 +716,10 @@ of `def:pair-space` at the scale `n + 1` and forms `K`, `ψ`, `p` of its second 
 Upstream has proved this on its pairs (`WalkFamilies.space_admissible_T`) when moreover
 `10M < L^{m_𝕋}`, which the Core's setting does not ask (it has `M ≤ L^{m_𝕋}`,
 `def:localisation`(iv)); with it, the statement is `admissible_pairQuad_of_lt`.  Without it, it is
-the gap of this `sorry`: upstream's proof uses it only for the sizes of the boxes of the walks
-(`WalkFamilies.box_sizes`), which follow from `M ≤ L^{m_𝕋}` and `n < k`. -/
+the gap of this `sorry`.  Upstream's proof uses it in two places: for the sizes of the boxes of
+the walks (`WalkFamilies.box_sizes`, `CoreLean/SA1f.lean`), and in `WalkFamilies.vxSize_le`
+(`CoreLean/SA2f.lean`), where `omega` derives `L^{m_M} ≤ L^{m_𝕋}` from it; both follow from
+`M ≤ L^{m_𝕋}` and `n < k`. -/
 theorem admissible_pairQuad :
     WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
         (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧

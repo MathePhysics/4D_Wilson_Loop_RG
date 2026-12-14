@@ -223,6 +223,7 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   -- `def:regular-terms`(vii)
   have _ := @IsPairSpaceRep.exists_isPairSpaceFormsRep
   have _ := @admissible_pairQuad
+  have _ := @IsWalkStep.toSpaceAdmissibleSetting
   have _ := @admissible_qXT_pairQuad
   have _ := @admissible_pairQuadMix
   have _ := @IsPairSpaceConfigRep.pairQuadMix_one

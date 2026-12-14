@@ -297,10 +297,9 @@ end PairConditions
 theorem CubeGrid.innerSites_cast_subset [NeZero n] {n' : ℕ} [NeZero n'] (g : CubeGrid n)
     (h : n = n') (X : Finset g.Idx) :
     (g.cast h).innerSites X ⊆ Site.cast h '' (g.unionSites X : Set (Site n)) := by
+  subst h
   intro y hy
-  refine ⟨y.cast h.symm, mem_coe.2 (mem_unionSites.2 ?_), Site.cast_cast_symm h y⟩
-  rw [← CubeGrid.cubeOf_cast_cast g h, Site.cast_cast_symm]
-  exact hy y (by simp)
+  exact ⟨y, g.innerSites_subset_unionSites X hy, rfl⟩
 
 /-- **`lem:pair-terms`(ii), the function of the pair**: for a family whose terms depend on the
 second entry only (`lem:second-entry`(i)), `𝖤^d(X)` takes the same value at the quadruples `q₁` of

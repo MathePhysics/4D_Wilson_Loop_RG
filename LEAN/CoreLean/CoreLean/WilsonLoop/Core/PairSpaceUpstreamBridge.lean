@@ -34,6 +34,8 @@ their values in `𝔤` once `e^{20 L M B_r α₀} - 1 ≤ r_G`.
 * `CoreLean.WilsonLoop.pairConfig_eq_cast`, `CoreLean.WilsonLoop.supportedConfigValue_eq_cast`:
   the configurations of the pairs and of the real parts are upstream's, along the equality of
   the sizes.
+* `CoreLean.WilsonLoop.CoverBox.boxSide_toGridBox`: upstream's longest side `s_□` of the grid box
+  of a union of cubes of `π_j` is `a₀` times the longest side of the box.
 * `CoreLean.RetainedSmallField.PairSpaceRep.hasGaugeOn_box`: the gauges of upstream's (i) are our
   `HasGaugeOn`, with values in `𝔤`.
 * `CoreLean.RetainedSmallField.PairSpaceRep.isPairSpaceConfigRep`: upstream's representatives are
@@ -348,8 +350,7 @@ theorem sup1On_formValue_restrictForm_le (A : Form1 N n) {c : ℝ} (hc : 0 ≤ c
     rw [Form1.cast_apply_cast, Form1.restrictOn_apply_of_mem A hb']
   dsimp only
   rw [e]
-  have h2 : ‖A μ x‖ ≤ c := hA (μ, x) hb
-  exact h2
+  exact hA (μ, x) hb
 
 include hX in
 /-- **The supremum of the gradient of a `1`-form on upstream's plaquettes of `X'`**: `‖∇_V A‖_∞`
@@ -374,6 +375,17 @@ theorem supGradOn_formValue_restrictForm_le (V : Config N n) (A : Form1 N n) {c 
     (by simp [plaqCorners]))]
 
 end FineSet
+
+/-- **The longest side of the grid box of a union of cubes of `π_j`** (upstream's `boxSide`) is
+the longest side of the box, a number of fine spacings, times `a₀`: `s_□ = B.side · a₀`. -/
+theorem CoverBox.boxSide_toGridBox (S : SeqDom) {j : ℕ} {B : CoverBox}
+    (hB : B.IsUnionOfCubes (boxWidth S j)) (hpos : ∀ ν, 0 < B.len ν / boxWidth S j) :
+    boxSide S j (B.toGridBox (boxWidth S j) hpos) = B.side * SequenceAverages.a0 S := by
+  have hw : ((boxWidth S j : ℕ) : ℝ) = (S.L : ℝ) ^ S.mM * (S.L : ℝ) ^ j := by
+    simp [boxWidth]
+  rw [boxSide, gridSide, CoverBox.side_eq_mul_sup_cells hB hpos, sp, Nat.cast_mul, hw]
+  push_cast
+  ring
 
 /-! ### Upstream's representatives on the closed union of the cells of a set -/
 
@@ -421,7 +433,6 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.hasGaugeOn_box
     exact ⟨fun _ ↦ 1, fun _ _ ↦ 0, fun _ z hz ↦ absurd hz (hempty z),
       fun _ _ z hz ↦ absurd hz (hempty z)⟩
   have hσodd : Odd σ := C.odd_L.pow
-  have hside_eq := CoverBox.side_eq_mul_sup_cells hB hpos
   set Bg := B.toGridBox σ hpos
   have hsites : Bg.fineSites σ 0 = B.sites := CoverBox.fineSites_toGridBox hσodd hB hpos
   have hwidth : boxWidth D.toSeqDom j = σ := (pow_add _ _ _).symm
@@ -441,12 +452,13 @@ theorem _root_.CoreLean.RetainedSmallField.PairSpaceRep.hasGaugeOn_box
   -- `a_j = L^j a₀`
   have hsp : C.spacing j = (C.L : ℝ) ^ j * C.spacing 0 := by
     rw [← C.sp_eq_spacing, ← C.eta_eq_spacing_zero, sp]
-  have hK : boxSide D.toSeqDom j Bg / C.spacing j * Q.Br * α₀ =
-      B.side * C.spacing 0 / C.spacing j * Q.Br * α₀ := by
-    have hσR : (σ : ℝ) = (C.L : ℝ) ^ C.eM * (C.L : ℝ) ^ j := by rw [hσ, pow_add]; push_cast; rfl
-    have hM : ((D.toSeqDom.L ^ D.toSeqDom.mM : ℕ) : ℝ) = (C.L : ℝ) ^ C.eM := by push_cast; rfl
-    rw [boxSide, gridSide, D.sp_toSeqDom, hside_eq, Nat.cast_mul, hσR, hM, hsp]
-    field_simp
+  have hK : boxSide D.toSeqDom j Bg = B.side * C.spacing 0 := by
+    have hB' : B.IsUnionOfCubes (boxWidth D.toSeqDom j) := hwidth ▸ hB
+    have hpos' : ∀ ν, 0 < B.len ν / boxWidth D.toSeqDom j := hwidth ▸ hpos
+    have := CoverBox.boxSide_toGridBox D.toSeqDom hB' hpos'
+    rw [D.a0_toSeqDom] at this
+    convert this using 3
+    exact hwidth.symm
   simp only [hK] at hA hgrad
   refine ⟨fun z ↦ if hz : z ∈ B.sites then ⟨v z, hv z hz⟩ else 1, A,
     fun μ z hz hz' ↦ ?_, fun μ ν z h₀ h₁ h₂ h₃ ↦ hgrad μ ν z h₀ h₂ h₁ h₃⟩
