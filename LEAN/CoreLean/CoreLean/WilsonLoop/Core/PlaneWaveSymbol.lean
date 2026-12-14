@@ -46,6 +46,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
 * `polarisation_comp_continuousLinearMap`, `polarisation_comp_eq_bilinearComp`:
   `Π_{F ∘ A}(B₁, B₂) = Π_F(AB₁, AB₂)` for `F` of class `C²` at `0` (`polarisation_comp`, with
   `polarisation_continuousLinearMap`: `Π_A = 0`).
+* `norm_polarisation_comp_le`, `norm_fderiv_comp_le`: `‖Π_{F ∘ A}‖ ≤ ‖Π_F‖ ‖A‖²` and
+  `‖D(F ∘ A)(0)‖ ≤ ‖DF(0)‖ ‖A‖`.
 * `polarisation_continuousLinearMap_comp`: `Π_{L ∘ F}(B₁, B₂) = L(Π_F(B₁, B₂))`.
 * `bilinearCoeff_bilinearComp_fieldMatrixMap`, `polarisationCoeff_comp_fieldMatrixMap`,
   `matrixOf_bilinearCoeff_bilinearComp_fieldMatrixMap`, `polarisationMatrix_comp_fieldMatrixMap`:
@@ -56,6 +58,8 @@ linear algebra which read such polarisations at the plane wave of `p`:
   under the translations of `S`; `fieldMatrixMap_translationAverage_of_forall`: it fixes the fields
   invariant under them, and is idempotent; `translationAverage_mulVec_planeWaveField`: it fixes the
   plane waves trivial on `S`.
+* `norm_fieldMatrixMap_translationAverage_le`, `norm_planeWaveAverage_le`: the averages do not
+  increase the supremum norm.
 * `fieldMatrixMap_translationAverage_bondGradient`: the average of a gradient is the gradient of
   the average.
 * `bondGradient_planeWave`: the gradient of the plane wave of `q` is its plane wave field with the
@@ -124,6 +128,26 @@ theorem polarisation_comp_eq_bilinearComp {F : V → W} (hF : ContDiffAt ℝ 2 F
     polarisation (F ∘ A) = (polarisation F).bilinearComp A A := by
   ext B₁ B₂
   exact polarisation_comp_continuousLinearMap hF A B₁ B₂
+
+/-- **The polarisation along a linear map of the fields is at most `‖Π_F‖ ‖A‖²`**
+(`polarisation_comp_eq_bilinearComp`). -/
+theorem norm_polarisation_comp_le {F : V → W} (hF : ContDiffAt ℝ 2 F 0) (A : V →L[ℝ] V) :
+    ‖polarisation (F ∘ A)‖ ≤ ‖polarisation F‖ * ‖A‖ ^ 2 := by
+  rw [polarisation_comp_eq_bilinearComp hF A]
+  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun B₁ B₂ ↦ ?_
+  calc ‖polarisation F (A B₁) (A B₂)‖ ≤ ‖polarisation F‖ * ‖A B₁‖ * ‖A B₂‖ :=
+        (polarisation F).le_opNorm₂ _ _
+    _ ≤ ‖polarisation F‖ * (‖A‖ * ‖B₁‖) * (‖A‖ * ‖B₂‖) := by
+        gcongr
+        · exact A.le_opNorm B₁
+        · exact A.le_opNorm B₂
+    _ = ‖polarisation F‖ * ‖A‖ ^ 2 * ‖B₁‖ * ‖B₂‖ := by ring
+
+/-- The first derivative at `0` along a linear map of the fields is at most `‖DF(0)‖ ‖A‖`. -/
+theorem norm_fderiv_comp_le {F : V → W} (hF : DifferentiableAt ℝ F 0) (A : V →L[ℝ] V) :
+    ‖fderiv ℝ (F ∘ A) 0‖ ≤ ‖fderiv ℝ F 0‖ * ‖A‖ := by
+  rw [fderiv_comp 0 (by rwa [map_zero]) A.differentiableAt, A.fderiv, map_zero]
+  exact ContinuousLinearMap.opNorm_comp_le _ _
 
 /-- **The polarisation of a function followed by a linear map**: `Π_{L ∘ F}(B₁, B₂) =
 L(Π_F(B₁, B₂))` for `F` of class `C²` at `0` and a continuous linear map `L`
@@ -406,6 +430,30 @@ theorem fieldEquiv_translation_planeWaveAverage {E : Type*} [NormedAddCommGroup 
     (B : Fin 4 × Site K → E) :
     (LatticeSymm.translation y).fieldEquiv E (planeWaveAverage E q B) = planeWaveAverage E q B :=
   fieldEquiv_translation_fieldMatrixMap_translationAverage hy B
+
+/-- **The average over `S` does not increase the supremum norm of a field**: its values are
+means of values of the field. -/
+theorem norm_fieldMatrixMap_translationAverage_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (S : AddSubgroup (Site K)) :
+    ‖fieldMatrixMap E (translationAverage S)‖ ≤ 1 := by
+  classical
+  refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun B ↦ ?_
+  rw [one_mul]
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg B)).2 fun b ↦ ?_
+  rw [fieldMatrixMap_apply, sum_translationAverage_smul, norm_smul, norm_inv, Real.norm_natCast]
+  have hS : (0 : ℝ) < Nat.card S := Nat.cast_pos.2 Nat.card_pos
+  calc (Nat.card S : ℝ)⁻¹ * ‖∑ s : S, B (b.1, b.2 - s)‖ ≤ (Nat.card S : ℝ)⁻¹ * ∑ _ : S, ‖B‖ :=
+        mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans
+          (Finset.sum_le_sum fun s _ ↦ norm_le_pi_norm B _)) (inv_nonneg.2 hS.le)
+    _ = ‖B‖ := by
+      rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, nsmul_eq_mul,
+        ← mul_assoc, inv_mul_cancel₀ hS.ne', one_mul]
+
+/-- **The average over `T_p` does not increase the supremum norm of a field**
+(`norm_fieldMatrixMap_translationAverage_le`). -/
+theorem norm_planeWaveAverage_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] (q : Site K) : ‖planeWaveAverage E q‖ ≤ 1 :=
+  norm_fieldMatrixMap_translationAverage_le _
 
 end Average
 

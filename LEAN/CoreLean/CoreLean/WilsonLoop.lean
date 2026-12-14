@@ -406,6 +406,7 @@ import CoreLean.WilsonLoop.Core.PolarisationComp
 import CoreLean.WilsonLoop.Core.PolarisationDictionary
 import CoreLean.WilsonLoop.Core.PolarisationFourier
 import CoreLean.WilsonLoop.Core.PolarisationHolomorphic
+import CoreLean.WilsonLoop.Core.PolarisationSum
 import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 import CoreLean.WilsonLoop.Core.PolymerExpansion
 import CoreLean.WilsonLoop.Core.PolymerGas
