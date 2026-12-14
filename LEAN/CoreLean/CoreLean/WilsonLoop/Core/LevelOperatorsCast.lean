@@ -39,8 +39,6 @@ Every statement is proved by `subst`: the operators are defined uniformly in the
 * Core `def:differences`, `def:hessian`.
 -/
 
-open LinearMap
-
 noncomputable section
 
 namespace CoreLean
@@ -61,29 +59,49 @@ isometry `f ↦ f ∘ cast⁻¹` on the bonds. -/
 def castForm1L2 (h : n = n') : L2 hG (Fin 4 × Site n) ≃ₗᵢ[ℝ] L2 hG (Fin 4 × Site n') :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ (LieSpace hG) (Site.bondCastEquiv h)
 
+/-- The transport of the `0`-forms evaluates `f` at the cast-back site. -/
+@[simp]
+theorem castL2_apply (h : n = n') (f : L2 hG (Site n)) (x : Site n') :
+    castL2 hG h f x = f ((Site.castEquiv h).symm x) :=
+  rfl
+
+/-- The transport of the `1`-forms evaluates `f` at the cast-back bond. -/
+@[simp]
+theorem castForm1L2_apply (h : n = n') (f : L2 hG (Fin 4 × Site n)) (b : Fin 4 × Site n') :
+    castForm1L2 hG h f b = f ((Site.bondCastEquiv h).symm b) :=
+  rfl
+
+/-- The transport of the `0`-forms along `rfl` is the identity. -/
 @[simp]
 theorem castL2_rfl : castL2 hG (rfl : n = n) = LinearIsometryEquiv.refl ℝ _ :=
   LinearIsometryEquiv.ext fun _ ↦ rfl
 
+/-- The transport of the `1`-forms along `rfl` is the identity. -/
 @[simp]
 theorem castForm1L2_rfl : castForm1L2 hG (rfl : n = n) = LinearIsometryEquiv.refl ℝ _ :=
   LinearIsometryEquiv.ext fun _ ↦ rfl
 
+/-- The inverse of the transport of the `0`-forms is the transport back. -/
 @[simp]
 theorem castL2_symm (h : n = n') : (castL2 hG h).symm = castL2 hG h.symm := by
   subst h
   rfl
 
+/-- The inverse of the transport of the `1`-forms is the transport back. -/
 @[simp]
 theorem castForm1L2_symm (h : n = n') : (castForm1L2 hG h).symm = castForm1L2 hG h.symm := by
   subst h
   rfl
 
+/-- The transports of the `0`-forms compose. -/
+@[simp]
 theorem castL2_trans {n'' : ℕ} [NeZero n''] (h : n = n') (h' : n' = n'') :
     (castL2 hG h).trans (castL2 hG h') = castL2 hG (h.trans h') := by
   subst h h'
   rfl
 
+/-- The transports of the `1`-forms compose. -/
+@[simp]
 theorem castForm1L2_trans {n'' : ℕ} [NeZero n''] (h : n = n') (h' : n' = n'') :
     (castForm1L2 hG h).trans (castForm1L2 hG h') = castForm1L2 hG (h.trans h') := by
   subst h h'

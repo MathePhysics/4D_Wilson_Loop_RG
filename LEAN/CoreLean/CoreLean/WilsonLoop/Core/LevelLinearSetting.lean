@@ -41,6 +41,8 @@ conditions are the source's claims, stated as named theorems; they hold at `U = 
 ## Main definitions
 
 * `ZeroCouplingSetting.chainLevelGaugeAverage`: `P̃_j` on the levels of the chain.
+* `ZeroCouplingSetting.levelBlochGaugeAction`, `levelBlochForm`, `levelBlochStep`,
+  `levelBlochGaugeAverage`: the blocks of `D̄_j`, `Δ_j`, `Q̃_j` and `P̃_j`.
 * `ZeroCouplingSetting.levelBlochOneLoopFactor`: **`Z^{(j)}[h]_𝒪(U)`**, the one-loop factor of the
   step `j` on the block `𝒪` (`S-eq:one-loop-factor` for the setting of `S-cor:one-step`).
 * `ZeroCouplingSetting.IsLevelBlochLinearSetting`: the hypotheses `S-eq:linear-setting` of the
@@ -104,33 +106,62 @@ theorem isKerIntertwining_chainLevelGaugeAverage {n m : ℕ} {H : Type*} [AddCom
 
 variable (P)
 
+section Blocks
+
+variable (n m : ℕ) {H : Type*} [AddCommGroup H] [Fintype H]
+  (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ)
+  (U : Config N (P.chainScales n m).size)
+  (j : ℕ) (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀))
+
+/-- **The block `D̄_{j,O}` of the coarse gauge action of the level `j`** at `U`, the translations of
+the level `i` being indexed through `ψ i`. -/
+abbrev levelBlochGaugeAction :
+    (siteTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O →ₗ[ℝ]
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O :=
+  blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+    (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U j) O
+
+/-- **The form `Δ_{j,O}` of the level `j` on the block `O`** (Supplement `S-eq:level-form`, on the
+block as in `S-sec:symbols`, "Cosets"): `levelForm` of the blocks of `h`, of the composite `Q_j`
+of the steps and of `D̄_j` at `U`. -/
+abbrev levelBlochForm :
+    (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O →ₗ[ℝ]
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O :=
+  levelForm
+    (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀
+      (P.chainGaugeInvariantHessian n m U) O)
+    (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
+      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
+      (seqComp (P.chainLevelStep n m U) j) O)
+    (P.levelBlochGaugeAction n m ψ ψ₀ U j O)
+
+/-- **The block `Q̃_{j,O}` of the step `j`** at `U`. -/
+abbrev levelBlochStep :
+    (bondTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O →ₗ[ℝ]
+      (bondTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace).blochBlock ψ₀ O :=
+  blochBlockMap (bondTranslationRep (ψ j) G.lieInput_of_compactSpace)
+    (bondTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelStep n m U j) O
+
+/-- **The block `P̃_{j,O}` of the coarse gauge average `j`** at `U`. -/
+abbrev levelBlochGaugeAverage :
+    (siteTranslationRep (ψ j) G.lieInput_of_compactSpace).blochBlock ψ₀ O →ₗ[ℝ]
+      (siteTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace).blochBlock ψ₀ O :=
+  blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
+    (siteTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀
+    (P.chainLevelGaugeAverage n m U j) O
+
 /-- **The one-loop factor `Z^{(j)}[h]_𝒪(U)` of the step `j` on the Bloch block `O`** (Supplement
 `S-eq:one-loop-factor` for the setting `(Z_j, Δ_j, Ȳ_j, D̄_j, Q̃_j, P̃_j, D̄_{j+1})` of
 `S-cor:one-step`, on the block as in `S-sec:symbols`, "Cosets"): `oneLoopFactor` of the blocks on
-`O` of `D̄_j`, of the form `Δ_j` of the level `j` (`levelForm` of `h`, `Q_j`, `D̄_j`), of `Q̃_j` and
-of `P̃_j`, at the operators of the levels at `U`. -/
-def levelBlochOneLoopFactor (n m : ℕ) {H : Type*} [AddCommGroup H] [Fintype H]
-    (ψ : ∀ j, H →+ Site (P.levelSize n m j)) (ψ₀ : AddChar H ℂ)
-    (U : Config N (P.chainScales n m).size) (j : ℕ)
-    (O : Finset (AddChar H ℂ ⧸ AddSubgroup.zmultiples ψ₀)) : ℝ :=
-  oneLoopFactor
-    (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
-      (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelGaugeAction n m U j) O)
-    (levelForm
-      (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
-        (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace) ψ₀
-        (P.chainGaugeInvariantHessian n m U) O)
-      (blochBlockMap (bondTranslationRep (ψ 0) G.lieInput_of_compactSpace)
-        (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
-        (seqComp (P.chainLevelStep n m U) j) O)
-      (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
-        (bondTranslationRep (ψ j) G.lieInput_of_compactSpace) ψ₀
-        (P.chainLevelGaugeAction n m U j) O))
-    (blochBlockMap (bondTranslationRep (ψ j) G.lieInput_of_compactSpace)
-      (bondTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀ (P.chainLevelStep n m U j) O)
-    (blochBlockMap (siteTranslationRep (ψ j) G.lieInput_of_compactSpace)
-      (siteTranslationRep (ψ (j + 1)) G.lieInput_of_compactSpace) ψ₀
-      (P.chainLevelGaugeAverage n m U j) O)
+`O` of `D̄_j` (`levelBlochGaugeAction`), of the form `Δ_j` of the level `j` (`levelBlochForm`), of
+`Q̃_j` (`levelBlochStep`) and of `P̃_j` (`levelBlochGaugeAverage`), at the operators of the levels
+at `U`. -/
+def levelBlochOneLoopFactor : ℝ :=
+  oneLoopFactor (P.levelBlochGaugeAction n m ψ ψ₀ U j O) (P.levelBlochForm n m ψ ψ₀ U j O)
+    (P.levelBlochStep n m ψ ψ₀ U j O) (P.levelBlochGaugeAverage n m ψ ψ₀ U j O)
+
+end Blocks
 
 /-- **The hypotheses `S-eq:linear-setting` of the level `j` on the Bloch block `O`** (Supplement
 `S-sec:symbols`, "Cosets"): `IsLinearGaugeSetting` of the blocks on `O` of `D = D̄_0`, of the gauge

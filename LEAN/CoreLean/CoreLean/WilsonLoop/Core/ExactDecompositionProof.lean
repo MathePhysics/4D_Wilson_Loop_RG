@@ -25,6 +25,8 @@ factor of an average is `log Z_k[h] = F_k - F_0`, the difference of the function
   `IsLinearGaugeSetting.det_gaugeFixedForm_eq_orbit`,
   `IsLinearGaugeSetting.det_compress_range_gaugeFixedForm`: `det T` computed over the fibres of
   `Q` and along the gauge orbits.
+* `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_eq_log_det`: `log Z_k[h]` through
+  the determinants of `D_0ᵀ D_0`, `Q Qᵀ` and of `h` on `ker Q ⊓ D(Y_0)ᗮ`.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor`: **the exact decomposition**
   (`S-prop:exact-decomposition`), `log Z_k[h] = F_k - F_0`.
 * `CoreLean.WilsonLoop.IsLinearGaugeSetting.log_oneLoopFactor_step`, `sum_log_oneLoopFactor`:
@@ -320,6 +322,39 @@ theorem det_compress_range_gaugeFixedForm (hS : IsLinearGaugeSetting D h Q P Dba
   rw [← hdetH]
   exact hP.trans (by ring)
 
+/-! ### The factors of the one-loop factor -/
+
+omit [FiniteDimensional ℝ Z] in
+/-- **`det(D_0ᵀ D_0) > 0`**: the residual gauge action is injective. -/
+theorem det_compress_adjoint_comp_self_ker_pos (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    0 < LinearMap.det ((D.adjoint ∘ₗ D).compress (ker P)) := by
+  rw [← adjoint_comp_self_residualGauge]
+  exact det_adjoint_comp_self_pos hS.injective_residualGauge
+
+omit [FiniteDimensional ℝ Z] in
+/-- **`det(h|_W) > 0`**: the form `h` is positive definite on `W = ker Q ⊖ D(Y_0)`
+(`inner_pos_of_mem_ker_inf_orthogonal`). -/
+theorem det_compress_ker_inf_orthogonal_pos (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    0 < LinearMap.det (h.compress (ker Q ⊓ ((ker P).map D)ᗮ)) :=
+  (hS.isPositive_h.compress _).det_pos (isUnit_of_forall_inner_self_pos fun x hx ↦ by
+    rw [inner_compress]
+    exact hS.inner_pos_of_mem_ker_inf_orthogonal x.2 fun h0 ↦ hx (Subtype.ext h0))
+
+/-- **The logarithm of the one-loop factor** in the setting, where its three determinants are
+positive: `log Z_k[h] = ½ (log det(D_0ᵀ D_0) - log det(Q Qᵀ) - log det(h|_W))`. -/
+theorem log_oneLoopFactor_eq_log_det (hS : IsLinearGaugeSetting D h Q P Dbar) :
+    Real.log (oneLoopFactor D h Q P) =
+      (Real.log (LinearMap.det ((D.adjoint ∘ₗ D).compress (ker P))) -
+        Real.log (LinearMap.det (Q ∘ₗ Q.adjoint)) -
+        Real.log (LinearMap.det (h.compress (ker Q ⊓ ((ker P).map D)ᗮ)))) / 2 := by
+  have hg := hS.det_compress_adjoint_comp_self_ker_pos
+  have ha := det_self_comp_adjoint_pos hS.surjective_Q
+  have hw := hS.det_compress_ker_inf_orthogonal_pos
+  rw [oneLoopFactor, Real.log_div (Real.sqrt_pos.2 hg).ne' (by positivity),
+    Real.log_mul (by positivity) (by positivity), Real.log_sqrt hg.le, Real.log_sqrt ha.le,
+    Real.log_sqrt hw.le]
+  ring
+
 /-- **The exact decomposition** (Supplement `S-prop:exact-decomposition`): in the setting
 `S-eq:linear-setting`, `log Z_k[h] = F_k - F_0`, with the one-loop factor `Z_k[h]`
 (`oneLoopFactor`), the functional `F_k` of the level of the average `Q` and the functional `F_0` of
@@ -341,9 +376,7 @@ theorem log_oneLoopFactor (hS : IsLinearGaugeSetting D h Q P Dbar) :
   set b := LinearMap.det (Dbar.adjoint ∘ₗ Dbar)
   set v := LinearMap.det (h.compress (range D)ᗮ)
   set d := LinearMap.det (D.adjoint ∘ₗ D)
-  have hg : 0 < g := by
-    have := det_adjoint_comp_self_pos hS.injective_residualGauge
-    rwa [adjoint_comp_self_residualGauge] at this
+  have hg : 0 < g := hS.det_compress_adjoint_comp_self_ker_pos
   have ha : 0 < a := det_self_comp_adjoint_pos hS.surjective_Q
   have hb : 0 < b := det_adjoint_comp_self_pos hS.injective_Dbar
   have hd : 0 < d := det_adjoint_comp_self_pos hS.injective_D
@@ -351,10 +384,7 @@ theorem log_oneLoopFactor (hS : IsLinearGaugeSetting D h Q P Dbar) :
     (isUnit_of_forall_inner_self_pos fun x hx ↦ by
       rw [inner_compress]
       exact hS.inner_pos x x.2 fun h0 ↦ hx (Subtype.ext h0))
-  have hw : 0 < w := (hS.isPositive_h.compress _).det_pos
-    (isUnit_of_forall_inner_self_pos fun x hx ↦ by
-      rw [inner_compress]
-      exact hS.inner_pos_of_mem_ker_inf_orthogonal x.2 fun h0 ↦ hx (Subtype.ext h0))
+  have hw : 0 < w := hS.det_compress_ker_inf_orthogonal_pos
   -- `d det T` computed through the fibres of `Q` and along the gauge orbits
   have key : g * (a * w * c * d) = g * (g * b ^ 2 * v) := by
     have := congrArg (d * ·) hS.det_gaugeFixedForm_eq_fibre
@@ -368,10 +398,8 @@ theorem log_oneLoopFactor (hS : IsLinearGaugeSetting D h Q P Dbar) :
   rw [Real.log_mul (by positivity) hd.ne', Real.log_mul (by positivity) hc.ne',
     Real.log_mul ha.ne' hw.ne', Real.log_mul (by positivity) hv.ne',
     Real.log_mul hg.ne' (by positivity), Real.log_pow] at hlog
-  rw [oneLoopFactor, hS.levelFunctional_eq,
-    levelFunctional_id hS.isPositive_h.isSymmetric hS.h_comp_D,
-    Real.log_div (Real.sqrt_pos.2 hg).ne' (by positivity), Real.log_mul (by positivity)
-      (by positivity), Real.log_sqrt hg.le, Real.log_sqrt ha.le, Real.log_sqrt hw.le]
+  rw [hS.log_oneLoopFactor_eq_log_det, hS.levelFunctional_eq,
+    levelFunctional_id hS.isPositive_h.isSymmetric hS.h_comp_D]
   push_cast at hlog
   linarith
 

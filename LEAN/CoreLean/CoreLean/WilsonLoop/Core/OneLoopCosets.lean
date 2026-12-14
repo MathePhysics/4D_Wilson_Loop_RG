@@ -40,6 +40,8 @@ with `T_p = ker ψ₀`.  The operators of the construction on the tori of the ch
   survive the restriction (symmetry of `h`, `h D = 0`, `Q` onto, `P Pᵀ = 1`, `Q D = D̄ P`) hold on
   every block when they hold on the whole space, and the others are asked on the block; the
   positivity of `h` on the block follows.
+* `CoreLean.WilsonLoop.isLinearGaugeSetting_levelForm_blochBlockMap`: the setting of the step
+  `j` (`S-cor:one-step`) on a block, from the settings of the levels `j` and `j + 1` there.
 * `CoreLean.WilsonLoop.sum_sum_log_eq_sumBlochLevelFunctional_add`: **the telescoping in Step 1 of
   `S-prop:one-loop-window`**, the part of `S-eq:window-identity` which follows from
   `S-eq:current-term`: `Σ_{j<k} Σ_{𝒪 ≠ ℤp} log Z^{(j)}_𝒪 = F_k - F_0 + 𝒥_k`, with
@@ -224,6 +226,61 @@ theorem sum_sum_log_eq_sumBlochLevelFunctional_add
 
 variable {ρZ ρY ψ₀ h Dbar Qs}
 
+/-- **The setting of the next level on a block, as composites of blocks**: if the maps of the
+levels below `j` commute with `T_p`, the block of the `(j + 1)`-fold average is the block of `Q̃_j`
+after that of the `j`-fold one (`Representation.IsKerIntertwining.blochBlockMap_comp`), and so for
+the restrictions; the hypotheses `S-eq:linear-setting` of the level `j + 1` on the block are those
+of the composites. -/
+theorem isLinearGaugeSetting_blochBlockMap_comp_seqComp {Ps : ∀ j, Ys j →ₗ[ℝ] Ys (j + 1)} {j : ℕ}
+    (hQs : ∀ i < j, (ρZ i).IsKerIntertwining (ρZ (i + 1)) ψ₀ (Qs i))
+    (hPs : ∀ i < j, (ρY i).IsKerIntertwining (ρY (i + 1)) ψ₀ (Ps i))
+    {O : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj1 : IsLinearGaugeSetting
+      (blochBlockMap (ρY 0) (ρZ 0) ψ₀ (Dbar 0) O) (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
+      (blochBlockMap (ρZ 0) (ρZ (j + 1)) ψ₀ (seqComp Qs (j + 1)) O)
+      (blochBlockMap (ρY 0) (ρY (j + 1)) ψ₀ (seqComp Ps (j + 1)) O)
+      (blochBlockMap (ρY (j + 1)) (ρZ (j + 1)) ψ₀ (Dbar (j + 1)) O)) :
+    IsLinearGaugeSetting
+      (blochBlockMap (ρY 0) (ρZ 0) ψ₀ (Dbar 0) O) (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
+      (blochBlockMap (ρZ j) (ρZ (j + 1)) ψ₀ (Qs j) O ∘ₗ
+        blochBlockMap (ρZ 0) (ρZ j) ψ₀ (seqComp Qs j) O)
+      (blochBlockMap (ρY j) (ρY (j + 1)) ψ₀ (Ps j) O ∘ₗ
+        blochBlockMap (ρY 0) (ρY j) ψ₀ (seqComp Ps j) O)
+      (blochBlockMap (ρY (j + 1)) (ρZ (j + 1)) ψ₀ (Dbar (j + 1)) O) := by
+  have hQj : (ρZ 0).IsKerIntertwining (ρZ j) ψ₀ (seqComp Qs j) :=
+    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρZ i).comp ψ₀.ker.subtype.toMultiplicative) hQs
+  have hPj : (ρY 0).IsKerIntertwining (ρY j) ψ₀ (seqComp Ps j) :=
+    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρY i).comp ψ₀.ker.subtype.toMultiplicative) hPs
+  rwa [seqComp_succ, seqComp_succ, hQj.blochBlockMap_comp, hPj.blochBlockMap_comp] at hj1
+
+/-- **The setting of the step on a block** (Supplement `S-cor:one-step` on the block `O`): if on
+the block the levels `j` and `j + 1` satisfy the hypotheses `S-eq:linear-setting`, so does the step
+`(Z_j, Δ_j, Ȳ_j, D̄_j, Q̃_j, P̃_j, D̄_{j+1})` of the blocks
+(`IsLinearGaugeSetting.isLinearGaugeSetting_levelForm`). -/
+theorem isLinearGaugeSetting_levelForm_blochBlockMap {Ps : ∀ j, Ys j →ₗ[ℝ] Ys (j + 1)} {j : ℕ}
+    (hQs : ∀ i < j, (ρZ i).IsKerIntertwining (ρZ (i + 1)) ψ₀ (Qs i))
+    (hPs : ∀ i < j, (ρY i).IsKerIntertwining (ρY (i + 1)) ψ₀ (Ps i))
+    {O : Finset (AddChar G ℂ ⧸ AddSubgroup.zmultiples ψ₀)}
+    (hj : IsLinearGaugeSetting
+      (blochBlockMap (ρY 0) (ρZ 0) ψ₀ (Dbar 0) O) (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
+      (blochBlockMap (ρZ 0) (ρZ j) ψ₀ (seqComp Qs j) O)
+      (blochBlockMap (ρY 0) (ρY j) ψ₀ (seqComp Ps j) O)
+      (blochBlockMap (ρY j) (ρZ j) ψ₀ (Dbar j) O))
+    (hj1 : IsLinearGaugeSetting
+      (blochBlockMap (ρY 0) (ρZ 0) ψ₀ (Dbar 0) O) (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
+      (blochBlockMap (ρZ 0) (ρZ (j + 1)) ψ₀ (seqComp Qs (j + 1)) O)
+      (blochBlockMap (ρY 0) (ρY (j + 1)) ψ₀ (seqComp Ps (j + 1)) O)
+      (blochBlockMap (ρY (j + 1)) (ρZ (j + 1)) ψ₀ (Dbar (j + 1)) O)) :
+    IsLinearGaugeSetting (blochBlockMap (ρY j) (ρZ j) ψ₀ (Dbar j) O)
+      (levelForm (blochBlockMap (ρZ 0) (ρZ 0) ψ₀ h O)
+        (blochBlockMap (ρZ 0) (ρZ j) ψ₀ (seqComp Qs j) O)
+        (blochBlockMap (ρY j) (ρZ j) ψ₀ (Dbar j) O))
+      (blochBlockMap (ρZ j) (ρZ (j + 1)) ψ₀ (Qs j) O)
+      (blochBlockMap (ρY j) (ρY (j + 1)) ψ₀ (Ps j) O)
+      (blochBlockMap (ρY (j + 1)) (ρZ (j + 1)) ψ₀ (Dbar (j + 1)) O) :=
+  hj.isLinearGaugeSetting_levelForm
+    (isLinearGaugeSetting_blochBlockMap_comp_seqComp hQs hPs hj1)
+
 /-- **The term of the current is the defect of the one-loop factor** (Supplement
 `S-eq:current-term` with `S-cor:one-step` on a block): if on the block `O` the averages of the
 levels `j` and `j + 1` satisfy the hypotheses `S-eq:linear-setting`, then
@@ -255,11 +312,9 @@ theorem blochCurrentTerm_eq_sub_log_oneLoopFactor {Ps : ∀ j, Ys j →ₗ[ℝ] 
         (blochBlockMap (ρY j) (ρY (j + 1)) ψ₀ (Ps j) O)) := by
   have hQj : (ρZ 0).IsKerIntertwining (ρZ j) ψ₀ (seqComp Qs j) :=
     isIntertwiningMap_seqComp (ρ := fun i ↦ (ρZ i).comp ψ₀.ker.subtype.toMultiplicative) hQs
-  have hPj : (ρY 0).IsKerIntertwining (ρY j) ψ₀ (seqComp Ps j) :=
-    isIntertwiningMap_seqComp (ρ := fun i ↦ (ρY i).comp ψ₀.ker.subtype.toMultiplicative) hPs
-  rw [seqComp_succ, seqComp_succ, hQj.blochBlockMap_comp, hPj.blochBlockMap_comp] at hj1
-  rw [blochCurrentTerm, hj.log_oneLoopFactor_step hj1, blochLevelFunctional, blochLevelFunctional,
-    seqComp_succ, hQj.blochBlockMap_comp]
+  rw [blochCurrentTerm, hj.log_oneLoopFactor_step
+      (isLinearGaugeSetting_blochBlockMap_comp_seqComp hQs hPs hj1),
+    blochLevelFunctional, blochLevelFunctional, seqComp_succ, hQj.blochBlockMap_comp]
 
 end Levels
 

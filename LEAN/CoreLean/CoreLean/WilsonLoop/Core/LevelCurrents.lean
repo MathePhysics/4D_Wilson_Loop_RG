@@ -102,6 +102,14 @@ theorem size_eq_N0_levelSeq (n m j : ℕ) (hj : j ≤ n) :
     (P.chainScales n m).size = SequenceAverages.N0 (P.levelSeq n m j hj) :=
   DomainSeq.size_eq_N0_oldSeq _ j
 
+/-- **The lattice `T^{(0)}` of the tower is the fine lattice of the level**: upstream's level `0`
+(`levelSize n m 0`), on which the operators of the chain act, and the fine lattice of the old
+sequence of the level `j` are both the fine lattice of the torus, with sizes equal only
+propositionally. -/
+theorem levelSize_zero_eq_N0_levelSeq (n m j : ℕ) (hj : j ≤ n) :
+    P.levelSize n m 0 = SequenceAverages.N0 (P.levelSeq n m j hj) :=
+  (P.chainScales n m).size_eq_nn.symm.trans (P.size_eq_N0_levelSeq n m j hj)
+
 /-- **The real fine `1`-forms of the level** with values in `𝔤`, the currents of the step. -/
 abbrev LevelCurrents (n m j : ℕ) (hj : j ≤ n) : Type :=
   LieSpace.L2 G.lieInput_of_compactSpace (Fin 4 × Site (SequenceAverages.N0 (P.levelSeq n m j hj)))
@@ -123,6 +131,20 @@ def levelCurrentLogDet (n m j : ℕ) (hj : j ≤ n)
     (c : P.LevelCurrents n m j hj) : ℝ :=
   (P.levelUnitData n m j hj U).currentLogDet G.lieInput_of_compactSpace
     (isTranslationInvariant_sets_torusUnitData _ U) φ ψ₀ O c
+
+/-- **The configuration of the data of the level is the configuration of the torus**, read on the
+fine lattice of the old sequence of the level. -/
+theorem levelUnitData_U (n m j : ℕ) (hj : j ≤ n) (U : Config N (P.chainScales n m).size) :
+    (P.levelUnitData n m j hj U).U = U.cast (P.size_eq_N0_levelSeq n m j hj) :=
+  rfl
+
+/-- **The sets of the coordinates of a step are invariant under the translations** of
+`T^{(j+1)}`: they are all the bonds (`isTranslationInvariant_sets_torusUnitData`). -/
+theorem isTranslationInvariant_levelSets (n m j : ℕ) (hj : j ≤ n) :
+    (P.levelSets n m j hj).IsTranslationInvariant := by
+  have h : (P.levelUnitData n m j hj 1).sets.IsTranslationInvariant :=
+    isTranslationInvariant_sets_torusUnitData _ _
+  exact h
 
 /-- The configuration of the data of the level at `U = 1` is `1`. -/
 theorem levelUnitData_one_U (n m j : ℕ) (hj : j ≤ n) : (P.levelUnitData n m j hj 1).U = 1 :=
@@ -155,8 +177,8 @@ fine lattice of the old sequence of the level. -/
 def levelFineTranslationHom (n m j : ℕ) (hj : j ≤ n) :
     Site ((P.chainScales n m).cellNum (n + 1)) →+
       Site (SequenceAverages.N0 (P.levelSeq n m j hj)) :=
-  (Site.castAddEquiv ((P.chainScales n m).size_eq_nn.symm.trans
-    (P.size_eq_N0_levelSeq n m j hj))).toAddMonoidHom.comp (P.towerTranslationHom n m 0)
+  (Site.castAddEquiv (P.levelSize_zero_eq_N0_levelSeq n m j hj)).toAddMonoidHom.comp
+    (P.towerTranslationHom n m 0)
 
 /-- `a` moves the fine lattice of the level by the centre of its cell. -/
 theorem levelFineTranslationHom_apply (n m j : ℕ) (hj : j ≤ n)
