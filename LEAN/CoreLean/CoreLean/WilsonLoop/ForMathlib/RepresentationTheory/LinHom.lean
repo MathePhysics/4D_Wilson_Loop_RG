@@ -23,10 +23,10 @@ to their sums, composites, inverses and adjoints.
 
 namespace Representation
 
-section CommRing
+section CommSemiring
 
-variable {k G V W U : Type*} [CommRing k] [Group G] [AddCommGroup V] [Module k V]
-  [AddCommGroup W] [Module k W] [AddCommGroup U] [Module k U] {ρ : Representation k G V}
+variable {k G V W U : Type*} [CommSemiring k] [Group G] [AddCommMonoid V] [Module k V]
+  [AddCommMonoid W] [Module k W] [AddCommMonoid U] [Module k U] {ρ : Representation k G V}
   {σ : Representation k G W} {τ : Representation k G U}
 
 /-- **The conjugation of a composite is the composite of the conjugations**:
@@ -44,7 +44,9 @@ theorem eq_linHom_apply_iff {g : G} {f : V →ₗ[k] W} {f' : V →ₗ[k] W} :
   · have := LinearMap.congr_fun h (ρ g⁻¹ v)
     simpa [linHom_apply, ← mul_apply_eq_comp, ← map_mul] using this
 
-/-- **An intertwining map is fixed by the conjugation**: `σ(g) f ρ(g)⁻¹ = f`. -/
+/-- **An intertwining map is fixed by the conjugation**: `σ(g) f ρ(g)⁻¹ = f`.  This is one
+direction of Mathlib's `Representation.mem_linHom_invariants_iff_isIntertwining`, which is stated
+over commutative rings and additive groups only. -/
 theorem IsIntertwiningMap.linHom_apply_eq {f : V →ₗ[k] W} (hf : ρ.IsIntertwiningMap σ f)
     (g : G) : ρ.linHom σ g f = f :=
   (eq_linHom_apply_iff.2 (LinearMap.ext fun v ↦ hf.isIntertwining g v)).symm
@@ -55,7 +57,7 @@ theorem ringInverse_linHom_apply (g : G) (f : Module.End k V) :
     Ring.inverse (ρ.linHom ρ g f) = ρ.linHom ρ g (Ring.inverse f) :=
   Ring.inverse_units_conj (ρ.asGroupHom g) f
 
-end CommRing
+end CommSemiring
 
 section Unitary
 

@@ -86,6 +86,17 @@ theorem sub (hf : ρ.IsIntertwiningMap σ f) (hg : ρ.IsIntertwiningMap σ g) :
     ρ.IsIntertwiningMap σ (f - g) :=
   ⟨fun x v ↦ by simp [hf.isIntertwining, hg.isIntertwining]⟩
 
+/-- **The inverse of a continuous intertwining endomorphism is intertwining**, on a
+finite-dimensional space (`IsIntertwiningMap.ringInverse` through
+`Module.End.toContinuousLinearMap`). -/
+theorem ringInverse_continuousLinearMap {𝕜 V : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+    {ρ : Representation 𝕜 G V} {a : V →L[𝕜] V} (ha : ρ.IsIntertwiningMap ρ (a : V →ₗ[𝕜] V)) :
+    ρ.IsIntertwiningMap ρ ((Ring.inverse a : V →L[𝕜] V) : V →ₗ[𝕜] V) := by
+  have h : ((Ring.inverse a : V →L[𝕜] V) : V →ₗ[𝕜] V) = Ring.inverse (a : V →ₗ[𝕜] V) :=
+    map_ringInverse (Module.End.toContinuousLinearMap V).symm a
+  exact h ▸ ha.ringInverse
+
 end IsIntertwiningMap
 
 /-- **The real Bloch projections commute with the representation** of the abelian group. -/
@@ -154,10 +165,8 @@ omit [Fintype H] in
 /-- The inverse of a continuous operator which commutes with `T_p` commutes with `T_p`. -/
 theorem IsKerIntertwining.ringInverse_continuousLinearMap {a : V →L[ℝ] V}
     (ha : ρ.IsKerIntertwining ρ ψ₀ (a : V →ₗ[ℝ] V)) :
-    ρ.IsKerIntertwining ρ ψ₀ ((Ring.inverse a : V →L[ℝ] V) : V →ₗ[ℝ] V) := by
-  have h : ((Ring.inverse a : V →L[ℝ] V) : V →ₗ[ℝ] V) = Ring.inverse (a : V →ₗ[ℝ] V) :=
-    map_ringInverse (Module.End.toContinuousLinearMap V).symm a
-  exact h ▸ IsIntertwiningMap.ringInverse ha
+    ρ.IsKerIntertwining ρ ψ₀ ((Ring.inverse a : V →L[ℝ] V) : V →ₗ[ℝ] V) :=
+  IsIntertwiningMap.ringInverse_continuousLinearMap ha
 
 /-- **The blocks of an invertible continuous operator which commutes with `T_p` are
 invertible** (`IsKerIntertwining.isUnit_blochBlockMap`). -/

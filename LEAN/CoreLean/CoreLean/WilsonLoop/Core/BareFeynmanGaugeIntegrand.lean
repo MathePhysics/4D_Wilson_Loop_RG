@@ -251,14 +251,17 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
           (bareGhostFamily hG q b) := fun K q g ↦
     .of_forall ((isTranslationCovariant_cosetGhostOperator hG _ _).bareFamily_translation hG g)
   have hbF := fun (K : ℕ+) (q : Site K) ↦
-    (isTranslationCovariant_cosetFeynmanGaugeOperator hG _
-      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
+    isIntertwiningMap_ringInverse_bareFamily_zero hG
+      (IsTranslationCovariant.isIntertwiningMap_apply_one
+        (isTranslationCovariant_cosetFeynmanGaugeOperator hG (.id _) (planeWave q)))
   have hbW := fun (K : ℕ+) (q : Site K) ↦
-    (isTranslationCovariant_cosetFeynmanGaugeFactor hG _
-      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
+    isIntertwiningMap_ringInverse_bareFamily_zero hG
+      (IsTranslationCovariant.isIntertwiningMap_apply_one
+        (isTranslationCovariant_cosetFeynmanGaugeFactor hG (.id _) (planeWave q)))
   have hbΓ := fun (K : ℕ+) (q : Site K) ↦
-    (isTranslationCovariant_cosetGhostOperator hG _
-      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
+    isIntertwiningMap_ringInverse_bareFamily_zero hG
+      (IsTranslationCovariant.isIntertwiningMap_apply_one
+        (isTranslationCovariant_cosetGhostOperator hG (.id _) (planeWave q)))
   have _ :=
     @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}

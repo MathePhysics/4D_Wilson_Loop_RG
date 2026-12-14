@@ -34,8 +34,9 @@ unitary translations), `Ring.inverse`, and the constant maps which commute with 
 * `isTranslationCovariant_cosetGhostOperator`, `isTranslationCovariant_cosetFeynmanOperator`,
   `isTranslationCovariant_cosetFeynmanGaugeOperator`, `isTranslationCovariant_cosetSchurHessian`,
   `isTranslationCovariant_cosetFeynmanGaugeFactor`: so are the operators of the cosets.
-* `IsTranslationCovariant.isIntertwiningMap_apply`: at a configuration fixed by the translations
-  a covariant family commutes with them.
+* `IsTranslationCovariant.isIntertwiningMap_apply`,
+  `IsTranslationCovariant.isIntertwiningMap_apply_one`: at a configuration fixed by the
+  translations, such as `1`, a covariant family commutes with them.
 * `IsTranslationCovariant.bareFamily_translation`: on the bare torus, the family
   `b ↦ A(e^{ib})` is covariant under the translations of the fields `b`.
 * `complexBondTranslationRep_id`, `complexSiteTranslationRep_id`: the translations of the complex
@@ -116,6 +117,7 @@ variable {W W' W'' : Type*} [AddCommGroup W] [Module ℝ W] [AddCommGroup W'] [M
 `θ_t U = U(· - t)` the translation of the configurations (`StraightExtension.translate`).  For
 `ρ`, `σ` the translations of the forms, `(σ(g) B)(x) = B(φ g + x)`, this is
 `A(θ_t U) θ_t = θ_t A(U)` for the translations `θ_t` of the forms, as for `D_U` and `Δ(U)`. -/
+@[mk_iff]
 structure IsTranslationCovariant (A : Config N n → W →ₗ[ℝ] W') : Prop where
   /-- `A(θ_{-φ g} U) = σ(g) A(U) ρ(g)⁻¹`. -/
   apply_translate (g : Multiplicative H) (U : Config N n) :
@@ -162,6 +164,11 @@ theorem isIntertwiningMap_apply (hA : IsTranslationCovariant φ ρ σ A) {U : Co
     have h := eq_linHom_apply_iff.1 (hA.apply_translate g U)
     rw [← map_neg, hU] at h
     exact LinearMap.congr_fun h v⟩
+
+/-- **At the configuration `U = 1` a covariant family commutes with the translations.** -/
+theorem isIntertwiningMap_apply_one (hA : IsTranslationCovariant φ ρ σ A) :
+    ρ.IsIntertwiningMap σ (A 1) :=
+  hA.isIntertwiningMap_apply fun _ ↦ rfl
 
 end IsTranslationCovariant
 

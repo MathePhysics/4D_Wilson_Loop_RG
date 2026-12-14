@@ -51,7 +51,7 @@ end Representation
 namespace LinearMap
 
 variable {β E M : Type*} [Fintype β] [DecidableEq β] [AddCommGroup E] [Module ℝ E]
-  [AddCommGroup M] [Module ℂ M]
+  [AddCommGroup M] [Module ℝ M] [Module ℂ M]
 
 section Translation
 

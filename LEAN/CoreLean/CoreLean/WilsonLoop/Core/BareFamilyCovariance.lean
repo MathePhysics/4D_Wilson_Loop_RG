@@ -11,8 +11,7 @@ translations of the fields `b`.  The configuration `e^{i τ_g b}` of a translate
 translate of `e^{ib}` (`toConfig_expField_translation`), so that the family of an operator of the
 configurations covariant under the translations (`IsTranslationCovariant`) is covariant
 (`IsTranslationCovariant.bareFamily_translation`), and its value at `b = 0`, with its inverse,
-commutes with the translations
-(`IsTranslationCovariant.isIntertwiningMap_ringInverse_bareFamily_zero`).
+commutes with the translations (`isIntertwiningMap_ringInverse_bareFamily_zero`).
 
 The translations of the complex forms of the bare torus (`complexBondTranslationRep`,
 `complexSiteTranslationRep` through `id`) are the translations `Representation.translation` of the
@@ -24,8 +23,8 @@ functions on the bonds (`AddAction.prodSnd`) and on the sites (`complexBondTrans
 
 * `toConfig_expField_translation`: `e^{i τ_g b} = θ_{-g} e^{ib}`.
 * `IsTranslationCovariant.bareFamily_translation`: `A(e^{i τ_g b}) = ρ(g) A(e^{ib}) ρ(g)⁻¹`.
-* `IsTranslationCovariant.isIntertwiningMap_ringInverse_bareFamily_zero`: `A(1)⁻¹` commutes with
-  the translations.
+* `isIntertwiningMap_ringInverse_bareFamily_zero`: `A(1)⁻¹` commutes with the translations if
+  `A(1)` does.
 * `complexBondTranslationRep_id`, `complexSiteTranslationRep_id`,
   `isComplexification_bondTranslationRep_id`, `isComplexification_siteTranslationRep_id`: the
   translations of the complex forms are `Representation.translation`.
@@ -72,16 +71,14 @@ theorem IsTranslationCovariant.bareFamily_translation
   simp only [bareFamily, LinearMap.coe_toContinuousLinearMap, toConfig_expField_translation]
   exact hA.apply_translate g _
 
-/-- **The inverse of the value at `b = 0` of a covariant family commutes with the translations**:
-`A(1)` does, `1` being fixed by them (`IsTranslationCovariant.isIntertwiningMap_apply`). -/
-theorem IsTranslationCovariant.isIntertwiningMap_ringInverse_bareFamily_zero
-    (hA : IsTranslationCovariant (AddMonoidHom.id (Site K)) ρ ρ A) :
-    ρ.IsIntertwiningMap ρ ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) := by
-  have h : ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) =
-      Ring.inverse (bareFamily hG A 0 : V →ₗ[ℝ] V) :=
-    map_ringInverse (Module.End.toContinuousLinearMap V).symm _
-  rw [h, bareFamily_zero, LinearMap.coe_toContinuousLinearMap]
-  exact (hA.isIntertwiningMap_apply fun _ ↦ rfl).ringInverse
+/-- **The inverse of the value at `b = 0` of a family commutes with the translations if `A(1)`
+does** (`bareFamily_zero`, `IsIntertwiningMap.ringInverse_continuousLinearMap`); for a covariant
+family, `A(1)` does (`IsTranslationCovariant.isIntertwiningMap_apply_one`). -/
+theorem isIntertwiningMap_ringInverse_bareFamily_zero {Γ : Type*} [Monoid Γ]
+    {ρ : Representation ℝ Γ V} (hA : ρ.IsIntertwiningMap ρ (A 1)) :
+    ρ.IsIntertwiningMap ρ ((Ring.inverse (bareFamily hG A 0) : V →L[ℝ] V) : V →ₗ[ℝ] V) :=
+  IsIntertwiningMap.ringInverse_continuousLinearMap <| by
+    rwa [bareFamily_zero, LinearMap.coe_toContinuousLinearMap]
 
 variable (K)
 
@@ -107,7 +104,7 @@ theorem isComplexification_bondTranslationRep_id :
     (RealForm.piLp (fun _ : Fin 4 × Site K ↦ LieSpace.realForm hG) 2).IsComplexification
       (bondTranslationRep (AddMonoidHom.id (Site K)) hG)
       (translation ℂ (G.lieCSubmodule hG) (Site K) (Fin 4 × Site K)) :=
-  complexBondTranslationRep_id hG K ▸ isComplexification_bondTranslationRep _ hG
+  isComplexification_bondTranslationRep _ hG
 
 /-- The real `ℓ²` `0`-forms of the bare torus with their translations are a real form of the
 complex functions on the sites with the translations of `Representation.translation`
@@ -116,6 +113,6 @@ theorem isComplexification_siteTranslationRep_id :
     (RealForm.piLp (fun _ : Site K ↦ LieSpace.realForm hG) 2).IsComplexification
       (siteTranslationRep (AddMonoidHom.id (Site K)) hG)
       (translation ℂ (G.lieCSubmodule hG) (Site K) (Site K)) :=
-  complexSiteTranslationRep_id hG K ▸ isComplexification_siteTranslationRep _ hG
+  isComplexification_siteTranslationRep _ hG
 
 end CoreLean.WilsonLoop
