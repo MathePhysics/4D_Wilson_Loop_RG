@@ -152,18 +152,6 @@ theorem jacobianDomainTerm_of_not_isLocDomain (h : ¬IsLocDomain D.toSeqDom (n +
     C.jacobianDomainTerm D hG r hn X' q z = 0 :=
   domainTerm_of_not_isLocDomain h q z
 
-/-- The term of a pair read along two descriptions of the same cubes. -/
-theorem jacobianPairTerm_pairOnEquiv_congr {F F' : Finset (C.pi (n + 1) hn).Idx} (hF : F = F')
-    (hX : fineSet D.toSeqDom X' =
-      Site.cast D.size_eq_N0 '' ((C.pi (n + 1) hn).unionSites F : Set (Site C.size)))
-    (hX' : fineSet D.toSeqDom X' =
-      Site.cast D.size_eq_N0 '' ((C.pi (n + 1) hn).unionSites F' : Set (Site C.size)))
-    (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') :
-    C.jacobianPairTerm hG r n hn F ((pairOnEquiv hX).symm q) =
-      C.jacobianPairTerm hG r n hn F' ((pairOnEquiv hX').symm q) := by
-  subst hF
-  rfl
-
 /-- **The term of the union of the cubes of `F`** is `𝖹(F)` at the pair read on the bonds of `F`,
 for `F` empty or connected. -/
 theorem jacobianDomainTerm_toTorus_unionSites {F : Finset (C.pi (n + 1) hn).Idx}
@@ -181,17 +169,17 @@ theorem norm_jacobianDomainTerm_le (q : RetainedSmallField.PairOn (N := N) D.toS
     (z : Tor (ellT C.L C.mT)) :
     ‖C.jacobianDomainTerm D hG r hn X' q z‖ ≤
       22 * Module.finrank ℝ (LieSpace hG) * (C.M + 1) ^ 4 :=
-  norm_domainTerm_le (b := fun _ ↦ _) (fun _ ↦ by positivity)
-    (fun _ _ q _ ↦ norm_jacobianPairTerm_le hG q) q z
+  norm_domainTerm_le (b := fun _ ↦ _) (𝔓 := fun _ ↦ Set.univ) (by positivity)
+    (fun _ _ q _ _ ↦ norm_jacobianPairTerm_le hG q) (q := q) (fun _ ↦ trivial) z
 
 /-- **`𝖹(X') = 0` unless `d_{n+1}(X') ≤ 15`** (Core `lem:pair-terms`(ii)). -/
 theorem jacobianDomainTerm_eq_zero_of_lt (h15 : 15 < linearSize D.toSeqDom (n + 1) X')
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z = 0 :=
-  domainTerm_eq_zero_of_lt
-    (fun _ _ hF q _ ↦
+  domainTerm_eq_zero_of_lt (𝔓 := fun _ ↦ Set.univ)
+    (fun _ _ hF q _ _ ↦
       jacobianPairTerm_eq_zero_of_lt hG (hF.trans_eq (linSize_levelGrid hn _).symm) q)
-    h15 q z
+    h15 (q := q) (fun _ ↦ trivial) z
 
 /-- **The bound of the regular terms** (Core `def:regular-terms`(iii), from `lem:pair-terms`(ii)):
 `|𝖹(X')| ≤ 22 d (M + 1)⁴ e^{15 κ} e^{-κ d_{n+1}(X')}` for `κ ≥ 0`, since `𝖹(X') = 0` unless
@@ -202,11 +190,11 @@ theorem norm_jacobianDomainTerm_le_mul_exp {κ : ℝ} (hκ : 0 ≤ κ)
       22 * Module.finrank ℝ (LieSpace hG) * (C.M + 1) ^ 4 * Real.exp (15 * κ) *
         Real.exp (-κ * linearSize D.toSeqDom (n + 1) X') := by
   rw [mul_comm 15 κ]
-  exact norm_domainTerm_le_mul_exp (by positivity) hκ
-    (fun _ _ q _ ↦ norm_jacobianPairTerm_le hG q)
-    (fun _ _ hF q _ ↦
+  exact norm_domainTerm_le_mul_exp (𝔓 := fun _ ↦ Set.univ) (by positivity) hκ
+    (fun _ _ q _ _ ↦ norm_jacobianPairTerm_le hG q)
+    (fun _ _ hF q _ _ ↦
       jacobianPairTerm_eq_zero_of_lt hG (hF.trans_eq (linSize_levelGrid hn _).symm) q)
-    q z
+    (q := q) (fun _ ↦ trivial) z
 
 /-- **The gauge invariance** (Core `lem:pair-terms`(ii), `def:regular-terms`(ii)):
 `𝖹(X'; (𝐔^w, Ad_w 𝐉)) = 𝖹(X'; (𝐔, 𝐉))` for a gauge transformation `w` with values in `G` at the
@@ -216,7 +204,8 @@ theorem jacobianDomainTerm_gaugePair {w : Site (SequenceAverages.N0 D.toSeqDom) 
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' (gaugePair D.toSeqDom w q) z =
       C.jacobianDomainTerm D hG r hn X' q z :=
-  domainTerm_gaugePair (fun _ q _ hu _ ↦ jacobianPairTerm_gauge hG hu q) hw q z
+  domainTerm_gaugePair (𝔓 := fun _ ↦ Set.univ) (fun _ q _ _ hu _ ↦ jacobianPairTerm_gauge hG hu q)
+    hw (q := q) (fun _ ↦ trivial) z
 
 /-- **`𝖹` does not read the second entry** (Core `lem:pair-terms`(i): `𝗓_c(𝐔)` is a function of
 the configuration): two pairs with the same configuration have the same term.  This is stronger
@@ -224,7 +213,8 @@ than upstream's `def:regular-terms`(vii). -/
 theorem jacobianDomainTerm_eq_of_fst_eq {q q' : RetainedSmallField.PairOn (N := N) D.toSeqDom X'}
     (hq : q.1 = q'.1) (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z = C.jacobianDomainTerm D hG r hn X' q' z := by
-  refine domainTerm_eq_of_fst_eq (fun F p p' hU _ ↦ ?_) hq z
+  refine domainTerm_eq_of_fst_eq (𝔓 := fun _ ↦ Set.univ) (fun F p _ p' _ hU _ ↦ ?_)
+    (fun _ ↦ trivial) (fun _ ↦ trivial) hq z
   refine jacobianPairTerm_eq_of_eqOnBondsIn hG (U := p'.toConfig) fun _ hb ↦ ?_
   rw [PairOn.toConfig_of_mem _ hb, PairOn.toConfig_of_mem _ hb, hU]
 
