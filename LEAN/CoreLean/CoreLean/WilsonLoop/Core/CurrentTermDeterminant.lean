@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.GaugeParameterBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
 
 /-!
@@ -165,8 +166,9 @@ the volumes of the gauge directions being the same at every `B`.  On the blocks 
   `unitQcLie`) and the steps of the levels (`chainLevelStep`): `ran C = ker Q̃_j` on the block;
 * (ii) the complex `PairConcrete.Data.gaugeInvariantHessian`, built with the Drazin inverse `φ`,
   and the real `chainGaugeInvariantHessian`, built with the pseudo-inverse `D⁺`, agree on the
-  blocks where `D` is injective
-  (`eventually_injOn_chainLevelGaugeAction_blochBlock_chainLandauConfig`);
+  `𝔤`-valued forms; their `φ` and `Π_D` do, on the whole torus
+  (`PairConcrete.Data.gaugeParameter_valForm1L2`, `PairConcrete.Data.gaugeProjection_valForm1L2`),
+  and `h` remains;
 * (iii) the averages `Qseq`/`embed` on the bonds `LBond` and the composites
   `seqComp chainLevelStep j` (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`);
 * (iv) `S-lem:top-representation` on the block: `(Q 𝐆 Q^*)⁻¹ - 𝖺 = levelForm`, the sites of
@@ -196,6 +198,8 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
   have _ := @eventually_inner_chainGaugeInvariantHessian_pos_chainLandauConfig.{0}
   have _ := @eventually_surjective_seqComp_chainLevelStep_chainLandauConfig
   have _ := @gaugeSites_torusUnitData
+  have _ := @PairConcrete.Data.gaugeParameter_valForm1L2
+  have _ := @PairConcrete.Data.gaugeProjection_valForm1L2
   have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
   have _ := @PairConcrete.Data.Transport.stepG1_eq
   have _ := @PairConcrete.Data.Transport.stepH1_eq
