@@ -1,6 +1,7 @@
 import CoreLean.SS6c
 import CoreLean.RelativeAverageG
 import CoreLean.WilsonLoop.Core.NormsContinuous
+import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HolomorphicOnPairs
 import CoreLean.WilsonLoop.Core.PairSpace
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
@@ -26,8 +27,8 @@ continuous functions".  This file proves both steps.
 * `CoreLean.WilsonLoop.configChart hG a U A₀`: the chart `𝐘 ↦ (i a)⁻¹ π log(𝐘 U⁻¹)` of the
   configurations near `e^{i a A₀} U`, with values in the forms with values in `𝔤^c` on the bonds
   of `X` (`π` the projection onto `𝔤^c`, `piProj`), and `A₀` on the other bonds.
-* `CoreLean.WilsonLoop.ambientEquiv hX`: the ambient coordinates of upstream's pairs on `X'` are
-  those of the pairs on the bonds of `X` (`pairOnEquiv`).
+* `CoreLean.WilsonLoop.pairCoordsEquivAmbient hX`: the ambient coordinates of upstream's pairs on
+  `X'` are those of the pairs on the bonds of `X` (`pairOnEquiv`).
 
 ## Main statements
 
@@ -112,15 +113,10 @@ theorem IsPairSpaceConfigRep.eqOnBondsIn_moveC {C : CubeSystem} {Br : ℝ} {j : 
   have := PairOn.eqOnBondsIn_toConfig_ofRep (C.spacing 0 : ℂ) U A' q.J
   rwa [← h.eq_ofRep] at this
 
-omit [NeZero n] in
-/-- The covariant forward difference at a site is continuous in the `0`-form. -/
-theorem continuous_Dfw_apply (a : ℂ) (V : Config N n) (μ : Fin 4) (x : Site n) :
-    Continuous fun l : Form0 N n ↦ Dfw a V μ l x := by
-  have hev : ∀ y, Continuous fun l : Form0 N n ↦ l y := fun y ↦ continuous_apply y
-  simp only [Dfw, Ad]
-  exact (((continuous_const.mul (hev _)).mul continuous_const).sub (hev x)).const_smul a⁻¹
+/-- Off the bonds of `X` the configuration of a pair is `1`.
 
-/-- Off the bonds of `X` the configuration of a pair is `1`. -/
+This belongs in `Core/PairSpace.lean`, next to `PairOn.toConfig_of_mem`; it is here to avoid
+rebuilding the 78 modules downstream of that file. -/
 theorem PairOn.toConfig_of_not_mem (q : PairOn N X) {b : Fin 4 × Site n} (hb : b ∉ bondsIn X) :
     q.toConfig b.1 b.2 = 1 :=
   dite_eq_right_iff.2 fun h ↦ (hb h).elim
@@ -178,7 +174,8 @@ theorem IsPairSpaceConfigRep.eventually_mem_repForms [NeZero N] {C : CubeSystem}
     by_cases hp : plaqCorners x μ ν ⊆ X
     · have hcont : Continuous fun A : Form1 N C.size ↦
           C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) (U.extend 1).toConfig μ (A ν) x‖ :=
-        continuous_const.mul ((continuous_Dfw_apply _ _ μ x).comp (continuous_apply ν)).norm
+        continuous_const.mul
+          (continuous_Dfw_apply _ continuous_const (continuous_apply ν) μ x).norm
       exact (hcont.continuousAt.eventually_lt continuousAt_const
         ((h.grad_le x μ ν hp).trans_lt h₁)).mono fun _ hA _ ↦ hA
     · exact Eventually.of_forall fun _ h ↦ (hp h).elim
@@ -234,11 +231,11 @@ theorem configChart_mem_lieC (a : ℂ) (U : SupportField G X) (A₀ : Form1 N n)
   exact (G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)
 
 /-- The domain `‖𝐘 U⁻¹ - 1‖ < 1` of the chart, on every bond of `X`. -/
-def chartDomain (U : SupportField G X) : Set (bondsIn X → Mat) :=
+def configChartDomain (U : SupportField G X) : Set (bondsIn X → Mat) :=
   {Y | ∀ b, ‖Y b * (((U b : GLN)⁻¹ : GLN) : Mat) - 1‖ < 1}
 
-theorem isOpen_chartDomain (U : SupportField G X) : IsOpen (chartDomain U) := by
-  rw [chartDomain, ofPred_forall]
+theorem isOpen_configChartDomain (U : SupportField G X) : IsOpen (configChartDomain U) := by
+  rw [configChartDomain, ofPred_forall]
   exact isOpen_iInter_of_finite fun b ↦ isOpen_lt
     (((continuous_apply b).mul continuous_const).sub continuous_const).norm continuous_const
 
@@ -263,7 +260,7 @@ theorem configChart_ofRep {a : ℂ} (ha : a ≠ 0) (U : SupportField G X) {A₀ 
 configuration `𝐘` in the domain of the chart with `log(𝐘 U⁻¹) ∈ 𝔤^c` on every bond, the pair of
 the representative of the chart of `𝐘` has the configuration `𝐘`. -/
 theorem PairOn.ofRep_configChart {a : ℂ} (ha : a ≠ 0) {U : SupportField G X} (A₀ : Form1 N n)
-    {p : PairOn N X} (hp : p.toAmbient.1 ∈ chartDomain U)
+    {p : PairOn N X} (hp : p.toAmbient.1 ∈ configChartDomain U)
     (hlog : ∀ b, LogM ((p.U b : Mat) * (((U b : GLN)⁻¹ : GLN) : Mat)) ∈ G.lieC) :
     PairOn.ofRep a U (configChart hG a U A₀ p.toAmbient.1) p.J = p := by
   refine PairOn.ext (funext fun b ↦ Units.ext ?_) rfl
@@ -278,7 +275,7 @@ variable [NeZero N]
 /-- **The chart is holomorphic on its domain** (`lem:chart`(iv): the logarithm series is
 holomorphic on `‖W - 1‖ < 1`; `π` is linear). -/
 theorem differentiableOn_configChart (a : ℂ) (U : SupportField G X) (A₀ : Form1 N n) :
-    DifferentiableOn ℂ (configChart hG a U A₀) (chartDomain U) := by
+    DifferentiableOn ℂ (configChart hG a U A₀) (configChartDomain U) := by
   refine differentiableOn_pi.2 fun σ ↦ differentiableOn_pi.2 fun x ↦ ?_
   by_cases h : (σ, x) ∈ bondsIn X
   · simp only [configChart, h, ↓reduceDIte]
@@ -326,7 +323,7 @@ theorem exists_differentiableOn_eq_of_ofRep [CompactSpace G.carrier] {a : ℂ} (
       NormedSpace.exp (I • (a • A₀ b.1.1 b.1.2)) := fun b ↦ by
     rw [PairOn.ofRep_U, Units.val_mul, mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one,
       mul_one, expU_val, mul_smul]
-  have hdom : q₀.toAmbient.1 ∈ chartDomain U := fun b ↦ by
+  have hdom : q₀.toAmbient.1 ∈ configChartDomain U := fun b ↦ by
     rw [PairOn.toAmbient_fst, hW₀]
     exact norm_exp_sub_one_lt_one (by rw [norm_smul, norm_I, one_mul]; exact hlog2 _ b.2)
   have hΨ₀ : Ψ q₀.toAmbient = (A₀, J₀) :=
@@ -334,7 +331,7 @@ theorem exists_differentiableOn_eq_of_ofRep [CompactSpace G.carrier] {a : ℂ} (
       (funext fun b ↦ RelativeAverage.piProj_self hG (hJ₀ b))
   have hΨc : ContinuousAt Ψ q₀.toAmbient :=
     (((differentiableOn_configChart a U A₀).continuousOn.continuousAt
-      ((isOpen_chartDomain U).mem_nhds hdom)).comp continuous_fst.continuousAt).prodMk
+      ((isOpen_configChartDomain U).mem_nhds hdom)).comp continuous_fst.continuousAt).prodMk
       (continuous_pi fun b ↦ (continuous_piProj hG).comp
         ((continuous_apply b).comp continuous_snd)).continuousAt
   -- near the centre, the configurations of `G^c ⊔ G` relative to `U` have their logarithm in `𝔤^c`
@@ -348,8 +345,8 @@ theorem exists_differentiableOn_eq_of_ofRep [CompactSpace G.carrier] {a : ℂ} (
       exact (((continuous_apply b).comp continuous_fst).mul continuous_const).tendsto _
     exact hc.eventually (GaugeGroup.eventually_logM_mem_lieC_nhds_exp G
       ((G.lieCSubmodule hG).smul_mem a (hA₀ _ b.2)) (hA₀' _ b.2))
-  have hD : ∀ᶠ y in 𝓝 q₀.toAmbient, y.1 ∈ chartDomain U :=
-    continuous_fst.continuousAt.preimage_mem_nhds ((isOpen_chartDomain U).mem_nhds hdom)
+  have hD : ∀ᶠ y in 𝓝 q₀.toAmbient, y.1 ∈ configChartDomain U :=
+    continuous_fst.continuousAt.preimage_mem_nhds ((isOpen_configChartDomain U).mem_nhds hdom)
   obtain ⟨V, hV, hVP⟩ := (hD.and ((hΨc.eventually (hΨ₀ ▸ hS)).and hW)).exists_mem
   refine ⟨V, hV, fun y ↦ f (PairOn.ofRep a U (Ψ y).1 (Ψ y).2), ?_, ?_⟩
   · refine DifferentiableOn.comp (t := S)
@@ -357,7 +354,7 @@ theorem exists_differentiableOn_eq_of_ofRep [CompactSpace G.carrier] {a : ℂ} (
       (fun y hy ↦ ?_) fun y hy ↦
       (hVP y hy).2.1 (fun b hb ↦ configChart_mem_lieC a U A₀ y.1 ⟨b, hb⟩) fun b ↦ proj_mem hG _
     refine ((((differentiableOn_configChart a U A₀).differentiableAt
-      ((isOpen_chartDomain U).mem_nhds (hVP y hy).1)).comp y differentiableAt_fst).prodMk
+      ((isOpen_configChartDomain U).mem_nhds (hVP y hy).1)).comp y differentiableAt_fst).prodMk
       (differentiableAt_pi.2 fun b ↦ ?_)).differentiableWithinAt
     exact (RetainedSmallField.piProj_analyticAt hG _).differentiableAt.comp y
       ((differentiableAt_apply (𝕜 := ℂ) b y.2).comp y differentiableAt_snd :
@@ -417,13 +414,13 @@ variable {S' : SeqDom} {h : n = SequenceAverages.N0 S'} {X : Finset (Site n)}
 include hX in
 /-- **The ambient coordinates of upstream's pairs on the bonds of `X'` are those of the pairs on
 the bonds of `X`** (`pairOnEquiv`): the coordinates are read along `bondsInEquivOfEq`. -/
-def ambientEquiv : PairCoords (N := N) S' X' ≃L[ℂ] PairOn.Ambient N X :=
+def pairCoordsEquivAmbient : PairCoords (N := N) S' X' ≃L[ℂ] PairOn.Ambient N X :=
   ((LinearEquiv.funCongrLeft ℂ Mat (bondsInEquivOfEq hX)).prodCongr
     (LinearEquiv.funCongrLeft ℂ Mat (bondsInEquivOfEq hX))).toContinuousLinearEquiv
 
 /-- The coordinates of a pair of upstream, read on the bonds of `X`, are those of the pair. -/
-theorem ambientEquiv_pairCoords (q : RetainedSmallField.PairOn (N := N) S' X') :
-    ambientEquiv hX (pairCoords S' q) = ((pairOnEquiv hX).symm q).toAmbient :=
+theorem pairCoordsEquivAmbient_pairCoords (q : RetainedSmallField.PairOn (N := N) S' X') :
+    pairCoordsEquivAmbient hX (pairCoords S' q) = ((pairOnEquiv hX).symm q).toAmbient :=
   rfl
 
 /-- Upstream's manifold of the pairs is ours (`PairOn.MemComplexified`). -/
@@ -446,11 +443,12 @@ theorem holomorphicOnPairs_of_forall_exists_differentiableOn_toAmbient
     HolomorphicOnPairs S' G f 𝔇 := by
   refine holomorphicOnPairs_of_forall_exists_differentiableOn fun q hq ↦ ?_
   obtain ⟨V, hV, F, hF, hfF⟩ := hf q hq
-  refine ⟨ambientEquiv hX ⁻¹' V, (ambientEquiv hX).continuous.continuousAt.preimage_mem_nhds
-    (by rwa [ambientEquiv_pairCoords]), F ∘ ambientEquiv hX,
-    hF.comp (ambientEquiv hX).differentiableOn fun _ ↦ id, fun q' hq' hq'V ↦ ?_⟩
-  have := hfF _ ((mem_pairManifold_iff hX).1 hq') (by rwa [← ambientEquiv_pairCoords])
-  rwa [Equiv.apply_symm_apply, ← ambientEquiv_pairCoords] at this
+  refine ⟨pairCoordsEquivAmbient hX ⁻¹' V,
+    (pairCoordsEquivAmbient hX).continuous.continuousAt.preimage_mem_nhds
+    (by rwa [pairCoordsEquivAmbient_pairCoords]), F ∘ pairCoordsEquivAmbient hX,
+    hF.comp (pairCoordsEquivAmbient hX).differentiableOn fun _ ↦ id, fun q' hq' hq'V ↦ ?_⟩
+  have := hfF _ ((mem_pairManifold_iff hX).1 hq') (by rwa [← pairCoordsEquivAmbient_pairCoords])
+  rwa [Equiv.apply_symm_apply, ← pairCoordsEquivAmbient_pairCoords] at this
 
 end Upstream
 

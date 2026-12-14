@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.DomainTerms
 import CoreLean.WilsonLoop.Core.PairSpaceChart
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
 
 /-!
 # The Jacobian terms on upstream's pairs of a domain — `lem:pair-terms` for `𝖹`
@@ -259,15 +260,6 @@ theorem lt_mul_and_exp_sub_one_le_of_lt_mul_min {L M Br α₀ α₁ c₀ r : ℝ
     exp_twenty_mul_sub_one_le_of_lt hL hr h₁
       (h.trans_le (mul_le_mul_of_nonneg_left (min_le_right _ _) hL.le))⟩
 
-/-- **The slack of a strict inequality of the constants**: if `a α₀ + b α₁ < c` with `a, b ≥ 0`,
-then the same holds for some larger constants `α₀' > α₀`, `α₁' > α₁`. -/
-theorem exists_gt_gt_mul_add_mul_lt {a b α₀ α₁ c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (h : a * α₀ + b * α₁ < c) : ∃ α₀' > α₀, ∃ α₁' > α₁, a * α₀' + b * α₁' < c := by
-  set δ := (c - (a * α₀ + b * α₁)) / (a + b + 1)
-  have hδ : 0 < δ := div_pos (by linarith) (by linarith)
-  have e : (a + b + 1) * δ = c - (a * α₀ + b * α₁) := mul_div_cancel₀ _ (by linarith)
-  exact ⟨α₀ + δ, by linarith, α₁ + δ, by linarith, by nlinarith⟩
-
 variable (G r) in
 /-- **The holomorphy at a fixed real part at the pairs of upstream's space** (Core
 `lem:pair-terms`(i), (ii)): for `L ≥ 28` and a radius `r` of the logarithm there is `c₀ > 0` such
@@ -346,7 +338,7 @@ theorem holomorphicOnPairs_jacobianDomainTerm (hr : G.IsLogRadius r) {L : ℕ} (
     rw [show (C.L : ℝ) * (1 / (512 * C.L)) = 1 / 512 by field_simp] at this
     nlinarith [mul_nonneg h4 h₀]
   -- the slack of the strict inequality: larger constants with the same inequality
-  obtain ⟨α₀', hα₀', α₁', hα₁', hαc'⟩ := exists_gt_gt_mul_add_mul_lt h4 zero_le_two hαc
+  obtain ⟨α₀', hα₀', α₁', hα₁', hαc'⟩ := exists_gt_gt_mul_add_mul_lt hαc
   by_cases hX : IsLocDomain D.toSeqDom (n + 1) X'
   swap
   · exact (holomorphicOnPairs_const G _ _ 0).congr fun q _ ↦

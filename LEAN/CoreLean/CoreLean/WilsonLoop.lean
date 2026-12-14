@@ -679,6 +679,7 @@ import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.InvariantInnerSchur
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Lie.SpecialLinear
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Round
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Sub.AbsDiff
