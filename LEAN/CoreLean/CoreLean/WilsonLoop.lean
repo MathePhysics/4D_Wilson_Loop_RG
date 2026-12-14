@@ -618,6 +618,7 @@ import CoreLean.WilsonLoop.Core.UnitFormLieLayer
 import CoreLean.WilsonLoop.Core.UnitFormLieLocal
 import CoreLean.WilsonLoop.Core.UnitFormWith
 import CoreLean.WilsonLoop.Core.UnitGaugeFixing
+import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 import CoreLean.WilsonLoop.Core.UnitGaugeFormSymm
 import CoreLean.WilsonLoop.Core.UnitLattice
 import CoreLean.WilsonLoop.Core.UnitLatticeConditions
@@ -740,6 +741,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.RelativeTrace
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
