@@ -141,10 +141,18 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `TermExpansion.norm_tsum_weight_smul_le` (from `norm_tsum_weights_le`), and the theorem from the
    estimates of the stopping step is `RGConstruction.HasStoppingEstimates.uniformBound`
    (**proved**); the conclusion is `RGConstruction.UniformBound`.
-8. `thm:cauchy` (`RGConstruction.CutoffComparison`), by two runs on common lattices:
-   `thm:walk-difference`, `thm:lf-comparison` with `prop:minimiser-distance` and
-   `prop:stopping-shells`, `lem:exponent-difference`, `prop:recent-groups`, `lem:trivial-pair`,
-   `prop:young-pairs`, `cor:unmatched-old`.  Lean: none of these nodes.
+8. `thm:cauchy` (`RGConstruction.CutoffComparison`), by two runs on common lattices
+   (`sec:two-runs`): `thm:walk-difference`; the matched decomposition of the terms of the two
+   runs, `lem:matched-decomposition`, from which the unmatched terms and the old pairs are removed
+   by `lem:old-component` and `cor:unmatched-old`; on the young pairs, the shells of the soft test
+   functions, `lem:soft-shells` with `cor:tested-quantities` (from `prop:minimiser-distance`), the
+   comparison of the densities, `thm:lf-comparison` (`eq:lf-comparison`, from Supplement
+   `S-prop:two-run-stopping` at the scales of Supplement `S-def:close-densities`), and the
+   stopping-scale shells, `prop:stopping-shells`; the differences of the couplings,
+   `eq:coupling-differences` and `eq:recursion-solution` (Supplement `S-lem:affine-two-runs`,
+   `S-lem:young-constants`); the leading and the stopped words, `eq:leading-word-difference` and
+   Supplement `S-prop:dressed-loops-two-runs`; and the physical quotient of §11.2 with
+   `eq:constant-swap`.  Lean: none of these nodes.
 9. `prop:nonvanishing` (`Nonvanishing`), from items 5–7, `eq:remainder-bound` and
    `lem:flat-holonomy` (`LatticeBox.norm_character_hol_sub_one_le`, proved).  The proof from the
    estimates of the stopping step, with `eq:nonvanishing-lower` (`le_norm_tsum_weights`),
@@ -181,10 +189,13 @@ The tree splits into the following sub-trees.
 * **(U) The stopping identity and the uniform bound** ([WL] §8: `thm:stopping-identity`,
   `cor:background-stopping`, `prop:large-field-weight`, `lem:term-bound`, `thm:uniform-bound`),
   on (β), (D) and (F).
-* **(C) The comparison of two cutoffs** ([WL] §9–§11: `thm:walk-difference`, `thm:lf-comparison`,
-  `prop:minimiser-distance`, `prop:stopping-shells`, `lem:exponent-difference`,
-  `prop:recent-groups`, `lem:trivial-pair`, `prop:young-pairs`, `cor:unmatched-old`,
-  `thm:cauchy`), on (U) for two runs.
+* **(C) The comparison of two cutoffs** ([WL] §9–§11: `thm:walk-difference`,
+  `lem:matched-decomposition`, `lem:old-component`, `cor:unmatched-old`, `lem:soft-shells`,
+  `prop:minimiser-distance`, `cor:tested-quantities`, `thm:lf-comparison` (`eq:lf-comparison`),
+  `prop:stopping-shells`, `eq:coupling-differences`, `eq:recursion-solution`,
+  `eq:leading-word-difference`, `eq:constant-swap`, `thm:cauchy`; Supplement
+  `S-def:close-densities`, `S-lem:affine-two-runs`, `S-lem:young-constants`,
+  `S-prop:two-run-stopping`, `S-prop:dressed-loops-two-runs`), on (U) for two runs.
 * **(N) The nonvanishing** ([WL] §12: `prop:nonvanishing`, from `thm:stopping-identity`,
   `eq:remainder-bound` and `lem:flat-holonomy`), on (U).
 -/
