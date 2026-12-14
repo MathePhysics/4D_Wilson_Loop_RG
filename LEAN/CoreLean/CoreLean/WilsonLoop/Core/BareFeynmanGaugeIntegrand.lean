@@ -1,4 +1,4 @@
-import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.BareFamilyCovariance
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.StencilSymbol
 
@@ -199,6 +199,10 @@ theorem sum_bareFeynmanGaugeIntegrand_eq_sum_bareFibreIntegrand (q : Site K) :
 
 /-! ### The symbol of the integrand -/
 
+section Symbol
+
+attribute [local instance] AddAction.prodSnd
+
 /-- **Leaf (a): the integrand through the Feynman gauge determinant has a symbol** (Supplement
 `S-prop:bare-polarisation`, Step 2, and `S-sec:symbols`, "Symbols"): off the fibres of `ℤp` the
 integrand does not see the regularisations `Q₀`, `P₀` of the operators of the cosets, and at
@@ -220,6 +224,41 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
   -- integrand is a trace of products of fibres at `χ` and `ψ_q + χ`
   -- (`blochFibreIntegrand_apply_eq_trace_blochFibre`).
   have _ := @blochFibreIntegrand_apply_eq_trace_blochFibre.{0, 0, 0, 0, 0}
+  -- Its hypotheses for the three families: the translations of the complex forms are those of
+  -- the functions on the bonds and on the sites, the families are covariant under all the
+  -- translations (`IsTranslationCovariant.bareFamily_translation`), and their inverses at
+  -- `b = 0` commute with them.
+  have hρσF := fun K : ℕ+ ↦ isComplexification_bondTranslationRep_id hG (K := K)
+  have hρσW := fun K : ℕ+ ↦ isComplexification_siteTranslationRep_id hG (K := K)
+  have hAF : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
+      (bareFeynmanGaugeFamily hG q
+          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
+        (bondTranslationRep (.id _) hG).linHom (bondTranslationRep (.id _) hG) g
+          (bareFeynmanGaugeFamily hG q b) := fun K q g ↦
+    .of_forall ((isTranslationCovariant_cosetFeynmanGaugeOperator hG _ _).bareFamily_translation
+      hG g)
+  have hAW : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
+      (bareFeynmanGaugeFactorFamily hG q
+          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
+        (siteTranslationRep (.id _) hG).linHom (siteTranslationRep (.id _) hG) g
+          (bareFeynmanGaugeFactorFamily hG q b) :=
+    fun K q g ↦ .of_forall
+      ((isTranslationCovariant_cosetFeynmanGaugeFactor hG _ _).bareFamily_translation hG g)
+  have hAΓ : ∀ (K : ℕ+) (q : Site K) (g : Multiplicative (Site K)), ∀ᶠ b in 𝓝 0,
+      (bareGhostFamily hG q
+          (translation ℝ (LieSpace hG) (Site K) (Fin 4 × Site K) g b) : _ →ₗ[ℝ] _) =
+        (siteTranslationRep (.id _) hG).linHom (siteTranslationRep (.id _) hG) g
+          (bareGhostFamily hG q b) := fun K q g ↦
+    .of_forall ((isTranslationCovariant_cosetGhostOperator hG _ _).bareFamily_translation hG g)
+  have hbF := fun (K : ℕ+) (q : Site K) ↦
+    (isTranslationCovariant_cosetFeynmanGaugeOperator hG _
+      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
+  have hbW := fun (K : ℕ+) (q : Site K) ↦
+    (isTranslationCovariant_cosetFeynmanGaugeFactor hG _
+      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
+  have hbΓ := fun (K : ℕ+) (q : Site K) ↦
+    (isTranslationCovariant_cosetGhostOperator hG _
+      (planeWave q)).isIntertwiningMap_ringInverse_bareFamily_zero hG
   have _ :=
     @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
@@ -227,6 +266,8 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
   have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
   have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
   sorry
+
+end Symbol
 
 /-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
 most `3`** (Supplement `S-prop:bare-polarisation`, Step 2: the five terms of `I(ℓ, ξ)`, bounded
