@@ -373,10 +373,10 @@ theorem hasDerivedChart_one (haV0 : 0 ≤ P.aV0) (hB₃ : 0 ≤ P.B₃)
   obtain ⟨ε₁, hε₁, hadm, hmem, hdata, hdef, hsmall⟩ :=
     derivedHypotheses_one (S := S) (P := P) (hn := hn) (hmc := hmc) (hm := hm) (X := X)
   have hcollar := minimal_support_collar S hn1 (by omega) hn hmc hX hMc
-  obtain ⟨hΩ, D, F₀, hmove, -, hcont⟩ := P.uniform (derivedSeq S hG P mc n hn hmc X) rfl hm hMc
+  obtain ⟨hΩ, D, F₀, hmove, -, hcont, -⟩ := P.uniform (derivedSeq S hG P mc n hn hmc X) rfl hm hMc
     le_rfl hϱ hT X hcollar _ hε₁ hadm
     (derivedData S hG P mc n hn hmc hm X (restrictSupport _ _ 1)) (restrictSupport _ _ 1)
-    hmem hdata (supportedRegularField_one hG _ (mul_nonneg hB₃ hε₁))
+    hmem hdata
     (supportedMinimalField_derivedData_one haV0)
   refine ⟨{ ε₁ := ε₁
             U₀ := restrictSupport _ _ 1
