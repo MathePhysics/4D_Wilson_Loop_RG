@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.PlaneWaveSymbol
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Line
 
 /-!
 # The symbol at a plane wave as second derivatives along real curves
@@ -35,15 +36,12 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 /-- **The polarisation on the diagonal is the second derivative along the line**:
-`Π(Z, Z) = ∂_t² F(t Z)|_{t=0}` for `F` of class `C²` at `0` (`polarisation_eq_deriv_deriv`). -/
+`Π(Z, Z) = ∂_t² F(t Z)|_{t=0}` for `F` of class `C²` at `0`
+(`ContDiffAt.fderiv_fderiv_apply_self_eq_deriv_deriv`). -/
 theorem polarisation_self_eq_deriv_deriv {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W] {F : V → W} (hF : ContDiffAt ℝ 2 F 0) (Z : V) :
-    polarisation F Z Z = deriv (deriv fun t : ℝ ↦ F (t • Z)) 0 := by
-  rw [polarisation_eq_deriv_deriv hF]
-  congr 1
-  funext s
-  simp_rw [← add_smul]
-  rw [deriv_comp_const_add (fun t : ℝ ↦ F (t • Z)), add_zero]
+    polarisation F Z Z = deriv (deriv fun t : ℝ ↦ F (t • Z)) 0 :=
+  hF.fderiv_fderiv_apply_self_eq_deriv_deriv Z
 
 section Form
 

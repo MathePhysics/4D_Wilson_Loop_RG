@@ -1,5 +1,7 @@
 import CoreLean.WilsonLoop.Core.BarePolarisation
 import CoreLean.WilsonLoop.Core.CurrentSplit
+import CoreLean.WilsonLoop.Core.CurrentDeterminant
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
 
 /-!
 # The limit of the window identity along the chain
@@ -143,6 +145,16 @@ theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G
           ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
+  -- Planned proof.  Each term of `windowCosetTerm` is `-log |det (L q)_{ℤp}| + log` of the
+  -- Gaussian integral of `Γ_{ℤp}`, which is `-½ log det Γ_{ℤp}` up to a constant
+  -- (`IsKerIntertwining.log_blochGaussianIntegral_eq`): `log det` of the block of `ℤp` of a family
+  -- of operators along `U(B)`.  Its polarisation is bounded by the dimension of the block, the
+  -- norm of the inverse of the block at `U = 1` and the norms of the first two derivatives of the
+  -- family (`norm_fderiv_fderiv_log_det_clm_comp_le`).  The block has `addOrderOf q` fibres, a
+  -- number fixed by `p`, the inverses and the derivatives are bounded uniformly in `m`
+  -- (`S-lem:coercive-step`, `S-lem:top-taylor`), and the factor `K_m⁻⁴` of `planeWaveSymbol`
+  -- tends to `0`.
+  have _ := @norm_fderiv_fderiv_log_det_clm_comp_le.{0, 0, 0}
   sorry
 
 /-- **The top level tends to its symbol** (Supplement `S-prop:one-loop-window`, Step 2: "the proof
