@@ -29,6 +29,8 @@ these blocks off `ℤp`:
 ## Main statements
 
 * `isUnit_cosetFeynmanGaugeOperator_one`: the Feynman gauge operator is invertible at `U = 1`.
+* `levelHessian_one_comp_covariantDerivative_one`: `𝐇(1) D(1) = 0`, so that
+  `cosetFeynmanGaugeFactor_one`: the factor on the `0`-forms is `1` at `U = 1`.
 * `analyticAt_cosetFeynmanGaugeOperator_apply`, `analyticAt_cosetSchurHessian_apply`,
   `analyticAt_cosetFeynmanGaugeFactor_apply`: they are analytic along analytic families of
   configurations through `1`.
@@ -118,6 +120,50 @@ theorem isUnit_cosetFeynmanGaugeOperator_one :
     (hΔ.apply_eq_zero_of_inner_self_eq_zero (by linarith))
     (norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith)))
     (norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 (by linarith)))
+
+/-- **The Hessian at the trivial configuration annihilates the gradients**: `𝐇(1) D(1) = 0` on
+the `𝔤`-valued `0`-forms, at every real spacing of the differences.  At `U = 1` the Hessian is
+`D^* D` (`RetainedUnit.hessLin_oneC`) and the curvature of a gradient vanishes (Core
+`lem:covariance`(iii) with trivial plaquettes). -/
+theorem levelHessian_one_comp_covariantDerivative_one (a : ℝ) :
+    levelHessian hG (1 : Config N n) ∘ₗ covariantDerivative hG (a : ℂ) 1 = 0 := by
+  ext f : 1
+  set l := LieSpace.valL2 hG (Site n) f
+  have hmem : ∀ μ x, D0 (a : ℂ) (1 : Config N n) l μ x ∈ G.lie := fun μ x ↦ by
+    rw [D0, Dfw_one, ← Complex.ofReal_inv]
+    exact G.smul_mem_lie (hG.sub_mem (LieSpace.valL2_apply_mem f _)
+      (LieSpace.valL2_apply_mem f x)) _
+  have hD : D1 1 (1 : Config N n) (D0 (a : ℂ) 1 l) = 0 := by
+    funext μ ν x
+    simp only [D1, D0, Dfw_one, add_right_comm x (unit n μ), inv_one, one_smul, smul_sub,
+      Pi.zero_apply]
+    abel
+  change LieSpace.projForm1L2 hG n (hessLin 1 hG one_ne_zero RelativeAverage.oneC
+    (LieSpace.valForm1L2 hG n (LieSpace.projForm1L2 hG n (D0 (a : ℂ) 1 l)))) = 0
+  rw [LieSpace.valForm1L2_projForm1L2_of_mem hmem, RetainedUnit.hessLin_oneC hG one_ne_zero]
+  change LieSpace.projForm1L2 hG n (Ds2 1 1 (D1 1 1 (D0 (a : ℂ) 1 l))) = 0
+  have h0 : Ds2 1 (1 : Config N n) 0 = 0 := by
+    funext μ x
+    simp [Ds2, Dbw]
+  rw [hD, h0, map_zero]
+
+/-- **The factor of the Feynman gauge determinant is `1` at `U = 1`**: the Schur Hessian of the
+cosets vanishes on the range of `D(1)`, since `𝐇(1) D(1) = 0`
+(`levelHessian_one_comp_covariantDerivative_one`). -/
+theorem cosetFeynmanGaugeFactor_one :
+    cosetFeynmanGaugeFactor hG φ ψ₀ (1 : Config N n) = 1 := by
+  have h := levelHessian_one_comp_covariantDerivative_one (N := N) (n := n) hG 1
+  rw [Complex.ofReal_one] at h
+  have hS : cosetSchurHessian hG φ ψ₀ 1 ∘ₗ covariantDerivative hG 1 (1 : Config N n) = 0 := by
+    simp only [cosetSchurHessian, LinearMap.sub_comp, LinearMap.comp_assoc, h,
+      LinearMap.comp_zero, sub_zero]
+  simp only [cosetFeynmanGaugeFactor, hS, LinearMap.comp_zero, add_zero]
+
+/-- The factor of the Feynman gauge determinant is invertible at `U = 1`. -/
+theorem isUnit_cosetFeynmanGaugeFactor_one :
+    IsUnit (cosetFeynmanGaugeFactor hG φ ψ₀ (1 : Config N n)) := by
+  rw [cosetFeynmanGaugeFactor_one]
+  exact isUnit_one
 
 /-! ### Analyticity -/
 
