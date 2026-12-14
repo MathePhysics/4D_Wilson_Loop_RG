@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.BareFibreIntegrand
+import CoreLean.WilsonLoop.Core.BlochFibreIntegrandFibres
 import CoreLean.WilsonLoop.Core.StencilSymbol
 
 /-!
@@ -215,7 +216,10 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
   -- at the plane waves are their symbols at the momenta, continuous and periodic; the first and
   -- second derivatives along the plane wave `ψ_q` are `ψ_q`-twisted (`apply_of_mem_isotypic`),
   -- sums of stencils modulated by `ψ_q`, so that the vertices and the bubbles are products of
-  -- symbols at `p'` and `p' ± p`.
+  -- symbols at `p'` and `p' ± p`.  For families covariant under all the translations the
+  -- integrand is a trace of products of fibres at `χ` and `ψ_q + χ`
+  -- (`blochFibreIntegrand_apply_eq_trace_blochFibre`).
+  have _ := @blochFibreIntegrand_apply_eq_trace_blochFibre.{0, 0, 0, 0, 0}
   have _ :=
     @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
