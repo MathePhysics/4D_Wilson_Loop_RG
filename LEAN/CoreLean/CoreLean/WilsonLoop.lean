@@ -759,6 +759,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.PiLp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SignedPerm
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
@@ -787,6 +788,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
+import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Analytic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Constrained
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.Determinant

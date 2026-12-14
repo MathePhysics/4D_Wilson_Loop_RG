@@ -1,6 +1,7 @@
 import BakerCampbellHausdorff.ExpBounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
+import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 import CoreLean.WilsonLoop.Proof.Reduction
-import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
@@ -41,15 +42,17 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.add_smul_inv_smul_sub_inv_smul`: the identity of the physical quotient.
-* `CoreLean.WilsonLoop.norm_inv_smul_sub_inv_smul_le_of_le`: the bound of the difference of the
-  quotients.
 * `CoreLean.WilsonLoop.PhysicalQuotient.sub_eq`: [WL] `eq:constant-swap`.
-* `CoreLean.WilsonLoop.PhysicalQuotient.norm_sub_le`: the bound of `W' - W`.
+* `CoreLean.WilsonLoop.PhysicalQuotient.norm_sub_le`: the bound of `W' - W`, from the identity of
+  the physical quotient and the bound of the difference of two quotients
+  (`add_smul_inv_smul_sub_inv_smul`, `norm_inv_smul_sub_inv_smul_le_of_le`, in
+  `ForMathlib/Analysis/Normed/Module/InvSMul.lean`).
+* `CoreLean.WilsonLoop.PhysicalQuotient.of_norm_le`: the converse, a presentation with one term.
 * `CoreLean.WilsonLoop.ComparisonScales.summable_cauchyRate`: the sequence of
-  `eq:cauchy-sequence` is summable.
-* `CoreLean.WilsonLoop.TwoRunBounds.exists_norm_sub_le`: **[WL] `thm:cauchy`** with the sequence
-  of `eq:cauchy-sequence`, from the two-run bounds.
+  `eq:cauchy-sequence` is summable (with `summable_one_add_log_rpow_mul_rpow`, in
+  `ForMathlib/Analysis/PSeries.lean`).
+* `CoreLean.WilsonLoop.TwoRunBounds.exists_norm_sub_le_mul_cauchyRate`: **[WL] `thm:cauchy`**
+  with the sequence of `eq:cauchy-sequence`, from the two-run bounds.
 * `CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds.cutoffComparison`: the two-run bounds give
   `RGConstruction.CutoffComparison`.
 
@@ -58,13 +61,16 @@ and `eq:constant-swap` turn these into `|W_{K+1} - W_K| ≤ C' a_K`, and the seq
 * The densities of the two runs are not yet defined in Lean, so the masses and numerators of a
   `PhysicalQuotient` are existential, as the terms of a `StoppingCombination` are: a presentation
   with `Z_A = Z_B = 1` and `E^B - E^A = 0` exists whenever `‖W'‖, ‖W‖ ≤ C` and
-  `‖W' - W‖ ≤ ε`.  It is to be restated with the terms of the two runs once they are defined.
+  `‖W' - W‖ ≤ 2ε` (`PhysicalQuotient.of_norm_le`).  `TwoRunBounds` is therefore in effect
+  `thm:cauchy` with the sequence of `eq:cauchy-sequence` together with an eventual bound of `W`.
+  It is to be restated with the terms of the two runs once they are defined.
 * The geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K` (`eq:stopping-shells`)
   of `eq:cauchy-sequence` are both constants times `L^{-κ_h K'}`, `K' = K - j_q`, with `j_q` fixed;
   `cauchyRate` has a geometric term `ρ^K` in their place, whose constant is absorbed in `C`.
-* The exponents are real numbers subject to the two conditions of `S-def:close-densities`; the
-  conditions imply `a_* > 2` and `α (a_* - 2) > 1`, which is all that the summability uses.  The
-  power `c` of `Λ` is any real number.
+* The exponents are real numbers subject to the conditions of `S-def:close-densities`.  The
+  summability uses `1 - a_* + 2α < -1` and its consequences with `α a_* > a_* - 1` and `α > 0`,
+  namely `a_* > 2` and `α (a_* - 2) > 1`; `α < 1` is not used.  The power `c` of `Λ` is any real
+  number.
 * The values of `W` at the finitely many cutoffs before the index of `TwoRunBounds` are not
   bounded through the uniform bound, as in [WL]: `CutoffComparison` asks only for some summable
   sequence, and the norms of the differences themselves are one
@@ -86,74 +92,6 @@ open Filter
 namespace CoreLean
 
 namespace WilsonLoop
-
-/-! ### The identity of the physical quotient -/
-
-section Identity
-
-variable {𝕜 E : Type*} [Field 𝕜] [AddCommGroup E] [Module 𝕜 E]
-
-/-- **The identity of the physical quotient** ([WL] §11.2, proof of `thm:cauchy`):
-`(Z_A + Z_B)(N_B / Z_B - N_A / Z_A) = 2(N_B - N_A) - (N_A / Z_A + N_B / Z_B)(Z_B - Z_A)`. -/
-theorem add_smul_inv_smul_sub_inv_smul {zA zB : 𝕜} (hA : zA ≠ 0) (hB : zB ≠ 0) (nA nB : E) :
-    (zA + zB) • (zB⁻¹ • nB - zA⁻¹ • nA) =
-      (2 : 𝕜) • (nB - nA) - (zB - zA) • (zA⁻¹ • nA + zB⁻¹ • nB) := by
-  match_scalars <;> field_simp <;> ring
-
-end Identity
-
-/-! ### The bound of the difference of two quotients -/
-
-section Quotient
-
-variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E] {zA zB C ε : ℝ} {nA nB : E}
-
-/-- A quotient `N / Z` with `|N| ≤ C Z` and `Z > 0` is at most `C`. -/
-theorem norm_inv_smul_le_of_norm_le_mul {z : ℝ} {n : E} (hz : 0 < z) (h : ‖n‖ ≤ C * z) :
-    ‖z⁻¹ • n‖ ≤ C := by
-  rw [norm_smul, norm_inv, Real.norm_of_nonneg hz.le, inv_mul_le_iff₀ hz, mul_comm]
-  exact h
-
-/-- **The difference of two quotients** ([WL] §11.2, proof of `thm:cauchy`): if `Z_A, Z_B > 0`
-and `|N_X| ≤ C Z_X`, then
-`|N_B / Z_B - N_A / Z_A| ≤ 2 (|N_B - N_A| + C |Z_B - Z_A|) / (Z_A + Z_B)`. -/
-theorem norm_inv_smul_sub_inv_smul_le (hA : 0 < zA) (hB : 0 < zB) (hnA : ‖nA‖ ≤ C * zA)
-    (hnB : ‖nB‖ ≤ C * zB) :
-    ‖zB⁻¹ • nB - zA⁻¹ • nA‖ ≤ 2 * (‖nB - nA‖ + C * |zB - zA|) / (zA + zB) := by
-  have hpos : 0 < zA + zB := add_pos hA hB
-  rw [le_div_iff₀ hpos, mul_comm, ← Real.norm_of_nonneg hpos.le, ← norm_smul,
-    add_smul_inv_smul_sub_inv_smul hA.ne' hB.ne']
-  have hq : ‖zA⁻¹ • nA + zB⁻¹ • nB‖ ≤ 2 * C := by
-    rw [two_mul]
-    exact (norm_add_le _ _).trans (add_le_add (norm_inv_smul_le_of_norm_le_mul hA hnA)
-      (norm_inv_smul_le_of_norm_le_mul hB hnB))
-  calc ‖(2 : ℝ) • (nB - nA) - (zB - zA) • (zA⁻¹ • nA + zB⁻¹ • nB)‖
-      ≤ ‖(2 : ℝ) • (nB - nA)‖ + ‖(zB - zA) • (zA⁻¹ • nA + zB⁻¹ • nB)‖ := norm_sub_le _ _
-    _ ≤ 2 * ‖nB - nA‖ + |zB - zA| * (2 * C) := by
-      rw [norm_smul, norm_smul, Real.norm_two, Real.norm_eq_abs]
-      gcongr
-    _ = 2 * (‖nB - nA‖ + C * |zB - zA|) := by ring
-
-/-- **The difference of two quotients under the two-run bound** ([WL] §11.2, proof of
-`thm:cauchy`): if `Z_A, Z_B > 0`, `|N_X| ≤ C Z_X` and
-`|Z_B - Z_A| + |N_B - N_A| ≤ ε (Z_A + Z_B)`, then `|N_B / Z_B - N_A / Z_A| ≤ 2 max(1, C) ε`. -/
-theorem norm_inv_smul_sub_inv_smul_le_of_le (hA : 0 < zA) (hB : 0 < zB) (hnA : ‖nA‖ ≤ C * zA)
-    (hnB : ‖nB‖ ≤ C * zB) (h : |zB - zA| + ‖nB - nA‖ ≤ ε * (zA + zB)) :
-    ‖zB⁻¹ • nB - zA⁻¹ • nA‖ ≤ 2 * max 1 C * ε := by
-  have hpos : 0 < zA + zB := add_pos hA hB
-  refine (norm_inv_smul_sub_inv_smul_le hA hB hnA hnB).trans ?_
-  rw [div_le_iff₀ hpos]
-  have hM : 0 ≤ max 1 C := zero_le_one.trans (le_max_left _ _)
-  calc 2 * (‖nB - nA‖ + C * |zB - zA|)
-      ≤ 2 * (max 1 C * ‖nB - nA‖ + max 1 C * |zB - zA|) := by
-        gcongr
-        · exact le_mul_of_one_le_left (norm_nonneg _) (le_max_left _ _)
-        · exact le_max_right _ _
-    _ = 2 * (max 1 C * (|zB - zA| + ‖nB - nA‖)) := by ring
-    _ ≤ 2 * (max 1 C * (ε * (zA + zB))) := by gcongr
-    _ = 2 * max 1 C * ε * (zA + zB) := by ring
-
-end Quotient
 
 /-! ### Physical quotients -/
 
@@ -183,9 +121,9 @@ structure PhysicalQuotient (W W' : E) (C ε η : ℝ) where
   /-- `Z_B > 0`. -/
   massB_pos : 0 < massB
   /-- `W = N_A / Z_A`. -/
-  eq_left : W = massA⁻¹ • numA
+  left_eq : W = massA⁻¹ • numA
   /-- `W' = e^{E^B - E^A} N_B / Z_B`: the constant exponent of run B restored. -/
-  eq_right : W' = Complex.exp constSwap • massB⁻¹ • numB
+  right_eq : W' = Complex.exp constSwap • massB⁻¹ • numB
   /-- `|N_A| ≤ C Z_A` ([WL] `lem:term-bound`, `prop:large-field-weight`). -/
   norm_numA_le : ‖numA‖ ≤ C * massA
   /-- `|N_B| ≤ C Z_B` ([WL] `lem:term-bound`, `prop:large-field-weight`). -/
@@ -210,7 +148,7 @@ theorem const_nonneg : 0 ≤ C :=
 theorem sub_eq : W' - W = (p.massB⁻¹ • p.numB - p.massA⁻¹ • p.numA) +
     (Complex.exp p.constSwap - 1) • p.massB⁻¹ • p.numB := by
   calc W' - W = Complex.exp p.constSwap • p.massB⁻¹ • p.numB - p.massA⁻¹ • p.numA := by
-        rw [← p.eq_left, ← p.eq_right]
+        rw [← p.left_eq, ← p.right_eq]
     _ = _ := by rw [sub_smul, one_smul]; abel
 
 include p in
@@ -228,66 +166,22 @@ theorem norm_sub_le : ‖W' - W‖ ≤ 2 * max 1 C * ε + C * (Real.exp η - 1) 
   exact mul_le_mul (norm_inv_smul_le_of_norm_le_mul p.massB_pos p.norm_numB_le) hexp
     (norm_nonneg _) p.const_nonneg
 
+/-- **The presentation with one term**: two numbers `W`, `W'` with `‖W‖, ‖W'‖ ≤ C` and
+`‖W' - W‖ ≤ 2ε` are physical quotients with `Z_A = Z_B = 1` and `E^B - E^A = 0`, for every
+`η ≥ 0`.  Up to the bounds of `W` and `W'`, a `PhysicalQuotient` is thus equivalent to the
+conclusion of `norm_sub_le`. -/
+theorem of_norm_le (hW : ‖W‖ ≤ C) (hW' : ‖W'‖ ≤ C) (h : ‖W' - W‖ ≤ 2 * ε) (hη : 0 ≤ η) :
+    Nonempty (PhysicalQuotient W W' C ε η) :=
+  ⟨{ massA := 1, massB := 1, numA := W, numB := W', constSwap := 0,
+     massA_pos := one_pos, massB_pos := one_pos,
+     left_eq := by simp, right_eq := by simp,
+     norm_numA_le := by simpa using hW, norm_numB_le := by simpa using hW',
+     abs_sub_add_norm_sub_le := by simp; linarith,
+     norm_constSwap_le := by simpa using hη }⟩
+
 end PhysicalQuotient
 
 /-! ### The scales of the comparison -/
-
-/-- **A logarithmic factor grows more slowly than every power**: for every real `p` and `δ > 0`
-there is `A` with `(1 + log (x + 2))^p ≤ A x^δ` for `x ≥ 1`. -/
-theorem exists_one_add_log_rpow_le (p : ℝ) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ A : ℝ, ∀ x : ℝ, 1 ≤ x → (1 + Real.log (x + 2)) ^ p ≤ A * x ^ δ := by
-  rcases le_or_gt p 0 with hp | hp
-  · refine ⟨1, fun x hx ↦ ?_⟩
-    rw [one_mul]
-    refine (Real.rpow_le_one_of_one_le_of_nonpos ?_ hp).trans (Real.one_le_rpow hx hδ.le)
-    linarith [Real.log_nonneg (show (1 : ℝ) ≤ x + 2 by linarith)]
-  · set ε := δ / p with hε_def
-    have hε : 0 < ε := div_pos hδ hp
-    refine ⟨(1 + 3 ^ ε / ε) ^ p, fun x hx ↦ ?_⟩
-    have hx0 : 0 < x := zero_lt_one.trans_le hx
-    have hxε : 1 ≤ x ^ ε := Real.one_le_rpow hx hε.le
-    have hlog : Real.log (x + 2) ≤ 3 ^ ε / ε * x ^ ε := by
-      calc Real.log (x + 2) ≤ Real.log (3 * x) := Real.log_le_log (by linarith) (by linarith)
-        _ ≤ (3 * x) ^ ε / ε := Real.log_le_rpow_div (by positivity) hε
-        _ = 3 ^ ε / ε * x ^ ε := by
-          rw [Real.mul_rpow (by norm_num) hx0.le]
-          ring
-    have hbase : 0 ≤ 1 + Real.log (x + 2) := by
-      linarith [Real.log_nonneg (show (1 : ℝ) ≤ x + 2 by linarith)]
-    calc (1 + Real.log (x + 2)) ^ p ≤ ((1 + 3 ^ ε / ε) * x ^ ε) ^ p := by
-          gcongr
-          nlinarith
-      _ = (1 + 3 ^ ε / ε) ^ p * x ^ δ := by
-          rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hx0.le, hε_def,
-            div_mul_cancel₀ _ hp.ne']
-
-/-- A nonnegative sequence which is bounded by a summable one from `K = 1` on is summable. -/
-theorem summable_of_nonneg_of_le_of_one_le {f g : ℕ → ℝ} (hg : Summable g) (hf0 : ∀ K, 0 ≤ f K)
-    (hf : ∀ K : ℕ, 1 ≤ K → f K ≤ g K) : Summable f :=
-  Summable.of_norm_bounded_eventually_nat hg
-    (eventually_atTop.2 ⟨1, fun K hK ↦ by rw [Real.norm_of_nonneg (hf0 K)]; exact hf K hK⟩)
-
-/-- A nonnegative sequence which is at most `A K^q`, `q < -1`, from `K = 1` on is summable. -/
-theorem summable_of_le_rpow_of_one_le {f : ℕ → ℝ} {A q : ℝ} (hq : q < -1)
-    (hf0 : ∀ K, 0 ≤ f K) (hf : ∀ K : ℕ, 1 ≤ K → f K ≤ A * (K : ℝ) ^ q) : Summable f :=
-  summable_of_nonneg_of_le_of_one_le ((Real.summable_nat_rpow.2 hq).mul_left A) hf0 hf
-
-/-- **The logarithmic factor times a summable power** is summable: for every real `p` and every
-`q < -1`, `∑_K (1 + log (K + 2))^p K^q < ∞`. -/
-theorem summable_one_add_log_rpow_mul_rpow (p : ℝ) {q : ℝ} (hq : q < -1) :
-    Summable fun K : ℕ ↦ (1 + Real.log (K + 2)) ^ p * (K : ℝ) ^ q := by
-  obtain ⟨A, hA⟩ := exists_one_add_log_rpow_le p (show 0 < (-1 - q) / 2 by linarith)
-  refine summable_of_le_rpow_of_one_le (A := A) (q := (q - 1) / 2) (by linarith)
-    (fun K ↦ mul_nonneg (Real.rpow_nonneg (by
-      linarith [Real.log_nonneg (show (1 : ℝ) ≤ K + 2 by linarith [K.cast_nonneg (α := ℝ)])]) _)
-      (Real.rpow_nonneg K.cast_nonneg _)) fun K hK ↦ ?_
-  have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
-  have hK0 : (0 : ℝ) < K := zero_lt_one.trans_le hK1
-  calc (1 + Real.log (K + 2)) ^ p * (K : ℝ) ^ q ≤ A * (K : ℝ) ^ ((-1 - q) / 2) * (K : ℝ) ^ q :=
-        mul_le_mul_of_nonneg_right (hA K hK1) (Real.rpow_nonneg hK0.le _)
-    _ = A * (K : ℝ) ^ ((q - 1) / 2) := by
-        rw [mul_assoc, ← Real.rpow_add hK0]
-        ring_nf
 
 /-- **The exponents of the comparison of two cutoffs** (Supplement `S-def:close-densities`,
 `S-eq:comparison-scales`): the exponent `κ₀` of the construction, through `a_* = (κ₀ - 4) / 2`,
@@ -345,7 +239,8 @@ def loopNumber (K : ℕ) : ℝ :=
 
 /-- **The sequence of [WL] `eq:cauchy-sequence`**, without its constant `C`:
 `ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K`, with the geometric term `ρ^K` in the place of
-`λ_K + b^{(S)}_K` (module docstring). -/
+`λ_K + b^{(S)}_K` (module docstring).  The term `H^{2 - a_*}` is meant for `H ≥ 1`, which holds
+for `K` large; at `H = 0` it is `0` (`Real.zero_rpow`, `a_* ≠ 2`). -/
 def cauchyRate (c ρ : ℝ) (K : ℕ) : ℝ :=
   ρ ^ K + Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
     S.loopNumber K
@@ -463,9 +358,10 @@ theorem summable_loopNumber : Summable S.loopNumber := by
   have hw := S.comparisonRate_nonneg
   -- `(1 + H)^2 w ≤ 4 Λ K^{1 - a_* + 2α}`
   have h1 : Summable fun K : ℕ ↦ (1 + (S.intervalLength K : ℝ)) ^ 2 * S.comparisonRate K := by
-    refine summable_of_nonneg_of_le_of_one_le
+    refine Summable.of_norm_bounded_eventually_nat
       ((summable_one_add_log_rpow_mul_rpow S.logPower S.one_sub_add_two_mul_lt).mul_left 4)
-      (fun K ↦ mul_nonneg (by positivity) (hw K)) fun K hK ↦ ?_
+      (eventually_atTop.2 ⟨1, fun K hK ↦ ?_⟩)
+    rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (hw K))]
     have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
     have hK0 : (0 : ℝ) < K := zero_lt_one.trans_le hK1
     have hH : 1 + (S.intervalLength K : ℝ) ≤ 2 * (K : ℝ) ^ S.α := by
@@ -482,9 +378,10 @@ theorem summable_loopNumber : Summable S.loopNumber := by
         ring_nf
   -- `(1 + log K)^4 w ≤ (1 + log (K + 2))^{c + 4} K^{1 - a_*}`
   have h2 : Summable fun K : ℕ ↦ (1 + Real.log K) ^ 4 * S.comparisonRate K := by
-    refine summable_of_nonneg_of_le_of_one_le
+    refine Summable.of_norm_bounded_eventually_nat
       (summable_one_add_log_rpow_mul_rpow (S.logPower + 4) (q := 1 - S.aStar) (by linarith))
-      (fun K ↦ mul_nonneg (by positivity) (hw K)) fun K hK ↦ ?_
+      (eventually_atTop.2 ⟨1, fun K hK ↦ ?_⟩)
+    rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (hw K))]
     have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
     have := hw K
     calc (1 + Real.log K) ^ 4 * S.comparisonRate K
@@ -534,7 +431,12 @@ The fields are the inputs of the proof of `thm:cauchy` in [WL] §11.2: the two-r
 `eq:coupling-differences` and `eq:recursion-solution`), `prop:stopping-shells`, and Supplement
 `S-prop:dressed-loops-two-runs` with `eq:leading-word-difference`; the numerator bounds from
 `lem:term-bound` and `prop:large-field-weight`; the bound of the constant exponents from Supplement
-`S-eq:loop-numbers` and `S-prop:dressed-loops-two-runs`. -/
+`S-eq:loop-numbers` and `S-prop:dressed-loops-two-runs`.
+
+The presentations are existential (see `PhysicalQuotient`): by `PhysicalQuotient.of_norm_le`,
+`TwoRunBounds` is in effect [WL] `thm:cauchy` with the sequence `a_K` of `eq:cauchy-sequence`
+(`TwoRunBounds.exists_norm_sub_le_mul_cauchyRate`) together with a bound of `W_K` for `K` large.
+It is to be restated with the terms of the two runs once the densities are defined. -/
 structure TwoRunBounds (W : ℕ → E) where
   /-- The exponents of the comparison. -/
   scales : ComparisonScales
@@ -566,7 +468,7 @@ theorem summable_cauchyRate : Summable (B.scales.cauchyRate B.decay B.ratio) :=
 
 /-- **[WL] `thm:cauchy` with the sequence of `eq:cauchy-sequence`**, from the bounds on two runs:
 there is `C'` with `|W_{K+1} - W_K| ≤ C' a_K` for every `K` from the index of the bounds on. -/
-theorem exists_norm_sub_le : ∃ C' : ℝ, ∀ K, B.start ≤ K →
+theorem exists_norm_sub_le_mul_cauchyRate : ∃ C' : ℝ, ∀ K, B.start ≤ K →
     ‖W (K + 1) - W K‖ ≤ C' * B.scales.cauchyRate B.decay B.ratio K := by
   set r := B.scales.cauchyRate B.decay B.ratio
   set C := B.const
@@ -600,7 +502,7 @@ theorem exists_norm_sub_le : ∃ C' : ℝ, ∀ K, B.start ≤ K →
 include B in
 /-- The differences of a sequence with bounds on two runs are summable. -/
 theorem summable_norm_sub : Summable fun K ↦ ‖W (K + 1) - W K‖ := by
-  obtain ⟨C', hC'⟩ := B.exists_norm_sub_le
+  obtain ⟨C', hC'⟩ := B.exists_norm_sub_le_mul_cauchyRate
   exact Summable.of_norm_bounded_eventually_nat (B.summable_cauchyRate.mul_left C')
     (eventually_atTop.2 ⟨B.start, fun K hK ↦ by rw [norm_norm]; exact hC' K hK⟩)
 
@@ -613,7 +515,12 @@ variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} (rg : RGConstruction G L) [NeZer
 
 /-- **The bounds on two runs for an RG construction** ([WL] §9–§11.2): for an ensemble `𝒞` at a
 level `q ≥ q_♯(c_𝒞, ḡ)` with admissible loops, the renormalised expectations `W_K(𝒞)` have bounds
-on two runs (`TwoRunBounds`). -/
+on two runs (`TwoRunBounds`).
+
+Since the presentations of `TwoRunBounds` are existential, this is in effect [WL] `thm:cauchy`
+with the sequence `a_K` of `eq:cauchy-sequence` and a bound of `W_K(𝒞)` for `K` large; it implies
+`CutoffComparison` (`HasTwoRunBounds.cutoffComparison`).  It is to be restated with the terms of
+the two runs once the densities are defined. -/
 def HasTwoRunBounds (Λstar : ℝ) : Prop :=
   ∀ (mT : ℕ) (gbar : ℝ), 0 < gbar → gbar ≤ rg.constants.γ₀ → ∀ q : ℕ, 1 ≤ mT + q →
     ∀ E : Ensemble (2 * L ^ (mT + q)) G, E.Admissible Λstar →

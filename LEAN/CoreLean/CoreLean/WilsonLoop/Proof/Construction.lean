@@ -15,23 +15,25 @@ import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 This file holds the statement about the construction which remains to be proved for [WL]
 Theorem 1.5 and its Nonvanishing proposition,
 `CoreLean.WilsonLoop.exists_flowData_stoppingEstimates_of_window`: the estimates at the stopping
-step ([WL] §8, `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the comparison of two
-cutoffs for an RG construction in which the step coefficients enter through the step factors of
-[WL] `def:step-factor` (`CoreLean.WilsonLoop.StepCoefficients`).  It derives from it
-`CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, with the uniform bound and the
-nonvanishing in the place of the estimates, then the same statement for arbitrary coefficients
-per traversal and per corner, `CoreLean.WilsonLoop.exists_flowData_massCorner_of_window`, then
-with the one-loop window the RG construction of
-`CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, and from that the four results of [WL]
-on which the two rest:
+step ([WL] §8, `CoreLean.WilsonLoop.RGConstruction.HasStoppingEstimates`) and the bounds on two runs
+from which [WL] §11.2 proves the comparison of two cutoffs
+(`CoreLean.WilsonLoop.RGConstruction.HasTwoRunBounds`), for an RG construction in which the step
+coefficients enter through the step factors of [WL] `def:step-factor`
+(`CoreLean.WilsonLoop.StepCoefficients`).  It derives from it
+`CoreLean.WilsonLoop.exists_flowData_stepFactors_of_window`, with the uniform bound, the comparison
+of two cutoffs and the nonvanishing in the place of the estimates, then the same statement for
+arbitrary coefficients per traversal and per corner,
+`CoreLean.WilsonLoop.exists_flowData_massCorner_of_window`, then with the one-loop window the RG
+construction of `CoreLean.WilsonLoop.exists_flowData_stepCoefficients`, and from that the four
+results of [WL] on which the two rest:
 
 * the coupling flow, [WL] `thm:coupling-flow`.  It is **proved**
   (`CoreLean.WilsonLoop.FlowData.couplingFlow`) from the two results of [WL] Section 4 about the
   coefficients of the flow, `prop:coefficients` and `thm:one-loop-window`, which are fields of
   the structure `CoreLean.WilsonLoop.FlowData`;
 * the uniform bound ([WL] `thm:uniform-bound`), the comparison of two cutoffs
-  ([WL] `thm:cauchy`), and the nonvanishing ([WL] `prop:nonvanishing`), which are the conclusion
-  of the remaining statement.
+  ([WL] `thm:cauchy`), and the nonvanishing ([WL] `prop:nonvanishing`), which follow from the
+  conclusion of the remaining statement.
 
 The coefficients `b_{k+1}` at zero coupling are the defined `CoreLean.WilsonLoop.zeroCouplingCoeff`
 (`Core/ZeroCoupling.lean`), and their window ([WL] `thm:one-loop-window`) is the theorem
@@ -142,7 +144,8 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `TermExpansion.norm_tsum_weight_smul_le` (from `norm_tsum_weights_le`), and the theorem from the
    estimates of the stopping step is `RGConstruction.HasStoppingEstimates.uniformBound`
    (**proved**); the conclusion is `RGConstruction.UniformBound`.
-8. `thm:cauchy` (`RGConstruction.CutoffComparison`), by two runs on common lattices
+8. `thm:cauchy` (`RGConstruction.CutoffComparison`; in the remaining statement, the bounds on two
+   runs `RGConstruction.HasTwoRunBounds` from which it follows), by two runs on common lattices
    (`sec:two-runs`): `thm:walk-difference`; the matched decomposition of the terms of the two
    runs, `lem:matched-decomposition`, from which the unmatched terms and the old pairs are removed
    by `lem:old-component` and `cor:unmatched-old`; on the young pairs, the shells of the soft test
@@ -156,7 +159,8 @@ construction once the objects it speaks of are defined; the Lean which exists fo
    `eq:constant-swap`.  Lean: the last step, the physical quotient with `eq:constant-swap` and the
    summability of `eq:cauchy-sequence`, is `RGConstruction.HasTwoRunBounds.cutoffComparison`
    (**proved**), from the bounds on two runs `RGConstruction.HasTwoRunBounds` (`TwoRunBounds`,
-   `PhysicalQuotient`, at the scales `ComparisonScales`); none of the other nodes.
+   `PhysicalQuotient`, at the scales `ComparisonScales`), which are the conclusion of the remaining
+   statement; none of the other nodes.
 9. `prop:nonvanishing` (`Nonvanishing`), from items 5–7, `eq:remainder-bound` and
    `lem:flat-holonomy` (`LatticeBox.norm_character_hol_sub_one_le`, proved).  The proof from the
    estimates of the stopping step, with `eq:nonvanishing-lower` (`le_norm_tsum_weights`),
@@ -221,8 +225,11 @@ torus size and level with `m_T + q ≥ 1`, the stopping identity `W_K(𝒞) = �
 (`thm:stopping-identity`) with the bounds of `lem:term-bound` and `prop:large-field-weight`,
 the lower bound `eq:trivial-term-from-below` of the term `ℓ₀`, and the bounds
 `eq:nonvanishing-quantities` of `B_E(𝒞)` and `I_*(𝒞)` by rates which tend to zero with the
-coupling.  The comparison of two cutoffs ([WL] `thm:cauchy`) is as there.  The uniform bound and
-the nonvanishing follow (`RGConstruction.HasStoppingEstimates.uniformBound`,
+coupling; and, in the place of the comparison of two cutoffs ([WL] `thm:cauchy`), the bounds on
+two runs of [WL] §11.2 (`RGConstruction.HasTwoRunBounds`), which carry the sequence `a_K` of
+`eq:cauchy-sequence`.  The uniform bound, the comparison and the nonvanishing follow
+(`RGConstruction.HasStoppingEstimates.uniformBound`,
+`RGConstruction.HasTwoRunBounds.cutoffComparison`,
 `RGConstruction.HasStoppingEstimates.nonvanishing`), which proves
 `exists_flowData_stepFactors_of_window`; what that statement says and does not say about the
 data of the construction holds here too.
@@ -240,7 +247,7 @@ theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactS
       ∃ F : FlowData G.oneLoopCoefficient L (zeroCouplingCoeff P), F.CW = CW ∧
         ∃ c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool),
           (F.rgConstructionOfSteps G c).HasStoppingEstimates Λstar ∧
-          (F.rgConstructionOfSteps G c).CutoffComparison Λstar := by
+          (F.rgConstructionOfSteps G c).HasTwoRunBounds Λstar := by
   -- Proved infrastructure built for this statement, recorded here so that the dependency graph
   -- shows it until the steps that use it are stated (the items refer to the target proof tree of
   -- the module docstring).
@@ -297,11 +304,6 @@ theorem exists_flowData_stoppingEstimates_of_window (G : GaugeGroup N) [CompactS
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
-  -- Item 8: [WL] thm:cauchy from the bounds on two runs (§11.2: the physical quotient with
-  -- eq:constant-swap, and the summability of eq:cauchy-sequence).  The planned proof of the
-  -- comparison is `HasTwoRunBounds.cutoffComparison` from `HasTwoRunBounds` of the construction,
-  -- whose fields are the remaining nodes of branch (C).
-  have _ := @RGConstruction.HasTwoRunBounds.cutoffComparison
   sorry
 
 /-- **The construction of [WL] and its three results.**  For `Λ_* ≥ 2` and every odd blocking
@@ -400,7 +402,7 @@ theorem exists_flowData_stepFactors_of_window (G : GaugeGroup N) [CompactSpace G
   filter_upwards [exists_flowData_stoppingEstimates_of_window G hsimple Λstar L hΛ hOdd hL]
     with P hP CW hCW hW
   obtain ⟨F, hF, c, hS, hC⟩ := hP CW hCW hW
-  exact ⟨F, hF, c, hS.uniformBound, hC, hS.nonvanishing⟩
+  exact ⟨F, hF, c, hS.uniformBound, hC.cutoffComparison, hS.nonvanishing⟩
 
 /-- **The remaining statement for arbitrary coefficients per traversal and per corner**: the
 statement `exists_flowData_stepFactors_of_window` with coefficients `μ` per traversal and `ζ` per
