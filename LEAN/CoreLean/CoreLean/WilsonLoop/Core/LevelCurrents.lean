@@ -2,6 +2,7 @@ import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge
 import CoreLean.WilsonLoop.Core.LandauBlochNormalisation
 import CoreLean.WilsonLoop.Core.LayerRowsTranslation
 import CoreLean.WilsonLoop.Core.LevelBlochAnalytic
+import CoreLean.WilsonLoop.Core.MeanTransportsOne
 import CoreLean.WilsonLoop.Core.WindowIdentity
 
 /-!
@@ -273,27 +274,26 @@ theorem levelCurrentHessian_eq (n m j : ℕ) (hj : j ≤ n)
 "`Θ(1) = Ad(u)Θ(1)` for every constant `u`, so each `Θ(1)(b)` is an invariant vector of the simple
 Lie algebra, hence zero").
 
-On the tori of the chain which admit the step `n + 1`: the data of the level at `U = 1` have
-`U = 1` and `J = 0`, fixed by the constant gauge transformations, and their transports are means
-(`eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le` at `B = 0`); the constant
-`Ad_w` preserve the invariant currents.  So `𝓕_𝒪(1, Ad_w c) = 𝓕_𝒪(1, c)` (step (b),
-"`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`") and `Θ_𝒪(1)` vanishes (`UnitFormData.currentGradient_eq_zero`). -/
-theorem levelCurrentGradient_one (hsimple : G.IsSimple) {n m : ℕ}
-    (hm : (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1)) (j : ℕ) (hj : j ≤ n)
+The data of the level at `U = 1` have `U = 1` and `J = 0`, fixed by the constant gauge
+transformations, and their transports are means (`UnitFormData.hasMeanTransports_of_U_eq_one`,
+on every torus of the chain); the constant `Ad_w` preserve the invariant currents.  So
+`𝓕_𝒪(1, Ad_w c) = 𝓕_𝒪(1, c)` (step (b), "`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`") and `Θ_𝒪(1)` vanishes
+(`UnitFormData.currentGradient_eq_zero`). -/
+theorem levelCurrentGradient_one (hsimple : G.IsSimple) (n m j : ℕ) (hj : j ≤ n)
     (q : Site ((P.chainScales n m).cellNum (n + 1)))
     (O : Finset (AddChar (Site ((P.chainScales n m).cellNum (n + 1))) ℂ ⧸
       AddSubgroup.zmultiples (planeWave q))) :
     P.levelCurrentGradient n m j hj q O 1 = 0 := by
-  have hd : (P.levelUnitData n m j hj 1).HasMeanTransports := by
-    have h := (eventually_hasMeanTransports_levelUnitData_levelMinimiser_of_le P hm hj
-      le_rfl).self_of_nhds
-    rwa [P.levelMinimiser_zero hm hj] at h
-  refine UnitFormData.currentGradient_eq_zero _ hsimple hd ?_ (fun w ↦ ?_) (fun w ↦ ?_)
-    (fun w c hc ↦ ?_)
-  · have := P.succ_le_chainScales_k m (Fin.last n)
+  have hn : (P.levelUnitData n m j hj 1).n ≤ (P.levelUnitData n m j hj 1).S.k := by
+    have := P.succ_le_chainScales_k m (Fin.last n)
     change j ≤ (P.chainScales n m).k
     simp only [Fin.val_last] at this
     omega
+  have hd : (P.levelUnitData n m j hj 1).HasMeanTransports :=
+    UnitFormData.hasMeanTransports_of_U_eq_one P.isLogRadius.pos.le
+      (P.levelUnitData_one_U n m j hj) hn
+  refine UnitFormData.currentGradient_eq_zero _ hsimple hd hn (fun w ↦ ?_) (fun w ↦ ?_)
+    (fun w c hc ↦ ?_)
   · rw [levelUnitData_one_U]
     funext μ x
     simp [Config.gauge]

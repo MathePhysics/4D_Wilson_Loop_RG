@@ -487,7 +487,7 @@ theorem eventually_currentTermSymbol_eq_currentStepSymbol [ConnectedSpace G.carr
   obtain ⟨c, hc⟩ := hJ j m hm j le_rfl q
   have hdrift : P.windowCurrentDrift j m j le_rfl q = 0 := by
     funext B
-    simp [windowCurrentDrift, P.levelCurrentGradient_one hsimple hm, levelCurrentPairing]
+    simp [windowCurrentDrift, P.levelCurrentGradient_one hsimple, levelCurrentPairing]
   rw [planeWaveSymbol_congr hc, planeWaveSymbol_add_const,
     planeWaveSymbol_congr_polarisation (hpol j m hm j le_rfl q), hdrift]
   simp

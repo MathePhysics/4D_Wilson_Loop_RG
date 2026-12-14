@@ -121,7 +121,12 @@ variable {hS φ ψ₀ O}
 "`𝓕(U^g, Ad(g) j) = 𝓕(U, j)`"): at a pair at which the transports read by the form are means, for
 a gauge transformation `u` with values in `G` whose values `v` at the sites of `T^{(n)}` give an
 `Ad_v` invariant under the translations `T_p`.  The blocks of `Γ(U^u, Ad_u j)` and of `Γ(U, j)` are
-conjugate (`stepGamma_gauge`, `Representation.det_blochBlockMap_of_apply_eq`). -/
+conjugate (`stepGamma_gauge`, `Representation.det_blochBlockMap_of_apply_eq`).
+
+The source's step (b) claims the identity for every gauge transformation `g`, with no condition.
+Without the invariance of `Ad_v` under `T_p` the blocks of the two operators are not conjugate in
+general (`Ad_v` need not map a Bloch block to itself), so the general claim is not proved here;
+that it fails is tentative.  Step (c) uses it at constant `u`, where `hv` holds. -/
 theorem currentLogDet_gauge (hd : d.HasMeanTransports) (hu : ∀ x, u x ∈ G.carrier)
     (hn : d.n ≤ d.S.k)
     (hv : ∀ y ∈ ψ₀.ker, ∀ x, adHom hG ⟨d.siteGauge u (x + scaleSite L (φ y)), siteGauge_mem hu _⟩ =
