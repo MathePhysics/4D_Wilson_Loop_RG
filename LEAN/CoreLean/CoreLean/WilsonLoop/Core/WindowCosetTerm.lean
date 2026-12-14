@@ -1,5 +1,5 @@
 import CoreLean.WilsonLoop.Core.WindowIdentity
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.LogDet
+import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochBlockNorm
 
 /-!
 # The term of the cosets `ℤp` of the window identity
@@ -119,7 +119,18 @@ The source's argument: the quadratic forms of the factors `Z^{(j)}` contain no f
 `(D^T D)⁻¹`, the forms `C^{(j)}(1)⁻¹` are invertible on the whole torus (`S-lem:coercive-step`),
 and the Jacobian is a product of local factors; so on the coset `ℤp` the polarisation is a sum
 over the fibres of second derivatives of `log det` of blocks of bounded inverse and with bounded
-first two derivatives (`norm_fderiv_fderiv_log_det_comp_le`).
+first two derivatives.  Proved here: the form is at most `4 ‖D²F(0)‖ ‖V‖²`
+(`norm_polarisationForm_le`); the bounds of the second derivatives of `log det` of a block and of
+the logarithm of its Gaussian integral
+(`Representation.norm_fderiv_fderiv_log_det_blochBlockMapL_le`,
+`Representation.norm_fderiv_fderiv_log_blochGaussianIntegral_le`); the bound `c⁻¹` of the inverse
+of the block of a coercive operator (`Representation.norm_ringInverse_blochBlockMapL_le`); and the
+coercivity of `Γ` at `U_{j+1}(e^{iB})`, `B` near `0`, with a constant uniform in the torus
+(`exists_eventually_mul_sum_norm_sq_le_unitRealForm`, from Core `thm:unit-lattice`(i), which is the
+Core's form of `S-lem:coercive-step`; `UnitFormData.mul_norm_sq_le_inner_starGamma`).  Owed: the
+bounds of the first two derivatives of the families of operators along the chain, uniform in `m`
+(`S-lem:top-taylor`), the inverse of the central block, and the dimensions of the blocks of the
+coset `ℤp` (a constant times the number of the fibres).
 
 The constant may depend on `p`; the uniformity in `m` is what the convergence of the term to zero
 needs (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`).  The source's argument, the
@@ -134,7 +145,16 @@ theorem exists_windowCosetTerm_polarisationForm_le [ConnectedSpace G.carrier]
           ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
             ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
               C * addOrderOf (fun i ↦ (p i : Real.Angle)) * nsq c := by
-  have _ := @norm_fderiv_fderiv_log_det_comp_le.{0, 0, 0}
+  -- the steps of the source's argument: the form is at most `4 ‖D²F‖ ‖V‖²`; the second derivatives
+  -- of `log det` of the blocks and of the logarithms of their Gaussian integrals are bounded by
+  -- the dimensions of the blocks and the norms of their inverses; the inverses are bounded by the
+  -- coercivity of `Γ`, uniform in the torus
+  have _ := @norm_polarisationForm_le.{0, 0}
+  have _ := @Representation.norm_fderiv_fderiv_log_det_blochBlockMapL_le.{0, 0, 0}
+  have _ := @Representation.norm_fderiv_fderiv_log_blochGaussianIntegral_le.{0, 0, 0}
+  have _ := @Representation.norm_ringInverse_blochBlockMapL_le.{0, 0}
+  have _ := @UnitFormData.mul_norm_sq_le_inner_starGamma
+  have _ := @exists_eventually_mul_sum_norm_sq_le_unitRealForm
   sorry
 
 /-- **The bound of the term of the cosets `ℤp` gives its convergence to zero** (Supplement
