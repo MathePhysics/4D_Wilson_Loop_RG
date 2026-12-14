@@ -32,7 +32,7 @@ compressed inverses where those exist (`Data.LandauInvertible`, `stepG1_current_
 * `CoreLean.PairConcrete.currentPairing a B`: the form `⟨B(·, ·), j⟩` of a bilinear map `B` with
   values in `1`-forms, as a linear function of the current `j`.
 * `CoreLean.PairConcrete.symOpLinear`: upstream's symmetric operator `symOp` of a form, as a linear
-  map of the form.
+  map of the form; `symOp_map_of_isometry`: it is transported by isometries.
 * `CoreLean.PairConcrete.Data.gaugeParameter`: `φ = (D^T D)⁻¹ D^T` on the compressed `0`-forms,
   with the Drazin inverse of the compressed `D^T D`; `Data.gaugeProjection`: `Π_D = D φ`.
 * `CoreLean.PairConcrete.Data.gaugeInvariantHessian`: `h = (1 - Π_D)^T 𝐇 (1 - Π_D)`.
@@ -211,6 +211,26 @@ def symOpLinear : BilinForm ℂ E →ₗ[ℂ] E →ₗ[ℂ] E :=
 @[simp]
 theorem symOpLinear_apply (β : BilinForm ℂ E) : symOpLinear BE hE β = symOp BE hE β :=
   rfl
+
+variable {BE hE} {E' : Type*} [AddCommGroup E'] [Module ℂ E'] [FiniteDimensional ℂ E']
+  {BE' : BilinForm ℂ E'} {hE' : BE'.Nondegenerate}
+
+/-- **The symmetric operator is transported by isometries**: if a linear equivalence `e` carries
+`BE` to `BE'` and `β` to `β'`, then `symOp BE' β' (e A) = e (symOp BE β A)`.  The symmetrised
+version, with only `β + β^T` carried, is upstream's
+`RetainedSmallField.SignedPerm.symOp_conj_sym`. -/
+theorem symOp_map_of_isometry (e : E ≃ₗ[ℂ] E') (he : ∀ x y, BE' (e x) (e y) = BE x y)
+    {β : BilinForm ℂ E} {β' : BilinForm ℂ E'} (hβ : ∀ x y, β' (e x) (e y) = β x y) (A : E) :
+    symOp BE' hE' β' (e A) = e (symOp BE hE β A) := by
+  refine sub_eq_zero.1 (hE'.1 _ fun y ↦ ?_)
+  obtain ⟨y, rfl⟩ := e.surjective y
+  rw [LinearMap.map_sub₂, symOp_spec, he, symOp_spec, hβ, hβ, sub_self]
+
+/-- `symOpLinear` is transported by isometries (`symOp_map_of_isometry`). -/
+theorem symOpLinear_map_of_isometry (e : E ≃ₗ[ℂ] E') (he : ∀ x y, BE' (e x) (e y) = BE x y)
+    {β : BilinForm ℂ E} {β' : BilinForm ℂ E'} (hβ : ∀ x y, β' (e x) (e y) = β x y) (A : E) :
+    symOpLinear BE' hE' β' (e A) = e (symOpLinear BE hE β A) :=
+  symOp_map_of_isometry (hE := hE) (hE' := hE') e he hβ A
 
 end SymOpLinear
 

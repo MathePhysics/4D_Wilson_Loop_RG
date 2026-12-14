@@ -33,12 +33,14 @@ the gauge action, `Data.AveragesCovariant.transport`, and the symmetries of the 
 * **`h` on the compressed forms.**  `h = (1 - Π_D)^T 𝐇 (1 - Π_D)` reads the Hessian `𝐇` on the
   forms `(1 - Π_D) A`, and a transport intertwines only the compressed Hessian `π 𝐇 π`
   (`Data.Transport.hess_map`).  The statements on `G₁(U, j)` therefore take as a hypothesis that
-  `h` is intertwined on the compressed forms, which holds in two cases: where the Hessian itself
-  is intertwined (the gauge action, `gaugeInvariantHessian_map`), and where `D` maps the
-  compressed `0`-forms (the values of `φ`) to compressed `1`-forms, so that `(1 - Π_D) A` is
-  compressed for a compressed `A` (the torus, `Ω_D` the whole lattice, at a configuration in
-  `G^c`; `compress_gaugeInvariantHessian_map`).  Since `G₁(U, j)` reads `G₁(U, j)⁻¹` only through
-  its compression, this is enough (`CompressedInverse.cdrazin_conj_of_compress`).
+  `h` is intertwined on the compressed forms.  This follows where the Hessian itself is
+  intertwined (the gauge action, `gaugeInvariantHessian_map`), and where `D` maps the compressed
+  `0`-forms (the values of `φ`) to compressed `1`-forms, so that `(1 - Π_D) A` is compressed for a
+  compressed `A` (`compress_gaugeInvariantHessian_map`).  The intended use of the second case is
+  the torus (`Ω_D` the whole lattice) at a configuration in `G^c`, for the symmetries of the
+  lattice; that `D` keeps the compressed forms there is not yet proved.  Since `G₁(U, j)` reads
+  `G₁(U, j)⁻¹` only through its compression, this is enough
+  (`CompressedInverse.cdrazin_conj_of_compress`).
 
 ## References
 
@@ -109,22 +111,20 @@ theorem hessianDifferenceForm_map (j A' A : F1) :
     ht.hessianDefectForm_map]
 
 omit ht [NeZero N] in
-/-- The symmetric operator of `⟨·,·⟩` is intertwined along forms invariant under `e₁`, where `e₁`
-preserves `⟨·,·⟩`. -/
+/-- `symOp_map_of_isometry` at the pairing `⟨·,·⟩` of `1`-forms. -/
 private theorem symOp_map (he : ∀ x y, pairForm1 (aC S) (e₁ x) (e₁ y) = pairForm1 (aC S) x y)
     {β β' : BilinForm ℂ F1} (hβ : ∀ x y, β' (e₁ x) (e₁ y) = β x y) (A : F1) :
     symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β' (e₁ A) =
       e₁ (symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β A) :=
-  RetainedSmallField.SignedPerm.symOp_conj_sym _ _ _ _ e₁.toLinearMap e₁.symm.toLinearMap
-    e₁.apply_symm_apply he (fun x y ↦ by simp only [LinearEquiv.coe_coe, hβ]) A
+  symOp_map_of_isometry e₁ he hβ A
 
 omit ht [NeZero N] in
+/-- `symOpLinear_map_of_isometry` at the pairing `⟨·,·⟩` of `1`-forms. -/
 private theorem symOpLinear_map (he : ∀ x y, pairForm1 (aC S) (e₁ x) (e₁ y) = pairForm1 (aC S) x y)
     {β β' : BilinForm ℂ F1} (hβ : ∀ x y, β' (e₁ x) (e₁ y) = β x y) (A : F1) :
     symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β' (e₁ A) =
-      e₁ (symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β A) := by
-  simp only [symOpLinear_apply]
-  exact symOp_map he hβ A
+      e₁ (symOpLinear (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) β A) :=
+  symOpLinear_map_of_isometry e₁ he hβ A
 
 /-- **`K(U, j)` is intertwined**: `K(d', e₁ j) e₁ = e₁ K(d, j)`. -/
 theorem hessianDifference_map (j A : F1) :
@@ -216,8 +216,9 @@ theorem gaugeInvariantHessianForm_compress_map
     ht.one_sub_gaugeProjection_map] using h
 
 /-- **`h` is intertwined on the compressed forms**: `π h(d') π e₁ = e₁ π h(d) π`, where `D` maps
-the compressed `0`-forms to compressed `1`-forms; a transport intertwines only the compressed
-Hessian. -/
+the compressed `0`-forms to compressed `1`-forms (the hypothesis `hD`); a transport intertwines
+only the compressed Hessian.  The intended use is the torus at a configuration in `G^c`, for the
+symmetries of the lattice; `hD` is not yet proved there. -/
 theorem compress_gaugeInvariantHessian_map
     (hD : ∀ l, piF1 hG d.ΩD (D0L (aC S) d.U (piF0 hG d.ΩD l)) = D0L (aC S) d.U (piF0 hG d.ΩD l))
     (A : F1) :

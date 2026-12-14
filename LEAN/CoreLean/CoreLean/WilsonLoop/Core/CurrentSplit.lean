@@ -225,6 +225,12 @@ theorem eventually_levelBlochCurrentTerm_eq_levelCurrentLogDet_add [ConnectedSpa
   -- current is that of the unit lattice there
   have _ := @eventually_landauInvertible_levelUnitData_chainLandauConfig
   have _ := @stepUnitForm_current_eq_unitForm
+  -- the hypothesis `hf₀` of `blochLogNormalisation_eq_add_currentLogDet`: `Γ(U, 0)` commutes with
+  -- `T_p`, from the transport of the operators of the step along the symmetries of the torus;
+  -- on the torus the transports intertwine `h` on the compressed forms where `D` keeps them
+  have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
+  have _ := @PairConcrete.Data.Transport.stepG1_eq
+  have _ := @PairConcrete.Data.Transport.stepH1_eq
   sorry
 
 /-- **`S-eq:current-term-determinant` summed over the cosets**: in the regime, on every torus of

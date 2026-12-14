@@ -120,7 +120,7 @@ theorem unitFormWith_self (B : Form1 N (L * m)) :
   simp only [unitFormSumWith, LinearMap.add_apply, LinearMap.sub_apply, LinearMap.smul_apply,
     unitFormBlockWith_apply, unitFormCurrentWith_apply, unitC2Bilin_self, smul_eq_mul]
 
-/-- `unitFormWith` is symmetric. -/
+/-- `unitFormWith` is symmetric: `Δ(B, B') = Δ(B', B)`. -/
 theorem unitFormWith_comm (B B' : Form1 N (L * m)) :
     unitFormWith d Bop H₁ j B B' = unitFormWith d Bop H₁ j B' B := by
   rw [unitFormWith_apply, unitFormWith_apply, add_comm]
