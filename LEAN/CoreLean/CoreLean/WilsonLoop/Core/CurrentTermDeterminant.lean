@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
 
@@ -22,8 +23,9 @@ the levels at `U(B)` which the source's step (b) adds to it:
 
 and the facts on the data of the levels at a gauge field which the identity needs: the
 configuration lies in `G^c`, the current is upstream's current of the configuration, and the
-real current `J(U)` of the level reads back as the current of the data
-(`levelUnitData_U_mem_complexified`, `levelUnitData_J`, `valForm1L2_levelCurrent`).
+real current `J(U)` of the level reads back as the current of the data, and the real `h` of the
+data is the `h` of the chain, transported (`levelUnitData_U_mem_complexified`, `levelUnitData_J`,
+`valForm1L2_levelCurrent`, `gaugeInvariantHessian_levelUnitData`).
 
 ## Main definitions
 
@@ -88,6 +90,23 @@ theorem valForm1L2_levelCurrent {n m j : ℕ} (hj : j ≤ n) {U : Config N (P.ch
   refine LieSpace.valForm1L2_projForm1L2_of_mem fun μ x ↦ ?_
   rw [levelUnitData_J]
   exact current_mem_lie_of_isGField _ (by simp) ((LatticeKappa.isGField_cast _).2 hU) μ x
+
+variable {P} in
+/-- **The real `h` of the data of a level is the `h` of the chain, transported** (Supplement
+`S-eq:gauge-invariant-hessian`): the fine lattice of the data of the level `j`
+(`SequenceAverages.N0 (levelSeq n m j hj)`) and the lattice `T^{(0)}` of upstream's tower on which
+`chainGaugeInvariantHessian` is built (`levelSize n m 0`) are the fine lattice of the torus, with
+sizes equal only propositionally, and `h` at the configuration of the data is `h(U)` conjugated by
+the transport of the `𝔤`-valued forms (`gaugeInvariantHessian_cast`). -/
+theorem gaugeInvariantHessian_levelUnitData {n m j : ℕ} (hj : j ≤ n)
+    (U : Config N (P.chainScales n m).size) :
+    gaugeInvariantHessian G.lieInput_of_compactSpace (P.levelUnitData n m j hj U).U =
+      (LieSpace.castForm1L2 G.lieInput_of_compactSpace
+          ((P.chainScales n m).size_eq_nn.symm.trans (P.size_eq_N0_levelSeqDom hj) :
+            P.levelSize n m 0 = SequenceAverages.N0 (P.levelSeq n m j hj))).toLinearEquiv.conj
+        (P.chainGaugeInvariantHessian n m U) := by
+  rw [chainGaugeInvariantHessian, towerConfig, ← gaugeInvariantHessian_cast, Config.cast_cast]
+  rfl
 
 /-! ### The normalisation of the form of the step at the current `0` -/
 
@@ -170,8 +189,8 @@ the volumes of the gauge directions being the same at every `B`.  On the blocks 
   (`PairConcrete.Data.gaugeParameter_valForm1L2`, `PairConcrete.Data.gaugeProjection_valForm1L2`,
   `PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2`,
   `PairConcrete.Data.piF1_hessianDifference_valForm1L2`), as `U(B)` has near `B = 0`
-  (`eventually_isGField_levelLandauConfig`); the transport of the real `h` from the fine lattice
-  of the level to `T^{(0)}`, where `chainGaugeInvariantHessian` is built, remains;
+  (`eventually_isGField_levelLandauConfig`), and the real `h` of the data of the level is
+  `chainGaugeInvariantHessian` transported from `T^{(0)}` (`gaugeInvariantHessian_levelUnitData`);
 * (iii) the averages `Qseq`/`embed` on the bonds `LBond` and the composites
   `seqComp chainLevelStep j` (`eventually_surjective_seqComp_chainLevelStep_chainLandauConfig`);
 * (iv) `S-lem:top-representation` on the block: `(Q 𝐆 Q^*)⁻¹ - 𝖺 = levelForm`, the sites of
@@ -222,6 +241,7 @@ theorem eventuallyConst_levelStepBlochLogNormalisation_sub_log_levelBlochOneLoop
   have hPi := PairConcrete.Data.gaugeProjection_valForm1L2 hG hΩ hUB
   have hh := PairConcrete.Data.piF1_gaugeInvariantHessian_valForm1L2 hG hΩ hUB
   have hK := PairConcrete.Data.piF1_hessianDifference_valForm1L2 hG hΩ hUB
+  have hhc := gaugeInvariantHessian_levelUnitData hj (P.windowConfig n m q B)
   sorry
 
 end ZeroCouplingSetting
