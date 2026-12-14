@@ -37,6 +37,7 @@ background and so commutes with `T_p`".
   `UnitFormData.isPositive_starGammaOf`, `UnitFormData.isUnit_starGammaOf`: `Γ_β` is symmetric,
   its form is `Re β(C B̃, C B̃')`, and it is positive and invertible where that form is positive
   definite.
+* `UnitFormData.mul_norm_sq_le_inner_starGamma`: `Γ` is coercive on `ℓ²` where the form is.
 * `UnitFormData.inner_starGamma_starRep`, `UnitFormData.centralMap_coarseRep`: **`Γ` and
   `ν ↦ (L q_c ν(c))_c` commute with the translations under which the data are invariant**; with
   the translations `T_p = ker ψ₀` they are `UnitFormData.isKerIntertwining_starGamma` and
@@ -343,6 +344,16 @@ theorem inner_toLp_starGamma_toLp (x : d.sets.starBonds → LieSpace hG) :
 /-- `Γ` is symmetric. -/
 theorem isSymmetric_starGamma : (d.starGamma hG).IsSymmetric :=
   isSymmetric_starGammaOf _
+
+/-- **`Γ` is coercive on `ℓ²` when the form is** (Core, `thm:unit-lattice`(i)):
+`γ Σ_b ‖B̃(b)‖² ≤ ⟨C B̃, Δ C B̃⟩` for the functions `B̃` on `𝖻'^*` gives `γ ‖f‖² ≤ ⟪f, Γ f⟫`. -/
+theorem mul_norm_sq_le_inner_starGamma {γ : ℝ}
+    (h : ∀ x, γ * ∑ b, ‖x b‖ ^ 2 ≤ unitRealForm hG d d.sets.starBonds x)
+    (f : PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :
+    γ * ‖f‖ ^ 2 ≤ inner ℝ f (d.starGamma hG f) := by
+  obtain ⟨x, rfl⟩ : ∃ x, WithLp.toLp 2 x = f := ⟨f.ofLp, WithLp.toLp_ofLp 2 f⟩
+  rw [inner_toLp_starGamma_toLp, PiLp.norm_sq_eq_of_L2]
+  exact h x
 
 omit [NeZero N] in
 /-- **The determinant of the map of the central bonds is `∏_c det(L q_c)`**, so that the factor

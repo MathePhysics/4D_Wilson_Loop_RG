@@ -349,20 +349,34 @@ theorem exists_unitLattice_positivity_of_mem_regularFields
   exact hV.ofReal_mul_fluctPairing_le_unitProj S.odd_L (S.three_le_cellNum_succ hn) hγ₀.le hK hT B
 
 omit [CompactSpace G.carrier] in
+/-- **A lower bound `γ Σ_b tr B̃(b)²` of the form of the unit lattice, in the order of `ℂ`, bounds
+the real form `unitRealForm` below** (Core, `thm:unit-lattice`(i)): `γ Σ_b ‖B̃(b)‖² ≤ Γ(B̃)` for
+the functions `B̃` on `T`, the coercivity of `Γ = C^* Δ^{(n)} C`. -/
+theorem _root_.CoreLean.WilsonLoop.mul_sum_norm_sq_le_unitRealForm_of_le {L m : ℕ}
+    [NeZero (L * m)] {hG : G.LieInput} {d : UnitFormData N L m}
+    {T : Finset (Fin 4 × Site (L * m))} {γ : ℝ}
+    (h : ∀ B : T → LieSpace hG, ((γ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
+      unitForm hG d (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B)))
+    (B : T → LieSpace hG) : γ * ∑ b, ‖B b‖ ^ 2 ≤ unitRealForm hG d T B := by
+  have hle := (Complex.le_def.1 (h B)).1
+  rw [Complex.ofReal_re] at hle
+  rw [unitRealForm_apply, ← fluctPairing_self_eq_sum_norm_sq]
+  exact hle
+
+omit [CompactSpace G.carrier] in
 /-- **A lower bound `γ Σ_b tr B̃(b)²` of the form of the unit lattice, `γ > 0`, makes the form on
 the functions on `T` positive definite** (Core, `def:unit-form`(iii): the covariance `C^{(n)}(Λ)` is
 defined by `thm:unit-lattice`(i)): the bound, in the order of `ℂ`, bounds the real form
-`unitRealForm` below. -/
+`unitRealForm` below (`mul_sum_norm_sq_le_unitRealForm_of_le`). -/
 theorem _root_.CoreLean.WilsonLoop.posDef_unitRealForm_of_le {L m : ℕ} [NeZero (L * m)]
     {hG : G.LieInput} {d : UnitFormData N L m} {T : Finset (Fin 4 × Site (L * m))} {γ : ℝ}
     (hγ : 0 < γ)
     (h : ∀ B : T → LieSpace hG, ((γ * fluctPairing T (LieSpace hG) B B : ℝ) : ℂ) ≤
       unitForm hG d (d.proj (lieForm hG T B)) (d.proj (lieForm hG T B))) :
     (unitRealForm hG d T).PosDef := fun B hB ↦ by
-  have hle := (Complex.le_def.1 (h B)).1
-  rw [Complex.ofReal_re] at hle
-  rw [unitRealForm_apply]
-  exact (mul_pos hγ (fluctPairing_self_pos hB)).trans_le hle
+  have hpos := mul_pos hγ (fluctPairing_self_pos hB)
+  rw [fluctPairing_self_eq_sum_norm_sq] at hpos
+  exact hpos.trans_le (mul_sum_norm_sq_le_unitRealForm_of_le h B)
 
 /-- **The covariance of the unit lattice is defined at the fields of `𝔘(α)`** (Core,
 `def:unit-form`(iii), from `thm:unit-lattice`(i)): in the setting of
