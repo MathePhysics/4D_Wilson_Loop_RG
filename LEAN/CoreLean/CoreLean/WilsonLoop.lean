@@ -755,6 +755,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SumNormSub
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricEigenspaces
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.TracePower
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.Exponential
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ClosedSubgroup.LieAlgebra
