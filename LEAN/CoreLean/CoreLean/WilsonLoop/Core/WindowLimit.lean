@@ -139,14 +139,14 @@ every step `n + 1` and every momentum `p ≢ 0` modulo `2π`, there are numbers 
 momentum `p`.  The argument of the source does not use `2p ≢ 0`, and the statement does not assume
 it.  It follows from the bound of the source, `exists_windowCosetTerm_polarisationForm_le`, as the
 side of the top lattice grows (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`). -/
-theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple) :
+theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (_hsimple : G.IsSimple) :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
       (fun i ↦ (p i : Real.Angle)) ≠ 0 →
         ∃ ε : ℕ → ℝ, Tendsto ε atTop (𝓝 0) ∧
           ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
-  filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L) hsimple] with P hP n p hp
+  filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L)] with P hP n p hp
   obtain ⟨C, hC⟩ := hP n p hp
   exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le hC
 
