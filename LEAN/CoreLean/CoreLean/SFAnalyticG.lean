@@ -284,8 +284,6 @@ set_option hygiene false in
 local notation "NF" => SequenceAverages.N0 S
 set_option hygiene false in
 local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `Δ_𝖺`, on the torus**: at every regular `X₀` with `α₁L` small, `X ↦ Δ_𝖺(e^{iX})A` is
 analytic (`hessOp_cfgX_analyticAt` for `Δ(U)`, `PR_analyticAt_torus` for `R` between the covariant derivatives, and
 `constraintOp_analyticAt_torus` for `Q^*𝖺Q`). -/

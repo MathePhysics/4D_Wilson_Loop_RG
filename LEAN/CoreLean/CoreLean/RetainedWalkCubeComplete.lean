@@ -48,10 +48,7 @@ def RetainedWalkCubeUniformTheorem {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ
       RetainedWalkCubeLocalGeometry hM hR hme heM hq ΩD ∧
       CubeSmallFieldOperatorAgreement (S := T) hG (T.ef ⁻¹' Ω) U W ∧
       RetainedWalkCubeTheorem hG hM hR hme heM hq hD W c_sf δ Ch β ε B₀ Bβ B'₀ B'β
-
-set_option maxHeartbeats 1800000 in
 -- Elaborate the shared uniform witnesses across the local and ambient sequences.
-set_option maxRecDepth 4096 in
 /-- The walk-cube lemma at the original configuration and its collar
 continuation, with the uniform constants from the partition and the
 small-field propagator theorem. -/

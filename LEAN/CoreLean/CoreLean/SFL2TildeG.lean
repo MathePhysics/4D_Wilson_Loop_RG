@@ -26,8 +26,6 @@ local notation "RMS" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(viii), the interchanged source `G∇K = G(Σ_νD_νK_ν)` on the torus**: with the hypotheses of
 `Gs_bounds_torus`, for `K = (K_ν)` supported in `Δ(y')` and `h` supported in `Δ(y)`, the `L²`-norms of `hG∇K`,
 `h∇G∇K`, and `h∇^*G∇K`, the differences at the spacing `1`. -/

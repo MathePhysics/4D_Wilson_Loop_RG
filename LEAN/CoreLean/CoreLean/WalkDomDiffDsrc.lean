@@ -87,8 +87,6 @@ lemma Dd_zero_out (U : Config N (SequenceAverages.N0 S)) (g : Site (SequenceAver
     have hg1 : g (x + unit _ κ) = 0 := hgsupp _ fun hxB => hx (blk_nbr_cubeD hM hR hq hme heM hy'c hxB (by
       rw [ef_add_unit S x κ, ← hsp]; exact S.dist_bend 0 _ κ))
     simp only [Dfw, hg0, hg1, Ad, mul_zero, zero_mul, sub_zero, smul_zero]
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:domain-difference`(iii), the bound of `(G' - G'_□)𝒟g`, at the walk configuration**, `𝒟 = D_{𝐔,κ}` or
 `D^*_{𝐔,κ}`. -/
 theorem domain_diff_iii_Dsrc [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

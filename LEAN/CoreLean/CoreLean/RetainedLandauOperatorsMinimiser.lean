@@ -19,7 +19,6 @@ set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
 
-set_option maxHeartbeats 1500000 in
 /-- Both ends of a positive-scale layer bond meet the wide fine-lattice condition. -/
 private theorem retained_landau_positive_layer_mem
     (ΩD : Set (Tor (ellT S.L S.mT))) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
@@ -64,7 +63,6 @@ private theorem retained_landau_positive_layer_mem
   · exact ⟨hx ▸ hBoth z x h hNear,
       hz ▸ hBoth z z h (by simpa only [dist_self] using (Lattices.sp_pos S.Lpos c.scale).le)⟩
 
-set_option maxRecDepth 4096 in
 omit [NeZero N] in
 /-- The full average of a supported field vanishes on each layer bond
 missing from the wide Dirichlet domain. -/
@@ -92,8 +90,6 @@ theorem retained_landau_Qseq_zero_off_layer {G : GaugeGroup N} (hG : G.LieInput)
   rw [Qseq_scale_zero S _ _ _ _ c hj, ← hx, crd_zero_emb]
   exact hZ.symm
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3500000 in
 set_option backward.isDefEq.respectTransparency true in
 -- Compare energies in the same supported precision, dropping both constraints on the variation.
 /-- The supported first-order lift is the unique minimiser of the
@@ -145,8 +141,8 @@ theorem retained_landau_Hpi_unique_minimum {G : GaugeGroup N} (hG : G.LieInput)
         (retained_landau_Qseq_zero_off_layer hG ΩD hRM hWide V H hH c hc).symm
   have hQW : Q W = 0 := by dsimp only [W]; rw [map_sub, hQEq, sub_self]
   have hTH : P (T H) = P (Qs μ) := by
-    rw [hHE]
-    change P (T (cinv P T (Qs μ))) = P (Qs μ)
+    have hF : F = cinv P T := rfl
+    rw [hHE, hF]
     exact P_T_cinv (piF1_idem hG D) hT (Qs μ)
   have hPW (Y : Forms) : B W (P Y) = B W Y := by
     change B W (piF1 hG D Y) = B W Y

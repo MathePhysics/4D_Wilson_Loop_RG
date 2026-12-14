@@ -17,8 +17,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4500 in
 /-- A corrected Green response is controlled by the uncorrected response
 to the same source. The statement uses the response norm directly. -/
 theorem retained_pair_green_response_of_contraction (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)

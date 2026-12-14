@@ -31,21 +31,13 @@ def P4 : List (List (Fin 4)) := [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 1, 3], [0, 2
 
 /-- A function on the coordinates from its four values. -/
 def bf (b0 b1 b2 b3 : Bool) (i : Fin 4) : Bool := [b0, b1, b2, b3].getD i.val false
-
-set_option maxRecDepth 100000 in
 /-- Over the `24` orderings, every ordering of the coordinates with `b = true` occurs `24/s!` times. -/
 theorem fiber_count : ∀ b0 b1 b2 b3 : Bool, ∀ π₁ ∈ P4,
     (P4.filter fun π => π.filter (bf b0 b1 b2 b3) = π₁.filter (bf b0 b1 b2 b3)).length *
       (([0, 1, 2, 3] : List (Fin 4)).filter (bf b0 b1 b2 b3)).length.factorial = 24 := by
   decide
-
-set_option maxRecDepth 100000 in
 theorem P4_perm : ∀ π ∈ P4, π.Perm [0, 1, 2, 3] := by decide
-
-set_option maxRecDepth 100000 in
 theorem perm_P4 : ∀ a b c d : Fin 4, [a, b, c, d].Perm [0, 1, 2, 3] → [a, b, c, d] ∈ P4 := by decide
-
-set_option maxRecDepth 100000 in
 theorem P4_nodup : P4.Nodup := by decide
 
 theorem P4_length : P4.length = 24 := rfl
@@ -133,8 +125,6 @@ lemma fullOrd_perm (i : Fin P4.length) : (fullOrd i).Perm [0, 1, 2, 3] := P4_per
 /-- The ordering of the coordinates with `n_μ ≠ 0` in increasing order, as an element of `𝐆(y, x)`. -/
 def suppOrd (h : ℕ) (x : Pts h) : Ords (offP h x) :=
   ⟨supp (offP h x), List.mem_toFinset.2 (List.mem_permutations.2 (List.Perm.refl _))⟩
-
-set_option maxHeartbeats 4000000 in
 /-- **The two means agree**: `T` is a mean of the values of a configuration on the paths of all full orderings of the
 coordinates, with base the increasing ordering, if and only if it is a mean of its values on the paths of `𝐆(y, x)`,
 with base the increasing ordering of the coordinates with `n_μ ≠ 0`. -/
@@ -232,8 +222,6 @@ theorem axial_regular_GG (G : GaugeGroup N) (hG : IsClosed G.mats) (hN : 1 ≤ N
     hrel
 
 end AxialStraight
-
-set_option maxHeartbeats 4000000 in
 /-- **`lem:moved-transports`(iii) for the family `𝐆(y, x)`**: for a `G`-valued field whose plaquettes in a box containing
 the block are at most `β`, and the transport `T = U(y, x)` of `𝐆(y, x)` (a mean of the values on its paths), every path
 `Γ ∈ 𝐆(y, x)` has `U(Γ) = e^{iX_Γ}T` with `‖X_Γ‖ ≤ 4(π/2)·6h²β`: `moved_iii_lattice` for the full orderings, whose mean is

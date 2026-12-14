@@ -62,8 +62,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {ΩD : Set (Site (SequenceAverages.N0 S))} {δ : ℝ}
   (H : ScalarHyp S X α₁ W η ΩD δ)
 include H
-
-set_option maxHeartbeats 3200000 in
 /-- **(vi), the second group, `‖hG'∇^*∇^*λ‖₂`, in the fine model**: for `λ = (λ_{κν})` supported in `Δ(y')` and
 `h` supported in `Δ(y)` with `|h| ≤ ‖h‖_∞`, `‖hG'Σ_{κ,ν}D^*_κD^*_νλ_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δd(y, y')}‖λ‖₂`. -/
 theorem l2_dual [NeZero N] {y y' : Site NF} (hy : y ∈ detB S.toDomSeq) (hy' : y' ∈ detB S.toDomSeq)
@@ -204,8 +202,6 @@ open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry SequenceOpe
 lemma Dbw_one_smul (U : Config N NF) (μ : Fin 4) (c : ℂ) (w : Site NF → Mat) :
     Dbw 1 U μ (c • w) = c • Dbw 1 U μ w := by
   funext z; simp only [Dbw, Pi.smul_apply, Ad_smul, inv_one, one_smul, smul_sub]
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖hG'∇^*∇^*λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖hG'Σ_{κ,ν}D^*_κD^*_νλ_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δd(y, y')}‖λ‖₂`, the
 differences at the spacing `a₀`. -/

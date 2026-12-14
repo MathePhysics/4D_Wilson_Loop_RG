@@ -32,8 +32,6 @@ theorem clipped_source_holder_coefficient_congr {S T : SeqDom} (h : T.L = S.L)
       clippedSourceHolderCoefficient b S N ρ Cs β := by
   simp only [clippedSourceHolderCoefficient, Kv, signedSourceHolderCoefficient, Ncb,
     CTh, SFBounds.C2, CF, c1_congr h, h]
-
-set_option maxHeartbeats 1900000 in
 -- Compose the finitely many coefficient functions on a compact parameter box.
 /-- The one-sided coefficients stay bounded on a compact interior exponent
 interval when the fluctuation and the Green coefficient stay bounded. -/

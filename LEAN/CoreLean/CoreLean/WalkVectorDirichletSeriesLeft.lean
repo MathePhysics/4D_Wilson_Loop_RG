@@ -18,8 +18,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
-
-set_option maxHeartbeats 4900000 in
 -- Transpose the first-remainder identity before multiplying by the compressed inverse.
 /-- With the transposed remainder contractive, the vector Neumann
 series acts on the left of the first approximation. -/

@@ -19,9 +19,6 @@ local notation "block[" S "," p "]" =>
   Blk (SeqDom.toDomSeq S) ((SeqDom.toDomSeq S).sc (p : Bp S).1) p.1
 local notation "spacing[" S "," p "]" => (a0 S * aB S p)
 local notation "RM[" S "]" => ((SeqDom.R S * SeqDom.L S ^ SeqDom.mM S : ℕ) : ℝ)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 -- The weight of the current is evaluated at rate zero.
 /-- The common weighted pair data bound the transposed first-order current. -/
 theorem retained_landau_transpose_current_bound_of_pair {G : GaugeGroup N} (hG : G.LieInput)
@@ -54,9 +51,6 @@ theorem retained_landau_transpose_current_bound_of_pair {G : GaugeGroup N} (hG :
     (by norm_num : (0 : ℝ) ≤ 2) hγ hRM hSum hRow hPair.units.1 hPair.units.2.1 hPair.firstUnit
     hPair.firstLayer.1 hPair.firstLayer.2 hVal b
   exact h.trans_eq (by dsimp only [H, c₁]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2500000 in
 /-- The `5L` local quadratic estimate at an actual wide pair with the
 weight bounds from the common Landau inverse theorem. -/
 theorem retained_landau_quadratic_local_of_weighted_wide (G : GaugeGroup N) (hGc : IsClosed G.mats)

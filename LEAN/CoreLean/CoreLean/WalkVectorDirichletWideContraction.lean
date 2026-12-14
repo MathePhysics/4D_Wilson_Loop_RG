@@ -15,8 +15,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1900000 in
 -- Summing the projected factors uses the stencil overlap of the source block.
 private theorem forward_remainder_single_block {S : SeqDom} {G : GaugeGroup N} (hG : G.LieInput)
     (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
@@ -76,8 +74,6 @@ private theorem forward_remainder_single_block {S : SeqDom} {G : GaugeGroup N} (
   exact hs.trans_eq (by ring)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2600000 in
 -- The local factor estimate uses the common clipped projection and Green kernels.
 /-- The canonical wide-field extension has a contractive compressed
 vector remainder and an invertible compressed vector operator. Its

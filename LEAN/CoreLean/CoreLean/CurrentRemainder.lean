@@ -248,8 +248,6 @@ theorem norm_remainder_le [NeZero N] (hG : G.LieInput) (ha : a ≠ 0) (U : Confi
   rw [hcard]
   push_cast
   ring
-
-set_option maxHeartbeats 2000000 in
 /-- `lem:current-expansion`(i), `eq:current-remainder`. Let `b = (x, x + ae_μ)`, and for `ν ≠ μ` and
 `y ∈ {x, x - ae_ν}` (the plaquettes `p_{νμ}(y)` of `st(b)`) let `|𝐔(∂p_{νμ}(y)) - 1| ≤ h ≤ c₆ = (48√N)⁻¹`, the
 transports along the bonds `(y, y + ae_ν)`, `(y, y + ae_μ)`, `(x, x - ae_ν)` change the operator norm by a factor

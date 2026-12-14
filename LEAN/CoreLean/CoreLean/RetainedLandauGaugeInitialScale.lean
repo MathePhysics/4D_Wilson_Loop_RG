@@ -94,8 +94,6 @@ theorem layerData_scale_zero (U : Cfg) (c : LBond S) (hc : c.scale = 0) :
   change j = 0 at hc
   subst j
   rfl
-
-set_option maxHeartbeats 1400000 in
 -- Choose the same Lie logarithm for the field and for its layer data.
 /-- The real logarithm and the exact constraint at depth zero. -/
 theorem retained_landau_initial_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) :
@@ -154,8 +152,6 @@ theorem retained_landau_initial_chart (G : GaugeGroup N) (hGc : IsClosed G.mats)
     rw [hLog μ x]
     rw [smul_smul, mul_inv_rev, mul_assoc, inv_mul_cancel₀ Complex.I_ne_zero, mul_one]
     rw [← Complex.ofReal_inv, Complex.coe_smul]
-
-set_option maxHeartbeats 1400000 in
 -- At depth zero every nonempty domain has the fine spacing.
 /-- The elementary difference bounds which start the Landau induction. -/
 theorem zero_depth_regional_bound (S : SeqDom) {G : GaugeGroup N}
@@ -248,8 +244,6 @@ theorem qprime_truncate_zero_injective (S : SeqDom) (U₀ : Config N (SequenceAv
   rw [Qpseq_scale_zero T _ _ U₀ f y rfl, Qpseq_scale_zero T _ _ U₀ g y rfl] at hAt
   have hCoord : crd T 0 y.val.2 = x := crd_zero_emb S x
   rwa [hCoord] at hAt
-
-set_option maxHeartbeats 1400000 in
 -- At depth zero the coarse identity detects every scalar Green response.
 /-- The scalar gauge remainder vanishes in the base of the induction. -/
 theorem landau_projection_truncate_zero [NeZero N] (S : SeqDom) {G : GaugeGroup N}

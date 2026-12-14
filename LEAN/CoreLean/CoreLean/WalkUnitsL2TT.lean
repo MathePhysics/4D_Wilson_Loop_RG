@@ -112,8 +112,6 @@ lemma GC_symm (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScales S
   · simp only [GC, dif_neg hq, ContinuousLinearMap.zero_apply, map_zero, LinearMap.zero_apply]
 
 end Walks
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv), `G'^T_ω𝒟'` in the block `L²` norms**, a difference of either kind on the argument, by duality from
 `walks_Gp_L2_Db`. -/
 theorem walks_GpT_L2_D (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

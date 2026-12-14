@@ -56,8 +56,6 @@ private theorem norm_sum_four_projection_components_le
     _ ≤ ∑ _ν : Fin 4, C * ‖J‖ := Finset.sum_le_sum fun ν _ =>
       (h ν).trans (mul_le_mul_of_nonneg_left (norm_le_pi_norm J ν) hC)
     _ = _ := by simp [Finset.sum_const, nsmul_eq_mul, mul_assoc]
-
-set_option maxHeartbeats 2100000 in
 -- Each component is estimated with its own physical scalar kernel before forming the norm of the family.
 /-- The four projection bounds in clause (vii) from the scalar kernels.
 The sums coming from a divergence cost at most a factor of four. -/
@@ -174,8 +172,6 @@ theorem exists_projection_separation_exponent (L : ℕ) (hL : 3 ≤ L) (δ : ℝ
     _ ≤ _ := by
       rw [← hSL, Nat.cast_mul, Nat.cast_pow]
       exact le_mul_of_one_le_left (by positivity) (by exact_mod_cast hR)
-
-set_option maxHeartbeats 2400000 in
 -- The manuscript's separation gives the row sum, and the signed estimates assemble the four families.
 /-- The four physical kernel bounds of clause (vii) on the retained
 projection, with the manuscript's summation constant. -/
@@ -320,8 +316,6 @@ theorem retained_propagator_projection_bounds
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC (zpow_nonneg hy _))
         (norm_nonneg _)
-
-set_option maxHeartbeats 2000000 in
 /-- Uniform wide-field projection bounds together with the scalar and
 vector walk estimates at thresholds shared by the physical propagators.
 The local size and separation exponents can be prescribed above their
@@ -432,8 +426,6 @@ theorem retained_propagator_wide_bounds_at_local_exponents (R : SeqDom) (G : Gau
     (mul_le_mul_of_nonneg_left (le_max_right _ _) (by norm_num)) hB₀sf hProjCoeff
     hSeries' hPlain hProjSize hV hW,
     hVecP, hVecL, hVecH, hV, fun y hy x => (hW y hy x).1, hSeries', hPlain, hL2, hHolder, hMix⟩
-
-set_option maxHeartbeats 2000000 in
 /-- Uniform wide-field projection bounds together with the scalar and
 vector walk estimates at common thresholds. The local sequence can be
 chosen after the ambient sequence is given. -/

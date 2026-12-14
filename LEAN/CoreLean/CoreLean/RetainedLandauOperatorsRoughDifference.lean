@@ -19,9 +19,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2400000 in
 -- The resolvent identity puts the uncorrected response next to the rough source.
 /-- Control of both corrections on the uncorrected response gives the
 full weighted norm of each corrected-minus-uncorrected response. -/
@@ -54,9 +51,6 @@ theorem retained_landau_rough_differences_of_pair {G : GaugeGroup N} (hG : G.Lie
     exact (dirichletWeightedFieldNorm_add_le V σ base _ _).trans (add_le_add hπ h₂)
   exact ⟨hFirst.trans (mul_le_mul_of_nonneg_left hπ (by norm_num)),
     hFull.trans (mul_le_mul_of_nonneg_left hSum (by norm_num))⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- The correction loses two factors of the source spacing when converted to a pointwise estimate.
 /-- Remove the weights for a divergence-source correction whose input
 bound has two powers of the source spacing. -/

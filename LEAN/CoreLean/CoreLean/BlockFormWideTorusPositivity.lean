@@ -56,9 +56,6 @@ theorem wide_scaled_plaquettes {S : SeqDom} {ΩD : Set (Tor (ellT S.L S.mT))}
     change eta S.L S.k / ((S.L : ℝ) ^ j * eta S.L S.k) = _
     field_simp [(eta_pos (k := S.k) S.Lpos).ne']
   rwa [hsp, inv_pow, ← div_eq_mul_inv]
-
-set_option maxRecDepth 5600 in
-set_option maxHeartbeats 6500000 in
 -- The common real-field thresholds feed the local inverses and both compressed series.
 /-- Wide gauge fields have the three retained inverses. The five operators
 in the existence clause are symmetric on the retained spaces and strictly

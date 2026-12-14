@@ -15,9 +15,6 @@ local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
 local notation "spacing[" x "]" => vectorBlockSpacing S x
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2900000 in
 -- The scalar Green operator reads the value source only after its support compression.
 /-- Convert the local weak-vertex estimates to the two quantitative
 weighted source bounds used by the scalar response. The order-minus-four

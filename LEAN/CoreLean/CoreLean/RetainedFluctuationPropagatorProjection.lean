@@ -49,9 +49,6 @@ private theorem fluctuation_projection_on_support {E₀ E₁ W : Type*}
   change F A - F (D (R (Ds (F A)))) - H (Q (F A)) = P (F A)
   rw [hP, hF]
   abel
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- Reduce the compressed compositions at an arbitrary fine field.
 /-- Projection and covariance identities after the supported gauge
 equations have been established for the current. -/

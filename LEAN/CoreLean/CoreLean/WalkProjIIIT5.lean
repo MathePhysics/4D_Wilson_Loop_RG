@@ -114,7 +114,6 @@ lemma hfar_local {Yin : Finset (Bp S)} (hY : NearPts hM hR (q := q) Yin) {D : �
   exact h1.trans h2
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The first part of the fifth term** `1_□𝒟G'_□Q'^*_□(1 - χ)C_□Q'_□G'_□1_Y`, bounded in the local sequence and
 read in the given one. -/
@@ -194,7 +193,6 @@ theorem T5a_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
     (inF_near hM hR hq) hY (by positivity) (by positivity) a5
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The second part of the fifth term** `1_□𝒟G'_□Q'^*_□χC_□(1 - χ)Q'_□G'_□1_Y`, bounded in the local sequence and
 read in the given one. -/

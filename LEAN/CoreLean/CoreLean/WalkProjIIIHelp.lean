@@ -27,7 +27,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 /-- **A source restricted to the blocks of `Ys` is the sum of its pieces**: if `[Ag]_y ≤ Ka_y^pe^{-κd(y, y'')}g_s` for
 `y ∈ Xo` and the sources `g` supported in the block of a point `y'' ∈ Ys` with `|g| ≤ g_s`, then `1_{Xo}A1_{Ys}` has the
 block bound `(K, p, κ)` from `Ys` to `Xo`. -/
@@ -158,7 +157,6 @@ lemma CqD_EB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Sequ
       show (CqD hM hR hq hme heM hG U ν) z = 0 from dif_neg hzT]
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The bound of `C - C_□` as a block bound of data from `□` to `□`**: from the bound of (ii) for the data `Eν = ν`
 supported in `□`, with the factor `√N` of `π`. -/

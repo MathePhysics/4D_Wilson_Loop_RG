@@ -199,8 +199,6 @@ lemma torus_ge {n h i j : ℕ} (hij : i < j) (hn : 3 * Lz h ^ (j - i) ≤ (n : �
   have hL : Lz h = 2 * h + 1 := rfl
   have : ((6 * h + 3 : ℕ) : ℤ) ≤ n := by push_cast; linarith
   exact_mod_cast this
-
-set_option maxHeartbeats 2000000 in
 /-- The plaquette bounds of `cor:axial-straight` at the scales `i < j`, from the bound at the finest scale:
 if `|M^0(U)(∂p) - id| ≤ α(η/a_j)² = αL^{-2j}` for the plaquettes of `T^{(0)}` with corners in `𝖡`, and the
 fields `V_i` are the iterated averages on the bonds of `T^{(i)}` in `𝖡`, then `‖V_i(∂p) - id‖ ≤

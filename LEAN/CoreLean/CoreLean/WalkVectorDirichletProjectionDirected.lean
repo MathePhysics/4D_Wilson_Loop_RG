@@ -44,8 +44,6 @@ def ScalarProjectionRows (U : Config N (SequenceAverages.N0 S))
       BB (aB T) (dB T) (show Module.End ℂ (Site (SequenceAverages.N0 T) → Mat) from
         DfwL S U κ * Pl * DbwL S U ν)
         (nrmB T) (nrmB T) Finset.univ Finset.univ bL (-2) ρ
-
-set_option maxHeartbeats 2400000 in
 /-- The two restrictions of the physical vector projection difference satisfy
 the same order-minus-two kernel bound with the inverse cube size gain. -/
 theorem vector_dirichlet_projection_difference_bilateral_BB

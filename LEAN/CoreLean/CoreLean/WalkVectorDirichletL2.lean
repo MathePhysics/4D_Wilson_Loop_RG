@@ -18,8 +18,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 4000000 in
 -- The left projection is already included in each factor bound.
 /-- The compressed remainder and its transpose have exponential
 single-block bounds. The same estimates give the half contraction in

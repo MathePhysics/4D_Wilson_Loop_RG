@@ -43,9 +43,6 @@ def ScalarWalkL2Claims (V : Config N (SequenceAverages.N0 S)) (C_w B δ_sf : ℝ
       (WalksG.IsLow (ptsB hM hR) (dB S) l p y Dω →
         nrm2 S (W (Dd s V κ f)) y ≤ B * aB S y * P ∧
         nrm2 S (W (Dd s V κ (Dd t V ν f))) y ≤ B * P)
-
-set_option maxRecDepth 5500 in
-set_option maxHeartbeats 6300000 in
 /-- The shared step and rate give all six block (L^2) estimates.
 The spacing comparison absorbs the source weight in the scalar chain. -/
 theorem scalar_dirichlet_walk_plain_L2 (V : Config N (SequenceAverages.N0 S))

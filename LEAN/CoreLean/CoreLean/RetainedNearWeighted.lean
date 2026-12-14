@@ -441,9 +441,13 @@ end PerX
 
 universe u v
 
-/-- **Step 1 of the proof of `lem:near-cancellation`**, `eq:near-cancellation-weighted`. -/
+/-- The number `C₁` of `weighted`. -/
+noncomputable def weightedC (δ : ℝ) : ℝ :=
+  max (shellC (δ / 4)) 1 ^ 3 * ((Nat.factorial 12 : ℝ) * (8 / δ) ^ 12 * Real.exp (δ / 2)) * Real.exp (1 / 2)
+
+/-- **Step 1 of the proof of `lem:near-cancellation`**, `eq:near-cancellation-weighted`, with `C₁ = weightedC δ`. -/
 theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    ∃ C1 > 0, ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
+    ∃ C1 > 0, C1 = weightedC δ ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
       [DecidableEq Ed] {Γ : NCGraph q R Ed} {ι : Type v} [Fintype ι] {r CΦ Φ0 ϑ : ℝ} {Xs : ι → Set P}
       {Wf : ι → V hG Ed → ℂ} {Φx : ι → ℝ}, NCHyp hG Γ δ r CΦ Φ0 ϑ Xs Wf Φx → 2 ≤ R → 0 ≤ CΦ → 0 < r →
       ∀ {x : Z4}, lpt x ∈ cube q R → ∀ (b0 : BondQ q R), b0.1.1 = x → ∀ (ξ : gc hG) {k : ℕ}, k ≤ 3 →
@@ -454,12 +458,12 @@ theorem weighted {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
       ‖iteratedFDeriv ℂ (k + 1) (Wsum Wf) B'' (Fin.cons (Pi.single (Γ.bond b0) ξ) F)‖ ≤
         C1 * (CΦ / r) ^ (k + 1) * Φ0 * ‖ξ‖ *
           (∏ i, f i + (ϑ + Real.exp (-δ * R / 64)) * ∏ i, (f i + f' i)) := by
-  obtain ⟨S, hS0, hS⟩ := shell_sum (κ := δ / 4) (by positivity)
+  obtain ⟨S, hS0, hSe, hS⟩ := shell_sum (κ := δ / 4) (by positivity)
   set S' := max S 1
   set Ce := (Nat.factorial 12 : ℝ) * (8 / δ) ^ 12 * Real.exp (δ / 2)
   have hS'1 : 1 ≤ S' := le_max_right _ _
   have hCe : 0 < Ce := by positivity
-  refine ⟨S' ^ 3 * Ce * Real.exp (1 / 2), by positivity, ?_⟩
+  refine ⟨S' ^ 3 * Ce * Real.exp (1 / 2), by positivity, by unfold weightedC; rw [← hSe], ?_⟩
   intro N G hG q R Ed _ _ Γ ι _ r CΦ Φ0 ϑ Xs Wf Φx H hR hC hr x hx b0 hb0 ξ k hk B'' hB'' F f f' p hf hf' hp
     hin hout
   have hS' : ∀ (n : ℕ) {A : ℝ}, 0 ≤ A →

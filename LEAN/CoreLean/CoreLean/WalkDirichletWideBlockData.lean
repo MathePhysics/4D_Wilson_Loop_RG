@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 5000000 in
 /-- Common thresholds for the retained block inverse and the scalar
 frames and block inverses on all clipped cubes. -/
 theorem retained_scalar_projection_block_data (G : GaugeGroup N) (hGc : IsClosed G.mats)

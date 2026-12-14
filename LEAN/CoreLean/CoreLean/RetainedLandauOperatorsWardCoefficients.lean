@@ -68,9 +68,6 @@ private theorem first_coefficient_of_ray {F : Chart → ℂ} (B : Chart)
   exact (hF.hasFDerivAt.comp_hasDerivAt_of_eq 0 hl (zero_smul ℂ B).symm).unique hc
 
 attribute [local irreducible] retainedLandauChartAction Ward.expI action
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- Match the chart derivative with the derivative of the physical action.
 /-- The first differential of the chart action is the physical current. -/
 theorem retainedLandauChart_first (a : ℂ) (hG : G.LieInput) (ha : a ≠ 0)
@@ -138,8 +135,6 @@ private theorem second_coefficient_of_ray {F : Chart → ℂ} (B : Chart)
     simp only [P, zero_mul, add_zero] at he
     linear_combination 2 * he
   exact hg2.symm.trans he'
-
-set_option maxRecDepth 4096 in
 /-- The diagonal second differential of the chart action is the
 quadratic form of the physical Hessian. -/
 theorem retainedLandauChart_second_diag (a : ℂ) (hG : G.LieInput) (ha : a ≠ 0)
@@ -166,8 +161,6 @@ theorem retainedLandauChart_second_diag (a : ℂ) (hG : G.LieInput) (ha : a ≠ 
   obtain ⟨C, hC⟩ := action_expansion_hessOp a hG ha hV hA
   have hFC : AnalyticOnNhd ℂ F (Metric.ball (0 : Chart) r) := hF
   exact second_coefficient_of_ray B hr hFC _ _ _ C h₀ h₁ (fun s hs => by rw [he]; exact hC s hs)
-
-set_option maxRecDepth 4096 in
 /-- The second differential of the chart action is the physical
 bilinear Hessian on complexified Lie-valued fields. -/
 theorem retainedLandauChart_second (a : ℂ) (hG : G.LieInput) (ha : a ≠ 0)
@@ -202,9 +195,6 @@ theorem retainedLandauChart_second (a : ℂ) (hG : G.LieInput) (ha : a ≠ 0)
     map_add, pair1_add_left, pair1_add_right, pair1_add_right, ← hΔSym] at hAB
   change H ![X,Y] = pair1 a A (Δ B)
   linear_combination hAB / 2
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- Compare the chart endpoint generators with the physical defects.
 /-- The first two physical Ward identities at the actual current.
 The mixed identity relates the physical Hessian on a gauge direction

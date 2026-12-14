@@ -137,7 +137,6 @@ theorem Gp_grad_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup
   rw [hn]
   exact mul_le_mul_of_nonneg_left ((hs_proj_le hG _).trans hv) (SequenceAverages.a0_pos S).le
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` with `∇^*` in the place of `∇` (`‖ζ∇^*G'λ‖_β`), on the
 torus** (`SFBHyp.holder_Dbw`, `Dbw_scale`, `Dbw_comm_pi`). -/
 theorem Gp_holder_Dbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -241,7 +240,6 @@ theorem Gp_holder_Dbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gaug
 open PartitionUnity RegularAverages AxialStraightLattice BoxGeometry ConcretePairing SequenceOperators
   CompressedInverse
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` for `G'∇^*`, on the torus**: for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ_μ| ≤ Γ`, `‖ζG'D^*_𝐔λ‖_β ≤ a₀√N(a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{-(7/8)δd(y, y')}Γ`. -/
 theorem Gp_holder_Dstar_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -337,7 +335,6 @@ theorem Gp_holder_Dstar_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
         mul_le_mul_of_nonneg_left key hKv
     _ = _ := by ring
 
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(v), the interchanged form `‖ζG'∇λ‖_β`, on the torus**: for `λ = (λ_μ)` supported in `Δ̃(y')`
 with `|λ_μ| ≤ Γ`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` at the spacing `a₀`, and `ζ` supported in `Δ̃(y)`,
 `‖ζG'∇λ‖_β ≤ N_{cb}a₀√N(a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{(7/8)δ(8L² + L + 4)}e^{-(7/8)δd(y, y')}·2Γ`. -/
@@ -480,7 +477,6 @@ theorem Gp_holder_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
         have := card_blocks_near S H.hRM8 y'
         simp only [Ncb]; linarith
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` for `∇G'`, on the torus.** -/
 theorem Gp_holder_grad_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -593,7 +589,6 @@ theorem Gp_holder_grad_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gau
         mul_le_mul_of_nonneg_left key hKh
     _ = _ := by ring
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` for `G'`, on the torus**: for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ| ≤ Γ` and the modulus `Λ_m` at the exponent `β` and the scale `j'`, with the differences at the
 spacing `a₀`, `‖ζD_{𝐔,ν}G'D^*_𝐔λ‖_β ≤ N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{-(7/8)δd(y, y')}(Λ_m + Γ)`. -/
@@ -662,7 +657,7 @@ theorem Gp_holder_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : G
   set E := Real.exp (-phiY S δ y' y)
   have hE : E = Real.exp (-(δ * S.dF y y')) := rfl
   have hE7 : E ≤ Real.exp (-(7 / 8 * δ * S.dF y y')) := by
-    rw [hE]; exact Real.exp_le_exp.2 (by have := S.dF_nonneg y y'; nlinarith)
+    rw [hE]; exact Real.exp_le_exp.2 (by have hd := S.dF_nonneg y y'; nlinarith only [hd, hδ])
   set E7 := Real.exp (-(7 / 8 * δ * S.dF y y'))
   have hcs : 0 ≤ Csc S N := by unfold Csc; positivity
   obtain ⟨hC2, -, -⟩ := consts_nonneg S hδ.le hcs (by positivity : (0 : ℝ) ≤ 4 * N * (S.L : ℝ) ^ 4) H.hα0
@@ -691,7 +686,9 @@ theorem Gp_holder_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : G
     calc (Λm + 2 * Γ) * E ≤ 2 * (Λm + Γ) * E7 := mul_le_mul this hE7 hE0 (by positivity)
       _ = _ := by ring
   have hΓ7 : Γ * E7 ≤ (Λm + Γ) * E7 := by
-    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y')); nlinarith
+    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y'))
+    have k := mul_nonneg hΛm this.le
+    linarith only [k]
   refine le_trans (mul_le_mul_of_nonneg_left hsec hN0) ?_
   rw [hM0]
   have hr : 0 ≤ ((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ jj y) ^ β := by positivity
@@ -751,7 +748,6 @@ theorem Gp_holder_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : G
         linear_combination (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ jj y) ^ β * ((Zβ + Zi) *
           (K2h S N δ α₁ β * E7 * (Λm + Γ)))) * hNN
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` for `G'` with `∇^*` in the place of the left `∇`, on
 the torus** (`(2 + 8α₁L²)` times the bound of `Gp_holder_second_dir`; `SFBHyp.holder_second_bw`): for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ| ≤ Γ` and the modulus `Λ_m` at the exponent `β` and the scale `j'`, with the differences at the
@@ -821,7 +817,7 @@ theorem Gp_holder_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
   set E := Real.exp (-phiY S δ y' y)
   have hE : E = Real.exp (-(δ * S.dF y y')) := rfl
   have hE7 : E ≤ Real.exp (-(7 / 8 * δ * S.dF y y')) := by
-    rw [hE]; exact Real.exp_le_exp.2 (by have := S.dF_nonneg y y'; nlinarith)
+    rw [hE]; exact Real.exp_le_exp.2 (by have hd := S.dF_nonneg y y'; nlinarith only [hd, hδ])
   set E7 := Real.exp (-(7 / 8 * δ * S.dF y y'))
   have hcs : 0 ≤ Csc S N := by unfold Csc; positivity
   obtain ⟨hC2, -, -⟩ := consts_nonneg S hδ.le hcs (by positivity : (0 : ℝ) ≤ 4 * N * (S.L : ℝ) ^ 4) H.hα0
@@ -850,7 +846,9 @@ theorem Gp_holder_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
     calc (Λm + 2 * Γ) * E ≤ 2 * (Λm + Γ) * E7 := mul_le_mul this hE7 hE0 (by positivity)
       _ = _ := by ring
   have hΓ7 : Γ * E7 ≤ (Λm + Γ) * E7 := by
-    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y')); nlinarith
+    have := Real.exp_pos (-(7 / 8 * δ * S.dF y y'))
+    have k := mul_nonneg hΛm this.le
+    linarith only [k]
   refine le_trans (mul_le_mul_of_nonneg_left hsec hN0) ?_
   refine le_trans (le_of_eq (mul_left_comm _ _ _)) ?_
   refine mul_le_mul_of_nonneg_left ?_ (by have := H.hα0; positivity)
@@ -912,7 +910,6 @@ theorem Gp_holder_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
         linear_combination (((S.L : ℝ) ^ S.k / (S.L : ℝ) ^ jj y) ^ β * ((Zβ + Zi) *
           (K2h S N δ α₁ β * E7 * (Λm + Γ)))) * hNN
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` with the source-side `∇` in the place of `∇^*`, on the
 torus**: `‖ζD_{𝐔,ν}G'Σ_μD_{𝐔,μ}λ_μ‖_β ≤ N_W·N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{(7/8)δ(16L² + L)}e^{-(7/8)δd(y, y')}
 (Λ_w + 2G_b)` (FINDINGS F504; `src_fw_decomp`, `Gp_holder_second_dir` for each piece). -/
@@ -989,7 +986,6 @@ theorem Gp_holder_second_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G 
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hRM1 y') hT0
 
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` with `∇^*` on the left and `∇` on the source, on the
 torus** (`(2 + 8α₁L²)` times the bound of `Gp_holder_second_fw_dir`; `Gp_holder_second_bw_dir` for each piece): `‖ζD_{𝐔,ν}G'Σ_μD_{𝐔,μ}λ_μ‖_β ≤ N_W·N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{(7/8)δ(16L² + L)}e^{-(7/8)δd(y, y')}
 (Λ_w + 2G_b)` (FINDINGS F504; `src_fw_decomp`, `Gp_holder_second_dir` for each piece). -/
@@ -1066,7 +1062,6 @@ theorem Gp_holder_second_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hRM1 y') hT0
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged first group `‖h∇^*G'λ‖₂`, `‖h∇^*G'∇^*λ'‖₂`, on the torus**, the
 differences at the spacing `a₀`. -/
 theorem Gp_l2_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1178,7 +1173,6 @@ theorem Gp_l2_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
     simp only [e4]
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇^*∇λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1237,7 +1231,6 @@ theorem Gp_l2_dual_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
 
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇∇^*λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_fwbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1296,7 +1289,6 @@ theorem Gp_l2_dual_fwbw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
 
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖hG'∇∇λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, the differences at the spacing `a₀`. -/
 theorem Gp_l2_dual_fwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1354,7 +1346,6 @@ theorem Gp_l2_dual_fwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
   rw [e]
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖hG'∇^*∇^*λ‖₂`, on the torus**: for `λ = (λ_{κν})` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖hG'Σ_{κ,ν}D^*_κD^*_νλ_{κν}‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δd(y, y')}‖λ‖₂`, the
 differences at the spacing `a₀`. -/
@@ -1412,7 +1403,6 @@ theorem Gp_l2_dual_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGr
   rw [e]
   exact mul_le_mul_of_nonneg_left (hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the interchanged form `‖h∇^*G'∇λ‖₂` on the torus**: for `λ = (λ_μ)` supported in
 `Δ(y')`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` and `∇^*u = (D^*_{𝐔,ν}u)_ν` at the spacing `a₀`, and `h` supported in `Δ(y)`. -/
 theorem Gp_l2_fw_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1466,7 +1456,6 @@ theorem Gp_l2_fw_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeG
   simp only [e2]
   exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the interchanged source `‖hG'∇λ‖₂`, `‖h∇G'∇λ‖₂`, on the torus**: for `λ = (λ_μ)`
 supported in `Δ(y')`, `∇λ = Σ_μD_{𝐔,μ}λ_μ` at the spacing `a₀`, and `h` supported in `Δ(y)`. -/
 theorem Gp_l2_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -1546,7 +1535,6 @@ theorem Gp_l2_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGrou
     simp only [e2]
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vi), the second group with `∇^*` on the left, for `G'` on the torus**: for `λ` supported in
 `Δ(y')` and `h` supported in `Δ(y)`, `‖h∇^*∇G'λ‖₂`, `‖h∇∇^*G'λ‖₂`, `‖h∇^*∇^*G'λ‖₂ ≤
 ‖h‖_∞K₂^{L²,b}e^{-(7/8)δd(y, y')}‖λ‖₂`, the differences at the spacing `a₀`. -/
@@ -1646,7 +1634,6 @@ theorem Gp_l2_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Ga
     simp only [e5]
     exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun κ _ => Finset.sum_le_sum fun ν _ => hproj2 _) (sq_nonneg _)
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(vi), the second group, `‖h∇∇G'λ‖₂`, on the torus**: for `λ` supported in `Δ(y')` and `h`
 supported in `Δ(y)` with `|h| ≤ ‖h‖_∞`, `‖h∇∇G'λ‖₂ ≤ ‖h‖_∞K₂^{L²}e^{-(7/8)δd(y, y')}‖λ‖₂`, the differences at the
 spacing `a₀` (`C_* = 4NL⁴ + 72L`, `C_𝒩 = 4NL⁴`). -/
@@ -1915,7 +1902,6 @@ theorem Gp_second_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGro
   refine (hs_proj_le hG _).trans ?_
   rw [hs]; exact h2
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with `∇^*` in the place of the left `∇`, on the torus**:
 `|(D^*_{𝐔,ν}G'∇^*λ)(x)| ≤ 2e^{(7/8)δ(L+4)}C₂ₙ(Λ_m + G_b)e^{-(7/8)δd(y, y')}` (`Gp_second_dir` at `x - e_ν`,
 `bw_of_fw_hs`). -/
@@ -1950,7 +1936,6 @@ theorem Gp_second_bw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
     (fun y₁ hy₁ x₁ hx₁ => (h S rfl hRM hn hGG ΩD H hwide hRMb hRMs4 hsmallT hXc hαc hy₁ hy' hx₁ hGb hΛm hβ0 hβ1 hsupp hbd hmod
       ν).trans (le_of_eq (by ring))) hy hx
 
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with the source-side `∇` in the place of `∇^*`, on the torus**:
 for `λ = (λ_μ)` supported in `Δ̃(y')` with `|λ| ≤ G_b` and the modulus `Λ_m` at the exponent `β ≤ 1/2` and the scale
 `j'`, and `x ∈ Δ(y)`, with the differences at the spacing `a₀`,
@@ -2036,7 +2021,6 @@ theorem Gp_second_fw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : Gauge
 
 
 
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with `∇^*` on the left and `∇` on the source, on the torus**
 (`Gp_second_fw_dir` at `x - e_ν`, `bw_of_fw_hs`). -/
 theorem Gp_second_bwfw_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :

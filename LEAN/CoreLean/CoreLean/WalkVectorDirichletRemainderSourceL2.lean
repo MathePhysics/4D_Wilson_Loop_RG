@@ -50,8 +50,6 @@ noncomputable def vectorDirichletDifferentiatedRemainderConstant (S : SeqDom) (N
     (C₁ C₂ Kq ω ρ Cv r b bG bL cS cT : ℝ) : ℝ :=
   vectorDirichletDifferentiatedRemainderCoeff S.L N C₁ C₂ Kq ω ρ Cv r b bG bL cS cT
     (Real.log S.L / ((S.R * S.L ^ S.mM : ℕ) : ℝ))
-
-set_option maxHeartbeats 1000000 in
 /-- Replacing the actual spacing loss by an upper bound increases the
 differentiated remainder coefficient as long as the decay gap is positive. -/
 theorem vector_dirichlet_differentiated_remainder_coeff_mono
@@ -70,8 +68,6 @@ private theorem block_exp_sum_weaken (T : SeqDom) {r t c : ℝ} (hrt : r ≤ t)
     ∑ z : Bp T, Real.exp (-(t * T.dF y.1 z.1)) ≤ c :=
   (Finset.sum_le_sum fun z _ =>
     Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right hrt (T.dF_nonneg _ _)))).trans h
-
-set_option maxHeartbeats 4200000 in
 -- The source and output estimates use one common rate after both spacing transfers.
 /-- The actual compressed vector remainder applied to a physical
 backward difference on one original source block. The local Green

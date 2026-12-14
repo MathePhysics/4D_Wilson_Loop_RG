@@ -15,8 +15,6 @@ open scoped Matrix.Norms.L2Operator
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2800000 in
 -- The separation estimate compares the local scale with the global predecessor layer.
 /-- The first positive domain of a local walk sequence lies in the first
 positive domain of the given sequence. -/
@@ -52,8 +50,6 @@ theorem cube_first_layer_subset {q : (WalkBridge.toScales S hM hR).Idx}
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2400000 in
 /-- The local real gauge and the regular complex field on a clipped cube. -/
 theorem clipped_cube_data_of_agree (G : GaugeGroup N) (hG : G.LieInput)
     (hwide : WideDom S (S.ef ⁻¹' ΩD)) (he : 2 ≤ e)
@@ -104,8 +100,6 @@ theorem clipped_cube_data_of_agree (G : GaugeGroup N) (hG : G.LieInput)
     · exact near_mem_tcube hM hR hme heM (r := 0) hq' (hnear x hx)
         ((dinf_add_unit x μ).trans (by omega))
   exact ⟨hW, B, u, huG, hBc, hregD, hU⟩
-
-set_option maxHeartbeats 3600000 in
 -- The clip is wide for the local sequence, and the frame is restricted to it.
 /-- The clipped scalar frame and its gauge agreement on the bonds
 starting near the retained domain. -/
@@ -155,8 +149,6 @@ theorem clipped_scalar_frame_and_bonds (G : GaugeGroup N) (hGc : IsClosed G.mats
     let y : Site (SequenceAverages.N0 S) := x
     exact congrArg (fun A : Mat => u y * expU (Complex.I • A) *
       (u (y + unit (SequenceAverages.N0 S) μ))⁻¹) ht.symm
-
-set_option maxHeartbeats 3600000 in
 -- The clip is wide for the local sequence, and the frame is restricted to it.
 /-- The frame and the local inverse on a clipped cube follow from the same
 smallness on the enlarged cube as in the torus calculation. -/
@@ -208,8 +200,6 @@ theorem clipped_scalar_frame_of_small_on (G : GaugeGroup N) (hGc : IsClosed G.ma
   refine ⟨m₀, hm₀, a, ha, ?_⟩
   intro S hSL hM hR e m' hme heM he hm hRe ΩD hD hwide U
   exact hframe S hSL hM hR hme heM he hm hRe hD hwide U U (fun _ _ _ => rfl)
-
-set_option maxHeartbeats 3600000 in
 -- The uniform threshold is passed to the clipped cube remainder on the fine operator space.
 /-- A large enough block size makes the concrete Dirichlet scalar remainder
 strictly contractive, once the configuration is small on the enlarged
@@ -317,8 +307,6 @@ theorem scalar_dirichlet_remainder_of_small_on (G : GaugeGroup N) (hGc : IsClose
   refine ⟨m₀, m_w, hm₀, a, B, ha, hB, ?_⟩
   intro S hSL hM hR e m' hme heM he hm hRe hm₃ hmw ΩD hD hwide hsum U
   exact hwalk S hSL hM hR hme heM he hm hRe hm₃ hmw hD hwide hsum U U (fun _ _ _ => rfl)
-
-set_option maxHeartbeats 2400000 in
 /-- The scalar series on a wide Dirichlet domain with wide-class
 regularity on a region containing the lifted walk boxes. -/
 theorem scalar_dirichlet_series_of_wide_on (G : GaugeGroup N) (hGc : IsClosed G.mats)

@@ -6,8 +6,6 @@ import CoreLean.WalkVectorDirichletMixedHolderConstants
 namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SFBox SFLocal
-
-set_option maxHeartbeats 3300000 in
 /-- The transposed Hölder coefficient is uniform in the geometry once the
 transposed step constant is expressed as a fixed numerator over the block size. -/
 theorem exists_uniform_scalar_transpose_walk_coeff (R : SeqDom) (N : ℕ)

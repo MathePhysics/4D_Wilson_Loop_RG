@@ -50,9 +50,6 @@ theorem retainedKernel_norm_le_iff_hs {G : GaugeGroup N} (hG : G.LieInput)
     intro u
     rw [hNorm (T u), hNorm u, mul_left_comm C]
     exact mul_le_mul_of_nonneg_left (h u) hN.le
-
-set_option maxRecDepth 4096 in
-set_option synthInstance.maxHeartbeats 650000 in
 -- The factor N cancels from the squared norm and the real trace pairing.
 /-- A lower bound in the normalised physical trace pairing gives the
 complex coercivity used by the inverse theorem. -/
@@ -83,8 +80,6 @@ theorem retainedKernel_coercive {ι : Type*} [Fintype ι] [DecidableEq ι] {G : 
   change γ * ((N : ℝ) * _) ≤ Complex.re ((N : ℂ) * _)
   rw [show (N : ℂ) = ((N : ℝ) : ℂ) by norm_cast, Complex.re_ofReal_mul, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (hPos μ hμ) (Nat.cast_nonneg N)
-
-set_option maxHeartbeats 2200000 in
 -- Use the abstract operator estimate on a point-source column.
 private theorem retainedKernel_inverse_entries {ι B V : Type*} [Fintype ι] [DecidableEq ι]
     [PseudoMetricSpace B] [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
@@ -113,10 +108,6 @@ private theorem retainedKernel_inverse_entries {ι B V : Type*} [Fintype ι] [De
   have hu : kerApply (T₀ + T₁) u = single p w :=
     LinearMap.congr_fun (Ring.mul_inverse_cancel T hUnit) (single p w)
   simpa only [retainedKernelEntry_apply, neg_mul] using hInv c p u w hu
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3800000 in
-set_option synthInstance.maxHeartbeats 650000 in
 /-- The exact physical rate follows from the four-times-c₁ row sum for the index set. -/
 theorem retained_kernel_inverse_of_rows {G : GaugeGroup N} (hG : G.LieInput)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (firstEnd : ι → Bp S)

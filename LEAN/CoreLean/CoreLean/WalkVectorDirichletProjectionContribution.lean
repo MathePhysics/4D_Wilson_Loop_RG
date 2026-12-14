@@ -21,8 +21,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 1900000 in
 -- On an active cube the retained operator is the physical clipped operator.
 /-- Identify the Green operator of an active walk cube with its clipped
 physical inverse. -/
@@ -45,7 +43,6 @@ theorem vectorCubeGreen_active (U : Config N (SequenceAverages.N0 S))
   exact congrArg (fun D : Op => cinv (piF1 hG C) D) hΔ
 
 open scoped Classical in
-set_option maxHeartbeats 4000000 in
 -- The cutoffs restrict both sites to blocks that agree with the clipped sequence.
 /-- The local vector Green operator between retained cutoffs has a
 second-order profile on the blocks of the given sequence. -/
@@ -206,7 +203,6 @@ private theorem vector_block_norm_nonneg (v : Forms) (y : Bp S) : 0 ≤ nrmB1 S 
   Finset.sum_nonneg fun μ _ => nrmB_nonneg (v μ) y
 
 open scoped Classical in
-set_option maxHeartbeats 2200000 in
 -- The block partition is applied to each component of the initial source.
 /-- The quadratic cutoff Green profile extends from one block to the
 vector block seminorm. -/
@@ -260,7 +256,6 @@ theorem vector_cutoff_green_BB (U : Config N (SequenceAverages.N0 S))
   split_ifs <;> ring
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 -- The cutoff selects just the intermediate block window of the projection difference.
 /-- The forward projection-difference contribution to the vector
 remainder has block order zero. The physical spacing factors cancel. -/
@@ -339,7 +334,6 @@ theorem vector_projection_difference_contribution_bound
   rw [hHV]
 
 open scoped Classical in
-set_option maxHeartbeats 3600000 in
 -- Outside the cube both projections contribute, with the gain from the stencil distance.
 /-- The unmasked forward projection-difference contribution to the
 vector remainder has order zero on every output block. -/

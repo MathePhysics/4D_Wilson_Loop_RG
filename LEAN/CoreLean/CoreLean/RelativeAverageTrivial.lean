@@ -188,8 +188,6 @@ lemma holG_oneC_zero (y : Site n) (h : ℕ) (x : Pts h) (Γ : Ords (offP h x)) :
 /-- The paths of `𝐆(y, x)` with their sums, as a family over the enumeration. -/
 def bsG (y : Site n) (h : ℕ) (x : Pts h) (i : Fin (nG h x)) : (Fin 4 → Site n → Mat) →L[ℂ] Mat :=
   BsumL (N := N) (stair y (offP h x) (ordG h x (enumG h x i)) 0)
-
-set_option maxHeartbeats 1000000 in
 /-- **The linear part of the transport at `id`**: `e^{iB}(y, x) = id + i·mean_Γ B(Γ) + O(B²)`. -/
 theorem hasFDerivAt_trans_one (y : Site n) (h : ℕ) (x : Pts h) :
     HasFDerivAt (fun B => ((trans (moveC (oneC (N := N)) B) y h x : GLN) : Mat))

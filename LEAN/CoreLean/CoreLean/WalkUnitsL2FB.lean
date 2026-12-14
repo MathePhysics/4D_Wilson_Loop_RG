@@ -83,8 +83,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The `L²` bound of `G'D^*_ρ`** for sources supported in `Δ(y')`. -/
 theorem l2_bw_one {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -150,8 +148,6 @@ theorem l2_bw_one {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
   have hpos1 : 0 ≤ (T.L : ℝ) ^ (T.toDomSeq).sc y * Real.exp (2 * δ) * Real.exp (-(δ * T.dF y y')) * Hw := by
     positivity
   exact mul_le_mul_of_nonneg_left hW0 hpos1
-
-set_option maxHeartbeats 6400000 in
 /-- **The `L²` bound of `G'` for sources supported in `Δ(y') + e_ρ`.** -/
 theorem l2_shift_neg {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -239,8 +235,6 @@ lemma l2_shift_src_neg {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
   calc Real.sqrt _ ≤ Real.sqrt ((2 * m1) ^ 2 * ∑ x, hs2 (lam x)) := Real.sqrt_le_sqrt hle
     _ = 2 * m1 * Real.sqrt (∑ x, hs2 (lam x)) := by
       rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
-
-set_option maxHeartbeats 6400000 in
 /-- **`lem:walk-units`(iv), `‖gFD^*_{𝐔,ρ}λ‖₂`**, in the frame, with `|∂_ρh| ≤ m₁` everywhere. -/
 theorem L2_FD_bw {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}

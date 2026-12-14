@@ -81,8 +81,6 @@ theorem level_size (S : SeqDom) {j : ℕ} (hj : j < S.k) :
   have h3 := S.three_le_L
   rw [nn, ← L_eq]
   nlinarith only [hL, h3, hPow]
-
-set_option maxHeartbeats 1050000 in
 -- Supply the scaled plaquettes on the parent block and the exact next-bond average.
 /-- The actual downward estimate on an interior parent chain. The fine
 averaging regions lie in the penultimate domain of the chain. -/

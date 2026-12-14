@@ -42,8 +42,6 @@ private theorem background_layer_data_real (hG : G.LieInput) {U : Cfg}
   dsimp only
   rw [hA]
   exact hNear.2.2.2.2.2.2.1.2
-
-set_option maxRecDepth 4096 in
 /-- The physical background field at the common p27, p25 and nearby
 critical charts, with the original p6 orbit for each real move. -/
 theorem retained_background_field_at (hG : G.LieInput) (hGc : IsClosed G.mats)

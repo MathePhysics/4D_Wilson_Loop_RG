@@ -147,8 +147,6 @@ theorem base_exponents_at_mean (V : Config N n) (y : Site n) (h : ℕ)
     rw [LogM_exp (by rw [norm_I_smul']; linarith [log_two_gt_eighth]), smul_eq_zero] at hh
     exact hh.resolve_left Complex.I_ne_zero
   exact ⟨X, hX, hHol, hMean⟩
-
-set_option maxHeartbeats 1200000 in
 -- Construct the path exponent family and check the two anchors of the same mean.
 /-- The change under a complex move has exponent bounded by
 (96Lε), and its first-relative exponents are in the covariance domain. -/

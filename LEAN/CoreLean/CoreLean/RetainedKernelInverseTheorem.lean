@@ -25,9 +25,6 @@ theorem retainedKernel_sum_centers_half {δ : ℝ} (hδ : 0 < δ)
   rw [← S.sum_detB_ef k, ← Finset.sum_coe_sort (detB S.toDomSeq)] at h
   have hRate : (1 / 2 : ℝ) * (δ / 2) = δ / 4 := by ring
   simpa only [k, hRate, dB, S.dF_eq] using h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Both index sets have the required four-times-c₁ row bound.
 /-- The inverse-entry bound with the manuscript rate and coefficient on
 determining-site subsets and on the positive layer bonds. -/

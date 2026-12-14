@@ -147,7 +147,6 @@ def AxialOneBlockSmallnessAt (G : GaugeGroup N) (h : ℕ) (t : TransportRule) (c
       ‖((V.val ⟨ofs z m, ν, true⟩ * (V₀.val ⟨ofs z m, ν, true⟩)⁻¹ : GLN) : Mat)
         - 1‖ ≤ 59 * Real.sqrt N * α₀
 
-set_option maxHeartbeats 1200000 in
 -- Specialise the lattice one-block estimate to the same canonical path families.
 theorem retained_axial_smallness_one_block [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) : ∃ cax : ℝ, 0 < cax ∧ ∀ t, AxialOneBlockSmallnessAt G h t cax := by
@@ -215,7 +214,6 @@ theorem retained_axial_smallness_one_block [NeZero N] (G : GaugeGroup N) (hG : I
   dsimp only [β]
   rw [show 59 * L ^ 2 * (Real.sqrt N * a) = 59 * Real.sqrt N * (a * L ^ 2) by ring, haL]
 
-set_option maxHeartbeats 1000000 in
 -- Instantiate the two lattice endpoint estimates with the canonical path families.
 theorem retained_axial_smallness [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) : ∃ cax : ℝ, 0 < cax ∧ ∀ t, AxialSmallnessAt G h t cax := by

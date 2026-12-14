@@ -139,8 +139,6 @@ lemma exp_shift_le (hd_tri : ∀ x y z, d x z ≤ d x y + d y z) {ε : ℝ} (hε
   refine Real.exp_le_exp.2 ?_
   have := mul_le_mul_of_nonneg_left (hd_tri y₀ x z) hε
   nlinarith
-
-set_option maxHeartbeats 1600000 in
 /-- **The chain kernel with a last factor whose bound grows like `e^{εd(y₀, ·)}`**, at the rate `δ - ε`. -/
 lemma chain_apply_lastw (hn : ∀ v y, 0 ≤ nrm v y) (hd : ∀ y y', 0 ≤ d y y')
     (hd_tri : ∀ x y z, d x z ≤ d x y + d y z) (E Lst : D → V → V) {b ε : ℝ} (hb : 0 ≤ b) (hε : 0 ≤ ε)

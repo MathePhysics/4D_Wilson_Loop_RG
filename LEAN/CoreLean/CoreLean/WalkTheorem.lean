@@ -40,8 +40,6 @@ lemma hsum_inst (S : SeqDom) (hRM : (S.toContSeq).r1 (7 / 16) (dsf0 S) ≤ ((S.R
   simp only [e]
   rw [Finset.sum_coe_sort (detB S.toDomSeq) (fun z => Real.exp (-(7 / 16 * dsf0 S * S.dF x.1 z)))]
   exact S.summation_fine (by norm_num) (dsf0_pos S) hRM x.2
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks` for `G'` of the fine model**: the walk expansion of `Δ'_𝖺(𝐔)^{-1}` with its bounds, for a configuration
 small on every cube `□̃⁵`, `□ ∈ 𝒟`, when `M` is large (`48(C_w/L^{m_M})c₁ < 1`). -/
 theorem walks_Gp [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -182,8 +180,6 @@ lemma Cw_mono (S : SeqDom) {α α' : ℝ} (hαα : α ≤ α') (C1 C2 : ℝ) (hC
   have hk : 0 ≤ 8 * (776 * max C1 3 * S.L + 3) * S.L * Real.sqrt N * (2 * S.L * Real.exp (7 / 8 * dsf0 S * (S.L + 4))) := by
     positivity
   nlinarith [mul_le_mul_of_nonneg_left hg hk]
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(i)–(iii) for `G'` of the fine model, with the threshold of the block size**: there are `m₀`, `a > 0`,
 `m_w`, and constants `C₁`, `C₂` (of the profile of the partition of unity) such that for every sequence with `L`,
 `m_M ≥ max(3, m_w)`, and the parameters of the local sequences, and every configuration small on every `□̃⁵` with

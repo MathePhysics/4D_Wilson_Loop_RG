@@ -27,8 +27,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 4800000 in
 -- The local inverse and the commutator use the dependent cube sequence.
 /-- The retained inverse and commutator factor read only the bonds
 with both ends in the fifth enlarged cube. -/
@@ -117,8 +115,6 @@ theorem scalar_dirichlet_factor_local (U V : Config N (SequenceAverages.N0 S))
     · exact (dirichlet_scalar_commutator_vanish hM hR hD U q v x hxQ).trans
         (dirichlet_scalar_commutator_vanish hM hR hD V q v x hxQ).symm
   · rfl
-
-set_option maxHeartbeats 2400000 in
 -- The list of compressed factors uses the configuration only on the listed cubes.
 /-- Agreement on the bonds of the union of fifth enlarged cubes
 gives the same concrete scalar walk operator. -/

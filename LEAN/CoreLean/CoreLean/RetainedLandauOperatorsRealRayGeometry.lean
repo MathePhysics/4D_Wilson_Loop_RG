@@ -81,9 +81,6 @@ private theorem retained_landau_QGoodLie_local {h m k : ℕ}
         (fun ρ z hz hz' => Mpow_local hn U V j ρ z (hLoc ρ z ⟨hz,hz'⟩))
       filter_upwards [hRay B hB] with t ht
       exact congrFun e ((t : ℂ) • B) ▸ ht
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- The real local logarithm is taken after choosing a unitary gauge on each layer box.
 /-- Under the scaled plaquette bounds the real cone condition holds on
 every layer of the actual gauge field. -/
@@ -171,8 +168,6 @@ theorem retained_landau_QGoodLie_of_plaquettes_on (G : GaugeGroup N)
   have hR := retained_landau_QGoodLie_gauge (V.gauge u) (fun x => (u x)⁻¹)
     (fun x => G.carrier.inv_mem (hu x)) c.scale c.property.1 _ _ hConeG hRealG
   simpa only [heq] using hR
-
-set_option maxRecDepth 4096 in
 /-- The second-order layer coefficient is real at the actual gauge
 field under the uniform scaled plaquette threshold. -/
 theorem retained_landau_C2_mem_lie_of_plaquettes_on (G : GaugeGroup N)

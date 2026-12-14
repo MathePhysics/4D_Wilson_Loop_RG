@@ -57,7 +57,6 @@ private theorem projection_comp_far_half (T : SeqDom)
   rwa [show (1 - 1 / 2 : ℝ) * τ = τ / 2 by ring, show (1 / 2 : ℝ) * τ / 4 = τ / 8 by ring] at h
 
 open scoped Classical in
-set_option maxHeartbeats 6500000 in
 -- Each far intermediate block is separated from the inner end of the chain.
 /-- The two exterior contributions of a projection chain have the
 large-block gain whenever either end is separated from the cutoff complement. -/
@@ -180,7 +179,6 @@ variable [NeZero N]
 local notation:max "Op[" T "]" => Module.End ℂ (Form[T])
 
 open scoped Classical in
-set_option maxHeartbeats 3600000 in
 -- The averaging maps are diagonal in the block estimates.
 /-- Insert the actual averaging maps into the exterior projection chain. -/
 theorem projection_exterior_with_averages (T : SeqDom)
@@ -221,7 +219,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
 
 open scoped Classical in
-set_option maxHeartbeats 5800000 in
 -- The same separation inequality applies in the local distance, which dominates the given one.
 /-- Terms four and five of the differentiated Dirichlet projection
 comparison on the inner blocks, when one end meets the cutoff stencil. -/
@@ -319,18 +316,17 @@ theorem block_dirichlet_projection_exterior_terms_bound
         (fun y hy z hz => (hdist hYi' y hy z hz).trans_eq (S.dF_comm _ _)))
     · exact Or.inr (hfar_local_out hM hR hqt hme heM hO (hdist hYo'))
   have hAg : BB (aB S) (dB S) (V * A : Op[S]) (nrmB S) (nrmB S) Yo Finset.univ bA 1 ρ :=
-    BB_blk_out hA
+    BB_congr (T := fun f => hmul (blkI S Yo) (A f)) (fun _ => rfl) (BB_blk_out hA)
   have hRg : BB (aB S) (dB S) (R * W : Op[S]) (nrmB S) (nrmB S) Finset.univ Yi bR 1 ρ :=
-    BB_blk_in hbR hR₀
+    BB_congr (T := fun f => R (hmul (blkI S Yi) f)) (fun _ => rfl) (BB_blk_in hbR hR₀)
   have hg := projection_exterior_with_averages S U hWS A C R V W χ
     (inC_abs hM hR) (one_sub_inC_abs hM hR) Yo Yi hbA hbC hbR hρ hgap hεS hsumS hAg hC hRg hSsep
   refine ⟨?_, ?_⟩
-  · intro f y
-    exact hg f y
+  · exact BB_congr (fun f => by simp only [Module.End.mul_apply]; rfl) hg
   · have hAt : BB (aB T) (dB T) (Vl * Al : Op[T]) (nrmB T) (nrmB T) (YTl Yo) Finset.univ bAl 1 ρ :=
-      BB_blk_out_local hM hR hqt hme heM hO hAl
+      BB_congr (T := fun f => hmul (blkI S Yo) (Al f)) (fun _ => rfl) (BB_blk_out_local hM hR hqt hme heM hO hAl)
     have hRt : BB (aB T) (dB T) (Rl * Wl : Op[T]) (nrmB T) (nrmB T) Finset.univ (YTl Yi) bRl 1 ρ :=
-      BB_blk_in_local hM hR hqt hme heM hI hbRl hRl
+      BB_congr (T := fun f => Rl (hmul (blkI S Yi) f)) (fun _ => rfl) (BB_blk_in_local hM hR hqt hme heM hI hbRl hRl)
     have hl := projection_exterior_with_averages T U hWT Al Cl Rl Vl Wl χ
       (inC_abs hM hR) (one_sub_inC_abs hM hR) (YTl Yo) (YTl Yi)
       hbAl hbCl hbRl hρ hgap hεT hsumT hAt hCl hRt hTsep
@@ -341,8 +337,11 @@ theorem block_dirichlet_projection_exterior_terms_bound
     have hlu := BB_out_univ (fun f y => nrmB_nonneg f y)
       (fun y => mul_nonneg hb (zpow_pos (aB_pos T y) (-2 : ℤ)).le) hl
     let Z : Op[T] := Al * Qsd T U * ((1 - Jl) * Cl + Jl * Cl * (1 - Jl)) * Qd T U * Rl
+    have hlu' : BB (aB T) (dB T) (fun f => hmul (blkI S Yo) (Z (hmul (blkI S Yi) f))) (nrmB T) (nrmB T)
+        Finset.univ (YTl Yi) b (-2) (ρ / 8) :=
+      BB_congr (fun f => by simp only [Module.End.mul_apply]; rfl) hlu
     have hout := BB_given_of_local_B hM hR hqt hme heM (Top := fun f => hmul (blkI S Yo) (Z f))
-      hO hI hb (by positivity : 0 ≤ ρ / 8) hlu
+      hO hI hb (by positivity : 0 ≤ ρ / 8) hlu'
     exact BB_congr (fun f => blkI_idem S Yo (Z (W f))) hout
 
 end WalkLocal

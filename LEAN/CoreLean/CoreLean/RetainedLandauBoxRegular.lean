@@ -123,8 +123,6 @@ theorem global_regular_of_link_bounds {n : ℕ} [NeZero n] (G : GaugeGroup N) (h
     ⟨plaq_mem_unitary hU ν μ x, plaq_mem_unitary hU ν μ _⟩)
     (fun ν _ => ⟨hPla ν μ x, hPla ν μ _⟩)
   convert H using 1 <;> ring
-
-set_option maxHeartbeats 1100000 in
 -- The finite neighbourhood gives all six local plaquettes of the current at once.
 /-- Interior plaquettes and currents retain their original box-scale bounds after
 gauge transformation and extension, while the global link bound handles scale zero. -/

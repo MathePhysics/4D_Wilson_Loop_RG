@@ -27,9 +27,6 @@ private theorem fixedLinear_analyticAt {V W : Type*}
     (T : V →ₗ[ℂ] W) {f : E → V} {p₀ : E} (hf : AnalyticAt ℂ f p₀) :
     AnalyticAt ℂ (fun p => T (f p)) p₀ :=
   (T.toContinuousLinearMap.analyticAt _).comp_of_eq hf rfl
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Compose the fine and layer operators at finite-dimensional analytic inputs.
 /-- The supported fluctuation projection and covariance are analytic
 along any family on which their constituent operators are analytic. -/
@@ -81,9 +78,6 @@ theorem retainedFluctuation_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
   · intro A
     have h := ((hF A).sub (hFDRDs (hF A))).sub (hHQ (hF A))
     exact h.congr (Filter.Eventually.of_forall fun p => rfl)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 -- Align the background cutoffs of the scalar, average and pair analytic theorems.
 /-- The holomorphy assertion of clause (i) under the wide-chart
 smallness and invertibility hypotheses of the corrected operators. -/

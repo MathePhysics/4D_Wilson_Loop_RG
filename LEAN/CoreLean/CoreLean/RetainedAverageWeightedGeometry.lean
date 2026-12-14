@@ -54,8 +54,6 @@ theorem retainedAverage_support_scales
     (hb : b ∈ layerAverageSupport S c) :
     S.toDomSeq.sc b.1 ≤ c.scale ∧ c.scale ≤ S.toDomSeq.sc b.1 + 1 :=
   retainedAverage_xc_bounds hRM c (Finset.mem_filter.1 hb).2.1
-
-set_option maxHeartbeats 900000 in
 /-- A fine bond belongs to at most eight support boxes at each of its
 two possible layer scales. -/
 theorem retainedAverage_support_card (hRM : 2 * (S.L : ℝ) ≤ RM) (x : Fine) (i : Fin 4) :
@@ -103,8 +101,6 @@ private theorem retainedAverage_ynext_d1 (j : ℕ) (z : Fine) (i : Fin 4) :
     simpa [ynext, unit, smul_eq_mul] using h
   · intro k _ hk
     simp [ynext, unit, hk, smul_eq_mul, cd_zero]
-
-set_option maxHeartbeats 1300000 in
 /-- The physical block center of a support bond is within weighted
 distance 8L of the initial end of its layer bond. -/
 theorem retainedAverage_support_distance

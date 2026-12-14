@@ -14,8 +14,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2400000 in
 -- The scalar operator is projected to the Lie algebra after applying the fine kernel.
 /-- On a clipped cube the actual scalar Green operator gains one power
 of spacing with either the forward output derivative or the backward
@@ -79,8 +77,6 @@ theorem clipped_scalar_green_derivative_bounds (T : SeqDom)
     refine (mul_le_mul_of_nonneg_left hv hb).trans_eq ?_
     simp only [aB, dB, zpow_one, b, scalarValueCoeff]
     ring
-
-set_option maxHeartbeats 3200000 in
 -- The frame retains the gauge agreement on every bond needed by the two derivatives.
 /-- Smallness on the enlarged cube yields both derivative kernels on its
 clipped Dirichlet domain. -/
@@ -127,8 +123,6 @@ theorem clipped_cube_scalar_derivative_bounds (G : GaugeGroup N) (hGc : IsClosed
     rfl
   rw [hop] at key
   exact clipped_scalar_green_derivative_bounds hG T D U F hbond hU hcomm key κ
-
-set_option maxHeartbeats 2300000 in
 -- The two scalar derivatives each contribute one power of the spacing.
 /-- A forward output derivative and a backward source derivative of the
 clipped projection have a block bound of order minus two. -/

@@ -40,7 +40,6 @@ lemma truncD_lieC {G : GaugeGroup N} {T : SeqDom} {ΩD : Set (Site (SequenceAver
   · exact ⟨0, G.zero_mem_lie, 0, G.zero_mem_lie, by simp⟩
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The kernel of the local block inverse at the walk configuration.** -/
 theorem local_C_kernel (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hG : G.LieInput) (hN : 1 ≤ N) :

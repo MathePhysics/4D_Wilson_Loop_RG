@@ -17,8 +17,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ (Fine → Mat)
-
-set_option maxHeartbeats 3000000 in
 -- The two scalar kernels from the walk series enter with different spacing orders.
 /-- The forward derivative of the actual retained projection has a
 block bound of order minus one. -/
@@ -113,8 +111,6 @@ theorem block_dirichlet_projection_forward_bound (U : Config N (SequenceAverages
   simpa only [mul_one, Module.End.mul_apply, hder, bL, bR, B, c, r, k, D,
     show (2 : ℤ).natAbs = 2 by norm_num, show (-4 + 2 : ℤ).natAbs = 2 by norm_num,
     show 1 + (-4 + 2 : ℤ) = -1 by norm_num] using hP f y
-
-set_option maxHeartbeats 3800000 in
 -- The composition changes the spacing order by one on each side of the projection.
 /-- A forward output difference and a backward source difference of the
 global retained projection have a block bound of order minus two. -/

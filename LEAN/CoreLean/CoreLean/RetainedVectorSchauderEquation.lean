@@ -34,8 +34,6 @@ def retainedVectorSchauderRemainder {G : GaugeGroup N} (hG : G.LieInput)
   fun i x => piProj hG
     (vectorDirichletDP hG S V D v i x -
       (Kop a V v i x + hessOp' a hG V v i x + constraintOp S (fun _ => True) logM V 1 v i x))
-
-set_option maxHeartbeats 2500000 in
 -- Use the compressed inverse once and separate the four lower-order terms.
 /-- On the retained bonds the physical vector Green response solves
 the componentwise Laplacian equation. -/

@@ -21,8 +21,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4800000 in
 -- Use the prepared estimates and the Ward calculation at the same supported pair.
 /-- The exact pointwise statement of the fluctuation theorem at an
 admissible pair, assembled from its analytic, decay and real-space estimates. -/
@@ -59,9 +57,11 @@ theorem retainedFluctuation_claims_at_pair {G : GaugeGroup N} (hG : G.LieInput)
     RetainedFluctuationClaims hG ΩD U X J B₁ δ₁ := by
   intro D V p₀ V₀ d C hAP hAC hBounds hV hWide hW hUnits hn hRM hGood hπ hFine hLayer hReal
   unfold RetainedFluctuationClaims
+  dsimp only [D, V, p₀, V₀, d, C] at *
+  beta_reduce
   refine ⟨⟨hAP, hAC, hBounds⟩, ?_, ?_⟩
   · intro hJ
-    exact retainedFluctuation_gauge_identities_at_current hG ΩD V₀ J hJ hV hWide hW
+    exact retainedFluctuation_gauge_identities_at_current hG ΩD _ J hJ hV hWide hW
       hUnits hn hRM hGood hπ hFine hLayer
   · intro hJ hVr
     exact hReal hJ hVr

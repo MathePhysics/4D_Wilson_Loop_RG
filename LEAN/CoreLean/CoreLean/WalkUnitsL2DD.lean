@@ -145,8 +145,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 3200000 in
 /-- **The frame bound of `G'f`** for `f` supported in `Δ(y')`. -/
 theorem fr_vals {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -165,8 +163,6 @@ theorem fr_vals {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
     Finset.sum_congr rfl fun x _ => by simp only [hmul]; rw [hs2_rsmul]
   rw [e]
   exact hb
-
-set_option maxHeartbeats 3200000 in
 /-- **The frame bound of `𝒟G'f`** for `f` supported in `Δ(y')`, either kind. -/
 theorem fr_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -211,8 +207,6 @@ theorem fr_grad {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 
     have hL : (0 : ℝ) ≤ T.L := by positivity
     have := mul_nonneg (mul_nonneg hL hA) hP
     nlinarith
-
-set_option maxHeartbeats 6400000 in
 /-- **The frame bound of `𝒟𝒟'G'f`** for `f` supported in `Δ(y')`, either kinds. -/
 theorem fr_second {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy : y ∈ detB T.toDomSeq)
@@ -274,8 +268,6 @@ theorem fr_second {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N
     refine (Real.sqrt_le_sqrt (hle true true)).trans ?_
     simp only [Dd_true]
     exact hb.trans k1
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `‖g𝒟𝒟'Fλ‖₂`**, in the frame, differences of either kinds. -/
 theorem L2_DDF_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}

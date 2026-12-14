@@ -148,8 +148,6 @@ private theorem dirichlet_base_local (hM2 : 2 ≤ S.mM)
     rw [h₁, h₂]
     exact congrArg (b + ·) (by simpa only [Complex.ofReal_one] using hc.symm)
   rw [eqv]
-
-set_option maxHeartbeats 2800000 in
 /-- The vector first remainder at the walk configuration on retained
 Dirichlet bonds, using the operators of the actual clipped local domain. -/
 theorem first_remainder_vec_dirichlet (U : Config N (SequenceAverages.N0 S))
@@ -231,8 +229,6 @@ theorem piF1_nested {n : ℕ} [NeZero n] {C D : Set (Site n)} (hCD : C ⊆ D) :
     · have h := (show x ∈ bondsOf D μ from ⟨hCD hx.1, hCD hx.2⟩)
       simp [piF1, Set.indicator_apply, hx, h, piProj_idem, mul_apply_eq_comp]
     · simp [piF1, Set.indicator_apply, hx, mul_apply_eq_comp, hz]
-
-set_option maxHeartbeats 2400000 in
 /-- The vector Neumann series on the retained bonds once the compressed
 vector remainder is contractive. -/
 theorem vector_series_cubes (U : Config N (SequenceAverages.N0 S))

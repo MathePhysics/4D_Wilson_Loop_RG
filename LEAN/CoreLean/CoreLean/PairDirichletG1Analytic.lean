@@ -22,7 +22,6 @@ set_option quotPrecheck false in
 local notation "data[" U "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, U, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
 
-set_option maxRecDepth 4096 in
 /-- At fixed background the retained layer inverse is analytic in an
 analytic Green family wherever its layer kernel is invertible. -/
 theorem retainedLayerInverseL_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -110,8 +109,6 @@ theorem layer_transpose_analyticAt {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [transpose_spec, pairForm1_flatten]
   rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- Use the same transpose analytic theorem after flattening the fine-form pairing.
 /-- Holomorphy of the supported transposed current in the current field,
 with the background held fixed. -/
@@ -153,8 +150,6 @@ private def dirichletDelta2CurrentValue (U : Config N (SequenceAverages.N0 S)) (
     simp only [symOp_spec, LinearMap.compr₂_apply, LinearMap.smul_apply, smul_eq_mul,
       map_smul, RingHom.id_apply]
     ring
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- The current enters through the first-order perturbation and the transpose of its layer solve.
 /-- At fixed background the supported fluctuation Green inverse is
 analytic in the current wherever its three compressed kernels are units. -/
@@ -187,7 +182,6 @@ theorem dirichletG1_analyticAt_current {E : Type*} [NormedAddCommGroup E] [Norme
     exact analyticAt_const.sub ((hΔ₁ Y).add (hΔ₂ Y))
   exact cinv_analyticAt P hT hG1 A
 
-set_option maxRecDepth 4096 in
 /-- The supported layer response (H_1) is analytic in the current at
 fixed background when both vector and layer inverse constructions
 have invertible kernels. -/

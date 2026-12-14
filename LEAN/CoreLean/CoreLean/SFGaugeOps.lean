@@ -110,8 +110,6 @@ lemma analyticAt_subspace {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ 
   have h1 : AnalyticAt ℂ (fun y : V => Φ (f y)) ⟨x₀, hx₀⟩ :=
     Φ.analyticAt _ |>.comp (hf.comp (V.subtypeL.analyticAt _))
   exact h1.congr (hg.mono fun y hy => hy.symm)
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(i) at the transforms**: the compressed kernels of `Δ'_𝖺`, `Q'G'²Q'^*` on `𝐁_D`, and `Δ_{𝖺,D}`
 at `𝐔^u` are invertible, for the gauge transformations `u` with values in `G`. -/
 theorem ops_exist_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -151,8 +149,6 @@ theorem ops_exist_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInpu
   exact ⟨ckern_conj_isUnit (SFCov.AdL0_mul_inv S u) (SFCov.AdL0_inv_mul S u) (piF0_AdL0 S hG ΩD u huc) hDP h1,
     ckern_conj_isUnit (SFCov.AdLB_mul_inv S u) (SFCov.AdLB_inv_mul S u) (piB_AdLB S hG ΩD u huc) hMop h2,
     ckern_conj_isUnit (SFCov.AdL1_mul_inv S u) (SFCov.AdL1_inv_mul S u) (piF1_AdL1 S hG ΩD u huc) hDA h3⟩
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) at the transforms**, `G'`: for a fixed gauge transformation `u` with values in `G`, the
 operator at `(e^{iX})^u` is holomorphic in `X` with values in `𝔤^c` near `X = truncD Ω_D X₀`. -/
 theorem Gp_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -194,9 +190,6 @@ theorem Gp_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Lie
   calc Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) ((cfgX (Y : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)).gauge u) 1 ΩD f = Gp S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) ((cfgX (Y : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)).gauge u) 1 ΩD (AdF0 u (AdF0 (fun x => (u x)⁻¹) f)) := by
         rw [AdF0_inv]
     _ = _ := hcovY Y hY _
-
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) at the transforms**, `(Q'G'²Q'^*)^{-1}`, `P`, `R`: for a fixed gauge transformation `u` with values in `G`, the
 operator at `(e^{iX})^u` is holomorphic in `X` with values in `𝔤^c` near `X = truncD Ω_D X₀`. -/
 theorem PR_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -253,9 +246,6 @@ theorem PR_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.Lie
     rw [AdCLM_apply]
     conv_lhs => rw [← AdF0_inv u f]
     rw [(hcovY Y hY).2.2]; rfl
-
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) at the transforms**, `Δ_{𝖺,D}`: for a fixed gauge transformation `u` with values in `G`, the
 operator at `(e^{iX})^u` is holomorphic in `X` with values in `𝔤^c` near `X = truncD Ω_D X₀`. -/
 theorem DeltaA_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -298,9 +288,6 @@ theorem DeltaA_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
   have h := LinearMap.congr_fun (hcovY Y hY) (AdF1 (fun x => (u x)⁻¹) A)
   simp only [Module.End.mul_apply, SFCov.AdL1_apply, AdF1_inv] at h
   exact h
-
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(ii) at the transforms**, `G_D`: for a fixed gauge transformation `u` with values in `G`, the
 operator at `(e^{iX})^u` is holomorphic in `X` with values in `𝔤^c` near `X = truncD Ω_D X₀`. -/
 theorem Gs_analyticAt_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

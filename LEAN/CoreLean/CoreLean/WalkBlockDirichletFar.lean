@@ -26,8 +26,6 @@ theorem block_site_corner_norm (S : SeqDom) (D : Set (Site (SequenceAverages.N0 
   · exact WalkGSeries.norm_piProj_le hG _
   · rw [norm_zero]
     positivity
-
-set_option maxHeartbeats 2700000 in
 -- The physical Green operator is already compressed and in physical units.
 /-- Composing the physical scalar kernel twice and applying both averages
 gives the order-four estimate for the retained block kernel. -/
@@ -80,8 +78,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Form" => Site (SequenceAverages.N0 S) → Mat
 local notation "Op" => Module.End ℂ Form
-
-set_option maxHeartbeats 2800000 in
 -- The gap between the right cutoff and the outer data gives the small factor.
 /-- The far part of the block remainder gains an exponential in the
 distance from the cutoff, on the actual retained data. -/

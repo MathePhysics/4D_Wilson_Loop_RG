@@ -20,9 +20,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4900000 in
 -- Read the four inverse and analytic witnesses at the same configuration.
 /-- The complete fixed-pair fluctuation conclusion from the Landau
 operator conclusion, the scalar and layer average data, and the decay estimate. -/

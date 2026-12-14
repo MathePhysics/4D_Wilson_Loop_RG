@@ -71,9 +71,6 @@ theorem holderNorm_const_smul_le (U : Config N (SequenceAverages.N0 S))
   rw [he, norm_smul, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (le_holderNorm (L := S.L) (j := j) (U := U)
     (β := β) (f := fun (_ : Unit) x => f x) () hne hd hγ) (norm_nonneg _)
-
-
-set_option maxHeartbeats 1900000 in
 -- Transport comparison at the centre scale uses only the bonds of the shortest path.
 /-- The positive-scale comparison for a scalar test field supported in the
 enlarged block, with the unitary gauge transports as reference. -/

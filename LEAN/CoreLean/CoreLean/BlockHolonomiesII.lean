@@ -343,8 +343,6 @@ lemma stair_swap_at {R : Set (Site n)} (hP : PlaqBoundHS U R α) (y : Site n) (m
 def bub : ℕ → ℕ
   | 0 => 0
   | k + 1 => k + bub k
-
-set_option maxHeartbeats 4000000 in
 /-- **Moving a coordinate to the front**: `stair(Q A a B) ↦ stair(Q a A B)` by at most `|A|h²` moves in the block. -/
 theorem stair_move_front (y : Site n) {h : ℕ} (hP : PlaqBoundHS U (RegB y h) α) (m : Fin 4 → ℤ)
     (hm : ∀ σ, (m σ).natAbs ≤ h) (a : Fin 4) (B : List (Fin 4)) :
@@ -393,8 +391,6 @@ theorem stair_move_front (y : Site n) {h : ℕ} (hP : PlaqBoundHS U (RegB y h) �
     have := redLe_trans ih' hsw'
     refine redLe_mono (by simpa [List.append_assoc] using this) ?_
     simp only [List.length_cons]; ring_nf; omega
-
-set_option maxHeartbeats 4000000 in
 /-- **Any two orderings**: `stair(Q l₁) ↦ stair(Q l₂)` for a permutation `l₂` of `l₁` by at most `bub(|l₁|)h²` moves in
 the block (bubble sort: move the first coordinate of `l₂` to the front, and recurse). -/
 theorem stair_perm (y : Site n) {h : ℕ} (hP : PlaqBoundHS U (RegB y h) α) (m : Fin 4 → ℤ)
@@ -459,8 +455,6 @@ theorem block_holonomies_ii_paths (y : Site n) {h : ℕ} (hP : PlaqBoundHS U (Re
   exact ⟨m + 0, by omega, by simpa using hz⟩
 
 /-! ### Strips -/
-
-set_option maxHeartbeats 4000000 in
 /-- **The strip**: a path `γ` from `z` and its translate by `k` steps `d = ±e_κ` bound a strip of `k|γ|` unit squares,
 and `[z, z + kd] γ'' ↦ γ [z', z' + kd]` by `k|γ|` moves (`k` ladders), when the corners of the squares lie in `R`. -/
 theorem strip_moves {R : Set (Site n)} (hP : PlaqBoundHS U R α) (κ : Fin 4) (s : Bool) :
@@ -511,8 +505,6 @@ lemma length_stair_le {h : ℕ} (w : Site n) {c : Fin 4 → ℤ} (hc : AxialRefe
   have h0 := hc 0; have h1 := hc 1; have h2 := hc 2; have h3 := hc 3
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
   omega
-
-set_option maxHeartbeats 8000000 in
 /-- **`lem:block-holonomies`(ii), the second assertion**: for a bond `c = (y, y + Le_κ)`, `L = 2h + 1`, every loop
 `ℓ_c(x, Γ, Γ')` has at most `6L` bonds and is reduced to the trivial path by at most `4L²` moves across plaquettes with
 corners in `B(c₋) ∪ B(c₊)`: `Γ'` is moved to the translate of `Γ` by at most `6h²` moves in `B(c₊)`

@@ -122,8 +122,6 @@ private theorem layerTag_injective : Function.Injective (layerTag (S := S)) := b
       rw [SFBounds.bend_eq_step, SFBounds.bend_eq_step, hj, hi] at he
       exact add_right_cancel he
   exact Subtype.ext (Prod.ext hj (Prod.ext hstart hi))
-
-set_option maxHeartbeats 1600000 in
 -- Move the first-end center to the endpoint in its layer and use the eight direction/side tags.
 /-- Exponential summation for the retained layer bonds with the
 centers used by the physical kernel estimates. -/

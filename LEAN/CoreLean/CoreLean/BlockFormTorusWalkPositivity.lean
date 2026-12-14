@@ -57,9 +57,6 @@ theorem real_torus_pair_diagonal (S : SeqDom) {G : GaugeGroup N}
   refine Finset.sum_congr rfl fun z _ => ?_
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => congrArg (a0 S ^ 4 * ·) (by rw [hs2, (hf i z).1])
-
-set_option maxRecDepth 3400 in
-set_option maxHeartbeats 4100000 in
 -- The Hilbert structure is built from the physical pairing rather than the supremum norm.
 /-- The positive local Green approximation and the physical remainder
 contraction imply strict positivity of the full Green operator. -/

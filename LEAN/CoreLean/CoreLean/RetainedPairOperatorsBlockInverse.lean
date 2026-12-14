@@ -48,9 +48,6 @@ theorem retained_pair_layer_sum {ΩD : Set Torus} {θ : ℝ} (hθ : 0 < θ)
     _ ≤ 8 * (S.toContSeq.c1 (1 / 2) θ / 2) :=
       mul_le_mul_of_nonneg_left (by simpa only [k, neg_mul] using hRows) (by norm_num)
     _ = _ := by ring
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 1300000 in
 private theorem retainedPairScale_single (hG : G.LieInput) {ΩD : Set Torus}
     (p : Layer[ΩD]) (Z : Mat) :
     let μ := retainedLayerScale hG (Pi.single p Z)
@@ -66,9 +63,6 @@ private theorem retainedPairScale_single (hG : G.LieInput) {ΩD : Set Torus}
       dsimp only [μ, retainedLayerScale, WithLp.ofLp_toLp]
       rw [hz, smul_zero, map_zero]
     simp [hμ, single, hqp]
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2400000 in
 /-- Convert the scaled inverse estimate to the physical two spacings and
 sum the entries for the weighted order minus one to minus three bound. -/
 theorem retained_pair_block_inverse_of_scaled (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)

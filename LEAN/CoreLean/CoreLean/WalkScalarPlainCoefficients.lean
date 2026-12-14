@@ -7,8 +7,6 @@ import CoreLean.WalkScalarDirichletL2Walk
 namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SFBox SFLocal
-
-set_option maxHeartbeats 3600000 in
 /-- The scalar value, first-order and Laplacian coefficients and the
 unweighted part of the block (L^2) coefficients are bounded by one
 constant at fixed lattice ratio. -/

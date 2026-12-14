@@ -22,9 +22,6 @@ local notation "weight[" S "," ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" S "," p "]" =>
   Blk (SeqDom.toDomSeq S) ((SeqDom.toDomSeq S).sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3900000 in
 -- Pass the same projected quadratic input to the contraction and to the later cutoff estimate.
 /-- The full correction and its projected quadratic source in the weighted
 norm at a pair with a bound on the transposed first-order current. -/

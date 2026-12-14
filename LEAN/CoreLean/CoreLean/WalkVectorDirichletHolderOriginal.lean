@@ -40,8 +40,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable (hG : G.LieInput)
-
-set_option maxHeartbeats 5600000 in
 -- Transfer both cutoff tests to the local sequence of the active cube.
 /-- A local signed-gradient Hölder row for the actual cutoff factor, with
 a coefficient independent of the cube and the block scales. -/
@@ -257,9 +255,6 @@ theorem vector_dirichlet_factor_signed_holder
         A * (Zβ * (k * L) + Z₀ * (j * L ^ 2)) * Mil (Real.log S.L)) * s * E * m := by
       gcongr
     _ = _ := rfl
-
-
-set_option maxHeartbeats 5600000 in
 -- Transfer both cutoff tests to the local sequence of the active cube.
 /-- A local forward-gradient Hölder row for the actual cutoff factor, with
 a coefficient independent of the cube and the block scales. -/
@@ -296,8 +291,6 @@ theorem vector_dirichlet_factor_forward_holder
       hC₁ hC₂ hBv hBg hB hA hZ₀ hZβ hLip hDiff hLink y p hy hTrans ζ hζ q hq hLocal i ν J m hm hJ hSrc)
 
 open SequenceOperators CompressedInverse
-
-set_option maxHeartbeats 4300000 in
 -- Use the actual cutoff row on each contributing cube in the Neumann estimate.
 /-- The positive-scale cutoff Hölder estimate of the full signed vector
 gradient from the local Green kernels. The local rows are instantiated
@@ -360,9 +353,6 @@ theorem vector_dirichlet_green_signed_holder_of_kernels
   exact vector_dirichlet_factor_signed_holder hM hR hme heM hD hG U d hM3 hW hRM
     hβ₀ hβ₁ hρ hC₁ hC₂ hBv hBg hB hA hZ₀ hZβ hLip hDiff hLink y z hy hTrans
     ζ hζ q hq (hLocal q) i ν f n hn hN hSrc
-
-
-set_option maxHeartbeats 4300000 in
 -- Use the actual cutoff row on each contributing cube in the Neumann estimate.
 /-- The positive-scale cutoff Hölder estimate of the full forward vector
 gradient from the local Green kernels. The local rows are instantiated
@@ -463,8 +453,6 @@ theorem cutoff_holder_scale_zero_le
   · have hx : ζ x = 0 := by by_contra hn; exact hNZ (Or.inl hn)
     have hx' : ζ x' = 0 := by by_contra hn; exact hNZ (Or.inr hn)
     simp [w, hx, hx', Ad] <;> positivity
-
-set_option maxHeartbeats 2500000 in
 -- Use the pointwise differentiated series at the supported centre.
 /-- The full forward-gradient Hölder bound and summability at scale zero. -/
 theorem vector_dirichlet_green_forward_holder_scale_zero (U : Config N (SequenceAverages.N0 S))
@@ -521,8 +509,6 @@ theorem vector_dirichlet_green_forward_holder_scale_zero (U : Config N (Sequence
   · refine (cutoff_holder_scale_zero_le U _ y hy ζ hA hZ₀ (norm_nonneg _) hζ hTrans le_rfl).trans ?_
     rw [hy, pow_zero, mul_one, bc_of_detB S y.2] at hBound
     exact mul_le_mul_of_nonneg_left hBound (by positivity)
-
-set_option maxHeartbeats 2500000 in
 -- Use the pointwise differentiated series at the supported centre.
 /-- The full backward-gradient Hölder bound and summability at scale zero. -/
 theorem vector_dirichlet_green_backward_holder_scale_zero (U : Config N (SequenceAverages.N0 S))

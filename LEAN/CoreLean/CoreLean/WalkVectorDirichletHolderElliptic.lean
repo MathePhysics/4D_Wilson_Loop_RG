@@ -24,8 +24,6 @@ variable (q : (WalkBridge.toScales S hM hR).Idx)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 4500000 in
 /-- The order-zero contribution to the transposed elliptic commutator in
 the cutoff Hölder norm, with the inverse-large-block coefficient. -/
 theorem vector_dirichlet_transposed_elliptic_remainder_holder
@@ -139,8 +137,6 @@ theorem vector_dirichlet_transposed_elliptic_remainder_holder
     rw [Complex.ofReal_mul, mul_smul]
     exact congrArg (fun v => (ζ x : ℂ) • ((h x : ℂ) • v)) (congrFun (congrFun hRead i) x)
   exact (congrArg (holderNorm T.L (T.toDomSeq.sc y.1) U β) hf.symm).le.trans he
-
-set_option maxHeartbeats 4000000 in
 /-- The divergence part of the elliptic cutoff commutator in the local
 Hölder norm. Its slope is multiplied by one output-block spacing. -/
 theorem clipped_vector_elliptic_divergence_holder
@@ -298,8 +294,6 @@ theorem clipped_vector_elliptic_divergence_holder
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       dsimp only [W, R]
       ring
-
-set_option maxHeartbeats 5000000 in
 /-- Both pieces of the clipped transposed elliptic term have the same
 inverse-large-block coefficient and exponential Hölder decay. -/
 theorem vector_dirichlet_transposed_elliptic_holder

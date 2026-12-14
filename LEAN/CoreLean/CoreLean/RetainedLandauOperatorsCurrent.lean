@@ -27,8 +27,6 @@ local notation "LayerUnit[" hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 /-- Both corrected layer lifts reproduce complex Lie data on supported backgrounds. -/
 theorem retained_landau_lifts_rightInverse {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -47,8 +45,6 @@ theorem retained_landau_lifts_rightInverse {G : GaugeGroup N} (hG : G.LieInput)
     retained_landau_layer_rightInverse hG ΩD V F₁ h₁
       (P_cinv (piF1_idem hG _)) hQ ν hν c⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 7000000 in
 -- Apply the same inverse and layer algebra to both positive precisions.
 /-- The current clauses at a retained pair with positive real precisions. -/
 theorem retained_landau_current_clauses {G : GaugeGroup N} (hG : G.LieInput)
@@ -84,14 +80,17 @@ theorem retained_landau_current_clauses {G : GaugeGroup N} (hG : G.LieInput)
       (∀ A, P A = A → (∀ i x, A i x ∈ G.lie) → A ≠ 0 → 0 < (B A ((T - Cπ) A)).re) ∧
       (∀ A, P A = A → (∀ i x, A i x ∈ G.lie) → A ≠ 0 → 0 < (B A ((T - C₁) A)).re)) →
     RetainedLandauCurrentClauses hG ΩD V J := by
-  intro D P d B T Cπ C₁ Fπ F₁ hπ h₁ hLπ hL₁ hReal hJ
+  intro D P d B
+  -- Unfold the data so that the operators below carry the literal data of the cited lemmata.
+  dsimp (config := { zeta := false }) only [d]
+  intro T Cπ C₁ Fπ F₁ hπ h₁ hLπ hL₁ hReal hJ
   have hP := piF1_idem hG D
   have hFPπ : ∀ A, P (Fπ A) = Fπ A := P_cinv (T := T - Cπ) hP
   have hFP₁ : ∀ A, P (F₁ A) = F₁ A := P_cinv (T := T - C₁) hP
   have hPπ : ∀ A, Fπ (P A) = Fπ A := cinv_P (T := T - Cπ) hP
   have hP₁ : ∀ A, F₁ (P A) = F₁ A := cinv_P (T := T - C₁) hP
   have hSymπ : ∀ A A', B (Fπ A) A' = B A (Fπ A') :=
-    dirichletGpi_symm S hG d hUnit.1 hUnit.2.1 hπ
+    dirichletGpi_symm S hG data[V,J,ΩD] hUnit.1 hUnit.2.1 hπ
   have hSym₁ : ∀ A A', B (F₁ A) A' = B A (F₁ A') :=
     fun A A' => dirichletG1_symm hG hUnit J A A' h₁
   have hGauge := retainedLandau_gauge_identities hG ΩD V J hJ hVc hWide hWc hUnit hn hRM hGood hπ h₁
@@ -120,7 +119,7 @@ theorem retained_landau_current_clauses {G : GaugeGroup N} (hG : G.LieInput)
   have hFinePos₁ := retained_landau_fine_inverse_positive hG D (T - C₁) h₁
     (fun A hA hAR => (hF₁R A ⟨hA, hAR⟩).2) hPos₁
   have hQs (ν : retainedLayerBonds S ΩD → Mat) (hν : ∀ c, ν c ∈ G.lie) :=
-    compressed_transpose_mem_lie S hG d (fun A _ hAR => hQR A hAR)
+    compressed_transpose_mem_lie S hG data[V,J,ΩD] (fun A _ hAR => hQR A hAR)
       (extendLayerData S ν) (extendLayerData_mem_lie S ν hν)
   have hLayerPosπ := retained_landau_layer_positive hG ΩD V Fπ hLπ hFPπ hPπ hFinePosπ hQs
   have hLayerPos₁ := retained_landau_layer_positive hG ΩD V F₁ hL₁ hFP₁ hP₁ hFinePos₁ hQs
@@ -128,8 +127,10 @@ theorem retained_landau_current_clauses {G : GaugeGroup N} (hG : G.LieInput)
   · intro F hF
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hF
     rcases hF with rfl | rfl
-    · exact hSymπ
-    · exact hSym₁
+    · dsimp only [B, Fπ] at hSymπ
+      exact hSymπ
+    · dsimp only [B, F₁] at hSym₁
+      exact hSym₁
   · intro F hF
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hF
     rcases hF with rfl | rfl
@@ -152,7 +153,7 @@ theorem retained_landau_current_clauses {G : GaugeGroup N} (hG : G.LieInput)
       (retained_landau_lifts_rightInverse hG ΩD V J hQ hLπ hL₁ ν
         (fun c => GaugeGroup.lie_subset_lieC (hν c)) c).1
     have hRH := LinearMap.congr_fun hGauge.1.2.2.2 (extendLayerData S ν)
-    let R := RsD S hG d.inN d.log V 1 D
+    let R := RsD S hG (fun _ => True) logM V 1 D
     change R (piF0 hG D (Ds1L (aC S) V (P Hν))) = 0 at hRH
     rw [hH.1, retainedFluctuation_RsD_piF0 hG ΩD V] at hRH
     refine ⟨hH.1, hH.2, hRH, hQH, ?_⟩

@@ -44,8 +44,6 @@ def LandauInductionConstraint (S : SeqDom) (G : GaugeGroup N)
     (∀ j ≤ S.k, ∀ μ x, S.ef x ∈ S.Ω j → sp S.L S.k j * ‖A μ x‖ ≤ α₂) →
     relativeAverage S U₀ A = constraintField S .mean (layerData S U) (layerData S U₀) ∧
       ∀ c : LBond S, c.ac * ‖relativeAverage S U₀ A c‖ ≤ 480 * S.L * α₁
-
-set_option maxHeartbeats 1500000 in
 -- Apply the correction on the next prefix and recover the same a priori coefficient.
 /-- The successor step with the data equation at the new prefix. -/
 theorem retained_landau_induction_successor {G : GaugeGroup N} (hG : G.LieInput)
@@ -121,8 +119,6 @@ private theorem retainedLandauGaugeAt_congr {G : GaugeGroup N} (hG : G.LieInput)
   cases h₀
   cases h
   exact hAt
-
-set_option maxHeartbeats 1200000 in
 /-- Induction over the active layers. The bound at the full sequence uses the
 data size at the last prefix. -/
 theorem retained_landau_induction_from_prefixes {G : GaugeGroup N} (hG : G.LieInput)

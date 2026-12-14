@@ -65,8 +65,6 @@ private theorem stepOfBond_moved (V : Config N n) (H : Form1 N n) (b : Bond n) :
   cases d <;>
     simp only [stepOfBond, Step.moved, Config.val, moveC, Bool.false_eq_true, ↓reduceIte,
       _root_.mul_inv_rev, expU_inv]
-
-set_option maxHeartbeats 900000 in
 -- Match the list of path bonds to the abstract list of moved steps.
 private theorem moved_holonomy_exps {k : ℕ} (V : Config N n) (H : Form1 N n)
     (paths : Fin k → List (Bond n)) (U : GLN) (X : Fin k → Mat) {L ρ ε : ℝ}
@@ -123,8 +121,6 @@ theorem norm_psi_of_difference (A B : Mat) (hA : ‖A‖ ≤ 1 / 256)
   have h2 := norm_add_le (psi B (-A) - (B - A)) (B - A)
   rw [sub_add_cancel] at h2
   linarith
-
-set_option maxHeartbeats 1400000 in
 -- Express both path families in the same chart before applying mean Lipschitz continuity.
 /-- The exponent of the transport change over a small complex base is
 linear in the second move. Both mean charts have strict slack. -/
@@ -192,8 +188,6 @@ theorem pair_moved_mean_transport (G : GaugeGroup N) (V : Config N n) (hV : IsGF
   · have hLip := meanV_lipschitz hn (fun i => (hYsmall i).trans (by norm_num))
       (fun i => (hZsmall i).trans (by norm_num)) (fun i => (hZn i).1)
     exact (norm_psi_of_difference _ _ hYm hZm).trans (by nlinarith only [hLip])
-
-set_option maxHeartbeats 850000 in
 -- The two moves can be masked on the same one-step block.
 /-- The two-move estimate depends only on the bonds of the one-step block. -/
 theorem pair_moved_mean_transport_on_block (G : GaugeGroup N)

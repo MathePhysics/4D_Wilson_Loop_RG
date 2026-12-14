@@ -30,8 +30,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 12800000 in
 include hq in
 /-- **`K'(h)` of the local sequence vanishes on the forms which vanish on the blocks of `ptsQ`.** -/
 lemma commE_T_zero_off [NeZero N] (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAverages.N0 S))
@@ -134,9 +132,6 @@ lemma commE_T_zero_off [NeZero N] (hM3 : 3 ≤ S.mM) (V' : Config N (SequenceAve
       Ad (W' (bc T.toDomSeq z) z)⁻¹ (((((T.toDomSeq.L : ℝ) ^ (4 * T.toDomSeq.sc (bc T.toDomSeq z)) : ℝ) : ℂ))⁻¹ •
         (0 : Mat)) = 0 by rw [smul_zero, hA0, smul_zero]) using 4
   all_goals first | rfl | exact hS
-
-
-set_option maxHeartbeats 25600000 in
 /-- **`units_ii_assemble` with the locality on a set `P` of sites of the blocks of `ptsQ`.** -/
 theorem units_ii_assembleP [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

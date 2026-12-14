@@ -47,8 +47,6 @@ theorem vector_signed_source_slope_bound (U : Config N (SequenceAverages.N0 S))
   · intro i x hx
     have hw := Tsh_eq_zero d U ν (J i) x (hSrc i _ hx)
     simp [Pi.smul_apply, muSrc, hmul, hw]
-
-set_option maxHeartbeats 2400000 in
 -- Apply the value and modulus rows at the same physical block scale.
 /-- The value contribution after a source cutoff commutator. -/
 theorem clipped_vector_value_cutoff_holder_row (U : Config N (SequenceAverages.N0 S)) (P : Op)
@@ -129,9 +127,6 @@ theorem vector_signed_source_cutoff_holder_split (U : Config N (SequenceAverages
     simpa only [neg_one_smul, norm_neg, norm_one, one_mul] using h
   exact (holderNorm_add_le' f (fun x => -g x)).trans
     (add_le_add (le_refl _) hNeg)
-
-
-set_option maxHeartbeats 2800000 in
 -- Move the physical input spacing into a diagonal multiplier.
 /-- A Hölder block row acting on an order-one weighted input profile, as
 in the transposed remainder correction for a differentiated source. -/

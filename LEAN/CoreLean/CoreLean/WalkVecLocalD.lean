@@ -46,8 +46,6 @@ lemma Dfw_frame_eq (T : SeqDom) {ΩD : Set (Site (SequenceAverages.N0 T))} {U V 
       hz ⟨_, h, by have := SFBounds.dinf_add_unit' T z ν; rwa [Blocks.dinf_comm] at this⟩
     simp only [Dfw, hw z h0, hw _ h1, sub_zero]
     simp [Ad]
-
-set_option maxHeartbeats 6400000 in
 /-- **The forward differences of the local vector `G_□` at the walk configuration**, for `J` supported in a block, with
 the numbers of `Gs_bounds_sfG`. -/
 theorem cube_vec_grad_U [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

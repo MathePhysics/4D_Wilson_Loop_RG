@@ -20,8 +20,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logUnit" => (fun W : Matˣ => LogM (W : Mat))
 local notation "Nlv[" S "," l "]" => nn (hS S) (SeqDom.mT S) (SeqDom.k S) l
-
-set_option maxHeartbeats 2400000 in
 -- Apply the order-three bound to the physical level recursions.
 /-- The relative-average remainder is quadratic in the fine field
 measured in units of the layer bond. -/
@@ -162,8 +160,6 @@ theorem gauge_relative_average_scaled_bound (S : SeqDom)
   exact (mul_le_mul_of_nonneg_left hQ c.ac_pos.le).trans_eq (by
     rw [mul_left_comm, mul_div_cancel₀ _ c.ac_pos.ne']
     ring)
-
-set_option maxHeartbeats 2400000 in
 -- Use the unperturbed case of the existing wide-domain chart construction.
 /-- Uniform row bounds and finite remainders at the regular real base field. -/
 theorem gauge_apriori_layer_data (G : GaugeGroup N) (hGc : IsClosed G.mats)

@@ -14,8 +14,6 @@ noncomputable section
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxHeartbeats 2300000 in
 -- Use the real energy identity on the same compressed inverse as the layer block.
 /-- The reference block at a real gauge field preserves the real Lie
 algebra and satisfies the physical coercivity bound with uniform

@@ -18,9 +18,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2900000 in
 -- Transfer the same weighted value and derivative envelopes to all output cutoffs.
 /-- A full weighted field estimate gives order-minus-one value Hölder
 estimates in the moved and reference transports for every block cutoff. -/

@@ -105,8 +105,6 @@ private theorem shifted_transportSize (S : SeqDom) (p : BPt S) (ε : ℝ) {n : �
   unfold transportSize
   rw [Nat.add_assoc, pow_add, e']
   field_simp
-
-set_option maxHeartbeats 1200000 in
 -- Elaborate the dependent coordinates of the shifted chain at each level.
 /-- Apply the exponential product bound to the canonical transformation
 on the actual parent chain, starting from any supported level site. -/
@@ -225,8 +223,6 @@ private theorem transportSize_eq (S : SeqDom) (p : BPt S) (ε : ℝ) {j : ℕ}
   field_simp
   rw [pow_succ]
   ring
-
-set_option maxHeartbeats 1200000 in
 -- Elaborate the coercion from the exponential unit to the matrix norm.
 theorem norm_adjoint_of_small_exp (V X : Mat) (hV : ‖V‖ ≤ 1 / 32) :
     ‖Ad (expU (Complex.I • V)) X‖ ≤ (3 / 2 : ℝ) * ‖X‖ := by
@@ -262,8 +258,6 @@ def GaugedMoveSiteFactors (S : SeqDom) (p : BPt S) (U W : Cfg[S]) (ε C₂ : ℝ
   ∀ j ≤ p.val.1, ∀ x : Level[S,j], levelPoint S j x ∈ S.Δy p.val →
     ∃ Z : Mat, (admissibleFactorData S .mean U W j).2 x = expU (Complex.I • Z) ∧
       ‖Z‖ ≤ C₂ * ε
-
-set_option maxHeartbeats 1400000 in
 -- Transfer the one-step transport inequalities through equality on the block.
 /-- The exact mean-transport exponents and the covariance domain for the
 normalized field, for a general real reference configuration. -/

@@ -47,7 +47,6 @@ theorem n2_restr_piF1_le (D : Set Fine) (Y : Finset Fine) (v : Forms) :
     simp [hs2, ntr]
 
 open scoped Classical in
-set_option maxHeartbeats 2000000 in
 -- The three terms use the same field before the output projection.
 /-- Assemble the projected vector factor estimate from the three
 Hilbert–Schmidt inequalities on its actual field. The elliptic term
@@ -105,8 +104,6 @@ theorem vector_dirichlet_factor_block_l2_of_terms
   refine (add_le_add (add_le_add hE ((n2_restr_mono hsub b).trans hB))
     ((n2_restr_mono hsub c).trans hC)).trans_eq ?_
   ring
-
-set_option maxHeartbeats 1500000 in
 -- The local compression absorbs the larger retained-domain projection.
 /-- Inserting the global input projection does not change a retained
 vector factor, including when the input is a differentiated source. -/
@@ -137,8 +134,6 @@ theorem vector_dirichlet_factor_input_pi (U : Config N (SequenceAverages.N0 S))
   unfold vectorDirichletFactor
   simp only [Module.End.mul_apply]
   exact congrArg _ hH
-
-set_option maxHeartbeats 1700000 in
 -- Either endpoint of the backward stencil can put the source block in ptsB.
 /-- The first cutoff annihilates the differentiated source when its
 original block misses the cube's nearest-neighbour stencil. -/
@@ -161,8 +156,6 @@ theorem vector_dirichlet_cutoff_source_Dbw_zero_off
       have he := SFBounds.dinf_add_unit' S (x - unit _ κ) κ
       rwa [sub_add_cancel] at he))
     simp [HL_apply, hmul, vectorDbw_apply, Dbw, Ad, hz, hz']
-
-set_option maxHeartbeats 2500000 in
 -- The contributing cubes are counted at the source block, even for exterior output.
 /-- Sum the compressed factor bounds for a physical backward source
 difference. The nearest-neighbour support at the source gives the

@@ -46,8 +46,6 @@ private lemma dist_dir_cutoff {q : Cube} {x : Fine} (hx : hWDir S hM hR hD q x â
     rw [dT_eq, dist_eq_norm]
     rfl
   rwa [heq]
-
-set_option maxHeartbeats 3000000 in
 -- Agreement uses the two dependent local-sequence bridges at a retained site.
 /-- The concrete scalar first remainder for the Dirichlet walk cubes. The
 global and local operators are the fine scalar operators, and the local

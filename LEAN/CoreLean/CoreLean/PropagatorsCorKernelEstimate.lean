@@ -35,8 +35,6 @@ private theorem projection_inverse_spacing_ratio {ε : ℝ}
 
 private theorem zpow_neg_four (s : ℝ) : s ^ (-4 : ℤ) = s⁻¹ ^ (4 : ℕ) := by
   simp only [zpow_neg, zpow_ofNat, inv_pow]
-
-set_option maxHeartbeats 1600000 in
 -- The two internal block spacings are compared before spending part of the decay.
 /-- The spacing ratios and the three rates leave the decay of a chain
 of rate `δ / 64` at the claimed physical spacing powers. -/
@@ -125,8 +123,6 @@ private theorem projection_chain_sum_bound (S : SeqDom) {δ c : ℝ} (hδ : 0 �
   rw [hPower] at h
   rw [show (3 : ℕ) - 1 = 2 by norm_num, show (1 - (1 / 2 : ℝ)) * (δ / 64) = δ / 128 by ring] at h
   exact h
-
-set_option maxHeartbeats 4200000 in
 -- Expand the three actual kernels and apply the spacing comparison to each pair of block indices.
 private theorem projectionKernel_norm_le_of_factors
     {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -252,8 +248,6 @@ private theorem projection_factor_coefficient_mono {B B' s w r : ℝ} (hB : B �
     _ ≤ 2 * B' * s * (w * r) := mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hB (by norm_num)) hs) (mul_nonneg hw hr)
     _ = _ := by ring
-
-set_option maxHeartbeats 2500000 in
 -- The two previously bounded kernel factors are used at the two independent choices of difference.
 /-- The physical projection kernel of clause (vii), with an identity or
 a signed first difference on either side. -/

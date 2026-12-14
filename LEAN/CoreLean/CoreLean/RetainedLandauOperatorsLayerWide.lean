@@ -44,8 +44,6 @@ theorem retained_landau_regWide_restrict {G : GaugeGroup N}
   exact h j hj c s hCube (fun _ _ => trivial)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Use global wide plaquettes only for the reference layer. The moved fields use the retained chart.
 /-- The same reference layer estimate applies to every Green operator
 whose weighted difference from the uncorrected Green is sufficiently small. -/

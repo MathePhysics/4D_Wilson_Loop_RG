@@ -18,8 +18,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 4600000 in
 -- The retained commutator is evaluated in the local sequence at its supported sites.
 /-- The retained scalar factors intertwine the change from a local
 reference configuration to a gauge frame. -/
@@ -115,8 +113,6 @@ private lemma intertwine_cancel_frame {R : Type*} [Monoid R]
     _ = (A * (A₀ * Z)) * B₀ := by rw [hY, mul_assoc A A₀ Z]
     _ = (A * (X * A₀)) * B₀ := by rw [hX]
     _ = _ := by simp only [mul_assoc, hInv, mul_one]
-
-set_option maxHeartbeats 5600000 in
 -- Both configurations use the same small field, with gauge transformations composed at each site.
 /-- The scalar factors intertwine a gauge transformation under local
 smallness on the fifth enlarged cube. -/
@@ -209,8 +205,6 @@ private lemma applyE_intertwines {D V : Type*} (E F : D → V → V) (A : V → 
   | cons q l ih =>
       simp only [WalksG.applyE]
       rw [ih (fun z hz => h z (List.mem_cons_of_mem _ hz)), h q List.mem_cons_self]
-
-set_option maxHeartbeats 4100000 in
 -- The common conjugation cancels at each intermediate factor.
 /-- The retained scalar walk is gauge covariant. The field needs
 local smallness on the active cubes used by the walk. -/

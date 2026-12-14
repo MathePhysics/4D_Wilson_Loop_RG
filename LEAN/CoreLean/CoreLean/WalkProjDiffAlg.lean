@@ -109,8 +109,6 @@ lemma QpStar_psi_local (U : Config N (SequenceAverages.N0 S)) {ψ : Site (Sequen
       Ad _ (((ψ (bc (cubeT hM hR hq hme heM).toDomSeq x) : ℝ) : ℂ) • μ (bc (cubeT hM hR hq hme heM).toDomSeq x))
     rw [hT0]
     simp [Ad]
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`χ₁Y_□ψ = χ₁X_□ψ`** for a multiplier `ψ` supported within `2Ma_j` of the centre. -/
 theorem hY_psi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -182,8 +180,6 @@ theorem hY_psi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
       rw [hL, hR']
   · have h0 : chiC hM hR (q := q) y = 0 := by unfold chiC; rw [if_neg hc]
     rw [h0]; simp
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`χ₁X_□C_□ψE = χ₁ψE`**, given the invertibility of the compressed local block kernel at `𝐔`. -/
 theorem hX_psi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -250,8 +246,6 @@ theorem hX_psi [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
       rw [hE0, smul_zero]
   · have h0 : chiC hM hR (q := q) y = 0 := by unfold chiC; rw [if_neg hc]
     rw [h0]; simp
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`E(ψC_□v) = ψC_□v`** for a multiplier `ψ` supported within `2Ma_j` of the centre: these values are data. -/
 lemma EB_psiCq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

@@ -38,8 +38,6 @@ theorem scalarGradientSource_divergence (V : Config N (SequenceAverages.N0 S)) (
   · intro ν _ hν
     simp [scalarGradientSource, hν, signedDiff, Dfw, Ad]
   · simp
-
-set_option maxHeartbeats 2600000 in
 -- Sum the diagonal tensor of the localized scalar sources with the physical forward-source estimates.
 /-- The supported vector Green response to a scalar gradient, using
 the weighted cutoff Hölder sizes of that scalar function. The output
@@ -149,8 +147,6 @@ theorem retained_vector_scalar_gradient_weighted {G : GaugeGroup N} (hG : G.LieI
       hSum (mul_nonneg (by norm_num) hB'₀) hM hΛ hMass
       ((norm_sum_le _ _).trans (Finset.sum_le_sum fun p _ => hDrows b κ p))
     simpa only [add_zero] using h
-
-set_option maxHeartbeats 1400000 in
 -- The complex-to-real transport comparison applies to each supported scalar cutoff.
 /-- Transfer a scalar cutoff bound from the moved Dirichlet
 configuration to the real background used by the vector source
@@ -180,8 +176,6 @@ theorem scalarCutoffNorm_background_le (G : GaugeGroup N)
   refine (add_le_add h le_rfl).trans ?_
   have hH : 0 ≤ H := holderNorm_nonneg
   nlinarith only [mul_nonneg hCs hH]
-
-set_option maxHeartbeats 2900000 in
 -- The actual current response supplies the scalar profile at the exponent required by the mixed kernel.
 /-- The weighted value and signed-gradient estimate for the vector
 Green operator on the gradient of the supported scalar current

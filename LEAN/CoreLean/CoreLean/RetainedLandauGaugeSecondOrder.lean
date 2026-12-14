@@ -49,8 +49,6 @@ theorem gauge_divergence_weighted {G : GaugeGroup N} (hG : G.LieInput)
       calc
         4 * (S.L : ℝ) ^ 4 * β = 4 * (S.L : ℝ) ^ 2 * ((S.L : ℝ) ^ 2 * β) := by ring
         _ = _ := by rw [hScale])
-
-set_option maxHeartbeats 1200000 in
 -- Evaluate the projected divergence at the two retained endpoints.
 /-- The Landau condition identifies the second difference \(DD^*A\)
 on retained bonds with the gradient of the scalar projection. -/
@@ -101,8 +99,6 @@ theorem spacing_of_zero_layer {x : Fine} (hx : S.ef x ∈ S.Γ 0) :
     by_contra! h
     exact hx.2 (S.Ω_anti (show 1 ≤ S.toDomSeq.sc x by omega) (S.ef_mem_sc x))
   simp only [vectorBlockSpacing, hsc, pow_zero, mul_one]
-
-set_option maxHeartbeats 1200000 in
 -- Outside the retained bonds the wide-domain geometry puts both sites at scale zero.
 /-- The projected gradient estimate, extended to all fine bonds by the
 scale-zero bound at exterior and crossing bonds. -/

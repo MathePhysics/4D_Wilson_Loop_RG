@@ -43,7 +43,6 @@ def dirichletH0 {G : GaugeGroup N} (hG : G.LieInput)
   let F := Green[hG,V,ΩD]
   F ∘ₗ QseqStar S (fun _ => True) logM V ∘ₗ retainedLayerInverseL hG ΩD V F
 
-set_option maxRecDepth 4096 in
 /-- The unprojected quadratic estimate supplies the contraction for
 the supported inverse, series and weighted bounds of the second equation. -/
 theorem retained_dirichlet_Gc_of_weighted_correction {G : GaugeGroup N} (hG : G.LieInput)
@@ -79,8 +78,6 @@ theorem retained_dirichlet_Gc_of_weighted_correction {G : GaugeGroup N} (hG : G.
     (mul_nonneg hC₂ hSize) (hSecond A _ hSize hValue)
   exact h.trans_eq (by ring)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 /-- On a regular wide background, the actual layer quadratic estimate
 gives the second inverse with a uniform contraction coefficient. -/
 theorem retained_dirichlet_Gc_of_wide_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)
@@ -125,7 +122,6 @@ theorem retained_dirichlet_Gc_of_wide_regular (G : GaugeGroup N) (hGc : IsClosed
   exact ⟨(hReady centre).1, (hReady centre).2.1, fun base => (hReady base).2.2⟩
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- The weighted estimate for the uncorrected layer response. -/
 theorem retained_dirichlet_H0_weighted {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} (V : Config N (SequenceAverages.N0 S))
@@ -153,7 +149,6 @@ theorem retained_dirichlet_H0_weighted {G : GaugeGroup N} (hG : G.LieInput)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-set_option maxRecDepth 4096 in
 /-- The second Green inverse is analytic when the two constituent
 operators are analytic and the supported inverse exists. -/
 theorem dirichletGc_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
@@ -168,7 +163,6 @@ theorem dirichletGc_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
     (hΔ B).sub (hΔ₂ B)
   exact SFAnalytic.cinv_analyticAt (piF1 hG (S.ef ⁻¹' ΩD)) hT hUnit A
 
-set_option maxRecDepth 4096 in
 /-- The uncorrected layer response is analytic at every invertible
 retained layer kernel of the uncorrected Green operator. -/
 theorem dirichletH0_analyticAt {G : GaugeGroup N} (hG : G.LieInput)

@@ -13,8 +13,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
-
-set_option maxHeartbeats 2200000 in
 -- Move the physical inverse through the retained compression before applying the scalar energy.
 /-- The scalar operator and its inverse are strictly positive on
 nonzero retained real forms once the compressed inverse exists. -/
@@ -65,8 +63,6 @@ theorem retained_scalar_real_positive {G : GaugeGroup N} (hG : G.LieInput)
   change 0 < (B v f).re
   rw [he]
   exact hPos v hvP hvR hv0
-
-set_option maxHeartbeats 1800000 in
 -- The same block energy used in the invertibility proof gives strict positivity.
 /-- The retained data form is strictly positive on nonzero retained
 real data, using the already constructed compressed data inverse. -/

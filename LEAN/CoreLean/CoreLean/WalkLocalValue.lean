@@ -43,8 +43,6 @@ lemma dist_blk_le {S : SeqDom} {y x : Site (SequenceAverages.N0 S)}
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **The local block bound of `G'_□` at every site.** -/
 theorem local_value [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

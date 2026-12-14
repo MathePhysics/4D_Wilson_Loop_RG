@@ -24,9 +24,6 @@ set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4400000 in
 /-- The first-order vector correction gains the local gradient Hölder
 bound from its weighted value source and scalar potential. -/
 theorem retainedFluctuation_first_order_cutoff {G : GaugeGroup N} (hG : G.LieInput)

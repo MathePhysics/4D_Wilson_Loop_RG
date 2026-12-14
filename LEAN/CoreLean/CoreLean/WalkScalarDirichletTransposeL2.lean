@@ -18,8 +18,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Site (SequenceAverages.N0 S) → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 2300000 in
 -- The trace pairing tests one input block of the forward estimate.
 /-- The first and pure second source L² estimates of the transposed scalar
 walk. The second estimate retains the ratio of endpoint spacings. -/

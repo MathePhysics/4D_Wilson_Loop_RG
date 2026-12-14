@@ -14,8 +14,6 @@ namespace DomSeq
 variable {N : ℕ} [NeZero N] (S : DomSeq N) {K : ℕ}
 local notation "Mat" => Matrix (Fin K) (Fin K) ℂ
 local notation "GLN" => Matˣ
-
-set_option maxHeartbeats 2700000 in
 -- The wide gauge is chosen on the lifted box containing a corner of smallest scale.
 /-- The wide-class plaquette estimate from coverage of the actual
 lifted boxes at the retained sites. -/

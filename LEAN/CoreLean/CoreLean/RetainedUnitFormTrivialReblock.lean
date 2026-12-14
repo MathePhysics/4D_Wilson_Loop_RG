@@ -12,7 +12,6 @@ hypothesis (`…_of`), the proofs being those of the originals. -/
 open Matrix
 open scoped Matrix.Norms.L2Operator
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 namespace RetainedUnit

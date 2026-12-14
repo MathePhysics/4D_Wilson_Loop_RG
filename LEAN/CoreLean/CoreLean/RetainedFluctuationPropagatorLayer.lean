@@ -21,8 +21,6 @@ set_option quotPrecheck false in
 local notation "layerUnit[" S "," hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
-
-set_option maxRecDepth 4096 in
 /-- On retained layer fields the average of the supported minimiser
 is the layer compression. This is the scaled layer equation. -/
 theorem retainedFluctuation_QH1 {G : GaugeGroup N} (hG : G.LieInput)
@@ -52,8 +50,6 @@ theorem retainedFluctuation_QH1 {G : GaugeGroup N} (hG : G.LieInput)
       AddHom.coe_mk, b] using hb
   · simp only [B, retainedLayerExtendL, LinearMap.comp_apply, LinearMap.pi_apply, dite_eq_right hc,
       LinearMap.zero_apply]
-
-set_option maxRecDepth 4096 in
 /-- The projection identity needed on the image of the retained average. -/
 theorem retainedFluctuation_QH1Q {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)

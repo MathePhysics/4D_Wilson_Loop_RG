@@ -25,8 +25,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 3200000 in
 /-- **`cube_fine_ops` with the relation on the bonds**: in addition, `𝐔 = (e^{i truncD B})^u` on the bonds from the sites
 within the distance `1` of the Dirichlet domain of the local sequence. -/
 theorem cube_fine_ops_U [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
@@ -164,8 +162,6 @@ lemma AdInv_Dbw (U V : Config N (SequenceAverages.N0 T)) (u : Site (SequenceAver
     funext z'; simp only [SFCov.AdL0_apply]; rw [← Ad_mul, mul_inv_cancel, Ad_one]
   rw [e2] at e
   rw [e, Ad_inv_Ad]
-
-set_option maxHeartbeats 3200000 in
 /-- **The operators of `lem:walk-units`(i) at `𝐔` are those at `V` conjugated by `u`** at a site `x` of the Dirichlet
 domain, for `h` supported in the domain, where `G'_𝐔 = Ad_uG'_VAd_u⁻¹` and `𝐔 = V^u` on the bonds from the sites of
 `nearD`; the Hilbert–Schmidt norms agree, with the argument `Ad_u⁻¹λ` at `V`. -/

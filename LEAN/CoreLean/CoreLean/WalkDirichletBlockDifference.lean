@@ -28,7 +28,6 @@ private theorem chiq_idem (q : (WalkBridge.toScales S hM hR).Idx) :
   unfold chiC
   split_ifs <;> simp
 
-set_option maxHeartbeats 4300000 in
 -- Both data inverses act on the common fine sites.
 /-- Between two near-cube cutoffs, the difference of the block inverses
 equals the global inverse applied to three defects of the local inverse.
@@ -86,32 +85,37 @@ theorem block_inverse_clip_difference (U : Config N (SequenceAverages.N0 S))
     exact blockSiteOp_inverse hG T Dl U hKl
   have hElCl : El * Cl = Cl := by rw [hCl]; exact blockSiteCorner_inverse hG T Dl U
   have hmid : χ * Y * χ = χ * Xl * χ := block_mixed_chi hM hR hme heM hD hG U q hq
-  have hr : -(χ * Xl * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ =
-      X * χ - χ * Xl := by
-    calc
-      _ = X * χ - χ * Xl + (χ * Xl * χ - χ * Y * χ) := by noncomm_ring
-      _ = _ := by rw [hmid, sub_self, add_zero]
-  have hleft : χ * E * χ * Cl = χ * Cl := by
-    rw [← hχE]
-    calc
-      _ = (χ * χ) * (El * Cl) := by rw [mul_assoc χ El χ, hElχ]; noncomm_ring
-      _ = _ := by rw [hχχ, hElCl]
-  have hright : χ * El * χ * E = χ * E := by
-    rw [hχE]
-    calc
-      _ = (χ * χ) * (E * E) := by rw [mul_assoc χ E χ, hEχ]; noncomm_ring
-      _ = _ := by rw [hχχ, hE]
-  change χ * (C - Cl) * χ * E =
-    -(χ * C * (-(χ * Xl * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ) * Cl * χ * E)
-  rw [hr]
-  have hs : χ * C * (X * χ - χ * Xl) * Cl * χ * E = χ * Cl * χ * E - χ * C * χ * E := by
-    calc
-      _ = χ * (C * X) * χ * Cl * χ * E - (χ * C) * (χ * (Xl * Cl) * χ * E) := by noncomm_ring
-      _ = _ := by rw [hCX, hXlCl, hleft, hright]; noncomm_ring
-  rw [hs]
-  noncomm_ring
+  -- The identity is ring algebra in the relations above; it is carried out in a general ring.
+  have key : ∀ {R : Type} [Ring R] (χ E El X Xl Y C Cl : R), χ * χ = χ → E * E = E →
+      χ * El = χ * E → E * χ = χ * E → El * χ = χ * El → C * X = E → Xl * Cl = El →
+      El * Cl = Cl → χ * Y * χ = χ * Xl * χ →
+      χ * (C - Cl) * χ * E =
+        -(χ * C * (-(χ * Xl * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ) * Cl * χ * E) := by
+    intro R _ χ E El X Xl Y C Cl hχχ hE hχE hEχ hElχ hCX hXlCl hElCl hmid
+    have hr : -(χ * Xl * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ =
+        X * χ - χ * Xl := by
+      calc
+        _ = X * χ - χ * Xl + (χ * Xl * χ - χ * Y * χ) := by noncomm_ring
+        _ = _ := by rw [hmid, sub_self, add_zero]
+    have hleft : χ * E * χ * Cl = χ * Cl := by
+      rw [← hχE]
+      calc
+        _ = (χ * χ) * (El * Cl) := by rw [mul_assoc χ El χ, hElχ]; noncomm_ring
+        _ = _ := by rw [hχχ, hElCl]
+    have hright : χ * El * χ * E = χ * E := by
+      rw [hχE]
+      calc
+        _ = (χ * χ) * (E * E) := by rw [mul_assoc χ E χ, hEχ]; noncomm_ring
+        _ = _ := by rw [hχχ, hE]
+    rw [hr]
+    have hs : χ * C * (X * χ - χ * Xl) * Cl * χ * E = χ * Cl * χ * E - χ * C * χ * E := by
+      calc
+        _ = χ * (C * X) * χ * Cl * χ * E - (χ * C) * (χ * (Xl * Cl) * χ * E) := by noncomm_ring
+        _ = _ := by rw [hCX, hXlCl, hleft, hright]; noncomm_ring
+    rw [hs]
+    noncomm_ring
+  exact key χ E El X Xl Y C Cl hχχ hE hχE hEχ hElχ hCX hXlCl hElCl hmid
 
-set_option maxHeartbeats 4300000 in
 -- The inner cutoff lies inside the domain of agreement of the data corners.
 /-- The local inverse comparison with the inner cutoffs used in the
 projection difference. -/
@@ -186,26 +190,31 @@ theorem block_inverse_clip_difference_inner (U : Config N (SequenceAverages.N0 S
       rw [hCl]
       exact blockSiteInverse_corner hG T Dl U
     rw [mul_assoc Cl E J, ← hElJ, ← mul_assoc Cl El J, hfix]
-  have hDJE : (C - Cl) * E * J = (C - Cl) * J := by simp only [sub_mul, hCJ, hClJ]
   have hχEJ : χ * E * J = E * J := by rw [← hEχ, mul_assoc, hχJ]
   have he : χ * (C - Cl) * χ * E = -(χ * C * r * Cl * χ * E) :=
     block_inverse_clip_difference hM hR hme heM hD hG U q hq hK hKl
+  -- The identity is ring algebra in the relations above; it is carried out in a general ring.
+  have key : ∀ {R : Type} [Ring R] (J χ E C Cl r : R), J * χ = J → χ * E * J = E * J →
+      C * E * J = C * J → Cl * E * J = Cl * J → χ * (C - Cl) * χ * E = -(χ * C * r * Cl * χ * E) →
+      J * (C - Cl) * J = -(J * C * r * Cl * J) := by
+    intro R _ J χ E C Cl r hJχ hχEJ hCJ hClJ he
+    have hDJE : (C - Cl) * E * J = (C - Cl) * J := by simp only [sub_mul, hCJ, hClJ]
+    calc
+      _ = J * (χ * (C - Cl) * χ * E) * J := by
+        symm
+        calc
+          _ = (J * χ) * (C - Cl) * (χ * E * J) := by noncomm_ring
+          _ = J * ((C - Cl) * E * J) := by rw [hJχ, hχEJ]; noncomm_ring
+          _ = _ := by rw [hDJE]; noncomm_ring
+      _ = _ := by
+        rw [he]
+        calc
+          _ = -((J * χ) * C * r * (Cl * (χ * E * J))) := by noncomm_ring
+          _ = _ := by rw [hJχ, hχEJ, ← mul_assoc Cl E J, hClJ]; noncomm_ring
   change J * (C - Cl) * J = -(J * C * r * Cl * J)
-  calc
-    _ = J * (χ * (C - Cl) * χ * E) * J := by
-      symm
-      calc
-        _ = (J * χ) * (C - Cl) * (χ * E * J) := by noncomm_ring
-        _ = J * ((C - Cl) * E * J) := by rw [hJχ, hχEJ]; noncomm_ring
-        _ = _ := by rw [hDJE]; noncomm_ring
-    _ = _ := by
-      rw [he]
-      calc
-        _ = -((J * χ) * C * r * (Cl * (χ * E * J))) := by noncomm_ring
-        _ = _ := by rw [hJχ, hχEJ, ← mul_assoc Cl E J, hClJ]; noncomm_ring
+  exact key J χ E C Cl r hJχ hχEJ hCJ hClJ he
 
 open scoped Classical in
-set_option maxHeartbeats 2500000 in
 -- Evaluate the clipped inverse at the given determining point.
 /-- Between the inner and outer cutoffs, the local inverse has its
 order-minus-four kernel bound on the given sequence. Its output is
@@ -269,7 +278,6 @@ theorem block_inverse_clip_near_bound_from_kernel (U : Config N (SequenceAverage
   · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hy).2.1⟩
 
 open scoped Classical in
-set_option maxHeartbeats 2500000 in
 -- Evaluate the clipped inverse at the given determining point.
 /-- Between the inner and outer cutoffs, the local inverse has its
 order-minus-four kernel bound on the given sequence. Its output is

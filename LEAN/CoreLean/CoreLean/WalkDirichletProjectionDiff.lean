@@ -22,8 +22,6 @@ theorem block_site_projection_formula (T : SeqDom) (D : Set (Site (SequenceAvera
   refine LinearMap.ext fun f => ?_
   simp only [mul_apply_eq_comp, PsD, Xop_apply, Qd, Qsd, blockSiteInverse, blockOnSites,
     LinearMap.comp_apply, RpL_extBL, blockInvD] <;> rfl
-
-set_option maxHeartbeats 1600000 in
 -- The product acts on the same fine sites on both sides of the averages.
 /-- The retained projection, with differences on either side, has the
 block bound obtained by composing the two scalar bounds with the
@@ -73,8 +71,6 @@ variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
 local notation "Op" => Module.End ℂ (Site (SequenceAverages.N0 S) → Mat)
-
-set_option maxHeartbeats 1500000 in
 -- Each operator on the local sequence is identified on the common fine sites.
 /-- The five contributions to the projection difference on a Dirichlet
 domain. Both the local and the global factors use their retained data. -/

@@ -14,8 +14,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 2500000 in
 /-- The mixed Hölder kernel controls uncut site values on every
 determining block. -/
 theorem clipped_vector_mixed_site_profile
@@ -52,8 +50,6 @@ theorem clipped_vector_mixed_site_profile
   change C * (2 + 2) * Real.exp (-(σ * dB S y p)) * (B + m) ≤ _
   refine (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hE (by positivity)) (by positivity)).trans_eq ?_
   ring
-
-set_option maxHeartbeats 4500000 in
 /-- The clipped value and gradient rows act on an exponentially
 weighted source with their physical spacing powers. -/
 theorem clipped_vector_weighted_site_profiles
@@ -163,9 +159,6 @@ theorem clipped_vector_weighted_site_profiles
     rw [hExp, pow_one]
     dsimp only [s]
     ring
-
-
-set_option maxHeartbeats 6500000 in
 /-- The clipped Green operator applied to a cutoff signed source has a
 one-spacing value profile and an order-zero gradient profile. These
 are the inputs for the first differentiated remainder. -/

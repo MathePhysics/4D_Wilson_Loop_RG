@@ -16,9 +16,6 @@ local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3100000 in
 -- Insert the actual gauge response into the shared transported commutator bound.
 /-- The clause (iii) estimate for the actual `i[K, λ]`. The same
 statement applies to `i[ψ, λ]` by taking a singleton component index. -/

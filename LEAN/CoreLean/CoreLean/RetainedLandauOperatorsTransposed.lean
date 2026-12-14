@@ -19,9 +19,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1500000 in
 -- Use the physical scalar and layer pairings on the compressed gauge direction.
 private theorem retained_landau_transpose_direction {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -51,9 +48,6 @@ private theorem retained_landau_transpose_direction {G : GaugeGroup N} (hG : G.L
     (retainedLandauD hG ΩD V) Ds (retainedLandauD_transpose hG ΩD V)
     Q Qs hAdj R (RsD_symm S hG data[V,J,ΩD] hK0 hKD) F hFsym hQ
     (retainedLayerInverseL hG ΩD V F)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- The same raw constraint identity applies to either corrected inverse.
 /-- Both sets of gauge identities of the Landau theorem on the
 supported fine and retained layer spaces. -/

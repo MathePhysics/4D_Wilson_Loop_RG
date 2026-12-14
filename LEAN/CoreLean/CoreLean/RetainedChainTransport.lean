@@ -155,8 +155,6 @@ private theorem centres_differ (h m k j : ℕ) (y : Site (nn h m k j)) (μ : Fin
 private def straightPotential (h m k j i : ℕ) (c : Fin 4 → ℤ) (W : GLN)
     (x : Site (nn h m k i)) : GLN :=
   if coarseCentre h m k i j x = baseOf h m k c j j then 1 else W⁻¹
-
-set_option maxHeartbeats 800000 in
 -- The four side memberships identify the local restrictions of the straight field.
 private theorem straight_on_box_positive {h m k j i : ℕ} (hi : i ≤ j) (hj : j ≤ k)
     (c : Fin 4 → ℤ) (μ : Fin 4) (V : Config N (nn h m k j)) (b : Bd (Lz h) j μ i) :
@@ -266,8 +264,6 @@ private theorem straight_flat {h m k j : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k)
     group
   change hs (((plaq U ν κ x : GLN) : Mat) - 1) ≤ 0
   rw [hP, Units.val_one, sub_self, hs_zero']
-
-set_option maxHeartbeats 1450000 in
 -- Compare the canonical averages with the chart recurrence on the flat two-block region.
 /-- The canonical averages of the straight extension are the straight
 extension at each intermediate scale. -/
@@ -414,8 +410,6 @@ theorem blockTransport_unitary_covariant {n : ℕ} [NeZero n] (t : TransportRule
     change trans (V.gauge u) y h x = u y * trans V y h x * (u (ofs y (offP h x)))⁻¹
     rw [RelativeAverage.trans, expsG_gauge, holG_gauge,
       mean_unitary_conj (card_ords_pos _) _ _ hu (hY rfl), RelativeAverage.trans]
-
-set_option maxHeartbeats 1000000 in
 -- Telescope the endpoint gauge matrices along the real lattice chain.
 /-- Clause (i), covariance of the chain transport. The mean-rule
 domain is the full small-exponent domain for unitary transformations. -/

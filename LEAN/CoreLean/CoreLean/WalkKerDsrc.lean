@@ -47,7 +47,6 @@ lemma hloc_left_of {V : Type*} [AddCommGroup V] [Module ℂ V] [TopologicalSpace
   exact sub_eq_zero.1 (hB.1 _ key)
 
 open scoped Classical in
-set_option maxHeartbeats 12800000 in
 /-- **`lem:domain-difference`(i) for `G'𝒟`**: at the walk configuration,
 `[G'𝒟μ]_y ≤ 2·48²L·√NC_{uw,1}a_{j(y)}Σ_ze^{-(7/32)δ_sf d(y, z)}[μ]_z` when `48b_{SE}c₁(7/16, δ_sf) ≤ ½`. -/
 theorem Gp_ker_Dsrc [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

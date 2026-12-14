@@ -22,8 +22,6 @@ set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
 local notation "Gp[" hG "," V "," ΩD "]" =>
   Gp S hG (fun _ => True) (fun W => LogM (W : Mat)) V 1 (S.ef ⁻¹' ΩD)
-
-set_option maxHeartbeats 1500000 in
 -- Apply the existing weighted kernel bound to the determining sites of the discrete torus.
 /-- The retained block sum with a physical spacing gain at the output. -/
 theorem retained_block_weighted_sum (y base : Bp S) (Λ : Bp S → ℝ)
@@ -52,8 +50,6 @@ theorem retained_block_weighted_sum (y base : Bp S) (Λ : Bp S → ℝ)
     (dB_nonneg S) (fun p p' => sc_sub_le_dF S p.1 p'.1) hDist (fun _ => (Real.exp_pos _).le) hΛ
     (fun p _ => hMass p) (y := y) hSum (v := v) (by simpa only [mul_comm a₀, aB] using hv)
   simpa only [mul_comm a₀, aB] using hs
-
-set_option maxHeartbeats 2000000 in
 -- Restrict to the determining blocks and use the global kernel sum for both cutoff norms.
 /-- Sum physical block responses in both cutoff Hölder norms. -/
 theorem weighted_scalar_cutoff_holder_of_blocks {ι : Type*} [Fintype ι]
@@ -133,8 +129,6 @@ theorem weighted_scalar_cutoff_holder_of_blocks {ι : Type*} [Fintype ι]
   rw [hsplit]
   exact ⟨hLocal.1.trans hTerm,
     hLocal.2.trans (mul_le_mul_of_nonneg_left hTerm (Real.rpow_nonneg (hSpacing y).le _))⟩
-
-set_option maxHeartbeats 1300000 in
 -- Apply the common weighted sum to the physical backward source difference.
 /-- The retained scalar Green response to a divergence gains one order
 in the weighted cutoff Hölder norms. The source is a full fine-lattice
@@ -164,8 +158,6 @@ theorem retained_scalar_divergence_weighted_holder {G : GaugeGroup N} (hG : G.Li
   convert h using 1
   rw [Real.rpow_one]
   ring
-
-set_option maxHeartbeats 1300000 in
 -- Use the same weighted sum for the two signed output derivatives.
 /-- The signed gradient of the retained scalar Green response gains one
 order in the weighted cutoff Hölder norms. -/
@@ -196,8 +188,6 @@ theorem retained_scalar_difference_weighted_holder {G : GaugeGroup N} (hG : G.Li
   · rfl
   · rw [Real.rpow_one]
     ring
-
-set_option maxHeartbeats 1600000 in
 -- The restricted sources share the same block partition used by the cutoff estimate.
 /-- Sum the pointwise block estimates in an arbitrary determining-block
 weight. The kernel decay and weight rate can be chosen independently. -/
@@ -303,8 +293,6 @@ theorem retained_pointwise_weighted_of_blocks {ι : Type*} [Fintype ι]
     weight[ρ,y,base] * ‖T F x‖ ≤ (S.L : ℝ) ^ (4 : ℝ) * C * c * spacing[y] ^ (σ + q) * M :=
   retained_pointwise_weighted_of_blocks_for (fun Z => Z ∈ G.lieC)
     (GaugeGroup.lieCSubmodule hG).zero_mem T y base x hρ hρr hScale hσ hSum hC hM hRow F hF hWeight
-
-set_option maxHeartbeats 1500000 in
 -- Use the same weighted sum for a value and either signed physical difference.
 /-- Weighted pointwise estimates for the scalar Green response to a
 plain source. The value gains two orders and either signed derivative
@@ -340,8 +328,6 @@ theorem retained_scalar_plain_weighted_pointwise {G : GaugeGroup N} (hG : G.LieI
     refine h.trans_eq ?_
     rw [Real.rpow_one]
     ring
-
-set_option maxHeartbeats 1300000 in
 -- The backward source contraction has the pointwise order of one derivative.
 /-- Weighted pointwise values of the scalar Green response to a full
 fine-lattice divergence source. -/

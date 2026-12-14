@@ -94,7 +94,6 @@ lemma gOp_apply [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
       (fun μ => hmul h (J μ)) ν)) := rfl
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The block bound of `J ↦ g = D^*(h_□G_□h_□J)`** from all blocks to the blocks of the points within `¾Ma_j` of the
 centre: `(4b, 1, κ)` with `b = 4(4a₀√NBe^{2κ}Le^{ε+κ} + 2C_h√NAe^{2κ})e^{2κ}`, from the bounds `(A, κ)`, `(B, κ)` of the

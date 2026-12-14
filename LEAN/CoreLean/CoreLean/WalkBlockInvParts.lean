@@ -37,7 +37,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : �
   (heM : e + 1 ≤ S.mM)
 
 open scoped Classical in
-set_option maxHeartbeats 12800000 in
 /-- **The block inverse at the walk configuration from the bounds of its parts.** -/
 theorem block_inverse_parts [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (hM3 : 3 ≤ S.mM)

@@ -341,8 +341,6 @@ lemma quad_four (Y₁ Y₂ Y₃ Y₄ : Mat) :
           (Y₂ * Y₃ - Y₃ * Y₂) + (Y₂ * Y₄ - Y₄ * Y₂) + (Y₃ * Y₄ - Y₄ * Y₃)) := by
   simp only [sq, add_mul, mul_add, smul_mul_smul_comm, Complex.I_mul_I, smul_add, smul_sub]
   module
-
-set_option maxHeartbeats 1000000 in
 /-- `eq:four-exponentials`: with `s = Σ‖Y_k‖`, `S = ΣY_k`, `C = Σ_{k<l}[Y_k, Y_l]`,
 `‖e^{iY₁}e^{iY₂}e^{iY₃}e^{iY₄} - (1 + iS - S²/2 - C/2)‖ ≤ e^s - 1 - s - s²/2`. -/
 theorem norm_four_exp_sub_le (Y₁ Y₂ Y₃ Y₄ : Mat) :

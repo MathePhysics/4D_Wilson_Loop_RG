@@ -37,8 +37,6 @@ private theorem nrm2_component_le (p : Bp S) (v : Forms) (i : Fin 4) :
   unfold nrm2
   exact Real.sqrt_le_sqrt (Finset.sum_le_sum fun _ _ =>
     Finset.single_le_sum (fun _ _ => hs2_nonneg _) (Finset.mem_univ i))
-
-set_option maxHeartbeats 1600000 in
 -- The shifted multiplier puts the unshifted field in the lower-order term.
 private theorem vectorDbw_HL (U : Config N (SequenceAverages.N0 S)) (a : ℂ)
     (ν : Fin 4) (h : Fine → ℝ) (v : Forms) :
@@ -51,8 +49,6 @@ private theorem vectorDbw_HL (U : Config N (SequenceAverages.N0 S)) (a : ℂ)
   simp only [vectorDbw_apply, HL_apply, Pi.add_apply, Dbw, hmul, Ad_smul]
   push_cast
   module
-
-set_option maxHeartbeats 2600000 in
 -- Use the same translated-block estimate as in the Laplacian term.
 /-- The physical divergence of the cutoff field has an order-zero
 Hilbert–Schmidt block profile, from the values and forward gradients
@@ -176,8 +172,6 @@ theorem vector_dirichlet_cutoff_divergence_support (U : Config N (SequenceAverag
   have htri := dist_triangle (S.ef x) (S.ef z) (cubeC hM hR (q := q))
   change _ ≤ 2 / 3 * s + a
   linarith only [htri, hdist, hz']
-
-set_option maxHeartbeats 2500000 in
 -- The slope only needs a scale estimate when a stencil meets the cutoff.
 /-- The divergence of the retained cutoff field has the block profile
 needed for the projection difference, in physical lattice units. The

@@ -18,8 +18,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 4600000 in
 /-- The transposed source difference obeys a local bound at every smaller
 exponent with the same coefficient for the whole closed interval. -/
 theorem scalar_dirichlet_walk_transpose_holder_uniform (U : Config N (SequenceAverages.N0 S))

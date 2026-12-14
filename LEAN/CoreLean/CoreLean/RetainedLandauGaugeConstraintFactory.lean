@@ -162,8 +162,6 @@ theorem concreteCorrectionConstraintRemainder (S : SeqDom) {G : GaugeGroup N}
   obtain ⟨δ, hδ, _, hLog⟩ := log_mem_lie G hGc
   exact ⟨δ, hδ, concreteCorrectionConstraintRemainder_of_logChart S hG
     (fun W hW hNear => (hLog W hW δ hNear le_rfl).1)⟩
-
-set_option maxHeartbeats 800000 in
 -- Keep the fine-lattice types of the two prefixes aligned through the concrete chart.
 /-- The retained correction with the concrete admissibility remainder. Its uniform threshold
 also puts the admissibility product inside the real group chart. -/

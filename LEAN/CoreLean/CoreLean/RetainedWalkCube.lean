@@ -222,7 +222,6 @@ theorem retained_walk_cube_near_scales
   linarith only [S.dF_triangle p.1 z (bc S.toDomSeq z), hDist, dF_bc_le S z, hL₃]
 
 omit [NeZero N] in
-set_option maxHeartbeats 2600000 in
 -- Compare volumes at a single scale before summing the three possible scales.
 /-- Exact block count in the manuscript's four-spacing neighbourhood. -/
 theorem retained_walk_cube_count
@@ -674,7 +673,6 @@ private theorem walkCube_shortest_near
   exact ⟨hEnd b.site hb₁, hEnd b.plus hb₂⟩
 
 omit [NeZero N] in
-set_option maxHeartbeats 800000 in
 -- Resolve the two Hölder seminorms for a general finite component type.
 /-- Hölder conversion in the small field chart with the exact additive error. -/
 theorem retained_walk_cube_transport

@@ -15,9 +15,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3100000 in
 -- Each summand consists of commutators, differences and transports in the complexified group.
 /-- Both weak sources of the divergence-form vertex take values in the
 complexified Lie algebra when the current components and test field do. -/

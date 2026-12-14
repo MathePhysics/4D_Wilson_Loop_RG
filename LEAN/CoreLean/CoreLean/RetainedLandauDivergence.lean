@@ -23,8 +23,6 @@ theorem dirichletGaugeFunction_supported {G : GaugeGroup N} (hG : G.LieInput)
     (d : Data S N) (A : Forms) :
     piF0 hG d.ΩD (dirichletGaugeFunction S hG d A) = dirichletGaugeFunction S hG d A :=
   (Gp_supp S hG d.U d.aa d.ΩD d.inN d.log _).1
-
-set_option maxRecDepth 4096 in
 /-- The supported scalar Laplacian of the gauge function equals its
 remainder-projected divergence. -/
 theorem dirichletGaugeFunction_compressed_lap {G : GaugeGroup N} (hG : G.LieInput)

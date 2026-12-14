@@ -33,8 +33,6 @@ lemma FD_vanish (U : Config N (SequenceAverages.N0 S)) (q : (WalkBridge.toScales
   refine le_antisymm (nrmB_le_of le_rfl fun x hx => ?_) (nrmB_nonneg _ _)
   have h0 : Blocks.dinf x x ≤ 1 := by rw [dinf_self'' S x]; omega
   rw [Ffac_zero hM hR hme heM U q _ (hW_zero_of_not_ptsB hM hR q hy hx h0), norm_zero]
-
-set_option maxHeartbeats 6400000 in
 /-- **The block bound of `F𝒟` on `ptsB`**, with the constant `√N Cuw1 a_{j(y)}`, given the data of `cube_fine_ops_U`. -/
 theorem FDfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)

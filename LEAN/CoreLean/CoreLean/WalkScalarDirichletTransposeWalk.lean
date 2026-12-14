@@ -21,8 +21,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Fine → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 2050000 in
 -- In the reversed product the first approximation is the terminal factor.
 /-- The terminal scalar Green factor with a signed source difference. -/
 theorem scalar_dirichlet_transpose_terminal_sup (U : Config N (SequenceAverages.N0 S))
@@ -75,7 +73,6 @@ theorem scalar_dirichlet_transpose_terminal_sup (U : Config N (SequenceAverages.
   ring
 
 omit [NeZero N] in
-set_option maxHeartbeats 2100000 in
 -- Reverse the concrete product and use the first-factor form of the walk bound.
 /-- The positive reversed-walk bound for an output functional with a block
 kernel estimate on the first reversed commutator factor. -/
@@ -120,8 +117,6 @@ private theorem nrmB_walk_sign (y : Bp S) (v : Form) (k : ℕ) :
     simp [nnNorm_smul]
   unfold nrmB
   rw [hEq]
-
-set_option maxHeartbeats 3300000 in
 -- Both lengths use the differentiated first approximation at the reversed source.
 /-- The pointwise source-difference bound of the concrete transposed scalar
 walk, including the length-zero term. -/
@@ -225,8 +220,6 @@ noncomputable def scalarTransposeTerminalHolderCoeff (S : SeqDom) (N : ℕ) (δ 
   (1 + 12 * S.L * α) * ((Z + I * Km1 S C₁ + I) * Qc S N δ β) *
     (Real.exp (δ * (S.L + 2)) * (S.L : ℝ) ^ 3 * (16 * S.L * Csc S N) *
       (2 * (S.L : ℝ) ^ 4 * (1 + Km1 S C₁)))
-
-set_option maxHeartbeats 3050000 in
 -- The terminal factor uses the source-difference Holder estimate in the clipped frame.
 /-- The length-zero transpose with a signed source difference in the local
 Holder norm at a retained output block. -/
@@ -434,8 +427,6 @@ private theorem holder_walk_sign (U : Config N (SequenceAverages.N0 S)) (y : Bp 
   · intro i x z path hne hd hp
     rw [← hδ]
     exact Transports.le_holderNorm (f := fun (_ : Unit) x => c • w x) i hne hd hp
-
-set_option maxHeartbeats 3100000 in
 -- The first reversed factor supplies the output regularity and the last
 -- supplies the differentiated source.
 /-- The source-difference Holder bound for a positive reversed walk length. -/
@@ -528,7 +519,6 @@ theorem scalar_dirichlet_transpose_positive_holder (U : Config N (SequenceAverag
   exact hu.trans_eq (by dsimp only [Aterm, J, ρ]; ring)
 
 omit [NeZero N] in
-set_option maxHeartbeats 1800000 in
 -- The first factor of the reversed walk is the last cube of the original walk.
 /-- A reversed term vanishes wherever its output cutoff vanishes or the site
 is outside the retained domain. -/

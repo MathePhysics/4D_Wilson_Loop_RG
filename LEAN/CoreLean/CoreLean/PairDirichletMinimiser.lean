@@ -51,8 +51,6 @@ theorem retainedLayerInverseL_apply {G : GaugeGroup N} (hG : G.LieInput)
     rfl
   · simp only [extendLayerData, dif_neg hc, LinearMap.zero_apply]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- The layer equation unfolds nested compressions and trace pairings.
 private theorem retainedLayerInverseL_pair {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
@@ -92,8 +90,6 @@ private theorem retainedLayerInverseL_pair {G : GaugeGroup N} (hG : G.LieInput)
       exact extendLayerData_zero _ _ hc
     simp [hzero]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- The layer equation unfolds nested compressions and trace pairings.
 /-- Symmetry of the retained layer inverse in the physical pairings. -/
 theorem retainedLayerInverseL_symm {G : GaugeGroup N} (hG : G.LieInput)
@@ -126,8 +122,6 @@ def dirichletHpi {G : GaugeGroup N} (hG : G.LieInput)
   let F := dirichletGpi S hG data[ΩD,U,J]
   F ∘ₗ Qs[U] ∘ₗ retainedLayerInverseL hG ΩD U F
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- The layer equation unfolds nested compressions and trace pairings.
 /-- The transpose of a supported layer response applies the retained
 inverse to the average of the symmetric fine Green response. -/
@@ -152,7 +146,6 @@ theorem retained_layer_response_transpose {G : GaugeGroup N} (hG : G.LieInput)
     _ = pairLB S N f (L (Q[U] (F J))) := retainedLayerInverseL_symm hG ΩD U F hU hF _ _
     _ = _ := pairLB_symm S N _ _
 
-set_option maxRecDepth 4096 in
 /-- The transpose of the supported first-order minimiser applies the
 layer inverse to the averaged first-order Green response. -/
 theorem dirichletHpi_transpose_current {G : GaugeGroup N} (hG : G.LieInput)
@@ -166,8 +159,10 @@ theorem dirichletHpi_transpose_current {G : GaugeGroup N} (hG : G.LieInput)
     transpose (pairLB S N) (pairForm1 (aC S)) (pairLB_nondegenerate S N)
       (dirichletHpi hG ΩD U J) J = retainedLayerInverseL hG ΩD U F (Q[U] (F J)) := by
   intro d F hK0 hKD hKπ hU
-  exact retained_layer_response_transpose hG ΩD U F hU
-    (dirichletGpi_symm S hG d hK0 hKD hKπ) J
+  unfold dirichletHpi
+  dsimp only [F, d] at hK0 hKD hKπ hU ⊢
+  exact retained_layer_response_transpose hG ΩD U _ hU
+    (dirichletGpi_symm S hG _ hK0 hKD hKπ) J
 
 end
 

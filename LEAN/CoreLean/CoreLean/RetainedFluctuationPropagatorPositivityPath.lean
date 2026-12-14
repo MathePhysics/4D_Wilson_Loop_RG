@@ -158,8 +158,6 @@ theorem affine_compressed_precision_positive {E : Type*}
     exact (hL x).symm.trans ((congrArg F he').trans (hL y))
   exact affine_real_precision_positive B R₀ R₁ hSym₀ hSym₁ hPos₀ hSurj
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 /-- Positivity of the supported fine precision along a contracting affine correction
 whose endpoints preserve the real fields and are symmetric for the physical pairing. -/
 theorem retainedFluctuation_corrected_precision_positive {G : GaugeGroup N} (hG : G.LieInput)
@@ -204,8 +202,6 @@ theorem retainedFluctuation_corrected_precision_positive {G : GaugeGroup N} (hG 
   exact h x
     (fun he => hA0 (congrArg (fun u : X => u.1) he))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1200000 in
 /-- Positivity of the full retained precision under the same weighted contraction
 used to construct the corrected Green operator. -/
 theorem retainedFluctuationFinePrecision_positive {G : GaugeGroup N} (hG : G.LieInput)
@@ -234,8 +230,12 @@ theorem retainedFluctuationFinePrecision_positive {G : GaugeGroup N} (hG : G.Lie
       B A (T₁ A') = B A' (T₁ A) :=
     (pairForm1_symm _ _ _).trans
       (retainedFluctuationFinePrecision_symm hG ΩD V J hUnits h₁fine A' A)
-  exact retainedFluctuation_corrected_precision_positive hG ΩD V D hUnits base
-    (ρ := ρ) hq hq' hC hT₀ hT₁ hSym₁ hPos₀
+  -- the fine precision is the corrected precision `P(Δ - D)P`, by definition
+  dsimp only [X, P, data, Δ, D, B, T₀, T₁, size] at hC hT₀ hT₁ hSym₁ hPos₀ ⊢
+  simp only [retainedFluctuationFinePrecision, dirichletG1Operator] at hT₁ hSym₁ ⊢
+  exact retainedFluctuation_corrected_precision_positive hG ΩD V
+    (dirichletDeltaPi S hG ⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ + dirichletDelta2pi hG ΩD V J)
+    hUnits base (ρ := ρ) hq hq' hC hT₀ hT₁ hSym₁ hPos₀
 
 end
 

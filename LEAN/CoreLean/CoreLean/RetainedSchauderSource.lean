@@ -20,8 +20,6 @@ local notation "K[" y "]" => (S.L ^ S.toDomSeq.sc (y : Bp S).1)
 local notation "spacing[" y "]" => (a0 S * aB S y)
 set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
-
-set_option maxHeartbeats 2100000 in
 -- Pull back the actual shortest path and apply the checked bond transport bound.
 /-- The transport error on a short path inside the small gauge chart. -/
 theorem retained_schauder_cube_transport (V : Config N (SequenceAverages.N0 S)) (A : Forms)
@@ -119,8 +117,6 @@ theorem retained_schauder_source_near
   unfold aB
   rw [← pow_succ']
   exact pow_le_pow_right₀ (by exact_mod_cast S.Lpos) h.1
-
-set_option maxHeartbeats 2500000 in
 -- Short pairs use the source norm at its own scale; longer pairs use the value bound.
 /-- The source modulus in the inner cube, with the source's own scale
 converted to the output scale. -/

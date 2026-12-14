@@ -50,7 +50,6 @@ private theorem applyE_compress_eq {Q V : Type*} (P : V → V) (E E' : Q → V �
     exact ⟨hfix r _, by simp only [WalksG.applyE, ih.2, heq _ _ ih.1]⟩
 
 omit [NeZero N] in
-set_option maxHeartbeats 1650000 in
 -- The local inverse returns a form supported on the retained domain.
 /-- The reversed walk can compress each intermediate input to the physical
 Dirichlet domain without changing the term. -/
@@ -136,7 +135,6 @@ theorem scalar_cube_green_symmetric (U : Config N (SequenceAverages.N0 S))
     simp only [map_zero, LinearMap.zero_apply]
 
 omit [NeZero N] in
-set_option maxHeartbeats 850000 in
 /-- The transpose of a concrete scalar walk is the reversed product with a sign
 for each commutator. The pairing is the bilinear matrix trace pairing. -/
 theorem scalar_dirichlet_walk_transpose_pairing (U : Config N (SequenceAverages.N0 S))
@@ -179,8 +177,6 @@ private theorem eq_zero_on_of_pairing (B : Set Fine) (w : Form)
   have he : piD B w = 0 := P0_nondeg.2 _ fun v => (piD_symm B v w).symm.trans (h v)
   have hx₀ := congrFun he x
   rwa [piD_apply, ite_eq_left hx] at hx₀
-
-set_option maxHeartbeats 1600000 in
 -- Testing at the output site exchanges the support condition with the forward source.
 /-- The scalar transpose and its first differences are supported on blocks
 centred in the last cube of the original walk. -/
@@ -209,8 +205,6 @@ theorem scalar_dirichlet_walk_transpose_output_support (U : Config N (SequenceAv
       (hTest f).1, map_zero, LinearMap.zero_apply]
   · rw [P0_Dd S U b κ, ← scalar_dirichlet_walk_transpose_pairing hM hR hme heM hD U q l
       (Dd (!b) U κ (piD B f)) w, (hTest f).2 (!b) κ, map_zero, LinearMap.zero_apply]
-
-set_option maxHeartbeats 1600000 in
 -- The input cutoff of the transpose is the output cutoff of the forward product.
 /-- The transpose only sees enlarged input blocks centred in the first
 cube of the original walk, also when the source carries a signed difference. -/
@@ -247,8 +241,6 @@ theorem scalar_dirichlet_walk_transpose_source_support (U : Config N (SequenceAv
     hyq (Finset.mem_filter.2 ⟨y.2, x, he, x, by rw [dinf_self'' S]; omega,
       dir_cutoff_ne_zero hM hR hD hx⟩)
   rw [hf x hd, smul_zero]
-
-set_option maxHeartbeats 1200000 in
 -- Equality of the forward operators gives equality of the transposes by trace pairing.
 /-- The transpose has the same configuration locality as the forward walk. -/
 theorem scalar_dirichlet_walk_transpose_local_on_cubes (U V : Config N (SequenceAverages.N0 S))
@@ -267,7 +259,6 @@ theorem scalar_dirichlet_walk_transpose_local_on_cubes (U V : Config N (Sequence
     (scalar_dirichlet_walk_local_on_cubes hM hR hme heM hD U V hM₃ hm he hR₀ hwide q l hUV)
 
 omit [NeZero N] in
-set_option maxHeartbeats 950000 in
 -- Test with the conjugate transpose restricted to the output block.
 /-- The trace-pairing characterization needed to transfer a scalar block L²
 bound to the transpose. -/
@@ -297,8 +288,6 @@ theorem scalar_block_l2_le_of_pairing (y : Bp S) (w : Form) {C : ℝ} (hC : 0 �
   have hn' : C < nrm2 S w y := lt_of_not_ge hn
   have hlt := mul_lt_mul_of_pos_right hn' (hC.trans_lt hn')
   nlinarith only [hq, hlt]
-
-set_option maxHeartbeats 1650000 in
 -- The pairing moves the source operator to the output before applying the forward estimate.
 /-- A forward scalar block L² bound transfers to the source of the reversed
 walk. The source operators include a signed difference or a product of two. -/
@@ -327,8 +316,6 @@ theorem scalar_dirichlet_walk_transpose_source_L2_of_forward (U : Config N (Sequ
   change (∑ p : Bp S, nrm2 S (At (WalksG.walkTerm Δ H G q l v)) p * nrm2 S f p) ≤ _
   rw [Finset.sum_eq_single_of_mem z (Finset.mem_univ _) (fun p _ hp => by rw [hf₀ p hp, mul_zero])]
   exact (mul_le_mul_of_nonneg_right (hF v hv) (nrm2_nonneg S f z)).trans_eq (by ring)
-
-set_option maxHeartbeats 1150000 in
 -- Changing the sign and reversing the order is the trace adjoint of two differences.
 /-- The two source-only L² transfer rules for a transposed walk. -/
 theorem scalar_dirichlet_walk_transpose_signed_source_L2 (U : Config N (SequenceAverages.N0 S))

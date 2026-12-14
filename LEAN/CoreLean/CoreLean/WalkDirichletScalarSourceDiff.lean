@@ -23,8 +23,6 @@ private theorem inv_spacing_decay_le (T : SeqDom) {ρ σ : ℝ}
   refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
   have h := mul_le_mul_of_nonneg_right hε (T.dF_nonneg x y)
   linarith only [h, show (ρ - σ) * T.dF x y = ρ * T.dF x y - σ * T.dF x y by ring]
-
-set_option maxHeartbeats 1800000 in
 -- Decomposition on a single source block leaves only its term in the kernel bound.
 /-- A backward derivative of a source on one determining block has
 the order-one clipped scalar Green estimate from that block. -/
@@ -73,8 +71,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
-
-set_option maxHeartbeats 2700000 in
 -- The source spacing is extracted before passing from the local distance to the given one.
 /-- The clipped Green source derivative fits the value hypothesis of
 the resolvent comparison with one inverse source spacing in the coefficient. -/
@@ -196,8 +192,6 @@ theorem clipped_green_Dbw_profile_at_given_distance
       (mul_le_mul_of_nonneg_left he hm) (by positivity) (by positivity)).trans_eq ?_
     dsimp only [b, τ, u]
     ring
-
-set_option maxHeartbeats 4400000 in
 -- The clipped source derivative controls the resolvent defect before either output estimate is applied.
 /-- The clipped scalar comparison retains its exponential gain for a
 backward source derivative, with or without a forward output derivative. -/
@@ -346,8 +340,6 @@ theorem block_green_clip_Dbw_quantitative (U : Config N (SequenceAverages.N0 S))
       rw [pow_one]
       ring
     · rw [pow_one, mul_inv_cancel₀ hax.ne', mul_one]
-
-set_option maxHeartbeats 2600000 in
 -- The partition is evaluated at a retained site of the source stencil.
 /-- A one-step stencil about a determining block that reaches the
 retained domain fits in a retained walk cube. The block also agrees
@@ -427,8 +419,6 @@ noncomputable def scalarSourceGradientCoeff (S : SeqDom) (N : ℕ) (α C1 C2 : �
   let d := (SequenceAverages.a0 S ^ 2)⁻¹ * Real.sqrt N * 32 * Real.exp (6 * (7 / 16 * δ))
   let E := Real.exp (-(7 / 32 * δ * ((S.L : ℝ) ^ S.mM / (S.L : ℝ) ^ 3 - 2)))
   Bl * Real.exp (4 * (7 / 8 * δ)) + B * d * Bl * (S.L : ℝ) ^ 2 * E
-
-set_option maxHeartbeats 5600000 in
 -- Each input block is treated in a retained cube selected by its derivative stencil.
 /-- The global scalar Dirichlet Green operator with a backward source
 derivative has an order-one kernel. -/

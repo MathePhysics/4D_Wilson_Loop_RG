@@ -31,8 +31,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **`lem:average-kernels`, the quadratic part, on the levels**: under the per-level hypotheses with data at most
 `eL^{-(n-l)}` (`8L³Ce ≤ 1`), the linear parts `D_{l+1} = LQ(V_l)D_l`, `D_0 = A₁`, forms `D'_l` (the linear parts of `A₂`)
@@ -218,8 +216,6 @@ theorem quadratic_kernel (h : ℕ) (hh : 1 ≤ h) :
   have hqL2 : q * Lr = (Lr ^ 2)⁻¹ := by rw [hq]; field_simp
   calc ER nl ≤ 32 * K * Lr ^ 3 * s₀ * (q * Lr) ^ nl * E 0 := hfin
     _ = 32 * K * Lr ^ 3 * s₀ * ((Lr ^ 2)⁻¹) ^ nl * E 0 := by rw [hqL2]
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **The bilinear part of the remainder of one step** (the proof of `lem:average-kernels`: "by
 Proposition~\ref{prop:relative-average}(vi) and Cauchy's estimate, `‖C⁽ˡ⁾₂(X)‖ ≤ C₂‖X‖²`, and the symmetric bilinear map
@@ -305,8 +301,6 @@ theorem Crem_second_bound (h : ℕ) (μ : Fin 4) :
   show ‖fderiv ℂ (fun B => fderiv ℂ φ B Y) 0 X‖ ≤ _
   rw [hfd2]
   exact hb
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **The second derivative of one step along a curve**: for a gauge field `U` and `A'` with small data on the blocks of
 the bond, and a curve `b` of forms with `b(0) = 0`, `b'(0) = b₁`, `(b')'(0) = b₂`, differentiable near `0`, the map
@@ -412,8 +406,6 @@ theorem relLog_second (h : ℕ) (μ : Fin 4) :
     have hsum := hl.add hsc
     rw [hφ0', ContinuousLinearMap.zero_apply, add_zero] at hsum
     exact hsum.congr_of_eventuallyEq hev
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **The parts of the first and second order of the forms of the levels** (the proof of `lem:average-kernels`: "comparing
 the parts of the second order we find `P_{l+1}(A) = Q^{(l)}P_l(A) + C^{(l)}_2(Λ_lA)`"): for the forms
@@ -566,8 +558,6 @@ theorem forms_second_deriv (h : ℕ) :
     refine ⟨?_, ?_⟩
     · rw [hDe, ← hQX]; exact hs1
     · rw [hPe, ← hQX]; exact hs2
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **The mixed second derivative of the remainder is bilinear**, with its bound: for a gauge field `U` and `A'` with
 small data, `D²C(X, Y) = ∂_X(C'(·)Y)(0)` is additive in `Y` (it is linear in `X` as a derivative), and
@@ -628,8 +618,6 @@ theorem Crem_D2 (h : ℕ) (μ : Fin 4) :
   show fderiv ℂ (fun B => fderiv ℂ φ B (Y₁ + Y₂)) 0 X =
     fderiv ℂ (fun B => fderiv ℂ φ B Y₁) 0 X + fderiv ℂ (fun B => fderiv ℂ φ B Y₂) 0 X
   rw [e, fderiv_add (hk Y₁) (hk Y₂), ContinuousLinearMap.add_apply]
-
-set_option maxHeartbeats 4000000 in
 open Classical in
 /-- **`lem:average-kernels`, the second bound**: under the per-level hypotheses with data at most `eL^{-(n-l)}`, the
 linear parts `D¹_{l+1} = LQ(V_l)D¹_l`, `D²_{l+1} = LQ(V_l)D²_l` of `A₁` and `A₂`, with `‖D²_l‖ ≤ s₀L^l` on the regions, and
@@ -812,8 +800,6 @@ lemma sum_range_mul_add {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) 
     congr 1
     refine Finset.sum_congr rfl fun J _ => ?_
     rw [mul_comm n m]
-
-set_option maxHeartbeats 4000000 in
 /-- **`prop:momentum-space`(i), the average `Q_k` at the trivial configuration**: if `B_{l+1} = L·Q(id)B_l` on the regions
 of the levels, then `B_l(y, ρ) = L^{-4l} Σ_{x ∈ Bˡ(y)} Σ_{J < Lˡ} B_0(x + Je_ρ, ρ)`: `L^lQ_l(id)` sums `B_0` over the `Lˡ`
 bonds of the straight path from each point `x` of the block to `x + Lˡe_ρ`, and averages over the block. One step is

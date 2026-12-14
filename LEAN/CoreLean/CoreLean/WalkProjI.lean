@@ -70,7 +70,6 @@ theorem Ps_eq_site [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N
   Ps_eq_CB hG U hA v
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 -- The block composition uses two averaging maps that act within blocks.
 /-- A projection chain has a block bound from its left and right scalar
 factors and its data inverse. The scalar factors may include differences. -/
@@ -123,7 +122,6 @@ theorem projection_chain_BB (S : SeqDom) [NeZero N]
   exact h4
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 /-- **`lem:projection-difference`(i)**: `LQ'^*CQ'G'` has the block bound `(c L²(b_L·cL²(4b_C b_G)), p_L - 2, ρ/4)` as a
 map of sources, from the block bounds `(b_L, p_L, ρ)` of `L`, `(b_G, 2, ρ)` of `G'`, and `(b_C, -4, ρ)` of `C`. -/
 theorem P_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

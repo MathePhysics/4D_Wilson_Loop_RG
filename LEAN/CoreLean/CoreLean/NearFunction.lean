@@ -1,5 +1,6 @@
 import CoreLean.NearFunctionArith2
-import CoreLean.NearFunctionSigma
+import CoreLean.NearFunctionKernelField
+import CoreLean.NearFunctionTermsIV
 import CoreLean.NearFunctionFields
 import CoreLean.NearKernelCompare
 import CoreLean.ActionCoefficient3
@@ -59,17 +60,33 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
         (Cnf * ((S.L : ℝ) ^ S.mM) ^ pnf * E₀)
         (Cnf * ((S.L : ℝ) ^ S.mM) ^ pnf * (Real.exp (-(1 / (16 * (sp S.L S.k j / sp S.L S.k n)))) +
           Real.exp (-(nfRate (P₀.δ / 2) δp δac ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j)))))
-        (nfX k) (nfW c T.E ((N : ℝ) * β)) (nfPhi E₀ κ (Cnf * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀)) := by
+        (nfX k) (nfW c T.E ((N : ℝ) * β)) (nfPhi E₀ κ (Cnf * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀)) ∧
+      (C₂₀ * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ →
+        ∀ i : NFIdx S (hjn.trans (by omega)) n k,
+        (∀ B, ‖restrictBonds (nearBonds (zoneT S Q (cube0 S n k) j (hjn.trans (by omega))) (nfXt S i)
+            (gridSide S (S.L ^ S.mM) n / 2)) B‖ < 2 * c₂₀ * min α₀ α₁ → ‖B‖ < 2 * (Q.P.C_d * cubeEps S Q / 4) →
+          AnalyticAt ℂ (nfW c T.E ((N : ℝ) * β) i) B ∧
+            ‖nfW c T.E ((N : ℝ) * β) i B‖ ≤ nfPhi E₀ κ (Cnf * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀) i) ∧
+        ∀ m, 1 ≤ m → m ≤ 5 → ∀ B,
+          ‖restrictBonds (nearBonds (zoneT S Q (cube0 S n k) j (hjn.trans (by omega))) (nfXt S i)
+            (gridSide S (S.L ^ S.mM) n / 2)) B‖ ≤ c₂₀ * min α₀ α₁ → ‖B‖ ≤ Q.P.C_d * cubeEps S Q / 4 →
+          ∀ (v : Fin m → LBond (zoneT S Q (cube0 S n k) j (hjn.trans (by omega))) → G.lieCSubmodule hG)
+            (i₀ : Fin m),
+            ‖iteratedFDeriv ℂ m (nfW c T.E ((N : ℝ) * β) i) B v‖ ≤ (C₂₀ / min α₀ α₁) ^ m *
+              nfPhi E₀ κ (Cnf * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀) i *
+              Real.exp (-(P₀.δ / 2) * supportDist (zoneT S Q (cube0 S n k) j (hjn.trans (by omega))) (nfXt S i) j
+                (v i₀)) * ∏ l, ‖v l‖) := by
   classical
   obtain ⟨a₆K, c₁₅K, c₂₀K, C₂₀K, CS, τ, ha₆K, hc₁₅K, hc₂₀K, hC₂₀K, hCS, hτ, hKC⟩ :=
     kernel_compare G hG hGc hconn R₀ P₀ hP₀ hsimple
   obtain ⟨a₁, c₁, c₂₀₁, C₁, ha₁, hc₁, hc₂₀₁, hC₁, hNT⟩ := nf_terms G hG hGc hconn R₀ P₀ hP₀
+  obtain ⟨a₉, c₉, c₂₀₉, C₂₀₉, ha₉, hc₉, hc₂₀₉, hC₂₀₉, hIV⟩ := nf_terms_iv G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨a₂, c₂, ci, ha₂, hc₂, hci, hINV⟩ := nf_inv G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨Cac, δac, hCac, hδac, hδac1, hAC⟩ := action_coefficient G hG hGc hconn R₀ P₀ hP₀ hsimple
   have hP₀δ : 0 < P₀.δ := P₀.δ_pos
   -- the constants
-  obtain ⟨c₁₅, hc₁₅d⟩ : ∃ x : ℝ, x = max c₁₅K (max c₁ c₂) := ⟨_, rfl⟩
-  have hc₁₅ : 0 < c₁₅ := by rw [hc₁₅d]; exact lt_max_of_lt_left hc₁₅K
+  obtain ⟨c₁₅, hc₁₅d⟩ : ∃ x : ℝ, x = max (max c₁₅K c₉) (max c₁ c₂) := ⟨_, rfl⟩
+  have hc₁₅ : 0 < c₁₅ := by rw [hc₁₅d]; exact lt_max_of_lt_left (lt_max_of_lt_left hc₁₅K)
   generalize hBdd : ((2 : ℝ) ^ 8 * (2 ^ (6 * 2 ^ 10) + 1)) = Bd at hKC
   have hBd : (0 : ℝ) ≤ Bd := by rw [← hBdd]; positivity
   -- the numbers of the arithmetic, which depend on `L`, `G`, `β_d` (and the parameters of `prop:polarisation`)
@@ -110,12 +127,12 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       (Cs + (16 * (1 + 1 / δp)) ^ 2 * (2 + 2 * (32 * (1 + 1 / δp))) ^ 4) * 1600 * c₁₅ ^ 2 ≤ Cnf := by
     rw [hCnfd]; exact le_max_right _ _
   obtain ⟨pnf, hpnf⟩ : ∃ p : ℕ, p = 40 + (k₁ + k₂ + k₃) := ⟨_, rfl⟩
-  obtain ⟨c₂₀, hc₂₀d⟩ : ∃ x : ℝ, x = min c₂₀₁ (32 * ci) := ⟨_, rfl⟩
-  obtain ⟨C₂₀, hC₂₀d⟩ : ∃ x : ℝ, x = max (max C₂₀K C₁) C₂₀p := ⟨_, rfl⟩
-  have hc₂₀ : 0 < c₂₀ := by rw [hc₂₀d]; exact lt_min hc₂₀₁ (by positivity)
-  have hC₂₀ : 0 < C₂₀ := by rw [hC₂₀d]; exact lt_max_of_lt_right hC₂₀p
-  refine ⟨Cnf, pnf, min (min (min a₆K a₁) (min a₂ a₆p)) (1 / (32 * c₁₅)), c₂₀, C₂₀, δac / 4, by linarith,
-    lt_min (lt_min (lt_min ha₆K ha₁) (lt_min ha₂ ha₆p)) (by positivity), hc₂₀, hC₂₀, by positivity, ?_⟩
+  obtain ⟨c₂₀, hc₂₀d⟩ : ∃ x : ℝ, x = min (min c₂₀₁ (32 * ci)) c₂₀₉ := ⟨_, rfl⟩
+  obtain ⟨C₂₀, hC₂₀d⟩ : ∃ x : ℝ, x = max (max (max C₂₀K C₁) C₂₀p) C₂₀₉ := ⟨_, rfl⟩
+  have hc₂₀ : 0 < c₂₀ := by rw [hc₂₀d]; exact lt_min (lt_min hc₂₀₁ (by positivity)) hc₂₀₉
+  have hC₂₀ : 0 < C₂₀ := by rw [hC₂₀d]; exact lt_max_of_lt_right hC₂₀₉
+  refine ⟨Cnf, pnf, min (min (min a₆K a₁) (min a₂ a₆p)) (min (1 / (32 * c₁₅)) a₉), c₂₀, C₂₀, δac / 4, by linarith,
+    lt_min (lt_min (lt_min ha₆K ha₁) (lt_min ha₂ ha₆p)) (lt_min (by positivity) ha₉), hc₂₀, hC₂₀, by positivity, ?_⟩
   intro S Q hSL hSame hϱ hM hβd n hn k j hj1 hjn c c_u hδM hℓ α₀ α₁ E₀ κ hα₀ hα₁ hα₀a hα₁a hE₀ hκ T β ℓr hRef hℓr
   have hnk : n ≤ S.k := by omega
   have hj : j ≤ S.k := hjn.trans hnk
@@ -127,15 +144,15 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hsp := sp_pos' (S := S) j
   set mn := min α₀ α₁ with hmn
   have hmn0 : 0 < mn := lt_min hα₀ hα₁
-  have hA : ∀ x, x ≤ min (min (min a₆K a₁) (min a₂ a₆p)) (1 / (32 * c₁₅)) →
-      x ≤ a₆K ∧ x ≤ a₁ ∧ x ≤ a₂ ∧ x ≤ a₆p ∧ x ≤ 1 / (32 * c₁₅) := fun x hx =>
+  have hA : ∀ x, x ≤ min (min (min a₆K a₁) (min a₂ a₆p)) (min (1 / (32 * c₁₅)) a₉) →
+      x ≤ a₆K ∧ x ≤ a₁ ∧ x ≤ a₂ ∧ x ≤ a₆p ∧ x ≤ 1 / (32 * c₁₅) ∧ x ≤ a₉ := fun x hx =>
     ⟨hx.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))),
       hx.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))),
       hx.trans ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))),
       hx.trans ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))),
-      hx.trans (min_le_right _ _)⟩
-  obtain ⟨hα₀K, hα₀1, hα₀2, hα₀p, hα₀c⟩ := hA α₀ hα₀a
-  obtain ⟨hα₁K, hα₁1, hα₁2, hα₁p, hα₁c⟩ := hA α₁ hα₁a
+      hx.trans ((min_le_right _ _).trans (min_le_left _ _)), hx.trans ((min_le_right _ _).trans (min_le_right _ _))⟩
+  obtain ⟨hα₀K, hα₀1, hα₀2, hα₀p, hα₀c, hα₀9⟩ := hA α₀ hα₀a
+  obtain ⟨hα₁K, hα₁1, hα₁2, hα₁p, hα₁c, hα₁9⟩ := hA α₁ hα₁a
   have hc32 : c₁₅ * mn ≤ 1 / 32 := by
     have h := (min_le_left α₀ α₁).trans hα₀c
     rw [le_div_iff₀ (by positivity)] at h
@@ -145,7 +162,8 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     (mul_le_mul_of_nonneg_right hc' hmn0.le).trans hc32
   have hc1m : c₁ ≤ c₁₅ := by rw [hc₁₅d]; exact (le_max_left _ _).trans (le_max_right _ _)
   have hc2m : c₂ ≤ c₁₅ := by rw [hc₁₅d]; exact (le_max_right _ _).trans (le_max_right _ _)
-  have hcKm : c₁₅K ≤ c₁₅ := by rw [hc₁₅d]; exact le_max_left _ _
+  have hcKm : c₁₅K ≤ c₁₅ := by rw [hc₁₅d]; exact (le_max_left _ _).trans (le_max_left _ _)
+  have hc9m : c₉ ≤ c₁₅ := by rw [hc₁₅d]; exact (le_max_right _ _).trans (le_max_left _ _)
   -- the polarisation and the action coefficient of the torus
   obtain ⟨P, hPexp, -, hPdec, -, hPiso, -, hPmom⟩ := hPol S Q hSL hSame hϱ hM hβd hj1 hj c_u hα₀ hα₁ hE₀
     (by linarith) T
@@ -171,53 +189,17 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
         (by positivity)))) hβP hpb
   have hC9le := C9_le (Kp := C₂₀p / min (min α₀ a₆p) (min α₁ a₆p)) hCt.le hE₀.le hBd hδp hM1
   rw [hmp] at hC9le hβle hC9
-  -- the kernel of the torus and the kernel on `ℤ⁴`
-  have hn32 : 32 * ngR S n j ≤ ((nn (hS S) S.mT S.k j : ℕ) : ℝ) := by
-    have h := hℓ
-    rw [← nn_mul_sp S hj] at h
-    exact le_of_mul_le_mul_right (by linarith only [h]) hsp
-  have hn4 : 4 ≤ nn (hS S) S.mT S.k j := by
-    have : (4 : ℝ) ≤ ((nn (hS S) S.mT S.k j : ℕ) : ℝ) := by linarith only [hn32, hR54]
-    exact_mod_cast this
+  -- the moments of the polarisation
   obtain ⟨hm0, hm1, hm2⟩ := hPmom
   rw [hmp] at hm0 hm1 hm2 hβP
   have he2 := (norm_nonneg _).trans (hm0 0 0)
   have h26 : ∀ x : ℝ, 0 ≤ 2 * x → 2 * x ≤ 6 * x := fun x hx => by linarith
-  obtain ⟨K, hK0, hK1, hK2⟩ := torus_kernel_Z4 S Q hj P Pa β hC9 hρ hCac.le hδac
-    (eE := 6 * (51 * 5040 * (4 / (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4)) ^ 7 *
-            Real.exp (5 * (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) / 2) *
-            (Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) *
-              Bd *
-              (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀)) *
-            Real.exp (-((min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) * (nn (hS S) S.mT S.k j : ℕ) / 4))))
-    (ea := Cac * Real.exp (-(δac * (ellT S.L S.mT / (4 * sp S.L S.k j)))))
-    (er := Cs * ((S.L : ℝ) ^ S.mM) ^ 6 * (Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) *
-              Bd *
-              (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀)) *
-            Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) * (ℓr / (4 * sp S.L S.k j))))
-    (by positivity) (by positivity) (by positivity)
-    (fun b b' => by rw [← hmp]; rw [← neg_mul]; exact hPdec b b') hPadec hPiso hPaiso
-    (fun μ ν => (hm0 μ ν).trans (h26 _ he2))
-    (fun μ ν κ' => (hm1 μ ν κ').trans (h26 _ he2))
-    (fun μ ν κ' l => (hm2 μ ν κ' l)) hPa0 hPa1 hPa2 hβP hn4
   -- the comparison of the coefficients
   have hcmp := hKC S Q hSL hSame hϱ hM hβd hn k hj1 hjn hj c c_u (by linarith only [hR54]) hα₀ hα₁ hα₀K hα₁K
     (h32 c₁₅K hcKm) hE₀ hκ T ((N : ℝ) * β) P Pa hPexp hPaexp
   -- the rate
   have hδ₆ : 0 < P₀.δ / 2 := by positivity
   have hδ := nfRate_pos hδ₆ hδp (by positivity : 0 < δac / 4) (by linarith only [hM54] : (0 : ℝ) < (S.L : ℝ) ^ S.mM)
-  have hδK : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) ≤ min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4 := by
-    have h1 := nfRate_lep (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-    have h2 := nfRate_leM (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-    have h3 := nfRate_leac (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-    have e : 1 / (512 * (S.L : ℝ) ^ S.mM) = ((S.L : ℝ) ^ S.mM)⁻¹ / 512 := by field_simp
-    rw [e] at h2
-    have hMi := inv_pos.2 (by linarith only [hM54] : (0 : ℝ) < (S.L : ℝ) ^ S.mM)
-    have hmin : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * 16 ≤ min δp ((S.L : ℝ) ^ S.mM)⁻¹ :=
-      le_min (by linarith only [h1, hδ]) (by linarith only [h2, hMi])
-    have h4 : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * 4 ≤ min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac :=
-      le_min (by linarith only [hmin]) (by linarith only [h3, hδ])
-    linarith only [h4]
   -- the numbers of the action terms
   have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N
   have hDβ : 0 ≤ Cs + (16 * (1 + 1 / δp)) ^ 2 * (2 + 2 * (32 * (1 + 1 / δp))) ^ 4 := by positivity
@@ -234,8 +216,8 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
   have hKeq : C₂₀ * c₂₀ / (c₂₀ * min α₀ α₁) = C₂₀ / mn := by
     rw [mul_comm C₂₀ c₂₀, mul_div_mul_left _ _ hc₂₀.ne']
   have hKK : C₂₀K / mn ≤ C₂₀ / mn :=
-    div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact (le_max_left _ _).trans (le_max_left _ _)) hmn0.le
-  have hKp : C₂₀p / mn ≤ C₂₀ / mn := div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact le_max_right _ _) hmn0.le
+    div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact ((le_max_left _ _).trans (le_max_left _ _)).trans (le_max_left _ _)) hmn0.le
+  have hKp : C₂₀p / mn ≤ C₂₀ / mn := div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact (le_max_right _ _).trans (le_max_left _ _)) hmn0.le
   have hδM' : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * (S.L : ℝ) ^ S.mM ≤ 1 / 512 := by
     have h := nfRate_leM (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
     rw [le_div_iff₀ (by linarith only [hM54])] at h
@@ -264,159 +246,32 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     rw [hBdd]
     exact arith_sum1 hM2 hE₀.le hΛδ0 hΛδ (by positivity) (Real.exp_pos _).le hBd (hΦz' c₁₅K hc₁₅K.le hcKm) hCnf1
       (hpow hk₁ (by omega)) hp1
-  -- the exponentials of `η₃` against `X = e^{−δℓ_r/(8a_j)}`
-  have hℓr0 : 0 ≤ ℓr := le_trans (mul_nonneg (by norm_num) (mul_nonneg (by linarith only [hR54]) hsp.le)) hℓr
-  have hnnR : ((nn (hS S) S.mT S.k j : ℕ) : ℝ) * sp S.L S.k j = ellT S.L S.mT := nn_mul_sp S hj
-  have ht : ℓr / sp S.L S.k j ≤ ((nn (hS S) S.mT S.k j : ℕ) : ℝ) := by
-    rw [div_le_iff₀ hsp, hnnR]; exact hRef.1
-  have ht0 : 0 ≤ ℓr / sp S.L S.k j := div_nonneg hℓr0 hsp.le
-  have hu0 : (0 : ℝ) ≤ ((nn (hS S) S.mT S.k j : ℕ) : ℝ) := Nat.cast_nonneg _
-  have hMi := inv_pos.2 hM0
-  have hmin16 : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * 16 ≤ min δp ((S.L : ℝ) ^ S.mM)⁻¹ := by
-    have h1 := nfRate_lep (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-    have h2 := nfRate_leM (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-    have e : 1 / (512 * (S.L : ℝ) ^ S.mM) = ((S.L : ℝ) ^ S.mM)⁻¹ / 512 := by field_simp
-    rw [e] at h2
-    exact le_min (by linarith only [h1, hδ]) (by linarith only [h2, hMi])
-  have hδac4 := nfRate_leac (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)
-  have eX : nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j) =
-      nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * (ℓr / sp S.L S.k j) / 8 := by
-    field_simp
-  have hX1 : Real.exp (-((min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) * ((nn (hS S) S.mT S.k j : ℕ) : ℝ) / 4)) ≤
-      Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) := by
-    rw [eX]; apply Real.exp_le_exp.2
-    nlinarith only [hmin16, ht, ht0, hu0, hδ]
-  have hX2 : Real.exp (-(δac * (ellT S.L S.mT / (4 * sp S.L S.k j)))) ≤
-      Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) := by
-    rw [eX, ← hnnR]; apply Real.exp_le_exp.2
-    have e : ((nn (hS S) S.mT S.k j : ℕ) : ℝ) * sp S.L S.k j / (4 * sp S.L S.k j) =
-        ((nn (hS S) S.mT S.k j : ℕ) : ℝ) / 4 := by field_simp
-    rw [e]
-    nlinarith only [hδac4, ht, ht0, hu0, hδ]
-  have hX3 : Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) * (ℓr / (4 * sp S.L S.k j))) ≤
-      Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) := by
-    rw [eX]; apply Real.exp_le_exp.2
-    have e : ℓr / (4 * sp S.L S.k j) = ℓr / sp S.L S.k j / 4 := by field_simp
-    rw [e]
-    nlinarith only [hmin16, ht0, hδ]
-  have hX4 : Real.exp (-(min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4 * ((nn (hS S) S.mT S.k j : ℕ) : ℝ) / 4)) ≤
-      Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) := by
-    rw [eX]; apply Real.exp_le_exp.2
-    nlinarith only [hδK, ht, ht0, hu0, hδ]
-  have hX0 : 0 ≤ Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) :=
-    (Real.exp_pos _).le
-  have hX1' : Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j))) ≤ 1 :=
-    Real.exp_le_one_iff.2 (by rw [eX]; have := mul_nonneg hδ.le ht0; linarith only [this])
-  -- the rates
-  have hρ14 : min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4 ≤ 1 / 4 := by
-    have := min_le_right δp ((S.L : ℝ) ^ S.mM)⁻¹
-    have h1 : ((S.L : ℝ) ^ S.mM)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hM1
-    linarith only [this, h1]
-  have hδK0 : 0 < min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4 := lt_of_lt_of_le hδ hδK
-  have hδK16 : min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4 ≤ 1 / 16 := by
-    have := min_le_left (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac
-    linarith only [this, hρ14]
-  have h4ρ : 4 / (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) ≤ 16 * (1 + 1 / δp) * (S.L : ℝ) ^ S.mM := by
-    have hm := min_inv_ge hδp hM1
-    rw [div_le_iff₀ hρ]
-    have := (div_le_iff₀ (by positivity : (0 : ℝ) < (1 + 1 / δp) * (S.L : ℝ) ^ S.mM)).1 hm
-    nlinarith only [this]
-  have h2δ : 2 / (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4) ≤
-      2 * (576 + 64 / δp + 1 / (δac / 4)) * (S.L : ℝ) ^ S.mM := by
-    calc 2 / (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4) ≤ 2 / nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) :=
-          div_le_div_of_nonneg_left (by norm_num) hδ hδK
-      _ = 2 * (1 / nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)) := by ring
-      _ ≤ 2 * ((576 + 64 / δp + 1 / (δac / 4)) * (S.L : ℝ) ^ S.mM) := by linarith only [hinv]
-      _ = _ := by ring
-  have he12 : Real.exp (12 * (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4)) ≤ Real.exp 1 :=
-    Real.exp_le_exp.2 (by linarith only [hδK16])
-  -- `C₉ ⩽ c₉K²M⁴E₀`
+  -- the hypothesis (c)
+  have hSg0 : 0 ≤ ∑ i : NFIdx S hj n k, nfPhi (S := S) E₀ κ (|(N : ℝ) * β| * (1600 * (c₁₅K * mn) ^ 2)) i :=
+    Finset.sum_nonneg fun i _ => by rcases i with i | i <;> simp only [nfPhi] <;> positivity
+  have hKp : C₂₀p / mn ≤ C₂₀ / mn := div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact (le_max_right _ _).trans (le_max_left _ _)) hmn0.le
   have hC9' : Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) * Bd *
       (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀) ≤
-      Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 *
-        (C₂₀ / mn) ^ 2 * ((S.L : ℝ) ^ S.mM) ^ 4 * E₀ := by
+      Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 * (C₂₀ / mn) ^ 2 * ((S.L : ℝ) ^ S.mM) ^ 4 * E₀ := by
     refine hC9le.trans ?_
     have hK2 : (C₂₀p / mn) ^ 2 ≤ (C₂₀ / mn) ^ 2 := pow_le_pow_left₀ (by positivity) hKp 2
     calc Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) * Bd * ((2 + 2 * (8 * (1 + 1 / δp))) * (S.L : ℝ) ^ S.mM) ^ 4 * E₀)
         ≤ Ct * ((C₂₀ / mn) ^ 2 * Real.exp (3 / 2) * Bd * ((2 + 2 * (8 * (1 + 1 / δp))) * (S.L : ℝ) ^ S.mM) ^ 4 * E₀) := by
           gcongr
       _ = _ := by ring
-  have hη := eta3_le (N := (N : ℝ)) (β := β) (M := (S.L : ℝ) ^ S.mM) hN0 hC9 hCac.le (by linarith only [hCs])
-    hρ hρ14 hδK0 (by linarith only [hn32, hR54]) hX1 hX2 hX3 hX4
-  have hCKH := CK_H_le hN0 hC9 hCac.le (by linarith only [hCs]) hM1 hρ hδK0 hδK16 (by positivity) hE₀.le hDβ
-    hb0.le (by positivity) hC9' hβle h4ρ h2δ
-  -- `E₁`
-  have hΛF : 2 / (1 - Real.exp (-(min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4))) ≤ 34 * (S.L : ℝ) ^ S.mM := by
-    have hmin : min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ = ((S.L : ℝ) ^ S.mM)⁻¹ := by
-      apply min_eq_right; rw [inv_eq_one_div, div_le_iff₀ hM0]; linarith only [hδM]
-    rw [hmin]
-    have e : (1 : ℝ) / (16 * (S.L : ℝ) ^ S.mM) = ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4 := by ring
-    have h := two_div_le_lin (B := 16) (x := ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4) (by norm_num) hM1 e.le
-    linarith only [h]
-  have hΛF0 : 0 ≤ 2 / (1 - Real.exp (-(min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4))) := by
-    have hx : 0 < min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4 := by
-      have := lt_min hδ₆ hMi; positivity
-    have h := Cover.two_div_le_two_div_one_sub_exp hx
-    exact le_trans (div_nonneg (by norm_num) hx.le) h
-  have hSg0 : 0 ≤ ∑ i : NFIdx S hj n k, nfPhi (S := S) E₀ κ (|(N : ℝ) * β| * (1600 * (c₁₅K * mn) ^ 2)) i :=
-    Finset.sum_nonneg fun i _ => by rcases i with i | i <;> simp only [nfPhi] <;> positivity
-  have hE1 := E1_le (τ := τ) (Λa := 2 / (1 - Real.exp (-(P₀.δ / 2 / 2 / 4)))) hτ (div_nonneg hC₂₀K.le hmn0.le) hKK hSg0 hSgK hM1 (by linarith only [hR54])
-    (nfRate_leM (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM)) hδM hCS hBd hΛF0 hΛF hE₀.le (abs_nonneg _)
-    (by positivity) (hΦz' c₁₅K hc₁₅K.le hcKm)
-  have hH0 : 0 ≤ 4 * ((N : ℝ) * (6 * (51 * 5040 * (4 / (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4)) ^ 7 * Real.exp (5 / 8) *
-      (Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) * Bd *
-        (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀))) + |β| * Cac +
-      2 * (Cs * ((S.L : ℝ) ^ S.mM) ^ 6 * (Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) * Bd *
-        (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀))))) +
-      32 * 5040 * (2 / (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4)) ^ 7 *
-        Real.exp (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4) *
-        Real.exp (min (min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 4) δac / 4 / 2) *
-        ((N : ℝ) * (Ct * ((C₂₀p / mn) ^ 2 * Real.exp (3 / 2) * Bd *
-          (2 / (1 - Real.exp (-(min δp ((S.L : ℝ) ^ S.mM)⁻¹ / 2 / 4)))) ^ 4 * E₀) + |β| * Cac)) := by
-    clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ
-    have := hCs; positivity
-  have hT1 : 0 ≤ τ * (2 * CS + CS ^ 2) := by clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; positivity
-  have hT2 : 0 ≤ τ * (Real.exp (5 / 2) * Bd * 34 ^ 4) := by clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; positivity
-  have hT3 : 0 ≤ τ * (Real.exp (7 * (P₀.δ / 2)) * (2 / (1 - Real.exp (-(P₀.δ / 2 / 2 / 4)))) ^ 4) := by
-    clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; positivity
-  have hc90 : 0 ≤ Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 := by clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; positivity
-  have hDC0 : 0 ≤ (N : ℝ) * (Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 +
-      Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 *
-        (Cs + (16 * (1 + 1 / δp)) ^ 2 * (2 + 2 * (32 * (1 + 1 / δp))) ^ 4) * Cac) := by clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; positivity
-  have hDH0 : 0 ≤ 4 * ((N : ℝ) * (6 * (51 * 5040 * (16 * (1 + 1 / δp)) ^ 7 * Real.exp (5 / 8) *
-        (Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4)) +
-      Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 *
-        (Cs + (16 * (1 + 1 / δp)) ^ 2 * (2 + 2 * (32 * (1 + 1 / δp))) ^ 4) * Cac +
-      2 * (Cs * (Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4)))) +
-    32 * 5040 * (2 * (576 + 64 / δp + 1 / (δac / 4))) ^ 7 * Real.exp 1 *
-      ((N : ℝ) * (Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 +
-        Ct * Real.exp (3 / 2) * Bd * (2 + 2 * (8 * (1 + 1 / δp))) ^ 4 *
-          (Cs + (16 * (1 + 1 / δp)) ^ 2 * (2 + 2 * (32 * (1 + 1 / δp))) ^ 4) * Cac)) := by
-    clear hk₁ hk₂ hk₃ hpow hKC hNT hINV hAC hcmp hK1 hK2 hη hCKH hE1 hSgK hPol hRef hCnfd hCnfβ; have := hCs; positivity
-  have hAK := arith_kernel hM2 hE₀.le hCnf1 hX0 hX1' hT1 hT2 hT3 hDH0 hDC0 hH0 hE1 hη hCKH.2 hCKH.1 he12 (Real.exp_pos _).le (hpow hk₃ (by omega)) hp1
-  have hE1nn : 0 ≤ τ * ((C₂₀K / min α₀ α₁) ^ 2 * (∑ i : NFIdx S hj n k,
-      nfPhi (S := S) E₀ κ (|(N : ℝ) * β| * (1600 * (c₁₅K * min α₀ α₁) ^ 2)) i) *
-      Real.exp (-(P₀.δ / 2) * ngR S n j) * (2 * CS + CS ^ 2) +
-    (C₂₀K / min α₀ α₁) ^ 2 * Real.exp (3 / 2) * Bd *
-      (2 / (1 - Real.exp (-(min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ / 4 / 4)))) ^ 4 * E₀ *
-      (Real.exp (1 / 2) * Real.exp (-(min (P₀.δ / 2) ((S.L : ℝ) ^ S.mM)⁻¹ / 2) * (ngR S n j - 1))) +
-    |(N : ℝ) * β| * (C₂₀K / min α₀ α₁) ^ 2 * (1600 * (c₁₅K * min α₀ α₁) ^ 2) * Real.exp (6 * (P₀.δ / 2)) *
-      Real.exp (-(P₀.δ / 2) * (ngR S n j - 1)) * (2 / (1 - Real.exp (-(P₀.δ / 2 / 2 / 4)))) ^ 4) := by
-    have h0 := hSg0
-    generalize (∑ i : NFIdx S hj n k, nfPhi (S := S) E₀ κ (|(N : ℝ) * β| * (1600 * (c₁₅K * mn) ^ 2)) i) = sg at h0 ⊢
-    positivity
-  obtain ⟨Kf, hKf, hKf0, εf, hεf⟩ := nf_kernel_of (Wf := nfW c T.E ((N : ℝ) * β)) S Q hnk k hjn hM hℓ P Pa β
-    hPiso hPaiso hE1nn hδ.le hδK hcmp K hK0 hK1 hK2 (Kb := (C₂₀ * c₂₀ / (c₂₀ * min α₀ α₁)) ^ 2 *
-      (Cnf * ((S.L : ℝ) ^ S.mM) ^ pnf * E₀))
-    (ϑb := Cnf * ((S.L : ℝ) ^ S.mM) ^ pnf * (Real.exp (-(1 / (16 * (sp S.L S.k j / sp S.L S.k n)))) +
-          Real.exp (-(nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) * ℓr / (8 * sp S.L S.k j)))) *
-      (C₂₀ * c₂₀ / (c₂₀ * min α₀ α₁)) ^ 2 * (Cnf * ((S.L : ℝ) ^ S.mM) ^ pnf * E₀))
-    (by rw [hKeq]; exact hAK.1) (by positivity) (by rw [hKeq, ratio_h S hjn]; exact hAK.2)
+  obtain ⟨Kf, hKf, hKf0, εf, hεf⟩ := nf_kernel_field (Wf := nfW c T.E ((N : ℝ) * β)) S Q hnk k hjn hM hℓ P Pa β
+    hδ₆ hδp hδac (by linarith only [hCs]) hC₂₀K hc₂₀
+    (by rw [hC₂₀d]; exact ((le_max_left _ _).trans (le_max_left _ _)).trans (le_max_left _ _)) hCS hτ hCac hBd hE₀ hmn0 hCnf1 hC9
+    (by positivity) hDβ hSg0 hδM hℓr hRef.1 (fun b b' => by rw [← hmp, ← neg_mul]; exact hPdec b b') hPadec hPiso
+    hPaiso (fun μ ν => (hm0 μ ν).trans (h26 _ he2)) (fun μ ν κ' => (hm1 μ ν κ').trans (h26 _ he2)) hm2
+    hPa0 hPa1 hPa2 hβP hβle hC9' hcmp hSgK (hΦz' c₁₅K hc₁₅K.le hcKm) (hpow hk₃ (by omega)) hp1
   -- the terms: holomorphy, invariance, decay
   have hNTi := fun i => hNT S Q hSL hSame hϱ hM hβd hn k hj1 hjn hj c (by linarith only [hR54]) hα₀ hα₁ hα₀1 hα₁1
     (h32 c₁ hc1m) T ((N : ℝ) * β) i
-  have hcc : c₂₀ ≤ c₂₀₁ := by rw [hc₂₀d]; exact min_le_left _ _
-  have hcc' : c₂₀ ≤ 32 * ci := by rw [hc₂₀d]; exact min_le_right _ _
+  have hcc : c₂₀ ≤ c₂₀₁ := by rw [hc₂₀d]; exact (min_le_left _ _).trans (min_le_left _ _)
+  have hcc' : c₂₀ ≤ 32 * ci := by rw [hc₂₀d]; exact (min_le_left _ _).trans (min_le_right _ _)
+  have hcc9 : c₂₀ ≤ c₂₀₉ := by rw [hc₂₀d]; exact min_le_right _ _
+  have hCC9 : C₂₀₉ ≤ C₂₀ := by rw [hC₂₀d]; exact le_max_right _ _
   have hAnW : ∀ B, ‖B‖ < 2 * c₂₀₁ * mn → AnalyticAt ℂ (Wsum (nfW c T.E ((N : ℝ) * β))) B := fun B hB => by
     show AnalyticAt ℂ (fun B => ∑ i, nfW c T.E ((N : ℝ) * β) i B) B
     exact Finset.analyticAt_fun_sum _ fun i _ => ((hNTi i).2.1 B hB).1
@@ -437,10 +292,10 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
     · exact hΦz' c₁ hc₁.le hc1m
   have hCr : C₁ / mn ≤ C₂₀ * c₂₀ / (c₂₀ * min α₀ α₁) := by
     rw [mul_comm C₂₀ c₂₀, mul_div_mul_left _ _ hc₂₀.ne']
-    exact div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact (le_max_right _ _).trans (le_max_left _ _)) hmn0.le
+    exact div_le_div_of_nonneg_right (by rw [hC₂₀d]; exact ((le_max_right _ _).trans (le_max_left _ _)).trans (le_max_left _ _)) hmn0.le
   have h7 : 7 * nfRate (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM) ≤ P₀.δ / 2 := by
     have := nfRate_le₆ (P₀.δ / 2) δp (δac / 4) ((S.L : ℝ) ^ S.mM); linarith only [this, hδ₆]
-  exact {
+  refine ⟨{
     X_ne := fun i => nfX_nonempty k i
     X_bdd := fun i => nfX_bounded k hℓ i
     anal := fun i B hB => ((hNTi i).2.1 B (lt_of_lt_of_le (mem_ball_zero_iff.1 hB)
@@ -465,7 +320,36 @@ theorem near_function_hyp (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsClosed G
       rw [ratio_h S hjn, hBdd]
       exact arith_sum2 hM2 hE₀.le hΛδ0 hΛδ (by positivity) (Real.exp_pos _).le hBd (by linarith only [hR54])
         (Real.exp_pos _).le hCnf1 (hpow hk₂ (by omega)) hp1)
-    kernel := ⟨Kf, hKf, hKf0, εf, hεf⟩ }
+    kernel := ⟨Kf, hKf, hKf0, εf, hεf⟩ }, fun hcond i => ?_⟩
+  -- the last statement: `prop:near-derivatives`(iv) for the terms
+  have hcond9 : C₂₀₉ * Real.exp (-(1 / 2) * (P₀.δ / 2) * (S.L : ℝ) ^ S.mM) ≤ min α₀ α₁ :=
+    (mul_le_mul_of_nonneg_right hCC9 (Real.exp_pos _).le).trans hcond
+  obtain ⟨hA1, hA2⟩ := hIV S Q hSL hSame hϱ hM hβd hn k hj1 hjn hj c (by linarith only [hR54]) hα₀ hα₁ hα₀9 hα₁9
+    (h32 c₉ hc9m) T ((N : ℝ) * β) i hcond9
+  have hΦ9 : nfPhi E₀ κ (|(N : ℝ) * β| * (1600 * (c₉ * mn) ^ 2)) i ≤
+      nfPhi E₀ κ (Cnf * ((S.L : ℝ) ^ S.mM) ^ 10 * E₀) i := by
+    rcases i with i | i
+    · exact le_rfl
+    · exact hΦz' c₉ hc₉.le hc9m
+  have hΦ90 : 0 ≤ nfPhi E₀ κ (|(N : ℝ) * β| * (1600 * (c₉ * mn) ^ 2)) i := by
+    rcases i with i | i <;> simp only [nfPhi] <;> positivity
+  refine ⟨fun B hB hB' => ?_, fun m hm1 hm5 B hB hB' v i₀ => ?_⟩
+  · have h2c : 2 * c₂₀ * min α₀ α₁ ≤ 2 * c₂₀₉ * min α₀ α₁ := by
+      have := mul_le_mul_of_nonneg_right hcc9 hmn0.le; linarith only [this]
+    obtain ⟨h1, h2⟩ := hA1 B (lt_of_lt_of_le hB h2c) hB'
+    exact ⟨h1, h2.trans hΦ9⟩
+  · have hB9 : ‖restrictBonds (nearBonds (zoneT S Q (cube0 S n k) j hj) (nfXt S i)
+        (gridSide S (S.L ^ S.mM) n / 2)) B‖ ≤ c₂₀₉ * min α₀ α₁ :=
+      hB.trans (mul_le_mul_of_nonneg_right hcc9 hmn0.le)
+    have h := hA2 m hm1 hm5 B hB9 hB' v i₀
+    have hC : (C₂₀₉ / min α₀ α₁) ^ m ≤ (C₂₀ / min α₀ α₁) ^ m :=
+      pow_le_pow_left₀ (div_nonneg hC₂₀₉.le hmn0.le) (div_le_div_of_nonneg_right hCC9 hmn0.le) m
+    have hP : 0 ≤ ∏ l, ‖v l‖ := Finset.prod_nonneg fun _ _ => norm_nonneg _
+    have hE : 0 ≤ Real.exp (-(P₀.δ / 2) * supportDist (zoneT S Q (cube0 S n k) j hj) (nfXt S i) j (v i₀)) :=
+      (Real.exp_pos _).le
+    refine h.trans ?_
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (mul_le_mul hC hΦ9 hΦ90 (pow_nonneg (div_nonneg hC₂₀.le hmn0.le) m)) hE) hP
 
 end RetainedSmallField
 end CoreLean

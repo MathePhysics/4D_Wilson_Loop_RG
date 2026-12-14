@@ -57,8 +57,6 @@ private theorem weighted_norm_of_twice {E : Type*} [NormedAddCommGroup E] [Norme
   rw [norm_smul, Complex.norm_ofNat] at h
   have hw' := mul_le_mul_of_nonneg_left h hw
   linarith only [hw', hV, hZ]
-
-set_option maxHeartbeats 4500000 in
 -- The two parts are evaluated on the same physical Green operator before taking their half-sum.
 /-- The actual supported first-order correction, followed by the retained
 Green operator, in both pointwise orders used by the contraction. -/

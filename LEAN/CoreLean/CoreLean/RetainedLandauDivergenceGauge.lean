@@ -55,9 +55,6 @@ private theorem landau_backward_bond_transport (V : Config N (SequenceAverages.N
     exact pow_pos S.Lpos _
   simpa [Config.hol] using hTrans y x [⟨x, i, false⟩] (Or.inl hInside)
     ⟨rfl, trivial⟩ hLen Z
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2700000 in
 -- A backward difference is a forward difference at its adjacent site, transported back.
 /-- The weighted backward divergence needs the transport bound only
 on the forward differences of the field being tested. -/
@@ -144,9 +141,6 @@ private theorem landau_mul_order_bound {a M v : ℝ} (ha : 0 < a) (k : ℕ)
     (h : v ≤ a^(-(k : ℝ)) * M) : a^k * v ≤ M := by
   rw [Real.rpow_neg_natCast, zpow_neg, zpow_natCast] at h
   exact (le_inv_mul_iff₀ (pow_pos ha k)).mp h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- The scalar compression is contractive on Lie-algebra-valued inputs.
 /-- The supported scalar remainder preserves the weighted order of its
 input, with the projection response added to the identity bound. -/
@@ -204,9 +198,6 @@ theorem retained_landau_scalar_remainder_weighted {G : GaugeGroup N} (hG : G.Lie
       rw [mul_add]
       exact add_le_add (hOrder p z hz) hPbound
     _ = _ := by ring
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 -- Use the projection and scalar inverse in the same arbitrary determining-block weight.
 /-- The gauge source, its retained remainder, and the scalar gauge
 function have the orders used by the quantitative Landau vertex. -/

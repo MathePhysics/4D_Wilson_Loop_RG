@@ -98,8 +98,6 @@ def Kh (S : SeqDom) (N : ℕ) (δ Cs CN α₁ β : ℝ) : ℝ :=
   Real.sqrt N * ((2 + 2 * S.L) * (Cd S δ Cs CN + 24 * α₁ * (S.L : ℝ) ^ 2 * C2 S δ Cs CN) * (S.L : ℝ) ^ 2 *
     Real.exp (8 * S.L * δ) + (Ksfb CN β * CTh S δ Cs * (1 + 6 * α₁ * S.L) + 16 * α₁ * (S.L : ℝ) ^ 4 *
       C2 S δ Cs CN * Real.exp (8 * S.L * δ)))
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` for `∇G'`, on the torus.** -/
 theorem Gp_holder_grad_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
     ∃ c : ℝ, 0 < c ∧ ∀ S : SeqDom, SequenceAverages.hS S = h₀ → ∀ (hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -241,8 +239,6 @@ lemma scale_shift_exp2 {δ : ℝ} (hδ : 0 < δ) (hRMs : 32 * Real.log S.L / δ 
 /-- The number `K_v` of `eq:propagator-holder` for `G'∇^*`. -/
 def Kv (S : SeqDom) (N : ℕ) (δ Cs CN β : ℝ) : ℝ :=
   Real.sqrt N * ((2 + 2 * S.L) * C2 S δ Cs CN * S.L * Real.exp (8 * S.L * δ) + Ksfb CN β * CTh S δ Cs)
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-holder` for `G'∇^*`, on the torus**: for `λ = (λ_μ)` supported in
 `Δ̃(y')` with `|λ_μ| ≤ Γ`, `‖ζG'D^*_𝐔λ‖_β ≤ a₀√N(a_k/a_j)^β(Z_β + Z_∞)K_v·16L³C_*a_je^{-(7/8)δd(y, y')}Γ`. -/
 theorem Gp_holder_Dstar_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :

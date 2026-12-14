@@ -19,8 +19,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 
 /-- The local projection with physical derivatives commuted past the cutoff. -/
 noncomputable def projectionCutoffComm (Q : Op) (h : Fine → ℝ) : Op := Q * HL h - HL h * Q
-
-set_option maxHeartbeats 2300000 in
 -- Subtract the cutoff at the observation site before applying the block kernel.
 /-- The cutoff variation transfers a block bound for the projection to
 its commutator. The variation spends a specified part of the decay rate. -/
@@ -119,8 +117,6 @@ private theorem projection_cutoff_comm_neg_BB (Q : Op) (h : Fine → ℝ) {b δ 
     unfold nrmB1 nrmB
     simp only [LinearMap.neg_apply, Pi.neg_apply, nnNorm_neg]
   simpa only [hz] using hC v z
-
-set_option maxHeartbeats 1000000 in
 /-- The local projection commutator's block Hilbert–Schmidt bound,
 using both directions of the cutoff variation through antisymmetry. -/
 theorem projection_cutoff_comm_block_l2 (Q : Op) (h : Fine → ℝ)
@@ -143,8 +139,6 @@ theorem projection_cutoff_comm_block_l2 (Q : Op) (h : Fine → ℝ)
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2500000 in
 -- If the cutoff differs at two sites, one of them can serve as the near endpoint.
 /-- The physical local projection commutator on the clipped walk
 sequence, with the actual partition cutoff. A one-spacing value
@@ -233,8 +227,6 @@ theorem vector_dirichlet_local_projection_comm_l2
   dsimp only [K]
   field_simp [hs.ne', hM₀.ne', ha]
   <;> ring
-
-set_option maxHeartbeats 3300000 in
 -- The original block is partitioned by local blocks and the spacing ratios spend part of the decay.
 /-- Transfer a local Hilbert–Schmidt profile of any integer spacing
 order to the
@@ -378,8 +370,6 @@ theorem vector_cube_inverse_spacing_profile_original
   have key := vector_cube_spacing_profile_original hM hR hme heM hD q hq p y v (-1)
     hA hτ (by simpa using hRate) p₀ hp₀ hap hsum (fun z => by simpa only [zpow_neg_one] using hv z)
   simpa using key
-
-set_option maxHeartbeats 2700000 in
 -- The source determining block lies in the region of block coincidence.
 /-- The cutoff–projection commutator on every original output block,
 with the local Green field's order-one value profile as input. -/

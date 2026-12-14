@@ -48,8 +48,6 @@ theorem retainedFluctuation_cutoffNorm_smul_le (V : Config N (SequenceAverages.N
     ‖c‖ * (holderNorm S.L (S.toDomSeq.sc y.1) V β (fun (_ : Unit) => hmulL ζ f) + ‖hmulL ζ f‖)
   rw [norm_smul, mul_add]
   exact add_le_add h le_rfl
-
-set_option maxRecDepth 4096 in
 /-- The physical resolvent formula for the Green operator with both corrections. -/
 theorem retainedFluctuation_G1_resolvent {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -71,8 +69,6 @@ theorem retainedFluctuation_G1_resolvent {G : GaugeGroup N} (hG : G.LieInput)
   change F f = G₀ f + G₀ (D (F f)) at h
   rw [LinearMap.add_apply, map_add] at h
   exact h.trans (add_assoc _ _ _).symm
-
-set_option maxRecDepth 4096 in
 /-- The backward-gradient estimate used by the fluctuation gauge term,
 with the two correction responses separated according to the resolvent. -/
 theorem retainedFluctuation_G1_cutoff_of_corrections {G : GaugeGroup N} (hG : G.LieInput)

@@ -20,7 +20,6 @@ local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
 
 open scoped Classical in
-set_option maxHeartbeats 3800000 in
 -- The projection of the source to the local domain uses agreement of the inner blocks.
 /-- The forward scalar Green difference on an inner source block has
 one output spacing and an exponential gain in the large-block size. -/
@@ -168,7 +167,6 @@ theorem block_green_clip_Dfw_inner_values (U : Config N (SequenceAverages.N0 S))
   ring
 
 open scoped Classical in
-set_option maxHeartbeats 5400000 in
 -- The inner cutoff supplies blocks on which the scalar difference estimate applies.
 /-- The first term of the differentiated retained projection comparison
 has an order-minus-two block bound with the scalar difference gain. -/

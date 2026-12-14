@@ -20,8 +20,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Form" => Site (SequenceAverages.N0 S) → Mat
 set_option quotPrecheck false in
 local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
-
-set_option maxHeartbeats 1700000 in
 -- The comparison is performed on the undifferentiated form supported in the local domain.
 /-- The clipped scalar first factor obeys the second-stencil gauge comparison,
 including stencils that cross the retained domain boundary. -/
@@ -57,8 +55,6 @@ theorem clipped_scalar_second_Dd_frame_hs {T : SeqDom} (D : Set (Site (SequenceA
   change hs (Dd b U κ (Dd b' U ν w) x) ≤ 2 * hs (Dd b V κ (Dd b' V ν v₀) x)
   rw [hF]
   exact signed_second_gauge_hs_le (T := T) D U V u F.unitary hbond hU hU' b b' κ ν v₀ hv₀ x
-
-set_option maxHeartbeats 2900000 in
 -- The local second-difference coefficient depends only on the two cube scale bounds.
 /-- The concrete first factor obeys the pure second-output block L² estimate
 with either sign in each stencil. -/
@@ -180,8 +176,6 @@ theorem scalar_dirichlet_second_L2_block_pair (U : Config N (SequenceAverages.N0
   refine (hn.trans (mul_le_mul_of_nonneg_left hfinal (by norm_num))).trans_eq ?_
   rw [show KDDF T S N δ C₁ C₂ = KDDF S S N δ C₁ C₂ from rfl]
   ring
-
-set_option maxHeartbeats 2400000 in
 -- The second stencil uses the two-site cutoff neighbourhood. The weighted input is
 -- exchanged for an inverse output spacing by comparing the scales inside one cube.
 /-- The pure second-output first factor as a bound on all input blocks. -/
@@ -270,8 +264,6 @@ theorem scalar_dirichlet_second_L2_blocks (U : Config N (SequenceAverages.N0 S))
   dsimp only [scalarWalkBlockL2]
   change C * ((S.L : ℝ) ^ 2 * a' / a) * Real.exp _ * _ = (C * (S.L : ℝ) ^ 2 / a) * (Real.exp _ * (a' * _))
   ring
-
-set_option maxHeartbeats 2850000 in
 -- The cutoff Green factor is conjugated to the small-field L² estimate on the local cube.
 /-- The undifferentiated first factor has one output spacing and one source
 spacing in its block L² estimate. -/
@@ -380,8 +372,6 @@ theorem scalar_dirichlet_value_L2_blocks (U : Config N (SequenceAverages.N0 S))
   dsimp only [C, scalarWalkBlockL2]
   rw [show 4 * δ = 2 * δ + 2 * δ by ring, Real.exp_add]
   ring
-
-set_option maxHeartbeats 2300000 in
 -- The common weighted norm cancels all intermediate lattice spacings.
 /-- Apply an output estimate for the first factor to the complete walk, using
 the spacing-weighted block L² estimate on every interior factor. -/
@@ -429,8 +419,6 @@ theorem scalar_dirichlet_walk_L2_of_first_bound (U : Config N (SequenceAverages.
   rw [scalar_dirichlet_walk_apply_with_compression hM hR hme heM hD U]
   exact WalksG.walk_bound_phi (pts := ptsB hM hR) (d := d) hnn (fun _ _ => S.dF_nonneg _ _) hρ Φ
     (fun r v => F r v) (fun r v => E r v) hK hb q y hFirst hE hsum l f Dω hDω
-
-set_option maxHeartbeats 2150000 in
 -- The first-factor estimate converts the spacing-weighted source block to the value norm.
 /-- The block L² estimate of an undifferentiated scalar walk at every length. -/
 theorem scalar_dirichlet_walk_value_L2 (U : Config N (SequenceAverages.N0 S))
@@ -457,8 +445,6 @@ theorem scalar_dirichlet_walk_value_L2 (U : Config N (SequenceAverages.N0 S))
   exact scalar_dirichlet_walk_L2_of_first_bound hM hR hme heM hD U hM₃ hδ le_rfl hC₁ hLip hC₂ hSecond
     hframe hb hbE hsum q l y (fun v => nrm2 S v y) (by positivity)
     (scalar_dirichlet_value_L2_blocks hM hR hme heM hD U hM₃ hδ.le hframe q · y) f Dω hDω
-
-set_option maxHeartbeats 2150000 in
 -- The signed first factor is already bounded from the spacing-weighted block norm.
 /-- The first output difference of a concrete scalar walk in block L²,
 including the empty walk and both signs. -/
@@ -490,8 +476,6 @@ theorem scalar_dirichlet_walk_first_L2 (U : Config N (SequenceAverages.N0 S))
   exact scalar_dirichlet_walk_L2_of_first_bound hM hR hme heM hD U hM₃ hδ le_rfl hC₁ hLip hC₂ hSecond
     (fun r hr => ⟨(hframe r hr).choose⟩) hb hbE hsum q l y (fun v => nrm2 S (Dd s U κ v) y) hK
     (scalar_dirichlet_first_L2_blocks hM hR hme heM hD U hM₃ hC₁ hLip hframe s κ q · y) f Dω hDω
-
-set_option maxHeartbeats 2200000 in
 -- Use the same weighted chain with the second-output first factor.
 /-- The pure second-output block L² bound at every length and for either sign
 in each stencil, including first blocks at the retained boundary. -/

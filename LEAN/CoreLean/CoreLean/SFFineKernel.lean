@@ -65,8 +65,6 @@ lemma DeltaS_gauge_comm (S : SeqDom) (U U' : Config N (SequenceAverages.N0 S)) (
       a ^ 2 • SequenceOperators.DeltaP S (fun _ => True) (fun W => LogM (W : Mat)) V 1 := fun V => by
     rw [DeltaP_eq S V, smul_smul, mul_inv_cancel₀ ha, one_smul]
   rw [e U', e U, smul_mul_assoc, h, mul_smul_comm]
-
-set_option maxHeartbeats 3200000 in
 /-- **The compressed kernel of the fine model at the transforms** `(e^{iX})^u` of a small field by the gauge
 transformations `u` with values in `G` is invertible. -/
 theorem hK_sfG (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)

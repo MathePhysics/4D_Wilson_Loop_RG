@@ -18,8 +18,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Cfg" => Config N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logUnit" => (fun W : Matˣ => LogM (W : Mat))
-
-set_option maxHeartbeats 1600000 in
 -- Apply the compressed inverse only to the form it supports.
 /-- Absorption for an ambient form after the exterior field and its source
 have been estimated. -/
@@ -83,8 +81,6 @@ theorem gauge_ambient_field_norm_of_source {G : GaugeGroup N} (hG : G.LieInput)
   have hME := mul_nonneg hB (add_nonneg hM hE)
   change n ≤ _
   nlinarith only [h, hAbs, hME, hF, hn]
-
-set_option maxHeartbeats 1600000 in
 -- Any stencil meeting an exterior bond is at the initial scale.
 /-- The relative-average values control the exterior part of the form and
 its first differences in the unweighted norms. -/
@@ -203,8 +199,6 @@ theorem gauge_exterior_constraint_bound {G : GaugeGroup N} (hG : G.LieInput)
     have hQ := hLocal.sup_bound Z c 0 le_rfl hv
     rw [mul_zero] at hQ
     exact ((mul_le_mul_of_nonneg_left hQ c.ac_pos.le).trans_eq (mul_zero _)).trans hM
-
-set_option maxHeartbeats 1800000 in
 -- The divergence of the exterior form can meet only the finest layer.
 /-- The gradient of the Dirichlet truncation of the exterior divergence. -/
 theorem gauge_exterior_truncated_divergence_bound {G : GaugeGroup N} (hG : G.LieInput)
@@ -289,8 +283,6 @@ theorem gauge_exterior_truncated_divergence_bound {G : GaugeGroup N} (hG : G.Lie
 def exteriorSourceCoefficient (L N : ℕ) (B C_Q : ℝ) : ℝ :=
   (L : ℝ) ^ 3 * (18 + 252 * ((N : ℝ) * Real.sqrt N) + 16 * N * C_Q) +
     (2 + B) * (4 * (L : ℝ) ^ 2)
-
-set_option maxHeartbeats 2400000 in
 -- Combine the local Hessian, the scalar projection, and the constraint rows.
 theorem gauge_exterior_source_bound {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} (hWide : S.IsWide ΩD)

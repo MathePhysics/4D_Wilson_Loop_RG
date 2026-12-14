@@ -44,9 +44,6 @@ private theorem conjugateLayerError_sameScale (U : Config N (SequenceAverages.N0
       Complex.ofReal_one, one_smul]
   · have he : c ≠ b := fun h => hc (congrArg LBond.scale h)
     simp only [sameScaleEntry, ite_eq_right hc, ite_eq_right he, sub_zero, LinearMap.zero_apply, smul_zero]
-
-set_option maxHeartbeats 1500000 in
-set_option maxRecDepth 5000 in
 /-- The function-field estimates with the box size specified at each active averaging step. -/
 theorem retained_function_field_with_average_size
     (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)

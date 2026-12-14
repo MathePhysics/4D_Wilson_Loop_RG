@@ -105,7 +105,8 @@ lemma bond_arith {A cr Φ0 z uu g α ϑ E E' R Mc1 Mc2 M2 M3 Cw zη zh t1 t2 w1 
 
 /-- **The bound at a bond.** -/
 theorem bond_bound {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
-    ∃ C > 0, ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
+    ∃ C > 0, C = 5 * (weightedC δ * 3329 ^ 3) + 256 * (4 * Mc1 δ + 4 * momP δ 2) +
+      2 * (4 * Mc2 δ * 2 ^ 18 + 4 * 2 ^ 24 * momP δ 3) ∧ ∀ {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {q : P} {R : ℝ} {Ed : Type u} [Fintype Ed]
       [DecidableEq Ed] {Γ : NCGraph q R Ed} {ι : Type v} [Fintype ι] {r CΦ Φ0 ϑ : ℝ} {Xs : ι → Set P}
       {Wf : ι → V hG Ed → ℂ} {Φx : ι → ℝ}, NCHyp hG Γ δ r CΦ Φ0 ϑ Xs Wf Φx → 2 ≤ R → 0 ≤ CΦ → 0 < r → r ≤ 1 →
       0 ≤ Φ0 → 0 ≤ ϑ → ∀ {h α β : ℝ} {B : V hG Ed}, DataBounds Γ h α β B → 0 < h → h ≤ 1 → 0 ≤ α → α ≤ 1 →
@@ -113,13 +114,13 @@ theorem bond_bound {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
       ‖fderiv ℂ (Wsum Wf) B (Pi.single (Γ.bond b0) ξ) -
           fderiv ℂ (fderiv ℂ (Wsum Wf)) 0 (Pi.single (Γ.bond b0) ξ) B‖ ≤
         C * (1 + CΦ / r) ^ 4 * Φ0 * ‖ξ‖ * tgtNC h α β R ϑ δ := by
-  obtain ⟨Cw, hCw, hWT⟩ := weighted_terms.{u, v} hδ hδ1
+  obtain ⟨Cw, hCw, hCwe, hWT⟩ := weighted_terms.{u, v} hδ hδ1
   have hM1 := Mc1_nonneg δ
   have hM2 := Mc2_nonneg δ
   have hP2 := momP_nonneg hδ 2
   have hP3 := momP_nonneg hδ 3
   refine ⟨5 * Cw + 256 * (4 * Mc1 δ + 4 * momP δ 2) + 2 * (4 * Mc2 δ * 2 ^ 18 + 4 * 2 ^ 24 * momP δ 3),
-    by positivity, ?_⟩
+    by positivity, by rw [hCwe], ?_⟩
   intro N G hG q R Ed _ _ Γ ι _ r CΦ Φ0 ϑ Xs Wf Φx H hR hCΦ hr hr1 hΦ0 hϑ h α β B hB h0 h1 hα0 hα1 hβ0 hβ1 hsm
     b0 hb0 ξ
   have hha : 0 ≤ h * α := mul_nonneg h0.le hα0

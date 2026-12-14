@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 5000000 in
 -- The inverse, the weighted remainder, and the two cutoff bounds use the same extension.
 /-- The mixed Green series converges absolutely in the cutoff Hölder
 seminorm, and the compressed Green operator satisfies the resulting

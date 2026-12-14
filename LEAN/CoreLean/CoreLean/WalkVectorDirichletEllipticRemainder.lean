@@ -95,8 +95,6 @@ theorem Lap_cutoff_divergence_add_second (T : SeqDom) (U : Config N (SequenceAve
     rw [Pi.add_apply, hr] at hw
     exact hw
   simp only [Lap, Finset.smul_sum, ← Finset.sum_sub_distrib, hd, Finset.sum_add_distrib]
-
-set_option maxHeartbeats 1000000 in
 -- Normalize the additive expressions without unfolding the elliptic operators.
 /-- The remainder of the elliptic commutator after the divergence is
 the diagonal cutoff second difference and three order-zero commutators. -/
@@ -128,8 +126,6 @@ theorem vector_elliptic_commutator_divergence_remainder (T : SeqDom) {G : GaugeG
         ((∑ ν, divPart a (sBw U ν) (sFw U ν) f (J i) x) +
           ∑ ν, WalkCommutators.dfw a ν (WalkCommutators.dbw a ν f) x • J i x) := by abel
     _ = 0 := sub_eq_zero.mpr he
-
-set_option maxHeartbeats 3000000 in
 -- The positive powers of the local block scale cancel in the box sum.
 /-- The part of the elliptic commutator without a source derivative,
 normalized by the square of the physical spacing at the output block. -/
@@ -252,8 +248,6 @@ theorem vector_elliptic_remainder_site (T : SeqDom) {G : GaugeGroup N} (hG : G.L
   rw [he]
   refine (add_le_add le_rfl (mul_le_mul_of_nonneg_left hsum (Nat.cast_nonneg N))).trans_eq ?_
   field_simp [ha.ne', hu.ne'] <;> ring
-
-set_option maxHeartbeats 2400000 in
 -- Spacing conversion uses the inverse-square power at the source block.
 /-- Apply the clipped Green operator to a source whose bound contains
 the inverse square of the local physical spacing. Scale conversion
@@ -345,8 +339,6 @@ theorem clipped_vector_scaled_source_blocks (T : SeqDom)
       change _ = K₀ * (T.L : ℝ) ^ 2 * (Real.exp (2 * (ε * T.dF z y.1)) *
         Real.exp (-(ρ * T.dF z y.1)) * M y)
       ring
-
-set_option maxHeartbeats 3500000 in
 -- The cutoff bounds use the original spacing and the vector operator uses the local sequence.
 open SeqDom WalkBridge PartitionUnity SmallFieldDecay in
 /-- At a retained bond near the cutoff, the normalized order-zero

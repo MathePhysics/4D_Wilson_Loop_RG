@@ -142,8 +142,6 @@ theorem CoverGridBox.reduceCover_offset (B : CoverGridBox) (width margin n : ℕ
   rw [offsetPoint, reduceCover_add]
   funext μ
   simp [reduceCover, pt]
-
-set_option maxHeartbeats 800000 in
 -- Reduction at each corner unfolds both the covering and torus coordinates.
 /-- The checked cube gauge gives one global fine-field bound after extending by 1. -/
 theorem exists_gaugedCoverExtension_bounds (B : CoverGridBox) {width : ℕ} (hOdd : Odd width)

@@ -15,8 +15,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "oneC" => RelativeAverage.oneC (N := N)
-
-set_option maxHeartbeats 900000 in
 -- Converting the two layer indices requires unfolding the fine sequence.
 /-- Removing the real gauge preserves the perturbation and makes its
 differences ordinary. At a layer boundary the preceding layer supplies
@@ -153,8 +151,6 @@ private theorem small_field_averaging_grid (hm : 2 ≤ S.mM) :
     Nat.pow_le_pow_right S.Lpos (by omega)
   have h := SequenceAverages.L_eq S
   omega
-
-set_option maxHeartbeats 1900000 in
 -- The averaging analyticity is available without the walk-size condition.
 /-- Invertibility, holomorphy and covariance in the gauge-trivial branch
 at a single small-field threshold. -/
@@ -200,8 +196,6 @@ theorem retained_propagator_operators_of_gauge_trivial
       (truncated_moveC_analyticAt S (S.ef ⁻¹' ΩD) U A) hW hQ hInv.1 hInv.2.1 hInv.2.2
   exact ⟨hInv, hAnalytic, hCov S hSL hR' hn hWide U 0 le_rfl hU hReg A hAc α hα hA
     (by simpa using hCα)⟩
-
-set_option maxHeartbeats 1500000 in
 -- Combine real scalar positivity with the small-field vector form on pullback data.
 /-- Symmetry and positivity at a gauge-trivial real field on the retained spaces. -/
 theorem retained_propagator_positivity_of_gauge_trivial

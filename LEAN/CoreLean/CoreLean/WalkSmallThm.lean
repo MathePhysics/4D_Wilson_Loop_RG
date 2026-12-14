@@ -68,7 +68,6 @@ lemma wide_bnd2 {L α₀ a : ℝ} (hL : 1 ≤ L) (hα : 0 ≤ α₀) {m i j : �
     _ ≤ 20 * L ^ m * α₀ * L ^ 3 := mul_le_mul_of_nonneg_left hX3 (by positivity)
     _ = 20 * L ^ (m + 3) * α₀ := by ring
 
-set_option maxHeartbeats 6400000 in
 /-- Wide-class regularity on the lifted box of a walk cube gives
 smallness on the enlarged cube. -/
 theorem walk_small_on_region [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (hT : 10 * S.L ^ S.mM < S.L ^ S.mT)
@@ -172,7 +171,7 @@ theorem walk_small_on_region [NeZero N] {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (h
         _ = S.L * ((S.L : ℝ) ^ (j - 1) * ‖A'' μ x‖) := by ring
         _ ≤ S.L * α₁ := mul_le_mul_of_nonneg_left h (by linarith)
         _ ≤ (S.L : ℝ) ^ 2 * α₁ := by
-            have h2 : (S.L : ℝ) ≤ (S.L : ℝ) ^ 2 := by nlinarith
+            have h2 : (S.L : ℝ) ≤ (S.L : ℝ) ^ 2 := le_self_pow₀ (by exact_mod_cast S.Lpos) two_ne_zero
             exact mul_le_mul_of_nonneg_right h2 hα₁
   · intro μ ν x hx hxν hxμ hxμν
     constructor
@@ -234,7 +233,6 @@ lemma tcube_mono (S : SeqDom) (j : ℕ) (c : Tor (ellT S.L S.mT)) {n n' : ℕ} (
     nlinarith
   exact le_trans hx this
 
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(i)–(iii) for `G'` of the fine model, from the regularity on the wide class** (`lem:walk-small`, under
 `20Ma_k < ℓ_𝕋`): for `U₀` regular on the wide class with `α₀` and `𝐔 = e^{iA''}U₀` with `eq:regular-complex` (`α₁`),
 when `20L^{m_M+3}α₀ + L²α₁ ≤ 1/32` and `18L²(20L^{m_M+3}α₀ + L²α₁) ≤ a`. -/
@@ -270,7 +268,14 @@ theorem walks_wide [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G
     hsum hsa hsm hr1
   exact ⟨h1, h2, h3.trans_lt h4⟩
 
-set_option maxHeartbeats 12800000 in
+/-- The walk series converges: if `‖R'‖ < 1`, the sums of the walk terms of length `n` are summable in `n`
+(`G'_0R'ⁿ` is the sum of the terms of the walks of length `n`, `G0_mul_pow`). -/
+lemma walk_terms_hasSum {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [CompleteSpace V]
+    {D : Type*} [Fintype D] (Δ : V →L[ℂ] V) (h G : D → V →L[ℂ] V) (hR : ‖Rp Δ h G‖ < 1) :
+    HasSum (fun n : ℕ => ∑ q₀, ∑ f : Fin n → D, walkTerm Δ h G q₀ (List.ofFn f))
+      (∑' n : ℕ, ∑ q₀, ∑ f : Fin n → D, walkTerm Δ h G q₀ (List.ofFn f)) :=
+  (((summable_geometric_of_norm_lt_one hR).mul_left (G0 h G)).congr (G0_mul_pow Δ h G)).hasSum
+
 /-- The scalar walk expansion on the fine torus with the manuscript's smallness condition
 `M * α₀ + α₁ ≤ a_w`. The lower threshold on `M` also implies the summation condition. -/
 theorem walks_wide_threshold [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
@@ -329,7 +334,7 @@ theorem walks_wide_threshold [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
           have h := pow_le_pow_right₀ hL1.le (show 2 ≤ 3 by decide)
           linarith [show 0 ≤ (L : ℝ) ^ 3 by positivity]
         dsimp only [C] at hpow ⊢
-        nlinarith [mul_le_mul_of_nonneg_right hpow hα₁]
+        linarith only [mul_le_mul_of_nonneg_right hpow hα₁]
       _ ≤ C * aw := mul_le_mul_of_nonneg_left hsmall hCpos.le
   have hfirst : C * aw ≤ 1 / 32 := by
     have h := min_le_left ((1 / 32) / C) (a / (18 * (L : ℝ) ^ 2 * C))
@@ -344,11 +349,8 @@ theorem walks_wide_threshold [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mat
     U0 α₀ hα₀ hreg A hAc α₁ hα₁ hv hd U hU (hpert.trans hfirst)
     ((mul_le_mul_of_nonneg_left hpert (by positivity)).trans hsecond) hr₁
   refine ⟨hunit, ?_, hnorm⟩
-  let H := fun q => hC (N := N) (hW S hM hR q)
-  let K := GC hM hR hme heM U
-  have hs := (summable_geometric_of_norm_lt_one hnorm).hasSum.mul_left (WalksG.G0 H K)
-  have hw := hs.summable.congr (G0_mul_pow (DeltaC S U) H K)
-  exact hinv.symm ▸ hw.hasSum
+  rw [hinv]
+  exact walk_terms_hasSum _ _ _ hnorm
 
 end WalkLocal
 end CoreLean

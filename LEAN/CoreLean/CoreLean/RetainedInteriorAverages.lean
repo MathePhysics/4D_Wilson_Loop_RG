@@ -190,8 +190,6 @@ def MirrorTerminal (S : SeqDom) (U₀ U : Cfg[S]) (α₀ α₁ : ℝ) : Prop :=
     ∀ x : Level[S,j], x ∈ block z (hS S) →
       x + unit _ ν ∈ block (nextCentre z (hS S) ν) (hS S) →
       levelDelta S U₀ U j x ν ≤ terminalRadius S N α₀ α₁
-
-set_option maxHeartbeats 1000000 in
 -- Compare the stopping bond with its layer data or apply the appropriate local estimate.
 private theorem terminal_bound [NeZero N] {G : GaugeGroup N}
     (S : SeqDom) (U₀ U : Cfg[S]) {cax cOne ρG α₀ α₁ : ℝ}

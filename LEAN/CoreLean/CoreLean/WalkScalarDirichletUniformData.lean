@@ -37,8 +37,6 @@ structure RetainedScalarWalkData (S : SeqDom)
   fine_size : ∀ y : Bp S, 2 * S.L ^ S.toDomSeq.sc y.1 < SequenceAverages.N0 S
   region_size : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)
   summation_size : S.toContSeq.r1 (3 / 8) (dsf0 S) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ)
-
-set_option maxHeartbeats 3100000 in
 /-- Wide boundary regularity gives the scalar clipped frames, the bond and
 shortest-path transports, and the common geometric estimates for the
 pointwise, Hölder, and (L^2) scalar walks. -/

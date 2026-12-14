@@ -36,8 +36,6 @@ private theorem vector_BB_site (T : Op) (Xo Xi : Finset (Bp S))
   have hpow : (aB S y) ^ (2 : ℤ) = (aB S y) ^ (2 : ℕ) := zpow_natCast _ _
   rw [show (-2 : ℤ) = -(2 : ℤ) by norm_num, zpow_neg, hpow, inv_pow]
   ring
-
-set_option maxHeartbeats 2300000 in
 -- The two BB bounds become the row and column estimates of the same matrix.
 /-- Interpolate two order-minus-two vector block bounds for mutually
 transposed operators. The two inverse spacings enter symmetrically. -/
@@ -80,8 +78,6 @@ theorem vector_BB_pair_block_l2 (T Tt : Op)
   ring_nf
   rw [Real.sq_sqrt (by positivity)]
   ring
-
-set_option maxHeartbeats 2600000 in
 -- Sum the two-ended block estimate against one input spacing.
 /-- An order-one Hilbert–Schmidt input profile cancels the inverse input
 spacing in the paired block bounds. The output keeps one inverse spacing. -/
@@ -153,8 +149,6 @@ theorem vector_BB_pair_profile_l2 (T Tt : Op)
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 1900000 in
 -- Both clipped operators live on the same fine lattice with the same physical spacing.
 /-- Block Hilbert–Schmidt interpolation for the actual global-minus-local
 Dirichlet projection term (D(P-P_\square)D^*). -/
@@ -222,8 +216,6 @@ theorem vector_dirichlet_projection_difference_block_l2
   have h := vector_BB_pair_block_l2 B Bt hpair Xo Xi hb hB hBt y p hy hp f hf
   rw [hO] at h
   exact h
-
-set_option maxHeartbeats 3200000 in
 -- Interpolation gives one inverse spacing at each end, and the input spacing cancels.
 /-- The projection-difference contribution on the cutoff field, from
 the two directional projection kernel bounds. The output has one

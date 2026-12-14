@@ -74,7 +74,6 @@ theorem clipped_block_scalar_green_kernel (T : SeqDom)
     _ = _ := by ring
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 -- The two types of determining points are related by restriction.
 /-- The clipped local inverse's entry bound gives the full block bound
 in its own determining sequence. -/
@@ -127,8 +126,6 @@ theorem block_site_inverse_bound (T : SeqDom) (C : Set (Site (SequenceAverages.N
 
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
-
-set_option maxHeartbeats 4200000 in
 -- The local block bound is evaluated on fine sites common to both sequences.
 /-- The cutoff commutator contributes an inverse large-block factor to
 the global Dirichlet remainder. -/

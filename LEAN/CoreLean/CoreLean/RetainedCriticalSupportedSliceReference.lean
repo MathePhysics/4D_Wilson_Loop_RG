@@ -23,7 +23,6 @@ local notation "⟪" A "," B "⟫" => pairForm1 (aC S) A B
 local notation "v[" A "]" => landauValueNorm (fun _ => 1) (-1) A
 local notation "n[" U "," A "]" => landauFieldNorm U (fun _ => 1) A
 
-set_option maxRecDepth 2048 in
 /-- The two retained lifts satisfy the physical gauge equation on the support. -/
 theorem retained_critical_supported_reference_gauge (hG : G.LieInput) (ΩD : Set Torus)
     (U : Cfg) (hAlg : RetainedCriticalSupportedOperatorAlgebra hG ΩD U) :
@@ -39,8 +38,11 @@ theorem retained_critical_supported_reference_gauge (hG : G.LieInput) (ΩD : Set
   have hπ (b : Rows[ΩD]) : K (H b) = 0 := by
     have hAt := LinearMap.congr_fun hL.2.2.1.2.2.2 (retainedLayerExtendL ΩD b)
     have hP : P (H b) = H b := retainedDivergence_Hpi_supported hG ΩD U J b
-    change (RsD S hG (fun _ => True) logM U 1 W) (piF0 hG W (Ds1L (aC S) U (P (H b)))) = 0 at hAt
-    rw [hP,retainedFluctuation_RsD_piF0] at hAt
+    rw [LinearMap.comp_apply, LinearMap.zero_apply, retainedLandauDs, LinearMap.comp_apply,
+      LinearMap.comp_apply, LinearMap.comp_apply] at hAt
+    have hP' : piF1 hG (S.ef ⁻¹' ΩD) (dirichletHpi hG ΩD U (current (aC S) hG U) (retainedLayerExtendL ΩD b)) =
+        dirichletHpi hG ΩD U (current (aC S) hG U) (retainedLayerExtendL ΩD b) := hP
+    rw [hP', retainedFluctuation_RsD_piF0] at hAt
     exact hAt
   refine ⟨LinearMap.ext hπ,?_⟩
   intro b

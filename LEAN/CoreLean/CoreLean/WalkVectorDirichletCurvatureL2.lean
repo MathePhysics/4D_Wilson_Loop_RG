@@ -54,8 +54,6 @@ private theorem stencil_plaquette {i j k : Fin 4} {z x : Fine} (hij : i < j) (hx
     exact ⟨stencil_sub _ _, stencil_add_sub _ hij.ne, stencil_self _⟩
   · rw [sub_add_cancel, show x - unit _ i + unit _ j = x + unit _ j - unit _ i by abel]
     exact ⟨stencil_sub _ _, stencil_self _, stencil_add_sub _ hij.ne.symm⟩
-
-set_option maxHeartbeats 2900000 in
 -- Control each site by the squared sum over the 81 translations and then sum the output.
 /-- The localized block curvature estimate. The input norm is taken on
 the finitely many translates of the output set, with a constant
@@ -161,8 +159,6 @@ theorem curvature_cutoff_comm_l2 (U : Config N (SequenceAverages.N0 S))
       _ = _ := by ring
   rw [n2_restr_finset]
   exact (Real.sqrt_le_sqrt hOut).trans_eq (Real.sqrt_sq (by positivity))
-
-set_option maxHeartbeats 2600000 in
 -- Reverse plaquettes use the inverse bound and the translates stay in a fixed determining-block ball.
 /-- The curvature estimate for a field with an order-one block value
 profile. The ordered plaquette bounds also control the reversed
@@ -266,8 +262,6 @@ theorem curvature_cutoff_comm_profile_l2 (U : Config N (SequenceAverages.N0 S))
 
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2600000 in
 -- Only sites near the cutoff require the inverse-size slope estimate.
 /-- The physical curvature term for the retained walk cutoff on an
 original output block. Its bound gains (M^{-1}) at the inverse output

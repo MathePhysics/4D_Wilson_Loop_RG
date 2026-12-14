@@ -127,8 +127,6 @@ def bHDF (T S : SeqDom) (N : ℕ) (δ α₁ β C1 C2 Zβ Zi : ℝ) (j : ℕ) : �
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {e m' : ℕ} (hme : m' + 1 ≤ e)
   (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 25600000 in
 /-- **The Hölder bound of the first factor `𝒟F` of the walks, uniform in the cube**: for `y ∈ ptsB`,
 `‖ζ𝒟F_□w‖^{(j(y))}_β ≤ b_{H}(j(y))Σ_{z ∈ ptsB} e^{-(7/8)δd(y, z)}[w]_z`. -/
 theorem HDFfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

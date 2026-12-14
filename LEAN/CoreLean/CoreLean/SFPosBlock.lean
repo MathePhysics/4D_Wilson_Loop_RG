@@ -78,8 +78,6 @@ lemma piF0_cstar [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (f : Site NF �
   simp only [cstar, SequenceOperators.piF0, LinearMap.coe_mk, AddHom.coe_mk, Set.indicator_apply, Set.mem_univ,
     if_true]
   exact (proj_conjTranspose hG _).symm
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(i), `Q'G'²Q'^*` is symmetric and positive definite for a gauge field, on the torus**: for a real
 regular field `X` with `α₁L` small and the hypotheses `ScalarHyp` of the fine model, `⟨Q'G'²Q'^*μ, μ⟩` is real and
 positive for every nonzero function `μ` on `𝐁` with values in `𝔤` (the symmetry is `SequenceSymmetry.Mop_symm`). -/

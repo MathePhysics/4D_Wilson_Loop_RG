@@ -72,8 +72,6 @@ private theorem restr_sum {ι : Type*} (Y : Set Fine) (I : Finset ι) (v : ι �
   funext i x
   simp only [restr, Finset.sum_apply]
   split_ifs <;> simp
-
-set_option maxHeartbeats 2000000 in
 -- The covariant backward difference is a transported forward difference at the translated sites.
 /-- The localized Laplacian commutator is controlled by the localized
 forward gradients and by the values on the output set. A translation of
@@ -150,8 +148,6 @@ theorem laplacian_cutoff_comm_l2 (U : Config N (SequenceAverages.N0 S))
   refine (n2_add _ _).trans (add_le_add (n2_restr_site_smul Y _ _ hm (fun x _ => hf ν x)) ?_)
   exact ((n2_restr_site_smul Y _ _ hm (fun x _ => hb ν x)).trans
     (mul_le_mul_of_nonneg_left (n2_restr_bwd U a ν Y v (hAd ν)) hm)).trans_eq (by ring)
-
-set_option maxHeartbeats 2100000 in
 -- Partition the translated sites by their original determining blocks.
 /-- Translate an output set and bound the resulting norm by the
 profiles of the blocks it can meet. The translation distance enters
@@ -229,8 +225,6 @@ theorem n2_translated_block_profile_le
   change E * c * (A * E * Q) = Real.exp (2 * σ * R) * c * A * Q
   rw [show Real.exp (2 * σ * R) = E ^ 2 by dsimp only [E]; rw [pow_two, ← Real.exp_add]; congr 1; ring]
   ring
-
-set_option maxHeartbeats 2300000 in
 -- The forward and backward terms use the same derivative profile on determining blocks.
 /-- A Laplacian cutoff commutator applied to a field with block value
 and gradient estimates. The backward term is summed over the blocks of
@@ -278,8 +272,6 @@ theorem laplacian_cutoff_comm_profile_l2 (U : Config N (SequenceAverages.N0 S))
 
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2500000 in
 -- Use the cutoff scale only on output blocks where the nearest-neighbour stencil meets the cutoff.
 /-- The Laplacian contribution of the actual Dirichlet walk cutoff.
 It has an inverse output spacing and a full inverse power of the

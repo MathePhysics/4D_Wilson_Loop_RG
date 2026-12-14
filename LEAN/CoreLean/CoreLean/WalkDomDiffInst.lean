@@ -70,8 +70,6 @@ lemma blk_near_cubeD {y' x : Site (SequenceAverages.N0 S)}
     mul_nonneg (by positivity) (Finset.sum_nonneg fun i _ => (Lattices.sp_pos (k := S.k) S.Lpos i).le)
   push_cast at h0 ⊢
   linarith
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:domain-difference`(iii), the bound of `(G' - G'_□)g`, at the walk configuration.** -/
 theorem domain_diff_iii_val [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

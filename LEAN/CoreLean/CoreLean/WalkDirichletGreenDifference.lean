@@ -40,8 +40,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ (Fine → Mat)
-
-set_option maxHeartbeats 1800000 in
 -- Both sequences have the same averaging scale and scalar stencil near the cube.
 /-- The difference of the two compressed scalar operators vanishes at
 sites near the retained cube, including exterior sites where both
@@ -108,8 +106,6 @@ theorem block_scalar_defect_vanish (U : Config N (SequenceAverages.N0 S))
     (piF0 hG D * A - piF0 hG C * Al) f x = 0 := by
   have hs := sM_pos (S := S) q.1
   exact block_scalar_defect_vanish_near hM hR hme heM hD hG U q hq f x (by linarith)
-
-set_option maxHeartbeats 2800000 in
 -- The scalar operators and both projections act on the common fine sites.
 /-- The resolvent difference on sources in the clipped domain, for the
 actual scalar Green operators of the block kernels. -/

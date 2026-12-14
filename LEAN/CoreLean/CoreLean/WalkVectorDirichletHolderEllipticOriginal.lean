@@ -24,8 +24,6 @@ variable (q : (WalkBridge.toScales S hM hR).Idx)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 4100000 in
 /-- The original Hölder test and its transport bound transfer to an
 active cube after multiplication by the outer walk cutoff. -/
 theorem vector_dirichlet_transfer_holder_test
@@ -112,8 +110,6 @@ theorem vector_dirichlet_transfer_holder_test
     rw [hySc] at hx hn
     exact hTrans x γ hx hh hn Z
   exact ⟨yT, rfl, hySc, hCut, hTT⟩
-
-set_option maxHeartbeats 9000000 in
 /-- The transposed elliptic contribution has a uniform Hölder row for
 a source on an original determining block. -/
 theorem vector_dirichlet_transposed_elliptic_holder_original

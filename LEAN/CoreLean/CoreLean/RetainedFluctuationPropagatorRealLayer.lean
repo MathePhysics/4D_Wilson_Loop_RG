@@ -23,8 +23,6 @@ local notation "layerUnit[" S "," hG "," ΩD "," V "," F "]" =>
   IsUnit (kerLin (ι := retainedLayerBonds S ΩD) (V := lieCE hG)
     (retainedLayerGreenKernel hG V F (ΩD := ΩD)))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Decompose the layer field into its real and imaginary Lie parts and
 -- use injectivity of the scaled kernel on the imaginary part.
 /-- A real-preserving retained layer block has a real-preserving inverse. -/
@@ -185,7 +183,6 @@ theorem retainedFluctuation_layer_lift_real {G : GaugeGroup N} (hG : G.LieInput)
     (retainedFluctuation_real_layer_inverse hG ΩD V F hLayer
       (retainedLayer_map_mem_lie hG ΩD V F hQ hF hFP) ν hν))
 
-set_option maxRecDepth 4096 in
 /-- The supported first-order minimiser preserves the real layer data. -/
 theorem retainedFluctuation_Hpi_real {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms) :
@@ -200,7 +197,6 @@ theorem retainedFluctuation_Hpi_real {G : GaugeGroup N} (hG : G.LieInput)
     (cinv_P (T := DeltaAD S hG d.inN d.log V 1 d.ΩD (aC_ne S) - dirichletDeltaPi S hG d)
       (piF1_idem hG d.ΩD)) ν hν
 
-set_option maxRecDepth 4096 in
 /-- The supported fluctuation minimiser preserves the real layer data. -/
 theorem retainedFluctuation_H1_real {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -228,8 +224,6 @@ theorem dirichletH1_mem_retainedRealForms {G : GaugeGroup N} (hG : G.LieInput)
       retainedLayerInverseL_eq_zero_of_not_isUnit hG ΩD V _ hK, LinearMap.zero_apply, map_zero]
     exact (retainedRealForms hG ΩD).zero_mem
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 -- The two subtracted responses preserve the same real supported fine space.
 /-- The retained fluctuation projection preserves real supported fine
 forms when the fine precision and the scalar gauge operators do. -/
@@ -266,7 +260,6 @@ theorem retainedFluctuationProjection_mem_real {G : GaugeGroup N} (hG : G.LieInp
   rw [hP]
   exact X.sub_mem (X.sub_mem hA hH) hGterm
 
-set_option maxRecDepth 4096 in
 /-- The fluctuation projection at a gauge configuration preserves real
 supported fields under the same unitary transports as the scalar remainder. -/
 theorem retainedFluctuationProjection_real_gauge {G : GaugeGroup N} (hG : G.LieInput)

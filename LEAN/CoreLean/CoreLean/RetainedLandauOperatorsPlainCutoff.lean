@@ -20,9 +20,6 @@ local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5200000 in
 -- Use the larger of the two corrected coefficients and uniform displacement and current bounds.
 /-- Both plain-source cutoff bounds with a common uniform coefficient. -/
 theorem retained_landau_plain_determining_of_weighted_pair {G : GaugeGroup N} (hG : G.LieInput)
@@ -93,9 +90,6 @@ theorem retained_landau_plain_determining_of_weighted_pair {G : GaugeGroup N} (h
       (hPair.fineWeighted σ hσ hσρ base f M hM hf).2 y b i κ
     rw [hSpacing] at hCut
     exact hCut.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hBK hM) (sq_nonneg _))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Spend the remaining decay on the cubed source spacing.
 /-- The physical plain-source gradient cutoff bound for one corrected Green inverse. -/
 theorem retained_landau_plain_output_cutoff {G : GaugeGroup N} {D : Set Fine}

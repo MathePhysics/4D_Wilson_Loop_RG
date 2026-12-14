@@ -43,7 +43,6 @@ private theorem walkCube_scalar_sup (φ : Fine → ℝ) :
       norm_le_pi_norm (scalar! φ) x
 
 variable (S) in
-set_option maxHeartbeats 600000 in
 -- The norm on the translated cutoff elaborates through the dependent fine torus.
 /-- The partition coefficient controls the scalar Hölder norm at the nearby scales. -/
 theorem retained_walk_cube_cutoff_data
@@ -153,7 +152,6 @@ private theorem walkCube_holder_product_family (W : Cfg) {ι : Type} [Fintype ι
   exact ((holderNorm_le_iff hB).1 hprod) () x x' γ hne hd hγ
 
 variable (S) in
-set_option maxHeartbeats 600000 in
 -- The final conjunction expands finite-family supremum and Hölder norms at both scales.
 /-- The scalar cutoff, multiplication and transported input bounds in clause (iv). -/
 theorem retained_walk_cube_products

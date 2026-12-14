@@ -140,8 +140,6 @@ lemma Ds1D0_local {ΩD : Set (Site NF)} (hUU : ∀ μ x, x ∈ nearD S ΩD → U
   have h1 := hUU μ x (mem_nearD_of_mem hx)
   have h2 := hUU μ (x - unit _ μ) (sub_unit_mem_nearD hx μ)
   simp only [Dbw, D0, Dfw, Config.val, Bool.false_eq_true, if_false, h1, h2]
-
-set_option maxHeartbeats 1600000 in
 /-- **The compression of `Δ'_𝖺` is local.** -/
 theorem DeltaP_local {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) {ΩD : Set (Site NF)}
     (hUU : ∀ μ x, x ∈ nearD S ΩD → U μ x = U' μ x)
@@ -270,8 +268,6 @@ lemma hessOp'_congr {n : ℕ} [NeZero n] [NeZero N] {G : GaugeGroup N} (hG : G.L
 
 lemma near_of_le {ΩD : Set (Site NF)} {w y : Site NF} (hy : y ∈ ΩD) (h : dinf w y ≤ 1) : w ∈ nearD S ΩD :=
   ⟨y, hy, h⟩
-
-set_option maxHeartbeats 3200000 in
 /-- **The Hessian compressed onto the bonds of `Ω_D` is local.** -/
 theorem hess_local {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) {ΩD : Set (Site NF)} {U U' : Config N NF}
     (hUU : ∀ μ x, x ∈ nearD S ΩD → U μ x = U' μ x) (a : ℂ) (ha : a ≠ 0) (A : Fin 4 → Site NF → Mat) :
@@ -363,8 +359,6 @@ lemma piF1_D0_local {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) {ΩD : Set (
     rw [Set.indicator_of_mem hb, Set.indicator_of_mem hb]
     simp only [D0, Dfw, h]
   · rw [Set.indicator_of_notMem hb, Set.indicator_of_notMem hb]
-
-set_option maxHeartbeats 3200000 in
 /-- **The compression of `Δ_{𝖺,D}` is local.** -/
 theorem DeltaAD_local {G : GaugeGroup N} [NeZero N] (hG : G.LieInput) {ΩD : Set (Site NF)} {U U' : Config N NF}
     (hUU : ∀ μ x, x ∈ nearD S ΩD → U μ x = U' μ x)

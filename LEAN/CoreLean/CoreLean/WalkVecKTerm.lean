@@ -25,8 +25,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 1600000 in
 /-- **`K(h)v` at a site.** -/
 theorem Kterm_site (T : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (hn : 1 < SequenceAverages.N0 T)
     (U : Config N (SequenceAverages.N0 T)) (h : Site (SequenceAverages.N0 T) → ℝ)

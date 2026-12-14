@@ -19,9 +19,6 @@ set_option quotPrecheck false in
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "RM[" S "]" => ((SeqDom.R S * SeqDom.L S ^ SeqDom.mM S : ℕ) : ℝ)
-
-set_option maxRecDepth 5600 in
-set_option maxHeartbeats 6500000 in
 -- Choose the larger separation and the common chart cutoff before the sequence.
 /-- Uniform fluctuation estimates from the weighted fine and layer
 responses and the current clauses of the same wide Landau pair.

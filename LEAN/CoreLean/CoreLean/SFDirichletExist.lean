@@ -49,8 +49,6 @@ theorem Gp_exists_dir [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Confi
     by_cases hx : x ∈ ΩD <;> simp [π, piF0, piD_apply, Set.indicator_apply, hx, hp0]
   rw [hπD] at h1
   exact ckern_smul_isUnit (piF0 hG ΩD) _ (piF0_idem hG ΩD) (inv_ne_zero (pow_ne_zero 2 ha)) h1
-
-set_option maxHeartbeats 3200000 in
 /-- The compressed kernel of `Δ_{𝖺,D}` is that of `a₀^{-2}T_D(𝐔)` (the identity `hkey` of `GsD_eq`). -/
 theorem DeltaAD_ckern_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ)
     (ΩD : Set (Site NF)) (hUc : ∀ μ x, cfgX X μ x ∈ G.complexified)

@@ -14,9 +14,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-
-set_option maxHeartbeats 2800000 in
 -- Move the physical input spacing into a diagonal multiplier.
 /-- A Hölder block row acting on an weighted input profile of any physical spacing order. Inverse-square
 inputs occur in the transposed projection terms. -/

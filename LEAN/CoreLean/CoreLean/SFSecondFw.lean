@@ -224,8 +224,6 @@ lemma d1_add_add (x x' e : Site NF) : d1 (x + e) (x' + e) = d1 x x' := by
 /-- The modulus `Λ_w = 2¹⁶L²B + 2L³(Λ_m + 2B) + 16α₁L²B` of a piece. -/
 def Lw (S : SeqDom) (α₁ B Λm : ℝ) : ℝ :=
   2 ^ 16 * (S.L : ℝ) ^ 2 * B + 2 * (S.L : ℝ) ^ 3 * (Λm + 2 * B) + 16 * α₁ * (S.L : ℝ) ^ 2 * B
-
-set_option maxHeartbeats 1600000 in
 /-- **The modulus of a piece at the scale `j(w)`**: for `f` with `|f| ≤ B` and the modulus `Λ_m` at the exponent
 `β ≤ 1` and the scale `j'`, and `w ∈ W(y')`, `|ζ_wλ'(a) - ζ_wλ'(b)| ≤ Λ_w(|a - b|₁/a_{j(w)})^β` for
 `|a - b|₁ ≤ a_{j(w)}` (`lem:block-partition` for `ζ_w`; the modulus of `f` at the translated sites, converted by
@@ -389,8 +387,6 @@ lemma C2nd_nonneg {δ Cs CN α₁ β : ℝ} (hδ : 0 ≤ δ) (hCs : 0 ≤ Cs) (h
     unfold CTh CF; have : 0 ≤ (S.toContSeq).c1 (1 / 2) δ := by unfold Summation.ContSeq.c1; positivity
     positivity
   unfold SFBHyp.C2nd; positivity
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with the source-side `∇` in the place of `∇^*`, on the torus**:
 for `λ = (λ_μ)` supported in `Δ̃(y')` with `|λ| ≤ G_b` and the modulus `Λ_m` at the exponent `β ≤ 1/2` and the scale
 `j'`, and `x ∈ Δ(y)`, with the differences at the spacing `a₀`,
@@ -501,8 +497,6 @@ lemma src_fw_decomp (hRM8 : 8 * (S.L : ℝ) ^ 2 ≤ RMS) (a : ℂ) (X : Fin 4 �
     funext z
     simp only [SequenceOperators.Ds1L_apply, Ds1, Dfw_eq_Dbw_shf S]
   rw [hsrc, hA, map_sum]
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` with the source-side `∇` in the place of `∇^*`, on the
 torus**: `‖ζD_{𝐔,ν}G'Σ_μD_{𝐔,μ}λ_μ‖_β ≤ N_W·N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{(7/8)δ(16L² + L)}e^{-(7/8)δd(y, y')}
 (Λ_w + 2G_b)` (FINDINGS F504; `src_fw_decomp`, `Gp_holder_second_torus` for each piece). -/
@@ -576,9 +570,6 @@ theorem Gp_holder_second_fw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (
   refine (Finset.sum_le_sum hpiece).trans ?_
   rw [Finset.sum_const, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (card_Wset S H.hRM8 hRM1 y') hT0
-
-
-set_option maxHeartbeats 1600000 in
 /-- **`thm:small-field`(v), `eq:propagator-second` with `∇^*` on the left and `∇` on the source, on the torus**
 (`Gp_second_fw_torus` at `x - e_ν`, `bw_of_fw_hs`). -/
 theorem Gp_second_bwfw_torus (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) :
@@ -617,8 +608,6 @@ lemma Dbw_sum (a : ℂ) (U : Config N NF) (ν : Fin 4) {ι : Type*} (s : Finset 
     Dbw a U ν (∑ w ∈ s, g w) = ∑ w ∈ s, Dbw a U ν (g w) := by
   funext x
   simp only [Dbw, Finset.sum_apply, Ad_sum, ← Finset.sum_sub_distrib, Finset.smul_sum]
-
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(v), `eq:propagator-second-holder` with `∇^*` on the left and `∇` on the source, on the
 torus** (`(2 + 8α₁L²)` times the bound of `Gp_holder_second_fw_torus`; `Gp_holder_second_bw_torus` for each piece): `‖ζD_{𝐔,ν}G'Σ_μD_{𝐔,μ}λ_μ‖_β ≤ N_W·N(a_k/a_j)^β(Z_β + Z_∞)K₂e^{(7/8)δ(16L² + L)}e^{-(7/8)δd(y, y')}
 (Λ_w + 2G_b)` (FINDINGS F504; `src_fw_decomp`, `Gp_holder_second_torus` for each piece). -/

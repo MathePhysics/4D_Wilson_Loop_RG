@@ -26,8 +26,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 6400000 in
 /-- **From the frame of the local sequence to the blocks of the given sequence.** -/
 theorem S_level [NeZero N] (hM3 : 3 ≤ S.mM) (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -191,8 +189,6 @@ lemma ptsQ_mem_cubeD (hM3 : 3 ≤ S.mM) {y x : Site (SequenceAverages.N0 S)} (hy
   have hs := sM_pos (S := S) q.1
   push_cast at h0 ⊢
   linarith
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(i) on the blocks of the given sequence**: for `y ∈ ptsQ`, `x` in the block of `y`, and `μ` with
 `|μ| ≤ ν_z` on the block of `z`, the values at `x` of `D_{𝐔,ρ}Fμ`, `D^*_{𝐔,ρ}Fμ`, `FD_{𝐔,ρ}μ`, `FD^*_{𝐔,ρ}μ` are at most
 `Σ_{z ∈ ptsQ} Cu1·e^{-(7/8)δd(y, z)}ν_z`, and that of `Δ_𝐔Fμ` at most `Σ_{z ∈ ptsQ} Cu2·e^{-(7/8)δd(y, z)}ν_z`, given the

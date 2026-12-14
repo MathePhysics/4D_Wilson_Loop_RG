@@ -60,8 +60,6 @@ def KFD2 (S : SeqDom) (C1 : ℝ) : ℝ := 4 * (1 + (S.L : ℝ) ^ 2 * ((776 * max
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `D^*F` on the blocks of the given sequence.** -/
 theorem units_iv_DFbw [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -164,8 +162,6 @@ theorem units_iv_DFbw [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAvera
             (Real.exp (2 * δ) * Real.exp (-(δ * T.dF y z)) * 1 * (Csc T N * Real.exp (2 * δ)) *
               Real.sqrt (∑ x, hs2 (l x))) := mul_le_mul_of_nonneg_right hC hX
       _ = _ := by ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `FD` on the blocks of the given sequence.** -/
 theorem units_iv_FDfw [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -265,7 +261,6 @@ theorem units_iv_FDfw [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAvera
       _ ≤ KFD2 S C1 * ((S.L : ℝ) ^ jy * Real.exp (2 * δ) * (Real.exp (δ * (S.L + 2)) *
             Real.exp (-(δ * T.dF y z))) * Csc T N * Real.sqrt (∑ x, hs2 (l x))) := mul_le_mul_of_nonneg_right hC hX
       _ = _ := by ring
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `FD^*` on the blocks of the given sequence.** -/
 theorem units_iv_FDbw [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

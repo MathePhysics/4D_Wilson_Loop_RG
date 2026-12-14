@@ -21,8 +21,6 @@ set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
 local notation "PD[" hG "," V "," ΩD "]" =>
   PsD S hG (fun _ => True) (fun W => LogM (W : Mat)) V 1 (S.ef ⁻¹' ΩD)
-
-set_option maxHeartbeats 1500000 in
 -- The cardinality of the source block exactly removes its volume in the kernel.
 /-- A physical scalar kernel bound summed over its source block. -/
 theorem scalar_block_row_of_physical_entries {G : GaugeGroup N}
@@ -79,8 +77,6 @@ theorem scalar_block_row_of_physical_entries {G : GaugeGroup N}
       rw [Finset.sum_const, nsmul_eq_mul, hCard]
       dsimp only [w]
       field_simp [hp.ne']
-
-set_option maxHeartbeats 1750000 in
 -- Sum the value and its forward derivative with the same supported physical block volume.
 /-- Weighted values and forward differences of the actual supported
 projection. The value preserves the input order and the derivative

@@ -128,8 +128,6 @@ theorem raising_center_coarse [NeZero N]
       Blocks.cen S.L b.scale (crd S 0 (center S c)) =
         ynext S b.scale (initialFine S b) b.1.2.2 := by
   exact raising_center_coarse_active S (fun l _ => hn l) U b c Z hs h
-
-set_option maxHeartbeats 2400000 in
 /-- A nonzero entry of the averaged field has either the same scale, with the
 source centre at a row endpoint, or the next larger row scale. In the latter
 case an exterior endpoint of the row is within half the sum of the two
@@ -232,8 +230,6 @@ private lemma distance_between_endpoints (b : LBond S) {e f : Tor (ellT S.L S.mT
   · rw [dist_comm]
     exact S.dist_bend b.scale b.1.2.1 b.1.2.2
   · simpa using (LBond.ac_pos b).le
-
-set_option maxHeartbeats 2400000 in
 /-- Two successive scale-raising entries have zero composite. The exterior
 endpoint of the intermediate bond would otherwise lie within three larger
 spacings of the last layer domain, contradicting separation. -/

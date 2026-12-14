@@ -16,7 +16,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 -- The kernel is evaluated in the local determining set.
 /-- The clipped local block inverse has the same decay and kernel
 constant as the local inverse on the torus. -/
@@ -131,7 +130,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ (Fine → Mat)
 
 open scoped Classical in
-set_option maxHeartbeats 2900000 in
 -- A single determining datum is transported to both retained sequences.
 /-- The contribution of one clipped cube to the first block approximation
 has the local inverse entry bound after inserting both cutoffs. -/
@@ -245,7 +243,6 @@ theorem blockDirichlet_windowed_inv_entry (U : Config N (SequenceAverages.N0 S))
           _ = B := by dsimp only [B]; ring
 
 open scoped Classical in
-set_option maxHeartbeats 3300000 in
 -- The input single is carried to the local determining set at each contributing cube.
 /-- Entry bound for the first block approximation on a Dirichlet domain.
 Only cubes with a nonzero cutoff at the source contribute. -/

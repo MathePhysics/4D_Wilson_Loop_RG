@@ -15,9 +15,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxRecDepth 6000 in
-set_option maxHeartbeats 3000000 in
 set_option linter.constructorNameAsVariable false in
 /-- Wide-field regularity gives the two directed projection difference
 bounds and the clipped and global projection bounds at uniform coefficients

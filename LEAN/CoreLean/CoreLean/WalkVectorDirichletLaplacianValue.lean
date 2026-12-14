@@ -12,8 +12,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1800000 in
 /-- On a retained bond, the Laplacian is controlled by the source and
 the three lower order contributions in the compressed inverse equation. -/
 theorem retained_vector_laplacian_le (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
@@ -75,8 +73,6 @@ theorem retained_vector_laplacian_le (S : SeqDom) {G : GaugeGroup N} (hG : G.Lie
   have h₃ := norm_sub_le (J i x) (K + H)
   have h₄ := norm_add_le K H
   linarith only [h₁, h₂, h₃, h₄]
-
-set_option maxHeartbeats 1600000 in
 /-- The wide margin places all sites of an exterior bond's Laplacian
 stencil at scale zero, where the two physical spacings cancel directly. -/
 theorem exterior_vector_laplacian_weighted_le (S : SeqDom)

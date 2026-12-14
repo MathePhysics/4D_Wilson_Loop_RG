@@ -24,8 +24,6 @@ def boxCoverDomains (L k mT m₁ active : ℕ) (P : Set (Tor (ellT L mT))) (r : 
     (n : ℕ) : Set (Tor (ellT L mT)) :=
   if n = 0 then univ else if n ≤ active then
     cellUnion (boxGridSpacing L k m₁ n) (boxEnlargement P (r n)) else ∅
-
-set_option maxHeartbeats 900000 in
 private theorem boxDomain_pair_distance (L k mT m₁ R active : ℕ) (hL : 0 < L)
     (P : Set (Tor (ellT L mT))) (r : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) (hn' : n < active)
     (hGap : r (n + 1) + (R + 2 : ℝ) * boxGridSpacing L k m₁ n ≤ r n)

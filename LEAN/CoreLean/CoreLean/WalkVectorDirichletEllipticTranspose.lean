@@ -70,8 +70,6 @@ theorem vector_dirichlet_elliptic_divergence_zero_far
     rwa [sub_add_cancel] at hh)
   rw [congrFun (vector_laplacian_divpart_as_backward S U _ ν (fun z => (h z : ℂ)) (J i)) x]
   simp [Dbw, WalkCommutators.dfw, WalkCommutators.dF, sub_add_cancel, h₀, hp, hm, Ad]
-
-set_option maxHeartbeats 5500000 in
 /-- The order-zero part of the transposed elliptic commutator has
 inverse-square spacing and support in a fixed weighted neighborhood
 of the source block. The local inverse reads it only on retained bonds. -/
@@ -196,9 +194,6 @@ theorem vector_dirichlet_transposed_elliptic_remainder_profile
     have hP (f : Forms) : F (piF1 hG D f) = F f := cinv_P (piF1_idem hG D) f
     rw [← hP Rj, hp, hP]
   exact ⟨hcut, hRj, hRjs⟩
-
-
-set_option maxHeartbeats 5500000 in
 -- The compression reads the remainder on retained bonds only.
 /-- The complete transposed elliptic contribution from one local
 determining block. Both the divergence and the order-zero remainder

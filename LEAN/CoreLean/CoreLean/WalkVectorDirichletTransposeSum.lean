@@ -16,8 +16,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 2300000 in
 /-- The retained projector preserves the source block. The output overlap
 then bounds the whole transposed remainder in the block and operator norms. -/
 theorem vector_dirichlet_transposed_remainder_of_factors

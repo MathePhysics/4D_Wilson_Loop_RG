@@ -26,7 +26,6 @@ noncomputable def projectionNearF (q : (WalkBridge.toScales S hM hR).Idx) : Fins
     dist (S.ef x) (cubeC (S := S) hM hR (q := q)) ≤ 2 / 3 * sM S q.1 + eta S.L S.k
 
 open scoped Classical in
-set_option maxHeartbeats 2400000 in
 -- The block radius is half its side, so the stencil leaves one quarter of a cube for separation.
 /-- The inner stencil blocks are inside the cube and at weighted
 distance at least `M / (4 * L^3)` from its complement. -/

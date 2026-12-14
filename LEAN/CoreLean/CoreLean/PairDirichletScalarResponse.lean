@@ -35,8 +35,6 @@ and the uniform norm at the same determining block. -/
 def scalarCutoffNorm (V : Config N (SequenceAverages.N0 S)) (y : Bp S) (β : ℝ)
     (ζ : Fine → ℝ) (f : Form) : ℝ :=
   scalarHolderSize V y β (hmulL ζ f)
-
-set_option maxHeartbeats 1600000 in
 -- Addition of the already-cut fields uses the two established triangle inequalities.
 private theorem scalarHolderSize_add_le (V : Config N (SequenceAverages.N0 S)) (y : Bp S)
     (β : ℝ) (u v : Form) :
@@ -51,8 +49,6 @@ private theorem scalarCutoffNorm_add_le (V : Config N (SequenceAverages.N0 S)) (
   unfold scalarCutoffNorm
   rw [map_add]
   exact scalarHolderSize_add_le V y β _ _
-
-set_option maxHeartbeats 1600000 in
 -- Multiplication by minus one preserves both estimates on the already-cut field.
 private theorem scalarHolderSize_neg_le (V : Config N (SequenceAverages.N0 S)) (y : Bp S)
     (β : ℝ) (u : Form) : scalarHolderSize V y β (-u) ≤ scalarHolderSize V y β u := by
@@ -70,8 +66,6 @@ private theorem scalarCutoffNorm_neg_le (V : Config N (SequenceAverages.N0 S)) (
   unfold scalarCutoffNorm
   rw [map_neg]
   exact scalarHolderSize_neg_le V y β _
-
-set_option maxHeartbeats 3200000 in
 -- Both source responses feed the same supported order-zero projection.
 /-- The retained Hölder estimate for the actual Dirichlet scalar
 response to a source of order minus four plus the divergence of a

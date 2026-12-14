@@ -57,8 +57,6 @@ def dirichletG1 {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms) :
     Module.End ℂ Forms :=
   cinv (piF1 hG (S.ef ⁻¹' ΩD)) (dirichletG1Operator hG ΩD V J)
-
-set_option maxRecDepth 4096 in
 /-- A contraction in the physical field norm gives the supported inverse,
 its Neumann series, and the two weighted Green estimates. -/
 theorem retained_dirichlet_perturbed_vector_weighted {G : GaugeGroup N} (hG : G.LieInput)
@@ -95,9 +93,6 @@ theorem retained_dirichlet_perturbed_vector_weighted {G : GaugeGroup N} (hG : G.
   have hSource := hGreen A M hM hA
   exact ⟨(hBound.trans (mul_le_mul_of_nonneg_left hSource (by norm_num))).trans_eq (by ring),
     (hChange.trans (mul_le_mul_of_nonneg_left hSource (by positivity))).trans_eq (by ring)⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- The norm of the projected quadratic correction uses both physical source orders.
 /-- The combined first-order and projected second-order correction
 is a contraction on supported fields under the weighted bounds. -/
@@ -166,9 +161,6 @@ theorem retained_dirichlet_G1_correction_contraction {G : GaugeGroup N} (hG : G.
         add_le_add (hFirst A hPA) (hProjected A hPA)
       _ = _ := by dsimp only [q]; ring
   exact hSum
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- The norm of the projected quadratic correction uses both orders of the physical weights.
 /-- Join the projected quadratic and first-order estimates and invert
 the resulting supported operator in the weighted field norm. -/
@@ -233,9 +225,6 @@ def dirichletG1ContractionCoefficient (S : SeqDom) (N : ℕ)
   let CP := dirichletGaugeValueCoefficient S ρ B C
   let CT := dirichletGaugeGreenCoefficient S ρ B C Bβ B'₀ c α
   Cπ + CT * (Real.sqrt N * (48 * (N : ℝ) * K * averagingWeightLoss S ρ ^ 2 * γ₂) * CP)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3800000 in
 -- Assemble the checked first-order, quadratic and gauge projection estimates at a common background.
 /-- The supported fluctuation Green inverse has weighted bounds under
 the combined contraction threshold. The quadratic coefficient is
@@ -358,8 +347,6 @@ theorem retained_dirichlet_G1_of_small_current (G : GaugeGroup N) (hGc : IsClose
         hC hB₀ hBβ hB'₀ hε hε₀ hε₁ hWide hU X hα hαs hReg rfl _ A J hM hLie hA
   let centre : Bp S := ⟨bc S.toDomSeq 0, bc_mem_detB S 0⟩
   exact ⟨(hReady centre).1, (hReady centre).2.1, fun base => (hReady base).2.2⟩
-
-set_option maxRecDepth 4096 in
 /-- The supported fluctuation Green inverse is symmetric in the physical
 bilinear pairing. -/
 theorem dirichletG1_symm {G : GaugeGroup N} (hG : G.LieInput)

@@ -22,8 +22,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 
 open scoped Classical in
-set_option maxRecDepth 3800 in
-set_option maxHeartbeats 6800000 in
 /-- The elliptic commutator applied to an order-one Green value and an
 order-zero gradient has inverse-spacing profile. The change of local
 weight is absorbed in the exponential decay. -/

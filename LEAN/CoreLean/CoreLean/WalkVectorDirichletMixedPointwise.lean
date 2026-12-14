@@ -34,9 +34,6 @@ noncomputable def mixedFirstPointwiseConstant (l N : ℕ)
   let G₁ := 4 * Hm * Real.exp (2 * τ) * (1 + t₀) + (2 * Real.sqrt N * Bg * Real.exp (4 * ρ + 2 * τ)) * W
   let C := (G₁ + t₀ * L * V) * Real.exp (2 * σ)
   48 * C
-
-set_option maxRecDepth 4300 in
-set_option maxHeartbeats 15000000 in
 /-- Pointwise bound for the first approximation with a signed
 source and a forward output difference. The output block may be a
 one-site block. -/
@@ -261,9 +258,6 @@ theorem vector_dirichlet_first_approx_mixed_forward_pointwise_uniform
       have hcard : (I.card : ℝ) ≤ 48 := by
         exact_mod_cast (Finset.card_filter_le _ _).trans (card_holderCutoffCubes_le hM hR hM3 p)
       exact (mul_le_mul_of_nonneg_right hcard (by dsimp only [E]; positivity)).trans_eq (by rw [hCoeff]; dsimp only [E]; ring)
-
-set_option maxRecDepth 4300 in
-set_option maxHeartbeats 2300000 in
 -- Supply the explicit coefficient to the existential pointwise statement.
 /-- The pointwise bound with its coefficient left existential. -/
 theorem vector_dirichlet_first_approx_mixed_forward_pointwise
@@ -296,8 +290,6 @@ theorem vector_dirichlet_first_approx_mixed_forward_pointwise
   have h := vector_dirichlet_first_approx_mixed_forward_pointwise_uniform hG hM hR hme heM hD
     U d hM3 hβ₀ hβ₁ hρ hτ hτρ hσ hBv hBg hHm hc hC₁ hLip hAd hData
   exact ⟨mixedFirstPointwiseConstant S.L N ρ τ σ Bv Bg Hm c C₁, h.1, h.2⟩
-
-set_option maxHeartbeats 2300000 in
 -- The shifted stencil needs the two block-centre distance comparisons.
 /-- Convert a forward pointwise derivative bound to either sign.
 The shift is valid at every output scale. -/

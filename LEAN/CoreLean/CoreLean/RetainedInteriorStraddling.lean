@@ -130,9 +130,6 @@ private theorem correcting_ratio {G : GaugeGroup N} {T₀ T : GLN} {Z : Mat}
   rw [hConj, expU_val, ← norm_neg Z]
   have hHermitian : (-Z).IsHermitian := Matrix.IsHermitian.neg hZ.1
   exact (ChartBounds.chart_iii hHermitian (by simpa only [norm_neg] using hZn)).1
-
-
-set_option maxHeartbeats 950000 in
 -- The choice of common radii involves three analytic interfaces on two blocks.
 theorem retained_interior_straddling_side [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
@@ -533,8 +530,6 @@ theorem ratio_on_layer (S : SeqDom) (U₀ U : Cfg[S]) {α₁ : ℝ}
   change ‖((averaged S U j ν (crd S j (levelPoint S j x)) *
     (averaged S U₀ j ν (crd S j (levelPoint S j x)))⁻¹ : GLN) : Mat) - 1‖ ≤ α₁ at h
   rwa [levelCoordinates S hj x] at h
-
-set_option maxHeartbeats 650000 in
 -- Translate the four level-coordinate hypotheses back to the sequence indices.
 /-- The straddling bound on the actual averaged configurations of a sequence.
 The two plaquette hypotheses are the level bounds given by regular averaging. -/

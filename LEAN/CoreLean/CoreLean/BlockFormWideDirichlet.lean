@@ -12,8 +12,6 @@ open Lattices SeqDom SFBounds SequenceAverages SequenceOperators PairConcrete
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 4200000 in
 /-- The retained block form at the exact Dirichlet margin in the
 wide-field regime. -/
 theorem block_form_dirichlet_wide_gauge (G : GaugeGroup N)

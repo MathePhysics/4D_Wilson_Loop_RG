@@ -18,8 +18,6 @@ local notation "Op" => Module.End ℂ Form
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 2500000 in
 -- Sum over all local blocks met by the original exterior source.
 /-- The converse direction of the exterior clipped-kernel estimate.
 The inner output block has the same spacing in the two sequences.
@@ -115,8 +113,6 @@ theorem clipped_order_minus_two_exterior_source_bound
 
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
-
-set_option maxHeartbeats 3200000 in
 -- Join the inner comparison with separation in each exterior direction.
 /-- Bilateral mixed-derivative comparison of the projections between
 an inner stencil and all original blocks. The exterior terms use the

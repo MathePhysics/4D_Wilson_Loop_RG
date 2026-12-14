@@ -15,9 +15,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Use the cutoff modulus on pairs that cross the boundary of the expanded cube.
 /-- The local value and Hölder bounds on a determining cube control the
 physical cutoff norm, including pairs with one site outside the cube. -/
@@ -99,9 +96,6 @@ theorem landauScalarCutoffBounds_of_local (V : Config N (SequenceAverages.N0 S))
       · rw [hζ.supported x' (Nat.le_of_not_gt hx'), Complex.ofReal_zero, zero_smul, norm_zero]
         exact mul_nonneg ht hBound
   exact ⟨hNorm, hHolder⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2800000 in
 -- Use the cutoff modulus on pairs that cross the boundary of the expanded cube.
 /-- The local value and Hölder bounds on a determining cube control the
 physical cutoff norm, including pairs with one site outside the cube. -/
@@ -124,9 +118,6 @@ theorem landauScalarCutoffNorm_of_local (V : Config N (SequenceAverages.N0 S))
     hζ hZ₀ hZβ hA hH hC hValue hModulus hTransport
   change holderNorm S.L (S.toDomSeq.sc y.1) V β (fun (_ : Unit) => hmulL ζ f) + ‖hmulL ζ f‖ ≤ _
   exact (add_le_add hHold hVal).trans_eq (by ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Extract the local suprema at one block before converting to the cutoff norm.
 /-- The weighted local Hölder norm supplies the scalar cutoff sizes of
 every component at every determining block. -/

@@ -41,8 +41,6 @@ private theorem positive_of_nonnegative_on_invertible
   have hd₂ : 0 < d + 2 := by linarith
   have hNeg : -(c^2) * (d + 2) < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hc) hd₂
   exact (not_lt_of_ge hProduct) hNeg
-
-set_option maxHeartbeats 1800000 in
 -- Use the compact unit sphere to avoid changing the norm on the real space.
 /-- A continuous family of symmetric bilinear precisions remains
 positive along an invertible path starting at a positive precision. -/

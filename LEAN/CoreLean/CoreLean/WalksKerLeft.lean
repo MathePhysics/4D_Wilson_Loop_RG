@@ -117,8 +117,6 @@ lemma G0A_kernel (hn : ∀ v y, 0 ≤ nrm v y) (hsub : ∀ (g : D → V) (y : β
     _ = (Finset.univ.filter fun q => y ∈ pts q).card * (bF y * S) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ 48 * (bF y * S) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcount y) (mul_nonneg (hbF y) hS)
     _ = 48 * bF y * S := by ring
-
-set_option maxHeartbeats 3200000 in
 /-- **The kernel of `G'A`** from the expansion on the left: with the bounds `b_F` of the last factors `F_□A`, `b` of
 the transposed factors `E'_□`, `48bc ≤ ½`, `b_F(y') ≤ L_rb_F(y)e^{εd(y, y')}`, `L_r ≥ 1`, and `ε ≤ δ/4`,
 `[G'Aμ]_y ≤ 2·48²L_rb_F(y)Σ_ze^{-(δ/4)d(y, z)}[μ]_z`. -/

@@ -70,7 +70,6 @@ lemma CB_congr_detB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config 
   unfold CB; rw [EB_congr_detB hG h]
 
 open scoped Classical in
-set_option maxHeartbeats 1600000 in
 /-- **`lem:projection-difference`(i) with the right factor `G'𝒟'`**: `LQ'^*CQ'G'𝒟'` has the block bound
 `(cL³(b_L·cL(4b_Cb_G)), p_L - 3, ρ/4)` as a map of sources. -/
 theorem P_BBr [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -118,7 +117,6 @@ theorem P_BBr [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Seq
   ring
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The first part of the fourth term, the output inner**: `1_{Y_o}𝒟G'Q'^*(1 - χ)CQ'G'𝒟'1_Y`; the gain is taken on
 `1_{Y_o}𝒟G'Q'^*` from the points outside `□`. -/
 theorem T4ao_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -177,7 +175,6 @@ theorem T4ao_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
   rw [Qsd_ptI_outF hM hR U]
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The second part of the fourth term, the output inner**: `1_{Y_o}𝒟G'Q'^*χC(1 - χ)Q'G'𝒟'1_Y`; the gain is taken
 on `1_{Y_o}𝒟G'Q'^*χC` from the points outside `□`. -/
 theorem T4bo_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -244,7 +241,6 @@ theorem T4bo_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (S
     rw [ptI_outF hM hR hz]; unfold inC; split_ifs <;> norm_num)]
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **One point outside `□`, the output inner**: `1_{Y_o}𝒟P𝒟'1_{𝐁∖□}`, by (i) and the gain from the distance `D`. -/
 theorem outPo_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
     (hA : IsUnit (Acorner (S := S) hG U))

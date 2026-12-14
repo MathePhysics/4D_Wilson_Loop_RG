@@ -85,9 +85,6 @@ theorem retained_pair_minimiser_of_inverse (hG : G.LieInput) {ΩD : Set Torus} (
   change landauFieldNorm V w
     (F (Qs[V] (retainedLayerInverseL hG ΩD V F (extendLayerData S ν)))) ≤ _
   exact (hF w hw' _).trans ((mul_le_mul_of_nonneg_left h hB).trans_eq (by ring))
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2200000 in
 /-- Apply the same block inverse to the average of the Green response to
 the current. This is the transposed minimiser on every retained bond. -/
 theorem retained_pair_transpose_current_bound (hG : G.LieInput) {ΩD : Set Torus} (V : Cfg)

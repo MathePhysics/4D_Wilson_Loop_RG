@@ -25,8 +25,6 @@ private theorem adF0_single {n : ℕ} (u : Site n → Matˣ) (y : Site n) (Z : M
   · subst x
     simp [AdF0]
   · simp [AdF0, Pi.single_eq_of_ne hx, Ad]
-
-set_option maxHeartbeats 3300000 in
 -- The two averaging conditions carry the conjugation through the fixed Dirichlet compressions.
 /-- The retained wide-field propagators, projections, and defining
 scalar and vector operators intertwine the gauge actions. -/
@@ -90,8 +88,6 @@ theorem retained_propagators_covariant_of_wide_regular (G : GaugeGroup N)
     GsD_gauge_loc S hG V u huC huNorm hn hg hY 1 D (aC_ne S),
     SFCov.DeltaP_gauge_loc S V u huNorm hY 1,
     DeltaAD_gauge_loc S hG V u huC huNorm hn hg hY 1 D (aC_ne S)⟩
-
-set_option maxHeartbeats 1700000 in
 -- Carry the covariance from the block index type to the physically normalised site kernel.
 /-- Covariance of the block inverse gives conjugation of its physical
 kernel at the two determining sites. -/
@@ -170,8 +166,6 @@ theorem projectionMiddleKernel_bound_gauge_iff {S : SeqDom} {G : GaugeGroup N}
     rw [hZX] at hGauge
     rw [hGauge, ← hNorm]
     exact h X hX
-
-set_option maxHeartbeats 1600000 in
 -- A signed difference intertwines the same gauge action as the projection.
 /-- The physical projection kernel with either signed difference at
 either endpoint transforms by the adjoint actions at those endpoints. -/

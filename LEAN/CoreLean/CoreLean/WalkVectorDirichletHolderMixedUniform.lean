@@ -29,8 +29,6 @@ noncomputable def clippedVectorGreenCoefficient (T : SeqDom) (N : ℕ)
     (KoW CW Koₜ Cₜ t : ℝ) : ℝ :=
   CsV T N (dsf0 T) t (cDec T N (dsf0 T) t (etaW T N KoW CW t) Cₜ Koₜ (dsf1 T N))
 
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 2100000 in
 -- The expanded conjugation and averaging constants are needed only at zero.
 theorem clippedVectorGreenCoefficient_continuousAt (T : SeqDom)
     (KoW CW Koₜ Cₜ : ℝ) : ContinuousAt (clippedVectorGreenCoefficient T N KoW CW Koₜ Cₜ) 0 := by
@@ -42,10 +40,7 @@ theorem clippedVectorGreenCoefficient_continuousAt (T : SeqDom)
     rw [etaW_zero]
     unfold Tsf at he ht
     linarith only [he, ht]
-  have hD : Continuous denom := by
-    dsimp only [denom, cDec]
-    exact continuous_const.sub (Econj_cont T N _ _ continuous_id
-      (etaW_cont T N KoW CW) (epsQ_cont T N Cₜ Koₜ _))
+  have hD : Continuous denom := cDec_continuous T N (dsf0 T) (dsf1 T N) KoW CW Cₜ Koₜ
   have hI := hD.continuousAt.inv₀ hD₀.ne'
   have hPg : Continuous (fun t : ℝ => ScalarHyp.CPg T N (dsf0 T) t) := by
     unfold ScalarHyp.CPg Cg
@@ -65,8 +60,6 @@ theorem clippedVectorGreenCoefficient_congr {S T : SeqDom} (h : T.L = S.L)
     dsf1_congr h N, c1_congr h, thetaB_congr h, h]
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 3400000 in
 -- The compact bound is transferred between the reference and clipped sequences.
 /-- One clipped-cube size and smallness threshold works for every
 interior exponent. The coefficient is uniform on any compact
@@ -102,11 +95,13 @@ theorem clipped_cube_vector_mixed_holder_kernel_uniform (b d : Bool)
   obtain ⟨S₀, hS₀⟩ := hex
   obtain ⟨m₀, hm₀, a, KoW, CW, Koₜ, Cₜ, ha, hKernel⟩ :=
     clipped_cube_vector_mixed_holder_kernel_all_exponents b d G hGc hG hconn L hL
-  let cs (T : SeqDom) := clippedVectorGreenCoefficient T N KoW CW Koₜ Cₜ
-  let C := |cs S₀ 0| + 1
-  have hCont : ContinuousAt (fun t : ℝ => |cs S₀ t|) 0 :=
-    (clippedVectorGreenCoefficient_continuousAt (N := N) S₀ KoW CW Koₜ Cₜ).abs
-  have hC : |cs S₀ 0| < C := by dsimp only [C]; linarith
+  -- The coefficient function, with its defining equation.
+  obtain ⟨cs, hcs⟩ : ∃ f : SeqDom → ℝ → ℝ, ∀ T t, f T t = clippedVectorGreenCoefficient T N KoW CW Koₜ Cₜ t :=
+    ⟨_, fun _ _ => rfl⟩
+  obtain ⟨C, hC⟩ := exists_gt |cs S₀ 0|
+  have hCont : ContinuousAt (fun t : ℝ => |cs S₀ t|) 0 := by
+    rw [show cs S₀ = _ from funext (hcs S₀)]
+    exact (clippedVectorGreenCoefficient_continuousAt (N := N) S₀ KoW CW Koₜ Cₜ).abs
   obtain ⟨r, hr, hBall⟩ := Metric.eventually_nhds_iff.1
     (hCont.eventually_lt continuousAt_const hC)
   let a' := min a (r / 2)
@@ -127,8 +122,9 @@ theorem clipped_cube_vector_mixed_holder_kernel_uniform (b d : Bool)
   have hd : dist α 0 < r := by rwa [Real.dist_eq, sub_zero, abs_of_nonneg hα₀']
   have hCs : |cs S₀ α| ≤ C := (hBall hd).le
   have hTS : T.L = S₀.L := hSL.trans hS₀.symm
-  have hCsEq : cs T α = cs S₀ α :=
-    clippedVectorGreenCoefficient_congr hTS N KoW CW Koₜ Cₜ α
+  have hCsEq : cs T α = cs S₀ α := by
+    rw [hcs, hcs]
+    exact clippedVectorGreenCoefficient_congr hTS N KoW CW Koₜ Cₜ α
   have hRaw := hKernel S hSL hM hR hme heM he hm hRe hD hW U V hUV α₀ α₁ hα₀ hα₁ hα hα'
     q hq hCube hSize β (hlo.trans_le hβlo) (hβhi.trans_lt hhi)
   have hCoeff := hBound α (cs S₀ α) β hα₀' hαa hCs hβlo hβhi
@@ -143,6 +139,7 @@ theorem clipped_cube_vector_mixed_holder_kernel_uniform (b d : Bool)
         mixedSourceHolderCoefficient d S₀ (dsf1 S₀ N) α 2 (1 + 12 * S₀.L * α + 2) := by
     simp only [mixedOutputHolderCoefficient, mixedSourceHolderCoefficient, NW, Lw,
       K2g, CTh, C2, CF, hCsEq, dsf1_congr hTS N, c1_congr hTS, hTS]
+  rw [hcs T α] at hEq
   exact clipped_mixed_holder_kernel_mono (hEq.trans_le hCoeff) hRaw.2
 
 end WalkLocal

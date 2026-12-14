@@ -62,7 +62,6 @@ theorem dF_far_near {y z : Site (SequenceAverages.N0 S)} (hy : 2 * sM S q.1 < di
   exact (ENNReal.ofReal_le_iff_le_toReal (wdist_ne_top _ _ _)).1 h1
 
 open scoped Classical in
-set_option maxHeartbeats 12800000 in
 include hq in
 /-- **The kernel of `h_□C'_□h_□` with the inputs in `ptsB(□)`.** -/
 theorem hCh_kernel_pts [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -138,7 +137,6 @@ theorem hCh_BB_near [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config 
     rw [aB_zpow_neg_four]
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The far part of `R_C`**: `(1 - χ_□)Xh_□C'_□h_□` has the block bound
 `(c L⁴b_X√N K_c e^{-(δ/8)M/L³}, 0, ½δ)` from `ptsB(□)` to the points beyond `2Ma_j`, `δ = min{ρ_X, θ}`. -/

@@ -11,9 +11,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 3800000 in
 /-- With wide Dirichlet regularity, the Laplacian of the actual
 vector Green operator has a weighted order-zero bound. -/
 theorem retained_vector_walk_laplacian_of_boundary

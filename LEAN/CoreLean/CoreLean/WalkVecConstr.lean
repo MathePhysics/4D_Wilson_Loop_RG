@@ -58,7 +58,6 @@ lemma pair1V_sgl (μ₀ : Fin 4) (x₀ : Site NF) (Y : Mat) (F : Fin 4 → Site 
   · intro h; exact absurd (Finset.mem_univ _) h
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The constraint term of `lem:vector-commutator`**: with the kernel bound `hQ` of `Q` at the configuration
 against the boxes, the variation `η_c` of `h` on the boxes through `b = (x₀, μ₀)`, and `‖A‖ ≤ M` there,
 `‖([h, Q^*𝖺Q]A)(b)‖ ≤ N|𝖺|a₀^{-2}Σ_{c : b ∈ 𝖡_c}a_c²a_c^{-4}·16K²η_cM`. -/

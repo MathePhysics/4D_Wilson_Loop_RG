@@ -22,8 +22,6 @@ local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "weight[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S)
-
-set_option maxRecDepth 4096 in
 /-- The range of the scalar gauge remainder is supported. -/
 theorem retainedFluctuation_RsD_supported {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (ψ : Scalars) :
@@ -37,9 +35,6 @@ theorem retainedFluctuation_RsD_supported {G : GaugeGroup N} (hG : G.LieInput)
   let Qs := QpseqStar S (fun _ => True) logM V
   change P (P ψ - Xop (piB S hG D) G₀ Q Qs ψ) = P ψ - Xop (piB S hG D) G₀ Q Qs ψ
   rw [map_sub, piF0_idem, Xop_apply, (Gp_supp S hG V 1 D (fun _ => True) logM _).1]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3100000 in
 /-- The C₇ weighted bound for the actual scalar-remainder correction to
 a supported fine response with a backward-gradient cutoff estimate. -/
 theorem retainedFluctuation_gauge_term_weighted {G : GaugeGroup N} (hG : G.LieInput)

@@ -103,8 +103,6 @@ private theorem cutoff_holder_mono {U₀ V : Config N (SequenceAverages.N0 S)} {
     ScalarCutoffHolderBound U₀ V y β f C :=
   ⟨h.1.trans hle, h.2.trans (mul_le_mul_of_nonneg_left hle
     (Real.rpow_nonneg (mul_nonneg (SequenceAverages.a0_pos S).le (aB_pos S y).le) _))⟩
-
-set_option maxHeartbeats 1800000 in
 -- Elaborate all three scalar norms using the same local operator definitions.
 theorem scalar_physical_propagator_estimates
     {G : GaugeGroup N} (hG : G.LieInput) (U₀ V : Config N (SequenceAverages.N0 S))
@@ -243,8 +241,6 @@ def VectorPhysicalBlockL2Claims {G : GaugeGroup N} (hG : G.LieInput)
     (∀ J : Fin 4 → Fin 4 → Forms, (∀ κ ν, supported (J κ ν)) →
       out (F (div s (fun κ => div t (J κ)))) ≤
         W * (‖ζ‖ * physicalVectorFamilyL2 (fun q : Fin 4 × Fin 4 => J q.1 q.2)))
-
-set_option maxHeartbeats 1000000 in
 -- Assemble the two contracted source families in the same physical norm.
 /-- Apply the physical cutoff and sum the directional vector block estimates. -/
 theorem vector_physical_propagator_block_l2
@@ -333,8 +329,6 @@ structure VectorPhysicalPropagatorClaims {G : GaugeGroup N} (hG : G.LieInput)
           ScalarCutoffHolderBound U₀ V y β (cut (vectorSignedDiff b (a₀ : ℂ) V κ g))
             ((B'β * weight[r,y,p]) * ((Z₀ + Zβ) * (H + A))))
   blockL2 : VectorPhysicalBlockL2Claims hG ΩD V r B₀
-
-set_option maxHeartbeats 1800000 in
 -- Elaborate the common vector estimates, including nested family norms.
 theorem vector_physical_propagator_estimates
     {G : GaugeGroup N} (hG : G.LieInput) (U₀ V : Config N (SequenceAverages.N0 S))
@@ -413,8 +407,6 @@ def RetainedPropagatorInvertible {G : GaugeGroup N} (hG : G.LieInput)
   let d : Data S N := ⟨fun _ => True, fun W => LogM (W : Mat), V, 0, 1, S.ef ⁻¹' ΩD⟩
   SequenceSymmetry.UnitG' S hG d ∧ UnitMD S hG d ∧
     IsUnit (ckern (piF1 hG d.ΩD) (DeltaAD S hG d.inN d.log V 1 d.ΩD (aC_ne S)))
-
-set_option maxHeartbeats 2400000 in
 -- The walk theorem supplies every operator on the same retained configuration.
 /-- The wide-field case of (iv)–(viii), with the estimates on the
 physical operators and one choice of rate, thresholds and coefficients. -/

@@ -337,8 +337,6 @@ private theorem retainedPairReference_hs2 {ΩD : Set Torus} (hG : G.LieInput)
   rw [retainedPairReference_unscale hG μ c, RegularAverages.hs2_smul, Complex.norm_real,
     Real.norm_of_nonneg (pow_nonneg c.val.ac_pos.le _)]
   ring
-
-set_option maxRecDepth 4500 in
 /-- Convert the real Dirichlet block form to the normalized trace pairing
 of the physical kernel inverse, leaving the analytic difference as a separate input. -/
 theorem retained_pair_reference_block_of_physical (hG : G.LieInput) {ΩD : Set Torus}

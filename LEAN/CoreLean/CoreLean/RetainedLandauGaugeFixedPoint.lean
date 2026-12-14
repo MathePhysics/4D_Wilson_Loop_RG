@@ -90,8 +90,6 @@ def correctionRealSubspace (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
       change piF0 hG (S.ef ⁻¹' ΩD) ((t : ℂ) • v) = (t : ℂ) • v
       rw [map_smul, hv.1],
       fun x => G.smul_mem_lie (hv.2 x) t⟩
-
-set_option maxHeartbeats 600000 in
 -- The linear equivalence transports the diamond ball through two finite-dimensional subspaces.
 theorem correction_fixed_point_exists (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (Φ : Scalars[S] → Scalars[S])
@@ -144,8 +142,6 @@ theorem correction_fixed_point_exists (S : SeqDom) {G : GaugeGroup N} (hG : G.Li
   have hVal : Φ (J.symm x).val = (J.symm x).val :=
     congrArg (fun v : E => v.val) he
   exact ⟨(J.symm x).val, (J.symm x).property, hOriginal x hx, hVal⟩
-
-set_option maxHeartbeats 1600000 in
 /-- A fixed point of the correction map solves both retained equations. -/
 theorem correctionFixedPoint_solves (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U₀ : Cfg[S]) (A₁ : Forms[S])

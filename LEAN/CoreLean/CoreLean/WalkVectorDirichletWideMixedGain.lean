@@ -15,7 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero N] in
-set_option maxHeartbeats 1600000 in
 -- Each transported pair is dominated by a finite sum of the pointwise norms.
 theorem block_cutoff_summable_of_pointwise (S : SeqDom)
     (U : Config N (SequenceAverages.N0 S)) (y : Bp S) {β Z₀ Zβ : ℝ}
@@ -64,8 +63,6 @@ theorem block_cutoff_summable_of_pointwise (S : SeqDom)
   exact (mul_le_mul hW he (norm_nonneg _) ha.le).trans_eq (by ring)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 5000000 in
 -- The two Green estimates use the same extension by the explicit formula for it.
 /-- The mixed retained Green estimate from wide-field regularity with
 source exponent β + ε and output exponent β. It includes exponent zero

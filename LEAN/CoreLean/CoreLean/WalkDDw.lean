@@ -38,8 +38,6 @@ open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SequenceOperators SFBox 
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 25600000 in
 /-- **`thm:walks`(iv) for `𝒟G'_ω𝒟'`, `|ω| ≥ 1`, in the block sup norms.** -/
 theorem walks_Gp_DD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :
@@ -193,9 +191,6 @@ theorem walks_Gp_DD [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : 
     (fun q v => Dd b U κ (Ffac (fun q => hC (hW S hM hR q)) (GC hM hR hme heM U) q v))
     (Efac (DeltaC S U) (fun q => hC (hW S hM hR q)) (GC hM hR hme heM U)) hbF1 hb hFb hE hsm q₀ l qn μ y y'
     (by positivity) (by positivity) hμ0 hμ Dω hD
-
-
-set_option maxHeartbeats 25600000 in
 /-- **`thm:walks`(iv) for `𝒟G'_ω𝒟'`, `|ω| = 0`, in the block sup norms.** -/
 theorem walks_Gp_DD0 [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 3 ≤ L) :

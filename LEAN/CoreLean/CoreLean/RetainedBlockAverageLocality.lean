@@ -200,8 +200,6 @@ def TwoBlockAverageTransportEstimates (G : GaugeGroup N) (h : ℕ) : Prop :=
         hs (((plaq U i j (ofs (LevelsBridge.baseOf h m k c n 0) x) : Matˣ) : Mat) - 1) ≤
           α₀ / (((2 * h + 1 : ℕ) : ℝ) ^ n)^2) →
       RetainedBlockAverageTransportClaims G h m k n c U A C₁ C₃ α₁
-
-set_option maxHeartbeats 2500000 in
 -- Extend the data before applying the two-block result, and transfer the transports back.
 /-- Two-block level estimates suffice for the single-block transport theorem. -/
 theorem retainedBlockAverageTransports_of_twoBlocks (G : GaugeGroup N) (h : ℕ)

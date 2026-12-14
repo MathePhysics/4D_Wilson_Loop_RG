@@ -20,8 +20,6 @@ def AveragingBoxesGood (base : ∀ l, Site (nn h m k l)) (j : ℕ) (μ : Fin 4)
     Rg h j μ (l + 1) (x + Lz h ^ (l + 1) • Pi.single ρ 1) →
     let z := img h (base l) l x
     GoodAt (V l) z h ∧ GoodAt (V l) (cPlus z ρ h) h ∧ LoopsGood (V l) z ρ h
-
-set_option maxHeartbeats 2400000 in
 -- The local core conditions are transferred to the actual level field.
 /-- Small plaquettes in the reference field and small relative links give
 the logarithm conditions on all the regional boxes. -/
@@ -93,8 +91,6 @@ theorem QGood1_of_averagingBoxesGood {j : ℕ} {μ : Fin 4} (hj : j ≤ k)
       refine ⟨hG₀, hG₁, hLoop, fun ν z hz => ?_⟩
       obtain ⟨x', hx', hx₀, hx₁, rfl⟩ := box_site (hn l) (base l) hx h0 h1 hz
       exact ih hlt.le ν x' hx' hx₀ hx₁
-
-set_option maxHeartbeats 3300000 in
 -- Dependence is checked only on the bonds of a block before evaluating its transport.
 /-- The composite transports of an averaging region are analytic when the
 fine links are analytic and the level boxes satisfy the logarithm conditions. -/

@@ -47,8 +47,6 @@ abbrev RetainedPairDiscApplications {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (U : Cfg) (X : Forms) (z : ℂ)
     (α₀ α₁ εp abar c4 r β B₀ Bβ B'₀ B'β C_Q : ℝ) : Prop :=
   RetainedPairDiscApplicationsAt hG ΩD U X z α₀ α₁ εp abar c4 r β β B₀ Bβ B'₀ B'β C_Q
-
-set_option maxHeartbeats 3500000 in
 /-- The analytic applications of the disc lemma, given the regular
 propagator, scalar support and layer certificates on the same disc. -/
 theorem retained_pair_disc_applications_of_certificates {G : GaugeGroup N} (hG : G.LieInput)

@@ -13,18 +13,18 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 1500000 in
 -- Compare the expanded Green coefficient with its value at zero.
 private theorem clipped_green_coefficient_bounded (S : SeqDom)
     (N : ℕ) [NeZero N] (KoW CW Koₜ Cₜ a : ℝ) (ha : 0 < a) :
     ∃ a' C : ℝ, 0 < a' ∧ a' ≤ a ∧ ∀ α : ℝ, 0 ≤ α → α ≤ a' →
       |clippedVectorGreenCoefficient S N KoW CW Koₜ Cₜ α| ≤ C := by
-  let cs := clippedVectorGreenCoefficient S N KoW CW Koₜ Cₜ
-  let C := |cs 0| + 1
-  have hCont : ContinuousAt (fun t : ℝ => |cs t|) 0 :=
-    (clippedVectorGreenCoefficient_continuousAt (N := N) S KoW CW Koₜ Cₜ).abs
-  have hC : |cs 0| < C := by dsimp only [C]; linarith
+  -- The coefficient function, with its defining equation.
+  obtain ⟨cs, hcs⟩ : ∃ f : ℝ → ℝ, ∀ t, f t = clippedVectorGreenCoefficient S N KoW CW Koₜ Cₜ t :=
+    ⟨_, fun _ => rfl⟩
+  obtain ⟨C, hC⟩ := exists_gt |cs 0|
+  have hCont : ContinuousAt (fun t : ℝ => |cs t|) 0 := by
+    rw [show cs = _ from funext hcs]
+    exact (clippedVectorGreenCoefficient_continuousAt (N := N) S KoW CW Koₜ Cₜ).abs
   obtain ⟨r, hr, hBall⟩ := Metric.eventually_nhds_iff.1
     (hCont.eventually_lt continuousAt_const hC)
   let a' := min a (r / 2)
@@ -32,11 +32,10 @@ private theorem clipped_green_coefficient_bounded (S : SeqDom)
   intro α hα hα'
   have hs : α < r := lt_of_le_of_lt (hα'.trans (min_le_right _ _)) (by linarith only [hr])
   have hd : dist α 0 < r := by rwa [Real.dist_eq, sub_zero, abs_of_nonneg hα]
+  rw [← hcs]
   exact (hBall hd).le
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 2600000 in
 -- Transfer the coefficient bound from the reference sequence to the clip.
 /-- Uniform signed gradient Hölder bounds on each compact interior exponent
 interval, with one smallness threshold for all such intervals. -/
@@ -100,8 +99,6 @@ theorem clipped_cube_vector_signed_gradient_holder_uniform (d : Bool) (G : Gauge
   exact h.trans (add_le_add he le_rfl)
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4200 in
-set_option maxHeartbeats 2600000 in
 -- Transfer the coefficient bound from the reference sequence to the clip.
 /-- Uniform signed source Hölder bounds on each compact interior exponent
 interval, with one smallness threshold for all such intervals. -/

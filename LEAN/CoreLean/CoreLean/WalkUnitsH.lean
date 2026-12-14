@@ -67,8 +67,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(ii), `‖ζ𝒟Fλ‖^{(k)}_β`**, in the frame, either kind: with `M₀ = M₀(y', Λ, 0)`,
 `‖ζ𝒟Fλ‖^{(k)}_β ≤ (a_k/a_j)^β((Z_β + Z_∞m₁a_j + Z_∞)K_{hb}a_j^{-2} + (Z_βm₁ + 2Z_∞m₁a_j + Z_∞m₁)K_{hv}a_j^{-1})
 e^{-φ(y)}M₀`. -/

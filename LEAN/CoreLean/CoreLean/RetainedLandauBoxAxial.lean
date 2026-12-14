@@ -17,8 +17,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "FineN" => SequenceAverages.N0
 local notation "Cfg[" S "]" => Config N (FineN S)
-
-set_option maxHeartbeats 800000 in
 -- Compare all shortest holonomies in the one-block mean chart.
 /-- Uniformly near-identity links give group-valued mean transports in the
 covariance chart. -/

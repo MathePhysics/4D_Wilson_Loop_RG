@@ -22,7 +22,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 variable {h m k : ℕ}
 
 open scoped Classical in
-set_option maxHeartbeats 3100000 in
 -- At each level use the analytic family restricted to the next averaging box.
 /-- The layer recursion is jointly analytic at a zero probe when its
 background links are analytic and its averaging cone has good logarithms. -/

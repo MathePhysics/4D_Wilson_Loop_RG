@@ -121,7 +121,6 @@ theorem BB_ptI_in {V : Type*} {nrm₂ : V → Bp T → ℝ} {A : (Site (Sequence
   exact Finset.sum_le_sum fun y' hy' => by rw [nrmD_ptI, if_pos hy']
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **`AQ'^*` from the bound of `A` on the sources supported in one block**: if `[Ag]_y ≤ Ka_y^pe^{-κd(y, y'')}g_s` for
 `y ∈ Xo` and the sources `g` supported in the block of a point `y'' ∈ Ys` with `|g| ≤ g_s`, then
 `μ ↦ 1_{Xo}AQ'^*(1_{Ys}μ)` has the block bound `(2K, p, κ)` from `Ys` to `Xo`. -/
@@ -247,7 +246,6 @@ lemma blkI_ne_near {Y : Finset (Bp S)} (hY : NearPts hM hR (q := q) Y) {x : Site
   linarith
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **A local block bound of sources read in the given sequence**: if `T 1_{Ys}` has, in the local sequence, the block
 bound `(b, p, δ)` from the local points whose block centre (in the given sequence) lies in `Ys`, then

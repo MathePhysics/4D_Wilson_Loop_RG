@@ -38,8 +38,6 @@ theorem retainedAverage_active_level_size (S : SeqDom) :
   have h₂ : S.L ^ 2 ≤ S.L ^ (S.mT + (S.k - l)) :=
     Nat.pow_le_pow_right (by omega) (by omega)
   nlinarith
-
-set_option maxHeartbeats 2100000 in
 /-- The pointwise relative-average estimate, in physical units on an
 actual layer row. The same small level data give the single-bond kernel
 estimate through the row-sum bound already in the library. -/

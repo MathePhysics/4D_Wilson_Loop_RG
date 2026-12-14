@@ -27,8 +27,6 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-set_option maxHeartbeats 4000000 in
 /-- **The fluctuations of the levels lie in `𝔤^c`**: under the hypotheses of `background_lip`, with `U_l` and the levels
 `W(a)_l` of the forms `a` with values in `𝔤` taking values in `G` on the regions, for `a` with values in `𝔤^c` and
 `‖a‖ < R = tL^{-n}` the averages are `W(a)_l = e^{iA'_l}U_l` on the bonds of the region of every level, with `A'_l ∈ 𝔤^c`
@@ -161,8 +159,6 @@ theorem fluct_lieC (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) (hh : 1 �
     simp only [hD, Set.mem_preimage, hZ, mem_ball_zero_iff]; exact haR
   have := key _ hZD fun i => haC i.1 i.2
   simpa [Function.comp, hZ] using this
-
-set_option maxHeartbeats 4000000 in
 /-- **`lem:block-average-transports`, `W(y, x) ∈ G^c` from the data on `T^{(i)}`**: under the hypotheses of `fluct_lieC`
 and `G ⊂ G^c`, for a form `a` with values in `𝔤^c` and `‖a‖ < tL^{-n}`, the composite transports `W(y, x)` of the levels
 `W(a)_l = M^l(e^{ia}U)` lie in `G^c`. The fluctuations `A'_l = (1/i) Log(W(a)_lU_l⁻¹)` lie in `𝔤^c` on the regions

@@ -64,8 +64,6 @@ lemma step_v {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) 
   rw [e]
   refine (RegularAverages.hs_sub_le' _ _).trans ?_
   exact add_le_add le_rfl (hs_Ad_exp_sub_le (H.normX_le μ z) _)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(ii), `‖ζ𝒟Fλ‖^{(j)}_β`** with the scaling of the core, in the frame, at the scale `j = j(y)`: with
 `S_v`, `S_{dv}` the suprema of `v` and `D_νv` on the cube of the radius `2a_j` (`sup_u`, `sup_Du`) and
 `t = √N(m₁S_v + a_j(m₁(S_{dv} + 6α₁La_j^{-1}S_v) + m₂S_v))`,

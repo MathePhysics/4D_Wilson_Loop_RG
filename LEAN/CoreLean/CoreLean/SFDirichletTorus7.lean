@@ -31,8 +31,6 @@ local notation "jj" => (S.toDomSeq).sc
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "ζp" => (S.toDomSeq).zeta
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(ii) for `Δ_𝖺`, on the torus**: at every regular `X₀` with `α₁L` small, `X ↦ Δ_𝖺(e^{iX})A` is
 analytic (`hessOp_cfgX_analyticAt` for `Δ(U)`, `PR_analyticAt_dir` for `R` between the covariant derivatives, and
 `constraintOp_analyticAt_torus` for `Q^*𝖺Q`). -/

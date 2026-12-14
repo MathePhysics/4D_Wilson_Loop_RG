@@ -342,7 +342,6 @@ def C2nd (S : SeqDom) (N m : ℕ) (δ₁ Cs CN α₁ β : ℝ) : ℝ :=
   Real.exp (2 * δ₁) * ((3 * (S.L : ℝ) ^ 4 + Ksfb CN β * CTh S δ₁ Cs + 24 * α₁ * (S.L : ℝ) ^ 2 * C2 S δ₁ Cs CN) *
     (16 * (S.L : ℝ) ^ 3 * Cs) + 2 * Ksfb CN β * m * S.L * Real.exp S.L)
 
-set_option maxHeartbeats 1600000 in
 /-- **`eq:propagator-second` in the fine model**: for `f = 0`, a source `g` with the modulus `Λ_m` at the scale
 `j'` and `|g| ≤ G`, and `z ∈ Δ(y)`, `|D_{𝐔,ν}u(z)| ≤ C e^{-(7/8)δ₁d(y, y')}(Λ_m + G)`. -/
 theorem second [NeZero N] (hF0 : F = 0) {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : β ≤ 1 / 2) (hΛm : 0 ≤ Λm)
@@ -384,7 +383,7 @@ theorem second [NeZero N] (hF0 : F = 0) {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : �
         exact_mod_cast this
       rw [div_le_iff₀ hRM]
       rw [div_le_iff₀ hδ] at this
-      nlinarith
+      linarith only [this]
     exact mul_le_mul_of_nonneg_right h1 hd0
   have hsc2 : ((S.L : ℝ) ^ jj z)⁻¹ ^ 2 * (S.L : ℝ) ^ (2 * jj y') ≤
       (S.L : ℝ) ^ 2 * Real.exp (2 * (δ₁ / 32 * d)) := by
@@ -393,7 +392,7 @@ theorem second [NeZero N] (hF0 : F = 0) {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : �
     have h1 : (S.L : ℝ) ^ jj y' ≤ (S.L : ℝ) ^ jj y * S.L * Real.exp (δ₁ / 32 * d) :=
       hP.trans (by gcongr)
     have h2 : (S.L : ℝ) ^ (2 * jj y') ≤ ((S.L : ℝ) ^ jj y * S.L * Real.exp (δ₁ / 32 * d)) ^ 2 := by
-      rw [pow_mul', sq]; nlinarith [pow_pos hL0 (jj y')]
+      rw [pow_mul', sq]; nlinarith only [h1, pow_pos hL0 (jj y')]
     calc ((S.L : ℝ) ^ jj y)⁻¹ ^ 2 * (S.L : ℝ) ^ (2 * jj y')
         ≤ ((S.L : ℝ) ^ jj y)⁻¹ ^ 2 * ((S.L : ℝ) ^ jj y * S.L * Real.exp (δ₁ / 32 * d)) ^ 2 := by gcongr
       _ = (S.L : ℝ) ^ 2 * Real.exp (2 * (δ₁ / 32 * d)) := by
@@ -403,8 +402,9 @@ theorem second [NeZero N] (hF0 : F = 0) {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : �
   have hM0 : M0 S Cs y' F G = 16 * S.L * Cs * ((S.L : ℝ) ^ (2 * jj y') * G) := by
     unfold M0; rw [hF0]; ring
   have hexp1 : Real.exp (-(δ₁ * d)) * Real.exp (2 * (δ₁ / 32 * d)) ≤ Real.exp (-(7 / 8 * δ₁ * d)) := by
-    rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by nlinarith)
-  have hexp2 : Real.exp (-(δ₁ * d)) ≤ Real.exp (-(7 / 8 * δ₁ * d)) := Real.exp_le_exp.2 (by nlinarith)
+    rw [← Real.exp_add]; exact Real.exp_le_exp.2 (by linarith only [mul_nonneg hδ.le hd0])
+  have hexp2 : Real.exp (-(δ₁ * d)) ≤ Real.exp (-(7 / 8 * δ₁ * d)) :=
+    Real.exp_le_exp.2 (by linarith only [mul_nonneg hδ.le hd0])
   refine h.trans ?_
   rw [hM0]
   have hEe := Real.exp_pos (2 * δ₁)
@@ -431,9 +431,9 @@ theorem second [NeZero N] (hF0 : F = 0) {β Λm : ℝ} (hβ0 : 0 < β) (hβ1 : �
         have h2 : 0 ≤ Ksfb CN β * m * S.L * Real.exp S.L := by positivity
         have key : A * (16 * (S.L : ℝ) ^ 3 * Cs) * G + Ksfb CN β * m * S.L * Real.exp S.L * (Λm + 2 * G) ≤
             (A * (16 * (S.L : ℝ) ^ 3 * Cs) + 2 * Ksfb CN β * m * S.L * Real.exp S.L) * (Λm + G) := by
-          nlinarith [mul_nonneg h1 hΛm, mul_nonneg h2 hΛm, mul_nonneg h2 hG]
+          linarith only [mul_nonneg h1 hΛm, mul_nonneg h2 hΛm, mul_nonneg h2 hG]
         have := mul_le_mul_of_nonneg_left key (mul_nonneg hEe.le hE7.le)
-        nlinarith
+        linarith only [this]
 
 end SFBHyp
 

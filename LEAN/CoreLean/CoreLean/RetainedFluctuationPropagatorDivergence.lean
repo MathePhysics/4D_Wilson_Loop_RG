@@ -44,9 +44,6 @@ private theorem fluctuation_divergence_as_backward_diagonal (V : Config N (Seque
   funext x
   simp only [Ds1L_apply, Ds1, Finset.sum_apply, vectorSignedDiff_apply, signedDiff,
     Bool.false_eq_true, ite_false]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 -- Bound the diagonal backward sum and apply the order-zero scalar projection.
 /-- The cutoff estimate for the supported gauge source of a fine
 response. Only cutoff estimates of its backward diagonal derivatives

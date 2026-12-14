@@ -20,8 +20,6 @@ private noncomputable def mixedTerminalNumerator (S : SeqDom) (N : ℕ) (δ α �
     8 * Real.sqrt N * Cv₀ * NSf S δ * K₂ +
     8 * Real.sqrt N * Cv₀ * NSf S δ * (K₂ * k) +
     8 * Real.sqrt N * Real.sqrt N * Real.sqrt N * Cv₀ * NSf S δ * (K₁ + K₁ * k)
-
-set_option maxHeartbeats 3200000 in
 /-- The mixed empty factor and the terminal factor have uniform bounds on
 interior exponent intervals. The terminal bound retains its inverse
 large-block size. -/
@@ -107,8 +105,6 @@ theorem exists_uniform_scalar_mixed_units (R : SeqDom) (N : ℕ)
     exact (le_max_left _ _).trans ((le_max_right _ _).trans hUpper)
   · rw [hmE]
     exact (le_max_right _ _).trans ((le_max_right _ _).trans hUpper)
-
-set_option maxHeartbeats 2400000 in
 /-- The mixed pointwise and Hölder coefficients have a common uniform
 upper bound when the source exponent is bounded away from zero. -/
 theorem exists_uniform_scalar_mixed_walk_coeff (R : SeqDom) (N : ℕ)

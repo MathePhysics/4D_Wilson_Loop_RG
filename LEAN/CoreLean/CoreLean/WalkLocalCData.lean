@@ -50,7 +50,6 @@ lemma sum_BPtT_le (F : Site (SequenceAverages.N0 S) → ℝ) (hF0 : ∀ z, 0 ≤
         exact (detB_near_iff hM hR hq hme heM (hFs z hz0)).1 hzT
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 include hq in
 /-- **The kernel of `h_□C'_□h_□` on the given data**, from a kernel bound of the local block inverse. -/
 theorem hCh_kernel [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

@@ -38,8 +38,6 @@ def ScalarWalkPlainPointwiseClaims (V : Config N (SequenceAverages.N0 S))
         nrmB S (Lap 1 V v) y ≤ B * P) ∧
       (WalksG.IsLow (ptsB hM hR) (dB S) (q :: l).reverse.tail y p Dω →
         nrmB S (scalarDirichletWalkT hM hR hme heM hD V q l (Dd s V κ f)) y ≤ B * aB S y * P)
-
-set_option maxHeartbeats 4300000 in
 /-- Choose the pointwise bounds with the same step factor as the other
 retained scalar walk estimates. -/
 theorem scalar_dirichlet_walk_plain_pointwise (V : Config N (SequenceAverages.N0 S))

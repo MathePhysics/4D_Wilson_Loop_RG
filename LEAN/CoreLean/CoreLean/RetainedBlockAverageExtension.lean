@@ -93,8 +93,6 @@ private theorem upperBlockExtension_at {A : Type*} (default : A) (F : Fin 4 → 
     exact if_neg (fun h => hFail h.2)
   · rw [if_neg hc] at he ⊢
     exact if_pos ⟨hz, he ▸ hz'⟩
-
-set_option maxHeartbeats 1200000 in
 -- The two degenerate-square cases cancel the copied transverse links.
 /-- Copy the links on a larger block by clamping the extra coordinate.
 The copied background remains in the gauge group, and the copied relative

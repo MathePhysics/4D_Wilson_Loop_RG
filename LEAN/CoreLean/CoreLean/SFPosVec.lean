@@ -85,8 +85,6 @@ lemma lie_of_pair_real [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {Y : Form
   intro μ x
   rw [hAB μ x, hB0 μ x, smul_zero, add_zero]
   exact hA μ x
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(i), `Δ_𝖺` and `G` are symmetric and positive definite for a gauge field, on the torus**: with the
 hypotheses of `Gs_bounds_torus` and `X` with values in `𝔤`, for every nonzero `1`-form `J` with values in `𝔤`,
 `⟨Δ_𝖺J, J⟩` and `⟨GJ, J⟩` are real and positive, and `G` maps the forms with values in `𝔤` to such forms (the symmetry

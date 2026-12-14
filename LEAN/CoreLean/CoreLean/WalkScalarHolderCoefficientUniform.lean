@@ -6,8 +6,6 @@ import CoreLean.WalkVectorDirichletMixedHolderConstants
 namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldBlocks SmallFieldDecay SFBounds SFBox SFLocal
-
-set_option maxHeartbeats 1350000 in
 -- On an interior exponent interval the local difference coefficient is continuous.
 /-- A uniform first-factor Holder coefficient on a compact range of
 exponents, field strengths, and cutoff constants. -/
@@ -42,8 +40,6 @@ theorem exists_uniform_scalar_first_holder_coeff (T : SeqDom) (N : ℕ)
   intro α β k₁ k₂ hα hαA hβl hβh hk₁ hk₁K hk₂ hk₂K
   have hx : (α, β, k₁, k₂) ∈ R := ⟨⟨hα, hαA⟩, ⟨hβl, hβh⟩, ⟨hk₁, hk₁K⟩, ⟨hk₂, hk₂K⟩⟩
   exact (hB (Set.mem_image_of_mem F hx)).trans (le_max_right _ _)
-
-set_option maxHeartbeats 2500000 in
 /-- The first-output profile is uniform over clipped cubes and large-block
 sizes when the cutoff constants and the positive exponent interval are fixed. -/
 theorem exists_uniform_scalar_first_walk_coeff (R : SeqDom) (N : ℕ)

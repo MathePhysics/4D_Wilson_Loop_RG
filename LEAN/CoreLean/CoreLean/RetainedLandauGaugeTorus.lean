@@ -19,7 +19,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 
-set_option maxHeartbeats 2900000 in
 -- Choose the common smallness constants before forming any prefix.
 /-- The axial-to-Landau theorem with the two summation thresholds written explicitly. -/
 theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
@@ -51,18 +50,21 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
   let B₂ := max B (18 * Real.pi)
   let K := 2 + 48 * Real.pi * L + 5 * L ^ 2 * (59 * Real.sqrt N)
   let D := Cₐ * B₂ * K
-  let η := min cₐ (min c₂ (min cax (min ρI (min ρC (min cRep
-    (min r₀ (min c₀ (min cR (min 1 (Real.log 2))))))))))
   let weights : Finset ℝ := {1, K, 2 * L ^ 2 + K, 400 * Real.sqrt N * L ^ 2, 24 * Real.pi * L,
     max 1 (max B₂ (Cₐ * B₂)) * K, 4 * L * D, 2 * (2 * L + C_R) * D, Cₐ * (1 + D) * D}
   have hOne : (1 : ℝ) ∈ weights := Finset.mem_insert_self _ _
-  let F := weights.sup' ⟨1, hOne⟩ id
-  have hW {q : ℝ} (hq : q ∈ weights) : q ≤ F := Finset.le_sup' id hq
+  obtain ⟨F, hW⟩ : ∃ F : ℝ, ∀ {q : ℝ}, q ∈ weights → q ≤ F :=
+    ⟨weights.sup' ⟨1, hOne⟩ id, fun {_} hq => Finset.le_sup' id hq⟩
   have hL : 0 < L := by dsimp only [L]; exact_mod_cast R.Lpos
   have hB₂ : 0 ≤ B₂ := hB.trans (le_max_left _ _)
   have hK : 0 ≤ K := by dsimp only [K]; positivity
   have hD : 0 ≤ D := by dsimp only [D]; positivity
-  have hη : 0 < η := by dsimp only [η]; positivity
+  obtain ⟨η, hη, hηA, hη₂, hηAx, hηI, hηC, hηRep, hη₀, hηQ, hηR, hη1, hηLog⟩ :
+      ∃ η : ℝ, 0 < η ∧ η ≤ cₐ ∧ η ≤ c₂ ∧ η ≤ cax ∧ η ≤ ρI ∧ η ≤ ρC ∧ η ≤ cRep ∧ η ≤ r₀ ∧
+        η ≤ c₀ ∧ η ≤ cR ∧ η ≤ 1 ∧ η ≤ Real.log 2 := by
+    refine ⟨min cₐ (min c₂ (min cax (min ρI (min ρC (min cRep
+      (min r₀ (min c₀ (min cR (min 1 (Real.log 2)))))))))), by positivity, ?_⟩
+    simp only [min_le_iff, le_refl, true_or, or_true, and_self]
   have hF : 0 < F := zero_lt_one.trans_le (hW hOne)
   refine ⟨mW, r, η / F, B₂, hr, div_pos hη hF, hB₂, ?_⟩
   intro S hSL hmW hR hTor hSum hLog ΩD hDomain hGrid U₀ U α₀ α₁ hα₀ hα₁ hU₀ hU hWide hAx hData hSize
@@ -81,17 +83,6 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
     refine (mul_le_mul_of_nonneg_right (hW hq) hε).trans ?_
     simpa only [mul_comm] using (le_div_iff₀ hF).1 hεSize
   have hεη : ε ≤ η := by simpa only [one_mul] using hSmall hOne
-  have hηA : η ≤ cₐ := by simp [η, min_le_iff]
-  have hη₂ : η ≤ c₂ := by simp [η, min_le_iff]
-  have hηAx : η ≤ cax := by simp [η, min_le_iff]
-  have hηI : η ≤ ρI := by simp [η, min_le_iff]
-  have hηC : η ≤ ρC := by simp [η, min_le_iff]
-  have hηRep : η ≤ cRep := by simp [η, min_le_iff]
-  have hη₀ : η ≤ r₀ := by simp [η, min_le_iff]
-  have hηQ : η ≤ c₀ := by simp [η, min_le_iff]
-  have hηR : η ≤ cR := by simp [η, min_le_iff]
-  have hη1 : η ≤ 1 := by simp [η, min_le_iff]
-  have hηLog : η ≤ Real.log 2 := by simp [η, min_le_iff]
   have hαle : α₁ ≤ α' := by
     have he : (1 : ℝ) ≤ 1 + 48 * Real.pi * (S.L : ℝ) := le_add_of_nonneg_right (by positivity)
     exact (le_mul_of_one_le_left hα₁ he).trans (le_add_of_nonneg_right (by positivity))
@@ -111,18 +102,21 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
       _ = (400 * Real.sqrt N * L ^ 2) * α₀ := by ring
       _ ≤ (400 * Real.sqrt N * L ^ 2) * ε :=
         mul_le_mul_of_nonneg_left hα₀ε (by positivity)
-      _ ≤ _ := (hSmall (by simp [weights])).trans hηI
+      _ ≤ _ := (hSmall
+          (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])).trans hηI
   have hsmall1 : α₁ ≤ ρI / (24 * Real.pi * (S.L : ℝ)) := by
     rw [hSLr]
     apply (le_div_iff₀ (by positivity)).2
     rw [mul_comm α₁]
     exact (mul_le_mul_of_nonneg_left hα₁ε (by positivity)).trans
-      ((hSmall (by simp [weights])).trans hηI)
+      ((hSmall
+        (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])).trans hηI)
   have hsmallAx : 2 * (S.L : ℝ) ^ 2 * α₀ + α' ≤ cax := by
     rw [hSLr]
     have h₁ := mul_le_mul_of_nonneg_left hα₀ε (show 0 ≤ 2 * L ^ 2 by positivity)
     have h₂ : α' ≤ K * ε := (le_add_of_nonneg_left hα₀).trans hαK
-    have h₃ : (2 * L ^ 2 + K) * ε ≤ η := hSmall (by simp [weights])
+    have h₃ : (2 * L ^ 2 + K) * ε ≤ η :=
+      hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])
     exact (by nlinarith only [h₁, h₂, h₃] : 2 * L ^ 2 * α₀ + α' ≤ η).trans hηAx
   have hInteriorS := hInterior S hSeq U₀ U α₀ α₁ hRm hU₀ hU hAx hData hα₀ hα₁
     (hα₀ε.trans (hεη.trans hη₂)) hsmall0 hsmall1 hsmallAx
@@ -136,7 +130,8 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
   have hαBound (m : ℕ) : α₀ + α m ≤ K * ε :=
     (add_le_add (le_refl α₀) (hαhigh m)).trans hαK
   have hα'η : α' ≤ η :=
-    ((le_add_of_nonneg_left hα₀).trans hαK).trans (hSmall (by simp [weights]))
+    ((le_add_of_nonneg_left hα₀).trans hαK).trans
+      (hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true]))
   let CloseData (T : SeqDom) (V₀ V : Cfg[T]) (δ : ℝ) := ∀ c : LBond T,
     ‖((layerData T V c * (layerData T V₀ c)⁻¹ : GLN) : Mat) - 1‖ ≤ δ
   have hFullData : CloseData (S.truncate S.k) U₀ U α₁ := by
@@ -210,10 +205,11 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
       (hαBound (m - 1)) (hαBound m)
       (by
         have hb : (max 1 (max B₂ (Cₐ * B₂)) * K) * ε ≤ η :=
-          hSmall (by simp [weights])
+          hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])
         exact (by simpa only [mul_assoc] using hb :
           max 1 (max B₂ (Cₐ * B₂)) * (K * ε) ≤ η).trans hηA)
-      ((hSmall (by simp [weights, D])).trans hη1)
+      ((hSmall
+        (by simp only [weights, D, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])).trans hη1)
   have hConstraint (m : ℕ) (hm : m ≤ S.k) :
       LandauInductionConstraint (S.truncate m) G U₀ U (α m) (Cₐ * (B₂ * (α₀ + α (m - 1)))) := by
     let T := S.truncate m
@@ -226,14 +222,16 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
     have hα₀ρ : (T.L : ℝ) ^ 2 * α₀ ≤ ρC := by
       rw [hLT]
       have h₁ := mul_le_mul_of_nonneg_left hα₀ε (sq_nonneg L)
-      have h₂ : (2 * L ^ 2 + K) * ε ≤ η := hSmall (by simp [weights])
+      have h₂ : (2 * L ^ 2 + K) * ε ≤ η :=
+        hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])
       have h₃ := mul_nonneg (show 0 ≤ L ^ 2 + K by positivity) hε
       exact (by nlinarith only [h₁, h₂, h₃] : L ^ 2 * α₀ ≤ η).trans hηC
     have hd : 0 ≤ d := mul_nonneg hC (mul_nonneg hB₂ (add_nonneg hα₀ (hα₁.trans (hαlow _))))
     have hdε : d ≤ D * ε := by
       exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hαBound _) hB₂) hC).trans_eq
         (by dsimp only [D]; ring)
-    have he : 4 * L * D * ε ≤ η := hSmall (by simp [weights])
+    have he : 4 * L * D * ε ≤ η :=
+      hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])
     have hdη : d ≤ η / (4 * L) := by
       refine hdε.trans ((le_div_iff₀ (show 0 < 4 * L by positivity)).2 ?_)
       nlinarith only [he]
@@ -284,7 +282,8 @@ theorem retained_landau_gauge_on_domain (R : SeqDom) (G : GaugeGroup N)
         exact_mod_cast hRm₂
       have hScaled := gauge_relative_average_scaled_bound T hRM hd hRowsT A hVal (hRem A d hd hαR hVal) c
       have hSquare : d ^ 2 ≤ d := by nlinarith only [mul_nonneg hd (sub_nonneg.mpr (hdη'.trans hη1))]
-      have hBudget : 2 * (2 * L + C_R) * D * ε ≤ η := hSmall (by simp [weights])
+      have hBudget : 2 * (2 * L + C_R) * D * ε ≤ η :=
+        hSmall (by simp only [weights, Finset.mem_insert, Finset.mem_singleton, true_or, or_true])
       calc
         _ ≤ 2 * (T.L : ℝ) * d + C_R * d ^ 2 := hScaled
         _ ≤ (2 * L + C_R) * d := by

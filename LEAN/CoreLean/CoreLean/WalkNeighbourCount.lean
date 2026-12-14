@@ -74,7 +74,6 @@ theorem walk_cube_scales_of_near {S : SeqDom}
     exact noGap hq hq' hDist (by omega)
 
 open Classical in
-set_option maxHeartbeats 3100000 in
 -- The count combines three dependent grids with different periods.
 /-- The number of active cubes whose centre distance allows them to
 meet a given active cube is at most the manuscript's `N'`. -/

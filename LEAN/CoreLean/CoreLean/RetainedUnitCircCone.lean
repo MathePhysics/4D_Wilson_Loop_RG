@@ -20,7 +20,6 @@ open MultiscaleAverages AverageHolo RelativeAverage LatticePaths RegularAverages
 
 variable {N : ℕ}
 
-set_option maxHeartbeats 3200000 in
 /-- **The cone of a bond lies in its region.** -/
 theorem coneB_of_region (h m k j : ℕ) (hjk : j ≤ k) (hn : ∀ l, 4 * h + 4 ≤ nn h m k l) (μ : Fin 4)
     (c0 : Fin 4 → ℤ) (P : Fin 4 → Site (nn h m k 0) → Prop)

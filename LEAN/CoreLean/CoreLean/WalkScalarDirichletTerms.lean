@@ -43,7 +43,6 @@ theorem card_scalar_dirichlet_adjacent_le (q : Cube) :
     rw [hz, Finset.card_empty]
     exact Nat.zero_le _
 
-set_option maxHeartbeats 2000000 in
 -- Elaborating the local Green operator involves the dependent clipped sequence.
 /-- Multiplying a scalar factor by the preceding cutoff gives zero
 unless the two active walk cubes meet. -/
@@ -123,7 +122,6 @@ theorem scalar_cube_green_mul_cutoff_piD (U : Config N (SequenceAverages.N0 S)) 
   rw [← hGi (H (P f)), hEq, hGi]
 
 open Classical in
-set_option maxHeartbeats 3100000 in
 -- The identity compares powers of endomorphisms carrying the local compressions.
 /-- Each finite level of the retained scalar Neumann series is the sum
 of its individual terms over chains of meeting cubes. -/
@@ -191,8 +189,13 @@ theorem scalar_dirichlet_walk_level (U : Config N (SequenceAverages.N0 S))
   · exact WalksG.walk_term_eq_zero Δ H G meet
       (scalar_dirichlet_factor_disjoint hM hR hme heM hD U hM₃) q (List.ofFn f) hc
 
+/-- The Neumann series `A Σ_n Rⁿ` of an operator of norm less than one, on a general complete space. -/
+private theorem neumann_hasSum_mul_left {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
+    {R : X →L[ℂ] X} (hR : ‖R‖ < 1) (A : X →L[ℂ] X) :
+    HasSum (fun n : ℕ => A * R ^ n) (A * ∑' n : ℕ, R ^ n) :=
+  (summable_geometric_of_norm_lt_one hR).hasSum.mul_left A
+
 open Classical in
-set_option maxHeartbeats 3100000 in
 -- The walk levels are transferred to continuous endomorphisms.
 /-- Summing the finite walk levels gives the retained scalar inverse.
 The series grouped by length is absolutely summable in operator norm. -/
@@ -242,7 +245,7 @@ theorem scalar_dirichlet_walk_hasSum (U : Config N (SequenceAverages.N0 S))
     exact congrArg LinearMap.toContinuousLinearMap (scalar_dirichlet_walk_level hM hR hme heM hD U hM₃ n)
   constructor
   · have h : HasSum (fun n : ℕ => A * Rc ^ n) (A * ∑' n : ℕ, Rc ^ n) :=
-      (summable_geometric_of_norm_lt_one hNorm).hasSum.mul_left A
+      neumann_hasSum_mul_left (X := V) hNorm A
     have he : LinearMap.toContinuousLinearMap (cinv P Δ) = A * ∑' n : ℕ, Rc ^ n := by
       rw [hInv, hMul]
       rfl

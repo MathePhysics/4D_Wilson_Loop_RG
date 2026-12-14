@@ -183,9 +183,6 @@ theorem retained_propagator_corollary_cutoff_bounds
     unfold RetainedPropagatorCorollaryParameters.cutoff retainedWalkThreshold
     exact div_pos (lt_min (lt_min (by positivity) (by positivity)) (by positivity)) (by positivity)
   exact ⟨hpos, le_min h1 h2, h3⟩
-
-set_option maxHeartbeats 6500000 in
-set_option maxRecDepth 7200 in
 /-- The corollary at any reference sequence with the required lattice ratio.
 All choices work uniformly for every sequence with that ratio. -/
 theorem retained_propagator_corollary_at_reference (R : SeqDom) (G : GaugeGroup N)

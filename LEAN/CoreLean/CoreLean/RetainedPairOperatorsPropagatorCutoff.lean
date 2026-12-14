@@ -58,9 +58,6 @@ def RetainedPropagatorCorollaryAt (hG : G.LieInput) (c₄ : ℝ)
 theorem retained_propagator_corollary_iff_at (hG : G.LieInput) (c₄ : ℝ) :
     RetainedPropagatorCorollary hG L c₄ ↔
       ∃ P : RetainedPropagatorCorollaryParameters L, RetainedPropagatorCorollaryAt hG c₄ P := Iff.rfl
-
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2400000 in
 /-- Reducing only `a_sf` preserves all conclusions at a specified
 propagator witness and puts its common cutoff below the given cap. -/
 theorem retained_propagator_corollary_at_with_cutoff (hG : G.LieInput) (hL : 1 ≤ L)

@@ -20,8 +20,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "CLM" => Forms →L[ℂ] Forms
-
-set_option maxHeartbeats 4400000 in
 /-- The mixed derivative of the compressed vector Green operator and
 absolute summation of the cutoff Hölder seminorms. The leading mixed
 term and the first differentiated remainder supply the separate

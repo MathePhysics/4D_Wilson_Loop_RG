@@ -23,7 +23,6 @@ local notation "Qs[" U "]" => QseqStar S (fun _ => True) logM U
 local notation "Green[" hG "," U "," ΩD "]" =>
   GsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' ΩD) (PairConcrete.aC_ne S)
 
-set_option maxRecDepth 4096 in
 /-- Analyticity of a scaled layer entry along a family with analytic
 averages and vector Green operator. -/
 theorem scaledLayerAverageGreenEntry_analyticAt
@@ -91,7 +90,6 @@ theorem retained_scaled_layer_green_entry_move_sub_le {G : GaugeGroup N} (hG : G
   exact (PairOperators.schwarz_difference hR hAnalytic hBound).trans_eq (by ring)
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- Invert a perturbed layer block at the end of the background disc.
 Both the background change and current correction enter the same
 smallness condition. -/
@@ -174,7 +172,6 @@ theorem retainedLayerGreenInverse_of_disc {G : GaugeGroup N} (hG : G.LieInput)
       _ = _ := by ring
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- Invert the actual first-order layer block at the end of the disc.
 Both the background change and current correction enter the same
 smallness condition. -/

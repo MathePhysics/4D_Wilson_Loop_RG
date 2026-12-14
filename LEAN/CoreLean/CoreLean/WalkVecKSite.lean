@@ -68,8 +68,6 @@ lemma sD_D_le (T : SeqDom) [NeZero N] (U : Config N (SequenceAverages.N0 T)) (u 
     exact (hlink κ _ _).2.trans (by linarith [hG κ _ hz'])
   · show ‖Dfw (a : ℂ) U κ u z‖ ≤ 2 * G
     linarith [hG κ z (by omega)]
-
-set_option maxHeartbeats 1600000 in
 /-- **One product commutator of `K(h)` at a site.** -/
 theorem commDD_site (T : SeqDom) [NeZero N] (U : Config N (SequenceAverages.N0 T))
     (h : Site (SequenceAverages.N0 T) → ℝ) (u : Site (SequenceAverages.N0 T) → Mat) (x : Site (SequenceAverages.N0 T))

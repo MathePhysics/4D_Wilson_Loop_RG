@@ -33,8 +33,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable (hG : G.LieInput)
-
-set_option maxHeartbeats 6500000 in
 -- The enlarged source and output blocks have the same scales in the local sequence.
 /-- The source Hölder row of one actual retained cube, on the original
 lattice. The source cutoff slope absorbs one power of the local output
@@ -265,9 +263,6 @@ theorem vector_dirichlet_factor_signed_source_holder
       have hh : 2 * t * s ≤ 2 * (k * L) := by linarith only [hSize]
       gcongr
     _ = _ := rfl
-
-
-set_option maxHeartbeats 4200000 in
 -- The outer cutoff restricts the sum to the cubes meeting the enlarged output block.
 /-- The first retained vector Green approximation with a signed source
 difference in the cutoff Hölder norm. -/

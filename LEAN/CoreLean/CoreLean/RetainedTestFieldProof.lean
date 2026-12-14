@@ -76,9 +76,6 @@ private theorem testField_active_size (S : SeqDom) (l : ℕ) (hl : l < S.k) :
     (show 2 ≤ S.mT + (S.k - l) by have := S.one_le_mT; omega)
   exact (show 4 * hS S + 4 ≤ 2 * (2 * S.L) by omega).trans
     (Nat.mul_le_mul_left 2 (hsize.trans hpow))
-
-set_option maxHeartbeats 2000000 in
-set_option maxRecDepth 5000 in
 /-- The test-field estimates for a function-field witness and a
 real layer average. -/
 theorem retained_test_field_at {G : GaugeGroup N} (hG : G.LieInput)

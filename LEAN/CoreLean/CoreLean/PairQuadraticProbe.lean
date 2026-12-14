@@ -78,8 +78,6 @@ theorem layer_chart_bond_mem (c : Layer) (x : Fin 4 → ℤ) (ν : Fin 4)
   by_cases hσ : σ = ν
   · subst hσ; simp; ring
   · simp [Pi.single_eq_of_ne hσ]
-
-set_option maxHeartbeats 1800000 in
 -- Identify the physical initial site with the origin of the level chart.
 /-- The layer remainder reads the field only on the corresponding fine
 support box. -/
@@ -171,8 +169,6 @@ def layerLineSecond (U : Config N (SequenceAverages.N0 S)) (A : Forms)
     (l : ℕ) (i : Fin 4) (x : Site (nn (hS S) S.mT S.k l)) : Mat :=
   deriv (deriv fun s : ℂ => Bseq (hS S) S.mT S.k (fun _ => True) logM U
     (aC S • (s • A)) l i x) 0
-
-set_option maxHeartbeats 2200000 in
 -- The top chart point is the actual coarse initial site of the layer bond.
 /-- Transfer the region's quadratic kernel estimate to the physical
 single-bond probe with the fine-to-layer volume ratio. -/

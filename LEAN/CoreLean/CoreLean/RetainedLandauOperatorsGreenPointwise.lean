@@ -15,9 +15,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "spacing[" p "]" => (a0 S * aB S p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2500000 in
 -- Changing from the source block's spacing to the output block costs three powers.
 /-- Weighted Green control gives the physical pointwise value and signed
 gradient bounds for a source on a single determining block. -/

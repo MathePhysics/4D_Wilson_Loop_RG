@@ -55,8 +55,6 @@ theorem retained_projection_middle_kernel_bound
     zpow_nonneg (mul_pos (SequenceAverages.a0_pos S) (aB_pos S q)).le _
   rw [projectionMiddleKernel_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg hq]
   exact (mul_le_mul_of_nonneg_left h hq).trans_eq (by ring)
-
-set_option maxHeartbeats 1000000 in
 -- Evaluate the corner identity on a single datum before projecting to the site.
 /-- The middle kernel has values in the complexified Lie algebra. -/
 theorem projectionMiddleKernel_mem_lieC {G : GaugeGroup N} (hG : G.LieInput)
@@ -118,8 +116,6 @@ noncomputable def projectionKernel {G : GaugeGroup N} (hG : G.LieInput)
   let ev : Form →ₗ[ℂ] Mat := LinearMap.proj x
   ((a ^ (-4 : ℤ) : ℝ) : ℂ) • (ev.comp ((L * P * R).comp
     (LinearMap.single ℂ (fun _ : Fine => Mat) x')))
-
-set_option maxHeartbeats 2200000 in
 -- The two intermediate sums use their own block measures.
 /-- The kernel of the differentiated projection is the weighted sum of its
 left, middle and right kernels. -/

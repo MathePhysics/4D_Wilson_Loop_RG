@@ -136,8 +136,6 @@ private theorem expsG_real_move_bound (G : GaugeGroup N)
   unfold expsG holG
   rw [norm_smul, norm_div, norm_one, Complex.norm_I, div_one, one_mul]
   exact (norm_LogM_le (he.trans (by norm_num))).trans (by linarith)
-
-set_option maxHeartbeats 1200000 in
 /-- The relative fluctuations remain real and their accumulated factors
 belong to the gauge group on the entire two-block chart. -/
 theorem gchainV_real_of_local_chart (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
@@ -276,8 +274,6 @@ private lemma chart_anchor (h n : ℕ) : RB h n 0 n 0 0 := by
   · intro σ
     simp only [zero_add, Pi.smul_apply, smul_eq_mul, Pi.single_apply, hH, neg_zero, add_zero, or_self]
     split_ifs <;> constructor <;> linarith
-
-set_option maxHeartbeats 1800000 in
 /-- Real small fields over a regular base give group-valued site factors
 and the physical mean-transport covariance domains. -/
 theorem admissibleFactors_and_domains_of_real_of_local_plaquettes (G : GaugeGroup N)

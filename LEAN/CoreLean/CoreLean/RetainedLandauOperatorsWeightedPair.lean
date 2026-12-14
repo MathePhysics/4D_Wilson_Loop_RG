@@ -72,8 +72,6 @@ structure RetainedLandauWeightedPairData {G : GaugeGroup N} (hG : G.LieInput)
     let C₁ := Cπ + dirichletDelta2pi hG ΩD V J
     ∀ A : Forms, HasSum (fun n : ℕ => (G₀ * (Cπ * G₀)^n) A) (dirichletGpi S hG d A) ∧
       HasSum (fun n : ℕ => (G₀ * (C₁ * G₀)^n) A) (dirichletG1 hG ΩD V J A)
-
-set_option maxRecDepth 4096 in
 -- Combine the two already checked pointwise orders into one weighted fine norm.
 /-- The common field norm bound for the uncorrected wide Green operator. -/
 theorem retained_landau_reference_green_weighted {G : GaugeGroup N} (hG : G.LieInput)
@@ -141,9 +139,6 @@ theorem retained_landau_vector_transports_at_regular_move {G : GaugeGroup N}
   intro y
   rw [← hMove]
   exact vectorBlockTransports_expMul hRM Y U hU.gauge hαs hA y
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4100000 in
 -- Reuse the layer perturbation for both corrected operators and the same decay rates.
 /-- Assemble the physical weighted pair data once the two corrections have
 the uniform contraction needed by the reference layer inverse. -/

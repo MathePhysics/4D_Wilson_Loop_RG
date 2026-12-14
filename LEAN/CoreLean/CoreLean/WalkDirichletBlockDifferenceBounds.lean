@@ -27,7 +27,6 @@ private theorem one_sub_chiq (q : (WalkBridge.toScales S hM hR).Idx) :
   rw [Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul]
 
 open scoped Classical in
-set_option maxHeartbeats 4000000 in
 -- Compose on the clipped sequence before transferring the cutoffs.
 /-- The local far defect gains an exponential factor from the distance
 between the inner cutoff and the complement of the outer cutoff. -/
@@ -135,7 +134,6 @@ private theorem BB_neg_data (S : SeqDom)
   simpa only [nrmD, Pi.neg_apply, norm_neg] using h f y
 
 open scoped Classical in
-set_option maxHeartbeats 5500000 in
 -- Compose the three defects with the retained inverse, keeping the inner support.
 /-- The localized retained inverse difference has an order-minus-four
 bound. Both far defects carry an exponential gain, and the middle
@@ -287,9 +285,15 @@ theorem block_inverse_clip_difference_bound (U : Config N (SequenceAverages.N0 S
   have hsumOp : J * (C - Cq) * J = -( -(J * C * R₁) + J * C * R₂ + J * C * R₃) := by
     change J * (C - Cq) * J =
       -(J * C * (-(χ * Xq * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ) * Cq * J) at hinv
-    rw [hinv]
-    dsimp only [R₁, R₂, R₃]
-    noncomm_ring
+    -- ring algebra, carried out in a general ring
+    have key : ∀ {R : Type} [Ring R] (J C Cq χ Xq X Y : R),
+        J * (C - Cq) * J = -(J * C * (-(χ * Xq * (1 - χ)) + χ * (X - Y) * χ + (1 - χ) * X * χ) * Cq * J) →
+        J * (C - Cq) * J = -(-(J * C * (χ * Xq * (1 - χ) * Cq * J)) + J * C * (χ * (X - Y) * (χ * Cq * J)) +
+          J * C * ((1 - χ) * X * (χ * Cq * J))) := by
+      intro R _ J C Cq χ Xq X Y h
+      rw [h]
+      noncomm_ring
+    exact key J C Cq χ Xq X Y hinv
   change BB (aB S) (dB S) (J * (C - (show Op from blockSiteInverse hG T Dl U)) * J : Op)
     (nrmD S) (nrmD S) U₀ U₀
     (cS * (bC * r₁) + cS * (bC * r₂) + cS * (bC * r₃) * Real.exp (-(δ / 16 * D₀))) (-4) (δ / 8)
@@ -301,7 +305,6 @@ theorem block_inverse_clip_difference_bound (U : Config N (SequenceAverages.N0 S
   exact hh f y
 
 open scoped Classical in
-set_option maxHeartbeats 3700000 in
 -- The middle defect only reads retained data inside the outer cutoff.
 /-- The middle coefficient of the localized inverse comparison is
 obtained from the squared scalar Green difference on the retained data. -/

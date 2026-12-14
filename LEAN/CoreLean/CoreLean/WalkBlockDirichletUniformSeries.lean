@@ -32,8 +32,6 @@ theorem dirichletBlockRemainderKernelConstant_congr {S T : SeqDom} (h : S.L = T.
   rw [hSum] at he
   exact mul_right_cancel₀ hPos.ne' he
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 6000 in
 -- The clipped-cube estimates give a uniform size threshold for the weighted series.
 /-- The retained block inverse has an absolutely convergent weighted
 Neumann series at uniform thresholds for the cube sizes and fields. -/
@@ -101,6 +99,13 @@ theorem block_inverse_dirichlet_weighted_with_remainder (G : GaugeGroup N) (hGc 
   let a := min (min aF aK) aU
   have ha : 0 < a := lt_min (lt_min haF haK) haU
   obtain ⟨e₀, m_w, hm₃, sizes⟩ := exists_dirichlet_block_sizes_half L N hL a C₁ C₂ hC₂
+  have halfSize : ∀ S : SeqDom, S.L = L → e₀ ≤ S.mM → m_w ≤ S.mM → 1 ≤ S.R → ∀ e : ℕ, e₀ ≤ e →
+      ∀ α : ℝ, α ≤ a → dirichletBlockRemainderConstant S N C₁ ≤ 1 / 2 * (S.L : ℝ) ^ S.mM :=
+    fun S h₁ h₂ h₃ h₄ e h₅ α h₆ => by
+      obtain ⟨-, -, -, t⟩ := sizes S h₁ h₂ h₃ h₄ e h₅ α h₆
+      calc dirichletBlockRemainderConstant S N C₁ = 1 / 2 * (2 * dirichletBlockRemainderConstant S N C₁) := by
+            ring
+        _ ≤ 1 / 2 * (S.L : ℝ) ^ S.mM := mul_le_mul_of_nonneg_left t.le (by norm_num)
   refine ⟨max (max mF mK) mU, e₀, m_w, hmF.trans (le_max_left _ _ |>.trans (le_max_left _ _)),
     a, C₁, ha, hC₁, ?_⟩
   intro S hSL hM hR e m' hme heM he hE hm hRe hmw ΩD hD hwide U V hUV α₀ α₁
@@ -114,7 +119,7 @@ theorem block_inverse_dirichlet_weighted_with_remainder (G : GaugeGroup N) (hGc 
   have haK' : α ≤ aK := ha'.trans ((min_le_left _ _).trans (min_le_right _ _))
   have haU' : α ≤ aU := ha'.trans (min_le_right _ _)
   have hR₀ : 1 ≤ S.R := by have := S.Lpos; omega
-  obtain ⟨hRS, hRT, hhalf, hsize⟩ := sizes S hSL (by omega) hmw hR₀ e hE α ha'
+  obtain ⟨hRS, hRT, hhalf, -⟩ := sizes S hSL (hE.trans (Nat.le_of_succ_le heM)) hmw hR₀ e hE α ha'
   have hf (q : (WalkBridge.toScales S hM hR).Idx) (hq : (toDomainsDirichlet S hM hR hD).InD q) :=
     frames S hSL hM hR hme heM he hF hRe hD hwide U V hUV α₀ α₁ hα₀ hα₁ hα haF' q hq (hsmall q hq)
   have hk (q : (WalkBridge.toScales S hM hR).Idx) (hq : (toDomainsDirichlet S hM hR hD).InD q) :=
@@ -139,9 +144,7 @@ theorem block_inverse_dirichlet_weighted_with_remainder (G : GaugeGroup N) (hGc 
       dsimp only [b, c, η, dirichletBlockRemainderConstant]
       ring
     rw [he]
-    exact (div_le_iff₀ hM₀).mpr (by
-      have haux (B M : ℝ) (h : 2 * B < M) : B ≤ 1 / 2 * M := by linarith only [h]
-      exact haux _ _ hsize)
+    exact (div_le_iff₀ hM₀).mpr (halfSize S hSL (hE.trans (Nat.le_of_succ_le heM)) hmw hR₀ e hE α ha')
   have hsum {r : ℝ} (hr : η ≤ r) (y : Bp S) :
       ∑ z : Bp S, Real.exp (-(r * dB S y z)) ≤ c :=
     (sum_exp_rate_le _ (fun z => dB_nonneg S y z) hr).trans (sum_dB_le S hη hRS y)
@@ -218,7 +221,6 @@ theorem block_inverse_dirichlet_weighted_of_cube_smallness (G : GaugeGroup N) (h
     hα₀ hα₁ hα ha' hSmall hComm hU hWS hWT hcommT
   exact ⟨hh.1, hh.2.1, hh.2.2.1, hh.2.2.2.1, hh.2.2.2.2.1, hh.2.2.2.2.2.1⟩
 
-set_option maxHeartbeats 4000000 in
 -- The local scalar and block inverses use the three clipped-cube estimates.
 /-- Uniform block-inverse convergence from cube smallness, bond and average
 transport estimates, and commutation with the Lie-algebra projection. -/

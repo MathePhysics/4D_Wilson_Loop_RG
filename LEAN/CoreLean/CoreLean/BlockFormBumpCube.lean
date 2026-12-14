@@ -150,8 +150,6 @@ private lemma source_initial_offset (c : LBond S) :
       rw [ef_crd0 S (T_zero_of_mem S (center_mem_lattice S c)), ef_ynext, ef_initialFine]
       simp [center, hc, SeqDom.bend, SeqDom.shj]
     rw [hcenter, terminal_eq_ofs, ofs_ofs, add_neg_cancel, ofs_zero]
-
-set_option maxHeartbeats 1600000 in
 -- The endpoint lifts use the dependent lattice indices and the cut of each coordinate.
 /-- A same-scale bump read by an averaging row has its whole transport path
 in the row box, including both endpoints of every path bond. -/

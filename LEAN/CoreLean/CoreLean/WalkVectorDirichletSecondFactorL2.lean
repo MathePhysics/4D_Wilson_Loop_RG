@@ -31,8 +31,6 @@ private theorem n2_restr_HL_on_support_le (Y : Finset Fine) (h : Fine → ℝ) (
   by_cases hv : ∃ i, v i x ≠ 0
   · simpa only [f, if_pos hv, Complex.norm_real, Real.norm_eq_abs] using hh x hx hv
   · simpa only [f, if_neg hv, norm_zero] using hm
-
-set_option maxHeartbeats 4000000 in
 /-- Two physical signed output differences of a cutoff Green factor.
 The second difference of the cutoff only needs a bound on the support
 of the local Green output. -/
@@ -176,8 +174,6 @@ theorem clipped_vector_signed_second_cutoff_l2 (U : Config N (SequenceAverages.N
     dsimp only [A, M]; ring
   rw [hScale₂] at hFinal
   exact le_of_mul_le_mul_left hFinal (sq_pos_of_pos hs)
-
-set_option maxHeartbeats 4000000 in
 /-- Two physical forward output differences of a cutoff Green factor.
 The second difference of the cutoff only needs a bound on the support
 of the local Green output. -/
@@ -235,8 +231,6 @@ private theorem second_stencil_block_copy (hM3 : 3 ≤ S.mM)
       linarith only [hn, sM_pos (S := S) q.1])).trans hb
     have hm := mem_blk_bc T x
     rwa [hbc] at hm
-
-set_option maxHeartbeats 5000000 in
 /-- Two signed output differences of an actual retained vector factor on the
 original block lattice. Only the cubes meeting the two-bond stencil contribute. -/
 theorem vector_dirichlet_factor_signed_second_l2_original
@@ -440,8 +434,6 @@ theorem vector_dirichlet_factor_signed_second_l2_original
     exact dF_cube_ge hM hR hme heM hqt (r := 0) (by norm_num) y.1 p.1
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
     (Real.exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_left hd hσ))) hK) (n2_nonneg _)
-
-set_option maxHeartbeats 5000000 in
 /-- Two forward output differences of an actual retained vector factor on the
 original block lattice. Only the cubes meeting the two-bond stencil contribute. -/
 theorem vector_dirichlet_factor_Dfw_Dfw_l2_original

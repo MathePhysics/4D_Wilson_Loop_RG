@@ -44,8 +44,6 @@ lemma exp_chain_far {ρ ρ' d d₁ d₂ Mt : ℝ} (hρ : 0 ≤ ρ) (hρρ : ρ �
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`lem:domain-difference`(iii), the bound of `(G' - G'_□)g`**, from its inputs. -/
 theorem diff_value_of [NeZero N] (U : Config N (SequenceAverages.N0 S))

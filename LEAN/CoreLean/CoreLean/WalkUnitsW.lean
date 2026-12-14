@@ -221,8 +221,6 @@ lemma CDel_nonneg (T : SeqDom) {δ : ℝ} (hδ : 0 < δ) (hCv : 0 ≤ Cv T δ (C
   have a3 := mul_nonneg hpre.le (add_nonneg a1 a2)
   unfold CDel
   linarith
-
-set_option maxHeartbeats 6400000 in
 /-- **The block bounds of `D_{𝐔,ρ}F`, `D^*_{𝐔,ρ}F`, `Δ_𝐔F` on `ptsB`**, with the constants `√N Cuw1 a_{j(y)}` and
 `√N Cuw2`, given the data of `cube_fine_ops_U` (`r = 0`). -/
 theorem DFfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
@@ -313,8 +311,6 @@ theorem DFfac_bound [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverage
     have hCu := Cu2_le hM hR (cubeT hM hR hq hme heM) hT q δ α₁ C1 C2 hC20 hcn.1 hcn.2 (hsite x hx).2
     exact (norm_le_sqrt_hs _).trans ((mul_le_mul_of_nonneg_left
       (h1.trans (mul_le_mul_of_nonneg_right hCu hsum0)) hsN).trans (le_of_eq (by ring)))
-
-set_option maxHeartbeats 12800000 in
 /-- **`thm:walks`(iv) for the walk terms with a difference or the Laplacian on the result**: under the hypotheses of
 `walks_Gp`, for every walk `ω = (q₀, l)` and `y ∈ 𝐁`, the block norms of `D_{𝐔,ρ}G'_ωμ`, `D^*_{𝐔,ρ}G'_ωμ` at `y` are at
 most `√N Cuw1 a_{j(y)}(bc)^{|ω|}Σ_{y'}e^{-(7/16)δ_sf d(ω, y, y')}[μ]_{y'}` and that of `Δ_𝐔G'_ωμ` the same with

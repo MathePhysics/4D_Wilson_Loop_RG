@@ -70,9 +70,6 @@ theorem landauLocalHolder_unit_inputs {ι : Type*} [Finite ι]
   apply (term_le_iff hne S.Lpos _ _).mp
   exact (le_csSup hTerm ⟨i, x, x', path, hCube x hx, hCube x' hx', hne, hd, hp, rfl⟩).trans
     ((le_add_of_nonneg_left hP).trans hBlock)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3600000 in
 -- Bound the commutator after transporting both arguments along the same shortest path.
 /-- The weighted (C^{0,eta}) bound for the commutator in the
 two-form and scalar parts of the Landau vertex. -/

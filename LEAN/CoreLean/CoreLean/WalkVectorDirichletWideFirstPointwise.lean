@@ -15,8 +15,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 4500000 in
 -- Use the mixed and undifferentiated clipped bounds on one extension.
 /-- The original-lattice mixed first approximation has a uniform
 pointwise bound under wide-field regularity at every output scale.

@@ -37,8 +37,6 @@ private theorem layerBase_up (c : Layer) (l : ℕ) (hl : l < c.scale) :
 /-- The image of a regional bond on level l of the chart for a layer bond. -/
 private def layerRegion (c : Layer) (l : ℕ) : Set (Fin 4 × Site (Nₗ l)) :=
   {b | ∃ x, RB h₀ c.scale c.1.2.2 l x b.1 ∧ b.2 = img h₀ (layerChartBase S c l) l x}
-
-set_option maxHeartbeats 1800000 in
 -- Transfer the local logarithm chart through the closed family of averaging boxes.
 private theorem layerBseq_analyticAt_of_boxes (U : Config N (SequenceAverages.N0 S)) (c : Layer)
     (hn : ∀ l, 4 * h₀ + 4 ≤ Nₗ l)
@@ -219,8 +217,6 @@ private theorem layerLine_differentiable_ball (U : Config N (SequenceAverages.N0
   obtain ⟨ε, hε, hBall⟩ := Metric.mem_nhds_iff.1 hUniform
   refine ⟨ε, hε, fun l hl ν x hx s hs => ?_⟩
   exact hBall hs ⟨l, hl⟩ (ν, img h₀ (layerChartBase S c l) l x) ⟨x, hx, rfl⟩
-
-set_option maxHeartbeats 3000000 in
 -- Instantiate the second derivative theorem with the concrete recursions.
 private theorem layerLineSecond_recursion (h : ℕ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h → ∀ (U : Config N (SequenceAverages.N0 S)) (c : Layer)
@@ -272,8 +268,6 @@ private theorem layerLineSecond_recursion (h : ℕ) :
     hSmall hε (fun k hk ρ y h₀' h₁ h₂ => hHol k hk ρ y ⟨h₀',h₁,h₂⟩)
     (fun ρ y _ _ _ => hInit ρ y) l hl ν x hx.1 hx.2.1 hx.2.2
   exact hf.2.deriv
-
-set_option maxHeartbeats 3200000 in
 -- Use the established linear bound at every level of the same region.
 private theorem layerLineFirst_sup_bound (h : ℕ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ (S : SeqDom), hS S = h → ∀ (U : Config N (SequenceAverages.N0 S)) (c : Layer)
@@ -355,7 +349,6 @@ private theorem layerLineFirst_sup_bound (h : ℕ) :
     _ = _ := by dsimp only [s₀]; ring
 
 open scoped Classical in
-set_option maxHeartbeats 4000000 in
 -- Combine the regional estimates with the physical fine-to-layer scaling.
 /-- Uniform single-bond quadratic bounds for the actual layer averages
 once the relative fields and plaquettes on their charts satisfy the
@@ -478,8 +471,6 @@ private theorem layer_rowIndex_surj (q : ℕ × Fine × Fin 4) (hq : q ∈ QB S)
     apply Lattices.emb_injective S.Lpos (N0_eq S)
     exact ef_initialFine S c
   exact ⟨c, by simp only [rowIndex, he]; rfl⟩
-
-set_option maxHeartbeats 2800000 in
 -- The linear recursion supplies the row sum on the same charts as the quadratic probe.
 /-- The row bound for the actual layer average from the small level
 data, with one threshold for all sequences of fixed lattice ratio. -/

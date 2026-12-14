@@ -31,8 +31,6 @@ local notation "jj" => (S.toDomSeq).sc
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "ζp" => (S.toDomSeq).zeta
-
-set_option maxHeartbeats 6400000 in
 /-- **`thm:small-field`(i), `Δ_{𝖺,D}` and `G_D` are positive definite for a gauge field, on a Dirichlet domain**: with
 the hypotheses of `Gs_bounds_dir` and `X` with values in `𝔤`, for every nonzero `1`-form `J` with values in `𝔤` and
 `π_DJ = J` (supported on the bonds of `Ω_D`), `⟨Δ_{𝖺,D}J, J⟩` and `⟨G_DJ, J⟩` are real and positive, and `G_D` maps such

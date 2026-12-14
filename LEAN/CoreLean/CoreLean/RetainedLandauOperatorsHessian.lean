@@ -43,9 +43,6 @@ lemma retained_gauge_defect_bracket (a : ℂ) (V : Config N n) (u l : Form0 N n)
   have h'' : brk M L = -brk L M := by unfold brk; abel
   simp only [hAd, brk_smul_left, brk_smul_right, brk_sub_left, brk_sub_right, h, h', h'']
   module
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 -- Use the Ward identities against compressed probes in the physical pairing.
 /-- The Hessian minus the first Landau correction kills each gradient
 of a supported scalar field in the coarse kernel. -/
@@ -121,8 +118,6 @@ theorem retained_landau_hessian_gauge_current {G : GaugeGroup N} (hG : G.LieInpu
   rw [CriticalSequence.piF1_symm hG D, LinearMap.sub_apply, map_sub, LinearMap.sub_apply]
   have hW : ∀ i x, (P W) i x ∈ G.lieC := QLieC.piF1_mem hG D W
   rw [pairForm1_symm a (Δ X) (P W), hH (P W) hW, hC (P W) hW, sub_self]
-
-set_option maxRecDepth 4096 in
 /-- Both corrected Green operators reproduce the retained gauge
 direction at the current of the configuration. -/
 theorem retained_landau_green_directions {G : GaugeGroup N} (hG : G.LieInput)

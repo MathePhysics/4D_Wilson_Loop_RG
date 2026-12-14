@@ -16,8 +16,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "n[" U "," A "]" => landauFieldNorm U (fun _ => 1) A
-
-set_option maxRecDepth 4096 in
 /-- Select the holomorphic gauge, layer average and current charts before
 the background grid and field. -/
 theorem retained_background_reference_analytic (hG : G.LieInput) (hGc : IsClosed G.mats)

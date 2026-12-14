@@ -1,4 +1,5 @@
 import CoreLean.WalkVectorDirichletLaplacianL2
+import CoreLean.NeumannSeries
 
 /-! Propagation of an inverse-spacing block Hilbert–Schmidt profile
 through powers of a vector remainder. -/
@@ -15,7 +16,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 
-set_option maxHeartbeats 2500000 in
 -- Use the triangle inequality in the physical block norm before the weighted convolution.
 /-- An order-zero block Hilbert–Schmidt kernel preserves an
 inverse-spacing profile. The ratio of two block spacings spends
@@ -111,7 +111,6 @@ theorem vector_remainder_pow_l2_inverse_spacing_profile (R : Op)
     rw [pow_succ', mul_apply_eq_comp]
     exact h.trans_eq (by ring)
 
-set_option maxHeartbeats 1600000 in
 -- Compare both differences of the block norms with the supremum norm of the field difference.
 /-- The block Hilbert–Schmidt norm is continuous in the fine-form
 supremum topology used to sum the operator series. -/
@@ -136,7 +135,6 @@ theorem continuous_n2_restr (Y : Finset Fine) :
   exact continuous_const.mul (hSum Finset.univ _ fun a _ =>
     hSum Finset.univ _ fun b _ => (hEntry i x b a).norm.pow 2)
 
-set_option maxHeartbeats 2500000 in
 -- Pass from uniformly bounded finite partial sums to the operator sum.
 /-- The Neumann sum preserves the inverse-spacing block profile
 with the geometric-series coefficient. -/
@@ -168,7 +166,7 @@ theorem vector_remainder_neumann_l2_inverse_spacing_profile (R : Op)
     positivity
   have hGeom := summable_geometric_of_lt_one hθ hSmall
   have hSum : HasSum (fun n : ℕ => (T ^ n) f) (Z f) :=
-    ev.hasSum ((summable_geometric_of_norm_lt_one hR).hasSum)
+    NeumannSeries.hasSum_map hR ev
   have hT (n : ℕ) : n2 (restr Y ((T ^ n) f)) ≤ W * θ ^ n := by
     have he : (T ^ n) f = (R ^ n) f := by
       induction n with

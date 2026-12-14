@@ -446,8 +446,6 @@ lemma piF1_pair1V_dir [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (ΩD : Set
     unfold ntr at h
     exact mul_left_cancel₀ (inv_ne_zero hN) h
   · simp [piF1, Set.indicator_of_notMem hx]
-
-set_option maxHeartbeats 6400000 in
 /-- **The hypotheses of `prop:sf-vector` at the concrete operator for a Dirichlet domain `Ω_D` with `Ω_1 ⊂ Ω_D⁻`.** -/
 theorem vecHyp_dir (h₀ : ℕ) (hh₀ : 1 ≤ h₀) [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput) (hN : 1 ≤ N) :
     ∃ c Ko C Ko' C' : ℝ, 0 < c ∧ 0 ≤ Ko ∧ 0 ≤ C ∧

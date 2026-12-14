@@ -18,8 +18,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
-
-set_option maxHeartbeats 2800000 in
 -- The averaging box scale lies within one layer of the observation site.
 include hq in
 /-- The elliptic cutoff commutator only reads the source within twice
@@ -114,8 +112,6 @@ theorem vector_dirichlet_elliptic_source_local
       (H (Asop S hG U J') - Asop S hG U (H J')) = 0
     convert hz using 1
     abel)
-
-set_option maxHeartbeats 4500000 in
 -- Restrict the source to the cube region before using the local block estimate.
 include hq in
 /-- The transposed elliptic bound with a source in one block of the

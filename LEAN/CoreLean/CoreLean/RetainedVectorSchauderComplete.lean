@@ -55,9 +55,6 @@ private theorem retained_vector_schauder_component_holder_le
     holderNorm S.L (S.toDomSeq.sc p.1) V β (fun (_ : Unit) => J i) ≤
       holderNorm S.L (S.toDomSeq.sc p.1) V β J :=
   (holderNorm_le_iff holderNorm_nonneg).2 fun _ _ _ _ hx hd hp => le_holderNorm i hx hd hp
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4800000 in
 -- Assemble the four residual terms in the one component equation used by the interior estimate.
 /-- The physical vector estimate from the propagator and transport bounds at the pair. -/
 theorem retained_vector_schauder_of_physical_bounds {G : GaugeGroup N} (hG : G.LieInput)
@@ -297,8 +294,6 @@ theorem retained_vector_schauder_of_physical_bounds {G : GaugeGroup N} (hG : G.L
     _ ≤ ((C + 1) * (Zβ + Z₀)) * T := mul_le_mul_of_nonneg_right
       (by nlinarith only [mul_nonneg hC hZβ, hZ₀]) hT
     _ = _ := by dsimp only [retainedVectorSchauderConstant, C, T, θ, Λ, H, q, W]; ring
-
-set_option maxHeartbeats 3500000 in
 -- Obtain the same propagator profile and transport thresholds for both alternatives.
 /-- The manuscript vector Schauder corollary on the torus. -/
 theorem retained_vector_schauder_theorem (G : GaugeGroup N) (hG : G.LieInput)

@@ -168,8 +168,6 @@ theorem regB {B : Fin 4 → Site (SequenceAverages.N0 S) → Mat} {α α₁ : �
       _ = (S.L : ℝ) ^ 2 * (‖B μ (x + unit _ ν) - B μ x‖ * ((S.L : ℝ) ^ (q.1 : ℕ)) ^ 2) := by ring
       _ ≤ (S.L : ℝ) ^ 2 * (18 * (α + α₁)) := mul_le_mul_of_nonneg_left hB (by positivity)
       _ = 18 * (S.L : ℝ) ^ 2 * (α + α₁) := by ring
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:cube-small-field`(iii) for `G'` of the fine model**: for a configuration small on `□̃^{r+5}` with numbers
 `(α, α₁)`, `α + α₁ ≤ 1/32` and `18L²(α + α₁) ≤ a`, there are a field `B` with values in `𝔤^c` and a gauge
 transformation `u` with values in `G` such that the compressed kernel of the local sequence at `𝐔` is invertible,

@@ -16,8 +16,6 @@ local notation "GLN" => Matˣ
 local notation "Fine[" S "]" => Site (SequenceAverages.N0 S)
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "Cfg[" S "]" => Config N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 1000000 in
 -- Continue the logarithm from real pairs on the same open convex domain.
 /-- A near-identity holomorphic pair transformation that lies in (G)
 on the real points takes values in the complexified group. -/

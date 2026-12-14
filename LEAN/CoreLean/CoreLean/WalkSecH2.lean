@@ -76,7 +76,6 @@ def KHu (T : SeqDom) (N : ℕ) (δ α₁ β K1 K2 : ℝ) : ℝ :=
 
 variable [NeZero N]
 
-set_option maxHeartbeats 25600000 in
 /-- **The uniform bound of `HDFD2r`.** -/
 theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j j' : ℕ} (hδ : 0 ≤ δ) (hα : 0 ≤ α₁)
     (hβ0 : 0 < β) (hβ1 : β < 1) (hm10 : 0 ≤ m1) (hm20 : 0 ≤ m2) (hZβ : 0 ≤ Zβ) (hZi : 0 ≤ Zi)
@@ -119,7 +118,8 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
   have hC0 : 0 ≤ SFBHyp.C2nd T N 1 δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ βp :=
     C2nd_nonneg T hδ hCs (by positivity) hα hβp₀ hβp₁ 1
   have hK11 : 0 ≤ KDV1 T N δ α₁ βp 1 1 := by unfold KDV1 Lw; positivity
-  have hE1 : Real.exp (-(δ * d)) ≤ Real.exp (-(7 / 8 * δ * d)) := Real.exp_le_exp.2 (by nlinarith)
+  have hE1 : Real.exp (-(δ * d)) ≤ Real.exp (-(7 / 8 * δ * d)) :=
+    Real.exp_le_exp.2 (by linarith only [mul_nonneg hδ hd])
   set E2 := Real.exp (-(7 / 8 * δ * d)) with hE2
   have hE20 : 0 ≤ E2 := (Real.exp_pos _).le
   have hE10 : 0 ≤ Real.exp (-(δ * d)) := (Real.exp_pos _).le
@@ -128,7 +128,7 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
   have hpow1 : (A / A) ^ β = 1 := by rw [div_self hA0.ne', Real.one_rpow]
   have hZ1 : Zβ + Zi * m1 * A + Zi ≤ (1 + K1) * (Zβ + Zi) := by
     have : Zi * m1 * A ≤ Zi * K1 := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hK1j hZi
-    nlinarith [mul_nonneg hK10 hZβ]
+    linarith only [this, mul_nonneg hK10 hZβ]
   have hZ10 : 0 ≤ Zβ + Zi * m1 * A + Zi := by positivity
   unfold HDFD2r
   rw [hpow1, one_mul, one_mul]
@@ -143,7 +143,7 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
     have h1 : m1 * A' * Λ ≤ K1 * Λ := mul_le_mul_of_nonneg_right hK1j' hΛ
     have h3 : 0 ≤ (T.L : ℝ) ^ 3 := by positivity
     have h2 : 0 ≤ (T.L : ℝ) ^ 2 := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left h1 h3, mul_nonneg h3 hHl, mul_nonneg h2 hHl, mul_nonneg hα hHl,
+    nlinarith only [hHl, hΛ, mul_le_mul_of_nonneg_left h1 h3, mul_nonneg h3 hHl, mul_nonneg h2 hHl, mul_nonneg hα hHl,
       mul_nonneg (mul_nonneg h3 hL0.le) (mul_nonneg hα hHl), mul_nonneg (mul_nonneg h3 hK10) hHl,
       mul_nonneg (mul_nonneg h3 hK10) hΛ, mul_nonneg h3 hΛ, mul_nonneg (mul_nonneg h2 hα) hHl]
   have hP1 : (Zβ + Zi * m1 * A + Zi) * (NW T * Real.exp (δ * (16 * (T.L : ℝ) ^ 2 + T.L)) *
@@ -166,11 +166,11 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
             _ = (T.L : ℝ) ^ 11 := by ring
         have hc : 0 ≤ 32 * Csc T N * KS1 T N δ α₁ β := by positivity
         have h1 := mul_le_mul_of_nonneg_left this hc
-        nlinarith [mul_le_mul_of_nonneg_left (show Λ ≤ Λ + Hl by linarith)
+        nlinarith only [h1, mul_le_mul_of_nonneg_left (show Λ ≤ Λ + Hl by linarith)
           (by positivity : (0 : ℝ) ≤ 32 * (T.L : ℝ) ^ 11 * Csc T N * KS1 T N δ α₁ β),
           mul_le_mul_of_nonneg_right h1 hΛ]
       have t2 := mul_le_mul_of_nonneg_right hLw hKS2
-      nlinarith [t1, t2]
+      nlinarith only [t1, t2]
     have hin0 : 0 ≤ 32 * (T.L : ℝ) ^ 7 * Csc T N * r ^ 2 * Λ * KS1 T N δ α₁ β +
         (Lw T α₁ Λ (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) + 2 * (2 * Λ)) * KS2 T N δ α₁ β := by
       have : 0 ≤ Lw T α₁ Λ (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) := by unfold Lw; positivity
@@ -237,7 +237,7 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
     have h12 : 0 ≤ 12 * (T.L : ℝ) * α₁ := by positivity
     have hX : Λ + (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ) ≤ (1 + 12 * T.L * α₁ + K1) * (Λ + Hl) := by
       have : m1 * A' * Λ ≤ K1 * Λ := mul_le_mul_of_nonneg_right hK1j' hΛ
-      nlinarith [mul_nonneg h12 hHl, mul_nonneg hK10 hHl]
+      linarith only [this, mul_nonneg h12 hHl, mul_nonneg hK10 hHl]
     calc KDV1 T N δ α₁ βp 1 1 * (Λ + (Hl + 12 * T.L * α₁ * Λ + m1 * A' * Λ))
         ≤ KDV1 T N δ α₁ βp 1 1 * ((1 + 12 * T.L * α₁ + K1) * (Λ + Hl)) := mul_le_mul_of_nonneg_left hX hK11
       _ = _ := by ring
@@ -288,12 +288,12 @@ theorem HDFD2_le (T : SeqDom) {δ α₁ β m1 m2 Zβ Zi K1 K2 Λ Hl d : ℝ} {j 
     have u4 := mul_le_mul_of_nonneg_left (add_le_add u1 u2) c4
     have u5 := mul_le_mul_of_nonneg_left tb2Λ c1
     have u6 := mul_le_mul_of_nonneg_left tb2aΛ c2
-    nlinarith [u1, u2, u3, u4, u5, u6, taKD]
+    linarith only [u1, u2, u3, u4, u5, u6, taKD]
   have hP3 := mul_le_mul_of_nonneg_left hin3 (by positivity : (0 : ℝ) ≤ (Zi + Zβ) * (Real.sqrt N * e8 * E2))
   -- the sum
   unfold KHu
   rw [← he8, ← he4, ← hCvN, ← hCgN] at *
-  nlinarith [hP1, hP2, hP3]
+  linarith only [hP1, hP2, hP3]
 
 end WalkLocal
 end CoreLean

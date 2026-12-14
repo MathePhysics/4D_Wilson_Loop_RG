@@ -34,8 +34,6 @@ noncomputable def scalarTransposeHolderWalkCoeff (S : SeqDom) (N : ℕ)
   let Cz := (1 + 12 * S.L * α) * (2 * I) * J * S.L * E
   let n := 16 * ((S.L : ℝ) + 3) ^ 4 * (S.L : ℝ) ^ 4
   n * max 0 (max C₀ (max Cpos Cz)) * E
-
-set_option maxHeartbeats 3700000 in
 -- The support and zero-exponent cases use the pointwise profile of the reversed term.
 /-- The local Holder bound of the transposed walk with a signed difference
 on its source, including all lengths and the enlarged source block. -/

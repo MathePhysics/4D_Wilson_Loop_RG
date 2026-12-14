@@ -161,8 +161,6 @@ theorem RetainedLandauCorrectionWithResidualAt.toCorrection (S : SeqDom) {G : Ga
   obtain ⟨lam, hL, hA, hAd, he, hGauge, hB₀, hB₁, hB₂, _⟩ :=
     h A u β hβ hβc hLie hu hInput (hAdm u huAdm) hAxial
   exact ⟨lam, correctedField (S.truncate m) U₀ A lam, hL, hA, hAd, he, hGauge, hB₀, hB₁, hB₂⟩
-
-set_option maxHeartbeats 600000 in
 -- The fine lattice is definitionally the same on the prefix and on the original sequence.
 /-- Assemble the exact retained statement of the induction step from the concrete
 admissibility remainder. The smallness constant is uniform in the fields on the prefix. -/

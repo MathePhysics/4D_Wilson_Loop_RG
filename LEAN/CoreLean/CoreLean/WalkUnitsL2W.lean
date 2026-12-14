@@ -107,8 +107,6 @@ lemma ptsQ_T (hM3 : 3 ≤ S.mM) {z : Site (SequenceAverages.N0 S)} (hz : z ∈ p
     rwa [hbc] at this
   have h2 : S.toDomSeq.sc z = S.toDomSeq.sc x0 := by rw [← hx0, sc_bc]
   exact h1.trans (hsc.trans h2.symm)
-
-set_option maxHeartbeats 3200000 in
 /-- **The factor `E` at `𝐔` and at `V` have the same Hilbert–Schmidt norms** at a site of the Dirichlet domain where the
 scales agree (the chain of `factor_U`). -/
 theorem E_gauge_hs [NeZero N] (D : LocalSpec S) (ΩD : Set (Site (SequenceAverages.N0 S)))
@@ -153,8 +151,6 @@ lemma hmul_indB {n : ℕ} [NeZero n] (Sd : Blocks.DomSeq n) (y : Site n) (v : Si
   refine Finset.sum_congr rfl fun x _ => ?_
   simp only [hmul, indB, indF]
   split_ifs <;> simp
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `F` on the blocks of the given sequence**: for `y ∈ ptsQ` and `μ` with `‖μ‖_{2,Δ(z)} ≤ ν_z`,
 `‖Fμ‖_{2,Δ(y)} ≤ Σ_{z ∈ ptsQ} C_*e^{4δ}L²a_{j(y)}²e^{-δd(y, z)}ν_z`. -/
 theorem units_iv_F [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
@@ -260,8 +256,6 @@ lemma hW_osc {C1 : ℝ} (hC10 : 0 ≤ C1) (hC1 : ∀ x y, |prof x - prof y| ≤ 
 def KE2 (S : SeqDom) (C1 C2 : ℝ) (N : ℕ) : ℝ :=
   (60 * (S.L : ℝ) ^ 2 * (776 * max C1 3 * S.L + 3) + 4 * (1000 * C2 + 6000000 * max C1 3 ^ 2) * (S.L : ℝ) ^ 4 +
     4 * N * (776 * max C1 3 * S.L + 3) * S.L) / (S.L : ℝ) ^ S.mM
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `E` on the blocks of the given sequence**: for `y ∈ ptsQ` and `μ` with `‖μ‖_{2,Δ(z)} ≤ ν_z`,
 `‖Eμ‖_{2,Δ(y)} ≤ Σ_{z ∈ ptsQ} C_*e^{4δ}K_E e^{-δd(y, z)}ν_z` with `K_E = O(L⁴/L^{m_M})`. -/
 theorem units_iv_E [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))

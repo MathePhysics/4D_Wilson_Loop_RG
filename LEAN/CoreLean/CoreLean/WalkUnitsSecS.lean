@@ -66,8 +66,6 @@ lemma nonneg_of_le_mul_exp {a K e : ℝ} (ha : 0 ≤ a) (h : a ≤ K * e) (he : 
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 25600000 in
 /-- **`lem:walk-units`(iii), `|𝒟F𝒟'λ(x)|` on the given sequence.** -/
 theorem units_iii_DFD_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -227,9 +225,6 @@ theorem units_iii_DFD_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAve
   refine hfr.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hK0)
   exact neg_le_neg (mul_le_mul_of_nonneg_left (dF_cube_ge hM hR hme heM hq (le_refl 0 |>.trans (by norm_num)) y y')
     (by positivity))
-
-
-set_option maxHeartbeats 25600000 in
 /-- **`lem:walk-units`(iii), `|E𝒟'λ(x)|` on the given sequence**, `E = K'(h_□)G'_□h_□`. -/
 theorem units_iii_EDp_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

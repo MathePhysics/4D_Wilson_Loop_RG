@@ -53,9 +53,6 @@ private theorem landau_cutoff_center_comparison {ρ : ℝ} (hρ : 0 ≤ ρ)
   unfold aB
   rw [← pow_succ']
   exact pow_le_pow_right₀ hL hSc
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 -- Sum only the cutoffs nonzero at one of the two tested sites.
 /-- The determining partition transfers cutoff Hölder bounds into the
 uncut local norm, with the number of active blocks uniformly bounded. -/

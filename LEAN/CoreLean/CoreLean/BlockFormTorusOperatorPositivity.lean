@@ -10,9 +10,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxRecDepth 4700 in
-set_option maxHeartbeats 4400000 in
 -- The physical torus operator uses the actual local first remainder identity.
 /-- Positive local inverses and the physical remainder contraction
 give strict positivity of the real vector operator on the torus. -/

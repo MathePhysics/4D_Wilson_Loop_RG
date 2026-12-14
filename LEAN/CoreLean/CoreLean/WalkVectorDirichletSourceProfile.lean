@@ -13,8 +13,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 1800000 in
 -- The application of the clipped kernel uses both Hilbert–Schmidt bounds.
 /-- Physical site bounds for a clipped Green operator applied to a
 covariant divergence of a source supported in one determining block. -/
@@ -266,8 +264,6 @@ theorem vector_laplacian_divpart_as_backward (T : SeqDom)
   have he : a⁻¹ * (h z - h (z + unit _ ν)) = -(a⁻¹ * (h (z + unit _ ν) - h z)) := by ring
   rw [he, neg_smul, neg_smul]
   abel
-
-set_option maxHeartbeats 1800000 in
 -- Each term uses the Green bound for a source supported in a union of blocks.
 open WalkCommutators in
 /-- The divergence part of the vector elliptic commutator gains a
@@ -323,8 +319,6 @@ theorem clipped_vector_elliptic_divergence_bound (T : SeqDom)
     _ = _ := by
       simp only [← Finset.sum_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
-
-set_option maxHeartbeats 2400000 in
 -- The shifted source uses the weighted distance estimate for the expanded block.
 open WalkCommutators in
 /-- The divergence part for a single-block source. The neighboring
@@ -397,8 +391,6 @@ theorem clipped_vector_elliptic_divergence_single (T : SeqDom)
         exact (mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ E)).trans_eq (by dsimp only [E]; ring)
   have ha := (SequenceAverages.a0_pos T).le
   exact hb.trans (mul_le_mul_of_nonneg_left hs (by positivity))
-
-set_option maxHeartbeats 3000000 in
 -- The local sequence is identified with the original sequence on the cutoff support.
 open WalkBridge PartitionUnity WalkCommutators in
 /-- The derivative-source part of the transposed elliptic commutator

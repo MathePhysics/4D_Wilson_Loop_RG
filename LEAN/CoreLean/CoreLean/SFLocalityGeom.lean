@@ -103,8 +103,6 @@ theorem memD_QB (hRM : 2 * (S.L : ℝ) ≤ RMS) {ΩD : Set (Site NF)} (hD : ∀ 
       exact hW _ y' hy'1 ((dinf_triangle _ y y').trans (by omega))
   · have := region_scale S hRM hq x hx
     exact hD _ (S.mem_toDomSeq_Ω.1 ((S.toDomSeq).Ω_anti (by omega) ((S.toDomSeq).mem_sc _)))
-
-set_option maxHeartbeats 3200000 in
 /-- **The cone of a positive bond of a layer of the scale `j ≥ 1` lies in a wide `Ω_D`.** -/
 theorem coneB_QB (hRM : 2 * (S.L : ℝ) ≤ RMS)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)
@@ -169,8 +167,6 @@ theorem coneB_QB (hRM : 2 * (S.L : ℝ) ≤ RMS)
     funext σ; simp [img, qt, ofs]
   rw [hi0] at h0
   exact h0
-
-set_option maxHeartbeats 3200000 in
 /-- **The cone of a point of `𝐁` of the scale `j ≥ 1` lies in a wide `Ω_D`.** -/
 theorem coneP_detB (hRM : 2 * (S.L : ℝ) ≤ RMS)
     (hn : ∀ l, 4 * SequenceAverages.hS S + 4 ≤ nn (SequenceAverages.hS S) S.mT S.k l)

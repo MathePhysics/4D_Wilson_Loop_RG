@@ -37,8 +37,6 @@ local notation "Cube" => (WalkBridge.toScales S hM hR).Idx
 
 noncomputable def scalarWalkLapCoeff (S : SeqDom) (N : ℕ) (δ α C₁ C₂ : ℝ) : ℝ :=
   max 0 (Real.sqrt N * max (Cuw2 S S N δ α C₁ C₂) (8 * Cuw1 S S N δ α C₁ 0))
-
-set_option maxHeartbeats 5100000 in
 -- Outside the clip the output stencil lies at scale zero, so the first-difference bound suffices.
 /-- The Laplacian of the retained scalar factor has order zero
 in every output block, including the exterior fine stencil. -/
@@ -160,8 +158,6 @@ theorem scalar_dirichlet_factor_lap_sup (U : Config N (SequenceAverages.N0 S))
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       ((mul_le_mul_of_nonneg_left (le_max_left _ _) (Real.sqrt_nonneg _)).trans
         (le_max_right 0 _)) (Real.exp_pos _).le) hB
-
-set_option maxHeartbeats 3900000 in
 -- The source is split into blocks before applying the one-block Laplacian estimate.
 /-- The Laplacian of the first retained scalar factor has an
 order-zero block kernel. -/
@@ -228,8 +224,6 @@ theorem scalar_dirichlet_first_lap_sup_blocks (U : Config N (SequenceAverages.N0
     F (hW q hq) hbond ((mem_ptsB hM hR).mp hy) ((mem_ptsB hM hR).mp hz) hx
     (blkPart S.toDomSeq z.1 f) (blkPart_supp S.toDomSeq z.2 f) (nrmB_nonneg _ _) hbd
   exact hh.trans_eq (by dsimp only [c]; ring)
-
-set_option maxHeartbeats 5700000 in
 -- The two output operators use the same convolution of the retained scalar factors.
 /-- The signed first differences and the Laplacian of a retained
 scalar walk satisfy the pointwise estimates at every length. -/

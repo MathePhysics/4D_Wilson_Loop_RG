@@ -33,8 +33,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The commutator with `𝒩`** of a form supported in `Δ(y')`: supported in `Δ(y')`, bounded by `4Na_{j'}^{-2}m₃Λ`. -/
 lemma Ncomm_supp_bd {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (hW : WBound T W) (h : Site (SequenceAverages.N0 T) → ℝ) {m3 : ℝ} (hm3 : 0 ≤ m3)
@@ -117,9 +115,6 @@ lemma Ncomm_supp_bd {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages
         rw [hzero]; simp [Ad]
       rw [h0, SupportCont.hs_zero]
       positivity
-
-
-set_option maxHeartbeats 6400000 in
 /-- **`K'(h)u` as a sum of sources of the form `f + D^*g`** (`lem:walk-factor`(iv), `DeltaS_comm`). -/
 lemma commE_split (U : Config N (SequenceAverages.N0 T))
     (W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -149,8 +144,6 @@ lemma commE_split (U : Config N (SequenceAverages.N0 T))
   simp only [Pi.add_apply, Finset.sum_apply, Pi.zero_apply, map_zero, add_zero, zero_add, hD, hD1]
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib]
   abel
-
-set_option maxHeartbeats 25600000 in
 /-- **`lem:walk-units`(ii), `‖ζE'u‖^{(j)}_β`** in the frame, at the scale `j = j(y)`, with the trivial transports. -/
 theorem holder_Ep_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}

@@ -991,8 +991,6 @@ over the `L²` plaquettes `p_{μν}(x + ie_μ + je_ν)`, `0 ≤ i, j < L`, of th
 def meanP (U : Config N n) (y₀ : Site n) (μ ν : Fin 4) (L : ℕ) (off : ι → Fin 4 → ℤ) : ℝ :=
   (Fintype.card ι : ℝ)⁻¹ * ∑ x, ∑ i ∈ Finset.range L, ∑ j ∈ Finset.range L,
     hs (((plaq U μ ν (ofs y₀ (off x) + i • unit n μ + j • unit n ν) : GLN) : Mat) - 1)
-
-set_option maxHeartbeats 2000000 in
 /-- **`prop:regular-averages`(i)** on the fine torus `T^{(j-1)} = Site n`, `L = 2h + 1`: for the plaquette
 `p'` of the coarse lattice with the first corner `y₀` in the directions `μ ≠ ν`, if the plaquettes of `U`
 with corners in the box `Δ(p')`, the union of the blocks of the four corners of `p'`

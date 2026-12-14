@@ -58,8 +58,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Form" => Fine → Mat
 local notation "Op" => Module.End ℂ Form
-
-set_option maxHeartbeats 4100000 in
 -- Both terms of the cutoff product rule have one power of the output spacing.
 /-- Differentiating one summand of the scalar first approximation
 preserves the exponential profile and gains one inverse spacing. -/
@@ -177,8 +175,6 @@ theorem clipped_scalar_first_factor_Dfw (U : Config N (SequenceAverages.N0 S))
   dsimp only [K, C]
   apply le_of_eq
   ring
-
-set_option maxHeartbeats 3300000 in
 -- The cube and given sequences are identified on the fine stencil.
 /-- Summing the differentiated cube terms costs at most the number of
 retained cutoffs that meet the output block or a nearest neighbor. -/
@@ -325,8 +321,6 @@ theorem block_scalar_green_Dfw_le (T : SeqDom) {G : GaugeGroup N} (hG : G.LieInp
   rw [he, norm_smul, norm_pow, Complex.norm_real,
     Real.norm_of_nonneg (SequenceAverages.a0_pos T).le, mul_assoc]
   exact mul_le_mul_of_nonneg_left (WalkGSeries.norm_piProj_le hG _) (by positivity)
-
-set_option maxHeartbeats 2500000 in
 -- The invertibility proof identifies the compressed inverse with the physical one.
 /-- The physical scalar Dirichlet propagator inherits the global
 forward-gradient bound from the retained walk series. -/

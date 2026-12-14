@@ -13,8 +13,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 2500000 in
 -- Apply the regional result to the same retained-relative-field family at every layer.
 theorem layerAverageLevelData_of_wide_regular_lie (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) (hL : 3 ≤ L) {ε : ℝ} (hε : 0 < ε) :

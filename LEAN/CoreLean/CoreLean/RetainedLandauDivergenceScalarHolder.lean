@@ -36,9 +36,6 @@ private theorem landauScalarHolder_sum_le (V : Config N (SequenceAverages.N0 S))
     exact holderNorm_sum_le S Finset.univ g
   rw [Finset.sum_add_distrib]
   exact add_le_add h₁ (norm_sum_le Finset.univ g)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Sum the uncut inputs by source block and the output in its transported cutoff norm.
 /-- The supported scalar Green response to a physical divergence has
 weighted cutoff Hölder order minus two for value sources of order minus three. -/

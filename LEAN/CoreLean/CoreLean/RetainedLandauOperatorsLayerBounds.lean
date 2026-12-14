@@ -17,9 +17,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "spacing[" p "]" => (a0 S * aB S p)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5500000 in
 -- The same constant works for both retained inverses.
 /-- The physical layer kernels and the pointwise and cutoff minimiser kernels
 follow from the weighted pair and the two determining Green estimates. -/

@@ -151,8 +151,6 @@ theorem admissiblePairOrderLevels_mono (G : GaugeGroup N) (S : SeqDom) (U₀ : C
   · intro l hl x hx hR
     obtain ⟨Z, hZ, hZn⟩ := h.2.2.2 l hl x hx hR
     exact ⟨Z, hZ, hZn.trans (by gcongr)⟩
-
-set_option maxHeartbeats 2000000 in
 -- Feed the raw complex base and its relative moves into the existing order theorem.
 /-- Quantitative levels of the actual move over a small complex base. -/
 theorem admissiblePair_order_levels (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :

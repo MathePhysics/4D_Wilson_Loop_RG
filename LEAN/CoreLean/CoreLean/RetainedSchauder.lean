@@ -87,8 +87,6 @@ def RetainedSchauderTheorem {G : GaugeGroup N} (hG : G.LieInput) (L : ℕ) (c₄
           (m_sf ≤ S.mM ∧ ∃ u : Site (SequenceAverages.N0 S) → Matˣ,
             (∀ x, u x ∈ G.carrier) ∧ U = (RelativeAverage.oneC (N := N)).gauge u)) →
         RetainedSchauderClaims hG ΩD (AverageHolo.moveC U (truncD S (S.ef ⁻¹' ΩD) A)) r β qQ BS
-
-set_option maxHeartbeats 2000000 in
 -- The fine-lattice representation of the precision removes the Lie projection.
 /-- On the retained sites the physical scalar Green operator solves the
 uncompressed equation for a Lie-algebra-valued source. -/
@@ -257,8 +255,6 @@ theorem retained_schauder_block_in_cube
 /-- The common coefficient for transferring the scalar block estimates to the cube. -/
 def retainedSchauderInputConstant (L : ℕ) (r B₀ B'₀ : ℝ) : ℝ :=
   Real.exp (r * (4 * (L : ℝ) * (4 + 2 * L))) * max 1 (max (B₀ * L) B'₀)
-
-set_option maxHeartbeats 2400000 in
 -- Apply the common physical block estimates to the single nonzero source component.
 /-- The scalar value and gradient inputs to the interior estimate. -/
 theorem retained_schauder_cube_input {G : GaugeGroup N} (hG : G.LieInput)

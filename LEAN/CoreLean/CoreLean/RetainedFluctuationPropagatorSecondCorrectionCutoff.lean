@@ -24,9 +24,6 @@ set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 /-- Cutoff Hölder gain for the vector response to the transposed
 gauge projection of a weighted source of order minus three. -/
 theorem retainedFluctuation_PcalT_cutoff {G : GaugeGroup N} (hG : G.LieInput)
@@ -136,9 +133,6 @@ theorem retainedFluctuation_PcalT_cutoff {G : GaugeGroup N} (hG : G.LieInput)
     _ ≤ _ := by
       rw [mul_add]
       exact (add_le_add h₀ h₁).trans_eq (by dsimp only [K, H, L₄, Z]; ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1700000 in
 /-- The actual projected quadratic source has order minus three in the
 physical weights and gives the same vector Green response. -/
 theorem retainedFluctuation_delta2pi_projected_source {G : GaugeGroup N} (hG : G.LieInput)

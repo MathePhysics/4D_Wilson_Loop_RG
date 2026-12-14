@@ -35,8 +35,6 @@ lemma commE_sub {n : ℕ} [NeZero n] (Sd : Blocks.DomSeq n) (U : Config N n) (W 
     funext w; simp only [hmul, Pi.sub_apply, smul_sub]
   simp only [commE, map_sub, hm, Pi.sub_apply, smul_sub]
   abel
-
-set_option maxHeartbeats 51200000 in
 /-- **`lem:walk-units`(ii), `ζE'λ` on the given sequence**, with the transports of `𝐔`, at the scale `j(y)`. -/
 theorem units_ii_Ep_S [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

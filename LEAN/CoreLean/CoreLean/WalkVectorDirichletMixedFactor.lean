@@ -17,8 +17,6 @@ local notation "Op" => Module.End ℂ Forms
 set_option quotPrecheck false in
 local notation "block(" T "," y ")" =>
   (Blk (T).toDomSeq ((T).toDomSeq.sc y) y : Set (Site (SequenceAverages.N0 T)))
-
-set_option maxHeartbeats 1900000 in
 -- The block spacing ratio uses part of the kernel decay.
 /-- The geometric hypotheses in the mixed cutoff estimate follow from the
 block distance and its summability. A single lattice shift needs only
@@ -122,8 +120,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 variable {G : GaugeGroup N} (hG : G.LieInput)
-
-set_option maxHeartbeats 2400000 in
 -- The differentiated output cutoff can be nonzero only on the nearest-neighbour stencil.
 /-- The mixed physical (L^2) estimate for an active retained walk factor.
 The actual partition-of-unity cutoff satisfies the scale bound at all

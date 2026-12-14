@@ -117,8 +117,6 @@ theorem ZN_bound [NeZero N] {z z' : Site NF} (hz' : (dinf z' z : ℝ) ≤ 2 * (S
         gcongr
         exact hp.trans (by gcongr)
     _ = _ := by ring
-
-set_option maxHeartbeats 1000000 in
 /-- **The bound of `Δ_𝐔u`** at a site `z ∈ Δ(y) ∩ Ω_D` when `g = 0`. -/
 theorem lap_bound [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {y z : Site NF} (hy : y ∈ detB S.toDomSeq)
     (hz : z ∈ Blk S.toDomSeq (jj y) y) (hzD : z ∈ ΩD) {z' : Site NF}

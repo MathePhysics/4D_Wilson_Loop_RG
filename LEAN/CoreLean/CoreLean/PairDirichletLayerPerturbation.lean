@@ -36,8 +36,6 @@ theorem scaledLayerAverageGreenEntry_sub (V : Config N (SequenceAverages.N0 S))
       scaledLayerAverageGreenEntry S V F c p Z - scaledLayerAverageGreenEntry S V H c p Z := by
   classical
   simp [scaledLayerAverageGreenEntry, map_sub, smul_sub]
-
-set_option maxRecDepth 4096 in
 /-- The first-order perturbation of each scaled layer entry for a small
 supported current. -/
 theorem retained_dirichlet_Gpi_scaled_layer_entry_sub_le {G : GaugeGroup N} (hG : G.LieInput)

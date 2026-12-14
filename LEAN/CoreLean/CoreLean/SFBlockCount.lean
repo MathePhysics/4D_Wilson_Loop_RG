@@ -62,8 +62,6 @@ lemma near_scale_two (hRM : 8 * (S.L : ℝ) ^ 2 ≤ RMS) {y' z : Site NF}
 /-- The blocks which meet the cube `|z - y'|_∞ ≤ 2a_{j(y')}`. -/
 def nearB (y' : Site NF) : Finset (Site NF) :=
   (detB S.toDomSeq).filter fun w => ∃ z ∈ Blk S.toDomSeq (jj w) w, (dinf z y' : ℝ) ≤ 2 * (S.L : ℝ) ^ jj y'
-
-set_option maxHeartbeats 1600000 in
 /-- **The number of the blocks near a point of `𝐁`**: at most `16(L + 3)⁴L⁴`. -/
 theorem card_blocks_near (hRM : 8 * (S.L : ℝ) ^ 2 ≤ RMS) (y' : Site NF) :
     ((nearB S y').card : ℝ) ≤ 16 * ((S.L : ℝ) + 3) ^ 4 * (S.L : ℝ) ^ 4 := by

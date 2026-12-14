@@ -30,9 +30,6 @@ private def epsAux (β : Beta) : Eps :=
 
 private def epsRough (β : Beta) : Eps :=
   ⟨(betaAux β).val, by dsimp only [betaAux]; constructor <;> linarith only [β.property.1, β.property.2]⟩
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 17500000 in
 -- A single smaller exponential rate pays for all physical spacing conversions.
 /-- The corrected fine and layer kernels satisfy clause (iii) with
 coefficients uniform over the sequences and wide configurations. -/

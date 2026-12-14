@@ -57,9 +57,6 @@ theorem retained_walk_product_geometry (S : SeqDom) (m₀ e₀ e : ℕ)
     omega
   · rw [Nat.cast_mul, Nat.cast_pow]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hR) (by positivity)
-
-set_option maxRecDepth 7000 in
-set_option maxHeartbeats 6500000 in
 /-- The concrete Dirichlet series and the scalar and vector Hölder
 estimates have common boundary and size thresholds on one configuration.
 The vector constants have the prescribed lower bounds in terms of the

@@ -19,8 +19,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 3200000 in
 -- The cutoff selects the intermediate output blocks of the projection.
 open scoped Classical in
 private theorem transposed_projection_comp
@@ -83,8 +81,6 @@ private theorem transposed_projection_comp
   change H (F (H (HL (blkI S I) (A (HL (blkI S Yi) v))))) =
     H (F (H (A (HL (blkI S Yi) v))))
   rw [hcut]
-
-set_option maxHeartbeats 2800000 in
 open scoped Classical in
 /-- Compose the clipped Green kernel with an already assembled directed
 vector projection difference. The input mask restricts its source blocks. -/
@@ -148,8 +144,6 @@ theorem vector_transposed_projection_difference_of_BB
     exact hh
   simpa only [show 32 * Real.sqrt N * (b / 4) * Bv = 8 * Real.sqrt N * b * Bv by ring]
     using h hRestricted
-
-set_option maxHeartbeats 3200000 in
 -- The cutoff selects the intermediate output blocks of the projection difference.
 open scoped Classical in
 /-- The transposed projection-difference contribution has block order
@@ -186,8 +180,6 @@ theorem vector_transposed_projection_difference_bound
   exact transposed_projection_comp hM hR hme heM hD hG U hM3 q hq _ Yi
     hBv hb hρ hε hsum hρv hkernel
     (vector_dirichlet_projection_difference_BB hM hR hme heM hD hG U q hq _ Yi hb hproj)
-
-set_option maxHeartbeats 2700000 in
 -- The scalar estimate spends part of its decay crossing the gap to the cutoff.
 open scoped Classical in
 /-- The global projection term for exterior sources in the transposed
@@ -257,8 +249,6 @@ theorem vector_transposed_projection_exterior_bound
     ring
   rw [he] at hc
   exact hc
-
-set_option maxHeartbeats 2200000 in
 -- The exterior block mask commutes with the Lie projection on retained bonds.
 /-- On exterior inputs the actual transposed factor is the elliptic
 term plus the global projection term. The local projection term
@@ -310,8 +300,6 @@ theorem vector_factor_transposed_exterior
   change H (F (-(H (A (O J)) - A (H (O J))) + H (P (O J)) - Q (H (O J)))) =
     -(H (F (H (A (O J)) - A (H (O J))))) + H (F (H (P (O J))))
   simp only [hzero, map_zero, sub_zero, map_add, map_neg]
-
-set_option maxHeartbeats 2400000 in
 -- Keep the three estimated terms in the same order as the transposed identity.
 /-- The actual transposed factor on retained input splits into the
 elliptic term, the projection difference, and the local commutator. -/

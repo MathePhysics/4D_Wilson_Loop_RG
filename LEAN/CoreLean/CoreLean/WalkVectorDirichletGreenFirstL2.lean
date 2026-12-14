@@ -19,8 +19,6 @@ local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3500000 in
 /-- The inverse-spacing Neumann profile cancels the intermediate source
 spacing of the first approximation. This leaves the physical spacing
 of the input block in the first-gradient estimate. -/
@@ -130,8 +128,6 @@ theorem vector_dirichlet_green_gradient_l2_of_remainder
 
 
 open SequenceSymmetry ConcretePairing PairConcrete CriticalSequence
-
-set_option maxHeartbeats 3500000 in
 /-- The first source-gradient bound follows from symmetry of the actual
 compressed inverse and the first output bound with the opposite sign. -/
 theorem vector_dirichlet_green_source_gradient_l2_of_remainder

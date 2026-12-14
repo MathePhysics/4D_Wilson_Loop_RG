@@ -584,8 +584,6 @@ private theorem admissibleTransportDomain_of_local_levels (G : GaugeGroup N) (S 
   refine (norm_adjoint_of_small_exp Z _ (hZn.trans hSmallF)).trans ?_
   have hi := (norm_le_pi_norm _ i).trans (hSlack x)
   linarith
-
-set_option maxHeartbeats 1800000 in
 -- Elaborating the relative-average chart transfer uses the dependent site types of the fine lattice.
 /-- The quantitative covariance chart and size estimates hold for one
 uniform small-field radius. -/

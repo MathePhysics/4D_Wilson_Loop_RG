@@ -12,9 +12,6 @@ noncomputable section
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxRecDepth 5600 in
-set_option maxHeartbeats 5300000 in
 -- Use the common weighted Landau data at the fixed exponents of the pointwise proof.
 /-- The fluctuation propagator theorem, with uniform constants and the
 three conclusions at every admissible wide pair. -/

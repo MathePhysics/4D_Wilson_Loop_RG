@@ -144,7 +144,6 @@ theorem regCovField_truncD (G : GaugeGroup N) {D : Set (Site (SequenceAverages.N
       rw [truncD_of_mem h₁, truncD_of_mem h₂]
       exact hA.difference i μ ν x h₁ h₂ hx hxμ hxν hxμν
 
-set_option maxHeartbeats 2400000 in
 /-- The strict scalar remainder estimate and Neumann series with
 wide-class regularity in the Dirichlet regularity region and covariant
 perturbation bounds near the domain. -/

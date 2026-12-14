@@ -49,8 +49,6 @@ lemma bc_of_mem_blk {n : ℕ} [NeZero n] (S : Blocks.DomSeq n) {y x : Site n} (h
 lemma norm_le_sqrt_hs (Z : Mat) : ‖Z‖ ≤ Real.sqrt N * hs Z := opNorm_le_sqrt_mul_hs Z
 
 variable [NeZero N]
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-factor`(iii) at one site, in the frame of `ScalarHyp`.** -/
 theorem factor_site {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → GLN} {η : ℝ}
@@ -157,8 +155,6 @@ def Kfac (T : SeqDom) (N : ℕ) (δ α₁ m1 m2 m3 : ℝ) (j : ℕ) : ℝ :=
     m2 * (Real.sqrt N * (Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * j)))) +
   ((T.L : ℝ) ^ (2 * j))⁻¹ * (m3 * (Real.sqrt N * ((2 * Real.sqrt N) * ((2 * Real.sqrt N) *
       (Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * j))))))
-
-set_option maxHeartbeats 3200000 in
 /-- **`lem:walk-factor`(iii) at one site for every argument**, in the frame of `ScalarHyp`: the sum over the blocks of
 the bounds of `factor_site`. -/
 theorem factor_frame {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
@@ -226,8 +222,6 @@ lemma commE_gauge {S : SeqDom} (U U' : Config N (SequenceAverages.N0 S)) (W W' :
   simp only [commE]
   rw [hmul_AdL0, e, e]
   simp only [SFCov.AdL0_apply, Ad_sub, Ad_smul]
-
-set_option maxHeartbeats 1600000 in
 /-- **The factor of the walks of the given sequence at `𝐔` is that of the local sequence at `V`**, conjugated by the
 gauge transformation, at a site of the Dirichlet domain where the scales agree. -/
 theorem factor_U {S : SeqDom} (D : LocalSpec S) (ΩD : Set (Site (SequenceAverages.N0 S)))
@@ -295,8 +289,6 @@ lemma consts_nonneg {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) →
         ((T.L : ℝ) ^ (T.toDomSeq).sc y * 1) < 0 :=
       mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hc hE) (by positivity)
     linarith
-
-set_option maxHeartbeats 3200000 in
 /-- **`G'λ` at a site for every argument**, in the frame of `ScalarHyp`: the sum over the blocks of the bounds `values`. -/
 theorem values_frame {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → GLN} {η : ℝ}

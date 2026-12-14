@@ -63,9 +63,6 @@ private lemma correctionLap_mem_lie {S : SeqDom} {G : GaugeGroup N} (hG : G.LieI
     exact G.smul_mem_lie (hG.add_mem _
       (GaugeGroup.Ad_mem_lie (hU μ x) (hLam _)) _ (G.neg_mem_lie (hLam x))) _
   exact BlockFormDirichlet.LayerBump.divergence_mem_lie S hG U₀ hU (D0 (aC S) U₀ lam) hGrad
-
-set_option maxHeartbeats 2600000 in
-set_option maxRecDepth 4096 in
 /-- Solve the actual correction, assuming the quantitative site-factor remainder for the
 same supported data. The radius satisfies the manuscript contraction inequalities. -/
 theorem gaugeCorrectionAssembly_with_residual (S : SeqDom) {G : GaugeGroup N} (hG : G.LieInput)

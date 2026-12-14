@@ -100,9 +100,6 @@ theorem landauLocalScalarNorm_value_le (V : Config N (SequenceAverages.N0 S))
     (sSup (landauCubeValues p u) + sSup (landauCubeTerms V p β u)))).bddAbove y
   exact (mul_le_mul_of_nonneg_left (hValue.trans (le_add_of_nonneg_right hTerm))
     (mul_nonneg (hw y) (Real.rpow_nonneg (mul_nonneg (a0_pos S).le (aB_pos S y).le) _))).trans hAt
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2700000 in
 -- Bound both local suprema, then put them back under the same weight.
 /-- The scalar local norm of a linear combination is bounded by the
 corresponding linear combination with absolute coefficients. -/
@@ -172,9 +169,6 @@ theorem landauLocalScalarNorm_combo_le (V : Config N (SequenceAverages.N0 S))
     _ = ‖a‖ * (W * (P u + H u)) + ‖b‖ * (W * (P v + H v)) := by ring
     _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (hAt u) (norm_nonneg _))
       (mul_le_mul_of_nonneg_left (hAt v) (norm_nonneg _))
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3200000 in
 -- Apply the projection bound only to the two scalar arguments in the supported formula.
 /-- Assemble the actual `ψ_s` estimate of clause (iii) from the local
 commutator and scalar value and divergence responses. -/

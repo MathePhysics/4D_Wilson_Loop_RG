@@ -36,8 +36,6 @@ def retainedLandauGaugeGreenMajorant (L : ℕ) (ρ B C Bβ B'₀ c : ℝ) : ℝ 
   let Kψ := (1 + 12 * (L : ℝ)) * (Real.exp (ρ * (8 * L + 2)) * Bcut * B^2 + H)
   let Cg := (L : ℝ)^ (4 : ℝ) * max (768 * Bβ * (1 + Z)) (2 * B'₀) * c
   B + Cg * Kψ
-
-set_option maxHeartbeats 1800000 in
 -- Compare the positive factors in the checked first-order coefficient.
 /-- The checked first-order coefficient is bounded uniformly over the allowed weights. -/
 theorem dirichletFirstOrderCoefficient_le_landau_majorant (S : SeqDom)
@@ -50,8 +48,6 @@ theorem dirichletFirstOrderCoefficient_le_landau_majorant (S : SeqDom)
   dsimp only
   conv_rhs => rw [← mul_one (12 * (S.L : ℝ))]
   gcongr <;> first | linarith | positivity
-
-set_option maxHeartbeats 1800000 in
 -- The full coefficient has one copy of each projected quadratic order.
 /-- A uniform upper bound for the full correction coefficient when the
 transposed current bound is a fixed multiple of the original current bound. -/

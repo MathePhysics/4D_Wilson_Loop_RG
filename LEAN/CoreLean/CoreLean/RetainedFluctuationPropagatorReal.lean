@@ -24,7 +24,6 @@ def retainedFluctuationFinePrecision {G : GaugeGroup N} (hG : G.LieInput)
   let P := piF1 hG (S.ef ⁻¹' ΩD)
   P ∘ₗ dirichletG1Operator hG ΩD V J ∘ₗ P
 
-set_option maxRecDepth 4096 in
 /-- The inverse relation in both orders, with identity on supported fields. -/
 theorem retainedFluctuationFinePrecision_green {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -47,8 +46,6 @@ theorem retainedFluctuationFinePrecision_green {G : GaugeGroup N} (hG : G.LieInp
     rw [hFP]
     exact cinv_T_P hP hFine A
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- The imaginary part of a supported inverse solution has zero image under the real precision.
 /-- A real-preserving supported precision has a real-preserving Green inverse. -/
 theorem retainedFluctuation_cinv_mem_real {G : GaugeGroup N} (hG : G.LieInput)
@@ -94,7 +91,6 @@ theorem retainedFluctuation_cinv_mem_real {G : GaugeGroup N} (hG : G.LieInput)
   rw [hF, hv0, smul_zero, add_zero]
   exact huR
 
-set_option maxRecDepth 4096 in
 /-- The corrected covariance's fine Green factor preserves real
 supported forms when its precision does. -/
 theorem retainedFluctuation_green_mem_real {G : GaugeGroup N} (hG : G.LieInput)
@@ -106,7 +102,6 @@ theorem retainedFluctuation_green_mem_real {G : GaugeGroup N} (hG : G.LieInput)
     (∀A ∈ X, T A ∈ X) → ∀ A ∈ X, F A ∈ X :=
   retainedFluctuation_cinv_mem_real hG ΩD V (dirichletG1Operator hG ΩD V J) hFine
 
-set_option maxRecDepth 4096 in
 /-- Symmetry transfers from the Green inverse to its supported precision. -/
 theorem retainedFluctuationFinePrecision_symm {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -128,8 +123,6 @@ theorem retainedFluctuationFinePrecision_symm {G : GaugeGroup N} (hG : G.LieInpu
     _ = pairForm1 (aC S) (P A) (T A') := by rw [hInv]
     _ = _ := by rw [CriticalSequence.piF1_symm, hPT]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- Drop the two constraint terms before invoking the physical compression.
 /-- On constrained supported fields the physical precision in the
 Gaussian density is the fine inverse precision in the physical pairing. -/
@@ -147,8 +140,6 @@ theorem retainedFluctuation_precision_pair_of_constraints {G : GaugeGroup N} (hG
   simp only [retainedFluctuationFinePrecision, LinearMap.comp_apply, hB, hT]
   rw [← CriticalSequence.piF1_symm, hA]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2100000 in
 -- Off the retained set only the fine-scale rows can occur.
 /-- The full vector average vanishes when its retained compression does
 and the field is supported and the retained rows are Lie-valued. -/
@@ -186,7 +177,6 @@ theorem retainedFluctuation_rawQ_zero {G : GaugeGroup N} (hG : G.LieInput)
     rw [Set.indicator_of_notMem hxb] at hv
     exact hv.symm
 
-set_option maxRecDepth 4096 in
 /-- The scalar remainder absorbs its input compression. -/
 theorem retainedFluctuation_RsD_piF0 {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (f : Scalars) :
@@ -202,7 +192,6 @@ theorem retainedFluctuation_RsD_piF0 {G : GaugeGroup N} (hG : G.LieInput)
   change P (P f) - Xop (piB S hG dom) F Q Qs (P f) = P f - Xop (piB S hG dom) F Q Qs f
   rw [piF0_idem, Xop_apply, Xop_apply, hFP]
 
-set_option maxRecDepth 4096 in
 /-- The constrained physical pairing, expressed using the real retained
 fluctuation space instead of the two constraints on ambient forms. -/
 theorem retainedFluctuation_precision_pair_real {G : GaugeGroup N} (hG : G.LieInput)
@@ -224,8 +213,6 @@ theorem retainedFluctuation_precision_pair_real {G : GaugeGroup N} (hG : G.LieIn
   exact retainedFluctuation_precision_pair_of_constraints hG ΩD V J A.1 B.1 hPA hPB
     (retainedFluctuation_rawQ_zero hG ΩD V B.1 hRM hMargin hPB (hLie B.1 B.2.1.1) hQ) hR'
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Use the retained inverse equivalence between the two real supported spaces.
 /-- The real covariance has the constrained range. Its quadratic form
 and source term agree with those of the precision inner product on that
@@ -269,7 +256,7 @@ theorem retainedFluctuation_real_range_and_form {G : GaugeGroup N} (hG : G.LieIn
       have hInv : T (F (Pt A)) = P₁ (Pt A) :=
         (retainedFluctuationFinePrecision_green hG ΩD V J hFine (Pt A)).1
       calc
-        _ = B x (T (F (Pt A))) := by rw [hFCt]; rfl
+        _ = B x (T (F (Pt A))) := by rw [hFCt, LinearMap.comp_apply]
         _ = B x (P₁ (Pt A)) := by rw [hInv]
         _ = B (P₁ x) (Pt A) := (CriticalSequence.piF1_symm hG _ _ _ _).symm
         _ = B x (Pt A) := by rw [hPX (hZX hx)]

@@ -20,8 +20,6 @@ local notation "Torus" => Tor (ellT S.L S.mT)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "Green[" hG "," ΩD "," U "]" =>
   GsD S hG (fun _ => True) logM U 1 (S.ef ⁻¹' ΩD) (aC_ne S)
-
-set_option maxHeartbeats 1200000 in
 /-- Use the value and gradient parts of the same global Green bound. -/
 theorem retained_pair_green_field_norm (hG : G.LieInput) {ΩD : Set Torus} {V : Cfg} {r B : ℝ}
     (h : RetainedGlobalGreenClaims hG ΩD V r B) :
@@ -45,9 +43,6 @@ theorem retained_pair_green_field_norm (hG : G.LieInput) {ΩD : Set Torus} {V : 
   have hi := (retained_pair_disc_weighted_value_iff w (-2) _ _).1 (hGrad i.1) i.2 x
   rw [vectorSignedDiff_apply] at hi
   exact hi
-
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 2300000 in
 /-- Apply the Schwarz bound at radius `cz / α`, including the constant
 disc when the regularity size is zero. -/
 theorem retained_pair_schwarz_of_relative (hG : G.LieInput) (ΩD : Set Torus) (V : ℂ → Cfg)

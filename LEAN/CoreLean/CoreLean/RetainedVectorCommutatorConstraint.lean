@@ -13,8 +13,6 @@ noncomputable section
 variable {S : SeqDom} {N : ℕ} [NeZero N]
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxHeartbeats 900000 in
 -- Elaborate the physical spacing in the constraint commutator formula.
 /-- The physical averaging constraint costs the inverse spacing of the
 input bond. The kernel witness may be enlarged to at least sixteen. -/

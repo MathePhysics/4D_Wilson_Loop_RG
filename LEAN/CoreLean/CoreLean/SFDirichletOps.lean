@@ -149,8 +149,6 @@ lemma extBL_RpL_unblk (ΩD : Set (Site NF)) (u : L2 (BD S ΩD) (VS N 1)) :
   · rw [dif_neg hy]
     have hyD : y ∉ BD S ΩD := fun h => hy ((BD_sub S ΩD) h)
     simp only [unblkL, LinearMap.coe_mk, AddHom.coe_mk, extBD, dif_neg hyD]
-
-set_option maxHeartbeats 3200000 in
 open scoped Classical in
 /-- **`P_D = πP_fine` for a Dirichlet domain** (bridge (B3) for the projection): at `𝐔 = e^{iX}`, `𝖺 = 1`, if the maps
 `Ad` of the links and of the transports commute with `π`, and the compressed kernel of `Δ'_𝖺(𝐔)` on `Ω_D` and `T̂` on
@@ -322,8 +320,6 @@ lemma piF1_D0L_mask [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config 
     have e2 : D0L 1 U g μ x = Dfw 1 U μ g x := by simp [D0L_apply, D0]
     rw [e1, e2, hagree, Dfw_comm_pi S hG U hU μ g x, piProj_idem]
   · simp only [piF1, LinearMap.coe_mk, AddHom.coe_mk, Set.indicator_of_notMem hx]
-
-set_option maxHeartbeats 3200000 in
 /-- **`G_D = a₀²cinv π_DT_D(𝐔)`** (bridge (B3) for `G` with the domain `Ω_D`, `𝖺 = 1`): with the hypotheses of `PsD_eq`
 and links in `G^c`, `π_DΔ_{𝖺,D}π_D = a₀^{-2}π_DT_D(𝐔)π_D` (the projection term by `PsD_eq` and `piF1_D0L_mask`), so the
 compressed inverses agree up to `a₀²`. -/
@@ -384,8 +380,6 @@ theorem GsD_eq [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 → Si
   rw [show cinv π₁ (DeltaAD S hG (fun _ => True) (fun W => LogM (W : Matrix (Fin N) (Fin N) ℂ)) (cfgX X) 1 ΩD ha) =
       cinv π₁ ((a ^ 2)⁻¹ • TUD S hG X (Wf S (cfgX X)) ΩD (QOpc S X)) by unfold cinv; rw [hk],
     cinv_smul _ _ hP ha2, inv_inv]
-
-set_option maxHeartbeats 3200000 in
 /-- **(Dirichlet domain `Ω_D`)** The operators of the concrete layer at a small field, on the torus** (bridges (B2), (B3), `𝖺 = 1`): there is
 `c > 0` such that for a regular field `X` with values in `𝔤^c`, `α₁L < c`, `G ⊂ G^c`, and the hypotheses `ScalarHyp`
 of the fine model at the transports `W_𝐔` with the smallness of `block_inverse`,

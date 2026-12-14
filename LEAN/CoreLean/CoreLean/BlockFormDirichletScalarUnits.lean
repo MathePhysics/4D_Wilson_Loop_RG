@@ -31,8 +31,6 @@ theorem scalar_pair_star_nonneg_and_null (S : SeqDom)
   have hz := (Finset.sum_eq_zero_iff_of_nonneg (fun y _ => hterm y)).mp hsum z (Finset.mem_univ z)
   have hh := (mul_eq_zero.mp hz).resolve_left hWeight.ne'
   exact eq_zero_of_hs (by simp [hs, hh])
-
-set_option maxHeartbeats 3000000 in
 -- The scalar energy splits into the two weighted sums of squares.
 /-- The real scalar energy is nonnegative, and zero energy forces
 the scalar operator to vanish on the form. -/
@@ -126,8 +124,6 @@ theorem scalar_energy_nonneg_and_null (S : SeqDom)
       rw [hD0, hConstraint, map_zero, add_zero]
     exact hAz
   exact hNull
-
-set_option maxHeartbeats 2700000 in
 -- The scalar energy is evaluated in the weighted pairing of the physical lattice.
 /-- At unitary transports, a scalar compression of an invertible torus
 operator is invertible. The scalar energy of a zero compression forces
@@ -189,8 +185,6 @@ theorem scalar_dirichlet_unit_of_torus (S : SeqDom) {G : GaugeGroup N} (hG : G.L
     rw [hIv, hAz, map_zero] at h
     exact hxv.trans h.symm
   exact (Module.End.isUnit_iff _).mpr ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
-
-set_option maxHeartbeats 1900000 in
 -- Move one scalar inverse and the scalar average through the weighted pairings.
 /-- The compressed block form evaluated against adjoint data is the
 scalar energy of the inverse applied to the transposed average. -/
@@ -221,8 +215,6 @@ theorem block_pair_eq_scalar_energy (S : SeqDom) {G : GaugeGroup N} (hG : G.LieI
     _ = pairForm0 (aC S) (Qs (starB μ)) (F (F (Qs μ))) := Gp_symm S hG d hK _ _
     _ = pairB S N (starB μ) (Mop F Q Qs μ) := QpseqStar_spec S _ _ _ _ _
     _ = _ := wpair_symm _ _ _
-
-set_option maxHeartbeats 3600000 in
 -- The data pairing and the scalar pairing carry different physical weights.
 /-- Once the scalar inverse exists, the compressed data inverse
 exists for unitary averaging transports. The quadratic form is the

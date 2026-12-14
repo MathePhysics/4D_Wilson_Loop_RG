@@ -21,8 +21,6 @@ set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) V 1 (S.ef ⁻¹' ΩD) (PairConcrete.aC_ne S)
-
-set_option maxHeartbeats 2500000 in
 -- Use the same weighted block sum for each output component, with or without a derivative.
 /-- The retained physical vector Green operator gains two orders in
 its values and one order in either signed first derivative. -/

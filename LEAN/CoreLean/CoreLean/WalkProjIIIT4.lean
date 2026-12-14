@@ -74,7 +74,6 @@ theorem L4_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Seq
     (fun y _ => mul_nonneg hbD (zpow_pos (aB_pos S y) _).le)
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The first part of the fourth term** `1_□𝒟G'Q'^*(1 - χ)CQ'G'1_Y`: the outputs of `(1 - χ)CQ'G'1_Y` lie outside
 `□`, at the distance at least `D` from `Y`. -/
 theorem T4a_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -128,7 +127,6 @@ theorem T4a_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (Se
   exact BB_blk_out (Xo := inF hM hR (q := q)) r4
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The second part of the fourth term** `1_□𝒟G'Q'^*χC(1 - χ)Q'G'1_Y`: the outputs of `(1 - χ)Q'G'1_Y` lie outside
 `□`, at the distance at least `D` from `Y`. -/
 theorem T4b_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -189,7 +187,6 @@ open scoped Classical in
 def outF : Finset (Bp S) := Finset.univ.filter fun y => inC hM hR (q := q) y.1 = 0
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **The case of one point outside `□`**: `1_{𝐁∖□}𝒟P1_Y`, by (i) and the gain from the distance `D` between `Y` and
 the sites outside `□`. -/
 theorem outP_BB [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))

@@ -80,8 +80,6 @@ lemma Ncon_congr {N n : ℕ} [NeZero n] (S1 S2 : Blocks.DomSeq n) (hL : S1.L = S
   have hb : bc S1 x = bc S2 x := by simp only [bc, hsc, hL]
   have hW' : W1 (bc S1 x) = W2 (bc S2 x) := funext hW
   rw [Ncon_eq_F, Ncon_eq_F, hW', hsc, hL, hb]
-
-set_option maxHeartbeats 3200000 in
 /-- **`Δ'_𝖺` of the fine model of the local sequence has the value of the given one at a site where the scales
 agree**, for every argument. -/
 theorem DeltaS_local_eq {N : ℕ} (U : Config N (SequenceAverages.N0 S)) (f : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)

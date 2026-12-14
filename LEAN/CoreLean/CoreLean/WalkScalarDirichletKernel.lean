@@ -83,8 +83,6 @@ variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Form" => Fine → Mat
-
-set_option maxHeartbeats 3600000 in
 -- The source cutoff identifies the local blocks with the given sequence.
 /-- Transfer a local scalar kernel acting on a cutoff source to a profile
 on the determining blocks of the given sequence. -/
@@ -166,8 +164,6 @@ theorem clipped_scalar_cube_profile
       (neg_le_neg (mul_le_mul_of_nonneg_left
         (dF_cube_ge hM hR hme heM hqt (r := 0) (by norm_num) y z) (by positivity))))
   simpa only [Λ, one_mul] using hsum
-
-set_option maxHeartbeats 3600000 in
 -- The cutoffs make the block centres in the two sequences agree wherever used.
 /-- Pointwise bound for a summand of the first scalar approximation with
 the clipped local Green operator and the retained cutoff. -/
@@ -213,8 +209,6 @@ theorem clipped_scalar_first_factor (U : Config N (SequenceAverages.N0 S))
   change ‖(h x : ℂ) • Gp' T.toDomSeq U (Wf T U) D (hmul h f) x‖ ≤ _
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hm.1]
   exact (mul_le_of_le_one_left (norm_nonneg _) hm.2).trans hG
-
-set_option maxHeartbeats 2200000 in
 -- The local inverse is converted through the dependent cube sequence.
 /-- The first scalar approximation maps a source profile to the same
 profile times the square of the spacing at the output. -/

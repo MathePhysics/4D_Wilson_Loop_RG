@@ -318,7 +318,6 @@ lemma length_lpath {h : ℕ} (y : Site n) (κ : Fin 4) (off : ι → Fin 4 → �
   simp only [lpath, List.length_append, length_rv, length_segZ, Int.natAbs_natCast]
   omega
 
-set_option maxHeartbeats 4000000 in
 /-- **`lem:average`(vi)** on the lattice: for a `G`-valued `U` whose loops of `c = (y, y + Le_μ)` are within
 `c₀` of `id` (as in (v)) and the forms `B = aA` with `‖B‖_∞ < c₀/L`:
 1. the loops of `𝐔_B = e^{iB}U` are within `min(r_G, ½)/2 ≤ ¼` of `id`, in the domain of `Log`;
@@ -438,25 +437,34 @@ theorem average_analytic (G : GaugeGroup N) (hG : IsClosed G.mats) :
         ((moveC U B).hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ))) x Γ Γ') := fun x Γ Γ' => by
       rw [loop_eq_hol]; exact (hchart x Γ Γ').1
     simp only [hall, implies_true, ↓reduceIte]
-    congr 2
-    unfold Average.beta betaLog
-    simp only [loop_eq_hol, (hchart _ _ _).2]
+    have hb : Average.beta G.chartLog (fun x Γ => (moveC U B).hol (stair y (off x) (ord x Γ) 0))
+        (fun x => (moveC U B).hol (segZ μ (ofs y (off x)) ((2 * h + 1 : ℕ) : ℤ)))
+        (fun x Γ' => (moveC U B).hol (stair (ofs y (Pi.single μ ((2 * h + 1 : ℕ) : ℤ))) (off x) (ord x Γ') 0))
+        ((moveC U B).hol (segZ μ y ((2 * h + 1 : ℕ) : ℤ))) = betaLog (moveC U B) y μ (2 * h + 1) off ord := by
+      unfold Average.beta betaLog
+      simp only [loop_eq_hol, (hchart _ _ _).2]
+    rw [hb]
   · -- `β_c ∈ 𝔤^c` and the values in `G^c`
     intro hGl B hB hBC
     have hterm : ∀ x Γ Γ', (1 / Complex.I : ℂ) •
         LogM (((moveC U B).hol (lpath y μ (2 * h + 1) off ord x Γ Γ') : GLN) : Mat) ∈ G.lieC := by
       intro x Γ Γ'
       obtain ⟨l, hln, hlC, hlB, hll, he⟩ := hEbd B hB x Γ Γ'
-      have h512 : 512 * l.length * ‖B‖ ≤ 1 := by nlinarith
+      have h512 : 512 * l.length * ‖B‖ ≤ 1 := by
+        have e : 512 * (l.length : ℝ) * ‖B‖ = 512 * ((l.length : ℝ) * ‖B‖) := by ring
+        rw [e]; linarith only [hlB, hρh]
       obtain ⟨ZE, hZEC, hZEe, hZEn⟩ := exists_exp_prod_lieC hGl l (norm_nonneg _) hln (hlC hBC) h512
-      have hZE : ‖ZE‖ ≤ 12 * (ρ0 / 2048) := by nlinarith
+      have hZE : ‖ZE‖ ≤ 12 * (ρ0 / 2048) := by
+        have e : 2 * (l.length : ℝ) * ‖B‖ = 2 * ((l.length : ℝ) * ‖B‖) := by ring
+        linarith only [hZEn, e, hlB]
       obtain ⟨X, hX, hXn, hXe, -, -⟩ := hch _ (hU.hol_mem _) ((hloops x Γ Γ').trans (by linarith))
       have hX3 := (ChartBounds.chart_iii hX.1 hXn.le).2.1
       rw [hXe] at hX3
       have hXs : ‖X‖ ≤ Real.pi / 2 * (ρ0 / 2048) :=
         hX3.trans (mul_le_mul_of_nonneg_left (hloops x Γ Γ') (by positivity))
       have hpi := Real.pi_lt_d2
-      have hXs' : ‖X‖ ≤ 2 * (ρ0 / 2048) := hXs.trans (by nlinarith)
+      have hXs' : ‖X‖ ≤ 2 * (ρ0 / 2048) :=
+        hXs.trans (mul_le_mul_of_nonneg_right (by linarith only [hpi]) (by positivity))
       have hUX : U.hol (lpath y μ (2 * h + 1) off ord x Γ Γ') = expU (Complex.I • X) :=
         Units.ext (by rw [expU_val]; exact hXe.symm)
       have hW : (moveC U B).hol (lpath y μ (2 * h + 1) off ord x Γ Γ') =

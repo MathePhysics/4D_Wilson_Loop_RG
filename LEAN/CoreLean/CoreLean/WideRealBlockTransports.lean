@@ -14,8 +14,6 @@ open Lattices SeqDom Blocks SmallFieldBlocks SFBox SFBox.SeqDomBox SmallFieldDec
 
 variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 9000000 in
 -- The real levels and the concrete levels agree on each block's determining regions.
 /-- At a real gauge field with the scaled plaquette bounds, the block
 averaging transports stay in the gauge group. -/

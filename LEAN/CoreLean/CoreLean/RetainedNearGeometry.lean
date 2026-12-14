@@ -158,13 +158,16 @@ lemma sum_exp_max (n : ℕ) {a c : ℝ} (ha : 0 ≤ a) (hc : 0 < c) :
           simpa [div_eq_mul_inv] using this
   linarith
 
-/-- The sum over the shells: `Σ_t (2 + t)³e^{-κ max(t/4 - A, 0)} ≤ S(2 + A)⁴`. -/
-lemma shell_sum {κ : ℝ} (hκ : 0 < κ) : ∃ S > 0, ∀ (n : ℕ) {A : ℝ}, 0 ≤ A →
+/-- The number `S` of `shell_sum`. -/
+noncomputable def shellC (κ : ℝ) : ℝ := 64 * (6 * (2 / κ) ^ 3 * Real.exp (κ / 2)) * (4 + (1 - Real.exp (-(κ / 8)))⁻¹)
+
+/-- The sum over the shells: `Σ_t (2 + t)³e^{-κ max(t/4 - A, 0)} ≤ S(2 + A)⁴`, with `S = shellC κ`. -/
+lemma shell_sum {κ : ℝ} (hκ : 0 < κ) : ∃ S > 0, S = shellC κ ∧ ∀ (n : ℕ) {A : ℝ}, 0 ≤ A →
     ∑ t ∈ Finset.range n, (2 + (t : ℝ)) ^ 3 * Real.exp (-κ * max ((t : ℝ) / 4 - A) 0) ≤ S * (2 + A) ^ 4 := by
   set c := κ / 8
   have hc : 0 < c := by positivity
   set K := 64 * (6 * (2 / κ) ^ 3 * Real.exp (κ / 2))
-  refine ⟨K * (4 + (1 - Real.exp (-c))⁻¹), ?_, fun n A hA => ?_⟩
+  refine ⟨K * (4 + (1 - Real.exp (-c))⁻¹), ?_, rfl, fun n A hA => ?_⟩
   · have : 0 < (1 - Real.exp (-c))⁻¹ := by
       rw [inv_pos, sub_pos, Real.exp_lt_one_iff]; linarith
     positivity

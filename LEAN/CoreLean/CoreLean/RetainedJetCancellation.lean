@@ -44,9 +44,9 @@ number `C_nc` for which `eq:near-cancellation` holds under the hypotheses of `le
 without the condition `2¹²Rhα ≤ r`, `|p₂ + p₃ + p₄|` satisfies `eq:jet-cancellation` and, if `hα ≤ r/2`, the
 remainder satisfies `eq:jet-remainder`. -/
 theorem retained_jet_cancellation {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
-    ∃ Cnc : ℝ, NearCancellationBound.{u, v} δ Cnc ∧ JetCancellationBound.{u, v} δ Cnc := by
-  obtain ⟨Cnc, hNC⟩ := retained_near_cancellation.{u, v} hδ0 hδ1
-  refine ⟨Cnc, hNC, ?_⟩
+    ∃ Cnc : ℝ, Cnc = ncC δ ∧ NearCancellationBound.{u, v} δ Cnc ∧ JetCancellationBound.{u, v} δ Cnc := by
+  obtain ⟨Cnc, hCe, hNC⟩ := retained_near_cancellation.{u, v} hδ0 hδ1
+  refine ⟨Cnc, hCe, hNC, ?_⟩
   intro N G hG q R h r CΦ Φ0 ϑ α α' β Ed _ _ Γ ι _ Xs Wf Φx hR h0 h1 hr hr1 hCΦ hΦ0 hϑ H hα0 hα1 hα'0 hα'1 hβ0
     hβ1 B δB hB hδB hQ2
   have hha : 0 < h * α := mul_pos h0 hα0

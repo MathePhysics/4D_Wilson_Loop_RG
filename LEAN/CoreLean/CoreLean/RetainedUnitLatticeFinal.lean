@@ -15,7 +15,6 @@ the threshold is `M₁ = L^{m₁+3}`, so that the reblock to the block size `L^{
 
 open scoped Matrix.Norms.L2Operator Matrix
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 

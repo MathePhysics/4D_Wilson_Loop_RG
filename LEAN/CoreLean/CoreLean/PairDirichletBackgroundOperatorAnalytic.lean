@@ -75,8 +75,6 @@ private theorem QseqStar_background_analyticAt {U : E → Config N (SequenceAver
   unfold SequenceAverages.QseqStar pairLB
   exact transpose_analyticAt _ _ _ hQ analyticAt_const
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1200000 in
 /-- The retained layer inverse is analytic when the background average
 and fine Green operator are analytic. -/
 theorem retainedLayerInverseL_background_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
@@ -157,8 +155,6 @@ private theorem brk_analyticAt {f g : E → Mat} {p₀ : E}
     AnalyticAt ℂ (fun p => brk (f p) (g p)) p₀ :=
   (hf.fun_mul hg).sub (hg.fun_mul hf)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 -- Analyticity of the gauge defect follows by pairing the two defect terms with the current.
 /-- The concrete first-order correction is analytic under simultaneous
 variation of the background links and the current. -/
@@ -200,7 +196,6 @@ theorem dirichletDeltaPi_background_analyticAt {G : GaugeGroup N} (hG : G.LieInp
     exact hPair.congr (Filter.Eventually.of_forall fun p => rfl)
   exact symOp_background_analyticAt hβ A
 
-set_option maxRecDepth 4096 in
 /-- The supported quadratic correction is analytic in its quadratic
 coefficient and its transposed current. -/
 theorem dirichletDelta2_background_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
@@ -214,8 +209,6 @@ theorem dirichletDelta2_background_analyticAt {G : GaugeGroup N} (hG : G.LieInpu
   have hPair := wpair_analyticAt (fun c : LBond S => ((c.ac ^ 4 : ℝ) : ℂ)) hμ (hC2 B C)
   exact hPair.fun_const_smul (c := (2 : ℂ))
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3500000 in
 /-- The corrected Green operators and their lifts are jointly analytic along
 analytic families of backgrounds and currents at which the four inverses exist. -/
 theorem dirichlet_corrected_background_analyticAt {G : GaugeGroup N} (hG : G.LieInput)
@@ -273,8 +266,6 @@ theorem dirichlet_corrected_background_analyticAt {G : GaugeGroup N} (hG : G.Lie
     cinv_analyticAt P hT₁ hUnit₁ A
   exact ⟨hπ, hHπ, hG1, retainedLayerLift_background_analyticAt hG ΩD hQ hG1 hUnitY₁⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4200000 in
 /-- On the retained wide Dirichlet chart all four corrected operators are
 jointly analytic in the background and current wherever their fine and
 layer inverses exist. -/

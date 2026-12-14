@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N] {S : SeqDom}
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Scalars" => Form0 N (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
-
-set_option maxRecDepth 4096 in
 /-- The gauge equation inside the Dirichlet domain. Lie-algebra
 preservation of the covariant differences removes the compression. -/
 theorem dirichletGaugeFunction_lap_on_domain {G : GaugeGroup N} (hG : G.LieInput)

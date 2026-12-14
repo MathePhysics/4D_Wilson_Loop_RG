@@ -22,9 +22,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 -- Share the rough gauge envelopes between the two corrections.
 /-- The smooth difference of either corrected Green response and the uncorrected rough response. -/
 theorem retained_landau_rough_differences_on_weighted_source {G : GaugeGroup N} (hG : G.LieInput)

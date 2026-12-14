@@ -31,7 +31,6 @@ def retainedFluctuationDensityPair {G : GaugeGroup N} (hG : G.LieInput)
       change (B a.1 (T ((t : ℂ) • b.1))).re = t * (B a.1 (T b.1)).re
       simp [map_smul, smul_eq_mul, Complex.mul_re])
 
-set_option maxHeartbeats 1800000 in
 -- The physical pairing is a finite sum of traces of products.
 theorem retainedFluctuationDensityPair_continuous {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms) :
@@ -52,8 +51,6 @@ theorem retainedFluctuationDensityPair_continuous {G : GaugeGroup N} (hG : G.Lie
   exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun x _ =>
     continuous_const.mul (continuous_const.mul ((h₁ i x).mul (h₂ i x)).matrix_trace)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1800000 in
 -- Identify the normalized integral against the representing constrained vector.
 theorem retainedFluctuation_measure_of_representer {G : GaugeGroup N} (hG : G.LieInput)
     (ΩD : Set (Tor (ellT S.L S.mT))) (V : Config N (SequenceAverages.N0 S)) (J : Forms)
@@ -76,13 +73,18 @@ theorem retainedFluctuation_measure_of_representer {G : GaugeGroup N} (hG : G.Li
   letI : MeasurableSpace Z := borel Z
   letI : BorelSpace Z := ⟨rfl⟩
   letI : haar.IsAddHaarMeasure := hHaar
-  obtain ⟨hProb, hMoment⟩ := retainedFluctuation_normalized_gaussian
+  -- the density pair is `(B a.1 (T b.1)).re`, by definition
+  have happ (a b : Z) : retainedFluctuationDensityPair hG ΩD V J a b = (B a.1 (T b.1)).re := by
+    simp only [retainedFluctuationDensityPair, LinearMap.mk₂_apply, B, T]
+  have hGauss := retainedFluctuation_normalized_gaussian
     (retainedFluctuationDensityPair hG ΩD V J) hSymm
     (retainedFluctuationDensityPair_continuous hG ΩD V J) hPos haar
-  refine ⟨hProb, fun K w hSource => ?_⟩
-  have h := hMoment w
-  change (∫ A : Z, Real.exp (retainedFluctuationDensityPair hG ΩD V J A w) ∂μ) = _ at h
-  simpa only [hSource] using h
+  simp only [happ] at hGauss
+  refine ⟨hGauss.1, fun K w hSource => ?_⟩
+  have h := hGauss.2 w
+  simp only [happ] at hSource ⊢
+  simp only [← hSource]
+  exact h
 
 end
 end CoreLean.WalkLocal

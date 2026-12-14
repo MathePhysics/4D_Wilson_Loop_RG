@@ -23,7 +23,6 @@ local notation "Qs[" U "]" => QseqStar S (fun _ => True) logM U
 local notation "Green[" hG "," V "," ΩD "]" =>
   GsD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S)
 
-set_option maxRecDepth 4096 in
 /-- A weighted fine-operator difference bounds the difference of its
 scaled layer entries. -/
 theorem retained_scaled_layer_entry_sub_le_of_weighted_diff (V : Config N (SequenceAverages.N0 S))
@@ -49,7 +48,6 @@ theorem retained_scaled_layer_entry_sub_le_of_weighted_diff (V : Config N (Seque
   rw [fineAveragingWeight_eq_of_mem_block hx, Real.rpow_one]
   exact ((dirichletWeightedFieldNorm_le_iff V ρ base (D A)).mp (hDiff base A M hM hA)).1 y i x hx
 
-set_option maxRecDepth 4096 in
 /-- The difference of the scaled layer entries with and without both
 corrections, obtained by testing the weighted Green difference. -/
 theorem retained_dirichlet_G1_scaled_layer_entry_sub_le {G : GaugeGroup N} (hG : G.LieInput)
@@ -70,7 +68,6 @@ theorem retained_dirichlet_G1_scaled_layer_entry_sub_le {G : GaugeGroup N} (hG :
   retained_scaled_layer_entry_sub_le_of_weighted_diff V
     (dirichletG1 hG ΩD V J) Green[hG,V,ΩD] hρ hK hΔ hRM hRow hDiff b p Z
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- Invert the supported layer operator with both corrections at the
 end of the background disc. -/
 theorem retained_dirichlet_G1_layer_inverse_of_disc {G : GaugeGroup N} (hG : G.LieInput)
@@ -186,7 +183,6 @@ def dirichletH1 {G : GaugeGroup N} (hG : G.LieInput)
   F ∘ₗ Qs[V] ∘ₗ retainedLayerInverseL hG ΩD V F
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- Weighted bound on the supported layer response, with the factor
 from the inverse layer matrix, the transpose average and the fine
 Green operator. -/
@@ -259,7 +255,6 @@ def dirichletH1TransposeCurrent {G : GaugeGroup N} (hG : G.LieInput)
   transpose (pairLB S N) (pairForm1 (aC S)) (pairLB_nondegenerate S N) (dirichletH1 hG ΩD V J) J
 
 open scoped Classical in
-set_option maxRecDepth 4096 in
 /-- The transposed fluctuation current has order minus three with
 the same averaging and inverse factors as the first-order current. -/
 theorem dirichletH1TransposeCurrent_le {G : GaugeGroup N} (hG : G.LieInput)

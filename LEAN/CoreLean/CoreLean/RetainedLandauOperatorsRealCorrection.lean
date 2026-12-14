@@ -21,8 +21,6 @@ local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
-
-set_option maxRecDepth 4096 in
 /-- The Landau projection preserves real Lie fields at a gauge field
 with unitary scalar transports. -/
 theorem retained_landau_Pcal_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
@@ -57,9 +55,6 @@ theorem retained_landau_Pcal_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
     retained_lie_of_hermitian hGrad (retained_scalar_gradient_hermitian V hV u hHerm i x)
   change A i x - D0L (aC S) V u i x ∈ G.lie
   simpa only [sub_eq_add_neg] using hG.add_mem _ (hA i x) _ (G.neg_mem_lie hG')
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1900000 in
 -- Move the transposed gauge projection onto the real probe before using the quadratic form.
 /-- The compressed second correction is real once the quadratic
 coefficient and the first-order minimiser preserve reality. -/
@@ -106,8 +101,6 @@ theorem retained_landau_delta2pi_mem_lie {G : GaugeGroup N} (hG : G.LieInput)
     J (fun i x => (hd i x).1) hJ
   rw [Complex.mul_im, hRe]
   norm_num
-
-set_option maxRecDepth 4096 in
 /-- The uncorrected compressed fine precision preserves real Lie
 forms, using the reality of its physical energy on supported probes. -/
 theorem retained_landau_uncorrected_precision_real {G : GaugeGroup N} (hG : G.LieInput)
@@ -136,8 +129,6 @@ theorem retained_landau_uncorrected_precision_real {G : GaugeGroup N} (hG : G.Li
   rw [CriticalSequence.piF1_symm hG D, pairForm1_symm]
   exact retained_vector_energy_real S hG data[V,(0 : Forms),ΩD] rfl rfl hV hK0 hKD hW hQ
     (P E) (P A) (piF1_idem hG D _) (piF1_idem hG D _) (hP E hE) (hP A hA)
-
-set_option maxRecDepth 4096 in
 /-- The first corrected fine precision preserves the supported
 real Lie space at a gauge field. -/
 theorem retained_landau_first_precision_real {G : GaugeGroup N} (hG : G.LieInput)
@@ -168,8 +159,6 @@ theorem retained_landau_first_precision_real {G : GaugeGroup N} (hG : G.LieInput
     dirichletDeltaPi S hG data[V,J,ΩD] (P A)) i x ∈ G.lie
   rw [map_sub, Pi.sub_apply, Pi.sub_apply]
   simpa only [sub_eq_add_neg] using hG.add_mem _ (hU i x) _ (G.neg_mem_lie (hC i x))
-
-set_option maxRecDepth 4096 in
 /-- The final supported fine precision preserves the real Lie space
 when the quadratic coefficient and first-order minimiser are real. -/
 theorem retained_landau_corrected_precision_real {G : GaugeGroup N} (hG : G.LieInput)

@@ -39,9 +39,6 @@ def retainedLandauRoughCutoffConstants (L N : ℕ) (ρ B₀ Bβ B'β Dβ D'₀ c
     let Kπ := L₄ * (1 + Z) * (Bβ * (Real.sqrt N * (6 * γ * Nₐ)) + 2 * B'β * (Kψ * γ * Nₐ))
     let K₂ := (H + L₄ * (2 * B'β * (1 + Z)) * Kψ₂) * (Real.sqrt N * (C₂ * (2 * Nₐ)))
     (Kπ, K₂)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4500000 in
 -- Feed the bounded rough vertex into the two determining-cutoff estimates.
 /-- A bounded rough divergence source gives signed gradient cutoff bounds for
 both corrections after applying the uncorrected inverse. -/

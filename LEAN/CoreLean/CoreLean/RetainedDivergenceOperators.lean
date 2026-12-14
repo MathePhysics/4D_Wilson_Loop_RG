@@ -2252,7 +2252,6 @@ def retainedDivergenceBoundConstant (N : ℕ) (Bb B CQ E BR : ℝ) : ℝ :=
   let BH := B * (16 * (N : ℝ) * CQ * E * Bb)
   max (max 1 (max Bb B)) (max BH (B * (1 + B * BR + 2 * E * BH)))
 
-set_option maxRecDepth 4096 in
 /-- From the physical propagator, the solution estimate and the three
 vertex estimates, obtain all five conclusions with the common constant. -/
 theorem retained_divergence_operators_of_physical_bounds {G : GaugeGroup N} (hG : G.LieInput)
@@ -2378,13 +2377,12 @@ theorem retained_divergence_operators_of_physical_bounds {G : GaugeGroup N} (hG 
     exact (equation v).2.2
   · intro w hw v hv
     obtain ⟨hk, hs, hm⟩ := hParts w hw v hv
-    change retainedDivergenceOperatorSourceNorm V w β (retainedDivergenceVertexTensorL hG d K v)
-      (retainedDivergenceVertexScalarL hG d K ψ p v) (retainedDivergenceVertexValueL hG d K ψ p v) ≤
-      landauFieldNorm V w v
+    beta_reduce
     have h := retained_divergence_vertex_source_bound hG d K ψ p v w
       (β := β) (γ := γ) (cK := cK) (cψ := cψ) (cm := cm) hk hs hm
     have hv₀ : 0 ≤ landauFieldNorm V w v := landauFieldNorm_nonneg V w (fun y => (hw.1 y).le) v
     have hSmall := (mul_le_mul_of_nonneg_right (hVsmall.trans hq₁) hv₀).trans_eq (one_mul _)
+    dsimp only [d, V, D, J] at h hSmall ⊢
     exact h.trans hSmall
 
 omit [NeZero N] in

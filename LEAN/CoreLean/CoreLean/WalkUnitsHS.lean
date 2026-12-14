@@ -42,8 +42,6 @@ lemma pend_mem_plus : ∀ (s : Site n) (γ : List (Bond n)), γ ≠ [] → ∃ b
         exact ⟨b, List.mem_cons_self, rfl⟩
       · obtain ⟨b', hb', e⟩ := pend_mem_plus b.plus γ hγ
         exact ⟨b', List.mem_cons_of_mem _ hb', e⟩
-
-set_option maxHeartbeats 1600000 in
 /-- **`eq:unit-conversion`, the point of `Ω_i` near the end of the path.** -/
 theorem holderNorm_cmp_end (T : Lattices.SeqDom) {X : Fin 4 → Site (SequenceAverages.N0 T) → Mat} {α₁ : ℝ}
     (hX : RegField T X α₁) (hα0 : 0 ≤ α₁) (hα : 32 * T.L * α₁ ≤ 1)
@@ -164,8 +162,6 @@ lemma tilde_mem_cubeD (hM3 : 3 ≤ S.mM) {y x : Site (SequenceAverages.N0 S)} (h
   have hs := sM_pos (S := S) q.1
   push_cast at h0 ⊢
   linarith
-
-set_option maxHeartbeats 12800000 in
 /-- **From the frame of the local sequence to the given sequence, in the Hölder norms** (transports of `V^u`). -/
 theorem S_level_H [NeZero N] (u : Site (SequenceAverages.N0 S) → GLN)
     (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)

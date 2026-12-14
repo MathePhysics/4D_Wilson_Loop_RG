@@ -17,8 +17,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 4500 in
-set_option maxHeartbeats 3500000 in
 -- Join the pointwise clipped kernels to the weighted Neumann bound.
 /-- The actual compressed Green operator has the quadratic value
 profile and both signed first-gradient profiles for any exponentially

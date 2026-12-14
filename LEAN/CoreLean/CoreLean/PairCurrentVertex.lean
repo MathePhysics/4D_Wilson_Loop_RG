@@ -74,8 +74,6 @@ def currentVertexGradientSource (d : Data S N) (A : OneForm) (l : ZeroForm) : On
 /-- The source for the gauge part of the first-order current vertex. -/
 def currentVertexSource (d : Data S N) (A : OneForm) (l : ZeroForm) : ZeroForm :=
   currentVertexValueSource S d A l + Ds1L (aC S) d.U (currentVertexGradientSource S d A l)
-
-set_option maxHeartbeats 1200000 in
 -- Expand the polarisation once for all test forms.
 private theorem deltaPi_polar_current (d : Data S N) (Λ : OneForm →ₗ[ℂ] ZeroForm)
     (A B : OneForm) :
@@ -120,8 +118,6 @@ private theorem deltaPi_polar_current (d : Data S N) (Λ : OneForm →ₗ[ℂ] Z
       ring
     _ = _ := by
       rw [hSplit, map_add, LinearMap.add_apply, hDirect]
-
-set_option maxHeartbeats 1200000 in
 -- Integrate the derivative of the test gauge function by parts, then transpose its solution.
 /-- With the current itself as p, the first-order gauge defect is a
 covariant gradient plus the local matrix commutator term. -/
@@ -173,8 +169,6 @@ theorem deltaPi_current_vertex {G : GaugeGroup N} (hG : G.LieInput) (d : Data S 
   deltaPi_current_vertex_for S hG d hK0 _ (Rs_symm S hG d hK0 hKM') A
 
 open scoped Matrix.Norms.L2Operator
-
-set_option maxHeartbeats 1200000 in
 -- Each term uses the source spacing to the third power and the order of its field factor.
 /-- The three weighted vertex sizes when the divergence and gradient parts
 of the input current vanish. The weights on the gauge function and its

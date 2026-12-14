@@ -19,8 +19,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 5500000 in
 /-- The three contributions to a transposed vector factor bound its
 original-block Hölder row, with the retained Lie projection. -/
 theorem vector_dirichlet_transposed_factor_holder_of_terms
@@ -128,8 +126,6 @@ theorem vector_dirichlet_transposed_factor_holder_of_terms
     rw [he']
     refine (hAdd (-X) W).trans ?_
     linarith only [add_le_add hNeg hW', hI₀, hC₀]
-
-set_option maxHeartbeats 4100000 in
 /-- Only the active retained cubes contribute to the projected
 transposed remainder in the supported Hölder test. -/
 theorem vector_dirichlet_transposed_remainder_holder_of_factors
@@ -196,8 +192,6 @@ theorem vector_dirichlet_transposed_remainder_holder_of_factors
   have hcard : (I.card : ℝ) ≤ 48 := by
     exact_mod_cast (Finset.card_filter_le _ _).trans (card_holderCutoffCubes_le hM hR hM3 y)
   exact mul_le_mul_of_nonneg_right hcard hb
-
-set_option maxHeartbeats 4900000 in
 /-- The actual transposed remainder has its Hölder row when the
 elliptic and cutoff-commutator rows and the two projection kernels are
 inserted on the active retained cubes. The input projection preserves

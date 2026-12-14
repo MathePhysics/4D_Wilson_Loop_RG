@@ -16,8 +16,6 @@ local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
 local notation "block(" y ")" => Blk S.toDomSeq (S.toDomSeq.sc y) y
-
-set_option maxHeartbeats 2400000 in
 -- The value row cancels the inverse square of the physical spacing.
 /-- A clipped Green value row applied to inverse-square weighted input
 has order zero in the output Hölder norm. -/
@@ -82,7 +80,6 @@ theorem clipped_vector_holder_inverse_square_input
     _ = _ := by rw [hCancel, mul_one]
 
 open scoped Classical
-set_option maxHeartbeats 4400000 in
 -- Retention removes the values of the commutator outside the source projection.
 /-- The local projection commutator in the transposed vector factor.
 The inverse-square input profile cancels against the clipped Green

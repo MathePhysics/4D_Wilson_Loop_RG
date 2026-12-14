@@ -32,8 +32,6 @@ variable [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 2800000 in
 -- Translate the site by one bond while keeping the same source block.
 /-- The backward differentiated vector series has the same weighted
 decay and output order as the forward one. -/

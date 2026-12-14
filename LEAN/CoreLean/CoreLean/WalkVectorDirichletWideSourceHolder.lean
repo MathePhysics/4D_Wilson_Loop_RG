@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5500 in
-set_option maxHeartbeats 4500000 in
 /-- The left Green series gives the source Hölder estimate at every
 positive output scale, with absolute summability for both signed
 source differences. -/

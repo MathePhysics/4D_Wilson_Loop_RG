@@ -87,8 +87,6 @@ private theorem supported_uniform_plaquettes (T : SeqDom) (hG : G.LieInput)
   have hz : LatticePaths.PlaqIn Z μ ν x := ⟨hSub hx.1.1,hSub hx.2.1.1,hSub hx.2.2.1.1,hSub hx.2.2.2.1⟩
   rw [retained_plaquette_extension_agree T Z U hz]
   exact (hBase j hj).1 μ ν x ⟨⟨hz.1,hx.1.2⟩,⟨hz.2.1,hx.2.1.2⟩,⟨hz.2.2.1,hx.2.2.1.2⟩,⟨hz.2.2.2,hx.2.2.2.2⟩⟩
-
-set_option maxRecDepth 2048 in
 /-- The physical support and torus use the same chart, nonlinear radii,
 and actual fixed-point operators on the selected grid. -/
 private theorem retained_critical_supported_common_grid (R : SeqDom) (hG : G.LieInput)

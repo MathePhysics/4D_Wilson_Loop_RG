@@ -140,8 +140,6 @@ theorem landauFieldNorm_controls (V : Config N (SequenceAverages.N0 S))
     _ ≤ c * landauFieldNorm V w A :=
       mul_le_mul_of_nonneg_right
         (Finset.single_le_sum (fun y _ => inv_nonneg.mpr (ht y).le) (Finset.mem_univ x)) hA
-
-set_option maxRecDepth 4096 in
 /-- Clause (ii) of the divergence-form proposition from its contraction
 and the uncorrected Green bound in each weight. The parameter space
 of the holomorphic inverse consists of the three original sources. -/

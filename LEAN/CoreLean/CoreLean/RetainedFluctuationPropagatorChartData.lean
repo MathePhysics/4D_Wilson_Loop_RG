@@ -20,9 +20,6 @@ set_option quotPrecheck false in
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 set_option quotPrecheck false in
 local notation "Scalars[" S "]" => Form0 N (SequenceAverages.N0 S)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4300000 in
 -- Align the scalar analytic, vector average, and moved real thresholds.
 /-- The uniform chart data needed by the fluctuation result, on the
 original global wide-class hypothesis for the real gauge field. -/

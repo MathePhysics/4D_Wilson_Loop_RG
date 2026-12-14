@@ -50,8 +50,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- **The Hölder bound of `ζG'(f + D^*g)` for sources supported in a block shifted by at most one bond.** -/
 theorem holder_src {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) {y y' : Site (SequenceAverages.N0 T)} (hy' : y' ∈ detB T.toDomSeq)
@@ -174,8 +172,6 @@ theorem holder_src {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.
     calc Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' F G
         = 1 * (Real.exp (-phiY T δ y' y) * M0 T (Csc T N) y' F G) := (one_mul _).symm
       _ ≤ _ := mul_le_mul_of_nonneg_right hE1 hP
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(ii), `‖ζF𝒟λ‖^{(j)}_β`** in the frame, at the scale `j = j(y)`, with the trivial transports. -/
 theorem holder_FD {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 : ℝ}

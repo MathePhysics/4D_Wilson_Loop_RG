@@ -47,7 +47,6 @@ variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (Wal
 local notation "TT" => cubeT hM hR hq hme heM
 
 open scoped Classical in
-set_option maxHeartbeats 6400000 in
 include hq in
 /-- **`lem:projection-difference`(iii) for `𝒟P𝒟'`, the inner points at the output**: with the outputs restricted to the
 blocks of the inner points `Y_o ⊆ □` and the sources to the blocks of the points `Y` near `□`,

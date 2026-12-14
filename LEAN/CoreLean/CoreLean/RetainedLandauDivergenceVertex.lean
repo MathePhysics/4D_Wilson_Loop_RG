@@ -31,9 +31,6 @@ private theorem retainedScalarBrk_fixed {G : GaugeGroup N} (hG : G.LieInput)
   · rw [Set.indicator_of_notMem hx] at hl ⊢
     rw [← hl]
     simp [brk]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3500000 in
 -- Pair the two checked vertex identities with the actual supported gauge solution.
 /-- The divergence-form vertex on the supported Dirichlet domain. -/
 theorem dirichletDeltaPi_divergence_vertex {G : GaugeGroup N} (hG : G.LieInput)

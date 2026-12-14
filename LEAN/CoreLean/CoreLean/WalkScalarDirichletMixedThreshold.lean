@@ -6,8 +6,6 @@ namespace CoreLean.WalkLocal
 
 open Lattices WalkBridge PartitionUnity SmallFieldBlocks SmallFieldDecay
   SFBounds SFBox CompressedInverse
-
-set_option maxHeartbeats 2400000 in
 /-- The two end constants and the numerator of the commutator constants
 are uniform in the sequence at fixed (L). -/
 theorem scalar_walk_mixed_L2_coefficients (L N : ℕ) {C₁ C₂ : ℝ}
@@ -72,8 +70,6 @@ theorem scalar_walk_mixed_L2_coefficients (L N : ℕ) {C₁ C₂ : ℝ}
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 5300000 in
 -- Both walk lengths use the local frames at dependent lattice indices.
 /-- Both signs of each derivative in the mixed scalar walk bound,
 with common constants chosen before the sequence and the configuration. -/

@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 set_option linter.constructorNameAsVariable false in
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2700000 in
 /-- On the canonical wide-field extension the weighted forward and
 transposed profiles give the half contraction in the physical
 Hilbert–Schmidt norm. The actual inverse also has the left Neumann series. -/

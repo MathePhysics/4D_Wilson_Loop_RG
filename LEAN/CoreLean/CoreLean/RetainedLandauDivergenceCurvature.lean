@@ -56,8 +56,6 @@ private theorem landau_near_scale_lower (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
   rw [pow_succ] at hp
   apply hp.not_ge
   exact h.trans_eq (by unfold vectorBlockSpacing; ring)
-
-set_option maxRecDepth 4096 in
 private theorem landau_plaquette_of_near {V : Config N (SequenceAverages.N0 S)}
     (hRM : 8 * (S.L : ℝ)^2 ≤ RM)
     (x : Fine) (hP : PlaqBound V (S.toDomSeq.Ω (S.toDomSeq.sc x - 1))
@@ -124,9 +122,6 @@ private theorem landau_two_link_transport (V : Config N (SequenceAverages.N0 S))
     have h := (hTr ν (p + unit _ μ) (Ad (V μ p)⁻¹ Z)).2.trans
       (mul_le_mul_of_nonneg_left (hTr μ p Z).2 (by norm_num))
     exact h.trans_eq (by ring)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3100000 in
 -- Compare the parallel transports around the forward and backward plaquettes.
 private theorem retained_landau_vertex_curvature_at_scale {V : Config N (SequenceAverages.N0 S)}
     (hRM : 8 * (S.L : ℝ)^2 ≤ RM)

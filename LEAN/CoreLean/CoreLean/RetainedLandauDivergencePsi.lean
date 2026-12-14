@@ -19,9 +19,6 @@ local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "TwoForms" => Form2 N (SequenceAverages.N0 S)
 local notation "RM" => ((S.R * S.L ^ S.mM : ℕ) : ℝ)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2600000 in
 -- Apply the scalar response bounds to the two weak sources before summing the vertex.
 /-- The actual scalar vertex has the manuscript local Hölder estimate
 once its weighted weak sources are bounded. The coefficient of the

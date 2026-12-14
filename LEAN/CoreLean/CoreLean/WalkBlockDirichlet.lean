@@ -95,8 +95,6 @@ theorem blockSiteCorner_inverse (U : Config N (SequenceAverages.N0 T)) :
   rw [blockSiteCorner, blockSiteInverse, ← blockOnSites_mul]
   congr 1
   exact LinearMap.ext (P_cinv (piB_idem T hG D))
-
-set_option maxHeartbeats 1300000 in
 -- The equality is transported through the dependent determining indices.
 theorem blockSiteInverse_corner (U : Config N (SequenceAverages.N0 T)) :
     blockSiteInverse hG T D U * blockSiteCorner hG T D = blockSiteInverse hG T D U := by

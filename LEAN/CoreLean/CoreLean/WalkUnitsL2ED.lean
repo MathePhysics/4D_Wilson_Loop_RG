@@ -29,8 +29,6 @@ section Frame
 
 variable {T : SeqDom} {X : Fin 4 → Site (SequenceAverages.N0 T) → Matrix (Fin N) (Fin N) ℂ} {α₁ : ℝ}
   {η : ℝ} {ΩD : Set (Site (SequenceAverages.N0 T))} {δ : ℝ}
-
-set_option maxHeartbeats 6400000 in
 /-- The weighted commutator bound uses second differences of the
 cutoff at sites where the output weight is nonzero. -/
 theorem L2_commE_abs_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -132,8 +130,6 @@ theorem L2_commE_abs {W : Site (SequenceAverages.N0 T) → Site (SequenceAverage
           4 * N * ((T.L : ℝ) ^ (T.toDomSeq).sc y)⁻¹ * m3) * Gg * Q :=
   L2_commE_abs_on H h hm1 ((abs_nonneg _).trans (hm2 0 y)) hm3 hy hh3 g hGg hgs hgb
     (fun μ z _ => hm2 μ z) v hQ hvals hgrad
-
-set_option maxHeartbeats 12800000 in
 /-- The source-derivative bound with second cutoff differences
 required on the support of the output weight. -/
 theorem L2_ED_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -269,8 +265,6 @@ lemma P0_commE (T : SeqDom) (U : Config N (SequenceAverages.N0 T))
   rw [← P0_hmul T h φ, ← DeltaS_symm T.toDomSeq U W (hmul h φ) v, ← DeltaS_symm T.toDomSeq U W φ (hmul h v),
     P0_hmul T h (DeltaS T.toDomSeq U W φ) v]
   ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `‖gE'λ‖₂`**, `E' = hG'K'(h)`, in the frame, by transposition from `L2_E`. -/
 theorem L2_Ep {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 m3 : ℝ}

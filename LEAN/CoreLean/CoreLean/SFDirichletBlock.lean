@@ -28,8 +28,6 @@ local notation "NF" => SequenceAverages.N0 S
 set_option quotPrecheck false in
 set_option hygiene false in
 local notation "jj" => (S.toDomSeq).sc
-
-set_option maxHeartbeats 3200000 in
 open scoped Classical in
 /-- **The block inverse on `𝐁_D`**: `(Q'G'²Q'^*)^{-1}μ = a₀^{-4}π_B Rp unblk T̂⁻¹ blk(extB μ)`. -/
 theorem blockInvD_apply [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (X : Fin 4 → Site NF → Matrix (Fin N) (Fin N) ℂ)
@@ -174,7 +172,6 @@ lemma blkL_extB_single_out (ΩD : Set (Site NF)) (b' : BPt S) (Z : Matrix (Fin N
   ext p; rfl
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 /-- **`thm:small-field`(vii), the block inverse, for a Dirichlet domain `Ω_D`**: the block inverse on the functions on
 `𝐁_D` maps the function `Z` at `b'` to a function whose value at `b` is at most
 `a₀^{-4}a_{j(b)}^{-4}(2/γ)e^{-θd(y_b, y_{b'})}|Z|` (`blockInvD_apply`, `block_inverse` on `𝐁_D`). -/

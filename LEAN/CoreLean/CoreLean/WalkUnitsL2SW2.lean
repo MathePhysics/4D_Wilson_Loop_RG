@@ -64,8 +64,6 @@ lemma AdInv_Dd (b : Bool) (U V : Config N (SequenceAverages.N0 T)) (u : Site (Se
   cases b
   · rw [Dd_false, Dd_false]; exact AdInv_Dbw U V u κ z hb2 lam
   · rw [Dd_true, Dd_true]; exact AdInv_Dfw U V u κ z hb1 lam
-
-set_option maxHeartbeats 3200000 in
 /-- **`𝒟F𝒟'` at `𝐔` is `𝒟F𝒟'` at `V` conjugated by `u`** at a site of the Dirichlet domain. -/
 theorem gauge_DFD (ΩD : Set (Site (SequenceAverages.N0 T))) (U V : Config N (SequenceAverages.N0 T))
     (u : Site (SequenceAverages.N0 T) → GLN) (hu : ∀ x, ((u x : GLN) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
@@ -106,8 +104,6 @@ def KED (S : SeqDom) (C1 C2 : ℝ) (N : ℕ) : ℝ :=
 
 variable {S : SeqDom} (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) {q : (WalkBridge.toScales S hM hR).Idx}
   (hq : (WalkBridge.toDomains S hM hR).InD q) {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `𝒟F𝒟'` on the blocks of the given sequence**, differences of either kinds. -/
 theorem units_iv_DFD [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -216,8 +212,6 @@ theorem units_iv_DFD [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverag
       _ ≤ KDFD S C1 * (Real.exp (2 * δ) * (Real.exp (δ * (S.L + 2)) * Real.exp (-(δ * T.dF y z))) *
               Csc T N * Real.sqrt (∑ x, hs2 (l x))) := mul_le_mul_of_nonneg_right hC hX
       _ = _ := by ring
-
-set_option maxHeartbeats 12800000 in
 /-- **`lem:walk-units`(iv), `E𝒟'` on the blocks of the given sequence**, either kind. -/
 theorem units_iv_ED [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)

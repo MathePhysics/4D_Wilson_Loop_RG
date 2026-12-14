@@ -44,8 +44,6 @@ lemma quotG_eq_hol {n : ℕ} [NeZero n] (y : Site n) (h : ℕ) (x : Pts h) (i : 
     omega
   · rw [quotG, hol_append, rv, Transports.hol_rev]
     rfl
-
-set_option maxHeartbeats 4000000 in
 /-- **The transports of `𝐔_B` lie in `G^c`**: there are `r, c > 0`, depending on `G` only, such that for a `G`-valued
 `U` whose quotients of the paths of `𝐆(y, x)` are within `r` of `id` and a form `B` with values in `𝔤^c` with
 `8h‖B‖ ≤ c`, the transport `𝐔_B(y, x)` lies in `G^c`, provided `G ⊂ G^c`. -/

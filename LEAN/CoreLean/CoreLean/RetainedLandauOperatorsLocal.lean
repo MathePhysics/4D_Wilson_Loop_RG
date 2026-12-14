@@ -16,9 +16,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Forms[" S "]" => Form1 N (SequenceAverages.N0 S)
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2300000 in
 -- Apply the regional quadratic bounds before restricting to the determining blocks.
 /-- A uniform quadratic vertex bound on the `5L` neighbourhood of the evaluation block. -/
 theorem retained_landau_quadratic_vertex_of_wide_regular (G : GaugeGroup N) (hGc : IsClosed G.mats)

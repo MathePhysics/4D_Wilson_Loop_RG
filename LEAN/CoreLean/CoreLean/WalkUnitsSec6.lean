@@ -53,7 +53,6 @@ lemma ball_facts {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0
     have := T.dF_triangle y z (bc T.toDomSeq z)
     linarith
 
-set_option maxHeartbeats 25600000 in
 /-- **`lem:walk-units`(iii), `‖ζ𝒟F𝒟'λ‖^{(j)}_β`** with the scaling of the core, in the frame, at `j = j(y)`. -/
 theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (H : ScalarHyp T X α₁ W η ΩD δ) (h : Site (SequenceAverages.N0 T) → ℝ) (hh1 : ∀ z, |h z| ≤ 1) {m1 m2 : ℝ}
@@ -145,7 +144,7 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
     simp only [ζ1n, hζs x hx, zero_mul, neg_zero]
   have hζ1b : ∀ x, |ζ1 x| ≤ Zi := fun x => by
     simp only [ζ1]; rw [abs_mul]
-    nlinarith [hζb x, hh1 (x + s), abs_nonneg (ζ x), abs_nonneg (h (x + s))]
+    nlinarith only [hζb x, hh1 (x + s), abs_nonneg (ζ x), abs_nonneg (h (x + s))]
   have hζ1nb : ∀ x, |ζ1n x| ≤ Zi := fun x => by simp only [ζ1n]; rw [abs_neg]; exact hζ1b x
   have hζ1m : ∀ x x', (Blocks.d1 x x' : ℝ) ≤ aj →
       |ζ1 x - ζ1 x'| ≤ (Zβ + Zi * m1 * aj) * ((Blocks.d1 x x' : ℝ) / aj) ^ β := fun x x' hd =>
@@ -178,7 +177,8 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
     rw [hEd, ← Real.exp_add]
     refine Real.exp_le_exp.2 ?_
     have := T.dF_triangle y (bc T.toDomSeq z) y'
-    nlinarith
+    have hδ0 := H.hδ0
+    nlinarith only [this, hb, hδ0]
   set Sv := (Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * aj) * NSf T δ * (2 * Λ) +
     Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * aj) ^ 2 * NSf T δ * (m1 * (2 * Λ))) * Ed with hSv
   set Sdv := (KDV1 T N δ α₁ βp Λ (Λm + m1 * (T.L : ℝ) ^ (T.toDomSeq).sc y' * Λ) +
@@ -202,16 +202,16 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
         Real.exp (-(7 / 8 * δ * T.dF (bc T.toDomSeq z) y')) * (2 * Λ) ≤
         Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * aj) * NSf T δ * (2 * Λ) * Ed := by
       have := mul_le_mul hp hE (Real.exp_pos _).le (by positivity)
-      have := mul_le_mul_of_nonneg_left this hC1
-      nlinarith
+      have k := mul_le_mul_of_nonneg_left this hC1
+      linarith only [k]
     have u2 : Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L : ℝ) ^ (2 * (T.toDomSeq).sc (bc T.toDomSeq z)) *
         NSf T δ * Real.exp (-(7 / 8 * δ * T.dF (bc T.toDomSeq z) y')) * (m1 * (2 * Λ)) ≤
         Cv T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) * (T.L * aj) ^ 2 * NSf T δ * (m1 * (2 * Λ)) * Ed := by
       have := mul_le_mul hp2 hE (Real.exp_pos _).le (by positivity)
-      have := mul_le_mul_of_nonneg_left this hC2
-      nlinarith
+      have k := mul_le_mul_of_nonneg_left this hC2
+      linarith only [k]
     rw [hSv]
-    nlinarith [c1, c2, u1, u2]
+    linarith only [c1, c2, u1, u2]
   have hsdv : ∀ z (μ : Fin 4), (dinf z y : ℝ) < 2 * aj → hs (Dfw 1 U μ (fun x => V1 x - V2 x) z) ≤ Sdv := by
     intro z μ hz
     obtain ⟨hp, -⟩ := ball_facts H hz
@@ -245,10 +245,10 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
         2 * T.L * Real.exp (7 / 8 * δ * (T.L + 4)) * Cg T δ (Csc T N) (4 * N * (T.L : ℝ) ^ 4) α₁ *
           (T.L * aj) * NSf T δ * (m1 * (2 * Λ)) * Ed := by
       have := mul_le_mul hp hE (Real.exp_pos _).le (by positivity)
-      have := mul_le_mul_of_nonneg_left this hC2
-      nlinarith
+      have k := mul_le_mul_of_nonneg_left this hC2
+      linarith only [k]
     rw [hSdv]
-    nlinarith [c1, c2, u1, u2]
+    linarith only [c1, c2, u1, u2]
   have hSv0 : 0 ≤ Sv := (hs_nonneg _).trans (hsv y (by rw [dinf_self'' T y]; push_cast; positivity))
   have hSdv0 : 0 ≤ Sdv := (hs_nonneg _).trans (hsdv y 0 (by rw [dinf_self'' T y]; push_cast; positivity))
   set t := Real.sqrt N * (m1 * Sv + aj * (m1 * (Sdv + 6 * (α₁ * T.L * aj⁻¹) * Sv) + m2 * Sv)) with ht
@@ -301,7 +301,7 @@ theorem holder_DFD2_on {W : Site (SequenceAverages.N0 T) → Site (SequenceAvera
       refine hsvp.trans (add_le_add hdv ?_)
       have : ‖X μ p‖ * hs (v (p + unit _ μ)) ≤ α₁ * T.L * aj⁻¹ * Sv :=
         mul_le_mul hX hv1 (hs_nonneg _) (by positivity)
-      nlinarith
+      linarith only [this]
     exact add_le_add (mul_le_mul hd1 hsteps (hs_nonneg _) hm10) hd2
   have hfd : ∀ bd : Bond (SequenceAverages.N0 T), (dinf bd.site y : ℝ) < 2 * aj → (dinf bd.plus y : ℝ) < 2 * aj →
       ‖fv bd.plus - fv bd.site‖ ≤ t / aj := by

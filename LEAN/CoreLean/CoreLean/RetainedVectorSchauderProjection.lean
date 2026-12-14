@@ -20,8 +20,6 @@ local notation "a" => a0 S
 local notation "spacing[" y "]" => (a * aB S y)
 set_option quotPrecheck false in
 local notation "block[" y "]" => Blk S.toDomSeq (S.toDomSeq.sc (y : Bp S).1) y.1
-
-set_option maxHeartbeats 3000000 in
 -- The input is at order zero, so the convolution spends only one quarter of the rate.
 /-- The physical vector projection term from the gradient profile of the
 response, with the quarter decay rate of the vector Schauder estimate. -/

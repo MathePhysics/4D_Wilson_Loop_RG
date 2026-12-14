@@ -33,7 +33,6 @@ noncomputable def blockScalarDefect (U : Config N (SequenceAverages.N0 S))
   piF0 hG D * DeltaP S (fun _ => True) (fun W => LogM (W : Mat)) U 1 - piF0 hG C * Al
 
 open scoped Classical in
-set_option maxHeartbeats 1800000 in
 -- Both compressions are indicators times the same Lie-algebra projection.
 /-- At a retained site, the clipped defect is the projection of the
 unclipped defect. Outside the retained domain it is zero. -/
@@ -77,8 +76,6 @@ theorem block_scalar_defect_apply (U : Config N (SequenceAverages.N0 S))
       rw [Set.indicator_of_notMem hlocal, ite_eq_right hB, sub_zero, sub_zero, proj_smul]
   · have hlocal : x ∉ C := fun hc => hx (hC ▸ hc).1
     rw [ite_eq_right hx, Set.indicator_of_notMem hx, Set.indicator_of_notMem hlocal, sub_self]
-
-set_option maxHeartbeats 3300000 in
 -- The three stencil estimates use the blocks of the given and local sequences.
 /-- The defect removes the square of the local spacing from the value
 bound. Its rate is unchanged apart from the bounded displacement of
@@ -166,8 +163,6 @@ theorem block_scalar_defect_profile (U : Config N (SequenceAverages.N0 S))
       _ = _ := by dsimp only [a, p, y]; ring
   · rw [norm_zero]
     positivity
-
-set_option maxHeartbeats 3500000 in
 -- The local and global sequences share the fine sites of the defect source.
 /-- The localized scalar resolvent defect has half the original decay rate
 and an exponential gain in the large-block size. -/
@@ -247,8 +242,6 @@ theorem block_scalar_clip_defect_profile (U : Config N (SequenceAverages.N0 S))
       _ ≤ d * Real.exp (-(ρ * t)) := hample z
       _ = (d * Real.exp (-(σ * t))) * Real.exp (-(σ * t)) := by rw [hrate]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsmallD hd) (Real.exp_pos _).le
-
-set_option maxHeartbeats 4200000 in
 -- The far-defect estimate is inserted into the weighted global Green bound.
 /-- Quantitative comparison on a clipped source near the cube. The local
 Green value bound, with the local square of the spacing, gives a
@@ -330,8 +323,6 @@ theorem block_green_clip_quantitative (U : Config N (SequenceAverages.N0 S))
   change ‖F f x - Fl f x‖ ≤ _
   rw [he, norm_neg]
   exact hbound
-
-set_option maxHeartbeats 3700000 in
 -- The resolvent identity is applied before differentiating the fine output.
 /-- Forward differentiation preserves the large-block gain of the
 comparison between the global and clipped scalar Green operators. -/
@@ -420,8 +411,6 @@ theorem block_green_clip_gradient_quantitative (U : Config N (SequenceAverages.N
   change ‖Dfw 1 U κ (F f) x - Dfw 1 U κ (Fl f) x‖ ≤ _
   rw [heD, norm_neg]
   exact hbound
-
-set_option maxHeartbeats 2600000 in
 -- The local Green value bound is expressed in the given sequence's distance.
 /-- The local value profile used by the comparison follows from the
 clipped small-field frame for a source on one local block. -/

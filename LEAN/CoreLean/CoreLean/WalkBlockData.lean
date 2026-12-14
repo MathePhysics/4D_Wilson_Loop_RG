@@ -71,8 +71,6 @@ lemma BD_near {y : Site (SequenceAverages.N0 S)} (hy : dist (S.ef y) (cubeC hM h
     rw [hsc] at this
     exact this
   exact blk_near_cubeD hM hR hq hme heM hy hx'
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`χ_□X'_□C'_□h_□E = χ_□h_□E`**, given the invertibility of the compressed local block kernel at `𝐔`. -/
 theorem hX_cube [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S))
@@ -160,8 +158,6 @@ lemma extB_RpL (T : SeqDom) (G' : Site (SequenceAverages.N0 T) → Mat) (z : Sit
     rw [ptOfBP_toBP T z hz]
   · refine (dif_neg hz).trans ?_
     rw [if_neg hz]
-
-set_option maxHeartbeats 1600000 in
 include hq in
 /-- **`χ_□Y_□h_□ = χ_□X'_□h_□`**: near the cube the averages and their transposes on the functions `h_□F` coincide. -/
 theorem hY_cube [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) (U : Config N (SequenceAverages.N0 S)) :

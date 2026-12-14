@@ -119,8 +119,6 @@ theorem determiningCutoff_holder_of_separation (hRM : (S.L : ℝ)^2 ≤ RM)
       _ ≤ 2 ^ 15 * (S.L : ℝ)^2 * (Blocks.d1 x x' : ℝ) / aB S y := hm y.1 y.2 x x' hxx'
       _ = 2 ^ 15 * (S.L : ℝ)^2 * t := by dsimp only [t]; ring
       _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
-
-set_option maxHeartbeats 2000000 in
 -- Extract the two local suprema together so the source constant is preserved.
 theorem local_box_envelopes {ι : Type} [Finite ι]
     (V : Config N (SequenceAverages.N0 S)) (w : Bp S → ℝ) (hw : ∀ y, 0 < w y)
@@ -214,8 +212,6 @@ private theorem sum_determining_cutoffs {ι : Type} (f : ι → Scalars) :
   simp only [Finset.sum_apply]
   change (∑ p : Bp S, (determiningCutoff p x : ℂ) • f i x) = f i x
   rw [← Finset.sum_smul, ← Complex.ofReal_sum, determiningCutoff_sum, Complex.ofReal_one, one_smul]
-
-set_option maxHeartbeats 2200000 in
 -- Use common value and modulus envelopes for the tensor components.
 private theorem retained_weighted_cutoff_envelopes {ι : Type} [Finite ι]
     (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α ε σ : ℝ}
@@ -284,8 +280,6 @@ private theorem retained_weighted_cutoff_envelopes {ι : Type} [Finite ι]
     have h := retained_cutoff_holder_real_le_complex U X hRM' hU hα hReg hε hε₁ p g hSupp
       (hA p) h0 (fun x => (norm_le_pi_norm _ x).trans (hCut p i).1) (hCut p i).2
     exact h.trans_eq (by dsimp only [J]; ring)
-
-set_option maxHeartbeats 2400000 in
 -- The same weighted shell sum applies to the scalar and vector output derivatives.
 private theorem retained_second_difference_from_cutoffs {ι : Type} [Fintype ι]
     (T : (ι → Scalars) →ₗ[ℂ] Scalars) (f : ι → Scalars) (w : Bp S → ℝ)
@@ -336,9 +330,6 @@ private theorem global_holder_mixed_interior_le {r B₀ B'₀ σ M : ℝ} (y : B
   have h := mul_nonneg (mul_nonneg
     (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le σ) hPos) hM
   linarith only [h]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- Apply the mixed vector row after localizing the source family.
 /-- The weighted vector mixed difference for either source difference,
 with the same coefficient as the global Hölder lemma. -/
@@ -392,9 +383,6 @@ theorem retained_global_vector_mixed_holder_bounds {G : GaugeGroup N} (hG : G.Li
     (fun j k z hz => global_holder_cutoff_supported hε.le hε₁ hRM p (f j k) z hz)
     (H p) (hAH p).2.1 (fun j k => hHolder p (j,k))
   rwa [add_comm (H p)] at h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Apply the physical mixed estimate after localizing only the source.
 /-- The scalar and vector mixed differences in any weight of the common
 rate. The sources are arbitrary on the fine torus. -/
@@ -533,8 +521,6 @@ private theorem two_holder_neighbour_factor_le {r : ℝ} (hr : 0 < r) :
   unfold retainedHolderNeighbourConstant
   rw [← mul_assoc]
   exact mul_le_mul hp he (Real.exp_pos _).le (by positivity)
-
-set_option maxHeartbeats 2800000 in
 -- Telescope along the path using the same enlarged-block scale at each endpoint.
 /-- The weighted value and gradient estimates control the local scalar
 Hölder norm with the manuscript's neighbour coefficient. -/
@@ -693,9 +679,6 @@ theorem retained_global_scalar_field_holder (V : Config N (SequenceAverages.N0 S
         have h2 := mul_le_mul_of_nonneg_right hAux hD
         have h3 := mul_nonneg hE hM
         linarith only [h1, h2, h3]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3000000 in
 -- The source partition uses disjoint blocks; the output cutoff retains its original constant.
 private theorem retained_scalar_source_global_cutoff {G : GaugeGroup N} (hG : G.LieInput)
     {ΩD : Set (Tor (ellT S.L S.mT))} {U V : Config N (SequenceAverages.N0 S)}
@@ -839,9 +822,6 @@ private theorem normalize_weighted_value {a q w v M : ℝ} (ha : 0 < a)
     _ = a^(-q) * (w * v) := by ring
     _ ≤ a^(-q) * (a^q * M) := mul_le_mul_of_nonneg_left h (Real.rpow_nonneg ha.le _)
     _ = _ := by rw [← mul_assoc, ← Real.rpow_add ha, neg_add_cancel, Real.rpow_zero, one_mul]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 -- Each pair uses the uncut value bound once and only the cutoffs active at its endpoints.
 private theorem retained_scalar_source_holder_from_cutoffs
     (U : Config N (SequenceAverages.N0 S)) (X : Forms) {α r β s M₀ M₁ : ℝ}
@@ -994,8 +974,6 @@ private theorem retained_scalar_source_holder_from_cutoffs
       _ ≤ E * M₀ + 96 * (E * M₁) :=
         add_le_add (mul_le_mul_of_nonneg_right (two_holder_neighbour_factor_le hr) hM₀) le_rfl
       _ = _ := by ring
-
-set_option maxHeartbeats 2800000 in
 -- Elaborate the shared physical-block estimates at the scalar and vector operator types.
 /-- The weighted second differences and both local Hölder bounds with the
 manuscript constants, including full fine-torus divergence sources. -/

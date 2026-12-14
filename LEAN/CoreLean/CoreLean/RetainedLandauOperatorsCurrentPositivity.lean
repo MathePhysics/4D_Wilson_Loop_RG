@@ -19,8 +19,6 @@ set_option quotPrecheck false in
 local notation "data[" V "," J "," ΩD "]" =>
   (⟨fun _ => True, logM, V, J, 1, S.ef ⁻¹' ΩD⟩ : Data S N)
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 3400000 in
 -- Use the actual Dirichlet pair to supply the real endpoint maps of the affine path.
 /-- The two corrected positive precisions used in the variational clause. -/
 theorem retained_landau_precisions_positive {G : GaugeGroup N} (hG : G.LieInput)
@@ -54,36 +52,51 @@ theorem retained_landau_precisions_positive {G : GaugeGroup N} (hG : G.LieInput)
     ∀ A, P A = A → (∀ i x, A i x ∈ G.lie) → A ≠ 0 →
       0 < (B A ((T - Cπ) A)).re ∧ 0 < (B A ((T - C₁) A)).re := by
   intro D P d B T Cπ C₁ Fπ size hπ hLπ hCπ hC₁ hBase
-  let X := retainedRealForms hG ΩD
+  -- The cited lemmata state these operators without local definitions; unfold ours to match.
+  dsimp only [D, P, d, B, T, Cπ, C₁, Fπ, size] at hπ hLπ hCπ hC₁ hBase ⊢
   have hT0 := retainedFluctuation_uncorrected_precision_real hG ΩD V hV hW hUnit hQR
   have hTπ := retainedFluctuation_first_precision_real hG ΩD V J hV hW hUnit hQR hJR
-  have hT₁ := retainedFluctuation_corrected_precision_real hG ΩD V J hV hVc hW hUnit hQR hJR h₂ hC₂ hπ hLπ
-  have hSπ (A A' : Forms) (hA : A ∈ X) (hA' : A' ∈ X) :
-      B A ((P ∘ₗ (T - Cπ) ∘ₗ P) A') = B A' ((P ∘ₗ (T - Cπ) ∘ₗ P) A) := by
-    change B A (piF1 hG D ((T - Cπ) (P A'))) = B A' (piF1 hG D ((T - Cπ) (P A)))
-    rw [← CriticalSequence.piF1_symm hG D (aC S), ← CriticalSequence.piF1_symm hG D (aC S), hA.1, hA'.1]
+  have hT₁ :=
+    retainedFluctuation_corrected_precision_real hG ΩD V J hV hVc hW hUnit hQR hJR h₂ hC₂ hπ hLπ
+  have hSπ : ∀ A ∈ retainedRealForms hG ΩD, ∀ A' ∈ retainedRealForms hG ΩD,
+      pairForm1 (aC S) A ((piF1 hG (S.ef ⁻¹' ΩD) ∘ₗ
+        (DeltaAD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S) -
+          dirichletDeltaPi S hG data[V,J,ΩD]) ∘ₗ piF1 hG (S.ef ⁻¹' ΩD)) A') =
+      pairForm1 (aC S) A' ((piF1 hG (S.ef ⁻¹' ΩD) ∘ₗ
+        (DeltaAD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S) -
+          dirichletDeltaPi S hG data[V,J,ΩD]) ∘ₗ piF1 hG (S.ef ⁻¹' ΩD)) A) := by
+    intro A hA A' hA'
+    simp only [LinearMap.comp_apply]
+    rw [← CriticalSequence.piF1_symm hG _ (aC S), ← CriticalSequence.piF1_symm hG _ (aC S),
+      hA.1, hA'.1]
     simp only [LinearMap.sub_apply, map_sub]
-    have ht : B (T A) A' = B A (T A') := DAD_symm S hG d hUnit.1 hUnit.2.1 A A' hA.1 hA'.1
-    have hc : B (Cπ A) A' = B A (Cπ A') := deltaPiFor_symm S d _ _ _
-    rw [← ht, ← hc, pairForm1_symm _ (T A) A', pairForm1_symm _ (Cπ A) A']
-  have hStart (A : Forms) (hA : A ∈ X) (hne : A ≠ 0) :
-      0 < (B A ((P ∘ₗ T ∘ₗ P) A)).re := by
-    change 0 < (B A (piF1 hG D (T (P A)))).re
-    rw [← CriticalSequence.piF1_symm hG D (aC S), hA.1]
+    have hc : pairForm1 (aC S) (dirichletDeltaPi S hG data[V,J,ΩD] A) A' =
+        pairForm1 (aC S) A (dirichletDeltaPi S hG data[V,J,ΩD] A') :=
+      deltaPiFor_symm S _ _ _ _
+    rw [← DAD_symm S hG data[V,J,ΩD] hUnit.1 hUnit.2.1 A A' hA.1 hA'.1, ← hc,
+      pairForm1_symm _ _ A', pairForm1_symm _ _ A']
+  have hStart : ∀ A ∈ retainedRealForms hG ΩD, A ≠ 0 →
+      0 < (pairForm1 (aC S) A ((piF1 hG (S.ef ⁻¹' ΩD) ∘ₗ
+        DeltaAD S hG (fun _ => True) logM V 1 (S.ef ⁻¹' ΩD) (aC_ne S) ∘ₗ
+          piF1 hG (S.ef ⁻¹' ΩD)) A)).re := by
+    intro A hA hne
+    simp only [LinearMap.comp_apply]
+    rw [← CriticalSequence.piF1_symm hG _ (aC S), hA.1]
     exact hBase A hA.1 hA.2 hne
-  have hPoπ := retainedFluctuation_corrected_precision_positive hG ΩD V Cπ hUnit base
-    (ρ := ρ) hqπ hqπ' hCπ hT0 hTπ (fun A hA A' hA' => hSπ A A' hA hA') hStart
+  have hPoπ := retainedFluctuation_corrected_precision_positive hG ΩD V
+    (dirichletDeltaPi S hG data[V,J,ΩD]) hUnit base (ρ := ρ) hqπ hqπ' hCπ hT0 hTπ hSπ hStart
   have hPo₁ := retainedFluctuationFinePrecision_positive hG ΩD V J hUnit base
     (ρ := ρ) hq₁ hq₁' hC₁ hT0 hT₁ hStart
-  have hPrecPos (C : Module.End ℂ Forms)
-      (hPos : ∀ A ∈ X, A ≠ 0 → 0 < (B A ((P ∘ₗ (T - C) ∘ₗ P) A)).re)
-      (A : Forms) (hA : P A = A) (hAR : ∀ i x, A i x ∈ G.lie) (hne : A ≠ 0) :
-      0 < (B A ((T - C) A)).re := by
+  have hPrecPos (M : Module.End ℂ Forms)
+      (hPos : ∀ A ∈ retainedRealForms hG ΩD, A ≠ 0 →
+        0 < (pairForm1 (aC S) A ((piF1 hG (S.ef ⁻¹' ΩD) ∘ₗ M ∘ₗ piF1 hG (S.ef ⁻¹' ΩD)) A)).re)
+      (A : Forms) (hA : piF1 hG (S.ef ⁻¹' ΩD) A = A) (hAR : ∀ i x, A i x ∈ G.lie) (hne : A ≠ 0) :
+      0 < (pairForm1 (aC S) A (M A)).re := by
     have hh := hPos A ⟨hA, hAR⟩ hne
-    change 0 < (B A (piF1 hG D ((T - C) (P A)))).re at hh
-    rwa [← CriticalSequence.piF1_symm hG D (aC S), hA] at hh
+    simp only [LinearMap.comp_apply] at hh
+    rwa [← CriticalSequence.piF1_symm hG _ (aC S), hA] at hh
   intro A hA hAR hne
-  exact ⟨hPrecPos Cπ hPoπ A hA hAR hne, hPrecPos C₁ hPo₁ A hA hAR hne⟩
+  exact ⟨hPrecPos _ hPoπ A hA hAR hne, hPrecPos (dirichletG1Operator hG ΩD V J) hPo₁ A hA hAR hne⟩
 
 end
 

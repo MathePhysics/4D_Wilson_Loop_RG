@@ -90,7 +90,6 @@ def KDu (T S : SeqDom) (N : ℕ) (δ α₁ β C1 : ℝ) : ℝ :=
     2 * Cv T δ (Csc T N) (4 * N * (S.L : ℝ) ^ 4) * NSf T δ * Km1 S C1 +
     2 * Cv T δ (Csc T N) (4 * N * (S.L : ℝ) ^ 4) * NSf T δ * Km1 S C1 ^ 2
 
-set_option maxHeartbeats 25600000 in
 /-- **`|𝒟F_□𝒟'λ(x)|` with a uniform constant**, `x` in a block of `ptsQ`, `y' ∈ ptsQt`. -/
 theorem DDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -169,7 +168,7 @@ theorem DDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0
     have : a' * F ≤ Km1 S C1 * F := mul_le_mul_of_nonneg_right hK1y' hF
     have h12 : 0 ≤ 12 * (S.L : ℝ) * α₁ := by positivity
     have hX : F + (Hl + 12 * (S.L : ℝ) * α₁ * F + a' * F) ≤ (1 + 12 * S.L * α₁ + Km1 S C1) * (F + Hl) := by
-      nlinarith [mul_nonneg h12 hHl0, mul_nonneg hK10 hHl0]
+      linarith only [this, mul_nonneg h12 hHl0, mul_nonneg hK10 hHl0]
     calc KDV1 T N δ α₁ β 1 1 * (F + (Hl + 12 * (S.L : ℝ) * α₁ * F + a' * F))
         ≤ KDV1 T N δ α₁ β 1 1 * ((1 + 12 * S.L * α₁ + Km1 S C1) * (F + Hl)) := mul_le_mul_of_nonneg_left hX hKD11
       _ = _ := by ring
@@ -184,7 +183,7 @@ theorem DDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0
   have u1 := mul_le_mul_of_nonneg_left taF c1
   have u2 := mul_le_mul_of_nonneg_left taF c2
   have u3 := mul_le_mul_of_nonneg_left ta2F c2
-  nlinarith [t1, u1, u2, u3]
+  linarith only [t1, u1, u2, u3]
 
 
 /-- The uniform constant of `E𝒟'`, at `a_{j(z)}^{-1}`. -/
@@ -197,7 +196,6 @@ def KEu (T S : SeqDom) (N : ℕ) (δ α₁ β C1 C2 : ℝ) : ℝ :=
     8 * Real.sqrt N * Real.sqrt N * Real.sqrt N * Cv T δ (Csc T N) (4 * N * (S.L : ℝ) ^ 4) * NSf T δ *
       (Km1 S C1 + Km1 S C1 ^ 2)
 
-set_option maxHeartbeats 25600000 in
 /-- **`|E_□𝒟'λ(x)|` with a uniform constant**, `x` in a block of `ptsQ`, `y' ∈ ptsQt`. -/
 theorem EDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0 S))
     (B : Fin 4 → Site (SequenceAverages.N0 S) → Mat) (u : Site (SequenceAverages.N0 S) → GLN)
@@ -319,7 +317,7 @@ theorem EDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0
     have : a' * F ≤ Km1 S C1 * F := mul_le_mul_of_nonneg_right hK1y' hF
     have h12 : 0 ≤ 12 * (S.L : ℝ) * α₁ := by positivity
     have hX : F + (Hl + 12 * (S.L : ℝ) * α₁ * F + a' * F) ≤ (1 + 12 * S.L * α₁ + Km1 S C1) * (F + Hl) := by
-      nlinarith [mul_nonneg h12 hHl0, mul_nonneg hK10 hHl0]
+      linarith only [this, mul_nonneg h12 hHl0, mul_nonneg hK10 hHl0]
     calc KDV1 T N δ α₁ β 1 1 * (F + (Hl + 12 * (S.L : ℝ) * α₁ * F + a' * F))
         ≤ KDV1 T N δ α₁ β 1 1 * ((1 + 12 * S.L * α₁ + Km1 S C1) * (F + Hl)) := mul_le_mul_of_nonneg_left hX hKD11
       _ = _ := by ring
@@ -347,7 +345,7 @@ theorem EDF_fac [NeZero N] (hM3 : 3 ≤ S.mM) (U : Config N (SequenceAverages.N0
   have u2 := mul_le_mul_of_nonneg_left tbF c2
   have u3 := mul_le_mul_of_nonneg_left tbaF c2
   have u4 := mul_le_mul_of_nonneg_left (add_le_add taF ta2F) c3
-  nlinarith [u0, u1, u2, u3, u4]
+  linarith only [u0, u1, u2, u3, u4]
 
 end WalkLocal
 end CoreLean

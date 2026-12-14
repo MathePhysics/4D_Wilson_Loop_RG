@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => Matˣ
 local notation "logM" => fun W : GLN => LogM (W : Mat)
-
-set_option maxHeartbeats 2200000 in
 -- The inductive bound tracks the same factor for the product, its inverse and the difference.
 /-- Quantitative composition of the near-isometries along the block chain. -/
 private theorem WB_pair_estimates (G : GaugeGroup N) (h nl : ℕ)
@@ -97,9 +95,6 @@ private theorem WB_pair_estimates (G : GaugeGroup N) (h nl : ℕ)
             (mul_nonneg (hε l hlt).1 (norm_nonneg Z))
           exact add_le_add le_rfl (by simpa only [one_mul, ← mul_assoc] using h)
         _ = _ := by rw [hS]; ring
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 8000000 in
 -- Supply the regularity estimates for the actual level families and the chain of their transports.
 /-- The common transport estimates for the complex average and the gauge-group reference. -/
 theorem twoBlockAverageTransportEstimates (G : GaugeGroup N) (hGc : IsClosed G.mats)

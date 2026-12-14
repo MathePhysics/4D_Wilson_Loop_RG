@@ -40,8 +40,6 @@ private theorem tracePair_restr_right (Y : Set Fine) (f g : Forms)
   by_cases hz : z.2 ∈ Y
   · simp [restr, hz]
   · simp [hg _ _ hz, restr, hz]
-
-set_option maxHeartbeats 2600000 in
 /-- A Hilbert–Schmidt bound on one off-diagonal block gives the same bound
 on the corresponding transposed block. The trace pairing can be bilinear,
 since the dual vector is the conjugate transpose of the retained output. -/
@@ -161,8 +159,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3100000 in
 /-- The same-end second source differences of the full compressed vector inverse.
 The output estimate is applied to the transpose between the reversed blocks. -/
 theorem vector_dirichlet_green_signed_second_source_l2_of_factors

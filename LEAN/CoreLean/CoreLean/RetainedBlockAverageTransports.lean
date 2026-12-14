@@ -69,8 +69,6 @@ def RetainedBlockAverageTransportsTheorem (G : GaugeGroup N) (h : ℕ) : Prop :=
       (∀ μ x, x ∈ B → x + CoreLean.unit (nn h m k 0) μ ∈ B →
         A' μ x ∈ G.lieC ∧ ‖A' μ x‖ ≤ α₁ / (((2 * h + 1 : ℕ) : ℝ) ^ n)) →
       RetainedBlockAverageTransportClaims G h m k n c U A' C₁ C₃ α₁
-
-set_option maxHeartbeats 1000000 in
 -- Instantiate the level recursion on the dependent family of fine tori.
 /-- The composite formula for the actual one-step averages at the chosen top site. -/
 theorem retained_Qpcomp_eq_transport_sum (h m k n : ℕ) (hn : n ≤ k) (c : Fin 4 → ℤ)

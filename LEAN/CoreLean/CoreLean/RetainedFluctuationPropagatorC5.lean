@@ -42,8 +42,6 @@ theorem retainedFluctuation_block_source_of_fine_weight
     _ = weight[ρ,p,base] * spacing[p]^3 * ‖f i x‖ := by ring
     _ ≤ _ := h
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4200000 in
 /-- The two Green corrections on a supported vector field in the weighted
 field norm, without applying either corrected inverse. -/
 theorem retainedFluctuation_regular_corrections_cutoff_signed {G : GaugeGroup N} (hG : G.LieInput)
@@ -130,8 +128,6 @@ theorem retainedFluctuation_regular_corrections_cutoff_signed {G : GaugeGroup N}
   intro A hPA y b i κ
   exact ⟨h₁ A hPA y b i κ, h₂ A hPA y b i κ⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5400000 in
 /-- The weighted signed-gradient cutoff estimate for the corrected
 fine Green operator. The three terms use the plain, current-vertex and
 projected quadratic cutoff estimates at the same exponent. -/
@@ -243,7 +239,6 @@ theorem retainedFluctuation_corrected_weighted_cutoff_signed {G : GaugeGroup N} 
       dsimp only [C₅]
       ring
 
-set_option maxRecDepth 4096 in
 /-- The weighted signed-gradient cutoff estimate for the corrected
 fine Green operator. The three terms use the plain, current-vertex and
 projected quadratic cutoff estimates at the same exponent. -/
@@ -303,8 +298,6 @@ theorem retainedFluctuation_G1_weighted_cutoff_signed {G : GaugeGroup N} (hG : G
   simpa only [norm_one, one_mul, C₅, H, L₄, Z, K₁, Kψ₁, K₂, Kψ₂, Kgrad, Bcut, Fc, Dg, E, B]
     using h
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5400000 in
 /-- The weighted backward-gradient cutoff estimate for the corrected
 fine Green operator. The three terms use the plain, current-vertex and
 projected quadratic cutoff estimates at the same exponent. -/
@@ -358,8 +351,6 @@ theorem retainedFluctuation_G1_weighted_cutoff {G : GaugeGroup N} (hG : G.LieInp
     hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove J hγ _hBfine hCQ hV hJ hJw
     hFine base hSecond f M hM hf hSize y false i i
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 5400000 in
 /-- The weighted signed-gradient cutoff estimate for the first-order
 corrected Green operator. The quadratic term of the resolvent vanishes. -/
 theorem retainedFluctuation_Gpi_weighted_cutoff_signed {G : GaugeGroup N} (hG : G.LieInput)
@@ -414,7 +405,9 @@ theorem retainedFluctuation_Gpi_weighted_cutoff_signed {G : GaugeGroup N} (hG : 
   have hSupport (f : Forms) : P (F f) = F f := P_cinv (T := T - D) hId f
   have hResolvent (f : Forms) :
       F f = Green[hG,V,ΩD] f + Green[hG,V,ΩD] (D (F f)) := by
-    have hEq : P ((T - D) (F f)) = P f := P_T_cinv hId hFine f
+    have hEq : P ((T - D) (F f)) = P f := by
+      dsimp only [P, T, D, F, d, dirichletGpi] at hId hFine ⊢
+      exact P_T_cinv hId hFine f
     exact compressed_solution_eq_add P T D hId hUnits.2.2 (hSupport f) hEq
   have h := retainedFluctuation_corrected_weighted_cutoff_signed hG hP hUnits hr hρ hρr hScale hSum hRM hTrans
     hC hB₀ hBβ hB'β hε hβ hβε₀ hβε₁ hWide hU X hα hαs hReg hMove J hγ _hBfine hCQ hV hJ hJw

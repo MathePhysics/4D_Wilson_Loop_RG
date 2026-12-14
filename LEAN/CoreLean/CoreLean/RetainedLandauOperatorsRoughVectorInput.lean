@@ -22,9 +22,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2400000 in
 -- Extract a pointwise value from the cutoff and transfer its transported seminorm to the reference field.
 /-- The rough uncorrected response has the value and cutoff Hölder
 control needed for the mixed scalar estimate on its gauge function. -/

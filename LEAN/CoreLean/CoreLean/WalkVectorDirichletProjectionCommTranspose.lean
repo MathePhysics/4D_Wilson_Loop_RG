@@ -11,8 +11,6 @@ open scoped Matrix.Norms.L2Operator
 
 variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-set_option maxHeartbeats 3900000 in
 -- Apply the order-minus-two projection estimate before the Green operator.
 /-- The transposed local projection commutator, for one local source
 block. The bound is linear in the constant controlling cutoff variation. -/
@@ -141,8 +139,6 @@ theorem clipped_vector_transposed_projection_commutator (T : SeqDom)
         rw [← Finset.mul_sum]
         exact (mul_le_mul_of_nonneg_left (hsum p) (by positivity)).trans_eq (by ring)
   exact (mul_le_mul_of_nonneg_left hsum' hV).trans_eq (by dsimp only [a, C, V, L]; ring)
-
-set_option maxHeartbeats 3500000 in
 -- The clipped domain stays within the region where the cutoff variation is controlled.
 open WalkBridge PartitionUnity CompressedInverse in
 /-- The retained transposed local projection commutator gains an
@@ -222,8 +218,6 @@ theorem vector_dirichlet_transposed_projection_commutator_bound
   change ‖(h z : ℂ) • F (HL h (Q J) - Q (HL h J)) k z‖ ≤ _
   rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hmem.1]
   exact (mul_le_of_le_one_left (norm_nonneg _) hmem.2).trans hbound
-
-set_option maxHeartbeats 2200000 in
 -- The original inner source block is also a block of the local sequence.
 open WalkBridge PartitionUnity in
 /-- The transposed local projection commutator on an inner source

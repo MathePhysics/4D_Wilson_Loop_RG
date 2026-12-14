@@ -35,7 +35,6 @@ private theorem projection_restrict_output
   rwa [nrmB_blkI, ite_eq_left (hYo hy)] at h
 
 open scoped Classical in
-set_option maxHeartbeats 4600000 in
 -- The exterior contribution of the clipped projection enters with a minus sign.
 /-- Assemble the five bounds of the actual mixed-derivative projection
 difference with common input and output windows. -/
@@ -126,7 +125,6 @@ theorem block_dirichlet_projection_sum_five_terms
   exact (LinearMap.congr_fun hp f).symm
 
 open scoped Classical in
-set_option maxHeartbeats 6500000 in
 -- The inner difference is assembled after taking both covariant derivatives.
 /-- The retained projection difference on interior cube blocks has
 order minus two and exponential smallness when an endpoint meets the

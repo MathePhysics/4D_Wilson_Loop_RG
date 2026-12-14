@@ -90,8 +90,6 @@ variable {G : GaugeGroup N} (hG : G.LieInput)
 local notation "Fine" => Site (SequenceAverages.N0 S)
 local notation "Forms" => Form1 N (SequenceAverages.N0 S)
 local notation "Op" => Module.End ℂ Forms
-
-set_option maxHeartbeats 4300000 in
 -- Combine the three actual forward terms before projecting their sum.
 /-- The projected forward factor has a single-block estimate with the
 sum of the three uniform coefficients and one inverse block-size factor. -/
@@ -200,8 +198,6 @@ theorem projected_vector_dirichlet_factor_bound
     change Real.sqrt N * (bE / M * E * m + 4 * bP / M * E * m + bC / M * E * m) =
       Real.sqrt N * (bE + 4 * bP + bC) / M * E * m
     ring)
-
-set_option maxHeartbeats 4200000 in
 -- The size condition is applied after summing the retained cube factors.
 /-- The uniform forward estimates yield contraction of the compressed
 vector remainder and the Neumann inverse on the retained bonds. -/

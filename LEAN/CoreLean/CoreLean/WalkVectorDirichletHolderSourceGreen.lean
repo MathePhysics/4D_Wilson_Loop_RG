@@ -19,8 +19,6 @@ local notation "CLM" => Forms →L[ℂ] Forms
 variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
-
-set_option maxHeartbeats 3400000 in
 -- Translate the input for the forward sign, then apply the established pointwise row.
 /-- The order-one pointwise profile of the first approximation with either
 signed source difference on an enlarged input block. -/
@@ -87,9 +85,6 @@ theorem vector_dirichlet_first_approx_signed_source_profile
       have hd : S.L ^ S.toDomSeq.sc p.1 ≤ Blocks.dinf (t + unit _ κ) p.1 := by omega
       have h := hSupp i (t + unit _ κ) (by dsimp only [aB]; exact_mod_cast hd)
       simp [J', Tsh, h, Ad]
-
-
-set_option maxHeartbeats 4300000 in
 -- Combine the actual first approximation with the transposed Hölder rows.
 /-- The source Hölder estimate for the full compressed vector inverse at
 positive output scale, given the block rows of the transposed remainder.

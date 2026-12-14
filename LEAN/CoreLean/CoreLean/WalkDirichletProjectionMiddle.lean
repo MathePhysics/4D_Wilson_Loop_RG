@@ -39,7 +39,6 @@ private theorem inner_block_geometry {q : (WalkBridge.toScales S hM hR).Idx}
     exact ⟨hnear, (bc_local_eq hM hR hq hme heM hnear).trans hz⟩
 
 open scoped Classical in
-set_option maxHeartbeats 3200000 in
 -- The two measuring blocks coincide with their local counterparts.
 /-- A differentiated clipped scalar Green bound on two inner determining
 blocks, expressed in the spacing and distance of the given sequence. -/
@@ -121,7 +120,6 @@ theorem clipped_green_Dfw_inner_values (U : Config N (SequenceAverages.N0 S))
     (mul_nonneg hK₀ (zpow_pos (aB_pos S y) (1 : ℤ)).le)).trans_eq (by ring))
 
 open scoped Classical in
-set_option maxHeartbeats 4400000 in
 -- The backward stencil of an inner block stays inside the clipped cube wherever retained.
 /-- The backward-source scalar Green difference on an inner block, in
 the block seminorm of the given sequence. -/
@@ -264,7 +262,6 @@ theorem block_green_clip_Dbw_inner_values (U : Config N (SequenceAverages.N0 S))
   ring
 
 open scoped Classical in
-set_option maxHeartbeats 1800000 in
 -- The local inverse acts on the same site functions after the two cutoffs.
 /-- The clipped block inverse between inner cutoffs, in the given blocks. -/
 theorem block_inverse_clip_inner_bound (U : Config N (SequenceAverages.N0 S))
@@ -290,7 +287,6 @@ theorem block_inverse_clip_inner_bound (U : Config N (SequenceAverages.N0 S))
   exact hs f y
 
 open scoped Classical in
-set_option maxHeartbeats 3500000 in
 -- The intermediate block orders are one for the right kernel and minus three after the inverse.
 /-- Compose the middle operator of the projection with its scalar factors
 between the inner cube cutoffs. -/
@@ -360,7 +356,6 @@ private theorem projection_inner_chain {q : (WalkBridge.toScales S hM hR).Idx}
   rw [hJ, Qsd_ptI_chi' hM hR U]
 
 open scoped Classical in
-set_option maxHeartbeats 5500000 in
 -- The second term reads the inverse difference and the third reads the scalar source difference.
 /-- Block bounds for the second and third mixed-derivative projection
 difference terms, on the inner blocks of the retained cube. -/
@@ -511,7 +506,6 @@ theorem block_dirichlet_projection_middle_terms_bound (U : Config N (SequenceAve
       hA (block_inverse_clip_inner_bound hM hR hme heM hD hG U q hq hbCl hρ hCl) (hright R₃ hbD hR₃)⟩
 
 open scoped Classical in
-set_option maxHeartbeats 4900000 in
 -- The three-defect comparison supplies the actual middle coefficient of the second term.
 /-- The middle projection-difference bounds with the scalar comparison
 coefficient for the localized block-inverse difference. -/

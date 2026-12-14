@@ -123,8 +123,6 @@ noncomputable def scalarWalkBlockL2 (S : SeqDom) (f : Site (SequenceAverages.N0 
 noncomputable def scalarWalkFirstL2Coeff (S : SeqDom) (N : ℕ) (δ C : ℝ) : ℝ :=
   (12 * S.L + (776 * max C 3 * S.L + 3) * S.L / (S.L : ℝ) ^ S.mM) *
     (Csc S N * Real.exp (2 * δ) * Real.exp (2 * δ))
-
-set_option maxHeartbeats 4000000 in
 /-- The differentiated first factor is a kernel from the spacing-weighted
 source blocks to the ordinary output blocks. -/
 theorem scalar_dirichlet_first_L2_blocks (U : Config N (SequenceAverages.N0 S))
@@ -227,8 +225,6 @@ private lemma norm_retainedBlockWeight (ΩD : Set (Tor (ellT S.L S.mT))) (y : Bp
     · simp [hmul, hf x hx]
   rw [hw, hmul_indB S.toDomSeq y.1 f]
   rfl
-
-set_option maxHeartbeats 5500000 in
 /-- The retained intermediate factor has an exponentially decaying
 kernel on the spacing-weighted blocks. -/
 theorem scalar_dirichlet_interior_L2_blocks (U : Config N (SequenceAverages.N0 S))
@@ -312,8 +308,6 @@ theorem scalar_dirichlet_interior_L2_blocks (U : Config N (SequenceAverages.N0 S
 
 noncomputable def scalarWalkLastL2Coeff (S : SeqDom) (N : ℕ) (δ C₁ C₂ : ℝ) : ℝ :=
   Csc S N * Real.exp (2 * δ) * Real.exp (δ * (S.L + 2)) * KED S C₁ C₂ N
-
-set_option maxHeartbeats 4300000 in
 /-- The differentiated last factor maps a single source block
 to the spacing-weighted output blocks. -/
 theorem scalar_dirichlet_last_L2_block (U : Config N (SequenceAverages.N0 S))
@@ -386,8 +380,6 @@ theorem scalar_dirichlet_last_L2_block (U : Config N (SequenceAverages.N0 S))
   refine (mul_le_mul_of_nonneg_left hb hp.le).trans_eq ?_
   field_simp [hp.ne']
   ring
-
-set_option maxHeartbeats 4400000 in
 /-- A retained scalar walk of positive length obeys the mixed L²
 estimate for both signs at either end. The decay uses the walk distance,
 and each commutator contributes one factor of the inverse block size. -/
@@ -471,8 +463,6 @@ theorem scalar_dirichlet_walk_mixed_L2 (U : Config N (SequenceAverages.N0 S))
 
 noncomputable def scalarWalkSingleL2Coeff (S : SeqDom) (N : ℕ) (δ C : ℝ) : ℝ :=
   Csc S N * Real.exp (2 * δ) * Real.exp (δ * (S.L + 2)) * KDFD S C
-
-set_option maxHeartbeats 2800000 in
 /-- The length-zero mixed bound also holds when one of the prescribed
 blocks misses the cutoff, in which case the term vanishes. -/
 theorem scalar_dirichlet_walk_empty_mixed_L2 (U : Config N (SequenceAverages.N0 S))

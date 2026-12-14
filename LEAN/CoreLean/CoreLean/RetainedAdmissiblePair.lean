@@ -206,8 +206,6 @@ private theorem expMeanLog_conj (S : SeqDom) (g : GLN) (T : Pts (hS S) → GLN) 
     LogM_conj g (T q : Mat)
   unfold expMeanLog
   rw [Finset.sum_congr rfl (fun q _ => e q), ← Ad_sum, ← Ad_smul, expU_Ad]
-
-set_option maxHeartbeats 900000 in
 -- Elaborate the restrictions of the fine transformation on the two lattices.
 private theorem averaged_blockTransport_unitary_gauge (S : SeqDom) (U : Cfg[S])
     (g : Fine[S] → GLN) (hg : ∀ x, IsU (g x))
@@ -225,8 +223,6 @@ private theorem averaged_blockTransport_unitary_gauge (S : SeqDom) (U : Cfg[S])
   rw [hEq]
   exact blockTransport_unitary_covariant .mean (averaged S U j) (g ∘ liftSite[S] j) z (hS S) q
     (hg (liftSite[S] j z)) (fun _ i => ((hChart y hy).expsG_le q i).trans (by norm_num))
-
-set_option maxHeartbeats 1500000 in
 -- Recover the normalized field locally from its raw average and accumulated factor.
 private theorem pairFactorData_unitary_gauge (S : SeqDom) (U W : Cfg[S])
     (g : Fine[S] → GLN) (hg : ∀ x, IsU (g x)) (p : BPt S)

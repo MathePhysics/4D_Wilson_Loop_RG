@@ -14,7 +14,6 @@ fluctuation propagator (`retainedFluctuation_chart_data_of_wide_regular`) at `X 
 
 open scoped Matrix.Norms.L2Operator Matrix
 
-set_option maxRecDepth 20000
 
 namespace CoreLean
 namespace RetainedUnit

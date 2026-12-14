@@ -1,5 +1,6 @@
 import CoreLean.WalkVectorDirichletFirstGradientL2
 import CoreLean.WalkVectorDirichletL2Series
+import CoreLean.NeumannSeries
 
 /-! The mixed Hilbert–Schmidt bound for the full compressed vector Green
 operator, from the corresponding estimate on the differentiated remainder. -/
@@ -21,7 +22,6 @@ variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
 variable {e m' : ℕ} (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM)
 variable {ΩD : Set (Tor (ellT S.L S.mT))} (hD : GridDirichlet S hM hR ΩD)
 
-set_option maxHeartbeats 3500000 in
 -- Isolate the differentiated remainder by the right Neumann identity.
 /-- The mixed block Hilbert–Schmidt bound for the actual compressed
 vector Green inverse. The first approximation supplies the leading
@@ -95,7 +95,7 @@ theorem vector_dirichlet_green_mixed_l2_of_remainder
   let C₀ := 48 * (6 * (E * cT) * Ch ^ 2 * (S.L * E) * (3 * S.L * C * Real.exp (4 * ρ)))
   let C₁ := 48 * C * Real.exp (4 * ρ) * (3 * S.L + k * S.L)
   let W := Real.exp (-(τ * S.dF y.1 p.1))
-  have hSum := summable_geometric_of_norm_lt_one hNorm
+  have hSum := NeumannSeries.summable hNorm
   have hInv := (vector_series_cubes hM hR hme heM hD hG U (by omega) hRM hn
     (fun q hq => (hKernel q hq).1) hUnit hNorm).2
   have hZ (f : Forms) : Z f = f + Z (R f) := by

@@ -19,9 +19,6 @@ local notation "spacing[" p "]" => (a0 S * aB S p)
 local notation "wt[" ρ "," y "," p "]" => Real.exp (ρ * dB S y p)
 set_option quotPrecheck false in
 local notation "block[" p "]" => Blk S.toDomSeq (S.toDomSeq.sc (p : Bp S).1) p.1
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2200000 in
 -- The quadratic source estimate uses only the value of the forward gauge projection.
 /-- The quadratic correction gains the full weighted field bound from
 the values of the input and the first differences of its gauge function. -/

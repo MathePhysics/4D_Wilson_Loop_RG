@@ -103,7 +103,6 @@ theorem sameScaleEntry_gauge
 
 open RelativeAverage BoxGeometry SFBox AxialStraightLattice in
 open scoped Matrix.Norms.L2Operator in
-set_option maxHeartbeats 1400000 in
 -- The local bounds are transferred across the equality of lattice ratios.
 /-- The linear change in one averaging row when the logarithms are small on
 its region. The smallness assumption is on the fine bonds of that region. -/

@@ -134,8 +134,6 @@ theorem vector_dirichlet_transpose_vanish (U : Config N (SequenceAverages.N0 S))
   unfold vectorDirichletFactorT
   simp only [mul_apply_eq_comp]
   exact hz _
-
-set_option maxHeartbeats 2400000 in
 -- The summation theorem is instantiated at the compressed endomorphisms.
 /-- The retained vector remainder is contractive once the individual
 factor bounds have the stated decay and size. Projection of the input

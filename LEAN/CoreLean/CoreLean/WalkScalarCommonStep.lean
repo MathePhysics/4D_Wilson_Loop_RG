@@ -6,8 +6,6 @@ import CoreLean.WalkHolderTE
 namespace CoreLean.WalkLocal
 
 open Lattices SmallFieldDecay SFBounds SFBox
-
-set_option maxHeartbeats 1600000 in
 -- Isolate the inverse large-block size before comparing the lattice ratios.
 theorem transposed_scalar_step_prefactor_congr (S T : SeqDom) (h : S.L = T.L) (N : ℕ) (C₁ C₂ : ℝ) :
     bSE S S N (dsf0 S) C₁ C₂ * (S.L : ℝ) ^ S.mM =
@@ -63,8 +61,6 @@ private noncomputable def scalarTerminalL2Numerator (L : ℕ) (N : ℕ) (C₁ C�
   let δ := 1 / (128 * (L : ℝ))
   let P := 96 * (L : ℝ) ^ 2 * K + 4 * (1000 * C₂ + 6000000 * max C₁ 3 ^ 2) * (L : ℝ) ^ 4 + 4 * N * K * L
   (4 * N * (L : ℝ) ^ 4 + 72 * L) * Real.exp (2 * δ) * Real.exp (δ * (L + 2)) * P * (4 * (1 + (L : ℝ) ^ 2 * (K * L)))
-
-set_option maxHeartbeats 2050000 in
 -- Multiplying by the large-block size removes the size dependence of the step coefficients.
 /-- A common, sequence-independent step coefficient for the scalar pointwise
 and L² chains, with their distance-summation factors included. -/

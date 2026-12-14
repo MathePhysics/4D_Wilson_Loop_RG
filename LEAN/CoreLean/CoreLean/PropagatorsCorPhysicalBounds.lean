@@ -106,8 +106,6 @@ private theorem physical_scalar_mixed_difference {G : GaugeGroup N} (hG : G.LieI
   change (a₀ : ℂ)⁻¹ • DdL s V κ
     ((a₀ : ℂ) • Gp' S.toDomSeq V (Wf S V) D (Dd t V ν f)) = _
   rw [map_smul, smul_smul, inv_mul_cancel₀ ha, one_smul, DdL_apply]
-
-set_option maxHeartbeats 3200000 in
 -- Convert both signed derivatives and the Laplacian using the actual retained scalar inverse.
 /-- Physical pointwise bounds for the scalar propagator, either signed
 output or source difference, and the covariant Laplacian. -/
@@ -186,8 +184,6 @@ private theorem nrm2_cutoff_le (ζ : Fine → ℝ) (f : Form) (y : Bp S) :
       (hs2_nonneg _)
   simpa only [nrm2, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg ζ)] using
     Real.sqrt_le_sqrt hsum
-
-set_option maxHeartbeats 3200000 in
 -- Each physical signed difference contributes one inverse fine spacing.
 /-- All six scalar block `L²` estimates for the actual propagator,
 including a cutoff on the output and either sign of each difference. -/
@@ -513,8 +509,6 @@ theorem sqrt_card_fin4 : Real.sqrt (Fintype.card (Fin 4) : ℝ) = 2 := by
 theorem sqrt_card_fin4_prod : Real.sqrt (Fintype.card (Fin 4 × Fin 4) : ℝ) = 4 := by
   have h : (Fintype.card (Fin 4 × Fin 4) : ℝ) = (4 : ℝ) ^ 2 := by norm_num
   rw [h, Real.sqrt_sq (by norm_num)]
-
-set_option maxHeartbeats 2200000 in
 /-- All six physical scalar block `L²` estimates with the full output
 gradients and contracted sources, for either sign of each difference. -/
 theorem retained_scalar_propagator_family_block_L2

@@ -205,8 +205,6 @@ lemma famv_dstar (A : Fin 4 → Tor (NN r K) → ℂ) (q : Tor K) (m : Fin 4 →
   rw [hat_dstar, Finset.mul_sum]
   refine Finset.sum_congr rfl fun μ _ => ?_
   unfold dS; rw [dS_Phi]; ring
-
-set_option maxHeartbeats 2000000 in
 /-- **`lem:sf-one-layer`** on the torus, `a_k = 1`: for `P` with (a) and (b), `‖P∂^*A‖₀² ≤ C_ol(‖∂A‖₀² + Σ_y|Q_kA|²)`. -/
 theorem one_layer (P : (Tor (NN r K) → ℂ) → (Tor (NN r K) → ℂ)) (ha : ∀ f, WeakRange r K (P f))
     (hb : ∀ f, ∑ z, ‖P f z‖ ^ 2 = (∑ z, starRingEnd ℂ (P f z) * f z).re) (A : Fin 4 → Tor (NN r K) → ℂ) :

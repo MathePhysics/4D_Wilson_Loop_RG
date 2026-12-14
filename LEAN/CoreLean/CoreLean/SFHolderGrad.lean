@@ -124,8 +124,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {F G : ℝ}
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
-
-set_option maxHeartbeats 1600000 in
 /-- **The modulus of `D_νu` on the cube about `y`** (`j(y) ≥ 2`, `g = 0`). -/
 theorem mod_Du [NeZero N] (hg0 : ∀ k μ x, g k μ x = 0) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) {y z z' : Site NF}
     (hj : 2 ≤ jj y) (hz : (dinf z y : ℝ) < 2 * (S.L : ℝ) ^ jj y) (hz' : (dinf z' y : ℝ) < 2 * (S.L : ℝ) ^ jj y)
@@ -275,8 +273,6 @@ variable {S} {X : Fin 4 → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin
   {F G : ℝ}
   (H : SFBHyp S X α₁ ΩD δ₁ Cs CN u f g Zu Nu Fu Zc y' F G)
 include H
-
-set_option maxHeartbeats 1600000 in
 /-- **`prop:sf-bounds`(v) for `∇u`** (`g = 0`): `‖ζD_νu_k‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)(2S_v + Υ_v)` with
 `S_v = √N(C_d + 24α₁L²C₂)L²a_j^{-2}e^{8Lδ₁}e^{-φ(y)}M₀` and
 `Υ_v = √N(K_sf(β)C_Θ(1 + 6α₁L) + 16α₁L⁴C₂e^{8Lδ₁})a_j^{-2}e^{-φ(y)}M₀ + 2LS_v`, for `ζ` supported in `Δ̃(y)`. -/
@@ -405,8 +401,6 @@ theorem sup_u [NeZero N] {y z : Site NF} (hz : (dinf z y : ℝ) < 2 * (S.L : ℝ
     exact pow_le_pow_right₀ hL1 (by omega)
   refine h.trans ?_
   gcongr
-
-set_option maxHeartbeats 1600000 in
 /-- **`prop:sf-bounds`(v) for `u`**: `‖ζu_k‖^{(k)}_β ≤ (a_k/a_j)^β(Z_β + Z_∞)(2S_v + Υ_v)` with
 `S_v = √NC₂La_j^{-1}e^{8Lδ₁}e^{-φ(y)}M₀` and `Υ_v = √NK_sf(β)C_Θa_j^{-1}e^{-φ(y)}M₀ + 2LS_v`, for `ζ` supported in
 `Δ̃(y)` (`lem:sf-local`(ii) about `y`; the form `G'∇^*λ` of `eq:propagator-holder`). -/

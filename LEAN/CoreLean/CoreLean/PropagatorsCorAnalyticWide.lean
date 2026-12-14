@@ -14,8 +14,6 @@ variable {N : ℕ} [NeZero N]
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "logM" => fun W : Matˣ => LogM (W : Mat)
 local notation "valid" => fun _ : Matˣ => True
-
-set_option maxHeartbeats 3900000 in
 -- The three inverse witnesses come from the common series at the same relative field.
 /-- At every retained wide field obeying the uniform size and strength
 thresholds, all four propagators and the complementary projection are
