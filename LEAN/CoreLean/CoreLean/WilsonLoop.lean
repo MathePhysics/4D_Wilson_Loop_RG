@@ -99,6 +99,7 @@ import CoreLean.WilsonLoop.Core.ConstraintLocality
 import CoreLean.WilsonLoop.Core.ContractedLayers
 import CoreLean.WilsonLoop.Core.CoordSettingStepAt
 import CoreLean.WilsonLoop.Core.CoordinateSetting
+import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.CosetOperators
 import CoreLean.WilsonLoop.Core.CovariantInsertion
 import CoreLean.WilsonLoop.Core.CoverBoxHull

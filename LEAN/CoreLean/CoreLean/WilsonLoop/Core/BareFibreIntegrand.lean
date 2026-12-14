@@ -1,9 +1,8 @@
 import CoreLean.WilsonLoop.Core.BareCosetFunctional
 import CoreLean.WilsonLoop.Core.BlochFibreIntegrand
-import CoreLean.WilsonLoop.Core.CosetOperators
+import CoreLean.WilsonLoop.Core.CosetFeynmanGauge
 import CoreLean.WilsonLoop.Core.FieldComplexification
 import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
-import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SchurComplementOperator
 
 /-!
 # The one-loop integrand of the bare functional
@@ -300,8 +299,13 @@ theorem exists_isInfiniteVolumeIntegrand_torusMean_eq_sum_bareFibreIntegrand (G 
           ((K : ℂ) ^ 4)⁻¹ • ∑ χ with χ ∉ AddSubgroup.zmultiples (planeWave q),
             bareFibreIntegrand G.lieInput_of_compactSpace q χ := by
   -- planned: the source's integrand of the loop on the `0`-forms, from the Feynman gauge
-  -- determinant `det (𝐇 + D Dᵀ) = det (h + D Dᵀ) det (1 + S_D 𝒲)` on each coset
-  have _ := @LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul.{0, 0, 0}
+  -- determinant `F_{0,𝒪} = ½ log det(𝐇 + D Dᵀ + Q₀)_𝒪 - ½ log det(1 + S_D 𝒲)_𝒪 - log det Γ̃_𝒪`
+  -- on each coset
+  have _ := @blochLevelFunctional_zero_eq_log_det_feynmanGauge.{0}
+  -- the operators of the closed form are analytic in `b` near `0`, invertible at `b = 0`
+  have _ := @isUnit_cosetFeynmanGaugeOperator_one.{0}
+  have _ := @analyticAt_cosetFeynmanGaugeOperator_apply.{0, 0}
+  have _ := @analyticAt_cosetFeynmanGaugeFactor_apply.{0, 0}
   sorry
 
 end CoreLean.WilsonLoop

@@ -48,6 +48,14 @@ This is Supplement `S-eq:one-determinant`, Step 1 of `S-prop:bare-polarisation`,
   `det (Δ + B Bᵀ) = det (Bᵀ B) det (Δ|_{(ran B)^⊥}) det (1 + S_B 𝒲)`.
 * `LinearMap.IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul`:
   `det (Δ + B Bᵀ) = det (P Δ P + B Bᵀ) det (1 + S_B 𝒲)`, `P` the projection onto `(ran B)^⊥`.
+* `LinearMap.IsSymmetric.isUnit_projCompress_add_comp_adjoint_iff`,
+  `LinearMap.ringInverse_projCompress_add_comp_adjoint`,
+  `LinearMap.starProjection_comp_ringInverse_projCompress_add_comp_adjoint_comp`,
+  `LinearMap.schurComplement_eq_sub_comp_ringInverse_projCompress_add`: `P Δ P + B Bᵀ` is
+  invertible iff `Δ|_{(ran B)^⊥}` is, its inverse is `ι (Δ|_{(ran B)^⊥})⁻¹ ιᵀ + B (Bᵀ B)⁻² Bᵀ`, so
+  that `P (P Δ P + B Bᵀ)⁻¹ P = ι (Δ|_{(ran B)^⊥})⁻¹ ιᵀ` and
+  `Δ_S = Δ - Δ P (P Δ P + B Bᵀ)⁻¹ P Δ`: the Schur complement through the inverse of the Feynman
+  form, as Supplement `S-prop:bare-polarisation`, Step 1, writes it.
 
 ## Implementation notes
 
@@ -312,6 +320,100 @@ theorem IsSymmetric.det_add_comp_adjoint_eq_det_projCompress_add_mul (hΔ : Δ.I
     (hΔ.projCompress _).det_add_comp_adjoint hB
       (projCompress_comp_eq_zero _ _ (le_orthogonal_orthogonal _)),
     compress_projCompress]
+
+/-- **The Feynman form of a compression is invertible iff the compression is**, for `Δ` symmetric
+and `B` injective: `det (P Δ P + B Bᵀ) = det (Bᵀ B) det (Δ|_{(ran B)^⊥})`
+(`LinearMap.IsSymmetric.det_add_comp_adjoint`). -/
+theorem IsSymmetric.isUnit_projCompress_add_comp_adjoint_iff (hΔ : Δ.IsSymmetric)
+    (hB : Injective B) :
+    IsUnit (Δ.projCompress (range B)ᗮ + B ∘ₗ B.adjoint) ↔ IsUnit (Δ.compress (range B)ᗮ) := by
+  rw [LinearMap.isUnit_iff_isUnit_det, (hΔ.projCompress _).det_add_comp_adjoint hB
+      (projCompress_comp_eq_zero _ _ (le_orthogonal_orthogonal _)), compress_projCompress,
+    IsUnit.mul_iff, ← LinearMap.isUnit_iff_isUnit_det, ← LinearMap.isUnit_iff_isUnit_det]
+  exact and_iff_right (isUnit_adjoint_comp_self hB)
+
+/-- **The inverse of the Feynman form of a compression** (Supplement `S-prop:bare-polarisation`,
+Step 1): for `B` injective and `Δ|_K` invertible, `K = (ran B)^⊥`,
+`(P Δ P + B Bᵀ)⁻¹ = ι_K (Δ|_K)⁻¹ ι_K^* + B (Bᵀ B)⁻² Bᵀ`, `P` the orthogonal projection onto `K`:
+the form is `Δ|_K ⊕ B Bᵀ` for `E = K ⊕ ran B`. -/
+theorem ringInverse_projCompress_add_comp_adjoint (hB : Injective B)
+    (hu : IsUnit (Δ.compress (range B)ᗮ)) :
+    Ring.inverse (Δ.projCompress (range B)ᗮ + B ∘ₗ B.adjoint) =
+      (range B)ᗮ.subtype ∘ₗ Ring.inverse (Δ.compress (range B)ᗮ) ∘ₗ (range B)ᗮ.subtype.adjoint +
+        B ∘ₗ Ring.inverse (B.adjoint ∘ₗ B) ∘ₗ Ring.inverse (B.adjoint ∘ₗ B) ∘ₗ B.adjoint := by
+  set K := (range B)ᗮ
+  set c := Ring.inverse (Δ.compress K)
+  set g := Ring.inverse (B.adjoint ∘ₗ B)
+  have hG := isUnit_adjoint_comp_self hB
+  have hGg (v : V) : B.adjoint (B (g v)) = v := by
+    rw [← comp_apply B.adjoint B, ← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hG,
+      one_apply_eq_self]
+  have hgG (v : V) : g (B.adjoint (B v)) = v := by
+    change (g * (B.adjoint ∘ₗ B)) v = v
+    rw [Ring.inverse_mul_cancel _ hG, one_apply_eq_self]
+  have hc (k : K) : Δ.compress K (c k) = k := by
+    rw [← mul_apply_eq_comp, Ring.mul_inverse_cancel _ hu, one_apply_eq_self]
+  have hP (y : E) : K.starProjection y = (K.subtype.adjoint y : E) := by
+    rw [K.adjoint_subtype]
+    rfl
+  -- `x = P x + B g Bᵀ x`, since `x - P x ∈ Kᗮ = ran B`
+  have hsplit (x : E) : K.starProjection x + B (g (B.adjoint x)) = x := by
+    have hx := K.sub_starProjection_mem_orthogonal x
+    rw [orthogonal_orthogonal] at hx
+    obtain ⟨v, hv⟩ := hx
+    have hx : B.adjoint x = B.adjoint (B v) := by
+      rw [hv, map_sub, hP, adjoint_apply_coe_orthogonal_range, sub_zero]
+    rw [hx, hgG, hv, add_sub_cancel]
+  have h1 : (Δ.projCompress K + B ∘ₗ B.adjoint) *
+      (K.subtype ∘ₗ c ∘ₗ K.subtype.adjoint + B ∘ₗ g ∘ₗ g ∘ₗ B.adjoint) = 1 := by
+    refine LinearMap.ext fun x ↦ ?_
+    have hPB : K.starProjection (B (g (g (B.adjoint x)))) = 0 :=
+      K.starProjection_apply_eq_zero_iff.2 (le_orthogonal_orthogonal _ (mem_range_self B _))
+    have hPk : K.starProjection (c (K.subtype.adjoint x) : E) = c (K.subtype.adjoint x) :=
+      K.starProjection_eq_self_iff.2 (c _).2
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, comp_apply, map_add, projCompress_apply,
+      hPB, map_zero, add_zero, hPk, Submodule.subtype_apply, adjoint_apply_coe_orthogonal_range,
+      hGg, one_apply_eq_self]
+    rw [hP (Δ _), ← compress_apply, hc, ← hP, zero_add, hsplit]
+  exact Ring.inverse_unit ⟨_, _, h1, mul_eq_one_comm.1 h1⟩
+
+/-- **The compression of the inverse of the Feynman form of a compression is the inverse of the
+compression**: `P (P Δ P + B Bᵀ)⁻¹ P = ι_K (Δ|_K)⁻¹ ι_K^*`, `K = (ran B)^⊥` and `P` the orthogonal
+projection onto `K`, for `B` injective and `Δ|_K` invertible: the operator `Π h_⊥⁻¹ Π` of
+Supplement `S-prop:bare-polarisation`, Step 1. -/
+theorem starProjection_comp_ringInverse_projCompress_add_comp_adjoint_comp (hB : Injective B)
+    (hu : IsUnit (Δ.compress (range B)ᗮ)) :
+    ((range B)ᗮ.starProjection : E →ₗ[𝕜] E) ∘ₗ
+        Ring.inverse (Δ.projCompress (range B)ᗮ + B ∘ₗ B.adjoint) ∘ₗ
+          ((range B)ᗮ.starProjection : E →ₗ[𝕜] E) =
+      (range B)ᗮ.subtype ∘ₗ Ring.inverse (Δ.compress (range B)ᗮ) ∘ₗ
+        (range B)ᗮ.subtype.adjoint := by
+  set K := (range B)ᗮ
+  have hP (y : E) : K.starProjection y = (K.subtype.adjoint y : E) := by
+    rw [K.adjoint_subtype]
+    rfl
+  refine LinearMap.ext fun x ↦ ?_
+  rw [ringInverse_projCompress_add_comp_adjoint hB hu]
+  simp only [comp_apply, LinearMap.add_apply, ContinuousLinearMap.coe_coe, map_add,
+    Submodule.subtype_apply]
+  rw [K.starProjection_apply_eq_zero_iff.2 (le_orthogonal_orthogonal _ (mem_range_self B _)),
+    add_zero, K.starProjection_eq_self_iff.2 (Submodule.coe_mem _), hP x,
+    K.adjoint_subtype_apply_coe]
+
+/-- **The Schur complement through the inverse of the Feynman form of the compression**:
+`Δ_S = Δ - Δ P (P Δ P + B Bᵀ)⁻¹ P Δ`, `K = (ran B)^⊥` and `P` the orthogonal projection onto `K`,
+for `B` injective and `Δ|_K` invertible.  This is the form `𝐇_S = 𝐇 - 𝐇 Π h_⊥⁻¹ Π 𝐇` of Supplement
+`S-prop:bare-polarisation`, Step 1, written with the Feynman form `h + D Dᵀ`, which is analytic
+where `h_⊥⁻¹` alone is not defined. -/
+theorem schurComplement_eq_sub_comp_ringInverse_projCompress_add (hB : Injective B)
+    (hu : IsUnit (Δ.compress (range B)ᗮ)) :
+    Δ.schurComplement (range B)ᗮ = Δ - Δ ∘ₗ ((range B)ᗮ.starProjection : E →ₗ[𝕜] E) ∘ₗ
+      Ring.inverse (Δ.projCompress (range B)ᗮ + B ∘ₗ B.adjoint) ∘ₗ
+        ((range B)ᗮ.starProjection : E →ₗ[𝕜] E) ∘ₗ Δ := by
+  have h := starProjection_comp_ringInverse_projCompress_add_comp_adjoint_comp hB hu
+  rw [schurComplement]
+  congr 1
+  simpa only [LinearMap.comp_assoc] using (congrArg (fun T ↦ Δ ∘ₗ T ∘ₗ Δ) h).symm
 
 end Determinant
 
