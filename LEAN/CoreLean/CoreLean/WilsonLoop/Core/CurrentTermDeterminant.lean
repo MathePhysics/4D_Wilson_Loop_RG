@@ -2,6 +2,8 @@ import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 import CoreLean.WilsonLoop.Core.LevelOperatorsCast
 import CoreLean.WilsonLoop.Core.StepHessianBridge
 import CoreLean.WilsonLoop.Core.LevelCurrents
+import CoreLean.WilsonLoop.Core.LevelUnitLattice
+import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 
 /-!
 # The term of the current as a determinant, at the levels of the chain
@@ -306,15 +308,20 @@ the unit lattice and the operators of the levels, on the block:
   `⟨B', ((Q G₁ Q^*)⁻¹ - 𝖺) B'⟩` of the form at the current `0` (`stepUnitForm`) is the level form
   `Δ_j` (`levelForm`), with `G₁⁻¹ = h + D R D^* + 𝖺 Q^* Q`; the gauge-fixing form `𝐆^{(2)}`
   (`unitGaugeForm`, the sites of the block lattice being all of `T^{(j+1)}`,
-  `gaugeSites_torusUnitData`) is `|A B'|²`;
+  `gaugeSites_torusUnitData`) is `|A B'|²`, with `A` the gauge-fixing map `unitGaugeFixingMap`
+  where the transports are real (`unitGaugeForm_valForm1L2_self`, `IsRealUnitTransports`), read on
+  the fields of the level through `levelUnitForm1L2`;
 * (v) `det((A D_0)ᵀ (A D_0))` on `ker P̃_{j,O}` does not depend on `B`.  In the source the
   residual gauge directions are the axial ones, the `ω` which vanish at the sites of `T^{(k+1)}`,
   on which `A D_0 ω = -i Ad(V) ω` is orthogonal at real `V` ("the axial slice has the
   Faddeev–Popov determinant one").  Here `ker P̃_j` is the kernel of the average over the balls,
   not the axial directions, and `A D_0` is not an isometry up to a constant there: at `U = 1` and
   on one ball `B¹(y)` of `b` sites, `|A D_0 ω|² = Σ_{x ≠ y} |ω(x) - ω(y)|² = |ω|² + b |ω(y)|²` for
-  the `ω` of mean zero on the ball.  The constancy in `B` is then that of the determinant of this
-  Gram operator;
+  the `ω` of mean zero on the ball, up to the factor `a⁻²` of the spacing `a = L^j` of `D̄_j`
+  (`unitGaugeFixingMap_oneC_covariantDerivative`,
+  `norm_unitGaugeFixingMap_oneC_covariantDerivative_sq`,
+  `levelUnitForm1L2_symm_chainLevelGaugeAction`).  The constancy in `B` is then that of the
+  determinant of this Gram operator;
 * (vi) `Γ(U, 0)` and the parametrisation commute with the translations of `T_p`
   (`PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map`, `Transport.stepG1_eq`,
   `Transport.stepH1_eq`), so that the blocks of the composites are the composites of the blocks. -/
@@ -341,6 +348,11 @@ theorem eventually_exists_isGaugeFixedParametrisation_levelBlochStepGamma
   have _ := @PairConcrete.Data.Transport.compress_gaugeInvariantHessian_map
   have _ := @PairConcrete.Data.Transport.stepG1_eq
   have _ := @PairConcrete.Data.Transport.stepH1_eq
+  -- (iv), (v): the gauge-fixing map `A`, `𝐆^{(2)} = |A B'|²`, and `A D̄_j` at `U = 1`
+  have _ := @unitGaugeForm_valForm1L2_self
+  have _ := @exists_isRealUnitTransports
+  have _ := @levelUnitForm1L2_symm_chainLevelGaugeAction
+  have _ := @norm_unitGaugeFixingMap_oneC_covariantDerivative_sq
   sorry
 
 /-- **The normalisation of the form at the current `0` is the one-loop factor up to a constant**
