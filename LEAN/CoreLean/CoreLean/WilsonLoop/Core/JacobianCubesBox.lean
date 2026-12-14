@@ -31,9 +31,9 @@ the lift of the ball, and the sites of the ball lift into it (`liftNear`).
   `CoreLean.WilsonLoop.CubeSystem.liftNear_mem_jacobianBox`: the box is a union of cubes of the
   preimage of `π_{n+1}`, of a side of at most `2 M a_{n+1}`, its image lies in `X_c`, and the
   sites within `M a_n` of `c_-` lift into it.
-* `CoreLean.WilsonLoop.IsPairSpaceRep.hasGaugeOn_jacobianBox`: the real part of a representative
-  of a pair of the space of a set containing `X_c`, at the scale `n + 1`, has a gauge on the box
-  with the bound `2 M B_r α₀` (`def:pair-space`(i)).
+* `CoreLean.WilsonLoop.IsPairSpaceConfigRep.hasGaugeOn_jacobianBox`: the real part of a
+  representative of a pair of the space of a set containing `X_c`, at the scale `n + 1`, has a gauge
+  on the box with the bound `2 M B_r α₀` (`def:pair-space`(i)).
 
 ## References
 
@@ -175,10 +175,10 @@ end CubeSystem
 representative `e^{i a₀ A'} U` of a pair of the space of a set `X ⊇ X_c` at the scale `n + 1`, the
 condition (i) of `def:pair-space` on the box `□'` about `c`, of side `s_{□'} ≤ 2 M a_{n+1}`, gives
 a gauge `U^v = e^{i a₀ A}` on its bonds with `a_{n+1} ‖A‖, a_{n+1}² ‖∇_{id} A‖ ≤ 2 M B_r α₀`. -/
-theorem IsPairSpaceRep.hasGaugeOn_jacobianBox {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ}
-    {hn : n + 1 ≤ C.k} {c : Fin 4 × Site (C.cellNum (n + 1))} {X : Finset (Site C.size)}
-    {βd Br α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size}
-    (hq : IsPairSpaceRep C G βd Br (n + 1) α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀)
+theorem IsPairSpaceConfigRep.hasGaugeOn_jacobianBox {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+    {n : ℕ} {hn : n + 1 ≤ C.k} {c : Fin 4 × Site (C.cellNum (n + 1))} {X : Finset (Site C.size)}
+    {Br α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size}
+    (hq : IsPairSpaceConfigRep C G Br (n + 1) α₀ α₁ q U A') (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀)
     (hX : (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X) :
     HasGaugeOn G (C.spacing 0) (U.extend 1).toConfig (C.jacobianBox hn c).sites
       (C.spacing (n + 1)) (2 * C.M * Br * α₀) := by

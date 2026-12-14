@@ -27,7 +27,7 @@ holomorphy of the terms `𝖹(X; ·)` in the representatives.
   `lem:pair-terms`(i)**: a gauge field whose plaquettes in `X_c` are at most `β (a₀/a_{n+1})²`
   has an average `M^n` with the hypothesis of `lem:unit-average-bond` at `c`, with a
   real form and the radius `r_0²/(32 L³)` (`IsRealNearTrivial`).
-* `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_of_isPairSpaceRep`: **the pairs of the
+* `CoreLean.WilsonLoop.CubeSystem.exists_levelAverage_moveC_of_repForms`: **the pairs of the
   space of `X_c` satisfy the hypotheses of `lem:jacobian-factor` at `c`.**
 * `CoreLean.WilsonLoop.CubeSystem.exists_differentiableOn_jacobianLevelTerm_moveC`:
   **`lem:pair-terms`(i), (ii), the holomorphy**: `A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the
@@ -143,17 +143,17 @@ theorem exists_isRealNearTrivial_levelAverage (hr : G.IsLogRadius r) (L : ℕ) :
 `X_c`, with the conditions of `def:pair-space` at the scale `n + 1` and `α₀ ≤ β`, satisfies the
 hypothesis of `lem:unit-average-bond` at `c` (`exists_isRealNearTrivial_levelAverage`, from the
 condition (i) alone). -/
-theorem exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep (hr : G.IsLogRadius r)
+theorem exists_isRealNearTrivial_levelAverage_of_isPairSpaceConfigRep (hr : G.IsLogRadius r)
     (L : ℕ) :
     ∃ β > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} (hn : n + 1 ≤ C.k)
       (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)},
       (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X →
-      ∀ {βd Br α₀ α₁ γ₀ : ℝ} {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size},
-      IsPairSpaceRep C G βd Br (n + 1) α₀ α₁ γ₀ q U A' → α₀ ≤ β →
+      ∀ {Br α₀ α₁ : ℝ} {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size},
+      IsPairSpaceConfigRep C G Br (n + 1) α₀ α₁ q U A' → α₀ ≤ β →
         IsRealNearTrivial C.L G (C.levelAverage r n hn (U.extend 1).toConfig) c
           (unitNearRadius r C.L) := by
   obtain ⟨β, hβ, h⟩ := exists_isRealNearTrivial_levelAverage hr L
-  exact ⟨β, hβ, @fun C hCL n hn c X hX βd Br α₀ α₁ γ₀ q U A' hq h₀β ↦
+  exact ⟨β, hβ, @fun C hCL n hn c X hX Br α₀ α₁ q U A' hq h₀β ↦
     h hCL hn c hX (U.extend 1) fun p hp ↦
       (hq.plaq_le p hp).trans (mul_le_mul_of_nonneg_right h₀β (sq_nonneg _))⟩
 
@@ -169,7 +169,7 @@ depending on `G`, `r` and `L`, such that for every system of cubes with the bloc
 factor `L`, every positive bond `c` of `T^{(n+1)}`, every set `X` of fine sites which contains
 `X_c` (the cubes of `π_{n+1}` meeting the ball of radius `M a_n` about `c_-`), the constants
 `α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's `eq:space-admissible`, `c₀` in the place
-of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions (i)–(iii) of
+of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions on the configuration of
 `def:pair-space` at the scale `n + 1`:
 
 * the average `V = M^n(U)` satisfies the hypothesis of `lem:unit-average-bond` at `c` with a form
@@ -179,41 +179,42 @@ of `c'_Γ`) and every real part `U` of a pair on `X` with the conditions (i)–(
   of the two blocks of `c` and `‖B(A')‖_c + ρ < c_um = jacobianHoloRadius r L`, the domain of the
   holomorphy of `𝗓_c` (`differentiableOn_jacobianTerm_moveC`).
 
-The real part is `exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep` with `ρ = r_0²/(32 L³)`,
-for `α₀ ≤ β`, which the bound on `α₀` gives for `c₀ ≤ 4 β` since `L ≤ M` and `B_r ≥ 1`; the complex
-part is `exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le`, proved from
-upstream's `unitLocalField`.
+The real part is `exists_isRealNearTrivial_levelAverage_of_isPairSpaceConfigRep` with
+`ρ = r_0²/(32 L³)`, for `α₀ ≤ β`, which the bound on `α₀` gives for `c₀ ≤ 4 β` since `L ≤ M` and
+`B_r ≥ 1`; the complex part is `exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le`, proved
+from upstream's `unitLocalField`.
 
 Against the Core's statement: the Core states it under its standing `L ≥ 49` (it lies in
 `sec:small-field-step`, after `sec:cluster-expansion`), which the Lean generalises to `L ≥ 28`, the
 bound of `lem:unit-local-field` that the proof uses (see the module documentation); the condition
-`7 γ₀ < γ` is dropped (`γ₀` is free), and so is `X_c ⊂ Λ`; the constants are `α₀, α₁ ≥ 0` instead of
+`7 γ₀ < γ` is dropped (the second entry is free: only the conditions on the configuration,
+`IsPairSpaceConfigRep`, are asked), and so is `X_c ⊂ Λ`; the constants are `α₀, α₁ ≥ 0` instead of
 `> 0`; the conclusion is the hypothesis of `lem:jacobian-factor` in the form of the ball `B¹(c)`
 (`IsRealNearTrivial`, `blockNorm`) rather than through the pair itself; and the holomorphy is at a
 fixed real part `U`, in the forms `A'` of the representatives, rather than on an open subset of the
 manifold of pairs containing `𝔘^c` (sec:terms). -/
-theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.IsLogRadius r)
+theorem exists_levelAverage_moveC_of_repForms (hG : G.LieInput) (hr : G.IsLogRadius r)
     (h28 : 28 ≤ L) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
       (hn : n + 1 ≤ C.k) (c : Fin 4 × Site (C.cellNum (n + 1))) {X : Finset (Site C.size)},
       (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X →
-      ∀ {α₀ α₁ γ₀ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      ∀ U : SupportField G X, (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U).Nonempty →
+      ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
+      ∀ U : SupportField G X, (repForms C G P.Br (n + 1) α₀ α₁ U).Nonempty →
       ∃ ρ : ℝ, IsRealNearTrivial C.L G (C.levelAverage r n hn (U.extend 1).toConfig) c ρ ∧
         ∃ B : Form1 N C.size → Fin 4 → Site (C.L * C.cellNum (n + 1)) → G.lieCSubmodule hG,
-          (∀ A' ∈ repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U, DifferentiableAt ℂ B A') ∧
-          ∀ A' ∈ repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U,
+          (∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U, DifferentiableAt ℂ B A') ∧
+          ∀ A' ∈ repForms C G P.Br (n + 1) α₀ α₁ U,
             (∀ σ x, blockPair C.L c.1 c.2 x → blockPair C.L c.1 c.2 (x + unit _ σ) →
               C.levelAverage r n hn
                   (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) σ x =
                 AverageHolo.moveC (C.levelAverage r n hn (U.extend 1).toConfig)
                   (fun σ x ↦ (B A' σ x : Mat)) σ x) ∧
             blockNorm C.L c (fun σ x ↦ (B A' σ x : Mat)) + ρ < jacobianHoloRadius r C.L := by
-  obtain ⟨β, hβ, hreal⟩ := exists_isRealNearTrivial_levelAverage_of_isPairSpaceRep hr L
+  obtain ⟨β, hβ, hreal⟩ := exists_isRealNearTrivial_levelAverage_of_isPairSpaceConfigRep hr L
   obtain ⟨c₀, hc₀, hcx⟩ :=
-    exists_levelAverage_moveC_eq_of_isPairSpaceRep_of_twentyEight_le L hG hr h28
+    exists_levelAverage_moveC_eq_of_repForms_of_twentyEight_le L hG hr h28
   refine ⟨min c₀ (4 * β), lt_min hc₀ (by positivity),
-    fun C hCL P n hn c X hX α₀ α₁ γ₀ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩
+    fun C hCL P n hn c X hX α₀ α₁ h₀ h₁ hα U ⟨A', q, hq⟩ ↦ ?_⟩
   have hα₀ : α₀ ≤ β := by
     have hL : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
     have hLM : (C.L : ℝ) ≤ C.M := by exact_mod_cast C.L_le_M
@@ -229,7 +230,7 @@ theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.Is
 
 /-- **`A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the representatives of the pairs of the space of
 `X`** (Core, `lem:pair-terms`(i), (ii), the holomorphy): for `L ≥ 28`, with the constant `c₀` of
-`exists_levelAverage_moveC_of_isPairSpaceRep`, for a union `X` of cubes of `π_{n+1}`, the constants
+`exists_levelAverage_moveC_of_repForms`, for a union `X` of cubes of `π_{n+1}`, the constants
 `α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` and a real part `U` on the sites of `X`, the function
 `A' ↦ 𝖹(X; e^{i a₀ A'} U)` is holomorphic on the forms of the representatives (`repForms`): each
 `𝗓_c`, `X_c = X`, is `𝗓_c(e^{i B(A')} V)` there, holomorphic by `lem:jacobian-factor`(iii)
@@ -237,20 +238,20 @@ theorem exists_levelAverage_moveC_of_isPairSpaceRep (hG : G.LieInput) (hr : G.Is
 
 The Core's holomorphy is on an open subset of the manifold of pairs containing `𝔘^c` (sec:terms);
 here it is the complex differentiability on the forms of the representatives at a fixed real part,
-the form in which `exists_levelAverage_moveC_of_isPairSpaceRep` gives it. -/
+the form in which `exists_levelAverage_moveC_of_repForms` gives it. -/
 theorem exists_differentiableOn_jacobianLevelTerm_moveC (hG : G.LieInput) (hr : G.IsLogRadius r)
     (h28 : 28 ≤ L) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ (P : PairSpaceParams N C G) (n : ℕ)
-      (hn : n + 1 ≤ C.k) (X : Finset (C.pi (n + 1) hn).Idx) {α₀ α₁ γ₀ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ →
+      (hn : n + 1 ≤ C.k) (X : Finset (C.pi (n + 1) hn).Idx) {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ →
       4 * C.M * P.Br * α₀ + 2 * α₁ < C.L * c₀ →
       ∀ U : SupportField G ((C.pi (n + 1) hn).unionSites X),
         DifferentiableOn ℂ
           (fun A' ↦ C.jacobianLevelTerm hG r n hn X
             (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')))
-          (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U) := by
-  obtain ⟨c₀, hc₀, h⟩ := exists_levelAverage_moveC_of_isPairSpaceRep L hG hr h28
-  refine ⟨c₀, hc₀, fun C hCL P n hn X α₀ α₁ γ₀ h₀ h₁ hα U ↦ ?_⟩
-  rcases (repForms C G P.βd P.Br (n + 1) α₀ α₁ γ₀ U).eq_empty_or_nonempty with hU | hU
+          (repForms C G P.Br (n + 1) α₀ α₁ U) := by
+  obtain ⟨c₀, hc₀, h⟩ := exists_levelAverage_moveC_of_repForms L hG hr h28
+  refine ⟨c₀, hc₀, fun C hCL P n hn X α₀ α₁ h₀ h₁ hα U ↦ ?_⟩
+  rcases (repForms C G P.Br (n + 1) α₀ α₁ U).eq_empty_or_nonempty with hU | hU
   · rw [hU]
     exact differentiableOn_empty
   unfold jacobianLevelTerm jacobianPolymerTerm

@@ -12,7 +12,7 @@ of `lem:space-admissible` ("The units", "The real part", "The complex part"):
 
 * the real part: the condition (i) of `def:pair-space` on the box `□'` about `c` gives a gauge
   `U^v = e^{i a₀ A}` with `a_{n+1} ‖A‖, a_{n+1}² ‖∇_{id} A‖ ≤ 2 M B_r α₀`
-  (`IsPairSpaceRep.hasGaugeOn_jacobianBox`), carried to the torus by the covering map
+  (`IsPairSpaceConfigRep.hasGaugeOn_jacobianBox`), carried to the torus by the covering map
   (`HasGaugeOn.descend`); in the unit `a_n = a_{n+1}/L` (`Scales.pow_mul_spacing_zero`),
   `a_n ‖A‖ + a_n² ‖∇A‖ ≤ (L⁻¹ + L⁻²) 2 M B_r α₀ ≤ 4 M B_r α₀ / L`;
 * the complex part: the condition (ii) gives `a_{n+1} ‖A'‖, a_{n+1}² ‖∇_U A'‖ ≤ α₁`, so
@@ -24,9 +24,10 @@ This file proves it on the ball of radius `M a_n` about `c_-`, which contains `�
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.IsPairSpaceRep.isSmallOn_jacobianBall`: a representative satisfying
-  (i)–(iii) of `def:pair-space` for a set containing `X_c` is small on the ball of radius `M a_n`
-  about `c_-` with the numbers `(4 M B_r α₀ / L, 2 α₁ / L)` at the scale `L^n`.
+* `CoreLean.WilsonLoop.IsPairSpaceConfigRep.isSmallOn_jacobianBall`: a representative satisfying
+  the conditions of `def:pair-space` on the configuration for a set containing `X_c` is small on
+  the ball of radius `M a_n` about `c_-` with the numbers `(4 M B_r α₀ / L, 2 α₁ / L)` at the scale
+  `L^n`.
 
 ## References
 
@@ -63,15 +64,15 @@ private theorem norm_spacing_smul (C : CubeSystem) (B : Mat) :
 
 /-- **The pairs of the space of `X_c` are small on the ball of radius `M a_n` about `c_-`** (Core,
 the proof of `lem:pair-terms`(i), as in the proof of `lem:space-admissible`): for a
-representative `e^{i a₀ A'} U` satisfying (i)–(iii) of `def:pair-space` for a set `X ⊇ X_c` at the
-scale `n + 1` (`IsPairSpaceRep`), the
+representative `e^{i a₀ A'} U` satisfying the conditions of `def:pair-space` on the configuration
+for a set `X ⊇ X_c` at the scale `n + 1` (`IsPairSpaceConfigRep`), the
 configuration `U` and the form `a₀ A'` restricted to the bonds of `X_c` are small on the fine
 sites within `M L^n` of `c_-` with the numbers `(4 M B_r α₀ / L, 2 α₁ / L)` at the scale `L^n`
 (`def:walk-cubes`(iv)). -/
-theorem IsPairSpaceRep.isSmallOn_jacobianBall {hn : n + 1 ≤ C.k}
-    {c : Fin 4 × Site (C.cellNum (n + 1))} {X : Finset (Site C.size)} {βd Br α₀ α₁ γ₀ : ℝ}
+theorem IsPairSpaceConfigRep.isSmallOn_jacobianBall {hn : n + 1 ≤ C.k}
+    {c : Fin 4 × Site (C.cellNum (n + 1))} {X : Finset (Site C.size)} {Br α₀ α₁ : ℝ}
     {q : PairOn N X} {U : SupportField G X} {A' : Form1 N C.size}
-    (hq : IsPairSpaceRep C G βd Br (n + 1) α₀ α₁ γ₀ q U A') (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀)
+    (hq : IsPairSpaceConfigRep C G Br (n + 1) α₀ α₁ q U A') (hBr : 0 ≤ Br) (h₀ : 0 ≤ α₀)
     (h₁ : 0 ≤ α₁)
     (hX : (C.pi (n + 1) hn).unionSites ((C.levelGrid n hn).jacobianCubes C.L C.M c) ⊆ X) :
     IsSmallOn G ((C.L : ℝ) ^ n) {x | dinf x ((C.cells (n + 1) hn).centre c.2) ≤ C.M * C.L ^ n}
