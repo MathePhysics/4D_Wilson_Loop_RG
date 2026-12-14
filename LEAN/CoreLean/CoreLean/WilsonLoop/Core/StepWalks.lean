@@ -63,7 +63,7 @@ data with values in `𝔤^c` (`ContinuousLinearMap.IsInverseOn.eqOn` with
   `(resolvent S).eval 0`, with the parameters of that definition.
 
 Before the real version of `(form S).union (second S)` is a family on `𝔔_{ΓX}`, the users need:
-`ConjInvariant` of upstream's `QGamX` (`lem:real-walk-families`(i), upstream's unproved
+`ConjInvariant` of `𝔔_{ΓX}` (`lem:real-walk-families`(i), upstream's unproved
 `RealWalkFamiliesStatement`), and the transfer of a family to smaller local domains (the family
 `form S` is on `𝔔_Γ`) and to a smaller rate (`δ_I ≤ δ_U/4`); these are owed.
 
@@ -75,7 +75,8 @@ on `S` (`IsDataFamilyOn`).  The families which read the second entry have `lem:s
 admissible for the local domains whose configuration is as in `thm:walks` (`IsWalkQuad`), at every
 coordinate setting of the step there (`IsStepCoord`, with the new sequence `S` of the step as an
 explicit argument; upstream's `Γ_S` is formed at such a setting).  A quadruple of `𝔔_{ΓX}` gives a
-pair `(𝐔, 0)` of `𝔔_Γ` (`IsWalkQuad.pair_qGam_of_qGamX`).  The existence of such a setting, and
+pair `(𝐔, 0)` of `𝔔_Γ` (`IsWalkQuad.pair_qGam_of_subset_qGam'`).  The existence of such a setting,
+and
 the bound `‖Γ_S(𝐔, 𝐉) - Γ_S(𝐔, 0)‖₂ ≤ ½` of `lem:unit-second-entry`(ii) on the data with values in
 `𝔤^c`, are facts about the step and not about the families; they are separate theorems
 (`exists_isStepCoord`, `exists_dataNorm₂_gammaS_sub_le`).
@@ -114,8 +115,9 @@ is symmetric and positive definite on the data on `S` with values in `𝔤`
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.admissible_qGam_of_qGamX`, `IsWalkQuad.pair_qGam_of_qGamX`: a quadruple
-  admissible for `𝔔_{ΓX}` has its pair `(𝐔, 0)` admissible for `𝔔_Γ`.
+* `CoreLean.WilsonLoop.admissible_qGam_of_subset_qGam'`, `IsWalkQuad.pair_qGam_of_subset_qGam'`: a
+  quadruple admissible for a family inside `𝔔'_Γ`, such as `𝔔_{ΓX}`, has its pair `(𝐔, 0)`
+  admissible for `𝔔_Γ`.
 * `IsStepCoord.cset_eq`, `IsStepCoord.bset_eq`: the bonds of a coordinate setting of the step.
 
 ## Implementation notes
@@ -192,19 +194,21 @@ section Domains
 variable {N : ℕ} {T : SeqDom} {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R}
   {ΩD : Set (Tor (ellT T.L T.mT))}
 
-/-- **A quadruple admissible for `𝔔_{ΓX}` has its pair `(𝐔, 0)` admissible for `𝔔_Γ`** (Core,
-proof of `lem:unit-second-entry`: `𝔔_{ΓX} ⊂ 𝔔_X`), if `R_W ∉ {0, R_X}`: the domains of the pair
-agree with those of `𝔔'_Γ` except at the radius `R_W`, where `𝔔_Γ` contains all pairs, and they
-read the configuration only. -/
-theorem admissible_qGam_of_qGamX (hD : GridDirichlet T hM hR ΩD) {G : GaugeGroup N}
-    {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ} {RW n : ℕ} {cGam' γ β : ℝ} (hRW₀ : RW ≠ 0)
-    (hRWX : RW ≠ RX) {X : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
-    (h : WalkFamilies.Admissible hD RW
-      (QGamX (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' γ β) X Φ) :
+/-- **A quadruple admissible for a family inside `𝔔'_Γ` has its pair `(𝐔, 0)` admissible for
+`𝔔_Γ`** (Core, proof of `lem:unit-second-entry`: `𝔔_{ΓX} ⊂ 𝔔_X`), if `R_W ∉ {0, R_X}`: the
+domains of the pair agree with those of `𝔔'_Γ` except at the radius `R_W`, where `𝔔_Γ` contains
+all pairs, and they read the configuration only.  The families `𝔔_{ΓX}` (upstream's `QGamX`, and
+`QGamXT` on `□̃⁹`) are intersections with `𝔔'_Γ`. -/
+theorem admissible_qGam_of_subset_qGam' (hD : GridDirichlet T hM hR ΩD) {G : GaugeGroup N}
+    {ccube cE : ℝ} {RX : ℕ} {cGam : ℝ} {RW n : ℕ} {cGam' : ℝ} (hRW₀ : RW ≠ 0)
+    (hRWX : RW ≠ RX) {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
+    {X : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
+    (h : WalkFamilies.Admissible hD RW 𝔔 X Φ) :
     WalkFamilies.Admissible hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) X
       ⟨Φ.U, 0, 0, 0⟩ := by
   intro q r hq hr hX
-  have h₁ := (h q r hq hr hX).1
+  have h₁ := h𝔔 q r (h q r hq hr hX)
   unfold QGam' at h₁
   split_ifs at h₁ with hc
   · obtain ⟨rfl, -⟩ := hc
@@ -277,15 +281,17 @@ def IsWalkQuad (𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw h
 
 omit [NeZero N] in
 variable {hD RW} in
-/-- **A quadruple as in `thm:walks` admissible for `𝔔_{ΓX}` gives such a pair `(𝐔, 0)` for
-`𝔔_Γ`** (`admissible_qGam_of_qGamX`), if `R_W ∉ {0, R_X}`; with `exists_isStepCoord`, there is a
-coordinate setting of the step at it. -/
-theorem IsWalkQuad.pair_qGam_of_qGamX {ccube cE : ℝ} {RX : ℕ} {cGam cGam' γ β aw : ℝ}
+/-- **A quadruple as in `thm:walks` admissible for a family inside `𝔔'_Γ` gives such a pair
+`(𝐔, 0)` for `𝔔_Γ`** (`admissible_qGam_of_subset_qGam'`), if `R_W ∉ {0, R_X}`; with
+`exists_isStepCoord`, there is a coordinate setting of the step at it. -/
+theorem IsWalkQuad.pair_qGam_of_subset_qGam' {ccube cE : ℝ} {RX : ℕ} {cGam cGam' aw : ℝ}
     (hRW₀ : RW ≠ 0) (hRWX : RW ≠ RX)
-    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N}
-    (h : IsWalkQuad G hD RW (QGamX (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' γ β) aw Φ) :
+    {𝔔 : DomFamily (S := retainedBaseReblock (oldSeq S n) mw hmw hC) (hM := hM) (hR := hR)
+      (N := N)}
+    (h𝔔 : ∀ q r, 𝔔 q r ⊆ QGam' (hM := hM) (hR := hR) G ccube cE RX cGam RW n cGam' q r)
+    {Φ : Quad (retainedBaseReblock (oldSeq S n) mw hmw hC) N} (h : IsWalkQuad G hD RW 𝔔 aw Φ) :
     IsWalkQuad G hD RW (QGam (hM := hM) (hR := hR) G ccube cE RX cGam) aw ⟨Φ.U, 0, 0, 0⟩ :=
-  ⟨admissible_qGam_of_qGamX hD hRW₀ hRWX h.1, h.2⟩
+  ⟨admissible_qGam_of_subset_qGam' hD hRW₀ hRWX h𝔔 h.1, h.2⟩
 
 /-! ### The properties of the families -/
 

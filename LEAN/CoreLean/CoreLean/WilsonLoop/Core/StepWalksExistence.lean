@@ -1,3 +1,4 @@
+import CoreLean.USE0
 import CoreLean.WilsonLoop.Core.StepWalks
 
 /-!
@@ -113,12 +114,21 @@ abbrev qGam (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 
     DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
   QGam G d.ccube d.cE (50 * T.L) d.cGam
 
-/-- **`𝔔_{ΓX}` with the numbers `d`** (upstream's `QGamX`, `lem:unit-second-entry`), with
+/-- **`𝔔_{ΓX}` with the numbers `d`** (upstream's `QGamXT`, `lem:unit-second-entry`), with
 `R_X = 50L`, `R_W = 200L`, the scale `n` of the cubes `𝒟_n` and the numbers `γ`, `β` of
-`𝔔^γ_v`. -/
+`𝔔^γ_v`.  The domains `𝔔^γ_v(□)` are upstream's `QvT`, which read the second entry on `□̃⁹` as
+the Core's `lem:vertex-walks` does (upstream's `QGamX` is formed with `Qv`, which does not). -/
 abbrev qGamX (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
     (n : ℕ) (γ β : ℝ) : DomFamily (S := T) (hM := hM) (hR := hR) (N := N) :=
-  QGamX G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' γ β
+  QGamXT G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' γ β
+
+/-- `𝔔_{ΓX} ⊆ 𝔔'_Γ`: with `IsWalkQuad.pair_qGam_of_subset_qGam'`, a quadruple of `𝔔_{ΓX}` gives
+a pair `(𝐔, 0)` of `𝔔_Γ`. -/
+theorem qGamX_subset_qGam' (d : WalkNumbers) (G : GaugeGroup N) (hM : 12 ≤ T.L ^ T.mM)
+    (hR : 12 * T.L ≤ T.R) (n : ℕ) (γ β : ℝ) (q : Cube T hM hR) (r : ℕ) :
+    d.qGamX G hM hR n γ β q r ⊆
+      QGam' (hM := hM) (hR := hR) G d.ccube d.cE (50 * T.L) d.cGam (200 * T.L) n d.cGam' q r :=
+  Set.inter_subset_left
 
 end Domains
 
@@ -191,7 +201,8 @@ include hG hL hrM
 "the objects of `def:unit-form` exist"): at every pair `(𝐔, 0)` on `T^{(0)}` admissible for `𝔔_Γ`
 whose configuration is as in `thm:walks`, there is a coordinate setting of the step `S` at the scale
 `n` (`IsStepCoord`), for numbers beyond thresholds which depend on `L`, `G` and `rM` only.  With
-`IsWalkQuad.pair_qGam_of_qGamX`, it serves the quadruples admissible for `𝔔_{ΓX}`. -/
+`IsWalkQuad.pair_qGam_of_subset_qGam'` and `WalkNumbers.qGamX_subset_qGam'`, it serves the
+quadruples admissible for `𝔔_{ΓX}`. -/
 theorem exists_isStepCoord :
     ∃ (c a ϱ : ℝ) (mw₀ Rw : ℕ), 0 < c ∧ 0 < a ∧
       ∀ d : WalkNumbers, d.IsSmall c a → ∀ mw, mw₀ ≤ mw → ∀ S n, IsWalkStep L mw ϱ Rw S n →
