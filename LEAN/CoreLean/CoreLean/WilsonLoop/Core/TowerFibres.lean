@@ -272,13 +272,12 @@ end Translations
 
 /-- **At `U = 1` the complex extension of the step of the chain is a decimated stencil**: the
 stencil of the shifts `stepShift` and the coefficients `stepCoeff` on the level `j`, read at the
-bonds `(Ly, μ)` of the level `j + 1` (`extend_levelStep_inBall_one`). -/
+bonds `(Ly, μ)` of the level `j + 1` (`MultiscaleAverages.stepStencil`,
+`extend_levelStep_inBall_one`). -/
 theorem complexChainLevelStep_one {j : ℕ} (hj : j ≤ n + 1) (m : ℕ) :
     P.complexChainLevelStep n m 1 j =
-      LinearMap.funLeft ℂ _ (Prod.map id (MultiscaleAverages.up (P.chainScales n m).blockRadius
-        (P.chainScales n m).mT (P.chainScales n m).k j)) ∘ₗ
-        scalarStencilOp ℂ (fun p σ ↦ (MultiscaleAverages.stepShift (P.chainScales n m).blockRadius
-          p σ : ZMod (P.levelSize n m j))) (MultiscaleAverages.stepCoeff _) := by
+      MultiscaleAverages.stepStencil (P.chainScales n m).blockRadius (P.chainScales n m).mT
+        (P.chainScales n m).k j _ := by
   rw [complexChainLevelStep, chainLevelStep, towerConfig, Config.cast_one]
   exact extend_levelStep_inBall_one _ _ (P.le_chainScales_k m hj)
 
@@ -327,7 +326,8 @@ theorem exists_hasLimitKernel_chainLevelStep_one (n j : ℕ) (hj : j ≤ n) :
       HasLimitKernel atTop (fun m ↦ P.towerBondChart n m j (by omega))
         (fun m ↦ P.towerBondChart n m (j + 1) (by omega))
         (fun m ↦ P.complexChainLevelStep n m 1 j) κ := by
-  simp only [P.complexChainLevelStep_one (show j ≤ n + 1 by omega)]
+  simp only [P.complexChainLevelStep_one (show j ≤ n + 1 by omega),
+    MultiscaleAverages.stepStencil, scalarStencilOp_eq_stencilOp]
   -- the radius of the blocks is `(L - 1)/2` on every torus of the chain
   exact P.exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp n j hj
     (MultiscaleAverages.stepShift ((L - 1) / 2))

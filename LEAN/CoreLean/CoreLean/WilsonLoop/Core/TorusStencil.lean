@@ -66,6 +66,15 @@ theorem IsAffineIntChart.equiv_zero {c : FundamentalChart (Fin d → ZMod K) C (
     c.equiv (0, t) = fun μ ↦ ((o t μ : ℤ) : ZMod N) := by
   simp [hc 0 t]
 
+/-- The points `(i, c(0, t)) = (i, o(t))` of the chart of the fields with components
+(`FundamentalChart.prodSnd`) of an affine chart. -/
+theorem IsAffineIntChart.prodSnd_equiv_zero
+    {c : FundamentalChart (Fin d → ZMod K) C (Fin d → ZMod N)} {s : ℕ} {o : C → Fin d → ℤ}
+    (hc : c.IsAffineIntChart s o) {ι : Type*} (b : ι × C) :
+    letI := AddAction.prodSnd (Fin d → ZMod K) ι (Fin d → ZMod N)
+    (c.prodSnd ι).equiv (0, b) = (b.1, fun μ ↦ ((o b.2 μ : ℤ) : ZMod N)) := by
+  rw [prodSnd_equiv_apply, hc.equiv_zero]
+
 end AddAction.FundamentalChart
 
 namespace CoreLean.WilsonLoop
@@ -250,13 +259,13 @@ theorem hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K
     (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
     HasLimitKernel l (fun m ↦ (c m).prodSnd ι) (fun m ↦ (c' m).prodSnd ι')
       (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A)
-      (stencilKernel s o Prod.fst (fun b ↦ o' b.2) v A) := by
-  exact hasLimitKernel_funLeft_comp_stencilOp hK hN hc (c' := fun m ↦ (c' m).prodSnd ι')
-      (fun _ ↦ id) (fun m b ↦ by rw [FundamentalChart.prodSnd_equiv_apply, (hc' m).equiv_zero]; rfl)
-      ((Set.finite_range o').subset (Set.range_subset_iff.2 fun b ↦ ⟨b.2, rfl⟩)) v A
+      (stencilKernel s o Prod.fst (fun b ↦ o' b.2) v A) :=
+  hasLimitKernel_funLeft_comp_stencilOp hK hN hc (c' := fun m ↦ (c' m).prodSnd ι') (fun _ ↦ id)
+    (fun m ↦ (hc' m).prodSnd_equiv_zero) ((Set.finite_range o').subset
+      (Set.range_comp_subset_range Prod.snd o')) v A
 
-/-- **A stencil has a limit kernel of finite range** (`hasLimitKernel_stencilOp`,
-`exists_finset_stencilKernel_eq_zero`). -/
+/-- **A stencil has a limit kernel of finite range**: the case `g = id` of
+`exists_hasLimitKernel_funLeft_comp_stencilOp`. -/
 theorem exists_hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, NeZero (K m)]
     [∀ m, NeZero (N m)] (hK : Tendsto K l atTop) {s : ℕ} (hN : ∀ m, s * K m = N m)
     {o : C → Fin d → ℤ} {o' : C' → Fin d → ℤ}
@@ -266,13 +275,10 @@ theorem exists_hasLimitKernel_stencilOp [Fintype ι] [DecidableEq ι] [∀ m, Ne
     (v : P → Fin d → ℤ) (A : P → ι' → ι → V →ₗ[R] W) [Finite C] [Finite C'] :
     ∃ (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → ι' × C' → ι × C → V →ₗ[R] W),
       (∀ k ∉ S, κ k = 0) ∧ HasLimitKernel l (fun m ↦ (c m).prodSnd ι)
-        (fun m ↦ (c' m).prodSnd ι') (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A) κ := by
-  rcases eq_or_ne s 0 with rfl | hs
-  · exact ⟨∅, 0, fun _ _ ↦ rfl, Eventually.of_forall fun m ↦
-      absurd (hN m).symm (by rw [zero_mul]; exact NeZero.ne _)⟩
-  obtain ⟨S, hS⟩ := exists_finset_stencilKernel_eq_zero hs o Prod.fst
-    ((Set.finite_range o').subset (Set.range_subset_iff.2 fun b : ι' × C' ↦ ⟨b.2, rfl⟩)) v A
-  exact ⟨S, _, hS, hasLimitKernel_stencilOp hK hN hc hc' v A⟩
+        (fun m ↦ (c' m).prodSnd ι') (fun m ↦ stencilOp (fun p μ ↦ (v p μ : ZMod (N m))) A) κ :=
+  exists_hasLimitKernel_funLeft_comp_stencilOp hK hN hc (c' := fun m ↦ (c' m).prodSnd ι')
+    (fun _ ↦ id) (fun m ↦ (hc' m).prodSnd_equiv_zero) ((Set.finite_range o').subset
+      (Set.range_comp_subset_range Prod.snd o')) v A
 
 end Kernel
 

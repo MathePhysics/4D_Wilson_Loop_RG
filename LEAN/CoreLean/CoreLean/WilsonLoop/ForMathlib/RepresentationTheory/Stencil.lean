@@ -83,6 +83,12 @@ values. -/
 def scalarStencilOp [Add G] (v : P → G) (c : P → ι' → ι → S) : (ι × G → V) →ₗ[R] (ι' × G → V) :=
   stencilOp v fun p i' i ↦ c p i' i • LinearMap.id
 
+/-- A scalar stencil is the stencil of the coefficients `c(p, i', i) • 1`. -/
+theorem scalarStencilOp_eq_stencilOp [Add G] (v : P → G) (c : P → ι' → ι → S) :
+    (scalarStencilOp R v c : (ι × G → V) →ₗ[R] (ι' × G → V)) =
+      stencilOp v fun p i' i ↦ c p i' i • LinearMap.id :=
+  rfl
+
 @[simp]
 theorem scalarStencilOp_apply [Add G] (v : P → G) (c : P → ι' → ι → S) (f : ι × G → V)
     (b : ι' × G) :
