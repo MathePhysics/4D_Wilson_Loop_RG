@@ -21,7 +21,9 @@ Supplement `S-prop:current-terms`(c): `⟨j₁, Θ₁ B⟩ + ½ 𝓕_{jj}[j₁, 
 * `fderiv_fderiv_add`, `fderiv_fderiv_sum`: the second derivative of a sum.
 * `ContinuousLinearMap.fderiv_fderiv_comp_left_apply`,
   `ContinuousLinearMap.fderiv_fderiv_comp_right_apply`: `D²(L ∘ f) = L ∘ D²f` and
-  `D²(g ∘ L)(x)[u, v] = D²g(L x)[L u, L v]`.
+  `D²(g ∘ L)(x)[u, v] = D²g(L x)[L u, L v]`; `ContinuousLinearMap.fderiv_fderiv_comp_left`,
+  `ContinuousLinearMap.norm_fderiv_fderiv_comp_left_le`: the first as bilinear maps, and
+  `‖D²(L ∘ f)‖ ≤ ‖L‖ ‖D²f‖`.
 * `fderiv_fderiv_comp_prodMk_of_apply_zero`: the vertex, the loop and the drift;
   `contDiffAt_vertex_add_loop_add_drift`, `fderiv_fderiv_comp_prodMk_eq_of_apply_zero`: their sum
   is of class `C²` at `0`, with the second derivative of `B ↦ H(B, g B)`.
@@ -91,6 +93,23 @@ theorem ContinuousLinearMap.fderiv_fderiv_comp_left_apply (L : F →L[𝕜] G) {
     fderiv 𝕜 (fderiv 𝕜 fun y ↦ L (f y)) x u v = L (fderiv 𝕜 (fderiv 𝕜 f) x u v) := by
   simpa [iteratedFDeriv_two_apply, Function.comp_def] using
     congr($(L.iteratedFDeriv_comp_left hf le_rfl) ![u, v])
+
+/-- The second derivative of a continuous linear map applied to a function of class `C²`, as a
+bilinear map: `D²(L ∘ f)(x) = L ∘ D²f(x)` (`ContinuousLinearMap.fderiv_fderiv_comp_left_apply`). -/
+theorem ContinuousLinearMap.fderiv_fderiv_comp_left (L : F →L[𝕜] G) {f : E → F} {x : E}
+    (hf : ContDiffAt 𝕜 2 f x) :
+    fderiv 𝕜 (fderiv 𝕜 fun y ↦ L (f y)) x = compL 𝕜 E F G L ∘L fderiv 𝕜 (fderiv 𝕜 f) x := by
+  ext u v
+  simpa using L.fderiv_fderiv_comp_left_apply hf u v
+
+/-- `‖D²(L ∘ f)(x)‖ ≤ ‖L‖ ‖D²f(x)‖` for a continuous linear map `L` and a function `f` of class
+`C²` at `x` (`ContinuousLinearMap.fderiv_fderiv_comp_left`). -/
+theorem ContinuousLinearMap.norm_fderiv_fderiv_comp_left_le (L : F →L[𝕜] G) {f : E → F} {x : E}
+    (hf : ContDiffAt 𝕜 2 f x) :
+    ‖fderiv 𝕜 (fderiv 𝕜 fun y ↦ L (f y)) x‖ ≤ ‖L‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
+  rw [L.fderiv_fderiv_comp_left hf]
+  refine (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+  exact (le_opNorm _ _).trans (mul_le_of_le_one_left (norm_nonneg _) (norm_compL_le _ _ _ _))
 
 /-- The second derivative of a function of class `C²` composed with a continuous linear map.
 Unlike `ContinuousLinearMap.iteratedFDeriv_comp_right`, `g` need only be of class `C²` at `L x`. -/

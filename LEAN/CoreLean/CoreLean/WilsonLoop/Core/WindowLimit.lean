@@ -150,11 +150,11 @@ theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G
   -- (`IsKerIntertwining.log_blochGaussianIntegral_eq`): `log det` of the block of `ℤp` of a family
   -- of operators along `U(B)`.  Its polarisation is bounded by the dimension of the block, the
   -- norm of the inverse of the block at `U = 1` and the norms of the first two derivatives of the
-  -- family (`norm_fderiv_fderiv_log_det_clm_comp_le`).  The block has `addOrderOf q` fibres, a
+  -- family (`norm_fderiv_fderiv_log_det_comp_le`).  The block has `addOrderOf q` fibres, a
   -- number fixed by `p`, the inverses and the derivatives are bounded uniformly in `m`
   -- (`S-lem:coercive-step`, `S-lem:top-taylor`), and the factor `K_m⁻⁴` of `planeWaveSymbol`
   -- tends to `0`.
-  have _ := @norm_fderiv_fderiv_log_det_clm_comp_le.{0, 0, 0}
+  have _ := @norm_fderiv_fderiv_log_det_comp_le.{0, 0, 0}
   sorry
 
 /-- **The top level tends to its symbol** (Supplement `S-prop:one-loop-window`, Step 2: "the proof

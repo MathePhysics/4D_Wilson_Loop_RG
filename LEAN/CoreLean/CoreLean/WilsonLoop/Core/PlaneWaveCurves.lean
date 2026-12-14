@@ -40,8 +40,9 @@ namespace CoreLean.WilsonLoop
 (`ContDiffAt.fderiv_fderiv_apply_self_eq_deriv_deriv`). -/
 theorem polarisation_self_eq_deriv_deriv {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [NormedAddCommGroup W] [NormedSpace ℝ W] {F : V → W} (hF : ContDiffAt ℝ 2 F 0) (Z : V) :
-    polarisation F Z Z = deriv (deriv fun t : ℝ ↦ F (t • Z)) 0 :=
-  hF.fderiv_fderiv_apply_self_eq_deriv_deriv Z
+    polarisation F Z Z = deriv (deriv fun t : ℝ ↦ F (t • Z)) 0 := by
+  rw [polarisation_apply, hF.fderiv_fderiv_apply_self_eq_deriv_deriv Z]
+  simp only [zero_add]
 
 section Form
 
