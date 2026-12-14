@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.LevelMinimalOrbit
 import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LogNormalisation
+import CoreLean.WilsonLoop.Core.LevelCubeSystem
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -237,6 +238,13 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   have _ := @CubeSystem.jacobianPairTerm_restrict
   have _ := @CubeSystem.norm_jacobianPairTerm_le
   have _ := @CubeSystem.jacobianPairTerm_eq_zero_of_lt
+  -- the cube system of the level (`def:parameters`, `def:grids`), and its dictionary with the
+  -- domains of the level: the domains of `𝐃_{j+1}` are the empty or connected unions of cubes of
+  -- its grid `π_{j+1}`, with the same linear size (`def:localisation`(i), (iii), (iv))
+  have _ := @PairSettingNumbers.two_le_of_blockThreshold_le
+  have _ := @ZeroCouplingSetting.levelCubeSystem
+  have _ := @ZeroCouplingSetting.isLocDomain_levelSeqDom_iff
+  have _ := @ZeroCouplingSetting.linearSize_levelSeqDom
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the

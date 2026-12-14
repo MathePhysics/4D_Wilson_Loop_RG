@@ -110,6 +110,7 @@ import CoreLean.WilsonLoop.Core.CriticalMinimality
 import CoreLean.WilsonLoop.Core.CriticalPathLinear
 import CoreLean.WilsonLoop.Core.CriticalRegular
 import CoreLean.WilsonLoop.Core.CubeCollar
+import CoreLean.WilsonLoop.Core.CubeCountDilation
 import CoreLean.WilsonLoop.Core.CubeGridTorus
 import CoreLean.WilsonLoop.Core.CubeLayers
 import CoreLean.WilsonLoop.Core.CubeParameters
@@ -186,6 +187,7 @@ import CoreLean.WilsonLoop.Core.GaussianNormalisationDilation
 import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
 import CoreLean.WilsonLoop.Core.GaussianTotal
 import CoreLean.WilsonLoop.Core.Grid
+import CoreLean.WilsonLoop.Core.GridCentresTorus
 import CoreLean.WilsonLoop.Core.GridSymmetry
 import CoreLean.WilsonLoop.Core.HessianContinuous
 import CoreLean.WilsonLoop.Core.HessianDifference
@@ -237,6 +239,7 @@ import CoreLean.WilsonLoop.Core.LevelBlochClosedForm
 import CoreLean.WilsonLoop.Core.LevelBlochFunctional
 import CoreLean.WilsonLoop.Core.LevelBlochNormalisationAnalytic
 import CoreLean.WilsonLoop.Core.LevelBlochTranslations
+import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.LevelFunctionDilation
 import CoreLean.WilsonLoop.Core.LevelFunctionalClosedForm
 import CoreLean.WilsonLoop.Core.LevelFunctionalIsometry
@@ -269,6 +272,7 @@ import CoreLean.WilsonLoop.Core.LinearSizeBounds
 import CoreLean.WilsonLoop.Core.LinearSizeCard
 import CoreLean.WilsonLoop.Core.LinfDist
 import CoreLean.WilsonLoop.Core.LinkedClasses
+import CoreLean.WilsonLoop.Core.LocDomainGrid
 import CoreLean.WilsonLoop.Core.LocalAverages
 import CoreLean.WilsonLoop.Core.LocalDensity
 import CoreLean.WilsonLoop.Core.LocalDeviationTest
