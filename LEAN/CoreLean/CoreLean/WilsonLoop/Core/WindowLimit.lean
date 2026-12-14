@@ -147,8 +147,8 @@ theorem exists_windowCosetTerm_symbol_le [ConnectedSpace G.carrier] (hsimple : G
             ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
               ‖star c ⬝ᵥ (planeWaveSymbol (P.windowCosetTerm n m q) q *ᵥ c)‖ ≤ ε m * nsq c := by
   filter_upwards [exists_windowCosetTerm_polarisationForm_le (L := L) hsimple] with P hP n p hp
-  obtain ⟨C, hC⟩ := hP n
-  exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le (hC p hp)
+  obtain ⟨C, hC⟩ := hP n p hp
+  exact P.exists_windowCosetTerm_symbol_le_of_polarisationForm_le hC
 
 /-- **The top level tends to its symbol** (Supplement `S-prop:one-loop-window`, Step 2: "the proof
 of `S-prop:top-level` shows that `|T^{(k)}|⁻¹ Π^{(m)}_{F_k}` converges to `Π_{F_k}(p₀)`"): in the

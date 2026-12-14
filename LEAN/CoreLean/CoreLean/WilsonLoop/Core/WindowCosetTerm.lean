@@ -107,9 +107,9 @@ namespace ZeroCouplingSetting
 /-- **The bound of the term of the cosets `ℤp`** (Supplement `S-prop:one-loop-window`, Step 2:
 "the block of the cosets `ℤp₀` is regular, its fibres are the points of `ℤp₀` modulo `2π`, whose
 number does not depend on `m`, and its polarisation divided by `|T^{(k)}|` is at most a constant
-times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for every step `n + 1`, there is a
-constant `C` such that for every momentum `p ≢ 0` modulo `2π`, every torus `𝕋_m` of the chain
-which admits the step, every label `q` of momentum `p` and every `c`, the polarisation of
+times this number divided by `ℓ_{𝕋_m}^4`"): in the regime, for every step `n + 1` and every
+momentum `p ≢ 0` modulo `2π`, there is a constant `C` such that for every torus `𝕋_m` of the
+chain which admits the step, every label `q` of momentum `p` and every `c`, the polarisation of
 `windowCosetTerm` at the plane wave `B = c e^{ip·y}` is at most `C` times the number of the fibres
 (the order of `p` modulo `2π`, `card_zmultiples_planeWave`) times `|c|²`.  Divided by
 `|T^{(k)}| = K^4`, `K` the side of the top lattice, which is `ℓ_{𝕋_m}` in the units of `T^{(k)}`,
@@ -119,11 +119,17 @@ The source's argument: the quadratic forms of the factors `Z^{(j)}` contain no f
 `(D^T D)⁻¹`, the forms `C^{(j)}(1)⁻¹` are invertible on the whole torus (`S-lem:coercive-step`),
 and the Jacobian is a product of local factors; so on the coset `ℤp` the polarisation is a sum
 over the fibres of second derivatives of `log det` of blocks of bounded inverse and with bounded
-first two derivatives (`norm_fderiv_fderiv_log_det_comp_le`). -/
+first two derivatives (`norm_fderiv_fderiv_log_det_comp_le`).
+
+The constant may depend on `p`; the uniformity in `m` is what the convergence of the term to zero
+needs (`exists_windowCosetTerm_symbol_le_of_polarisationForm_le`).  The source's argument, the
+coercivity of `S-lem:coercive-step` on the whole torus, suggests a constant uniform in `p` as well;
+that depends on details of the coercivity which are not checked here, and the proof may then
+strengthen the statement. -/
 theorem exists_windowCosetTerm_polarisationForm_le [ConnectedSpace G.carrier]
     (hsimple : G.IsSimple) :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∃ C : ℝ, ∀ p : Fin 4 → ℝ,
-      (fun i ↦ (p i : Real.Angle)) ≠ 0 →
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∀ n : ℕ, ∀ p : Fin 4 → ℝ,
+      (fun i ↦ (p i : Real.Angle)) ≠ 0 → ∃ C : ℝ,
         ∀ m : ℕ, (P.chainScales n m).AdmitsStep (L ^ P.e) (n + 1) →
           ∀ q : Site ((P.chainScales n m).cellNum (n + 1)), momentum q = p → ∀ c : Fin 4 → ℂ,
             ‖polarisationForm (P.windowCosetTerm n m q) (planeWaveField q c)‖ ≤
