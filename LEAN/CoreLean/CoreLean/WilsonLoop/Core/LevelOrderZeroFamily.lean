@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.LevelRegularFamily
 import CoreLean.WilsonLoop.Core.LogNormalisation
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
 import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
+import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 
 /-!
 # The family of order zero of a level — `lem:zero-coupling-family`
@@ -250,6 +251,16 @@ theorem exists_localRegularTerms_normalisationFamily_chain [ConnectedSpace G.car
   -- `IsPairSpaceConfigRep` on the fine sites of `X'` (`def:pair-space`(i), (ii) and the plaquettes
   -- of (iii)), for `e^{20 L M B_r α₀} - 1 ≤ r_G`: the hypotheses of the Jacobian terms above
   have _ := @exists_isPairSpaceConfigRep_of_mem_pairSpace
+  -- the Jacobian terms `𝖹` of the level as a family of terms of upstream on its sequence of
+  -- domains (`lem:pair-terms`(i), (ii) for `def:regular-terms`(i)–(iii), (vii)): the bound, the
+  -- gauge invariance, the independence of the second entry, and the holomorphy, at a fixed real
+  -- part and on the pairs of upstream's space under the strict `eq:space-admissible`
+  have _ := @ZeroCouplingSetting.levelJacobianTerms
+  have _ := @CubeSystem.norm_jacobianDomainTerm_le_mul_exp
+  have _ := @CubeSystem.jacobianDomainTerm_gaugePair
+  have _ := @CubeSystem.jacobianDomainTerm_eq_of_fst_eq
+  have _ := @CubeSystem.exists_differentiableOn_jacobianDomainTerm
+  have _ := @CubeSystem.holomorphicOnPairs_jacobianDomainTerm
   sorry
 
 /-- **Along the chain, the families of order zero are regular, give the normalisations of the

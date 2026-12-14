@@ -212,6 +212,7 @@ import CoreLean.WilsonLoop.Core.InsertionCovariance
 import CoreLean.WilsonLoop.Core.InsertionGroups
 import CoreLean.WilsonLoop.Core.JacobianBallSmall
 import CoreLean.WilsonLoop.Core.JacobianCubesBox
+import CoreLean.WilsonLoop.Core.JacobianDomainTerms
 import CoreLean.WilsonLoop.Core.JacobianFactor
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
