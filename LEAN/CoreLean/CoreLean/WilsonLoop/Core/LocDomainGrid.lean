@@ -20,6 +20,8 @@ for a sequence of domains `D` with the block size `M = L^e` (`DomainSeq.toSeqDom
 
 * `CoreLean.WilsonLoop.CubeGrid.linSize_eq_size_of_eq_empty_or_isConn`: the linear size of a union
   of cubes which is empty or connected is upstream's `CoreLean.size`.
+* `CoreLean.WilsonLoop.CubeGrid.linSize_eq_sum_size`: the linear size of a union of cubes is the
+  sum of upstream's sizes of its components.
 * `CoreLean.WilsonLoop.Scales.sp_mul_grid_num`: the grid of side `a_e` fills the torus.
 * `CoreLean.WilsonLoop.Scales.gdom_iff`, `CoreLean.WilsonLoop.Scales.cubesIn_toTorus_unionSites`,
   `CoreLean.WilsonLoop.Scales.size_cubesIn_toTorus_unionSites`: the identification on the torus of
@@ -32,6 +34,8 @@ for a sequence of domains `D` with the block size `M = L^e` (`DomainSeq.toSeqDom
   the union of the cubes of `F` are `F`.
 * `CoreLean.WilsonLoop.DomainSeq.linearSize_toTorus_unionSites`: `d_j(X)` is the linear size of
   `F` (`CubeGrid.linSize`), for every domain.
+* `CoreLean.WilsonLoop.DomainSeq.domainCubes`, `toTorus_unionSites_domainCubes`: the cubes of a set
+  of the torus; a domain is the union of its cubes, which are empty or connected.
 
 ## Implementation notes
 
@@ -120,6 +124,16 @@ theorem linSize_eq_size_of_eq_empty_or_isConn {X : Finset g.Idx} (hX : X = ∅ �
   rcases hX with rfl | hX
   · rw [linSize_empty, size_empty]
   · exact linSize_eq_size g hX
+
+/-- **The linear size of a union of cubes is the sum of upstream's sizes of its components**
+(`eq:contracted-size`, `lem:cube-count`): it depends on the grid through the number of its cubes
+per direction and the side, and on the side not at all (`size_indep_side`). -/
+theorem linSize_eq_sum_size (X : Finset g.Idx) :
+    g.linSize X = ∑ Y ∈ Cubes.components X, size g.side g.num Y := by
+  refine Finset.sum_congr rfl fun Y hY ↦ ?_
+  have hc := Cubes.isConn_of_mem_components hY
+  rw [Finset.empty_inter, ← linSize_of_isConn hc]
+  exact linSize_eq_size g hc
 
 end CubeGrid
 
@@ -287,6 +301,45 @@ theorem linearSize_toTorus_unionSites {F : Finset (S.grid (e + j) (Nat.add_le_ad
   (linearSize_eq_size D.toSeqDom hj _).trans
     (Scales.size_cubesIn_toTorus_unionSites _ (scale_period D.toSeqDom hj)
       (gridSide_toSeqDom D j) hF)
+
+/-! ### The cubes of a domain -/
+
+variable (D) in
+/-- **The cubes of a set of the torus** in the grid `π_j` of `D.toSeqDom`: upstream's indices of
+the cubes of `π_j` contained in `X` (`DomainGrid.cubesIn`), as indices of the grid of side
+`M L^j`.  For a domain of `𝐃_j` they are the cubes of the domain
+(`toTorus_unionSites_domainCubes`), so that a domain determines its cubes without a choice. -/
+def domainCubes (X : Set (Tor (ellT S.L S.mT))) :
+    Finset (S.grid (e + j) (Nat.add_le_add he hj)).Idx :=
+  DomainGrid.cubesIn (scale_period D.toSeqDom hj) X
+
+/-- The cubes of the union of the cubes of `F` are `F`. -/
+@[simp]
+theorem domainCubes_toTorus_unionSites (F : Finset (S.grid (e + j) (Nat.add_le_add he hj)).Idx) :
+    D.domainCubes hj (S.toTorus ((S.grid (e + j) (Nat.add_le_add he hj)).unionSites F)) = F :=
+  cubesIn_toTorus_unionSites hj F
+
+variable {X : Set (Tor (ellT S.L S.mT))}
+
+/-- **A domain is the union of its cubes** (Core, `def:localisation`(i), (iv)). -/
+theorem toTorus_unionSites_domainCubes (h : IsLocDomain D.toSeqDom j X) :
+    S.toTorus ((S.grid (e + j) (Nat.add_le_add he hj)).unionSites (D.domainCubes hj X)) = X := by
+  obtain ⟨F, -, rfl⟩ := (isLocDomain_iff hj).1 h
+  rw [domainCubes_toTorus_unionSites]
+
+/-- The cubes of a domain are empty or connected. -/
+theorem domainCubes_eq_empty_or_isConn (h : IsLocDomain D.toSeqDom j X) :
+    D.domainCubes hj X = ∅ ∨ Cubes.IsConn (D.domainCubes hj X) := by
+  obtain ⟨F, hF, rfl⟩ := (isLocDomain_iff hj).1 h
+  rwa [domainCubes_toTorus_unionSites]
+
+/-- **The linear size of a domain is the linear size of its cubes** (Core,
+`def:localisation`(iii)). -/
+theorem linearSize_eq_linSize_domainCubes (h : IsLocDomain D.toSeqDom j X) :
+    linearSize D.toSeqDom j X =
+      (S.grid (e + j) (Nat.add_le_add he hj)).linSize (D.domainCubes hj X) := by
+  conv_lhs => rw [← toTorus_unionSites_domainCubes hj h]
+  exact linearSize_toTorus_unionSites hj (domainCubes_eq_empty_or_isConn hj h)
 
 end DomainSeq
 
