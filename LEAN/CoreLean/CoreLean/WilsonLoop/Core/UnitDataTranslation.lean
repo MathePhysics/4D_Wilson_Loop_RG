@@ -246,7 +246,14 @@ def starGammaOf (β : LinearMap.BilinForm ℂ (Form1 N (L * m))) :
 
 /-- **The form `Γ` on `ℓ²`**: the operator `Γ = C^* Δ C` of the form of the data on the functions
 on the star bonds `𝖻'^*` (`unitGamma`), on the inner product space of their `ℓ²` scalar product
-`Σ_b tr B̃(b) B̃'(b)`: `starGammaOf` at the form of the unit lattice. -/
+`Σ_b tr B̃(b) B̃'(b)`: `starGammaOf` at the form of the unit lattice.
+
+The form of the unit lattice is upstream's global form: its inverses are upstream's compressed
+inverses on the whole space (`CompressedInverse.cinv`).  The source's object is the form with the
+outer inverses taken block by block, through compressed Drazin inverses (`PairConcrete.Data.stepG1`,
+`stepGamma`).  The two agree where the inverses exist (`PairConcrete.Data.LandauInvertible`,
+`PairConcrete.Data.stepG1_current_eq_G1`, `stepUnitForm_current_eq_unitForm`); away from there only
+the blockwise form is the source's. -/
 def starGamma : Module.End ℝ (PiLp 2 fun _ : d.sets.starBonds ↦ LieSpace hG) :=
   d.starGammaOf hG (unitForm hG d)
 

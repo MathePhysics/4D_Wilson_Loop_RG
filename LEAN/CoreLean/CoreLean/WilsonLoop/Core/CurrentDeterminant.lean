@@ -21,8 +21,9 @@ This file defines, at the data `d` of the form of the unit lattice:
   (`stepGamma`), which is `starGamma` at `j = J(U)` where the inverses exist
   (`PairConcrete.Data.LandauInvertible`, `stepUnitForm_current_eq_unitForm`);
 * `𝓕_𝒪(U, j)` on the block of a coset, for a real current `j` with values in `𝔤` (`currentLogDet`),
-  its gradient `Θ_𝒪(U)` at `j = 0` for the source's pairing `⟨·, ·⟩` (`currentGradient`) and its
-  second derivative `𝓕_{jj}` at `j = 0` (`currentHessian`);
+  and along a space `C` of currents (`currentLogDetOn`) its gradient `Θ_𝒪(U)` at `j = 0` for the
+  source's pairing `⟨·, ·⟩` (`currentGradient`) and its second derivative `𝓕_{jj}` at `j = 0`
+  (`currentHessian`);
 
 and proves that the restriction of `log Z` to a coset is that of the normalisation of the form at
 `j = 0` plus `𝓕_𝒪(U, J(U))` (`blochLogNormalisation_eq_add_currentLogDet`), the first half of
@@ -32,8 +33,9 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
 
 * `CoreLean.WilsonLoop.UnitFormData.stepGamma hG d j`: `Γ(U, j) = C^* Δ^{(k)}(U, j) C`.
 * `CoreLean.WilsonLoop.UnitFormData.currentLogDet hG d hS φ ψ₀ O j`: `𝓕_𝒪(U, j)`.
+* `CoreLean.WilsonLoop.UnitFormData.currentLogDetOn hG d hS φ ψ₀ O C`: `𝓕_𝒪(U, ·)` on `C`.
 * `CoreLean.WilsonLoop.UnitFormData.currentGradient`, `UnitFormData.currentHessian`: `Θ_𝒪(U)` and
-  `∂_j² 𝓕_𝒪(U, 0)`, which is `𝓕_{jj}` at `U = 1`.
+  `∂_j² 𝓕_𝒪(U, 0)` along `C`, which is `𝓕_{jj}` at `U = 1`.
 
 ## Main statements
 
@@ -41,12 +43,18 @@ and proves that the restriction of `log Z` to a coset is that of the normalisati
   inverses exist (`PairConcrete.Data.LandauInvertible`, `stepUnitForm_current_eq_unitForm`).
 * `CoreLean.WilsonLoop.UnitFormData.currentLogDet_zero`: `𝓕_𝒪(U, 0) = 0`.
 * `CoreLean.WilsonLoop.UnitFormData.re_pairForm1_currentGradient`:
-  `⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]`, and `gradient_currentLogDet`: the `ℓ²` gradient is `η⁴ Θ`.
+  `⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]` for `j ∈ C`, and `gradient_currentLogDetOn`: the `ℓ²` gradient
+  is `η⁴ Θ`.
 * `CoreLean.WilsonLoop.UnitFormData.blochLogNormalisation_eq_add_currentLogDet`:
   `log Z_𝒪(U) = log Z_𝒪[Δ^{(k)}(U, 0)] + 𝓕_𝒪(U, J(U))`.
 
 ## Implementation notes
 
+* **`Θ` and `𝓕_{jj}` are taken along a space of currents.**  In the source `𝓕_𝒪` is analytic on
+  the currents invariant under `T_p` (`S-prop:current-terms`(c), "on `X_𝒪`"): off them the block
+  of `ℤp` of the gauge parameter, of order `1/t`, enters.  So the gradient and the second
+  derivative are those of the restriction to a submodule `C`, which the use site takes to be the
+  invariant currents (`ZeroCouplingSetting.invariantLevelCurrents`).
 * **The current is real.**  The source's `j` is a fine `1`-form with values in `𝔤`; here it is an
   element of the `ℓ²` space of such forms (`LieSpace.L2`), read as one of upstream's `1`-forms by
   `LieSpace.valForm1L2`, so that `𝓕_{jj}` is a second derivative.  The source's pairing
@@ -137,42 +145,53 @@ def currentLogDet (j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S)))
       Real.log (LinearMap.det (blochBlockMap (d.sets.starRep hS φ (LieSpace hG))
         (d.sets.starRep hS φ (LieSpace hG)) ψ₀ (d.stepGamma hG 0) O)))
 
-/-- **`Θ_𝒪(U)`** (Supplement `S-prop:current-terms`(c): `∂_j 𝓕(U, 0)[j] = ⟨j, Θ(U)⟩`): the
-gradient of `j ↦ 𝓕_𝒪(U, j)` at `j = 0` for the source's pairing `⟨j, j'⟩ = Σ η⁴ tr j j'`
-(`re_pairForm1_currentGradient`), that is `η⁻⁴` times the `ℓ²` gradient
-(`gradient_currentLogDet`), with `η = a₀`. -/
-def currentGradient : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S)) :=
-  (SequenceAverages.a0 d.S ^ 4)⁻¹ • gradient (d.currentLogDet hG hS φ ψ₀ O) 0
+variable (C : Submodule ℝ (LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))))
 
-/-- **The second derivative `∂_j² 𝓕_𝒪(U, 0)`** (Supplement `S-prop:current-terms`(c): at `U = 1`
-it is `𝓕_{jj} = ∂_j² 𝓕(1, 0)`), as a bilinear form of the currents. -/
-def currentHessian :
-    LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S)) →L[ℝ]
-      LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S)) →L[ℝ] ℝ :=
-  fderiv ℝ (fderiv ℝ (d.currentLogDet hG hS φ ψ₀ O)) 0
+/-- **`𝓕_𝒪(U, j)` on a space `C` of currents**: the restriction of `currentLogDet` to `C`. -/
+def currentLogDetOn (j : C) : ℝ :=
+  d.currentLogDet hG hS φ ψ₀ O j
 
-variable {hG d hS φ ψ₀ O}
+/-- **`Θ_𝒪(U)`** (Supplement `S-prop:current-terms`(c): `∂_j 𝓕(U, 0)[j] = ⟨j, Θ(U)⟩`) along a
+space `C` of currents: the gradient of `j ↦ 𝓕_𝒪(U, j)` on `C` at `j = 0` for the source's pairing
+`⟨j, j'⟩ = Σ η⁴ tr j j'` (`re_pairForm1_currentGradient`), that is `η⁻⁴` times the `ℓ²` gradient
+(`gradient_currentLogDetOn`), with `η = a₀`.  The source takes it along the currents invariant
+under `T_p`, the space on which `𝓕_𝒪` is analytic. -/
+def currentGradient : C :=
+  (SequenceAverages.a0 d.S ^ 4)⁻¹ • gradient (d.currentLogDetOn hG hS φ ψ₀ O C) 0
+
+/-- **The second derivative `∂_j² 𝓕_𝒪(U, 0)`** along a space `C` of currents (Supplement
+`S-prop:current-terms`(c): at `U = 1` it is `𝓕_{jj} = ∂_j² 𝓕(1, 0)`), as a bilinear form. -/
+def currentHessian : C →L[ℝ] C →L[ℝ] ℝ :=
+  fderiv ℝ (fderiv ℝ (d.currentLogDetOn hG hS φ ψ₀ O C)) 0
+
+variable {hG d hS φ ψ₀ O C}
 
 /-- **`𝓕_𝒪(U, 0) = 0`** (Supplement `S-eq:current-term-determinant`). -/
 @[simp]
 theorem currentLogDet_zero : d.currentLogDet hG hS φ ψ₀ O 0 = 0 := by
   simp [currentLogDet]
 
-/-- **The `ℓ²` gradient of `𝓕_𝒪(U, ·)` at `0` is `η⁴ Θ_𝒪(U)`.** -/
-theorem gradient_currentLogDet :
-    gradient (d.currentLogDet hG hS φ ψ₀ O) 0 =
-      SequenceAverages.a0 d.S ^ 4 • d.currentGradient hG hS φ ψ₀ O := by
+/-- `𝓕_𝒪(U, 0) = 0` on every space of currents. -/
+@[simp]
+theorem currentLogDetOn_zero : d.currentLogDetOn hG hS φ ψ₀ O C 0 = 0 :=
+  currentLogDet_zero
+
+/-- **The `ℓ²` gradient of `𝓕_𝒪(U, ·)` on `C` at `0` is `η⁴ Θ_𝒪(U)`.** -/
+theorem gradient_currentLogDetOn :
+    gradient (d.currentLogDetOn hG hS φ ψ₀ O C) 0 =
+      SequenceAverages.a0 d.S ^ 4 • d.currentGradient hG hS φ ψ₀ O C := by
   rw [currentGradient, smul_inv_smul₀ (pow_ne_zero _ (SequenceAverages.a0_pos _).ne')]
 
-/-- **`⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]`** (Supplement `S-prop:current-terms`(c)), with the source's
-pairing `⟨j, j'⟩ = Σ η⁴ tr j j'`, where `j ↦ 𝓕_𝒪(U, j)` is differentiable at `0`. -/
-theorem re_pairForm1_currentGradient (h : DifferentiableAt ℝ (d.currentLogDet hG hS φ ψ₀ O) 0)
-    (j : LieSpace.L2 hG (Fin 4 × Site (SequenceAverages.N0 d.S))) :
+/-- **`⟨j, Θ_𝒪(U)⟩ = ∂_j 𝓕_𝒪(U, 0)[j]`** (Supplement `S-prop:current-terms`(c)) for `j ∈ C`, with
+the source's pairing `⟨j, j'⟩ = Σ η⁴ tr j j'`, where `j ↦ 𝓕_𝒪(U, j)` is differentiable on `C` at
+`0`. -/
+theorem re_pairForm1_currentGradient
+    (h : DifferentiableAt ℝ (d.currentLogDetOn hG hS φ ψ₀ O C) 0) (j : C) :
     (ConcretePairing.pairForm1 (PairConcrete.aC d.S) (LieSpace.valForm1L2 hG _ j)
-        (LieSpace.valForm1L2 hG _ (d.currentGradient hG hS φ ψ₀ O))).re =
-      fderiv ℝ (d.currentLogDet hG hS φ ψ₀ O) 0 j := by
-  rw [LieSpace.re_pairForm1_valForm1L2, ← real_inner_smul_right, ← gradient_currentLogDet,
-    real_inner_comm]
+        (LieSpace.valForm1L2 hG (SequenceAverages.N0 d.S) (d.currentGradient hG hS φ ψ₀ O C))).re =
+      fderiv ℝ (d.currentLogDetOn hG hS φ ψ₀ O C) 0 j := by
+  rw [LieSpace.re_pairForm1_valForm1L2, ← Submodule.coe_inner, ← real_inner_smul_right,
+    ← gradient_currentLogDetOn, real_inner_comm]
   exact h.hasGradientAt.hasFDerivAt.fderiv ▸ rfl
 
 /-- **The restriction of `log Z` to a coset, with the determinant of the current** (Supplement
