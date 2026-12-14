@@ -26,7 +26,7 @@ open Classical in
 /-- **`lem:space-admissible`** on the torus. -/
 theorem space_admissible_T (G : GaugeGroup N) (hG : G.LieInput) : SpaceAdmissibleStatementT G hG := by
   intro S n _ hnk _ hT10 mw RW hmw hsz hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 _ hβ hββ hβd1
-    𝔔 𝔔X Z _ hZ α₀ α₁ γ₀ Br hα₀ hα₁ hγ₀ hBr hc h7 q U A' K ψ p j Ur _ hrep hU _ hbox hA' hsup hgrad _ hdiv hKa
+    𝔔 𝔔X Z _ hZ α₀ α₁ γ₀ Br hα₀ hα₁ hγ₀ hBr hc h7 q U A' K ψ p j Ur hrep hU hbox hA' hsup hgrad hdiv hKa
     Ub a p'' Zm Φ
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   have hM0 : 0 < 4 * (S.L : ℝ) ^ S.mM * Br * α₀ := by positivity

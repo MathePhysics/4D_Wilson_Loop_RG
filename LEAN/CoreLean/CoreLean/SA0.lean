@@ -9,6 +9,8 @@ import CoreLean.US15f7
 * `K` a `2`-form (`K_{νμ} = -K_{μν}`);
 * the gauges of the condition (i) of `def:pair-space` with `A ∈ 𝔤` on the bonds of the box (`BoxGaugeG`);
 * `10M < L^{m_𝕋}` (the torus is larger than the cubes of the walks, as in the setting of `thm:unit-lattice`(v)).
+* the hypotheses which the proof does not use are not asked: `𝐉 ∈ 𝔤^c` and the plaquettes of the real part and of the
+  pair (the latter in both orientations, which for a complex configuration is more than the core's condition (iii)).
 * `BoxGaugeG`, `SpaceAdmissibleStatementT`. -/
 
 open scoped Matrix.Norms.L2Operator
@@ -66,15 +68,11 @@ def SpaceAdmissibleStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let j := n + 1
   let Ur := supportedConfigValue S (fineSet S Z) U
   -- (i)–(iii) of `def:pair-space`
-  (∀ b, q.2 b ∈ G.lieC) → (∀ b, q.1 b = expU ((Complex.I * PairConcrete.aC S) • A' b) * U b) →
+  (∀ b, q.1 b = expU ((Complex.I * PairConcrete.aC S) • A' b) * U b) →
   (∀ b, U b ∈ G.carrier) →
-  (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Z) μ ν x →
-    hs ((plaq Ur μ ν x : Mat) - 1) ≤ α₀ * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2) →
   (∀ B : CoverGridBox, PairBox S Z j B → BoxGaugeG G S Ur j B (boxSide S j B / sp S.L S.k j * Br * α₀)) →
   (∀ b, A' b ∈ G.lieC) → sp S.L S.k j * sup1On S Z (formValue S Z A') ≤ α₁ →
   sp S.L S.k j ^ 2 * supGradOn S Z Ur (formValue S Z A') ≤ α₁ →
-  (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Z) μ ν x →
-    hs ((plaq (pairConfig S q) μ ν x : Mat) - 1) ≤ α₀ * (SequenceAverages.a0 S / sp S.L S.k j) ^ 2) →
   DivergenceFormsOn S hG βd Z Ur j γ₀ (formValue S Z q.2) K ψ p →
   (∀ μ ν x, K ν μ x = -K μ ν x) →
   let Ub := pairConfig S q
