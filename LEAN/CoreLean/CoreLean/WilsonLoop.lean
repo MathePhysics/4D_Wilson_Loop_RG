@@ -719,6 +719,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Compression
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CompressionIsometry
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.ConstrainedMinimum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.CubicLattice
+import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.GaugeFixingDeterminant
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.HilbertSchmidt
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Lagrange
 import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.NormDet

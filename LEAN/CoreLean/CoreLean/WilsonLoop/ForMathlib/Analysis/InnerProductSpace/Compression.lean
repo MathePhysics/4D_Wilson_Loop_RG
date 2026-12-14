@@ -51,7 +51,8 @@ minima, such as the forms of the levels of the Balaban Supplement (`S-def:level-
   with `Δ B = 0`.  With `Δ = h` and `B = D` it is `det Δ_F = det(Dᵀ D) det_⊥ h`, Supplement
   `S-eq:feynman-determinant` (`BALABAN_SUPPLEMENT.tex`) in general form;
   `LinearMap.IsSymmetric.det_compress_add_comp_adjoint`: the same on a subspace containing the
-  range, `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`.
+  range, `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`, through the corestriction of `B`
+  (`LinearMap.adjoint_comp_codRestrict`, `LinearMap.det_compress_orthogonal_range_codRestrict`).
 
 ## Implementation notes
 
@@ -385,6 +386,46 @@ theorem IsSymmetric.det_add_comp_adjoint {Δ : E →ₗ[𝕜] E} (hΔ : Δ.IsSym
     simpa using LinearMap.congr_fun hTΦ p
   rw [hconj, det_conj, det_prodMap]
 
+/-- **The adjoint of a corestriction** to a subspace `K` is the adjoint of the map, on `K`:
+`(B.codRestrict K h)^* x = B^* x`. -/
+theorem adjoint_codRestrict_apply {B : V →ₗ[𝕜] E} {K : Submodule 𝕜 E} (hBK : ∀ v, B v ∈ K)
+    (x : K) : (B.codRestrict K hBK).adjoint x = B.adjoint x := by
+  have h : B = K.subtype ∘ₗ B.codRestrict K hBK := rfl
+  conv_rhs => rw [h, adjoint_comp, comp_apply, K.adjoint_subtype_apply_coe]
+
+/-- The Gram operator of a corestriction is the Gram operator of the map. -/
+theorem adjoint_comp_codRestrict {B : V →ₗ[𝕜] E} {K : Submodule 𝕜 E} (hBK : ∀ v, B v ∈ K) :
+    (B.codRestrict K hBK).adjoint ∘ₗ B.codRestrict K hBK = B.adjoint ∘ₗ B := by
+  ext v
+  rw [comp_apply, comp_apply, adjoint_codRestrict_apply]
+  rfl
+
+omit [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 V] in
+/-- **The orthogonal complement of the range of a corestriction**: for `B` with values in `K`, the
+orthogonal complement in `K` of the range of the corestriction of `B`, read in `E`, is
+`K ⊖ ran B`. -/
+theorem map_subtype_orthogonal_range_codRestrict {B : V →ₗ[𝕜] E} {K : Submodule 𝕜 E}
+    (hBK : ∀ v, B v ∈ K) :
+    (range (B.codRestrict K hBK))ᗮ.map K.subtype = K ⊓ (range B)ᗮ := by
+  ext x
+  simp only [Submodule.mem_map, Submodule.mem_inf, Submodule.mem_orthogonal,
+    LinearMap.mem_range, forall_exists_index, forall_apply_eq_imp_iff, Submodule.subtype_apply]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨y.2, fun v ↦ hy v⟩
+  · rintro ⟨hx, hBx⟩
+    exact ⟨⟨x, hx⟩, fun v ↦ hBx v, rfl⟩
+
+omit [FiniteDimensional 𝕜 V] in
+/-- **The compression to `K ⊖ ran B`, through `K`**: for `B` with values in `K`, the compression of
+`Δ|_K` to the orthogonal complement in `K` of the range of the corestriction of `B` has the
+determinant of the compression of `Δ` to `K ⊖ ran B`. -/
+theorem det_compress_orthogonal_range_codRestrict (Δ : E →ₗ[𝕜] E) {B : V →ₗ[𝕜] E}
+    {K : Submodule 𝕜 E} (hBK : ∀ v, B v ∈ K) :
+    LinearMap.det ((Δ.compress K).compress (range (B.codRestrict K hBK))ᗮ) =
+      LinearMap.det (Δ.compress (K ⊓ (range B)ᗮ)) := by
+  rw [det_compress_compress, map_subtype_orthogonal_range_codRestrict]
+
 /-- **The determinant of a compression of a form completed on the range of an injective map**: if
 a symmetric `Δ` vanishes on the range of an injective `B` with values in a subspace `K`, then
 `det ((Δ + B Bᵀ)|_K) = det (Bᵀ B) det (Δ|_{K ⊖ ran B})`.  It is `det_add_comp_adjoint` on `K`, for
@@ -394,36 +435,23 @@ theorem IsSymmetric.det_compress_add_comp_adjoint {Δ : E →ₗ[𝕜] E} (hΔ :
     (hBK : range B ≤ K) :
     LinearMap.det ((Δ + B ∘ₗ B.adjoint).compress K) =
       LinearMap.det (B.adjoint ∘ₗ B) * LinearMap.det (Δ.compress (K ⊓ (range B)ᗮ)) := by
-  set B' := B.codRestrict K fun v ↦ hBK (mem_range_self B v)
-  have hBB' : K.subtype ∘ₗ B' = B := rfl
-  have hadj (x : K) : B'.adjoint x = B.adjoint x := by
-    rw [← hBB', adjoint_comp, comp_apply, K.adjoint_subtype_apply_coe]
-  have hsplit : (Δ + B ∘ₗ B.adjoint).compress K = Δ.compress K + B' ∘ₗ B'.adjoint := by
+  have hBK' (v : V) : B v ∈ K := hBK (mem_range_self B v)
+  have hsplit : (Δ + B ∘ₗ B.adjoint).compress K =
+      Δ.compress K + B.codRestrict K hBK' ∘ₗ (B.codRestrict K hBK').adjoint := by
     refine LinearMap.ext fun x ↦ ext_inner_left 𝕜 fun y ↦ ?_
     have h₁ : ⟪(y : E), B (B.adjoint x)⟫_𝕜 = ⟪B.adjoint y, B.adjoint x⟫_𝕜 :=
       (adjoint_inner_left B _ _).symm
-    have h₂ : ⟪y, B' (B'.adjoint x)⟫_𝕜 = ⟪B'.adjoint y, B'.adjoint x⟫_𝕜 :=
-      (adjoint_inner_left B' _ _).symm
+    have h₂ : ⟪y, B.codRestrict K hBK' ((B.codRestrict K hBK').adjoint x)⟫_𝕜 =
+        ⟪(B.codRestrict K hBK').adjoint y, (B.codRestrict K hBK').adjoint x⟫_𝕜 :=
+      (adjoint_inner_left _ _ _).symm
     simp only [LinearMap.add_apply, inner_add_right, inner_compress, comp_apply]
-    rw [h₁, h₂, hadj, hadj]
-  have hmap : (range B')ᗮ.map K.subtype = K ⊓ (range B)ᗮ := by
-    ext x
-    simp only [Submodule.mem_map, Submodule.mem_inf, Submodule.mem_orthogonal,
-      LinearMap.mem_range, forall_exists_index, forall_apply_eq_imp_iff, Submodule.subtype_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, fun v ↦ hy v⟩
-    · rintro ⟨hx, hBx⟩
-      exact ⟨⟨x, hx⟩, fun v ↦ hBx v, rfl⟩
-  have hBB : B'.adjoint ∘ₗ B' = B.adjoint ∘ₗ B := by
+    rw [h₁, h₂, adjoint_codRestrict_apply, adjoint_codRestrict_apply]
+  have hΔB' : Δ.compress K ∘ₗ B.codRestrict K hBK' = 0 := by
     ext v
-    rw [comp_apply, comp_apply, hadj]
-    rfl
-  have hΔB' : Δ.compress K ∘ₗ B' = 0 := by
-    ext v
-    simp [compress_apply, B', show Δ (B v) = 0 from LinearMap.congr_fun hΔB v]
+    simp [compress_apply, show Δ (B v) = 0 from LinearMap.congr_fun hΔB v]
   rw [hsplit, (hΔ.compress K).det_add_comp_adjoint
-      (fun _ _ h ↦ hB (congrArg Subtype.val h)) hΔB', det_compress_compress, hmap, hBB]
+      (fun _ _ h ↦ hB (congrArg Subtype.val h)) hΔB', det_compress_orthogonal_range_codRestrict,
+    adjoint_comp_codRestrict]
 
 end Determinant
 

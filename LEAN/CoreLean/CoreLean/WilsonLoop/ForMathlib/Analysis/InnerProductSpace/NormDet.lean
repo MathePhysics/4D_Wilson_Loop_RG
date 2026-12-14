@@ -20,6 +20,9 @@ congruence `Φ^* A Φ` by an isomorphism multiplies the determinant by that of t
 * `LinearMap.det_adjoint`: `det A^* = conj (det A)`.
 * `LinearMap.det_adjoint_comp_comp`: the determinant of a congruence `Φ^* A Φ` by an isomorphism
   `Φ` of inner product spaces is `det (Φ^* Φ) det A`.
+* `LinearMap.injective_adjoint_iff`, `LinearMap.surjective_adjoint_iff`,
+  `LinearMap.bijective_adjoint_iff`: `Sᵀ` is injective, surjective or bijective exactly when `S`
+  is surjective, injective or bijective.
 * `LinearMap.exists_adjoint_apply_add_apply_eq_zero`: the normal equations `B^* (x + B v) = 0` of
   the projection of `-x` onto `ran B` are solvable.
 * `LinearMap.apply_norm_sq_eq_inner_adjoint_right`: `‖A x‖² = re ⟪x, A^* A x⟫`.
@@ -80,6 +83,23 @@ theorem isUnit_adjoint_comp_self {B : E →ₗ[𝕜] F} (hB : Function.Injective
     IsUnit (B.adjoint ∘ₗ B) :=
   (Module.End.isUnit_iff _).2 ⟨(adjoint_comp_self_injective_iff B).2 hB,
     LinearMap.surjective_of_injective ((adjoint_comp_self_injective_iff B).2 hB)⟩
+
+/-- **`Sᵀ` is injective exactly when `S` is surjective**: `ker Sᵀ = (ran S)ᗮ`
+(`LinearMap.orthogonal_range`). -/
+theorem injective_adjoint_iff {S : E →ₗ[𝕜] F} :
+    Function.Injective S.adjoint ↔ Function.Surjective S := by
+  rw [← ker_eq_bot, ← orthogonal_range, Submodule.orthogonal_eq_bot_iff, range_eq_top]
+
+/-- **`Sᵀ` is surjective exactly when `S` is injective**. -/
+theorem surjective_adjoint_iff {S : E →ₗ[𝕜] F} :
+    Function.Surjective S.adjoint ↔ Function.Injective S := by
+  rw [← injective_adjoint_iff, adjoint_adjoint]
+
+/-- **`Sᵀ` is bijective exactly when `S` is.** -/
+theorem bijective_adjoint_iff {S : E →ₗ[𝕜] F} :
+    Function.Bijective S.adjoint ↔ Function.Bijective S := by
+  rw [Function.Bijective, Function.Bijective, injective_adjoint_iff, surjective_adjoint_iff,
+    and_comm]
 
 end RCLike
 
