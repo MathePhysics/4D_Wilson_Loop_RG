@@ -3484,12 +3484,12 @@ Since $N_v^{(j-1)}-N_{-v}^{(j-1)}$ is a multiple of $p$, this and the $S_v$ dete
 The remainders of the steps are collected in the following bound, in which $P_{j-1}(\mathcal C) \coloneqq \sum_iP_{j-1}(C_i)$, $\abs{\mathcal K(\mathcal C)} \coloneqq \sum_i\abs{\mathcal K(C_i)}$, and $r_{j-1}(\mathcal C) \coloneqq \min_ir_{j-1}(C_i)$: for $1 \leq j \leq K'$,
 \begin{equation}\label{eq:step-remainder}
 \begin{split}
-    \epsilon_j(\mathcal C, T) &\coloneqq \mathfrak a_j\Bigl[C^{\mathcal K}_E\bigl(P_{j-1}(\mathcal C) + \abs{\mathcal K(\mathcal C)}\bigr)e^{-2c^T_Er_{j-1}(\mathcal C)} + 3\bar C_ZP_{j-1}(\mathcal C)e^{-c^Z\iota_{T,j}} + C_{\mathrm{cr}}P_{j-1}(\mathcal C)e^{-\nu_\times a_j/M}\Bigr]\\
-    &\quad + \mathbf 1_{\mathbf R}(j)\,C^R_EMR_je^{-p_0(g_j)/4}\Bigl[\bigl(P_j(\mathcal C) + \abs{\mathcal K(\mathcal C)}\bigr)e^{-c^R_Er_j(\mathcal C)/(MR_j)} + P_j(\mathcal C)e^{-c^R_E\iota_{T,j}/(MR_j)}\Bigr]\\
-    &\quad + \mathbf 1_{\mathbf R}(j)\,C^{\mathbf R\times}_EP_j(\mathcal C)e^{-p_0(g_j)/4}e^{-\kappa a_j/(6MR_j)}\;.
+    \epsilon_j(\mathcal C, T) &\coloneqq \mathfrak a_j\Bigl[C^{\mathcal K}_E\bigl(P_{j-1}(\mathcal C) + \abs{\mathcal K(\mathcal C)}\bigr)e^{-2c^T_Er_{j-1}(\mathcal C)} + P_{j-1}(\mathcal C)\bigl(3\bar C_Ze^{-c^Z\iota_{T,j}} + C_{\mathrm{cr}}e^{-\nu_\times a_j/M}\bigr)\Bigr]\\
+    &\quad + \mathbf 1_{\mathbf R}(j)\,C^R_EMR_j\bar{\mathfrak e}(g_j)\Bigl[\bigl(P_j(\mathcal C) + \abs{\mathcal K(\mathcal C)}\bigr)e^{-c^R_Er_j(\mathcal C)/(MR_j)} + P_j(\mathcal C)e^{-c^R_E\iota_{T,j}/(MR_j)}\Bigr]\\
+    &\quad + \mathbf 1_{\mathbf R}(j)\,C^{\mathbf R\times}_EP_j(\mathcal C)\bar{\mathfrak e}(g_j)e^{-\nu a_j/(4u_\star M)}\;.
 \end{split}
 \end{equation}
-By \eqref{eq:flat-remainder}, \eqref{eq:cross-exponent}, \eqref{eq:r-flat-remainder}, and Proposition~\ref{prop:r-flat-part}, the constant part of the scalar exponent satisfies the bound of Definition~\ref{def:dressed-loop}(iv) at every step.
+For two or more loops $d_j \geq a_j$ by Lemma~\ref{lem:stopping-index}. Thus \eqref{eq:flat-remainder}, \eqref{eq:cross-exponent} and Proposition~\ref{prop:r-flat-part} give the bound on the constant exponent in Definition~\ref{def:dressed-loop}(iv).
 
 \begin{corollary}[Sum of the Remainders]\label{cor:remainder-sum}
 Let $L$ be as in Proposition~\ref{prop:torus-consistency}, and let $\mathcal C$ be a loop ensemble at level $q$ whose loops are admissible, with $\gamma_q$ as in that proposition. For every $K > j_q$,
@@ -3534,7 +3534,7 @@ with the numbers
     \qquad
     z_{v,w,K} \coloneqq \sum_{j=1}^{K'}\bigl(\zeta^{(j)}_{v,w} + \mathbf 1_{\mathbf R}(j)\zeta^{\mathbf R}_{j,v,w}\bigr)\;,
 \end{equation}
-which depend on $K$, $\bar g$, $q$, the character, and the constants of the construction, but not on $C$ or on the torus, and satisfy $\abs{m_{v,K}} \leq \sum_{j \leq K'}L^{-(j-1)}(C_{S'}\mathfrak a_j + C^R_E\bar{\mathfrak e}(g_j))$ and $\abs{z_{v,w,K}} \leq \sum_{j \leq K'}(C_\zeta\mathfrak a_j + C^R_Ee^{-p_0(g_j)/4})$.
+which depend on $K$, $\bar g$, $q$, the character, and the constants of the construction, but not on $C$ or on the torus, and satisfy $\abs{m_{v,K}} \leq \sum_{j \leq K'}L^{-(j-1)}(C_{S'}\mathfrak a_j + C^R_E\bar{\mathfrak e}(g_j))$ and $\abs{z_{v,w,K}} \leq \sum_{j \leq K'}(C_\zeta\mathfrak a_j + C^R_E\bar{\mathfrak e}(g_j))$.
 \end{proposition}
 
 \begin{proof}
