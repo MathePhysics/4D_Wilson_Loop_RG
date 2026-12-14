@@ -671,6 +671,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MeasurableParam
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.MultilinearApply
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.PiMap
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Prod
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral

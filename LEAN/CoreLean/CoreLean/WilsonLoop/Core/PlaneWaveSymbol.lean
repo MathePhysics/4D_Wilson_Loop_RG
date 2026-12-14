@@ -591,11 +591,23 @@ theorem planeWaveSymbol_eq_polarisationSymbol {F : (Fin 4 × Site K → E) → �
     rw [star_dotProduct_planeWaveSymbol_mulVec,
       star_dotProduct_polarisationSymbol_mulVec_eq_inv_mul hF]
 
-/-- **The symbol at the plane wave depends only on `F` near `0`** (`polarisation_congr`). -/
-theorem planeWaveSymbol_congr {F F' : (Fin 4 × Site K → E) → ℝ} (h : F =ᶠ[𝓝 0] F') :
+/-- **The symbol at the plane wave depends only on the polarisation.** -/
+theorem planeWaveSymbol_congr_polarisation {F F' : (Fin 4 × Site K → E) → ℝ}
+    (h : polarisation F = polarisation F') :
     planeWaveSymbol F = planeWaveSymbol F' := by
   funext q
-  simp only [planeWaveSymbol, polarisationMatrix, polarisationCoeff, polarisation_congr h]
+  simp only [planeWaveSymbol, polarisationMatrix, polarisationCoeff, h]
+
+/-- **The symbol at the plane wave depends only on `F` near `0`** (`polarisation_congr`). -/
+theorem planeWaveSymbol_congr {F F' : (Fin 4 × Site K → E) → ℝ} (h : F =ᶠ[𝓝 0] F') :
+    planeWaveSymbol F = planeWaveSymbol F' :=
+  planeWaveSymbol_congr_polarisation (polarisation_congr h)
+
+/-- **The symbol at the plane wave is blind to constants.** -/
+@[simp]
+theorem planeWaveSymbol_add_const (F : (Fin 4 × Site K → E) → ℝ) (c : ℝ) :
+    planeWaveSymbol (fun B ↦ F B + c) = planeWaveSymbol F :=
+  planeWaveSymbol_congr_polarisation (polarisation_add_const F c)
 
 /-- **The symbol at the plane wave is additive** on the functions of class `C²` at `0`. -/
 theorem planeWaveSymbol_add {F F' : (Fin 4 × Site K → E) → ℝ} (hF : ContDiffAt ℝ 2 F 0)
