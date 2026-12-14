@@ -1,4 +1,5 @@
 import CoreLean.WilsonLoop.Core.GaussianNormalisationLatticeSymm
+import CoreLean.WilsonLoop.Core.ScaleSite
 import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.BlochGaussian
 
 /-!
@@ -30,6 +31,8 @@ background and so commutes with `T_p`".
 
 ## Main statements
 
+* `CoordinateSets.stabilizer_coarse_eq_bot`, `CoordinateSets.stabilizer_starBonds_eq_bot`: the
+  translations act freely on the bonds when `φ` is injective.
 * `UnitFormData.unitConstraint_translate`, `UnitFormData.unitProjLie_translate`: the constraint
   `L Q̃` and the chart `C` of the step commute with the translations under which the data are
   invariant.
@@ -212,6 +215,27 @@ omit [NeZero m] in
 theorem isUnitary_coarseRep : (S.coarseRep hS φ E).IsUnitary :=
   letI := S.coarseAddAction hS φ
   Representation.isUnitary_translationL2
+
+omit [NeZero m] in
+/-- **The translations act freely on the bonds of the block lattice** when `φ` is injective. -/
+theorem stabilizer_coarse_eq_bot (hφ : Function.Injective φ) (c : S.coarse) :
+    letI := S.coarseAddAction hS φ
+    AddAction.stabilizer H c = ⊥ := by
+  let := S.coarseAddAction hS φ
+  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ ?_)
+  have h : c.1.2 + φ g = c.1.2 := congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
+  rwa [add_eq_left, ← map_zero φ] at h
+
+/-- **The translations act freely on the star bonds** when `φ` is injective and `L > 0`
+(`scaleSite_injective`). -/
+theorem stabilizer_starBonds_eq_bot (hL : 0 < L) (hφ : Function.Injective φ) (b : S.starBonds) :
+    letI := S.starAddAction hS φ
+    AddAction.stabilizer H b = ⊥ := by
+  let := S.starAddAction hS φ
+  refine eq_bot_iff.2 fun g hg ↦ AddSubgroup.mem_bot.2 (hφ (scaleSite_injective hL ?_))
+  have h : b.1.2 + scaleSite L (φ g) = b.1.2 :=
+    congrArg (·.1.2) (AddAction.mem_stabilizer_iff.1 hg)
+  rwa [add_eq_left, ← scaleSite_zero L, ← map_zero φ] at h
 
 end CoordinateSets
 

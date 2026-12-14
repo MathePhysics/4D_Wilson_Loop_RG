@@ -26,6 +26,7 @@ records that the lattices of the tower below the top hold the boxes of the relat
 ## Main statements
 
 * `Scales.eq_cellCentreHom_iff`: `cellCentreHom` is characterised by the centres.
+* `Scales.cellCentreHom_injective`: the reading of the centres is injective.
 * `Scales.cellCentreHom_self`, `Scales.cellCentreHom_comp_cellCentreHom`: the identity and the
   composition.
 * `Scales.up_cast_cellCentreHom_succ`: **upstream's `up` maps the reading on `T^{(j+1)}` to the
@@ -99,6 +100,13 @@ theorem eq_cellCentreHom_iff {hji : j ≤ i} {hi : i ≤ S.k} {a : Site (S.cellN
     x = S.cellCentreHom hji hi a ↔ (S.cells j (hji.trans hi)).centre x = (S.cells i hi).centre a :=
   ⟨fun h ↦ h ▸ S.centre_cellCentreHom hji hi a,
     fun h ↦ CubeGrid.centre_injective (h.trans (S.centre_cellCentreHom hji hi a).symm)⟩
+
+/-- **The reading of the centres is injective**: distinct cells of `T^{(i)}` have distinct
+centres, which lie in distinct cells of `T^{(j)}`. -/
+theorem cellCentreHom_injective (hji : j ≤ i) (hi : i ≤ S.k) :
+    Function.Injective (S.cellCentreHom hji hi) := fun a b h ↦
+  CubeGrid.centre_injective (g := S.cells i hi) (by
+    rw [← S.centre_cellCentreHom hji hi a, h, centre_cellCentreHom])
 
 /-- On its own lattice the reading of the centres is the identity. -/
 @[simp]
