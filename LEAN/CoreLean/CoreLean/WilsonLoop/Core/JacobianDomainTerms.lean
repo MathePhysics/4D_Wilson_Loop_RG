@@ -1,4 +1,5 @@
 import CoreLean.DT4b
+import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 import CoreLean.WilsonLoop.Core.JacobianLevelLocality
 import CoreLean.WilsonLoop.Core.JacobianLevelPassage
 import CoreLean.WilsonLoop.Core.LevelCubeSystem
@@ -15,7 +16,7 @@ The family of order zero of a step is `𝐄_0 = (𝖤^d + 𝖹)/N_X` (Supplement
 `π_{n+1}`; upstream's families of regular terms (`RetainedSmallField.RegularTerms`,
 `LocalRegularTerms`) are functions of upstream's pairs on the sets `X'` of the continuum torus.
 This file reads `𝖹` as a family of terms of upstream (`CubeSystem.jacobianDomainTerm`): on a
-domain `X'` of `𝐃_{n+1}` it is `𝖹` of the cubes of `X'` (`CubeSystem.domainCubes`) at the pair read
+domain `X'` of `𝐃_{n+1}` it is `𝖹` of the cubes of `X'` (`DomainSeq.domainCubes`) at the pair read
 on the bonds of the cubes (`pairOnEquiv`), and `0` on the other sets.  It proves for it the
 clauses of `def:regular-terms` which `lem:pair-terms`(i), (ii) give for `𝖹`: the bound, the gauge
 invariance, the independence of the second entry, and the holomorphy in the forms of the
@@ -45,6 +46,9 @@ representatives of ours (`exists_isPairSpaceConfigRep_of_mem_pairSpace`).
 
 ## Implementation notes
 
+* `CubeGrid.linSize_coarsen` belongs in `Core/LocDomainGrid.lean`, next to
+  `CubeGrid.linSize_eq_sum_size`; it is here because `CubeGrid.coarsen` is in
+  `Core/StraightAverages.lean`, which `LocDomainGrid` does not import.
 * `𝖹` reads the configuration of the pair only; so it does not depend on the second entry at
   all, which is stronger than upstream's clause (vii).
 * The holomorphy of the Core is on an open subset of the manifold of pairs containing the space
@@ -144,45 +148,15 @@ namespace CubeSystem
 variable {G : GaugeGroup N} (C : CubeSystem) {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
   (D : DomainSeq C.toScales C.eM he R) (hG : G.LieInput) (r : ℝ) (hn : n + 1 ≤ C.k)
 
-/-! #### The cubes of a domain in `π_{n+1}` -/
-
-/-- **The cubes of `π_{n+1}` of a set of the torus** (`DomainSeq.domainCubes`), as indices of the
-grid `π_{n+1}` of the cube system (`CubeSystem.pi`). -/
-def domainCubes (X' : Set (Tor (ellT C.L C.mT))) : Finset (C.pi (n + 1) hn).Idx :=
-  D.domainCubes hn X'
-
 variable {C D hn} {X' : Set (Tor (ellT C.L C.mT))}
 
-variable (C D hn) in
-/-- The cubes of the union of the cubes of `F` are `F`. -/
-@[simp]
-theorem domainCubes_toTorus_unionSites (F : Finset (C.pi (n + 1) hn).Idx) :
-    C.domainCubes D hn (C.toTorus ((C.pi (n + 1) hn).unionSites F)) = F :=
-  D.domainCubes_toTorus_unionSites hn F
-
-/-- **A domain of `𝐃_{n+1}` is the union of its cubes.** -/
-theorem toTorus_unionSites_domainCubes (h : IsLocDomain D.toSeqDom (n + 1) X') :
-    C.toTorus ((C.pi (n + 1) hn).unionSites (C.domainCubes D hn X')) = X' :=
-  D.toTorus_unionSites_domainCubes hn h
-
-variable (C D hn) in
-/-- `DomainSeq.isLocDomain_iff` on the grid `π_{n+1}` of the cube system. -/
-theorem isLocDomain_iff_exists_toTorus_unionSites :
-    IsLocDomain D.toSeqDom (n + 1) X' ↔ ∃ F : Finset (C.pi (n + 1) hn).Idx,
-      (F = ∅ ∨ Cubes.IsConn F) ∧ X' = C.toTorus ((C.pi (n + 1) hn).unionSites F) :=
-  D.isLocDomain_iff hn
-
-/-- The linear size of a domain is the linear size of its cubes in `π_{n+1}`. -/
-theorem linearSize_eq_linSize_domainCubes (h : IsLocDomain D.toSeqDom (n + 1) X') :
-    linearSize D.toSeqDom (n + 1) X' = (C.pi (n + 1) hn).linSize (C.domainCubes D hn X') :=
-  D.linearSize_eq_linSize_domainCubes hn h
-
-/-- **The fine sites of a domain are the transported sites of its cubes**: the equality of sets
-of `pairOnEquiv` for a domain `X'` of `𝐃_{n+1}` and its cubes. -/
+/-- **The fine sites of a domain are the transported sites of its cubes**
+(`DomainSeq.domainCubes`): the equality of sets of `pairOnEquiv` for a domain `X'` of `𝐃_{n+1}`
+and its cubes in `π_{n+1}`. -/
 theorem fineSet_eq_cast_unionSites_domainCubes (h : IsLocDomain D.toSeqDom (n + 1) X') :
     fineSet D.toSeqDom X' = Site.cast D.size_eq_N0 ''
-      ((C.pi (n + 1) hn).unionSites (C.domainCubes D hn X') : Set (Site C.size)) :=
-  (congrArg (fineSet D.toSeqDom) (toTorus_unionSites_domainCubes h).symm).trans
+      ((C.pi (n + 1) hn).unionSites (D.domainCubes hn X') : Set (Site C.size)) :=
+  (congrArg (fineSet D.toSeqDom) (D.toTorus_unionSites_domainCubes hn h).symm).trans
     (D.ef_preimage_toTorus _)
 
 variable (C D hn)
@@ -190,25 +164,28 @@ variable (C D hn)
 open Classical in
 /-- **The Jacobian terms `𝖹(X'; q)` as a family of terms of upstream** (Core
 `eq:jacobian-polymer`, `lem:pair-terms`(ii)): on a domain `X'` of `𝐃_{n+1}` of `D`, the term
-`𝖹(X; ·)` of the cubes `X` of `X'` (`jacobianPairTerm`, `CubeSystem.domainCubes`) at the pair `q`
+`𝖹(X; ·)` of the cubes `X` of `X'` (`jacobianPairTerm`, `DomainSeq.domainCubes`) at the pair `q`
 read on the bonds of the cubes (`pairOnEquiv`); `0` on the other sets.  It does not depend on the
 point `z`: the family of order zero divides it by the number `N_X` of the points of `T^{(n+1)}` in
 `X'`. -/
 def jacobianDomainTerm : TermFamily (N := N) D.toSeqDom := fun X' q _ ↦
   if h : IsLocDomain D.toSeqDom (n + 1) X' then
-    C.jacobianPairTerm hG r n hn (C.domainCubes D hn X')
+    C.jacobianPairTerm hG r n hn (D.domainCubes hn X')
       ((pairOnEquiv (fineSet_eq_cast_unionSites_domainCubes h)).symm q)
   else 0
 
 variable {C D hG r hn}
 
+/-- On a domain, the term is `𝖹` of its cubes at the pair read on their bonds. -/
 theorem jacobianDomainTerm_of_isLocDomain (h : IsLocDomain D.toSeqDom (n + 1) X')
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z =
-      C.jacobianPairTerm hG r n hn (C.domainCubes D hn X')
+      C.jacobianPairTerm hG r n hn (D.domainCubes hn X')
         ((pairOnEquiv (fineSet_eq_cast_unionSites_domainCubes h)).symm q) :=
   dite_eq_left h
 
+/-- Off the domains, the term is `0`. -/
+@[simp]
 theorem jacobianDomainTerm_of_not_isLocDomain (h : ¬IsLocDomain D.toSeqDom (n + 1) X')
     (q : RetainedSmallField.PairOn (N := N) D.toSeqDom X') (z : Tor (ellT C.L C.mT)) :
     C.jacobianDomainTerm D hG r hn X' q z = 0 :=
@@ -236,9 +213,9 @@ theorem jacobianDomainTerm_toTorus_unionSites {F : Finset (C.pi (n + 1) hn).Idx}
     C.jacobianDomainTerm D hG r hn _ q z =
       C.jacobianPairTerm hG r n hn F ((pairOnEquiv (D.ef_preimage_toTorus _)).symm q) := by
   have h : IsLocDomain D.toSeqDom (n + 1) (C.toTorus ((C.pi (n + 1) hn).unionSites F)) :=
-    (isLocDomain_iff_exists_toTorus_unionSites C D hn).2 ⟨F, hF, rfl⟩
+    (D.isLocDomain_iff hn).2 ⟨F, hF, rfl⟩
   exact (jacobianDomainTerm_of_isLocDomain h q z).trans
-    (jacobianPairTerm_pairOnEquiv_congr (domainCubes_toTorus_unionSites C D hn F) _ _ q)
+    (jacobianPairTerm_pairOnEquiv_congr (D.domainCubes_toTorus_unionSites hn F) _ _ q)
 
 /-- **The bound `|𝖹(X')| ≤ 22 d (M + 1)⁴`** (Core `lem:pair-terms`(ii), `eq:pair-terms-bounds`),
 at every pair. -/
@@ -259,7 +236,7 @@ theorem jacobianDomainTerm_eq_zero_of_lt (h15 : 15 < linearSize D.toSeqDom (n + 
   by_cases h : IsLocDomain D.toSeqDom (n + 1) X'
   · rw [jacobianDomainTerm_of_isLocDomain h]
     refine jacobianPairTerm_eq_zero_of_lt hG ?_ _
-    exact (h15.trans_eq (linearSize_eq_linSize_domainCubes h)).trans_eq
+    exact (h15.trans_eq (D.linearSize_eq_linSize_domainCubes hn h)).trans_eq
       (linSize_levelGrid hn _).symm
   · exact jacobianDomainTerm_of_not_isLocDomain h q z
 
@@ -322,56 +299,92 @@ theorem exists_jacobianDomainTerm_eq_moveC (hr : G.IsLogRadius r)
     (hα : Real.exp (20 * C.L * C.M * Q.Br * α₀) - 1 ≤ r) (h : IsLocDomain D.toSeqDom (n + 1) X')
     {q : RetainedSmallField.PairOn (N := N) D.toSeqDom X'} (hq : q ∈ pairSpace₂ Q (n + 1) X' α₀ α₁)
     (z : Tor (ellT C.L C.mT)) :
-    ∃ (U : SupportField G ((C.pi (n + 1) hn).unionSites (C.domainCubes D hn X')))
+    ∃ (U : SupportField G ((C.pi (n + 1) hn).unionSites (D.domainCubes hn X')))
       (A' : Form1 N C.size), A' ∈ repForms C G Q.Br (n + 1) α₀ α₁ U ∧
         C.jacobianDomainTerm D hG r hn X' q z =
-          C.jacobianLevelTerm hG r n hn (C.domainCubes D hn X')
+          C.jacobianLevelTerm hG r n hn (D.domainCubes hn X')
             (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) := by
-  obtain ⟨F, hF, rfl⟩ := (isLocDomain_iff_exists_toTorus_unionSites C D hn).1 h
-  rw [domainCubes_toTorus_unionSites C D hn F]
+  obtain ⟨F, hF, rfl⟩ := (D.isLocDomain_iff hn).1 h
+  rw [D.domainCubes_toTorus_unionSites hn F]
   obtain ⟨U, A', hrep⟩ := exists_isPairSpaceConfigRep_of_mem_pairSpace C hq hr hα
   exact ⟨U, A', ⟨_, hrep⟩, (jacobianDomainTerm_toTorus_unionSites hF q z).trans
     (jacobianPairTerm_eq_of_eqOnBondsIn hG hrep.eqOnBondsIn_moveC)⟩
+
+/-- **The smallness of the constants absorbs the condition on the radius**: if
+`4 M B_r α₀ + 2 α₁ < L (log(1 + r) / (5 L²))`, then `e^{20 L M B_r α₀} - 1 ≤ r`, since
+`20 L M B_r α₀ = 5 L (4 M B_r α₀)`. -/
+theorem exp_twenty_mul_sub_one_le_of_lt {L M Br α₀ α₁ r : ℝ} (hL : 0 < L) (hr : 0 < r)
+    (h₁ : 0 ≤ α₁) (h : 4 * M * Br * α₀ + 2 * α₁ < L * (Real.log (1 + r) / (5 * L ^ 2))) :
+    Real.exp (20 * L * M * Br * α₀) - 1 ≤ r := by
+  have h4 : 5 * L * (4 * M * Br * α₀) ≤ Real.log (1 + r) := by
+    have e : L * (Real.log (1 + r) / (5 * L ^ 2)) = Real.log (1 + r) / (5 * L) := by
+      field_simp
+    rw [e, lt_div_iff₀ (by positivity)] at h
+    nlinarith
+  have := Real.exp_le_exp.2 (le_of_eq_of_le (by ring) h4 : 20 * L * M * Br * α₀ ≤ _)
+  rw [Real.exp_log (by linarith)] at this
+  linarith
+
+/-- The constant `min c₀ (log(1 + r) / (5 L²))` is positive. -/
+theorem min_log_one_add_div_pos {c₀ r : ℝ} {L : ℕ} (hc₀ : 0 < c₀) (hr : 0 < r) (hL : 0 < L) :
+    0 < min c₀ (Real.log (1 + r) / (5 * (L : ℝ) ^ 2)) :=
+  lt_min hc₀ (div_pos (Real.log_pos (by linarith)) (by positivity))
+
+/-- Under `4 M B_r α₀ + 2 α₁ < L min(c₀, log(1 + r) / (5 L²))`, the conditions on the constants of
+`exists_jacobianDomainTerm_eq_moveC` and of `exists_differentiableOn_jacobianLevelTerm_moveC`
+hold. -/
+theorem lt_mul_and_exp_sub_one_le_of_lt_mul_min {L M Br α₀ α₁ c₀ r : ℝ} (hL : 0 < L) (hr : 0 < r)
+    (h₁ : 0 ≤ α₁) (h : 4 * M * Br * α₀ + 2 * α₁ < L * min c₀ (Real.log (1 + r) / (5 * L ^ 2))) :
+    4 * M * Br * α₀ + 2 * α₁ < L * c₀ ∧ Real.exp (20 * L * M * Br * α₀) - 1 ≤ r :=
+  ⟨h.trans_le (mul_le_mul_of_nonneg_left (min_le_left _ _) hL.le),
+    exp_twenty_mul_sub_one_le_of_lt hL hr h₁
+      (h.trans_le (mul_le_mul_of_nonneg_left (min_le_right _ _) hL.le))⟩
 
 variable (G r) in
 /-- **The holomorphy at a fixed real part at the pairs of upstream's space** (Core
 `lem:pair-terms`(i), (ii)): for `L ≥ 28` and a radius `r` of the logarithm there is `c₀ > 0` such
 that, for the constants `α₀, α₁ ≥ 0` with `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's
-`eq:space-admissible`, `c₀` in the place of `c'_Γ`) and `e^{20 L M B_r α₀} - 1 ≤ r`, at every
-pair `q` of upstream's `𝔘^c_{n+1}(X'; α₀, α₁)` on a domain `X'`, `𝖹(X'; q)` is the value at a form
-`A'` of the representatives of a function of the forms which is holomorphic on these forms, at
+`eq:space-admissible`, `c₀` in the place of `c'_Γ`), at every pair `q` of upstream's
+`𝔘^c_{n+1}(X'; α₀, α₁)` on a domain `X'`, `𝖹(X'; q)` is the value at a form `A'` of the
+representatives of a function of the forms which is holomorphic on these forms, at
 the real part `U` of `q` (`exists_jacobianDomainTerm_eq_moveC`,
-`exists_differentiableOn_jacobianLevelTerm_moveC`). -/
+`exists_differentiableOn_jacobianLevelTerm_moveC`).  The condition `e^{20 L M B_r α₀} - 1 ≤ r` of
+`exists_jacobianDomainTerm_eq_moveC` follows for `c₀ ≤ log(1 + r) / (5 L²)`
+(`exp_twenty_mul_sub_one_le_of_lt`). -/
 theorem exists_differentiableOn_jacobianDomainTerm (hr : G.IsLogRadius r) {L : ℕ}
     (h28 : 28 ≤ L) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq C.toScales C.eM he R) (Q : PairSetting hG D.toSeqDom) (n : ℕ)
       (hn : n + 1 ≤ C.k) {X' : Set (Tor (ellT C.L C.mT))}, IsLocDomain D.toSeqDom (n + 1) X' →
       ∀ {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ → 4 * C.M * Q.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      Real.exp (20 * C.L * C.M * Q.Br * α₀) - 1 ≤ r →
       ∀ q ∈ pairSpace₂ Q (n + 1) X' α₀ α₁, ∀ z : Tor (ellT C.L C.mT),
-      ∃ (U : SupportField G ((C.pi (n + 1) hn).unionSites (C.domainCubes D hn X')))
+      ∃ (U : SupportField G ((C.pi (n + 1) hn).unionSites (D.domainCubes hn X')))
         (A' : Form1 N C.size), A' ∈ repForms C G Q.Br (n + 1) α₀ α₁ U ∧
           C.jacobianDomainTerm D hG r hn X' q z =
-            C.jacobianLevelTerm hG r n hn (C.domainCubes D hn X')
+            C.jacobianLevelTerm hG r n hn (D.domainCubes hn X')
               (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A')) ∧
           DifferentiableOn ℂ
-            (fun A ↦ C.jacobianLevelTerm hG r n hn (C.domainCubes D hn X')
+            (fun A ↦ C.jacobianLevelTerm hG r n hn (D.domainCubes hn X')
               (AverageHolo.moveC (U.extend 1).toConfig ((C.spacing 0 : ℂ) • A)))
             (repForms C G Q.Br (n + 1) α₀ α₁ U) := by
   obtain ⟨c₀, hc₀, hdiff⟩ := exists_differentiableOn_jacobianLevelTerm_moveC hG hr h28
-  refine ⟨c₀, hc₀, fun C hCL he R _ D Q n hn X' h α₀ α₁ h₀ h₁ hα hαr q hq z ↦ ?_⟩
+  refine ⟨_, min_log_one_add_div_pos (L := L) hc₀ hr.pos (by omega),
+    fun C hCL he R _ D Q n hn X' h α₀ α₁ h₀ h₁ hα q hq z ↦ ?_⟩
+  subst hCL
+  obtain ⟨hα, hαr⟩ :=
+    lt_mul_and_exp_sub_one_le_of_lt_mul_min (L := (C.L : ℝ)) (by exact_mod_cast C.L_pos) hr.pos
+      h₁ hα
   obtain ⟨U, A', hA', heq⟩ := exists_jacobianDomainTerm_eq_moveC hr hαr h hq z
-  exact ⟨U, A', hA', heq, hdiff C hCL Q.Br Q.one_le_Br n hn _ h₀ h₁ hα U⟩
+  exact ⟨U, A', hA', heq, hdiff C rfl Q.Br Q.one_le_Br n hn _ h₀ h₁ hα U⟩
 
 variable (G r) in
 /-- **The holomorphy of the Jacobian terms on upstream's space** (Core `lem:pair-terms`(ii), "the
 holomorphy", upstream's `def:regular-terms`(i), `HolomorphicOnPairs`): for `L ≥ 28` and a radius
 `r` of the logarithm there is `c₀ > 0` such that for the constants `α₀, α₁ ≥ 0` with the strict
-inequality `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's `eq:space-admissible`) and
-`e^{20 L M B_r α₀} - 1 ≤ r`, the term `𝖹(X'; ·)` is holomorphic on `𝔘^c_{n+1}(X'; α₀, α₁)` in the
-sense of upstream: on an open set of the coordinates of the pairs containing the space, it agrees
-near every pair of the manifold with an analytic function of the coordinates.
+inequality `4 M B_r α₀ + 2 α₁ < L c₀` (the Core's `eq:space-admissible`), the term `𝖹(X'; ·)` is
+holomorphic on `𝔘^c_{n+1}(X'; α₀, α₁)` in the sense of upstream: on an open set of the coordinates
+of the pairs containing the space, it agrees near every pair of the manifold with an analytic
+function of the coordinates.
 
 Proof plan (the Core's): the inequality being strict, it holds for constants `α₀' > α₀`,
 `α₁' > α₁`; the pairs `e^{i a₀ A'} U` with `A'` near the form `A'_0` of a representative, at its
@@ -380,16 +393,25 @@ real part `U`, satisfy the conditions of `def:pair-space` on the configuration w
 the constants grow), so `𝖹` is holomorphic in `A'` there
 (`exists_differentiableOn_jacobianDomainTerm`); every configuration of the manifold near
 `e^{i a₀ A'_0} U` is `e^{i a₀ A'} U` with `A'` near `A'_0` in `𝔤^c`, the exponential being a local
-biholomorphism at the small forms, and `𝖹` does not read the second entry
+biholomorphism at the small forms and the logarithm mapping `G^c` near `1` into `𝔤^c`
+(`GaugeGroup.eventually_logM_mem_lieC_of_mem_complexified`), and `𝖹` does not read the second entry
 (`jacobianDomainTerm_eq_of_fst_eq`).  On the sets which are not domains the term is `0`. -/
 theorem holomorphicOnPairs_jacobianDomainTerm (hr : G.IsLogRadius r) {L : ℕ} (h28 : 28 ≤ L) :
     ∃ c₀ > 0, ∀ (C : CubeSystem), C.L = L → ∀ {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R]
       (D : DomainSeq C.toScales C.eM he R) (Q : PairSetting hG D.toSeqDom) (n : ℕ)
       (hn : n + 1 ≤ C.k) (X' : Set (Tor (ellT C.L C.mT))) {α₀ α₁ : ℝ}, 0 ≤ α₀ → 0 ≤ α₁ →
-      4 * C.M * Q.Br * α₀ + 2 * α₁ < C.L * c₀ →
-      Real.exp (20 * C.L * C.M * Q.Br * α₀) - 1 ≤ r → ∀ z : Tor (ellT C.L C.mT),
+      4 * C.M * Q.Br * α₀ + 2 * α₁ < C.L * c₀ → ∀ z : Tor (ellT C.L C.mT),
       HolomorphicOnPairs D.toSeqDom G (fun q ↦ C.jacobianDomainTerm D hG r hn X' q z)
         (pairSpace₂ Q (n + 1) X' α₀ α₁) := by
+  obtain ⟨c₀, hc₀, hdiff⟩ := exists_differentiableOn_jacobianDomainTerm G r (hG := hG) hr h28
+  refine ⟨c₀, hc₀, fun C hCL he R _ D Q n hn X' α₀ α₁ h₀ h₁ hα z ↦ ?_⟩
+  -- the holomorphy in the forms at a fixed real part, on the representatives of the pairs of the
+  -- space with the constants enlarged within the slack of the strict inequality `hα`
+  have _ := @hdiff
+  -- the configurations of `G^c` near `e^{i a₀ A'_0} U` are `e^{i a₀ A'} U` with `A'` near `A'_0`
+  -- in `𝔤^c` (the logarithm maps `G^c` near `1` into `𝔤^c`), and `𝖹` reads the configuration only
+  have _ := @GaugeGroup.eventually_logM_mem_lieC_of_mem_complexified
+  have _ := @jacobianDomainTerm_eq_of_fst_eq
   sorry
 
 end CubeSystem

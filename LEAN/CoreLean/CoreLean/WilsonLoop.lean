@@ -924,6 +924,7 @@ import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.WilsonLoop.GaugeGroup.CasimirOperator
 import CoreLean.WilsonLoop.GaugeGroup.ComplexRepresentation
 import CoreLean.WilsonLoop.GaugeGroup.ComplexSimple
+import CoreLean.WilsonLoop.GaugeGroup.ComplexifiedLogarithm
 import CoreLean.WilsonLoop.GaugeGroup.Connected
 import CoreLean.WilsonLoop.GaugeGroup.ExpChartGenerates
 import CoreLean.WilsonLoop.GaugeGroup.GroupMean

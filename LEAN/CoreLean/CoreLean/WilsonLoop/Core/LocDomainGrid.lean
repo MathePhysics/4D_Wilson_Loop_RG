@@ -126,8 +126,8 @@ theorem linSize_eq_size_of_eq_empty_or_isConn {X : Finset g.Idx} (hX : X = ∅ �
   · exact linSize_eq_size g hX
 
 /-- **The linear size of a union of cubes is the sum of upstream's sizes of its components**
-(`eq:contracted-size`, `lem:cube-count`): it depends on the grid through the number of its cubes
-per direction and the side, and on the side not at all (`size_indep_side`). -/
+(`eq:contracted-size`, `lem:cube-count`): it depends on the grid only through the number of its
+cubes per direction, upstream's `size` not depending on the side (`size_indep_side`). -/
 theorem linSize_eq_sum_size (X : Finset g.Idx) :
     g.linSize X = ∑ Y ∈ Cubes.components X, size g.side g.num Y := by
   refine Finset.sum_congr rfl fun Y hY ↦ ?_
