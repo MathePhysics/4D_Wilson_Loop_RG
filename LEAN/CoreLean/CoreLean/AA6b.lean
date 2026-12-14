@@ -31,7 +31,7 @@ theorem argument_signs {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw R
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Ysh : Set (Tor (ellT S.L S.mT))}
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q)
     (hsub : enl q 9 ⊆ fineSet S Ysh)
@@ -43,7 +43,7 @@ theorem argument_signs {G : GaugeGroup N} (hG : G.LieInput) {S : SeqDom} {n mw R
       vectorBlockSpacing S x ^ 2 * ‖fun q : Fin 4 × Fin 4 => Transports.gradU (PairConcrete.aC S) U A' q x‖ ≤ n')
     (hLS : LocalSizeAt (tilde S (gridSide S (S.L ^ S.mM) n) Ysh) U βd γ₀ K ψ p) :
     0 ≤ t ∧ 0 ≤ n' ∧ 0 ≤ γ₀ := by
-  obtain ⟨x, h0, h1, h2, h3⟩ := enl9_plaq hD hnk hT10 hsz hq
+  obtain ⟨x, h0, h1, h2, h3⟩ := enl9_plaq hD hnk hsz hq
   have hv := vectorBlockSpacing_pos S x
   have ha0 := SequenceAverages.a0_pos S
   refine ⟨?_, ?_, ?_⟩
