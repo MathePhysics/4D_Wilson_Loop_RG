@@ -1,3 +1,4 @@
+import CoreLean.WilsonLoop.Core.FibreSymbol
 import CoreLean.WilsonLoop.Core.LevelOperatorsComplex
 import CoreLean.WilsonLoop.Core.TorusCharacters
 import CoreLean.WilsonLoop.Core.ChainTorusSides
@@ -21,8 +22,8 @@ of a label `q` is, for `m` large, a function `s(p)` of the momentum `p = 2πq̃/
 depend on the torus once it is larger than their range, and the fibre at `q` is the finite sum
 `Σ_h K(h) e^{ip·h}` over the translations `h` of `T^{(n+1)}` within that range.
 
-`HasFibreSymbol l c c' T s` says this of a family `T` of operators on the fields of a family of
-tori `(ℤ/K_m)^d`, eventually along a filter `l`.  The fibres compose
+`HasFibreSymbol l c c' T s` (`Core/FibreSymbol.lean`) says this of a family `T` of operators on
+the fields of a family of tori `(ℤ/K_m)^d`, eventually along a filter `l`.  The fibres compose
 (`IsIntertwiningMap.blochFibre_comp`), so the symbols of the operators which commute with the
 translations do (`HasFibreSymbol.comp`); they add (`HasFibreSymbol.add`), and the identity has the
 identity symbol (`HasFibreSymbol.id`).
@@ -51,17 +52,8 @@ of the level `j + 1` (`complexChainLevelStep_one`, `extend_levelStep_inBall_one`
 decimation `y ↦ Ly` maps the cells of the level `j + 1` into those of the level `j` in integer
 coordinates (`exists_hasLimitKernel_towerBondChart_funLeft_up_comp_stencilOp`).
 
-## Main definitions
-
-* `HasFibreSymbol l c c' T s`: eventually along `l`, the fibre of `T m` at the plane wave of every
-  label `q` of the torus is `s` at the momentum of `q`.
-* `kernelSymbol S κ`: the trigonometric polynomial `p ↦ Σ_{k ∈ S} e^{ip·k} κ(k)`.
-
 ## Main statements
 
-* `HasFibreSymbol.id`, `HasFibreSymbol.comp`, `HasFibreSymbol.add`, `HasFibreSymbol.smul`.
-* `HasLimitKernel.hasFibreSymbol`: a finitely supported limit kernel gives a fibre symbol;
-  `continuous_kernelSymbol`.
 * `ZeroCouplingSetting.exists_hasLimitKernel_towerBondChart_stencilOp`,
   `ZeroCouplingSetting.exists_hasLimitKernel_towerChart_stencilOp_comp_funLeft_snd`: a stencil on
   the bonds of a level, or from its sites to its bonds, has a finitely supported limit kernel
@@ -94,122 +86,6 @@ open Filter Representation AddAction
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-/-! ### Fibre symbols along a family of tori -/
-
-section HasFibreSymbol
-
-variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero (K m)]
-  {D D' D'' V W U : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
-  [AddCommGroup U] [Module ℂ U] {X Y Z : ι → Type*}
-  [∀ m, AddAction (Fin d → ZMod (K m)) (X m)] [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
-  [∀ m, AddAction (Fin d → ZMod (K m)) (Z m)]
-
-variable (l) in
-/-- **A family of operators on tori has the fibre symbol `s`** (Supplement `S-sec:symbols`,
-"Symbols"): for the tori `(ℤ/K_m)^d` acting on `X m`, `Y m` with fundamental charts `c m`, `c' m`
-whose cells `D`, `D'` do not depend on `m`, eventually along `l` the Bloch fibre of `T m` at the
-plane wave of every label `q` is `s` at the momentum `2πq̃/K_m` of `q` (`torusMomentum`). -/
-def HasFibreSymbol (c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m))
-    (c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m))
-    (T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W))
-    (s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)) : Prop :=
-  ∀ᶠ m in l, ∀ q : Fin d → ZMod (K m),
-    blochFibre (c m) (c' m) (planeWave q) (T m) = s (torusMomentum q)
-
-variable {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
-  {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
-  {c'' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D'' (Z m)}
-
-variable (l c) in
-/-- **The identity has the identity symbol.** -/
-theorem HasFibreSymbol.id :
-    HasFibreSymbol l c c (fun _ ↦ (LinearMap.id : (X _ → V) →ₗ[ℂ] (X _ → V)))
-      fun _ ↦ LinearMap.id :=
-  Eventually.of_forall fun _ _ ↦ blochFibre_id _ _
-
-/-- **The symbol of a composite of operators commuting with the translations is the composite of
-the symbols** (`IsIntertwiningMap.blochFibre_comp`). -/
-theorem HasFibreSymbol.comp {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
-    {T' : ∀ m, (Y m → W) →ₗ[ℂ] (Z m → U)} {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)}
-    {s' : EuclideanSpace ℝ (Fin d) → (D' → W) →ₗ[ℂ] (D'' → U)} (h : HasFibreSymbol l c c' T s)
-    (h' : HasFibreSymbol l c' c'' T' s')
-    (hT : ∀ᶠ m in l, (translation ℂ V (Fin d → ZMod (K m)) (X m)).IsIntertwiningMap
-      (translation ℂ W (Fin d → ZMod (K m)) (Y m)) (T m)) :
-    HasFibreSymbol l c c'' (fun m ↦ T' m ∘ₗ T m) fun p ↦ s' p ∘ₗ s p := by
-  filter_upwards [h, h', hT] with m hm hm' hTm q
-  rw [hTm.blochFibre_comp, hm, hm']
-
-/-- **Symbols add** (`blochFibre_add`). -/
-theorem HasFibreSymbol.add {T T' : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
-    {s s' : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
-    (h' : HasFibreSymbol l c c' T' s') :
-    HasFibreSymbol l c c' (fun m ↦ T m + T' m) fun p ↦ s p + s' p := by
-  filter_upwards [h, h'] with m hm hm' q
-  rw [blochFibre_add, hm, hm']
-
-/-- **Symbols scale** (`blochFibre_smul`). -/
-theorem HasFibreSymbol.smul {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)}
-    {s : EuclideanSpace ℝ (Fin d) → (D → V) →ₗ[ℂ] (D' → W)} (h : HasFibreSymbol l c c' T s)
-    (a : ℂ) : HasFibreSymbol l c c' (fun m ↦ a • T m) fun p ↦ a • s p := by
-  filter_upwards [h] with m hm q
-  rw [blochFibre_smul, hm]
-
-end HasFibreSymbol
-
-/-! ### Limit kernels -/
-
-section LimitKernel
-
-variable {ι : Type*} {l : Filter ι} {d : ℕ} {K : ι → ℕ} [∀ m, NeZero (K m)]
-  {D D' V W : Type*} [Fintype D] [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
-  {X Y : ι → Type*} [∀ m, DecidableEq (X m)]
-  [∀ m, AddAction (Fin d → ZMod (K m)) (X m)] [∀ m, AddAction (Fin d → ZMod (K m)) (Y m)]
-
-/-- **The symbol of a kernel on `ℤ^d` supported in `S`**: the trigonometric polynomial
-`p ↦ Σ_{k ∈ S} e^{ip·k} κ(k)`, `κ(k)` the operator on the functions on the cells with the kernel
-`κ k` (`cellOperator`).  It is the infinite-volume form of the symbols `Σ_x K(x) e^{ip·x̃}` of the
-kernels on a torus of `Core/KernelSymbol.lean`, for a kernel of finite range between cells. -/
-def kernelSymbol (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W)
-    (p : EuclideanSpace ℝ (Fin d)) : (D → V) →ₗ[ℂ] (D' → W) :=
-  ∑ k ∈ S, Complex.exp (Complex.I * ∑ i, (p i * k i : ℝ)) • cellOperator (κ k)
-
-/-- **The symbol of a finitely supported kernel is continuous**, for every topology on the
-operators on the cells for which the addition and the scalar multiplication are continuous (for
-instance that of a finite-dimensional space). -/
-theorem continuous_kernelSymbol [TopologicalSpace ((D → V) →ₗ[ℂ] (D' → W))]
-    [ContinuousAdd ((D → V) →ₗ[ℂ] (D' → W))] [ContinuousSMul ℂ ((D → V) →ₗ[ℂ] (D' → W))]
-    (S : Finset (Fin d → ℤ)) (κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W) :
-    Continuous (kernelSymbol S κ) := by
-  unfold kernelSymbol
-  fun_prop
-
-/-- **A finitely supported limit kernel gives a fibre symbol**: if the tori grow and the limit
-kernel `κ` vanishes off a finite set `S`, the fibres of `T` at the plane waves are eventually the
-symbol `Σ_{k ∈ S} e^{ip·k} κ(k)` of `κ` at the momenta (`blochFibre_eq_sum`,
-`planeWave_apply_eq_exp_torusMomentum`, `ZMod.sum_comp_valMinAbs_eq_sum`). -/
-theorem HasLimitKernel.hasFibreSymbol {c : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D (X m)}
-    {c' : ∀ m, FundamentalChart (Fin d → ZMod (K m)) D' (Y m)}
-    {T : ∀ m, (X m → V) →ₗ[ℂ] (Y m → W)} {κ : (Fin d → ℤ) → D' → D → V →ₗ[ℂ] W}
-    (h : HasLimitKernel l c c' T κ) (hK : Tendsto K l atTop) {S : Finset (Fin d → ℤ)}
-    (hS : ∀ k ∉ S, κ k = 0) : HasFibreSymbol l c c' T (kernelSymbol S κ) := by
-  obtain ⟨R, hR⟩ : ∃ R : ℕ, ∀ k ∈ S, ∀ i, |k i| ≤ R :=
-    ⟨S.sup fun k : Fin d → ℤ ↦ ∑ i, (k i).natAbs, fun k hk i ↦ by
-      rw [Int.abs_eq_natAbs, Nat.cast_le]
-      exact (Finset.single_le_sum (fun j _ ↦ Nat.zero_le _) (Finset.mem_univ i)).trans
-        (Finset.le_sup (f := fun k : Fin d → ℤ ↦ ∑ i, (k i).natAbs) hk)⟩
-  filter_upwards [h, hK.eventually_ge_atTop (2 * R + 1)] with m hm hKm q
-  rw [blochFibre_eq_sum, kernelSymbol]
-  refine (Fintype.sum_congr _ _ fun a ↦ ?_).trans (ZMod.sum_comp_valMinAbs_eq_sum
-    (f := fun k ↦ Complex.exp (Complex.I * ∑ i, (torusMomentum q i * k i : ℝ)) •
-      cellOperator (κ k)) (fun k hk i ↦ ?_) fun k hk ↦ by simp [hS k hk])
-  · rw [planeWave_apply_eq_exp_torusMomentum,
-      show chartKernel (c m) (c' m) (T m) a = κ _ from funext₂ (hm a)]
-  · have := hR k hk i
-    have : (2 * R + 1 : ℤ) ≤ K m := by exact_mod_cast hKm
-    linarith
-
-end LimitKernel
 
 /-! ### The operators of the levels at `U = 1` -/
 

@@ -3,16 +3,17 @@ import CoreLean.WilsonLoop.ForMathlib.RepresentationTheory.Isotypic
 /-!
 # Twisted intertwining maps: the maps which shift the isotypic components by a character
 
-Let `ρ`, `σ` be representations of an abelian group `H` on `k`-modules `V`, `W`, and `ψ` a
+Let `ρ`, `σ` be representations of an additive monoid `H` on `k`-modules `V`, `W`, and `ψ` a
 character of `H`.  A linear map `f : V → W` is a **`ψ`-twisted intertwining map** if
 `σ(h) (f v) = ψ(h) f(ρ(h) v)` for all `h` and `v` (`Representation.IsTwistedIntertwiningMap`).  For
 `ψ = 0` these are the intertwining maps (`Representation.isTwistedIntertwiningMap_zero_iff`).  A
 `ψ`-twisted map carries the isotypic component of `χ` into that of `ψ + χ`
 (`Representation.IsTwistedIntertwiningMap.mapsTo_isotypic`), the twists add under composition
-(`Representation.IsTwistedIntertwiningMap.comp`), and the map carries the isotypic projections
-along (`Representation.IsTwistedIntertwiningMap.isotypicProj_comp`).
+(`Representation.IsTwistedIntertwiningMap.comp`), and, for a finite abelian group, the map
+carries the isotypic projections along
+(`Representation.IsTwistedIntertwiningMap.isotypicProj_comp`).
 
-The twisted maps of `ρ` to `σ` are the isotypic components of the representation
+For a group `H`, the twisted maps of `ρ` to `σ` are the isotypic components of the representation
 `ρ.linHom σ` on `V →ₗ W`, by conjugation (`Representation.mem_isotypic_linHom_iff`).  This is the
 **shift of the quasi-momenta by a plane wave** of Supplement `S-sec:symbols`, "Symbols" ("the
 one-loop integrand of its Bloch form, with internal lines at the quasi-momenta `p'` and
@@ -50,16 +51,14 @@ the definition makes sense over a semiring; Mathlib's `Representation.IsIntertwi
 case `ψ = 0`, with the two sides exchanged.  Mathlib candidate.
 -/
 
-open Finset
-
 namespace Representation
 
-variable {k H V W U X : Type*} [AddCommGroup H]
+variable {k H V W U X : Type*}
 
 section CommSemiring
 
-variable [CommSemiring k] [AddCommMonoid V] [Module k V] [AddCommMonoid W] [Module k W]
-  [AddCommMonoid U] [Module k U] [AddCommMonoid X] [Module k X]
+variable [AddMonoid H] [CommSemiring k] [AddCommMonoid V] [Module k V] [AddCommMonoid W]
+  [Module k W] [AddCommMonoid U] [Module k U]
   {ρ : Representation k (Multiplicative H) V} {σ : Representation k (Multiplicative H) W}
   {τ : Representation k (Multiplicative H) U}
 
@@ -134,6 +133,14 @@ variable (ρ) in
 theorem isTwistedIntertwiningMap_id : ρ.IsTwistedIntertwiningMap ρ 0 LinearMap.id :=
   (isIntertwiningMap_id ρ).isTwistedIntertwiningMap
 
+end CommSemiring
+
+section AddGroup
+
+variable [AddGroup H] [CommSemiring k] [AddCommMonoid V] [Module k V] [AddCommMonoid W]
+  [Module k W] [AddCommMonoid X] [Module k X] {ρ : Representation k (Multiplicative H) V}
+  {σ : Representation k (Multiplicative H) W}
+
 /-- **The `ψ`-twisted maps are the isotypic component of `ψ` for the conjugation**
 `ρ.linHom σ`, `f ↦ σ(h) ∘ f ∘ ρ(h)⁻¹`. -/
 theorem mem_isotypic_linHom_iff {ψ : AddChar H k} {f : V →ₗ[k] W} :
@@ -158,11 +165,11 @@ theorem IsTwistedIntertwiningMap.apply_of_mem_isotypic {τ : Representation k (M
     ρ.IsTwistedIntertwiningMap σ (φ + ψ) (L x) :=
   mem_isotypic_linHom_iff.1 (hL.mapsTo_isotypic ψ hx)
 
-end CommSemiring
+end AddGroup
 
 section CommRing
 
-variable [CommRing k] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+variable [AddMonoid H] [CommRing k] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
   {ρ : Representation k (Multiplicative H) V} {σ : Representation k (Multiplicative H) W}
   {ψ : AddChar H k} {f f' : V →ₗ[k] W}
 
@@ -181,7 +188,8 @@ end CommRing
 
 section Field
 
-variable [Field k] [Fintype H] [AddCommGroup V] [Module k V] [AddCommGroup W] [Module k W]
+variable [AddCommGroup H] [Field k] [Fintype H] [AddCommGroup V] [Module k V] [AddCommGroup W]
+  [Module k W]
   {ρ : Representation k (Multiplicative H) V} {σ : Representation k (Multiplicative H) W}
 
 /-- **A `ψ`-twisted map carries the isotypic projections along**: `Q_{ψ+χ} ∘ f = f ∘ Q_χ`. -/

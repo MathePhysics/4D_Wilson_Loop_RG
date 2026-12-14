@@ -40,7 +40,7 @@ of the chart is `ι × Unit`.  The translations act on `ι × G` through the sec
 (`AddAction.prodSnd`, installed locally as in `Core/TorusStencil.lean`).
 -/
 
-open AddAction Finset
+open AddAction
 
 namespace Representation
 

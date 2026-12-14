@@ -213,15 +213,15 @@ theorem exists_isTorusSymbolOf_bareFeynmanGaugeIntegrand :
         (fun K q' q ↦ bareFeynmanGaugeIntegrand hG q (planeWave q')) M := by
   -- The planned proof: at `U = 1` the operators of the three families are stencils, whose fibres
   -- at the plane waves are their symbols at the momenta, continuous and periodic; the first and
-  -- second derivatives along the plane wave of `q` shift the quasi-momenta by `ψ_q`, so that the
-  -- vertices and the bubbles are products of symbols at `p'` and `p' ± p`.
-  have _ := @blochFibre_stencilOp_planeWave.{0, 0, 0, 0, 0}
+  -- second derivatives along the plane wave `ψ_q` are `ψ_q`-twisted (`apply_of_mem_isotypic`),
+  -- sums of stencils modulated by `ψ_q`, so that the vertices and the bubbles are products of
+  -- symbols at `p'` and `p' ± p`.
+  have _ :=
+    @blochFibre_stencilOp_comp_modulationOp_comp_stencilOp_planeWave.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @hasFibreSymbol_stencilOp.{0, 0, 0, 0, 0, 0}
   have _ := @continuous_stencilSymbol.{0, 0, 0, 0, 0}
   have _ := @stencilSymbol_add_of_mem_cubicLattice.{0, 0, 0, 0, 0}
   have _ := @Representation.IsTwistedIntertwiningMap.apply_of_mem_isotypic.{0, 0, 0, 0, 0}
-  have _ :=
-    @Representation.IsTwistedIntertwiningMap.blochFibre_comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @Representation.blochFibre_modulationOp_comp.{0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **Leaf (b): the integrand through the Feynman gauge determinant has singularities of degree at
