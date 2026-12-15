@@ -1,0 +1,1118 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{preprint}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{mhsymb,mhenvs,mhequ}
+\usepackage{longtable}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[C-]{BALABAN_CORE}
+\externaldocument[P-]{WILSON_LOOPS_CONTINUUM_LIMIT}
+\externaldocument[S-]{BALABAN_SUPPLEMENT}
+\let\rho\orho
+\mathchardef\phi="11E
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\Col}{\mathrm{Col}}
+\newcommand{\Bx}{\mathfrak B}
+\newcommand{\Gw}{\mathfrak G}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\makeatletter % a fat \cdot which is not as fat as a \bullet
+\newcommand*{\bigcdot}{}% Check if undefined
+\DeclareRobustCommand*{\bigcdot}{%
+    \mathbin{\mathpalette\bigcdot@{}}%
+}
+\newcommand*{\bigcdot@scalefactor}{.7}
+\newcommand*{\bigcdot@widthfactor}{1.15}
+\newcommand*{\bigcdot@}[2]{%
+    \sbox0{$#1\vcenter{}$}% math axis
+    \sbox2{$#1\cdot\m@th$}%
+    \hbox to \bigcdot@widthfactor\wd2{%
+        \hss
+        \raise\ht0\hbox{%
+            \scalebox{\bigcdot@scalefactor}{%
+                \lower\ht0\hbox{$#1\bullet\m@th$}%
+            }%
+        }%
+        \hss
+    }%
+}
+\makeatother
+
+\setlength{\parskip}{0.6em}
+\emergencystretch=3em
+\title{The Renormalisation Group in a Box with the Free Boundary Condition, and the Continuum Limit of Wilson Loops in the Box}
+\author{}
+\date{}
+
+\numberwithin{equation}{section}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We show that Ba{\l}aban's renormalisation group for four-dimensional lattice gauge theories, in the form of the Core, and the continuum limit of the Wilson loop insertions of the main paper hold in a box with the standard free boundary condition, one plaquette term for every plaquette of the box and none across its boundary. The box, unfolded by the reflections in its walls, is the torus of twice its side, and its configurations are the configurations of the torus which are invariant under these reflections and trivial on the bonds which cross a wall. The construction is run on this sector. Two new arguments are needed for it: a bound on the terms of the effective action near a wall, which have no coefficient to cancel their relevant part, and a choice of the trees and roots of the $\mathbf R$-operation at a wall. For the Wilson loops at a fixed distance from the walls we prove the uniform bound and the limit, the symmetries and the reflection positivity for the reflections in the mid-planes of the box, and the non-Gaussianity of the limits, with a witness which does not use translations and with the free covariance of the box.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+\setcounter{section}{-1}
+\section{Introduction}\label{sec:introduction}
+
+The construction of the Core, an account of Ba{\l}aban's renormalisation group \cite{BalabanRG1,BalabanRG2,BalabanCRE,BalabanLFR1,BalabanLFR2}, is made on the torus $\mathbb T$, and the main paper uses it there: the Wilson loop insertions, their normalisation, and the continuum limit live on a periodic lattice. In statistical mechanics the standard alternative to the periodic condition is the free boundary condition on a box, under which the lattice measure has one plaquette term for every plaquette of the box and none across its boundary. We ask whether the construction and the continuum limit hold for it, and what has to be added to their proofs.
+
+The answer rests on an observation which costs nothing. The box $\Bx$ of side $L^{m_{\mathbb T}}$, unfolded by the reflections in its walls, is the torus of side $\ell_{\mathbb T} = 2L^{m_{\mathbb T}}$, and the configurations of the box correspond to the configurations of the torus which are invariant under these reflections and equal to $\id$ on the bonds which cross a wall. On this sector the Wilson action of the torus is $\abs\Gw$ times the action of the box with the free condition, $\Gw$ being the group of the reflections, and the averages, the minimisers, and the operators of the Core respect the sector (Lemma~\ref{lem:unfolding}). So the construction of the Core, run on the sector with its integrals restricted to it, is a construction for the box. Most results of the Core are statements about objects at given values, and they apply to the sector as they stand. The others are proved by reading their proofs again on the sector, at the few places where the sector differs from the torus: the integrals and measures, the sums and products over the torus, the choices of trees and roots, and the uses of the translations (Section~\ref{sec:transfer}).
+
+Two places need new arguments. The first is the near function of a cube (Core, Lemma~\ref{C-lem:near-function}), which controls the terms of the effective action far below the scale of a step: its second derivative at the trivial data has vanishing moments because the coefficient of the action is that of the family. The families of the box agree with those of the torus away from the walls (Lemma~\ref{lem:box-step-terms}), but near a wall they differ by a correction which has no coefficient. It needs none, because its terms lie near a hyperplane: a cube contains about $h^{-3}$ of them instead of $h^{-4}$, and each of them, in a gauge adapted to its own domain, is of the second order in the curvatures, which are of the order $h^2$ (Lemma~\ref{lem:wall-near}). The second is the $\mathbf R$-operation, whose trees, roots, and means over isometries are not preserved by the reflections; at a wall we take them among the isometries whose roots lie off the walls (Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall}).
+
+For the Wilson loop insertions at a fixed physical distance from the walls, the walls enter the proof of the main theorem in one place only, the flat part, through the clusters on a loop which reach a wall; these are exponentially small in the distance, as the clusters which wind around the torus are in the main paper (Proposition~\ref{prop:box-consistency}). The symmetries of the limits are those of the box, and their reflection positivity holds for the reflections in the mid-planes of the box (Section~\ref{sec:box-reflection-positivity}). The proof of non-Gaussianity changes more. The witness of the main paper vanishes on the Gaussian models only together with equalities which come from the translations of the torus, and the free covariance which bounds it below is that of the torus. We replace the witness by a combination of the same eleven diagrams which vanishes on every Gaussian model, and we compute the free covariance of the box by images (Section~\ref{sec:box-non-gaussianity}).
+
+Appendix~\ref{app:rerun} lists every result of the Core, the main paper, and the Supplement whose proof is read again on the sector, with the places where the sector differs from the torus and how each is handled. Every other result which we use is of one of the kinds (T1) and (T2) of Section~\ref{sec:transfer}.
+
+\section{The Box and Its Unfolding}\label{sec:box}
+
+\subsection{The Reflections}\label{sec:reflections}
+
+We use the notation of Core, Definitions~\ref{C-def:lattices} and~\ref{C-def:grids}: $L$ is odd, $a_j = L^{j-k}$, $\ell_{\mathbb T} = 2L^{m_{\mathbb T}}$, $T^{(j)}$ is the lattice at scale $j$, and the grids have the sides $Ma_j \leqslant L^{m_{\mathbb T}}$ and cube centres in $Ma_j\mathbb Z^4$. We put $N_j \coloneqq L^{m_{\mathbb T}}/a_j$, an odd integer. Let $S \subset [3]_0$ be the set of the directions of the walls. The box is the case $S = [3]_0$; for the other choices the domain has walls in the directions of $S$ and is periodic in the others, and everything below holds for it with the same proofs.
+
+\begin{definition}[The Reflections and the Box]\label{def:box}
+For $\mu \in S$ let $\theta_\mu$ be the map of $\mathbb T$ which replaces $x_\mu$ by $L^{m_{\mathbb T}} - x_\mu$ modulo $\ell_{\mathbb T}$ and fixes the other coordinates, and let $\Gw \cong (\mathbb Z/2)^{\abs S}$ be the group which these maps generate. The \emph{walls} are the hyperplanes $\{ x_\mu = \pm L^{m_{\mathbb T}}/2 \}$, $\mu \in S$, and the \emph{box} is $\Bx \coloneqq \{ x \in \mathbb T \,|\, \abs{x_\mu} < L^{m_{\mathbb T}}/2 \text{ for } \mu \in S \}$, the coordinates taken in $(-\ell_{\mathbb T}/2, \ell_{\mathbb T}/2]$.
+\end{definition}
+
+The reflection $\theta_\mu$ fixes the two walls of the direction $\mu$, since $-L^{m_{\mathbb T}}/2$ is mapped to $3L^{m_{\mathbb T}}/2 \equiv -L^{m_{\mathbb T}}/2$, and it exchanges $\Bx$ with its mirror image across each of them.
+
+\begin{lemma}[The Geometry of the Reflections]\label{lem:reflection-geometry}
+\begin{enumerate}[label=(\roman*)]
+\item No site of $T^{(j)}$ lies on a wall; every wall is a union of walls of cells, of blocks, and of cubes of every grid; and no block $B^n(y)$ and no cube of a grid meets both sides of a wall. The box contains the sites $x \in T^{(j)}$ with $\abs{x_\mu} \leqslant (N_j - 1)a_j/2$ for $\mu \in S$.
+\item Every $\theta \in \Gw$ lifts to a map $x \mapsto Px + v$ of $\mathbb R^4$ with a diagonal sign matrix $P$ and $v \in L^{m_{\mathbb T}}\mathbb Z^4$. It is an isometry of $\mathbb T$ which maps every lattice $T^{(j)}$ and every grid onto itself, and the last statement of Core, Lemma~\ref{C-lem:permuted-grid-maps}, and Core, Lemma~\ref{C-lem:average}(iv), apply to it.
+\item A bond of $T^{(j)}$ \emph{crosses} a wall if its ends are $x$ and $\theta_\mu x = x \pm a_je_\mu$ for some $\mu \in S$; then $\theta_\mu$ maps it to its reverse. No other bond is mapped by an element of $\Gw$ to itself or to its reverse. The orbit of a bond which does not cross a wall has $\abs\Gw$ elements, exactly one of which has both ends in $\Bx$, and the same holds for the sites, for the plaquettes which contain no crossing bond, and for the cubes of every grid.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The number $L^{m_{\mathbb T}}/2 = N_ja_j/2$ is an odd multiple of $a_j/2$, and $L^{m_{\mathbb T}}/2 = (L^{m_{\mathbb T}}/(Ma_j))Ma_j/2$ is an odd multiple of $Ma_j/2$, because $L^{m_{\mathbb T}}/(Ma_j)$ is a power of the odd number $L$. The sites have coordinates in $a_j\mathbb Z$, the walls of the cells lie at the odd multiples of $a_j/2$, and those of the cubes of the grid of side $Ma_j$ at the odd multiples of $Ma_j/2$; the blocks of order $n$ of $T^{(j)}$ are the sites of $T^{(j-n)}$ in a cell of $T^{(j)}$. The last statement is the count of the multiples of $a_j$ in $(-L^{m_{\mathbb T}}/2, L^{m_{\mathbb T}}/2)$.
+
+(ii) $\theta_\mu$ lifts to $x \mapsto x - 2x_\mu e_\mu + L^{m_{\mathbb T}}e_\mu$, and $L^{m_{\mathbb T}}$ is a multiple of every $Ma_j$. So $\theta_\mu$ is a reflection $x_\mu \mapsto -x_\mu$ composed with a translation by a point of $T^{(j)}$ and of the grid, which are the maps of the two cited statements.
+
+(iii) An element $\theta \neq \id$ of $\Gw$ reflects the coordinates of a nonempty set $S' \subset S$ and fixes no site, by (i). If $\theta$ maps a bond $\{ x, y \}$ to itself, then $\theta x = y$ and $\theta y = x$, since it fixes no site; the two ends differ in one coordinate $\mu$ by $a_j$, so $S' = \{ \mu \}$, $\theta = \theta_\mu$, and the bond crosses the wall between $x$ and $\theta_\mu x$. The group acts freely on the other bonds, on the sites, on the plaquettes without a crossing bond, and on the cubes, since an element which fixes one of them maps its sites to its sites and, fixing no site, would have to map one of its bonds to its reverse, which is then a crossing bond. Every orbit has therefore $\abs\Gw$ elements, and exactly one of them lies on the side of every wall on which $\Bx$ lies, by (i).
+\end{proof}
+
+\subsection{The Sector}\label{sec:sector}
+
+\begin{definition}[The Sector and the Invariant Forms]\label{def:sector}
+\begin{enumerate}[label=(\roman*)]
+\item For $j \in [k]_0$ the \emph{sector} $\mathcal S^{(j)}$ is the set of the configurations $U$ on $T^{(j)}$, with values in $G^c$, with $\theta_*U = U$ for $\theta \in \Gw$, that is $U(\theta b) = U(b)$ for the oriented bonds (Core, Definition~\ref{C-def:grid-maps}(iii)), and $U(c) = \id$ on the crossing bonds $c$.
+\item At $U \in \mathcal S^{(0)}$ a $1$-form $A$ is \emph{invariant} if $\theta_*A = A$ for the transports of Core, Definition~\ref{C-def:grid-maps}(iii). For a set $S'$ of bonds, $E(S')$ is the space of the invariant $1$-forms on $S'$.
+\item For a configuration $u$ of the box, that is a configuration on the bonds with both ends in $\Bx$, its \emph{unfolding} $\bar u$ is the configuration with $\bar u(\theta b) \coloneqq u(b)$ for the bonds $b$ of $\Bx$ and $\theta \in \Gw$, and $\bar u \coloneqq \id$ on the crossing bonds; the unfolding $\iota a$ of a form $a$ of the box is defined in the same way with the transports.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[The Sector]\label{lem:sector}
+\begin{enumerate}[label=(\roman*)]
+\item The restriction to the bonds of $\Bx$ is a bijection from $\mathcal S^{(j)}$ onto the configurations of the box, with the inverse $u \mapsto \bar u$, and it maps real configurations to real ones. A gauge transformation $w$ with $w \circ \theta = w$ for $\theta \in \Gw$ preserves $\mathcal S^{(j)}$, and these transformations are the unfoldings of the gauge transformations of the box.
+\item An invariant form vanishes on the crossing bonds. The restriction to the bonds of $\Bx$ is a bijection from $E(S')$ onto the forms of the box on $S' \cap \Bx$, with the inverse $\iota$, and $\langle\iota a, \iota a'\rangle = \abs\Gw\langle a, a'\rangle_\Bx$, where $\langle\bigcdot, \bigcdot\rangle_\Bx$ is the pairing over the bonds of $\Bx$.
+\item The moves preserve the sector: $e^{ia_0\iota a}\bar u$ is the unfolding of $e^{ia_0a}u$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Lemma~\ref{lem:reflection-geometry}(iii) the orbit of a bond which does not cross a wall has $\abs\Gw$ elements, one of them with both ends in $\Bx$, and $\Gw$ acts freely on it; so the value at that bond determines an invariant configuration on the orbit, and every value occurs. On a crossing bond $c$ the gauge transformation gives $w(x)\id w(\theta x)^{-1} = \id$, because $w(\theta x) = w(x)$.
+
+(ii) A crossing bond $c$ is mapped by its reflection to its reverse, and the transport of Core, Definition~\ref{C-def:grid-maps}(iii), at $U(c) = \id$ gives $A(c) = -\Ad_{U(c)}^{-1}A(c) = -A(c)$, so $A(c) = 0$. The rest follows as in (i); for the pairing, each orbit of bonds which do not cross has $\abs\Gw$ elements, and the transports, which are $\Ad_{U(b)}^{-1}$ up to a sign, preserve the bilinear form $\tr XY$ of the values.
+
+(iii) The move acts bond by bond, and the transports commute with it.
+\end{proof}
+
+\subsection{Unfolding}\label{sec:unfolding}
+
+\begin{lemma}[Unfolding]\label{lem:unfolding}
+Let $u$ be a configuration of the box at a scale $j$ and $\bar u \in \mathcal S^{(j)}$ its unfolding.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Action.} $A(\bar u) = \abs\Gw A_\Bx(u)$, with $A_\Bx(u) \coloneqq \sum_{p \subset \Bx}(1 - \re\tr u(\partial p))$ in the normalisation of Core, Definition~\ref{C-def:action}. This is the standard free boundary condition: one term for every plaquette of the box, and none across a wall.
+\item \emph{Curvature and current.} The curvature $F(\bar u)$ vanishes on the plaquettes which contain a crossing bond, and on the bonds of $\Bx$ the current $J(\bar u) = D^*_{\bar u}F(\bar u)$ equals the current of the box, $D^*$ being formed with the plaquettes of $\Bx$.
+\item \emph{Averages.} $M(\bar u)$ is the unfolding of the box field $M_\Bx(u) \coloneqq M(\bar u)|_\Bx$, and $M_\Bx(u)(c)$ depends on $u$ on $\mathsf B^1_c \subset \Bx$ only. Hence $M^n(\bar u)$ is the unfolding of $M^n_\Bx(u)$.
+\item \emph{Operators.} At $\bar u$ every operator of Core, Definitions~\ref{C-def:operators}, \ref{C-def:landau-operators}, \ref{C-def:commutators}, and~\ref{C-def:unit-average}, the averages, and every operator formed from these by sums, products, inverses, and fixed points, commutes with the transports $\theta_*$, $\theta \in \Gw$. So it maps invariant forms to invariant forms; its restriction to the invariant forms is the \emph{box operator}.
+\item \emph{Minimisers.} Let a sequence of domains and data $V$ be invariant with $V = \id$ on the crossing bonds, and let the hypotheses of Core, Theorem~\ref{C-thm:minimiser}, hold. Then the minimal configuration of Core, Theorem~\ref{C-thm:minimiser}(i), in the axial gauge with the rule $m$ lies in $\mathcal S^{(0)}$. The same holds for the minimal configuration of Core, Theorem~\ref{C-thm:support}, on an invariant support with a continuation in the sector, and for every other minimiser which the Core forms on an invariant set from data in the sector.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) At $\bar u$ a plaquette with a crossing bond is $p = (b, c', (\theta b)^{-1}, c^{-1})$ with crossing bonds $c$, $c'$ and $\theta = \theta_\mu$, since $\theta$ maps $b$ to a bond of the same direction and orientation; so $\bar u(\partial p) = \bar u(b)\id\bar u(b)^{-1}\id = \id$, and $p$ contributes $0$. The other plaquettes form orbits of $\abs\Gw$ plaquettes with one in $\Bx$, by Lemma~\ref{lem:reflection-geometry}(iii), and $1 - \re\tr U(\partial p)$ is the same on an orbit: $\theta_*$ maps $\partial p$ to the boundary of the image plaquette up to its first corner and its orientation, the trace of the holonomy does not depend on the first corner, and the reversal replaces $U(\partial p)$ by its inverse, which has the same real part of the trace (Core, \eqref{C-eq:real-imaginary}).
+
+(b) $F(\bar u)_{\mu\nu}(x)$ is a multiple of the imaginary part of $\bar u(\partial p_{\mu\nu}(x))$, which vanishes on the plaquettes with a crossing bond by (a). At a bond $b$ of $\Bx$, $D^*F$ is a sum over the plaquettes which contain $b$, and those which do not lie in $\Bx$ contain a crossing bond.
+
+(c) For a coarse bond $c$ of $\Bx$ the set $\mathsf B^1_c$ of Core, Lemma~\ref{C-lem:average}(ii), consists of the bonds of the two blocks and of the straight paths between them, which lie in $\Bx$ by Lemma~\ref{lem:reflection-geometry}(i). For a crossing coarse bond $c$, from $y$ to $\theta_\mu y$, the straight path $[c] = (b_1, \dots, b_L)$ has a crossing middle bond $b_{(L+1)/2}$, and $\theta_\mu b_i = b_{L+1-i}^{-1}$. So $\bar u(b_{L+1-i}) = \bar u(b_i)^{-1}$, $\bar u(b_{(L+1)/2}) = \id$, and $\bar u([c]) = \id$. If $\bar u \notin \mathcal O_c$, then $M(\bar u)(c) = \bar u([c]) = \id$. If $\bar u \in \mathcal O_c$, then $M(\bar u)(c) = e^{i\beta_c(\bar u)}$, and Core, Lemma~\ref{C-lem:average}(iv), with $\theta_\mu\bar u = \bar u$ gives $M(\bar u)(c^{-1}) = M(\bar u)(\theta_\mu c) = M(\bar u)(c)$, while Core, Lemma~\ref{C-lem:average}(i), gives $M(\bar u)(c^{-1}) = M(\bar u)(c)^{-1}$, at gauge fields and at the configurations of Core, Lemma~\ref{C-lem:average-domain}(ii). So $e^{2i\beta_c} = \id$. Since $\norm{2\beta_c} \leqslant -2\log(1 - r_G) < 2\pi$ (Core, Lemma~\ref{C-lem:logarithm}(i)), the eigenvalues of $2\beta_c$ lie in $2\pi\mathbb Z \cap (-2\pi, 2\pi)$, so $\beta_c$ is nilpotent, and a nilpotent $Z$ with $e^{2iZ} = \id$ is $0$, because $e^{2iZ} - \id = 2iZ(\id + iZ + \dots)$ with an invertible second factor. So $M(\bar u)(c) = \id$, and $M(\bar u)$ is invariant by Core, Lemma~\ref{C-lem:average}(iv). At complex configurations other than those of Core, Lemma~\ref{C-lem:average-domain}(ii), the Core does not use the averages.
+
+(d) This is the paragraph on the objects in the proof of Core, Lemma~\ref{C-lem:permuted-grid-maps}, with its last paragraph, for an isometry of the torus and sets of any size: the operators are carried, $\theta_*K\theta_*^{-1} = K$ at $\theta_*\bar u = \bar u$.
+
+(e) The problem is invariant: $\theta_*$ preserves $\mathfrak U(\alpha)$, $\mathfrak V(V)$, the action, and $\mathcal G_{\mathbf B}$, the determining set being invariant, so $\theta_*U$ is critical in $\mathfrak U(a^{\mathrm v}_0) \cap \mathfrak V(V)$ and lies in the orbit of $U$ (Core, Theorem~\ref{C-thm:minimiser}(ii)). The axial gauge with the rule $m$ is carried (the remark after Core, Definition~\ref{C-def:grid-maps}), and its representative in an orbit is unique (Core, Lemma~\ref{C-lem:axial-representative}), so $\theta_*U = U$. On a crossing bond, $\theta_\mu$ gives $U(c) = U(c^{-1}) = U(c)^{-1}$, an involution. Let $c$ and $c'$ be crossing bonds joined by a plaquette $p$ as in (a). Then $U(\partial p) = U(b)U(c')U(b)^{-1}U(c)^{-1}$, and $\abs{U(\partial p) - \id}$ is small, $U \in \mathfrak U(B_3\varepsilon_1)$. A unitary involution $\sigma \neq \id$ has $\norm{\sigma - \id} = 2$, so $U(c) = \id$ if and only if $U(c') = \id$. The crossing bonds of a wall are joined by such plaquettes, so on a wall either all crossing values are $\id$ or none is. In the second case every crossing coarse bond $c$ of $T^{(1)}$ has $M(U)(c) \neq \id$: $U([c])$ is conjugate to the value $\sigma \neq \id$ of its middle bond, and either $M(U)(c) = U([c])$, or $M(U)(c) = e^{i\beta_c}U([c])$ with $\norm{e^{i\beta_c} - \id} \leqslant e^{\norm{\beta_c}} - 1 < 2$. Moreover $M(U)(c)$ is again an involution, by the argument of (c), and $M(U)$ has small plaquettes (Core, Proposition~\ref{C-prop:regular-averages}), so the argument repeats at every scale. The wall meets a layer $\Gamma_j$ of the sequence, on whose crossing coarse bonds the data is $M^j(U)(c) = V(c) = \id$; so the second case is impossible. On a support the same argument applies, the continuation being in the sector, and so it does for the other minimisers which the Core forms on an invariant set from data in the sector (Core, Definition~\ref{C-def:cube-minimiser}, the localised sequences of Core, Definition~\ref{C-def:localised-sequence}, and the minimisers of the chain): each is unique in the axial gauge, its problem is invariant, and the involution argument uses only the plaquettes and the averages on the set. A minimiser formed on a domain $X \subset \Bx$ from data of the box (Core, Definition~\ref{C-def:derived-minimiser}) is an object of the box directly.
+\end{proof}
+
+The two numerical bounds of the proof hold because $r_G \leqslant \frac{1}{2}$ (the proof of Core, Lemma~\ref{C-lem:logarithm}(ii)), so that $\norm{\beta_c} \leqslant -\log(1 - r_G) \leqslant \log 2$, which is less than $\pi$ and than $\log3$.
+
+\section{The Construction on the Sector}\label{sec:construction}
+
+\subsection{The Rules}\label{sec:rules}
+
+For an orbit of sites, of bonds, of plaquettes, or of cubes, its \emph{representative} is its element in $\Bx$.
+
+\begin{definition}[The Construction on the Sector]\label{def:box-construction}
+The \emph{box construction} is the construction of the Core on the sector, with the following rules.
+\begin{enumerate}[label=(B\arabic*), ref=(B\arabic*)]
+\item\label{it:B1} \emph{Fields.} At every step the integration variables are the sector fields, with the Haar measure of the bonds of $\Bx$, and the fluctuation forms are the invariant forms, with the Lebesgue measure of their restrictions to $\Bx$ and the pairing $\langle a, a'\rangle_\Bx = \abs\Gw^{-1}\langle\iota a, \iota a'\rangle$.
+\item\label{it:B2} \emph{Sums and products.} The action is $A_\Bx = \abs\Gw^{-1}A$ (Lemma~\ref{lem:unfolding}(a)). Every sum over the torus of an invariant summand in the Core (the action, the gauge-fixing function $\mathbf G$, the weighted actions) is divided by $\abs\Gw$, which makes it the sum over the representatives. The products of local factors (the tests, the cut-offs $\chi_b$, the indicators, the local factors of the Jacobian, the normalisations) and the decompositions of unity run over the representatives.
+\item\label{it:B3} \emph{Sets.} Labels, regions, supports, and sequences of domains are invariant unions of cubes, determined by their parts in $\Bx$.
+\item\label{it:B4} \emph{Families.} A \emph{box family} at scale $j$ is a family of terms $\mathbf E(X, \bigcdot, z)$ for the domains $X \in \mathbf D_j$ with $X \subset \Bx$ and the points $z \in T^{(j)} \cap X$, with the properties (i)--(iii) of Core, Definition~\ref{C-def:regular-terms}. Extended by $0$ to the other domains it is a family of the Core without the properties (iv)--(vi), and at a sector field $\bar u$ its sum is $\sum_{z \in \Bx}\mathbf E(\Bx, \bar u, z)$ (Core, \eqref{C-eq:regular-sum}, with the domain $\Bx$), which by Lemma~\ref{lem:unfolding}(b) is a function of the box field $u$ and of the current of the box.
+\item\label{it:B5} \emph{Parameters and polymers.} The parameters of walks and of polymers are attached to the cubes of $\Bx$, and the polymers of the box are the polymers of the grid which lie in $\Bx$. A function of parameters on the cubes of $\Bx$ is extended to the torus as a function on the orbits.
+\item\label{it:B6} \emph{Choices.} The trees, the roots, and the means over isometries of Core, Section~\ref{C-sec:r-operation}, are those of Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall}.
+\end{enumerate}
+\end{definition}
+
+By Lemma~\ref{lem:reflection-geometry}(iii) every orbit of sites, of bonds which do not cross a wall, of plaquettes without a crossing bond, and of cubes has $\abs\Gw$ elements, so that no element of the box carries a weight less than one: this is what makes the condition the standard free one.
+
+\begin{lemma}[Polymers of the Box]\label{lem:box-polymers}
+A polymer of the box is a polymer of the grid, and its connectedness, its size, and its distance from a set are those of the grid. Every bound of the Core on a sum over the polymers of a grid which contain a given cube, or which meet a given set, holds for the sum over the polymers of the box, with the same constants. The components of an invariant union of cubes which meet a wall are invariant; the others come in orbits of $\abs\Gw$ disjoint components, of which exactly one lies in $\Bx$.
+\end{lemma}
+
+\begin{proof}
+The first two statements hold because the polymers of the box are among those of the grid and the summands are nonnegative. By Lemma~\ref{lem:reflection-geometry}(i) a cube of a grid lies on one side of every wall, so a component $Y$ of an invariant union which contains a cube with a face on a wall contains the mirror image of that cube, which shares the face with it, and so $\theta Y = Y$ for the reflection $\theta$ in that wall; repeating over the walls which $Y$ meets, $Y$ is mapped to itself by the reflections in these walls, and it lies on the side of $\Bx$ of the other walls. A component which meets no wall lies in one of the images of $\Bx$, and its images are the components in the other images.
+\end{proof}
+
+\subsection{The Transfer of the Results}\label{sec:transfer}
+
+A result of the Core is used for the box in one of three ways.
+\begin{enumerate}[label=(T\arabic*), ref=(T\arabic*)]
+\item\label{it:T1} \emph{Special case.} Its hypotheses and its conclusion concern configurations, data, forms, sets of the grids, sequences of domains, supports, operators, minimisers, walk families, pairs, and terms of families with the properties (i)--(iii), at given values of these. Applied to sector values (invariant sets, sector fields, invariant forms, box families) it holds as it stands, these being values of the objects of the torus, and Lemma~\ref{lem:unfolding} turns its conclusion into a statement on the box. Such a result needs no new proof.
+\item\label{it:T2} \emph{Abstract.} It is stated for an arbitrary finite-dimensional Euclidean space, finite set of parameters, holomorphic function, or set of polymers of a grid with a count. It applies to the spaces $E(S')$, to the parameters of~\ref{it:B5}, and to the polymers of the box (Lemma~\ref{lem:box-polymers}).
+\item\label{it:T3} \emph{Proof read again.} It concerns the integrals, measures, expansions, labels, densities, or operations of the construction, or it makes a choice which $\Gw$ does not preserve. Its proof is read again on the sector. Each step of such a proof is a citation, handled by the kind of the result cited, a manipulation of objects at given values, which is~\ref{it:T1}, or one of the following, which are the only places where the sector differs from the torus:
+\begin{enumerate}[label=(P\arabic*), ref=(P\arabic*)]
+\item\label{it:P1} an integral over fields or forms, a measure, a normalisation, or a change of variables;
+\item\label{it:P2} a sum over the torus of an invariant summand~\ref{it:B2};
+\item\label{it:P3} a product of local factors or a decomposition of unity~\ref{it:B2};
+\item\label{it:P4} a parameter, a polymer, a cluster, or a Mayer expansion~\ref{it:B5};
+\item\label{it:P5} a determinant or a trace of an operator;
+\item\label{it:P6} a choice of a tree, a root, a first point, an ordering, a sign, or an isometry;
+\item\label{it:P7} a use of the translations of the torus, of its coverings, or of momentum space;
+\item\label{it:P8} a count of sites, bonds, cubes, domains, polymers, or components.
+\end{enumerate}
+\end{enumerate}
+Appendix~\ref{app:rerun} lists the results of the kind~\ref{it:T3}, with the places \ref{it:P1}--\ref{it:P8} in their proofs and how each is handled.
+
+\section{The Small-Field Step on the Sector}\label{sec:small-field}
+
+\subsection{The Families as Invariant Families}\label{sec:invariant-families}
+
+The construction reads its old terms through sums over the domains of the torus: the old terms of Core, Definition~\ref{C-def:old-terms}, the near functions, and the potentials. On the sector we therefore represent a box family by an invariant family.
+
+\begin{definition}[Invariant Families and the Wall Collar]\label{def:invariant-family}
+\begin{enumerate}[label=(\roman*)]
+\item For a box family $\mathbf E^\Bx$ at scale $j$ the \emph{invariant family} $\mathbf E^{\mathrm{inv}}$ is $\mathbf E^{\mathrm{inv}}(gY, \bigcdot, gz) \coloneqq \mathbf E^\Bx(Y, (g^{-1})_*\bigcdot, z)$ for the domains $Y \subset \Bx$ and $g \in \Gw$, and $\mathbf E^{\mathrm{inv}}(X) \coloneqq 0$ for the domains $X$ which cross a wall.
+\item Let $c_{\mathrm r} \coloneqq 3$, the width of the $\mathbf R$-terms and the number of layers $Y^{\sim3}$ which a potential reads (Core, Definition~\ref{C-def:other-terms}(i), and the remark after Core, Definition~\ref{C-def:fluctuation-data}). The \emph{wall collar} $\Col_j$ is the union of the cubes of $\pi_j$ within $c_{\mathrm r} + 1$ layers of a wall, and a domain at scale $j$ is \emph{interior} if it does not meet $\Col_j$.
+\item If $\mathbf E^{\mathrm{inv}} = \mathbf E^{\mathbb T}$ on the interior domains, where $\mathbf E^{\mathbb T}$ is the family of the Core on the torus at the couplings $g_{\Bx,j}$ of the box, the \emph{wall correction} is $\mathbf W^{(j)} \coloneqq \mathbf E^{\mathrm{inv}} - \mathbf E^{\mathbb T}$.
+\end{enumerate}
+\end{definition}
+
+The invariant family has the properties (i)--(iii) of Core, Definition~\ref{C-def:regular-terms}, and at a sector field $\sum_{z \in T^{(j)}}\mathbf E^{\mathrm{inv}}(\bar u, z) = \abs\Gw\sum_{z \in \Bx}\mathbf E^\Bx(\Bx, u, z)$, which is the rule~\ref{it:B2}. Lemma~\ref{lem:box-step-terms} below shows that $\mathbf E^{\mathrm{inv}} = \mathbf E^{\mathbb T}$ on the interior domains. The wall correction is then supported on the domains which meet $\Col_j$, and it is bounded by $2E_0e^{-\kappa d_j(X)}$.
+
+\subsection{The Near Function at a Wall}\label{sec:near-wall}
+
+The Core controls the old terms far below the scale of a step by the near function of a cube (Core, Lemma~\ref{C-lem:near-function}): its second derivative at the trivial data has vanishing moments because $\beta_j$ is the coefficient of the family, and Core, Lemma~\ref{C-lem:near-cancellation}, turns this into a bound of the order $M^4h^\beta$, $h = a_j/a_n$. The wall correction has no coefficient, and the following lemma shows that it needs none: its terms lie near a hyperplane, so that there are about $h^{-3}$ of them in a cube instead of $h^{-4}$, and each of them, in a gauge adapted to its own domain, is of the second order in the curvatures, which are of the order $h^2$.
+
+\begin{lemma}[The Wall Terms of a Cube]\label{lem:wall-near}
+In the setting of Core, Lemma~\ref{C-lem:near-cancellation} (lengths in the units of $a_j$, the cubes $Q \supset Q_1 \supset Q_2$ of the sides $8R$, $6R$, $2R$, the graph $\mathcal G$, and the numbers $r$, $C_\Phi$, $\Phi^0$, $\vartheta$, $\delta$), let $\mathfrak W = \sum_{X \in \mathcal X}\mathfrak W_X$ with the following properties: every $\mathfrak W_X$ satisfies (a) of that lemma; (b) holds as there; and there are a coordinate hyperplane $H$ and a number $c \geqslant 0$ such that every $X \in \mathcal X$ has a point within the $\ell^\infty$-distance $c$ of $H$. Let $\alpha$, $\alpha'$, $\beta$, $B$, and $\delta B$ be as there, with $2^{12}Rh\alpha \leqslant r$ and \eqref{C-eq:near-cancellation-data}. Then, with a number $C_{\mathrm N}$ which depends on $\delta$ and $G$ only,
+\begin{equation}\label{eq:wall-near}
+    \abs{D\mathfrak W(B)[\delta B]} \leqslant C_{\mathrm N}\Bigl(1 + \frac{C_\Phi}{r}\Bigr)^4\Phi^0\bigl((1 + c)R^3h^4\alpha\alpha' + R^5h^2\alpha\alpha'(\vartheta + e^{-\delta R/64})\bigr)\;.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The numbers $C$ depend on $\delta$ and $G$ only. We call $X$ \emph{far} if $\dist(X, Q_2) \geqslant R/2$ and \emph{near} otherwise.
+
+\emph{The far terms.} Since $D\mathfrak W_X(0) = 0$ by (a),
+\[
+    D\mathfrak W_X(B)[\delta B] = \int_0^1D^2\mathfrak W_X(sB)[\delta B, B]\,\dd s\;,
+\]
+and (b), with $\norm{sB}_\infty \leqslant h\alpha \leqslant r$, bounds it by $\Phi^0_X(C_\Phi/r)^2e^{-\delta\dist(X, \supp\delta B)}h^2\alpha\alpha'$. The support of $\delta B$ lies within the distance $1$ of $Q_2$. For a far $X$ let $x_X$ be a lattice point of $Q_2$ nearest to $X$; then $\dist(X, \supp\delta B) \geqslant \dist(x_X, X) - 2$ and $\dist(x_X, X) \geqslant R/2 - 1$, so that, splitting the distance into two halves,
+\[
+    e^{-\delta\dist(X, \supp\delta B)} \leqslant e^{3\delta}e^{-\delta R/4}e^{-\delta\dist(x_X, X)/64}\;.
+\]
+The first part of \eqref{C-eq:near-cancellation-sum} at the $(2R + 1)^4$ points of $Q_2$ gives, for the far terms together, at most $C(C_\Phi/r)^2\Phi^0R^4h^2\alpha\alpha'e^{-\delta R/4} \leqslant C\Phi^0R^5h^2\alpha\alpha'(C_\Phi/r)^2e^{-\delta R/64}$.
+
+\emph{The gauge of a near term.} Let $X$ be near, and let $x_X$ be a lattice point within the distance $1$ of $X$ with $\dist(x_X, Q_2) \leqslant R/2 + 1$; it lies in $Q$, at a distance of at least $2R$ from its boundary. Steps~2 and~4 of the proof of Core, Lemma~\ref{C-lem:near-cancellation}, use of the point $x$ only that it lies in $Q$, and $Q$ is convex; with $x_X$ in its place they give $\lambda_X(w) \coloneqq \sum_\kappa(w - x_X)_\kappa B(\langle x_X, x_X + e_\kappa\rangle)$, $v_X \coloneqq e^{i\lambda_X}$, $\norm{\lambda_X}_\infty \leqslant 64Rh\alpha$, and $\hat B_X \coloneqq T_{v_X}B$ with $\norm{\hat B_X(c)} \leqslant C(1 + \abs n_1)^2h^2\alpha$ at the bonds $c$ of $Q$, $n = n_{x_X}(c)$, and $\norm{\hat B_X}_\infty \leqslant 2^{10}Rh\alpha \leqslant \frac{1}{4}r$.
+
+\emph{The direction.} Let $\lambda'_X(w) \coloneqq \sum_\kappa(w - x_X)_\kappa\delta B(\langle x_X, x_X + e_\kappa\rangle)$. By (a) at $B$, where $\norm B_\infty \leqslant h\alpha \leqslant r/32$, $\mathfrak W_X(T_{e^{it\lambda'_X}}B) = \mathfrak W_X(B)$ for small real $t$, and differentiating at $t = 0$,
+\[
+    D\mathfrak W_X(B)[\delta B] = D\mathfrak W_X(B)[\delta B']\;,
+    \qquad
+    \delta B' \coloneqq \delta B + \tau_B\lambda'_X\;,
+\]
+where $\tau_B\lambda'(c) \coloneqq \frac{\dd}{\dd t}\frac{1}{i}\log(e^{it\lambda'(c_-)}e^{iB(c)}e^{-it\lambda'(c_+)})|_{t=0}$. With the function $\mathsf r$ of Step~4 of that proof, $\tau_B\lambda'(c) = -(d\lambda')(c) + D_{(L,L')}\mathsf r(0, B(c), 0)[\lambda'(c_-), \lambda'(c_+)]$, and the lemma of Schwarz bounds the second part by $C\norm{B(c)}(\abs{\lambda'(c_-)} + \abs{\lambda'(c_+)})$. At a bond $c$ of $Q$ of the direction $\nu$, $(d\lambda')(c) = \delta B(\langle x_X, x_X + e_\nu\rangle)$, and the first differences of $\delta B$ along a staircase path in $Q$ give $\norm{\delta B'(c)} \leqslant \abs n_1h^2\alpha' + Ch\alpha(1 + \abs n_1)h\alpha' \leqslant C(1 + \abs n_1)h^2\alpha'$; at the other edges, where $\delta B = 0$, $\norm{\delta B'} \leqslant CRh\alpha'$. Differentiating $\mathfrak W_X(T_{v_X}B'') = \mathfrak W_X(B'')$ at $B'' = B$ in the direction $\delta B'$,
+\[
+    D\mathfrak W_X(B)[\delta B'] = D\mathfrak W_X(\hat B_X)[\delta\check B_X]\;,
+    \qquad
+    \delta\check B_X \coloneqq DT_{v_X}(B)[\delta B']\;,
+\]
+and, as for $\hat\xi$ in Step~2 of that proof, $\norm{\delta\check B_X(c) - \delta B'(c)} \leqslant C(\abs{\lambda_X(c_\pm)} + \norm{B(c)})\norm{\delta B'(c)}$; so $\norm{\delta\check B_X(c)} \leqslant C(1 + \abs n_1)h^2\alpha'$ at the bonds of $Q$, because $64Rh\alpha \leqslant 1$, and $\norm{\delta\check B_X} \leqslant CRh\alpha'$ at the other edges.
+
+\emph{The expansion.} The function $s \mapsto D\mathfrak W_X(s\hat B_X)[\delta\check B_X]$ is holomorphic for $\abs s \leqslant 4$ and vanishes at $s = 0$ by (a), and Taylor's formula gives
+\[
+\begin{split}
+    D\mathfrak W_X(\hat B_X)[\delta\check B_X] &= D^2\mathfrak W_X(0)[\delta\check B_X, \hat B_X] + \tfrac{1}{2}D^3\mathfrak W_X(0)[\delta\check B_X, \hat B_X, \hat B_X]\\
+    &\quad + \int_0^1\tfrac{1}{2}(1 - s)^2D^4\mathfrak W_X(s\hat B_X)[\delta\check B_X, \hat B_X, \hat B_X, \hat B_X]\,\dd s\;.
+\end{split}
+\]
+We split each argument into its parts on the shells $t \leqslant \abs{n_{x_X}(c)}_1 < t + 1$ of the bonds of $Q$, of the sizes $C(2 + t)h^2\alpha'$ and $C(2 + t)^2h^2\alpha$, and its part on the other edges. By (b) and the summation over the shells in Step~1 of that proof, with $A_X \coloneqq \dist(x_X, X) + \diam X + 2 \leqslant \diam X + 3$, the parts on the bonds of $Q$ contribute at most $C(1 + C_\Phi/r)^4\Phi^0_X(2 + \diam X)^{12}h^4\alpha\alpha'$, because $h^2\alpha \leqslant 1$. The other edges have both ends outside $Q_1$. If $\diam X < R$, then $X$ lies within $3R/2$ of $Q_2$, hence at a distance of at least $R/2$ from these edges, and since the maximum of at most four distances is at least their mean, their parts carry a factor $e^{-\delta R/8}$. So the parts on the other edges contribute at most $C(1 + C_\Phi/r)^4\Phi^0_X(2 + \diam X)^{12}R^2h^2\alpha\alpha'(e^{-\delta R/8} + \mathbf 1_{\diam X \geqslant R})$, the arguments there being at most $CRh\alpha'$ and $2^{10}Rh\alpha \leqslant 1$.
+
+\emph{The summation.} The near terms with $\diam X < R/2$ lie within $R + 1$ of $Q_2$, and each has a point within the $\ell^\infty$-distance $c$ of $H$; so each lies within the distance $1$ of one of the at most $(2c + 3)(4R + 5)^3$ lattice points $y \in Q$ with $\dist_\infty(y, H) \leqslant c + 1$ and $\dist(y, Q_2) \leqslant R + 2$. The first part of \eqref{C-eq:near-cancellation-sum} at these points bounds $\sum\Phi^0_X(2 + \diam X)^{12}$ over these $X$ by $e^{\delta/64}(2c + 3)(4R + 5)^3\Phi^0$. For the near terms with $\diam X \geqslant R/2$ we use $(2 + \diam X)^{12} \leqslant (R/2)^{-4}(2 + \diam X)^{16}$ and the first part of \eqref{C-eq:near-cancellation-sum} at the at most $(3R + 5)^4$ lattice points within $R/2 + 2$ of $Q_2$, which gives $C\Phi^0$. The parts on the other edges are summed over the same points: for $\diam X < R$ with the first part of \eqref{C-eq:near-cancellation-sum}, which gives $CR^4\Phi^0R^2h^2\alpha\alpha'e^{-\delta R/8} \leqslant C\Phi^0R^5h^2\alpha\alpha'e^{-\delta R/64}$, and for $\diam X \geqslant R$ with the second part and the factor $R^{-4}$, which gives $C\vartheta\Phi^0R^2h^2\alpha\alpha'$. Adding the far terms proves \eqref{eq:wall-near}.
+\end{proof}
+
+\begin{corollary}[The Near Function of the Box]\label{cor:box-near-function}
+On the sector, let $\mathbf E^{\mathrm{inv}}$ be as in Definition~\ref{def:invariant-family}, with $\mathbf E^{\mathrm{inv}} = \mathbf E^{\mathbb T}$ on the interior domains, let $\beta_j$ be the coefficient of the torus family $\mathbf E^{\mathbb T}$ (Core, Definition~\ref{C-def:reference-coefficient}), and let $\Phi^{\mathrm{inv}}_\square$ be the function \eqref{C-eq:near-function} formed with $\mathbf E^{\mathrm{inv}}$ and $\beta_j$. Then $\Phi^{\mathrm{inv}}_\square$ satisfies (a) and (b) of Core, Lemma~\ref{C-lem:near-cancellation}, with $3\Phi^0$ in the place of $\Phi^0$, and the conclusions \eqref{C-eq:near-cancellation}, \eqref{C-eq:jet-cancellation}, and \eqref{C-eq:jet-remainder} hold for it with $C_{\mathrm{nc}} + (c_{\mathrm r} + 3)C'_{\mathrm N}$ in the place of $C_{\mathrm{nc}}$, where $C'_{\mathrm N} \coloneqq 16C_{\mathrm N}$.
+\end{corollary}
+
+\begin{proof}
+We write $\Phi^{\mathrm{inv}}_\square = \Phi^{\mathbb T}_\square + \sum_H\mathfrak W^H$, where $\Phi^{\mathbb T}_\square$ is formed with $\mathbf E^{\mathbb T}$ and $\mathfrak W^H$ collects the terms $\tilde{\mathbf W}_{X,z}$ of the wall correction whose domains meet the part of $\Col_j$ at the wall $H$; there are at most eight walls, and a term near two of them is assigned to the first in a fixed order. The function $\Phi^{\mathbb T}_\square$ satisfies (a)--(c) by Core, Lemma~\ref{C-lem:near-function}, at the sector data, which are data of the torus~\ref{it:T1}. Each term of $\mathfrak W^H$ is a gauge-invariant function of the data, so (a) holds for it by the argument of Core, Lemma~\ref{C-lem:near-function}(a), with Core, Lemma~\ref{C-lem:ward}(ii), for one term, and (b) holds by Core, Proposition~\ref{C-prop:near-derivatives}(ii), for one term, with the bound $2E_0e^{-\kappa d_j(X)}$. Every term of $\mathfrak W^H$ has a point within $(c_{\mathrm r} + 2)M$ of $H$, in the units of $a_j$. With $R = M/h$,
+\[
+    (1 + (c_{\mathrm r} + 2)M)R^3h^4 \leqslant (c_{\mathrm r} + 3)M^4h \leqslant (c_{\mathrm r} + 3)R^4h^2h^{2+\beta}\;,
+\]
+so that Lemma~\ref{lem:wall-near}, with $2\Phi^0$ in the place of $\Phi^0$, gives \eqref{C-eq:near-cancellation} for each $\mathfrak W^H$ with $2(c_{\mathrm r} + 3)C_{\mathrm N}$, and the eight walls give $C'_{\mathrm N}$. The data hypotheses \eqref{C-eq:near-cancellation-data} at the sector data are those of the Core: Core, Lemma~\ref{C-lem:near-data-differences}, is a statement on the minimisers of the torus at given data~\ref{it:T1}, and a minimiser of the sector is one (Lemma~\ref{lem:unfolding}(e)). The proof of Core, Lemma~\ref{C-lem:jet-cancellation}, uses of the function only (a), (b), and \eqref{C-eq:near-cancellation} at the data $\varepsilon B$, which are homogeneous in $B$, so it applies to $\Phi^{\mathrm{inv}}_\square$.
+\end{proof}
+
+Hence Core, Lemmata~\ref{C-lem:near-part-space} and~\ref{C-lem:cube-terms}(iv), whose proofs use Core, Lemma~\ref{C-lem:near-function}, only through (a), (b), \eqref{C-eq:near-cancellation-sum}, and Core, Lemma~\ref{C-lem:jet-cancellation}, and through Core, Proposition~\ref{C-prop:near-derivatives}(iv), for one term, hold on the sector for $\mathbf E^{\mathrm{inv}}$ with the coefficients of the torus, with their constants changed by the factor of the corollary. The same holds for Core, Proposition~\ref{C-prop:localised-action}, whose hypothesis that $\beta_j$ be a coefficient of $\mathbf E^{(j)}$ enters only through Core, Lemma~\ref{C-lem:near-function}, and through the bound $\abs{\beta_j} \leqslant CM^{10}K_0^2E_0$, which the coefficient of the torus has.
+
+\subsection{The Fluctuation Integral}\label{sec:fluctuation}
+
+\begin{proposition}[The Fluctuation Integral on the Sector]\label{prop:box-fluctuation}
+Core, Definition~\ref{C-def:fluctuation-data} to Core, Corollary~\ref{C-cor:step-kp}, hold on the sector with the following objects.
+\begin{enumerate}[label=(F\arabic*), ref=(F\arabic*)]
+\item\label{it:F1} \emph{Spaces.} $S = \mathsf b^*(\Lambda)$ for an invariant region $\Lambda$; the Gaussian variables are $E(S)$, $E(S_0)$, and $E(S_1)$, with the pairing of~\ref{it:B1}. Core, Lemma~\ref{C-lem:activity-term}, holds with $E_1 \coloneqq E(S_0)$ and $\dim E_1 \leqslant 8M^4\dim\mathfrak g\,\#(Z_0 \cap \Bx)$.
+\item\label{it:F2} \emph{Cut-offs.} There is one factor $\chi_b$ for each bond $b$ of the box~\ref{it:B2}, so that the expansion \eqref{C-eq:mayer-resummed} is the expansion of a product over the bonds of the box.
+\item\label{it:F3} \emph{Components.} In Core, Lemma~\ref{C-lem:fluctuation-identity}(iii), the components are those of the box. The Gaussian measure on $E(S)$ is the product of its marginals on the spaces of the box components.
+\item\label{it:F4} \emph{Determinant.} Core, Lemma~\ref{C-lem:determinant-polymers}, holds on $E(S)$ with the traces $\mathsf l^\Bx_b(s) \coloneqq \tr(Z \mapsto (\mathcal L_b(s)\iota(Z\mathbf 1_b))(b))$, $b$ a bond of the box, $\iota(Z\mathbf 1_b) = \sum_{g \in \Gw}g_*(Z\mathbf 1_b)$, with the invariant parameters, and with $\abs\Gw C_{\mathrm{det}}$ in the place of $C_{\mathrm{det}}$; its part (iii) reads
+\[
+    \log\int_{E(S)}e^{-\frac{1}{2}\langle a, \Gamma a\rangle_\Bx}\,\dd a = \frac{N_\Bx}{2}\log\frac{2\pi}{\gamma_{\mathrm r}} + \sum_X\mathsf E^{\mathrm d,\Bx}(X)\;,
+    \qquad
+    N_\Bx \coloneqq \dim\mathfrak g\,\#(S \cap \Bx)\;.
+\]
+\item\label{it:F5} \emph{Jacobian and gauge fixing.} The factors $\sigma(B'(b_0(c)))/(\sigma_0\det(Lq_c))$ and $\det(I - (Lq_c)^{-1}K_c)$ of Core, Theorem~\ref{C-thm:fluctuation-coordinates}, and the numbers $\mathsf z_c$ of Core, Lemma~\ref{C-lem:pair-terms}, are taken at the coarse bonds of the box; the crossing coarse bonds and their central bonds are frozen and give no factor. Core, Lemma~\ref{C-lem:gauge-fixing}, gives $z(g_{\Bx,n}, \varepsilon)^{(L^4-1)\#(\mathsf P \cap \Bx)}$.
+\item\label{it:F6} \emph{Substitutions.} The substitutions of Core, Lemmata~\ref{C-lem:data-mean} and~\ref{C-lem:odd-factors}, and Proposition~\ref{C-prop:activity-locality} (a mean, a gauge transformation with values in $G$, a grid map), are made by invariant fields and by maps which commute with $\Gw$; they preserve $E$, its Lebesgue measure, and the pairing of the box. In Core, Proposition~\ref{C-prop:activity-locality}, the grid map is the identity of the sector or an isometry which preserves $\Bx$.
+\item\label{it:F7} \emph{Counts.} The counts of cubes, sites, and bonds in Core, Lemmata~\ref{C-lem:activity-sum}, \ref{C-lem:marked-activity}, \ref{C-lem:threshold-differences}, and~\ref{C-lem:pair-terms}, are counts in the box, at most those of the Core.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The steps of these proofs other than those named in \ref{it:F1}--\ref{it:F7} are identities and inequalities between objects at given values~\ref{it:T1}.
+
+\ref{it:F1}: the steps~A--C of the proof of Core, Lemma~\ref{C-lem:activity-term}, bound operators of the torus, whose restrictions to the invariant spaces have no larger norms, and its steps~D--E use Core, Lemma~\ref{C-lem:complex-gaussian}, on $E_1$, the determinants $\det(I - 2\mathcal K)$ and $\det(I + \mathcal M)$ on spaces of a dimension of at most $2\dim E_1$, and the potentials of the domains of the box.
+
+\ref{it:F3}: the unfoldings of two distinct components of a union of cubes of the box share no face of dimension three. Indeed, if $gQ$ and $g'Q'$ shared one, with cubes $Q$, $Q'$ of $\Bx$, then $Q$ and $hQ'$ would, $h = g^{-1}g'$. For $h = \id$ the two components would share a face; for $h \neq \id$ the face lies on a wall, since $\Bx$ and $h\Bx$ meet only on walls, so that $hQ' = \theta Q$ for the reflection $\theta$ in that wall, and $Q' = Q$ by Lemma~\ref{lem:reflection-geometry}(iii). A walk of the torus with a nonvanishing parameter lies in one component of the unfolding, by the first fact of the proof of Core, Lemma~\ref{C-lem:fluctuation-identity}, hence in the unfolding of one component of the box. So the covariance $\Gamma_0(s)$ has no entries between the spaces of different components of the box, and the Gaussian measure is the product of its marginals.
+
+\ref{it:F4}: the trace of an operator $K$ on $E(S)$ which commutes with $\Gw$ is $\sum_{b \in S \cap \Bx}\tr(Z \mapsto (K\iota(Z\mathbf 1_b))(b))$, the forms $\iota(Z\mathbf 1_b)$ forming a basis of $E(S)$, orthogonal for the pairing of the box; so $\operatorname{Tr}_{E(S)}\log(\Gamma/\gamma_{\mathrm r}) = \sum_{b \in S \cap \Bx}\mathsf l^\Bx_b(1, \dots, 1)$. Each $\mathsf l^\Bx_b$ is a sum of $\abs\Gw$ entries of the operator of the torus, each bounded as in the proof of Core, Lemma~\ref{C-lem:determinant-polymers}, which gives $\abs\Gw C_{\mathrm{det}}$. A term with a nonvanishing parameter which contributes has $X^+(\omega)$ connected and containing the first end of $b$ and of some $gb$; its folding into $\Bx$ is connected and lies in the union of the box cubes of the parameters, so part (i) of that lemma holds for the polymers of the box.
+
+\ref{it:F5}: the crossing coarse bonds and their central bonds carry the value $\id$ on the sector, by Lemma~\ref{lem:unfolding}(c), and so are not integration variables.
+
+\ref{it:F2}, \ref{it:F6}, \ref{it:F7} are the rules~\ref{it:B2}, \ref{it:B1}, and Lemma~\ref{lem:box-polymers}, with Lemma~\ref{lem:sector}(iii) for the substitutions.
+\end{proof}
+
+\subsection{The Identity of a Step}\label{sec:step-identity}
+
+\begin{lemma}[The Identity of a Step on the Sector]\label{lem:box-step-identity}
+Let the label, the data below the scale $n$, and the fields of the label other than $V_n$ be invariant, and let $\Phi$ and $f$ be invariant. Then Core, Theorem~\ref{C-thm:step-identity}, holds for the sector fields $V_n$, with the measures of~\ref{it:B1}, the sums over the invariant regions $\Omega_{n+1}$ and sets $\mathsf R$, and, by~\ref{it:B2}, one factor for each element of the box in $\chi_{n+1}$, $\zeta$, $\chi_n$, $\chi^{(n)}$, $\chi'_n$, $\chi_{\mathrm{Ax}}$, in the Jacobian $\mathcal J$ of Core, \eqref{C-eq:jacobian}, in $z^{(n)}$, and in $E^{(n)}_0$; in the gauge fixing a site of the box carries the normalisation $z(g_{\Bx,n}, \varepsilon_n)$.
+\end{lemma}
+
+\begin{proof}
+We go through the proof of Core, Theorem~\ref{C-thm:step-identity}.
+
+\emph{Decompositions of unity.} With one factor for each element of the box, each pair of factors sums to one, and the sets $\mathsf P$, $\mathsf Q$, and $\mathsf R$ are invariant. Every use of a test in the Core reads one cube, $f_\square < (1 + \kappa_s)t$ where its factor does not vanish, and $f_\square$ is constant on the orbits, the transports being equivariant (Lemma~\ref{lem:reflection-geometry}(ii)). The regions \eqref{C-eq:new-omega} and Core, Definition~\ref{C-def:step-regions}(vi), are formed from invariant sets by operations of the grids, which commute with $\Gw$.
+
+\emph{The gauge fixing} (Core, Lemma~\ref{C-lem:gauge-fixing}). At invariant $V_n$ and $u$ the integrand is, by~\ref{it:B1} and~\ref{it:B2}, a product over the sites $x$ of the box of a function of $V_n(y, x)u(x)^{-1}$, equal to $\chi(\norm{v - \id} < \varepsilon)\exp(-g_{\Bx,n}^{-2}(1 - \re\tr v))$. Integrating over $u(x)$ gives $z(g_{\Bx,n}, \varepsilon_n)$, by the invariance of the Haar measure. The invariant $u$ leave the invariant $f$, $\Phi$, and $\chi_n$ unchanged, as in the Core.
+
+\emph{The coordinates} (Core, Theorem~\ref{C-thm:fluctuation-coordinates}). The map $\Psi$ is equivariant, so it maps the invariant $(W, \tilde B)$ bijectively onto the invariant fields of its image, by its parts (i) and (ii). In the proof of (iii), $b_0(gc) = gb_0(c)$, $b_0(c)$ is the only central bond in $\mathsf B^1(c)$ (the proof of Core, Proposition~\ref{C-prop:unit-linearising}(ii)), and Lemma~\ref{lem:reflection-geometry}(iii) holds for the coarse bonds as well. So for a fixed invariant $v$ the map $z \mapsto (M(v, z)(c))_c$ on the invariant $z$ is the product over the coarse bonds of the box of the maps of the Core, with the factors \eqref{C-eq:central-change}, and the exponential coordinates on $\mathsf b'^*$ are taken for each bond of the box.
+
+The remaining steps are pointwise and go through unchanged.
+\end{proof}
+
+\subsection{The Regular Terms of a Step}\label{sec:step-terms}
+
+\begin{lemma}[The Regular Terms of a Step]\label{lem:box-step-terms}
+Let the box families $\mathbf E^{\Bx,(j)}$, $j \leqslant n$, with their invariant families $\mathbf E^{\mathrm{inv}}$ agree with the torus families at the couplings $g_{\Bx,j}$ on the interior domains, and let $\beta_j$ be the coefficients of these torus families. Define $\mathbf E^{\Bx,(n+1)}$ by Core, \eqref{C-eq:step-family}, in the \emph{box setting with trivial data}: the torus setting of Core, Theorem~\ref{C-thm:small-field-step}, on the sector, with the old families $\mathbf E^{\mathrm{inv}}$, the numbers $\beta_j$, the trivial data, and the objects of Proposition~\ref{prop:box-fluctuation}. Then, with
+\[
+    E_0^\Bx \coloneqq \max\bigl\{ 1, 3\abs\Gw C_{\mathrm{det}}, 66d(M + 1)^4e^{15\kappa} \bigr\}
+\]
+in the place of $E_0$:
+\begin{enumerate}[label=(\roman*)]
+\item $\mathbf E^{\Bx,(n+1)}$ is a box family with the properties (i)--(iii) of Core, Definition~\ref{C-def:regular-terms};
+\item the step performed in an invariant region produces on every polymer in the region the terms of $\mathbf E^{\Bx,(n+1)}$ (Core, Theorem~\ref{C-thm:small-field-step}(ii), with the identity as the grid map);
+\item the identity \eqref{C-eq:step-torus-identity} holds on the sector with the integrals over $E(S)$, $N = N_\Bx$, and $N_c$ the number of the positive bonds of the box in $T^{(n+1)}$;
+\item the statements (v) and (vi) of Core, Theorem~\ref{C-thm:small-field-step}, hold;
+\item $\mathbf E^{\Bx,(n+1)}(X) = \mathbf E^{\mathbb T,(n+1)}(X)$ for every interior polymer $X$ of $\pi_{n+1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)--(iv): this is the proof of Core, Theorem~\ref{C-thm:small-field-step}, without the parts on the covariance (v), (vi) of Core, Definition~\ref{C-def:regular-terms}, and on the density of the averages, which serves only that covariance and the reality (iv); the fluctuation integral and the determinant are those of Proposition~\ref{prop:box-fluctuation}, the localised action is that of Corollary~\ref{cor:box-near-function}, and Core, Proposition~\ref{C-prop:activity-locality}, is used with the identity as the grid map~\ref{it:F6}.
+
+(v) The term $\mathbf E^{(n+1)}(X)$ is formed from $\mathsf E(X)$, $\mathsf E^{\mathrm d}(X)$, $\mathsf Z(X)$, and $N_X$. Let $X$ be interior. Its unfolding consists of $\abs\Gw$ copies at a distance of at least $(c_{\mathrm r} + 1)Ma_{n+1}$ from the walls, no two of which touch. A potential of a domain $Y \subset X$ reads the old terms on domains in $Y^{\sim3}$, an operation of $\pi_n$, which lie at a distance of at least $(c_{\mathrm r} + 1)Ma_{n+1} - 3Ma_n \geqslant (c_{\mathrm r} + 2)Ma_j$ from the walls for $j \leqslant n$, since $L \geqslant 28$; so these domains are interior, and the potentials of the sector are those of the torus. For a polymer $Z \subset X$ every walk term with a nonvanishing parameter lies in one copy of the unfolding~\ref{it:F3}, so $\Gamma(s)$, $T(s)$, and $\Gamma_0(s)$ act on $E(S_0)$ copy by copy as the operators of the torus on the copy in $\Bx$, the restriction to that copy being an isometry for the pairing of the box; and the marginal of the standard Gaussian measure of $E(S)$ on the bonds of the copies is the standard Gaussian measure of the copy. Hence the functions $f(Z_0; s)$, the activities $\mathsf H(Z)$, and $\mathsf E(X)$ (Core, Theorem~\ref{C-thm:polymer-logarithm}) are those of the torus. In $\mathsf l^\Bx_b$ the entries from $gb$ to $b$, $g \neq \id$, need a walk which joins two copies, and they vanish; so $\mathsf E^{\mathrm d,\Bx}(X) = \mathsf E^{\mathrm d,\mathbb T}(X)$. The numbers $\mathsf z_c$ and $N_X$ are local.
+\end{proof}
+
+So the regular families of the box are $\mathbf E^{\mathbb T,(j)} + \mathbf W^{(j)}$, with the wall correction $\mathbf W^{(j)}$ on the domains which meet $\Col_j$.
+
+\section{The Step on a Term}\label{sec:step}
+
+\begin{proposition}[The Step on the Sector]\label{prop:box-step}
+The results of Core, Section~\ref{C-sec:step}, hold on the sector with the following objects.
+\begin{enumerate}[label=(S\arabic*), ref=(S\arabic*)]
+\item\label{it:S1} \emph{Labels and regions.} The sets of a label are invariant unions of cubes of the grids $\mathsf r_j$, $\mathsf s_j$, $\mathsf m_j$, whose sides are powers of $L$ times $a_j$, so that the walls are unions of walls of their cubes (Lemma~\ref{lem:reflection-geometry}(i)). The regions of Core, Definition~\ref{C-def:step-regions}, are formed from invariant sets by the operations of the grids, which commute with $\Gw$. The marked cube of a relic region (Core, Definition~\ref{C-def:label}) is the first cube of its part in $\Bx$.
+\item\label{it:S2} \emph{Components.} A component of an invariant union which meets a wall is invariant; one which does not lies, with its images, at a distance of at least two cubes from them, because its distance from the wall is at least one cube. So the components of the torus are separated as the Core requires (Core, Definition~\ref{C-def:component-weight}(ii)), and the products and sums over them are taken over the components of the box~\ref{it:B2}.
+\item\label{it:S3} \emph{The step identity} (Core, Theorem~\ref{C-thm:step-identity}) is Lemma~\ref{lem:box-step-identity}, with~\ref{it:F5}, and the constant $E^{(n)}_0(\Omega_{n+1})$ and the factor $z^{(n)}$ of Core, Definition~\ref{C-def:step-weights}, formed with the bonds and points of the box and with $g_{\Bx,n}$.
+\item\label{it:S4} \emph{The change of variables at the boundary} (Core, Proposition~\ref{C-prop:boundary-change}, and Lemma~\ref{C-lem:change-terms}): the map $\Psi_{n+1}$ acts bond by bond with the boundary field $\mathbf H^{(n)}$, which is formed from the background and is invariant; so it maps invariant forms to invariant forms, and $\abs{\det D\Psi_{n+1}} = \exp\sum_b\mathsf j_b$ with the sum over the bonds of the box.
+\item\label{it:S5} \emph{The operation of the step and its Gaussian weights} (Core, Definitions~\ref{C-def:step-operation} and~\ref{C-def:component-weight}, and Lemmata~\ref{C-lem:component-weight} and~\ref{C-lem:component-cut}): the forms $\Gamma$, $S$, and $\mathfrak k_{\mathcal X}$ are restricted to the invariant spaces (Lemma~\ref{lem:unfolding}(d)), the walk terms carry invariant parameters, and the weight of a component of the box is the restriction of the weight of its unfolding. The bounds are those of the operators of the torus.
+\item\label{it:S6} \emph{The inner integral} (Core, Definition~\ref{C-def:inner-integral} to Proposition~\ref{C-prop:inner-exponent}): as in Proposition~\ref{prop:box-fluctuation}, the mean $a$ being invariant~\ref{it:F6}.
+\item\label{it:S7} \emph{The families of the step.} The first family is that of Lemma~\ref{lem:box-step-terms}. The $\mathbf R$-terms which a step creates (Core, Proposition~\ref{C-prop:step-r-family}, and Corollary~\ref{C-cor:step-r-invariance}) and the collected family (Core, Theorem~\ref{C-thm:collected-step}, and Lemma~\ref{C-lem:collected-terms}) are formed in the box setting, as Lemma~\ref{lem:box-step-terms} forms the first family; on the interior domains they equal those of the torus at $g_{\Bx,j}$, by the argument of Lemma~\ref{lem:box-step-terms}(v), their activities being determined by the polymer (Core, Corollary~\ref{C-cor:step-r-invariance}(ii), with the identity as the grid map). Their covariance under the isometries of the torus (Core, Definitions~\ref{C-def:other-terms}(i) and~\ref{C-def:derived-terms}(iv)--(vi)) is used only for the coefficients, and it holds for the families of the torus.
+\item\label{it:S8} \emph{The density after a step} (Core, Theorem~\ref{C-thm:step-density}, and Lemma~\ref{C-lem:step-term}): with the coefficients $\beta_{n+1}$ and $\beta^c_{n+1}$ of the torus at the couplings $g_{\Bx,j}$, the factor $F_{n+1}$ formed with $A_\Bx$, and $E_0^\Bx$ of Lemma~\ref{lem:box-step-terms}. The identifications of the terms of the step with the families use Lemma~\ref{lem:box-step-terms}(ii) and~\ref{it:S7}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each item gives its reason; the other steps of the proofs of Core, Section~\ref{C-sec:step}, are identities and inequalities between objects at given values~\ref{it:T1}. For~\ref{it:S2}: a component which meets a wall is invariant by Lemma~\ref{lem:box-polymers}, and a component $Y$ at a distance of at least one cube from the walls has its images on the other sides of the walls, at a distance of at least two cubes from $Y$.
+\end{proof}
+
+\section{The Operation, the Chain, and the Induction}\label{sec:operation}
+
+\subsection{The Operation at a Wall}\label{sec:operation-wall}
+
+A small and old component $X$ of an invariant region which meets a wall is mapped to itself by the reflection in that wall, since $X$ and its image are components with a common point. Its box $\Lambda_X$ then has the representative $P^+ \coloneqq \Lambda_X \cap \Bx$, a box of points of $T^{(n)}$ with at most one face on a wall in each direction, $\Lambda_X$ being small. A component which meets no wall is, with its images, an orbit of disjoint copies, and the operation on it is that of the Core on one copy~\ref{it:B2}.
+
+\begin{lemma}[The Operation at a Wall]\label{lem:operation-wall}
+For such a component let $R_X$ be the set of the isometries $r$ of Core, Definition~\ref{C-def:box-background}(ii), for which the root bond of the tree $G_r$, formed for $P^+$ in the coordinates of $r$, has both ends in $\Bx$. Then $\abs{R_X} \geqslant 192$, and Core, Definitions~\ref{C-def:box-background} and~\ref{C-def:box-weight}, and the results of Core, Section~\ref{C-sec:r-operation}, hold on the sector with the trees $G_r$, $r \in R_X$, formed for $P^+$, and with the mean over $R_X$ in the place of the mean over all the $384$ isometries. Core, Proposition~\ref{C-prop:free-data}, and Lemmata~\ref{C-lem:box-gauges} and~\ref{C-lem:axial-poincare}, are applied to $P^+$ in coordinates in which the bonds $(x - a_ne_0, x)$ and the sweep of Core, Lemma~\ref{C-lem:box-gauges}(ii), (iii), in the direction $1$ cross faces of $P^+$ which are not on a wall.
+\end{lemma}
+
+\begin{proof}
+Changing the sign of the coordinate of the first vector of $r$ moves the root bond to the opposite face of $P^+$, and at most one of the two faces lies on a wall; so at least half of the $384$ isometries lie in $R_X$. The choices of signs for the other statements exist for the same reason, and the statements of the Core hold in such coordinates by Core, Lemma~\ref{C-lem:permuted-grid-maps}. Core, Lemma~\ref{C-lem:box-slice}, holds for $G_r$, $r \in R_X$: its proof orders the points of $P^+$ along the tree, with $u = \id$ at the outer end of the root bond, a point of $\Bx$ outside $P^+$. The critical orbit of Core, Proposition~\ref{C-prop:free-data}, at invariant outer data is mapped to itself by $\Gw$, by its uniqueness. Since $\Gw$ acts freely on the sites (Lemma~\ref{lem:reflection-geometry}(iii)), the cocycle $g \mapsto u_g$ with $g_*V_* = V_*^{u_g}$ is a coboundary, solved orbit by orbit from a representative, and the orbit contains invariant elements, which form one orbit of the invariant gauge transformations. Their values on the crossing bonds are $\id$, by the argument of Lemma~\ref{lem:unfolding}(e), the involutions near $\id$ being $\id$ and the averages being the sector data. Exactly one invariant element equals $\id$ on $G_r$, and Core, Lemma~\ref{C-lem:box-gauges}(i), bounds it on the bonds of $P^+$, which represent all the bonds of $\Lambda_X$. Core, Lemma~\ref{C-lem:box-mean}, bounds every $e^{I^r_X}$ separately, so it holds for the mean over $R_X$.
+\end{proof}
+
+The stages and the box of Core, Definition~\ref{C-def:box-fluctuation}, use a second family of trees, the trees of the pairs $(P_q, P_{q+1})$ of nested boxes $P_0 = \Lambda_X \supset P_1 \supset \dots$. For a component which meets the walls of the directions $S_X$, the representatives $P^+_q \coloneqq P_q \cap \Bx \supset P^+_{q+1}$ share their faces on the walls. In the recipe of the Core the paths run in the faces $x_0 = x^-_0$, $x_1 = x^-_1$, and $x_0 = x^+_0$, and the last segment of a path stays outside $P_{q+1}$; so the recipe needs only $x^-_0 < y^-_0$, $y^+_0 < x^+_0$, and $x^-_1 < y^-_1$ for the bounds $x^\pm$ of $P^+_q$ and $y^\pm$ of $P^+_{q+1}$.
+
+\begin{lemma}[The Trees of the Box Fluctuation at a Wall]\label{lem:trees-wall}
+\begin{enumerate}[label=(\alph*)]
+\item If $S_X \neq [3]_0$, then in coordinates in which the direction $0$ is not in $S_X$ and the lower face of the direction $1$ is not on a wall, the trees of $(P^+_q, P^+_{q+1})$, the root bond, and the bonds $e_q$ of Core, Definition~\ref{C-def:box-fluctuation}(iii), lie in $\Bx$, and Core, Lemma~\ref{C-lem:tree-loops}, and its uses hold for them unchanged.
+\item If $S_X = [3]_0$, then $X$ contains a corner of $\Bx$ where four walls meet. After changes of signs, $P^+_q = \prod_\mu\{ 0, \dots, X_\mu \}$ and $P^+_{q+1} = \prod_\mu\{ 0, \dots, Y_\mu \}$ with $Y_\mu < X_\mu$, and the shell $P^+_q \setminus P^+_{q+1}$ is the disjoint union of the boxes $B_\mu \coloneqq \{ x \,|\, x_\nu \leqslant Y_\nu \text{ for } \nu < \mu, \; x_\mu > Y_\mu \}$, $\mu \in [3]_0$. Take the tree of Core, Lemma~\ref{C-lem:axial-poincare}, in each $B_\mu$, rooted at a corner which, for $\mu \geqslant 1$, is joined by one bond of the direction $\mu - 1$ to $B_{\mu-1}$, add these three joining bonds, and the root bond of $B_0$ from its corner on the face $x_0 = X_0$ outwards. This is a spanning tree of the shell whose root bond crosses no wall, and Core, Lemma~\ref{C-lem:tree-loops}, holds for it, with the joining bonds in the place of the seam bonds and with $CK^2$ and $C + s$ in the place of $5K^2$ and $4 + s$, for an absolute number $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Under the stated choice the three strict inequalities hold, because $P^+_{q+1}$ lies strictly inside $P^+_q$ in every direction not in $S_X$ and on the side away from every wall in the directions of $S_X$. The root bond and the bonds $e_q$ have the direction $0$, which is not a direction of $S_X$.
+
+(b) The $B_\mu$ are disjoint boxes and cover the shell, by the least $\mu$ with $x_\mu > Y_\mu$. A bond inside one $B_\mu$ closes a loop bounded by the strips of the proof of Core, Lemma~\ref{C-lem:axial-poincare}. A bond $b$ which joins two boxes closes a loop of at most $CK$ bonds in at most $40$ axial segments: each of its two paths from the root crosses at most four of the trees of the boxes, of at most four segments each, and at most three joining bonds. The shell is star-shaped with respect to the corner $X$: along the segment from $X$ to a point $x$ with $x_\nu > Y_\nu$, the coordinate $\nu$ stays above $Y_\nu$. Sweeping each axial segment of the loop along the axial paths towards $X$ therefore spans it by at most $CK^2$ plaquettes of the shell. The counts for a monotone path are those of the proof of Core, Lemma~\ref{C-lem:tree-loops}, with the joining bonds in the place of the seam bonds.
+\end{proof}
+
+The bonds $e_q$ of Core, Definition~\ref{C-def:box-fluctuation}(iii), enter $P^+_q$ in the direction $0$ at its first point, which in the coordinates of (a) or (b) lies on a face off the walls. In Core, Lemma~\ref{C-lem:box-tree-values}, a monotone path meets at most three joining bonds in the case (b), where the Core counts at most one seam bond. The constants of that lemma and of the bounds of the box fluctuation which use Core, Lemma~\ref{C-lem:tree-loops}, therefore change by absolute factors, which the conditions on $\gamma$ absorb.
+
+\subsection{The Measures and the Bounds of the Operation}\label{sec:operation-measures}
+
+\begin{proposition}[The Operation on the Sector]\label{prop:box-operation}
+The results of Core, Sections~\ref{C-sec:r-operation} and~\ref{C-sec:r-operation-proof}, hold on the sector with Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} and the following objects.
+\begin{enumerate}[label=(O\arabic*), ref=(O\arabic*)]
+\item\label{it:O1} The Haar measures of the fields for each bond of the box, and those of the gauge transformations for each site of the box; the normalisations $\mathcal N^r_X$ with the numbers $N_{\mathsf B}$ of the bonds of the box; the Gaussian variables of the stages and of the outer fields on the invariant spaces, with the pairing of the box; the gauge fixings of Core, Lemma~\ref{C-lem:gauge-fixing-weight}, for each site of the box.
+\item\label{it:O2} The Jacobians of the stages (Core, Lemmata~\ref{C-lem:stage-coordinates} and~\ref{C-lem:stage-measure}) for each coarse bond of the box, as in~\ref{it:F5}.
+\item\label{it:O3} The large-field factors (Core, Definition~\ref{C-def:component-factor} to Proposition~\ref{C-prop:summed-factors}): a failed test at a cube of $\Bx$ costs the action of the plaquettes of $\Bx$, which are plaquettes of the torus, so that every lower bound of the Core holds for each cube of the box; the sizes, clocks, and counts are those of the components of the box (Lemma~\ref{lem:box-polymers}). The conditions $200s_n \leqslant \ell_{\mathbb T}$ are conditions on the torus of the unfolding and hold as in the Core.
+\item\label{it:O4} The chain (Core, Section~\ref{C-sec:chain}) consists of minimisers and pairs at given data~\ref{it:T1}, the minimisers lying in the sector by Lemma~\ref{lem:unfolding}(e); its isometries $r$ are those of $R_X$.
+\item\label{it:O5} The locality and the exponentiation (Core, Section~\ref{C-sec:r-operation-proof}) are formed from the components and polymers of the box; the covariance of the terms left behind under the isometries of the torus (Core, Lemma~\ref{C-lem:piece-domain}(iv), and Corollary~\ref{C-cor:assigned-terms}(iii)) serves the covariance of the $\mathbf R$-terms, which is used for the families of the torus only.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each item gives its reason; the other steps are identities and inequalities between objects at given values~\ref{it:T1}, or the choices of Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall}.
+\end{proof}
+
+\subsection{The Induction}\label{sec:induction}
+
+Core, Theorem~\ref{C-thm:inductive}(i) and (ii), follow on the sector from Sections~\ref{sec:small-field}--\ref{sec:operation-measures} as in the Core, the regular families of both kinds being the box families of Lemma~\ref{lem:box-step-terms} and~\ref{it:S7}, independent of the term and of $n$. Their coefficients are those of the torus families at the couplings $g_{\Bx,j}$, and the relation $g_{\Bx,n}^{-2} - \beta_{n+1} - \beta^c_{n+1} = g_{\Bx,n+1}^{-2}$ gives $F_{n+1} = 1$. A history of the box is a history of the torus in the sense of Core, Definition~\ref{C-def:history}, its tests being the tests of the torus at invariant fields and its isometries lying in $R_X$; so Core, Proposition~\ref{C-prop:history-regular}, applies to the backgrounds of the sector.
+
+\begin{lemma}[The Bound on the Variation at the Walls]\label{lem:box-variation}
+Core, Theorem~\ref{C-thm:inductive}(iii), holds on the sector, with the coefficients of the torus, the counterterm $\beta_jA_\Bx(\phi, U_n)$, and $E_1(\beta') + CE_0^\Bx M^3$ in the place of $E_1(\beta')$, where $C$ depends on the constants of the construction only.
+\end{lemma}
+
+\begin{proof}
+By Definition~\ref{def:invariant-family} the left side of Core, \eqref{C-eq:theorem-two}, is $\abs\Gw^{-1}$ times the left side of the Core for the torus family $\mathbf E^{\mathbb T}$ at the invariant sets and the background of the sector, plus
+\[
+    \abs\Gw^{-1}\sum_{z \in \Gw\Omega}\bigl(\mathbf W(\Gw\Lambda_j, U_n, z) - \mathbf W(\Gw\Lambda_j, \id, z)\bigr)\;.
+\]
+The first part is bounded by Core, Theorem~\ref{C-thm:inductive}(iii): the sector data with a history of the box pass the tests of the torus, and the proof of (iii) uses the background only through Core, Proposition~\ref{C-prop:history-regular}(ii), and Theorem~\ref{C-thm:minimiser}(iv). For the wall part, the steps on the near and far domains and on the gauge of the cell of that proof, and the steps on the near domains, the linear gauge, and the third order of the proof of Core, Lemma~\ref{C-lem:cell-smooth}, use of a term only its domain, its bound, and its gauge invariance. With the bound $2E_0^\Bx e^{-\kappa d_j(X)}$ of $\mathbf W$ they give, for a near domain of a cell of the layer $i$ and $h = a_j/a_i$,
+\[
+    \abs{\mathbf W(X, U, z) - \mathbf W(X, \id, z)} \leqslant CE_0^\Bx e^{-\kappa d}(d + 2)^2M^2h^4t^2/\rho_0^2\;,
+\]
+with the constant $t \leqslant 1$ of the smooth pair at the cell (Core, Definition~\ref{C-def:smooth-pair}) and a number $\rho_0$ which depends on $\bar\alpha_0$, $\bar\alpha_1$, $L$, and $G$ only; the far domains give at most $CE_0^\Bx h^5$. A wall term at $z$ needs a domain $X \ni z$ which meets $\Col_j$, and the cell of a point of $\Gamma_i$ contains at most $C(c_{\mathrm r} + 3)Mh^{-3}$ points of $T^{(j)}$ within $(c_{\mathrm r} + 2)Ma_j$ of a wall. Summing with Core, \eqref{C-eq:domain-sum}, the wall part for each point of $\Gamma_i \cap \Omega$ is at most $CE_0^\Bx M^3h$, and at most $CE_0^\Bx M$ for $i - j \leqslant i_0$. Since $h = L^{-(i-j)} \leqslant L^{-\beta'(i-j)}$, this has the form of Core, \eqref{C-eq:theorem-two}. For the second family and the $\mathbf R$-terms the proof of the Core uses Core, Proposition~\ref{C-prop:finer-second-order}, and Corollary~\ref{C-cor:finer-background}, which need no covariance.
+\end{proof}
+
+Core, Corollary~\ref{C-cor:totals}, follows from Lemma~\ref{lem:box-variation} as in the Core.
+
+\subsection{The Theorem}\label{sec:box-theorem}
+
+\begin{theorem}[The Box with the Free Boundary Condition]\label{thm:box}
+Let $\mathfrak g$ be simple, let the constants of the construction be chosen as in the Core, with $E_0^\Bx$ of Lemma~\ref{lem:box-step-terms} in the place of $E_0$ and with the constants changed as stated in Corollary~\ref{cor:box-near-function}, Proposition~\ref{prop:box-fluctuation}\ref{it:F4}, and Lemmata~\ref{lem:trees-wall} and~\ref{lem:box-variation}, and let an admissible system of parameters be given whose couplings $g_{\Bx,j}$ follow the coefficients of the torus families at these couplings. Let $\Bx$ be the box of Definition~\ref{def:box}, of side $L^{m_{\mathbb T}}$, with $20Ma_k < 2L^{m_{\mathbb T}}$, and let $\rho_0$ be the measure with the density $\exp(-g_{\Bx,0}^{-2}A_\Bx(V_0))$ with respect to the Haar measure of the gauge fields on the bonds of $\Bx$. Then the densities $\rho_n = \mathbf R\mathbf T\rho_{n-1}$ of the box exist for all $n \leqslant k$, with the properties (i)--(iii) of Core, Theorem~\ref{C-thm:inductive}, (iii) in the form of Lemma~\ref{lem:box-variation}. Their regular families are the families of the torus at the couplings $g_{\Bx,j}$ on the interior domains plus wall corrections on the domains which meet $\Col_j$, and their coefficients and their coupling flow are those of the torus.
+\end{theorem}
+
+\begin{proof}
+Sections~\ref{sec:box}--\ref{sec:induction}, with the results of the Core of the kinds~\ref{it:T1} and~\ref{it:T2} and those of Appendix~\ref{app:rerun}.
+\end{proof}
+
+\section{Wilson Loops in the Box}\label{sec:box-loops}
+
+The main paper and the Supplement are written on the torus of side $T = 2L^{m_{\mathbb T}}u$, which is the torus of the unfolding of the box $\Bx$ of side $T_\Bx \coloneqq L^{m_{\mathbb T}}u$. The proof of the main paper's Theorem~\ref{P-thm:main} for the box is its proof on the sector, with the objects of the box of Sections~\ref{sec:box}--\ref{sec:operation}, and the walls enter it in one place only: the flat part, through the clusters on a loop which reach a wall.
+
+\subsection{Loops in the Box}\label{sec:loops-in-box}
+
+\begin{definition}[Box Ensembles and the Box Condition]\label{def:box-ensemble}
+\begin{enumerate}[label=(\roman*)]
+\item A \emph{box ensemble at level $q$} is a loop ensemble of the main paper's Definition~\ref{P-def:loop-ensemble} whose loops are paths of bonds of $\mathbb T_q$ with both ends of every bond in $\Bx$, at an $\ell^\infty$-distance of at least $D > 0$ from the walls.
+\item Let $D_j$ be $D$ in the units of the scale $j$, and $\delta_{\Bx,j} \coloneqq D_j/4$, so that $\delta_{\Bx,j} = L\delta_{\Bx,j+1}$, as for the margin $\iota_{T,j}$ of the main paper's \eqref{P-eq:torus-margin}.
+\item The \emph{box condition} is $\delta_{\Bx,K'} \geqslant \frac{1}{2}L^4MR_{K'}$, that is, $D \geqslant 2L^4MR_{K'}$ in the units of the spacing $uL^{-j_q}$ of the stopping lattice.
+\end{enumerate}
+\end{definition}
+
+The loops of a box ensemble have small diameter, $3\diam(C) < T$ since $\diam(C) < T_\Bx = T/2$, so that their lengths are those of their lifts (the main paper's Proposition~\ref{P-prop:loops-on-torus}(vii)). The observable $W_{\mathcal C}$ is a function of the box field, and on the sector it is a function of the sector field. The stopping index $j_q$ and the number $R_{K'}$ do not depend on $K$ (the main paper's Lemma~\ref{P-lem:stopping-index}), so the box condition is a condition on the physical distance $D$, the level, and the coupling.
+
+\begin{lemma}[The Margin of the Box]\label{lem:box-margin}
+Under the box condition, $\delta_{\Bx,k} \geqslant 96L^3MR_k \geqslant 16LR^{(k)}_D$ for $0 \leqslant k \leqslant K'$. In particular the wall collars $\Col_j$, of width $(c_{\mathrm r} + 2)Ma_j$, lie at a distance of at least $3\delta_{\Bx,j}$ from every loop.
+\end{lemma}
+
+\begin{proof}
+This is the proof of the main paper's Lemma~\ref{P-lem:torus-condition}, with $\delta_{\Bx,K'}$ in the place of $\iota_{T,K'}$: $\delta_{\Bx,k} = L^{K'-k}\delta_{\Bx,K'} \geqslant \frac{1}{2}L^4ML^{K'-k}R_{K'}$ and $R_k \leqslant (1 + L^{-1})L^{K'-k}R_{K'}$, so that $\delta_{\Bx,k} \geqslant L^4MR_k/(2(1 + L^{-1})) \geqslant 96L^3MR_k$ for $L \geqslant 195$, and the second inequality is the main paper's \eqref{P-eq:dependence-range}. For the collars, the loops lie at the distance $D_j = 4\delta_{\Bx,j}$ from the walls in the units of the scale $j$, and $(c_{\mathrm r} + 2)M \leqslant 96L^3MR_j \leqslant \delta_{\Bx,j}$, because $L \geqslant c_{\mathrm r} + 2$.
+\end{proof}
+
+\subsection{Box Consistency}\label{sec:box-consistency}
+
+The main paper compares the gas of a loop on two tori and passes to $\mathbb Z^4$ (its Proposition~\ref{P-prop:torus-consistency}). In the box we compare the gas with that of the torus $\mathbb T$ of the unfolding, at the couplings $g_{\Bx,j}$, and then with $\mathbb Z^4$.
+
+\begin{proposition}[Box Consistency]\label{prop:box-consistency}
+Let the hypotheses of the main paper's Proposition~\ref{P-prop:torus-consistency} and the box condition hold, and let $C$ be a loop of a box ensemble dressed at the step $k$. On the trivial term and at the reference data, for every traversal $b$ of $C$,
+\begin{equation}\label{eq:box-consistency}
+    \sum_{\Gamma\colon b \in J_\Gamma}\abs{\Phi^\circ(\Gamma; \Bx) - \Phi^{\circ,\infty}(\Gamma)} \leqslant \bar C_Z\mathfrak a_{k+1}\bigl(3e^{-c^Z\iota_{T,k+1}} + 3e^{-c^Z\delta_{\Bx,k+1}}\bigr)\;,
+\end{equation}
+with $\Phi^\circ(\Gamma; \Bx) \coloneqq 0$ for the clusters of $\mathbb Z^4$ which are not clusters of the box. Moreover the clause (vi) of the main paper's Definition~\ref{P-def:dressed-loop} holds for the box and $\mathbb T$ in the place of $T$ and $T'$, with $\delta_{\Bx,k}$ in the place of $\iota_{T,k}$, the clusters which \emph{embed} being those whose dependence set has a diameter of less than $\delta_{\Bx,k}/4$, and the partner of an object being the same object of $\mathbb T$.
+\end{proposition}
+
+\begin{proof}
+\emph{The clause.} A cluster on $C$ whose dependence set has a diameter of less than $\delta_{\Bx,k}/4$ lies at a distance of more than $3\delta_{\Bx,k}$ from the walls, by Lemma~\ref{lem:box-margin}, so its dependence set is interior at every scale. Its constituents are formed from the families, the activities, the $\mathbf R$-terms, and the groups of the earlier steps on interior sets, which are the same on the box and on $\mathbb T$ (Lemma~\ref{lem:box-step-terms}(v) and~\ref{it:S7}), and the backgrounds at the reference data are trivial on both. What differs are the vacuum factors $e^{-\Psi^0_\circ(M)}$, whose sums run over the clusters incompatible with $M$, and the clusters which do not embed. The proof of the main paper's Proposition~\ref{P-prop:torus-consistency}(iii), with the identity in the place of the lift, gives the clause with $\delta_{\Bx,k}$: a cluster which does not embed has a network of a diameter of at least $\delta_{\Bx,k}/4 - 2R^{(k)}_D \geqslant \delta_{\Bx,k}/8$, by Lemma~\ref{lem:box-margin}, hence the weight $a^\circ(\Gamma) \geqslant c^Z\delta_{\Bx,k+1}$ by the main paper's \eqref{P-eq:network-diameter}.
+
+\emph{The inequality.} By the clause, the embedding clusters at $b$ contribute at most $C_{S'}\mathfrak a_{k+1}e^{-\delta_{\Bx,k+1}/(16M)}$ to $\sum\abs{\Phi^\circ(\Gamma; \Bx) - \Phi^\circ(\Gamma; \mathbb T)}$, and the others at most $C_{S'}\mathfrak a_{k+1}e^{-c^Z\delta_{\Bx,k+1}}$ on each of $\Bx$ and $\mathbb T$, by the second bound of the main paper's \eqref{P-eq:root-bound}. The main paper's Proposition~\ref{P-prop:torus-consistency}(ii), for the torus at the couplings $g_{\Bx,j}$, bounds $\sum\abs{\Phi^\circ(\Gamma; \mathbb T) - \Phi^{\circ,\infty}(\Gamma)}$ by $3\bar C_Z\mathfrak a_{k+1}e^{-c^Z\iota_{T,k+1}}$. Since $c^Z \leqslant 1/(16M)$ and $\bar C_Z = 3C_{S'}$ (the proof of that proposition), the first two parts are at most $\bar C_Z\mathfrak a_{k+1}e^{-c^Z\delta_{\Bx,k+1}}$, and \eqref{eq:box-consistency} follows.
+\end{proof}
+
+\subsection{The Flat Part, the Stopping Scale, and the Limit}\label{sec:box-limit}
+
+\begin{proposition}[The Main Paper on the Sector]\label{prop:box-paper}
+The results of the main paper and of the Supplement on which its Theorem~\ref{P-thm:main} rests hold for box ensembles under the box condition, with the following changes.
+\begin{enumerate}[label=(W\arabic*), ref=(W\arabic*)]
+\item\label{it:W1} \emph{The flat part.} The main paper's Theorem~\ref{P-thm:flat-part} and Proposition~\ref{P-prop:r-flat-part} hold with the further remainders $3\bar C_Z\mathfrak a_{k+1}P_k(C)e^{-c^Z\delta_{\Bx,k+1}}$ and $C^R_EMR_j\bar{\mathfrak e}(g_j)P_j(C)e^{-c^R_E\delta_{\Bx,j}/(MR_j)}$. The coefficients $\kappa^{(k+1)}_v$, $\zeta^{(k+1)}_{v,w}$, $\mu^{\mathbf R}$, $\zeta^{\mathbf R}$, and the normalisation (the main paper's Proposition~\ref{P-prop:normalisation-structure}) are those of the main paper.
+\item\label{it:W2} \emph{The sum of the remainders.} The main paper's Corollary~\ref{P-cor:remainder-sum} holds with the additional sum $\sum_jP_{j-1}(C)e^{-c^Z\delta_{\Bx,j}}$, which the main paper's Lemma~\ref{P-lem:scale-sums} bounds by $3P_q(C)L/(ec^Z)$, and likewise for the $\mathbf R$-part.
+\item\label{it:W3} \emph{The stopping scale.} In the main paper's Theorem~\ref{P-thm:stopping-identity} the term $\ell_0$ has all its domains equal to $\Bx$, the stopping lattice is the lattice of the box with $N_q/2 = L^{m_{\mathbb T}+j_q}$ sites per side, and the densities, families, and backgrounds are those of the box (Theorem~\ref{thm:box}). The main paper's Proposition~\ref{P-prop:large-field-weight} and Theorem~\ref{P-thm:uniform-bound} hold with the counts of the box, $N_q^4/16$ in the place of $N_q^4$; the sum over the wrapping groups in the main paper's Lemma~\ref{P-lem:term-bound} is that of $\mathbb T$.
+\item\label{it:W4} \emph{The species of the groups.} A group on a loop of a box ensemble is of the deviation species when it embeds in $\mathbb T$, as in the main paper; the cross and the wrapping species are those of the main paper.
+\item\label{it:W5} \emph{The Cauchy estimate.} The two runs are the runs of the box with $K$ and $K + 1$ steps on the same sector. The families compared at the shared scales are the box families, formed in the box setting (Lemma~\ref{lem:box-step-terms} and~\ref{it:S7}), and the comparisons of the Supplement hold for them on the sector, their integrals, determinants, and counts being those of the box and their operators restricted to the invariant forms. The coefficients at zero coupling concern the coefficients only, which are those of the main paper.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\ref{it:W1}: the proofs use the torus through the periodicity of the gas on the torus (the main paper's Lemma~\ref{P-lem:locality}(ii)) and through \eqref{P-eq:torus-limit}, which passes from the torus to $\mathbb Z^4$. In the box, Proposition~\ref{prop:box-consistency} passes from the box directly to $\mathbb Z^4$, where the gas is periodic under $\Pi_{k+1}$ as a limit of periodic gases, and the comparison with the gases of the line and of the bent paths is then made on $\mathbb Z^4$ as in the main paper. The coefficients are sums over $\mathbb Z^4$.
+
+\ref{it:W2}: $\delta_{\Bx,K'} \geqslant a_{K'}$ by the box condition, which is what the main paper's Lemma~\ref{P-lem:scale-sums} requires of the margin.
+
+\ref{it:W3}: the main paper's Lemma~\ref{P-lem:coarse-loop} and Corollary~\ref{P-cor:background-stopping} are statements on fields at given values~\ref{it:T1}; on the sector the periods of $\mathbb T$ are multiples of $L^{K'}\eta$. The box has $N_q^4/16$ blocks.
+
+\ref{it:W4}: the main paper's Lemma~\ref{P-lem:background-gauge} is a statement on the background of the sector, a minimiser of the torus~\ref{it:T1}, and it holds for cubes which cross a wall.
+
+\ref{it:W5}: Sections~\ref{sec:construction}--\ref{sec:operation}, applied to the comparisons of the Supplement as to the results of the Core, with Appendix~\ref{app:rerun}.
+\end{proof}
+
+\begin{theorem}[The Continuum Limit in a Box]\label{thm:box-continuum}
+Let $\Bx$ be the box of side $T_\Bx = L^{m_{\mathbb T}}u$ with the free boundary condition, and let the coupling and the level be as in the main paper's Theorem~\ref{P-thm:main}, the level moreover so large, and $\gamma_q$ so small, that the box condition holds for a given $D > 0$. Then for every box ensemble $\mathcal C$ at the level $q$ whose loops are admissible and lie at an $\ell^\infty$-distance of at least $D$ from the walls, the conclusions \eqref{P-eq:main-bound} and \eqref{P-eq:main-limit} of the main paper's Theorem~\ref{P-thm:main} hold for the renormalised expectations of the box, with the normalisation of the main paper; the numbers $K_0$ and $B$ depend moreover on $D/u$.
+\end{theorem}
+
+\begin{proof}
+The proof of the main paper's Theorem~\ref{P-thm:main}, through its Theorems~\ref{P-thm:uniform-bound} and~\ref{P-thm:cauchy}, on the sector, with Theorem~\ref{thm:box} for the construction and Proposition~\ref{prop:box-paper}.
+\end{proof}
+
+\section{Symmetries, Reflection Positivity, and Nonvanishing}\label{sec:box-reflection-positivity}
+
+The box is centred at the origin, which is a site of every lattice $\mathbb T_q$, $L^{m_{\mathbb T}}/\eta$ being odd. Its isometries are generated by the permutations of the coordinates and by the reflections $\rho_\mu \colon x_\mu \mapsto -x_\mu$ in its mid-planes $P_\mu \coloneqq \{ x_\mu = 0 \} \cap \Bx$, which pass through sites. In the coordinates of the torus of the unfolding, $\rho_\mu = \theta_{\mu,0}$, a reflection of every level $q$, which commutes with $\Gw$ because $\theta_{\mu,0}\theta_\mu$ and $\theta_\mu\theta_{\mu,0}$ differ by the translation by $\ell_{\mathbb T}e_\mu$. The translations of the main paper have no analogue in the box.
+
+\begin{lemma}[Reflection Positivity on the Lattice of the Box]\label{lem:box-reflection-positivity}
+Let $K \geqslant q$ and $\mu \in [3]_0$. For every bounded measurable function $F$ of the field of the box, $\mathbb E^\Bx_K[\Theta_\mu F] = \overline{\mathbb E^\Bx_K[F]}$ with $(\Theta_\mu F)(U) \coloneqq \overline{F(\rho_\mu U)}$, and $\mathbb E^\Bx_K[F\,\Theta_\mu F] \geqslant 0$ for every such $F$ of the field on the bonds with both ends in $\bar\Lambda_+ \coloneqq \{ x \in \Bx \,|\, x_\mu \geqslant 0 \}$. Every isometry $h$ of the box has $\mathbb E^\Bx_K[F \circ h] = \mathbb E^\Bx_K[F]$.
+\end{lemma}
+
+\begin{proof}
+These are the proofs of the main paper's Lemmata~\ref{P-lem:lattice-invariance} and~\ref{P-lem:lattice-reflection-positivity}, the argument of Osterwalder and Seiler \cite{OsterwalderSeiler}, with $\Bx$ in the place of the torus and the single hyperplane $P_\mu$ in the place of $P_{\mu,a}$. An isometry of the box permutes the plaquettes of $\Bx$ and the unoriented bonds of $\Bx$. A bond or a plaquette of $\Bx$ lies in $\bar\Lambda_+$ or in $\bar\Lambda_- \coloneqq \rho_\mu\bar\Lambda_+$, and in both exactly when it lies in $P_\mu$, because a bond along $e_\mu$ joins two neighbouring hyperplanes $\{ x_\mu = \mathrm{const} \}$, which lie both on one side of $P_\mu$ or one of which is $P_\mu$. So the action of the box is $B + B \circ \rho_\mu$ with the function $B$ of the main paper's \eqref{P-eq:half-action} formed with the plaquettes of $\Bx$ in $\bar\Lambda_+$, the plaquettes in $P_\mu$ carrying the weight $\frac{1}{2}$, and \eqref{P-eq:reflection-square} holds.
+\end{proof}
+
+\begin{corollary}[Symmetries and Reflection Positivity in the Box]\label{cor:box-symmetries}
+Let the coupling and the level be as in Theorem~\ref{thm:box-continuum} for the ensembles concerned, whose loops lie at an $\ell^\infty$-distance of at least $D$ from the walls.
+\begin{enumerate}[label=(\roman*)]
+\item $W(\mathcal C)$ does not depend on the order of the loops; $W(\rho\mathcal C) = W(\mathcal C)$ for every product $\rho$ of the reflections $\rho_\mu$; $W(\bar{\mathcal C}) = \overline{W(\mathcal C)}$; $W(\mathcal C)$ does not change if a loop $C_i$ is replaced by $C_i^{-1}$ and $\chi_i$ by $\bar\chi_i$; and $W(h\mathcal C) = W(\mathcal C)$ for every isometry $h$ of the box with $hC_i = \rho_iC_i$ for products $\rho_i$ of the reflections $\rho_\mu$.
+\item For ensembles $\mathcal D_1, \dots, \mathcal D_m$ in the open half-box $H_+ \coloneqq \{ x \in \Bx \,|\, x_\mu > 0 \}$, the two matrices
+\[
+    \bigl(W(\mathcal D_a \cup \rho_\mu\bar{\mathcal D}_b)\bigr)_{a,b}\;,
+    \qquad
+    \bigl(W(\mathcal D_a \cup \rho_\mu\bar{\mathcal D}_b) - W(\mathcal D_a)\overline{W(\mathcal D_b)}\bigr)_{a,b}
+\]
+are Hermitian and positive semidefinite, and $W(\rho_\mu\bar{\mathcal D}_a) = \overline{W(\mathcal D_a)}$.
+\item The main paper's Propositions~\ref{P-prop:nonvanishing}, \ref{P-prop:growth-bound}, and~\ref{P-prop:reflection-products} hold for box ensembles, the last with the reflections $\rho_\mu$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+The renormalised expectations of the box are the expectations of the box measure divided by the normalisations of the main paper (Theorem~\ref{thm:box-continuum}), and the main paper's Proposition~\ref{P-prop:reflection-normalisation} is a statement on these normalisations as functions of the loops, for loops of small diameter, which the loops of the box are. It gives $\kappa^{(q)}_K(\rho C, \chi) = \kappa^{(q)}_K(C, \chi)$ for $\rho$ in the group $\mathfrak G_q$ of the main paper, which contains the reflections $\rho_\mu = \theta_{\mu,0}$, and $\kappa^{(q)}_K(C, \bar\chi) = \overline{\kappa^{(q)}_K(C, \chi)}$, $\kappa^{(q)}_K(C^{-1}, \chi) = \kappa^{(q)}_K(C, \bar\chi)$, and $\kappa^{(q)}_K(\rho_\mu C, \bar\chi) = \overline{\kappa^{(q)}_K(C, \chi)}$. With Lemma~\ref{lem:box-reflection-positivity} in the place of the main paper's Lemmata~\ref{P-lem:lattice-invariance} and~\ref{P-lem:lattice-reflection-positivity}, the proofs of the main paper's Corollaries~\ref{P-cor:symmetries}(i), (iii), (iv), and~\ref{P-cor:reflection-positivity} give (i) and (ii) for $W_K$, and, by the existence of the limits, for $W$; the reflected ensembles lie at the same distance from the walls. (iii): the proofs of the three propositions use the identity at the stopping scale, the bounds of the dressed loops on its terms, the main paper's Lemma~\ref{P-lem:flat-holonomy} in a box of the lattice around each loop, and the reflections; on the box these are~\ref{it:W3}, the class of the main paper on the sector, that lemma in a box inside $\Bx$, and Lemma~\ref{lem:box-reflection-positivity}.
+\end{proof}
+
+\section{Non-Gaussianity in the Box}\label{sec:box-non-gaussianity}
+
+The witness $\mathfrak Y$ of the main paper vanishes on the Gaussian charge models only together with the equalities $W(I_a) = W(I_0)$ and $W(R^{(1)}_n) = W(R_n)$, which come from the translations of the torus (the main paper's Lemma~\ref{P-lem:witness-counts}(iii) and Proposition~\ref{P-prop:gaussian-models}). In the box these equalities fail, and we use instead a combination of the eleven diagrams which vanishes on every Gaussian charge model, with any covariance and any normalisation.
+
+\subsection{The Witness}\label{sec:box-witness}
+
+Let $q$, the plane of $e_\mu$ and $e_\nu$, the lengths $t$ and $s$, the corner $o$, the representation $\pi$, the rectangles $I_a$, $R_n$, $R^{(1)}_n$, the pairs $P_2$ and $P_3$, and the Gaussian charge models be those of the main paper (before its Theorem~\ref{P-thm:non-gaussian}), with the rectangle bounded by $R_4$ at an $\ell^\infty$-distance of at least $D \geqslant 4t$ from the walls of $\Bx$. For a function $W$ on the eleven diagrams with nonzero values let
+\begin{equation}\label{eq:box-witness}
+\begin{gathered}
+    \mathfrak Y_\Bx(W) \coloneqq \mathfrak y^\Bx_S(W) - \mathfrak y_2(W) + \mathfrak y_3(W)\;,
+    \\
+    \mathfrak y^\Bx_S(W) \coloneqq \sum_{\mathcal D}n^\Bx_{\mathcal D}\log\abs{W(\mathcal D)}\;,
+    \qquad
+    \mathfrak y_k(W) \coloneqq \log\Bigl\lvert\frac{W(P_k)}{W(I_0)W(I_k)}\Bigr\rvert\;,
+\end{gathered}
+\end{equation}
+with the weights $n^\Bx_{\mathcal D} = 2, 1, -1, -2, -1, 1$ on $R_3$, $I_1$, $R_2$, $R^{(1)}_2$, $R_4$, $R^{(1)}_3$, and $0$ on the other rectangles. The moduli of the weights sum to $8$, as in the main paper.
+
+\begin{lemma}[The Witness of the Box]\label{lem:box-witness}
+\begin{enumerate}[label=(\roman*)]
+\item For every Gaussian charge model $\mathfrak Y_\Bx(W) = 0$, and $\mathfrak Y_\Bx(W) = 0$ for every limit of the functions of Gaussian charge models with nonzero values.
+\item $\mathfrak Y_\Bx$ takes the same value on $W$ and on $W/\kappa$ for every $\kappa$ with $\log\abs{\kappa(C)} = \sum_v\lambda_vN_v(C) + \sum_c\zeta_{v_c,w_c}$ and $\kappa(P_k) = \kappa(I_0)\kappa(I_k)$.
+\item Let $N_{ab} \coloneqq \sum_{\mathcal D}n^\Bx_{\mathcal D}\mathbf 1[I_a, I_b \subset \mathcal D]$, the sum over the six weighted rectangles. Then $N_{aa} = 0$ for every $a$, $N_{02} = 1$, $N_{03} = -1$, and $N_{ab} = 0$ for the other pairs $a < b$.
+\item At every position on the bottom or the top line of $R_4$, the weighted numbers of the six rectangles which have there a start corner, an end corner, or a straight piece of that line vanish, and so do the weighted numbers of those which have a left or a right side at a given abscissa.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(iii) The rectangles are $R_3 = I_0 \cup I_1 \cup I_2$, $I_1$, $R_2 = I_0 \cup I_1$, $R^{(1)}_2 = I_1 \cup I_2$, $R_4 = I_0 \cup \dots \cup I_3$, and $R^{(1)}_3 = I_1 \cup I_2 \cup I_3$, and the count is direct; for instance $N_{11} = 2 + 1 - 1 - 2 - 1 + 1$, $N_{02} = 2 - 1$, $N_{03} = -1$, and $N_{12} = 2 - 2 - 1 + 1$.
+
+(ii) The six rectangles have the widths $3t$, $t$, $2t$, $2t$, $4t$, $3t$ and the height $s$, one corner of each type, and one side of each orientation, and
+\[
+    \sum_{\mathcal D}n^\Bx_{\mathcal D} = 0\;,
+    \qquad
+    \sum_{\mathcal D}n^\Bx_{\mathcal D}\cdot\mathrm{width}(\mathcal D) = 6t + t - 2t - 4t - 4t + 3t = 0\;,
+\]
+so that $\sum_{\mathcal D}n^\Bx_{\mathcal D}\log\abs{\kappa(\mathcal D)} = 0$; the pair terms do not change because $\kappa(P_k) = \kappa(I_0)\kappa(I_k)$.
+
+(i) For a model, $\log\abs{W(\mathcal D)} = -\frac{1}{2}\mathsf g^2\operatorname{Var}\mathsf X(\mathcal D) - \log\abs{\kappa(\mathcal D)}$, and the normalisations drop out by (ii). By (iii) the rectangles give
+\[
+    -\frac{1}{2}\mathsf g^2\sum_{a,b}N_{ab}\operatorname{Cov}(\mathsf X_a, \mathsf X_b) = -\mathsf g^2\bigl(\operatorname{Cov}(\mathsf X_0, \mathsf X_2) - \operatorname{Cov}(\mathsf X_0, \mathsf X_3)\bigr)\;,
+\]
+and the pairs give $-\mathfrak y_2 + \mathfrak y_3 = \mathsf g^2\operatorname{Cov}(\mathsf X_0, \mathsf X_2) - \mathsf g^2\operatorname{Cov}(\mathsf X_0, \mathsf X_3)$. For the limits, $\mathfrak Y_\Bx$ is continuous at the functions with nonzero values.
+
+(iv) The start corners at the abscissae $0$ and $t$ carry the weights $2 - 1 - 1$ and $1 - 2 + 1$; the end corners at $2t$, $3t$, $4t$ carry $1 - 1$, $2 - 2$, and $-1 + 1$; the rectangles which pass straight through $t$, $2t$, $3t$ carry $2 - 1 - 1$, $2 - 2 - 1 + 1$, and $-1 + 1$; the rectangles which contain the open interval $(at, (a + 1)t)$ carry $N_{aa} = 0$, by (iii); and the left and the right sides at $jt$ are those of the start and the end corners at $jt$.
+\end{proof}
+
+\subsection{The Free Field of the Box}\label{sec:box-free-field}
+
+\begin{lemma}[The Free Field of the Box]\label{lem:box-free-field}
+Let $\Bx$ have $N$ units of length per side, let the fine lattice have the spacing $\eta$ with $N/\eta$ odd and $\eta \leqslant N/8$, let $\mathsf I_a$ be the set of the plaquettes of the fine lattice in the rectangle bounded by $I_a$, of the width $t$ and the height $s$, all at a distance of at least $D_{\mathrm b}$ from the walls, and let $c_\Bx(a, b) \coloneqq \langle\chi_a, \Pi^\Bx\chi_b\rangle_\Bx$ be the covariance of the fluxes of the free field of the box through $I_a$ and $I_b$, where $\Pi^\Bx$ is the projection onto the exact $2$-forms of the box at the trivial configuration. Then
+\begin{equation}\label{eq:box-free-field}
+    c_\Bx(0, 3) - c_\Bx(0, 2) \geqslant c^{\mathrm{free}}_\Bx \coloneqq \frac{4s^2t^3D_{\mathrm b}^3}{\sinh(\sqrt5\pi)N^8}\;.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{The images.} The forms of the box are the invariant forms on the torus of side $2N$; the projection $\Pi^\Bx$ is the restriction of the projection $\Pi$ of the torus, which commutes with $\Gw$ (Lemma~\ref{lem:unfolding}(d)), and $\langle\bigcdot, \bigcdot\rangle_\Bx = \abs\Gw^{-1}\langle\bigcdot, \bigcdot\rangle$. With the invariant extension $\sum_gg_*\chi_b$ of $\chi_b$,
+\[
+    c_\Bx(a, b) = \sum_{g \in \Gw}\langle\chi_a, \Pi g_*\chi_b\rangle = \sum_g\varepsilon_g\eta^4\sum_{x \in \mathsf I_a,\ y \in \mathsf I_b}k(x - gy)\;,
+\]
+with the kernel $k = k_0$ of the main paper's \eqref{P-eq:flux-kernel} for $\mathsf T = 2N$, the centres of the plaquettes as their positions (the reflections map centres to centres, $N/\eta$ being odd), and $\varepsilon_g = -1$ for each factor $\theta_\mu$ or $\theta_\nu$ of $g$, which reverse the orientation of the plane, and $+1$ for the factors $\theta_\alpha$ and $\theta_{\alpha'}$ of the other two directions.
+
+\emph{The split.} As in the proof of the main paper's Lemma~\ref{P-lem:free-field}, we write the multiplier as $1 - (\hat p_\alpha^2 + \hat p_{\alpha'}^2)/\hat p^2$. The constant part contributes $\sum_g\varepsilon_g(\eta^{-4}\delta_{x,gy} - (2N)^{-4}) = 0$, because $x \neq gy$, the rectangles being disjoint and their images lying outside $\Bx$, and $\sum_g\varepsilon_g = 0$.
+
+\emph{The modes.} In the second part we sum over $p_\mu$ at a fixed $p_\perp = (p_\nu, p_\alpha, p_{\alpha'})$ with $\hat p_\alpha^2 + \hat p_{\alpha'}^2 > 0$, with $\mathsf m^2 \coloneqq \hat p_\nu^2 + \hat p_\alpha^2 + \hat p_{\alpha'}^2$. By the main paper's \eqref{P-eq:one-direction-resolvent} at the twist $0$ and $\mathsf T = 2N$, summing the geometric series,
+\[
+    \mathsf h(z) = \frac{\eta}{2\sinh\vartheta\sinh(\vartheta N/\eta)}\cosh\Bigl(\frac{\vartheta(N - z)}{\eta}\Bigr)\;,
+    \qquad
+    0 \leqslant z \leqslant 2N\;,
+\]
+and $\mathsf h$ is even. The images in the direction $\mu$ give, for $x \leqslant y$ in $(-N/2, N/2)$, by $\cosh A - \cosh B = 2\sinh\frac{A+B}{2}\sinh\frac{A-B}{2}$,
+\[
+    \mathsf h_D(x, y) \coloneqq \mathsf h(y - x) - \mathsf h(N - x - y) = \frac{\eta}{\sinh\vartheta\sinh(\vartheta N/\eta)}\sinh\Bigl(\frac{\vartheta(N/2 + x)}{\eta}\Bigr)\sinh\Bigl(\frac{\vartheta(N/2 - y)}{\eta}\Bigr)\;.
+\]
+Summing over $\pm p_\beta$ in the other directions, the images in the directions $\alpha$ and $\alpha'$ give the factors $2\cos^2(p_\beta(c_\beta - N/2))$, with the common transverse coordinates $c_\beta$ of the rectangles, and those in the direction $\nu$ give $2(\eta\sum_{x_\nu}\sin(p_\nu(x_\nu - N/2)))^2$, the rectangles having the same rows. Hence
+\[
+\begin{split}
+    c_\Bx(0, 3) - c_\Bx(0, 2) &= \frac{1}{(2N)^3}\sum_{p_\perp}(\hat p_\alpha^2 + \hat p_{\alpha'}^2)\prod_{\beta = \alpha, \alpha'}2\cos^2\Bigl(p_\beta\Bigl(c_\beta - \frac{N}{2}\Bigr)\Bigr)\\
+    &\qquad\cdot2\Bigl(\eta\sum_{x_\nu}\sin\Bigl(p_\nu\Bigl(x_\nu - \frac{N}{2}\Bigr)\Bigr)\Bigr)^2\eta^2\sum_{x_\mu,y_\mu}\bigl[\mathsf h_D(x_\mu, y_\mu) - \mathsf h_D(x_\mu, y_\mu + t)\bigr]\;,
+\end{split}
+\]
+with $x_\mu$ over the columns of $\mathsf I_0$ and $y_\mu$ over those of $\mathsf I_2$. Every factor is nonnegative, and every bracket is positive, because $\sinh(\vartheta(N/2 - y)/\eta)$ decreases in $y$.
+
+\emph{One mode.} We keep $p_{\alpha'} = 0$, $p_\nu = \pi/N$, and the $p_\alpha \in \{ \pi/N, 2\pi/N \}$ with $2\cos^2(p_\alpha(c_\alpha - N/2)) \geqslant \frac{1}{2}$: the two values are $2\sin^2(\pi c_\alpha/N)$ and $2\cos^2(2\pi c_\alpha/N)$, and one of them is at least $\frac{1}{2}$. Then $\hat p_\alpha^2 \geqslant 8/N^2$ and $\mathsf m^2 \leqslant 5\pi^2/N^2$, as in the proof of the main paper's Lemma~\ref{P-lem:free-field}. On the rows, $\abs{\sin(\pi(x_\nu - N/2)/N)} = \cos(\pi x_\nu/N) \geqslant \sin(\pi D_{\mathrm b}/N) \geqslant 2D_{\mathrm b}/N$, all of one sign, so the factor of the rows is at least $8s^2D_{\mathrm b}^2/N^2$. With $\vartheta \in [\eta\mathsf m/2, \eta\mathsf m]$, $\sinh\vartheta \leqslant \sqrt2\eta\mathsf m$, $\sinh(\vartheta N/\eta) \leqslant \sinh(\sqrt5\pi)$, $\sinh(\vartheta(N/2 + x)/\eta) \geqslant \vartheta D_{\mathrm b}/\eta$, and $\sinh a - \sinh(a - \vartheta t/\eta) \geqslant \vartheta t/\eta$, every bracket is at least
+\[
+    \frac{\mathsf mD_{\mathrm b}t}{4\sqrt2\sinh(\sqrt5\pi)} \geqslant \frac{D_{\mathrm b}t}{2N\sinh(\sqrt5\pi)}\;,
+\]
+and there are $(t/\eta)^2$ of them. The term which we keep is therefore at least
+\[
+    \frac{1}{(2N)^3}\cdot\frac{8}{N^2}\cdot\frac{1}{2}\cdot2\cdot\frac{8s^2D_{\mathrm b}^2}{N^2}\cdot t^2\cdot\frac{D_{\mathrm b}t}{2N\sinh(\sqrt5\pi)} = \frac{4s^2t^3D_{\mathrm b}^3}{\sinh(\sqrt5\pi)N^8}\;.
+\]
+\end{proof}
+
+The number $c^{\mathrm{free}}_\Bx$ is invariant under the common rescaling of the lengths, so that $c^{\mathrm{free}}_\Bx = 4s^2t^3D^3/(\sinh(\sqrt5\pi)T_\Bx^8)$ in physical units.
+
+\subsection{The Theorem}\label{sec:box-non-gaussian-theorem}
+
+\begin{theorem}[The Limits in the Box Are Not Gaussian]\label{thm:box-non-gaussian}
+In the setting of Section~\ref{sec:box-witness}, with $D$ satisfying also the box condition, there is $\bar g_0 > 0$, depending on $q$, $t/u$, $s/u$, $T_\Bx/u$, $D/u$, $\pi$, and the constants of the construction, such that for $\bar g \in (0, \bar g_0]$:
+\begin{enumerate}[label=(\roman*)]
+\item the limits $W(\mathcal D)$ of the box exist on the eleven diagrams, and $\abs{W(\mathcal D)} \geqslant \frac{1}{2}$;
+\item $\mathfrak Y_\Bx(W) \geqslant \frac{1}{2}c_{O,\Bx}\bar g^2$ with $c_{O,\Bx} \coloneqq C_2(\pi)c^{\mathrm{free}}_\Bx/(6e^2)$, and $\mathfrak Y_\Bx$ is the same for the normalisations of every level $q' \geqslant q$;
+\item no Gaussian charge model has the function $W$ on the eleven diagrams, and $W$ is not the limit on the eleven diagrams of the functions of a sequence of Gaussian charge models.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We follow the main paper's Section~\ref{P-sec:non-gaussianity} on the sector, at the stopping step of the box, with the following changes.
+
+\emph{The limits.} The limits exist by Theorem~\ref{thm:box-continuum} and do not vanish by Corollary~\ref{cor:box-symmetries}(iii) and the main paper's Proposition~\ref{P-prop:nonvanishing}, which also give $\abs{W_K(\mathcal D)} \geqslant \frac{1}{2}$ for $K \geqslant K_0(\mathcal D)$; the equalities of the main paper's Proposition~\ref{P-prop:normalisations-drop-out}(ii) under translations are not used. By Lemma~\ref{lem:box-witness}(ii) the normalisations of every level drop out of $\mathfrak Y_\Bx$, as in the main paper's Proposition~\ref{P-prop:normalisations-drop-out}(i), (iii). This gives (i) and the last statement of (ii).
+
+\emph{The pair terms.} The main paper's Theorem~\ref{P-thm:pair-terms} holds for $\mathfrak y_2$ and $\mathfrak y_3$ of the box: its proof is local (the main paper's Lemmata~\ref{P-lem:ensemble-locality} and~\ref{P-lem:pair-stopping}), the rectangles keeping the distance $D$ from the walls. Where it uses $\sigma(I_k) = \sigma(I_0)$ and $W_K(I_k) = W_K(I_0)$, we use instead $\sigma(I_0)\sigma(I_k) \leqslant \bar\sigma^2$ with the common bound $\bar\sigma \coloneqq C_\sigma\bar g^2(\log\bar g^{-2})^{m_\sigma}$ of the main paper's Lemma~\ref{P-lem:stopping-sizes}(iv), and $\abs{W_K(I_0)}, \abs{W_K(I_k)} \geqslant \frac{1}{2}$; this gives $\abs{\mathfrak y_k(W)} \leqslant 16\bar\sigma^2$.
+
+\emph{The shape term.} The main paper's Proposition~\ref{P-prop:shape-stopping} holds with the weights $n^\Bx$, whose moduli sum to $8$ and whose sum vanishes. In the main paper's Proposition~\ref{P-prop:insertions-cancel} the steps up to the localised interaction are unchanged, and the agreement is used with $\tau$ the identity: two of the six rectangles which have the same bonds within the distance $\mathsf D$ of a traversal have the same small groups there, with the same numbers $\mathsf z_W$, the measure $\langle\bigcdot\rangle$ of the term $\ell_0$ not depending on the loop. So the sum $\mathsf y_{\mathcal D}(\mathfrak p)$ of the $\mathsf z_W(\mathcal D)$ over the small groups with the first traversal $\mathfrak p$ depends on $\mathcal D$ only through the bonds of $\mathcal D$ with initial site in the open ball $\mathbb B$ of radius $\mathsf D$ about the initial site of $\mathfrak p$. Since $\mathsf D \leqslant \frac{1}{3}\min(t_{\mathrm b}, s_{\mathrm b})$, the ball $\mathbb B$ meets at most one of the lines $\{ x_\mu = jt \}$ and at most one of the lines $\{ x_\nu = 0 \}$ and $\{ x_\nu = s \}$; so for the rectangles which contain $\mathfrak p$ these bonds are determined by whether the rectangle has a start corner, an end corner, or a straight piece at that line $\{ x_\mu = jt \}$, and if $\mathbb B$ meets none of these lines they are the same for all of them. By Lemma~\ref{lem:box-witness}(iv) the weights of each of these classes sum to $0$. Hence $\sum_{\mathcal D}n^\Bx_{\mathcal D}\mathsf y_{\mathcal D}(\mathfrak p) = 0$ for every traversal $\mathfrak p$, and $\sum_{\mathcal D}n^\Bx_{\mathcal D}\sum_{W\text{ small}}\mathsf z_W(\mathcal D) = 0$, the rearrangement being justified by the absolute convergence. This replaces the steps on the corners and sides and on the sum of that proof, and the bound \eqref{P-eq:insertions-cancel} follows as there.
+
+\emph{The lasso.} For the rectangles which begin at $o_1$, the holonomy of the boundary, read from $o_1$, is the ordered product of the lassos $\mathsf L_{1,b}$, and the conjugation by the transport from $o$ to $o_1$ turns it into the product of the $\mathsf L_{0,b}$. So, as in the proof of the main paper's Lemma~\ref{P-lem:lasso}, $f^{(\mathcal D)}_{K'} - 1 = -\frac{1}{2}\tr(\sum_{I_a \subset \mathcal D}Z_a)^2 + r_{\mathcal D}$ with $Z_a = \pi_*(X_{0,a})$ and $\abs{r_{\mathcal D}} \leqslant 64\mathsf l^3$ for all six rectangles, and by Lemma~\ref{lem:box-witness}(iii)
+\[
+    \sum_{\mathcal D}n^\Bx_{\mathcal D}\bigl\langle f^{(\mathcal D)}_{K'} - 1\bigr\rangle = \Psi_3 - \Psi_2 + r_H\;,
+    \qquad
+    \abs{r_H} \leqslant 512\mathsf l^3 + 16\bar g^8\;,
+\]
+directly, without the step on stationarity.
+
+\emph{The flat fields.} In the box every flat field is a gauge transform of $\id$, because the transport of a flat field along paths in the simply connected box does not depend on the path. So the flat fields of the main paper's Lemma~\ref{P-lem:flat-fields} are the gauge transforms of $\id$, with $h_\beta = \id$ and the twist $0$; the main paper's Lemma~\ref{P-lem:tree-gauge} holds with $h = \id$ and a tree of the box, the closed paths of its proof and their moves staying in the box, which is convex; the harmonic forms $\mathcal Z$ vanish on the sector, because an invariant constant form has its component $c_\beta$ odd under $\theta_\beta$; and the main paper's Proposition~\ref{P-prop:near-flat} holds with $W' = \id$, $c = 0$, $j = d_{\mathfrak g}$, and the spectral bounds of the restrictions of the operators of the torus at the trivial field to the invariant forms. These have no larger kernel there, because the projection $P_E$ onto the invariant forms commutes with $K$ and maps $\ker K = \ran\bar D \oplus \mathcal Z$ onto $\ran\bar D \cap E$, and the nonzero part of their spectrum is part of that of the torus. The main paper's Lemma~\ref{P-lem:lojasiewicz} is not needed.
+
+\emph{The coarse covariance.} The main paper's Proposition~\ref{P-prop:flat-covariance} holds at the trivial field in the following form:
+\[
+    \text{(i}'\text{)}\quad c^\Bx_\lambda \geqslant d_{\mathfrak g}\Bigl(c^{\mathrm{free}}_\Bx - 16C_7\Bigl(\frac st\Bigr)^2e^{-\delta_2t_{\mathrm b}/2} - 160C_V\lambda^{1/2}t_{\mathrm b}^2(s_{\mathrm b} + 2)(t_{\mathrm b} + 2)\Bigr)\;;
+\]
+(ii$'$) the bound \eqref{P-eq:lambda-term-flat} holds with the factor $8\pi$ in the place of $2\pi$. The operators $D$, $H$, $K$, and $P$ of the box at $\id$ are the restrictions of those of the torus at $\id$ to the invariant forms, their minimisers being unique (Lemma~\ref{lem:unfolding}(d)), so every pairing of the box is a sum over the images, $\langle\chi_0, \mathcal O^\Bx\chi\rangle_\Bx = \sum_{g \in \Gw}\langle\chi_0, \mathcal Og_*\chi\rangle$, and in (i$'$) Lemma~\ref{lem:box-free-field} replaces the main paper's Lemma~\ref{P-lem:free-field}. For the fluctuation part, the proof of the main paper's Lemma~\ref{P-lem:fluctuation-part} bounds $\abs{\langle\chi_0, D\mathfrak GD^*\chi'\rangle} \leqslant C_6\abs{\mathsf I_0}\abs{\mathsf I'}e^{-\delta_2(d - 5)}$ for every rectangle $\mathsf I'$ whose blocks lie at the distance $d$ from those of $\mathsf I_0$, and the images $g\mathsf I_k$, $g \neq \id$, have $d \geqslant 2D_{\mathrm b} \geqslant t_{\mathrm b}$, which gives the factor $16$. For the flux of the block field, $\norm{\Pi^\Bx_{D\ran H}\chi_0}_\Bx^2 = \abs\Gw^{-1}\norm{\sum_g\Pi_{D\ran H}g_*\chi_0}^2 \leqslant 16C_V(s_{\mathrm b} + 2)(t_{\mathrm b} + 2)$, by the main paper's Lemma~\ref{P-lem:flux-norm} for each image. For the regularisation term, $\mathfrak l^\Bx = \sum_g\re\langle\chi_0, Pg_*(\chi_3 - \chi_2)\rangle$, and the term $g = \id$ is bounded by $10\pi^2C_V\lambda t_{\mathrm b}^2(s_{\mathrm b} + 2)(t_{\mathrm b} + 2)$ as in the main paper. For $g \neq \id$, $g_*\chi_3 = \mathcal T_gg_*\chi_2$ with the translation $\mathcal T_g$ by $t_{\mathrm b}$ blocks along $\pm e_\mu$, which commutes with $A \coloneqq g(K)^{1/2}H^*D^*$, $P = A^*A$; so the term is $\langle A\chi_0, (\mathcal T_g - 1)Ag_*\chi_2\rangle$. Here $\norm{A\chi_0}^2 \leqslant \langle H^*D^*\chi_0, K^+H^*D^*\chi_0\rangle = \norm{\Pi_{D\ran H}\chi_0}^2$, because $g(x) \leqslant 1/x$, and $\norm{(\mathcal T_g - 1)Ag_*\chi_2} \leqslant t_{\mathrm b}\norm{\nabla_\mu Ag_*\chi_2} \leqslant 4t_{\mathrm b}\lambda^{1/2}\norm{\Pi_{D\ran H}g_*\chi_2}$ by the step on coercivity of that proof, which bound the term by $4\lambda^{1/2}t_{\mathrm b}C_V(s_{\mathrm b} + 2)(t_{\mathrm b} + 2)$. The fifteen images pair two different vectors, so that their real parts need not vanish to the second order in the translation as the term $g = \id$ does; with $\lambda \leqslant 1$ and $t_{\mathrm b} \geqslant 1$, $10\pi^2\lambda + 60\lambda^{1/2}/t_{\mathrm b} \leqslant 160\lambda^{1/2}$. For (ii$'$), the Cauchy--Schwarz inequality for $\langle\bigcdot, P\bigcdot\rangle$ on the unfolding gives $\abs{\langle\chi_3 - \chi_2, P^\Bx F\rangle_\Bx} \leqslant \abs\Gw^{1/2}\langle\chi_3 - \chi_2, P(\chi_3 - \chi_2)\rangle^{1/2}\norm F_\Bx$, and $\abs\Gw^{1/2} = 4$.
+
+\emph{The second moments.} In the proof of the main paper's Proposition~\ref{P-prop:flux-moments} the last term of (i$'$) tends to $0$: with $\lambda = N_q^{-2}(\log\bar g^{-2})^{-p_\lambda}$ of the main paper's \eqref{P-eq:regularisation} and $N_q, t_{\mathrm b}, s_{\mathrm b} \leqslant C(\log\bar g^{-2})^r$, it is at most $C(\log\bar g^{-2})^{3r-p_\lambda/2}$, and $p_\lambda > 14r + 2 > 6r$. The factor $4$ of (ii$'$) enters the main paper's Proposition~\ref{P-prop:ibp-error} as a constant. The integration by parts, from the main paper's Lemma~\ref{P-lem:moved-minimiser} to its Proposition~\ref{P-prop:ibp-error}, is made on the stopping lattice of the box with its Haar measure. Hence $c^\Bx_\lambda \geqslant d_{\mathfrak g}c^{\mathrm{free}}_\Bx e^{-1/2}$ on $\supp\zeta$ for $\bar g$ small, and $\Psi_3 - \Psi_2 \geqslant (C_2(\pi)/(2e^2))c^{\mathrm{free}}_\Bx\bar g^2 = 3c_{O,\Bx}\bar g^2$, as in the main paper.
+
+\emph{The conclusion.} As in the proof of the main paper's Theorem~\ref{P-thm:non-gaussian}, $\mathfrak y^\Bx_S(W) \geqslant 2c_{O,\Bx}\bar g^2$ and $\abs{\mathfrak y_k(W)} \leqslant \frac{1}{2}c_{O,\Bx}\bar g^2$ for $\bar g$ small, so that $\mathfrak Y_\Bx(W) \geqslant c_{O,\Bx}\bar g^2$, which is (ii); and (iii) follows from (ii), from (i), and from Lemma~\ref{lem:box-witness}(i).
+\end{proof}
+
+\appendix
+
+\section{The Results Whose Proofs Are Read Again on the Sector}\label{app:rerun}
+
+The tables list the results of the Core, of the main paper, and of the Supplement whose proofs are read again on the sector, in the order of their documents. The first column names the result: C for the Core, P for the main paper, and S for the Supplement. The second gives its kind: T3 for a result of the kind~\ref{it:T3}; C for a result which makes a choice that $\Gw$ does not preserve, replaced by the choices of Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall}; and D for a result which is used only for the families of the torus, which are the families of the box on the interior domains (Lemma~\ref{lem:box-step-terms}(v)), and which therefore holds as it stands. The third column gives the places \ref{it:P1}--\ref{it:P8} of the proof at which the sector differs from the torus and the item of this account which handles each. Every other result of the three documents which the proofs use is of the kind~\ref{it:T1} or~\ref{it:T2}.
+
+\subsection{Results of the Core}\label{app:rerun-core}
+
+\begin{longtable}{@{}p{0.27\textwidth}@{\quad}c@{\quad}p{0.6\textwidth}@{}}
+Result & Kind & Places where the sector differs, and their handling \\[0.3em]
+\endhead
+C, Thm.~\ref{C-thm:fluctuation-coordinates} & T3 & Jacobian and change of variables per box coarse bond; crossing coarse and central bonds frozen \ref{it:F5} \\
+C, Def.~\ref{C-def:gauge-fixing} & T3 & sums and products over the box points \ref{it:B2}; normalisation at $g_{{\Bx},n}$ \\
+C, Lem.~\ref{C-lem:gauge-fixing} & T3 & Haar integral per box site: $z(g_{{\Bx},n}, {\varepsilon})^{(L^4-1)\#({\mathsf P} {\cap} {\Bx})}$ \ref{it:F5} \\
+C, Def.~\ref{C-def:polarisation} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Prop.~\ref{C-prop:polarisation} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Lem.~\ref{C-lem:polarisation-covering} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Def.~\ref{C-def:reference-coefficient} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Cor.~\ref{C-cor:infinite-volume-coefficient} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Lem.~\ref{C-lem:action-coefficient} & D & torus families only (coefficients, polarisation, covariance); used only for the families of the torus, which are the families of the box on the interior domains \\
+C, Lem.~\ref{C-lem:near-function} & D & torus family: as in the Core; box family: Corollary~\ref{cor:box-near-function} (Section~\ref{sec:near-wall}) \\
+C, Lem.~\ref{C-lem:near-part-space} & T3 & uses the near function through (a), (b), Core, Lemma~\ref{C-lem:jet-cancellation}; holds for ${\mathbf E}^{\mathrm{inv}}$ by Corollary~\ref{cor:box-near-function} \\
+C, Lem.~\ref{C-lem:cube-terms} & T3 & part (iv) uses the near function; holds for ${\mathbf E}^{\mathrm{inv}}$ by Corollary~\ref{cor:box-near-function}; the rest at given values \\
+C, Lem.~\ref{C-lem:determinant-polymers} & T3 & \ref{it:F4}: traces on $E(S)$ as sums of $\vert {\Gw}\vert $ torus entries; $C_{\mathrm{det}} \to  \vert {\Gw}\vert C_{\mathrm{det}}$; box polymers \\
+C, Cor.~\ref{C-cor:determinant-locality} & T3 & locality of the terms of \ref{it:F4}, grid map the identity \ref{it:F6} \\
+C, Prop.~\ref{C-prop:localised-action} & T3 & coefficient enters only via Core, Lemma~\ref{C-lem:near-function} (Corollary~\ref{cor:box-near-function}) and $\vert \beta _j\vert  {\leqslant} CM^{10}K_0^2E_0$; action by \ref{it:B2} \\
+C, Def.~\ref{C-def:constituents} & T3 & constituents of the box family and the box action; near functions by Corollary~\ref{cor:box-near-function} \\
+C, Thm.~\ref{C-thm:fluctuation-integral} & T3 & \ref{it:F1}--\ref{it:F7} \\
+C, Def.~\ref{C-def:fluctuation-data} & T3 & potentials of the box domains, cut-offs per box bond \ref{it:F2} \\
+C, Def.~\ref{C-def:fluctuation-activities} & T3 & operators with invariant parameters restricted to $E(S)$, $E(S_0)$ \ref{it:F1} \\
+C, Lem.~\ref{C-lem:activity-term} & T3 & $E_1 = E(S_0)$, box dimension count, determinants on $E_1$ \ref{it:F1} \\
+C, Def.~\ref{C-def:data-mean} & T3 & invariant mean \ref{it:F6} \\
+C, Lem.~\ref{C-lem:data-mean} & T3 & translation by an invariant mean preserves $E$ and its Lebesgue measure \ref{it:F6} \\
+C, Lem.~\ref{C-lem:fluctuation-identity} & T3 & components of the box \ref{it:F3}, cut-off expansion over box bonds \ref{it:F2} \\
+C, Lem.~\ref{C-lem:activity-sum} & T3 & counts in the box \ref{it:F7} \\
+C, Prop.~\ref{C-prop:mean-integral} & T3 & \ref{it:F1}--\ref{it:F7} \\
+C, Lem.~\ref{C-lem:marked-expansion} & T3 & polymer sums of the box \ref{it:T2} \\
+C, Lem.~\ref{C-lem:activity-parameters} & T3 & symmetry in the parameters; substitutions preserve $E$ \ref{it:F6} \\
+C, Lem.~\ref{C-lem:threshold-differences} & T3 & cut-offs per box bond, counts in the box \ref{it:F2}, \ref{it:F7} \\
+C, Lem.~\ref{C-lem:marked-activity} & T3 & counts in the box \ref{it:F7} \\
+C, Lem.~\ref{C-lem:odd-factors} & T3 & gauge substitution by invariant transformations \ref{it:F6} \\
+C, Prop.~\ref{C-prop:activity-locality} & T3 & grid map the identity or an isometry preserving ${\Bx}$ \ref{it:F6} \\
+C, Cor.~\ref{C-cor:step-kp} & T3 & \ref{it:F1}--\ref{it:F7} \\
+C, Lem.~\ref{C-lem:pair-terms} & T3 & ${\mathsf z}_c$ at box coarse bonds \ref{it:F5}; determinant terms \ref{it:F4} \\
+C, Lem.~\ref{C-lem:minimal-sums} & D & torus family only (coefficient and covariance) \\
+C, Thm.~\ref{C-thm:small-field-step} & T3 & Lemma~\ref{lem:box-step-terms} (Section~\ref{sec:step-terms}); covariance (v), (vi) and reality (iv) of the family only for the family of the torus \\
+C, Def.~\ref{C-def:label} & T3 & invariant sets; marked cube the first cube of the part in ${\Bx}$ \ref{it:S1} \\
+C, Def.~\ref{C-def:other-terms} & T3 & box ${\mathbf R}$-terms and boundary terms; covariance (i) used only for the torus families \ref{it:S7} \\
+C, Def.~\ref{C-def:density} & T3 & measures: Haar per box bond, component measures per box component \ref{it:S2} \\
+C, Def.~\ref{C-def:local-density} & T3 & histories on the sector; locality as in the Core \\
+C, Def.~\ref{C-def:step-regions} & T3 & regions from invariant sets by grid operations \ref{it:S1} \\
+C, Lem.~\ref{C-lem:region-cascade} & T3 & at given fields and invariant sets \ref{it:S1} \\
+C, Def.~\ref{C-def:step-weights} & T3 & $E^{(n)}_0$, $z^{(n)}$ with box counts and $g_{{\Bx},n}$ \ref{it:S3} \\
+C, Thm.~\ref{C-thm:step-identity} & T3 & Lemma~\ref{lem:box-step-identity} with \ref{it:F5} \ref{it:S3} \\
+C, Prop.~\ref{C-prop:boundary-change} & T3 & edgewise equivariant ${\Psi}_{n+1}$; Jacobian per box bond \ref{it:S4} \\
+C, Def.~\ref{C-def:step-operation} & T3 & restricted forms \ref{it:S5} \\
+C, Def.~\ref{C-def:component-weight} & T3 & restricted forms, box components \ref{it:S2}, \ref{it:S5} \\
+C, Lem.~\ref{C-lem:component-weight} & T3 & \ref{it:S5}; separation of components \ref{it:S2} \\
+C, Lem.~\ref{C-lem:component-cut} & T3 & cut walks with invariant parameters \ref{it:S5} \\
+C, Lem.~\ref{C-lem:change-terms} & T3 & \ref{it:S4} \\
+C, Thm.~\ref{C-thm:step-density} & T3 & \ref{it:S8}: torus coefficients, $F_{n+1}$ with $A_{\Bx}$, $E_0^{\Bx}$ \\
+C, Thm.~\ref{C-thm:collected-step} & T3 & box setting; interior terms those of the torus \ref{it:S7} \\
+C, Def.~\ref{C-def:inner-integral} & T3 & \ref{it:S6} \\
+C, Lem.~\ref{C-lem:inner-mean} & T3 & torus distance sums at the invariant mean \ref{it:S6} \\
+C, Lem.~\ref{C-lem:localised-mean} & T3 & \ref{it:S6} \\
+C, Lem.~\ref{C-lem:tail-potentials} & T3 & \ref{it:S6} \\
+C, Lem.~\ref{C-lem:mean-admissible} & T3 & \ref{it:S6} \\
+C, Prop.~\ref{C-prop:inner-background} & T3 & \ref{it:S6}, determinant \ref{it:F4} \\
+C, Prop.~\ref{C-prop:inner-pairs} & T3 & \ref{it:S6}, invariant substitutions \ref{it:F6} \\
+C, Lem.~\ref{C-lem:boundary-geometry} & T3 & geometry and counts of invariant sets \ref{it:S1}, \ref{it:F7} \\
+C, Prop.~\ref{C-prop:inner-exponent} & T3 & \ref{it:S6} \\
+C, Prop.~\ref{C-prop:step-r-family} & T3 & \ref{it:S7} \\
+C, Cor.~\ref{C-cor:step-r-invariance} & T3 & (ii) with the identity as the grid map \ref{it:S7}; covariance under isometries: for the families of the torus only \\
+C, Lem.~\ref{C-lem:step-term} & T3 & \ref{it:S3}--\ref{it:S8} \\
+C, Def.~\ref{C-def:treated-components} & T3 & invariant components; one meeting a wall is mapped to itself (Section~\ref{sec:operation-wall}) \\
+C, Def.~\ref{C-def:cascade} & T3 & products of tests per box cube \ref{it:B2} \\
+C, Def.~\ref{C-def:preparatory-tests} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Prop.~\ref{C-prop:preparatory} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:stage-coordinates} & T3 & Jacobians per box coarse bond \ref{it:O2}, \ref{it:F5} \\
+C, Lem.~\ref{C-lem:stage-invariance} & T3 & invariant gauge groups of the stages; Haar measures per box site \ref{it:O1} \\
+C, Prop.~\ref{C-prop:free-data} & C & Lemma~\ref{lem:operation-wall}: cocycle argument, coordinates off the walls \\
+C, Lem.~\ref{C-lem:axial-poincare} & C & applied to $P^{+}$ in coordinates of $R_X$ (Lemma~\ref{lem:operation-wall}) \\
+C, Lem.~\ref{C-lem:box-gauges} & C & applied to $P^{+}$, sweeps off the walls (Lemma~\ref{lem:operation-wall}) \\
+C, Def.~\ref{C-def:box-background} & C & trees $G_r$, $r {\in} R_X$, for $P^{+}$ (Lemma~\ref{lem:operation-wall}) \\
+C, Prop.~\ref{C-prop:box-general} & C & Lemma~\ref{lem:operation-wall} \\
+C, Prop.~\ref{C-prop:box-background} & C & Lemma~\ref{lem:operation-wall} \\
+C, Def.~\ref{C-def:box-fluctuation} & C & Lemma~\ref{lem:trees-wall} \\
+C, Def.~\ref{C-def:box-weight} & T3 & mean over $R_X$ (Lemma~\ref{lem:operation-wall}); weights per box bond \ref{it:O1} \\
+C, Lem.~\ref{C-lem:r-normalisation} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Prop.~\ref{C-prop:box-denominator} & T3 & normalisation with box counts, determinant on the box variables \ref{it:O1}; tree $G_r$ (Lemma~\ref{lem:operation-wall}) \\
+C, Prop.~\ref{C-prop:wilson-terms} & T3 & action of the box plaquettes \ref{it:B2}, \ref{it:O1} \\
+C, Def.~\ref{C-def:r-operation} & T3 & gauge groups per box site, mean over $R_X$ \ref{it:O1}, Lemma~\ref{lem:operation-wall} \\
+C, Lem.~\ref{C-lem:r-decomposition} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:r-integrals} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:relic-reach} & T3 & geometry of invariant sets \ref{it:S1} \\
+C, Lem.~\ref{C-lem:labels-separated} & T3 & geometry of invariant sets \ref{it:S1} \\
+C, Lem.~\ref{C-lem:separated-count} & T3 & counts in the box \ref{it:F7} \\
+C, Lem.~\ref{C-lem:box-slice} & C & Lemma~\ref{lem:operation-wall} \\
+C, Lem.~\ref{C-lem:r-term} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:box-cutoffs} & T3 & tree $G_r$, $r {\in} R_X$ (Lemma~\ref{lem:operation-wall}) \\
+C, Lem.~\ref{C-lem:box-tests} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:box-mean} & C & bounds per $r$, mean over $R_X$ (Lemma~\ref{lem:operation-wall}) \\
+C, Def.~\ref{C-def:history} & T3 & box histories are histories of the torus, $r {\in} R_X$ (Section~\ref{sec:induction}) \\
+C, Thm.~\ref{C-thm:r-operation} & T3 & \ref{it:O1}--\ref{it:O5}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+C, Prop.~\ref{C-prop:r-local-terms} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Def.~\ref{C-def:component-factor} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:component-factor-monotone} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:fluctuation-factor} & T3 & Gaussian on the box outer variables \ref{it:O1} \\
+C, Lem.~\ref{C-lem:gauge-fixing-weight} & T3 & per box site \ref{it:O1} \\
+C, Lem.~\ref{C-lem:step-component-factor} & T3 & large-field factors per box cube, box components \ref{it:O3}, \ref{it:O1} \\
+C, Def.~\ref{C-def:relative-factor} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:step-relative-factor} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:stage-measure} & T3 & Jacobians per box coarse bond \ref{it:O2}, \ref{it:F5} \\
+C, Lem.~\ref{C-lem:tree-loops} & C & Lemma~\ref{lem:trees-wall} \\
+C, Lem.~\ref{C-lem:box-tree-values} & C & Lemma~\ref{lem:trees-wall}, constants by absolute factors \\
+C, Prop.~\ref{C-prop:operation-failures} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:untreated-factor} & T3 & large-field factors per box cube, box components \ref{it:O3}, \ref{it:O1} \\
+C, Lem.~\ref{C-lem:step-components} & T3 & large-field factors per box cube, box components \ref{it:O3}; $200s_{n+1} {\leqslant} {\ell}_{\mathbb T}$ on the unfolding \\
+C, Lem.~\ref{C-lem:second-class-factor} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Prop.~\ref{C-prop:large-field-factors} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Prop.~\ref{C-prop:summed-factors} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Def.~\ref{C-def:derived-terms} & T3 & box version without (iv)--(vi), which hold for the torus families \ref{it:S7} \\
+C, Lem.~\ref{C-lem:collected-terms} & T3 & \ref{it:S7}; parts (iv), (v) for the families of the torus only \\
+C, Cor.~\ref{C-cor:second-family-background} & T3 & coefficient of the collected family enters through the near function: Corollary~\ref{cor:box-near-function} for ${\mathbf E}^{\mathrm{inv}}_c$ with the torus coefficient \ref{it:S7} \\
+C, Lem.~\ref{C-lem:local-density-seeds} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Lem.~\ref{C-lem:step-gluing} & T3 & invariant constructions, products over box components \ref{it:S2} \\
+C, Lem.~\ref{C-lem:region-components} & T3 & box components \ref{it:S2} \\
+C, Lem.~\ref{C-lem:step-weight-components} & T3 & box components \ref{it:S2} \\
+C, Lem.~\ref{C-lem:weight-locality} & T3 & locality within the sector \ref{it:F6} \\
+C, Lem.~\ref{C-lem:inner-locality} & T3 & locality within the sector \ref{it:F6} \\
+C, Lem.~\ref{C-lem:step-constant-locality} & T3 & sum over box cubes \ref{it:B2} \\
+C, Lem.~\ref{C-lem:boundary-potential-locality} & T3 & locality within the sector \ref{it:F6} \\
+C, Prop.~\ref{C-prop:step-locality} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Def.~\ref{C-def:lower-cells} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Def.~\ref{C-def:term-pieces} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Lem.~\ref{C-lem:term-pieces} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Lem.~\ref{C-lem:kept-pieces} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Lem.~\ref{C-lem:piece-domain} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5}; (iv) for the families of the torus only \\
+C, Def.~\ref{C-def:wilson-part} & T3 & action of the box plaquettes \ref{it:B2} \\
+C, Lem.~\ref{C-lem:wilson-part} & T3 & action of the box plaquettes \ref{it:B2} \\
+C, Def.~\ref{C-def:left-behind} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5}, \ref{it:O1}, \ref{it:O2} \\
+C, Cor.~\ref{C-cor:left-behind-pairs} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Prop.~\ref{C-prop:lower-scale-chain} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5}; smoothness at given pairs \ref{it:T1} \\
+C, Cor.~\ref{C-cor:assigned-terms} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5}; (iii) for the families of the torus only \\
+C, Lem.~\ref{C-lem:operation-gluing} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Prop.~\ref{C-prop:operation-locality} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Lem.~\ref{C-lem:numbers-form} & T3 & constants per box cube \ref{it:B2}; trivial index with ${\Omega}_{n+1} = {\Lambda}_{n+1} = {\mathbb T}$ invariant \\
+C, Lem.~\ref{C-lem:treated-coupling} & T3 & couplings $g_{{\Bx},j}$ following the torus coefficients; ${\bar b}$ as in the Core \\
+C, Lem.~\ref{C-lem:operation-tests} & T3 & \ref{it:O1}, \ref{it:O2} \\
+C, Def.~\ref{C-def:component-measure} & T3 & measures per box bond \ref{it:O1}; trees $T^r_0$ (Lemma~\ref{lem:trees-wall}) \\
+C, Lem.~\ref{C-lem:wilson-tail} & T3 & action of the box plaquettes \ref{it:B2} \\
+C, Lem.~\ref{C-lem:step-factors-component} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Def.~\ref{C-def:component-cost} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Prop.~\ref{C-prop:lumped-real} & T3 & large-field factors per box cube, box components \ref{it:O3}, \ref{it:O1} \\
+C, Lem.~\ref{C-lem:old-region-factor} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Lem.~\ref{C-lem:component-cost} & T3 & counts in the box \ref{it:F7}, \ref{it:O2} \\
+C, Cor.~\ref{C-cor:component-integral} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Prop.~\ref{C-prop:wilson-local-complex} & T3 & action of the box plaquettes \ref{it:B2} \\
+C, Lem.~\ref{C-lem:wilson-configurations} & T3 & at given pairs \ref{it:T1} \\
+C, Lem.~\ref{C-lem:wilson-tail-complex} & T3 & action of the box plaquettes \ref{it:B2} \\
+C, Prop.~\ref{C-prop:component-integral-complex} & T3 & large-field factors per box cube, box components \ref{it:O3}, \ref{it:O1} \\
+C, Lem.~\ref{C-lem:lumped-oscillation} & T3 & measures per box bond and site, box counts \ref{it:O1} \\
+C, Lem.~\ref{C-lem:component-hypotheses} & T3 & large-field factors per box cube, box components \ref{it:O3} \\
+C, Prop.~\ref{C-prop:lumped-rotations} & T3 & large-field factors per box cube, box components \ref{it:O3}, \ref{it:O1} \\
+C, Lem.~\ref{C-lem:operation-seeds} & T3 & box components and polymers; isometry covariance only for the torus families \ref{it:O5} \\
+C, Thm.~\ref{C-thm:inductive} & T3 & Section~\ref{sec:induction}: (i), (ii) as in the Core; (iii) Lemma~\ref{lem:box-variation} \\
+C, Def.~\ref{C-def:system-family} & T3 & couplings of the box \ref{it:T1} \\
+C, Prop.~\ref{C-prop:coupling-continuity} & T3 & box families: Lemma~\ref{lem:box-step-terms}(v); coefficients: those of the torus \\
+C, Cor.~\ref{C-cor:totals} & T3 & from Lemma~\ref{lem:box-variation} \\
+C, Lem.~\ref{C-lem:cell-energy} & D & used in the proof of Core, Theorem~\ref{C-thm:inductive}(iii) for the torus family; the wall part is Lemma~\ref{lem:box-variation} \\
+\end{longtable}
+
+\subsection{Results of the Main Paper and the Supplement}\label{app:rerun-paper}
+
+\begin{longtable}{@{}p{0.27\textwidth}@{\quad}c@{\quad}p{0.6\textwidth}@{}}
+Result & Kind & Places where the sector differs, and their handling \\[0.3em]
+\endhead
+P, Def.~\ref{P-def:loop-ensemble} & T3 & box ensembles (Section~\ref{sec:loops-in-box}) \\
+P, Thm.~\ref{P-thm:main} & T3 & Theorem~\ref{thm:box-continuum} for box ensembles \\
+P, Cor.~\ref{P-cor:symmetries} & T3 & box symmetries: Corollary~\ref{cor:box-symmetries}(i) \\
+P, Cor.~\ref{P-cor:reflection-positivity} & T3 & mid-plane reflections of the box: Corollary~\ref{cor:box-symmetries}(ii) \\
+P, Thm.~\ref{P-thm:non-gaussian} & T3 & Theorem~\ref{thm:box-non-gaussian} (Section~\ref{sec:box-non-gaussianity}) with the witness ${\mathfrak Y}_{\Bx}$ \\
+P, Def.~\ref{P-def:tube} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:tube-couplings} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Def.~\ref{P-def:tube-parameters} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:tube-cubes} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:tube-thresholds} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Thm.~\ref{P-thm:densities} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Def.~\ref{P-def:soft-test-function} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:soft-decomposition} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Def.~\ref{P-def:depth} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:depth} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Def.~\ref{P-def:construction} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Prop.~\ref{P-prop:construction-admissible} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Def.~\ref{P-def:stopping-index} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Lem.~\ref{P-lem:stopping-index} & T3 & the construction of Theorem~\ref{thm:box} on the box, couplings following the torus coefficients \\
+P, Thm.~\ref{P-thm:coupling-flow} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Lem.~\ref{P-lem:invariant-forms} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Lem.~\ref{P-lem:zero-coupling-family} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Lem.~\ref{P-lem:infinite-volume} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Prop.~\ref{P-prop:coefficients} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Thm.~\ref{P-thm:one-loop-window} & D & coefficients in infinite volume; the box uses the same numbers \\
+P, Lem.~\ref{P-lem:word-norm} & T3 & the first step with the loop on the sector: \ref{it:B1}--\ref{it:B6}, Sections~\ref{sec:small-field}--\ref{sec:step} \\
+P, Def.~\ref{P-def:dressed-loop} & T3 & the first step with the loop on the sector: \ref{it:B1}--\ref{it:B6}, Sections~\ref{sec:small-field}--\ref{sec:step} \\
+P, Lem.~\ref{P-lem:tail-to-sum} & T3 & the first step with the loop on the sector: \ref{it:B1}--\ref{it:B6}, Sections~\ref{sec:small-field}--\ref{sec:step} \\
+P, Thm.~\ref{P-thm:inductive-step} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Cor.~\ref{P-cor:dressed-every-step} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:background-averages} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:step-identity} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:outer-conditional} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:word-expansion} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:tensor-size} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:tensor-parity} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:tensor-members} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:marked-polymers} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:marked-size} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Def.~\ref{P-def:groups-of-step} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:regrouping} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:coarse-cubes} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:group-covering} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:cube-set-sizes} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:tree-bound} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:group-weight} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:rooted-sums} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Thm.~\ref{P-thm:size-bound} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:new-insertions} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Cor.~\ref{P-cor:production-bound} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:new-deviation} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:carried-real} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:space-inclusion} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:complexified-covariance} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:gauge-reduction} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:one-carried} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:carried-sup} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:regions} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:interior-constituents} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Def.~\ref{P-def:interior-groups} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:interior-groups} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:region-attached} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:collar-size} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:collar-count} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:collar-groups} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:outer-transport} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:anchor-extension} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:core-pairs} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Prop.~\ref{P-prop:old-regions} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:label-locality} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:cross-wrapping} & T3 & the inductive class on the sector: Sections~\ref{sec:small-field}--\ref{sec:operation}; species as in the main paper \ref{it:W4}; clause (vi) and Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:period-points} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Def.~\ref{P-def:amplitude} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Lem.~\ref{P-lem:root-bound} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Lem.~\ref{P-lem:locality} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Lem.~\ref{P-lem:torus-condition} & T3 & with Lemma~\ref{lem:box-margin} for the walls \\
+P, Lem.~\ref{P-lem:pair-norm} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Lem.~\ref{P-lem:action-two-tori} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Prop.~\ref{P-prop:torus-consistency} & T3 & Proposition~\ref{prop:box-consistency} \\
+P, Lem.~\ref{P-lem:reference-gas-term} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Lem.~\ref{P-lem:coefficients} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Def.~\ref{P-def:r-coefficients} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Def.~\ref{P-def:step-factor} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Thm.~\ref{P-thm:flat-part} & T3 & \ref{it:W1} \\
+P, Prop.~\ref{P-prop:r-flat-part} & T3 & \ref{it:W1} \\
+P, Cor.~\ref{P-cor:remainder-sum} & T3 & \ref{it:W2} \\
+P, Def.~\ref{P-def:normalisation} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Prop.~\ref{P-prop:normalisation-structure} & T3 & box consistency and flat part: Lemma~\ref{lem:box-margin}, Proposition~\ref{prop:box-consistency}, \ref{it:W1}, \ref{it:W2} \\
+P, Thm.~\ref{P-thm:stopping-identity} & T3 & \ref{it:W3} \\
+P, Lem.~\ref{P-lem:coarse-loop} & T3 & stopping identity and uniform bound on the box: \ref{it:W3} \\
+P, Cor.~\ref{P-cor:background-stopping} & T3 & stopping identity and uniform bound on the box: \ref{it:W3} \\
+P, Prop.~\ref{P-prop:large-field-weight} & T3 & stopping identity and uniform bound on the box: \ref{it:W3} \\
+P, Lem.~\ref{P-lem:cross-total} & T3 & stopping identity and uniform bound on the box: \ref{it:W3} \\
+P, Lem.~\ref{P-lem:term-bound} & T3 & stopping identity and uniform bound on the box: \ref{it:W3} \\
+P, Thm.~\ref{P-thm:uniform-bound} & T3 & \ref{it:W3} \\
+P, Lem.~\ref{P-lem:shared-parameters} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:galerkin} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:local-defect} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:shell-reduction} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Thm.~\ref{P-thm:walk-difference} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:matched-decomposition} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:old-component} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Cor.~\ref{P-cor:unmatched-old} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:soft-shells} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:minimiser-distance} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Cor.~\ref{P-cor:tested-quantities} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Thm.~\ref{P-thm:lf-comparison} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:stopping-shells} & T3 & two runs on the sector: \ref{it:W5} \\
+P, Thm.~\ref{P-thm:cauchy} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:exponent-difference} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:classical-depth} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:direct-bounds} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:coupling-differences} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:recursion-solution} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:recent-groups} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:trivial-pair} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Prop.~\ref{P-prop:young-pairs} & T3 & Cauchy estimate on the sector: \ref{it:W5} \\
+P, Lem.~\ref{P-lem:lattice-invariance} & T3 & Lemma~\ref{lem:box-reflection-positivity} (Section~\ref{sec:box-reflection-positivity}) \\
+P, Lem.~\ref{P-lem:lattice-reflection-positivity} & T3 & Lemma~\ref{lem:box-reflection-positivity} (Section~\ref{sec:box-reflection-positivity}), one fixed hyperplane through sites \\
+P, Prop.~\ref{P-prop:nonvanishing} & T3 & Corollary~\ref{cor:box-symmetries}(iii) \\
+P, Prop.~\ref{P-prop:growth-bound} & T3 & Corollary~\ref{cor:box-symmetries}(iii) \\
+P, Prop.~\ref{P-prop:reflection-products} & T3 & Corollary~\ref{cor:box-symmetries}(iii), reflections ${\rho}_{\mu}$ \\
+P, Lem.~\ref{P-lem:witness-counts} & T3 & replaced by Lemma~\ref{lem:box-witness} (Section~\ref{sec:box-non-gaussianity}) \\
+P, Prop.~\ref{P-prop:gaussian-models} & T3 & Lemma~\ref{lem:box-witness}(i), without translation invariance \\
+P, Prop.~\ref{P-prop:normalisations-drop-out} & T3 & Lemma~\ref{lem:box-witness}(ii); limits and nonvanishing from Theorem~\ref{thm:box-continuum} and Corollary~\ref{cor:box-symmetries} \\
+P, Lem.~\ref{P-lem:free-field} & T3 & Lemma~\ref{lem:box-free-field} (Section~\ref{sec:box-non-gaussianity}): images with signs, Dirichlet resolvent in ${\mu}$ \\
+P, Lem.~\ref{P-lem:stopping-sizes} & T3 & stopping step of the box \ref{it:W3}, remainders \ref{it:W2} \\
+P, Lem.~\ref{P-lem:pair-stopping} & T3 & local; box counts \\
+P, Thm.~\ref{P-thm:pair-terms} & T3 & Section~\ref{sec:box-non-gaussianity}, common bound ${\bar\sigma}$ in the place of translation equalities \\
+P, Prop.~\ref{P-prop:shape-stopping} & T3 & weights $n^{\Bx}$, moduli summing to $8$ \\
+P, Prop.~\ref{P-prop:insertions-cancel} & T3 & agreement with ${\tau}$ the identity; classes of the ball about a traversal summed by Lemma~\ref{lem:box-witness}(iv) \\
+P, Lem.~\ref{P-lem:lasso} & T3 & lassos from $o_1$ conjugated to $o$; Lemma~\ref{lem:box-witness}(iii), no stationarity \\
+P, Lem.~\ref{P-lem:flat-fields} & T3 & flat fields of the box are gauge-trivial, ${\theta} = 0$ \\
+P, Lem.~\ref{P-lem:fluctuation-part} & T3 & sum over the $16$ images, each at distance at least $t$ \\
+P, Lem.~\ref{P-lem:flux-norm} & T3 & sum over the images, factor $16$ \\
+P, Prop.~\ref{P-prop:flat-covariance} & T3 & trivial flat field, Lemma~\ref{lem:box-free-field}; images bounded by Cauchy--Schwarz, $\lambda$-term of order ${\lambda}^{1/2}$ (enough since $p_{\lambda} > 6r$); (ii) with factor $4$ \\
+P, Lem.~\ref{P-lem:integration-by-parts} & T3 & Haar measure of the box stopping lattice \\
+P, Lem.~\ref{P-lem:density-rest} & T3 & box families (Lemma~\ref{lem:box-step-terms}) and Lemma~\ref{lem:box-variation} \\
+P, Lem.~\ref{P-lem:tree-gauge} & T3 & tree of the box, $h = 1$ \\
+P, Prop.~\ref{P-prop:near-flat} & T3 & $W' = 1$, $c = 0$, $j = d_{\mathfrak g}$; ${\mathcal Z} {\cap} E = 0$ \\
+P, Prop.~\ref{P-prop:ibp-error} & T3 & as in the main paper on the box \\
+P, Prop.~\ref{P-prop:flux-moments} & T3 & ${\Psi}_3 - {\Psi}_2 {\geqslant} 3c_{O,{\Bx}}{\bar g}^2$ \\
+S, Def.~\ref{S-def:level-functionals} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Cor.~\ref{S-cor:one-step} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:full-space-form} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+P, Lem.~\ref{P-lem:infinite-volume} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:second-order-vanishing} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:one-loop-lipschitz} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:coercive-step} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:alias-summability} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:level-lift} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:level-sums} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:zero-order-family} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:infrared} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:naive-continuum} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:angular-coefficient} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:top-representation} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:gauge-parameter} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:top-taylor} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Prop.~\ref{S-prop:one-loop-window} & D & coefficients at zero coupling, momentum space; the numbers of the main paper \\
+S, Lem.~\ref{S-lem:band-two-cubes} & T3 & test functions at the sector averages: \ref{it:B1}--\ref{it:B6} \\
+S, Lem.~\ref{S-lem:band-deviation} & T3 & test functions at the sector averages: \ref{it:B1}--\ref{it:B6} \\
+S, Lem.~\ref{S-lem:band-old-tests} & T3 & test functions at the sector averages: \ref{it:B1}--\ref{it:B6} \\
+S, Prop.~\ref{S-prop:attached} & T3 & large-field factors on the sector: \ref{it:O3} \\
+S, Def.~\ref{S-def:letters} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Lem.~\ref{S-lem:letter-pieces} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Prop.~\ref{S-prop:ensemble-operation} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Lem.~\ref{S-lem:marked-seeds} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Lem.~\ref{S-lem:piece-locality} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Def.~\ref{S-def:letter-parts} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Prop.~\ref{S-prop:operation-groups} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Lem.~\ref{S-lem:operation-mark-weights} & T3 & the operation with a loop ensemble on the sector: Section~\ref{sec:operation}, Lemmata~\ref{lem:operation-wall} and~\ref{lem:trees-wall} \\
+S, Def.~\ref{S-def:equal-data} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:minimiser-near-point} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:average-curvature} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:average-lift} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:artefact-variation} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:artefact-minimiser} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:holder-landau} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:chart-source} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Prop.~\ref{S-prop:core-minimisers} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Cor.~\ref{S-cor:core-minimisers-support} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Cor.~\ref{S-cor:core-tested} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Lem.~\ref{S-lem:two-constants-real} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-minima} & T3 & two runs at equal data on the sector: minimisers at given data \ref{it:T1}, restricted operators \ref{it:W5} \\
+S, Def.~\ref{S-def:two-run-step} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:two-run-parameter-operators} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:moved-average} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:two-run-linearising} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-gradients} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-parameter-fields} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:localised-artefact} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-remainder} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Def.~\ref{S-def:interpolated-data} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:interpolated-activities} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-fluctuation-integrals} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:scale-constituents} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Def.~\ref{S-def:close-old-families} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-potentials} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-step} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:two-run-recursion} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:theorem-two-pullback} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:second-family-pullback} & T3 & fine action of two runs on the sector \ref{it:W5} \\
+S, Def.~\ref{S-def:matched-terms} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:matched-terms} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:quantitative-tools} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Def.~\ref{S-def:close-densities} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-density-step} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:two-run-free-data} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-density-operation} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:young-constants} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-stopping} & T3 & densities of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:matched-intervals} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Def.~\ref{S-def:matched-groups} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:loop-pull-back} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:carried-differences} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:two-run-loop-step} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Lem.~\ref{S-lem:loop-recursion} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+S, Prop.~\ref{S-prop:dressed-loops-two-runs} & T3 & dressed loops of two runs on the sector \ref{it:W5} \\
+\end{longtable}
+\endappendix
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

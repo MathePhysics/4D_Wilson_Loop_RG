@@ -61,7 +61,7 @@
 \maketitle
 
 \begin{abstract}
-A chessboard estimate gives a bound on the renormalised Wilson loop functions independent of the period of the torus. After taking the continuum limit on each torus we obtain a common subsequence of periods for all admissible ensembles in $\mathbb R^4$. The limits are reflection positive and invariant under signed permutations of the axes. For two ensembles separated by a coordinate hyperplane we bound the variation as they move apart along the normal. Using the comparison of two lattices on a common grid we extend every such limit continuously to disjoint rigid placements of the loops. The extension is invariant under simultaneous Euclidean motions and reflection positive for every hyperplane. In particular the difference for two congruent admissible ensembles tends to zero along the full sequence of periods. Every limit has nonzero connected correlations for small parallel squares. The associated Hilbert space carries a positive-energy representation of the Poincar\'e group. For a sufficiently small elementary square the squared norm of the insertion diverges at least logarithmically as it approaches the reflection plane. Smearing in time with Gevrey test functions gives a Poincar\'e covariant local net of von Neumann algebras, nontrivial in every double cone.
+A chessboard estimate gives a bound on the renormalised Wilson loop functions independent of the period of the torus. After taking the continuum limit on each torus we obtain a common subsequence of periods for all admissible ensembles in $\mathbb R^4$. The limits are reflection positive and invariant under signed permutations of the axes. For two ensembles separated by a coordinate hyperplane we bound the variation as they move apart along the normal. Using the comparison of two lattices on a common grid we extend every such limit continuously to disjoint rigid placements of the loops. The extension is invariant under simultaneous Euclidean motions and reflection positive for every hyperplane. In particular the difference for two congruent admissible ensembles tends to zero along the full sequence of periods. Every limit has nonzero connected correlations for small parallel squares. The associated Hilbert space carries a positive-energy representation of the Poincar\'e group. For a sufficiently small elementary square the squared norm of the insertion diverges at least logarithmically as it approaches the reflection plane. Smearing in time with Gevrey test functions gives a Poincar\'e covariant local net of von Neumann algebras, nontrivial in every double cone. By choosing boundary conditions on two distant time faces we obtain a subsequential limit with inverse-square decay of connected correlations and a unique translation-invariant vacuum up to phase.
 \end{abstract}
 
 \section{The Result}\label{sec:result}
@@ -169,7 +169,18 @@ Section~\ref{sec:nontrivial} proves the theorem and identifies the second differ
 Fix any extension $\mathcal W$ constructed in Theorem~\ref{thm:euclidean}. On the vacuum sector of Section~\ref{sec:proof-locality} the smeared Wilson loop insertions of Section~\ref{sec:time-smearing} and their Poincar\'e transforms generate a Haag--Kastler net of von Neumann algebras on double cones in Minkowski space. The net is isotone, local and covariant under a strongly continuous unitary representation of the proper orthochronous Poincar\'e group. The joint translation spectrum lies in the closed forward light cone. The Poincar\'e-invariant vacuum vector $\Omega$ is cyclic for the global algebra. Every double cone has non-scalar observables.
 \end{theorem}
 
-Uniqueness of the translation-invariant unit vector up to phase remains open.
+By choosing the fields on two distant time faces we can obtain decay of correlations with the same loop normalisations.
+
+\begin{theorem}[Decay of Correlations]\label{thm:cluster-decay}
+There are boundary conditions on cylinders with periodic spatial directions, with both time faces receding to infinity, for which the normalised Wilson loop functions have a common subsequential limit $\mathcal W_*$ on all disjoint placed lists. For fixed lists $X,Y$ and large $\abs y$,
+\begin{equation}\label{eq:cluster-decay}
+    \abs{\mathcal W_*(X\cup(Y+y))-\mathcal W_*(X)\mathcal W_*(Y)}
+       \leq C_{X,Y}\abs y^{-2}\;.
+\end{equation}
+The limit is continuous in the placements, invariant under Euclidean motions and reflection positive. It satisfies \eqref{eq:square-limits} with the same $m_\pi$. The associated Haag--Kastler net has the properties of Theorem~\ref{thm:haag-kastler} and its translation-invariant vacuum is unique up to phase.
+\end{theorem}
+
+We first draw the boundary fields from a suitable distribution and then use the Wilson law in the interior with those fields fixed. For any prescribed countable family, in particular all native lists, deterministic boundary fields suffice. In Section~\ref{sec:cluster} we obtain such limits as the components of each periodic limit \eqref{eq:rotated-limit}. Whether the latter already consists of a single component remains open.
 
 \section{The Normalisation on a Torus}\label{sec:box-symmetry}
 
@@ -1505,6 +1516,178 @@ Restrict the representation of Theorem~\ref{thm:poincare} and the net of Theorem
 \end{proof}
 
 At strictly positive Euclidean time differences one recovers the spatial loop correlations by inserting the heat factors and taking nonnegative approximate identities of integral one. The positive times make the block sums absolutely convergent uniformly in the widths.
+
+\section{Decay of Correlations}\label{sec:cluster}
+
+Fix a periodic limit $\mathcal W$ as in \eqref{eq:rotated-limit}. We shall write
+\begin{equation}\label{eq:cluster-mixture}
+    \mathcal W(X)=\int_\Xi\mathcal W_\xi(X)\,\dd\rho(\xi)
+\end{equation}
+with $\rho$ a probability of full support on a compact metrisable space $\Xi$. Each component satisfies Theorem~\ref{thm:cluster-decay}, with the bound in \eqref{eq:cluster-decay} uniform in $\xi$ and locally uniform in the placements. The connected correlation of the periodic limit therefore tends to the covariance of the two component means.
+
+Let $P$ project onto $\mathcal H_0=\ker H$. For a list $X$ in a ball of radius $r$ about the origin and $a>r$ put
+\[
+    B_a(X)=A_{2a}(\tau_a X)\;,\qquad D_X=P B_a(X)|_{\mathcal H_0}\;.
+\]
+We extend both maps by linearity. By Proposition~\ref{prop:interval-insertions}, $D_X$ is independent of $a$ and of translations of $X$, since the empty intervals and spatial translations act trivially on $\mathcal H_0$. Also $D_{\Theta X}=D_X^*$ and $D_X\Omega=P[X]$ for positive-time $X$. We first estimate the error in replacing the time evolution between two lists by $P$.
+
+\subsection{Small Positive Energies}
+
+Write $Q_\lambda=\mathbf 1_{[0,\lambda)}(H)$. The operators $Q_\lambda v_X=e^{aH}Q_\lambda B_a(X)|_{\mathcal H_0}$ are independent of $a$ and consistent under restriction. We use $v_X$ only with bounded energy projections. For the boost and rotation of Section~\ref{sec:rapidity} the operator
+\[
+    F(s+i\theta)=Q_\lambda e^{isK}v_{R_\theta X} e^{-isK}|_{\mathcal H_0}
+\]
+is weakly entire, of period $2\pi i$, and has norm at most $C\exp(a\lambda e^{\abs s})$. Indeed boosts preserve $\mathcal H_0$ and only energies below $\lambda e^{\abs s}$ are needed after $v_{R_\theta X}$, by the cone bound. The interval norms are bounded on the compact rotation orbit. The matrix elements against vectors in $Q_\lambda\mathcal H$ are \eqref{eq:complex-boost} with $X$ in place of $C$. The proof applies with $r$ in place of $r\abs{\sin\theta}$ since all rotations lie in $\abs{x_0}<a$. On any compact interval of rapidities both vectors lie in $\operatorname{ran}T(b)$ for a common $b>a\sup_s e^{\abs s}$, as required there.
+
+With $P$ in place of $Q_\lambda$ the bound is constant, so Liouville's theorem gives $D_{R_\theta X}=D_X$. For $0<\lambda<1/8$ take the Laurent coefficients in $e^{s+i\theta}$ on the circles of radii $\lambda^{-1}$ and $\lambda$. Those of orders $\pm j$, $j\geq1$, have norms at most $Ce^a\lambda^j$. Subtract the values at two points on the unit circle and sum. Every element of $\mathrm{SO}(4)$ is a product of a bounded number of rotations mixing time and space, since a spatial plane rotation is conjugate to one of these by a quarter turn. The radius stays fixed throughout. Thus $D_{RX}=D_X$ and
+\[
+    \norm{Q_\lambda(v_{RX}-v_X)}\leq C_X\lambda
+\]
+uniformly in $R\in\mathrm{SO}(4)$.
+
+For a unit vector $\psi\in\mathcal H_0$ put $w=\int B_a(RX)\psi\,\dd R$, with Haar probability on $\mathrm{SO}(4)$. For $t>2a$ and spatial translation $S(z)$ we have
+\[
+    \langle w,T(t-2a)S(z)w\rangle=f\bigl(\sqrt{t^2+\abs z^2}\bigr)\;,\qquad
+    f(t)=\langle w,T(t-2a)w\rangle\;.
+\]
+Indeed the left side averages $\langle\psi,D_{\Theta RX\cup(\tau_t R'X+z)}\psi\rangle$ over independent rotations. Rotating the displacement by $O$ multiplies $R,R'$ on the left by $\theta O\theta,O$ respectively. The cone bound justifies two derivatives and bounds the negative spatial Laplacian at zero by $f''(t)$. Thus $-3f'(t)/t\leq f''(t)$, so $t^3(-f'(t))$ decreases. Its value at $2a+1$ is bounded by $C_a\norm w^2$. Integration to infinity gives $f(t)-\norm{Pw}^2\leq C_Xt^{-2}$ for $t\geq2a+1$. Taking $t=2a+\lambda^{-1}$ we get $\norm{(Q_\lambda-P)w}\leq C_X\lambda$. Since the average of $Q_\lambda v_{RX}\psi$ is $e^{aH}Q_\lambda w$, the rotation estimate yields $\norm{(Q_\lambda-P)v_X}\leq C_X\lambda$.
+
+Integrating the squared spectral bound against $t e^{-t\lambda}\,\dd\lambda$ and using $\norm{B_a(X)}^2$ above $1/8$ gives $\norm{T(t/2)(1-P)B_a(X)P}\leq C_X/t$ for $t\geq1$. For $X,Y$ in the ball and $t>2a$,
+\[
+    D_{X\cup\tau_t Y}-D_XD_Y
+      =P B_a(X)(1-P)T(t-2a)B_a(Y)|_{\mathcal H_0}\;.
+\]
+Split the intervening time equally, use the bound also for $B_a(X)^*=B_a(\Theta X)$ and rotate the separation. For large $\abs y$ this gives
+\begin{equation}\label{eq:cluster-op}
+    \norm{D_{X\cup(Y+y)}-D_XD_Y}\leq C_{X,Y}\abs y^{-2}\;.
+\end{equation}
+All constants are uniform on compact sets of disjoint placements within each list. Exchanging the lists proves that the $D_X$ commute.
+
+\subsection{Local Averages of Lattice Insertions}\label{sec:cluster-averages}
+
+A product of two distant copies of an insertion is controlled by reflection, but the square of a single copy need not have bounded expectation. We approximate each insertion by a bounded function of the links in its cell, with an error small in the chessboard estimate.
+
+Take $K=K_j$ as in \eqref{eq:rotated-limit}. For a finite family of lists fix a large cell of side $b=uL^v$ with the lists near its centre, at distance at least $b/3$ from its boundary. Write $I_K(X)$ for the lattice insertion of $X$ in \eqref{eq:rotated-limit}. For a cell test $F$ let $Q_K(F)$ be the sixteenth root of the expectation of its sixteen reflected copies on the cube of side $2b$. Write $Q_{S,K}(F)$ for the corresponding root on the large cube of side $S=T_{s_k}$. For tests in distinct cells the absolute expectation of their product is bounded by the product of their $Q_{S,K}$, pulling each back by the corresponding reflection with conjugation. Indeed apply trace H\"older with exponent $S/b$ in one direction, grouping the tests in each interval, and repeat in the other directions as in Section~\ref{sec:chessboard}. Expanding sums gives the triangle inequality. By the shortening in \eqref{eq:fixed-cube-cell},
+\[
+    Q_{S,K}(F)\leq e^{b^4(p_K(2b)-p_K(S))}Q_K(F)
+\]
+with bounded cost in the ordered limits.
+
+\begin{lemma}\label{lem:cluster-approx}
+For $b$ sufficiently large there are gauge-invariant functions $H_{r,K}(X)$ of the links strictly inside the cell, bounded uniformly in $K$ for each fixed $r$, with
+\[
+    Q_K(I_K(X)-H_{r,K}(X))\leq C_b\eta^r\;,\qquad 0<\eta<1\;,
+\]
+for all sufficiently large cutoffs. They can be chosen to respect complex conjugation.
+\end{lemma}
+\begin{proof}
+Take the common straight construction of Section~\ref{sec:rotation-inputs} with $M=L^n$ and a sufficiently fine compatible stop $f$. Number the meshes backwards, $a_i=h_f M^{-i}$ for $0\leq i<N$, $a_N=uL^{-K}$, with $a_{N-1}/a_N=LM$. Write $I_K(X)=s_{N,K}W_N$, where $W_i$ is the product of normalised characters on the rounded words at mesh $a_i$. Use the actual scalar history from $K$ on the cube of side $2b$. Let $d_{i,K}$ be the product of the auxiliary divisors from $a_i$ to $a_0$ for a bare restart at $a_i$. Set
+\[
+    s_{i,K}=s_{N,K}d_{N,K}/d_{i,K}\;,\qquad
+    \abs{s_{i,K}}\leq C_b\exp(C_X/a_i)\;.
+\]
+Indeed the numerator is bounded by the short polygon comparison, \eqref{eq:rotation-source} and the change of prescriptions in Section~\ref{sec:rotation-inputs}. By Proposition~\ref{M:prop:wm-closed} each log divisor is bounded and their counts sum to $O_X(a_i^{-1})$ independently of $b$. Carry the rounding choices with each reflected copy at every grid. The straight paths, the symmetric projection and the averaged gradient in Section~\ref{M:sec:frreal} respect the coordinate reflections, which preserve coordinate order in the connectors. The factors agree for these copies and are real by Lemma~\ref{M:lem:frreal}. The comparison at ties in Section~\ref{sec:rotation-inputs} allows these choices.
+
+Keep the microscopic links strictly inside the cell, complete the field with independent Haar links on the cube of side $2b$ and average $s_{i,K}W_i$ over the completion and the normalised transitions down to $a_i$. This defines $H_{i,K}$, with $H_{N,K}=I_K$. Gauge invariance follows from equivariance of the kernels and invariance of the exterior Haar integrations.
+
+Consider the sixteen reflected cells, with one depth $r$ or $r+1$ in each, $r<N$. Replacing their separate completions and transitions by one common history changes the product expectation by at most $C_b e^{-cb/a_r}$. To see this, couple each completion to the common field. At the step with output mesh $a_i$, $i\geq r$, discard a strip of width $w_i=c_0 b M^{-(i-r)/2}$ from each remaining boundary, with $\sum_i w_i<b/8$. The interior still contains the words. Until the first mismatch, use identical local choices in the common patches. The paths, block choices and local plaquette decisions use a bounded number of output mesh lengths, so half the strip suffices for these. On the remaining interior the drift centres differ by at most $C e^{-c w_i/a_i}$. Indeed only trees reaching outside the common patch can differ, since deletion of a row multiplies it by its recorded zero or one. The exponential bounds of Sections~\ref{U:sec:localbridge} and~\ref{U:sec:forestlocal} give the same estimate through the implicit equation and flow.
+
+Given the centres, the final noises are independent over links. For one link their total variation distance is at most $C x_i$ times the distance of the centres by the chord density of Section~\ref{prf:1685}, where the strength $x_i$ is at most $C_f+C(i+1)$ by \eqref{M:eq:scp-incr}. Couple by the common part of the densities independently on the disjoint interiors, stopping each copy at its requested depth. The separate runs retain their product law conditional on the microscopic field. The probability of any mismatch is at most
+\[
+    C_f\sum_{i=r}^{N-1}(b/a_i)^4(1+i)e^{-c w_i/a_i}
+       \leq C_f' e^{-c'b/a_r}\;.
+\]
+Choose $b$ large enough that the product of the bounds on the insertions, at most $C_b\exp(16LM C_X/a_r)$, leaves exponential decay.
+
+In the common history, first integrate the words at $r+1$ for one step. At its output adjoin the bare words of the other copies. In the disjoint product algebra of Section~\ref{U:markediteration} their slots are new and they carry no failure labels. Multiplication by their generating polynomial therefore commutes with extraction of the failure coefficient and adds just their bare singletons to the logarithm. The old bounds are unchanged since the norms take a supremum at a specified slot, and the new slots have zero corrections. Division commutes with restriction to whole bins, so each copy has exactly its own $d_{i,K}$. After division the prefactor is the same for either depth. The two-input contraction of Section~\ref{U:markediteration} through the remaining $r$ ordinary steps and the Lipschitz evaluation at the fixed stop show that every such expectation differs from the all-$r$ value by at most $C_b q^r$ with $q<1$. The first step with ratio $LM$ allows bare input by the singleton estimate there.
+
+Expand the sixteen differences in $Q_K(H_{r+1,K}-H_{r,K})^{16}$. The common value cancels and the coupling errors are bounded by $C_b q^r$ after increasing $q$ if necessary. Taking roots and summing from $r$ to $N-1$ proves the lemma.
+\end{proof}
+
+\subsection{The Component Functions}
+
+The unital $C^*$-algebra generated on $\mathcal H_0$ by the $D_X$ is commutative and $\Omega$ is cyclic since the $P[X]$ span a dense subspace. To obtain invariance under reflections it suffices to show $D_F=0$ for a real test $F$ odd under time reflection. Then $D_F^*=-D_F$. Average $m$ real copies of $H_{r,K}(F)$ along a time row at spacing $2bl$ with $l$ a positive integer, extending the construction by linearity. In the second moment equal indices cost $C_{F,r}/m$. For distinct indices Lemma~\ref{lem:cluster-approx} and the mixed chessboard inequality allow both copies to be replaced by the original insertions at cost $C_F\eta^r$ in the ordered upper limits, since $Q_K(I_K)$ is bounded on the fixed cube. By \eqref{eq:cluster-op} the resulting values tend as $l\to\infty$ to
+\[
+    \langle\Omega,D_F^2\Omega\rangle=-\norm{D_F\Omega}^2\;.
+\]
+Letting $m\to\infty$ and then $r\to\infty$ gives $D_F\Omega=0$ by nonnegativity, hence $D_F=0$ by cyclicity and commutativity. Applying this to the odd parts of real and imaginary parts gives $D_{\theta X}=D_X$ and $D_{\bar X}=D_X^*$.
+
+On the character space $\Xi$ of this algebra put $\mathcal W_\xi(X)=\xi(D_X)$. Let $\rho$ be the probability representing the vector state of $\Omega$ under the identification with $C(\Xi)$. This gives \eqref{eq:cluster-mixture} with full support, since any continuous function annihilating $\Omega$ annihilates a dense subspace. The components are Euclidean invariant, and \eqref{eq:cluster-op} gives \eqref{eq:cluster-decay}. For lists $X_i$ strictly between times zero and $a$, put $V_i=A_a(X_i)$. Then
+\[
+    D_{\Theta X_i\cup X_j}=P V_i^*V_j|_{\mathcal H_0}\;,\qquad
+    D_{\Theta X_i\cup X_j}-D_{X_i}^*D_{X_j}
+       =P V_i^*(1-P)V_j|_{\mathcal H_0}\;.
+\]
+Both matrices are positive, also after evaluation at $\xi$. In particular each component is reflection positive. In its reflection space the midpoint argument of Section~\ref{sec:nontrivial} gives time contractions by boundedness at large separations. Their matrix elements converge by \eqref{eq:cluster-decay} to those of the vacuum projection on a dense span. The invariant subspace is therefore one-dimensional.
+
+For a cell test $F$ formed from lists, with lattice representative $F_K$, we have
+\begin{equation}\label{eq:cluster-root}
+    \norm{D_F}\leq\limsup_k\limsup_j Q_{T_{s_k},K_j}(F_{K_j})\;.
+\end{equation}
+Indeed place $2m$ copies in a time row, alternating $F$ with its reflected conjugate in cells of opposite parity. Corollary~\ref{cor:one-row} bounds the absolute expectation by the root to power $2m$. Take the two limits and then send the separations to infinity at fixed $m$. In successive time intervals $T(t)\to P$ strongly, giving $\langle\Omega,(D_F^*D_F)^m\Omega\rangle$ on the left. Take $2m$-th roots and let $m\to\infty$, using full support.
+
+For differences of nearby placements, shortening to a fixed cube gives continuity in operator norm by Section~\ref{sec:tilted-periods}. Thus the component functions are continuous uniformly in $\xi$, and the algebra is separable by finite nets on compact placement sets. Hence $\Xi$ is metrisable. For the two tests \eqref{eq:square-tests} the right side of \eqref{eq:cluster-root} tends to zero by the reflected product and pressure estimates in the proof of Theorem~\ref{thm:nontrivial}. Translation invariance removes the average over centres, proving \eqref{eq:square-limits} uniformly in $\xi$. The limit of the connected correlation of $\Theta X$ and $\tau_t X$ in the original state is
+\[
+    \int_\Xi\abs{\mathcal W_\xi(X)-\mathcal W(X)}^2\,\dd\rho(\xi)\;.
+\]
+It vanishes for all $X$ exactly when $\Xi$ is a singleton, since the generators separate its points.
+
+\subsection{Choice of Boundary Conditions}\label{sec:cluster-faces}
+
+Put $R_p=u(L^p-1)/2$, $S=T_{s_k}$ and let $\Sigma$ consist of the spatial links at times $-R_p$ and $S/2-R_p$. Write $M_X=\E(I_K(X)\mid\Sigma)$. We claim that for any finite family of lists
+\begin{equation}\label{eq:boundary-dist}
+    (M_X)_X\ \Longrightarrow\ (\mathcal W_\xi(X))_X\;,\qquad \xi\sim\rho\;.
+\end{equation}
+We take the cutoff limit, then the period limit and finally $p\to\infty$, in the sense that the successive upper limits of the absolute errors against bounded continuous functions vanish. The lists eventually lie in the same half. By site reflection as in Section~\ref{sec:two-reflections} and by \eqref{eq:cluster-op},
+$\E\abs{M_X}^2\to\norm{D_X\Omega}^2$.
+
+Take a common cell of side $b=uL^v$ for the lists. For $p>v$ the cut can be a cell boundary since $R_p$ modulo $b$ is $(b-u)/2$. For integers $l,m\geq1$ put in the same half
+\[
+    Z_X=\frac{1}{m}\sum_{i=1}^m\tau_{2bli}H_{r,K}(X)\;.
+\]
+After the three limits above take $l\to\infty$, then $m\to\infty$, then $r\to\infty$. Each mixed moment of the $Z_X$ and their conjugates tends to the corresponding moment on the right of \eqref{eq:boundary-dist}. Indeed at degree $d$ the repeated indices cost $C_{d,r}/m$. For distinct indices telescope all $d$ factors by Lemma~\ref{lem:cluster-approx} and the mixed chessboard inequality at cost $C_d\eta^r$. After the cutoff and volume limits the resulting insertions have their $\mathcal W$ values. As $l\to\infty$ the free time intervals give $P$ between successive lists. The result is the vacuum expectation of the product of the $D_X$ and their adjoints in any order. This proves the moment assertion. For a real linear combination of real and imaginary parts expand its characteristic function up to degree $2d-1$. At frequency $s$ the error is at most the moment of order $2d$ times $\abs{s}^{2d}/(2d)!$. The limiting variables are bounded, so the limiting errors vanish as $d\to\infty$.
+
+By independence of the halves given $\Sigma$, $\E(\overline{M_X}Z_X)$ is the expectation of $Z_X$ times the reflected conjugate of $I_K(X)$. The reflected cell is distinct from the averaging cells. Replacing their factors costs $C_X\eta^r$, and the pairings tend to $\norm{D_X\Omega}^2$ as $p\to\infty$ by \eqref{eq:cluster-op}. Thus $\E\abs{M_X-Z_X}^2\to0$ in the indicated order. Comparison of characteristic functions now proves \eqref{eq:boundary-dist} since $M_X$ does not depend on $l,m,r$.
+
+Fix $\xi_*\in\Xi$. Take a decreasing neighbourhood basis $U$ of $\xi_*$ given by finitely many inequalities $\abs{\mathcal W_\xi(X_i)-\mathcal W_{\xi_*}(X_i)}<\delta_i$ at each stage. We can avoid radii with positive mass on the boundary since there are only countably many. Impose the same inequalities on the $M_{X_i}$ to obtain an event on $\Sigma$. Its probability tends to $\rho(U)>0$. By \eqref{eq:boundary-dist} and the second moment bound, the expectation of $I_K(X)$ conditional on this event tends to
+\[
+    \frac{1}{\rho(U)}\int_U\mathcal W_\xi(X)\,\dd\rho(\xi)\;.
+\]
+For fixed $U$ the convergence is uniform on compact sets of disjoint placements. Indeed $\E\abs{M_X-M_{X'}}^2$ is a reflected pairing bounded by the squared chessboard root of the difference. After shortening, this bound tends uniformly to zero for nearby placements by Section~\ref{sec:tilted-periods}. Cauchy--Schwarz costs only the reciprocal square root of the event probability, so finite nets suffice. Now shrink $U$. Norm continuity of $D_X$ gives uniform convergence of the displayed averages to $\mathcal W_{\xi_*}(X)$ on the same compact sets. Diagonalise over compact exhaustions for the countably many label lists.
+
+Writing $w$ for the fields on $\Sigma$ and $B$ for the half-action of the Paper, \eqref{P-eq:half-action}, the conditional mean is
+\[
+    M_X(w)=
+    \frac{\int I_K(X)(U_+,w)e^{-g_0^{-2}B(U_+,w)}\,\dd U_+}
+         {\int e^{-g_0^{-2}B(U_+,w)}\,\dd U_+}\;.
+\]
+The plaquettes in the faces cancel in this ratio. Thus the cylinder has the original Wilson law at fixed $w$ and we have conditioned only the distribution of $w$. For a prescribed countable family take successively more of its members in the inequalities above, with tolerances tending to zero. Choosing a face configuration from each positive probability event gives deterministic boundary conditions for that family.
+
+\subsection{Locality in Each Component}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:cluster-decay}]
+Theorem~\ref{thm:poincare} applies by continuity, Euclidean invariance and reflection positivity. For lists $F,X$ in the time intervals $(0,b),(0,s)$ put $V=A_b(F)$ and $A=A_s(X)$, allowing linear combinations. By composition both sides of
+\[
+    P V^*A^*A V|_{\mathcal H_0}\leq \norm A^2 P V^*V|_{\mathcal H_0}
+\]
+belong to the commutative algebra. Evaluation at $\xi_*$ bounds the squared component norm of $[X\cup\tau_s F]$ by $\norm A^2$ times that of $[F]$. Thus Lemma~\ref{lem:width-bound} and the estimates of Section~\ref{sec:time-smearing} hold in the component.
+
+For the two reflections we work on the original tori. Choose real tests $G_m$ such that $\abs{\mathcal W_\xi(G_m)}^4\,\dd\rho(\xi)$ are probabilities tending weakly to the point mass at $\xi_*$. Indeed by \eqref{eq:cluster-op} the linear span of the $D_X$ is uniformly dense in the algebra, since its closure contains products. Take real continuous functions supported in shrinking neighbourhoods of $\xi_*$, normalise in $L^4(\rho)$, approximate uniformly by real tests and renormalise.
+
+Translate $G_m$ by $lu(e_0-e_1)$ into the upper left quadrant and call it $G$. With $\sigma$ the reflection in $x=0$ insert $G,\sigma G,\theta G,\theta\sigma G$ in the four quadrants. For any fixed additional list $F$ the expectation of their product with $F$ tends to $\mathcal W_{\xi_*}(F)$ in the order cutoff, period, $l$, $m$. Indeed after the first two limits rotate the configuration so the four displacement vectors and zero have distinct time projections. As $l\to\infty$ each intervening translation tends strongly to $P$, since its spatial factor fixes $\mathcal H_0$. The result is $\int_\Xi\mathcal W_\xi(F)\abs{\mathcal W_\xi(G_m)}^4\,\dd\rho(\xi)$.
+
+Use a product of free ultrafilters in this order. In Section~\ref{sec:two-reflections} replace the two representatives $J_n F,J_n^x F$ by
+\[
+    J_n(F\cup G\cup\sigma G)\;,\qquad
+    J_n^x(F\cup\sigma G\cup\theta\sigma G)
+\]
+respectively, extending union by linearity. Both scalar products give the four insertions by reflection, so these are isometries for the component. For upper left tests $F,H$ use $F\cup G,H\cup G$ in the two quadrant integrals there. The spatial representative supplies the other two factors in the right half, so Fubini gives \eqref{eq:two-cut} for the component. For contractions the squared norm of the representing vector is bounded as there by
+\[
+    \norm{J_n(F\cup\sigma\bar F\cup G\cup\sigma G)}
+    \norm{J_n(H\cup\sigma\bar H\cup G\cup\sigma G)}\;.
+\]
+Both norms stay bounded along the ultrafilter by the time isometry. Spatial reflection preserves the pair of extra factors in this isometry. Thus the continuation and commutant arguments of Sections~\ref{sec:rapidity} and~\ref{sec:proof-locality} apply with the same boundary algebras. The small-square limit gives nontriviality in every double cone as before. Restriction to the cyclic subspace preserves the unique translation-invariant vacuum.
+\end{proof}
 
 \appendix
 \section{The Component Integrals}\label{sec:box-estimates}
