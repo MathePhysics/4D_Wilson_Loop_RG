@@ -35,13 +35,13 @@ theorem enl9_plaq {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {q : Cube (walkSeq S n mw hmw hC) hM hR} (hq : (toDomainsDirichlet _ hM hR hD).InD q) :
     ∃ x : Site (SequenceAverages.N0 (walkSeq S n mw hmw hC)), x ∈ enl q 9 ∧ x + unit _ 0 ∈ enl q 9 ∧ x + unit _ 1 ∈ enl q 9 ∧
       x + unit _ 0 + unit _ 1 ∈ enl q 9 := by
   have hj : (q.1 : ℕ) ≤ n := scale_le_of_InD hD hq
   obtain ⟨-, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
-    S.Lpos hj hnk (by omega) hsz hT10
+    S.Lpos hj hnk (by omega) hsz S.mM_le
   have hT' : (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q.1 : ℕ)) + 1 ≤
       (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := hT
   set c := cubeCI hM hR q

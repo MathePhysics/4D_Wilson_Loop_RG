@@ -90,7 +90,7 @@ theorem vxSize_le (G : GaugeGroup N) {S : SeqDom} {n mw : ℕ}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    {RW : ℕ} (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    {RW : ℕ} (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Z : Set (Tor (ellT S.L S.mT))} (hZ : IsCubeUnion S (gridSide S (S.L ^ S.mM) (n + 1)) Z)
     {qc : Cube (walkSeq S n mw hmw hC) hM hR} (hqc : (toDomainsDirichlet _ hM hR hD).InD qc)
     (hsub : ∀ x ∈ enl qc 9, S.ef x ∈ Z ∧ ∀ y, y ∉ Z → SequenceAverages.a0 S ≤ dist (S.ef x) y)
@@ -116,14 +116,15 @@ theorem vxSize_le (G : GaugeGroup N) {S : SeqDom} {n mw : ℕ}
     vxSize qc β Φ ≤ 4 * g + 24 * ((S.L : ℝ) ^ n * ε) * g + gp := by
   have hj : (qc.1 : ℕ) ≤ n := scale_le_of_InD hD hqc
   obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
-    S.Lpos hj hnk (by omega) hsz hT10
+    S.Lpos hj hnk (by omega) hsz S.mM_le
   have hT' : (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (qc.1 : ℕ)) + 1 ≤
       (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := hT
   have h2' : 2 * (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (qc.1 : ℕ)) ≤
       (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := by
     show 2 * (9 + 1) * S.L ^ (mw + (qc.1 : ℕ)) ≤ S.L ^ (S.mT + S.k)
     calc 2 * (9 + 1) * S.L ^ (mw + (qc.1 : ℕ)) ≤ S.L ^ S.mM * S.L ^ (n + 1) := hs2
-      _ ≤ S.L ^ S.mT * S.L ^ S.k := Nat.mul_le_mul (by omega) (Nat.pow_le_pow_right S.Lpos (by omega))
+      _ ≤ S.L ^ S.mT * S.L ^ S.k :=
+        Nat.mul_le_mul (Nat.pow_le_pow_right S.Lpos S.mM_le) (Nat.pow_le_pow_right S.Lpos (by omega))
       _ = S.L ^ (S.mT + S.k) := (pow_add _ _ _).symm
   have hball : ∀ y ∈ enl qc 9, ∀ z, dist (S.ef y) z ≤ SequenceAverages.a0 S → z ∈ Z :=
     fun y hy z hz => mem_of_Zm (by omega) hZ (hsub y hy).2 hz

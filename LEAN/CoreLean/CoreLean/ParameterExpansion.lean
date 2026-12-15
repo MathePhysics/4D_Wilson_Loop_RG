@@ -576,6 +576,54 @@ theorem parameter_expansion [Fintype ι] [CompleteSpace E] (l : List ι) (hl : l
   · exact norm_term_le l hl hκ (fun _ _ => rfl) f hf hF σ (by rw [hfin]; exact Finset.subset_univ _)
       0 h0
 
+/-- `lem:parameter-expansion` with the core's hypotheses: `f` holomorphic and bounded by `F` on the open
+polydisc `|s(Δ)| < e^{κ₁}`, `κ₁ ≥ 1`. Then `f(1, …, 1) = Σ_σ f_σ`, `|f_σ| ≤ F e^{-(κ₁ - 1)#σ}`, and
+`f_σ = 0` when `f(s_σ)` does not depend on the variables of `σ \ σ'` for some `σ' ≠ σ` in `σ`. The
+bound holds at each radius `R ∈ (1, e^{κ₁})` (`norm_term_le_div_pow`) and passes to `R = e^{κ₁}` in the
+limit, as in the core's proof. -/
+theorem parameter_expansion_open [Fintype ι] [CompleteSpace E] (l : List ι) (hl : l.Nodup)
+    (hlu : ∀ i, i ∈ l) {κ₁ : ℝ} (hκ : 1 ≤ κ₁) (f : (ι → ℂ) → E)
+    (hf : ∀ p : ι → ℂ, (∀ i, ‖p i‖ < Real.exp κ₁) → AnalyticAt ℂ f p) {F : ℝ}
+    (hF : ∀ p : ι → ℂ, (∀ i, ‖p i‖ < Real.exp κ₁) → ‖f p‖ ≤ F) :
+    f (fun _ => 1) = ∑ σ ∈ (Finset.univ : Finset ι).powerset, term l σ f 0 ∧
+      (∀ σ : Finset ι, ‖term l σ f 0‖ ≤ F * Real.exp (-(κ₁ - 1) * σ.card)) ∧
+      (∀ σ σ' : Finset ι, σ' ⊆ σ → σ' ≠ σ →
+        (∀ Δ ∈ σ \ σ', ∀ p : ι → ℂ, (∀ i, ‖p i‖ < Real.exp κ₁) → (∀ i ∉ σ, p i = 0) →
+          f p = f (Function.update p Δ 0)) → term l σ f 0 = 0) := by
+  have he1 : Real.exp 1 ≤ Real.exp κ₁ := Real.exp_le_exp.mpr hκ
+  have h1e : (1 : ℝ) < Real.exp κ₁ := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hfin : l.toFinset = Finset.univ := by ext i; simp [hlu i]
+  have hσl : ∀ σ : Finset ι, σ ⊆ l.toFinset := fun σ => by rw [hfin]; exact Finset.subset_univ _
+  -- the polydisc of a radius `R < e^{κ₁}` lies in the open polydisc
+  have hin : ∀ {R : ℝ}, R < Real.exp κ₁ → ∀ p ∈ Poly (fun _ : ι => R), ∀ i, ‖p i‖ < Real.exp κ₁ :=
+    fun hR p hp i => (hp i).trans_lt hR
+  have h0 : ∀ {R : ℝ}, 0 ≤ R → (0 : ι → ℂ) ∈ Poly (fun _ => R) := fun hR i => by simpa using hR
+  have hF0 : 0 ≤ F := (norm_nonneg _).trans (hF 0 (fun i => by simpa using (zero_lt_one.trans h1e)))
+  refine ⟨?_, fun σ => ?_, fun σ σ' hσ' hne hind => ?_⟩
+  · have hset : setOne l 0 = fun _ => (1 : ℂ) := by funext i; simp [setOne, hlu i]
+    have := expansion l hl (ρ := fun _ => 1) (fun _ _ => le_rfl) f
+      (fun p hp => hf p (hin h1e p hp)) 0 (h0 zero_le_one)
+    rwa [hset, hfin] at this
+  · -- `‖f_σ‖ ≤ F / (R - 1)^{#σ}` for `1 < R < e^{κ₁}`, and the limit `R → e^{κ₁}`
+    have hR : ∀ R ∈ Ioo 1 (Real.exp κ₁), ‖term l σ f 0‖ ≤ F / (R - 1) ^ σ.card := fun R hR =>
+      norm_term_le_div_pow l hl hR.1 (ρ := fun _ => R) (fun _ _ => rfl) f
+        (fun p hp => hf p (hin hR.2 p hp)) (fun p hp => hF p (hin hR.2 p hp)) σ (hσl σ) 0
+        (h0 (zero_le_one.trans hR.1.le))
+    have hcont : ContinuousAt (fun R : ℝ => F / (R - 1) ^ σ.card) (Real.exp κ₁) :=
+      continuousAt_const.div ((continuousAt_id.sub continuousAt_const).pow _)
+        (pow_ne_zero _ (sub_ne_zero.mpr h1e.ne'))
+    have hlim : ‖term l σ f 0‖ ≤ F / (Real.exp κ₁ - 1) ^ σ.card := by
+      refine ge_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds)
+        (x := nhdsWithin (Real.exp κ₁) (Iio (Real.exp κ₁))) ?_
+      filter_upwards [Ioo_mem_nhdsLT h1e] with R hR' using hR R hR'
+    exact hlim.trans (div_exp_sub_one_pow_le hκ hF0 _)
+  · obtain ⟨Δ, hΔ⟩ : (σ \ σ').Nonempty := by
+      rw [Finset.sdiff_nonempty]; exact fun h => hne (Finset.Subset.antisymm hσ' h)
+    have hR : (1 + Real.exp κ₁) / 2 < Real.exp κ₁ := by linarith
+    exact term_eq_zero l (hσl σ) (R := (1 + Real.exp κ₁) / 2) (by linarith) f
+      (fun p hp => hf p (hin hR p hp)) (Finset.mem_sdiff.mp hΔ).1
+      (fun p hp hp0 => hind Δ hΔ p (hin hR p hp) hp0)
+
 end ParamExp
 
 end CoreLean

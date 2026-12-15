@@ -262,13 +262,17 @@ theorem norm_cubeParam_le_of_side {n : ℕ} (hn : T.Ω (n + 1) = ∅)
     have hl' : l < ω.cubes.length := by omega
     simp only [RWalk.cubeChain, hl', ↓reduceDIte, Set.image_nonempty]
     exact exists_mem_enl hD (ω.mem _ (List.getElem_mem hl')).1 _
-  have hfin := (ParamWalks.count_le (DomainData.flat _) G _ m' hε hg
+  have hfin := (ParamWalks.count_le (wdist (DomainData.flat _)) (dist1_le_wdist _)
+    (wdist_ne_top _) G.toSys _ m' hε hg
     (fun l hl z hz z' hz' ↦ hC l hl z (hsub l hl hz) z' (hsub l hl hz')) hne₀
     (T.ef y + G.halfShift) (T.ef y' + G.halfShift)).1
-  have hpw := ParamWalks.parameter_walks (DomainData.flat _) G C m' hε hg hC
+  have hpw := ParamWalks.parameter_walks (wdist (DomainData.flat _)) (dist1_le_wdist _)
+    (wdist_ne_top _) G.toSys C m' hε hg hC
     (fun l hl ↦ (hne₀ l hl).mono (hsub l hl)) (T.ef y + G.halfShift) (T.ef y' + G.halfShift)
     (ω.plusCubes g ρ \ Yc) s hκ (div_pos hδ ha)
-    (by rw [CubeGrid.toParamGrid_M, div_mul_eq_mul_div, le_div_iff₀ ha]; exact hδg)
+    (by
+      change 2 ^ 14 * κ ≤ δ / a * G.M
+      rw [CubeGrid.toParamGrid_M, div_mul_eq_mul_div, le_div_iff₀ ha]; exact hδg)
     fun c hc ↦ hs c (mem_sdiff.1 hc).2
   -- every cube of `g` meeting `X⁺(ω)` meets the chain
   have hmem : ∀ c ∈ ω.plusCubes g ρ \ Yc, ∃ z ∈ ParamWalks.Xω C m', G.idx z = c := by

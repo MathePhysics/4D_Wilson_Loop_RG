@@ -39,7 +39,7 @@ theorem vx_of (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw : ℕ}
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    {RW : ℕ} (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    {RW : ℕ} (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Z : Set (Tor (ellT S.L S.mT))} (hZ : IsCubeUnion S (gridSide S (S.L ^ S.mM) (n + 1)) Z)
     {U : SupportedConfig S (fineSet S Z) N} (hU : ∀ b, U b ∈ G.carrier) (A' : XBonds S Z → Mat)
     {α₁ γ₀ β βd : ℝ} (hα₁ : 0 < α₁) (hγ₀ : 0 < γ₀) (hβ0 : 0 ≤ β) (hββ : β ≤ βd) (hβd1 : βd < 1)
@@ -158,7 +158,7 @@ theorem vx_of (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw : ℕ}
           · exact hmn _
       _ = lam * (sp S.L S.k (qc.1 : ℕ) ^ 3 * ‖_‖) := by ring
       _ ≤ lam * (γ₀ + 30 * (α₁ / S.L) * γ₀) := by gcongr
-  have hv := vxSize_le G hD hnk hT10 hsz hZ hqc hsub Ur hUr' _ hε0 hεle hLε6 hB Φ hΦU hβ0 hββ hβd1.le
+  have hv := vxSize_le G hD hnk hsz hZ hqc hsub Ur hUr' _ hε0 hεle hLε6 hB Φ hΦU hβ0 hββ hβd1.le
     (by positivity) (by positivity) hK' hKd hKh hψ' hψh hp'
   rw [hLε] at hv
   have hlg : 0 < lam * γ₀ := by positivity

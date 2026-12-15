@@ -26,13 +26,12 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **The sizes of the box of `□̃^m`**, `m ≤ R_W + 9`, `j ≤ n`: `2(m + 1)L^{m_w + j} ≤ L^{m_M + n + 1}` (the cell width of
-`π_{n+1}`) and `(m + 1)L^{m_w + j} + 1 ≤ L^{m_𝕋 + k}` (half the fine period). -/
+`π_{n+1}`) and `(m + 1)L^{m_w + j} + 1 ≤ L^{m_𝕋 + k}` (half the fine period). The second needs only `m_M ≤ m_𝕋`: then
+`(m + 1)L^{m_w + j} < 2(m + 1)L^{m_w + j} ≤ L^{m_M + n} ≤ L^{m_𝕋 + k}`. -/
 lemma box_sizes {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk : n < k) (hm : m ≤ RW + 9)
-    (hsz : (20 + 2 * RW) * L * L ^ mw ≤ L ^ mM) (hT : 10 * L ^ mM < L ^ mT) :
+    (hsz : (20 + 2 * RW) * L * L ^ mw ≤ L ^ mM) (hM : mM ≤ mT) :
     2 * (m + 1) * L ^ (mw + j) ≤ L ^ mM * L ^ (n + 1) ∧ (m + 1) * L ^ (mw + j) + 1 ≤ L ^ (mT + k) := by
   have hLj : L ^ j ≤ L ^ n := Nat.pow_le_pow_right hL hj
-  have hLn : L ^ n * L = L ^ (n + 1) := (pow_succ L n).symm
-  have hLk : L ^ n ≤ L ^ k := Nat.pow_le_pow_right hL hnk.le
   have h1 : 2 * (m + 1) * L ^ (mw + j) ≤ (20 + 2 * RW) * L ^ mw * L ^ n := by
     rw [pow_add L mw j]
     have : 2 * (m + 1) ≤ 20 + 2 * RW := by omega
@@ -41,23 +40,17 @@ lemma box_sizes {L mM mT k mw n j m RW : ℕ} (hL : 1 ≤ L) (hj : j ≤ n) (hnk
   have h2 : (20 + 2 * RW) * L ^ mw * L ^ n * L ≤ L ^ mM * L ^ n := by
     calc (20 + 2 * RW) * L ^ mw * L ^ n * L = ((20 + 2 * RW) * L * L ^ mw) * L ^ n := by ring
       _ ≤ L ^ mM * L ^ n := Nat.mul_le_mul_right _ hsz
-  have hL0 : 0 < L ^ n := Nat.pos_of_ne_zero (by positivity)
-  refine ⟨?_, ?_⟩
-  · calc 2 * (m + 1) * L ^ (mw + j) ≤ (20 + 2 * RW) * L ^ mw * L ^ n := h1
+  have h3 : 2 * (m + 1) * L ^ (mw + j) ≤ L ^ mM * L ^ n :=
+    calc 2 * (m + 1) * L ^ (mw + j) ≤ (20 + 2 * RW) * L ^ mw * L ^ n := h1
       _ ≤ (20 + 2 * RW) * L ^ mw * L ^ n * L := Nat.le_mul_of_pos_right _ hL
       _ ≤ L ^ mM * L ^ n := h2
-      _ ≤ L ^ mM * L ^ (n + 1) := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hL (by omega))
-  · have h3 : (m + 1) * L ^ (mw + j) ≤ L ^ mM * L ^ n := by
-      calc (m + 1) * L ^ (mw + j) ≤ 2 * (m + 1) * L ^ (mw + j) := by
-            rw [mul_assoc 2]; exact Nat.le_mul_of_pos_left _ (by norm_num)
-        _ ≤ (20 + 2 * RW) * L ^ mw * L ^ n := h1
-        _ ≤ (20 + 2 * RW) * L ^ mw * L ^ n * L := Nat.le_mul_of_pos_right _ hL
-        _ ≤ L ^ mM * L ^ n := h2
-    have h4 : L ^ mM * L ^ n < L ^ mT * L ^ k := by
-      calc L ^ mM * L ^ n < L ^ mT * L ^ n := Nat.mul_lt_mul_of_pos_right (by omega) hL0
-        _ ≤ L ^ mT * L ^ k := Nat.mul_le_mul_left _ hLk
-    rw [pow_add L mT k]
-    exact Nat.succ_le_of_lt (lt_of_le_of_lt h3 h4)
+  refine ⟨h3.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hL n.le_succ)), ?_⟩
+  have h4 : L ^ mM * L ^ n ≤ L ^ mT * L ^ k :=
+    Nat.mul_le_mul (Nat.pow_le_pow_right hL hM) (Nat.pow_le_pow_right hL hnk.le)
+  have h5 : 0 < (m + 1) * L ^ (mw + j) := Nat.mul_pos m.succ_pos (Nat.pow_pos hL)
+  rw [mul_assoc] at h3
+  rw [pow_add L mT k]
+  omega
 
 open Classical in
 /-- **The quadruple is small on `□̃^{r+9}`** with `α + α₁ < c` for `4MB_rα₀ + 2α₁ < Lc` (the units, the real part and
@@ -68,7 +61,7 @@ theorem qSmall_of_space (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw 
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Z : Set (Tor (ellT S.L S.mT))} (hZ : IsCubeUnion S (gridSide S (S.L ^ S.mM) (n + 1)) Z)
     {Br α₀ α₁ c : ℝ} (hBr : 1 ≤ Br) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hc : 4 * (S.L : ℝ) ^ S.mM * Br * α₀ + 2 * α₁ < S.L * c)
@@ -85,7 +78,7 @@ theorem qSmall_of_space (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw 
     Φ ∈ QSmall G c (r + 9) qc := by
   have hj : (qc.1 : ℕ) ≤ n := scale_le_of_InD hD hqc
   obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := r + 9) (RW := RW)
-    S.Lpos hj hnk (by omega) hsz hT10
+    S.Lpos hj hnk (by omega) hsz S.mM_le
   have hle := cubeLo_le_hi hM hR qc (r + 9)
   have hs : ∀ ν, cubeHi hM hR qc (r + 9) ν - cubeLo hM hR qc (r + 9) ν < boxWidth S (n + 1) := by
     intro ν

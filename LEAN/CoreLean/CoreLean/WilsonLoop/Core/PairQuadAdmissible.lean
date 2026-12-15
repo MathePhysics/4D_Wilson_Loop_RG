@@ -40,19 +40,12 @@ it for our pairs and connects the two.
   `Core/PairBoxHull.lean`.
 * `CoreLean.WilsonLoop.IsWalkStep.toSpaceAdmissibleSetting`: a step of the walks as in the Core
   is in the setting of `lem:space-admissible`.
-* `CoreLean.WilsonLoop.admissible_pairQuad_of_lt`: `lem:space-admissible` when `10M < L^{m_𝕋}`,
-  from upstream's `space_admissible_T`.
-* `CoreLean.WilsonLoop.admissible_pairQuad` (sorried): **`lem:space-admissible`**.
+* `CoreLean.WilsonLoop.admissible_pairQuad`: **`lem:space-admissible`**, from upstream's
+  `space_admissible_T`.
   `admissible_qXT_pairQuad` and `admissible_pairQuadMix` are its parts for `𝔔_X` and for `q_t`.
 
 ## Implementation notes
 
-* **`10M < L^{m_𝕋}`.**  Upstream's statement asks it; the Core's setting has `M ≤ L^{m_𝕋}` only
-  (`def:localisation`(iv)).  Upstream's proof uses it in two places: for the sizes of the boxes of
-  the walks (`WalkFamilies.box_sizes`, `CoreLean/SA1f.lean`), and in `WalkFamilies.vxSize_le`
-  (`CoreLean/SA2f.lean`), where `omega` derives `L^{m_M} ≤ L^{m_𝕋}` from it.  In both
-  `M ≤ L^{m_𝕋}` and `n < k` suffice.  `admissible_pairQuad` is the Core's statement and
-  `admissible_pairQuad_of_lt` the one proved from upstream's.
 * **`K` is a `2`-form.**  `IsFormOf` asks the antisymmetry `K_{νμ} = -K_{μν}` on the plaquettes of
   `Z` only; `lem:space-admissible` reads `K` as a `2`-form (`def:local-divergence-form`), and
   upstream asks it everywhere.  `IsPairSpaceFormsRep` asks it everywhere; every representative has
@@ -692,10 +685,20 @@ variable {G : GaugeGroup N} [NeZero N] {C : CubeSystem} {he : C.eM ≤ C.mT} {R 
   (hq : IsPairSpaceFormsRep C G βd Br (n + 1) α₀ α₁ γ₀ q U A' Fm)
 
 include hG hs hF hq in
-/-- **`lem:space-admissible` with `10M < L^{m_𝕋}`**: the conclusion of `admissible_pairQuad` when
-the torus is larger than ten blocks, as upstream's statement asks.  Proved from upstream's
-`WalkFamilies.space_admissible_T` and the bridges of its hypotheses. -/
-theorem admissible_pairQuad_of_lt (hT : 10 * C.M < C.L ^ C.mT) :
+/-- **`lem:space-admissible`** (Core): in the setting of a step at the scale `n`
+(`SpaceAdmissibleSetting`), let `Z` be a union of cubes `F` of `π_{n+1}` in `Ω_{n+1}` and
+`(U, A')` a representative of a pair `(𝐔, 𝐉)` on the bonds of `Z` with the conditions (i)–(iii)
+of `def:pair-space` at the scale `n + 1` and forms `K`, `ψ`, `p` of its second entry
+(`IsPairSpaceFormsRep`, with the Hölder exponent `β_d ≥ β`).  Then on `Z⁻`:
+
+* `q₁ = (𝐔, K, ψ, p'')` (`pairQuad`) is admissible for `𝔔_{ΓX}` (upstream's `QGamXT`) and for
+  `𝔔_X` (upstream's `QXT`);
+* for every `t ∈ ℂ` with `4MB_rα₀ + 2(1 + |t|)α₁ < Lc'_Γ` and `7(1 + |t|)γ₀ < γ`, the quadruple
+  `q_t` (`pairQuadMix`) is admissible for `𝔔_{ΓX}`.
+
+Proved from upstream's `WalkFamilies.space_admissible_T` (on its pairs on a set of the torus) and
+the bridges of its hypotheses. -/
+theorem admissible_pairQuad :
     WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
         (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧
       WalkFamilies.Admissible hD RW (QXT G ccube cE RX γ β)
@@ -724,7 +727,7 @@ theorem admissible_pairQuad_of_lt (hT : 10 * C.M < C.L ^ C.mT) :
   have hΩ' : D.toSeqDom.Ω (n + 2) = ∅ := by
     change C.toTorus (D.Ω (n + 2)) = ∅
     rw [hs.Ω_eq_empty, Scales.toTorus_empty]
-  have key := space_admissible_T G hG D.toSeqDom n hs.L_ge (by change n < C.k; omega) hΩ' hT mw
+  have key := space_admissible_T G hG D.toSeqDom n hs.L_ge (by change n < C.k; omega) hΩ' mw
     RW hmw hs.walk_le hC hM hR hD ccube cE cGam cGam' γ β βd RX hc' hs.cGam'_le hs.cGam_le
     hs.cE_le hs.ccube_le (by linarith [hs.γ₀_pos, hs.lt_γ]) hs.β_pos hs.β_le hs.βd_lt _
     (Scales.toTorus_mono hF) (D.isCubeUnion_gridSide_toTorus_unionSites _ F) α₀ α₁ γ₀ Br
@@ -757,37 +760,6 @@ theorem admissible_pairQuad_of_lt (hT : 10 * C.M < C.L ^ C.mT) :
     unfold pairQuadMix
     rw [hq₁, hUr, formValue_restrictForm_cast hX]
     rfl
-
-include hG hs hF hq in
-/-- **`lem:space-admissible`** (Core): in the setting of a step at the scale `n`
-(`SpaceAdmissibleSetting`), let `Z` be a union of cubes `F` of `π_{n+1}` in `Ω_{n+1}` and
-`(U, A')` a representative of a pair `(𝐔, 𝐉)` on the bonds of `Z` with the conditions (i)–(iii)
-of `def:pair-space` at the scale `n + 1` and forms `K`, `ψ`, `p` of its second entry
-(`IsPairSpaceFormsRep`, with the Hölder exponent `β_d ≥ β`).  Then on `Z⁻`:
-
-* `q₁ = (𝐔, K, ψ, p'')` (`pairQuad`) is admissible for `𝔔_{ΓX}` (upstream's `QGamXT`) and for
-  `𝔔_X` (upstream's `QXT`);
-* for every `t ∈ ℂ` with `4MB_rα₀ + 2(1 + |t|)α₁ < Lc'_Γ` and `7(1 + |t|)γ₀ < γ`, the quadruple
-  `q_t` (`pairQuadMix`) is admissible for `𝔔_{ΓX}`.
-
-Upstream has proved this on its pairs (`WalkFamilies.space_admissible_T`) when moreover
-`10M < L^{m_𝕋}`, which the Core's setting does not ask (it has `M ≤ L^{m_𝕋}`,
-`def:localisation`(iv)); with it, the statement is `admissible_pairQuad_of_lt`.  Without it, it is
-the gap of this `sorry`.  Upstream's proof uses it in two places: for the sizes of the boxes of
-the walks (`WalkFamilies.box_sizes`, `CoreLean/SA1f.lean`), and in `WalkFamilies.vxSize_le`
-(`CoreLean/SA2f.lean`), where `omega` derives `L^{m_M} ≤ L^{m_𝕋}` from it; both follow from
-`M ≤ L^{m_𝕋}` and `n < k`. -/
-theorem admissible_pairQuad :
-    WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
-        (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧
-      WalkFamilies.Admissible hD RW (QXT G ccube cE RX γ β)
-        (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F) (pairQuad D.size_eq_N0 q Fm) ∧
-      ∀ t : ℂ, 4 * C.M * Br * α₀ + 2 * (1 + ‖t‖) * α₁ < C.L * cGam' → 7 * (1 + ‖t‖) * γ₀ < γ →
-        WalkFamilies.Admissible hD RW (QGamXT G ccube cE RX cGam RW n cGam' γ β)
-          (((C.pi (n + 1) hn).cast D.size_eq_N0).innerSites F)
-          (pairQuadMix D.size_eq_N0 (U.extend 1).toConfig A' q Fm t) := by
-  have _ := @admissible_pairQuad_of_lt
-  sorry
 
 include hG hs hF hq in
 /-- **`lem:space-admissible`, the local domains `𝔔_X`**: `q₁` is admissible on `Z⁻` for `𝔔_X`. -/

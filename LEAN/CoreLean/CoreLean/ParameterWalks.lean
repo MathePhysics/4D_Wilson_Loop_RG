@@ -117,6 +117,38 @@ theorem count_ball_le (G : Grid p) (y : Tor p) {ρ : ℝ} {j : ℕ} (hρ : 2 * �
         Finset.prod_le_prod' fun ν _ => card_image_le.trans (by simp)
     _ = (j + 1) ^ 4 := by simp
 
+/-! ### Systems of cubes
+
+The counts below use the cubes of `π_n` only through the set of the cubes which meet a given set and the bound
+on the cubes which meet a box. They are therefore stated for a **system of cubes**: cubes indexed by a finite type,
+a membership relation (so that the cubes may be closed, as those of the core are, and then overlap on their
+boundaries), the side `M`, and the box bound. The half-open cubes of a `Grid` are one such system (`Grid.toSys`). -/
+
+/-- A finite system of cubes of the side `M` on the torus: `R z c` says that the point `z` lies in the cube `c`,
+and a box of the half-side `ρ` with `2ρ < jM` meets at most `(j + 1)⁴` cubes. -/
+structure CubeSys (p : ℝ) where
+  ι : Type
+  [fin : Fintype ι]
+  [dec : DecidableEq ι]
+  R : Tor p → ι → Prop
+  M : ℝ
+  M_pos : 0 < M
+  ball : ∀ (y : Tor p) {ρ : ℝ} {j : ℕ}, 2 * ρ < j * M → ∀ S : Set (Tor p),
+    (∀ z ∈ S, ∀ ν, ‖z ν - y ν‖ ≤ ρ) → (univ.filter fun c => ∃ z ∈ S, R z c).card ≤ (j + 1) ^ 4
+
+attribute [instance] CubeSys.fin CubeSys.dec
+
+/-- The number of the cubes of the system which meet `S`. -/
+def CubeSys.count (G : CubeSys p) (S : Set (Tor p)) : ℕ := (univ.filter fun c => ∃ z ∈ S, G.R z c).card
+
+/-- The half-open cubes of a grid as a system of cubes. -/
+def Grid.toSys (G : Grid p) : CubeSys p where
+  ι := Fin 4 → ZMod G.K
+  R z c := G.idx z = c
+  M := G.M
+  M_pos := G.M_pos
+  ball y _ _ hρ S hS := count_ball_le G y hρ S hS
+
 /-! ### The chain and its buckets -/
 
 /-- The `ℓ¹` distance on the torus satisfies the triangle inequality. -/
@@ -145,7 +177,7 @@ lemma cum_mono (w : ℕ → Tor p) {i i' : ℕ} (h : i ≤ i') : cum w i ≤ cum
 
 /-- The general bound: if every point of `S` lies within `ε` of a point `w i`, `i ≤ m`, of a chain
 of `ℓ¹`-length less than `ℓ`, with `2ε < M`, then `S` meets at most `81(2ℓ/M + 1)` cubes. -/
-theorem count_chain_le (G : Grid p) (w : ℕ → Tor p) (m : ℕ) {ε ℓ : ℝ} (hε : 0 ≤ ε)
+theorem count_chain_le (G : CubeSys p) (w : ℕ → Tor p) (m : ℕ) {ε ℓ : ℝ} (hε : 0 ≤ ε)
     (hεM : 2 * ε < G.M) (hℓ : cum w m < ℓ) (S : Set (Tor p))
     (hS : ∀ x ∈ S, ∃ i ≤ m, ∀ ν, ‖x ν - w i ν‖ ≤ ε) :
     (G.count S : ℝ) ≤ 81 * (2 * ℓ / G.M + 1) := by
@@ -170,17 +202,17 @@ theorem count_chain_le (G : Grid p) (w : ℕ → Tor p) (m : ℕ) {ε ℓ : ℝ}
     exact Int.toNat_le_toNat (Int.floor_mono (div_le_div_of_nonneg_right (cum_mono w hi) hM2.le))
   -- the points attached to a bucket lie within `ε + M/2` of its representative
   set B : ℕ → Set (Tor p) := fun q => {x | ∀ ν, ‖x ν - w (rep q) ν‖ ≤ ε + G.M / 2}
-  have hcover : (univ.filter fun c => ∃ z ∈ S, G.idx z = c) ⊆
-      (range (Q + 1)).biUnion fun q => univ.filter fun c => ∃ z ∈ B q, G.idx z = c := by
+  have hcover : (univ.filter fun c => ∃ z ∈ S, G.R z c) ⊆
+      (range (Q + 1)).biUnion fun q => univ.filter fun c => ∃ z ∈ B q, G.R z c := by
     intro c hc
     simp only [mem_filter, mem_univ, true_and] at hc
-    obtain ⟨x, hx, rfl⟩ := hc
+    obtain ⟨x, hx, hxc⟩ := hc
     obtain ⟨i, hi, hxi⟩ := hS x hx
     obtain ⟨hr, hbr⟩ := hrep i hi
     rw [mem_biUnion]
     refine ⟨(b i).toNat, hbucket i hi, ?_⟩
     simp only [mem_filter, mem_univ, true_and]
-    refine ⟨x, fun ν => ?_, rfl⟩
+    refine ⟨x, fun ν => ?_, hxc⟩
     -- same bucket: the cumulative lengths differ by less than `M/2`
     set r := rep (b i).toNat
     have hfl : ⌊cum w r / (G.M / 2)⌋ = ⌊cum w i / (G.M / 2)⌋ := hbr
@@ -200,11 +232,11 @@ theorem count_chain_le (G : Grid p) (w : ℕ → Tor p) (m : ℕ) {ε ℓ : ℝ}
       _ ≤ ε + G.M / 2 := by linarith [hxi ν, norm_le_dist1 (w i) (w r) ν]
   have hcount : G.count S ≤ (Q + 1) * 81 := by
     refine (card_le_card hcover).trans (card_biUnion_le.trans ?_)
-    calc ∑ q ∈ range (Q + 1), (univ.filter fun c => ∃ z ∈ B q, G.idx z = c).card
+    calc ∑ q ∈ range (Q + 1), (univ.filter fun c => ∃ z ∈ B q, G.R z c).card
         ≤ ∑ _q ∈ range (Q + 1), 81 := sum_le_sum fun q _ => by
-          have := count_ball_le G (w (rep q)) (ρ := ε + G.M / 2) (j := 2) (by push_cast; linarith)
+          have := G.ball (w (rep q)) (ρ := ε + G.M / 2) (j := 2) (by push_cast; linarith)
             (B q) fun z hz => hz
-          simpa [Grid.count] using this
+          simpa [CubeSys.count] using this
       _ = (Q + 1) * 81 := by simp
   have hQ : (Q : ℝ) ≤ 2 * cum w m / G.M := by
     have hc0 : 0 ≤ cum w m := by unfold cum; exact sum_nonneg fun _ _ => dist1_nonneg _ _
@@ -223,32 +255,36 @@ theorem count_chain_le (G : Grid p) (w : ℕ → Tor p) (m : ℕ) {ε ℓ : ℝ}
 
 /-! ### The walk -/
 
-variable (D : DomainData p)
+/- The weighted distance enters only through `|z - z'|₁ ≤ w(z, z')` and `w < ∞`; the statements are therefore made
+for any such `w`. The model of the core is `w = wdist D` for a `DomainData` with the top spacing `1`
+(`dist1_le_wdist`, `wdist_ne_top`); a sequence whose top layer has the spacing `a_n` is covered by
+`w = a_n · wdist D` (`dist1_le_mul_wdist`), together with the grid of the side `Ma_n`. -/
+variable (w : Tor p → Tor p → ℝ≥0∞)
 
 /-- `d_ω(y, y')`: the least weighted length of a chain from `y` to `y'` through the sets `C_0, …, C_m`
 in their order. -/
 def dω (C : ℕ → Set (Tor p)) (m : ℕ) (y y' : Tor p) : ℝ≥0∞ :=
   ⨅ (z : ℕ → Tor p) (_ : ∀ l ≤ m, z l ∈ C l),
-    wdist D y (z 0) + ∑ l ∈ range m, wdist D (z l) (z (l + 1)) + wdist D (z m) y'
+    w y (z 0) + ∑ l ∈ range m, w (z l) (z (l + 1)) + w (z m) y'
 
 /-- `X(ω) = C_0 ∪ ⋯ ∪ C_m`. -/
 def Xω (C : ℕ → Set (Tor p)) (m : ℕ) : Set (Tor p) := {x | ∃ l ≤ m, x ∈ C l}
 
 /-- The two bounds for a chain of weighted length less than `ℓ`. -/
-theorem count_lt (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
+theorem count_lt (hw1 : ∀ u v, ENNReal.ofReal (dist1 u v) ≤ w u v) (G : CubeSys p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
     (hεM : 4 * ε < G.M) (hC : ∀ l ≤ m, ∀ x ∈ C l, ∀ x' ∈ C l, ∀ ν, ‖x ν - x' ν‖ ≤ ε)
-    (y y' : Tor p) {ℓ : ℝ} (hℓ : dω D C m y y' < ENNReal.ofReal ℓ) :
+    (y y' : Tor p) {ℓ : ℝ} (hℓ : dω w C m y y' < ENNReal.ofReal ℓ) :
     (ℓ ≤ G.M / 4 → G.count (Xω C m) ≤ 16) ∧
       (G.count (Xω C m) : ℝ) ≤ 81 * (2 * ℓ / G.M + 1) := by
   -- a chain of weighted length less than `ℓ`
   obtain ⟨z, hz, hlt⟩ : ∃ z : ℕ → Tor p, (∀ l ≤ m, z l ∈ C l) ∧
-      wdist D y (z 0) + ∑ l ∈ range m, wdist D (z l) (z (l + 1)) + wdist D (z m) y' <
+      w y (z 0) + ∑ l ∈ range m, w (z l) (z (l + 1)) + w (z m) y' <
         ENNReal.ofReal ℓ := by
     simp only [dω, iInf_lt_iff] at hℓ
     obtain ⟨z, hz, h⟩ := hℓ
     exact ⟨z, hz, h⟩
   -- its `ℓ¹`-lengths
-  have hd1 : ∀ u v : Tor p, ENNReal.ofReal (dist1 u v) ≤ wdist D u v := dist1_le_wdist D
+  have hd1 : ∀ u v : Tor p, ENNReal.ofReal (dist1 u v) ≤ w u v := hw1
   have hsum : dist1 y (z 0) + cum z m + dist1 (z m) y' < ℓ := by
     have hℓpos : 0 < ℓ := by
       by_contra h
@@ -256,7 +292,7 @@ theorem count_lt (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (h�
       rw [ENNReal.ofReal_of_nonpos h] at hlt
       exact (ENNReal.not_lt_zero hlt)
     have h1 : ENNReal.ofReal (dist1 y (z 0) + cum z m + dist1 (z m) y') ≤
-        wdist D y (z 0) + ∑ l ∈ range m, wdist D (z l) (z (l + 1)) + wdist D (z m) y' := by
+        w y (z 0) + ∑ l ∈ range m, w (z l) (z (l + 1)) + w (z m) y' := by
       have hc : 0 ≤ cum z m := by unfold cum; exact sum_nonneg fun _ _ => dist1_nonneg _ _
       rw [ENNReal.ofReal_add (add_nonneg (dist1_nonneg _ _) hc) (dist1_nonneg _ _),
         ENNReal.ofReal_add (dist1_nonneg _ _) hc]
@@ -273,7 +309,7 @@ theorem count_lt (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (h�
     exact ⟨l, hl, fun ν => hC l hl x hxl (z l) (hz l hl) ν⟩
   refine ⟨fun hℓM => ?_, ?_⟩
   · -- all of `X(ω)` lies within `ε + ℓ` of `y`
-    refine count_ball_le G y (ρ := ε + ℓ) (j := 1) (by push_cast; linarith) _ fun x hx ν => ?_
+    refine G.ball y (ρ := ε + ℓ) (j := 1) (by push_cast; linarith) _ fun x hx ν => ?_
     obtain ⟨i, hi, hxi⟩ := hX x hx
     have hyz : dist1 y (z i) ≤ dist1 y (z 0) + cum z m := by
       have := dist1_triangle y (z 0) (z i)
@@ -293,34 +329,33 @@ theorem count_lt (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (h�
 
 /-- `lem:parameter-walks`: `m(ω) ≤ 2⁴` if `d_ω(y, y') < M/4`, and `m(ω) ≤ 7776 d_ω(y, y')/M`
 otherwise. -/
-theorem count_le (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
+theorem count_le (hw1 : ∀ u v, ENNReal.ofReal (dist1 u v) ≤ w u v) (hwt : ∀ u v, w u v ≠ ⊤) (G : CubeSys p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
     (hεM : 4 * ε < G.M) (hC : ∀ l ≤ m, ∀ x ∈ C l, ∀ x' ∈ C l, ∀ ν, ‖x ν - x' ν‖ ≤ ε)
     (hne : ∀ l ≤ m, (C l).Nonempty) (y y' : Tor p) :
-    dω D C m y y' ≠ ⊤ ∧
-      (dω D C m y y' < ENNReal.ofReal (G.M / 4) → G.count (Xω C m) ≤ 16) ∧
-      (ENNReal.ofReal (G.M / 4) ≤ dω D C m y y' →
-        (G.count (Xω C m) : ℝ) ≤ 7776 * (dω D C m y y').toReal / G.M) := by
+    dω w C m y y' ≠ ⊤ ∧
+      (dω w C m y y' < ENNReal.ofReal (G.M / 4) → G.count (Xω C m) ≤ 16) ∧
+      (ENNReal.ofReal (G.M / 4) ≤ dω w C m y y' →
+        (G.count (Xω C m) : ℝ) ≤ 7776 * (dω w C m y y').toReal / G.M) := by
   have hM := G.M_pos
-  have hfin : dω D C m y y' ≠ ⊤ := by
+  have hfin : dω w C m y y' ≠ ⊤ := by
     have hex : ∀ l, ∃ x : Tor p, l ≤ m → x ∈ C l := fun l => by
       by_cases h : l ≤ m
       · obtain ⟨x, hx⟩ := hne l h; exact ⟨x, fun _ => hx⟩
       · exact ⟨y, fun h' => absurd h' h⟩
     choose z hz using hex
     refine ne_top_of_le_ne_top ?_ (iInf₂_le z fun l hl => hz l hl)
-    refine ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨wdist_ne_top D _ _, ?_⟩,
-      wdist_ne_top D _ _⟩
-    exact ENNReal.sum_ne_top.mpr fun l _ => wdist_ne_top D _ _
-  refine ⟨hfin, fun h => (count_lt D G C m hε hεM hC y y' h).1 le_rfl, fun h => ?_⟩
-  set d := (dω D C m y y').toReal
+    refine ENNReal.add_ne_top.mpr ⟨ENNReal.add_ne_top.mpr ⟨hwt _ _, ?_⟩, hwt _ _⟩
+    exact ENNReal.sum_ne_top.mpr fun l _ => hwt _ _
+  refine ⟨hfin, fun h => (count_lt w hw1 G C m hε hεM hC y y' h).1 le_rfl, fun h => ?_⟩
+  set d := (dω w C m y y').toReal
   have hd : G.M / 4 ≤ d := by
     rw [← ENNReal.ofReal_le_iff_le_toReal hfin]; exact h
   -- for every `ℓ > d`, `m(ω) ≤ 81(2ℓ/M + 1) ≤ 7776 ℓ/M`
   have key : ∀ ℓ, d < ℓ → (G.count (Xω C m) : ℝ) * G.M / 7776 ≤ ℓ := fun ℓ hℓ => by
-    have hℓ' : dω D C m y y' < ENNReal.ofReal ℓ := by
+    have hℓ' : dω w C m y y' < ENNReal.ofReal ℓ := by
       rw [← ENNReal.ofReal_toReal hfin]
       exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr hℓ
-    have h1 := (count_lt D G C m hε hεM hC y y' hℓ').2
+    have h1 := (count_lt w hw1 G C m hε hεM hC y y' hℓ').2
     have h2 : 81 * (2 * ℓ / G.M + 1) ≤ 7776 * ℓ / G.M := by
       have : 1 ≤ 4 * ℓ / G.M := by rw [le_div_iff₀ hM]; linarith
       have e1 : 81 * (2 * ℓ / G.M + 1) ≤ 81 * (2 * ℓ / G.M + 4 * ℓ / G.M) := by linarith
@@ -339,34 +374,35 @@ theorem count_le (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (h�
 
 /-- `eq:parameter-walks`: for `κ₁ ≥ 0`, `δ > 0` with `δM ≥ 2¹⁴κ₁`, and `|s(Δ)| ≤ e^{κ₁}`,
 `Π_{Δ ∈ σ₀, Δ ∩ X(ω) ≠ ∅} |s(Δ)| ≤ e^{16κ₁} e^{δ d_ω(y, y')/2}`. -/
-theorem parameter_walks (G : Grid p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
+theorem parameter_walks (hw1 : ∀ u v, ENNReal.ofReal (dist1 u v) ≤ w u v) (hwt : ∀ u v, w u v ≠ ⊤)
+    (G : CubeSys p) (C : ℕ → Set (Tor p)) (m : ℕ) {ε : ℝ} (hε : 0 ≤ ε)
     (hεM : 4 * ε < G.M) (hC : ∀ l ≤ m, ∀ x ∈ C l, ∀ x' ∈ C l, ∀ ν, ‖x ν - x' ν‖ ≤ ε)
-    (hne : ∀ l ≤ m, (C l).Nonempty) (y y' : Tor p) (σ₀ : Finset (Fin 4 → ZMod G.K))
-    (s : (Fin 4 → ZMod G.K) → ℂ) {κ₁ δ : ℝ} (hκ : 0 ≤ κ₁) (hδ : 0 < δ)
+    (hne : ∀ l ≤ m, (C l).Nonempty) (y y' : Tor p) (σ₀ : Finset G.ι)
+    (s : G.ι → ℂ) {κ₁ δ : ℝ} (hκ : 0 ≤ κ₁) (hδ : 0 < δ)
     (hδM : 2 ^ 14 * κ₁ ≤ δ * G.M) (hs : ∀ c ∈ σ₀, ‖s c‖ ≤ Real.exp κ₁) :
-    ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.idx x = c), ‖s c‖ ≤
-      Real.exp (16 * κ₁) * Real.exp (δ / 2 * (dω D C m y y').toReal) := by
+    ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.R x c), ‖s c‖ ≤
+      Real.exp (16 * κ₁) * Real.exp (δ / 2 * (dω w C m y y').toReal) := by
   have hM := G.M_pos
-  obtain ⟨hfin, h1, h2⟩ := count_le D G C m hε hεM hC hne y y'
+  obtain ⟨hfin, h1, h2⟩ := count_le w hw1 hwt G C m hε hεM hC hne y y'
   set n := G.count (Xω C m)
-  set d := (dω D C m y y').toReal
+  set d := (dω w C m y y').toReal
   have hd0 : 0 ≤ d := ENNReal.toReal_nonneg
   -- the product is at most `e^{κ₁ m(ω)}`
-  have hprod : ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.idx x = c), ‖s c‖ ≤
+  have hprod : ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.R x c), ‖s c‖ ≤
       Real.exp (κ₁ * n) := by
-    have hcard : (σ₀.filter fun c => ∃ x ∈ Xω C m, G.idx x = c).card ≤ n :=
+    have hcard : (σ₀.filter fun c => ∃ x ∈ Xω C m, G.R x c).card ≤ n :=
       card_le_card fun c hc => by
         simp only [mem_filter] at hc ⊢; exact ⟨mem_univ _, hc.2⟩
-    calc ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.idx x = c), ‖s c‖
-        ≤ ∏ _c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.idx x = c), Real.exp κ₁ :=
+    calc ∏ c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.R x c), ‖s c‖
+        ≤ ∏ _c ∈ σ₀.filter (fun c => ∃ x ∈ Xω C m, G.R x c), Real.exp κ₁ :=
           prod_le_prod₀ (fun _ _ => norm_nonneg _) fun c hc => hs c (mem_filter.mp hc).1
-      _ = Real.exp κ₁ ^ (σ₀.filter fun c => ∃ x ∈ Xω C m, G.idx x = c).card := prod_const _
+      _ = Real.exp κ₁ ^ (σ₀.filter fun c => ∃ x ∈ Xω C m, G.R x c).card := prod_const _
       _ ≤ Real.exp κ₁ ^ n := pow_le_pow_right₀ (Real.one_le_exp hκ) hcard
       _ = Real.exp (κ₁ * n) := by rw [← Real.exp_nat_mul, mul_comm]
   refine hprod.trans ?_
   rw [← Real.exp_add]
   refine Real.exp_le_exp.mpr ?_
-  by_cases hcase : dω D C m y y' < ENNReal.ofReal (G.M / 4)
+  by_cases hcase : dω w C m y y' < ENNReal.ofReal (G.M / 4)
   · have := h1 hcase
     have : (n : ℝ) ≤ 16 := by exact_mod_cast this
     nlinarith [mul_nonneg hδ.le hd0]

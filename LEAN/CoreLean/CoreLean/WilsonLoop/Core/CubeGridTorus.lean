@@ -49,8 +49,8 @@ namespace ParamWalks
 
 /-- **The distance along a chain of sets decreases as the sets grow** (Core, `lem:parameter-walks`:
 `d_ω(y, y')` is an infimum over the points `z_l ∈ C_l`). -/
-theorem dω_anti {p : ℝ} (D : DomainData p) {C C' : ℕ → Set (Tor p)} {m : ℕ}
-    (h : ∀ l ≤ m, C l ⊆ C' l) (y y' : Tor p) : dω D C' m y y' ≤ dω D C m y y' :=
+theorem dω_anti {p : ℝ} (w : Tor p → Tor p → ENNReal) {C C' : ℕ → Set (Tor p)} {m : ℕ}
+    (h : ∀ l ≤ m, C l ⊆ C' l) (y y' : Tor p) : dω w C' m y y' ≤ dω w C m y y' :=
   iInf_mono fun _ ↦ iInf_mono' fun hz ↦ ⟨fun l hl ↦ h l hl (hz l hl), le_rfl⟩
 
 namespace Grid

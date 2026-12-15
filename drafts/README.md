@@ -2,6 +2,10 @@
 
 Snapshot of the saved working notes prepared on 10 November 2026, including the single-loop and multiloop continuum limits, nonvanishing and reflection-positivity notes. Mathematical content is copied unchanged apart from repository link adjustments. The construction and source assumptions are stated in the notes.
 
+## Rotational invariance of Wilson-loop correlations
+
+The [14 December 2026 continuation](rotation/) develops a 3–4–5 lattice comparison for disjoint labelled polygons. Read the [conditional proof](rotation/wilson_rotation.pdf) with its [audit](rotation/wilson_edition_audit.pdf). The [expanded edition](rotation/wilson_rotation_expanded.pdf) includes the eight technical notes.
+
 ## Iteration of the Wilson loop insertion
 
 Start with these two companion drafts. The [27 October status report](WILSON_IT1_STATUS_REPORT_2026_10_27.md) and [26 October report](WILSON_IT1_STATUS_REPORT_2026_10_26.md) record earlier stages of the work.

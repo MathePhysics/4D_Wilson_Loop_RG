@@ -25,7 +25,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 open Classical in
 /-- **`lem:space-admissible`** on the torus. -/
 theorem space_admissible_T (G : GaugeGroup N) (hG : G.LieInput) : SpaceAdmissibleStatementT G hG := by
-  intro S n _ hnk _ hT10 mw RW hmw hsz hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 _ hβ hββ hβd1
+  intro S n _ hnk _ mw RW hmw hsz hC hM hR hD ccube cE cGam cGam' γ β βd RX hc0 hc1 hc2 hc3 hc48 _ hβ hββ hβd1
     𝔔 𝔔X Z _ hZ α₀ α₁ γ₀ Br hα₀ hα₁ hγ₀ hBr hc h7 q U A' K ψ p j Ur hrep hU hbox hA' hsup hgrad hdiv hKa
     Ub a p'' Zm Φ
   have hL0 : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
@@ -46,23 +46,23 @@ theorem space_admissible_T (G : GaugeGroup N) (hG : G.LieInput) : SpaceAdmissibl
     (admissible_of_parts G hD RW n RX hc1 hc2 hc3 Zm Φ ?_ ?_).2, fun t hct h7t => ?_⟩
   -- `(𝐔, K, ψ, p'')`, the smallness
   · intro qc r hqc hr hY
-    exact qSmall_of_space G hG hD hnk hT10 hsz hZ hBr hα₀ hα₁ hc q U A' hrep hA' hsup hgrad hbox hqc hr
+    exact qSmall_of_space G hG hD hnk hsz hZ hBr hα₀ hα₁ hc q U A' hrep hA' hsup hgrad hbox hqc hr
       (fun x hx => (hY hx).1) Φ rfl
   -- `(𝐔, K, ψ, p'')`, the second entry
   · intro qc hqc hY
     have hs : 1 * (α₁ / S.L) ≤ 1 / 96 := by
       rw [one_mul, div_le_iff₀ hL0]; nlinarith
-    have hv := vx_of G hG hD hnk hT10 hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa id le_rfl rfl
+    have hv := vx_of G hG hD hnk hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa id le_rfl rfl
       (fun X => by simp) (fun _ _ => rfl) (fun _ _ _ => rfl) hs Φ hUb (fun _ _ _ => rfl) (fun _ => rfl)
       (fun μ x h => hp'' id μ x h) hqc (hZm qc hY)
     linarith
   · intro qc r hqc hr hY
-    exact qSmall_of_space G hG hD hnk hT10 hsz hZ hBr hα₀ hα₁ hc q U A' hrep hA' hsup hgrad hbox hqc hr
+    exact qSmall_of_space G hG hD hnk hsz hZ hBr hα₀ hα₁ hc q U A' hrep hA' hsup hgrad hbox hqc hr
       (fun x hx => (hY hx).1) Φ rfl
   · intro qc hqc hY
     have hs : 1 * (α₁ / S.L) ≤ 1 / 96 := by
       rw [one_mul, div_le_iff₀ hL0]; nlinarith
-    have hv := vx_of G hG hD hnk hT10 hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa id le_rfl rfl
+    have hv := vx_of G hG hD hnk hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa id le_rfl rfl
       (fun X => by simp) (fun _ _ => rfl) (fun _ _ _ => rfl) hs Φ hUb (fun _ _ _ => rfl) (fun _ => rfl)
       (fun μ x h => hp'' id μ x h) hqc (hZm qc hY)
     linarith
@@ -73,10 +73,10 @@ theorem space_admissible_T (G : GaugeGroup N) (hG : G.LieInput) : SpaceAdmissibl
     refine (admissible_of_parts G hD RW n RX hc1 hc2 hc3 Zm
       (Quad.mix (S := walkSeq S n mw hmw hC) Ur (formValue S Z A') K ψ p'' t) ?_ ?_).1
     · intro qc r hqc hr hY
-      exact qSmall_mix G hG hD hnk hT10 hsz hZ hBr hα₀ hα₁ t hct U hU A' hA' hsup hgrad hbox hqc hr
+      exact qSmall_mix G hG hD hnk hsz hZ hBr hα₀ hα₁ t hct U hU A' hA' hsup hgrad hbox hqc hr
         (fun x hx => (hY hx).1) _ rfl
     · intro qc hqc hY
-      have hv := vx_of G hG hD hnk hT10 hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa (mixMat t) ht0
+      have hv := vx_of G hG hD hnk hsz hZ hU A' hα₁ hγ₀ hβ.le hββ hβd1 hsup hdiv hKa (mixMat t) ht0
         (mixMat_zero t) (mixMat_norm_le t) (fun X Y => mixMat_sub t X Y) (fun W hW X => Ad_mixMat hW t X) hs
         (Quad.mix (S := walkSeq S n mw hmw hC) Ur (formValue S Z A') K ψ p'' t) rfl
         (fun _ _ _ => rfl) (fun _ => rfl) (fun μ x h => hp'' (mixMat t) μ x h) hqc (hZm qc hY)

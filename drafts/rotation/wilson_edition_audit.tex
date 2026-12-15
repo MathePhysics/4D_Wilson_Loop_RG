@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,hyperref}
+\definecolor{ink}{HTML}{153A54}
+\definecolor{blue}{HTML}{006B7A}
+\hypersetup{hypertexnames=false,colorlinks=true,urlcolor=blue,linkcolor=blue,pdftitle={Referee report on the collected rotation proof}}
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newcommand{\D}{\mathbb D}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+\begin{document}
+\linespread{1.085}\selectfont
+\setlength{\parskip}{5pt}
+\pagestyle{plain}
+\markboth{Wilson-loop correlations}{\small\textrm{Wilson-loop correlations \enspace / \enspace Independent audit}}
+\thispagestyle{plain}
+{\color{blue}\bfseries REFEREE REPORT \hfill 14 DECEMBER 2026\par}
+\vspace{8pt}
+{\Large\bfseries\color{ink} Rotational invariance of Wilson-loop\\[3pt]
+correlations in four dimensions\par}
+\vspace{3pt}
+{\large Audit of the collected proof and its repository inputs\par}
+\vspace{5pt}
+\hrule
+\vspace{6pt}
+\textbf{Verdict.} I would retain the result as a \textbf{proposed conditional
+proof}. Three independent AI reviewers examined complementary parts of the
+collected edition. None found a new obstruction in passing from the stated
+comparison estimates to simultaneous Euclidean invariance. The review did
+not certify all estimates. My separate check found a false uniform bound in
+the repository's proof of fixed-volume cutoff convergence. Section~1 gives
+a counterargument using the source's own weights.
+
+\textbf{What this changes.} The rotation manuscript explicitly assumes
+fixed-volume convergence on p.~4. Accepting that theorem as an input
+bypasses the defect. Deriving it from the displayed recursion requires
+a correction. A family-specific estimate suggested in the source might
+supply it. Section~2 proves the scalar bound that would then apply and
+identifies the analytic work still needed. The defect gives no example
+of a rotationally noninvariant correlation.
+
+\textbf{What the claim covers.} Use pairwise disjoint, bounded, labelled
+polygons of the admitted shapes. The proposed extension on extracted
+limits, with the specified probes and finite correction, obeys
+\[
+        \mathcal W(UX+t)=\mathcal W(X),\qquad U\in O(4).
+\]
+The same motion acts on every insertion. For two native lists with
+matching levels and characters, the conclusion is the vanishing of the
+difference of W's fixed-volume cutoff limits as the side grows.
+Individual infinite-volume limits need not be unique. For cumulants,
+all sublists used must be in the stated domain.
+
+\textbf{Priority for revision.} Track a separate relative error for the
+uncollected terms and verify its coefficient after collection. This is
+the first place I would revisit before claiming a proof from the
+repository's derivations. The accompanying edition incorporates the clarifications
+on pp.~5--6. The source issue remains open.
+
+\textbf{Review record.} The reviewers received independent briefs without
+the earlier verdict. They examined local integration, iteration and
+pressure, and the return from tilted periods, respectively. I checked the
+source dependencies, normalization, and finite arithmetic. This report
+records a targeted review of a 151-page text and its 728-page expanded
+edition before those clarifications.
+
+\textbf{Locators.} Plain line numbers refer to the combined
+\texttt{wilson\_rotation.tex}. Both editions use this source and retain its line numbers.
+W, S and C refer to the Wilson manuscript, Supplement and Core at
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/tree/6731819f85d2f25b8527b31b11c6b994302adf65}{revision \texttt{6731819}}.
+The reading guide gives the source hashes and instructions for the finite checks.
+\newpage
+\section{A uniform bound fails with the stated weights}
+\textbf{Where the issue arises.} \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4297-L4309}{W 4297--4309} defines the comparison
+weight. To avoid a collision of notation write it as
+\[
+    b_j=H_K(j+1)t^j+w_K,\qquad
+    H_K=\ell_K>0,\quad t=\widetilde\theta\in(0,1),\quad w_K\ge0 .
+\]
+This is W's $m_j$. Use $m_j^{\rm col}=j+D_j$ for C's collection scale
+(\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L12726-L12736}{C 12726--12736}). For a step at $n$, \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3008-L3017}{S 3008--3017} sets
+\[
+ \theta'_{n,j}=
+ \begin{cases}
+  \theta_{n,j},&j+D_j\le n,\\
+  1,&j+D_j>n .
+ \end{cases}
+\]
+The second case covers an uncollected $\mathbf R$ family. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4325-L4327}{W 4325--4327}
+uses $\theta'$ and states a bound by a fixed $S''$ for the weighted sum.
+
+\begin{prop}
+Along the admissible trajectories with a fixed stopping offset, at
+$n=\lfloor K/2\rfloor$,
+\[
+ \frac{\sum_{1\le j\le n}\theta'_{n,j} b_j}{b_{n+1}}
+       \longrightarrow+\infty .
+\]
+\end{prop}
+\begin{proof}
+Fix an arbitrary integer $h\ge1$. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L12639-L12647}{C 12639--12647} and 12726--12736 give
+for $n-h+1\le j\le n$, once $K$ is large,
+\[
+ \widehat g_j^{-2}\ge c_g(K-j)\ge c_g K/2,\qquad
+ L^{D_j}\ge M R_j\ge M(\log(c_g K/2))^r,\quad r\ge2.
+\]
+Thus $D_j\ge h$ throughout this interval, so all $h$ weights are
+one. The sequence $(j+1)t^j$ is eventually decreasing since the ratio
+of successive terms tends to $t<1$. Both $H_K$ and $w_K$ are common
+to the row. Hence $b_j\ge b_{n+1}$ throughout the interval for large
+$K$. Its contribution alone is at least $h b_{n+1}$. The step is
+before the prescribed stop for sufficiently large $K$.
+\end{proof}
+
+\textbf{Interpretation.} This also rules out a fixed bound on the total
+row sum of $\theta'$ in \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3107}{S 3107} if that sentence is applied to the
+entire sum. The ordinary age kernel of \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L2863-L2867}{S 2863--2867} does have a uniform
+bound. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4327}{W 4327} discusses absolute $\mathbf R$ distances in the very
+next clause. Reading it as an instruction to split the families is
+plausible. The split changes the kernel and needs to be carried through
+the estimates using the two different distances.
+
+\textbf{Another detail in the split.} In \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3105}{S 3105} the text assigns the
+crude factor two below $b_0$ and a sharper bracket $B_j$ above it.
+The expression $\min\{2,B_j\mathbf 1_{j\ge b_0}\}$ in that line is
+zero below $b_0$. To implement the stated bound in a window crossing
+$b_0$, use
+\[
+ 2\,\mathbf 1_{j<b_0}+\min\{2,B_j\}\,\mathbf 1_{j\ge b_0},
+\]
+evaluating $B_j$ only on its domain. This correction alone leaves the
+growing window in Proposition~1 unchanged.
+
+\newpage
+\section{What would repair the summation}
+Separate ordinary age decay from delayed collection. The following
+estimate permits even the $L^{4D_j}$ counting factor mentioned in
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3023}{S 3023}. It tests a possible replacement for the disputed line.
+
+\begin{lem}
+With the preceding notation, put $\alpha=\log_L(1/t)$,
+$p=\kappa_0-4-\alpha$, and $\varrho_j=\widehat g_j^{\kappa_0}$.
+Let $\theta$ be the ordinary kernel in \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L2863-L2867}{S 2863--2867}. Then
+\begin{align*}
+ \sum_{j\le n}\theta_{n,j}\frac{b_j}{b_{n+1}}
+   &\le 2(N_{\rm t}+1)+\frac{4}{1-L^{-\beta_{\rm d}/2}},\\
+ \sum_{0\le n-j<D_j}
+ L^{4D_j}\varrho_j\,\frac{b_j}{b_{n+1}}
+   &\le \frac{C_{\rm D}^{4+\alpha}}{t}
+       \left(\gamma^p+\frac{2\gamma^{p-2}}{c_g(p-2)}\right).
+\end{align*}
+Here $C_{\rm D}$ is from \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L14888-L14895}{C 14888--14895}. For $L\ge2$,
+$\kappa_0\ge13$ and S's choice of $\mu$, one has $p>2$.
+\end{lem}
+\begin{proof}
+For age $a=n-j$, $b_j/b_{n+1}\le t^{-a-1}$.
+Since $t\ge\sqrt\mu\ge2^{-1/(2(N_{\rm t}+2))}$, the first
+$N_{\rm t}+1$ ratios are at most two and $\alpha\le1/4$.
+For larger ages, $t\ge L^{-\beta_{\rm d}/4}$ and the summand
+is at most $4L^{-\beta_{\rm d}a/2}$. This proves the first line.
+
+For a delayed term use $t^{-a-1}\le t^{-1}L^{\alpha D_j}$
+and $L^{D_j}\le C_{\rm D}/\widehat g_j$. Its contribution is at
+most $t^{-1}C_{\rm D}^{4+\alpha}\widehat g_j^p$. Bound the sum
+over all earlier scales by
+\[
+  \sum_{a=0}^\infty(\gamma^{-2}+c_g a)^{-p/2}
+ \le\gamma^p+\int_0^\infty(\gamma^{-2}+c_g x)^{-p/2}\,dx .
+\]
+Evaluation gives the second line.
+\end{proof}
+
+\textbf{Remaining obligation.} \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L2979}{S 2979} measures both differences in
+units of $E_0$. An absolute difference bounded by $E_0e_j$ and
+separately by $2\varrho_j$ is bounded by their minimum. These facts
+alone do not give $C\varrho_j e_j$. For example, take
+$e_j=\varrho_j/E_0$ and the difference equal to $\varrho_j$.
+One needs a separate relative estimate, or an equivalent system of
+weights, propagated through the fresh step, the operation, collection
+and the bounds for the young scales. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3081}{S 3081} and 3105 indicate a route
+through the operation. The lemma proves the summation once those
+factors are available with controlled constants.
+
+\textbf{Room for logarithms.} A fixed power of $\log\widehat g_j^{-2}$
+in the second sum costs at most $C_\eta\widehat g_j^{-\eta}$, where
+$0<\eta<p-2$. Replacing $p$ by $p-\eta$ in the last integral still
+gives a vanishing bound as $\gamma\downarrow0$ with the other constants
+fixed. This observation concerns the sum alone.
+
+\newpage
+\section{Which conclusions use cutoff convergence?}
+
+\textbf{Two separate source issues.} The kernel defect persists even
+if the constants in \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4312}{W 4312} are successfully chosen. Conversely,
+correcting the kernel leaves a condition on the feedback through the
+couplings. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4312}{W 4312}, 5730--5732 and 5801 require
+\[
+ 8e^{-2\kappa}C_{\rm ds}C_\delta E_0
+    [2(1-t)^{-2}+c_g^{-1}]\le1 .
+\]
+Using $E_0\ge66d(M_{\rm W}+1)^4e^{15\kappa}$ from \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L12500}{C 12500} gives
+\[
+ C_{\rm ds}C_\delta\le
+ \frac{e^{-13\kappa}}{1056\,d(M_{\rm W}+1)^4}.
+\]
+\href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3008-L3012}{S 3008--3012} and \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4290}{W 4290} give no such decay on their face.
+The opening proof flags this point at lines 258--275.
+Tracking the smaller prefactor before the Schwarz estimate in \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L3023}{S 3023}
+may help. These observations do not prove that the constants cannot be
+chosen.
+
+\textbf{A weaker statement that avoids uniqueness in the cutoff.}
+Write $W_{K,s}(X)$ for the native normalized expectation. Keep the
+other construction inputs and the comparison estimates used in
+M and U, including the fixed-array and pressure bounds.
+Suppose along a \emph{single} sequence $K_i\to\infty$ the native
+values have joint limits $W_s^*(X)$ at the fixed admissible sizes.
+Then the return argument gives, for the two native lists of the
+corollary,
+\[
+                 W_s^*(UX+t)-W_s^*(X)\longrightarrow0 .
+\]
+
+\emph{Reason.} Start M's residue selection (6321--6327) inside that
+sequence. Thin further for all the fixed-size tilted comparisons,
+probes and dense placement sets. Every specified native value survives
+these extractions. In 6509--6512 and 7062--7066 this preservation
+is precisely the use of full cutoff convergence. The cell bound
+(7048--7066), passed to this subsequence, bounds the native values
+uniformly in size. If differences stay away from zero on some sizes,
+extract in size on the countable native lists and then on the auxiliary
+tests as in 6857--6869. The corrected law on that subsequence identifies
+the two native values, a contradiction. The same reasoning applies to
+finite cumulants of admitted sublists.
+
+\textbf{Quantifiers.} The argument preserves a common array of cutoff
+limits. It does not identify arrays obtained by different cutoff
+subsequences or authorize an arbitrary choice of a new subsequence at
+each size. The stronger formulation in terms of W's ordinary limits
+uses W's theorem.
+
+\textbf{Isometries.} \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/BALABAN_SUPPLEMENT.tex\#L1391}{S 1391} is also taken as a result about groups
+created by the operation. \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L3181}{W 3181} gives translations and \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex\#L4605}{W 4605} discusses
+the outstanding axis exchange. The signed-permutation induction in M
+uses the S assertion. This audit leaves that input explicit.
+\newpage
+\section{Findings in the collected proof}
+
+\textbf{Local comparison.} As reviewed, M 2569--2574 gave only the error of
+truncating the centre. When the auxiliary anchor $\xi$ and output $V$
+differ, one must also estimate the change of centre. U 8454--8468
+supplies the correct transition estimate
+\[
+      \epsilon\le CM^C\big(e^{-c(1+\log M)^2}+\rho_a\big)
+\]
+with $\rho_a$ chosen after $b,\delta$. The edition gives U precedence.
+The joint argument thus includes the term. The accompanying version also displays it
+at the original use in M. The fixed-mask Schur complement at
+8674--8771 keeps the selected exponents. The absolute integration at
+9116--9178 uses the same real precision. Both require the mixed analytic
+charts and local decisions at 8838--8876 and 8963--9029. A numerical
+norm bound alone would not justify an arbitrary partial selection.
+
+\textbf{Iteration and pressure.} The top derivative in 469--473
+is a ratio to the weighted input bound \emph{after} summing over choices
+at one new bin. U 10309--10323 gives
+\[
+ C_*M\,M^{2h(Y)-2h(D)-2(1-h(D))}e^{-cl}
+       = C_*M^{2h(Y)-1}e^{-cl}.
+\]
+For $h(Y)=0$ this is $O(M^{-1})$. For $h(Y)=1$, $l\ge c'M$
+again gives $O(M^{-1})$. This check concerns the stated summation
+and leaves the derivation of the mixed derivative estimates essential.
+The reviewer also checked the angular rectangle tests (4533--4846),
+pressure estimate (4930--4959), and the last-block error (9821--9879).
+
+\textbf{A rate used on short periods.} U 10706--10711 distinguishes
+the two regular families in \href{https://github.com/MathePhysics/4D_Wilson_Loop_RG/blob/6731819f85d2f25b8527b31b11c6b994302adf65/Continuum\%20Limit\%20Drafts/BALABAN_CORE.tex\#L13644}{C 13644} and 13673. In particular it avoids
+the optional stronger rate for the generated part which requires
+$\beta\le1/80$, since W uses $\beta=3/80$. This distinction matters
+when applying bounds term by term.
+
+\textbf{Native comparison.} At 6590--6666 the neutral winding-line
+test requires the short-period prefix (10628--10794) and concentration
+at central holonomies (11350--11374 and 26289--26367). Flatness alone
+would allow a noncentral holonomy to change the reading. With those
+ingredients, the nonnegative straight-line coefficients give the
+one-sided bound on the normalization ratio. The comparison never
+requires a lower bound for a long-loop expectation.
+
+\textbf{A finite-mesh convention that matters.} At $x=h/2$ the
+half-open rule of 309--319 rounds $x$ to $h$ and $-x$ to zero.
+Thus it does not commute with the sign flip. Exact cancellation in
+747--751 uses transported tie choices for the small probes, as in
+6359--6362 and 6750--6758. The inverse traversal rule in 12505--12510
+makes simultaneous jumps consistent. The limiting
+convention-independence in 13350--13360 concerns divided combinations.
+There is no need to identify the bare probe factors at finite mesh under
+a fixed half-open rule.
+
+\newpage
+\section{Returning from tilted periods}
+
+\textbf{The limiting derivative.} The original phrase \emph{differentiation at one}
+at line 635 abbreviated an important order of operations. The
+calculation at 12158--12195 and 13775--13804 differentiates a
+finite-volume convex expression at $1+\epsilon K_g U$ with the
+chosen cell orientation $g$. It removes the sixteen cells meeting at the corner and controls the displaced tests
+for the whole finite family, then takes the cutoff, size, and
+$\epsilon\downarrow0$ limits in that order. The proof needs the same
+linear functionals on every member of that family. Differentiating a
+limiting pressure without an argument for interchange would leave a gap.
+
+\textbf{Independent check of the reflected slabs.} In the order
+$(x,y,v,w)$, use the general odd-$L$ modification of 15454--15459
+and measure in units of $q$. The initial sixteen centres have independent
+coordinates $\pm50,\pm50,\pm100,\pm100$. Enumerating each occupied
+piece of 15046--15181 gives
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Cut just made & Occupied factors & Copies per factor & Exponent\\
+\midrule
+Four original cuts &1&16&$1/16$\\
+$x+v$ &4&8&$1/32$\\
+$y+w$ &16&4&$1/64$\\
+$x+y$ &64&2&$1/128$\\
+$x$ (squared norm) &128&2&$1/256$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The product of each row's three numbers is one, so these roots preserve
+the difference order. One final period basis is
+\[
+  (4,0,0,0),\quad (0,-200,100,-100),\quad
+  (0,0,-1000,0),\quad (0,0,0,-1000).
+\]
+Each of $x,x+y,x+v,x+w$ has period four and opposite centres.
+Their coefficient matrix has determinant one.
+
+\textbf{Translation average and final correction.} Exact rational
+enumeration of the measure at 674--688 gives
+$\|E_*\mu-\mu\|_1$ equal to $228/343$, $6248/15625$ and
+$4372/15309$ for $(n,m)=(1,3),(2,2),(3,1)$, respectively.
+Each distance is at most $2/(2n+1)$ and each measure satisfies $d_*\mu=\mu$.
+For general $n$, $d$ reverses the convolution window and $R=dE$
+shifts it by one, leaving only two endpoints in the difference.
+
+The matrix product gives $2\cos\theta=-14/25$, implying density
+in the plane. Lines 6951--7025 and 14039--14092 handle zero orbits
+separately. On detected lists, varying one mark controls oscillation,
+and the two component means vanish. The continuous supremum potential
+then cancels the word multipliers. These checks support the last step
+conditional on the fixed-array comparisons and continuity bounds.
+\end{document}
