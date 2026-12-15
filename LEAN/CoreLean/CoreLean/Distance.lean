@@ -226,6 +226,47 @@ theorem dist1_le_wdist (D : DomainData p) (z z' : Tor p) :
     ENNReal.ofReal (dist1 z z') ≤ wdist D z z' :=
   le_iInf fun P => dist1_le_wlen D P
 
+/-- If `Ω_{n+1} = ∅`, every point has a scale at most `n`, so the weight is at least `a_n⁻¹`. -/
+lemma DomainData.inv_a_le_weight (D : DomainData p) {n : ℕ} (hn : D.Ω (n + 1) = ∅) (z : Tor p) :
+    (D.a n)⁻¹ ≤ D.weight z := by
+  unfold DomainData.weight
+  have hs : D.scale z ≤ n := by
+    by_contra h
+    push_neg at h
+    have hz : z ∈ D.Ω (n + 1) := D.Ω_anti (by omega) (D.mem_scale z).1
+    rw [hn] at hz
+    exact hz
+  exact inv_anti₀ (D.a_pos' _) (D.a_mono _ _ hs)
+
+/-- The lower bound `|z - z'|₁ ≤ a_n ℓ(γ)` when `Ω_{n+1} = ∅`. -/
+lemma dist1_le_mul_wlen (D : DomainData p) {n : ℕ} (hn : D.Ω (n + 1) = ∅) {z z' : Tor p}
+    (P : TPath p z z') : ENNReal.ofReal (dist1 z z') ≤ ENNReal.ofReal (D.a n) * wlen D P.γ 0 P.T := by
+  have h1 := ofReal_sum_abs_sub_le P.lip P.T_nonneg
+  have h2 : dist1 z z' ≤ ∑ ν, |P.γ P.T ν - P.γ 0 ν| := by
+    calc dist1 z z' = dist1 (projT p (P.γ 0)) (projT p (P.γ P.T)) := by rw [P.start, P.stop]
+      _ ≤ ∑ ν, |P.γ 0 ν - P.γ P.T ν| := dist1_projT_le _ _
+      _ = ∑ ν, |P.γ P.T ν - P.γ 0 ν| := Finset.sum_congr rfl fun ν _ => abs_sub_comm _ _
+  refine (ENNReal.ofReal_le_ofReal h2).trans (h1.trans ?_)
+  unfold wlen
+  rw [← lintegral_const_mul _ (measurable_wIntegrand D P.lip.continuous)]
+  refine lintegral_mono fun t => ?_
+  unfold wIntegrand
+  rw [← mul_assoc, ← ENNReal.ofReal_mul (D.a_pos' n).le]
+  refine le_mul_of_one_le_left zero_le ?_
+  rw [← ENNReal.ofReal_one]
+  refine ENNReal.ofReal_le_ofReal ?_
+  calc (1 : ℝ) = D.a n * (D.a n)⁻¹ := (mul_inv_cancel₀ (D.a_pos' n).ne').symm
+    _ ≤ D.a n * D.weight (projT p (P.γ t)) :=
+      mul_le_mul_of_nonneg_left (D.inv_a_le_weight hn _) (D.a_pos' n).le
+
+/-- `|z - z'|₁ ≤ a_n d(z, z')` when `Ω_{n+1} = ∅`: the distance of a sequence whose top layer has the
+spacing `a_n`. -/
+theorem dist1_le_mul_wdist (D : DomainData p) {n : ℕ} (hn : D.Ω (n + 1) = ∅) (z z' : Tor p) :
+    ENNReal.ofReal (dist1 z z') ≤ ENNReal.ofReal (D.a n) * wdist D z z' := by
+  unfold wdist
+  rw [ENNReal.mul_iInf_of_ne (ENNReal.ofReal_pos.mpr (D.a_pos' n)).ne' ENNReal.ofReal_ne_top]
+  exact le_iInf fun P => dist1_le_mul_wlen D hn P
+
 /-- A lift of `z'` whose coordinates are within the circle distance of those of a lift of `z`. -/
 lemma exists_close_lift (x : Fin 4 → ℝ) (z' : Tor p) :
     ∃ x' : Fin 4 → ℝ, projT p x' = z' ∧ ∀ ν, |x' ν - x ν| = ‖z' ν - (x ν : AddCircle p)‖ := by

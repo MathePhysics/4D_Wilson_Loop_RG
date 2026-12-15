@@ -56,6 +56,21 @@ structure ObjKind.IsBlockNorm {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   smul : ∀ U (c : ℂ) f y, κ.blk U (c • f) y = ‖c‖ * κ.blk U f y
   dominates : ∀ U, ∃ C : ℝ, ∀ f, ‖f‖ ≤ C * ∑ y, κ.blk U f y
 
+/-- **Further properties of the block norms** of `def:block-bounds` which the operators with parameters use: each
+`[·]_y` is a seminorm, continuous in the object; a fixed object has block norms continuous along the moves
+`e^{ia₀A'}U` of the configuration (F591: through the transports `Ad_{𝐔(γ)}` of the field norm); `‖f‖ ≤ CΣ_y[f]_y`
+with `C` independent of the configuration; the restrictions are compatible; and the action of a gauge transformation
+is linear (the adjoint action at the sites), so that the covariance of the terms passes to their sums. -/
+structure ObjKind.IsSeminormKind {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (κ : ObjKind (N := N) (S := S) E) : Prop where
+  add_le : ∀ U f g y, κ.blk U (f + g) y ≤ κ.blk U f y + κ.blk U g y
+  cont : ∀ U y, Continuous fun f => κ.blk U f y
+  cont_move : ∀ (U : Config N (SequenceAverages.N0 S)) f y,
+    Continuous fun A' : Form1 N (SequenceAverages.N0 S) => κ.blk (AverageHolo.moveC U A') f y
+  dom : ∃ C : ℝ, ∀ U f, ‖f‖ ≤ C * ∑ y, κ.blk U f y
+  rest_rest : ∀ X Y f, X ⊆ Y → κ.rest X (κ.rest Y f) = κ.rest X f
+  act_clm : ∀ u, ∃ T : E →L[ℂ] E, ∀ f, κ.act u f = T f
+
 open Classical in
 /-- **The block bound `(b, p, δ)` in `X`** (`def:block-bounds`) at the configuration `U`: `Tf` depends on `f` on `X`
 only, `[Tf]_y = 0` for `y ∈ 𝐁 \ X`, and `[Tf]_y ≤ b a_{j(y)}^p Σ_{y' ∈ 𝐁 ∩ X} e^{-δd(y, y')}[f]_{y'}` for
@@ -115,26 +130,33 @@ def extendParam (σ : Finset Torus) (t : σ → ℂ) : Torus → ℂ := by
 variable (hD RW)
 
 /-- **`lem:walk-expansion-parameters`** (core l. 9737), in the setting of `def:parameter-operators`(i) (`L ≥ 28`; the
-walk sequence `S` with the block size `M_w = L^{m_M}`, the new block size `M = L^m ≥ (20 + 2R_W)LM_w`, the top layer
-`n`; any Dirichlet domain of the walks), for block norms with the properties of `def:block-bounds`: let a family of
+walk sequence `S` with the block size `M_w = L^{m_M}` and the separation `R ≥ 27(20 + 2R_W)L` (the core's `27M/M_w`), the
+new block size `M = L^m ≥ (20 + 2R_W)LM_w` with `Ma_n` dividing the side of the torus (`m + n ≤ m_T + k`: `π_n` is a
+partition of the torus), the top layer `n`; any Dirichlet domain of the walks), for finite-dimensional spaces of objects
+with block norms with the properties of `def:block-bounds`: let a family of
 walk terms on `𝔔` with the constants `(B, p, δ)` be given, `κ₁ ≥ 0`, `δM ≥ 2¹⁴κ₁`, and `s` with `|s(Δ)| ≤ e^{κ₁}`
 on `σ₀`.
 (i) at every quadruple on the bonds of `Y` at which `K(s)` is defined the series converges absolutely in the block
 norms, uniformly in `s` (one summable majorant for all such `s`), and `K(s)` has the block bound
 `(e^{16κ₁}N_𝒟B, p, δ/2)` in `Y`;
-(ii) if `s` vanishes on `σ₀ \ σ`, every term with `s_ι ≠ 0` has `X(ω(ι)) ⊆ Y(σ)`; so `K(s)` is defined at every
+(ii) if `s` (with `|s(Δ)| ≤ e^{κ₁}`, the lemma's standing hypothesis) vanishes on `σ₀ \ σ`, every
+term with `s_ι ≠ 0` has `X(ω(ι)) ⊆ Y(σ)`; so `K(s)` is defined at every
 admissible quadruple on `Y(σ)`, `[K(s)f]_y = 0` off `Y(σ)`, `K(s)f` depends on `f` on `Y(σ)` only, `K(s)f` is
 holomorphic in `((s(Δ))_{Δ ∈ σ}, (A', K, ψ, p))` for `|s(Δ)| < e^{κ₁}` and admissible quadruples on `Y(σ)` at a fixed
-gauge field, and `K(s)` is covariant under the complex gauge transformations mapping an admissible quadruple on
-`Y(σ)` to an admissible one;
+gauge field (along the families with values in `𝔤^c`, the directions of (W2)), and `K(s)` is covariant under the
+complex gauge transformations mapping an admissible quadruple on `Y(σ)` to an admissible one;
+The local domains are open (`IsLocalDomains`), and the kinds have the properties `IsSeminormKind`, among them the
+two of F591 which make the convergence locally uniform in the pair.
 (iii) if the family is an expansion of `K` at an admissible quadruple on `T^{(0)}`, `K(s)` is defined there for every
 `s`, and `K(1, …, 1) = K`. -/
 def WalkExpansionParametersStatement : Prop :=
-  28 ≤ S.L →
-  ∀ (m n : ℕ), (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m → S.Ω (n + 1) = ∅ →
+  28 ≤ S.L → 27 * ((20 + 2 * RW) * S.L) ≤ S.R →
+  ∀ (m n : ℕ), (20 + 2 * RW) * S.L * S.L ^ S.mM ≤ S.L ^ m → S.Ω (n + 1) = ∅ → m + n ≤ S.mT + S.k →
   ∀ (Yc : Set Torus) {E₁ E₂ : Type} [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [NormedAddCommGroup E₂]
-    [NormedSpace ℂ E₂] (κ₁ : ObjKind (N := N) (S := S) E₁) (κ₂ : ObjKind (N := N) (S := S) E₂), κ₁.IsBlockNorm → κ₂.IsBlockNorm →
-  ∀ (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)) (B : ℝ) (p : ℤ) (δ : ℝ) {I : Type}
+    [NormedSpace ℂ E₂] [FiniteDimensional ℂ E₁] [FiniteDimensional ℂ E₂] (κ₁ : ObjKind (N := N) (S := S) E₁) (κ₂ : ObjKind (N := N) (S := S) E₂), κ₁.IsBlockNorm → κ₂.IsBlockNorm →
+  κ₁.IsSeminormKind → κ₂.IsSeminormKind →
+  ∀ (𝔔 : DomFamily (S := S) (hM := hM) (hR := hR) (N := N)), IsLocalDomains G 𝔔 →
+  ∀ (B : ℝ) (p : ℤ) (δ : ℝ) {I : Type}
     (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → E₁ →L[ℂ] E₂),
     IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K →
   ∀ κp : ℝ, 0 ≤ κp → 0 < δ → 2 ^ 14 * κp ≤ δ * (S.L : ℝ) ^ m →
@@ -149,7 +171,7 @@ def WalkExpansionParametersStatement : Prop :=
   -- (ii)
   (∀ (σ : Finset Torus), (σ : Set Torus) ⊆ paramCubes (S := S) m n Yc →
     let Yσ := YSigma (S := S) m n Yc σ
-    (∀ s, (∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) →
+    (∀ s, good s → (∀ c ∈ paramCubes (S := S) m n Yc, c ∉ σ → s c = 0) →
       (∀ ι, walkParam m n Yc s (ω ι) ≠ 0 → (ω ι).X ⊆ Yσ) ∧
       ∀ Φ, Admissible hD RW 𝔔 Yσ Φ →
         ParamDefined m n Yc 𝔔 ω s Yσ Φ ∧
@@ -158,9 +180,14 @@ def WalkExpansionParametersStatement : Prop :=
         ∀ u : Fine → (Matrix (Fin N) (Fin N) ℂ)ˣ, (∀ x, u x ∈ G.complexified) →
           Admissible hD RW 𝔔 Yσ (Φ.gauge u) →
           ∀ f, opParam m n Yc ω K s (Φ.gauge u) (κ₁.act u f) = κ₂.act u (opParam m n Yc ω K s Φ f)) ∧
-    ∀ (U : Config N (SequenceAverages.N0 S)) (t : σ → ℂ) v f,
-      (∀ c, ‖t c‖ < Real.exp κp) → Admissible hD RW 𝔔 Yσ (Quad.move U v) →
-      AnalyticAt ℂ (fun q : (σ → ℂ) × _ => opParam m n Yc ω K (extendParam σ q.1) (Quad.move U q.2) f) (t, v)) ∧
+    ∀ (U : Config N (SequenceAverages.N0 S)) (t : σ → ℂ)
+      (v : Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+        Form1 N (SequenceAverages.N0 S)) f
+      {W : Type} [NormedAddCommGroup W] [NormedSpace ℂ W] (τ : W →L[ℂ] (σ → ℂ))
+      (φ : W →L[ℂ] (Form1 N (SequenceAverages.N0 S) × Form2 N (SequenceAverages.N0 S) ×
+        Form0 N (SequenceAverages.N0 S) × Form1 N (SequenceAverages.N0 S))),
+      (∀ c, ‖t c‖ < Real.exp κp) → (∀ w, LieCQuad G (v + φ w)) → Admissible hD RW 𝔔 Yσ (Quad.move U v) →
+      AnalyticAt ℂ (fun w => opParam m n Yc ω K (extendParam σ (t + τ w)) (Quad.move U (v + φ w)) f) 0) ∧
   -- (iii)
   ∀ (Φ : Quad S N) (Kop : E₁ →L[ℂ] E₂), Admissible hD RW 𝔔 Set.univ Φ → IsWalkExpansion K Φ Kop →
     (∀ s, ParamDefined m n Yc 𝔔 ω s Set.univ Φ) ∧ ∀ f, opParam m n Yc ω K (fun _ => 1) Φ f = Kop f

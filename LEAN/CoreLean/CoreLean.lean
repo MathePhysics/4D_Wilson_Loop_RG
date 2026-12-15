@@ -2680,3 +2680,10 @@ import CoreLean.DomainPair10
 import CoreLean.DomainPair11
 import CoreLean.DomainPair12
 import CoreLean.DomainPair13
+import CoreLean.WalkParameterBridge
+import CoreLean.WalkExpansionParameters
+import CoreLean.AnalyticConj
+import CoreLean.ConjAlgebra
+import CoreLean.RealWalkFamiliesI
+import CoreLean.RealWalkFamiliesII
+import CoreLean.OneCubeFinal

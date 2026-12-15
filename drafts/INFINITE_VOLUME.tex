@@ -66,7 +66,7 @@ A chessboard estimate gives a bound on the renormalised Wilson loop functions in
 
 \section{The Result}\label{sec:result}
 
-We ask what happens to the Wilson loop functions on a torus of period $T=2L^{m_T}u$ as $m_T\to\infty$. We use the notation of \emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory} (the Paper), its Supplement and the Core. The coefficients of the coupling flow are defined on the increasing family of tori (Paper, \eqref{P-eq:beta-definition}). We therefore choose the same flow, in particular the same bare coupling $g_0(K,\bar g)$, on every torus. The line and corner coefficients are also independent of the period (Paper, Proposition~\ref{P-prop:normalisation-structure}). For the symmetry of the resulting product we use the same orientation for the tests on the old field and for its replacement in each box. Section~\ref{sec:box-symmetry} specifies this choice and proves the symmetry.
+We ask what happens to the Wilson loop functions on a torus of period $T=2L^{m_T}u$ as $m_T\to\infty$. We use the notation of \emph{The Continuum Limit of the Correlation Functions of Wilson Loops in Four-Dimensional Lattice Yang--Mills Theory} (the Paper), its Supplement and the Core. The coefficients of the coupling flow are defined on the increasing family of tori (Paper, \eqref{P-eq:beta-definition}). We therefore choose the same flow, in particular the same bare coupling $g_0(K,\bar g)$, on every torus. The line and corner coefficients are also independent of the period (Paper, Proposition~\ref{P-prop:normalisation-structure}). We use the joint average of Core, \eqref{C-eq:joint-operation}, in both numerator and denominator.
 
 The bound of the Paper grows exponentially in the volume. To see how to remove this dependence, divide the torus into congruent blocks and put the ensemble in one of them. By reflection positivity the modulus of its lattice expectation raised to the number of blocks is bounded by the expectation of its reflected copies in all the blocks. The costs of the loops grow at most linearly in the number of copies, while the large-field estimate charges the volume of the torus just once. Taking the root leaves the cost of one block. We prove the form of the chessboard estimate of Fr\"ohlich, Israel, Lieb and Simon~\cite{FILS} used here in Section~\ref{sec:chessboard}.
 
@@ -184,23 +184,10 @@ We first draw the boundary fields from a suitable distribution and then use the 
 
 \section{The Normalisation on a Torus}\label{sec:box-symmetry}
 
-The lattice measure is invariant under the group $H$ of signed permutations of the four axes. To obtain this symmetry for the normalisation it suffices to compare the real integrals at the trivial label and field. We use the criterion of \rotref{11926-L12021}{P.~Paulovics, \emph{Wilson-loop correlations in four dimensions}, Part~T}.
-
-\subsection{The Choice of Orientation}\label{sec:orientation}
-
-In a small and old component $X$ of order $n$ there are two uses of coordinates. The test $\chi'$ of the old field uses the tree $T_0^r$ of the successive layers, whereas the new field has the distribution $\nu_X^r$ on the slice determined by $G_r$ or its gauge average $\bar\nu_X^r$ (Core, Definitions~\ref{C-def:box-fluctuation} and~\ref{C-def:box-weight}). The two cut-offs have different arguments and even different thresholds, $\delta'_n$ and $M_0\varepsilon_n$. We average the entire operation in $X$ using the same $r$ in both places.
-
-More precisely, choose $r\in H$ uniformly and independently for each component. Use the coordinates $rx$ in the lifted box, starting with the least corner of a plaquette in the cascade (Core, Definition~\ref{C-def:cascade}). Use them for both trees and all choices of first points. Write $\Pi_X^{\Theta,r}$ and $P_X^r$ for the resulting factors of Core, \eqref{C-eq:operation-factors}, and $\mathbf R_X^r$ for Core, \eqref{C-eq:r-component}, with $\bar\nu_X^r,\nu_X^r$ in its two summands. On a term $\tau$ use
-\begin{equation}\label{eq:joint-operation}
-    K_X\tau=\frac{1}{\abs H}\sum_{r\in H}
-    \left[(1-P_X^r)\tau+\mathbf R_X^r\bigl(\Pi_X^{\Theta,r}\tau\bigr)\right]\;.
-\end{equation}
-The tests precede the projection onto the retained fields. In the first class integrate $r$ with the variables of the component. In the second class record it with the pending variables, using the same mark on every cube of the component and choosing the marked cube of the relic region first in the coordinates $rx$. Changing the lift translates all these coordinates by the same vector. All the normalisations below are those obtained by using \eqref{eq:joint-operation} in both numerator and denominator. Appendix~\ref{sec:box-estimates} verifies the finite-volume estimates for this choice.
-
-\subsection{The Flat Values and the Step Factors}
+Let $H$ be the signed permutation group of the four axes. In Core, \eqref{C-eq:joint-operation}, one orientation is used for the tests on the old field and the replacement in each box. We recall the resulting symmetry, using the criterion of \rotref{11926-L12021}{P.~Paulovics, \emph{Wilson-loop correlations in four dimensions}, Part~T}.
 
 \begin{proposition}[Symmetry of the Product Normalisation]\label{prop:box-symmetry}
-Under the hypotheses of the Paper, Theorem~\ref{P-thm:main}, with \eqref{eq:joint-operation}, let $C$ be one of the loops, with character $\chi$. For $K>j_q$, $O\in H$ and $v\in uL^{-q}\mathbb Z^4$,
+Under the hypotheses of the Paper, Theorem~\ref{P-thm:main}, let $C$ be one of the loops, with character $\chi$. For $K>j_q$, $O\in H$ and $v\in uL^{-q}\mathbb Z^4$,
 \begin{equation}\label{eq:full-symmetry}
     \begin{aligned}
         \kappa_K^{(q)}(OC+v,\chi)&=\kappa_K^{(q)}(C,\chi)
@@ -211,61 +198,7 @@ Under the hypotheses of the Paper, Theorem~\ref{P-thm:main}, with \eqref{eq:join
 \end{proposition}
 
 \begin{proof}
-For an oriented bond $b$ put $(O_*U)(Ob)=U(b)$. For $F=1$ and $F=W_\chi(C)$ let $N_j[F]$ be the density of Supplement, Proposition~\ref{S-prop:flat-values}, with the operation \eqref{eq:joint-operation}. We show that
-\begin{equation}\label{eq:real-symmetry}
-    N_j[F\circ O_*](1;\ell_0)=N_j[F](1;\ell_0)\;,\qquad
-    N_j[\bar F](1;\ell_0)=\overline{N_j[F](1;\ell_0)}\;.
-\end{equation}
-Reality follows since all integrations and tests have real kernels. We make the change of variables for the first identity before expanding the insertion.
-
-\emph{An ordinary step.} The partitions are centred. The map $O$ carries each family of block paths onto the corresponding family and hence preserves the mean transports. It carries the averages, the straight extensions and the axial representatives of the minimisers by uniqueness (Core, Lemmata~\ref{C-lem:average} and~\ref{C-lem:permuted-grid-maps}). Central bonds, enlargements and the products of intervals in the filling of Core, Definition~\ref{C-def:step-regions}, correspond. All block sites enter the gauge fixing. Reversing a bond replaces a relative matrix by a conjugate of its inverse and preserves the deviation tests.
-
-Use the variables $A$ of Core, \eqref{C-eq:step-identity}. At fixed block field and reference link $V$, inversion of $e^{ig_nA}V$ replaces $A$ by $-\Ad_{V^{-1}}A$. This is orthogonal. The central variables are then determined by the averaging constraint (Core, Theorem~\ref{C-thm:fluctuation-coordinates}). Thus the coordinate maps correspond and the absolute Jacobians agree, since permutation and inversion of links preserve Haar measure.
-
-A later test $\chi_{\mathrm{cpl}}^{(j)}$ uses the norm of the variable $A'$ after the boundary change. On a bond of this change write $V=V^{(n)}(b)$, $H_b=\mathbf H^{(n)}(b)$ and $t=\omega_b(A')$. By Core, \eqref{C-eq:boundary-change},
-\[
-    e^{ig_n A}=e^{ig_n A'}e^{-itH_b}\;.
-\]
-On reversal $H_b$ becomes $-\Ad_{V^{-1}}H_b$. Inverting the product gives
-\[
-    A'_{\mathrm{rev}}=-\Ad_{V^{-1}e^{itH_b}}A'\;.
-\]
-Indeed $\rho$ in Core, Definition~\ref{C-def:boundary-field}, is even and invariant under conjugation, so that $t$ stays fixed. Uniqueness of the inverse coordinate gives the formula and hence equality of the norms. The Jacobian of this change is included on returning to $A$ by Core, \eqref{C-eq:boundary-change-identity}.
-
-\emph{An operation.} The successive fields are obtained by restriction and averaging on the reduced regions. The thresholds in the cascade use the maximum over the corners. Choosing $r'=rO^{-1}$ on $OX$ gives $r'Ox=rx$, so the same corner selects the cube, and
-\[
-    OG_r(X)=G_{r'}(OX)\;,\qquad OT_0^r(X)=T_0^{r'}(OX)\;.
-\]
-This includes the exterior root and the joining bonds of successive layers. Thus the tests of the stages correspond. The block gauge groups are identified by permutation of sites, which also identifies the Haar averages $\bar\theta_j$ in $P_X^r$.
-
-Extensions of the exterior field correspond bijectively, preserving the infimum in $\chi_{n,\Lambda}$. They carry the unique critical orbit of Core, Proposition~\ref{C-prop:free-data}, to the image orbit. Its representative is fixed by $G_r$. The Landau representative and the site factors defining $V_0$ correspond by uniqueness and the block recursion of Core, Definition~\ref{C-def:box-pair}. The gauge in which $V'=1$ on $T_0^r$ is determined successively from the exterior root. This proves equality of $\chi'$ and, by restriction and extension by the identity, of $\chi_{h,1/2}$. The weight $\zeta_X$ depends only on distance to $X^c$. Hence the change of variables on the bonds off $G_r$ carries the box measure, including its normalising denominator. The same holds after the gauge average. Since $r\mapsto r'$ is bijective, $O_*K_X=K_{OX}O_*$ with the three alternatives carried separately.
-
-Fix the final field and expand the real integrals backwards. At a step choose the free bonds with the block field fixed. At a replacement evaluate the box density at the prescribed field and integrate the old variables, retaining them until their tests have been evaluated. The substitutions just described identify these integrals at corresponding outputs, including histories in which components have disappeared. The initial action and Haar measure are invariant. This proves \eqref{eq:real-symmetry} at the specified field on the trivial label.
-
-\emph{Recovery of the factors.} At the trivial field on $\ell_0$ all nonempty families of deviations vanish. The conditional word at step $j$ is therefore
-\[
-    \frac{N_j[W_\chi(C)](1;\ell_0)}{N_j[1](1;\ell_0)}
-      =\kappa^{(j)}(C,\chi)\exp E_{\mathrm{const},j}(C,\chi;T)
-\]
-by the Paper, \eqref{P-eq:flat-value} and \eqref{P-eq:flat-value-ratio}, with positive denominator. Its ratio to the preceding word has the form
-\begin{equation}\label{eq:flat-ratio}
-    D_j(C,T)=\exp\bigl(A(C)+B(C)+E(C,T)\bigr)\;,\qquad
-    A(C)=\sum_v N^{(j-1)}_v(C)a_v\;,
-\end{equation}
-where $a_v$ is the total line coefficient per traversal, $B$ the corner sum of the Paper, \eqref{P-eq:step-factor}, and $E$ the sum of the remainders in \eqref{P-eq:flat-remainder} and \eqref{P-eq:r-flat-remainder}. The same formula holds on all the covers of period $L^mT$ with the same coefficients. We recover $\exp(A+B)$ from the ratios using just the given level $q$.
-
-Measure lengths in traversals at step $j-1$. A level-$q$ bond has length $d=L^{K-j+1-q}$. Put $S_v=a_v+a_{-v}$. Take squares of sides $(m+1)d$ and $md$ in the plane of $v,w$ on a common cover of period greater than $4(m+1)d$. In the quotient of their ratios the corners cancel and the remainders tend to zero as $m\to\infty$. Thus $\exp(d(S_v+S_w))$ is independent of the perpendicular pair by \eqref{eq:real-symmetry}. Taking $w$ perpendicular to two given axes shows that $\exp(dS_v)$ is independent of $v$.
-
-For winding loops let $p$ be the period in traversals. On the straight circuit of length $L^mp$ write $D_m=\exp(L^mpa_v+E_m)$. Both the circuits and the squares have chord--arc constant two. The isolation of a circuit is one eighth of its length and the torus margin is one quarter of its period at the corresponding scale. Maximising $x e^{-cx}$ in the two remainder estimates gives
-\[
-    \abs{E_m}\leq C\bigl(\mathfrak a_j+(MR_j)^2\bar{\mathfrak e}(g_j)\bigr)
-    <\frac{\pi}{L+1}
-\]
-uniformly in $m,j$ by the smallness used in the recovery of the step factor in the Paper (see \eqref{P-eq:amplitude-bound} and the proof of Corollary~\ref{P-cor:remainder-sum}). Thus the principal logarithm of $D_{m+1}/D_m^L$ equals $E_{m+1}-LE_m$. Since $D_m$ is independent of $v$, the difference of the two remainders for any two directions grows by $L$ at each step. Boundedness forces it to vanish, giving the same $\exp(pa_v)$ in every direction.
-
-On each axis pair opposite traversals. The number of pairs is a multiple of $d$, and the number left over is a multiple of $p$ by winding. Hence $\exp A(OC)=\exp A(C)$. For zero winding the square comparison alone suffices. Dilating the loop and torus together by $L^m$ multiplies $A$ by $L^m$, leaves $B$ fixed and sends both remainders to zero. Comparison in \eqref{eq:flat-ratio} gives $\exp B(OC)=\exp B(C)$.
-
-The same recovery commutes with conjugation. Indeed \eqref{eq:real-symmetry} conjugates every ratio on replacing $\chi$ by $\bar\chi$, and the principal logarithms above lie strictly inside their strip. For reversal together with conjugation of the character the initial Wilson insertion is identical. The squares again compare the same sums, and the circuits compare $v$ with $-v$. Thus the step factors have all three symmetries. Translations by level-$q$ vectors preserve the counts and the corner pairs. Multiplication over $j$ proves \eqref{eq:full-symmetry}.
+Apply the Paper, Proposition~\ref{P-prop:reflection-normalisation}, on each torus. Its proof uses the real integrals of the Supplement, Proposition~\ref{S-prop:flat-values}, and recovers the phase of a winding circuit by passing to successive covers of degree $L$ in each direction.
 \end{proof}
 
 \section{The Chessboard Estimate}\label{sec:chessboard}
@@ -570,7 +503,7 @@ A deformation of a loop changes its normalisation. If it creates corners, the no
 
 A rotation carrying a coordinate polygon to another coordinate polygon acts on its directions by a signed permutation. For several loops the relative positions matter. Consider two squares parallel to the first coordinate plane, with displacement $(5,0)$ or $(3,4)$ in lattice units in the perpendicular plane. The two ensembles are congruent, but no signed permutation relates their displacements.
 
-We develop the argument of \rotref{6690-L6746}{P.~Paulovics} for the normalisation of Section~\ref{sec:box-symmetry}. The comparison takes place first on two different tori. To recover the original cubes we use the pressure estimate and two reflection inequalities. The \hyperref[sec:rotation-proofs]{proofs of the comparison estimates} follow Appendix~\ref{sec:box-estimates}.
+We develop the argument of \rotref{6690-L6746}{P.~Paulovics} for the normalisation of Section~\ref{sec:box-symmetry}. The comparison takes place first on two different tori. To recover the original cubes we use the pressure estimate and two reflection inequalities. The \hyperref[sec:rotation-proofs]{proofs of the comparison estimates} follow the main text.
 
 A label consists of an oriented simple polygon up to Euclidean motion, a level $q$ and a normalised character $\chi$. We require a representative $C_0$ whose single-loop ensemble with character $\chi$ is admitted at level $q$ in Definition~\ref{def:ensembles-plane}. A placement $C$ is an isometric image of $C_0$ with this label. We write $X$ for a finite list of placements with pairwise disjoint images. The empty list is allowed. We call a list \emph{native} if the placed polygons themselves form an admitted ensemble at their common recorded level. For a motion $g$ write $gX$ for the list obtained by applying $g$ to every member.
 
@@ -616,7 +549,7 @@ We give the comparison inputs in the form in which we use them. They concern the
 \[
     D_K^\Gamma(C;f)=\prod_e a(e)\prod_{ee'}\frac{a(ee')}{a(e)a(e')}\;.
 \]
-By Lemma~\ref{M:lem:frreal} the coefficients are real, invariant under reversal and positive. On restricting to one terminal interval we retain exactly the factors internal to its preimage. For two consecutive intervals the quotient retains those crossing their join at each finer level, even when two slots use the same link. Thus every factor occurs once. Assign the log of the join and half the logs of the incident intervals to their common vertex.
+At the stops used here Lemma~\ref{M:lem:frreal} gives real coefficients invariant under reversal. The step bounds of Proposition~\ref{M:prop:wm-closed} keep them positive throughout the regular range. On restricting to one terminal interval we retain exactly the factors internal to its preimage. For two consecutive intervals the quotient retains those crossing their join at each finer level, even when two slots use the same link. Thus every factor occurs once. Assign the log of the join and half the logs of the incident intervals to their common vertex.
 
 \emph{The identity for short polygons.}
 Use units of $h_f$. At a joint $v$ with incident segments $i,j$
@@ -725,7 +658,7 @@ Keep $A_{i,K}(C_0)/N_{i,K}$ fixed. A change of microscopic convention on $C$ is 
 \end{equation}
 Take a fine fixed grid $h_p$ and a large cube of side $2uL^{s_0}$ for $C_0$. Scale both by $L^{-l}$ and use level $f=p+l$ in the chosen residue. On the cube of side $S=2uL^{s_0-l}$ use the scaled polygon $C^-=L^{-l}C_0$ and, separately, the straight winding circuits $I_v$ in the directions of its sides. For a circuit use parallel translates as in (iii), with fixed separation in units of $h_f$. Take $p,s_0$ large enough for all these tests.
 
-Apply Lemma~\ref{U:lem:period} with $m=s_0-l$ and $q=f$. Here $m+q=s_0+p$ is fixed and can be taken arbitrarily large. The bound of the Paper through $K-j_f$, with the orientation choice of Appendix~\ref{sec:box-estimates}, gives a bound $C_l\abs{N_{K,f}(P)}^r$ for the modulus of the bare expectation of the array of $r$ copies of $P$, where $N_{K,f}(P)=\kappa_K^{(f)}(P,\chi)$ and $r=1$ for $C^-$. The history and both cross terms in \eqref{eq:insertion-total-volume} are bounded at fixed $l$ independently of $K$. By (iii) take $l$ large and fixed so that the same modulus is at least $\abs{D_K^S(P;f)}^r/2$ at late cutoffs. The translations are by terminal sites, so the individual divisors agree.
+Apply Lemma~\ref{U:lem:period} with $m=s_0-l$ and $q=f$. Here $m+q=s_0+p$ is fixed and can be taken arbitrarily large. The bound of the Paper through $K-j_f$ gives a bound $C_l\abs{N_{K,f}(P)}^r$ for the modulus of the bare expectation of the array of $r$ copies of $P$, where $N_{K,f}(P)=\kappa_K^{(f)}(P,\chi)$ and $r=1$ for $C^-$. The history and both cross terms in \eqref{eq:insertion-total-volume} are bounded at fixed $l$ independently of $K$. By (iii) take $l$ large and fixed so that the same modulus is at least $\abs{D_K^S(P;f)}^r/2$ at late cutoffs. The translations are by terminal sites, so the individual divisors agree.
 
 Put $Y(P)=\log\abs{D_K^S(P;f)/N_{K,f}(P)}$, and let $m_v$ count the intervals of $C^-$ of direction $v$ in units of $h_f$. For an ordinary fixed working cube $\Gamma$ the line and corner sums give
 \[
@@ -963,7 +896,7 @@ Stop either construction after $\ell$ steps, put $j=K-\ell$, $x=g_\ell^{-2}$ and
        -\frac{d\kappa_\pi}{\pi^2}\sum_{l=1}^6c_l\log l\right|=0\;.
 \end{equation}
 
-The proof of Lemma~\ref{U:lem:period} applies through $\ell$ with all earlier depths and coefficients unchanged. Indeed at order $i$ the unit side $A_i=L^{\ell-i}A$ is at least $L^3M_{\rm W}R_i$, the grid periods divide $A_i$ and $DA_i$ satisfies the lifting and quarter-period bounds of that lemma. We use \eqref{eq:joint-operation} throughout. In the proof of the Paper, Lemma~\ref{P-lem:stopping-sizes}, the upper bound for the couplings through $\ell$ is now $Cj^{-1/2}$, comparable to $g_\ell$. With $N=DA=O_D(h^2)$ and $\log\hat g_\ell^{-2}=h+O(1)$, take $T_{\rm ng}=2\bar C+4h=O_D(h^9)$ with $\bar C$ from \eqref{P-eq:typical-threshold}. The large-field error is at most $\exp(C_Dh^9-c_1h^{p_\star})$ by \eqref{P-eq:large-field-constants}, keeping the exponent at the stop. Here $p_\star=2p_1-28>9$.
+The proof of Lemma~\ref{U:lem:period} applies through $\ell$ with all earlier depths and coefficients unchanged. Indeed at order $i$ the unit side $A_i=L^{\ell-i}A$ is at least $L^3M_{\rm W}R_i$, the grid periods divide $A_i$ and $DA_i$ satisfies the lifting and quarter-period bounds of that lemma. We use \eqref{C-eq:joint-operation} throughout. In the proof of the Paper, Lemma~\ref{P-lem:stopping-sizes}, the upper bound for the couplings through $\ell$ is now $Cj^{-1/2}$, comparable to $g_\ell$. With $N=DA=O_D(h^2)$ and $\log\hat g_\ell^{-2}=h+O(1)$, take $T_{\rm ng}=2\bar C+4h=O_D(h^9)$ with $\bar C$ from \eqref{P-eq:typical-threshold}. The large-field error is at most $\exp(C_Dh^9-c_1h^{p_\star})$ by \eqref{P-eq:large-field-constants}, keeping the exponent at the stop. Here $p_\star=2p_1-28>9$.
 
 In the Paper, \eqref{P-eq:step-remainder}, the ordinary terms sum to $O(e^{-c_1 A})$ per square since the lengths and corner separations grow as $L^{\ell-i}A$. The operation terms cost at most a constant times
 \begin{equation}\label{eq:square-operations}
@@ -1104,16 +1037,19 @@ To bound the pressure cost, the proof of Proposition~\ref{U:prop:pressure} with 
 \]
 Indeed the volume terms cancel and the remaining error is $O(1+\log g_\ell^{-2}+\log N)$ at the stop used there. Start with $S=P$, so $j'=q-O(\log h)$, and sum up to $2uL^p$ with weights $L^{-4i}$ at $S=L^iP$. For larger sides use Section~\ref{sec:pressure-losses}. Thus in \eqref{eq:fixed-cube-cell} the exponent for one cell is at most $Ch/n$ in the cutoff limit. Both tests in \eqref{eq:square-tests} consequently have expectation tending to zero. Since all translates have the same expectation at each cutoff, taking the two limits for fixed $q$ and then letting $q\to\infty$ gives \eqref{eq:square-limits}.
 
-Finally, on the span of lists in $x_0>0$ use the form $\langle X,Y\rangle=\mathcal W(\theta\bar X\cup Y)$ of Theorem~\ref{thm:euclidean}, with reflection at zero. Divide by its null space and complete. Translation $\tau_s$ by $se_0$, $s\geq0$, gives a symmetric contraction. Indeed for a finite sum $U$ the function $g(s)=\langle\tau_s U,\tau_s U\rangle$ is continuous and $g((s+t)/2)^2\leq g(s)g(t)$ by translation invariance and Cauchy--Schwarz. As in \eqref{eq:two-cells}, choose $b=uL^m$ large enough to contain $U$ strictly inside one cell after spatial translation and use cells $2l$ and $-2l-1$ along the time axis in Corollary~\ref{cor:one-row}. With the reflected choices in \eqref{eq:rotated-limit}, shortening the root as in \eqref{eq:fixed-cube-cell} gives $\sup_l g(2lb)<\infty$. Thus $g$ is bounded by midpoint convexity, and iteration of $g(s)^2\leq g(0)g(2s)$ gives $g(s)\leq g(0)$.
-
-By continuity of the kernel these contractions form a strongly continuous semigroup $e^{-sH}$ with $H\geq0$. Let $\Omega$ be the invariant unit vector of the empty list and $v=[\tau_a C_q]$. Then
+At fixed cutoff and period the two-square function at separation $sa$ is
 \[
-    f_q(2)-2f_q(3)+f_q(4)
-       =\norm{(1-e^{-aH})v}^2
-       \leq \norm{v-\langle\Omega,v\rangle\Omega}^2
-       =f_q(2)-\abs{W^\infty(C_q)}^2\;.
+ \frac{\operatorname{Tr}(A^*T^sAT^{N-s})}{\operatorname{Tr}T^N}
+   =\frac{\sum_{i,j}|A_{ij}|^2\lambda_i^s\lambda_j^{N-s}}
+          {\sum_i\lambda_i^N}\;,
 \]
-By \eqref{eq:square-limits} the left side is strictly positive for large $q$, so $H\ne0$.
+where $A$ multiplies by the normalised square, $N$ is the period in units of $a$, and $T$ transfers by $a$. Its eigenvalues $\lambda_i$ are nonnegative. Indeed the temporal plaquette kernel is a product of positive definite functions $\exp(c\operatorname{Re}\operatorname{tr}(UV^*))$, $c>0$, by the exponential series. Gauge averaging compresses to the invariant subspace and the two spatial half weights act by the same multiplication on both sides. The trace is convex in $0<s<N$ and symmetric about $N/2$ by time reflection. Hence $f_q(3)\geq f_q(4)$ after both limits. Reflection positivity with the empty list gives $f_q(4)\geq|W^\infty(C_q)|^2$. Thus
+\[
+  0<f_q(2)-2f_q(3)+f_q(4)
+   =\norm{[\tau_a C_q]-[\tau_{2a}C_q]}^2
+   \leq f_q(2)-|W^\infty(C_q)|^2
+\]
+for large $q$ by \eqref{eq:square-limits}, with the reflection norm at zero and $\tau_s$ translation by $se_0$.
 \end{proof}
 
 \section{Minkowski Space}\label{sec:minkowski}
@@ -1689,125 +1625,6 @@ respectively, extending union by linearity. Both scalar products give the four i
 Both norms stay bounded along the ultrafilter by the time isometry. Spatial reflection preserves the pair of extra factors in this isometry. Thus the continuation and commutant arguments of Sections~\ref{sec:rapidity} and~\ref{sec:proof-locality} apply with the same boundary algebras. The small-square limit gives nontriviality in every double cone as before. Restriction to the cyclic subspace preserves the unique translation-invariant vacuum.
 \end{proof}
 
-\appendix
-\section{The Component Integrals}\label{sec:box-estimates}
-
-We verify that the finite-volume construction with \eqref{eq:joint-operation} gives the bounds of the Paper, Theorems~\ref{P-thm:uniform-bound} and~\ref{P-thm:main}. We keep the physical variables of the two runs and use the same orientation at corresponding components. All component estimates below are uniform in the orientation.
-
-\subsection{The Measure of a Component}\label{sec:component-average}
-
-Fix $r$. In the integral of a term the successive Haar averages of the gauge fixings replace $\Pi_X^{\Theta,r}$ by $P_X^r$ by Core, Lemma~\ref{C-lem:r-decomposition}. The same holds in the presence of the dressed insertion by Supplement, Proposition~\ref{S-prop:ensemble-operation}(i). In the replacement the test $\chi_n(X^{\sim-6})$ is gauge invariant. Its integral against $\bar\nu_X^r$ and that of its complement against $\nu_X^r$ therefore add to one. Adding the untreated part and averaging over $r$ preserves both integrals. Different components use disjoint variables and do not change one another's exterior fields.
-
-\emph{The first class.} We show that $\chi_{n,\Lambda}=1$ on the support where the new small-field tests are nonzero. By Core, Lemma~\ref{C-lem:box-tests}, all the cube tests in $X$ are present. For a coarse plaquette take a cube of $\mathsf s_n$ containing a corner. Its enlargement contains all four corner blocks. Averaging the tested minimiser as in Core, Lemma~\ref{C-lem:box-cutoffs}, bounds the coarse plaquette by $2(1+\kappa_s)\varepsilon_n$. Thus the new field $V_n$ itself gives an extension and $\hat U=U_{n,X}(V_n)$ has scaled plaquettes at most $\alpha=2B_3(1+\kappa_s)\varepsilon_n$.
-
-For a fine plaquette in $X\setminus\Omega_n$ take a cube $\square$ of $\mathsf s_n$ containing a corner. This region lies two $\mathsf r_n$ layers inside $X$ by Core, \eqref{C-eq:old-component}. Since $(L+8)M_2\leq M$ and $R_n\geq L$, the set $\square^{\sim4}$ lies in the top layer of the minimal sequence of $X$ (Core, Definition~\ref{C-def:minimal-sequence} and the following remark). Apply Core, Lemma~\ref{C-lem:cube-comparison}, with $\nu=0$. The conditions \eqref{C-eq:cube-comparison-smallness} hold for small coupling. Now use Core, \eqref{C-eq:two-minimisers}, with the cube minimiser first and $\hat U$ restricted to $\square^{\sim4}$ second. The straight data is regular with constant $2(1+\kappa_s)\varepsilon_n\leq\varepsilon_\star$. The top discrepancy is zero and the lower one is at most $2C_{\mathrm s}\alpha$ at weighted distance at least $2M_2R_n$, by the proof of the cube comparison. The scaled plaquette of $\hat U$ is therefore at most
-\[
-    (1+\kappa_s)\varepsilon_n+C\alpha e^{-\delta_2M_2R_n}<2\varepsilon_n
-\]
-since $\kappa_s\leq 1/4$. Taking the infimum over extensions proves the assertion.
-
-\emph{The box density.} Write $\mathsf B$ for the independent bonds off $G_r$ in the box, $\dd H_r$ for their product Haar measure and $d=\dim\mathfrak g$. By Core, \eqref{C-eq:box-density}, the density of $\nu_X^r$ on the slice, or of $\bar\nu_X^r$ with respect to Haar measure after gauge averaging, is
-\begin{equation}\label{eq:one-box-density}
-    \begin{aligned}
-        & k_X^r\exp\bigl(W_X^r+c_X+I_X^r\bigr)\;,\\
-        W_X^r&=g_n^{-2}\bigl[A(\zeta_X,U_0^r)-A(\zeta_X,U_{n,X}(V_n))\bigr]\;,\\
-        c_X&=\#\mathsf B\,\Bigl(\frac{d}{2}\log g_n^{-2}-\log\sigma_0\Bigr)\;.
-    \end{aligned}
-\end{equation}
-Here $k_X^r$ is the product of the cut-offs evaluated on the slice. We specify the allocation of these factors in Core, Theorem~\ref{C-thm:r-operation}(v). The Wilson part in (K4) of Core, Definition~\ref{C-def:left-behind}, already contains $W_X^r$ by Lemma~\ref{C-lem:wilson-part}. In the first class $k_X^r=1$ by Lemma~\ref{C-lem:box-cutoffs}. Include $c_X+I_X^r$ in the lumped exponent $\mathsf F_X^r$ and integrate the new links against Haar measure. In the second class the new number $\tilde E$ contains $-c_X$ by the proof of Core, Proposition~\ref{C-prop:operation-locality}, so $-\tilde E$ supplies $+c_X$. Include only $I_X^r$ in addition to (K4) in the relic exponent. The remaining measure at fixed exterior field, before multiplication by $e^{\mathsf F_X^r}$, is
-\begin{equation}\label{eq:second-slice}
-    \frac{1}{\abs H}\bigl(1-\chi_n(X^{\sim-6})\bigr)\chi_{n,\Lambda}\,
-    \Pi_X^{\flat,r}(f)\,k_X^r\,\dd H_r\,\dd\mu_X^r(f)\;,
-\end{equation}
-where $\mu_X^r$ is the measure of Core, Definition~\ref{C-def:component-measure}, and $\Pi_X^{\flat,r}$ consists of the remaining tests of the old variables in Core, \eqref{C-eq:component-operation}. Thus the normalised probability measure at the initial replacement contributes its exponential exactly once.
-
-In both classes $\abs{I_X^r}\leq C_{14}M^5$ on the complex domain by Core, Proposition~\ref{C-prop:box-denominator}. The cost and variation estimates of Core, Lemma~\ref{C-lem:component-cost} and Proposition~\ref{C-prop:component-integral-complex}, use only this bound and $2C_{14}M^5$ for a difference. In the second class the support in \eqref{eq:second-slice} is unchanged and $\int k_X^r\,\dd H_r\leq 1$. The proof of Core, Lemma~\ref{C-lem:second-class-factor}, bounds the old integral uniformly on that support before using the mass bound. It therefore gives the same estimate times $1/\abs H$ for each mark.
-
-\emph{Locality and the sum over histories.} The marked cube of a relic of order $m$ lies in its region for every $r$. Its three layers and the additional $\lfloor R_m/8\rfloor+4$ layers lie in $X^+$, and distinct regions have distinct marked cubes. This gives the same support and count as in Core, Definition~\ref{C-def:other-terms}(iii) and Lemma~\ref{C-lem:relic-reach}. The collar of Core, Lemma~\ref{C-lem:operation-gluing}, separates whole components, so the common mark on a component is preserved by gluing. Agreement on the neighbourhood of Core, Proposition~\ref{C-prop:operation-locality}, determines the same marked measure. The share of the constant in Core, \eqref{C-eq:numbers-form}, is $-c_X$ divided equally among the cubes of $\mathsf s_n$ in $X$.
-
-The untreated contribution is the mean of the bounds for $1-P_X^r$ in Core, Lemma~\ref{C-lem:untreated-factor}. In the proof of Core, Proposition~\ref{C-prop:summed-factors}, it is thus at most half the incoming bound. Each second-class mark contributes at most $1/(2\abs H)$ times that bound by \eqref{eq:second-slice}. Their sum satisfies the original inequality. This applies also with the extra weight of the Paper, \eqref{P-eq:history-payment}, since the history volume is unchanged. At the next ordinary step the mark belongs to the old history and the count of new choices is unchanged.
-
-In the first class take for each seed the disjoint union of its integration spaces with measures $\dd\mu_X^r/\abs H$. Its weight on the part $r$ is $\Pi_X^{\flat,r}\exp\mathsf F_X^r$. The bound $\tau_\sigma$ on the absolute integral in Core, Lemma~\ref{C-lem:operation-seeds}, holds on each part before averaging. Separated families still have product measures. In the covariance assertion of Core, Theorem~\ref{C-thm:r-operation}(iii), $I_X^r$ at a real pair is carried to $I_{OX}^{rO^{-1}}$ by the substitution in the box denominator, $c_X$ is unchanged and the slice measures correspond. With Core, Lemma~\ref{C-lem:permuted-grid-maps} and Corollary~\ref{C-cor:assigned-terms}(iv), this reindexes each product of seed measures before the connected sum. For translations and lifts $r$ stays fixed. The finite averages preserve holomorphy on the separate domains and continuity in the couplings on the fixed physical supports.
-
-\subsection{Comparison of the Box Normalisations}\label{sec:box-comparison}
-
-Pair equal orientations in the two runs of the Paper. Their grids and thresholds agree at shared orders by the Paper, Lemma~\ref{P-lem:shared-parameters}. For a matched seed form $\min(p_A^r,p_B^r)$ on each part of the disjoint union in Supplement, \eqref{S-eq:common-integral}. For a pending component retain $1/\abs H$ in the common measure. For an untreated component expand the mean of $1-P_X^r$ before taking the minimum. Thus the common and excess integrals have the same probability weights. In the cascade the comparison at a face in Supplement, Section~\ref{S-sec:two-run-density-operation}, is made in the same coordinates $rx$ on both meshes. The thresholds still use all four corners, and the bounds for a pass and a failure use respectively the bound at every tested plaquette and the existence of one offending plaquette.
-
-For $i=A,B$ let $u_i=g_{n,i}^{-2}$ at physical order $n$, $D_n=\hat g_n^2\abs{u_A-u_B}$ and $\ell_n=\log\hat g_n^{-2}$. On the retained intervals of Supplement, Definition~\ref{S-def:close-densities}, we claim, in the norm of \eqref{S-eq:interpolation-distance}, with fixed $p,c>0$,
-\begin{equation}\label{eq:box-comparison}
-    D_\theta\bigl((I_{X,A}^r,I_{X,B}^r)\bigr)
-    \leq C\ell_n^p D_n+C e^{-c\theta K}\;.
-\end{equation}
-One must keep the change of coupling linear when passing from real to complex arguments.
-
-\emph{The centred action.} Write $F_i(B)$ for the action with weight $\zeta_X$ of the minimiser at $e^{iB}V^r_{\Lambda,i}$ less its value at $V^r_{\Lambda,i}$ (Core, proof of Proposition~\ref{C-prop:box-denominator}). On the real paired arguments, uniformly for $\norm B_\infty\leq(1+\kappa_s)M_0\varepsilon_n$ on the bonds off $G_r$,
-\begin{equation}\label{eq:centred-action}
-    \abs{F_A(B)-F_B(B)}\leq C e^{-cK}\;.
-\end{equation}
-Indeed, align the exterior fields as in Supplement, Section~\ref{S-sec:composition-comparisons}. The tree gauge extends the change of frame into the box by its value at the exterior root. Conjugating the logarithms at the initial sites preserves the measure. The exterior discrepancy is $O(e^{-cK})$ by the estimate on real branches at the end of that section.
-
-The real top fields have plaquettes at most $2\rho_{0,n}$ by Core, Lemma~\ref{C-lem:component-hypotheses}. At equal exterior data use the whole field of A as extension. Its straight data has the same plaquette bound, and $M^{16}\rho_{0,n}$ and $M^5R_n\rho_{0,n}$ tend to zero with the upper coupling. Put the extension in the tree gauge used in Core, Lemma~\ref{C-lem:free-hessian}. The two critical logarithms $b_A,b_B$ which vanish on $\mathsf g_\Lambda$ lie in the common ball of strict convexity of the proof of Core, Proposition~\ref{C-prop:free-data}. Along their segment the plaquettes are $O(M^6\rho_{0,n})$ by part (ii) of that proposition. Hence the increment comparison preceding Supplement, \eqref{S-eq:box-aligned}, applies to the unweighted actions $\Phi_i$ of the minimisers on $X$. With $0<\beta<\beta_0<1$ and $\kappa=\beta_0-\beta$ it gives
-\[
-    c\norm{b_A-b_B}_2^2
-    \leq(\Phi_A-\Phi_B)(b_B)-(\Phi_A-\Phi_B)(b_A)
-    \leq C R_n^4 L^{-\kappa n/2}\;.
-\]
-The first inequality adds strong convexity at the two minima. For the second only the free bonds in the top layer vary. In a block of index $j$ take the geometric mean of the equal-data error $CL^{-\kappa j}$ at either endpoint and the bound $C\exp(-27M_{\mathrm c}\delta_2(n-j-2)_+)$ on either increment from Core, \eqref{C-eq:background-derivative}. The count $CR_n^4L^{4(n-j)}$ is summable against the remaining decay since $27M_{\mathrm c}\delta_2\geq32\log L$.
-
-Passing to $G_r$ costs at most a constant times the length of a tree in a box of side $100M$ in lattice units. To vary the exterior data on one mesh use Core, Proposition~\ref{C-prop:free-data}(iii), on the ball of radius $\hat g_n^{1/2}$, admissible by Lemma~\ref{C-lem:component-hypotheses}(i). The supremum is at most $CM^6$ times this radius, so Cauchy's estimate on the half ball gives a uniform Lipschitz bound. Thus the top fields agree to $O(e^{-cK})$ both at $B$ and at zero, since $n\geq c_0K$ on the retained intervals.
-
-The endpoint plaquettes are bounded by $C(\rho_{0,n}+\varepsilon_n)$ by Core, Proposition~\ref{C-prop:free-data}(ii), and the bound on $B$. This satisfies (H2) of Supplement, Definition~\ref{S-def:equal-data}, with $M_{\mathrm c}$ for the block size at small coupling. A change of the top data of size $O(e^{-cK})$ on one mesh costs as much in the scaled field and first difference on the top layer by Core, \eqref{C-eq:background-bounds}. Indeed straight continuation copies the link differences and the relative logarithms lie in the fixed move radius. Pairing opposite sides of a plaquette gives the same bound for the scaled curvature.
-
-For the change of mesh at equal data apply Supplement, Corollary~\ref{S-cor:core-minimisers-support}, on $X$. As $X$ is a product of intervals of grid cubes, the grid and straight continuation arguments of Corollary~\ref{S-cor:core-tested} give the same domains at the positive indices and the extra bottom datum with its prescribed average. The two support margins are $M_{\mathrm c}a_1$ and $M_{\mathrm c}a_0$ respectively. The period bound follows from the Paper, Lemma~\ref{P-lem:torus-condition}.
-
-Group the fine plaquettes of each orientation by the block of their first corner on mesh $a_0$. Where either weight is nonzero the entire group is at distance at least $3MR_na_n/2-4a_0$ from $X^c$, by the definition of $\zeta_X$ in Core, Section~\ref{C-sec:normalised-weight}. This is inside the top layer since its boundary strip has width at most $2(27+L)M_{\mathrm c}a_{n-1}$. By Supplement, \eqref{S-eq:core-tested-curvature}, and the local H\"older and logarithm estimates in the proof of Corollary~\ref{S-cor:core-tested}(i), the numbers $(a_n/a)^2\abs{U(\partial p)-\id}$ at $a=a_0,a_0/L$ differ by at most $CL^{-\kappa n}$ within a group. The weights differ by at most $Ca_0/(MR_na_n)$. The plaquette action is half the square of the unscaled norm. The $L^4$ fine plaquettes cancel the fourth power of the mesh ratio, so the sum over $O(R_n^4L^{4n})$ groups costs $CR_n^4 L^{-\kappa n}$. Applying this at both endpoints proves \eqref{eq:centred-action} with a smaller $c$.
-
-\emph{The change of coupling.} On one mesh vary $u$ between $u_A$ and $u_B$, keeping the reference coupling, exterior argument and physical cut-off fixed. Put $m=d\#\mathsf B$ and
-\[
-    \dd\lambda(B)=\prod_{b\in\mathsf B}
-    \bar\chi\Bigl(\frac{\norm{B(b)}}{M_0\varepsilon_n}\Bigr)\sigma(B(b))\,\dd B(b)\;.
-\]
-The logarithm in Core, \eqref{C-eq:box-denominator}, is given by
-\[
-    I_i(u)=-\log\left(\sigma_0^{-\#\mathsf B}u^{m/2}
-        \int e^{-uF_i(B)}\,\dd\lambda(B)\right)\;,\qquad I_i(u_i)=I_{X,i}^r\;.
-\]
-On the separate complex domains the real centre has top plaquettes of size $O(\rho_{0,n})$ and the displacement of the top data is $O(\rho_{1,n})$ in link norm by Core, Lemma~\ref{C-lem:component-hypotheses}(i), (iii). The proof of Core, Proposition~\ref{C-prop:box-denominator}, applies with $\varepsilon'=C(\rho_{0,n}+\rho_{1,n}+\varepsilon_n)$ for the base, since $M^{16}\varepsilon'$ and $M^5R_n\varepsilon'$ tend to zero. The linear coefficient of $F_i$ is $O(\varepsilon'e^{-3\delta_2MR_n})$ by stationarity for the unweighted action and decay to the support of $1-\zeta_X$. The Hessian has bounded norm and uniformly positive real part, and the cubic remainder is $O(\norm B_\infty^3)$. Thus $\sup\abs{F_i}\leq C\hat g_n^2\ell_n^p$ on the support. Uniformly for $u$ in the interval, where $u\asymp\hat g_n^{-2}$,
-\[
-    c u^{-m/2}\leq\left|\int e^{-uF_i}\,\dd\lambda\right|
-    \leq\int |e^{-uF_i}|\,\dd\lambda\leq C u^{-m/2}\;.
-\]
-Indeed, in $B=u^{-1/2}Y$ the cut-off radius tends to infinity. On its support the linear and cubic terms in the exponent are bounded by $C\ell_n^p(e^{-3\delta_2MR_n}+\hat g_n)=o(1)$. The imaginary part of the Hessian is $o(1)$ by the holomorphic extension in the same proposition. The Gaussian tails are uniform since $m$ is bounded in terms of $M,G$. Hence the scaled integral stays in a bounded subset of a right half-plane separated from zero. Differentiation at fixed $B$ gives
-\[
-    \abs{\partial_u I_i(u)}\leq\frac{m}{2u}+C\sup\abs{F_i}\leq C\hat g_n^2\ell_n^p\;.
-\]
-
-Split the pair into $(I_A(u_A),I_B(u_A))$ and $(0,I_B(u_B)-I_B(u_A))$. The first has bounded separate norm and real difference at most $u_A\sup\abs{F_A-F_B}$ by positivity. The second has separate norm at most $C\ell_n^pD_n$. With $M$ and $R$ the separate and real norms of Supplement, \eqref{S-eq:interpolation-distance}, apply $D_\theta\leq M^{1-\theta}R^\theta$ to the first and $D_\theta\leq 2^\theta M$ to the second. This proves \eqref{eq:box-comparison}. The constant $c_X$ changes by $O(D_n)$ since $\abs{\log(u_A/u_B)}\leq CD_n$. The coupling terms fit in $\sigma_n$ of Supplement, \eqref{S-eq:fresh-distance}, by the choice of its logarithmic power. The geometric term is smaller than every inverse power of $K$ even after summing the retained histories, since $\theta=\log^{-2}(K+2)$ eventually and $K^{19/20}(1+\log\log K)\log K=o(\theta K)$.
-
-\emph{The remaining cut-off.} In \eqref{eq:second-slice} compare $k_X^r$ at the same physical field $V_n$ on the slice $V_n|_{G_r}=\id$. On the A support the exterior admits a common extension with plaquettes at most $5\varepsilon_n$ by Core, Proposition~\ref{C-prop:box-background}(i). Take the difference of the exterior tests first, using the infimum argument preceding Supplement, \eqref{S-eq:box-aligned}. The free slice comparison above gives a difference $Ce^{-cK}$ between the two representatives. Both relative fields lie in the fixed logarithm chart since the A logarithms are at most $(1+\kappa_s)M_0\varepsilon_n$. By Lipschitz continuity of the logarithm there, telescoping the cut-offs costs at most
-\[
-    C\#\mathsf B\,\frac{e^{-cK}}{\kappa_s M_0\varepsilon_n}\;,
-\]
-still exponentially small since $\hat g_n^{-1}=O(\sqrt{K+1})$. Keep the indicator of the A support as in the Paper, Lemma~\ref{P-lem:soft-shells}. It has slice mass at most one and gives the same plaquette bound used for the second class. Interchanging A and B treats the other excess. In both cases the bound passes through subsequent integrations by the positive majorants in the proof of Supplement, Proposition~\ref{S-prop:two-run-density-operation}.
-
-\subsection{The Wilson Insertion}
-
-At an ordinary step the pending variables are real parameters. The gauge at the anchors is fixed as in the Paper, \eqref{P-eq:anchor-condition}, and the exterior endpoint of every possible root bond belongs to this same set of anchors (Core, Definition~\ref{C-def:label}). A gauge transformation leaves the orientation fixed.
-
-At a treatment a first-class orientation belongs to its seed. Removing a separated family of seeds leaves all the orientations of the retained family fixed. Thus Supplement, \eqref{S-eq:mark-locality}, holds on each part of the disjoint union. The numerator and denominator of \eqref{S-eq:ensemble-gas} are formed with these same measures. The quotient in \eqref{S-eq:marked-seed-expansion} uses a single denominator $\Xi$ after summing over the orientations.
-
-In the second class the mark is fixed on the label. Each use of its variables includes the whole component in its domain, and Supplement, Proposition~\ref{S-prop:operation-groups}(ii), joins all these uses. On a subsequent treatment the pending fields occur once in the old measure $\lambda_h$ of Core, Definition~\ref{C-def:component-measure}, with their mark fixed by the history. Only the new treatment chooses a fresh orientation. This proves the assertion through successive mergers.
-
-All paths to the root stay in the component and satisfy the same length bound $C(M)L^n$ in fine bonds. Thus Supplement, \eqref{S-eq:letter-piece}, holds on every marked label. For a fixed polymer summand the majorant in the proof of \eqref{S-eq:seed-variation} is
-\[
-    \prod_{\sigma\in F_Z}\tau_\sigma
-    \prod_{Y\in\mathbf D_Z}3\alpha e^{-\kappa'd_n(Y)}\;,
-\]
-uniform in the exterior orientations. Apply the induction bound to the single compatible list on the restored label before summing the positions. This gives the production and attachment estimates of Supplement, Proposition~\ref{S-prop:operation-groups}(iv), (v).
-
-In a paired reading take the same pending marks on both sides. The substitution of Supplement, Proposition~\ref{S-prop:two-run-loop-step}, acts on each part separately, using the same transformation at every occurrence of a pending variable. In the infimum defining $K_f(t)$ in \eqref{S-eq:interpolation-distance} take one approximant on the whole family. Restricting it to an unchanged list increases neither of the two costs, giving coefficient one. On integration the separate and real estimates in the proof of \eqref{S-eq:integral-distance} hold on each part with the same bounds since they use the joint suprema. Sum with the probability weights before taking the infimum. This gives the same inequalities \eqref{S-eq:attached-distance} and \eqref{S-eq:two-run-loop-step}, and hence the same convergence estimates in the Paper.
-
-\endappendix
 
 \clearpage
 \phantomsection\label{sec:rotation-proofs}
@@ -1903,7 +1720,7 @@ In a centred block about $y$, with indices $k\in I_L^4$, take all coordinate tre
 \[
  d_y(k,i)=\|1-G_y(k)U(y+k,i)G_y(k+e_i)^{-1}\|.
 \]
-Minimise the sum of these defects over the listed trees, choosing uniformly among ties and independently in different blocks. Then The estimate for this minimum is proved in Section~\ref{prf:1685}.
+Minimise the sum of these defects over the listed trees, choosing uniformly among ties and independently in different blocks. The estimate for this minimum is proved in Section~\ref{prf:1685}.
 Use the original coordinate-order connectors $H_y(k,o)$ of the compact step. Set
 \[
  A_y=\mathcal P_G\left(\operatorname{avg}_{k,o}
@@ -2092,6 +1909,14 @@ coordinate folds. The integer $L$ need not be a multiple of five.
 
 We construct the regular stationary fields and the local action used in Sections~\ref{U:sec:localbridge}--\ref{U:sec:gapone}. Use plaquette weights $w_{\mu\nu}$ in a fixed neighbourhood of one. Put $w_{\mu\nu}=1+\theta_{\mu\nu}$, $t=\delta+r$ for the defect threshold and chart radius, and use $e_{j,z}$ for the sum of the weighted microscopic plaquette energies owned by cell $z$ after $j$ projections. Use nested ownership by the centred cells, with fundamental tiles at the first shared grid. The group metric is the real trace metric, with Wilson action $\tfrac12\sum_p w_p\|1-U(\partial p)\|^2$. In the inclined calculation there are three weights, on the longitudinal plane, the transverse plane and the four mixed planes. We use a single weight for the straight lattice.
 
+Here and in Section~\ref{U:sec:localbridge} the unit is the final mesh. Fix $p>8$, $\alpha=1-4/p$ and a bound $C_*$ for the fixed enlargements of the data. A weak output has every plaquette defect at most $\delta$, and we allow link displacements of size $r$ in exponential coordinates, with the real choices fixed. On a full regular fibre the final projection is prescribed and, at every intervening mesh $b$, all plaquette defects are at most $\epsilon' b^2$. We take $\epsilon'$ small at fixed $L,G$. All estimates on patches are on the cover.
+
+\begin{rotprop}[Regular lift]\label{prop:regular-lift}
+For the maps of Section~\ref{M:sec:frreal} choose the patch radius $R_0$ sufficiently large, then the weight neighbourhood and $C_*t$ sufficiently small. Uniformly in depth and in compatible periods, the real weak data have a stationary lift which minimises the action on the full regular fibre, uniquely up to gauges fixing the output sites. In smooth frames the microscopic log divided by the mesh has local $C^{1,\alpha}$ norm at most $Ct$ and the defects at mesh $b$ are at most $Ct b^2$. The solution in the local frames extends analytically to the indicated charts, with an exponentially decreasing bound from a source cell to the local $W^{2,p}$ norm and the final variables. The lifts are nested.
+\end{rotprop}
+
+We prove the proposition in Sections~\ref{prf:1201}--\ref{prf:1545}. Norms on the fine grid use scaled differences, with $h^4$ per site, and norms on the final grid use counting measure. Local Sobolev norms are taken on a cell with a fixed enlargement.
+
 \subsection{The equation on a weak bundle}\label{prf:1201}
 Put $h=L^{-j}$
 at microscopic depth $j$, using the common final grid as unit.
@@ -2112,9 +1937,7 @@ unweighted column sum is $L^{-4}$, which cancels the scaling
 of counting volume in the physical adjoint. The sharp step has
 fixed norm in the two conventions.
 
-For specificity the unweighted saddle system in flat frames,
-with $T$ equal to smooth partition sampling times a fixed small
-$\xi>0$, is
+For the flat system let $T$ interpolate final site values by a smooth partition of unity on translates of the final cell, multiplied by $\xi>0$. Use translates in final coordinates of a fixed signed-permutation invariant bump supported in $(-1,1)^4$, positive on $[-1/2,1/2]^4$, divided by their sum. Then $T1=\xi$, and $T,dT$ have bounded rows and physical columns of order $\xi$. The saddle system is
 \begin{equation}\label{Check:eq:checkedlift-saddle}
 \begin{split}
  HB+dTu+Q^*\lambda &=F,\\
@@ -2150,23 +1973,17 @@ decomposition gives
  \|B\|_{W^{1,2}}+|u|\le C_\xi
              (\|dB\|_2+\|P\|_2+|Q_0|).
 \]
-Here $dB$ is curl. For the first estimate the central
-$TQ'$ coefficient at zero is $\xi$, and the mixed terms cost
-half its central contribution plus $C\xi\|\phi_\perp\|_2^2$
-near zero. Elsewhere use the gap. For the second estimate, near
-zero first bound $|u|$ by $C_\xi(\|P\|_2+|p|\|B_0\|_2)$,
-then the gapped part of $B$ by curl and divergence, then $B_0$
-by the central inverse and $Q_0$. Absorb the terms containing
-$|p|$. Away from zero write $B=B_{\rm tr}+d\phi$. The curl
-controls $B_{\rm tr}$ and $Q_0$ then controls $u-Q'\phi$ up to
-the curl. Apply the first estimate to
-$(H+TQ')\phi=P-T(u-Q'\phi)$, and use the square bound on
-$H\phi$ for the remaining second differences. Subtract the
-bounded right inverse of $Q_0$ furnished by the central mode.
-Testing the stationarity system first in the constraint kernel
-and then against this right inverse controls the Lagrange
-multiplier as well. This works at the zero frequency, including
-the constant site gauge.
+To see this, use subscripts $0,\perp$ for the central and remaining frequencies, absorbing the fixed cell volume $\abs{\det A}$ in the constants. The central coefficient of $TQ'$ is $\xi$ at zero and differs from it by $O(\xi\abs p)$ by bounded range and absolute row sums. All other blocks have norm at most $C\xi$. In a fixed neighbourhood of zero the real part of its form is therefore at least $\xi\norm{\phi_0}_2^2/2-C\xi\norm{\phi_\perp}_2^2$ by Young's inequality. Choose $\xi$ small to absorb the loss by $H$ and use the full gap outside that neighbourhood.
+
+For links, project $P$ onto the central frequency. The central coefficient of $T$ has modulus at least $c\xi$ near zero by the same argument. The identity $\norm{\nabla B}_2^2=\norm{dB}_2^2+\norm{d^*B}_2^2$ follows frequency by frequency from exterior multiplication by the difference symbol and its adjoint. Hence
+\begin{align*}
+    \xi\abs u&\leq C(\norm P_2+\abs p\norm{B_0}_2)\;,\\
+    \norm{B_\perp}_{W^{1,2}}&\leq C(\norm{dB}_2+\norm P_2+\xi\abs u)\;,\\
+    \norm{B_0}_2&\leq C(\abs{Q_0}+\norm{B_\perp}_2+\abs p\abs u)\;.
+\end{align*}
+Substitution absorbs the terms in $\abs p$ on a smaller neighbourhood depending on $\xi$, including $p=0$. Elsewhere write $B=B_{\rm tr}+d\phi$ with $d^*B_{\rm tr}=0$. The gap controls $\norm{B_{\rm tr}}_{W^{1,2}}$ by the curl. Since $d_c(Q'\phi-u)=Q_0-QB_{\rm tr}$ and $d_c$ is bounded below there, the site estimate applied to $(H+TQ')\phi=P-T(u-Q'\phi)$ controls $\phi$ in $W^{1,2}$ and then $H\phi$ in $L^2$. This gives the link estimate also on this region.
+
+The map $Q_0$ has a right inverse $J$ of bounded $W^{1,2}\times\ell^2$ norm, taking $u=0$ and using the central inverse of $Q$ at the bounded central frequency. Subtract $Jq$ from $(B,u)$. On $\ker Q_0$ the form $\norm{dB}_2^2+\norm P_2^2$ is coercive by the link estimate. Testing with the difference from $Jq$ therefore bounds $(B,u)$ by $C_\xi(\norm F_2+\abs f+\abs q)$. Testing with $J\lambda$ gives the same bound on $\lambda$. This proves invertibility on each finite fibre without removing the constant site variable.
 
 Here is a useful detail in upgrading the square bound. The first
 equation bounds $HB$ in $L^p$ by the data and the two finite
@@ -2241,26 +2058,18 @@ function theorem on the normal bundle and compactness.
 All identities under group multiplications and inversion
 are continued from the real domain.
 
-For a $C^3$ defect of size $e$, the step changes the functions
-by $O(e)$ and the new defect is $O(e^2)$. In fact each summand
-relative to $u_{ij}$ has log $O(e)$, so projection changes the
-average by $O(e^2)$ by Taylor expansion on its tangent space.
-In multiplying two averages the difference from using the
-same summation index is a covariance of two deviations of size
-$O(e)$. The intermediate factors with identical index cancel.
-The same estimates in $C^3$ use the product rule and bounded
-overlap. The increments are summable on a small ball. At each
-point the iteration reads only the charts meeting there, even
-after arbitrarily many iterations. The limiting $t_{ij}$ are
-analytic in the coarse data with $C^3$ spatial norms and have
-exact cocycles.
+For a defect $e=\max_{i,j,k}\norm{u_{ik}u_{kj}-u_{ij}}_{C^3}$ on the overlaps each average differs from $u_{ij}$ by $O(e)$. Its normal displacement is $O(e^2)$: the normal projection at $u_{ij}$ kills the linear term of each summand. This Taylor estimate holds in $C^3$ by the product rule on a bounded ball there. With $a_k=u_{ik}u_{kj}$ and $b_k=u_{jk}u_{kl}$ the difference of the product of the averages from the average of $u_{ik}u_{kl}$ is
+\[
+    \tfrac12\sum_{k,m}\omega_k\omega_m(a_k-a_m)(b_m-b_k)\;.
+\]
+Both differences are $O(e)$ in $C^3$, and bounded overlap therefore gives $e_{\rm new}\leq Ce^2$. The increments sum to $O(e)$, staying on the bounded ball chosen with room at the start. These estimates hold on the same small complex tube, so the locally uniform limit $t_{ij}$ is analytic in the data, has exact cocycles and differs from the initial transport by $O_R(t)$ in $C^3$. At each point the iteration uses only the charts meeting there.
 
-The local connections $C_i=\sum_k\omega_k t_{ik}\,dt_{ki}$
-therefore transform by the connection rule. In a coarse tree
-gauge the functions
+Differentiating $t_{ki}=t_{kj}t_{ji}$ gives
+$C_i=t_{ij} C_j t_{ji}+t_{ij}\,dt_{ji}$ for $C_i=\sum_k\omega_k t_{ik}\,dt_{ki}$.
+In a coarse tree gauge the functions
 $r_i=\mathcal P(\sum_k\omega_k t_{ik})$ satisfy $r_i=t_{ij}r_j$
-and are $1+O_R(t)$ in $C^3$. Thus a common smooth frame on the
-patch gives a connection of size $O_R(t)$ in $C^2$. The
+by equivariance and are $1+O_R(t)$ in $C^3$. Hence the common form
+$r_i^{-1}C_i r_i+r_i^{-1}dr_i$ is $O_R(t)$ in $C^2$. The
 original vertex charts specify the frames at output sites.
 All other sites can be assigned a chart deterministically
 by their containing centred cell. Large jumps of those assigned
@@ -2323,20 +2132,12 @@ Ordinary propagation has the form
  \|\mathcal R_i\|\le C_L b_i(\|a_i^0\|+\|w_i\|)\|w_i\|.
  \label{Check:eq:checkedlift-comp}
 \end{equation}
-The zero-order term vanishes by subtraction at $w_i=0$. The
-linearised connectors cancel against the two compensators,
-giving the middle operator on physical amplitudes. Terms of
-degree at least two carry $b_i^2/b_{i+1}$ from the fixed
-analytic neighbourhood. The differentiated remainder has absolute
-row and physical column sums bounded by
-$C_L b_i(\|a_i^0\|+\|w_i\|)$. This follows also for derivatives
-in reference amplitudes, since the finite neighbourhood has bounded
-overlap at fixed $L$. The sharp factor has a fixed bound.
-The product of $1+C_L b_i$ stays bounded, as does the total
-physical neighbourhood range. In particular the derivative and its
-physical adjoint in the constraint below are uniformly bounded
-on a fixed ball, together with fixed higher derivatives on a
-smaller ball by Cauchy.
+Subtraction at $w_i=0$ removes the constant part. At flat data the coefficient of each starting connector in the mean is its average over offsets and orders, including the parallel offsets where it cancels part of the middle path. Differentiating $C_{i,y}^{-1}$ subtracts exactly this average and the far compensator cancels the end contribution. Thus the linear part is the middle average $\overline Q_i$. In the unscaled logarithms the map is analytic on a fixed polydisc, with a fixed finite list of inputs at fixed $L$. Its terms of degree $k\geq2$ contain a $w_i$ and cost at most
+\[
+    C_L^k b_i^k b_{i+1}^{-1}
+        (\norm{a_i^0}+\norm{w_i})^{k-1}\norm{w_i}\;.
+\]
+Differentiation costs a factor $k$ and removes one amplitude. The same bounds for column sums follow by the bounded number of uses of an input and the fixed volume ratio. The middle operator has row and physical column sums one. Iterating on a small ball therefore costs at most $C_L\exp(C_L\sum b_i)$, including the single sharp factor, and the total range is bounded by $C_L\sum b_i$. The bound on this ball for the derivative and physical adjoint gives the corresponding higher derivatives on a smaller ball by Cauchy.
 
 Write $V'$ for the prescribed data, allowing a small drift.
 For the moving construction take the reference at these same
@@ -2348,12 +2149,7 @@ Set
  q_0=\log\left(Y_{\rm final}\big((\exp(-u))\cdot V'\big)^{-1}\right)
 \]
 on every link. Let $\mathcal F$ denote the equations in $B,u,\lambda$ obtained from the weighted Wilson action plus
-$\langle p_0,p_0\rangle/2+\langle\lambda,q_0\rangle$, using
-bilinear continuation. Its flat zero derivative for unweighted
-action is \eqref{Check:eq:checkedlift-saddle}. On the regular chart
-$\mathcal F(0)=O_R(t)$, and its derivative at zero differs
-from the flat one by $O_R(t+|\theta|)$ from the domain to
-data norms above. These estimates are local on each patch.
+$\langle p_0,p_0\rangle/2+\langle\lambda,q_0\rangle$, with bilinear continuation. For unit weights its derivative at the flat solution is \eqref{Check:eq:checkedlift-saddle}. Indeed the Hessian of the action is the curl square, the penalty adds the divergence square and the constraint derivative is $Q_0$. Choose the frame radius $R$ large enough to contain the cutoff of radius $R_0$ and the fixed enlargement needed by the equation.
 
 For the free equation use one cell block of right sides in
 $L^p$ and the final finite components. The source components
@@ -2367,32 +2163,15 @@ ever falls on the indicator of the source cell. This gives
 a common local $W^{2,p}$ bound on arbitrary independent right
 sides. Denote the resulting parametrix by $J_0$.
 
-At the fine end write $Y=\exp(hB)X^0$ and use the smooth
-frame. In the action gradient group the two incident plaquettes
-of each orientation before estimating. The scaled plaquette has
-linear term $d(B+a^0)$ with $a^0=h^{-1}\log X^0$ and nonlinear
-terms with at least two inputs and coefficients bounded by
-$C^k h^{k-2}$ at degree $k$. Taking the paired difference costs
-one first difference of a factor. A leftover transport in the
-derivative has a factor $O(ht)$ multiplying the unpaired
-difference quotient. In particular no $h^{-1}$ multiplies a
-zeroth order error. The second difference on a log conversion
-term $h\,{\cal B}(B,a^0)$ costs at most twice a first-difference
-bound on $\mathcal B$. The divergence penalty supplies $dd^*B$
-up to errors bounded by $C_{R_0}t$ in operator norm. Thus
+In the smooth frame put $A=h^{-1}\log(\exp(hB)X^0)$. On a local $W^{2,p}$ ball of radius $s$, $A=B+a^0+h\,\mathcal B(B,a^0)$, where $\mathcal B$ starts in degree two and has norm $O((s+C_{R_0}t)^2)$ by the difference product rule and $W^{2,p}\subset C^{1,\alpha}$. The sampled $a^0$ has $W^{2,p}$ norm $O_{R_0}(t)$ by integrating the $C^2$ connection along each edge. In the oriented plaquette current divided by $h^2$ the linear term is curl and degree $k\geq2$ costs $C^k h^{k-2}$ times a product of $k$ translated amplitudes. This follows by multiplying the four exponentials and applying the fixed tangent projection. In the action gradient the two plaquettes incident in one plane give a backward difference of these currents, with one transported to the common base. The difference falls on a factor by the product rule. The transport minus identity costs $Ch\norm A_\infty$, cancelling its difference denominator. The differential of the link exponential in the scaled gradient is $1+O(h\norm A_\infty)$ after trivialisation. Thus the gradient differs from $d^*d B$ by $O_{R_0}(t+(s+t)^2+\abs{\theta}s)$ in $L^p$, with differential error $O_{R_0}(s+t+\abs{\theta})$.
+
+Likewise $d_C-d$ is multiplication and translation with coefficients of size $O_{R_0}(t)$ through their first differences, by the sampled transport formula. The same estimate on the fixed paths of $T_C-T$ holds after one fine difference. In the constraint the final log at zero is $O_{R_0}(t)$ by the sampling estimate, and \eqref{Check:eq:checkedlift-comp} gives the derivative and adjoint error $O_{R_0}(t)$ by telescoping, since $\sum b_i$ is bounded. These estimates give
 \[
   \|\mathcal F(0)\|_{\rm cell}\le C_{R_0}t,\qquad
   \|(1-\mathcal F'(0)J_0)_{ij}\|
        \le C e^{-cR_0}+C_{R_0}(t+|\theta|).
 \]
-The commutator producing the first term is supported in the
-cutoff annulus and uses the exponentially small first and
-zeroth differences there. Each row has $O(R_0^4)$ possible
-sources independently of earlier depth. Taking $R_0$ large
-first gives a sum of uniform linear block bounds below $1/4$
-after shrinking the radii. Higher homogeneous degrees have sums
-of block norm bounds $C_0^{k+1}$ by the analytic estimates and
-polarization on whole cells. In the vertical equation the fine
+Indeed commuting the flat operator through the cutoff gives only first and zeroth differences on its outer annulus, or bounded-range terms within a fixed distance of it. All cost $Ce^{-cR_0}$ by the flat kernel estimate. The row sum is bounded by $C(1+R_0)^4$ times the displayed bound. Choose $R_0$ first and then the radii so it is below $1/4$. On a fixed small ball the preceding product estimates give a bounded analytic map in the independent source cells. There are at most $C(1+R_0)^4$ possible inputs per argument. Cauchy and polarization, with $k^k/k!\leq e^k$, therefore bound the sum of norms in degree $k\geq2$ by $C_0^{k+1}$. Consequently $Z\mapsto Z-\mathcal F(J_0Z)$ contracts on a ball of radius $2C_{R_0}t$ after increasing $C_{R_0}$ to bound the source and decreasing $t$. The same is true with a sufficiently small exponential weight on each joining distance, since these distances are bounded. This gives the asserted analytic solution and source estimates, with the absolute sums detailed in Section~\ref{U:sec:localbridge}. In the vertical equation the fine
 gauge derivative of $B$ has principal part $d\phi$ with errors
 $O(t)\phi$ and $hO(t)d\phi$. The first coefficient has first
 differences $O(t)$ and the second error can take a crude
@@ -2532,30 +2311,17 @@ satisfy
  u_i\le(1+C\epsilon' b_i)u_{i+1}+Cb_i v_i,\qquad
  v_{i+1}\le(1+C\epsilon' b_i^2)v_i+C\epsilon' b_i u_i
 \]
-apart from one bounded sharp factor. The terminal $u$ is zero.
-Descent and ascent give $\max (u_i+v_i)\le C v_0$ by absorption.
-For the propagated stationarity covectors the endpoint connectors
-give one infinitesimal gauge variation in the arithmetic adjoint
-at coinciding paths. Its pairing is zero, since the terminal
-covector annihilates gauges and all steps are equivariant.
-The error on a reference neighbourhood costs $C\epsilon b_i^2$.
-The remaining straight middle derivative has unscaled column
-sum $L^{-3}$, giving $\|\mu_i\|_\infty\le C\epsilon b_i^3$
-for a terminal multiplier of size $\epsilon$. Pair the
-stationary first variation up the levels. Each error from
-linearising the projection costs at most
-$C\epsilon b_i^3\|D_i\|_2^2$, hence at most
-$C\epsilon v_0^2$ in total. The cross term in expanding the
-microscopic plaquette squares about the reference differs from
-that first variation by at most
-$C\epsilon b_0^2\|D_0\|_2^2$. The remaining positive square
-dominates $c v_0^2$. This gives the regular fibre inequality
-used for nesting. Applying it both ways identifies two regular
-stationary solutions modulo gauges fixing the terminal vertices.
-Restriction to a prefix is stationary by the constraint chain
-rule and has the small multiplier and curvature in the new
-units. The regular energies are therefore nested using the
-same ownership of microscopic tiles.
+apart from one bounded sharp factor. The terminal discrepancy $u_j$ is zero.
+Indeed the square norm costs of $I_i,P_i$ are at most $L,1$ by the row and column sums, and $\norm{D_i}_\infty\leq C\epsilon' b_i$ by the first pass. Descent gives $\max u_i\leq C\max v_i$ and ascent gives $\max v_i\leq C(v_0+\epsilon'\max u_i)$ since $\sum_i b_i$ is bounded. Absorption gives $\max(u_i+v_i)\leq C v_0$. The stationary field belongs to this class: its microscopic defects are $O(t b_0^2)$ by the first differences, and for the largest scaled defect $s_i$ the common-offset expansion gives $s_{i+1}\leq s_i+C_L b_i^2s_i^2$. The one sharp step costs a fixed factor. Summation gives $\max s_i\leq Ct$.
+
+Let $\mu_j$ be the terminal multiplier, in unscaled link coordinates, and pull it back by the adjoints of the projection derivatives to obtain $\mu_i$. The multiplier has size $O(t)$ by the solution bound. It kills infinitesimal terminal gauges by stationarity of the action along the fine gauges extending them. Equivariance gives the same annihilation at each earlier depth. In differentiating the mean, transport all paths to the central one. Their relative products differ from one by $O_L(\epsilon b_i^2)$ for $\epsilon=Ct$ by filling. At equal products the two endpoint contributions are the average of the connector variations at the two ends, with opposite signs and the far one transported by the output. This is an infinitesimal gauge since the starting average is the same for every direction. Replacing the relative products and the mean derivative by these values costs $C_L\epsilon b_i^2$ in column norm, by bounded second derivatives and local multiplicity. For the middle pieces the unitary transports have norm one and each link occurs $L$ times with weight $L^{-4}$. Thus
+\[
+    \norm{\mu_i}_\infty\leq (L^{-3}+C_L\epsilon b_i^2)\norm{\mu_{i+1}}_\infty
+        \;,\qquad \norm{\mu_i}_\infty\leq C\epsilon b_i^3\;,
+\]
+allowing the fixed sharp factor in the second bound.
+
+Write $\zeta_i$ for the short log discrepancies in the aligned gauges. By Taylor's formula $\zeta_{i+1}-D\mathcal M_i(X_i)\zeta_i$ has counting $\ell^1$ norm at most $C_L\norm{D_i}_2^2$, since each input occurs in boundedly many paths. Telescope the pairings with $\mu_{i+1}$, using $\zeta_j=0$. The absolute first variation is at most $C\epsilon\sum_i b_i u_i^2\leq C\epsilon v_0^2$. Expanding the microscopic action as a sum of squared chords, the cross term differs from this variation by at most $C\epsilon b_0^2\norm{D_0}_2^2$ by the same Taylor estimate for the four-link product. The remaining square dominates $c v_0^2$ by positivity of the weights. Thus the action excess controls $v_0^2$ and every $u_i^2$ uniformly. Equality forces every aligned link discrepancy to vanish, proving uniqueness of the minimiser. A variation preserving a prefix output preserves the final constraint. The restricted solution is therefore stationary, with curvature and multiplier bounds no larger in the prefix units by the factors $b_i^2,b_i^3$. The same excess estimate for the restricted solution therefore identifies it with the minimiser for its own output. This proves nesting, with the original ownership of microscopic tiles, and completes the proof of Proposition~\ref{prop:regular-lift}.
 
 \subsection{The failure region and the local action difference}\label{prf:1685}
 
@@ -2990,7 +2756,7 @@ direction cancel, since the base shifts only conjugate the
 plaquette and the two class weights are equal. Thus the full
 weighted gradient is zero, so one may take the constraint
 multiplier zero. At each mesh $b$ the defects are bounded by
-$C_m b^2/N^2$. Compare the sample with the regular stationary orbit by the two fibre inequalities at the beginning of Section~\ref{U:sec:forestlocal}. Both satisfy the small
+$C_m b^2/N^2$. Compare the sample with the regular stationary orbit by the action excess estimate of Section~\ref{prf:1545} in both directions. Both satisfy the small
 scaled curvature and multiplier bounds. Hence they agree up
 to gauges fixing the terminal vertices. The gradient
 of the regular stationary value in its terminal links is zero by
@@ -3086,9 +2852,7 @@ there are $\alpha,c>0$ such that
        \le C e^{-c x}.
  \tag{A2}
 \end{align}
-Absolute bars inside the sum mean that no cancellation between
-degrees or records is used in that sum. The estimates hold for
-open and closed selections. The degree-positive part at physical
+Absolute values preclude cancellation between degrees or records. The last bound also holds with an extra $e^{\nu x|I|}$ inside the sum for $0<\nu<\lambda'/2$. Indeed $|I|\le n_B$ and Section~\ref{U:simultaneouscontacts} reserves $2\lambda'x'n_B$, while $x'=x+O(1)$. The estimates hold for open and closed selections. The degree-positive part at physical
 weight is $O(g)$, also in first and second variations of the
 input lists on interior balls. Constants can depend on the
 chosen block, tolerances, fixed representation bounds and
@@ -3468,15 +3232,11 @@ be read intrinsically by
 in common coordinates, using sufficiently divisible integers.
 The mandatory polynomial has coefficient one there and
 $\Pi H_w(1)=\Pi P(1)=0$. This proof of \eqref{M:eq:scp-vac}
-uses the actual unnormalised densities and is valid even
-if the real gauge forests give different decompositions of
-their constants. The unmarked kernel identity under $Q$,
-or $J$ in common coordinates, maps the two histories exactly
-into one another on these auxiliary periods. Inductively
-only already matched parameters enter that step. Therefore
-their values of $b$ are exactly equal, at every cutoff and
-reached depth. This gives the common constant even for a
-working period group \emph{not} preserved by $J$.
+uses the actual unnormalised densities and holds even when the forests decompose their constants differently.
+
+On these auxiliary periods transport the initial prescription by $Q$, which acts by $J$ on the common grid. The change of variables in Section~\ref{M:sec:frreal} carries the sharp paths, ordinary means, trees and conditional offset laws, including ties. Send each forest with its roots and deleted edges to its image. Haar disintegration permits a change back to any forest used only for integration. Plaquette tests, masks, distances and taper coefficients follow their assigned cells. Uniqueness in Proposition~\ref{prop:regular-lift} identifies the stationary lifts up to the gauge fixing the output sites. Before the switch transport the whole symmetry average. Afterwards use the common average of Section~\ref{U:sec:forestlocal}, invariant under $J$ by reindexing. Uniqueness of the implicit solution and flow transports the drift. The chord densities and their Haar normalisers are unchanged.
+
+The initial densities correspond by the Wilson change of variables. If the preceding physical coefficients agree, the kernel identity just proved gives equality of the actual output densities at corresponding fields. Evaluating at identity and using \eqref{M:eq:scp-vac} identifies $b$. On the flux arrays of Section~\ref{U:sec-scalar-iteration}, $J$ changes the signs of the components containing the last axis and preserves the three classes. Hence the same identity of densities gives all three new quadratic coefficients and closes the induction. Only the auxiliary cubes need be $J$-invariant.
 
 \subsection{Bounds up to the first exit}\label{prf:3789}
 
@@ -3560,7 +3320,7 @@ Compare the two pairs
 Use physical periods with columns $5Nh_j D_S$, $N=2L^p$.
 The common grid has columns $NP_D$, $P_D=5A^{-1}D$ and
 $V=125N^4\det D$, where $D=D_S$. The original Wilson
-integrals agree exactly within each pair at finite cutoff.
+integrals on the first microscopic grid agree exactly within each pair by permuting physical axes. This tests the common coefficients, already identified on auxiliary cubes by \eqref{M:eq:scp-vac} and the flux comparison. No permutation of the inclined microscopic grid on these rectangles is required.
 Take a sequence of reached outputs with $j\to\infty$ and a
 limit of the weights. Work first with $p$ fixed, so $X$ tends
 to infinity on a fixed grid. If the microscopic depth stays
@@ -3877,7 +3637,9 @@ number of blocks.
 \end{rotprop}
 
 \begin{proof}
-The pressure and shape tests above give access to the required stops with bounded strength at each fixed stop. The switch takes $O_M((1+\log(2+X_0))^4)=o(K)$ steps, so the number of common steps diverges. The finite-period limit in Section~\ref{U:sec-scalar-iteration} therefore applies, also at any fixed earlier offset. The rules on the last interval depend only on the common classical and physical coefficients. Equality of the vacuum constants in \eqref{M:eq:scp-vac} gives the log mass assertion.
+The first-exit argument of Section~\ref{prf:4073} gives access to the fixed stop, with bounded strength by Section~\ref{prf:4014}. The switch consumes $O_M((1+\log(2+X_0))^4)=o(K)$ steps. Hence there are $n_K\to\infty$ common steps with identical physical kernels since the classical rule and $(X,w)$ agree. By Section~\ref{U:sec-scalar-iteration} the cover difference at $m$ blocks before the stop is at most $C2^{m-n_K}$ for fixed $m$. At that point the finite corrections each cost at most $C'e^{-c'M^m\ell}$ by \eqref{M:eq:scp-finite}, where $\ell$ is the final shortest period. Propagation over the last $m$ steps gives upper limit $2C'C_2^m e^{-c'M^m\ell}$ for their difference. Send $m$ to infinity.
+
+In \eqref{M:eq:scp-density} remove the common $e^{Vb}$ given by \eqref{M:eq:scp-vac}. On this fixed quotient the ordinary exponential and the finite failure polynomial are Lipschitz on the bounded lists. The classical factor is common and at most one. Thus the reduced densities differ by $o(1)$ in $L^1$, and a fixed passing neighbourhood of identity gives a common positive lower bound on their masses. Normalising gives total variation convergence. Taking logarithms of the masses gives the second assertion since the physical kernels have mass one. Moving back a fixed number of steps preserves divergence of $n_K$ and boundedness of the final strength by \eqref{M:eq:scp-incr}.
 \end{proof}
 
 All estimates leading to the proposition used the same cover
@@ -3958,11 +3720,7 @@ on the rotated quotient. The absolute failed mass divided
 by the regular lower bound is $O_V(X^C e^{-cX})$.
 
 Here is the interface with the marked calculation. Let
-$D^\Gamma_K(P;f)$ denote its individual divisor through the
-common stop, and $e^\pi_{\Gamma,K}(P)$ the ordinary normalised
-bare-character expectation of a contractible probe in its
-rounding convention. The marked contraction and finite
-terminal estimate give
+$D^\Gamma_K(P;f)$ denote the product of the individual divisors through the common stop and $e^\pi_{\Gamma,K}(P)$ the bare-character expectation in the same rounding convention. For a contractible probe or a product of parallel winding circuits with trivial total central character the marked contraction and finite terminal estimate give
 \begin{equation}
  \lim_{f\to\infty}\limsup_{K\to\infty}
    \sup_P\left|e^\pi_{\Gamma,K}(P)/D^\Gamma_K(P;f)-1\right|=0 .
@@ -4015,8 +3773,8 @@ $M$ sufficiently large and then the minimum $x$ sufficiently
 large so that the following hold.
 \begin{enumerate}
 \item The actual integrated open coefficients admit one-bin
-and adjacent-pair division with factors in a fixed neighbourhood
-of one. The normalised joint expectation is bounded on any
+and adjacent-pair division with positive factors in a fixed neighbourhood
+of one on this range. The normalised joint expectation is bounded on any
 fixed terminal quotient. Replacing the incoming insertions by
 bare words $r$ ordinary blocks before the stop and dividing
 by the restarted divisors changes this value by at most
@@ -4036,7 +3794,7 @@ the shorter minimum period in units of that output. Then
 $x$ tend to infinity. For contractible tests with bounded
 terminal counts, the bare expectation divided by the product
 of auxiliary divisors tends to one uniformly in the stated
-geometry.
+geometry. The same holds for parallel translates of a winding circuit whose product of central characters is trivial on the centre.
 \end{enumerate}
 These assertions need no bounds on the number of microscopic
 turns. They apply also to the trivial-embedding chart used
@@ -4389,12 +4147,7 @@ argument of an incoming lower order function would be too
 expensive, and is avoided in the integration step below.
 
 \paragraph{Agreement of the regular histories.}
-We spell out the passage to the common reference. Compare the two
-inclinations at one depth, or compare successive depths with a common
-output. Use an arbitrary larger real regular domain, still strictly
-inside the construction, including slack in the class weights.
-Let $h=L^{-j}$ be the larger mesh in common units. In this argument
-a neighbourhood with a bounded number of steps can depend on fixed $L$.
+We compare the stationary readings of Proposition~\ref{prop:regular-lift} for the two inclinations at one depth and for successive depths with the same final grid, using the same class weights. Work on an enlarged weak real domain with $Ct<\epsilon'/2$ in that proposition. The larger microscopic spacing in final units is $h=L^{-j}$. The grids agree from mesh $Lh$ onwards, with the same remaining projections. Reaching this mesh uses the sharp step and at most one ordinary step in each history. All path lengths before the agreement are bounded in microscopic units at fixed $L$.
 
 Use first a period of side $4l$. Restrict the microscopic solution
 of one history to the other grid in the following sense. For each
@@ -4408,42 +4161,17 @@ in units of the source plaquette area, assign
   \exp\left(\sum_{\mu<\nu}a_{\mu\nu}\log X_{\mu\nu}(p_y)\right)
                    X(\gamma)
 \]
-to $e$, and the inverse to its reverse. Here $X_{\mu\nu}$ is the
-based plaquette. This expression transforms at the two chosen
-endpoints, so it can be checked in a single smooth frame on each
-enlarged neighbourhood. The physical $C^{1,\alpha}$ bounds give one
-affine jet per direction with log-link error $O(h^{2+\alpha})$,
-by summing differences from a nearby midpoint. The integrals
-of the jets on segments are midpoint values times segment length.
-The bracket term of the ordered product is
-$\tfrac12\sum_{i<k}[B(t_i),B(t_k)]$ up to $O(h^3)$, where $B$
-is the constant part of the jet and $t_i$ the segment vectors.
-Taking the difference on paths with equal endpoints gives the
-bracket component of curvature times oriented area. The affine
-integral gives its derivative component. This proves that the
-assigned link agrees with transport on the three extra segments
-to $O(h^{2+\alpha})$. The auxiliary legs cancel in concatenations.
+to $e$, and the inverse to its reverse. Here $X_{\mu\nu}$ is the based source plaquette.
+The exponential transforms at the initial site, so the comparison can be made in any one smooth frame. In each source direction interpolate the physical log from the edge midpoints by its value and first differences at a nearby midpoint. Telescoping over boundedly many steps and using the $C^{1,\alpha}$ bound gives an error $O(h^{1+\alpha})$ in the amplitude, hence $O(h^{2+\alpha})$ in the log. Regard the four affine functions as the components of a connection. Along a source link its integral is exactly the midpoint value times the length, and ordering along the link costs $O(h^3)$ since the variation is $O(h)$.
+
+For two paths of length $O_L(h)$ with the same endpoints, the difference of the affine integrals is the derivative part of curvature paired with the oriented area of their difference. In the ordered products the quadratic term in the log of a path with successive vectors $v_i$ is $\tfrac12\sum_{i<k}[B(v_i),B(v_k)]$ up to $O(h^3)$, with $B$ the constant part of the jet. Subtraction gives the bracket part paired with the same area, since the closing chord is common. Applied to an elementary square this identifies its based log divided by the source plaquette area with the corresponding curvature component up to $O(h^\alpha)$. This proves the stated accuracy for the path through $y,z$. The jets from neighbouring base points agree on the patch to $O(h^{1+\alpha})$ by the same telescoping estimate. Thus one can use one jet throughout each bounded calculation, and the auxiliary legs cancel in products.
 
 The centrally symmetric sharp words have zero signed area relative
 to their chord. At the one possible ordinary step, the end paths
 leave a strip area linear in the offset. Its average is zero by
 the linear mean calculation above. The nonlinear error of the mean
 is $O(h^4)$ since the path deviations are $O(h^2)$.
-Thus the first shared output is correct up to $O(h^{2+\alpha})$.
-It can be made exact without changing this order. The transverse
-motifs with vectors $(2,1),(-1,2)$ have interior residues $1,4,3,2$
-under $x-2y\bmod 5$. Thus each sharp path has an edge belonging
-only to it, also under repetition, reflection and straight
-longitudinal subdivision. At an ordinary step the face crossing of
-the central path is private after cancellation of the purely parallel
-connectors. The nonparallel offsets miss all these crossings and the
-connectors remain in the blocks. The central value of the mean flow
-can be solved backwards for time $3\log L$ with the other paths
-fixed, with bounded derivative on this tube. Correct this parent
-first when present, then its private sharp edge. The corrections
-change the scaled curvature by $O(h^\alpha)$. For large $j$ they
-fit the slack in the regular estimates. The subsequent projections
-are identical.
+In particular, expanding the first shared link of the source in this same jet, the two outputs differ by $O(h^{2+\alpha})$. To obtain equality, at an ordinary parent hold all nonparallel paths fixed. The entire parallel class is the central product, with its crossing pivot occurring once. Invert the flow \eqref{F:eq:compact-ode} for time $3\log L$ from the desired output and solve for that pivot by cancelling the two fixed path pieces. The inverse flow has derivative bounded by $\exp(3C\log L)$ by the variational equation on the compact group. No other parent uses the pivot by Section~\ref{edition:F-4}, so all corrections are simultaneous and cost $O_L(h^{2+\alpha})$ per link. On the sharp grid solve the resulting product constraints by changing one private link in each path, possible by the distinct residues in Section~\ref{M:sec:frreal}. Here the chord cost is exactly the product discrepancy. With no ordinary parent use the sharp correction directly. Each changed plaquette incurs at most four such errors. Both meshes are comparable to $h$ at fixed $L$, so the additional scaled curvature is $O_L(h^\alpha)$. This fits the reserved margin for large $j$ and the later projections agree exactly.
 
 Within a fine neighbourhood the area comparison gives the same curvature
 tensor to $O(h^\alpha)$ in the two frames. The three class norms
@@ -4461,16 +4189,12 @@ costs $C(h^\alpha+h)$ in a terminal cell by integration on the two
 tilings, and $Cl^4h^\alpha$ on the torus. This comparison concerns
 the transferred links before reoptimization.
 
-The regular fibre inequality in \S\ref{prf:1545} applied in both
-directions bounds the sum of squared fine discrepancies between
-each transfer and the respective stationary solution by
-$Cl^4h^\alpha$. Each of their two square sums in a terminal cell is
-bounded. Thus the difference of stationary readings in that cell
-is at most $C(h^\alpha+l^2 h^{\alpha/2})$ by Cauchy--Schwarz.
-On an arbitrary period, fold about the reading cell onto the
-$4l$ period. Locality costs $Ce^{-cl}$, also when the period
-has to be repeated. Choosing $l=1+j$ and summing the estimate
-over adjacent depths proves
+Let $X,Y$ denote the two stationary solutions and $\widetilde X,\widetilde Y$ the competitors transferred from the other lattice. The sum of the two nonnegative action excesses is
+\[
+    (E_X(\widetilde X)-E_Y(Y))+(E_Y(\widetilde Y)-E_X(X))
+        \leq C l^4h^\alpha\;,
+\]
+by the two transfer bounds. Thus Proposition~\ref{prop:regular-lift} bounds the sum of the two squared plaquette discrepancies in comparison gauges by $C l^4h^\alpha$. In each cell the square norm of each defect array is bounded, so Cauchy--Schwarz and the cell transfer estimate give $C(h^\alpha+l^2 h^{\alpha/2}+h)$ for the difference of the stationary readings. To compare on any period, lift to the cover and keep the cube of radius $l$ about the cell. Reflect each coordinate interval back on itself to period $4l$, inverting reversed bonds. Plaquettes are carried to plaquettes or collapse, so the data stay weak. The tail in \eqref{U:eq:regblock} costs $Ce^{-cl}$ in the central reading. Taking $l=1+j$ gives an exponentially summable bound both between inclinations and between successive depths. Its tail gives
 \begin{equation}
  \sup_{\text{period, weak data},y}
        |e_{j,y}-e_{\infty,y}|\le Ce^{-\gamma j}.
@@ -4596,25 +4320,7 @@ and matches the regular forest centre up to $CM^C e^{-cl}$ on
 boxes of radius $l$ passing the output test. The centre on a weak
 field is the stationary lift at the inverse noise map $Q$.
 \end{enumerate}
-One can use the regular stationary orbit throughout. To recall why it
-nests, take two such lifts on one fibre. In the notation of \S\ref{prf:1545}
-put $u_i=b_i\|D_i\|_2$ and $v_i=\|d_i\|_2$. Iterating the two
-inequalities there and using $\sum b_i\le C$ gives
-$\max u_i\le C\max v_i$ and
-$\max v_i\le C v_0+C\epsilon'\max u_i$. The top displacement
-vanishes. Thus
-$\sum b_i^3\|D_i\|_2^2\le C v_0^2$.
-The linear term in the bottom action is the pairing with its
-constraint multiplier. Moving up the chain makes it zero at the top
-with error $C\epsilon v_0^2$, by Taylor expansion and the multiplier
-bound below. The exact square difference contributes at least
-$c v_0^2$, with a further $C\epsilon v_0^2$ for the chord linearisation.
-Interchange the two lifts. Both discrepancies vanish in aligned gauges.
-The restricted stationary solution at any earlier endpoint satisfies
-the same smallness bounds in those units and its equations follow by
-the chain rule. This proves the nesting and the derivative identity
-for the old action. This reduction uses the regular construction
-independently of the rough comparison.
+These are the bounds of Proposition~\ref{prop:regular-lift} and Section~\ref{U:sec:localbridge}. In particular the derivative of the old action is the adjoint pull-back of the final multiplier on a regular fibre: the derivative of the lift applied to an old variation projects to that variation and changes by a tangent to the fibre under a change of section.
 
 \begin{rotprop}[Real estimate on any isolated union]
 \label{U:prop:forestlocal}
@@ -4782,25 +4488,7 @@ the curvature and stationary covector satisfy
 \[
  f_i(X_i)\le C b_i^2 m_q,\qquad |\mu_i|\le C b_i^3 m_q .
 \]
-For the first bound use the local solution estimate. Equivalently,
-for a scaled curvature with the regular chart estimates gauge
-successive boxes at the centre by one ordered tree. Radius $j$
-then has link logs bounded by
-$C(1+j)^2\max_{d\le C(1+j)} f(W)$ while inside a fixed chart.
-Changing the outer shell costs this bound times $Ce^{-cj}$ by
-locality. Stop when the bound reaches a fixed radius, when it also
-pays for the remaining matching tail. Folded occurrences map inward
-with at most polynomial multiplicity at each radius. Summation gives
-the stated convolution. The same argument for the top gradient
-uses its vanishing at flat data. In the adjoint one-step projection
-the zeroth order connector derivatives pair with a single site gauge
-variation and vanish since the covector annihilates gauges. Replacing
-the actual transported mean by this arithmetic jet costs
-$C_L b_i^2\delta$ times a local covector maximum. The straight
-segment derivative has absolute column sum $L^{-3}$, since a
-fixed link can occupy $L$ positions among $L^4$ offsets.
-The product of relative errors is bounded. Nesting identifies
-$\mu_0$ with the full old gradient.
+Indeed in the proof of \eqref{U:eq:regblock} the same marked leaf bounds the microscopic scaled curvature and the final gradient. Both vanish at flat data, and the scaled plaquette on the free chart has bounded derivative by the difference estimate of Section~\ref{U:sec:localbridge}. In a tree of size $l$ the local gauge paths at a leaf cost at most a fixed polynomial in $l$ times the maximum of the defects it reads. Each chosen plaquette is at distance $O(1+l)$ from the root. Absorb this polynomial and the choice of leaf by reducing the exponent. Folding maps these plaquettes inward with polynomial multiplicity, giving $C m_q$ throughout the bounded enlargement. The curvature recurrence of Section~\ref{prf:1545} up to mesh $b_i$ multiplies the scaled bound by at most $\prod_{b<b_i}(1+C\delta b^2)$ on another fixed enlargement, since the total propagation distance is bounded. The adjoint recurrence there has the same summable correction after division by $b_i^3$. Nesting identifies $\mu_0$ with the old gradient.
 
 We record two different bounds with their necessary constants.
 For a fixed enlargement $q^+$,
@@ -4831,16 +4519,19 @@ downward induction. The sup recurrence for $D_i/b_i$ starts at
 zero and adds $C b_i$ times $M^2K\delta$ plus $C b_i$ times
 the squared previous sup. This proves the first bound.
 
-Upward column summation gives $b_i^2\sum_q f_i(U_i)\le C p_q$.
-The corresponding reference bound is $C m_q$. Downward summation
-with $b_i^3$ gives multiplier exactly one from $I_i$ and
-$1+C M^2K\delta b_{i+1}$ including the quadratic error. Its
-source is $C b_i(p_q+m_q)$. This proves \eqref{U:eq:fmove} without a
-power loss. For \eqref{U:eq:fsquare} use the loop difference bound
-upward, $d_{i+1}\le C J_i(d_i+\delta D_i)$, and then the downward
-inequality, using $D_{i+1}^2\le D_{i+1}$ there. Each pass has norm
-at most $C_L^n$ with fixed total enlargement, proving the claim
-after squaring.
+For each pass enlarge the summation region at step $i$ by the dependency range $C_L b_i$, in output units. The total enlargement is fixed. Write $F_i=b_i^2\sum f_i(U_i)$ in these regions. The linear column sum $L^{-2}$ and the quadratic remainder give
+$F_{i+1}\leq(1+C_L M^2 K\delta b_i^2)F_i$
+on the shrinking regions, with $F_0\leq C p_q$ since no input there meets $H_*$. Thus $F_i\leq C p_q$ uniformly. For $X_i$ counting $O(b_i^{-4})$ links gives $C m_q$. In the reverse pass put $A_i=b_i^3\sum D_i$. The column sum $L^3$ gives coefficient one on $A_{i+1}$. Estimating one factor of $D_{i+1}^2$ by the sup bound and using both defect sums gives
+\[
+    A_i\leq(1+C_L M^2K\delta b_{i+1})A_{i+1}
+            + C b_i(p_q+m_q)\;.
+\]
+Iteration from $A_n=0$ gives \eqref{U:eq:fmove}. For \eqref{U:eq:fsquare} use the difference bound in both passes. With local counting norms, write $a_i'=\norm{D_i}_2$ and $b_i'=\norm{d_i}_2$. Bounded overlap gives
+\[
+    b_{i+1}'\leq C_L(b_i'+\delta a_i')\;,\qquad
+    a_i'\leq C_L(a_{i+1}'+b_i'+\delta a_i')\;,
+\]
+using $D_{i+1}^2\leq D_{i+1}$. Iterate the first inequality before the second, keeping the rightmost $a_i'$ as data on the enlargement. Squaring costs at most $(1+n)^C C_L^{4n}$, polynomial in $M$ independently of $B$.
 
 Put $\mathcal I=\{\sigma>R/4\}$,
 $\mathcal U=\sum_i\sum_{\mathcal I}D_i^2$ and
@@ -5125,22 +4816,13 @@ the two forest legs and central edge from $U$ to $X_0$ on the
 local fold. The endpoints are fixed terminal roots, so the
 alignment cancels. Length and multiplicity are polynomial and
 the sum of squares costs $C_{\rm pol}\mathcal U$ plus fold tails.
-For the remaining distance from the lift at $W$ to $\Xi(V)$
-use $Q(Z_s(W))=W$ on that fold. On the inner box of radius a
-small fraction of $l=d(e,F_*)$, compare the lift composed with
-$Q$ at $Z_s(W)$ to the same map at $V$. The chart cut used
-for the row estimate now gives the bound
+For the remaining distance use $Q(Z_s(W))=W$ on the fold. Put $l=d(e,F_*)$ and work inside a fixed small fraction of $l$. The lift composed with $Q$ has derivative rows bounded by $C_{\rm pol}e^{-cd(e,e')}$ with chart radius $r_M$ of polynomially bounded inverse. Compare its values at $Z_s(W)$ and $V$ by retaining the log differences inside half the distance to the first discrepancy exceeding $r_M/2$, or throughout the smaller box if there is none. Extend by zero and integrate the derivative on this segment. Matching outside the retained box costs $C_{\rm pol}e^{-cl}$ or, for a first violation at $e'$, at most
+$C_{\rm pol} e^{-c'd(e,e')}\rho_{e'}/r_M$
+after changing to the column fold. Indeed changing the fold costs $Ce^{-cl}$ on the smaller box, so either $\rho_{e'}\geq r_M/4$ or the same bound is paid by the fold error times $4/r_M$. This includes a violation at the centre by compactness. Thus the distance is at most
 \[
- C_{\rm pol}\left(\sum_{e'}e^{-c d(e,e')}\rho_{e'}+e^{-cl}\right).
+    C_{\rm pol}\left(\sum_{e'}e^{-c'd(e,e')}\rho_{e'}+e^{-c'l}\right).
 \]
-Indeed a first violation pays its own tail with at most a
-polynomial inverse chart radius. Changes of $Z$ to the individual
-column folds and the replacement by the chosen centre have the
-last tail. Squaring and summing uses $O(M^4)$ old links per
-cell, the two kernel sums and the annulus estimate for crossing
-$\rho$. Equations \eqref{U:eq:ftotal} and \eqref{U:eq:fprior}
-give \eqref{U:eq:isoforest}, since $\delta^{-2}=M^{2B}$ is now
-only a polynomial loss.
+The squared sum costs $C_{\rm pol}J_\rho$ by the row and column sums, including $O(M^4)$ old links per cell. The tails from $l>10R$ cost $C_{\rm pol} e^{-c''R}\abs{F_*\cap\Omega}+E_k$, and crossings cost $E_k$ by the boundary estimates. Equations \eqref{U:eq:ftotal} and \eqref{U:eq:fprior} give \eqref{U:eq:isoforest}, since $\delta^{-2}=M^{2B}$ is now only a polynomial loss.
 
 \paragraph{A sharp initial projection.}
 Let $U^0$ be microscopic, $U$ its selected path field. Fix the
@@ -5169,9 +4851,9 @@ $\sum r((D^0)^2+(d^0)^2)\le C P_r$.
 On a neighbourhood meeting the positive $w$ region the assembled reference
 has curvature $O(\delta)$, since each incident lift matches one
 common fold up to $Ce^{-cR}$. The selected paths agree exactly.
-Subtract the two fillings with the reference tile multiplying
-every transporter difference. By $w_y\le w_z+C\nu r_z$ at fixed
-range, this yields
+In subtracting the fillings each changed conjugating path multiplies a reference defect, since $UPU^{-1}=1+\operatorname{Ad}_U(P-1)$ for each tile $P$. Thus
+$D^0_e\leq C\sum_{p\text{ nearby}}d_p^0+C\delta\sum_{e'\text{ nearby}}D_{e'}^0$
+on this region. Here both sums have bounded multiplicity at fixed $L$ and the comparison of chord with geodesic distance is uniform on the compact group. Square and move the weights by $w_y\leq w_z+C\nu r_z$ at fixed range. The preceding $r$ estimate bounds the moving error, giving
 \[
  \sum w(D^0)^2\le C\sum w(d^0)^2+C\nu P_r+
                          C\delta^2\sum w(D^0)^2 .
@@ -5259,20 +4941,7 @@ The compact selector acts by transport of the entire realized
 list, sharing the choices at each block. Hence the same actual
 $W$ can be used after transporting back each convention.
 
-Apply the proof of \eqref{U:eq:isoforest} with this actual drift
-and chosen centre in every convention. The annular proof uses
-only matching to that centre on the middle band. Bounded owner
-shifts leave a smaller middle band of width proportional to $k$,
-and changing a summation boundary by such shifts costs $E_k$
-because the entire corrected row vanishes at its regular saddle.
-For this observation the chord and divergence must use the same
-column owner. One can equivalently reassign the chord together
-with its flux column. Average these inequalities and keep just
-the identity convention's fraction of the displacement lower
-bound. The symmetry set is fixed, so the resulting inverse
-coefficient is still polynomial. No continuity of a projection
-decision on a rough array has been used. In particular the
-argument applies to the actual data at an equality of any test.
+For each convention $g$ apply the isolated estimate with the actual averaged drift and the chosen extension $\Xi$. The short crossing estimates only require matching on the middle band, which remains of width proportional to $k$ under bounded changes of ownership. Assign the chord and the column of its flux to the same owner. Their difference vanishes at the regular saddle by the column identity, and the remaining row vanishes by nesting and the row identity. Thus a change at the summation boundary costs $E_k$ by matching and the polynomial size of the band. In common coordinates the incoming and outgoing densities, including their tapers, and the fluxes are the averages of the corresponding readings. The chord is the same in every inequality. Summing with weight $1/\abs{\mathcal G}$ over the finite symmetry group $\mathcal G$ gives the common left side. Retain the nonnegative lower bound from the identity convention alone, at cost $\abs{\mathcal G}$ on its inverse constant. This proves \eqref{U:eq:isoforest} for the common family, including ties since only realised selections were compared.
 
 \section{A Single Component Suffices for the Gaussian Estimate}\label{edition:U-3}
 \label{U:sec:gapone}
@@ -6138,10 +5807,7 @@ Then the lower scalar lists and the quotient corrections stay in
 fixed balls up to and including the output of the first possible
 coordinate exit. The two histories have identical cover vacuum and
 physical coefficients. After switching, their cover differences
-contract geometrically. At any reached fixed stop with bounded
-strength and a diverging number of common steps, on each fixed
-compatible quotient of sufficiently large shortest period, both
-conclusions of \S\ref{prf:4388} hold.
+contract by a factor at most $1/2$. The norm of the difference of the finite corrections after a common step is at most $C_2$ times the sum of the preceding cover and correction differences.
 \end{rotprop}
 
 \begin{proof}
@@ -6238,7 +5904,7 @@ the circle integral, then sum at a fixed cell. This uses the
 holomorphic dependence on enlarged balls at \S\ref{U:simultaneouscontacts}.
 No identity of physical densities on the perturbed lists is used.
 
-For $D$, take the diagonal of the logarithm series of Section~\ref{prf:2860}. Summing the fixed multiplicity per cell and passing to incidence at a smaller rate gives $D_M$, independently of $B_+$.
+For $D$ the field-dependent Gaussian contribution to the negative log is $\tfrac12\sum_i\operatorname{tr}_{i}(\log H)_{ii}$ with ordinary trace on a tangent block. Section~\ref{prf:2860} bounds the absolute row sum of the log records at some rate $\gamma_0$ above the required output rate $\gamma_1$. At a prescribed incidence cell $y$, a diagonal record based at $i$ has size at least $d(i,y)$ in cell units. Summation therefore costs at most the row bound times $C_M\sum_{l\ge0}(1+l)^4e^{-(\gamma_0-\gamma_1)l}$, including multiplicity and block dimension. The precision, masks and leading change of variables are fixed by the classical data and the physical kernel, before inserting the lower lists. Thus this bound and the analogous local coordinate constants are independent of $B_+$.
 
 \paragraph{Choice of radii.}
 Use the trial spectral constants before reducing the decision
@@ -6351,7 +6017,7 @@ subtract the corrected value at identity and its
 quadratic jet on
 \(z_\mu(x)=\frac12\sum_\nu(x-b)_\nu F_{\nu\mu}\), using the
 same six based physical plaquette logs \(F\) at that root \(b\).
-Their sums vanish by the two readings, as verified below.
+The sum of these subtractions is zero at each root. In fact on a passing repetition every term can be integrated with the same product of anchor kernels, inserting unused factors of mass one. The level total is constant in the centres, so every positive Taylor order of that total vanishes, with the same direction $\log(V\xi^{-1})$ at each occurrence. The corrected diagonal therefore has the original weak total. Its constant and affine quadratic readings per root are obtained by translation and the periodic flux calculation below. Both are zero for the incoming level. Use the same based $F$ for the entire sum before applying individual patch tests.
 For \(l\le a^{-1/2}\) the like-oriented plaquette logs on a
 containing box differ from \(F\) by \(C(1+l)a^{2+\alpha}\)
 by the difference estimates. The affine trial plaquette error
@@ -6404,15 +6070,7 @@ tests suffices also for their reflected copies. Use the exact split
  z_y=\sum_{A\not\subset F}(z_{y,A}-z_{y,A}^{F})
                        +\sum_A z_{y,A}^{F}.
 \]
-The first series has incident bound \(C_M e^{-c_M R}\) times the
-old norm. Each contributing support has size at least \(cR\)
-and its folded image is connected with size at most \(C|A|\).
-Only the second sum tests the whole cube. It vanishes on a passing
-cube, by the rooted identity on the folded period, and otherwise
-is assigned to a failed test within it. For the desired increase
-\(z_y\) in the action, subtract the first series from the proposed
-reading and put the second into the compensation. The signed
-ordinary tail enters level zero. Its sum vanishes on weak data.
+Inside $F$ the two readings coincide term by term. Every remaining difference has a support reaching distance $R$ from the root, and the original and folded supports join there with combined size at most twice the original size. The spare support exponent pays this enlargement and leaves $C_M e^{-c_MR}$ after summing possible roots, since there are $O((1+l)^4)$ within distance $l$. The last sum in the display vanishes when $F$ passes: the folded field then passes everywhere and the differentiated identity applies at the distinguished link, with the other arguments evaluated at their folded values. When $F$ fails, distribute the whole last sum among failed tests in $F$, with weights summing to one. Subtract the first series from the proposed reading at level zero and compensate the last sum by \eqref{eq:failure-adjustment} below. On passing arrays the level-zero tail has zero total for every weak field, hence also zero readings by evaluation at identity and along the flux tests.
 All these operations respect the mixed charts, since only active
 variables within fixed margins are differentiated and the newly
 adjoined decisions are real tests recorded on the supports.
@@ -6553,9 +6211,9 @@ and \(R_*=\lceil(1+\log M)^2\rceil\), its first term fits
 
 For every increase \(\sum_{p\in B}d_p\) of the negative log
 action on the failed set \(B\), apply
-\[
-             q_I\longmapsto q_I\exp\Big(\sum_{p\in I}d_p\Big).
-\]
+\begin{equation}\label{eq:failure-adjustment}
+    q_I\longmapsto q_I\exp\Big(\sum_{p\in I}d_p\Big)\;.
+\end{equation}
 Each partition acquires exactly the cancelling factor. This is
 the substitution \(u_p\mapsto e^{d_p}u_p\) on the entire
 polynomial, so it holds also for mixed terms carrying open slots.
@@ -6633,10 +6291,7 @@ chosen large. Increase it to make this bound below \(1/2\).
 This closes the induction simultaneously on all such periods,
 including the arbitrarily large repetitions used at each prefix.
 
-On common steps compare only the physical endpoints of the
-difference. Their vacuum, determinant and reference adjustments
-coincide. Along a line in the lower lists use the extended raw
-map with the same fixed coordinates. If \(d,u\) are the ordinary
+On common steps work in one fixed forest and use identical supports, masks and choices of representative in both estimates. The rough kernel is the common averaged one. Thus $H$ in the Gaussian conversion and its determinant records agree term by term. The extensive scalar and $X',w'$ agree by the auxiliary-cube induction at \eqref{M:eq:scp-vac}, so $XH_w-X'H_{w'}$ also cancels. Only these endpoint identities are used. Along the segment of lower lists keep all these coordinates fixed and differentiate the extended raw map. If $d,u$ are the ordinary
 and labelled norm differences, respectively, the preceding
 differential bounds give
 \[
@@ -6646,29 +6301,8 @@ Taking \(\epsilon\le1/8\) gives contraction by \(1/2\) in
 \(d+u\). For a finite correction, estimating the finite and
 projected raw maps separately gives
 \(\|\Delta v'\|\le C_2(\|\Delta v\|+d+u)\).
-On the final \(m\) blocks the cover differences tend to zero
-for each fixed \(m\). Hence
-\[
- \limsup_K\|\Delta v_{\rm end}\|
-             \le 2C'C_2^m e^{-c'M^m\ell}.
-\]
-Letting \(m\) grow proves convergence even at fixed \(\ell\).
-
-Finally remove the common \(e^{Vb}\) from both densities. On a
-fixed grid the exponential of the bounded lower action and the
-finite partition polynomial are uniformly Lipschitz on the
-indicated balls. The common nonnegative classical action supplies
-a factor at most one. A fixed passing neighbourhood of identity
-gives a positive uniform lower mass since \(X\) is bounded there.
-Integration, taking logarithms of the positive masses, and
-normalising prove the two conclusions. Bounded increments give
-the same argument at any fixed earlier block offset.
 \end{proof}
 
-The proof uses the classical and integrated estimates uniformly
-on the indicated enlarged domains. It leaves access to the
-fixed stop and its upper strength bound to the independent pressure
-and shape arguments at \S\ref{prf:3575}, Proposition~\ref{U:prop:pressure}, \S\ref{prf:4014} and \S\ref{prf:4073}.
 
 \section{Iteration of the Open Coefficients}\label{edition:U-6}
 \label{U:markediteration}
@@ -6916,19 +6550,12 @@ $M$. The cost independent of $l$ is finite at fixed $M$.
 A top record can instead be evaluated on free blocks of size
 $C_1 t_j$ around zero, even for weaker outputs, with $C_1$
 fixed sufficiently large to sum the geometric series of the
-whole rows. For short $D$ and $l\le c_1 M$ choose a common
-smooth frame on this lifted patch. The centred linear
-coefficient kills infinitesimal vertex gauges, because the
-constant is zero. Constant directional logs are gradients
-on the lifted box, using the affine vertex potential with
-those increments. The regular first difference bound thus
-leaves at most $C l t_j/M^2$ in the linear argument. Both
-logs in the quadratic remainder have size $O(t_j/M)$.
-The resulting bound before substitution is
-$C b_p(1+l)t_j/M^2$. The auxiliary reading uses its real
-truncation in that same frame. The old real neighbourhood belongs
-to the identity branch, as one can extend its $O(\delta/M)$
-logs by zero with boundary defects $O(\delta/M)<\delta$.
+whole rows. For a short set $D$ with $l\leq c_1M$ take a common smooth frame on its lifted patch. Write $A$ for the old physical logs and $A^0$ for the directional constants given by one value per direction. By Section~\ref{U:sec:localbridge} and connectedness,
+\[
+    \norm A_\infty+\norm{\log\xi}_\infty\leq Ct_j/M\;,\qquad
+    \norm{A-A^0}_\infty\leq C(1+l)t_j/M^2
+\]
+for the real auxiliary truncation $\xi$ in that frame. These old real data lie on the identity branch since the $O(\delta/M)$ base logs extend by zero with defects below $\delta$. The first jet after preparation depends only on $A$. Applied to $A^0$ it vanishes: this array is the gradient of the affine site potential with the prescribed increments, and differentiating endpoint covariance gives zero since the prepared constant vanishes. This identity extends to complex increments by linearity. The stored linear and quadratic bounds therefore give $C b_p((1+l)t_j+t_j^2)/M^2$ before restoring the endpoint matrices.
 
 The full-block expansion costs $C^{1+l/M}$ by polarization.
 The leading real anchor costs the first exponential in
@@ -7207,15 +6834,7 @@ the reserved failure price for large $x$ at fixed $R$. These
 arguments explain why the radius for this compensation can
 be chosen after $M$.
 
-Off the physical subspace define the error by the very same
-cancelled tail series, and use explicit indicators of actual
-failures in $G_p$. These are bounded holomorphic operations
-in the coefficients without a null identity. Estimates of
-the packed difference use a distinguished error in either
-convergent product expansion, equivalently integration of
-the first derivative along the error. Consequently the sum
-of all ordinary and mandatory errors returned to level zero,
-and its Lipschitz bound on a smaller ball, are bounded by
+Off the physical subspace keep the same cancelled tail series and the actual failure indicators, without using a null identity. On the enlarged balls the ordinary cost of the two tails is $C_M e^{-c_M R}$, from the supports leaving the fold. In the difference of the packed updates distinguish one error by integrating the derivative of the convergent expansion, including the two scalar inversions near one. The derivative bound above costs $C_M$ independently of $R$. At physical slot weight the positive degrees of (A2) cost $C_Mg$ by factoring $g/\alpha$ out of their absolute sum. Together with degree zero this gives $C_M X^{-1/8}$. For nonempty failure sets the extra log costs per failure in the two changes are at most $C_M(1+R)^4$ plus the scalar assignments just estimated. Take $X$ large at fixed $R$ so these fit the spare $\lambda x$, leaving the factor $e^{-c_M X}$ from (A2). Thus the sum of ordinary and mandatory errors returned to level zero, and its Lipschitz bound on a smaller ball, are bounded by
 \begin{equation}
  \epsilon=C_M\bigl(X^{-1/8}+e^{-c_M R}\bigr)
                          +C_{M,R}e^{-c_M X},
@@ -7370,7 +6989,9 @@ For the shrinking tests fix the integer terminal quotient with $V$ sites and at 
 
 Here the error constant must be uniform as the physical mesh tends to zero. On a passing field the coefficient of all $m$ slots in the exponential is a sum over partitions of those slots. Each block has norm at most a fixed $B$ by the incidence bounds, and the difference from the deterministic reference is bounded by $W/\min_i\gamma_i$. In a partition with $k$ blocks the product difference is therefore at most $k(1+B)^{k-1} W/\min_i\gamma_i$. Summing over partitions costs only a constant depending on $M,m$. The same expansion with a first derivative, using Cauchy on the top charts, gives a common modulus near flat fields. The number of terminal words there is finite at fixed $V,m$. On the remaining fields a nonempty failure set supplies a factor $e^{-\lambda x}$, and the finite polynomial in at most $6V$ plaquette labels and $m$ slots costs a constant depending only on $M,V,m$. Division by the lower mass in \eqref{M:eq:scp-free} loses at most a fixed power of $x$.
 
-By the concentration estimate of Section~\ref{prf:4073}, \eqref{U:markedsourceestimate} and $W\le\epsilon/(1-q_1)$, the upper limit of the error as the minimum strength tends to infinity is at most $C_{M,V,m}e^{-c_M R}$. The exact changes preserve the extracted polynomial, and hence its divisors at the identity, for every fixed $R$. Letting $R$ increase proves the assertion.
+Here only the radius $R$ of the two marked changes varies. Keep the physical history, scalar folds, paths and stop fixed. Induct on the steps. Before division the actual polynomial on every selection of whole bins is unchanged: the first tail is subtracted back, and each nonempty failure in a partition supplies exactly one cancelling multiplier by the displayed compensation. At identity the body is positive. Restriction to a bin and then to two consecutive bins therefore gives the same ratios $f_b$ and $f_{bc}/(f_bf_c)$ at both radii, since all earlier divisions already agree. The second change preserves the divided polynomial by the same identity. This proves independence of every divisor, including those of a restart.
+
+For each fixed $R$ the strength eventually exceeds the required $X_*(R)$. By Section~\ref{prf:4073}, \eqref{U:markedsourceestimate} and $W\leq\epsilon/(1-q_1)$ the upper limit of the error is at most $C_{M,V,m}e^{-c_M R}$. The ball, weights and contraction bound were fixed before $R$ and the term with $C_{M,R}$ vanishes in this first limit. Increasing $R$ now estimates the same divided expectation and proves the assertion.
 \end{proof}
 
 The implication uses a bound on the integrated logarithm
@@ -7381,7 +7002,7 @@ configuration, supplies no such input.
 \section{Short Native Periods with the Original Bare Coupling}\label{edition:U-7}
 \label{U:sec:shortnative}
 
-Write $M_{\mathrm W}$ for the block size of the Paper. We use the original tuned trajectory throughout. We need only the single-run estimates up to the stopping scale and the compatibility on covers in Appendix~\ref{sec:box-estimates}.
+Write $M_{\mathrm W}$ for the block size of the Paper. We use the original tuned trajectory throughout. We need only the single-run estimates up to the stopping scale and their compatibility on covers by the Paper, Proposition~\ref{P-prop:normalisation-structure}, and Lemma~\ref{U:lem:period}.
 
 \subsection{Which prefix is admissible}
 
@@ -7447,10 +7068,7 @@ For the second family use Core, Proposition~\ref{C-prop:pairs-machinery}(i), ove
 For small real data the minimiser lifts to a critical point since summing a constrained tangent over each fibre gives a constrained tangent downstairs. Uniqueness up to gauge and the real gauge invariance of Core, Definition~\ref{C-def:derived-terms}(ii), identify the two readings on each lifted small domain. Differentiate the identity for the sums twice at zero. Translation covariance of the Hessian leaves one sum over relative translates after division by the covering degree. For the remaining domains $d_i(X)\geq N_i/(2^{10}M_{\rm W})-2$, so the spare $2^7$ in the decay supplies $e^{256-N_i/(8M_{\rm W})}$. The derivative bound just proved gives the same two sums as in Core, Lemma~\ref{C-lem:polarisation-covering}, including the moment tail $\sum_{n\geq N_i/2}n^5e^{-\delta_4 n}$.
 The decay needed here is just
 \(\kappa\ge\kappa_1+2^7\) by the Paper, Lemma~\ref{P-lem:infinite-volume}, and Core, Theorem~\ref{C-thm:collected-step}.
-The optional estimate there with rate \((1+4\beta)\kappa\)
-for \(\mathbf E_{\rm g}\) has the extra condition
-\(\beta\le1/80\), which W's \(\beta=3/80\) does not satisfy.
-We use Core, Theorem~\ref{C-thm:step-density} with its separate rates for the regular families.
+For the boundary subtraction Core, Theorem~\ref{C-thm:step-density} uses the higher rate in Core, Theorem~\ref{C-thm:collected-step}(i), with the threshold fixed in Core, Section~\ref{C-sec:constants}.
 
 Compare directly with an arbitrarily large cover. Its degree per
 direction is odd and Core, Lemma~\ref{C-lem:polarisation-covering} is uniform in that degree. On the
@@ -7494,7 +7112,7 @@ These bounds follow from the blocking factor condition of the Paper. In the lift
 All larger covers obey these inequalities.
 
 Here are the uses of the period in the marked induction.
-Starting from the bare word, apply the Paper, Theorem~\ref{P-thm:inductive-step}, at each retained order using \eqref{eq:joint-operation}. The character and chord--arc bounds, hence the threshold for $\gamma_q$, are unchanged.
+Starting from the bare word, apply the Paper, Theorem~\ref{P-thm:inductive-step}, at each retained order using \eqref{C-eq:joint-operation}. The character and chord--arc bounds, hence the threshold for $\gamma_q$, are unchanged.
 The cross and wrapping sums in the Paper, Lemma~\ref{P-lem:cross-wrapping}, use the two lower
 bounds \(A_i,N_i\) and their exact geometric growth towards earlier
 orders. The lifting estimates of the Paper, Lemma~\ref{P-lem:action-two-tori} and Proposition~\ref{P-prop:torus-consistency}, use the common coefficients,
@@ -7939,7 +7557,7 @@ apply up to the output of a first exit, including its finite
 quotient correction.
 
 \paragraph{3. Exclude an early exit.}
-Use Proposition~\ref{U:prop:pressure} in Section~\ref{prf:4014}. The pressure bound prevents an exit through bounded strength. For the other two coefficients the equal-volume tests of Section~\ref{prf:4073} apply to the same cover parameters. They force every limiting weight at a shrinking stop to equal one. This proves access to the required stops, and Proposition~\ref{M:prop:scp-tv} now applies.
+Suppose first exits occur with mesh index $j\to\infty$. The last step stays in the enlarged range by \eqref{M:eq:scp-incr}. If $K-j$ is bounded the starting strength tends to infinity and the weight change is $o(1)$. Otherwise pass to $K-j\to\infty$. A bounded strength subsequence would give a bounded difference of the two reduced log masses in Section~\ref{prf:4014}, contradicting Proposition~\ref{U:prop:pressure} since the extensive terms cancel. Thus $X\to\infty$. On each convergent weight subsequence the two permutation tests of Section~\ref{prf:4073}, first on fixed integer grids and then as their size increases, force its two ratios to be one. The mean constraint gives $\mathbf1$, again excluding an exit. This gives a fixed $j_*$ for the required stops. At fixed $j$ the opposite pressure bound in Section~\ref{prf:4014} bounds $X$ above, so Proposition~\ref{M:prop:scp-tv} applies.
 
 \paragraph{4. Carry a divided insertion.}
 Use the geometry and section changes of \S\ref{prf:4559} on the
