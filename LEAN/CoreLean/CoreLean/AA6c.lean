@@ -51,7 +51,7 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
         (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
       push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
-    obtain ⟨ht, -, -⟩ := argument_signs hG hD hnk hT10 hsz hqc hsub9 U A' K ψ p hPl hn' hLS
+    obtain ⟨ht, -, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
     have hField := argumentRegular_baseBounds (Z := fineSet S Yt) hG U ht hPl hJ
     have hw : Odd (S.L ^ (m₁ + (qc.1 : ℕ))) := S.L_odd.pow
     obtain ⟨hM'le, hgauge⟩ := hCube hD hSL hnk hT10 hsz h126 hYsh U ht hUG hField hqc hr hY hw
@@ -96,10 +96,10 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
       refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
         (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
       push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
-    obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hT10 hsz hqc hsub9 U A' K ψ p hPl hn' hLS
+    obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
     exact hsmall A' n' hA'lie hn'0 hn' hcG Φ rfl qc r hqc hr hY
   · intro qc hqc hY
-    obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hT10 hsz hqc hY U A' K ψ p hPl hn' hLS
+    obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hsz hqc hY U A' K ψ p hPl hn' hLS
     have hv := vx_of_argument G hD hnk hT10 hsz hYsh hqc hY U hUG A' hn'0 hn' (hn'L n' ht hcG) K ψ p hKa hβ.le hββ
       hβd.le hLS hγ₀ hL4
     have : 6 * (S.L : ℝ) ^ 3 * γ₀ ≤ 16 * (S.L : ℝ) ^ 3 * γ₀ := by
@@ -115,14 +115,14 @@ theorem argument_admissible_ii_T (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
         refine (show dist _ _ ≤ (((9 : ℕ) : ℝ) + 1) * sM _ qc.1 from hx).trans
           (mul_le_mul_of_nonneg_right ?_ (sM_pos _).le)
         push_cast; linarith [(Nat.cast_nonneg r : (0 : ℝ) ≤ r)])
-      obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hT10 hsz hqc hsub9 U A' K ψ p hPl hn' hLS
+      obtain ⟨-, hn'0, -⟩ := argument_signs hG hD hnk hsz hqc hsub9 U A' K ψ p hPl hn' hLS
       refine hsmall (fun μ x => mixMat z (A' μ x)) ((1 + ‖z‖) * n')
         (fun μ x => mixMat_mem_lieC G hG z (hA'lie μ x)) (by positivity)
         (fun x hx => formBound_mix G hUG A' z x (hn' x hx)) ?_ _ rfl qc r hqc hr hY
       have e : (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') = (S.L : ℝ) ^ 2 * (1 + ‖z‖) * n' := by ring
       rw [e]; exact hcz
     · intro qc hqc hY
-      obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hT10 hsz hqc hY U A' K ψ p hPl hn' hLS
+      obtain ⟨ht, hn'0, hγ₀⟩ := argument_signs hG hD hnk hsz hqc hY U A' K ψ p hPl hn' hLS
       have hcz' : 2 * (S.L : ℝ) ^ 2 * (BB * (R₀.L : ℝ) ^ 3) * Mstar * t + (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') <
           cGam' := by
         have e : (S.L : ℝ) ^ 2 * ((1 + ‖z‖) * n') = (S.L : ℝ) ^ 2 * (1 + ‖z‖) * n' := by ring

@@ -83,7 +83,7 @@ theorem qSmall_mix (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw RW : 
     {hR : 12 * (walkSeq S n mw hmw hC).L ≤ (walkSeq S n mw hmw hC).R}
     (hD : GridDirichlet (walkSeq S n mw hmw hC) hM hR
       (Set.univ : Set (Tor (ellT (walkSeq S n mw hmw hC).L (walkSeq S n mw hmw hC).mT))))
-    (hnk : n < S.k) (hT10 : 10 * S.L ^ S.mM < S.L ^ S.mT) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
+    (hnk : n < S.k) (hsz : (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM)
     {Z : Set (Tor (ellT S.L S.mT))} (hZ : IsCubeUnion S (gridSide S (S.L ^ S.mM) (n + 1)) Z)
     {Br α₀ α₁ c : ℝ} (hBr : 1 ≤ Br) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (t : ℂ)
     (hc : 4 * (S.L : ℝ) ^ S.mM * Br * α₀ + 2 * (1 + ‖t‖) * α₁ < S.L * c)
@@ -111,7 +111,7 @@ theorem qSmall_mix (G : GaugeGroup N) (hG : G.LieInput) {S : SeqDom} {n mw RW : 
     split_ifs with h
     · rw [mul_smul]
     · simp
-  exact qSmall_of_space G hG hD hnk hT10 hsz hZ hBr hα₀ (by positivity) hc' q' U (fun b => mixMat t (A' b))
+  exact qSmall_of_space G hG hD hnk hsz hZ hBr hα₀ (by positivity) hc' q' U (fun b => mixMat t (A' b))
     (fun b => rfl) (fun b => mixMat_mem_lieC G hG t (hA' b)) (sup1On_mix_le A' t hα₁.le hsup)
     (supGradOn_mix_le G (supportedValue_mem G hU) A' t hα₁.le hgrad) hbox hqc hr hsub Φ hΦ'
 

@@ -67,7 +67,7 @@ theorem enl9_facts {S : SeqDom} {n mw RW : ℕ} {hmw : mw ≤ (oldSeq S n).mM}
     exact sc_ge_near_walk hD hsz hq hd
   · exact aj_le_L_unit hD hsz hq (r := 0) (Nat.zero_le _) hx
   · obtain ⟨hs2, hT⟩ := box_sizes (L := S.L) (mM := S.mM) (mT := S.mT) (k := S.k) (mw := mw) (m := 9) (RW := RW)
-      S.Lpos hj hnk (by omega) hsz hT10
+      S.Lpos hj hnk (by omega) hsz S.mM_le
     have hT' : (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q.1 : ℕ)) + 1 ≤
         (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mT + (walkSeq S n mw hmw hC).k) := hT
     have h2' : 2 * (9 + 1) * (walkSeq S n mw hmw hC).L ^ ((walkSeq S n mw hmw hC).mM + (q.1 : ℕ)) ≤

@@ -8,7 +8,6 @@ import CoreLean.US15f7
 * the exponents `β ≤ β_d < 1` (the Hölder moduli of `𝔔^γ_v` are read from those of the pair space);
 * `K` a `2`-form (`K_{νμ} = -K_{μν}`);
 * the gauges of the condition (i) of `def:pair-space` with `A ∈ 𝔤` on the bonds of the box (`BoxGaugeG`);
-* `10M < L^{m_𝕋}` (the torus is larger than the cubes of the walks, as in the setting of `thm:unit-lattice`(v)).
 * the hypotheses which the proof does not use are not asked: `𝐉 ∈ 𝔤^c` and the plaquettes of the real part and of the
   pair (the latter in both orientations, which for a complex configuration is more than the core's condition (iii)).
 * `BoxGaugeG`, `SpaceAdmissibleStatementT`. -/
@@ -49,7 +48,7 @@ def BoxGaugeG (G : GaugeGroup N) (S : SeqDom) (U : Config N (SequenceAverages.N0
 open Classical in
 /-- **`lem:space-admissible`** (core l. 11125) on the torus, with the repairs of the module documentation. -/
 def SpaceAdmissibleStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
-  ∀ (S : SeqDom) (n : ℕ), 28 ≤ S.L → n < S.k → S.Ω (n + 2) = ∅ → 10 * S.L ^ S.mM < S.L ^ S.mT →
+  ∀ (S : SeqDom) (n : ℕ), 28 ≤ S.L → n < S.k → S.Ω (n + 2) = ∅ →
   ∀ (mw RW : ℕ) (hmw : mw ≤ (oldSeq S n).mM), (20 + 2 * RW) * S.L * S.L ^ mw ≤ S.L ^ S.mM →
   ∀ (hC : RetainedBaseCells (oldSeq S n) mw),
   ∀ (hM : 12 ≤ (walkSeq S n mw hmw hC).L ^ (walkSeq S n mw hmw hC).mM)
