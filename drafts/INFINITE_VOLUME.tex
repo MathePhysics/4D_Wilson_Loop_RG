@@ -73,7 +73,7 @@ The bound of the Paper grows exponentially in the volume. To see how to remove t
 Throughout we fix the parameters of the Paper, Theorem~\ref{P-thm:main}, with $\bar g\in(0,\gamma_0]$. For each integer $s\geq0$ put $T_s=2L^su$ and $\mathbb T^{(s)}=(\mathbb R/T_s\mathbb Z)^4$. Write $\mathbb E^{(s)}_K$ for the lattice expectation, $W_K^{(s)}$ for the expectation divided by the product of the loop normalisations and $W^{(s)}$ for its limit as $K\to\infty$.
 
 \begin{definition}[Ensembles in $\mathbb R^4$]\label{def:ensembles-plane}
-Let $q \geq 0$ be an integer. A \emph{loop at level $q$ in $\mathbb R^4$} is a closed path of at least three bonds of the lattice $uL^{-q}\mathbb Z^4$ which visits no site twice, with its orientation, and a \emph{loop ensemble at level $q$ in $\mathbb R^4$} is a finite family $\mathcal C = ((C_1, \chi_1), \dots, (C_n, \chi_n))$ of pairwise vertex-disjoint loops at level $q$ in $\mathbb R^4$, each with the character $\chi_i$ of an irreducible unitary representation of $G$. The \emph{extent} $E(\mathcal C)$ is the largest of the four numbers $\max x_\mu - \min x_\mu$, the maximum and the minimum being taken over the sites $x$ of the loops of $\mathcal C$. We put $b_q(\mathcal C) \coloneqq uL^{n_q(\mathcal C)}$, where $n_q(\mathcal C)$ is the least integer $n \geq -q$ with $uL^n \geq E(\mathcal C) + 2uL^{-q}$, and $s_q(\mathcal C) \coloneqq \max(0, n_q(\mathcal C) + 1)$. Finally $\mathfrak E$ denotes the set of the pairs $(\mathcal C, q)$ of an integer $q \geq 0$ and a loop ensemble $\mathcal C$ at level $q$ in $\mathbb R^4$ whose loops are admissible in the sense of Paper, Definition~\ref{P-def:admissible}, and for which $q \geq q_\sharp(c_{\mathcal C}, \bar g)$.
+Let $q \geq 0$ be an integer. A \emph{loop at level $q$ in $\mathbb R^4$} is a closed path of at least three bonds of the lattice $uL^{-q}\mathbb Z^4$ which visits no site twice, with its orientation, and a \emph{loop ensemble at level $q$ in $\mathbb R^4$} is a family $\mathcal C = ((C_1, \chi_1), \dots, (C_n, \chi_n))$ of $n\geq1$ pairwise vertex-disjoint loops at level $q$ in $\mathbb R^4$, with $\chi_i=(\dim\pi_i)^{-1}\operatorname{Tr}\pi_i$ for irreducible unitary representations $\pi_i$ of $G$. We adjoin the empty list separately, with value one. For $n\geq1$ the \emph{extent} $E(\mathcal C)$ is the largest of the four numbers $\max x_\mu - \min x_\mu$, the maximum and the minimum being taken over the sites $x$ of the loops of $\mathcal C$. We put $b_q(\mathcal C) \coloneqq uL^{n_q(\mathcal C)}$, where $n_q(\mathcal C)$ is the least integer $n \geq -q$ with $uL^n \geq E(\mathcal C) + 2uL^{-q}$, and $s_q(\mathcal C) \coloneqq \max(0, n_q(\mathcal C) + 1)$. Finally $\mathfrak E$ denotes the set of the pairs $(\mathcal C, q)$ of an integer $q \geq 0$ and a loop ensemble $\mathcal C$ at level $q$ in $\mathbb R^4$ whose loops are admissible in the sense of Paper, Definition~\ref{P-def:admissible}, and for which $q \geq q_\sharp(c_{\mathcal C}, \bar g)$.
 \end{definition}
 
 Let $(\mathcal C, q) \in \mathfrak E$ and $s \geq s_q(\mathcal C)$, and let $\pi_s \colon \mathbb R^4 \to \mathbb T^{(s)}$ be the covering map. The sites of $\mathcal C$ lie in a closed box of side $E(\mathcal C) < b_q(\mathcal C)$, and $\pi_s$ is injective on every box of side less than $T_s = 2uL^s \geq 2Lb_q(\mathcal C)$. The family $\pi_s\mathcal C$ of the images, with the same characters, is therefore a loop ensemble at level $q$ on $\mathbb T^{(s)}$ in the sense of Paper, Definition~\ref{P-def:loop-ensemble}, the condition $3\diam(\pi_sC_i) < T_s$ holding because $\diam(C_i) \leq E(\mathcal C) < b_q(\mathcal C)$; and its loops have the chord--arc constants, the ratios $P/r$, and the numbers $P_q$ of the loops of $\mathcal C$, since these are computed in a lift. We write $W^{(s)}(\mathcal C)$ for the limit of Paper, Theorem~\ref{P-thm:main}, of the ensemble $\pi_s\mathcal C$ with the normalisation of the level $q$.
@@ -106,11 +106,11 @@ There is a strictly increasing sequence $(s_k)_{k \geq 1}$ of integers such that
 \begin{equation}\label{eq:infinite-volume-limit}
     W^\infty(\mathcal C) \coloneqq \lim_{k \to \infty}W^{(s_k)}(\mathcal C)
 \end{equation}
-exists, the level being that of the pair. For every level $q$ and all ensembles $\mathcal C$, $g\mathcal C$, $\mathcal D_a$ below which form pairs of $\mathfrak E$ with this level, the limits have the following properties.
+exists, the level being that of the pair. At every level $q$ these limits have the following properties.
 \begin{enumerate}[label=(\roman*)]
-\item $\abs{W^\infty(\mathcal C)} \leq \exp\bigl(B_E(\mathcal C) + I^\flat_*(\mathcal C) + \Gamma_q(b_q(\mathcal C), \bar g)\bigr)$.
-\item $W^\infty$ is invariant under reordering the loops and under every map $g(x)=Ox+v$ with $O$ a signed permutation matrix and $v\in uL^{-q}\mathbb Z^4$. Conjugating all characters gives $W^\infty(\bar{\mathcal C})=\overline{W^\infty(\mathcal C)}$. Reversing one loop and replacing its character by the conjugate character leaves the value unchanged.
-\item Let $\mu \in \{ 0, \dots, 3 \}$ and $y \in uL^{-q}\mathbb Z$, let $\theta$ be the reflection of $\mathbb R^4$ which replaces $x_\mu$ by $2y - x_\mu$, and let $\mathcal D_1, \dots, \mathcal D_m$ be loop ensembles at level $q$ in $\mathbb R^4$, possibly empty, whose loops are admissible and lie in $\{ x_\mu > y \}$, with $q \geq q_\sharp(c, \bar g)$ for the largest number $c$ of the form $c_\pi$ among their representations. Then, with $\mathcal D_0 \coloneqq \emptyset$ and $W^\infty(\emptyset) \coloneqq 1$, the matrices
+\item For $(\mathcal C,q)\in\mathfrak E$, $\abs{W^\infty(\mathcal C)} \leq \exp\bigl(B_E(\mathcal C) + I^\flat_*(\mathcal C) + \Gamma_q(b_q(\mathcal C), \bar g)\bigr)$.
+\item On the same class, $W^\infty$ is invariant under reordering the loops and under every map $g(x)=Ox+v$ with $O$ a signed permutation matrix and $v\in uL^{-q}\mathbb Z^4$. Conjugating all characters gives $W^\infty(\bar{\mathcal C})=\overline{W^\infty(\mathcal C)}$. Reversing one loop and replacing its character by the conjugate character leaves the value unchanged.
+\item Let $\mu \in \{ 0, \dots, 3 \}$ and $y \in uL^{-q}\mathbb Z$, let $\theta$ be the reflection of $\mathbb R^4$ which replaces $x_\mu$ by $2y - x_\mu$, and let $\mathcal D_1, \dots, \mathcal D_m$ be loop ensembles at level $q$ in $\mathbb R^4$, possibly empty, whose loops are admissible and lie in $\{ x_\mu > y \}$. If any list is nonempty, let $c$ be the largest $c_\pi$ present and assume $q\geq q_\sharp(c,\bar g)$. Then, with $\mathcal D_0 \coloneqq \emptyset$ and $W^\infty(\emptyset) \coloneqq 1$, the matrices
 \begin{equation}\label{eq:infinite-volume-positivity}
     \bigl(W^\infty(\mathcal D_a \cup \theta\bar{\mathcal D}_b)\bigr)_{1 \leq a, b \leq m}
     \qquad\text{and}\qquad
@@ -172,15 +172,15 @@ Fix any extension $\mathcal W$ constructed in Theorem~\ref{thm:euclidean}. On th
 By choosing the fields on two distant time faces we can obtain decay of correlations with the same loop normalisations.
 
 \begin{theorem}[Decay of Correlations]\label{thm:cluster-decay}
-There are boundary conditions on cylinders with periodic spatial directions, with both time faces receding to infinity, for which the normalised Wilson loop functions have a common subsequential limit $\mathcal W_*$ on all disjoint placed lists. For fixed lists $X,Y$ and large $\abs y$,
+On cylinders with periodic spatial directions and both time faces receding to infinity, one can choose a joint law of the two boundary fields so that, with the conditional Wilson law in the interior, the normalised Wilson loop functions have a common subsequential limit $\mathcal W_*$ on all disjoint placed lists. For fixed lists $X,Y$ and large $\abs y$,
 \begin{equation}\label{eq:cluster-decay}
     \abs{\mathcal W_*(X\cup(Y+y))-\mathcal W_*(X)\mathcal W_*(Y)}
        \leq C_{X,Y}\abs y^{-2}\;.
 \end{equation}
-The limit is continuous in the placements, invariant under Euclidean motions and reflection positive. It satisfies \eqref{eq:square-limits} with the same $m_\pi$. The associated Haag--Kastler net has the properties of Theorem~\ref{thm:haag-kastler} and its translation-invariant vacuum is unique up to phase.
+The limit is continuous in the placements, invariant under Euclidean motions and reflection positive. It satisfies \eqref{eq:square-limits} with the same $m_\pi$. The associated Haag--Kastler net has the properties of Theorem~\ref{thm:haag-kastler} and its translation-invariant vacuum is unique up to phase. For any prescribed countable family of lists, in particular all native lists, deterministic boundary fields suffice.
 \end{theorem}
 
-We first draw the boundary fields from a suitable distribution and then use the Wilson law in the interior with those fields fixed. For any prescribed countable family, in particular all native lists, deterministic boundary fields suffice. In Section~\ref{sec:cluster} we obtain such limits as the components of each periodic limit \eqref{eq:rotated-limit}. Whether the latter already consists of a single component remains open.
+In Section~\ref{sec:cluster} we obtain such limits as the components of each periodic limit \eqref{eq:rotated-limit}. Whether the latter already consists of a single component remains open.
 
 \section{The Normalisation on a Torus}\label{sec:box-symmetry}
 
@@ -366,7 +366,7 @@ for every $s \geq s_q(\mathcal C)$.
 
 \emph{The symmetries.} Every signed permutation followed by a lattice translation induces the same map on the torus, commuting with $\pi_s$. Proposition~\ref{prop:box-symmetry} and the invariance of the lattice measure give (ii) before taking either limit. Reordering the loops leaves their product unchanged, and reversing one loop while conjugating its character leaves both the insertion and the corresponding factor unchanged.
 
-\emph{Reflection positivity.} Let $\mu$, $y$, $\theta$, and $\mathcal D_1, \dots, \mathcal D_m$ be as in (iii). The ensembles $\mathcal D_a \cup \theta\bar{\mathcal D}_b$ are ensembles at level $q$ in $\mathbb R^4$, since $\theta$ maps $uL^{-q}\mathbb Z^4$ onto itself and the loops of $\theta\bar{\mathcal D}_b$ lie in $\{ x_\mu < y \}$; their loops are admissible, and $c_{\mathcal D_a \cup \theta\bar{\mathcal D}_b} \leq c$, since $c_{\bar\pi} = c_\pi$, so that they form pairs of $\mathfrak E$ with the level $q$, because $q_\sharp$ is nondecreasing in its first argument. Let $s$ be so large that $s$ exceeds the numbers $s_q$ of all these ensembles and that $T_s/2 > x_\mu - y$ for every site $x$ of every $\mathcal D_a$. Then $\pi_s$ maps the sites of every $\mathcal D_a$ into the open half-torus $\{ y < x_\mu < y + T_s/2 \}$ of the reflection $\theta_{\mu,y}$ of $\mathbb T^{(s)}$, which is a reflection of level $q$, and $\pi_s \circ \theta = \theta_{\mu,y} \circ \pi_s$, so that $\pi_s(\mathcal D_a \cup \theta\bar{\mathcal D}_b) = \pi_s\mathcal D_a \cup \theta_{\mu,y}\overline{\pi_s\mathcal D_b}$. Paper, Corollary~\ref{P-cor:reflection-positivity}, applied on $\mathbb T^{(s)}$ to $\pi_s\mathcal D_1, \dots, \pi_s\mathcal D_m$, says that the matrices \eqref{eq:infinite-volume-positivity} with $W^{(s)}$ in place of $W^\infty$ are Hermitian and positive semidefinite, and that $W^{(s)}(\theta\bar{\mathcal D}_a) = \overline{W^{(s)}(\mathcal D_a)}$. These are closed conditions on finitely many numbers, and they pass to the limit along $(s_k)$.
+\emph{Reflection positivity.} Let $\mu$, $y$, $\theta$, and $\mathcal D_1, \dots, \mathcal D_m$ be as in (iii). If all lists are empty the matrices are the all-ones matrix and zero. Otherwise the nonempty unions $\mathcal D_a \cup \theta\bar{\mathcal D}_b$ are ensembles at level $q$ in $\mathbb R^4$, since $\theta$ maps $uL^{-q}\mathbb Z^4$ onto itself and the loops of $\theta\bar{\mathcal D}_b$ lie in $\{ x_\mu < y \}$; their loops are admissible, and $c_{\mathcal D_a \cup \theta\bar{\mathcal D}_b} \leq c$, since $c_{\bar\pi} = c_\pi$, so that they form pairs of $\mathfrak E$ with the level $q$, because $q_\sharp$ is nondecreasing in its first argument. Let $s$ be so large that $s$ exceeds the numbers $s_q$ of the nonempty unions and that $T_s/2 > x_\mu - y$ for every site $x$ of every $\mathcal D_a$. Then $\pi_s$ maps the sites of every $\mathcal D_a$ into the open half-torus $\{ y < x_\mu < y + T_s/2 \}$ of the reflection $\theta_{\mu,y}$ of $\mathbb T^{(s)}$, which is a reflection of level $q$, and $\pi_s \circ \theta = \theta_{\mu,y} \circ \pi_s$, so that $\pi_s(\mathcal D_a \cup \theta\bar{\mathcal D}_b) = \pi_s\mathcal D_a \cup \theta_{\mu,y}\overline{\pi_s\mathcal D_b}$. Paper, Corollary~\ref{P-cor:reflection-positivity}, applied on $\mathbb T^{(s)}$ to $\pi_s\mathcal D_1, \dots, \pi_s\mathcal D_m$, says that the matrices \eqref{eq:infinite-volume-positivity} with $W^{(s)}$ in place of $W^\infty$ are Hermitian and positive semidefinite, and that $W^{(s)}(\theta\bar{\mathcal D}_a) = \overline{W^{(s)}(\mathcal D_a)}$. These are closed conditions on finitely many numbers, and they pass to the limit along $(s_k)$.
 \end{proof}
 
 \section{The Dependence on the Separation}\label{sec:separation}
@@ -905,7 +905,18 @@ In the Paper, \eqref{P-eq:step-remainder}, the ordinary terms sum to $O(e^{-c_1 
 \end{equation}
 by the proof of Corollary~\ref{P-cor:remainder-sum}. Indeed at $b=\ell-i$ half the exponent of $\bar{\mathfrak e}(g_i)$ absorbs $(j+b)^2\log^4(j+b)$. These estimates hold also for larger $D$ and sums over separated squares at mutual distances at least $A$.
 
-On the trivial label take $\mathcal V$ where the minimum action is at most $T_{\rm ng}/x$. By the Paper, \eqref{P-eq:typical-event}, its complement has probability $O_D(j^{-4})$. Filling the squares on $\mathcal V$ and using \eqref{P-eq:insertion-total} gives divided expectations $1+O_D(j^{-1}h^C)$. Since \eqref{P-eq:normalisation-structure} is affine in $l$, the logarithms of the moduli of the divisors cancel. Expanding the remaining logarithms costs $o(x^{-1})$. The insertions cancel up to $O_D(j^{-3/2}h^C)$ by the proof of Proposition~\ref{P-prop:insertions-cancel}. Indeed use the same corner neighbourhood of radius $\Pi\lfloor A/(3\Pi)\rfloor$ for all six squares, where the translation period $\Pi$ of \eqref{P-eq:small-sum} divides $A$ and $\Pi\leq A/L^2$. The local sum in that formula is affine in $l$.
+For each history put $\rho_{\leq\ell}=\max_{i\leq\ell}\rho_i$ with the amplitudes of the Paper, \eqref{P-eq:class-parameters}. Since $g_i^{-2}\gtrsim x+\ell-i$ and $y^{-1}(1+A_1(\log y)^{p_0})^4$ decreases for large $y$, we have $\rho_{\leq\ell}\leq Cx^{-1}h^{4p_0}$. On the trivial label there are no attachments or marks. The deviation in \eqref{P-eq:insertion-bound} is at most $C\varepsilon_\ell$ by \eqref{P-eq:deviation-scaling}, and the shortest period at order $i$ is $NL^{\ell-i}$. Summing over the $4lA$ traversals of the square $C$ gives the insertion bound
+\begin{equation}\label{eq:running-insertions}
+ I_{\ell}(C)\coloneqq C_\pi lA\rho_{\leq\ell}
+ \left(\frac{\varepsilon_\ell}{\min(\alpha_{0,\ell},\alpha_{1,\ell})}
+             +\sum_{b\geq0}L^b e^{-c_1NL^b}\right)
+ \leq C_l x^{-1}h^{2+5p_0-q_0}+Ce^{-c_2 A}\;.
+\end{equation}
+Here $C_\pi$ is sufficiently large, the radius ratio is $O(h^{p_0-q_0})$ and $N\geq A$. We use \eqref{eq:running-insertions} before taking the supremum in \eqref{P-eq:sup-amplitudes}.
+
+On the trivial label take $\mathcal V$ where the minimum action is at most $T_{\rm ng}/x$. Its complement has probability $O_D(j^{-4})$ by \eqref{P-eq:typical-event}. Filling the squares on $\mathcal V$ bounds the holonomy deviation by $O_D(j^{-1/2}h^C)$. The linear character term vanishes, so \eqref{P-eq:family-sum} and \eqref{eq:running-insertions} give divided expectations $1+O_D(j^{-1}h^C)$. The logarithms of the divisors cancel by \eqref{P-eq:normalisation-structure} and the quadratic logarithm error is $O_D(j^{-2}h^C)$.
+
+At each field, families of two or more members cost at most $I_\ell(C)^2 e^{I_\ell(C)}/2$. For one member, replacing the complementary transport by the inverse transport along the arc costs in expectation at most $I_\ell(C)O_D(j^{-1/2}h^C)$ by the preceding holonomy bound and unitarity off $\mathcal V$. In the proof of the Paper, Proposition~\ref{P-prop:insertions-cancel}, use the same corner radius $\Pi\lfloor A/(3\Pi)\rfloor$ for all six squares, where the period $\Pi$ of \eqref{P-eq:small-sum} divides $A$ and $\Pi\leq A/L^2$. The local sum is affine in $l$ and cancels. The omitted networks and wrapping terms cost $O_D(e^{-c_2 A})$ by \eqref{P-eq:insertion-error} with the running bound. Thus the insertion error is $O_D(j^{-3/2}h^C)$.
 
 Tile the square by $l^2$ unit squares. Let $X_v$ be the Hermitian logarithm of the holonomy at the minimiser around the tile based at $Av$, transported to the origin along the coordinate grid, for $v\in\mathbb Z^2$ with $\abs v_\infty\leq5$. Adding tiles row by row and cancelling common edges writes the boundary holonomy as a product of conjugated tile holonomies. On $\mathcal V$ each is within $O_D(j^{-1/2}h^C)$ of one. Changing the connecting paths in this finite grid conjugates by products of a bounded number of these holonomies, so changes the quadratic term by $O_D(j^{-3/2}h^C)$. By \eqref{P-eq:lasso-expansion}, \eqref{P-eq:casimir-number} and translation by multiples of $A$,
 \[
@@ -964,12 +975,11 @@ where $z_0$ is any one of the points.
 
 In the reflected product for either test each monomial uses at most $2n$ loops with separations at least $A$ in stopping units. In terms of auxiliary divided insertions the absolute coefficients sum to at most $(1+Cq^2)^n\leq e^{3\epsilon h^2}$. Up to a total error $O(e^{-c_1 h^2})$ in expectation we may integrate on the trivial label alone and replace each auxiliary divided insertion by its individual bracket $S_i(z)$ of the Paper, \eqref{P-eq:stopping-bracket}.
 
-Indeed the scalar remainders cost $O(ne^{-c_2 A})$ by \eqref{eq:square-operations} and the ordinary estimate preceding it. The Paper, \eqref{P-eq:class-parameters} and \eqref{P-eq:insertion-total}, gives for a single loop
+The scalar remainders cost $O(ne^{-c_2 A})$ by \eqref{eq:square-operations} and the ordinary estimate preceding it. For the auxiliary history \eqref{eq:running-insertions} gives
 \[
-    I_*(C_q)\leq C A x^{-1}h^{5p_0-q_0}+C e^{-c_2 A}
-       \leq x^{-1}h^{-1100}\;.
+ I_\ell(C_q)\leq Cx^{-1}h^{-1198}+Ce^{-c_2 A}\leq x^{-1}h^{-1100}\;,
 \]
-Here $\rho_i\leq Cx^{-1}h^{4p_0}$ for $i\leq\ell$ and the ratio of the threshold to the analytic radius at $\ell$ is $O(h^{p_0-q_0})$. The cross total \eqref{P-eq:cross-total} is $O(nAe^{-c_2 A})$. To factor the bracket retain only groups and clusters carried by one loop with networks within $A/3$ of it. By Lemma~\ref{P-lem:ensemble-locality} these agree with the individual ones and are compatible across distinct loops. The omitted mass is $O(nAe^{-c_3 A})$ by \eqref{P-eq:near-mass}--\eqref{P-eq:near-difference}, since each remaining network outside the cross and wrapping terms reaches distance $A/3$ from a traversal and the sum over roots costs $O(nA)$. The same bound applies to the sum of the individual errors. Finally the Paper, Proposition~\ref{P-prop:large-field-weight} and Lemma~\ref{P-lem:term-bound}, bounds the other labels and the loss of trivial mass by $\exp(CN^4(1+h)-c_4h^{412})$, since $p_\star=412$. All rates are uniform for $n\leq h$, so we can choose $\epsilon$ before summing the coefficients.
+since $2+5p_0-q_0=-1198$ and $A\asymp h^2$. The cross total \eqref{P-eq:cross-total} is $O(nAe^{-c_2 A})$. To factor the bracket retain only groups and clusters carried by one loop with networks within $A/3$ of it. By Lemma~\ref{P-lem:ensemble-locality} these agree with the individual ones and are compatible across distinct loops. The omitted mass is $O(nAe^{-c_3 A})$ by \eqref{P-eq:near-mass}--\eqref{P-eq:near-difference}, since each remaining network outside the cross and wrapping terms reaches distance $A/3$ from a traversal and the sum over roots costs $O(nA)$. The same bound applies to the sum of the individual errors. Finally the Paper, Proposition~\ref{P-prop:large-field-weight} and Lemma~\ref{P-lem:term-bound}, bounds the other labels and the loss of trivial mass by $\exp(CN^4(1+h)-c_4h^{412})$, since $p_\star=412$. All rates are uniform for $n\leq h$, so we can choose $\epsilon$ before summing the coefficients.
 
 \subsection{Integration at Fixed Returns}
 
@@ -988,7 +998,7 @@ For each square let $X_i$ be its Hermitian logarithm at the minimiser, suppressi
     t^{-1}X_i=\mu_i+Z_i+O(t^\alpha h^C)\;,\qquad
     x(S_i-1)=-\frac{\kappa_\pi}{2}\abs{\mu_i+Z_i}^2+O(h^{-1000})\;.
 \end{equation}
-Indeed on a complex ball of radius $c_1/A$ about the flat field the holonomy stays near one by the Paper, Lemma~\ref{P-lem:moved-minimiser}. Each edge moves by at most the fine mesh times a constant times the perturbation and only the endpoint gauge survives. Cauchy estimates thus give polynomial first and second derivatives, also in the returns. Filling the square gives $\abs{X_i}\leq CtA^2h^{170}$, so the character expansion \eqref{P-eq:casimir-number} with vanishing linear term and the bound on $I_*$ give the second estimate. In particular $x\abs{S_i-1}\leq Ch^{348}$, so the error in replacing both differences in $G_2$ by the quadratic expressions is $O(h^{-600})$ per cell. The test $G_1$ is already $o(1)$ uniformly after replacement by the bracket and the divisor ratio.
+Indeed on a complex ball of radius $c_1/A$ about the flat field the holonomy stays near one by the Paper, Lemma~\ref{P-lem:moved-minimiser}. Each edge moves by at most the fine mesh times a constant times the perturbation and only the endpoint gauge survives. Cauchy estimates thus give polynomial first and second derivatives, also in the returns. Filling the square gives $\abs{X_i}\leq CtA^2h^{170}$, so the character expansion \eqref{P-eq:casimir-number} with vanishing linear term and $x(e^{I_\ell(C_q)}-1)=O(h^{-1100})$ by \eqref{P-eq:family-sum} give the second estimate. In particular $x\abs{S_i-1}\leq Ch^{348}$, so the error in replacing both differences in $G_2$ by the quadratic expressions is $O(h^{-600})$ per cell. The test $G_1$ is already $o(1)$ uniformly after replacement by the bracket and the divisor ratio.
 
 \subsection{The Average over Translates}
 
@@ -1054,12 +1064,20 @@ for large $q$ by \eqref{eq:square-limits}, with the reflection norm at zero and 
 
 \section{Minkowski Space}\label{sec:minkowski}
 
-Fix an extension $\mathcal W$ of Theorem~\ref{thm:euclidean}. Write $\Theta X=\theta\bar X$ for reflection at $x_0=0$ with conjugation of the characters. In the Hilbert space $\mathcal H$ of Section~\ref{sec:nontrivial} let $\mathcal D$ be the span of the vectors $[X]$ of lists strictly in $x_0>0$, including $\Omega=[\emptyset]$. For $s\geq0$ we have
+\paragraph{Time translations.}\label{proof:time-contractions}
+Fix an extension $\mathcal W$ of Theorem~\ref{thm:euclidean}. On the free span of lists strictly in $x_0>0$, including the empty list, put
 \[
-    \langle[X],[Y]\rangle=\mathcal W(\Theta X\cup Y)\;,\qquad
-    T(s)[X]=[\tau_s X]\;,\qquad T(s)=e^{-sH}\;.
+ \langle X,Y\rangle=\mathcal W(\Theta X\cup Y)\;,\qquad \Theta X=\theta\bar X
 \]
-The inner product is linear in the second entry. The two lists in the reflected union are always disjoint, so continuity of the kernel gives norm continuity of the vectors in their placements.
+with reflection at zero and linearity in the second entry. This form is positive semidefinite by Theorem~\ref{thm:euclidean}. Write $a(t)=\norm{\tau_t F}^2$ for a finite sum $F$, where $\tau_t$ translates by $te_0$. Translation invariance and Cauchy--Schwarz imply for $s,t\geq0$
+\[
+ a((s+t)/2)=\langle\tau_s F,\tau_t F\rangle\leq\sqrt{a(s)a(t)}\leq\tfrac12(a(s)+a(t))\;.
+\]
+Since reflected lists stay disjoint, $a$ is continuous and hence convex.
+
+After a common spatial translation place the lists of $F$ strictly inside a cell of side $b=uL^v$ with lower time face at zero. For fixed $m\geq0$ the cells $2m,-2m-1$ in a sufficiently long time row give $a(2mb)$ in the ordered limits of \eqref{eq:rotated-limit}. Use reflected rounding choices and conjugate the coefficients and individual factors on the reflected copy. Corollary~\ref{cor:one-row} bounds the expectation by the square of the fully reflected root. Shortening this root to one fixed cube as in \eqref{eq:fixed-cube-cell} gives a bound independent of $m$ by the fixed-quotient and pressure estimates there. Only the original row length has to grow with $m$.
+
+A positive secant slope would force $a(2mb)\to\infty$. Thus $a(t)\leq a(0)$ and translations preserve the null space. Write $\mathcal D$ for the quotient, $\mathcal H$ for its completion and $\Omega=[\emptyset]$. The symmetric contractions $T(t)[X]=[\tau_t X]$ form a semigroup and $T(t)=T(t/2)^2\geq0$. Kernel continuity gives strong continuity on $\mathcal D$, hence on $\mathcal H$ by contractivity. The self-adjoint contraction semigroup theorem gives $T(t)=e^{-tH}$ with $H\geq0$.
 
 \subsection{The Poincar\'e Group}
 
@@ -1526,7 +1544,7 @@ Indeed the numerator is bounded by the short polygon comparison, \eqref{eq:rotat
 
 Keep the microscopic links strictly inside the cell, complete the field with independent Haar links on the cube of side $2b$ and average $s_{i,K}W_i$ over the completion and the normalised transitions down to $a_i$. This defines $H_{i,K}$, with $H_{N,K}=I_K$. Gauge invariance follows from equivariance of the kernels and invariance of the exterior Haar integrations.
 
-Consider the sixteen reflected cells, with one depth $r$ or $r+1$ in each, $r<N$. Replacing their separate completions and transitions by one common history changes the product expectation by at most $C_b e^{-cb/a_r}$. To see this, couple each completion to the common field. At the step with output mesh $a_i$, $i\geq r$, discard a strip of width $w_i=c_0 b M^{-(i-r)/2}$ from each remaining boundary, with $\sum_i w_i<b/8$. The interior still contains the words. Until the first mismatch, use identical local choices in the common patches. The paths, block choices and local plaquette decisions use a bounded number of output mesh lengths, so half the strip suffices for these. On the remaining interior the drift centres differ by at most $C e^{-c w_i/a_i}$. Indeed only trees reaching outside the common patch can differ, since deletion of a row multiplies it by its recorded zero or one. The exponential bounds of Sections~\ref{U:sec:localbridge} and~\ref{U:sec:forestlocal} give the same estimate through the implicit equation and flow.
+Consider the sixteen reflected cells, with one depth $r$ or $r+1$ in each, $r<N$. Replacing their separate completions and transitions by one common history changes the product expectation by at most $C_b e^{-cb/a_r}$. To see this, couple each completion to the common field. At the step with output mesh $a_i$, $i\geq r$, discard a strip of width $w_i=c_0 b M^{-(i-r)/2}$ from each remaining boundary, with $\sum_i w_i<b/8$. The interior still contains the words. Until the first mismatch, use identical local choices in the common patches. Since $w_i/a_i=(c_0 b/a_r)M^{(i-r)/2}$, half the strip covers all local paths, choices and plaquette tests. No regularity of the completions is needed. The masks agree on the inner patch even at ties. A retained gradient record there can differ only if its determining set leaves the patch, since a deleted row is zero. For a root in the remaining interior, weight differences at distance $d$ in output units by $e^{-c'd}$ with $c'$ below the support exponent. Inside half the remaining margin the exponential tail bounds the forcing by $Ce^{-c w_i/a_i}$, and outside it the weight gives the same bound by compactness and the uniform gradient bound. The implicit and integrated maps of Section~\ref{prf:1685} have weighted Lipschitz bounds $Ct$ and $Cs$ at fixed masks by the derivative row sums of Section~\ref{U:sec:forestlocal}. Absorption on the chosen time interval gives this bound for the drift centres.
 
 Given the centres, the final noises are independent over links. For one link their total variation distance is at most $C x_i$ times the distance of the centres by the chord density of Section~\ref{prf:1685}, where the strength $x_i$ is at most $C_f+C(i+1)$ by \eqref{M:eq:scp-incr}. Couple by the common part of the densities independently on the disjoint interiors, stopping each copy at its requested depth. The separate runs retain their product law conditional on the microscopic field. The probability of any mismatch is at most
 \[
@@ -1535,7 +1553,7 @@ Given the centres, the final noises are independent over links. For one link the
 \]
 Choose $b$ large enough that the product of the bounds on the insertions, at most $C_b\exp(16LM C_X/a_r)$, leaves exponential decay.
 
-In the common history, first integrate the words at $r+1$ for one step. At its output adjoin the bare words of the other copies. In the disjoint product algebra of Section~\ref{U:markediteration} their slots are new and they carry no failure labels. Multiplication by their generating polynomial therefore commutes with extraction of the failure coefficient and adds just their bare singletons to the logarithm. The old bounds are unchanged since the norms take a supremum at a specified slot, and the new slots have zero corrections. Division commutes with restriction to whole bins, so each copy has exactly its own $d_{i,K}$. After division the prefactor is the same for either depth. The two-input contraction of Section~\ref{U:markediteration} through the remaining $r$ ordinary steps and the Lipschitz evaluation at the fixed stop show that every such expectation differs from the all-$r$ value by at most $C_b q^r$ with $q<1$. The first step with ratio $LM$ allows bare input by the singleton estimate there.
+In the common history, first integrate the words at $r+1$ for one step. At its output adjoin the bare words of the other copies. In the disjoint product algebra of Section~\ref{U:markediteration} their slots are new and they carry no failure labels. Multiplication by their generating polynomial therefore commutes with extraction of the failure coefficient and adds just their bare singletons to the logarithm. The old correction lists are extended by zero at the new slots. They keep their norms and the three jet identities of Section~\ref{U:markediteration}. The new singletons are bare transports. The common geometry has bounded local multiplicity by the margin between cells. Division commutes with restriction to whole bins, so each copy has exactly its own $d_{i,K}$. After division each prefactor is $s_{i,K}d_{i,K}=s_{N,K}d_{N,K}$ or its conjugate. At depth $r$ both inputs therefore lie in the same prepared balls at bounded distance from each other with the same scalar history. The two-input contraction of Section~\ref{U:markediteration} through the remaining $r$ ordinary steps and the Lipschitz evaluation at the fixed stop show that every such expectation differs from the all-$r$ value by at most $C_b q^r$ with $q<1$. The first step with ratio $LM$ allows bare input by the singleton estimate there.
 
 Expand the sixteen differences in $Q_K(H_{r+1,K}-H_{r,K})^{16}$. The common value cancels and the coupling errors are bounded by $C_b q^r$ after increasing $q$ if necessary. Taking roots and summing from $r$ to $N-1$ proves the lemma.
 \end{proof}
@@ -1554,7 +1572,7 @@ On the character space $\Xi$ of this algebra put $\mathcal W_\xi(X)=\xi(D_X)$. L
     D_{\Theta X_i\cup X_j}-D_{X_i}^*D_{X_j}
        =P V_i^*(1-P)V_j|_{\mathcal H_0}\;.
 \]
-Both matrices are positive, also after evaluation at $\xi$. In particular each component is reflection positive. In its reflection space the midpoint argument of Section~\ref{sec:nontrivial} gives time contractions by boundedness at large separations. Their matrix elements converge by \eqref{eq:cluster-decay} to those of the vacuum projection on a dense span. The invariant subspace is therefore one-dimensional.
+Both matrices are positive, also after evaluation at $\xi$. In particular each component is reflection positive. In its reflection space \eqref{eq:cluster-decay} bounds $a(t)$ at large separations. Iterating the \hyperref[proof:time-contractions]{midpoint inequality} $a(t)^2\leq a(0)a(2t)$ therefore gives time contractions even before using continuity. Their matrix elements converge by \eqref{eq:cluster-decay} to those of the vacuum projection on a dense span. The invariant subspace is therefore one-dimensional.
 
 For a cell test $F$ formed from lists, with lattice representative $F_K$, we have
 \begin{equation}\label{eq:cluster-root}
@@ -1562,7 +1580,7 @@ For a cell test $F$ formed from lists, with lattice representative $F_K$, we hav
 \end{equation}
 Indeed place $2m$ copies in a time row, alternating $F$ with its reflected conjugate in cells of opposite parity. Corollary~\ref{cor:one-row} bounds the absolute expectation by the root to power $2m$. Take the two limits and then send the separations to infinity at fixed $m$. In successive time intervals $T(t)\to P$ strongly, giving $\langle\Omega,(D_F^*D_F)^m\Omega\rangle$ on the left. Take $2m$-th roots and let $m\to\infty$, using full support.
 
-For differences of nearby placements, shortening to a fixed cube gives continuity in operator norm by Section~\ref{sec:tilted-periods}. Thus the component functions are continuous uniformly in $\xi$, and the algebra is separable by finite nets on compact placement sets. Hence $\Xi$ is metrisable. For the two tests \eqref{eq:square-tests} the right side of \eqref{eq:cluster-root} tends to zero by the reflected product and pressure estimates in the proof of Theorem~\ref{thm:nontrivial}. Translation invariance removes the average over centres, proving \eqref{eq:square-limits} uniformly in $\xi$. The limit of the connected correlation of $\Theta X$ and $\tau_t X$ in the original state is
+For differences of nearby placements, shortening to a fixed cube gives continuity in operator norm by Section~\ref{sec:tilted-periods}. Thus the component functions are continuous uniformly in $\xi$, and the algebra is separable by finite nets on compact placement sets. Hence $\Xi$ is metrisable. For the two tests \eqref{eq:square-tests} the right side of \eqref{eq:cluster-root} tends to zero by the reflected product estimate with \eqref{eq:running-insertions} and the pressure bound in the proof of Theorem~\ref{thm:nontrivial}. Translation invariance removes the average over centres, proving \eqref{eq:square-limits} uniformly in $\xi$. The limit of the connected correlation of $\Theta X$ and $\tau_t X$ in the original state is
 \[
     \int_\Xi\abs{\mathcal W_\xi(X)-\mathcal W(X)}^2\,\dd\rho(\xi)\;.
 \]
@@ -2771,21 +2789,12 @@ The zero gradient likewise persists by uniform analytic bounds
 on the regular charts.
 \end{proof}
 
-For the classical energy this gives a direct normalisation check.
-In the physical microscopic frame of spacing $h$ the curvature
-matrix without $H/N^2$ is $m'=A^{-\mathsf T}mA^{-1}$, with the
-corresponding reflected frame in the other history. There are
-$5N^4 h^{-4}$ microscopic sites. In the trace metric the energy on the sample is
+At microscopic spacing $h$ the curvature matrix in the physical frame, apart from $H/N^2$, is $m'=A^{-\mathsf T}mA^{-1}$. There are $|\det A|N^4h^{-4}$ microscopic sites. The even Taylor expansion of the Wilson plaquette gives the energy
 \[
- \frac{5\|H\|^2}{2}\sum_{\mu<\nu}w_{\mu\nu}(m'_{\mu\nu})^2
-                      +O_m(h^4/N^4).
+ \frac{|\det A|\|H\|^2}{2}\sum_{\mu<\nu}w_{\mu\nu}(m'_{\mu\nu})^2
+     +O_m(h^4/N^4)\;.
 \]
-The error follows from the even Taylor expansion of a single
-Wilson plaquette. Thus in common units the three multipliers
-of the physical weights are $5,1/5,1$ on the longitudinal,
-transverse and mixed classes. In particular there is no
-orientation-dependent change of the mixed coefficient. This is
-a statement about the classical energy on these special fields.
+On the inclined grid $A$ scales transverse lengths by $\sqrt5$ and $|\det A|=5$. Thus the longitudinal, transverse and mixed multipliers are $5,1/5,1$, also in the reflected frame. For $A=I$ all three are one.
 
 \section{Absolute Integration with Rough Regions and Open Paths}\label{edition:M-4}
 \label{M:sec:absclose}
@@ -2835,7 +2844,7 @@ Remove the classical reference, field-independent density
 constants, whole Gaussian determinant and ordinary deterministic
 readings in the actual forest chart. The remaining logarithm
 has records $L^{(m)}_{A,I,D}$, with new failures $I$, old slots
-$D$ and degree $m$ in the inserted occurrences. Give $u_I$
+$D$ and degree $m$ in the marked insertions, scalar terms having degree zero. Give $u_I$
 weight $\exp(\lambda' x' |I|)$, with $x'=x+O(1)$ and the price
 chosen strictly inside the outgoing reserve, and give $\sigma_D$
 weight $\exp(\mu |D|)$ for sufficiently small $\mu>0$. Denote
@@ -3642,14 +3651,7 @@ The first-exit argument of Section~\ref{prf:4073} gives access to the fixed stop
 In \eqref{M:eq:scp-density} remove the common $e^{Vb}$ given by \eqref{M:eq:scp-vac}. On this fixed quotient the ordinary exponential and the finite failure polynomial are Lipschitz on the bounded lists. The classical factor is common and at most one. Thus the reduced densities differ by $o(1)$ in $L^1$, and a fixed passing neighbourhood of identity gives a common positive lower bound on their masses. Normalising gives total variation convergence. Taking logarithms of the masses gives the second assertion since the physical kernels have mass one. Moving back a fixed number of steps preserves divergence of $n_K$ and boundedness of the final strength by \eqref{M:eq:scp-incr}.
 \end{proof}
 
-All estimates leading to the proposition used the same cover
-for varying the period of a given chart. A fixed finite family
-of rational period matrices times their scalar mesh lengths
-can be included at once by clearing their denominators and
-enlarging the minimum period. Only finitely many cutoff residues
-are needed for fixed $M$, with $j$ in the compatible class
-$K-1-j\equiv0\pmod n$. The argument in each residue concerns
-the original Wilson integrals at that same cutoff.
+A fixed finite family of period matrices is allowed provided each quotient has integral periods on every grid used, bounded aspect ratio and a common coordinate divisor of its deck shifts comparable to its shortest period in grid units. Section~\ref{edition:M-2} verifies this for the rectangles and probe cubes. In each cutoff residue choose $j$ with $K-1-j\equiv0\pmod n$ and sufficiently large terminal periods. Each comparison uses the original quotient at that cutoff.
 
 \subsection{Pressure losses and the small reference probes}\label{sec:pressure-losses}
 
@@ -3720,14 +3722,13 @@ on the rotated quotient. The absolute failed mass divided
 by the regular lower bound is $O_V(X^C e^{-cX})$.
 
 Here is the interface with the marked calculation. Let
-$D^\Gamma_K(P;f)$ denote the product of the individual divisors through the common stop and $e^\pi_{\Gamma,K}(P)$ the bare-character expectation in the same rounding convention. For a contractible probe or a product of parallel winding circuits with trivial total central character the marked contraction and finite terminal estimate give
+$D^\Gamma_K(P;f)$ denote the product of the individual divisors through the common stop and $e^\pi_{\Gamma,K}(P)$ the bare-character expectation in the same rounding convention. For a contractible probe or a product of translates with the same oriented winding vector and trivial product of central characters the marked contraction and finite terminal estimate give
 \begin{equation}
  \lim_{f\to\infty}\limsup_{K\to\infty}
    \sup_P\left|e^\pi_{\Gamma,K}(P)/D^\Gamma_K(P;f)-1\right|=0 .
  \label{M:eq:scp-tiny}
 \end{equation}
-Here use part 3 of Proposition~\ref{M:prop:wm-closed} proved in Section~\ref{U:markediteration}. The integer terminal
-quotient and number of slots are fixed. The uniform bound
+Here we use part 3 of Proposition~\ref{M:prop:wm-closed}, proved in Section~\ref{U:markediteration}, on a fixed compatible terminal quotient of sufficiently large shortest period, with bounded slot count. The uniform bound
 used there follows by sending the minimum strength to infinity
 at fixed folding radius, then increasing that radius in the
 estimate of the same divided observable. The fixed physical
@@ -3768,14 +3769,11 @@ working stop is taken after the original cutoff has been made
 sufficiently fine.
 
 \begin{rotprop}[Uniform estimates for rounded paths]\label{M:prop:wm-closed}
-With the unmarked constructions just described, one can take
-$M$ sufficiently large and then the minimum $x$ sufficiently
-large so that the following hold.
+Choose $M$ sufficiently large and then the minimum $x$ sufficiently large. Use compatible quotients as in Section~\ref{prf:4388}, with shortest terminal period $\ell$ large enough that $\sum_{j\geq0}C^{j+1}e^{-cM^j\ell}<1/2$ in the finite correction estimate of Section~\ref{U:sec-scalar-iteration}.
 \begin{enumerate}
 \item The actual integrated open coefficients admit one-bin
 and adjacent-pair division with positive factors in a fixed neighbourhood
-of one on this range. The normalised joint expectation is bounded on any
-fixed terminal quotient. Replacing the incoming insertions by
+of one on this range. The normalised joint expectation is bounded on each fixed such quotient. Replacing the incoming insertions by
 bare words $r$ ordinary blocks before the stop and dividing
 by the restarted divisors changes this value by at most
 $C_f q^r$, $0<q<1$. A product of the last $b$ blocks of
@@ -3790,11 +3788,11 @@ the shorter minimum period in units of that output. Then
        \left|d_{i,Y}^{(1)}/d_{i,Y}^{(2)}-1\right|
                    \le C e^{-c\ell_i}.
 \]
-\item On a fixed integer terminal quotient let the minimum
+\item On a fixed such quotient let the minimum
 $x$ tend to infinity. For contractible tests with bounded
 terminal counts, the bare expectation divided by the product
 of auxiliary divisors tends to one uniformly in the stated
-geometry. The same holds for parallel translates of a winding circuit whose product of central characters is trivial on the centre.
+geometry. The same holds for translates with the same oriented winding vector if their central characters have trivial product.
 \end{enumerate}
 These assertions need no bounds on the number of microscopic
 turns. They apply also to the trivial-embedding chart used
@@ -3980,7 +3978,7 @@ in physical scale.
 
 \proofpart{U}{Uniform Estimates for the Interacting Integral}
 
-Use the following choices throughout Parts M and U. For a failed test with defect $f>4\delta$ charge $\delta f$, so the available lower bound is $4\delta^2$. Restrict the Gaussian matrix to the actual set of integration variables. Index simultaneous contacts together and truncate both sides of each difference at the same range. A change on a failed field acts on the entire labelled coefficient. Section~\ref{edition:U-7} keeps the original tuning at every retained order.
+For the failure sets $D,A_0,B_0$ of Section~\ref{prf:1685} use the thresholds $\delta,4\delta,\delta$, respectively. The charge $\delta f$ per failure gives $T\geq\delta^2|D|$, $T'\geq4\delta^2|A_0|$ and $T''\geq\delta^2|B_0|$. Restrict the Gaussian matrix to the actual set of integration variables. Index simultaneous contacts together and truncate both sides of each difference at the same range. A change on a failed field acts on the entire labelled coefficient. Section~\ref{edition:U-7} keeps the original tuning at every retained order.
 
 \section{Uniform Local Readings before the Real Comparison}\label{edition:U-1}
 \label{U:sec:localbridge}
@@ -4120,14 +4118,9 @@ of $M$. The large neighbourhood multiplicity matters when summing
 the determinant rows, where polynomial losses in $M$ are allowed.
 
 \paragraph{Support bounds after substitution.}\label{prf:17304}
-For technical clarity, a classical support of size $l$ before
-composition has at most $C M^{a_0}l$ relevant scalar arguments for
-a fixed power $a_0$. Compose the deterministic maps on an
-inverse-polynomial tube of strict decisions first. The number of
-ordinary steps here is $\log_L M$ and the Lipschitz cost per
-step is fixed, hence this tube is available. Replace the local
-parameters by their truncations at $q=\lceil(1+\log M)^2\rceil$
-and expand in the tails. With the polynomial chart and neighbourhood
+A classical support of size $l$ uses at most $CM^{a_0}l$ scalar arguments before composition. Continue the formula selected at the real base, keeping all masks and ties fixed. No distance to a decision surface is required for this continuation. The retained regular formulas have a larger chart by \eqref{U:eq:regblock}. Where tests must remain regular in the substitution, the saddle bounds of Section~\ref{prf:1545} give old defects at most $C\delta/M^2$ and intervening defects $O_L(\delta)<\eta/2$ for the fixed selector threshold $\eta$. The inverse drift moves links by $O(s\delta)$, giving deterministic output defects at most $2\delta$ as in Section~\ref{U:sec:forestlocal}. Thus for large $M$ the available margin is at least $\delta/2$. A composition of $\log_L M$ regular steps has Lipschitz bound $B_M=CM^a$ in the maximum norm, including the plaquette products, since each step costs $C_L$. Choose the taper amplitude $b$ and the displacement of the real origin below $\delta/(16B_M)$ and the active radius below the same bound, shrinking further inside the analytic charts. Within range of an output failure or a displacement of size at least $b/2$, (S2) keeps the determining links real by the zero taper. Output masks are fixed even at equality.
+
+Replace the local parameters by their truncations at $q=\lceil(1+\log M)^2\rceil$ and expand in the tails. With the polynomial chart and neighbourhood
 losses the extra factor is bounded by
 \[
   (1-M^C e^{-cq})^{-C M^{a_0}l}
@@ -5389,10 +5382,16 @@ connected with
 \[
  |D_P|\le C_M(1+K)^4 n(P),\qquad n(P)=n_B(P)+n_h(P).
 \]
-Data sets can overlap. Use $u_{I_P}$ for the output failures of
-$P$. Keep the entire real mask of the output for $H$ throughout.
+Data sets may overlap. Use $u_{I_P}$ for the output failures of $P$ and keep the full output mask for $H$.
 
-At each site outside the selected collars allow one optional factor
+In the Gaussian integral the factor of a selected component is
+\[
+ u_{I_P}\mathbf1_{\{\text{declared tests of }P\}}e^{-R_P}
+ \prod_{e\in S_P} j(gz_e)\mathbf1_{\{gz_e\in\mathcal F_G\}}\;,
+\]
+where $S_P$ consists of the integrated nontree links in its collar, $\mathcal F_G$ is a shortest-log domain and $j$ is the exponential Jacobian with $j(0)=1$. The constant density and powers of $g$ are accounted for in Section~\ref{prf:3288}. Disjointness counts each link once. Boundedness of $j$ on the compact closure costs at most $e^{C_M|D_P|}$. The relative taper determinant of (S2) enters separately, once on the varying rows.
+
+At each link outside the selected collars allow one optional factor
 $j(gz_e){\bf1}_{|gz_e|\le h}-1$. Its sum with the empty choice
 is the restricted Haar factor. Its absolute value is at most
 $C_t g^2 e^{t|z_e|^2}$ for any fixed $t>0$, by the quadratic
@@ -5750,7 +5749,7 @@ $e^{-c x}$ on nonempty output labels. This proves
  \left\|\sum_{m\ge0}(\alpha/g)^m |L^{(m)}_{I\ne\varnothing}|\right\|'
    \le C_M e^{-c x}.
 \end{align*}
-Here $m$ again counts inserted occurrences. Removing the amplification
+Here $m$ again counts marked occurrences. Removing the amplification
 costs a multiplier at most $g/\alpha$ at positive degree.
 The logarithm identities hold first with a
 formal occurrence variable and then at one by convergence with
@@ -6466,8 +6465,14 @@ on a fixed smaller identity chart, taking their maximum as
 $b_p$ in $N_m$. These costs fit a spare top exponent since
 $\sup_l(1+l)^3 e^{-\zeta l}<\infty$ for $\zeta>0$. Thus a
 truncated list of these terms still has individually centred
-short records and the same jet bounds. No preparation is
-needed for a newly created lowest-level error.
+short records and the same jet bounds. No preparation is needed for a newly created lowest-level error.
+
+For the top estimates restrict each short correction to the linear space given by
+\[
+ H(1,1)=0\;,\qquad D_\xi H(1,1)=0\;,\qquad
+ D_VH(1,1)[d\phi]=0
+\]
+on its identity chart, for site potentials $\phi$ respecting the identifications of vertices. The first two identities follow from the subtraction and Taylor correction. For the third, differentiate the diagonal along site gauges of the identity. Endpoint covariance makes the derivative a sum of endpoint actions on $H(1,1)$, hence zero. Complexification gives the assertion. These conditions are imposed on individual records after Haar averaging and preparation, before truncation. The bare transport is kept separate.
 
 \paragraph{One deterministic substitution.}
 Set $(r_m,k_m)=(r_*,k_*)$. Take the ladder in \S\ref{prf:5663}
@@ -6555,7 +6560,7 @@ whole rows. For a short set $D$ with $l\leq c_1M$ take a common smooth frame on 
     \norm A_\infty+\norm{\log\xi}_\infty\leq Ct_j/M\;,\qquad
     \norm{A-A^0}_\infty\leq C(1+l)t_j/M^2
 \]
-for the real auxiliary truncation $\xi$ in that frame. These old real data lie on the identity branch since the $O(\delta/M)$ base logs extend by zero with defects below $\delta$. The first jet after preparation depends only on $A$. Applied to $A^0$ it vanishes: this array is the gradient of the affine site potential with the prescribed increments, and differentiating endpoint covariance gives zero since the prepared constant vanishes. This identity extends to complex increments by linearity. The stored linear and quadratic bounds therefore give $C b_p((1+l)t_j+t_j^2)/M^2$ before restoring the endpoint matrices.
+for the real auxiliary truncation $\xi$ in that frame. These old real data lie on the identity branch since the $O(\delta/M)$ base logs extend by zero with defects below $\delta$. By the three jet identities above the linear term sees only $A-A^0$, since $A^0$ is the difference of the affine site potential with those increments. Indeed the support lifts injectively for $l\leq c_1 M$ by the lower period bound, so we can extend this potential arbitrarily off the patch. The stored linear and quadratic bounds therefore give $C b_p((1+l)t_j+t_j^2)/M^2$ before restoring the endpoint matrices.
 
 The full-block expansion costs $C^{1+l/M}$ by polarization.
 The leading real anchor costs the first exponential in
@@ -6709,7 +6714,7 @@ $Y=\pi D$. Write $\tau_Y$ for the normalised trace on the run when $Y$ is short.
       V_Y,&h(Y)=1\;.
     \end{cases}
 \]
-Indeed at the singleton reference the values of the complete fillings at the identity are one. A varied singleton changes its own $\alpha_b$ by $-\tau_b(V_b(1))$. Its contribution to $f_{bc}$ cancels in $f_{bc}-f_b f_c$. A connected variation on the pair changes only $\beta_{bc}$, by $-\tau_{bc}(V_{bc}(1))$. The logarithm removes the unused bins. These formulae hold also for variations outside the covariant subspace. Since $\|\tau_Y\|=1$ and the subtraction uses at most two complete fillings, both terms obey the same bound.
+Indeed at the singleton reference the values of the complete fillings at the identity are one. A varied singleton changes its own $\alpha_b$ by $-\tau_b(V_b(1))$. Its contribution to $f_{bc}$ cancels in $f_{bc}-f_b f_c$. A connected variation on the pair changes only $\beta_{bc}$, by $-\tau_{bc}(V_{bc}(1))$. The logarithm removes the unused bins. The formula is algebraic for arbitrary variations. In estimating it we take top directions satisfying the three jet identities. Since $\|\tau_Y\|=1$ and the subtraction uses at most two complete fillings, both terms obey the same bound.
 
 For the top norm the ratio to the input bound, after summing
 over the old choices at one new bin, is at most
@@ -6719,9 +6724,7 @@ over the old choices at one new bin, is at most
 The remaining exponential pays also for outgoing preparation.
 For short $Y$ the power is $M^{-1}$ including the first
 $M$. Otherwise it is $M$ and $l\ge c'M$ by
-\eqref{U:markedpackinggeom}. Thus the derivative is $O(M^{-1})$
-on the full singleton reference ball. Enlarge $M$ once so
-it is strictly below one. By the second derivative bound
+\eqref{U:markedpackinggeom}. Thus on these directions the derivative is $O(M^{-1})$ throughout the prepared singleton reference ball. Enlarge $M$ once so it is strictly below one. By the second derivative bound
 it is at most $q_0<1$ in a fixed small neighbourhood at this
 $M$. The lower shifts have finite first and second derivative
 bounds by \eqref{U:markedlowpull} and the same products. These
@@ -6920,9 +6923,7 @@ fixed. The two fundamental theorem of calculus bounds give
  C_i N_i(\Delta w_i)+C'_i N_i(\widetilde w_i)
        \left(N_m(\Delta s)+\sum_{a>i}N_a(\Delta w_a)\right).
 \]
-The singleton segment stays inside the same centred ball.
-Multiplying by the target weights and adding the reference
-and source bounds gives
+Use common labels, inserting zero for absent records. The singleton ball is convex and all top short corrections, including the increments sent to $m$, have undergone the same linear preparation. Both segments and their differences thus satisfy the jet identities. The errors returned without preparation enter at level zero, where only the finite derivative bound is used. Multiplying by the target weights and adding the reference and source bounds gives
 \[
  d'\le (q_1+C_M\epsilon)d .
 \]
@@ -6985,7 +6986,7 @@ sum to at most
 The exceptional initial step costs a fixed factor. The lower
 modulus bound converts this to the ratio comparison.
 
-For the shrinking tests fix the integer terminal quotient with $V$ sites and at most $m$ slots. On a flat field each bin gives the transport along its bare word, by nesting of the flat lift and cancellation of the connectors. The trace around a contractible test is one. At a central flat field the same holds for the product of $r$ parallel circuits when the central character has order $r$.
+For the shrinking tests fix the integer terminal quotient with $V$ sites and at most $m$ slots. On a flat field each bin gives the transport along its bare word, by nesting of the flat lift and cancellation of the connectors. The trace around a contractible test is one. At a central flat field translates with the same oriented winding vector read the same central element. Their characters multiply to one by neutrality. In comparing with the deterministic reference, all top short differences satisfy the three jet identities, since the reference starts with zero corrections and uses the same preparation.
 
 Here the error constant must be uniform as the physical mesh tends to zero. On a passing field the coefficient of all $m$ slots in the exponential is a sum over partitions of those slots. Each block has norm at most a fixed $B$ by the incidence bounds, and the difference from the deterministic reference is bounded by $W/\min_i\gamma_i$. In a partition with $k$ blocks the product difference is therefore at most $k(1+B)^{k-1} W/\min_i\gamma_i$. Summing over partitions costs only a constant depending on $M,m$. The same expansion with a first derivative, using Cauchy on the top charts, gives a common modulus near flat fields. The number of terminal words there is finite at fixed $V,m$. On the remaining fields a nonempty failure set supplies a factor $e^{-\lambda x}$, and the finite polynomial in at most $6V$ plaquette labels and $m$ slots costs a constant depending only on $M,V,m$. Division by the lower mass in \eqref{M:eq:scp-free} loses at most a fixed power of $x$.
 
