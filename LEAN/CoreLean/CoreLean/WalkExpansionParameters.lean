@@ -278,13 +278,15 @@ lemma blk_tsum_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {κ : O
 
 /-- **(i)** At a quadruple on `Y` at which `K(s)` is defined, the series converges and `K(s)` has the block bound
 `(e^{16κ₁}N_𝒟B, p, δ/2)` in `Y`. -/
-theorem param_block_bound [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
+theorem param_block_bound_on [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
     (hK : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K) (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm)
     (hκ₁s : κ₁.IsSeminormKind) (hκ₂s : κ₂.IsSeminormKind) (hδ : 0 < δ)
     (hpw : ∀ ι y y', ‖walkParam (S := S) m n Yc s (ω ι)‖ ≤ Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y'))
-    {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined (S := S) m n Yc 𝔔 ω s Y Φ) :
+    {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined (S := S) m n Yc 𝔔 ω s Y Φ) {X : Set Fine}
+    (hXf : ∀ ι, walkParam (S := S) m n Yc s (ω ι) ≠ 0 → enl (ω ι).first.1 ((ω ι).first.2 + 4) ⊆ X)
+    (hXl : ∀ ι, walkParam (S := S) m n Yc s (ω ι) ≠ 0 → enl (ω ι).last.1 ((ω ι).last.2 + 4) ⊆ X) :
     (∀ f, Summable fun ι => walkParam (S := S) m n Yc s (ω ι) • K ι Φ f) ∧
-      HasBlockBound κ₁ κ₂ Φ.U (opParam (S := S) m n Yc ω K s Φ) Y (Real.exp (16 * κp) * countND RW * B) p (δ / 2) := by
+      HasBlockBound κ₁ κ₂ Φ.U (opParam (S := S) m n Yc ω K s Φ) X (Real.exp (16 * κp) * countND RW * B) p (δ / 2) := by
   have := FiniteDimensional.completeSpace ℂ E₂
   have hadm : ∀ ι, walkParam (S := S) m n Yc s (ω ι) ≠ 0 → Admissible hD RW 𝔔 (ω ι).X Φ := fun ι h =>
     hdef.1.mono (hdef.2 ι h)
@@ -300,28 +302,27 @@ theorem param_block_bound [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * R
       (hb.mul_left (Real.exp (16 * κp) * vectorBlockSpacing S y.1 ^ p * ∑ y' : Bp S, κ₁.blk Φ.U f y'))
     exact (term_blk_le_full hK hκ₁ hκ₂ hδ hpw (hadm ι) f y).trans (le_of_eq (by ring))
   refine ⟨hsum, ?_, ?_, ?_⟩
-  · -- `K(s)f` depends on `f` on `Y` only
+  · -- `K(s)f` depends on `f` on `X` only
     intro f
     refine tsum_congr fun ι => ?_
     by_cases h0 : walkParam (S := S) m n Yc s (ω ι) = 0
     · rw [h0, zero_smul, zero_smul]
-    · have hsub : enl (ω ι).last.1 ((ω ι).last.2 + 4) ⊆ Y :=
-        (enl4_sub_X (ω ι) (ω ι).last_mem).trans (hdef.2 ι h0)
-      rw [hK.reads_last ι Φ (hadm ι h0) f, hK.reads_last ι Φ (hadm ι h0) (κ₁.rest Y f),
+    · have hsub : enl (ω ι).last.1 ((ω ι).last.2 + 4) ⊆ X := hXl ι h0
+      rw [hK.reads_last ι Φ (hadm ι h0) f, hK.reads_last ι Φ (hadm ι h0) (κ₁.rest X f),
         hκ₁s.rest_rest _ _ f hsub]
-  · -- `[K(s)f]_y = 0` off `Y`
+  · -- `[K(s)f]_y = 0` off `X`
     intro f y hy
     have hz : ∀ ι, κ₂.blk Φ.U (walkParam (S := S) m n Yc s (ω ι) • K ι Φ f) y = 0 := fun ι =>
       term_blk_eq_zero hK hκ₂ (hadm ι) f y fun h0 hy' =>
-        hy (hdef.2 ι h0 (enl4_sub_X (ω ι) (ω ι).first_mem hy'))
+        hy (hXf ι h0 hy')
     refine le_antisymm ?_ (hκ₂.nonneg _ _ _)
     calc κ₂.blk Φ.U (opParam (S := S) m n Yc ω K s Φ f) y
         ≤ ∑' ι, κ₂.blk Φ.U (walkParam (S := S) m n Yc s (ω ι) • K ι Φ f) y :=
           blk_tsum_le hκ₂ hκ₂s Φ.U y (hsum f) (hblkS f y)
       _ = 0 := by simp only [hz, tsum_zero]
-  · -- the block bound at the points of `Y`
+  · -- the block bound at the points of `X`
     intro f y hy
-    set R := ∑ y' ∈ univ.filter (fun y' : Bp S => y'.1 ∈ Y),
+    set R := ∑ y' ∈ univ.filter (fun y' : Bp S => y'.1 ∈ X),
       Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y'
     have hR : 0 ≤ R := sum_nonneg fun y' _ => mul_nonneg (Real.exp_pos _).le (hκ₁.nonneg _ _ _)
     have ha : 0 < vectorBlockSpacing S y.1 ^ p := zpow_pos (vectorBlockSpacing_pos S y.1) _
@@ -339,8 +340,7 @@ theorem param_block_bound [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * R
       · have hk : (ω ι).key ∈ PK :=
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, ((ω ι).mem _ (ω ι).first_mem).1, hy1⟩
         simp only [hk, ↓reduceIte]
-        have hsub : enl (ω ι).last.1 ((ω ι).last.2 + 4) ⊆ Y :=
-          (enl4_sub_X (ω ι) (ω ι).last_mem).trans (hdef.2 ι h0)
+        have hsub : enl (ω ι).last.1 ((ω ι).last.2 + 4) ⊆ X := hXl ι h0
         have hsR : ∑ y' ∈ univ.filter (fun y' : Bp S => y'.1 ∈ enl (ω ι).last.1 ((ω ι).last.2 + 4)),
             Real.exp (-(δ / 2 * S.dF y.1 y'.1)) * κ₁.blk Φ.U f y' ≤ R :=
           sum_le_sum_of_subset_of_nonneg (fun y' hy' => by
@@ -376,6 +376,18 @@ theorem param_block_bound [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * R
       _ = c * ∑' ι, (if (ω ι).key ∈ PK then b ι else 0) := by rw [hcongr, tsum_mul_left]
       _ ≤ c * (countND RW * B) := mul_le_mul_of_nonneg_left hindle hc
       _ = Real.exp (16 * κp) * countND RW * B * vectorBlockSpacing S y.1 ^ p * R := by ring
+
+/-- `lem:walk-expansion-parameters`(i) in `Y`: the block bound in the set on which `K(s)` is defined. -/
+theorem param_block_bound [FiniteDimensional ℂ E₂] (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R)
+    (hK : IsWalkFamily G κ₁ κ₂ 𝔔 B p δ ω b K) (hκ₁ : κ₁.IsBlockNorm) (hκ₂ : κ₂.IsBlockNorm)
+    (hκ₁s : κ₁.IsSeminormKind) (hκ₂s : κ₂.IsSeminormKind) (hδ : 0 < δ)
+    (hpw : ∀ ι y y', ‖walkParam (S := S) m n Yc s (ω ι)‖ ≤ Real.exp (16 * κp) * Real.exp (δ / 2 * (ω ι).dist y y'))
+    {Y : Set Fine} {Φ : Quad S N} (hdef : ParamDefined (S := S) m n Yc 𝔔 ω s Y Φ) :
+    (∀ f, Summable fun ι => walkParam (S := S) m n Yc s (ω ι) • K ι Φ f) ∧
+      HasBlockBound κ₁ κ₂ Φ.U (opParam (S := S) m n Yc ω K s Φ) Y (Real.exp (16 * κp) * countND RW * B) p (δ / 2) :=
+  param_block_bound_on hsep hK hκ₁ hκ₂ hκ₁s hκ₂s hδ hpw hdef
+    (fun ι h0 => (enl4_sub_X (ω ι) (ω ι).first_mem).trans (hdef.2 ι h0))
+    (fun ι h0 => (enl4_sub_X (ω ι) (ω ι).last_mem).trans (hdef.2 ι h0))
 
 end PartI
 

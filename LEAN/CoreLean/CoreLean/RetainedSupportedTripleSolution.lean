@@ -85,10 +85,11 @@ theorem retained_supported_triple_solution_chart (hG : G.LieInput) (ΩD : Set To
   have hJ : retainedTripleSource U (0,0,J) = J := by
     funext i x
     simp [retainedTripleSource,landauDivergenceCurrent,Ds2,Dbw,Dfw,Ad,D0]
-  unfold RetainedSupportedTripleAt RetainedTripleSetFixedPointsAt RetainedTripleFixedPointsForAt at hTriple
+  unfold RetainedSupportedTripleAt RetainedTripleSetFixedPointsAt RetainedTripleSetFixedPointsAtD
+    RetainedTripleFixedPointsForAtD at hTriple
   dsimp only at hTriple
   rw [hJ] at hTriple
-  obtain ⟨DR,hDR,_,_,FR,hFR,hΨ₀,hSol⟩ := hTriple
+  obtain ⟨DR,-,hDR,_,_,FR,hFR,hΨ₀,hSol⟩ := hTriple
   let D₂ (W : Forms) := DR (0,retainedTripleCompress hG ΩD W)
   let F (A f : X) := FR (0,A,f)
   let T (ν : Sel[ΩD]) (f : X) :=

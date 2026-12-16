@@ -189,9 +189,28 @@ theorem retainedTripleSet_fixed_points_at_of_chart (hG : G.LieInput) (hCarrier :
     retainedTripleSet_gradient_projected_germ hG Z V J op DA q₀ A
       (hDA A.val ((le_max_left _ _).trans (hA.trans ha₃))).1
   have hSym := hChart.mono fun q hq => retainedTripleSetQuadratic_symm Z (V q) hq.1
-  refine retainedTripleSet_fixed_points_at_assembly hG Z q₀ V s op D g ha hB hθ hγ hCQ hCL hK hKD hC hκ
+  -- the values of `D` in `𝔤^c` near the base point, and its size at the base point
+  have hExtra : ∀ A : X, u[A.val] ≤ a₃ →
+      (∀ᶠ z in 𝓝 (q₀,A), ∀ c, D z c ∈ G.lieC) ∧
+        retainedTripleSetLayerNorm Z W (D (q₀,A)) ≤ u[A.val] := by
+    intro A hA
+    obtain ⟨_,hEq,_,hQuad,_⟩ := hDA A.val hA
+    let Ψ (z : E × X) := (z.1,z.2.val)
+    have hΨ : AnalyticAt ℂ Ψ (q₀,A) :=
+      analyticAt_fst.prod (X.subtypeL.analyticAt A |>.comp_of_eq analyticAt_snd rfl)
+    refine ⟨?_,?_⟩
+    · filter_upwards [hΨ.continuousAt.tendsto.eventually hEq] with z hz
+      exact hz.2 (retainedTripleFineSpace_mem_lie hG Z z.2)
+    · have hu0 : 0 ≤ u[A.val] := retainedLinearisingValue_nonneg W (fun _ => zero_le_one) A.val
+      have h2κ : 2*κ*u[A.val] ≤ 1 :=
+        (mul_le_mul_of_nonneg_left hA (by linarith only [hκ] : (0 : ℝ) ≤ 2*κ)).trans hSmall
+      calc retainedTripleSetLayerNorm Z W (D (q₀,A)) ≤ 2*κ*u[A.val]^2 := hQuad
+        _ = u[A.val]*(2*κ*u[A.val]) := by ring
+        _ ≤ u[A.val]*1 := mul_le_mul_of_nonneg_left h2κ hu0
+        _ = u[A.val] := mul_one _
+  refine ⟨D,hExtra,retainedTripleSet_fixed_points_at_assembly hG Z q₀ V s op D g ha hB hθ hγ hCQ hCL hK hKD hC hκ
     hCap hCapγ hCapL hC₁ hC₂ hC₃ hCL₇ hC₇ ?_ hCᵥ hC𝒻 hCd hCf hChart.self_of_nhds.2.1 hH hH₀
-    hRet hDext ?_ ?_ hForce
+    hRet hDext ?_ ?_ hForce⟩
   · have hN : 1 ≤ Real.sqrt N := by
       rw [Real.le_sqrt (by norm_num) (Nat.cast_nonneg _)]
       exact_mod_cast (show 1 ≤ N from Nat.succ_le_of_lt (NeZero.pos N))

@@ -1,4 +1,5 @@
 import CoreLean.GD29c
+import CoreLean.LieLeaves
 import CoreLean.GWalksStatementT
 
 /-! # `lem:g-walks` at `Ω_D = 𝕋`
@@ -428,6 +429,7 @@ theorem g_walks_seq
       ∀ {cw δ : ℝ}, cw ≤ cF → δ ≤ 7 / 8 * dsf1 R₀ N / 2 →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.toContSeq.r1 (3 / 8) (dsf0 R₀) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∃ (ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW) (b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ),
+      (∀ q, (ω q).first.2 = 0) ∧ (∀ q, (ω q).first.1 = q.1) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw)
       (nF) 1 δ ω b
       (fun q Φ => oneCubeG hD (fun q _ U => gwF hM hR hme heM hD hG U q) q.1 Φ) ∧
@@ -537,6 +539,8 @@ theorem g_walks_seq
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ (min awg (min aws awc)) Φ.U
   ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
       (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
+    (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
+    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
     IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * (max nF 0 + 1)) 1 ((128 * δ) / 2 ^ 12) ω b K ∧
     ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U) := by
   intro 𝔔 Dset Gv good
@@ -664,7 +668,7 @@ theorem g_walks_seq
   obtain ⟨ωK, bK, hKf⟩ := hK S hSL hSh hM3 hL2 hRM hnn hM hR hme heM he (by omega) h21 hD RW hRW hcw_cK
     (hδ_d1.trans (half_le_self (mul_nonneg (by norm_num) hd1.le)))
   obtain ⟨ωCf, bCf, hCff⟩ := hCf S hSL hSh hM3 hL2 hRM hnn hM hR hme heM he (by omega) h21 hD RW hRW hcw_cCf hδ_cr he0
-  obtain ⟨ω0, b0, hF0, hFx⟩ := hF S hSL hSh hM3 hL2 hRM hnn hM hR hme heM he (by omega) h21 hD RW hRW hcw_cF hδ_d1
+  obtain ⟨ω0, b0, hF0r, hF0q, hF0, hFx⟩ := hF S hSL hSh hM3 hL2 hRM hnn hM hR hme heM he (by omega) h21 hD RW hRW hcw_cF hδ_d1
     hT10 (by rw [r1_congrL hSL]; exact hx1.trans hXRM)
   obtain ⟨ωI, -, hIf⟩ := ind_family (hD := hD) G 0 (Nat.zero_le RW) cw δ hδ (YhD hD) (YhD_blocks hD)
   -- the remaining hypotheses of `gw_seq`
@@ -706,7 +710,7 @@ theorem g_walks_seq
   have hP0 : 0 ≤ 48 * Cn * Bsf := mul_nonneg (mul_nonneg (by norm_num) hCn.le) hBsf.le
   have hP1 : 0 ≤ Real.sqrt N * (48 * Cn * Bsf) := mul_nonneg hNn hP0
   have hP2 : 0 ≤ Real.sqrt N * (2 * (48 * Cn * Bsf)) := mul_nonneg hNn (mul_nonneg zero_le_two hP0)
-  obtain ⟨I, ω, b, K, hfam, hexp⟩ := gw_seq hme heM hD G hG RW cw h28' hsep hδ
+  obtain ⟨I, ω, b, K, hrad, hlie, hvan, hfam, hexp⟩ := gw_seq hme heM hD G hG RW cw h28' hsep hδ
     (by rw [r1_congrL hSL]; exact hx5.trans hXRM) hlog (by rw [r1_congrL hSL]; exact hx6.trans hXRM)
     (by rw [r1_congrL hSL]; exact hx7.trans hXRM) (by rw [r1_congrL hSL]; exact hx8.trans hXRM)
     (by rw [r1_congrL hSL]; exact hx9.trans hXRM) (P := good) (fun Φ h => h.1) hM3 hL4 hPg hM2
@@ -719,8 +723,9 @@ theorem g_walks_seq
     (YhD hD) (YhD_eq hD) hIf hKf hCff β (hF0.mono_const (le_max_left nF 0)) (fun Φ hΦ => hFx Φ hΦ.1)
     rfl rfl rfl rfl rfl rfl rfl (fun _ => hP1) hnA hnB (fun _ => hP2) hnZP (mul_nonneg zero_le_two hBss.le)
     hP2 hnGG hnRho hP0 hnZR hnZR2 hP1 hnQ hnZU zero_le_one (le_max_right _ _)
-    hX1 hX2
-  refine ⟨I, ω, b, K, (hfam.mono_const (by linarith only [])).congr_params rfl rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩
+    hX1 hX2 hF0r (oneCubeG_gwF_lieValued hG hme heM hD)
+    (fun q Φ f μ x hx => oneCubeG_gwF_vanish hG hme heM hD q Φ f μ x (by rwa [hF0q q] at hx))
+  refine ⟨I, ω, b, K, hrad, hlie, hvan, (hfam.mono_const (by linarith only [])).congr_params rfl rfl (by ring), fun Φ hΦ => hexp Φ hΦ⟩
 
 /-- **`lem:g-walks`** (core l. 9951) at `Ω_D = 𝕋`. -/
 theorem g_walks_T (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)

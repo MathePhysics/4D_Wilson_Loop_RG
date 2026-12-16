@@ -170,8 +170,12 @@ theorem gw_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {�
     (hX1 : 2 * ((S.toContSeq).c1 (1 / 2) (δ / 4 / 2 / 2) * countN2 S.L RW) *
       gwKθ S N RW δ nK nCf nDk nZP BC BW BGG nA nRho BGa nZR nZR2 BPG BQ1 nB nZU nE BI nT ≤ (S.L : ℝ) ^ S.mM)
     (hX2 : 2 * ((S.toContSeq).c1 (1 / 4) (δ / 4 / 2 / 2) * countN2 S.L RW) *
-      gwKθ S N RW δ nK nCf nDk nZP BC BW BGG nA nRho BGa nZR nZR2 BPG BQ1 nB nZU nE BI nT ≤ (S.L : ℝ) ^ S.mM) :
+      gwKθ S N RW δ nK nCf nDk nZP BC BW BGG nA nRho BGa nZR nZR2 BPG BQ1 nB nZU nE BI nT ≤ (S.L : ℝ) ^ S.mM)
+    (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
+    (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
     ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
+      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
+      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (QW) (2 * B0)
         1 (δ / 4 / 2 / 2 / 2) ω b K ∧
       ∀ Φ, P Φ → IsWalkExpansion K Φ (cl (GsD S hG (fun _ => True) (fun W => LogM (W : Mat)) Φ.U 1 DD
@@ -201,10 +205,10 @@ theorem gw_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) {�
   have hs1 := half_of_le (mul_nonneg (c1_nonneg (S := S) _ _) hN2) hX hX1 hθ
   have hs2 := half_of_le (mul_nonneg (c1_nonneg (S := S) _ _) hN2) hX hX2 hθ
   subst eZP eRho eZR eZR2 eZU eK eCf
-  obtain ⟨I, ω, b, K, hfam, hexp⟩ := gw_per_seq hme heM hD G hG RW cw h28 hsep hδ hr1 hlog hr2 hr4 hr5 hr6 hP hM3 hL4
+  obtain ⟨I, ω, b, K, hrad, hlie, hvan, hfam, hexp⟩ := gw_per_seq hme heM hD G hG RW cw h28 hsep hδ hr1 hlog hr2 hr4 hr5 hr6 hP hM3 hL4
     hPg hM2 hRMS hn hRMT hK hDkF hAF hBF hEF hTF hZP hC hxC hW hxW hGG hRho hGa hxGa hZR hZR2 hPG hxPG hQ1 hZU Yh
-    hYh hI hKf hCf β h0 hx0 hs1
-  exact ⟨I, ω, b, K, hfam.mono_const (const_two_le hB0 hs2 _), hexp⟩
+    hYh hI hKf hCf β h0 hx0 hs1 h0r h0L h0V
+  exact ⟨I, ω, b, K, hrad, hlie, hvan, hfam.mono_const (const_two_le hB0 hs2 _), hexp⟩
 
 end WalkFamilies
 end CoreLean

@@ -134,9 +134,9 @@ def RetainedTripleParametersAnalytic {E : Type} [NormedAddCommGroup E] [NormedSp
   (∀ ν : Rows[ΩD], AnalyticAt ℂ (fun q => (op q).H ν) q₀ ∧ AnalyticAt ℂ (fun q => (op q).H₀ ν) q₀) ∧
   ∀ A : Space[hG,ΩD], AnalyticAt ℂ (fun q => (op q).green A) q₀
 
-/-- The four triple conclusions on a specified fine space, with the
-row set, source norm, and physical gradient supplied by the setting. -/
-def RetainedTripleFixedPointsForAt {E Row : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype Row]
+/-- The four triple conclusions on a specified fine space, at a given function `D` of the linearising
+step, with the row set, source norm, and physical gradient supplied by the setting. -/
+def RetainedTripleFixedPointsForAtD {E Row : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype Row]
     (hG : G.LieInput) (ΩD : Set Torus) (q₀ : E) (V : E → Cfg)
     (H H₀ : E → (Row → Mat) →ₗ[ℂ] Space[hG,ΩD])
     (green : E → Space[hG,ΩD] →ₗ[ℂ] Space[hG,ΩD])
@@ -144,14 +144,13 @@ def RetainedTripleFixedPointsForAt {E Row : Type} [NormedAddCommGroup E] [Normed
     (grad : E → (Forms → Row → Mat) → Space[hG,ΩD] → Space[hG,ΩD])
     (nb : (Bp S → ℝ) → (Row → Mat) → ℝ)
     (ns : (Bp S → ℝ) → Source → ℝ) (sourceOK : Source → Prop)
-    (β B θ γ c₄ κ κ' a₅ C₇ : ℝ) : Prop :=
+    (β B θ γ c₄ κ κ' a₅ C₇ : ℝ) (D : E × Space[hG,ΩD] → (Row → Mat)) : Prop :=
   let n (w : Bp S → ℝ) := landauFieldNorm (V q₀) w
   let nβ (w : Bp S → ℝ) := retainedTripleResponseNorm (V q₀) w β
   let n₀ := n (fun _ => 1)
   let nβ₀ := nβ (fun _ => 1)
   let a₃ := retainedLinearisingRadius S.L c₄ κ κ' B
-  ∃ D : E × Space[hG,ΩD] → (Row → Mat),
-    (∀ A : Space[hG,ΩD], landauValueNorm (fun _ => 1) (-1) A.val ≤ a₃ →
+  (∀ A : Space[hG,ΩD], landauValueNorm (fun _ => 1) (-1) A.val ≤ a₃ →
       AnalyticAt ℂ D (q₀,A) ∧
       (∀ᶠ z in 𝓝 (q₀,A), D z = C z.1 (z.2 - H z.1 (D z)).val) ∧
       (∀ c, D (q₀,A) c ∈ G.lieC) ∧ nb (fun _ => 1) (D (q₀,A)) ≤ a₃ ∧
@@ -197,6 +196,20 @@ def RetainedTripleFixedPointsForAt {E Row : Type} [NormedAddCommGroup E] [Normed
             (∀ c, δν c ∈ G.lieC) →
             let dH := fderiv ℂ (fun x : (Row → Mat) × Space[hG,ΩD] => sol (q₀,x.1,x.2)) (ν,f)
             nβ w (dH (δν,δf)).val ≤ C₇ * (nb w δν + nβ w δf.val)
+
+/-- The four triple conclusions on a specified fine space, with the
+row set, source norm, and physical gradient supplied by the setting. -/
+def RetainedTripleFixedPointsForAt {E Row : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype Row]
+    (hG : G.LieInput) (ΩD : Set Torus) (q₀ : E) (V : E → Cfg)
+    (H H₀ : E → (Row → Mat) →ₗ[ℂ] Space[hG,ΩD])
+    (green : E → Space[hG,ΩD] →ₗ[ℂ] Space[hG,ΩD])
+    (C : E → Forms → Row → Mat) (quad : E → Forms → Space[hG,ΩD])
+    (grad : E → (Forms → Row → Mat) → Space[hG,ΩD] → Space[hG,ΩD])
+    (nb : (Bp S → ℝ) → (Row → Mat) → ℝ)
+    (ns : (Bp S → ℝ) → Source → ℝ) (sourceOK : Source → Prop)
+    (β B θ γ c₄ κ κ' a₅ C₇ : ℝ) : Prop :=
+  ∃ D : E × Space[hG,ΩD] → (Row → Mat),
+    RetainedTripleFixedPointsForAtD hG ΩD q₀ V H H₀ green C quad grad nb ns sourceOK β B θ γ c₄ κ κ' a₅ C₇ D
 
 /-- The gradient, contraction, weighted derivatives and reconstructed solution
 for the actual functions of one supported triple and its analytic parameters. -/

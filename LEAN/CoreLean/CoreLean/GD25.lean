@@ -139,8 +139,12 @@ theorem gw_per_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
       (vectorCubeGreen hM hR hme heM hD hG Φ.U))))
     (hsmall : (S.toContSeq).c1 (1 / 2) (δ / 4 / 2 / 2) * countN2 S.L RW *
       gwTheta S N BK BCf (fun κ => gwDirConst S RW δ (BDk κ) BZP BC BW BGG (BA κ) BRho BGa BZR BZR2 BPG BQ1 (BB κ) BZU (BE κ) BI (BT κ)) ≤
-        1 / 2) :
+        1 / 2)
+    (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
+    (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
     ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
+      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
+      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (QW)
         (B0 + (S.toContSeq).c1 (1 / 4) (δ / 4 / 2 / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * B0 *
           (2 * gwTheta S N BK BCf
@@ -169,7 +173,7 @@ theorem gw_per_seq (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R
   have hKf' := hKf.mono_rate src1_nonneg (show δ / 4 / 2 ≤ δ by linarith)
   have hCf' := hCf.mono_rate src1_nonneg (show δ / 4 / 2 ≤ δ by linarith)
   have h0' := h0.mono_rate src1_nonneg (show δ / 4 / 2 ≤ δ by linarith)
-  exact gw_G_of_dir hme heM hD hG h28 hsep β hδ8 _ hdir hKf' hCf' hPg hr5 hr6 hsmall hP hM2 hRMS hn hRMT hK h0' hx0
+  exact gw_G_of_dir hme heM hD hG h28 hsep β hδ8 _ hdir hKf' hCf' hPg hr5 hr6 hsmall hP hM2 hRMS hn hRMT hK h0' hx0 h0r h0L h0V
 
 end WalkFamilies
 end CoreLean

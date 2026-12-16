@@ -1,4 +1,5 @@
 import CoreLean.LB2
+import CoreLean.WalkEnds0
 
 /-! # The block inverse `(QFQ^*)^{-1}` for a compressed inverse `F`
 
@@ -80,6 +81,7 @@ theorem block_inverse_general_perS (hG : G.LieInput) (X : Quad S N → Module.En
       (LinearMap.toContinuousLinearMap (QseqStar S (fun _ => True) lgM Φ.U)))
     (hY : IsWalkFamily G (dataKind S) (dataKind S) 𝔔Y Cinv (-2) (θΓ / 8) ωY bY KY)
     (hYU : ∀ κ (Φ Φ' : Quad S N), Φ.U = Φ'.U → KY κ Φ = KY κ Φ')
+    (hYr : ∀ κ Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ωY κ).last.1 0 → f c = f' c) → KY κ Φ f = KY κ Φ f')
     (eY : ∀ Φ, good Φ → ∃ YI : E →L[ℂ] E, (yop S hG DD Φ.U + zsum hG γb hD).comp YI = ContinuousLinearMap.id ℂ E ∧
       YI.comp (yop S hG DD Φ.U + zsum hG γb hD) = ContinuousLinearMap.id ℂ E ∧ IsWalkExpansion KY Φ YI)
     (hpar : ∀ k : ℕ, k ≤ 3 →
@@ -106,6 +108,7 @@ theorem block_inverse_general_perS (hG : G.LieInput) (X : Quad S N → Module.En
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → E →L[ℂ] E),
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (Cinv * (1 + (S.toContSeq).c1 (1 / 4) (δD / 4))) (-2) (δD / 8)
         ω b K ∧
+      (∀ j Φ (f f' : E), (∀ c : LBond S, cm c ∈ enl (ω j).last.1 0 → f c = f' c) → K j Φ f = K j Φ f') ∧
       ∀ Φ, good Φ → ∃ Inv : E →L[ℂ] E,
         (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ).comp Inv = ContinuousLinearMap.id ℂ E ∧
         Inv.comp (yop S hG DD Φ.U + zsum hG γb hD + Zop Φ) = ContinuousLinearMap.id ℂ E ∧
@@ -115,9 +118,33 @@ theorem block_inverse_general_perS (hG : G.LieInput) (X : Quad S N → Module.En
   intro δπ δD θZ Zop
   obtain ⟨ωZ, -, ⟨bZ, hZ⟩, hxZ⟩ := lb_Z h28 hsep β' hδ₀ hr1 hr2 hlog hQ hP hQs
   refine ⟨⟨_, ωZ, bZ, _, hZ, fun Φ hg => hxZ Φ _ _ _ (hgood Φ hg) (eQ Φ hg) (eP Φ hg) (eQs Φ hg)⟩, ?_⟩
-  obtain ⟨ω', -, ⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δπ / 4)
+  obtain ⟨ω', hc', ⟨b', hfam⟩, hx⟩ := perturbed_block_inverse_T (hD := hD) (RW := RW) (G := G) h28 hsep 𝔔 𝔔Y h𝔔 Cinv θΓ θZ (δπ / 4)
     hCinv hθΓ (by positivity) hpar hsmall ωY bY KY ωZ bZ _ hY hYU hZ
-  refine ⟨_, ω', b', _, hfam, fun Φ hg => ?_⟩
+  refine ⟨_, ω', b', _, hfam, ?_, fun Φ hg => ?_⟩
+  · -- the last factor of a term is a term of the family of `Y⁻¹`, read on the last cube of its walk
+    rintro (κ | w) Φ f f' hff
+    · have hl : (ω' (Sum.inl κ)).last = (ωY κ).last := by
+        unfold RWalk.last
+        simp only [hc' (Sum.inl κ)]
+        rfl
+      rw [hl] at hff
+      exact hYr κ Φ f f' hff
+    · have hne : w.1.2 ≠ [] := w.2.1
+      have hl : (ω' (Sum.inr w)).last = (ωY (w.1.2.getLast hne).1.2).last := by
+        unfold RWalk.last
+        simp only [hc' (Sum.inr w), Sum.elim_inr]
+        obtain ⟨t0, ht0⟩ := List.exists_mem_of_ne_nil _ hne
+        rw [List.getLast_append_of_ne_nil _ (List.ne_nil_of_mem (List.mem_flatten.mpr
+          ⟨_, List.mem_map.mpr ⟨t0, ht0, rfl⟩, List.mem_append_right _ (List.head_mem (ωY t0.1.2).ne)⟩))]
+        rw [getLast_flatten_map (fun t => (ωZ t.1.1).cubes ++ (ωY t.1.2).cubes)
+          (fun t => List.append_ne_nil_of_right_ne_nil _ (ωY t.1.2).ne) _ hne]
+        exact List.getLast_append_of_ne_nil _ (ωY _).ne
+      rw [hl] at hff
+      simp only [Sum.elim_inr, ContinuousLinearMap.comp_apply]
+      congr 1
+      refine foldr_apply_eq_of_last _ w.1.2 hne ?_
+      simp only [neg_apply, ContinuousLinearMap.comp_apply]
+      rw [hYr _ Φ f f' hff]
   obtain ⟨YI, hYI1, hYI2, hYIx⟩ := eY Φ hg
   obtain ⟨Inv, h1, h2, hInvx⟩ := hx Φ (yop S hG DD Φ.U + zsum hG γb hD) YI (Zop Φ) (hgood Φ hg) hYI1 hYI2 hYIx
     (hxZ Φ _ _ _ (hgood Φ hg) (eQ Φ hg) (eP Φ hg) (eQs Φ hg))

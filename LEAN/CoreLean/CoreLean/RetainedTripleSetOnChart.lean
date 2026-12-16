@@ -124,7 +124,7 @@ theorem retainedTripleSet_fixed_points_at_assembly (hG : G.LieInput) (Z : Set To
         ns w (fderiv ℂ (fun A' : X => g (q₀,A')) A B') ≤ CL*n₀ A.val*nᵥ w B'.val) →
     (∀ w, landauWeightOfRate (θ/2) w → ∀ A : X, nr w ((op q₀).green (retainedTripleCompress hG Z
       (retainedTripleSetQuadraticOperator hG Z (V q₀) (J q₀) (op q₀) A.val))).val ≤ K*γ*nᵥ w A.val) →
-    RetainedTripleSetFixedPointsAt hG Z q₀ V s op β B θ γ c₄ κ κ' a C₇ := by
+    RetainedTripleSetFixedPointsAtD hG Z q₀ V s op β B θ γ c₄ κ κ' a C₇ D := by
   intro X W nᵥ n₀ nr ns J Dext a₃ hD hDext hΦ hSrc hForce
   let F := retainedTripleSetSelectedFixed hG Z q₀ V J op Dext a
   have hB₀ := zero_le_one.trans hB
@@ -137,7 +137,7 @@ theorem retainedTripleSet_fixed_points_at_assembly (hG : G.LieInput) (Z : Set To
     hDext (fun Abar f hA hf => by
       obtain ⟨_,_,hF,_,_,hAn,_,_,hSize,hDecay⟩ := hFix Abar f hA hf
       exact ⟨hAn,hF,hSize,hDecay⟩)
-  refine ⟨D,hD,g,?_,F,?_,hSol⟩
+  refine ⟨hD,g,?_,F,?_,hSol⟩
   · intro A hA
     obtain ⟨hAn,hEq,hLie,hq,hd⟩ := hSrc A hA
     have hCQ₇ : CQ ≤ C₇ :=

@@ -1,4 +1,5 @@
 import CoreLean.WalkLemmaStatements
+import CoreLean.WalkEnds0
 
 /-! # The statement of `lem:g-walks` at `Ω_D = 𝕋`
 
@@ -25,7 +26,8 @@ variable {N : ℕ} [NeZero N]
 
 open Classical in
 /-- **`lem:g-walks`** (core l. 9951) at `Ω_D = 𝕋`: there is a family of walk terms on `𝔔_w`, from sources to fields,
-with the constants `(2B_w, 1, 2^{-12}δ_sf)`, which is an expansion of `G` at every admissible quadruple on `T^{(0)}` whose
+with the constants `(2B_w, 1, 2^{-12}δ_sf)`, whose walks begin with a cube of the radius `0` (the first factors are the
+terms `h_□G_□h_□`, proof of `prop:parameter-field`(i)), which is an expansion of `G` at every admissible quadruple on `T^{(0)}` whose
 configuration is as in `thm:walks`. -/
 def GWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   ∀ R₀ : SeqDom, 28 ≤ R₀.L → ∀ β : ℝ, 0 < β → β < 1 → ∀ (RW : ℕ), 2 ≤ RW →
@@ -44,6 +46,8 @@ def GWalksStatementT (G : GaugeGroup N) (hG : G.LieInput) : Prop :=
   let good := fun Φ : Quad S N => Admissible hD RW 𝔔 Set.univ Φ ∧ WalkConfig G S Set.univ aw Φ.U
   ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ)
       (K : I → Quad S N → Form1 N (SequenceAverages.N0 S) →L[ℂ] Form1 N (SequenceAverages.N0 S)),
+    (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
+    (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
     IsWalkFamily G sourceKind1 (fieldKind1 β) 𝔔 (2 * Bw) 1 (δsf / 2 ^ 12) ω b K ∧
     ∀ Φ, good Φ → IsWalkExpansion K Φ (Gv Φ.U)
 

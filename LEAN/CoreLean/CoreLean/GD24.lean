@@ -64,8 +64,12 @@ theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
     (h0 : IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw)
       B0 1 δ ω0 b0 K0)
     (hx0 : ∀ Φ, P Φ → IsWalkExpansion K0 Φ (cl (WalkIdentities.G0 (fun q => HL (hWDir S hM hR hD q))
-      (vectorCubeGreen hM hR hme heM hD hG Φ.U)))) :
+      (vectorCubeGreen hM hR hme heM hD hG Φ.U))))
+    (h0r : ∀ ι, (ω0 ι).first.2 = 0) (h0L : LieValued G K0)
+    (h0V : ∀ ι Φ f μ x, x ∉ enl (ω0 ι).first.1 0 → K0 ι Φ f μ x = 0) :
     ∃ (I : Type) (ω : I → RWalk hD RW) (b : I → ℝ) (K : I → Quad S N → Forms →L[ℂ] Forms),
+      (∀ ι, (ω ι).first.2 = 0) ∧ LieValued G K ∧
+      (∀ i Φ f μ x, x ∉ enl (ω i).first.1 0 → K i Φ f μ x = 0) ∧
       IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw)
         (B0 + (S.toContSeq).c1 (1 / 4) (δ / 2) * (S.L : ℝ) ^ (0 : ℤ).natAbs * countN2 S.L RW * B0 *
           (2 * (Real.sqrt N * (Real.sqrt N * (BK + BC + (‖a0c⁻¹‖ * Bd 0 + ‖a0c⁻¹‖ * Bd 1 + ‖a0c⁻¹‖ * Bd 2 +
@@ -74,7 +78,7 @@ theorem gw_G_of_dir {RW : ℕ} (h28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * 
         (Complex.ofReal_ne_zero.2 (SequenceAverages.a0_pos S).ne'))) := by
   have hRG := gw_RG_family RW G hme heM hD hG cw Bd hdir hKf hCf
   have hR := gw_R_family hme heM hD hG hRG hPg
-  exact gw_G_family hme heM hD hG h28 hsep β hδ hr1 hr2 hsmall hP hM2 hRMS hn hRMT hK hR h0 hx0
+  exact gw_G_family hme heM hD hG h28 hsep β hδ hr1 hr2 hsmall hP hM2 hRMS hn hRMT hK hR h0 hx0 h0r h0L h0V
 
 end WalkFamilies
 end CoreLean

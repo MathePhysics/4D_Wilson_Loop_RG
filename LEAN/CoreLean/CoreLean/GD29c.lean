@@ -210,6 +210,7 @@ theorem nfF (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
       ∀ {cw δ : ℝ}, cw ≤ c → δ ≤ 7 / 8 * dsf1 R₀ N / 2 →
       10 * S.L ^ S.mM < S.L ^ S.mT → S.toContSeq.r1 (3 / 8) (dsf0 R₀) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
       ∃ (ω : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → RWalk hD RW) (b : {q : Cube S hM hR // (toDomainsDirichlet S hM hR hD).InD q} → ℝ),
+        (∀ q, (ω q).first.2 = 0) ∧ (∀ q, (ω q).first.1 = q.1) ∧
         IsWalkFamily G (sourceKind1 (N := N) (S := S)) (fieldKind1 β) (Qw (hM := hM) (hR := hR) (N := N) G cw)
           (n) 1 δ ω b
           (fun q Φ => oneCubeG hD (fun q _ U => gwF hM hR hme heM hD hG U q) q.1 Φ) ∧
@@ -222,9 +223,10 @@ theorem nfF (G : GaugeGroup N) (hGc : IsClosed G.mats) (hG : G.LieInput)
     gwF_family_U G hGc hG hconn h₀ hh₀ hβ0 hβ1
   refine ⟨m₀, c, nB0f N KoW CW' Koₜ Cₜ KoW₂ CW₂ Koₜ₂ Cₜ₂ C1 C2 cb β R₀, hc, ?_⟩
   intro S hSL hSh hM3 hL2 hRM hnn hM hR e m' hme heM he hm h21 hD RW hRW cw δ hcw hδ hT10 hr
-  obtain ⟨ω, -, hf, hx⟩ := hU S hSh hL2 hM3 hT10 hRM (by rw [dsf0_congr hSL]; exact hr) hnn hM hR hme heM he hm h21 hD
+  obtain ⟨ω, hωc, hf, hx⟩ := hU S hSh hL2 hM3 hT10 hRM (by rw [dsf0_congr hSL]; exact hr) hnn hM hR hme heM he hm h21 hD
     RW hcw
-  refine ⟨ω, _, (hf.mono_rate src1_nonneg ?_).congr_params ?_ rfl rfl, fun Φ hΦ => ?_⟩
+  refine ⟨ω, _, fun q => by simp [RWalk.first, hωc q], fun q => by simp [RWalk.first, hωc q], (hf.mono_rate src1_nonneg ?_).congr_params ?_ rfl rfl,
+    fun Φ hΦ => ?_⟩
   · rw [dsf1_congr hSL]
     exact hδ
   · rw [gwF_const, nB0f_congr N hSL]

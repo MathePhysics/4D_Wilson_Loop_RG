@@ -1,4 +1,5 @@
 import CoreLean.BII2
+import CoreLean.WalkEnds0
 
 /-! # The family of `Y⁻¹` for walks of `Y` with the radii at most `2`
 
@@ -25,7 +26,8 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Dat" => (LBond S → Mat) →L[ℂ] (LBond S → Mat)
 
 /-- **`lem:block-inverse-walks`(iii), (iv)** as `block_inverse_iv`, with the support of the outputs: the output of a term
-vanishes at the bonds `c` with `c₋ ∉ □̃⁰`, `□` the first cube of its walk (the first factor is `h̄_□`). -/
+vanishes at the bonds `c` with `c₋ ∉ □̃⁰`, `□` the first cube of its walk (the first factor is `h̄_□`), and a term reads
+its argument at the bonds `c` with `c₋ ∈ □̃⁰`, `□` the last cube of its walk (the last factor is `Γ_□h̄_□`). -/
 theorem block_inverse_iv_supp2 (hD : GridDirichlet S hM hR (Set.univ : Set (Tor (ellT S.L S.mT)))) {RW RX : ℕ}
     (hL28 : 28 ≤ S.L) (hsep : 27 * ((20 + 2 * RW) * S.L) ≤ S.R) (hRX : 32 * S.L ≤ RX) (hRXW : RX ≤ RW)
     (hRM2 : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -54,7 +56,9 @@ theorem block_inverse_iv_supp2 (hD : GridDirichlet S hM hR (Set.univ : Set (Tor 
         ((δY * (S.L : ℝ) ^ S.mM)⁻¹ + Real.exp (-(8 * δY * (S.L : ℝ) ^ S.mM)))) ≤ 1 / 2) :
     ∃ (J : Type) (ω : J → RWalk hD RW) (b : J → ℝ) (K : J → Quad S N → Dat),
       (∀ j, ∀ c ∈ (ω j).cubes, c.2 ≤ 2 ∨ c.2 = RX) ∧ (∀ j (Φ Φ' : Quad S N), Φ.U = Φ'.U → K j Φ = K j Φ') ∧
-      (∀ j Φ f (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧ (∀ j, (ω j).first.2 = RX) ∧
+      (∀ j Φ f (c : LBond S), cm c ∉ enl (ω j).first.1 0 → K j Φ f c = 0) ∧
+      (∀ j Φ (f f' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl (ω j).last.1 0 → f c = f' c) →
+        K j Φ f = K j Φ f') ∧ (∀ j, (ω j).first.2 = RX) ∧
       IsWalkFamily G (dataKind S) (dataKind S) 𝔔 (8 * Cent * (1 + (S.toContSeq).c1 (1 / 4) (θ / 4))) (-2)
         (θ / 8) ω b K ∧
       ∀ Φ, Admissible hD RW 𝔔 Set.univ Φ → ∀ Yop : Dat, IsWalkExpansion KY Φ Yop →
@@ -210,7 +214,8 @@ theorem block_inverse_iv_supp2 (hD : GridDirichlet S hM hR (Set.univ : Set (Tor 
     intro sq Φ Φ' h
     have hA' : ∀ ι, Aterm hD hG γb KY ι Φ = Aterm hD hG γb KY ι Φ' := fun ι => hAind ι Φ Φ' h
     simp only [Γ', Γsh, Fsh, hA']
-  refine ⟨_, ωP, bP, _, hradP, fun j Φ Φ' h => ?_, fun w Φ f c hc => ?_, fun w => ?_, famP, fun Φ hΦ Yop hYop => ?_⟩
+  refine ⟨_, ωP, bP, _, hradP, fun j Φ Φ' h => ?_, fun w Φ f c hc => ?_, fun w Φ f f' hff => ?_,
+    fun w => ?_, famP, fun Φ hΦ Yop hYop => ?_⟩
   · have hA' : ∀ ι, Aterm hD hG γb KY ι Φ = Aterm hD hG γb KY ι Φ' := fun ι => hAind ι Φ Φ' h
     have hΓ'' : ∀ sq, Γ' sq Φ = Γ' sq Φ' := fun sq => hΓind sq Φ Φ' h
     simp only [hA', hΓ'']
@@ -223,6 +228,44 @@ theorem block_inverse_iv_supp2 (hD : GridDirichlet S hM hR (Set.univ : Set (Tor 
     rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
     change ((hbar w.1.1.1 c : ℝ) : ℂ) • (_ : Matrix (Fin N) (Fin N) ℂ) = 0
     rw [h0, Complex.ofReal_zero, zero_smul]
+  · -- the last factor `Γ_□h̄_□` reads its argument on `□`, the last cube of the walk
+    have hO : ∀ (sq : Cube S hM hR) (g g' : LBond S → Mat), (∀ c : LBond S, cm c ∈ enl sq 0 → g c = g' c) →
+        LinearMap.toContinuousLinearMap (LinearMap.pi fun c => ((hbar sq c : ℝ) : ℂ) •
+          (LinearMap.proj c : (LBond S → Mat) →ₗ[ℂ] Mat)) g =
+        LinearMap.toContinuousLinearMap (LinearMap.pi fun c => ((hbar sq c : ℝ) : ℂ) •
+          (LinearMap.proj c : (LBond S → Mat) →ₗ[ℂ] Mat)) g' := by
+      intro sq g g' hg
+      funext c
+      simp only [LinearMap.coe_toContinuousLinearMap', LinearMap.pi_apply, LinearMap.smul_apply,
+        LinearMap.proj_apply]
+      by_cases hc : cm c ∈ enl sq 0
+      · rw [hg c hc]
+      · have h0 : hbar sq c = 0 := hWDir_zero_of_not_mem0 hD hc
+        rw [h0, Complex.ofReal_zero, zero_smul, zero_smul]
+    have hΘlast : ∀ k, (ωΘ k).last = (k.1.2.1.1, RX) := fun k => by
+      unfold RWalk.last
+      simp [hcΘ k]
+    by_cases hnil : w.1.2 = []
+    · have hlast : (ωP w).last = (w.1.1.1, RX) := by
+        unfold RWalk.last
+        simp only [hcP w, hnil, List.map_nil, List.flatten_nil, List.append_nil]
+        rfl
+      rw [hlast] at hff
+      simp only [hnil, List.foldr_nil, ContinuousLinearMap.comp_id, ContinuousLinearMap.comp_apply]
+      rw [hO _ f f' hff]
+    · have hlast : (ωP w).last = (ωΘ (w.1.2.getLast hnil)).last := by
+        unfold RWalk.last
+        simp only [hcP w]
+        obtain ⟨k0, hk0⟩ := List.exists_mem_of_ne_nil _ hnil
+        rw [List.getLast_append_of_ne_nil _ (List.ne_nil_of_mem (List.mem_flatten.mpr
+          ⟨_, List.mem_map.mpr ⟨k0, hk0, rfl⟩, List.head_mem (ωΘ k0).ne⟩))]
+        exact getLast_flatten_map (fun k => (ωΘ k).cubes) (fun k => (ωΘ k).ne) _ hnil _
+      rw [hlast, hΘlast] at hff
+      simp only [ContinuousLinearMap.comp_apply]
+      congr 3
+      refine foldr_apply_eq_of_last _ w.1.2 hnil ?_
+      split_ifs <;> simp only [neg_apply, ContinuousLinearMap.comp_apply,
+        sub_apply] <;> rw [hO _ f f' hff]
   · unfold RWalk.first
     simp only [hcP w]
     rfl

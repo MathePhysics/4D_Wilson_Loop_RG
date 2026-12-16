@@ -168,18 +168,31 @@ def retainedTripleSetQuadraticOperator (hG : G.LieInput) (Z : Set Torus) (V : Cf
       ((pairForm1 (aC S)).flip J ∘ₗ retainedTripleSetLift hG Z op ∘ₗ R))
   symOp (pairForm1 (aC S)) (pairForm1_nondegenerate (a0_pos S)) B
 
-/-- The four triple conclusions at a pair given on a set. -/
-def RetainedTripleSetFixedPointsAt {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+/-- The four triple conclusions at a pair given on a set, at a given function `D` of the linearising step. -/
+def RetainedTripleSetFixedPointsAtD {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (hG : G.LieInput) (Z : Set Torus) (q₀ : E) (V : E → Cfg) (s : E → Source)
-    (op : E → RetainedTripleSetOperators hG Z) (β B θ γ c₄ κ κ' a₅ C₇ : ℝ) : Prop :=
+    (op : E → RetainedTripleSetOperators hG Z) (β B θ γ c₄ κ κ' a₅ C₇ : ℝ)
+    (D : E × Space[hG,Z] → Rows[Z]) : Prop :=
   let J (q : E) := retainedTripleSource (V q) (s q)
-  RetainedTripleFixedPointsForAt hG Z q₀ V (fun q => (op q).H) (fun q => (op q).H₀)
+  RetainedTripleFixedPointsForAtD hG Z q₀ V (fun q => (op q).H) (fun q => (op q).H₀)
     (fun q => (op q).green) (fun q => retainedTripleSetRemainder Z (V q))
     (fun q A => retainedTripleCompress hG Z (retainedTripleSetQuadraticOperator hG Z (V q) (J q) (op q) A))
     (fun q => retainedTripleSetGradient hG Z (V q) (J q) (op q))
     (retainedTripleSetLayerNorm Z)
     (fun w => retainedTripleSetSourceNorm (retainedTripleSetEnlargement Z) (V q₀) w β)
-    (RetainedTripleSetLieSource (G := G) (retainedTripleSetEnlargement Z)) β B θ γ c₄ κ κ' a₅ C₇
+    (RetainedTripleSetLieSource (G := G) (retainedTripleSetEnlargement Z)) β B θ γ c₄ κ κ' a₅ C₇ D
+
+/-- The four triple conclusions at a pair given on a set, with the values of the linearising step `D` in `𝔤^c` near
+the base point and its size at the base point at most the size of its argument (so that `D` is identified, at the
+nearby base points, with the function of the same conclusions there). -/
+def RetainedTripleSetFixedPointsAt {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (hG : G.LieInput) (Z : Set Torus) (q₀ : E) (V : E → Cfg) (s : E → Source)
+    (op : E → RetainedTripleSetOperators hG Z) (β B θ γ c₄ κ κ' a₅ C₇ : ℝ) : Prop :=
+  ∃ D : E × Space[hG,Z] → Rows[Z],
+    (∀ A : Space[hG,Z], landauValueNorm (fun _ => 1) (-1) A.val ≤ retainedLinearisingRadius S.L c₄ κ κ' B →
+      (∀ᶠ z in 𝓝 (q₀,A), ∀ c, D z c ∈ G.lieC) ∧
+      retainedTripleSetLayerNorm Z (fun _ => 1) (D (q₀,A)) ≤ landauValueNorm (fun _ => 1) (-1) A.val) ∧
+    RetainedTripleSetFixedPointsAtD hG Z q₀ V s op β B θ γ c₄ κ κ' a₅ C₇ D
 
 /-- The upgraded operator constant in the manuscript. -/
 def retainedTripleSetConstant (δ₀ c₆ B : ℝ) : ℝ :=
